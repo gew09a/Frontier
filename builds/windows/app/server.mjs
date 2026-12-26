@@ -19,8 +19,8 @@ var __commonJS = (cb, mod2) => function __require2() {
   }
 };
 var __export = (target, all7) => {
-  for (var name3 in all7)
-    __defProp(target, name3, { get: all7[name3], enumerable: true });
+  for (var name4 in all7)
+    __defProp(target, name4, { get: all7[name4], enumerable: true });
 };
 var __copyProps = (to2, from5, except, desc) => {
   if (from5 && typeof from5 === "object" || typeof from5 === "function") {
@@ -175,12 +175,12 @@ var require_postgres_date = __commonJS({
       var hour = parseInt(matches2[4], 10);
       var minute = parseInt(matches2[5], 10);
       var second = parseInt(matches2[6], 10);
-      var ms3 = matches2[7];
-      ms3 = ms3 ? 1e3 * parseFloat(ms3) : 0;
+      var ms4 = matches2[7];
+      ms4 = ms4 ? 1e3 * parseFloat(ms4) : 0;
       var date5;
       var offset = timeZoneOffset(isoDate);
       if (offset != null) {
-        date5 = new Date(Date.UTC(year, month, day, hour, minute, second, ms3));
+        date5 = new Date(Date.UTC(year, month, day, hour, minute, second, ms4));
         if (is0To99(year)) {
           date5.setUTCFullYear(year);
         }
@@ -188,7 +188,7 @@ var require_postgres_date = __commonJS({
           date5.setTime(date5.getTime() - offset);
         }
       } else {
-        date5 = new Date(year, month, day, hour, minute, second, ms3);
+        date5 = new Date(year, month, day, hour, minute, second, ms4);
         if (is0To99(year)) {
           date5.setFullYear(year);
         }
@@ -1054,8 +1054,8 @@ var require_utils = __commonJS({
       "PG_INVALID_DATE"
     );
     function escapeElement(elementRepresentation) {
-      const escaped = elementRepresentation.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
-      return '"' + escaped + '"';
+      const escaped2 = elementRepresentation.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+      return '"' + escaped2 + '"';
     }
     function arrayString(val) {
       let result = "{";
@@ -1169,7 +1169,7 @@ var require_utils = __commonJS({
     };
     var escapeLiteral2 = function(str) {
       let hasBackslash = false;
-      let escaped = "'";
+      let escaped2 = "'";
       if (str == null) {
         return "''";
       }
@@ -1179,19 +1179,19 @@ var require_utils = __commonJS({
       for (let i = 0; i < str.length; i++) {
         const c2 = str[i];
         if (c2 === "'") {
-          escaped += c2 + c2;
+          escaped2 += c2 + c2;
         } else if (c2 === "\\") {
-          escaped += c2 + c2;
+          escaped2 += c2 + c2;
           hasBackslash = true;
         } else {
-          escaped += c2;
+          escaped2 += c2;
         }
       }
-      escaped += "'";
+      escaped2 += "'";
       if (hasBackslash === true) {
-        escaped = " E" + escaped;
+        escaped2 = " E" + escaped2;
       }
-      return escaped;
+      return escaped2;
     };
     module.exports = {
       prepareValue: function prepareValueWrapper(value) {
@@ -1210,7 +1210,7 @@ var require_utils2 = __commonJS({
     var nodeCrypto = __require("crypto");
     module.exports = {
       postgresMd5PasswordHash,
-      randomBytes: randomBytes4,
+      randomBytes: randomBytes5,
       deriveKey,
       sha256,
       hashByName,
@@ -1220,7 +1220,7 @@ var require_utils2 = __commonJS({
     var webCrypto = nodeCrypto.webcrypto || globalThis.crypto;
     var subtleCrypto = webCrypto.subtle;
     var textEncoder = new TextEncoder();
-    function randomBytes4(length) {
+    function randomBytes5(length) {
       return webCrypto.getRandomValues(Buffer.alloc(length));
     }
     async function md5(string4) {
@@ -1480,9 +1480,9 @@ var require_sasl = __commonJS({
           if (!/^.=/.test(attrValue)) {
             throw new Error("SASL: Invalid attribute pair entry");
           }
-          const name3 = attrValue[0];
+          const name4 = attrValue[0];
           const value = attrValue.substring(2);
-          return [name3, value];
+          return [name4, value];
         })
       );
     }
@@ -2259,10 +2259,10 @@ var require_messages = __commonJS({
       length: 4
     };
     var DatabaseError2 = class extends Error {
-      constructor(message2, length, name3) {
+      constructor(message2, length, name4) {
         super(message2);
         this.length = length;
-        this.name = name3;
+        this.name = name4;
       }
     };
     exports.DatabaseError = DatabaseError2;
@@ -2275,17 +2275,17 @@ var require_messages = __commonJS({
     };
     exports.CopyDataMessage = CopyDataMessage;
     var CopyResponse = class {
-      constructor(length, name3, binary, columnCount) {
+      constructor(length, name4, binary, columnCount) {
         this.length = length;
-        this.name = name3;
+        this.name = name4;
         this.binary = binary;
         this.columnTypes = new Array(columnCount);
       }
     };
     exports.CopyResponse = CopyResponse;
     var Field = class {
-      constructor(name3, tableID, columnID, dataTypeID, dataTypeSize, dataTypeModifier, format) {
-        this.name = name3;
+      constructor(name4, tableID, columnID, dataTypeID, dataTypeSize, dataTypeModifier, format) {
+        this.name = name4;
         this.tableID = tableID;
         this.columnID = columnID;
         this.dataTypeID = dataTypeID;
@@ -2549,15 +2549,15 @@ var require_serializer = __commonJS({
     };
     var emptyArray = [];
     var parse5 = (query2) => {
-      const name3 = query2.name || "";
-      if (name3.length > 63) {
+      const name4 = query2.name || "";
+      if (name4.length > 63) {
         console.error("Warning! Postgres only supports 63 characters for query names.");
-        console.error("You supplied %s (%s)", name3, name3.length);
+        console.error("You supplied %s (%s)", name4, name4.length);
         console.error("This can cause conflicts and silent errors executing queries");
       }
       const types2 = query2.types || emptyArray;
       const len = types2.length;
-      const buffer = writer.addCString(name3).addCString(query2.text).addInt16(len);
+      const buffer = writer.addCString(name4).addCString(query2.text).addInt16(len);
       for (let i = 0; i < len; i++) {
         buffer.addInt32(types2[i]);
       }
@@ -2965,14 +2965,14 @@ var require_parser = __commonJS({
       return message2;
     };
     var parseField = (reader) => {
-      const name3 = reader.cstring();
+      const name4 = reader.cstring();
       const tableID = reader.uint32();
       const columnID = reader.int16();
       const dataTypeID = reader.uint32();
       const dataTypeSize = reader.int16();
       const dataTypeModifier = reader.int32();
       const mode = reader.int16() === 0 ? "text" : "binary";
-      return new messages_1.Field(name3, tableID, columnID, dataTypeID, dataTypeSize, dataTypeModifier, mode);
+      return new messages_1.Field(name4, tableID, columnID, dataTypeID, dataTypeSize, dataTypeModifier, mode);
     };
     var parseParameterDescriptionMessage = (reader) => {
       const parameterCount = reader.int16();
@@ -2992,9 +2992,9 @@ var require_parser = __commonJS({
       return new messages_1.DataRowMessage(LATEINIT_LENGTH, fields2);
     };
     var parseParameterStatusMessage = (reader) => {
-      const name3 = reader.cstring();
+      const name4 = reader.cstring();
       const value = reader.cstring();
-      return new messages_1.ParameterStatusMessage(LATEINIT_LENGTH, name3, value);
+      return new messages_1.ParameterStatusMessage(LATEINIT_LENGTH, name4, value);
     };
     var parseBackendKeyData = (reader) => {
       const processID = reader.int32();
@@ -3048,7 +3048,7 @@ var require_parser = __commonJS({
       }
       return message2;
     };
-    var parseErrorMessage = (reader, name3) => {
+    var parseErrorMessage = (reader, name4) => {
       const fields2 = {};
       let fieldType = reader.string(1);
       while (fieldType !== "\0") {
@@ -3056,7 +3056,7 @@ var require_parser = __commonJS({
         fieldType = reader.string(1);
       }
       const messageValue = fields2.M;
-      const message2 = name3 === "notice" ? new messages_1.NoticeMessage(LATEINIT_LENGTH, messageValue) : new messages_1.DatabaseError(messageValue, LATEINIT_LENGTH, name3);
+      const message2 = name4 === "notice" ? new messages_1.NoticeMessage(LATEINIT_LENGTH, messageValue) : new messages_1.DatabaseError(messageValue, LATEINIT_LENGTH, name4);
       message2.severity = fields2.S;
       message2.code = fields2.C;
       message2.detail = fields2.D;
@@ -7521,9 +7521,9 @@ var require_extension = __commonJS({
   "../../../home/claude/frontier/node_modules/ws/lib/extension.js"(exports, module) {
     "use strict";
     var { tokenChars } = require_validation();
-    function push4(dest, name3, elem) {
-      if (dest[name3] === void 0) dest[name3] = [elem];
-      else dest[name3].push(elem);
+    function push4(dest, name4, elem) {
+      if (dest[name4] === void 0) dest[name4] = [elem];
+      else dest[name4].push(elem);
     }
     function parse5(header) {
       const offers = /* @__PURE__ */ Object.create(null);
@@ -7549,12 +7549,12 @@ var require_extension = __commonJS({
               throw new SyntaxError(`Unexpected character at index ${i}`);
             }
             if (end2 === -1) end2 = i;
-            const name3 = header.slice(start, end2);
+            const name4 = header.slice(start, end2);
             if (code === 44) {
-              push4(offers, name3, params);
+              push4(offers, name4, params);
               params = /* @__PURE__ */ Object.create(null);
             } else {
-              extensionName = name3;
+              extensionName = name4;
             }
             start = end2 = -1;
           } else {
@@ -7679,7 +7679,7 @@ var require_websocket = __commonJS({
     var net = __require("net");
     var querystring = __require("querystring");
     var tls = __require("tls");
-    var { randomBytes: randomBytes4, createHash: createHash4 } = __require("crypto");
+    var { randomBytes: randomBytes5, createHash: createHash4 } = __require("crypto");
     var { Duplex, Readable } = __require("stream");
     var { URL: URL2 } = __require("url");
     var PerMessageDeflate2 = require_permessage_deflate();
@@ -8233,7 +8233,7 @@ var require_websocket = __commonJS({
         }
       }
       const defaultPort = isSecure ? 443 : 80;
-      const key13 = randomBytes4(16).toString("base64");
+      const key13 = randomBytes5(16).toString("base64");
       const request = isSecure ? https.request : http.request;
       const protocolSet = /* @__PURE__ */ new Set();
       let perMessageDeflate;
@@ -9173,7 +9173,7 @@ var require_websocket_server = __commonJS({
 });
 
 // packages/server/src/main.ts
-import { randomBytes as randomBytes3 } from "node:crypto";
+import { randomBytes as randomBytes4 } from "node:crypto";
 
 // packages/server/src/config.ts
 import { readFileSync } from "node:fs";
@@ -10922,7 +10922,7 @@ var STUB_LAND = {
 };
 
 // packages/shared/src/continent/regions.ts
-var region2 = (id5, name3, lo, hi, blurb) => ({ id: id5, name: name3, levels: [lo, hi], blurb });
+var region2 = (id5, name4, lo, hi, blurb) => ({ id: id5, name: name4, levels: [lo, hi], blurb });
 var REGIONS = {
   hollowdown: region2("hollowdown", "Hollowdown", 8, 14, "Sheep country, or it was. The river brings down more than water now."),
   sallowfen: region2("sallowfen", "The Sallowfen", 12, 18, "Where the river gives up. So do most people."),
@@ -11372,7 +11372,7 @@ function placeWaystone(site3, at12) {
 var waystoneAt = (s) => moved.get(s.id) ?? { x: s.x, z: s.z, yaw: s.yaw };
 var names = /* @__PURE__ */ new Map();
 function nameSites(table2) {
-  for (const [id5, name3] of Object.entries(table2)) names.set(id5, name3);
+  for (const [id5, name4] of Object.entries(table2)) names.set(id5, name4);
 }
 var SMALL = /* @__PURE__ */ new Set(["of", "the", "and", "in", "on", "at"]);
 function byTheRoad(s) {
@@ -11393,9 +11393,9 @@ var found = /* @__PURE__ */ new WeakMap();
 function siteName(s) {
   const own4 = names.get(s.id) ?? s.name;
   if (own4) return own4;
-  let name3 = found.get(s);
-  if (!name3) found.set(s, name3 = (s.kind === "waystone" ? byTheRoad(s) : null) ?? spelled(s.id));
-  return name3;
+  let name4 = found.get(s);
+  if (!name4) found.set(s, name4 = (s.kind === "waystone" ? byTheRoad(s) : null) ?? spelled(s.id));
+  return name4;
 }
 var spelled = (id5) => id5.split("_").map((w, i) => i > 0 && SMALL.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 
@@ -11921,13 +11921,13 @@ function bedsOf(raw, meta3, n2) {
 var SEA = 255;
 function decodeLand(meta3, layers) {
   if (meta3.format !== 1) throw new Error(`land.json: format ${meta3.format}, not 1`);
-  const layer = (name3) => {
-    const m = meta3.layers.find((l) => l.name === name3), raw = layers[name3];
-    if (!m || !raw || raw.length !== m.raw) throw new Error(`the land has no sound layer "${name3}"`);
+  const layer = (name4) => {
+    const m = meta3.layers.find((l) => l.name === name4), raw = layers[name4];
+    if (!m || !raw || raw.length !== m.raw) throw new Error(`the land has no sound layer "${name4}"`);
     return [m, raw];
   };
-  const map3 = (name3) => {
-    const [m, raw] = layer(name3);
+  const map3 = (name4) => {
+    const [m, raw] = layer(name4);
     return m.type === "d8" ? guess8(raw, m.n) : raw;
   };
   const [hm, hraw] = layer("height"), [rm, rraw] = layer("rivers"), [wm, wraw] = layer("roads");
@@ -12408,7 +12408,7 @@ var wallIn = (x, z2) => {
 // packages/shared/src/data/nodes.ts
 var TIER_NAMES = ["Wilderness", "Village", "Town", "City", "Metropolis"];
 var STRONGHOLD_NAMES = ["None", "Outpost", "Keep", "Citadel"];
-var n = (id5, name3, kind3, x, z2, mobLevel, owner, tier2, stronghold3 = 0) => ({ id: id5, name: name3, kind: kind3, x, z: z2, radius: kind3 === "heartland" ? 42 : 32, influence: 62, mobLevel, start: { owner, tier: tier2, stronghold: stronghold3 } });
+var n = (id5, name4, kind3, x, z2, mobLevel, owner, tier2, stronghold3 = 0) => ({ id: id5, name: name4, kind: kind3, x, z: z2, radius: kind3 === "heartland" ? 42 : 32, influence: 62, mobLevel, start: { owner, tier: tier2, stronghold: stronghold3 } });
 var NODES = {
   dawnhold: n("dawnhold", "Dawnhold", "player", 0, 210, [1, 3], "player", 1),
   millbrook: n("millbrook", "Millbrook", "player", -125, 135, [2, 5], "player", 0),
@@ -13434,7 +13434,7 @@ var BRIDGES = [
 // packages/shared/src/vale/terrain.ts
 var VALE_BOUNDS = { minX: -320, maxX: 320, minZ: -320, maxZ: 320 };
 var VALE_CELL = 2.5;
-var area = (id5, name3, x, z2, r, levels, blurb) => ({ id: id5, name: name3, x, z: z2, r, levels, blurb });
+var area = (id5, name4, x, z2, r, levels, blurb) => ({ id: id5, name: name4, x, z: z2, r, levels, blurb });
 var AREAS = {
   larkwell: area("larkwell", "Larkwell", 0, 120, 58, null, "A walled town holding out. Trainers, merchants, an inn, and fresh graves by the gate."),
   goldmeadow: area("goldmeadow", "Goldmeadow Farms", -152, 186, 92, [1, 2], "The last wheat in the vale, a mill, and a lane of cottages. Boars have been at the graves behind the barn."),
@@ -14464,9 +14464,9 @@ var isSteed = (mount) => typeof mount === "string" && BODIES.has(mount);
 var NORTH = Math.PI;
 var EAST = Math.PI / 2;
 var list = [];
-var person = (id5, name3, title, look5, area2, dx, dz, yaw, extra2, ...lines) => {
+var person = (id5, name4, title, look5, area2, dx, dz, yaw, extra2, ...lines) => {
   const c2 = area2 === "larkwell" ? TOWN : AREAS[area2];
-  list.push({ id: id5, name: name3, title, look: look5, area: area2, x: c2.x + dx, z: c2.z + dz, yaw, ...extra2, lines });
+  list.push({ id: id5, name: name4, title, look: look5, area: area2, x: c2.x + dx, z: c2.z + dz, yaw, ...extra2, lines });
 };
 person("alda", "Reeve Alda Marrin", "Reeve of Larkwell", "folk_reeve", "larkwell", 2.8, 4.8, -0.41, {}, "Forty years I've kept this ledger. I used to write births in it.", "If something howls, digs or wears a red sash, I want to hear about it before I hear it.");
 person("hobb", "Sergeant Hobb", "Town Watch", "folk_sergeant", "larkwell", 3.4, -11.4, 0.3, {}, "The gate opens at dawn and shuts at dusk. If you're outside at dusk, make yourself small.", "The board behind me fills up faster than I can find people to send.");
@@ -17671,8 +17671,8 @@ function* cutPlots(o, ways2, rng2) {
     const off = size !== void 0 && since2 >= 5 && !(size === "l" && !counts.has("l")), plain = size ? { ...KEPT2[size], near: KEPT2[size].near + KEPT2[size].step * (counts.get(size) ?? 0) + (off ? 16 : 0), ...off ? { at: ["side", "main", "market", "lane"] } : {} } : needOf(kind3);
     if (!plain) continue;
     const wish = o.most <= 4 ? { ...plain, at: [.../* @__PURE__ */ new Set([...plain.at, "lane"])], w: plain.land?.[0] ?? plain.w + 4, d: plain.land?.[1] ?? plain.d + 5 } : plain;
-    const name3 = size ?? kind3, nth = counts.get(name3) ?? 0;
-    counts.set(name3, nth + 1);
+    const name4 = size ?? kind3, nth = counts.get(name4) ?? 0;
+    counts.set(name4, nth + 1);
     const mark3 = kind3 === high && nth === 0, ideal = mark3 ? { ...wish, at: ["market", "main", "side", "lane"], near: 26 } : wish;
     let need = ideal;
     let best = null, worst = Infinity;
@@ -17932,11 +17932,11 @@ var Ground = class {
     return true;
   }
   door(kind3, d) {
-    const n2 = (this.counts.get(kind3) ?? 0) + 1, name3 = n2 === 1 ? kind3 : `${kind3}#${n2}`;
+    const n2 = (this.counts.get(kind3) ?? 0) + 1, name4 = n2 === 1 ? kind3 : `${kind3}#${n2}`;
     this.counts.set(kind3, n2);
-    this.doors.set(name3, d);
+    this.doors.set(name4, d);
     this.keep(d.x, d.z, 0.6);
-    return name3;
+    return name4;
   }
   /** Wall, hedge or hurdles from here to there, in pieces of about their usual length; `holes`: how much of it has fallen down. */
   run(kind3, a0, b0, seed, gap = 0.02, holes = 0) {
@@ -18745,10 +18745,10 @@ function sitesOf(region4) {
   return list17;
 }
 var sameKind = (s, kind3) => s.kind === kind3 || kind3 === "town" && s.kind === "capital";
-function siteNamed(region4, name3) {
-  const list17 = sitesOf(region4), exact = list17.find((s) => s.id === name3) ?? contSites().find((s) => s.id === name3);
+function siteNamed(region4, name4) {
+  const list17 = sitesOf(region4), exact = list17.find((s) => s.id === name4) ?? contSites().find((s) => s.id === name4);
   if (exact) return exact;
-  const [kind3, n2 = "1"] = name3.split("#");
+  const [kind3, n2 = "1"] = name4.split("#");
   return list17.filter((s) => sameKind(s, kind3))[Number(n2) - 1];
 }
 
@@ -19431,10 +19431,10 @@ function named(g2, wanted, missing) {
   for (const kind3 of [...HOMES2, ...ELSEWHERE]) {
     const want = wanted.filter((k) => k === kind3).length;
     for (let i = 0; i < want; i++) {
-      const name3 = i === 0 ? kind3 : `${kind3}#${i + 1}`;
-      if (g2.doors.has(name3)) continue;
+      const name4 = i === 0 ? kind3 : `${kind3}#${i + 1}`;
+      if (g2.doors.has(name4)) continue;
       const other = [...g2.doors].filter(([n2]) => HOUSE_DOOR.has(n2.split("#")[0])), d = other[(i * 7 + 3) % Math.max(1, other.length)];
-      if (d) g2.doors.set(name3, d[1]);
+      if (d) g2.doors.set(name4, d[1]);
       else missing.push(kind3);
     }
   }
@@ -19489,8 +19489,8 @@ function* corners(g2, o) {
 }
 function lamps(g2, o) {
   if (o.stage < 3) return;
-  for (const [name3, d] of g2.doors) {
-    const k = name3.split("#")[0], by5 = k === "inn" || k === "watch_house" || k === "guildhall" || k === "chapel" && o.stage >= 5;
+  for (const [name4, d] of g2.doors) {
+    const k = name4.split("#")[0], by5 = k === "inn" || k === "watch_house" || k === "guildhall" || k === "chapel" && o.stage >= 5;
     if (by5) for (const u of [-1.9, 2.1, -2.6]) {
       const p = from(d, u, -0.35);
       if (g2.edge(p) > -0.7 && g2.put("lamp_post", p.x, p.z, d.yaw, { large: true, gap: 0.05 })) break;
@@ -22002,8 +22002,8 @@ function xpToNext(level4) {
 }
 
 // packages/shared/src/realm/ids.ts
-var realmId = (region4, name3) => name3.includes(":") ? name3 : `${region4}:${name3}`;
-var realmTaleId = (region4, name3) => name3.startsWith("tale:") ? name3 : `tale:${region4}:${name3}`;
+var realmId = (region4, name4) => name4.includes(":") ? name4 : `${region4}:${name4}`;
+var realmTaleId = (region4, name4) => name4.startsWith("tale:") ? name4 : `tale:${region4}:${name4}`;
 var regionOf = (id5) => {
   const bare3 = id5.startsWith("tale:") ? id5.slice(5) : id5, i = bare3.indexOf(":");
   return i < 0 ? null : bare3.slice(0, i);
@@ -22030,8 +22030,8 @@ var RANKS = {
   boss: { hp: 9, power: 0.8, armor: 16, xp: 14, loot: "boss", respawnMs: 9e5, leash: 46, aggro: 3, gap: 1.1 }
 };
 var LITTER = 3;
-function fightsOf(who3, small3) {
-  const out6 = who3.filter((o) => !small3(o)).map((o) => [o]), little = who3.filter(small3);
+function fightsOf(who4, small3) {
+  const out6 = who4.filter((o) => !small3(o)).map((o) => [o]), little = who4.filter(small3);
   for (let i = 0; i < little.length; i += LITTER) out6.push(little.slice(i, i + LITTER));
   return out6;
 }
@@ -22069,10 +22069,10 @@ var ANIMALS = /* @__PURE__ */ new Set([
 ]);
 var lootOf = (d) => d.loot ?? (d.kind === "swarm" ? "none" : (d.rank ?? "normal") === "normal" && ANIMALS.has(d.body) ? "scant" : RANKS[d.rank ?? "normal"].loot);
 var round4 = (v, step6) => Math.round(v / step6) * step6;
-function enemyFrom(region4, name3, d) {
+function enemyFrom(region4, name4, d) {
   const k = KINDS[d.kind], rank4 = RANKS[d.rank ?? "normal"], tough = (d.tough ?? 1) * k.hp * rank4.hp, fierce = (d.fierce ?? 1) * k.power * rank4.power, scale = d.scale ?? 1, big = Math.max(1, scale);
   return {
-    id: realmId(region4, name3),
+    id: realmId(region4, name4),
     name: d.name,
     ...d.title ? { title: d.title } : {},
     rank: d.rank ?? "normal",
@@ -22105,8 +22105,8 @@ function enemyFrom(region4, name3, d) {
 }
 
 // packages/shared/src/finds/write.ts
-var goodId = (region4, name3) => `${region4}:f_${name3}`;
-var trophyId = (region4, name3) => goodId(region4, `${name3}_trophy`);
+var goodId = (region4, name4) => `${region4}:f_${name4}`;
+var trophyId = (region4, name4) => goodId(region4, `${name4}_trophy`);
 function lore(d) {
   const { region: region4 } = d, goods2 = {}, [lo] = LEVELS[region4];
   const add2 = (t3) => {
@@ -22115,8 +22115,8 @@ function lore(d) {
     return { good: id5, name: t3.name, ...t3.in ? { in: t3.in } : {}, ...t3.look ? { look: t3.look } : {} };
   };
   const yields = { herb: d.yields.herb.map(add2), ore: d.yields.ore.map(add2), fishing: d.yields.fishing.map(add2), bees: add2(d.yields.bees), fruit: d.yields.fruit.map(add2) };
-  for (const [name3, b2] of Object.entries(d.beasts)) {
-    const id5 = trophyId(region4, name3);
+  for (const [name4, b2] of Object.entries(d.beasts)) {
+    const id5 = trophyId(region4, name4);
     goods2[id5] = { id: id5, name: b2.trophy.name, kind: "junk", desc: b2.trophy.desc, price: 0, worth: Math.round(b2.level * 26), minLevel: 1 };
   }
   return { ...d, yields, goods: goods2 };
@@ -22147,12 +22147,12 @@ var heal = { t: "heal" };
 var lift = { t: "lift" };
 var across = { t: "across" };
 var hurt = (share) => ({ t: "hurt", share });
-var foes = (who3, then = [], after) => ({ t: "foes", who: who3, then, ...after ? { after } : {} });
+var foes = (who4, then = [], after) => ({ t: "foes", who: who4, then, ...after ? { after } : {} });
 var reveal = (n2 = 3, within8 = 900) => ({ t: "reveal", n: n2, within: within8 });
 var luck = (...of) => ({ t: "luck", of: of.map(([w, says2, ...gives]) => ({ w, says: says2, gives })) });
 var may = (text4, says2, gives = [], more2 = {}) => ({ text: text4, says: says2, gives, ...more2 });
 var throwDice = (copper, note8) => ({ text: `Throw for ${copper >= 100 ? `${copper / 100} silver` : `${copper} copper`}`, ...note8 ? { note: note8 } : {}, costs: { copper }, gives: [{ t: "dice", stake: copper }], says: "", open: true, again: 0 });
-var text = (name3, more2 = {}) => ({ name: name3, ...more2 });
+var text = (name4, more2 = {}) => ({ name: name4, ...more2 });
 
 // packages/shared/src/finds/lore/amberveldt.ts
 var AMBERVELDT_FINDS = lore({
@@ -24893,11 +24893,11 @@ var LORE = {
 
 // packages/shared/src/finds/beasts.ts
 var RARE_MS = 25 * 6e4;
-var FIND_ENEMIES = Object.entries(LORE).flatMap(([region4, l]) => Object.entries(l.beasts).map(([name3, b2]) => {
+var FIND_ENEMIES = Object.entries(LORE).flatMap(([region4, l]) => Object.entries(l.beasts).map(([name4, b2]) => {
   const { trophy: _trophy, ...draft2 } = b2;
-  return { ...enemyFrom(region4, `f_${name3}`, { rank: "elite", ...draft2, carries: `find:${region4}:${name3}` }), respawnMs: RARE_MS };
+  return { ...enemyFrom(region4, `f_${name4}`, { rank: "elite", ...draft2, carries: `find:${region4}:${name4}` }), respawnMs: RARE_MS };
 }));
-var FIND_SPOILS = Object.fromEntries(Object.entries(LORE).flatMap(([region4, l]) => Object.keys(l.beasts).map((name3) => [`find:${region4}:${name3}`, { coins: "some", goods: [[trophyId(region4, name3), 1]] }])));
+var FIND_SPOILS = Object.fromEntries(Object.entries(LORE).flatMap(([region4, l]) => Object.keys(l.beasts).map((name4) => [`find:${region4}:${name4}`, { coins: "some", goods: [[trophyId(region4, name4), 1]] }])));
 
 // packages/shared/src/realm/abilities.ts
 var base2 = { gcd: true, cost: 0, projectileSpeed: 0, impactDelayMs: 0, interruptible: false };
@@ -25278,12 +25278,12 @@ var taleCoins = (level4, weight = 1) => Math.round((9 + 11 * level4 + 1.6 * leve
 var map = (o, f) => Object.entries(o ?? {}).map(([k, v]) => f(v, k));
 var table = (list17) => Object.fromEntries(list17.map((x) => [x.id, x]));
 var COINS = { none: [0, 0], some: [2, 6], more: [3, 8], many: [60, 110] };
-var goesAfter = (g2, area2, who3) => g2.area === area2 && (g2.t === "kill" || g2.t === "useOn" ? g2.enemies : g2.t === "collect" ? g2.from : []).some((e) => who3.includes(e));
-var sentAfter = (book, area2, who3) => book.tales.some((t3) => !t3.hard && t3.goals.some((g2) => goesAfter(g2, area2, who3)));
+var goesAfter = (g2, area2, who4) => g2.area === area2 && (g2.t === "kill" || g2.t === "useOn" ? g2.enemies : g2.t === "collect" ? g2.from : []).some((e) => who4.includes(e));
+var sentAfter = (book, area2, who4) => book.tales.some((t3) => !t3.hard && t3.goals.some((g2) => goesAfter(g2, area2, who4)));
 function region3(draft2) {
   const { id: id5 } = draft2;
-  const own4 = (book) => (name3) => book && Object.hasOwn(book, name3) ? realmId(id5, name3) : name3;
-  const foe3 = own4({ ...draft2.enemies, ...draft2.below?.enemies }), who3 = own4({ ...draft2.people, ...draft2.below?.people }), thing2 = own4({ ...draft2.things, ...draft2.below?.things }), ability2 = own4(draft2.abilities), good3 = own4(draft2.goods), vendor = own4(draft2.vendors);
+  const own4 = (book) => (name4) => book && Object.hasOwn(book, name4) ? realmId(id5, name4) : name4;
+  const foe3 = own4({ ...draft2.enemies, ...draft2.below?.enemies }), who4 = own4({ ...draft2.people, ...draft2.below?.people }), thing2 = own4({ ...draft2.things, ...draft2.below?.things }), ability2 = own4(draft2.abilities), good3 = own4(draft2.goods), vendor = own4(draft2.vendors);
   const place7 = (n2) => realmId(id5, n2);
   const goods2 = (o) => o && Object.fromEntries(Object.entries(o).map(([g2, n2]) => [good3(g2), n2]));
   const pack2 = (p) => ({ ...p, who: p.who.map(foe3), share: p.share ?? 1 });
@@ -25304,7 +25304,7 @@ function region3(draft2) {
         return { ...g2, ...s, thing: thing2(g2.thing), area: place7(g2.area) };
       case "talk": {
         const { who: w, ...rest2 } = g2;
-        return { ...rest2, ...s, ...w ? { who: who3(w) } : {} };
+        return { ...rest2, ...s, ...w ? { who: who4(w) } : {} };
       }
       case "find":
         return { ...g2, ...s, id: g2.id.startsWith("find:") ? g2.id : `find:${id5}:${g2.id}` };
@@ -25315,7 +25315,7 @@ function region3(draft2) {
       case "defend":
         return { ...g2, ...s, thing: thing2(g2.thing), waves: g2.waves.map((w) => w.map(foe3)), area: place7(g2.area) };
       case "escort":
-        return { ...g2, ...s, who: who3(g2.who), to: place7(g2.to), waves: g2.waves.map((w) => w.map(foe3)) };
+        return { ...g2, ...s, who: who4(g2.who), to: place7(g2.to), waves: g2.waves.map((w) => w.map(foe3)) };
       case "hold":
         return { ...g2, ...s };
       case "enter":
@@ -25328,15 +25328,15 @@ function region3(draft2) {
     const one5 = (slot) => ({ slot, ilvl: p.ilvl ?? level4 + (hard2 ? 1 : 0), rarity: p.rarity ?? "uncommon" });
     return typeof p.gear === "string" ? { gear: one5(p.gear) } : { choice: p.gear.map(one5) };
   };
-  const tale2 = (name3, t3, repeat) => {
+  const tale2 = (name4, t3, repeat) => {
     const goalList = stages2(t3.goals), pay4 = goods2(t3.pay?.goods), hold4 = goalList.some((g2) => g2.t === "hold"), hard2 = t3.hard || hold4 || t3.goals.flat().some(inCrowd);
     return {
-      id: realmTaleId(id5, name3),
+      id: realmTaleId(id5, name4),
       kind: "tale",
       name: t3.name,
       region: id5,
-      giver: who3(t3.giver),
-      ender: who3(t3.ender ?? t3.giver),
+      giver: who4(t3.giver),
+      ender: who4(t3.ender ?? t3.giver),
       level: t3.level,
       minLevel: Math.max(t3.minLevel ?? Math.max(1, t3.level - 2), hold4 ? t3.level : 0),
       after: (t3.after ?? []).map((a) => realmTaleId(id5, a)),
@@ -25392,19 +25392,19 @@ function region3(draft2) {
     wild: { packs: draft2.wild.packs.map(pack2), every: draft2.wild.every ?? 56 }
   };
 }
-var by = (name3, dir, dist3, seek2) => typeof dir === "string" ? { by: name3, dir, dist: dist3 ?? 0, ...seek2 } : { by: name3, ...dir };
+var by = (name4, dir, dist3, seek2) => typeof dir === "string" ? { by: name4, dir, dist: dist3 ?? 0, ...seek2 } : { by: name4, ...dir };
 var between = (a, b2, share = 0.5, more2 = {}) => ({ by: a, toward: b2, share, ...more2 });
 var many = (v) => typeof v === "string" ? [v] : v;
 var kill = (enemies, count3, label, area2, more2 = {}) => ({ t: "kill", enemies: many(enemies), count: count3, label, area: area2, ...more2 });
 var collect = (from5, count3, label, area2, chance = 0.45) => ({ t: "collect", from: many(from5), chance, count: count3, label, area: area2 });
 var use = (thing2, count3, label, area2) => ({ t: "use", thing: thing2, count: count3, label, area: area2 });
 var see = (label) => ({ t: "talk", label });
-var ask = (who3, label, says2) => ({ t: "talk", who: who3, label, says: says2 });
+var ask = (who4, label, says2) => ({ t: "talk", who: who4, label, says: says2 });
 var explore = (area2, label, more2 = {}) => ({ t: "explore", area: area2, label, ...more2 });
 var find = (id5, label) => ({ t: "find", id: id5, label });
 var useOn = (tool, doing, when, enemies, count3, label, area2) => ({ t: "useOn", tool, doing, when, enemies: many(enemies), count: count3, label, area: area2 });
 var defend = (thing2, waves2, level4, label, area2) => ({ t: "defend", thing: thing2, waves: waves2, level: level4, label, area: area2 });
-var escort = (who3, to2, waves2, level4, label, says2) => ({ t: "escort", who: who3, to: to2, waves: waves2, level: level4, label, ...says2 ? { says: says2 } : {} });
+var escort = (who4, to2, waves2, level4, label, says2) => ({ t: "escort", who: who4, to: to2, waves: waves2, level: level4, label, ...says2 ? { says: says2 } : {} });
 
 // packages/shared/src/realm/regions/amberveldt/bosses.ts
 var RED2 = "#a8483a";
@@ -25485,8 +25485,8 @@ var ENEMIES = {
   unpaid_cow: { name: "The Unpaid Cow", title: "Both Families Say So", kind: "brute", rank: "elite", level: 29, body: "mammoth", scale: 0.75, tint: ["#e0b080", 0.65], abilities: ["e_trample", "e_sweep_round", "e_ground_slam"], hide: "stone", carries: "chief", tough: 1.2 },
   ...BOSSES
 };
-var call = (name3, enemy3, count3, belowHp = 0.55) => ({
-  name: name3,
+var call = (name4, enemy3, count3, belowHp = 0.55) => ({
+  name: name4,
   school: "physical",
   target: "none",
   area: { k: "single" },
@@ -27359,8 +27359,8 @@ var ENEMIES2 = {
   overseer_gault: { name: "Overseer Gault", title: "Shuts the Door Behind You", kind: "fighter", rank: "boss", level: 45, body: "champion", scale: 1.3, tint: [SLATE, 0.5], abilities: ["e_sweeping_blade", "e_fire_breath", "e_eruption"], school: "fire", hide: "mail", carries: "chief" },
   eleven_years: { name: "Eleven Years", title: "All at Once", kind: "caster", rank: "boss", level: 46, body: "fire_elemental", scale: 2.2, tint: [ASH2, 0.5], abilities: ["e_eruption", "cinderlands:ring_of_hearth", "e_cinderfall"], school: "fire", hide: "stone", carries: "chief" }
 };
-var call2 = (name3, enemy3, count3, belowHp = 0.55) => ({
-  name: name3,
+var call2 = (name4, enemy3, count3, belowHp = 0.55) => ({
+  name: name4,
   school: "physical",
   target: "none",
   area: { k: "single" },
@@ -29416,8 +29416,8 @@ var ENEMIES3 = {
   absent_friend: { name: "The Absent Friend", title: "They Drink to Him", kind: "caster", rank: "elite", level: 24, body: "shade", scale: 1.4, tint: ["#8f3a4a", 0.5], abilities: ["e_shadow_bolt", "e_wail", "e_grave_grasp"], school: "shadow", carries: "chief", tough: 1.2 },
   ...BOSSES2
 };
-var call3 = (name3, enemy3, count3, belowHp = 0.55) => ({
-  name: name3,
+var call3 = (name4, enemy3, count3, belowHp = 0.55) => ({
+  name: name4,
   school: "physical",
   target: "none",
   area: { k: "single" },
@@ -31294,8 +31294,8 @@ var ENEMIES4 = {
   ames: { name: "Head Tapper Ames", title: "Health and Safety", kind: "fighter", rank: "boss", level: 19, body: "champion", tint: [COAT, 0.5], abilities: ["e_fire_breath", "e_sweeping_blade", "e_keg_rain"], hide: "mail", carries: "chief" },
   subtenant: { name: "The Subtenant", title: "What Moved In", kind: "brute", rank: "boss", level: 20, body: "lantern_eater", scale: 1.5, tint: ["#2b2836", 0.5], abilities: ["e_ground_slam", "e_dread", "e_kings_ring", "e_shadow_bolt"], school: "shadow", hide: "stone", carries: "chief" }
 };
-var call4 = (name3, enemy3, count3, belowHp = 0.55) => ({
-  name: name3,
+var call4 = (name4, enemy3, count3, belowHp = 0.55) => ({
+  name: name4,
   school: "physical",
   target: "none",
   area: { k: "single" },
@@ -32953,9 +32953,9 @@ var ENEMIES5 = {
   cook: { name: "Cook", title: "Who Counts the Mammoths", kind: "brute", rank: "boss", level: 37, body: "hill_giant", scale: 1.35, tint: [GREASE, 0.5], abilities: ["frostmere:scald", "e_kings_ring", "frostmere:crockery", "e_sweep_round", "frostmere:call_scullions"], hide: "stone", carries: "chief" }
 };
 var base4 = { gcd: true, cost: 0, projectileSpeed: 0, impactDelayMs: 0, interruptible: false };
-var call5 = (name3, enemy3, count3, belowHp = 0.55) => ({
+var call5 = (name4, enemy3, count3, belowHp = 0.55) => ({
   ...base4,
-  name: name3,
+  name: name4,
   school: "physical",
   target: "none",
   area: { k: "single" },
@@ -34832,8 +34832,8 @@ var ENEMIES6 = {
   pell: { name: "Ansgar Pell", title: "Rent Clerk, Up to Date", kind: "caster", rank: "boss", level: 41, body: "bone_mage", scale: 1.35, tint: ["#8a3a3a", 0.4], abilities: ["e_grave_bolt", "e_kings_ring", "e_dread", "e_wail"], school: "shadow", carries: "chief" },
   arrears: { name: "The Arrears", title: "Carried Forward", kind: "brute", rank: "boss", level: 41, body: "eclipse_horror", abilities: ["e_ground_slam", "e_eruption", "e_kings_ring", "e_shadow_bolt"], school: "shadow", hide: "stone", carries: "chief" }
 };
-var call6 = (name3, enemy3, count3, belowHp = 0.55) => ({
-  name: name3,
+var call6 = (name4, enemy3, count3, belowHp = 0.55) => ({
+  name: name4,
   school: "shadow",
   target: "none",
   area: { k: "single" },
@@ -36361,8 +36361,8 @@ var ENEMIES7 = {
   canary: { name: "The Canary", title: "Nobody Went Back For It", kind: "swift", rank: "boss", level: 25, body: "harpy", scale: 2.2, tint: ["#e8c23a", 0.75], abilities: ["e_screech", "e_dive", "e_wail"], hide: "leather", carries: "chief" },
   orm: { name: "Orm the Exact", title: "High Mason, Ahead of Schedule", kind: "brute", rank: "boss", level: 26, body: "ogre", scale: 1.5, tint: ["#9a9488", 0.6], abilities: ["e_ground_slam", "e_rockfall", "e_kings_ring", "e_heavy_blow"], hide: "stone", carries: "chief" }
 };
-var call7 = (name3, enemy3, count3, belowHp = 0.55) => ({
-  name: name3,
+var call7 = (name4, enemy3, count3, belowHp = 0.55) => ({
+  name: name4,
   school: "physical",
   target: "none",
   area: { k: "single" },
@@ -37949,8 +37949,8 @@ var ENEMIES8 = {
   keelback: { name: "Keelback", title: "Somebody's Boat, Once", kind: "brute", rank: "elite", level: 12, body: "crab_giant", scale: 1.2, abilities: ["e_sweep_round", "e_heavy_blow"], hide: "stone", carries: "chief", tough: 1.2 },
   wet_walter: { name: "Wet Walter", title: "Looking for His Hat", kind: "fighter", rank: "elite", level: 13, body: "drowned", scale: 1.25, tint: ["#7fa0c0", 0.5], abilities: ["e_heavy_blow", "e_drag_down"], hide: "leather", carries: "chief", tough: 1.2 }
 };
-var call8 = (name3, enemy3, count3, belowHp = 0.55) => ({
-  name: name3,
+var call8 = (name4, enemy3, count3, belowHp = 0.55) => ({
+  name: name4,
   school: "physical",
   target: "none",
   area: { k: "single" },
@@ -39684,8 +39684,8 @@ var ENEMIES10 = {
   the_overstayed: { name: "The Overstayed", title: "Nobody Is Minding Her", kind: "caster", rank: "boss", level: 32, body: "water_elemental", scale: 1.9, abilities: ["e_brine_bolt", "e_geyser", "e_frost_ring", "e_mudwave"], school: "frost", hide: "bare", carries: "chief" },
   the_host: { name: "The Host", title: "He Has Her Coat", kind: "caster", rank: "boss", level: 32, body: "drowned_monk", scale: 1.7, tint: [JADE, 0.45], abilities: ["e_frost_ring", "e_drag_down", "e_wail", "e_brine_bolt"], school: "frost", hide: "leather", carries: "chief" }
 };
-var call9 = (name3, enemy3, count3, belowHp = 0.55) => ({
-  name: name3,
+var call9 = (name4, enemy3, count3, belowHp = 0.55) => ({
+  name: name4,
   school: "physical",
   target: "none",
   area: { k: "single" },
@@ -41526,9 +41526,9 @@ var ENEMIES11 = {
   dowager: { name: "The Dowager", title: "Was Not Asked", kind: "caster", rank: "boss", level: 38, body: "shade", scale: 1.6, tint: [ICE2, 0.6], abilities: ["e_shadow_bolt", "e_dread", "palewaste:pray_silence", "e_wail"], school: "frost", hide: "bare", carries: "chief" }
 };
 var base5 = { gcd: true, cost: 0, projectileSpeed: 0, impactDelayMs: 0, interruptible: false };
-var call10 = (name3, enemy3, count3, belowHp = 0.55) => ({
+var call10 = (name4, enemy3, count3, belowHp = 0.55) => ({
   ...base5,
-  name: name3,
+  name: name4,
   school: "physical",
   target: "none",
   area: { k: "single" },
@@ -43048,8 +43048,8 @@ var ENEMIES12 = {
   appeal: { name: "The Appeal", title: "Air, Never Settled", kind: "caster", rank: "boss", level: 50, body: "storm_elemental", scale: 1.7, school: "arcane", abilities: ["e_spark", "e_thunderclap", "e_dive"], hide: "bare", carries: "chief" },
   warden: { name: "The Warden of the Ruling", title: "All Four, Sworn", kind: "brute", rank: "boss", level: 50, body: "rift_warden", school: "arcane", abilities: ["e_ground_slam", "e_eruption", "e_frost_ring", "e_thunderclap"], hide: "stone", carries: "chief" }
 };
-var call11 = (name3, enemy3, count3, belowHp = 0.55) => ({
-  name: name3,
+var call11 = (name4, enemy3, count3, belowHp = 0.55) => ({
+  name: name4,
   school: "physical",
   target: "none",
   area: { k: "single" },
@@ -44841,9 +44841,9 @@ var ENEMIES13 = {
   hagmother: { name: "Sabeth", title: "The Hagmother", kind: "caster", rank: "boss", level: 18, body: "fen_hag", scale: 2.2, abilities: ["e_shadow_bolt", "e_drag_down", "e_wail", "sallowfen:woven_in"], school: "shadow", hide: "stone", carries: "chief" }
 };
 var base6 = { gcd: true, cost: 0, projectileSpeed: 0, impactDelayMs: 0, interruptible: false };
-var call12 = (name3, enemy3, count3, belowHp = 0.55) => ({
+var call12 = (name4, enemy3, count3, belowHp = 0.55) => ({
   ...base6,
-  name: name3,
+  name: name4,
   school: "physical",
   target: "none",
   area: { k: "single" },
@@ -46552,9 +46552,9 @@ var ENEMIES14 = {
   rowan_night: { name: "The Rowan Night", title: "Eight Years in Glass", kind: "caster", rank: "boss", level: 22, body: "storm_elemental", scale: 2.2, tint: ["#5a6a8a", 0.5], abilities: ["e_spark", "e_thunderclap", "e_eruption", "e_frost_ring"], school: "arcane", hide: "leather", carries: "chief" }
 };
 var base7 = { gcd: true, cost: 0, projectileSpeed: 0, impactDelayMs: 0, interruptible: false };
-var call13 = (name3, enemy3, count3, belowHp = 0.55) => ({
+var call13 = (name4, enemy3, count3, belowHp = 0.55) => ({
   ...base7,
-  name: name3,
+  name: name4,
   school: "physical",
   target: "none",
   area: { k: "single" },
@@ -48068,8 +48068,8 @@ var ENEMIES15 = {
   grievance: { name: "The Grievance", title: "And Another Thing", kind: "caster", rank: "boss", level: 46, body: "eclipse_horror", scale: 0.7, abilities: ["e_shadow_bolt", "e_dread", "e_wail", "e_kings_ring"], school: "shadow", carries: "chief" },
   old_red: { name: "Old Red", title: "Has Not Rained in Fifty-Five Years", kind: "brute", rank: "boss", level: 47, body: "storm_elemental", scale: 2.2, tint: ["#a83a2c", 0.6], abilities: ["e_trample", "e_thunderclap", "e_eruption", "e_ground_slam"], school: "arcane", hide: "leather", carries: "chief" }
 };
-var call14 = (name3, enemy3, count3, belowHp = 0.55) => ({
-  name: name3,
+var call14 = (name4, enemy3, count3, belowHp = 0.55) => ({
+  name: name4,
   school: "arcane",
   target: "none",
   area: { k: "single" },
@@ -49615,8 +49615,8 @@ var ENEMIES16 = {
   the_swallower: { name: "The Swallower", title: "Eats Floors", kind: "brute", rank: "boss", level: 33, body: "sand_worm", scale: 1.7, tint: ["#7ab0a0", 0.4], abilities: ["e_pounce", "e_kings_ring", "e_maul_swipe"], hide: "stone", carries: "chief" },
   the_last_bolt: { name: "The Last Bolt", title: "Has Not Landed Yet", kind: "caster", rank: "boss", level: 34, body: "storm_elemental", scale: 1.8, tint: ["#8ac0ff", 0.4], abilities: ["e_spark", "e_thunderclap", "e_cinderfall"], hide: "bare", carries: "chief" }
 };
-var call15 = (name3, enemy3, count3, belowHp = 0.55) => ({
-  name: name3,
+var call15 = (name4, enemy3, count3, belowHp = 0.55) => ({
+  name: name4,
   school: "physical",
   target: "none",
   area: { k: "single" },
@@ -51220,8 +51220,8 @@ var ENEMIES17 = {
   director_penniman: { name: "Director Penniman", title: "Kept Excellent Records", kind: "caster", rank: "boss", level: 49, body: "champion", scale: 1.1, tint: [SLATE4, 0.5], abilities: ["wyrmspine:small_change", "e_kings_ring", "e_dread_bolt"], hide: "mail", carries: "chief" },
   seconds: { name: "Seconds", title: "Nobody Could Manage It", kind: "brute", rank: "boss", level: 50, body: "bone_dragon", scale: 1.15, tint: ["#a89878", 0.4], abilities: ["e_bone_cleave", "e_rot_breath", "e_sweep_round"], hide: "stone", carries: "chief" }
 };
-var call16 = (name3, enemy3, count3, belowHp = 0.55) => ({
-  name: name3,
+var call16 = (name4, enemy3, count3, belowHp = 0.55) => ({
+  name: name4,
   school: "physical",
   target: "none",
   area: { k: "single" },
@@ -54486,9 +54486,9 @@ var VALE_ENEMIES = {
 var base11 = { gcd: true, cost: 0, projectileSpeed: 0, impactDelayMs: 0, interruptible: false };
 var hit4 = (b2, coeff, aura3) => [{ t: "damage", base: b2, coeff }, ...aura3 ? [{ t: "aura", aura: aura3, on: "target" }] : []];
 var tier = (r) => r > 4 ? "large" : r > 2.4 ? "medium" : "small";
-var drop = (name3, school, r, castMs, coeff, o = {}) => ({
+var drop = (name4, school, r, castMs, coeff, o = {}) => ({
   ...base11,
-  name: name3,
+  name: name4,
   school,
   target: "enemy",
   area: { k: "aroundTarget", r, maxTargets: 20 },
@@ -54500,9 +54500,9 @@ var drop = (name3, school, r, castMs, coeff, o = {}) => ({
   telegraph: { shape: { k: "circle", r }, at: "target" },
   ai: { minRange: o.min ?? 0, maxRange: o.range ?? 20, weight: 4 }
 });
-var rain = (name3, school, r, count3, castMs, coeff, o = {}) => ({
+var rain = (name4, school, r, count3, castMs, coeff, o = {}) => ({
   ...base11,
-  name: name3,
+  name: name4,
   school,
   target: "none",
   area: { k: "aroundTarget", r, maxTargets: 20 },
@@ -54514,9 +54514,9 @@ var rain = (name3, school, r, count3, castMs, coeff, o = {}) => ({
   telegraph: { shape: { k: "circle", r }, at: "scatter", count: count3, staggerMs: 260 },
   ai: { minRange: 0, maxRange: 26, weight: 4 }
 });
-var round5 = (name3, school, r, castMs, coeff, o = {}) => ({
+var round5 = (name4, school, r, castMs, coeff, o = {}) => ({
   ...base11,
-  name: name3,
+  name: name4,
   school,
   target: "none",
   area: { k: "aroundSelf", r, maxTargets: 20 },
@@ -54528,9 +54528,9 @@ var round5 = (name3, school, r, castMs, coeff, o = {}) => ({
   telegraph: { shape: { k: "circle", r }, at: "self" },
   ai: { minRange: 0, maxRange: r - 0.4, weight: 4 }
 });
-var ring2 = (name3, school, inner, r, castMs, coeff, o = {}) => ({
+var ring2 = (name4, school, inner, r, castMs, coeff, o = {}) => ({
   ...base11,
-  name: name3,
+  name: name4,
   school,
   target: "none",
   area: { k: "aroundSelf", r, maxTargets: 20 },
@@ -54542,9 +54542,9 @@ var ring2 = (name3, school, inner, r, castMs, coeff, o = {}) => ({
   telegraph: { shape: { k: "ring", inner, r }, at: "self" },
   ai: { minRange: 0, maxRange: r, weight: 4 }
 });
-var line = (name3, school, len, width, castMs, coeff, o = {}) => ({
+var line = (name4, school, len, width, castMs, coeff, o = {}) => ({
   ...base11,
-  name: name3,
+  name: name4,
   school,
   target: "none",
   area: { k: "frontCone", r: len, angle: Math.min(1.2, 2 * atan(width / len) * 1.4), maxTargets: 20 },
@@ -54556,9 +54556,9 @@ var line = (name3, school, len, width, castMs, coeff, o = {}) => ({
   telegraph: { shape: { k: "line", len, width }, at: "self" },
   ai: { minRange: o.rush ? 3 : 0, maxRange: len - 0.5, weight: 4 }
 });
-var cone2 = (name3, school, r, angle, castMs, coeff, o = {}) => ({
+var cone2 = (name4, school, r, angle, castMs, coeff, o = {}) => ({
   ...base11,
-  name: name3,
+  name: name4,
   school,
   target: "none",
   area: { k: "frontCone", r, angle, maxTargets: 20 },
@@ -54571,9 +54571,9 @@ var cone2 = (name3, school, r, angle, castMs, coeff, o = {}) => ({
   telegraph: { shape: { k: "cone", r, angle }, at: "self" },
   ai: { minRange: 0, maxRange: r - 0.4, weight: 4 }
 });
-var call17 = (name3, enemy3, count3, belowHp) => ({
+var call17 = (name4, enemy3, count3, belowHp) => ({
   ...base11,
-  name: name3,
+  name: name4,
   school: "physical",
   target: "none",
   area: { k: "single" },
@@ -54584,9 +54584,9 @@ var call17 = (name3, enemy3, count3, belowHp) => ({
   fx: { cast: "shout", tier: "large" },
   ai: { minRange: 0, maxRange: 30, weight: 100, belowHp, oncePerFight: true }
 });
-var bolt = (name3, school, castMs, coeff, aura3) => ({
+var bolt = (name4, school, castMs, coeff, aura3) => ({
   ...base11,
-  name: name3,
+  name: name4,
   school,
   target: "enemy",
   area: { k: "single" },
@@ -54723,7 +54723,7 @@ var OWN2 = {
   h_kiln_day: rain("Kiln Day", "fire", 3.2, 9, 1700, 1.7, { every: 18e3 }),
   h_centre: round5("Centring", "fire", 8, 1900, 2.3, { aura: "searing", cast: "nova" })
 };
-var lord = (name3, title, level4, body, scale, kind3, abilities3, more2 = {}) => ({ name: name3, title, kind: kind3, rank: "boss", level: level4, body, scale, abilities: abilities3, hide: "mail", carries: "chief", tough: 0.62, ...more2 });
+var lord = (name4, title, level4, body, scale, kind3, abilities3, more2 = {}) => ({ name: name4, title, kind: kind3, rank: "boss", level: level4, body, scale, abilities: abilities3, hide: "mail", carries: "chief", tough: 0.62, ...more2 });
 var LORDS = {
   carrow: lord("Hobb Carrow", "Assessor of the Downs", 14, "host_ganger", 1.5, "brute", ["h_chain", "h_short_weight", "h_press", "h_call_levies"]),
   cope: lord("Marrable Cope", "Fleeces All Alike", 14, "hedge_reeve", 1.5, "fighter", ["h_shears", "h_drive", "e_sweep_round", "h_call_hounds"], { tint: [ASH4, 0.45] }),
@@ -55453,11 +55453,11 @@ function valeSpawns() {
         if (!open2(x, z2) || valeRoadDistance(x, z2) < ROADSIDE.from || taken4.some((o) => hypot(o.x - x, o.z - z2) < Math.max(o.gap - 1, ROADSIDE.gap))) continue;
         const dice6 = rng2(), there = wayside(x, z2, dice6);
         if (there.level >= NORTH_FROM && Math.round(next3 / ROADSIDE.every) % 2) break;
-        const easy = beyondBeginners(x, z2, there.level, there.who.length), who3 = easy ? { who: [dice6 < 0.7 ? "boar" : "wolf"], level: Math.min(2, wildLevel2(x, z2)) } : there;
+        const easy = beyondBeginners(x, z2, there.level, there.who.length), who4 = easy ? { who: [dice6 < 0.7 ? "boar" : "wolf"], level: Math.min(2, wildLevel2(x, z2)) } : there;
         taken4.push({ x, z: z2, gap: ROADSIDE.gap });
-        who3.who.forEach((enemy3, m) => {
+        who4.who.forEach((enemy3, m) => {
           const p = collisionOf().settle(x + m * 2.1, z2 + m * 0.8, 0.8);
-          out6.push({ enemy: enemy3, x: p.x, z: p.z, roam: 5, level: who3.level, area: easy ? null : placeWithEnemies(x, z2), camp: camp3, ...GRAZES.has(enemy3) ? { mild: true } : {} });
+          out6.push({ enemy: enemy3, x: p.x, z: p.z, roam: 5, level: who4.level, area: easy ? null : placeWithEnemies(x, z2), camp: camp3, ...GRAZES.has(enemy3) ? { mild: true } : {} });
         });
         camp3++;
         side2 = -side2;
@@ -55939,7 +55939,7 @@ var ngon = (x, z2, r, n2, turn3 = Math.PI / n2) => Array.from({ length: n2 }, (_
 var round6 = (v) => Math.round(v * 1e3) / 1e3;
 
 // packages/shared/src/dungeons/abbey/layout.ts
-var room2 = (id5, name3, storey, top, roof, style, sound) => ({ id: id5, name: name3, storey, top, roof, style, ...sound ? { sound } : {} });
+var room2 = (id5, name4, storey, top, roof, style, sound) => ({ id: id5, name: name4, storey, top, roof, style, ...sound ? { sound } : {} });
 var ROOMS2 = [
   room2("porch", "The Porch", 1, 8.5, "broken", "church", "rain"),
   room2("parlour", "The Parlour", 1, 5.6, "timber", "house", "drip"),
@@ -57241,7 +57241,7 @@ var WEAPON_NAMES = {
   tome: "Tome",
   quiver: "Quiver"
 };
-var any = (id5, name3, slot) => ({ id: id5, name: name3, slot, classes: null });
+var any = (id5, name4, slot) => ({ id: id5, name: name4, slot, classes: null });
 var list5 = [
   ...ARMOR_CLASSES.flatMap((a) => ARMOR_SLOTS.map((slot) => ({ id: armorBase(a, slot), name: PIECE[a][slot], slot, armor: a, classes: wearers(a) }))),
   any("cloak", "Cloak", "back"),
@@ -57584,16 +57584,16 @@ function sharesFor(profile, c2) {
 }
 function makerOf(base12, classId2) {
   if (classId2) return classId2;
-  const who3 = ["warrior", "mage", "ranger"].filter((c2) => madeFor(base12, c2));
-  return who3.length === 1 ? who3[0] : null;
+  const who4 = ["warrior", "mage", "ranger"].filter((c2) => madeFor(base12, c2));
+  return who4.length === 1 ? who4[0] : null;
 }
 var WEAPON_POWER = 0.45;
 var isArm = (slot) => slot === "mainhand" || slot === "twohand";
 var ONLY = { shield: ["tank"], greatsword: ["damage"], greataxe: ["damage"], maul: ["damage"], offblade: ["damage"], quiver: ["damage"], bow: ["damage"] };
 var TRINKET_ONLY = { charm: ["longroad", "threshold", "cairn", "anvil", "lantern", "vigil"], ember: ["kiln", "whetstone", "westwind", "hail", "quarry", "bellrope"] };
 function profilesFor(base12, classId2, role) {
-  const who3 = classId2 ? [classId2] : base12.classes ?? ["warrior", "mage", "ranger"];
-  const roles = new Set(who3.flatMap((c2) => CLASS_ROLES[c2]));
+  const who4 = classId2 ? [classId2] : base12.classes ?? ["warrior", "mage", "ranger"];
+  const roles = new Set(who4.flatMap((c2) => CLASS_ROLES[c2]));
   const only = base12.weapon ? ONLY[base12.weapon] : void 0, trinket = TRINKET_ONLY[base12.id];
   const fits5 = list6.filter((p) => roles.has(p.role) && (!only || only.includes(p.role)) && (!trinket || trinket.includes(p.id)) && !(isArm(base12.slot) && p.id === "longroad"));
   const wanted = role ? fits5.filter((p) => p.role === role) : fits5;
@@ -57609,11 +57609,11 @@ function rollItem(baseId, ilvl, rarity2, rng2, uid, o = {}) {
   const level4 = Math.max(1, Math.round(ilvl)), die2 = rng2(), named4 = o.profile ? PROFILES[o.profile] : one2(profilesFor(base12, o.classId ?? null, o.role), () => die2);
   const profile = rarity2 === "common" ? null : named4, better = rarity2 === "epic" || rarity2 === "legendary";
   const band = Math.min(5, bandOf(level4) + (better ? 1 : 0));
-  const quality = 1 - SPREAD2 + rng2() * SPREAD2 * 2, name3 = nameOf(base12, bandOf(level4), rarity2, profile, rng2), look5 = lookOf(base12, band, level4, rarity2, rng2, o.palette);
+  const quality = 1 - SPREAD2 + rng2() * SPREAD2 * 2, name4 = nameOf(base12, bandOf(level4), rarity2, profile, rng2), look5 = lookOf(base12, band, level4, rarity2, rng2, o.palette);
   return {
     uid,
     base: baseId,
-    name: name3,
+    name: name4,
     slot: base12.slot,
     rarity: rarity2,
     ilvl: level4,
@@ -57682,12 +57682,12 @@ function fullSet(c2, ilvl, rarity2, rng2, uid, o = {}) {
 }
 
 // packages/shared/src/items/uniques/make.ts
-var unique = (id5, name3, base12, rarity2, ilvl, profile, text4, look5) => ({ id: id5, name: name3, base: base12, rarity: rarity2, ilvl, shares: sharesFor(PROFILES[profile], makerOf(ITEM_BASES[base12])), text: text4, ...look5 ? { look: look5 } : {} });
+var unique = (id5, name4, base12, rarity2, ilvl, profile, text4, look5) => ({ id: id5, name: name4, base: base12, rarity: rarity2, ilvl, shares: sharesFor(PROFILES[profile], makerOf(ITEM_BASES[base12])), text: text4, ...look5 ? { look: look5 } : {} });
 var BONUS_SHARE = [0.03, 0.05];
 function suit(s) {
   const shares = sharesFor(PROFILES[s.profile], makerOf(ITEM_BASES[armorBase(s.armor, "chest")])), items = Object.entries(s.pieces).map(([slot, p]) => {
-    const [name3, rarity2] = typeof p === "string" ? [p, s.rarity] : p;
-    return { id: `${s.id}_${slot}`, name: name3, base: armorBase(s.armor, slot), rarity: rarity2, ilvl: s.ilvl, shares, look: s.look, text: s.text, set: s.id };
+    const [name4, rarity2] = typeof p === "string" ? [p, s.rarity] : p;
+    return { id: `${s.id}_${slot}`, name: name4, base: armorBase(s.armor, slot), rarity: rarity2, ilvl: s.ilvl, shares, look: s.look, text: s.text, set: s.id };
   });
   const whole2 = BUDGET_PER_LEVEL * (s.ilvl + 1) * RARITY_MULT[s.rarity];
   return { set: { id: s.id, name: s.name, pieces: items.map((i) => i.id), bonuses: BONUS_SHARE.map((k, i) => ({ pieces: 2 + i * 2, stats: spend(whole2 * k, shares) })) }, items };
@@ -58077,7 +58077,7 @@ function worthOf(s, role, classId2) {
 }
 
 // packages/shared/src/crafts/materials.ts
-var material = (id5, name3, family, word, m) => ({ id: id5, name: name3, family, word, ...m });
+var material = (id5, name4, family, word2, m) => ({ id: id5, name: name4, family, word: word2, ...m });
 var list7 = [
   // ── Briarvale: what a poor country has ──
   material("bloom", "Red Bloom", "metal", "Bloom", { region: "briarvale", ilvl: 4, needs: 1, palettes: ["rust", "russet", "walnut", "iron"], lean: "hp", good: "Soft, and it gives before it breaks.", desc: "Bog iron. It grows in the banks of the Lark like a scab, and it bends before it breaks." }),
@@ -58461,7 +58461,7 @@ function nodesNear(zone2, x, z2, r) {
 }
 
 // packages/shared/src/crafts/trades.ts
-var trade2 = (id5, name3, one5, place7, doing, ms3, blurb) => ({ id: id5, name: name3, one: one5, place: place7, doing, ms: ms3, blurb });
+var trade2 = (id5, name4, one5, place7, doing, ms4, blurb) => ({ id: id5, name: name4, one: one5, place: place7, doing, ms: ms4, blurb });
 var TRADES2 = {
   smith: trade2("smith", "Smithing", "smith", "an anvil", "At the anvil", 2400, "Blades, axes, hammers, mail and shields. Mostly for whoever stands in front."),
   leatherworker: trade2("leatherworker", "Leatherwork", "leatherworker", "a bench", "At the bench", 2400, "Hoods, jerkins, boots, cloaks and quivers. For whoever would rather not be seen."),
@@ -58556,7 +58556,7 @@ var FIND_KIND_IDS = list9.map((k) => k.id);
 var BARREN = /* @__PURE__ */ new Set([...BARE, ...BURNT, "glacier"]);
 
 // packages/shared/src/vale/things.ts
-var thing = (id5, name3, verb, doing, ms3 = 1500, backMs = 25e3, look5) => ({ id: id5, name: name3, verb, doing, ms: ms3, backMs, ...look5 ? { look: look5 } : {} });
+var thing = (id5, name4, verb, doing, ms4 = 1500, backMs = 25e3, look5) => ({ id: id5, name: name4, verb, doing, ms: ms4, backMs, ...look5 ? { look: look5 } : {} });
 var VALE_THINGS = {
   seed_sack: thing("seed_sack", "Seed Sack", "Pick up the seed sack", "Picking up"),
   lost_hen: thing("lost_hen", "Runaway Hen", "Catch the hen", "Catching the hen", 1200),
@@ -59621,7 +59621,7 @@ var WARRIOR = [
 ];
 
 // packages/shared/src/settlements/auras.ts
-var good = (id5, name3, desc, minutes, more2) => ({ id: id5, name: name3, desc, school: "holy", harmful: false, durationMs: minutes * 6e4, maxStacks: 1, ...more2 });
+var good = (id5, name4, desc, minutes, more2) => ({ id: id5, name: name4, desc, school: "holy", harmful: false, durationMs: minutes * 6e4, maxStacks: 1, ...more2 });
 var CIVIC_AURAS = [
   good("blessed", "Blessed", "Damage taken reduced by 5%.", 30, { damageTakenMult: 0.95 }),
   good("blessed_long", "Blessed", "Damage taken reduced by 5%.", 60, { damageTakenMult: 0.95 }),
@@ -59753,9 +59753,9 @@ for (const list17 of Object.values(byClass)) list17.sort((a, b2) => a.slot - b2.
 function abilitiesForClass(classId2) {
   return byClass[classId2];
 }
-var work = (id5, name3, castMs, cast = "channel") => ({
+var work = (id5, name4, castMs, cast = "channel") => ({
   id: id5,
-  name: name3,
+  name: name4,
   desc: "",
   school: "physical",
   target: "none",
@@ -59842,9 +59842,9 @@ var WORLD_ABILITIES = {
 var STEADY = new Set(Object.values(ABILITIES17).filter((a) => a.effects.some((f) => f.t === "field" && !FIELDS2[f.field].trap || f.t === "aura" && AURAS[f.aura]?.pulse !== void 0)).map((a) => a.id));
 
 // packages/shared/src/talents/kit.ts
-function talent(id5, name3, row4, col, v, text4, mods, needs3) {
+function talent(id5, name4, row4, col, v, text4, mods, needs3) {
   const at12 = (rank4) => v[Math.max(1, Math.min(v.length, rank4)) - 1];
-  return { id: id5, name: name3, row: row4, col, max: v.length, text: (r) => text4(at12(r)), mods: (r) => r < 1 ? [] : mods(at12(r), Math.min(r, v.length)), ...needs3 ? { needs: needs3 } : {} };
+  return { id: id5, name: name4, row: row4, col, max: v.length, text: (r) => text4(at12(r)), mods: (r) => r < 1 ? [] : mods(at12(r), Math.min(r, v.length)), ...needs3 ? { needs: needs3 } : {} };
 }
 var steps2 = (step6, n2) => Array.from({ length: n2 }, (_, i) => Math.round(step6 * (i + 1) * 1e3) / 1e3);
 var pc = (v) => v / 100;
@@ -59854,7 +59854,7 @@ var ability = (of, mod2) => ({ t: "ability", of, mod: mod2 });
 var aura2 = (of, mod2) => ({ t: "aura", of, mod: mod2 });
 var pet = (mod2) => ({ t: "pet", mod: mod2 });
 var proc = (p) => ({ t: "proc", proc: p });
-var teaches = (id5, name3, row4, col, abil, text4, needs3) => talent(id5, name3, row4, col, [1], () => text4, () => [{ t: "grant", abil }], needs3);
+var teaches = (id5, name4, row4, col, abil, text4, needs3) => talent(id5, name4, row4, col, [1], () => text4, () => [{ t: "grant", abil }], needs3);
 
 // packages/shared/src/talents/trees/ranger.ts
 var KNIVES = ["long_knife", "flense", "knife_dance"];
@@ -60264,7 +60264,7 @@ function enemyStats(def2, level4) {
   const l = Math.max(0, level4 - def2.level), more2 = enemyAnswer(level4, def2.rank);
   return { maxHp: Math.round((def2.hp + def2.hpPerLevel * l) * more2.hp), power: (def2.power + def2.powerPerLevel * l) * more2.power, armor: def2.armor + 6 * l, crit: 0.04, haste: 0, guard: 0, spirit: 0 };
 }
-var hasted = (ms3, haste) => haste > 0 ? Math.round(ms3 / (1 + haste)) : ms3;
+var hasted = (ms4, haste) => haste > 0 ? Math.round(ms4 / (1 + haste)) : ms4;
 function armorMitigation(armor, attackerLevel) {
   if (armor <= 0) return 0;
   return Math.min(0.7, armor / (armor + 95 + 42 * attackerLevel));
@@ -60349,11 +60349,11 @@ function topThreat(t3) {
   for (const [id5, amount2] of t3.entries) if (!best || amount2 > best.amount) best = { id: id5, amount: amount2 };
   return best;
 }
-function taunt(t3, id5, now, ms3) {
+function taunt(t3, id5, now, ms4) {
   const top = topThreat(t3);
   t3.entries.set(id5, Math.max(t3.entries.get(id5) ?? 0, top?.amount ?? 0, 1));
   t3.target = id5;
-  t3.forcedUntil = now + ms3;
+  t3.forcedUntil = now + ms4;
 }
 function removeThreat(t3, id5) {
   t3.entries.delete(id5);
@@ -60443,6 +60443,26 @@ var LONGEST = 12 * MINUTE;
 // packages/shared/src/frames.ts
 var FRAME_PARTS = ["sim", "actors", "env", "modules", "render"];
 
+// packages/shared/src/feedback.ts
+var FEEDBACK_KINDS = ["broken", "wrong", "idea", "like"];
+var FEEDBACK_STATES = ["new", "seen", "planned", "done", "no"];
+var FEEDBACK_MIN = 3;
+var FEEDBACK_MAX = 1e3;
+var FEEDBACK_FEW = 5;
+var FEEDBACK_FEW_MINUTES = 10;
+var FEEDBACK_DAY = 30;
+var UNSEEN = /(?!\n)[\p{Cc}\u00ad\u061c\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f\ufeff\ufff9-\ufffb\u{e0000}-\u{e0fff}]/gu;
+var plainText = (raw) => raw.replace(new RegExp("\\p{Cs}", "gu"), "\uFFFD").replace(/\r\n?|[\u0085\u2028\u2029]/g, "\n").replace(/\t/g, " ").replace(UNSEEN, "").replace(/\n{4,}/g, "\n\n\n").trim();
+var FEEDBACK_MARK = "[feedback] ";
+var escaped = (s) => {
+  let out6 = "";
+  for (let i = 0; i < s.length; i++) out6 += `\\u${s.charCodeAt(i).toString(16).padStart(4, "0")}`;
+  return out6;
+};
+function feedbackLine({ id: id5, at: at12, kind: kind3, name: name4, level: level4, class: cls, where, text: text4, context }) {
+  return FEEDBACK_MARK + JSON.stringify({ id: id5, at: at12, kind: kind3, name: name4, level: level4, class: cls, where, text: text4, context }).replace(/[[\p{C}\p{Zl}\p{Zp}]/gu, escaped);
+}
+
 // packages/shared/src/data/types.ts
 var WEAK_BELOW = 0.35;
 
@@ -60467,12 +60487,12 @@ function swapFor(gear2, item2, wanted, role = "damage") {
   if (item2.slot === "offhand" && gear2.mainhand?.slot === "twohand") off.push("mainhand");
   return { place: place7, off };
 }
-function equip({ bag, gear: gear2 }, uid, who3, size, wanted) {
+function equip({ bag, gear: gear2 }, uid, who4, size, wanted) {
   const at12 = bag.findIndex((i) => i.uid === uid), found4 = bag[at12];
   if (!found4) return { ok: false, why: "gone" };
-  const why = wearProblem(found4, who3.classId, who3.level);
+  const why = wearProblem(found4, who4.classId, who4.level);
   if (why) return { ok: false, why };
-  const { place: place7, off } = swapFor(gear2, found4, wanted, who3.role), gone3 = off.map((p) => gear2[p]);
+  const { place: place7, off } = swapFor(gear2, found4, wanted, who4.role), gone3 = off.map((p) => gear2[p]);
   if (bag.length - 1 + gone3.length > size && gone3.length > 1) return { ok: false, why: "full" };
   const item2 = found4.bind === "equip" && !found4.bound ? { ...found4, bound: true } : found4, next3 = { ...gear2 };
   for (const p of off) next3[p] = null;
@@ -60655,9 +60675,9 @@ var KIT = {
 };
 function starterGear(c2, uid) {
   const out6 = emptyGear();
-  for (const [place7, base12, name3, style, palette] of KIT[c2]) {
+  for (const [place7, base12, name4, style, palette] of KIT[c2]) {
     const slot = place7 === "mainhand" && base12 === "staff" ? "twohand" : place7;
-    out6[place7] = { uid: uid(), base: base12, name: name3, slot, rarity: "common", ilvl: 1, req: 1, stats: {}, look: lookKey(slot, style, palette), bind: "none" };
+    out6[place7] = { uid: uid(), base: base12, name: name4, slot, rarity: "common", ilvl: 1, req: 1, stats: {}, look: lookKey(slot, style, palette), bind: "none" };
   }
   return out6;
 }
@@ -61105,7 +61125,7 @@ var quiet = (id5, { upto = 6, ...d }, play, passer) => ({
   plot: "quiet",
   ...d,
   foes: { briarvale: [{ upto, who: [] }] },
-  play: play.map(([by5, say6, ms3, doing, beasts]) => ({ by: by5, say: say6, ms: ms3, ...doing === void 0 ? {} : { doing }, ...beasts === void 0 ? {} : { beasts } })),
+  play: play.map(([by5, say6, ms4, doing, beasts]) => ({ by: by5, say: say6, ms: ms4, ...doing === void 0 ? {} : { doing }, ...beasts === void 0 ? {} : { beasts } })),
   passer,
   byDay: true,
   lasts: Math.round(play.reduce((t3, b2) => t3 + b2[2], 0) / 1e3),
@@ -61486,7 +61506,7 @@ function patrolSpawns(from5, to2, strength) {
 var FIND_GOODS = Object.values(LORE).flatMap((l) => Object.values(l.goods));
 
 // packages/shared/src/data/goods.ts
-var good2 = (id5, name3, kind3, desc, price, worth3, effect2, minLevel = 1) => ({ id: id5, name: name3, kind: kind3, desc, price, worth: worth3, minLevel, ...effect2 ? { effect: effect2 } : {} });
+var good2 = (id5, name4, kind3, desc, price, worth3, effect2, minLevel = 1) => ({ id: id5, name: name4, kind: kind3, desc, price, worth: worth3, minLevel, ...effect2 ? { effect: effect2 } : {} });
 var list13 = [
   good2("bread", "Larkwell Loaf", "food", "Restores 45% of your health over 10 sec. Only out of combat.", 6, 1, { t: "eat", share: 0.45 }),
   good2("stew", "Posy's Stew", "food", "Restores 80% of your health over 10 sec. Only out of combat.", 22, 4, { t: "eat", share: 0.8 }, 3),
@@ -61928,12 +61948,12 @@ var known3 = /* @__PURE__ */ new Map();
 var list14 = [];
 var SHARE2 = [1, 1, 1, 0.9, 0.75, 0.66, 0.7, 0.7, 0.8, 0.68, 0.35];
 var valeWork = (level4) => (110 + 115 * level4) * SHARE2[Math.min(level4, SHARE2.length - 1)];
-function tale(id5, level4, name3, giver, r) {
+function tale(id5, level4, name4, giver, r) {
   const w = r.weight ?? 1;
   list14.push({
     id: `tale:${id5}`,
     kind: "tale",
-    name: name3,
+    name: name4,
     region: null,
     giver,
     ender: r.ender ?? giver,
@@ -61973,7 +61993,7 @@ tale("lesson", 1, "Ask Somebody Who Knows", "hobb", {
   goals: [{ t: "talk", label: "Speak with your class trainer" }],
   pay: { lesson: true, goods: { potion: 2, bread: 4 } }
 });
-var drill = (classId2, giver, name3, label, text4, calls3, wait, done3, cheers) => tale(`drill_${classId2}`, 1, name3, giver, { classId: classId2, weight: 0.35, after: ["lesson"], text: text4, calls: calls3, wait, done: done3, cheers, goals: [{ t: "kill", enemies: ["straw_man"], count: 1, label, area: "larkwell" }], pay: { gear: { slot: "weapon", ilvl: 3, rarity: "uncommon" } } });
+var drill = (classId2, giver, name4, label, text4, calls3, wait, done3, cheers) => tale(`drill_${classId2}`, 1, name4, giver, { classId: classId2, weight: 0.35, after: ["lesson"], text: text4, calls: calls3, wait, done: done3, cheers, goals: [{ t: "kill", enemies: ["straw_man"], count: 1, label, area: "larkwell" }], pay: { gear: { slot: "weapon", ilvl: 3, rarity: "uncommon" } } });
 drill(
   "warrior",
   "ysolde",
@@ -63467,9 +63487,9 @@ var HOUSEFOLK = {
 var atHome = null;
 function housefolk() {
   return atHome ??= VALE_STRUCTURES.flatMap((s) => {
-    const r = roomOf(s), who3 = HOUSEFOLK[s.kind], area2 = areaAt(s.x, s.z);
-    if (!r || !who3 || !area2 || !VILLAGES.has(area2)) return [];
-    const [body, ...doing] = who3, fire = doing.includes("warm") ? atFire(s, r) : [], work5 = doing.filter((d) => d !== "warm" || !fire.length), chair = seats(s, r, 1), all7 = [...places(s, r, 3 - fire.length, [...fire, ...chair]).map((q, i) => ({ ...q, doing: work5[i % work5.length] })), ...fire, ...chair].map((q) => ({ ...q, home: true, via: q.via?.slice(1) }));
+    const r = roomOf(s), who4 = HOUSEFOLK[s.kind], area2 = areaAt(s.x, s.z);
+    if (!r || !who4 || !area2 || !VILLAGES.has(area2)) return [];
+    const [body, ...doing] = who4, fire = doing.includes("warm") ? atFire(s, r) : [], work5 = doing.filter((d) => d !== "warm" || !fire.length), chair = seats(s, r, 1), all7 = [...places(s, r, 3 - fire.length, [...fire, ...chair]).map((q, i) => ({ ...q, doing: work5[i % work5.length] })), ...fire, ...chair].map((q) => ({ ...q, home: true, via: q.via?.slice(1) }));
     return all7.length ? [{ body, places: all7 }] : [];
   });
 }
@@ -65397,7 +65417,7 @@ var FIND_ROOM_M = 14;
 var besideFind = (x, z2) => findsNear(x, z2, FIND_ROOM_M * 1.5).some((f) => f.kind !== "heart" && Math.abs(f.x - x) < FIND_ROOM_M + 0.6 && Math.abs(f.z - z2) < FIND_ROOM_M + 0.6);
 
 // packages/shared/src/war/defs.ts
-var hold2 = (region4, kind3, id5, name3, x, z2, yaw, r, level4, from5, more2 = {}) => ({ id: id5, region: region4, kind: kind3, name: name3, x, z: z2, yaw, r, level: level4, from: from5, ...more2 });
+var hold2 = (region4, kind3, id5, name4, x, z2, yaw, r, level4, from5, more2 = {}) => ({ id: id5, region: region4, kind: kind3, name: name4, x, z: z2, yaw, r, level: level4, from: from5, ...more2 });
 var ROWS4 = [
   // hollowdown
   hold2("hollowdown", "camp", "sodden_row", "Sodden Row", -3630, 3e3, -0.18, 26, 10, "fort_ledger", { site: "hollowdown_founding" }),
@@ -66173,7 +66193,7 @@ function layOutHub(id5, h, site3, others = []) {
     }) && unevenness(b2.x, b2.z, e) < most3;
   };
   const free3 = (b2, gap) => !boxes.some((o) => touch(o, b2, gap)) && !kept5.some((o) => touch(o, b2, gap + 0.6));
-  const name3 = (kind3) => {
+  const name4 = (kind3) => {
     const n2 = count3[kind3] = (count3[kind3] ?? 0) + 1;
     return n2 === 1 ? kind3 : `${kind3}#${n2}`;
   };
@@ -66190,7 +66210,7 @@ function layOutHub(id5, h, site3, others = []) {
       const a = rng2() * Math.PI * 2, d = from5 === 0 && i === 0 ? 0 : from5 + i / 90 * open7, b2 = { x: middle3.x + sin(a) * d, z: middle3.z + cos(a) * d, hx, hz, yaw: a + Math.PI };
       if (streetGap(b2) < 0.5 || !free3(b2, 1.5) || !level4(b2, 1)) continue;
       put3(kind3, b2);
-      doors4.set(name3(kind3), { ...beside2(b2, 0, hz + 1.3), yaw: b2.yaw });
+      doors4.set(name4(kind3), { ...beside2(b2, 0, hz + 1.3), yaw: b2.yaw });
       done3 = true;
     }
   }
@@ -66239,7 +66259,7 @@ function layOutHub(id5, h, site3, others = []) {
       const d = hypot(b2.x - middle2.x, b2.z - middle2.z);
       if (d - Math.min(hx, hz) < open6 - 1 || !OUTSIDE.has(kind3) && d > r || streetGap(b2, kind3 === "field" ? 1.5 : 0.7) < 0 || !free3(b2, kind3 === "field" ? 1 : alley) || !level4(b2, kind3 === "field" ? 3 : 1.7) || wall && OUTSIDE.has(kind3) && within2(wall.line, b2)) continue;
       put3(kind3, b2, s);
-      doors4.set(name3(kind3), { ...beside2(b2, 0, hz + 1.4), yaw: b2.yaw });
+      doors4.set(name4(kind3), { ...beside2(b2, 0, hz + 1.4), yaw: b2.yaw });
       return true;
     }
     return false;
@@ -66265,7 +66285,7 @@ function layOutHub(id5, h, site3, others = []) {
     const at12 = { dock: [2.5], rowboat: [-1.5], fish_rack: [6, 9, 13] }[kind3].flatMap((inland) => shores.map((s) => ({ x: s.x - sin(s.yaw) * inland, z: s.z - cos(s.yaw) * inland, ...sizeOf(kind3), yaw: kind3 === "dock" ? s.yaw : s.yaw + 0.5 }))).find((b2) => free3(b2, 1.2));
     if (at12) {
       put3(kind3, at12);
-      doors4.set(name3(kind3), { ...beside2(at12, 0, -(at12.hz + 1.2)), yaw: at12.yaw + Math.PI });
+      doors4.set(name4(kind3), { ...beside2(at12, 0, -(at12.hz + 1.2)), yaw: at12.yaw + Math.PI });
     }
   }
   const reach = boxes.reduce((m, b2, i) => OUTSIDE.has(structures2[i].kind) ? m : Math.max(m, hypot(b2.x - middle2.x, b2.z - middle2.z) + Math.max(b2.hx, b2.hz)), open6 + 4);
@@ -66425,10 +66445,10 @@ function toLines(lines, x, z2, most3) {
 }
 var toRoad = (lanes, x, z2, most3 = 60) => toLines(lanes, x, z2, toLines(roadLines(), x, z2, most3));
 var EDGE_M = 4;
-var widthOf = (who3) => who3.length === 1 ? 0 : 1.7 + who3.length * 0.25;
-function standOff(who3, level4, roam, wide2 = widthOf(who3)) {
+var widthOf = (who4) => who4.length === 1 ? 0 : 1.7 + who4.length * 0.25;
+function standOff(who4, level4, roam, wide2 = widthOf(who4)) {
   let sees2 = 0;
-  for (const id5 of who3) {
+  for (const id5 of who4) {
     const def2 = ENEMIES18[id5];
     if (def2) sees2 = Math.max(sees2, aggroReach(def2, Math.max(level4, def2.level), Math.max(level4, def2.level) - 2));
   }
@@ -66453,7 +66473,7 @@ function fromTowns(safe, x, z2) {
   }
   return d;
 }
-var standOffTown = (who3, level4, roam, wide2 = widthOf(who3)) => Math.max(TOWN_QUIET_M + wide2, standOff(who3, level4, roam, wide2));
+var standOffTown = (who4, level4, roam, wide2 = widthOf(who4)) => Math.max(TOWN_QUIET_M + wide2, standOff(who4, level4, roam, wide2));
 
 // packages/shared/src/realm/lanes.ts
 var STEP7 = 8;
@@ -66566,12 +66586,12 @@ function lowestOf(book) {
 }
 var WIDE_M2 = 8;
 var capAt = (book, d) => d < NEAR_M2 + WIDE_M2 ? lowestOf(book) : d < RING_M + WIDE_M2 ? lowestOf(book) + 1 : Infinity;
-var baseOf = (who3) => Math.max(...who3.map((id5) => ENEMIES18[id5]?.level ?? 0));
+var baseOf = (who4) => Math.max(...who4.map((id5) => ENEMIES18[id5]?.level ?? 0));
 var asked = /* @__PURE__ */ new WeakMap();
-function askedFor2(book, area2, who3) {
+function askedFor2(book, area2, who4) {
   let l = asked.get(book);
   if (!l) asked.set(book, l = new Set(book.tales.flatMap((v) => v.goals.flatMap((g2) => (g2.t === "kill" || g2.t === "useOn" ? g2.enemies : g2.t === "collect" ? g2.from : []).map((id5) => `${"area" in g2 ? g2.area : ""} ${id5}`)))));
-  return !!area2 && who3.some((id5) => l.has(`${area2} ${id5}`));
+  return !!area2 && who4.some((id5) => l.has(`${area2} ${id5}`));
 }
 function weakest(own4, all7, x, z2) {
   let cap = Infinity, d = Infinity, shut2 = false;
@@ -68045,8 +68065,8 @@ var GROUNDS = {
 };
 var wished = (list17) => {
   const n2 = list17.map((w) => {
-    const [name3, count3 = "1"] = w.split("*");
-    return { name: name3, left: Number(count3) };
+    const [name4, count3 = "1"] = w.split("*");
+    return { name: name4, left: Number(count3) };
   }), out6 = [];
   for (let any9 = true; any9; ) {
     any9 = false;
@@ -69287,11 +69307,11 @@ function settle2(n2, gx, gz) {
   const pack2 = from5.find((p) => (roll4 -= p.share) <= 0) ?? from5[0];
   if (!pack2) return [];
   const first = pack2.who[0], calm3 = grazes(first), mild = beside5 || n2.steep || calm3 || luck2(gx, gz, 17) < 0.8 || fightNear(n2) || toRoad(n2.plan.lanes, n2.x, n2.z) < standOff(pack2.who.slice(0, 3), at12, pack2.roam ?? 5);
-  const who3 = n2.steep ? [first] : mild ? Array.from({ length: 1 + Math.floor(luck2(gx, gz, 18) * (calm3 ? 2.7 : 1.6)) }, () => first) : oneOf(pack2.who, luck2(gx, gz, 21));
-  const level4 = Math.max(at12, ...who3.map((id5) => ENEMIES18[id5].level)), turn3 = luck2(gx, gz, 19) * Math.PI * 2, wide2 = who3.length === 1 ? 0 : mild ? 2.6 + who3.length * 0.5 : 1.7 + who3.length * 0.25;
+  const who4 = n2.steep ? [first] : mild ? Array.from({ length: 1 + Math.floor(luck2(gx, gz, 18) * (calm3 ? 2.7 : 1.6)) }, () => first) : oneOf(pack2.who, luck2(gx, gz, 21));
+  const level4 = Math.max(at12, ...who4.map((id5) => ENEMIES18[id5].level)), turn3 = luck2(gx, gz, 19) * Math.PI * 2, wide2 = who4.length === 1 ? 0 : mild ? 2.6 + who4.length * 0.5 : 1.7 + who4.length * 0.25;
   const camp3 = OPEN_CAMPS + hashString(`open ${gx} ${gz}`) % 8e8;
-  return who3.map((enemy3, i) => {
-    const a = turn3 + i / who3.length * Math.PI * 2, firm = (r) => {
+  return who4.map((enemy3, i) => {
+    const a = turn3 + i / who4.length * Math.PI * 2, firm = (r) => {
       const x = n2.x + sin(a) * r, z2 = n2.z + cos(a) * r;
       return dry(x, z2) && contSlope(x, z2, 3) <= 0.8;
     }, d = [wide2, wide2 * 0.6, wide2 * 0.35].find(firm) ?? Math.min(wide2, 0.5);
@@ -69479,30 +69499,30 @@ var WOODS_WONDERS = {
 // packages/shared/src/realm/wonders.ts
 var WONDERS = { ...DOWNS_WONDERS, ...FENS_WONDERS, ...WOODS_WONDERS };
 var heartOf2 = (plan2, h) => plan2.book.draft.areas[h.area.slice(h.area.indexOf(":") + 1)]?.heart;
-function middleOf(h, name3) {
-  const [r, b2] = HEARTS[name3]?.spot ?? [0, 0], c2 = cos(h.yaw), s = sin(h.yaw), x = h.x - r * c2 - b2 * s, z2 = h.z + r * s - b2 * c2;
+function middleOf(h, name4) {
+  const [r, b2] = HEARTS[name4]?.spot ?? [0, 0], c2 = cos(h.yaw), s = sin(h.yaw), x = h.x - r * c2 - b2 * s, z2 = h.z + r * s - b2 * c2;
   return { yaw: h.yaw, at: (right, before3) => ({ x: x + right * c2 + before3 * s, z: z2 - right * s + before3 * c2 }) };
 }
-var wouldBeDry = (name3, area2, at12) => (WONDERS[name3]?.pieces(mulberry32(hashString(`${area2} wonder`))) ?? []).every(([, right, before3]) => {
+var wouldBeDry = (name4, area2, at12) => (WONDERS[name4]?.pieces(mulberry32(hashString(`${area2} wonder`))) ?? []).every(([, right, before3]) => {
   const p = at12(right, before3);
   return dry(p.x, p.z);
 });
 function wondersOf(plan2) {
   return plan2.hearts.flatMap((h) => {
-    const name3 = heartOf2(plan2, h), w = name3 && WONDERS[name3];
-    if (!name3 || !w) return [];
-    const m = middleOf(h, name3), rng2 = mulberry32(hashString(`${h.area} wonder`));
-    return [{ area: h.area, name: name3, middle: m.at(0, 0), yaw: h.yaw, pieces: w.pieces(rng2).map(([kind3, right, before3, turn3 = 0, s = 1, look5], i) => ({ kind: kind3, ...m.at(right, before3), yaw: h.yaw + turn3, s, seed: look5 === void 0 ? hashString(`${h.area} ${i}`) % 4096 : look5 + 60 })) }];
+    const name4 = heartOf2(plan2, h), w = name4 && WONDERS[name4];
+    if (!name4 || !w) return [];
+    const m = middleOf(h, name4), rng2 = mulberry32(hashString(`${h.area} wonder`));
+    return [{ area: h.area, name: name4, middle: m.at(0, 0), yaw: h.yaw, pieces: w.pieces(rng2).map(([kind3, right, before3, turn3 = 0, s = 1, look5], i) => ({ kind: kind3, ...m.at(right, before3), yaw: h.yaw + turn3, s, seed: look5 === void 0 ? hashString(`${h.area} ${i}`) % 4096 : look5 + 60 })) }];
   });
 }
 var avenuesOf = (plan2) => plan2.hearts.flatMap((h) => {
-  const name3 = heartOf2(plan2, h);
-  if (!name3) return [];
-  const m = middleOf(h, name3), g2 = HEARTS[name3]?.gates?.[0] ?? [0, 20], out6 = atan2(g2[0], g2[1]);
+  const name4 = heartOf2(plan2, h);
+  if (!name4) return [];
+  const m = middleOf(h, name4), g2 = HEARTS[name4]?.gates?.[0] ?? [0, 20], out6 = atan2(g2[0], g2[1]);
   return [{ ...m.at(g2[0], g2[1]), yaw: h.yaw + out6, area: h.area }];
 });
-function dressed(list17, name3, middle2, yaw) {
-  const { as, gone: gone3 } = WONDERS[name3], c2 = cos(yaw), s = sin(yaw), near23 = (o) => {
+function dressed(list17, name4, middle2, yaw) {
+  const { as, gone: gone3 } = WONDERS[name4], c2 = cos(yaw), s = sin(yaw), near23 = (o) => {
     const x = o.x - middle2.x, z2 = o.z - middle2.z;
     return { right: x * c2 - z2 * s, before: x * s + z2 * c2, d: hypot(x, z2) };
   };
@@ -69524,14 +69544,14 @@ var settled = /* @__PURE__ */ new WeakSet();
 function openWonders(plans4) {
   byCell.clear();
   for (const plan2 of plans4) {
-    for (const { name: name3, middle: middle2, yaw, pieces } of wondersOf(plan2)) {
+    for (const { name: name4, middle: middle2, yaw, pieces } of wondersOf(plan2)) {
       for (const p of pieces) {
         const k = cellKey(Math.floor(p.x / CELL_M), Math.floor(p.z / CELL_M)), l = byCell.get(k);
         if (l) l.push(p);
         else byCell.set(k, [p]);
       }
       if (settled.has(plan2)) continue;
-      const list17 = plan2.structures, left = dressed(list17, name3, middle2, yaw);
+      const list17 = plan2.structures, left = dressed(list17, name4, middle2, yaw);
       list17.splice(0, list17.length, ...left);
     }
     settled.add(plan2);
@@ -69796,12 +69816,12 @@ function fell(gx, gz) {
   if (shut2) return null;
   const fit = packs.filter((k) => (!k.want || fits2(k.want, p.x, p.z) > 0.3) && (baseOf(k.who) <= cap || way3 >= NEAR_M2 + WIDE_M2 && askedFor2(plan2.book, area2?.row.id, k.who)));
   let roll4 = luck2(gx, gz, 4) * fit.reduce((s, k) => s + k.share, 0);
-  const who3 = fit.find((k) => (roll4 -= k.share) <= 0);
-  if (!who3) return null;
-  const level4 = Math.min(cap, levelAt(plan2, area2, p.x, p.z, luck2(gx, gz, 5), who3.levels));
-  const mild = way3 < OFF_ROAD_M || track3 < LANE_CALM_M || baseOf(who3.who) > cap || luck2(gx, gz, 8) < (who3.who.every(grazes) ? area2 ? 0.85 : 1 : calmer(plan2.book, 0.55));
-  const here7 = mild ? who3 : { ...who3, who: oneOf(who3.who, luck2(gx, gz, 9)) };
-  return { ...p, mild, who: here7, level: Math.max(level4, ...here7.who.map((e) => ENEMIES18[e]?.level ?? 0)), roam: who3.roam ?? (area2 ? 4 : 7), area: area2, region: region4 };
+  const who4 = fit.find((k) => (roll4 -= k.share) <= 0);
+  if (!who4) return null;
+  const level4 = Math.min(cap, levelAt(plan2, area2, p.x, p.z, luck2(gx, gz, 5), who4.levels));
+  const mild = way3 < OFF_ROAD_M || track3 < LANE_CALM_M || baseOf(who4.who) > cap || luck2(gx, gz, 8) < (who4.who.every(grazes) ? area2 ? 0.85 : 1 : calmer(plan2.book, 0.55));
+  const here7 = mild ? who4 : { ...who4, who: oneOf(who4.who, luck2(gx, gz, 9)) };
+  return { ...p, mild, who: here7, level: Math.max(level4, ...here7.who.map((e) => ENEMIES18[e]?.level ?? 0)), roam: who4.roam ?? (area2 ? 4 : 7), area: area2, region: region4 };
 }
 var NAMED_ROOM = 32;
 var APART3 = 17;
@@ -69832,8 +69852,8 @@ function wildIn(cx, cz) {
       crowded2 = o !== null && hypot(o.x - me.x, o.z - me.z) < APART3 && luck2(gx + i, gz + k, 6) > mine2;
     }
     if (crowded2) continue;
-    const camp3 = 1e5 + hashString(`${gx} ${gz}`) % 1e9, turn3 = luck2(gx, gz, 7) * Math.PI * 2, plan2 = planOf(me.region), alone = joins(me, plan2, gx, gz), who3 = alone ? [me.who.who[0]] : me.who.who, mild = me.mild || alone, n2 = who3.length;
-    who3.forEach((enemy3, i) => {
+    const camp3 = 1e5 + hashString(`${gx} ${gz}`) % 1e9, turn3 = luck2(gx, gz, 7) * Math.PI * 2, plan2 = planOf(me.region), alone = joins(me, plan2, gx, gz), who4 = alone ? [me.who.who[0]] : me.who.who, mild = me.mild || alone, n2 = who4.length;
+    who4.forEach((enemy3, i) => {
       const a = turn3 + i / n2 * Math.PI * 2, full = n2 === 1 ? 0 : 1.7 + n2 * 0.25, d = full > 0 && !dry(me.x + sin(a) * full, me.z + cos(a) * full) ? full * 0.35 : full;
       out6.push({ enemy: enemy3, x: me.x + sin(a) * d, z: me.z + cos(a) * d, level: me.level, roam: me.roam, camp: camp3, area: me.area?.row.id ?? null, ...mild ? { mild: true } : {} });
     });
@@ -70010,8 +70030,8 @@ function fill2(o) {
     return runs3;
   });
   const { bare: bare3 } = o;
-  for (const [name3, a] of Object.entries(book.draft.areas)) {
-    const at12 = a.figure && places3.get(`${region4}:${name3}`)?.outline;
+  for (const [name4, a] of Object.entries(book.draft.areas)) {
+    const at12 = a.figure && places3.get(`${region4}:${name4}`)?.outline;
     if (!at12) continue;
     for (const q of openGround2(a.figure, at12)) {
       if (q.own) room3.add({ x: q.x, z: q.z, r: 12 });
@@ -70020,8 +70040,8 @@ function fill2(o) {
     }
     for (const s of strokesAt(a.figure, at12)) for (const q of evenly2(s, 1.6)) o.worn.push({ x: cm2(q.x), z: cm2(q.z), r: 1.2 });
   }
-  const lay2 = (id5, name3, no5, roads3, others, somewhere, area2) => {
-    const rng2 = mulberry32(hashString(`${id5} ${name3} ${no5}`)), g2 = name3 in HEARTS ? HEARTS[name3] : GROUNDS[name3], pieces = g2.pieces(rng2, homes2), weight = pieces.map(([k, , , , s = 1]) => {
+  const lay2 = (id5, name4, no5, roads3, others, somewhere, area2) => {
+    const rng2 = mulberry32(hashString(`${id5} ${name4} ${no5}`)), g2 = name4 in HEARTS ? HEARTS[name4] : GROUNDS[name4], pieces = g2.pieces(rng2, homes2), weight = pieces.map(([k, , , , s = 1]) => {
       const f = sizeOf(k, s);
       return Math.sqrt(hypot(f.hx, f.hz));
     }), whole2 = weight.reduce((a, b2) => a + b2, 0);
@@ -70049,7 +70069,7 @@ function fill2(o) {
       }
       const wish = g2.want?.length ? g2.want.reduce((n2, w, k) => n2 + fits2(w, mid3.x, mid3.z) / (k + 1), 0) / g2.want.reduce((n2, _, k) => n2 + 1 / (k + 1), 0) : 1;
       const lonely = Math.min(1, others.reduce((m, q) => Math.min(m, hypot(q.x - mid3.x, q.z - mid3.z)), 200) / 125), extra2 = wish * 0.16 + lonely * 0.3, most3 = whole2 * Math.min(best || i < 140 ? 0.36 : 0.52, 1 - score + extra2);
-      if (most3 <= 0 || area2 && name3 in HEARTS && !wouldBeDry(name3, area2, at13)) continue;
+      if (most3 <= 0 || area2 && name4 in HEARTS && !wouldBeDry(name4, area2, at13)) continue;
       let bad = 0;
       const set3 = [];
       for (let k = 0; k < pieces.length && bad <= most3; k++) {
@@ -70068,7 +70088,7 @@ function fill2(o) {
     if (!best || !frame) return null;
     const at12 = frame;
     for (const q of best) raise4(q.kind, q.x, q.z, q.yaw, q.s, q.r, rng2);
-    if (name3 in HEARTS) {
+    if (name4 in HEARTS) {
       for (const q of best) if (!THIN3.has(q.kind)) o.clearings.push({ x: cm2(q.x), z: cm2(q.z), r: hundredth(q.r + (g2.open ?? OPEN_M)) });
     }
     if (g2.spot && area2) {
@@ -70092,11 +70112,11 @@ function fill2(o) {
       if (!luck4 || rng2() < 0.2 || !steady(p.x, p.z) || laneDistance(o.lanes, p.x, p.z) < LANE_CLEAR_M || !o.freeOfWalls(p.x, p.z, 1.4) || !outOfTown(p.x, p.z, 14) || holdOn(p.x, p.z, 26) || findsNear(p.x, p.z, 34).some((f) => f.kind !== "heart") || spawns2.some((s) => sq(s.x - p.x) + sq(s.z - p.z) < sq(26)) || o.people.some((q) => hypot(q.x - p.x, q.z - p.z) < 28)) continue;
       let roll4 = rng2() * luck4;
       const pack2 = packs.find((k) => (roll4 -= k.share) <= 0) ?? packs[0];
-      const who3 = pack2.who.slice(0, 3);
-      o.stand(who3, p, Math.max(o.levelIn(area2, pack2.levels, rng2), ...who3.map((e) => ENEMIES18[e]?.level ?? 0)), area2, rng2, rng2() < (who3.every(grazes) ? 0.85 : calmer(book, who3.length === 1 ? 0.5 : 0.25)));
+      const who4 = pack2.who.slice(0, 3);
+      o.stand(who4, p, Math.max(o.levelIn(area2, pack2.levels, rng2), ...who4.map((e) => ENEMIES18[e]?.level ?? 0)), area2, rng2, rng2() < (who4.every(grazes) ? 0.85 : calmer(book, who4.length === 1 ? 0.5 : 0.25)));
       room3.add({ x: p.x, z: p.z, r: 8 });
     }
-    return { ...middle2, name: name3, gates: (g2.gates ?? [[0, 0]]).map(([x, z2]) => at12(x, z2)), done: onRoad };
+    return { ...middle2, name: name4, gates: (g2.gates ?? [[0, 0]]).map(([x, z2]) => at12(x, z2)), done: onRoad };
   };
   const track3 = (a, b2, edge, rng2, tree2) => {
     const l = hypot(b2.x - a.x, b2.z - a.z), n2 = Math.max(2, Math.round(l / 5)), first = (rng2() < 0.5 ? 1 : -1) * (0.05 + rng2() * 0.09);
@@ -70172,8 +70192,8 @@ function fill2(o) {
         others.push(g2);
       } else o.complain(`${id5}: no room for its heart, ${draft2.heart}`);
     }
-    wishes2.forEach((name3, i) => {
-      const g2 = lay2(id5, name3, wishes2.slice(0, i).filter((w) => w === name3).length, roads3, others, (rng2) => within8(wide2, rng2, 0.88), id5);
+    wishes2.forEach((name4, i) => {
+      const g2 = lay2(id5, name4, wishes2.slice(0, i).filter((w) => w === name4).length, roads3, others, (rng2) => within8(wide2, rng2, 0.88), id5);
       if (g2) {
         laid3.push(g2);
         others.push(g2);
@@ -70218,8 +70238,8 @@ function fill2(o) {
       return o2 && hypot(o2.x - hub.square.x, o2.z - hub.square.z) < 420 ? [o2] : [];
     });
     const common2 = (x, z2, r) => !t3 || neighbours.every((t4) => t4.plots.every((q) => toRim(q.quad, { x, z: z2 }) > r * 0.8 + 1.4) && t4.strips.every((q) => q.points.every((c2) => hypot(c2.x - x, c2.z - z2) > q.half + r * 0.8 + 1)) && t4.streets.every((q) => q.line.near({ x, z: z2 }).d > q.half + q.more + r * 0.8 + 0.8));
-    wish.forEach((name3, i) => {
-      const no5 = wish.slice(0, i).filter((w) => w === name3).length, rng2 = mulberry32(hashString(`${id5} before the walls ${name3} ${no5}`)), pieces = GROUNDS[name3].pieces(rng2, homes2);
+    wish.forEach((name4, i) => {
+      const no5 = wish.slice(0, i).filter((w) => w === name4).length, rng2 = mulberry32(hashString(`${id5} before the walls ${name4} ${no5}`)), pieces = GROUNDS[name4].pieces(rng2, homes2);
       for (let k = 0; k < (t3 ? 160 : 60); k++) {
         const a = rng2() * Math.PI * 2, w = wallAt2(a), d = w + 9 + rng2() * (t3 ? 34 : Math.max(5, Math.min(18, hub.r + 6 - w))), x = hub.square.x + sin(a) * d, z2 = hub.square.z + cos(a) * d, yaw = a + (rng2() - 0.5) * 0.5, c2 = cos(yaw), n2 = sin(yaw);
         const set3 = pieces.map(([kind3, dx, dz, turn3 = 0, s = 1]) => {
@@ -70246,21 +70266,21 @@ function fill2(o) {
   const marks3 = wished(book.draft.wild.landmarks ?? []);
   if (marks3.length) {
     const stops = lookouts(region4), others = [];
-    marks3.forEach((name3, i) => {
+    marks3.forEach((name4, i) => {
       const tall = tallIn(region4, o.structures), blind = stops.filter((s) => !tall.some((t3) => sees(s.x, s.z, t3)));
       if (blind.length < 2) return;
-      const no5 = marks3.slice(0, i).filter((w) => w === name3).length, dice6 = mulberry32(hashString(`${region4} mark ${name3} ${no5}`)), h = 15, tried = [];
+      const no5 = marks3.slice(0, i).filter((w) => w === name4).length, dice6 = mulberry32(hashString(`${region4} mark ${name4} ${no5}`)), h = 15, tried = [];
       for (let k = 0; k < 170; k++) {
         const b2 = blind[Math.floor(dice6() * blind.length)], a = dice6() * Math.PI * 2, d = 45 + dice6() * 190, x = b2.x + sin(a) * d, z2 = b2.z + cos(a) * d;
         if (!steady(x, z2) || !outOfTown(x, z2, 40) || holdOn(x, z2, 50) || !room3.free(x, z2, 14) || unevenness(x, z2, 12) > 5) continue;
-        const t3 = { x, z: z2, top: contHeight(x, z2) + h, h, kind: name3 };
+        const t3 = { x, z: z2, top: contHeight(x, z2) + h, h, kind: name4 };
         tried.push({ x, z: z2, n: blind.filter((s) => hypot(s.x - x, s.z - z2) < 300 && sees(s.x, s.z, t3)).length });
       }
       tried.sort((a, b2) => b2.n - a.n);
       const best = tried.slice(0, 5).filter((t3) => t3.n > 0 && t3.n >= tried[0].n * 0.6);
       if (!best.length) return;
       let turn3 = 0;
-      const g2 = lay2(`${region4} mark`, name3, no5, [], others, (rng2) => {
+      const g2 = lay2(`${region4} mark`, name4, no5, [], others, (rng2) => {
         const t3 = best[Math.floor(turn3++ / 9) % best.length];
         return { x: t3.x + (rng2() - 0.5) * 16, z: t3.z + (rng2() - 0.5) * 16 };
       }, null);
@@ -70277,8 +70297,8 @@ function fill2(o) {
       }
       return { x: Infinity, z: Infinity };
     };
-    wild2.forEach((name3, i) => {
-      const g2 = lay2(`${region4} wild`, name3, wild2.slice(0, i).filter((w) => w === name3).length, roads3, others, somewhere, null);
+    wild2.forEach((name4, i) => {
+      const g2 = lay2(`${region4} wild`, name4, wild2.slice(0, i).filter((w) => w === name4).length, roads3, others, somewhere, null);
       if (g2) {
         laid3.push(g2);
         others.push(g2);
@@ -70689,11 +70709,11 @@ function fell2(p, from5, to2, n2, clears) {
 
 // packages/shared/src/war/layoutParts.ts
 var near4 = (rng2, k) => (rng2() - 0.5) * 2 * k;
-function squad(s, key13, right, ahead3, who3, from5 = 0, o = {}) {
+function squad(s, key13, right, ahead3, who4, from5 = 0, o = {}) {
   const mid3 = s.p.stand(right, ahead3, 7, o.out);
   if (!mid3) return;
-  who3.forEach((role, i) => {
-    const a = i / who3.length * Math.PI * 2 + s.rng() * 1.2, d = who3.length === 1 ? 0 : 1.5 + s.rng() * 0.7, { x, z: z2 } = s.p.free(mid3.x + sin(a) * d, mid3.z + cos(a) * d, 1.6) ?? mid3;
+  who4.forEach((role, i) => {
+    const a = i / who4.length * Math.PI * 2 + s.rng() * 1.2, d = who4.length === 1 ? 0 : 1.5 + s.rng() * 0.7, { x, z: z2 } = s.p.free(mid3.x + sin(a) * d, mid3.z + cos(a) * d, 1.6) ?? mid3;
     s.spawns.push({ key: `${key13}.${i}`, enemy: hostFor(role, s.def.level, s.rng), x, z: z2, level: s.def.level + (o.up ?? 0), roam: o.route ? 0 : o.roam ?? 2.2, from: from5, role: o.route ? "patrol" : "guard", ...o.route ? { route: o.route.map((q) => ({ x: q.x + sin(a) * d, z: q.z + cos(a) * d })) } : {} });
   });
 }
@@ -70986,7 +71006,7 @@ function theKiln(s) {
   lord2("potter", 2, -40, 50, "captain");
   lord2("right_hand", 18, -2, 49, "guard");
   lord2("left_hand", 25, 78, 48, "guard");
-  const at12 = (key13, r, a, who3, from5 = 0, up = 0, roam = 2.2) => squad(s, key13, r + near4(s.rng, 1), a + near4(s.rng, 1), who3, from5, { roam, up });
+  const at12 = (key13, r, a, who4, from5 = 0, up = 0, roam = 2.2) => squad(s, key13, r + near4(s.rng, 1), a + near4(s.rng, 1), who4, from5, { roam, up });
   at12("seat.a", -22, -44, ["heavy"], 0, 0, 1);
   at12("seat.b", 28, -46, ["heavy"], 0, 0, 1);
   at12("seat.c", -14, -34, ["fire", "foot"]);
@@ -70995,8 +71015,8 @@ function theKiln(s) {
   at12("seat.f", 74, -44, ["heavy"], 2);
   at12("door3.a", 30, 2, ["foot", "foot"]);
   at12("door3.b", 4, 4, ["foot", "shot"]);
-  for (const [k, r, a, who3, from5] of [["make.a", 2, 60, ["heavy"], 0], ["make.b", 30, 62, ["foot", "fire"], 0], ["make.c", 28, 14, ["foot", "shot"], 0], ["make.d", -6, 26, ["heavy"], 0], ["make.h", 46, 44, ["fire", "fire"], 0], ["make.j", 40, 82, ["heavy"], 1], ["make.k", 8, 34, ["foot", "hound"], 2], ["make.m", 12, 76, ["foot", "shot"], 0], ["make.n", 52, 52, ["heavy"], 2], ["make.o", 2, 48, ["fire", "foot"], 1], ["make.p", 34, 32, ["foot", "foot"], 1], ["make.q", 22, 44, ["heavy"], 3]]) at12(k, r, a, who3, from5, -1);
-  for (const [k, r, a, who3, from5] of [["camp.a", 18, 196, ["foot", "foot"], 0], ["camp.b", 4, 192, ["foot", "shot"], 0], ["camp.c", 24, 166, ["foot", "shot"], 0], ["camp.d", 36, 150, ["foot", "fire"], 0], ["camp.e", 4, 158, ["heavy"], 0], ["camp.f", 6, 134, ["foot", "foot"], 0], ["camp.g", 42, 126, ["heavy"], 0], ["camp.h", 24, 108, ["foot", "shot"], 0], ["camp.i", 58, 164, ["foot", "hound"], 1], ["camp.o", 10, 112, ["heavy"], 1], ["camp.p", 44, 186, ["foot", "shot"], 2]]) at12(k, r, a, who3, from5, -2);
+  for (const [k, r, a, who4, from5] of [["make.a", 2, 60, ["heavy"], 0], ["make.b", 30, 62, ["foot", "fire"], 0], ["make.c", 28, 14, ["foot", "shot"], 0], ["make.d", -6, 26, ["heavy"], 0], ["make.h", 46, 44, ["fire", "fire"], 0], ["make.j", 40, 82, ["heavy"], 1], ["make.k", 8, 34, ["foot", "hound"], 2], ["make.m", 12, 76, ["foot", "shot"], 0], ["make.n", 52, 52, ["heavy"], 2], ["make.o", 2, 48, ["fire", "foot"], 1], ["make.p", 34, 32, ["foot", "foot"], 1], ["make.q", 22, 44, ["heavy"], 3]]) at12(k, r, a, who4, from5, -1);
+  for (const [k, r, a, who4, from5] of [["camp.a", 18, 196, ["foot", "foot"], 0], ["camp.b", 4, 192, ["foot", "shot"], 0], ["camp.c", 24, 166, ["foot", "shot"], 0], ["camp.d", 36, 150, ["foot", "fire"], 0], ["camp.e", 4, 158, ["heavy"], 0], ["camp.f", 6, 134, ["foot", "foot"], 0], ["camp.g", 42, 126, ["heavy"], 0], ["camp.h", 24, 108, ["foot", "shot"], 0], ["camp.i", 58, 164, ["foot", "hound"], 1], ["camp.o", 10, 112, ["heavy"], 1], ["camp.p", 44, 186, ["foot", "shot"], 2]]) at12(k, r, a, who4, from5, -2);
   at12("out.a", 20, 224, ["foot", "foot"], 0, -3, 1.4);
   at12("out.b", 27, 238, ["foot", "shot"], 0, -3, 1.4);
   at12("out.c", 12, 252, ["heavy"], 0, -3);
@@ -71824,14 +71844,14 @@ function waysHome(region4, homes2, lanes, towns3, tilled) {
     return [q, { x: q.x + sin(g2.yaw) * 9, z: q.z + cos(g2.yaw) * 9 }];
   }));
   const field = (climb) => fieldOf({ region: region4, home: around5, climb, about: homes2.flatMap((q) => q.gates), edge: 1300, roads: [...roadsOf2(region4, lanes, []), ...doors4], worn: [], structures: towns3.flatMap((t3) => t3.structures), spawns: [], tilled });
-  const wayOf2 = (f2, { name: name3, gates: gates3 }, there) => {
+  const wayOf2 = (f2, { name: name4, gates: gates3 }, there) => {
     const best = gates3.map((g2) => ({ g: g2, i: f2.of(g2.x, g2.z) })).filter((q) => q.i >= 0 && f2.cost[q.i] < Infinity).sort((a, b2) => f2.cost[a.i] - f2.cost[b2.i])[0];
     if (!best) return [];
     const path3 = f2.pathTo(best.i);
     let from5 = 0;
     for (let i = 0; i < path3.length; i++) if (there(path3[i])) from5 = i;
     const way3 = bridged(evenly2(smooth8([...path3.slice(from5).map(f2.at).slice(0, -1), best.g].reverse()), 4).map((p) => ({ x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10 })));
-    return way3 ? [{ name: name3, lane: way3.lane, spans: way3.spans, steep: !walksWell(way3.lane, way3.spans) }] : [];
+    return way3 ? [{ name: name4, lane: way3.lane, spans: way3.spans, steep: !walksWell(way3.lane, way3.spans) }] : [];
   };
   const out6 = [], left = () => homes2.filter((h) => !out6.some((w) => w.name === h.name));
   for (const climb of EASY) {
@@ -72239,23 +72259,23 @@ var LEVEL5 = 2.6;
 function createLocator(book, complain2) {
   const places3 = /* @__PURE__ */ new Map(), busy2 = /* @__PURE__ */ new Set(), { id: id5, draft: draft2 } = book;
   const here7 = (x, z2) => dry(x, z2) && regionAt(x, z2) === id5 && contSlope(x, z2, 3) < 0.5;
-  const named4 = (name3) => {
-    const known8 = places3.get(name3);
+  const named4 = (name4) => {
+    const known8 = places3.get(name4);
     if (known8) return known8;
-    const own4 = draft2.hubs[name3]?.at ?? draft2.areas[name3]?.at, s = own4 ? void 0 : siteNamed(id5, name3);
+    const own4 = draft2.hubs[name4]?.at ?? draft2.areas[name4]?.at, s = own4 ? void 0 : siteNamed(id5, name4);
     if (s) return s;
-    if (busy2.has(name3)) {
-      const same3 = siteNamed(id5, name3);
+    if (busy2.has(name4)) {
+      const same3 = siteNamed(id5, name4);
       if (same3) return same3;
     }
-    if (!own4 || busy2.has(name3)) {
-      complain2(own4 ? `"${name3}" lies by itself: its place leads back to it` : `nobody knows a place called "${name3}"`);
+    if (!own4 || busy2.has(name4)) {
+      complain2(own4 ? `"${name4}" lies by itself: its place leads back to it` : `nobody knows a place called "${name4}"`);
       return surveyOf(id5)?.middle ?? { x: 0, z: 0 };
     }
-    busy2.add(name3);
+    busy2.add(name4);
     const spot5 = find4(own4);
-    busy2.delete(name3);
-    places3.set(name3, spot5);
+    busy2.delete(name4);
+    places3.set(name4, spot5);
     return spot5;
   };
   const find4 = (at12, ok = here7, within8 = at12.within ?? 120) => {
@@ -72276,11 +72296,11 @@ function createLocator(book, complain2) {
     if (!spot5) complain2(`no fit ground near "${at12.by}"${at12.dir ? ` (${at12.dist} m ${at12.dir})` : ""}${wish.length ? ` that is ${wish.join(" and ")}` : ""}`);
     return spot5 ?? { x, z: z2 };
   };
-  const itself = (name3) => {
-    const at12 = draft2.hubs[name3]?.at;
-    return at12 !== void 0 && at12.by === name3 && !at12.dir && !at12.toward;
+  const itself = (name4) => {
+    const at12 = draft2.hubs[name4]?.at;
+    return at12 !== void 0 && at12.by === name4 && !at12.dir && !at12.toward;
   };
-  return { site: (name3) => !itself(name3) && (draft2.hubs[name3] || draft2.areas[name3]) ? void 0 : siteNamed(id5, name3), find: find4 };
+  return { site: (name4) => !itself(name4) && (draft2.hubs[name4] || draft2.areas[name4]) ? void 0 : siteNamed(id5, name4), find: find4 };
 }
 function goes(hub, s) {
   const at12 = hub.structures.indexOf(s);
@@ -72297,10 +72317,10 @@ function throughOf(hub) {
     return v > 2.5 && v < 60 && Math.abs(u) < v * 1.2 + 3;
   }));
 }
-var hubsIn = ({ draft: draft2 }, find4) => Object.entries(draft2.hubs).map(([name3, h]) => ({ name: name3, h, spot: find4.find(h.at) }));
-function hubAt({ id: region4 }, find4, { name: name3, h, spot: spot5 }, hubs2) {
-  const id5 = `${region4}:${name3}`, site3 = find4.site(h.at.by), exact = site3 && hypot(site3.x - spot5.x, site3.z - spot5.z) < 1 ? site3 : { id: id5, kind: "camp", region: region4, ...spot5, yaw: hashString(id5) % 628 / 100, r: HUB_R[h.kind] };
-  return { id: id5, site: site3, exact, plan: layOutHub(id5, h, exact, hubs2.filter((o) => o.name !== name3).map((o) => ({ ...o.spot, kind: o.h.kind }))) };
+var hubsIn = ({ draft: draft2 }, find4) => Object.entries(draft2.hubs).map(([name4, h]) => ({ name: name4, h, spot: find4.find(h.at) }));
+function hubAt({ id: region4 }, find4, { name: name4, h, spot: spot5 }, hubs2) {
+  const id5 = `${region4}:${name4}`, site3 = find4.site(h.at.by), exact = site3 && hypot(site3.x - spot5.x, site3.z - spot5.z) < 1 ? site3 : { id: id5, kind: "camp", region: region4, ...spot5, yaw: hashString(id5) % 628 / 100, r: HUB_R[h.kind] };
+  return { id: id5, site: site3, exact, plan: layOutHub(id5, h, exact, hubs2.filter((o) => o.name !== name4).map((o) => ({ ...o.spot, kind: o.h.kind }))) };
 }
 var NEAR_ROAD_M = 25;
 var TOWN_REACH_M = 230;
@@ -72327,10 +72347,10 @@ function settle3(book) {
     taken4.push({ x, z: z2, r: keep });
   };
   const roomy2 = (x, z2, r) => taken4.every((t3) => sq(t3.x - x) + sq(t3.z - z2) > sq(t3.r + r));
-  const place7 = (name3) => places3.get(name3.includes(":") ? name3 : `${region4}:${name3}`);
+  const place7 = (name4) => places3.get(name4.includes(":") ? name4 : `${region4}:${name4}`);
   const hubs2 = hubsIn(book, find4);
   for (const o of hubs2) {
-    const { name: name3, h } = o, { id: id5, site: site3, exact, plan: plan2 } = hubAt(book, find4, o, hubs2);
+    const { name: name4, h } = o, { id: id5, site: site3, exact, plan: plan2 } = hubAt(book, find4, o, hubs2);
     places3.set(id5, { row: book.places[id5], outline: { ...outlineOf(id5, plan2.square, plan2.r + 10, { ragged: 0.08 }), long: 1.06 }, hub: plan2 });
     addAll(structures2, plan2.structures);
     addAll(guards, plan2.guards);
@@ -72355,21 +72375,21 @@ function settle3(book) {
       const f = sizeOf(s.kind, s.s);
       clearings.push({ x: s.x, z: s.z, r: hypot(f.hx, f.hz) + 2 });
     }
-    if (plan2.doors.size === 0) complain2(`hub "${name3}": nothing could be built there`);
-    if (plan2.town) for (const k of townOf(plan2).missing) if (h.build.some((b2) => b2.split("*")[0] === k)) complain2(`hub "${name3}": no room for ${k}`);
+    if (plan2.doors.size === 0) complain2(`hub "${name4}": nothing could be built there`);
+    if (plan2.town) for (const k of townOf(plan2).missing) if (h.build.some((b2) => b2.split("*")[0] === k)) complain2(`hub "${name4}": no room for ${k}`);
     else for (const want of new Set(h.build)) {
       const [kind3, n2 = "1"] = want.split("*"), have = plan2.structures.filter((s) => s.kind === kind3).length;
-      if (have < Number(n2)) complain2(`hub "${name3}": room for ${have} of ${n2} ${kind3}`);
+      if (have < Number(n2)) complain2(`hub "${name4}": room for ${have} of ${n2} ${kind3}`);
     }
   }
-  for (const [name3, a] of Object.entries(draft2.areas)) {
-    const id5 = `${region4}:${name3}`;
+  for (const [name4, a] of Object.entries(draft2.areas)) {
+    const id5 = `${region4}:${name4}`;
     places3.set(id5, { row: book.places[id5], outline: outlineOf(id5, find4.find(a.at), a.r, a), hub: null });
   }
-  const entry = entryOf(book, (name3) => places3.get(`${region4}:${name3}`)?.hub?.square, complain2);
+  const entry = entryOf(book, (name4) => places3.get(`${region4}:${name4}`)?.hub?.square, complain2);
   const spans = [], lanes = (draft2.lanes ?? []).flatMap(({ from: from5, to: to2 }) => {
-    const out6 = (name3, far6) => {
-      const h = places3.get(`${region4}:${name3}`)?.hub;
+    const out6 = (name4, far6) => {
+      const h = places3.get(`${region4}:${name4}`)?.hub;
       if (!h) return [];
       const l = h.gates.map((g2) => ({ x: g2.x + sin(g2.yaw) * 4, z: g2.z + cos(g2.yaw) * 4 }));
       if (l.length) return l;
@@ -72395,10 +72415,10 @@ function settle3(book) {
   });
   for (const { hub } of places3.values()) if (hub?.town) for (const s of townOf(hub).streets) addAll(spans, bridged(evenly2(s.line.points, 2))?.spans ?? []);
   const lonely = [...places3].flatMap(([id5, p]) => {
-    const h = p.hub, name3 = id5.slice(region4.length + 1);
-    if (!h || draft2.hubs[name3].roving) return [];
+    const h = p.hub, name4 = id5.slice(region4.length + 1);
+    if (!h || draft2.hubs[name4].roving) return [];
     const gates3 = h.gates.length ? h.gates.map((g2) => ({ x: g2.x + sin(g2.yaw) * 3, z: g2.z + cos(g2.yaw) * 3 })) : [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: h.square.x + sin(i * 0.785) * (h.r + 2), z: h.square.z + cos(i * 0.785) * (h.r + 2) }));
-    return [h.square, ...gates3].some((g2) => contRoadDistance(g2.x, g2.z) < NEAR_ROAD_M || lanes.length > 0 && toLines(lanes, g2.x, g2.z, NEAR_ROAD_M + 1) < NEAR_ROAD_M) ? [] : [{ name: name3, gates: gates3 }];
+    return [h.square, ...gates3].some((g2) => contRoadDistance(g2.x, g2.z) < NEAR_ROAD_M || lanes.length > 0 && toLines(lanes, g2.x, g2.z, NEAR_ROAD_M + 1) < NEAR_ROAD_M) ? [] : [{ name: name4, gates: gates3 }];
   });
   const climbs = [];
   if (lonely.length) {
@@ -72476,17 +72496,17 @@ function settle3(book) {
     return at12;
   };
   const crowd2 = /* @__PURE__ */ new Map();
-  for (const [name3, d] of Object.entries(draft2.people)) {
-    const id5 = `${region4}:${name3}`, rng2 = mulberry32(hashString(id5)), home2 = places3.get(`${region4}:${d.at}`);
+  for (const [name4, d] of Object.entries(draft2.people)) {
+    const id5 = `${region4}:${name4}`, rng2 = mulberry32(hashString(id5)), home2 = places3.get(`${region4}:${d.at}`);
     if (!home2) {
-      complain2(`${name3} lives in "${d.at}", which is nowhere`);
+      complain2(`${name4} lives in "${d.at}", which is nowhere`);
       continue;
     }
     if (home2.hub) {
       const { hub } = home2, key13 = `${d.at}/${d.by ?? "square"}`, n2 = crowd2.get(key13) ?? 0;
       crowd2.set(key13, n2 + 1);
       const door = d.by && d.by !== "square" && d.by !== "gate" ? hub.doors.get(d.by) : void 0;
-      if (d.by && d.by !== "square" && d.by !== "gate" && !door) complain2(`${name3} stands at "${d.by}" in ${d.at}, which was not built`);
+      if (d.by && d.by !== "square" && d.by !== "gate" && !door) complain2(`${name4} stands at "${d.by}" in ${d.at}, which was not built`);
       const free3 = (x, z2) => dry(x, z2) && freeOfWalls(x, z2, 0.35) && [...people.values()].every((p) => hypot(p.x - x, p.z - z2) > 3.6);
       let at13 = null;
       if (d.board && door) {
@@ -72526,10 +72546,10 @@ function settle3(book) {
     }
   }
   let camp3 = 1;
-  const stand3 = (who3, at12, level4, area2, rng2, more2 = {}) => {
+  const stand3 = (who4, at12, level4, area2, rng2, more2 = {}) => {
     const turn3 = rng2() * Math.PI * 2;
-    who3.forEach((enemy3, k) => {
-      const a = turn3 + k / who3.length * Math.PI * 2, d = who3.length === 1 ? 0 : 1.6 + who3.length * 0.35;
+    who4.forEach((enemy3, k) => {
+      const a = turn3 + k / who4.length * Math.PI * 2, d = who4.length === 1 ? 0 : 1.6 + who4.length * 0.35;
       spawns2.push({ enemy: enemy3, x: at12.x + sin(a) * d, z: at12.z + cos(a) * d, level: level4, roam: 2.5, camp: camp3, area: area2, ...more2 });
     });
   };
@@ -72622,8 +72642,8 @@ function settle3(book) {
     levelIn,
     build,
     put: (id5, at12, rng2) => put3(id5, at12, rng2),
-    stand: (who3, at12, level4, area2, rng2, mild) => {
-      stand3(who3, at12, level4, area2, rng2, mild ? { mild: true } : {});
+    stand: (who4, at12, level4, area2, rng2, mild) => {
+      stand3(who4, at12, level4, area2, rng2, mild ? { mild: true } : {});
       camp3++;
     }
   });
@@ -72744,14 +72764,14 @@ function standBack(plan2) {
   for (const [camp3, list17] of groups) {
     const angry = list17.filter((s) => !s.mild);
     if (angry.length === 0) continue;
-    const who3 = angry.map((s) => s.enemy), level4 = Math.max(...angry.map((s) => s.level));
+    const who4 = angry.map((s) => s.enemy), level4 = Math.max(...angry.map((s) => s.level));
     if (list17[0].route) {
-      const route = aside(list17[0].route, standOff(who3, level4, 0, 4), plan2, quiet4);
+      const route = aside(list17[0].route, standOff(who4, level4, 0, 4), plan2, quiet4);
       for (const s of list17) out6[index.get(s)] = route ? { ...s, route, x: route[0].x + (s.x - list17[0].x), z: route[0].z + (s.z - list17[0].z) } : { ...s, mild: true };
       continue;
     }
     const c2 = at12.get(camp3), wide2 = Math.max(...list17.map((s) => hypot(s.x - c2.x, s.z - c2.z))), roam = Math.max(...angry.map((s) => s.roam)), home2 = toRoad(lanes, c2.x, c2.z);
-    let need = standOff(who3, level4, roam, wide2), off = standOffTown(who3, level4, roam, wide2);
+    let need = standOff(who4, level4, roam, wide2), off = standOffTown(who4, level4, roam, wide2);
     const gone3 = fromTowns(plan2.safe, c2.x, c2.z);
     if (home2 >= need && gone3 >= off) continue;
     const area2 = list17[0].area ? plan2.places.get(list17[0].area) : null, deep2 = area2 ? Math.max(1.05, reachIn(area2.outline, c2.x, c2.z)) : 0;
@@ -72759,8 +72779,8 @@ function standBack(plan2) {
     const good3 = (x, z2) => toRoad(lanes, x, z2) >= need && fromTowns(plan2.safe, x, z2) >= off && dry(x, z2) && regionAt(x, z2) === region4 && contSlope(x, z2, 3) <= FLAT2 && (!area2 || reachIn(area2.outline, x, z2) <= deep2) && !others.some((o) => hypot(o.x - x, o.z - z2) < o.r) && quiet4(x, z2) && free3(x, z2) && list17.every((s) => dry(x + s.x - c2.x, z2 + s.z - c2.z));
     let to2 = furtherBack(c2, FAR_M2, good3), still = false;
     if (!to2 && roam > 1.5) {
-      need = standOff(who3, level4, 1.5, wide2);
-      off = standOffTown(who3, level4, 1.5, wide2);
+      need = standOff(who4, level4, 1.5, wide2);
+      off = standOffTown(who4, level4, 1.5, wide2);
       to2 = home2 >= need && gone3 >= off ? c2 : furtherBack(c2, FAR_M2, good3);
       still = true;
     }
@@ -72817,10 +72837,10 @@ var NONE9 = [];
 
 // packages/shared/src/realm/alone.ts
 var small = (id5) => ENEMIES18[id5]?.small === true;
-var oneByOne = (who3) => fightsOf(who3, small);
-function oneOf(who3, luck4) {
-  const all7 = oneByOne(who3);
-  return all7.length < 2 ? who3 : all7[Math.min(all7.length - 1, Math.floor(luck4 * all7.length))];
+var oneByOne = (who4) => fightsOf(who4, small);
+function oneOf(who4, luck4) {
+  const all7 = oneByOne(who4);
+  return all7.length < 2 ? who4 : all7[Math.min(all7.length - 1, Math.floor(luck4 * all7.length))];
 }
 var WATCH = [19, 21, 23, 26, 29, 33];
 var GUARD = [28, 31, 34, 38, 42];
@@ -72837,9 +72857,9 @@ function standAlone(plan2) {
   let camp3 = WATCHES;
   for (const list17 of groups.values()) {
     if (list17.every((s) => s.mild)) continue;
-    const name3 = list17.find((s) => s.named), fights = fightsOf(name3 ? [name3, ...list17.filter((s) => s !== name3)] : list17, (s) => small(s.enemy)), { route, area: home2 } = list17[0];
-    if (fights.length < 2 || fights.length >= CROWD && !name3 && !route && !(home2 && sentAfter(plan2.book, home2, list17.map((s) => s.enemy)))) continue;
-    const x0 = name3?.x ?? list17.reduce((a, s) => a + s.x, 0) / list17.length, z0 = name3?.z ?? list17.reduce((a, s) => a + s.z, 0) / list17.length, turn3 = hashString(`${plan2.region} watch ${list17[0].camp}`) % 628 / 100;
+    const name4 = list17.find((s) => s.named), fights = fightsOf(name4 ? [name4, ...list17.filter((s) => s !== name4)] : list17, (s) => small(s.enemy)), { route, area: home2 } = list17[0];
+    if (fights.length < 2 || fights.length >= CROWD && !name4 && !route && !(home2 && sentAfter(plan2.book, home2, list17.map((s) => s.enemy)))) continue;
+    const x0 = name4?.x ?? list17.reduce((a, s) => a + s.x, 0) / list17.length, z0 = name4?.z ?? list17.reduce((a, s) => a + s.z, 0) / list17.length, turn3 = hashString(`${plan2.region} watch ${list17[0].camp}`) % 628 / 100;
     const area2 = home2 ? plan2.places.get(home2) : null, deep2 = area2 ? Math.max(1.05, reachIn(area2.outline, x0, z0)) : 0, mine2 = new Set(fights.slice(1).flat().map((s) => index.get(s)));
     const way3 = Math.min(RING_M, toEntry(plan2.entry, x0, z0) + 4);
     fights.slice(1).forEach((fight2, k) => {
@@ -72857,7 +72877,7 @@ function standAlone(plan2) {
       }
       const good3 = (x, z2) => dry(x, z2) && regionAt(x, z2) === plan2.region && contSlope(x, z2, 3) <= FLAT3 && (!area2 || reachIn(area2.outline, x, z2) <= deep2) && quiet4(x, z2) && free3(x, z2) && toEntry(plan2.entry, x, z2) >= way3 && !out6.some((o, i) => !mine2.has(i) && hypot(o.x - x, o.z - z2) < APART_M);
       let spot5 = null;
-      for (const r of name3 ? GUARD : WATCH) for (let i = 0; i < 14 && !spot5; i++) {
+      for (const r of name4 ? GUARD : WATCH) for (let i = 0; i < 14 && !spot5; i++) {
         const a = turn3 + k * 2.1 + i * 2.4, x = x0 + sin(a) * r, z2 = z0 + cos(a) * r;
         if (good3(x, z2)) spot5 = { x, z: z2 };
       }
@@ -72972,12 +72992,12 @@ function broughtPlan(book) {
 
 // packages/shared/src/realm/signs.ts
 function sells(p, id5) {
-  const who3 = p.book.people[id5];
-  if (!who3) return null;
-  if (who3.inn) return "inn";
-  if (who3.trainer === "mage") return "magic";
-  const racks = (who3.vendor ? p.book.vendors[who3.vendor]?.racks : void 0) ?? [], arms3 = racks.filter((r) => r.slot === "weapon" || r.slot === "offhand").length;
-  return !who3.vendor ? null : arms3 > 0 && arms3 * 2 >= racks.length ? "weapons" : racks.length > 0 ? "armor" : "general";
+  const who4 = p.book.people[id5];
+  if (!who4) return null;
+  if (who4.inn) return "inn";
+  if (who4.trainer === "mage") return "magic";
+  const racks = (who4.vendor ? p.book.vendors[who4.vendor]?.racks : void 0) ?? [], arms3 = racks.filter((r) => r.slot === "weapon" || r.slot === "offhand").length;
+  return !who4.vendor ? null : arms3 > 0 && arms3 * 2 >= racks.length ? "weapons" : racks.length > 0 ? "armor" : "general";
 }
 function hangSigns(plans4) {
   for (const p of plans4) {
@@ -73342,19 +73362,19 @@ function lay(plan2, id5, hub, small3) {
     if (m > 1.3 && inside4(x, z2) && (m = Math.min(m, contRoadDistance(x, z2) - 0.9)) > 1.3) free3.push({ x, z: z2, m });
   }
   const chapel2 = there.find((s) => s.kind === "chapel"), list17 = [...chapel2 ? ["graves"] : [], ...WANTED[plan2.region] ?? USUAL2], rounds = small3 ? 1 : Math.max(1, Math.round(sq(hub.r / 60) * 1.6));
-  for (let round16 = 0; round16 < rounds; round16++) for (const name3 of list17) {
-    if (name3 === "graves" && round16 > 0) continue;
-    const use3 = USES[name3], gap = 0.75;
+  for (let round16 = 0; round16 < rounds; round16++) for (const name4 of list17) {
+    if (name4 === "graves" && round16 > 0) continue;
+    const use3 = USES[name4], gap = 0.75;
     let best = null, score = Infinity;
     for (const p of free3) {
       if (p.m < use3.r + gap) continue;
-      const q = p.m - use3.r + rng2() * 1.4 + (name3 === "graves" ? hypot(p.x - chapel2.x, p.z - chapel2.z) * 0.5 : 0);
+      const q = p.m - use3.r + rng2() * 1.4 + (name4 === "graves" ? hypot(p.x - chapel2.x, p.z - chapel2.z) * 0.5 : 0);
       if (q < score && room3(p.x, p.z, use3.r + gap) >= use3.r + gap - 0.01) {
         best = p;
         score = q;
       }
     }
-    if (!best || name3 === "graves" && score > 11) continue;
+    if (!best || name4 === "graves" && score > 11) continue;
     if (!dry(best.x, best.z)) {
       best.m = 0;
       continue;
@@ -73373,7 +73393,7 @@ function lay(plan2, id5, hub, small3) {
     for (const [k, dx, dz, turn3 = 0, s = 1] of use3.pieces(side2, rng2)) {
       const px = x + dx * c2 + dz * n2, pz = z2 - dx * n2 + dz * c2;
       if (k === "t") {
-        spots2.push({ x: px, z: pz, on: name3 === "orchard" ? "rows" : "about", roll: rng2() });
+        spots2.push({ x: px, z: pz, on: name4 === "orchard" ? "rows" : "about", roll: rng2() });
         boxes.push({ x: px, z: pz, yaw: 0, hx: 0.6, hz: 0.6, far: 0.85 });
         sort("boxes", boxes.at(-1), 0.85);
       } else put3(k, px, pz, yaw + turn3, s);
@@ -73476,10 +73496,10 @@ var all6 = [...VALE_TALES, ...BOOKS.flatMap((b2) => b2.tales)];
 var TALES = Object.fromEntries(all6.map((t3) => [t3.id, t3]));
 var TALE_IDS = all6.map((t3) => t3.id);
 var byPerson = /* @__PURE__ */ new Map();
-for (const t3 of all6) for (const who3 of /* @__PURE__ */ new Set([t3.giver, ...typeof t3.ender === "string" ? [t3.ender] : Object.values(t3.ender), ...t3.goals.flatMap((g2) => (g2.t === "talk" || g2.t === "escort") && g2.who ? [g2.who] : [])])) {
-  const l = byPerson.get(who3);
+for (const t3 of all6) for (const who4 of /* @__PURE__ */ new Set([t3.giver, ...typeof t3.ender === "string" ? [t3.ender] : Object.values(t3.ender), ...t3.goals.flatMap((g2) => (g2.t === "talk" || g2.t === "escort") && g2.who ? [g2.who] : [])])) {
+  const l = byPerson.get(who4);
   if (l) l.push(t3);
-  else byPerson.set(who3, [t3]);
+  else byPerson.set(who4, [t3]);
 }
 var zoneOfTale = (t3) => t3.region ? "continent" : "briarvale";
 function closedDungeon(t3) {
@@ -73505,7 +73525,7 @@ var isGone = (t3, done3, level4) => isOutgrown(t3, level4) || t3.page === void 0
 var pages = all6.filter((t3) => t3.page !== void 0);
 var isBehind = (t3, has4, level4) => t3.page !== void 0 && level4 >= t3.level + 2 && pages.some((q) => q.page > t3.page && has4(q.id));
 var roomTaken = (log2, level4) => Math.max(log2.length - MAX_ACTIVE_TALES, log2.reduce((n2, { id: id5 }) => n2 + (TALES[id5] && isOutgrown(TALES[id5], level4) ? 0 : 1), 0));
-var talesOf = (who3) => byPerson.get(who3) ?? [];
+var talesOf = (who4) => byPerson.get(who4) ?? [];
 var placeOfRegion = (id5) => {
   const r = regionOf(id5);
   return r ? planOf(r)?.places.get(id5) : void 0;
@@ -73874,6 +73894,11 @@ function dungeonDoors() {
 var PARTY_MAX = 5;
 var INVITE_MS = 6e4;
 
+// packages/shared/src/protocol/friends.ts
+var FRIENDS_MAX = 100;
+var ASKS_MAX = 10;
+var ASKS_MINUTES = 10;
+
 // packages/shared/src/finds/rules.ts
 var foundXp = (f) => taleXp(f.level, 0.24);
 var beatenXp = (f) => taleXp(f.level, 0.3);
@@ -74029,46 +74054,46 @@ var DM_DEFAULTS = { everyDays: 0, openAiKey: null, openAiModel: "gpt-6.3-astra",
 var MAX_SOCKETS_PER_ADDRESS = 20;
 var ConfigError = class extends Error {
 };
-function int(env, name3, fallback, max, min = 0) {
-  const raw = env[name3];
+function int(env, name4, fallback, max, min = 0) {
+  const raw = env[name4];
   if (raw === void 0 || raw === "") return fallback;
   const v = Number(raw);
-  if (!Number.isInteger(v) || v < min || v > max) throw new ConfigError(`${name3} must be an integer between ${min} and ${max}, got "${raw}"`);
+  if (!Number.isInteger(v) || v < min || v > max) throw new ConfigError(`${name4} must be an integer between ${min} and ${max}, got "${raw}"`);
   return v;
 }
-function days(env, name3, fallback) {
-  const raw = env[name3];
+function days(env, name4, fallback) {
+  const raw = env[name4];
   if (raw === void 0 || raw === "") return fallback;
   const v = Number(raw);
-  if (!(v === 0 || v >= 0.01 && v <= 365)) throw new ConfigError(`${name3} must be 0 (off) or a number of game days between 0.01 and 365, got "${raw}"`);
+  if (!(v === 0 || v >= 0.01 && v <= 365)) throw new ConfigError(`${name4} must be 0 (off) or a number of game days between 0.01 and 365, got "${raw}"`);
   return v;
 }
-function apiAddress(env, name3, fallback) {
-  const raw = env[name3];
+function apiAddress(env, name4, fallback) {
+  const raw = env[name4];
   if (!raw) return fallback;
   const url2 = URL.parse(raw), here7 = url2 !== null && ["localhost", "127.0.0.1", "[::1]"].includes(url2.hostname);
-  if (!url2 || !(url2.protocol === "https:" || url2.protocol === "http:" && here7)) throw new ConfigError(`${name3} must be an https:// address (http:// only on this machine)`);
+  if (!url2 || !(url2.protocol === "https:" || url2.protocol === "http:" && here7)) throw new ConfigError(`${name4} must be an https:// address (http:// only on this machine)`);
   return raw;
 }
-function positive(env, name3, fallback, max) {
-  const raw = env[name3];
+function positive(env, name4, fallback, max) {
+  const raw = env[name4];
   if (raw === void 0 || raw === "") return fallback;
   const v = Number(raw);
-  if (!(v > 0 && v <= max)) throw new ConfigError(`${name3} must be a number above 0 and up to ${max}, got "${raw}"`);
+  if (!(v > 0 && v <= max)) throw new ConfigError(`${name4} must be a number above 0 and up to ${max}, got "${raw}"`);
   return v;
 }
-function zone(env, name3, fallback) {
-  const raw = env[name3];
+function zone(env, name4, fallback) {
+  const raw = env[name4];
   if (!raw) return fallback;
-  if (!Object.hasOwn(ZONES, raw)) throw new ConfigError(`${name3} must be one of ${Object.keys(ZONES).join(", ")}, got "${raw}"`);
+  if (!Object.hasOwn(ZONES, raw)) throw new ConfigError(`${name4} must be one of ${Object.keys(ZONES).join(", ")}, got "${raw}"`);
   return raw;
 }
-function flag(env, name3, fallback) {
-  const raw = env[name3]?.toLowerCase();
+function flag(env, name4, fallback) {
+  const raw = env[name4]?.toLowerCase();
   if (raw === void 0 || raw === "") return fallback;
   if (["1", "true", "on", "yes"].includes(raw)) return true;
   if (["0", "false", "off", "no"].includes(raw)) return false;
-  throw new ConfigError(`${name3} must be on or off, got "${raw}"`);
+  throw new ConfigError(`${name4} must be on or off, got "${raw}"`);
 }
 function loadEnvFile(file2 = fileURLToPath(new URL("../../../.env", new URL("packages/server/src/config.ts", __APP__).href))) {
   let bytes;
@@ -74079,7 +74104,7 @@ function loadEnvFile(file2 = fileURLToPath(new URL("../../../.env", new URL("pac
     throw new ConfigError(`.env cannot be read: ${err.message}`);
   }
   if (bytes[0] === 255 && bytes[1] === 254 || bytes[0] === 254 && bytes[1] === 255) throw new ConfigError(".env is saved as UTF-16. Save it as UTF-8.");
-  for (const [name3, value] of Object.entries(parseEnv(new TextDecoder().decode(bytes)))) process.env[name3] ??= value;
+  for (const [name4, value] of Object.entries(parseEnv(new TextDecoder().decode(bytes)))) process.env[name4] ??= value;
 }
 function loadConfig(env, argv) {
   const production = env.NODE_ENV === "production";
@@ -74189,9 +74214,9 @@ function openDatabase(opts) {
   let downSince = null;
   let closed2 = false, wait = 0;
   let timer;
-  const later2 = (ms3) => {
+  const later2 = (ms4) => {
     clearTimeout(timer);
-    if (!closed2) (timer = setTimeout(() => void check4(), ms3)).unref();
+    if (!closed2) (timer = setTimeout(() => void check4(), ms4)).unref();
   };
   const down2 = (err) => {
     if (downSince !== null || closed2) return;
@@ -74375,7 +74400,7 @@ async function lock(client) {
 
 // packages/server/src/server.ts
 import { createServer } from "node:http";
-import { performance as performance13 } from "node:perf_hooks";
+import { performance as performance14 } from "node:perf_hooks";
 
 // packages/server/src/admin/api.ts
 import { createHash as createHash2, timingSafeEqual } from "node:crypto";
@@ -75499,12 +75524,12 @@ function merge(a, b2) {
   });
   return clone(a, def2);
 }
-function partial(Class2, schema, mask, name3 = "partial") {
+function partial(Class2, schema, mask, name4 = "partial") {
   const currDef = schema._zod.def;
   const checks = currDef.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
-    throw new Error(`.${name3}() cannot be used on object schemas containing refinements`);
+    throw new Error(`.${name4}() cannot be used on object schemas containing refinements`);
   }
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
@@ -75844,7 +75869,7 @@ function newError(Definition) {
   return new Definition();
 }
 // @__NO_SIDE_EFFECTS__
-function $constructor(name3, initializer3, proto, params) {
+function $constructor(name4, initializer3, proto, params) {
   const zodProto = {};
   function Internals(def2) {
     this.def = def2;
@@ -75862,10 +75887,10 @@ function $constructor(name3, initializer3, proto, params) {
       } finally {
         _zodDesc.value = void 0;
       }
-    } else if (inst._zod.traits.has(name3)) {
+    } else if (inst._zod.traits.has(name4)) {
       return;
     }
-    inst._zod.traits.add(name3);
+    inst._zod.traits.add(name4);
     initializer3(inst, def2);
     if (initialized) {
       const own4 = Object.getPrototypeOf(inst);
@@ -75891,7 +75916,7 @@ function $constructor(name3, initializer3, proto, params) {
   const Parent = params?.Parent ?? Object;
   class Definition extends Parent {
   }
-  Object.defineProperty(Definition, "name", { value: name3 });
+  Object.defineProperty(Definition, "name", { value: name4 });
   function _(def2) {
     const inst = params?.Parent ? newError(Definition) : this;
     init(inst, def2);
@@ -75912,10 +75937,10 @@ function $constructor(name3, initializer3, proto, params) {
     value: (inst) => {
       if (params?.Parent && inst instanceof params.Parent)
         return true;
-      return inst?._zod?.traits?.has(name3);
+      return inst?._zod?.traits?.has(name4);
     }
   });
-  Object.defineProperty(_, "name", { value: name3 });
+  Object.defineProperty(_, "name", { value: name4 });
   return _;
 }
 var $brand = /* @__PURE__ */ Symbol("zod_brand");
@@ -75925,8 +75950,8 @@ var $ZodAsyncError = class extends Error {
   }
 };
 var $ZodEncodeError = class extends Error {
-  constructor(name3) {
-    super(`Encountered unidirectional transform during encode: ${name3}`);
+  constructor(name4) {
+    super(`Encountered unidirectional transform during encode: ${name4}`);
     this.name = "ZodEncodeError";
   }
 };
@@ -82648,12 +82673,12 @@ function hu_default() {
 function getArmenianPlural(count3, one5, many2) {
   return Math.abs(count3) === 1 ? one5 : many2;
 }
-function withDefiniteArticle(word) {
-  if (!word)
+function withDefiniteArticle(word2) {
+  if (!word2)
     return "";
   const vowels = ["\u0561", "\u0565", "\u0568", "\u056B", "\u0578", "\u0578\u0582", "\u0585"];
-  const lastChar = word[word.length - 1];
-  return word + (vowels.includes(lastChar) ? "\u0576" : "\u0568");
+  const lastChar = word2[word2.length - 1];
+  return word2 + (vowels.includes(lastChar) ? "\u0576" : "\u0568");
 }
 var error24 = () => {
   const Sizable = {
@@ -87453,13 +87478,13 @@ ${code}
   return fn;
 }
 function addConstant(ctx, value) {
-  for (const [name4, v] of ctx.constants) {
+  for (const [name5, v] of ctx.constants) {
     if (v === value)
-      return name4;
+      return name5;
   }
-  const name3 = `c${ctx.constantCounter++}`;
-  ctx.constants.set(name3, value);
-  return name3;
+  const name4 = `c${ctx.constantCounter++}`;
+  ctx.constants.set(name4, value);
+  return name4;
 }
 function addUserConstant(ctx, fn) {
   ctx.definite = false;
@@ -94204,12 +94229,12 @@ function checkGuardrails(d, ctx) {
   d.actions.forEach((a, index) => {
     const fail = (rule, message2) => out6.push({ index, action: a.type, rule, message: message2 });
     const st = "node" in a ? ctx.states[a.node] : null;
-    const name3 = "node" in a ? NODES[a.node].name : "";
+    const name4 = "node" in a ? NODES[a.node].name : "";
     const dedupe = `${a.type}:${"node" in a ? a.node : "from" in a ? `${a.from}>${a.to}` : ""}:${"template" in a ? a.template : ""}`;
     const tooHot = () => {
       if (calm3) fail("tension", `A ${d.tension === "breather" ? "breather" : "quiet aftermath"} is time to rest: this raises the heat.`);
     };
-    if (a.type !== "publish_rumor" && seen2.has(dedupe)) fail("duplicate", `Duplicate ${a.type}${name3 ? ` on ${name3}` : ""}.`);
+    if (a.type !== "publish_rumor" && seen2.has(dedupe)) fail("duplicate", `Duplicate ${a.type}${name4 ? ` on ${name4}` : ""}.`);
     seen2.add(dedupe);
     switch (a.type) {
       case "move_forces":
@@ -94223,28 +94248,28 @@ function checkGuardrails(d, ctx) {
       case "upgrade_stronghold":
         tooHot();
         if (++raises > 1) fail("one_stronghold", "Only one stronghold may be built or upgraded per directive.");
-        if (!canAiHold(ctx.states, a.node)) fail("cannot_hold", `The AI cannot hold ${name3}: it must be frontier ground next to AI territory with no player settlement.`);
-        else if (a.type === "build_stronghold" && st.stronghold > 0) fail("already_built", `${name3} already has a stronghold.`);
-        else if (a.type === "upgrade_stronghold" && st.stronghold === 0) fail("nothing_to_upgrade", `${name3} has no stronghold to upgrade.`);
-        else if (st.stronghold >= 3) fail("max_level", `${name3} is already a Citadel.`);
+        if (!canAiHold(ctx.states, a.node)) fail("cannot_hold", `The AI cannot hold ${name4}: it must be frontier ground next to AI territory with no player settlement.`);
+        else if (a.type === "build_stronghold" && st.stronghold > 0) fail("already_built", `${name4} already has a stronghold.`);
+        else if (a.type === "upgrade_stronghold" && st.stronghold === 0) fail("nothing_to_upgrade", `${name4} has no stronghold to upgrade.`);
+        else if (st.stronghold >= 3) fail("max_level", `${name4} is already a Citadel.`);
         break;
       case "declare_siege": {
         tooHot();
         if (st.owner !== "player" || st.tier < 1) {
-          fail("bad_target", `${name3} is not a player settlement.`);
+          fail("bad_target", `${name4} is not a player settlement.`);
           break;
         }
         if (ctx.activeSieges.some((s) => s.node === a.node)) {
-          fail("already_sieged", `${name3} is already under siege.`);
+          fail("already_sieged", `${name4} is already under siege.`);
           break;
         }
-        if (!siegeSource(ctx.states, a.node)) fail("no_front", `No stronghold is close enough to march on ${name3}.`);
+        if (!siegeSource(ctx.states, a.node)) fail("no_front", `No stronghold is close enough to march on ${name4}.`);
         if (++sieges > GUARDRAILS.maxSiegesFor(ctx.activePlayers)) fail("too_many_sieges", `Only ${GUARDRAILS.maxSiegesFor(ctx.activePlayers)} siege(s) at once for ${ctx.activePlayers} active players.`);
         if (a.intensity > GUARDRAILS.maxIntensityFor(ctx.activePlayers)) fail("population", `Intensity ${a.intensity} is too much for ${ctx.activePlayers} active players (max ${GUARDRAILS.maxIntensityFor(ctx.activePlayers)}).`);
         const last2 = Math.max(-Infinity, ...ctx.recentSieges.map((s) => s.endedDay));
         if (ctx.gameDay - last2 < GUARDRAILS.siegeCooldownDays) fail("breathing_room", `Last siege ended ${(ctx.gameDay - last2).toFixed(1)} days ago; players get ${GUARDRAILS.siegeCooldownDays}.`);
         const lastHere = Math.max(-Infinity, ...ctx.recentSieges.filter((s) => s.node === a.node).map((s) => s.endedDay));
-        if (ctx.gameDay - lastHere < GUARDRAILS.sameNodeCooldownDays) fail("same_node", `${name3} was besieged recently.`);
+        if (ctx.gameDay - lastHere < GUARDRAILS.sameNodeCooldownDays) fail("same_node", `${name4} was besieged recently.`);
         if (ctx.wipeRate > GUARDRAILS.maxWipeRate) fail("struggling", `Players are wiping too often (${Math.round(ctx.wipeRate * 100)}%) for a new siege.`);
         break;
       }
@@ -94252,15 +94277,15 @@ function checkGuardrails(d, ctx) {
         tooHot();
         const s = ctx.activeSieges.find((x) => x.node === a.node);
         if (!s) {
-          fail("no_siege", `${name3} is not under siege.`);
+          fail("no_siege", `${name4} is not under siege.`);
           break;
         }
-        if (s.intensity + 1 > GUARDRAILS.maxIntensityFor(ctx.activePlayers)) fail("population", `Escalating ${name3} exceeds the cap for ${ctx.activePlayers} active players.`);
+        if (s.intensity + 1 > GUARDRAILS.maxIntensityFor(ctx.activePlayers)) fail("population", `Escalating ${name4} exceeds the cap for ${ctx.activePlayers} active players.`);
         if (ctx.wipeRate > GUARDRAILS.maxWipeRate) fail("struggling", `Players are wiping too often (${Math.round(ctx.wipeRate * 100)}%) to escalate.`);
         break;
       }
       case "spawn_siege_quest":
-        if (!ctx.activeSieges.some((s) => s.node === a.node) && !d.actions.some((o) => o.type === "declare_siege" && o.node === a.node)) fail("no_siege", `${name3} is not under siege.`);
+        if (!ctx.activeSieges.some((s) => s.node === a.node) && !d.actions.some((o) => o.type === "declare_siege" && o.node === a.node)) fail("no_siege", `${name4} is not under siege.`);
         break;
       case "spawn_world_boss":
         tooHot();
@@ -94268,7 +94293,7 @@ function checkGuardrails(d, ctx) {
         if (ctx.activePlayers < GUARDRAILS.minPlayersForBoss) fail("population", `A world boss needs at least ${GUARDRAILS.minPlayersForBoss} active players; there ${ctx.activePlayers === 1 ? "is" : "are"} ${ctx.activePlayers}.`);
         if (ctx.lastBossDay !== null && ctx.gameDay - ctx.lastBossDay < GUARDRAILS.bossCooldownDays) fail("breathing_room", `The last world boss came ${(ctx.gameDay - ctx.lastBossDay).toFixed(1)} days ago; players get ${GUARDRAILS.bossCooldownDays}.`);
         if (struggling) fail("struggling", `Players are wiping too often (${wipes}) for a world boss.`);
-        if (isStarter2(a.node) && ctx.avgLevel < GUARDRAILS.starterLevel) fail("starter", `${name3} is where new players learn the game.`);
+        if (isStarter2(a.node) && ctx.avgLevel < GUARDRAILS.starterLevel) fail("starter", `${name4} is where new players learn the game.`);
         break;
       case "set_mob_affix": {
         const harsh = a.affix === "frenzied" || a.affix === "burning";
@@ -94277,7 +94302,7 @@ function checkGuardrails(d, ctx) {
         if (affixed.size > GUARDRAILS.maxAffixes) fail("too_many_affixes", `Enemies may be changed in ${GUARDRAILS.maxAffixes} places at once.`);
         if (a.days > GUARDRAILS.maxAffixDaysFor(ctx.activePlayers)) fail("population", `At most ${GUARDRAILS.maxAffixDaysFor(ctx.activePlayers)} days with ${ctx.activePlayers} active players.`);
         if (harsh && struggling) fail("struggling", `Players are wiping too often (${wipes}) for harsher enemies.`);
-        if (harsh && isStarter2(a.node) && ctx.avgLevel < GUARDRAILS.starterLevel) fail("starter", `${name3} is where new players learn the game.`);
+        if (harsh && isStarter2(a.node) && ctx.avgLevel < GUARDRAILS.starterLevel) fail("starter", `${name4} is where new players learn the game.`);
         break;
       }
       case "set_loot_modifier":
@@ -94357,37 +94382,53 @@ var TWINS = Object.fromEntries(Object.entries({
   y: "\u0443\u03C5\u03B3",
   z: "\u03B6"
 }).flatMap(([latin, twins]) => [...twins].map((t3) => [t3, latin])));
-function lookOf3(name3) {
-  const plain = name3.normalize("NFKD").toLowerCase().replace(/[^\p{L}]/gu, "");
+function lookOf3(name4) {
+  const plain = name4.normalize("NFKD").toLowerCase().replace(/[^\p{L}]/gu, "");
   return [...plain].map((c2) => TWINS[c2] ?? c2).join("").replaceAll("l", "i").replaceAll("rn", "m").replaceAll("vv", "w");
 }
 var taken2 = new Set([...WORLD_VOICES, ...STAFF, ...Object.values(ENEMIES18).map((e) => e.name), ...Object.values(NODES).map((n2) => n2.name)].map(lookOf3));
 var titles = new Set(STAFF.map(lookOf3));
-var words2 = (name3) => name3.replace(new RegExp("(\\p{Ll})(\\p{Lu})", "gu"), "$1 $2").replace(new RegExp("(\\p{Lu})(\\p{Lu}\\p{Ll})", "gu"), "$1 $2").split(/[^\p{L}\p{M}]+/u);
-var isReservedName = (name3) => taken2.has(lookOf3(name3)) || words2(name3).some((w) => titles.has(lookOf3(w)));
+var words2 = (name4) => name4.replace(new RegExp("(\\p{Ll})(\\p{Lu})", "gu"), "$1 $2").replace(new RegExp("(\\p{Lu})(\\p{Lu}\\p{Ll})", "gu"), "$1 $2").split(/[^\p{L}\p{M}]+/u);
+var isReservedName = (name4) => taken2.has(lookOf3(name4)) || words2(name4).some((w) => titles.has(lookOf3(w)));
+
+// packages/shared/src/validation/friends.ts
+var who = external_exports.string().regex(/^[0-9a-f]{16}$/);
+var name = external_exports.string().trim().min(1).max(32);
+var command = external_exports.discriminatedUnion("k", [
+  external_exports.strictObject({ k: external_exports.literal("ask"), name }),
+  external_exports.strictObject({ k: external_exports.enum(["accept", "refuse", "withdraw", "remove", "unblock"]), who }),
+  external_exports.strictObject({ k: external_exports.literal("block"), who: who.optional(), name: name.optional() }),
+  external_exports.strictObject({ k: external_exports.literal("listed"), on: external_exports.boolean() }),
+  external_exports.strictObject({ k: external_exports.literal("look"), at: external_exports.enum(["friends", "world"]).nullable() })
+]);
+var friendMsgSchemas = [
+  external_exports.strictObject({ t: external_exports.literal("friend"), cmd: command }),
+  // Room for the name in front of what one may say.
+  external_exports.strictObject({ t: external_exports.literal("whisper"), to: name.nullable(), text: external_exports.string().trim().min(1).max(220) })
+];
 
 // packages/shared/src/validation/party.ts
 var id = external_exports.number().int().nonnegative().max(2 ** 31);
-var who = external_exports.string().min(1).max(64).regex(/^[a-z0-9#-]+$/i);
+var who2 = external_exports.string().min(1).max(64).regex(/^[a-z0-9#-]+$/i);
 var dungeon = external_exports.enum(DUNGEON_IDS);
-var command = external_exports.discriminatedUnion("k", [
+var command2 = external_exports.discriminatedUnion("k", [
   external_exports.strictObject({ k: external_exports.literal("invite"), name: external_exports.string().trim().min(1).max(32).optional(), id: id.optional() }),
   external_exports.strictObject({ k: external_exports.literal("accept") }),
   external_exports.strictObject({ k: external_exports.literal("decline") }),
   external_exports.strictObject({ k: external_exports.literal("leave") }),
-  external_exports.strictObject({ k: external_exports.literal("kick"), who }),
-  external_exports.strictObject({ k: external_exports.literal("lead"), who }),
+  external_exports.strictObject({ k: external_exports.literal("kick"), who: who2 }),
+  external_exports.strictObject({ k: external_exports.literal("lead"), who: who2 }),
   external_exports.strictObject({ k: external_exports.literal("say"), text: external_exports.string().trim().min(1).max(200) }),
   external_exports.strictObject({ k: external_exports.literal("reset") })
 ]);
-var partyMsgSchemas = [external_exports.strictObject({ t: external_exports.literal("party"), cmd: command })];
+var partyMsgSchemas = [external_exports.strictObject({ t: external_exports.literal("party"), cmd: command2 })];
 var partyDevSchemas = [
   external_exports.strictObject({ k: external_exports.literal("dungeon"), id: dungeon }),
   external_exports.strictObject({ k: external_exports.literal("dungeonAt"), room: external_exports.string().min(1).max(48).regex(/^[a-z0-9_-]+$/i), clear: external_exports.boolean().optional() })
 ];
 
 // packages/shared/src/settlements/buildings.ts
-var def = (id5, name3, lot2, kind3, from5, cost3, minutes, upkeep, does, more2 = {}) => ({ id: id5, name: name3, does, lot: lot2, kind: kind3, from: from5, cost: cost3, minutes, upkeep, ...more2 });
+var def = (id5, name4, lot2, kind3, from5, cost3, minutes, upkeep, does, more2 = {}) => ({ id: id5, name: name4, does, lot: lot2, kind: kind3, from: from5, cost: cost3, minutes, upkeep, ...more2 });
 var list15 = [
   def("well", "Well", "green", "well", 3, 400, 4, 5, "Clean water. The place grows 5% faster.", { people: 3 }),
   def("inn", "Inn", "m", "inn", 3, 3e3, 10, 60, "Rest, food and gossip. Citizens stay rested half again as long.", { people: 4 }),
@@ -94409,7 +94450,7 @@ var list15 = [
   def("spire", "Great Spire", "l", "grand_spire", 7, 9e5, 300, 3500, "Seen from half the Aldermark. Its country reaches a fifth further.", { needs: "seat" })
 ];
 var BUILDINGS = Object.fromEntries(list15.map((b2) => [b2.id, b2]));
-var aThing = (name3) => `${/^[AEIOU]/.test(name3) ? "an" : "a"} ${name3.toLowerCase()}`;
+var aThing = (name4) => `${/^[AEIOU]/.test(name4) ? "an" : "a"} ${name4.toLowerCase()}`;
 var BUILDING_IDS = list15.map((b2) => b2.id);
 
 // packages/shared/src/settlements/policies.ts
@@ -94434,14 +94475,14 @@ function boonsOf(policy) {
 var id2 = external_exports.string().min(1).max(64).regex(/^[a-z0-9_:-]+$/i);
 var kind2 = external_exports.enum(BUILDING_IDS);
 var track = external_exports.enum(TRACK_IDS);
-var name = external_exports.string().trim().min(1).max(40);
+var name2 = external_exports.string().trim().min(1).max(40);
 var act = external_exports.discriminatedUnion("k", [
   external_exports.strictObject({ k: external_exports.literal("look"), id: id2 }),
   external_exports.strictObject({ k: external_exports.literal("shut") }),
-  external_exports.strictObject({ k: external_exports.literal("found"), name }),
+  external_exports.strictObject({ k: external_exports.literal("found"), name: name2 }),
   external_exports.strictObject({ k: external_exports.literal("claim"), id: id2 }),
   external_exports.strictObject({ k: external_exports.literal("leave"), id: id2 }),
-  external_exports.strictObject({ k: external_exports.literal("rename"), id: id2, name }),
+  external_exports.strictObject({ k: external_exports.literal("rename"), id: id2, name: name2 }),
   external_exports.strictObject({ k: external_exports.literal("tax"), id: id2, pct: external_exports.number().int().min(0).max(100) }),
   external_exports.strictObject({ k: external_exports.literal("give"), id: id2, coins: external_exports.number().int().min(1).max(1e8) }),
   external_exports.strictObject({ k: external_exports.literal("build"), id: id2, kind: kind2, lot: external_exports.string().max(12).regex(/^[a-z0-9]+$/).optional() }),
@@ -94533,6 +94574,30 @@ var talentDevSchemas = [
 ];
 var usingSchema = external_exports.array(key9).max(4).optional();
 
+// packages/shared/src/validation/feedback.ts
+var TOO_LONG = `That is too long: at most ${FEEDBACK_MAX} characters.`;
+var word = (max) => external_exports.string().max(max).regex(/^[\w .:+-]*$/);
+var pixels = external_exports.number().int().min(0).max(2e4);
+var ms = external_exports.number().min(0).max(6e4);
+var feedbackSchema = external_exports.strictObject({
+  kind: external_exports.enum(FEEDBACK_KINDS, "Say first what it is about."),
+  // Cleaned before it is measured: a thousand blanks are not a text.
+  text: external_exports.string("Write a few words first.").max(FEEDBACK_MAX * 4, TOO_LONG).transform(plainText).pipe(external_exports.string().min(FEEDBACK_MIN, "Write a few words first.").max(FEEDBACK_MAX, TOO_LONG)),
+  about: external_exports.strictObject({
+    character: external_exports.uuid(),
+    quest: external_exports.string().min(1).max(64).regex(/^[a-z0-9_:-]+$/i).nullable(),
+    version: word(40),
+    browser: word(40),
+    width: pixels,
+    height: pixels,
+    quality: word(20),
+    style: word(20),
+    frame: external_exports.strictObject({ mean: ms, worst: ms }).nullable()
+  }).nullable()
+});
+var feedbackIdSchema = external_exports.uuid();
+var adminFeedbackStateSchema = external_exports.strictObject({ state: external_exports.enum(FEEDBACK_STATES) });
+
 // packages/shared/src/validation.ts
 var id4 = external_exports.number().int().nonnegative().max(2 ** 31);
 var finite = external_exports.number().refine(Number.isFinite);
@@ -94541,10 +94606,10 @@ var key10 = external_exports.string().min(1).max(48).regex(/^[a-z0-9_:-]+$/i);
 var world = external_exports.number().min(-5120).max(5120);
 var below = external_exports.number().min(UNDER_M - 5120).max(2 * UNDER_M + 5120);
 var NAME_RULE = "Names are 2 to 16 letters. Spaces, hyphens and apostrophes are fine after the first letter.";
-var characterName = external_exports.string().trim().min(2, NAME_RULE).max(16, NAME_RULE).regex(/^[\p{L}][\p{L}' -]*$/u, NAME_RULE).refine((name3) => !isReservedName(name3), "That name belongs to the world, or to whoever runs it. Please pick another.");
+var characterName = external_exports.string().trim().min(2, NAME_RULE).max(16, NAME_RULE).regex(/^[\p{L}][\p{L}' -]*$/u, NAME_RULE).refine((name4) => !isReservedName(name4), "That name belongs to the world, or to whoever runs it. Please pick another.");
 var node2 = external_exports.enum(NODE_IDS);
 var classId = external_exports.enum(["warrior", "mage", "ranger"]);
-var command2 = external_exports.tuple([id4, unit, unit, finite.refine((v) => Math.abs(v) < 1e3), external_exports.number().int().min(0).max(7), unit.optional()]);
+var command3 = external_exports.tuple([id4, unit, unit, finite.refine((v) => Math.abs(v) < 1e3), external_exports.number().int().min(0).max(7), unit.optional()]);
 var dev = external_exports.discriminatedUnion("k", [
   ...partyDevSchemas,
   ...worldDevSchemas,
@@ -94586,7 +94651,7 @@ var clientMsgSchema = external_exports.discriminatedUnion("t", [
   ...worldClientSchemas,
   ...civicClientSchemas,
   external_exports.strictObject({ t: external_exports.literal("join"), token: external_exports.string().max(200).optional(), characterId: external_exports.string().max(64).optional(), name: characterName.optional(), classId: classId.optional() }),
-  external_exports.strictObject({ t: external_exports.literal("input"), c: external_exports.array(command2).min(1).max(30) }),
+  external_exports.strictObject({ t: external_exports.literal("input"), c: external_exports.array(command3).min(1).max(30) }),
   external_exports.strictObject({ t: external_exports.literal("target"), id: id4.nullable() }),
   external_exports.strictObject({ t: external_exports.literal("cast"), req: id4, abil: key10, target: id4.nullable(), seq: id4, using: usingSchema }),
   external_exports.strictObject({ t: external_exports.literal("stopCast") }),
@@ -94604,6 +94669,7 @@ var clientMsgSchema = external_exports.discriminatedUnion("t", [
   external_exports.strictObject({ t: external_exports.literal("useGood"), id: key10 }),
   external_exports.strictObject({ t: external_exports.literal("respawn") }),
   ...partyMsgSchemas,
+  ...friendMsgSchemas,
   external_exports.strictObject({ t: external_exports.literal("chat"), text: external_exports.string().trim().min(1).max(200) }),
   external_exports.strictObject({ t: external_exports.literal("ping"), c: finite }),
   external_exports.strictObject({ t: external_exports.literal("dev"), cmd: dev }),
@@ -94616,7 +94682,7 @@ var PASSWORD_MIN = 8;
 var PASSWORD_MAX = 128;
 var MAX_CHARACTERS = 6;
 var tidy3 = (s) => s.normalize("NFKC").replace(/\s+/g, " ").trim();
-var nameKey = (name3) => tidy3(name3).toLowerCase();
+var nameKey = (name4) => tidy3(name4).toLowerCase();
 var newUsername = external_exports.string().trim().min(3, "Usernames have at least 3 characters.").max(32, "Usernames have at most 32 characters.").regex(/^[a-z0-9][a-z0-9._-]*$/i, "Usernames use letters A to Z, digits, dots, hyphens and underscores, and start with a letter or digit.");
 var newPassword = external_exports.string().min(PASSWORD_MIN, `Use at least ${PASSWORD_MIN} characters.`).max(PASSWORD_MAX, `Use at most ${PASSWORD_MAX} characters.`);
 var registerSchema = external_exports.strictObject({ username: newUsername, password: newPassword });
@@ -94627,10 +94693,10 @@ var createCharacterSchema = external_exports.strictObject({
 });
 var deleteCharacterSchema = external_exports.strictObject({ confirmName: external_exports.string().max(64) });
 var characterIdSchema = external_exports.uuid();
-var ms = external_exports.number().min(0).max(12e4);
+var ms2 = external_exports.number().min(0).max(12e4);
 var count = external_exports.number().int().min(0).max(1e9);
 var words3 = external_exports.string().max(160);
-var parts = external_exports.strictObject(Object.fromEntries(FRAME_PARTS.map((p) => [p, ms])));
+var parts = external_exports.strictObject(Object.fromEntries(FRAME_PARTS.map((p) => [p, ms2])));
 var frameReportSchema = external_exports.strictObject({
   card: words3,
   browser: words3,
@@ -94645,16 +94711,16 @@ var frameReportSchema = external_exports.strictObject({
   detail: external_exports.number().int().min(0).max(3),
   wantsShadows: external_exports.boolean(),
   style: external_exports.string().max(20).default("classic"),
-  seconds: ms,
+  seconds: ms2,
   frames: count,
-  median: ms,
-  worst: ms,
-  longest: ms,
+  median: ms2,
+  worst: ms2,
+  longest: ms2,
   hitchIn: external_exports.enum([...FRAME_PARTS, "outside"]),
-  hitchPart: ms,
+  hitchPart: ms2,
   own: parts,
   peak: parts,
-  gpu: external_exports.strictObject({ median: ms, longest: ms }).nullable(),
+  gpu: external_exports.strictObject({ median: ms2, longest: ms2 }).nullable(),
   triangles: count,
   calls: count,
   living: count,
@@ -94854,6 +94920,8 @@ var LIMITS = {
   tool: [4, 8],
   chat: [1, 5],
   party: [3, 10],
+  friend: [3, 10],
+  whisper: [1, 5],
   ping: [5, 20],
   dev: [10, 40]
 };
@@ -94912,9 +94980,10 @@ function createValidator(startedAt) {
   };
 }
 var MAX_BODY_BYTES = 4096;
+var MAX_FEEDBACK_BYTES = 8192;
 var MAX_DIRECTIVE_BYTES = 64 * 1024;
-async function readBody(req, schema, codes = {}) {
-  const parsed = schema.safeParse(await readJson(req, MAX_BODY_BYTES));
+async function readBody(req, schema, codes = {}, maxBytes = MAX_BODY_BYTES) {
+  const parsed = schema.safeParse(await readJson(req, maxBytes));
   if (parsed.success) return parsed.data;
   const issue2 = parsed.error.issues[0];
   throw new ApiError(codes[String(issue2?.path[0])] ?? "invalid", issue2?.message ?? "The request was not accepted.");
@@ -94975,28 +95044,28 @@ function addDirectiveRoutes(route) {
   };
   const one5 = "/api/admin/directives/:id";
   route("GET", "/api/admin/dm/status", async ({ res }, { dm }) => sendJson(res, 200, await dm.status()));
-  route("POST", "/api/admin/dm/run", async ({ req, res }, { dm, who: who3 }) => {
+  route("POST", "/api/admin/dm/run", async ({ req, res }, { dm, who: who4 }) => {
     const { provider } = await readBody(req, adminDmRunSchema);
-    sendJson(res, 201, await dm.run({ provider, trigger: "manual", ...who3 }));
+    sendJson(res, 201, await dm.run({ provider, trigger: "manual", ...who4 }));
   });
   route("GET", "/api/admin/telemetry/latest", async ({ res }, { dm }) => sendJson(res, 200, await dm.latestSnapshot()));
   route("GET", "/api/admin/directives", async ({ res, url: url2 }, { dm }) => sendJson(res, 200, { directives: await dm.list(readQuery(url2, adminDirectivesPageSchema)) }));
   route("GET", one5, async (ctx, { dm }) => sendJson(ctx.res, 200, await dm.get(idOf3(ctx))));
-  route("PUT", one5, async (ctx, { dm, who: who3 }) => {
+  route("PUT", one5, async (ctx, { dm, who: who4 }) => {
     const id5 = idOf3(ctx), { revision: revision2, directive } = await readDirective(ctx.req, adminDirectiveEditSchema);
-    sendJson(ctx.res, 200, await dm.edit(id5, revision2, directive, who3));
+    sendJson(ctx.res, 200, await dm.edit(id5, revision2, directive, who4));
   });
   route("POST", `${one5}/preview`, async (ctx, { dm }) => {
     const id5 = idOf3(ctx), { directive } = await readDirective(ctx.req, adminDirectivePreviewSchema);
     sendJson(ctx.res, 200, await dm.preview(id5, directive));
   });
-  route("POST", `${one5}/approve`, async (ctx, { dm, who: who3 }) => {
+  route("POST", `${one5}/approve`, async (ctx, { dm, who: who4 }) => {
     const id5 = idOf3(ctx), { revision: revision2, note: note8 } = await readBody(ctx.req, adminDirectiveApproveSchema);
-    sendJson(ctx.res, 200, await dm.approve(id5, revision2, note8 ?? null, who3));
+    sendJson(ctx.res, 200, await dm.approve(id5, revision2, note8 ?? null, who4));
   });
-  route("POST", `${one5}/reject`, async (ctx, { dm, who: who3 }) => {
+  route("POST", `${one5}/reject`, async (ctx, { dm, who: who4 }) => {
     const id5 = idOf3(ctx), { revision: revision2, reason: reason2 } = await readBody(ctx.req, adminDirectiveRejectSchema);
-    sendJson(ctx.res, 200, await dm.reject(id5, revision2, reason2, who3));
+    sendJson(ctx.res, 200, await dm.reject(id5, revision2, reason2, who4));
   });
 }
 
@@ -95071,6 +95140,13 @@ function addAdminRoutes(router, o) {
   });
   route("GET", "/api/admin/audit", async ({ res, url: url2 }, a) => {
     sendJson(res, 200, { entries: (await a.p.directives.audits(readQuery(url2, adminPageSchema))).map(wireAudit) });
+  });
+  route("GET", "/api/admin/feedback", async ({ res, url: url2 }, a) => sendJson(res, 200, { feedback: await a.p.feedback.list(readQuery(url2, adminPageSchema)) }));
+  route("POST", "/api/admin/feedback/:id/state", async ({ req, res, params }, a) => {
+    const { state } = await readBody(req, adminFeedbackStateSchema), id5 = feedbackIdSchema.safeParse(params.id);
+    if (!id5.success || !await a.p.feedback.setState(id5.data, state)) throw new ApiError("not_found", "There is no such feedback.");
+    o.log(`admin ${a.who.address}: feedback ${id5.data} is ${state}`);
+    sendJson(res, 200, { ok: true });
   });
   addDirectiveRoutes(route);
 }
@@ -95189,12 +95265,12 @@ var tidy4 = (v, digits) => Number(v.toFixed(digits));
 var damageOf = (w, id5) => townDamage(siegeAt(w, id5)?.record ?? null);
 function bossOf(w, s) {
   if (!s.record.bossSpawned) return null;
-  const { name: name3 } = ENEMIES18.worldboss, { nodeId: node4 } = s.record;
+  const { name: name4 } = ENEMIES18.worldboss, { nodeId: node4 } = s.record;
   const slot = w.zone.slots.find((o) => o.spawn.camp === BOSS_CAMP && o.spawn.node === node4);
   const e = slot && slot.entityId !== null ? w.zone.enemies.get(slot.entityId) : void 0;
-  if (e && e.state !== "dead" && isRunning(s)) return { name: name3, alive: true, hp: tidy4(e.hp / e.stats.maxHp, 2), x: round12(e.move.x, 1), z: round12(e.move.z, 1) };
+  if (e && e.state !== "dead" && isRunning(s)) return { name: name4, alive: true, hp: tidy4(e.hp / e.stats.maxHp, 2), x: round12(e.move.x, 1), z: round12(e.move.z, 1) };
   const alive = isRunning(s) && !s.record.bossKilled, post2 = bossPost(node4, s.record.fromNodeId);
-  return { name: name3, alive, hp: alive ? 1 : 0, x: round12(post2.x, 1), z: round12(post2.z, 1) };
+  return { name: name4, alive, hp: alive ? 1 : 0, x: round12(post2.x, 1), z: round12(post2.z, 1) };
 }
 function wireSiege(w, s) {
   const r = s.record, all7 = { kills: 0, quests: 0, boss: 0 };
@@ -95266,10 +95342,10 @@ function isClear(w, c2, r) {
   return true;
 }
 function warn(w, id5) {
-  const s = siegeAt(w, id5), damage2 = damageOf(w, id5), { name: name3 } = NODES[id5];
+  const s = siegeAt(w, id5), damage2 = damageOf(w, id5), { name: name4 } = NODES[id5];
   if (!s || damage2 <= s.warned) return;
   s.warned = damage2;
-  tellThere(w, id5, damage2 === 3 ? `The walls of ${name3} are breached! Nothing is safe but the ground around the waystone.` : `${name3} is burning, and the enemy is through the gate! Only the inner town is safe.`);
+  tellThere(w, id5, damage2 === 3 ? `The walls of ${name4} are breached! Nothing is safe but the ground around the waystone.` : `${name4} is burning, and the enemy is through the gate! Only the inner town is safe.`);
 }
 function relieve(w, id5) {
   const s = siegeAt(w, id5);
@@ -95291,7 +95367,7 @@ import { randomUUID as randomUUID6 } from "node:crypto";
 // packages/shared/src/settlements/stages.ts
 var STAGES2 = [0, 1, 2, 3, 4, 5, 6, 7];
 var TOP_STAGE = 7;
-var stage = (name3, xp2, lively, reach, apart4, residents, houses2, claim3, upkeep, works2) => ({ name: name3, a: `${/^[AEIOU]/.test(name3) ? "an" : "a"} ${name3.toLowerCase()}`, xp: xp2, lively, reach, apart: apart4, residents, houses: houses2, claim: claim3, upkeep, works: works2 });
+var stage = (name4, xp2, lively, reach, apart4, residents, houses2, claim3, upkeep, works2) => ({ name: name4, a: `${/^[AEIOU]/.test(name4) ? "an" : "a"} ${name4.toLowerCase()}`, xp: xp2, lively, reach, apart: apart4, residents, houses: houses2, claim: claim3, upkeep, works: works2 });
 var STAGE_DEFS = [
   stage("Wild ground", 0, 0, 420, 0, 0, 0, 0, 0, 0),
   stage("Campfire", 20, 3, 460, 0, 0, 0, 0, 0, 0),
@@ -96073,8 +96149,8 @@ var mine = (size, ...from5) => from5.map((f, i) => ({ name: `${size}.${i + 1}`, 
 var KEPT3 = [...mine("l", 5, 6, 7), ...mine("m", 3, 3, 4, 4, 5, 5, 6, 6, 7), ...mine("s", 3, 4, 5)];
 var QUAY2 = "shore.1";
 var KNOWN = /* @__PURE__ */ new Set([...KEPT3.map((l) => l.name), QUAY2, "green", "ring"]);
-var isLotName = (name3) => KNOWN.has(name3) || /* waits for one */
-name3.startsWith("-");
+var isLotName = (name4) => KNOWN.has(name4) || /* waits for one */
+name4.startsWith("-");
 var lotsKept = () => [...KEPT3.map((l) => ({ name: l.name, kind: l.size, from: l.from })), { name: QUAY2, kind: "shore", from: 5 }];
 var marks = /* @__PURE__ */ new WeakMap();
 function keepsMark(keeps) {
@@ -96309,8 +96385,8 @@ function* laySteps(s) {
     const w = g2.waystone, side2 = [-1, 1].map((k) => ({ x: w.x + cos(w.yaw) * 2.6 * k, z: w.z - sin(w.yaw) * 2.6 * k })).reduce((a, b2) => hypot(a.x - g2.wake.x, a.z - g2.wake.z) >= hypot(b2.x - g2.wake.x, b2.z - g2.wake.z) ? a : b2);
     t3.put("banner", "banner", side2.x, side2.z, 0.4);
   }
-  const door = (k, name3 = BUILDINGS[k].kind) => {
-    const d = town2.doors.get(name3);
+  const door = (k, name4 = BUILDINGS[k].kind) => {
+    const d = town2.doors.get(name4);
     if (has4(k) && d) fronts.set(k, { x: d.x, z: d.z, yaw: d.yaw });
   };
   for (const b2 of Object.values(BUILDINGS)) if (b2.lot === "s" || b2.lot === "m" || b2.lot === "l") door(b2.id);
@@ -96454,8 +96530,8 @@ function nameFor(id5, region4, taken4) {
   for (let i = 0; i < 200; i++) {
     const head2 = heads[Math.floor(rng2() * heads.length)], tail2 = tails[Math.floor(rng2() * tails.length)];
     if (!tail2.startsWith("'") && head2.at(-1) === tail2[0]) continue;
-    const name3 = tail2.startsWith("'") ? head2.endsWith("s") ? `${head2}'${tail2.slice(2)}` : head2 + tail2 : head2 + tail2;
-    if (!taken4.has(name3.toLowerCase())) return name3;
+    const name4 = tail2.startsWith("'") ? head2.endsWith("s") ? `${head2}'${tail2.slice(2)}` : head2 + tail2 : head2 + tail2;
+    if (!taken4.has(name4.toLowerCase())) return name4;
   }
   return `New ${heads[0]}`;
 }
@@ -97165,15 +97241,15 @@ var MOST_GIVEN_POINTS = 60;
 var WORK_PER_POINT_MS = 2500;
 var SALVAGE = 0.5;
 var sayOf = (s, id5) => s.steward?.id === id5 ? "steward" : s.helpers.some((h) => h.id === id5) ? "helper" : null;
-function canClaim(s, who3, clockMs) {
-  const founder = s.founder?.id === who3.id, early = clockMs - s.foundedAt < FOUNDER_DAYS * DAY_MS, cost3 = founder && early ? 0 : stageDef(s.stage).claim;
+function canClaim(s, who4, clockMs) {
+  const founder = s.founder?.id === who4.id, early = clockMs - s.foundedAt < FOUNDER_DAYS * DAY_MS, cost3 = founder && early ? 0 : stageDef(s.stage).claim;
   const refuse21 = (text4) => ({ ok: false, cost: cost3, text: text4 });
-  if (s.steward) return refuse21(s.steward.id === who3.id ? "You run this place." : `${s.steward.name} runs this place.`);
+  if (s.steward) return refuse21(s.steward.id === who4.id ? "You run this place." : `${s.steward.name} runs this place.`);
   if (s.stage < 3) return refuse21("There is nothing here to run yet. It has to be a hamlet first.");
-  if (who3.runs !== null) return refuse21(`You already run ${who3.runs}. One is plenty.`);
+  if (who4.runs !== null) return refuse21(`You already run ${who4.runs}. One is plenty.`);
   if (s.founder && !founder && early) return refuse21(`${s.founder.name} founded it, and has the first word for some days yet.`);
-  if (who3.standing < CLAIM_STANDING) return refuse21(`They hardly know you. Do more around here first (${Math.floor(who3.standing)} of ${CLAIM_STANDING}).`);
-  if (who3.coins < cost3) return refuse21("You cannot pay for it.");
+  if (who4.standing < CLAIM_STANDING) return refuse21(`They hardly know you. Do more around here first (${Math.floor(who4.standing)} of ${CLAIM_STANDING}).`);
+  if (who4.coins < cost3) return refuse21("You cannot pay for it.");
   return { ok: true, cost: cost3, text: "It is yours if you want it." };
 }
 var incomeOf = (s) => Math.round(stageDef(s.stage).residents * 1.4 * s.tax * (isOpen(s, "market") ? 1.25 : 1));
@@ -97232,11 +97308,11 @@ function canBuild(s, kind3, lot2) {
   return at12 === void 0 ? refuse21(free3.length === 0 ? "There is no lot left for it." : "That lot is taken.") : { ok: true, text: def2.does, lot: at12 };
 }
 var worksOf = (s) => stageDef(s.stage).works + (isOpen(s, "seat") ? 1 : 0);
-function advanceWorks(s, ms3) {
-  if (s.works.length === 0 || ms3 <= 0) return [];
+function advanceWorks(s, ms4) {
+  if (s.works.length === 0 || ms4 <= 0) return [];
   const done3 = [];
   s.works = s.works.flatMap((w) => {
-    const left = w.left - ms3;
+    const left = w.left - ms4;
     if (left > 0) return [{ ...w, left }];
     done3.push(w.kind);
     const old = s.built.find((b2) => b2.kind === w.kind);
@@ -97295,7 +97371,7 @@ function moveIn(s, more2, known8 = null) {
     if (!old) return false;
     lots = new Map(old.lots.map((l) => [l.name, l]));
   }
-  fitBuildings(s, (name3) => lots.get(name3) ?? null);
+  fitBuildings(s, (name4) => lots.get(name4) ?? null);
   return true;
 }
 function canStudy(s, track3) {
@@ -97386,14 +97462,14 @@ var TOWN_NAME_MIN = 3;
 var TOWN_NAME_MAX = 24;
 var SHAPE = new RegExp("^\\p{L}[\\p{L}' -]*\\p{L}$", "u");
 var tidyTownName = (s) => s.normalize("NFKC").replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim();
-function townNameProblem(name3, taken4) {
-  if (name3.length < TOWN_NAME_MIN || name3.length > TOWN_NAME_MAX) return `Between ${TOWN_NAME_MIN} and ${TOWN_NAME_MAX} letters, please. Somebody has to carve it.`;
-  if (!SHAPE.test(name3) || /[' -]{2}/.test(name3)) return "Letters, and between them spaces, hyphens and apostrophes.";
-  if (isReservedName(name3)) return "That name belongs to the world already.";
-  if (taken4.has(lookOf3(name3))) return "There is a place called that, or as good as.";
+function townNameProblem(name4, taken4) {
+  if (name4.length < TOWN_NAME_MIN || name4.length > TOWN_NAME_MAX) return `Between ${TOWN_NAME_MIN} and ${TOWN_NAME_MAX} letters, please. Somebody has to carve it.`;
+  if (!SHAPE.test(name4) || /[' -]{2}/.test(name4)) return "Letters, and between them spaces, hyphens and apostrophes.";
+  if (isReservedName(name4)) return "That name belongs to the world already.";
+  if (taken4.has(lookOf3(name4))) return "There is a place called that, or as good as.";
   return null;
 }
-var townNameLook = (name3) => lookOf3(name3);
+var townNameLook = (name4) => lookOf3(name4);
 
 // packages/server/src/sim/grid.ts
 var key11 = (cx, cz) => (cx + 4096) * 8192 + (cz + 4096);
@@ -97759,14 +97835,14 @@ function getMoveSpeed(e) {
       return 0;
   }
 }
-function createPlayer(id5, name3, classId2, level4, x, z2, yaw, world2) {
+function createPlayer(id5, name4, classId2, level4, x, z2, yaw, world2) {
   const stats2 = playerStats(classId2, level4);
   const res = CLASSES2[classId2].resource;
   const move = createMoveState(x, z2, yaw, world2), known8 = untaughtKnown(classId2, level4);
   return {
     kind: "player",
     id: id5,
-    name: name3,
+    name: name4,
     level: level4,
     classId: classId2,
     characterId: null,
@@ -97877,7 +97953,7 @@ function createEnemy(id5, def2, level4, x, z2, yaw, roam, slot, world2) {
     wire: blankWire(id5, "enemy", def2.id)
   };
 }
-function createNpc(id5, role, name3, node4, x, z2, yaw, world2, o = {}) {
+function createNpc(id5, role, name4, node4, x, z2, yaw, world2, o = {}) {
   const kind3 = role === "person" || o.body !== void 0 || role === "elder" || role === "merchant" || role === "guard" || role === "villager" ? "npc" : "object";
   return {
     kind: kind3,
@@ -97896,7 +97972,7 @@ function createNpc(id5, role, name3, node4, x, z2, yaw, world2, o = {}) {
     town: null,
     hold: null,
     id: id5,
-    name: name3,
+    name: name4,
     level: 1,
     hp: 100,
     stats: { maxHp: 100, power: 0, armor: 0, crit: 0, haste: 0, guard: 0, spirit: 0 },
@@ -98333,9 +98409,9 @@ var DT = TICK_MS / 1e3;
 var NAMES2 = ["Burr", "Moss", "Tinker", "Old Tom", "Sorrel", "Nettle", "Biscuit", "Grim", "Patch", "Ash", "Widow", "Sergeant"];
 var nameFor2 = (p) => NAMES2[hashString(p.name) % NAMES2.length];
 var houndOf = (zone2, p) => p.self.pet === null ? null : zone2.npcs.get(p.self.pet) ?? null;
-function bring(zone2, p, name3, body, side2, until) {
+function bring(zone2, p, name4, body, side2, until) {
   const a = p.move.yaw + side2 * Math.PI / 2 + Math.PI * 0.15 * side2, at12 = resolveCollisions(zone2.collision, p.move.x + Math.sin(a) * HEEL_M, p.move.z + Math.cos(a) * HEEL_M, 0.4);
-  const e = createNpc(zone2.nextId(), "companion", name3, null, at12.x, at12.z, p.move.yaw, zone2.collision, { body, pack: { owner: p.id, until, side: side2, busyUntil: 0 } });
+  const e = createNpc(zone2.nextId(), "companion", name4, null, at12.x, at12.z, p.move.yaw, zone2.collision, { body, pack: { owner: p.id, until, side: side2, busyUntil: 0 } });
   e.level = p.level;
   zone2.companions.add(e.id);
   addEntity(zone2, e);
@@ -98355,8 +98431,8 @@ function dismissHound(zone2, p) {
   if (p.self.pet !== null) leave(zone2, p.self.pet);
   p.self.pet = null;
 }
-function callPack(zone2, p, count3, ms3) {
-  for (let i = 0; i < count3; i++) bring(zone2, p, "Old Friend", "hound_pale", i % 2 ? 2 : 1, zone2.now + ms3);
+function callPack(zone2, p, count3, ms4) {
+  for (let i = 0; i < count3; i++) bring(zone2, p, "Old Friend", "hound_pale", i % 2 ? 2 : 1, zone2.now + ms4);
 }
 function leave(zone2, id5) {
   zone2.companions.delete(id5);
@@ -98376,14 +98452,14 @@ function sendHound(zone2, p, by5, abil, f, target) {
   const e = houndOf(zone2, p);
   if (!e?.pack) return;
   const dx = xFor(e.move.x, target.move.x) - e.move.x, dz = target.move.z - e.move.z, far6 = Math.hypot(dx, dz) || 1, reach = Math.max(0.2, far6 - target.radius - e.radius - 0.4);
-  const ms3 = Math.max(240, Math.min(700, reach / 24 * 1e3));
+  const ms4 = Math.max(240, Math.min(700, reach / 24 * 1e3));
   e.move.yaw = Math.atan2(dx, dz);
-  startDash(e.move, dx / far6, dz / far6, reach, ms3 / 1e3, 3.2);
-  e.pack.busyUntil = zone2.now + ms3 + 250;
+  startDash(e.move, dx / far6, dz / far6, reach, ms4 / 1e3, 3.2);
+  e.pack.busyUntil = zone2.now + ms4 + 250;
   e.nextSwingAt = Math.max(e.nextSwingAt, e.pack.busyUntil + 200);
   let payload = orders.get(abil);
   if (!payload) orders.set(abil, payload = { abil, school: "physical", effects: [{ t: "damage", base: f.base, coeff: f.coeff }, ...f.aura ? [{ t: "aura", aura: f.aura, on: "target" }] : []], kind: "direct" });
-  launch(zone2, { at: zone2.now + ms3, by: teeth(p, e, by5), payload, targets: [target.id], zone: null });
+  launch(zone2, { at: zone2.now + ms4, by: teeth(p, e, by5), payload, targets: [target.id], zone: null });
 }
 function prey(zone2, p) {
   const e = livingEnemy(zone2, p.target);
@@ -98696,10 +98772,10 @@ function assist(zone2, e, playerId) {
     alert(zone2, o, REACT_MS + ASSIST_DELAY_MS * ++n2);
   }
 }
-function tauntEnemy(zone2, e, playerId, ms3) {
+function tauntEnemy(zone2, e, playerId, ms4) {
   if (!canFight(e)) return;
   addThreatTo(zone2, e, playerId, 1);
-  taunt(e.threat, playerId, zone2.now, ms3);
+  taunt(e.threat, playerId, zone2.now, ms4);
 }
 function calmDown(zone2, playerId, share) {
   for (const e of zone2.awake.values()) {
@@ -98827,14 +98903,14 @@ function ownBusiness(zone2, p, by5, abil, f, target) {
       break;
   }
 }
-function sooner(p, of, ms3, now) {
+function sooner(p, of, ms4, now) {
   let cds = null;
   for (const id5 of of) {
     const end2 = p.self.cds[id5];
     if (end2 === void 0) continue;
     cds ??= { ...p.self.cds };
-    if (end2 - ms3 <= now) delete cds[id5];
-    else cds[id5] = Math.round((end2 - ms3) * 10) / 10;
+    if (end2 - ms4 <= now) delete cds[id5];
+    else cds[id5] = Math.round((end2 - ms4) * 10) / 10;
   }
   if (cds) p.self.cds = cds;
 }
@@ -99323,9 +99399,9 @@ var CAPPED_NOTICE_EVERY_MS = 10 * 6e4;
 function giveNodeXp(w, id5, amount2, by5 = null) {
   const before3 = w.states[id5].owner;
   const g2 = mutateNodes(w, (states) => addNodeXp(states, id5, amount2 * nodeXpMult(w, id5)));
-  const s = w.states[id5], { name: name3 } = NODES[id5];
-  if (g2.ruinCleared) cry(w, `${name3} has been reclaimed from the ruins!`);
-  else if (g2.tierUp) cry(w, before3 === "player" ? `${name3} has grown into a ${describeNode(s)}!` : `Settlers have raised a ${describeNode(s)} at ${name3}!`);
+  const s = w.states[id5], { name: name4 } = NODES[id5];
+  if (g2.ruinCleared) cry(w, `${name4} has been reclaimed from the ruins!`);
+  else if (g2.tierUp) cry(w, before3 === "player" ? `${name4} has grown into a ${describeNode(s)}!` : `Settlers have raised a ${describeNode(s)} at ${name4}!`);
   if (g2.cappedBy) tellCapped(w, id5, g2.cappedBy, by5);
 }
 function tellCapped(w, id5, blocker, by5) {
@@ -100033,15 +100109,15 @@ function giveItem(zone2, p, rarity2, ilvl) {
 var no2 = (reason2) => ({ ok: false, reason: reason2 });
 var MAX_SIEGES = 2;
 function declareSiege(w, node4, intensity, declaredBy, from5 = siegeSource(w.states, node4)) {
-  const { name: name3 } = NODES[node4];
-  if (!canBeBesieged(w.states, node4)) return no2(`${name3} is not a standing player settlement.`);
-  if (siegeAt(w, node4)) return no2(`${name3} already has a siege, or has not recovered from the last one.`);
+  const { name: name4 } = NODES[node4];
+  if (!canBeBesieged(w.states, node4)) return no2(`${name4} is not a standing player settlement.`);
+  if (siegeAt(w, node4)) return no2(`${name4} already has a siege, or has not recovered from the last one.`);
   if (w.war.sieges.filter(isRunning).length >= MAX_SIEGES) return no2(`There are already ${MAX_SIEGES} sieges.`);
-  if (!from5 || from5 === node4 || w.states[from5].owner !== "ai") return no2(`There is no enemy stronghold close enough to march on ${name3}.`);
+  if (!from5 || from5 === node4 || w.states[from5].owner !== "ai") return no2(`There is no enemy stronghold close enough to march on ${name4}.`);
   const s = newSiege({ ...createSiege(`siege_${randomUUID2().slice(0, 8)}`, node4, from5, intensity), declaredBy, startedDay: w.day, endedDay: null });
   w.war.sieges.push(s);
   for (const t3 of TEMPLATES) offerSiegeQuest(w, s, t3);
-  tell(w, s, "siege_declared", `An Ashen host gathers at ${NODES[from5].name} and marches on ${name3}. The siege has begun!`);
+  tell(w, s, "siege_declared", `An Ashen host gathers at ${NODES[from5].name} and marches on ${name4}. The siege has begun!`);
   settleArmies(w);
   return { ok: true, id: s.record.id };
 }
@@ -100117,42 +100193,42 @@ function onSiegeQuestDone(w, p, def2) {
   pushSiege(w, s, kind3, [p]);
 }
 function react(w, s, events) {
-  const { nodeId: nodeId2, fromNodeId } = s.record, { name: name3 } = NODES[nodeId2], from5 = NODES[fromNodeId].name;
+  const { nodeId: nodeId2, fromNodeId } = s.record, { name: name4 } = NODES[nodeId2], from5 = NODES[fromNodeId].name;
   for (const e of events) {
     switch (e.k) {
       case "stage":
-        if (e.stage === "skirmish") tell(w, s, "siege_stage", `Skirmishers from ${from5} are on the road to ${name3}.`);
-        else if (e.stage === "assault") tell(w, s, "siege_stage", `The assault on ${name3} has begun. Every hand to the walls!`);
-        else if (e.stage === "climax") tell(w, s, "siege_stage", `${STAGES.climax.label}: the enemy throws everything it has at ${name3}.`);
+        if (e.stage === "skirmish") tell(w, s, "siege_stage", `Skirmishers from ${from5} are on the road to ${name4}.`);
+        else if (e.stage === "assault") tell(w, s, "siege_stage", `The assault on ${name4} has begun. Every hand to the walls!`);
+        else if (e.stage === "climax") tell(w, s, "siege_stage", `${STAGES.climax.label}: the enemy throws everything it has at ${name4}.`);
         break;
       case "boss":
-        tell(w, s, "siege_boss", `Morghul, the Siegebreaker, stands before the gates of ${name3}!`);
+        tell(w, s, "siege_boss", `Morghul, the Siegebreaker, stands before the gates of ${name4}!`);
         break;
       case "resolved":
         applyOutcome(w, s, e.outcome);
         break;
       case "over":
-        finish2(w, s, `Quiet returns to ${name3}.`);
+        finish2(w, s, `Quiet returns to ${name4}.`);
         break;
     }
     changed(w);
   }
 }
 function applyOutcome(w, s, outcome) {
-  const { nodeId: nodeId2, fromNodeId } = s.record, { name: name3 } = NODES[nodeId2];
+  const { nodeId: nodeId2, fromNodeId } = s.record, { name: name4 } = NODES[nodeId2];
   closeQuests(w, s);
   for (const zone2 of w.zones()) for (const p of zone2.players.values()) dropStaleQuests(w, p);
   if (outcome === "stalemate") {
-    return tell(w, s, "siege_resolved", `Hardly a sword was raised for ${name3}, and yet it stands: the Ashen host has grown tired of waiting and goes home.`);
+    return tell(w, s, "siege_resolved", `Hardly a sword was raised for ${name4}, and yet it stands: the Ashen host has grown tired of waiting and goes home.`);
   }
   if (outcome === "defeat") {
     const d = mutateNodes(w, (states) => degradeNode(states, nodeId2));
-    tell(w, s, "siege_resolved", d.ruined ? `${name3} has fallen. Only ruins are left, but they can be reclaimed.` : `The walls of ${name3} have been breached. It is a mere ${describeNode(w.states[nodeId2])} now.`);
+    tell(w, s, "siege_resolved", d.ruined ? `${name4} has fallen. Only ruins are left, but they can be reclaimed.` : `The walls of ${name4} have been breached. It is a mere ${describeNode(w.states[nodeId2])} now.`);
     w.store.count("siege_losses", nodeId2);
   } else {
     const r = s.record.cutOff || w.states[fromNodeId].owner !== "ai" ? null : mutateNodes(w, (states) => razeStronghold(states, fromNodeId)), from5 = NODES[fromNodeId].name;
     const price = !r?.ok ? "" : r.liberated ? ` ${from5} has been abandoned by the enemy.` : ` The stronghold at ${from5} has shrunk to an ${STRONGHOLD_NAMES[r.to]}.`.replace("an Keep", "a Keep");
-    tell(w, s, "siege_resolved", `${name3} stands! The siege is broken.${price} Now strike back!`);
+    tell(w, s, "siege_resolved", `${name4} stands! The siege is broken.${price} Now strike back!`);
     addModifier(w, {
       id: `counter_${s.record.id}`,
       node: null,
@@ -100339,7 +100415,7 @@ function roofNear(f, p) {
 var refuse5 = (p, text4) => {
   p.outbox.push({ t: "notice", text: text4, kind: "error" });
 };
-var waitText = (ms3) => ms3 > 9e4 ? `in ${Math.ceil(ms3 / 6e4)} minutes` : "in a moment";
+var waitText = (ms4) => ms4 > 9e4 ? `in ${Math.ceil(ms4 / 6e4)} minutes` : "in a moment";
 function find3(zone2, p, f) {
   if ((stateOf(p.finds, f.id) ?? 0) >= 1) return;
   mark2(p, f.id, 1);
@@ -100555,11 +100631,11 @@ function rareOf(enemy3) {
   if (!l) rare2.set(enemy3, l = Object.values(FINDS).filter((f) => f.kind === "beast" && (f.text.foe ?? foeFor(f, "@beast", 0)) === enemy3));
   return l;
 }
-function bringWord(zone2, p, who3) {
-  const f = kinOf(who3).find((x) => stateOf(p.finds, x.id) === 2);
+function bringWord(zone2, p, who4) {
+  const f = kinOf(who4).find((x) => stateOf(p.finds, x.id) === 2);
   if (!f) return null;
   if (p.inv.bag.length >= INVENTORY_SIZE) {
-    refuse5(p, `${PEOPLE18[who3].name} has something for you, and your bag is full.`);
+    refuse5(p, `${PEOPLE18[who4].name} has something for you, and your bag is full.`);
     return null;
   }
   mark2(p, f.id, 3);
@@ -100570,12 +100646,12 @@ function bringWord(zone2, p, who3) {
   return f.text.kin.word;
 }
 var kin = /* @__PURE__ */ new Map();
-function kinOf(who3) {
-  let l = kin.get(who3);
-  if (!l) kin.set(who3, l = Object.values(FINDS).filter((f) => f.text.kin?.who === who3));
+function kinOf(who4) {
+  let l = kin.get(who4);
+  if (!l) kin.set(who4, l = Object.values(FINDS).filter((f) => f.text.kin?.who === who4));
   return l;
 }
-var hasWord = (p, who3) => kinOf(who3).some((f) => stateOf(p.finds, f.id) === 2);
+var hasWord = (p, who4) => kinOf(who4).some((f) => stateOf(p.finds, f.id) === 2);
 var guardsOf = (f) => (f.text.guards ?? FIND_KINDS[f.kind].guards ?? []).map((g2, i) => foeFor(f, g2, i));
 
 // packages/server/src/world/war/war.ts
@@ -100893,9 +100969,9 @@ function createTowns(zone2, o = {}) {
   const names2 = new Set([...w.all.values()].map((t3) => t3.s.name.toLowerCase()));
   for (const site3 of foundingSites()) {
     if (w.all.has(site3.id)) continue;
-    const name3 = nameFor(site3.id, site3.region, names2);
-    names2.add(name3.toLowerCase());
-    w.all.set(site3.id, blank(newSettlement({ id: site3.id, origin: "site", x: site3.x, z: site3.z, yaw: site3.yaw, region: site3.region, name: name3 })));
+    const name4 = nameFor(site3.id, site3.region, names2);
+    names2.add(name4.toLowerCase());
+    w.all.set(site3.id, blank(newSettlement({ id: site3.id, origin: "site", x: site3.x, z: site3.z, yaw: site3.yaw, region: site3.region, name: name4 })));
   }
   for (const t3 of w.all.values()) {
     t3.s.keeps = keepsNear(t3.s.x, t3.s.z);
@@ -101047,9 +101123,9 @@ function vanish(w, t3) {
     w.seats.delete(s.id);
   }
 }
-function advance2(w, t3, ms3) {
+function advance2(w, t3, ms4) {
   const { s } = t3;
-  for (const kind3 of advanceWorks(s, ms3)) {
+  for (const kind3 of advanceWorks(s, ms4)) {
     const text4 = `${BUILDINGS[kind3].name} finished in ${s.name}.`;
     note(w, t3, text4);
     tellThere2(w, t3, text4);
@@ -101057,7 +101133,7 @@ function advance2(w, t3, ms3) {
     touch3(w, t3);
   }
   if (!s.study) return;
-  const left = s.study.left - ms3;
+  const left = s.study.left - ms4;
   if (left > 0) {
     s.study = { ...s.study, left };
     return;
@@ -101583,10 +101659,10 @@ function clean(zone2, life) {
       c2.until = zone2.now + STAY_MS / 5;
       continue;
     }
-    for (const [name3, s] of c2.slots) {
+    for (const [name4, s] of c2.slots) {
       s.retired = true;
       if (s.entityId !== null) removeEntity(zone2, s.entityId);
-      else if (s.respawnAt > zone2.now) life.graves.set(name3, s.respawnAt);
+      else if (s.respawnAt > zone2.now) life.graves.set(name4, s.respawnAt);
     }
     for (const id5 of c2.figures.values()) removeEntity(zone2, id5);
     for (const h of life.hooks) tell2(zone2, h, "leave", c2);
@@ -101602,7 +101678,7 @@ function clean(zone2, life) {
       life.leftovers.delete(id5);
     }
   }
-  for (const [name3, at12] of life.graves) if (at12 <= zone2.now) life.graves.delete(name3);
+  for (const [name4, at12] of life.graves) if (at12 <= zone2.now) life.graves.delete(name4);
   for (const id5 of life.seenAt.keys()) if (!zone2.players.has(id5)) life.seenAt.delete(id5);
 }
 
@@ -102172,8 +102248,8 @@ function takeWay(zone2, p, to2) {
 var YARD3 = "Proving Field";
 var VALE = "Larkwell";
 var COACH_STOP = { x: PEOPLE18.bram.x - 3, z: PEOPLE18.bram.z - 2.5, yaw: -Math.PI / 2 };
-function stone(zone2, x, z2, name3, to2, body, yaw = 0.4) {
-  const e = createNpc(zone2.nextId(), "waystone", name3, zone2.living ? "dawnhold" : null, x, z2, yaw, zone2.collision, { to: to2, ...body ? { body } : {} });
+function stone(zone2, x, z2, name4, to2, body, yaw = 0.4) {
+  const e = createNpc(zone2.nextId(), "waystone", name4, zone2.living ? "dawnhold" : null, x, z2, yaw, zone2.collision, { to: to2, ...body ? { body } : {} });
   e.radius = body ? 0.5 : 0.9;
   addEntity(zone2, e);
   return e.id;
@@ -102217,9 +102293,9 @@ function populateNode(w, id5) {
   for (const old of w.people[id5] ?? []) removeEntity(zone2, old);
   const people = w.people[id5] = [];
   if (s.owner === "ai") return;
-  const put3 = (role, name3, x, z2, yaw) => {
+  const put3 = (role, name4, x, z2, yaw) => {
     const at12 = resolveCollisions(zone2.collision, x, z2, 0.5);
-    const e = createNpc(zone2.nextId(), role, name3, id5, at12.x, at12.z, yaw, zone2.collision);
+    const e = createNpc(zone2.nextId(), role, name4, id5, at12.x, at12.z, yaw, zone2.collision);
     addEntity(zone2, e);
     people.push(e.id);
   };
@@ -102608,11 +102684,11 @@ function figuresOf(t3) {
   if (known8?.key === key13) return known8.list;
   const out6 = [], { s } = t3, { greens: g2 } = l.plan, rng2 = mulberry32(hashString(`${s.id}:people`));
   const put3 = (job, key14, x, z2, yaw, beat = null) => {
-    const def2 = job === "board" || job === "villager" || job === "guard" ? null : JOBS[job], role = job === "villager" ? "villager" : job === "guard" ? "guard" : job === "board" ? "thing" : "person", name3 = job === "board" ? "Notice Board" : job === "guard" ? "Town Guard" : nameOfPerson(s.id, key14);
+    const def2 = job === "board" || job === "villager" || job === "guard" ? null : JOBS[job], role = job === "villager" ? "villager" : job === "guard" ? "guard" : job === "board" ? "thing" : "person", name4 = job === "board" ? "Notice Board" : job === "guard" ? "Town Guard" : nameOfPerson(s.id, key14);
     out6.push({ key: `${job}:${key14}`, x, z: z2, make: (zone2) => {
-      const person3 = def2 ? { id: `town_${job}`, name: name3, title: def2.title, look: def2.look, area: "larkwell", x, z: z2, yaw, lines: def2.lines, ...def2.vendor ? { vendor: def2.vendor } : {}, ...def2.trainer ? { trainer: def2.trainer } : {}, ...def2.inn ? { inn: true } : {} } : null;
+      const person3 = def2 ? { id: `town_${job}`, name: name4, title: def2.title, look: def2.look, area: "larkwell", x, z: z2, yaw, lines: def2.lines, ...def2.vendor ? { vendor: def2.vendor } : {}, ...def2.trainer ? { trainer: def2.trainer } : {}, ...def2.inn ? { inn: true } : {} } : null;
       const at12 = job === "board" || beat ? { x, z: z2 } : resolveCollisions(zone2.collision, x, z2, 0.5);
-      const e = createNpc(zone2.nextId(), role, name3, null, at12.x, at12.z, yaw, zone2.collision, { person: person3, ...job === "board" ? { body: "notice_board" } : job === "villager" ? { body: bodyOf2(s.id, key14, s.stage) } : {} });
+      const e = createNpc(zone2.nextId(), role, name4, null, at12.x, at12.z, yaw, zone2.collision, { person: person3, ...job === "board" ? { body: "notice_board" } : job === "villager" ? { body: bodyOf2(s.id, key14, s.stage) } : {} });
       if (job === "board") {
         e.kind = "object";
         e.wire.k = "object";
@@ -102794,8 +102870,8 @@ function sorted4(w, h) {
   if (known8) return known8;
   const spawns2 = /* @__PURE__ */ new Map(), figures = /* @__PURE__ */ new Map(), l = h.layout, { def: def2 } = h, host = h.s.owner === "host";
   for (const s of l.spawns) into(spawns2, s.x, s.z, { key: `${def2.id}/${s.key}`, hold: def2.id, enemy: s.enemy, x: s.x, z: s.z, level: s.level, roam: s.roam, respawnMs: s.role === "captain" ? CAPTAIN_BACK_MS : GUARD_BACK_MS, ...s.route ? { route: s.route } : {}, ...s.role === "captain" ? { captain: true } : {} });
-  const put3 = (key13, job, role, name3, x, z2, yaw, body, person3 = null) => into(figures, x, z2, { key: `${def2.id}/${h.s.owner}/${key13}`, make: (zone2) => {
-    const at12 = role === "thing" ? { x, z: z2 } : resolveCollisions(zone2.collision, x, z2, 0.45), e = createNpc(zone2.nextId(), role, name3, null, at12.x, at12.z, yaw, zone2.collision, { body, person: person3 });
+  const put3 = (key13, job, role, name4, x, z2, yaw, body, person3 = null) => into(figures, x, z2, { key: `${def2.id}/${h.s.owner}/${key13}`, make: (zone2) => {
+    const at12 = role === "thing" ? { x, z: z2 } : resolveCollisions(zone2.collision, x, z2, 0.45), e = createNpc(zone2.nextId(), role, name4, null, at12.x, at12.z, yaw, zone2.collision, { body, person: person3 });
     if (role === "thing") {
       e.kind = "object";
       e.wire.k = "object";
@@ -102807,13 +102883,13 @@ function sorted4(w, h) {
     for (const t3 of l.things) if (t3.kind === "fire") put3(t3.key, "fire", "thing", `Fire of ${def2.name}`, t3.x, t3.z, t3.yaw, "war_fire");
   }
   for (const p of l.people) {
-    const job = JOB[p.kind], name3 = nameOfPerson(def2.id, p.key), lines = LINES[host && job === "prisoner" ? "caged" : job], look5 = p.look;
-    put3(p.key, job, "person", name3, p.x, p.z, p.yaw, p.look, { id: `hold_${job}`, name: name3, title: TITLES[job], look: look5, area: "larkwell", x: p.x, z: p.z, yaw: p.yaw, lines, ...job === "merchant" ? { vendor: "peddler" } : {} });
+    const job = JOB[p.kind], name4 = nameOfPerson(def2.id, p.key), lines = LINES[host && job === "prisoner" ? "caged" : job], look5 = p.look;
+    put3(p.key, job, "person", name4, p.x, p.z, p.yaw, p.look, { id: `hold_${job}`, name: name4, title: TITLES[job], look: look5, area: "larkwell", x: p.x, z: p.z, yaw: p.yaw, lines, ...job === "merchant" ? { vendor: "peddler" } : {} });
   }
   const g2 = l.gates[0], post2 = g2 ?? { x: l.door.x, z: l.door.z, yaw: def2.yaw };
   if (!host) for (let k = 0; k < (h.s.strength - 1) * 2; k++) {
-    const side2 = (k % 2 ? 1 : -1) * (3.4 + (k >> 1) * 2.4), x = post2.x + Math.cos(post2.yaw) * side2 - Math.sin(post2.yaw) * 2.5, z2 = post2.z - Math.sin(post2.yaw) * side2 - Math.cos(post2.yaw) * 2.5, name3 = nameOfPerson(def2.id, `late${k}`), look5 = LATE[(hashString(name3) >>> 3) % LATE.length];
-    put3(`late.${k}`, "guard", "person", name3, x, z2, post2.yaw, look5, { id: "hold_guard", name: name3, title: TITLES.guard, look: look5, area: "larkwell", x, z: z2, yaw: post2.yaw, lines: LINES.guard });
+    const side2 = (k % 2 ? 1 : -1) * (3.4 + (k >> 1) * 2.4), x = post2.x + Math.cos(post2.yaw) * side2 - Math.sin(post2.yaw) * 2.5, z2 = post2.z - Math.sin(post2.yaw) * side2 - Math.cos(post2.yaw) * 2.5, name4 = nameOfPerson(def2.id, `late${k}`), look5 = LATE[(hashString(name4) >>> 3) % LATE.length];
+    put3(`late.${k}`, "guard", "person", name4, x, z2, post2.yaw, look5, { id: "hold_guard", name: name4, title: TITLES.guard, look: look5, area: "larkwell", x, z: z2, yaw: post2.yaw, lines: LINES.guard });
   }
   const out6 = { spawns: spawns2, figures };
   made6.set(h, out6);
@@ -102927,11 +103003,11 @@ function runWar(zone2) {
     here.set(p, zone2.tick);
   }
   if (zone2.now >= w.stepAt) {
-    const ms3 = w.stepAt === 0 ? STEP_MS : Math.min(5e3, zone2.now - w.stepAt + STEP_MS);
+    const ms4 = w.stepAt === 0 ? STEP_MS : Math.min(5e3, zone2.now - w.stepAt + STEP_MS);
     w.stepAt = zone2.now + STEP_MS;
-    tendHolds(w, ms3);
+    tendHolds(w, ms4);
     decide(w);
-    runColumns(w, ms3);
+    runColumns(w, ms4);
     for (const t3 of w.taken.splice(0)) loseHold(w, t3.hold, Math.min(3, t3.strength));
     tendStragglers(w);
     if (w.carts.length) w.carts = w.carts.filter((c2) => {
@@ -103031,8 +103107,8 @@ function raze(w, id5) {
   const r = mutateNodes(w, (states) => razeStronghold(states, id5));
   if (!r.ok) return;
   w.store.count("razes", id5);
-  const { name: name3 } = NODES[id5];
-  cry(w, r.liberated ? `${name3} has been liberated! Its ruins are free for settlers.` : `The ${STRONGHOLD_NAMES[r.from]} at ${name3} has been broken down to an ${STRONGHOLD_NAMES[r.to]}!`.replace("an Keep", "a Keep"));
+  const { name: name4 } = NODES[id5];
+  cry(w, r.liberated ? `${name4} has been liberated! Its ruins are free for settlers.` : `The ${STRONGHOLD_NAMES[r.from]} at ${name4} has been broken down to an ${STRONGHOLD_NAMES[r.to]}!`.replace("an Keep", "a Keep"));
   for (const nb of neighbors(id5)) if (w.states[nb].owner === "player") giveNodeXp(w, nb, RAZE_NODE_XP);
   if (r.liberated) giveNodeXp(w, id5, LIBERATE_NODE_XP);
 }
@@ -103187,8 +103263,8 @@ var HIDE_WAITS_MS = 25e3;
 var BARE_MS = 2500;
 function leaveHides(zone2, e, earners) {
   if (zone2.dungeon || !hideOf(e.def, e.level)) return;
-  const who3 = earners.filter(wantsHides).map((p) => p.id);
-  if (who3.length) e.hides = new Set(who3);
+  const who4 = earners.filter(wantsHides).map((p) => p.id);
+  if (who4.length) e.hides = new Set(who4);
 }
 var canSkin = (e, playerId) => e.hides !== null && e.hides.has(playerId) && !(e.loot?.has(playerId) ?? false);
 var lingers = (zone2, e, else_) => zone2.now + (e.hides ? HIDE_WAITS_MS : else_);
@@ -103574,8 +103650,8 @@ function sendsHome(zone2, e, to2, text4, pace = PACE3) {
   list17.push({ id: npc.id, to: { x: d.x, z: d.z }, until: zone2.now + FOR_MS, saysAt: zone2.now + GETS_UP_MS, text: text4, pace });
   going.set(zone2, list17);
 }
-function letsGo(zone2, body, name3, from5, to2, text4, forMs, pace) {
-  const npc = createNpc(zone2.nextId(), "thing", name3, null, from5.x, from5.z, Math.atan2(to2.x - from5.x, to2.z - from5.z), zone2.collision, { body });
+function letsGo(zone2, body, name4, from5, to2, text4, forMs, pace) {
+  const npc = createNpc(zone2.nextId(), "thing", name4, null, from5.x, from5.z, Math.atan2(to2.x - from5.x, to2.z - from5.z), zone2.collision, { body });
   addEntity(zone2, npc);
   const list17 = going.get(zone2) ?? [];
   list17.push({ id: npc.id, to: to2, until: zone2.now + forMs, saysAt: zone2.now + 300, text: text4, pace });
@@ -103685,9 +103761,9 @@ function searchWay(world2, a, b2) {
   };
   let done3 = null;
   return {
-    advance(ms3) {
+    advance(ms4) {
       if (done3) return done3;
-      const until = performance.now() + ms3;
+      const until = performance.now() + ms4;
       for (let n2 = 0; heap2.length > 0 && closed2.size < MOST3; n2++) {
         if (n2 % 16 === 15 && performance.now() > until) return null;
         const [, at12] = pop();
@@ -103752,20 +103828,20 @@ function beginDefence(zone2, p, tale2, i, thing2) {
   zone2.realm.scenes.push(s);
   tell4(zone2, s, "They are coming");
 }
-function beginEscort(zone2, p, who3, answers = false) {
-  const open6 = openGoals(p, "escort").find((o) => o.goal.who === who3), realm = zone2.realm;
-  if (!open6 || !realm || realm.away.has(who3)) return false;
-  const home2 = [...zone2.npcs.values()].find((e) => e.person?.id === who3);
+function beginEscort(zone2, p, who4, answers = false) {
+  const open6 = openGoals(p, "escort").find((o) => o.goal.who === who4), realm = zone2.realm;
+  if (!open6 || !realm || realm.away.has(who4)) return false;
+  const home2 = [...zone2.npcs.values()].find((e) => e.person?.id === who4);
   if (!home2) return false;
   const { goal: goal2, tale: tale2, i } = open6, to2 = PLACES4[goal2.to], region4 = regionOf(goal2.to), hub = region4 ? planOf(region4)?.places.get(goal2.to)?.hub : null, end2 = hub ? hub.square : to2;
-  const s = create(zone2, p, tale2, i, goal2, home2.move), d = PEOPLE18[who3];
-  realm.away.add(who3);
+  const s = create(zone2, p, tale2, i, goal2, home2.move), d = PEOPLE18[who4];
+  realm.away.add(who4);
   const npc = zone2.vale ? home2 : createNpc(zone2.nextId(), "person", d.name, null, home2.move.x, home2.move.z, home2.move.yaw, zone2.collision, { person: d });
   if (npc !== home2) {
     removeEntity(zone2, home2.id);
     addEntity(zone2, npc);
   }
-  s.walker = { npc: npc.id, who: who3, search: searchWay(zone2.collision, { x: home2.move.x, z: home2.move.z }, { x: end2.x, z: end2.z }), path: [], next: 1, walked: 0, length: 0, stuckAt: zone2.now, best: Infinity, bestOf: 0, hears: answers ? { by: p.id, until: zone2.now + ANSWER_MS } : null };
+  s.walker = { npc: npc.id, who: who4, search: searchWay(zone2.collision, { x: home2.move.x, z: home2.move.z }, { x: end2.x, z: end2.z }), path: [], next: 1, walked: 0, length: 0, stuckAt: zone2.now, best: Infinity, bestOf: 0, hears: answers ? { by: p.id, until: zone2.now + ANSWER_MS } : null };
   realm.scenes.push(s);
   tell4(zone2, s, `Stay with ${d.name}`);
   return true;
@@ -103953,12 +104029,12 @@ var WAITS_MS = 9e3;
 var BREATH_MS2 = 4200;
 var EARSHOT_M = 60;
 var MOST4 = 3;
-function callAfter(zone2, p, who3, text4) {
+function callAfter(zone2, p, who4, text4) {
   if (!text4) return;
   const list17 = calls.get(p) ?? [];
   for (const breath of text4.split("\n\n")) {
-    if (list17.length >= MOST4) list17.splice(Math.max(0, list17.findIndex((c2) => c2.who === who3)), 1);
-    list17.push({ who: who3, text: breath, due: zone2.now + WAITS_MS });
+    if (list17.length >= MOST4) list17.splice(Math.max(0, list17.findIndex((c2) => c2.who === who4)), 1);
+    list17.push({ who: who4, text: breath, due: zone2.now + WAITS_MS });
   }
   calls.set(p, list17);
 }
@@ -104171,10 +104247,10 @@ var LANTERNS2 = {
       run3.of = NAMES3.length;
       next(zone2, run3, "A lantern for each of them");
     } else if (run3.step === 1 && age > EVERY_MS2 * lit.length) {
-      const i = lit.length, name3 = NAMES3[i];
-      extra(zone2, run3, "lake_lantern", name3, OUT12.x + wander(i, 5) * 3, OUT12.z + wander(i, 6) * 3, 0, `out:${i}`, WATER_Y + 0.02);
+      const i = lit.length, name4 = NAMES3[i];
+      extra(zone2, run3, "lake_lantern", name4, OUT12.x + wander(i, 5) * 3, OUT12.z + wander(i, 6) * 3, 0, `out:${i}`, WATER_Y + 0.02);
       const hesk = personOf(zone2, "hesk");
-      if (hesk && i < 9) says(zone2, hesk, `${name3}.`);
+      if (hesk && i < 9) says(zone2, hesk, `${name4}.`);
       if (i === NAMES3.length - 1) next(zone2, run3);
     }
     if (run3.step >= 1 && lit.some((e) => run3.part.get(e.id).startsWith("stuck"))) run3.text = "The reeds have them. Wade in, they only want a push";
@@ -104681,8 +104757,8 @@ var SERVICE2 = {
           return null;
         }
         const i = order(n2);
-        const who3 = dead(zone2, run3, i);
-        run3.aim = who3 ? { x: who3.move.x, z: who3.move.z } : null;
+        const who4 = dead(zone2, run3, i);
+        run3.aim = who4 ? { x: who4.move.x, z: who4.move.z } : null;
         calls2(zone2, "cassian", i < NAMES4.length ? `${nameOf3(i)}.` : ASKED);
         next(zone2, run3, i < NAMES4.length ? `He is calling ${nameOf3(i)}` : "He has no name for the last one");
         return null;
@@ -104850,11 +104926,11 @@ var stands2 = /* @__PURE__ */ new WeakMap();
 var bold = /* @__PURE__ */ new WeakMap();
 function picks(zone2, run3, sow) {
   const far6 = (p) => Math.hypot(p.x - sow.move.x, p.z - sow.move.z);
-  const who3 = [...bold.get(run3) ?? []].map((id5) => zone2.players.get(id5)).filter((p) => p && p.state !== "dead" && far6(p.move) < SEES_M).sort((a, b2) => far6(a.move) - far6(b2.move))[0];
-  if (!who3) return;
-  sow.home.x = who3.move.x;
-  sow.home.z = who3.move.z;
-  addThreatTo(zone2, sow, who3.id, 1);
+  const who4 = [...bold.get(run3) ?? []].map((id5) => zone2.players.get(id5)).filter((p) => p && p.state !== "dead" && far6(p.move) < SEES_M).sort((a, b2) => far6(a.move) - far6(b2.move))[0];
+  if (!who4) return;
+  sow.home.x = who4.move.x;
+  sow.home.z = who4.move.z;
+  addThreatTo(zone2, sow, who4.id, 1);
   run3.text = "Agnes has made up her mind. It is you";
 }
 function turn2(zone2, run3, e) {
@@ -104979,7 +105055,7 @@ var SEATS2 = [
   [0.2, -3.6, 3, -28, "Somebody's Uncle"],
   [2.8, -4.2, 17, -21, "Nan, From the Mill"],
   [5.3, -3.5, 27, -9, "Nobody Knows"]
-].map(([x, z2, fx, fz, name3]) => ({ x: X4 + x, z: Z4 + z2, from: { x: X4 + fx, z: Z4 + fz }, name: name3 }));
+].map(([x, z2, fx, fz, name4]) => ({ x: X4 + x, z: Z4 + z2, from: { x: X4 + fx, z: Z4 + fz }, name: name4 }));
 var PACE5 = 2.7;
 var LATE_MS = 24e3;
 var EATS_MS = 11e3;
@@ -105187,8 +105263,8 @@ var OFF_DUTY = {
         if (gone3 < MEN2 && age > 1800 + gone3 * FALLS_MS) {
           const i = MEN2 - 1 - gone3, e = extrasOf(zone2, run3)[i];
           if (e) {
-            const word = GOODBYES[MEN2 - 1 - i];
-            if (word) says(zone2, e, word);
+            const word2 = GOODBYES[MEN2 - 1 - i];
+            if (word2) says(zone2, e, word2);
             liesDown(run3, e);
           }
         }
@@ -106844,7 +106920,7 @@ var REALM_PIECES = [FOURTH, GOOSE, HUE, DROVE, TUESDAY, ...ROADSIDE2, ...WOODSID
 var PIECE_TICKS = 2;
 var PIECES = [STAMPEDE, KETTLE, COUNT3, STACK_FIRE, LANTERNS2, SERVICE2, SUPPER, CLIMB4, OFF_DUTY, ...MEETINGS];
 var piecesOf3 = (zone2) => zone2.vale ? PIECES : zone2.realm ? REALM_PIECES : [];
-var pieceNamed = (name3, zone2) => (zone2 ? piecesOf3(zone2) : PIECES).find((p) => p.id === `piece:${name3}`);
+var pieceNamed = (name4, zone2) => (zone2 ? piecesOf3(zone2) : PIECES).find((p) => p.id === `piece:${name4}`);
 var PIECE_NAMES = PIECES.map((p) => p.id.slice(6));
 var REST_MS3 = 9e4;
 var AGAIN = 0.35;
@@ -106872,8 +106948,8 @@ function calls2(zone2, id5, text4) {
   if (e) emitAt(zone2, { e: "say", id: e.id, text: text4 }, e.move.x, e.move.z);
 }
 var says = (zone2, e, text4) => emitAt(zone2, { e: "say", id: e.id, text: text4 }, e.move.x, e.move.z);
-function extra(zone2, run3, body, name3, x, z2, yaw, part, y) {
-  const e = createNpc(zone2.nextId(), "thing", name3, null, x, z2, yaw, zone2.collision, { body });
+function extra(zone2, run3, body, name4, x, z2, yaw, part, y) {
+  const e = createNpc(zone2.nextId(), "thing", name4, null, x, z2, yaw, zone2.collision, { body });
   if (y !== void 0) lift2(zone2, e, y);
   addEntity(zone2, e);
   run3.cast.add(e.id);
@@ -107020,12 +107096,12 @@ function pay2(zone2, s, run3, p, how) {
   sendInventory(p);
   grantXp(zone2, p, Math.round(xp2 * k), "objective");
 }
-function tryPiece(zone2, p, name3) {
+function tryPiece(zone2, p, name4) {
   const names2 = piecesOf3(zone2).map((q) => q.id.slice(6)), all7 = `Events here: ${names2.join(", ")}. Say /event ${names2[0]}`;
   if (names2.length === 0) return "There are no events here.";
-  if (!name3) return all7;
-  const piece2 = pieceNamed(name3, zone2);
-  if (!piece2) return `There is no event "${name3}". ${all7}`;
+  if (!name4) return all7;
+  const piece2 = pieceNamed(name4, zone2);
+  if (!piece2) return `There is no event "${name4}". ${all7}`;
   const s = stageOf2(zone2);
   if (Math.hypot(p.move.x - (piece2.stand ?? piece2.at).x, p.move.z - (piece2.stand ?? piece2.at).z) > 30) {
     const at12 = piece2.stand ?? { x: piece2.at.x, z: piece2.at.z + 3 };
@@ -107738,23 +107814,23 @@ function taleForThing(p, thing2) {
   for (const { tale: tale2, i, goal: goal2 } of openGoals(p, "defend")) if (goal2.thing === thing2) return { tale: tale2, i, defend: true };
   return null;
 }
-function creditTalk(p, who3) {
-  for (const { tale: tale2, i, goal: goal2 } of openGoals(p, "talk")) if (goal2.who === who3 && !goal2.say) {
+function creditTalk(p, who4) {
+  for (const { tale: tale2, i, goal: goal2 } of openGoals(p, "talk")) if (goal2.who === who4 && !goal2.say) {
     advance(p, tale2.id, i);
     return goal2.says ?? null;
   }
   return null;
 }
-var answersTo = (p, who3) => openGoals(p, "talk").flatMap(({ tale: tale2, i, goal: goal2 }) => goal2.who === who3 && goal2.say ? [{ tale: tale2.id, goal: i, say: goal2.say }] : []);
-function sayTo(p, who3, id5, i) {
-  const said = openGoals(p, "talk").find((o) => o.tale.id === id5 && o.i === i && o.goal.who === who3 && o.goal.say);
+var answersTo = (p, who4) => openGoals(p, "talk").flatMap(({ tale: tale2, i, goal: goal2 }) => goal2.who === who4 && goal2.say ? [{ tale: tale2.id, goal: i, say: goal2.say }] : []);
+function sayTo(p, who4, id5, i) {
+  const said = openGoals(p, "talk").find((o) => o.tale.id === id5 && o.i === i && o.goal.who === who4 && o.goal.say);
   if (!said) return null;
   advance(p, id5, i);
   return said.goal.says ?? "";
 }
 var saying = /* @__PURE__ */ new WeakMap();
-function hasHisSay(p, who3, text4, now) {
-  saying.set(p, { who: who3, until: now + 2500 + text4.split(/\s+/).length * 330 });
+function hasHisSay(p, who4, text4, now) {
+  saying.set(p, { who: who4, until: now + 2500 + text4.split(/\s+/).length * 330 });
 }
 function endSay(p, now) {
   if ((saying.get(p)?.until ?? Infinity) <= now) saying.delete(p);
@@ -107767,17 +107843,17 @@ function creditPlaces(p) {
   for (const { tale: tale2, i, goal: goal2 } of openGoals(p, "enter")) if ("area" in goal2 && placeReach(goal2.area, p.move.x, p.move.z) <= 1) advance(p, tale2.id, i);
 }
 var SOON_LEVELS = 2;
-function talesAt(p, who3) {
+function talesAt(p, who4) {
   const ready2 = [], open6 = [], active = [], past = [], later2 = [];
   const full = roomTaken(p.tales.active, p.level) >= MAX_ACTIVE_TALES, done3 = (a) => p.tales.done.includes(a), has4 = (a) => done3(a) || !!findTale(p, a);
-  for (const t3 of talesOf(who3)) {
+  for (const t3 of talesOf(who4)) {
     const { id: id5 } = t3, mine2 = findTale(p, id5);
     if (mine2) {
-      if (enderOf(t3, p.classId) === who3 && isReady(mine2)) ready2.push({ id: id5, status: "ready" });
-      else if (t3.giver === who3 || enderOf(t3, p.classId) === who3) active.push({ id: id5, status: "active" });
+      if (enderOf(t3, p.classId) === who4 && isReady(mine2)) ready2.push({ id: id5, status: "ready" });
+      else if (t3.giver === who4 || enderOf(t3, p.classId) === who4) active.push({ id: id5, status: "active" });
       continue;
     }
-    if (t3.giver !== who3 || t3.classId && t3.classId !== p.classId || done3(id5) || !isNext(t3, done3, p.level, has4) || closedDungeon(t3)) continue;
+    if (t3.giver !== who4 || t3.classId && t3.classId !== p.classId || done3(id5) || !isNext(t3, done3, p.level, has4) || closedDungeon(t3)) continue;
     const rest2 = t3.repeat ? restsFor2(p, id5) : 0;
     if (rest2 > 0) later2.push({ id: id5, status: "resting", waitSec: rest2 });
     else if (isPast(t3, p.level, has4) || isBehind(t3, has4, p.level)) past.push({ id: id5, status: full ? "full" : "past" });
@@ -107786,11 +107862,11 @@ function talesAt(p, who3) {
   }
   return [...ready2, ...open6, ...active, ...past, ...later2];
 }
-function taleMark(p, who3) {
-  const s = talesAt(p, who3)[0]?.status;
+function taleMark(p, who4) {
+  const s = talesAt(p, who4)[0]?.status;
   if (s === "ready" || s === "available") return s;
-  if (hasWord(p, who3)) return "ready";
-  if (openGoals(p, "talk").some(({ goal: goal2 }) => goal2.who === who3) || openGoals(p, "escort").some(({ goal: goal2 }) => goal2.who === who3)) return "ready";
+  if (hasWord(p, who4)) return "ready";
+  if (openGoals(p, "talk").some(({ goal: goal2 }) => goal2.who === who4) || openGoals(p, "escort").some(({ goal: goal2 }) => goal2.who === who4)) return "ready";
   return s === "active" ? s : null;
 }
 function hasMark(p, mark3) {
@@ -107809,8 +107885,8 @@ var isNamed = (id5) => ENEMIES18[id5].rank !== "normal";
 var isSeenTo = (p, t3, g2) => g2.t === "kill" && g2.count === 1 && !t3.repeat && !g2.stage && g2.enemies.some((id5) => isNamed(id5) && (slain.get(p)?.has(id5) ?? false));
 var stored2 = (p, g2) => g2.t === "gather" ? Math.min(g2.count, g2.of.reduce((n2, m) => n2 + (p.inv.goods[m] ?? 0), 0)) : 0;
 var startOf2 = (p, t3) => ({ id: t3.id, parts: t3.goals.map((g2) => isSeenTo(p, t3, g2) ? 1 : stored2(p, g2)) });
-function acceptTale(p, who3, id5) {
-  const offer = talesAt(p, who3).find((o) => o.id === id5);
+function acceptTale(p, who4, id5) {
+  const offer = talesAt(p, who4).find((o) => o.id === id5);
   if (!offer) {
     refuse15(p, "Nobody here knows anything about that.");
     return false;
@@ -107826,14 +107902,14 @@ function acceptTale(p, who3, id5) {
 function abandonTale(p, id5) {
   if (findTale(p, id5)) p.tales = { ...p.tales, active: p.tales.active.filter((t3) => t3.id !== id5) };
 }
-function finishTale(zone2, p, who3, id5, rewardChoice = 0) {
+function finishTale(zone2, p, who4, id5, rewardChoice = 0) {
   const mine2 = findTale(p, id5), t3 = TALES[id5];
   if (!mine2 || !t3 || !isReady(mine2)) {
     refuse15(p, "That quest is not finished yet.");
     return false;
   }
   const ender = enderOf(t3, p.classId);
-  if (ender !== who3) {
+  if (ender !== who4) {
     refuse15(p, `${PEOPLE18[ender].name} is waiting to hear about that.`);
     return false;
   }
@@ -107966,8 +108042,8 @@ function growing2(zone2, p, g2) {
 function placesOf3(zone2, p, t3) {
   const def2 = TALES[t3.id];
   if (isReady(t3)) {
-    const who3 = enderOf(def2, p.classId);
-    const e = worldOf(who3) === zone2.def.id ? PEOPLE18[who3] : zone2.vale && zone2.coach ? PEOPLE18.bram : null;
+    const who4 = enderOf(def2, p.classId);
+    const e = worldOf(who4) === zone2.def.id ? PEOPLE18[who4] : zone2.vale && zone2.coach ? PEOPLE18.bram : null;
     return e ? [{ x: e.x, z: e.z, r: 4 }] : [];
   }
   if (zone2.def.id !== zoneOfTale(def2)) return [];
@@ -108050,13 +108126,13 @@ var LIFE = {
     if (here7.length === 0) return null;
     const w = zone2.collision, figures = [], spawns2 = [];
     for (const f of here7) {
-      const at12 = standOf(f), who3 = f.text.who;
+      const at12 = standOf(f), who4 = f.text.who;
       if (f.kind === "beast") {
         const foe3 = f.text.foe ?? foeFor(f, "@beast", 0), p = outOf2(f, 0.5, 2);
         spawns2.push({ key: f.id, enemy: foe3, x: p.x, z: p.z, roam: 6, level: Math.max(f.level, ENEMIES18[foe3].level), respawnMs: RARE_MS });
         continue;
       }
-      figures.push(figure(f.id, (z2) => createNpc(z2.nextId(), "find", who3?.name ?? f.name, null, at12.x, at12.z, f.yaw, w, { find: f, ...who3 ? { body: who3.look } : {} })));
+      figures.push(figure(f.id, (z2) => createNpc(z2.nextId(), "find", who4?.name ?? f.name, null, at12.x, at12.z, f.yaw, w, { find: f, ...who4 ? { body: who4.look } : {} })));
       (COMPANY3[f.kind] ?? []).forEach(([x, z2, look5], i) => {
         const p = outOf2(f, x, z2);
         if (f.kind !== "captive") figures.push(figure(`${f.id} ${i}`, (n2) => createNpc(n2.nextId(), "villager", COMPANY_NAMES[f.kind] ?? "Somebody", null, p.x, p.z, f.yaw + Math.PI * (i + 0.5), w, { body: look5 })));
@@ -108217,11 +108293,11 @@ function travel(zone2, p, stone2) {
   if (stone2.to) setOut(zone2, { player: p, to: stone2.to.zone, at: stone2.to.at });
 }
 var metas3 = /* @__PURE__ */ new Map();
-function intern(use3, ms3 = 0, quest2 = null, extra2 = {}) {
-  const key13 = `${use3}|${ms3}|${quest2}|${extra2.who ?? ""}|${extra2.services ?? ""}|${extra2.prompt ?? ""}|${extra2.fixture ?? ""}`;
+function intern(use3, ms4 = 0, quest2 = null, extra2 = {}) {
+  const key13 = `${use3}|${ms4}|${quest2}|${extra2.who ?? ""}|${extra2.services ?? ""}|${extra2.prompt ?? ""}|${extra2.fixture ?? ""}`;
   let m = metas3.get(key13);
   if (!m) {
-    const meta3 = { use: use3, usable: use3 !== null, ms: ms3, quest: quest2, mark: quest2 === "ready" ? "?" : quest2 === "available" ? "!" : null, ...extra2 };
+    const meta3 = { use: use3, usable: use3 !== null, ms: ms4, quest: quest2, mark: quest2 === "ready" ? "?" : quest2 === "available" ? "!" : null, ...extra2 };
     metas3.set(key13, m = { ...meta3 });
   }
   return m;
@@ -108752,7 +108828,7 @@ function setClock(w, dayMs) {
   w.war.tell = "now";
   w.announcements.push(worldMessage(w, []));
 }
-var article = (word) => /^[AEIOU]/.test(word) ? "an" : "a";
+var article = (word2) => /^[AEIOU]/.test(word2) ? "an" : "a";
 function cry(w, text4) {
   w.announcements.push({ t: "chat", from: "Town Crier", text: text4, ch: "crier" });
 }
@@ -109226,10 +109302,10 @@ function belongingsFrom(rows5) {
 }
 var inOrder2 = (rows5, where) => rows5.filter((r) => r.location === where).sort((a, b2) => a.bag_pos - b2.bag_pos);
 var hasGaps = (rows5) => ["bag", "bank"].some((where) => inOrder2(rows5, where).some((r, i) => r.bag_pos !== i));
-var instance = ({ uid, base: base12, name: name3, slot, rarity: rarity2, ilvl, req, stats: stats2, look: look5, bind, bound, unique_id, made: made7 }) => ({
+var instance = ({ uid, base: base12, name: name4, slot, rarity: rarity2, ilvl, req, stats: stats2, look: look5, bind, bound, unique_id, made: made7 }) => ({
   uid,
   base: base12,
-  name: name3,
+  name: name4,
   slot,
   rarity: rarity2,
   ilvl,
@@ -109330,21 +109406,21 @@ function createCharacterStore(db, log2 = () => {
     async ids(accountId) {
       return (await db.query("select id from characters where account_id = $1 and deleted_at is null", [accountId])).rows.map((r) => r.id);
     },
-    create: (accountId, name3, classId2, zone2) => db.tx(async (sql) => {
+    create: (accountId, name4, classId2, zone2) => db.tx(async (sql) => {
       await sql("select 1 from accounts where id = $1 for update", [accountId]);
       const have = await sql("select 1 from characters where account_id = $1 and deleted_at is null", [accountId]);
       if (have.count >= MAX_CHARACTERS) throw new ApiError("too_many_characters", `An account holds at most ${MAX_CHARACTERS} characters.`);
       const made7 = await sql(
         `insert into characters (account_id, name, name_key, class_id, zone) values ($1, $2, $3, $4, $5)
          on conflict (name_key) where deleted_at is null do nothing returning ${SUMMARY}`,
-        [accountId, name3, nameKey(name3), classId2, zone2]
+        [accountId, name4, nameKey(name4), classId2, zone2]
       );
-      if (!made7.rows[0]) throw new ApiError("name_taken", `The name "${name3}" is taken.`);
+      if (!made7.rows[0]) throw new ApiError("name_taken", `The name "${name4}" is taken.`);
       return summary(made7.rows[0]);
     }),
     async find(accountId, id5) {
       if (!valid(id5)) return null;
-      const r = await db.query("select id, name from characters where id = $1 and account_id = $2 and deleted_at is null", [id5, accountId]);
+      const r = await db.query("select id, name, extract(epoch from now() - last_played_at)::float8 as away from characters where id = $1 and account_id = $2 and deleted_at is null", [id5, accountId]);
       return r.rows[0] ?? null;
     },
     async open(accountId, id5) {
@@ -109586,6 +109662,130 @@ function createDirectiveRows(db) {
       const { rows: rows5 } = await db.query(`select id, at, actor, address, action, target, request, ok, before, after, message from admin_audit
         where $1::timestamptz is null or at < $1 order by at desc fetch first $2 rows with ties`, [before3 ?? null, limit]);
       return rows5.map((a) => ({ ...a, at: a.at.getTime() }));
+    }
+  };
+}
+
+// packages/server/src/db/friends.ts
+var OPEN_ASKS = 50;
+var BLOCKS_MAX = 200;
+function createFriendRows(db) {
+  const between6 = (a, b2, work5) => db.tx(async (sql) => {
+    await sql("select 1 from accounts where id = any($1::uuid[]) order by id for no key update", [[a, b2]]);
+    return work5(sql);
+  });
+  const count3 = async (sql, text4, params) => (await sql(`select count(*)::int as n from ${text4}`, params)).rows[0].n;
+  const isFull = async (sql, account) => await count3(sql, "friendships where a = $1 or b = $1", [account]) >= FRIENDS_MAX;
+  const join3 = async (sql, a, b2) => {
+    await sql("delete from friend_requests where (from_account = $1 and to_account = $2) or (from_account = $2 and to_account = $1)", [a, b2]);
+    await sql("insert into friendships (a, b) values (least($1::uuid, $2::uuid), greatest($1::uuid, $2::uuid)) on conflict do nothing", [a, b2]);
+  };
+  return {
+    async load(account) {
+      const [rows5, own4] = await Promise.all([
+        db.query(
+          `select 'friends' as kind, f.other as account, c.id, c.name, c.class_id, c.level, extract(epoch from greatest(c.last_played_at, s.seen_at)) * 1000 as seen
+             from (select case when a = $1 then b else a end as other from friendships where a = $1 or b = $1) f
+             join lateral (select id, name, class_id, level, last_played_at from characters where account_id = f.other and deleted_at is null order by last_played_at desc nulls last, created_at desc limit 1) c on true
+             left join friend_accounts s on s.account_id = f.other
+           union all
+           select 'asks', r.from_account, c.id, c.name, c.class_id, c.level, null from friend_requests r join characters c on c.id = r.from_character
+             where r.to_account = $1 and not exists (select 1 from friend_blocks b where b.account_id = $1 and b.blocked_id = r.from_account)
+           union all
+           select 'asked', r.to_account, c.id, c.name, c.class_id, c.level, null from friend_requests r join characters c on c.id = r.to_character where r.from_account = $1
+           union all
+           select 'blocked', b.blocked_id, c.id, c.name, c.class_id, c.level, null from friend_blocks b join characters c on c.id = b.character_id where b.account_id = $1
+           order by 4`,
+          [account]
+        ),
+        db.query("select listed from friend_accounts where account_id = $1", [account])
+      ]);
+      const r = { friends: /* @__PURE__ */ new Map(), asks: /* @__PURE__ */ new Map(), asked: /* @__PURE__ */ new Map(), blocked: /* @__PURE__ */ new Map(), listed: own4.rows[0]?.listed ?? true };
+      for (const x of rows5.rows) r[x.kind].set(x.account, { character: x.id, name: x.name, classId: x.class_id, level: x.level, seen: x.seen === null ? null : Number(x.seen) });
+      return r;
+    },
+    async find(name4) {
+      const r = await db.query("select id, account_id, name from characters where name_key = $1 and deleted_at is null", [nameKey(name4)]);
+      const c2 = r.rows[0];
+      return c2 ? { account: c2.account_id, character: c2.id, name: c2.name } : null;
+    },
+    ask: (from5, to2) => between6(from5.account, to2.account, async (sql) => {
+      const me = from5.account, other = to2.account;
+      if (await count3(sql, "friend_blocks where account_id = $1 and blocked_id = $2", [me, other])) return "blocked";
+      if (await count3(sql, "friendships where a = least($1::uuid, $2::uuid) and b = greatest($1::uuid, $2::uuid)", [me, other])) return "already";
+      if (await isFull(sql, me)) return "full";
+      if (await count3(sql, "friend_requests where from_account = $2 and to_account = $1", [me, other]) && !await isFull(sql, other)) {
+        await join3(sql, me, other);
+        return "friends";
+      }
+      const open6 = await sql("select to_character from friend_requests where from_account = $1 and to_account = $2", [me, other]);
+      if (open6.rows[0]) return open6.rows[0].to_character === to2.character ? "again" : "asked";
+      if (await count3(sql, "friend_requests where from_account = $1", [me]) >= OPEN_ASKS) return "many";
+      await sql("insert into friend_requests (from_account, to_account, from_character, to_character) values ($1, $2, $3, $4)", [me, other, from5.character, to2.character]);
+      return "asked";
+    }),
+    accept: (account, other) => between6(account, other, async (sql) => {
+      if (!await count3(sql, "friend_requests where from_account = $1 and to_account = $2", [other, account])) return "gone";
+      if (await isFull(sql, account)) return "full";
+      if (await isFull(sql, other)) return "theirs";
+      await join3(sql, account, other);
+      return "friends";
+    }),
+    async forget(from5, to2) {
+      await db.query("delete from friend_requests where from_account = $1 and to_account = $2", [from5, to2]);
+    },
+    async part(account, other) {
+      await db.query("delete from friendships where a = least($1::uuid, $2::uuid) and b = greatest($1::uuid, $2::uuid)", [account, other]);
+    },
+    block: (account, other, character) => between6(account, other, async (sql) => {
+      if (await count3(sql, "friend_blocks where account_id = $1", [account]) >= BLOCKS_MAX) return "many";
+      await sql("insert into friend_blocks (account_id, blocked_id, character_id) values ($1, $2, $3) on conflict do nothing", [account, other, character]);
+      await sql("delete from friendships where a = least($1::uuid, $2::uuid) and b = greatest($1::uuid, $2::uuid)", [account, other]);
+      await sql("delete from friend_requests where from_account = $1 and to_account = $2", [account, other]);
+      return "blocked";
+    }),
+    async unblock(account, other) {
+      await db.query("delete from friend_blocks where account_id = $1 and blocked_id = $2", [account, other]);
+    },
+    async setListed(account, listed) {
+      await db.query("insert into friend_accounts (account_id, listed) values ($1, $2) on conflict (account_id) do update set listed = excluded.listed", [account, listed]);
+    },
+    async gone(account) {
+      await db.query("insert into friend_accounts (account_id, seen_at) values ($1, now()) on conflict (account_id) do update set seen_at = excluded.seen_at", [account]);
+    }
+  };
+}
+
+// packages/server/src/db/feedback.ts
+var COLUMNS2 = 'id, at, kind, name, level, class_id as "class", place as "where", text, context, state';
+var fromRow2 = (r) => ({ ...r, at: r.at.toISOString() });
+function createFeedbackRows(db) {
+  return {
+    add: (f) => db.tx(async (sql) => {
+      await sql("select 1 from accounts where id = $1 for update", [f.accountId]);
+      const { rows: [had] } = await sql(
+        `select count(*) filter (where at > now() - $2 * interval '1 minute')::int as few, count(*)::int as day,
+           ceil(extract(epoch from min(at) filter (where at > now() - $2 * interval '1 minute') + $2 * interval '1 minute' - now()))::int as "fewWait",
+           ceil(extract(epoch from min(at) + interval '1 day' - now()))::int as "dayWait"
+         from feedback where account_id = $1 and at > now() - interval '1 day'`,
+        [f.accountId, FEEDBACK_FEW_MINUTES]
+      );
+      if (had.day >= FEEDBACK_DAY) throw new ApiError("rate_limited", `You have written ${FEEDBACK_DAY} times today, and all of it has arrived. Please keep this one until tomorrow.`, Math.max(1, had.dayWait));
+      if (had.few >= FEEDBACK_FEW) {
+        const minutes = Math.max(1, Math.ceil(had.fewWait / 60));
+        throw new ApiError("rate_limited", `You have written ${FEEDBACK_FEW} times in the last ${FEEDBACK_FEW_MINUTES} minutes, and all of it has arrived. Please send this one in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`, Math.max(1, had.fewWait));
+      }
+      const { rows: [made7] } = await sql(
+        `insert into feedback (account_id, character_id, kind, name, level, class_id, place, text, context) values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning ${COLUMNS2}`,
+        [f.accountId, f.characterId, f.kind, f.name, f.level, f.class, f.where, f.text, f.context === null ? null : JSON.stringify(f.context)]
+      );
+      return fromRow2(made7);
+    }),
+    async list({ limit, before: before3 }) {
+      return (await db.query(`select ${COLUMNS2} from feedback where $1::timestamptz is null or at < $1 order by at desc fetch first $2 rows with ties`, [before3 ?? null, limit])).rows.map(fromRow2);
+    },
+    async setState(id5, state) {
+      return (await db.query("update feedback set state = $2 where id = $1", [id5, state])).count === 1;
     }
   };
 }
@@ -109842,24 +110042,24 @@ import { randomUUID as randomUUID9 } from "node:crypto";
 var building = external_exports.enum(BUILDING_IDS);
 var track2 = external_exports.enum(TRACK_IDS);
 var lot = external_exports.string().min(1).max(12);
-var ms2 = external_exports.number().min(0).max(1e15);
-var who2 = external_exports.object({ id: external_exports.string().min(1).max(64), name: external_exports.string().min(1).max(64) });
+var ms3 = external_exports.number().min(0).max(1e15);
+var who3 = external_exports.object({ id: external_exports.string().min(1).max(64), name: external_exports.string().min(1).max(64) });
 var text3 = external_exports.string().max(400);
 var spot4 = external_exports.object({ x: external_exports.number().min(-1e5).max(1e5), z: external_exports.number().min(-1e5).max(1e5) });
 var rest = external_exports.object({
   peak: external_exports.number().int().min(0).max(7),
   pulse: external_exports.number().min(0).max(1e9),
-  founder: who2.nullable(),
-  foundedAt: ms2,
-  steward: who2.extend({ since: ms2, seenAt: ms2 }).nullable(),
-  helpers: external_exports.array(who2).max(10),
+  founder: who3.nullable(),
+  foundedAt: ms3,
+  steward: who3.extend({ since: ms3, seenAt: ms3 }).nullable(),
+  helpers: external_exports.array(who3).max(10),
   tax: external_exports.number().min(0).max(100),
   owed: external_exports.number().min(0).max(1e6),
   built: external_exports.array(external_exports.object({ kind: building, lot, shut: external_exports.boolean().optional(), harmed: external_exports.boolean().optional() })).max(60),
-  works: external_exports.array(external_exports.object({ kind: building, lot, left: ms2, whole: ms2 })).max(20),
+  works: external_exports.array(external_exports.object({ kind: building, lot, left: ms3, whole: ms3 })).max(20),
   policy: external_exports.partialRecord(track2, external_exports.number().int().min(0).max(3)),
-  study: external_exports.object({ track: track2, left: ms2, whole: ms2 }).nullable(),
-  news: external_exports.array(external_exports.object({ at: ms2, text: text3 })).max(60)
+  study: external_exports.object({ track: track2, left: ms3, whole: ms3 }).nullable(),
+  news: external_exports.array(external_exports.object({ at: ms3, text: text3 })).max(60)
 });
 var task = external_exports.object({
   id: external_exports.string().min(1).max(100),
@@ -109874,7 +110074,7 @@ var task = external_exports.object({
   level: external_exports.number().min(1).max(200)
 });
 var tasks = external_exports.array(external_exports.object({ task, have: external_exports.number().int().min(0).max(100) })).max(20);
-var done2 = external_exports.record(external_exports.string(), ms2);
+var done2 = external_exports.record(external_exports.string(), ms3);
 var wrong = (r) => {
   const i = r.error?.issues[0];
   return r.success ? null : `${i?.path.join(".") || "value"}: ${i?.message ?? "not valid"}`.slice(0, 300);
@@ -109926,8 +110126,8 @@ async function readSettlements(sql, log2) {
   };
 }
 var toRow = (s) => {
-  const { id: id5, origin, x, z: at12, yaw, region: region4, name: name3, stage: stage2, xp: xp2, treasury, keeps: _, ...state } = s;
-  return { id: id5, origin, x, z: at12, yaw, region: region4, name: name3, stage: stage2, xp: xp2, treasury, steward: UUID.test(s.steward?.id ?? "") ? s.steward.id : null, state };
+  const { id: id5, origin, x, z: at12, yaw, region: region4, name: name4, stage: stage2, xp: xp2, treasury, keeps: _, ...state } = s;
+  return { id: id5, origin, x, z: at12, yaw, region: region4, name: name4, stage: stage2, xp: xp2, treasury, steward: UUID.test(s.steward?.id ?? "") ? s.steward.id : null, state };
 };
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function writeSettlements(sql, c2) {
@@ -109970,8 +110170,8 @@ function marchProblem(r) {
   if (!holdDef(r.source) || !holdDef(r.target)) return `there is no hold called ${holdDef(r.source) ? r.target : r.source}`;
   const list17 = men2.safeParse(r.men);
   if (!list17.success) return `men: ${list17.error.issues[0]?.message ?? "not valid"}`.slice(0, 300);
-  const nobody2 = list17.data.find((m) => !Object.hasOwn(ENEMIES18, m));
-  return nobody2 === void 0 ? null : `men: nobody is called ${nobody2}`.slice(0, 300);
+  const nobody3 = list17.data.find((m) => !Object.hasOwn(ENEMIES18, m));
+  return nobody3 === void 0 ? null : `men: nobody is called ${nobody3}`.slice(0, 300);
 }
 async function readWar(sql, log2) {
   const holds = sift((await sql("select id, owner, strength, held, since, back_at, tries from war_holds order by id")).rows, (r) => holdDef(r.id) ? null : "there is no such hold any more");
@@ -110016,7 +110216,7 @@ var toRow2 = (n2) => ({
   ruined: n2.ruined,
   pvp_enabled: n2.pvpEnabled
 });
-var fromRow2 = (r) => ({
+var fromRow3 = (r) => ({
   id: r.id,
   owner: r.owner,
   tier: r.tier,
@@ -110047,7 +110247,7 @@ function createWorldRows(db, log2 = () => {
       }
       const missing = NODE_IDS.filter((id5) => !nodes2.some((n2) => n2.id === id5));
       if (missing.length > 0) throw new ConfigError(`the world in the database is damaged: ${missing.length} of ${NODE_IDS.length} nodes are missing (${missing.join(", ")}). Nothing was changed. Restore a backup, or start a new world by emptying "sieges", "world_modifiers", "nodes" and "world_state".`);
-      return { day: w.day, clockMs: w.clock_ms, dayMs: w.day_ms, nodes: nodes2.map(fromRow2), ...await readSieges(sql, log2), settlements: await readSettlements(sql, log2), war: await readWar(sql, log2), lease, version: Number(w.save_version), counterBatch: Number(w.counter_batch) };
+      return { day: w.day, clockMs: w.clock_ms, dayMs: w.day_ms, nodes: nodes2.map(fromRow3), ...await readSieges(sql, log2), settlements: await readSettlements(sql, log2), war: await readWar(sql, log2), lease, version: Number(w.save_version), counterBatch: Number(w.counter_batch) };
     }),
     save: ({ lease, version: version2, day, clockMs, dayMs, nodes: nodes2, settlements, war, online: online2, characters, ...sieges }) => db.tx(async (sql) => {
       const world2 = await sql("update world_state set save_version = $2, day = $3, clock_ms = $4, day_ms = $5, online = $6, updated_at = now() where lease = $1 and save_version < $2", [lease, version2, day, clockMs, dayMs, online2]);
@@ -110479,6 +110679,8 @@ async function openPersistence(o) {
     saver,
     world: world2,
     directives: createDirectiveRows(db),
+    friends: createFriendRows(db),
+    feedback: createFeedbackRows(db),
     get failingForMs() {
       return Math.max(db.downForMs, saver.stuckForMs, world2.stuckForMs);
     },
@@ -110552,10 +110754,10 @@ var LEVERS = {
     offerSiegeQuest(w, s, template, "dm", { title, flavor });
     return null;
   },
-  spawn_world_boss(w, { node: node4, name: name3 }) {
+  spawn_world_boss(w, { node: node4, name: name4 }) {
     if (w.war.modifiers.some((m) => m.kind === "boss")) return "There is a world boss in the open already.";
-    addModifier(w, { id: "boss", node: node4, kind: "boss", untilDay: w.day + BOSS_DAYS, payload: { label: name3 } });
-    cry(w, `${name3} has been sighted in the open ${near14(node4)}. Gather your friends!`);
+    addModifier(w, { id: "boss", node: node4, kind: "boss", untilDay: w.day + BOSS_DAYS, payload: { label: name4 } });
+    cry(w, `${name4} has been sighted in the open ${near14(node4)}. Gather your friends!`);
     return null;
   },
   set_mob_affix(w, { node: node4, affix: affix2, days: days4 }) {
@@ -110636,24 +110838,24 @@ function inWords(path3, from5, to2, after) {
   }
   return modifierInWords(id5, from5, to2);
 }
-function nodeInWords(name3, field, from5, to2) {
+function nodeInWords(name4, field, from5, to2) {
   switch (field) {
     case "owner":
-      return `${name3}: the land passes from ${OWNERS[from5]} to ${OWNERS[to2]}.`;
+      return `${name4}: the land passes from ${OWNERS[from5]} to ${OWNERS[to2]}.`;
     case "tier":
-      return `${name3}: ${TIER_NAMES[from5]} becomes ${TIER_NAMES[to2]}.`;
+      return `${name4}: ${TIER_NAMES[from5]} becomes ${TIER_NAMES[to2]}.`;
     case "xp":
-      return `${name3}: progress toward the next size goes from ${String(from5)} to ${String(to2)} points.`;
+      return `${name4}: progress toward the next size goes from ${String(from5)} to ${String(to2)} points.`;
     case "stronghold": {
       const level4 = (v) => STRONGHOLD_NAMES[v];
-      return from5 === 0 ? `${name3}: the enemy builds an ${level4(to2)}.`.replace("an Keep", "a Keep").replace("an Citadel", "a Citadel") : `${name3}: the enemy ${level4(from5)} becomes a ${level4(to2)}.`;
+      return from5 === 0 ? `${name4}: the enemy builds an ${level4(to2)}.`.replace("an Keep", "a Keep").replace("an Citadel", "a Citadel") : `${name4}: the enemy ${level4(from5)} becomes a ${level4(to2)}.`;
     }
     case "growth":
-      return `${name3}: the stronghold is ${String(to2)}% of the way to its next level instead of ${String(from5)}%.`;
+      return `${name4}: the stronghold is ${String(to2)}% of the way to its next level instead of ${String(from5)}%.`;
     case "pressure":
-      return `${name3}: enemy pressure ${Number(to2) > Number(from5) ? "rises" : "falls"} from ${String(from5)} to ${String(to2)} of 100.`;
+      return `${name4}: enemy pressure ${Number(to2) > Number(from5) ? "rises" : "falls"} from ${String(from5)} to ${String(to2)} of 100.`;
     default:
-      return `${name3}: ${to2 ? "the settlement falls into ruin" : "the ruins are cleared"}.`;
+      return `${name4}: ${to2 ? "the settlement falls into ruin" : "the ruins are cleared"}.`;
   }
 }
 function modifierInWords(id5, from5, to2) {
@@ -110916,7 +111118,7 @@ function createDungeonMaster(o) {
   const facts = () => readFacts(p.db, w.dayMs);
   const standard = () => o.providers.find((x) => x.unavailable === null) ?? o.providers[0];
   const alone = (work5) => p.exclusive(LOCK, work5);
-  const entry = (who3, action, target, request, before3, after, refused = null) => ({ ...who3, action, target, request, ok: refused === null, before: before3, after, message: refused });
+  const entry = (who4, action, target, request, before3, after, refused = null) => ({ ...who4, action, target, request, ok: refused === null, before: before3, after, message: refused });
   const stamped = (e) => ({ ...e, id: randomUUID12(), at: Date.now() });
   const current = (d, f) => {
     if (d.status !== "PENDING_APPROVAL") return d;
@@ -110949,7 +111151,7 @@ function createDungeonMaster(o) {
       left = rest2;
     }
   };
-  const propose = async (provider, trigger2, who3) => {
+  const propose = async (provider, trigger2, who4) => {
     w.saveSoon = true;
     await p.world.flushed();
     const seen2 = await collectTelemetry(p.db, w.dayMs);
@@ -110973,7 +111175,7 @@ function createDungeonMaster(o) {
         decidedAt: null,
         note: null
       };
-      await rows5.propose(d, stamped(entry(who3, "dm.run", d.id, { provider: provider.id, trigger: trigger2 }, null, { status: d.status, summary: d.directive.summary, actions: d.directive.actions.length, trimmed: d.trimmed.length })));
+      await rows5.propose(d, stamped(entry(who4, "dm.run", d.id, { provider: provider.id, trigger: trigger2 }, null, { status: d.status, summary: d.directive.summary, actions: d.directive.actions.length, trimmed: d.trimmed.length })));
       log2(`dungeon master (${provider.id}): proposal ${d.id} with ${d.directive.actions.length} actions is waiting for approval${d.trimmed.length > 0 ? `, ${d.trimmed.length} removed by the guardrails` : ""}`);
       return d;
     });
@@ -110983,13 +111185,13 @@ function createDungeonMaster(o) {
       const [schedule, pending2] = await Promise.all([timetable.status(), rows5.pending()]);
       return { providers: o.providers.map((x) => ({ id: x.id, available: x.unavailable === null, model: x.model, reason: x.unavailable })), defaultProvider: standard().id, schedule, running, lastError, pending: pending2 };
     },
-    async run({ provider: wanted, trigger: trigger2, ...who3 }) {
+    async run({ provider: wanted, trigger: trigger2, ...who4 }) {
       if (running) throw new ApiError("busy", "The dungeon master is already working on a proposal.");
       running = true;
       const provider = o.providers.find((x) => x.id === wanted) ?? standard();
       try {
         if (provider.unavailable) throw new ProviderError(provider.unavailable);
-        const d = await propose(provider, trigger2, who3);
+        const d = await propose(provider, trigger2, who4);
         lastError = null;
         return d;
       } catch (err) {
@@ -110997,7 +111199,7 @@ function createDungeonMaster(o) {
         lastError = { at: (/* @__PURE__ */ new Date()).toISOString(), message: message2 };
         log2(`dungeon master (${provider.id}): no proposal. ${err instanceof ProviderError || err instanceof DatabaseUnavailable ? reason(err) : String(err?.stack ?? err)}`);
         if (!(err instanceof ProviderError)) throw err;
-        p.world.audit(entry(who3, "dm.run", provider.id, { provider: provider.id, trigger: trigger2 }, null, null, message2));
+        p.world.audit(entry(who4, "dm.run", provider.id, { provider: provider.id, trigger: trigger2 }, null, null, message2));
         throw new ApiError("provider_failed", message2);
       } finally {
         running = false;
@@ -111013,24 +111215,24 @@ function createDungeonMaster(o) {
       if (!await rows5.get(id5)) throw new ApiError("not_found", "There is no such directive.");
       return measure4(directive, f);
     },
-    edit: (id5, revision2, directive, who3) => alone(async () => {
+    edit: (id5, revision2, directive, who4) => alone(async () => {
       const old = await pendingAt(id5, revision2);
       const d = { ...old, revision: revision2 + 1, directive, ...measure4(directive, await facts()) };
-      await rows5.revise(d, stamped(entry(who3, "directive.edit", id5, { id: id5, revision: revision2 }, { revision: revision2, directive: old.directive }, { revision: d.revision, directive })));
+      await rows5.revise(d, stamped(entry(who4, "directive.edit", id5, { id: id5, revision: revision2 }, { revision: revision2, directive: old.directive }, { revision: d.revision, directive })));
       return d;
     }),
-    reject: (id5, revision2, note8, who3) => alone(async () => {
+    reject: (id5, revision2, note8, who4) => alone(async () => {
       const old = await pendingAt(id5, revision2);
-      const d = { ...old, status: "REJECTED", decidedBy: who3.actor, decidedAt: (/* @__PURE__ */ new Date()).toISOString(), note: note8 || null };
-      await rows5.close(d, w.day, stamped(entry(who3, "directive.reject", id5, { id: id5, revision: revision2, reason: d.note }, { status: old.status }, { status: d.status })));
+      const d = { ...old, status: "REJECTED", decidedBy: who4.actor, decidedAt: (/* @__PURE__ */ new Date()).toISOString(), note: note8 || null };
+      await rows5.close(d, w.day, stamped(entry(who4, "directive.reject", id5, { id: id5, revision: revision2, reason: d.note }, { status: old.status }, { status: d.status })));
       return d;
     }),
-    async approve(id5, revision2, note8, who3) {
+    async approve(id5, revision2, note8, who4) {
       const done3 = await alone(async () => {
         const old = await pendingAt(id5, revision2), f = await facts(), request = { id: id5, revision: revision2, note: note8 || null }, before3 = { status: old.status };
         const { violations } = measure4(old.directive, f);
         const no5 = (v) => {
-          p.world.audit(entry(who3, "directive.approve", id5, request, before3, null, v.map((x) => x.message).join(" ")));
+          p.world.audit(entry(who4, "directive.approve", id5, request, before3, null, v.map((x) => x.message).join(" ")));
           return refuse21(v);
         };
         if (violations.length > 0) no5(violations);
@@ -111040,23 +111242,23 @@ function createDungeonMaster(o) {
           result = applyDirective(w, old.directive, `dm:${id5}`, f);
         } catch (err) {
           log2(`directive ${id5} failed while it was being applied: ${String(err?.stack ?? err)}`);
-          const failed = { ...old, status: "FAILED", decidedBy: who3.actor, decidedAt: new Date(at12).toISOString(), note: "An error in the server kept it from being applied." };
-          await rows5.close(failed, w.day, stamped(entry(who3, "directive.approve", id5, request, before3, null, failed.note)));
+          const failed = { ...old, status: "FAILED", decidedBy: who4.actor, decidedAt: new Date(at12).toISOString(), note: "An error in the server kept it from being applied." };
+          await rows5.close(failed, w.day, stamped(entry(who4, "directive.approve", id5, request, before3, null, failed.note)));
           throw err;
         }
         if (!result.ok) return no5(result.violations);
-        const d = { ...old, status: "APPROVED", violations: [], diff: result.changes, decidedBy: who3.actor, decidedAt: new Date(at12).toISOString(), note: request.note };
+        const d = { ...old, status: "APPROVED", violations: [], diff: result.changes, decidedBy: who4.actor, decidedAt: new Date(at12).toISOString(), note: request.note };
         const rumors = d.directive.actions.flatMap((a) => a.type === "publish_rumor" ? [{ id: randomUUID12(), node: a.node, text: a.text }] : []);
         p.world.attach({
-          audit: entry(who3, "directive.approve", id5, request, before3, { status: d.status, changes: d.diff.map((x) => x.text) }),
-          decision: { id: id5, by: who3.actor, at: at12, day: w.day, note: d.note, diff: d.diff, rumors }
+          audit: entry(who4, "directive.approve", id5, request, before3, { status: d.status, changes: d.diff.map((x) => x.text) }),
+          decision: { id: id5, by: who4.actor, at: at12, day: w.day, note: d.note, diff: d.diff, rumors }
         });
         w.saveSoon = true;
         applied.set(id5, d);
         return d;
       });
       await p.world.settled();
-      log2(`directive ${id5} approved by ${who3.actor} from ${who3.address}: ${done3.diff.length} changes`);
+      log2(`directive ${id5} approved by ${who4.actor} from ${who4.address}: ${done3.diff.length} changes`);
       return done3;
     },
     async latestSnapshot() {
@@ -111180,7 +111382,7 @@ var AFFIX_WHY = {
 // packages/server/src/dm/mock.ts
 var STRUGGLING = 0.45;
 var RIPE = 100;
-var name2 = (id5) => NODES[id5].name;
+var name3 = (id5) => NODES[id5].name;
 var has3 = (s, kind3) => (s.effects ?? []).some((e) => e.kind === kind3);
 function contextOf(s) {
   const states = Object.fromEntries(s.nodes.map((n2) => [n2.id, { id: n2.id, owner: n2.owner, tier: n2.tier, xp: n2.xp, stronghold: n2.stronghold, strongholdGrowth: n2.growth ?? 0, pressure: n2.pressure, ruined: n2.ruined, pvpEnabled: false }]));
@@ -111227,7 +111429,7 @@ function readRoom(s, seed) {
 }
 var rumor = (r, kind3, node4, other) => {
   const lines = RUMORS[kind3].filter((l) => other !== void 0 || !l.includes("{m}"));
-  return { type: "publish_rumor", node: node4, text: fill3(pick3(r.rng, lines), name2(node4), other ? name2(other) : "") };
+  return { type: "publish_rumor", node: node4, text: fill3(pick3(r.rng, lines), name3(node4), other ? name3(other) : "") };
 };
 var loot = (node4, rarityBonus, days4) => ({ type: "set_loot_modifier", node: node4, rarityBonus, days: days4 });
 function affix(r, node4, days4, kinds) {
@@ -111241,7 +111443,7 @@ function affix(r, node4, days4, kinds) {
 var allowed = (r, a) => checkGuardrails({ version: 1, summary: "-", tension: "climax", reasoning: "-", actions: [a] }, r.ctx).length === 0;
 var quest = (r, node4, template) => {
   const { title, flavor } = pick3(r.rng, QUESTS[template]);
-  return { type: "spawn_siege_quest", node: node4, template, title, flavor: fill3(flavor, name2(node4)) };
+  return { type: "spawn_siege_quest", node: node4, template, title, flavor: fill3(flavor, name3(node4)) };
 };
 var closest = (nodes2, to2) => [...nodes2].sort((a, b2) => hopDistance(a.id, to2) - hopDistance(b2.id, to2) || b2.stronghold - a.stronghold)[0];
 function patrol(r, target, strength) {
@@ -111265,7 +111467,7 @@ function siege(r) {
     if (!from5) continue;
     const intensity = Math.max(1, Math.min(max, t3.tier >= 3 ? 3 : t3.tier) - (r.rejected > 0 ? 1 : 0));
     const why = r.runaway?.id === t3.id ? SIEGE_REASONS.runaway : r.busiest.id === t3.id ? SIEGE_REASONS.busy : SIEGE_REASONS.any;
-    const action = { type: "declare_siege", node: t3.id, intensity, reason: fill3(pick3(r.rng, why), name2(t3.id), name2(from5)) };
+    const action = { type: "declare_siege", node: t3.id, intensity, reason: fill3(pick3(r.rng, why), name3(t3.id), name3(from5)) };
     if (allowed(r, action)) return action;
   }
   return null;
@@ -111275,7 +111477,7 @@ function empty2(r) {
   const home2 = r.towns[0]?.id ?? "dawnhold";
   return {
     tension: "breather",
-    summary: `Quiet days: nobody has been around, so nothing is attacked. Whoever returns to ${name2(home2)} finds a small welcome.`,
+    summary: `Quiet days: nobody has been around, so nothing is attacked. Whoever returns to ${name3(home2)} finds a small welcome.`,
     why: `Nobody played in the last day (${r.s.population.active7d} in the last week). Losing ground while away is not fun, so the enemy holds still.`,
     actions: [loot(home2, 0.05, 3), rumor(r, "empty", home2)]
   };
@@ -111284,7 +111486,7 @@ function relief(r) {
   const at12 = r.busiest.id;
   return {
     tension: "breather",
-    summary: `Players are dying a lot, so the pressure comes off: better loot around ${name2(at12)} and no new threats.`,
+    summary: `Players are dying a lot, so the pressure comes off: better loot around ${name3(at12)} and no new threats.`,
     why: `${r.s.combat.deaths} deaths against ${r.s.combat.kills} kills is a wipe rate of ${percent(r.s.combat.wipeRate)}. More heat would only frustrate; a few good drops help more than words.`,
     actions: [loot(at12, 0.1, 2), ...r.neglected ? [loot(r.neglected.id, 0.05, 2)] : [], rumor(r, "relief", at12)]
   };
@@ -111295,8 +111497,8 @@ function duringSiege(r, s) {
   if (r.struggling || s.meter < -45) {
     return {
       tension,
-      summary: `${name2(at12)} is about to break. The defenders get two errands that count and better loot, so that a comeback is possible.`,
-      why: `In the siege of ${name2(at12)} ${score}. A lost cause is as dull as a sure win: help that has to be earned keeps it open.`,
+      summary: `${name3(at12)} is about to break. The defenders get two errands that count and better loot, so that a comeback is possible.`,
+      why: `In the siege of ${name3(at12)} ${score}. A lost cause is as dull as a sure win: help that has to be earned keeps it open.`,
       actions: [quest(r, at12, "supply"), quest(r, at12, "clear"), loot(at12, 0.08, 1.5), rumor(r, "losing", at12)]
     };
   }
@@ -111304,16 +111506,16 @@ function duringSiege(r, s) {
   if (s.meter > 35 && room3) {
     return {
       tension,
-      summary: `The defenders of ${name2(at12)} are winning easily, so the enemy commits its reserve.`,
-      why: `In the siege of ${name2(at12)} ${score}, too comfortable for a finale. One step more intensity is within what ${r.active} players can take, and sabotage gives them an answer.`,
-      actions: [{ type: "escalate_siege", node: at12, reason: fill3(pick3(r.rng, ESCALATIONS), name2(at12)) }, quest(r, at12, "sabotage"), rumor(r, "holding", at12)]
+      summary: `The defenders of ${name3(at12)} are winning easily, so the enemy commits its reserve.`,
+      why: `In the siege of ${name3(at12)} ${score}, too comfortable for a finale. One step more intensity is within what ${r.active} players can take, and sabotage gives them an answer.`,
+      actions: [{ type: "escalate_siege", node: at12, reason: fill3(pick3(r.rng, ESCALATIONS), name3(at12)) }, quest(r, at12, "sabotage"), rumor(r, "holding", at12)]
     };
   }
   const twist = affix(r, from5 && from5 !== "cinder_throne" ? from5 : at12, 1.5, late ? ["armored", "burning"] : ["swift", "frenzied"]);
   return {
     tension,
-    summary: `The fight for ${name2(at12)} goes on with a new errand${twist ? ` and ${twist.affix} enemies around ${name2(twist.node)}` : ""}.`,
-    why: `In the siege of ${name2(at12)} ${score}: exciting as it is. It needs variety, not force${twist ? `, and ${AFFIX_WHY[twist.affix]}` : ""}.`,
+    summary: `The fight for ${name3(at12)} goes on with a new errand${twist ? ` and ${twist.affix} enemies around ${name3(twist.node)}` : ""}.`,
+    why: `In the siege of ${name3(at12)} ${score}: exciting as it is. It needs variety, not force${twist ? `, and ${AFFIX_WHY[twist.affix]}` : ""}.`,
     actions: [quest(r, at12, late ? "sabotage" : pick3(r.rng, ["supply", "clear"])), ...twist ? [twist] : [], rumor(r, "holding", at12)]
   };
 }
@@ -111322,7 +111524,7 @@ function afterSiege(r, over3) {
   if (over3.outcome === "victory") {
     return {
       tension: "aftermath",
-      summary: `${name2(over3.node)} has held. The players get time and loot to enjoy it before anything else happens.`,
+      summary: `${name3(over3.node)} has held. The players get time and loot to enjoy it before anything else happens.`,
       why: `The siege ended ${(r.s.gameDay - over3.endedDay).toFixed(1)} days ago with the meter at ${Math.round(over3.finalMeter)}. A victory needs room to be felt, and the rules want ${GUARDRAILS.siegeCooldownDays} quiet days anyway.`,
       actions: [loot(over3.node, 0.1, 2), rumor(r, "victory", over3.node)]
     };
@@ -111330,14 +111532,14 @@ function afterSiege(r, over3) {
   if (over3.outcome === "stalemate") {
     return {
       tension: "aftermath",
-      summary: `The army before ${name2(over3.node)} went home, because hardly anybody came to fight it. A quiet stretch, and a reason to look at ${name2(over3.node)} again.`,
+      summary: `The army before ${name3(over3.node)} went home, because hardly anybody came to fight it. A quiet stretch, and a reason to look at ${name3(over3.node)} again.`,
       why: `The siege ended ${(r.s.gameDay - over3.endedDay).toFixed(1)} days ago without a winner. That was too much for the people who are here, or came at the wrong time: the next one should be smaller and announced better.`,
       actions: [loot(over3.node, 0.06, 2), rumor(r, "breather", over3.node)]
     };
   }
   return {
     tension: "aftermath",
-    summary: `${name2(over3.node)} has fallen. Good loot around the ruins gives the players a reason to go back and rebuild.`,
+    summary: `${name3(over3.node)} has fallen. Good loot around the ruins gives the players a reason to go back and rebuild.`,
     why: `The siege was lost ${(r.s.gameDay - over3.endedDay).toFixed(1)} days ago. A defeat is a good story only if the next chapter is a way back, so no new threats for now.`,
     actions: [loot(over3.node, 0.12, 3), rumor(r, "defeat", over3.node, near23)]
   };
@@ -111347,10 +111549,10 @@ function hunt2(r, tension, why) {
   const lair = closest(wild2, r.busiest.id)?.id ?? "broken_spire", boss = { type: "spawn_world_boss", node: lair, name: pick3(r.rng, BOSS_NAMES) };
   const comes = allowed(r, boss), twist = affix(r, r.busiest.id, 2, ["frenzied", "burning", "swift"]);
   if (!comes && !twist) return null;
-  const livelier = twist ? `the enemies around ${name2(twist.node)} turn ${twist.affix}` : "";
+  const livelier = twist ? `the enemies around ${name3(twist.node)} turn ${twist.affix}` : "";
   return {
     tension,
-    summary: `${comes ? `${boss.name} appears at ${name2(lair)}${twist ? `, and ${livelier}` : ""}` : livelier.replace("the", "The")}. ${comes ? "A hunt for those who find everything too easy." : "Something new for those who find everything too easy."}`,
+    summary: `${comes ? `${boss.name} appears at ${name3(lair)}${twist ? `, and ${livelier}` : ""}` : livelier.replace("the", "The")}. ${comes ? "A hunt for those who find everything too easy." : "Something new for those who find everything too easy."}`,
     why: `${why}${comes ? " A boss is a danger people choose for themselves." : ""}${twist ? ` For everybody else: ${AFFIX_WHY[twist.affix]}.` : ""}`,
     actions: [...comes ? [boss] : [], ...twist ? [twist] : [], loot(comes ? lair : r.busiest.id, 0.08, 2), rumor(r, "hunt", comes ? lair : r.busiest.id)]
   };
@@ -111359,14 +111561,14 @@ function rising(r) {
   const target = r.runaway ?? r.towns[0] ?? r.busiest, dig = fortify(r, target.id), march = patrol(r, target.id, r.active >= 10 ? 2 : 1);
   const ripe = dig?.type === "upgrade_stronghold" || dig?.type === "build_stronghold" && r.states[dig.node].pressure >= RIPE;
   const actions = [dig, r.runaway || !dig ? march : null].filter((a) => a !== null);
-  const what = dig?.type === "build_stronghold" ? `The enemy digs in at ${name2(dig.node)}` : dig?.type === "upgrade_stronghold" ? `The enemy strengthens ${name2(dig.node)}` : "Enemy patrols move closer";
+  const what = dig?.type === "build_stronghold" ? `The enemy digs in at ${name3(dig.node)}` : dig?.type === "upgrade_stronghold" ? `The enemy strengthens ${name3(dig.node)}` : "Enemy patrols move closer";
   if (r.neglected) actions.push(loot(r.neglected.id, 0.08, 3), rumor(r, "neglected", r.neglected.id));
   actions.push(rumor(r, "rising", target.id, dig && "node" in dig ? dig.node : march?.type === "move_forces" ? march.from : void 0));
   return {
     tension: "rising",
     actions,
     summary: `${what}, within reach of ${target.name}.${r.neglected ? ` Better loot draws people to ${r.neglected.name}, where nobody goes.` : ""}`,
-    why: `${r.runaway ? `${target.name} is a ${TIER_NAMES[target.tier]} and far ahead of every other town, so it is the one that gets attention. ` : ""}The enemy holds ${r.enemy.length} place(s) outside the Heartland${r.enemy[0] ? ` (${r.enemy.map((e) => `${e.name}: ${STRONGHOLD_NAMES[e.stronghold]}`).join(", ")})` : ""}. ${ripe && dig && "node" in dig ? `${name2(dig.node)} has gathered strength long enough: it waits only for this. ` : ""}A threat that people see coming, and can still tear down, is worth more than a surprise.`
+    why: `${r.runaway ? `${target.name} is a ${TIER_NAMES[target.tier]} and far ahead of every other town, so it is the one that gets attention. ` : ""}The enemy holds ${r.enemy.length} place(s) outside the Heartland${r.enemy[0] ? ` (${r.enemy.map((e) => `${e.name}: ${STRONGHOLD_NAMES[e.stronghold]}`).join(", ")})` : ""}. ${ripe && dig && "node" in dig ? `${name3(dig.node)} has gathered strength long enough: it waits only for this. ` : ""}A threat that people see coming, and can still tear down, is worth more than a surprise.`
   };
 }
 function climax(r) {
@@ -111377,7 +111579,7 @@ function climax(r) {
   const from5 = siegeSource(r.states, attack.node), town2 = r.towns.find((t3) => t3.id === attack.node);
   return {
     tension: "climax",
-    summary: `An army marches from ${name2(from5)} on ${town2.name} (intensity ${attack.intensity}). A week to hold the town together.`,
+    summary: `An army marches from ${name3(from5)} on ${town2.name} (intensity ${attack.intensity}). A week to hold the town together.`,
     why: `The last days built up to this. ${town2.name} is ${r.runaway?.id === town2.id ? "far ahead of every other town" : r.busiest.id === town2.id ? "where most people play" : "the best stage for it"}, and ${r.active} active players can take intensity ${attack.intensity}. ${percent(r.s.combat.wipeRate)} wipe rate says they are up to it.`,
     actions: [attack, quest(r, town2.id, pick3(r.rng, ["supply", "clear"])), rumor(r, "siege", town2.id, from5)]
   };
@@ -111386,7 +111588,7 @@ function breather(r) {
   const at12 = r.neglected?.id ?? r.towns[0]?.id ?? "dawnhold";
   return {
     tension: "breather",
-    summary: `A calm stretch. Good trade${r.neglected ? ` in ${name2(at12)}, which has been empty lately` : ` around ${name2(at12)}`}, and nothing on fire.`,
+    summary: `A calm stretch. Good trade${r.neglected ? ` in ${name3(at12)}, which has been empty lately` : ` around ${name3(at12)}`}, and nothing on fire.`,
     why: `${r.rejected >= 2 ? "The last proposals were turned down, so this one is gentle. " : ""}${r.last === "aftermath" ? "The last siege is behind everyone. " : ""}Without calm there is no storm: a few easy days make the next threat count.`,
     actions: [loot(at12, 0.07, 3), rumor(r, r.neglected ? "neglected" : "breather", at12)]
   };
@@ -111595,7 +111797,7 @@ var cause = (err) => {
   const e = err;
   return e.cause?.code ?? e.cause?.message ?? e.message ?? "unknown";
 };
-var pause = (ms3, signal) => new Promise((resolve2, reject) => {
+var pause = (ms4, signal) => new Promise((resolve2, reject) => {
   const stop = () => {
     clearTimeout(timer);
     reject(new ProviderError("The server is shutting down."));
@@ -111603,7 +111805,7 @@ var pause = (ms3, signal) => new Promise((resolve2, reject) => {
   const timer = setTimeout(() => {
     signal.removeEventListener("abort", stop);
     resolve2();
-  }, ms3);
+  }, ms4);
   if (signal.aborted) stop();
   else signal.addEventListener("abort", stop, { once: true });
 });
@@ -111641,6 +111843,25 @@ function createLoginGuard(scale = 1, now = () => performance.now()) {
   };
 }
 
+// packages/server/src/http/feedback.ts
+function feedbackHandler(signedIn, o) {
+  return async ({ req, res }, p) => {
+    const { accountId } = await signedIn(req, p);
+    const { kind: kind3, text: text4, about: about6 } = await readBody(req, feedbackSchema, {}, MAX_FEEDBACK_BYTES);
+    const who4 = about6 ? await p.characters.find(accountId, about6.character) : null;
+    if (about6 && !who4) throw new ApiError("not_found", "That character does not exist.");
+    const now = who4 ? o.whereabouts(who4.id) : null;
+    let context = null;
+    if (about6) {
+      const { character: _, ...told5 } = about6;
+      context = { ...told5, ...now?.at };
+    }
+    const kept5 = await p.feedback.add({ accountId, characterId: who4?.id ?? null, kind: kind3, text: text4, name: who4?.name ?? null, level: now?.level ?? null, class: now?.classId ?? null, where: now?.where ?? null, context });
+    o.told(feedbackLine(kept5));
+    res.writeHead(204).end();
+  };
+}
+
 // packages/server/src/http/api.ts
 function addApiRoutes(router, o) {
   router.add("GET", "/api/config", ({ res }) => sendJson(res, 200, { ephemeral: o.persistence === null, dev: o.devCommands, startZone: o.startZone, ...o.frames ? { frames: true } : {} }));
@@ -111665,9 +111886,9 @@ function addApiRoutes(router, o) {
   };
   const signedIn = async (req, p) => {
     limit(limits.other, address(req));
-    const who3 = await p.accounts.authenticate(bearerToken(req));
-    if (!who3) throw new ApiError("unauthorized", "Please log in again.");
-    return who3;
+    const who4 = await p.accounts.authenticate(bearerToken(req));
+    if (!who4) throw new ApiError("unauthorized", "Please log in again.");
+    return who4;
   };
   route("POST", "/api/auth/register", async ({ req, res }, p) => {
     const from5 = address(req), network = networkOf(from5);
@@ -111707,8 +111928,8 @@ function addApiRoutes(router, o) {
   });
   route("POST", "/api/characters", async ({ req, res }, p) => {
     const { accountId } = await signedIn(req, p);
-    const { name: name3, classId: classId2 } = await readBody(req, createCharacterSchema);
-    sendJson(res, 201, { character: await p.characters.create(accountId, name3, classId2, o.startZone) });
+    const { name: name4, classId: classId2 } = await readBody(req, createCharacterSchema);
+    sendJson(res, 201, { character: await p.characters.create(accountId, name4, classId2, o.startZone) });
   });
   route("DELETE", "/api/characters/:id", async ({ req, res, params }, p) => {
     const { accountId } = await signedIn(req, p);
@@ -111724,6 +111945,7 @@ function addApiRoutes(router, o) {
     });
     res.writeHead(204).end();
   });
+  route("POST", "/api/feedback", feedbackHandler(signedIn, o));
 }
 
 // packages/server/src/http/frameLog.ts
@@ -111819,7 +112041,7 @@ async function serveStatic(root, req, res, pathname) {
 }
 
 // packages/server/src/net/gateway.ts
-import { performance as performance10 } from "node:perf_hooks";
+import { performance as performance11 } from "node:perf_hooks";
 
 // ../../../home/claude/frontier/node_modules/ws/wrapper.mjs
 var import_stream = __toESM(require_stream2(), 1);
@@ -111913,10 +112135,14 @@ function linkAldermark(zones) {
   }
 }
 
+// packages/server/src/net/spoken.ts
+var UNSEEN2 = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g;
+var spoken = (text4) => text4.replace(UNSEEN2, "").trim();
+
 // packages/server/src/world/party/parties.ts
 var KEEP_PLACE_MS = 10 * 6e4;
 var TELL_EVERY_TICKS = 5;
-var createParties = () => ({ of: /* @__PURE__ */ new Map(), invites: /* @__PURE__ */ new Map(), next: 1 });
+var createParties = () => ({ of: /* @__PURE__ */ new Map(), invites: /* @__PURE__ */ new Map(), next: 1, manner: () => null });
 var whoIs = (p) => p.characterId ?? `#${p.id}`;
 var tell7 = (p, msg) => {
   p?.outbox.push(msg);
@@ -111966,7 +112192,7 @@ function partyCommand(w, p, cmd3) {
       return;
     }
     case "say": {
-      const text4 = cmd3.text.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, "").trim();
+      const text4 = spoken(cmd3.text);
       if (!party) return note2(p, "You are not in a party.", "error");
       if (text4) for (const m of party.members) tell7(m.player, { t: "chat", from: p.name, text: text4, ch: "party" });
       return;
@@ -111978,27 +112204,28 @@ function partyCommand(w, p, cmd3) {
     }
   }
 }
-var online = (w, who3) => {
-  for (const p of everyone(w)) if (whoIs(p) === who3) return p;
+var online = (w, who4) => {
+  for (const p of everyone(w)) if (whoIs(p) === who4) return p;
   return null;
 };
-function invite(w, p, name3, id5) {
+function invite(w, p, name4, id5) {
   const { party } = p, me = whoIs(p);
   if (party && party.leader !== me) return note2(p, "Only the leader can invite people.", "error");
   if (party && party.members.length >= PARTY_MAX) return note2(p, "Your party is full.", "error");
-  const wanted = name3?.normalize("NFKC").toLowerCase();
+  const wanted = name4?.normalize("NFKC").toLowerCase();
   let other = null;
   for (const o of everyone(w)) if (id5 !== void 0 ? o.id === id5 : o.name.toLowerCase() === wanted) {
     other = o;
     break;
   }
-  if (!other) return note2(p, name3 ? `Nobody called ${name3} is here at the moment.` : "There is nobody there.", "error");
+  const manner = other && other !== p ? w.parties.manner(p, other, id5 === void 0) : null;
+  if (!other || manner === "away") return note2(p, name4 ? `Nobody called ${name4} is here at the moment.` : "There is nobody there.", "error");
   if (other === p) return note2(p, "You are in good company already.", "error");
   if (other.party) return note2(p, other.party === party ? `${other.name} is with you already.` : `${other.name} is in a party.`, "error");
-  const theirs = whoIs(other), open6 = w.parties.invites.get(theirs);
-  if (open6 && open6.until > w.now) return note2(p, `${other.name} has been asked by somebody else just now.`, "error");
-  w.parties.invites.set(theirs, { party, from: me, fromName: p.name, until: w.now + INVITE_MS });
-  tell7(other, { t: "partyInvite", from: p.name, until: w.now + INVITE_MS });
+  const theirs = whoIs(other), unseen2 = `${theirs}|${me}`, isOpen2 = (key13) => (w.parties.invites.get(key13)?.until ?? 0) > w.now;
+  if (isOpen2(theirs) || isOpen2(unseen2)) return note2(p, `${other.name} has been asked by somebody else just now.`, "error");
+  w.parties.invites.set(manner === "mute" ? unseen2 : theirs, { party, from: me, fromName: p.name, until: w.now + INVITE_MS });
+  if (manner !== "mute") tell7(other, { t: "partyInvite", from: p.name, until: w.now + INVITE_MS });
   note2(p, `You have asked ${other.name} to join you.`);
 }
 function accept2(w, p) {
@@ -112023,17 +112250,17 @@ function accept2(w, p) {
   changed3(party);
   announce(party, `${p.name} has joined the party.`);
 }
-function remove(w, party, who3, text4) {
-  const m = party.members.find((x) => x.who === who3);
+function remove(w, party, who4, text4) {
+  const m = party.members.find((x) => x.who === who4);
   if (!m) return;
   announce(party, text4);
   party.members = party.members.filter((x) => x !== m);
-  w.parties.of.delete(who3);
+  w.parties.of.delete(who4);
   if (m.player) {
     m.player.party = null;
     tell7(m.player, { t: "party", party: null });
   }
-  if (party.leader === who3) party.leader = (party.members.find((x) => x.player) ?? party.members[0])?.who ?? "";
+  if (party.leader === who4) party.leader = (party.members.find((x) => x.player) ?? party.members[0])?.who ?? "";
   changed3(party);
   if (party.members.length === 1) {
     const last2 = party.members[0];
@@ -112056,15 +112283,15 @@ function rejoinParty(w, p) {
   changed3(party);
 }
 function leaveWorldParty(w, p) {
-  const who3 = whoIs(p), { party } = p;
-  w.parties.invites.delete(who3);
+  const who4 = whoIs(p), { party } = p;
+  w.parties.invites.delete(who4);
   if (!party) return;
   p.party = null;
   if (p.characterId === null) {
-    party.members.find((m2) => m2.who === who3).player = null;
-    return remove(w, party, who3, `${p.name} is gone.`);
+    party.members.find((m2) => m2.who === who4).player = null;
+    return remove(w, party, who4, `${p.name} is gone.`);
   }
-  const m = party.members.find((x) => x.who === who3);
+  const m = party.members.find((x) => x.who === who4);
   if (!m) return;
   m.player = null;
   m.goneAt = w.now;
@@ -112075,9 +112302,9 @@ var forgetParty = (p) => {
   told4.delete(p);
 };
 function tendParties(w) {
-  for (const [who3, i] of w.parties.invites) if (i.until <= w.now) {
-    w.parties.invites.delete(who3);
-    tell7(online(w, who3), { t: "partyInvite", from: null, until: 0 });
+  for (const [who4, i] of w.parties.invites) if (i.until <= w.now) {
+    w.parties.invites.delete(who4);
+    tell7(online(w, who4), { t: "partyInvite", from: null, until: 0 });
   }
   if (w.parties.of.size === 0) return;
   const seen2 = /* @__PURE__ */ new Set();
@@ -112270,9 +112497,9 @@ var WAIST_M = 0.8;
 var ALONE_EXTRA_MS = 700;
 var HOLD_MS = 700;
 function startFlood(life, run3, boss, act5) {
-  const { now } = life.zone, def2 = ENEMY_ABILITIES[act5.abil], ms3 = def2.castMs + (life.size === 1 ? ALONE_EXTRA_MS : 0), strikesAt = now + ms3;
-  forceCast(life, boss, def2, ms3);
-  turnWater(life, act5.pool, act5.warn, ms3 / 1e3 * 0.82, [now, strikesAt]);
+  const { now } = life.zone, def2 = ENEMY_ABILITIES[act5.abil], ms4 = def2.castMs + (life.size === 1 ? ALONE_EXTRA_MS : 0), strikesAt = now + ms4;
+  forceCast(life, boss, def2, ms4);
+  turnWater(life, act5.pool, act5.warn, ms4 / 1e3 * 0.82, [now, strikesAt]);
   const list17 = floods.get(life) ?? [];
   list17.push({ act: act5, run: run3, attempt: run3.attempt, strikesAt, struck: false, backAt: strikesAt + HOLD_MS });
   floods.set(life, list17);
@@ -112439,8 +112666,8 @@ function doAct(life, act5, by5) {
       return true;
   }
 }
-function forceCast(life, e, def2, ms3 = def2.castMs) {
-  const { zone: zone2 } = life, start = zone2.now, end2 = zone2.now + ms3;
+function forceCast(life, e, def2, ms4 = def2.castMs) {
+  const { zone: zone2 } = life, start = zone2.now, end2 = zone2.now + ms4;
   e.casting = { def: def2, target: null, start, end: end2, leapt: false };
   e.cast = { abil: def2.id, start: round22(start), end: round22(end2), target: null, interruptible: def2.interruptible };
   e.lastCastAt = start;
@@ -112667,7 +112894,7 @@ function crash(life, run3, e, c2) {
   if (c2.say) emitAt(life.zone, { e: "say", id: e.id, text: c2.say }, e.move.x, e.move.z);
 }
 var COMPANY_M = 60;
-var isInside2 = (run3, life, who3) => run3.arena.has(groundOf(life.def.id).roomAt(who3.move.x, who3.move.z)?.id ?? "");
+var isInside2 = (run3, life, who4) => run3.arena.has(groundOf(life.def.id).roomAt(who4.move.x, who4.move.z)?.id ?? "");
 function seal(life, run3) {
   const { zone: zone2, def: def2 } = life, ground = groundOf(def2.id), gates3 = run3.def.seals ?? [];
   const e = entityOf(life, run3), fight2 = fighters(life, run3), out6 = [...zone2.players.values()].filter((p) => p.state !== "dead" && !isInside2(run3, life, p) && (fight2.includes(p) || Math.hypot(p.move.x - e.home.x, p.move.z - e.home.z) < COMPANY_M));
@@ -112913,8 +113140,8 @@ function copyFor(w, p, dungeon2) {
   const ours = list17.find((c2) => c2.party === party);
   if (ours) return ours;
   const order3 = [party.leader, me, ...party.members.map((m) => m.who)];
-  for (const who3 of order3) {
-    const c2 = list17.find((x) => x.party === null && x.owner === who3);
+  for (const who4 of order3) {
+    const c2 = list17.find((x) => x.party === null && x.owner === who4);
     if (c2) {
       c2.party = party;
       return c2;
@@ -113092,8 +113319,8 @@ var LOTS2 = {
 function oldLots(id5) {
   const l = LOTS2[id5];
   return l === void 0 ? null : new Map(l.split(" ").map((w) => {
-    const [name3, at12] = w.split(":"), [x, z2] = at12.split(",").map(Number);
-    return [name3, { x, z: z2 }];
+    const [name4, at12] = w.split(":"), [x, z2] = at12.split(",").map(Number);
+    return [name4, { x, z: z2 }];
   }));
 }
 
@@ -113656,16 +113883,16 @@ function folkIn(cx, cz, zone2) {
   for (const h of hubsOf(zone2)) {
     if (Math.abs(h.hub.square.x - x0) > h.hub.r + CELL_M * 2 || Math.abs(h.hub.square.z - z0) > h.hub.r + CELL_M * 2) continue;
     const t3 = townOf2(zone2, h);
-    t3.who.forEach((who3, i) => {
+    t3.who.forEach((who4, i) => {
       const s = startOf3(t3, i);
-      if (s.x < x0 || s.x >= x0 + CELL_M || s.z < z0 || s.z >= z0 + CELL_M || t3.asleep.has(who3.key)) return;
-      if (isDark() && !who3.owl && who3.home !== null && ![...t3.folk.values()].some((f) => f.who === who3)) {
-        t3.asleep.add(who3.key);
+      if (s.x < x0 || s.x >= x0 + CELL_M || s.z < z0 || s.z >= z0 + CELL_M || t3.asleep.has(who4.key)) return;
+      if (isDark() && !who4.owl && who4.home !== null && ![...t3.folk.values()].some((f) => f.who === who4)) {
+        t3.asleep.add(who4.key);
         return;
       }
-      out6.push({ key: who3.key, make: (z2) => {
-        const at12 = resolveCollisions(z2.collision, s.x, s.z, 0.5), e = createNpc(z2.nextId(), "villager", who3.body === "folk_child" ? "Child" : "Villager", null, at12.x, at12.z, s.yaw, z2.collision, { body: who3.body });
-        t3.folk.set(e.id, { ...newWalker(e, who3.pace, z2.now + 1500 + e.id * 977 % 9e3), who: who3, home: who3.home !== null ? t3.homes[who3.home] : null });
+      out6.push({ key: who4.key, make: (z2) => {
+        const at12 = resolveCollisions(z2.collision, s.x, s.z, 0.5), e = createNpc(z2.nextId(), "villager", who4.body === "folk_child" ? "Child" : "Villager", null, at12.x, at12.z, s.yaw, z2.collision, { body: who4.body });
+        t3.folk.set(e.id, { ...newWalker(e, who4.pace, z2.now + 1500 + e.id * 977 % 9e3), who: who4, home: who4.home !== null ? t3.homes[who4.home] : null });
         return e;
       } });
     });
@@ -113988,8 +114215,8 @@ var place6 = (h, dx, dz) => {
   const s = Math.sin(h.spot.yaw), c2 = Math.cos(h.spot.yaw);
   return { x: h.spot.x + c2 * dx + s * dz, z: h.spot.z - s * dx + c2 * dz };
 };
-function person2(zone2, h, body, name3, dx, dz, yaw = h.spot.yaw) {
-  const at12 = place6(h, dx, dz), p = openAir(zone2, at12.x, at12.z, 0.5), guard = body === "guard", e = createNpc(zone2.nextId(), guard ? "guard" : "thing", name3, null, p.x, p.z, yaw, zone2.collision, guard ? {} : { body });
+function person2(zone2, h, body, name4, dx, dz, yaw = h.spot.yaw) {
+  const at12 = place6(h, dx, dz), p = openAir(zone2, at12.x, at12.z, 0.5), guard = body === "guard", e = createNpc(zone2.nextId(), guard ? "guard" : "thing", name4, null, p.x, p.z, yaw, zone2.collision, guard ? {} : { body });
   e.nextSwingAt = Infinity;
   addEntity(zone2, e);
   return e;
@@ -114388,11 +114615,11 @@ var bookOf3 = (zone2) => {
   return b2;
 };
 var SPEECHLESS = /wolf|ghoul|unclaimed/;
-var waysideNamed = (name3) => WAYSIDES.find((d) => d.id.replaceAll("_", "") === name3.replaceAll("_", ""));
+var waysideNamed = (name4) => WAYSIDES.find((d) => d.id.replaceAll("_", "") === name4.replaceAll("_", ""));
 function startWayside(zone2, def2, spot5) {
-  const who3 = foesAt(def2, spot5.land, spot5.level);
-  if (!who3) return null;
-  const h = { def: def2, spot: spot5, who: who3, began: zone2.now, at: { x: spot5.x, z: spot5.z }, folk: [], foes: [], prop: null, beasts: [], way: [], back: [], next: /* @__PURE__ */ new Map(), helpers: /* @__PURE__ */ new Set(), lucky: zone2.rng() < def2.luck, how: "on", since: zone2.now, said: "", speaks: zone2.now + 1500, swings: /* @__PURE__ */ new Map(), beat: 0, met: /* @__PURE__ */ new Set() };
+  const who4 = foesAt(def2, spot5.land, spot5.level);
+  if (!who4) return null;
+  const h = { def: def2, spot: spot5, who: who4, began: zone2.now, at: { x: spot5.x, z: spot5.z }, folk: [], foes: [], prop: null, beasts: [], way: [], back: [], next: /* @__PURE__ */ new Map(), helpers: /* @__PURE__ */ new Set(), lucky: zone2.rng() < def2.luck, how: "on", since: zone2.now, said: "", speaks: zone2.now + 1500, swings: /* @__PURE__ */ new Map(), beat: 0, met: /* @__PURE__ */ new Set() };
   PLOTS[def2.plot].begin(zone2, h);
   bookOf3(zone2).on.push(h);
   return h;
@@ -114459,10 +114686,10 @@ function step5(zone2, b2, h) {
     if (first && text4) cry2(zone2, first, text4);
   }
 }
-function thank(zone2, h, p, word) {
+function thank(zone2, h, p, word2) {
   const [first] = folkOf2(zone2, h), coins2 = taleCoins(h.spot.level, h.def.coins);
-  if (first && word) {
-    const text4 = word.replaceAll("$", p.name);
+  if (first && word2) {
+    const text4 = word2.replaceAll("$", p.name);
     emitAt(zone2, { e: "say", id: first.id, text: text4 }, first.move.x, first.move.z, p.id);
   } else p.outbox.push({ t: "notice", text: WAYSIDE_CRATE, kind: "info" });
   p.inv = changePurse(p.inv, coins2);
@@ -114499,8 +114726,8 @@ function clear4(zone2, h) {
   }
   h.since = -1;
 }
-function tryWayside(zone2, p, name3) {
-  const def2 = name3 ? waysideNamed(name3) : void 0;
+function tryWayside(zone2, p, name4) {
+  const def2 = name4 ? waysideNamed(name4) : void 0;
   if (!def2) return null;
   const right = nearestSpot(zone2, p.move.x, p.move.z, 22, (s) => foesAt(def2, s.land, s.level) !== null), any9 = right ? null : nearestSpot(zone2, p.move.x, p.move.z, 22), most3 = any9 && def2.foes[any9.land]?.at(-1)?.upto, spot5 = right ?? (any9 && most3 ? { ...any9, level: Math.max(def2.from?.[any9.land] ?? 0, Math.min(any9.level, most3)) } : null), h = spot5 && startWayside(zone2, def2, spot5);
   if (!spot5 || !h) return "Not here: there is no road near, or nobody of that kind lives there.";
@@ -114542,7 +114769,7 @@ function spawnOf(s, i) {
   return { key: `${s.camp} ${s.enemy} ${i}`, enemy: s.enemy, x: s.x, z: s.z, roam: s.roam, level: s.level, ...s.mild ? { mild: true } : {}, ...s.respawnMs ? { respawnMs: s.respawnMs } : {}, ...s.route ? { route: s.route } : {}, ...s.haunts ? { haunts: s.haunts } : {} };
 }
 function stableWay(area2) {
-  const region4 = PLACES4[area2].region, name3 = area2.slice(area2.indexOf(":") + 1), hub = region4 ? planOf(region4)?.book.draft.hubs[name3] : void 0, stones2 = region4 ? planOf(region4).stones : {};
+  const region4 = PLACES4[area2].region, name4 = area2.slice(area2.indexOf(":") + 1), hub = region4 ? planOf(region4)?.book.draft.hubs[name4] : void 0, stones2 = region4 ? planOf(region4).stones : {};
   return hub && Object.hasOwn(stones2, hub.at.by) ? hub.at.by : area2;
 }
 function moveIn2(zone2) {
@@ -114926,8 +115153,8 @@ function runPip(zone2) {
   if (!e) return;
   let s = pips.get(zone2);
   if (!s) pips.set(zone2, s = { mode: "home", at: zone2.now, who: "", said: 0, speakAt: 0, seenOff: /* @__PURE__ */ new Map(), post: null });
-  const go = (mode, who3 = s.who) => {
-    Object.assign(s, { mode, who: who3, at: zone2.now, said: 0, speakAt: zone2.now + 300 });
+  const go = (mode, who4 = s.who) => {
+    Object.assign(s, { mode, who: who4, at: zone2.now, said: 0, speakAt: zone2.now + 300 });
   };
   const speak3 = (lines) => {
     if (s.said >= lines.length || zone2.now < s.speakAt) return s.said >= lines.length && zone2.now >= s.speakAt;
@@ -116486,21 +116713,21 @@ function civic(zone2, p, act5) {
 }
 function found3(w, p, wanted) {
   if (p.state === "dead" || p.self.combat) return refuse18(p, "Not now.");
-  const { x, z: z2 } = p.move, name3 = tidyTownName(wanted), problem2 = townNameProblem(name3, takenNames(w));
+  const { x, z: z2 } = p.move, name4 = tidyTownName(wanted), problem2 = townNameProblem(name4, takenNames(w));
   if (problem2) return refuse18(p, problem2);
   const ground = canFound(x, z2, [...w.all.values()].map((t4) => t4.s));
   if (!ground.ok) return refuse18(p, ground.text);
   const held = heldByRegion(x, z2) ?? (w.zone.war ? charterByHold(x, z2, ownerIn(w.zone.war)) : null);
   if (held) return refuse18(p, held);
   if (!pay3(w, p, CHARTER_COST)) return;
-  const t3 = addTown(w, { x, z: z2, yaw: p.move.yaw, name: name3, founder: { id: idOf(p), name: p.name } });
+  const t3 = addTown(w, { x, z: z2, yaw: p.move.yaw, name: name4, founder: { id: idOf(p), name: p.name } });
   t3.s.xp = CHARTER_POINTS;
   t3.deeds.set(idOf(p), { town: t3.s.id, characterId: idOf(p), name: p.name, total: 30, day: Math.floor(clockOf2(w) / DAY_MS), today: 0 });
   w.dirtyDeeds.set(`${t3.s.id}|${idOf(p)}`, t3.deeds.get(idOf(p)));
   forceStage(w, t3, 2);
   t3.s.xp = CHARTER_POINTS;
   note(w, t3, `${p.name} planted a charter here.`);
-  w.cry(`${p.name} has founded ${name3}.`);
+  w.cry(`${p.name} has founded ${name4}.`);
   touch3(w, t3, p.characterId);
 }
 function home(w, p, id5) {
@@ -116535,12 +116762,12 @@ function govern(w, p, act5) {
     }
     case "rename": {
       if (!steward) return only();
-      const name3 = tidyTownName(act5.name), problem2 = townNameProblem(name3, takenNames(w, s.id)), old = s.name;
+      const name4 = tidyTownName(act5.name), problem2 = townNameProblem(name4, takenNames(w, s.id)), old = s.name;
       if (problem2) return refuse18(p, problem2);
-      if (name3 === old) return;
-      s.name = name3;
-      note(w, t3, `${old} is called ${name3} now.`);
-      w.cry(`${old} is called ${name3} from today on.`);
+      if (name4 === old) return;
+      s.name = name4;
+      note(w, t3, `${old} is called ${name4} now.`);
+      w.cry(`${old} is called ${name4} from today on.`);
       return touch3(w, t3);
     }
     case "tax":
@@ -116638,8 +116865,8 @@ function give(w, p, t3, coins2) {
   say3(p, `${s.name} thanks you.`);
   touch3(w, t3, p.characterId);
 }
-function helper(w, p, t3, name3, on2, steward) {
-  const { s } = t3, want = name3.toLowerCase();
+function helper(w, p, t3, name4, on2, steward) {
+  const { s } = t3, want = name4.toLowerCase();
   if (!steward) return refuse18(p, "That is for the steward to decide.");
   if (!on2) {
     s.helpers = s.helpers.filter((h) => h.name.toLowerCase() !== want);
@@ -116647,7 +116874,7 @@ function helper(w, p, t3, name3, on2, steward) {
   }
   if (s.helpers.length >= MOST_HELPERS) return refuse18(p, `Two helpers. With three, nobody does anything.`);
   const d = [...t3.deeds.values()].find((q) => q.name.toLowerCase() === want);
-  if (!d || d.total < HELPER_STANDING) return refuse18(p, `${name3} has not done enough around here for people to listen.`);
+  if (!d || d.total < HELPER_STANDING) return refuse18(p, `${name4} has not done enough around here for people to listen.`);
   if (d.characterId === s.steward.id || s.helpers.some((h) => h.id === d.characterId)) return;
   s.helpers = [...s.helpers, { id: d.characterId, name: d.name }];
   note(w, t3, `${d.name} helps to run the place now.`);
@@ -117092,9 +117319,9 @@ function playerCount(world2) {
   for (const zone2 of world2.zones.values()) n2 += zone2.players.size;
   return n2;
 }
-function spawnPlayer(zone2, name3, classId2) {
+function spawnPlayer(zone2, name4, classId2) {
   const at12 = spawnPoint(zone2, zone2.players.size);
-  const p = createPlayer(zone2.nextId(), name3, classId2, 1, at12.x, at12.z, at12.yaw, zone2.collision);
+  const p = createPlayer(zone2.nextId(), name4, classId2, 1, at12.x, at12.z, at12.yaw, zone2.collision);
   p.lastInputAt = zone2.now;
   if (zone2.vale) {
     beginInVale(p);
@@ -117175,9 +117402,310 @@ function uniqueName(world2, wanted) {
   const base12 = wanted.normalize("NFKC").replace(/\s+/g, " ").trim().slice(0, 16) || "Wanderer";
   const taken4 = /* @__PURE__ */ new Set();
   for (const zone2 of world2.zones.values()) for (const p of zone2.players.values()) taken4.add(p.name.toLowerCase());
-  let name3 = base12;
-  for (let i = 2; taken4.has(name3.toLowerCase()); i++) name3 = `${base12} ${i}`;
-  return name3;
+  let name4 = base12;
+  for (let i = 2; taken4.has(name4.toLowerCase()); i++) name4 = `${base12} ${i}`;
+  return name4;
+}
+
+// packages/server/src/net/friends.ts
+import { createHmac, randomBytes as randomBytes3 } from "node:crypto";
+import { performance as performance9 } from "node:perf_hooks";
+var GRACE_MS3 = 12e3;
+var RENEWED_S = 180;
+var TEND_MS = 250;
+var LOOK_MS = 2e3;
+var RETRY_MS4 = 5e3;
+var SAY_MAX = 200;
+var nobody2 = () => ({ friends: /* @__PURE__ */ new Map(), asks: /* @__PURE__ */ new Map(), asked: /* @__PURE__ */ new Map(), blocked: /* @__PURE__ */ new Map(), listed: true });
+function createFriends({ world: world2, rows: rows5, log: log2, scale, graceMs = GRACE_MS3 }) {
+  const books3 = /* @__PURE__ */ new Map(), bookOf4 = /* @__PURE__ */ new WeakMap();
+  const asks = /* @__PURE__ */ new Map();
+  const secret = randomBytes3(32), startedAt = performance9.now();
+  let closed2 = false, nextTend = 0, nextLook = 0;
+  const push4 = (b2, msg) => {
+    for (const p of b2.players) p.outbox.push(msg);
+  };
+  const line6 = (b2, text4) => push4(b2, { t: "chat", from: "", text: text4, ch: "system" });
+  const word2 = (p, ok, text4) => {
+    p.outbox.push({ t: "friendWord", ok, text: text4 });
+  };
+  const handle = (me, other) => createHmac("sha256", secret).update(`${me} ${other}`).digest("hex").slice(0, 16);
+  const country = (p) => {
+    const zone2 = world2.zones.get(p.zoneKey)?.def, land3 = zone2?.id === "continent" ? regionAt(trueX(p.move.x), p.move.z) : null;
+    return land3 ? REGIONS[land3].name : zone2?.name ?? "on the way";
+  };
+  const place7 = (p) => {
+    const x = trueX(p.move.x), z2 = p.move.z, spot5 = placeAt(p.zoneId, x, z2), node4 = p.zoneId === "frontier" ? nodeAt(x, z2) : null;
+    const name4 = spot5 ? PLACES4[spot5].name : node4 ? NODES[node4].name : null, land3 = country(p);
+    return name4 && name4 !== land3 ? `${name4}, ${land3}` : land3;
+  };
+  const tell9 = (b2) => {
+    if (!b2.loaded || b2.players.length === 0) return;
+    const known8 = (faces) => [...faces].map(([id5, f]) => ({ who: handle(b2.account, id5), name: f.name, classId: f.classId, level: f.level }));
+    const friends = [...b2.rel.friends].map(([id5, f]) => {
+      const o = books3.get(id5), p = o?.loaded ? o.shown : null;
+      return { seen: p ? null : f.seen, wire: { who: handle(b2.account, id5), name: p?.name ?? f.name, classId: p?.classId ?? f.classId, level: p?.level ?? f.level, at: p ? place7(p) : null } };
+    });
+    const rest2 = { asks: known8(b2.rel.asks), asked: known8(b2.rel.asked), blocked: known8(b2.rel.blocked), listed: b2.rel.listed, kept: rows5 !== null };
+    const now = JSON.stringify([friends, rest2]);
+    if (now === b2.told) return;
+    b2.told = now;
+    push4(b2, { t: "friends", friends: friends.map(({ wire, seen: seen2 }) => ({ ...wire, gone: seen2 === null ? null : Math.max(0, Math.round((Date.now() - seen2) / 1e3)) })), ...rest2 });
+  };
+  const crowd2 = () => [...books3.values()].filter((b2) => b2.loaded && b2.rel.listed && b2.players.length > 0).map((b2) => ({ b: b2, p: b2.shown, at: country(b2.shown) })).sort((x, y) => x.p.name < y.p.name ? -1 : 1);
+  const tellAround = (b2, all7) => {
+    if (!b2.loaded || b2.players.length === 0) return;
+    const { friends, asked: asked2, asks: asking, blocked } = b2.rel;
+    const is = (id5, name4) => friends.has(id5) ? "friend" : blocked.get(id5)?.name === name4 ? "blocked" : asking.get(id5)?.name === name4 ? "asks" : asked2.get(id5)?.name === name4 ? "asked" : null;
+    const people2 = all7.filter((o) => o.b !== b2).map(({ b: o, p, at: at12 }) => ({ name: p.name, classId: p.classId, level: p.level, at: at12, is: is(o.account, p.name) }));
+    const now = JSON.stringify(people2);
+    if (now === b2.toldAround) return;
+    b2.toldAround = now;
+    push4(b2, { t: "around", people: people2 });
+  };
+  const tellFriendsOf = (b2, text4) => {
+    for (const id5 of b2.rel.friends.keys()) {
+      const o = books3.get(id5);
+      if (!o) continue;
+      if (text4) line6(o, text4);
+      tell9(o);
+    }
+  };
+  const trouble = (err) => {
+    if (!closed2 && !(err instanceof DatabaseUnavailable)) log2(`friends: ${err instanceof Error ? err.stack : String(err)}`);
+  };
+  const read = async (b2) => {
+    if (!b2 || !rows5) return;
+    const turn3 = ++b2.turn;
+    try {
+      const rel = await rows5.load(b2.account);
+      if (turn3 !== b2.turn || closed2) return;
+      b2.rel = rel;
+      b2.loaded = true;
+      b2.again = 0;
+    } catch (err) {
+      if (turn3 === b2.turn) b2.again = performance9.now() + RETRY_MS4;
+      return trouble(err);
+    }
+    if (b2.look === "world") tellAround(b2, crowd2());
+    tell9(b2);
+    if (b2.announced) return;
+    b2.announced = true;
+    tellFriendsOf(b2, b2.quiet ? null : `${b2.shown.name} has come on.`);
+  };
+  const enter = (p, account, away3) => {
+    if (closed2) return;
+    const key13 = account ?? `#${p.id}`;
+    let b2 = books3.get(key13);
+    if (!b2) {
+      const up = (performance9.now() - startedAt) / 1e3;
+      books3.set(key13, b2 = {
+        account: key13,
+        players: [],
+        shown: p,
+        goneAt: 0,
+        rel: nobody2(),
+        loaded: rows5 === null,
+        announced: rows5 === null,
+        quiet: away3 !== null && away3 > up && away3 < RENEWED_S,
+        look: null,
+        wrote: /* @__PURE__ */ new Set(),
+        told: "",
+        toldAround: "",
+        turn: 0,
+        again: 0,
+        tail: Promise.resolve()
+      });
+    }
+    b2.players = [...b2.players.filter((x) => x !== p), p];
+    b2.shown = p;
+    b2.goneAt = 0;
+    b2.told = "";
+    b2.toldAround = "";
+    b2.look = null;
+    bookOf4.set(p, b2);
+    if (rows5) void read(b2);
+    else tell9(b2);
+    if (b2.announced) tellFriendsOf(b2, null);
+  };
+  const leave2 = (p) => {
+    const b2 = bookOf4.get(p);
+    if (!b2 || closed2 || !b2.players.includes(p)) return;
+    b2.players = b2.players.filter((x) => x !== p);
+    if (b2.players.length > 0) {
+      b2.shown = b2.players.at(-1);
+      return tellFriendsOf(b2, null);
+    }
+    b2.look = null;
+    b2.goneAt = performance9.now();
+    if (!rows5) books3.delete(b2.account);
+  };
+  const gone3 = (b2) => {
+    books3.delete(b2.account);
+    const { name: name4, classId: classId2, level: level4, characterId } = b2.shown;
+    for (const id5 of b2.rel.friends.keys()) books3.get(id5)?.rel.friends.set(b2.account, { character: characterId, name: name4, classId: classId2, level: level4, seen: Date.now() });
+    rows5?.gone(b2.account).catch(trouble);
+    tellFriendsOf(b2, `${name4} has gone.`);
+  };
+  const reaches = (b2, o) => o.loaded && (o === b2 || o.rel.listed || b2.rel.friends.has(o.account) || o.wrote.has(b2.account) || o.players.some((p) => p.party !== null && b2.players.some((x) => x.party === p.party)));
+  const people = function* (b2) {
+    for (const o of books3.values()) if (reaches(b2, o)) for (const p of o.players) yield [p, o];
+  };
+  const called2 = (b2, name4) => {
+    const key13 = nameKey(name4);
+    for (const x of people(b2)) if (nameKey(x[0].name) === key13) return x;
+    return null;
+  };
+  const notHere = (name4) => `Nobody called ${name4} is here at the moment.`;
+  world2.parties.manner = (p, other, byName) => {
+    const b2 = bookOf4.get(p), o = bookOf4.get(other);
+    if (!b2 || !o) return null;
+    return !o.loaded ? "away" : byName && !reaches(b2, o) ? "away" : o.rel.blocked.has(b2.account) ? "mute" : null;
+  };
+  const whisper = (p, to2, raw) => {
+    const b2 = bookOf4.get(p), said = spoken(raw);
+    if (!b2 || !said) return;
+    let who4 = to2 === null ? null : called2(b2, to2), text4 = said;
+    if (to2 === null) for (const x of people(b2)) {
+      const n2 = x[0].name.length;
+      if ((!who4 || n2 > who4[0].name.length) && nameKey(said.slice(0, n2)) === nameKey(x[0].name) && !/\S/.test(said[n2] ?? "")) {
+        who4 = x;
+        text4 = said.slice(n2).trim();
+      }
+    }
+    if (!who4) return word2(p, false, notHere(to2 ?? said.split(" ")[0].slice(0, 32)));
+    const [other, o] = who4;
+    if (other === p) return word2(p, false, "You are talking to yourself.");
+    if (!text4) return word2(p, false, `What do you want to say to ${other.name}?`);
+    if (b2.rel.blocked.has(o.account)) return word2(p, false, `You have blocked ${other.name}.`);
+    text4 = text4.slice(0, SAY_MAX);
+    b2.wrote.add(o.account);
+    p.outbox.push({ t: "whisper", name: other.name, text: text4, out: true });
+    if (!o.rel.blocked.has(b2.account)) other.outbox.push({ t: "whisper", name: p.name, text: text4, out: false });
+  };
+  const askLimit = (account) => {
+    const now = performance9.now(), span2 = ASKS_MINUTES * 6e4, had = (asks.get(account) ?? []).filter((t3) => now - t3 < span2);
+    if (asks.size > 1e3) {
+      for (const [k, l] of asks) if (now - l.at(-1) >= span2) asks.delete(k);
+    }
+    if (had.length >= ASKS_MAX * scale) return Math.ceil((had[0] + span2 - now) / 6e4);
+    asks.set(account, [...had, now]);
+    return 0;
+  };
+  const byHandle = (b2, who4) => {
+    for (const l of [b2.rel.friends, b2.rel.asks, b2.rel.asked, b2.rel.blocked]) for (const x of l) if (handle(b2.account, x[0]) === who4) return x;
+    return null;
+  };
+  const ask2 = async (b2, p, r, name4) => {
+    const wait = askLimit(b2.account);
+    if (wait > 0) return word2(p, false, `You have asked for a lot of people just now. Try again in ${wait === 1 ? "a minute" : `${wait} minutes`}.`);
+    const other = await r.find(name4);
+    if (!other) return word2(p, false, `Nobody goes by the name of ${spoken(name4)}.`);
+    if (other.account === b2.account) return word2(p, false, "That is you.");
+    const how = await r.ask({ account: b2.account, character: p.characterId }, other), o = books3.get(other.account);
+    if (how === "asked" || how === "friends") await Promise.all([read(b2), read(o)]);
+    if (how === "friends" && o) line6(o, `${p.name} is your friend now.`);
+    word2(p, how === "asked" || how === "friends", {
+      asked: `You have asked ${other.name} to be your friend.`,
+      again: `You have asked ${other.name} already. There is no answer yet.`,
+      friends: `You and ${other.name} are friends now.`,
+      already: `${other.name} is your friend already.`,
+      blocked: `You have blocked ${other.name}. Take that back first.`,
+      full: `Your list holds ${FRIENDS_MAX} friends, and it is full.`,
+      many: "Too many people still owe you an answer. Take back a few of your requests first."
+    }[how]);
+  };
+  const act5 = async (b2, p, r, cmd3) => {
+    if (cmd3.k === "ask") return ask2(b2, p, r, cmd3.name);
+    const here7 = cmd3.k === "block" && cmd3.name !== void 0 ? called2(b2, cmd3.name) : null;
+    const found4 = here7 ? [here7[1].account, { name: here7[0].name, character: here7[0].characterId }] : cmd3.who !== void 0 ? byHandle(b2, cmd3.who) : null;
+    if (!found4) {
+      await read(b2);
+      return word2(p, false, cmd3.k === "block" && cmd3.name !== void 0 ? notHere(spoken(cmd3.name)) : "That is no longer on your list.");
+    }
+    const [other, { name: name4, character }] = found4, o = books3.get(other);
+    if (other === b2.account) return word2(p, false, "That is you.");
+    let ok = true, text4 = "";
+    switch (cmd3.k) {
+      case "accept": {
+        const how = await r.accept(b2.account, other);
+        ok = how === "friends";
+        text4 = { friends: `You and ${name4} are friends now.`, gone: `${name4} has taken that back.`, full: `Your list holds ${FRIENDS_MAX} friends, and it is full.`, theirs: `The list of ${name4} is full.` }[how];
+        if (ok && o) line6(o, `${p.name} is your friend now.`);
+        break;
+      }
+      case "refuse":
+        await r.forget(other, b2.account);
+        text4 = `You have refused ${name4}, who is not told.`;
+        break;
+      case "withdraw":
+        await r.forget(b2.account, other);
+        text4 = `You have taken back what you asked of ${name4}.`;
+        break;
+      case "remove":
+        await r.part(b2.account, other);
+        text4 = `${name4} is off your list, and you are off theirs.`;
+        break;
+      case "block":
+        ok = await r.block(b2.account, other, character) === "blocked";
+        text4 = ok ? `Nothing from ${name4} reaches you any more. They are not told.` : "You have blocked as many people as one can.";
+        break;
+      case "unblock":
+        await r.unblock(b2.account, other);
+        text4 = `${name4} can reach you again.`;
+        break;
+    }
+    await Promise.all([read(b2), read(o)]);
+    word2(p, ok, text4);
+  };
+  const command4 = (p, cmd3) => {
+    const b2 = bookOf4.get(p);
+    if (!b2) return;
+    if (cmd3.k === "look") {
+      b2.look = cmd3.at;
+      b2.toldAround = "";
+      if (cmd3.at === "world") tellAround(b2, crowd2());
+      else if (cmd3.at) tell9(b2);
+      return;
+    }
+    if (!rows5 && cmd3.k !== "listed") return word2(p, false, "Nothing is kept in this world, and friends are not either.");
+    b2.tail = b2.tail.then(async () => {
+      if (cmd3.k !== "listed") return act5(b2, p, rows5, cmd3);
+      await rows5?.setListed(b2.account, cmd3.on);
+      b2.rel.listed = cmd3.on;
+      tell9(b2);
+    }).catch((err) => {
+      trouble(err);
+      word2(p, false, "That did not work just now. Try again in a moment.");
+    });
+  };
+  return {
+    enter,
+    leave: leave2,
+    command: command4,
+    whisper,
+    tend() {
+      const now = performance9.now();
+      if (now < nextTend) return;
+      nextTend = now + TEND_MS;
+      for (const b2 of [...books3.values()]) {
+        if (b2.goneAt > 0 && now - b2.goneAt >= graceMs) gone3(b2);
+        else if (b2.again > 0 && now >= b2.again) {
+          b2.again = 0;
+          void read(b2);
+        }
+      }
+      if (now < nextLook) return;
+      nextLook = now + LOOK_MS;
+      let all7 = null;
+      for (const b2 of books3.values()) if (b2.look === "friends") tell9(b2);
+      else if (b2.look === "world") tellAround(b2, all7 ??= crowd2());
+    },
+    close() {
+      closed2 = true;
+      books3.clear();
+    }
+  };
 }
 
 // packages/server/src/world/crafts/dev.ts
@@ -117345,7 +117873,7 @@ function runTownCommand(world2, p, cmd3) {
   const { do: what, n: n2 } = cmd3;
   if (what === "found") {
     if (p.zoneId !== "continent") return no3("Go to the continent first.");
-    const { x, z: z2 } = p.move, name3 = nameFor(`dev${w.all.size}`, regionAt(x, z2) ?? "hollowdown", takenNames(w)), t4 = addTown(w, { x, z: z2, yaw: p.move.yaw, name: name3, founder: { id: idOf(p), name: p.name } });
+    const { x, z: z2 } = p.move, name4 = nameFor(`dev${w.all.size}`, regionAt(x, z2) ?? "hollowdown", takenNames(w)), t4 = addTown(w, { x, z: z2, yaw: p.move.yaw, name: name4, founder: { id: idOf(p), name: p.name } });
     forceStage(w, t4, stageOf3(n2 ?? 2));
     raiseNow(w, t4);
     return { ok: true, text: `Founded ${describe4(t4)}` };
@@ -117765,12 +118293,14 @@ var HANDLERS = {
   respec: act4,
   bar: act4,
   chat: ({ world: world2, player, broadcastChat }, msg) => {
-    const text4 = msg.text.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, "").trim();
+    const text4 = spoken(msg.text);
     if (!text4) return;
     broadcastChat(player.name, text4);
     emitAt(zoneOf(world2, player), { e: "say", id: player.id, text: text4 }, player.move.x, player.move.z);
   },
   party: ({ world: world2, player }, msg) => partyCommand(world2, player, msg.cmd),
+  friend: ({ friends, player }, msg) => friends.command(player, msg.cmd),
+  whisper: ({ friends, player }, msg) => friends.whisper(player, msg.to, msg.text),
   dev: ({ world: world2, player, now, devCommands }, msg) => {
     if (devCommands && msg.cmd.k === "fly") queueAction(player.control, { t: "fly", on: msg.cmd.on ?? null, seq: Math.min(msg.cmd.seq ?? 0, player.control.receivedSeq) }, now);
     else if (devCommands) runDevCommand(world2, player, msg.cmd);
@@ -117791,7 +118321,7 @@ function applyIntent(ctx, msg) {
 }
 
 // packages/server/src/net/latency.ts
-import { performance as performance9 } from "node:perf_hooks";
+import { performance as performance10 } from "node:perf_hooks";
 var immediate = { push: (deliver2) => deliver2(), clear: () => {
 } };
 function createDelayLine(delayMs, jitterMs) {
@@ -117801,15 +118331,15 @@ function createDelayLine(delayMs, jitterMs) {
   let lastDue = 0;
   const flush = () => {
     timer = void 0;
-    const now = performance9.now();
+    const now = performance10.now();
     while (queue2.length > 0 && queue2[0].due <= now + 0.5) queue2.shift().deliver();
-    if (queue2.length > 0) timer = setTimeout(flush, Math.max(1, queue2[0].due - performance9.now()));
+    if (queue2.length > 0) timer = setTimeout(flush, Math.max(1, queue2[0].due - performance10.now()));
   };
   return {
     push(deliver2) {
-      lastDue = Math.max(lastDue, performance9.now() + delayMs + Math.random() * jitterMs);
+      lastDue = Math.max(lastDue, performance10.now() + delayMs + Math.random() * jitterMs);
       queue2.push({ due: lastDue, deliver: deliver2 });
-      timer ??= setTimeout(flush, Math.max(1, lastDue - performance9.now()));
+      timer ??= setTimeout(flush, Math.max(1, lastDue - performance10.now()));
     },
     clear() {
       clearTimeout(timer);
@@ -118068,6 +118598,7 @@ function createGateway(http, world2, opts) {
   const online2 = /* @__PURE__ */ new Map();
   const { persistence } = opts;
   let closing = false;
+  const friends = createFriends({ world: world2, rows: persistence?.friends ?? null, log: opts.log, scale: opts.rateLimitScale, graceMs: opts.friendGraceMs });
   const lingering = /* @__PURE__ */ new Map();
   const lingerMs = opts.lingerMs ?? LINGER_MS, joins2 = createRateLimiter(JOINS, opts.rateLimitScale);
   const refusal = (path3, address) => {
@@ -118107,10 +118638,11 @@ Connection: close\r
     if (!s.joined) return;
     const { player } = s.joined, { characterId: id5 } = player, zone2 = zoneOf(world2, player);
     s.joined = null;
+    friends.leave(player);
     if (id5 !== null) online2.delete(id5);
     if (now || closing || id5 === null || !hasUnfinished(zone2, player)) return depart(player);
     abandonPlayer(zone2, player);
-    lingering.set(id5, { player, until: performance10.now() + lingerMs });
+    lingering.set(id5, { player, until: performance11.now() + lingerMs });
     opts.log(`${player.name} lost the connection in the middle of something`);
   };
   const depart = (player) => {
@@ -118157,7 +118689,7 @@ Connection: close\r
       t: "welcome",
       id: player.id,
       zone: zone2.def.id,
-      time: performance10.now(),
+      time: performance11.now(),
       wall: wallClock.now(),
       tick: zone2.tick,
       self: player.self,
@@ -118172,6 +118704,7 @@ Connection: close\r
     if (player.seen.length > 0) send7(s, { t: "places", seen: [...player.seen] });
     tellPieces(zone2, player);
     tellScenes(zone2, player);
+    friends.enter(player, s.account, s.away);
     opts.log(`${player.name} ${how} as ${player.classId}`);
   };
   const join3 = (s, msg) => {
@@ -118192,10 +118725,13 @@ Connection: close\r
   };
   const joinSaved = async (s, p, token, id5) => {
     if (closing || !p.db.up) return kick(s, "unavailable", UNAVAILABLE);
-    const who3 = await p.accounts.authenticate(token);
-    if (!who3) return kick(s, "unauthorized", "Please log in again.");
-    s.login = who3.session;
-    if (!id5 || !await p.characters.find(who3.accountId, id5)) return kick(s, "not_found", "That character does not exist.");
+    const who4 = await p.accounts.authenticate(token);
+    if (!who4) return kick(s, "unauthorized", "Please log in again.");
+    s.login = who4.session;
+    const own4 = id5 ? await p.characters.find(who4.accountId, id5) : null;
+    if (!id5 || !own4) return kick(s, "not_found", "That character does not exist.");
+    s.account = who4.accountId;
+    s.away = own4.away;
     const wait = joins2.take(id5);
     if (wait > 0) return kick(s, "unavailable", `This character has come and gone too often. Try again in ${wait} seconds.`);
     await p.exclusive(id5, async () => {
@@ -118218,7 +118754,7 @@ Connection: close\r
         return enter(s, zone3, player2, "came back");
       }
       await p.saver.settled(id5);
-      const saved = await p.characters.open(who3.accountId, id5);
+      const saved = await p.characters.open(who4.accountId, id5);
       if (!saved) return kick(s, "not_found", "That character does not exist.");
       if (s.closed) return;
       if (closing) return kick(s, "unavailable", UNAVAILABLE);
@@ -118227,9 +118763,9 @@ Connection: close\r
       enter(s, zone2, player, "joined");
     });
   };
-  const evict = (who3, code, message2) => {
-    for (const s of sessions) if ("session" in who3 ? s.login === who3.session : s.joined?.player.characterId === who3.characterId) kick(s, code, message2, "characterId" in who3);
-    const absent = "characterId" in who3 ? lingering.get(who3.characterId) : void 0;
+  const evict = (who4, code, message2) => {
+    for (const s of sessions) if ("session" in who4 ? s.login === who4.session : s.joined?.player.characterId === who4.characterId) kick(s, code, message2, "characterId" in who4);
+    const absent = "characterId" in who4 ? lingering.get(who4.characterId) : void 0;
     if (absent) depart(absent.player);
   };
   if (persistence) {
@@ -118241,7 +118777,7 @@ Connection: close\r
   }
   const onFrame = (s, data, isBinary) => {
     if (s.closed) return;
-    const now = performance10.now();
+    const now = performance11.now();
     const verdict = s.validator.check(data, isBinary, now);
     if (!verdict.ok) {
       if (verdict.kick) return kick(s, "kicked", "Too many invalid messages.");
@@ -118252,18 +118788,18 @@ Connection: close\r
       return;
     }
     const msg = verdict.msg;
-    if (msg.t === "ping") return send7(s, { t: "pong", c: msg.c, s: performance10.now() });
+    if (msg.t === "ping") return send7(s, { t: "pong", c: msg.c, s: performance11.now() });
     if (msg.t === "join") return join3(s, msg);
     if (!s.joined) return;
     try {
-      applyIntent({ world: world2, player: s.joined.player, now, devCommands: opts.devCommands, broadcastChat }, msg);
+      applyIntent({ world: world2, player: s.joined.player, now, devCommands: opts.devCommands, broadcastChat, friends }, msg);
     } catch (err) {
       putOut(s, `handling ${msg.t}`, err);
     }
   };
   let faultLogs = 0, faultsSince = 0;
   const logFault = (f) => {
-    const now = performance10.now();
+    const now = performance11.now();
     if (now - faultsSince > FAULT_LOG_EVERY_MS) {
       faultsSince = now;
       faultLogs = 0;
@@ -118296,12 +118832,14 @@ Connection: close\r
       address,
       inbound: createDelayLine(half, opts.simJitterMs),
       outbound: createDelayLine(half, opts.simJitterMs),
-      validator: createValidator(performance10.now()),
+      validator: createValidator(performance11.now()),
       joined: null,
       login: null,
+      account: null,
+      away: null,
       joining: false,
       closed: false,
-      lastPongAt: performance10.now(),
+      lastPongAt: performance11.now(),
       rttMs: 0,
       scoldedAt: -Infinity,
       joinTimer: setTimeout(() => kick(s, "join_timeout", "No join message received."), JOIN_TIMEOUT_MS)
@@ -118323,13 +118861,13 @@ Connection: close\r
   };
   const probe = (s) => {
     const sentAt = Buffer.allocUnsafe(8);
-    sentAt.writeDoubleBE(performance10.now());
+    sentAt.writeDoubleBE(performance11.now());
     s.outbound.push(() => {
       if (s.ws.readyState === s.ws.OPEN) s.ws.ping(sentAt);
     });
   };
   const onPong = (s, data) => {
-    const now = performance10.now();
+    const now = performance11.now();
     s.lastPongAt = now;
     if (data.length !== 8) return;
     const rtt = now - data.readDoubleBE();
@@ -118338,7 +118876,7 @@ Connection: close\r
     if (s.joined) s.joined.player.oneWayMs = s.rttMs / 2;
   };
   const heartbeat = setInterval(() => {
-    const now = performance10.now();
+    const now = performance11.now();
     for (const s of sessions) {
       if (now - s.lastPongAt > DEAD_AFTER_MS) s.ws.terminate();
       else probe(s);
@@ -118365,7 +118903,8 @@ Connection: close\r
   return {
     flushTick() {
       clearFaults();
-      const at12 = performance10.now();
+      friends.tend();
+      const at12 = performance11.now();
       for (const { player, until } of [...lingering.values()]) {
         player.outbox.length = 0;
         if (at12 >= until || !hasUnfinished(zoneOf(world2, player), player)) depart(player);
@@ -118391,6 +118930,7 @@ Connection: close\r
     evict,
     async close() {
       closing = true;
+      friends.close();
       clearInterval(heartbeat);
       http.off("upgrade", onUpgrade);
       for (const s of sessions) {
@@ -118410,7 +118950,7 @@ Connection: close\r
 }
 
 // packages/server/src/sim/loop.ts
-import { performance as performance11 } from "node:perf_hooks";
+import { performance as performance12 } from "node:perf_hooks";
 var SPIN_MS = process.platform === "win32" ? 16 : 1.6;
 var MAX_CATCH_UP = 4;
 var WINDOW = 1200;
@@ -118421,13 +118961,13 @@ function createLoop(tick, onError) {
   let late = 0;
   const schedule = () => {
     if (!running) return;
-    const wait = nextAt - performance11.now();
+    const wait = nextAt - performance12.now();
     if (wait > SPIN_MS) timer = setTimeout(schedule, Math.max(1, Math.floor(wait - SPIN_MS)));
     else if (wait > 0) immediate2 = setImmediate(schedule);
     else run3();
   };
   const run3 = () => {
-    const start = performance11.now();
+    const start = performance12.now();
     if (lastTickAt > 0) intervals.push(start - lastTickAt);
     lastTickAt = start;
     const at12 = nextAt;
@@ -118437,14 +118977,14 @@ function createLoop(tick, onError) {
     } catch (err) {
       onError(err);
     }
-    durations.push(performance11.now() - start);
-    if (performance11.now() < nextAt) {
+    durations.push(performance12.now() - start);
+    if (performance12.now() < nextAt) {
       late = 0;
       schedule();
       return;
     }
     if (++late >= MAX_CATCH_UP) {
-      const behind3 = Math.floor((performance11.now() - nextAt) / TICK_MS);
+      const behind3 = Math.floor((performance12.now() - nextAt) / TICK_MS);
       if (behind3 > 0) {
         skipped += behind3;
         nextAt += behind3 * TICK_MS;
@@ -118459,7 +118999,7 @@ function createLoop(tick, onError) {
     start() {
       if (running) return;
       running = true;
-      nextAt = performance11.now() + TICK_MS;
+      nextAt = performance12.now() + TICK_MS;
       schedule();
     },
     stop() {
@@ -118498,8 +119038,25 @@ function createSamples(size) {
   };
 }
 
+// packages/server/src/world/whereabouts.ts
+function whereabouts(world2, characterId) {
+  for (const zone2 of world2.zones.values()) for (const p of zone2.players.values()) {
+    if (p.characterId !== characterId) continue;
+    const { id: id5, name: name4 } = zone2.def, x = trueX(p.move.x), z2 = p.move.z;
+    const land3 = id5 === "continent" ? regionAt(x, z2) : null, node4 = id5 === "frontier" ? nodeAt(x, z2) : null, spot5 = placeAt(id5, x, z2);
+    const region4 = land3 ? REGIONS[land3].name : null, place7 = node4 ? NODES[node4].name : spot5 ? PLACES4[spot5].name : null, at12 = { x: Math.round(x), z: Math.round(z2) };
+    return {
+      level: p.level,
+      classId: p.classId,
+      at: { zone: id5, region: region4, place: place7, ...at12, ping: Math.round(p.oneWayMs * 2) },
+      where: `${[name4, region4, place7].filter((s, i, all7) => s && all7.indexOf(s) === i).join(", ")}, at ${at12.x} / ${at12.z}`
+    };
+  }
+  return null;
+}
+
 // packages/server/src/world/aldermark/planter.ts
-import { performance as performance12 } from "node:perf_hooks";
+import { performance as performance13 } from "node:perf_hooks";
 import { Worker } from "node:worker_threads";
 var PATIENCE_MS5 = 6e3;
 var AT_ONCE = 4;
@@ -118551,7 +119108,7 @@ function startPlanter(log2) {
   };
   hirePlanter((cx, cz) => {
     if (broken2) return false;
-    const key13 = keyOf11(cx, cz), now = performance12.now(), known8 = jobs.get(key13);
+    const key13 = keyOf11(cx, cz), now = performance13.now(), known8 = jobs.get(key13);
     if (known8) return now - known8.at < PATIENCE_MS5;
     const j8 = { cx, cz, at: now };
     jobs.set(key13, j8);
@@ -118630,7 +119187,7 @@ async function startServer(opts = {}) {
   };
   assertRunnable(config2);
   const log2 = opts.log ?? ((line6) => console.log(`[server] ${line6}`));
-  const startedAt = performance13.now();
+  const startedAt = performance14.now();
   const persistence = config2.ephemeral ? null : await openPersistence({ databaseUrl: config2.databaseUrl, autoMigrate: config2.autoMigrate, giveUpMs: config2.dbDownLimitMs, saveEveryMs: opts.saveEveryMs, flushCountersMs: opts.flushCountersMs, log: log2 });
   let closing;
   const zones = opts.zones ?? [SANDBOX, FRONTIER, BRIARVALE, CONTINENT];
@@ -118666,7 +119223,7 @@ async function startServer(opts = {}) {
     if (config2.staticDir && await serveStatic(config2.staticDir, req, res, url2.pathname)) return;
     throw new ApiError("not_found", "There is nothing here.");
   };
-  const gateway = createGateway(http, world2, { ...config2, persistence, log: log2, lingerMs: opts.lingerMs });
+  const gateway = createGateway(http, world2, { ...config2, persistence, log: log2, lingerMs: opts.lingerMs, friendGraceMs: opts.friendGraceMs });
   const { everyDays, openAiKey: key13, openAiModel: model, openAiBaseUrl: baseUrl } = config2.dm;
   const dm = persistence && world2.living ? createDungeonMaster({ world: world2.living, persistence, providers: [createOpenAiProvider({ key: key13, model, baseUrl }), createMockProvider()], everyDays, log: log2 }) : null;
   addApiRoutes(router, {
@@ -118677,10 +119234,13 @@ async function startServer(opts = {}) {
     rateLimitScale: config2.rateLimitScale,
     startZone: world2.startZone.def.id,
     accepting: () => closing === void 0,
-    evict: (who3, code, message2) => {
-      gateway.evict(who3, code, message2);
+    whereabouts: (id5) => whereabouts(world2, id5),
+    // Without the name every other line begins with: these begin with a mark of their own, and no other line does.
+    told: opts.log ?? ((line6) => console.log(line6)),
+    evict: (who4, code, message2) => {
+      gateway.evict(who4, code, message2);
       const towns3 = world2.zones.get("continent")?.towns;
-      if (towns3 && "characterId" in who3 && code === "not_found") forgetCharacter(towns3, who3.characterId);
+      if (towns3 && "characterId" in who4 && code === "not_found") forgetCharacter(towns3, who4.characterId);
     }
   });
   const giveUpOnWorld = (err) => {
@@ -118694,7 +119254,7 @@ async function startServer(opts = {}) {
     (now) => {
       let failed = null;
       try {
-        tickWorld(world2, now, Math.max(0, performance13.now() - now));
+        tickWorld(world2, now, Math.max(0, performance14.now() - now));
       } catch (err) {
         failed = err;
       }
@@ -118711,9 +119271,9 @@ async function startServer(opts = {}) {
       lastFailedTick = world2.tick;
       errorsSinceLog++;
       if (failedInARow === GIVE_UP_AFTER_TICKS) giveUpOnWorld(err);
-      if (performance13.now() - lastErrorLog < ERROR_LOG_EVERY_MS) return;
+      if (performance14.now() - lastErrorLog < ERROR_LOG_EVERY_MS) return;
       log2(`tick ${world2.tick} failed (${errorsSinceLog}x): ${tell8(err)}`);
-      lastErrorLog = performance13.now();
+      lastErrorLog = performance14.now();
       errorsSinceLog = 0;
     }
   );
@@ -118721,7 +119281,7 @@ async function startServer(opts = {}) {
   const health = () => {
     const d = loop.duration(), i = loop.interval();
     const db = persistence ? persistence.db.up : null;
-    const ok = db !== false && loop.running && performance13.now() - loop.lastTickAt < 1e3 && (lastFailedTick < 0 || world2.tick - lastFailedTick > 100);
+    const ok = db !== false && loop.running && performance14.now() - loop.lastTickAt < 1e3 && (lastFailedTick < 0 || world2.tick - lastFailedTick > 100);
     return {
       ok,
       db,
@@ -118730,7 +119290,7 @@ async function startServer(opts = {}) {
       players: playerCount(world2),
       tickMs: { mean: r(d.mean), p95: r(d.p95), max: r(d.max) },
       interval: { mean: r(i.mean), p95: r(i.p95), max: r(i.max) },
-      uptime: r((performance13.now() - startedAt) / 1e3)
+      uptime: r((performance14.now() - startedAt) / 1e3)
     };
   };
   router.add("GET", "/api/health", ({ res }) => {
@@ -118828,7 +119388,7 @@ async function main() {
   const config2 = loadConfig(process.env, process.argv.slice(2));
   if (config2.ephemeral) console.warn(BANNER);
   const madeUp = !config2.adminToken && !config2.production && !config2.ephemeral;
-  if (madeUp) config2.adminToken = randomBytes3(24).toString("base64url");
+  if (madeUp) config2.adminToken = randomBytes4(24).toString("base64url");
   const server = await startServer({
     ...config2,
     // Everything that could be done has been done by now. A supervisor should see a failure.

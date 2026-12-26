@@ -1,4 +1,4 @@
-import{Er as e,Gi as t,_r as n,aa as r,fi as i,oa as a,sa as o,vi as s}from"./index-FXE5gLpN.js";var c={uLampAt:{value:Array.from({length:6},()=>new o(0,-100,0,1))},uLampHue:{value:Array.from({length:6},()=>new o)},uAlarm:{value:new o(0,0,0,0)}},l=`
+import{Er as e,Gi as t,_r as n,aa as r,fi as i,oa as a,sa as o,vi as s}from"./index-DSQHeQnY.js";var c={uLampAt:{value:Array.from({length:6},()=>new o(0,-100,0,1))},uLampHue:{value:Array.from({length:6},()=>new o)},uAlarm:{value:new o(0,0,0,0)}},l=`
 {
   vec4 wq = vec4( transformed, 1.0 );
   #ifdef USE_BATCHING
