@@ -23,7 +23,12 @@ describe('the houses of a town', () => {
       for (let v = 0; v < KIT[id].variants; v++) {
         // Where its walls are, at the height of a head: some models do not stand on their own middle.
         const prop = KIT[id].build(v, 0), box = [Infinity, -Infinity, Infinity, -Infinity], got = [0, 0, 0, 0]; seen++;
-        for (const { poly } of prop) for (let i = 0; i < poly.p.length; i += 3) if (poly.p[i + 1]! > 0.8 && poly.p[i + 1]! < 2.4) { box[0] = Math.min(box[0]!, poly.p[i]!); box[1] = Math.max(box[1]!, poly.p[i]!); box[2] = Math.min(box[2]!, poly.p[i + 2]!); box[3] = Math.max(box[3]!, poly.p[i + 2]!); }
+        // Cut through at the height of a face: a wall in one piece has no corner there, only edges that go past.
+        for (const { poly: { p, f } } of prop) for (let t = 0; t < f.length; t += 3) for (let e = 0; e < 3; e++) {
+          const a = f[t + e]! * 3, b = f[t + ((e + 1) % 3)]! * 3, ya = p[a + 1]! - 1.6, yb = p[b + 1]! - 1.6; if (ya * yb >= 0) continue;
+          const k = ya / (ya - yb), x = p[a]! + (p[b]! - p[a]!) * k, z = p[a + 2]! + (p[b + 2]! - p[a + 2]!) * k;
+          box[0] = Math.min(box[0]!, x); box[1] = Math.max(box[1]!, x); box[2] = Math.min(box[2]!, z); box[3] = Math.max(box[3]!, z);
+        }
         const cx = (box[0]! + box[1]!) / 2, cz = (box[2]! + box[3]!) / 2, hx = (box[1]! - box[0]!) / 2, hz = (box[3]! - box[2]!) / 2;
         // The front, the right, the back and the left, as one sees them from outside.
         for (const { poly, paint } of prop) if (paint.glow !== undefined) for (let i = 0; i < poly.p.length; i += 3) {

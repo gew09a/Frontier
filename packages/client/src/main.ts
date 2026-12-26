@@ -15,7 +15,7 @@ import { createEntryScreen, rememberCharacter, type EntryScreen } from './game/e
 import { loadSurfaces } from './render/materials/index.ts';
 import { createEntryScene, type Cast, type EntryScene } from './game/entryScene.ts';
 import { createGame, type Game } from './game/Game.ts';
-import { comingBack } from './game/looks.ts';
+import { comingBack, WORLD_NAME } from './game/looks.ts';
 import type { JoinRequest } from './game/Session.ts';
 import { readParams } from './game/params.ts';
 import { loadSettings } from './game/settings.ts';
@@ -140,7 +140,7 @@ function tellFrames(): void {
     let players = 0;
     for (const e of state.entities.values()) if (e.kind === 'player') players++;
     return {
-      card: renderer.card.slice(0, 160), browser: browserName(navigator.userAgent), width: renderer.width, height: renderer.height, dpr: window.devicePixelRatio, ratio: renderer.pixelRatio, ...renderer.bears,
+      card: renderer.card.slice(0, 160), browser: browserName(navigator.userAgent), width: renderer.width, height: renderer.height, dpr: window.devicePixelRatio, ratio: renderer.pixelRatio, ...renderer.bears, style: WORLD_NAME,
       triangles: renderer.stats.triangles, calls: renderer.stats.drawCalls, living: state.entities.size, players, seen: game.seen, zone: state.zone ?? '', place: state.town ?? state.area ?? state.currentNode ?? '', x: Math.round(me.x), z: Math.round(me.z),
     };
   }, (r) => api.frames(r));
