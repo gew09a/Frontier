@@ -1,29 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 12ms
- ✓ packages/client/test/flora.test.ts (10 tests) 2188ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1877ms
- ✓ packages/client/test/edges.test.ts (6 tests) 38014ms
-   ✓ edges (6)
-     ✓ mage at 0 ms round trip 17899ms
-     ✓ ranger at 0 ms round trip 14306ms
-     ✓ mage at 120 ms round trip 19628ms
-     ✓ ranger at 120 ms round trip 15259ms
-     ✓ mage at 200 ms round trip 20565ms
-     ✓ ranger at 200 ms round trip 15498ms
- ✓ packages/client/test/steering.test.ts (15 tests) 9ms
- ✓ packages/client/test/actors.test.ts (3 tests) 16ms
- ✓ packages/client/test/places.test.ts (5 tests) 1449ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1397ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 6ms
- ✓ packages/client/test/priming.test.ts (2 tests) 13ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 10ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3644 m up, 1535 m swum, worst correction 0.052 mm
 
- Test Files  9 passed (9)
-      Tests  75 passed (75)
-   Start at  01:58:23
-   Duration  52.84s (tests 80%, transform 12%, import 8%)
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 88009ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 76466ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 11502ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  01:57:49
+   Duration  93.43s (tests 94%, transform 3%, import 2%)
 
