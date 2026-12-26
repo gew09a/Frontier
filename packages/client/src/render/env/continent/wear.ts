@@ -32,8 +32,8 @@ interface Trace {
 const TRACES: readonly (readonly [RegExp, Trace])[] = [
   [/house|cottage|lodge|inn$|^inn|store|smithy|chapel|hall|armory|barn|byre|hut$|yurt|keep|minster|tower$/, { front: [2.6, 1.5, 1], leads: true, lee: 0.8 }],
   [/^(barn|byre|stables|tithe_barn|pig_sty|hen_house)$/, { front: [4.4, 2.8, 0.95], leads: true, lee: 0.8 }],
-  [/tent|hide_hut|free_shelter|carpet_roof/, { front: [1.9, 1.1, 0.95], camp: true, lee: 0.5 }],
-  [/^(campfire|watch_kettle|host_hearth|host_hearth_out|ember_brazier|clamp|drawn_clamp)$/, { fire: true, soot: [1.1, 1] }],
+  [/tent|hide_hut|free_shelter|carpet_roof/, { front: [2.6, 1.3, 1], round: [0.7, 0.55], camp: true, lee: 0.5 }],
+  [/^(campfire|watch_kettle|host_hearth|host_hearth_out|ember_brazier|clamp|drawn_clamp)$/, { fire: true, soot: [1.3, 1] }],
   [/^(well|pump|trough|cistern|spring_head|fountain)$/, { round: [1.8, 0.95], leads: true }],
   [/^(market|awning|produce|tithe_desk|worksite|cider_press|sluice|war_table|notice_board|host_board|ferry_post)$/, { front: [2.4, 1.6, 0.9], round: [0.7, 0.6] }],
   [/^(bench|stone_bench|tavern_table|long_table|ogre_table|spoon_table)$/, { front: [1.3, 1.1, 0.85], round: [0.35, 0.5], camp: true }],
@@ -41,14 +41,15 @@ const TRACES: readonly (readonly [RegExp, Trace])[] = [
   [/^(training_dummy|archery_butt|horse_line|dug_pit|haystack|basket_heap|osier_rack|scaffold|host_scaffold|crane|tread_crane|shear_legs|mill_wheel|resin_still|barrel_stack)$/, { round: [1.3, 0.85], camp: true }],
   [/_gate$|_arch$|^gate|^barrow_door$|^mine_entrance$|^temple_stair$|^tomb_steps$|^crypt$|^burrow_hut$|^stair_tower$|^bee_bole$/, { through: 4.5, front: [3, 1.5, 0.9], leads: true }],
   [/^(signpost|waystone|altar_stone|abbey_tomb|statue|angel_statue|abbey_saint|f_shrine|market_cross|banner|war_banner|bone_totem|stone_shepherd|ear_stone|aunt_stone|root_throne|throne_ruin)$/, { front: [1.7, 1.1, 0.75], round: [0.4, 0.45] }],
-  [/^gravestone$/, { front: [1.5, 0.4, 0.5] }],
-  [/^(ruin_wall|abbey_wall|temple_wall|tomb_wall|wall_broken|host_wall_broken|frozen_wall|abbey_front|kiln_wall)$/, { rubble: [1.9, 0.95], lee: 1 }],
-  [/^(ruin_house|broken_tower|frozen_tower|burnt_frame|chimney_stack|sunk_house|throne_ruin|colossus_head|host_bastion_cold)$/, { rubble: [2.6, 1], lee: 0.9 }],
-  [/^(rubble|abbey_pillar|abbey_arch|tomb_column|serpent_pillar|obelisk|fallen_bell|f_cairn|cut_stones|cut_face|name_wall|door_wall|temple_face)$/, { rubble: [1.5, 0.8] }],
-  [/^(old_stone|rune_stone|tor_stack|abbey_tomb|low_wall|fold_wall|crib_wall)$/, { rubble: [0.8, 0.42] }],
+  [/^gravestone$/, { front: [1.6, 0.5, 0.6] }],
+  [/^(old_stone|rune_stone|menhir)$/, { front: [2, 1.3, 0.8], round: [0.7, 0.6] }],
+  [/^(ruin_wall|abbey_wall|temple_wall|tomb_wall|wall_broken|host_wall_broken|frozen_wall|abbey_front|kiln_wall)$/, { rubble: [2.5, 1], lee: 1 }],
+  [/^(ruin_house|broken_tower|frozen_tower|burnt_frame|chimney_stack|sunk_house|throne_ruin|colossus_head|host_bastion_cold)$/, { rubble: [3.4, 1], lee: 0.9 }],
+  [/^(rubble|abbey_pillar|abbey_arch|tomb_column|serpent_pillar|obelisk|fallen_bell|f_cairn|cut_stones|cut_face|name_wall|door_wall|temple_face)$/, { rubble: [2.1, 0.9] }],
+  [/^(old_stone|rune_stone|tor_stack|abbey_tomb|low_wall|fold_wall|crib_wall)$/, { rubble: [1.1, 0.5] }],
   [/^(low_wall|fold_wall|crib_wall|stone_wall|palisade|spike_wall|host_palisade|obsidian_wall|castle_wall|quay_wall|high_hedge|hedge|fruit_wall|wind_hurdle|thorn_wall|snow_wall|peat_bank)$/, { lee: 0.75 }],
-  [/^(burnt_|host_.*_burnt|host_slag|host_pots|host_dump|host_kiln|kiln_|lava_forge|host_forge|char_ring|coal_sacks)/, { soot: [2.6, 1], lee: 0.7 }],
-  [/^(burnt_house|burnt_barn|burnt_frame)$/, { rubble: [1.8, 0.7], front: [2.2, 1.3, 0.6] }],
+  [/^(burnt_|host_.*_burnt|host_slag|host_pots|host_dump|host_kiln|kiln_|lava_forge|host_forge|char_ring|coal_sacks)/, { soot: [4, 1], lee: 0.7 }],
+  [/^(burnt_house|burnt_barn|burnt_frame)$/, { rubble: [2.4, 0.8], front: [2.6, 1.4, 0.7] }],
   [/^smithy$/, { soot: [0.9, 0.55] }],
 ];
 const NONE: Trace = {}, known = new Map<string, Trace>();
@@ -58,7 +59,8 @@ export function traceOf(kind: string): Trace {
   known.set(kind, t); return t;
 }
 /** From where the wind comes that has laid down whatever lies there: everywhere the same, a little north of west. */
-const WIND_X = 0.86, WIND_Z = 0.51;
+export const WIND = { x: 0.86, z: 0.51 } as const;
+const WIND_X = WIND.x, WIND_Z = WIND.z;
 /** How far from its door or its fire anybody looks for a road, and a tent for its fire. */
 const ROAD_M = 44, CAMP_M = 12;
 /** So near two rounds of one step more are asked. */
@@ -84,13 +86,13 @@ export function* wearOf(land: Ground, trees: TreesOf, o: WearOrder, out: WearOut
     const far = Math.max(across, along) * 1.6, i0 = Math.max(0, Math.floor((x - far - x0) / WEAR_CELL)), i1 = Math.min(WEAR_N - 1, Math.ceil((x + far - x0) / WEAR_CELL)), j0 = Math.max(0, Math.floor((z - far - z0) / WEAR_CELL)), j1 = Math.min(WEAR_N - 1, Math.ceil((z + far - z0) / WEAR_CELL)), s = dice * 6.283;
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
       const dx = x0 + (i + 0.5) * WEAR_CELL - x, dz = z0 + (j + 0.5) * WEAR_CELL - z, u = (dx * sz - dz * sx) / across, w = (dx * sx + dz * sz) / along, d2 = u * u + w * w; if (d2 > 2.5) continue;
-      const a = Math.atan2(u, w), k = v * (1 - smooth(0.2, 1.1, Math.sqrt(d2) / (1 + 0.24 * Math.sin(2 * a + s) + 0.17 * Math.sin(3 * a - s * 1.7) + 0.09 * Math.sin(5 * a + s * 2.3)))); if (k > 0.004) lay((j * WEAR_N + i) * 4 + c, k);
+      const a = Math.atan2(u, w), k = v * (1 - smooth(0.38, 1.16, Math.sqrt(d2) / (1 + 0.24 * Math.sin(2 * a + s) + 0.17 * Math.sin(3 * a - s * 1.7) + 0.09 * Math.sin(5 * a + s * 2.3)))); if (k > 0.004) lay((j * WEAR_N + i) * 4 + c, k);
     }
   };
   const stroke = (c: number, ax: number, az: number, bx: number, bz: number, half: number, va: number, vb: number): void => {
     const far = half * 1.35, dx = bx - ax, dz = bz - az, len = dx * dx + dz * dz || 1e-6, i0 = Math.max(0, Math.floor((Math.min(ax, bx) - far - x0) / WEAR_CELL)), i1 = Math.min(WEAR_N - 1, Math.ceil((Math.max(ax, bx) + far - x0) / WEAR_CELL)), j0 = Math.max(0, Math.floor((Math.min(az, bz) - far - z0) / WEAR_CELL)), j1 = Math.min(WEAR_N - 1, Math.ceil((Math.max(az, bz) + far - z0) / WEAR_CELL));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-      const x = x0 + (i + 0.5) * WEAR_CELL - ax, z = z0 + (j + 0.5) * WEAR_CELL - az, t = clamp((x * dx + z * dz) / len), ex = x - dx * t, ez = z - dz * t, k = (va + (vb - va) * t) * (1 - smooth(0.25, 1.3, Math.sqrt(ex * ex + ez * ez) / half)), q = (j * WEAR_N + i) * 4 + c;
+      const x = x0 + (i + 0.5) * WEAR_CELL - ax, z = z0 + (j + 0.5) * WEAR_CELL - az, t = clamp((x * dx + z * dz) / len), ex = x - dx * t, ez = z - dz * t, k = (va + (vb - va) * t) * (1 - smooth(0.4, 1.35, Math.sqrt(ex * ex + ez * ez) / half)), q = (j * WEAR_N + i) * 4 + c;
       // Along one way the pieces overlap at their joints: there the larger counts, not both.
       if (k * 255 > px[q]!) px[q] = k * 255;
     }
@@ -154,7 +156,10 @@ export function* wearOf(land: Ground, trees: TreesOf, o: WearOrder, out: WearOut
     if (t.front) { const [d, side, v] = t.front; place(0, x + sx * (hz + d * 0.36), z + sz * (hz + d * 0.36), sx, sz, side * 1.25, d, v * much, dice); }
     if (t.round) place(0, x, z, sx, sz, hx + t.round[0], hz + t.round[0], t.round[1] * much, dice);
     if (t.through) stroke(0, x - sx * t.through, z - sz * t.through, x + sx * t.through, z + sz * t.through, 1.7, 0.95 * much, 0.95 * much);
-    if (t.fire) { place(0, x, z, sx, sz, hx + 1.9, hz + 1.5, 1, dice); place(0, x + (dice - 0.5) * 3, z + (((dice * 7.3) % 1) - 0.5) * 3, sx, sz, hx + 1.5, hz + 2.1, 0.7, 1 - dice); }
+    if (t.fire) { place(0, x, z, sx, sz, hx + 2.6, hz + 2.1, 1, dice); place(0, x + (dice - 0.5) * 4, z + (((dice * 7.3) % 1) - 0.5) * 4, sx, sz, hx + 1.9, hz + 2.8, 0.8, 1 - dice); }
+    // Further out the grass is only trodden down, and gives up in single spots.
+    if (!q.town && (t.fire || t.front || t.round)) place(0, x + sx * hz * 0.6, z + sz * hz * 0.6, sx, sz, t.fire ? 7.5 : hx + 2.6, t.fire ? 6 : hz + 3.4, t.fire ? 0.40 : 0.26, 1 - dice);
+    if (t.rubble) place(1, x, z, sx, sz, hx + t.rubble[0] * 1.9, hz + t.rubble[0] * 1.9, 0.3 * t.rubble[1], 1 - dice);
     if (t.soot) place(2, x + WIND_X * 0.5 * t.soot[0], z + WIND_Z * 0.5 * t.soot[0], sx, sz, hx + t.soot[0], hz + t.soot[0], t.soot[1], dice);
     if (t.rubble) {
       const [r, v] = t.rubble, side = dice < 0.5 ? 1 : -1;
@@ -167,7 +172,7 @@ export function* wearOf(land: Ground, trees: TreesOf, o: WearOrder, out: WearOut
       const across = Math.abs(WIND_X * sx + WIND_Z * sz) * hx + Math.abs(WIND_X * sz - WIND_Z * sx) * hz, deep = Math.abs(WIND_X * sz - WIND_Z * sx) * hx + Math.abs(WIND_X * sx + WIND_Z * sz) * hz;
       if (across > 0.6) place(3, x + WIND_X * (deep + 0.7), z + WIND_Z * (deep + 0.7), WIND_X, WIND_Z, across * 1.05 + 0.5, 1.7 + 0.8 * dice, t.lee, dice);
     }
-    if (t.camp && !q.town) { let best: Thing | null = null, near = CAMP_M ** 2; for (const f of fires) { const d = (f.x - x) ** 2 + (f.z - z) ** 2; if (d < near) { near = d; best = f; } } if (best) { path(x + sx * (hz + 0.7), z + sz * (hz + 0.7), best.x, best.z, 0.95, 0.85, dice); led.set(q, best); } }
+    if (t.camp && !q.town) { let best: Thing | null = null, near = CAMP_M ** 2; for (const f of fires) { const d = (f.x - x) ** 2 + (f.z - z) ** 2; if (d < near) { near = d; best = f; } } if (best) { path(x + sx * (hz + 0.7), z + sz * (hz + 0.7), best.x, best.z, 1.25, 0.95, dice); led.set(q, best); } }
     if (n % 24 === 23) yield 0.25 + (0.35 * n) / all.length;
   }
   // ── And where they all go from there ──

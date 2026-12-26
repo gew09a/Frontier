@@ -29,6 +29,9 @@ const DARK: ReadonlySet<BiomeId> = new Set<BiomeId>(['gloam', 'blight', 'ashland
 const redLand = (x: number, z: number): boolean => { const r = regionAt(x, z); return r === 'wyrmspine' || r === 'sunscar'; };
 const stoneOf = (b: BiomeId, dice: number, red = false): DressKind => (DARK.has(b) ? 'blackstones' : RED.has(b) || red ? 'redstones' : b === 'glacier' ? (dice < 0.5 ? 'icechips' : 'stones') : GREEN.has(b) && dice < 0.22 ? 'mossstones' : 'stones');
 
+/** The stones of a place, whichever its country has. */
+export const stoneFor = (land: Pick<Land, 'biome'>, x: number, z: number, dice: number): DressKind => stoneOf(land.biome(x, z), dice, redLand(x, z));
+
 export function bankCell(land: Ground, cx: number, cz: number): DressProp[] {
   const out: DressProp[] = [], { flows, cells } = rowsBy(land), rows = cells.get(keyOf(cx, cz));
   if (!rows) return out;
