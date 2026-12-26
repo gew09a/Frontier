@@ -1,0 +1,34 @@
+[error] THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false
+
+Material Name: toon-continent-ground
+Material Type: MeshToonMaterial
+
+Program Info Log: Fragment shader is not compiled.
+
+FRAGMENT
+
+ERROR: 0:1355: 'lay3' : redefinition
+ERROR: 0:1355: 'bed3' : redefinition
+ERROR: 0:1355: 'wall_' : redefinition
+ERROR: 0:1360: 'held3' : redefinition
+ERROR: 0:1367: 'dust_' : redefinition
+
+  1350:     float lay3 = ( vWorld.y + dip * 0.55 + wide * 7.0 + ( drift.g - 0.5 ) * 2.4 ) * 0.215, bed3 = fract( lay3 ), dice3 = fract( sin( floor( lay3 ) * 61.3 ) * 811.7 ), shift = ( dice3 - 0.5 ) * 0.52 * wall_ * ( 1.0 - smoothstep( 1800.0, 3200.0, dist ) );
+  1351:     if ( look_ > 0.004 ) rib += look_ * ribAt( vec2( ( vWorld.z + vWorld.x * 0.3 ) * 0.026 + shift, vWorld.y * 0.009 ), blur );
+  1352:     if ( look_ < 0.996 ) rib += ( 1.0 - look_ ) * ribAt( vec2( ( vWorld.x + vWorld.z * 0.3 ) * 0.026 + shift, vWorld.y * 0.009 ), blur );
+  1353:     vec3 rock = max( vRock * ( 1.0 - 0.15 * burnt ), vec3( 0.066, 0.056, 0.054 ) * burnt ) * fine * bold * mix( 1.0, 0.56 + 0.86 * smoothstep( 0.22, 0.78, rib ), smoothstep( 0.80, 0.5, vUp.y ) ) * ( 0.8 + 0.4 * n );
+  1354:     // Ledges: every few metres a harder bed stands out, with dust and a little of what grows above lying on it and its shadow below. They run on round every corner.
+> 1355:     float lay3 = ( vWorld.y + dip * 0.55 + ( rib - 0.5 ) * 2.2 + wide * 5.0 ) * 0.235, bed3 = fract( lay3 ), wall_ = smoothstep( 0.70, 0.55, vUp.y ) * ( 1.0 - smoothstep
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+c4-flank {"calls":181,"triangles":714495,"programs":30,"geometries":252,"x":2790,"y":197,"z":-2980,"fetchMs":384,"createMs":6903,"helped":true,"settleMs":2429,"built":0,"updateMs":0.222,"slots":133,"kinds":175,"items":6296,"vertices":1125010,"near":49,"far":32,"cards":23548,"portraits":61,"home":"cinderlands"}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+c6-village {"calls":218,"triangles":868910,"spent":{"land":1165,"rivers":21,"lava":41,"bridges":5,"foliage":236,"things":210,"woods":21,"drift":12,"cloudsea":31,"streets":32,"smalls":3,"air":1},"drawn":{"land":41,"lava":16,"woods":2,"streets":19,"smalls":1,"bridges":1,"things":65,"foliage":17,"air":1,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":3080,"y":148,"z":-2330,"fetchMs":384,"createMs":6903,"helped":true,"settleMs":1064,"built":36,"updateMs":0.17,"slots":176,"kinds":245,"items":7317,"vertices":1626615,"near":55,"far":34,"cards":26341,"portraits":80,"home":"cinderlands"}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+w5-footd {"calls":176,"triangles":822577,"spent":{"land":1374,"rivers":16,"falls":1,"lava":14,"foliage":280,"things":201,"woods":9,"drift":12,"cloudsea":31,"streets":15,"smalls":3,"air":1},"drawn":{"land":56,"woods":2,"smalls":1,"things":41,"foliage":21,"rest":1,"air":1,"rivers":4,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":1530,"y":102,"z":-3250,"fetchMs":384,"createMs":6903,"helped":true,"settleMs":1865,"built":68,"updateMs":0.158,"slots":176,"kinds":308,"items":5541,"vertices":2076880,"near":50,"far":36,"cards":23715,"portraits":89,"home":"wyrmspine"}
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+[warning] WebGL: INVALID_OPERATION: useProgram: program not valid
+w4-roadn {"calls":186,"triangles":920277,"spent":{"land":1442,"rivers":21,"falls":2,"lava":14,"foliage":286,"things":173,"woods":12,"drift":12,"cloudsea":31,"finds":2,"streets":15,"air":1},"drawn":{"land":63,"woods":2,"streets":6,"smalls":1,"things":43,"foliage":17,"air":1,"rivers":3,"puffs":1,"finds":4,"cloudsea":2,"drift":3},"x":1646,"y":185,"z":-2765,"fetchMs":384,"createMs":6903,"helped":true,"settleMs":699,"built":28,"updateMs":0.135,"slots":176,"kinds":252,"items":6690,"vertices":1730400,"near":54,"far":37,"cards":24537,"portraits":89,"home":"wyrmspine"}
