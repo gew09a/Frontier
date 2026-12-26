@@ -1,2 +1,15 @@
-/tmp/w-logs/play/eld/pr_1--horse.txt:11
-/tmp/w-logs/play/eld/pr_1.txt:9
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 51389ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 46882ms
+     ✓ remembers who was killed, also while nobody is there 415ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3371ms
+
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  01:15:13
+   Duration  54.76s (tests 94%, transform 5%, import 1%)
+
