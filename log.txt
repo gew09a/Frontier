@@ -1,3 +1,15 @@
-warrior: level 45 after 30 min, 1 deaths, 24 kills, 4 quests, 61263 coins; xp discovery 4240, quest 19320, kill 12380
-warrior: level 45 after 30 min, 0 deaths, 31 kills, 4 quests, 62704 coins; xp discovery 4240, quest 19320, kill 16635
-warrior: level 45 after 30 min, 0 deaths, 30 kills, 4 quests, 67527 coins; xp discovery 4240, quest 28745, kill 13942
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/feel.test.ts (4 tests) 23109ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 22440ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 22677ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 22832ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 23106ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  01:43:44
+   Duration  25.76s (tests 90%, transform 8%, import 2%)
+
