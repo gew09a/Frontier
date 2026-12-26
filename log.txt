@@ -1,40 +1,27 @@
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 1.99s
+✓ built in 2.84s
 [build] the server: 6.8 MB in packages/server/dist
-  ok  somebody plays in a browser
-  ok  same client: the new server answers "waiting" while the old one plays
-  ok  the one on foot has just earned something
-  ok  same client: the old one ends by itself, with everything saved
-      the world was away for 0.8 s: the old one ended after 0.2 s
-  ok  same client: the player reads "The world is being renewed, back in a moment"
-  ok  same client: nobody took anything away from anybody
-  ok  the browser is back in the same world, without a new page and without a login
-  ok  the other one has what it earned in the last moment
-  ok  and stands where it was in the last picture from the old server
-      port 8963 has ended with 1, so the platform starts it again
-      port 8963 has ended with 1, so the platform starts it again
-      port 8963 has ended with 1, so the platform starts it again
-  ok  a version whose migration fails is never well, and says what is wrong
-  ok  nothing of it is in the database
-  ok  and nobody has noticed: the same server, the same connections
-  ok  the page says which client it is
-  ok  newer client: the new server answers "waiting" while the old one plays
-  ok  newer client: the old one ends by itself, with everything saved
-      the world was away for 1.1 s: the old one ended after 0.2 s
-  ok  newer client: the player reads "The world is being renewed, back in a moment"
-  ok  newer client: nobody took anything away from anybody
-  ok  the migration is there, and what was there before is as well
-  ok  the browser has fetched the newer client, once, and is back by itself
-  ok  where it was
-      port 8965 has ended with 1, so the platform starts it again
-      port 8965 has ended with 1, so the platform starts it again
-      port 8965 has ended with 1, so the platform starts it again
-  ok  a version from before the migration refuses to start, and disturbs nobody
-      killed; the world was away for 15.1 s (22.4 s with the start)
-  ok  after a crash the next one has the world within half a minute
-  ok  the browser comes back by itself after a crash too
-  ok  and where an old page keeps coming, it is fetched once and not for ever
-  ok  the page has no complaints
-  ok  and the last one stops cleanly
-Renewal: 26 checks passed
+before: 6c01ce4 The owner's own tools on a public server: level, gear and money for one account, in a window, checked and written down by the server
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.60s
+  ok  five play on the server from before
+  ok  the new server waits, also for one that does not know that it is waited for
+  ok  asked to stop, the old one ends for good
+      the world was away for 1.4 s
+  ok  from the old to the new: everybody is there again, where he was and with what he had
+  ok  the browser has loaded the new page, once, and is back in the world by itself
+      port 8982 has ended with 1, so the platform starts it again
+  ok  robbed of the world, the new server stores nothing more, and started again it waits
+  ok  and goes when it is asked to
+  ok  back to the old one: everybody is there again, where he was and with what he had
+      port 8983 has ended with 1, so the platform starts it again
+      port 8984 has ended with 1, so the platform starts it again
+  ok  asked to stop, the one from before ends for good
+      from its death until the new one had the world for good: 20.5 s
+  ok  after all that: everybody is there again, where he was and with what he had
+From before FAILED after 10 checks. Error: and there it stays: no. Saw: {"players":4,"undone":1,"two":1}
+    at check (/home/runner/work/Frontier/Frontier/tests/production/platform.ts:19:18)
+    at main (/home/runner/work/Frontier/Frontier/tests/production/fromBefore.ts:108:5)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
