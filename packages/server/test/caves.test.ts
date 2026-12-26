@@ -15,9 +15,9 @@ import { play } from './realmPlay.ts';
 
 beforeAll(() => { installRealLand(); }, 120_000);
 
-const MOUTH = { x: -3840, z: 2298 }, OUT = { x: -3846.5, z: 2299 };
+const MOUTH = { x: -3792, z: 2290 }, OUT = { x: -3792.5, z: 2283.5 };
 /** The way one walks: true places, from the grass before the mouth to the water under her heart. */
-const WAY = [[-3846.5, 2299], [-3842, 2298], [-3832, 2298.4], [-3823.5, 2303], [-3819.5, 2314], [-3824, 2326], [-3831, 2335], [-3830, 2349], [-3825.5, 2363], [-3833, 2375], [-3846, 2381], [-3861, 2379], [-3872, 2390], [-3879, 2402], [-3891, 2411], [-3904, 2424], [-3917, 2437]] as const;
+const WAY = [[-3792.5, 2283.5], [-3792, 2288], [-3791, 2299], [-3796.5, 2310], [-3810, 2317.5], [-3823, 2326], [-3831, 2335], [-3830, 2349], [-3825.5, 2363], [-3833, 2375], [-3846, 2381], [-3861, 2379], [-3872, 2390], [-3879, 2402], [-3891, 2411], [-3904, 2424], [-3917, 2437]] as const;
 const CRAWL = [[-3836, 2341], [-3843, 2347], [-3851, 2356], [-3856, 2366], [-3860, 2376]] as const;
 
 function world() {
@@ -63,7 +63,8 @@ describe('the Underfold', () => {
     const below = [...zone.enemies.values()].filter((e) => isUnder(e.move.x)), cave = underlandOf('continent', contHeight)!.caves[0]!;
     expect(below.length).toBeGreaterThan(3);
     teleportPlayer(zone, p, onSheet(-3861, 1), 2378); run(3000);
-    const all = [...zone.enemies.values()].filter((e) => isUnder(e.move.x));
+    // A ram from the hill may have come after him; it does not live there.
+    const all = [...zone.enemies.values()].filter((e) => isUnder(e.home.x));
     expect(all.map((e) => e.def.id).sort()).toEqual(cave.def.life!.spawns.map((s) => s.enemy).sort());
     for (const e of all) { expect(zone.collision.rock!(e.move.x, e.move.z), `${e.def.name} at ${trueX(e.move.x)}, ${e.move.z}`).toBe(false); expect(Math.abs(e.move.y - caveFloor(cave.sheet, trueX(e.move.x), e.move.z))).toBeLessThan(0.6); }
     expect([...zone.npcs.values()].filter((e) => isUnder(e.move.x)).map((e) => e.person?.id ?? e.thing?.id).sort()).toEqual([...cave.def.life!.people!, ...cave.def.life!.things!].map((s) => s.id).sort());
@@ -91,7 +92,7 @@ describe('the Underfold', () => {
     const { zone, run } = world(), a = spawnPlayer(zone, 'Ann', 'warrior'), b = spawnPlayer(zone, 'Bob', 'mage'), c = spawnPlayer(zone, 'Cis', 'ranger');
     for (const q of [a, b, c]) q.god = true;
     // Before the line, behind it, and on the grass right over the hall.
-    teleportPlayer(zone, a, -3843, 2298); teleportPlayer(zone, b, onSheet(-3834, 1), 2298.2); teleportPlayer(zone, c, -3917, 2437); run(500);
+    teleportPlayer(zone, a, -3792, 2287); teleportPlayer(zone, b, onSheet(-3791.8, 1), 2296); teleportPlayer(zone, c, -3917, 2437); run(500);
     const sees = (me: PlayerEntity): string[] => { const v = createView(); primeView(v, me); const s = JSON.parse(buildSnapshot(v, zone, me)) as { enter?: EntityFull[]; afar?: { enter?: EntityFull[] } }; return [...(s.enter ?? []), ...(s.afar?.enter ?? [])].filter((e) => e.k === 'player' && e.id !== me.id).map((e) => e.n).sort(); };
     expect(sees(a)).toContain('Bob'); expect(sees(b)).toContain('Ann');
     expect(lineOfSightBlocked(zone.collision, a.move.x, a.move.z, b.move.x, b.move.z)).toBe(false); expect(lineOfSightBlocked(zone.collision, b.move.x, b.move.z, a.move.x, a.move.z)).toBe(false);
@@ -123,7 +124,7 @@ describe('the Underfold', () => {
 
   it('holds a dozen who run in on each other\'s heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others', () => {
     const { zone, run } = world(), all = Array.from({ length: 12 }, (_, i) => spawnPlayer(zone, `P${i}`, 'warrior')), next = all.map(() => 0), way = [...WAY.slice(0, 7), ...CRAWL, ...WAY.slice(11)];
-    for (const [i, p] of all.entries()) { p.god = true; teleportPlayer(zone, p, OUT.x - 1.2 * i, OUT.z + 0.4 * (i % 3)); }
+    for (const [i, p] of all.entries()) { p.god = true; teleportPlayer(zone, p, OUT.x + 0.4 * (i % 3), OUT.z - 1.2 * i); }
     run(1000);
     const stands = spawnPlayer(zone, 'Stone', 'mage'); stands.god = true; teleportPlayer(zone, stands, onSheet(-3851, 1), 2356);
     let now = 1000, lost = 0;

@@ -24,8 +24,8 @@ const low = (x: number, z: number, v = 0): Stood => ({ make: () => cups(v), x, z
 
 const UNDERFOLD: Dress = {
   things: [
-    { make: () => frame(1.6, 2.7, 0), x: -3837.9, z: 2298, yaw: E }, { make: () => frame(1.32, 2.3, 1), x: -3833.8, z: 2298.1, yaw: E }, { make: () => roots(0), x: -3837.1, z: 2297.5, yaw: E, hang: true }, { make: () => roots(1), x: -3836.0, z: 2298.8, yaw: E, hang: true }, { make: () => rubble(0), x: -3836.2, z: 2300.2 },
-    lit(-3821.5, 2309.5), pinned(-3822.5, 2322, -E, 1), { make: () => rubble(1), x: -3823.6, z: 2303.6, aside: true },
+    { make: () => frame(1.65, 3.15, 0), x: -3792, z: 2292.2, yaw: 0 }, { make: () => frame(1.55, 3.1, 1), x: -3791.7, z: 2296.4, yaw: 0.1 }, { make: () => roots(0), x: -3792.5, z: 2292.9, hang: true }, { make: () => roots(1), x: -3791.2, z: 2293.8, hang: true }, { make: () => rubble(0), x: -3789.9, z: 2294.4 },
+    lit(-3794.5, 2308, 1), pinned(-3805.5, 2315, 0.51, 1), pinned(-3817.5, 2322.6, 0.55, 15), { make: () => rubble(1), x: -3790.6, z: 2303.5, aside: true }, { make: () => picks(2), x: -3799.4, z: 2309.4, yaw: 0.4 },
     // The floor where they knap.
     lit(-3840.5, 2333.5, 2), lit(-3828.5, 2340.5, 3), { make: bench, x: -3841.6, z: 2330.9, yaw: 0.9 }, { make: () => flintHeap(0), x: -3839.6, z: 2330.4 }, { make: () => flintHeap(1), x: -3828.2, z: 2334, aside: true }, { make: () => flintHeap(2), x: -3835.6, z: 2343.6, aside: true }, { make: () => picks(1), x: -3827.6, z: 2336.4, yaw: 0.6 },
     // Along the flint.
@@ -44,7 +44,7 @@ const UNDERFOLD: Dress = {
   ],
   rays: [{ x: HEART.x, z: HEART.z, s: 1.15 }],
   pools: [{ id: 'eye', x: POOL.x, z: POOL.z, r: POOL.r + 3, under: POOL.under }],
-  beams: [{ x: -3837.9, z: 2298, yaw: E, half: 1.9, h: 2.55 }, { x: -3833.8, z: 2298.1, yaw: E, half: 1.6, h: 2.2 }],
+  beams: [{ x: -3792, z: 2292.2, yaw: 0, half: 1.9, h: 3 }, { x: -3791.7, z: 2296.4, yaw: 0.1, half: 1.8, h: 2.95 }],
 };
 export const DRESS: Readonly<Record<string, Dress>> = { underfold: UNDERFOLD };
 export const BARE: Dress = { things: [], rays: [], pools: [], beams: [] };

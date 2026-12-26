@@ -39,7 +39,7 @@ export async function caveScene({ q, scene, camera, renderer }: EnvModeContext):
     for (let i = 0; i < 20000; i++) { const more = terrain.order(), work = labour.work(performance.now() + 50, true); if (!work && (!more || (i > 50 && !terrain.wants(140)))) break; }
   };
   const look = (s: URLSearchParams): object => {
-    const num = (k: string, d: number) => Number(s.get(k) ?? d), x = num('x', -3840), z = num('z', 2298), yaw = (num('yaw', 90) * Math.PI) / 180, d = num('d', 6), h = num('h', 2.6), pitch = (num('pitch', -6) * Math.PI) / 180, sheet = num('sheet', 0), dx = Math.sin(yaw), dz = Math.cos(yaw);
+    const num = (k: string, d: number) => Number(s.get(k) ?? d), x = num('x', -3792), z = num('z', 2286), yaw = (num('yaw', 0) * Math.PI) / 180, d = num('d', 6), h = num('h', 2.6), pitch = (num('pitch', -6) * Math.PI) / 180, sheet = num('sheet', 0), dx = Math.sin(yaw), dz = Math.cos(yaw);
     const cave = (px: number, pz: number) => under.caveAt(onSheet(px, Math.max(1, sheet)), pz), high = (px: number, pz: number, on = sheet): number => { const c = on > 0 ? cave(px, pz) : null; return c ? caveFloor(c.sheet, px, pz) : contHeight(px, pz); };
     dayClock.fixed = num('t', 0.45); camera.fov = num('fov', 58); camera.near = 0.1; camera.far = 9000; camera.updateProjectionMatrix();
     cast.clear(); cast.visible = true;

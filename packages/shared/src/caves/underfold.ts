@@ -6,7 +6,10 @@ import type { CaveDef, CaveSpot, Knot } from './index.ts';
  * from there it goes down in a wide bow, under the plateau and back under the hill, until one stands under her heart. All of it at its true
  * place, so on the map one sees oneself walk below her.
  */
-const MOUTH = { x: -3840, z: 2298 } as const;
+/** Here the grass comes up to the bank without a hump: whoever walks out again still has himself in the picture. */
+const MOUTH = { x: -3792, z: 2290 } as const;
+/** The mouth lies so much higher than the workings were first measured from. */
+const HIGHER = 3.8;
 
 /** x, z, metres under the mouth, half the width, height. */
 const down = (y: number, list: readonly (readonly [x: number, z: number, under: number, wide: number, high: number])[]): Knot[] => list.map(([x, z, d, w, h]) => [x, z, y - d, w, h]);
@@ -15,7 +18,7 @@ const down = (y: number, list: readonly (readonly [x: number, z: number, under: 
 const FLOOR = [-3834, 2338, 3.6] as const, FOLD = [-3861, 2378, 6.2] as const;
 /** The hall under her heart, and the water in it. */
 export const HEART = { x: -3917, z: 2437 } as const;
-export const POOL = { x: -3931, z: 2446, r: 4.6, under: 10.95 } as const;
+export const POOL = { x: -3931, z: 2446, r: 4.6, under: 10.95 + HIGHER } as const;
 
 /** What one walks round. Drawn in client/src/render/env/caves/dress.ts, at the same places. */
 const box = (x: number, z: number, hx: number, hz: number, yaw: number, h: number): Collider => ({ k: 'box', x, z, hx, hz, yaw, h, tag: 'cave' });
@@ -30,25 +33,25 @@ const E = 'hollowdown:';
 export const UNDERFOLD: CaveDef = {
   id: 'underfold', name: 'The Underfold', zone: 'continent', area: `${E}white_ewe`, sheet: 1,
   plan(land) {
-    const y = land(MOUTH.x, MOUTH.z);
+    const top = land(MOUTH.x, MOUTH.z), y = top - HIGHER;
     return {
-      mouths: [{ id: 'underfold', x: MOUTH.x, z: MOUTH.z, yaw: Math.PI / 2, half: 1.7, from: 0, to: 1 }],
+      mouths: [{ id: 'underfold', x: MOUTH.x, z: MOUTH.z, yaw: 0, half: 1.7, from: 0, to: 1 }],
       colliders: STANDS,
       shape: {
         rough: 0.85, seed: 41,
         arms: [
           // In, and round the bend before anybody outside could look further.
-          down(y, [[-3848, 2298, 0, 2.6, 5], [-3840, 2298, 0, 2.3, 3.4], [-3832, 2298.4, 0.8, 1.9, 3], [-3823.5, 2303, 1.8, 2, 3.1], [-3819.5, 2314, 2.6, 2.6, 4.2], [-3824, 2326, 3.1, 1.9, 2.9], [FLOOR[0], FLOOR[1], FLOOR[2], 7.2, 5.4]]),
+          down(top, [[-3792, 2282, 0, 2.6, 5], [-3792, 2290, 0, 2.3, 3.9], [-3791, 2299, 0.9, 2.3, 3.9], [-3796.5, 2310, 2.4, 3, 4.7], [-3810, 2317.5, 4.2, 2.3, 3.9], [-3823, 2326, 5.8, 2.6, 4.2], [FLOOR[0], FLOOR[1], FLOOR[2] + HIGHER, 7.2, 5.4]]),
           // A second bay of the floor where they knapped: nobody has made it round.
-          down(y, [[FLOOR[0], FLOOR[1], FLOOR[2], 6, 5], [-3841, 2332, 3.7, 4.2, 3.6]]),
-          // Along the flint, as low as it lay.
-          down(y, [[FLOOR[0], FLOOR[1], FLOOR[2], 3, 3], [-3843, 2347, 4.4, 1.65, 2.35], [-3851, 2356, 5, 1.6, 2.3], [-3856, 2366, 5.6, 1.75, 2.5], [FOLD[0], FOLD[1], FOLD[2], 3, 3]]),
+          down(y, [[FLOOR[0], FLOOR[1], FLOOR[2], 6, 5], [-3841, 2332, 3.7, 4.2, 4.2]]),
+          // Along the flint, and no higher than it lay: here somebody runs with his head in, and the lens hangs close behind him.
+          down(y, [[FLOOR[0], FLOOR[1], FLOOR[2], 3, 3.6], [-3843, 2347, 4.4, 1.85, 2.9], [-3851, 2356, 5, 1.75, 2.8], [-3856, 2366, 5.6, 1.95, 3], [FOLD[0], FOLD[1], FOLD[2], 3, 3.6]]),
           // The long way, for whoever has a load, or a fight, with him.
-          down(y, [[FLOOR[0], FLOOR[1], FLOOR[2], 3.4, 4], [-3829, 2351, 4.3, 2.2, 3.3], [-3825.5, 2363, 5, 2.7, 3.9], [-3833, 2375, 5.6, 2.1, 3.2], [-3846, 2381, 6, 2.5, 3.5], [FOLD[0], FOLD[1], FOLD[2], 8.6, 5.2]]),
+          down(y, [[FLOOR[0], FLOOR[1], FLOOR[2], 3.4, 4], [-3829, 2351, 4.3, 2.5, 4], [-3825.5, 2363, 5, 3, 4.5], [-3833, 2375, 5.6, 2.4, 3.9], [-3846, 2381, 6, 2.8, 4.2], [FOLD[0], FOLD[1], FOLD[2], 8.6, 5.2]]),
           // A blind one: they gave it up.
           down(y, [[-3825.5, 2363, 5, 1.9, 3], [-3814, 2368, 5.2, 1.7, 2.9], [-3807, 2375, 5.3, 2.6, 2.9]]),
           // Down to the heart.
-          down(y, [[FOLD[0], FOLD[1], FOLD[2], 4, 4], [-3872, 2390, 7.3, 1.9, 3], [-3879, 2402, 8.4, 2.1, 3.2], [-3891, 2411, 9.4, 1.9, 3], [-3904, 2424, 10.1, 7.5, 6.6], [HEART.x, HEART.z, 10.4, 11, 9.4], [-3930, 2445, 10.5, 7.4, 6.6]]),
+          down(y, [[FOLD[0], FOLD[1], FOLD[2], 4, 4], [-3872, 2390, 7.3, 2.3, 3.9], [-3879, 2402, 8.4, 2.6, 4.2], [-3891, 2411, 9.4, 2.2, 3.9], [-3904, 2424, 10.1, 7.5, 6.6], [HEART.x, HEART.z, 10.4, 11, 9.4], [-3930, 2445, 10.5, 7.4, 6.6]]),
         ],
         pillars: [[-3909, 2440, 1.5], [-3839.5, 2340, 0.9], [-3855.5, 2385, 0.9]],
         shelves: [
@@ -61,7 +64,7 @@ export const UNDERFOLD: CaveDef = {
   },
   life: {
     spawns: [
-      { enemy: `${E}gallery_bat`, level: 10, roam: 3, ...at(-3819.5, 2313) },
+      { enemy: `${E}gallery_bat`, level: 10, roam: 3, ...at(-3796.5, 2309) },
       { enemy: `${E}knapper`, level: 10, roam: 0, ...at(-3841.5, 2331, -2.2) },
       { enemy: `${E}mower`, level: 10, roam: 2, ...at(-3830, 2343) },
       { enemy: `${E}mower`, level: 10, roam: 3, ...at(-3826, 2363) },
@@ -77,7 +80,7 @@ export const UNDERFOLD: CaveDef = {
     ],
     people: [{ id: `${E}lisle`, ...at(-3933.2, 2440.6, 1.9) }],
     things: [
-      { id: `${E}lisle_leaf`, ...at(-3831.5, 2297.6) }, { id: `${E}lisle_leaf`, ...at(-3838.5, 2334.5) }, { id: `${E}lisle_leaf`, ...at(-3808, 2374.6) }, { id: `${E}lisle_leaf`, ...at(-3864.5, 2374) }, { id: `${E}lisle_leaf`, ...at(-3890, 2410.4) }, { id: `${E}lisle_leaf`, ...at(-3905, 2427) },
+      { id: `${E}lisle_leaf`, ...at(-3790.4, 2297.8) }, { id: `${E}lisle_leaf`, ...at(-3838.5, 2334.5) }, { id: `${E}lisle_leaf`, ...at(-3808, 2374.6) }, { id: `${E}lisle_leaf`, ...at(-3864.5, 2374) }, { id: `${E}lisle_leaf`, ...at(-3890, 2410.4) }, { id: `${E}lisle_leaf`, ...at(-3905, 2427) },
     ],
   },
 };

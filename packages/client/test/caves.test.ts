@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   CAVES, CONTINENT, UNDER_M, before, beside, behind, buildNav, caveFloor, caveRoof, collisionForZone, contHeight, createMoveState, installLand, landInstalled, livesBelow, liesBelow, navField, sheetOf, stepMovement, trueX, underlandOf, wayLength, wayPoint, type Land,
 } from '@frontier/shared';
+import { nodesNear } from '@frontier/shared/crafts';
 import * as THREE from 'three';
 import { createOrbitCamera } from '../src/render/camera.ts';
 import { SETTINGS } from './closedWalk.ts';
 import { DRESS } from '../src/render/env/caves/dress.ts';
 import { createCaves } from '../src/render/env/caves/index.ts';
-import { alongRock, caveOf, edge } from './closedEdge.ts';
+import { alongRock, caveOf, edge, throughCave } from './closedEdge.ts';
+import { focus, share } from './closedFocus.ts';
 
 /** On the real ground. The files are read by server code, which the client must not be compiled against. */
 const { readLand } = await import(/* @vite-ignore */ new URL('../../server/src/world/land.ts', import.meta.url).href) as { readLand(): Land };
@@ -34,6 +36,9 @@ describe.each(CAVES.filter((c) => c.zone === 'continent').map((c) => [c.id, c] a
       expect(contHeight(m.x + s * 2.6, m.z + c * 2.6), 'the hill closes over it').toBeGreaterThan(caveRoof(sheet, m.x + s * 2.6, m.z + c * 2.6));
       expect(Math.abs(contHeight(m.x, m.z) - caveFloor(sheet, m.x, m.z)), 'sill').toBeLessThan(0.4);
       expect(m.half).toBeGreaterThanOrEqual(1.5);
+      // Nothing stands in it or right before it, and nobody has anything to gather there.
+      for (let b = -7; b < 5; b++) for (const x of [m.x + s * b, m.x + s * b + c, m.x + s * b - c]) expect(world.query(x, m.z + c * b, 1).filter((q) => q.tag !== 'cave_mouth' && Math.hypot(q.x - x, q.z - m.z - c * b) < 2.4).map((q) => q.tag), `${b} behind the line`).toEqual([]);
+      expect(nodesNear('continent', m.x, m.z, 8)).toEqual([]);
       for (const n of mouths) if (n !== m) expect(Math.hypot(n.x - m.x, n.z - m.z)).toBeGreaterThan(60);
     }
   });
@@ -70,11 +75,11 @@ describe.each(CAVES.filter((c) => c.zone === 'continent').map((c) => [c.id, c] a
     }
     expect(crossed).toBe(1);
   });
-  it('can be run through with the game\'s own feet and lens to its far end and out on the grass again: nobody is held by the rock, and the lens never leaps', () => {
+  it('can be run through with the game\'s own feet and lens to its far end and out on the grass again: nobody is held by the rock, and he stays the middle of the picture', () => {
     const view = createCaves(contHeight), m = mouths[0]!, s = Math.sin(m.yaw), c = Math.cos(m.yaw), cam = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 900), orbit = createOrbitCamera(cam, SETTINGS), bounds = { minX: sheet.minX + off, maxX: sheet.minX + sheet.cols / 2 + off, minZ: sheet.minZ, maxZ: sheet.minZ + sheet.rows / 2 };
     const grid = buildNav({ ...world, bounds, height: world.height, query: world.query } as typeof world, (x, z) => !world.rock!(x, z)), home = navField(grid, m.x + s * 5 + off, m.z + c * 5, 600), end = [...livesBelow].filter((l) => under.caveAt(l.x, l.z) === cave).sort((a, b) => wayLength(home, b.x, b.z) - wayLength(home, a.x, a.z))[0]!, there = navField(grid, end.x, end.z, 600);
     view.look(m.x, m.z); orbit.setWorld(world); orbit.setClosed((x, z) => view.closed(x, z));
-    const me = createMoveState(m.x - s * 14, m.z - c * 14, m.yaw, world), was = new THREE.Vector3(), before2 = { x: 0, z: 0 }; let a = m.yaw, a0 = a, held = 0, fastest = 0, where = ''; orbit.snap(a); orbit.pitch = 0.24; orbit.update(1 / 60, m.x - s * 14, me.y, m.z - c * 14); was.copy(cam.position);
+    const me = createMoveState(m.x - s * 14, m.z - c * 14, m.yaw, world), neck = new THREE.Vector3(), ahead = new THREE.Vector3(), before2 = { x: 0, z: 0 }; let a = m.yaw, held = 0, aside = 0, grows = 0, where = '', long = 9, inRock = false; orbit.snap(a); orbit.pitch = 0.24; orbit.update(1 / 60, m.x - s * 14, me.y, m.z - c * 14); long = orbit.distance;
     /** Towards a place, turning no faster than a hand turns the mouse. */
     const run = (goal: () => { x: number; z: number }, done: () => boolean): boolean => {
       for (let i = 0; i < 60 * 70; i++) {
@@ -82,9 +87,11 @@ describe.each(CAVES.filter((c) => c.zone === 'continent').map((c) => [c.id, c] a
         const g = goal(), dx = trueX(g.x) - trueX(me.x), dz = g.z - me.z, d = Math.hypot(dx, dz) || 1; let e = Math.atan2(dx, dz) - a; e -= Math.round(e / (Math.PI * 2)) * Math.PI * 2; a += Math.max(-0.07, Math.min(0.07, e * 0.09));
         before2.x = trueX(me.x); before2.z = me.z; stepMovement(me, { seq: i, mx: dx / d, mz: dz / d, yaw: a, jump: false }, 6.6, world); view.sheet = sheetOf(me.x);
         if (i > 20 && Math.hypot(trueX(me.x) - before2.x, me.z - before2.z) < 0.01) held++;
-        orbit.yaw = a; orbit.update(1 / 60, trueX(me.x), me.y, me.z); const turned = Math.abs(a - a0); a0 = a;
-        // What the hand on the mouse does does not count.
-        const v = cam.position.distanceTo(was) * 60 - turned * 60 * orbit.distance; was.copy(cam.position); if (v > fastest) { fastest = v; where = `${trueX(me.x).toFixed(1)},${me.z.toFixed(1)}, sheet ${sheetOf(me.x)}, ${orbit.distance.toFixed(1)} back, turning ${(turned * 60).toFixed(1)}`; }
+        orbit.yaw = a; orbit.update(1 / 60, trueX(me.x), me.y, me.z);
+        // His neck in the middle of the picture, and the picture looking where the hand points; the rod may get shorter at once, but not longer.
+        neck.set(trueX(me.x), me.y + 1.65, me.z).applyMatrix4(cam.matrixWorldInverse); cam.getWorldDirection(ahead); let off = Math.atan2(ahead.x, ahead.z) - a; off -= Math.round(off / (Math.PI * 2)) * Math.PI * 2;
+        const beside = Math.max(orbit.distance > 0.95 ? Math.abs(Math.atan2(neck.x, -neck.z)) : 0, Math.abs(off)); if (beside > aside) { aside = beside; where = `${trueX(me.x).toFixed(1)},${me.z.toFixed(1)}, sheet ${sheetOf(me.x)}, ${orbit.distance.toFixed(1)} back`; }
+        if (i > 0 && orbit.closed && inRock) grows = Math.max(grows, (orbit.distance - long) * 60); long = orbit.distance; inRock = orbit.closed;
       }
       return false;
     };
@@ -93,9 +100,19 @@ describe.each(CAVES.filter((c) => c.zone === 'continent').map((c) => [c.id, c] a
     expect(run(on(there), () => Math.hypot(me.x - end.x, me.z - end.z) < 3), 'to the end').toBe(true);
     expect(run(on(home), () => behind(m, trueX(me.x), me.z) < 6 && Math.hypot(trueX(me.x) - m.x, me.z - m.z) < 8), 'back').toBe(true);
     expect(run(() => ({ x: m.x - s * 30, z: m.z - c * 30 }), () => behind(m, trueX(me.x), me.z) < -24), 'out').toBe(true);
-    expect(sheetOf(me.x)).toBe(0); expect(held).toBeLessThan(5); expect(fastest, where).toBeLessThan(26);
+    expect(sheetOf(me.x)).toBe(0); expect(held).toBeLessThan(5); expect(aside, where).toBeLessThan(0.02); expect(grows).toBeLessThan(12);
     view.dispose();
   }, 120_000);
+  it('keeps him the middle everything turns round, whoever runs, looks about or fights in it', () => {
+    const space = throughCave(id);
+    for (const who of ['runs', 'looks', 'fights'] as const) {
+      const f = focus(space, createOrbitCamera, who), body = (v: number[]): number[] => v.filter((_, i) => f.boom[i]! > 0.95); expect(f.pictures).toBeGreaterThan(1000);
+      expect(share(body(f.aside), 0.99), `${who}: beside the middle, degrees`).toBeLessThan(0.5); expect(share(body(f.updown), 0.99), `${who}: over or under his place`).toBeLessThan(2.5); expect(share(f.swerve, 0.97), `${who}: the picture turns of itself`).toBeLessThan(3);
+      // Under a low roof the rod lies flatter: that is what one sees as nodding, and why passages are higher than they would have to be.
+      expect(share(f.tilt, who === 'runs' ? 0.9 : 0.75), `${who}: tilts of itself`).toBeLessThan(who === 'runs' ? 5 : 11);
+      expect(share(f.boom, 0.5), `${who}: metres back`).toBeGreaterThan(who === 'fights' ? 1.8 : 3);
+    }
+  }, 240_000);
   it('is there in the end also where nobody has any time for it: whoever arrives beside one waits for that', () => {
     const view = createCaves(contHeight), m = mouths[0]!; view.look(m.x, m.z); expect(view.wants(m.x, m.z)).toBe(true);
     let n = 0; while (view.work(0) && n < 20_000) n++;

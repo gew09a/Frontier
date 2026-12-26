@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CONTINENT, DUNGEONS, UNDER_M, ZONES, before, behind, caveFloor, caveRoof, collisionForZone, contHeight, theMouths, underlandOf, dungeonZone, galleryDistance, groundOf, type CollisionWorld, type DungeonGround, type DungeonId, type WireDungeon } from '@frontier/shared';
+import { CAVES, CONTINENT, buildNav, navField, wayLength, wayPoint, DUNGEONS, UNDER_M, ZONES, before, behind, caveFloor, caveRoof, collisionForZone, contHeight, theMouths, underlandOf, dungeonZone, galleryDistance, groundOf, type CollisionWorld, type DungeonGround, type DungeonId, type WireDungeon } from '@frontier/shared';
 import type { Closed } from '../src/contracts.ts';
 import { createDungeonCollision } from '../src/game/party/dungeonCollision.ts';
 import { createOrbitCamera } from '../src/render/camera.ts';
@@ -90,12 +90,23 @@ export function caveOf(id: string): Hall {
   const under = underlandOf('continent', contHeight)!, cave = under.caves.find((c) => c.def.id === id)!, land = collisionForZone(CONTINENT), off = cave.def.sheet * UNDER_M, view = createCaves(contHeight), m = cave.mouths.find((q) => q.from === 0)!, { sheet: c } = cave;
   view.look(m.x, m.z); while (view.work(Infinity)); view.sheet = cave.def.sheet;
   const list: THREE.Mesh[] = []; view.object.traverse((o) => { if (o instanceof THREE.Mesh && o.name === 'cave:rock') list.push(o); });
-  const world = { bounds: land.bounds, height: (x: number, z: number) => land.height(x + off, z), query: (x: number, z: number, r: number) => land.query(x + off, z, r).map((q) => ({ ...q, x: q.x - off })) } as CollisionWorld;
+  const world = { bounds: land.bounds, height: (x: number, z: number) => land.height(x + off, z), query: (x: number, z: number, r: number) => land.query(x + off, z, r).map((q) => ({ ...q, x: q.x - off })), rock: (x: number, z: number) => land.rock!(x + off, z), wall: (x: number, z: number) => land.wall!(x + off, z), ...(land.climb === undefined ? {} : { climb: land.climb }) } as CollisionWorld;
   return {
     world, closed: () => view.closed(m.x + Math.sin(m.yaw) * 6, m.z + Math.cos(m.yaw) * 6), stone: drawn(list, (_n, p) => [0, 3, 6].every((i) => p[i + 1]! > contHeight(p[i]!, p[i + 2]!) || (before(m, p[i]!, p[i + 2]!) && behind(m, p[i]!, p[i + 2]!) < -0.5))),
     ground: { bounds: { minX: c.minX, minZ: c.minZ, maxX: c.minX + (c.cols - 1) / 2, maxZ: c.minZ + (c.rows - 1) / 2 }, inside: (x: number, z: number) => before(m, x, z) || caveRoof(c, x, z) - caveFloor(c, x, z) > 0.05 },
     stands: (x, z) => !land.rock!(x + off, z),
   };
+}
+/** Through a cave from place to place, the nearest next, for the measuring walk (closedWalk.ts). */
+export function throughCave(id: string): Space {
+  const h = caveOf(id), def = CAVES.find((c) => c.id === id)!, m = def.plan(contHeight).mouths[0]!, nav = buildNav({ ...h.world, bounds: h.ground.bounds }, (x, z) => h.stands!(x, z)), way: { x: number; z: number }[] = [];
+  let at = { x: m.x + Math.sin(m.yaw) * 5, z: m.z + Math.cos(m.yaw) * 5 }; way.push(at);
+  const left = [...def.life?.spawns ?? [], ...def.life?.people ?? [], ...def.life?.things ?? []].map(({ x, z }) => ({ x, z }));
+  while (left.length) {
+    const from = navField(nav, at.x, at.z, 600); left.sort((a, b) => wayLength(from, a.x, a.z) - wayLength(from, b.x, b.z)); const f = navField(nav, left[0]!.x, left[0]!.z, 600); left.shift();
+    for (let i = 0; i < 400; i++) { const p = wayPoint(f, at.x, at.z, 4); if (!p) break; at = { x: p.x, z: p.z }; way.push(at); }
+  }
+  return { name: `cave: ${id}`, world: h.world, closed: () => h.closed(), way };
 }
 /** Everywhere in a cave where somebody can stand within a step of its rock. */
 export function alongRock(h: Hall, step: number): { x: number; z: number; out: number }[] {
