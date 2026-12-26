@@ -1,45 +1,85 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 12507ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 5694ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1176ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 461ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 4936ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 4066ms
- ✓ packages/client/test/flora.test.ts (10 tests) 1399ms
-   ✓ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1204ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 3752ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 1715ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1214ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 86ms
- ✓ packages/client/test/steering.test.ts (15 tests) 7ms
- ✓ packages/client/test/far-towns.test.ts (3 tests) 2546ms
-   ✓ towns seen from afar (3)
-     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 793ms
-     ✓ end up the same whether one has come from afar or was there from the start 992ms
- ✓ packages/client/test/actors.test.ts (3 tests) 12ms
- ✓ packages/client/test/places.test.ts (5 tests) 1167ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1126ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
- ✓ packages/client/test/priming.test.ts (2 tests) 11ms
- ✓ packages/client/test/ranges.test.ts (5 tests) 413ms
-   ✓ how far things are seen (5)
-     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 408ms
- ✓ packages/client/test/lookout.test.ts (2 tests) 1021ms
-   ✓ the scene behind the login (2)
-     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1017ms
- ✓ packages/client/test/turns.test.ts (2 tests) 38ms
+ ✓ packages/server/test/pieces.test.ts (43 tests) 38799ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 7928ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 363ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 502ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 397ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1745ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 5837ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 2305ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 318ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 30703ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 704ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 338ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 854ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 850ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2753ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 360ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1016ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 924ms
+     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 361ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 861ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 635ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 918ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 797ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 777ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 808ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 769ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 797ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1847ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 2844ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2312ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 344ms
+     ✓ stay away by themselves where nobody has watched them yet 802ms
+     ✓ leave somebody alone who stands about 557ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2184ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1006ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1058ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46233ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 533ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9583ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 905ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35104ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 118ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 3550ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 1015ms
+ ✓ packages/client/test/localplayer.test.ts (17 tests) 18ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 191ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 226ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 6699ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 6667ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1675ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1643ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 6ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 11ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 40ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 8ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 37ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 751ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 749ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 4ms
 
- Test Files  15 passed (15)
-      Tests  300 passed (300)
-   Start at  12:48:55
-   Duration  43.25s (tests 64%, import 21%, transform 14%)
+ Test Files  19 passed (19)
+      Tests  550 passed (550)
+   Start at  12:47:15
+   Duration  151.70s (tests 88%, import 9%, transform 4%)
 
