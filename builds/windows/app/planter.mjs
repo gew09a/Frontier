@@ -306,8 +306,9 @@ var isRound = (tag) => tag !== void 0 && tag in ROUND;
 var ROUND_OUT = 1.15;
 
 // packages/shared/src/world.ts
+var WALL = 0.84;
 var CELL = 8;
-function createCollisionWorld(bounds, colliders2, height2, climb, storey, wet3 = {}) {
+function createCollisionWorld(bounds, colliders2, height2, climb, storey, rest = {}) {
   const cells6 = /* @__PURE__ */ new Map();
   const key5 = (cx, cz) => (cx + 4096) * 8192 + (cz + 4096);
   const eachCell = (c2, visit) => {
@@ -331,7 +332,7 @@ function createCollisionWorld(bounds, colliders2, height2, climb, storey, wet3 =
     height: height2,
     ...climb === void 0 ? {} : { climb },
     ...storey === void 0 ? {} : { storey },
-    ...wet3,
+    ...rest,
     query: (x, z) => cells6.get(key5(Math.floor(x / CELL), Math.floor(z / CELL))) ?? none5,
     swap(remove, fresh2) {
       const gone2 = new Set(remove);
@@ -737,6 +738,10 @@ var EASE = 1 - Math.exp(-INPUT_DT / 0.2);
 var EASE2 = 1 - Math.exp(-INPUT_DT / 0.3);
 var EASE_FAST = 1 - Math.exp(-INPUT_DT / 0.6);
 
+// packages/shared/src/movement.ts
+var RUNS = 1.5;
+var DIAG = RUNS * Math.SQRT1_2;
+
 // packages/shared/src/continent/api.ts
 var CONTINENT_BOUNDS = { minX: -5120, maxX: 5120, minZ: -5120, maxZ: 5120 };
 var CELL_M = 64;
@@ -961,7 +966,7 @@ function setFloors(at6) {
   floors = at6;
 }
 function createLandCollision(o) {
-  const { bounds, climb, limit = 6e3 } = o, decks2 = createDecks();
+  const { bounds, climb, cliff, cliffAt, limit = 6e3 } = o, decks2 = createDecks();
   let paved = [];
   const land2 = (x, z) => {
     let up = 0;
@@ -1082,6 +1087,8 @@ function createLandCollision(o) {
     height: height2,
     water: water2,
     climb,
+    ...cliff === void 0 ? {} : { cliff },
+    ...cliffAt === void 0 ? {} : { cliffAt },
     under: { height: land2, water: (x, z) => o.water(x, z) },
     warm(x, z, r, budget) {
       const cx = cellOf(x), cz = cellOf(z);
@@ -2159,6 +2166,18 @@ var cellScatter = (cx, cz) => land.scatter(cx, cz);
 function contSlope(x, z, e = 1.6) {
   return hypot(land.height(x + e, z) - land.height(x - e, z), land.height(x, z + e) - land.height(x, z - e)) / (2 * e);
 }
+
+// packages/shared/src/continent/walls.ts
+var WALLED = {
+  hollowdown: WALL,
+  sallowfen: WALL,
+  elderwood: WALL,
+  dawnreach: WALL
+};
+var wallIn = (x, z) => {
+  const r = regionAt(x, z);
+  return (r && WALLED[r]) ?? Infinity;
+};
 
 // packages/shared/src/data/nodes.ts
 var n = (id, name, kind2, x, z, mobLevel, owner, tier2, stronghold2 = 0) => ({ id, name, kind: kind2, x, z, radius: kind2 === "heartland" ? 42 : 32, influence: 62, mobLevel, start: { owner, tier: tier2, stronghold: stronghold2 } });
@@ -9637,6 +9656,7 @@ var valeWater = (x, z) => {
 };
 var VALE_UNDER = { height: (x, z) => valeLand(x, z) + stonesUp(x, z), water: lakeWater };
 var VALE_CLIMB = 1.1;
+var valeWall = (x, z) => galleryDistance(x, z) < 0.5 ? Infinity : WALL;
 function valeSlope(x, z, e = 1.6) {
   return hypot(valeHeight(x + e, z) - valeHeight(x - e, z), valeHeight(x, z + e) - valeHeight(x, z - e)) / (2 * e);
 }
@@ -45915,6 +45935,8 @@ var BRIARVALE = {
   height: (x, z) => valeBelow()?.height(x, z) ?? valeHeight(x, z),
   underland: valeBelow,
   climb: VALE_CLIMB,
+  cliff: WALL,
+  cliffAt: valeWall,
   water: valeWater,
   under: VALE_UNDER
 };
@@ -45931,9 +45953,10 @@ var CONTINENT = {
   height: (x, z) => landBelow()?.height(x, z) ?? contHeight(x, z),
   underland: landBelow,
   climb: CONTINENT_CLIMB,
+  cliff: WALL,
   water: waterAt,
   under: { height: contHeight, water: waterAt },
-  makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB })
+  makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB, cliff: WALL, cliffAt: wallIn })
 };
 var ZONES = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT, drowned_abbey: dungeonZone(DUNGEONS.drowned_abbey) };
 

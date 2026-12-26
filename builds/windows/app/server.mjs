@@ -9537,8 +9537,9 @@ var isRound = (tag) => tag !== void 0 && tag in ROUND;
 var ROUND_OUT = 1.15;
 
 // packages/shared/src/world.ts
+var WALL = 0.84;
 var CELL = 8;
-function createCollisionWorld(bounds, colliders2, height2, climb, storey, wet4 = {}) {
+function createCollisionWorld(bounds, colliders2, height2, climb, storey, rest2 = {}) {
   const cells7 = /* @__PURE__ */ new Map();
   const key13 = (cx, cz) => (cx + 4096) * 8192 + (cz + 4096);
   const eachCell = (c2, visit2) => {
@@ -9562,7 +9563,7 @@ function createCollisionWorld(bounds, colliders2, height2, climb, storey, wet4 =
     height: height2,
     ...climb === void 0 ? {} : { climb },
     ...storey === void 0 ? {} : { storey },
-    ...wet4,
+    ...rest2,
     query: (x, z2) => cells7.get(key13(Math.floor(x / CELL), Math.floor(z2 / CELL))) ?? none6,
     swap(remove2, fresh2) {
       const gone3 = new Set(remove2);
@@ -10147,7 +10148,7 @@ function goesUnder(s, cmd3, speed, world2) {
 }
 function shut(s, world2, u, x, z2) {
   const bed = u.height(x, z2);
-  if (bed > s.y + (world2.climb ?? CLIMB) * Math.hypot(x - s.x, z2 - s.z) + 1e-4) return true;
+  if (bed > s.y + Math.min(world2.climb ?? CLIMB, CLIMB) * Math.hypot(x - s.x, z2 - s.z) + 1e-4) return true;
   const w = u.water(x, z2);
   if (w === null) return false;
   const top = ceiling(world2, x, z2, w.level);
@@ -10333,6 +10334,7 @@ var LAVA_PACE = 0.35;
 var SWIM_HOP = 4.6;
 var LEDGE = 0.8;
 var HAULS = 0.4;
+var WADES = 0.15;
 var PUSH = 0.7;
 var PUSH_FROM = 0.4;
 var PUSH_MAX = 2.4;
@@ -10366,13 +10368,51 @@ function slopeAt(world2, x, z2) {
 }
 var footing = 0;
 var onWater = false;
+var ARM = 0.5;
+var HOLDS = 0.02;
+var face = { x: 0, z: 0, steep: 0, loose: 0 };
+var bare = (world2) => world2.under ?? world2;
+var isLand = (world2, x, z2, y) => Math.abs(y - bare(world2).height(x, z2)) < 1e-3;
+function wallAt(world2, x, z2, y, bothSides, ease2 = 1) {
+  if (look(world2, x, z2) <= world2.cliff * ease2) return false;
+  const wall = limitAt(world2, x, z2) * ease2;
+  if (face.steep <= wall) return false;
+  const u = bare(world2), { steep: steep3 } = face, ax = face.x / steep3 * ARM, az = face.z / steep3 * ARM, above2 = (u.height(x + ax, z2 + az) - y) / ARM;
+  if (above2 <= wall) return false;
+  if (!bothSides) return true;
+  face.loose = Math.min(above2, (y - u.height(x - ax, z2 - az)) / ARM, steep3) - wall;
+  return face.loose > HOLDS;
+}
+var limitAt = (world2, x, z2) => world2.cliffAt ? world2.cliffAt(x, z2) : world2.cliff;
+function look(world2, x, z2) {
+  const u = bare(world2);
+  face.x = (u.height(x + ARM, z2) - u.height(x - ARM, z2)) / (2 * ARM);
+  face.z = (u.height(x, z2 + ARM) - u.height(x, z2 - ARM)) / (2 * ARM);
+  return face.steep = Math.sqrt(face.x * face.x + face.z * face.z);
+}
+var AROUND = 3;
+var BEHIND_HEELS = 1.5;
+function onLedge(world2, x, z2) {
+  const u = bare(world2), gx = (u.height(x + AROUND, z2) - u.height(x - AROUND, z2)) / (2 * AROUND), gz = (u.height(x, z2 + AROUND) - u.height(x, z2 - AROUND)) / (2 * AROUND), steep3 = Math.sqrt(gx * gx + gz * gz);
+  if (steep3 <= world2.cliff) return false;
+  const wall = limitAt(world2, x, z2);
+  if (steep3 <= wall) return false;
+  const y = u.height(x, z2), ux = gx / steep3, uz = gz / steep3, drops = (d) => y - u.height(x - ux * d, z2 - uz * d) > wall * d;
+  return u.height(x + ux * AROUND, z2 + uz * AROUND) - y > wall * AROUND && (drops(BEHIND_HEELS) || drops(AROUND));
+}
+var FREE = 0;
+var STEP = 1;
+var WALL2 = 2;
 function tooSteep(s, world2, climb, ledge, x, z2) {
-  if (world2.rock !== void 0 && world2.rock(x, z2)) return true;
+  if (world2.rock !== void 0 && world2.rock(x, z2)) return STEP;
   const to2 = carry(world2, x, z2);
-  if (to2 - footing > climb * Math.hypot(x - s.x, z2 - s.z) + 1e-4 && (s.grounded || to2 > s.y) && to2 > ledge) return true;
+  if (to2 > footing && (s.grounded || to2 > s.y) && to2 > ledge) {
+    if (world2.cliff !== void 0 && !afloat && isLand(world2, x, z2, to2) && wallAt(world2, x, z2, to2, false)) return WALL2;
+    if (to2 - footing > climb * Math.hypot(x - s.x, z2 - s.z) + 1e-4) return STEP;
+  }
   footing = to2;
   onWater = afloat;
-  return false;
+  return FREE;
 }
 var OUT_M = [2e-3, 0.03, 0.08, 0.14];
 function step(s, dx, dz, world2, climb, ledge, radius, hold4) {
@@ -10385,7 +10425,7 @@ function step(s, dx, dz, world2, climb, ledge, radius, hold4) {
       p = resolveCollisions(world2, ax + nx * out6, az + nz * out6, radius, -Infinity, hold4);
       x = p.x;
       z2 = p.z;
-      if (!tooSteep(s, world2, climb, ledge, x, z2)) {
+      if (tooSteep(s, world2, climb, ledge, x, z2) === FREE) {
         s.x = x;
         s.z = z2;
         return wentOver();
@@ -10393,17 +10433,139 @@ function step(s, dx, dz, world2, climb, ledge, radius, hold4) {
     }
     return true;
   }
-  if (tooSteep(s, world2, climb, ledge, x, z2)) {
+  const why = tooSteep(s, world2, climb, ledge, x, z2);
+  if (why === WALL2) return along(s, dx, dz, world2, climb, ledge, radius, hold4);
+  if (why === STEP) {
+    if (world2.cliff !== void 0 && besideWall(s, world2, x, z2)) return along(s, dx, dz, world2, climb, ledge, radius, hold4);
     const g2 = slopeAt(world2, s.x + dx, s.z + dz), up = (dx * g2.x + dz * g2.z) / (g2.x * g2.x + g2.z * g2.z + 1e-9);
     if (up <= 0) return true;
     p = resolveCollisions(world2, s.x + dx - g2.x * up, s.z + dz - g2.z * up, radius, -Infinity, hold4);
     x = p.x;
     z2 = p.z;
-    if (tooSteep(s, world2, climb, ledge, x, z2)) return true;
+    const still = tooSteep(s, world2, climb, ledge, x, z2);
+    if (still === WALL2 || still === STEP && world2.cliff !== void 0 && besideWall(s, world2, x, z2)) return along(s, dx, dz, world2, climb, ledge, radius, hold4);
+    if (still === STEP) return true;
   }
   s.x = x;
   s.z = z2;
   return wentOver();
+}
+var RUNS = 1.5;
+var DIAG = RUNS * Math.SQRT1_2;
+var run = { x: 0, z: 0, g2: 0 };
+function runs(world2, x, z2) {
+  const u = bare(world2), e = u.height(x + RUNS, z2), w = u.height(x - RUNS, z2), n2 = u.height(x, z2 + RUNS), o = u.height(x, z2 - RUNS), en = u.height(x + DIAG, z2 + DIAG), eo = u.height(x + DIAG, z2 - DIAG), wn = u.height(x - DIAG, z2 + DIAG), wo = u.height(x - DIAG, z2 - DIAG);
+  run.x = (e - w + (en + eo - wn - wo) * Math.SQRT1_2) / (4 * RUNS);
+  run.z = (n2 - o + (en + wn - eo - wo) * Math.SQRT1_2) / (4 * RUNS);
+  run.g2 = run.x * run.x + run.z * run.z;
+}
+function besideWall(s, world2, x, z2) {
+  const wall = limitAt(world2, x, z2);
+  if (wall === Infinity) return false;
+  if (look(world2, x, z2) > wall) return true;
+  const u = bare(world2), y = u.height(x, z2), { steep: steep3 } = face;
+  if (steep3 > 1e-3) {
+    for (let d = ARM; d <= RUNS; d += ARM) if (u.height(x + face.x / steep3 * d, z2 + face.z / steep3 * d) - y > wall * d) return true;
+  }
+  runs(world2, s.x, s.z);
+  return run.g2 > wall * wall;
+}
+var GIVES = 0.012;
+var EARNS = 0.2;
+var ROUNDS = 3;
+var STANDS2 = 0.12;
+function along(s, dx, dz, world2, climb, ledge, radius, hold4) {
+  const wx = dx, wz = dz, far6 = Math.hypot(dx, dz);
+  runs(world2, s.x, s.z);
+  for (let half = 0; half < 2; half++) {
+    if (half) runs(world2, s.x + dx / 2, s.z + dz / 2);
+    if (run.g2 < 1e-6) return true;
+    const up = (wx * run.x + wz * run.z) / run.g2;
+    dx = wx;
+    dz = wz;
+    if (up > 0) {
+      dx -= run.x * up;
+      dz -= run.z * up;
+    }
+  }
+  if (Math.hypot(dx, dz) < STANDS2 * far6) {
+    if (s.dashT <= 0) s.vx = s.vz = 0;
+    return true;
+  }
+  const steep3 = Math.sqrt(run.g2), ux = run.x / steep3, uz = run.z / steep3, give2 = GIVES * Math.hypot(dx, dz);
+  const inX = wx - dx, inZ = wz - dz;
+  let part = 0;
+  if (inX * inX + inZ * inZ > 1e-8) for (let more2 = 0.5; more2 > 0.05; more2 /= 2) {
+    const was = footing, wet4 = onWater, p = resolveCollisions(world2, s.x + dx + inX * (part + more2), s.z + dz + inZ * (part + more2), radius, -Infinity, hold4);
+    if (tooSteep(s, world2, climb, ledge, p.x, p.z) === FREE) part += more2;
+    footing = was;
+    onWater = wet4;
+  }
+  if (s.dashT <= 0) {
+    const v = (s.vx * ux + s.vz * uz) * (1 - part);
+    if (v > 0) {
+      s.vx -= ux * v;
+      s.vz -= uz * v;
+    }
+  }
+  if (part > 0) {
+    dx += inX * part;
+    dz += inZ * part;
+  } else {
+    dx -= ux * give2;
+    dz -= uz * give2;
+  }
+  const cx = dx, cz = dz, l = Math.hypot(dx, dz);
+  for (let i = 0; i < ROUNDS; i++) {
+    const p = resolveCollisions(world2, s.x + dx, s.z + dz, radius, -Infinity, hold4), x = p.x, z2 = p.z, over3 = wentOver(), d = Math.hypot(x - s.x, z2 - s.z);
+    if (i > 0 && (x - s.x) * cx + (z2 - s.z) * cz < EARNS * d * l) return true;
+    if (world2.rock !== void 0 && world2.rock(x, z2)) return true;
+    const to2 = carry(world2, x, z2), high = to2 - Math.max(footing, s.grounded ? -Infinity : s.y);
+    if (high <= climb * d + 1e-4 || to2 <= ledge) {
+      s.x = x;
+      s.z = z2;
+      footing = to2;
+      onWater = afloat;
+      return over3;
+    }
+    const e = 0.02, gx = (world2.height(x + e, z2) - world2.height(x - e, z2)) / (2 * e), gz = (world2.height(x, z2 + e) - world2.height(x, z2 - e)) / (2 * e), g2 = gx * gx + gz * gz;
+    if (g2 < 1e-4) return true;
+    const off = 1.02 * high / g2;
+    dx = x - s.x - gx * off;
+    dz = z2 - s.z - gz * off;
+    const m = Math.hypot(dx, dz);
+    if (m > l) {
+      dx *= l / m;
+      dz *= l / m;
+    }
+  }
+  return true;
+}
+var SLIDE = 14;
+var SLIDE_ACCEL = 22;
+var SLIDE_STEER = 0.45;
+var SLIDES_WHOLLY = 0.5;
+var SHEER = 4;
+function slide(s, cmd3, speed, world2, dt) {
+  runs(world2, s.x, s.z);
+  const l = Math.sqrt(run.g2) || 1, ux = run.x / l, uz = run.z / l, { steep: steep3 } = face, t3 = Math.min(1, face.loose / SLIDES_WHOLLY), pace = SLIDE * face.loose / (1 + steep3 * steep3);
+  const steer = speed * (1 - (1 - SLIDE_STEER) * t3) / Math.max(1, Math.hypot(cmd3.mx, cmd3.mz));
+  let mx = cmd3.mx * steer, mz = cmd3.mz * steer;
+  const up = mx * ux + mz * uz;
+  if (up > 0) {
+    const most4 = STANDS2 * Math.hypot(mx, mz);
+    mx -= ux * up;
+    mz -= uz * up;
+    if (Math.hypot(mx, mz) < most4) mx = mz = 0;
+  }
+  const v = s.vx * ux + s.vz * uz;
+  if (v > 0) {
+    s.vx -= ux * v;
+    s.vz -= uz * v;
+  }
+  const dvx = mx - ux * pace - s.vx, dvz = mz - uz * pace - s.vz, dv = Math.hypot(dvx, dvz), most3 = (GROUND_ACCEL + (SLIDE_ACCEL - GROUND_ACCEL) * t3) * dt, k = dv > most3 ? most3 / dv : 1;
+  s.vx += dvx * k;
+  s.vz += dvz * k;
 }
 var SLIP = 3.5;
 function stepMovement(s, cmd3, speed, world2, radius = PLAYER_RADIUS) {
@@ -10426,6 +10588,7 @@ function stepMovement(s, cmd3, speed, world2, radius = PLAYER_RADIUS) {
   const wet4 = w ? Math.max(0, Math.min(1, (level4 - s.y) / SWIM_DEPTH)) : 0, push4 = w ? PUSH * Math.max(0, (wet4 - PUSH_FROM) / (1 - PUSH_FROM)) : 0;
   const flow = w ? Math.hypot(w.flowX, w.flowZ) : 0, tamed = flow * push4 > PUSH_MAX ? PUSH_MAX / flow : push4, pushX = w ? w.flowX * tamed * dt : 0, pushZ = w ? w.flowZ * tamed * dt : 0, swims = wet4 > 0.995;
   if (w) speed *= w.kind === "lava" ? 1 - (1 - LAVA_PACE) * wet4 : 1 - (1 - SWIM_PACE) * wet4 * wet4;
+  const slides = world2.cliff !== void 0 && s.grounded && !s.on && wet4 < WADES && isLand(world2, s.x, s.z, s.y) && wallAt(world2, s.x, s.z, s.y, true);
   if (s.dashT > 0) {
     s.vx = s.dashVx;
     s.vz = s.dashVz;
@@ -10435,6 +10598,8 @@ function stepMovement(s, cmd3, speed, world2, radius = PLAYER_RADIUS) {
       s.vx *= k;
       s.vz *= k;
     }
+  } else if (slides) {
+    slide(s, cmd3, speed, world2, dt);
   } else {
     let mx = cmd3.mx, mz = cmd3.mz;
     const m = Math.hypot(mx, mz);
@@ -10490,7 +10655,7 @@ function stepMovement(s, cmd3, speed, world2, radius = PLAYER_RADIUS) {
   const top = over3 ? standOn(world2, s.x, s.z, radius, hold4) : null, on2 = top !== null && top.y > land3 - 1e-3, ground = on2 ? top.y : land3;
   if (s.grounded) {
     const down2 = s.y - ground;
-    if (s.on ? down2 > STEP_UP : climb !== void 0 && down2 > climb * DROP * Math.hypot(s.x - wasX, s.z - wasZ) + 0.02) {
+    if (s.on ? down2 > STEP_UP : climb !== void 0 && down2 > (slides ? SHEER : climb * DROP) * Math.hypot(s.x - wasX, s.z - wasZ) + 0.02) {
       const v = Math.hypot(s.vx, s.vz) || 1;
       s.late = s.on || sureFooted(world2, wasX - s.vx / v * BEHIND, wasZ - s.vz / v * BEHIND) ? JUMP_LATE : 0;
       s.grounded = false;
@@ -10539,10 +10704,25 @@ function slip(s, edge) {
 }
 function sureFooted(world2, x, z2) {
   if (world2.climb === void 0) return true;
+  if (world2.cliff !== void 0 && onLedge(world2, x, z2)) return false;
   const g2 = slopeAt(world2, x, z2), steep3 = Math.hypot(g2.x, g2.z), most3 = world2.climb * 1.1;
   return steep3 <= most3 || Math.abs(world2.height(x, z2) - world2.height(x - g2.x / steep3 * FOOT, z2 - g2.z / steep3 * FOOT)) <= most3 * FOOT;
 }
 var FOOT = 0.35;
+var isWall = (world2, x, z2) => {
+  const y = world2.height(x, z2);
+  return world2.cliff !== void 0 && isLand(world2, x, z2, y) && wallAt(world2, x, z2, y, true);
+};
+function getsUp(world2, ax, az, bx, bz, ease2 = 1) {
+  const l = Math.hypot(bx - ax, bz - az), n2 = Math.max(1, Math.ceil(l * 4));
+  let y = world2.height(ax, az);
+  for (let i = 1; i <= n2; i++) {
+    const x = ax + (bx - ax) * i / n2, z2 = az + (bz - az) * i / n2, to2 = world2.height(x, z2);
+    if (to2 > y && (world2.climb !== void 0 && to2 - y > world2.climb * l / n2 + 0.02 || world2.cliff !== void 0 && isLand(world2, x, z2, to2) && wallAt(world2, x, z2, to2, false, ease2))) return false;
+    y = to2;
+  }
+  return true;
+}
 var headingOf = (cmd3) => Math.abs(cmd3.mx) + Math.abs(cmd3.mz) > 0.01 ? Math.atan2(cmd3.mx, cmd3.mz) : cmd3.yaw;
 var DIPS = 0.6;
 function startDash(s, dx, dz, distance2, seconds, hop = 0, rise2 = 0) {
@@ -10764,9 +10944,9 @@ var REGIONS = {
 var REGION_IDS = Object.keys(REGIONS);
 
 // packages/shared/src/settlements/before/ground.ts
-var STEP = 4;
+var STEP2 = 4;
 var HALF = 248;
-var N = HALF * 2 / STEP + 1;
+var N = HALF * 2 / STEP2 + 1;
 var Wet = { Dry: 0, Shallow: 1, Deep: 2 };
 var ROOM2 = 6;
 function readGround(cx, cz, self2, keeps = []) {
@@ -10777,7 +10957,7 @@ function readGround(cx, cz, self2, keeps = []) {
 }
 function* readSteps(cx, cz, self2, keeps = []) {
   const n2 = N, size = n2 * n2, high = new Float32Array(size), wet4 = new Uint8Array(size), level4 = new Float32Array(size), grade = new Float32Array(size), road3 = new Float32Array(size), taken4 = new Uint8Array(size);
-  const X6 = (i) => cx - HALF + i % n2 * STEP, Z6 = (i) => cz - HALF + Math.floor(i / n2) * STEP;
+  const X6 = (i) => cx - HALF + i % n2 * STEP2, Z6 = (i) => cz - HALF + Math.floor(i / n2) * STEP2;
   for (let i = 0; i < size; i++) {
     if (i % 100 === 99) yield;
     const x = X6(i), z2 = Z6(i), w = waterAt(x, z2);
@@ -10791,7 +10971,7 @@ function* readSteps(cx, cz, self2, keeps = []) {
   yield;
   for (let r = 0; r < n2; r++) for (let c2 = 0; c2 < n2; c2++) {
     const i = r * n2 + c2, l = high[c2 > 0 ? i - 1 : i], e = high[c2 < n2 - 1 ? i + 1 : i], u = high[r > 0 ? i - n2 : i], d = high[r < n2 - 1 ? i + n2 : i];
-    grade[i] = hypot((e - l) / (c2 > 0 && c2 < n2 - 1 ? 2 * STEP : STEP), (d - u) / (r > 0 && r < n2 - 1 ? 2 * STEP : STEP));
+    grade[i] = hypot((e - l) / (c2 > 0 && c2 < n2 - 1 ? 2 * STEP2 : STEP2), (d - u) / (r > 0 && r < n2 - 1 ? 2 * STEP2 : STEP2));
   }
   for (const s of contSites()) {
     if (s.id === self2 || s.kind === "founding" || s.kind === "bridge" || Math.abs(s.x - cx) > HALF + 60 || Math.abs(s.z - cz) > HALF + 60) continue;
@@ -10800,12 +10980,12 @@ function* readSteps(cx, cz, self2, keeps = []) {
   }
   for (const k of keeps) {
     const r = k.r + 2.5;
-    for (let j8 = Math.floor((k.z - r - cz + HALF) / STEP); j8 <= Math.ceil((k.z + r - cz + HALF) / STEP); j8++) for (let c2 = Math.floor((k.x - r - cx + HALF) / STEP); c2 <= Math.ceil((k.x + r - cx + HALF) / STEP); c2++) {
+    for (let j8 = Math.floor((k.z - r - cz + HALF) / STEP2); j8 <= Math.ceil((k.z + r - cz + HALF) / STEP2); j8++) for (let c2 = Math.floor((k.x - r - cx + HALF) / STEP2); c2 <= Math.ceil((k.x + r - cx + HALF) / STEP2); c2++) {
       if (j8 < 0 || c2 < 0 || j8 >= n2 || c2 >= n2) continue;
       const i = j8 * n2 + c2;
       if (sq(X6(i) - k.x) + sq(Z6(i) - k.z) < r * r) taken4[i] = 1;
     }
-    if (Math.abs(k.x - cx) < HALF && Math.abs(k.z - cz) < HALF) taken4[Math.round((k.z - cz + HALF) / STEP) * n2 + Math.round((k.x - cx + HALF) / STEP)] = 1;
+    if (Math.abs(k.x - cx) < HALF && Math.abs(k.z - cz) < HALF) taken4[Math.round((k.z - cz + HALF) / STEP2) * n2 + Math.round((k.x - cx + HALF) / STEP2)] = 1;
   }
   return {
     cx,
@@ -10819,7 +10999,7 @@ function* readSteps(cx, cz, self2, keeps = []) {
     taken: taken4,
     x: X6,
     z: Z6,
-    index: (x, z2) => Math.max(0, Math.min(n2 - 1, Math.round((z2 - cz + HALF) / STEP))) * n2 + Math.max(0, Math.min(n2 - 1, Math.round((x - cx + HALF) / STEP)))
+    index: (x, z2) => Math.max(0, Math.min(n2 - 1, Math.round((z2 - cz + HALF) / STEP2))) * n2 + Math.max(0, Math.min(n2 - 1, Math.round((x - cx + HALF) / STEP2)))
   };
 }
 var inside = (g2, x, z2, margin = 6) => Math.abs(x - g2.cx) < HALF - margin && Math.abs(z2 - g2.cz) < HALF - margin;
@@ -10918,7 +11098,7 @@ function setFloors(at12) {
   floors = at12;
 }
 function createLandCollision(o) {
-  const { bounds, climb, limit = 6e3 } = o, decks2 = createDecks();
+  const { bounds, climb, cliff, cliffAt, limit = 6e3 } = o, decks2 = createDecks();
   let paved = [];
   const land3 = (x, z2) => {
     let up = 0;
@@ -11039,6 +11219,8 @@ function createLandCollision(o) {
     height: height2,
     water: water2,
     climb,
+    ...cliff === void 0 ? {} : { cliff },
+    ...cliffAt === void 0 ? {} : { cliffAt },
     under: { height: land3, water: (x, z2) => o.water(x, z2) },
     warm(x, z2, r, budget) {
       const cx = cellOf(x), cz = cellOf(z2);
@@ -11381,9 +11563,9 @@ function createFields(sites2) {
 }
 
 // packages/shared/src/continent/growthCell.ts
-var STEP2 = 4;
+var STEP3 = 4;
 var REACH2 = 12;
-var ROUNDS = 3;
+var ROUNDS2 = 3;
 var LEE = -0.18;
 var hash = (x, z2, salt) => {
   let h = Math.imul(x | 0, 522133279) ^ Math.imul(z2 | 0, 739982445) ^ Math.imul(salt, 695872825);
@@ -11429,7 +11611,7 @@ var FOLD_M = 32;
 var FOLD_DEEP = 5;
 var foldOf = (here7, a, b2, c2, d) => Math.max(0, Math.min(1, 0.5 + ((a + b2 + c2 + d) / 4 - here7) / FOLD_DEEP));
 function foldsRound(land3, cx, cz) {
-  const margin = REACH2 * ROUNDS, i0 = Math.floor((cx * CELL_M - margin) / FOLD_M) - 1, j0 = Math.floor((cz * CELL_M - margin) / FOLD_M) - 1, n2 = Math.ceil((CELL_M + 2 * margin) / FOLD_M) + 4;
+  const margin = REACH2 * ROUNDS2, i0 = Math.floor((cx * CELL_M - margin) / FOLD_M) - 1, j0 = Math.floor((cz * CELL_M - margin) / FOLD_M) - 1, n2 = Math.ceil((CELL_M + 2 * margin) / FOLD_M) + 4;
   let h = null;
   const at12 = (i, j8) => {
     const o = (j8 - j0) * n2 + i - i0;
@@ -11450,11 +11632,11 @@ var HEDGE_M = 3;
 var IN_HEDGE = 0.2;
 var IN_FIELD = 15e-4;
 var tries = (per) => {
-  const k = per / sq(CELL_M / STEP2);
+  const k = per / sq(CELL_M / STEP3);
   return Math.min(0.98, k * (1.1 + 7 * k));
 };
 function seedAt(land3, ix, iz, clear5, sets, fold2) {
-  const x = (ix + 0.5 + (roll(ix, iz, 1) - 0.5) * 0.98) * STEP2, z2 = (iz + 0.5 + (roll(ix, iz, 2) - 0.5) * 0.98) * STEP2, biome2 = biomeByDice(land3, x, z2, roll(ix, iz, 3)), g2 = BIOME_GROWTH[biome2];
+  const x = (ix + 0.5 + (roll(ix, iz, 1) - 0.5) * 0.98) * STEP3, z2 = (iz + 0.5 + (roll(ix, iz, 2) - 0.5) * 0.98) * STEP3, biome2 = biomeByDice(land3, x, z2, roll(ix, iz, 3)), g2 = BIOME_GROWTH[biome2];
   const farm = FARMED.has(biome2) ? land3.field?.(x, z2) ?? null : null;
   if (roll(ix, iz, 4) > (farm ? farm.edge < HEDGE_M ? IN_HEDGE : IN_FIELD : tries(g2.per * groveAt(biome2, x, z2, FOLDED[biome2] ? fold2(x, z2) : 0)))) return null;
   const [kind3, , lo = 0.85, hi = 1.2] = pickKind(farm ? HEDGEROW : g2.kinds, roll(ix, iz, 5)), s = lo + (hi - lo) * pow(roll(ix, iz, 6), 1.3), d = growthDef(kind3);
@@ -11466,14 +11648,14 @@ var prop = (kind3, x, z2, s, yaw, seed) => {
   return { kind: kind3, x, z: z2, r: d.r * s, h: d.h * s, s, yaw: d.wind ? LEE + (yaw - Math.PI) * 0.11 : yaw, seed };
 };
 function growCell(land3, cx, cz, clear5) {
-  const n2 = CELL_M / STEP2, wide2 = Math.ceil(REACH2 * ROUNDS / STEP2), W7 = n2 + 2 * wide2, x0 = cx * n2 - wide2, z0 = cz * n2 - wide2, grid = new Array(W7 * W7), all7 = [], sets = setsNear(land3, (cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M, CELL_M / 2 + REACH2 * ROUNDS, clear5), fold2 = foldsRound(land3, cx, cz);
+  const n2 = CELL_M / STEP3, wide2 = Math.ceil(REACH2 * ROUNDS2 / STEP3), W7 = n2 + 2 * wide2, x0 = cx * n2 - wide2, z0 = cz * n2 - wide2, grid = new Array(W7 * W7), all7 = [], sets = setsNear(land3, (cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M, CELL_M / 2 + REACH2 * ROUNDS2, clear5), fold2 = foldsRound(land3, cx, cz);
   for (let k = 0; k < W7; k++) for (let i = 0; i < W7; i++) {
     const q = seedAt(land3, x0 + i, z0 + k, clear5, sets, fold2);
     grid[k * W7 + i] = q;
     if (q) all7.push(q);
   }
-  const near23 = Math.ceil(REACH2 / STEP2) + 1, next3 = new Array(all7.length);
-  for (let round16 = 0; round16 < ROUNDS; round16++) {
+  const near23 = Math.ceil(REACH2 / STEP3) + 1, next3 = new Array(all7.length);
+  for (let round16 = 0; round16 < ROUNDS2; round16++) {
     all7.forEach((q, j8) => {
       next3[j8] = q.state;
       if (q.state) return;
@@ -12210,6 +12392,18 @@ var cellScatter = (cx, cz) => land.scatter(cx, cz);
 function contSlope(x, z2, e = 1.6) {
   return hypot(land.height(x + e, z2) - land.height(x - e, z2), land.height(x, z2 + e) - land.height(x, z2 - e)) / (2 * e);
 }
+
+// packages/shared/src/continent/walls.ts
+var WALLED = {
+  hollowdown: WALL,
+  sallowfen: WALL,
+  elderwood: WALL,
+  dawnreach: WALL
+};
+var wallIn = (x, z2) => {
+  const r = regionAt(x, z2);
+  return (r && WALLED[r]) ?? Infinity;
+};
 
 // packages/shared/src/data/nodes.ts
 var TIER_NAMES = ["Wilderness", "Village", "Town", "City", "Metropolis"];
@@ -13501,8 +13695,8 @@ function barrowReach(b2, x, z2) {
   return hypot((dx * s + dz * c2) / b2.long, (dx * c2 - dz * s) / b2.wide);
 }
 function onRamp(x, z2) {
-  const dx = x - QUARRY.x - QUARRY.mouth[0], dz = z2 - QUARRY.z - QUARRY.mouth[1], along4 = dx * QUARRY.up[0] + dz * QUARRY.up[1], across5 = Math.abs(dx * QUARRY.up[1] - dz * QUARRY.up[0]);
-  return (1 - smooth6(3.6, 8.5, across5)) * smooth6(-22, -12, along4);
+  const dx = x - QUARRY.x - QUARRY.mouth[0], dz = z2 - QUARRY.z - QUARRY.mouth[1], along5 = dx * QUARRY.up[0] + dz * QUARRY.up[1], across5 = Math.abs(dx * QUARRY.up[1] - dz * QUARRY.up[0]);
+  return (1 - smooth6(3.6, 8.5, across5)) * smooth6(-22, -12, along5);
 }
 
 // packages/shared/src/sense/reach.ts
@@ -14270,9 +14464,9 @@ var isSteed = (mount) => typeof mount === "string" && BODIES.has(mount);
 var NORTH = Math.PI;
 var EAST = Math.PI / 2;
 var list = [];
-var person = (id5, name3, title, look4, area2, dx, dz, yaw, extra2, ...lines) => {
+var person = (id5, name3, title, look5, area2, dx, dz, yaw, extra2, ...lines) => {
   const c2 = area2 === "larkwell" ? TOWN : AREAS[area2];
-  list.push({ id: id5, name: name3, title, look: look4, area: area2, x: c2.x + dx, z: c2.z + dz, yaw, ...extra2, lines });
+  list.push({ id: id5, name: name3, title, look: look5, area: area2, x: c2.x + dx, z: c2.z + dz, yaw, ...extra2, lines });
 };
 person("alda", "Reeve Alda Marrin", "Reeve of Larkwell", "folk_reeve", "larkwell", 2.8, 4.8, -0.41, {}, "Forty years I've kept this ledger. I used to write births in it.", "If something howls, digs or wears a red sash, I want to hear about it before I hear it.");
 person("hobb", "Sergeant Hobb", "Town Watch", "folk_sergeant", "larkwell", 3.4, -11.4, 0.3, {}, "The gate opens at dawn and shuts at dusk. If you're outside at dusk, make yourself small.", "The board behind me fills up faster than I can find people to send.");
@@ -14394,8 +14588,8 @@ var gone = (n2 = 1) => {
   for (let i = 0; i < n2; i++) rng();
 };
 var at4 = (cx, cz) => (kind3, dx, dz, yaw = 0, s = 1) => put(kind3, cx + dx, cz + dz, yaw, s);
-var put1 = (kind3, look4, x, z2, yaw = 0, s = 1) => {
-  list2.push({ kind: kind3, x, z: z2, yaw, s, seed: look4 });
+var put1 = (kind3, look5, x, z2, yaw = 0, s = 1) => {
+  list2.push({ kind: kind3, x, z: z2, yaw, s, seed: look5 });
 };
 var some = (kind3, spots2, ox = 0, oz = 0) => {
   for (const [x, z2, yaw, s] of spots2) put(kind3, ox + x, oz + z2, yaw ?? rng() * 6, s ?? 1);
@@ -14416,7 +14610,7 @@ function steps(kind3, way3, every, gone3 = () => false) {
     left -= len;
   }
 }
-function along(kind3, corners2, gaps = [], ox = 0, oz = 0) {
+function along2(kind3, corners2, gaps = [], ox = 0, oz = 0) {
   const f = FOOTPRINTS[kind3], half = f.k === "box" ? f.hx : 1;
   let k = 0;
   for (let i = 0; i + 1 < corners2.length; i++) {
@@ -14435,16 +14629,16 @@ function enclosure(cx, cz, outline, wall, gate4, gates3, tower, corners2, fallen
   outline.forEach(([ax, az], side2) => {
     const [bx, bz] = outline[(side2 + 1) % outline.length], len = hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len, gone3 = fallen2.filter((f) => f[0] === side2).map((f) => f[1]);
     const through = gates3.find(([dx, dz]) => Math.abs((dx - ax) * uz - (dz - az) * ux) < 1.2 && (dx - ax) * ux + (dz - az) * uz > 0 && (dx - ax) * ux + (dz - az) * uz < len);
-    const run2 = (from5, to2) => {
+    const run3 = (from5, to2) => {
       if (to2 - from5 > 0.8) row(wall, cx + ax + ux * from5, cz + az + uz * from5, cx + ax + ux * to2, cz + az + uz * to2, gone3);
     };
     if (!through) {
-      run2(0, len);
+      run3(0, len);
       return;
     }
     const mid3 = (through[0] - ax) * ux + (through[1] - az) * uz;
-    run2(0, mid3 - g2.hx);
-    run2(mid3 + g2.hx, len);
+    run3(0, mid3 - g2.hx);
+    run3(mid3 + g2.hx, len);
   });
   for (const c2 of corners2) {
     const [dx, dz] = outline[c2], k = 1 - inset / hypot(dx, dz);
@@ -14465,8 +14659,8 @@ var EAST2 = Math.PI / 2;
 var WEST = -Math.PI / 2;
 var SOUTH = 0;
 {
-  const t3 = at4(TOWN.x, TOWN.z), look4 = (dx, dz) => facing(dx, dz, 0, 0);
-  const house2 = (kind3, dx, dz, yaw = look4(dx, dz)) => t3(kind3, dx, dz, yaw);
+  const t3 = at4(TOWN.x, TOWN.z), look5 = (dx, dz) => facing(dx, dz, 0, 0);
+  const house2 = (kind3, dx, dz, yaw = look5(dx, dz)) => t3(kind3, dx, dz, yaw);
   enclosure(TOWN.x, TOWN.z, TOWN.outline, "palisade", "palisade_gate", [[0, -48, NORTH2], [48, 0, EAST2], [-48, 0, WEST]], "watchtower", [0, 1, 4, 5, 8, 10, 12, 13]);
   t3("fountain", 0, 0);
   t3("waystone", -9.5, 15.5);
@@ -14537,7 +14731,7 @@ var SOUTH = 0;
   t3("watch_kettle", 6.4, -56.8, 0.4, 0.8);
   t3("grave_light", -11.6, -61.4, 0.6);
   t3("grave_light", -21.4, -66.4, 2.2);
-  along("fence", [[-9.4, -56], [-9.6, -66]], [2], TOWN.x, TOWN.z);
+  along2("fence", [[-9.4, -56], [-9.6, -66]], [2], TOWN.x, TOWN.z);
   t3("f_shrine", -23, -61.4, 1.2);
   t3("bench", -12.4, -58.6, 0.2);
   for (const [x, z2, yaw] of [[-7.5, -56.5, 0.15], [57, -7.5, 1.45], [57, 7.5, 1.7], [-57, -7.5, -1.7], [-57, 7.8, -1.4]]) t3("barricade", x, z2, yaw);
@@ -14570,10 +14764,10 @@ var SOUTH = 0;
   house2("warehouse", 68, 24, NORTH2 - 0.15);
   house2("stables", -66, -34, 0.25);
   for (const [x, z2, y] of [[-82, -26, 0.3], [-64, 21, 0.2], [84, -13, 0.1], [87, 12, -0.1]]) t3("garden", x, z2, y);
-  along("fence", [[-88, -31], [-88, -20], [-79, -16]], [3], TOWN.x, TOWN.z);
-  along("fence", [[-60, 14], [-60, 26], [-78, 26]], [2, 4], TOWN.x, TOWN.z);
-  along("fence", [[58.4, -13.6], [64, -17.4], [79, -17], [92, -15.6]], [3], TOWN.x, TOWN.z);
-  along("fence", [[82, 5], [93, 7], [93, 18]], [], TOWN.x, TOWN.z);
+  along2("fence", [[-88, -31], [-88, -20], [-79, -16]], [3], TOWN.x, TOWN.z);
+  along2("fence", [[-60, 14], [-60, 26], [-78, 26]], [2, 4], TOWN.x, TOWN.z);
+  along2("fence", [[58.4, -13.6], [64, -17.4], [79, -17], [92, -15.6]], [3], TOWN.x, TOWN.z);
+  along2("fence", [[82, 5], [93, 7], [93, 18]], [], TOWN.x, TOWN.z);
   t3("haystack", -82, 20);
   t3("log_pile", 62, -14, 1.4);
   t3("crates", 60, 21);
@@ -14601,8 +14795,8 @@ dice2(196);
   f("haystack", -26, 7.6);
   f("hay_cover", 18.8, 0.2, 0.3);
   f("garden", 22, 12, 0.3);
-  along("fence", [[-36, -20], [-38, -2], [-39, 26], [-22, 27]], [4, 9], -152, 186);
-  along("fence", [[-2, -28], [-14, -26], [-18, -20]], [1], -152, 186);
+  along2("fence", [[-36, -20], [-38, -2], [-39, 26], [-22, 27]], [4, 9], -152, 186);
+  along2("fence", [[-2, -28], [-14, -26], [-18, -20]], [1], -152, 186);
   const m = at4(-112, 178);
   m("windmill", 0, 0, 0.9, 2);
   m("cottage", -11.6, 7.4, facing(-11.6, 7.4, 0, -6));
@@ -14611,15 +14805,15 @@ dice2(196);
   m("crates", 7.6, 3);
   m("barrels", -8, 2.4);
   m("haystack", 14, -1.4);
-  along("low_wall", [[-19, 13], [0, 18], [17, 16], [20, 2]], [3, 8, 9], -112, 178);
+  along2("low_wall", [[-19, 13], [0, 18], [17, 16], [20, 2]], [3, 8, 9], -112, 178);
   for (const [x, z2] of [[-83, 124], [-104, 112.4], [-92.6, 139], [-112.8, 128.4], [-121, 141]]) put("cottage", x, z2, facing(x, z2, -99 + (x + 99) * 0.1, 126 + (z2 - 126) * 0.3));
   some("garden", [[-82, 132.6, 0.5], [-112, 105, 0.6], [-85, 147, 0.5], [-122, 126, 0.6]]);
   some("well", [[-103, 121.6]]);
   some("bench", [[-99, 119.6, 0.4]]);
   some("lamp_post", [[-94.6, 109.8], [-103.4, 141.4]]);
-  along("fence", [[-72, 122], [-68, 134], [-80, 143]], [3]);
-  along("fence", [[-109, 99], [-120, 106], [-116, 116]], [2]);
-  along("fence", [[-129, 131], [-131, 146]], [1]);
+  along2("fence", [[-72, 122], [-68, 134], [-80, 143]], [3]);
+  along2("fence", [[-109, 99], [-120, 106], [-116, 116]], [2]);
+  along2("fence", [[-129, 131], [-131, 146]], [1]);
   some("field", [[-201, 202, 0.2, 1.35], [-198.5, 162, -0.1, 1.35], [-168, 238, 0.1, 1.35], [-121, 214, 0.4, 1.35], [-80, 163, 0.5, 1.35], [-150, 232, -0.2, 1.35], [-198, 226, 0.3, 1.35], [-210, 182, 0.15, 1.35], [-159, 147.6, 0.3, 1.35], [-226, 206, -0.1, 1.35], [-55, 203, -0.82, 1.2], [-104, 226, 0.3, 1.35]]);
   put("burnt_barn", -216, 164, 0.7);
   put("burnt_house", -230, 176, 1.9);
@@ -14627,11 +14821,11 @@ dice2(196);
   put("crow_tree", -222, 153);
   some("scarecrow", [[-201, 202, 1], [-112, 192, -1], [-150, 232, 2], [-210, 182, 0.6], [-104, 226, 2.4]]);
   some("haystack", [[-190, 216], [-178, 166], [-130.4, 222.4], [-196, 172], [-156.6, 247], [-213, 196.4], [-108, 214], [-140, 150]]);
-  along("hedge", [[-168, 148], [-182, 154], [-198, 150]], [3, 6]);
-  along("hedge", [[-128, 232], [-140, 246], [-160, 250]], [2, 7]);
-  along("hedge", [[-228, 192], [-238, 212], [-234, 226]], [4, 9]);
-  along("low_wall", [[-179, 243], [-190, 246], [-206, 250]], [3]);
-  along("low_wall", [[-76, 222], [-86, 232], [-104, 238]], [4]);
+  along2("hedge", [[-168, 148], [-182, 154], [-198, 150]], [3, 6]);
+  along2("hedge", [[-128, 232], [-140, 246], [-160, 250]], [2, 7]);
+  along2("hedge", [[-228, 192], [-238, 212], [-234, 226]], [4, 9]);
+  along2("low_wall", [[-179, 243], [-190, 246], [-206, 250]], [3]);
+  along2("low_wall", [[-76, 222], [-86, 232], [-104, 238]], [4]);
   for (const [x, z2, s] of [[-79, 116, 0.95], [-72, 128, 1], [-120, 112, 0.9], [-128, 121, 1], [-136, 131, 0.95], [-222, 226, 1], [-229.6, 230.6, 0.9], [-196, 256, 0.95], [-88, 240, 1], [-96, 246, 0.9]]) plant("poplar", x, z2, s);
   put("burnt_house", -70, 184, 1.1);
   put("crow_tree", -62, 191);
@@ -14658,7 +14852,7 @@ dice2(196);
   f("barrels", 2.4, 15);
   f("horse_line", -19.6, 1.6, 0);
   f("bench", -5.8, 9, 0.75);
-  along("low_wall", [[-131, 171], [-134.6, 176.6], [-141.6, 181]], [], 0, 0);
+  along2("low_wall", [[-131, 171], [-134.6, 176.6], [-141.6, 181]], [], 0, 0);
   plant("poplar", -130.4, 168.4, 0.9);
   plant("poplar", -137.4, 153, 0.95);
   put("signpost", -134, 162.4);
@@ -14699,10 +14893,10 @@ var HUSBANDS = [[-24, 268], [-14.5, 271.5], [-4.5, 272], [4.5, 268.5], [11, 261]
   for (let r = 0; r < 4; r++) for (let c2 = 0; c2 < 5; c2++) if (r * 5 + c2 !== 7) plant("appletree", -76 + c2 * 8.4 - r * 1.4, 258 + r * 8.8 + c2 * 1.5, 0.92 + (r * 3 + c2) % 4 * 0.06);
   some("apple_ladder", [[-43, 247.4, 0.4], [-52.6, 268.4, 1.6], [30.4, 268.6, 2.2], [56, 264.6, 0.2], [-21.6, 262.4, 2.6], [-66, 219.6, 0.9]]);
   some("apple_heap", [[-47, 262.6], [44, 268.2], [-36, 243.2], [62, 257]]);
-  along("low_wall", [[-86, 250], [-84, 288], [-40, 296]], [5, 11]);
-  along("low_wall", [[18, 298], [48, 297], [82, 286], [80, 250]], [3, 9, 17]);
-  along("fence", [[-34, 262], [-28, 277]], [1]);
-  along("fence", [[-14, 282], [6, 280]], [3]);
+  along2("low_wall", [[-86, 250], [-84, 288], [-40, 296]], [5, 11]);
+  along2("low_wall", [[18, 298], [48, 297], [82, 286], [80, 250]], [3, 9, 17]);
+  along2("fence", [[-34, 262], [-28, 277]], [1]);
+  along2("fence", [[-14, 282], [6, 280]], [3]);
   some("skep", [[-56, 252], [-53.6, 250.6], [-51, 250]]);
   some("haystack", [[52, 246], [-62, 247]]);
   some("crates", [[40, 274], [-58, 280], [58, 266]]);
@@ -14731,10 +14925,10 @@ dice2(458);
   h("wallow", -27, -4, 0.2, 0.95);
   h("sow_nest", -14.6, 1.6, facing(-14.6, 1.6, 4, -6), 1.1);
   h("dug_pit", 18.6, -2.6, 0.7);
-  along("fence", [[-2, 32], [-14, 35], [-17, 42], [-4, 43]], [2, 5], -238, 260);
-  along("fence", [[-42, -4], [-50, 6], [-44, 16]], [3], -238, 260);
-  along("ruin_wall", [[-24, -24], [-38, -26], [-47, -19]], [2, 4], -238, 260);
-  along("fence", [[27, -14], [33, -4]], [1], -238, 260);
+  along2("fence", [[-2, 32], [-14, 35], [-17, 42], [-4, 43]], [2, 5], -238, 260);
+  along2("fence", [[-42, -4], [-50, 6], [-44, 16]], [3], -238, 260);
+  along2("ruin_wall", [[-24, -24], [-38, -26], [-47, -19]], [2, 4], -238, 260);
+  along2("fence", [[27, -14], [33, -4]], [1], -238, 260);
   put("skull_gate", -202.6, 239.2, facing(-202.6, 239.2, -190, 232.6));
   some("bramble", [[-10, -26], [-5.4, -28.4], [-0.4, -30.2], [-16, -22.6], [32, 6], [34.6, 10.6], [33, 16], [30, 21.6], [-52, -6], [-54, 0], [-26, 32], [-30.4, 36], [18, 42], [23.6, 41.4], [6, 12.6], [2.4, 14.4], [-27.6, -13], [-31.4, -8.4], [25.4, 3.4], [-19, 22.6], [-23.4, 25.6], [-2, -18.6], [10.6, -22.4], [36, -2], [34, -15.4], [-40, 24]], -238, 260);
   some("f_mound", [[26, -10, 1, 0.8], [-22, -13, 2, 0.75], [8, 18, 0, 0.7]], -238, 260);
@@ -14755,13 +14949,13 @@ dice2(517);
   h("garden", -18, -14, 0.3);
   h("cart", -14, -13.4, 0.7);
   h("hive_gate", 18.6, -16, -0.81);
-  along("low_wall", [[21, -13.4], [27, -7], [28, 2]], [3], X6, Z6);
-  along("low_wall", [[16.2, -18.6], [8, -24], [-6, -25]], [2], X6, Z6);
-  along("bee_bole", [[21, 10.6], [4.4, 12.9]], [], X6, Z6);
-  along("bee_bole", [[-1, 13], [-13, 12.4], [-26, 9.8]], [], X6, Z6);
-  along("bee_bole", [[17, 23.6], [11.6, 24.8]], [], X6, Z6);
-  along("bee_bole", [[6.6, 25.4], [-11, 25.4], [-28, 22]], [], X6, Z6);
-  along("low_wall", [[10, 37.2], [-8, 37.8], [-25, 35.2]], [3], X6, Z6);
+  along2("low_wall", [[21, -13.4], [27, -7], [28, 2]], [3], X6, Z6);
+  along2("low_wall", [[16.2, -18.6], [8, -24], [-6, -25]], [2], X6, Z6);
+  along2("bee_bole", [[21, 10.6], [4.4, 12.9]], [], X6, Z6);
+  along2("bee_bole", [[-1, 13], [-13, 12.4], [-26, 9.8]], [], X6, Z6);
+  along2("bee_bole", [[17, 23.6], [11.6, 24.8]], [], X6, Z6);
+  along2("bee_bole", [[6.6, 25.4], [-11, 25.4], [-28, 22]], [], X6, Z6);
+  along2("low_wall", [[10, 37.2], [-8, 37.8], [-25, 35.2]], [3], X6, Z6);
   h("mother_hive", 9.4, 19, facing(9.4, 19, 26, -18));
   for (const [i, [x, z2]] of [[-221.6, 114.2], [-226.4, 118.4], [-231.4, 122.9]].entries()) for (const side2 of [-1, 1]) {
     put1("lavender", (i + (side2 > 0 ? 1 : 0)) % 2, x + 2.9 * side2, z2 + 3.3 * side2, -0.84);
@@ -14771,7 +14965,7 @@ dice2(517);
   for (const [i, [x, z2]] of [[-4, 8], [-0.6, 9.2], [3, 9.8], [6.6, 9.4], [10, 8.2], [-9.6, 8.6], [-3.6, 17], [-0.6, 17.4], [2.6, 17.6], [-10, 21.8], [-1, 22.8], [2.4, 23], [-20, 31.6], [-1.8, 33.4], [1.8, 33.4], [5.4, 32.8], [-22.6, 5.8]].entries()) put1("skep", i % 3, X6 + x, Z6 + z2, NORTH2 + i * 7 % 5 * 0.12 - 0.24);
   for (const [x, z2] of [[-2.6, 4.6], [2.4, 6], [6.8, 5.4], [-7, 5], [20, 6.6], [22, -2], [25, -4.6]]) h("flower_bed", x, z2, rng() * 6);
   h("f_shrine", 25, 6, WEST);
-  along("fence", [[-30, -8], [-33, 14], [-32, 36], [-14, 41]], [3, 8], X6, Z6);
+  along2("fence", [[-30, -8], [-33, 14], [-32, 36], [-14, 41]], [3, 8], X6, Z6);
   clear([-256, 150, 17], [-262, 172, 20], [-240, 158, 14], [-238, 130, 13], [-272, 162, 12], [-226, 116, 11]);
 }
 dice2(624);
@@ -14792,8 +14986,8 @@ dice2(624);
   l("cart", 6.6, -9, 0.4);
   l("fish_rack", 19.6, -8, 1.2);
   l("horse_line", -11.6, -1, 1.4);
-  along("fence", [[-20, 4], [-22, 18], [-8, 23], [8, 22]], [3, 8], 116, 188);
-  along("fence", [[20, -20], [24, -8]], [], 116, 188);
+  along2("fence", [[-20, 4], [-22, 18], [-8, 23], [8, 22]], [3, 8], 116, 188);
+  along2("fence", [[20, -20], [24, -8]], [], 116, 188);
   plant("oak", 152, 238, 2.35);
   put("oak_stair", 152, 238, -1.45);
   some("f_ribbons", [[146.6, 233.6], [158, 233], [157.4, 243.6]]);
@@ -14822,9 +15016,9 @@ dice2(624);
 dice2(714);
 {
   const c2 = at4(AREAS.smoulder.x, AREAS.smoulder.z), X6 = AREAS.smoulder.x, Z6 = AREAS.smoulder.z;
-  along("cord_wood", [[-44, -7], [-33, -6.4], [-25, -7.6]], [4], X6, Z6);
-  along("cord_wood", [[-30.6, 3.6], [-21.4, 4.4]], [], X6, Z6);
-  along("cord_wood", [[-24, 8.6], [-24.8, 18.4]], [2], X6, Z6);
+  along2("cord_wood", [[-44, -7], [-33, -6.4], [-25, -7.6]], [4], X6, Z6);
+  along2("cord_wood", [[-30.6, 3.6], [-21.4, 4.4]], [], X6, Z6);
+  along2("cord_wood", [[-24, 8.6], [-24.8, 18.4]], [2], X6, Z6);
   const CLAMPS = [[-4.4, -15.6, 0, 1.1], [13.4, -12.2, 1, 1.12], [27, -3.4, 0, 1.2], [22.6, -21, 2, 1], [4.4, -30, 0, 1.15], [-18.6, -26.4, 2, 0.95], [36, 14.6, 1, 0.95], [-36, -16.6, 0, 1]];
   for (const [x, z2, v, s] of CLAMPS) put1("clamp", v, X6 + x, Z6 + z2, facing(x, z2, 0, 0), s);
   const screen = (x, z2, turn3, n2) => {
@@ -14853,9 +15047,9 @@ dice2(714);
   c2("bench", 1.8, 6.2, -2);
   c2("barrels", -11.8, 6.8);
   c2("pelt_rack", -5.4, 17.6, 2.8);
-  along("cord_wood", [[27.6, 25.6], [35.4, 23.4]], [], X6, Z6);
-  along("cord_wood", [[-12, -8.2], [-12.6, -16]], [], X6, Z6);
-  along("cord_wood", [[14.4, -24], [14.8, -32]], [1], X6, Z6);
+  along2("cord_wood", [[27.6, 25.6], [35.4, 23.4]], [], X6, Z6);
+  along2("cord_wood", [[-12, -8.2], [-12.6, -16]], [], X6, Z6);
+  along2("cord_wood", [[14.4, -24], [14.8, -32]], [1], X6, Z6);
   some("log_pile", [[-20, -13.4, 0.2], [31.6, -12.6, 1], [-28, 26, 1.2], [10.6, 26, 0.4]], X6, Z6);
   for (const [x, z2] of [[-25, -42], [-43, -13], [31, -30], [14, 34], [-6, 34], [40, 4], [-2, -44], [-10, -38], [44, 20], [-34, 24]]) c2("felled", x, z2, rng() * 6);
   clear([238, 196, 20], [262, 188, 15], [250, 176, 14], [226, 212, 12], [232, 172, 12], [212, 194, 10], [272, 208, 10]);
@@ -14904,8 +15098,8 @@ dice2(763);
   some("lamp_post", [[180, 99.6], [195.4, 111.6]]);
   some("garden", [[164, 110, 0.3], [152, 84, 0.2]]);
   some("crates", [[190.6, 98]]);
-  along("low_wall", [[142, 20], [143, 34], [153, 35]], [2]);
-  along("fence", [[150, 73], [147.6, 85]], []);
+  along2("low_wall", [[142, 20], [143, 34], [153, 35]], [2]);
+  along2("fence", [[150, 73], [147.6, 85]], []);
   h("market", -5.4, -1.4, EAST2);
   h("bench", 7.6, 1.4, EAST2);
   h("bench", -6.6, 3.4, 1.4);
@@ -14969,9 +15163,9 @@ dice2(872);
 {
   put("gibbet", 121, 98.4, 0.5);
   put("crow_tree", 128.8, 98, 1);
-  along("low_wall", [[84, 104], [98, 101.4], [110, 98.6]], [3], 0, 0);
-  along("low_wall", [[104, 118.6], [118, 115], [132, 110.4]], [2, 3], 0, 0);
-  along("fence", [[150, 113], [160, 119], [168, 123.6]], [2], 0, 0);
+  along2("low_wall", [[84, 104], [98, 101.4], [110, 98.6]], [3], 0, 0);
+  along2("low_wall", [[104, 118.6], [118, 115], [132, 110.4]], [2, 3], 0, 0);
+  along2("fence", [[150, 113], [160, 119], [168, 123.6]], [2], 0, 0);
   put("f_shrine", 136, 97, 0.3);
   put("bench", 138.8, 98.4, 0.2);
   put("signpost", 86, 118);
@@ -14981,7 +15175,7 @@ dice2(872);
 }
 dice2(893);
 for (const [x, z2, s] of [[213.6, 134.6, 1], [218.4, 121.4, 0.95], [228, 137.8, 1.05], [232.4, 124.8, 1], [242.4, 142, 0.95], [246.8, 129, 1.05], [256.8, 145, 1], [262.4, 131.4, 0.9]]) plant("poplar", x, z2, s);
-along("low_wall", [[209, 119.6], [222, 121], [237.6, 124.6], [252.6, 129]], [2, 6], 0, 0);
+along2("low_wall", [[209, 119.6], [222, 121], [237.6, 124.6], [252.6, 129]], [2, 6], 0, 0);
 put("stone_gate", 304, 139.6, EAST2);
 put("round_tower", 304, 129.4);
 put("round_tower", 304, 149.8);
@@ -15000,8 +15194,8 @@ put("barrels", 283.6, 127.4);
 put("lamp_post", 266, 131.8);
 put("garden", 243, 151, 0.3);
 put("bench", 274, 129.6, 0.1);
-along("stone_wall", [[304, 126.6], [303.8, 121.6]], []);
-along("stone_wall", [[304, 152.6], [303.8, 157.6]], []);
+along2("stone_wall", [[304, 126.6], [303.8, 121.6]], []);
+along2("stone_wall", [[304, 152.6], [303.8, 157.6]], []);
 some("cliff", [[303, 116.4, 0.4, 1.1], [299.6, 110, 1.6, 0.95], [303, 163, 2.6, 1.1], [299, 169.4, 4, 0.95]]);
 clear([288, 140, 17], [270, 138, 14]);
 dice2(918);
@@ -15029,19 +15223,19 @@ dice2(918);
   some("barrels", [[2.6, 36.8], [-7.6, -15.4], [9.8, -1]]);
   some("cart", [[4.6, 55.4, 0.7]]);
   some("log_pile", [[-17.4, 27.2, 1.4]]);
-  along("low_wall", [[11.4, 42.4], [11.2, 46]], []);
-  along("fence", [[-18.6, 31], [-18, 24]], [1]);
-  along("fence", [[14.6, 21], [22.4, 21.6]], [2]);
+  along2("low_wall", [[11.4, 42.4], [11.2, 46]], []);
+  along2("fence", [[-18.6, 31], [-18, 24]], [1]);
+  along2("fence", [[14.6, 21], [22.4, 21.6]], [2]);
   for (let i = 0; i < 11; i++) put("gravestone", 24 + i * 2.3, -44 + i * 0.7 + i % 3 * 0.25, 0.2 + (rng() - 0.5) * 0.3, 0.9 + rng() * 0.25);
   for (let i = 0; i < 7; i++) put("gravestone", 27 + i * 2.4, -49 + i * 0.6, 0.2 + (rng() - 0.5) * 0.3, 0.9 + rng() * 0.25);
   put("f_shrine", 21, -41, WEST);
   put("crow_tree", 28, 4);
   put("crow_tree", -28, 38);
   put("crow_tree", 37, -32.6);
-  along("low_wall", [[-32, 14], [-28, -10]], [2, 4]);
-  along("ruin_wall", [[28, 22], [30, 6]], [1, 2]);
-  along("fence", [[46, 22], [47, 32], [44, 42]], [2]);
-  along("fence", [[18, -38], [20, -50], [46, -42]], [4, 8]);
+  along2("low_wall", [[-32, 14], [-28, -10]], [2, 4]);
+  along2("ruin_wall", [[28, 22], [30, 6]], [1, 2]);
+  along2("fence", [[46, 22], [47, 32], [44, 42]], [2]);
+  along2("fence", [[18, -38], [20, -50], [46, -42]], [4, 8]);
   put("market", -13.6, -52, facing(-13.6, -52, -4, -40), 0.9);
   put("banner", -17.4, -49.6);
   put("crates", -16, -52.6);
@@ -15052,8 +15246,8 @@ dice2(918);
 }
 dice2(1025);
 {
-  along("low_wall", [[-92, 98], [-106, 89.6], [-118, 80]], [2, 5], 0, 0);
-  along("fence", [[-112, 100], [-124, 92.6], [-134, 86]], [3], 0, 0);
+  along2("low_wall", [[-92, 98], [-106, 89.6], [-118, 80]], [2, 5], 0, 0);
+  along2("fence", [[-112, 100], [-124, 92.6], [-134, 86]], [3], 0, 0);
   put("f_cairn", -121, 75.6, 0, 1.1);
   put("cart", -104, 101.6, 1.9);
   plant("chestnut", -96, 92, 1);
@@ -15083,7 +15277,7 @@ dice2(1039);
     }
   });
   put1("cut_face", 1, -199, 39, -EAST2 - 0.2, 0.72);
-  const { mouth: [rx, rz], up: [ux, uz] } = QUARRY, ramp = (kind3, along4, side2, off, s = 1) => put(kind3, cx + rx + ux * along4 + uz * side2 * off, cz + rz + uz * along4 - ux * side2 * off, atan2(-uz * side2, ux * side2), s);
+  const { mouth: [rx, rz], up: [ux, uz] } = QUARRY, ramp = (kind3, along5, side2, off, s = 1) => put(kind3, cx + rx + ux * along5 + uz * side2 * off, cz + rz + uz * along5 - ux * side2 * off, atan2(-uz * side2, ux * side2), s);
   for (const side2 of [-1, 1]) {
     for (const a of [-7.6, -0.6]) ramp("cut_face", a, side2, 5.8, 0.98);
     for (const a of [5.2, 9.4, 13.6]) ramp("crib_wall", a, side2, 5.4);
@@ -15200,7 +15394,7 @@ dice2(1198);
   put("burnt_house", -58, -72.6, 0.4);
   put("burnt_barn", -46, -80, 1.6);
   put("crow_tree", -66, -78);
-  along("fence", [[-68, -66], [-62, -84], [-44, -92]], [2, 5, 8]);
+  along2("fence", [[-68, -66], [-62, -84], [-44, -92]], [2, 5, 8]);
   put("cart", -52, -62.6, 1.2);
   clear([x, z2, 21], [x + 34, z2 + 1, 9], [-56, -74, 10]);
 }
@@ -15253,7 +15447,7 @@ dice2(1270);
   for (const [dx, dz, y] of [[26, -30, 0.8], [36.6, -21, 0.8], [-8, -28, 0.1], [-24, -24, 0.2], [4, -31, -0.2], [-40, -15, 0.2]]) n2("barricade", dx, dz, y);
   for (let i = 0; i < 12; i++) n2("gravestone", 31 + i % 4 * 2.6, 20 + Math.floor(i / 4) * 3.2 + i % 2 * 0.4, (rng() - 0.5) * 0.3, 0.95);
   n2("f_shrine", 36, 32, NORTH2);
-  along("fence", [[28, 16], [42, 17], [43, 30]], [3], x, z2);
+  along2("fence", [[28, 16], [42, 17], [43, 30]], [3], x, z2);
   put("signpost", -30, -167.6);
   clear([x, z2, 28], [x + 35, z2 + 24, 9]);
 }
@@ -15299,14 +15493,14 @@ dice2(1375);
   l("barrels", 9.2, 15.4);
   l("bench", -3.4, 18, 0.2);
   l("ruin_house", -23.6, -15.4, 0.8, 1.2);
-  along("ruin_wall", [[-34, -6], [-36, 6], [-28, 14]], [2], 196, -90);
+  along2("ruin_wall", [[-34, -6], [-36, 6], [-28, 14]], [2], 196, -90);
   l("statue", -30, 2, 1.4, 0.9);
   l("host_cage", 27, -20);
   l("host_cage", 30.4, -18.6);
   l("f_cairn", -8.4, 14.6);
   l("crow_tree", -38, -25);
-  along("host_palisade", [[-18, 18], [-6, 21.6]], [], 196, -90);
-  along("host_palisade", [[14, 23.4], [26, 19]], [], 196, -90);
+  along2("host_palisade", [[-18, 18], [-6, 21.6]], [], 196, -90);
+  along2("host_palisade", [[14, 23.4], [26, 19]], [], 196, -90);
   put("signpost", 121, -122.6);
   clear([196, -92, 21], [168, -96, 10], [201, -57, 13], [196, -46, 12], [210, -46, 13], [202, -34, 13], [216, -34, 13], [208, -22, 13], [194, -24, 11], [222, -24, 10]);
 }
@@ -15338,7 +15532,7 @@ dice2(1409);
   put("web_wall", -146, -130, 2.2);
   put("web_wall", -134, -127, 1.3);
   some("cocoon", [[-151, -121], [-143, -107], [-129, -109], [-151, -137]]);
-  along("low_wall", [[-164, -104], [-160, -96], [-146, -94]], [2]);
+  along2("low_wall", [[-164, -104], [-160, -96], [-146, -94]], [2]);
   put("silk_tree", -161, -207, 0.6);
   some("cocoon", [[-154.6, -202.6], [-168, -211.4]]);
   some("bone_pile", [[-156, -212, 1]]);
@@ -15368,14 +15562,14 @@ dice2(1504);
 {
   const b2 = at4(98, -172);
   b2("spike_gate", 1, 26.5, 0.05);
-  along("spike_wall", [[5.2, 26.3], [13, 25], [31, 14], [34, 2]], [3, 4, 7], 98, -172);
-  along("spike_wall", [[-3.2, 26.8], [-10, 27], [-31, 19], [-40, 2], [-39, -10]], [4, 8, 9], 98, -172);
+  along2("spike_wall", [[5.2, 26.3], [13, 25], [31, 14], [34, 2]], [3, 4, 7], 98, -172);
+  along2("spike_wall", [[-3.2, 26.8], [-10, 27], [-31, 19], [-40, 2], [-39, -10]], [4, 8, 9], 98, -172);
   b2("watchtower", 29, 11, -2.4);
   b2("watchtower", -28.6, 16.6, 2.3);
   for (const [x, z2, s] of [[-36, -24, 1.1], [-30, -32, 1.25], [-22.6, -38, 1.1], [-14, -41, 1.2], [22, -41, 1.15], [29, -37, 1.25], [30, -28, 0.95]]) b2("cliff", x, z2, atan2(x, z2), s);
   b2("broken_tower", 8, -22, 0.6, 1.4);
-  along("castle_wall", [[-6, -32], [-10, -20], [-6, -12]], [2], 98, -172);
-  along("castle_wall", [[20, -30], [23, -18]], [1], 98, -172);
+  along2("castle_wall", [[-6, -32], [-10, -20], [-6, -12]], [2], 98, -172);
+  along2("castle_wall", [[20, -30], [23, -18]], [1], 98, -172);
   b2("rubble", 1, -31);
   b2("rubble", 17, -14, 1, 1.2);
   b2("sash_mast", 0.4, 5.6, 0.3);
@@ -15446,8 +15640,8 @@ dice2(1577);
   }
   row("iron_fence", 196, -138, 226, -136, [3]);
   row("iron_fence", 234, -136, 262, -132, [2, 5]);
-  along("iron_fence", [[199, -178], [190, -186], [188, -204]], [2, 5]);
-  along("iron_fence", [[270, -134], [284, -142]], [1]);
+  along2("iron_fence", [[199, -178], [190, -186], [188, -204]], [2, 5]);
+  along2("iron_fence", [[270, -134], [284, -142]], [1]);
   g2("angel_statue", -8.5, 32, 0);
   g2("angel_statue", 9, 33, 0.2);
   g2("angel_statue", 22, -13, -0.8);
@@ -15486,9 +15680,9 @@ dice2(2074);
   h("bench", 6.9, 5.7, 0.38);
   h("well", 20, -4.6);
   h("cart", 28, 9, 2.2);
-  along("fold_wall", [[-3, 10], [-18, 12], [-23, -3], [-20, -15], [-3, -18]], [2, 8], X6, Z6);
-  along("fold_wall", [[-23, -3], [-40, -8], [-43, 14], [-18, 19]], [4, 13], X6, Z6);
-  along("fold_wall", [[-20, -15], [-27, -32], [-4, -37], [3, -21]], [3, 7], X6, Z6);
+  along2("fold_wall", [[-3, 10], [-18, 12], [-23, -3], [-20, -15], [-3, -18]], [2, 8], X6, Z6);
+  along2("fold_wall", [[-23, -3], [-40, -8], [-43, 14], [-18, 19]], [4, 13], X6, Z6);
+  along2("fold_wall", [[-20, -15], [-27, -32], [-4, -37], [3, -21]], [3, 7], X6, Z6);
   h("horn_arch", -12.4, 11.3, -3.01);
   h("hung_flock", -12.6, 4, 0.5);
   h("hung_flock", -14, -9.6, 1.9);
@@ -15503,12 +15697,12 @@ dice2(2074);
   h("bone_pile", -9, -2);
   h("bone_pile", -20, -23);
   h("ruin_house", 32, -12, facing(32, -12, 10, 0), 1.1);
-  along("fold_wall", [[26, -20], [38, -24], [44, -12]], [2], X6, Z6);
+  along2("fold_wall", [[26, -20], [38, -24], [44, -12]], [2], X6, Z6);
   for (const [i, [x, z2, y, s]] of [[27.6, 14.6, 1.2, 1.1], [18, -33, 0.3, 1.5], [2, -44, 0, 1.8], [-34, -38, -0.5, 1.6], [-49, -18, -1.1, 1.9], [-50, 6, -1.6, 1.6], [37, -31, 0.7, 1.3]].entries()) put1("stone_shepherd", i % 3, X6 + x, Z6 + z2, y, s);
   put1("stone_shepherd", 1, X6 + 50.6, Z6 + 3.4, 1.35, 1.5);
   put1("stone_shepherd", 2, X6 + 46.4, Z6 + 16.6, 1.75, 1.4);
-  along("fold_wall", [[58, -4], [52.4, 0.4]], [], X6, Z6);
-  along("fold_wall", [[47, 19.6], [50.4, 24], [57, 26]], [], X6, Z6);
+  along2("fold_wall", [[58, -4], [52.4, 0.4]], [], X6, Z6);
+  along2("fold_wall", [[47, 19.6], [50.4, 24], [57, 26]], [], X6, Z6);
   some("f_cairn", [[-44, -29, 0, 1.3]], X6, Z6);
   some("rune_stone", [[-34.6, 25, 1.3, 1.1]], X6, Z6);
   h("crow_tree", 5, 31);
@@ -15533,7 +15727,7 @@ dice2(2148);
   k("broken_tower", 26, 12, 1.2, 1.35);
   row("ruin_wall", KEEP.x - 14, KEEP.z + 3, KEEP.x - 6, KEEP.z + 3);
   row("ruin_wall", KEEP.x + 6, KEEP.z + 3, KEEP.x + 14, KEEP.z + 3, [0]);
-  along("ruin_wall", [[-12, -27], [12, -28]], [2], KEEP.x, KEEP.z);
+  along2("ruin_wall", [[-12, -27], [12, -28]], [2], KEEP.x, KEEP.z);
   k("stables", -20, 18, EAST2);
   k("well", 9, 17);
   for (const [x, z2] of [[-2, -4], [10, 1], [12, 24], [-8, 27], [16, 5], [2, 8]]) k("rubble", x, z2, rng() * 6);
@@ -15551,8 +15745,8 @@ dice2(2148);
   put("ruin_house", 16, -204, -1.9, 1.15);
   put("ruin_house", -40, -190, 1.1, 1.2);
   put("ruin_house", -46, -176, 1.6, 1.1);
-  along("castle_wall", [[6, -173], [16, -171]], []);
-  along("castle_wall", [[-34, -164], [-46, -162]], [1]);
+  along2("castle_wall", [[6, -173], [16, -171]], []);
+  along2("castle_wall", [[-34, -164], [-46, -162]], [1]);
   put("castle_tower", -29, -163.4, 0, 0.9);
   put("rubble", 4, -180);
   put("rubble", -36, -182);
@@ -15577,16 +15771,16 @@ dice2(2272);
 {
   const w = at4(AREAS.wagonroad.x, AREAS.wagonroad.z), X6 = AREAS.wagonroad.x, Z6 = AREAS.wagonroad.z;
   w("host_gate", 1.2, 25, 3.27 - Math.PI);
-  along("host_palisade", [[6.2, 24.6], [20, 21], [33, 12], [40, -2]], [6], X6, Z6);
+  along2("host_palisade", [[6.2, 24.6], [20, 21], [33, 12], [40, -2]], [6], X6, Z6);
   w("host_tower", 25, 13.4, 0);
   w("host_post", -4.6, 25.8);
   w("host_gate", 8.4, -27, 3.45);
-  along("host_palisade", [[3.6, -27], [-14, -26], [-28, -20], [-42, -18]], [7], X6, Z6);
+  along2("host_palisade", [[3.6, -27], [-14, -26], [-28, -20], [-42, -18]], [7], X6, Z6);
   w("host_tower", -19, -20.4, 0);
   w("host_post", 15.2, -25.4);
   w("pay_wagon", -11.4, -8.2, facing(-11.4, -8.2, -2.6, 10), 1.18);
-  along("queue_rail", [[-4.4, 8.6], [-9, -0.6]], [], X6, Z6);
-  along("queue_rail", [[-1.8, 5.6], [-4.4, -0.4], [-6.4, -4]], [1], X6, Z6);
+  along2("queue_rail", [[-4.4, 8.6], [-9, -0.6]], [], X6, Z6);
+  along2("queue_rail", [[-1.8, 5.6], [-4.4, -0.4], [-6.4, -4]], [1], X6, Z6);
   some("duckboard", [[-3.6, 10.4, -1.14], [-5.1, 6.9, -1.16], [-6.6, 3.4, -1.17], [-8.1, -0.2, -1.2]], X6, Z6);
   w("chest_stack", -18.4, -7.4, 0.5);
   w("chest_stack", -15.6, -13.6, 1.1);
@@ -16118,7 +16312,7 @@ var ROUND3 = /* @__PURE__ */ new Set(["anvil_block", "apple_heap", "aunt_stone",
 
 // packages/shared/src/sense/stand.ts
 var all2 = (how, names2) => Object.fromEntries(names2.map((k) => [k, how]));
-var STANDS2 = {
+var STANDS3 = {
   // Houses, halls and whatever has a floor
   ...all2("level", ["abbey_front", "abbey_pillar", "abbey_tower", "abbey_tomb", "abbey_saint", "abbey_arch", "tomb_steps", "tomb_gate", "tomb_column", "tomb_guardian", "obelisk", "mud_house", "wind_tower", "mead_hall", "hide_hut", "frozen_tower", "ice_throne", "wagon_house", "stilt_house", "stilt_hut", "temple_stair", "temple_gate", "temple_face", "serpent_pillar", "reed_hut", "tree_house", "root_house", "living_arch", "yurt", "burnt_house", "burnt_barn", "hen_house", "shed", "pig_sty", "dovecote", "town_hall", "great_tower", "great_gate", "merchant_house", "gable_house", "high_house", "minster", "byre", "tithe_barn", "tolbooth", "lane_arch", "alley_arch", "yard_gate", "outer_stair", "corner_front", "cottage", "longhouse", "storehouse", "windmill", "smithy", "chapel", "watchtower", "round_tower", "townhouse", "guildhall", "keep", "grand_spire", "ruin_house", "dark_keep", "lava_forge", "inn", "store", "armory", "mage_tower", "barn", "lodge", "mine_entrance", "burrow_hut", "broken_tower", "crypt", "watch_house", "stables", "warehouse", "harbour_house", "fine_house", "worksite", "sod_hut", "hull_house", "sunk_house", "string_house", "oak_tower", "stair_tower", "oak_stair", "castle_tower", "castle_gate", "drowned_spire", "chimney_stack", "burnt_frame", "grand_stand"]),
   // Gates
@@ -16183,14 +16377,14 @@ var STANDS2 = {
 
 // packages/shared/src/sense/lean.ts
 var PIERS = /* @__PURE__ */ new Set(["stone_gate", "palisade_gate", "great_gate", "tolbooth", "round_tower", "watchtower"]);
-var isLevel = (kind3) => STANDS2[kind3] === "level";
+var isLevel = (kind3) => STANDS3[kind3] === "level";
 var ROWS_MOST = 0.9;
 var FLAT_MOST = 0.6;
 var SLIDES = 0.45;
 var ROW3 = /wall|fence|hedge|palisade|barricade|stakes|_rail|hurdle|wattle|red_thread/;
 var isRow = (kind3) => ROW3.test(kind3);
 function leanOf(s, land3, reach = reachOf2(s.kind)) {
-  const how = STANDS2[s.kind];
+  const how = STANDS3[s.kind];
   if (how === "level") return { y: isHouse(s.kind) ? land3(s.x, s.z) : PIERS.has(s.kind) ? gateSeat(s.kind, s.x, s.z, s.yaw, land3).y : levelSeat(s, land3).y, right: 0, front: 0 };
   if (how === "grown") return { y: land3(s.x, s.z), right: 0, front: 0 };
   const f = FOOTPRINTS[s.kind]?.k, k = f === "box" ? 1 : s.s, u0 = reach[0] * s.s * 0.85, u1 = reach[1] * s.s * 0.85, v0 = reach[2] * k * 0.85, v1 = reach[3] * k * 0.85, l = leanAt(s.x, s.z, s.yaw, u0, u1, v0, v1, how === "lies" ? SLIDES : ROW3.test(s.kind) ? ROWS_MOST : FLAT_MOST, land3, how === "lies" ? 0.29 : 0.28);
@@ -16425,15 +16619,15 @@ var NONE3 = [];
 // packages/shared/src/town/streets.ts
 var REACH4 = [0, 10, 18, 46, 78, 76, 110, 150];
 var WIDTH = (kind3, most3) => kind3 === "main" ? most3 >= 6 ? [2.05, 0.75] : most3 === 5 ? [2, 0.95] : [1.5, 0.9] : kind3 === "side" ? most3 >= 6 ? [1.4, 0.55] : [1.45, 0.7] : [1.15, 0.55];
-function halfAt(s, along4) {
-  const at12 = along4 + (s.skip ?? 0);
+function halfAt(s, along5) {
+  const at12 = along5 + (s.skip ?? 0);
   return s.half + s.more * (0.5 + 0.29 * sin(at12 * 0.097 + s.id * 1.7) + 0.21 * sin(at12 * 0.243 + s.id * 4.1));
 }
 var BEHIND2 = (most3) => most3 >= 6 ? 34 : 47;
 var LEAST = 24;
 var LEAST_CITY = 17;
 var MARKET = [[0, 0], [14, 12], [16, 13], [26, 15], [33, 19], [46, 17], [56, 23], [66, 29]];
-var STEP3 = 2;
+var STEP4 = 2;
 var COARSE = 10;
 var FINE = 2.5;
 var SCRATCH = new Float64Array(256);
@@ -16665,7 +16859,7 @@ function* arms(o, land3, reach, rng2) {
   return out6;
 }
 function strayed(land3, points, by5, mid3, reach, rng2, straight2 = 0) {
-  const line6 = new Line(evenly(points, STEP3)), a = rng2() * 6.28, b2 = rng2() * 6.28, ease2 = (v) => {
+  const line6 = new Line(evenly(points, STEP4)), a = rng2() * 6.28, b2 = rng2() * 6.28, ease2 = (v) => {
     const t3 = Math.max(0, Math.min(1, v));
     return t3 * t3 * (3 - 2 * t3);
   };
@@ -16683,7 +16877,7 @@ function leaving(points, m) {
   });
   if (last2 < 0 || last2 > points.length - 6) return points;
   const next3 = points[last2 + 1], from0 = m.sides.flat().reduce((a, b2) => far(b2, next3) < far(a, next3) ? b2 : a), start = mix3(from0, m, 2.6 / Math.max(3, far(from0, m)));
-  return evenly([start, ...points.slice(last2 + 1).filter((p) => toRim(m.rim, p) > 1.5)], STEP3);
+  return evenly([start, ...points.slice(last2 + 1).filter((p) => toRim(m.rim, p) > 1.5)], STEP4);
 }
 function passing(land3, net, reach, wall, mid3, market) {
   const found4 = [];
@@ -16703,7 +16897,7 @@ function passing(land3, net, reach, wall, mid3, market) {
       return q;
     };
     const pts = evenly(rounded(road3.points, 1), 3);
-    let run2 = [], from5 = home2(pts[0]);
+    let run3 = [], from5 = home2(pts[0]);
     const on2 = (p) => {
       let d = 4.6, q = null;
       for (const s of net.streets) {
@@ -16717,8 +16911,8 @@ function passing(land3, net, reach, wall, mid3, market) {
       return q ?? (market && toRim(market.rim, p) < 2 ? { ...p, from: 3 } : null);
     };
     const done3 = (to2) => {
-      if (run2.length > 2 && run2.some((p) => far(p, mid3) < reach + (wall ? 40 : 15))) found4.push({ points: [...from5 ? [from5] : [], ...run2, ...to2 ? [to2] : []], out: [!from5, !to2], from: Math.max(3, from5?.from ?? 3, to2?.from ?? 3) });
-      run2 = [];
+      if (run3.length > 2 && run3.some((p) => far(p, mid3) < reach + (wall ? 40 : 15))) found4.push({ points: [...from5 ? [from5] : [], ...run3, ...to2 ? [to2] : []], out: [!from5, !to2], from: Math.max(3, from5?.from ?? 3, to2?.from ?? 3) });
+      run3 = [];
       from5 = null;
     };
     for (const p of pts) {
@@ -16730,7 +16924,7 @@ function passing(land3, net, reach, wall, mid3, market) {
       if (q) {
         done3(q);
         from5 = q;
-      } else run2.push(p);
+      } else run3.push(p);
     }
     done3(home2(pts.at(-1)));
   }
@@ -16804,9 +16998,9 @@ function* layWays(o, land3, rng2) {
       let t3 = atan2(d.uz * q.side, -d.ux * q.side);
       t3 += turnOf(out6 - t3) * 0.22;
       const bow = (rng2() - 0.5) * 0.022, pts = [{ x: p.x, z: p.z }], long2 = (o.most === 4 ? 56 : 42) + rng2() * 18;
-      for (let l = 0, at12 = p; l < long2; l += STEP3) {
+      for (let l = 0, at12 = p; l < long2; l += STEP4) {
         t3 += bow + sin(l * 0.16 + q.at) * 0.03;
-        at12 = { x: at12.x + sin(t3) * STEP3, z: at12.z + cos(t3) * STEP3 };
+        at12 = { x: at12.x + sin(t3) * STEP4, z: at12.z + cos(t3) * STEP4 };
         pts.push(at12);
       }
       const wetAt2 = pts.flatMap((r, i) => land3.wet(r.x, r.z) ? [i] : []), ford = wetAt2.length > 0 && !forded && wetAt2.length <= 6 && wetAt2.at(-1) - wetAt2[0] < 6 && wetAt2[0] > 0 && pts.length - wetAt2.at(-1) > 9;
@@ -16822,7 +17016,7 @@ function* layWays(o, land3, rng2) {
   const rung = (start, stop, most3) => {
     const l = far(start, stop);
     if (l > most3 || market && Array.from({ length: 9 }, (_, n2) => mix3(start, stop, n2 / 8)).some((p) => toRim(market.rim, p) < 11)) return null;
-    const bow = (rng2() < 0.5 ? 1 : -1) * (2 + rng2() * 4), nx = -(stop.z - start.z) / l, nz = (stop.x - start.x) / l, m = Math.ceil(l / STEP3), pts = Array.from({ length: m + 1 }, (_, n2) => {
+    const bow = (rng2() < 0.5 ? 1 : -1) * (2 + rng2() * 4), nx = -(stop.z - start.z) / l, nz = (stop.x - start.x) / l, m = Math.ceil(l / STEP4), pts = Array.from({ length: m + 1 }, (_, n2) => {
       const p = mix3(start, stop, n2 / m), w = sin(n2 / m * Math.PI) * bow;
       return { x: p.x + nx * w, z: p.z + nz * w };
     });
@@ -16873,7 +17067,7 @@ function* layWays(o, land3, rng2) {
           inner.push({ x: mid3.x + sin(t3) * deep2, z: mid3.z + cos(t3) * deep2 });
         }
       }
-      const whole2 = new Line(evenly(rounded([...[...la].reverse().map((q) => q.p), ...inner, ...lb.map((q) => q.p)].filter((_, k, l) => k % 2 === 0 || k === l.length - 1), 2), STEP3));
+      const whole2 = new Line(evenly(rounded([...[...la].reverse().map((q) => q.p), ...inner, ...lb.map((q) => q.p)].filter((_, k, l) => k % 2 === 0 || k === l.length - 1), 2), STEP4));
       const rungs = [];
       for (const side2 of sides) for (const [k, d] of side2.stops.entries()) {
         const since2 = o.most >= 6 ? Math.max(row4 + 3, d < REACH4[5] - 26 ? 4 : d < REACH4[5] ? 5 : d < REACH4[6] - 4 ? 6 : 7) : Math.max(4, k + 4, row4 + 4 - (row4 === 1 && k === 0 ? 1 : 0));
@@ -16965,7 +17159,7 @@ function marketAt(o, land3, high, others, rng2) {
 function straightAhead(streets2, p, most3 = 110, open6) {
   let best = 0;
   for (const s of streets2) if (s.kind === "main") for (const way3 of [1, -1]) {
-    let run2 = 0;
+    let run3 = 0;
     for (let at12 = 3; at12 < s.line.length - 3; at12 += 3) {
       const q = s.line.on(at12), l = far(p, q);
       if (l < 14 || l > most3) continue;
@@ -16973,9 +17167,9 @@ function straightAhead(streets2, p, most3 = 110, open6) {
       if (((p.x - q.x) * d.ux + (p.z - q.z) * d.uz) * way3 <= l * (open6 ? 0.95 : 0.9925)) continue;
       let free3 = true;
       if (open6) for (let k = 4; k < l - 7 && free3; k += 3) free3 = open6({ x: q.x + (p.x - q.x) * k / l, z: q.z + (p.z - q.z) * k / l }, k / l);
-      if (free3) run2 += 3;
+      if (free3) run3 += 3;
     }
-    best = Math.max(best, run2);
+    best = Math.max(best, run3);
   }
   return best;
 }
@@ -17291,23 +17485,23 @@ function undivided(plots) {
   const out6 = [], left = plots.filter((p) => p.kind !== null || p.lot !== void 0 || p.address === "lane" && p.w > 9.4 || p.w > 12), rest2 = plots.filter((p) => !left.includes(p));
   out6.push(...left);
   while (rest2.length) {
-    const run2 = [rest2.shift()];
-    let w = run2[0].w;
+    const run3 = [rest2.shift()];
+    let w = run3[0].w;
     for (let more2 = true; more2 && w < 12.4; ) {
       more2 = false;
       for (const [i, q] of rest2.entries()) {
-        const a2 = run2[0], b3 = run2[run2.length - 1], l = far(q.quad[1], a2.quad[0]) < 1.2, r = far(b3.quad[1], q.quad[0]) < 1.2;
+        const a2 = run3[0], b3 = run3[run3.length - 1], l = far(q.quad[1], a2.quad[0]) < 1.2, r = far(b3.quad[1], q.quad[0]) < 1.2;
         if (!l && !r) continue;
-        if (l) run2.unshift(q);
-        else run2.push(q);
+        if (l) run3.unshift(q);
+        else run3.push(q);
         w += q.w;
         rest2.splice(i, 1);
         more2 = true;
         break;
       }
     }
-    const a = run2[0], b2 = run2[run2.length - 1], quad = [a.quad[0], b2.quad[1], b2.quad[2], a.quad[3]], m = mix3(quad[0], quad[1], 0.5), wide2 = far(quad[0], quad[1]);
-    out6.push(run2.length === 1 ? a : { ...a, quad, x: m.x, z: m.z, yaw: atan2(-(quad[1].z - quad[0].z), quad[1].x - quad[0].x), w: wide2, d: far(m, mix3(quad[2], quad[3], 0.5)), address: "lane" });
+    const a = run3[0], b2 = run3[run3.length - 1], quad = [a.quad[0], b2.quad[1], b2.quad[2], a.quad[3]], m = mix3(quad[0], quad[1], 0.5), wide2 = far(quad[0], quad[1]);
+    out6.push(run3.length === 1 ? a : { ...a, quad, x: m.x, z: m.z, yaw: atan2(-(quad[1].z - quad[0].z), quad[1].x - quad[0].x), w: wide2, d: far(m, mix3(quad[2], quad[3], 0.5)), address: "lane" });
   }
   return out6;
 }
@@ -17719,7 +17913,7 @@ var Ground = class {
   put(kind3, x, z2, yaw, o = {}) {
     const s = o.s ?? 1, box6 = { x, z: z2, yaw, ...halvesOf(kind3, s) }, flat = FOOTPRINTS[kind3].k === "none" && kind3 !== "alley_arch";
     if (kind3 === "garden_bush" && this.land.wet(x, z2)) return null;
-    if (this.wantsLevel && !o.large && !o.any && !o.sure && STANDS2[kind3] === "level") {
+    if (this.wantsLevel && !o.large && !o.any && !o.sure && STANDS3[kind3] === "level") {
       const hs = cornersOf(box6).map((c2) => this.land.height(c2.x, c2.z));
       if (Math.max(...hs) - Math.min(...hs) > 0.8) return null;
     }
@@ -17839,9 +18033,9 @@ function yardRound(g2, p, o, r, y, h, end2, entry, byre, large2, foreign) {
   }
   const stock2 = byre && (!large2 || r() < 0.4) && w > 12 ? stand(g2, p, foreign ? o.homes[(p.id * 3 + 2) % o.homes.length] : "byre", byre[0], byre[1], byre[2], { seed: y.seed(), gap: 0.25, mute: true }) : null, box6 = [-half + 1.4, half - 1.4, 1.6, end2 - 1.2], near23 = stock2 ? [Math.min(stock2.du, stock2.u) - 2, Math.max(stock2.du, stock2.u) + 2, Math.min(stock2.dv, stock2.v) - 2, stock2.dv + 2.5] : box6;
   {
-    const c2 = cos(h.turn), q = sin(h.turn), along4 = h.du < h.u + 0.01 ? 1 : -1;
+    const c2 = cos(h.turn), q = sin(h.turn), along5 = h.du < h.u + 0.01 ? 1 : -1;
     for (const k of [2.3, -2.4, 3.2]) {
-      const u = h.du + c2 * k * along4 + q * -0.35, v = h.dv + q * k * along4 - c2 * -0.35;
+      const u = h.du + c2 * k * along5 + q * -0.35, v = h.dv + q * k * along5 - c2 * -0.35;
       if (y.put("herb_patch", u, v, h.turn, 1, 0.05)) break;
     }
   }
@@ -17917,10 +18111,10 @@ function croft(g2, p, since2, end2, way3, r, y, town2) {
 function burgage(g2, p, o, r) {
   const y = yardOf(g2, p, r), { at: at12, put: put3 } = y, w = p.w, tight = o.most >= 6, pass = w > (tight ? 6.95 : 6.55) ? Math.min(2.1, Math.max(1.45, w - 5.25)) : 0, side2 = r() < 0.5 ? -1 : 1, hw = w - pass - 0.05, back3 = 0.06 + r() * (tight ? 0.22 : p.address === "market" ? 0.35 : 0.7), eaves = !tight && p.address === "side" && hw > 5.7 && r() < 0.6, low = p.address === "side" && r() < 0.3;
   const tall = o.stage >= 6 && mulberry32(p.seed + 77)() < { market: 0.92, main: 0.88, side: 0.66, lane: 0.4 }[p.address], kind3 = eaves ? "cottage" : hw > 5 && r() < (p.address === "market" ? 0.2 : 0.12) ? r() < 0.5 ? "fine_house" : "townhouse" : "gable_house", scale = (k) => Math.max(0.9, Math.min(1.16, hw / (halvesOf(k).hx * 2)));
-  let look4 = (p.id * 3 + p.seed % 2) % 8;
-  if (look4 === 5 && p.address !== "market") look4 = 6;
-  if (low && look4 % 3 === 1) look4 = 3;
-  const u = side2 * (pass / 2), seed = Math.floor(r() * 1e6) * 8 + look4, rich = o.lots !== void 0 && mulberry32(p.seed + 78)() < richAt(p, o, o.stage), h = (rich ? house(g2, p, "merchant_house", u, back3, { s: scale("merchant_house"), seed: p.address === "market" ? seed - seed % 2 : seed }) : null) ?? (tall ? house(g2, p, "high_house", u, back3, { s: scale("high_house"), seed }) : null) ?? house(g2, p, kind3, u, back3, { s: scale(kind3), seed }) ?? house(g2, p, "gable_house", u, back3, { s: 0.9, seed: look4 });
+  let look5 = (p.id * 3 + p.seed % 2) % 8;
+  if (look5 === 5 && p.address !== "market") look5 = 6;
+  if (low && look5 % 3 === 1) look5 = 3;
+  const u = side2 * (pass / 2), seed = Math.floor(r() * 1e6) * 8 + look5, rich = o.lots !== void 0 && mulberry32(p.seed + 78)() < richAt(p, o, o.stage), h = (rich ? house(g2, p, "merchant_house", u, back3, { s: scale("merchant_house"), seed: p.address === "market" ? seed - seed % 2 : seed }) : null) ?? (tall ? house(g2, p, "high_house", u, back3, { s: scale("high_house"), seed }) : null) ?? house(g2, p, kind3, u, back3, { s: scale(kind3), seed }) ?? house(g2, p, "gable_house", u, back3, { s: 0.9, seed: look5 });
   if (!h) {
     green(g2, p, o, r);
     return;
@@ -18011,7 +18205,7 @@ function trade(g2, p, o, r) {
     return;
   }
   const kind3 = p.kind, { hx, hz } = halvesOf(kind3), at12 = (u, v) => from(p, u, -v), yaw = p.yaw, seed = () => Math.floor(r() * 1e6), side2 = p.seed % 2 ? 1 : -1, spare = Math.max(0, p.w / 2 - hx - 0.25);
-  const land3 = o.most <= 4, home2 = p.use === "house", free3 = kind3 === "chapel" ? 0 : home2 || kind3 === "stables" || kind3 === "smithy" || kind3 === "inn" ? side2 * spare : 0, room3 = p.lot === void 0 ? 99 : Math.max(0.12, p.d - hz * 2 - 0.2), deep2 = Math.min(room3, kind3 === "chapel" ? 4.4 : kind3 === "minster" ? Math.max(0.5, Math.min(3, p.d - hz * 2 - 0.5)) : kind3 === "great_tower" ? 0.25 : land3 ? 1.2 + r() * 1.6 : 0.12 + r() * 0.5), look4 = seed(), more2 = { seed: look4, sure: true, more: home2 ? {} : { open: true } }, h = kind3 === "minster" ? ASIDE.reduce((any9, u) => [0, -1.2, -2.5].reduce((got, back3) => got ?? house(g2, p, kind3, u, Math.max(0.5, deep2 + back3), more2), any9), null) : [0, 1.4, 2.8, -1, 4.2].reduce((got, back3) => got ?? house(g2, p, kind3, back3 < 0 ? 0 : free3, Math.min(room3, deep2 + Math.max(0, back3)), more2), null);
+  const land3 = o.most <= 4, home2 = p.use === "house", free3 = kind3 === "chapel" ? 0 : home2 || kind3 === "stables" || kind3 === "smithy" || kind3 === "inn" ? side2 * spare : 0, room3 = p.lot === void 0 ? 99 : Math.max(0.12, p.d - hz * 2 - 0.2), deep2 = Math.min(room3, kind3 === "chapel" ? 4.4 : kind3 === "minster" ? Math.max(0.5, Math.min(3, p.d - hz * 2 - 0.5)) : kind3 === "great_tower" ? 0.25 : land3 ? 1.2 + r() * 1.6 : 0.12 + r() * 0.5), look5 = seed(), more2 = { seed: look5, sure: true, more: home2 ? {} : { open: true } }, h = kind3 === "minster" ? ASIDE.reduce((any9, u) => [0, -1.2, -2.5].reduce((got, back3) => got ?? house(g2, p, kind3, u, Math.max(0.5, deep2 + back3), more2), any9), null) : [0, 1.4, 2.8, -1, 4.2].reduce((got, back3) => got ?? house(g2, p, kind3, back3 < 0 ? 0 : free3, Math.min(room3, deep2 + Math.max(0, back3)), more2), null);
   if (!h) {
     green(g2, p, o, r);
     return;
@@ -18500,7 +18694,7 @@ function seek(at12, within8, wish, ok, tries2 = 260) {
   }
   return best;
 }
-var STEP4 = 128;
+var STEP5 = 128;
 var surveys = null;
 var surveyedFor = null;
 var landKey = () => contSites();
@@ -18508,14 +18702,14 @@ function surveyOf(region4) {
   if (!surveys || surveyedFor !== landKey()) {
     surveyedFor = landKey();
     const found4 = /* @__PURE__ */ new Map(), b2 = CONTINENT_BOUNDS;
-    for (let x = b2.minX + STEP4; x < b2.maxX; x += STEP4) for (let z2 = b2.minZ + STEP4; z2 < b2.maxZ; z2 += STEP4) {
+    for (let x = b2.minX + STEP5; x < b2.maxX; x += STEP5) for (let z2 = b2.minZ + STEP5; z2 < b2.maxZ; z2 += STEP5) {
       const r = regionAt(x, z2), l = r && found4.get(r);
       if (l) l.push({ x, z: z2 });
       else if (r) found4.set(r, [{ x, z: z2 }]);
     }
     surveys = new Map([...found4].map(([id5, points]) => {
       const xs = points.map((p) => p.x), zs = points.map((p) => p.z), mean = (v) => v.reduce((n2, o) => n2 + o, 0) / v.length;
-      return [id5, { points, minX: Math.min(...xs) - STEP4, maxX: Math.max(...xs) + STEP4, minZ: Math.min(...zs) - STEP4, maxZ: Math.max(...zs) + STEP4, middle: { x: mean(xs), z: mean(zs) } }];
+      return [id5, { points, minX: Math.min(...xs) - STEP5, maxX: Math.max(...xs) + STEP5, minZ: Math.min(...zs) - STEP5, maxZ: Math.max(...zs) + STEP5, middle: { x: mean(xs), z: mean(zs) } }];
     }));
   }
   return surveys.get(region4);
@@ -18615,8 +18809,8 @@ function* encloseSteps(kind3, middle2, boxes, streets2, open6, rng2) {
     const a = line6[i], b2 = line6[(i + 1) % line6.length], len = far2(a, b2);
     let best = null, depth = Infinity;
     if (len > GAP[kind3]) for (const p2 of points) {
-      const d = cross(a, b2, p2) / len, along4 = ((p2.x - a.x) * (b2.x - a.x) + (p2.z - a.z) * (b2.z - a.z)) / len;
-      if (d > 0.05 && d < depth && along4 > 0 && along4 < len && !line6.some((q) => q.x === p2.x && q.z === p2.z)) {
+      const d = cross(a, b2, p2) / len, along5 = ((p2.x - a.x) * (b2.x - a.x) + (p2.z - a.z) * (b2.z - a.z)) / len;
+      if (d > 0.05 && d < depth && along5 > 0 && along5 < len && !line6.some((q) => q.x === p2.x && q.z === p2.z)) {
         best = p2;
         depth = d;
       }
@@ -18709,10 +18903,10 @@ function* encloseSteps(kind3, middle2, boxes, streets2, open6, rng2) {
   for (let i = 0; i < n2; i++) {
     const a = line6[i], b2 = line6[(i + 1) % n2], len = far2(a, b2), ux = (b2.x - a.x) / len, uz = (b2.z - a.z) / len, over3 = (t3) => Math.min(1, hz * tan(Math.min(1.2, Math.abs(t3) / 2)));
     if (a.gate || len < 0.5) continue;
-    const from5 = -over3(turnAt(i)), run2 = len + over3(turnAt(i + 1)) - from5, m = Math.max(1, Math.round(run2 / (hx * 2)));
+    const from5 = -over3(turnAt(i)), run3 = len + over3(turnAt(i + 1)) - from5, m = Math.max(1, Math.round(run3 / (hx * 2)));
     yield;
     for (let k = 0; k < m; k++) {
-      const l = from5 + run2 * (k + 0.5) / m, x = a.x + ux * l, z2 = a.z + uz * l, yaw = atan2(uz, -ux), s = run2 / m / (hx * 2);
+      const l = from5 + run3 * (k + 0.5) / m, x = a.x + ux * l, z2 = a.z + uz * l, yaw = atan2(uz, -ux), s = run3 / m / (hx * 2);
       if (dry(x, z2) && !trodden.some((p) => beyondBox({ x, z: z2, hx: hx * s, hz, yaw }, p.x, p.z) < 0.5)) add2(kind3, x, z2, yaw, s);
     }
   }
@@ -18905,7 +19099,7 @@ function camp(g2, q, o, r) {
 }
 
 // packages/shared/src/town/outward.ts
-var STEP5 = 3;
+var STEP6 = 3;
 var NEAR_M = 190;
 var LEAST_M = 45;
 var CLIMB2 = 0.95;
@@ -18932,7 +19126,7 @@ function outward(land3, line6, gate4, way3, strips2, half, own4) {
   const shut2 = (a, b2) => land3.wet(b2.x, b2.z) || own4(b2) || !!land3.taken?.(b2.x, b2.z) || Math.abs(land3.height(b2.x, b2.z) - land3.height(a.x, a.z)) > CLIMB2 * far(a, b2) || strips2.some((s) => s.points.some((q, i) => i > 0 && offPiece(b2.x, b2.z, s.points[i - 1], q) < s.half + half));
   const pts = [spot5(Math.min(1, long2))];
   let there = false, stuck = false;
-  for (let d = 1 + STEP5; d <= long2 && !there && !stuck; d += STEP5) {
+  for (let d = 1 + STEP6; d <= long2 && !there && !stuck; d += STEP6) {
     const p = spot5(d);
     if (shut2(pts[pts.length - 1], p)) {
       stuck = true;
@@ -18942,11 +19136,11 @@ function outward(land3, line6, gate4, way3, strips2, half, own4) {
     there = d > 6 && onto(p).d < 0.4;
   }
   if (!there) for (let i = 0, p = pts[pts.length - 1], goal2 = onto(p); i < 90 && !there; i++) {
-    if (goal2.d >= NEAR_M && pts.length * STEP5 > LEAST_M) break;
+    if (goal2.d >= NEAR_M && pts.length * STEP6 > LEAST_M) break;
     const from5 = pts[pts.length - 2] ?? spot5(-2), t3 = goal2.d < NEAR_M ? atan2(goal2.at.x - p.x, goal2.at.z - p.z) : atan2(p.x - from5.x, p.z - from5.z);
     let best = null, worst = Infinity;
     for (const u of [0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95, 1.3, -1.3]) {
-      const q = { x: p.x + sin(t3 + u) * STEP5, z: p.z + cos(t3 + u) * STEP5 };
+      const q = { x: p.x + sin(t3 + u) * STEP6, z: p.z + cos(t3 + u) * STEP6 };
       if (shut2(p, q)) continue;
       const cost3 = Math.abs(u) * 1.6 + Math.abs(land3.height(q.x, q.z) - land3.height(p.x, p.z)) * 1.5;
       if (cost3 < worst) {
@@ -18985,8 +19179,8 @@ function plant2(culture, region4, { x, z: z2, on: on2, roll: roll4 }) {
 }
 
 // packages/shared/src/town/town.ts
-function buildTown(o, land3, look4) {
-  for (const job = townSteps(o, land3, look4); ; ) {
+function buildTown(o, land3, look5) {
+  for (const job = townSteps(o, land3, look5); ; ) {
     const q = job.next();
     if (q.done) return q.value;
   }
@@ -19010,7 +19204,7 @@ function* laid(asked2, land3) {
   const { plots, missing } = yield* cutPlots(o, ways2, luck4("plots"));
   return { x: o.x, z: o.z, ways: ways2, plots, missing, places: null };
 }
-function* townSteps(asked2, given, look4, plan2) {
+function* townSteps(asked2, given, look5, plan2) {
   const theirs = asked2.beside, land3 = theirs?.length ? { ...given, taken: (x, z2) => theirs.some((s) => hypot(s.x - x, s.z - z2) < hypot(asked2.x - x, asked2.z - z2) * s.share) || !!given.taken?.(x, z2) } : given;
   const luck4 = (what) => mulberry32(hashString(`${asked2.id}:${what}`)), base12 = plan2 ?? (yield* laid(asked2, land3)), o = { ...asked2, x: base12.x, z: base12.z }, { net, market: place7 } = base12.ways, wanted = askedFor(o).filter((q) => q.from <= o.stage).map((q) => q.kind);
   const market = place7 && base12.places ? { ...place7, green: o.stage <= 4 } : place7, missing = [...base12.missing], signs = signsOf(base12.places ? base12.plots : [], place7 ?? o, o.stage, (p, w, d) => ASIDE.some((u) => {
@@ -19039,7 +19233,7 @@ function* townSteps(asked2, given, look4, plan2) {
     p.use = "orchard";
     green(g2, p, o);
   }
-  const spots2 = base12.places ? setPlaces(g2, base12.places, market, o, new Set(wanted.filter((k) => ON_MARKET.has(k))), luck4("market")) : o.stage < 3 ? setCamp(g2, o, luck4("camp")) : market ? setMarket(g2, market, o, wanted.filter((k) => ON_MARKET.has(k)), luck4("market"), here7) : bare(o);
+  const spots2 = base12.places ? setPlaces(g2, base12.places, market, o, new Set(wanted.filter((k) => ON_MARKET.has(k))), luck4("market")) : o.stage < 3 ? setCamp(g2, o, luck4("camp")) : market ? setMarket(g2, market, o, wanted.filter((k) => ON_MARKET.has(k)), luck4("market"), here7) : bare2(o);
   yield;
   if (o.stage >= 6) yield* corners(g2, o);
   yield;
@@ -19111,7 +19305,7 @@ function* townSteps(asked2, given, look4, plan2) {
     shown.push(...trimmed(s, here7, plots, rim, o));
     yield;
   }
-  return { input: asked2, x: o.x, z: o.z, streets: shown, market: o.stage >= 3 ? market : null, plots, structures: g2.structures, small: g2.small, trees: g2.trees.map((t3) => plant2(look4.culture, look4.region, t3)), paths: g2.paths, patches: g2.patches, strips: strips2, doors: g2.doors, gates: gates3, ...{ wake: spots2.wake, stone: spots2.stone }, chest: chestOf(g2, spots2), r, out: Math.max(r, ...strips2.flatMap((q) => q.points.map((p) => far(p, o)))), missing };
+  return { input: asked2, x: o.x, z: o.z, streets: shown, market: o.stage >= 3 ? market : null, plots, structures: g2.structures, small: g2.small, trees: g2.trees.map((t3) => plant2(look5.culture, look5.region, t3)), paths: g2.paths, patches: g2.patches, strips: strips2, doors: g2.doors, gates: gates3, ...{ wake: spots2.wake, stone: spots2.stone }, chest: chestOf(g2, spots2), r, out: Math.max(r, ...strips2.flatMap((q) => q.points.map((p) => far(p, o)))), missing };
 }
 function* tidy(g2) {
   const houses2 = g2.structures.filter((s) => s.plot !== void 0).map((s) => ({ s, q: cornersOf({ x: s.x, z: s.z, yaw: s.yaw, ...halvesOf(s.kind, s.s) }, -0.1) })), solid = (s) => FOOTPRINTS[s.kind].k !== "none" && FOOTPRINTS[s.kind].k !== "gate";
@@ -19142,17 +19336,17 @@ function trimmed(s, here7, plots, rim, o) {
     const met = here7.filter((q) => q !== s).flatMap((q) => [0, q.line.length].map((at12) => s.line.near(q.line.on(at12))).filter((n2) => n2.d < 2.5).map((n2) => n2.s));
     return [piece2(s.out[0] ? Math.min(lastHouse(plots, s, 0, o), ...met) : 0, s.out[1] ? Math.max(lastHouse(plots, s, 1, o), ...met) : end2)];
   }
-  const runs2 = [], inside4 = (d) => {
+  const runs3 = [], inside4 = (d) => {
     const p = s.line.on(d);
     return within(rim, p.x, p.z);
   };
   for (let d = mid3 % 1; d <= end2; d++) if (d < mid3 && !s.out[0] || d > mid3 && !s.out[1] || inside4(d)) {
-    const run2 = runs2[runs2.length - 1];
-    if (run2 && d - run2[1] < 25) run2[1] = d;
-    else runs2.push([d, d]);
+    const run3 = runs3[runs3.length - 1];
+    if (run3 && d - run3[1] < 25) run3[1] = d;
+    else runs3.push([d, d]);
   }
-  const own4 = runs2.find(([a, b2]) => a <= mid3 && b2 >= mid3) ?? [mid3 + 1, mid3 - 1], cut = ([a, b2]) => piece2(a < 1 ? 0 : a - 1.4, b2 > end2 - 1 ? end2 : Math.min(end2, b2 + 1.4));
-  return [cut(own4), ...runs2.filter((r) => r !== own4 && r[1] - r[0] > 12).map(cut)];
+  const own4 = runs3.find(([a, b2]) => a <= mid3 && b2 >= mid3) ?? [mid3 + 1, mid3 - 1], cut = ([a, b2]) => piece2(a < 1 ? 0 : a - 1.4, b2 > end2 - 1 ? end2 : Math.min(end2, b2 + 1.4));
+  return [cut(own4), ...runs3.filter((r) => r !== own4 && r[1] - r[0] > 12).map(cut)];
 }
 var hullOf2 = (o, r) => Array.from({ length: 16 }, (_, i) => ({ x: o.x + sin(i / 16 * 6.283) * (r + 3), z: o.z + cos(i / 16 * 6.283) * (r + 3) }));
 function outskirts(g2, o, wanted, rim, here7, missing, r) {
@@ -19207,7 +19401,7 @@ function outskirts(g2, o, wanted, rim, here7, missing, r) {
   }
 }
 var OUT = /* @__PURE__ */ new Set(["windmill", "haystack", "scarecrow", "burrow_hut", "crypt"]);
-var bare = (o) => ({ wake: { x: o.x + 3, z: o.z, yaw: o.yaw }, stone: { x: o.x, z: o.z + 5, yaw: o.yaw }, chest: { x: o.x - 4, z: o.z, yaw: o.yaw } });
+var bare2 = (o) => ({ wake: { x: o.x + 3, z: o.z, yaw: o.yaw }, stone: { x: o.x, z: o.z + 5, yaw: o.yaw }, chest: { x: o.x - 4, z: o.z, yaw: o.yaw } });
 var chestOf = (g2, s) => {
   const d = g2.doors.get("storehouse");
   return d ? { ...from(d, 1.9, -0.2), yaw: d.yaw } : g2.doors.has("market") ? s.chest : null;
@@ -19306,12 +19500,12 @@ function lamps(g2, o) {
 function about(g2, wanted, here7, market, rim, o, missing, r) {
   const rest2 = wanted.filter((k) => !isPlaced(k) && !HOMES2.has(k) && !ELSEWHERE.has(k) && !ON_MARKET.has(k) && !OUT.has(k) && !AT_WATER.has(k) && k !== "field");
   if (rest2.length === 0) return;
-  const mid3 = market ?? o, spots2 = [], look4 = (p) => atan2(mid3.x - p.x, mid3.z - p.z);
+  const mid3 = market ?? o, spots2 = [], look5 = (p) => atan2(mid3.x - p.x, mid3.z - p.z);
   if (market) for (const side2 of market.sides) {
     const l = new Line(side2);
     for (let at12 = 1.5; at12 < l.length - 1; at12 += 2.2) {
       const q = l.on(at12), p = mix3(q, mid3, 1.7 / Math.max(2, far(q, mid3)));
-      spots2.push({ p, yaw: look4(p), d: far(p, mid3) * 0.4 + r() * 6 });
+      spots2.push({ p, yaw: look5(p), d: far(p, mid3) * 0.4 + r() * 6 });
     }
   }
   for (const s of here7) for (let at12 = 3; at12 < s.line.length - 2; at12 += 3.1) for (const side2 of [1, -1]) {
@@ -19323,7 +19517,7 @@ function about(g2, wanted, here7, market, rim, o, missing, r) {
     const m = Math.ceil(market.hx / 2.4), n2 = Math.ceil(market.hz / 2.2);
     for (let i = -m; i <= m; i++) for (let k = -n2; k <= n2; k++) {
       const p = from(market, i * 2.4, k * 2.2);
-      if (toRim(market.rim, p) < -1.8) spots2.push({ p, yaw: look4(p) + Math.PI, d: 26 + r() * 20 });
+      if (toRim(market.rim, p) < -1.8) spots2.push({ p, yaw: look5(p) + Math.PI, d: 26 + r() * 20 });
     }
   }
   spots2.sort((a, b2) => a.d - b2.d);
@@ -19413,13 +19607,13 @@ function* furlongs(g2, o, streets2, plots, rim, r) {
         const t3 = j8 / m - 0.5, q = c2 + bend * sin(t3 * Math.PI) * Math.abs(sin(t3 * Math.PI));
         return { x: mid3.x + ux * t3 * long2 + uz * q, z: mid3.z + uz * t3 * long2 - ux * q };
       });
-      let run2 = [], best = [];
+      let run3 = [], best = [];
       for (let j8 = 0; j8 < pts.length; j8++) {
         const p = pts[j8], ok = clear5(p, half) && (j8 === 0 || Math.abs(land3.height(p.x, p.z) - land3.height(pts[j8 - 1].x, pts[j8 - 1].z)) < 1.05);
-        if (ok) run2.push(p);
+        if (ok) run3.push(p);
         if (!ok || j8 === pts.length - 1) {
-          if (run2.length > best.length) best = run2;
-          run2 = [];
+          if (run3.length > best.length) best = run3;
+          run3 = [];
         }
       }
       v += half * 2 + 0.35;
@@ -20214,6 +20408,7 @@ var valeWater = (x, z2) => {
 };
 var VALE_UNDER = { height: (x, z2) => valeLand(x, z2) + stonesUp(x, z2), water: lakeWater };
 var VALE_CLIMB = 1.1;
+var valeWall = (x, z2) => galleryDistance(x, z2) < 0.5 ? Infinity : WALL;
 function valeSlope(x, z2, e = 1.6) {
   return hypot(valeHeight(x + e, z2) - valeHeight(x - e, z2), valeHeight(x, z2 + e) - valeHeight(x, z2 - e)) / (2 * e);
 }
@@ -20282,12 +20477,12 @@ function claims(p) {
     const [u, v] = seenFrom(o.s, q);
     return u > -o.left - 0.3 && u < o.right + 0.3 && v > -o.back - 0.3 && v < o.front + 0.3;
   })());
-  const STEP11 = 0.8;
+  const STEP12 = 0.8;
   for (let go = true; go; ) {
     go = false;
     for (const c2 of all7) for (const way3 of ["front", "left", "right", "back"]) {
       if (c2.shut.has(way3)) continue;
-      const next3 = { ...c2, [way3]: c2[way3] + STEP11 }, most3 = way3 === "left" || way3 === "right" ? c2.most.side : c2.most[way3];
+      const next3 = { ...c2, [way3]: c2[way3] + STEP12 }, most3 = way3 === "left" || way3 === "right" ? c2.most.side : c2.most[way3];
       if (next3[way3] > most3) {
         c2.shut.add(way3);
         continue;
@@ -20453,9 +20648,9 @@ function dress(p) {
     fence(g2, plot3, input2, TOWNLY.has(c2.s.kind) ? c2.front + c2.hz : Math.min(plot3.d * 0.5, c2.front * 0.6), !plots.some((o) => o !== plot3 && far(o.quad[0], plot3.quad[1]) < 1.2));
     overgrown(g2, plot3, mulberry32(plot3.seed + 77));
   }
-  const bush = mulberry32(hashString(`${p.id} corners`)), STEP11 = 4.4, n2 = Math.ceil(p.r / STEP11);
+  const bush = mulberry32(hashString(`${p.id} corners`)), STEP12 = 4.4, n2 = Math.ceil(p.r / STEP12);
   for (let i = -n2; i <= n2; i++) for (let k = -n2; k <= n2; k++) {
-    const q = { x: p.x + (i + k % 2 * 0.5) * STEP11 + (bush() - 0.5) * 1.8, z: p.z + k * STEP11 + (bush() - 0.5) * 1.8 }, roll4 = bush(), near23 = plots.reduce((d, o) => Math.min(d, toRim(o.quad, q)), 99), walled = p.stage >= 5 && townDistance(q.x, q.z) < -2.4;
+    const q = { x: p.x + (i + k % 2 * 0.5) * STEP12 + (bush() - 0.5) * 1.8, z: p.z + k * STEP12 + (bush() - 0.5) * 1.8 }, roll4 = bush(), near23 = plots.reduce((d, o) => Math.min(d, toRim(o.quad, q)), 99), walled = p.stage >= 5 && townDistance(q.x, q.z) < -2.4;
     if (near23 < 0.8 || !walled && near23 > 5.5 || edge(q) < 1.2 || wet2(q.x, q.z) || steep(q) || VALE_OPEN.some((o) => far(o, q) < o.r * 0.8)) continue;
     if (walled && roll4 < 0.34 && edge(q) > 3) g2.tree(q.x, q.z, "about", roll4 / 0.34, 1.6);
     else if (roll4 < 0.72 && g2.room(q.x, q.z, 0.8)) g2.put("garden_bush", q.x, q.z, roll4 * 40, { s: 0.75 + roll4 * 0.5, seed: Math.floor(roll4 * 1e6), gap: 0.05 });
@@ -20581,8 +20776,8 @@ function valeGround(x, z2) {
   const south = within8("southwood", 24), high = Math.max(smooth6(TREELINE[0], TREELINE[1], valeHeight(x, z2) + wobble * 0.22), 1 - smooth6(-125, -85, z2 + wobble)) * (1 - south), d = drift(x, z2);
   const free3 = (1 - web) * (1 - grave) * (1 - blight) * (1 - stone2) * (1 - smooth6(0.55, 0.95, farm));
   const rim = 1 - smooth6(18, 58, edge + wobble), deep2 = Math.max(rim, south);
-  const sunny = Math.max(within8("hives", 14), within8("orchard", 5)), bare2 = within8("highfold", 16);
-  const wood2 = Math.max(deep2, 1 - smooth6(0.66, 0.84, d)) * smooth6(4, 15, town2 + wobble * 0.5) * (1 - 0.92 * sunny), moor = Math.max(smooth6(0.4, 0.6, d) * (1 - rim), 0.9 * bare2);
+  const sunny = Math.max(within8("hives", 14), within8("orchard", 5)), bare3 = within8("highfold", 16);
+  const wood2 = Math.max(deep2, 1 - smooth6(0.66, 0.84, d)) * smooth6(4, 15, town2 + wobble * 0.5) * (1 - 0.92 * sunny), moor = Math.max(smooth6(0.4, 0.6, d) * (1 - rim), 0.9 * bare3);
   return {
     town: 1 - smooth6(-5, 1, town2),
     road: Math.max(1 - smooth6(-0.6, 1.4, way3), troddenAt(x, z2)),
@@ -21810,8 +22005,8 @@ function xpToNext(level4) {
 var realmId = (region4, name3) => name3.includes(":") ? name3 : `${region4}:${name3}`;
 var realmTaleId = (region4, name3) => name3.startsWith("tale:") ? name3 : `tale:${region4}:${name3}`;
 var regionOf = (id5) => {
-  const bare2 = id5.startsWith("tale:") ? id5.slice(5) : id5, i = bare2.indexOf(":");
-  return i < 0 ? null : bare2.slice(0, i);
+  const bare3 = id5.startsWith("tale:") ? id5.slice(5) : id5, i = bare3.indexOf(":");
+  return i < 0 ? null : bare3.slice(0, i);
 };
 
 // packages/shared/src/realm/archetypes.ts
@@ -55162,7 +55357,7 @@ function near(x, z2, ear = 0) {
   }
   return { x, z: z2 };
 }
-var ROUNDS2 = [
+var ROUNDS3 = [
   // The Host walks along the back of its post, and what it pays along the back of the Hold. The roads belong to whoever travels.
   { who: ["levyman", "levyman"], level: 6, area: "tithepost", way: [[-118, -88], [-94, -94], [-68, -88]] },
   { who: ["cutthroat"], level: 8, area: "redsash", way: [[66, -206], [88, -214], [110, -206]] }
@@ -55200,7 +55395,7 @@ function valeSpawns() {
     for (const h of haunts) taken4.push({ ...h, gap: r.mild ? 15 : 24 });
     out6.push({ enemy: r.enemy, ...at12, roam: 5, level: r.level, area: null, camp: camp3++, haunts, ...r.mild ? { mild: true } : {} });
   }
-  for (const r of ROUNDS2) {
+  for (const r of ROUNDS3) {
     const route = r.way.map(([x2, z3]) => ({ x: x2, z: z3 })), [x, z2] = r.way[0];
     for (const p of route) taken4.push({ ...p, gap: 15 });
     r.who.forEach((enemy3, k) => {
@@ -55672,13 +55867,13 @@ function buildGround(def2, solid) {
   for (const p of pieces) for (const e of p.edges) {
     const ox = e.nx * OUT10, oz = e.nz * OUT10;
     let open6 = [[0, 1]];
-    const along4 = [];
+    const along5 = [];
     for (const q of pieces) {
       if (q === p) continue;
       const c2 = clip(e.ax + ox, e.az + oz, e.bx + ox, e.bz + oz, q);
       if (!c2 || (c2[1] - c2[0]) * e.len <= 1e-3) continue;
       open6 = subtract(open6, c2);
-      along4.push(c2);
+      along5.push(c2);
       const mine2 = rooms2.get(p.def.room), theirs = rooms2.get(q.def.room);
       if (mine2.top <= theirs.top + 0.3 && !(mine2 !== theirs && theirs.roof === "barrel" && mine2.top > theirs.top - 0.3)) continue;
       const n2 = Math.max(1, Math.round((c2[1] - c2[0]) * e.len / 0.5));
@@ -55698,7 +55893,7 @@ function buildGround(def2, solid) {
       const [ax, az] = at12(t0), [bx, bz] = at12(t1);
       walls2.push({ ax, az, bx, bz, nx: -e.nx, nz: -e.nz, ya: height2(ax + e.nx * -OUT10, az + e.nz * -OUT10), yb: height2(bx + e.nx * -OUT10, bz + e.nz * -OUT10), top: rooms2.get(p.def.room).top, room: p.def.room });
     }
-    for (const [t0, t1] of along4) {
+    for (const [t0, t1] of along5) {
       const n2 = Math.max(1, Math.ceil((t1 - t0) * e.len / 2));
       for (let k = 0; k < n2; k++) {
         const a = at12(t0 + (t1 - t0) * k / n2), b2 = at12(t0 + (t1 - t0) * (k + 1) / n2), mx = (a[0] + b2[0]) / 2, mz = (a[1] + b2[1]) / 2;
@@ -56634,13 +56829,13 @@ function straightWay(g2, a, b2) {
   return true;
 }
 var at5 = { x: 0, z: 0 };
-function wayPoint(f, x, z2, look4 = 7) {
+function wayPoint(f, x, z2, look5 = 7) {
   const { grid: g2, dist: dist3 } = f;
   let k = cellAt(g2, x, z2);
   if (k < 0 || dist3[k] === NOWHERE || k === f.goal) return null;
   const start = k;
   let best = -1;
-  for (let s = 0; s < look4 && k !== f.goal; s++) {
+  for (let s = 0; s < look5 && k !== f.goal; s++) {
     const i2 = k % g2.cols, j8 = (k - i2) / g2.cols;
     let to2 = -1, low = dist3[k];
     for (let d = 0; d < 8; d++) {
@@ -56665,9 +56860,9 @@ function wayPoint(f, x, z2, look4 = 7) {
 
 // packages/shared/src/dungeons/hazards.ts
 var TAU2 = Math.PI * 2;
-function pathOf(run2, marks3) {
-  const a = marks3[run2.at], b2 = run2.to ? marks3[run2.to] : a, yaw = run2.to ? Math.atan2(b2.x - a.x, b2.z - a.z) : a.yaw ?? 0;
-  return { x: a.x, z: a.z, yaw, x2: b2.x, z2: b2.z, yaw2: yaw + (run2.turns ?? 0) * TAU2 };
+function pathOf(run3, marks3) {
+  const a = marks3[run3.at], b2 = run3.to ? marks3[run3.to] : a, yaw = run3.to ? Math.atan2(b2.x - a.x, b2.z - a.z) : a.yaw ?? 0;
+  return { x: a.x, z: a.z, yaw, x2: b2.x, z2: b2.z, yaw2: yaw + (run3.turns ?? 0) * TAU2 };
 }
 function hazardPose(def2, p, at12, out6) {
   const t3 = Math.max(0, Math.min(1, (at12 - p.start) / (p.end - p.start)));
@@ -56689,8 +56884,8 @@ function hazardTouches(def2, at12, x, z2, slack = 0.12) {
       return Math.abs(dx * s + dz * c2) < shape.d / 2 + 0.2 - slack && Math.abs(dx * c2 - dz * s) < shape.w / 2 - slack;
     }
     case "arm": {
-      const s = Math.sin(at12.yaw), c2 = Math.cos(at12.yaw), along4 = dx * s + dz * c2;
-      return along4 > 0 && along4 < shape.len && Math.abs(dx * c2 - dz * s) < shape.thick / 2 + 0.2 - slack;
+      const s = Math.sin(at12.yaw), c2 = Math.cos(at12.yaw), along5 = dx * s + dz * c2;
+      return along5 > 0 && along5 < shape.len && Math.abs(dx * c2 - dz * s) < shape.thick / 2 + 0.2 - slack;
     }
   }
 }
@@ -56828,6 +57023,8 @@ var BRIARVALE = {
   height: (x, z2) => valeBelow()?.height(x, z2) ?? valeHeight(x, z2),
   underland: valeBelow,
   climb: VALE_CLIMB,
+  cliff: WALL,
+  cliffAt: valeWall,
   water: valeWater,
   under: VALE_UNDER
 };
@@ -56844,9 +57041,10 @@ var CONTINENT = {
   height: (x, z2) => landBelow()?.height(x, z2) ?? contHeight(x, z2),
   underland: landBelow,
   climb: CONTINENT_CLIMB,
+  cliff: WALL,
   water: waterAt,
   under: { height: contHeight, water: waterAt },
-  makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB })
+  makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB, cliff: WALL, cliffAt: wallIn })
 };
 var ZONES = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT, drowned_abbey: dungeonZone(DUNGEONS.drowned_abbey) };
 function collisionForZone(zone2, extra2 = []) {
@@ -56856,7 +57054,7 @@ function collisionForZone(zone2, extra2 = []) {
     if (extra2.length > 0) w.swap([], extra2);
     return joined2(w);
   }
-  return joined2(createCollisionWorld(zone2.bounds, extra2.length ? [...zone2.colliders, ...extra2] : zone2.colliders, zone2.id === "briarvale" ? valeHeight : zone2.height, zone2.climb, zone2.storey, { ...zone2.water ? { water: zone2.water } : {}, ...zone2.under ? { under: zone2.under } : {} }));
+  return joined2(createCollisionWorld(zone2.bounds, extra2.length ? [...zone2.colliders, ...extra2] : zone2.colliders, zone2.id === "briarvale" ? valeHeight : zone2.height, zone2.climb, zone2.storey, { ...zone2.water ? { water: zone2.water } : {}, ...zone2.under ? { under: zone2.under } : {}, ...zone2.cliff !== void 0 ? { cliff: zone2.cliff } : {}, ...zone2.cliffAt ? { cliffAt: zone2.cliffAt } : {} }));
 }
 
 // packages/shared/src/data/classes.ts
@@ -57411,7 +57609,7 @@ function rollItem(baseId, ilvl, rarity2, rng2, uid, o = {}) {
   const level4 = Math.max(1, Math.round(ilvl)), die2 = rng2(), named4 = o.profile ? PROFILES[o.profile] : one2(profilesFor(base12, o.classId ?? null, o.role), () => die2);
   const profile = rarity2 === "common" ? null : named4, better = rarity2 === "epic" || rarity2 === "legendary";
   const band = Math.min(5, bandOf(level4) + (better ? 1 : 0));
-  const quality = 1 - SPREAD2 + rng2() * SPREAD2 * 2, name3 = nameOf(base12, bandOf(level4), rarity2, profile, rng2), look4 = lookOf(base12, band, level4, rarity2, rng2, o.palette);
+  const quality = 1 - SPREAD2 + rng2() * SPREAD2 * 2, name3 = nameOf(base12, bandOf(level4), rarity2, profile, rng2), look5 = lookOf(base12, band, level4, rarity2, rng2, o.palette);
   return {
     uid,
     base: baseId,
@@ -57421,7 +57619,7 @@ function rollItem(baseId, ilvl, rarity2, rng2, uid, o = {}) {
     ilvl: level4,
     req: levelNeeded(level4, rarity2),
     stats: statsOf(base12, level4, rarity2, profile ? sharesFor(profile, makerOf(base12, o.classId)) : plainShares(base12, o.classId), quality, rng2()),
-    look: look4,
+    look: look5,
     bind: o.bind ?? (rarity2 === "common" ? "none" : "equip"),
     ...o.bind === "pickup" ? { bound: true } : {}
   };
@@ -57484,7 +57682,7 @@ function fullSet(c2, ilvl, rarity2, rng2, uid, o = {}) {
 }
 
 // packages/shared/src/items/uniques/make.ts
-var unique = (id5, name3, base12, rarity2, ilvl, profile, text4, look4) => ({ id: id5, name: name3, base: base12, rarity: rarity2, ilvl, shares: sharesFor(PROFILES[profile], makerOf(ITEM_BASES[base12])), text: text4, ...look4 ? { look: look4 } : {} });
+var unique = (id5, name3, base12, rarity2, ilvl, profile, text4, look5) => ({ id: id5, name: name3, base: base12, rarity: rarity2, ilvl, shares: sharesFor(PROFILES[profile], makerOf(ITEM_BASES[base12])), text: text4, ...look5 ? { look: look5 } : {} });
 var BONUS_SHARE = [0.03, 0.05];
 function suit(s) {
   const shares = sharesFor(PROFILES[s.profile], makerOf(ITEM_BASES[armorBase(s.armor, "chest")])), items = Object.entries(s.pieces).map(([slot, p]) => {
@@ -58358,7 +58556,7 @@ var FIND_KIND_IDS = list9.map((k) => k.id);
 var BARREN = /* @__PURE__ */ new Set([...BARE, ...BURNT, "glacier"]);
 
 // packages/shared/src/vale/things.ts
-var thing = (id5, name3, verb, doing, ms3 = 1500, backMs = 25e3, look4) => ({ id: id5, name: name3, verb, doing, ms: ms3, backMs, ...look4 ? { look: look4 } : {} });
+var thing = (id5, name3, verb, doing, ms3 = 1500, backMs = 25e3, look5) => ({ id: id5, name: name3, verb, doing, ms: ms3, backMs, ...look5 ? { look: look5 } : {} });
 var VALE_THINGS = {
   seed_sack: thing("seed_sack", "Seed Sack", "Pick up the seed sack", "Picking up"),
   lost_hen: thing("lost_hen", "Runaway Hen", "Catch the hen", "Catching the hen", 1200),
@@ -60219,8 +60417,8 @@ function insideShape(shape, ox, oz, yaw, x, z2, r = 0) {
     }
     case "line": {
       const s = Math.sin(yaw), c2 = Math.cos(yaw);
-      const along4 = dx * s + dz * c2, across5 = dx * c2 - dz * s;
-      return along4 >= -r && along4 <= shape.len + r && Math.abs(across5) <= shape.width / 2 + r;
+      const along5 = dx * s + dz * c2, across5 = dx * c2 - dz * s;
+      return along5 >= -r && along5 <= shape.len + r && Math.abs(across5) <= shape.width / 2 + r;
     }
   }
 }
@@ -60855,6 +61053,11 @@ var KINDS2 = {
 };
 var kindOf = new Map(Object.keys(KINDS2).flatMap((k) => KINDS2[k].map((b2) => [b2, k])));
 var kindOfBody = (d) => kindOf.get(d.body ?? d.id);
+var WINGED = /* @__PURE__ */ new Set(["bird", "aunts", "drake"]);
+var hasWings = (d) => {
+  const k = kindOfBody(d);
+  return k !== void 0 && WINGED.has(k);
+};
 var NONE4 = [];
 function pastimesOf(d) {
   const k = kindOfBody(d);
@@ -61123,7 +61326,7 @@ function roadFrom(id5, to2) {
   const r = ROADS.find((o) => o.a === id5 && o.b === to2 || o.b === id5 && o.a === to2);
   return r.a === id5 ? r.points : [...r.points].reverse();
 }
-function along2(id5, road3, d) {
+function along3(id5, road3, d) {
   const n2 = NODES[id5];
   for (let i = 1; i < road3.length; i++) {
     const p = road3[i - 1], q = road3[i], dp = Math.hypot(p.x - n2.x, p.z - n2.z), dq = Math.hypot(q.x - n2.x, q.z - n2.z);
@@ -61155,7 +61358,7 @@ function campSites(id5, from5) {
   const roads3 = [via, ...neighbors(id5).filter((o) => o !== via)];
   const facing3 = (p) => ({ ...p, yaw: Math.atan2(n2.x - p.x, n2.z - p.z) });
   const beside5 = (road3, d, aside2, r) => {
-    const at12 = along2(id5, road3, d);
+    const at12 = along3(id5, road3, d);
     return facing3(clear2(at12.x + Math.cos(at12.yaw) * aside2, at12.z - Math.sin(at12.yaw) * aside2, r));
   };
   const all7 = roads3.flatMap((to2, i) => {
@@ -61179,13 +61382,13 @@ function campSites(id5, from5) {
   return list17;
 }
 var bossPost = (id5, from5) => {
-  const p = along2(id5, roadFrom(id5, approachVia(id5, from5)), BOSS_M);
+  const p = along3(id5, roadFrom(id5, approachVia(id5, from5)), BOSS_M);
   return { ...p, yaw: Math.atan2(NODES[id5].x - p.x, NODES[id5].z - p.z) };
 };
 function marchRoute(id5, from5, tier2, safeM = TOWN_RADIUS[tier2]) {
   const via = approachVia(id5, from5), road3 = roadFrom(id5, via);
-  const start = along2(via, [...road3].reverse(), via === from5 ? 33 : NODES[via].radius + 10);
-  const gate4 = along2(id5, road3, safeM + GATE_GAP_M);
+  const start = along3(via, [...road3].reverse(), via === from5 ? 33 : NODES[via].radius + 10);
+  const gate4 = along3(id5, road3, safeM + GATE_GAP_M);
   const n2 = NODES[id5], d = (p) => Math.hypot(p.x - n2.x, p.z - n2.z);
   const between6 = road3.filter((p) => d(p) > d(gate4) + 3 && d(p) < d(start) - 3).reverse();
   return [start, ...between6, gate4].map(({ x, z: z2 }) => ({ x, z: z2 }));
@@ -61257,7 +61460,7 @@ var guestBossSpawn = (node4) => {
 var PATROLS17 = [["skirmisher", "skirmisher", "cultist"], ["brute", "skirmisher"], ["skirmisher", "skirmisher", "skirmisher"]];
 var PATROL_RESPAWN_MS = 18e4;
 function patrolRoute(from5, to2) {
-  const road3 = roadFrom(from5, to2), a = along2(from5, road3, NODES[from5].radius + 8), b2 = along2(to2, [...road3].reverse(), NODES[to2].radius + 8);
+  const road3 = roadFrom(from5, to2), a = along3(from5, road3, NODES[from5].radius + 8), b2 = along3(to2, [...road3].reverse(), NODES[to2].radius + 8);
   const d = (p, id5) => Math.hypot(p.x - NODES[id5].x, p.z - NODES[id5].z);
   return [a, ...road3.filter((p) => d(p, from5) > NODES[from5].radius + 11 && d(p, to2) > NODES[to2].radius + 11), b2].map(({ x, z: z2 }) => ({ x, z: z2 }));
 }
@@ -65395,8 +65598,8 @@ var ROWS4 = [
   hold2("riven", "works", "seam_below", "The Seam Below", 3994, 433, 0.89, 34, 50, "fort_plumbline", { trade: "mine" }),
   hold2("riven", "camp", "shifting_tents", "Shifting Tents", 3505, -700, -2.22, 26, 50, "fort_plumbline")
 ];
-var HOLDS = ROWS4.map(({ from: _, ...h }) => ({ ...h, feeds: ROWS4.filter((r) => r.from === h.id).map((r) => r.id) }));
-var byId2 = new Map(HOLDS.map((h) => [h.id, h]));
+var HOLDS2 = ROWS4.map(({ from: _, ...h }) => ({ ...h, feeds: ROWS4.filter((r) => r.from === h.id).map((r) => r.id) }));
+var byId2 = new Map(HOLDS2.map((h) => [h.id, h]));
 var from2 = new Map(ROWS4.map((r) => [r.id, r.from]));
 var holdDef = (id5) => byId2.get(id5);
 var fedBy = (id5) => {
@@ -65404,7 +65607,7 @@ var fedBy = (id5) => {
   return f ? byId2.get(f) ?? null : null;
 };
 var byRegion = /* @__PURE__ */ new Map();
-for (const h of HOLDS) {
+for (const h of HOLDS2) {
   const l = byRegion.get(h.region);
   if (l) l.push(h);
   else byRegion.set(h.region, [h]);
@@ -65414,7 +65617,7 @@ var CELL7 = 64;
 var cells5 = /* @__PURE__ */ new Map();
 var NONE7 = [];
 var key2 = (cx, cz) => cx * 4096 + cz;
-for (const h of HOLDS) for (let cx = Math.floor((h.x - h.r) / CELL7); cx <= Math.floor((h.x + h.r) / CELL7); cx++) for (let cz = Math.floor((h.z - h.r) / CELL7); cz <= Math.floor((h.z + h.r) / CELL7); cz++) {
+for (const h of HOLDS2) for (let cx = Math.floor((h.x - h.r) / CELL7); cx <= Math.floor((h.x + h.r) / CELL7); cx++) for (let cz = Math.floor((h.z - h.r) / CELL7); cz <= Math.floor((h.z + h.r) / CELL7); cz++) {
   const k = key2(cx, cz), l = cells5.get(k);
   if (l) l.push(h);
   else cells5.set(k, [h]);
@@ -65431,7 +65634,7 @@ function holdOn(x, z2, more2 = 0) {
   }
   return best;
 }
-var holdOfSite = (site3) => HOLDS.find((h) => h.site === site3) ?? null;
+var holdOfSite = (site3) => HOLDS2.find((h) => h.site === site3) ?? null;
 
 // packages/shared/src/realm/outline.ts
 var COMPASS = { s: 0, se: Math.PI / 4, e: Math.PI / 2, ne: 3 * Math.PI / 4, n: Math.PI, nw: -3 * Math.PI / 4, w: -Math.PI / 2, sw: -Math.PI / 4 };
@@ -65510,7 +65713,7 @@ var LOOKS = {
   horde: (r) => [["ember_brazier", 0, 0], ...round8("war_tent", 3, 7, r), ["bone_totem", 3.4, 2.6], ["cage", -3.8, -3], ["war_banner", -2.6, 3.8], ["spike_wall", 0, 11, 0], ["spike_wall", 7.4, 8.6, 0.7]]
 };
 var CAMP_LOOKS = Object.keys(LOOKS);
-var piecesOf2 = (look4, rng2) => look4 === void 0 ? [] : typeof look4 === "string" ? LOOKS[look4](rng2) : look4;
+var piecesOf2 = (look5, rng2) => look5 === void 0 ? [] : typeof look5 === "string" ? LOOKS[look5](rng2) : look5;
 var roomOf2 = (pieces) => Math.max(3, ...pieces.map(([, x, z2]) => hypot(x, z2) + 2));
 
 // packages/shared/src/settlements/cultures.ts
@@ -65761,12 +65964,12 @@ function crooked(a, b2, rng2) {
 function cityStreets(site3, r, open6, roads3, rng2) {
   const streets2 = [], quarters = [], at12 = (a, d) => ({ x: site3.x + sin(a) * d, z: site3.z + cos(a) * d });
   const lay2 = (points, half) => {
-    let run2 = [];
+    let run3 = [];
     const flush = () => {
-      if (run2.length > 5) streets2.push({ points: run2, half, own: true, inner: true });
-      run2 = [];
+      if (run3.length > 5) streets2.push({ points: run3, half, own: true, inner: true });
+      run3 = [];
     };
-    for (const p of points) if (dry(p.x, p.z)) run2.push(p);
+    for (const p of points) if (dry(p.x, p.z)) run3.push(p);
     else flush();
     flush();
   };
@@ -65920,15 +66123,15 @@ function streetsAt(site3, r, rng2) {
   const out6 = [];
   let near23 = null;
   for (const road3 of contRoads()) {
-    let run2 = [];
+    let run3 = [];
     const flush = () => {
-      if (run2.length > 4) out6.push({ points: run2, half: road3.half });
-      run2 = [];
+      if (run3.length > 4) out6.push({ points: run3, half: road3.half });
+      run3 = [];
     };
     for (const p of road3.points.length > 1 && road3.points.some((q) => hypot(q.x - site3.x, q.z - site3.z) < r + 60) ? evenly2(road3.points, 2) : []) {
       const d = hypot(p.x - site3.x, p.z - site3.z);
       if (!near23 || d < near23.d) near23 = { p, d };
-      if (d < r + 14) run2.push(p);
+      if (d < r + 14) run3.push(p);
       else flush();
     }
     flush();
@@ -66177,9 +66380,9 @@ function boardsAt(spans, x, z2) {
   for (const s of spans) {
     const dx = x - s.x, dz = z2 - s.z;
     if (Math.abs(dx) > 32 || Math.abs(dz) > 32) continue;
-    const c2 = cos(s.yaw), n2 = sin(s.yaw), across5 = dx * c2 - dz * n2, along4 = dx * n2 + dz * c2, half = s.long / 2, over3 = Math.abs(along4) - half;
+    const c2 = cos(s.yaw), n2 = sin(s.yaw), across5 = dx * c2 - dz * n2, along5 = dx * n2 + dz * c2, half = s.long / 2, over3 = Math.abs(along5) - half;
     if (Math.abs(across5) > WIDE / 2 || over3 > RAMP) continue;
-    const t3 = Math.max(0, Math.min(1, (along4 + half) / s.long));
+    const t3 = Math.max(0, Math.min(1, (along5 + half) / s.long));
     y = Math.max(y, s.from + (s.to - s.from) * t3 - Math.max(0, over3) * FALL);
   }
   return y;
@@ -66253,15 +66456,15 @@ function fromTowns(safe, x, z2) {
 var standOffTown = (who3, level4, roam, wide2 = widthOf(who3)) => Math.max(TOWN_QUIET_M + wide2, standOff(who3, level4, roam, wide2));
 
 // packages/shared/src/realm/lanes.ts
-var STEP6 = 8;
+var STEP7 = 8;
 var ROUND4 = 300;
 var LANE_CLEAR_M = 12;
 var LANE_CALM_M = 24;
 var wet3 = (x, z2) => Math.max(...[[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]].map(([dx, dz]) => waterAt(x + dx, z2 + dz)?.depth ?? 0));
 var BOARDS3 = 16;
 function laneBetween(a, b2, free3) {
-  const x0 = Math.min(a.x, b2.x) - ROUND4, z0 = Math.min(a.z, b2.z) - ROUND4, w = Math.ceil((Math.abs(a.x - b2.x) + 2 * ROUND4) / STEP6), h = Math.ceil((Math.abs(a.z - b2.z) + 2 * ROUND4) / STEP6), n2 = w * h;
-  const at12 = (i) => ({ x: x0 + i % w * STEP6, z: z0 + Math.floor(i / w) * STEP6 }), of = (p) => Math.round((p.z - z0) / STEP6) * w + Math.round((p.x - x0) / STEP6);
+  const x0 = Math.min(a.x, b2.x) - ROUND4, z0 = Math.min(a.z, b2.z) - ROUND4, w = Math.ceil((Math.abs(a.x - b2.x) + 2 * ROUND4) / STEP7), h = Math.ceil((Math.abs(a.z - b2.z) + 2 * ROUND4) / STEP7), n2 = w * h;
+  const at12 = (i) => ({ x: x0 + i % w * STEP7, z: z0 + Math.floor(i / w) * STEP7 }), of = (p) => Math.round((p.z - z0) / STEP7) * w + Math.round((p.x - x0) / STEP7);
   const cost3 = new Float64Array(n2).fill(Infinity), back3 = new Int32Array(n2).fill(-1), shut2 = new Int8Array(n2), dear = new Float32Array(n2), from5 = of(a), to2 = of(b2), open6 = /* @__PURE__ */ new Set([from5]);
   const price = (i) => {
     if (!dear[i]) {
@@ -66288,7 +66491,7 @@ function laneBetween(a, b2, free3) {
     for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
       const nx = cx + dx, nz = cz + dz, k = nz * w + nx;
       if (dx === 0 && dz === 0 || nx < 0 || nz < 0 || nx >= w || nz >= h || shut2[k]) continue;
-      const c2 = cost3[i] + hypot(dx, dz) * STEP6 * price(k);
+      const c2 = cost3[i] + hypot(dx, dz) * STEP7 * price(k);
       if (c2 < cost3[k] && c2 < 1e6) {
         cost3[k] = c2;
         back3[k] = i;
@@ -67904,7 +68107,7 @@ var beforeFigure = (d, at12, far6) => onLand({ ...d, size: 1, drawn: 1 }, at12)(
 
 // packages/shared/src/realm/grow.ts
 var SECTORS = 24;
-var STEP7 = 0.06;
+var STEP8 = 0.06;
 var most2 = (r) => r < 90 ? 1.7 : r < 130 ? 1.62 : r < 170 ? 1.55 : 1.48;
 var ROAD = 1.3;
 var OFF_HUB = 26;
@@ -67941,7 +68144,7 @@ function growPlaces(region4, hearts) {
       const g2 = f.get(id5), limit = cap.get(id5), next3 = g2.map((v, i) => {
         const a = angle(i), e = edgeAt(o, a);
         for (let k = 1; k <= 3; k++) {
-          const w = v + STEP7 * k;
+          const w = v + STEP8 * k;
           if (w > limit[i]) return v;
           if (free3(id5, o.x + sin(a) * e * w, o.z + cos(a) * e * w)) return w;
         }
@@ -68961,7 +69164,7 @@ function neighbourly(list17, cx, cz, land3) {
 
 // packages/shared/src/realm/open.ts
 var OPEN_CAMPS = 12e8;
-var STEP8 = 38;
+var STEP9 = 38;
 var SHIFT2 = 5;
 var ASIDE2 = [0, 7, 7, 7, 12, 12, 12, 12, 16, 16, 16, 16];
 var APART2 = 19;
@@ -69012,7 +69215,7 @@ function stands(x, z2, steep3) {
 function nodeAt2(gx, gz) {
   const key13 = nodeKey(gx, gz), known8 = nodes.get(key13);
   if (known8 !== void 0) return known8;
-  const x = (gx + 0.5) * STEP8 + (luck2(gx, gz, 11) - 0.5) * 2 * SHIFT2, z2 = (gz + 0.5) * STEP8 + (luck2(gx, gz, 12) - 0.5) * 2 * SHIFT2, turn3 = luck2(gx, gz, 13) * Math.PI * 2;
+  const x = (gx + 0.5) * STEP9 + (luck2(gx, gz, 11) - 0.5) * 2 * SHIFT2, z2 = (gz + 0.5) * STEP9 + (luck2(gx, gz, 12) - 0.5) * 2 * SHIFT2, turn3 = luck2(gx, gz, 13) * Math.PI * 2;
   let node4 = null;
   for (const steep3 of [false, true]) for (let i = 0; i < ASIDE2.length && !node4; i++) {
     const a = turn3 + i * 2.399;
@@ -69050,7 +69253,7 @@ function openIn(cx, cz, land3) {
     nodesFor = land3;
   }
   const out6 = [], x0 = cx * CELL_M, z0 = cz * CELL_M, far6 = SHIFT2 + 16;
-  for (let gx = Math.floor((x0 - far6) / STEP8); gx <= Math.floor((x0 + CELL_M + far6) / STEP8); gx++) for (let gz = Math.floor((z0 - far6) / STEP8); gz <= Math.floor((z0 + CELL_M + far6) / STEP8); gz++) {
+  for (let gx = Math.floor((x0 - far6) / STEP9); gx <= Math.floor((x0 + CELL_M + far6) / STEP9); gx++) for (let gz = Math.floor((z0 - far6) / STEP9); gz <= Math.floor((z0 + CELL_M + far6) / STEP9); gz++) {
     const n2 = nodeAt2(gx, gz);
     if (!n2 || cellOf2(n2.x) !== cx || cellOf2(n2.z) !== cz || taken(n2)) continue;
     const mine2 = luck2(gx, gz, 14);
@@ -69289,7 +69492,7 @@ function wondersOf(plan2) {
     const name3 = heartOf2(plan2, h), w = name3 && WONDERS[name3];
     if (!name3 || !w) return [];
     const m = middleOf(h, name3), rng2 = mulberry32(hashString(`${h.area} wonder`));
-    return [{ area: h.area, name: name3, middle: m.at(0, 0), yaw: h.yaw, pieces: w.pieces(rng2).map(([kind3, right, before3, turn3 = 0, s = 1, look4], i) => ({ kind: kind3, ...m.at(right, before3), yaw: h.yaw + turn3, s, seed: look4 === void 0 ? hashString(`${h.area} ${i}`) % 4096 : look4 + 60 })) }];
+    return [{ area: h.area, name: name3, middle: m.at(0, 0), yaw: h.yaw, pieces: w.pieces(rng2).map(([kind3, right, before3, turn3 = 0, s = 1, look5], i) => ({ kind: kind3, ...m.at(right, before3), yaw: h.yaw + turn3, s, seed: look5 === void 0 ? hashString(`${h.area} ${i}`) % 4096 : look5 + 60 })) }];
   });
 }
 var avenuesOf = (plan2) => plan2.hearts.flatMap((h) => {
@@ -69645,7 +69848,7 @@ var tallIn = (region4, structures2) => [
     const h = s.kind === "cliff" && s.s > 1.2 ? 8 * s.s : (HEIGHTS[s.kind] ?? 0) * s.s;
     return h >= 7.5 ? [{ x: s.x, z: s.z, top: contHeight(s.x, s.z) + h, h, kind: s.kind }] : [];
   }),
-  ...HOLDS.filter((h) => h.region === region4).map((d) => {
+  ...HOLDS2.filter((h) => h.region === region4).map((d) => {
     const h = d.r > 60 ? 22 : 14;
     return { x: d.x, z: d.z, top: contHeight(d.x, d.z) + h, h, kind: "the Host" };
   })
@@ -69784,7 +69987,7 @@ function fill2(o) {
   };
   const plant3 = (kind3, x, z2, s, rng2, apart4 = 1.2) => {
     const r = growthDef(kind3).r * s;
-    if (bare2.some((b2) => sq(b2.x - x) + sq(b2.z - z2) < b2.r * b2.r)) return false;
+    if (bare3.some((b2) => sq(b2.x - x) + sq(b2.z - z2) < b2.r * b2.r)) return false;
     if (!dry(x, z2) || !steady(x, z2) || contRoadDistance(x, z2) < r + 1.6 || !room3.free(x, z2, r + apart4) || !outOfTown(x, z2, 3) || holdOn(x, z2, 16)) return false;
     o.planted.push({ kind: kind3, x: cm2(x), z: cm2(z2), s: hundredth(s), seed: Math.floor(rng2() * 4096) });
     room3.add({ x, z: z2, r: r + 0.6 });
@@ -69794,25 +69997,25 @@ function fill2(o) {
     o.worn.push({ x: cm2(x), z: cm2(z2), r: cm2(r) });
   };
   const roadsIn = (good3) => [...contRoads(), ...o.lanes.map((points2) => ({ points: points2 }))].flatMap((r) => {
-    const runs2 = [];
-    let run2 = [];
+    const runs3 = [];
+    let run3 = [];
     for (const q of evenly2(r.points, 4)) {
-      if (good3(q.x, q.z) && outOfTown(q.x, q.z, 10)) run2.push({ x: q.x, z: q.z });
+      if (good3(q.x, q.z) && outOfTown(q.x, q.z, 10)) run3.push({ x: q.x, z: q.z });
       else {
-        if (run2.length > 12) runs2.push(run2);
-        run2 = [];
+        if (run3.length > 12) runs3.push(run3);
+        run3 = [];
       }
     }
-    if (run2.length > 12) runs2.push(run2);
-    return runs2;
+    if (run3.length > 12) runs3.push(run3);
+    return runs3;
   });
-  const { bare: bare2 } = o;
+  const { bare: bare3 } = o;
   for (const [name3, a] of Object.entries(book.draft.areas)) {
     const at12 = a.figure && places3.get(`${region4}:${name3}`)?.outline;
     if (!at12) continue;
     for (const q of openGround2(a.figure, at12)) {
       if (q.own) room3.add({ x: q.x, z: q.z, r: 12 });
-      bare2.push(q);
+      bare3.push(q);
       o.clearings.push({ x: cm2(q.x), z: cm2(q.z), r: q.r });
     }
     for (const s of strokesAt(a.figure, at12)) for (const q of evenly2(s, 1.6)) o.worn.push({ x: cm2(q.x), z: cm2(q.z), r: 1.2 });
@@ -69827,10 +70030,10 @@ function fill2(o) {
     for (let i = 0; i < 220 && score < 1.3; i++) {
       let at13, mid3;
       if (onRoad) {
-        const run2 = roads3[Math.floor(rng2() * roads3.length)], from5 = Math.floor(rng2() * run2.length), flip = rng2() < 0.5 ? 1 : -1;
-        mid3 = run2[from5];
+        const run3 = roads3[Math.floor(rng2() * roads3.length)], from5 = Math.floor(rng2() * run3.length), flip = rng2() < 0.5 ? 1 : -1;
+        mid3 = run3[from5];
         at13 = (right, before3) => {
-          const u = from5 + right * flip / 4, k = Math.max(0, Math.min(run2.length - 2, Math.floor(u))), p = run2[k], q = run2[k + 1], l = hypot(q.x - p.x, q.z - p.z) || 1, tx = (q.x - p.x) / l * flip, tz = (q.z - p.z) / l * flip, w = (u - k) * l * flip;
+          const u = from5 + right * flip / 4, k = Math.max(0, Math.min(run3.length - 2, Math.floor(u))), p = run3[k], q = run3[k + 1], l = hypot(q.x - p.x, q.z - p.z) || 1, tx = (q.x - p.x) / l * flip, tz = (q.z - p.z) / l * flip, w = (u - k) * l * flip;
           return { x: p.x + tx * w - tz * before3, z: p.z + tz * w + tx * before3, yaw: atan2(-tz, tx) };
         };
       } else {
@@ -70006,7 +70209,7 @@ function fill2(o) {
       const f = sizeOf(s.kind, s.s);
       return { x: s.x, z: s.z, r: hypot(f.hx, f.hz) + 0.8 };
     }), ...hub.gates.map((g2) => ({ x: g2.x, z: g2.z, r: 11 })), ...o.people.filter((q) => hypot(q.x - hub.square.x, q.z - hub.square.z) < hub.r + 40).map((q) => ({ x: q.x, z: q.z, r: 3.5 })), { ...hub.wake, r: 5 }, { ...hub.stone, r: 5 }, ...o.taken.filter((t4) => t4.r < 24 && hypot(t4.x - hub.square.x, t4.z - hub.square.z) < hub.r + 60)]);
-    const walls2 = hub.structures.filter((s) => /palisade|wall|fence|gate|tower/.test(s.kind)), wallAt = (a) => walls2.reduce((m, s) => {
+    const walls2 = hub.structures.filter((s) => /palisade|wall|fence|gate|tower/.test(s.kind)), wallAt2 = (a) => walls2.reduce((m, s) => {
       const dx = s.x - hub.square.x, dz = s.z - hub.square.z, d = atan2(dx, dz) - a;
       return Math.abs(atan2(sin(d), cos(d))) < 0.3 ? Math.max(m, hypot(dx, dz)) : m;
     }, hub.r * 0.55);
@@ -70018,7 +70221,7 @@ function fill2(o) {
     wish.forEach((name3, i) => {
       const no5 = wish.slice(0, i).filter((w) => w === name3).length, rng2 = mulberry32(hashString(`${id5} before the walls ${name3} ${no5}`)), pieces = GROUNDS[name3].pieces(rng2, homes2);
       for (let k = 0; k < (t3 ? 160 : 60); k++) {
-        const a = rng2() * Math.PI * 2, w = wallAt(a), d = w + 9 + rng2() * (t3 ? 34 : Math.max(5, Math.min(18, hub.r + 6 - w))), x = hub.square.x + sin(a) * d, z2 = hub.square.z + cos(a) * d, yaw = a + (rng2() - 0.5) * 0.5, c2 = cos(yaw), n2 = sin(yaw);
+        const a = rng2() * Math.PI * 2, w = wallAt2(a), d = w + 9 + rng2() * (t3 ? 34 : Math.max(5, Math.min(18, hub.r + 6 - w))), x = hub.square.x + sin(a) * d, z2 = hub.square.z + cos(a) * d, yaw = a + (rng2() - 0.5) * 0.5, c2 = cos(yaw), n2 = sin(yaw);
         const set3 = pieces.map(([kind3, dx, dz, turn3 = 0, s = 1]) => {
           const f = sizeOf(kind3, s);
           return { kind: kind3, x: x + dx * c2 + dz * n2, z: z2 - dx * n2 + dz * c2, yaw: yaw + turn3, s, r: hypot(f.hx, f.hz) };
@@ -70217,7 +70420,7 @@ function spanOf2(s) {
 function seatOf(s) {
   if (s.kind === "f_raft") return { y: (waterAt(s.x, s.z)?.level ?? contHeight(s.x, s.z)) + 0.02, lean: 0, tilt: 0 };
   if (s.kind === "f_rod") return { y: contHeight(s.x, s.z), lean: 0, tilt: Math.max(-0.6, Math.min(0.1, contHeight(s.x + sin(s.yaw) * 0.8, s.z + cos(s.yaw) * 0.8) - contHeight(s.x, s.z)) / 0.8) };
-  const how = STANDS2[s.kind];
+  const how = STANDS3[s.kind];
   if (how === "level" || how === "grown" || s.kind === "f_mound") return null;
   const { hx, hz } = spanOf2(s), c2 = cos(s.yaw), n2 = sin(s.yaw), l = leanAt(s.x, s.z, s.yaw, -hx, hx, -hz, hz, 0.9, contHeight, 0.29);
   let over3 = -Infinity;
@@ -70240,8 +70443,8 @@ function piecesAt(f) {
   let list17 = known6.get(f);
   if (list17) return list17;
   const r = luckOf(f, "pieces"), h = contHeight(f.x, f.z), wet4 = f.kind === "raft" || f.kind === "fishing";
-  list17 = BUILD[f.kind](r, DRESS[f.region], f).flatMap(([kind3, x, z2, yaw = 0, s = 1, look4], i) => {
-    const at12 = outOf2(f, x, z2), seed = look4 ?? Math.floor(r() * 1e9);
+  list17 = BUILD[f.kind](r, DRESS[f.region], f).flatMap(([kind3, x, z2, yaw = 0, s = 1, look5], i) => {
+    const at12 = outOf2(f, x, z2), seed = look5 ?? Math.floor(r() * 1e9);
     if (kind3 === "f_raft" || kind3 === "rowboat") {
       const b2 = afloat2({ kind: kind3, x: at12.x, z: at12.z, yaw: f.yaw + yaw, s, seed }, i > 0 ? 14 : 4);
       return b2 ? [b2] : i > 0 ? [] : [{ kind: kind3, x: at12.x, z: at12.z, yaw: f.yaw + yaw, s, seed }];
@@ -71038,7 +71241,7 @@ function holdLayout(place7, owner, strength) {
       structures2.push(a && l < a[1] ? { ...q, kind: a[0], s: 1 } : q);
     }
   }
-  const people = [], look4 = () => FOLK[Math.floor(luck4() * FOLK.length)], fire = s.things.find((t3) => t3.kind === "fire") ?? { x: def2.x, z: def2.z, yaw: def2.yaw };
+  const people = [], look5 = () => FOLK[Math.floor(luck4() * FOLK.length)], fire = s.things.find((t3) => t3.kind === "fire") ?? { x: def2.x, z: def2.z, yaw: def2.yaw };
   if (free3) {
     const n2 = def2.kind === "watch" ? 2 : def2.kind === "fort" ? 5 : def2.kind === "stronghold" ? 8 : 3;
     const room3 = (t3) => {
@@ -71055,12 +71258,12 @@ function holdLayout(place7, owner, strength) {
     structures2.push({ kind: "campfire", x: cx, z: cz, yaw: 0, s: 1, seed: 7 });
     for (let i = 0; i < n2; i++) {
       const a = turn3 + (i - (n2 - 1) / 2) * 0.75, x = cx + sin(a) * 2.7, z2 = cz + cos(a) * 2.7;
-      if (depthAt(x, z2) < 0.5) people.push({ key: `folk.${i}`, kind: i === 0 ? "local" : "armed", look: i === 0 ? "folk_corporal" : look4(), x, z: z2, yaw: a + Math.PI });
+      if (depthAt(x, z2) < 0.5) people.push({ key: `folk.${i}`, kind: i === 0 ? "local" : "armed", look: i === 0 ? "folk_corporal" : look5(), x, z: z2, yaw: a + Math.PI });
     }
     if ((def2.kind === "fort" || def2.kind === "camp" || def2.kind === "stronghold") && luck4() < 0.6) people.push({ key: "peddler", kind: "merchant", look: "folk_peddler", x: fire.x - sin(def2.yaw) * 4, z: fire.z - cos(def2.yaw) * 4, yaw: def2.yaw });
   } else {
-    s.prisoners.forEach((q, i) => people.push({ key: `caged.${i}`, kind: "prisoner", look: look4(), x: q.x, z: q.z, yaw: def2.yaw + i }));
-    s.hands.forEach((q, i) => people.push({ key: `hand.${i}`, kind: "worker", look: look4(), x: q.x, z: q.z, yaw: luck4() * 6 }));
+    s.prisoners.forEach((q, i) => people.push({ key: `caged.${i}`, kind: "prisoner", look: look5(), x: q.x, z: q.z, yaw: def2.yaw + i }));
+    s.hands.forEach((q, i) => people.push({ key: `hand.${i}`, kind: "worker", look: look5(), x: q.x, z: q.z, yaw: luck4() * 6 }));
   }
   const g2 = s.gates[0], out6 = {
     structures: structures2,
@@ -71099,7 +71302,7 @@ function sensible(o, ways2) {
   const box6 = own4.reduce((b2, s) => ({ x0: Math.min(b2.x0, s.x), x1: Math.max(b2.x1, s.x), z0: Math.min(b2.z0, s.z), z1: Math.max(b2.z1, s.z) }), { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity });
   const near23 = (p) => p.x > box6.x0 - AROUND_M && p.x < box6.x1 + AROUND_M && p.z > box6.z0 - AROUND_M && p.z < box6.z1 + AROUND_M;
   const here7 = new Set([...places3.values()].map((p) => p.hub)), over3 = o.towns.filter((h) => !here7.has(h)), tilled = tilledIn(o.towns), theirs = tilledIn(over3);
-  const others = [...town2, ...over3.flatMap((h) => h.structures), ...o.towns.flatMap((h) => townOf(h)?.small ?? []), ...HOLDS.filter(near23).flatMap((h) => holdLayout(h, "host", 3).structures), ...FIND_LIST.filter((f) => f.kind !== "heart" && near23(f)).flatMap((f) => piecesAt(f)), ...wondersOf(o).flatMap((w) => w.pieces)];
+  const others = [...town2, ...over3.flatMap((h) => h.structures), ...o.towns.flatMap((h) => townOf(h)?.small ?? []), ...HOLDS2.filter(near23).flatMap((h) => holdLayout(h, "host", 3).structures), ...FIND_LIST.filter((f) => f.kind !== "heart" && near23(f)).flatMap((f) => piecesAt(f)), ...wondersOf(o).flatMap((w) => w.pieces)];
   const feet = /* @__PURE__ */ new Map(), G4 = 16;
   for (const p of [...o.people.values(), ...o.things, ...o.wakes, ...o.guards, ...o.chests, ...o.hearts, ...Object.values(o.stones)]) {
     const k = `${Math.floor(p.x / G4)},${Math.floor(p.z / G4)}`, l = feet.get(k);
@@ -71700,7 +71903,7 @@ function joinPlaces(o) {
   atGates();
   return trodden;
   function atGates() {
-    const paths = [...o.lanes, ...o.ways, ...trodden], along4 = (x, z2, d) => contRoadDistance(x, z2) < d - 1.5 || paths.some((l) => l.some((p, i) => {
+    const paths = [...o.lanes, ...o.ways, ...trodden], along5 = (x, z2, d) => contRoadDistance(x, z2) < d - 1.5 || paths.some((l) => l.some((p, i) => {
       const q = l[i + 1] ?? p;
       if (Math.min(p.x, q.x) - d > x || Math.max(p.x, q.x) + d < x || Math.min(p.z, q.z) - d > z2 || Math.max(p.z, q.z) + d < z2) return false;
       const dx = q.x - p.x, dz = q.z - p.z, t3 = Math.max(0, Math.min(1, ((x - p.x) * dx + (z2 - p.z) * dz) / (dx * dx + dz * dz || 1)));
@@ -71709,7 +71912,7 @@ function joinPlaces(o) {
     for (const h of o.towns) {
       const t3 = townOf(h);
       if (!t3 || !h.gates.length || regionAt(h.square.x, h.square.z) !== region4) continue;
-      const lone = h.gates.filter((g2) => [9, 16, 23].filter((d) => [-0.7, -0.35, 0, 0.35, 0.7].some((u) => along4(g2.x + sin(g2.yaw + u) * d, g2.z + cos(g2.yaw + u) * d, 4))).length < 2);
+      const lone = h.gates.filter((g2) => [9, 16, 23].filter((d) => [-0.7, -0.35, 0, 0.35, 0.7].some((u) => along5(g2.x + sin(g2.yaw + u) * d, g2.z + cos(g2.yaw + u) * d, 4))).length < 2);
       if (!lone.length) continue;
       const own4 = /* @__PURE__ */ new Set(), close = (x, z2, r) => {
         for (let u = -r; u <= r; u += G3 / 2) for (let v = -r; v <= r; v += G3 / 2) if (u * u + v * v <= r * r) {
@@ -71810,7 +72013,7 @@ function whose(r) {
 function arrivalsIn(region4, towns3) {
   const out6 = [];
   for (const r of contRoads()) {
-    const { pts, of } = whose(r), run2 = (i, d, most3 = POINTS) => {
+    const { pts, of } = whose(r), run3 = (i, d, most3 = POINTS) => {
       const l = [];
       for (let k = i; k >= 0 && k < pts.length && l.length < most3 && of[k] === region4; k += d) l.push(pts[k]);
       return l;
@@ -71818,12 +72021,12 @@ function arrivalsIn(region4, towns3) {
     for (let i = 1; i < pts.length; i++) {
       if (of[i] !== of[i - 1]) {
         const into2 = of[i] === region4 ? 1 : of[i - 1] === region4 ? -1 : 0, from5 = into2 > 0 ? of[i - 1] : of[i];
-        if (into2 && from5) out6.push({ into: region4, from: from5, half: r.half, pts: into2 > 0 ? run2(i, 1, BORDER_M / STEP_M) : run2(i - 1, -1, BORDER_M / STEP_M) });
+        if (into2 && from5) out6.push({ into: region4, from: from5, half: r.half, pts: into2 > 0 ? run3(i, 1, BORDER_M / STEP_M) : run3(i - 1, -1, BORDER_M / STEP_M) });
       }
       if (of[i] !== region4 || of[i - 1] !== region4) continue;
       for (const t3 of towns3) {
         const a = hypot(pts[i - 1].x - t3.x, pts[i - 1].z - t3.z) < t3.r, b2 = hypot(pts[i].x - t3.x, pts[i].z - t3.z) < t3.r;
-        if (a !== b2) out6.push({ into: region4, from: null, half: r.half, pts: a ? run2(i, 1) : run2(i - 1, -1) });
+        if (a !== b2) out6.push({ into: region4, from: null, half: r.half, pts: a ? run3(i, 1) : run3(i - 1, -1) });
       }
     }
   }
@@ -71991,10 +72194,10 @@ function arrive(o) {
     } else from5 = a.track ? 4 : Math.ceil(BEFORE_TOWN_M / STEP_M);
     const bag = [...m.road];
     let side2 = rng2() < 0.5 ? 1 : -1;
-    for (let i = from5, bare2 = 0; i < a.pts.length; i++) {
+    for (let i = from5, bare3 = 0; i < a.pts.length; i++) {
       const q = a.pts[i];
-      bare2 = near23(q.x, q.z, BESIDE_M2 - 6) ? 0 : bare2 + STEP_M;
-      if (bare2 < BARE_M / 2) continue;
+      bare3 = near23(q.x, q.z, BESIDE_M2 - 6) ? 0 : bare3 + STEP_M;
+      if (bare3 < BARE_M / 2) continue;
       let ok = false;
       for (let t3 = 0; t3 < 7 && !ok; t3++) {
         if (!bag.length) bag.push(...m.road);
@@ -72002,12 +72205,12 @@ function arrive(o) {
         ok = lay2(a, i, side2, w, rng2) || lay2(a, i, -side2, w, rng2);
         if (ok) bag.splice(k, 1);
       }
-      if (!ok && bare2 >= BARE_M) for (const t3 of [side2, -side2]) {
+      if (!ok && bare3 >= BARE_M) for (const t3 of [side2, -side2]) {
         ok = lay2(a, i, t3, rng2() < 0.5 ? SMALL2 : LONE, rng2) || lay2(a, i, t3, SMALL2, rng2);
         if (ok) break;
       }
       if (ok) {
-        bare2 = 0;
+        bare3 = 0;
         side2 = -side2;
       }
     }
@@ -72243,8 +72446,8 @@ function settle3(book) {
     }
     return best;
   };
-  const build = (look4, at12, rng2, keep = 0) => {
-    const yaw = rng2() * Math.PI * 2, pieces = piecesOf2(look4, rng2), c2 = cos(yaw), s = sin(yaw);
+  const build = (look5, at12, rng2, keep = 0) => {
+    const yaw = rng2() * Math.PI * 2, pieces = piecesOf2(look5, rng2), c2 = cos(yaw), s = sin(yaw);
     for (const [kind3, dx, dz, turn3 = 0, size = 1] of pieces) {
       const x = at12.x + dx * c2 + dz * s, z2 = at12.z - dx * s + dz * c2, f = sizeOf(kind3, size), r = hypot(f.hx, f.hz);
       if (!dry(x, z2) || contRoadDistance(x, z2) < r * 0.7) continue;
@@ -72396,7 +72599,7 @@ function settle3(book) {
     stand3(p.who, way3[0], p.level, null, rng2, { route: way3, roam: 0 });
     camp3++;
   });
-  const ways2 = [...climbs], bare2 = [];
+  const ways2 = [...climbs], bare3 = [];
   if (spreads(book)) fill2({
     region: region4,
     book,
@@ -72409,7 +72612,7 @@ function settle3(book) {
     hearts,
     lanes,
     ways: ways2,
-    bare: bare2,
+    bare: bare3,
     spawns: spawns2,
     people: [...people.values()],
     complain: complain2,
@@ -72454,7 +72657,7 @@ function settle3(book) {
     lanes,
     ways: ways2,
     tracks,
-    bare: bare2,
+    bare: bare3,
     feet: [...people.values(), ...things3, ...wakes, ...guards, ...villagers, ...chests, ...hearts, ...Object.values(stones2), ...sitesOf(region4), ...spawns2, ...spawns2.flatMap((s) => s.route ? evenly2(s.route, 3) : [])]
   });
   const heads = headsOf(region4, [...people.values(), ...wakes, ...things3, ...structures2.filter((q) => q.kind === "waystone"), ...sitesOf(region4).filter((q) => q.kind === "waystone" || q.kind === "bridge"), ...lanes.flatMap((l) => evenly2(l, 4))]);
@@ -72481,7 +72684,7 @@ function settle3(book) {
     if (w.to) clearings[i] = { x: w.to.x, z: w.to.z, r: c2.r };
     else clearings.splice(i, 1);
   }
-  if (spreads(book)) addAll(all7, between5({ region: region4, places: places3, towns: towns3, standing: [...all7, ...laid3.others], own: laid3.own, planted: planted3, clearings, worn: worn2, lanes, ways: ways2, bare: bare2, spawns: spawns2, feet: [...people.values(), ...things3, ...wakes, ...guards, ...villagers, ...chests], hearts }));
+  if (spreads(book)) addAll(all7, between5({ region: region4, places: places3, towns: towns3, standing: [...all7, ...laid3.others], own: laid3.own, planted: planted3, clearings, worn: worn2, lanes, ways: ways2, bare: bare3, spawns: spawns2, feet: [...people.values(), ...things3, ...wakes, ...guards, ...villagers, ...chests], hearts }));
   const fifth = (v) => Math.round(v * 5) / 5;
   worn2.forEach((q, i) => {
     worn2[i] = { x: fifth(q.x), z: fifth(q.z), r: fifth(q.r) };
@@ -72572,20 +72775,20 @@ function aside(route, need, plan2, quiet4) {
   const walk4 = (x, z2) => dry(x, z2) && contSlope(x, z2, 3) <= 0.75 && quiet4(x, z2), free3 = (x, z2) => toRoad(plan2.lanes, x, z2) >= need && walk4(x, z2);
   let best = [], most3 = 0;
   for (const side2 of [1, -1]) {
-    let run2 = [], len = 0;
+    let run3 = [], len = 0;
     const done3 = () => {
       if (len > most3) {
         most3 = len;
-        best = run2;
+        best = run3;
       }
-      run2 = [];
+      run3 = [];
       len = 0;
     };
     route.forEach((p, i) => {
       const a = route[Math.max(0, i - 1)], b2 = route[Math.min(route.length - 1, i + 1)], l = hypot(b2.x - a.x, b2.z - a.z) || 1, nx = (b2.z - a.z) / l * side2, nz = -(b2.x - a.x) / l * side2;
       let q = null;
       for (let d = 0; d <= FAR_M2 && !q; d += 3) if (free3(p.x + nx * d, p.z + nz * d)) q = { x: p.x + nx * d, z: p.z + nz * d };
-      const was = run2.at(-1);
+      const was = run3.at(-1);
       if (!q) return;
       if (was) {
         const d = hypot(q.x - was.x, q.z - was.z), n2 = Math.max(1, Math.ceil(d / 5));
@@ -72600,7 +72803,7 @@ function aside(route, need, plan2, quiet4) {
           len += d;
         }
       }
-      run2.push(q);
+      run3.push(q);
     });
     done3();
   }
@@ -72685,7 +72888,7 @@ var roundIt = (s) => {
 };
 function packPlan(p) {
   const { region: region4, book: _book, places: places3, people, structures: structures2, clearings, worn: worn2, planted: planted3, ...rest2 } = p, kinds = [...new Set(structures2.map((s) => s.kind))], trees = [...new Set(planted3.map((t3) => t3.kind))];
-  const circles = /* @__PURE__ */ new Map(), left = new Set(clearings), bare2 = [], at12 = (o) => `${mm(o.x)} ${mm(o.z)}`;
+  const circles = /* @__PURE__ */ new Map(), left = new Set(clearings), bare3 = [], at12 = (o) => `${mm(o.x)} ${mm(o.z)}`;
   for (const c2 of clearings) {
     const l = circles.get(at12(c2));
     if (l) l.push(c2);
@@ -72694,7 +72897,7 @@ function packPlan(p) {
   structures2.forEach((s, i) => {
     const c2 = circles.get(at12(s))?.find((o) => left.has(o) && Math.abs(o.r - roundIt(s).r) < 0.25);
     if (c2) left.delete(c2);
-    else bare2.push(i);
+    else bare3.push(i);
   });
   return {
     region: region4,
@@ -72712,14 +72915,14 @@ function packPlan(p) {
     worn: columns(worn2.map(circled), 3),
     trees,
     planted: columns(planted3.map((t3) => [mm(t3.x), mm(t3.z), trees.indexOf(t3.kind), mm(t3.s), t3.seed]), 5),
-    bare: bare2
+    bare: bare3
   };
 }
 function unpackPlan(b2, book) {
-  const structures2 = [], clearings = [], bare2 = new Set(b2.bare);
+  const structures2 = [], clearings = [], bare3 = new Set(b2.bare);
   for (const [x, z2, kind3, yaw, s, seed] of rows4(b2.built)) structures2.push({ kind: b2.kinds[kind3], x: x / 1e3, z: z2 / 1e3, yaw: yaw / 1e3, s: s / 1e3, seed });
   structures2.forEach((s, i) => {
-    if (!bare2.has(i)) clearings.push(roundIt(s));
+    if (!bare3.has(i)) clearings.push(roundIt(s));
   });
   addAll(clearings, rows4(b2.clear).map(circle2));
   const places3 = new Map(b2.places.map(({ id: id5, outline, hub }) => {
@@ -72800,7 +73003,7 @@ var keyOf6 = (x, z2) => Math.floor(x / BUCKET4) * 65536 + Math.floor(z2 / BUCKET
 function measure(s, room3, sill) {
   const f = FOOTPRINTS[s.kind], hx = f.k === "box" ? f.hx * s.s : 3, hz = f.k === "box" ? f.hz : 3, c2 = cos(s.yaw), n2 = sin(s.yaw), ground = (u, v) => contHeight(s.x + u * s.s * c2 + v * n2, s.z - u * s.s * n2 + v * c2);
   let known8 = null;
-  const look4 = () => {
+  const look5 = () => {
     if (known8) return known8;
     let y = -Infinity, low = Infinity;
     for (const [x0, x1, z0, z1] of room3.floor) for (let i = 0; i <= 4; i++) for (let j8 = 0; j8 <= 4; j8++) y = Math.max(y, ground(x0 + (x1 - x0) * i / 4, z0 + (z1 - z0) * j8 / 4));
@@ -72810,11 +73013,11 @@ function measure(s, room3, sill) {
     return known8 = { y, low, drop: Math.max(0, y - street) };
   };
   return { s, room: room3, front: hz, get y() {
-    return look4().y;
+    return look5().y;
   }, get low() {
-    return look4().low;
+    return look5().low;
   }, get drop() {
-    return look4().drop;
+    return look5().drop;
   } };
 }
 function floorAt(x, z2) {
@@ -73041,8 +73244,8 @@ function lay(plan2, id5, hub, small3) {
     for (const b3 of fronts) {
       const dx = b3.x - a.x, dz = b3.z - a.z;
       if (a === b3 || dx * dx + dz * dz > 400 || cos(b3.yaw - a.yaw) < 0.72 || dx * c2 - dz * n2 < 2) continue;
-      const B2 = sizeOf(b3.kind, b3.s), to3 = beside2({ ...b3, hx: 0, hz: 0 }, -B2.hx, B2.hz - 0.5), l2 = hypot(to3.x - from5.x, to3.z - from5.z), along4 = ((to3.x - from5.x) * c2 - (to3.z - from5.z) * n2) / (l2 || 1);
-      if (l2 > 0.9 && l2 < 9.5 && along4 > 0.78 && (!best || l2 < best.l)) best = { b: b3, to: to3, l: l2 };
+      const B2 = sizeOf(b3.kind, b3.s), to3 = beside2({ ...b3, hx: 0, hz: 0 }, -B2.hx, B2.hz - 0.5), l2 = hypot(to3.x - from5.x, to3.z - from5.z), along5 = ((to3.x - from5.x) * c2 - (to3.z - from5.z) * n2) / (l2 || 1);
+      if (l2 > 0.9 && l2 < 9.5 && along5 > 0.78 && (!best || l2 < best.l)) best = { b: b3, to: to3, l: l2 };
     }
     if (!best) continue;
     const { b: b2, to: to2, l } = best, yaw = atan2(-(to2.z - from5.z), to2.x - from5.x), x = (from5.x + to2.x) / 2, z2 = (from5.z + to2.z) / 2, ux = cos(yaw), uz = -sin(yaw), at12 = (t3) => ({ x: x + ux * t3, z: z2 + uz * t3 });
@@ -73132,9 +73335,9 @@ function lay(plan2, id5, hub, small3) {
     const d = hypot(x - square3.x, z2 - square3.z);
     return d > 7 && d < hub.r * (walls2.length ? 1.1 : 0.94) && !walls2.some((w) => cross2(x, z2, square3.x, square3.z, w.ax, w.az) !== cross2(x, z2, square3.x, square3.z, w.bx, w.bz) && cross2(w.ax, w.az, w.bx, w.bz, x, z2) !== cross2(w.ax, w.az, w.bx, w.bz, square3.x, square3.z));
   };
-  const free3 = [], STEP11 = 2.3;
-  for (let i = -Math.ceil(hub.r / STEP11); i <= hub.r / STEP11; i++) for (let k = -Math.ceil(hub.r / STEP11); k <= hub.r / STEP11; k++) {
-    const x = square3.x + (i + k % 2 * 0.5) * STEP11, z2 = square3.z + k * STEP11;
+  const free3 = [], STEP12 = 2.3;
+  for (let i = -Math.ceil(hub.r / STEP12); i <= hub.r / STEP12; i++) for (let k = -Math.ceil(hub.r / STEP12); k <= hub.r / STEP12; k++) {
+    const x = square3.x + (i + k % 2 * 0.5) * STEP12, z2 = square3.z + k * STEP12;
     let m = room3(x, z2, 6, false);
     if (m > 1.3 && inside4(x, z2) && (m = Math.min(m, contRoadDistance(x, z2) - 0.9)) > 1.3) free3.push({ x, z: z2, m });
   }
@@ -73772,7 +73975,7 @@ function priceUnder(region4, owner) {
 var askedAt = (price, rate = 1) => rate === 1 ? price : Math.max(1, Math.round(price * rate));
 var EYES_M = 170;
 function charterByHold(x, z2, owner) {
-  for (const h of HOLDS) {
+  for (const h of HOLDS2) {
     const d = hypot(h.x - x, h.z - z2) - h.r;
     if (d < EYES_M && owner(h.id) === "host") return `Not under the eyes of ${h.name}. They would tax the tents before they stand.`;
     if (d < 12) return `This is ${h.name}. Whoever holds it has use for every plank of it.`;
@@ -93680,7 +93883,7 @@ function visit(schema, fnOrHandlers) {
     return h ? h(node4, rewritten) : node4;
   };
   const cache2 = /* @__PURE__ */ new Map();
-  function run2(s) {
+  function run3(s) {
     const cached2 = cache2.get(s);
     if (cached2 === RESOLVING) {
       return new $ZodLazy({
@@ -93706,21 +93909,21 @@ function visit(schema, fnOrHandlers) {
         let changed4 = false;
         const newShape = {};
         for (const k of keys2) {
-          const mapped = run2(oldShape[k]);
+          const mapped = run3(oldShape[k]);
           if (mapped !== oldShape[k])
             changed4 = true;
           newShape[k] = mapped;
         }
         let newCatchall = def2.catchall;
         if (def2.catchall) {
-          newCatchall = run2(def2.catchall);
+          newCatchall = run3(def2.catchall);
           if (newCatchall !== def2.catchall)
             changed4 = true;
         }
         return changed4 ? clone(s, { ...def2, shape: newShape, catchall: newCatchall }) : s;
       }
       case "array": {
-        const mapped = run2(def2.element);
+        const mapped = run3(def2.element);
         return mapped === def2.element ? s : clone(s, { ...def2, element: mapped });
       }
       case "tuple": {
@@ -93728,14 +93931,14 @@ function visit(schema, fnOrHandlers) {
         let changed4 = false;
         const newItems = [];
         for (const item2 of oldItems) {
-          const mapped = run2(item2);
+          const mapped = run3(item2);
           if (mapped !== item2)
             changed4 = true;
           newItems.push(mapped);
         }
         let newRest = def2.rest;
         if (def2.rest) {
-          newRest = run2(def2.rest);
+          newRest = run3(def2.rest);
           if (newRest !== def2.rest)
             changed4 = true;
         }
@@ -93743,12 +93946,12 @@ function visit(schema, fnOrHandlers) {
       }
       case "record":
       case "map": {
-        const newKey = run2(def2.keyType);
-        const newVal = run2(def2.valueType);
+        const newKey = run3(def2.keyType);
+        const newVal = run3(def2.valueType);
         return newKey === def2.keyType && newVal === def2.valueType ? s : clone(s, { ...def2, keyType: newKey, valueType: newVal });
       }
       case "set": {
-        const newVal = run2(def2.valueType);
+        const newVal = run3(def2.valueType);
         return newVal === def2.valueType ? s : clone(s, { ...def2, valueType: newVal });
       }
       case "union": {
@@ -93756,7 +93959,7 @@ function visit(schema, fnOrHandlers) {
         let changed4 = false;
         const newOptions = [];
         for (const opt of oldOptions) {
-          const mapped = run2(opt);
+          const mapped = run3(opt);
           if (mapped !== opt)
             changed4 = true;
           newOptions.push(mapped);
@@ -93764,8 +93967,8 @@ function visit(schema, fnOrHandlers) {
         return changed4 ? clone(s, { ...def2, options: newOptions }) : s;
       }
       case "intersection": {
-        const newLeft = run2(def2.left);
-        const newRight = run2(def2.right);
+        const newLeft = run3(def2.left);
+        const newRight = run3(def2.right);
         return newLeft === def2.left && newRight === def2.right ? s : clone(s, { ...def2, left: newLeft, right: newRight });
       }
       case "optional":
@@ -93777,23 +93980,23 @@ function visit(schema, fnOrHandlers) {
       case "nonoptional":
       case "promise":
       case "success": {
-        const newInner = run2(def2.innerType);
+        const newInner = run3(def2.innerType);
         return newInner === def2.innerType ? s : clone(s, { ...def2, innerType: newInner });
       }
       case "pipe": {
-        const newIn = run2(def2.in);
-        const newOut = run2(def2.out);
+        const newIn = run3(def2.in);
+        const newOut = run3(def2.out);
         return newIn === def2.in && newOut === def2.out ? s : clone(s, { ...def2, in: newIn, out: newOut });
       }
       case "function": {
-        const newInput = run2(def2.input);
-        const newOutput = run2(def2.output);
+        const newInput = run3(def2.input);
+        const newOutput = run3(def2.output);
         return newInput === def2.input && newOutput === def2.output ? s : clone(s, { ...def2, input: newInput, output: newOutput });
       }
       case "lazy": {
         const original = def2.getter;
         const { _cachedInner, ...rest2 } = def2;
-        return clone(s, { ...rest2, getter: () => run2(original()) });
+        return clone(s, { ...rest2, getter: () => run3(original()) });
       }
       // A leaf by choice: `parts` are regex fragments, not data positions.
       case "template_literal":
@@ -93824,7 +94027,7 @@ function visit(schema, fnOrHandlers) {
       }
     }
   }
-  return run2(schema);
+  return run3(schema);
 }
 
 // ../../../home/claude/frontier/node_modules/zod/v4/classic/deep-partial.js
@@ -94827,10 +95030,10 @@ function addAdminRoutes(router, o) {
       await handler(ctx, { p: o.persistence, control: o.control, dm: o.dm, who: { actor: "admin", address } });
     });
   };
-  const perform2 = async (res, a, action, target, request, look4, act5) => {
-    const before3 = snapshot(look4());
+  const perform2 = async (res, a, action, target, request, look5, act5) => {
+    const before3 = snapshot(look5());
     const r = act5();
-    const after = r.ok ? snapshot(look4(r.id)) : null;
+    const after = r.ok ? snapshot(look5(r.id)) : null;
     const audit = { ...a.who, action, target, request, ok: r.ok, before: before3, after, message: r.ok ? null : r.reason };
     if (r.ok) {
       a.p.world.attach({ audit });
@@ -95255,7 +95458,7 @@ function createTravelGrid(cell2) {
   let high = null, kind3 = new Uint8Array(0), best = new Float32Array(0);
   const at12 = (x, z2) => Math.max(0, Math.min(rows5 - 1, Math.floor((z2 - B.minZ) / cell2))) * cols2 + Math.max(0, Math.min(cols2 - 1, Math.floor((x - B.minX) / cell2)));
   const centre = (i) => ({ x: B.minX + (i % cols2 + 0.5) * cell2, z: B.minZ + (Math.floor(i / cols2) + 0.5) * cell2 });
-  const look4 = (i) => {
+  const look5 = (i) => {
     const { x, z: z2 } = centre(i), w = waterAt(x, z2);
     high[i] = w ? w.level : contHeight(x, z2);
     kind3[i] = w && w.depth > 1.1 ? Kind.Deep : w ? Kind.Ford : contRoadDistance(x, z2) < Math.min(20, cell2 * 0.6) ? Kind.Road : Kind.Land;
@@ -95290,14 +95493,14 @@ function createTravelGrid(cell2) {
         const d = heap2.key;
         if (d > best[i]) continue;
         visit2(i, d);
-        if (kind3[i] === Kind.Unknown) look4(i);
+        if (kind3[i] === Kind.Unknown) look5(i);
         const c2 = i % cols2, r = (i - c2) / cols2, h = high[i], e = EFFORT[kind3[i]];
         for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
           const nc = c2 + dc, nr = r + dr;
           if (dc === 0 && dr === 0 || nc < 0 || nr < 0 || nc >= cols2 || nr >= rows5) continue;
           const n2 = nr * cols2 + nc;
           if (best[n2] <= d) continue;
-          if (kind3[n2] === Kind.Unknown) look4(n2);
+          if (kind3[n2] === Kind.Unknown) look5(n2);
           const m = (dc !== 0 && dr !== 0 ? Math.SQRT2 : 1) * cell2, to2 = Math.fround(d + m * climbing(Math.abs(high[n2] - h) / m) * (EFFORT[kind3[n2]] + e) / 2);
           if (to2 > reach || to2 >= best[n2]) continue;
           best[n2] = to2;
@@ -95542,24 +95745,24 @@ var Net2 = class {
       at12 += len;
     }
   }
-  stamp(x, z2, along4) {
-    const { g: g2, near: near23 } = this, R = 36, px = x - g2.cx + HALF, pz = z2 - g2.cz + HALF, c0 = Math.max(0, Math.ceil((px - R) / STEP)), c1 = Math.min(g2.n - 1, Math.floor((px + R) / STEP)), r0 = Math.max(0, Math.ceil((pz - R) / STEP)), r12 = Math.min(g2.n - 1, Math.floor((pz + R) / STEP));
+  stamp(x, z2, along5) {
+    const { g: g2, near: near23 } = this, R = 36, px = x - g2.cx + HALF, pz = z2 - g2.cz + HALF, c0 = Math.max(0, Math.ceil((px - R) / STEP2)), c1 = Math.min(g2.n - 1, Math.floor((px + R) / STEP2)), r0 = Math.max(0, Math.ceil((pz - R) / STEP2)), r12 = Math.min(g2.n - 1, Math.floor((pz + R) / STEP2));
     for (let r = r0; r <= r12; r++) {
-      const dz = r * STEP - pz, dz2 = dz * dz;
+      const dz = r * STEP2 - pz, dz2 = dz * dz;
       for (let c2 = c0, i = r * g2.n + c0; c2 <= c1; c2++, i++) {
-        const dx = c2 * STEP - px, d2 = dx * dx + dz2, was = near23[i];
+        const dx = c2 * STEP2 - px, d2 = dx * dx + dz2, was = near23[i];
         if (d2 < was * was) {
           near23[i] = Math.sqrt(d2);
-          this.along[i] = along4;
+          this.along[i] = along5;
         }
       }
     }
   }
   /** Metres to a line, on the grid, up to `reach`. */
   around(line6, reach) {
-    const { g: g2 } = this, out6 = new Float32Array(g2.n * g2.n).fill(1e3), w = Math.ceil(reach / STEP);
+    const { g: g2 } = this, out6 = new Float32Array(g2.n * g2.n).fill(1e3), w = Math.ceil(reach / STEP2);
     for (const p of evenly3(line6, 6)) {
-      const c2 = Math.round((p.x - g2.cx + HALF) / STEP), r = Math.round((p.z - g2.cz + HALF) / STEP);
+      const c2 = Math.round((p.x - g2.cx + HALF) / STEP2), r = Math.round((p.z - g2.cz + HALF) / STEP2);
       for (let dr = -w; dr <= w; dr++) for (let dc = -w; dc <= w; dc++) {
         if (c2 + dc < 0 || r + dr < 0 || c2 + dc >= g2.n || r + dr >= g2.n) continue;
         const i = (r + dr) * g2.n + c2 + dc, d = hypot(g2.x(i) - p.x, g2.z(i) - p.z);
@@ -95594,16 +95797,16 @@ var Net2 = class {
     for (let i = heap2.pop(); i >= 0; i = heap2.pop()) {
       const d = heap2.key;
       if (d > this.reach(i) + 1e-3) continue;
-      if (near23[i] < STEP * 0.75) return { points: this.trace(i), cost: d, start: this.along[i] };
+      if (near23[i] < STEP2 * 0.75) return { points: this.trace(i), cost: d, start: this.along[i] };
       const c2 = i % n2, r = (i - c2) / n2;
       for (const [dc, dr, len] of MOVES) {
         const nc = c2 + dc, nr = r + dr;
         if (nc < 1 || nr < 1 || nc >= n2 - 1 || nr >= n2 - 1) continue;
         const k = nr * n2 + nc;
-        let cost3 = this.price(i, k, len * STEP);
+        let cost3 = this.price(i, k, len * STEP2);
         if (cost3 === Infinity) continue;
         if (near23[k] < 13) cost3 *= 1.7;
-        if (g2.road[k] < 1 && near23[k] > STEP) cost3 *= 0.7;
+        if (g2.road[k] < 1 && near23[k] > STEP2) cost3 *= 0.7;
         if (o.shun) {
           const s = o.shun[k];
           if (s < 26) cost3 *= 1 + (26 - s) / 7;
@@ -95631,7 +95834,7 @@ var Net2 = class {
         if (nc < 1 || nr < 1 || nc >= n2 - 1 || nr >= n2 - 1 || hypot(g2.x(k) - from5.x, g2.z(k) - from5.z) > radius) continue;
         const inside4 = this.block[k];
         this.block[k] = 0;
-        const to2 = d + this.price(i, k, len * STEP);
+        const to2 = d + this.price(i, k, len * STEP2);
         this.block[k] = inside4;
         if (to2 >= this.reach(k)) continue;
         this.set(k, to2, i);
@@ -95914,15 +96117,15 @@ function landOf(s, quay, way3) {
   };
   const FAR7 = REACH6 + 90, near23 = contRoads().flatMap((r) => {
     const out6 = [];
-    let run2 = [];
+    let run3 = [];
     for (const p of r.points) {
-      if (Math.abs(p.x - s.x) < FAR7 && Math.abs(p.z - s.z) < FAR7) run2.push(p);
+      if (Math.abs(p.x - s.x) < FAR7 && Math.abs(p.z - s.z) < FAR7) run3.push(p);
       else {
-        if (run2.length > 1) out6.push({ half: r.half, paved: r.paved, points: run2 });
-        run2 = [];
+        if (run3.length > 1) out6.push({ half: r.half, paved: r.paved, points: run3 });
+        run3 = [];
       }
     }
-    if (run2.length > 1) out6.push({ half: r.half, paved: r.paved, points: run2 });
+    if (run3.length > 1) out6.push({ half: r.half, paved: r.paved, points: run3 });
     return out6;
   });
   return {
@@ -96070,7 +96273,7 @@ function townInput(s, plan2) {
   };
 }
 var REST2 = restOf(contHeight);
-var RUNS = /^(stone_wall|palisade|low_wall|wattle|hedge|fence|fruit_wall)$/;
+var RUNS2 = /^(stone_wall|palisade|low_wall|wattle|hedge|fence|fruit_wall)$/;
 var FLAT4 = /* @__PURE__ */ new Set(["veg_bed", "flower_border", "bean_row", "wash_line", "corn", "herb_patch", "garden"]);
 var HOUSE7 = /* @__PURE__ */ new Set(["cottage", "townhouse", "fine_house", "longhouse", "lodge", "barn", "inn", "store", "smithy", "armory", "chapel", "guildhall", "storehouse", "warehouse", "stables", "watch_house", "harbour_house", "gable_house", "high_house", "merchant_house", "minster", "great_tower", "byre", "tithe_barn", "keep", "grand_spire", "windmill"]);
 var DOORLESS = /* @__PURE__ */ new Set(["byre", "windmill"]);
@@ -96153,7 +96356,7 @@ function settle5(t3, p, up, open6) {
     t3.put(kind3, key13, x, z2, yaw, s, { ...more2, y: g2.y, foot: g2.foot });
     return;
   }
-  if (RUNS.test(kind3) && f.k === "box") {
+  if (RUNS2.test(kind3) && f.k === "box") {
     t3.lay(kind3, key13, x, z2, yaw, f.hx * s, 0, s, seed);
     return;
   }
@@ -96283,8 +96486,8 @@ function pickCentre(x, z2, wander3) {
 function squareAt(c2, turn3, rng2) {
   const h = contHeight(c2.x, c2.z), wobble = rng2() * 6.28, raw = [];
   for (let k = 0; k < RAYS; k++) {
-    const a = k / RAYS * Math.PI * 2, s = sin(a), co = cos(a), along4 = Math.abs(cos(a - turn3));
-    const want = LEAST2 + 1 + (MOST2 - LEAST2 - 3) * pow(along4, 1.6) + 1.8 * sin(a * 2 + wobble) + 1.1 * sin(a * 3 + wobble * 2);
+    const a = k / RAYS * Math.PI * 2, s = sin(a), co = cos(a), along5 = Math.abs(cos(a - turn3));
+    const want = LEAST2 + 1 + (MOST2 - LEAST2 - 3) * pow(along5, 1.6) + 1.8 * sin(a * 2 + wobble) + 1.1 * sin(a * 3 + wobble * 2);
     let r = LEAST2 - 1.5;
     while (r < want && Math.abs(contHeight(c2.x + s * (r + 1), c2.z + co * (r + 1)) - h) < 1.5 && !wetAt(c2.x + s * (r + 4), c2.z + co * (r + 4))) r += 1;
     raw.push(Math.min(r, want));
@@ -96357,10 +96560,10 @@ function openWays(net, sq2) {
 function clippedRoads(g2, reach) {
   const out6 = [];
   for (const road3 of contRoads()) {
-    let run2 = [];
+    let run3 = [];
     const end2 = () => {
-      if (run2.length > 4) out6.push(Object.assign(run2, { half: road3.half, paved: road3.paved }));
-      run2 = [];
+      if (run3.length > 4) out6.push(Object.assign(run3, { half: road3.half, paved: road3.paved }));
+      run3 = [];
     };
     for (let i = 1; i < road3.points.length; i++) {
       const a = road3.points[i - 1], b2 = road3.points[i];
@@ -96371,7 +96574,7 @@ function clippedRoads(g2, reach) {
       const len = hypot(b2.x - a.x, b2.z - a.z), n2 = Math.max(1, Math.round(len / 4));
       for (let k = 0; k < n2; k++) {
         const x = a.x + (b2.x - a.x) * k / n2, z2 = a.z + (b2.z - a.z) * k / n2;
-        if (Math.abs(x - g2.cx) < reach && Math.abs(z2 - g2.cz) < reach) run2.push({ x, z: z2 });
+        if (Math.abs(x - g2.cx) < reach && Math.abs(z2 - g2.cz) < reach) run3.push({ x, z: z2 });
         else end2();
       }
     }
@@ -96497,9 +96700,9 @@ var Lots = class {
       for (const side2 of [1, -1]) {
         if (loop && side2 === (turnsLeft(s.points) ? 1 : -1)) continue;
         for (let at12 = w / 2 + 1; at12 < len - w / 2; at12 += 3) {
-          const along4 = s.start + (loop ? 0 : at12), c2 = { street: s, side: side2, at: at12, w, d, kind: kind3, key: 0 };
-          if (along4 > o.far || along4 < (o.near ?? 0)) continue;
-          const r = this.boxAt(c2, w, d), away3 = o.at ? hypot(r.x - o.at.x, r.z - o.at.z) * 2 : along4;
+          const along5 = s.start + (loop ? 0 : at12), c2 = { street: s, side: side2, at: at12, w, d, kind: kind3, key: 0 };
+          if (along5 > o.far || along5 < (o.near ?? 0)) continue;
+          const r = this.boxAt(c2, w, d), away3 = o.at ? hypot(r.x - o.at.x, r.z - o.at.z) * 2 : along5;
           if (best && away3 >= best.score) continue;
           if (!this.fits(r, ROLL3[kind3])) continue;
           const score = away3 + spanOf3(r) * 9;
@@ -96671,17 +96874,17 @@ function finish(net, ring4, lots) {
     return !g2.wet[i] && !g2.taken[i] && ring4.gates.every((o) => hypot(o.x - p.x, o.z - p.z) > OPENING);
   });
   const start = ok.indexOf(false);
-  let run2 = [];
+  let run3 = [];
   const close = () => {
-    if (run2.length > 3) ring4.runs.push(evenly3(run2, 5));
-    run2 = [];
+    if (run3.length > 3) ring4.runs.push(evenly3(run3, 5));
+    run3 = [];
   };
   for (let j8 = 0; j8 < fine.length; j8++) {
     const k = (j8 + Math.max(0, start)) % fine.length;
-    if (ok[k]) run2.push(fine[k]);
+    if (ok[k]) run3.push(fine[k]);
     else close();
   }
-  if (start < 0 && run2.length) run2.push(run2[0]);
+  if (start < 0 && run3.length) run3.push(run3[0]);
   close();
   for (const w of ring4.runs) {
     let since2 = 0;
@@ -96860,7 +97063,7 @@ function roomy(net, i) {
   return free3 >= 30;
 }
 function openLane(net, lots, phase, far6, rng2) {
-  const { g: g2, near: near23, block } = net, w = Math.min(g2.n >> 1, Math.ceil(Math.min(far6 + 6, 226) / STEP)), mid3 = g2.n >> 1;
+  const { g: g2, near: near23, block } = net, w = Math.min(g2.n >> 1, Math.ceil(Math.min(far6 + 6, 226) / STEP2)), mid3 = g2.n >> 1;
   let best = -1, bestScore = -Infinity;
   for (let r = mid3 - w; r < mid3 + w; r++) for (let c2 = mid3 - w; c2 < mid3 + w; c2++) {
     const i = r * g2.n + c2;
@@ -97388,9 +97591,9 @@ var patternOf = (id5) => Object.hasOwn(PATTERNS, id5) ? PATTERNS[id5] : void 0;
 // packages/shared/src/crafts/make.ts
 var MADE_RARITY = "rare";
 var LEAN = 0.1;
-var STEP9 = 3;
+var STEP10 = 3;
 var MORE = 2;
-var levelOf = (m, hand) => m.ilvl + Math.max(0, Math.min(MORE, Math.floor((hand - m.needs) / STEP9)));
+var levelOf = (m, hand) => m.ilvl + Math.max(0, Math.min(MORE, Math.floor((hand - m.needs) / STEP10)));
 var cutsFor = (p, c2 = null) => profilesFor(ITEM_BASES[p.base], c2);
 function leaning(shares, to2) {
   const out6 = {};
@@ -97920,6 +98123,10 @@ function setOut(zone2, d) {
 }
 var ROUSED_MS = 1e3;
 var LAND_GRID = 36;
+var withoutWalls = (c2) => {
+  const { climb: _, cliff: __, cliffAt: ___, ...rest2 } = c2;
+  return rest2;
+};
 function createZone(def2, rng2, nextId, now, key13 = def2.id) {
   const collision = collisionForZone(def2), entities = /* @__PURE__ */ new Map(), enemies = /* @__PURE__ */ new Map(), big = def2.makeCollision !== void 0;
   return {
@@ -97927,7 +98134,8 @@ function createZone(def2, rng2, nextId, now, key13 = def2.id) {
     key: key13,
     def: def2,
     collision,
-    scramble: def2.storey !== void 0 ? collision : { ...collision.seam ? { seam: collision.seam, deep: collision.deep } : {}, bounds: collision.bounds, height: collision.height, query: collision.query, ...collision.water ? { water: collision.water } : {}, ...collision.under ? { under: collision.under } : {} },
+    scramble: def2.storey !== void 0 ? collision : { ...collision, climb: Infinity },
+    wings: withoutWalls(collision),
     entities,
     players: /* @__PURE__ */ new Map(),
     enemies,
@@ -97968,6 +98176,7 @@ function createZone(def2, rng2, nextId, now, key13 = def2.id) {
 }
 var walks2 = (zone2, x) => isUnder(x) ? zone2.collision : zone2.scramble;
 var DOORWAY_R = 0.5;
+var terrain = (zone2, e) => isUnder(e.move.x) ? zone2.collision : zone2.def.storey === void 0 && hasWings(e.def) ? zone2.wings : zone2.scramble;
 var girth2 = (zone2, e) => zone2.dungeon && e.radius > DOORWAY_R ? DOORWAY_R : e.radius;
 function addEntity(zone2, e) {
   zone2.roster = null;
@@ -98509,8 +98718,8 @@ function payloadOf(def2) {
 }
 function impactDelay(src, target, def2) {
   if (target && def2.effects) {
-    const run2 = arrivalMs(def2.effects, src.move, target.move, src.radius + target.radius);
-    if (run2 !== null) return run2;
+    const run3 = arrivalMs(def2.effects, src.move, target.move, src.radius + target.radius);
+    if (run3 !== null) return run3;
   }
   if (def2.projectileSpeed <= 0 || !target) return def2.impactDelayMs;
   return Math.max(0, distance(src, target) - target.radius) / def2.projectileSpeed * 1e3;
@@ -100399,7 +100608,7 @@ function createWar2(zone2, o = {}) {
     walkers: []
   };
   const known8 = new Map((o.snapshot?.holds ?? []).map((h) => [h.id, h])), now = clockOf(w);
-  for (const def2 of HOLDS) {
+  for (const def2 of HOLDS2) {
     const r = known8.get(def2.id);
     w.holds.set(def2.id, {
       def: def2,
@@ -101239,7 +101448,7 @@ function distanceTo(cx, cz, x, z2) {
 function runLife(zone2) {
   const { life } = zone2;
   if (!life) return;
-  for (const p of zone2.players.values()) look(zone2, life, p);
+  for (const p of zone2.players.values()) look2(zone2, life, p);
   if (life.queue.length > 0) openSome(zone2, life);
   if (zone2.tick % CLEAN_EVERY_TICKS === 7) clean(zone2, life);
   if (zone2.tick % TIDY_EVERY_TICKS === 11) zone2.land?.tidy(TIDY_KEEP);
@@ -101271,7 +101480,7 @@ function openSome(zone2, life) {
   }
   life.queue = [...rest2, ...life.queue.slice(i)];
 }
-function look(zone2, life, p) {
+function look2(zone2, life, p) {
   const off = zone2.underland ? acrossFrom(p.move.x, p.move.z, REACH7) : 0;
   lookFrom(zone2, life, p, p.move.x);
   if (off !== 0) keepAlive(life, zone2, p.move.x + off, p.move.z);
@@ -101489,7 +101698,7 @@ function quietPlaces() {
   return [...waystoneSites().map((s) => ({ ...waystoneAt(s), r: OFF_STONE_M })), ...BOOKS.flatMap((b2) => planOf(b2.id).safe.map((s) => ({ x: s.x, z: s.z, r: s.r + (s.town ? OFF_HUB_M : OFF_PERSON_M) })))];
 }
 function beats(w, quiet4, from5 = 0) {
-  const near23 = quiet4.filter((q) => w.pts.some((p) => Math.abs(p.x - q.x) < q.r + 400 && Math.abs(p.z - q.z) < q.r + 400)), runs2 = [];
+  const near23 = quiet4.filter((q) => w.pts.some((p) => Math.abs(p.x - q.x) < q.r + 400 && Math.abs(p.z - q.z) < q.r + 400)), runs3 = [];
   let open6 = null;
   const on2 = [];
   for (let s = from5; s < w.length; s += SAMPLE_M) {
@@ -101506,13 +101715,13 @@ function beats(w, quiet4, from5 = 0) {
     const end2 = s >= w.length, p = pointAt(w, Math.min(s, w.length)), free3 = !end2 && !on2[n2] && !near23.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.r);
     if (free3) open6 ??= s;
     else if (open6 !== null) {
-      runs2.push([open6, Math.min(s, w.length)]);
+      runs3.push([open6, Math.min(s, w.length)]);
       open6 = null;
     }
     if (end2) break;
   }
   const out6 = [];
-  for (const [a, b2] of runs2) {
+  for (const [a, b2] of runs3) {
     const n2 = Math.max(1, Math.round((b2 - a) / BEAT_M));
     for (let k = 0; k < n2; k++) {
       const lo = a + (b2 - a) * k / n2, hi = a + (b2 - a) * (k + 1) / n2;
@@ -101536,7 +101745,7 @@ function layColumns(w) {
     const kind3 = fixed ?? (n2 % 3 === 1 ? "wagon" : "patrol"), id5 = `road:${n2++}`, rng2 = mulberry32(hashString(`${id5}:${to2}`)), s = way3.length * (0.1 + rng2() * 0.8), p = pointAt(way3, s);
     w.columns.push({ id: id5, kind: kind3, way: way3, from: from5, to: to2, s, dir: rng2() < 0.5 ? 1 : -1, i: p.i, x: p.x, z: p.z, men: [], restUntil: 0, goneUntil: 0, real: null, party: null });
   };
-  const order3 = [...HOLDS].sort((a, b2) => rank3(a) - rank3(b2)), rest2 = [];
+  const order3 = [...HOLDS2].sort((a, b2) => rank3(a) - rank3(b2)), rest2 = [];
   for (const def2 of order3) {
     const up = fedBy(def2.id), way3 = supplyWay(def2.id);
     if (!up || !way3) continue;
@@ -101563,7 +101772,7 @@ function layColumns(w) {
 var rank3 = (d) => d.kind === "works" ? 0 : d.kind === "stronghold" ? 2 : 1;
 function nearestOf(region4, x, z2) {
   let best = null, d = Infinity;
-  for (const h of HOLDS) if (h.region === region4 && h.kind !== "kiln") {
+  for (const h of HOLDS2) if (h.region === region4 && h.kind !== "kiln") {
     const q = Math.hypot(h.x - x, h.z - z2);
     if (q < d) {
       d = q;
@@ -101572,7 +101781,7 @@ function nearestOf(region4, x, z2) {
   }
   return best;
 }
-function runs(w, c2) {
+function runs2(w, c2) {
   if (c2.party) return true;
   const owner = ownerIn(w), to2 = holdDef(c2.to);
   if (owner(c2.from) === "free" || owner(c2.to) === "free" || clockOf(w) < c2.goneUntil) return false;
@@ -101608,7 +101817,7 @@ function runColumns(w, dtMs) {
       if (arrive2(w, c2)) (over3 ??= []).push(c2);
       continue;
     }
-    if (!nearbyKeys.has(squareOf(c2.x, c2.z)) || !walkable2(c2) || !runs(w, c2)) continue;
+    if (!nearbyKeys.has(squareOf(c2.x, c2.z)) || !walkable2(c2) || !runs2(w, c2)) continue;
     if ((c2.party ? nearestTo(zone2, c2.x, c2.z) < APPEAR_M : expected(zone2, c2)) && zone2.land?.warm(c2.x, c2.z, 14, 1) === 0) appear(w, c2);
   }
   if (over3) {
@@ -102539,11 +102748,11 @@ function stroll(zone2, e, b2) {
 var holdSpawn = (s) => s && "hold" in s ? s : null;
 var SEEN_M = 330;
 var keyOf10 = (w, h) => settledOn(w, h) ? "town" : `${h.s.owner}${h.s.strength}`;
-var ROUNDS3 = 10;
+var ROUNDS4 = 10;
 function raiseHolds(w) {
   let next3 = null, best = SEEN_M, i = w.zone.tick;
   for (const h of w.holds.values()) {
-    if (i++ % ROUNDS3 !== 0 || h.built === keyOf10(w, h)) continue;
+    if (i++ % ROUNDS4 !== 0 || h.built === keyOf10(w, h)) continue;
     for (const p of w.zone.players.values()) {
       const d = Math.hypot(p.move.x - h.def.x, p.move.z - h.def.z) - h.def.r;
       if (d < best) {
@@ -102598,13 +102807,13 @@ function sorted4(w, h) {
     for (const t3 of l.things) if (t3.kind === "fire") put3(t3.key, "fire", "thing", `Fire of ${def2.name}`, t3.x, t3.z, t3.yaw, "war_fire");
   }
   for (const p of l.people) {
-    const job = JOB[p.kind], name3 = nameOfPerson(def2.id, p.key), lines = LINES[host && job === "prisoner" ? "caged" : job], look4 = p.look;
-    put3(p.key, job, "person", name3, p.x, p.z, p.yaw, p.look, { id: `hold_${job}`, name: name3, title: TITLES[job], look: look4, area: "larkwell", x: p.x, z: p.z, yaw: p.yaw, lines, ...job === "merchant" ? { vendor: "peddler" } : {} });
+    const job = JOB[p.kind], name3 = nameOfPerson(def2.id, p.key), lines = LINES[host && job === "prisoner" ? "caged" : job], look5 = p.look;
+    put3(p.key, job, "person", name3, p.x, p.z, p.yaw, p.look, { id: `hold_${job}`, name: name3, title: TITLES[job], look: look5, area: "larkwell", x: p.x, z: p.z, yaw: p.yaw, lines, ...job === "merchant" ? { vendor: "peddler" } : {} });
   }
   const g2 = l.gates[0], post2 = g2 ?? { x: l.door.x, z: l.door.z, yaw: def2.yaw };
   if (!host) for (let k = 0; k < (h.s.strength - 1) * 2; k++) {
-    const side2 = (k % 2 ? 1 : -1) * (3.4 + (k >> 1) * 2.4), x = post2.x + Math.cos(post2.yaw) * side2 - Math.sin(post2.yaw) * 2.5, z2 = post2.z - Math.sin(post2.yaw) * side2 - Math.cos(post2.yaw) * 2.5, name3 = nameOfPerson(def2.id, `late${k}`), look4 = LATE[(hashString(name3) >>> 3) % LATE.length];
-    put3(`late.${k}`, "guard", "person", name3, x, z2, post2.yaw, look4, { id: "hold_guard", name: name3, title: TITLES.guard, look: look4, area: "larkwell", x, z: z2, yaw: post2.yaw, lines: LINES.guard });
+    const side2 = (k % 2 ? 1 : -1) * (3.4 + (k >> 1) * 2.4), x = post2.x + Math.cos(post2.yaw) * side2 - Math.sin(post2.yaw) * 2.5, z2 = post2.z - Math.sin(post2.yaw) * side2 - Math.cos(post2.yaw) * 2.5, name3 = nameOfPerson(def2.id, `late${k}`), look5 = LATE[(hashString(name3) >>> 3) % LATE.length];
+    put3(`late.${k}`, "guard", "person", name3, x, z2, post2.yaw, look5, { id: "hold_guard", name: name3, title: TITLES.guard, look: look5, area: "larkwell", x, z: z2, yaw: post2.yaw, lines: LINES.guard });
   }
   const out6 = { spawns: spawns2, figures };
   made6.set(h, out6);
@@ -103429,7 +103638,7 @@ function searchWay(world2, a, b2) {
       if (dry4 && wet4 || !free3(x, z2) || !wet4 && Math.abs(y - h) > CONTINENT_CLIMB * 0.92 * l / n2) return false;
       h = y;
     }
-    return true;
+    return getsUp(world2, p.x, p.z, q.x, q.z);
   };
   const key13 = (i, k) => (i + 2048) * 4096 + (k + 2048), spot5 = (n2) => ({ x: a.x + (Math.floor(n2 / 4096) - 2048) * GRID2, z: a.z + (n2 % 4096 - 2048) * GRID2 });
   const cost3 = /* @__PURE__ */ new Map([[key13(0, 0), 0]]), back3 = /* @__PURE__ */ new Map(), closed2 = /* @__PURE__ */ new Set();
@@ -103701,13 +103910,13 @@ function walk(zone2, s, crew) {
     return false;
   }
   const p = resolveCollisions(zone2.collision, e.move.x + dx / d * step6, e.move.z + dz / d * step6, 0.45), gone3 = Math.hypot(p.x - e.move.x, p.z - e.move.z);
-  const slide = gone3 < step6 * 0.4 ? resolveCollisions(zone2.collision, e.move.x - dz / d * step6, e.move.z + dx / d * step6, 0.45) : p;
-  e.move.yaw = Math.atan2(slide.x - e.move.x, slide.z - e.move.z);
-  e.move.x = slide.x;
-  e.move.z = slide.z;
-  e.move.y = Math.max(zone2.collision.height(slide.x, slide.z), (zone2.collision.water?.(slide.x, slide.z)?.level ?? -Infinity) - SWIM_M);
+  const slide2 = gone3 < step6 * 0.4 ? resolveCollisions(zone2.collision, e.move.x - dz / d * step6, e.move.z + dx / d * step6, 0.45) : p;
+  e.move.yaw = Math.atan2(slide2.x - e.move.x, slide2.z - e.move.z);
+  e.move.x = slide2.x;
+  e.move.z = slide2.z;
+  e.move.y = Math.max(zone2.collision.height(slide2.x, slide2.z), (zone2.collision.water?.(slide2.x, slide2.z)?.level ?? -Infinity) - SWIM_M);
   e.spd = WALK_MS;
-  if (!sheltered(zone2, slide.x, slide.z)) w.walked += step6;
+  if (!sheltered(zone2, slide2.x, slide2.z)) w.walked += step6;
   zone2.grid.update(e);
   return false;
 }
@@ -103786,8 +103995,8 @@ var STANDS_M = 1.7;
 var PATIENCE = 3;
 var SAYS_MS = 950;
 var WORDS3 = ["One.", "Two.", "Three.", "Four.", "Five.", "Six.", "Seven.", "Eight.", "Nine."];
-var inGap = (zone2, run2) => [...run2.crew].map((id5) => zone2.players.get(id5)).find((p) => !!p && p.state !== "dead" && Math.hypot(p.move.x - GAP2.x, p.move.z - GAP2.z) < STANDS_M);
-var levies = (zone2, run2) => extrasOf(zone2, run2, "levy");
+var inGap = (zone2, run3) => [...run3.crew].map((id5) => zone2.players.get(id5)).find((p) => !!p && p.state !== "dead" && Math.hypot(p.move.x - GAP2.x, p.move.z - GAP2.z) < STANDS_M);
+var levies = (zone2, run3) => extrasOf(zone2, run3, "levy");
 var seat = (k) => k < EMPTY2 ? k : k + 1;
 var atTheWagon = (p) => p.tales.active.some((t3) => t3.id === "tale:wolves" && (t3.parts[0] ?? 0) >= 4 && (t3.parts[2] ?? 0) < 1);
 var COUNT3 = {
@@ -103798,109 +104007,109 @@ var COUNT3 = {
   hush: 42,
   everyMs: 11 * 6e4,
   meant: (p) => !atTheWagon(p) && (p.tales.done.includes("tale:assessor") || p.tales.active.some((t3) => t3.id === "tale:assessor")),
-  begin(zone2, run2) {
-    run2.text = "A drum on the western road";
+  begin(zone2, run3) {
+    run3.text = "A drum on the western road";
     const first = ROAD4[0];
-    extra(zone2, run2, "host_ganger", "Sergeant of the Count", first.x + 3, first.z, Math.PI / 2, "sergeant");
-    for (let k = 0; k < PLACES5 - 1; k++) extra(zone2, run2, "host_levy", "Host Levyman", first.x - Math.floor(k / 2) * 1.9, first.z + (k % 2 ? 0.8 : -0.8), Math.PI / 2, "levy");
+    extra(zone2, run3, "host_ganger", "Sergeant of the Count", first.x + 3, first.z, Math.PI / 2, "sergeant");
+    for (let k = 0; k < PLACES5 - 1; k++) extra(zone2, run3, "host_levy", "Host Levyman", first.x - Math.floor(k / 2) * 1.9, first.z + (k % 2 ? 0.8 : -0.8), Math.PI / 2, "levy");
   },
-  tick(zone2, run2) {
-    const age = zone2.now - run2.stepAt, row4 = levies(zone2, run2), sergeant = extrasOf(zone2, run2, "sergeant")[0];
+  tick(zone2, run3) {
+    const age = zone2.now - run3.stepAt, row4 = levies(zone2, run3), sergeant = extrasOf(zone2, run3, "sergeant")[0];
     if (!sergeant) return "bad";
     const yaw = (e, to2) => {
       e.move.yaw = to2;
     };
-    switch (run2.step) {
+    switch (run3.step) {
       // Up the road, then each to his place.
       case 0: {
         let there = 0;
         for (const [k, e] of [sergeant, ...row4].entries()) {
-          const at12 = Number(run2.part.get(-e.id) ?? 1), end2 = k === 0 ? HEAD : place2(seat(k - 1)), aside2 = k === 0 ? 0 : k % 2 ? -0.8 : 0.8, way3 = ROAD4[at12];
+          const at12 = Number(run3.part.get(-e.id) ?? 1), end2 = k === 0 ? HEAD : place2(seat(k - 1)), aside2 = k === 0 ? 0 : k % 2 ? -0.8 : 0.8, way3 = ROAD4[at12];
           if (!way3) {
             if (stepTo2(zone2, e, end2, PACE4)) {
               there++;
               yaw(e, k === 0 ? FACING + Math.PI : FACING);
             }
-          } else if (stepTo2(zone2, e, { x: way3.x, z: way3.z + aside2 }, PACE4)) run2.part.set(-e.id, String(at12 + 1));
+          } else if (stepTo2(zone2, e, { x: way3.x, z: way3.z + aside2 }, PACE4)) run3.part.set(-e.id, String(at12 + 1));
         }
         if (there === row4.length + 1 || age > 6e4) {
           calls2(zone2, "pym", "Ah. Punctual. Shall we?");
-          next(zone2, run2, "The fifth place in the row is empty");
+          next(zone2, run3, "The fifth place in the row is empty");
         }
         return null;
       }
       case 1:
         if (age > 3800) {
           says(zone2, sergeant, "Levy! By the right! Sound off!");
-          run2.done = 0;
-          run2.of = PLACES5;
-          next(zone2, run2);
+          run3.done = 0;
+          run3.of = PLACES5;
+          next(zone2, run3);
         }
         return null;
       // One after the other. At the gap somebody has to say something.
       case 2: {
-        const n2 = run2.done;
+        const n2 = run3.done;
         if (age < SAYS_MS * (n2 === EMPTY2 ? 1.6 : 1)) return null;
         if (n2 === PLACES5) {
           says(zone2, sergeant, "Nine! Nine and correct!");
-          next(zone2, run2, "Nine, and correct");
+          next(zone2, run3, "Nine, and correct");
           return null;
         }
         if (n2 === EMPTY2) {
-          const p = inGap(zone2, run2);
+          const p = inGap(zone2, run3);
           if (p) {
             says(zone2, p, WORDS3[EMPTY2]);
-            run2.part.set(-p.id * 1e3, "counted");
-            run2.done++;
-            run2.stepAt = zone2.now;
+            run3.part.set(-p.id * 1e3, "counted");
+            run3.done++;
+            run3.stepAt = zone2.now;
             return null;
           }
-          const tries2 = Number(run2.part.get(0) ?? 0) + 1;
-          run2.part.set(0, String(tries2));
+          const tries2 = Number(run3.part.get(0) ?? 0) + 1;
+          run3.part.set(0, String(tries2));
           if (tries2 >= PATIENCE) {
             says(zone2, sergeant, "Four. Four and a hole. Right. Nobody sits down.");
-            next(zone2, run2, "Four, and a hole");
-            run2.step = 4;
+            next(zone2, run3, "Four, and a hole");
+            run3.step = 4;
             return null;
           }
           says(zone2, sergeant, tries2 === 1 ? "Five? Who's five? WHO IS FIVE? Again!" : "I can hear you not being there! Again!");
-          run2.done = 0;
-          run2.stepAt = zone2.now + 1500;
-          run2.text = "Somebody has to be number five";
+          run3.done = 0;
+          run3.stepAt = zone2.now + 1500;
+          run3.text = "Somebody has to be number five";
           return null;
         }
         const e = row4[n2 < EMPTY2 ? n2 : n2 - 1];
         if (e) says(zone2, e, WORDS3[n2]);
-        run2.done++;
-        run2.stepAt = zone2.now;
+        run3.done++;
+        run3.stepAt = zone2.now;
         return null;
       }
       case 3:
         if (age > 2600) {
           calls2(zone2, "pym", "That is the first time since the spring.");
-          next(zone2, run2);
-          run2.step = 5;
+          next(zone2, run3);
+          run3.step = 5;
         }
         return null;
       case 4:
         if (age > 2600) {
           calls2(zone2, "pym", 'I shall write "about nine".');
-          next(zone2, run2);
+          next(zone2, run3);
         }
         return null;
       // And away again, the way they came. What becomes of them behind the bend is nobody's business.
       default: {
         for (const [k, e] of [sergeant, ...row4].entries()) if (age > k * 350) stepTo2(zone2, e, { x: ROAD4[1].x - 10, z: ROAD4[1].z + (k % 2 ? 0.8 : -0.8) }, PACE4);
         if (age > 9e3) {
-          for (const e of extrasOf(zone2, run2)) if ([...run2.crew].every((id5) => {
+          for (const e of extrasOf(zone2, run3)) if ([...run3.crew].every((id5) => {
             const p = zone2.players.get(id5);
             return !p || Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) > 30;
           })) {
-            run2.cast.delete(e.id);
+            run3.cast.delete(e.id);
             removeEntity(zone2, e.id);
           }
         }
-        return age > 9e3 ? run2.done === PLACES5 ? "good" : "bad" : null;
+        return age > 9e3 ? run3.done === PLACES5 ? "good" : "bad" : null;
       }
     }
   },
@@ -103928,19 +104137,19 @@ var caughtAt = (i) => {
   }
   return p;
 };
-function float(zone2, run2, e) {
-  const [what, n2] = run2.part.get(e.id).split(":"), i = Number(n2), set3 = (w) => {
-    run2.part.set(e.id, `${w}:${n2}`);
+function float(zone2, run3, e) {
+  const [what, n2] = run3.part.get(e.id).split(":"), i = Number(n2), set3 = (w) => {
+    run3.part.set(e.id, `${w}:${n2}`);
   };
   lift2(zone2, e, WATER_Y + 0.02);
   if (what === "out") {
     if (stepTo2(zone2, e, goesAlone(i) ? { x: 214, z: 66 + i % 4 * 3 } : caughtAt(i), DRIFT, true)) set3(goesAlone(i) ? "over" : "stuck");
   } else if (what === "stuck") {
-    const p = [...run2.crew].map((id5) => zone2.players.get(id5)).find((q) => q && q.state !== "dead" && Math.hypot(q.move.x - e.move.x, q.move.z - e.move.z) < REACH_M3);
+    const p = [...run3.crew].map((id5) => zone2.players.get(id5)).find((q) => q && q.state !== "dead" && Math.hypot(q.move.x - e.move.x, q.move.z - e.move.z) < REACH_M3);
     if (p) set3("over");
   } else if (what === "over" && stepTo2(zone2, e, { x: ACROSS2.x + wander(i, 3) * 7, z: ACROSS2.z + wander(i, 4) * 7 }, PUSHED2, true)) {
     set3("there");
-    run2.done++;
+    run3.done++;
   }
 }
 var LANTERNS2 = {
@@ -103951,34 +104160,34 @@ var LANTERNS2 = {
   hush: 50,
   everyMs: 13 * 6e4,
   meant: (p) => ["tale:nets", "tale:boglings", "tale:lamps"].some((t3) => p.tales.done.includes(t3)),
-  begin(zone2, run2) {
-    run2.text = "A bell at the water";
+  begin(zone2, run3) {
+    run3.text = "A bell at the water";
     calls2(zone2, "hesk", "That's the bell. Come down to the water, if you're coming.");
   },
-  tick(zone2, run2) {
-    const age = zone2.now - run2.stepAt, lit = extrasOf(zone2, run2);
-    for (const e of lit) float(zone2, run2, e);
-    if (run2.step === 0 && age > 5e3) {
-      run2.of = NAMES3.length;
-      next(zone2, run2, "A lantern for each of them");
-    } else if (run2.step === 1 && age > EVERY_MS2 * lit.length) {
+  tick(zone2, run3) {
+    const age = zone2.now - run3.stepAt, lit = extrasOf(zone2, run3);
+    for (const e of lit) float(zone2, run3, e);
+    if (run3.step === 0 && age > 5e3) {
+      run3.of = NAMES3.length;
+      next(zone2, run3, "A lantern for each of them");
+    } else if (run3.step === 1 && age > EVERY_MS2 * lit.length) {
       const i = lit.length, name3 = NAMES3[i];
-      extra(zone2, run2, "lake_lantern", name3, OUT12.x + wander(i, 5) * 3, OUT12.z + wander(i, 6) * 3, 0, `out:${i}`, WATER_Y + 0.02);
+      extra(zone2, run3, "lake_lantern", name3, OUT12.x + wander(i, 5) * 3, OUT12.z + wander(i, 6) * 3, 0, `out:${i}`, WATER_Y + 0.02);
       const hesk = personOf(zone2, "hesk");
       if (hesk && i < 9) says(zone2, hesk, `${name3}.`);
-      if (i === NAMES3.length - 1) next(zone2, run2);
+      if (i === NAMES3.length - 1) next(zone2, run3);
     }
-    if (run2.step >= 1 && lit.some((e) => run2.part.get(e.id).startsWith("stuck"))) run2.text = "The reeds have them. Wade in, they only want a push";
-    else if (run2.step === 2) run2.text = "They are on their way";
-    if (run2.step === 2 && run2.done === NAMES3.length) {
+    if (run3.step >= 1 && lit.some((e) => run3.part.get(e.id).startsWith("stuck"))) run3.text = "The reeds have them. Wade in, they only want a push";
+    else if (run3.step === 2) run3.text = "They are on their way";
+    if (run3.step === 2 && run3.done === NAMES3.length) {
       calls2(zone2, "hesk", "There. That's all of them over.");
-      next(zone2, run2, "All of them are over");
+      next(zone2, run3, "All of them are over");
     }
-    if (run2.step === 3 && age > 4500) {
+    if (run3.step === 3 && age > 4500) {
       calls2(zone2, "moll", "Got them. All twelve. Tell him I counted.");
       return "good";
     }
-    return zone2.now - run2.began > MOST_MS ? run2.done >= NAMES3.length / 2 ? "good" : "bad" : null;
+    return zone2.now - run3.began > MOST_MS ? run3.done >= NAMES3.length / 2 ? "good" : "bad" : null;
   },
   end: { good: "Across the water somebody has lit a lamp, and put it out, and lit it again.", bad: "Some of them went out in the reeds. Hesk will fetch them in the morning." },
   pay: (p, how) => ({ xp: Math.round(valeWork(Math.min(p.level, 6)) * (how === "good" ? 0.8 : 0.4) / 5) * 5, coins: how === "good" ? 30 : 10, goods: how === "good" ? { trout: 3 } : { trout: 1 } })
@@ -103998,28 +104207,28 @@ var KETTLE = {
   everyMs: 11 * 6e4,
   atOnce: true,
   meant: (p) => carries(p) && !p.self.combat,
-  begin(_zone, run2) {
-    run2.text = "The basket has begun to hum";
-    run2.of = NICE.length;
-    run2.aim = null;
+  begin(_zone, run3) {
+    run3.text = "The basket has begun to hum";
+    run3.of = NICE.length;
+    run3.aim = null;
   },
-  tick(zone2, run2) {
-    const age = zone2.now - run2.stepAt, all7 = crewOf(zone2, run2);
-    if (all7.length === 0) return zone2.now - run2.began > TEMPER_MS ? "bad" : null;
-    if (run2.step === 0) {
-      if (age > 1800) next(zone2, run2, "It sounds like a kettle. Stand still");
+  tick(zone2, run3) {
+    const age = zone2.now - run3.stepAt, all7 = crewOf(zone2, run3);
+    if (all7.length === 0) return zone2.now - run3.began > TEMPER_MS ? "bad" : null;
+    if (run3.step === 0) {
+      if (age > 1800) next(zone2, run3, "It sounds like a kettle. Stand still");
       return null;
     }
-    if (zone2.now - run2.began > TEMPER_MS) return "bad";
+    if (zone2.now - run3.began > TEMPER_MS) return "bad";
     const still = all7.some((p) => p.spd < STILL_MPS && !p.self.combat);
     if (!still) {
-      run2.stepAt = zone2.now;
+      run3.stepAt = zone2.now;
       return null;
     }
     if (age < WORD_MS) return null;
-    if (run2.done === NICE.length) return "good";
-    next(zone2, run2, NICE[run2.done]);
-    run2.done++;
+    if (run3.done === NICE.length) return "good";
+    next(zone2, run3, NICE[run3.done]);
+    run3.done++;
     return null;
   },
   end: { good: "It has gone off the boil. They are listening, in case there is more.", bad: "One of them has told you what it thinks, in your left ear. Now they are quiet." },
@@ -104035,14 +104244,14 @@ var GIVES_UP_MS = 3e4;
 var MOST_MS2 = 15e4;
 var LEAVES2 = 4.2;
 var far4 = (a, b2) => Math.hypot(a.move.x - b2.move.x, a.move.z - b2.move.z);
-var look2 = (e, at12) => {
+var look3 = (e, at12) => {
   e.spd = 0;
   e.move.yaw = Math.atan2(at12.x - e.move.x, at12.z - e.move.z);
 };
 var nearest2 = (all7, to2) => [...all7].sort((a, b2) => Math.hypot(a.move.x - to2.x, a.move.z - to2.z) - Math.hypot(b2.move.x - to2.x, b2.move.z - to2.z))[0];
 function keepUp2(zone2, e, p) {
   if (far4(e, p) <= NEAR_M4) {
-    look2(e, p.move);
+    look3(e, p.move);
     return true;
   }
   stepTo2(zone2, e, p.move, Math.max(COMES, p.spd + 2.5));
@@ -104057,9 +104266,9 @@ function speak({ zone: zone2, e, mem }, lines) {
   mem.due = zone2.now + l[1];
   return false;
 }
-function on({ zone: zone2, run: run2, mem }, step6, text4) {
-  next(zone2, run2, text4);
-  run2.step = step6;
+function on({ zone: zone2, run: run3, mem }, step6, text4) {
+  next(zone2, run3, text4);
+  run3.step = step6;
   mem.line = 0;
   mem.due = zone2.now;
   mem.since = zone2.now;
@@ -104104,32 +104313,32 @@ var meeting = (d, work5) => ({
   hush: d.r + 25,
   everyMs: 16 * 6e4,
   meant: (p) => !p.self.combat && d.meant(p),
-  begin(zone2, run2) {
+  begin(zone2, run3) {
     const p = nearest2([...zone2.players.values()].filter((q) => q.state !== "dead"), d.at);
-    run2.text = d.comes;
-    memories.set(run2, { line: 0, due: 0, since: zone2.now, tries: 0, to: null });
+    run3.text = d.comes;
+    memories.set(run3, { line: 0, due: 0, since: zone2.now, tries: 0, to: null });
     const at12 = p ? whence(zone2, p) : d.at;
-    extra(zone2, run2, d.body, d.name, at12.x, at12.z, p ? Math.atan2(p.move.x - at12.x, p.move.z - at12.z) : 0, "comes");
+    extra(zone2, run3, d.body, d.name, at12.x, at12.z, p ? Math.atan2(p.move.x - at12.x, p.move.z - at12.z) : 0, "comes");
   },
-  tick(zone2, run2) {
-    const e = extrasOf(zone2, run2)[0], mem = memories.get(run2);
-    if (!e || !mem || zone2.now - run2.began > MOST_MS2) return "bad";
-    const p = nearest2(crewOf(zone2, run2), e.move);
+  tick(zone2, run3) {
+    const e = extrasOf(zone2, run3)[0], mem = memories.get(run3);
+    if (!e || !mem || zone2.now - run3.began > MOST_MS2) return "bad";
+    const p = nearest2(crewOf(zone2, run3), e.move);
     if (!p) return null;
-    run2.aim = { x: e.move.x, z: e.move.z };
-    d.beside?.(zone2, run2, e, p);
+    run3.aim = { x: e.move.x, z: e.move.z };
+    d.beside?.(zone2, run3, e, p);
     if (p.self.combat && e.state !== "dead") {
-      look2(e, p.move);
+      look3(e, p.move);
       mem.due += 100;
-      run2.stepAt += 100;
+      run3.stepAt += 100;
       mem.since += 100;
       return null;
     }
-    if (run2.step === 0) {
-      if (!keepUp2(zone2, e, p)) return zone2.now - run2.stepAt > GIVES_UP_MS ? "bad" : null;
-      on({ zone: zone2, run: run2, e, p, mem, age: 0 }, 1, `${d.name} wants a word`);
+    if (run3.step === 0) {
+      if (!keepUp2(zone2, e, p)) return zone2.now - run3.stepAt > GIVES_UP_MS ? "bad" : null;
+      on({ zone: zone2, run: run3, e, p, mem, age: 0 }, 1, `${d.name} wants a word`);
     }
-    return d.tick({ zone: zone2, run: run2, e, p, mem, age: zone2.now - run2.stepAt });
+    return d.tick({ zone: zone2, run: run3, e, p, mem, age: zone2.now - run3.stepAt });
   },
   end: d.end,
   pay: (p, how) => ({ xp: Math.round(work5(p.level) * d.share * (how === "good" ? 1 : 0.4) / 5) * 5, coins: how === "good" ? d.coins : 0, ...how === "good" && d.goods ? { goods: d.goods } : {} })
@@ -104151,8 +104360,8 @@ var TOLL = meeting2({
   comes: "Something small is running after you",
   meant: (p) => p.level >= 5 && has2(p, "quarry"),
   tick(m) {
-    const { zone: zone2, run: run2, e, p, mem, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, mem, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["TOLL!", 2200], ["One candle. That's what it costs.", 1200]])) {
@@ -104162,30 +104371,30 @@ var TOLL = meeting2({
         return null;
       // One pays by stopping. That has not happened before.
       case 2: {
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > PASSES_M) {
           mem.tries++;
           if (mem.tries > OTHER_TOLLS.length) {
             says(zone2, e, "Nobody ever STOPS!");
-            run2.last = "He has gone back to the beginning, to see whether anybody else is coming.";
+            run3.last = "He has gone back to the beginning, to see whether anybody else is coming.";
             return on(m, 5);
           }
           return on(m, 3);
         }
-        return p.spd < 0.5 ? age > STOPS_MS ? on(m, 4, "You have stopped") : null : (run2.stepAt = zone2.now, null);
+        return p.spd < 0.5 ? age > STOPS_MS ? on(m, 4, "You have stopped") : null : (run3.stepAt = zone2.now, null);
       }
       // Ahead of him, and there it is again.
       case 3: {
         const d = { x: p.move.x + Math.sin(p.move.yaw) * 5, z: p.move.z + Math.cos(p.move.yaw) * 5 };
         if (stepTo2(zone2, e, d, 8.5) || far4(e, p) < 2.5 || age > 6e3) {
-          look2(e, p.move);
+          look3(e, p.move);
           says(zone2, e, OTHER_TOLLS[mem.tries - 1]);
           return on(m, 2, "Stand still, or walk on");
         }
         return null;
       }
       case 4:
-        look2(e, p.move);
+        look3(e, p.move);
         if (speak(m, [["You've stopped.", 2600], ["Nobody's ever stopped. I don't know what comes after that.", 3800], ["Go on, then. Go ON. Before it gets about.", 2600]])) {
           mem.to = null;
           return on(m, 5);
@@ -104212,17 +104421,17 @@ var WEBBED = meeting2({
   comes: "Somebody is feeling his way towards you",
   meant: (p) => has2(p, "spinners") || has2(p, "moonpetal"),
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["Is that a person? Is it morning yet?", 3200], ["I've had this web on since Tuesday.", 2600]])) return on(m, 2, "He follows your steps. Elsbeth could cut him out");
         return null;
       case 2: {
         if (far4(e, p) > 2.6) stepTo2(zone2, e, { x: p.move.x + Math.sin(zone2.now / 900) * 1.2, z: p.move.z + Math.cos(zone2.now / 900) * 1.2 }, far4(e, p) > 7 ? Math.max(7, p.spd + 1.5) : 4.6);
-        else look2(e, p.move);
+        else look3(e, p.move);
         if (p.spd > 0.5) speak(m, ON_THE_WAY);
-        run2.aim = ELSBETH;
+        run3.aim = ELSBETH;
         if (Math.hypot(e.move.x - ELSBETH.x, e.move.z - ELSBETH.z) < 7) {
           calls2(zone2, "elsbeth", "Martin? You've been gone since Tuesday.");
           return on(m, 3, "Elsbeth has a knife for that");
@@ -104235,7 +104444,7 @@ var WEBBED = meeting2({
       }
       default:
         if (!stepTo2(zone2, e, { x: ELSBETH.x + 1.8, z: ELSBETH.z + 1.8 }, 3)) return null;
-        look2(e, ELSBETH);
+        look3(e, ELSBETH);
         return age > 2600 && speak(m, [["WHICH Tuesday?", 3200]]) ? "good" : null;
     }
   },
@@ -104254,21 +104463,21 @@ var FIRST_DAY = meeting2({
   comes: "Somebody steps out from behind a tree",
   meant: (p) => p.level >= 6 && has2(p, "north"),
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["Stand and deliver!", 2600], ["Sorry. Was that too loud? It's my first day.", 3600], [`It's all on the card. "Your money or your life." Then there's a gap.`, 4200], ["What do I do in the gap?", 1500]])) return on(m, 2, "Stand before him, or walk on");
         return null;
       case 2:
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > 9) {
-          run2.last = "Behind you somebody is reading the card again, from the top.";
+          run3.last = "Behind you somebody is reading the card again, from the top.";
           return on(m, 4);
         }
         return far4(e, p) < 4 && age > 3500 ? on(m, 3, "You are in the gap") : age > 2e4 ? on(m, 4) : null;
       case 3:
-        look2(e, p.move);
+        look3(e, p.move);
         if (speak(m, [["You're meant to be frightened. It says so here.", 3400], ['"Your money or your life." No. I can hear it myself.', 3600], ["Is Posy still looking for somebody to sweep?", 2600], ["Here. That's what I took yesterday. It was mine, I was practising.", 3e3]])) return on(m, 4);
         return null;
       default:
@@ -104289,22 +104498,22 @@ var RELIEF2 = meeting2({
   comes: "A man of the Host is running towards you, waving",
   meant: (p) => p.level >= 7 && has2(p, "sashes"),
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["HALT! Who goes... You're the relief!", 3e3], ["You're late. Fourteen months.", 2800], ["One lantern, one horn, and don't feed the horse.", 3e3], ["There isn't a horse. I didn't feed it.", 2600]])) return on(m, 2, "Stand your watch, or walk on");
         return null;
       case 2:
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > 9) {
           says(zone2, e, "That's what the LAST one did!");
-          run2.last = "He has gone back to his post. He is telling the horse about it.";
+          run3.last = "He has gone back to his post. He is telling the horse about it.";
           return on(m, 4);
         }
         return p.spd < 0.5 && far4(e, p) < 5 && age > 3e3 ? on(m, 3, "You have the watch") : null;
       case 3:
-        look2(e, p.move);
+        look3(e, p.move);
         if (speak(m, [["That's it. It's all yours.", 2400], ["If anybody asks, you've seen nobody. That's the whole job.", 3200], ["Oh, it's easy to WALK. I'd forgotten.", 1800]])) return on(m, 4);
         return null;
       default:
@@ -104326,24 +104535,24 @@ var LATE2 = meeting2({
   comes: "Somebody is coming up behind you. He sounds dry",
   meant: (p) => p.level >= 8 && (has2(p, "orders") || has2(p, "barrows")),
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["Excuse me. Which way's Larkwell?", 3400], ["Only I said that I'd be back by supper.", 3400], ["Is there still a light on?", 1800]])) return on(m, 2, "He is waiting for an answer");
         return null;
       case 2:
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > 9) {
           says(zone2, e, "No. I'll ask at the next house.");
-          run2.last = "He has gone on, the wrong way, quite cheerfully.";
+          run3.last = "He has gone on, the wrong way, quite cheerfully.";
           return on(m, 4);
         }
         return age > 4200 ? on(m, 3, "He has seen your face") : null;
       case 3:
-        look2(e, p.move);
+        look3(e, p.move);
         if (speak(m, [["Ah. That long.", 3e3], ["You've got a kind face. You needn't say it.", 3400], ["I've still got the key, look. You have it. Somebody ought to be able to get in.", 4200]])) {
-          liesDown(run2, e);
+          liesDown(run3, e);
           return on(m, 5, "He has lain down where he stood");
         }
         return null;
@@ -104368,22 +104577,22 @@ var ONE_BOOT = meeting2({
   comes: "Somebody is hurrying after you, holding something up",
   meant: (p) => p.level >= 6 && p.tales.done.includes("tale:quarry"),
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["Buy a boot?", 2400], ["Just the one. The fellow left in a hurry.", 3200], ["Half price! You only get half!", 1500]])) return on(m, 2, "Think about it, or walk on");
         return null;
       case 2:
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > 9) {
           says(zone2, e, "It's a LEFT one!");
-          run2.last = "He is still holding it up. It is a left one.";
+          run3.last = "He is still holding it up. It is a left one.";
           return on(m, 4);
         }
         return p.spd < 0.5 && age > 3200 ? on(m, 3, "You are thinking about it") : null;
       case 3:
-        look2(e, p.move);
+        look3(e, p.move);
         if (speak(m, [["You're thinking about it. I can see you thinking.", 3200], ["No? No. Nobody's got one leg when you need them to.", 3400], ["Tell you what. Have this, and tell people that I've got a boot.", 2800]])) return on(m, 4);
         return null;
       default:
@@ -104410,7 +104619,7 @@ var ENOUGH = 6;
 var UP_MS = 420;
 var order = (n2) => [4, 0, 7, 2, 5, 1, 6, 3, 8][n2];
 var nameOf3 = (i) => NAMES4[i] ?? LAST2;
-var dead = (zone2, run2, i) => extrasOf(zone2, run2).find((e) => e.name === nameOf3(i) && e.state !== "dead");
+var dead = (zone2, run3, i) => extrasOf(zone2, run3).find((e) => e.name === nameOf3(i) && e.state !== "dead");
 var EATING = 9;
 var SERVICE2 = {
   id: "piece:service",
@@ -104420,46 +104629,46 @@ var SERVICE2 = {
   hush: 46,
   everyMs: 12 * 6e4,
   meant: (p) => p.tales.done.includes("tale:barrows"),
-  begin(zone2, run2) {
-    run2.text = "A bell, and nobody at the rope";
+  begin(zone2, run3) {
+    run3.text = "A bell, and nobody at the rope";
     calls2(zone2, "cassian", "That's the bell. Stay close, if you would. They always want to know who you are.");
   },
-  tick(zone2, run2) {
-    const age = zone2.now - run2.stepAt, n2 = Number(run2.part.get(0) ?? 0);
-    for (const e of extrasOf(zone2, run2, "down")) if (zone2.now > Number(run2.part.get(-e.id) ?? Infinity)) {
-      run2.cast.delete(e.id);
+  tick(zone2, run3) {
+    const age = zone2.now - run3.stepAt, n2 = Number(run3.part.get(0) ?? 0);
+    for (const e of extrasOf(zone2, run3, "down")) if (zone2.now > Number(run3.part.get(-e.id) ?? Infinity)) {
+      run3.cast.delete(e.id);
       removeEntity(zone2, e.id);
     }
     const lay2 = (e) => {
-      liesDown(run2, e);
-      run2.part.set(-e.id, String(zone2.now + 4e3));
+      liesDown(run3, e);
+      run3.part.set(-e.id, String(zone2.now + 4e3));
     };
-    if (run2.step !== EATING && runningPieces(zone2).some((r) => r.piece.id === "piece:supper")) {
-      for (const e of extrasOf(zone2, run2)) if (e.state !== "dead") lay2(e);
+    if (run3.step !== EATING && runningPieces(zone2).some((r) => r.piece.id === "piece:supper")) {
+      for (const e of extrasOf(zone2, run3)) if (e.state !== "dead") lay2(e);
       calls2(zone2, "cassian", "Is that supper? Go on, then. I'll do the names at the table.");
-      run2.aim = null;
-      run2.last = "They have gone in to supper. The names can wait until the plates are down.";
-      next(zone2, run2, "They can smell it");
-      run2.step = EATING;
+      run3.aim = null;
+      run3.last = "They have gone in to supper. The names can wait until the plates are down.";
+      next(zone2, run3, "They can smell it");
+      run3.step = EATING;
       return null;
     }
-    switch (run2.step) {
+    switch (run3.step) {
       case EATING:
         return age > 4500 ? "good" : null;
       // One after the other, each over his own stone, looking at the fire.
       case 0: {
-        const up = extrasOf(zone2, run2).length;
+        const up = extrasOf(zone2, run3).length;
         if (up < STONES.length) {
           if (age > 4200 + up * UP_MS) {
             const s = STONES[up];
-            extra(zone2, run2, up === STONES.length - 1 ? "wight" : "skeleton", nameOf3(up), s.x, s.z, Math.atan2(X2 - s.x, Z2 - s.z), "stands");
+            extra(zone2, run3, up === STONES.length - 1 ? "wight" : "skeleton", nameOf3(up), s.x, s.z, Math.atan2(X2 - s.x, Z2 - s.z), "stands");
           }
           return null;
         }
         if (age > 9500) {
-          run2.of = STONES.length;
-          next(zone2, run2, "Stand beside the one he calls");
-          run2.stepAt = zone2.now - PAUSE_MS;
+          run3.of = STONES.length;
+          next(zone2, run3, "Stand beside the one he calls");
+          run3.stepAt = zone2.now - PAUSE_MS;
         }
         return null;
       }
@@ -104467,54 +104676,54 @@ var SERVICE2 = {
       case 1: {
         if (age < PAUSE_MS) return null;
         if (n2 >= STONES.length) {
-          next(zone2, run2);
-          run2.step = 3;
+          next(zone2, run3);
+          run3.step = 3;
           return null;
         }
         const i = order(n2);
-        const who3 = dead(zone2, run2, i);
-        run2.aim = who3 ? { x: who3.move.x, z: who3.move.z } : null;
+        const who3 = dead(zone2, run3, i);
+        run3.aim = who3 ? { x: who3.move.x, z: who3.move.z } : null;
         calls2(zone2, "cassian", i < NAMES4.length ? `${nameOf3(i)}.` : ASKED);
-        next(zone2, run2, i < NAMES4.length ? `He is calling ${nameOf3(i)}` : "He has no name for the last one");
+        next(zone2, run3, i < NAMES4.length ? `He is calling ${nameOf3(i)}` : "He has no name for the last one");
         return null;
       }
       // Somebody comes, or nobody does.
       case 2: {
-        const i = order(n2), e = dead(zone2, run2, i), by5 = e && crewOf(zone2, run2).find((p) => Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < BESIDE_M3);
+        const i = order(n2), e = dead(zone2, run3, i), by5 = e && crewOf(zone2, run3).find((p) => Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < BESIDE_M3);
         if (!e) {
-          run2.part.set(0, String(n2 + 1));
-          next(zone2, run2);
-          run2.step = 1;
+          run3.part.set(0, String(n2 + 1));
+          next(zone2, run3);
+          run3.step = 1;
           return null;
         }
         if (by5) {
           e.move.yaw = Math.atan2(by5.move.x - e.move.x, by5.move.z - e.move.z);
           says(zone2, e, i < NAMES4.length ? "Here." : "That's all right. It was a long time ago.");
           lay2(e);
-          run2.aim = null;
-          run2.done++;
-          run2.part.set(0, String(n2 + 1));
-          next(zone2, run2, "Stand beside the one he calls");
-          run2.step = 1;
+          run3.aim = null;
+          run3.done++;
+          run3.part.set(0, String(n2 + 1));
+          next(zone2, run3, "Stand beside the one he calls");
+          run3.step = 1;
           return null;
         }
         if (age < CALLED_MS) return null;
-        run2.aim = null;
+        run3.aim = null;
         says(zone2, e, "I was here. I was HERE.");
-        run2.cast.delete(e.id);
+        run3.cast.delete(e.id);
         removeEntity(zone2, e.id);
         const foe3 = createEnemy(zone2.nextId(), ENEMIES18[i === NAMES4.length ? "wight" : "skeleton"], 6, e.move.x, e.move.z, e.move.yaw, 0, null, zone2.collision);
         addEntity(zone2, foe3);
         foe3.awakeUntil = zone2.now + 6e4;
-        run2.cast.add(foe3.id);
-        run2.part.set(0, String(n2 + 1));
-        next(zone2, run2, "Stand beside the one he calls");
-        run2.step = 1;
+        run3.cast.add(foe3.id);
+        run3.part.set(0, String(n2 + 1));
+        next(zone2, run3, "Stand beside the one he calls");
+        run3.step = 1;
         return null;
       }
       default:
-        if (age > 1200 && age < 1300) calls2(zone2, "cassian", run2.done === STONES.length ? "All of them. I've never had all of them." : "Rest. The harvest is in.");
-        return age > 5200 ? run2.done >= ENOUGH ? "good" : "bad" : null;
+        if (age > 1200 && age < 1300) calls2(zone2, "cassian", run3.done === STONES.length ? "All of them. I've never had all of them." : "Rest. The harvest is in.");
+        return age > 5200 ? run3.done >= ENOUGH ? "good" : "bad" : null;
     }
   },
   end: { good: "They are lying down again, and this time somebody was there.", bad: "Some of them will ask again tomorrow." },
@@ -104543,15 +104752,15 @@ function spot3(zone2, taken4) {
   }
   return null;
 }
-function spark(zone2, run2, p) {
+function spark(zone2, run3, p) {
   const e = createEnemy(zone2.nextId(), ENEMIES18.heath_fire, 1, p.x, p.z, zone2.rng() * 6, 0, null, zone2.collision);
   addEntity(zone2, e);
-  run2.cast.add(e.id);
-  run2.part.set(e.id, `burns ${zone2.now}`);
-  run2.of++;
+  run3.cast.add(e.id);
+  run3.part.set(e.id, `burns ${zone2.now}`);
+  run3.of++;
 }
-var since = (run2, e) => Number(run2.part.get(e.id).slice(6));
-var caught = (run2) => [...run2.part.values()].filter((w) => w === "caught").length;
+var since = (run3, e) => Number(run3.part.get(e.id).slice(6));
+var caught = (run3) => [...run3.part.values()].filter((w) => w === "caught").length;
 var STACK_FIRE = {
   id: "piece:stack",
   title: "It Is Breathing",
@@ -104562,46 +104771,46 @@ var STACK_FIRE = {
   everyMs: 11 * 6e4,
   // Bet has said who sleeps here. From then on it is one's own heath as well.
   meant: (p) => p.tales.done.includes("tale:crossed_out") || p.tales.active.some((t3) => t3.id === "tale:crossed_out"),
-  begin(zone2, run2) {
-    run2.text = "One of the stacks is glowing";
-    extra(zone2, run2, "heath_fire", "The Stack", STACK.x, STACK.z, 0, "stack");
+  begin(zone2, run3) {
+    run3.text = "One of the stacks is glowing";
+    extra(zone2, run3, "heath_fire", "The Stack", STACK.x, STACK.z, 0, "stack");
     calls2(zone2, "bet", "It's breathing! Oh no you don't. It's BREATHING!");
   },
-  tick(zone2, run2) {
-    const age = zone2.now - run2.stepAt;
-    for (const e of castOf(zone2, run2)) {
-      if (run2.part.get(e.id) === "out") continue;
+  tick(zone2, run3) {
+    const age = zone2.now - run3.stepAt;
+    for (const e of castOf(zone2, run3)) {
+      if (run3.part.get(e.id) === "out") continue;
       if (e.state === "dead") {
-        run2.part.set(e.id, "out");
-        run2.done++;
+        run3.part.set(e.id, "out");
+        run3.done++;
         continue;
       }
       e.awakeUntil = zone2.now + 5e3;
-      if (zone2.now - since(run2, e) < CATCHES_MS) continue;
-      run2.cast.delete(e.id);
-      run2.part.delete(e.id);
+      if (zone2.now - since(run3, e) < CATCHES_MS) continue;
+      run3.cast.delete(e.id);
+      run3.part.delete(e.id);
       removeEntity(zone2, e.id);
-      extra(zone2, run2, "heath_blaze", "Heather, Once", e.move.x, e.move.z, e.move.yaw, "caught");
-      if (caught(run2) === 3) calls2(zone2, "bet", "That was the heather! It was doing so well!");
+      extra(zone2, run3, "heath_blaze", "Heather, Once", e.move.x, e.move.z, e.move.yaw, "caught");
+      if (caught(run3) === 3) calls2(zone2, "bet", "That was the heather! It was doing so well!");
     }
-    if (run2.step < BREATHS.length) {
-      if (age < (run2.step === 0 ? FIRST_MS : EVERY_MS3)) return null;
-      const n2 = BREATHS[run2.step] + Math.min(HELP, Math.max(0, run2.crew.size - 1)), taken4 = castOf(zone2, run2).filter((e) => e.state !== "dead").map((e) => ({ x: e.move.x, z: e.move.z }));
+    if (run3.step < BREATHS.length) {
+      if (age < (run3.step === 0 ? FIRST_MS : EVERY_MS3)) return null;
+      const n2 = BREATHS[run3.step] + Math.min(HELP, Math.max(0, run3.crew.size - 1)), taken4 = castOf(zone2, run3).filter((e) => e.state !== "dead").map((e) => ({ x: e.move.x, z: e.move.z }));
       for (let i = 0; i < n2; i++) {
         const p = spot3(zone2, taken4);
         if (p) {
-          spark(zone2, run2, p);
+          spark(zone2, run3, p);
           taken4.push(p);
         }
       }
-      if (run2.step === 0) calls2(zone2, "bet", "Hit them! Anything! Use your hat!");
-      if (run2.step === 2) calls2(zone2, "bet", "Behind you! No, the OTHER behind you!");
-      next(zone2, run2, "One blow puts a small fire out");
+      if (run3.step === 0) calls2(zone2, "bet", "Hit them! Anything! Use your hat!");
+      if (run3.step === 2) calls2(zone2, "bet", "Behind you! No, the OTHER behind you!");
+      next(zone2, run3, "One blow puts a small fire out");
       return null;
     }
-    const left = castOf(zone2, run2).some((e) => e.state !== "dead");
-    if (left && zone2.now - run2.began < MOST_MS3) return null;
-    const good3 = caught(run2) <= run2.of * LOST;
+    const left = castOf(zone2, run3).some((e) => e.state !== "dead");
+    if (left && zone2.now - run3.began < MOST_MS3) return null;
+    const good3 = caught(run3) <= run3.of * LOST;
     calls2(zone2, "bet", good3 ? "If they ask in Larkwell: what smoke?" : "Well. They can see THAT from Thornkeep.");
     return good3 ? "good" : "bad";
   },
@@ -104622,15 +104831,15 @@ var HOME3 = 9;
 var SPREAD_M = 2.1;
 var TRAMPLES_M = 1.5;
 var MOST_MS4 = 15e4;
-var enough = (run2) => Math.min(10, 1 + run2.crew.size);
-function send3(zone2, run2, id5, k, level4) {
+var enough = (run3) => Math.min(10, 1 + run3.crew.size);
+function send3(zone2, run3, id5, k, level4) {
   const from5 = WAY2[0], aside2 = (k - (HERD - 1) / 2) * SPREAD_M, e = createEnemy(zone2.nextId(), ENEMIES18[id5], level4, from5.x + aside2 * 0.7, from5.z + aside2 * 0.7 + k % 2 * 2.5, 2.2, 0, null, zone2.collision);
   e.mild = true;
   e.march = { path: WAY2, next: 1, aside: aside2, arrived: false, siege: null, patrol: false, run: GALLOP * (0.94 + zone2.rng() * 0.12), gate: 0, yard: null, prowlAt: 0 };
   requestState(e, "march");
   addEntity(zone2, e);
-  run2.cast.add(e.id);
-  run2.part.set(e.id, "runs");
+  run3.cast.add(e.id);
+  run3.part.set(e.id, "runs");
   return e;
 }
 var LOOKS_MS = 7e3;
@@ -104639,21 +104848,21 @@ var BORED_MS = 22e3;
 var LEAVES_MS = 7e3;
 var stands2 = /* @__PURE__ */ new WeakMap();
 var bold = /* @__PURE__ */ new WeakMap();
-function picks(zone2, run2, sow) {
+function picks(zone2, run3, sow) {
   const far6 = (p) => Math.hypot(p.x - sow.move.x, p.z - sow.move.z);
-  const who3 = [...bold.get(run2) ?? []].map((id5) => zone2.players.get(id5)).filter((p) => p && p.state !== "dead" && far6(p.move) < SEES_M).sort((a, b2) => far6(a.move) - far6(b2.move))[0];
+  const who3 = [...bold.get(run3) ?? []].map((id5) => zone2.players.get(id5)).filter((p) => p && p.state !== "dead" && far6(p.move) < SEES_M).sort((a, b2) => far6(a.move) - far6(b2.move))[0];
   if (!who3) return;
   sow.home.x = who3.move.x;
   sow.home.z = who3.move.z;
   addThreatTo(zone2, sow, who3.id, 1);
-  run2.text = "Agnes has made up her mind. It is you";
+  run3.text = "Agnes has made up her mind. It is you";
 }
-function turn2(zone2, run2, e) {
-  const by5 = bold.get(run2) ?? /* @__PURE__ */ new Set();
+function turn2(zone2, run3, e) {
+  const by5 = bold.get(run3) ?? /* @__PURE__ */ new Set();
   for (const id5 of e.threat.entries.keys()) by5.add(id5);
-  bold.set(run2, by5);
+  bold.set(run3, by5);
   const done3 = e.march.next, back3 = [{ x: e.move.x, z: e.move.z }, ...WAY2.slice(0, Math.max(1, done3)).reverse()];
-  run2.part.set(e.id, "home");
+  run3.part.set(e.id, "home");
   e.march = { ...e.march, path: back3, next: 1, arrived: false, run: HOME3 };
 }
 function calm2(e) {
@@ -104672,57 +104881,57 @@ var STAMPEDE = {
   stand: { x: X3 + 3, z: Z3 + 10 },
   everyMs: 12 * 6e4,
   meant: (p) => p.tales.done.includes("tale:boars"),
-  begin(zone2, run2) {
-    run2.text = "The ground is shaking";
+  begin(zone2, run3) {
+    run3.text = "The ground is shaking";
     calls2(zone2, "odo", "No. That's not quiet. That's all of them.");
   },
-  tick(zone2, run2) {
-    const age = zone2.now - run2.stepAt, all7 = castOf(zone2, run2);
+  tick(zone2, run3) {
+    const age = zone2.now - run3.stepAt, all7 = castOf(zone2, run3);
     for (const e of all7) {
-      const what = run2.part.get(e.id);
+      const what = run3.part.get(e.id);
       e.awakeUntil = zone2.now + 5e3;
       if (e.state === "dead") {
         if (what === "runs") {
-          run2.part.set(e.id, "home");
-          run2.done++;
+          run3.part.set(e.id, "home");
+          run3.done++;
         }
         continue;
       }
       if (what === "runs") {
         if (e.hp < e.stats.maxHp || e.threat.entries.size > 0) {
-          turn2(zone2, run2, e);
-          run2.done++;
-        } else if (e.march.next >= THROUGH2) run2.part.set(e.id, "gone");
-        else for (const id5 of run2.crew) {
+          turn2(zone2, run3, e);
+          run3.done++;
+        } else if (e.march.next >= THROUGH2) run3.part.set(e.id, "gone");
+        else for (const id5 of run3.crew) {
           const p = zone2.players.get(id5);
-          if (p && p.state !== "dead" && Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < TRAMPLES_M && run2.part.get(-id5) !== String(e.id)) {
-            run2.part.set(-id5, String(e.id));
+          if (p && p.state !== "dead" && Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < TRAMPLES_M && run3.part.get(-id5) !== String(e.id)) {
+            run3.part.set(-id5, String(e.id));
             applyAura(zone2, p, "brute_daze", snapshotAttacker(e), zone2.now);
           }
         }
       }
-      if (run2.part.get(e.id) === "home" || run2.part.get(e.id) === "gone") {
+      if (run3.part.get(e.id) === "home" || run3.part.get(e.id) === "gone") {
         if (e.march.arrived) {
-          run2.cast.delete(e.id);
+          run3.cast.delete(e.id);
           removeEntity(zone2, e.id);
         } else calm2(e);
       }
     }
-    const running = all7.some((e) => e.state !== "dead" && run2.part.get(e.id) === "runs");
-    if (run2.step === 0 && age > 2200) {
+    const running = all7.some((e) => e.state !== "dead" && run3.part.get(e.id) === "runs");
+    if (run3.step === 0 && age > 2200) {
       calls2(zone2, "marta", "Get in front of them! Hit one and it turns!");
-      next(zone2, run2, "Get to the track");
-    } else if (run2.step >= 1 && run2.step <= HERDS && age > (run2.step === 1 ? HEAD_START_MS - 2200 : EVERY_MS4)) {
-      for (let k = 0; k < HERD; k++) send3(zone2, run2, "boar", k, 1);
-      run2.of = HERDS * HERD;
-      next(zone2, run2, "One blow turns a boar round");
-    } else if (run2.step === HERDS + 1 && age > 5e3) {
-      const sow = send3(zone2, run2, "old_sow", 1, 2);
-      run2.part.set(sow.id, "agnes");
-      next(zone2, run2);
-    } else if (run2.step === HERDS + 2) {
-      const sow = all7.find((e) => run2.part.get(e.id) === "agnes");
-      if (!sow || sow.state === "dead") return run2.done >= enough(run2) ? "good" : "bad";
+      next(zone2, run3, "Get to the track");
+    } else if (run3.step >= 1 && run3.step <= HERDS && age > (run3.step === 1 ? HEAD_START_MS - 2200 : EVERY_MS4)) {
+      for (let k = 0; k < HERD; k++) send3(zone2, run3, "boar", k, 1);
+      run3.of = HERDS * HERD;
+      next(zone2, run3, "One blow turns a boar round");
+    } else if (run3.step === HERDS + 1 && age > 5e3) {
+      const sow = send3(zone2, run3, "old_sow", 1, 2);
+      run3.part.set(sow.id, "agnes");
+      next(zone2, run3);
+    } else if (run3.step === HERDS + 2) {
+      const sow = all7.find((e) => run3.part.get(e.id) === "agnes");
+      if (!sow || sow.state === "dead") return run3.done >= enough(run3) ? "good" : "bad";
       if (sow.march && (sow.march.next >= 5 || sow.threat.entries.size > 0)) {
         sow.march = null;
         sow.mild = false;
@@ -104731,26 +104940,26 @@ var STAMPEDE = {
         if (sow.threat.entries.size === 0) requestState(sow, "idle");
         calls2(zone2, "odo", "That's Agnes! My father's sow! Mind her head!");
       }
-      run2.aim = { x: sow.move.x, z: sow.move.z };
-      if (!running && sow.threat.entries.size === 0) run2.text = sow.march ? "And behind them comes Agnes" : "Agnes is in the yard";
+      run3.aim = { x: sow.move.x, z: sow.move.z };
+      if (!running && sow.threat.entries.size === 0) run3.text = sow.march ? "And behind them comes Agnes" : "Agnes is in the yard";
       if (!sow.march) {
-        const since2 = stands2.get(run2) ?? zone2.now;
-        stands2.set(run2, since2);
-        if (sow.threat.entries.size > 0) stands2.set(run2, zone2.now);
-        else if (zone2.now - since2 > LOOKS_MS) picks(zone2, run2, sow);
+        const since2 = stands2.get(run3) ?? zone2.now;
+        stands2.set(run3, since2);
+        if (sow.threat.entries.size > 0) stands2.set(run3, zone2.now);
+        else if (zone2.now - since2 > LOOKS_MS) picks(zone2, run3, sow);
       }
-      if (!sow.march && sow.threat.entries.size === 0 && zone2.now - (stands2.get(run2) ?? zone2.now) > BORED_MS) {
+      if (!sow.march && sow.threat.entries.size === 0 && zone2.now - (stands2.get(run3) ?? zone2.now) > BORED_MS) {
         sow.mild = true;
         sow.march = { path: [{ x: sow.move.x, z: sow.move.z }, ...WAY2.slice(0, 5).reverse()], next: 1, aside: 0, arrived: false, siege: null, patrol: false, run: HOME3, gate: 0, yard: null, prowlAt: 0 };
         requestState(sow, "march");
-        run2.aim = null;
-        next(zone2, run2, "Agnes has seen enough. She is going home");
+        run3.aim = null;
+        next(zone2, run3, "Agnes has seen enough. She is going home");
       }
-    } else if (run2.step === HERDS + 3) {
-      const sow = all7.find((e) => run2.part.get(e.id) === "agnes"), on2 = !!sow && sow.state !== "dead" && sow.threat.entries.size > 0;
-      if (!on2 && (age > LEAVES_MS || !sow || sow.state === "dead")) return run2.done >= enough(run2) ? "good" : "bad";
+    } else if (run3.step === HERDS + 3) {
+      const sow = all7.find((e) => run3.part.get(e.id) === "agnes"), on2 = !!sow && sow.state !== "dead" && sow.threat.entries.size > 0;
+      if (!on2 && (age > LEAVES_MS || !sow || sow.state === "dead")) return run3.done >= enough(run3) ? "good" : "bad";
     }
-    return zone2.now - run2.began > MOST_MS4 ? "bad" : null;
+    return zone2.now - run3.began > MOST_MS4 ? "bad" : null;
   },
   end: { good: "The wheat is still standing.", bad: "Half the wheat is flat. The other half is not." },
   pay: (p, how) => ({ xp: Math.round(valeWork(Math.min(p.level, 4)) * (how === "good" ? 0.8 : 0.5) / 5) * 5, coins: how === "good" ? 40 : 20, goods: { stew: how === "good" ? 3 : 1 } })
@@ -104787,39 +104996,39 @@ var SUPPER = {
   hush: 44,
   everyMs: Infinity,
   meant: () => false,
-  begin(zone2, run2) {
-    run2.text = "Forty rows, and they have all heard it";
-    run2.aim = null;
-    for (const [i, s] of SEATS2.entries()) extra(zone2, run2, i === SEATS2.length - 1 ? "wight" : "skeleton", s.name, s.from.x, s.from.z, Math.atan2(X4 - s.from.x, Z4 - s.from.z), `comes ${i}`);
+  begin(zone2, run3) {
+    run3.text = "Forty rows, and they have all heard it";
+    run3.aim = null;
+    for (const [i, s] of SEATS2.entries()) extra(zone2, run3, i === SEATS2.length - 1 ? "wight" : "skeleton", s.name, s.from.x, s.from.z, Math.atan2(X4 - s.from.x, Z4 - s.from.z), `comes ${i}`);
   },
-  tick(zone2, run2) {
-    const age = zone2.now - run2.began, was = age - 100;
+  tick(zone2, run3) {
+    const age = zone2.now - run3.began, was = age - 100;
     for (const [at12, text4] of COOK_CALLS) if (was < at12 && age >= at12) calls2(zone2, COOK, text4);
     for (const [i, s] of SEATS2.entries()) {
-      const e = extrasOf(zone2, run2, `comes ${i}`)[0];
+      const e = extrasOf(zone2, run3, `comes ${i}`)[0];
       if (!e || age < 900 + i * 420) continue;
       const seat3 = resolveCollisions(zone2.collision, s.x, s.z, 0.5), near23 = Math.hypot(seat3.x - e.move.x, seat3.z - e.move.z) < 0.7;
       if (near23 || age > LATE_MS || stepTo2(zone2, e, { x: seat3.x, z: seat3.z }, PACE5)) {
         e.spd = 0;
         e.move.yaw = Math.atan2(X4 - e.move.x, Z4 - e.move.z);
-        run2.part.set(e.id, `sits ${i}`);
-        run2.done++;
+        run3.part.set(e.id, `sits ${i}`);
+        run3.done++;
         if (i % 2 === 0) says(zone2, e, AT_TABLE[i / 2]);
       }
     }
-    const step6 = zone2.now - run2.stepAt;
-    if (run2.step === 0 && run2.done >= SEATS2.length) {
-      next(zone2, run2, "They are eating");
+    const step6 = zone2.now - run3.stepAt;
+    if (run3.step === 0 && run3.done >= SEATS2.length) {
+      next(zone2, run3, "They are eating");
       return null;
     }
-    if (run2.step === 1 && step6 > EATS_MS && (!besieged(zone2) || age > MOST_MS5)) {
-      next(zone2, run2, "Nobody has asked for more");
+    if (run3.step === 1 && step6 > EATS_MS && (!besieged(zone2) || age > MOST_MS5)) {
+      next(zone2, run3, "Nobody has asked for more");
       calls2(zone2, COOK, "That's everybody. Well. That's everybody.");
       return null;
     }
-    if (run2.step === 2) {
-      const i = Math.floor((step6 - 1800) / 520), e = i >= 0 ? extrasOf(zone2, run2, `sits ${i}`)[0] : void 0;
-      if (e) liesDown(run2, e);
+    if (run3.step === 2) {
+      const i = Math.floor((step6 - 1800) / 520), e = i >= 0 ? extrasOf(zone2, run3, `sits ${i}`)[0] : void 0;
+      if (e) liesDown(run3, e);
       return step6 > 1800 + SEATS2.length * 520 + 3200 ? "good" : null;
     }
     return age > MOST_MS5 + 3e4 ? "good" : null;
@@ -104853,21 +105062,21 @@ var CLIMB4 = {
   r: 52,
   everyMs: 14 * 6e4,
   meant: (p) => p.tales.active.some((t3) => t3.id === "tale:king" && !(t3.parts[0] > 0)),
-  begin(zone2, run2) {
-    run2.text = "Somebody is running after you";
-    extra(zone2, run2, "guard", "Hal", FIRE2.x, FIRE2.z, 0, "left");
-    extra(zone2, run2, "guard", "Long Meg", FIRE2.x + 1.6, FIRE2.z + 1.2, 0, "right");
+  begin(zone2, run3) {
+    run3.text = "Somebody is running after you";
+    extra(zone2, run3, "guard", "Hal", FIRE2.x, FIRE2.z, 0, "left");
+    extra(zone2, run3, "guard", "Long Meg", FIRE2.x + 1.6, FIRE2.z + 1.2, 0, "right");
   },
-  tick(zone2, run2) {
-    const age = zone2.now - run2.stepAt, lead = crewOf(zone2, run2).sort((a, b2) => Math.hypot(a.move.x - GATE2.x, a.move.z - GATE2.z) - Math.hypot(b2.move.x - GATE2.x, b2.move.z - GATE2.z))[0], all7 = extrasOf(zone2, run2), said = Number(run2.part.get(0) ?? 0);
+  tick(zone2, run3) {
+    const age = zone2.now - run3.stepAt, lead = crewOf(zone2, run3).sort((a, b2) => Math.hypot(a.move.x - GATE2.x, a.move.z - GATE2.z) - Math.hypot(b2.move.x - GATE2.x, b2.move.z - GATE2.z))[0], all7 = extrasOf(zone2, run3), said = Number(run3.part.get(0) ?? 0);
     const speak3 = (lines, every) => {
       const l = lines[said];
       if (!l) return true;
-      if (zone2.now < Number(run2.part.get(-1) ?? 0)) return false;
+      if (zone2.now < Number(run3.part.get(-1) ?? 0)) return false;
       const e = all7.find((o) => o.name === l[0]);
       if (e) says(zone2, e, l[1]);
-      run2.part.set(0, String(said + 1));
-      run2.part.set(-1, String(zone2.now + every));
+      run3.part.set(0, String(said + 1));
+      run3.part.set(-1, String(zone2.now + every));
       return false;
     };
     for (const e of all7) if (zone2.now >= e.nextSwingAt) {
@@ -104875,24 +105084,24 @@ var CLIMB4 = {
       if (e.lastCombatAt === zone2.now) e.nextSwingAt = zone2.now + SHOT_MS;
     }
     if (!lead) return null;
-    if (run2.step === 0) {
-      for (const e of all7) keepBeside(zone2, e, lead, run2.part.get(e.id) === "left" ? -2 : 2, 1.8);
+    if (run3.step === 0) {
+      for (const e of all7) keepBeside(zone2, e, lead, run3.part.get(e.id) === "left" ? -2 : 2, 1.8);
       const near23 = all7.some((e) => Math.hypot(e.move.x - lead.move.x, e.move.z - lead.move.z) < 7);
       if (near23 && age > 1500) {
-        run2.text = "Up to the gate";
+        run3.text = "Up to the gate";
         if (!lead.self.combat) speak3(ON_THE_WAY2, WORD_MS2);
       }
       const there = Math.hypot(lead.move.x - GATE2.x, lead.move.z - GATE2.z) < 8;
-      if (!there) run2.part.delete(-2);
-      else if (!run2.part.has(-2)) run2.part.set(-2, String(zone2.now));
-      if (there && (!lead.self.combat || zone2.now - Number(run2.part.get(-2)) > AT_GATE_MS)) {
-        run2.part.set(0, "0");
-        run2.part.set(-1, "0");
-        next(zone2, run2, "They will hold the gate");
+      if (!there) run3.part.delete(-2);
+      else if (!run3.part.has(-2)) run3.part.set(-2, String(zone2.now));
+      if (there && (!lead.self.combat || zone2.now - Number(run3.part.get(-2)) > AT_GATE_MS)) {
+        run3.part.set(0, "0");
+        run3.part.set(-1, "0");
+        next(zone2, run3, "They will hold the gate");
       }
       return null;
     }
-    for (const e of all7) if (stepTo2(zone2, e, { x: GATE2.x + (run2.part.get(e.id) === "left" ? -3 : 3), z: GATE2.z + 3.4 }, 4)) e.move.yaw = 0;
+    for (const e of all7) if (stepTo2(zone2, e, { x: GATE2.x + (run3.part.get(e.id) === "left" ? -3 : 3), z: GATE2.z + 3.4 }, 4)) e.move.yaw = 0;
     return speak3(AT_THE_GATE, GATE_WORD_MS) && age > 12e3 ? "good" : null;
   },
   end: { good: "You did not go up there alone.", bad: "They waited at the foot of the hill." },
@@ -104914,73 +105123,73 @@ var OFF_DUTY = {
   atOnce: true,
   everyMs: 10 * 6e4,
   meant: (p) => p.tales.active.some((t3) => t3.id === "tale:king" && t3.parts[0] > 0),
-  begin(_zone, run2) {
-    run2.text = "It is very quiet";
+  begin(_zone, run3) {
+    run3.text = "It is very quiet";
   },
-  tick(zone2, run2) {
-    const age = zone2.now - run2.stepAt, men3 = extrasOf(zone2, run2, "comes"), first = extrasOf(zone2, run2)[0], look4 = (e, at12) => {
+  tick(zone2, run3) {
+    const age = zone2.now - run3.stepAt, men3 = extrasOf(zone2, run3, "comes"), first = extrasOf(zone2, run3)[0], look5 = (e, at12) => {
       e.move.yaw = Math.atan2(at12.x - e.move.x, at12.z - e.move.z);
     };
-    switch (run2.step) {
+    switch (run3.step) {
       case 0:
         if (age > 4500) {
-          for (let i = 0; i < MEN2; i++) extra(zone2, run2, i < 2 ? "nailed_captain" : "skeleton", i < 2 ? "Captain of Thornkeep" : "Man of Thornkeep", DOOR3.x + (i % 2 ? 1.1 : -1.1), DOOR3.z + Math.floor(i / 2) * 1.8, Math.PI, "comes");
-          next(zone2, run2, "His men are coming in");
+          for (let i = 0; i < MEN2; i++) extra(zone2, run3, i < 2 ? "nailed_captain" : "skeleton", i < 2 ? "Captain of Thornkeep" : "Man of Thornkeep", DOOR3.x + (i % 2 ? 1.1 : -1.1), DOOR3.z + Math.floor(i / 2) * 1.8, Math.PI, "comes");
+          next(zone2, run3, "His men are coming in");
         }
         return null;
       case 1: {
         let there = 0;
         for (const [i, e] of men3.entries()) if (stepTo2(zone2, e, place3(i), 2.3)) {
           there++;
-          look4(e, CHAIR);
+          look5(e, CHAIR);
         }
         if (there === MEN2 || age > 4e4) {
           if (first) says(zone2, first, "Is he gone?");
-          next(zone2, run2);
+          next(zone2, run3);
         }
         return null;
       }
       case 2:
         if (age > 2600) {
           if (men3[1]) says(zone2, men3[1], "He's gone.");
-          next(zone2, run2);
+          next(zone2, run3);
         }
         return null;
       case 3:
         if (age > 2800) {
           if (first) says(zone2, first, "Then who has the watch?");
-          next(zone2, run2, "Somebody has to have the watch. Stand before the chair");
+          next(zone2, run3, "Somebody has to have the watch. Stand before the chair");
         }
         return null;
       case 4: {
-        const p = crewOf(zone2, run2).find((o) => Math.hypot(o.move.x - CHAIR.x, o.move.z - CHAIR.z) < WATCHES_M);
+        const p = crewOf(zone2, run3).find((o) => Math.hypot(o.move.x - CHAIR.x, o.move.z - CHAIR.z) < WATCHES_M);
         if (p) {
-          for (const e of men3) look4(e, p.move);
+          for (const e of men3) look5(e, p.move);
           if (first) says(zone2, first, "Thornkeep. All quiet. Nothing to report.");
-          run2.part.set(-1, String(p.id));
-          next(zone2, run2, "You have the watch");
+          run3.part.set(-1, String(p.id));
+          next(zone2, run3, "You have the watch");
         } else if (age > 4e4) {
           if (first) says(zone2, first, "Nobody. That'll do.");
-          next(zone2, run2, "Nobody has the watch");
+          next(zone2, run3, "Nobody has the watch");
         }
         return null;
       }
       case 5:
         if (age > 3e3) {
-          const p = zone2.players.get(Number(run2.part.get(-1) ?? -1));
+          const p = zone2.players.get(Number(run3.part.get(-1) ?? -1));
           if (p) says(zone2, p, "Stand down.");
-          next(zone2, run2);
+          next(zone2, run3);
         }
         return null;
       // One after the other, from the door.
       default: {
-        const gone3 = extrasOf(zone2, run2, "down").length;
+        const gone3 = extrasOf(zone2, run3, "down").length;
         if (gone3 < MEN2 && age > 1800 + gone3 * FALLS_MS) {
-          const i = MEN2 - 1 - gone3, e = extrasOf(zone2, run2)[i];
+          const i = MEN2 - 1 - gone3, e = extrasOf(zone2, run3)[i];
           if (e) {
             const word = GOODBYES[MEN2 - 1 - i];
             if (word) says(zone2, e, word);
-            liesDown(run2, e);
+            liesDown(run3, e);
           }
         }
         return age > 1800 + MEN2 * FALLS_MS + 3500 ? "good" : null;
@@ -105014,13 +105223,13 @@ var CLOSE = 1.5;
 var SEES = 13;
 var KNOWS = 17;
 var FASTEST = 4.3;
-var out5 = (zone2, run2) => extrasOf(zone2, run2, "out");
+var out5 = (zone2, run3) => extrasOf(zone2, run3, "out");
 var middle = (l) => ({ x: l.reduce((n2, e) => n2 + e.move.x, 0) / l.length, z: l.reduce((n2, e) => n2 + e.move.z, 0) / l.length });
 var cameIn = /* @__PURE__ */ new WeakMap();
 var PATIENCE_MS4 = 35e3;
 var speeds = /* @__PURE__ */ new WeakMap();
-function drift2(zone2, run2, e, flock, people, wolves2) {
-  const all7 = speeds.get(run2), v = all7.get(e.id), { gate: gate4 } = gates2();
+function drift2(zone2, run3, e, flock, people, wolves2) {
+  const all7 = speeds.get(run3), v = all7.get(e.id), { gate: gate4 } = gates2();
   let x = 0, z2 = 0, n2 = 0, cx = 0, cz = 0, fear = 0;
   const gx = gate4.x - e.move.x, gz = gate4.z - e.move.z, gd = Math.hypot(gx, gz) || 0.1;
   const from5 = (p, r, k) => {
@@ -105067,7 +105276,7 @@ function drift2(zone2, run2, e, flock, people, wolves2) {
     x += dx / d * 2.4;
     z2 += dz / d * 2.4;
   }
-  if (flock.length <= 3 && run2.done >= ENOUGH2) {
+  if (flock.length <= 3 && run3.done >= ENOUGH2) {
     x += gx / gd * 1.8;
     z2 += gz / gd * 1.8;
   }
@@ -105086,22 +105295,22 @@ function drift2(zone2, run2, e, flock, people, wolves2) {
   }
   stepTo2(zone2, e, { x: e.move.x + v.x / go * 3, z: e.move.z + v.z / go * 3 }, go);
 }
-function wolves(zone2, run2, flock, n2) {
-  const m = middle(flock), { gate: gate4 } = gates2(), l = [...run2.crew].map((id5) => zone2.players.get(id5)?.level ?? 8), lv = Math.max(7, Math.min(10, Math.round(l.reduce((a, b2) => a + b2, 0) / Math.max(1, l.length)))), base12 = Math.atan2(m.x - gate4.x, m.z - gate4.z);
+function wolves(zone2, run3, flock, n2) {
+  const m = middle(flock), { gate: gate4 } = gates2(), l = [...run3.crew].map((id5) => zone2.players.get(id5)?.level ?? 8), lv = Math.max(7, Math.min(10, Math.round(l.reduce((a, b2) => a + b2, 0) / Math.max(1, l.length)))), base12 = Math.atan2(m.x - gate4.x, m.z - gate4.z);
   for (let k = 0; k < n2; k++) {
     const a = base12 + (k - (n2 - 1) / 2) * 0.5 + (zone2.rng() - 0.5) * 0.3, x = m.x + Math.sin(a) * 40, z2 = m.z + Math.cos(a) * 40, e = createEnemy(zone2.nextId(), ENEMIES18[WOLF], lv, x, z2, a + Math.PI, 0, null, zone2.collision);
     addEntity(zone2, e);
-    run2.cast.add(e.id);
-    run2.part.set(e.id, "hunts");
+    run3.cast.add(e.id);
+    run3.part.set(e.id, "hunts");
   }
 }
-function hunt(zone2, run2, e, flock) {
+function hunt(zone2, run3, e, flock) {
   e.awakeUntil = zone2.now + 5e3;
   if (e.threat.entries.size > 0) return;
-  const what = run2.part.get(e.id);
+  const what = run3.part.get(e.id);
   if (what === "fed") {
     if (e.march?.arrived || !e.march) {
-      run2.cast.delete(e.id);
+      run3.cast.delete(e.id);
       removeEntity(zone2, e.id);
     }
     return;
@@ -105109,20 +105318,20 @@ function hunt(zone2, run2, e, flock) {
   const near23 = flock.reduce((b2, o) => {
     const d = Math.hypot(o.move.x - e.move.x, o.move.z - e.move.z);
     return !b2 || d < b2.d ? { o, d } : b2;
-  }, null), going3 = (to2, run3) => {
-    e.march = { path: [{ x: e.move.x, z: e.move.z }, to2], next: 1, aside: 0, arrived: false, siege: null, patrol: false, run: run3, gate: 0, yard: null, prowlAt: 0 };
+  }, null), going3 = (to2, run4) => {
+    e.march = { path: [{ x: e.move.x, z: e.move.z }, to2], next: 1, aside: 0, arrived: false, siege: null, patrol: false, run: run4, gate: 0, yard: null, prowlAt: 0 };
     if (e.ai.state !== "march") requestState(e, "march");
   };
   if (!near23) {
-    run2.part.set(e.id, "fed");
+    run3.part.set(e.id, "fed");
     going3({ x: e.move.x + 40, z: e.move.z + 40 }, 5);
     return;
   }
   if (near23.d < 1.7) {
-    run2.cast.delete(near23.o.id);
+    run3.cast.delete(near23.o.id);
     removeEntity(zone2, near23.o.id);
-    run2.part.set(e.id, "fed");
-    run2.part.set(-2, String(Number(run2.part.get(-2) ?? 0) + 1));
+    run3.part.set(e.id, "fed");
+    run3.part.set(-2, String(Number(run3.part.get(-2) ?? 0) + 1));
     const m = gates2().gate, dx = e.move.x - m.x, dz = e.move.z - m.z, d = Math.hypot(dx, dz) || 1;
     going3({ x: e.move.x + dx / d * 45, z: e.move.z + dz / d * 45 }, 4.6);
   } else if (!e.march || zone2.tick % 20 === e.id % 20 || e.march.arrived) going3({ x: near23.o.move.x, z: near23.o.move.z }, 4.9);
@@ -105141,68 +105350,68 @@ var DROVE = {
   },
   everyMs: 13 * 6e4,
   meant: (p) => p.level >= 7 && p.level <= 20,
-  begin(zone2, run2) {
-    run2.text = "Somebody is whistling";
-    run2.of = FLOCK;
+  begin(zone2, run3) {
+    run3.text = "Somebody is whistling";
+    run3.of = FLOCK;
     const map3 = /* @__PURE__ */ new Map();
-    speeds.set(run2, map3);
+    speeds.set(run3, map3);
     const { start } = gates2();
     for (let i = 0; i < FLOCK; i++) {
-      const a = i * 2.4, d = 1.3 * Math.sqrt(i + 0.5), e = extra(zone2, run2, "sheep", "", start.x + Math.sin(a) * d, start.z + Math.cos(a) * d, a, "out");
+      const a = i * 2.4, d = 1.3 * Math.sqrt(i + 0.5), e = extra(zone2, run3, "sheep", "", start.x + Math.sin(a) * d, start.z + Math.cos(a) * d, a, "out");
       map3.set(e.id, { x: 0, z: 0, restless: i });
     }
     calls2(zone2, ROSAMUND, "There they are! On their own! Go round behind them, somebody. Go ROUND.");
   },
-  tick(zone2, run2) {
-    const age = zone2.now - run2.stepAt, flock = out5(zone2, run2), wild2 = castOf(zone2, run2).filter((e) => e.state !== "dead"), people = [...run2.crew].map((id5) => zone2.players.get(id5)).filter((p) => p && p.state !== "dead").map((p) => p.move), { gate: gate4, pen } = gates2();
+  tick(zone2, run3) {
+    const age = zone2.now - run3.stepAt, flock = out5(zone2, run3), wild2 = castOf(zone2, run3).filter((e) => e.state !== "dead"), people = [...run3.crew].map((id5) => zone2.players.get(id5)).filter((p) => p && p.state !== "dead").map((p) => p.move), { gate: gate4, pen } = gates2();
     for (const e of flock) {
-      drift2(zone2, run2, e, flock, people, wild2);
+      drift2(zone2, run3, e, flock, people, wild2);
       if (Math.hypot(e.move.x - gate4.x, e.move.z - gate4.z) < 4.6) {
-        run2.part.set(e.id, "in");
-        calls2(zone2, GAFFER, COUNT4[Math.min(COUNT4.length - 1, run2.done)]);
-        run2.done++;
-        cameIn.set(run2, zone2.now);
+        run3.part.set(e.id, "in");
+        calls2(zone2, GAFFER, COUNT4[Math.min(COUNT4.length - 1, run3.done)]);
+        run3.done++;
+        cameIn.set(run3, zone2.now);
       }
     }
-    for (const [k, e] of extrasOf(zone2, run2, "in").entries()) {
+    for (const [k, e] of extrasOf(zone2, run3, "in").entries()) {
       const a = k * 2.4, d = 1.5 + 0.9 * Math.sqrt(k);
       if (stepTo2(zone2, e, { x: pen.x + Math.sin(a) * d, z: pen.z + Math.cos(a) * d }, 2.4)) e.spd = 0;
     }
-    for (const e of wild2) hunt(zone2, run2, e, flock);
-    const lost2 = Number(run2.part.get(-2) ?? 0);
-    if (run2.step === 0 && age > 4500) {
+    for (const e of wild2) hunt(zone2, run3, e, flock);
+    const lost2 = Number(run3.part.get(-2) ?? 0);
+    if (run3.step === 0 && age > 4500) {
       calls2(zone2, ROSAMUND, "They go away from you! So stand where they shouldn't go!");
-      next(zone2, run2, "Drive the flock in at the lower gate");
-    } else if (run2.step === 1 && age > 16e3 && flock.length > 0) {
-      wolves(zone2, run2, flock, Math.min(4, 1 + run2.crew.size));
+      next(zone2, run3, "Drive the flock in at the lower gate");
+    } else if (run3.step === 1 && age > 16e3 && flock.length > 0) {
+      wolves(zone2, run3, flock, Math.min(4, 1 + run3.crew.size));
       calls2(zone2, ROSAMUND, "Wolves! In the long grass! Behind them!");
-      next(zone2, run2, "Keep the wolves off them");
-    } else if (run2.step === 2 && age > 45e3 && flock.length > 3) {
-      wolves(zone2, run2, flock, Math.min(5, 1 + run2.crew.size));
-      next(zone2, run2, "There are more of them");
-    } else if (run2.step >= 2 && wild2.length === 0 && age > 6e3) run2.text = "Drive the flock in at the lower gate";
-    if (flock.length === 0 && run2.step < 5) {
-      next(zone2, run2, lost2 > 0 ? `${run2.done} in, and ${lost2} for the wolves` : "Jiggit. All of them");
-      run2.step = 5;
-      calls2(zone2, GAFFER, run2.done >= FLOCK ? "Jiggit! That's a stone in the pocket. I've not had a stone in the pocket since spring." : "That'll do. I've had worse counts with better dogs.");
+      next(zone2, run3, "Keep the wolves off them");
+    } else if (run3.step === 2 && age > 45e3 && flock.length > 3) {
+      wolves(zone2, run3, flock, Math.min(5, 1 + run3.crew.size));
+      next(zone2, run3, "There are more of them");
+    } else if (run3.step >= 2 && wild2.length === 0 && age > 6e3) run3.text = "Drive the flock in at the lower gate";
+    if (flock.length === 0 && run3.step < 5) {
+      next(zone2, run3, lost2 > 0 ? `${run3.done} in, and ${lost2} for the wolves` : "Jiggit. All of them");
+      run3.step = 5;
+      calls2(zone2, GAFFER, run3.done >= FLOCK ? "Jiggit! That's a stone in the pocket. I've not had a stone in the pocket since spring." : "That'll do. I've had worse counts with better dogs.");
       return null;
     }
-    if (run2.step < 5 && run2.done >= ENOUGH2 && zone2.now - (cameIn.get(run2) ?? zone2.now) > PATIENCE_MS4) {
-      next(zone2, run2, `${run2.done} in, and the rest know the way`);
-      run2.step = 5;
+    if (run3.step < 5 && run3.done >= ENOUGH2 && zone2.now - (cameIn.get(run3) ?? zone2.now) > PATIENCE_MS4) {
+      next(zone2, run3, `${run3.done} in, and the rest know the way`);
+      run3.step = 5;
       calls2(zone2, GAFFER, "Shut the gate! Whoever's out is out. She'll be at the door by breakfast, pretending it was her idea.");
     }
-    if (run2.step === 5) return age > 5e3 ? run2.done >= ENOUGH2 ? "good" : "bad" : null;
-    return zone2.now - run2.began > MOST_MS6 ? run2.done >= ENOUGH2 ? "good" : "bad" : null;
+    if (run3.step === 5) return age > 5e3 ? run3.done >= ENOUGH2 ? "good" : "bad" : null;
+    return zone2.now - run3.began > MOST_MS6 ? run3.done >= ENOUGH2 ? "good" : "bad" : null;
   },
   end: { good: "Rosamund looks at you for a while, and then she whistles, and you find that you have turned round.", bad: "They have gone back up. They will be down again when nobody is looking." },
   pay: (p, how) => ({ xp: taleXp(Math.min(p.level, 11), how === "good" ? 0.9 : 0.35), coins: how === "good" ? taleCoins(Math.min(p.level, 11), 0.7) : 20, ...how === "good" ? { goods: { stew: 2 } } : {} })
 };
 
 // packages/server/src/world/realm/pieces/passing.ts
-function carries2(zone2, run2, e, h, p) {
-  const set3 = h.down && run2.step === 3 && p, dx = Math.sin(e.move.yaw), dz = Math.cos(e.move.yaw), x = set3 ? p.move.x + dz * 0.8 : e.move.x + dx * h.ahead, z2 = set3 ? p.move.z - dx * 0.8 : e.move.z + dz * h.ahead;
-  const it = extrasOf(zone2, run2, "with")[0] ?? extra(zone2, run2, h.body, "", x, z2, e.move.yaw, "with");
+function carries2(zone2, run3, e, h, p) {
+  const set3 = h.down && run3.step === 3 && p, dx = Math.sin(e.move.yaw), dz = Math.cos(e.move.yaw), x = set3 ? p.move.x + dz * 0.8 : e.move.x + dx * h.ahead, z2 = set3 ? p.move.z - dx * 0.8 : e.move.z + dz * h.ahead;
+  const it = extrasOf(zone2, run3, "with")[0] ?? extra(zone2, run3, h.body, "", x, z2, e.move.yaw, "with");
   it.move.x = x;
   it.move.z = z2;
   it.move.yaw = e.move.yaw;
@@ -105216,23 +105425,23 @@ var passing2 = (here7, most3) => ({ opens, goes: goes2, left, stands: stands3, s
     return at12();
   },
   r: 70,
-  ...has4 ? { beside: (zone2, run2, e, p) => carries2(zone2, run2, e, has4, p) } : {},
+  ...has4 ? { beside: (zone2, run3, e, p) => carries2(zone2, run3, e, has4, p) } : {},
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         return speak(m, opens) ? on(m, 2, "Stand still, or walk on") : null;
       case 2:
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > 9) {
           says(zone2, e, goes2);
-          run2.last = left;
+          run3.last = left;
           return on(m, 4);
         }
         return p.spd < 0.5 && age > 3e3 ? on(m, 3, stands3) : null;
       case 3:
-        look2(e, p.move);
+        look3(e, p.move);
         return speak(m, stays) ? on(m, 4) : null;
       default:
         return leaves(m) ? "good" : null;
@@ -105471,25 +105680,25 @@ var HANDS_M = 4.2;
 var FOES_M = 13;
 var MOST_MS7 = 27e4;
 var carts = /* @__PURE__ */ new WeakMap();
-var level2 = (zone2, run2) => {
-  const l = present(zone2, run2).map((p) => p.level);
+var level2 = (zone2, run3) => {
+  const l = present(zone2, run3).map((p) => p.level);
   return Math.max(6, Math.min(9, Math.round(l.reduce((a, b2) => a + b2, 0) / Math.max(1, l.length)) - 1));
 };
-function send4(zone2, run2, id5, s, k, to2, pace) {
-  const dir = Math.sign(to2 - s) || -1, p = at9(s), aside2 = (k % 2 ? 1 : -1) * (1.5 + Math.floor(k / 2) * 0.7), e = createEnemy(zone2.nextId(), ENEMIES18[id5], level2(zone2, run2), p.x + aside2, p.z + aside2, 0, 0, null, zone2.collision), path3 = [];
+function send4(zone2, run3, id5, s, k, to2, pace) {
+  const dir = Math.sign(to2 - s) || -1, p = at9(s), aside2 = (k % 2 ? 1 : -1) * (1.5 + Math.floor(k / 2) * 0.7), e = createEnemy(zone2.nextId(), ENEMIES18[id5], level2(zone2, run3), p.x + aside2, p.z + aside2, 0, 0, null, zone2.collision), path3 = [];
   for (let q = s; dir > 0 ? q < to2 : q > to2; q += dir * 12) path3.push(at9(q));
   path3.push(at9(to2));
   e.march = { path: path3, next: 1, aside: aside2, arrived: false, siege: null, patrol: false, run: pace, gate: 0, yard: null, prowlAt: 0 };
   requestState(e, "march");
   addEntity(zone2, e);
-  run2.cast.add(e.id);
-  run2.part.set(e.id, "draws");
+  run3.cast.add(e.id);
+  run3.part.set(e.id, "draws");
   return e;
 }
-var gang = (zone2, run2) => castOf(zone2, run2).filter((e) => e.state !== "dead");
-var present = (zone2, run2) => [...zone2.players.values()].filter((p) => p.state !== "dead" && Math.hypot(p.move.x - run2.piece.at.x, p.move.z - run2.piece.at.z) <= run2.piece.r);
-var gangOf = (zone2, run2) => {
-  const n2 = present(zone2, run2).length;
+var gang = (zone2, run3) => castOf(zone2, run3).filter((e) => e.state !== "dead");
+var present = (zone2, run3) => [...zone2.players.values()].filter((p) => p.state !== "dead" && Math.hypot(p.move.x - run3.piece.at.x, p.move.z - run3.piece.at.z) <= run3.piece.r);
+var gangOf = (zone2, run3) => {
+  const n2 = present(zone2, run3).length;
   return n2 <= 1 ? 2 : Math.min(7, 3 + Math.floor((n2 - 2) / 2));
 };
 var FOURTH = {
@@ -105506,16 +105715,16 @@ var FOURTH = {
   settleMs: 12e3,
   // Everybody who comes out of the gate for the first time, unless they are far beyond being robbed. Whoever brings Ilse the list gives it to her first: then she speaks of the fourth one, and there it comes.
   meant: (p) => p.level >= 6 && p.level <= 20 && !p.tales.active.some((t3) => t3.id === "tale:nineteen"),
-  begin(zone2, run2) {
-    run2.text = "A cart on the road";
-    carts.set(run2, { s: FROM2, to: BAR });
+  begin(zone2, run3) {
+    run3.text = "A cart on the road";
+    carts.set(run3, { s: FROM2, to: BAR });
     const c2 = at9(FROM2), n2 = at9(FROM2 - 6);
-    extra(zone2, run2, "stone_cart", "The Fourth Milestone", c2.x, c2.z, Math.atan2(n2.x - c2.x, n2.z - c2.z), "cart");
-    for (let k = 0; k < gangOf(zone2, run2); k++) send4(zone2, run2, k === 2 ? ARCHER : TOLLMAN, FROM2 - 2 - k, k, BAR, DRAWN);
+    extra(zone2, run3, "stone_cart", "The Fourth Milestone", c2.x, c2.z, Math.atan2(n2.x - c2.x, n2.z - c2.z), "cart");
+    for (let k = 0; k < gangOf(zone2, run3); k++) send4(zone2, run3, k === 2 ? ARCHER : TOLLMAN, FROM2 - 2 - k, k, BAR, DRAWN);
     calls2(zone2, KEEPER, "That's a cart. We're not expecting a cart.");
   },
-  tick(zone2, run2) {
-    const cart = carts.get(run2), body = extrasOf(zone2, run2, "cart")[0], age = zone2.now - run2.stepAt, foes2 = gang(zone2, run2);
+  tick(zone2, run3) {
+    const cart = carts.get(run3), body = extrasOf(zone2, run3, "cart")[0], age = zone2.now - run3.stepAt, foes2 = gang(zone2, run3);
     if (!cart || !body) return "bad";
     for (const e of foes2) e.awakeUntil = zone2.now + 5e3;
     const roll4 = (by5) => {
@@ -105529,19 +105738,19 @@ var FOURTH = {
       body.spd = Math.hypot(p.x - was.x, p.z - was.z) > 0.01 ? 1 : 0;
       zone2.grid.update(body);
     };
-    const drawn = foes2.filter((e) => e.ai.state === "march" && run2.part.get(e.id) === "draws" && Math.hypot(e.move.x - body.move.x, e.move.z - body.move.z) < 9).length;
-    const hands = [...run2.crew].map((id5) => zone2.players.get(id5)).filter((p) => p && p.state !== "dead" && Math.hypot(p.move.x - body.move.x, p.move.z - body.move.z) < HANDS_M).length;
+    const drawn = foes2.filter((e) => e.ai.state === "march" && run3.part.get(e.id) === "draws" && Math.hypot(e.move.x - body.move.x, e.move.z - body.move.z) < 9).length;
+    const hands = [...run3.crew].map((id5) => zone2.players.get(id5)).filter((p) => p && p.state !== "dead" && Math.hypot(p.move.x - body.move.x, p.move.z - body.move.z) < HANDS_M).length;
     const near23 = foes2.some((e) => Math.hypot(e.move.x - body.move.x, e.move.z - body.move.z) < FOES_M);
     body.spd = 0;
-    if (run2.step === 0) {
+    if (run3.step === 0) {
       if (drawn > 0 && cart.s > BAR) roll4(-DRAWN * 0.1);
-      if (age > 6e3 && run2.done === 0) {
-        run2.done = 1;
+      if (age > 6e3 && run3.done === 0) {
+        run3.done = 1;
         calls2(zone2, KEEPER, "That's a stone on it. That's MINE! That's the FOURTH one!");
-        run2.text = "They have the fourth milestone. Stop the cart";
+        run3.text = "They have the fourth milestone. Stop the cart";
       }
-      if (cart.s <= BAR + 0.5 && run2.text !== "They are putting up the toll") {
-        run2.text = "They are putting up the toll";
+      if (cart.s <= BAR + 0.5 && run3.text !== "They are putting up the toll") {
+        run3.text = "They are putting up the toll";
         const e = foes2[0];
         if (e) says(zone2, e, "Here'll do. Penny a head, penny a leg.");
         for (const f of foes2) {
@@ -105552,27 +105761,27 @@ var FOURTH = {
         }
       }
       if (foes2.length === 0) {
-        run2.done = 0;
-        run2.of = 10;
-        next(zone2, run2, "Put your back into it: to the milestone");
+        run3.done = 0;
+        run3.of = 10;
+        next(zone2, run3, "Put your back into it: to the milestone");
         calls2(zone2, KEEPER, "Don't just stand there! Bring it here!");
       }
-      return zone2.now - run2.began > MOST_MS7 ? "bad" : null;
+      return zone2.now - run3.began > MOST_MS7 ? "bad" : null;
     }
-    const start = Number(run2.part.get(-1) ?? (run2.part.set(-1, String(Math.max(cart.s, BAR))), cart.s));
+    const start = Number(run3.part.get(-1) ?? (run3.part.set(-1, String(Math.max(cart.s, BAR))), cart.s));
     if (hands > 0 && !near23) roll4(-(PUSH2 + MORE2 * Math.min(4, hands - 1)) * 0.1);
     else if (drawn > 0 && hands === 0) roll4(BACK2 * 0.1);
-    run2.done = Math.max(0, Math.min(10, Math.round(10 * (start - cart.s) / Math.max(1, start - HOME4))));
-    if (run2.step === 1) {
+    run3.done = Math.max(0, Math.min(10, Math.round(10 * (start - cart.s) / Math.max(1, start - HOME4))));
+    if (run3.step === 1) {
       if (cart.s < start - 9 || age > 3e4) {
-        for (let k = 0; k < gangOf(zone2, run2); k++) {
-          const e = send4(zone2, run2, k === 2 ? ARCHER : TOLLMAN, Math.min(AWAY, cart.s + 42 + k * 2), k, Math.max(HOME4, cart.s), 3.6);
+        for (let k = 0; k < gangOf(zone2, run3); k++) {
+          const e = send4(zone2, run3, k === 2 ? ARCHER : TOLLMAN, Math.min(AWAY, cart.s + 42 + k * 2), k, Math.max(HOME4, cart.s), 3.6);
           if (k === 0) says(zone2, e, "Oi! That's our stone! We stole it!");
         }
-        next(zone2, run2, "Those are the rest of them");
+        next(zone2, run3, "Those are the rest of them");
       }
-    } else if (run2.step === 2) {
-      for (const e of foes2) if (e.march && run2.part.get(e.id) === "draws" && [...run2.crew].some((id5) => {
+    } else if (run3.step === 2) {
+      for (const e of foes2) if (e.march && run3.part.get(e.id) === "draws" && [...run3.crew].some((id5) => {
         const p = zone2.players.get(id5);
         return p && p.state !== "dead" && Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < 12;
       })) {
@@ -105581,28 +105790,28 @@ var FOURTH = {
         e.home.z = e.move.z;
         if (e.threat.entries.size === 0) requestState(e, "idle");
       }
-      for (const e of foes2) if (e.march && e.threat.entries.size === 0 && hands === 0 && Math.hypot(e.move.x - body.move.x, e.move.z - body.move.z) < 5 && run2.part.get(e.id) !== "back") {
-        run2.part.set(e.id, "back");
+      for (const e of foes2) if (e.march && e.threat.entries.size === 0 && hands === 0 && Math.hypot(e.move.x - body.move.x, e.move.z - body.move.z) < 5 && run3.part.get(e.id) !== "back") {
+        run3.part.set(e.id, "back");
         const path3 = [];
         for (let q = cart.s; q < AWAY; q += 12) path3.push(at9(q));
         path3.push(at9(AWAY));
         e.march = { ...e.march, path: path3, next: 1, arrived: false, run: BACK2 };
       }
-      const away3 = foes2.filter((e) => run2.part.get(e.id) === "back" && e.ai.state === "march").length;
+      const away3 = foes2.filter((e) => run3.part.get(e.id) === "back" && e.ai.state === "march").length;
       if (away3 > 0 && hands === 0) roll4(BACK2 * 0.1);
-      run2.text = away3 > 0 && hands === 0 ? "They are off with it again" : foes2.length > 0 ? "Those are the rest of them" : "Put your back into it: to the milestone";
+      run3.text = away3 > 0 && hands === 0 ? "They are off with it again" : foes2.length > 0 ? "Those are the rest of them" : "Put your back into it: to the milestone";
       if (cart.s >= AWAY - 1) return "bad";
     }
-    if (cart.s <= HOME4 + 0.5 && run2.step < 3) {
-      if (foes2.length > 0) run2.text = "Not while they are still about";
+    if (cart.s <= HOME4 + 0.5 && run3.step < 3) {
+      if (foes2.length > 0) run3.text = "Not while they are still about";
       else {
-        run2.done = 10;
+        run3.done = 10;
         calls2(zone2, KEEPER, "Four. There. One, two, three, FOUR. Say it. Somebody say it.");
-        next(zone2, run2, "There are four of them again");
+        next(zone2, run3, "There are four of them again");
       }
     }
-    if (run2.step === 3 && age > 4500) return "good";
-    return zone2.now - run2.began > MOST_MS7 ? "bad" : null;
+    if (run3.step === 3 && age > 4500) return "good";
+    return zone2.now - run3.began > MOST_MS7 ? "bad" : null;
   },
   end: { good: "Ilse has chained it to the lodge. It will be gone by Thursday.", bad: "There are three milestones. There have always been three. Do not ask." },
   pay: (p, how) => ({ xp: taleXp(Math.min(p.level, 10), how === "good" ? 0.85 : 0.3), coins: how === "good" ? taleCoins(Math.min(p.level, 10), 0.7) : 0, ...how === "good" ? { goods: { stew: 2 } } : {} })
@@ -105619,12 +105828,12 @@ var PATCH_M = 24;
 var SEES_M2 = 8.5;
 var HOLDS_M = 1.45;
 var WALKS = 1.5;
-var RUNS2 = 5.1;
+var RUNS3 = 5.1;
 var TEARS = 8.6;
 var LOOSE_MS = 1700;
 var STRUTS = 2.6;
 var MOST_MS8 = 13e4;
-var HOLDS2 = 3;
+var HOLDS3 = 3;
 var FOR_MORE = 3;
 var minds = /* @__PURE__ */ new WeakMap();
 var dist = (a, b2) => Math.hypot(a.x - b2.x, a.z - b2.z);
@@ -105643,7 +105852,7 @@ function away2(zone2, from5, people) {
   }
   return best;
 }
-var needs = (run2) => HOLDS2 + Math.min(FOR_MORE, Math.floor((run2.crew.size - 1) / 2));
+var needs = (run3) => HOLDS3 + Math.min(FOR_MORE, Math.floor((run3.crew.size - 1) / 2));
 var GOOSE = {
   id: "piece:goose",
   title: "At Large",
@@ -105658,47 +105867,47 @@ var GOOSE = {
   everyMs: 13 * 6e4,
   // Whoever has done the Constable a favour has heard about her.
   meant: (p) => p.level <= 24 && (isPast(TALES["tale:hollowdown:tollgate"], p.level, (a) => p.tales.done.includes(a)) || p.tales.done.some((t3) => t3 === "tale:hollowdown:tollgate" || t3 === "tale:hollowdown:headcount")),
-  begin(zone2, run2) {
-    const door = cell(personOf(zone2, PENN)), at12 = door ? { x: door.x + 1.6, z: door.z + 1.4 } : mid(), e = extra(zone2, run2, "goose", "The Prisoner", at12.x, at12.z, 0, "loose");
-    minds.set(run2, { to: { x: e.move.x, z: e.move.z }, looseUntil: 0, thinkAt: 0 });
-    run2.text = "The cell in Wethercross is open";
+  begin(zone2, run3) {
+    const door = cell(personOf(zone2, PENN)), at12 = door ? { x: door.x + 1.6, z: door.z + 1.4 } : mid(), e = extra(zone2, run3, "goose", "The Prisoner", at12.x, at12.z, 0, "loose");
+    minds.set(run3, { to: { x: e.move.x, z: e.move.z }, looseUntil: 0, thinkAt: 0 });
+    run3.text = "The cell in Wethercross is open";
     calls2(zone2, PENN, "She's out! Nobody run! That's what she WANTS!");
   },
-  tick(zone2, run2) {
-    const age = zone2.now - run2.stepAt, mind = minds.get(run2), e = extrasOf(zone2, run2)[0], people = crewOf(zone2, run2).filter((p) => p.state !== "dead");
+  tick(zone2, run3) {
+    const age = zone2.now - run3.stepAt, mind = minds.get(run3), e = extrasOf(zone2, run3)[0], people = crewOf(zone2, run3).filter((p) => p.state !== "dead");
     if (!mind || !e) return "bad";
-    run2.aim = { x: e.move.x, z: e.move.z };
-    if (run2.step === 0) {
+    run3.aim = { x: e.move.x, z: e.move.z };
+    if (run3.step === 0) {
       if (age > 3200) {
-        run2.of = needs(run2);
-        next(zone2, run2, "Get hold of her");
+        run3.of = needs(run3);
+        next(zone2, run3, "Get hold of her");
         calls2(zone2, LETTIE, "One goose! Yan!");
       }
       return null;
     }
-    if (run2.step === 1) {
-      flee(zone2, run2, e, mind, people);
-      if (run2.done >= run2.of) {
-        run2.part.set(e.id, "held");
-        next(zone2, run2, "Walk her back to her cell");
+    if (run3.step === 1) {
+      flee(zone2, run3, e, mind, people);
+      if (run3.done >= run3.of) {
+        run3.part.set(e.id, "held");
+        next(zone2, run3, "Walk her back to her cell");
         calls2(zone2, PENN, "Don't carry her! She likes to walk in by herself!");
       }
-      return zone2.now - run2.began > MOST_MS8 ? gone2(zone2, run2) : null;
+      return zone2.now - run3.began > MOST_MS8 ? gone2(zone2, run3) : null;
     }
-    if (run2.step === 2) {
-      const home2 = cell(personOf(zone2, PENN)), p = people.find((o) => o.id === Number(run2.part.get(-1))) ?? people[0];
+    if (run3.step === 2) {
+      const home2 = cell(personOf(zone2, PENN)), p = people.find((o) => o.id === Number(run3.part.get(-1))) ?? people[0];
       if (!home2) return "good";
       if (dist(e.move, home2) < 2.6) {
         e.spd = 0;
         e.move.yaw = Math.atan2(home2.x - e.move.x, home2.z - e.move.z);
-        next(zone2, run2, "In she goes");
+        next(zone2, run3, "In she goes");
         calls2(zone2, PENN, "Affray, resisting, and a bun. In you go, madam.");
         return null;
       }
-      run2.aim = { x: home2.x, z: home2.z };
+      run3.aim = { x: home2.x, z: home2.z };
       if (p && dist(p.move, e.move) < 6) stepTo2(zone2, e, home2, STRUTS);
       else e.spd = 0;
-      return zone2.now - run2.began > MOST_MS8 + 6e4 ? gone2(zone2, run2) : null;
+      return zone2.now - run3.began > MOST_MS8 + 6e4 ? gone2(zone2, run3) : null;
     }
     return age > 3800 ? "good" : null;
   },
@@ -105710,18 +105919,18 @@ function gone2(zone2, _run) {
   return "bad";
 }
 var PENN_SAYS = ["Mind the end with the beak!", "And the other end!", "She's going for the bread! She ALWAYS goes for the bread!"];
-function flee(zone2, run2, e, mind, people) {
+function flee(zone2, run3, e, mind, people) {
   const near23 = people.reduce((b2, p) => {
     const d = dist(p.move, e.move);
     return !b2 || d < b2.d ? { p, d } : b2;
   }, null), torn = zone2.now < mind.looseUntil;
   if (near23 && near23.d < HOLDS_M && !torn) {
-    run2.done++;
-    run2.part.set(-1, String(near23.p.id));
-    if (run2.done < run2.of) {
+    run3.done++;
+    run3.part.set(-1, String(near23.p.id));
+    if (run3.done < run3.of) {
       applyAura(zone2, near23.p, "brute_daze", snapshotAttacker(near23.p), zone2.now);
       says(zone2, e, "HONK.");
-      calls2(zone2, PENN, PENN_SAYS[(run2.done - 1) % PENN_SAYS.length]);
+      calls2(zone2, PENN, PENN_SAYS[(run3.done - 1) % PENN_SAYS.length]);
       mind.looseUntil = zone2.now + LOOSE_MS;
       mind.to = away2(zone2, e.move, people.map((p) => p.move));
       mind.thinkAt = zone2.now + LOOSE_MS;
@@ -105739,7 +105948,7 @@ function flee(zone2, run2, e, mind, people) {
       mind.thinkAt = zone2.now + 3500;
     }
   }
-  if (stepTo2(zone2, e, mind.to, torn ? TEARS : scared ? RUNS2 : WALKS)) e.spd = 0;
+  if (stepTo2(zone2, e, mind.to, torn ? TEARS : scared ? RUNS3 : WALKS)) e.spd = 0;
 }
 
 // packages/server/src/world/realm/pieces/hue.ts
@@ -105752,7 +105961,7 @@ var GATE3 = () => gate3 ??= gateFrom("wethercross", "high_fold");
 var BEND = () => GATE3() + 74;
 var FROM3 = () => GATE3() + 146;
 var at10 = (s) => roadFrom2("wethercross", "high_fold", s);
-var RUNS3 = 4.7;
+var RUNS4 = 4.7;
 var LIMPS = 2.2;
 var WIND_M = 26;
 var BREATH_MS3 = 2600;
@@ -105762,31 +105971,31 @@ var KEEPS_MS = 15e3;
 var MOST_MS9 = 2e5;
 var START_BEHIND = 17;
 var men = /* @__PURE__ */ new WeakMap();
-var level3 = (zone2, run2) => {
-  const l = [...run2.crew].map((id5) => zone2.players.get(id5)?.level ?? 9);
+var level3 = (zone2, run3) => {
+  const l = [...run3.crew].map((id5) => zone2.players.get(id5)?.level ?? 9);
   return Math.max(7, Math.min(12, Math.round(l.reduce((a, b2) => a + b2, 0) / Math.max(1, l.length)) - 1));
 };
-var more = (run2) => Math.max(0, Math.min(4, Math.floor(run2.crew.size / 2)));
-function send5(zone2, run2, id5, s, k) {
-  const p = at10(s), aside2 = (k % 2 ? 1 : -1) * (0.9 + Math.floor(k / 2) * 0.8), e = createEnemy(zone2.nextId(), ENEMIES18[id5], level3(zone2, run2), p.x + aside2, p.z + aside2, 0, 0, null, zone2.collision);
+var more = (run3) => Math.max(0, Math.min(4, Math.floor(run3.crew.size / 2)));
+function send5(zone2, run3, id5, s, k) {
+  const p = at10(s), aside2 = (k % 2 ? 1 : -1) * (0.9 + Math.floor(k / 2) * 0.8), e = createEnemy(zone2.nextId(), ENEMIES18[id5], level3(zone2, run3), p.x + aside2, p.z + aside2, 0, 0, null, zone2.collision);
   e.mild = true;
   addEntity(zone2, e);
-  run2.cast.add(e.id);
-  run2.part.set(e.id, "chases");
+  run3.cast.add(e.id);
+  run3.part.set(e.id, "chases");
   return e;
 }
-function chase(zone2, run2, e, man2) {
+function chase(zone2, run3, e, man2) {
   e.awakeUntil = zone2.now + 5e3;
   if (e.threat.entries.size > 0) {
-    if (run2.part.get(e.id) === "chases") {
-      run2.part.set(e.id, "fights");
+    if (run3.part.get(e.id) === "chases") {
+      run3.part.set(e.id, "fights");
       e.mild = false;
       e.march = null;
     }
     return;
   }
-  if (run2.part.get(e.id) === "fights") {
-    run2.part.set(e.id, "chases");
+  if (run3.part.get(e.id) === "fights") {
+    run3.part.set(e.id, "chases");
     e.mild = true;
   }
   e.home.x = e.move.x;
@@ -105814,33 +106023,33 @@ var HUE = {
   everyMs: 12 * 6e4,
   // On the way back from High Fold, the first time one has been there, and ever after.
   meant: (p) => p.level >= 8 && p.level <= 22 && (isPast(TALES["tale:hollowdown:headcount"], p.level, (a) => p.tales.done.includes(a)) || p.tales.done.includes("tale:hollowdown:to_the_fold") || p.tales.done.includes("tale:hollowdown:headcount")),
-  begin(zone2, run2) {
+  begin(zone2, run3) {
     const p = at10(FROM3()), n2 = at10(FROM3() - 4);
-    men.set(run2, { s: FROM3(), breathUntil: 0, ran: 0, heldMs: 0 });
-    const man2 = extra(zone2, run2, "folk_miner", "A Man With One Boot", p.x, p.z, Math.atan2(n2.x - p.x, n2.z - p.z), "runs");
-    run2.text = "Somebody is running this way";
-    send5(zone2, run2, LEVY, FROM3() + START_BEHIND, 0);
-    send5(zone2, run2, HOUND, FROM3() + START_BEHIND + 3, 1);
+    men.set(run3, { s: FROM3(), breathUntil: 0, ran: 0, heldMs: 0 });
+    const man2 = extra(zone2, run3, "folk_miner", "A Man With One Boot", p.x, p.z, Math.atan2(n2.x - p.x, n2.z - p.z), "runs");
+    run3.text = "Somebody is running this way";
+    send5(zone2, run3, LEVY, FROM3() + START_BEHIND, 0);
+    send5(zone2, run3, HOUND, FROM3() + START_BEHIND + 3, 1);
     says(zone2, man2, "DON'T STOP! I'M NOT STOPPING!");
   },
-  tick(zone2, run2) {
-    const m = men.get(run2), man2 = extrasOf(zone2, run2)[0], foes2 = castOf(zone2, run2).filter((e) => e.state !== "dead");
+  tick(zone2, run3) {
+    const m = men.get(run3), man2 = extrasOf(zone2, run3)[0], foes2 = castOf(zone2, run3).filter((e) => e.state !== "dead");
     if (!m || !man2) return "bad";
-    run2.aim = { x: man2.move.x, z: man2.move.z };
-    for (const e of foes2) chase(zone2, run2, e, man2);
-    const age = zone2.now - run2.stepAt, held = foes2.filter((e) => run2.part.get(e.id) === "chases" && Math.hypot(e.move.x - man2.move.x, e.move.z - man2.move.z) < SEIZES_M + 0.4);
-    if (run2.step === 0 && age > 2600) {
+    run3.aim = { x: man2.move.x, z: man2.move.z };
+    for (const e of foes2) chase(zone2, run3, e, man2);
+    const age = zone2.now - run3.stepAt, held = foes2.filter((e) => run3.part.get(e.id) === "chases" && Math.hypot(e.move.x - man2.move.x, e.move.z - man2.move.z) < SEIZES_M + 0.4);
+    if (run3.step === 0 && age > 2600) {
       const e = foes2[0];
       if (e) says(zone2, e, "Stop him! In the name of the count! We're one SHORT!");
-      next(zone2, run2, "Get between them and him");
-      run2.of = 10;
+      next(zone2, run3, "Get between them and him");
+      run3.of = 10;
     }
-    if (run2.step === 1 && m.s < BEND() + 34) {
-      for (let k = 0; k < 2 + more(run2); k++) send5(zone2, run2, k % 3 === 2 ? HOUND : LEVY, BEND() - 26 - k * 2, k);
+    if (run3.step === 1 && m.s < BEND() + 34) {
+      for (let k = 0; k < 2 + more(run3); k++) send5(zone2, run3, k % 3 === 2 ? HOUND : LEVY, BEND() - 26 - k * 2, k);
       calls2(zone2, PENN2, "There's more of them at the bend!");
-      next(zone2, run2, "There are more of them at the bend");
+      next(zone2, run3, "There are more of them at the bend");
     }
-    if (run2.step === 3) {
+    if (run3.step === 3) {
       man2.spd = 0;
       return age > 4200 ? "good" : null;
     }
@@ -105849,7 +106058,7 @@ var HUE = {
       man2.move.yaw = Math.atan2(held[0].move.x - man2.move.x, held[0].move.z - man2.move.z);
       if (m.heldMs === 0) says(zone2, man2, "I've only the ONE boot! What do you want with ONE BOOT?");
       m.heldMs += 100;
-      run2.text = "They have him. Knock their hands away";
+      run3.text = "They have him. Knock their hands away";
       if (m.heldMs > KEEPS_MS) {
         says(zone2, held[0], "That makes nineteen.");
         return "bad";
@@ -105858,9 +106067,9 @@ var HUE = {
     }
     if (m.heldMs > 0) {
       m.heldMs = Math.max(0, m.heldMs - 50);
-      if (run2.text.startsWith("They have")) run2.text = "He is off again";
+      if (run3.text.startsWith("They have")) run3.text = "He is off again";
     }
-    const tired = zone2.now < m.breathUntil, pace = tired ? LIMPS : RUNS3, to2 = at10(m.s - 3);
+    const tired = zone2.now < m.breathUntil, pace = tired ? LIMPS : RUNS4, to2 = at10(m.s - 3);
     if (!tired && m.ran > WIND_M) {
       m.breathUntil = zone2.now + BREATH_MS3;
       m.ran = 0;
@@ -105870,11 +106079,11 @@ var HUE = {
       m.s = Math.max(GATE3(), m.s - 1);
       if (!tired) m.ran += 1;
     }
-    run2.done = Math.max(0, Math.min(10, Math.round(10 * (FROM3() - m.s) / (FROM3() - GATE3()))));
+    run3.done = Math.max(0, Math.min(10, Math.round(10 * (FROM3() - m.s) / (FROM3() - GATE3()))));
     if (m.s <= GATE3()) {
-      run2.done = 10;
-      next(zone2, run2, "He is through");
-      run2.step = 3;
+      run3.done = 10;
+      next(zone2, run3, "He is through");
+      run3.step = 3;
       calls2(zone2, PENN2, "One man, out of breath. I've seen nobody. Write that down, Lettie.");
       calls2(zone2, LETTIE2, "N-O-B-O-D-Y!");
       for (const e of foes2) if (e.threat.entries.size === 0) {
@@ -105883,7 +106092,7 @@ var HUE = {
       }
       return null;
     }
-    return zone2.now - run2.began > MOST_MS9 ? "bad" : null;
+    return zone2.now - run3.began > MOST_MS9 ? "bad" : null;
   },
   end: { good: "He is in somebody's hay loft, asleep. Nobody can say whose.", bad: "They have their number again. One boot is still lying in the road." },
   pay: (p, how) => ({ xp: taleXp(Math.min(p.level, 12), how === "good" ? 0.85 : 0.3), coins: how === "good" ? taleCoins(Math.min(p.level, 12), 0.6) : 0, ...how === "good" ? { goods: { stew: 1, potion: 1 } } : {} })
@@ -105902,29 +106111,29 @@ var EWE2 = meeting4({
   name: "A Thief With a Sheep",
   comes: "A man is hurrying towards you. A sheep is hurrying after him",
   meant: here3,
-  beside(zone2, run2, e, p) {
-    const ewe = extrasOf(zone2, run2, "ewe")[0] ?? extra(zone2, run2, "sheep", "", e.move.x - Math.sin(e.move.yaw) * 3, e.move.z - Math.cos(e.move.yaw) * 3, e.move.yaw, "ewe");
-    const to2 = run2.step === 3 ? p : e, d = far4(ewe, to2);
+  beside(zone2, run3, e, p) {
+    const ewe = extrasOf(zone2, run3, "ewe")[0] ?? extra(zone2, run3, "sheep", "", e.move.x - Math.sin(e.move.yaw) * 3, e.move.z - Math.cos(e.move.yaw) * 3, e.move.yaw, "ewe");
+    const to2 = run3.step === 3 ? p : e, d = far4(ewe, to2);
     if (d > 2) stepTo2(zone2, ewe, to2.move, Math.max(3, Math.min(8.5, d * 1.4)));
-    else look2(ewe, to2.move);
+    else look3(ewe, to2.move);
   },
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["You! Do you want a sheep?", 2600], ["I stole her on Thursday. I've taken her back twice.", 3600], ["She comes AFTER me. I've a name to think of.", 2600]])) return on(m, 2, "Stand still, or walk on");
         return null;
       case 2:
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > 9) {
           says(zone2, e, "It's all right! She doesn't like him either!");
-          run2.last = "Behind you somebody is explaining himself to a sheep.";
+          run3.last = "Behind you somebody is explaining himself to a sheep.";
           return on(m, 4);
         }
         return p.spd < 0.5 && age > 3e3 ? on(m, 3, "She is looking at you") : null;
       case 3:
-        look2(e, p.move);
+        look3(e, p.move);
         if (speak(m, [["She's looking at you. She's never looked at ME like that.", 3600], ["Have this. It's what I got for her, the first time.", 3200], ["Now I'm going to run. Don't let on.", 2600]])) return on(m, 4, "He is running");
         return null;
       default:
@@ -105943,22 +106152,22 @@ var TAPE = meeting4({
   comes: "Somebody is coming towards you with one arm held out",
   meant: (p) => here3(p) && (p.level >= 10 || did(p, "man_with_tape")),
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["You couldn't take this a moment?", 2600], ["It's the end of a tape. There's a gentleman on the other end.", 3600], ['"Stand there," he said. That was Sunday.', 2400]])) return on(m, 2, "Take the end of it, or walk on");
         return null;
       case 2:
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > 9) {
           says(zone2, e, "No, no! It's only that my nose itches!");
-          run2.last = "He has taken it in the other hand.";
+          run3.last = "He has taken it in the other hand.";
           return on(m, 4);
         }
         return p.spd < 0.5 && far4(e, p) < 5 && age > 2600 ? on(m, 3, "You have the end of a tape") : null;
       case 3:
-        look2(e, p.move);
+        look3(e, p.move);
         if (speak(m, [["Oh, that's my ARM. I'd been wondering.", 3e3], ["There! Did you feel that? He pulled. Then he's got his number.", 3800], ["Or a sheep's walked into it. It's mostly that.", 3200], ["I'll have it back now. I said I'd stand there.", 2400]])) return on(m, 4);
         return null;
       default:
@@ -105981,22 +106190,22 @@ var MEN3 = meeting4({
   comes: "Somebody in good shoes is hurrying after you",
   meant: (p) => here3(p) && (p.level >= 10 || did(p, "downriver", "chandler")),
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["Nether Staithe has asked for men.", 2800], [`There's a form for it. "Number of men required."`, 3200], ["I'm the men.", 2200]])) return on(m, 2, "Stand still, or walk on");
         return null;
       case 2:
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > 9) {
           says(zone2, e, "I'll put that the road was busy!");
-          run2.last = "She is writing you down. There is no column for it.";
+          run3.last = "She is writing you down. There is no column for it.";
           return on(m, 4);
         }
         return p.spd < 0.5 && age > 3e3 ? on(m, 3, "She is looking at your boots") : null;
       case 3:
-        look2(e, p.move);
+        look3(e, p.move);
         if (speak(m, [["You've been in a fight. Is that... do the men do that?", 3600], ["I do a very clear hand. I thought that it might be that sort of men.", 3800], ["They gave me this, for whoever's in charge. I should think that's you.", 3400]])) return on(m, 4);
         return null;
       default:
@@ -106016,8 +106225,8 @@ var PEW = meeting4({
   comes: "Something small and wet is coming after you, quite politely",
   meant: (p) => here3(p) && (p.level >= 10 || did(p, "churchgoers")),
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["Hmmm.", 2400], ["Hmm-hmm?", 2200]])) return on(m, 2, "It wants to stand next to you");
@@ -106025,7 +106234,7 @@ var PEW = meeting4({
       case 2:
         if (far4(e, p) > 9) {
           says(zone2, e, "Hm!");
-          run2.last = "It has moved up one, to make room for the next.";
+          run3.last = "It has moved up one, to make room for the next.";
           return on(m, 4);
         }
         if (far4(e, p) > 2) keepUp2(zone2, e, p);
@@ -106033,7 +106242,7 @@ var PEW = meeting4({
           e.spd = 0;
           e.move.yaw = p.move.yaw;
         }
-        return p.spd < 0.5 ? age > 5e3 ? on(m, 3, "It is looking where you are looking") : null : (run2.stepAt = zone2.now, null);
+        return p.spd < 0.5 ? age > 5e3 ? on(m, 3, "It is looking where you are looking") : null : (run3.stepAt = zone2.now, null);
       case 3:
         e.move.yaw = p.move.yaw;
         if (speak(m, [["Hmmmmm.", 2600], ["HMMMMMMM.", 3e3], ["Hm.", 1800]])) return on(m, 4);
@@ -106058,22 +106267,22 @@ var TWENTY = meeting4({
   comes: "A sergeant of the Host is waving at you. He has nothing in the other hand but a pencil",
   meant: (p) => here3(p) && p.level >= 10,
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["Halt! Are you anybody?", 2600], ["There's an inspection at four, and I've got nineteen.", 3400], ["You needn't STAY. You've only to be counted.", 2800]])) return on(m, 2, "Stand still, or walk on");
         return null;
       case 2:
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > 9) {
           says(zone2, e, "Nineteen and a BUSH, then!");
-          run2.last = "He is putting a hat on a bush.";
+          run3.last = "He is putting a hat on a bush.";
           return on(m, 4);
         }
         return p.spd < 0.5 && age > 2800 ? on(m, 3, "You are being counted") : null;
       case 3:
-        look2(e, p.move);
+        look3(e, p.move);
         if (speak(m, [["Eighteen. Nineteen.", 2800], ["TWENTY.", 2600], ["Oh, that's lovely. It hasn't come out since the spring.", 3400], ["There's a day's pay in it. We're robbers, not cheats.", 2800]])) return on(m, 4);
         return null;
       default:
@@ -106097,7 +106306,7 @@ var LOOKS_MS2 = 1100;
 var WARNS_MS = 1450;
 var TURNS_MS = 900;
 var SITS_MS = 2600;
-var RUNS4 = 13.5;
+var RUNS5 = 13.5;
 var RUN_M = 19;
 var WIDE3 = 1.9;
 var TALL_M = 1.72;
@@ -106148,14 +106357,14 @@ function laneFrom(zone2, at12, a, skip = 0) {
   }
   return { x: at12.x + Math.sin(a) * STARTS_M, z: at12.z + Math.cos(a) * STARTS_M };
 }
-var needs2 = (run2) => BUTTS + Math.min(FOR_MORE2, Math.floor((run2.crew.size - 1) / 2));
+var needs2 = (run3) => BUTTS + Math.min(FOR_MORE2, Math.floor((run3.crew.size - 1) / 2));
 var set2 = (zone2, m, does) => {
   m.does = does;
   m.since = zone2.now;
 };
 var LOOSER = ["Not THIS post! I LIVE here!", "It's come loose! You've LOOSENED it!", "Has anybody got a taller one?", "I can see my house from here! It's MOVING!"];
 var OUCH = ["That's how I got up here!", "Aside! Not back! ASIDE!", "He's nothing against you! He's like it with everybody!"];
-function charge(zone2, run2, ram, m, at12, man2, people) {
+function charge(zone2, run3, ram, m, at12, man2, people) {
   const age = zone2.now - m.since;
   if (m.does === "looks") {
     const p = people.reduce((b2, o) => dist2(o.move, ram.move) < NEAR_M6 && (!b2 || dist2(o.move, ram.move) < dist2(b2.move, ram.move)) ? o : b2, null);
@@ -106184,8 +106393,8 @@ function charge(zone2, run2, ram, m, at12, man2, people) {
     return;
   }
   if (m.does === "runs") {
-    const step6 = RUNS4 * TICK_MS * 2 / 1e3, x = ram.move.x + Math.sin(m.yaw) * step6, z2 = ram.move.z + Math.cos(m.yaw) * step6, free3 = resolveCollisions(zone2.collision, x, z2, 0.5);
-    ram.spd = RUNS4;
+    const step6 = RUNS5 * TICK_MS * 2 / 1e3, x = ram.move.x + Math.sin(m.yaw) * step6, z2 = ram.move.z + Math.cos(m.yaw) * step6, free3 = resolveCollisions(zone2.collision, x, z2, 0.5);
+    ram.spd = RUNS5;
     ram.move.yaw = m.yaw;
     m.ran += step6;
     const caught3 = people.filter((p) => dist2(p.move, { x, z: z2 }) <= WIDE3 / 2 + 0.55);
@@ -106197,11 +106406,11 @@ function charge(zone2, run2, ram, m, at12, man2, people) {
       return;
     }
     if (dist2({ x, z: z2 }, at12) < 1.35) {
-      run2.done++;
+      run3.done++;
       ram.spd = 0;
       set2(zone2, m, "sits");
-      says(zone2, ram, run2.done >= run2.of ? "Beh." : "BEHHH.");
-      if (run2.done < run2.of) says(zone2, man2, LOOSER[(run2.done - 1) % LOOSER.length]);
+      says(zone2, ram, run3.done >= run3.of ? "Beh." : "BEHHH.");
+      if (run3.done < run3.of) says(zone2, man2, LOOSER[(run3.done - 1) % LOOSER.length]);
       return;
     }
     if (dist2(free3, { x, z: z2 }) > 0.25 || m.ran >= RUN_M) {
@@ -106243,38 +106452,38 @@ var TUESDAY = {
   everyMs: 12 * 6e4,
   // On the round of the folds, with the first one counted, and ever after.
   meant: (p) => p.level >= 8 && p.level <= 22 && (isPast(TALES["tale:hollowdown:headcount"], p.level, (a) => p.tales.done.includes(a)) || p.tales.done.includes("tale:hollowdown:headcount") || p.tales.active.some((o) => o.id === "tale:hollowdown:headcount" && o.parts[0] >= 2)),
-  begin(zone2, run2) {
+  begin(zone2, run3) {
     const at12 = postAt(zone2), a = zone2.rng() * 6.28;
-    extra(zone2, run2, "tally_post", "", at12.x, at12.z, 0, POST);
-    const man2 = extra(zone2, run2, "folk_miner", "A Man Up a Post", at12.x, at12.z, a, MAN);
+    extra(zone2, run3, "tally_post", "", at12.x, at12.z, 0, POST);
+    const man2 = extra(zone2, run3, "folk_miner", "A Man Up a Post", at12.x, at12.z, a, MAN);
     lift2(zone2, man2, zone2.collision.height(at12.x, at12.z) + TALL_M);
     const from5 = laneFrom(zone2, at12, a);
-    extra(zone2, run2, "ram", "The Old Gentleman", from5.x, from5.z, Math.atan2(at12.x - from5.x, at12.z - from5.z), RAM);
-    minds2.set(run2, { does: "turns", since: zone2.now + 3e3, yaw: 0, ran: 0, missed: 0, butted: 0, to: null });
-    run2.text = "Somebody is standing on a post";
-    run2.aim = at12;
+    extra(zone2, run3, "ram", "The Old Gentleman", from5.x, from5.z, Math.atan2(at12.x - from5.x, at12.z - from5.z), RAM);
+    minds2.set(run3, { does: "turns", since: zone2.now + 3e3, yaw: 0, ran: 0, missed: 0, butted: 0, to: null });
+    run3.text = "Somebody is standing on a post";
+    run3.aim = at12;
     says(zone2, man2, "Don't come any closer! No, DO! He only wants SOMEBODY!");
   },
-  tick(zone2, run2) {
-    const m = minds2.get(run2), ram = extrasOf(zone2, run2, RAM)[0], man2 = extrasOf(zone2, run2, MAN)[0], at12 = postAt(zone2), age = zone2.now - run2.stepAt, people = crewOf(zone2, run2);
+  tick(zone2, run3) {
+    const m = minds2.get(run3), ram = extrasOf(zone2, run3, RAM)[0], man2 = extrasOf(zone2, run3, MAN)[0], at12 = postAt(zone2), age = zone2.now - run3.stepAt, people = crewOf(zone2, run3);
     if (!m || !ram || !man2) return "bad";
-    if (run2.step === 0) {
+    if (run3.step === 0) {
       if (age > 3400) {
-        run2.of = needs2(run2);
-        next(zone2, run2, "Stand in front of the post, and then step aside");
+        run3.of = needs2(run3);
+        next(zone2, run3, "Stand in front of the post, and then step aside");
         says(zone2, man2, "He runs STRAIGHT! He can't do corners!");
       }
       return null;
     }
-    if (run2.step === 1) {
-      charge(zone2, run2, ram, m, at12, man2, people);
+    if (run3.step === 1) {
+      charge(zone2, run3, ram, m, at12, man2, people);
       if (m.does === "looks") man2.move.yaw = Math.atan2(ram.move.x - man2.move.x, ram.move.z - man2.move.z);
-      if (run2.done >= run2.of) {
-        next(zone2, run2, "He is having a lie down");
+      if (run3.done >= run3.of) {
+        next(zone2, run3, "He is having a lie down");
         says(zone2, man2, "He's sitting down. IS he sitting down? I've been up here since TUESDAY!");
         return null;
       }
-      return zone2.now - run2.began > MOST_MS10 ? "bad" : null;
+      return zone2.now - run3.began > MOST_MS10 ? "bad" : null;
     }
     if (age > 2600) {
       const y = zone2.collision.height(man2.move.x, man2.move.z);
@@ -106303,22 +106512,22 @@ var LETTER = meeting5({
   comes: "A man with a sack on each shoulder is trying to catch up with you",
   meant: here4,
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["Ho! Are you Lisle? Lisle of the Low Elm?", 3e3], ["The cart's under a tree. The horse went home. I've still got the post.", 3800], ["I've brought him one a week for two years, and he's never in.", 3400]])) return on(m, 2, "Stand still, or walk on");
         return null;
       case 2:
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > 9) {
           says(zone2, e, "I'll put that you've moved!");
-          run2.last = 'He is writing "moved" on it.';
+          run3.last = 'He is writing "moved" on it.';
           return on(m, 4);
         }
         return p.spd < 0.5 && age > 3e3 ? on(m, 3, "He is opening it") : null;
       case 3:
-        look2(e, p.move);
+        look3(e, p.move);
         if (speak(m, [["You'll do. I only want somebody to have HAD it.", 3200], ['"Are you eating. It has rained. The dog asks after you."', 3800], ["That's all. It's always that. I read them, so that they've been read.", 3800], ["There was this in it. It'd only go back.", 2800]])) return on(m, 4);
         return null;
       default:
@@ -106341,22 +106550,22 @@ var LINEN2 = meeting5({
   comes: "Somebody is walking towards you, very upright. One of his thumbs is wrapped up in white",
   meant: (p) => here4(p) && did2(p, "bridge_graft", "eleven_short", "to_rootholm"),
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["I feel much better, thank you.", 2800], ["They had me for a fortnight. I'd only cut my thumb.", 3200], ["It's very clean up there. One hangs quite still, and somebody hums.", 3800]])) return on(m, 2, "Stand still, or walk on");
         return null;
       case 2:
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > 9) {
           says(zone2, e, "They'll find you! They're very good like that!");
-          run2.last = "He is holding his thumb up to the light.";
+          run3.last = "He is holding his thumb up to the light.";
           return on(m, 4);
         }
         return p.spd < 0.5 && age > 3e3 ? on(m, 3, "He has seen the cut on your hand") : null;
       case 3:
-        look2(e, p.move);
+        look3(e, p.move);
         if (speak(m, [["Oh. You want to have that looked at.", 3e3], ["I could show you where. No? It's no trouble. They'd come to YOU.", 3800], ["Put this on it, then. So that it doesn't smell of anything.", 3400]])) return on(m, 4);
         return null;
       default:
@@ -106379,22 +106588,22 @@ var TICK = meeting5({
   comes: "Somebody with a board and a pencil is picking his way towards you",
   meant: (p) => here4(p) && did2(p, "fallen_twice", "oak_tongue", "old_stagger"),
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["The Fairlight Company thanks you for your patience.", 3e3], ["Have you been inconvenienced by the felling? One, not at all. Two, hardly.", 4200], ["There is no three.", 2e3]])) return on(m, 2, "Stand still, or walk on");
         return null;
       case 2:
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > 9) {
           says(zone2, e, "Not at all! Thank you!");
-          run2.last = "He has ticked it for you.";
+          run3.last = "He has ticked it for you.";
           return on(m, 4);
         }
         return p.spd < 0.5 && age > 3e3 ? on(m, 3, "A long way off something comes down") : null;
       case 3:
-        look2(e, p.move);
+        look3(e, p.move);
         if (speak(m, [["That was the wind.", 2600], ["We are to say that it was the wind.", 2800], ["Hardly, then? You have a very honest face. It does me good when they say hardly.", 4200], ["There is a small sum for taking part. Kindly do not mention it.", 3200]])) return on(m, 4);
         return null;
       default:
@@ -106416,26 +106625,26 @@ var ARREARS = meeting5({
   comes: "Something made of twigs has stepped out of the fern, and is keeping up",
   meant: (p) => here4(p) && did2(p, "black_and_poor", "to_rootholm"),
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["Tk.", 1800], ["Tk. Tk.", 2e3]])) return on(m, 2, "It is counting your buttons. Stand still, or walk on");
         return null;
       case 2:
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > 9) {
           says(zone2, e, "Tk! Tk! Tk!");
-          run2.last = "It has written that down.";
+          run3.last = "It has written that down.";
           return on(m, 4);
         }
         return p.spd < 0.5 && age > 4e3 ? on(m, 3, "It has taken one of them. The second from the top") : null;
       case 3:
-        look2(e, p.move);
+        look3(e, p.move);
         if (speak(m, [["Tk.", 3200], ["Tk, tk, tk, tk.", 3600]])) return on(m, 5, "It is writing you a receipt");
         return null;
       case 5:
-        look2(e, p.move);
+        look3(e, p.move);
         return age > 3800 ? on(m, 4) : null;
       default:
         return leaves(m) ? "good" : null;
@@ -106450,26 +106659,26 @@ var DOOR4 = meeting5({
   title: "Mind the Step",
   body: "folk_farmwife",
   name: "A Woman Carrying a Door",
-  beside: (zone2, run2, e) => carries2(zone2, run2, e, run2.step === 3 ? { body: "carried_door", ahead: 0.7 } : { body: "carried_door", ahead: -0.42, up: 0.12 }),
+  beside: (zone2, run3, e) => carries2(zone2, run3, e, run3.step === 3 ? { body: "carried_door", ahead: 0.7 } : { body: "carried_door", ahead: -0.42, up: 0.12 }),
   comes: "A woman is coming along the way with a front door on her back",
   meant: (p) => here4(p) && did2(p, "to_rootholm"),
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["It's only the door. The rest of it got up on Monday, and went.", 3600], ["I was in the garden. It's the one day in the year I weed.", 3400], ["Would you stand there? No. On the outside.", 2800]])) return on(m, 2, "Stand still, or walk on");
         return null;
       case 2:
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > 9) {
           says(zone2, e, "I'll say you called!");
-          run2.last = "She has leant it against a tree. It is not one that she knows.";
+          run3.last = "She has leant it against a tree. It is not one that she knows.";
           return on(m, 4);
         }
         return p.spd < 0.5 && age > 3e3 ? on(m, 3, "She has put the door up between you") : null;
       case 3:
-        look2(e, p.move);
+        look3(e, p.move);
         if (speak(m, [["Now you knock.", 2400], ["Who is it?", 2400], ["Oh! It's YOU. Come in, come in. Mind the step.", 3400], ["There. That's all I wanted. One does miss it.", 3200]])) return on(m, 4);
         return null;
       default:
@@ -106489,22 +106698,22 @@ var BLINK = meeting5({
   comes: "A soldier of the Host is coming along the way, the wrong way round",
   meant: (p) => here4(p) && p.level >= 14 && did2(p, "notice"),
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["Don't turn round! I've got this side.", 2800], ["They don't do it while you look at them. On Sunday we were eleven.", 3800], ["Could you take the big one? Only while I blink.", 3e3]])) return on(m, 2, "Stand still, or walk on");
         return null;
       case 2:
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > 9) {
           says(zone2, e, "Not BOTH of us! Somebody has to look!");
-          run2.last = "He is looking at all of them, one after the other, very quickly.";
+          run3.last = "He is looking at all of them, one after the other, very quickly.";
           return on(m, 4);
         }
         return p.spd < 0.5 && age > 3e3 ? on(m, 3, "You are looking at a tree") : null;
       case 3:
-        look2(e, p.move);
+        look3(e, p.move);
         if (speak(m, [["Have you got him? Have you GOT him?", 2800], ["Oh, that's good. Oh, that's lovely. One more.", 3200], ["Right. I've got him again. Did he do anything?", 3200], ["He's nearer, isn't he. No. Don't tell me.", 3200]])) return on(m, 4);
         return null;
       default:
@@ -106527,22 +106736,22 @@ var BEECH = meeting5({
   comes: "A man with a small tree under his arm is looking you up and down",
   meant: (p) => here4(p) && did2(p, "notice"),
   tick(m) {
-    const { zone: zone2, run: run2, e, p, age } = m;
-    switch (run2.step) {
+    const { zone: zone2, run: run3, e, p, age } = m;
+    switch (run3.step) {
       case 1:
         keepUp2(zone2, e, p);
         if (speak(m, [["Don't tell me. I like to guess.", 2600], ["You stoop a bit, and you've slept badly. About a beech.", 3400], ["It isn't for NOW! One likes to have them in the ground in good time.", 3600]])) return on(m, 2, "Stand still, or walk on");
         return null;
       case 2:
-        look2(e, p.move);
+        look3(e, p.move);
         if (far4(e, p) > 9) {
           says(zone2, e, "Birch, then! They never hold still, either!");
-          run2.last = "He has crossed out the beech.";
+          run3.last = "He has crossed out the beech.";
           return on(m, 4);
         }
         return p.spd < 0.5 && age > 3e3 ? on(m, 3, "He is measuring you with his eyes shut") : null;
       case 3:
-        look2(e, p.move);
+        look3(e, p.move);
         if (speak(m, [["Shoulders of an oak. But an oak takes ninety years, and people can't always wait.", 4200], ["I've a place by the stream. You'd hear the water. Well. You wouldn't.", 3800], ["Drink this, if it gets near. I'd sooner it had time to root.", 3400]])) return on(m, 4);
         return null;
       default:
@@ -106652,10 +106861,10 @@ var runningPieces = (zone2) => stages.get(zone2)?.runs ?? [];
 var knows = (s, p, id5) => s.seen.get(p.name)?.has(id5) ?? false;
 var hasMet = (s, p, id5) => s.met.get(p.name)?.has(id5) ?? false;
 var here5 = (piece2, p, r = piece2.r) => p.state !== "dead" && Math.hypot(p.move.x - piece2.at.x, p.move.z - piece2.at.z) <= r;
-function next(zone2, run2, text4) {
-  run2.step++;
-  run2.stepAt = zone2.now;
-  if (text4 !== void 0) run2.text = text4;
+function next(zone2, run3, text4) {
+  run3.step++;
+  run3.stepAt = zone2.now;
+  if (text4 !== void 0) run3.text = text4;
 }
 var personOf = (zone2, id5) => [...zone2.npcs.values()].find((e) => e.person?.id === id5);
 function calls2(zone2, id5, text4) {
@@ -106663,15 +106872,15 @@ function calls2(zone2, id5, text4) {
   if (e) emitAt(zone2, { e: "say", id: e.id, text: text4 }, e.move.x, e.move.z);
 }
 var says = (zone2, e, text4) => emitAt(zone2, { e: "say", id: e.id, text: text4 }, e.move.x, e.move.z);
-function extra(zone2, run2, body, name3, x, z2, yaw, part, y) {
+function extra(zone2, run3, body, name3, x, z2, yaw, part, y) {
   const e = createNpc(zone2.nextId(), "thing", name3, null, x, z2, yaw, zone2.collision, { body });
   if (y !== void 0) lift2(zone2, e, y);
   addEntity(zone2, e);
-  run2.cast.add(e.id);
-  run2.part.set(e.id, part);
+  run3.cast.add(e.id);
+  run3.part.set(e.id, part);
   return e;
 }
-var extrasOf = (zone2, run2, part) => [...run2.cast].map((id5) => zone2.npcs.get(id5)).filter((e) => !!e && (part === void 0 || run2.part.get(e.id) === part));
+var extrasOf = (zone2, run3, part) => [...run3.cast].map((id5) => zone2.npcs.get(id5)).filter((e) => !!e && (part === void 0 || run3.part.get(e.id) === part));
 function lift2(zone2, e, y) {
   e.move.y = y;
   e.move.grounded = y <= zone2.collision.height(e.move.x, e.move.z) + 0.01;
@@ -106698,7 +106907,7 @@ function stepTo2(zone2, e, to2, pace, floats = false) {
   zone2.grid.update(e);
   return false;
 }
-var crewOf = (zone2, run2) => [...run2.crew].map((id5) => zone2.players.get(id5)).filter((p) => !!p && p.state !== "dead");
+var crewOf = (zone2, run3) => [...run3.crew].map((id5) => zone2.players.get(id5)).filter((p) => !!p && p.state !== "dead");
 function keepBeside(zone2, e, p, side2, behind3) {
   const s = Math.sin(p.move.yaw), c2 = Math.cos(p.move.yaw), to2 = { x: p.move.x + c2 * side2 - s * behind3, z: p.move.z - s * side2 - c2 * behind3 }, off = Math.hypot(to2.x - e.move.x, to2.z - e.move.z);
   if (off > 0.8) stepTo2(zone2, e, to2, off > 3 ? 7.4 : Math.max(2.4, Math.min(7, p.spd)));
@@ -106707,12 +106916,12 @@ function keepBeside(zone2, e, p, side2, behind3) {
     e.move.yaw = p.move.yaw;
   }
 }
-function liesDown(run2, e) {
+function liesDown(run3, e) {
   e.state = "dead";
   e.spd = 0;
-  run2.part.set(e.id, "down");
+  run3.part.set(e.id, "down");
 }
-var castOf = (zone2, run2) => [...run2.cast].map((id5) => zone2.enemies.get(id5)).filter((e) => !!e);
+var castOf = (zone2, run3) => [...run3.cast].map((id5) => zone2.enemies.get(id5)).filter((e) => !!e);
 function runPieces(zone2) {
   if (zone2.tick % PIECE_TICKS !== 0) return;
   const s = stageOf2(zone2);
@@ -106725,87 +106934,87 @@ function runPieces(zone2) {
     const by5 = [...zone2.players.values()].filter((p) => here5(piece2, p, piece2.r * 0.85) && piece2.meant(p) && zone2.now - s.came.get(p.id) >= (piece2.settleMs ?? 0) && (piece2.atOnce || !zone2.realm?.scenes.some((q) => q.goneAt === null && q.crew.has(p.id)))), fresh2 = by5.some((p) => !hasMet(s, p, piece2.id));
     if (by5.length > 0 && (fresh2 ? piece2.atOnce || zone2.now >= s.quietUntil : zone2.now >= (s.last.get(piece2.id) ?? 0) + piece2.everyMs)) startPiece(zone2, piece2);
   }
-  for (const run2 of s.runs) step4(zone2, s, run2);
+  for (const run3 of s.runs) step4(zone2, s, run3);
   while (s.waking[0] && zone2.now >= s.waking[0].at) for (const e of s.waking.shift().who) if (!s.runs.some((r) => r.hushed.has(e))) e.mild = false;
   s.runs = s.runs.filter((r) => r.step >= 0);
 }
 function startPiece(zone2, piece2) {
-  const run2 = { piece: piece2, began: zone2.now, crew: /* @__PURE__ */ new Set(), cast: /* @__PURE__ */ new Set(), text: "", done: 0, of: 0, step: 0, stepAt: zone2.now, part: /* @__PURE__ */ new Map(), hushed: /* @__PURE__ */ new Set(), strayed: /* @__PURE__ */ new Map() };
-  stageOf2(zone2).runs.push(run2);
-  piece2.begin(zone2, run2);
-  return run2;
+  const run3 = { piece: piece2, began: zone2.now, crew: /* @__PURE__ */ new Set(), cast: /* @__PURE__ */ new Set(), text: "", done: 0, of: 0, step: 0, stepAt: zone2.now, part: /* @__PURE__ */ new Map(), hushed: /* @__PURE__ */ new Set(), strayed: /* @__PURE__ */ new Map() };
+  stageOf2(zone2).runs.push(run3);
+  piece2.begin(zone2, run3);
+  return run3;
 }
-function step4(zone2, s, run2) {
-  const { piece: piece2 } = run2;
-  for (const p of zone2.players.values()) if (!run2.crew.has(p.id) && here5(piece2, p)) {
-    run2.crew.add(p.id);
-    s.told.delete(run2);
+function step4(zone2, s, run3) {
+  const { piece: piece2 } = run3;
+  for (const p of zone2.players.values()) if (!run3.crew.has(p.id) && here5(piece2, p)) {
+    run3.crew.add(p.id);
+    s.told.delete(run3);
     let met = s.met.get(p.name);
     if (!met) s.met.set(p.name, met = /* @__PURE__ */ new Set());
     met.add(piece2.id);
   }
-  for (const id5 of run2.crew) {
+  for (const id5 of run3.crew) {
     const p = zone2.players.get(id5);
     if (!p) {
-      run2.crew.delete(id5);
-      run2.strayed.delete(id5);
+      run3.crew.delete(id5);
+      run3.strayed.delete(id5);
       continue;
     }
     if (p.state === "dead" || here5(piece2, p, piece2.r * AWAY2)) {
-      run2.strayed.delete(id5);
+      run3.strayed.delete(id5);
       continue;
     }
-    const since2 = run2.strayed.get(id5) ?? zone2.now;
-    if (zone2.now - since2 < STRAYS_MS) run2.strayed.set(id5, since2);
+    const since2 = run3.strayed.get(id5) ?? zone2.now;
+    if (zone2.now - since2 < STRAYS_MS) run3.strayed.set(id5, since2);
     else {
-      run2.crew.delete(id5);
-      run2.strayed.delete(id5);
+      run3.crew.delete(id5);
+      run3.strayed.delete(id5);
       p.outbox.push(over2(piece2));
     }
   }
-  const left = [...run2.crew].some((id5) => {
+  const left = [...run3.crew].some((id5) => {
     const p = zone2.players.get(id5);
     return p && here5(piece2, p, piece2.r * AWAY2);
   });
   if (piece2.hush && zone2.tick % 10 === 0) {
     for (const e of zone2.enemies.values()) if ((!e.mild || s.waking.some((w) => w.who.has(e))) && e.slot && e.threat.entries.size === 0 && Math.hypot(e.move.x - piece2.at.x, e.move.z - piece2.at.z) < piece2.hush) {
       e.mild = true;
-      run2.hushed.add(e);
+      run3.hushed.add(e);
     }
   }
-  const how = piece2.tick(zone2, run2);
+  const how = piece2.tick(zone2, run3);
   if (how === null && left) {
-    tell5(zone2, s, run2);
+    tell5(zone2, s, run3);
     return;
   }
-  for (const id5 of run2.cast) removeEntity(zone2, id5);
-  if (run2.hushed.size > 0) s.waking.push({ at: zone2.now + GRACE_MS2, who: run2.hushed });
-  if (how) for (const id5 of run2.crew) {
+  for (const id5 of run3.cast) removeEntity(zone2, id5);
+  if (run3.hushed.size > 0) s.waking.push({ at: zone2.now + GRACE_MS2, who: run3.hushed });
+  if (how) for (const id5 of run3.crew) {
     const p = zone2.players.get(id5);
-    if (p) pay2(zone2, s, run2, p, how);
+    if (p) pay2(zone2, s, run3, p, how);
   }
-  else for (const id5 of run2.crew) zone2.players.get(id5)?.outbox.push(over2(piece2));
+  else for (const id5 of run3.crew) zone2.players.get(id5)?.outbox.push(over2(piece2));
   s.last.set(piece2.id, zone2.now);
   s.quietUntil = zone2.now + REST_MS3;
-  run2.step = -1;
+  run3.step = -1;
 }
 var over2 = (piece2) => ({ t: "scene", tale: piece2.id, text: null });
-var message = (run2) => ({ t: "scene", tale: run2.piece.id, title: run2.piece.title, text: run2.text, ...run2.of ? { done: run2.done, of: run2.of } : {}, at: run2.aim ? { x: Math.round(run2.aim.x), z: Math.round(run2.aim.z), r: 2 } : { x: run2.piece.at.x, z: run2.piece.at.z, r: run2.piece.r } });
+var message = (run3) => ({ t: "scene", tale: run3.piece.id, title: run3.piece.title, text: run3.text, ...run3.of ? { done: run3.done, of: run3.of } : {}, at: run3.aim ? { x: Math.round(run3.aim.x), z: Math.round(run3.aim.z), r: 2 } : { x: run3.piece.at.x, z: run3.piece.at.z, r: run3.piece.r } });
 function tellPieces(zone2, p) {
-  for (const run2 of runningPieces(zone2)) if (run2.crew.has(p.id)) p.outbox.push(message(run2));
+  for (const run3 of runningPieces(zone2)) if (run3.crew.has(p.id)) p.outbox.push(message(run3));
 }
-function tell5(zone2, s, run2) {
-  const now = `${run2.text}|${run2.done}/${run2.of}|${run2.aim ? `${Math.round(run2.aim.x)},${Math.round(run2.aim.z)}` : ""}`;
-  if (s.told.get(run2) === now) return;
-  s.told.set(run2, now);
-  for (const id5 of run2.crew) zone2.players.get(id5)?.outbox.push(message(run2));
+function tell5(zone2, s, run3) {
+  const now = `${run3.text}|${run3.done}/${run3.of}|${run3.aim ? `${Math.round(run3.aim.x)},${Math.round(run3.aim.z)}` : ""}`;
+  if (s.told.get(run3) === now) return;
+  s.told.set(run3, now);
+  for (const id5 of run3.crew) zone2.players.get(id5)?.outbox.push(message(run3));
 }
-function pay2(zone2, s, run2, p, how) {
-  const { piece: piece2 } = run2, again = knows(s, p, piece2.id), k = again ? AGAIN : 1, { xp: xp2, coins: coins2, goods: goods2 } = piece2.pay(p, how), purse2 = Math.round(coins2 * k), things3 = again ? void 0 : goods2;
+function pay2(zone2, s, run3, p, how) {
+  const { piece: piece2 } = run3, again = knows(s, p, piece2.id), k = again ? AGAIN : 1, { xp: xp2, coins: coins2, goods: goods2 } = piece2.pay(p, how), purse2 = Math.round(coins2 * k), things3 = again ? void 0 : goods2;
   let seen2 = s.seen.get(p.name);
   if (!seen2) s.seen.set(p.name, seen2 = /* @__PURE__ */ new Set());
   seen2.add(piece2.id);
-  p.outbox.push({ t: "scene", tale: piece2.id, title: piece2.title, text: run2.last ?? piece2.end[how], end: how });
+  p.outbox.push({ t: "scene", tale: piece2.id, title: piece2.title, text: run3.last ?? piece2.end[how], end: how });
   p.inv = changePurse(p.inv, purse2, things3);
   emitAt(zone2, { e: "loot", items: [], coins: purse2, ...things3 ? { goods: things3 } : {}, from: "quest" }, p.move.x, p.move.z, p.id);
   sendInventory(p);
@@ -107168,10 +107377,10 @@ function runReaders(w) {
 }
 function bookOf2(w, p, t3, atBoard) {
   const { s } = t3, id5 = idOf(p), now = clockOf2(w), day = Math.floor(now / DAY_MS), f = folkOf(w, p), deed = t3.deeds.get(id5);
-  let runs2 = null, citizens = 0;
-  for (const o of w.all.values()) if (o.s.steward?.id === id5) runs2 = o.s.name;
+  let runs3 = null, citizens = 0;
+  for (const o of w.all.values()) if (o.s.steward?.id === id5) runs3 = o.s.name;
   for (const q of w.folk.values()) if (q.home === s.id) citizens++;
-  const c2 = canClaim(s, { id: id5, standing: deed?.total ?? 0, coins: p.inv.coins, runs: runs2 }, now);
+  const c2 = canClaim(s, { id: id5, standing: deed?.total ?? 0, coins: p.inv.coins, runs: runs3 }, now);
   return {
     id: s.id,
     treasury: Math.floor(s.treasury),
@@ -107848,9 +108057,9 @@ var LIFE = {
         continue;
       }
       figures.push(figure(f.id, (z2) => createNpc(z2.nextId(), "find", who3?.name ?? f.name, null, at12.x, at12.z, f.yaw, w, { find: f, ...who3 ? { body: who3.look } : {} })));
-      (COMPANY3[f.kind] ?? []).forEach(([x, z2, look4], i) => {
+      (COMPANY3[f.kind] ?? []).forEach(([x, z2, look5], i) => {
         const p = outOf2(f, x, z2);
-        if (f.kind !== "captive") figures.push(figure(`${f.id} ${i}`, (n2) => createNpc(n2.nextId(), "villager", COMPANY_NAMES[f.kind] ?? "Somebody", null, p.x, p.z, f.yaw + Math.PI * (i + 0.5), w, { body: look4 })));
+        if (f.kind !== "captive") figures.push(figure(`${f.id} ${i}`, (n2) => createNpc(n2.nextId(), "villager", COMPANY_NAMES[f.kind] ?? "Somebody", null, p.x, p.z, f.yaw + Math.PI * (i + 0.5), w, { body: look5 })));
       });
       guardsOf(f).forEach((enemy3, i) => {
         const p = outOf2(f, i % 2 ? 3 : -3, 2.6 + i * 0.7);
@@ -108302,7 +108511,7 @@ function teleportPlayer(zone2, p, x, z2, yaw = p.move.yaw) {
 }
 
 // packages/server/src/world/reach.ts
-var STEP10 = 0.9;
+var STEP11 = 0.9;
 var MAX_CELLS = 5e3;
 var DIRS3 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 function canLeave(world2, id5, x, z2, r) {
@@ -108317,13 +108526,13 @@ function canLeave(world2, id5, x, z2, r) {
     let best = open6.length - 1;
     for (let k = Math.max(0, open6.length - 12); k < open6.length; k++) if (open6[k].left < open6[best].left) best = k;
     const { i, j: j8 } = open6.splice(best, 1)[0];
-    if (arrived(x + i * STEP10, z2 + j8 * STEP10)) return true;
+    if (arrived(x + i * STEP11, z2 + j8 * STEP11)) return true;
     for (const [di, dj] of DIRS3) {
       const ni = i + di, nj = j8 + dj, k = key13(ni, nj);
       if (seen2.has(k)) continue;
       seen2.add(k);
-      const nx = x + ni * STEP10, nz = z2 + nj * STEP10;
-      if (!isClear2(world2, nx, nz, r) || !isClear2(world2, nx - di * STEP10 / 2, nz - dj * STEP10 / 2, r)) continue;
+      const nx = x + ni * STEP11, nz = z2 + nj * STEP11;
+      if (!isClear2(world2, nx, nz, r) || !isClear2(world2, nx - di * STEP11 / 2, nz - dj * STEP11 / 2, r)) continue;
       open6.push({ i: ni, j: nj, left: heading(nx, nz) });
     }
   }
@@ -109017,7 +109226,7 @@ function belongingsFrom(rows5) {
 }
 var inOrder2 = (rows5, where) => rows5.filter((r) => r.location === where).sort((a, b2) => a.bag_pos - b2.bag_pos);
 var hasGaps = (rows5) => ["bag", "bank"].some((where) => inOrder2(rows5, where).some((r, i) => r.bag_pos !== i));
-var instance = ({ uid, base: base12, name: name3, slot, rarity: rarity2, ilvl, req, stats: stats2, look: look4, bind, bound, unique_id, made: made7 }) => ({
+var instance = ({ uid, base: base12, name: name3, slot, rarity: rarity2, ilvl, req, stats: stats2, look: look5, bind, bound, unique_id, made: made7 }) => ({
   uid,
   base: base12,
   name: name3,
@@ -109026,7 +109235,7 @@ var instance = ({ uid, base: base12, name: name3, slot, rarity: rarity2, ilvl, r
   ilvl,
   req,
   stats: stats2,
-  look: look4,
+  look: look5,
   bind,
   ...bound ? { bound } : {},
   ...unique_id ? { unique: unique_id } : {},
@@ -110290,13 +110499,13 @@ async function openPersistence(o) {
 function createKeyedLock() {
   const tails = /* @__PURE__ */ new Map();
   return (key13, work5) => {
-    const run2 = (tails.get(key13) ?? Promise.resolve()).then(work5);
-    const tail2 = run2.catch(() => {
+    const run3 = (tails.get(key13) ?? Promise.resolve()).then(work5);
+    const tail2 = run3.catch(() => {
     }).then(() => {
       if (tails.get(key13) === tail2) tails.delete(key13);
     });
     tails.set(key13, tail2);
-    return run2;
+    return run3;
   };
 }
 
@@ -110573,7 +110782,7 @@ function createSchedule(o) {
   const enabled = o.everyDays > 0, retryMs = o.retryMs ?? RETRY_MS2;
   let looking = false, failures = 0, notBefore = 0;
   const due = async () => (await o.lastDay() ?? 0) + o.everyDays;
-  const look4 = async () => {
+  const look5 = async () => {
     if (looking || Date.now() < notBefore) return;
     looking = true;
     try {
@@ -110588,7 +110797,7 @@ function createSchedule(o) {
       looking = false;
     }
   };
-  const timer = enabled ? setInterval(() => void look4(), o.lookEveryMs ?? LOOK_EVERY_MS).unref() : void 0;
+  const timer = enabled ? setInterval(() => void look5(), o.lookEveryMs ?? LOOK_EVERY_MS).unref() : void 0;
   return {
     async status() {
       if (!enabled) return { enabled, everyDays: 0, nextAtDay: null, nextAt: null };
@@ -111992,19 +112201,19 @@ function metaOfFixture(life, p, e) {
 var AGAIN_MS2 = 900;
 var MAX_COMPENSATION_MS2 = 150;
 var JUMPED_M = 0.25;
-function startHazards(life, run2, e, runs2) {
+function startHazards(life, run3, e, runs3) {
   const { zone: zone2 } = life;
-  for (const r of runs2) {
+  for (const r of runs3) {
     const def2 = life.def.hazards.find((h2) => h2.id === r.hazard), at12 = zone2.now + (r.delayMs ?? 0), start = at12 + r.warnMs, end2 = start + forPlayers(r.seconds, life.size) * 1e3;
-    const h = { id: zone2.nextId(), def: def2, by: { ...snapshotAttacker(e), crit: 0 }, run: run2, hit: /* @__PURE__ */ new Map(), ...pathOf(r, life.def.marks), start, end: end2 };
+    const h = { id: zone2.nextId(), def: def2, by: { ...snapshotAttacker(e), crit: 0 }, run: run3, hit: /* @__PURE__ */ new Map(), ...pathOf(r, life.def.marks), start, end: end2 };
     life.hazards.push(h);
     emitAt(zone2, { e: "haz", id: h.id, hazard: def2.id, x: h.x, z: h.z, yaw: h.yaw, x2: h.x2, z2: h.z2, yaw2: h.yaw2, at: round22(at12), start: round22(start), end: round22(end2) }, h.x, h.z);
   }
 }
-function dropHazards(life, run2) {
+function dropHazards(life, run3) {
   if (life.hazards.length === 0) return;
-  for (const h of life.hazards) if (h.run === run2) emitAt(life.zone, { e: "hazStop", id: h.id }, h.x, h.z);
-  life.hazards = life.hazards.filter((h) => h.run !== run2);
+  for (const h of life.hazards) if (h.run === run3) emitAt(life.zone, { e: "hazStop", id: h.id }, h.x, h.z);
+  life.hazards = life.hazards.filter((h) => h.run !== run3);
 }
 var pose = { x: 0, z: 0, yaw: 0, r: 0 };
 function runHazards(life) {
@@ -112060,20 +112269,20 @@ function turnWater(life, pool3, level4, seconds, alarm) {
 var WAIST_M = 0.8;
 var ALONE_EXTRA_MS = 700;
 var HOLD_MS = 700;
-function startFlood(life, run2, boss, act5) {
+function startFlood(life, run3, boss, act5) {
   const { now } = life.zone, def2 = ENEMY_ABILITIES[act5.abil], ms3 = def2.castMs + (life.size === 1 ? ALONE_EXTRA_MS : 0), strikesAt = now + ms3;
   forceCast(life, boss, def2, ms3);
   turnWater(life, act5.pool, act5.warn, ms3 / 1e3 * 0.82, [now, strikesAt]);
   const list17 = floods.get(life) ?? [];
-  list17.push({ act: act5, run: run2, attempt: run2.attempt, strikesAt, struck: false, backAt: strikesAt + HOLD_MS });
+  list17.push({ act: act5, run: run3, attempt: run3.attempt, strikesAt, struck: false, backAt: strikesAt + HOLD_MS });
   floods.set(life, list17);
   return true;
 }
-function calmWaters(life, run2) {
+function calmWaters(life, run3) {
   const list17 = floods.get(life);
   if (!list17) return;
-  for (const f of list17) if (f.run === run2) turnWater(life, f.act.pool, f.act.back, 2);
-  floods.set(life, list17.filter((f) => f.run !== run2));
+  for (const f of list17) if (f.run === run3) turnWater(life, f.act.pool, f.act.back, 2);
+  floods.set(life, list17.filter((f) => f.run !== run3));
 }
 function runWaters(life) {
   const { zone: zone2, def: def2 } = life;
@@ -112260,21 +112469,21 @@ function placePacks(life) {
 }
 function placePack(life, def2) {
   if (life.packs.has(def2.id)) return;
-  const run2 = { def: def2, alive: /* @__PURE__ */ new Set(), touched: false, size: 0 };
-  life.packs.set(def2.id, run2);
-  man(life, run2);
+  const run3 = { def: def2, alive: /* @__PURE__ */ new Set(), touched: false, size: 0 };
+  life.packs.set(def2.id, run3);
+  man(life, run3);
 }
-function man(life, run2) {
-  const { def: def2 } = run2, { zone: zone2 } = life;
-  for (const id5 of run2.alive) removeEntity(zone2, id5);
-  run2.alive.clear();
-  run2.size = life.size;
+function man(life, run3) {
+  const { def: def2 } = run3, { zone: zone2 } = life;
+  for (const id5 of run3.alive) removeEntity(zone2, id5);
+  run3.alive.clear();
+  run3.size = life.size;
   const path3 = def2.path?.map(([x, z2]) => ({ x, z: z2 }));
   membersFor(def2, life.size).forEach((m, i, all7) => {
     const { x, z: z2, yaw, aside: aside2 } = postOf(def2, i, all7);
     const e = makeFoe(life, m.enemy, m.level ?? ENEMIES18[m.enemy].level, x, z2, yaw, path3 ? 0 : def2.roam ?? 0, { pack: def2.id });
     if (path3) e.march = { path: path3, next: 1, aside: aside2, arrived: false, siege: `pack:${def2.id}`, patrol: true, gate: 0, yard: null, prowlAt: 0 };
-    run2.alive.add(e.id);
+    run3.alive.add(e.id);
   });
 }
 function remeasure(life) {
@@ -112286,10 +112495,10 @@ function remeasure(life) {
 }
 function catchUp(life) {
   const { zone: zone2 } = life, ground = groundOf(life.def.id), watched3 = new Set([...zone2.players.values()].map((p) => ground.roomAt(p.move.x, p.move.z)?.id));
-  for (const run2 of life.packs.values()) {
-    if (run2.touched || run2.size === life.size || watched3.has(run2.def.room)) continue;
-    if (run2.def.members.some((m) => (m.from ?? 1) <= run2.size !== (m.from ?? 1) <= life.size)) man(life, run2);
-    else run2.size = life.size;
+  for (const run3 of life.packs.values()) {
+    if (run3.touched || run3.size === life.size || watched3.has(run3.def.room)) continue;
+    if (run3.def.members.some((m) => (m.from ?? 1) <= run3.size !== (m.from ?? 1) <= life.size)) man(life, run3);
+    else run3.size = life.size;
   }
   for (const e of zone2.enemies.values()) if (e.post && e.state === "idle" && e.threat.entries.size === 0 && e.measuredFor !== life.size) measure3(life, e);
 }
@@ -112298,11 +112507,11 @@ function pullPack(life, e, playerId) {
     startBoss(life, life.bosses.get(e.post.boss));
     return;
   }
-  const run2 = e.post?.pack ? life.packs.get(e.post.pack) : void 0;
-  if (!run2) return;
-  run2.touched = true;
+  const run3 = e.post?.pack ? life.packs.get(e.post.pack) : void 0;
+  if (!run3) return;
+  run3.touched = true;
   let n2 = 0;
-  for (const id5 of [run2, ...(run2.def.linked ?? []).map((l) => life.packs.get(l))].flatMap((r) => {
+  for (const id5 of [run3, ...(run3.def.linked ?? []).map((l) => life.packs.get(l))].flatMap((r) => {
     if (!r) return [];
     r.touched = true;
     return [...r.alive];
@@ -112320,8 +112529,8 @@ function someoneDied(life, e, earners) {
     return;
   }
   if (post2.pack) {
-    const run2 = life.packs.get(post2.pack);
-    if (run2?.alive.delete(e.id) && run2.alive.size === 0) happen(life, `pack:${post2.pack}:down`);
+    const run3 = life.packs.get(post2.pack);
+    if (run3?.alive.delete(e.id) && run3.alive.size === 0) happen(life, `pack:${post2.pack}:down`);
     return;
   }
   const boss = post2.of ? life.bosses.get(post2.of) : void 0;
@@ -112354,102 +112563,102 @@ function callUp(life, by5, boss, enemy3, count3, marks3, idle2) {
 var SEAL_AFTER_MS = 5e3;
 function createBosses(life) {
   for (const def2 of life.def.bosses) {
-    const run2 = { def: def2, state: "up", entity: null, attempt: 0, phase: 0, again: [], adds: /* @__PURE__ */ new Set(), arena: new Set(def2.arena ?? [def2.room]), startedAt: 0, sealed: null, enraged: false, going: null, charging: false };
-    life.bosses.set(def2.id, run2);
-    if (!def2.waits) placeBoss(life, run2);
+    const run3 = { def: def2, state: "up", entity: null, attempt: 0, phase: 0, again: [], adds: /* @__PURE__ */ new Set(), arena: new Set(def2.arena ?? [def2.room]), startedAt: 0, sealed: null, enraged: false, going: null, charging: false };
+    life.bosses.set(def2.id, run3);
+    if (!def2.waits) placeBoss(life, run3);
   }
 }
-function placeBoss(life, run2) {
-  if (run2.entity !== null || run2.state === "down") return;
-  const { def: def2 } = run2;
-  run2.entity = makeFoe(life, def2.enemy, ENEMIES18[def2.enemy].level, def2.x, def2.z, def2.yaw, 0, { boss: def2.id }).id;
+function placeBoss(life, run3) {
+  if (run3.entity !== null || run3.state === "down") return;
+  const { def: def2 } = run3;
+  run3.entity = makeFoe(life, def2.enemy, ENEMIES18[def2.enemy].level, def2.x, def2.z, def2.yaw, 0, { boss: def2.id }).id;
 }
-var entityOf = (life, run2) => {
-  const e = run2.entity === null ? void 0 : life.zone.enemies.get(run2.entity);
+var entityOf = (life, run3) => {
+  const e = run3.entity === null ? void 0 : life.zone.enemies.get(run3.entity);
   return e && e.state !== "dead" ? e : null;
 };
-var fighters = (life, run2) => {
-  const e = entityOf(life, run2);
+var fighters = (life, run3) => {
+  const e = entityOf(life, run3);
   return e ? [...e.threat.entries.keys()].map((id5) => life.zone.players.get(id5)).filter((p) => !!p && p.state !== "dead") : [];
 };
-function startBoss(life, run2) {
-  if (run2.state !== "up") return;
-  run2.state = "fight";
-  run2.attempt++;
-  run2.phase = -1;
-  run2.startedAt = life.zone.now;
-  run2.enraged = false;
-  run2.charging = false;
+function startBoss(life, run3) {
+  if (run3.state !== "up") return;
+  run3.state = "fight";
+  run3.attempt++;
+  run3.phase = -1;
+  run3.startedAt = life.zone.now;
+  run3.enraged = false;
+  run3.charging = false;
   life.version++;
-  happen(life, `boss:${run2.def.id}:start`, run2);
+  happen(life, `boss:${run3.def.id}:start`, run3);
 }
-function clear3(life, run2) {
+function clear3(life, run3) {
   const { zone: zone2 } = life;
-  run2.attempt++;
-  run2.going = null;
-  run2.again = [];
-  for (const id5 of run2.adds) removeEntity(zone2, id5);
-  run2.adds.clear();
-  dropHazards(life, run2);
-  calmWaters(life, run2);
-  for (const g2 of run2.sealed ?? []) life.setGate(g2, true);
-  run2.sealed = null;
+  run3.attempt++;
+  run3.going = null;
+  run3.again = [];
+  for (const id5 of run3.adds) removeEntity(zone2, id5);
+  run3.adds.clear();
+  dropHazards(life, run3);
+  calmWaters(life, run3);
+  for (const g2 of run3.sealed ?? []) life.setGate(g2, true);
+  run3.sealed = null;
   life.version++;
 }
-function resetBoss(life, run2) {
-  if (run2.state !== "fight") return;
-  run2.state = "up";
-  clear3(life, run2);
-  const e = entityOf(life, run2);
-  if (e) e.def = ENEMIES18[run2.def.enemy];
-  happen(life, `boss:${run2.def.id}:reset`, run2);
+function resetBoss(life, run3) {
+  if (run3.state !== "fight") return;
+  run3.state = "up";
+  clear3(life, run3);
+  const e = entityOf(life, run3);
+  if (e) e.def = ENEMIES18[run3.def.enemy];
+  happen(life, `boss:${run3.def.id}:reset`, run3);
 }
-function bossDown(life, run2) {
-  if (run2.state === "down") return;
-  run2.state = "down";
-  clear3(life, run2);
-  if (run2.def.last) life.endedAt = life.zone.now;
-  happen(life, `boss:${run2.def.id}:down`, run2);
+function bossDown(life, run3) {
+  if (run3.state === "down") return;
+  run3.state = "down";
+  clear3(life, run3);
+  if (run3.def.last) life.endedAt = life.zone.now;
+  happen(life, `boss:${run3.def.id}:down`, run3);
 }
 function runBosses(life) {
-  for (const run2 of life.bosses.values()) {
-    if (run2.state !== "fight") continue;
-    const e = entityOf(life, run2);
-    if (e) fight(life, run2, e);
+  for (const run3 of life.bosses.values()) {
+    if (run3.state !== "fight") continue;
+    const e = entityOf(life, run3);
+    if (e) fight(life, run3, e);
   }
 }
-function fight(life, run2, e) {
-  const { zone: zone2 } = life, { def: def2 } = run2, { now } = zone2;
-  if (run2.sealed === null) seal(life, run2);
-  else if (def2.seals?.length && fighters(life, run2).some((p) => isInside2(run2, life, p))) e.ai.usefulAt = now;
+function fight(life, run3, e) {
+  const { zone: zone2 } = life, { def: def2 } = run3, { now } = zone2;
+  if (run3.sealed === null) seal(life, run3);
+  else if (def2.seals?.length && fighters(life, run3).some((p) => isInside2(run3, life, p))) e.ai.usefulAt = now;
   const share = e.hp / e.stats.maxHp;
-  let phase = Math.max(0, run2.phase);
+  let phase = Math.max(0, run3.phase);
   while (phase + 1 < def2.phases.length && share <= def2.phases[phase + 1].below) phase++;
-  if (phase !== run2.phase) {
-    run2.phase = phase;
+  if (phase !== run3.phase) {
+    run3.phase = phase;
     const p = def2.phases[phase];
     if (p.abilities || p.gapMs) e.def = { ...ENEMIES18[def2.enemy], ...p.abilities ? { abilities: [...p.abilities] } : {}, ...p.gapMs ? { abilityGapMs: p.gapMs } : {} };
-    run2.again = (p.every ?? []).map((x) => now + x.first);
-    if (p.enter) perform(life, p.enter, run2);
+    run3.again = (p.every ?? []).map((x) => now + x.first);
+    if (p.enter) perform(life, p.enter, run3);
   }
-  def2.phases[run2.phase].every?.forEach((x, i) => {
-    if (now < run2.again[i] || run2.going !== null) return;
-    run2.again[i] = now + forPlayers(x.ms, life.size);
-    perform(life, x.do, run2);
+  def2.phases[run3.phase].every?.forEach((x, i) => {
+    if (now < run3.again[i] || run3.going !== null) return;
+    run3.again[i] = now + forPlayers(x.ms, life.size);
+    perform(life, x.do, run3);
   });
-  if (!run2.enraged && now - run2.startedAt > forPlayers(def2.enrageMs, life.size)) {
-    run2.enraged = true;
+  if (!run3.enraged && now - run3.startedAt > forPlayers(def2.enrageMs, life.size)) {
+    run3.enraged = true;
     applyAura(zone2, e, "overdue", snapshotAttacker(e), now);
   }
-  if (def2.crash) crash(life, run2, e, def2.crash);
+  if (def2.crash) crash(life, run3, e, def2.crash);
 }
-function crash(life, run2, e, c2) {
+function crash(life, run3, e, c2) {
   if (e.casting?.def.id === c2.abil) {
-    run2.charging = true;
+    run3.charging = true;
     return;
   }
-  if (!run2.charging || e.move.dashT > 0) return;
-  run2.charging = false;
+  if (!run3.charging || e.move.dashT > 0) return;
+  run3.charging = false;
   if (!c2.at.some((m) => {
     const at12 = life.def.marks[m];
     return Math.hypot(at12.x - e.move.x, at12.z - e.move.z) - e.radius < c2.within;
@@ -112458,18 +112667,18 @@ function crash(life, run2, e, c2) {
   if (c2.say) emitAt(life.zone, { e: "say", id: e.id, text: c2.say }, e.move.x, e.move.z);
 }
 var COMPANY_M = 60;
-var isInside2 = (run2, life, who3) => run2.arena.has(groundOf(life.def.id).roomAt(who3.move.x, who3.move.z)?.id ?? "");
-function seal(life, run2) {
-  const { zone: zone2, def: def2 } = life, ground = groundOf(def2.id), gates3 = run2.def.seals ?? [];
-  const e = entityOf(life, run2), fight2 = fighters(life, run2), out6 = [...zone2.players.values()].filter((p) => p.state !== "dead" && !isInside2(run2, life, p) && (fight2.includes(p) || Math.hypot(p.move.x - e.home.x, p.move.z - e.home.z) < COMPANY_M));
-  if (out6.length > 0 && zone2.now - run2.startedAt < SEAL_AFTER_MS) return;
+var isInside2 = (run3, life, who3) => run3.arena.has(groundOf(life.def.id).roomAt(who3.move.x, who3.move.z)?.id ?? "");
+function seal(life, run3) {
+  const { zone: zone2, def: def2 } = life, ground = groundOf(def2.id), gates3 = run3.def.seals ?? [];
+  const e = entityOf(life, run3), fight2 = fighters(life, run3), out6 = [...zone2.players.values()].filter((p) => p.state !== "dead" && !isInside2(run3, life, p) && (fight2.includes(p) || Math.hypot(p.move.x - e.home.x, p.move.z - e.home.z) < COMPANY_M));
+  if (out6.length > 0 && zone2.now - run3.startedAt < SEAL_AFTER_MS) return;
   if (out6.length > 0) {
     for (const p of out6) {
       const g2 = gates3.map((id5) => def2.gates.find((x) => x.id === id5)).sort((a, b2) => Math.hypot(a.x - p.move.x, a.z - p.move.z) - Math.hypot(b2.x - p.move.x, b2.z - p.move.z))[0], dx = e.home.x - (g2?.x ?? p.move.x), dz = e.home.z - (g2?.z ?? p.move.z), d = Math.hypot(dx, dz) || 1;
       let at12 = { x: e.home.x, z: e.home.z };
       for (let s = 2; s < d; s += 1) {
         const x = (g2?.x ?? p.move.x) + dx / d * s, z2 = (g2?.z ?? p.move.z) + dz / d * s;
-        if (run2.arena.has(ground.roomAt(x, z2)?.id ?? "")) {
+        if (run3.arena.has(ground.roomAt(x, z2)?.id ?? "")) {
           at12 = { x: x + dx / d * 1.2, z: z2 + dz / d * 1.2 };
           break;
         }
@@ -112477,15 +112686,15 @@ function seal(life, run2) {
       teleportPlayer(zone2, p, at12.x, at12.z, Math.atan2(dx, dz));
     }
   }
-  if (!isInside2(run2, life, e)) return;
-  run2.sealed = gates3.filter((g2) => life.open.has(g2));
-  for (const g2 of run2.sealed) life.setGate(g2, false);
+  if (!isInside2(run3, life, e)) return;
+  run3.sealed = gates3.filter((g2) => life.open.has(g2));
+  for (const g2 of run3.sealed) life.setGate(g2, false);
 }
 function commandBoss(life, e) {
-  const run2 = life.bosses.get(e.post.boss), { going: going3 } = run2, { zone: zone2 } = life;
+  const run3 = life.bosses.get(e.post.boss), { going: going3 } = run3, { zone: zone2 } = life;
   if (!going3) return false;
-  if (run2.state !== "fight" || zone2.now >= going3.until || fighters(life, run2).length === 0) {
-    run2.going = null;
+  if (run3.state !== "fight" || zone2.now >= going3.until || fighters(life, run3).length === 0) {
+    run3.going = null;
     e.ai.usefulAt = zone2.now;
     return false;
   }
@@ -112660,11 +112869,11 @@ function clearBefore(life, at12) {
   const ground = groundOf(life.def.id), start = life.def.checkpoints[0], within8 = () => wayLength(navField(buildNav(life.zone.collision, ground.inside, 0.5, true), at12.x, at12.z, 600), start.x, start.z) < Infinity;
   for (const b2 of life.def.bosses.filter((x) => !x.optional && !x.last)) {
     if (within8()) break;
-    const run2 = life.bosses.get(b2.id), e = run2.entity === null ? void 0 : life.zone.enemies.get(run2.entity);
-    run2.state = "down";
+    const run3 = life.bosses.get(b2.id), e = run3.entity === null ? void 0 : life.zone.enemies.get(run3.entity);
+    run3.state = "down";
     if (e) {
       removeEntity(life.zone, e.id);
-      run2.entity = null;
+      run3.entity = null;
     }
     happen(life, `boss:${b2.id}:down`);
     runPending(life);
@@ -113685,7 +113894,7 @@ function openWay(zone2, ax, az, bx, bz) {
     if (!isClear2(zone2.collision, x, z2, 0.7) || (zone2.collision.water?.(x, z2)?.depth ?? 0) > 0.3 || Math.abs(y - was) > 1.1) return false;
     was = y;
   }
-  return true;
+  return getsUp(zone2.scramble, ax, az, bx, bz, 0.85) && getsUp(zone2.scramble, bx, bz, ax, az, 0.85);
 }
 var unseen = (zone2, x, z2) => [...zone2.players.values()].every((p) => Math.hypot(p.move.x - x, p.move.z - z2) > OUT_OF_SIGHT_M || lineOfSightBlocked(zone2.collision, p.move.x, p.move.z, x, z2));
 function spotFor(zone2, p, others) {
@@ -113706,12 +113915,12 @@ var metres = (w) => {
   for (let i = w.i; i + w.dir >= 0 && i + w.dir < w.points.length && m < ROOM_M2; i += w.dir) m += Math.hypot(w.points[i + w.dir].x - w.points[i].x, w.points[i + w.dir].z - w.points[i].z);
   return m;
 };
-var along3 = (road3, i) => {
+var along4 = (road3, i) => {
   const a = road3[Math.max(0, i - 1)], b2 = road3[Math.min(road3.length - 1, i + 1)], l = Math.hypot(b2.x - a.x, b2.z - a.z) || 1;
   return { x: (b2.x - a.x) / l, z: (b2.z - a.z) / l };
 };
 var beside4 = (road3, i, aside2) => {
-  const p = road3[i], d = along3(road3, i);
+  const p = road3[i], d = along4(road3, i);
   return { x: p.x + d.z * aside2, z: p.z - d.x * aside2 };
 };
 function spotOn(zone2, road3, i, want, half = 2.5, hand = 1) {
@@ -113721,7 +113930,7 @@ function spotOn(zone2, road3, i, want, half = 2.5, hand = 1) {
   for (const m of ASIDES_M) for (const s of [hand, -hand]) {
     const aside2 = s * (half + m), p = beside4(road3, i, aside2), y = zone2.collision.height(o.x, o.z);
     if (!isClear2(zone2.collision, p.x, p.z, 2) || Math.abs(zone2.collision.height(p.x, p.z) - y) > 2.2 || [-3, 3].some((m2) => {
-      const d = along3(road3, i);
+      const d = along4(road3, i);
       return !open6(p.x + d.x * m2, p.z + d.z * m2);
     })) continue;
     return { points: road3, i, dir, half, aside: aside2, open: open6, x: p.x, z: p.z, yaw: Math.atan2(to2.x - o.x, to2.z - o.z), land: land3, level: levelAt2(zone2, o.x, o.z) };
@@ -113791,8 +114000,8 @@ function foe2(zone2, h, id5, x, z2, yaw) {
   h.foes.push(e.id);
   return e;
 }
-function send6(e, path3, run2, aside2 = 0) {
-  e.march = { path: [{ x: e.move.x, z: e.move.z }, ...path3], next: 1, aside: aside2, arrived: path3.length === 0, siege: "wayside", patrol: false, run: run2, gate: 0, yard: null, prowlAt: 0 };
+function send6(e, path3, run3, aside2 = 0) {
+  e.march = { path: [{ x: e.move.x, z: e.move.z }, ...path3], next: 1, aside: aside2, arrived: path3.length === 0, siege: "wayside", patrol: false, run: run3, gate: 0, yard: null, prowlAt: 0 };
 }
 function onward(zone2, foes2) {
   const m = foes2[0]?.march, end2 = m?.path.at(-1), before3 = m?.path.at(-2);
@@ -113826,12 +114035,12 @@ function onward(zone2, foes2) {
     e.state = "idle";
   }
 }
-function goAway(zone2, e, h, run2) {
+function goAway(zone2, e, h, run3) {
   if (engaged(e)) return;
   e.mild = true;
   e.state = "idle";
   const dx = e.move.x - h.at.x, dz = e.move.z - h.at.z, a = Math.hypot(dx, dz) > 0.5 ? Math.atan2(dx, dz) : h.spot.yaw + 1.5, to2 = openAir(zone2, e.move.x + Math.sin(a) * 75, e.move.z + Math.cos(a) * 75, 0.8);
-  send6(e, [to2], run2);
+  send6(e, [to2], run3);
 }
 function goOn(zone2, h, e, pace, way3 = h.way) {
   const i = h.next.get(e.id) ?? 1, to2 = way3[i];
@@ -114057,13 +114266,13 @@ var GREET_MS = 3800;
 var WAITS_MS2 = 15e4;
 var QUIET = {
   begin(zone2, h) {
-    const { folk, beasts: b2, prop: prop2 } = h.def, face = (e) => {
+    const { folk, beasts: b2, prop: prop2 } = h.def, face2 = (e) => {
       e.move.yaw = Math.atan2(h.spot.x - e.move.x, h.spot.z - e.move.z);
     };
     if (prop2) h.prop = person2(zone2, h, prop2.body, prop2.name, prop2.dx, prop2.dz).id;
     for (const c2 of folk) {
       const e = person2(zone2, h, c2.body, c2.name, ...c2.at ?? [0, 0]);
-      face(e);
+      face2(e);
       e.doing = c2.doing ?? "talk";
       h.folk.push(e.id);
     }
@@ -114191,12 +114400,12 @@ function startWayside(zone2, def2, spot5) {
 function runWayside(zone2) {
   if (zone2.tick % TICKS !== 0 || !zone2.vale && !zone2.realm) return;
   const b2 = bookOf3(zone2);
-  if (zone2.tick % LOOK_TICKS === 18) for (const p of zone2.players.values()) look3(zone2, b2, p);
+  if (zone2.tick % LOOK_TICKS === 18) for (const p of zone2.players.values()) look4(zone2, b2, p);
   if (b2.on.length === 0) return;
   for (const h of b2.on) step5(zone2, b2, h);
   b2.on = b2.on.filter((h) => h.since >= 0);
 }
-function look3(zone2, b2, p) {
+function look4(zone2, b2, p) {
   const due = b2.due.get(p);
   if (due === void 0) {
     b2.due.set(p, zone2.now + FIRST_MS2 + zone2.rng() * FIRST_MORE_MS);
@@ -114697,7 +114906,7 @@ function reward(zone2, p, n2) {
 // packages/server/src/world/vale/pip.ts
 var HOME5 = VALE_PEOPLE.pip;
 var GATE4 = { x: TOWN.x - 41.5, z: TOWN.z + 1.8 };
-var RUNS5 = 7.2;
+var RUNS6 = 7.2;
 var WALKS2 = 2.6;
 var SEES_M3 = 46;
 var BESIDE_M5 = 1.9;
@@ -114732,7 +114941,7 @@ function runPip(zone2) {
     e.doing = null;
   };
   for (const p2 of zone2.players.values()) if (s.seenOff.get(p2.name) === "near" && from3(p2, TOWN.x, TOWN.z) > FAR_M6) s.seenOff.set(p2.name, "far");
-  const p = [...zone2.players.values()].find((o) => o.name === s.who), look4 = (at12) => {
+  const p = [...zone2.players.values()].find((o) => o.name === s.who), look5 = (at12) => {
     e.move.yaw = Math.atan2(at12.x - e.move.x, at12.z - e.move.z);
   };
   switch (s.mode) {
@@ -114767,10 +114976,10 @@ function runPip(zone2) {
         return;
       }
       const side2 = Math.sign((e.move.x - p.move.x) * Math.cos(p.move.yaw) - (e.move.z - p.move.z) * Math.sin(p.move.yaw)) || 1, to2 = { x: p.move.x + Math.cos(p.move.yaw) * side2 * BESIDE_M5 + Math.sin(p.move.yaw) * 0.9, z: p.move.z - Math.sin(p.move.yaw) * side2 * BESIDE_M5 + Math.cos(p.move.yaw) * 0.9 }, off = Math.hypot(to2.x - e.move.x, to2.z - e.move.z);
-      if (off > 0.7) stepTo2(zone2, e, to2, off > 2.2 ? RUNS5 : Math.max(WALKS2, Math.min(RUNS5, p.spd)));
+      if (off > 0.7) stepTo2(zone2, e, to2, off > 2.2 ? RUNS6 : Math.max(WALKS2, Math.min(RUNS6, p.spd)));
       else {
         e.spd = 0;
-        look4(p.move);
+        look5(p.move);
       }
       if (d > 7) return;
       if (s.mode === "beside") {
@@ -114780,9 +114989,9 @@ function runPip(zone2) {
       return;
     }
     case "gate": {
-      const there = stepTo2(zone2, e, GATE4, RUNS5);
+      const there = stepTo2(zone2, e, GATE4, RUNS6);
       if (!there) return;
-      if (p) look4(p.move);
+      if (p) look5(p.move);
       if (speak3(AT_THE_GATE2) && zone2.now - s.at > 16e3) go("goes");
       return;
     }
@@ -115057,7 +115266,7 @@ function begin3(zone2, p) {
   }
   return null;
 }
-function run(zone2, e, x, z2, pace) {
+function run2(zone2, e, x, z2, pace) {
   const { ai, move } = e, dir = steerToward(zone2.collision, move.x, move.z, x, z2, girth2(zone2, e), ai.side, nearbySafe(zone2, move.x, move.z));
   ai.side = dir.side;
   ai.wishX = dir.x;
@@ -115088,7 +115297,7 @@ var huntState = {
     }
     const d = apart3(e, prey2), reach = BITE_M + prey2.radius;
     if (d > reach) {
-      run(zone2, e, prey2.move.x, prey2.move.z, h.escapes && d < 6 ? 0.8 : 1);
+      run2(zone2, e, prey2.move.x, prey2.move.z, h.escapes && d < 6 ? 0.8 : 1);
       return null;
     }
     stopMoving(e.ai);
@@ -115136,7 +115345,7 @@ var fleeState = {
     }
     const a = Math.atan2(ax, az);
     for (const off of WAYS_OUT) {
-      run(zone2, e, e.move.x + Math.sin(a + off) * 8, e.move.z + Math.cos(a + off) * 8, h.escapes ? 1 : PREY_PACE);
+      run2(zone2, e, e.move.x + Math.sin(a + off) * 8, e.move.z + Math.cos(a + off) * 8, h.escapes ? 1 : PREY_PACE);
       if (e.ai.wishPace > 0) break;
     }
     return null;
@@ -115461,11 +115670,155 @@ function recover(e) {
   e.guardDamage = 0;
 }
 
+// packages/server/src/sim/ai/wayRound.ts
+var PUZZLED_MS = 800;
+var AGAIN_MS4 = 700;
+var NO_WAY_MS = 4e3;
+var CELL10 = 0.5;
+var FAR6 = 12;
+var MOST6 = 700;
+var HILL_CELL = 1;
+var HILL_MOST = 1500;
+var ROUND_MS = 9e3;
+var HELD_MS = 700;
+var EASE3 = 0.9;
+var SPARE = 0.12;
+var SHOULDER3 = 0.72;
+var thoughts = /* @__PURE__ */ new WeakMap();
+var searched = /* @__PURE__ */ new WeakMap();
+var side = Math.ceil(FAR6 / CELL10) * 2 + 1;
+var mid2 = (side - 1) / 2;
+var cost2 = new Float32Array(side * side);
+var from4 = new Int32Array(side * side);
+var free2 = new Int8Array(side * side);
+function walkable3(zone2, land3, a, b2, r) {
+  const d = Math.hypot(b2.x - a.x, b2.z - a.z), n2 = Math.ceil(d / 0.35);
+  for (let i = 1; i <= n2; i++) if (!isClear2(zone2.collision, a.x + (b2.x - a.x) * i / n2, a.z + (b2.z - a.z) * i / n2, r)) return false;
+  return getsUp(land3, a.x, a.z, b2.x, b2.z, EASE3);
+}
+function wayRound(zone2, at12, to2, r, reach, land3 = zone2.scramble, cell2 = CELL10, most3 = MOST6) {
+  cost2.fill(Infinity);
+  free2.fill(0);
+  const x = (i) => at12.x + (i % side - mid2) * cell2, z2 = (i) => at12.z + (Math.floor(i / side) - mid2) * cell2;
+  const start = mid2 * side + mid2, open6 = [{ i: start, f: 0 }];
+  cost2[start] = 0;
+  from4[start] = -1;
+  free2[start] = 1;
+  let end2 = -1;
+  for (let tried = 0; open6.length && tried < most3; tried++) {
+    const { i } = open6.pop(), c2 = cost2[i], cx = i % side, cz = Math.floor(i / side);
+    if (free2[i] === 2) continue;
+    free2[i] = 2;
+    if (Math.hypot(x(i) - to2.x, z2(i) - to2.z) <= reach) {
+      end2 = i;
+      break;
+    }
+    for (let k = 0; k < 9; k++) {
+      const dx = k % 3 - 1, dz = Math.floor(k / 3) - 1, nx = cx + dx, nz = cz + dz;
+      if (dx === 0 && dz === 0 || nx < 0 || nz < 0 || nx >= side || nz >= side) continue;
+      const j8 = nz * side + nx, g2 = c2 + (dx && dz ? 1.41 : 1);
+      if (free2[j8] === 2 || free2[j8] === -1 || g2 >= cost2[j8]) continue;
+      if (free2[j8] === 0) {
+        if (!isClear2(zone2.collision, x(j8), z2(j8), r)) {
+          free2[j8] = -1;
+          continue;
+        }
+        free2[j8] = 1;
+      }
+      if (!getsUp(land3, x(i), z2(i), x(j8), z2(j8), EASE3)) continue;
+      cost2[j8] = g2;
+      from4[j8] = i;
+      const f = g2 + Math.hypot(x(j8) - to2.x, z2(j8) - to2.z) / cell2 * 1.1;
+      let lo = 0, hi = open6.length;
+      while (lo < hi) {
+        const m = lo + hi >> 1;
+        if (open6[m].f > f) lo = m + 1;
+        else hi = m;
+      }
+      open6.splice(lo, 0, { i: j8, f });
+    }
+  }
+  if (end2 < 0) return null;
+  const all7 = [];
+  for (let i = end2; i !== -1; i = from4[i]) all7.unshift({ x: x(i), z: z2(i) });
+  const way3 = [];
+  for (let i = 0; i < all7.length - 1; ) {
+    let j8 = all7.length - 1;
+    while (j8 > i + 1 && !walkable3(zone2, land3, all7[i], all7[j8], r)) j8--;
+    way3.push(all7[j8]);
+    i = j8;
+  }
+  return way3;
+}
+var atWallsEnd = (zone2, e) => {
+  const t3 = thoughts.get(e);
+  return t3 !== void 0 && t3.none && zone2.now - t3.seenAt < 1e3;
+};
+function roundabout(zone2, e, foe3) {
+  if (zone2.dungeon || isUnder(e.move.x) || isUnder(foe3.move.x) || inTown(zone2, foe3.move.x, foe3.move.z)) return null;
+  const d = Math.hypot(foe3.move.x - e.move.x, foe3.move.z - e.move.z);
+  let t3 = thoughts.get(e);
+  if (!t3 || zone2.now - t3.seenAt > 400) thoughts.set(e, t3 = { best: d, bestAt: zone2.now, seenAt: zone2.now, foe: { x: foe3.move.x, z: foe3.move.z }, way: [], next: 0, tight: false, patient: false, none: false, goesAt: zone2.now });
+  t3.seenAt = zone2.now;
+  const moved3 = Math.hypot(foe3.move.x - t3.foe.x, foe3.move.z - t3.foe.z) > 2;
+  if (d < t3.best - 0.2 || moved3 && !t3.way.length) {
+    t3.best = d;
+    t3.bestAt = zone2.now;
+    t3.foe = { x: foe3.move.x, z: foe3.move.z };
+    if (t3.none && moved3 && walkable3(zone2, terrain(zone2, e), e.move, foe3.move, girth2(zone2, e))) t3.none = false;
+    if (!t3.way.length) return null;
+  }
+  while (t3.way[0] && Math.hypot(t3.way[0].x - e.move.x, t3.way[0].z - e.move.z) < 0.45) t3.way.shift();
+  if (!t3.way.length || e.spd > 0.6) t3.goesAt = zone2.now;
+  else if (zone2.now - t3.goesAt > HELD_MS) {
+    t3.way = [];
+    t3.none = true;
+    t3.next = zone2.now + NO_WAY_MS;
+    e.ai.usefulAt = Math.min(e.ai.usefulAt, zone2.now);
+    return null;
+  }
+  if (t3.way.length && !moved3) return t3.way[0];
+  const puzzled = zone2.now - t3.bestAt > PUZZLED_MS || t3.way.length > 0;
+  if (!puzzled || zone2.now < t3.next || searched.get(zone2) === zone2.now) return t3.way[0] ?? null;
+  searched.set(zone2, zone2.now);
+  t3.foe = { x: foe3.move.x, z: foe3.move.z };
+  t3.best = d;
+  t3.bestAt = zone2.now;
+  t3.way = [];
+  const g2 = girth2(zone2, e), land3 = terrain(zone2, e);
+  if (walkable3(zone2, land3, e.move, foe3.move, g2 + SPARE)) {
+    t3.next = zone2.now + AGAIN_MS4;
+    t3.none = false;
+    return null;
+  }
+  const near23 = Math.max(1.1, Math.min(2.2, e.def.preferredRange)), hill = !getsUp(land3, e.move.x, e.move.z, foe3.move.x, foe3.move.z);
+  const way3 = wayRound(zone2, e.move, foe3.move, t3.tight ? g2 * SHOULDER3 : g2 + SPARE, near23, land3) ?? (hill && t3.tight ? wayRound(zone2, e.move, foe3.move, g2 * SHOULDER3, near23, land3, HILL_CELL, HILL_MOST) : null);
+  t3.next = zone2.now + (way3 ? AGAIN_MS4 : t3.tight ? NO_WAY_MS : 0);
+  t3.none = !way3 && hill && t3.tight;
+  t3.tight = !way3 && !t3.tight;
+  if (!way3) {
+    if (t3.tight) t3.bestAt = zone2.now - PUZZLED_MS - 1;
+    return null;
+  }
+  if (!t3.patient) {
+    t3.patient = true;
+    let long2 = 0, was = e.move;
+    for (const q of way3) {
+      long2 += Math.hypot(q.x - was.x, q.z - was.z);
+      was = q;
+    }
+    e.ai.usefulAt = zone2.now + Math.min(ROUND_MS, long2 / Math.max(1, getMoveSpeed(e)) * 1e3);
+  }
+  t3.way = way3;
+  return t3.way[0] ?? null;
+}
+
 // packages/server/src/sim/ai/senses.ts
 var MELEE_REACH = 3.5;
 var LOOK_EVERY_TICKS5 = 3;
 var GIVE_UP_MS = 6e3;
 var GIVE_UP_AT_TOWN_MS = 2e3;
+var GIVE_UP_AT_WALL_MS = 1500;
 var NOBODY_NEAR_M = 12;
 var near19 = [];
 var PLUNDER_AGGRO_M = 12;
@@ -115514,7 +115867,7 @@ function currentFoe(zone2, e) {
     if (out6 > hard2 || out6 > soft && zone2.now - Math.max(e.ai.provokedAt, e.ai.usefulAt) > LOSES_INTEREST_MS) return null;
   }
   const foe3 = zone2.players.get(id5);
-  const patience = inTown(zone2, foe3.move.x, foe3.move.z) ? GIVE_UP_AT_TOWN_MS : GIVE_UP_MS;
+  const patience = inTown(zone2, foe3.move.x, foe3.move.z) ? GIVE_UP_AT_TOWN_MS : atWallsEnd(zone2, e) ? GIVE_UP_AT_WALL_MS : GIVE_UP_MS;
   if (e.summoner === null && zone2.now - e.ai.usefulAt > patience) return null;
   if (e.target !== id5) {
     e.target = id5;
@@ -115588,122 +115941,6 @@ var breakState = {
   }
 };
 
-// packages/server/src/sim/ai/wayRound.ts
-var PUZZLED_MS = 800;
-var AGAIN_MS4 = 700;
-var NO_WAY_MS = 4e3;
-var CELL10 = 0.5;
-var FAR6 = 12;
-var MOST6 = 700;
-var SPARE = 0.12;
-var SHOULDER3 = 0.72;
-var thoughts = /* @__PURE__ */ new WeakMap();
-var searched = /* @__PURE__ */ new WeakMap();
-var side = Math.ceil(FAR6 / CELL10) * 2 + 1;
-var mid2 = (side - 1) / 2;
-var cost2 = new Float32Array(side * side);
-var from4 = new Int32Array(side * side);
-var free2 = new Int8Array(side * side);
-function walkable3(zone2, a, b2, r) {
-  const d = Math.hypot(b2.x - a.x, b2.z - a.z), n2 = Math.ceil(d / 0.35);
-  for (let i = 1; i <= n2; i++) if (!isClear2(zone2.collision, a.x + (b2.x - a.x) * i / n2, a.z + (b2.z - a.z) * i / n2, r)) return false;
-  return true;
-}
-function wayRound(zone2, at12, to2, r, reach) {
-  cost2.fill(Infinity);
-  free2.fill(0);
-  const x = (i) => at12.x + (i % side - mid2) * CELL10, z2 = (i) => at12.z + (Math.floor(i / side) - mid2) * CELL10;
-  const start = mid2 * side + mid2, open6 = [{ i: start, f: 0 }];
-  cost2[start] = 0;
-  from4[start] = -1;
-  free2[start] = 1;
-  let end2 = -1;
-  for (let tried = 0; open6.length && tried < MOST6; tried++) {
-    const { i } = open6.pop(), c2 = cost2[i], cx = i % side, cz = Math.floor(i / side);
-    if (free2[i] === 2) continue;
-    free2[i] = 2;
-    if (Math.hypot(x(i) - to2.x, z2(i) - to2.z) <= reach) {
-      end2 = i;
-      break;
-    }
-    for (let k = 0; k < 9; k++) {
-      const dx = k % 3 - 1, dz = Math.floor(k / 3) - 1, nx = cx + dx, nz = cz + dz;
-      if (dx === 0 && dz === 0 || nx < 0 || nz < 0 || nx >= side || nz >= side) continue;
-      const j8 = nz * side + nx, g2 = c2 + (dx && dz ? 1.41 : 1);
-      if (free2[j8] === 2 || free2[j8] === -1 || g2 >= cost2[j8]) continue;
-      if (free2[j8] === 0) {
-        if (!isClear2(zone2.collision, x(j8), z2(j8), r)) {
-          free2[j8] = -1;
-          continue;
-        }
-        free2[j8] = 1;
-      }
-      cost2[j8] = g2;
-      from4[j8] = i;
-      const f = g2 + Math.hypot(x(j8) - to2.x, z2(j8) - to2.z) / CELL10 * 1.1;
-      let lo = 0, hi = open6.length;
-      while (lo < hi) {
-        const m = lo + hi >> 1;
-        if (open6[m].f > f) lo = m + 1;
-        else hi = m;
-      }
-      open6.splice(lo, 0, { i: j8, f });
-    }
-  }
-  if (end2 < 0) return null;
-  const all7 = [];
-  for (let i = end2; i !== -1; i = from4[i]) all7.unshift({ x: x(i), z: z2(i) });
-  const way3 = [];
-  for (let i = 0; i < all7.length - 1; ) {
-    let j8 = all7.length - 1;
-    while (j8 > i + 1 && !walkable3(zone2, all7[i], all7[j8], r)) j8--;
-    way3.push(all7[j8]);
-    i = j8;
-  }
-  return way3;
-}
-function roundabout(zone2, e, foe3) {
-  if (zone2.dungeon || isUnder(e.move.x) || isUnder(foe3.move.x) || inTown(zone2, foe3.move.x, foe3.move.z)) return null;
-  const d = Math.hypot(foe3.move.x - e.move.x, foe3.move.z - e.move.z);
-  let t3 = thoughts.get(e);
-  if (!t3 || zone2.now - t3.seenAt > 400) thoughts.set(e, t3 = { best: d, bestAt: zone2.now, seenAt: zone2.now, foe: { x: foe3.move.x, z: foe3.move.z }, way: [], next: 0, tight: false, patient: false });
-  t3.seenAt = zone2.now;
-  const moved3 = Math.hypot(foe3.move.x - t3.foe.x, foe3.move.z - t3.foe.z) > 2;
-  if (d < t3.best - 0.2 || moved3 && !t3.way.length) {
-    t3.best = d;
-    t3.bestAt = zone2.now;
-    t3.foe = { x: foe3.move.x, z: foe3.move.z };
-    if (!t3.way.length) return null;
-  }
-  while (t3.way[0] && Math.hypot(t3.way[0].x - e.move.x, t3.way[0].z - e.move.z) < 0.45) t3.way.shift();
-  if (t3.way.length && !moved3) return t3.way[0];
-  const puzzled = zone2.now - t3.bestAt > PUZZLED_MS || t3.way.length > 0;
-  if (!puzzled || zone2.now < t3.next || searched.get(zone2) === zone2.now) return t3.way[0] ?? null;
-  searched.set(zone2, zone2.now);
-  t3.foe = { x: foe3.move.x, z: foe3.move.z };
-  t3.best = d;
-  t3.bestAt = zone2.now;
-  t3.way = [];
-  const g2 = girth2(zone2, e);
-  if (walkable3(zone2, e.move, foe3.move, g2 + SPARE)) {
-    t3.next = zone2.now + AGAIN_MS4;
-    return null;
-  }
-  const way3 = wayRound(zone2, e.move, foe3.move, t3.tight ? g2 * SHOULDER3 : g2 + SPARE, Math.max(1.1, Math.min(2.2, e.def.preferredRange)));
-  t3.next = zone2.now + (way3 ? AGAIN_MS4 : t3.tight ? NO_WAY_MS : 0);
-  t3.tight = !way3 && !t3.tight;
-  if (!way3) {
-    if (t3.tight) t3.bestAt = zone2.now - PUZZLED_MS - 1;
-    return null;
-  }
-  if (!t3.patient) {
-    t3.patient = true;
-    e.ai.usefulAt = zone2.now;
-  }
-  t3.way = way3;
-  return t3.way[0] ?? null;
-}
-
 // packages/server/src/sim/ai/fight.ts
 var RANGED_FROM = 6;
 var STOP_SLACK = 0.25;
@@ -115749,6 +115986,15 @@ function walkTo(zone2, e, x, z2, pace) {
   ai.wishX = dir.x;
   ai.wishZ = dir.z;
   ai.wishPace = dir.x === 0 && dir.z === 0 ? 0 : pace;
+  if (pace < 1 && !zone2.dungeon && ai.wishPace > 0 && overEdge(zone2, e, dir.x, dir.z)) {
+    stopMoving(ai);
+    ai.drift = -ai.drift;
+  }
+}
+var EDGE_M2 = [0.5, 1];
+function overEdge(zone2, e, dx, dz) {
+  const land3 = terrain(zone2, e), { x, y, z: z2 } = e.move;
+  return EDGE_M2.some((m) => land3.height(x + dx * m, z2 + dz * m) < y - 0.2 && isWall(land3, x + dx * m, z2 + dz * m));
 }
 var alertState = {
   enter(zone2, e) {
@@ -115774,7 +116020,7 @@ var alertState = {
 function noteProgress(zone2, e, foe3) {
   const { ai } = e;
   const d = distance(e, foe3);
-  const kited = foe3.spd > 1 && e.spd > 1;
+  const kited = foe3.spd > 1 && e.spd > 1 && !atWallsEnd(zone2, e);
   if (!kited && d > ai.bestDist - 0.1) return;
   ai.bestDist = d;
   ai.usefulAt = zone2.now;
@@ -115938,6 +116184,8 @@ function pickGoal(zone2, e) {
     const x = e.home.x + (herd?.x ?? 0) + Math.sin(a) * d, z2 = e.home.z + (herd?.z ?? 0) + Math.cos(a) * d;
     if (Math.hypot(x - e.move.x, z2 - e.move.z) < minTravel) continue;
     if (!isClear2(zone2.collision, x, z2, e.radius + 0.15, safe)) continue;
+    const land3 = terrain(zone2, e);
+    if (!getsUp(land3, e.move.x, e.move.z, x, z2) || !getsUp(land3, x, z2, e.move.x, e.move.z)) continue;
     e.ai.goalX = x;
     e.ai.goalZ = z2;
     return true;
@@ -115978,10 +116226,10 @@ var STAY_AWAKE_MS = 1e3;
 var WAKE_RADIUS = AOI_LEAVE + 8;
 var near21 = [];
 var LIVELY_M = 52;
-var ROUND_MS = WAKE_EVERY_TICKS * 50 + 25;
+var ROUND_MS2 = WAKE_EVERY_TICKS * 50 + 25;
 function farOff(zone2, e, p) {
   const d = Math.hypot(trueDx(p.move.x, e.move.x), e.move.z - p.move.z);
-  if (d < e.nearest || zone2.now - e.nearestAt > ROUND_MS) {
+  if (d < e.nearest || zone2.now - e.nearestAt > ROUND_MS2) {
     e.nearest = d;
     e.nearestAt = zone2.now;
   }
@@ -116166,7 +116414,7 @@ function moveEnemy(zone2, e) {
   cmd2.mx = speed > 0 ? vx / speed : 0;
   cmd2.mz = speed > 0 ? vz / speed : 0;
   cmd2.yaw = move.yaw;
-  for (let i = 0; i < COMMANDS_PER_TICK; i++) stepMovement(move, cmd2, speed, walks2(zone2, move.x), girth2(zone2, e));
+  for (let i = 0; i < COMMANDS_PER_TICK; i++) stepMovement(move, cmd2, speed, terrain(zone2, e), girth2(zone2, e));
   keepOutOfSpawn(zone2, e);
   e.spd = Math.hypot(trueDx(x0, move.x), move.z - z0) / DT3;
 }
@@ -116353,7 +116601,7 @@ function govern(w, p, act5) {
   }
 }
 function claim2(w, p, t3) {
-  const { s } = t3, id5 = idOf(p), runs2 = runsWhich(w, id5), r = canClaim(s, { id: id5, standing: t3.deeds.get(id5)?.total ?? 0, coins: p.inv.coins, runs: runs2?.s.name ?? null }, clockOf2(w));
+  const { s } = t3, id5 = idOf(p), runs3 = runsWhich(w, id5), r = canClaim(s, { id: id5, standing: t3.deeds.get(id5)?.total ?? 0, coins: p.inv.coins, runs: runs3?.s.name ?? null }, clockOf2(w));
   if (!r.ok) return refuse18(p, r.text);
   if (townHere(w, p.move.x, p.move.z, 40) !== t3) return refuse18(p, "Come and say it to their faces.");
   if (!pay3(w, p, r.cost)) return;
@@ -118176,9 +118424,9 @@ function createLoop(tick, onError) {
     const wait = nextAt - performance11.now();
     if (wait > SPIN_MS) timer = setTimeout(schedule, Math.max(1, Math.floor(wait - SPIN_MS)));
     else if (wait > 0) immediate2 = setImmediate(schedule);
-    else run2();
+    else run3();
   };
-  const run2 = () => {
+  const run3 = () => {
     const start = performance11.now();
     if (lastTickAt > 0) intervals.push(start - lastTickAt);
     lastTickAt = start;
@@ -118204,7 +118452,7 @@ function createLoop(tick, onError) {
       late = 0;
     }
     immediate2 = setImmediate(() => {
-      if (running) run2();
+      if (running) run3();
     });
   };
   return {
