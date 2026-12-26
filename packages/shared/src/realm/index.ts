@@ -6,7 +6,7 @@ export { isMeant } from './meant.ts';
 export * from './archetypes.ts';
 export { REALM_ABILITIES } from './abilities.ts';
 export { taleCoins, taleXp, type RegionContent } from './author.ts';
-export { bringPlans, forBrowser, packPlan, planKey, unbaked, written, type BakedPlan } from './bake.ts';
+export { bringPlans, forBrowser, forgetBroughtPlans, packPlan, planKey, unbaked, written, type BakedPlan } from './bake.ts';
 export { BOOKS, bookOf } from './books.ts';
 export { printOfLand, printOfTowns, printed } from './print.ts';
 export { CAMP_LOOKS } from './camps.ts';

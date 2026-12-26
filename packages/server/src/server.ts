@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
-import { BRIARVALE, CONTINENT, FRONTIER, SANDBOX, collisionForZone, landInstalled, type ZoneDef } from '@frontier/shared';
+import { BRIARVALE, CONTINENT, FRONTIER, SANDBOX, collisionForZone, forgetBroughtPlans, landInstalled, type ZoneDef } from '@frontier/shared';
 import { addAdminRoutes } from './admin/api.ts';
 import { createWorldControl } from './admin/control.ts';
 import { DM_DEFAULTS, MAX_SOCKETS_PER_ADDRESS, assertRunnable, usableAdminToken, type DmConfig, type ServerConfig } from './config.ts';
@@ -30,6 +30,7 @@ import { whereabouts } from './world/whereabouts.ts';
 import { startPlanter } from './world/aldermark/planter.ts';
 import { installRealLand } from './world/land.ts';
 import { createWorld, playerCount, tickWorld, type World } from './sim/world.ts';
+import { tidyUp } from './tidy.ts';
 
 export interface StartOptions extends Partial<Omit<ServerConfig, 'dm'>> {
   dm?: Partial<DmConfig>;
@@ -129,11 +130,12 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const start = config.startZone ?? (!config.ephemeral && zones.includes(FRONTIER) ? 'frontier' : undefined);
   if (waits) {
     // What takes seconds and is the same in every world of these zones: laid out before anybody is asked to stop for it. It is remembered.
-    if (onLand) surveyRealm();
+    if (onLand) { surveyRealm(); forgetBroughtPlans(); }
     for (const z of zones) collisionForZone(z);
     // And whether this one can play that world at all. If not, it ends here, the platform never hears that it is well, and the old one goes on.
     const now = await rehearse(url!, log);
     if (now) createWorld(zones, 1, startedAt, { start, dayMs: config.dayMs, snapshot: now, raids: config.townRaids });
+    tidyUp();
     await listen();
   }
   const hangUp = async (): Promise<void> => { http.closeAllConnections(); if (http.listening) await new Promise<void>((resolve) => { http.close(() => resolve()); }); };

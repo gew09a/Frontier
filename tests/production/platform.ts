@@ -72,6 +72,8 @@ export const BROKEN = { '901_broken.sql': 'create table broken_things (id intege
 
 export interface Container {
   readonly port: number;
+  /** Of the process that was started last. */
+  readonly pid: number;
   /** How often it has been started again. */
   readonly restarts: number;
   /** Everything it has written, over all its lives. */
@@ -115,6 +117,7 @@ export function container(databaseUrl: string, port: number, o: { tree?: string;
   };
   const c: Container = {
     port, gone,
+    get pid() { return child.pid!; },
     get restarts() { return restarts; },
     get code() { return code; },
     output: () => text,

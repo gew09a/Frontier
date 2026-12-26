@@ -124,6 +124,8 @@ export function planKey(region: RegionId): string {
 const brought = new Map<RegionId, BakedPlan>();
 /** Plans from files. Whether they are true is seen when they are needed. */
 export function bringPlans(list: readonly BakedPlan[]): void { for (const b of list) brought.set(b.region, b); }
+/** Everybody has got his plan out of them (planOf): what the files said takes ten megabytes, and nobody asks again as long as the land is this one. */
+export const forgetBroughtPlans = (): void => { brought.clear(); };
 /** The one for this region, if there is one and it still holds. */
 export function broughtPlan(book: RegionContent): RegionPlan | null {
   const b = brought.get(book.id);
