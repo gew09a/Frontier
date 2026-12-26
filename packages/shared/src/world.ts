@@ -29,6 +29,8 @@ export interface CollisionWorld {
   seam?(x0: number, z0: number, x1: number, z1: number): number;
   /** Rock: nobody gets in there, not in a jump either. The ground is a cliff there as well, for eyes. */
   rock?(x: number, z: number): boolean;
+  /** At the edge of such rock: which way it is out of it, a metre long. Whoever runs along it slides, however it bends. */
+  wall?(x: number, z: number): { readonly x: number; readonly z: number } | null;
   /** And where those lie: the edges of the world for whoever is below. */
   readonly deep?: Bounds;
 }

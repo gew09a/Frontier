@@ -108,10 +108,19 @@ function tooSteep(s: MoveState, world: CollisionWorld, climb: number, ledge: num
   footing = to; onWater = afloat;
   return false;
 }
+/** Along the wall of a cave: so far out of the rock one is put at most, a little at a time. */
+const OUT_M = [0.002, 0.03, 0.08, 0.14] as const;
 /** One small step that respects cliffs: straight on, or else along the foot of the cliff, or else not at all. `ledge`: a swimmer gets out onto anything up to here. `hold`: things that end below this are stepped onto.
  * Answers whether there may be such a thing under the feet now. */
 function step(s: MoveState, dx: number, dz: number, world: CollisionWorld, climb: number, ledge: number, radius: number, hold: number): boolean {
   let p = resolveCollisions(world, s.x + dx, s.z + dz, radius, -Infinity, hold), x = p.x, z = p.z;
+  if (world.rock !== undefined && world.rock(x, z)) {
+    // The wall of a cave bends towards one as often as away: what is left of the step goes along it, and as far out of it as it has to.
+    const n = world.wall?.(x, z); if (!n) return true;
+    const into = Math.min(0, dx * n.x + dz * n.z), ax = s.x + dx - n.x * into, az = s.z + dz - n.z * into, nx = n.x, nz = n.z;
+    for (const out of OUT_M) { p = resolveCollisions(world, ax + nx * out, az + nz * out, radius, -Infinity, hold); x = p.x; z = p.z; if (!tooSteep(s, world, climb, ledge, x, z)) { s.x = x; s.z = z; return wentOver(); } }
+    return true;
+  }
   if (tooSteep(s, world, climb, ledge, x, z)) {
     const g = slopeAt(world, s.x + dx, s.z + dz), up = (dx * g.x + dz * g.z) / (g.x * g.x + g.z * g.z + 1e-9);
     if (up <= 0) return true;

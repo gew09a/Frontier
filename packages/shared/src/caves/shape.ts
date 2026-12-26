@@ -101,4 +101,10 @@ export function bakeRoom(c: CaveSheet): Float32Array {
 }
 /** What feet go by: the floor, and cliffs before the walls. */
 export const inRock = (c: CaveSheet, room: Float32Array, x: number, z: number): boolean => at(c, room, x, z) < HEADROOM;
+/** The way out of the rock from a place at its edge, one metre long: there the room grows fastest. One object, overwritten by every call. */
+const away = { x: 0, z: 0 };
+export function outOfRock(c: CaveSheet, room: Float32Array, x: number, z: number): { x: number; z: number } {
+  const e = 0.3; away.x = at(c, room, x + e, z) - at(c, room, x - e, z); away.z = at(c, room, x, z + e) - at(c, room, x, z - e);
+  const l = Math.sqrt(away.x * away.x + away.z * away.z) || 1; away.x /= l; away.z /= l; return away;
+}
 export const caveWalk = (c: CaveSheet, room: Float32Array, x: number, z: number): number => at(c, c.floor, x, z) + Math.min(CLIFF_M, Math.max(0, (HEADROOM - at(c, room, x, z)) * CLIFF));

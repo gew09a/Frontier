@@ -1,6 +1,6 @@
 import type { Bounds, Collider, CollisionWorld } from '../world.ts';
 import { MOUTH_REACH, knowMouths } from './under.ts';
-import { CAVE_CELL, bakeCave, bakeRoom, caveFloor, caveRoof, caveWalk, holdsCave, inRock, type CaveSheet, type CaveShape } from './shape.ts';
+import { CAVE_CELL, bakeCave, bakeRoom, caveFloor, caveRoof, caveWalk, holdsCave, inRock, outOfRock, type CaveSheet, type CaveShape } from './shape.ts';
 import { PORCH_IN, PORCH_OUT, UNDER_M, before, behind, beside, isUnder, mouthBetween, seamShift, sheetOf, trueX, type Mouth } from './under.ts';
 
 export * from './under.ts';
@@ -57,6 +57,8 @@ export interface Underland {
   roof(x: number, z: number): number;
   /** Below: in the rock. Never over the land, nor before a mouth. */
   rock(x: number, z: number): boolean;
+  /** Below, at the edge of the rock: which way it is out of it, a metre long. */
+  wall(x: number, z: number): { readonly x: number; readonly z: number } | null;
   /** What one bumps into near a place that belongs to a cave or to a porch. */
   query(x: number, z: number): readonly Collider[] | null;
   /** What a step adds to x. */
@@ -122,6 +124,7 @@ export function createUnderland(caves: readonly Cave[], land: (x: number, z: num
       const sheet = sheetOf(x), tx = x - sheet * UNDER_M, c = find(tx, z, sheet);
       return c !== null && !outside(c, tx, z) && inRock(c.sheet, c.room, tx, z);
     },
+    wall(x, z) { const tx = trueX(x), c = isUnder(x) ? find(tx, z, sheetOf(x)) : null; return c ? outOfRock(c.sheet, c.room, tx, z) : null; },
     query: (x, z) => cells.get(key(Math.floor(x / BUCKET), Math.floor(z / BUCKET))) ?? (isUnder(x) ? NOTHING : null),
     seam: (x0, z0, x1, z1) => seamShift(mouths, x0, z0, x1, z1),
   };
@@ -139,7 +142,7 @@ export function joinUnderland<W extends CollisionWorld>(world: W, under: Underla
   const own = createUnderland(under.caves, (x, z) => height.call(world, x, z));
   const b = world.bounds, deep: Bounds = { minX: UNDER_M + b.minX, maxX: UNDER_M * Math.max(...under.caves.map((c) => c.def.sheet)) + b.maxX, minZ: b.minZ, maxZ: b.maxZ };
   return Object.assign(world, {
-    deep, height: own.height, seam: own.seam, rock: own.rock,
+    deep, height: own.height, seam: own.seam, rock: own.rock, wall: own.wall,
     query(x: number, z: number, r: number): readonly Collider[] {
       const mine = own.query(x, z);
       if (isUnder(x)) {
