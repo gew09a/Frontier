@@ -21,6 +21,7 @@ import { saveAll } from './world/living.ts';
 import { openDelves } from './world/instances/entrances.ts';
 import { forgetCharacter, saveTowns } from './world/settlements/towns.ts';
 import { saveWar } from './world/war/war.ts';
+import { whereabouts } from './world/whereabouts.ts';
 import { startPlanter } from './world/aldermark/planter.ts';
 import { installRealLand } from './world/land.ts';
 import { createWorld, playerCount, tickWorld, type World } from './sim/world.ts';
@@ -120,6 +121,9 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   addApiRoutes(router, {
     persistence, devCommands: config.devCommands, frames: config.frameLog !== null, trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale,
     startZone: world.startZone.def.id, accepting: () => closing === undefined,
+    whereabouts: (id) => whereabouts(world, id),
+    // Without the name every other line begins with: these begin with a mark of their own, and no other line does.
+    told: opts.log ?? ((line) => console.log(line)),
     evict: (who, code, message) => {
       gateway.evict(who, code, message);
       // Deleted: nobody may go on running a town after that.

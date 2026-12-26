@@ -93,6 +93,9 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
   const out = group(left, 'Game'), company = div('set__leave', out), friends = h('button', 'btn btn--plain', company, { type: 'button', text: 'Friends' });
   div('set__note', company, 'Who of them is here, who else is playing, and whether strangers may see you.');
   friends.addEventListener('click', () => { ui.windows.toggle('settings', false); ui.windows.toggle('friends', true); });
+  const word = div('set__leave', out), write = h('button', 'btn btn--plain', word, { type: 'button', text: 'Feedback' });
+  div('set__note', word, 'Tell the developer what is broken, what feels wrong, or what you like.');
+  write.addEventListener('click', () => { ui.windows.toggle('settings', false); ui.windows.toggle('feedback', true); });
   if (ui.g.leaveWorld) {
     const row = div('set__leave', out);
     const leave = h('button', 'btn btn--plain', row, { type: 'button', text: 'Leave world' });

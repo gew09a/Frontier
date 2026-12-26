@@ -6,7 +6,7 @@ import type { CraftState, TradeId } from '@frontier/shared/crafts';
 import type * as THREE from 'three';
 import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleAnswer, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
-  FindServerMsg, FindState, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch,
+  FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch,
 } from '@frontier/shared';
 import type { InviteView, PartyView } from './game/party/partyState.ts';
 
@@ -446,8 +446,12 @@ export interface GameContext {
   project(x: number, y: number, z: number, out: { x: number; y: number; depth: number }): boolean;
   /** Disconnect and go back to character select. Disposes every module, the caller included. Absent in previews. */
   leaveWorld?(): void;
+  /** Sends a few words to the developer. Null: they have arrived; else a sentence that says why not. Absent in previews. */
+  tellDeveloper?(note: FeedbackNote): Promise<string | null>;
   settings: ClientSettings;
 }
+/** `about`: what the HUD knows and the server does not. Null when nothing is to go along. */
+export interface FeedbackNote { kind: FeedbackKind; text: string; about: { quest: string | null; frame: FrameTimes | null } | null }
 
 export interface ClientSettings { master: number; sfx: number; shake: boolean; reduceFlashing: boolean; shadows: boolean; /** The last pass over the picture: soft shade in corners, glow around fire. */ effects: boolean; /** Showers, snow and dust that come and go. */ weather: boolean; mouseSensitivity: number }
 

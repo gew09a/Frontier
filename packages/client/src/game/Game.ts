@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { onSheet, BAR_ROW, BAR_SLOTS, ENEMIES, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
-import type { ClientSettings, EnvironmentView, GameContext } from '../contracts.ts';
+import type { ClientSettings, EnvironmentView, FeedbackNote, GameContext } from '../contracts.ts';
 import { createFrameMeter } from '../debug/frameLog.ts';
 import { storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
@@ -57,6 +57,8 @@ export interface GameOptions {
   onRefused(message: string, code: string): void;
   /** The player asked to go back to where they chose their character. */
   onLeaveWorld(): void;
+  /** See GameContext.tellDeveloper. */
+  onFeedback(note: FeedbackNote): Promise<string | null>;
   onToggleDebug(): void;
 }
 
@@ -190,6 +192,7 @@ export function createGame(o: GameOptions) {
     shake: (amount) => orbit.shake(amount),
     hitStop: (ids, ms) => actors.hitStop(ids, ms),
     leaveWorld: () => o.onLeaveWorld(),
+    tellDeveloper: (note) => o.onFeedback(note),
     project(x, y, z, out) {
       projected.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
       const depth = -projected.z;

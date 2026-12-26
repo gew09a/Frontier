@@ -1,4 +1,4 @@
-import { STRONGHOLD_NAMES, TIER_NAMES } from '@frontier/shared';
+import { FEEDBACK_NAMES, FEEDBACK_STATES, STRONGHOLD_NAMES, TIER_NAMES, type FeedbackRecord, type FeedbackState } from '@frontier/shared';
 import type { AuditEntry, DirectiveRecord, Json } from '@frontier/shared/admin';
 import type { DirectiveStatus, WorldTelemetrySnapshot } from '@frontier/shared/dm';
 import { failure } from './api.ts';
@@ -6,7 +6,7 @@ import { drawDecision } from './decision.ts';
 import type { Desk } from './desk.ts';
 import { drawTextDiff } from './diffView.ts';
 import { pretty } from './jsonText.ts';
-import { button, div, h, p, select } from './kit.ts';
+import { button, div, h, p, select, tell } from './kit.ts';
 import { ago, clockTime, placeName, STATUS_TEXT } from './words.ts';
 
 /** Looking back: decisions, everything anybody did, and what the DM gets to see. Loaded when opened, not on the beat. */
@@ -76,6 +76,35 @@ export function createAuditTab(desk: Desk, mount: HTMLElement): RecordTab {
     if (e.before !== null || e.after !== null) div('hr__o', li, `${e.before === null ? 'nothing' : brief(e.before)} → ${e.after === null ? 'nothing' : brief(e.after)}`);
     det.addEventListener('toggle', () => { if (det.open && det.childElementCount === 1) drawTextDiff(div('hr__b', det), pretty(e.before), pretty(e.after), ['Before', 'After']); });
   }, 'Nobody has done anything here yet.');
+  return { open() { list.reload(); } };
+}
+
+const STATE_TEXT: Readonly<Record<FeedbackState, string>> = { new: 'New', seen: 'Seen', planned: 'Planned', done: 'Done', no: 'No' };
+/** What players have written, word for word and as nothing but words. The state is a note for ourselves: nothing follows from it. */
+export function createFeedbackTab(desk: Desk, mount: HTMLElement): RecordTab {
+  const head = div('tabh', mount);
+  h('h2', 'sec', head, { text: 'What players have written' });
+  h('span', 'hr__w', head, { text: 'Words to read. Nothing in the game follows from them, or from the state you give them.' });
+  const list = pages<FeedbackRecord>(mount, (before) => desk.api.feedback({ limit: PAGE, ...(before ? { before } : {}) }), (f) => f.at, (f, li) => {
+    const top = div('fbk', li);
+    h('span', `st is-${f.kind}`, top, { text: FEEDBACK_NAMES[f.kind] });
+    h('span', 'fbk__n', top, { text: f.name === null ? 'Somebody who did not say' : [f.name, f.level !== null && `level ${f.level}`, f.class].filter(Boolean).join(', ') });
+    h('span', 'hr__s hr__w', top, { text: f.where ?? '' });
+    h('span', 'hr__w', top, { text: clockTime(f.at) });
+    let state = f.state;
+    const pick = select(FEEDBACK_STATES.map((id) => ({ id, label: STATE_TEXT[id] })), state, (v) => {
+      const next = v as FeedbackState;
+      pick.disabled = true;
+      desk.api.feedbackState(f.id, next).then(() => { state = next; }, (err: unknown) => { pick.value = state; tell(failure(err).message, 'bad'); }).finally(() => { pick.disabled = false; });
+    });
+    pick.setAttribute('aria-label', 'State');
+    top.append(pick);
+    p('fbk__t', li, f.text);
+    if (!f.context) return;
+    const det = h('details', 'hr', li);
+    h('summary', '', det, { text: 'What went along' });
+    h('pre', 'raw', det, { text: pretty(f.context), tabindex: 0 });
+  }, 'Nobody has written anything yet.');
   return { open() { list.reload(); } };
 }
 

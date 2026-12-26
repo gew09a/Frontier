@@ -1,4 +1,4 @@
-import { CLASS_IDS, type ClassId, type FrameReport, type ZoneId } from '@frontier/shared';
+import { CLASS_IDS, type ClassId, type FeedbackRequest, type FrameReport, type ZoneId } from '@frontier/shared';
 
 /** HTTP side of the game: accounts and characters. Everything in the world itself goes over the socket. */
 export interface ServerInfo { ephemeral: boolean; dev: boolean; /** Where new characters begin. */ startZone: ZoneId; /** It wants to be told how smoothly we run; see debug/frameLog.ts. */ frames?: boolean }
@@ -28,6 +28,7 @@ export interface AccountApi {
   create(token: string, name: string, classId: ClassId): Promise<Character>;
   remove(token: string, id: string, confirmName: string): Promise<void>;
   frames(report: FrameReport): Promise<void>;
+  feedback(token: string, words: FeedbackRequest): Promise<void>;
 }
 
 /** Long enough for a slow password hash, short enough that nobody wonders whether the button worked. */
@@ -73,5 +74,6 @@ export function createAccountApi(send: Fetch = (url, init) => fetch(url, init)):
     create: async (token, name, classId) => (await call<{ character: Character }>('POST', '/api/characters', token, { name, classId })).character,
     remove: (token, id, confirmName) => call('DELETE', `/api/characters/${encodeURIComponent(id)}`, token, { confirmName }),
     frames: (report) => call('POST', '/api/frames', null, report),
+    feedback: (token, words) => call('POST', '/api/feedback', token, words),
   };
 }
