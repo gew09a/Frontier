@@ -23,7 +23,7 @@ KEPT = [(-3865, 2370, 170)]
 
 
 # Halfway along a stretch that would be too long: a shelf where one can stand, camp and choose.
-SHELVES = [(828, -4366, 46), (1074, -4536, 58), (-2540, -4500, 60), (460, -4462, 60)]
+SHELVES = [(1600, 1330, 125), (1262, 1860, 60), (1850, -190, 60), (3190, 0, 60), (828, -4366, 46), (1074, -4536, 58), (-2540, -4500, 60), (460, -4462, 60)]
 
 
 def shelf(w, h, x, z, r):
@@ -43,7 +43,7 @@ def swallow(w, r, h, seed):
     ahead, across = dx * np.sin(a) + dz * np.cos(a), dx * np.cos(a) - dz * np.sin(a)
     near = np.hypot(dx, dz) < 130
     level = float(r['level'][-1]) - 5
-    bowl = np.hypot((ahead + 18) * 0.8, across) * (1 + 0.7 * w.noise(83 + seed % 5, 45, 3)) - 15
+    bowl = np.hypot((ahead + 22) * 0.55, across * 1.1) * (1 + 1.0 * np.maximum(w.noise(83 + seed % 5, 52, 3), -0.45)) - 13
     # Open to where the water comes from, rock at the far end.
     rise = np.where(ahead < -10, 0.33, 2.6) * np.maximum(bowl, 0)
     h = np.where(near, np.minimum(h, level - 0.8 + rise), h).astype(np.float32)
@@ -52,6 +52,26 @@ def swallow(w, r, h, seed):
     half = np.maximum(r['half'], 13 * (1 - smooth(8, 30, s[-1] - s)))
     more = {q: np.maximum(r[q], half + 1) for q in ('bedL', 'bedR') if q in r}
     return dict(r, level=lv, half=half, mouth='sink', **more), h
+
+
+def plain(w, h, lines, wet, keep):
+    """Two marks of the first drawing go: the steps that ran off sideways from every fall of a river, and in the steppe the round heaps."""
+    if 'amberveldt' in w.on:
+        under = blur(cv2.morphologyEx(h.astype(np.float32), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23))), 16, CELL)
+        h = np.where(wet, h, h - np.maximum(h - under - 1, 0) * smooth(1.5, 4, h - under) * smooth(20, 70, w.inside) * (1 - smooth(16, 30, h - under)) * (1 - smooth(0.12, 0.26, U.slope(blur(h, 45, CELL)))))
+    even = np.zeros(w.shape, np.float32)
+    for r in lines:
+        near = (r['x'] > w.x0) & (r['x'] < w.xs[0, -1]) & (r['z'] > w.z0) & (r['z'] < w.zs[-1, 0])
+        if r['kind'] != 'river' or near.sum() < 6:
+            continue
+        k = np.flatnonzero(near)
+        a, b = k[0], k[-1] + 1
+        s = H.along(r['x'], r['z'])
+        steep = smooth(0.012, 0.035, H.ease(np.maximum(-np.gradient(r['level'], s), 0), 6))
+        win, d, (f, hw) = w.path(r['x'][a:b], r['z'][a:b], [steep[a:b], r['half'][a:b]], 260)
+        even[win] = np.maximum(even[win], f * smooth(3, 16, d - hw) * (1 - smooth(150, 250, d)))
+    even = blur(even, 10, CELL) * smooth(0, 60, w.inside) * (0.5 if keep else 1)
+    return np.where(wet, h, h + (blur(h, 24, CELL) - h) * even).astype(np.float32)
 
 
 def ends(w, lines, standing, lakes):
@@ -129,6 +149,7 @@ def land(done, w, say, style, pairs, wishes):
         lower = table + 0.7 - 0.25 * np.maximum(lakeside - 16, 0) - 1.6 * np.maximum(lakeside - 50, 0)
         k = (w.w > 0.4) & ~water & ~sea & (lakeside < 160)
         h = np.where(k, np.clip(h, lower, upper), h).astype(np.float32)
+    h = plain(w, h, lines, water | sea, keep)
     none = np.full(w.shape, -1e3, np.float32)
     brooks = lines if keep else B.worth(w, lines, sites)
     before = h.copy()
@@ -136,7 +157,7 @@ def land(done, w, say, style, pairs, wishes):
     h = np.where(water, before, h)
     ends(w, streams, standing, q['lakes'])
     for i, r in enumerate(streams):
-        if r['kind'] == 'river' and r.get('shaped') and r['mouth'] == 'sink' and w.at(w.w, [r['x'][-1]], [r['z'][-1]])[0] > 0.9 and r is not lines[i if i < len(lines) else -1]:
+        if r['kind'] == 'river' and r.get('shaped') and r['mouth'] == 'sink' and w.at(w.w, [r['x'][-1]], [r['z'][-1]])[0] > 0.6 and r is not lines[i if i < len(lines) else -1]:
             streams[i], h = swallow(w, r, h, i)
             say(f"  {r.get('name') or 'a brook'} goes into the ground at {r['x'][-1]:.0f}, {r['z'][-1]:.0f}")
     still = sea | (w.w <= 0) | water
@@ -149,6 +170,7 @@ def land(done, w, say, style, pairs, wishes):
     for x, z, r in SHELVES:
         if w.x0 < x < w.xs[0, -1] and w.z0 < z < w.zs[-1, 0] and w.at(w.w, [x], [z])[0] > 0.9:
             h = np.where(hold, h, shelf(w, h, x, z, r))
+            say(f'  a shelf at {x}, {z}')
             calm = np.maximum(calm, 1 - smooth(r, r + 16, np.hypot(w.xs - x, w.zs - z) * (1 + 0.8 * fray)))
     for t in solid:
         calm = np.maximum(calm, 1 - smooth(t['r'] + 4, t['r'] + 26, np.hypot(w.xs - t['x'], w.zs - t['z']) * (1 + 0.8 * fray)))
@@ -163,9 +185,16 @@ def land(done, w, say, style, pairs, wishes):
         for x, z, _y in R.anchors(p['roads'], w):
             _w, d, _v = w.path(x, z, [], 200)
             clear[_w] = np.minimum(clear[_w], d - 14)
+        for x, z, r in SHELVES:
+            clear = np.minimum(clear, np.hypot(w.xs - x, w.zs - z) - r)
+        if 'amberveldt' in w.on:
+            clear = np.minimum(clear, np.hypot(w.xs - G.LION[1], w.zs - G.LION[2]) - 165)
         for on in w.on:
             area = float(((w.share[on] > 0.5) & (w.inside > 0) & ~still).sum()) * 25e-6
-            h, faces, _made = M.stand(w, h, faces, np.where(w.share[on] > 0.5, clear, -1e3), still, on, area, say)
+            h, faces, _made = M.stand(w, h, faces, np.where((w.share[on] > 0.5) & (w.foot < 0.45), clear, -1e3), still, on, area, say)
+        if (w.foot > 0.45).any():
+            clear = M.empty(w, h, still, sites, links, streamside, lakeside, coast)
+            h, faces, _made = M.stand(w, h, faces, np.where(w.foot > 0.45, clear, -1e3), still, 'foot', float(((w.foot > 0.45) & (w.inside > 0)).sum()) * 25e-6, say)
     h = figures(w, h, say)
     slope = U.slope(h)
     steep = slope > 0.85

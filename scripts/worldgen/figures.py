@@ -4,7 +4,7 @@ import numpy as np
 from relief import smooth
 
 # Name of the place on it, where its middle lies, and where it looks to (degrees, 90 is east).
-LION = ('amberveldt_landmark_2', 1300.0, 1372.0, 104.0)
+LION = ('amberveldt_landmark_2', 1600.0, 1330.0, 104.0)
 
 
 def bump(u, v, u0, v0, a, b, high, flat=0.0):

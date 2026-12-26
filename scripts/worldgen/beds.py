@@ -33,10 +33,10 @@ def falls(lv, s, seed, storey=14.0, gentle=0.20):
     return np.minimum.accumulate(out)
 
 
-def headwall(lv, calm, out, side):
+def headwall(lv, calm, out, side, wide=1.0):
     """How high a stream counts for the ground `out` metres from its bank. Over a fall the rock stands as wide as a row of houses on one
     side, so that the fall comes over a wall and not down a post; on the other side the ground goes round it as a slope, and so do people."""
-    return lv + (calm - lv) * np.where(side > 0, smooth(42, 95, out), smooth(7, 30, out))
+    return lv + (calm - lv) * np.where(side > 0, smooth(42 * wide, 95 * wide, out), smooth(7 * wide, 30 * wide, out))
 
 
 def pools(lv, s, half, least=4.0):
@@ -194,7 +194,7 @@ def rivers(w, lines, floor, edge, sea, sites, fords=None):
         calm = H.ease(fresh['level'], 8)
         win, d, (lv, bL, bR, bk, cl), side = w.path(r['x'][a:b], r['z'][a:b], [v[a:b] for v in (fresh['level'], bl, br, bank, calm)], 200, True)
         away = np.maximum(d - np.where(side > 0, bL, bR), 0)
-        lv = headwall(lv, cl, away, side * (1 if i % 2 else -1))
+        lv = headwall(lv, cl, away, side * (1 if i % 2 else -1), 1.0 if fords is None else 0.35)
         side_[win] = np.minimum(side_[win], away)
         room = 5 + 46 * np.clip(0.42 + 1.5 * n1[win], 0, 1)
         k = smooth(0.1, 0.7, w.w[win])

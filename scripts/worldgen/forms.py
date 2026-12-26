@@ -15,7 +15,9 @@ STANDS = {
                   dict(kind='whaleback', many=16, least=48, high=(7, 14), long=(34, 66), slim=(0.42, 0.62), turn=None)],
     'palewaste': [dict(kind='dell', many=4, least=74, high=(9, 15), long=(60, 120), slim=(0.16, 0.25), turn=(78, 24)),
                   dict(kind='serac', many=4, least=66, high=(8, 18), long=(60, 125), slim=(0.14, 0.24), turn=(78, 30))],
-    'amberveldt': [dict(kind='kopje', many=7, least=70, high=(9, 26), long=(34, 78), slim=(0.42, 0.72), turn=None)],
+    'amberveldt': [dict(kind='cuesta', many=3.2, least=88, high=(8, 15), long=(85, 175), slim=(0.26, 0.38), turn=(4, 28)),
+                   dict(kind='kopje', many=2.6, least=78, high=(10, 27), long=(28, 84), slim=(0.42, 0.72), turn=None)],
+    'foot': [dict(kind='whaleback', many=12, least=52, high=(12, 28), long=(46, 100), slim=(0.34, 0.5), turn=None)],
     'elderwood': [dict(kind='whaleback', many=10, least=52, high=(6, 13), long=(34, 70), slim=(0.36, 0.55), turn=None), dict(kind='dell', many=3, least=66, high=(6, 10), long=(46, 76), slim=(0.36, 0.5), turn=None)],
     'jadewater': [dict(kind='tower', many=9, least=60, high=(26, 74), long=(26, 48), slim=(0.55, 0.85), turn=None)],
     'sunscar': [dict(kind='butte', many=5, least=80, high=(16, 38), long=(34, 80), slim=(0.36, 0.6), turn=(20, 30))],
@@ -84,9 +86,13 @@ def shape(w, q):
         steps = 1 - 0.34 * smooth(0.02, 0.10, fbm(X, Z, SEED + 803, 30, 2)) * smooth(0.45, 0.6, t)
         up = np.minimum(ramp * steps * (1 - 0.18 * v * v), 3.2 * np.maximum(s, 0))
         return win, (-0.9 if q['kind'] == 'dell' else 1.0) * up, s
+    if q['kind'] == 'cuesta':
+        # A hard bed between soft ones, tilted: a long easy back, and in front it breaks off.
+        up = np.minimum(q['high'] * np.clip((v + 1) / 1.65, 0, 1) * np.clip(1 - np.abs(t) ** 4, 0, 1) * (1 + 0.5 * fbm(X, Z, SEED + 805, 60, 2)), 3.2 * np.maximum(s, 0))
+        return win, up, s
     if q['kind'] in ('kopje', 'serac'):
         ice = q['kind'] == 'serac'
-        size = 17.0 if ice else 23.0
+        size = 17.0 if ice else 21.0 + q['seed'] % 13
         d1, d2, dc, px, pz = cells(X, Z, SEED + 810 + q['seed'] % 7, size, 0.75)
         sb, _t, _v = outline(q, px, pz)
         near = np.clip(sb / q['wide'], 0, 1)
@@ -96,7 +102,9 @@ def shape(w, q):
             top = top + np.where(top > 0, 0.55 * ((X - px) * np.cos(a) + (Z - pz) * np.sin(a)), 0)
             up = top * np.clip(2.6 * (d2 - d1) / size, 0, 1) ** 0.5
         else:
-            up = top * np.clip(1 - (d1 / (0.72 * size)) ** 3, 0, 1) ** 0.6
+            # Some blocks have gone, and what has crumbled from the others lies round them as a low mound.
+            top = np.where((dc * 13.3) % 1 > 0.78, 0, top)
+            up = np.maximum(top * np.clip(1 - (d1 / (0.74 * size)) ** 3, 0, 1) ** 0.6, 0.20 * q['high'] * smooth(-0.25 * q['wide'], 0.8 * q['wide'], s))
         return win, np.maximum(up, 0), np.where(up > 2, np.maximum(s, 2), s)
     if q['kind'] == 'tower':
         # Eaten away from below: a wall all round, green on top.
