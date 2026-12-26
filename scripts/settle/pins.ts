@@ -1,6 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { BOOKS, PINS, SHAPED, contSites, contSlope, createLocator, dry, holdOn, onFoot, regionAt, sitesOf, type Pins, type RegionId } from '@frontier/shared';
+import { BOOKS, PINS, SHAPED, contSites, contSlope, createLocator, dry, holdOn, onFoot, planOf, regionAt, sitesOf, type Pins, type RegionId } from '@frontier/shared';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { shapedNow } from './ground.ts';
 
@@ -35,10 +35,14 @@ for (const b of BOOKS) {
   // Two places must not come to lie on top of each other (check.ts): no nearer than their size asks, or than they have always been.
   const lies = new Map<string, { x: number; z: number; r: number }>([...Object.entries(b.draft.areas).map(([n, q]) => [n, { ...rule.area(n), r: q.r }] as const), ...Object.entries(b.draft.hubs).map(([n, h]) => [n, { ...rule.find(h.at), r: 60 }] as const)]), was0 = new Map(lies);
   const apart = (name: string, x: number, z: number): boolean => { const me = was0.get(name)!; for (const [n, o] of lies) { if (n === name) continue; const w = was0.get(n)!, least = Math.min(Math.max(me.r, o.r) * 0.85 + 8, Math.hypot(w.x - me.x, w.z - me.z) * 0.97); if (Math.hypot(o.x - x, o.z - z) < least) return false; } return true; };
+  // Where somebody is walked to, the way must not be three times as long as the crow flies (packages/server/test/path.test.ts).
+  const walked = new Map<string, { from: { x: number; z: number }; metres: (x: number, z: number) => number }[]>();
+  for (const t of b.tales) for (const g of t.goals) if (g.t === 'escort') { const to = g.to.slice(id.length + 1), from = planOf(id)!.people.get(g.who); if (from && b.draft.areas[to]) walked.set(to, [...walked.get(to) ?? [], { from, metres: foot.walk(from) }]); }
+  const near2 = (name: string, x: number, z: number): boolean => (walked.get(name) ?? []).every(({ from, metres }) => metres(x, z) <= Math.hypot(x - from.x, z - from.z) * 2.2 + 110);
   for (const [name, a] of Object.entries(b.draft.areas)) {
-    const p = rule.area(name), ok = (least: number) => (x: number, z: number): boolean => dry(x, z) && regionAt(x, z) === id && contSlope(x, z, 3) < 0.5 && foot.reach(x, z, 1.5) && !holdOn(x, z, 4) && apart(name, x, z) && share(x, z, a.r) >= least;
-    if (foot.reach(p.x, p.z, 4) && share(p.x, p.z, a.r) >= 0.38) continue;
-    const had = was.places?.[name], to = had && ok(0.36)(had[0], had[1]) ? { x: had[0], z: had[1] } : near(p, ok(0.5), 220) ?? near(p, ok(0.4), 400) ?? (foot.reach(p.x, p.z, 4) ? null : near(p, ok(0.25), 500) ?? near(p, ok(0), 900));
+    const p = rule.area(name), ok = (least: number) => (x: number, z: number): boolean => dry(x, z) && regionAt(x, z) === id && contSlope(x, z, 3) < 0.5 && foot.reach(x, z, 1.5) && !holdOn(x, z, 4) && apart(name, x, z) && near2(name, x, z) && share(x, z, a.r) >= least;
+    if (foot.reach(p.x, p.z, 4) && near2(name, p.x, p.z) && share(p.x, p.z, a.r) >= 0.38) continue;
+    const had = was.places?.[name], to = had && ok(0.36)(had[0], had[1]) ? { x: had[0], z: had[1] } : near(p, ok(0.5), 220) ?? near(p, ok(0.4), 400) ?? (foot.reach(p.x, p.z, 4) && near2(name, p.x, p.z) ? null : near(p, ok(0.25), 500) ?? near(p, ok(0), 900));
     if (!to && foot.reach(p.x, p.z, 4)) continue;
     if (!to) { console.log(`${id}: nobody gets to ${name}, and there is nothing near ${Math.round(p.x)}, ${Math.round(p.z)}`); continue; }
     now.places[name] = [to.x, to.z]; lies.set(name, { ...to, r: a.r });

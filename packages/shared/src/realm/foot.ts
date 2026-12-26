@@ -13,7 +13,7 @@ import { SHAPED } from './pins.ts';
  * well. For whoever lays a country out; it takes a second, and no game waits for it: what comes of it is baked.
  */
 const CELL = 2, SWIM = 1.3, BURNS = 0.15, ANKLE = 0.2, LAVA = WATER_KINDS.indexOf('lava'), SEA = WATER_KINDS.indexOf('sea');
-export interface Foot { /** Can somebody from the country's town stand within so many metres of there? */ reach(x: number, z: number, within: number): boolean; /** One more place from which people set out: the far end of a basket's line. */ open(x: number, z: number): void; /** Rise over run of the land over a metre. */ steep(x: number, z: number): number }
+export interface Foot { /** Can somebody from the country's town stand within so many metres of there? */ reach(x: number, z: number, within: number): boolean; /** One more place from which people set out: the far end of a basket's line. */ open(x: number, z: number): void; /** Rise over run of the land over a metre. */ steep(x: number, z: number): number; /** How many metres one walks from there, on foot; Infinity where one does not get. */ walk(from: Spot): (x: number, z: number) => number }
 
 let known = new Map<string, Foot>(), knownFor: unknown = null;
 export function onFoot(region: RegionId, from?: Spot): Foot {
@@ -44,8 +44,16 @@ export function onFoot(region: RegionId, from?: Spot): Foot {
   };
   const town = from ?? siteNamed(region, 'town')!;
   open(town.x, town.z);
+  const walk = (from: Spot): ((x: number, z: number) => number) => {
+    // By rings of a fifth of a metre: straight on ten of them, across a corner fourteen.
+    const far = new Int32Array(n * n).fill(-1), rings: number[][] = []; let start = -1, best = Infinity; const c = at(from.x, from.z);
+    for (let k = -5; k <= 5; k++) for (let j = -5; j <= 5; j++) if (k * k + j * j < best && seen[c + k * n + j]) { best = k * k + j * j; start = c + k * n + j; }
+    if (start >= 0) rings[0] = [start]; const settled = new Uint8Array(n * n); if (start >= 0) far[start] = 0;
+    for (let d = 0; d < rings.length; d++) { for (const i of rings[d] ?? []) { if (settled[i]) continue; settled[i] = 1; for (const [q, l] of [[i - 1, 10], [i + 1, 10], [i - n, 10], [i + n, 10], [i - n - 1, 14], [i - n + 1, 14], [i + n - 1, 14], [i + n + 1, 14]] as const) { if (!seen[q] || settled[q] || (l === 14 && !(seen[q > i ? i + n : i - n] && seen[(q - i + n + 1) % n === 0 ? i - 1 : i + 1])) || (far[q]! >= 0 && far[q]! <= d + l)) continue; far[q] = d + l; (rings[d + l] ??= []).push(q); } } delete rings[d]; }
+    return (x, z) => { let m = Infinity; for (let k = -1; k <= 1; k++) for (let j = -1; j <= 1; j++) { const v = far[at(x, z) + k * n + j]!; if (v >= 0 && v * 0.2 < m) m = v * 0.2; } return m; };
+  };
   const out: Foot = {
-    open,
+    open, walk,
     reach: (x, z, within) => { for (let dx = -within; dx <= within; dx += CELL / 2) for (let dz = -within; dz <= within; dz += CELL / 2) if (dx * dx + dz * dz <= within * within && seen[at(x + dx, z + dz)]) return true; return false; },
     steep: (x, z) => hypot(contHeight(x + 0.5, z) - contHeight(x - 0.5, z), contHeight(x, z + 0.5) - contHeight(x, z - 0.5)),
   };

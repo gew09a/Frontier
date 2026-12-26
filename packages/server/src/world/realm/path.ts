@@ -17,7 +17,7 @@ const WADE = 0.9, SWIMMING = 7, ROAD = 0.75;
 /** Out of the doorway they stand in they always get. */
 const DOOR = 4.5;
 /** After so many places it is given up, and they walk straight. */
-const MOST = 40_000;
+const MOST = 90_000;
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
 
 export function searchWay(world: CollisionWorld, a: Spot, b: Spot): Search {

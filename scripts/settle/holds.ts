@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { BOOKS, HOLDS, REGIONS, SHAPED, SPOTS, WALL, contHeight, contRoadDistance, contRoads, contSites, contSlope, edgeAt, forgetLayouts, holdLayout, onFoot, planOf, regionAt, ruled, standOff, toRoad as nearest, waterAt, type HoldDef } from '@frontier/shared';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { troubles } from '../host/troubles.ts';
+import { layGrid, spread, type Field, type Grid } from '../war/grid.ts';
 
 /**
  * Second step of scripts/settle.ts: every hold of the Host that no longer stands well goes to the nearest spot that carries it, with its name,
@@ -67,9 +68,16 @@ function find(h: HoldDef): At | null {
   for (const [less, most, alone] of [[0, 300, true], [0, 900, false], [0.1, 900, false], [0.2, 900, false]] as const) for (let d = 0; d <= most; d += 10) for (let i = 0, n = Math.max(1, Math.round((d * 6.283) / 14)); i < n; i++) {
     const a = (i / n) * 6.283, x = Math.round(h.x + Math.sin(a) * d), z = Math.round(h.z + Math.cos(a) * d), g = ground(x, z, h.r);
     if (g.good < (h.kind === 'stronghold' ? 0.74 : 0.86) - less || g.rise > RISE[h.kind] * (1 + less) || contRoadDistance(x, z) < Math.min(36, h.r + 3) || (h.r > 36 && roads.some((p) => hyp(p.x - x, p.z - z) < h.r + 6)) || simple(h, { x, z, yaw: h.yaw }, 8) || others(h, x, z) || (alone && (SPOTS[h.region] ?? []).some((f) => hyp(f[2] - x, f[3] - z) < h.r + 59))) continue;
-    for (const yaw of turns(h, x, z).slice(0, 2)) if (!shut(h, { x, z, yaw }) && !watches(h, { x, z, yaw })) return { x, z, yaw };
+    for (const yaw of turns(h, x, z).slice(0, 2)) if (!shut(h, { x, z, yaw }) && !watches(h, { x, z, yaw }) && marched(h, { x, z, yaw })) return { x, z, yaw };
   }
   return null;
+}
+/** Not only one man, a column with a wagon gets there from the capital: on the grid by which the ways of the Host are laid. */
+let march: { grid: Grid; field: Field } | null = null;
+function marched(h: HoldDef, p: At): boolean {
+  if (!march) { const grid = layGrid(), from = sites.find((s) => s.kind === 'capital')!; march = { grid, field: spread(grid, from.x, from.z) }; }
+  forgetLayouts(); const d = holdLayout({ ...h, ...p }, 'host', 3).door, { grid, field } = march;
+  return [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10]].some(([dx, dz]) => Number.isFinite(field.far[grid.at(d.x + dx!, d.z + dz!)]!));
 }
 let text = readFileSync(FILE, 'utf8'), moved = 0, left = 0;
 for (const h of HOLDS) {

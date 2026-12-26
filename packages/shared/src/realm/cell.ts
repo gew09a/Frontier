@@ -286,7 +286,7 @@ function wildIn(cx: number, cz: number): RealmSpawn[] {
     // Camps of the author are numbered from one; these get a number nobody else is likely to have.
     const camp = 100_000 + (hashString(`${gx} ${gz}`) % 1_000_000_000), turn = luck(gx, gz, 7) * Math.PI * 2, plan = planOf(me.region)!, alone = joins(me, plan, gx, gz), who = alone ? [me.who.who[0]!] : me.who.who, mild = me.mild || alone, n = who.length;
     who.forEach((enemy, i) => {
-      const a = turn + (i / n) * Math.PI * 2, full = n === 1 ? 0 : 1.7 + n * 0.25, d = full > 0 && !dry(me.x + sin(a) * full, me.z + cos(a) * full) ? full * 0.35 : full;
+      const a = turn + (i / n) * Math.PI * 2, full = n === 1 ? 0 : 1.7 + n * 0.25, d = [full, full * 0.35].find((r) => dry(me.x + sin(a) * r, me.z + cos(a) * r)) ?? 0;
       out.push({ enemy, x: me.x + sin(a) * d, z: me.z + cos(a) * d, level: me.level, roam: me.roam, camp, area: me.area?.row.id ?? null, ...(mild ? { mild: true } : {}) });
     });
   }
