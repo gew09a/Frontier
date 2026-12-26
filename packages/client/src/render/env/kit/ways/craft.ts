@@ -62,10 +62,10 @@ function laid(o: Lie, s: number, d: Detail): Poly {
 }
 /** One side of reed or straw: cut straight at the eaves, dressed flat, a little fuller in the middle. */
 function dressed(o: Lie, s: number, top: number, d: Detail): Poly {
-  const { D, low, full, slope, x1, th, seed } = o, soft = byBuilt(0.5, 0.85, 0.75), U = d ? [-1, 0, 1] : [-1, -0.985, -0.95, -0.82, -0.5, -0.17, 0.17, 0.5, 0.82, 0.95, 0.985, 1], h = Math.hypot(1, slope), nose = [[-0.34, 0], [0, -0.01], [0.035, 0.09], [0.02, 0.74], [-0.05, 0.93], [-0.16, 1]] as const, up = d ? 1 : 5, rough = byBuilt(0.018, 0.05, 0.03);
+  const { D, low, full, slope, x1, th, seed } = o, soft = byBuilt(0.5, 0.85, 0.75), U = d ? [-1, 0, 1] : [-1, -0.985, -0.95, -0.88, -0.77, -0.68, -0.55, -0.44, -0.31, -0.2, -0.07, 0.06, 0.17, 0.3, 0.42, 0.56, 0.66, 0.79, 0.87, 0.95, 0.985, 1], h = Math.hypot(1, slope), nose = [[-0.34, 0], [0, -0.01], [0.035, 0.09], [0.02, 0.74], [-0.05, 0.93], [-0.16, 1]] as const, up = d ? 1 : 5, rough = byBuilt(0.018, 0.05, 0.03);
   const p = skin(U.length - 1, nose.length + up - 1, (i, j) => {
     const u = U[i]!, x = u * x1, e = Math.max(0, (Math.abs(u) - 0.94) / 0.06), round = Math.sqrt(Math.max(0, 1 - e * e * soft)), wave = rough * (Math.sin(x * 1.3 + seed) + 0.7 * Math.sin(x * 4.1 + seed * 1.7)), thick = th * round;
-    if (j < nose.length) { const [a, b] = nose[j]!, z = D + a + wave; return [x * s, low - (z - D) * slope + b * thick * h * 0.94, s * z]; }
+    if (j < nose.length) { const [a, b0] = nose[j]!, z = D + a + wave, b = b0 - (j < 3 && !d ? (dice(i, seed, s) - 0.3) * byBuilt(0.10, 0.22, 0.17) * (j === 2 ? 0.4 : 1) : 0); return [x * s, low - (z - D) * slope + b * thick * h * 0.94, s * z]; }
     const t = 0.06 + 0.94 * ((j - nose.length + 1) / up), z = D * (1 - t);
     return [x * s, Math.min(top + 0.02, low + full * t + thick * 1.04 + rough * 1.2 * Math.sin(x * 1.9 + t * 7 + seed)), s * z];
   }, 58);

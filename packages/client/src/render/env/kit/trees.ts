@@ -181,7 +181,7 @@ function needled(h: number, seed: number, leaf: Leaves, d: Detail, bare: number,
     // A dark skirt inside, so that no sky shows through the middle.
     if (i > 0 || !o.stubs) dark.push(xf(loft([{ y: -R * (o.stubs ? 0.16 : 0.42), r: R * (o.stubs ? 0.27 : 0.5 - bare * 0.6) * (GROWS ? 0.62 : 1) }, { y: R * 0.7, r: R * 0.06 }], { n: d ? 5 : 8, capTop: false, capBot: false, phase: r() }), { p: [x, y, 0] }));
     for (let k = 0; k < n; k++) {
-      const a = ((k + (r() - 0.5) * 0.6) / n) * TAU + i * 0.9, L = R * (0.95 + r() * 0.5), X = Math.sin(a), Z = Math.cos(a), y0 = y + R * (GROWS ? 0.16 + 0.42 * r() : 0.36), sag = (GROWS ? 0.42 : 0.34) + r() * 0.34;
+      const a = ((k + (r() - 0.5) * 0.6) / n) * TAU + i * 0.9, L = R * (GROWS ? (0.92 + r() * 0.44) * (i ? 1 : 0.86) : 0.95 + r() * 0.5), X = Math.sin(a), Z = Math.cos(a), y0 = y + R * (GROWS ? 0.16 + 0.42 * r() : 0.36), sag = (GROWS ? 0.42 : 0.34) + r() * 0.34;
       if (r() < bare * (1.4 - t)) { if (!d) snags.push(tube([[x, y0, 0], [x + X * L * 0.6, y0 - L * 0.1, Z * L * 0.6]], [0.035, 0.006], 4)); continue; }
       // The bough hangs outward and down; its flat side looks at the sky.
       card('conifer', [x + X * L * 0.06, y0, Z * L * 0.06], [X, -sag, Z], [X * sag, 1, Z * sag], L * (d ? 1.6 : 0.95), L * (d ? 1.12 : 1), k % 2 ? light : inner);

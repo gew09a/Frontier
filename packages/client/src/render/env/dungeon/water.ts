@@ -1,3 +1,4 @@
+import { OTHER } from '../../materials/way.ts';
 import * as THREE from 'three';
 import { poolLevel, type DungeonDef, type DungeonGround, type WirePool } from '@frontier/shared';
 import { worldUniforms } from '../../materials/index.ts';
@@ -58,9 +59,9 @@ void main() {
   vec3 n = normalize( vec3( -s.x, 1.0, -s.y ) ), eye = normalize( cameraPosition - vAt );
   float up = max( dot( n, eye ), 0.0 ), rim = pow( 1.0 - up, 4.0 );
   float film = smoothstep( 0.25, 0.75, sin( vAt.x * 0.9 + sin( vAt.z * 0.6 ) * 2.0 + uTime * 0.05 ) * 0.5 + 0.5 + s.x * 4.0 );
-  vec3 c = mix( uDeep, uShallow, 0.24 + 0.4 * film ) * ( vLit * 1.15 );
+  vec3 c = mix( uDeep, uShallow, ${OTHER ? '0.40 + 0.5' : '0.24 + 0.4'} * film ) * ( vLit * ${OTHER ? '1.55' : '1.15'} );
   // The far wall and the vault, as a dark mirror would have them.
-  c += mix( uFog * 1.3, vLit * vec3( 0.26 ), 0.5 ) * rim * 0.85;
+  c += mix( uFog * 1.3, vLit * vec3( 0.26 ), 0.5 ) * rim * ${OTHER ? '1.5' : '0.85'};
   vec3 r = reflect( -eye, n );
   for ( int i = 0; i < ${LAMPS}; i ++ ) {
     vec3 to = uLampAt[ i ].xyz - vAt;

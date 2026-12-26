@@ -6,7 +6,7 @@ import { part, type Prop } from '../prop.ts';
 
 /** The Candlepit, the Webwood and the Far Shore: what is cut into the ground, spun over it, and washed up on it. */
 const TAU = Math.PI * 2;
-const cut: Paint = BUILDS ? { c: (f) => (f.ny > 0.7 ? '#b9af93' : f.g % 6 === 1 ? '#a99e86' : '#b4a98f'), v: 0.05, top: 0.06, fade: [0, 1.6, 0.8], surf: 'stone' } : { c: (f) => (f.ny > 0.7 ? '#d6caae' : f.g % 7 === 0 ? '#9c907a' : f.g % 3 ? '#c0b49a' : '#afa288'), v: 0.07, top: 0.12, fade: [0, 1.6, 0.7], surf: 'stone' }, waste: Paint = { c: (f) => (f.g % 3 ? '#a59a83' : '#8b806b'), v: 0.09, top: 0.14, surf: 'stone' };
+const cut: Paint = BUILDS ? { c: (f) => (f.ny > 0.7 ? '#a39b85' : f.g % 6 === 1 ? '#938a78' : '#a0977f'), v: 0.05, top: 0.06, fade: [0, 1.6, 0.8], surf: 'stone' } : { c: (f) => (f.ny > 0.7 ? '#d6caae' : f.g % 7 === 0 ? '#9c907a' : f.g % 3 ? '#c0b49a' : '#afa288'), v: 0.07, top: 0.12, fade: [0, 1.6, 0.7], surf: 'stone' }, waste: Paint = { c: (f) => (f.g % 3 ? '#a59a83' : '#8b806b'), v: 0.09, top: 0.14, surf: 'stone' };
 const silk: Paint = { c: '#c9ccd2', v: 0.05, glow: 0.2, surf: 'none' }, shroud: Paint = { c: (f) => (f.g % 3 ? '#b4b6bb' : '#9ea1a9'), v: 0.06, top: 0.2, glow: 0.05, surf: 'cloth' }, tar: Paint = { c: (f) => (f.g % 3 ? '#2d2723' : '#3a322b'), v: 0.08, top: 0.16, surf: 'timber' };
 const grey: Paint = { c: (f) => (f.g % 4 ? '#7d756a' : '#69625a'), v: 0.1, top: 0.16, surf: 'timber' }, red: Paint = { c: '#a8322a', v: 0.06, top: 0.14, surf: 'cloth' };
 /** A thread as a narrow band seen from both sides. */
@@ -23,9 +23,12 @@ const thread = (a: V3, b: V3, w: number, into: Poly, up: V3 = [0, 0, 1]): void =
 export function cutFace(v: number, d: Detail): Prop {
   const r = mulberry32(v * 13 + 5), rocks: Poly[] = [], W = 7.4, cols = d ? 4 : 7;
   // Taken out in courses that run through, each a step further back, and long blocks in every one of them.
+  let left = -W / 2, right = W / 2;
   if (BUILDS) for (let y = -2.4, k = 0; y < 3.7 + (v === 1 ? 0.8 : 0); k++) {
-    const h = y < 0 ? 2.5 : [0.95, 0.8, 1.1][k % 3]!, z = -0.4 - k * 0.3, n = d ? 2 : 3 + ((k + v) % 2); let x = -W / 2 - ((k * 0.37 + v * 0.21) % 1) * 0.5;
-    for (let i = 0; i < n && x < W / 2; i++) { const w = i === n - 1 ? W / 2 + 0.1 - x : (W / n) * (0.75 + r() * 0.5); if (y < 2.6 || r() < 0.62) rocks.push(xf(block(w - 0.03, h - 0.02, 2.8, { y0: 0, ...(d ? {} : { bev: 0.045 }) }), { p: [x + w / 2, y, z + (r() - 0.5) * 0.12], r: [0, (r() - 0.5) * 0.02, 0] })); x += w; }
+    const h = y < 0 ? 2.5 : [0.95, 0.8, 1.1][k % 3]!, z = -0.4 - k * 0.3, n = d ? 2 : 3 + ((k + v) % 2); // Towards the top less and less is left, always resting on what lies below.
+    if (y > 2.2) { if ((k + v) % 2) left += W * (0.14 + r() * 0.16); else right -= W * (0.14 + r() * 0.16); }
+    let x = left - (y > 2.2 ? 0 : ((k * 0.37 + v * 0.21) % 1) * 0.5);
+    for (let i = 0; i < n && x < right - 0.2; i++) { const w = i === n - 1 ? right + 0.1 - x : Math.min(right + 0.1 - x, (W / n) * (0.75 + r() * 0.5)); rocks.push(xf(block(w - 0.03, h - 0.02, 2.8, { y0: 0, ...(d ? {} : { bev: 0.045 }) }), { p: [x + w / 2, y, z + (r() - 0.5) * 0.12], r: [0, (r() - 0.5) * 0.02, 0] })); x += w; }
     y += h;
   } else for (let i = 0; i < cols; i++) {
     const w = W / cols, x = -W / 2 + (i + 0.5) * w; let y = -2.4, z = -0.4 + (r() - 0.5) * 0.5; const top = 3.6 + (r() - 0.35) * 1.7 + (v === 1 ? (i / cols) * 1.1 : v === 2 ? -Math.abs(i - cols / 2) * 0.35 : 0);

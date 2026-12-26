@@ -64,9 +64,9 @@ def cobble():
 def stone():
     # One stone, split along its beds: a few large planes that meet in clear edges.
     wx, wy = (noise(441, 1, 9) - 0.5) * 0.09, (noise(442, 1, 9) - 0.5) * 0.06; pts = grid_points(443, 4, 6, 0.9); d1, d2, i = cells(pts); near = lambda im: np.rint(cv2.remap(im.astype(np.float32), ((X + wx) % 1 * N).astype(np.float32), ((Y + wy) % 1 * N).astype(np.float32), cv2.INTER_NEAREST, borderMode=cv2.BORDER_WRAP)).astype(int)
-    i, edge = near(i), bend(d2 - d1, wx, wy); r = rng(444); plane, warm = blur(r.random(len(pts))[i], 1.4), blur(r.normal(0, 0.5, len(pts))[i], 2); st, _ = dabs(445, 480, 34, 12, 0.5, 0.35, 1.8); broad = noise(446, 1, 6); s = blur(plane, 2.0); light = np.clip((s - np.roll(s, 3, 0)) * 3.0, -1, 1)
-    crack = ss(0.024, 0.004, edge) * ss(0.56, 0.68, noise(447, 1, 6)); lip = ss(0.055, 0.010, edge) * (1 - crack); v = (0.86 + 0.14 * plane + 0.18 * (st - 0.5) + 0.16 * (broad - 0.5) + 0.20 * light) * (1 + 0.03 * lip); moss = ss(0.60, 0.74, noise(448, 1, 9)) * (1 - crack)
-    c = lerp(hue(v, warm + 0.6 * (st - 0.5)), SHADE * 1.05, (0.45 * crack)[..., None]); return lerp(c, c * np.array([0.94, 1.03, 0.80]), (0.35 * moss)[..., None]), blur(lift(plane + 0.35 * broad + 0.12 * st) - 0.32 * crack, 1.2)
+    i, edge = near(i), bend(d2 - d1, wx, wy); r = rng(444); plane, warm = blur(r.random(len(pts))[i], 1.4), blur(r.normal(0.05, 0.20, len(pts))[i], 3); st, _ = dabs(445, 480, 34, 12, 0.5, 0.35, 1.8); broad = noise(446, 1, 6); s = blur(plane, 2.0); light = np.clip((s - np.roll(s, 3, 0)) * 3.0, -1, 1)
+    crack = ss(0.024, 0.004, edge) * ss(0.56, 0.68, noise(447, 1, 6)); lip = ss(0.055, 0.010, edge) * (1 - crack); v = (0.86 + 0.09 * plane + 0.18 * (st - 0.5) + 0.16 * (broad - 0.5) + 0.20 * light) * (1 + 0.03 * lip); moss = ss(0.60, 0.74, noise(448, 1, 9)) * (1 - crack)
+    c = lerp(hue(v, warm + 0.35 * (st - 0.5)), SHADE * 1.05, (0.45 * crack)[..., None]); return lerp(c, c * np.array([0.94, 1.03, 0.80]), (0.22 * moss)[..., None]), blur(lift(plane + 0.35 * broad + 0.12 * st) - 0.32 * crack, 1.2)
 
 
 def slate():
@@ -103,9 +103,9 @@ def plaster():
 
 
 def thatch():
-    # Bundles laid in rows, each a brushful of reed: light at its cut ends, dark under the next.
-    st, h = dabs(501, 2600, 44, 4.2, 0.10, np.pi / 2, 1.0); y = Y * 5 + (noise(502, 1, 7, 0.9) - 0.5) * 0.30 + (st - 0.5) * 0.10; t = y - np.floor(y); run, old = noise(503, 1, 12, 1.0, 1.0, 5.0), noise(504, 1, 6); rot = ss(0.60, 0.72, noise(505, 1, 16, 0.9, 1.0, 2.0))
-    v = (0.78 + 0.44 * (st - 0.5) + 0.14 * t + 0.20 * (run - 0.5)) * (1 - 0.13 * ss(0.30, 0.0, t)) * (1 + 0.07 * ss(0.70, 0.98, t)); c = hue(v, 0.9 * (st - 0.4) + 0.9 * (old - 0.5)); return lerp(c, c * np.array([0.88, 1.0, 0.76]), (0.3 * rot)[..., None]), lift(blur(h, 1) * 0.6 + 0.24 * t)
+    # Bundles laid in rows, but by hand and long ago: no row runs through, every one of them ends in straws of its own length, and half of them the weather has combed out.
+    st, h = dabs(501, 3200, 46, 3.8, 0.10, np.pi / 2, 1.0); straw = noise(506, 10, 90, 0.4, 1.0, 12.0); y = Y * 4 + (noise(502, 1, 8, 0.9) - 0.5) * 1.5 + (straw - 0.5) * 0.85 + (st - 0.5) * 0.25; t = y - np.floor(y); told = ss(0.38, 0.62, noise(507, 1, 7, 0.9)); run, old = noise(503, 1, 12, 1.0, 1.0, 5.0), noise(504, 1, 6); rot = ss(0.60, 0.72, noise(505, 1, 16, 0.9, 1.0, 2.0))
+    v = (0.80 + 0.46 * (st - 0.5) + 0.16 * (straw - 0.5) + 0.10 * t * told + 0.22 * (run - 0.5)) * (1 - 0.15 * ss(0.34, 0.0, t) * told); c = hue(v, 0.8 * (st - 0.4) + 1.0 * (old - 0.5)); return lerp(c, c * np.array([0.88, 1.0, 0.76]), (0.3 * rot)[..., None]), lift(blur(h, 1) * 0.7 + 0.16 * t * told)
 
 
 def earth():

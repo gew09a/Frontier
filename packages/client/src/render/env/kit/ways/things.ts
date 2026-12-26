@@ -2,7 +2,7 @@ import { mulberry32 } from '@frontier/shared';
 import { BUILDS, byBuilt, byGrown } from '../../../materials/way.ts';
 import { block, cloth, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { ball } from '../../../materials/geo/round.ts';
-import { cask, crownTeeth, gableRoof, iron, merlons, plank, stone, timber, type Detail } from '../carpentry.ts';
+import { cask, crownTeeth, gableRoof, iron, merlons, pennant, plank, stone, timber, type Detail } from '../carpentry.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
 import { standing } from './craft.ts';
@@ -27,7 +27,7 @@ export function cart(v: number, d: Detail): Prop {
   const r = mulberry32(v + 60), R = 0.63, tip = 0.1, out: Prop = [], rig = (p: Poly): Poly => xf(xf(p, { p: [0, -R, 0.55] }), { r: [tip, 0, 0], p: [0, R, -0.55] }), deck = R + 0.13;
   out.push(part(rig(xf(boards(r, d ? 1 : 6, 1.16, 2.2, 0.035), { p: [0, deck, -0.55] })), OLD));
   const sides: Poly[] = [], frame: Poly[] = [xf(tube([[-0.92, R, -0.55], [0.92, R, -0.55]], [0.045, 0.045], 6), {})];
-  for (const s of [-1, 1]) { for (let i = 0; i < (d ? 1 : 2); i++) sides.push(board(0.028, d ? 0.36 : 0.17, 2.2, [s * 0.6, deck + 0.12 + i * 0.185, -0.55], [0, 0, -s * 0.06])); for (const z of [-1.55, -0.55, 0.42]) frame.push(board(0.055, 0.5, 0.06, [s * 0.645, deck + 0.16, z], [0, 0, -s * 0.06])); frame.push(tube([[s * 0.42, deck - 0.05, -1.55], [s * 0.42, deck - 0.05, 0.5], [s * 0.36, deck - 0.06, 1.3], [s * 0.33, deck - 0.02, 2.1]], [0.042, 0.042, 0.036, 0.028], d ? 4 : 6)); }
+  for (const s of [-1, 1]) { for (let i = 0; i < (d ? 1 : 2); i++) sides.push(board(0.028, d ? 0.36 : 0.17, 2.2, [s * 0.6, deck + 0.12 + i * 0.185, -0.55], [0, 0, -s * 0.06])); for (const z of [-1.55, -0.55, 0.42]) frame.push(board(0.055, 0.5, 0.06, [s * 0.645, deck + 0.16, z], [0, 0, -s * 0.06])); frame.push(tube([[s * 0.42, deck - 0.05, -1.55], [s * 0.42, deck - 0.05, 0.5], [s * 0.36, deck - 0.06, 1.3], [s * 0.33, deck - 0.02, byBuilt(2.1, 2.1, 1.84)]], [0.042, 0.042, 0.036, 0.028], d ? 4 : 6)); }
   sides.push(board(1.16, 0.34, 0.028, [0, deck + 0.2, -1.64], [-0.08, 0, 0]));
   out.push(part(rig(join(...sides)), OLD), part(rig(join(...frame)), GREY));
   for (const s of [-1, 1]) out.push(...wheel(R, d).map((q) => part(xf(q.poly, { p: [s * 0.78, R, -0.55], r: [0.2 * s, 0, s * 0.02] }), q.paint)));
@@ -40,8 +40,8 @@ function sack(r: () => number, p: V3, turn: V3 = [0, 0, 0], k = 1): Poly {
   const a = r() * 6; return xf(warp(loft([{ y: 0, rx: 0.21, rz: 0.17 }, { y: 0.07, rx: 0.25, rz: 0.2 }, { y: 0.3, rx: 0.235, rz: 0.18 }, { y: 0.5, rx: 0.16, rz: 0.12 }, { y: 0.585, rx: 0.05, rz: 0.045 }, { y: 0.62, rx: 0.055, rz: 0.05 }, { y: 0.69, rx: 0.1, rz: 0.075 }], { n: 12 }), (x, y, z) => { const q = Math.atan2(x, z); return [x * (1 + 0.05 * Math.sin(q * 5 + a + y * 9)), y, z * (1 + 0.06 * Math.sin(q * 4 - a))]; }), { p, r: turn, s: k });
 }
 export function barrels(v: number, d: Detail): Prop {
-  const { wood, hoops } = cask(0.84, 0.255, 0.3, d), spots: readonly { p: V3; r: V3 }[] = v === 0 ? [{ p: [-0.34, 0, -0.16], r: [0, 0, 0] }, { p: [0.36, 0, -0.24], r: [0, 1, 0] }, { p: [0.05, 0.3, 0.24], r: [Math.PI / 2, 0.42, 0] }] : [{ p: [-0.35, 0, 0.12], r: [0, 0, 0] }, { p: [0.36, 0, 0.16], r: [0, 1, 0.012] }, { p: [0.04, 0, -0.44], r: [0, 2, 0] }], all = (q: Poly): Poly => join(...spots.map((s) => xf(q, s))), out: Prop = [part(all(wood), { ...OLD, v: 0.1 })];
-  if (!d) { out.push(part(all(warp(hoops, (x, y, z) => { const q = Math.hypot(x, z) || 1, k = (q - 0.004) / q; return [x * k, y, z * k]; })), iron)); if (v) { const r = mulberry32(9); out.push(part(sack(r, [0.72, 0, -0.3], [0, 0.8, 0.05]), SACK)); } }
+  const { wood, hoops } = cask(0.84, 0.255, 0.3, d), spots: readonly { p: V3; r: V3 }[] = v === 0 ? [{ p: [-0.34, 0, -0.16], r: [0, 0, 0] }, { p: [0.36, 0, -0.24], r: [0, 1, 0] }, { p: [0.05, 0.3, byBuilt(0.24, 0.24, 0.06)], r: [Math.PI / 2, 0.42, 0] }] : [{ p: [-0.35, 0, 0.12], r: [0, 0, 0] }, { p: [0.36, 0, 0.16], r: [0, 1, 0.012] }, { p: [0.04, 0, -0.44], r: [0, 2, 0] }], all = (q: Poly): Poly => join(...spots.map((s) => xf(q, s))), out: Prop = [part(all(wood), { ...OLD, v: 0.1 })];
+  if (!d) { out.push(part(all(warp(hoops, (x, y, z) => { const q = Math.hypot(x, z) || 1, k = (q - 0.004) / q; return [x * k, y, z * k]; })), iron)); if (v) { const r = mulberry32(9); out.push(part(sack(r, [byBuilt(0.72, 0.72, 0.46), 0, byBuilt(-0.3, -0.3, -0.42)], [0, 0.8, 0.05]), SACK)); } }
   return out;
 }
 export function crates(v: number, d: Detail): Prop {
@@ -83,7 +83,7 @@ export function well(_v: number, d: Detail): Prop {
 const HEAPS = ['#8a5a34', '#5d3a3a', '#686a45', '#8d7c55', '#6e4f38'] as const;
 /** Two trestles, four boards, four poles and a sheet somebody has patched. */
 export function market(v: number, d: Detail): Prop {
-  const r = mulberry32(v + 40), out: Prop = [], H = [2.05, 2.45], pole = (x: number, z: number, h: number): Poly => tube([[x, -0.1, z], [x * 1.005, h, z]], byBuilt([0.036, 0.028], [0.036, 0.028], [0.056, 0.048]), d ? 4 : 7);
+  const r = mulberry32(v + 40), out: Prop = [], H = [byBuilt(2.05, 2.05, 2.2), byBuilt(2.45, 2.45, 2.55)], pole = (x: number, z: number, h: number): Poly => tube([[x, -0.1, z], [x * 1.005, h, z]], byBuilt([0.036, 0.028], [0.036, 0.028], [0.056, 0.048]), d ? 4 : 7);
   out.push(part(join(...[-1, 1].flatMap((s) => [pole(s * 1.62, 1.0, H[0]!), pole(s * 1.62, -0.95, H[1]!)]), tube([[-1.75, H[0]!, 1.0], [1.75, H[0]! + 0.02, 1.0]], [0.026, 0.026], 5), tube([[-1.75, H[1]!, -0.95], [1.75, H[1]! - 0.02, -0.95]], [0.026, 0.026], 5)), { ...GREY, surf: 'bark' }));
   // The sheet hangs between its poles and is drawn out over the front.
   const m = d ? 3 : 14, k = d ? 3 : 9, p: number[] = [], f: number[] = [], g: number[] = [], stripe = byBuilt(0, 0, 1), dye = [PAL.crimson, PAL.teal, PAL.brassDark][v]!;
@@ -101,7 +101,7 @@ export function market(v: number, d: Detail): Prop {
 export function signpost(v: number, d: Detail): Prop {
   const r = mulberry32(v + 4), arms = [0.3, 2.2, -1.9].slice(0, v === 1 ? 2 : 3), out: Prop = [part(xf(block(0.125, 2.75, 0.115, { y0: -0.35, tx: 0.88, tz: 0.88, bev: 0.014 }), { r: [0.015, 0.2, byBuilt(0.02, 0.07, 0.01)] }), GREY)], marks: Poly[] = [], arrow = (a: number, y: number): Poly => { const pts: [number, number][] = [[-0.08, -0.07], [0.62, -0.075], [0.72, 0], [0.62, 0.07], [-0.08, 0.075]], p: number[] = [], f: number[] = [], g: number[] = []; for (const z of [-0.013, 0.013]) for (const [x, yy] of pts) p.push(x, yy, z); for (let i = 1; i < 4; i++) { f.push(0, i + 1, i, 5, 5 + i, 6 + i); g.push(0, 1); } for (let i = 0; i < 5; i++) { const j = (i + 1) % 5; f.push(i, j, 5 + j, i, 5 + j, 5 + i); g.push(2 + i, 2 + i); } return xf({ p, f, g, crease: 20 }, { p: [Math.sin(a) * 0.07, y, Math.cos(a) * 0.07], r: [0, a, (r() - 0.5) * byBuilt(0.06, 0.28, 0.05)] }); };
   out.push(part(join(...arms.map((a, i) => arrow(a + (r() - 0.5) * 0.3, 2.12 - i * 0.24))), OLD));
-  if (!d) { arms.forEach((a, i) => { for (let k = 0; k < 5; k++) marks.push(xf(xf(board(0.052, 0.055, 0.002, [0.1 + k * 0.095, 0, 0.0145]), {}), { p: [Math.sin(a) * 0.07, 2.12 - i * 0.24, Math.cos(a) * 0.07], r: [0, a, 0] })); }); out.push(part(join(...Array.from({ length: 7 }, (_, i) => { const a = i * 0.9; return xf(rock(r, 0.13 + r() * 0.05, { detail: 1, cuts: 5 }), { p: [Math.sin(a) * 0.2, 0.0, Math.cos(a) * 0.2] }); })), { ...stone(0.3), surf: 'stone' })); if (byBuilt(false, true, false) && v === 0) out.push(part(xf(rock(r, 0.11, { detail: 2, cuts: 2, rough: 0.05, squash: [0.8, 1, 1.05] }), { p: [0.03, 2.46, 0.02] }), { c: PAL.boneShade, v: 0.06, surf: 'bone' })); }
+  if (!d) { arms.forEach((a, i) => { for (let k = 0; k < 5; k++) marks.push(xf(xf(board(0.052, 0.055, 0.002, [0.1 + k * 0.095, 0, 0.0145]), {}), { p: [Math.sin(a) * 0.07, 2.12 - i * 0.24, Math.cos(a) * 0.07], r: [0, a, 0] })); }); out.push(part(join(...Array.from({ length: 7 }, (_, i) => { const a = i * 0.9; return xf(rock(r, 0.13 + r() * 0.05, { detail: byBuilt(1, 1, 0), cuts: 5 }), { p: [Math.sin(a) * 0.2, 0.0, Math.cos(a) * 0.2] }); })), { ...stone(0.3), surf: 'stone' })); if (byBuilt(false, true, false) && v === 0) out.push(part(xf(rock(r, 0.11, { detail: 2, cuts: 2, rough: 0.05, squash: [0.8, 1, 1.05] }), { p: [0.03, 2.46, 0.02] }), { c: PAL.boneShade, v: 0.06, surf: 'bone' })); }
   return out;
 }
 /** A horn lantern, `k` times as large as one that a hand carries, and the chain it hangs by. */
@@ -110,7 +110,7 @@ const lantern = (x: number, y: number, z: number, from: number, k: number, d: De
   return [part(join(at(join(loft([{ y: 0.12, r: 0.1 }, { y: 0.15, r: 0.1 }, { y: 0.24, r: 0.03 }, { y: 0.26, r: 0.012 }], { n }), loft([{ y: -0.135, r: 0.085 }, { y: -0.115, r: 0.088 }], { n }), ...(d ? [] : Array.from({ length: n }, (_, i) => { const a = ((i + 0.5) / n) * TAU; return tube([[Math.sin(a) * 0.082, -0.12, Math.cos(a) * 0.082], [Math.sin(a) * 0.082, 0.13, Math.cos(a) * 0.082]], [0.007, 0.007], 3); })))), tube([[x, from, z], [x, y + 0.25 * k, z]], [0.009, 0.007], 3)), iron), part(at(loft([{ y: -0.115, r: 0.072 }, { y: 0.12, r: 0.076 }], { n })), { c: '#ffb457', glow: 1, v: 0.02, surf: 'none' })];
 };
 /** Post, arm and light: how high the post is, how far out the lantern hangs, how high, how large. */
-const [LH, LX, LY, LK] = byBuilt([2.55, 0.36, 2.19, 1], [2.55, 0, 2.71, 1], [2.95, 0.46, 2.42, 1.55]) as [number, number, number, number];
+const [LH, LX, LY, LK] = byBuilt([2.55, 0.36, 2.19, 1], [2.55, 0, 2.71, 1], [3.35, 0.42, 2.84, 1.55]) as [number, number, number, number];
 /** On an arm of iron; in the harsh way a basket for a fire that nobody has lit. */
 export function lampPost(_v: number, d: Detail): Prop {
   const cresset = byBuilt(false, true, false), h = LH, w = byBuilt(0.13, 0.13, 0.175), post = part(xf(block(w, h + 0.4, w, { y0: -0.35, tx: 0.82, tz: 0.82, bev: byBuilt(0.014, 0.014, 0.022) }), { r: [0, 0.1, byBuilt(0.008, 0.035, 0)] }), GREY);
@@ -160,8 +160,8 @@ export function camp(v: number, d: Detail): Prop {
 
 // ── Stone ───────────────────────────────────────────────────────────────────────
 /** Rock as it breaks: along its beds and across them. Planes meet in edges that a few winters have blunted, never in a curve. */
-export function crag(seed: number, s: V3, at: V3, turn: number, d: Detail): Poly {
-  const r = mulberry32(seed), { v, f } = ball(d ? 1 : 3), tilt = (r() - 0.5) * 0.5, bed: V3 = [Math.sin(tilt), Math.cos(tilt), (r() - 0.5) * 0.24], cuts = Array.from({ length: 11 }, (_, i) => { const a = i * 2.4 + r(), y = i < 3 ? 0.75 + r() * 0.3 : (r() - 0.62) * 0.9, q = Math.sqrt(Math.max(0.05, 1 - Math.min(1, y * y))); return { n: [Math.sin(a) * q, y, Math.cos(a) * q] as V3, d: 0.6 + r() * 0.26 }; }), p: number[] = [], beds = 5 + Math.floor(r() * 3);
+export function crag(seed: number, s: V3, at: V3, turn: number, d: Detail, fine = 3): Poly {
+  const r = mulberry32(seed), { v, f } = ball(d ? 1 : fine), tilt = (r() - 0.5) * 0.5, bed: V3 = [Math.sin(tilt), Math.cos(tilt), (r() - 0.5) * 0.24], cuts = Array.from({ length: 11 }, (_, i) => { const a = i * 2.4 + r(), y = i < 3 ? 0.75 + r() * 0.3 : (r() - 0.62) * 0.9, q = Math.sqrt(Math.max(0.05, 1 - Math.min(1, y * y))); return { n: [Math.sin(a) * q, y, Math.cos(a) * q] as V3, d: 0.6 + r() * 0.26 }; }), p: number[] = [], beds = 5 + Math.floor(r() * 3);
   for (let i = 0; i < v.length; i += 3) {
     let k = 1; const x = v[i]!, y = v[i + 1]!, z = v[i + 2]!; for (const c of cuts) { const q = x * c.n[0] + y * c.n[1] + z * c.n[2]; if (q > 0) k = Math.min(k, c.d / q); }
     // Harder and softer layers: every bed stands out or back by a finger.
@@ -172,8 +172,8 @@ export function crag(seed: number, s: V3, at: V3, turn: number, d: Detail): Poly
 }
 const ROCK: Paint = { c: (f) => (f.ny > 0.62 && f.g % 5 < byGrown(2, 1, 3) ? byGrown('#6e7058', '#4f5242', '#6f7449') : f.g % 7 === 2 ? byGrown('#85827a', '#64625e', '#8d877a') : byGrown('#75726a', '#565451', '#7a7468')), v: 0.05, top: 0.1, fade: [-0.1, 0.55, 0.58], surf: 'stone' };
 export function boulder(v: number, d: Detail): Prop {
-  const s = 900 + v * 17, out = v === 1 ? [crag(s, [1.05, 0.95, 0.85], [-0.35, 0.3, 0], 0.4, d), crag(s + 3, [0.7, 0.55, 0.62], [0.78, 0.12, 0.35], 1.7, d)] : v === 2 ? [crag(s, [1.35, 0.6, 1.0], [0, 0.12, 0], 0.9, d), crag(s + 5, [0.8, 0.45, 0.7], [-0.2, 0.55, 0.05], 0.2, d)] : [crag(s, [1.2, 1.0, 0.95], [0, 0.28, 0], 0.2, d)];
-  if (!d) { const r = mulberry32(s); for (let i = 0; i < 6; i++) { const a = r() * TAU, z = 0.1 + r() * 0.2, q = 1.15 + r() * 0.6; out.push(crag(s + 20 + i, [z * 1.3, z * 0.7, z], [Math.sin(a) * q, z * 0.15, Math.cos(a) * q], r() * 6, 1)); } }
+  const s = 900 + v * 17, out = v === 1 ? [crag(s, [1.05, 0.95, 0.85], [-0.35, 0.3, 0], 0.4, d), crag(s + 3, [0.7, 0.55, 0.62], [0.78, 0.12, 0.35], 1.7, d, 2)] : v === 2 ? [crag(s, [1.35, 0.6, 1.0], [0, 0.12, 0], 0.9, d), crag(s + 5, [0.8, 0.45, 0.7], [-0.2, 0.55, 0.05], 0.2, d, 2)] : [crag(s, [1.2, 1.0, 0.95], [0, 0.28, 0], 0.2, d)];
+  if (!d) { const r = mulberry32(s); for (let i = 0; i < 3; i++) { const a = r() * TAU, z = 0.1 + r() * 0.2, q = 1.15 + r() * 0.6; out.push(crag(s + 20 + i, [z * 1.3, z * 0.7, z], [Math.sin(a) * q, z * 0.15, Math.cos(a) * q], r() * 6, 1)); } }
   return [part(join(...out), ROCK)];
 }
 export function stones(v: number, d: Detail): Prop {
@@ -189,7 +189,16 @@ export function stoneGate(_v: number, d: Detail): Prop {
     out.push(part(join(xf(block(big, h + 0.4, big * 1.6, { y0: -0.4, bev: byBuilt(0.02, 0.02, 0.05) }), { p: [x, 0, 0] }), xf(block(big + 0.16, 1.1, big * 1.6 + 0.2, { y0: -0.4, tx: 0.94, tz: 0.95 }), { p: [x, 0, 0] })), S), part(join(xf(block(big + 0.22, 0.2, big * 1.6 + 0.22, { y0: h - 0.2, bev: 0.02 }), { p: [x, 0, 0] }), xf(block(big + 0.08, 0.12, big * 1.6 + 0.08, { y0: 4.5, bev: 0.02 }), { p: [x, 0, 0] })), { c: '#6a6458', v: 0.05, surf: 'stone' }));
     for (const z of [-1, 1]) out.push(part(xf(merlons(2.1, h, z * 1.45, d, 0.62), { p: [x, 0, 0] }), bare)); out.push(part(xf(merlons(3.0, h, 0.92 * s, d, 0.62), { r: [0, Math.PI / 2, 0], p: [x, 0, 0] }), bare));
     out.push(part(join(...[1.56, -1.56].flatMap((z) => [2.6, 6.1].map((y) => xf(block(0.13, 0.95, 0.03), { p: [x, y, z] })))), BLACK));
-    if (!d && byBuilt(true, false, true)) out.push(part(xf(cloth({ w0: 0.62, w1: 0.6, len: 2.3, cols: 3, rows: 6, thick: 0.02, hem: (u) => 0.12 * Math.sin(u * 5) }), { p: [x, 5.75, 1.62] }), { c: byBuilt('#5d3a36', '#4a3432', '#2f5c78'), v: 0.06, sway: (_x, y) => (5.75 - y) * 0.02, surf: 'cloth' }));
+    if (!d && byBuilt(true, false, false)) out.push(part(xf(cloth({ w0: 0.62, w1: 0.6, len: 2.3, cols: 3, rows: 6, thick: 0.02, hem: (u) => 0.12 * Math.sin(u * 5) }), { p: [x, 5.75, 1.62] }), { c: '#5d3a36', v: 0.06, sway: (_x, y) => (5.75 - y) * 0.02, surf: 'cloth' }));
+    if (byBuilt(false, false, true)) {
+      // Banners towards the road and towards the town, a brass band across each; on one side a roof over the watch, on the other the pole it is called to.
+      const face = big * 0.8 + 0.07; for (const z of [-1, 1]) if (!d || z > 0) out.push(part(xf(tube([[-0.62, 0, 0], [0.62, 0, 0]], [0.03, 0.03], 5), { p: [x, 6.32, z * (face + 0.03)] }), { ...GREY, c: PAL.woodDark }), part(xf(cloth({ w0: 1.06, w1: 1.0, len: z > 0 ? 3.1 : 2.6, cols: d ? 2 : 4, rows: d ? 3 : 7, thick: 0.02, hem: (u) => 0.42 * (1 - Math.abs(u)) }), { p: [x, 6.3, z * (face + 0.04)], ...(z < 0 ? { r: [0, Math.PI, 0] as V3 } : {}) }), { c: (f) => (f.y > 5.72 && f.y < 6.05 ? '#b98a35' : z > 0 ? '#9c3a32' : '#2f6478'), v: 0.05, sway: (_x, y) => Math.max(0, 6.3 - y) * 0.018, surf: 'cloth' }));
+      if (s > 0) {
+        const a = big / 2 + 0.34, b = big * 0.8 + 0.34, k = Math.SQRT2;
+        out.push(part(join(...[-1, 1].flatMap((q) => [-1, 1].map((w) => xf(block(0.2, 1.7, 0.2, { y0: 0, bev: 0.018 }), { p: [x + q * (a - 0.5), h, w * (b - 0.5)] })))), timber), part(xf(loft([{ y: 0, rx: a * k, rz: b * k }, { y: 0.13, rx: a * k, rz: b * k }, { y: 0.75, rx: a * k * 0.72, rz: b * k * 0.72 }, { y: 3.1, rx: 0.1, rz: 0.55 }], { n: 4, phase: Math.PI / 4 }), { p: [x, h + 1.6, 0] }), { c: '#8a4636', v: 0.09, top: 0.08, surf: 'slate' }));
+        out.push(...pennant([x, h + 4.5, 0], 1.9, 1.5, PAL.teal, d));
+      } else out.push(...pennant([x, h, 0], 4.4, 1.9, PAL.crimson, d));
+    }
   }
   // The arch: two arcs that meet in a point, each stone cut to its place, and the wall over it. It rises from half a man's height, so that nobody rides into it.
   const N = 9, R = 4.0, foot = 1.5, end = Math.acos(1 / R), at = (t: number, k: number): [number, number] => [-1 + (R + k) * Math.cos(end * t), foot + (R + k) * Math.sin(end * t)], ring: Poly[] = [], fill: Poly[] = [];
@@ -200,6 +209,7 @@ export function stoneGate(_v: number, d: Detail): Prop {
   const half = (s: number): [number, number, number][] => [[s * 3.2, foot, 7.02], ...Array.from({ length: N + 1 }, (_, i): [number, number, number] => { const [x, y] = at(i / N, 0.1); return [s * Math.max(0, x), y, 7.02]; })];
   fill.push(standing([...half(-1), ...half(1).reverse()], 2.06));
   out.push(part(join(...ring), { c: '#77705f', v: 0.09, surf: 'stone' }), part(join(...fill), bare), part(xf(block(6.0, 0.18, 2.3, { y0: 7.0, bev: 0.02 }), {}), { c: '#6a6458', v: 0.05, surf: 'stone' }), part(join(merlons(5.9, 7.18, 0.98, d, 0.62), merlons(5.9, 7.18, -0.98, d, 0.62)), bare));
+  if (byBuilt(false, false, true)) out.push(part(xf(loft([{ y: 0, rx: 0.62, rz: 0.72 }, { y: 0.1, rx: 0.6, rz: 0.7 }], { n: 5, phase: Math.PI }), { r: [Math.PI / 2, 0, 0], p: [0, 6.28, 1.03] }), { c: '#2f6478', v: 0.04, surf: 'timber' }), part(xf(loft([{ y: 0, rx: 0.71, rz: 0.81 }, { y: 0.07, rx: 0.7, rz: 0.8 }], { n: 5, phase: Math.PI }), { r: [Math.PI / 2, 0, 0], p: [0, 6.28, 1.0] }), { c: '#b98a35', v: 0.04, surf: 'metal' }));
   if (d) return out;
   out.push(...lantern(0, 4.1, -0.45, 5.4, byBuilt(1.2, 1, 1.7), d));
   out.push(part(join(...Array.from({ length: 9 }, (_, i) => { const x = -2.4 + i * 0.6; return xf(block(0.05, 0.9, 0.05, { y0: 0 }), { p: [x, 4.75 - 0.32 * x * x * 0.36, 0.62] }); })), iron));
@@ -236,6 +246,7 @@ export function palisadeGate(_v: number, d: Detail): Prop {
   for (const s of [-1, 1]) for (const z of [-0.55, 0.55]) posts.push(xf(loft([{ y: -0.5, r: 0.17 }, { y: 5.0, r: 0.145 }, { y: 5.15, r: 0.1 }], { n: d ? 5 : 9, straight: true }), { p: [s * 2.9, 0, z] }), ...(d ? [] : [tube([[s * 2.9, 2.6, z], [s * 2.1, 3.72, z]], [0.075, 0.07], 6)]));
   for (const z of [-0.55, 0.55]) posts.push(tube([[-3.35, 3.82, z], [3.35, 3.86, z]], [0.135, 0.125], d ? 5 : 8));
   out.push(part(join(...posts), { ...GREY, surf: 'bark' }), part(xf(boards(r, d ? 1 : 28, 6.4, 1.35, 0.05), { p: [0, 4.0, 0] }), OLD), part(join(...Array.from({ length: d ? 5 : 26 }, (_, i, q = d ? 5 : 26) => xf(loft([{ y: 0, r: 2.9 / q }, { y: 0.95 + r() * 0.2, r: 2.7 / q }, { y: 1.25 + r() * 0.15, r: 0.01 }], { n: 5, straight: true }), { p: [-2.95 + ((i + 0.5) * 5.9) / q, 4.0, 0.6] }))), { ...GREY, surf: 'bark' }));
+  if (byBuilt(false, false, true)) out.push(...pennant([-2.9, 5.1, 0.55], 2.6, 1.5, PAL.teal, d), ...pennant([2.9, 5.1, 0.55], 2.6, 1.5, PAL.crimson, d));
   if (d) return out;
   out.push(...lantern(0, 3.2, 0, 3.98, byBuilt(1.2, 1, 1.55), d));
   for (const s of [-1, 1]) out.push(part(xf(boards(r, 9, 2.3, 3.3, 0.07), { r: [Math.PI / 2, Math.PI / 2, 0], p: [s * 2.72, 1.75, -1.75] }), OLD), part(join(...[0.7, 1.75, 2.8].map((y) => xf(block(0.05, 0.13, 2.25), { p: [s * 2.66, y, -1.75] })), xf(tube([[0, 0.7, -0.9], [0, 2.75, 0.9]], [0.05, 0.05], 5), { p: [s * 2.63, 0, -1.75] })), GREY));
