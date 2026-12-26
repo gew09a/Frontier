@@ -1,252 +1,52 @@
-   0.0 building
-  22.0 in after 11.6 s; downloaded 5.58 MB
-  89.0 {"place":"elder","frames":181,"rafs":177,"median":50,"worst":2617.4,"script":45.47,"layout":0.45,"task":50.5,"ours":44.4,"own":{"sim":1.27,"actors":1.92,"env":2.43,"modules":1.9,"render":36.88},"calls":284,"ktris":945,"ratio":1,"passes":17.6,"upKB":21,"texMB":455,"bufMB":395,"msMB":32,"heapMB":1084,"dom":4894,"people":3,"foes":14,"at":[-3157,57,-690]}
- 137.9 {"place":"air","frames":121,"rafs":176,"median":50,"worst":116.6,"script":39.03,"layout":4.12,"task":50.64,"ours":36.76,"own":{"sim":2.02,"actors":1.31,"env":9.65,"modules":2.59,"render":21.19},"calls":163,"ktris":332,"ratio":1,"passes":0,"upKB":108,"texMB":310,"bufMB":285,"msMB":32,"heapMB":1059,"dom":4895,"people":1,"foes":0,"at":[752,629,-4765]}
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-=== prof-b-air.cpuprofile: busy 9.0 s of 9.2
--- self
- 23.8%   2132 ms  (program) :0
-  4.4%    390 ms  look quickBatch-57PxPg3F.js:288
-  3.5%    318 ms  tread continent-Bjrx7scq.js:7828
-  3.3%    296 ms  updateMatrixWorld index-C0FUEuzD.js:10965
-  3.1%    279 ms  multiplyMatrices index-C0FUEuzD.js:9148
-  2.5%    226 ms  projectObject index-C0FUEuzD.js:36920
-  2.3%    206 ms  update index-C0FUEuzD.js:26776
-  2.1%    189 ms  WebGLRenderer.renderBufferDirect index-C0FUEuzD.js:36628
-  2.1%    186 ms  bindVertexArray :0
-  2.0%    180 ms  setProgram index-C0FUEuzD.js:37179
-  1.8%    162 ms  update index-C0FUEuzD.js:29411
-  1.5%    136 ms  needsUpdate index-C0FUEuzD.js:28190
-  1.3%    118 ms  touches continent-Bjrx7scq.js:7854
-  1.2%    111 ms  getBindingState index-C0FUEuzD.js:28144
-  1.1%     98 ms  noise2 index-C0FUEuzD.js:86365
-  1.0%     94 ms  viewOf quickBatch-57PxPg3F.js:253
-  1.0%     86 ms  send :0
-  0.9%     77 ms  order continent-Bjrx7scq.js:3843
-  0.8%     69 ms  update skyline-Bb1aa22u.js:374
-  0.8%     69 ms  uniformMatrix4fv :0
-  0.7%     67 ms  swell icons-CQpu0Fc0.js:5185
-  0.7%     60 ms  copy index-C0FUEuzD.js:14182
-  0.7%     59 ms  bindTexture :0
-  0.6%     58 ms  uniform3f :0
-  0.6%     50 ms  setValue index-C0FUEuzD.js:30253
-  0.6%     50 ms  refresh continent-Bjrx7scq.js:5601
-  0.6%     50 ms  upload index-C0FUEuzD.js:30261
-  0.5%     49 ms  sock.onmessage index-C0FUEuzD.js:304114
-  0.5%     48 ms  light streets-C-uuDxjm.js:762
-  0.5%     48 ms  renderObject index-C0FUEuzD.js:37051
-  0.5%     47 ms  setup index-C0FUEuzD.js:28119
-  0.5%     47 ms  postMessage :0
-  0.5%     46 ms  frame index-C0FUEuzD.js:314225
-  0.5%     46 ms  mesh.onBeforeRender continent-Bjrx7scq.js:8130
-  0.5%     44 ms  (anon) :12
-  0.5%     44 ms  look continent-Bjrx7scq.js:3895
-  0.5%     43 ms  waystoneSites icons-CQpu0Fc0.js:2788
-  0.5%     42 ms  renderObjects index-C0FUEuzD.js:37041
-  0.4%     39 ms  (garbage collector) :0
-  0.4%     38 ms  showing continent-Bjrx7scq.js:7862
-  0.4%     37 ms  base icons-CQpu0Fc0.js:5249
-  0.4%     36 ms  texSubImage2D :0
-  0.4%     36 ms  detail icons-CQpu0Fc0.js:5286
-  0.4%     35 ms  update modules-DP0AHdCp.js:44003
-  0.4%     32 ms  (anon) continent-Bjrx7scq.js:3846
--- total
- 72.1%   6454 ms  frame index-C0FUEuzD.js:314225
- 41.8%   3744 ms  render index-C0FUEuzD.js:306190
- 41.7%   3735 ms  render index-C0FUEuzD.js:305947
- 41.6%   3727 ms  WebGLRenderer.render index-C0FUEuzD.js:36838
- 23.8%   2132 ms  (program) :0
- 21.6%   1935 ms  renderScene index-C0FUEuzD.js:36966
- 21.6%   1931 ms  renderObjects index-C0FUEuzD.js:37041
- 21.1%   1890 ms  renderObject index-C0FUEuzD.js:37051
- 18.6%   1662 ms  WebGLRenderer.renderBufferDirect index-C0FUEuzD.js:36628
- 17.8%   1594 ms  update continent-Bjrx7scq.js:8796
- 13.1%   1174 ms  projectObject index-C0FUEuzD.js:36920
- 10.0%    894 ms  setProgram index-C0FUEuzD.js:37179
-  8.2%    732 ms  work continent-Bjrx7scq.js:8757
-  6.9%    619 ms  work continent-Bjrx7scq.js:7974
-  6.8%    610 ms  draw continent-Bjrx7scq.js:7934
-  6.1%    542 ms  updateMatrixWorld index-C0FUEuzD.js:10965
-  5.9%    525 ms  setup index-C0FUEuzD.js:28119
-  5.3%    471 ms  update index-C0FUEuzD.js:312142
-  5.2%    470 ms  attempt index-C0FUEuzD.js:312123
-  5.0%    448 ms  choose continent-Bjrx7scq.js:8727
-  4.6%    414 ms  tread continent-Bjrx7scq.js:7828
-  4.4%    390 ms  look quickBatch-57PxPg3F.js:288
-  4.3%    388 ms  update index-C0FUEuzD.js:29411
-  3.5%    318 ms  upload index-C0FUEuzD.js:30261
-  3.3%    293 ms  update modules-DP0AHdCp.js:49854
-  3.3%    291 ms  frame index-C0FUEuzD.js:312040
-  3.2%    289 ms  setValue index-C0FUEuzD.js:30253
-  3.1%    279 ms  multiplyMatrices index-C0FUEuzD.js:9148
-  2.8%    249 ms  update index-C0FUEuzD.js:26776
-  2.5%    226 ms  update index-C0FUEuzD.js:29174
-  2.2%    197 ms  gl.<computed> :11
-  2.2%    196 ms  update skyline-Bb1aa22u.js:374
-  2.2%    195 ms  look continent-Bjrx7scq.js:3895
-  2.1%    190 ms  bindVertexArrayObject index-C0FUEuzD.js:28138
-  2.1%    186 ms  bindVertexArray :0
-  2.0%    183 ms  update index-C0FUEuzD.js:306946
-  2.0%    177 ms  update index-C0FUEuzD.js:310363
-  2.0%    177 ms  show index-C0FUEuzD.js:306900
-  2.0%    175 ms  showing continent-Bjrx7scq.js:7862
-  1.9%    170 ms  round continent-Bjrx7scq.js:7933
-  1.9%    169 ms  (anon) continent-Bjrx7scq.js:7933
-  1.9%    166 ms  detail icons-CQpu0Fc0.js:5286
-  1.8%    164 ms  update index-C0FUEuzD.js:306493
-  1.7%    155 ms  update index-C0FUEuzD.js:214590
-  1.6%    147 ms  bake icons-CQpu0Fc0.js:5346
-  1.5%    138 ms  needsUpdate index-C0FUEuzD.js:28190
-  1.5%    137 ms  (anon) continent-Bjrx7scq.js:7862
-  1.5%    134 ms  bindTexture index-C0FUEuzD.js:32711
-  1.5%    132 ms  sock.onmessage index-C0FUEuzD.js:304114
-  1.5%    131 ms  update index-C0FUEuzD.js:182593
-  1.5%    130 ms  setValueM4 index-C0FUEuzD.js:29838
-  1.4%    125 ms  setValueT1 index-C0FUEuzD.js:29962
-  1.3%    120 ms  setTexture2D index-C0FUEuzD.js:33247
-  1.3%    119 ms  update modules-DP0AHdCp.js:14253
-  1.3%    118 ms  touches continent-Bjrx7scq.js:7854
-  1.3%    115 ms  worker.onmessage shared-labour-0Z3shxZ5:89
-  1.3%    113 ms  getBindingState index-C0FUEuzD.js:28144
-  1.2%    109 ms  order continent-Bjrx7scq.js:3843
-  1.1%    102 ms  water icons-CQpu0Fc0.js:5551
-  1.1%    102 ms  waterAt icons-CQpu0Fc0.js:5623
-  1.1%    100 ms  height icons-CQpu0Fc0.js:5364
-  1.1%     98 ms  noise2 index-C0FUEuzD.js:86365
-  1.1%     96 ms  update modules-DP0AHdCp.js:13582
-  1.0%     94 ms  viewOf quickBatch-57PxPg3F.js:253
-  1.0%     94 ms  flushInput index-C0FUEuzD.js:311882
-  1.0%     92 ms  send index-C0FUEuzD.js:311351
-  1.0%     91 ms  send index-C0FUEuzD.js:304150
-  1.0%     89 ms  setValueV3f index-C0FUEuzD.js:29772
-  1.0%     86 ms  send :0
-  1.0%     86 ms  finish shared-labour-0Z3shxZ5:45
-  0.9%     84 ms  height icons-CQpu0Fc0.js:816
-  0.9%     84 ms  listen modules-DP0AHdCp.js:13133
-  0.9%     83 ms  receive index-C0FUEuzD.js:311815
-  0.9%     81 ms  sendRows index-C0FUEuzD.js:45902
-  0.9%     79 ms  onMessage index-C0FUEuzD.js:311534
+Running 20 tests using 1 worker
 
-=== prof-b-elder.cpuprofile: busy 8.9 s of 9.2
--- self
- 11.2%   1003 ms  (program) :0
- 10.5%    943 ms  look quickBatch-57PxPg3F.js:288
-  4.5%    405 ms  projectObject index-C0FUEuzD.js:36920
-  3.5%    315 ms  getProgramInfoLog :0
-  3.2%    289 ms  setProgram index-C0FUEuzD.js:37179
-  3.1%    274 ms  update index-C0FUEuzD.js:26776
-  2.8%    251 ms  updateMatrixWorld index-C0FUEuzD.js:10965
-  2.6%    228 ms  WebGLRenderer.renderBufferDirect index-C0FUEuzD.js:36628
-  2.3%    207 ms  needsUpdate index-C0FUEuzD.js:28190
-  2.3%    201 ms  bindVertexArray :0
-  2.0%    181 ms  update index-C0FUEuzD.js:29411
-  1.9%    172 ms  multiplyMatrices index-C0FUEuzD.js:9148
-  1.7%    148 ms  bindTexture :0
-  1.6%    145 ms  getBindingState index-C0FUEuzD.js:28144
-  1.6%    144 ms  upload index-C0FUEuzD.js:30261
-  1.5%    136 ms  setValue index-C0FUEuzD.js:30253
-  1.4%    124 ms  viewOf quickBatch-57PxPg3F.js:253
-  1.1%     97 ms  setTexture2D index-C0FUEuzD.js:33247
-  1.0%     90 ms  renderObjects index-C0FUEuzD.js:37041
-  0.9%     85 ms  (anon) :12
-  0.9%     79 ms  copy index-C0FUEuzD.js:14182
-  0.9%     78 ms  renderObject index-C0FUEuzD.js:32188
-  0.8%     73 ms  update skyline-Bb1aa22u.js:374
-  0.7%     64 ms  renderObject index-C0FUEuzD.js:37051
-  0.7%     63 ms  setup index-C0FUEuzD.js:28119
-  0.7%     62 ms  shaderSource :0
-  0.7%     59 ms  bindTexture index-C0FUEuzD.js:32711
-  0.7%     58 ms  replaceLightNums index-C0FUEuzD.js:30385
-  0.6%     57 ms  show index-C0FUEuzD.js:306900
-  0.6%     56 ms  send :0
-  0.6%     54 ms  activeTexture :0
-  0.6%     53 ms  getShaderInfoLog :0
-  0.5%     46 ms  uniformMatrix4fv :0
-  0.5%     44 ms  placeRemote index-C0FUEuzD.js:311004
-  0.5%     43 ms  flatten index-C0FUEuzD.js:29717
-  0.5%     43 ms  squares crop-Bw20xGvE.js:412
-  0.5%     42 ms  getParameters index-C0FUEuzD.js:30903
-  0.5%     41 ms  update index-C0FUEuzD.js:182593
-  0.5%     41 ms  arraysEqual index-C0FUEuzD.js:29735
-  0.5%     41 ms  sock.onmessage index-C0FUEuzD.js:304114
-  0.4%     40 ms  onBeforeRender quickBatch-57PxPg3F.js:246
-  0.4%     39 ms  setValueT1 index-C0FUEuzD.js:29962
-  0.4%     38 ms  sample index-C0FUEuzD.js:307355
-  0.4%     37 ms  getProgram index-C0FUEuzD.js:37073
-  0.4%     37 ms  mesh.onBeforeRender continent-Bjrx7scq.js:8130
--- total
- 86.9%   7777 ms  frame index-C0FUEuzD.js:314225
- 71.7%   6411 ms  render index-C0FUEuzD.js:306190
- 68.4%   6118 ms  render index-C0FUEuzD.js:305947
- 68.4%   6115 ms  render index-C0FUEuzD.js:305639
- 67.8%   6068 ms  WebGLRenderer.render index-C0FUEuzD.js:36838
- 36.3%   3249 ms  renderScene index-C0FUEuzD.js:36966
- 36.2%   3242 ms  renderObjects index-C0FUEuzD.js:37041
- 35.2%   3151 ms  renderObject index-C0FUEuzD.js:37051
- 34.2%   3060 ms  WebGLRenderer.renderBufferDirect index-C0FUEuzD.js:36628
- 22.7%   2027 ms  setProgram index-C0FUEuzD.js:37179
- 20.8%   1864 ms  projectObject index-C0FUEuzD.js:36920
- 11.2%   1003 ms  (program) :0
- 10.6%    947 ms  look quickBatch-57PxPg3F.js:288
-  7.9%    708 ms  setValue index-C0FUEuzD.js:30253
-  7.9%    704 ms  setup index-C0FUEuzD.js:28119
-  5.6%    498 ms  setValueT1 index-C0FUEuzD.js:29962
-  5.2%    468 ms  setTexture2D index-C0FUEuzD.js:33247
-  5.2%    467 ms  update index-C0FUEuzD.js:29411
-  5.2%    464 ms  upload index-C0FUEuzD.js:30261
-  4.9%    437 ms  WebGLShadowMap.render index-C0FUEuzD.js:31973
-  4.8%    427 ms  renderObject index-C0FUEuzD.js:32188
-  4.7%    421 ms  WebGLProgram.getUniforms index-C0FUEuzD.js:30779
-  4.7%    418 ms  onFirstUse index-C0FUEuzD.js:30740
-  4.3%    383 ms  updateMatrixWorld index-C0FUEuzD.js:10965
-  4.0%    362 ms  update continent-Bjrx7scq.js:8796
-  4.0%    362 ms  gl.<computed> :11
-  4.0%    361 ms  bindTexture index-C0FUEuzD.js:32711
-  3.7%    332 ms  update index-C0FUEuzD.js:312142
-  3.7%    328 ms  attempt index-C0FUEuzD.js:312123
-  3.5%    315 ms  getProgramInfoLog :0
-  3.5%    311 ms  update index-C0FUEuzD.js:26776
-  3.5%    311 ms  update index-C0FUEuzD.js:306946
-  3.3%    295 ms  show index-C0FUEuzD.js:306900
-  3.2%    286 ms  update index-C0FUEuzD.js:29174
-  3.2%    285 ms  WebGLRenderer.compile index-C0FUEuzD.js:36723
-  3.2%    285 ms  compile index-C0FUEuzD.js:305964
-  3.2%    283 ms  traverse index-C0FUEuzD.js:10905
-  3.1%    277 ms  prepareMaterial index-C0FUEuzD.js:36698
-  3.1%    277 ms  (anon) index-C0FUEuzD.js:36748
-  3.1%    277 ms  getProgram index-C0FUEuzD.js:37073
-  2.7%    239 ms  frame index-C0FUEuzD.js:312040
-  2.5%    222 ms  update modules-DP0AHdCp.js:49854
-  2.3%    207 ms  needsUpdate index-C0FUEuzD.js:28190
-  2.3%    206 ms  bindVertexArrayObject index-C0FUEuzD.js:28138
-  2.3%    201 ms  bindVertexArray :0
-  2.1%    187 ms  update index-C0FUEuzD.js:214590
-  1.9%    172 ms  update index-C0FUEuzD.js:182593
-  1.9%    172 ms  multiplyMatrices index-C0FUEuzD.js:9148
-  1.8%    165 ms  acquireProgram index-C0FUEuzD.js:31267
-  1.8%    165 ms  WebGLProgram index-C0FUEuzD.js:30455
-  1.7%    151 ms  getBindingState index-C0FUEuzD.js:28144
-  1.7%    148 ms  bindTexture :0
-  1.6%    139 ms  sock.onmessage index-C0FUEuzD.js:304114
-  1.4%    124 ms  viewOf quickBatch-57PxPg3F.js:253
-  1.2%    109 ms  setValueM4 index-C0FUEuzD.js:29838
-  1.2%    107 ms  update index-C0FUEuzD.js:310363
-  1.1%     94 ms  update skyline-Bb1aa22u.js:374
-  1.0%     93 ms  receive index-C0FUEuzD.js:311815
-  1.0%     92 ms  onMessage index-C0FUEuzD.js:311534
-  1.0%     92 ms  placeEntities index-C0FUEuzD.js:311025
-  1.0%     91 ms  onSnap index-C0FUEuzD.js:311488
-  1.0%     86 ms  placeRemote index-C0FUEuzD.js:311004
-  0.9%     85 ms  (anon) :12
-  0.9%     83 ms  update continent-Bjrx7scq.js:4899
-  0.9%     82 ms  setMaterial index-C0FUEuzD.js:32642
-  0.9%     79 ms  copy index-C0FUEuzD.js:14182
-  0.9%     78 ms  stepMovement icons-CQpu0Fc0.js:1988
-  0.8%     74 ms  send index-C0FUEuzD.js:304150
-  0.8%     74 ms  send index-C0FUEuzD.js:311351
-  0.8%     74 ms  flushInput index-C0FUEuzD.js:311882
-  0.7%     66 ms  send index-C0FUEuzD.js:214354
-  0.7%     65 ms  reconcile index-C0FUEuzD.js:307738
-  0.7%     65 ms  show crop-Bw20xGvE.js:493
-  0.7%     63 ms  update modules-DP0AHdCp.js:31646
-  0.7%     62 ms  shaderSource :0
+(node:3354) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+    ping 146 ms, recon avg 0.000 cm, max 0.001 cm, corrections 0, interp 140 ms
+  ✓   1 tests/e2e/m1-latency.spec.ts:6:3 › M1 at 120 ms round trip › steady running stays within 5 cm of the server (18.9s)
+    moved locally after 133 ms, server confirmed after 434 ms
+  ✓   2 tests/e2e/m1-latency.spec.ts:32:3 › M1 at 120 ms round trip › the first step does not wait for the round trip (5.1s)
+  ✓   3 tests/e2e/m1.spec.ts:9:3 › M1 sandbox › entry screen leads into the world (6.5s)
+  ✓   4 tests/e2e/m1.spec.ts:29:3 › M1 sandbox › the field renders with all four archetypes (27.8s)
+  ✓   5 tests/e2e/m1.spec.ts:53:3 › M1 sandbox › W moves the character within two frames of the key press (3.8s)
+  ✓   6 tests/e2e/m1.spec.ts:75:3 › M1 sandbox › runs where the camera looks and ends up exactly where the server says (6.0s)
+  ✓   7 tests/e2e/m1.spec.ts:92:3 › M1 sandbox › left-drag orbits, right-drag steers, arrow keys turn (8.8s)
+  ✓   8 tests/e2e/m1.spec.ts:137:3 › M1 sandbox › losing focus releases every key (5.1s)
+    freeze 300 ms: recon max 0.00 cm, corrections 0
+  ✓   9 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 300 ms freeze in the middle of a run does not rubber-band (7.0s)
+    freeze 700 ms: recon max 0.00 cm, corrections 0
+  ✓  10 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 700 ms freeze in the middle of a run does not rubber-band (7.4s)
+    freeze 1300 ms: recon max 0.00 cm, corrections 0
+  ✓  11 tests/e2e/m1.spec.ts:147:5 › M1 sandbox › a 1300 ms freeze in the middle of a run does not rubber-band (7.9s)
+  ✓  12 tests/e2e/m1.spec.ts:166:3 › M1 sandbox › Space jumps and lands (4.6s)
+    roaming: {"moved":6,"frames":543,"reversals":0,"tooFast":0}
+  ✓  13 tests/e2e/m1.spec.ts:174:3 › M1 sandbox › enemies roam and never step backwards (17.7s)
+    remote sprint: {"moved":1,"frames":208,"reversals":0,"tooFast":0}, drawn at 6.59 m/s
+  ✓  14 tests/e2e/m1.spec.ts:190:3 › M1 sandbox › another player at full sprint is drawn smoothly, and leaves cleanly (10.4s)
+  ✓  15 tests/e2e/m1.spec.ts:220:3 › M1 sandbox › Tab, click and Escape control the target (3.9s)
+  ✓  16 tests/e2e/m1.spec.ts:241:3 › M1 sandbox › an ability answers inside the key event, not after the server (4.0s)
+  ✓  17 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (27.6s)
+within 90 m: hollowdown 1485, sallowfen 1378, elderwood 1078, skerrow 1342, dawnreach 1497, highmarch 1247, amberveldt 1434, jadewater 1291, sunscar 1230, frostmere 1268, gloamwood 1562, palewaste 1182, cinderlands 1391, stormcrown 1328, wyrmspine 1195, riven 1445, founded 936
+  ✓  18 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (4.4m)
+  ✓  19 tests/e2e/m13-feedback.spec.ts:25:1 › a player writes to the developer, and it arrives as it was written @smoke (1.3m)
+  ✓  20 tests/e2e/m14-friends.spec.ts:39:1 › two players become friends, see each other come and go, and whisper @smoke (2.2m)
+
+  20 passed (11.6m)
