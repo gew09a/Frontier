@@ -48,12 +48,12 @@ test('two players trade: ask, offer, change, accept, and both still have it afte
       test.info().annotations.push({ type: 'note', description: 'asked by the chat, the right click did not find her' });
       await a.keyboard.press('Enter'); await a.keyboard.type('/trade isolde'); await a.keyboard.press('Enter');
     }
-    await expect(b.locator('.asked--barter')).toContainText('Rowan would like to trade with you.');
+    await expect(b.locator('.wants')).toContainText('Rowan would like to trade with you.');
     await snap(b, 'm16-asked');
-    await b.locator('.asked--barter').getByRole('button', { name: 'Trade' }).click();
+    await b.locator('.wants').getByRole('button', { name: 'Trade' }).click();
     for (const p of [a, b]) { await expect(deal(p)).toBeVisible(); await expect(p.locator('.win--bag')).toBeVisible(); }
     await expect(deal(a)).toContainText('Trade with Isolde');
-    await expect(b.locator('.asked--barter')).toBeHidden();
+    await expect(b.locator('.wants')).toBeHidden();
   });
 
   await test.step('both put something down, and the other one sees it', async () => {
@@ -135,7 +135,7 @@ test('two players trade: ask, offer, change, accept, and both still have it afte
 
   await test.step('Esc ends it, and so do a few steps', async () => {
     await b.keyboard.press('Enter'); await b.keyboard.type('/trade rowan'); await b.keyboard.press('Enter');
-    await expect(a.locator('.asked--barter')).toContainText('Isolde would like to trade with you.');
+    await expect(a.locator('.wants')).toContainText('Isolde would like to trade with you.');
     await a.keyboard.press('Enter'); await a.keyboard.type('/trade'); await a.keyboard.press('Enter');
     for (const p of [a, b]) await expect(deal(p)).toBeVisible();
     await a.keyboard.press('Escape');

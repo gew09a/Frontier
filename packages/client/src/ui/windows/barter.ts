@@ -167,7 +167,7 @@ export function createBarterWindow(ui: Ui, drag: Drag): BarterWindow {
   const face = (x: Half, name: string, classId: keyof typeof CLASSES, level: number, what: string): void => { x.name(name); x.what(what); x.art.className = `deal__art ${iconClass('cl', classId)}`; x.art.title = `Level ${level} ${CLASSES[classId].name.toLowerCase()}`; };
 
   // ── The question whether one wants to ──
-  const ask = div('asked asked--barter', ui.layers.windows), askText = textOf(div('asked__text', ask)), askShown = shownOf(ask);
+  const ask = div('wants', ui.layers.windows), askText = textOf(div('asked__text', ask)), askShown = shownOf(ask);
   askShown(false);
   for (const [text, k, cls] of [['Trade', 'yes', 'btn--go'], ['Not now', 'no', '']] as const) {
     const b = h('button', `btn ${cls}`, ask, { type: 'button', text });
