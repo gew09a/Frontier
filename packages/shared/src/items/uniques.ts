@@ -16,7 +16,7 @@ export const UNIQUE_IDS: readonly string[] = Object.keys(UNIQUES);
 export const SETS: Readonly<Record<string, SetDef>> = Object.fromEntries(suits.map((s) => [s.set.id, s.set]));
 
 /** A little more than anything that falls out of a table: it has a name, after all. */
-const QUALITY = 1.08;
+export const UNIQUE_QUALITY = 1.08;
 const usualLook = (b: ItemBase, band: Band): string => (b.weapon ? `${b.weapon}_${MAKES[band]}` : b.armor ? familiesOf(b.armor)[band]!.id : b.slot === 'back' ? familiesOf('cloak')[band]!.id : 'jewel');
 
 /** Always the same thing, whoever finds it. It is theirs from that moment on. */
@@ -26,7 +26,7 @@ export function makeUnique(id: string, uid: string): ItemInstance {
   const base = ITEM_BASES[u.base]!, [style = '', palette = ''] = (u.look ?? '').split('/'), usual = usualLook(base, bandOf(u.ilvl));
   const shown = u.look ? style : usual;
   return {
-    uid, base: u.base, name: u.name, slot: base.slot, rarity: u.rarity, ilvl: u.ilvl, req: levelNeeded(u.ilvl, u.rarity), stats: statsOf(base, u.ilvl, u.rarity, u.shares, QUALITY),
+    uid, base: u.base, name: u.name, slot: base.slot, rarity: u.rarity, ilvl: u.ilvl, req: levelNeeded(u.ilvl, u.rarity), stats: statsOf(base, u.ilvl, u.rarity, u.shares, UNIQUE_QUALITY),
     look: lookKey(base.slot, shown, u.look ? palette : STYLES[shown]!.palettes.at(-1)!), bind: 'pickup', bound: true, unique: id,
   };
 }

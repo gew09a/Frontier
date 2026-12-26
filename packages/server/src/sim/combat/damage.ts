@@ -84,6 +84,8 @@ export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec):
   if (dst.kind === 'enemy') {
     if (attacker?.kind === 'npc' && by.owner === by.id) dst.guardDamage += amount;
     addThreatTo(zone, dst, by.owner, rolled.amount * (spec.threat ?? 1) * by.threat);
+    // Not what is dealt beyond the last hit point.
+    zone.dungeon?.worked(dst, by.owner, amount + Math.min(0, dst.hp));
   } else if (dst.kind === 'player') {
     if (dst.casting?.def.breaksOnDamage) stopCasting(zone, dst, 'interrupted', by.id);
     if (dst.mount !== null && amount > 0) shaken(zone, dst, spec.kind !== 'dot');
@@ -148,7 +150,7 @@ export function giveHealth(zone: Zone, by: Attacker, dst: Entity, amount: number
 
   const engaged = [...zone.awake.values()].filter((e) => e.threat.entries.has(dst.id) || e.threat.entries.has(by.id));
   if (engaged.length === 0) return;
-  for (const e of engaged) addThreatTo(zone, e, by.id, (gained * THREAT_PER_HEAL * by.threat) / engaged.length);
+  for (const e of engaged) { addThreatTo(zone, e, by.id, (gained * THREAT_PER_HEAL * by.threat) / engaged.length); if (by.id !== dst.id) zone.dungeon?.worked(e, by.id, gained / engaged.length); }
   const healer = zone.entities.get(by.id);
   if (healer) healer.lastCombatAt = zone.now;
 }

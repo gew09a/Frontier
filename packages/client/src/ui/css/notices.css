@@ -17,6 +17,7 @@
 .cb:not([hidden]) ~ .prompt { visibility: hidden; }
 .has-second-row .prompt { bottom: 131px; }
 .prompt { position: absolute; left: 50%; bottom: 104px; translate: -50% 0; display: flex; align-items: center; gap: 8px; padding: 1px 5px 1px 1px; border: 9px solid transparent; border-image: var(--frame-slate) 18 fill / 11px stretch; font: 700 14px/1.2 var(--sans); white-space: nowrap; }
+.prompt__sub { margin-top: 2px; font: 600 12px/1.25 var(--sans); color: var(--bone-dim); }
 
 .zone { text-align: center; }
 .zone__name { display: inline-block; padding: 0 74px; font: 700 46px/1.15 var(--serif); color: #e9e4d6; -webkit-text-stroke-width: 7px; background: linear-gradient(var(--ink), var(--ink)) 0 58% / 58px 9px no-repeat, linear-gradient(var(--ink), var(--ink)) 100% 58% / 58px 9px no-repeat; position: relative; }

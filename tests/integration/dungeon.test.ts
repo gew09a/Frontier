@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { DUNGEONS, SANDBOX, buildNav, groundOf, navField, wayPoint, type ServerMsg } from '@frontier/shared';
+import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
 import { startServer, type RunningServer } from '../../packages/server/src/server.ts';
 import { createBot, type Bot } from '../bots/client.ts';
 
@@ -52,4 +53,26 @@ describe('a party in a dungeon', () => {
     await b.waitFor('daylight', () => last(b, 'zone')?.zone === 'sandbox', 4000);
     await a.waitFor('to hear of it', () => last(a, 'party')?.party?.members.find((m) => m.name === 'Bert')?.here === false);
   }, 90_000);
+
+  it('a fight stays what it was measured for when a line breaks in the middle of it', async () => {
+    server = await startServer({ ephemeral: true, zones: [{ ...SANDBOX, spawns: [] }], devCommands: true, log: () => {} });
+    const url = `ws://127.0.0.1:${server.port}/ws`, a = await createBot({ url, name: 'Anna', classId: 'warrior', latencyMs: 40 }), b = await createBot({ url, name: 'Bert', classId: 'mage', latencyMs: 40 });
+    bots = [a, b];
+    a.send({ t: 'party', cmd: { k: 'invite', name: 'bert' } });
+    await b.waitFor('an invitation', () => last(b, 'partyInvite')?.from === 'Anna');
+    b.send({ t: 'party', cmd: { k: 'accept' } });
+    await a.waitFor('company', () => last(a, 'party')?.party?.members.length === 2);
+    for (const x of [a, b]) x.send({ t: 'dev', cmd: { k: 'dungeon', id } });
+    for (const x of [a, b]) await x.waitFor('the abbey', () => last(x, 'dungeon')?.state?.id === id);
+    const zone = [...server.world.zones.values()].find((z) => z.def.id === id)!, run = zone.dungeon!.bosses.get('gudgeon')!, boss = zone.enemies.get(run.entity!)!;
+    for (const p of zone.players.values()) { p.god = true; teleportPlayer(zone, p, boss.move.x + 3, boss.move.z + 2, 0); }
+    await a.waitFor('the fight', () => last(a, 'dungeon')?.state?.bosses.gudgeon === 'fight');
+    expect(last(a, 'dungeon')!.state!.size).toBe(2);
+    const { maxHp } = boss.stats;
+    await b.close(); bots = [a];
+    await a.waitFor('to be the only one', () => zone.dungeon!.size === 1, 90_000);
+    expect(run.state).toBe('fight');
+    expect([run.fight.size, boss.measuredFor, boss.stats.maxHp]).toEqual([2, 2, maxHp]);
+    expect(last(a, 'dungeon')!.state!.size).toBe(2);
+  }, 120_000);
 });

@@ -12,6 +12,7 @@ import type { Zone } from './zone.ts';
  * was in progress: no cast, no target, no auto-attack. Whoever was dead comes back at the spawn, as after any other login.
  */
 export function reclaimPlayer(zone: Zone, p: PlayerEntity): void {
+  abandoned.delete(p);
   if (p.state === 'dead') respawn(zone, p);
   dropEverything(zone, p);
   // Movement time belongs to the character, not to the connection: changing hands earns no extra step.
@@ -27,12 +28,17 @@ export function reclaimPlayer(zone: Zone, p: PlayerEntity): void {
 
 /** The connection is gone, the character is not: it stands where it stood, and whatever was after it still is. */
 export function abandonPlayer(zone: Zone, p: PlayerEntity): void {
+  abandoned.add(p);
   dropEverything(zone, p);
   resetControl(p.control, getMoveSpeed(p));
   p.control.actions.length = 0;
   standStill(zone, p);
   p.outbox.length = 0;
 }
+
+const abandoned = new WeakSet<PlayerEntity>();
+/** A body without anybody in it: nobody to count on. */
+export const isAbandoned = (p: PlayerEntity): boolean => abandoned.has(p);
 
 function dropEverything(zone: Zone, p: PlayerEntity): void {
   clearQueue(p, 'casting');

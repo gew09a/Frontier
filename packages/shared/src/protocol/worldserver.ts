@@ -14,7 +14,7 @@ export type WorldDevCommand =
   /** To a region or a site of the continent, by id or by (part of) its name; wherever one is. */
   | { k: 'goto'; to: string }
   /** Somebody who has played up to this level: lessons, talents in one tree, gear, money, and in a country for it. */
-  | { k: 'ready'; level: number; tree?: string }
+  | { k: 'ready'; level: number; tree?: string; /** Stay where one is. */ stay?: boolean }
   /** So many times the experience, until one leaves. */
   | { k: 'xp'; factor: number }
   /** A set piece of Briarvale, now, and me beside it. Without a name: which ones there are. */

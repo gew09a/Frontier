@@ -190,7 +190,7 @@ export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs 
         lease, version: ++version, day: change.day, clockMs: change.clockMs, dayMs: change.dayMs, nodes: [...change.nodes.values()], sieges: [...change.sieges.values()], siegeQuests: [...change.siegeQuests.values()],
         contributions: [...change.contributions.values()], modifiers: change.modifiers, rewards: [...change.rewards.values()], history: [...change.history.values()], audits: [...change.audits.values()],
         decisions: [...change.decisions.values()], settlements: { gone: [...change.gone], towns: [...change.towns.values()].filter((s) => !change.gone.has(s.id)), deeds: [...change.deeds.values()].filter((d) => !change.gone.has(d.town)), folk: [...change.folk.values()] }, war: { holds: [...change.holds.values()], ...(change.marches ? { marches: change.marches } : {}) },
-        online: [...saver.players].length, characters: claim.saves,
+        online: [...saver.players].length, characters: claim.saves, circles: claim.circles,
       });
       if (!r.world) {
         loseWorld();

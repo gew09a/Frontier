@@ -111,6 +111,9 @@ function answer(w: FakeWorld, method: string, path: string, q: URLSearchParams, 
   }
   if (path === '/telemetry/latest') return { id: 's1', snapshot: telemetry(w) };
   if (path === '/feedback') return { feedback: q.get('before') ? [] : [{ id: 'f1', at: iso(4 * MIN), kind: 'broken', name: 'Una', level: 3, class: 'mage', where: 'Briarvale, Larkwell, at 12 / -40', text: 'The gate stays shut.\n<b>Not bold</b> <img src=x onerror=alert(1)>', state: 'new', context: { quest: 'tale:welcome', ping: 48 } }, { id: 'f2', at: iso(90 * MIN), kind: 'like', name: null, level: null, class: null, where: null, text: 'The lake at dusk.', state: 'seen', context: null }] };
+  if (path === '/trades') return { trades: q.get('before') ? [] : [
+    { id: 't1', at: iso(3 * MIN), zone: 'briarvale', own: false, a: { character: 'a', name: 'Una', level: 9, items: [{ uid: 'u1', name: 'Fine Ash Staff of the Owl', rarity: 'rare', ilvl: 12 }], goods: { potion: 3 }, coins: 0, worth: 1184 }, b: { character: 'b', name: 'Rowan', level: 12, items: [], goods: {}, coins: 2350, worth: 2350 } },
+    { id: 't2', at: iso(50 * MIN), zone: 'continent', own: true, a: { character: 'c', name: 'Isolde', level: 21, items: [{ uid: 'u2', name: 'Wardmail Hauberk', rarity: 'epic', ilvl: 24 }], goods: {}, coins: 0, worth: 7200 }, b: { character: 'd', name: 'Isa', level: 3, items: [], goods: {}, coins: 0, worth: 0 } }] };
   if (path === '/audit') return { entries: w.audit.filter((e) => !q.get('before') || e.at < q.get('before')!).slice(0, Number(q.get('limit') ?? 20)) };
   if (path === '/clock') { if (typeof body.advanceDays === 'number') w.day += body.advanceDays; return { ok: true }; }
   if (path.startsWith('/siege')) return { ok: true };

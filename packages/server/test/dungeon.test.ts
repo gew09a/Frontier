@@ -128,6 +128,8 @@ describe('what the building does', () => {
     use(a, 'chest_choir');
     expect(said(a).join()).toContain('plate');
     expect(l.emptied.get('chest_choir')?.size ?? 0).toBe(0);
+    // Its owners first, together.
+    for (const id of l.packs.get('rest_west')!.alive) { const e = l.zone.enemies.get(id)!; put(a, e.move.x + 2, e.move.z); put(b, e.move.x + 2, e.move.z); strike(b, e, e.hp / 6); strike(a, e, 1e5); }
     const coins = a.inv.coins;
     use(a, 'chest_tombs');
     expect(a.inv.coins).toBeGreaterThan(coins);
