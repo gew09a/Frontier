@@ -187,6 +187,10 @@ def routes(w, floor, coast, info):
         if st['head'] == 'fissure':
             half = np.where(s < 90, 3.2 + (half - 3.2) * smooth(30, 90, s), half)
         crust = np.clip(0.12 + 0.62 * s / s[-1] + 0.5 * fbm(s, np.full(len(s), i * 4.1), SEED + 768, 90, 2) - 2.2 * np.maximum(-np.gradient(lv, s), 0), 0, 0.92)
+        # At the foot of a fall it gathers, and there it is cold enough for a crust.
+        pool = B.pools(lv, s, half, 5.0)
+        half = half + 0.9 * st['half'] * pool
+        crust = np.maximum(crust, 0.85 * pool * smooth(8, 20, np.convolve(pool, np.ones(5) / 5, 'same') * 20))
         k = s / s[-1]
         # It goes under where it runs level and narrow, never on the edge of a fall.
         slope = np.maximum(-np.gradient(H.ease(lv, 2), s), 0)
@@ -245,8 +249,7 @@ def dig(w, floor, edge, beds):
             b['crust'] = np.maximum(b['crust'], 1 - smooth(20, 60, gap))
         win, d, (lv, bl, br, calm), side = w.path(b['x'], b['z'], [b['level'], b['bedL'], b['bedR'], b['calm']], 190, True)
         bed = np.where(side > 0, bl, br)
-        # Close by the banks follow every step of the stream, further off only its fall as a whole.
-        lv = lv + (calm - lv) * smooth(4, 30, d - bed)
+        lv = B.headwall(lv, calm, d - bed, side * (1 if b['seed'] % 2 else -1))
         floor[win] = B.meet(floor[win], lv + 1.0 + 0.5 * n1[win], np.maximum(d - bed, 0), 30 + 34 * np.clip(0.5 + 1.4 * w.noise(54, 150, 2)[win], 0, 1))
         edge[win] = np.minimum(edge[win], d - bed - 14 + 8 * n1[win])
     for a in [b for b in beds if b['id'] == 'arm']:

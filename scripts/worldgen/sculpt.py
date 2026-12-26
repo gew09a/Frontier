@@ -27,6 +27,8 @@ ON = ('cinderlands', 'wyrmspine')
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
+# Places that have to be, whatever the dice say: halfway along a stretch that would be too long.
+WISHED = [(905, -2490), (806, -3050), (1024, -3872)]
 LOOKOUTS = {'wyrmspine_landmark_2': 26, 'wyrmspine_ruin_2': 22, 'wyrmspine_landmark_1': 18}
 SEAM = (-170.0, 25.0)  # metres inside the border where nothing is changed yet, and where all is
 
@@ -301,7 +303,7 @@ def floors(w, ground, coast, bulk, sites, gates, lines, special):
     """The plan of the land: how far every cell is from ground one can walk on (`edge`, metres, negative on it), and how high that ground lies."""
     thick0, thick1 = w.style('thick', 0), w.style('thick', 1)
     land = (coast > 14) & (w.w > 0.25)
-    fixed = [(s['x'], s['z'], s['r'], s['id']) for s in sites] + [(x, z, 16, 'gate') for x, z in gates]
+    fixed = [(s['x'], s['z'], s['r'], s['id']) for s in sites] + [(x, z, 16, 'gate') for x, z in gates] + [(x, z, 30, 'wished') for x, z in WISHED if w.at(w.w, [x], [z])[0] > 0.9]
     pts = centres(w, ground, land & (coast > 45) & (bulk < 0.2), fixed, bulk)
     a, b, d1, border = cells_of(w, pts)
     size = np.array([1.0 if p['ids'] else 0.72 + 0.4 * roll(p['x'], p['z'], 9) for p in pts], np.float32)
