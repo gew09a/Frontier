@@ -1,33 +1,39 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/realm.test.ts (15 tests) 614ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 570ms
- ✓ packages/client/test/vale-bodies.test.ts (232 tests) 5054ms
-   ✓ everybody in Briarvale has a body of their own (227)
-     ✓ stays inside the triangle budget 1553ms
- ✓ packages/shared/test/dungeons.test.ts (12 tests) 2110ms
-   ✓ drowned_abbey (5)
-     ✓ shut gates hold 1416ms
- ✓ packages/client/test/steering.test.ts (15 tests) 10ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 69926ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 8760ms
-     ✓ never disagrees with the server about a town that grows around a running player 21339ms
-     ✓ slides out from under a house that goes up right where I stand 6403ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2108ms
-     ✓ never disagrees with the server about a town that grows around a running player 23279ms
-     ✓ slides out from under a house that goes up right where I stand 8035ms
- ✓ packages/client/test/actors.test.ts (3 tests) 16ms
- ✓ packages/client/test/places.test.ts (5 tests) 1471ms
-   ✓ the places of the continent (5)
-     ✓ build near and far, and the far ones cost little 1418ms
- ✓ packages/client/test/chat-log.test.ts (1 test) 3ms
+ ✓ packages/client/test/quick-batch.test.ts (13 tests) 279ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
+
+ ✓ packages/client/test/continent.test.ts (19 tests) 32794ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10208ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 7928ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 12995ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 934ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 51ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 1594ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1570ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 8ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 15301ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1031ms
+     ✓ holds its rules whatever the land is like (stage 4) 1992ms
+     ✓ holds its rules whatever the land is like (stage 5) 3914ms
+     ✓ holds its rules whatever the land is like (stage 6) 6201ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1975ms
+ ✓ packages/client/test/lanterns.test.ts (2 tests) 31494ms
+   ✓ lanterns (2)
+     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 29827ms
+     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 1665ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 92ms
 
  Test Files  8 passed (8)
-      Tests  289 passed (289)
-   Start at  20:15:41
-   Duration  91.53s (tests 87%, transform 8%, import 5%)
+      Tests  82 passed (82)
+   Start at  20:15:54
+   Duration  91.53s (tests 90%, transform 6%, import 4%)
 
