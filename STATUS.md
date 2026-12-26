@@ -246,6 +246,13 @@ Checked on GitHub's machines: all tests green (19 of 19 groups), and in the brow
 
 Checked on GitHub's machines: all tests green (19 of 19 groups), and in the browser the first milestone, accounts, breaks of the line, the renewal of the page, friends, Briarvale and the commands. The marks were looked at in the preview of the interface, not yet with two real players.
 
+**Graphics for very weak machines (M12, round six), 2026-12-26, evening.** After children on school Chromebooks got 10 pictures a second.
+- **Graphics quality: Auto, Low, Potato** (Esc, View; and in a corner of the login and character screens). Auto is what it was: the text of every shader is the same as before. Low: no shadows, no pass over the finished picture, a third of the grass. Potato: half the points (names, bars and buttons stay sharp), 150 m of sight with fog that closes before it, nothing underfoot, short shaders, small pictures of surfaces, big models as from far off, 30 pictures a second at most. Warnings on the ground, bolts, plates, cast bars and numbers are the same on every step, and so is everything one can run into.
+- **The game offers Potato once**, when it stays under 20 pictures a second for about 45 seconds although shadows are gone already. It never switches by itself.
+- To and from Potato the page loads again and puts the player back where he stood.
+
+Measured on one machine without a graphics card, processor slowed down six times, 1366 by 768, Auto and Potato: the market place of Larkwell 52 and 29 ms of script per picture (42 and 21 on a quicker machine), 230 and 101 draw calls, 1.33 and 0.38 million triangles; a fight in the field 24 and 9 ms, 0.44 and 0.28 million; a wood 21 and 6 ms, 0.40 and 0.19 million; textures 121 and 10 MB, shapes on the card 170 and 73 MB, the page's memory about 610 and 270 MB. Low lies in between only where there is much to see. **Not proven: a real Chromebook.** How many pictures a second a Celeron N4020 draws with its own graphics chip nobody has seen yet.
+
 Known gaps in it:
 - The machines that check it have no graphics card and draw 4 to 24 pictures a second. How fast it is on a real one is known only from the owner's `perf.log`.
 - The abbey for two, for four, and at levels 10, 11 and 13 has not been measured since it became dangerous, and nobody but a script has played it that way.
