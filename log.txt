@@ -1,5 +1,127 @@
-{"kind":"boss","name":"gudgeon","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":9,"fell":0.79199
-{"kind":"boss","name":"scrivener","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":18,"fell":0.48
-{"kind":"boss","name":"precentor","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":14,"fell":0.64
-{"kind":"boss","name":"cellarer","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":5,"fell":0.8640
-{"kind":"boss","name":"abbot","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":3,"fell":0.92,"sec
+   0.0 building
+  22.4 in after 9.9 s; downloaded 5.23 MB
+  53.7 {"place":"town","frames":206,"rafs":216,"median":33.4,"worst":1995.4,"script":28.86,"layout":1.13,"task":37.24,"ours":28.86,"own":{"sim":2.83,"actors":7.12,"env":3.77,"modules":3.84,"render":11.3},"calls":98,"ktris":377,"ratio":0.5,"passes":0,"upKB":6,"texMB":10,"bufMB":121,"msMB":0,"heapMB":310,"dom":4546,"people":64,"foes":5,"at":[-7,8,128]}
+
+=== pprof-a-town.cpuprofile: busy 8.1 s of 9.4
+-- self
+ 23.7%   1924 ms  (program) :0
+  5.6%    456 ms  toRim icons-Bz0p1fNn.js:20469
+  4.6%    376 ms  projectObject index-CfI2N3rc.js:36925
+  3.6%    296 ms  look quickBatch-Wal0GW8w.js:299
+  1.8%    148 ms  update index-CfI2N3rc.js:26781
+  1.7%    135 ms  put modules-sahqNWgH.js:12552
+  1.5%    120 ms  placeRemote index-CfI2N3rc.js:311444
+  1.3%    107 ms  poseStep index-CfI2N3rc.js:307220
+  1.3%    103 ms  setProgram index-CfI2N3rc.js:37184
+  1.2%     98 ms  updateMatrixWorld index-CfI2N3rc.js:10970
+  1.2%     95 ms  commit index-CfI2N3rc.js:46300
+  1.1%     93 ms  update index-CfI2N3rc.js:182817
+  1.1%     91 ms  sock.onmessage index-CfI2N3rc.js:304355
+  1.0%     85 ms  WebGLRenderer.renderBufferDirect index-CfI2N3rc.js:36633
+  1.0%     81 ms  multiplyMatrices index-CfI2N3rc.js:9153
+  1.0%     78 ms  needsUpdate index-CfI2N3rc.js:28195
+  1.0%     78 ms  joined icons-Bz0p1fNn.js:24630
+  0.9%     74 ms  bindVertexArray :0
+  0.9%     70 ms  update modules-sahqNWgH.js:41936
+  0.9%     70 ms  applyGait index-CfI2N3rc.js:177742
+  0.8%     65 ms  sample index-CfI2N3rc.js:307915
+  0.8%     64 ms  add index-CfI2N3rc.js:42546
+  0.7%     61 ms  valeHeight icons-Bz0p1fNn.js:30263
+  0.7%     59 ms  send :0
+  0.7%     58 ms  solvePose index-CfI2N3rc.js:178146
+  0.7%     58 ms  frame index-CfI2N3rc.js:314680
+  0.7%     57 ms  update modules-sahqNWgH.js:49902
+  0.7%     55 ms  uniformMatrix4fv :0
+  0.7%     53 ms  texSubImage2D :0
+  0.6%     52 ms  (anon) icons-Bz0p1fNn.js:191398
+  0.6%     52 ms  stand index-CfI2N3rc.js:307447
+  0.6%     51 ms  get winding index-CfI2N3rc.js:214715
+  0.6%     50 ms  show index-CfI2N3rc.js:307460
+  0.6%     49 ms  (garbage collector) :0
+  0.6%     47 ms  updateSecondary index-CfI2N3rc.js:182382
+  0.6%     45 ms  createBufferSource :0
+  0.5%     41 ms  renderObjects index-CfI2N3rc.js:37046
+  0.5%     40 ms  lift icons-Bz0p1fNn.js:24683
+  0.5%     40 ms  setFromEuler index-CfI2N3rc.js:4540
+  0.5%     38 ms  update vale-Sei3C9X7.js:2572
+  0.5%     37 ms  onFloor icons-Bz0p1fNn.js:28908
+  0.4%     36 ms  touches index-CfI2N3rc.js:304420
+  0.4%     32 ms  update index-CfI2N3rc.js:29179
+  0.4%     31 ms  createGain :0
+  0.4%     29 ms  setValueM4 index-CfI2N3rc.js:29843
+-- total
+ 70.9%   5759 ms  frame index-CfI2N3rc.js:314680
+ 28.0%   2274 ms  render index-CfI2N3rc.js:306462
+ 27.8%   2259 ms  render index-CfI2N3rc.js:306210
+ 27.5%   2238 ms  WebGLRenderer.render index-CfI2N3rc.js:36843
+ 23.7%   1924 ms  (program) :0
+ 13.9%   1127 ms  update index-CfI2N3rc.js:307506
+ 13.6%   1106 ms  show index-CfI2N3rc.js:307460
+ 13.2%   1070 ms  renderScene index-CfI2N3rc.js:36971
+ 13.1%   1062 ms  renderObjects index-CfI2N3rc.js:37046
+ 12.6%   1021 ms  renderObject index-CfI2N3rc.js:37056
+ 10.9%    884 ms  projectObject index-CfI2N3rc.js:36925
+ 10.6%    862 ms  WebGLRenderer.renderBufferDirect index-CfI2N3rc.js:36633
+  9.4%    760 ms  update index-CfI2N3rc.js:312582
+  9.3%    755 ms  attempt index-CfI2N3rc.js:312563
+  7.8%    632 ms  valeHeight icons-Bz0p1fNn.js:30263
+  7.6%    618 ms  update index-CfI2N3rc.js:214816
+  7.1%    579 ms  frame index-CfI2N3rc.js:312480
+  7.1%    575 ms  lift icons-Bz0p1fNn.js:24683
+  6.5%    526 ms  update index-CfI2N3rc.js:305047
+  6.1%    496 ms  setProgram index-CfI2N3rc.js:37184
+  6.0%    491 ms  update index-CfI2N3rc.js:182817
+  6.0%    490 ms  update modules-sahqNWgH.js:49902
+  5.6%    456 ms  toRim icons-Bz0p1fNn.js:20469
+  5.0%    409 ms  watchBlockers index-CfI2N3rc.js:304939
+  4.8%    388 ms  placeEntities index-CfI2N3rc.js:311465
+  4.7%    379 ms  placeRemote index-CfI2N3rc.js:311444
+  3.6%    296 ms  look quickBatch-Wal0GW8w.js:299
+  2.8%    225 ms  setup index-CfI2N3rc.js:28124
+  2.7%    223 ms  setValue index-CfI2N3rc.js:30258
+  2.7%    223 ms  update modules-sahqNWgH.js:41936
+  2.5%    202 ms  sock.onmessage index-CfI2N3rc.js:304355
+  2.3%    189 ms  update index-CfI2N3rc.js:29416
+  2.3%    186 ms  updateMatrixWorld index-CfI2N3rc.js:10970
+  2.3%    185 ms  footsteps index-CfI2N3rc.js:307400
+  2.0%    161 ms  update index-CfI2N3rc.js:29179
+  2.0%    159 ms  update index-CfI2N3rc.js:26781
+  2.0%    159 ms  emit index-CfI2N3rc.js:308678
+  1.9%    157 ms  play modules-sahqNWgH.js:12736
+  1.9%    157 ms  call index-CfI2N3rc.js:308663
+  1.9%    151 ms  worker.onmessage modules-sahqNWgH.js:12578
+  1.9%    150 ms  one index-CfI2N3rc.js:312538
+  1.9%    150 ms  idle index-CfI2N3rc.js:312551
+  1.9%    150 ms  (anon) index-CfI2N3rc.js:314587
+  1.8%    150 ms  createCharacterView index-CfI2N3rc.js:214562
+  1.8%    150 ms  createCharacter index-CfI2N3rc.js:214901
+  1.8%    147 ms  update vale-Sei3C9X7.js:2572
+  1.7%    140 ms  put modules-sahqNWgH.js:12552
+  1.7%    136 ms  buildBody index-CfI2N3rc.js:46350
+  1.7%    136 ms  bodyFor index-CfI2N3rc.js:214528
+  1.7%    134 ms  solve index-CfI2N3rc.js:178290
+  1.6%    130 ms  solvePose index-CfI2N3rc.js:178146
+  1.6%    127 ms  poseStep index-CfI2N3rc.js:307220
+  1.6%    127 ms  (anon) index-CfI2N3rc.js:46378
+  1.6%    127 ms  finely index-CfI2N3rc.js:40560
+  1.5%    124 ms  gl.<computed> :11
+  1.5%    123 ms  build index-CfI2N3rc.js:56774
+  1.5%    119 ms  update index-CfI2N3rc.js:310803
+  1.4%    117 ms  setValueM4 index-CfI2N3rc.js:29843
+  1.4%    112 ms  update modules-sahqNWgH.js:14253
+  1.3%    109 ms  send index-CfI2N3rc.js:214580
+  1.3%    106 ms  receive index-CfI2N3rc.js:312255
+  1.3%    105 ms  onMessage index-CfI2N3rc.js:311974
+  1.3%    104 ms  walk index-CfI2N3rc.js:178238
+  1.2%    100 ms  upload index-CfI2N3rc.js:30266
+  1.2%    100 ms  update modules-sahqNWgH.js:31646
+  1.2%     98 ms  onSnap index-CfI2N3rc.js:311928
+  1.2%     97 ms  part index-CfI2N3rc.js:46363
+  1.2%     95 ms  commit index-CfI2N3rc.js:46300
+  1.2%     94 ms  sound modules-sahqNWgH.js:12217
+  1.1%     88 ms  sendRows index-CfI2N3rc.js:46126
+  1.1%     86 ms  setValueT1 index-CfI2N3rc.js:29967
+  1.0%     84 ms  update index-CfI2N3rc.js:307729
+  1.0%     83 ms  freeLength index-CfI2N3rc.js:304818
+  1.0%     82 ms  flushInput index-CfI2N3rc.js:312322
+  1.0%     82 ms  flush index-CfI2N3rc.js:312434
