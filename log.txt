@@ -16,22 +16,17 @@
 [WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 [WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 9 tests using 1 worker
+Running 8 tests using 1 worker
 
-(node:3014) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:3488) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m6-dm.spec.ts:71:3 › M6 the human gate › opens for the right token only, and forgets it in the address bar (5.5s)
-  ✓  2 tests/e2e/m6-dm.spec.ts:84:3 › M6 the human gate › asked for a proposal, the DM makes one, and the world stays as it is (3.0s)
-  ✓  3 tests/e2e/m6-dm.spec.ts:97:3 › M6 the human gate › is edited with help: errors point at their line, the preview follows, and markup stays text (5.0s)
-  ✓  4 tests/e2e/m6-dm.spec.ts:136:3 › M6 the human gate › approved, it happens in the running game, and only then (10.9s)
-  ✓  5 tests/e2e/m6-dm.spec.ts:172:3 › M6 the human gate › rejected, it leaves the world alone and is remembered with its reason (2.1s)
-    after 7 days: ashen_ford level 1, growth 27.1, pressure 0; broken_spire level 1, growth 27.1, pressure 0; grimwatch level 0, growth 0, pressure 48.2; cinder_throne level 3, growth 0, pressure 0
-    after 14 days: ashen_ford level 1, growth 54.2, pressure 0; broken_spire level 1, growth 54.2, pressure 0; grimwatch level 0, growth 0, pressure 96.4; cinder_throne level 3, growth 0, pressure 0
-    after 21 days: ashen_ford level 1, growth 81.3, pressure 0; broken_spire level 1, growth 81.3, pressure 0; grimwatch level 0, growth 0, pressure 100; cinder_throne level 3, growth 0, pressure 0
-    after 28 days: ashen_ford level 1, growth 100, pressure 0; broken_spire level 1, growth 100, pressure 0; grimwatch level 0, growth 0, pressure 100; cinder_throne level 3, growth 0, pressure 0
-  ✓  6 tests/e2e/m6-dm.spec.ts:196:3 › M6 the human gate › seven days after a rejection there is no new stronghold anywhere, nor when the enemy is ready for one (83ms)
-  ✓  7 tests/e2e/m6-dm.spec.ts:216:3 › M6 the human gate › two game masters cannot overrule each other by accident (2.0s)
-  ✓  8 tests/e2e/m6-dm.spec.ts:235:3 › M6 the human gate › when the world moves on, the guardrails stand in the way (8.6s)
-  ✓  9 tests/e2e/m6-dm.spec.ts:256:3 › M6 the human gate › works on a phone, and the direct controls keep their distance (1.7s)
+  ✓  1 tests/e2e/m3-accounts.spec.ts:57:3 › M3 accounts and characters › register, create, play, leave, log in again: it is all still there @smoke (27.2s)
+  ✓  2 tests/e2e/m3-accounts.spec.ts:116:3 › M3 accounts and characters › mistakes are answered next to the field they are in (7.2s)
+  ✓  3 tests/e2e/m3-accounts.spec.ts:146:3 › M3 accounts and characters › caps lock is pointed out (1.3s)
+  ✓  4 tests/e2e/m3-accounts.spec.ts:155:3 › M3 accounts and characters › a reload keeps the login; a second window takes the character over (19.0s)
+  ✓  5 tests/e2e/m3-accounts.spec.ts:176:3 › M3 accounts and characters › the server crashes in the middle of play: the same character comes back @smoke (16.9s)
+  ✓  6 tests/e2e/m3-accounts.spec.ts:190:3 › M3 accounts and characters › no server: says so, keeps trying, carries on by itself (15.9s)
+  ✓  7 tests/e2e/m3-accounts.spec.ts:204:3 › M3 accounts and characters › a login that has ended leads back to the login form (2.5s)
+  ✓  8 tests/e2e/m3-accounts.spec.ts:214:3 › M3 accounts and characters › delete asks for the name, and only then deletes (12.4s)
 
-  9 passed (1.2m)
+  8 passed (2.1m)
