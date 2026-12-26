@@ -1,85 +1,117 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realm.test.ts (51 tests) 277535ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 9844ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 4157ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 4026ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 19657ms
-     ✓ has something for the other two classes as well 1566ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13684ms
-     ✓ has something for the other two classes as well 2051ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11707ms
-     ✓ has something for the other two classes as well 1287ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 13414ms
-     ✓ has something for the other two classes as well 1759ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 15104ms
-     ✓ has something for the other two classes as well 2379ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12723ms
-     ✓ has something for the other two classes as well 1695ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 15454ms
-     ✓ has something for the other two classes as well 2560ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 21095ms
-     ✓ has something for the other two classes as well 1656ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10025ms
-     ✓ has something for the other two classes as well 1316ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14341ms
-     ✓ has something for the other two classes as well 1459ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 11258ms
-     ✓ has something for the other two classes as well 1353ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10015ms
-     ✓ has something for the other two classes as well 1421ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 14880ms
-     ✓ has something for the other two classes as well 1357ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10178ms
-     ✓ has something for the other two classes as well 1377ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9891ms
-     ✓ has something for the other two classes as well 1243ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12255ms
-     ✓ has something for the other two classes as well 1807ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 3477ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 774ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 771ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 758ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1226ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 2052ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1165ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 1446ms
-     ✓ a wave has somebody for each of those who are there 822ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 1209ms
-   ✓ the log (3)
-     ✓ has room for so many and no more 719ms
-     ✓ gives nobody the quest of another class 680ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 667ms
-     ✓ a stable takes one to every stone one has touched, its own included 815ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 716ms
+ ✓ packages/shared/test/vale.test.ts (27 tests) 1990ms
+   ✓ who and what is where (12)
+     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1119ms
+     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 402ms
+ ✓ packages/server/test/realmPieces.test.ts (29 tests) 81643ms
+   ✓ the fourth milestone (3)
+     ✓ is stopped, pushed to Ilse, defended once more, and pays 1645ms
+     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 532ms
+   ✓ four dogs short (2)
+     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 570ms
+     ✓ graze where they are when nobody drives them 344ms
+   ✓ the prisoner of Wethercross (2)
+     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 694ms
+     ✓ is let go when nobody runs 778ms
+   ✓ the man with one boot (2)
+     ✓ gets to Wethercross when somebody gets between them and him 519ms
+     ✓ is taken back when nobody does, and nobody is hit for standing aside 708ms
+   ✓ since tuesday (3)
+     ✓ is over when he has run into the post often enough, past somebody who steps aside 322ms
+     ✓ does not get better for standing still, and nobody is hurt by it 523ms
+   ✓ those one meets on the ways of Hollowdown (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 3005ms
+     ✓ get to one wherever on the road one is 5689ms
+     ✓ leave alone whoever is not meant 1947ms
+   ✓ those one meets on the ways of the Elderwood (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 7633ms
+     ✓ get to one wherever on the road one is 14080ms
+     ✓ leave alone whoever is not meant 5006ms
+   ✓ those one meets on the ways of the Sallowfen (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 5987ms
+     ✓ get to one wherever on the road one is 8161ms
+     ✓ leave alone whoever is not meant 3642ms
+   ✓ over a real connection (5)
+     ✓ fourth is seen by whoever is there, and throws nobody out 8451ms
+     ✓ hue is seen by whoever is there, and throws nobody out 8173ms
+     ✓ drove is seen by whoever is there, and throws nobody out 2192ms
+stdout | packages/server/test/war.test.ts > what comes of it > costs next to nothing with nobody near
+war: 0.0031 ms a tick, 168 columns
 
- Test Files  1 passed (1)
-      Tests  51 passed (51)
-   Start at  22:31:40
-   Duration  282.93s (tests 98%, transform 2%)
+ ✓ packages/server/test/war.test.ts (12 tests) 7710ms
+   ✓ a hold (2)
+     ✓ stands there with soldiers in it, and falls when its captain and its fire do 1183ms
+   ✓ the Host (5)
+     ✓ comes back, and nobody has to be there for it 629ms
+     ✓ is seen marching, storms the place, and loses if somebody stands in the way 675ms
+     ✓ has patrols and wagons on its roads, only as long as both ends are its own 1071ms
+     ✓ a patrol is at most one level above the place it walks past, whoever has sent it 632ms
+   ✓ what comes of it (5)
+     ✓ no settlement begins at a founding site before the camp there is gone; then it takes the place over 1167ms
+     ✓ does not kill whoever comes back into the middle of it before they can see anything 369ms
+     ✓ is the same world after a restart, down to who is on the road 425ms
+     ✓ costs next to nothing with nobody near 470ms
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 14ms
+ ✓ packages/server/test/living.test.ts (13 tests) 689ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 2402ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2388ms
+ ✓ packages/client/test/vale-bodies.test.ts (232 tests) 3144ms
+   ✓ everybody in Briarvale has a body of their own (227)
+     ✓ stays inside the triangle budget 886ms
+ ✓ packages/client/test/far-towns.test.ts (4 tests) 2168ms
+   ✓ towns seen from afar (4)
+     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 682ms
+     ✓ end up the same whether one has come from afar or was there from the start 735ms
+ ✓ packages/server/test/afar.test.ts (4 tests) 13824ms
+   ✓ somebody far away (4)
+     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9515ms
+     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2952ms
+     ✓ comes near with everything there is to know, in the very snapshot in which he does 1003ms
+     ✓ is not given away while he hides in the ground; and big ones are seen from further off 353ms
+ ✓ packages/server/test/siegeWire.test.ts (2 tests) 3308ms
+   ✓ a siege, played (1)
+     ✓ relief reaches the storehouse, the meter moves, and the outcome comes with a reward 3056ms
+ ✓ packages/shared/test/guardrails.test.ts (8 tests) 6ms
+ ✓ packages/server/test/pace.test.ts (9 tests) 22359ms
+   ✓ a change of speed at 0 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 2761ms
+     ✓ is not felt when it is taken back before it was due 1852ms
+   ✓ a change of speed at 120 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3074ms
+     ✓ is not felt when it is taken back before it was due 2574ms
+   ✓ a change of speed at 200 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3410ms
+     ✓ is not felt when it is taken back before it was due 3207ms
+   ✓ a leap (1)
+     ✓ pressed again before the first answer has come is predicted once, as the server does it once 2527ms
+   ✓ what cannot wait (2)
+     ✓ a stun inside the notice of a slow holds at once and forgets the slow 1090ms
+     ✓ a teleport inside the notice of a slow starts clean at the speed that is true there 1864ms
+ ✓ packages/client/test/host.test.ts (4 tests) 456ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 436ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 401ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 374ms
+ ✓ packages/server/test/diving.test.ts (4 tests) 3001ms
+   ✓ under water (4)
+     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 2696ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 421ms
+   ✓ how far things are seen (5)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 417ms
+ ✓ packages/shared/test/pace.test.ts (5 tests) 3ms
+ ✓ packages/server/test/fightLength.test.ts (15 tests) 690ms
+ ✓ packages/client/test/stall.test.ts (1 test) 404ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 403ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 35ms
+ ✓ packages/client/test/chat-log.test.ts (1 test) 2ms
+
+ Test Files  21 passed (21)
+      Tests  421 passed (421)
+   Start at  22:33:43
+   Duration  163.40s (tests 89%, import 7%, transform 4%)
 
