@@ -1,0 +1,117 @@
+0:00  L47  level   level 47
+0:00  L47  place   Edge
+0:00  L47  place   First Knot
+0:00  L47  person  Perrin Shale
+0:01  L47          -> a golden mark: Perrin Shale (3 m)
+0:24  L47  quest   Mind the Step
+        offered at level 47, meant for 47
+0:26  L47          -> to Berengaria Post with Mind the Step (201 m)
+0:30  L47  foe     Ledge Goat
+0:31  L47  place   The Hawsers
+0:33  L47  foe     Line-Cutter Lookout
+0:40  L47  foe     Line-Cutter
+0:58  L47  person  Goodwin Pell
+1:04  L47  person  Anselm Wray
+1:07  L47  person  Tamsel
+1:11  L47  person  Bec
+1:11  L47  person  Hesper Loam
+1:12  L47  person  The Loose Ends
+1:13  L47  person  Os
+1:13  L47  person  Dunstan Fell
+1:14  L47  person  Berengaria Post
+1:35  L47  done    Mind the Step
+1:57  L47  quest   Hold This a Moment
+        offered at level 47, meant for 47
+1:59  L47          -> a golden mark: Dunstan Fell (8 m)
+2:25  L47  quest   Included in the Price
+        offered at level 47, meant for 47
+2:28  L47          -> Included in the Price: Lanes woken up (6 m)
+3:29  L47          -> to Dunstan Fell with Included in the Price (8 m)
+3:54  L47  done    Included in the Price
+3:57  L47          -> a golden mark: The Loose Ends (8 m)
+4:10  L47  quest   Tonight: You
+        offered at level 47, meant for 47
+4:19  L47  quest   Weight on the Line
+        offered at level 47, meant for 47
+4:20  L47          -> Tonight: You: Lanes woken up (5 m)
+4:50  L47          -> to The Loose Ends with Tonight: You (22 m)
+5:09  L47          -> a golden mark: Hesper Loam (11 m)
+5:36  L47  quest   Rye, Cut in Two
+        offered at level 47, meant for 47
+5:38  L47          -> a golden mark: Ivo Tarn (42 m)
+5:46  L47  person  Ivo Tarn
+6:25  L47  quest   Did Anybody Ask Them?
+        offered at level 47, meant for 48
+6:27  L47          -> a golden mark: Verity Sable (46 m)
+6:50  L47  person  Verity Sable
+7:17  L47  quest   One, Two, Three, Four
+        offered at level 47, meant for 47
+7:18  L47          -> Weight on the Line: Line vultures driven off (83 m)
+7:22  L47  person  Linnet Sharpe
+7:33  L47  foe     Hauled-Up Dead
+7:35  L47  place   The Arches
+8:01  L47  foe     Line Vulture
+8:38  L47  foe     Midmost Sleeper
+9:18  L47  foe     Seam Eel
+9:20  L47  place   The Sundering
+9:50  L47  foe     Glass Beetle
+10:05  stuck at 3828, -706
+12:19  L47          -> Hold This a Moment: Posts seen to (316 m)
+14:27  L47  foe     Squall
+15:43  L47  foe     Lamp Moth
+15:47  L47  place   The Catch
+16:33  stuck at 4014, -1085
+22:49  L47  place   Fourwinds
+23:04  L47  person  Pegged-Up Sheet
+23:04  L47  person  Grandfer Toly
+23:15  L47  person  Robin Tarrow
+25:39  L47          -> Rye, Cut in Two: The basket sent out (17 m)
+25:47  L47          -> Hold This a Moment: Posts seen to (42 m)
+27:03  L47          -> to Berengaria Post with Hold This a Moment (160 m)
+28:09  L47  done    Hold This a Moment
+28:32  L47  quest   One Stroke
+        offered at level 47, meant for 47
+28:34  L47          -> to The Loose Ends with Weight on the Line (8 m)
+28:43  L47          -> to Hesper Loam with Rye, Cut in Two (8 m)
+28:57  L47  done    Rye, Cut in Two
+28:58  L47          -> a golden mark: Ivo Tarn (42 m)
+29:49  L47  quest   Let Down Gently
+        offered at level 47, meant for 47
+29:51  L47          -> a golden mark: Anselm Wray (118 m)
+track 3319,-260 3318,-261 3318,-261 3318,-261 3318,-261 3318,-261 3337,-279 3358,-305 3369,-336 3384,-365 3404,-391 3423,-418 3452,-429 3481,-412 3513,-405 3545,-397 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3548,-389 3545,-389 3545,-389 3545,-389 3545,-389 3545,-389 3558,-390 3560,-374 3549,-378 3537,-369 3521,-377 3535,-378 3564,-376 3546,-399 3524,-397 3538,-400 3560,-389 3550,-380 3552,-378 3557,-389 3545,-390 3545,-390 3545,-390 3545,-390 3546,-396 3546,-396 3546,-396 3546,-396 3546,-396 3545,-401 3557,-405 3569,-394 3553,-378 3544,-373 3537,-369 3560,-374 3551,-399 3547,-398 3542,-398 3538,-397 3538,-397 3538,-397 3538,-397 3538,-397 3546,-402 3560,-423 3548,-441 3538,-447 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3540,-448 3561,-431 3556,-432 3555,-457 3579,-448 3587,-435 3587,-435 3587,-435 3587,-435 3587,-435 3592,-432 3623,-441 3652,-433 3683,-426 3710,-407 3741,-403 3743,-401 3743,-401 3761,-400 3794,-400 3800,-399 3800,-399 3807,-394 3807,-394 3807,-394 3809,-425 3826,-446 3844,-438 3844,-438 3844,-438 3844,-438 3850,-435 3850,-435 3843,-448 3828,-477 3823,-510 3812,-539 3806,-571 3798,-603 3801,-635 3806,-668 3822,-696 3828,-706 3828,-706 3842,-684 3843,-702 3843,-702 3843,-702 3843,-702 3843,-702 3843,-702 3843,-702 3844,-722 3847,-739 3847,-739 3848,-740 3852,-745 3852,-745 3860,-761 3883,-785 3911,-801 3943,-809 3959,-815 3959,-815 3961,-818 3961,-818 3961,-818 3961,-818 3961,-818 3961,-818 3958,-817 3928,-806 3897,-794 3872,-773 3856,-746 3846,-715 3841,-683 3823,-656 3803,-630 3798,-599 3802,-566 3820,-540 3826,-531 3816,-561 3800,-589 3803,-619 3814,-648 3819,-681 3831,-711 3843,-742 3865,-766 3888,-790 3909,-802 3937,-819 3969,-829 3997,-846 4028,-852 4058,-866 4084,-883 4099,-910 4102,-942 4108,-967 4127,-988 4150,-1011 4153,-1044 4165,-1073 4167,-1106 4161,-1137 4143,-1164 4119,-1183 4094,-1178 4062,-1175 4042,-1168 4023,-1145 4013,-1123 4017,-1103 4020,-1102 4020,-1098 4020,-1098 4020,-1098 4017,-1096 4023,-1081 4035,-1078 4030,-1054 4010,-1029 3988,-1004 3967,-980 3959,-976 3955,-974 3958,-962 3963,-931 3945,-906 3922,-882 3910,-852 3905,-820 3889,-792 3867,-768 3855,-738 3848,-715 3848,-715 3848,-715 3848,-715 3848,-715 3848,-715 3848,-715 3838,-702 3816,-678 3806,-649 3798,-619 3798,-586 3807,-555 3827,-531 3825,-542 3809,-570 3798,-601 3810,-628 3814,-660 3824,-692 3835,-723 3851,-751 3873,-775 3898,-796 3930,-804 3963,-804 3992,-815 4018,-836 4045,-853 4068,-876 4094,-893 4100,-924 4106,-956 4123,-984 4126,-1017 4141,-1045 4156,-1074 4166,-1105 4162,-1136 4144,-1163 4120,-1183 4098,-1188 4067,-1193 4047,-1187 4031,-1161 4003,-1147 3981,-1140 3959,-1132 3936,-1108 3913,-1084 3895,-1058 3889,-1026 3872,-998 3854,-971 3851,-967 3850,-966 3835,-950 3810,-930 3787,-907 3763,-883 3735,-867 3705,-852 3677,-835 3647,-822 3617,-808 3590,-790 3571,-765 3571,-732 3566,-700 3566,-667 3566,-634 3575,-603 3596,-578 3601,-561 3631,-555 3663,-561 3693,-556 3710,-529 3725,-501 3749,-479 3775,-473 3776,-469 3782,-477 3787,-482 3789,-483 3791,-484 3790,-483 3793,-453 3792,-440 3792,-440 3799,-435 3816,-413 3819,-410 3828,-401 3822,-397 3804,-388 3797,-378 3797,-378 3797,-381 3793,-384 3814,-409 3805,-410 3775,-418 3776,-426 3776,-426 3769,-421 3761,-421 3761,-421 3763,-421 3751,-422 3720,-431 3707,-441 3707,-441 3705,-440 3672,-441 3640,-445 3610,-433 3580,-419 3555,-399 3554,-391 3554,-391 3554,-391 3554,-391 3554,-391 3554,-391 3554,-391 3554,-391 3554,-393 3547,-398 3538,-397 3538,-397 3538,-397 3531,-400 3524,-419 3519,-423 3528,-429 3527,-430 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3522,-437
+
+warrior: level 47 after 30 min, 0 deaths, 21 kills, 4 quests, 68552 coins; xp discovery 13195, quest 30150, kill 15066
+levels: 47 at 0:00  47 at 0:00
+more than 3 min without news: 9:50-14:27 after Glass Beetle; 15:47-22:49 after The Catch; 23:15-28:09 after Robin Tarrow
+time: walk 60%, fight 14%, read 17%, rest 4%, work 3%, idle 2%, dead 0%; words 15% of it all, the rest of the reading is buttons and lessons (offers 10.9%, rewards 3.6%, buttons 1.9%, shops 0.1%); walking with nobody and nothing near 94 s
+min  walk fight read rest work  alone  where | new
+  0    34    0   22    0    0     2  First Knot, The Hawsers, Edge | level level 47; place Edge; place First Knot; person Perrin Shale; quest Mind the Step; foe Ledge Goat; place The Hawsers; foe Line-Cutter Lookout; foe Line-Cutter; person Goodwin Pell
+  1    17    0   41    0    0     0  Edge | person Anselm Wray; person Tamsel; person Bec; person Hesper Loam; person The Loose Ends; person Os; person Dunstan Fell; person Berengaria Post; done Mind the Step; quest Hold This a Moment
+  2    24    0   26    0    8     0  Edge | quest Included in the Price
+  3    28    0   21    0    8     0  Edge | done Included in the Price
+  4    24    0   19    0   13     0  Edge | quest Tonight: You; quest Weight on the Line
+  5    21    0   36    0    0     0  Edge | quest Rye, Cut in Two; person Ivo Tarn
+  6    25    0   34    0    0     4  Edge | quest Did Anybody Ask Them?; person Verity Sable
+  7    28   13   17    0    1     7  Edge, The Arches | quest One, Two, Three, Four; person Linnet Sharpe; foe Hauled-Up Dead; place The Arches
+  8    18   33    0    7    1     0  The Arches | foe Line Vulture; foe Midmost Sleeper
+  9    48   11    0    1    0     3  The Arches, The Sundering | foe Seam Eel; place The Sundering; foe Glass Beetle
+ 10    19   19    0   19    0     0  The Sundering | 
+ 11    21   37    0    0    1     6   | 
+ 12    40    1    0   17    0    11  The Sundering | 
+ 13    57    0    0    0    3     8  The Sundering | 
+ 14    60    0    0    0    0     3   | foe Squall
+ 15    60    0    0    0    0     0  The Catch | foe Lamp Moth; place The Catch
+ 16    38   12    0    9    1    10  The Catch | 
+ 17    47   13    0    0    1     0  The Catch | 
+ 18    27   12    0   21    0     1  The Sundering | 
+ 19    57    0    0    0    3     2  The Sundering | 
+ 20    60    0    0    0    0     0   | 
+ 21    60    0    0    0    0     1  The Catch | 
+ 22    48   11    0    0    1    12  The Catch, Fourwinds | place Fourwinds
+ 23    60    0    0    0    0    13  Fourwinds | person Pegged-Up Sheet; person Grandfer Toly; person Robin Tarrow
+ 24    39   21    0    0    0     0  The Sundering, The Arches | 
+ 25    26   15    0    6    8     2  The Arches | 
+ 26    16   33    0    0   10     0  The Arches | 
+ 27    35   12    9    0    2     8  The Arches, Edge | 
+ 28     4    0   50    0    0     0  Edge | done Hold This a Moment; quest One Stroke; done Rye, Cut in Two
+ 29    33    0   25    0    0     0  Edge | quest Let Down Gently
