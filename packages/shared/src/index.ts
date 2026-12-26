@@ -21,6 +21,7 @@ export type * from './protocol/gear.ts';
 export * from './day.ts';
 export * from './weather.ts';
 export * from './frames.ts';
+export * from './feedback.ts';
 export * from './data/types.ts';
 export * from './data/abilities.ts';
 export * from './data/auras.ts';

@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AdminOverview, AuditEntry, Json } from '@frontier/shared/admin';
-import { adminClockSchema, adminPageSchema, adminSiegeEndSchema, adminSiegeSchema, adminSiegeSetSchema, siegeIdSchema } from '@frontier/shared/validation';
+import { adminClockSchema, adminFeedbackStateSchema, adminPageSchema, adminSiegeEndSchema, adminSiegeSchema, adminSiegeSetSchema, feedbackIdSchema, siegeIdSchema } from '@frontier/shared/validation';
 import type { NodeId, SiegeOutcome } from '@frontier/shared';
 import type { Persistence } from '../db/persistence.ts';
 import type { AuditRecord } from '../db/sieges.ts';
@@ -131,6 +131,14 @@ export function addAdminRoutes(router: Router, o: AdminOptions): void {
 
   route('GET', '/api/admin/audit', async ({ res, url }, a) => {
     sendJson(res, 200, { entries: (await a.p.directives.audits(readQuery(url, adminPageSchema))).map(wireAudit) });
+  });
+  // Reading, and a note on what was read. Nothing in the world hears of either.
+  route('GET', '/api/admin/feedback', async ({ res, url }, a) => sendJson(res, 200, { feedback: await a.p.feedback.list(readQuery(url, adminPageSchema)) }));
+  route('POST', '/api/admin/feedback/:id/state', async ({ req, res, params }, a) => {
+    const { state } = await readBody(req, adminFeedbackStateSchema), id = feedbackIdSchema.safeParse(params.id);
+    if (!id.success || !await a.p.feedback.setState(id.data, state)) throw new ApiError('not_found', 'There is no such feedback.');
+    o.log(`admin ${a.who.address}: feedback ${id.data} is ${state}`);
+    sendJson(res, 200, { ok: true });
   });
   addDirectiveRoutes(route);
 }

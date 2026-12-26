@@ -140,6 +140,7 @@ export const frameReportSchema: z.ZodType<FrameReport> = z.strictObject({
   own: parts, peak: parts, gpu: z.strictObject({ median: ms, longest: ms }).nullable(),
   triangles: count, calls: count, living: count, players: count, seen: count, zone: words, place: words, x: finite, z: finite,
 });
+export { adminFeedbackStateSchema, feedbackIdSchema, feedbackSchema } from './validation/feedback.ts';
 export const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 
 // ── Admin API ───────────────────────────────────────────────────────────────────
