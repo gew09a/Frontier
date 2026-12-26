@@ -1,14 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/hubDay.test.ts (7 tests) 5800ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 1299ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 1007ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1316ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 3644 m up, 1535 m swum, worst correction 0.052 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 6 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (7 tests) 65023ms
+   ✓ prediction on the continent (4)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 56791ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 8204ms
 
  Test Files  1 passed (1)
       Tests  7 passed (7)
-   Start at  01:16:01
-   Duration  10.01s (tests 59%, transform 35%, import 7%)
+   Start at  01:15:11
+   Duration  69.25s (tests 94%, transform 4%, import 2%)
 
