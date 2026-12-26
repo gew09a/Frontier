@@ -1,32 +1,5 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-
-Running 6 tests using 1 worker
-
-(node:3270) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
-(Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (1.5m)
-  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (40.3s)
-  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (43.9s)
-  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (1.2m)
-  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (2.9s)
-  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (1.6m)
-
-  Slow test file: tests/e2e/m8-briarvale.spec.ts (5.8m)
-  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
-  6 passed (6.8m)
+{"kind":"pack","name":"ossuary_2","crew":"warrior","skill":"person","level":12,"rarity":"uncommon","n":25,"won":19,"fell":0.24,"secs":18.6631578947368
+{"kind":"pack","name":"wheel_guard","crew":"warrior","skill":"person","level":12,"rarity":"uncommon","n":25,"won":17,"fell":0.32,"secs":32.80882352941
+{"kind":"pack","name":"rest_walk","crew":"warrior","skill":"person","level":12,"rarity":"uncommon","n":25,"won":19,"fell":0.24,"secs":21.3578947368421
+{"kind":"pack","name":"rest_west","crew":"warrior","skill":"person","level":12,"rarity":"uncommon","n":25,"won":16,"fell":0.36,"secs":20.2218749999999
+{"kind":"pack","name":"rest_guard","crew":"warrior","skill":"person","level":12,"rarity":"uncommon","n":25,"won":17,"fell":0.32,"secs":35.873529411764
