@@ -1,5 +1,9 @@
-d-hollowdown {"calls":257,"triangles":1334272,"programs":28,"geometries":417,"x":-3253,"y":42,"z":1759,"fetchMs":472,"cr
-d-frostmere {"calls":251,"triangles":1074054,"spent":{"land":1401,"rivers":28,"lava":10,"bridges":20,"foliage":285,"thin
-d-sunscar {"calls":146,"triangles":727040,"spent":{"land":1046,"rivers":14,"lava":10,"foliage":241,"things":375,"woods":
-d-wyrmspine {"calls":243,"triangles":910684,"spent":{"land":1225,"rivers":24,"falls":4,"lava":10,"bridges":5,"foliage":2
-d-cinderlands {"calls":235,"triangles":860104,"spent":{"land":1051,"rivers":13,"lava":25,"foliage":258,"things":131,"woo
+The Wyrmspine: 4671 buildings, 40 people, 198 spawns, 299 kB, for a browser 62.4 kB, 9515 ms
+  nobody knows a place called "wyrmspine_bridge_1"
+  nobody knows a place called "wyrmspine_bridge_1"
+  wyrmspine:marrow_run: room for 2 of 5 grounds
+The Cinderlands: 7980 buildings, 43 people, 330 spawns, 507 kB, for a browser 99.5 kB, 4332 ms
+[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar
+[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar
+w3-pass {"calls":272,"triangles":983831,"programs":33,"geometries":371,"x":1039,"y":222,"z":-2387,"fetchMs":51623,"createMs":9905,"helped":false,"settleMs":196,"built":0,"updateMs":0.215,"slots":141,"kinds":236,"items":6888,"vertices":1554718,"near":50,"far":37,"cards":27933,"portraits":75,"home":"wyrmspine"}
+w6-long {"calls":172,"triangles":515821,"spent":{"land":1341,"rivers":21,"lava":14,"bridges":26,"things":151,"woods":18,"drift":12,"cloudsea":31,"streets":21,"air":1},"drawn":{"land":46,"lava":34,"woods":2,"streets":15,"bridges":3,"things":46,"air":1,"rivers":3,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":600,"y":168,"z":-3330,"fetchMs":51623,"createMs":9905,"helped":false,"settleMs":2065,"built":60,"updateMs":0.078,"slots":176,"kinds":282,"items":6997,"vertices":1874171,"near":50,"far":37,"cards":29131,"portraits":82,"home":"frostmere"}
