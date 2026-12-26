@@ -33,9 +33,15 @@ export type LightAt = (x: number, y: number, z: number, nx: number, ny: number, 
 
 const CELL = 1;
 
-/** In small steps: for every lamp, which places it can see. Then asking is cheap. */
-export function* lightSteps(def: DungeonDef, id: DungeonId, lamps: readonly Lamp[]): Generator<number, LightAt> {
-  const g = groundOf(id), { minX, minZ, maxX, maxZ } = g.bounds, cols = Math.ceil((maxX - minX) / CELL), rows = Math.ceil((maxZ - minZ) / CELL);
+export function lightSteps(def: DungeonDef, id: DungeonId, lamps: readonly Lamp[]): Generator<number, LightAt> {
+  const ambient = new Map(def.rooms.map((r) => [r.id, styleOf(r.style).ambient])), any = ambient.values().next().value!;
+  return lightOver(groundOf(id), lamps, (room) => ambient.get(room) ?? any);
+}
+/** What light has to know of a floor plan. */
+export interface Lit { readonly bounds: { minX: number; minZ: number; maxX: number; maxZ: number }; inside(x: number, z: number): boolean }
+/** In small steps: for every lamp, which places it can see. Then asking is cheap. `ambient`: what there is without any lamp. */
+export function* lightOver(g: Lit, lamps: readonly Lamp[], ambient: (room: string) => readonly [number, number, number]): Generator<number, LightAt> {
+  const { minX, minZ, maxX, maxZ } = g.bounds, cols = Math.ceil((maxX - minX) / CELL), rows = Math.ceil((maxZ - minZ) / CELL);
   const near: number[][] = Array.from({ length: cols * rows }, () => []), inside = new Uint8Array(cols * rows * 4);
   // Twice as fine for asking whether a wall is in between.
   const fine = (x: number, z: number): boolean => { const i = Math.floor((x - minX) * 2), j = Math.floor((z - minZ) * 2); return i >= 0 && j >= 0 && i < cols * 2 && j < rows * 2 && inside[j * cols * 2 + i] === 1; };
@@ -53,9 +59,8 @@ export function* lightSteps(def: DungeonDef, id: DungeonId, lamps: readonly Lamp
     }
     if (n % 6 === 0) yield 0.3 + (n / lamps.length) * 0.7;
   }
-  const ambient = new Map(def.rooms.map((r) => [r.id, styleOf(r.style).ambient]));
   return (x, y, z, nx, ny, nz, room, out) => {
-    const a = ambient.get(room) ?? ambient.values().next().value!, up = 0.72 + 0.28 * ny;
+    const a = ambient(room), up = 0.72 + 0.28 * ny;
     let r = a[0] * up, gr = a[1] * up, b = a[2] * up;
     // Between the four cells around it, or the light would end in squares.
     const fx = (x - minX) / CELL - 0.5, fz = (z - minZ) / CELL - 0.5, ci = Math.floor(fx), cj = Math.floor(fz), tx = fx - ci, tz = fz - cj;

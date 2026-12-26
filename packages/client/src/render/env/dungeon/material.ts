@@ -110,6 +110,45 @@ function hall(o: { form: string; near: string; open?: { value: number }; roof?: 
   };
 }
 
+/**
+ * Where a cave opens into the land (env/caves): the hill has a hole there exactly where the cave has air, and the cave ends exactly where the
+ * hill does. `uCaveCut`: floor and roof of the cave and the height of the land, all over uCaveBase.x, and metres behind the line; `uCaveBox`: corner of that sheet, one over its size, and 1 if there is any.
+ */
+const NOTHING = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType);
+export const caveUniforms = { uCaveCut: { value: NOTHING as THREE.Texture }, uCaveBox: { value: new THREE.Vector4(0, 0, 1, 0) }, uCaveBase: { value: new THREE.Vector2() } };
+export const CAVE_PARS = 'uniform sampler2D uCaveCut;\nuniform vec4 uCaveBox;\nuniform vec2 uCaveBase;\nbool caveAt( vec3 p, out vec4 c ) { vec2 q = ( p.xz - uCaveBox.xy ) * uCaveBox.z; if ( uCaveBox.w < 0.5 || q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0 ) return false; c = texture2D( uCaveCut, q ); return true; }\n';
+/** For the land: `p` is the place in the world. */
+export const caveHole = (p: string): string => `{ vec4 cv; if ( caveAt( ${p}, cv ) && cv.a > -0.35 && ${p}.y - uCaveBase.x < cv.g && ${p}.y - uCaveBase.x > cv.r - 0.6 ) discard; }\n`;
+const CAVE_ROCK = /* glsl */`
+{ vec4 cv; if ( caveAt( vHallAt, cv ) && ( cv.a < -0.5 || vHallAt.y - uCaveBase.x > cv.b + 0.03 ) ) discard; }
+`;
+/** Bands of flint in the chalk, black and a little wet, each at its own level all through the hill. */
+const FLINT = /* glsl */`
+{
+  float lie = vHallAt.y - uCaveBase.y + 0.22 * sin( vHallAt.x * 0.21 + vHallAt.z * 0.13 ) + 0.10 * sin( vHallAt.x * 0.67 - vHallAt.z * 0.51 );
+  float seam = abs( fract( lie / 2.3 ) - 0.5 ) * 2.3, knob = 0.5 + 0.5 * sin( vHallAt.x * 3.1 + 2.0 * sin( vHallAt.z * 1.9 ) ) * sin( vHallAt.z * 2.7 + 1.7 * sin( vHallAt.x * 2.3 ) );
+  float wall = 1.0 - smoothstep( 0.55, 0.85, abs( vHallUp ) ), flint = smoothstep( 0.0, 0.03, 0.045 + 0.10 * knob - seam ) * smoothstep( 0.22, 0.42, knob ) * wall;
+  float rind = smoothstep( 0.0, 0.03, 0.085 + 0.10 * knob - seam ) * smoothstep( 0.18, 0.36, knob ) * wall;
+  float lum = dot( diffuseColor.rgb, vec3( 0.3, 0.56, 0.14 ) );
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( lum ) * vec3( 1.20, 1.18, 1.10 ), rind * 0.6 );
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( lum ) * vec3( 0.13, 0.135, 0.15 ), flint );
+  sGloss = mix( sGloss, 0.75, flint );
+}
+`;
+let rock: THREE.MeshToonMaterial | null = null;
+/** The rock of a cave, from inside. Its light is painted on, as in the halls. */
+export const caveMaterial = (): THREE.MeshToonMaterial => {
+  if (rock) return rock;
+  rock = createWorldMaterial({ key: 'cave-rock', pall: false, patch: (s) => {
+    hall({ form: '1.0', near: '0.45', shell: 2 })(s);
+    Object.assign(s.uniforms, caveUniforms);
+    s.vertexShader = s.vertexShader.replace('void main() {', 'varying float vHallUp;\nvoid main() {').replace('#include <project_vertex>', 'vHallUp = objectNormal.y;\n#include <project_vertex>');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `varying float vHallUp;\n${CAVE_PARS}\nvoid main() {`).replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${CAVE_ROCK}`).replace('vec3 outgoingLight;', `${FLINT}\nvec3 outgoingLight;`);
+  } });
+  rock.side = THREE.DoubleSide;
+  return rock;
+};
+
 /** Floors, walls or vaults of one room. `open` 0..1: how far it has made way for the camera. */
 export function shellMaterial(open: { value: number } | null, roof = false): THREE.MeshToonMaterial {
   const m = createWorldMaterial({ key: roof ? 'hall-roof' : open ? 'hall-wall' : 'hall-floor', pall: false, patch: hall({ form: '1.0', near: '0.0', roof, shell: open ? 2 : 1, ...(open ? { open } : {}) }) });

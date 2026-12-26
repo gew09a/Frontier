@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createWorldMaterial, inLook, PAINTED, PUDDLE_GLSL } from '../../materials/index.ts';
 import { WAY_GLSL } from '../frontier/way.ts';
+import { CAVE_PARS, caveHole, caveUniforms } from '../dungeon/material.ts';
 import { FEET_NEAR_GLSL, feetUniforms } from './feetNear.ts';
 import { GROUND_GLSL, groundUniforms } from './groundPictures.ts';
 import { CELL } from './grid.ts';
@@ -271,14 +272,14 @@ export function createLandMaterial(): THREE.MeshToonMaterial {
   const m = createWorldMaterial({
     key: 'continent-ground', surfaced: false,
     patch: (s) => {
-      Object.assign(s.uniforms, landUniforms, groundUniforms, PAINTED ? feetUniforms : {}, { uNight: lightUniforms.uNight, uShimmer: lightUniforms.uShimmer, uSkyLow: lightUniforms.uSkyLow });
+      Object.assign(s.uniforms, landUniforms, groundUniforms, PAINTED ? feetUniforms : {}, caveUniforms, { uNight: lightUniforms.uNight, uShimmer: lightUniforms.uShimmer, uSkyLow: lightUniforms.uSkyLow });
       s.vertexShader = s.vertexShader.replace('attribute vec3 aFx;', VERT_PARS)
         // The shape first: normals are asked for before positions.
         .replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/, `vec3 transformed;\n${VERT}\nvec3 objectNormal = landN;`)
         .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = ( viewMatrix * vec4( landN, 0.0 ) ).xyz;')
         .replace('#include <begin_vertex>', '');
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${GROUND_GLSL}\n${FRAG_PARS}\n${PAINTED ? PUDDLE_GLSL + WAY_GLSL + FEET_NEAR_GLSL : ''}\nvoid main() {`)
-        .replace('#include <color_fragment>', FRAG)
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${GROUND_GLSL}\n${FRAG_PARS}\n${PAINTED ? PUDDLE_GLSL + WAY_GLSL + FEET_NEAR_GLSL : ''}\n${CAVE_PARS}\nvoid main() {`)
+        .replace('#include <color_fragment>', `${caveHole('vWorld')}${FRAG}`)
         .replace('#include <opaque_fragment>', 'outgoingLight = mix( outgoingLight + landGlow, uSkyLow * 0.96, mirror * 0.8 );\n#include <opaque_fragment>');
     },
   });
