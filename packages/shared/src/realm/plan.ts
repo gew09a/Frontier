@@ -1,6 +1,6 @@
 import { atan2, cos, hypot, sin, sq } from '../exact.ts';
 import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
-import { contRoadDistance, contSlope, landInstalled, regionAt } from '../continent/index.ts';
+import { contRoadDistance, contSlope, landInstalled, regionAt, theLand } from '../continent/index.ts';
 import { ENEMIES, type EnemyId } from '../data/enemies.ts';
 import type { ScatterKind, Structure } from '../frontier/layout.ts';
 import { addAll } from '../lists.ts';
@@ -31,7 +31,7 @@ import { arrive } from './arrivals.ts';
 import { headsOf, sensible } from './sense.ts';
 import { avenuesOf, wondersOf } from './wonders.ts';
 import { aloftIn } from './aloft.ts';
-import { afootIn } from './foot.ts';
+import { afootIn, onFoot as footOf } from './foot.ts';
 import { PINS, SHAPED } from './pins.ts';
 import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
 import type { PlaceId } from './tale.ts';
@@ -81,6 +81,8 @@ export interface RegionPlan {
   spans: readonly Span[];
   /** Squares of the wild layer's dice that lie where nobody gets up to (aloft.ts). */
   aloft?: readonly number[];
+  /** Who sits by the fire and who keeps watch is settled (alone.ts, back.ts), with a walk over the whole country: too much work for a server that starts. */
+  stood?: true;
   /** Trodden by so many feet that the grass is gone: tracks and yards outside of the hubs. */
   worn: readonly Clearing[];
   /** What could not be put anywhere. The validator reads this out. */
@@ -347,7 +349,9 @@ function settle(book: RegionContent): RegionPlan {
   }
   // ── Patrols ──
   book.patrols.forEach((p, k) => {
-    const rng = mulberry32(hashString(`${region} patrol ${k}`)), a = find.find({ by: p.from }), b = find.find({ by: p.to }), way = evenly(wayBetween(a, b), 14).filter((q) => outOfTown(q.x, q.z, 12) && dry(q.x, q.z));
+    const rng = mulberry32(hashString(`${region} patrol ${k}`)), a = find.find({ by: p.from }), b = find.find({ by: p.to }), road = evenly(wayBetween(a, b), 14),
+      // Between walls the straight way across the country leads over them: then the one that feet would take.
+      way = (SHAPED.includes(region) && theLand().sampleGrid && !road.every((q) => onFoot(q.x, q.z)) ? evenly(footOf(region).way(a, b) ?? road, 14) : road).filter((q) => outOfTown(q.x, q.z, 12) && dry(q.x, q.z) && onFoot(q.x, q.z));
     if (way.length < 3) { complain(`patrol ${k + 1}: no way from ${p.from} to ${p.to} outside of towns`); return; }
     stand(p.who, way[0]!, p.level, null, rng, { route: way, roam: 0 });
     camp++;

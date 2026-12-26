@@ -13,7 +13,7 @@ export { CAMP_LOOKS } from './camps.ts';
 export { WADE, depthAt, dry, fits as groundFits, siteNamed, sitesOf, surveyOf, unevenness, walkable } from './ground.ts';
 export { walkFrom } from './reach.ts';
 export { afootIn, onFoot, ruled, type Foot } from './foot.ts';
-export { PINS, SHAPED, type Pins } from './pins.ts';
+export { PINS, SHAPED, SHUNNED, type Pins } from './pins.ts';
 export { type Door, type HubPlan } from './hubs.ts';
 export { BESIDE, builtOver, layTown, liftAt, surfaceIn, takeTown, tilledIn, townIsLaid, townOf } from './builtTown.ts';
 export { edgeAt, farthest, heartOf, reachIn, type Outline as PlaceOutline } from './outline.ts';

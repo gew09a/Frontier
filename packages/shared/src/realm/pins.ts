@@ -7,6 +7,9 @@ import type { RegionId } from '../continent/api.ts';
  * `places`: areas whose own rule would put them where nobody gets to on foot; this is the nearest spot where one does.
  */
 export interface Pins { readonly sites?: Readonly<Record<string, readonly [x: number, z: number]>>; readonly places?: Readonly<Record<string, readonly [x: number, z: number]>> }
+/** Where the walk over the land says yes and real feet do not get to, or only by a long way round (scripts/reach.ts): nobody and nothing is laid down within SHUN_M of it. */
+export const SHUNNED: Readonly<Partial<Record<RegionId, readonly (readonly [x: number, z: number])[]>>> = {
+};
 /** Countries whose land has its new shape (`STAGES` in scripts/worldgen/sculpt.py): there the rule for walls holds for everything that is laid out. */
 export const SHAPED: readonly RegionId[] = ['cinderlands', 'stormcrown', 'wyrmspine'];
 export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {

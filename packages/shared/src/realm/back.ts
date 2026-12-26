@@ -36,7 +36,7 @@ export function standBack(plan: Pick<RegionPlan, 'region' | 'spawns' | 'safe' | 
   for (const [camp, list] of groups) {
     const angry = list.filter((s) => !s.mild); if (angry.length === 0) continue;
     const who = angry.map((s) => s.enemy), level = Math.max(...angry.map((s) => s.level));
-    if (list[0]!.route) { const route = aside(list[0]!.route, standOff(who, level, 0, 4), plan, quiet); for (const s of list) out[index.get(s)!] = route ? { ...s, route, x: route[0]!.x + (s.x - list[0]!.x), z: route[0]!.z + (s.z - list[0]!.z) } : { ...s, mild: true }; continue; }
+    if (list[0]!.route) { const route = aside(list[0]!.route, standOff(who, level, 0, 4), plan, quiet, reached); for (const s of list) out[index.get(s)!] = route ? { ...s, route, x: route[0]!.x + (s.x - list[0]!.x), z: route[0]!.z + (s.z - list[0]!.z) } : { ...s, mild: true }; continue; }
     const c = at.get(camp)!, wide = Math.max(...list.map((s) => hypot(s.x - c.x, s.z - c.z))), roam = Math.max(...angry.map((s) => s.roam)), home = toRoad(lanes, c.x, c.z);
     let need = standOff(who, level, roam, wide), off = standOffTown(who, level, roam, wide); const gone = fromTowns(plan.safe, c.x, c.z); if (home >= need && gone >= off) continue;
     const area = list[0]!.area ? plan.places.get(list[0]!.area) : null, deep = area ? Math.max(1.05, reachIn(area.outline, c.x, c.z)) : 0;
@@ -54,8 +54,8 @@ export function standBack(plan: Pick<RegionPlan, 'region' | 'spawns' | 'safe' | 
 
 /** The same way beside the road, on the side where more of it can be walked. Null: there is not enough of it. */
 const LEAST_M = 90, LEAP_M = 60;
-function aside(route: readonly Spot[], need: number, plan: Pick<RegionPlan, 'lanes' | 'region'>, quiet: (x: number, z: number) => boolean): Spot[] | null {
-  const walk = (x: number, z: number): boolean => dry(x, z) && contSlope(x, z, 3) <= 0.75 && quiet(x, z), free = (x: number, z: number): boolean => toRoad(plan.lanes, x, z) >= need && walk(x, z);
+function aside(route: readonly Spot[], need: number, plan: Pick<RegionPlan, 'lanes' | 'region'>, quiet: (x: number, z: number) => boolean, reached: (x: number, z: number) => boolean): Spot[] | null {
+  const walk = (x: number, z: number): boolean => dry(x, z) && contSlope(x, z, 3) <= 0.75 && reached(x, z) && quiet(x, z), free = (x: number, z: number): boolean => toRoad(plan.lanes, x, z) >= need && walk(x, z);
   let best: Spot[] = [], most = 0;
   for (const side of [1, -1]) {
     let run: Spot[] = [], len = 0;
