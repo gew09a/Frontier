@@ -137,7 +137,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
       return Math.hypot(p.x - x, p.z - z) < 0.6 && ![...life.bosses.values()].some((b) => b.state === 'fight' && b.arena.has(ground.roomAt(x, z)?.id ?? ''));
     },
     entered(p) { told.delete(p); remeasure(life); },
-    left(p) { told.delete(p); p.outbox.push({ t: 'dungeon', state: null }); remeasure(life); },
+    left(p) { told.delete(p); p.outbox.push({ t: 'dungeon', state: null }); remeasure(life, p); },
     forget(p) { told.delete(p); },
     inRoom(room, clear) {
       const at = def.checkpoints.find((c) => c.id === room) ?? roomSpot(def, room);

@@ -52,10 +52,10 @@ function man(life: DungeonLife, run: PackRun): void {
   });
 }
 
-/** Somebody has come or gone. Whoever is fighting keeps the strength the fight began with. */
-export function remeasure(life: DungeonLife): void {
-  const { zone } = life, n = clampPlayers(zone.players.size);
-  if (n === life.size || zone.players.size === 0) return;
+/** Somebody has come or gone. Whoever is fighting keeps the strength the fight began with. `without`: on the way out of the game, and still standing there. */
+export function remeasure(life: DungeonLife, without?: PlayerEntity): void {
+  const { zone } = life, inside = zone.players.size - (without && zone.players.has(without.id) ? 1 : 0), n = clampPlayers(inside);
+  if (n === life.size || inside === 0) return;
   life.size = n;
   life.version++;
   catchUp(life);
