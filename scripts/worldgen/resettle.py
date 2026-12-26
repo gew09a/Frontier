@@ -9,7 +9,8 @@ import places as P
 import roads as W
 import sites as T
 import water as H
-from relief import HALF, blur, smooth
+from native import fbm
+from relief import HALF, SEED, blur, smooth
 
 STEEP = 0.24  # what a road may rise; the land has room for less nearly everywhere
 
@@ -108,6 +109,9 @@ def lay(h, w, gates, sites, away, rivers, coast, say):
         extra = np.where(ten(dl) < 40, 0, extra) + 5 * (1 - smooth(12, 45, a10))
     gz, gx = np.gradient(blur(h10, 9, 10), 10.0)
     extra = extra + 9 * smooth(0.28, 0.5, np.hypot(gx, gz))
+    # Nobody drew it with a ruler: it goes round what is only a little in its way.
+    xs, zs = np.meshgrid(np.linspace(-HALF, HALF, h10.shape[1], dtype=np.float32), np.linspace(-HALF, HALF, h10.shape[0], dtype=np.float32))
+    extra = extra + 5.0 * np.clip(0.35 + 1.6 * fbm(xs, zs, SEED + 780, 140, 3), 0, 1)
     extra[(a10 < 0) | (ten(coast) < 14)] = 1e7
     extra[in10 < -14] = 1e7
     at = {s['id']: s for s in sites if s['kind'] in ('town', 'village')}
