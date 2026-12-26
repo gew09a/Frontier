@@ -29,6 +29,9 @@ nothing is laid where one does not get on foot from the town over ground under 0
 itself, two metres by two; lava and deep sea are shut, roads and bridges open, a river can be swum). The Host marches by the same rule. Everywhere else the old
 questions are asked, so that nothing moves there before its time.
 
+Whether feet are held to the rule in the game itself is another list, `WALLED` in `shared/src/continent/walls.ts`. The order is: new land, this command, and
+when its list names nobody who is out of reach any more, the country's line in `WALLED`.
+
 `npx tsx scripts/settle/who.ts <country>` says who would be out of reach in any country, before it has its new shape. `npx tsx scripts/realm/map.ts
 <country> <file.png> --feet` draws it: blue lies what nobody gets to, pink dots are finds that lie there.
 `npx tsx scripts/settle/moved.ts <commit> <country ...>` gives the list alone.
