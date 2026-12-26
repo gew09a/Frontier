@@ -1,2 +1,2 @@
-r-elderwood {"calls":225,"triangles":939256,"programs":25,"geometries":291,"x":-4158,"y":17,"z":241,"fetchMs":499,"creat
-w-highmarch {"calls":314,"triangles":1166216,"spent":{"land":1228,"rivers":40,"lava":10,"bridges":52,"foliage":267,"thin
+x-stormcrown {"calls":303,"triangles":1222799,"programs":29,"geometries":405,"x":403,"y":111,"z":-85,"fetchMs":302,"crea
+h-hollowdown {"calls":280,"triangles":1073135,"spent":{"land":1326,"rivers":43,"lava":10,"bridges":35,"foliage":275,"thi
