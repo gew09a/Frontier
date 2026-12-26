@@ -1,0 +1,44 @@
+{
+ "name": "pp-town",
+ "quality": "potato",
+ "rate": 6,
+ "downloadMB": 5.246892,
+ "rows": [
+  {
+   "place": "town",
+   "frames": 259,
+   "rafs": 474,
+   "median": 33.3,
+   "worst": 994.4,
+   "script": 9.24,
+   "layout": 0.63,
+   "task": 12.72,
+   "ours": 16.22,
+   "own": {
+    "sim": 1.35,
+    "actors": 4.56,
+    "env": 1.43,
+    "modules": 2.54,
+    "render": 6.34
+   },
+   "calls": 101,
+   "things": 0,
+   "ktris": 379,
+   "ratio": 0.5,
+   "passes": 0,
+   "upKB": 4,
+   "texMB": 10,
+   "bufMB": 72,
+   "msMB": 0,
+   "heapMB": 281,
+   "dom": 4869,
+   "people": 64,
+   "foes": 5,
+   "at": [
+    -7,
+    8,
+    128
+   ]
+  }
+ ]
+}
