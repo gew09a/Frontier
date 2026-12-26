@@ -1,14 +1,58 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 5 tests using 1 worker
 
- ✓ packages/server/test/hubDay.test.ts (7 tests) 6658ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 1451ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 1285ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1600ms
+(node:3334) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m7-resilience.spec.ts:29:3 › M7 when things go wrong › a browser without WebGL 2 is told so (3.6s)
+  ✓  2 tests/e2e/m7-resilience.spec.ts:43:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (28.6s)
+  ✓  3 tests/e2e/m7-resilience.spec.ts:69:3 › M7 when things go wrong › half a minute in another tab: no backlog, no jump, keys still work (37.9s)
+  ✓  4 tests/e2e/m7-resilience.spec.ts:110:3 › M7 when things go wrong › the window changes size (5.2s)
+  ✘  5 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (40.0s)
 
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  22:09:52
-   Duration  11.39s (tests 59%, transform 34%, import 7%)
 
+  1) tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
+
+    Error: metres from where I was
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 1
+    Received:   3.6021502798001768
+
+      157 |
+      158 |     const after = await keep();
+    > 159 |     expect(Math.hypot(after.x - before.x, after.z - before.z), 'metres from where I was').toBeLessThan(1);
+          |                                                                                           ^
+      160 |     expect({ ...after, x: 0, z: 0 }).toEqual({ ...before, x: 0, z: 0 });
+      161 |     expect(Math.hypot(after.x - NODES.dawnhold.x, after.z - NODES.dawnhold.z)).toBeLessThan(NODES.dawnhold.influence);
+      162 |     expect(await step(page, 'KeyD')).toBeGreaterThan(1);
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-resilience.spec.ts:159:91
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were/error-context.md
+
+    Error Context: test-results/m7-resilience-M7-the-serve-eb821-and-is-back-where-they-were/error-context.md
+
+  1 failed
+    tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke 
+  4 passed (2.6m)
