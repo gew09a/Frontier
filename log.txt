@@ -1,13 +1,94 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 4280ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 468ms
-     ✓ the first enemy forgives everything, an elite does not 1026ms
+ ✓ packages/server/test/vale.test.ts (28 tests) 10074ms
+   ✓ cliffs (1)
+     ✓ nobody shoots from a place enemies cannot reach 9228ms
+ ✓ packages/server/test/server.test.ts (15 tests) 47681ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 4955ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4362ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3337ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 21336ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4715ms
+     ✓ shows other players running, jumping and stopping 1244ms
+     ✓ bounds a client that sends commands 10x too fast 4316ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 497ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 570ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 403ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 480ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 411ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 21ms
+ ✓ packages/client/test/ui-siege.test.ts (23 tests) 11ms
+ ✓ packages/client/test/camera.test.ts (17 tests) 1873ms
+   ✓ orbit camera (12)
+     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1720ms
+ ✓ packages/server/test/land.test.ts (13 tests) 9229ms
+   ✓ the real Aldermark (13)
+     ✓ keeps what every land has to keep 1080ms
+     ✓ is the same land every time 462ms
+     ✓ holds its water: no lake or river stands above the land beside it 995ms
+     ✓ has roads one can walk from end to end 702ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2546ms
+     ✓ has no pit one falls into and never leaves 2595ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 118ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 47ms
+ ✓ packages/server/test/control.test.ts (10 tests) 15ms
+ ✓ packages/server/test/enemies.test.ts (7 tests) 626ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 1844ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 690ms
+     ✓ wear the colours of their country, walls and roof 583ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 570ms
+ ✓ packages/shared/test/town.test.ts (6 tests) 17932ms
+   ✓ towns out of rules (6)
+     ✓ holds its rules whatever the land is like (stage 3) 1269ms
+     ✓ holds its rules whatever the land is like (stage 4) 2252ms
+     ✓ holds its rules whatever the land is like (stage 5) 4650ms
+     ✓ holds its rules whatever the land is like (stage 6) 7431ms
+     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 2157ms
+ ✓ packages/server/test/openRoads.test.ts (5 tests) 68120ms
+   ✓ the roads of the continent (5)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5799ms
+     ✓ see garrisons only where a hold stands on them 1008ms
+     ✓ are crossed by the Host, and not used by it 587ms
+     ✓ are walked from end to end, and nobody goes for the traveller 35155ms
+     ✓ are ridden as well, and nobody goes for the rider 24846ms
+ ✓ packages/server/test/wonders.test.ts (10 tests) 2915ms
+   ✓ what each place in hollowdown is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 502ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 518ms
+   ✓ what each place in sallowfen is known for (3)
+     ✓ nobody is walled in: people, chests, finds and foes stand beside it 367ms
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1004ms
+   ✓ what each place in elderwood is known for (3)
+     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 352ms
+ ✓ packages/server/test/ready.test.ts (5 tests) 5221ms
+   ✓ trying a level out without playing up to it (5)
+     ✓ makes a warrior of 5, 20 and 50 4531ms
+ ✓ packages/client/test/frame-log.test.ts (3 tests) 5ms
+ ✓ packages/client/test/crests.test.ts (1 test) 308ms
+   ✓ roofs (1)
+     ✓ every country has something on every one of its houses, where the ridge is 306ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 945ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 940ms
+ ✓ packages/client/test/slices.test.ts (4 tests) 4ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 964ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 961ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 5999ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 999ms
 
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  22:33:11
-   Duration  8.09s (tests 54%, transform 39%, import 7%)
+ Test Files  21 passed (21)
+      Tests  206 passed (206)
+   Start at  22:30:10
+   Duration  192.52s (tests 91%, import 6%, transform 3%)
 
