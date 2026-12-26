@@ -1,109 +1,104 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-vale.test.ts (46 tests) 8986ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 8793ms
- ✓ packages/server/test/pieces.test.ts (43 tests) 44166ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 9739ms
-   ✓ the stampede at Goldmeadow (6)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 468ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 661ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 478ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 2120ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 7093ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 3318ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5307ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10407ms
- ✓ packages/server/test/talents.test.ts (116 tests) 423ms
- ✓ packages/shared/test/vale.test.ts (26 tests) 2998ms
-   ✓ the lie of the land (7)
-     ✓ has hills to climb and cliffs that have to be walked around, but no hole one cannot get out of 407ms
-   ✓ who and what is where (11)
-     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1695ms
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 497ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 42643ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 794ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 482ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 1047ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 1038ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3616ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 579ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1525ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 1373ms
-     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 529ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 977ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 1023ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1630ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1593ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1066ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1137ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 442ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 905ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 895ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1983ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3979ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3383ms
-     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 306ms
-     ✓ leave the road to whoever travels, and him alone: carried_home 407ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 439ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 525ms
-     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 356ms
-     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 342ms
-     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 338ms
-     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 414ms
-     ✓ leave the road to whoever travels, and him alone: one_too_many 361ms
-     ✓ stay away by themselves where nobody has watched them yet 1158ms
-     ✓ leave somebody alone who stands about 1202ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 183ms
- ✓ packages/client/test/route.test.ts (11 tests) 7381ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 2104ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 827ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 3430ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 654ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 66ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 557ms
-   ✓ out in the world (7)
-     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 405ms
- ✓ packages/server/test/afar.test.ts (4 tests) 13727ms
-   ✓ somebody far away (4)
-     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9517ms
-     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2952ms
-     ✓ comes near with everything there is to know, in the very snapshot in which he does 903ms
-     ✓ is not given away while he hides in the ground; and big ones are seen from further off 353ms
- ✓ packages/client/test/hall-env.test.ts (5 tests) 2274ms
-   ✓ the building of drowned_abbey (3)
-     ✓ knows which rooms see each other: neighbours always, never one way only 595ms
-     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1650ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 3136ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1122ms
-     ✓ keeps its distance across the borders of cells 1793ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 617ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 573ms
- ✓ packages/server/test/frameLog.test.ts (3 tests) 118ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 8ms
- ✓ packages/server/test/roads.test.ts (3 tests) 8270ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 8233ms
- ✓ packages/client/test/crop.test.ts (3 tests) 822ms
-   ✓ what is planted round the player (3)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 809ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 2109ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 2082ms
+ ✓ packages/server/test/realmPieces.test.ts (29 tests) 136728ms
+   ✓ the fourth milestone (3)
+     ✓ is stopped, pushed to Ilse, defended once more, and pays 3200ms
+     ✓ waits until whoever has just got off the coach can see, and has given Ilse the list 763ms
+     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 1364ms
+   ✓ four dogs short (2)
+     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 1050ms
+     ✓ graze where they are when nobody drives them 662ms
+   ✓ the prisoner of Wethercross (2)
+     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 1148ms
+     ✓ is let go when nobody runs 1508ms
+   ✓ the man with one boot (2)
+     ✓ gets to Wethercross when somebody gets between them and him 926ms
+     ✓ is taken back when nobody does, and nobody is hit for standing aside 1343ms
+   ✓ since tuesday (3)
+     ✓ is over when he has run into the post often enough, past somebody who steps aside 694ms
+     ✓ can be won from wherever he starts: he goes round a hurdle he has run into 360ms
+     ✓ does not get better for standing still, and nobody is hurt by it 966ms
+   ✓ those one meets on the ways of Hollowdown (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 5766ms
+     ✓ get to one wherever on the road one is 9019ms
+     ✓ leave alone whoever is not meant 3794ms
+   ✓ those one meets on the ways of the Elderwood (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 14770ms
+     ✓ get to one wherever on the road one is 22742ms
+     ✓ leave alone whoever is not meant 9532ms
+   ✓ those one meets on the ways of the Sallowfen (4)
+     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 11401ms
+     ✓ get to one wherever on the road one is 15003ms
+     ✓ leave alone whoever is not meant 6993ms
+   ✓ over a real connection (5)
+     ✓ fourth is seen by whoever is there, and throws nobody out 11969ms
+     ✓ goose is seen by whoever is there, and throws nobody out 526ms
+     ✓ hue is seen by whoever is there, and throws nobody out 8385ms
+     ✓ drove is seen by whoever is there, and throws nobody out 2361ms
+     ✓ post is seen by whoever is there, and throws nobody out 464ms
+stdout | packages/server/test/war.test.ts > what comes of it > costs next to nothing with nobody near
+war: 0.0068 ms a tick, 168 columns
+
+ ✓ packages/server/test/war.test.ts (12 tests) 12912ms
+   ✓ a hold (2)
+     ✓ stands there with soldiers in it, and falls when its captain and its fire do 1955ms
+   ✓ the Host (5)
+     ✓ comes back, and nobody has to be there for it 1234ms
+     ✓ is seen marching, storms the place, and loses if somebody stands in the way 1032ms
+     ✓ has patrols and wagons on its roads, only as long as both ends are its own 1855ms
+     ✓ a patrol is at most one level above the place it walks past, whoever has sent it 1039ms
+     ✓ starves where its supply is cut, and recovers where it is not 392ms
+   ✓ what comes of it (5)
+     ✓ no settlement begins at a founding site before the camp there is gone; then it takes the place over 1609ms
+     ✓ makes the goods of a country cheaper, one gate after the other 379ms
+     ✓ does not kill whoever comes back into the middle of it before they can see anything 638ms
+     ✓ is the same world after a restart, down to who is on the road 786ms
+     ✓ costs next to nothing with nobody near 911ms
+ ✓ packages/server/test/living.test.ts (13 tests) 1272ms
+   ✓ spawns follow the node (2)
+     ✓ replaces the garrison, leaves unrelated camps alone, and never appears on top of players 435ms
+ ✓ packages/shared/test/jump.test.ts (17 tests) 842ms
+   ✓ says the same to a server and to a browser that has every number off the wire 690ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1994ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1577ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 64ms
+ ✓ packages/server/test/control.test.ts (10 tests) 22ms
+ ✓ packages/shared/test/siege.test.ts (11 tests) 41ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 13ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 12ms
+ ✓ packages/server/test/siegeWire.test.ts (2 tests) 3390ms
+   ✓ scene active_siege (1)
+     ✓ shows a burning town with an army around it, and resetZone sends everyone home 328ms
+   ✓ a siege, played (1)
+     ✓ relief reaches the storehouse, the meter moves, and the outcome comes with a reward 3060ms
+ ✓ packages/server/test/pace.test.ts (9 tests) 22643ms
+   ✓ a change of speed at 0 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 2766ms
+     ✓ is not felt when it is taken back before it was due 1852ms
+   ✓ a change of speed at 120 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3140ms
+     ✓ is not felt when it is taken back before it was due 2691ms
+   ✓ a change of speed at 200 ms round trip (2)
+     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3355ms
+     ✓ is not felt when it is taken back before it was due 3354ms
+   ✓ a leap (1)
+     ✓ pressed again before the first answer has come is predicted once, as the server does it once 2525ms
+   ✓ what cannot wait (2)
+     ✓ a stun inside the notice of a slow holds at once and forgets the slow 1086ms
+     ✓ a teleport inside the notice of a slow starts clean at the speed that is true there 1870ms
+ ✓ packages/client/test/ui-layout.test.ts (10 tests) 17ms
+ ✓ packages/client/test/animator.test.ts (8 tests) 155ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 11ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 1344ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1338ms
+ ✓ packages/server/test/env.test.ts (3 tests) 11ms
+ ✓ packages/shared/test/continent.test.ts (2 tests) 61ms
 
  Test Files  18 passed (18)
-      Tests  383 passed (383)
-   Start at  00:30:31
-   Duration  162.85s (tests 86%, import 11%, transform 3%)
+      Tests  181 passed (181)
+   Start at  00:29:59
+   Duration  205.05s (tests 90%, import 6%, transform 5%)
 
