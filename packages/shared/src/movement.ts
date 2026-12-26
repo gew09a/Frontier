@@ -117,9 +117,9 @@ const bare = (world: CollisionWorld): Beneath => world.under ?? (world as Beneat
 /** Is it the land itself that carries somebody at this height? Boards lie over it, and the floor of a cave and its mouth under it. */
 const isLand = (world: CollisionWorld, x: number, z: number, y: number): boolean => Math.abs(y - bare(world).height(x, z)) < 1e-3;
 /** Is the ground at this place, whose height is `y`, a wall? Above it, or on both sides: whoever stands at its rim or at its foot stands well, and whoever stands at its foot does not get up. Leaves `face` behind. */
-function wallAt(world: CollisionWorld, x: number, z: number, y: number, bothSides: boolean): boolean {
-  if (look(world, x, z) <= world.cliff!) return false;
-  const wall = limitAt(world, x, z); if (face.steep <= wall) return false;
+function wallAt(world: CollisionWorld, x: number, z: number, y: number, bothSides: boolean, ease = 1): boolean {
+  if (look(world, x, z) <= world.cliff! * ease) return false;
+  const wall = limitAt(world, x, z) * ease; if (face.steep <= wall) return false;
   const u = bare(world), { steep } = face, ax = (face.x / steep) * ARM, az = (face.z / steep) * ARM, above = (u.height(x + ax, z + az) - y) / ARM;
   if (above <= wall) return false;
   if (!bothSides) return true;
@@ -389,12 +389,12 @@ const FOOT = 0.35;
 // ── For whoever plans a way ──
 /** Is the ground here a wall that nobody stands on? Boards and floors never are. */
 export const isWall = (world: CollisionWorld, x: number, z: number): boolean => { const y = world.height(x, z); return world.cliff !== undefined && isLand(world, x, z, y) && wallAt(world, x, z, y, true); };
-/** Does one get up from here to there, straight, a few metres at most? By the rule of the step above, looked at every half metre. Things that stand about are not asked. */
-export function getsUp(world: CollisionWorld, ax: number, az: number, bx: number, bz: number): boolean {
-  const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l * 2)); let y = world.height(ax, az);
+/** Does one get up from here to there, straight, a few metres at most? By the rule of the step above, looked at every quarter of a metre: a rise no longer than that stops nobody for long, and one of half a metre does. Things that stand about are not asked. `ease`: below 1 for whoever plans a way and does not want one that goes through a gap a hand wide. */
+export function getsUp(world: CollisionWorld, ax: number, az: number, bx: number, bz: number, ease = 1): boolean {
+  const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l * 4)); let y = world.height(ax, az);
   for (let i = 1; i <= n; i++) {
     const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n, to = world.height(x, z);
-    if (to > y && ((world.climb !== undefined && to - y > (world.climb * l) / n + 0.02) || (world.cliff !== undefined && isLand(world, x, z, to) && wallAt(world, x, z, to, false)))) return false;
+    if (to > y && ((world.climb !== undefined && to - y > (world.climb * l) / n + 0.02) || (world.cliff !== undefined && isLand(world, x, z, to) && wallAt(world, x, z, to, false, ease)))) return false;
     y = to;
   }
   return true;

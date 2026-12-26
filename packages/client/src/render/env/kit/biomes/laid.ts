@@ -16,4 +16,11 @@ function drystone(v: number, l: Level, /** From its foot to the ground at its to
   if (!l) for (let i = 0; i < 2; i++) out.push(slab(r, [(r() - 0.5) * 2.2, 0.4, 0.1], [0.2, 0.09, 0.16], [r() * 0.3, r() * 3, 0.1], -1));
   return [part(join(...out), { c: (f) => (f.ny > 0.6 || f.g % 5 === 1 ? light : dark), v: 0.1, top: 0.12, fade: [-deep, 0.2, 0.6], surf: l === 2 ? 'none' : 'stone' })];
 }
-export const LAID = { drystone: { variants: 6, build: drystone }, highwall: { variants: 6, build: (v, l) => drystone(v, l, 3.9) } } satisfies Partial<Record<DressKind, WildEntry>>;
+/** What has come down from a wall and did not break: three or four blocks as high as a hip, tilted into the ground, splinters round them. */
+function fallen(v: number, l: Level): Prop {
+  const r = mulberry32(12_450 + v), [light, dark] = TONES[v % 3]!, out: Poly[] = [], n = l === 2 ? 1 : l ? 2 : 4, d = l ? -1 : 0;
+  for (let i = 0; i < n; i++) { const w = i ? 0.42 + r() * 0.3 : 0.95, a = i * 2.2 + r(); out.push(slab(r, [i ? Math.sin(a) * 1.15 : 0, w * 0.34, i ? Math.cos(a) * 0.95 : 0], [w, w * (0.5 + r() * 0.14), w * (0.6 + r() * 0.25)], [(r() - 0.5) * 0.7, r() * 3, (r() - 0.5) * 0.6], d)); }
+  if (!l) for (let i = 0; i < 6; i++) { const z = 0.1 + r() * 0.16, a = r() * 6.28, m = 1.1 + r() * 0.9; out.push(slab(r, [Math.sin(a) * m, z * 0.35, Math.cos(a) * m], [z, z * 0.6, z * 0.8], [r(), r() * 6, r()], -1)); }
+  return [part(join(...out), { c: (f) => (f.ny > 0.55 ? light : dark), v: 0.1, top: 0.14, fade: [0, 0.7, 0.6], surf: l === 2 ? 'none' : 'stone' })];
+}
+export const LAID = { fallen: { variants: 6, build: fallen }, drystone: { variants: 6, build: drystone }, highwall: { variants: 6, build: (v, l) => drystone(v, l, 3.9) } } satisfies Partial<Record<DressKind, WildEntry>>;

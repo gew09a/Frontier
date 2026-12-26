@@ -53,28 +53,28 @@ describe('getting round what stands in the way', () => {
     const out: { up: { x: number; z: number }; foot: { x: number; z: number } }[] = [], w = zone.collision, free = (x: number, z: number): boolean => { const q = resolveCollisions(w, x, z, 0.9); return Math.hypot(q.x - x, q.z - z) < 1e-6 && !isWall(w, x, z) && lakeAt(x, z) > 1.2; };
     for (let z = VALE_BOUNDS.minZ + 60; z < VALE_BOUNDS.maxZ - 60 && out.length < most; z += 7) for (let x = VALE_BOUNDS.minX + 60; x < VALE_BOUNDS.maxX - 60 && out.length < most; x += 7) {
       if (!free(x, z) || out.some((o) => Math.hypot(o.up.x - x, o.up.z - z) < 40)) continue;
-      for (let k = 0; k < 8; k++) { const fx = x + Math.sin(k * 0.785) * 6.5, fz = z + Math.cos(k * 0.785) * 6.5; if (w.height(x, z) - w.height(fx, fz) < 4.5 || !free(fx, fz) || getsUp(w, fx, fz, x, z)) continue; if ((wayRound(zone, { x: fx, z: fz }, { x, z }, 0.7, 1.4) !== null) === withWay) { out.push({ up: { x, z }, foot: { x: fx, z: fz } }); break; } }
+      for (let k = 0; k < 8; k++) { const fx = x + Math.sin(k * 0.785) * 6.5, fz = z + Math.cos(k * 0.785) * 6.5; if (w.height(x, z) - w.height(fx, fz) < 4.5 || !free(fx, fz) || getsUp(w, fx, fz, x, z)) continue; if (((wayRound(zone, { x: fx, z: fz }, { x, z }, 0.7, 1.4) ?? wayRound(zone, { x: fx, z: fz }, { x, z }, 0.45, 1.4, zone.scramble, 1, 1500)) !== null) === withWay) { out.push({ up: { x, z }, foot: { x: fx, z: fz } }); break; } }
     }
     return out;
   };
   it('nobody scrambles up a wall any more: where there is a way round it he takes that', () => {
-    const at = walls(true, 6); expect(at.length).toBeGreaterThan(1); const late: string[] = [];
+    const at = walls(true, 10); expect(at.length).toBe(10); const late: string[] = [];
     for (const { up, foot } of at) { g.go(up.x, up.z); for (const e of [...zone.enemies.values()]) if (far(e) < 60) removeEntity(zone, e.id); const e = after('wolf', foot.x, foot.z), t = comes(e, 14); if (t === null) late.push(`${foot.x.toFixed(0)}, ${foot.z.toFixed(0)}: ${e.state}, at ${e.move.x.toFixed(0)}, ${e.move.z.toFixed(0)}`); removeEntity(zone, e.id); }
-    expect(late.length / at.length, late.join('; ')).toBeLessThan(0.35);
-  }, 60_000);
+    expect(late.length / at.length, late.join('; ')).toBeLessThan(0.15);
+  }, 90_000);
   it('and where there is none he gives up, also below somebody who runs to and fro up there and shoots', () => {
-    const at = walls(false, 6); expect(at.length).toBeGreaterThan(2); const wrong: string[] = [];
+    const at = walls(false, 6); expect(at.length).toBeGreaterThan(1); const wrong: string[] = [];
     for (const [i, { up, foot }] of at.entries()) {
       g.go(up.x, up.z); for (const e of [...zone.enemies.values()]) if (far(e) < 60) removeEntity(zone, e.id);
-      const e = after('wolf', foot.x, foot.z), y = zone.collision.height(foot.x, foot.z), top = zone.collision.height(up.x, up.z); let gave: number | null = null, high = -Infinity;
+      const e = after('wolf', foot.x, foot.z), won = { y: e.move.y, up: 0 }; let gave: number | null = null;
       for (let t = 0; t < 14_000 && gave === null; t += TICK_MS) {
         // One step this way, one step that way, as somebody does who shoots meanwhile.
         if (i % 2) { p.move.x = up.x + Math.sin(t / 300) * 0.5; p.spd = 3; }
-        p.hp = p.stats.maxHp; g.run(TICK_MS); high = Math.max(high, e.move.y - y); if (e.state === 'evade') gave = t / 1000;
+        p.hp = p.stats.maxHp; g.run(TICK_MS); if (e.move.grounded && isWall(zone.collision, e.move.x, e.move.z)) won.up += Math.max(0, e.move.y - won.y); won.y = e.move.y; if (e.state === 'evade') gave = t / 1000;
       }
       // How far a bite reaches is measured on the map: whoever stands right over the edge is bitten from below, and that is a fight.
       const bites = gave === null && far(e) < 2.6;
-      if ((!bites && (gave === null || gave > 11)) || high > (top - y) * 0.75) wrong.push(`${foot.x.toFixed(0)}, ${foot.z.toFixed(0)}: gave up after ${gave} s, ${high.toFixed(1)} m up of ${(top - y).toFixed(1)}`);
+      if ((!bites && (gave === null || gave > 6)) || won.up > 1) wrong.push(`${foot.x.toFixed(0)}, ${foot.z.toFixed(0)}: gave up after ${gave} s, ${won.up.toFixed(1)} m up on walls`);
       removeEntity(zone, e.id);
     }
     expect(wrong).toEqual([]);
