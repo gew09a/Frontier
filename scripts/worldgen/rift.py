@@ -44,18 +44,8 @@ def cracks(w, floor, inland, hang, still, links, coast, say):
     """From the edge of every plate down to the bottom of the crack, and out again beside a bridge."""
     lower = -blur(cv2.dilate(-floor, np.ones((25, 25), np.uint8)), 30, 5.0)
     deep = 38 + 46 * np.clip(0.5 + 1.2 * w.noise(90, 420, 2), 0, 1)
-    pools = []
     # Towards the sea the cracks run out as firths of dry land, not under water.
     bottom = np.maximum(lower - deep, 3.0 + 1.5 * w.noise(91, 90, 2) + 0.04 * np.maximum(coast, 0))
-    # What has gathered at the bottom: in the widest crack near where the drawing has it.
-    for name, x, z, r, lv, _kind in S.DEEPS:
-        if w.at(w.w, [x], [z])[0] < 0.9:
-            continue
-        i = int(np.argmin(np.hypot(w.xs - x, w.zs - z) - 9 * np.minimum(inland, 45) + 1e4 * (coast < 60)))
-        d = np.hypot(w.xs - w.xs.flat[i], w.zs - w.zs.flat[i]) * (1 + 0.5 * w.noise(88, 130, 3))
-        r = min(r, 190) * 0.8
-        bottom = np.where(d < r + 260, np.minimum(bottom, lv + 1.0 + 0.10 * np.maximum(d - r, 0)), bottom)
-        pools.append((name, lv, d < r + 14, d - r))
     ragged = np.maximum(inland * (1 + 0.8 * w.noise(92, 44, 3)) + 5 * w.noise(93, 22, 2), 0.5 * inland)
     drop = ragged * 1.25 * hang
     # Two or three beds of harder rock stand out of the wall as ledges.
@@ -67,9 +57,6 @@ def cracks(w, floor, inland, hang, still, links, coast, say):
     away = cv2.distanceTransform((wall > bottom).astype(np.uint8) * 0 + (wall <= bottom).astype(np.uint8), cv2.DIST_L2, 5) * 5
     scree = 0.42 * np.maximum(11 * np.clip(0.6 + 1.5 * w.noise(96, 40, 3), 0, 1.3) - away, 0)
     low = bottom + scree + 0.9 * w.noise(97, 34, 3)
-    for _name, lv, _near, e in pools:
-        # A shore on both sides where the crack is wide, none where it is narrow.
-        low = np.where((e < 0) & (away == 0), np.minimum(low, lv - 0.4 - 2.4 * smooth(6, 17, inner(wall, bottom)) * smooth(0, 12, -e)), low)
     h = np.where(inland > 0, np.maximum(wall, low), floor)
     # What the crack has left standing.
     d, _e, dice, _x, _z = cells(*np.broadcast_arrays(w.xs + 11 * w.noise(98, 30, 3), w.zs + 11 * w.noise(99, 30, 3)), SEED + 797, 62, 0.8)
@@ -78,8 +65,42 @@ def cracks(w, floor, inland, hang, still, links, coast, say):
     stack = (dice < 0.34) & (inland > r + 9)
     h = np.where(stack, np.maximum(h, low + (0.45 + 0.65 * ((dice * 31.3) % 1)) * (floor - low) * np.clip(1.25 - (d / r) ** 3, 0, 1)), h)
     h = np.where(still, floor, h).astype(np.float32)
-    h = ways_out(w, h, floor, inland, links, say)
-    return h, [(name, lv, near & (inland > 0) & (h < lv + 0.4)) for name, lv, near, _e in pools]
+    return pools(w, ways_out(w, h, floor, inland, links, say), inland, still, say)
+
+
+def pools(w, h, inland, still, say):
+    """What has gathered at the bottom of the cracks: each in the deepest hollow near where the drawing has it, as high as the hollow holds it."""
+    out = []
+    for name, x, z, _r, _lv, _kind in S.DEEPS:
+        if w.at(w.w, [x], [z])[0] < 0.9:
+            continue
+        free = (inland > 4) & ~still & (np.hypot(w.xs - x, w.zs - z) < 420)
+        for _n, _l, m in out:
+            free &= cv2.dilate(m.astype(np.uint8), np.ones((41, 41), np.uint8)) == 0
+        # Deep and wide: the middle of the broadest bottom that lies low.
+        wide = blur(np.where(free & (inland > 14), 0, 1).astype(np.float32), 20, 5.0)
+        i = int(np.argmin(np.where(free, h + 160 * wide + 0.05 * np.hypot(w.xs - x, w.zs - z), 1e9)))
+        best = None
+        for up in np.arange(1.2, 14, 0.4):
+            level = float(h.flat[i]) + up
+            _k, lab = cv2.connectedComponents(((h < level) & (inland > 0) & ~still).astype(np.uint8), connectivity=4)
+            m = lab == lab.flat[i]
+            if m.sum() * 25 > 7500:
+                break
+            best = level, m
+        if best is None or best[1].sum() * 25 < 2600:
+            # No hollow holds enough: it has eaten one into the bottom for itself.
+            d = np.hypot(w.xs - w.xs.flat[i], w.zs - w.zs.flat[i]) * (1 + 0.9 * w.noise(107, 60, 3))
+            _k, lab = cv2.connectedComponents((free & (inland > 9) & (d < 58) & (h < h.flat[i] + 9)).astype(np.uint8), connectivity=4)
+            m = lab == lab.flat[i]
+            ring = (cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & ~m
+            best = float(np.percentile(h[ring], 12)) - 0.3, m
+        level, m = best
+        inside = cv2.distanceTransform(m.astype(np.uint8), cv2.DIST_L2, 5) * 5
+        h = np.where(m, np.minimum(h, level - 0.3 - 2.8 * smooth(4, 16, inside)), h).astype(np.float32)
+        say(f'  {name}: {int(m.sum()) * 25} m2 at {level:.0f} m')
+        out.append((name, round(level, 2), m))
+    return h, out
 
 
 def inner(wall, bottom):

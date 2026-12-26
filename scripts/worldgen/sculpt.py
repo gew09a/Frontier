@@ -18,6 +18,7 @@ import resettle as R
 import roads as Road
 import rift as K
 import sites as T
+import sketch as S
 import water as H
 from native import CACHE, F, I, call, carve, claim, drops, f32, fbm, flood, slump
 from relief import HALF, SEED, blur, smax, smooth, warp
@@ -42,7 +43,7 @@ STYLE = {
 }
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
-STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',)]
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',)]
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
@@ -678,6 +679,8 @@ def sculpt(done, say, on, made=()):
         if sunk:
             gz, gx = np.gradient(h, CELL)
             ground_ |= big((np.hypot(gx, gz) < 0.6) & (inland > 0), 160)
+            for _n, _l, m in puddles:
+                ground_ |= m
         full, _r, _o = flood(h, ground_, 0.05, 0)
         h = np.where(ground_, h, np.maximum(h, full)).astype(np.float32)
     say('rock')
@@ -748,11 +751,18 @@ def one(done, say, on, made):
                 part[m] = i + 1
                 under[w.win] = part
     shape = dict(g)
+    for name, lv, where in sc['puddles']:
+        # The bottom holds its water, whatever has been laid beside it since.
+        out = cv2.distanceTransform((~where).astype(np.uint8), cv2.DIST_L2, 5) * CELL
+        part = h[w.win]
+        part[:] = np.where((out > 0) & (out < 32), np.maximum(part, lv + 0.5 - 1.8 * np.maximum(out - 14, 0)), part)
     if sc['puddles']:
+        for i, l in enumerate(lakes):
+            if l['name'] in [d[0] for d in S.DEEPS]:
+                pool[pool == i + 1] = 0
         part = pool[w.win]
         for name, lv, where in sc['puddles']:
             i = next(i for i, l in enumerate(lakes) if l['name'] == name)
-            pool[pool == i + 1] = 0
             part[where] = i + 1
             lakes[i]['level'] = lv
         # Each plate has gone over to one of the four, as it was; only the plates are others now.
