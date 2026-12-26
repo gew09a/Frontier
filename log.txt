@@ -1,4 +1,3 @@
-{"kind":"boss","name":"abbot","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":12,"fell":0.52,"secs":63.65416666666666,"l
-{"kind":"boss","name":"abbot","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":8,"fell":0.68,"secs":62.193749999999994,"l
-{"kind":"boss","name":"abbot","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":10,"fell":0.6,"secs":62.635000000000005,"l
-{"kind":"boss","name":"abbot","crew":"warrior","skill":"person","level":14,"rarity":"uncommon","n":25,"won":9,"fell":0.64,"secs":64.12777777777778,"lo
+warrior: level 18 after 30 min, 1 deaths, 45 kills, 6 quests, 27803 coins; xp discovery 1770, kill 13309, quest 16785
+warrior: level 18 after 30 min, 0 deaths, 45 kills, 6 quests, 28789 coins; xp discovery 1770, kill 13344, quest 16785
+warrior: level 18 after 30 min, 0 deaths, 48 kills, 6 quests, 28858 coins; xp discovery 1480, kill 13946, quest 16785
