@@ -1,13 +1,105 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/diving.test.ts (11 tests) 2969ms
-   ✓ Stillmere's lake (3)
-     ✓ can be waded into, swum across, dived to its bed and left again, from every side 2243ms
-     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 666ms
+ ❯ packages/server/test/open.test.ts (52 tests | 1 failed) 29986ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 1102ms
+     ✓ is the same tomorrow 47ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 457ms
+     ✓ is the same tomorrow 45ms
+   ✓ the open country of elderwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 263ms
+     ✓ is the same tomorrow 31ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 451ms
+     ✓ is the same tomorrow 36ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 420ms
+     ✓ is the same tomorrow 32ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 318ms
+     ✓ is the same tomorrow 34ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 348ms
+     ✓ is the same tomorrow 28ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 347ms
+     ✓ is the same tomorrow 28ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 330ms
+     ✓ is the same tomorrow 21ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 367ms
+     ✓ is the same tomorrow 44ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 346ms
+     ✓ is the same tomorrow 37ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 385ms
+     ✓ is the same tomorrow 32ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 392ms
+     ✓ is the same tomorrow 24ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 392ms
+     ✓ is the same tomorrow 24ms
+   ✓ the open country of wyrmspine (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 272ms
+     ✓ is the same tomorrow 21ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 377ms
+     ✓ is the same tomorrow 30ms
+   ❯ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1087ms
+     ✓ put nobody into a wall, a rock or a house 2229ms
+     × stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2074ms
+     ✓ leave the places of a much weaker neighbour in peace 14169ms
+     ✓ let newcomers into hollowdown: nobody strong and nobody in wait along the way in 203ms
+     ✓ let newcomers into sallowfen: nobody strong and nobody in wait along the way in 143ms
+     ✓ let newcomers into elderwood: nobody strong and nobody in wait along the way in 108ms
+     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 259ms
+     ✓ let newcomers into dawnreach: nobody strong and nobody in wait along the way in 131ms
+     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 238ms
+     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 296ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 306ms
+     ✓ let newcomers into sunscar: nobody strong and nobody in wait along the way in 182ms
+     ✓ let newcomers into frostmere: nobody strong and nobody in wait along the way in 184ms
+     ✓ let newcomers into gloamwood: nobody strong and nobody in wait along the way in 178ms
+     ✓ let newcomers into palewaste: nobody strong and nobody in wait along the way in 130ms
+     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 282ms
+     ✓ let newcomers into stormcrown: nobody strong and nobody in wait along the way in 167ms
+     ✓ let newcomers into wyrmspine: nobody strong and nobody in wait along the way in 204ms
+     ✓ let newcomers into riven: nobody strong and nobody in wait along the way in 161ms
 
- Test Files  1 passed (1)
-      Tests  11 passed (11)
-   Start at  14:36:45
-   Duration  6.69s (tests 45%, transform 45%, import 10%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/open.test.ts > those who start nothing > stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "cinderlands 3080/-3927: one does not get there, but stands at 3081/-3928",
++ ]
+
+ ❯ packages/server/test/open.test.ts:83:19
+     81|     }
+     82|     expect(n).toBeGreaterThan(50); expect(over, 'points on a bridge').…
+     83|     expect(wrong).toEqual([]);
+       |                   ^
+     84|   }, 60_000);
+     85|   it('leave the places of a much weaker neighbour in peace', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 51 passed (52)
+   Start at  14:36:44
+   Duration  33.94s (tests 89%, transform 9%, import 2%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/open.test.ts,title=packages/server/test/open.test.ts > those who start nothing > stand neither on a cart track nor in wait beside it%2C and one walks it dry and free from one end to the other,line=83,column=19::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "cinderlands 3080/-3927: one does not get there, but stands at 3081/-3928",%0A+ ]%0A%0A ❯ packages/server/test/open.test.ts:83:19%0A%0A
