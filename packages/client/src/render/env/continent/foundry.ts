@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PAINTED } from '../../materials/look.ts';
+import { WAY_NAME } from '../../materials/way.ts';
 import type { Steps } from '../../../steps.ts';
 import { propGeometrySliced } from '../kit/prop.ts';
 import { KIT, type KitId } from '../kit/structures.ts';
@@ -41,8 +42,8 @@ export function unpack(c: Cast): THREE.BufferGeometry {
 export const goodsOf = (c: Cast): ArrayBuffer[] => [...Object.values(c.a).map((b) => b.v.buffer as ArrayBuffer), c.i.buffer as ArrayBuffer];
 
 interface Order { o: ToFoundry; done: (g: THREE.BufferGeometry) => void; sent: boolean }
-/** Its name says for which of the two worlds it casts: it cannot see how the page was opened. */
-const hire = (): Worker => new Worker(new URL('./foundry.worker.ts', import.meta.url), { type: 'module', name: PAINTED ? 'foundry' : 'foundry classic' });
+/** Its name says for which of the worlds it casts: it cannot see how the page was opened. */
+const hire = (): Worker => new Worker(new URL('./foundry.worker.ts', import.meta.url), { type: 'module', name: PAINTED ? `foundry${WAY_NAME}` : 'foundry classic' });
 
 export function createFoundry(helper: (() => Worker) | null = typeof Worker === 'undefined' ? null : hire): Foundry {
   const orders = new Map<number, Order>(); let next = 1, out = 0, worker: Worker | null = null, job: { q: Order; steps: Steps<THREE.BufferGeometry> } | null = null;

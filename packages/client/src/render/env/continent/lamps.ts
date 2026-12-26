@@ -4,12 +4,14 @@ import { DOWNS_LIT } from '../kit/downs.ts';
 import { FENS_LIT } from '../kit/fens.ts';
 import { WOODS_LIT } from '../kit/woods.ts';
 import { HOST_LIT } from '../kit/host/lit.ts';
+import { lights } from '../kit/ways/things.ts';
 import { lightUniforms } from './light.ts';
 import type { Thing } from './models.ts';
 import type { Lamp } from './ways.ts';
 
+interface Lit { at: readonly [number, number, number]; size: number; warm: number; k: number; /** Metres of ground it lights. */ reach: number }
 /** The bloom around everything that shines, and the light it throws on the ground. A house one can go into shines like the one it was.  By day faint, at night what one walks by. */
-const LIT: Readonly<Record<string, { at: readonly [number, number, number]; size: number; warm: number; k: number; /** Metres of ground it lights. */ reach: number }>> = {
+const LIT: Readonly<Record<string, Lit>> = lights<Lit>({
   crook_light: { at: [0, 1.96, 0.36], size: 0.75, warm: 1, k: 0.9, reach: 7.5 }, corner_front: { at: [0, 1.9, 0.5], size: 0.6, warm: 1, k: 0.4, reach: 5.5 },
   lamp_post: { at: [0, 2.95, 0], size: 0.95, warm: 1, k: 0.9, reach: 8 }, candle_cluster: { at: [0, 0.75, 0], size: 1.25, warm: 1, k: 1, reach: 7.5 }, campfire: { at: [0, 0.7, 0], size: 1.3, warm: 1, k: 1, reach: 9 }, ember_brazier: { at: [0, 1.7, 0], size: 1.1, warm: 1, k: 0.9, reach: 8 },
   mage_tower: { at: [0.35, 10.4, 3.2], size: 2.1, warm: 0, k: 0.9, reach: 0 }, waystone: { at: [0, 2.4, 0], size: 1.4, warm: 0, k: 0.6, reach: 7 }, mine_entrance: { at: [2.1, 3, 1.2], size: 0.7, warm: 1, k: 1, reach: 6 }, burrow_hut: { at: [0, 0.9, 1.5], size: 0.9, warm: 1, k: 0.8, reach: 5 },
@@ -22,7 +24,7 @@ const LIT: Readonly<Record<string, { at: readonly [number, number, number]; size
   palisade_gate: { at: [0, 3.2, 0], size: 0.95, warm: 1, k: 0.9, reach: 8 }, stone_gate: { at: [0, 4.1, -0.45], size: 1, warm: 1, k: 0.9, reach: 8.5 },
   lane_arch: { at: [0, 2.5, 0], size: 0.7, warm: 1, k: 0.9, reach: 7 }, alley_arch: { at: [0, 2.3, 0], size: 0.6, warm: 1, k: 0.8, reach: 5.5 }, mark_door: { at: [1.2, 3.02, 0.1], size: 0.7, warm: 1, k: 0.9, reach: 7 }, mark_stump: { at: [0, 1.72, 1], size: 0.6, warm: 1, k: 0.7, reach: 5 }, mark_hearth: { at: [0, 0.85, 0.2], size: 1.6, warm: 1, k: 1, reach: 11 }, mark_candle: { at: [0, 4, 0], size: 2, warm: 1, k: 1, reach: 13 }, mark_jug: { at: [0, 3.5, 0], size: 1, warm: 1, k: 0.8, reach: 7 }, mark_anvil: { at: [-0.3, 2.4, 0], size: 1.1, warm: 0, k: 0.7, reach: 0 }, mark_half: { at: [0, 2.8, 0], size: 1.5, warm: 0, k: 0.6, reach: 0 },
   ...HOST_LIT, ...DOWNS_LIT, ...FENS_LIT, ...WOODS_LIT,
-};
+}) as Readonly<Record<string, Lit>>;
 /** What light such a thing throws on the ground before it, for whoever paints a ground of his own. Nothing from cold lights. */
 export const shineOf = (kind: string): { x: number; z: number; r: number } | null => { const l = litAs(kind); return l && l.warm && l.reach ? { x: l.at[0], z: l.at[2], r: l.reach } : null; };
 /** `ash.inn_open` shines like an inn. */

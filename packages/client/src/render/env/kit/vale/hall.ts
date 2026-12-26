@@ -1,8 +1,10 @@
+import { BUILDS } from '../../../materials/way.ts';
 import { mulberry32 } from '@frontier/shared';
 import { block, card, cloth, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { iron, plank, timber, type Detail } from '../carpentry.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
+import { standing } from '../ways/craft.ts';
 
 /**
  * The great hall of Thornkeep. The roof went first, then the floors. What the last lord had his table on is still
@@ -16,12 +18,22 @@ const PALE: Paint = { c: (f) => (f.g % 4 === 1 ? '#8d8690' : '#9d96a0'), v: 0.05
 function wallRun(x0: number, x1: number, z: number, th: number, top: (x: number) => number, holes: readonly (readonly [number, number, number, number])[], step: number): Poly[] {
   const cuts = [x0, x1, ...holes.flatMap(([m, w]) => [m - w / 2, m + w / 2])]; for (let x = x0 + step; x < x1; x += step) if (!holes.some(([m, w]) => Math.abs(x - m) < w / 2 + 0.3)) cuts.push(x);
   const xs = [...new Set(cuts.map((v) => Math.round(v * 100) / 100))].sort((a, b) => a - b), out: Poly[] = [];
+  if (BUILDS) {
+    // From end to end in one piece, broken off by the course; over a window a piece of its own.
+    const run: (readonly [number, number, number])[] = [], put = (at: readonly (readonly [number, number, number])[]): void => { if (at.length) out.push(xf(standing(at, th), { p: [0, 0, z] })); };
+    for (let i = 0; i + 1 < xs.length; i++) {
+      const a = xs[i]!, b = xs[i + 1]!, m = (a + b) / 2, h = Math.round(top(m) / 0.3) * 0.3, hole = holes.find(([q, w]) => Math.abs(m - q) < w / 2), up = !hole ? h : hole[2];
+      if (up > 0) run.push([a, -0.6, up], [b, -0.6, up]); else put(run.splice(0));
+      if (hole && h > hole[3]) put([[a, hole[3], h], [m, hole[3], h], [b, hole[3], h]]);
+    }
+    put(run); return out;
+  }
   for (let i = 0; i + 1 < xs.length; i++) { const a = xs[i]!, b = xs[i + 1]!, m = (a + b) / 2, h = top(m), hole = holes.find(([q, w]) => Math.abs(m - q) < w / 2); if (!hole) { out.push(box(m, -0.6, z, b - a, h + 0.6, th)); continue; } if (hole[2] > 0) out.push(box(m, -0.6, z, b - a, hole[2] + 0.6, th)); if (h > hole[3]) out.push(box(m, hole[3], z, b - a, h - hole[3], th)); }
   return out;
 }
 const ragged = (seed: number, lo: number, hi: number) => (x: number): number => { const n = Math.sin(x * 0.9 + seed) * 0.5 + Math.sin(x * 2.3 + seed * 1.7) * 0.3 + Math.sin(x * 0.31 - seed) * 0.4; return lo + (hi - lo) * Math.max(0, Math.min(1, 0.5 + n * 0.62)); };
 export function thornHall(_v: number, d: Detail): Prop {
-  const out: Prop = [], X = 12, Z = 7, step = d ? 3 : 1.1;
+  const out: Prop = [], X = 12, Z = 7, step = d ? 3 : BUILDS ? 0.62 : 1.1;
   // South wall with the door and three tall windows over the vale; north wall higher; the west gable; the east side mostly gone.
   const south = wallRun(-X, X, Z, 1.1, ragged(2, 9.2, 12.4), [[3, 3.2, 0, 4.8], [-7, 3.0, 4.6, 8.6], [-2.6, 1.3, 5.4, 8.2], [8.4, 1.3, 3.2, 7.0]], step), north = wallRun(-X, X, -Z, 1.1, ragged(5, 11.5, 15.5), [[-8, 1.3, 5.4, 9.6], [-3.6, 1.3, 5.4, 9.6], [0.8, 1.3, 5.4, 9.6], [5.2, 1.3, 5.4, 9.6]], step);
   const turned = (p: Poly[]): Poly => xf(join(...p), { r: [0, Math.PI / 2, 0] });
@@ -33,7 +45,7 @@ export function thornHall(_v: number, d: Detail): Prop {
     if (!d) out.push(part(join(...[0.5, 2.4, 4.6].map((a, i) => box(x + Math.sin(a) * 2.28, h * (0.35 + i * 0.18), z + Math.cos(a) * 2.28, 0.42, 1.3, 0.3, a))), { c: '#15121a', surf: 'none', v: 0 }));
   };
   tower(-X, -Z, 22, 5.2); tower(X, -Z, 17.5, 0); tower(-X, Z, 14, 4.4); tower(X, Z, 6.4, 0);
-  out.push(part(join(box(-X, 18.2, -Z + 2.3, 0.7, 1.7, 0.2), box(-X + 2.3, 18.2, -Z, 0.2, 1.7, 0.7)), { c: '#ffb862', glow: 1, v: 0, surf: 'none' }));
+  out.push(part(BUILDS ? join(box(-X, 18.4, -Z + 2.2, 0.26, 1.15, 0.12), box(-X + 2.2, 18.4, -Z, 0.12, 1.15, 0.26)) : join(box(-X, 18.2, -Z + 2.3, 0.7, 1.7, 0.2), box(-X + 2.3, 18.2, -Z, 0.2, 1.7, 0.7)), { c: '#ffb862', glow: 1, v: 0, surf: 'none' }));
   // Pale stone round the door and the great window; a banner of a house nobody belongs to.
   out.push(part(join(box(1.2, 0, Z + 0.62, 0.5, 5.0, 0.4), box(4.8, 0, Z + 0.62, 0.5, 5.0, 0.4), box(3, 4.8, Z + 0.62, 4.6, 0.6, 0.4), box(-8.75, 4.4, Z + 0.6, 0.4, 4.4, 0.3), box(-5.25, 4.4, Z + 0.6, 0.4, 4.4, 0.3), box(-7, 8.6, Z + 0.6, 4.0, 0.5, 0.3), box(-7, 4.2, Z + 0.62, 4.2, 0.4, 0.5)), PALE));
   out.push(part(xf(cloth({ w0: 1.7, w1: 1.2, len: 5.2, cols: d ? 1 : 3, rows: d ? 2 : 8, thick: 0.03 }), { p: [6.2, 8.8, Z + 0.62] }), { c: '#4b2c52', v: 0.07, surf: 'cloth', sway: (_x, y) => Math.max(0, 8.8 - y) * 0.03 }));

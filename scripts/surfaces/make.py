@@ -19,7 +19,7 @@ import numpy as np
 from scipy.ndimage import gaussian_filter, map_coordinates
 from scipy.spatial import cKDTree
 
-N = 512
+N = int(os.environ.get('SURFACE_N', 512))
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', '..', 'packages', 'client', 'src', 'render', 'materials', 'surfaces')
 # The order is the layer number: the same list as SURFACES in surfaces.ts.

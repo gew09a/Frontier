@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { tone } from '../../materials/index.ts';
+import { drifted } from '../../materials/way.ts';
 import { surfaceId, type Surface } from '../../materials/surfaces.ts';
 import type { LightAt } from './light.ts';
 
@@ -72,7 +73,7 @@ export const chance = (x: number, z: number, salt = 0): number => { const s = Ma
 export const drift = (x: number, z: number): number => 0.5 + 0.25 * Math.sin(x * 0.71 + Math.sin(z * 0.43) * 1.7) + 0.25 * Math.sin(z * 0.83 + Math.sin(x * 0.37) * 2.1);
 
 const cache = new Map<string, THREE.Color>();
-const linear = (hex: string): THREE.Color => { let c = cache.get(hex); if (!c) cache.set(hex, c = tone(hex).clone()); return c; };
+const linear = (hex: string): THREE.Color => { let c = cache.get(hex); if (!c) cache.set(hex, c = drifted(tone(hex).clone(), 'stone')); return c; };
 /** Between two paints, `t` of the second, times `k`. */
 export function mixLay(a: string, b: string, t: number, k: number, surf: Surface, out: Lay): Lay {
   const p = linear(a), q = linear(b);
