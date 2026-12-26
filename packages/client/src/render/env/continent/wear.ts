@@ -40,6 +40,9 @@ const TRACES: readonly (readonly [RegExp, Trace])[] = [
   [/^(crates|barrels|loot_pile|log_pile|cord_wood|chop_block|grind_stone|anvil_block|weapon_rack|host_rack|tool_rack|pelt_rack|fish_rack|net_rack|cage|host_cage|sack_heap|chest_stack|coal_sacks|cart|hand_cart|ore_cart|stone_sled|harvest_wagon|wagon_house|pay_wagon|cage_wagon|host_wagon|barricade)$/, { round: [0.75, 0.62], camp: true }],
   [/^(training_dummy|archery_butt|horse_line|dug_pit|haystack|basket_heap|osier_rack|scaffold|host_scaffold|crane|tread_crane|shear_legs|mill_wheel|resin_still|barrel_stack)$/, { round: [1.3, 0.85], camp: true }],
   [/_gate$|_arch$|^gate|^barrow_door$|^mine_entrance$|^temple_stair$|^tomb_steps$|^crypt$|^burrow_hut$|^stair_tower$|^bee_bole$/, { through: 4.5, front: [3, 1.5, 0.9], leads: true }],
+  // Whoever holds a gate stands before it all day, and carts wait there.
+  [/^host_(tollbar|gate|gatehouse)|^(spike|palisade|stone|castle|obsidian|kiln)_gate$/, { through: 7, front: [5.5, 2.4, 1], leads: true }],
+  [/^host_(banner|post|stakes|rack|cage|board|wagon|engine|crane|pots|dump|scaffold|beacon|pit|tower)|^spike_wall$|^watchtower$|^war_banner$/, { round: [1.4, 0.8], camp: true }],
   [/^(signpost|waystone|altar_stone|abbey_tomb|statue|angel_statue|abbey_saint|f_shrine|market_cross|banner|war_banner|bone_totem|stone_shepherd|ear_stone|aunt_stone|root_throne|throne_ruin)$/, { front: [1.7, 1.1, 0.75], round: [0.4, 0.45] }],
   [/^gravestone$/, { front: [1.6, 0.5, 0.6] }],
   [/^(old_stone|rune_stone|menhir)$/, { front: [2, 1.3, 0.8], round: [0.7, 0.6] }],
@@ -62,7 +65,7 @@ export function traceOf(kind: string): Trace {
 export const WIND = { x: 0.86, z: 0.51 } as const;
 const WIND_X = WIND.x, WIND_Z = WIND.z;
 /** How far from its door or its fire anybody looks for a road, and a tent for its fire. */
-const ROAD_M = 44, CAMP_M = 12;
+const ROAD_M = 44, CAMP_M = 14;
 /** So near two rounds of one step more are asked. */
 const STEP_M = 2.5;
 

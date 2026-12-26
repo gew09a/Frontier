@@ -31,15 +31,15 @@ export function skirtCell(land: Ground, cx: number, cz: number, trees: (cx: numb
   for (const o of here) {
     const house = isHouse(o.kind), broken = BROKEN.test(o.kind); if (!house && !broken && !SIDED.test(o.kind)) continue;
     const p = plateOf(o), f = FOOTPRINTS[o.kind as StructureKind], dice = (n: number): number => roll(Math.round(o.x * 9), Math.round(o.z * 9), 400 + n), biome = land.biome(p.cx, p.cz), high = f && 'h' in f ? f.h : 1.5;
-    const blown: readonly [DressKind, number] | null = SNOWY.has(biome) ? ['drift', 0] : SANDY.has(biome) ? ['drift', 1] : RED.has(biome) ? ['drift', 2] : ASHY.has(biome) ? ['drift', 3] : LEAFY.has(biome) && wood.some((t) => t.h > 5 && (t.x - p.cx) ** 2 + (t.z - p.cz) ** 2 < 260) ? ['leafdrift', 0] : null;
+    const blown: readonly [DressKind, number] | null = SNOWY.has(biome) ? ['drift', 0] : SANDY.has(biome) ? ['drift', 1] : RED.has(biome) ? ['drift', 2] : LEAFY.has(biome) && wood.some((t) => t.h > 5 && (t.x - p.cx) ** 2 + (t.z - p.cz) ** 2 < 260) ? ['leafdrift', 0] : null;
     for (let side = 0; side < 4; side++) {
       // Along x before and behind, along z to the left and the right.
       const flat = side < 2, sign = side % 2 ? -1 : 1, nu = flat ? 0 : sign, nv = flat ? sign : 0, nx = nu * p.c + nv * p.n, nz = -nu * p.n + nv * p.c, half = flat ? p.hx : p.hz, deep = flat ? p.hz : p.hx, yaw = Math.atan2(nx, nz), lee = nx * WIND.x + nz * WIND.z; if (half < 0.7) continue;
       const n = Math.max(1, Math.round((half * 2) / 2.3)), at = (u: number, d: number): [number, number] => [p.cx + nx * (deep + d) + nz * u, p.cz + nz * (deep + d) - nx * u];
       for (let k = 0; k < n; k++) {
-        const u = ((k + 0.5) / n * 2 - 1) * half + (dice(side * 40 + k * 5) - 0.5) * 0.9, d = (c: number): number => dice(side * 40 + k * 5 + c); if (house && side === 0) { const [x, z] = at(u, 0); if (Math.abs((x - o.x) * p.c - (z - o.z) * p.n) < 2.3) continue; }
+        const foot = house && f && f.k === 'box' ? (flat ? f.hz : f.hx * o.s) - (flat ? p.hz : p.hx) : 0, u = ((k + 0.5) / n * 2 - 1) * half + (dice(side * 40 + k * 5) - 0.5) * 0.9, d = (c: number): number => dice(side * 40 + k * 5 + c); if (house && side === 0) { const [x, z] = at(u, 0); if (Math.abs((x - o.x) * p.c - (z - o.z) * p.n) < 2.3) continue; }
         // The wind has lain down behind it, and a little round both corners.
-        if (blown && !OPEN.test(o.kind) && high > 0.7 && lee > -0.25 && d(1) < 0.12 + 0.72 * Math.max(0, lee)) { const [x, z] = at(u, 0.02), s = (high < 1.4 ? 0.7 : 0.9) + 0.45 * d(2); put(o, blown[0], x, z, yaw + (d(3) - 0.5) * 0.24, s, blown[0] === 'drift' ? blown[1] + (d(4) < 0.45 && high > 1.4 ? 4 : 0) : Math.floor(d(4) * 1e6), 0.7); continue; }
+        if (blown && !OPEN.test(o.kind) && high > 0.7 && lee > -0.25 && d(1) < 0.12 + 0.72 * Math.max(0, lee)) { const [x, z] = at(u * (house ? 0.8 : 1), foot + 0.02), s = (high < 1.4 ? 0.7 : 0.9) + 0.45 * d(2); put(o, blown[0], x, z, yaw + (d(3) - 0.5) * 0.24, s, blown[0] === 'drift' ? blown[1] + (d(4) < 0.45 && high > 1.4 ? 4 : 0) : Math.floor(d(4) * 1e6), 0.7); continue; }
         // Nobody mows here. Thicker behind a house than before it.
         if (RANK.has(biome) && !BURNT.test(o.kind) && d(1) > 1 - (house ? (side === 0 ? 0.1 : 0.42) : broken ? 0.4 : 0.26)) { const [x, z] = at(u, house ? 0.12 : 0.05); put(o, 'nettles', x, z, yaw + (d(2) - 0.5) * 0.3, 0.72 + 0.5 * d(3), Math.floor(d(4) * 1e6), 0.5); }
       }

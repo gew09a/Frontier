@@ -46,7 +46,7 @@ for (const [b, list] of Object.entries(BIOME_COVER) as [BiomeId, readonly CoverP
 const SHADED: Readonly<Partial<Record<CoverId, readonly [deep: number, rim: number]>>> = { lawn: [0.42, 0], grass: [0.25, 0.9], turfgrass: [0.3, 0.4], tallgrass: [0.16, 1.5], plumes: [0.1, 0.7], flowers: [0.3, 0.6], bells: [1.25, 0.5], heather: [0.4, 0.8], clover: [0.9, 0.6], fern: [1.5, 1.7], litter: [1.9, 0.6], moss: [1.7, 0.2], spires: [0.4, 0.7] };
 const TAKES = COVERS.map((id) => SHADED[id] ?? ([1, 0] as const));
 /** Copses in countries whose own ground is meadow: what lies and stands under trees there is borrowed from the nearest wood of its kind. */
-const LENDS: Readonly<Partial<Record<BiomeId, BiomeId>>> = { meadow: 'broadleaf', downs: 'broadleaf', heath: 'conifer', alpine: 'conifer', seacliff: 'conifer', tundra: 'conifer', marsh: 'broadleaf', beach: 'mangrove', oasis: 'jungle' };
+const LENDS: Readonly<Partial<Record<BiomeId, BiomeId>>> = { meadow: 'broadleaf', downs: 'broadleaf', heath: 'conifer', alpine: 'conifer', seacliff: 'conifer', tundra: 'conifer', marsh: 'broadleaf', oasis: 'jungle' };
 const UNDER_TREES: readonly CoverId[] = ['fern', 'litter'];
 
 export const patchUniforms = {
