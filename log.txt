@@ -1,16 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/outage.test.ts (5 tests) 33831ms
-   ✓ the database goes away while people are playing (5)
-     ✓ refuse: play goes on, nobody new gets in, and everything is saved when it returns 6500ms
-     ✓ silent: play goes on, nobody new gets in, and everything is saved when it returns 10739ms
-     ✓ a dropped connection is repaired without anybody noticing 1092ms
-     ✓ gives up after the limit: players are told, the server stops, and it says who lost something 12090ms
-     ✓ a database that answers but does not store anything counts as an outage too 3039ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 105ms
 
  Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  21:30:16
-   Duration  39.51s (tests 86%, transform 12%, import 3%)
+      Tests  7 passed (7)
+   Start at  21:30:57
+   Duration  2.81s (transform 77%, import 19%, tests 4%)
 
