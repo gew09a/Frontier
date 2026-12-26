@@ -1,71 +1,97 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 8901ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1113ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 581ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 306ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 352ms
-     ✓ lets somebody run one place only 633ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 409ms
-     ✓ sends coaches between places that have stables 1300ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 520ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 423ms
- ✓ packages/client/test/quick-batch.test.ts (13 tests) 215ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 155ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 9400ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 6450ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 363ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1770ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 219ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 362ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 337ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8988ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5065ms
-     ✓ predicts Disengage to the centimetre 1867ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/client/test/vfx-flight.test.ts (10 tests) 7ms
- ✓ packages/client/test/steering.test.ts (15 tests) 7ms
- ✓ packages/shared/test/host.test.ts (3 tests) 473ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 463ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 8ms
- ✓ packages/client/test/audio-voices.test.ts (8 tests) 5ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 35 ns, height 89 ns, water 167 ns, one movement step 4.9 us, planting a cell 1.2 ms (worst 165.2), wild cell 0.17 ms
+ ✓ packages/server/test/pieces.test.ts (43 tests) 43752ms
+   ✓ the basket on the way to the orchard (3)
+     ✓ hums, and calms down when one stands still and says something nice 9066ms
+   ✓ the stampede at Goldmeadow (6)
+     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 486ms
+     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 611ms
+   ✓ the evening service (2)
+     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 498ms
+   ✓ those who come up and speak (5)
+     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 2144ms
+     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 7482ms
+   ✓ two at the same event (3)
+     ✓ who lets it pass is not asked again after every breath, but when it comes round 3321ms
+   ✓ over a real connection (15)
+     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
+     ✓ lanterns is seen by whoever is there, and throws nobody out 10406ms
+ ✓ packages/server/test/talents.test.ts (116 tests) 388ms
+ ✓ packages/server/test/wayside.test.ts (48 tests) 42275ms
+   ✓ things by the wayside (48)
+     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 781ms
+     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 470ms
+     ✓ in briarvale end by themselves, one way or the other: taken_along 1106ms
+     ✓ in briarvale end by themselves, one way or the other: carried_home 1069ms
+     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 3319ms
+     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 536ms
+     ✓ in hollowdown end by themselves, one way or the other: taken_along 1497ms
+     ✓ in hollowdown end by themselves, one way or the other: carried_home 1369ms
+     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 507ms
+     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 926ms
+     ✓ in hollowdown end by themselves, one way or the other: the_last_four 822ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 1457ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 1390ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1716ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 1228ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: paid_by_the_foot 376ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 978ms
+     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 963ms
+     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 2179ms
+     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 4583ms
+     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 3230ms
+     ✓ leave the road to whoever travels, and him alone: two_of_the_watch 329ms
+     ✓ leave the road to whoever travels, and him alone: only_the_pin 612ms
+     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 586ms
+     ✓ leave the road to whoever travels, and him alone: barley_was_a_hen 408ms
+     ✓ leave the road to whoever travels, and him alone: up_your_ladyship 344ms
+     ✓ leave the road to whoever travels, and him alone: paid_by_the_foot 365ms
+     ✓ leave the road to whoever travels, and him alone: far_to_dawnhold 419ms
+     ✓ leave the road to whoever travels, and him alone: one_too_many 351ms
+     ✓ stay away by themselves where nobody has watched them yet 1124ms
+     ✓ leave somebody alone who stands about 815ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2186ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1006ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1058ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 20039ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 14585ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 5337ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46239ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 529ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9592ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 906ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35105ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 132ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 4113ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 1128ms
+ ✓ packages/client/test/localplayer.test.ts (17 tests) 25ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 194ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 251ms
+ ✓ packages/server/test/roads.test.ts (3 tests) 7629ms
+   ✓ the roads of Briarvale (3)
+     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 7610ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1881ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1862ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 11ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 43ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 9ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 44ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 930ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 928ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 4ms
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 7744ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1099ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 5731ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 8116ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 7490ms
- ✓ packages/client/test/module-host.test.ts (3 tests) 4ms
- ✓ packages/client/test/frame-log.test.ts (3 tests) 4ms
- ✓ packages/client/test/crests.test.ts (1 test) 230ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 3210ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1304ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 934ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 970ms
-
- Test Files  18 passed (18)
-      Tests  175 passed (175)
-   Start at  13:12:51
-   Duration  58.82s (tests 84%, import 9%, transform 7%)
+ Test Files  19 passed (19)
+      Tests  561 passed (561)
+   Start at  13:10:43
+   Duration  194.09s (tests 88%, import 8%, transform 4%)
 
