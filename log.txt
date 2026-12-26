@@ -1,21 +1,18 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/castpredictor.test.ts (41 tests) 23ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2282ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 953ms
-     ✓ draws the whole of it as one well-formed picture 1301ms
- ✓ packages/client/test/pastime-clips.test.ts (6 tests) 83ms
- ✓ packages/client/test/standing.test.ts (3 tests) 7ms
- ✓ packages/client/test/frame-log.test.ts (3 tests) 6ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 5342ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 2084ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 2060ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 17ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 9ms
+ ✓ packages/client/test/slices.test.ts (4 tests) 6ms
+ ✓ packages/client/test/body-follows.test.ts (2 tests) 145ms
 
  Test Files  5 passed (5)
-      Tests  66 passed (66)
-   Start at  16:52:53
-   Duration  11.26s (transform 49%, import 28%, tests 22%)
-
-     Import  771 modules were evaluated 1351 times · 3.01s total, 28% of tracked time
-             ~1.29s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
-             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+      Tests  132 passed (132)
+   Start at  16:52:52
+   Duration  15.13s (tests 38%, transform 36%, import 26%)
 
