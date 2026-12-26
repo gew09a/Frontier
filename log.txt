@@ -1,4 +1,95 @@
-w3-pass {"calls":215,"triangles":976455,"programs":31,"geometries":342,"x":1837,"y":114,"z":-3087,"fetchMs":297,"createMs":4718,"helped":true,"settleMs":464,"built":0,"updateMs":0.07,"slots":125,"kinds":216,"items":4910,"vertices":1398258,"near":51,"far":35,"cards":23340,"portraits":75,"home":"wyrmspine"}
-w6-long {"calls":149,"triangles":475090,"spent":{"land":1368,"rivers":22,"bridges":10,"things":141,"woods":19,"air":1,"drift":12,"cloudsea":31,"streets":20},"drawn":{"land":42,"woods":2,"streets":13,"things":44,"air":1,"rivers":5,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":640,"y":177,"z":-3280,"fetchMs":297,"createMs":4718,"helped":true,"settleMs":1739,"built":76,"updateMs":0.037,"slots":176,"kinds":279,"items":5778,"vertices":1919769,"near":53,"far":35,"cards":27252,"portraits":85,"home":"frostmere"}
-w7-two-ways {"calls":152,"triangles":776539,"spent":{"land":1224,"rivers":17,"bridges":5,"foliage":266,"things":140,"woods":18,"air":1,"drift":12,"cloudsea":31,"streets":20,"smalls":2},"drawn":{"land":54,"woods":2,"smalls":1,"things":29,"foliage":17,"rest":1,"air":1,"rivers":8,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":855,"y":180,"z":-3766,"fetchMs":297,"createMs":4718,"helped":true,"settleMs":322,"built":44,"updateMs":0.05,"slots":176,"kinds":289,"items":5581,"vertices":1945243,"near":51,"far":33,"cards":24665,"portraits":89,"home":"wyrmspine"}
-w8-next-place {"calls":131,"triangles":679546,"spent":{"land":1132,"rivers":17,"bridges":5,"foliage":265,"things":142,"woods":12,"air":1,"drift":12,"cloudsea":31,"streets":20,"smalls":2},"drawn":{"land":39,"woods":2,"smalls":1,"things":26,"foliage":17,"rest":1,"air":1,"rivers":4,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":930,"y":304,"z":-3141,"fetchMs":297,"createMs":4718,"helped":true,"settleMs":193,"built":23,"updateMs":0.063,"slots":176,"kinds":291,"items":5826,"vertices":1949325,"near":50,"far":34,"cards":25966,"portraits":90,"home":"wyrmspine"}
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 18ms
+ ✓ packages/server/test/caves.test.ts (10 tests) 6855ms
+   ✓ the Underfold (7)
+     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 1814ms
+     ✓ lets a fight go through its mouth: they come out after one, and go home again 337ms
+     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 364ms
+     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 643ms
+   ✓ its two quests (3)
+     ✓ can be told from the notes to the scythe by a warrior 1920ms
+     ✓ can be told from the notes to the scythe by a mage 456ms
+     ✓ can be told from the notes to the scythe by a ranger 427ms
+ ✓ packages/server/test/open.test.ts (52 tests) 26689ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 893ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 335ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 353ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 375ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 303ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 325ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 338ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 361ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 356ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 332ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1067ms
+     ✓ put nobody into a wall, a rock or a house 2034ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 1956ms
+     ✓ leave the places of a much weaker neighbour in peace 12589ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 110ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 45ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 3506ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 1520ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1210ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 24205ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 6236ms
+     ✓ one address cannot take all places, nor sit on many without joining 10431ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1173ms
+     ✓ so is an enemy, and another one takes its place 1110ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5253ms
+ ✓ packages/server/test/gates.test.ts (6 tests) 26688ms
+   ✓ the ways to a town (6)
+     ✓ reach every gate of the realm that one can get to 393ms
+     ✓ cross no water in a town that is too deep for a cart, except over boards 4834ms
+     ✓ lead away from the gates of what people found, too, over ground one can walk 20698ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1726ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 442ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1263ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 47ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 234ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 2644ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 813ms
+     ✓ come out the same when they are worked out a second time 755ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 432ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 8ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 6143ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 3911ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1598ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2126ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2068ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 434ms
+   ✓ how far things are seen (5)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 429ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 51ms
+ ✓ packages/client/test/standing.test.ts (3 tests) 4ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 717ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 715ms
+
+ Test Files  20 passed (20)
+      Tests  283 passed (283)
+   Start at  15:43:09
+   Duration  119.18s (tests 87%, import 8%, transform 5%)
+
