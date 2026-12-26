@@ -1,18 +1,106 @@
-  26.4 in
- 226.6 FAILED in page.waitForFunction: Timeout 200000ms exceeded.
- 293.6 light down-on {"on":true,"pieces":145,"deep":0.88,"sun":19,"triangles":3165549,"calls":596}
- 355.3 picture down-on -1219,50.7,1927 people 0 foes 5
- 355.3 light after down-on {"on":true,"pieces":150,"deep":0.88,"sun":19}
- 372.0 light down-off {"on":false,"pieces":150,"deep":0,"sun":19,"triangles":2878399,"calls":509}
- 395.7 picture down-off -1219,50.7,1927 people 0 foes 5
- 395.7 light after down-off {"on":false,"pieces":150,"deep":0,"sun":19}
- 404.7 light back-off {"on":false,"pieces":150,"deep":0,"sun":19,"triangles":2884171,"calls":509}
- 446.2 picture back-off -1219,50.7,1927 people 0 foes 6
- 446.2 light after back-off {"on":false,"pieces":150,"deep":0,"sun":19}
- 463.3 light back-on {"on":true,"pieces":158,"deep":0.88,"sun":19,"triangles":5597791,"calls":1212}
- 491.4 picture back-on -1219,50.7,1927 people 0 foes 4
- 491.4 light after back-on {"on":true,"pieces":162,"deep":0.88,"sun":19}
- 491.7 | [server] Una left
 
-pair back darker by more than 5 %: 0.868, brighter: 0.002
-pair down darker by more than 5 %: 0.039, brighter: 0.240
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/shared/test/items.test.ts (36 tests) 2130ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 695ms
+   ✓ what enemies drop (5)
+     ✓ every enemy names a table, and every table can be rolled for everybody 336ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 366ms
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
+
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
+
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 6385ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1661ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 2632ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 1011ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 17ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 219ms
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 21ms
+ ✓ packages/server/test/combat.test.ts (14 tests) 145ms
+ ✓ packages/client/test/vale-scenery.test.ts (11 tests) 12708ms
+   ✓ the building kit (6)
+     ✓ has a near and a far model for everything that can stand anywhere 5248ms
+     ✓ keeps what stands in Briarvale about as big as what one bumps into 1456ms
+   ✓ the land of Briarvale (4)
+     ✓ is drawn exactly where feet stand 500ms
+   ✓ is built in small steps, moves with the player and cleans up after itself 5233ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 77ms
+ ✓ packages/client/test/living-world.test.ts (15 tests) 124ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 3135ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 3119ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 91ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 59170ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 12158ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 825ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1606ms
+     ✓ is complete, reachable, readable and fair 1750ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 584ms
+     ✓ is complete, reachable, readable and fair 1449ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1299ms
+     ✓ is complete, reachable, readable and fair 1329ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 757ms
+     ✓ is complete, reachable, readable and fair 1142ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2111ms
+     ✓ is complete, reachable, readable and fair 1908ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1993ms
+     ✓ is complete, reachable, readable and fair 1548ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2385ms
+     ✓ is complete, reachable, readable and fair 1831ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1937ms
+     ✓ is complete, reachable, readable and fair 1657ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1262ms
+     ✓ is complete, reachable, readable and fair 1351ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1856ms
+     ✓ is complete, reachable, readable and fair 1566ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 748ms
+     ✓ is complete, reachable, readable and fair 1168ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 874ms
+     ✓ is complete, reachable, readable and fair 1105ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1617ms
+     ✓ is complete, reachable, readable and fair 1512ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1419ms
+     ✓ is complete, reachable, readable and fair 1178ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 775ms
+     ✓ is complete, reachable, readable and fair 1081ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1311ms
+     ✓ is complete, reachable, readable and fair 1386ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1198ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1155ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 66ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 8ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 44ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 25ms
+ ✓ packages/server/test/lists.test.ts (8 tests) 37ms
+
+ Test Files  18 passed (18)
+      Tests  335 passed (335)
+   Start at  00:50:54
+   Duration  104.75s (tests 83%, import 11%, transform 6%)
+
