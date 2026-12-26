@@ -1,5 +1,5 @@
 import { CELL_M, roll, type Land, type RiverLine } from '@frontier/shared';
-import type { DressKind, DressProp } from '../kit/biomes/index.ts';
+import type { DressKind, DressProp, WarmKind } from '../kit/biomes/index.ts';
 import { flowOf, type Flow } from './flows.ts';
 
 /**
@@ -60,9 +60,9 @@ export function bankCell(land: Ground, cx: number, cz: number): DressProp[] {
 // ── What is still hot ──
 /** So near to living lava, metres, things are warm; everywhere else what burnt is black. */
 const WARM = 15;
-const HOT: Partial<Record<string, DressKind>> = { lavarock: 'hotrock', burnttree: 'hottree', lavaspire: 'hotspire' };
+const HOT: Partial<Record<string, WarmKind>> = { lavarock: 'hotrock', burnttree: 'hottree', lavaspire: 'hotspire' };
 /** The same thing with fire under its skin, if there is one. */
-export const hotOf = (kind: string): DressKind | undefined => HOT[kind];
+export const hotOf = (kind: string): WarmKind | undefined => HOT[kind];
 /** Metres to the brink of the nearest lava, streams and lakes; 99 where there is none within some twenty. */
 export function lavaNear(land: Ground & Pick<Land, 'water'>, x: number, z: number): number {
   const { flows, cells } = rowsBy(land); let best = 99;
