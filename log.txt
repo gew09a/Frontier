@@ -1,81 +1,29 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 5 tests using 1 worker
 
- ✓ packages/server/test/finds.test.ts (93 tests) 139218ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 536ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1650ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1244ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 405ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 552ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 807ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 992ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 627ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 486ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1672ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1126ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1734ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1241ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1945ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 743ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1533ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 3386ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1199ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 640ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1520ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 578ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 656ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 495ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 515ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 329ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1213ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 533ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1173ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 338ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 482ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 983ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 421ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 786ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 3183ms
-     ✓ finds and settles everything there is in hollowdown 9902ms
-     ✓ finds and settles everything there is in sallowfen 4085ms
-     ✓ finds and settles everything there is in elderwood 6132ms
-     ✓ finds and settles everything there is in skerrow 4344ms
-     ✓ finds and settles everything there is in dawnreach 8357ms
-     ✓ finds and settles everything there is in highmarch 7063ms
-     ✓ finds and settles everything there is in amberveldt 8239ms
-     ✓ finds and settles everything there is in jadewater 12194ms
-     ✓ finds and settles everything there is in sunscar 6382ms
-     ✓ finds and settles everything there is in frostmere 6512ms
-     ✓ finds and settles everything there is in gloamwood 5217ms
-     ✓ finds and settles everything there is in palewaste 4083ms
-     ✓ finds and settles everything there is in cinderlands 6414ms
-     ✓ finds and settles everything there is in stormcrown 3896ms
-     ✓ finds and settles everything there is in wyrmspine 2558ms
-     ✓ finds and settles everything there is in riven 4114ms
-     ✓ is told by whoever knew the name on a stone, once 855ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1149ms
+(node:4356) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m7-resilience.spec.ts:29:3 › M7 when things go wrong › a browser without WebGL 2 is told so (2.7s)
+  ✓  2 tests/e2e/m7-resilience.spec.ts:43:3 › M7 when things go wrong › a graphics driver reset: says so, and the picture comes back by itself (20.3s)
+  ✓  3 tests/e2e/m7-resilience.spec.ts:69:3 › M7 when things go wrong › half a minute in another tab: no backlog, no jump, keys still work (37.0s)
+  ✓  4 tests/e2e/m7-resilience.spec.ts:110:3 › M7 when things go wrong › the window changes size (3.8s)
+  ✓  5 tests/e2e/m7-resilience.spec.ts:133:3 › M7 the server is restarted › an update in the middle of the evening: the player waits, and is back where they were @smoke (31.2s)
 
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  21:39:29
-   Duration  143.89s (tests 97%, transform 3%, import 1%)
-
+  5 passed (2.2m)
