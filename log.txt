@@ -1,14 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 5330ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 572ms
-     ✓ mage against one of its own level: wins, and notices 308ms
-     ✓ the first enemy forgives everything, an elite does not 1269ms
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 7022ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1432ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 1411ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1676ms
 
  Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  18:37:08
-   Duration  9.36s (tests 57%, transform 35%, import 7%)
+      Tests  7 passed (7)
+   Start at  18:37:13
+   Duration  12.54s (tests 57%, transform 36%, import 7%)
 
