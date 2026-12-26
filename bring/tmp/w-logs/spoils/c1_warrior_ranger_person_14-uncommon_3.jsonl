@@ -1,8 +1,0 @@
-<anonymous_script>:1
-
-
-SyntaxError: Unexpected end of JSON input
-    at JSON.parse (<anonymous>)
-    at <anonymous> (/tmp/w-logs/spoils/hundred.mts:12:42)
-
-Node.js v22.23.5
