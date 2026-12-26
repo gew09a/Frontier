@@ -1,98 +1,122 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/dm.test.ts > a preview is a promise > several at once, in words a game master understands
-Highmoor: enemy pressure rises from 0 to 30 of 100.
-Road from Broken Spire to Highmoor: 2 extra enemy patrols for 1 game day.
-Ashen Ford: the land passes from nobody to the enemy.
-Ashen Ford: the enemy builds an Outpost.
-Highmoor: an army from Broken Spire lays siege to the town, intensity 2 of 3, for up to a week of game time.
-Highmoor: defenders are offered the errand "Relief for Highmoor" (supply run).
-Highmoor: defenders are offered the errand "Break Their Engines" (sabotage).
-Highmoor: defenders are offered the errand "Clear the War Camps" (camp clearing).
-Stonewake: the siege grows from intensity 1 to 2 of 3. More soldiers, more pressure.
-Stonewake: the supply run errand on offer changes from "Relief for Stonewake" to "Bread for the Wall".
-Amberfield: the world boss "Gorrak the Wide" appears on open ground near the town. It takes a group to beat him; if nobody does, he leaves after 2 game days.
-Millbrook: all enemies there except bosses move 20% faster for 2 game days.
-Millbrook: loot from enemies there is 8 percentage points luckier for 1.5 game days.
-A rumor about Grimwatch spreads to every player: "Lights <b>on</b> the wall."
+stdout | packages/server/test/siegeArmy.test.ts > reinforcements > march to the gate, stop there, trade blows with the guard, and never flood the town
+reinforcements in 10 min for 5 bystanders: at most 6 alive (cap 14), closest 30.2 m from the centre, safe ground ends at 28.5
 
- ✓ packages/server/test/dm.test.ts (24 tests) 1790ms
-   ✓ the levers (4)
-     ✓ move_forces: pressure up to the brink, and patrols on the road for a day 727ms
-     ✓ spawn_world_boss: in the open, under his own name, measured by the crowd, slain or gone after two days 354ms
-stdout | packages/server/test/pastimes.test.ts > what they do while nobody disturbs them > wolves hunt, and now and then they really catch something
-hunts: 8 begun, 5 caught, 3 got away
+stdout | packages/server/test/siegeArmy.test.ts > Morghul > is measured by the crowd, beaten by five, and does not come back
+Morghul on the frontier, five heroes of his level: down after 278 s, 55839 health
 
- ✓ packages/server/test/pastimes.test.ts (15 tests) 18795ms
-   ✓ what they do while nobody disturbs them (4)
-     ✓ is something for four out of five of them, everywhere in the vale 7903ms
-     ✓ wolves hunt, and now and then they really catch something 1061ms
-   ✓ the town (1)
-     ✓ has people on errands, at work, and with something to say 620ms
-   ✓ a house in a village (1)
-     ✓ has somebody in it who goes from one thing to the next and never leaves the floor 2909ms
-   ✓ nerve (1)
-     ✓ breaks in some of them, for a moment, and they never run home for it 564ms
-   ✓ after dark (1)
-     ✓ people go home, animals sleep, and somebody walks the roads; in the morning it is as it was 1065ms
-   ✓ the lamplighters (1)
-     ✓ go up and down the two roads after dark, and sleep by day 2292ms
- ✓ packages/server/test/rewards.test.ts (17 tests) 108ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 267ms
- ✓ packages/client/test/audio-bank.test.ts (15 tests) 26243ms
-   ✓ sound bank (9)
-     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 18558ms
-   ✓ the land (6)
-     ✓ has a sound for every land of the continent, and no volcano where there is none 7516ms
- ✓ packages/shared/test/diving.test.ts (11 tests) 3371ms
-   ✓ Stillmere's lake (3)
-     ✓ can be waded into, swum across, dived to its bed and left again, from every side 2509ms
-     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 795ms
- ✓ packages/server/test/strongholds.test.ts (9 tests) 4319ms
-   ✓ breaking a stronghold (3)
-     ✓ falls when the commander and 70% of the garrison are down, one level at a time 937ms
-     ✓ a commander alone does not bring the walls down, and the chance passes 399ms
-   ✓ safe ground (3)
-     ✓ no enemy ever stands in a town, and players inside are never noticed 365ms
-   ✓ scale (2)
-     ✓ stays far inside the tick budget with 25 players spread over the map 2527ms
- ✓ packages/client/test/localplayer.test.ts (17 tests) 34ms
- ✓ packages/server/test/afar.test.ts (4 tests) 13876ms
-   ✓ somebody far away (4)
-     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9565ms
-     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2952ms
-     ✓ comes near with everything there is to know, in the very snapshot in which he does 1003ms
-     ✓ is not given away while he hides in the ground; and big ones are seen from further off 353ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2189ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 919ms
-     ✓ draws the whole of it as one well-formed picture 1244ms
- ✓ packages/client/test/town-houses.test.ts (3 tests) 2061ms
-   ✓ the houses of a town (3)
-     ✓ turn no wall without a window to anybody 788ms
-     ✓ wear the colours of their country, walls and roof 628ms
-     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 643ms
- ✓ packages/server/test/firstSteps.test.ts (4 tests) 5847ms
-   ✓ the first five minutes of a warrior (1)
-     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 4832ms
-   ✓ Pip (1)
-     ✓ runs along to the gate and no further, and is there when one comes back 623ms
- ✓ packages/server/test/warWays.test.ts (3 tests) 11160ms
-   ✓ the ways of the Host (baked by scripts/war/ways.ts) (3)
-     ✓ lead from every hold to those it feeds, door to door 1316ms
-     ✓ keep out of towns and off waystones, and out of deep water 8949ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 472ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 16ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 11ms
- ✓ packages/client/test/slices.test.ts (4 tests) 6ms
- ✓ packages/server/test/loop.test.ts (1 test) 1204ms
-   ✓ the loop after a pause (1)
-     ✓ serves the sockets between the ticks it catches up on, and gives up on what is too far behind 1202ms
- ✓ packages/client/test/flash.test.ts (4 tests) 5ms
+ ✓ packages/server/test/siegeArmy.test.ts (16 tests) 5060ms
+   ✓ reinforcements (3)
+     ✓ march to the gate, stop there, trade blows with the guard, and never flood the town 1325ms
+   ✓ Morghul (1)
+     ✓ is measured by the crowd, beaten by five, and does not come back 1986ms
+   ✓ who counts (2)
+     ✓ only people who have done something in the last five minutes 818ms
+ ✓ packages/server/test/crafts.test.ts (17 tests) 8997ms
+   ✓ at a vein (6)
+     ✓ two at once for whoever stands there, and it is still there for the next one 3177ms
+     ✓ a blow in between, and the work is for nothing 4815ms
+   ✓ the first order (1)
+     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 357ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 44ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 444ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 415ms
+ ✓ packages/shared/test/bounds.test.ts (7 tests) 2830ms
+   ✓ once round the bounds (7)
+     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2815ms
+ ✓ packages/client/test/cards.test.ts (3 tests) 279ms
+ ✓ packages/server/test/realmContent.test.ts (83 tests) 51749ms
+   ✓ the plans of all regions (3)
+     ✓ are baked for the land and the books as they are now: npx tsx scripts/realm/bake.ts 11197ms
+     ✓ put the same walls in front of a browser as in front of the server, in a few kilobytes each 715ms
+   ✓ hollowdown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1434ms
+     ✓ is complete, reachable, readable and fair 1455ms
+   ✓ sallowfen (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 513ms
+     ✓ is complete, reachable, readable and fair 1197ms
+   ✓ elderwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1167ms
+     ✓ is complete, reachable, readable and fair 1090ms
+   ✓ skerrow (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 684ms
+     ✓ is complete, reachable, readable and fair 980ms
+   ✓ dawnreach (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1913ms
+     ✓ is complete, reachable, readable and fair 1600ms
+   ✓ highmarch (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1805ms
+     ✓ is complete, reachable, readable and fair 1293ms
+   ✓ amberveldt (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 2121ms
+     ✓ is complete, reachable, readable and fair 1497ms
+   ✓ jadewater (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1724ms
+     ✓ is complete, reachable, readable and fair 1373ms
+   ✓ sunscar (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1123ms
+     ✓ is complete, reachable, readable and fair 1058ms
+   ✓ frostmere (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1670ms
+     ✓ is complete, reachable, readable and fair 1302ms
+   ✓ gloamwood (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 686ms
+     ✓ is complete, reachable, readable and fair 962ms
+   ✓ palewaste (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 795ms
+     ✓ is complete, reachable, readable and fair 913ms
+   ✓ cinderlands (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1424ms
+     ✓ is complete, reachable, readable and fair 1302ms
+   ✓ stormcrown (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1289ms
+     ✓ is complete, reachable, readable and fair 1004ms
+   ✓ wyrmspine (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 691ms
+     ✓ is complete, reachable, readable and fair 891ms
+   ✓ riven (5)
+     ✓ counts only its own enemies, however far a neighbour reaches into its corner of the map 1125ms
+     ✓ is complete, reachable, readable and fair 1124ms
+ ✓ packages/client/test/showers.test.ts (8 tests) 17ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake: 5.5 min under, worst 4.315 mm
+
+ ✓ packages/client/test/diving.test.ts (5 tests) 27501ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 1764ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 330ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 409ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 24722ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 572ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 561ms
+ ✓ packages/client/test/interpolation.test.ts (10 tests) 10ms
+ ✓ packages/client/test/waiting.test.ts (4 tests) 16ms
+ ✓ packages/client/test/tabtarget.test.ts (7 tests) 5ms
+ ✓ packages/server/test/validate.test.ts (7 tests) 52ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 246ms
+ ✓ packages/client/test/party.test.ts (4 tests) 15ms
+ ✓ packages/server/test/env.test.ts (3 tests) 7ms
+ ✓ packages/server/test/ownSines.test.ts (1 test) 16ms
+ ✓ packages/server/test/lists.test.ts (8 tests) 30ms
 
  Test Files  19 passed (19)
-      Tests  270 passed (270)
-   Start at  13:36:18
-   Duration  114.47s (tests 82%, import 12%, transform 6%)
+      Tests  218 passed (218)
+   Start at  13:36:24
+   Duration  112.35s (tests 88%, import 7%, transform 5%)
 
