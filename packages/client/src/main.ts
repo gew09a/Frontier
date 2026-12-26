@@ -49,7 +49,7 @@ if (!hasWebGL2()) {
 const settings = loadSettings(), picture = createGraphicsChoice(uiRoot, settings);
 const game: Game = createGame({
   canvas, uiRoot, params, settings,
-  onStruggling: () => offerPotato(uiRoot, settings, () => entered),
+  onStruggling: () => offerPotato(uiRoot, settings, () => entered, () => game.state.self?.combat === true),
   onEntered() {
     entered = true;
     arrival.end();

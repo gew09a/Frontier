@@ -103,6 +103,8 @@ kbd { font: inherit; font-size: .86em; padding: .05em .45em; border: 1px solid r
   position: absolute; left: 50%; top: 4.2rem; translate: -50% 0; z-index: 60; width: min(31rem, 90vw); padding: .8rem 1rem; pointer-events: auto;
   font: 500 .95rem/1.4 var(--text); color: var(--cream); background: rgb(20 14 10 / .92); border-left: 3px solid var(--brass); border-radius: 3px;
 }
+/* Its place on the page would win over `hidden`. */
+.rescue[hidden] { display: none; }
 .rescue p { margin: 0 0 .6rem; }
 .rescue div { display: flex; gap: .6rem; }
 .rescue button { font: 700 .95rem/1 var(--text); padding: .5rem .8rem; color: #2a1a08; background: var(--brass); border: 0; border-radius: 3px; cursor: pointer; }

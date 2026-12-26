@@ -34,7 +34,7 @@ export function createGraphicsChoice(root: HTMLElement, settings: ClientSettings
 }
 
 /** In the world, once in the life of this machine: the picture stays far too slow, and there is one that is made for that. */
-export function offerPotato(root: HTMLElement, settings: ClientSettings, inWorld: () => boolean): void {
+export function offerPotato(root: HTMLElement, settings: ClientSettings, inWorld: () => boolean, fighting: () => boolean): void {
   try { localStorage.setItem(ASKED, '1'); } catch { /* then it is asked again another day */ }
   const el = document.createElement('div'), text = document.createElement('p'), row = document.createElement('div'), yes = document.createElement('button'), no = document.createElement('button');
   el.className = 'rescue'; el.setAttribute('role', 'status');
@@ -42,8 +42,8 @@ export function offerPotato(root: HTMLElement, settings: ClientSettings, inWorld
   yes.type = no.type = 'button'; yes.textContent = 'Switch to Potato graphics'; no.textContent = 'No, thanks';
   row.append(yes, no); el.append(text, row); root.appendChild(el);
   const gone = (): void => { el.remove(); clearInterval(timer); };
-  // Whoever leaves the world has the same choice before him anyway.
-  const timer = window.setInterval(() => { if (!inWorld()) gone(); }, 1000);
+  // Whoever leaves the world has the same choice before him anyway. In a fight it makes room: it lies where the bar of a boss stands.
+  const timer = window.setInterval(() => { if (!inWorld()) gone(); else el.hidden = fighting(); }, 250);
   no.addEventListener('click', () => { text.textContent = 'All right. You will find it under Esc, View, whenever you want it.'; row.remove(); window.setTimeout(gone, 5000); });
   yes.addEventListener('click', () => { yes.disabled = no.disabled = true; if (switchGraphics(settings, 'potato', inWorld()) !== 'anew') gone(); else text.textContent = 'One moment…'; });
 }
