@@ -49,14 +49,17 @@ uniform sampler2D uRafts;
 struct Melt { vec3 col; vec3 glow; vec3 slope; float gloss; };
 Melt melt( vec2 p, vec2 q, float shore, float rim, float crust, float fall, float dist ) {
   float near_ = 1.0 - smoothstep( 60.0, 220.0, dist );
-  vec4 big = texture2D( uRafts, q / 27.0 ), small = texture2D( uRafts, q / 9.0 + 0.37 ), still = texture2D( uRafts, p / 15.0 + 0.71 );
-  float slow = texture2D( uRafts, q / 170.0 + 0.2 ).a, rag = texture2D( uRafts, p / 41.0 ).a, steep = smoothstep( 0.22, 0.62, fall );
+  // Rafts longer than wide, and pulled about by the stream: no two of one size next to each other.
+  float far_ = texture2D( uRafts, q / 88.0 + 0.41 ).a; vec2 bent = q + ( vec2( far_, texture2D( uRafts, q.yx / 74.0 + 0.17 ).a ) - 0.5 ) * 9.0;
+  vec4 big = texture2D( uRafts, bent / vec2( 41.0, 27.0 ) ), small = texture2D( uRafts, q / 9.0 + 0.37 ), still = texture2D( uRafts, p / 15.0 + 0.71 );
+  float slow = texture2D( uRafts, q / 170.0 + 0.2 ).a * 0.55 + texture2D( uRafts, p / 230.0 + 0.6 ).a * 0.45, rag = texture2D( uRafts, p / 47.0 ).a, steep = smoothstep( 0.22, 0.62, fall );
   // Whole stretches of it lie closed, others open, and they come along with it.
-  float shut = clamp( 0.22 + 0.78 * crust + ( slow - 0.5 ) * 1.0 - steep * 0.6, 0.0, 1.0 );
-  float in_ = shore - rim + ( rag - 0.5 ) * 5.0 * smoothstep( 0.0, 3.0, shore + rim ) + ( still.a - 0.5 ) * 1.6 * near_, soft = 0.10 + dist * 0.004;
+  float shut = clamp( 0.30 + 0.70 * crust + ( slow - 0.5 ) * 1.7 - steep * 0.55, 0.0, 1.0 );
+  float in_ = shore - rim + ( rag - 0.5 ) * ( 5.0 + 2.2 * rim ) * smoothstep( 0.0, 3.0, shore + rim ) + ( still.a - 0.5 ) * 1.6 * near_, soft = 0.10 + dist * 0.004;
   float held = 1.0 - smoothstep( - soft, soft, in_ );
   // ── What drifts: rafts, wide apart where it is open, a net of cracks where it is closed. Between them and the banks it never heals. ──
-  float gap = max( mix( 0.54, 0.075, smoothstep( 0.0, 0.85, shut ) ), ( 1.0 - smoothstep( 0.1, 1.8, in_ ) ) * 0.62 ), sharp = 0.055 + dist * 0.0011;
+  // Some cracks gape and some are all but closed.
+  float gap = max( mix( 0.56, 0.05, smoothstep( 0.0, 0.85, shut ) ) * ( 0.35 + 1.25 * smoothstep( 0.22, 0.78, far_ ) ), ( 1.0 - smoothstep( 0.1, 1.6, in_ ) ) * 0.46 * ( 0.35 + far_ ) ), sharp = 0.055 + dist * 0.0011;
   float edge = big.r + ( small.a - 0.5 ) * 0.26, skin = smoothstep( gap, gap + sharp, edge );
   // Broken small where it hurries.
   float shard = smoothstep( gap * 0.55 + 0.04, gap * 0.55 + 0.04 + sharp * 1.6, small.r + ( big.a - 0.5 ) * 0.3 );
@@ -64,9 +67,9 @@ Melt melt( vec2 p, vec2 q, float shore, float rim, float crust, float fall, floa
   // Down a face it runs in ropes.
   float rope = texture2D( uRafts, vec2( q.x / 60.0, q.y / 7.0 ) ).a * 0.6 + texture2D( uRafts, vec2( q.x / 31.0, q.y / 2.6 ) ).a * 0.4, drop = smoothstep( 0.55, 0.95, fall );
   float scale_ = smoothstep( 0.10, 0.16 + sharp, texture2D( uRafts, vec2( q.x / 34.0, q.y / 13.0 ) + 0.3 ).r );
-  skin = mix( skin, max( smoothstep( 0.47, 0.51 + sharp, rope ), smoothstep( 0.40, 0.44 + sharp, rope ) * scale_ * 0.9 ), drop );
+  skin = mix( skin, max( smoothstep( 0.43, 0.47 + sharp, rope ), smoothstep( 0.34, 0.38 + sharp, rope ) * scale_ * 0.95 ), drop );
   // ── Heat: whitest in the middle of what is open, and in the middle of the stream. ──
-  float heat = clamp( ( gap - edge ) / max( gap, 0.12 ), 0.0, 1.0 ) * 0.75 + ( small.a - 0.42 ) * 0.62 + smoothstep( 0.0, 5.0, in_ ) * 0.16 + drop * ( 0.42 - rope ) * 1.1;
+  float heat = clamp( ( gap - edge ) / max( gap, 0.12 ), 0.0, 1.0 ) * 0.75 + ( small.a - 0.5 ) * 0.55 + smoothstep( 0.5, 7.0, in_ ) * 0.24 - 0.30 * shut + drop * ( 0.42 - rope ) * 1.1;
   vec3 hot = ember( clamp( heat, 0.06, 1.0 ) );
   vec3 glow = hot * ( 1.0 - skin );
   // The rims of the rafts are still red.
@@ -76,7 +79,7 @@ Melt melt( vec2 p, vec2 q, float shore, float rim, float crust, float fall, floa
   float seam = ( 1.0 - smoothstep( 0.03, 0.11 + dist * 0.001, still.r ) ) * smoothstep( - 4.5 - rim, 0.0, in_ ), lip = smoothstep( - 0.55, 0.0, in_ );
   glow = mix( glow, vec3( 0.62, 0.060, 0.006 ) * max( seam * smoothstep( 0.45, 0.62, rag * 0.6 + still.b * 0.5 ), lip * 0.8 ) * ( 0.5 + 0.5 * still.g ), held );
   Melt m;
-  vec3 raft = basalt( a, 0.35 + 0.9 * big.g ) * ( 0.88 + 0.5 * smoothstep( gap + 0.02, gap + 0.10, edge ) * ( 1.0 - smoothstep( gap + 0.10, gap + 0.30, edge ) ) );
+  vec3 raft = basalt( a, 0.1 + 1.1 * big.g ) * ( 0.88 + 0.5 * smoothstep( gap + 0.02, gap + 0.10, edge ) * ( 1.0 - smoothstep( gap + 0.10, gap + 0.30, edge ) ) );
   m.col = mix( raft * ( 0.25 + 0.75 * skin ), basalt( a, 0.3 + 0.7 * rag ), held );
   // Crust stands higher than what runs past it.
   m.col *= 1.0 - 0.45 * held * lip;

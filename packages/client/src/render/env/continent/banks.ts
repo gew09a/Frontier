@@ -125,3 +125,21 @@ export function roadsideCell(land: Ground & Pick<Land, 'roads' | 'water'>, cx: n
   }
   return out;
 }
+
+// ── What is still hot ──
+/** So near to living lava, metres, things are warm; everywhere else what burnt is black. */
+const WARM = 15;
+const HOT: Partial<Record<string, DressKind>> = { lavarock: 'hotrock', burnttree: 'hottree', lavaspire: 'hotspire' };
+/** The same thing with fire under its skin, if there is one. */
+export const hotOf = (kind: string): DressKind | undefined => HOT[kind];
+/** Metres to the brink of the nearest lava, streams and lakes; 99 where there is none within some twenty. */
+export function lavaNear(land: Ground & Pick<Land, 'water'>, x: number, z: number): number {
+  const { flows, cells } = rowsBy(land); let best = 99;
+  for (const code of cells.get(keyOf(Math.floor(x / CELL_M), Math.floor(z / CELL_M))) ?? []) { const f = flows[code >> 16]!, i = code & 65535; if (f.line.kind === 'lava') best = Math.min(best, Math.hypot(f.x[i]! - x, f.z[i]! - z) - f.half[i]!); }
+  if (best > 8) for (let k = 0; k < 8 && best > 8; k++) for (const r of [7, 14]) { const w = land.water(x + Math.sin(k * 0.785) * r, z + Math.cos(k * 0.785) * r); if (w?.kind === 'lava') { best = Math.min(best, r); break; } }
+  return best;
+}
+/** Which of these trees and rocks are warm, by their seeds. */
+export const warm = (land: Ground & Pick<Land, 'water'>, list: readonly { kind: string; x: number; z: number; seed: number }[]): number[] => list.filter((p) => HOT[p.kind] && lavaNear(land, p.x, p.z) < WARM).map((p) => p.seed);
+/** Small things far from lava: stones without embers in them, and hardly a crack that burns. */
+export const cooled = (land: Ground & Pick<Land, 'water'>, list: readonly DressProp[]): DressProp[] => list.flatMap((p) => (p.kind !== 'emberstones' && p.kind !== 'firecrack') || lavaNear(land, p.x, p.z) < WARM ? [p] : p.kind === 'emberstones' ? [{ ...p, kind: 'blackstones' as const }] : p.seed % 9 === 0 ? [p] : []);
