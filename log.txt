@@ -1,15 +1,58 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 5179ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 617ms
-     ✓ mage against one of its own level: wins, and notices 331ms
-     ✓ ranger against one of its own level: wins, and notices 310ms
-     ✓ the first enemy forgives everything, an elite does not 1251ms
+(node:3283) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/m7-renewal.spec.ts:15:1 › a page that was open during an update loads itself anew, once, and the player stands where he stood @smoke (1.8m)
 
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  21:45:11
-   Duration  9.06s (tests 58%, transform 35%, import 7%)
 
+  1) tests/e2e/m7-renewal.spec.ts:15:1 › a page that was open during an update loads itself anew, once, and the player stands where he stood @smoke 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('The game was updated')
+    Expected: visible
+    Timeout: 60000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('The game was updated') with timeout 60000ms
+      - waiting for getByText('The game was updated')
+
+
+      44 |   updated = true;
+      45 |   await game.stopServer(); await game.startServer();
+    > 46 |   await expect(page.getByText('The game was updated')).toBeVisible({ timeout: 60_000 });
+         |                                                        ^
+      47 |   await expect.poll(() => loads, { timeout: 60_000 }).toBe(2);
+      48 |   // No click, no password: straight back.
+      49 |   await inWorld(page);
+        at /home/runner/work/Frontier/Frontier/tests/e2e/m7-renewal.spec.ts:46:56
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/m7-renewal-a-page-that-was-1693d-layer-stands-where-he-stood/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/m7-renewal-a-page-that-was-1693d-layer-stands-where-he-stood/error-context.md
+
+    Error Context: test-results/m7-renewal-a-page-that-was-1693d-layer-stands-where-he-stood/error-context.md
+
+  1 failed
+    tests/e2e/m7-renewal.spec.ts:15:1 › a page that was open during an update loads itself anew, once, and the player stands where he stood @smoke 
