@@ -218,6 +218,8 @@ export interface BossDef {
   /** Gates that shut when everybody is in, and open again after. */
   seals?: readonly string[];
   phases: readonly PhaseDef[];
+  /** Rests longer or shorter between two abilities than others do against so many: a factor on paceScale. Some have more for everybody at once, others only for one. */
+  pace?: PerPlayers;
   /** After this long it stops being a fair fight. */
   enrageMs: PerPlayers;
   /** Which of this dungeon's loot, for everyone by themselves. */

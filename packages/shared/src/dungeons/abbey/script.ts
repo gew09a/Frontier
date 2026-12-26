@@ -87,7 +87,7 @@ export const BOSSES: readonly BossDef[] = [
     ],
   },
   {
-    id: 'scrivener', enemy: 'scrivener', room: 'scriptorium', x: 32.8, z: -7.4, yaw: S, seals: ['scriptorium_door'], enrageMs: [440_000, 340_000, 300_000], loot: 'scrivener',
+    id: 'scrivener', enemy: 'scrivener', room: 'scriptorium', x: 32.8, z: -7.4, yaw: S, seals: ['scriptorium_door'], pace: [1, 0.8, 0.72], enrageMs: [440_000, 340_000, 300_000], loot: 'scrivener',
     phases: [
       { below: 1 },
       { below: 0.62, enter: [{ t: 'say', text: 'You are not on my list. Let me look again.' }, { t: 'aura', aura: 'turning_pages', on: 'boss' }, { t: 'go', mark: 'lectern', ms: 15_500 }, { t: 'wait', ms: 1200 }, { t: 'hazard', runs: arms(2, 1.2, 12) }, { t: 'wait', ms: 14_300 }, { t: 'unaura', aura: 'turning_pages' }] },
@@ -97,13 +97,13 @@ export const BOSSES: readonly BossDef[] = [
   {
     id: 'precentor', enemy: 'precentor', room: 'nave', x: 0, z: 40, yaw: N, seals: ['rood_middle', 'rood_west', 'rood_east', 'great_door'], enrageMs: [460_000, 360_000, 320_000], loot: 'precentor',
     phases: [
-      { below: 1, every: [{ ms: [22_000, 21_000, 20_000], first: 9000, do: [{ t: 'say', text: 'Two by two. Mind the step.' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: row([2, 3]) }], [{ t: 'hazard', runs: row([4, 5]) }], [{ t: 'hazard', runs: row([1, 2]) }], [{ t: 'hazard', runs: row([5, 6]) }]] }] }] },
-      { below: 0.7, enter: [{ t: 'say', text: 'Choir. From the top.' }, { t: 'summon', enemy: 'chorister', count: [2, 3, 4], at: ['stall_1', 'stall_2', 'stall_3', 'stall_4', 'stall_5'], idle: true }, { t: 'aura', aura: 'harmony', on: 'boss' }], every: [{ ms: [26_000, 24_000, 21_000], first: 12_000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: row([1, 2]) }], [{ t: 'hazard', runs: row([3, 4]) }], [{ t: 'hazard', runs: row([5, 6]) }]] }] }] },
-      { below: 0.35, enter: [{ t: 'say', text: 'Louder. They must hear us at the bottom.' }, { t: 'summon', enemy: 'chorister', count: [2, 4, 5], at: ['stall_3', 'stall_4', 'stall_1', 'stall_2', 'stall_5'], idle: true }, { t: 'aura', aura: 'harmony', on: 'boss' }], every: [{ ms: [28_000, 26_000, 23_000], first: 9000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: [...row([1, 2]), ...row([3, 4], 3600)] }], [{ t: 'hazard', runs: [...row([5, 6]), ...row([3, 4], 3600)] }], [{ t: 'hazard', runs: [...row([3, 4]), ...row([5, 6], 3600)] }]] }] }] },
+      { below: 1, every: [{ ms: [22_000, 18_500, 17_000], first: 9000, do: [{ t: 'say', text: 'Two by two. Mind the step.' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: row([2, 3]) }], [{ t: 'hazard', runs: row([4, 5]) }], [{ t: 'hazard', runs: row([1, 2]) }], [{ t: 'hazard', runs: row([5, 6]) }]] }] }] },
+      { below: 0.7, enter: [{ t: 'say', text: 'Choir. From the top.' }, { t: 'summon', enemy: 'chorister', count: [2, 3, 4], at: ['stall_1', 'stall_2', 'stall_3', 'stall_4', 'stall_5'], idle: true }, { t: 'aura', aura: 'harmony', on: 'boss' }], every: [{ ms: [26_000, 21_000, 19_000], first: 12_000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: row([1, 2]) }], [{ t: 'hazard', runs: row([3, 4]) }], [{ t: 'hazard', runs: row([5, 6]) }]] }] }] },
+      { below: 0.35, enter: [{ t: 'say', text: 'Louder. They must hear us at the bottom.' }, { t: 'summon', enemy: 'chorister', count: [2, 4, 5], at: ['stall_3', 'stall_4', 'stall_1', 'stall_2', 'stall_5'], idle: true }, { t: 'aura', aura: 'harmony', on: 'boss' }], every: [{ ms: [28_000, 23_000, 20_500], first: 9000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: [...row([1, 2]), ...row([3, 4], 3600)] }], [{ t: 'hazard', runs: [...row([5, 6]), ...row([3, 4], 3600)] }], [{ t: 'hazard', runs: [...row([3, 4]), ...row([5, 6], 3600)] }]] }] }] },
     ],
   },
   {
-    id: 'cellarer', enemy: 'cellarer', room: 'cellar', x: 101, z: 42, yaw: W, optional: true, seals: ['cellar_gate'], enrageMs: [480_000, 380_000, 340_000], loot: 'cellarer', crash: { abil: 'e_last_orders', at: ['rack_1', 'rack_2', 'rack_3', 'rack_4'], within: 3.6, aura: 'knocked_silly', say: 'Not the eighty-four!' },
+    id: 'cellarer', enemy: 'cellarer', room: 'cellar', x: 101, z: 42, yaw: W, optional: true, seals: ['cellar_gate'], pace: [1, 1.2, 1.2], enrageMs: [480_000, 380_000, 340_000], loot: 'cellarer', crash: { abil: 'e_last_orders', at: ['rack_1', 'rack_2', 'rack_3', 'rack_4'], within: 3.6, aura: 'knocked_silly', say: 'Not the eighty-four!' },
     phases: [
       { below: 1, every: [{ ms: [12_000, 15_000, 16_000], first: 7000, do: [{ t: 'say', text: 'Mind your backs!' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: kegs([1, 3]) }], [{ t: 'hazard', runs: kegs([2, 4]) }], [{ t: 'hazard', runs: kegs([1, 4]) }]] }] }] },
       { below: 0.5, enter: [{ t: 'say', text: 'Who let the draught in? I will have the lot of you bottled.' }], every: [{ ms: [10_000, 13_000, 14_000], first: 5000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: kegs([1, 2, 4]) }], [{ t: 'hazard', runs: kegs([1, 3, 4]) }], [{ t: 'hazard', runs: kegs([2, 3]) }]] }] }] },
@@ -113,8 +113,8 @@ export const BOSSES: readonly BossDef[] = [
     id: 'abbot', enemy: 'abbot', room: 'pit', arena: ['pit', 'undercroft'], x: 0, z: -15.4, yaw: S, last: true, seals: ['sluice'], enrageMs: [600_000, 460_000, 420_000], loot: 'abbot', waits: 'pool:bell:low',
     phases: [
       { below: 1, every: [{ ms: [19_000, 17_000, 15_000], first: 10_000, do: [{ t: 'hazard', runs: [{ hazard: 'toll', at: 'bell', seconds: 2.9, warnMs: 1700 }] }] }] },
-      { below: 0.66, enter: [{ t: 'say', text: 'It held the river. It holds you. Rise.' }, { t: 'summon', enemy: 'bell_thrall', count: [1, 2, 4], at: ['pit_w', 'pit_e', 'pit_s', 'pit_n'] }], every: [{ ms: [34_000, 31_000, 28_000], first: 9000, do: [{ t: 'say', text: 'Higher.' }, HIGH_WATER] }, { ms: [34_000, 31_000, 28_000], first: 24_000, do: [{ t: 'hazard', runs: [{ hazard: 'toll', at: 'bell', seconds: 2.9, warnMs: 1700 }] }] }] },
-      { below: 0.33, enter: [{ t: 'say', text: 'Forty-one stayed. I counted. I rang, and they stayed!' }, { t: 'summon', enemy: 'drowned_novice', count: [1, 4, 6], at: ['pit_s', 'pit_e', 'pit_w', 'pit_n'] }], every: [{ ms: [20_000, 18_000, 16_000], first: 7000, do: [{ t: 'hazard', runs: [{ hazard: 'toll', at: 'bell', seconds: 2.9, warnMs: 1700 }, { hazard: 'toll', at: 'bell', seconds: 2.9, warnMs: 1700, delayMs: 1500 }] }] }, { ms: [40_000, 36_000, 32_000], first: 18_000, do: [HIGH_WATER] }] },
+      { below: 0.66, enter: [{ t: 'say', text: 'It held the river. It holds you. Rise.' }, { t: 'summon', enemy: 'bell_thrall', count: [1, 2, 3], at: ['pit_w', 'pit_e', 'pit_s', 'pit_n'] }], every: [{ ms: [34_000, 31_000, 28_000], first: 9000, do: [{ t: 'say', text: 'Higher.' }, HIGH_WATER] }, { ms: [34_000, 31_000, 28_000], first: 24_000, do: [{ t: 'hazard', runs: [{ hazard: 'toll', at: 'bell', seconds: 2.9, warnMs: 1700 }] }] }] },
+      { below: 0.33, enter: [{ t: 'say', text: 'Forty-one stayed. I counted. I rang, and they stayed!' }, { t: 'summon', enemy: 'drowned_novice', count: [1, 4, 5], at: ['pit_s', 'pit_e', 'pit_w', 'pit_n'] }], every: [{ ms: [20_000, 18_000, 16_000], first: 7000, do: [{ t: 'hazard', runs: [{ hazard: 'toll', at: 'bell', seconds: 2.9, warnMs: 1700 }, { hazard: 'toll', at: 'bell', seconds: 2.9, warnMs: 1700, delayMs: 1500 }] }] }, { ms: [40_000, 36_000, 32_000], first: 18_000, do: [HIGH_WATER] }] },
     ],
   },
 ];
