@@ -1,13 +1,16 @@
-  30.4 in
-  44.4 picture first
-  56.4 picture sent
-  64.6 picture anvil_near
-  70.5 picture anvil_window
-  78.6 picture anvil_after
-  83.0 strip anvil_work 2 pictures
-  93.1 picture bench_near
-  98.8 picture bench_window
- 106.7 picture bench_after
- 111.2 strip bench_work 2 pictures
- 116.9 picture stores
- 122.8 picture stores2
+  25.6 in
+  40.5 picture bloom_road1
+  50.5 picture bloom_road2
+  60.3 picture bloom_near
+  63.2 strip bloom_work 1 pictures
+  67.8 picture bloom_taken
+  77.4 picture nettle_road1
+  87.3 picture nettle_road2
+  96.6 picture nettle_near
+  99.5 strip nettle_work 1 pictures
+ 103.5 picture nettle_taken
+ 113.5 picture lark_ash_road1
+ 122.8 picture lark_ash_road2
+ 131.4 picture lark_ash_near
+ 134.3 strip lark_ash_work 2 pictures
+ 139.2 picture lark_ash_taken
