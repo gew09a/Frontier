@@ -19,7 +19,7 @@ export type DressKind =
   // Fire
   | 'firecrack' | 'crustplates' | 'levee' | 'ropes'
   // Under roads
-  | 'drystone'
+  | 'drystone' | 'highwall'
   // The same as growth has it, but beside living lava: still hot under its skin (continent/banks.ts)
   | 'hotrock' | 'hottree' | 'hotspire';
 

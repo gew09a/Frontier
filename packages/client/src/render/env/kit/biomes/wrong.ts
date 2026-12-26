@@ -59,8 +59,8 @@ export function burnttree(v: number, l: Level, hot = false): Prop {
   const trunk = bole(l ? b.trunk.filter((_, i) => i % 2 === 0 || i === 7) : b.trunk, l ? evenly(6) : ridges(mulberry32(seed + 2), 4, 0.34)), arms = limbs.map((q) => tube(q.p, q.w.slice(0, q.p.length), l ? 3 : 5));
   return [
     // The trunk is char, cracked like a hearth; beside lava there are still coals under it. Elsewhere one in three has a spark left.
-    part(trunk, { c: (f) => (f.ny > 0.3 ? '#6b6462' : f.g % 5 === 1 ? '#3a3230' : '#2b2523'), v: 0.08, top: 0.2, surf: 'lava', glow: hot ? 0.09 : 0 }),
-    part(join(...arms, ...spikes, ...(l ? [] : roots(r, 6, 0.5, 1.4, 0.16, 0.35))), { c: (f) => (f.ny > 0.6 ? '#77706c' : '#2f2927'), v: 0.08, top: 0.2, surf: 'bark' }), ...(coals.length && (hot || v === 1) ? [part(join(...(hot ? coals : coals.slice(0, 1))), { c: '#d8501a', glow: hot ? 0.7 : 0.45, v: 0.1, surf: 'none' })] : []),
+    part(trunk, { c: (f) => (f.ny > 0.3 ? '#6b6462' : f.g % 5 === 1 ? '#3a3230' : '#2b2523'), v: 0.08, top: 0.2, surf: 'lava', glow: hot ? 0.052 : 0 }),
+    part(join(...arms, ...spikes, ...(l ? [] : roots(r, 6, 0.5, 1.4, 0.16, 0.35))), { c: (f) => (f.ny > 0.6 ? '#77706c' : '#2f2927'), v: 0.08, top: 0.2, surf: 'bark' }), ...(coals.length && (hot || v === 1) ? [part(join(...(hot ? coals : coals.slice(0, 1))), { c: '#d8501a', glow: hot ? 0.55 : 0.4, v: 0.1, surf: 'none' })] : []),
   ];
 }
 

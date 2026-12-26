@@ -86,10 +86,16 @@ function rowsOf(f: Flow, land: Pick<Land, 'height' | 'water'>): { rows: Row[]; l
   if (lake !== null) for (const k of [0, 1, 2]) { const r = out[lip + k]; if (r) { r.left = r.left * 1.2 + 1; r.right = r.right * 1.2 + 1; } }
   // Nothing so thick bends round a corner: its falls have a brow and a foot.
   for (let pass = 0; pass < 2; pass++) { const y = out.map((r) => r.y); for (let i = Math.max(1, lake === null ? 1 : lip); i < n; i++) out[i]!.y = (y[i - 1]! + 2 * y[i]! + y[i + 1]!) / 4; }
+  // And it clings to what it runs down. Where the line only says "up there" and "down here", the ground between the two says how: over the edge, down the face, over every ledge.
   for (let i = 0; i < out.length - 1; i++) {
-    const a = out[i]!, b = out[i + 1]!, gap = Math.hypot(b.x - a.x, b.z - a.z); if (gap < 1.8 || Math.abs(a.y - b.y) / gap < 0.16) continue;
-    const o = out[i - 1] ?? a, c = out[i + 2] ?? b, on = (k: 'x' | 'z' | 'dx' | 'dz' | 'left' | 'right' | 'run' | 'at' | 'to' | 'crust'): number => (a[k] + b[k]) / 2;
-    out.splice(i + 1, 0, { x: on('x'), z: on('z'), dx: on('dx'), dz: on('dz'), y: Math.max(b.y, Math.min(a.y, (9 * (a.y + b.y) - o.y - c.y) / 16)), left: on('left'), right: on('right'), run: on('run'), at: on('at'), to: on('to'), crust: on('crust'), fall: 0, loose: 0 }); i++; if (i < lip) lip++;
+    const a = out[i]!, b = out[i + 1]!, gap = Math.hypot(b.x - a.x, b.z - a.z), drop = a.y - b.y; if (gap < 1.6 || drop / gap < 0.16) continue;
+    const o = out[i - 1] ?? a, c = out[i + 2] ?? b, m = Math.min(12, Math.max(2, Math.ceil(drop / gap > 0.7 ? Math.hypot(gap, drop) / 1.4 : gap / 2))), more: Row[] = [];
+    for (let k = 1; k < m; k++) {
+      const t = k / m, on = (q: 'x' | 'z' | 'dx' | 'dz' | 'left' | 'right' | 'run' | 'at' | 'to' | 'crust'): number => a[q] + (b[q] - a[q]) * t, x = on('x'), z = on('z'), ground = land.height(x, z), u = t * t, w = u * t;
+      const smooth = a.y * (2 * w - 3 * u + 1) + (b.y - o.y) * 0.5 * (w - 2 * u + t) + b.y * (3 * u - 2 * w) + (c.y - a.y) * 0.5 * (w - u), y = drop > 2 ? Math.max(ground + 0.45, Math.min(ground + 1.7, smooth)) : smooth;
+      more.push({ x, z, dx: on('dx'), dz: on('dz'), y: Math.max(b.y, Math.min(more[more.length - 1]?.y ?? a.y, y)), left: on('left'), right: on('right'), run: on('run'), at: on('at'), to: on('to'), crust: on('crust'), fall: 0, loose: 0 });
+    }
+    out.splice(i + 1, 0, ...more); if (i < lip) lip += more.length; i += more.length;
   }
   for (let i = 0; i < out.length; i++) { const a = out[Math.max(0, i - 1)]!, b = out[Math.min(out.length - 1, i + 1)]!; out[i]!.fall = Math.max(0, a.y - b.y) / (Math.hypot(b.x - a.x, b.z - a.z) || 1); }
   // Both ends go into something: back into the rock it comes from, on over the shore it has made.
@@ -117,10 +123,10 @@ function* rocksOf(f: Flow, rows: readonly Row[], lip: number, land: Pick<Land, '
   if (f.line.head !== 'fork') {
     const top = rows[lip]!.y, yaw = Math.atan2(-rows[lip]!.dz, rows[lip]!.dx);
     if (lake) {
-      let foot = lip + 1; while (foot + 1 < rows.length && rows[foot]!.fall > 0.12 && foot < lip + 9) foot++;
-      for (const s of [-1, 1]) for (let i = lip - 2; i <= foot + 1; i++) { const q = rows[Math.max(0, i)]!, w = s < 0 ? q.left : q.right; for (const [d, up, big] of [[0.1, 0.5, 1.5], [2.3, 1.5, 1.9], [4.6, 0.9, 1.7]] as const) if (r() < 0.8) { const [x, z] = beside(i, s * (w + d + r()), (r() - 0.5) * 2); pile(x, z, Math.min(top + 0.3 + up * r(), q.y + 0.7 + up * (0.5 + r()) + (i <= lip + 1 ? 0.8 : 0)), big * (0.8 + 0.5 * r()), yaw); } }
+      let foot = lip + 1; while (foot + 1 < rows.length && rows[foot]!.fall > 0.12 && foot < lip + 40) foot++;
+      for (const s of [-1, 1]) for (let i = lip - 2, was: Row | null = null; i <= foot + 1; i++) { const q = rows[Math.max(0, i)]!, w = s < 0 ? q.left : q.right; if (was && Math.hypot(q.x - was.x, q.y - was.y, q.z - was.z) < 2.3) continue; was = q; for (const [d, up, big] of [[0.1, 0.5, 1.5], [2.3, 1.5, 1.9], [4.6, 0.9, 1.7]] as const) if (r() < 0.8) { const [x, z] = beside(i, s * (w + d + r()), (r() - 0.5) * 2); pile(x, z, Math.min(top + 0.3 + up * r(), q.y + 0.7 + up * (0.5 + r()) + (i <= lip + 1 ? 0.8 : 0)), big * (0.8 + 0.5 * r()), yaw); } }
       // In the fall: what is left of the rim.
-      const wide = rows[lip]!.left + rows[lip]!.right; for (let d = -rows[lip]!.left + 1.2; d < rows[lip]!.right - 1; d += 2.2 + r() * wide * 0.22) { const [x, z] = beside(lip + 1, d, (r() - 0.5) * 1.4); pile(x, z, top - 0.25 + 0.7 * r(), 0.75 + 0.6 * r(), yaw); }
+      const wide = rows[lip]!.left + rows[lip]!.right; for (let d = -rows[lip]!.left + 0.8; d < rows[lip]!.right - 0.4; d += wide * (0.24 + 0.2 * r())) { const [x, z] = beside(lip, d, 0.4 + r() * 1.6), w = 1.1 + 0.9 * r(); pile(x, z, top - 0.1 + 0.55 * r(), w, yaw + 1.57); pile(x + (r() - 0.5) * w * 1.6, z + (r() - 0.5) * w * 1.6, top - 0.7 + 0.5 * r(), w * 0.8, r() * 6); }
       for (let k = 0; k < 4; k++) { const [x, z] = beside(foot, (r() - 0.5) * wide * 0.9, r() * 4); pile(x, z, rows[foot]!.y + 0.2 + 0.5 * r(), 0.7 + 0.7 * r(), yaw + 1); }
     } else for (let k = 0; k < 20; k++) {
       // Heaped highest behind it, and open to the side it leaves by.
@@ -153,7 +159,7 @@ export function* lavaSteps(land: Pick<Land, 'rivers' | 'height' | 'water'>): Ste
   const vent = (x: number, y: number, z: number, size: number, soot: number, tall: number): void => { vents.push({ id: -2 - vents.length, near: 0, far: 0, x, y, z, yaw: 0, sx: 1, sy: 1, sz: 1, gx: 0, gz: 0, lx: 0, lz: 0, lod: 0, hide: 0, plume: { at: [0, 0, 0], size, soot, tall }, key: 'vent', harm: 0, quiet: false }); };
   for (const f of flows) {
     yield 0; const { rows: all, lip } = rowsOf(f, land), last = all.length - 1; yield 0.5;
-    for (const end of [0, 1]) { const q = all[end ? last : lip]!, half = end ? all.slice(-12) : all.slice(0, lip + 14), line = { ...f.line, head: end ? 'fork' : f.line.head, mouth: end ? f.line.mouth : 'stream' } as const; ends.push({ at: new THREE.Vector3(q.x, q.y, q.z), prop: (o) => rocksOf({ ...f, line }, half, end ? 0 : lip, land, o), mesh: null, near: false }); }
+    for (const end of [0, 1]) { const q = all[end ? last : lip]!, half = end ? all.slice(-12) : all.slice(0, lip + 48), line = { ...f.line, head: end ? 'fork' : f.line.head, mouth: end ? f.line.mouth : 'stream' } as const; ends.push({ at: new THREE.Vector3(q.x, q.y, q.z), prop: (o) => rocksOf({ ...f, line }, half, end ? 0 : lip, land, o), mesh: null, near: false }); }
     if (f.line.head !== 'fork') vent(f.x[0]!, f.level[0]! + 0.5, f.z[0]!, 2.4, 0.75, 1.8);
     if (f.line.mouth === 'fan') for (const [m, s, size, tall] of [[16, -1.2, 1.5, 1], [21, -0.5, 2.6, 1.7], [25, 0.8, 1.8, 1], [27, 0.1, 1.2, 1], [19, 1.4, 2.0, 1.55], [12, -1.5, 1.1, 1]] as const) { const b = all[last]!, w = (f.half[f.n - 1]! + 3) * s; vent(f.x[f.n - 1]! + b.dx * m - b.dz * w, 0.1, f.z[f.n - 1]! + b.dz * m + b.dx * w, size, 0.12, tall); }
     for (let from = 0; from < last;) {

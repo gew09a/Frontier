@@ -54,7 +54,7 @@ Melt melt( vec2 p, vec2 q, float shore, float rim, float crust, float fall, floa
   vec4 big = texture2D( uRafts, bent / vec2( 41.0, 27.0 ) ), small = texture2D( uRafts, q / 9.0 + 0.37 ), still = texture2D( uRafts, p / 15.0 + 0.71 );
   float slow = texture2D( uRafts, q / 170.0 + 0.2 ).a * 0.55 + texture2D( uRafts, p / 230.0 + 0.6 ).a * 0.45, rag = texture2D( uRafts, p / 47.0 ).a, steep = smoothstep( 0.22, 0.62, fall );
   // Whole stretches of it lie closed, others open, and they come along with it.
-  float shut = clamp( 0.30 + 0.70 * crust + ( slow - 0.5 ) * 1.7 - steep * 0.55, 0.0, 1.0 );
+  float shut = clamp( 0.20 + 0.74 * crust + ( slow - 0.5 ) * 1.7 - steep * 0.55, 0.0, 1.0 );
   float in_ = shore - rim + ( rag - 0.5 ) * ( 5.0 + 2.2 * rim ) * smoothstep( 0.0, 3.0, shore + rim ) + ( still.a - 0.5 ) * 1.6 * near_, soft = 0.10 + dist * 0.004;
   float held = 1.0 - smoothstep( - soft, soft, in_ );
   // ── What drifts: rafts, wide apart where it is open, a net of cracks where it is closed. Between them and the banks it never heals. ──

@@ -110,6 +110,8 @@ function stretchesBy(roads: readonly RoadLine[]): Map<number, number[]> {
 }
 /** Metres of one piece of wall, and how far beside the road the hill has to begin to fall for it to be the road's own. */
 const PIECE = 2.6, SHELF = 5;
+/** How far it goes down within a few paces of the brink. */
+const down = (at: (d: number) => [number, number], e: number, land: Ground): number => { const [x, z] = at(e), [u, v] = at(e + 3.6); return land.height(x, z) - land.height(u, v); };
 /** Where the hill falls away beside a road it is held up by a wall without mortar; where it only leans, by a few stones. Along the rest lies what wheels have thrown aside. */
 export function roadsideCell(land: Ground & Pick<Land, 'roads' | 'water' | 'sites'>, cx: number, cz: number): DressProp[] {
   const out: DressProp[] = [], spans = land.sites.filter((s) => s.kind === 'bridge' && Math.abs(s.x - (cx + 0.5) * CELL_M) < 90 && Math.abs(s.z - (cz + 0.5) * CELL_M) < 90);
@@ -121,8 +123,8 @@ export function roadsideCell(land: Ground & Pick<Land, 'roads' | 'water' | 'site
       // The brink: where beside the road the ground begins to go down.
       let falls = 0, e = r.half + 0.75; for (let d = r.half + 0.6, y = land.height(x0, z0); d < r.half + SHELF; d += 1.3) { const [u, v] = at(d + 1.3), below = land.height(u, v), slope = (y - below) / 1.3; if (slope > falls) { falls = slope; e = d + 0.1; if (slope > 0.62) break; } y = below; }
       const [x, z] = at(e), biome = land.biome(x, z), along = Math.atan2(-dz, dx) + (s > 0 ? 0 : Math.PI); if (land.road(x, z) < 0.3 || spans.some((b) => (b.x - x) ** 2 + (b.z - z) ** 2 < (b.r + 7) ** 2)) continue;
-      // Not all of it still stands.
-      if (falls > 0.62 && Math.sin(i * 0.37 + q * 2.1 + s) > -0.75 && dice(0) < 0.93) { if (!land.water(x, z)) out.push({ kind: 'drystone', x, z, yaw: along + (dice(1) - 0.5) * 0.08, s: (len / n / PIECE) * (1 + dice(2) * 0.08), seed: (DARK.has(biome) ? 2 : RED.has(biome) || redLand(x, z) ? 1 : 0) + (dice(3) < 0.5 ? 3 : 0) }); continue; }
+      // Not all of it still stands. And nobody has walled up a cliff: there the rock itself holds the road.
+      if (falls > 0.62 && down(at, e, land) < 4.6 && Math.sin(i * 0.37 + q * 2.1 + s) > -0.75 && dice(0) < 0.93) { if (!land.water(x, z)) out.push({ kind: down(at, e, land) > 1.7 ? 'highwall' : 'drystone', x, z, yaw: along + (dice(1) - 0.5) * 0.08, s: (len / n / PIECE) * (1 + dice(2) * 0.08), seed: (DARK.has(biome) ? 2 : RED.has(biome) || redLand(x, z) ? 1 : 0) + (dice(3) < 0.5 ? 3 : 0) }); continue; }
       if (dice(4) > (falls > 0.3 ? 0.42 : 0.07)) continue;
       const off = dice(5) * 0.8; out.push({ kind: stoneOf(biome, dice(6), redLand(x, z)), x: x - dz * s * off, z: z + dx * s * off, yaw: dice(7) * 6.283, s: (falls > 0.3 ? 0.55 : 0.3) + 0.45 * dice(8), seed: Math.floor(dice(9) * 1e9) });
     }
