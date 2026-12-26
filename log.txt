@@ -1,3 +1,3 @@
-c-amberveldt {"calls":194,"triangles":923535,"programs":25,"geometries":292,"x":2994,"y":107,"z":1599,"fetchMs":291,"cre
-x-stormcrown {"calls":301,"triangles":1218365,"spent":{"land":1185,"rivers":40,"lava":10,"bridges":10,"foliage":291,"thi
-h-sallowfen {"calls":282,"triangles":1048388,"spent":{"land":1598,"rivers":29,"lava":10,"bridges":36,"foliage":288,"thin
+c-elderwood {"calls":292,"triangles":1303294,"programs":29,"geometries":367,"x":-3797,"y":23,"z":792,"fetchMs":301,"crea
+x-jadewater {"calls":198,"triangles":1202868,"spent":{"land":1285,"rivers":28,"lava":10,"bridges":17,"foliage":283,"thin
+h-sallowfen {"calls":282,"triangles":1040778,"spent":{"land":1598,"rivers":29,"lava":10,"bridges":36,"foliage":288,"thin
