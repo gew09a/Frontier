@@ -1,99 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realmPieces.test.ts (29 tests) 70270ms
-   ✓ the fourth milestone (3)
-     ✓ is stopped, pushed to Ilse, defended once more, and pays 1429ms
-     ✓ ends badly when nobody lifts a hand, and leaves nothing behind 441ms
-   ✓ four dogs short (2)
-     ✓ goes in at the gate before somebody who walks behind the flock and sees to the wolves 490ms
-   ✓ the prisoner of Wethercross (2)
-     ✓ can be caught by one person on foot, tears herself away twice, and walks back in by herself 618ms
-     ✓ is let go when nobody runs 536ms
-   ✓ the man with one boot (2)
-     ✓ gets to Wethercross when somebody gets between them and him 395ms
-     ✓ is taken back when nobody does, and nobody is hit for standing aside 464ms
-   ✓ since tuesday (3)
-     ✓ is over when he has run into the post often enough, past somebody who steps aside 326ms
-     ✓ does not get better for standing still, and nobody is hurt by it 437ms
-   ✓ those one meets on the ways of Hollowdown (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 2807ms
-     ✓ get to one wherever on the road one is 3868ms
-     ✓ leave alone whoever is not meant 1943ms
-   ✓ those one meets on the ways of the Elderwood (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 7105ms
-     ✓ get to one wherever on the road one is 9245ms
-     ✓ leave alone whoever is not meant 4823ms
-   ✓ those one meets on the ways of the Sallowfen (4)
-     ✓ come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind 5530ms
-     ✓ get to one wherever on the road one is 5993ms
-     ✓ leave alone whoever is not meant 3552ms
-   ✓ over a real connection (5)
-     ✓ fourth is seen by whoever is there, and throws nobody out 8625ms
-     ✓ goose is seen by whoever is there, and throws nobody out 305ms
-     ✓ hue is seen by whoever is there, and throws nobody out 8174ms
-     ✓ drove is seen by whoever is there, and throws nobody out 2175ms
-stdout | packages/server/test/war.test.ts > what comes of it > costs next to nothing with nobody near
-war: 0.0033 ms a tick, 168 columns
+ ✓ packages/client/test/edges.test.ts (6 tests) 35976ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17838ms
+     ✓ ranger at 0 ms round trip 14347ms
+     ✓ mage at 120 ms round trip 19419ms
+     ✓ ranger at 120 ms round trip 15140ms
+     ✓ mage at 200 ms round trip 20495ms
+     ✓ ranger at 200 ms round trip 15511ms
 
- ✓ packages/server/test/war.test.ts (12 tests) 7274ms
-   ✓ a hold (2)
-     ✓ stands there with soldiers in it, and falls when its captain and its fire do 1038ms
-   ✓ the Host (5)
-     ✓ comes back, and nobody has to be there for it 634ms
-     ✓ is seen marching, storms the place, and loses if somebody stands in the way 546ms
-     ✓ has patrols and wagons on its roads, only as long as both ends are its own 1039ms
-     ✓ a patrol is at most one level above the place it walks past, whoever has sent it 588ms
-   ✓ what comes of it (5)
-     ✓ no settlement begins at a founding site before the camp there is gone; then it takes the place over 1149ms
-     ✓ does not kill whoever comes back into the middle of it before they can see anything 327ms
-     ✓ is the same world after a restart, down to who is on the road 399ms
-     ✓ costs next to nothing with nobody near 514ms
- ✓ packages/server/test/living.test.ts (13 tests) 646ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 414ms
-   ✓ says the same to a server and to a browser that has every number off the wire 335ms
- ✓ packages/client/test/vfx-data.test.ts (10 tests) 28ms
- ✓ packages/server/test/combatWire.test.ts (4 tests) 8990ms
-   ✓ fair telegraphs at 120 ms RTT (2)
-     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5065ms
-     ✓ predicts Disengage to the centimetre 1869ms
-   ✓ personal state over the wire (1)
-     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
-   ✓ dev commands (1)
-     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 24ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 16ms
- ✓ packages/server/test/siegeWire.test.ts (2 tests) 3285ms
-   ✓ a siege, played (1)
-     ✓ relief reaches the storehouse, the meter moves, and the outcome comes with a reward 3054ms
- ✓ packages/server/test/pace.test.ts (9 tests) 22435ms
-   ✓ a change of speed at 0 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 2760ms
-     ✓ is not felt when it is taken back before it was due 1851ms
-   ✓ a change of speed at 120 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3137ms
-     ✓ is not felt when it is taken back before it was due 2634ms
-   ✓ a change of speed at 200 ms round trip (2)
-     ✓ is not felt as a correction when a slow lands mid-run, nor when it ends 3360ms
-     ✓ is not felt when it is taken back before it was due 3207ms
-   ✓ a leap (1)
-     ✓ pressed again before the first answer has come is predicted once, as the server does it once 2526ms
-   ✓ what cannot wait (2)
-     ✓ a stun inside the notice of a slow holds at once and forgets the slow 1090ms
-     ✓ a teleport inside the notice of a slow starts clean at the speed that is true there 1870ms
- ✓ packages/client/test/climb.test.ts (18 tests) 40ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 4ms
- ✓ packages/client/test/animator.test.ts (8 tests) 71ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 9ms
- ✓ packages/server/test/env.test.ts (3 tests) 7ms
- ✓ packages/client/test/flash.test.ts (4 tests) 3ms
- ✓ packages/client/test/stall.test.ts (1 test) 404ms
-   ✓ a stalled page (1)
-     ✓ counts as one long pause even when the frame after it carries an old time stamp 403ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 29ms
-
- Test Files  18 passed (18)
-      Tests  168 passed (168)
-   Start at  00:45:59
-   Duration  127.26s (tests 90%, import 6%, transform 3%)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  00:47:28
+   Duration  39.27s (tests 92%, transform 7%, import 2%)
 
