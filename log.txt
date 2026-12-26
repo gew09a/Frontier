@@ -1,5 +1,15 @@
-{"kind":"boss","name":"gudgeon","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":14,"fell":0.632,
-{"kind":"boss","name":"scrivener","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":13,"fell":0.62
-{"kind":"boss","name":"precentor","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":13,"fell":0.68
-{"kind":"boss","name":"cellarer","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":17,"fell":0.568
-{"kind":"boss","name":"abbot","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":10,"fell":0.744000
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/feel.test.ts (4 tests) 27328ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26823ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 27038ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 27186ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 27325ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  21:55:54
+   Duration  31.62s (tests 87%, transform 11%, import 2%)
+
