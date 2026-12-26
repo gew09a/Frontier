@@ -33,7 +33,7 @@ import { heightFor } from './planting.ts';
 import { showRealm } from './realm.ts';
 import { showFinds } from './finds/index.ts';
 import { createFindSigns } from './finds/signs.ts';
-import { createLava } from './lava.ts';
+import { lavaSteps } from './lava.ts';
 import { createRivers } from './rivers.ts';
 import { createTerrain, type Terrain } from './terrain.ts';
 import { createSkyline } from './war/skyline.ts';
@@ -101,7 +101,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   object.name = `env:${zone.id}`;
   paintSoil(PAINTED);
   const high = (x: number, z: number): number => heightFor(land, x, z);
-  const labour = source.labour ?? createLabour(createWorkshop(land, source.trees), null), terrain = createTerrain(labour), rivers = createRivers(land.rivers), lava = createLava(land.rivers), bridges = createBridges(land.sites, land.roads, high);
+  const labour = source.labour ?? createLabour(createWorkshop(land, source.trees), null), terrain = createTerrain(labour), rivers = createRivers(land.rivers), lava = yield* lavaSteps(land), bridges = createBridges(land.sites, land.roads, high);
   yield 0.02;
   const ways = createWays(land.roads);
   yield 0.05;
@@ -136,7 +136,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   let smoke = -1, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
   /** Models and cards go by the same eye, in every picture: a tree is the one in so far as it is not the other. */
   const from = (dt: number): void => { lookFrom(eye, dt); woodUniforms.uWoodEye.value.copy(eye); };
-  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye, Math.max(fine.large, FINESSE[level]!.large)); rivers.look(eye); lava.look(eye); bridges.look(eye); streets?.look(eye); surveyor?.look(eye); cells.look(eye); probe.after?.('arrivals'); woods.look(eye, Math.max(fine.cards, FINESSE[level]!.cards), Math.max(fine.groves, FINESSE[level]!.groves)); probe.after?.('cards'); models.refresh(); signs.look(eye); probe.after?.('things'); puffs.assign(built.bright, eye.x, eye.z); if (smoke !== built.version) { ways.setLamps(lamps.light(built.bright, eye)); feet?.stale(); } smoke = built.version; };
+  const choose = (): void => { last.copy(eye); pool = land.water(eye.x, eye.z); built.look(eye, Math.max(fine.large, FINESSE[level]!.large)); rivers.look(eye); lava.look(eye); bridges.look(eye); streets?.look(eye); surveyor?.look(eye); cells.look(eye); probe.after?.('arrivals'); woods.look(eye, Math.max(fine.cards, FINESSE[level]!.cards), Math.max(fine.groves, FINESSE[level]!.groves)); probe.after?.('cards'); models.refresh(); signs.look(eye); probe.after?.('things'); puffs.assign(built.bright, eye.x, eye.z, lava.vents); if (smoke !== built.version) { ways.setLamps(lamps.light(built.bright, eye)); feet?.stale(); } smoke = built.version; };
   /**
    * What cannot be handed on is done here, what is seen first comes first; the rest is ordered. `waiting`:
    * somebody looks at a loading screen, so this side lends a hand with the orders too. True while there is more to do.

@@ -38,11 +38,11 @@ export function bankCell(land: Ground, cx: number, cz: number): DressProp[] {
     for (const s of [-1, 1]) {
       const t = s > 0 ? 40 : 10, w = f.half[i]!, d = shore(land, f.x[i]!, f.z[i]!, -f.dz[i]! * s, f.dx[i]! * s, f.level[i]!, w * 0.35, w + 7); if (d === null) continue;
       // At the brink itself plate leans on plate, and now and then a gap where one can look in.
-      for (const k of [0, 1]) if (dice(t + k) < 0.86) put('crustplates', s, k * 2 - 1 + dice(t + 2 + k) * 0.8, d + 0.15 + dice(t + 4 + k) * 0.7, 0.75 + 0.75 * dice(t + 6 + k) ** 2, t + 8 + k * 2);
+      for (const k of [0, 1]) if (dice(t + k) < 0.86) put(f.fall[i]! > 0.45 ? 'levee' : 'crustplates', s, k * 2 - 1 + dice(t + 2 + k) * 0.8, d + 0.15 + dice(t + 4 + k) * 0.7, 0.75 + 0.75 * dice(t + 6 + k) ** 2, t + 8 + k * 2);
       if (dice(t + 12) < 0.34) put('levee', s, dice(t + 13) * 4 - 2, d + 1 + dice(t + 14) * 2.2, 0.55 + 0.7 * dice(t + 15), t + 16, 1);
       if (dice(t + 18) < 0.4) put('crustplates', s, dice(t + 19) * 4 - 2, d + 2.2 + dice(t + 20) * 3.5, 0.5 + 0.6 * dice(t + 21), t + 22, 0.9);
       // Further out what came over once: folds of it gone cold, and loose clinker.
-      if (dice(t + 24) < 0.22) put('ropes', s, dice(t + 25) * 4 - 2, d + 4 + dice(t + 26) * 9, 0.9 + 1.1 * dice(t + 27), t + 28, 0.8);
+      if (dice(t + 24) < 0.2 && f.fall[i]! < 0.3) put('ropes', s, dice(t + 25) * 4 - 2, d + 4 + dice(t + 26) * 9, 0.9 + 1.1 * dice(t + 27), t + 28, 0.8);
       if (dice(t + 30) < 0.3) put('blackstones', s, dice(t + 31) * 4 - 2, d + 3 + dice(t + 32) * 14, 0.6 + 1.1 * dice(t + 33), t + 34, 3.1);
     }
     // Where it comes out of the ground there is a rampart of what it has thrown up, open to the side it leaves by.

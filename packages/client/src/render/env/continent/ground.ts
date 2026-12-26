@@ -191,7 +191,8 @@ const FRAG = /* glsl */`
   // Heat: the cracks of the crust go down to where it is still soft.
   if ( vMore.y > 0.02 ) {
     float seam = ( 1.0 - smoothstep( 0.02, 0.16, s.h ) ) * crusty, breath = 0.72 + 0.28 * sin( uTime * 0.7 + wp.x * 0.11 + wp.y * 0.07 + wide * 9.0 );
-    float hot = seam * smoothstep( 0.35, 0.75, vMore.y + ( wide - 0.5 ) * 0.9 ) * breath * uHeat;
+    // Only here and there, where it has not had time yet: a field of it glowing in every joint is a floor with lamps under it.
+    float hot = seam * smoothstep( 0.60, 0.74, vMore.y * 0.30 + wide * 0.44 + vast * 0.24 + vBank.x * 0.06 ) * breath * uHeat;
     landGlow = mix( vec3( 0.75, 0.10, 0.015 ), vec3( 1.0, 0.42, 0.08 ), hot ) * hot * ( 0.35 + 0.65 * mid_ );
   }
 
@@ -216,14 +217,16 @@ const FRAG = /* glsl */`
     float rock_ = max( 1.0 - smoothstep( 5.0, 9.0, off ), tongue );
     Surf clink; if ( bank ) clink = groundRound( GR_CRUST, vWorld, side ); else clink = groundFlat( GR_CRUST, wp );
     burnt = 1.0 - smoothstep( 9.0, 34.0, off );
-    col = mix( col, mix( vec3( dot( col, vec3( 0.30, 0.56, 0.14 ) ) ), col, 0.45 ) * vec3( 0.46, 0.43, 0.42 ), burnt );
+    float grey = dot( col, vec3( 0.30, 0.56, 0.14 ) ); col = mix( col, mix( vec3( grey ), col, 0.45 ) * min( 1.0, 0.062 / max( grey, 0.01 ) ) * vec3( 1.03, 0.98, 0.97 ), burnt );
     float k = surfEdge( s, clink, rock_, 0.22 );
     col = mix( col, basalt( clink, 0.3 + 0.7 * wide ), k ); s = surfOver( s, clink, rock_, 0.22 ); gloss = mix( gloss, 0.4, k ); crusty = mix( crusty, 1.0, k ); turfy *= 1.0 - max( k, burnt );
     // Warm still where it stood last: a few cracks, no more, and at night a little light from the stream itself.
     landGlow *= smoothstep( 14.0, 4.0, off );
-    landGlow += vec3( 0.52, 0.055, 0.006 ) * ( 1.0 - smoothstep( 0.02, 0.10, clink.h ) ) * k * smoothstep( 5.0, 0.0, off ) * uHeat * ( 0.4 + 0.6 * uNight );
+    landGlow += vec3( 0.42, 0.040, 0.004 ) * ( 1.0 - smoothstep( 0.02, 0.07, clink.h ) ) * k * smoothstep( 4.0, 0.5, off ) * smoothstep( 0.46, 0.60, n ) * uHeat * ( 0.45 + 0.55 * uNight );
     landGlow += vec3( 0.200, 0.036, 0.005 ) * exp( - max( brink, 0.0 ) / 5.5 ) * ( 0.10 + 0.90 * uNight ) * ( 0.35 + 0.65 * s.h );
   } else landGlow *= 0.5;
+  // The picture of the crust has embers painted into its joints. Cold rock has none: what glows there glows by itself.
+  s.tint = mix( s.tint, vec3( dot( s.tint, vec3( 0.34, 0.50, 0.16 ) ) ) * vec3( 1.03, 1.0, 0.98 ), crusty * 0.88 );
 
   // Rock wherever it is too steep for anything to hold on.
   float steep = smoothstep( 0.80, 0.64, vUp.y + ( n - 0.5 ) * 0.14 + ( wide - 0.5 ) * 0.10 );

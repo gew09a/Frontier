@@ -7,6 +7,7 @@ import type { Steps } from '../../../steps.ts';
 import { smoothstep } from '../noise.ts';
 import { ACCENTS, BIOME_COVER, type CoverId, type CoverPart } from '../kit/biomes/index.ts';
 import { CELL, ORIGIN, QUADS, SIDE, nodeId, sizeOf } from './grid.ts';
+import { BANKS_M } from './build.ts';
 import type { Terrain } from './terrain.ts';
 
 /**
@@ -77,8 +78,8 @@ export function createPatch(land: Pick<Land, 'height' | 'water' | 'biomes'>, ter
         H[o] = a.h[v * 2]!;
         for (let i = 0; i < 3; i++) C[o * 4 + i] = a.tone[v * 4 + i]!;
         if (OTHER) { landTone(own_.setRGB((C[o * 4]! / 255) ** 2, (C[o * 4 + 1]! / 255) ** 2, (C[o * 4 + 2]! / 255) ** 2)); C[o * 4] = 255 * Math.sqrt(own_.r); C[o * 4 + 1] = 255 * Math.sqrt(own_.g); C[o * 4 + 2] = 255 * Math.sqrt(own_.b); }
-        // Nothing holds on to rock, and little shows through snow.
-        C[o * 4 + 3] = 255 * smoothstep(0.70, 0.82, up) * (1 - 0.92 * (a.more[v * 4]! / 255));
+        // Nothing holds on to rock, little shows through snow, and beside lava whatever comes up is burnt before it is a finger long.
+        C[o * 4 + 3] = 255 * smoothstep(0.70, 0.82, up) * (1 - 0.92 * (a.more[v * 4]! / 255)) * smoothstep(5, 19, (1 - a.bank[v * 4]! / 255) * BANKS_M.lava);
       } else { H[o] = land.height(x, z); C[o * 4] = C[o * 4 + 1] = C[o * 4 + 2] = 90; C[o * 4 + 3] = 255; }
     }
   };
