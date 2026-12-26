@@ -1,18 +1,37 @@
-   0.0 building
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  38.0 in after 15.4 s; downloaded 4.64 MB
-  65.0 {"place":"town","frames":133,"rafs":132,"median":66.6,"worst":303.4,"script":51.82,"layout":1.78,"task":61.86,"ours":48.93,"own":{"sim":1.6,"actors":9.38,"env":6.94,"modules":3.7,"render":27.31},"calls":230,"things":0,"ktris":1326,"ratio":0.55,"passes":9.2,"upKB":47,"texMB":121,"bufMB":170,"msMB":32,"heapMB":635,"dom":4602,"people":64,"foes":5,"at":[-7,8,128]}
-  94.9 {"place":"fight","frames":309,"rafs":308,"median":33.3,"worst":112.9,"script":23.89,"layout":0.4,"task":29.04,"ours":23,"own":{"sim":1.73,"actors":2.47,"env":2.63,"modules":2,"render":14.17},"calls":88,"things":0,"ktris":444,"ratio":0.55,"passes":0,"upKB":19,"texMB":121,"bufMB":177,"msMB":32,"heapMB":600,"dom":4602,"people":8,"foes":9,"at":[83,31,-150]}
- 121.7 {"place":"vwood","frames":296,"rafs":295,"median":33.3,"worst":136.53,"script":21.11,"layout":0.31,"task":26.69,"ours":20.43,"own":{"sim":1.19,"actors":2.29,"env":2,"modules":2.38,"render":12.57},"calls":73,"things":0,"ktris":404,"ratio":0.55,"passes":0,"upKB":17,"texMB":121,"bufMB":178,"msMB":32,"heapMB":601,"dom":4603,"people":12,"foes":16,"at":[149,17,240]}
-  20.4 in after 13.6 s; downloaded 4.64 MB
-  47.5 {"place":"town","frames":156,"rafs":155,"median":50,"worst":321.65,"script":41.8,"layout":1.52,"task":52.22,"ours":39.18,"own":{"sim":1.89,"actors":10.25,"env":4.82,"modules":3.67,"render":18.55},"calls":168,"things":0,"ktris":806,"ratio":0.5,"passes":0,"upKB":26,"texMB":89,"bufMB":169,"msMB":0,"heapMB":648,"dom":4602,"people":64,"foes":5,"at":[-7,8,128]}
-  76.5 {"place":"fight","frames":253,"rafs":297,"median":33.3,"worst":122.2,"script":24.61,"layout":0.29,"task":30.54,"ours":23.45,"own":{"sim":1.36,"actors":3.16,"env":2.38,"modules":2.61,"render":13.94},"calls":90,"things":0,"ktris":540,"ratio":0.5,"passes":0,"upKB":19,"texMB":89,"bufMB":177,"msMB":0,"heapMB":599,"dom":4603,"people":8,"foes":10,"at":[83,31,-150]}
- 103.4 {"place":"vwood","frames":286,"rafs":285,"median":33.3,"worst":140.37,"script":21.76,"layout":0.15,"task":26.96,"ours":20.95,"own":{"sim":1.17,"actors":2.5,"env":2.13,"modules":2.46,"render":12.69},"calls":76,"things":0,"ktris":567,"ratio":0.5,"passes":0,"upKB":17,"texMB":89,"bufMB":177,"msMB":0,"heapMB":599,"dom":4604,"people":12,"foes":16,"at":[149,17,240]}
-  15.2 in after 8.3 s; downloaded 4.29 MB
-  42.3 {"place":"town","frames":181,"rafs":192,"median":49.9,"worst":260.7,"script":28.98,"layout":1.63,"task":39.31,"ours":28.66,"own":{"sim":2.22,"actors":8.08,"env":2.78,"modules":4.45,"render":11.13},"calls":101,"things":0,"ktris":377,"ratio":0.5,"passes":0,"upKB":7,"texMB":10,"bufMB":72,"msMB":0,"heapMB":298,"dom":4668,"people":64,"foes":5,"at":[-7,8,128]}
-  71.2 {"place":"fight","frames":82,"rafs":547,"median":33.3,"worst":100,"script":8.97,"layout":0.17,"task":11.7,"ours":16.1,"own":{"sim":1.88,"actors":3.45,"env":1.33,"modules":2.5,"render":6.94},"calls":61,"things":0,"ktris":281,"ratio":0.5,"passes":0,"upKB":2,"texMB":10,"bufMB":79,"msMB":0,"heapMB":253,"dom":4668,"people":8,"foes":9,"at":[83,31,-150]}
-  98.0 {"place":"vwood","frames":254,"rafs":489,"median":33.3,"worst":133.33,"script":6.35,"layout":0.12,"task":9.26,"ours":11.41,"own":{"sim":1.32,"actors":2.06,"env":0.79,"modules":2.1,"render":5.14},"calls":44,"things":0,"ktris":188,"ratio":0.5,"passes":0,"upKB":1,"texMB":10,"bufMB":81,"msMB":0,"heapMB":254,"dom":4668,"people":12,"foes":15,"at":[149,17,240]}
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 9 tests using 1 worker
+
+(node:3495) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m6-dm.spec.ts:71:3 › M6 the human gate › opens for the right token only, and forgets it in the address bar (4.6s)
+  ✓  2 tests/e2e/m6-dm.spec.ts:84:3 › M6 the human gate › asked for a proposal, the DM makes one, and the world stays as it is (2.8s)
+  ✓  3 tests/e2e/m6-dm.spec.ts:97:3 › M6 the human gate › is edited with help: errors point at their line, the preview follows, and markup stays text (5.0s)
+  ✓  4 tests/e2e/m6-dm.spec.ts:136:3 › M6 the human gate › approved, it happens in the running game, and only then (11.9s)
+  ✓  5 tests/e2e/m6-dm.spec.ts:172:3 › M6 the human gate › rejected, it leaves the world alone and is remembered with its reason (1.6s)
+    after 7 days: ashen_ford level 1, growth 27.1, pressure 0; broken_spire level 1, growth 27.1, pressure 0; grimwatch level 0, growth 0, pressure 48.2; cinder_throne level 3, growth 0, pressure 0
+    after 14 days: ashen_ford level 1, growth 54.2, pressure 0; broken_spire level 1, growth 54.2, pressure 0; grimwatch level 0, growth 0, pressure 96.4; cinder_throne level 3, growth 0, pressure 0
+    after 21 days: ashen_ford level 1, growth 81.3, pressure 0; broken_spire level 1, growth 81.3, pressure 0; grimwatch level 0, growth 0, pressure 100; cinder_throne level 3, growth 0, pressure 0
+    after 28 days: ashen_ford level 1, growth 100, pressure 0; broken_spire level 1, growth 100, pressure 0; grimwatch level 0, growth 0, pressure 100; cinder_throne level 3, growth 0, pressure 0
+  ✓  6 tests/e2e/m6-dm.spec.ts:196:3 › M6 the human gate › seven days after a rejection there is no new stronghold anywhere, nor when the enemy is ready for one (88ms)
+  ✓  7 tests/e2e/m6-dm.spec.ts:216:3 › M6 the human gate › two game masters cannot overrule each other by accident (2.1s)
+  ✓  8 tests/e2e/m6-dm.spec.ts:235:3 › M6 the human gate › when the world moves on, the guardrails stand in the way (4.8s)
+  ✓  9 tests/e2e/m6-dm.spec.ts:256:3 › M6 the human gate › works on a phone, and the direct controls keep their distance (2.0s)
+
+  9 passed (1.3m)
