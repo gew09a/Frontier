@@ -1,0 +1,3 @@
+The Wyrmspine: 4561 buildings, 40 people, 205 spawns, 292 kB, for a browser 61.0 kB, 7959 ms
+  nobody knows a place called "wyrmspine_bridge_1"
+  nobody knows a place called "wyrmspine_bridge_1"
