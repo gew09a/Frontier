@@ -1,0 +1,8 @@
+street-0 {"calls":88,"triangles":2585234,"programs":52,"geometries":72,"createMs":3927,"updateMs":0.162}
+street-d {"calls":73,"triangles":2165529,"pieces":"[[16,218],[20,247],[20,216],[20,252],[19,257],[23,293],[26,363],[29,382]]","createMs":3927,"updateMs":0.233}
+street-e {"calls":89,"triangles":2263511,"pieces":"[[16,218],[20,247],[20,216],[20,252],[19,257],[23,293],[26,363],[29,382]]","createMs":3927,"updateMs":0.195}
+square-0 {"calls":95,"triangles":1750259,"pieces":"[]","createMs":3927,"updateMs":0.172}
+square-e {"calls":95,"triangles":1754899,"pieces":"[[21,261],[16,195],[23,250],[20,199],[26,317],[17,197],[35,410],[23,296]]","createMs":3927,"updateMs":0.162}
+gate-0 {"calls":102,"triangles":2700489,"pieces":"[]","createMs":3927,"updateMs":0.117}
+gate-d {"calls":88,"triangles":2635062,"pieces":"[[21,234],[14,136],[26,265],[19,198],[26,286],[14,130],[37,427],[20,234]]","createMs":3927,"updateMs":0.145}
+gate-e {"calls":103,"triangles":2731072,"pieces":"[[21,234],[14,136],[26,265],[19,198],[26,286],[14,130],[37,427],[20,234]]","createMs":3927,"updateMs":0.122}
