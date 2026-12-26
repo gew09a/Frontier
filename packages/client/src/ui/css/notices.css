@@ -65,7 +65,6 @@
 .chat__line.is-old { opacity: 0; }
 .chat__from { display: inline; color: #ffd27a; }
 .ch-system { color: #d6e6a2; } .ch-crier { color: #ffb35c; } .ch-crier .chat__from { color: #ff8f3a; }
-.ch-rumor { color: #f3e2bd; font: italic 400 15px/1.35 var(--serif); } .ch-rumor .chat__from { font: 700 14px/1.35 var(--sans); color: #d9b8f0; }
 .chat__form { display: none; }
 .hud .chat__hint { display: flex; align-items: center; gap: 7px; margin-top: 6px; font-size: 13px; color: var(--bone); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
 .chat__hint .keycap { font-size: 11px; line-height: 1.35; }

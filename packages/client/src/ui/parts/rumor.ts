@@ -7,7 +7,7 @@ export const RUMOR = 'Rumor';
 /** Time to notice it, and then to read it at an easy pace. */
 const NOTICE_MS = 3000, LETTER_MS = 70, LEAST_MS = 7000;
 export const readingMs = (text: string): number => Math.max(LEAST_MS, NOTICE_MS + text.length * LETTER_MS);
-/** Older than this it is in the chat and nowhere else. */
+/** Older than this it is no news any more, and nobody hears it. */
 const STALE_MS = 60_000;
 
 /**
