@@ -13,7 +13,7 @@ import type { HubPlan } from './hubs.ts';
 import { realmCell } from './cell.ts';
 import { cellKey, planOf, type Place, type RegionPlan } from './plan.ts';
 import { wonderPieces } from './wonders.ts';
-import { layTown, townOf } from './builtTown.ts';
+import { layTown, townIsLaid, townOf } from './builtTown.ts';
 import { plant, type Planted } from '../town/trees.ts';
 
 /**
@@ -209,12 +209,13 @@ export function openTownscapes(): void {
 }
 /** Those somebody has begun to lay out: whoever wants the same one goes on with it instead of beginning again. */
 const begun = new WeakMap<HubPlan, Generator<void, void, void>>();
-function* layOne(t: Square): Generator<void, void, void> {
-  const { hub } = t.place;
-  const job = !hub || made.has(hub) ? null : begun.get(hub) ?? layTown(hub);
-  if (hub && job) { begun.set(hub, job); while (!job.next().done) yield; begun.delete(hub); }
-  townscapeOf(t.plan, t.id, t.place);
+function* layHub(hub: HubPlan): Generator<void, void, void> {
+  const job = townIsLaid(hub) ? null : begun.get(hub) ?? layTown(hub);
+  if (job) { begun.set(hub, job); while (!job.next().done) yield; begun.delete(hub); }
 }
+function* layOne(t: Square): Generator<void, void, void> { if (t.place.hub) yield* layHub(t.place.hub); townscapeOf(t.plan, t.id, t.place); }
+/** This one town, for as long as `late` says no. False when time was up before it was done. */
+export function layTownOf(hub: HubPlan, late: () => boolean): boolean { for (const job = layHub(hub); !job.next().done;) if (late()) return false; return true; }
 /** All towns, one after the other, in pieces of some milliseconds: for whoever has a quiet moment before anybody comes. */
 export function* townsToLay(): Generator<void, void, void> { for (const t of new Map([...byCell.values()].flat().map((q) => [q.id, q])).values()) { yield* layOne(t); yield; } }
 /** The same for the ones that reach to within so many metres of a place, because somebody is on the way there. False when time was up before they were done. */
