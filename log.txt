@@ -1,23 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-frontier.test.ts (31 tests) 30ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 78ms
- ✓ packages/client/test/vale-bodies.test.ts (231 tests) 5744ms
-   ✓ everybody in Briarvale has a body of their own (226)
-     ✓ stays inside the triangle budget 1510ms
- ✓ packages/client/test/crop.test.ts (4 tests) 999ms
-   ✓ what is planted round the player (4)
-     ✓ hands over every tuft of the share that is in the picture, wherever he stands and looks, and far from all of them 967ms
- ✓ packages/client/test/ways.test.ts (3 tests) 72ms
- ✓ packages/client/test/foundry.test.ts (3 tests) 150ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 15ms
- ✓ packages/client/test/wall-clock.test.ts (1 test) 8755ms
-   ✓ a player whose own clock is wrong (1)
-     ✓ sees the hour and the weather the server goes by 1005ms
+ ✓ packages/client/test/feel.test.ts (4 tests) 24160ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 23447ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 23659ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 23832ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 24158ms
 
- Test Files  8 passed (8)
-      Tests  287 passed (287)
-   Start at  01:59:50
-   Duration  28.91s (tests 57%, transform 27%, import 17%)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  01:59:59
+   Duration  27.07s (tests 90%, transform 9%, import 2%)
 
