@@ -10,6 +10,7 @@ import { FEET_NEAR_GLSL, feetUniforms } from './feetNear.ts';
 import { coverProp, LAWN_MOST, type CoverId } from '../kit/biomes/index.ts';
 import { propGeometry } from '../kit/prop.ts';
 import { landUniforms } from './ground.ts';
+import { WEAR_GLSL, wearUniforms } from './wearNear.ts';
 import { COARSE, COVERS, COVER_MOST, FINE, patchUniforms, type Patch } from './patch.ts';
 
 /**
@@ -75,6 +76,7 @@ uniform vec2 uBlades;
 uniform float uKeep;
 ${WAY_GLSL}
 ${FEET_NEAR_GLSL}
+${WEAR_GLSL}
 vec2 awayFrom( vec2 p ) { vec2 g = vec2( feetAt( p + vec2( 0.5, 0.0 ) ).x - feetAt( p - vec2( 0.5, 0.0 ) ).x, feetAt( p + vec2( 0.0, 0.5 ) ).x - feetAt( p - vec2( 0.0, 0.5 ) ).x ); return g / max( length( g ), 0.05 ); }
 /** Everything that grows in a country grows thicker round trunks and rocks, below them more than above, and along the foot of walls. Back comes how gladly; below nothing for whoever has been moved to a wall. */
 float gather( inout vec2 p, float dice ) {
@@ -98,10 +100,20 @@ const PLACE = /* glsl */`
   float road = ( 1.0 - way.r ) * 8.0;
   ${PAINTED ? `vec4 drift = textureLod( uSurfTint, vec3( b / 31.0, ${SURFACES.indexOf('earth')}.0 ), 1.0 ); vec3 foot = feetAt( b );
   way = textureLod( uNear, ( b + ( vec2( drift.a, drift.g ) - 0.5 ) * 2.0 - uNearAt.xy ) * uNearAt.w, 0.0 ); road = ( 1.0 - way.r ) * 8.0;
-  float worn = max( wayShare( road, drift.a ), smoothstep( 0.12, 0.78, way.g ) );
+  vec4 wear = wearAt( b ); float fine_ = textureLod( uSurfTint, vec3( b / 4.7 + 0.43, ${SURFACES.indexOf('earth')}.0 ), 1.0 ).a;
+  // The ground's own noise (TREAD in ground.ts): where it shows bare earth nothing stands.
+  float tread = smoothstep( 0.34, 0.72, wear.x + ( drift.a - 0.5 ) * 0.44 + ( fine_ - 0.5 ) * 0.40 ), worn = max( max( wayShare( road, drift.a ), smoothstep( 0.12, 0.78, way.g ) ), tread );
   // Between the stones of a street nothing gets up again; only right against a wall nobody treads on it.
   alive *= 1.0 - step( 0.4, way.g ) * step( 0.5, way.b ) * step( 0.4, foot.x );
   alive *= step( 0.05, foot.x ) * step( foot.z, 0.35 ) * ( glad < -0.5 ? step( wayShare( road, drift.a ), 0.6 ) * 0.85 : step( cHash( floor( b * 5.0 ) + 0.5 ) * 0.8 + 0.12, 1.0 - worn ) * ( 1.0 - 0.4 * worn ) * ( 1.0 + 0.25 * glad ) );` : 'alive *= step( way.g, 0.36 + 0.1 * dice ) * step( 2.7 + r * 0.8, road );'}
+  ${PAINTED ? `{
+    float white = step( 0.58, min( soil.r, min( soil.g, soil.b ) ) ), fallen = 0.86 * smoothstep( 0.22, 0.80, wear.y + ( drift.a - 0.5 ) * 0.62 + ( drift.g - 0.5 ) * 0.55 ), burnt = smoothstep( 0.44, 0.80, wear.z + ( drift.a - 0.5 ) * 0.40 );
+    // Shorter and thinner for a pace or two before it gives up; gone under rubble and cinders, but for the few that come up between the stones.
+    alive *= ( 1.0 - 0.42 * uGrassy * max( smoothstep( 0.03, 0.34, wear.x ), smoothstep( 0.03, 0.40, max( wear.y * 0.5, wear.z * 0.8 ) ) ) ) * mix( step( burnt * 1.05, dice ), 1.0, uStony ) * mix( step( fallen * 0.82, dice ), 1.0, uStony );
+    // Where no scythe and no sheep gets at it, close to walls and fences and behind them, it stands higher; under a drift of snow it does not stand at all.
+    float kept = max( ( 1.0 - smoothstep( 0.45, 2.2, foot.x ) ) * step( foot.y, 0.3 ), wear.w * 0.7 ) * ( 1.0 - worn ) * ( 1.0 - smoothstep( 0.03, 0.25, wear.x ) );
+    alive *= ( 1.0 + kept * ( 0.25 + 0.42 * uGrassy ) * ( 0.6 + 0.8 * dice ) ) * ( 1.0 - white * smoothstep( 0.45, 0.8, wear.w ) * 0.8 );
+  }` : ''}
   alive *= step( 0.0, q.x ) * step( q.x, 1.0 ) * step( 0.0, q.y ) * step( q.y, 1.0 );
   ${PAINTED ? 'd /= uBlades.y;' : ''}
   float e = d / uSpan, wider = ( uSpan - 1.0 ) / 0.7;
@@ -171,7 +183,7 @@ export function createGroundCover(patch: Patch): Cover {
     const mat = createWorldMaterial({
       key: 'continent-cover', leafy: true,
       patch: (sh) => {
-        Object.assign(sh.uniforms, patchUniforms, caveUniforms, { uCover: focus, uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uCrop: { value: crop }, uWideCrop: { value: mode }, uSpan: { value: far } }, PAINTED ? { uKeep: keep, uStony: { value: STONY.has(id) ? 1 : 0 }, ...feetUniforms, ...bladeUniforms, uGrass: styleUniforms.uGrass, uGrassy: { value: id === 'plumes' ? 0.45 : id === 'tallgrass' ? 0.75 : GRASSY.has(id) ? 1 : 0 } } : {});
+        Object.assign(sh.uniforms, patchUniforms, caveUniforms, { uCover: focus, uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uCrop: { value: crop }, uWideCrop: { value: mode }, uSpan: { value: far } }, PAINTED ? { uKeep: keep, uStony: { value: STONY.has(id) ? 1 : 0 }, ...feetUniforms, ...wearUniforms, ...bladeUniforms, uGrass: styleUniforms.uGrass, uGrassy: { value: id === 'plumes' ? 0.45 : id === 'tallgrass' ? 0.75 : GRASSY.has(id) ? 1 : 0 } } : {});
         // Lit from above whichever side one sees: a blade of grass has no dark side.
         if (PAINTED) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;');
         sh.vertexShader = spotted(sh.vertexShader)

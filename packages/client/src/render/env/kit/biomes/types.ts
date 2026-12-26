@@ -7,7 +7,7 @@ export type Level = 0 | 1 | 2;
 /** Lies or grows about and gets in nobody's way: no collider, and only the client knows of it. */
 export type DressKind =
   // Bushes
-  | 'hazel' | 'gorse' | 'heatherbush' | 'dwarfpine' | 'berrybush' | 'snowbush' | 'sage' | 'drybush' | 'tumbleweed' | 'agave' | 'pricklypear' | 'laurel' | 'bigleaf' | 'fernclump' | 'thornbush' | 'cinderbush' | 'blightbush'
+  | 'hazel' | 'gorse' | 'heatherbush' | 'dwarfpine' | 'berrybush' | 'snowbush' | 'sage' | 'drybush' | 'tumbleweed' | 'agave' | 'pricklypear' | 'laurel' | 'bigleaf' | 'fernclump' | 'thornbush' | 'cinderbush' | 'blightbush' | 'thicket'
   // Stones
   | 'stones' | 'mossstones' | 'redstones' | 'blackstones' | 'emberstones' | 'icechips' | 'saltplates' | 'crystalbuds'
   // What is left of things
@@ -21,7 +21,11 @@ export type DressKind =
   // Under roads
   | 'drystone' | 'highwall'
   // Under walls of rock
-  | 'fallen';
+  | 'fallen'
+  // Against whatever stands there
+  | 'drift' | 'leafdrift' | 'nettles' | 'ivy' | 'charred' | 'masonry' | 'rubbleheap' | 'creepers' | 'leaning'
+  // Where a wood ends, along ways, and where people have camped
+  | 'tussock' | 'sapling' | 'deadbough' | 'stumps' | 'campwaste';
 /** Growth that stands beside living lava and is still hot under its skin. As large as its cold twin, and only the client knows of the difference (continent/banks.ts). */
 export type WarmKind = 'hotrock' | 'hottree' | 'hotspire';
 
