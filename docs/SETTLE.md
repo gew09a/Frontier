@@ -17,10 +17,12 @@ turns until a round changes nothing (two rounds as a rule, six at most; then som
 | 1 | `settle/pins.ts` | `shared/src/realm/pins.ts` | **Stand-ins**: a country counts on four camps, four ruins, four landmarks and so on (`PROMISED` in `realm/ground.ts`); where the land has fewer, one is found "as far as possible from all others". One landmark that moves would send all of them across the country, and with them every place that lies by one. So they are written down, and only move when their own ground has become bad. **Places** whose rule leads to where nobody gets on foot are pinned to the nearest spot with room round it |
 | 2 | `realm/bake.ts` | `shared/assets/realm/` | **Plans**: hubs, areas, camps, people, things, packs, patrols, tracks. Their authors write no coordinates, so they find their places by themselves. Baked are the countries whose land, pins, holds or finds have changed, or a neighbour's just over the border |
 | 3 | `settle/holds.ts` | `shared/src/war/defs.ts` | **Holds of the Host**: one on a founding site goes where the site is, a toll along its road, every other to the nearest ground that carries it. Only x, z and the way it looks change in its line |
-| 4 | `finds/lay.ts --keep` | `shared/src/finds/spots.ts` | **Finds**: first a few steps aside, with the test's own questions; then the nearest spot of the right kind within one level. A map keeps its hole. New ones are only laid when less than nine tenths of the country have a reason. All countries are looked at, because a neighbour may have come close |
+| 4 | `finds/lay.ts --keep` | `shared/src/finds/spots.ts` | **Finds**: first a few steps aside, with the test's own questions; then the nearest spot of the right kind within one level. A map keeps its hole. New ones are only laid when less than nine tenths of the country have a reason |
 | 5 | `crafts/lay.ts` | `shared/src/crafts/spots.ts` | **Veins**, where the country has any. Briarvale's never |
 | 6 | `war/ways.ts` | `shared/assets/war/ways.json` | **Ways of the Host** and beside the roads, all of them, once at the end: two minutes. `--no-ways` leaves them out while one is trying things |
 | 7 | `settle/who.ts`, `realm/check.ts`, `realm/ways.ts`, `settle/towns.ts` | nothing | **Looking at it**: who cannot be reached, what the region's check says, whether everybody who is walked home finds a way, whether a founded town has a door nobody gets to |
+
+Holds and finds of **all** countries are looked at, whichever are named: the ground changes up to 170 m beyond a border.
 
 The ways of the Host begin and end before the doors of its holds and go round its walls; where the door lies in the lee of a cliff and there is no
 other way, the script says "over their own ground".

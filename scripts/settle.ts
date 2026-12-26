@@ -54,8 +54,8 @@ for (let round = 1; round <= 6 && !steady; round++) {
   // Pins first: every place lies by one of them, and they by each other.
   for (let i = 0; i < 5; i++) if ((await step('stand-ins and places', 'settle/pins.ts', which, (l) => !l.startsWith('Pins'))).includes('nothing has moved')) break;
   await bake();
-  const holds = await step('holds of the Host', 'settle/holds.ts', all ? [] : which); await bake();
-  // A neighbour's find may have come to lie beside something this side of the border: so all are looked at, and what stands well stays.
+  // All of them, here and with the finds: the ground changes a little way beyond the border as well. What stands well stays.
+  const holds = await step('holds of the Host', 'settle/holds.ts', []); await bake();
   const finds = await step('finds', 'finds/lay.ts', ['--keep', ...which, ...(all ? [] : ['--look', BOOKS.map((b) => b.id).filter((id) => !which.includes(id)).join()])], (l) => /moved|drifted|nowhere|no room|no water|made way|there is none/.test(l)); await bake();
   const veins = which.filter((r) => r in NODE_SPOTS); if (veins.length) await step('veins', 'crafts/lay.ts', veins);
   left.length = 0; left.push(...holds.split('\n').filter((l) => l.startsWith('LEFT')).map((l) => l.slice(5)));
