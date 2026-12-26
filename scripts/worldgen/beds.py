@@ -75,7 +75,7 @@ def meet(floor, level, out, room, rise=0.14, wall=2.4):
     return np.where(floor < 0, floor, np.clip(floor, lower, upper))
 
 
-def shape(r, seed):
+def shape(r, seed, stay=None):
     """What a river gets that so far was a line of one width in a plain trough: steps, pools, broad and narrow, a steep bank outside every bend and a bar inside."""
     x, z = r['x'], r['z']
     s, n = H.along(x, z), len(x)
@@ -84,6 +84,10 @@ def shape(r, seed):
     ends = 1 - smooth(0, 40, np.minimum(s, s[-1] - s))
     lv = np.minimum.accumulate(lv + (r['level'] - lv) * ends)
     lv[-1] = r['level'][-1]
+    if stay is not None and stay.any():
+        # Where a road goes through it or over it that nobody lays anew, the water stands as high as it did.
+        least = np.maximum.accumulate(np.where(stay > 0.98, r['level'], -1e9)[::-1])[::-1]
+        lv = np.minimum.accumulate(np.maximum(lv + (r['level'] - lv) * stay, least))
     slope = H.ease(np.maximum(-np.gradient(lv, s), 0), 1.2)
     half = widths(lv, s, middle, seed)
     # Under a fall it has dug itself a pool.
@@ -157,7 +161,7 @@ def swing(w, lines, ground, much, free):
     return out, ground
 
 
-def rivers(w, lines, floor, edge, sea, sites):
+def rivers(w, lines, floor, edge, sea, sites, fords=None):
     """Rivers of the chosen countries: those that run mostly here get beds, the others only ground that fits them. Every head that lies here gets a rock face to come out of."""
     out, faces, side_ = [], [], np.full(w.shape, 1e3, np.float32)
     n1 = w.noise(80, 120, 3)
@@ -173,7 +177,14 @@ def rivers(w, lines, floor, edge, sea, sites):
         meets = lambda e: any(np.min(np.hypot(o['x'] - r['x'][e], o['z'] - r['z'][e])) < 14 for o in others)
         fresh = r
         if mine.mean() > 0.6 and not r.get('shaped'):
-            fresh = shape(r, 200 + i)
+            stay = None
+            if fords is not None:
+                near = np.min([np.hypot(r['x'] - x, r['z'] - z) for x, z in fords], 0) if fords else np.full(len(r['x']), 1e3)
+                border = np.zeros(len(r['x']))
+                border[there] = 1 - smooth(-10, 40, w.at(w.inside, r['x'][there], r['z'][there]))
+                border[~there] = 1
+                stay = np.maximum(1 - smooth(26, 70, near), border)
+            fresh = shape(r, 200 + i, stay)
             fresh['head'], fresh['mouth'] = 'spring', 'sea' if r['level'][-1] < 0.05 else 'river' if meets(-1) else 'sink'
         out.append(fresh)
         bl, br = (fresh['bedL'], fresh['bedR']) if 'bedL' in fresh else (r['half'] * 1.24 + 2.2,) * 2

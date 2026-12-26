@@ -51,6 +51,18 @@ def ends(w, lines, standing, lakes):
                     r[key] = 'lake'
 
 
+def fords(p, w, keep):
+    """Where a road that stays goes through a river or over it."""
+    out = []
+    for l in p['roads']:
+        there = (l['x'] > w.x0) & (l['x'] < w.xs[0, -1]) & (l['z'] > w.z0) & (l['z'] < w.zs[-1, 0]) & (np.asarray(l.get('flag', np.zeros(len(l['x'])))) > 0)
+        if there.any():
+            x, z = l['x'][there], l['z'][there]
+            some = np.ones(len(x), bool) if keep else w.at(w.inside, x, z) < 60
+            out += list(zip(x[some], z[some]))
+    return out
+
+
 def land(done, w, say, style, pairs, wishes):
     """The same as `sculpt` gives back, for countries of this kind."""
     import sculpt as X
@@ -90,7 +102,7 @@ def land(done, w, say, style, pairs, wishes):
     none = np.full(w.shape, -1e3, np.float32)
     brooks = lines if keep else B.worth(w, lines, sites)
     before = h.copy()
-    streams, h, faces, streamside = B.rivers(w, brooks, h, none, sea, sites)
+    streams, h, faces, streamside = B.rivers(w, brooks, h, none, sea, sites, fords(p, w, keep))
     h = np.where(water, before, h)
     ends(w, streams, standing, q['lakes'])
     for i, r in enumerate(streams):

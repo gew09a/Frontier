@@ -82,7 +82,7 @@ def shape(w, q):
         # Rubbed smooth on the side the ice came from: there one walks up. On the other it has been plucked away in steps.
         ramp = q['high'] * np.clip((t + 1) / 1.5, 0, 1)
         steps = 1 - 0.34 * smooth(0.02, 0.10, fbm(X, Z, SEED + 803, 30, 2)) * smooth(0.45, 0.6, t)
-        up = np.minimum(ramp * steps * (1 - 0.18 * v * v), 2.7 * np.maximum(s, 0))
+        up = np.minimum(ramp * steps * (1 - 0.18 * v * v), 3.2 * np.maximum(s, 0))
         return win, (-0.9 if q['kind'] == 'dell' else 1.0) * up, s
     if q['kind'] in ('kopje', 'serac'):
         ice = q['kind'] == 'serac'
@@ -167,14 +167,21 @@ def gentle(h, grade):
 def crisp(w, h, hold, grade=0.46):
     """Ground that is neither to be walked on nor a wall becomes one or the other, there where it lies: the foot rises gently, the top falls
     gently, and between them it breaks off. Every wall has gaps, low ones many and high ones few, and there it is a slope one can walk."""
+    away = cv2.distanceTransform((~hold).astype(np.uint8), cv2.DIST_L2, 5) * CELL if hold.any() else np.full(w.shape, 1e3, np.float32)
+    # A hillside full of gullies would become a maze of little walls: it is evened out first.
+    gz, gx = np.gradient(blur(h, 20, CELL), CELL)
+    h = h + (blur(h, 17, CELL) - h) * smooth(0.28, 0.5, np.hypot(gx, gz)) * smooth(5, 40, away)
+    # No two slopes alike: a ramp of one steepness everywhere has facets.
+    grade = (grade * np.clip(0.80 + 0.8 * w.noise(152, 85, 3), 0.55, 1.06)).astype(np.float32)
     low, high = gentle(h, grade), -gentle(-h, grade)
     gap = high - low
     t = (h - low) / np.maximum(gap, 0.01)
-    at = np.clip(0.5 + 0.9 * w.noise(150, 46, 3), 0.22, 0.78)
-    wall = low + gap * smooth(at - 0.09, at + 0.09, t)
+    at = np.clip(0.5 + 0.9 * w.noise(150, 64, 3), 0.24, 0.76)
+    wall = low + gap * smooth(at - 0.07, at + 0.07, t)
     ramp = 0.5 * (low + high)
     if hold.any():
         ramp = np.clip(ramp, -gentle(np.where(hold, -h, 1e4), grade), gentle(np.where(hold, h, 1e4), grade))
-    stands = smooth(2.4, 5.2, gap) * smooth(-0.05, 0.05, w.noise(151, 190, 3) + 0.0 + 0.24 * smooth(5, 34, gap))
+    stands = smooth(3.8, 5.4, blur(gap, 7, CELL)) * smooth(-0.03, 0.03, w.noise(151, 190, 3) + 0.24 * smooth(5, 34, gap))
+    ramp = ramp + (blur(ramp, 9, CELL) - ramp) * smooth(8, 30, away)
     out = ramp + (wall - ramp) * stands
     return np.where(hold, h, out).astype(np.float32), low, gap * stands
