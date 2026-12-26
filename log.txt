@@ -1,94 +1,40 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
-stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
-0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
-1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
-1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
-5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
-5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
-25 idle, intensity 1      defeat on day 6, lowest -100, end -100
-25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
-0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
-1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
-1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
-5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
-25 idle, intensity 2      defeat on day 6, lowest -100, end -100
-25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
-0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
-1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
-1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
-5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
-5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
-25 idle, intensity 3      defeat on day 6, lowest -100, end -100
-25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
-
- ✓ packages/server/test/sieges.test.ts (14 tests) 428ms
- ✓ packages/client/test/outfits.test.ts (201 tests) 4143ms
-   ✓ every look there is (163)
-     ✓ comes in all of its colours 598ms
-     ✓ is seen from behind: the families of one armour class differ in outline, not only in colour 324ms
-   ✓ an outfit (5)
-     ✓ is one mesh, and has less to draw from afar 367ms
- ✓ packages/server/test/party.test.ts (17 tests) 1101ms
-   ✓ private copies (10)
-     ✓ leave nothing behind 539ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 105ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 9365ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 3902ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 906ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 367ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 4001ms
- ✓ packages/shared/test/walls.test.ts (12 tests) 2372ms
-   ✓ ground one may walk on (2)
-     ✓ on the ground of Briarvale too, wherever nothing near is a wall 1766ms
- ✓ packages/client/test/route.test.ts (11 tests) 5578ms
-   ✓ Briarvale (2)
-     ✓ brings somebody from Goldmeadow through the gate of Larkwell to whoever waits there, and up into the castle 1443ms
-   ✓ the Aldermark (7)
-     ✓ sends nobody of level fourteen or fifteen from the Ringed Acre through the Listening Stones 584ms
-     ✓ knows a way from every hub to every place of its country within a kilometre, and only where there is water, fire or a chasm in between is it much longer than the straight line 2738ms
-     ✓ brings somebody with real feet into a town by its gate and between its houses 522ms
- ✓ packages/shared/test/caves.test.ts (8 tests) 395ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1358ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1335ms
- ✓ packages/server/test/bank.test.ts (6 tests) 150ms
- ✓ packages/client/test/far-towns.test.ts (4 tests) 2186ms
-   ✓ towns seen from afar (4)
-     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 694ms
-     ✓ end up the same whether one has come from afar or was there from the start 741ms
- ✓ packages/client/test/steering.test.ts (15 tests) 7ms
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
-millbrook, -50: first blood in the street after 19 s
-
-stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
-stonewake, -80: first blood in the street after 26 s
-
- ✓ packages/server/test/refuge.test.ts (5 tests) 1453ms
-   ✓ the safe ground of a besieged town (4)
-     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 725ms
-     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 606ms
- ✓ packages/server/test/firstSteps.test.ts (4 tests) 3509ms
-   ✓ the first five minutes of a warrior (1)
-     ✓ bring a free lesson, somebody to try it on who does not hit back, a weapon and level 2 2858ms
-   ✓ Pip (1)
-     ✓ runs along to the gate and no further, and is there when one comes back 422ms
- ✓ packages/server/test/login.test.ts (6 tests) 9ms
- ✓ packages/server/test/warDefs.test.ts (6 tests) 734ms
-   ✓ the holds of the Host (6)
-     ✓ have names of their own, that belong to nobody else and to no other place 405ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 9ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 4ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 4ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 34ms
- ✓ packages/client/test/chat-log.test.ts (1 test) 2ms
-
- Test Files  21 passed (21)
-      Tests  395 passed (395)
-   Start at  22:47:03
-   Duration  49.64s (tests 68%, import 20%, transform 12%)
-
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.99s
+[build] the server: 6.8 MB in packages/server/dist
+  ok  somebody plays in a browser
+  ok  same client: the new server answers "waiting" while the old one plays
+  ok  the one on foot has just earned something
+  ok  same client: the old one ends by itself, with everything saved
+      the world was away for 0.8 s: the old one ended after 0.2 s
+  ok  same client: the player reads "The world is being renewed, back in a moment"
+  ok  same client: nobody took anything away from anybody
+  ok  the browser is back in the same world, without a new page and without a login
+  ok  the other one has what it earned in the last moment
+  ok  and stands where it was in the last picture from the old server
+      port 8963 has ended with 1, so the platform starts it again
+      port 8963 has ended with 1, so the platform starts it again
+      port 8963 has ended with 1, so the platform starts it again
+  ok  a version whose migration fails is never well, and says what is wrong
+  ok  nothing of it is in the database
+  ok  and nobody has noticed: the same server, the same connections
+  ok  the page says which client it is
+  ok  newer client: the new server answers "waiting" while the old one plays
+  ok  newer client: the old one ends by itself, with everything saved
+      the world was away for 1.1 s: the old one ended after 0.2 s
+  ok  newer client: the player reads "The world is being renewed, back in a moment"
+  ok  newer client: nobody took anything away from anybody
+  ok  the migration is there, and what was there before is as well
+  ok  the browser has fetched the newer client, once, and is back by itself
+  ok  where it was
+      port 8965 has ended with 1, so the platform starts it again
+      port 8965 has ended with 1, so the platform starts it again
+      port 8965 has ended with 1, so the platform starts it again
+  ok  a version from before the migration refuses to start, and disturbs nobody
+      killed; the world was away for 15.1 s (22.4 s with the start)
+  ok  after a crash the next one has the world within half a minute
+  ok  the browser comes back by itself after a crash too
+  ok  and where an old page keeps coming, it is fetched once and not for ever
+  ok  the page has no complaints
+  ok  and the last one stops cleanly
+Renewal: 26 checks passed
