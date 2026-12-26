@@ -7,7 +7,7 @@ import { slab } from '../kit/biomes/rocks.ts';
 import { part, propGeometrySliced, type Prop } from '../kit/prop.ts';
 import type { Item } from '../frontier/batch.ts';
 import { noise2, smoothstep } from '../noise.ts';
-import { flowOf, shoresOf, type Flow } from './flows.ts';
+import { flowOf, haste, shoresOf, type Flow } from './flows.ts';
 
 import { landUniforms } from './ground.ts';
 import { GROUND_GLSL, groundUniforms } from './groundPictures.ts';
@@ -110,7 +110,16 @@ function rowsOf(f: Flow, land: Pick<Land, 'height' | 'water'>): { rows: Row[]; l
     let l = r.left, w = r.right; if (near < 5) for (let k = -5; k <= 5; k++) { const o = was[i + k]; if (o) { l = Math.min(l, o[0]); w = Math.min(w, o[1]); } }
     const slim = near < 3 ? 0.6 : near < 9 ? 0.6 + 0.05 * (near - 2) : 1; r.left = Math.max(1.3, l * slim); r.right = Math.max(1.3, w * slim);
   });
-  for (let i = 0; i < out.length; i++) { const a = out[Math.max(0, i - 1)]!, b = out[Math.min(out.length - 1, i + 1)]!; out[i]!.fall = Math.max(0, a.y - b.y) / (Math.hypot(b.x - a.x, b.z - a.z) || 1); }
+  // Rows no farther apart on the rock than a man is wide, also where it drops sheer between two of them; and the pattern measured along the rock, or it would be drawn out into pleats there.
+  const lies = (r: Row): number => (r.cling ? land.height(r.x, r.z) + 1.15 : r.y);
+  for (let i = 0; i < out.length - 1; i++) {
+    const a = out[i]!, b = out[i + 1]!, n = a.cling || b.cling ? Math.min(12, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z, lies(a) - lies(b)) / 1.3)) : 1, more: Row[] = [];
+    for (let k = 1; k < n; k++) { const t = k / n, on = (q: 'x' | 'z' | 'dx' | 'dz' | 'y' | 'left' | 'right' | 'run' | 'at' | 'to' | 'crust'): number => a[q] + (b[q] - a[q]) * t; more.push({ x: on('x'), z: on('z'), dx: on('dx'), dz: on('dz'), y: on('y'), left: on('left'), right: on('right'), run: 0, at: on('at'), to: on('to'), crust: on('crust'), fall: 0, loose: 0, cling: true }); }
+    out.splice(i + 1, 0, ...more); if (i < lip) lip += more.length; i += more.length;
+  }
+  const high = out.map(lies);
+  for (let i = 0; i < out.length; i++) { const h = Math.max(0, i - 1), j = Math.min(out.length - 1, i + 1), a = out[h]!, b = out[j]!; out[i]!.fall = Math.max(0, high[h]! - high[j]!) / (Math.hypot(b.x - a.x, b.z - a.z) || 1); }
+  for (let i = 1; i < out.length; i++) { const a = out[i - 1]!, b = out[i]!; b.run = a.run + Math.hypot(b.x - a.x, b.z - a.z, high[i]! - high[i - 1]!) / haste((a.fall + b.fall) / 2); }
   // Both ends go into something: back into the rock it comes from, on over the shore it has made.
   const a = out[0]!, b = out[out.length - 1]!, w = (b.left + b.right) / 2;
   if (f.line.head !== 'fork') { out.unshift({ ...a, x: a.x - a.dx * 4, z: a.z - a.dz * 4, y: a.y - (lake === null ? 1.6 : 0.5), run: a.run - 4, at: -4, to: a.to + 4 }); lip++; }

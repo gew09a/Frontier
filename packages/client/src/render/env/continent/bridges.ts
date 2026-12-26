@@ -37,7 +37,7 @@ export function bridgeProp(length: number, half: number, road: number, deep: num
       // Breakwaters up- and downstream of every pier.
       if (i > 0) ring.push(xf(block(1.7, deep - 1.6, 1.7, { bev: 0.12, tx: 0.8, tz: 0.8 }), { p: [side * (half + 0.15), -deep, z - span / 2], r: [0, Math.PI / 4, 0] }));
     }
-    top.push(xf(block(half - road + 0.5, 0.34, length + 0.6, { bev: 0.04, y0: -0.31 }), { p: [side * ((half + road) / 2 + 0.05), 0, 0] }), xf(block(0.5, 0.24, length + 0.8, { bev: 0.05, y0: 0 }), { p: [side * (half - 0.1), 0.92, 0] }));
+    top.push(xf(block(half - road + 0.5, 0.34, length - 2.8, { bev: 0.1, y0: -0.31 }), { p: [side * ((half + road) / 2 + 0.05), 0, 0] }), xf(block(0.5, 0.24, length + 0.8, { bev: 0.05, y0: 0 }), { p: [side * (half - 0.1), 0.92, 0] }));
     for (let k = 0, m = Math.round(length / 1.5); k < m; k++) top.push(xf(block(0.36, 0.92, length / m - 0.04, { bev: 0.03 }), { p: [side * (half - 0.1), 0, ((k + 0.5) / m - 0.5) * length] }));
     // Posts where the bridge begins and ends.
     for (const e of [-1, 1]) top.push(xf(block(0.9, 1.6, 0.9, { bev: 0.07, tx: 0.88, tz: 0.88 }), { p: [side * (half - 0.05), -0.3, (e * length) / 2] }), xf(block(1.1, 0.26, 1.1, { bev: 0.08, tx: 0.6, tz: 0.6 }), { p: [side * (half - 0.05), 1.28, (e * length) / 2] }));
