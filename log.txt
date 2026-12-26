@@ -1,3 +1,3 @@
-mage: level 40 after 30 min, 1 deaths, 35 kills, 5 quests, 59208 coins; xp discovery 11895, quest 23850, kill 17402
-mage: level 40 after 30 min, 0 deaths, 51 kills, 4 quests, 55955 coins; xp discovery 10690, quest 18375, kill 19346
-mage: level 40 after 30 min, 1 deaths, 45 kills, 4 quests, 55679 coins; xp discovery 10690, quest 18375, kill 17928
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+vein2 {"calls":357,"triangles":309300,"programs":15,"geometries":14}
+veinb2 {"calls":288,"triangles":35808,"programs":9,"geometries":10}
