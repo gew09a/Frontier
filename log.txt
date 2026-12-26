@@ -1,0 +1,115 @@
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/admin-logic.test.ts (25 tests) 31ms
+ ✓ packages/server/test/caves.test.ts (10 tests) 12132ms
+   ✓ the Underfold (7)
+     ✓ can be walked with the keys from the grass to the heart and out again, by the long way and by the crawl 3191ms
+     ✓ has everybody in it who should be there, on the floor, and nobody else, before one is inside 539ms
+     ✓ lets a fight go through its mouth: they come out after one, and go home again 741ms
+     ✓ shows those on one side to those on the other, both ways, and to nobody through the hill 468ms
+     ✓ leads everybody out: from every place in it there is a way to the mouth, and through the crawl as well 405ms
+     ✓ gives back whoever dies in it, and whoever comes back finds himself where he was, or before the mouth if there is rock now 648ms
+     ✓ holds a dozen who run in on each other's heels: nobody is held up, not by one who stands in the crawl either, and nobody is lost to the others 1075ms
+   ✓ its two quests (3)
+     ✓ can be told from the notes to the scythe by a warrior 3212ms
+     ✓ can be told from the notes to the scythe by a mage 802ms
+     ✓ can be told from the notes to the scythe by a ranger 801ms
+ ✓ packages/server/test/open.test.ts (52 tests) 43302ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 1536ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 565ms
+   ✓ the open country of elderwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 355ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 604ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 607ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 466ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 519ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 519ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 520ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 545ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 497ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 541ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 575ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 606ms
+   ✓ the open country of wyrmspine (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 399ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 554ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1775ms
+     ✓ put nobody into a wall, a rock or a house 3289ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 3252ms
+     ✓ leave the places of a much weaker neighbour in peace 20026ms
+     ✓ let newcomers into skerrow: nobody strong and nobody in wait along the way in 372ms
+     ✓ let newcomers into highmarch: nobody strong and nobody in wait along the way in 340ms
+     ✓ let newcomers into amberveldt: nobody strong and nobody in wait along the way in 415ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 440ms
+     ✓ let newcomers into cinderlands: nobody strong and nobody in wait along the way in 391ms
+ ✓ packages/shared/test/nodes.test.ts (27 tests) 197ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 56ms
+ ✓ packages/client/test/monsters.test.ts (103 tests) 5884ms
+   ✓ the bestiary (80)
+     ✓ stays inside the triangle budget and says its true size 2430ms
+   ✓ voices (2)
+     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 2120ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 30033ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 9593ms
+     ✓ one address cannot take all places, nor sit on many without joining 12892ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1185ms
+     ✓ so is an enemy, and another one takes its place 1105ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5255ms
+ ✓ packages/server/test/gates.test.ts (6 tests) 43205ms
+   ✓ the ways to a town (6)
+     ✓ reach every gate of the realm that one can get to 528ms
+     ✓ cross no water in a town that is too deep for a cart, except over boards 8088ms
+     ✓ lead away from the gates of what people found, too, over ground one can walk 33435ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 2470ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 623ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1811ms
+ ✓ packages/client/test/card-pool.test.ts (3 tests) 79ms
+ ✓ packages/shared/test/vale-villages.test.ts (6 tests) 386ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 4250ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 1353ms
+     ✓ come out the same when they are worked out a second time 1327ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 585ms
+ ✓ packages/client/test/crowd.test.ts (4 tests) 14ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 8ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 10242ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 6559ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 2706ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2201ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2102ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 711ms
+   ✓ how far things are seen (5)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 703ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 101ms
+ ✓ packages/client/test/standing.test.ts (3 tests) 8ms
+ ✓ packages/shared/test/exact.test.ts (2 tests) 1374ms
+   ✓ sines of our own (2)
+     ✓ are sines: as good as the ones of the language, to the last digits 1370ms
+
+ Test Files  20 passed (20)
+      Tests  283 passed (283)
+   Start at  15:59:34
+   Duration  184.50s (tests 86%, import 8%, transform 6%)
+
