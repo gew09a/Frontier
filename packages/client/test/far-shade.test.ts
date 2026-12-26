@@ -14,15 +14,19 @@ const setup = () => {
   const stand = (x: number, y: number, z: number): void => { sun.target.position.set(x, y, z); sun.position.copy(sun.target.position).addScaledVector(dir, 100); };
   /** One picture: how many pieces were drawn in it. */
   const picture = (dt = 1 / 60, on = true): number => { shade.update(sun, on, dt); let n = 0; for (const l of lamps) if (l.shadow.needsUpdate) { n += l.shadow.now.length; l.shadow.needsUpdate = false; } return n; };
+  /** Until all of it is there. */
+  const arrive = (): number => { let n = 0; for (let i = 0; i < 8; i++) n += picture(); return n; };
   stand(0, 0, 0);
-  return { shade, sun, lamps, dir, stand, picture };
+  return { shade, sun, lamps, dir, stand, picture, arrive };
 };
 const into = (m: THREE.Matrix4, x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z).applyMatrix4(m);
 
 describe('shadows into the distance', () => {
-  it('are drawn as a whole on arrival, and then never more than one piece in a picture', () => {
+  it('never take more than one piece in a picture, on arrival neither, and are seen when all of them are there', () => {
     const s = setup();
-    expect(s.picture()).toBe(8);
+    for (let i = 0; i < 7; i++) { expect(s.picture()).toBe(1); expect(farField.of.value.y).toBe(0); }
+    expect(s.picture()).toBe(1); expect(farField.of.value.y).toBeGreaterThan(0); expect(farField.of.value.y).toBeLessThan(0.1); expect(midField.of.value.y).toBe(farField.of.value.y);
+    for (let i = 0; i < 30; i++) expect(s.picture()).toBeLessThan(2); expect(farField.of.value.y).toBeCloseTo(0.8);
     let most = 0, all = 0;
     // Half a minute on a horse, eleven metres a second.
     for (let i = 0; i < 1800; i++) { s.stand(i * 11 / 60, 0, 0); const n = s.picture(); most = Math.max(most, n); all += n; }
@@ -33,7 +37,7 @@ describe('shadows into the distance', () => {
     expect(rest).toBeLessThan(90);
   });
   it('hold the player in their middle and reach as far as they fade, whichever half holds', () => {
-    const s = setup();
+    const s = setup(); s.arrive();
     for (let i = 0; i < 2400; i++) {
       const x = i * 0.2, z = Math.sin(i / 50) * 30; s.stand(x, 5, z); s.picture();
       for (const [f, end] of [[midField, MID_END_M], [farField, FAR_END_M]] as const) {
@@ -44,13 +48,13 @@ describe('shadows into the distance', () => {
     }
   });
   it('do not crawl: as long as the sun stands, a point on the ground keeps its place between the points of the map', () => {
-    const s = setup(); s.picture();
+    const s = setup(); s.arrive();
     const place = (): THREE.Vector2 => { const m = farField.at.value[farField.of.value.x < 0.5 ? 0 : 1]!, q = into(m, 3, 0, 4); return new THREE.Vector2((q.x * 512) % 1, (q.y * 512) % 1); };
     const first = place();
     for (let k = 1; k < 5; k++) { for (let i = 0; i < 90; i++) { s.stand(k * 23, 0, k * 9); s.picture(); } const now = place(); for (const d of [now.x - first.x, now.y - first.y]) expect(Math.min(Math.abs(d), 1 - Math.abs(d))).toBeLessThan(0.01); }
   });
   it('draws each piece where the whole expects it', () => {
-    const s = setup(); s.picture();
+    const s = setup(); s.arrive();
     for (const [l, f] of [[s.lamps[0]!, midField], [s.lamps[1]!, farField]] as const) l.shadow.cameras.forEach((c, i) => {
       const half = f.of.value.x < 0.5 ? 0 : 1, p = new THREE.Vector3(20 * (i + 1), 2, -13 * i), whole = p.clone().applyMatrix4(f.at.value[half]!), own = p.clone().applyMatrix4(c.matrixWorldInverse).applyMatrix4(c.projectionMatrix), v = l.shadow.viewports[i]!;
       // Its place on the map by way of the piece, and by way of the matrix the shaders have.
@@ -58,10 +62,12 @@ describe('shadows into the distance', () => {
       expect(l.shadow.frustums[i]!.containsPoint(p)).toBe(Math.abs(own.x) <= 1 && Math.abs(own.y) <= 1 && Math.abs(own.z) <= 1);
     });
   });
-  it('is off at once and back at once', () => {
-    const s = setup(); s.picture(); expect(farField.of.value.y).toBeCloseTo(0.8);
+  it('is off at once, and back as soon as it is drawn', () => {
+    const s = setup(), wait = (): void => { s.arrive(); for (let i = 0; i < 25; i++) s.picture(); }; wait(); expect(farField.of.value.y).toBeCloseTo(0.8);
     expect(s.picture(1 / 60, false)).toBe(0); expect(farField.of.value.y).toBe(0); expect(s.lamps.every((l) => !l.visible)).toBe(true);
-    expect(s.picture()).toBe(8); expect(farField.of.value.y).toBeCloseTo(0.8);
+    expect(s.picture()).toBe(1); expect(farField.of.value.y).toBe(0); s.shade.forget(); wait(); expect(farField.of.value.y).toBeCloseTo(0.8);
+    // Somebody has been put down elsewhere: nobody sees the shadows of the place he has left.
+    s.stand(900, 0, 0); s.picture(); expect(farField.of.value.y).toBe(0); wait(); expect(farField.of.value.y).toBeCloseTo(0.8);
     s.shade.dispose(); expect(farField.map.value).toBeNull();
   });
   it('do not come and go for ever on a card that has just room enough without them', () => {

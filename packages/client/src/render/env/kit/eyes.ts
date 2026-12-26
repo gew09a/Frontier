@@ -21,20 +21,25 @@ export function peep(w: number, h: number, p: V3, yaw: number, d: Detail, dark =
 }
 
 interface Hit { far: number; flat: boolean }
-/** The first thing one meets coming from outside along `n`: how far out it is, and whether it is an upright wall. */
+/**
+ * The first thing one meets coming from outside along `n`: how far out it is, and whether it is an upright wall. One house asks this up to two
+ * hundred times of ten thousand triangles, so whatever lies beside the look or above or below it goes before anything is worked out, and no lists are made.
+ */
 function look(prop: Prop, n: V3, u: number, y: number): Hit | null {
-  const o: V3 = [n[0] * 40 + n[2] * u, y, n[2] * 40 - n[0] * u]; let best: Hit | null = null;
-  for (const { poly } of prop) for (let i = 0; i < poly.f.length; i += 3) {
-    const at = (k: number): V3 => { const j = poly.f[i + k]! * 3; return [poly.p[j]!, poly.p[j + 1]!, poly.p[j + 2]!]; }, a = at(0), b = at(1), c = at(2);
-    if (Math.min(a[1], b[1], c[1]) > y || Math.max(a[1], b[1], c[1]) < y) continue;
-    const e: V3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], f: V3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], d: V3 = [-n[0], 0, -n[2]], h: V3 = [d[1] * f[2] - d[2] * f[1], d[2] * f[0] - d[0] * f[2], d[0] * f[1] - d[1] * f[0]], det = e[0] * h[0] + e[1] * h[1] + e[2] * h[2];
+  const nx = n[0], nz = n[2], ox = nx * 40 + nz * u, oz = nz * 40 - nx * u, dx = -nx, dz = -nz, lo = u - 1e-6, hi = u + 1e-6; let far = -Infinity, flat = false, met = false;
+  for (const { poly: { p, f } } of prop) for (let i = 0; i < f.length; i += 3) {
+    const a = f[i]! * 3, b = f[i + 1]! * 3, c = f[i + 2]! * 3, ay = p[a + 1]!, by = p[b + 1]!, cy = p[c + 1]!;
+    if ((ay > y && by > y && cy > y) || (ay < y && by < y && cy < y)) continue;
+    const ax = p[a]!, az = p[a + 2]!, bx = p[b]!, bz = p[b + 2]!, cx = p[c]!, cz = p[c + 2]!, ua = ax * nz - az * nx, ub = bx * nz - bz * nx, uc = cx * nz - cz * nx;
+    if ((ua > hi && ub > hi && uc > hi) || (ua < lo && ub < lo && uc < lo)) continue;
+    const ex = bx - ax, ey = by - ay, ez = bz - az, fx = cx - ax, fy = cy - ay, fz = cz - az, hx = -dz * fy, hy = dz * fx - dx * fz, hz = dx * fy, det = ex * hx + ey * hy + ez * hz;
     if (Math.abs(det) < 1e-7) continue;
-    const s: V3 = [o[0] - a[0], o[1] - a[1], o[2] - a[2]], p = (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]) / det; if (p < 0 || p > 1) continue;
-    const q: V3 = [s[1] * e[2] - s[2] * e[1], s[2] * e[0] - s[0] * e[2], s[0] * e[1] - s[1] * e[0]], w = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) / det; if (w < 0 || p + w > 1) continue;
-    const far = 40 - (f[0] * q[0] + f[1] * q[1] + f[2] * q[2]) / det; if (best && far <= best.far) continue;
-    const m: V3 = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...m) || 1; best = { far, flat: Math.abs((m[0] * n[0] + m[2] * n[2]) / l) > 0.97 };
+    const sx = ox - ax, sy = y - ay, sz = oz - az, v = (sx * hx + sy * hy + sz * hz) / det; if (v < 0 || v > 1) continue;
+    const qx = sy * ez - sz * ey, qy = sz * ex - sx * ez, qz = sx * ey - sy * ex, w = (dx * qx + dz * qz) / det; if (w < 0 || v + w > 1) continue;
+    const out = 40 - (fx * qx + fy * qy + fz * qz) / det; if (met && out <= far) continue;
+    const mx = ey * fz - ez * fy, my = ez * fx - ex * fz, mz = ex * fy - ey * fx, l = Math.sqrt(mx * mx + my * my + mz * mz) || 1; far = out; met = true; flat = Math.abs((mx * nx + mz * nz) / l) > 0.97;
   }
-  return best;
+  return met ? { far, flat } : null;
 }
 
 /** The windows a house still wants, seen from the right, from behind and from the left. */

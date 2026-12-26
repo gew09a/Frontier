@@ -66,7 +66,7 @@ float farShade( const in vec3 near, const in vec3 normal ) {
   return 1.0 - k * ( 1.0 - s );
 }
 /** Where no shadow reaches any more: only there anything painted may stand in for one. */
-float pastFar( const in float d ) { return uFarOf.y > 0.0 ? smoothstep( ${(FAR_END_M * 0.76).toFixed(1)}, ${FAR_END_M.toFixed(1)}, d ) : 1.0; }
+float pastFar( const in float d ) { return 1.0 - min( uFarOf.y * 1.2, 1.0 ) * ( 1.0 - smoothstep( ${(FAR_END_M * 0.76).toFixed(1)}, ${FAR_END_M.toFixed(1)}, d ) ); }
 #else
 #define nearShade getShadow
 float pastFar( const in float d ) { return 1.0; }
@@ -84,4 +84,8 @@ export const withFar = (lights: string): string => {
 export const FAR_LAYER = 1;
 export const throwsFar = <T extends THREE.Object3D>(o: T): T => { o.layers.enable(FAR_LAYER); return o; };
 /** The land and the pictures of trees throw one only in rich light. Without, they cost what they always did, nothing. */
-export const throwsRich = <T extends THREE.Object3D>(o: T): T => Object.defineProperty(throwsFar(o), 'castShadow', { get: () => farField.of.value.y > 0, set: () => {}, configurable: true });
+export const throwsRich = <T extends THREE.Object3D>(o: T): T => Object.defineProperty(throwsFar(o), 'castShadow', { get: () => farShadows.on, set: () => {}, configurable: true });
+/** Whether they are drawn at all, from the first piece on; seen they are only when all pieces are there. */
+export const farShadows = { on: false };
+/** Whoever looks from the sun for one of the further fields: nothing lower than this, metres, throws a shadow in it. Nobody misses the shadow of a bench at a hundred metres, and every kind of thing costs a call. */
+export type FarSight = THREE.Frustum & { least?: number };

@@ -1,5 +1,5 @@
 import { atan2, cos, hypot, sin } from '../exact.ts';
-import { contHeight, waterAt } from '../continent/index.ts';
+import { contHeight, contRoadDistance, waterAt } from '../continent/index.ts';
 import { PLACE_SPAN } from '../continent/places.ts';
 import type { Structure } from '../frontier/layout.ts';
 import type { Spot } from './ground.ts';
@@ -12,19 +12,23 @@ export interface Span extends Spot { yaw: number; long: number; /** Height of th
 /** Deeper than this nobody drives a cart through it. */
 export const TOO_DEEP = 0.35;
 /** Longer than this nobody builds one. */
-const LONGEST = 46, /** Boards above the water, metres, and how far they reach on to the bank. */ OVER = 0.45, BANK = 1.6, /** The end slopes down to the ground: metres out, and metres down per metre. */ RAMP = 2.2, FALL = 0.55;
+const LONGEST = 46, /** Boards above the water, metres, and how far they reach on to the bank. */ OVER = 0.45, BANK = 1.6, /** A bridge so near that one goes to it. */ BESIDE = 13, /** And so far from the middle of a road it is over, with what leads up to it. */ OFF_ROAD = 5, /** The end slopes down to the ground: metres out, and metres down per metre. */ RAMP = 2.2, FALL = 0.55;
 const { long: PIECE, wide: WIDE } = PLACE_SPAN.long_pier;
 const deep = (p: Spot): number => waterAt(p.x, p.z)?.depth ?? 0;
+/** Dry; or beside a road that goes through the same brook, if feet get through here. Boards laid on across the road would be a wall to everybody on it. */
+const ashore = (p: Spot): boolean => deep(p) < 0.05 || (deep(p) <= TOO_DEEP && contRoadDistance(p.x, p.z) < OFF_ROAD);
 
-/** The same track with a bridge wherever it needs one; null where the water is too wide. */
-export function bridged(lane: readonly Spot[]): { lane: Spot[]; spans: Span[] } | null {
+/** The same track with a bridge wherever it needs one; null where the water is too wide. `have`: bridges there are already. Nobody builds a second one a stone's throw beside the first, he goes over that. */
+export function bridged(lane: readonly Spot[], have: readonly Span[] = []): { lane: Spot[]; spans: Span[] } | null {
   const out: Spot[] = [], spans: Span[] = [];
   for (let i = 0; i < lane.length; i++) {
     if (deep(lane[i]!) <= TOO_DEEP) { out.push(lane[i]!); continue; }
-    let k = i; while (k < lane.length && !(deep(lane[k]!) < 0.05 && deep(lane[Math.min(k + 1, lane.length - 1)]!) < 0.05)) k++;
-    while (out.length > 1 && deep(out.at(-1)!) >= 0.05) out.pop();
+    let k = i; while (k < lane.length && !(ashore(lane[k]!) && (deep(lane[k]!) >= 0.05 || ashore(lane[Math.min(k + 1, lane.length - 1)]!)))) k++;
+    while (out.length > 1 && !ashore(out.at(-1)!)) out.pop();
     const a = out.at(-1), b = lane[k]; if (!a || !b) return null;
     const l = hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / l, uz = (b.z - a.z) / l; if (l > LONGEST) return null;
+    const there = have.find((s) => hypot(s.x - (a.x + b.x) / 2, s.z - (a.z + b.z) / 2) < BESIDE && Math.abs(sin(s.yaw) * ux + cos(s.yaw) * uz) > 0.7);
+    if (there) { const way = sin(there.yaw) * ux + cos(there.yaw) * uz > 0 ? 1 : -1, half = there.long / 2 + RAMP * 0.6; for (let t = -half; t <= half + 0.01; t += half / 3) out.push({ x: r1(there.x + sin(there.yaw) * t * way), z: r1(there.z + cos(there.yaw) * t * way) }); i = k - 1; continue; }
     let level = -Infinity; for (let t = 0; t <= l; t += 1) { const w = waterAt(a.x + ux * t, a.z + uz * t); if (w) level = Math.max(level, w.level); }
     const long = l + 2 * BANK, end = (s: number): number => Math.max(level + OVER, contHeight(a.x + ux * s, a.z + uz * s) + 0.06);
     spans.push({ x: r1((a.x + b.x) / 2), z: r1((a.z + b.z) / 2), yaw: Math.round(atan2(ux, uz) * 1000) / 1000, long: r1(long), from: r1(end(-BANK), 100), to: r1(end(l + BANK), 100) });

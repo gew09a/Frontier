@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import type { FarSight } from '../src/render/materials/sunShade.ts';
 import { QuickBatch } from '../src/render/env/quickBatch.ts';
 import { COMES_S, giveWay, goAway, sight, TURN_S } from '../src/render/env/sight.ts';
 import { NUMBER } from '../src/render/materials/share.ts';
@@ -116,6 +117,13 @@ describe('a batch that knows where its things are', () => {
     Object.assign(viewFocus, { on: true, x: 0, z: 0 }); frame(b); b.setMatrixAt(0, new THREE.Matrix4().makeTranslation(-32, 0, -18)); const { shadow, picture } = frame(b); Object.assign(viewFocus, { on: false });
     const near = SHAPES[1]!.index!.count, plain = SHAPES[0]!.index!.count, far = (id: number): boolean => Math.hypot((id % 10) * 7 - 32, Math.floor(id / 10) * 7 - 18) > 14 + 0.7;
     expect(picture!.every((q) => q[1] === near)).toBe(true); expect(shadow!.length).toBeGreaterThan(30); for (const [, n, id] of shadow!) expect(n, `thing ${id}`).toBe(far(id!) ? plain : near);
+  });
+  it('leaves out what is low for whoever looks from far off, and only for him', () => {
+    const [, b] = pair(12), eye = new THREE.OrthographicCamera(-50, 50, 50, -50, 0, 200); eye.position.set(0, 60, 60); eye.lookAt(0, 0, 0); eye.updateMatrixWorld(); eye.updateProjectionMatrix();
+    // Three metres high, 1.4 and 5; and the lowest once more, four times as large.
+    for (let i = 0; i < 4; i++) { b.addInstance(i % 3); b.setMatrixAt(i, new THREE.Matrix4().makeScale(1, i === 3 ? 0.5 : 1, 1).setPosition(i * 4, 0, 0)); } const big = b.addInstance(1); b.setMatrixAt(big, new THREE.Matrix4().makeScale(4, 4, 4).setPosition(-9, 0, 0));
+    const from = (least?: number): number => { const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse)) as FarSight; if (least !== undefined) f.least = least; b.intersectsFrustum(f); b.onBeforeShadow(card, null, null, eye); return (b as unknown as { _multiDrawCount: number })._multiDrawCount; };
+    expect(from()).toBe(5); expect(from(2.4)).toBe(3); expect(from(4.5)).toBe(2); expect(from(9)).toBe(0);
   });
   it('does not take a very broad thing for a near one', () => {
     const [, b] = pair(2); for (const [i, x] of [-17, 24].entries()) { b.addInstance(1); b.setMatrixAt(i, new THREE.Matrix4().makeScale(20, 20, 20).setPosition(x, 0, 0)); } b.rougher.set(1, 0);

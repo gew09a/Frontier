@@ -141,7 +141,7 @@ export function valeScene({ q, scene, camera, renderer }: EnvModeContext): void 
     const { calls, triangles } = renderer.info.render;
     // The picture itself with everything that comes after the scene.
     (window as unknown as { __draw?: () => void }).__draw?.();
-    return { calls, triangles, ...extra };
+    return { calls, triangles, pieces: JSON.stringify((window as { __cost?: { pieces: [number, number][] } }).__cost?.pieces ?? []), ...extra };
   };
   Object.assign(window, { __extra: look(q), __again: again });
 }
