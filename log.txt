@@ -1,5 +1,18 @@
-{"kind":"pack","name":"ossuary_2","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":24,"fell":0.04,"secs":20.29375,"low":
-{"kind":"pack","name":"wheel_guard","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":27.722,"low":0.7
-{"kind":"pack","name":"rest_walk","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":23.131999999999998
-{"kind":"pack","name":"rest_west","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":20.951999999999998
-{"kind":"pack","name":"rest_guard","crew":"ranger","skill":"flawless","level":14,"rarity":"uncommon","n":25,"won":25,"fell":0,"secs":28.28799999999999
+  14.7 in
+  90.3 hands0 [false,["warrior 0.0","drowned_novice 1.8","drowned_novice 1.8","drowned_brother 2.5","drowned_novice 11.0","drowned_brother 11.9"]]
+  95.0 picture hands 12,0.0,63 people 0 foes 23
+  95.0 off1 undefined
+ 109.4 tallow0 [true,["warrior 0.0","drowned_brother 2.8","ink_scribe 6.6","vigil_flame 7.7","ink_scribe 7.9","drowned_brother 11.1"]]
+ 113.1 picture tallow 40,5.0,2 people 0 foes 32
+ 113.1 off2 undefined
+ 209.7 corked0 [false,["warrior 0.0","cloister_lurker 1.2","cloister_lurker 1.3","cloister_lurker 1.4","cellarer 3.0","fixture_chest 11.9"]]
+ 213.5 picture corked 96,-5.0,42 people 0 foes 20
+ 213.5 off3 undefined
+ 214.2 | [server] Una left
+
+total 2196
+drwxr-xr-x 2 runner runner   4096 Dec 26 00:47 .
+drwxr-xr-x 3 runner runner   4096 Dec 26 00:43 ..
+-rw-r--r-- 1 runner runner 655121 Dec 26 00:47 corked.png
+-rw-r--r-- 1 runner runner 810366 Dec 26 00:45 hands.png
+-rw-r--r-- 1 runner runner 772837 Dec 26 00:45 tallow.png
