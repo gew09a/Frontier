@@ -1328,10 +1328,10 @@ function createFields(sites) {
       }
     }
     if (!best || d > 0.62 + 0.5 * patches(x, z, 130, 31)) return null;
-    const p = u + (patches(x, z, 170, 33) - 0.5) * 46, q = v + (patches(x, z, 190, 34) - 0.5) * 46, row4 = Math.floor(q / ROW), long2 = SHORT + (LONG - SHORT) * roll(row4, best.n, 35), at6 = p + roll(row4, best.n, 36) * long2, col = Math.floor(at6 / long2);
-    const e = q - row4 * ROW, g2 = at6 - col * long2;
+    const p = u + (patches(x, z, 170, 33) - 0.5) * 46, q = v + (patches(x, z, 190, 34) - 0.5) * 46, row5 = Math.floor(q / ROW), long2 = SHORT + (LONG - SHORT) * roll(row5, best.n, 35), at6 = p + roll(row5, best.n, 36) * long2, col = Math.floor(at6 / long2);
+    const e = q - row5 * ROW, g2 = at6 - col * long2;
     out3.edge = Math.min(e, ROW - e, g2, long2 - g2);
-    out3.dice = roll(row4 * 7919 + col, best.n, 37);
+    out3.dice = roll(row5 * 7919 + col, best.n, 37);
     out3.crop = out3.dice < 0.46 ? "grass" : out3.dice < 0.64 ? "hay" : out3.dice < 0.86 ? "corn" : "plough";
     return out3;
   };
@@ -6443,10 +6443,10 @@ function* layWays(o, land2, rng2) {
     const stops = (shift) => (o.most >= 6 ? STOPS_CITY : STOPS).map((d, k) => d + shift + (rng2() - 0.5) * 4 + (k === 0 && mine ? 3 : 0)).filter((d, k) => (o.most >= 6 || o.most >= Math.max(4, k + 4)) && d < reach + 2);
     const sides = [{ ray: a, turn: 1, stops: stops(0) }, { ray: b2, turn: -1, stops: stops(7) }], swing = rng2() * 6.28;
     let before2 = [];
-    for (let row4 = 1; row4 <= (o.most >= 7 ? 4 : o.most >= 6 ? 3 : 1); row4++) {
-      const deep2 = BEHIND(o.most) * row4 + (mine ? 6 : 0);
+    for (let row5 = 1; row5 <= (o.most >= 7 ? 4 : o.most >= 6 ? 3 : 1); row5++) {
+      const deep2 = BEHIND(o.most) * row5 + (mine ? 6 : 0);
       const behind2 = (side, d) => {
-        const p = side.ray.line.on(d), { ux, uz } = side.ray.line.dir(d, 6), w = deep2 + 3.6 * sin(d * 0.07 + swing + row4) + 1.6 * sin(d * 0.17 + swing * 2), q = { x: p.x + uz * side.turn * w, z: p.z - ux * side.turn * w };
+        const p = side.ray.line.on(d), { ux, uz } = side.ray.line.dir(d, 6), w = deep2 + 3.6 * sin(d * 0.07 + swing + row5) + 1.6 * sin(d * 0.17 + swing * 2), q = { x: p.x + uz * side.turn * w, z: p.z - ux * side.turn * w };
         return toMains(q) > w - 3.5 ? q : null;
       };
       const legs = sides.map((side) => {
@@ -6470,12 +6470,12 @@ function* layWays(o, land2, rng2) {
       const whole = new Line(evenly(rounded([...[...la].reverse().map((q) => q.p), ...inner, ...lb.map((q) => q.p)].filter((_, k, l) => k % 2 === 0 || k === l.length - 1), 2), STEP3));
       const rungs = [];
       for (const side of sides) for (const [k, d] of side.stops.entries()) {
-        const since = o.most >= 6 ? Math.max(row4 + 3, d < REACH4[5] - 26 ? 4 : d < REACH4[5] ? 5 : d < REACH4[6] - 4 ? 6 : 7) : Math.max(4, k + 4, row4 + 4 - (row4 === 1 && k === 0 ? 1 : 0));
+        const since = o.most >= 6 ? Math.max(row5 + 3, d < REACH4[5] - 26 ? 4 : d < REACH4[5] ? 5 : d < REACH4[6] - 4 ? 6 : 7) : Math.max(4, k + 4, row5 + 4 - (row5 === 1 && k === 0 ? 1 : 0));
         if (since > o.most) continue;
         for (const off of [0, 5, -5, 10, -9, 15, 20]) {
           const back3 = behind2(side, d + off);
           if (!back3 || far(back3, mid) > reach + 14 || whole.near(back3).d > 6) continue;
-          const end = whole.near(back3), stop = whole.on(end.s), start = row4 === 1 ? side.ray.line.on(d + off) : before2.map((q) => {
+          const end = whole.near(back3), stop = whole.on(end.s), start = row5 === 1 ? side.ray.line.on(d + off) : before2.map((q) => {
             const n2 = q.line.near({ x: back3.x + (rng2() - 0.5) * 18, z: back3.z + (rng2() - 0.5) * 18 });
             return { ...q.line.on(n2.s), d: n2.d };
           }).sort((p, q) => p.d - q.d)[0];
@@ -6491,7 +6491,7 @@ function* layWays(o, land2, rng2) {
         for (let t3 = 2; t3 < whole.length; t3 += 4) {
           const stop = whole.on(t3);
           if (Math.abs(t3 - rungs[0].at) < 28 || far(stop, mid) > reach + 16) continue;
-          const start = (row4 === 1 ? mains.map((m) => m.line) : before2.map((q) => q.line)).map((l) => {
+          const start = (row5 === 1 ? mains.map((m) => m.line) : before2.map((q) => q.line)).map((l) => {
             const n2 = l.near(stop);
             return { ...l.on(n2.s), d: n2.d };
           }).sort((p, q) => p.d - q.d)[0];
@@ -6514,7 +6514,7 @@ function* layWays(o, land2, rng2) {
         if (links[k - 1] || links[k]) net.add("side", q.pts, q.from);
       });
       for (const q of links) if (q) {
-        const street = net.add(row4 === 2 && o.most >= 6 ? "side" : "lane", strayed(land2, q.pts, 1.2, null, 0, rng2), q.from);
+        const street = net.add(row5 === 2 && o.most >= 6 ? "side" : "lane", strayed(land2, q.pts, 1.2, null, 0, rng2), q.from);
         laid3.push({ line: street.line, street });
       }
       if (laid3.length === 0) break;
@@ -6721,10 +6721,10 @@ function setMarket(g2, m, o, wanted, r, streets = []) {
   const n2 = Math.max(STALLS[o.stage], wanted.filter((k) => k === "market").length);
   let stood = 0;
   const long2 = m.hx * 2;
-  for (const row4 of [0, 1, 2]) for (let t3 = 0.24; t3 < 0.98 && stood < n2; t3 += 4.7 / long2) {
+  for (const row5 of [0, 1, 2]) for (let t3 = 0.24; t3 < 0.98 && stood < n2; t3 += 4.7 / long2) {
     const d = deep2(t3);
-    if (d < (row4 === 0 ? 6 : row4 === 1 ? 11 : 12)) continue;
-    const f = row4 === 0 ? 1 - 3.3 / d : row4 === 1 ? 1.4 / d : 0.5, turn2 = row4 === 1 ? Math.PI : 0, before2 = from({ ...at6(t3, f), yaw: yaw + turn2 }, 0, 2.9);
+    if (d < (row5 === 0 ? 6 : row5 === 1 ? 11 : 12)) continue;
+    const f = row5 === 0 ? 1 - 3.3 / d : row5 === 1 ? 1.4 / d : 0.5, turn2 = row5 === 1 ? Math.PI : 0, before2 = from({ ...at6(t3, f), yaw: yaw + turn2 }, 0, 2.9);
     if (!g2.room(before2.x, before2.z, 0.65)) continue;
     const p = put3("market", t3, f, turn2 + (r() - 0.5) * 0.16, { large: true, gap: 0.35 });
     if (!p) continue;
@@ -9347,14 +9347,14 @@ var nookSpots = () => all2().map((w) => ({ id: w.nook.id, x: w.x, z: w.z, r: w.r
 function createHeightfield(bounds, cell, raw) {
   const cols2 = Math.round((bounds.maxX - bounds.minX) / cell) + 1, rows5 = Math.round((bounds.maxZ - bounds.minZ) / cell) + 1;
   let data = null, part = null, done2 = 0;
-  const row4 = () => {
+  const row5 = () => {
     part ??= new Float32Array(cols2 * rows5);
     const z = bounds.minZ + done2 * cell;
     for (let c2 = 0; c2 < cols2; c2++) part[done2 * cols2 + c2] = raw(bounds.minX + c2 * cell, z);
     if (++done2 === rows5) data = part;
   };
   const grid = () => {
-    while (!data) row4();
+    while (!data) row5();
     return { data, cols: cols2, rows: rows5 };
   };
   return {
@@ -9363,7 +9363,7 @@ function createHeightfield(bounds, cell, raw) {
     grid,
     *bake() {
       while (!data) {
-        row4();
+        row5();
         if (done2 % 8 === 0) yield;
       }
     },
@@ -45566,7 +45566,7 @@ var W = -Math.PI / 2;
 var PACKS2 = [
   // The parlour: one blow to step out of, and one of the small ones to finish first.
   { id: "parlour_1", room: "parlour", x: 15, z: 63.4, yaw: W, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 1.8, dz: 1.6 }, { enemy: "drowned_novice", dx: 0.4, dz: -1.8 }, { enemy: "drowned_brother", dx: -0.4, dz: 2.6 }, { enemy: "drowned_brother", dx: 2.6, dz: 0, from: 3 }, { enemy: "drowned_cantor", dx: 3.4, dz: -1, from: 5 }] },
-  { id: "parlour_2", room: "parlour", x: 24, z: 58.2, yaw: W, members: [{ enemy: "drowned_cantor", dx: 1, dz: 0 }, { enemy: "drowned_novice", dx: -1.2, dz: 1.4 }, { enemy: "drowned_brother", dx: -1.4, dz: -1.2 }, { enemy: "drowned_novice", dx: 0.8, dz: 2, from: 3 }, { enemy: "drowned_brother", dx: 0, dz: 0.2, from: 5 }, { enemy: "drowned_novice", dx: 1.4, dz: -1, from: 3 }] },
+  { id: "parlour_2", room: "parlour", x: 24, z: 58.2, yaw: W, members: [{ enemy: "drowned_cantor", dx: 1, dz: 0 }, { enemy: "drowned_novice", dx: -1.2, dz: 1.4 }, { enemy: "drowned_brother", dx: -1.4, dz: -1.2 }, { enemy: "drowned_novice", dx: 0.8, dz: 2, from: 2 }, { enemy: "drowned_brother", dx: 0, dz: 0.2, from: 5 }, { enemy: "drowned_novice", dx: 1.4, dz: -1, from: 3 }] },
   // The cloister: things come out of the water here.
   { id: "walk_south", room: "cloister", x: 32, z: 49, yaw: W, roam: 1.5, members: [{ enemy: "cloister_lurker", dx: 0, dz: 0 }, { enemy: "cloister_lurker", dx: 2, dz: 1.4 }, { enemy: "cloister_lurker", dx: 2.2, dz: -1.4 }, { enemy: "drowned_brother", dx: 3.6, dz: 0, from: 3 }, { enemy: "cloister_lurker", dx: 3.4, dz: 2.4, from: 5 }] },
   { id: "walk_round", room: "cloister", x: 21, z: 40, members: [{ enemy: "drowned_brother", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 0, dz: 0 }, { enemy: "cloister_lurker", dx: 0, dz: 0, from: 5 }, { enemy: "cloister_lurker", dx: 0, dz: 0, from: 3 }], path: [[21, 43], [21, 19], [28, 19]] },
@@ -45577,17 +45577,17 @@ var PACKS2 = [
   { id: "high_table", room: "refectory", x: 66, z: 20, yaw: S, members: [{ enemy: "crypt_warden", dx: 0, dz: 0, level: 11 }, { enemy: "vigil_flame", dx: -3, dz: -0.6 }, { enemy: "vigil_flame", dx: 3, dz: -0.6 }, { enemy: "drowned_brother", dx: -2, dz: 2, from: 3 }, { enemy: "drowned_brother", dx: 2, dz: 2, from: 5 }] },
   { id: "cellar_rats", room: "cellar", x: 91, z: 42, yaw: W, members: [{ enemy: "cloister_lurker", dx: 0, dz: -1.4, level: 12 }, { enemy: "cloister_lurker", dx: 0, dz: 1.4, level: 12 }, { enemy: "cloister_lurker", dx: -1.6, dz: 0, level: 12 }, { enemy: "drowned_brother", dx: 1.8, dz: 0, level: 12, from: 3 }, { enemy: "cloister_lurker", dx: 1.8, dz: 1.9, level: 12, from: 5 }], roam: 2 },
   // One floor up: warnings that stay on one's clothes, and candles that make everything worse.
-  { id: "stair_top", room: "day_stair", x: 50.4, z: -2, yaw: S, members: [{ enemy: "ink_scribe", dx: 0, dz: -1.4 }, { enemy: "drowned_brother", dx: 0, dz: 1.2 }, { enemy: "ink_scribe", dx: 1.8, dz: -0.4 }, { enemy: "drowned_brother", dx: 1.6, dz: 1.4, from: 3 }, { enemy: "vigil_flame", dx: -1.6, dz: -1.6, from: 5 }, { enemy: "drowned_novice", dx: 0, dz: 2.6, from: 3 }] },
-  { id: "copyists", room: "scriptorium", x: 39.6, z: 6.6, yaw: N3, members: [{ enemy: "ink_scribe", dx: -1.6, dz: 0 }, { enemy: "vigil_flame", dx: 1.4, dz: 0.6 }, { enemy: "drowned_novice", dx: 0, dz: -1.8, from: 3 }, { enemy: "ink_scribe", dx: 0.4, dz: 1.8 }, { enemy: "drowned_brother", dx: 2, dz: -1.6 }, { enemy: "drowned_novice", dx: 2.6, dz: 0.4, from: 3 }] },
+  { id: "stair_top", room: "day_stair", x: 50.4, z: -2, yaw: S, members: [{ enemy: "ink_scribe", dx: 0, dz: -1.4 }, { enemy: "drowned_brother", dx: 0, dz: 1.2 }, { enemy: "ink_scribe", dx: 1.8, dz: -0.4 }, { enemy: "drowned_brother", dx: 1.6, dz: 1.4, from: 3 }, { enemy: "vigil_flame", dx: -1.6, dz: -1.6, from: 5 }, { enemy: "drowned_novice", dx: 0, dz: 2.6, from: 2 }] },
+  { id: "copyists", room: "scriptorium", x: 39.6, z: 6.6, yaw: N3, members: [{ enemy: "ink_scribe", dx: -1.6, dz: 0 }, { enemy: "vigil_flame", dx: 1.4, dz: 0.6 }, { enemy: "drowned_novice", dx: 0, dz: -1.8, from: 2 }, { enemy: "ink_scribe", dx: 0.4, dz: 1.8 }, { enemy: "drowned_brother", dx: 2, dz: -1.6 }, { enemy: "drowned_novice", dx: 2.6, dz: 0.4, from: 3 }] },
   { id: "rubricators", room: "scriptorium", x: 26, z: 6.8, yaw: N3, members: [{ enemy: "ink_scribe", dx: -1.2, dz: 0 }, { enemy: "ink_scribe", dx: 1.4, dz: 0.8 }, { enemy: "drowned_brother", dx: 0, dz: -2 }, { enemy: "vigil_flame", dx: 0, dz: 2, from: 4 }, { enemy: "ink_scribe", dx: 2.4, dz: -1, from: 5 }] },
   // The church.
   { id: "rim_east", room: "crossing", x: 13.6, z: -13, yaw: S, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "bell_thrall", dx: 0.6, dz: -2 }, { enemy: "drowned_cantor", dx: -0.6, dz: -3.6, level: 12 }, { enemy: "bell_thrall", dx: 0.4, dz: 1.8, level: 12, from: 3 }, { enemy: "drowned_cantor", dx: 1, dz: -4.4, level: 12, from: 5 }] },
   { id: "rim_south", room: "crossing", x: -8, z: 3.8, yaw: E3, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: -1.8, dz: 0.8, level: 12 }, { enemy: "drowned_novice", dx: -1.8, dz: -0.8, level: 12 }, { enemy: "bell_thrall", dx: -3.4, dz: 0 }, { enemy: "drowned_cantor", dx: -4, dz: 1.4, level: 12, from: 3 }, { enemy: "bell_thrall", dx: -4, dz: -1.4, level: 12, from: 5 }] },
   { id: "choir_guard", room: "choir", x: 0, z: -34, yaw: S, members: [{ enemy: "crypt_warden", dx: 0, dz: 0 }, { enemy: "vigil_flame", dx: -3.6, dz: -2.4, level: 12 }, { enemy: "vigil_flame", dx: 3.6, dz: -2.4, level: 12 }, { enemy: "drowned_cantor", dx: 0, dz: -3.6, level: 12, from: 4 }, { enemy: "drowned_brother", dx: -1.8, dz: -2.6, level: 12, from: 3 }] },
-  { id: "aisle_west", room: "nave", x: -9.4, z: 15.5, yaw: N3, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0.6, dz: 2.4, level: 12 }, { enemy: "bell_thrall", dx: 1.6, dz: 0.4 }, { enemy: "drowned_novice", dx: -0.8, dz: 1.4, level: 12, from: 3 }, { enemy: "bell_thrall", dx: 1.4, dz: -1.6, level: 12, from: 5 }, { enemy: "drowned_brother", dx: 0, dz: -1.8, level: 12, from: 3 }] },
+  { id: "aisle_west", room: "nave", x: -9.4, z: 15.5, yaw: N3, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0.6, dz: 2.4, level: 12 }, { enemy: "bell_thrall", dx: 1.6, dz: 0.4 }, { enemy: "drowned_novice", dx: -0.8, dz: 1.4, level: 12, from: 2 }, { enemy: "bell_thrall", dx: 1.4, dz: -1.6, level: 12, from: 5 }, { enemy: "drowned_brother", dx: 0, dz: -1.8, level: 12, from: 3 }] },
   { id: "aisle_east", room: "nave", x: 9.4, z: 27.9, yaw: N3, members: [{ enemy: "drowned_brother", dx: 0, dz: 0, level: 12 }, { enemy: "drowned_novice", dx: -1.4, dz: 1.4, level: 12 }, { enemy: "drowned_novice", dx: 0.4, dz: 2, level: 12 }, { enemy: "drowned_brother", dx: -1.6, dz: -0.6, level: 12 }, { enemy: "bell_thrall", dx: -0.2, dz: -2, level: 12, from: 3 }, { enemy: "drowned_cantor", dx: 0.4, dz: 3.6, level: 12, from: 5 }] },
   // Under it.
-  { id: "ossuary_1", room: "ossuary", x: -36, z: 14, yaw: E3, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_brother", dx: -1.6, dz: 1.6, level: 12 }, { enemy: "drowned_novice", dx: -1.6, dz: -1.4, level: 12 }, { enemy: "drowned_cantor", dx: -3, dz: 0, level: 12, from: 3 }, { enemy: "bell_thrall", dx: -2.8, dz: -1.8, level: 12, from: 5 }, { enemy: "drowned_brother", dx: -2.8, dz: 1.8, level: 12, from: 3 }] },
+  { id: "ossuary_1", room: "ossuary", x: -36, z: 14, yaw: E3, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_brother", dx: -1.6, dz: 1.6, level: 12 }, { enemy: "drowned_novice", dx: -1.6, dz: -1.4, level: 12 }, { enemy: "drowned_cantor", dx: -3, dz: 0, level: 12, from: 3 }, { enemy: "bell_thrall", dx: -2.8, dz: -1.8, level: 12, from: 5 }, { enemy: "drowned_brother", dx: -2.8, dz: 1.8, level: 12, from: 2 }] },
   { id: "ossuary_2", room: "ossuary", x: -41, z: 26, yaw: N3, members: [{ enemy: "drowned_cantor", dx: 0, dz: 1.4, level: 12 }, { enemy: "drowned_novice", dx: -1.6, dz: 0, level: 12 }, { enemy: "drowned_novice", dx: 1.6, dz: 0, level: 12 }, { enemy: "bell_thrall", dx: 0, dz: -1.4 }, { enemy: "drowned_brother", dx: 1.6, dz: 1.8, level: 12, from: 3 }, { enemy: "bell_thrall", dx: -1.6, dz: -1.6, level: 12, from: 5 }] },
   { id: "wheel_guard", room: "ossuary", x: -48.6, z: 20, yaw: E3, members: [{ enemy: "crypt_warden", dx: 0, dz: 0 }, { enemy: "drowned_novice", dx: 1.2, dz: -2, level: 12 }, { enemy: "drowned_novice", dx: 1.2, dz: 2, level: 12, from: 3 }, { enemy: "bell_thrall", dx: 2, dz: 0, level: 12 }, { enemy: "drowned_brother", dx: 2.6, dz: 1.2, level: 12, from: 5 }] },
   { id: "rest_walk", room: "tombs", x: -28.8, z: -14, members: [{ enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "bell_thrall", dx: 0, dz: 0 }, { enemy: "drowned_cantor", dx: 0, dz: 0, level: 13 }, { enemy: "bell_thrall", dx: 0, dz: 0, level: 13, from: 3 }], path: [[-28.8, -8.6], [-28.8, -21.5]] },
@@ -45603,9 +45603,9 @@ var FIXTURES = [
   { id: "wheel_bell", kind: "wheel", name: "Great Sluice", x: -38, z: -32, yaw: S, verb: "Turn the wheel", ms: 3200 },
   { id: "candlestick", kind: "lever", name: "Loose Candlestick", x: -4.6, z: -45.6, yaw: 0.6, verb: "Straighten the candlestick", ms: 1200 },
   { id: "chest_choir", kind: "chest", name: "Alms Chest", x: 4.6, z: -45.4, yaw: -0.6, verb: "Open the alms chest", ms: 1600, loot: "chest", needs: "pack:choir_guard:down", else: "Not while they are watching the plate." },
-  { id: "chest_reliquary", kind: "chest", name: "Saint Orla's Travelling Box", x: 0, z: -56.4, yaw: S, verb: "Open the box", ms: 1600, loot: "reliquary" },
+  { id: "chest_reliquary", kind: "chest", name: "Saint Orla's Travelling Box", x: 0, z: -56.4, yaw: S, verb: "Open the box", ms: 1600, loot: "reliquary", needs: "pack:choir_guard:down", else: "Not with the choir still on its feet behind you." },
   { id: "shrine", kind: "shrine", name: "Saint Orla's Shoes", x: 2.6, z: -54, yaw: W, verb: "Touch the shoes", ms: 1200, aura: "dry_feet", again: true, text: "A pair of plain shoes on a stone. They are dry. Everything else in this place is not." },
-  { id: "chest_tombs", kind: "chest", name: "Grave Goods", x: -47.4, z: -25.6, yaw: E3, verb: "Open the chest", ms: 1600, loot: "chest" },
+  { id: "chest_tombs", kind: "chest", name: "Grave Goods", x: -47.4, z: -25.6, yaw: E3, verb: "Open the chest", ms: 1600, loot: "chest", needs: "pack:rest_west:down", else: "Not while its owners are looking." },
   { id: "chest_cellar", kind: "chest", name: "The Good Cupboard", x: 107.4, z: 42, yaw: W, verb: "Open the cupboard", ms: 1600, loot: "chest", needs: "boss:cellarer:down", else: "The Cellarer has the key, and is not done with it." },
   { id: "book_porter", kind: "book", name: "Porter's Slate", x: 24.6, z: 66.4, yaw: W, verb: "Read the slate", ms: 0, again: true, text: "Guests tonight: none. Guests yesterday: none. Water at the third step. Told the Abbot. He said the bell will hold it. Water at the fourth step." },
   { id: "book_cook", kind: "book", name: "Kitchen Book", x: 60.6, z: 45.4, yaw: E3, verb: "Read the kitchen book", ms: 0, again: true, text: "If Brother Tunnock asks where the good barrels went, nobody knows. If Tunnock is asleep, turn the spit the wrong way and mind your head." },
@@ -45655,6 +45655,7 @@ var BOSSES3 = [
     z: -7.4,
     yaw: S,
     seals: ["scriptorium_door"],
+    pace: [1, 0.8, 0.72],
     enrageMs: [44e4, 34e4, 3e5],
     loot: "scrivener",
     phases: [
@@ -45674,9 +45675,9 @@ var BOSSES3 = [
     enrageMs: [46e4, 36e4, 32e4],
     loot: "precentor",
     phases: [
-      { below: 1, every: [{ ms: [22e3, 21e3, 2e4], first: 9e3, do: [{ t: "say", text: "Two by two. Mind the step." }, { t: "oneOf", acts: [[{ t: "hazard", runs: row2([2, 3]) }], [{ t: "hazard", runs: row2([4, 5]) }], [{ t: "hazard", runs: row2([1, 2]) }], [{ t: "hazard", runs: row2([5, 6]) }]] }] }] },
-      { below: 0.7, enter: [{ t: "say", text: "Choir. From the top." }, { t: "summon", enemy: "chorister", count: [2, 3, 4], at: ["stall_1", "stall_2", "stall_3", "stall_4", "stall_5"], idle: true }, { t: "aura", aura: "harmony", on: "boss" }], every: [{ ms: [26e3, 24e3, 21e3], first: 12e3, do: [{ t: "oneOf", acts: [[{ t: "hazard", runs: row2([1, 2]) }], [{ t: "hazard", runs: row2([3, 4]) }], [{ t: "hazard", runs: row2([5, 6]) }]] }] }] },
-      { below: 0.35, enter: [{ t: "say", text: "Louder. They must hear us at the bottom." }, { t: "summon", enemy: "chorister", count: [2, 4, 5], at: ["stall_3", "stall_4", "stall_1", "stall_2", "stall_5"], idle: true }, { t: "aura", aura: "harmony", on: "boss" }], every: [{ ms: [28e3, 26e3, 23e3], first: 9e3, do: [{ t: "oneOf", acts: [[{ t: "hazard", runs: [...row2([1, 2]), ...row2([3, 4], 3600)] }], [{ t: "hazard", runs: [...row2([5, 6]), ...row2([3, 4], 3600)] }], [{ t: "hazard", runs: [...row2([3, 4]), ...row2([5, 6], 3600)] }]] }] }] }
+      { below: 1, every: [{ ms: [22e3, 18500, 17e3], first: 9e3, do: [{ t: "say", text: "Two by two. Mind the step." }, { t: "oneOf", acts: [[{ t: "hazard", runs: row2([2, 3]) }], [{ t: "hazard", runs: row2([4, 5]) }], [{ t: "hazard", runs: row2([1, 2]) }], [{ t: "hazard", runs: row2([5, 6]) }]] }] }] },
+      { below: 0.7, enter: [{ t: "say", text: "Choir. From the top." }, { t: "summon", enemy: "chorister", count: [2, 3, 4], at: ["stall_1", "stall_2", "stall_3", "stall_4", "stall_5"], idle: true }, { t: "aura", aura: "harmony", on: "boss" }], every: [{ ms: [26e3, 21e3, 19e3], first: 12e3, do: [{ t: "oneOf", acts: [[{ t: "hazard", runs: row2([1, 2]) }], [{ t: "hazard", runs: row2([3, 4]) }], [{ t: "hazard", runs: row2([5, 6]) }]] }] }] },
+      { below: 0.35, enter: [{ t: "say", text: "Louder. They must hear us at the bottom." }, { t: "summon", enemy: "chorister", count: [2, 4, 5], at: ["stall_3", "stall_4", "stall_1", "stall_2", "stall_5"], idle: true }, { t: "aura", aura: "harmony", on: "boss" }], every: [{ ms: [28e3, 23e3, 20500], first: 9e3, do: [{ t: "oneOf", acts: [[{ t: "hazard", runs: [...row2([1, 2]), ...row2([3, 4], 3600)] }], [{ t: "hazard", runs: [...row2([5, 6]), ...row2([3, 4], 3600)] }], [{ t: "hazard", runs: [...row2([3, 4]), ...row2([5, 6], 3600)] }]] }] }] }
     ]
   },
   {
@@ -45688,6 +45689,7 @@ var BOSSES3 = [
     yaw: W,
     optional: true,
     seals: ["cellar_gate"],
+    pace: [1, 1.2, 1.2],
     enrageMs: [48e4, 38e4, 34e4],
     loot: "cellarer",
     crash: { abil: "e_last_orders", at: ["rack_1", "rack_2", "rack_3", "rack_4"], within: 3.6, aura: "knocked_silly", say: "Not the eighty-four!" },
@@ -45711,8 +45713,8 @@ var BOSSES3 = [
     waits: "pool:bell:low",
     phases: [
       { below: 1, every: [{ ms: [19e3, 17e3, 15e3], first: 1e4, do: [{ t: "hazard", runs: [{ hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700 }] }] }] },
-      { below: 0.66, enter: [{ t: "say", text: "It held the river. It holds you. Rise." }, { t: "summon", enemy: "bell_thrall", count: [1, 2, 4], at: ["pit_w", "pit_e", "pit_s", "pit_n"] }], every: [{ ms: [34e3, 31e3, 28e3], first: 9e3, do: [{ t: "say", text: "Higher." }, HIGH_WATER] }, { ms: [34e3, 31e3, 28e3], first: 24e3, do: [{ t: "hazard", runs: [{ hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700 }] }] }] },
-      { below: 0.33, enter: [{ t: "say", text: "Forty-one stayed. I counted. I rang, and they stayed!" }, { t: "summon", enemy: "drowned_novice", count: [1, 4, 6], at: ["pit_s", "pit_e", "pit_w", "pit_n"] }], every: [{ ms: [2e4, 18e3, 16e3], first: 7e3, do: [{ t: "hazard", runs: [{ hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700 }, { hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700, delayMs: 1500 }] }] }, { ms: [4e4, 36e3, 32e3], first: 18e3, do: [HIGH_WATER] }] }
+      { below: 0.66, enter: [{ t: "say", text: "It held the river. It holds you. Rise." }, { t: "summon", enemy: "bell_thrall", count: [1, 1, 2, 3, 3], at: ["pit_w", "pit_e", "pit_s", "pit_n"] }], every: [{ ms: [34e3, 31e3, 28e3], first: 9e3, do: [{ t: "say", text: "Higher." }, HIGH_WATER] }, { ms: [34e3, 31e3, 28e3], first: 24e3, do: [{ t: "hazard", runs: [{ hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700 }] }] }] },
+      { below: 0.33, enter: [{ t: "say", text: "Forty-one stayed. I counted. I rang, and they stayed!" }, { t: "summon", enemy: "drowned_novice", count: [1, 2, 4, 5, 5], at: ["pit_s", "pit_e", "pit_w", "pit_n"] }], every: [{ ms: [2e4, 18e3, 16e3], first: 7e3, do: [{ t: "hazard", runs: [{ hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700 }, { hazard: "toll", at: "bell", seconds: 2.9, warnMs: 1700, delayMs: 1500 }] }] }, { ms: [4e4, 36e3, 32e3], first: 18e3, do: [HIGH_WATER] }] }
     ]
   }
 ];
@@ -45730,15 +45732,17 @@ var RULES = [
   { on: "use:wheel_bell", do: [{ t: "water", pool: "bell", level: "low", seconds: 11 }, { t: "banner", text: "Somewhere close, a great weight of water begins to move" }] },
   { on: "pool:bell:low", do: [...PIT_WATER.map((id) => ({ t: "gate", id, open: true })), { t: "gate", id: "sluice", open: true }, { t: "banner", text: "The bell has come up for air" }] }
 ];
+var piecesOf = (...places) => ["abbey_choir", "abbey_eel", "abbey_warden"].flatMap((s) => places.map((p) => `${s}_${p}`));
 var LOOT = {
-  gudgeon: { table: "abbey_boss_1", level: 12, coins: [240, 420], goods: [["pearl", 0.8], ["potion", 0.6]] },
-  scrivener: { table: "abbey_boss_2", level: 12, coins: [260, 440], goods: [["potion", 0.6]] },
-  precentor: { table: "abbey_boss_3", level: 13, coins: [280, 460], goods: [["potion", 0.7]] },
-  cellarer: { table: "abbey_cellar", level: 13, coins: [420, 700], goods: [["stew", 1], ["might", 0.6], ["bark", 0.6]] },
-  abbot: { table: "abbey_last", level: 14, coins: [600, 950], goods: [["coinage", 1], ["potion", 1]] },
-  chest: { table: "abbey_chest", level: 11, coins: [120, 260], goods: [["potion", 0.7], ["trout", 0.6], ["trinket", 0.5]] },
-  hoard: { table: "abbey_hoard", level: 14, coins: [500, 900], goods: [["coinage", 1], ["trinket", 1]] },
-  reliquary: { table: "abbey_reliquary", level: 14, coins: [200, 300], goods: [["bark", 1], ["swift", 1]] }
+  abbey_trash: { kind: "pack", named: ["gull_ring", "verger_key", "cold_votive"], level: 0, coins: [0, 0] },
+  gudgeon: { kind: "boss", named: ["bilge_axe", "penitent_drape", "gull_ring", "reed_quiver", "cantor_wand", ...piecesOf("hands", "waist", "feet")], level: 12, coins: [240, 420], goods: [["pearl", 0.8], ["potion", 0.6]] },
+  scrivener: { kind: "boss", named: ["sexton_spade", "verger_key", "drowned_rosary", "cold_votive", ...piecesOf("legs", "waist", "hands")], level: 12, coins: [260, 440], goods: [["potion", 0.6]] },
+  precentor: { kind: "boss", named: ["wet_psalter", "compline", "tidewrack", "drowned_rosary", ...piecesOf("head", "feet", "legs")], level: 13, coins: [280, 460], goods: [["potion", 0.7]] },
+  cellarer: { kind: "boss", named: ["bung_hammer", "stave_bow", "tapsters_staff", "cellar_key", "bilge_axe", "penitent_drape"], level: 13, coins: [420, 700], goods: [["stew", 1], ["might", 0.6], ["bark", 0.6]] },
+  abbot: { kind: "last", named: ["compline", "drowned_shepherd", "tidewrack", "sanctuary_door", "wet_psalter", "drowned_rosary", ...piecesOf("head", "legs", "chest", "shoulders")], level: 14, coins: [600, 950], goods: [["coinage", 1], ["potion", 1]] },
+  chest: { kind: "chest", level: 11, coins: [120, 260], goods: [["potion", 0.7], ["trout", 0.6], ["trinket", 0.5]] },
+  hoard: { kind: "hoard", named: ["orla_shoes", "inkwell", "cold_votive", "gull_ring"], level: 14, coins: [500, 900], goods: [["coinage", 1], ["trinket", 1]] },
+  reliquary: { kind: "hoard", named: ["orla_token"], level: 13, coins: [200, 300], goods: [["bark", 1], ["swift", 1]] }
 };
 
 // packages/shared/src/dungeons/abbey/index.ts
@@ -45843,122 +45847,6 @@ function solidOf(kind2) {
 
 // packages/shared/src/dungeons/hazards.ts
 var TAU2 = Math.PI * 2;
-
-// packages/shared/src/dungeons/index.ts
-var DUNGEONS = { drowned_abbey: DROWNED_ABBEY };
-var DUNGEON_IDS = Object.keys(DUNGEONS);
-var grounds = /* @__PURE__ */ new Map();
-function groundOf(id) {
-  let g2 = grounds.get(id);
-  if (!g2) grounds.set(id, g2 = buildGround(DUNGEONS[id], solidOf));
-  return g2;
-}
-var DUNGEON_CLIMB = 1.1;
-var DUNGEON_STOREY = 3.6;
-function dungeonZone(def) {
-  const { x, z, yaw } = def.checkpoints[0];
-  return {
-    id: def.id,
-    name: def.name,
-    spawn: { x, z, yaw },
-    spawns: [],
-    climb: DUNGEON_CLIMB,
-    storey: DUNGEON_STOREY,
-    get bounds() {
-      return groundOf(def.id).bounds;
-    },
-    get colliders() {
-      return [...groundOf(def.id).colliders];
-    },
-    height: (px, pz) => groundOf(def.id).height(px, pz)
-  };
-}
-
-// packages/shared/src/zones.ts
-function sandboxHeight(x, z) {
-  const n2 = Math.sin(x * 0.33 + 1.3) * Math.cos(z * 0.27 - 0.4) * 0.28 + Math.sin((x + z) * 0.19) * 0.22;
-  const fromSpawn = Math.min(1, Math.max(0, (Math.hypot(x, z - 13) - 2) / 6));
-  return n2 * fromSpawn;
-}
-var HALF2 = 16;
-var SANDBOX = {
-  id: "sandbox",
-  name: "Proving Field",
-  closePacks: true,
-  bounds: { minX: -HALF2, maxX: HALF2, minZ: -HALF2, maxZ: HALF2 },
-  colliders: [
-    { k: "circle", x: -6.5, z: 3.5, r: 1.15, h: 2.6, tag: "boulder" },
-    { k: "circle", x: 7.2, z: 1, r: 0.95, h: 2.2, tag: "boulder" },
-    { k: "circle", x: -11.5, z: -4.5, r: 1.3, h: 3, tag: "boulder" },
-    { k: "circle", x: 3.4, z: -5.6, r: 0.8, h: 3.4, tag: "pillar" },
-    { k: "circle", x: -3.4, z: -5.6, r: 0.8, h: 3.4, tag: "pillar" },
-    { k: "circle", x: 12.6, z: 8.4, r: 0.55, h: 5, tag: "tree" },
-    { k: "circle", x: -13, z: 9.2, r: 0.55, h: 5, tag: "tree" },
-    { k: "circle", x: 13.4, z: -9.6, r: 0.5, h: 4, tag: "deadtree" },
-    { k: "box", x: 10.6, z: -3.4, hx: 1.6, hz: 0.35, yaw: 0.5, h: 1.1, tag: "fence" },
-    { k: "box", x: -9.4, z: 11.2, hx: 1.8, hz: 0.35, yaw: -0.35, h: 1.1, tag: "fence" }
-  ],
-  spawn: { x: 0, z: 13.2, yaw: Math.PI },
-  spawns: [
-    { enemy: "skirmisher", x: -5.5, z: -0.5, roam: 2.6 },
-    { enemy: "skirmisher", x: 5.2, z: 4, roam: 2.6 },
-    { enemy: "skirmisher", x: -11.5, z: 0.5, roam: 2.2 },
-    { enemy: "cultist", x: 11.2, z: 1.6, roam: 1.8 },
-    { enemy: "cultist", x: -9.5, z: -9.5, roam: 1.8 },
-    { enemy: "brute", x: 9.5, z: -8, roam: 2.2 },
-    { enemy: "champion", x: 0, z: -12, roam: 0.8 }
-  ],
-  height: sandboxHeight
-};
-var FRONTIER = {
-  id: "frontier",
-  name: "The Frontier",
-  bounds: FRONTIER_BOUNDS,
-  colliders: [],
-  spawn: { x: NODES.dawnhold.x, z: NODES.dawnhold.z + 4.5, yaw: Math.PI },
-  spawns: [],
-  height: frontierHeight
-};
-var valeBelow = () => underlandOf("briarvale", valeHeight);
-var landBelow = () => underlandOf("continent", contHeight);
-var BRIARVALE = {
-  id: "briarvale",
-  name: "Briarvale",
-  bounds: VALE_BOUNDS,
-  get colliders() {
-    return valeColliders();
-  },
-  spawn: VALE_SPAWN,
-  get spawns() {
-    return [...valeSpawns(), ...VALE_STRAW];
-  },
-  height: (x, z) => valeBelow()?.height(x, z) ?? valeHeight(x, z),
-  underland: valeBelow,
-  climb: VALE_CLIMB,
-  cliff: WALL,
-  cliffAt: valeWall,
-  water: valeWater,
-  under: VALE_UNDER
-};
-var CONTINENT = {
-  id: "continent",
-  name: "The Aldermark",
-  bounds: CONTINENT_BOUNDS,
-  colliders: [],
-  get spawn() {
-    const s = siteById("briarvale_gate") ?? siteById("hollowdown_town");
-    return { x: s.x, z: s.z, yaw: s.yaw };
-  },
-  spawns: [],
-  height: (x, z) => landBelow()?.height(x, z) ?? contHeight(x, z),
-  underland: landBelow,
-  climb: CONTINENT_CLIMB,
-  cliff: WALL,
-  water: waterAt,
-  under: { height: contHeight, water: waterAt },
-  makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB, cliff: WALL, cliffAt: wallIn })
-};
-var ZONES = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT, drowned_abbey: dungeonZone(DUNGEONS.drowned_abbey) };
 
 // packages/shared/src/items/budget.ts
 var BUDGET_PER_LEVEL = 3.1;
@@ -46607,9 +46495,212 @@ var UNIQUES = Object.fromEntries([...suits.flatMap((s) => s.items), ...VALE_UNIQ
 var UNIQUE_IDS = Object.keys(UNIQUES);
 var SETS = Object.fromEntries(suits.map((s) => [s.set.id, s.set]));
 
+// packages/shared/src/items/equip.ts
+var ORDER2 = ["twohand", "mainhand", "offhand", ...ITEM_SLOTS.filter((s) => s !== "twohand" && s !== "mainhand" && s !== "offhand" && s !== "neck" && s !== "finger" && s !== "trinket"), "neck", "finger", "trinket"];
+
+// packages/shared/src/items/tables.ts
+var ALL_MINE = { mine: 1 };
+var roll2 = (chance, rarity, ilvl = 0, more = {}) => ({ chance, rarity, ilvl, ...more });
+var named2 = (chance, ids, more = {}) => ({ chance, named: ids, ...more });
+var suitOf = (...sets) => Object.values(UNIQUES).filter((u) => u.set !== void 0 && sets.includes(u.set)).map((u) => u.id);
+var COMMON = [roll2(0.36, { common: 0.62, uncommon: 0.33, rare: 0.05 })];
+var ELITE = [roll2(0.85, { common: 0.2, uncommon: 0.58, rare: 0.2, epic: 0.02 }, 1), roll2(0.25, { common: 0.6, uncommon: 0.4 })];
+var CHAMPION = [roll2(1, { uncommon: 0.5, rare: 0.42, epic: 0.08 }, 2, { times: 2, ...ALL_MINE })];
+var list7 = {
+  none: [],
+  /** Animals: now and then something in the stomach. */
+  scant: [roll2(0.14, { common: 0.72, uncommon: 0.28 })],
+  common: COMMON,
+  elite: ELITE,
+  champion: CHAMPION,
+  /** World bosses, and the last of a dungeon that has no table of its own. */
+  boss: [roll2(1, { uncommon: 0.1, rare: 0.6, epic: 0.3 }, 4, { times: 3, ...ALL_MINE })],
+  // ── Briarvale: people with names ──
+  greymaw: [named2(0.4, ["greymaw_pelt", "greymaw_fang"]), ...ELITE],
+  mudwallow: [named2(0.45, ["wallow_boots", "wallow_wraps", "wallow_chain", "wallow_pearl"]), ...ELITE],
+  tallowick: [named2(0.5, ["last_keg", "wickstaff", "fuse_gloves", "kettle_helm", "tallow_stub"]), roll2(1, { uncommon: 0.55, rare: 0.45 }, 1, ALL_MINE)],
+  silkmother: [named2(0.6, [...suitOf("broodsilk"), "clutch", "spinner_bracers", "webbed_plates", "eighth_eye"]), roll2(1, { uncommon: 0.55, rare: 0.45 }, 1, ALL_MINE)],
+  rusk: [named2(0.6, [...suitOf("redsash"), "red_argument", "rusk_sabre", "rusk_left", "ransom_note", "signal_mirror"]), roll2(1, { uncommon: 0.55, rare: 0.45 }, 1, ALL_MINE)],
+  // The rare ones: whoever finds one goes home with something of its own.
+  pudding: [named2(1, ["pudding_ring", "second_prize"]), ...ELITE],
+  harold: [named2(1, ["harolds_reach", "russet"]), ...ELITE],
+  reeves_stag: [named2(1, ["eleventh_arrow", "white_hide"]), ...ELITE],
+  long_tom: [named2(1, ["ferry_bell", "toms_waders"]), ...ELITE],
+  second_shift: [named2(1, ["shift_lamp", "overtime"]), ...ELITE],
+  widow_lace: [named2(1, ["widow_veil", "lace_cuffs"]), ...ELITE],
+  magistrate: [named2(1, ["small_fine", "black_cap"]), ...ELITE],
+  sergeant_nobody: [named2(1, ["nobodys_whistle", "number_three"]), ...ELITE],
+  /** The last chest of the starting zone. */
+  hoard: [named2(1, [...suitOf("barrow"), "nobodys_oath", "the_lid", "kings_regret", "barrow_yew", "unnamed_ring", "gravecloth", "pallbearer", "mourner_mantle"]), roll2(1, { uncommon: 0.4, rare: 0.5, epic: 0.1 }, 2, { times: 2, ...ALL_MINE })],
+  /** Whoever stands about in the Drowned Abbey, should he ever stand somewhere else. Inside, and for its bosses and chests, what there is goes by how many have come: dungeons/spoils.ts. */
+  abbey_trash: [roll2(0.3, { common: 0.3, uncommon: 0.58, rare: 0.12 }, 1)],
+  // ── Bosses of far countries, until each has a dungeon with lists of its own ──
+  sunscar_boss: [named2(0.8, [...suitOf("sandveil", "dunestrider", "sunforged"), "kingsun", "the_sting"]), roll2(1, { rare: 0.75, epic: 0.25 }, 3, { times: 2, ...ALL_MINE })],
+  gloam_boss: [named2(0.8, [...suitOf("gloamshroud", "gloamstalker"), "nightfall", "harrow"]), roll2(1, { rare: 0.7, epic: 0.3 }, 3, { times: 2, ...ALL_MINE })],
+  palewaste_boss: [named2(0.8, [...suitOf("gloamguard", "gloamshroud", "gloamstalker"), "long_winter", "harrow"]), roll2(1, { rare: 0.7, epic: 0.3 }, 3, { times: 2, ...ALL_MINE })],
+  cinder_boss: [named2(0.8, suitOf("emberweave", "drakescale", "cinderplate")), named2(0.02, ["furnace", "wyrmgut"]), roll2(1, { rare: 0.65, epic: 0.35 }, 3, { times: 2, ...ALL_MINE })],
+  wyrm_boss: [named2(1, suitOf("wyrmspeaker", "wyrmstalker", "wyrmbane")), named2(0.03, ["furnace", "daybreak", "unstruck", "wyrmgut", "wyrmhead", "saints_lamp"]), roll2(1, { rare: 0.5, epic: 0.5 }, 4, { times: 2, ...ALL_MINE })]
+};
+
+// packages/shared/src/dungeons/spoils.ts
+var row3 = (named3, prize, pieces, rarity, ilvl) => ({ named: named3, prize, pieces, rarity, ilvl });
+var SPOILS_BY_SIZE = {
+  pack: [
+    row3(0, 0, 0.3, { common: 0.42, uncommon: 0.58 }, 1),
+    row3(4e-3, 0, 0.3, { common: 0.38, uncommon: 0.57, rare: 0.05 }, 1),
+    row3(8e-3, 0, 0.3, { common: 0.34, uncommon: 0.57, rare: 0.09 }, 1),
+    row3(0.012, 0, 0.3, { common: 0.3, uncommon: 0.57, rare: 0.13 }, 1),
+    row3(0.018, 0, 0.3, { common: 0.25, uncommon: 0.57, rare: 0.18 }, 1)
+  ],
+  boss: [
+    row3(0, 0, 1, { uncommon: 0.85, rare: 0.15 }, 1),
+    row3(0.25, 0, 1, { uncommon: 0.7, rare: 0.3 }, 1),
+    row3(0.45, 0.05, 1.1, { uncommon: 0.48, rare: 0.5, epic: 0.02 }, 2),
+    row3(0.65, 0.12, 1.3, { uncommon: 0.29, rare: 0.65, epic: 0.06 }, 2),
+    row3(0.85, 0.25, 1.6, { uncommon: 0.1, rare: 0.78, epic: 0.12 }, 3)
+  ],
+  last: [
+    row3(0.12, 0, 1, { uncommon: 0.6, rare: 0.4 }, 2),
+    row3(0.35, 0, 1, { uncommon: 0.3, rare: 0.7 }, 2),
+    row3(0.5, 0.25, 1.2, { rare: 0.96, epic: 0.04 }, 2),
+    row3(0.6, 0.55, 1.5, { rare: 0.9, epic: 0.1 }, 3),
+    row3(0.7, 1, 2, { rare: 0.78, epic: 0.22 }, 3)
+  ],
+  chest: [
+    row3(0, 0, 1, { uncommon: 1 }, 1),
+    row3(0, 0, 1, { uncommon: 0.88, rare: 0.12 }, 1),
+    row3(0, 0, 1, { uncommon: 0.74, rare: 0.26 }, 1),
+    row3(0, 0, 1.2, { uncommon: 0.58, rare: 0.42 }, 1),
+    row3(0, 0, 1.5, { uncommon: 0.4, rare: 0.55, epic: 0.05 }, 2)
+  ],
+  hoard: [
+    row3(0, 0, 1, { uncommon: 0.8, rare: 0.2 }, 1),
+    row3(0.25, 0, 1, { uncommon: 0.68, rare: 0.32 }, 1),
+    row3(0.45, 0.04, 1, { uncommon: 0.5, rare: 0.48, epic: 0.02 }, 1),
+    row3(0.7, 0.1, 1.2, { uncommon: 0.33, rare: 0.62, epic: 0.05 }, 2),
+    row3(1, 0.2, 1.5, { uncommon: 0.15, rare: 0.75, epic: 0.1 }, 2)
+  ]
+};
+
+// packages/shared/src/dungeons/index.ts
+var DUNGEONS = { drowned_abbey: DROWNED_ABBEY };
+var DUNGEON_IDS = Object.keys(DUNGEONS);
+var grounds = /* @__PURE__ */ new Map();
+function groundOf(id) {
+  let g2 = grounds.get(id);
+  if (!g2) grounds.set(id, g2 = buildGround(DUNGEONS[id], solidOf));
+  return g2;
+}
+var DUNGEON_CLIMB = 1.1;
+var DUNGEON_STOREY = 3.6;
+function dungeonZone(def) {
+  const { x, z, yaw } = def.checkpoints[0];
+  return {
+    id: def.id,
+    name: def.name,
+    spawn: { x, z, yaw },
+    spawns: [],
+    climb: DUNGEON_CLIMB,
+    storey: DUNGEON_STOREY,
+    get bounds() {
+      return groundOf(def.id).bounds;
+    },
+    get colliders() {
+      return [...groundOf(def.id).colliders];
+    },
+    height: (px, pz) => groundOf(def.id).height(px, pz)
+  };
+}
+
+// packages/shared/src/zones.ts
+function sandboxHeight(x, z) {
+  const n2 = Math.sin(x * 0.33 + 1.3) * Math.cos(z * 0.27 - 0.4) * 0.28 + Math.sin((x + z) * 0.19) * 0.22;
+  const fromSpawn = Math.min(1, Math.max(0, (Math.hypot(x, z - 13) - 2) / 6));
+  return n2 * fromSpawn;
+}
+var HALF2 = 16;
+var SANDBOX = {
+  id: "sandbox",
+  name: "Proving Field",
+  closePacks: true,
+  bounds: { minX: -HALF2, maxX: HALF2, minZ: -HALF2, maxZ: HALF2 },
+  colliders: [
+    { k: "circle", x: -6.5, z: 3.5, r: 1.15, h: 2.6, tag: "boulder" },
+    { k: "circle", x: 7.2, z: 1, r: 0.95, h: 2.2, tag: "boulder" },
+    { k: "circle", x: -11.5, z: -4.5, r: 1.3, h: 3, tag: "boulder" },
+    { k: "circle", x: 3.4, z: -5.6, r: 0.8, h: 3.4, tag: "pillar" },
+    { k: "circle", x: -3.4, z: -5.6, r: 0.8, h: 3.4, tag: "pillar" },
+    { k: "circle", x: 12.6, z: 8.4, r: 0.55, h: 5, tag: "tree" },
+    { k: "circle", x: -13, z: 9.2, r: 0.55, h: 5, tag: "tree" },
+    { k: "circle", x: 13.4, z: -9.6, r: 0.5, h: 4, tag: "deadtree" },
+    { k: "box", x: 10.6, z: -3.4, hx: 1.6, hz: 0.35, yaw: 0.5, h: 1.1, tag: "fence" },
+    { k: "box", x: -9.4, z: 11.2, hx: 1.8, hz: 0.35, yaw: -0.35, h: 1.1, tag: "fence" }
+  ],
+  spawn: { x: 0, z: 13.2, yaw: Math.PI },
+  spawns: [
+    { enemy: "skirmisher", x: -5.5, z: -0.5, roam: 2.6 },
+    { enemy: "skirmisher", x: 5.2, z: 4, roam: 2.6 },
+    { enemy: "skirmisher", x: -11.5, z: 0.5, roam: 2.2 },
+    { enemy: "cultist", x: 11.2, z: 1.6, roam: 1.8 },
+    { enemy: "cultist", x: -9.5, z: -9.5, roam: 1.8 },
+    { enemy: "brute", x: 9.5, z: -8, roam: 2.2 },
+    { enemy: "champion", x: 0, z: -12, roam: 0.8 }
+  ],
+  height: sandboxHeight
+};
+var FRONTIER = {
+  id: "frontier",
+  name: "The Frontier",
+  bounds: FRONTIER_BOUNDS,
+  colliders: [],
+  spawn: { x: NODES.dawnhold.x, z: NODES.dawnhold.z + 4.5, yaw: Math.PI },
+  spawns: [],
+  height: frontierHeight
+};
+var valeBelow = () => underlandOf("briarvale", valeHeight);
+var landBelow = () => underlandOf("continent", contHeight);
+var BRIARVALE = {
+  id: "briarvale",
+  name: "Briarvale",
+  bounds: VALE_BOUNDS,
+  get colliders() {
+    return valeColliders();
+  },
+  spawn: VALE_SPAWN,
+  get spawns() {
+    return [...valeSpawns(), ...VALE_STRAW];
+  },
+  height: (x, z) => valeBelow()?.height(x, z) ?? valeHeight(x, z),
+  underland: valeBelow,
+  climb: VALE_CLIMB,
+  cliff: WALL,
+  cliffAt: valeWall,
+  water: valeWater,
+  under: VALE_UNDER
+};
+var CONTINENT = {
+  id: "continent",
+  name: "The Aldermark",
+  bounds: CONTINENT_BOUNDS,
+  colliders: [],
+  get spawn() {
+    const s = siteById("briarvale_gate") ?? siteById("hollowdown_town");
+    return { x: s.x, z: s.z, yaw: s.yaw };
+  },
+  spawns: [],
+  height: (x, z) => landBelow()?.height(x, z) ?? contHeight(x, z),
+  underland: landBelow,
+  climb: CONTINENT_CLIMB,
+  cliff: WALL,
+  water: waterAt,
+  under: { height: contHeight, water: waterAt },
+  makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB, cliff: WALL, cliffAt: wallIn })
+};
+var ZONES = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT, drowned_abbey: dungeonZone(DUNGEONS.drowned_abbey) };
+
 // packages/shared/src/crafts/materials.ts
 var material = (id, name, family, word, m) => ({ id, name, family, word, ...m });
-var list7 = [
+var list8 = [
   // ── Briarvale: what a poor country has ──
   material("bloom", "Red Bloom", "metal", "Bloom", { region: "briarvale", ilvl: 4, needs: 1, palettes: ["rust", "russet", "walnut", "iron"], lean: "hp", good: "Soft, and it gives before it breaks.", desc: "Bog iron. It grows in the banks of the Lark like a scab, and it bends before it breaks." }),
   material("lark_ash", "Lark Ash", "timber", "Ash", { region: "briarvale", ilvl: 4, needs: 1, palettes: ["walnut", "dun", "russet"], lean: "haste", good: "Light in the hand.", desc: "Fallen ash from the low woods. Every spade in the vale has a handle of it, and lately every spade has been busy." }),
@@ -46625,9 +46716,9 @@ var list7 = [
   material("down_wool", "Down Wool", "fibre", "Wool", { region: "hollowdown", ilvl: 12, needs: 9, palettes: ["undyed", "moss", "russet", "slate"], lean: "hp", good: "Warm when it is wet.", desc: "Combed off thorns, one lock at a time. The sheep it comes from is mostly somewhere else by now." }),
   material("heavy_hide", "Heavy Hide", "hide", "Heavy Hide", { region: null, ilvl: 12, needs: 9, palettes: ["walnut", "moss", "soot", "russet"], lean: "guard", good: "Teeth stop in it.", desc: "It takes two to turn it over, and a good knife to argue with it." })
 ];
-var MATERIALS = Object.fromEntries(list7.map((m) => [m.id, m]));
+var MATERIALS = Object.fromEntries(list8.map((m) => [m.id, m]));
 var worth = (m) => Math.max(1, Math.round(m.ilvl * 0.45));
-var MATERIAL_GOODS = list7.map((m) => ({ id: m.id, name: m.name, kind: "material", desc: m.desc, price: 0, worth: worth(m), minLevel: 1 }));
+var MATERIAL_GOODS = list8.map((m) => ({ id: m.id, name: m.name, kind: "material", desc: m.desc, price: 0, worth: worth(m), minLevel: 1 }));
 
 // packages/shared/src/crafts/spots.ts
 var NODE_SPOTS = {
@@ -46960,15 +47051,15 @@ var GATHER = {
   fibre: { verb: "Gather", doing: "Gathering", name: "Patch" },
   herb: { verb: "Pick", doing: "Picking", name: "Herbs" }
 };
-var list8 = Object.entries(NODE_SPOTS).flatMap(([country, by4]) => Object.entries(by4).flatMap(([m, rows5]) => MATERIALS[m] ? rows5.map(([n2, x, z, yaw]) => {
+var list9 = Object.entries(NODE_SPOTS).flatMap(([country, by4]) => Object.entries(by4).flatMap(([m, rows5]) => MATERIALS[m] ? rows5.map(([n2, x, z, yaw]) => {
   const id = `${country}:${m}_${n2}`, seed = hashString(id);
   return { id, material: MATERIALS[m], country, zone: country === "briarvale" ? "briarvale" : "continent", x, z, yaw, size: 0.85 + seed % 36 / 100, seed };
 }) : []));
-var byId = new Map(list8.map((n2) => [n2.id, n2]));
+var byId = new Map(list9.map((n2) => [n2.id, n2]));
 var CELL4 = 64;
 var keyOf3 = (cx, cz) => (cx + 512) * 1024 + cz + 512;
 var cells3 = { briarvale: /* @__PURE__ */ new Map(), continent: /* @__PURE__ */ new Map() };
-for (const n2 of list8) {
+for (const n2 of list9) {
   const c2 = cells3[n2.zone], k = keyOf3(Math.floor(n2.x / CELL4), Math.floor(n2.z / CELL4)), l = c2.get(k);
   if (l) l.push(n2);
   else c2.set(k, [n2]);
@@ -46991,7 +47082,7 @@ var BURNT = ["ashland", "lavafield"];
 var BARE = ["dunes", "saltflat", "mesa", "badlands", "scree", "stormrock", "rift"];
 var WOODED = ["broadleaf", "oldgrowth", "mangrove", "conifer", "taiga", "jungle", "gloam", "meadow", "downs", "heath", "savanna", "oasis", "scrub", "marsh", "alpine", "blight", "steppe"];
 var kind = (id, one2, many2, k) => ({ id, one: one2, many: many2, ...k });
-var list9 = [
+var list10 = [
   // ── Something to take ──
   kind("wagon", "Broken wagon", "Broken wagons", { sign: "pennant", road: [3, 34], per5: 4, least: 2, most: 6, apart: 420, room: 5, near: 14, verb: "Go through what is left", doing: "Going through the load", ms: 2600 }),
   kind("wreck", "Wreck", "Wrecks", { sign: "birds", want: ["shore", "flat"], per5: 2, least: 0, most: 5, apart: 420, room: 4, near: 14, verb: "Search the wreck", doing: "Searching", ms: 2600 }),
@@ -47047,8 +47138,8 @@ var list9 = [
   kind("bees", "Bee tree", "Bee trees", { sign: "bees", in: WOODED, per5: 1.6, least: 0, most: 3, apart: 620, room: 2, near: 10, verb: "Look at the bees", doing: "", ms: 0 }),
   kind("fruit", "Something to eat", "Things to eat", { sign: "motes", not: ["glacier", "lavafield"], per5: 2.6, least: 1, most: 4, apart: 420, room: 2, near: 10, verb: "Pick some", doing: "Picking", ms: 1800, again: 20 })
 ];
-var FIND_KINDS = Object.fromEntries(list9.map((k) => [k.id, k]));
-var FIND_KIND_IDS = list9.map((k) => k.id);
+var FIND_KINDS = Object.fromEntries(list10.map((k) => [k.id, k]));
+var FIND_KIND_IDS = list10.map((k) => k.id);
 var BARREN = /* @__PURE__ */ new Set([...BARE, ...BURNT, "glacier"]);
 
 // packages/shared/src/vale/things.ts
@@ -48196,7 +48287,7 @@ var PLAYER_AURAS = [
 ];
 
 // packages/shared/src/data/auras.ts
-var list10 = [
+var list11 = [
   { id: "crippling_ash", name: "Crippling Ash", desc: "Movement slowed by 35%.", school: "shadow", harmful: true, durationMs: 3e3, maxStacks: 1, speedMult: 0.65 },
   { id: "brute_daze", name: "Dazed", desc: "Movement slowed by 50%.", school: "physical", harmful: true, durationMs: 1800, maxStacks: 1, speedMult: 0.5 },
   { id: "champion_enrage", name: "Ashen Fury", desc: "Damage increased by 35%.", school: "fire", harmful: false, durationMs: 0, maxStacks: 1, damageDoneMult: 1.35 },
@@ -48228,10 +48319,10 @@ var list10 = [
   { id: "rested", name: "Well Rested", desc: "Experience from kills increased by 25%.", school: "holy", harmful: false, durationMs: 12e5, maxStacks: 1, xpMult: 1.25 },
   ...CIVIC_AURAS
 ];
-var AURAS = Object.fromEntries([...PLAYER_AURAS, ...list10, ...ABBEY_AURAS].map((a) => [a.id, a]));
+var AURAS = Object.fromEntries([...PLAYER_AURAS, ...list11, ...ABBEY_AURAS].map((a) => [a.id, a]));
 
 // packages/shared/src/data/fields.ts
-var list11 = [
+var list12 = [
   { id: "hoarfrost", name: "Hoarfrost", school: "frost", r: 5, ms: 6e3, everyMs: 1e3, max: 10, for: "foes", effects: [{ t: "damage", base: 2.5, coeff: 0.32 }, { t: "aura", aura: "chilled", on: "target" }] },
   { id: "pyre", name: "The Pyre", school: "fire", r: 6, ms: 9e3, everyMs: 1e3, max: 10, for: "foes", effects: [{ t: "damage", base: 4, coeff: 0.28 }, { t: "aura", aura: "ablaze", on: "target" }] },
   { id: "hollow_star", name: "Hollow Star", school: "arcane", r: 7, ms: 5e3, everyMs: 1e3, max: 10, for: "foes", effects: [{ t: "damage", base: 3, coeff: 0.4 }, { t: "aura", aura: "dragged", on: "target" }], finale: [{ t: "damage", base: 22, coeff: 2.7 }] },
@@ -48239,7 +48330,7 @@ var list11 = [
   { id: "jaw_trap", name: "Jaw Trap", school: "physical", r: 2.2, ms: 45e3, everyMs: 100, max: 1, for: "foes", trap: { armMs: 700 }, effects: [{ t: "damage", base: 9, coeff: 1 }, { t: "aura", aura: "jawed", on: "target" }] },
   { id: "thornbed", name: "Thornbed", school: "nature", r: 5, ms: 8e3, everyMs: 1e3, max: 10, for: "foes", effects: [{ t: "damage", base: 2.5, coeff: 0.16 }, { t: "aura", aura: "thorned", on: "target" }] }
 ];
-var FIELDS2 = Object.fromEntries(list11.map((f) => [f.id, f]));
+var FIELDS2 = Object.fromEntries(list12.map((f) => [f.id, f]));
 
 // packages/shared/src/data/abilities.ts
 var ABILITIES17 = Object.fromEntries([...WARRIOR, ...MAGE2, ...RANGER].map((a) => [a.id, a]));
@@ -48337,9 +48428,9 @@ var WORLD_ABILITIES = {
 var STEADY = new Set(Object.values(ABILITIES17).filter((a) => a.effects.some((f) => f.t === "field" && !FIELDS2[f.field].trap || f.t === "aura" && AURAS[f.aura]?.pulse !== void 0)).map((a) => a.id));
 
 // packages/shared/src/talents/kit.ts
-function talent(id, name, row4, col, v, text2, mods, needs) {
+function talent(id, name, row5, col, v, text2, mods, needs) {
   const at6 = (rank3) => v[Math.max(1, Math.min(v.length, rank3)) - 1];
-  return { id, name, row: row4, col, max: v.length, text: (r) => text2(at6(r)), mods: (r) => r < 1 ? [] : mods(at6(r), Math.min(r, v.length)), ...needs ? { needs } : {} };
+  return { id, name, row: row5, col, max: v.length, text: (r) => text2(at6(r)), mods: (r) => r < 1 ? [] : mods(at6(r), Math.min(r, v.length)), ...needs ? { needs } : {} };
 }
 var steps2 = (step, n2) => Array.from({ length: n2 }, (_, i) => Math.round(step * (i + 1) * 1e3) / 1e3);
 var pc = (v) => v / 100;
@@ -48349,7 +48440,7 @@ var ability = (of, mod2) => ({ t: "ability", of, mod: mod2 });
 var aura2 = (of, mod2) => ({ t: "aura", of, mod: mod2 });
 var pet = (mod2) => ({ t: "pet", mod: mod2 });
 var proc = (p) => ({ t: "proc", proc: p });
-var teaches = (id, name, row4, col, abil, text2, needs) => talent(id, name, row4, col, [1], () => text2, () => [{ t: "grant", abil }], needs);
+var teaches = (id, name, row5, col, abil, text2, needs) => talent(id, name, row5, col, [1], () => text2, () => [{ t: "grant", abil }], needs);
 
 // packages/shared/src/talents/trees/ranger.ts
 var KNIVES = ["long_knife", "flense", "knife_dance"];
@@ -48654,65 +48745,6 @@ var SPELL_EVERY_MS = 90 * 6e4;
 var MINUTE = 6e4;
 var SHORTEST = 8 * MINUTE;
 var LONGEST = 12 * MINUTE;
-
-// packages/shared/src/items/equip.ts
-var ORDER2 = ["twohand", "mainhand", "offhand", ...ITEM_SLOTS.filter((s) => s !== "twohand" && s !== "mainhand" && s !== "offhand" && s !== "neck" && s !== "finger" && s !== "trinket"), "neck", "finger", "trinket"];
-
-// packages/shared/src/items/tables.ts
-var ALL_MINE = { mine: 1 };
-var roll2 = (chance, rarity, ilvl = 0, more = {}) => ({ chance, rarity, ilvl, ...more });
-var named2 = (chance, ids, more = {}) => ({ chance, named: ids, ...more });
-var suitOf = (...sets) => Object.values(UNIQUES).filter((u) => u.set !== void 0 && sets.includes(u.set)).map((u) => u.id);
-var COMMON = [roll2(0.36, { common: 0.62, uncommon: 0.33, rare: 0.05 })];
-var ELITE = [roll2(0.85, { common: 0.2, uncommon: 0.58, rare: 0.2, epic: 0.02 }, 1), roll2(0.25, { common: 0.6, uncommon: 0.4 })];
-var CHAMPION = [roll2(1, { uncommon: 0.5, rare: 0.42, epic: 0.08 }, 2, { times: 2, ...ALL_MINE })];
-var list12 = {
-  none: [],
-  /** Animals: now and then something in the stomach. */
-  scant: [roll2(0.14, { common: 0.72, uncommon: 0.28 })],
-  common: COMMON,
-  elite: ELITE,
-  champion: CHAMPION,
-  /** World bosses, and the last of a dungeon that has no table of its own. */
-  boss: [roll2(1, { uncommon: 0.1, rare: 0.6, epic: 0.3 }, 4, { times: 3, ...ALL_MINE })],
-  // ── Briarvale: people with names ──
-  greymaw: [named2(0.4, ["greymaw_pelt", "greymaw_fang"]), ...ELITE],
-  mudwallow: [named2(0.45, ["wallow_boots", "wallow_wraps", "wallow_chain", "wallow_pearl"]), ...ELITE],
-  tallowick: [named2(0.5, ["last_keg", "wickstaff", "fuse_gloves", "kettle_helm", "tallow_stub"]), roll2(1, { uncommon: 0.55, rare: 0.45 }, 1, ALL_MINE)],
-  silkmother: [named2(0.6, [...suitOf("broodsilk"), "clutch", "spinner_bracers", "webbed_plates", "eighth_eye"]), roll2(1, { uncommon: 0.55, rare: 0.45 }, 1, ALL_MINE)],
-  rusk: [named2(0.6, [...suitOf("redsash"), "red_argument", "rusk_sabre", "rusk_left", "ransom_note", "signal_mirror"]), roll2(1, { uncommon: 0.55, rare: 0.45 }, 1, ALL_MINE)],
-  // The rare ones: whoever finds one goes home with something of its own.
-  pudding: [named2(1, ["pudding_ring", "second_prize"]), ...ELITE],
-  harold: [named2(1, ["harolds_reach", "russet"]), ...ELITE],
-  reeves_stag: [named2(1, ["eleventh_arrow", "white_hide"]), ...ELITE],
-  long_tom: [named2(1, ["ferry_bell", "toms_waders"]), ...ELITE],
-  second_shift: [named2(1, ["shift_lamp", "overtime"]), ...ELITE],
-  widow_lace: [named2(1, ["widow_veil", "lace_cuffs"]), ...ELITE],
-  magistrate: [named2(1, ["small_fine", "black_cap"]), ...ELITE],
-  sergeant_nobody: [named2(1, ["nobodys_whistle", "number_three"]), ...ELITE],
-  /** The last chest of the starting zone. */
-  hoard: [named2(1, [...suitOf("barrow"), "nobodys_oath", "the_lid", "kings_regret", "barrow_yew", "unnamed_ring", "gravecloth", "pallbearer", "mourner_mantle"]), roll2(1, { uncommon: 0.4, rare: 0.5, epic: 0.1 }, 2, { times: 2, ...ALL_MINE })],
-  // ── The Drowned Abbey, levels 10 to 14. `abbey_trash` for whatever stands about, one table for each boss, `abbey_last` for the end, and what is locked away. ──
-  abbey_trash: [roll2(0.3, { common: 0.3, uncommon: 0.58, rare: 0.12 }, 1), named2(0.015, ["gull_ring", "verger_key", "cold_votive"])],
-  abbey_boss_1: [named2(0.7, ["bilge_axe", "penitent_drape", "gull_ring", "reed_quiver", "cantor_wand", ...piecesOf(["hands", "waist", "feet"])]), roll2(1, { uncommon: 0.35, rare: 0.65 }, 2, ALL_MINE)],
-  abbey_boss_2: [named2(0.7, ["sexton_spade", "verger_key", "drowned_rosary", "cold_votive", ...piecesOf(["legs", "waist", "hands"])]), roll2(1, { uncommon: 0.35, rare: 0.65 }, 2, ALL_MINE)],
-  abbey_boss_3: [named2(0.8, ["wet_psalter", "compline", "tidewrack", "drowned_rosary", ...piecesOf(["head", "feet", "legs"])]), roll2(1, { uncommon: 0.25, rare: 0.7, epic: 0.05 }, 2, ALL_MINE)],
-  abbey_last: [named2(1, ["compline", "drowned_shepherd", "tidewrack", "sanctuary_door", "wet_psalter", ...piecesOf(["head", "chest", "shoulders"])]), named2(0.35, piecesOf(["chest", "shoulders"])), roll2(1, { rare: 0.8, epic: 0.2 }, 3, ALL_MINE)],
-  /** The one nobody has to fight. */
-  abbey_cellar: [named2(1, ["bung_hammer", "stave_bow", "tapsters_staff", "cellar_key", "bilge_axe", "penitent_drape"]), roll2(1, { uncommon: 0.2, rare: 0.7, epic: 0.1 }, 2, ALL_MINE)],
-  abbey_chest: [roll2(1, { uncommon: 0.7, rare: 0.3 }, 1, ALL_MINE)],
-  abbey_hoard: [roll2(1, { uncommon: 0.4, rare: 0.55, epic: 0.05 }, 1, ALL_MINE), named2(0.3, ["orla_shoes", "inkwell", "cold_votive", "gull_ring"])],
-  abbey_reliquary: [named2(1, ["orla_token"])],
-  // ── Bosses of far countries, until each has a dungeon with lists of its own ──
-  sunscar_boss: [named2(0.8, [...suitOf("sandveil", "dunestrider", "sunforged"), "kingsun", "the_sting"]), roll2(1, { rare: 0.75, epic: 0.25 }, 3, { times: 2, ...ALL_MINE })],
-  gloam_boss: [named2(0.8, [...suitOf("gloamshroud", "gloamstalker"), "nightfall", "harrow"]), roll2(1, { rare: 0.7, epic: 0.3 }, 3, { times: 2, ...ALL_MINE })],
-  palewaste_boss: [named2(0.8, [...suitOf("gloamguard", "gloamshroud", "gloamstalker"), "long_winter", "harrow"]), roll2(1, { rare: 0.7, epic: 0.3 }, 3, { times: 2, ...ALL_MINE })],
-  cinder_boss: [named2(0.8, suitOf("emberweave", "drakescale", "cinderplate")), named2(0.02, ["furnace", "wyrmgut"]), roll2(1, { rare: 0.65, epic: 0.35 }, 3, { times: 2, ...ALL_MINE })],
-  wyrm_boss: [named2(1, suitOf("wyrmspeaker", "wyrmstalker", "wyrmbane")), named2(0.03, ["furnace", "daybreak", "unstruck", "wyrmgut", "wyrmhead", "saints_lamp"]), roll2(1, { rare: 0.5, epic: 0.5 }, 4, { times: 2, ...ALL_MINE })]
-};
-function piecesOf(places) {
-  return ["abbey_choir", "abbey_eel", "abbey_warden"].flatMap((s) => places.map((p) => `${s}_${p}`));
-}
 
 // packages/shared/src/items/starter.ts
 var KIT = {
@@ -50484,7 +50516,7 @@ function tidy2(list15, o) {
   order.sort((a, b2) => ranks.get(b2) - ranks.get(a) || a - b2);
   for (const i of order) {
     let s = list15[i], p = plateOf(s), ok = false;
-    const from3 = s, row4 = ROWS3.test(s.kind), most3 = isHouse(s.kind) ? HOUSE_FAR_M : row4 ? 1.2 : s.kind === "field" ? 9 : FAR_M;
+    const from3 = s, row5 = ROWS3.test(s.kind), most3 = isHouse(s.kind) ? HOUSE_FAR_M : row5 ? 1.2 : s.kind === "field" ? 9 : FAR_M;
     for (let t3 = 0; t3 < 12; t3++) {
       const w = inWay(p) ?? inside3(p);
       if (!w) {
@@ -50496,9 +50528,9 @@ function tidy2(list15, o) {
       p = plateOf(s);
       if (hypot(s.x - from3.x, s.z - from3.z) > most3) break;
     }
-    const steep3 = ok && !row4 && o.bears !== void 0 && !o.bears(s) ? s : null;
+    const steep3 = ok && !row5 && o.bears !== void 0 && !o.bears(s) ? s : null;
     if (steep3) ok = false;
-    if (!ok && !row4) for (let r = 0.8; r <= most3 && !ok; r += 0.8) for (let k = 0; k < 10 && !ok; k++) {
+    if (!ok && !row5) for (let r = 0.8; r <= most3 && !ok; r += 0.8) for (let k = 0; k < 10 && !ok; k++) {
       const a = k / 10 * Math.PI * 2 + r;
       s = { ...from3, x: from3.x + sin(a) * r, z: from3.z + cos(a) * r };
       p = plateOf(s);
@@ -58645,9 +58677,9 @@ function roomFor2(o) {
   for (const s of o.spawns) for (const q of s.route ?? [s]) disc(q.x, q.z, 1.6);
   const hubs = [...o.places.values()].flatMap((p) => p.hub ? [{ ...p.hub.square, r: p.hub.r + 9 }] : []);
   const tilled = tilledIn(o.towns);
-  let row4 = null;
+  let row5 = null;
   const inside3 = (x, z, spare, over2) => (plates.get(key5(Math.floor(x / G4), Math.floor(z / G4))) ?? []).some((p) => {
-    if (p.s === over2 || p.s.kind === row4) return false;
+    if (p.s === over2 || p.s.kind === row5) return false;
     const dx = x - p.cx, dz = z - p.cz;
     return Math.abs(dx * p.c - dz * p.n) < p.hx + spare && Math.abs(dx * p.n + dz * p.c) < p.hz + spare;
   });
@@ -58662,13 +58694,13 @@ function roomFor2(o) {
       const p = plateOf(s);
       if (contSlope(s.x, s.z, 3) > 0.55 || !bears(s) || besideFind(s.x, s.z)) return false;
       const nx = Math.max(1, Math.ceil(p.hx)), nz = Math.max(1, Math.ceil(p.hz));
-      row4 = ROW5.test(s.kind) ? s.kind : null;
+      row5 = ROW5.test(s.kind) ? s.kind : null;
       let ok = true;
       for (let i = -nx; i <= nx && ok; i++) for (let k = -nz; k <= nz && ok; k++) {
         const u = i / nx * p.hx, v = k / nz * p.hz;
         ok = open3(p.cx + u * p.c + v * p.n, p.cz - u * p.n + v * p.c, gap, 0.9, over2);
       }
-      row4 = null;
+      row5 = null;
       return ok;
     }
   };
@@ -59148,21 +59180,21 @@ function arrive(o) {
     };
     const o0 = at6(i, 0);
     if (!o0) return false;
-    const c2 = cos(o0.yaw), n2 = sin(o0.yaw), spot2 = (u, v) => ({ x: o0.x + u * c2 - v * n2, z: o0.z - u * n2 - v * c2 }), row4 = w.row;
-    if (row4) {
-      const step = row4.every ?? 1, k0 = Math.max(0, Math.min(a.pts.length - 1 - (row4.n - 1) * step, i - Math.floor((row4.n - 1) * step / 2))), l = Array.from({ length: row4.n }, (_, k) => at6(k0 + k * step, row4.off));
+    const c2 = cos(o0.yaw), n2 = sin(o0.yaw), spot2 = (u, v) => ({ x: o0.x + u * c2 - v * n2, z: o0.z - u * n2 - v * c2 }), row5 = w.row;
+    if (row5) {
+      const step = row5.every ?? 1, k0 = Math.max(0, Math.min(a.pts.length - 1 - (row5.n - 1) * step, i - Math.floor((row5.n - 1) * step / 2))), l = Array.from({ length: row5.n }, (_, k) => at6(k0 + k * step, row5.off));
       if (l.some((q) => !q || !room3(q.x, q.z, 1.2) || contRoadDistance(q.x, q.z) < 0.7)) return false;
     }
-    if (w.pieces || !row4) {
+    if (w.pieces || !row5) {
       const deep2 = w.deep / 2, mid = spot2(0, deep2 + 0.6);
       if (!seen && !room3(mid.x, mid.z, Math.max(deep2, Math.min(w.wide, 6)) * 0.9)) return false;
       if (contRoadDistance(mid.x, mid.z) < deep2 * 0.7 || a.track && toLines([a.pts], mid.x, mid.z, deep2 + 6) < deep2 + 1) return false;
     }
-    if (row4) {
-      const step = row4.every ?? 1, k0 = Math.max(0, Math.min(a.pts.length - 1 - (row4.n - 1) * step, i - Math.floor((row4.n - 1) * step / 2))), kind2 = row4.of === "wall" ? homes2.wall : row4.of === "hedge" ? homes2.hedge : row4.of, gap = 1 + Math.floor(rng2() * (row4.n - 2));
-      for (let k = 0; k < row4.n; k++) {
+    if (row5) {
+      const step = row5.every ?? 1, k0 = Math.max(0, Math.min(a.pts.length - 1 - (row5.n - 1) * step, i - Math.floor((row5.n - 1) * step / 2))), kind2 = row5.of === "wall" ? homes2.wall : row5.of === "hedge" ? homes2.hedge : row5.of, gap = 1 + Math.floor(rng2() * (row5.n - 2));
+      for (let k = 0; k < row5.n; k++) {
         if (step === 1 && k === gap && rng2() < 0.6) continue;
-        const q = at6(k0 + k * step, row4.off);
+        const q = at6(k0 + k * step, row5.off);
         put3(kind2, q.x, q.z, q.yaw + (step === 1 ? (rng2() - 0.5) * 0.08 : 0), kind2 === "hedge" ? 0.94 : 1, rng2);
       }
     }
@@ -59178,8 +59210,8 @@ function arrive(o) {
       const m0 = spot2(0, w.deep / 2 + 0.4);
       o.clearings.push({ x: cm(m0.x), z: cm(m0.z), r: cm(hypot(w.wide, w.deep / 2) * (w.wide > 9 ? 0.8 : 1) + 1) });
     }
-    if (row4 && (row4.every ?? 1) === 1) for (let k = 1; k < row4.n; k += 2) {
-      const q = at6(Math.min(a.pts.length - 1, i - Math.floor(row4.n / 2) + k), row4.off);
+    if (row5 && (row5.every ?? 1) === 1) for (let k = 1; k < row5.n; k += 2) {
+      const q = at6(Math.min(a.pts.length - 1, i - Math.floor(row5.n / 2) + k), row5.off);
       if (q) o.clearings.push({ x: cm(q.x), z: cm(q.z), r: 4.4 });
     }
     return true;
@@ -60088,7 +60120,7 @@ var TALL = /* @__PURE__ */ new Set(["inn", "townhouse", "fine_house", "store", "
 var WALLS2 = /* @__PURE__ */ new Set(["palisade", "palisade_gate", "stone_wall", "stone_gate", "round_tower", "watchtower", "fence", "hedge"]);
 var MIDDLES = ["fountain", "statue", "well", "campfire"];
 var E9 = Math.PI / 2;
-var row3 = (k, x, z, n2, turn2 = 0) => {
+var row4 = (k, x, z, n2, turn2 = 0) => {
   const step = sizeOf(k).hx * 2;
   return Array.from({ length: n2 }, (_, i) => {
     const t3 = (i - (n2 - 1) / 2) * step;
@@ -60096,11 +60128,11 @@ var row3 = (k, x, z, n2, turn2 = 0) => {
   });
 };
 var USES = {
-  orchard: { r: 5.4, pieces: (side, r) => [["t", -2.7, -2.5], ["t", 2.5, -2.8], ["t", -2.4, 2.4], ["t", 2.8, 2.3], ["bench", 0, -0.2, r() * 0.6], ["barrels", 0.6, 3.6], ...row3(side, 0, -5, 2)] },
-  pen: { r: 5.2, pieces: (_side, r) => [...row3("fence", 0, -3.6, 2), ...row3("fence", -4.1, -1.8, 1, E9), ...row3("fence", -4.1, 2.2, 1, E9), ...row3("fence", 4.1, -1.8, 1, E9), ...row3("fence", -2, 4.1, 1), ["haystack", -2.2, -1.6, r() * 6, 0.72], ["log_pile", 2.3, -2.5, 0.06]] },
-  beds: { r: 4.3, pieces: (side) => [["garden", 0, -1.9], ["garden", 0, 1.9], ...row3(side, 0, -4, 1), ["barrels", 3.5, 0]] },
-  garden: { r: 3.2, pieces: (side) => [["garden", 0, 0.4], ...row3(side, 0, -2, 1)] },
-  graves: { r: 3.2, pieces: (side, r) => [...[-1.9, -0.6, 0.8, 2].flatMap((x) => [["gravestone", x + (r() - 0.5) * 0.3, 0.9, (r() - 0.5) * 0.3], ["gravestone", x + (r() - 0.5) * 0.3, -1.1, (r() - 0.5) * 0.3]]), ...row3(side, 0, -2.6, 1)] },
+  orchard: { r: 5.4, pieces: (side, r) => [["t", -2.7, -2.5], ["t", 2.5, -2.8], ["t", -2.4, 2.4], ["t", 2.8, 2.3], ["bench", 0, -0.2, r() * 0.6], ["barrels", 0.6, 3.6], ...row4(side, 0, -5, 2)] },
+  pen: { r: 5.2, pieces: (_side, r) => [...row4("fence", 0, -3.6, 2), ...row4("fence", -4.1, -1.8, 1, E9), ...row4("fence", -4.1, 2.2, 1, E9), ...row4("fence", 4.1, -1.8, 1, E9), ...row4("fence", -2, 4.1, 1), ["haystack", -2.2, -1.6, r() * 6, 0.72], ["log_pile", 2.3, -2.5, 0.06]] },
+  beds: { r: 4.3, pieces: (side) => [["garden", 0, -1.9], ["garden", 0, 1.9], ...row4(side, 0, -4, 1), ["barrels", 3.5, 0]] },
+  garden: { r: 3.2, pieces: (side) => [["garden", 0, 0.4], ...row4(side, 0, -2, 1)] },
+  graves: { r: 3.2, pieces: (side, r) => [...[-1.9, -0.6, 0.8, 2].flatMap((x) => [["gravestone", x + (r() - 0.5) * 0.3, 0.9, (r() - 0.5) * 0.3], ["gravestone", x + (r() - 0.5) * 0.3, -1.1, (r() - 0.5) * 0.3]]), ...row4(side, 0, -2.6, 1)] },
   shade: { r: 2.1, pieces: () => [["t", 0, -0.3], ["bench", 0, 1.3]] },
   carts: { r: 2.6, pieces: (_side, r) => [["cart", -0.8, 0, (r() - 0.5) * 0.5], ["crates", 1.4, -0.9, r() * 6], ["barrels", 1.3, 1]] },
   tree: { r: 1.25, pieces: () => [["t", 0, 0]] },
@@ -60426,11 +60458,11 @@ function settleRealm() {
 }
 
 // packages/shared/src/realm/tables.ts
-function standing2(region4, row4) {
-  const at6 = () => planOf(region4)?.people.get(row4.id) ?? doorBelow(row4.id);
-  return Object.defineProperties({ ...row4 }, { x: { get: () => at6()?.x ?? 0, enumerable: true }, z: { get: () => at6()?.z ?? 0, enumerable: true }, yaw: { get: () => at6()?.yaw ?? 0, enumerable: true } });
+function standing2(region4, row5) {
+  const at6 = () => planOf(region4)?.people.get(row5.id) ?? doorBelow(row5.id);
+  return Object.defineProperties({ ...row5 }, { x: { get: () => at6()?.x ?? 0, enumerable: true }, z: { get: () => at6()?.z ?? 0, enumerable: true }, yaw: { get: () => at6()?.yaw ?? 0, enumerable: true } });
 }
-var PEOPLE18 = { ...VALE_PEOPLE, ...Object.fromEntries(BOOKS.flatMap((b2) => Object.values(b2.people).map(({ draft: _draft, ...row4 }) => [row4.id, standing2(b2.id, row4)]))) };
+var PEOPLE18 = { ...VALE_PEOPLE, ...Object.fromEntries(BOOKS.flatMap((b2) => Object.values(b2.people).map(({ draft: _draft, ...row5 }) => [row5.id, standing2(b2.id, row5)]))) };
 var PERSON_IDS = Object.keys(PEOPLE18);
 var all5 = [...VALE_TALES, ...BOOKS.flatMap((b2) => b2.tales)];
 var TALES = Object.fromEntries(all5.map((t3) => [t3.id, t3]));
