@@ -1,84 +1,25 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/server/test/vale.test.ts (28 tests) 9145ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 8461ms
- ✓ packages/server/test/server.test.ts (15 tests) 46941ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 4822ms
-     ✓ serves static files without ever leaving the folder 316ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4357ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3383ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20369ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4812ms
-     ✓ shows other players running, jumping and stopping 1286ms
-     ✓ bounds a client that sends commands 10x too fast 4324ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 544ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 598ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 433ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 503ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 437ms
- ✓ packages/client/test/camera.test.ts (17 tests) 1944ms
-   ✓ orbit camera (12)
-     ✓ clears the view at the two spots in Briarvale where a newcomer had a cart and a burnt beam before his eyes 1788ms
- ✓ packages/server/test/dungeon.test.ts (13 tests) 2221ms
-   ✓ strength follows the number of players (1)
-     ✓ at the door, and when somebody leaves, but never in the middle of a fight 305ms
-   ✓ from the porch to the bell (7)
-     ✓ every boss falls, every way opens, and in the end it is over 624ms
- ✓ packages/client/test/vale-bodies.test.ts (231 tests) 3877ms
-   ✓ everybody in Briarvale has a body of their own (226)
-     ✓ stays inside the triangle budget 1081ms
- ✓ packages/server/test/land.test.ts (12 tests) 8809ms
-   ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 1050ms
-     ✓ is the same land every time 441ms
-     ✓ holds its water: no lake or river stands above the land beside it 983ms
-     ✓ has roads one can walk from end to end 702ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 2505ms
-     ✓ has no pit one falls into and never leaves 2483ms
- ✓ packages/client/test/director.test.ts (13 tests) 8ms
- ✓ packages/server/test/bank.test.ts (6 tests) 191ms
- ✓ packages/client/test/showers.test.ts (8 tests) 19ms
- ✓ packages/client/test/actors.test.ts (3 tests) 14ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 525ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 370ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 52356ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5398ms
-     ✓ see garrisons only where a hold stands on them 848ms
-     ✓ are crossed by the Host, and not used by it 422ms
-     ✓ are walked from end to end, and nobody goes for the traveller 26129ms
-     ✓ are ridden as well, and nobody goes for the rider 18879ms
- ✓ packages/shared/test/hops.test.ts (1 test) 1753ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 1751ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 2725ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 472ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 452ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 344ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 953ms
-   ✓ what each place in elderwood is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 345ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 11ms
- ✓ packages/server/test/ready.test.ts (5 tests) 4932ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 4218ms
- ✓ packages/client/test/party.test.ts (4 tests) 16ms
- ✓ packages/client/test/turns.test.ts (2 tests) 40ms
+(node:3541) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m11-commands.spec.ts:5:1 › what one types into the chat happens @smoke (26.4s)
 
- Test Files  18 passed (18)
-      Tests  386 passed (386)
-   Start at  00:05:00
-   Duration  153.75s (tests 89%, import 7%, transform 4%)
-
+  1 passed (49.9s)
