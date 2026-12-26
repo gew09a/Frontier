@@ -16,6 +16,8 @@ export interface Database {
   query: Sql;
   /** Runs `fn` in one transaction: all of it is stored, or none of it. */
   tx<T>(fn: (sql: Sql) => Promise<T>): Promise<T>;
+  /** Several questions about one and the same moment. Nothing can be changed in there, so nobody has to own anything for it. */
+  look<T>(fn: (sql: Sql) => Promise<T>): Promise<T>;
   readonly up: boolean;
   /** How long it has been unreachable, 0 while it is up. */
   readonly downForMs: number;
@@ -118,33 +120,40 @@ export function openDatabase(opts: { url: string; log(line: string): void; owner
   };
 
   const plain = bind(pool);
+  /** `begin` opens the transaction: with the fence, or in a way in which nothing can be written. */
+  const within = async <T>(begin: (sql: Sql) => Promise<void>, fn: (sql: Sql) => Promise<T>): Promise<T> => {
+    let client: pg.PoolClient;
+    try { client = await pool.connect(); } catch (err) { throw translate(err); }
+    // The pool stops listening while a client is checked out; the failing statement reports it anyway.
+    const ignore = (): void => {};
+    client.on('error', ignore);
+    const sql = bind(client);
+    let broken = false;
+    try {
+      await begin(sql);
+      const result = await fn(sql);
+      await sql('commit');
+      return result;
+    } catch (err) {
+      broken = true;
+      if (!(err instanceof DatabaseUnavailable)) await sql('rollback').then(() => { broken = false; }, () => {});
+      throw err;
+    } finally {
+      client.off('error', ignore);
+      // Destroying the connection also rolls back whatever it was in the middle of.
+      client.release(broken);
+    }
+  };
   const db: Database = {
     query: owner ? <R>(text: string, params?: readonly unknown[]) => (READS.test(text) ? plain<R>(text, params) : db.tx((sql) => sql<R>(text, params))) : plain,
     async tx(fn) {
       if (owner?.lost) throw new DatabaseUnavailable(TAKEN);
-      let client: pg.PoolClient;
-      try { client = await pool.connect(); } catch (err) { throw translate(err); }
-      // The pool stops listening while a client is checked out; the failing statement reports it anyway.
-      const ignore = (): void => {};
-      client.on('error', ignore);
-      const sql = bind(client);
-      let broken = false;
-      try {
+      return within(async (sql) => {
         await sql('begin');
         if (owner && (await sql(FENCE, [owner.lease])).count !== 1) { owner.lose(false); throw new DatabaseUnavailable(TAKEN); }
-        const result = await fn(sql);
-        await sql('commit');
-        return result;
-      } catch (err) {
-        broken = true;
-        if (!(err instanceof DatabaseUnavailable)) await sql('rollback').then(() => { broken = false; }, () => {});
-        throw err;
-      } finally {
-        client.off('error', ignore);
-        // Destroying the connection also rolls back whatever it was in the middle of.
-        client.release(broken);
-      }
+      }, fn);
     },
+    look: (fn) => within(async (sql) => { await sql('begin isolation level repeatable read, read only'); }, fn),
     get up() { return downSince === null; },
     get downForMs() { return downSince === null ? 0 : performance.now() - downSince; },
     onChange(listener) { listeners.add(listener); },

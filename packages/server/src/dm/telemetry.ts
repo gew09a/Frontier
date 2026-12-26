@@ -30,11 +30,6 @@ const HARD: ReadonlySet<string> = new Set(['elite', 'champion', 'boss']);
 /** A window is never shorter than a game day (or an hour, which is how fine the counters are): two proposals in a row should not find an empty world. */
 export const windowStart = (now: number, last: Date | null, dayMs: number): Date => new Date(Math.min(last?.getTime() ?? 0, now - Math.max(HOUR_MS, Math.min(dayMs, DAY_MS))));
 
-/** The world as it was at one single moment. */
-const consistent = <T>(db: Database, read: (sql: Sql) => Promise<T>): Promise<T> => db.tx(async (sql) => {
-  await sql('set transaction isolation level repeatable read, read only');
-  return read(sql);
-});
 
 interface CounterRow { counter: string; node: string; detail: string; value: number }
 const COUNTERS = `select counter, node, detail, sum(value) as value from world_counters where hour >= date_trunc('hour', $1::timestamptz, 'UTC') group by 1, 2, 3`;
@@ -69,7 +64,7 @@ function outcomeOf(sieges: readonly PastSiege[]): string | null {
 
 /** Throws if the result is not what the dungeon master may be shown. Nothing is stored here. */
 export async function collectTelemetry(db: Database, dayMs: number, now = Date.now()): Promise<SnapshotRow> {
-  return consistent(db, async (sql) => {
+  return db.look(async (sql) => {
     // The window begins where the last one that led to a proposal ended.
     const last = (await sql<{ at: Date | null }>('select max(t.taken_at) as at from telemetry_snapshots t where exists (select 1 from dm_directives d where d.snapshot_id = t.id)')).rows[0]!.at;
     const since = windowStart(now, last, dayMs);
@@ -112,7 +107,7 @@ export async function collectTelemetry(db: Database, dayMs: number, now = Date.n
 
 /** What the guardrails have to know and the simulation does not. Read again before every decision. */
 export function readFacts(db: Database, dayMs: number, now = Date.now()): Promise<DmFacts> {
-  return consistent(db, async (sql) => {
+  return db.look(async (sql) => {
     // The period the last snapshot described, and everything after it.
     const last = (await sql<{ since: Date }>('select since from telemetry_snapshots order by taken_at desc limit 1')).rows[0]?.since ?? null;
     const counters = (await sql<CounterRow>(COUNTERS, [windowStart(now, last, dayMs).toISOString()])).rows;
