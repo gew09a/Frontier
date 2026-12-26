@@ -3,7 +3,8 @@ import type { AuraDef, EnemyAbilityDef } from '../../data/types.ts';
 
 /**
  * Who went down with the abbey, and what came in with the water. Numbers are for one player of the same
- * level in uncommon gear; dungeonScale makes them right for more. Every mechanic a boss asks for is
+ * level in uncommon gear; scaling.ts makes them right for more. `life` is what a mistake costs, and how much
+ * danger there should be is written in docs/danger.md. Every mechanic a boss asks for is
  * taught first by somebody ordinary: cones by the brothers, casts to interrupt by the cantors, warnings
  * that leave something behind by the scribes, rings by the wardens, leaps by the lurkers.
  */
@@ -18,9 +19,9 @@ const TAU = Math.PI * 2;
 export const ABBEY_ABILITIES: readonly EnemyAbilityDef[] = [
   // ── Ordinary dead ──
   { ...base, id: 'e_sodden_swing', name: 'Sodden Swing', school: 'physical', target: 'none', area: { k: 'frontCone', r: 5, angle: TAU * 0.3, maxTargets: 20 }, range: 4.6, castMs: 1400, cooldownMs: 4500,
-    effects: [{ t: 'damage', base: 10, coeff: 1.35, life: 0.62 }], fx: { cast: 'swing', tier: 'medium' }, telegraph: { shape: { k: 'cone', r: 5, angle: TAU * 0.3 }, at: 'self' }, ai: { minRange: 0, maxRange: 4.2, weight: 3 } },
+    effects: [{ t: 'damage', base: 10, coeff: 1.35, life: 0.6 }], fx: { cast: 'swing', tier: 'medium' }, telegraph: { shape: { k: 'cone', r: 5, angle: TAU * 0.3 }, at: 'self' }, ai: { minRange: 0, maxRange: 4.2, weight: 3 } },
   { ...base, id: 'e_cold_hands', name: 'Cold Hands', school: 'frost', target: 'none', area: { k: 'frontCone', r: 3.8, angle: TAU * 0.24, maxTargets: 20 }, range: 3.4, castMs: 1100, cooldownMs: 6000,
-    effects: [{ t: 'damage', base: 3, coeff: 0.4, life: 0.33 }, { t: 'aura', aura: 'cold_hands', on: 'target' }], fx: { cast: 'swing', tier: 'small' }, telegraph: { shape: { k: 'cone', r: 3.8, angle: TAU * 0.24 }, at: 'self' }, ai: { minRange: 0, maxRange: 3, weight: 2 } },
+    effects: [{ t: 'damage', base: 3, coeff: 0.4, life: 0.3 }, { t: 'aura', aura: 'cold_hands', on: 'target' }], fx: { cast: 'swing', tier: 'small' }, telegraph: { shape: { k: 'cone', r: 3.8, angle: TAU * 0.24 }, at: 'self' }, ai: { minRange: 0, maxRange: 3, weight: 2 } },
   { ...base, id: 'e_low_chant', name: 'Low Chant', school: 'shadow', target: 'enemy', area: single, range: 22, castMs: 2200, cooldownMs: 5000, projectileSpeed: 17, interruptible: true,
     effects: [{ t: 'damage', base: 9, coeff: 1.1, life: 0.33 }], fx: { cast: 'channel', tier: 'medium' }, ai: { minRange: 0, maxRange: 22, weight: 4 } },
   { ...base, id: 'e_drag_under', name: 'Drag Under', school: 'frost', target: 'enemy', area: { k: 'aroundTarget', r: 3, maxTargets: 20 }, range: 22, castMs: 1700, cooldownMs: 7000,
@@ -43,7 +44,7 @@ export const ABBEY_ABILITIES: readonly EnemyAbilityDef[] = [
     effects: [{ t: 'dash', dir: 'forward', distance: 9, seconds: 0.36, hop: 0 }, { t: 'damage', base: 11, coeff: 1.25, life: 0.57 }], fx: { cast: 'slam', tier: 'medium' }, telegraph: { shape: { k: 'line', len: 11, width: 2.6 }, at: 'self' }, ai: { minRange: 0, maxRange: 11, weight: 4 } },
   // ── Mother Gudgeon, in the cloister ──
   { ...base, id: 'e_belly_flop', name: 'Belly Flop', school: 'physical', target: 'enemy', area: { k: 'aroundTarget', r: 4.4, maxTargets: 20 }, range: 26, castMs: 1700, cooldownMs: 13_000,
-    effects: [{ t: 'dash', dir: 'forward', distance: 14, seconds: 0.55, hop: 7 }, { t: 'damage', base: 20, coeff: 1.7, life: 0.45 }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 4.4 }, at: 'target' }, ai: { minRange: 0, maxRange: 26, weight: 5 } },
+    effects: [{ t: 'dash', dir: 'forward', distance: 14, seconds: 0.55, hop: 7 }, { t: 'damage', base: 20, coeff: 1.7, life: 0.43 }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 4.4 }, at: 'target' }, ai: { minRange: 0, maxRange: 26, weight: 5 } },
   { ...base, id: 'e_tail_sweep', name: 'Tail Sweep', school: 'physical', target: 'none', area: { k: 'frontCone', r: 7, angle: TAU * 0.4, maxTargets: 20 }, range: 6, castMs: 1500, cooldownMs: 9000,
     effects: [{ t: 'damage', base: 17, coeff: 1.6, life: 0.6 }], fx: { cast: 'swing', tier: 'large' }, telegraph: { shape: { k: 'cone', r: 7, angle: TAU * 0.4 }, at: 'self' }, ai: { minRange: 0, maxRange: 5.5, weight: 4 } },
   { ...base, id: 'e_silt_spit', name: 'Mouthful of Silt', school: 'nature', target: 'none', area: { k: 'aroundTarget', r: 2.7, maxTargets: 20 }, range: 30, castMs: 1600, cooldownMs: 14_000,
@@ -74,15 +75,15 @@ export const ABBEY_ABILITIES: readonly EnemyAbilityDef[] = [
     effects: [{ t: 'damage', base: 20, coeff: 1.9, life: 0.6 }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 5.6 }, at: 'self' }, ai: { minRange: 0, maxRange: 5, weight: 4 } },
   /** Runs right through. Into a rack, if one lets him. */
   { ...base, id: 'e_last_orders', name: 'Last Orders', school: 'physical', target: 'none', area: { k: 'frontCone', r: 17, angle: 0.36, maxTargets: 20 }, range: 17, castMs: 1700, cooldownMs: 15_000,
-    effects: [{ t: 'dash', dir: 'forward', distance: 15, seconds: 0.6, hop: 0 }, { t: 'damage', base: 20, coeff: 1.8, life: 0.52 }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'line', len: 17, width: 3.6 }, at: 'self' }, ai: { minRange: 4, maxRange: 17, weight: 6 } },
+    effects: [{ t: 'dash', dir: 'forward', distance: 15, seconds: 0.6, hop: 0 }, { t: 'damage', base: 20, coeff: 1.8, life: 0.48 }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'line', len: 17, width: 3.6 }, at: 'self' }, ai: { minRange: 4, maxRange: 17, weight: 6 } },
   /** Whatever he finds on the shelf behind him. */
   { ...base, id: 'e_corked', name: 'Corked', school: 'nature', target: 'none', area: { k: 'aroundTarget', r: 2.7, maxTargets: 20 }, range: 30, castMs: 1600, cooldownMs: 10_000,
-    effects: [{ t: 'damage', base: 11, coeff: 1.1, life: 0.55 }], fx: { cast: 'throw', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 2.7 }, at: 'scatter', count: 4, staggerMs: 260 }, ai: { minRange: 0, maxRange: 30, weight: 4 } },
+    effects: [{ t: 'damage', base: 11, coeff: 1.1, life: 0.52 }], fx: { cast: 'throw', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 2.7 }, at: 'scatter', count: 4, staggerMs: 260 }, ai: { minRange: 0, maxRange: 30, weight: 4 } },
   { ...base, id: 'e_good_year', name: 'A Good Year', school: 'nature', target: 'none', area: single, range: 40, castMs: 2800, cooldownMs: 30_000, interruptible: true,
     effects: [{ t: 'aura', aura: 'good_year', on: 'self' }], fx: { cast: 'channel', tier: 'large' }, ai: { minRange: 0, maxRange: 40, weight: 5, belowHp: 0.8 } },
   // ── The Abbot ──
   { ...base, id: 'e_crozier', name: 'Crozier', school: 'physical', target: 'none', area: { k: 'frontCone', r: 7.5, angle: TAU * 0.36, maxTargets: 20 }, range: 6, castMs: 1700, cooldownMs: 9000,
-    effects: [{ t: 'damage', base: 18, coeff: 1.6, life: 0.43 }], fx: { cast: 'nova', tier: 'large' }, telegraph: { shape: { k: 'cone', r: 7.5, angle: TAU * 0.36 }, at: 'self' }, ai: { minRange: 0, maxRange: 6, weight: 4 } },
+    effects: [{ t: 'damage', base: 18, coeff: 1.6, life: 0.41 }], fx: { cast: 'nova', tier: 'large' }, telegraph: { shape: { k: 'cone', r: 7.5, angle: TAU * 0.36 }, at: 'self' }, ai: { minRange: 0, maxRange: 6, weight: 4 } },
   { ...base, id: 'e_absolution', name: 'Absolution', school: 'holy', target: 'none', area: { k: 'aroundTarget', r: 3, maxTargets: 20 }, range: 30, castMs: 1800, cooldownMs: 14_000,
     effects: [{ t: 'damage', base: 14, coeff: 1.3, life: 0.33 }], fx: { cast: 'bless', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 3 }, at: 'scatter', count: 4, staggerMs: 300 }, ai: { minRange: 0, maxRange: 30, weight: 3 } },
   { ...base, id: 'e_last_rites', name: 'Last Rites', school: 'shadow', target: 'enemy', area: single, range: 40, castMs: 3200, cooldownMs: 24_000, projectileSpeed: 26, interruptible: true,
