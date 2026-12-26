@@ -232,13 +232,14 @@ const FRAG = /* glsl */`
 
   // ── Beside running water: shingle where it lies flat, wet earth above that, and the grass greener than anywhere else. ──
   if ( vBank.y > 0.004 ) {
-    float off = ( 1.0 - vBank.y ) * ${BANKS_M.river.toFixed(1)}, icy = smoothstep( 0.2, 0.7, vMore.x ), out_ = off + ( wide - 0.5 ) * 10.0 + ( n - 0.5 ) * 3.6;
+    float off = ( 1.0 - vBank.y ) * ${BANKS_M.river.toFixed(1)}, icy = smoothstep( 0.2, 0.7, vMore.x ), tuft = texture( uSurfTint, vec3( wp / 5.3 + 0.19, float( SURF_EARTH ) ) ).a, out_ = off + ( wide - 0.5 ) * 10.0 + ( n - 0.5 ) * 3.6 + ( tuft - 0.5 ) * 4.5;
     col = mix( col, col * vec3( 0.78, 0.98, 0.70 ), turfy * smoothstep( 16.0, 5.0, off ) * ( 1.0 - icy ) * 0.65 );
     float mud = ( 1.0 - smoothstep( 1.4, 4.6, out_ ) ) * ( 1.0 - icy ); col = mix( col, vTone * vec3( 0.56, 0.49, 0.42 ), mud * 0.72 ); turfy *= 1.0 - mud;
-    float bar = 1.0 - smoothstep( 0.2, 2.2, out_ - 2.2 * smoothstep( 0.90, 0.985, vUp.y ) );
+    // Its edge is no edge: grass comes up in it in tufts, and further on single stones lie in the grass.
+    float bar = ( 1.0 - smoothstep( - 0.8, 5.2, out_ - 2.4 * smoothstep( 0.90, 0.985, vUp.y ) ) ) * 0.98;
     Surf peb; if ( bank ) peb = groundRound( GR_GRAVEL, vWorld, side ); else peb = groundFlat( GR_GRAVEL, wp );
-    float k = surfEdge( s, peb, bar, 0.30 );
-    col = mix( col, mix( mix( vRock * 1.3, vec3( 0.230, 0.212, 0.184 ), 0.5 ) * ( 0.70 + 0.55 * peb.h ), vTone * 0.8, icy * 0.75 ), k ); s = surfOver( s, peb, bar, 0.30 ); gloss = mix( gloss, 0.5, k );
+    float k = surfEdge( s, peb, bar, 0.46 );
+    col = mix( col, mix( mix( vRock * 1.3, vec3( 0.230, 0.212, 0.184 ), 0.5 ) * ( 0.70 + 0.55 * peb.h ), vTone * 0.8, icy * 0.75 ), k ); s = surfOver( s, peb, bar, 0.46 ); gloss = mix( gloss, 0.5, k );
   }
 
   // ── At the foot of a wall: what has come down from it, in the wall's own colour, thick against it and thinning out. ──

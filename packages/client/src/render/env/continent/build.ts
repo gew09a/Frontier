@@ -197,7 +197,7 @@ export function createBuilder(land: BuildLand): Builder {
           sum++; y += L[u]!; x += V[u * 2]!; z += V[u * 2 + 1]!; k = K[u]!;
         }
         // Where the ground drops away behind a bank it does not go on through the air, but lays itself down on it.
-        if (sum) { L[o] = K[o] === 0 && k === 5 ? Math.min(y / sum, ponds.height[o]! + 0.25) : y / sum; V[o * 2] = x / sum; V[o * 2 + 1] = z / sum; K[o] = k; T[o] = pass; }
+        if (sum) { const deep = ponds.height[o]!; L[o] = K[o] === 0 && k === 5 ? Math.min(y / sum, deep + 0.25) : K[o] === 0 && k === 3 && deep < y / sum - 0.3 ? deep - 0.15 : y / sum; V[o * 2] = x / sum; V[o * 2 + 1] = z / sum; K[o] = k; T[o] = pass; }
       }
       out.wet = any ? pool(out, cell) : 0;
       if (out.wet) for (let v = 0; v < FLAT; v++) if (out.level[v * 2]! > hi && out.flow[v * 4 + 3]! >= 0) hi = Math.max(hi, out.level[v * 2]!);

@@ -145,12 +145,12 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
       }
       foam = max( foam, ( 1.0 - smoothstep( 0.6, 2.6 + set_ * 2.0, lip ) ) * smoothstep( 0.18, 0.5, rag ) );
       // Out at sea a few crests break.
-      foam = max( foam, smoothstep( 0.86, 0.97, w1.z ) * smoothstep( 0.55, 0.9, w0.z ) * smoothstep( 0.35, 0.65, rag ) * 0.75 * mid_ );
+      foam = max( foam, smoothstep( 0.88, 0.99, w1.z ) * smoothstep( ${PAINTED ? '0.74, 0.96' : '0.55, 0.9'}, w0.z ) * smoothstep( 0.35, 0.65, rag ) * 0.75 * mid_ );
     } else if ( ! swamp ) foam = ( 1.0 - smoothstep( 0.05, 0.55 + speed * 0.12, lip ) ) * smoothstep( 0.35, 0.6, rag ) * 0.7 * smoothstep( 0.6, 2.6, speed );
-    float white = max( vRun.z, smoothstep( 2.2, 5.0, speed ) * 0.75 );
+    float white = max( vRun.z, smoothstep( 2.2, 5.0, speed ) * 0.75 ), strand = 0.0;
     if ( white > 0.01 ) {
       vec3 f1 = carried( p, vRun.xy * 1.3, 0.16 ), f2 = carried( p + 5.1, vRun.xy * 1.6, 0.47 );
-      foam = max( foam, smoothstep( 0.98 - white * 0.62, 1.12 - white * 0.5, f1.z * 0.55 + f2.z * 0.5 + rag * 0.12 ) );
+      foam = max( foam, smoothstep( 1.02 - white * 0.52, 1.12 - white * 0.44, f1.z * 0.55 + f2.z * 0.5 + rag * 0.16 ) );
     }
     if ( fall > 0.0 ) {
       // Streaks that fall faster than the eye can follow, and a veil between them.
@@ -158,7 +158,9 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
       float turn = smoothstep( 0.35, 0.65, abs( hang.x ) / max( abs( hang.x ) + abs( hang.z ), 1e-3 ) );
       float t1 = vWater.y * 0.16 + uTime * 2.1, t2 = vWater.y * 0.42 + uTime * 3.4;
       float s1 = mix( wNoise( vec2( p.x * 1.9, t1 ) ), wNoise( vec2( p.y * 1.9, t1 ) ), turn ), s2 = mix( wNoise( vec2( p.x * 5.3, t2 ) ), wNoise( vec2( p.y * 5.3, t2 ) ), turn );
-      foam = mix( foam, 0.42 + 0.58 * smoothstep( 0.25, 0.75, s1 * 0.6 + s2 * 0.45 ), fall );
+      // Strands of white with water between them, and all of it white only where they come together.
+      strand = s1 * 0.6 + s2 * 0.45; foam = mix( foam, 0.12 + 0.80 * smoothstep( 0.40, 0.66, strand + 0.10 * vRun.z ), fall );
+      body = mix( body, mix( shoal, vec3( 0.150, 0.235, 0.240 ), 0.75 ) * ( 0.75 + 0.5 * s1 ), fall );
     }
     if ( swamp ) {
       // Duckweed, pushed together by nothing in particular.
@@ -168,7 +170,7 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
     ${PAINTED ? `// Laid on with a brush: a white lip with a clean edge that breathes along the shore, a second line that comes in and thins out, white water in
     // strokes and not in crumbs, and the depth in steps one can count.
     if ( ! swamp ) {
-      foam = smoothstep( 0.34, 0.52, foam ) * 0.92;
+      foam = mix( smoothstep( 0.34, 0.52, foam ) * 0.92, smoothstep( 0.30, 0.46, foam ) * 0.62 + 0.30 * foam, fall );
       float aa = clamp( fwidth( lip ), 0.05, 1.5 ), torn = wNoise( p * 0.9 + uTime * 0.05 ) * 0.6 + wNoise( p * 2.7 - uTime * 0.07 ) * 0.4, lap = 0.5 + 0.5 * sin( uTime * 0.7 + wNoise( p * 0.07 ) * 9.0 ), much = sea ? 1.0 : 0.36;
       float brim = ( 0.45 + 0.8 * lap ) * much, line = lip + ( torn - 0.5 ) * 1.7 * much, next = brim + ( 1.7 + 1.5 * ( 1.0 - lap ) ) * much;
       float lace = max( 1.0 - smoothstep( brim - aa, brim + aa, line ), ( 1.0 - smoothstep( 0.0, aa + 0.05, abs( line - next ) - 0.16 * much ) ) * smoothstep( 0.40, 0.50, torn ) * ( 0.35 + 0.45 * lap ) );
@@ -176,7 +178,7 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
       if ( ! sea ) lace *= clamp( smoothstep( 1.1, 3.0, speed ) + vRun.z, speed > 0.1 ? 0.0 : 0.5, 1.0 ) * smoothstep( 0.46, 0.60, wNoise( p * 0.31 + 3.0 ) + 0.25 * vRun.z );
       foam = max( foam * ( sea ? 0.8 : 1.0 ), lace * ( 1.0 - smoothstep( 90.0, 240.0, dist ) ) * ( 1.0 - fall ) );
       float steps = murk * 3.5; murk = mix( murk, ( floor( steps ) + smoothstep( 0.30, 0.70, fract( steps ) ) ) / 3.5, 0.65 );
-      body = mix( shoal * vec3( 1.15, 1.45, 1.30 ), abyss * vec3( 0.95, 1.15, 1.15 ), murk ) * ( 0.92 + 0.16 * w1.z );
+      body = mix( mix( shoal * vec3( 1.15, 1.45, 1.30 ), abyss * vec3( 0.95, 1.15, 1.15 ), murk ) * ( 0.92 + 0.16 * w1.z ), vec3( 0.135, 0.245, 0.250 ) * ( 0.62 + 0.75 * strand ), fall );
       // Light on the small waves, in long dabs.
       body += uSkyLow * 0.16 * smoothstep( 0.60, 0.66, w2.z * 0.62 + w1.z * 0.46 + ( gust - 0.5 ) * 0.22 ) * close * ( 1.0 - foam );
     }` : ''}
