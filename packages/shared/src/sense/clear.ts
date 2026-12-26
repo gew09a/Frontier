@@ -1,7 +1,6 @@
 import { cos, hypot, sin } from '../exact.ts';
 import { FOOTPRINTS, type Structure, type StructureKind } from '../frontier/layout.ts';
 import { REACH, SPREAD } from './reach.ts';
-import { STANDS } from './stand.ts';
 import { PART_OF, THROUGH, VERGE, HOUSE_M, isHouse } from './roads.ts';
 
 /** What comes in pieces: a piece that crosses a road is left out, because that is where one goes through. */
@@ -24,7 +23,7 @@ export function besideRoads(list: readonly Structure[], road: (x: number, z: num
     let x = s.x, z = s.z, moved = 0;
     for (let i = 0; i < 14; i++) {
       let least = Infinity, px = x, pz = z; for (const [u, v] of rimOf({ ...s, x, z })) { const d = road(u, v); if (d < least) { least = d; px = u; pz = v; } }
-      const short = VERGE + (STANDS[s.kind] === 'lies' ? 0.13 : 0.06) - least; if (short <= 0) return [moved ? { ...s, x, z } : s];
+      const short = VERGE + 0.06 - least; if (short <= 0) return [moved ? { ...s, x, z } : s];
       if (ROWS.test(s.kind) && moved + short > 1.1) return [];
       // Away from the road, seen from where it reaches in, unless that point lies on the far side of it.
       const e = 0.25; let gx = road(x + e, z) - road(x - e, z), gz = road(x, z + e) - road(x, z - e); if (hypot(gx, gz) < 0.05) { gx = road(px + e, pz) - road(px - e, pz); gz = road(px, pz + e) - road(px, pz - e); } const l = hypot(gx, gz) || 1;

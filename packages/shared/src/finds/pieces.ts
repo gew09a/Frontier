@@ -4,7 +4,7 @@ import { contHeight, contRoadDistance, waterAt } from '../continent/index.ts';
 import type { Structure, StructureKind } from '../frontier/layout.ts';
 import { dry } from '../realm/ground.ts';
 import { sizeOf } from '../realm/boxes.ts';
-import { leanOf } from '../sense/lean.ts';
+import { leanAt } from '../sense/lean.ts';
 import { STANDS } from '../sense/stand.ts';
 import { plateOf } from '../sense/tidy.ts';
 import { findsIn, luckOf } from './defs.ts';
@@ -104,18 +104,25 @@ export function seatOf(s: Structure): Seat | null {
   if (s.kind === 'f_raft') return { y: (waterAt(s.x, s.z)?.level ?? contHeight(s.x, s.z)) + 0.02, lean: 0, tilt: 0 };
   // The rod leans out over the bank, as far as the bank falls away.
   if (s.kind === 'f_rod') return { y: contHeight(s.x, s.z), lean: 0, tilt: Math.max(-0.6, Math.min(0.1, contHeight(s.x + sin(s.yaw) * 0.8, s.z + cos(s.yaw) * 0.8) - contHeight(s.x, s.z)) / 0.8) };
-  const how = STANDS[s.kind]; if (how === 'level' || how === 'grown') return null;
-  const { hx, hz } = spanOf(s), l = leanOf(s, contHeight, [-hx / s.s, hx / s.s, -hz / s.s, hz / s.s]); return { y: l.y - 0.02, lean: l.right, tilt: l.front };
+  // A mound is earth, heaped over whatever the ground does there: it goes along as beds do.
+  const how = STANDS[s.kind]; if (how === 'level' || how === 'grown' || s.kind === 'f_mound') return null;
+  // Steeper than people would set anything down: finds lie where they fell, and the hills here are what they are.
+  const { hx, hz } = spanOf(s), c = cos(s.yaw), n = sin(s.yaw), l = leanAt(s.x, s.z, s.yaw, -hx, hx, -hz, hz, 0.9, contHeight, 0.29);
+  // Down until no corner hangs, but not so far that the hill comes over another one.
+  let over = -Infinity; for (const [u, v] of [[hx, hz], [-hx, hz], [hx, -hz], [-hx, -hz], [0, 0]] as const) over = Math.max(over, contHeight(s.x + u * c + v * n, s.z - u * n + v * c) - u * l.right - v * l.front);
+  return { y: Math.max(l.y, over - LOOSE + 0.03) - 0.02, lean: l.right, tilt: l.front };
 }
-/** How far its worst corner is off the ground, or in it. */
-export function misfitOf(s: Structure): number {
+/** How far its corners are off the ground, or below nought in it. */
+function offGround(s: Structure): readonly number[] {
   const seat = seatOf(s);
-  if (!seat || s.kind === 'f_raft' || s.kind === 'f_rod') return 0;
+  if (!seat || s.kind === 'f_raft' || s.kind === 'f_rod') return [0];
   const { hx, hz } = spanOf(s), c = cos(s.yaw), n = sin(s.yaw);
-  return Math.max(...[[hx, hz], [-hx, hz], [hx, -hz], [-hx, -hz], [0, 0]].map(([x, z]) => Math.abs(seat.y + seat.lean * x! + seat.tilt * z! - contHeight(s.x + x! * c + z! * n, s.z - x! * n + z! * c))));
+  return [[hx, hz], [-hx, hz], [hx, -hz], [-hx, -hz], [0, 0]].map(([x, z]) => seat.y + seat.lean * x! + seat.tilt * z! - contHeight(s.x + x! * c + z! * n, s.z - x! * n + z! * c));
 }
+/** The worst of them. */
+export const misfitOf = (s: Structure): number => Math.max(...offGround(s).map(Math.abs));
 /** More than this, and it hangs in the air for all to see. */
-export const LOOSE = 0.36;
+export const LOOSE = 0.36, /** And what may as well stay away does so when there is more air than this under it. */ AIR = 0.24;
 /** The ground here takes what the find is about; what else belongs to it stays away where it does not. */
 export const sitsWell = (f: FindDef): boolean => f.kind === 'raft' || f.kind === 'fishing' || misfitOf(piecesAt(f)[0]!) <= LOOSE;
 
@@ -133,7 +140,7 @@ export function piecesAt(f: FindDef): readonly Structure[] {
     if (i > 0 && POLES.has(kind)) { const d = hypot(x, z), a0 = atan2(x, z); for (const [t, k] of [[0, 1], [0.7, 1], [-0.7, 1], [1.4, 1], [-1.4, 1], [2.2, 1], [-2.2, 1], [3.1, 1], [0.7, 1.6], [-0.7, 1.6], [2.2, 1.6], [-2.2, 1.6]] as const) { const q = outOf(f, sin(a0 + t) * d * k, cos(a0 + t) * d * k); if (dry(q.x, q.z) && contRoadDistance(q.x, q.z) >= 0.8 && Math.abs(contHeight(q.x, q.z) - h) <= DROP) return [{ kind, x: q.x, z: q.z, yaw: f.yaw + yaw, s, seed }]; } }
     if (i > 0 && !wet && (!dry(at.x, at.z) || Math.abs(contHeight(at.x, at.z) - h) > DROP || contRoadDistance(at.x, at.z) < 1.4)) return [];
     const piece: Structure = { kind, x: at.x, z: at.z, yaw: f.yaw + yaw, s, seed };
-    return i > 0 && !wet && misfitOf(piece) > LOOSE ? [] : [kind === 'f_bones' ? clearOfRoad(piece) : piece];
+    return i > 0 && !wet && (misfitOf(piece) > LOOSE || Math.max(...offGround(piece)) > AIR) ? [] : [kind === 'f_bones' ? clearOfRoad(piece) : piece];
   });
   known.set(f, list);
   return list;

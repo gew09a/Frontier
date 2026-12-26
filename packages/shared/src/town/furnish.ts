@@ -24,7 +24,9 @@ export class Ground {
   readonly doors = new Map<string, Door>();
   private readonly boxes = new Grid<{ q: readonly Pt[]; flat: boolean; x: number; z: number; r: number; seen: number }>(10); private asked = 0; private readonly kept = new Grid<{ x: number; z: number; r: number }>(10); private readonly counts = new Map<string, number>();
   readonly land: TownLand; /** Metres to the edge of the nearest street. */ readonly edge: (p: Pt) => number;
-  constructor(land: TownLand, edge: (p: Pt) => number = () => 9) { this.land = land; this.edge = edge; }
+  /** False where somebody has levelled every yard by hand (vale/dress.ts). */
+  private readonly wantsLevel: boolean;
+  constructor(land: TownLand, edge: (p: Pt) => number = () => 9, wantsLevel = true) { this.land = land; this.edge = edge; this.wantsLevel = wantsLevel; }
   /** The same point, moved off the street if it is not so far from it. */
   private off(p: Pt, want: number): Pt { let { x, z } = p; for (let i = 0; i < 3; i++) { const e = this.edge({ x, z }); if (e >= want) break; const gx = this.edge({ x: x + 0.3, z }) - this.edge({ x: x - 0.3, z }), gz = this.edge({ x, z: z + 0.3 }) - this.edge({ x, z: z - 0.3 }), l = hypot(gx, gz); if (l < 0.01) break; x += (gx / l) * (want - e); z += (gz / l) * (want - e); } return { x, z }; }
   /** Nobody puts anything here: before a door, round a stone, where the dead wake up. */
@@ -45,7 +47,7 @@ export class Ground {
     const s = o.s ?? 1, box: Rect = { x, z, yaw, ...halvesOf(kind, s) }, flat = FOOTPRINTS[kind].k === 'none' && kind !== 'alley_arch';
     if (kind === 'garden_bush' && this.land.wet(x, z)) return null;
     // What stands level is not dug into a bank for want of a flatter spot: somebody puts it elsewhere.
-    if (!o.large && !o.any && !o.sure && STANDS[kind] === 'level') { const hs = cornersOf(box).map((c) => this.land.height(c.x, c.z)); if (Math.max(...hs) - Math.min(...hs) > 0.8) return null; }
+    if (this.wantsLevel && !o.large && !o.any && !o.sure && STANDS[kind] === 'level') { const hs = cornersOf(box).map((c) => this.land.height(c.x, c.z)); if (Math.max(...hs) - Math.min(...hs) > 0.8) return null; }
     if (o.sure && this.structures.some((h) => h.plot !== undefined && far(h, box) < 24 && clash(cornersOf(box), cornersOf({ x: h.x, z: h.z, yaw: h.yaw, ...halvesOf(h.kind, h.s) }), -0.3))) return null;
     // What a plot is for may push small things aside, but not the people in the street.
     if (o.sure && cornersOf(box).some((p) => this.edge(p) < -0.42)) return null;
