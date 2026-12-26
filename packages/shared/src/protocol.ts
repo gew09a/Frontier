@@ -298,7 +298,7 @@ export interface WireTale {
   /** Progress on each of its goals. */
   parts: readonly number[];
   /** Where to go now, nearest first, for the map and the arrow. */
-  goals: readonly { x: number; z: number; r: number; /** Which of its goals that is, counted from 0. Left out when it is only about seeing somebody at the end. */ g?: number }[];
+  goals: readonly { x: number; z: number; r: number; /** Which of its goals that is, counted from 0. Left out when it is only about seeing somebody at the end. */ g?: number; /** Put there by the browser when it takes x to its true place: the sheet of the cave it lies in. */ under?: number }[];
 }
 /** `full`: MAX_ACTIVE_TALES reached. Tales whose time has not come are not offered at all, except for want of a level. */
 export interface TaleOffer { id: string; status: 'available' | 'active' | 'ready' | 'level' | 'full' | /** There to be had, for somebody smaller than me. */ 'past' | /** Work from a board that has just been done. */ 'resting'; /** Seconds until it is posted again. */ waitSec?: number }

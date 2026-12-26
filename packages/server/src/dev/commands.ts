@@ -1,6 +1,6 @@
 import { craftCommand } from '../world/crafts/dev.ts';
 import { findCommand } from '../world/finds/dev.ts';
-import { CLASSES, GOODS, type DevCommand } from '@frontier/shared';
+import { CLASSES, GOODS, isUnder, type DevCommand } from '@frontier/shared';
 import { removeAuras } from '../sim/combat/auras.ts';
 import { die } from '../sim/combat/death.ts';
 import { sendInventory } from '../sim/combat/loot.ts';
@@ -50,7 +50,7 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
     case 'fly': return;
     case 'teleport':
       // On the big land the ground may have to be planted first.
-      return zone.land ? setOut(zone, { player: p, to: zone.def.id, at: { x: cmd.x, z: cmd.z, yaw: p.move.yaw } }) : teleportPlayer(zone, p, cmd.x, cmd.z);
+      return zone.land && !isUnder(cmd.x) ? setOut(zone, { player: p, to: zone.def.id, at: { x: cmd.x, z: cmd.z, yaw: p.move.yaw } }) : teleportPlayer(zone, p, cmd.x, cmd.z);
     case 'dungeon': return devDungeon(world, p, cmd.id);
     case 'dungeonAt': return devDungeonAt(zone, p, cmd.room, cmd.clear === true);
     case 'heal':

@@ -16,6 +16,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?node=…, ?mode=tiers, ?mode=fly, ?mode=build   the frontier; see world-mode.ts
  *   ?mode=lookout[&who=mage|everyone]                      what stands behind the login; see lookout-mode.ts
  *   ?mode=hall&at=nave|crossing|…                         a dungeon from inside; see hall-mode.ts
+ *   ?mode=cave&x=&z=&yaw=                                 a cave under the continent; see cave-mode.ts
  *   ?mode=vale&at=town|farm|…, ?mode=valekit&list=inn:0   Briarvale; see vale-mode.ts
  *   ?mode=cells&cells=unit~anim~t~yaw~pitch~size;…  contact sheets and motion strips; see cells-mode.ts
  *   ?mode=close&list=barrels:0~35~14~1.2;…        close-ups of models and people; see close-mode.ts
@@ -136,6 +137,8 @@ if (mode === 'unit') {
   (await import('./lookout-mode.ts')).lookoutScene({ q, scene, camera, renderer });
 } else if (mode === 'hall') {
   (await import('./hall-mode.ts')).hallScene({ q, scene, camera, renderer });
+} else if (mode === 'cave') {
+  await (await import('./cave-mode.ts')).caveScene({ q, scene, camera, renderer });
 } else if (mode === 'cells') {
   (await import('./cells-mode.ts')).cellScene(q, renderer);
   Object.assign(window, { __tiled: true });
