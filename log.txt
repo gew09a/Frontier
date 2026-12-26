@@ -1,35 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 11547ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 4869ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 1215ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 439ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 4802ms
- ✓ packages/client/test/beasts-bodies.test.ts (113 tests) 3662ms
- ✓ packages/client/test/monsters.test.ts (103 tests) 3608ms
-   ✓ the bestiary (80)
-     ✓ stays inside the triangle budget and says its true size 1558ms
-   ✓ voices (2)
-     ✓ keeps cries of pain shorter and quieter than alerts, and alerts under a second and a half 1256ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 85ms
- ✓ packages/client/test/far-towns.test.ts (3 tests) 2416ms
-   ✓ towns seen from afar (3)
-     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 807ms
-     ✓ end up the same whether one has come from afar or was there from the start 890ms
- ✓ packages/client/test/ui-guide.test.ts (7 tests) 5ms
- ✓ packages/client/test/ranges.test.ts (5 tests) 445ms
-   ✓ how far things are seen (5)
-     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 441ms
- ✓ packages/client/test/lookout.test.ts (2 tests) 1010ms
-   ✓ the scene behind the login (2)
-     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1006ms
- ✓ packages/client/test/turns.test.ts (2 tests) 38ms
+ ✓ packages/server/test/aldermark.test.ts (12 tests) 59411ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 54459ms
+     ✓ remembers who was killed, also while nobody is there 477ms
+   ✓ getting about (4)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3680ms
 
- Test Files  9 passed (9)
-      Tests  258 passed (258)
-   Start at  01:59:59
-   Duration  35.75s (tests 65%, import 20%, transform 15%)
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  01:59:33
+   Duration  63.05s (tests 94%, transform 5%, import 1%)
 
