@@ -1,20 +1,78 @@
-[12s] ready
-[12s] baked
-warrior_bare-9m {"calls":79,"triangles":1734497,"programs":38,"geometries":63,"createMs":6763,"updateMs":0.337}
-warrior_bare-9mrun {"calls":64,"triangles":1291605,"createMs":6763,"updateMs":0.327}
-warrior_bare-moves {"calls":136,"triangles":5838,"programs":10,"geometries":3}
-warrior_bare-front {"calls":64,"triangles":1098388,"programs":38,"geometries":48,"createMs":6592,"updateMs":0.367}
-warrior_bare-side {"calls":49,"triangles":653972,"createMs":6592,"updateMs":0.372}
-warrior_bare-back {"calls":49,"triangles":653458,"createMs":6592,"updateMs":0.408}
-warrior_bare-face {"calls":64,"triangles":1142655,"programs":38,"geometries":48,"createMs":6623,"updateMs":0.373}
-[132s] pictures
-total 744
-drwxr-xr-x 2 runner runner   4096 Dec 26 00:00 .
+[16s] ready
+S_woman triangles 26412 corners 14572 pieces 17 4.4s
+S_man triangles 29650 corners 16741 pieces 18 5.0s
+[29s] baked
+S_man-9m {"calls":78,"triangles":1776283,"programs":37,"geometries":63,"createMs":6437,"updateMs":0.315}
+S_man-9mrun {"calls":64,"triangles":1315441,"createMs":6437,"updateMs":0.387}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Error: person S_woman is not loaded (&people=)
+    at spawnPerson (http://127.0.0.1:5491/src/preview/people.ts:134:16)
+    at spawnUnit (http://127.0.0.1:5491/src/preview/simulate.ts:19:10)
+    at put (http://127.0.0.1:5491/src/preview/vale-mode.ts:297:14)
+    at look (http://127.0.0.1:5491/src/preview/vale-mode.ts:305:4)
+    at again (http://127.0.0.1:5491/src/preview/vale-mode.ts:377:17)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:15)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at /home/runner/work/Frontier/Frontier/packages/client/src/preview/shoot.mjs:17:29 {
+  log: []
+}
+
+Node.js v22.23.5
+S_man-moves {"calls":128,"triangles":29650,"programs":9,"geometries":3}
+S_woman-moves {"calls":128,"triangles":26412,"programs":9,"geometries":3}
+S_man-front {"calls":63,"triangles":1140174,"programs":37,"geometries":48,"createMs":6418,"updateMs":0.315}
+S_man-side {"calls":49,"triangles":677808,"createMs":6418,"updateMs":0.315}
+S_man-back {"calls":49,"triangles":677294,"createMs":6418,"updateMs":0.292}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Error: person S_woman is not loaded (&people=)
+    at spawnPerson (http://127.0.0.1:5491/src/preview/people.ts:134:16)
+    at spawnUnit (http://127.0.0.1:5491/src/preview/simulate.ts:19:10)
+    at put (http://127.0.0.1:5491/src/preview/vale-mode.ts:297:14)
+    at look (http://127.0.0.1:5491/src/preview/vale-mode.ts:305:4)
+    at again (http://127.0.0.1:5491/src/preview/vale-mode.ts:377:17)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:15)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at /home/runner/work/Frontier/Frontier/packages/client/src/preview/shoot.mjs:17:29 {
+  log: []
+}
+
+Node.js v22.23.5
+S_man-face {"calls":63,"triangles":1184441,"programs":37,"geometries":48,"createMs":6323,"updateMs":0.342}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Error: person S_woman is not loaded (&people=)
+    at spawnPerson (http://127.0.0.1:5491/src/preview/people.ts:134:16)
+    at spawnUnit (http://127.0.0.1:5491/src/preview/simulate.ts:19:10)
+    at put (http://127.0.0.1:5491/src/preview/vale-mode.ts:297:14)
+    at look (http://127.0.0.1:5491/src/preview/vale-mode.ts:305:4)
+    at again (http://127.0.0.1:5491/src/preview/vale-mode.ts:377:17)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:15)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at /home/runner/work/Frontier/Frontier/packages/client/src/preview/shoot.mjs:17:29 {
+  log: []
+}
+
+Node.js v22.23.5
+[155s] pictures
+total 768
+drwxr-xr-x 2 runner runner   4096 Dec 26 00:01 .
 drwxr-xr-x 4 runner runner   4096 Dec 25 23:58 ..
--rw-r--r-- 1 runner runner 157517 Dec 25 23:59 warrior_bare-9m.jpg
--rw-r--r-- 1 runner runner 157203 Dec 25 23:59 warrior_bare-9mrun.jpg
--rw-r--r-- 1 runner runner  60439 Dec 26 00:00 warrior_bare-back.jpg
--rw-r--r-- 1 runner runner  58719 Dec 26 00:00 warrior_bare-face.jpg
--rw-r--r-- 1 runner runner  71354 Dec 26 00:00 warrior_bare-front.jpg
--rw-r--r-- 1 runner runner 162926 Dec 25 23:59 warrior_bare-moves.jpg
--rw-r--r-- 1 runner runner  70106 Dec 26 00:00 warrior_bare-side.jpg
+-rw-r--r-- 1 runner runner 156630 Dec 25 23:59 S_man-9m.jpg
+-rw-r--r-- 1 runner runner 156502 Dec 26 00:00 S_man-9mrun.jpg
+-rw-r--r-- 1 runner runner  68200 Dec 26 00:00 S_man-back.jpg
+-rw-r--r-- 1 runner runner  69828 Dec 26 00:01 S_man-face.jpg
+-rw-r--r-- 1 runner runner  69580 Dec 26 00:00 S_man-front.jpg
+-rw-r--r-- 1 runner runner  87198 Dec 26 00:00 S_man-moves.jpg
+-rw-r--r-- 1 runner runner  70842 Dec 26 00:00 S_man-side.jpg
+-rw-r--r-- 1 runner runner  79204 Dec 26 00:00 S_woman-moves.jpg
