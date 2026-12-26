@@ -24,7 +24,7 @@ export function barn(_v: number, d: Detail, open = false): Prop {
   // Roof planes: laid over in strips, and sagging between the frames.
   const strips = d ? 1 : 7, planes: Poly[] = [];
   for (const s of [-1, 1]) for (const [z0, y0, z1, y1] of [[W / 2 + 0.42, eave - 0.42, W * 0.31, knee], [W * 0.31 + 0.12, knee - 0.02, 0, top]] as const) for (let k = 0; k < strips; k++) {
-    const over = BUILDS ? 0.46 : 0.5, a = -D / 2 - over + ((D + over * 2) * k) / strips, b = a + (D + over * 2) / strips + 0.01;
+    const a = -D / 2 - 0.5 + ((D + 1) * k) / strips, b = a + (D + 1) / strips + 0.01;
     planes.push(extrude([[s * z0, y0], [s * z0, y0 + 0.24], [s * z1, y1 + 0.22], [s * z1, y1]], a, b));
   }
   const sag = (p: Poly): Poly => (d ? p : warp(p, (x, y, z) => [x, y - 0.34 * (1 - Math.min(1, Math.abs(x) / 6.8) ** 2) * Math.max(0, (y - eave) / 5), z]));
@@ -44,7 +44,7 @@ export function barn(_v: number, d: Detail, open = false): Prop {
   out.push(part(join(...leaves.map(([x, , z, a]) => xf(join(xf(block(0.16, 3.3, 0.06), { r: [0, 0, 0.52] }), xf(block(1.6, 0.18, 0.06), { p: [0, 1.35, 0] }), xf(block(1.6, 0.18, 0.06), { p: [0, -1.35, 0] })), { p: [x + Math.sin(a) * 0.11, 1.8, z + Math.cos(a) * 0.11], r: [0, a, 0] }))), { c: cream, v: 0.1, surf: 'timber' }));
   // Hay hanging out of the loft, a ladder, a wheel that waits for its cart.
   const r = mulberry32(3);
-  out.push(part(join(xf(rock(r, 0.7, { detail: 1, cuts: 0, rough: 0.2, squash: [1, 0.55, 0.5] }), { p: [0.1, 5.4, D / 2 + 0.05] }), xf(rock(r, 0.6, { detail: 1, cuts: 0, rough: 0.2, squash: [1.2, 0.5, 0.9] }), { p: [2.9, 0.15, D / 2 + 0.6] })), straw), part(xf(wheel(0.62, 0.1), { p: [-3.3, 0.6, D / 2 + 0.35], r: [0, Math.PI / 2, 0.25] }), timber));
+  out.push(part(join(xf(rock(r, 0.7, { detail: 1, cuts: 0, rough: 0.2, squash: [1, 0.55, 0.5] }), { p: [0.1, 5.4, D / 2 + 0.05] }), xf(rock(r, 0.6, { detail: 1, cuts: 0, rough: 0.2, squash: [1.2, 0.5, 0.9] }), { p: [2.9, 0.15, D / 2 + (BUILDS ? 0.55 : 0.6)] })), straw), part(xf(wheel(0.62, 0.1), { p: [-3.3, 0.6, D / 2 + 0.35], r: [0, Math.PI / 2, 0.25] }), timber));
   out.push(part(join(...[-0.22, 0.22].map((x) => tube([[-3.0 + x, 0, D / 2 + 1.0], [-1.7 + x * 0.9, 5.3, D / 2 + 0.2]], [0.045, 0.04], 5)), ...Array.from({ length: 9 }, (_, i) => { const t = (i + 0.6) / 10; return xf(block(0.5, 0.05, 0.05), { p: [-3.0 + 1.3 * t, 5.3 * t, D / 2 + 1.0 - 0.8 * t] }); })), plank));
   return out;
 }

@@ -117,7 +117,11 @@ export function windowAt(w0: number, h0: number, p: V3, yaw: number, d: Detail, 
   const wood = byBuilt('#6b6152', '#453d34', shutter ?? '#5b4a38'), leaf = (x: number, turn: number, drop = 0): Poly => { const lw = w * 0.5, n = 3; return xf(join(...Array.from({ length: n }, (_, i) => xf(block(lw / n - 0.006, h * 1.02 - dice(i, k) * 0.02, 0.028, { bev: d ? 0 : 0.005 }), { p: [-lw / 2 + ((i + 0.5) * lw) / n, 0, 0] })), ...[-0.3, 0.3].map((y) => xf(block(lw * 0.94, 0.06, 0.02), { p: [0, h * y, 0.022] }))), { p: [x, drop, 0.045], r: [0, 0, turn] }); };
   if (d) return [closed ? part(xf(block(w, h, 0.06), t), plankOf(wood)) : part(xf(block(w, h, 0.05), t), lit)];
   const f = byBuilt(0.065, 0.065, 0.088), out: Prop = [part(xf(join(...[-1, 1].map((s) => xf(block(f, h + f * 2, 0.1, { bev: PLANED * 0.8 }), { p: [s * (w / 2 + f / 2), 0, 0] })), xf(block(w + f * 2, f, 0.1, { bev: PLANED * 0.8 }), { p: [0, h / 2 + f / 2, 0] }), xf(block(w + f * 2 + byBuilt(0.07, 0.07, 0.1), byBuilt(0.05, 0.05, 0.075), byBuilt(0.15, 0.15, 0.19), { bev: byBuilt(0.01, 0.01, 0.016) }), { p: [0, -h / 2 - 0.025, 0.02] })), t), timber)];
-  if (closed) out.push(part(xf(join(leaf(-w / 4, 0), leaf(w / 4, HAND.ruin > 0.5 && k < 0.12 ? -0.05 : 0)), t), plankOf(wood)));
+  if (closed) {
+    out.push(part(xf(join(leaf(-w / 4, 0), leaf(w / 4, HAND.ruin > 0.5 && k < 0.12 ? -0.05 : 0)), t), plankOf(wood)));
+    // Shutters never quite meet: whoever is up late has a line of light between them.
+    out.push(part(xf(xf(block(0.011, h * 0.9, 0.03, { bev: 0 }), { p: [0, 0, 0.047] }), t), lit));
+  }
   else {
     // The glass stands a hand behind the face of the frame; small panes, because large ones cannot be had.
     const cols = Math.max(2, Math.round(w / 0.2)), rows = Math.max(3, Math.round(h / 0.22)), bars = [...Array.from({ length: cols - 1 }, (_, i) => xf(block(i === (cols >> 1) - 1 && cols % 2 === 0 ? 0.04 : 0.014, h, 0.02, { bev: 0 }), { p: [-w / 2 + ((i + 1) * w) / cols, 0, 0.012] })), ...Array.from({ length: rows - 1 }, (_, i) => xf(block(w, 0.012, 0.02, { bev: 0 }), { p: [0, -h / 2 + ((i + 1) * h) / rows, 0.012] }))];
