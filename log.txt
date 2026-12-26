@@ -1,80 +1,115 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlements.test.ts (21 tests) 10212ms
-   ✓ a place that nobody runs (5)
-     ✓ begins at a founding site by what is done around it, and stands there with people in it 1407ms
-     ✓ is one where nobody hostile walks about between the houses 319ms
-   ✓ a charter (3)
-     ✓ plants a camp there, in one go with the coins it took 626ms
-   ✓ running it (6)
-     ✓ goes to one of two who ask in the same moment, and only that one pays 380ms
-     ✓ builds: paid from the treasury, done with time, and then it does what it says 406ms
-     ✓ lets somebody run one place only 685ms
-   ✓ living there (4)
-     ✓ has work on the board that is paid once 495ms
-     ✓ sends coaches between places that have stables 1377ms
-   ✓ raids (2)
-     ✓ are not there unless somebody wants them, come by a road, and can be held 539ms
-     ✓ leave something to mend when nobody holds them 307ms
-   ✓ a restart (1)
-     ✓ gives back the same places, deeds and homes 462ms
- ✓ packages/server/test/enemyCombat.test.ts (23 tests) 182ms
- ✓ packages/server/test/valeChoices.test.ts (24 tests) 10376ms
-   ✓ carts stop here (3)
-     ✓ way 0 ends with "home", and somebody is there because of it 7190ms
-   ✓ one puff for a man (2)
-     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 433ms
-   ✓ over a real connection (1)
-     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1776ms
- ✓ packages/client/test/caves.test.ts (13 tests) 19230ms
-   ✓ the cave underfold (13)
-     ✓ opens into a bank, wide enough and with the same ground before the line and behind it 14453ms
-     ✓ can be run through with the game's own feet and lens to its far end and out on the grass again: nobody is held by the rock, and he stays the middle of the picture 395ms
-     ✓ keeps him the middle everything turns round, whoever runs, looks about or fights in it 2235ms
-     ✓ is there in the end also where nobody has any time for it: whoever arrives beside one waits for that 382ms
-     ✓ takes no picture from outside its rock, however somebody turns with his back to it 1614ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 308ms
- ✓ packages/shared/test/walls.test.ts (12 tests) 2379ms
-   ✓ ground one may walk on (2)
-     ✓ on the ground of Briarvale too, wherever nothing near is a wall 1785ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 43ms
- ✓ packages/server/test/control.test.ts (10 tests) 10ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1386ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1366ms
- ✓ packages/client/test/far-towns.test.ts (4 tests) 2295ms
-   ✓ towns seen from afar (4)
-     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 738ms
-     ✓ end up the same whether one has come from afar or was there from the start 772ms
- ✓ packages/client/test/showers.test.ts (8 tests) 13ms
- ✓ packages/client/test/lanterns.test.ts (2 tests) 26185ms
-   ✓ lanterns (2)
-     ✓ stand against something solid, in no street and before no door, and leave no high street of a town in the dark 24840ms
-     ✓ light Larkwell: its square, the ground before the old gate, and the ways between 1343ms
- ✓ packages/client/test/waiting.test.ts (4 tests) 19ms
- ✓ packages/client/test/tabtarget.test.ts (7 tests) 4ms
-stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
-query 69 ns, height 89 ns, water 185 ns, one movement step 6.1 us, planting a cell 1.3 ms (worst 194.6), wild cell 0.19 ms
+ ✓ packages/shared/test/items.test.ts (36 tests) 1722ms
+   ✓ generated things (7)
+     ✓ hold together, whatever is rolled 528ms
+   ✓ wearing (8)
+     ✓ never loses or doubles anything, whatever is put on, taken off and moved 321ms
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
- ✓ packages/server/test/realGround.test.ts (2 tests) 8544ms
-   ✓ the real ground (2)
-     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1264ms
-     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 6202ms
- ✓ packages/server/test/openTowns.test.ts (2 tests) 8541ms
-   ✓ the villages and towns of the continent (2)
-     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 7882ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 4ms
- ✓ packages/client/test/party.test.ts (4 tests) 14ms
- ✓ packages/server/test/leveling.test.ts (3 tests) 3677ms
-   ✓ the road to level 50 (3)
-     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1489ms
-     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1076ms
-     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1111ms
+ ✓ packages/server/test/sieges.test.ts (14 tests) 500ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1361ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 676ms
+ ✓ packages/shared/test/settlements.test.ts (26 tests) 70ms
+ ✓ packages/client/test/flora.test.ts (11 tests) 1335ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1119ms
+ ❯ packages/client/test/closed.test.ts (9 tests | 1 failed) 69267ms
+   ✓ the camera under the open sky (2)
+     ✓ hangs where it hung, in every picture of ten minutes through Briarvale 4495ms
+     ✓ and in Hollowdown 7764ms
+   ❯ the camera where there is rock round one (7)
+     ✓ stays out of the rock and in sight in a crawl, a winding passage and a hall with a gallery 657ms
+     × and in the mine of Briarvale 409ms
+     ✓ goes into every kind of house and out again without a jump, and hangs there where it hung before 37135ms
+     ✓ and all through the abbey 4827ms
+     ✓ keeps him in the middle: he never leaves his place in the picture, and the picture never turns of itself 5534ms
+     ✓ never takes a picture from behind a wall of the abbey: back to it, and turning as fast as a hand can, gates shut or open, at twenty-five pictures a second on a wide screen as well 7953ms
+     ✓ nor from inside the rock of the mine, or of the pit before it 489ms
+ ✓ packages/client/test/localplayer.test.ts (17 tests) 20ms
+ ✓ packages/server/test/afar.test.ts (4 tests) 13732ms
+   ✓ somebody far away (4)
+     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9524ms
+     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2952ms
+     ✓ comes near with everything there is to know, in the very snapshot in which he does 903ms
+     ✓ is not given away while he hides in the ground; and big ones are seen from further off 352ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
 
- Test Files  20 passed (20)
-      Tests  187 passed (187)
-   Start at  15:59:30
-   Duration  107.78s (tests 88%, import 7%, transform 5%)
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
 
+ ✓ packages/server/test/refuge.test.ts (5 tests) 1695ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 867ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 694ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1456ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 615ms
+     ✓ draws the whole of it as one well-formed picture 822ms
+ ✓ packages/client/test/town-houses.test.ts (3 tests) 1507ms
+   ✓ the houses of a town (3)
+     ✓ turn no wall without a window to anybody 598ms
+     ✓ wear the colours of their country, walls and roof 449ms
+     ✓ of a town that grew are asked for a roof overhead like all others, and the trees among them give none 458ms
+ ✓ packages/server/test/login.test.ts (6 tests) 10ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 816ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 441ms
+ ✓ packages/server/test/diving.test.ts (4 tests) 3436ms
+   ✓ under water (4)
+     ✓ one swims, dives, is seen at the depth one is at, and breathes again above 3056ms
+ ✓ packages/client/test/audio-voices.test.ts (8 tests) 6ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 11ms
+ ✓ packages/client/test/slices.test.ts (4 tests) 4ms
+ ✓ packages/shared/test/continent.test.ts (2 tests) 42ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/client/test/closed.test.ts > the camera where there is rock round one > and in the mine of Briarvale
+AssertionError: mine: Candlepit, runs: 1022 pictures, 0 in rock, 98.6 % seen, 11 too fast
+mine: Candlepit, looks: 1022 pictures, 0 in rock, 100.0 % seen, 2 too fast
+mine: Candlepit, fights: 2068 pictures, 0 in rock, 84.3 % seen, 99 too fast: expected 0.9178015564202334 to be greater than 0.92
+ ❯ holds packages/client/test/closed.test.ts:70:43
+     68|     // Never: neither the lens nor one of the four corners of what it …
+     69|     expect(all.rock, each).toBe(0);
+     70|     expect(all.seen / all.pictures, each).toBeGreaterThan(seen);
+       |                                           ^
+     71|   };
+     72|   it('stays out of the rock and in sight in a crawl, a winding passage…
+ ❯ packages/client/test/closed.test.ts:73:44
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 18 passed (19)
+      Tests  1 failed | 188 passed (189)
+   Start at  15:59:32
+   Duration  110.31s (tests 89%, import 6%, transform 5%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/closed.test.ts,title=packages/client/test/closed.test.ts > the camera where there is rock round one > and in the mine of Briarvale,line=70,column=43::AssertionError: mine: Candlepit, runs: 1022 pictures, 0 in rock, 98.6 %25 seen, 11 too fast%0Amine: Candlepit, looks: 1022 pictures, 0 in rock, 100.0 %25 seen, 2 too fast%0Amine: Candlepit, fights: 2068 pictures, 0 in rock, 84.3 %25 seen, 99 too fast: expected 0.9178015564202334 to be greater than 0.92%0A ❯ holds packages/client/test/closed.test.ts:70:43%0A ❯ packages/client/test/closed.test.ts:73:44%0A%0A
