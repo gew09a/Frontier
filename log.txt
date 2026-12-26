@@ -1,15 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/feel.test.ts (4 tests) 27073ms
-   ✓ feel (4)
-     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26395ms
-     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 26590ms
-     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 26764ms
-     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 27070ms
+ ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 57080ms
+   ✓ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 6786ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 33212ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 3777ms
+     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 11101ms
+     ✓ is worked out in pieces that no tick feels 833ms
+     ✓ is the same every time, on both sides 817ms
 
  Test Files  1 passed (1)
-      Tests  4 passed (4)
+      Tests  6 passed (6)
    Start at  01:19:27
-   Duration  31.17s (tests 87%, transform 10%, import 2%)
+   Duration  59.93s (tests 95%, transform 4%, import 1%)
 
