@@ -62,7 +62,10 @@ for (const route of args.filter((a) => !a.startsWith('--')).length ? args.filter
   };
   const ready = now, loaded = cpu() - c0; env.setDetail!(level);
   // The cover is gone and he looks round; half of the land is still on its way.
-  const first: number[] = []; for (let i = 0; i < 60 * 25; i++) first.push(frame(0));
+  const first: number[] = [], whose: string[] = []; let worst = 0, who = '-';
+  probe.after = (layer) => { const t = own(), ms = (t - mark) / quick; if (ms > worst) { worst = ms; who = layer; } mark = t; };
+  for (let i = 0; i < 60 * 25; i++) { worst = 0; first.push(frame(0)); whose.push(`${who} after ${(i / FPS).toFixed(1)} s`); }
+  probe.after = null;
   const over = (ms: number): number => first.filter((f) => f > ms).length, lastLong = first.findLastIndex((f) => f > 8);
   const late = new Map<string, { n: number; least: number; share: number }>(); busy = castBusy = 0; took.clear();
   probe.late = (what, m, seen) => { const l = late.get(what) ?? { n: 0, least: Infinity, share: 1 }; l.n++; if (m < l.least) l.least = m; l.share = Math.min(l.share, m / seen); late.set(what, l); };
@@ -81,7 +84,7 @@ for (const route of args.filter((a) => !a.startsWith('--')).length ? args.filter
   }); });
   probe.late = probe.after = null; spent.sort((a, b) => a - b); const st = env.models.stats, sel = env.terrain.selection;
   console.log(`\n${route}, step ${level}, ${speed} m/s over ${Math.round(going)} m, ${helpers} helper${helpers > 1 ? 's' : ''}: the foundry ${Math.round((castBusy / ((n / FPS) * 1000)) * 100)} %, the helpers at work ${Math.round((busy / helpers / ((n / FPS) * 1000)) * 100)} % of the time; this side ${(spent.reduce((a, b) => a + b, 0) / spent.length).toFixed(2)} ms a picture, 99 of 100 under ${spent[Math.floor(spent.length * 0.99)]!.toFixed(1)}, longest ${spent.at(-1)!.toFixed(1)}; ready to look round after ${(ready / 1000).toFixed(1)} s, ${(loaded / 1000).toFixed(1)} s of processor time in all`);
-  console.log(`  the first 25 s after the cover, standing: ${(first.reduce((a, b) => a + b, 0) / first.length).toFixed(1)} ms a picture, ${over(16)} over 16 ms, ${over(50)} over 50, ${over(200)} over 200, the longest ${[...first].sort((a, b) => b - a).slice(0, 5).map((f) => f.toFixed(0)).join(', ')}; the last over 8 ms after ${(lastLong / FPS).toFixed(0)} s`);
+  console.log(`  the first 25 s after the cover, standing: ${(first.reduce((a, b) => a + b, 0) / first.length).toFixed(1)} ms a picture, ${over(16)} over 16 ms, ${over(50)} over 50, ${over(200)} over 200, the longest ${first.map((f, i) => ({ f, i })).sort((a, b) => b.f - a.f).slice(0, 6).map(({ f, i }) => `${f.toFixed(0)} (${whose[i]})`).join(', ')}; the last over 8 ms after ${(lastLong / FPS).toFixed(0)} s`);
   console.log(`  there: ${st.items} things of ${st.kinds} kinds (${(st.vertices / 1e6).toFixed(2)} M vertices), ${env.woods.stats.cards} cards in ${env.woods.stats.near}+${env.woods.stats.far} squares, ${env.terrain.stats.slots} chunks (${sel.count} drawn, ${sel.wantedCount} still wanted); ${Math.round(heap.heapUsed / 1e6)} MB heap, ${Math.round(heap.arrayBuffers / 1e6)} MB arrays`);
   // How often the card is spoken to: for the picture, and for the shadow of the sun. Four ways round.
   env.object.updateMatrixWorld(true); env.sun.shadow.updateMatrices(env.sun); const lit = env.sun.shadow.getFrustum(), sees = new THREE.Frustum(), from = camera.quaternion.clone(), turn = new THREE.Quaternion();
