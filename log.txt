@@ -1,3 +1,3 @@
-mage: level 35 after 30 min, 4 deaths, 40 kills, 4 quests, 49777 coins; xp discovery 4070, kill 18552, quest 19835
-mage: level 35 after 30 min, 2 deaths, 50 kills, 4 quests, 51569 coins; xp discovery 4070, kill 22969, quest 23420
-mage: level 35 after 30 min, 2 deaths, 48 kills, 4 quests, 51206 coins; xp discovery 4070, kill 22568, quest 23420
+warrior: level 20 after 30 min, 0 deaths, 45 kills, 4 quests, 30609 coins; xp discovery 1415, quest 16690, kill 14546
+warrior: level 20 after 30 min, 0 deaths, 43 kills, 4 quests, 30544 coins; xp discovery 2025, quest 16690, kill 13940
+warrior: level 20 after 30 min, 1 deaths, 42 kills, 5 quests, 31484 coins; xp discovery 2635, quest 19840, kill 14258

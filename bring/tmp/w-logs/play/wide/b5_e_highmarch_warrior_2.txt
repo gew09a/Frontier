@@ -1,0 +1,124 @@
+0:00  L20  level   level 20
+0:00  L20  place   Stanmoor
+0:00  L20  person  Morrit Varrick
+0:00  L20  person  Hedda Brask
+0:00  L20  person  Stig Half-Ear
+0:00  L20  person  Perrock
+0:00  L20  person  The Boasting Post
+0:01  L20          -> a golden mark: Morrit Varrick (1 m)
+0:12  L20  quest   Sit! Are You Sitting?
+        offered at level 20, meant for 20
+0:14  L20          -> Sit! Are You Sitting?: Ask Stig how it ended (1 m)
+0:25  L20          -> Sit! Are You Sitting?: Ask Hedda how it ended (3 m)
+0:26  L20  person  Jutta Pell-Mell
+0:41  L20          -> Sit! Are You Sitting?: Ask Perrock how it ended (7 m)
+0:51  L20          -> a golden mark: The Boasting Post (0 m)
+1:00  L20  quest   Said: "I Could Take Eight"
+        offered at level 20, meant for 20
+1:08  L20  quest   Said: "What Wolves?"
+        offered at level 20, meant for 21
+1:10  L20          -> to Morrit Varrick with Sit! Are You Sitting? (9 m)
+1:23  L20  done    Sit! Are You Sitting?
+1:31  L20  quest   Nine Cows
+        offered at level 20, meant for 20
+1:33  L20          -> a golden mark: Stig Half-Ear (4 m)
+1:46  L20  quest   Three Ways to Lose an Ear
+        offered at level 20, meant for 20
+1:48  L20          -> a golden mark: Hedda Brask (7 m)
+2:04  L20  quest   Said on a Table
+        offered at level 20, meant for 21
+2:07  L20          -> a golden mark: Hask Varrick (49 m)
+2:13  L20  person  Hask Varrick
+2:26  L20  quest   With a SPOON?
+        offered at level 20, meant for 23
+2:27  L20          -> Said: "I Could Take Eight": Rams argued with (262 m)
+3:08  L20  foe     Scree Wolf
+3:09  L20  foe     Tolm Raider
+3:12  L20  place   The Home Grass
+3:35  L20  foe     Old Argument
+3:38  L20  foe     March Ram
+4:58  L20  foe     Tolm Slinger
+9:41  something in the way at -151.1, 847.6 towards -152.4, 846.2
+9:54  L20  foe     Host Crossbow
+9:55  L20  foe     Ash Levy
+11:28  L20          -> Said: "I Could Take Eight": Rams argued with (0 m)
+11:45  L20          -> Nine Cows: Cows led home (30 m)
+13:17  L20          -> Said: "What Wolves?": Scree wolves slain (225 m)
+14:49  L20  foe     Royal Stag
+14:50  L20  foe     Beacon Keeper
+14:50  L20  foe     Handprint Pike
+14:54  L20  foe     Ash Hound
+15:08  L20  foe     Roof Crow
+15:32  L20  place   The Broken Broch
+15:43  L20          -> Three Ways to Lose an Ear: Nooks felt about in (92 m)
+17:15  L20          -> to Hedda Brask with Said on a Table (398 m)
+17:56  L20  foe     Shaggy Bull
+18:46  stuck at -482, 644
+19:29  L20  person  Fenn Brask
+19:54  L20  done    Said on a Table
+19:54  L20  gear    Stubborn Drape (rare back 22)
+19:56  L20  gear    Stubborn Drape (rare back 22)
+19:59  L20          -> to Stig Half-Ear with Three Ways to Lose an Ear (6 m)
+20:16  L20  done    Three Ways to Lose an Ear
+20:18  L20          -> to The Boasting Post with Said: "I Could Take Eight" (5 m)
+20:28  L20          -> to The Boasting Post with Said: "What Wolves?" (1 m)
+20:35  L20          -> to Morrit Varrick with Nine Cows (9 m)
+20:48  L20  done    Nine Cows
+20:56  L20  quest   One Point
+        offered at level 20, meant for 21
+21:04  L20  quest   The Goat Is Still Disputed
+        offered at level 20, meant for 21
+21:06  L20          -> a golden mark: The Boasting Post (10 m)
+21:17  L20  quest   Cows, Those Cows
+        offered at level 20, meant for 20
+21:19  L20          -> Cows, Those Cows: Cows led home (262 m)
+22:34  L20  foe     Fire-Pot Boy
+24:16  L20          -> to The Boasting Post with Cows, Those Cows (296 m)
+25:32  L20          -> One Point: The Broch held till daylight (548 m)
+25:37  L20  person  Ketta Brask
+25:37  L20  person  Ottild Crane-Foot
+26:10  stuck at -473, 648
+27:38  stuck at -426, 1010
+28:12  L20  event   One Point: They are coming
+28:13  L20  event   One Point: Wave 1 of 3
+28:24  L20  event   One Point: It has gone quiet. Sit down for a moment
+28:33  L20  event   One Point: Wave 2 of 3
+28:56  L20  event   One Point: Wave 3 of 3
+29:10  L20          -> to Morrit Varrick with One Point (424 m)
+track -395,594 -395,594 -395,594 -397,598 -401,597 -401,597 -406,599 -405,603 -405,603 -407,594 -407,594 -407,594 -407,594 -407,594 -407,594 -397,592 -397,592 -397,592 -397,592 -401,599 -401,597 -401,597 -396,595 -405,603 -405,603 -405,603 -407,586 -415,559 -417,557 -417,557 -406,566 -407,598 -391,622 -372,647 -350,669 -358,673 -369,679 -358,692 -334,714 -310,736 -286,759 -262,782 -240,806 -217,830 -195,853 -189,852 -187,852 -188,851 -188,851 -189,854 -189,856 -189,857 -189,858 -190,856 -190,855 -190,855 -190,855 -171,879 -148,902 -126,927 -103,906 -92,882 -85,864 -70,852 -59,850 -59,850 -73,850 -99,871 -108,882 -108,882 -108,882 -108,882 -118,888 -137,901 -162,923 -188,938 -197,947 -197,947 -228,946 -240,952 -240,952 -240,954 -248,968 -246,969 -246,969 -245,970 -245,970 -245,970 -245,970 -244,971 -214,983 -197,1003 -186,1013 -186,1011 -186,1011 -186,1011 -186,1011 -186,1011 -184,1014 -186,1005 -153,1008 -125,995 -123,996 -123,996 -123,998 -123,998 -118,998 -110,1004 -110,1004 -112,989 -119,962 -126,934 -134,903 -140,870 -149,846 -151,848 -151,848 -151,847 -151,847 -157,862 -177,888 -181,893 -181,893 -181,893 -181,893 -181,893 -181,904 -186,932 -191,933 -191,933 -191,933 -192,949 -199,968 -199,968 -199,968 -199,968 -199,968 -200,1000 -206,1019 -217,1033 -217,1033 -215,1031 -195,1022 -199,1024 -199,1024 -199,1024 -196,1024 -191,1016 -194,1003 -201,997 -204,995 -204,965 -188,941 -178,934 -185,931 -191,925 -188,954 -187,987 -186,1010 -186,1020 -204,1025 -231,1044 -248,1071 -248,1072 -246,1076 -246,1076 -246,1076 -246,1076 -244,1072 -239,1043 -239,1043 -239,1043 -239,1043 -260,1034 -290,1038 -290,1038 -290,1038 -290,1038 -311,1046 -338,1064 -366,1057 -366,1057 -373,1067 -373,1067 -373,1067 -373,1067 -373,1067 -377,1076 -377,1076 -386,1074 -412,1057 -440,1042 -458,1032 -460,1050 -460,1050 -460,1064 -462,1097 -474,1112 -474,1112 -477,1119 -480,1130 -480,1130 -496,1147 -506,1154 -531,1133 -560,1118 -573,1111 -578,1104 -572,1079 -554,1051 -551,1019 -544,987 -540,955 -535,922 -532,890 -523,859 -503,834 -482,808 -460,784 -457,751 -450,719 -439,702 -450,685 -460,677 -474,654 -481,645 -504,640 -489,639 -477,648 -497,624 -492,610 -484,581 -484,559 -476,533 -448,550 -416,559 -405,586 -405,603 -405,603 -405,603 -407,597 -401,597 -401,597 -401,597 -397,593 -407,592 -407,592 -407,592 -397,592 -397,592 -397,592 -397,592 -397,592 -397,592 -407,591 -407,591 -407,594 -395,619 -375,644 -353,666 -354,670 -366,678 -364,690 -346,702 -323,725 -302,750 -283,777 -283,807 -286,815 -288,819 -277,826 -283,858 -284,860 -284,860 -279,864 -254,886 -225,900 -200,921 -198,925 -195,924 -191,944 -193,963 -195,974 -195,974 -197,970 -197,970 -195,975 -195,973 -195,973 -193,959 -191,931 -192,926 -204,904 -224,878 -243,852 -249,845 -251,842 -271,815 -294,791 -316,767 -333,740 -350,713 -370,687 -377,655 -388,626 -408,602 -407,596 -410,609 -415,638 -422,664 -433,693 -445,689 -456,676 -466,659 -473,648 -476,632 -447,636 -423,654 -413,680 -383,684 -395,703 -412,731 -416,763 -427,794 -429,827 -429,860 -432,892 -432,925 -433,958 -430,980 -432,994 -429,1002 -426,1000 -441,987 -463,1011 -487,1035 -509,1059 -531,1084 -554,1107 -548,1109 -547,1111 -547,1111 -547,1111 -554,1110 -561,1111 -561,1111 -561,1111 -561,1111 -563,1130 -563,1130 -563,1133 -562,1105 -559,1073 -559,1040 -559,1007 -556,974 -551,942 -547,909 -539,877 -518,852
+
+warrior: level 20 after 30 min, 0 deaths, 43 kills, 4 quests, 30544 coins; xp discovery 2025, quest 16690, kill 13940
+levels: 20 at 0:00  20 at 0:00
+more than 3 min without news: 4:58-9:54 after Tolm Slinger; 9:55-14:49 after Ash Levy; 22:34-25:37 after Fire-Pot Boy
+time: walk 50%, fight 25%, read 10%, rest 9%, work 3%, idle 3%, dead 0%; words 8% of it all, the rest of the reading is buttons and lessons (offers 4.2%, rewards 2.4%, buttons 2.2%, scenes 1.0%, shops 0.2%, clothes 0.1%); walking with nobody and nothing near 189 s
+min  walk fight read rest work  alone  where | new
+  0     9    0   42    0    0     0  Stanmoor | level level 20; place Stanmoor; person Morrit Varrick; person Hedda Brask; person Stig Half-Ear; person Perrock; person The Boasting Post; quest Sit! Are You Sitting?; person Jutta Pell-Mell
+  1    10    0   45    0    0     0  Stanmoor | quest Said: "I Could Take Eight"; quest Said: "What Wolves?"; done Sit! Are You Sitting?; quest Nine Cows; quest Three Ways to Lose an Ear
+  2    40    0   16    0    0    20  Stanmoor | quest Said on a Table; person Hask Varrick; quest With a SPOON?
+  3    42   18    0    0    0     9  Stanmoor, The Home Grass | foe Scree Wolf; foe Tolm Raider; place The Home Grass; foe Old Argument; foe March Ram
+  4    21   28    0   11    1     0  The Home Grass | foe Tolm Slinger
+  5    18   27    0   13    2     0  The Home Grass | 
+  6    22   36    0    0    1     0  The Home Grass | 
+  7     7   28    0   23    2     0  The Home Grass | 
+  8    19   24    0   16    1     0  The Home Grass | 
+  9    34   15    0   10    1     0  The Home Grass | foe Host Crossbow; foe Ash Levy
+ 10    12   35    0   11    2     0  The Home Grass | 
+ 11    13   26    0   16    1     0  The Home Grass | 
+ 12    21   19    0   10    9     0  The Home Grass | 
+ 13    25   18    0   10    5     0  The Home Grass | 
+ 14    24   24    0   10    2     0  The Home Grass | foe Royal Stag; foe Beacon Keeper; foe Handprint Pike; foe Ash Hound
+ 15    17   26    0   12    3     0  The Broken Broch | foe Roof Crow; place The Broken Broch
+ 16    26   26    0    0    7     0  The Broken Broch | 
+ 17    53    0    0    0    5     0  The Broken Broch | foe Shaggy Bull
+ 18    60    0    0    0    0    34  Stanmoor | 
+ 19    43    0   15    0    0    29  Stanmoor | person Fenn Brask; done Said on a Table; gear Stubborn Drape (rare back 22); gear Stubborn Drape (rare back 22)
+ 20    11    0   44    0    0     0  Stanmoor | done Three Ways to Lose an Ear; done Nine Cows; quest One Point
+ 21    42    0   14    0    0    30  Stanmoor | quest The Goat Is Still Disputed; quest Cows, Those Cows
+ 22    34   21    0    0    5     0  The Home Grass | foe Fire-Pot Boy
+ 23    10   36    0    9    4     0  The Home Grass | 
+ 24    41    9    0    3    4     1  The Home Grass | 
+ 25    53    0    5    0    0    30  The Home Grass, Stanmoor | person Ketta Brask; person Ottild Crane-Foot
+ 26    59    0    0    0    0    36  Stanmoor | 
+ 27    59    0    0    0    0     0  The Broken Broch | 
+ 28    15   21    0    9    3     0  The Broken Broch | event One Point: They are coming; event One Point: Wave 1 of 3; event One Point: It has gone quiet. Sit down for a moment; event One Point: Wave 2 of 3; event One Point: Wave 3 of 3
+ 29    49    8    0    0    1     0  The Broken Broch | 
