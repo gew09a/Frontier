@@ -156,8 +156,8 @@ const DUSTY = /* glsl */`{
  */
 const WOOD_FLOOR = /* glsl */`float canopy = 0.0;
   if ( dist < uUnderEnd ) { vec2 sq_ = floor( wp / ${NEAR_M.toFixed(1)} ); canopy = texture( uUnder, vec3( wp / ${NEAR_M.toFixed(1)} - sq_, mod( sq_.x, ${UNDER_N.toFixed(1)} ) + ${UNDER_N.toFixed(1)} * mod( sq_.y, ${UNDER_N.toFixed(1)} ) ) ).r; }
-  if ( canopy > 0.02 && near_ > 0.0 ) {
-    float t = smoothstep( 0.05, 0.34, canopy + ( n - 0.5 ) * 0.46 + ( wide - 0.5 ) * 0.30 - 0.04 ) * near_ * ( 1.0 - 0.62 * snowy_ ) * ( 1.0 - 0.7 * crusty );
+  if ( canopy > 0.008 && near_ > 0.0 ) {
+    float t = smoothstep( 0.10, 0.40, sqrt( canopy ) * 0.72 + ( n - 0.5 ) * 0.50 + ( wide - 0.5 ) * 0.30 - 0.06 ) * near_ * ( 1.0 - 0.62 * snowy_ ) * ( 1.0 - 0.7 * crusty );
     if ( t > 0.01 ) {
       Surf leaf = groundFlat( GR_LITTER, wp ); float lum = dot( vTone, vec3( 0.30, 0.56, 0.14 ) ), k = surfEdge( s, leaf, t * 0.92, 0.42 );
       // Last year's leaves and this year's needles, as light as the country's own soil, and damp where it is thickest.
@@ -200,6 +200,17 @@ const DRIFTED = /* glsl */`if ( wear.z > 0.03 ) {
     }
   }
   `;
+
+/**
+ * Where a way comes to a village every cart keeps to the same two ruts, and they have grown deep: dark and damp at the bottom, their rims thrown up and dry,
+ * here and there with water in them. Between them and beside them what the wheels leave alone is green. Not on cobbles, and not where the ground is a yard.
+ */
+const CARTS = /* glsl */`float cart = smoothstep( 0.10, 0.24, wear.x ) * ( 1.0 - smoothstep( 0.22, 0.72, way.g ) ) * ( 1.0 - smoothstep( 0.36, 0.5, grade ) ) * ( 1.0 - smoothstep( 1.9, 2.6, road ) ) * ( 1.0 - smoothstep( 60.0, 130.0, dist ) );
+    if ( cart > 0.01 ) {
+      float off = abs( road - 0.75 - ( drift.g - 0.5 ) * 0.7 - ( n - 0.5 ) * 0.4 ), gap = smoothstep( 0.30, 0.46, wide * 0.6 + n * 0.4 ), deep = ( 1.0 - smoothstep( 0.10, 0.40, off ) ) * cart * gap, rim_ = smoothstep( 0.30, 0.46, off ) * ( 1.0 - smoothstep( 0.50, 0.78, off ) ) * cart * gap;
+      dirt = mix( dirt, dirt * vec3( 0.40, 0.36, 0.34 ), deep * 0.92 ); dirt *= 1.0 + 0.26 * rim_; rut = max( rut, deep );
+      worn *= 1.0 - 0.55 * cart * ( 1.0 - smoothstep( 0.05, 0.34, road + ( n - 0.5 ) * 0.3 ) ) * ( 1.0 - snowy_ ) * smoothstep( 0.40, 0.55, wide * 0.5 + drift.g * 0.5 );
+    }`;
 
 const FRAG = /* glsl */`
 #include <color_fragment>
@@ -364,7 +375,8 @@ const FRAG = /* glsl */`
     vec3 dirt = mix( vTone * vec3( 0.80, 0.70, 0.60 ), mix( vec3( 0.150, 0.108, 0.074 ), vec3( 0.262, 0.196, 0.138 ), clamp( n * 0.8 + wide * 0.4 - 0.1, 0.0, 1.0 ) ), 0.62 * ( 1.0 - vMore.x * 0.7 ) );
     float rut = ( 1.0 - smoothstep( 0.10, 0.42, abs( road - 0.92 - ( n - 0.5 ) * 0.5 ) ) ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 26.0, 90.0, dist ) );
     ${PAINTED ? 'dirt = landDirt( vTone, clamp( n * 0.9 + wide * 0.4 - 0.15, 0.0, 1.0 ), snowy_, vMore.x, rut * 0.6 + 0.35 * n );' : ''}
-    dirt *= 1.0 - ${inLook('0.32 * rut', '( 0.34 + 0.24 * smoothstep( 0.10, 0.36, wear.x ) ) * rut')};
+    dirt *= 1.0 - ${inLook('0.32', '0.34')} * rut;
+    ${PAINTED ? CARTS : ''}
     ${PAINTED ? `// Small stones thrown to the side, along both rims.
     float thrown = smoothstep( 1.35, 2.2, road + ( n - 0.5 ) * 1.2 ) * smoothstep( 0.44, 0.62, drift.g * 0.5 + wide * 0.5 ) * ( 1.0 - settled ) * ( 1.0 - smoothstep( 30.0, 90.0, dist ) ) * ( 1.0 - snowy_ );
     if ( thrown > 0.01 ) { Surf peb = groundFlat( GR_GRAVEL, wp ); float g = surfEdge( soil, peb, thrown * 0.8, 0.3 ); dirt = mix( dirt, mix( dirt, vRock * 1.2, 0.55 ) * ( 0.70 + 0.55 * peb.h ), g ); soil = surfOver( soil, peb, thrown * 0.8, 0.3 ); }` : ''}

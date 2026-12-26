@@ -2,6 +2,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { BOOKS, STUB_LAND, contRoadDistance, isHouse, planOf, realmCell, theLand, cellGround } from '@frontier/shared';
 import { finish } from '../src/steps.ts';
 import { PER_THING, WEAR_CELL, WEAR_N, newWear, traceOf, wearOf } from '../src/render/env/continent/wear.ts';
+import { DRESS_KIT, type DressKind } from '../src/render/env/kit/biomes/index.ts';
+import { propGeometry } from '../src/render/env/kit/prop.ts';
 import { skirtCell } from '../src/render/env/continent/skirts.ts';
 
 const { installRealLand } = await import(/* @vite-ignore */ new URL('../../server/src/world/land.ts', import.meta.url).href) as { installRealLand(): void };
@@ -40,6 +42,20 @@ describe('ground worn by what stands on it', () => {
     expect(at(3, 40 + 0.86 * 2, 0.51 * 2)).toBeGreaterThan(110); expect(at(3, 40 - 0.86 * 3, -0.51 * 3)).toBe(0);
   });
   it('knows what every kind leaves behind, and leaves alone what leaves nothing', () => { expect(traceOf('campfire').fire).toBe(true); expect(traceOf('burnt_house').soot).toBeDefined(); expect(traceOf('burnt_house').rubble).toBeDefined(); expect(traceOf('stone_wall').lee).toBeGreaterThan(0); expect(Object.keys(traceOf('lamp_post'))).toEqual([]); });
+});
+
+/** Nobody has a body there, so nobody may walk through something hard that is higher than a shin. What leans on a wall is out of reach of feet for as far as a shoulder is broad. */
+describe('what lies about and stops nobody', () => {
+  const SHIN = 0.36, ARM = 0.42, LARGEST: Readonly<Partial<Record<DressKind, number>>> = { masonry: 1.32, rubbleheap: 1.05, charred: 1.1, stumps: 1.2, deadbough: 1.15, campwaste: 1.3, creepers: 1.35, leaning: 1.06 }, BACKED: ReadonlySet<string> = new Set(['rubbleheap', 'leaning', 'creepers']);
+  it('is no higher than a shin wherever feet can get', () => {
+    const bad: string[] = [];
+    for (const [k, most] of Object.entries(LARGEST) as [DressKind, number][]) for (let v = 0; v < DRESS_KIT[k].variants; v++) {
+      const at = propGeometry(DRESS_KIT[k].build(v, 0).filter((q) => !q.poly.uv?.length)).getAttribute('position'); let y = 0; for (let i = 0; i < at.count; i++) if (!BACKED.has(k) || at.getZ(i) * most > ARM) y = Math.max(y, at.getY(i) * most);
+      // Leaves and blades are soft and do not count; a twig may brush past a knee.
+      if (y > SHIN + (k === 'deadbough' ? 0.12 : 0)) bad.push(`${k}:${v} ${y.toFixed(2)}`);
+    }
+    expect(bad).toEqual([]);
+  });
 });
 
 describe('the skirts of walls and houses', () => {
