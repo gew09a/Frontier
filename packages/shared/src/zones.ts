@@ -1,6 +1,7 @@
-import { createCollisionWorld, type Bounds, type Collider, type CollisionWorld, type MutableCollisionWorld } from './world.ts';
+import { WALL, createCollisionWorld, type Bounds, type Collider, type CollisionWorld, type MutableCollisionWorld } from './world.ts';
 import type { EnemyId } from './data/enemies.ts';
 import type { Doing } from './data/pastimes.ts';
+import { wallIn } from './continent/walls.ts';
 import { CONTINENT_BOUNDS, CONTINENT_CLIMB, contHeight, createLandCollision, siteById, waterAt } from './continent/index.ts';
 import { NODES } from './data/nodes.ts';
 import { FRONTIER_BOUNDS, frontierHeight } from './frontier/terrain.ts';
@@ -50,6 +51,8 @@ export interface ZoneDef {
   closePacks?: true;
   /** Rise over run a player can walk up. Left out: every slope there is. */
   climb?: number;
+  /** Rise over run from which on ground is a wall (see CollisionWorld). */
+  cliff?: number;
   /** Indoors: floors further apart than this are different storeys. Nobody sees, hits or notices anybody across. */
   storey?: number;
   /** Lakes and rivers one swims in, and what lies under their jetties (see CollisionWorld). */
@@ -127,6 +130,7 @@ export const BRIARVALE: ZoneDef = {
   height: (x, z) => valeBelow()?.height(x, z) ?? valeHeight(x, z),
   underland: valeBelow,
   climb: VALE_CLIMB,
+  cliff: WALL,
   water: valeWater,
   under: VALE_UNDER,
 };
@@ -142,9 +146,10 @@ export const CONTINENT: ZoneDef = {
   height: (x, z) => landBelow()?.height(x, z) ?? contHeight(x, z),
   underland: landBelow,
   climb: CONTINENT_CLIMB,
+  cliff: WALL,
   water: waterAt,
   under: { height: contHeight, water: waterAt },
-  makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB }),
+  makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB, cliff: WALL, cliffAt: wallIn }),
 };
 
 export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT, drowned_abbey: dungeonZone(DUNGEONS.drowned_abbey) };
@@ -152,5 +157,5 @@ export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, fron
 export function collisionForZone(zone: ZoneDef, extra: readonly Collider[] = []): MutableCollisionWorld {
   const below = zone.underland?.() ?? null, joined = (w: MutableCollisionWorld): MutableCollisionWorld => (below ? joinUnderland(w, below) : w);
   if (zone.makeCollision) { const w = zone.makeCollision(); if (extra.length > 0) w.swap([], extra); return joined(w); }
-  return joined(createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.id === 'briarvale' ? valeHeight : zone.height, zone.climb, zone.storey, { ...(zone.water ? { water: zone.water } : {}), ...(zone.under ? { under: zone.under } : {}) }));
+  return joined(createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.id === 'briarvale' ? valeHeight : zone.height, zone.climb, zone.storey, { ...(zone.water ? { water: zone.water } : {}), ...(zone.under ? { under: zone.under } : {}), ...(zone.cliff !== undefined ? { cliff: zone.cliff } : {}) }));
 }

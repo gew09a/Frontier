@@ -69,6 +69,9 @@ const KINDS: Readonly<Record<LifeKind, readonly string[]>> = {
 const kindOf = new Map<string, LifeKind>((Object.keys(KINDS) as LifeKind[]).flatMap((k) => KINDS[k].map((b): [string, LifeKind] => [b, k])));
 /** What sort of creature it is, by its body; undefined for whoever has no life of its own. */
 export const kindOfBody = (d: Pick<EnemyDef, 'id' | 'body'>): LifeKind | undefined => kindOf.get(d.body ?? d.id);
+/** On wings: they go over a cliff as over a meadow. Everybody else goes where feet go. */
+const WINGED: ReadonlySet<LifeKind> = new Set(['bird', 'aunts', 'drake']);
+export const hasWings = (d: Pick<EnemyDef, 'id' | 'body'>): boolean => { const k = kindOfBody(d); return k !== undefined && WINGED.has(k); };
 const NONE: readonly Pastime[] = [];
 /** The great ones do not dig themselves in, and nobody finds a king asleep. */
 export function pastimesOf(d: Pick<EnemyDef, 'id' | 'body' | 'rank'>): readonly Pastime[] {

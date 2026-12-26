@@ -1,4 +1,4 @@
-import { ENEMIES, TICK_MS } from '@frontier/shared';
+import { ENEMIES, TICK_MS, VALE_BOUNDS, getsUp, isWall, lakeAt, resolveCollisions } from '@frontier/shared';
 import { valeSpawns } from '../../shared/src/vale/wild.ts';
 import { describe, expect, it } from 'vitest';
 import { addThreatTo } from '../src/sim/combat/threat.ts';
@@ -24,17 +24,19 @@ describe('getting round what stands in the way', () => {
     for (const [x, z] of [[163.4, 269.2], [162, 265.5], [163.2, 267.1]] as const) { const e = after('wolf', x, z), t = comes(e, 8); expect(t, `from ${x}, ${z}`).not.toBeNull(); removeEntity(zone, e.id); }
   });
   it('nobody in the Barrowfield is a prisoner in his own crypt', () => {
-    const homes = [[233, -203], [273, -180], [262, -150], [293, -159], [240, -237]] as const, stuck: string[] = [];
+    const homes = [[233, -203], [273, -180], [262, -150], [293, -159], [240, -237]] as const, stuck: string[] = []; let slid = 0;
     for (const [hx, hz] of homes) {
       const s = valeSpawns().filter((q) => q.enemy === 'skeleton').sort((a, b) => Math.hypot(a.x - hx, a.z - hz) - Math.hypot(b.x - hx, b.z - hz))[0]!;
       for (let k = 0; k < 4; k++) {
         const a = (k / 4) * Math.PI * 2 + 0.4, x = s.x + Math.sin(a) * 11, z = s.z + Math.cos(a) * 11;
+        // On a wall nobody stands: from there one slides down to him.
+        if (isWall(zone.collision, x, z)) { slid++; continue; }
         g.go(x, z); for (const e of [...zone.enemies.values()]) if (far(e) < 60) removeEntity(zone, e.id);
         const e = after('skeleton', s.x, s.z); if (comes(e, 12) === null) stuck.push(`${hx},${hz} from ${Math.round((a * 180) / Math.PI)}: at ${e.move.x.toFixed(1)},${e.move.z.toFixed(1)} ${e.state}`);
         removeEntity(zone, e.id);
       }
     }
-    expect(stuck).toEqual([]);
+    expect(stuck).toEqual([]); expect(slid).toBeLessThan(4);
   }, 60_000);
   it('and whoever comes out of one does not come out into a pair of others', () => {
     const all = valeSpawns(), inside = all.filter((e) => e.area === 'barrowfield' && e.habit?.doing === 'sway'); expect(inside.length).toBeGreaterThanOrEqual(5);
@@ -46,6 +48,37 @@ describe('getting round what stands in the way', () => {
     expect(camps.length, 'and it is not empty either').toBeGreaterThan(16); expect(crowded.reduce((n, x) => n + x, 0) / camps.length).toBeLessThan(0.8);
     expect(all.filter((e) => e.enemy === 'barrow_guard' && e.area === 'barrowfield').every((e) => e.x > 190)).toBe(true);
   });
+  /** Pairs of places on either side of a real wall of Briarvale: somebody above, and his enemy six metres off at its foot. With a way round within reach of the search, or without. */
+  const walls = (withWay: boolean, most: number): { up: { x: number; z: number }; foot: { x: number; z: number } }[] => {
+    const out: { up: { x: number; z: number }; foot: { x: number; z: number } }[] = [], w = zone.collision, free = (x: number, z: number): boolean => { const q = resolveCollisions(w, x, z, 0.9); return Math.hypot(q.x - x, q.z - z) < 1e-6 && !isWall(w, x, z) && lakeAt(x, z) > 1.2; };
+    for (let z = VALE_BOUNDS.minZ + 60; z < VALE_BOUNDS.maxZ - 60 && out.length < most; z += 7) for (let x = VALE_BOUNDS.minX + 60; x < VALE_BOUNDS.maxX - 60 && out.length < most; x += 7) {
+      if (!free(x, z) || out.some((o) => Math.hypot(o.up.x - x, o.up.z - z) < 40)) continue;
+      for (let k = 0; k < 8; k++) { const fx = x + Math.sin(k * 0.785) * 6.5, fz = z + Math.cos(k * 0.785) * 6.5; if (w.height(x, z) - w.height(fx, fz) < 4.5 || !free(fx, fz) || getsUp(w, fx, fz, x, z)) continue; if ((wayRound(zone, { x: fx, z: fz }, { x, z }, 0.7, 1.4) !== null) === withWay) { out.push({ up: { x, z }, foot: { x: fx, z: fz } }); break; } }
+    }
+    return out;
+  };
+  it('nobody scrambles up a wall any more: where there is a way round it he takes that', () => {
+    const at = walls(true, 6); expect(at.length).toBeGreaterThan(1); const late: string[] = [];
+    for (const { up, foot } of at) { g.go(up.x, up.z); for (const e of [...zone.enemies.values()]) if (far(e) < 60) removeEntity(zone, e.id); const e = after('wolf', foot.x, foot.z), t = comes(e, 14); if (t === null) late.push(`${foot.x.toFixed(0)}, ${foot.z.toFixed(0)}: ${e.state}, at ${e.move.x.toFixed(0)}, ${e.move.z.toFixed(0)}`); removeEntity(zone, e.id); }
+    expect(late.length / at.length, late.join('; ')).toBeLessThan(0.35);
+  }, 60_000);
+  it('and where there is none he gives up, also below somebody who runs to and fro up there and shoots', () => {
+    const at = walls(false, 6); expect(at.length).toBeGreaterThan(2); const wrong: string[] = [];
+    for (const [i, { up, foot }] of at.entries()) {
+      g.go(up.x, up.z); for (const e of [...zone.enemies.values()]) if (far(e) < 60) removeEntity(zone, e.id);
+      const e = after('wolf', foot.x, foot.z), y = zone.collision.height(foot.x, foot.z), top = zone.collision.height(up.x, up.z); let gave: number | null = null, high = -Infinity;
+      for (let t = 0; t < 14_000 && gave === null; t += TICK_MS) {
+        // One step this way, one step that way, as somebody does who shoots meanwhile.
+        if (i % 2) { p.move.x = up.x + Math.sin(t / 300) * 0.5; p.spd = 3; }
+        p.hp = p.stats.maxHp; g.run(TICK_MS); high = Math.max(high, e.move.y - y); if (e.state === 'evade') gave = t / 1000;
+      }
+      // How far a bite reaches is measured on the map: whoever stands right over the edge is bitten from below, and that is a fight.
+      const bites = gave === null && far(e) < 2.6;
+      if ((!bites && (gave === null || gave > 11)) || high > (top - y) * 0.75) wrong.push(`${foot.x.toFixed(0)}, ${foot.z.toFixed(0)}: gave up after ${gave} s, ${high.toFixed(1)} m up of ${(top - y).toFixed(1)}`);
+      removeEntity(zone, e.id);
+    }
+    expect(wrong).toEqual([]);
+  }, 60_000);
   it('one search costs little, found or not', () => {
     g.go(155, 268); let worst = 0;
     for (const to of [{ x: 163.4, z: 269.2 }, { x: 155, z: 283 }, { x: 400, z: 400 }]) { wayRound(zone, p.move, to, 0.6, 1.4); const t = performance.now(); for (let i = 0; i < 10; i++) wayRound(zone, p.move, to, 0.6, 1.4); worst = Math.max(worst, (performance.now() - t) / 10); }

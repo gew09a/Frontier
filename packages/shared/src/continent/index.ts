@@ -11,6 +11,7 @@ export * from './regions.ts';
 export * from './ground.ts';
 export * from './collision.ts';
 export * from './wild.ts';
+export * from './walls.ts';
 export * from './ways.ts';
 export * from './growth.ts';
 export * from './growthCell.ts';
