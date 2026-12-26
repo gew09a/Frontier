@@ -1,4 +1,101 @@
-  26.6 in
-  80.9 zone drowned_abbey
- 138.6 leg 0: 169 frames, a body drawn elsewhere in 0, my own in 0, furthest 0 m, who {}; my head out of the picture in 0; lens nearest 1.47 m; auras  / defensive_stance / defensive_stance+wading / defensive_stance+roused / defensive_stance+roused+wading / roused
- 189.2 leg 1: 179 frames, a body drawn elsewhere in 0, my own in 0, furthest 0 m, who {}; my head out of the picture in 27; lens nearest 0.39 m; auras defensive_stance /  / roused / roused+defensive_stance
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/settlements.test.ts (21 tests) 15985ms
+   ✓ a place that nobody runs (5)
+     ✓ begins at a founding site by what is done around it, and stands there with people in it 2103ms
+     ✓ counts the quests of the regions, and the work from their boards 344ms
+     ✓ only counts what happens in its own country 387ms
+     ✓ empties again when nobody comes, and a chartered one disappears altogether 334ms
+     ✓ is one where nobody hostile walks about between the houses 520ms
+   ✓ a charter (3)
+     ✓ costs, and wants ground, distance and a name 379ms
+     ✓ is not for the ground of a region's towns, nor for the middle of a place with a name 366ms
+     ✓ plants a camp there, in one go with the coins it took 1034ms
+   ✓ running it (6)
+     ✓ goes to one of two who ask in the same moment, and only that one pays 522ms
+     ✓ is for the steward, a little for helpers, and for nobody else 359ms
+     ✓ builds: paid from the treasury, done with time, and then it does what it says 626ms
+     ✓ ends when they give it up, are gone for a month, are deleted, or do not pay 349ms
+     ✓ lets somebody run one place only 1054ms
+     ✓ cannot be asked from the other end of the world, nor paid with money one does not have 401ms
+   ✓ living there (4)
+     ✓ has work on the board that is paid once 695ms
+     ✓ counts what is hostile in its country for a notice 348ms
+     ✓ is where one wakes up, once one has moved in 405ms
+     ✓ sends coaches between places that have stables 2238ms
+   ✓ raids (2)
+     ✓ are not there unless somebody wants them, come by a road, and can be held 940ms
+     ✓ leave something to mend when nobody holds them 508ms
+   ✓ a restart (1)
+     ✓ gives back the same places, deeds and homes 738ms
+ ✓ packages/server/test/enemyCombat.test.ts (23 tests) 321ms
+ ✓ packages/server/test/valeChoices.test.ts (24 tests) 16002ms
+   ✓ carts stop here (3)
+     ✓ way 0 ends with "home", and somebody is there because of it 11946ms
+   ✓ one puff for a man (2)
+     ✓ forty, and the whole hill runs to tell somebody; nobody is paid for it, and they come back 723ms
+   ✓ lie down again (3)
+     ✓ whoever bangs on the pot has them all in to supper, and they stay until nobody disturbs them any more 316ms
+   ✓ over a real connection (1)
+     ✓ the dog by the sergeant is seen by whoever brought her, and by nobody else 1777ms
+ ✓ packages/shared/test/aldermark.test.ts (15 tests) 382ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 695ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 650ms
+ ✓ packages/client/test/flora.test.ts (10 tests) 1889ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1566ms
+ ✓ packages/client/test/vfx-data.test.ts (10 tests) 54ms
+ ✓ packages/server/test/combatWire.test.ts (4 tests) 9002ms
+   ✓ fair telegraphs at 120 ms RTT (2)
+     ✓ spares the bot that leaves right before the end on its own clock, hits the one that stays 5071ms
+     ✓ predicts Disengage to the centimetre 1873ms
+   ✓ personal state over the wire (1)
+     ✓ shows loot only to its owner, then clears it, and respawn resends the world 1703ms
+   ✓ dev commands (1)
+     ✓ level, giveItem, kill, god, heal and the sandbox scene do what they say 352ms
+ ✓ packages/client/test/closed.test.ts (8 tests) 105822ms
+   ✓ the camera under the open sky (2)
+     ✓ hangs where it hung, in every picture of ten minutes through Briarvale 7003ms
+     ✓ and in Hollowdown 11417ms
+   ✓ the camera where there is rock round one (6)
+     ✓ stays out of the rock and in sight in a crawl, a winding passage and a hall with a gallery 1455ms
+     ✓ and in the mine of Briarvale 949ms
+     ✓ goes into every kind of house and out again without a jump, and hangs there where it hung before 53221ms
+     ✓ and all through the abbey 13584ms
+     ✓ never takes a picture from behind a wall of the abbey: back to it, and turning as fast as a hand can, gates shut or open, at twenty-five pictures a second on a wide screen as well 14312ms
+     ✓ nor from inside the rock of the mine, or of the pit before it 3876ms
+ ✓ packages/client/test/prediction.test.ts (14 tests) 58ms
+ ✓ packages/shared/test/host.test.ts (3 tests) 957ms
+   ✓ the Host (3)
+     ✓ lays a hold out the same way every time, more of it the stronger it is 938ms
+stdout | packages/server/test/realGround.test.ts > the real ground > is cheap to ask, and cells are planted a few milliseconds at a time
+query 59 ns, height 160 ns, water 313 ns, one movement step 8.5 us, planting a cell 2.1 ms (worst 295.9), wild cell 0.33 ms
+
+ ✓ packages/server/test/realGround.test.ts (2 tests) 13353ms
+   ✓ the real ground (2)
+     ✓ is cheap to ask, and cells are planted a few milliseconds at a time 1956ms
+     ✓ whoever comes out at a waystone stands on dry, gentle ground and can walk away in some direction 9833ms
+ ✓ packages/client/test/ui-guide.test.ts (7 tests) 7ms
+ ✓ packages/server/test/openTowns.test.ts (2 tests) 14165ms
+   ✓ the villages and towns of the continent (2)
+     ✓ have nobody within forty metres of their last fence who attacks, and nobody in their corn 13096ms
+ ✓ packages/client/test/lookout.test.ts (2 tests) 1192ms
+   ✓ the scene behind the login (2)
+     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 1184ms
+ ✓ packages/client/test/stall.test.ts (1 test) 407ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 405ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 7050ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2790ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2092ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 2165ms
+ ✓ packages/client/test/audio-graph.test.ts (5 tests) 64ms
+
+ Test Files  18 passed (18)
+      Tests  169 passed (169)
+   Start at  12:59:51
+   Duration  208.35s (tests 91%, import 6%, transform 3%)
+
