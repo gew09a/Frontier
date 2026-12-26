@@ -14,6 +14,7 @@ import { createTownsLayer } from './settlements.ts';
 import { createFindsLayer } from './finds.ts';
 import { createDoings } from './doings.ts';
 import { createVisited } from './visited.ts';
+import { createMates } from '../mates.ts';
 
 /** Metres along a side of the land, and of a pixel of its picture. */
 const LAND_M = B.maxX - B.minX, N = 1024, PX = LAND_M / N;
@@ -47,7 +48,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   const paper = h('canvas', 'land__paper', sheet, { width: N, height: N }), lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), fog = h('canvas', 'land__fog', sheet, { width: REGION_N, height: REGION_N });
   lines.setAttribute('viewBox', `${B.minX} ${B.minZ} ${LAND_M} ${LAND_M}`); lines.setAttribute('class', 'land__lines');
   sheet.insertBefore(lines, fog);
-  const names = div('land__layer', view), pins = div('land__layer', view), mine = div('map__me', view), arrow = div(`map__arrow ${iconClass('mk', 'arrow')}`, mine), goal = div(`pin is-followed ${iconClass('mk', 'goal')}`, view), wait = div('land__wait', view, 'Unrolling the map');
+  const names = div('land__layer', view), pins = div('land__layer', view), mates = createMates(state, div('land__layer', view), div('', view)), mine = div('map__me', view), arrow = div(`map__arrow ${iconClass('mk', 'arrow')}`, mine), goal = div(`pin is-followed ${iconClass('mk', 'goal')}`, view), wait = div('land__wait', view, 'Unrolling the map');
   const tools = div('land__tools', view);
   const tool = (text: string, label: string, fn: () => void): void => { const b = h('button', 'land__tool', tools, { type: 'button', 'aria-label': label, text }); keepFocusOut(b); b.addEventListener('click', fn); };
   tool('+', 'Closer', () => zoom(1.5)); tool('−', 'Further', () => zoom(1 / 1.5)); tool('◎', 'Where I am', () => { k = Math.max(k, 0.16); centre(); place(); });
@@ -204,6 +205,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
       if (moved) place();
       const id = hovered ?? regionAt(me.x, me.z), key = `${id}`;
       if (key !== shown) { shown = key; if (over) drawTown(over); else if (hold) drawHold(ui, hold, title, band, blurb, list); else { const was = list.scrollTop; drawSide(id); list.scrollTop = id === side_ ? was : 0; side_ = id; } for (const l of labels) l.el.classList.toggle('is-chosen', l.id === id); }
+      mates.update('continent', (x, z) => { const px = toX(x), py = toY(z); return px > -20 && py > -20 && px < VIEW_W + 20 && py < VIEW_H + 20 ? { x: px, y: py } : null; });
       mine.style.transform = `translate(${toX(me.x).toFixed(1)}px,${toY(me.z).toFixed(1)}px)`;
       const deg = Math.round((bearing(Math.sin(me.yaw), Math.cos(me.yaw)) * 60) / Math.PI) * 3;
       if (deg !== turn) { turn = deg; arrow.style.rotate = `${deg}deg`; }
