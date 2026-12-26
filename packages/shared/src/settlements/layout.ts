@@ -94,12 +94,30 @@ export function townInput(s: LayoutState, plan: TownPlan): TownInput {
 const PIERS: ReadonlySet<StructureKind> = new Set<StructureKind>(['stone_gate', 'palisade_gate', 'great_gate', 'tolbooth']);
 const RUNS = /^(stone_wall|palisade|low_wall|wattle|hedge|fence|fruit_wall)$/, LIES: ReadonlySet<StructureKind> = new Set<StructureKind>(['veg_bed', 'flower_border', 'bean_row', 'wash_line', 'corn', 'herb_patch', 'garden', 'cold_frame']);
 const HOUSE: ReadonlySet<StructureKind> = new Set<StructureKind>(['cottage', 'townhouse', 'fine_house', 'longhouse', 'lodge', 'barn', 'inn', 'store', 'smithy', 'armory', 'chapel', 'guildhall', 'storehouse', 'warehouse', 'stables', 'watch_house', 'harbour_house', 'gable_house', 'high_house', 'merchant_house', 'minster', 'great_tower', 'byre', 'tithe_barn', 'keep', 'grand_spire', 'windmill']);
-/** What stands about beside a stall, and is somewhere else tomorrow. */
-const WARES: ReadonlySet<StructureKind> = new Set<StructureKind>(['barrels', 'crates', 'sack_heap', 'hand_cart', 'cart', 'produce']);
 /** Nobody knocks there. */
 const DOORLESS: ReadonlySet<StructureKind> = new Set<StructureKind>(['byre', 'windmill']);
 /** Whose door is open to everybody. In a village one knows one's neighbours, and nobody walks into their kitchen. */
 const PUBLIC: ReadonlySet<StructureKind> = new Set<StructureKind>(['inn', 'store', 'smithy', 'armory', 'chapel', 'guildhall', 'storehouse', 'warehouse', 'stables', 'watch_house', 'harbour_house']);
+
+/** What somebody can carry aside, the lightest first. */
+const CARRIED: readonly StructureKind[] = ['produce', 'sack_heap', 'crates', 'barrels', 'rain_barrel', 'hand_cart', 'bench', 'banner', 'cart', 'ale_pole'];
+/**
+ * A stall, a lamp and a barrel, each where it may stand, can shut a door between them. Then one of them goes, and only then. Whoever steps out
+ * of the door has to get four metres away from it, in steps of half a metre.
+ */
+function openDoors(t: Layer): void {
+  const N = 8, STEP = 0.5, BODY = 0.55, W = 2 * N + 1;
+  for (const d of t.doors) for (let tries = 0; tries < 3; tries++) {
+    const near = t.out.filter((p) => Math.abs(p.x - d.x) < 16 && Math.abs(p.z - d.z) < 16), walls = structureColliders(near).filter((c) => hypot(c.x - d.x, c.z - d.z) < 5 + (c.k === 'circle' ? c.r : hypot(c.hx, c.hz)));
+    const shut = (x: number, z: number): boolean => walls.some((c) => { const dx = x - c.x, dz = z - c.z; if (c.k === 'circle') return dx * dx + dz * dz < (c.r + BODY) ** 2; const n = sin(c.yaw), k = cos(c.yaw); return hypot(Math.max(0, Math.abs(dx * k - dz * n) - c.hx), Math.max(0, Math.abs(dx * n + dz * k) - c.hz)) < BODY; });
+    const seen = new Uint8Array(W * W), queue = [N * W + N]; let out = false; seen[queue[0]!] = 1;
+    for (let q = queue.pop(); q !== undefined && !out; q = queue.pop()) { const i = q % W, k = Math.floor(q / W); if (hypot(i - N, k - N) >= N - 0.5) { out = true; break; } for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) { const o = (k + b) * W + i + a; if (i + a < 0 || i + a >= W || k + b < 0 || k + b >= W || seen[o]) continue; seen[o] = 1; if (!shut(d.x + (i + a - N) * STEP, d.z + (k + b - N) * STEP)) queue.push(o); } }
+    if (out) break;
+    const goes = near.filter((p) => CARRIED.includes(p.kind) && hypot(p.x - d.x, p.z - d.z) < 3.4).sort((a, b) => CARRIED.indexOf(a.kind) - CARRIED.indexOf(b.kind))[0];
+    if (!goes) break;
+    t.out.splice(t.out.indexOf(goes), 1);
+  }
+}
 
 function* laySteps(s: LayoutState): Generator<undefined, TownLayout> {
   const plan = planOf(s), culture = cultureOf(s.region), { stage } = s, t = new Layer(s.id), fronts = new Map<BuildingId, Post>(), posts: Post[] = [], decks: Deck[] = [], { greens: g } = plan, has = (k: BuildingId): boolean => s.built.some((b) => b.kind === k);
@@ -116,8 +134,7 @@ function* laySteps(s: LayoutState): Generator<undefined, TownLayout> {
   const base = plan.base.plots; let n = 0;
   for (const p of [...town.structures, ...town.small]) { if (++n % 60 === 0) yield; settle(t, p, paving.lift(p.x, p.z), HOUSE.has(p.kind) && PUBLIC.has(p.kind) && p.plot !== undefined && base[p.plot]?.lot !== undefined && opensHere(p.kind, culture.id, stage)); }
   yield;
-  // A stall, a lamp and a barrel between them shut a door on the market: the barrel makes way.
-  for (let i = t.out.length - 1; i >= 0; i--) { const p = t.out[i]!; if (WARES.has(p.kind) && p.plot === undefined && t.doors.some((d) => hypot(d.x - p.x, d.z - p.z) < 2.3)) t.out.splice(i, 1); }
+  openDoors(t); yield;
   if (stage >= 3) t.put('waystone', 'stone', g.waystone.x, g.waystone.z, g.waystone.yaw, 1, { y: contHeight(g.waystone.x, g.waystone.z) + paving.lift(g.waystone.x, g.waystone.z) });
 if (stage >= 2) {
     // The colours of the place beside the stone, not between it and whoever arrives.

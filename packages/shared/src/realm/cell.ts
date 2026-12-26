@@ -110,7 +110,8 @@ function outside(cx: number, cz: number, list: readonly RealmSpawn[]): readonly 
   const walls: Structure[] = [];
   for (const plan of plansNear(cx, cz)) { const { cells } = sorted(plan); for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) walls.push(...cells.get(cellKey(cx + i, cz + k))?.structures ?? []); }
   for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) walls.push(...wonderPieces(cx + i, cz + k));
-  return walls.length === 0 ? list : list.map((s) => { const p = outOf(walls, s, 0.6); return p.x === s.x && p.z === s.z ? s : { ...s, ...p }; });
+  // Out of the wall and into the lava is no way out: there is no room here for one more, unless its author has put it there.
+  return walls.length === 0 ? list : list.flatMap((s) => { const p = outOf(walls, s, 0.6); return p.x === s.x && p.z === s.z ? [s] : dry(p.x, p.z) || !dry(s.x, s.z) || s.camp < 100_000 ? [{ ...s, ...p }] : []; });
 }
 
 /** The trees of the country, and those of a place where a place has its own (woods.ts). */

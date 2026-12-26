@@ -46,14 +46,17 @@ export function moves(r: RegionId, since: string, least = 1.5): Move[] {
   return out.sort((a, b) => b.m - a.m);
 }
 const spot = (p: { x: number; z: number }): string => `${Math.round(p.x)}, ${Math.round(p.z)}`;
-/** As a list for people. Things and the like only from thirty metres on, and counted below that. */
+/** As a list for people. Things are strewn by dice within their place, so of them only how many of a kind lie elsewhere; people and named ones from thirty metres on. */
 export function tell(r: RegionId, since: string): string[] {
-  const all = moves(r, since), out: string[] = [], small = new Map<string, number>();
-  for (const m of all) {
-    if ((m.kind === 'thing' || m.kind === 'named' || m.kind === 'person') && m.m < 30) { small.set(m.kind, (small.get(m.kind) ?? 0) + 1); continue; }
+  const out: string[] = [], things = new Map<string, { m: number; new: number; gone: number; n: number }>(); let small = 0;
+  for (const m of moves(r, since)) {
+    if (m.kind === 'thing') { const t = things.get(m.id) ?? { m: 0, new: 0, gone: 0, n: 0 }; things.set(m.id, t); if (!m.from) t.new++; else if (!m.to) t.gone++; else { t.n++; t.m = Math.max(t.m, m.m); } continue; }
+    if ((m.kind === 'named' || m.kind === 'person') && m.m < 30) { small++; continue; }
     out.push(`${m.kind} ${m.id}: ${!m.from ? `new at ${spot(m.to!)}` : !m.to ? `gone, was at ${spot(m.from)}` : `${Math.round(m.m)} m, ${spot(m.from)} -> ${spot(m.to)}`}`);
   }
-  if (small.size) out.push(`less than thirty metres: ${[...small].map(([k, n]) => `${n} ${k === 'person' ? (n > 1 ? 'people' : 'person') : k === 'named' ? 'named' : `${k}${n > 1 ? 's' : ''}`}`).join(', ')}`);
+  const rank: Readonly<Record<string, number>> = { site: 0, place: 1, hold: 2, find: 3, vein: 4 }; out.sort((a, b) => (rank[a.split(' ')[0]!] ?? 5) - (rank[b.split(' ')[0]!] ?? 5));
+  if (small) out.push(`${small} people and named ones, by less than thirty metres`);
+  if (things.size) out.push(`things: ${[...things].sort((a, b) => b[1].m - a[1].m).map(([id, t]) => `${id} ${[...(t.n ? [`${t.n} up to ${Math.round(t.m)} m`] : []), ...(t.new ? [`${t.new} new`] : []), ...(t.gone ? [`${t.gone} gone`] : [])].join(', ')}`).join('; ')}`);
   return out;
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) { const [since = 'HEAD', ...which] = process.argv.slice(2); for (const r of which as RegionId[]) { console.log(`${r}, since ${since}:`); for (const l of tell(r, since)) console.log(`  ${l}`); } }
