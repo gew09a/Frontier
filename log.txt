@@ -1,20 +1,78 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 7095ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 812ms
-     ✓ mage against one of its own level: wins, and notices 417ms
-     ✓ ranger against one of its own level: wins, and notices 411ms
-     ✓ the first enemy forgives everything, an elite does not 1714ms
-     ✓ tallowick can be beaten alone two levels late, and lasts longer than a moment against three 311ms
-     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 356ms
-     ✓ rusk can be beaten alone two levels late, and lasts longer than a moment against three 326ms
-     ✓ dole can be beaten alone two levels late, and lasts longer than a moment against three 345ms
-     ✓ the Hollow King falls to two who know what they are doing 352ms
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
 
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  00:32:26
-   Duration  12.29s (tests 58%, transform 35%, import 7%)
+ ✓ packages/server/test/sieges.test.ts (14 tests) 491ms
+ ✓ packages/server/test/party.test.ts (17 tests) 1386ms
+   ✓ private copies (10)
+     ✓ leave nothing behind 723ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 186ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 2188ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1647ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 499ms
+ ✓ packages/client/test/closed.test.ts (8 tests) 73613ms
+   ✓ the camera under the open sky (2)
+     ✓ hangs where it hung, in every picture of ten minutes through Briarvale 4780ms
+     ✓ and in Hollowdown 7406ms
+   ✓ the camera where there is rock round one (6)
+     ✓ stays out of the rock and in sight in a crawl, a winding passage and a hall with a gallery 1071ms
+     ✓ and in the mine of Briarvale 641ms
+     ✓ goes into every kind of house and out again without a jump, and hangs there where it hung before 38571ms
+     ✓ and all through the abbey 8847ms
+     ✓ never takes a picture from behind a wall of the abbey: back to it, and turning as fast as a hand can, gates shut or open, at twenty-five pictures a second on a wide screen as well 9743ms
+     ✓ nor from inside the rock of the mine, or of the pit before it 2551ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 10ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 1702ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 853ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 703ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 741ms
+ ✓ packages/server/test/login.test.ts (6 tests) 10ms
+ ✓ packages/server/test/warDefs.test.ts (6 tests) 835ms
+   ✓ the holds of the Host (6)
+     ✓ have names of their own, that belong to nobody else and to no other place 446ms
+ ✓ packages/client/test/priming.test.ts (2 tests) 11ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 329ms
+ ✓ packages/client/test/foundry.test.ts (3 tests) 118ms
+ ✓ packages/server/test/danger.test.ts (2 tests) 32495ms
+   ✓ the danger of a dungeon (2)
+     ✓ beats a person about every other time, and nobody who makes no mistakes 32491ms
+ ✓ packages/client/test/vfx-telegraph.test.ts (3 tests) 412ms
+ ✓ packages/client/test/looks.test.ts (4 tests) 6ms
+ ✓ packages/client/test/arrival.test.ts (4 tests) 4ms
+ ✓ packages/server/test/fightLength.test.ts (15 tests) 718ms
+
+ Test Files  18 passed (18)
+      Tests  244 passed (244)
+   Start at  00:30:38
+   Duration  128.51s (tests 91%, import 6%, transform 4%)
 
