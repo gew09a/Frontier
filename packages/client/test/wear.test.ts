@@ -4,6 +4,7 @@ import { finish } from '../src/steps.ts';
 import { PER_THING, WEAR_CELL, WEAR_N, newWear, traceOf, wearOf } from '../src/render/env/continent/wear.ts';
 import { DRESS_KIT, type DressKind } from '../src/render/env/kit/biomes/index.ts';
 import { propGeometry } from '../src/render/env/kit/prop.ts';
+import { TALL, edgeCell } from '../src/render/env/continent/strewn.ts';
 import { skirtCell } from '../src/render/env/continent/skirts.ts';
 
 const { installRealLand } = await import(/* @vite-ignore */ new URL('../../server/src/world/land.ts', import.meta.url).href) as { installRealLand(): void };
@@ -55,6 +56,15 @@ describe('what lies about and stops nobody', () => {
       if (y > SHIN + (k === 'deadbough' ? 0.12 : 0)) bad.push(`${k}:${v} ${y.toFixed(2)}`);
     }
     expect(bad).toEqual([]);
+  });
+});
+
+describe('the edge of a wood', () => {
+  it('has something tall in it, knows how tall that is, and keeps it four metres off every way', () => {
+    for (const [k, h] of Object.entries(TALL) as [DressKind, number][]) { let y = 0; for (let v = 0; v < DRESS_KIT[k].variants; v++) { const at = propGeometry(DRESS_KIT[k].build(v, 0)).getAttribute('position'); for (let i = 0; i < at.count; i++) y = Math.max(y, at.getY(i)); } expect(Math.abs(y - h), `${k} is ${y.toFixed(2)}`).toBeLessThan(0.12); }
+    const land = theLand(), trees = (cx: number, cz: number) => cellGround(cx, cz).scatter, bad: string[] = []; let high = 0, all = 0;
+    for (const [x0, z0] of [[-2700, 1700], [-1700, -600], [-3300, 500]] as const) for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) for (const q of edgeCell(land, Math.floor(x0 / 64) + i, Math.floor(z0 / 64) + k, trees)) { all++; if ((TALL[q.kind] ?? 0) * q.s <= 1.16) continue; high++; if (contRoadDistance(q.x, q.z) < 4) bad.push(`${q.kind} ${q.x.toFixed(0)} ${q.z.toFixed(0)}`); }
+    expect(all).toBeGreaterThan(900); expect(high).toBeGreaterThan(200); expect(bad).toEqual([]);
   });
 });
 

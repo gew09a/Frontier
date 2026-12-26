@@ -3,7 +3,7 @@ import { CELL_M, type RoadLine, type ScatterProp } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { FEET_IN, FEET_OUT, footDistance, footOf, trunkOf, type Foot } from '../feet.ts';
 import { structureFeed } from './feed.ts';
-import { hubsOfAll } from './wear.ts';
+import { hubsNear } from './wear.ts';
 
 /**
  * Where trunks, rocks and walls meet the ground around the player, half a metre to a point: the same picture as Briarvale has of
@@ -51,9 +51,10 @@ export function createFeetNear(trees: (cx: number, cz: number) => readonly Scatt
     for (let i = 0; i < back.length; i += 4) { back[i] = 255; back[i + 1] = back[i + 2] = back[i + 3] = 0; }
     yield 0;
     let n = 0;
-    for (const r of roads) if (!r.paved) for (let i = 0; i + 1 < r.points.length; i++) {
+    const hubs = roads.length ? hubsNear(cx, cz, SIDE / 2 + CARTS_M) : [];
+    if (hubs.length) for (const r of roads) if (!r.paved) for (let i = 0; i + 1 < r.points.length; i++) {
       const p = r.points[i]!, q = r.points[i + 1]!; if (Math.max(p.x, q.x) < x0 - 3 || Math.min(p.x, q.x) > x0 + SIDE + 3 || Math.max(p.z, q.z) < z0 - 3 || Math.min(p.z, q.z) > z0 + SIDE + 3) continue;
-      if (hubsOfAll().some((h) => (h.x - p.x) ** 2 + (h.z - p.z) ** 2 < (h.r + CARTS_M) ** 2)) roll(p, q, x0, z0); yield 0.1;
+      if (hubs.some((h) => (h.x - p.x) ** 2 + (h.z - p.z) ** 2 < (h.r + CARTS_M) ** 2)) roll(p, q, x0, z0); yield 0.1;
     }
     for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) {
       for (const p of trees(i, j)) { stamp(trunkOf(p), x0, z0); if (++n % 24 === 0) yield 0.4; }
