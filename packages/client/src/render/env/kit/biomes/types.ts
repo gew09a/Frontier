@@ -7,7 +7,7 @@ export type Level = 0 | 1 | 2;
 /** Lies or grows about and gets in nobody's way: no collider, and only the client knows of it. */
 export type DressKind =
   // Bushes
-  | 'hazel' | 'gorse' | 'heatherbush' | 'dwarfpine' | 'berrybush' | 'snowbush' | 'sage' | 'drybush' | 'tumbleweed' | 'agave' | 'pricklypear' | 'laurel' | 'bigleaf' | 'fernclump' | 'thornbush' | 'cinderbush' | 'blightbush'
+  | 'hazel' | 'gorse' | 'heatherbush' | 'dwarfpine' | 'berrybush' | 'snowbush' | 'sage' | 'drybush' | 'tumbleweed' | 'agave' | 'pricklypear' | 'laurel' | 'bigleaf' | 'fernclump' | 'thornbush' | 'cinderbush' | 'blightbush' | 'thicket'
   // Stones
   | 'stones' | 'mossstones' | 'redstones' | 'blackstones' | 'emberstones' | 'icechips' | 'saltplates' | 'crystalbuds'
   // What is left of things

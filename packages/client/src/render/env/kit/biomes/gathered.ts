@@ -46,18 +46,18 @@ function nettles(v: number, l: Level): Prop {
 }
 /** Up a wall that nobody has pointed for thirty years: thick at the foot, in tongues further up, its last runners by themselves. */
 function ivy(v: number, l: Level): Prop {
-  const r = mulberry32(12_560 + v), c = crown(), out: Prop = [], long = 2.1, tongues = 4 + (v % 2), n = l === 2 ? 8 : l ? 40 : 78, stalks: Poly[] = [];
+  const r = mulberry32(12_560 + v), c = crown(), out: Prop = [], long = 2.1, tongues = 4 + (v % 2), n = l === 2 ? 10 : l ? 58 : 72, stalks: Poly[] = [];
   for (let i = 0; i < n; i++) {
-    const t = Math.floor(r() * tongues), mid = ((t + 0.5) / tongues - 0.5) * long, high = 0.7 + 1.35 * ((t * 0.618 + v * 0.37) % 1), y = high * r() ** 1.5, wide = 0.40 * (1 - y / high) + 0.07, x = mid + (r() - 0.5) * 2 * wide, s = (l === 2 ? 0.95 : l ? 0.62 : 0.48) * (0.75 + r() * 0.5) * (1 - 0.4 * (y / high)), a = (r() - 0.5) * 2.6;
+    const t = Math.floor(r() * tongues), mid = ((t + 0.5) / tongues - 0.5) * long, high = 0.7 + 1.35 * ((t * 0.618 + v * 0.37) % 1), y = high * r() ** 1.5, wide = 0.40 * (1 - y / high) + 0.07, x = mid + (r() - 0.5) * 2 * wide, s = (l === 2 ? 0.8 : l ? 0.42 : 0.44) * (0.75 + r() * 0.5) * (1 - 0.4 * (y / high)), a = (r() - 0.5) * 2.6;
     // Sprays of it lie flat on the wall, most of them climbing, each a little off it.
     card('bough', [x - Math.sin(a) * s * 0.4, y - Math.cos(a) * s * 0.4, 0.02 + r() * 0.12 * (1 - y / 2.6)], [Math.sin(a), Math.cos(a), (r() - 0.3) * 0.25], [(r() - 0.5) * 0.7, 0.15 + r() * 0.35, 1], s, s, y > high * 0.66 ? c.light : r() < 0.42 ? c.dark : c.mid);
   }
   if (!l) for (let t = 0; t < tongues; t++) { const x = ((t + 0.5) / tongues - 0.5) * long, h = 0.6 + 1.2 * ((t * 0.618 + v * 0.37) % 1); stalks.push(tube([[x, -0.1, 0.04], [x + (r() - 0.5) * 0.3, h * 0.5, 0.03], [x + (r() - 0.5) * 0.4, h, 0.02]], [0.032, 0.02, 0.007], 3)); }
   if (stalks.length) out.push(part(join(...stalks), { c: '#4c3f30', surf: 'none' }));
-  return [...out, ...leaves(c, pick<Leaves>([['#22361f', '#385528', '#5c7a36'], ['#263a22', '#43602c', '#72843a'], ['#3a2c1e', '#5a4a26', '#8a5a2c']], v), { round: [0, 0.6, -1.4], sway: soft(0.01) })];
+  return [...out, ...leaves(c, pick<Leaves>([['#22361f', '#385528', '#5c7a36'], ['#263a22', '#43602c', '#72843a'], ['#3a2c1e', '#5a4a26', '#8a5a2c'], ['#1f2b34', '#364a56', '#587080']], v), { round: [0, 0.6, -1.4], sway: soft(0.01) })];
 }
 /** Hewn stone out of a wall that has come down: grey, sandstone, burnt, red, and what they build with in the ice. `seed % 5` says which. */
-const HEWN = [['#908c81', '#67645c'], ['#bb9d70', '#8c714e'], ['#524c4b', '#2d2927'], ['#a0664c', '#724430'], ['#a4c1d3', '#6a8ca4']] as const;
+const HEWN = [['#827e74', '#5d5a53'], ['#bb9d70', '#8c714e'], ['#524c4b', '#2d2927'], ['#a0664c', '#724430'], ['#a4c1d3', '#6a8ca4']] as const;
 function masonry(v: number, l: Level): Prop {
   const r = mulberry32(12_600 + v), [light, dark] = HEWN[v % 5]!, out: Poly[] = [], n = l === 2 ? 1 : l ? 4 : 8;
   for (let i = 0; i < n; i++) {
@@ -75,7 +75,7 @@ function rubbleheap(v: number, l: Level): Prop {
     const u = ((i + r() * 0.8) / n) * 2 - 1, d = r() ** 1.3, w = (0.18 + r() * 0.2) * (1.15 - 0.4 * d) * (l === 2 ? 1.6 : 1), y = Math.min(0.24, lie(u, d));
     out.push(slab(r, [u * long * 0.48, y - 0.05, d * deep * 0.86], [w * 1.15, Math.min(0.085, w * (0.4 + r() * 0.2)), w * 0.8], [(r() - 0.5) * 0.26, r() * 6.28, (r() - 0.5) * 0.26], -1));
   }
-  const mound = part(slope(r, long, deep, high, l === 2 ? 2 : l ? 4 : 8, l === 2 ? 1 : l ? 3 : 6, (v_) => lie(0, v_) / high), { c: green ? (f) => (f.g % 3 ? '#54603a' : '#6a5f48') : between(light, dark, 0.7), v: 0.1, top: 0.08, surf: l === 2 ? 'none' : green ? 'moss' : 'earth' });
+  const mound = part(slope(r, long, deep, high, l === 2 ? 2 : l ? 4 : 8, l === 2 ? 1 : l ? 3 : 6, (v_) => lie(0, v_) / high), { c: green ? (f) => (f.g % 3 ? '#454d32' : '#4c4536') : between(light, dark, 0.7), v: 0.1, top: 0.08, surf: l === 2 ? 'none' : green ? 'moss' : 'earth' });
   if (green && l < 2) for (let i = 0; i < (l ? 4 : 13); i++) { const u = r() * 1.7 - 0.85, d = r(), a = r() * 6.28, h = 0.3 + r() * 0.34; card(i % 3 ? 'tussock' : 'bough', [u * long * 0.5, lie(u, d) - 0.06, d * deep * 0.8], [(r() - 0.5) * 0.4, 1, (r() - 0.3) * 0.4], [Math.sin(a), 0, Math.cos(a)], h * 1.2, h, i % 2 ? c.mid : c.light); }
   return [mound, part(join(...out), { c: (f) => (f.ny > 0.6 || f.g % 7 === 3 ? light : dark), v: 0.1, top: 0.12, surf: l === 2 ? 'none' : 'stone' }), ...leaves(c, ['#3a4a26', '#5d7036', '#8a9048'], { round: [0, -0.4, 0], sway: soft(0.2) })];
 }
@@ -151,4 +151,4 @@ function charred(v: number, l: Level): Prop {
   if (!l) { const bits: Poly[] = []; for (let i = 0; i < 9; i++) { const s = 0.05 + r() * 0.08; bits.push(stone(r, polar(r() * 6.28, 0.3 + r() * 1.0, s * 0.3), [s * 1.3, s, s], { detail: 0, cuts: 4 })); } out.push(part(join(...bits), { c: (f) => (f.ny > 0.5 ? '#565050' : '#1d1a1a'), v: 0.1, surf: 'none' })); }
   return out;
 }
-export const GATHERED = { drift: { variants: 8, build: drift }, leafdrift: { variants: 3, build: leafdrift }, nettles: { variants: 3, build: nettles }, ivy: { variants: 3, build: ivy }, charred: { variants: 3, build: charred }, masonry: { variants: 10, build: masonry }, rubbleheap: { variants: 10, build: rubbleheap }, creepers: { variants: 3, build: creepers }, tussock: { variants: 8, build: tussock }, sapling: { variants: 8, build: sapling }, deadbough: { variants: 3, build: deadbough }, stumps: { variants: 3, build: stumps }, campwaste: { variants: 3, build: campwaste }, leaning: { variants: 8, build: leaning } } satisfies Partial<Record<DressKind, WildEntry>>;
+export const GATHERED = { drift: { variants: 8, build: drift }, leafdrift: { variants: 3, build: leafdrift }, nettles: { variants: 3, build: nettles }, ivy: { variants: 4, build: ivy }, charred: { variants: 3, build: charred }, masonry: { variants: 10, build: masonry }, rubbleheap: { variants: 10, build: rubbleheap }, creepers: { variants: 3, build: creepers }, tussock: { variants: 8, build: tussock }, sapling: { variants: 8, build: sapling }, deadbough: { variants: 3, build: deadbough }, stumps: { variants: 3, build: stumps }, campwaste: { variants: 3, build: campwaste }, leaning: { variants: 8, build: leaning } } satisfies Partial<Record<DressKind, WildEntry>>;

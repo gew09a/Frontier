@@ -205,11 +205,12 @@ const DRIFTED = /* glsl */`if ( wear.z > 0.03 ) {
  * Where a way comes to a village every cart keeps to the same two ruts, and they have grown deep: dark and damp at the bottom, their rims thrown up and dry,
  * here and there with water in them. Between them and beside them what the wheels leave alone is green. Not on cobbles, and not where the ground is a yard.
  */
-const CARTS = /* glsl */`float cart = smoothstep( 0.10, 0.24, wear.x ) * ( 1.0 - smoothstep( 0.22, 0.72, way.g ) ) * ( 1.0 - smoothstep( 0.36, 0.5, grade ) ) * ( 1.0 - smoothstep( 1.9, 2.6, road ) ) * ( 1.0 - smoothstep( 60.0, 130.0, dist ) );
-    if ( cart > 0.01 ) {
-      float off = abs( road - 0.75 - ( drift.g - 0.5 ) * 0.7 - ( n - 0.5 ) * 0.4 ), gap = smoothstep( 0.30, 0.46, wide * 0.6 + n * 0.4 ), deep = ( 1.0 - smoothstep( 0.10, 0.40, off ) ) * cart * gap, rim_ = smoothstep( 0.30, 0.46, off ) * ( 1.0 - smoothstep( 0.50, 0.78, off ) ) * cart * gap;
-      dirt = mix( dirt, dirt * vec3( 0.40, 0.36, 0.34 ), deep * 0.92 ); dirt *= 1.0 + 0.26 * rim_; rut = max( rut, deep );
-      worn *= 1.0 - 0.55 * cart * ( 1.0 - smoothstep( 0.05, 0.34, road + ( n - 0.5 ) * 0.3 ) ) * ( 1.0 - snowy_ ) * smoothstep( 0.40, 0.55, wide * 0.5 + drift.g * 0.5 );
+const CARTS = /* glsl */`if ( road < 3.4 && dist < 88.0 && grade < 0.5 ) {
+      float own_ = rutAt( wp + ( vec2( drift.g, n ) - 0.5 ) * 0.7 ), cart = ( 1.0 - smoothstep( 0.22, 0.72, way.g ) ) * ( 1.0 - smoothstep( 60.0, 86.0, dist ) ) * smoothstep( 0.26, 0.44, wide * 0.55 + n * 0.45 );
+      float deep = smoothstep( 0.50, 0.80, own_ ) * cart, rim_ = smoothstep( 0.16, 0.36, own_ ) * ( 1.0 - smoothstep( 0.40, 0.58, own_ ) ) * cart;
+      dirt = mix( dirt, dirt * vec3( 0.42, 0.38, 0.36 ), deep * 0.94 ); dirt *= 1.0 + 0.24 * rim_; rut = max( rut, deep );
+      // Between the wheels, where only the horse goes.
+      worn *= 1.0 - 0.62 * cart * step( 0.004, own_ ) * ( 1.0 - smoothstep( 0.10, 0.30, own_ ) ) * ( 1.0 - smoothstep( 0.0, 1.0, road ) ) * ( 1.0 - snowy_ ) * smoothstep( 0.40, 0.55, wide * 0.5 + drift.g * 0.5 );
     }`;
 
 const FRAG = /* glsl */`
