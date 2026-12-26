@@ -1,51 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
-stdout | tests/integration/barter.test.ts > a server that is killed > at any moment leaves everything with exactly one of the two
-killed eight times around the last yes: 2 exchanges were stored, 6 had never been
-
- ❯ tests/integration/barter.test.ts (14 tests | 1 failed) 127960ms
-   ✓ a trade (5)
-     ✓ changes both bags, tells both, is written down, and survives a new login 2992ms
-     ✓ is off for both as soon as something changes, and an old yes counts for nothing 4693ms
-     ✓ does not believe what a client says about his things 1197ms
-     ✓ follows what happens to the things meanwhile: sold, worn, eaten 2438ms
-     ✓ needs room in both bags, and says so while both can still do something about it 4092ms
-   ✓ asking (3)
-     ✓ takes two who stand near each other, live, and have their hands free 1311ms
-     ✓ may be refused, runs out, and is not asked again at once 837ms
-     ✓ by somebody who is blocked reaches nobody, and he does not notice 945ms
-   ❯ the end of it (4)
-     × is a word, a step too far, a blow, a counter, or somebody who goes: nothing has changed hands 13608ms
-     ✓ is a line that breaks: the other one hears it, and whoever comes back has everything 2532ms
-     ✓ is another window of the same player: the table does not wait there for him 2375ms
-     ✓ is the server that closes, with a word 2458ms
-   ✓ the desk sees who gave what to whom, and nothing about accounts 8618ms
-   ✓ a server that is killed (1)
-     ✓ at any moment leaves everything with exactly one of the two 79727ms
-
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  tests/integration/barter.test.ts > the end of it > is a word, a step too far, a blow, a counter, or somebody who goes: nothing has changed hands
-Error: timed out waiting for the question: Nobody called BOTEG is near you.
- ❯ tests/integration/barter.test.ts:36:92
-     34|   a.n = b.n = 0;
-     35|   does(a.bot, { k: 'ask', name: b.name.toUpperCase() });
-     36|   await until('the question', () => asked(b.bot) === a.name).catch((er…
-       |                                                                                            ^
-     37|   does(b.bot, { k: 'yes' });
-     38|   await until('the table', () => table(a.bot)?.name === b.name && tabl…
- ❯ seated tests/integration/barter.test.ts:36:3
- ❯ things tests/integration/barter.test.ts:250:5
- ❯ tests/integration/barter.test.ts:268:30
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 13 passed (14)
-   Start at  21:30:29
-   Duration  133.66s (tests 96%, transform 3%, import 1%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/tests/integration/barter.test.ts,title=tests/integration/barter.test.ts > the end of it > is a word%2C a step too far%2C a blow%2C a counter%2C or somebody who goes%3A nothing has changed hands,line=36,column=92::Error: timed out waiting for the question: Nobody called BOTEG is near you.%0A ❯ tests/integration/barter.test.ts:36:92%0A ❯ seated tests/integration/barter.test.ts:36:3%0A ❯ things tests/integration/barter.test.ts:250:5%0A ❯ tests/integration/barter.test.ts:268:30%0A%0A
+{"kind":"boss","name":"gudgeon","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":10,"fell":0.736,
+{"kind":"boss","name":"scrivener","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":14,"fell":0.64
+{"kind":"boss","name":"precentor","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":11,"fell":0.68
+{"kind":"boss","name":"cellarer","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":9,"fell":0.7519
+{"kind":"boss","name":"abbot","crew":"warrior+mage+mage+ranger+ranger","skill":"person","level":14,"rarity":"uncommon","n":25,"won":11,"fell":0.712000
