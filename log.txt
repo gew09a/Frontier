@@ -1,23 +1,27 @@
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] 
-[WebServer]   ############################################################
-[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
-[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
-[WebServer]   ############################################################
-[WebServer] 
-[WebServer] [plugin builtin:vite-reporter] 
-[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
-[WebServer] - Using dynamic import() to code-split the application
-[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-Running 1 test using 1 worker
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-  -  1 tests/e2e/frames.spec.ts:22:1 › frames per second, scene by scene
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
 
-  1 skipped
+ ✓ packages/client/test/vale-company.test.ts (6 tests) 738ms
+   ✓ small animals keep one company (4)
+     ✓ is there along every road of the vale, and changes with the ground 678ms
+ ✓ packages/client/test/hall-env.test.ts (5 tests) 1545ms
+   ✓ the building of drowned_abbey (3)
+     ✓ knows which rooms see each other: neighbours always, never one way only 350ms
+     ✓ can be put up without a graphics card, stays inside its budget, and follows doors and water 1175ms
+ ✓ packages/client/test/stones.test.ts (5 tests) 636ms
+ ✓ packages/client/test/actors.test.ts (3 tests) 10ms
+ ✓ packages/client/test/climb.test.ts (18 tests) 50ms
+ ✓ packages/client/test/pose-rate.test.ts (3 tests) 8ms
+
+ Test Files  6 passed (6)
+      Tests  40 passed (40)
+   Start at  16:52:54
+   Duration  10.86s (transform 37%, import 34%, tests 29%)
+
+     Import  933 modules were evaluated 1569 times · 3.54s total, 34% of tracked time
+             ~1.43s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
