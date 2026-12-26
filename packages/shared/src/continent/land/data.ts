@@ -11,7 +11,7 @@ export interface LayerMeta {
   /** Points along a side, corner to corner over the whole map. */
   n?: number;
   counts?: number[]; kinds?: string[]; names?: string[];
-  /** Of the layer `beds`: the rivers it speaks of, by number, and how each of them begins and ends. */
+  /** Of the layer `beds`: the rivers it speaks of, by number, and how each of them begins and ends. Of `roads`: those that are cut into the hill. */
   of?: number[]; heads?: LineHead[]; mouths?: LineMouth[];
 }
 export interface LakeDef { name: string; kind: 'lake' | 'swamp' | 'lava'; level: number }
@@ -31,6 +31,8 @@ export interface LandData {
   biomeA: Uint8Array; biomeB: Uint8Array; biomeW: Uint8Array; region: Uint8Array; lake: Uint8Array; calm: Uint8Array; crag: Uint8Array;
   mapN: number;
   rivers: LineSet; roads: LineSet; beds: Beds;
+  /** Numbers of the roads that are cut into the hill. */
+  dug: readonly number[];
 }
 
 /** How a layer is inflated is the reader's business: Node and browsers have different words for it. */
@@ -88,6 +90,6 @@ export function decodeLand(meta: LandMeta, layers: Layers): LandData {
   return {
     meta, height: guess16(hraw, hm.n!), heightN: hm.n!, mapN,
     biomeA: map('biomeA'), biomeB: map('biomeB'), biomeW: map('biomeW'), region: map('region'), lake, calm: map('calm'), crag: map('crag'),
-    rivers, roads: linesOf(wraw, wm), beds: bm ? shapeBeds(plain, layer('beds')[1], bm, rivers) : plain,
+    rivers, roads: linesOf(wraw, wm), dug: wm.of ?? [], beds: bm ? shapeBeds(plain, layer('beds')[1], bm, rivers) : plain,
   };
 }

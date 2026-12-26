@@ -64,7 +64,7 @@ def write(h, maps, rivers, roads, sites, lakes, meta):
     for name, ls in (('rivers', rivers), ('roads', roads)):
         rows = [line(l) for l in ls]
         flat = np.concatenate(rows) if rows else np.zeros((0, 4), np.int16)
-        add(name, flat.T.astype('<i2').tobytes(), type='lines', counts=[len(r) for r in rows], kinds=[l.get('kind', 'paved' if l.get('paved') else 'dirt') for l in ls], names=[l.get('name', '') for l in ls])
+        add(name, flat.T.astype('<i2').tobytes(), type='lines', counts=[len(r) for r in rows], kinds=[l.get('kind', 'paved' if l.get('paved') else 'dirt') for l in ls], names=[l.get('name', '') for l in ls], **({'of': [i for i, l in enumerate(ls) if l.get('dug')]} if any(l.get('dug') for l in ls) else {}))
     # The beds of lines whose bed is part of the land: banks in decimetres, depth and height of the banks in 2 cm, crust in thousandths.
     of = [i for i, l in enumerate(rivers) if l.get('shaped')]
     if of:

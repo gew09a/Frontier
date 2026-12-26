@@ -52,7 +52,7 @@ def widths(lv, s, middle, seed, room=None):
 def meet(floor, level, out, room, rise=0.14, wall=2.4):
     """Ground that belongs to a line: it rises gently from the banks for as long as there is room, and beyond that stands a wall, or nothing."""
     upper = level + rise * out + wall * np.maximum(out - room, 0)
-    lower = level - 0.30 * out
+    lower = level - 0.30 * out - 1.8 * np.maximum(out - 60, 0)
     # What lies in the sea is no ground that comes to meet anything.
     return np.where(floor < 0, floor, np.clip(floor, lower, upper))
 
@@ -86,6 +86,12 @@ def shape(r, seed):
     return dict(r, level=lv, half=half, bedL=half + left, bedR=half + right, deep=0.35 + 0.14 * half + 1.1 * pool, bank=bank, crust=np.zeros(n), shaped=1, seed=seed)
 
 
+def worth(w, lines, sites):
+    """All but the brooks that begin between houses and are gone after two hundred metres: those were never more than a stroke."""
+    stroke = lambda r: r['kind'] == 'river' and len(r['x']) * 8 < 260 and any(np.hypot(r['x'][0] - q['x'], r['z'][0] - q['z']) < q['r'] + 40 for q in sites) and w.x0 < r['x'][0] < w.xs[0, -1] and w.z0 < r['z'][0] < w.zs[-1, 0]
+    return [r for r in lines if not stroke(r)]
+
+
 def rivers(w, lines, floor, edge, sea, sites):
     """Rivers of the chosen countries: those that run mostly here get beds, the others only ground that fits them. Every head that lies here gets a rock face to come out of."""
     out, faces, side_ = [], [], np.full(w.shape, 1e3, np.float32)
@@ -99,12 +105,21 @@ def rivers(w, lines, floor, edge, sea, sites):
             out.append(r)
             continue
         others = [o for o in lines if o is not r]
+        out.append(r)
         meets = lambda e: any(np.min(np.hypot(o['x'] - r['x'][e], o['z'] - r['z'][e])) < 14 for o in others)
         fresh = r
+        others = [o for o in lines if o is not r]
+        out.append(r)
+        meets = lambda e: any(np.min(np.hypot(o['x'] - r['x'][e], o['z'] - r['z'][e])) < 14 for o in others)
+        fresh = r
+        # A brook that begins between houses and is gone after two hundred metres was never more than a stroke.
+        if len(r['x']) * 8 < 260 and mine.all() and any(np.hypot(r['x'][0] - q['x'], r['z'][0] - q['z']) < q['r'] + 40 for q in sites):
+            out.pop()
+            continue
         if mine.mean() > 0.6:
             fresh = shape(r, 200 + i)
             fresh['head'], fresh['mouth'] = 'spring', 'sea' if r['level'][-1] < 0.05 else 'river' if meets(-1) else 'sink'
-        out.append(fresh)
+        out[-1] = fresh
         bl, br = (fresh['bedL'], fresh['bedR']) if fresh is not r else (r['half'] * 1.24 + 2.2,) * 2
         bank = fresh['bank'] if fresh is not r else np.full(len(r['x']), 0.6)
         k = np.flatnonzero(there)
