@@ -1,90 +1,26 @@
-74:40  L16  quest   Lift a Corner
-        offered at level 16, meant for 17
-74:42  L16          -> Lift a Corner: Dressings looked under (169 m)
-74:49  L16  foe     Swaddler
-74:50  L16  foe     Stitcher
-74:52  L17  place   The Silk Water
-74:52  L17  level   level 17
-74:59  L17  foe     Bobbin
-track -3248,1452 -3230,1443 -3197,1437 -3164,1437 -3162,1437 -3162,1437 -3162,1437 -3161,1437 -3129,1433 -3115,1406 -3110,1373 -3106,1341 -3101,1308 -3094,1276 -3084,1244 -3081,1212 -3075,1179 -3071,1147 -3066,1114 -3063,1081 -3061,1049 -3064,1016 -3079,987 -3098,960 -3116,932 -3132,904 -3138,871 -3
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
-mage: level 17 after 75 min, 5 deaths, 92 kills, 16 quests, 30556 coins; xp discovery 6470, kill 20644, quest 37075, objective 2940
-levels: 14 at 0:00  14 at 0:00  2 at 0:00  14 at 0:00  15 at 23:36  16 at 45:03  17 at 74:52
-more than 3 min without news: 11:25-17:47 after Kindly Tick One: He has ticked it for you. (good); 18:52-22:47 after Much Better, Thank You: He is holding his thumb up to the light. (good); 37:36-41:27 after The Burning Ground; 67:12-73:39 after For My Lamps
-time: walk 48%, fight 18%, read 14%, rest 11%, work 4%, idle 4%, dead 1%; words 10% of it all, the rest of the reading is buttons and lessons (offers 5.7%, rewards 3.6%, buttons 2.8%, lessons 0.8%, clothes 0.4%, scenes 0.4%, shops 0.3%); walking with nobody and nothing near 272 s
-min  walk fight read rest work  alone  where | new
-  0    39    6    0   13    1     0  Third Milestone, The Long Hedges, The Nine Aunts | level level 14; place Third Milestone; place Rootholm; level level 2; person Ilse Garrod; foe Hedge Boar; event The Fourth One; foe Toll Archer; foe Tollman; place The Long Hedges; place The Nine Aunts; foe Harpy
-  1    60    0    0    0    0     0  The Nine Aunts, The Windfalls | foe Stone Harpy; foe Mast Boar; place The Windfalls; foe Fern Wolf; foe Walking Windfall; foe Old Stagger
-  2    60    0    0    0    0    18  The Windfalls, Thornglade | place Thornglade; person Bettany of the Bent Thorn
-  3    60    0    0    0    0     3  Thornglade | foe Deathwatch Beetle; foe Rain Toad; foe Small Change; foe Lamp Moth; foe Crowned Stag
-  4    60    0    0    0    0     0   | foe Twice-Fired; foe Host Crossbow; foe Toll Captain; foe Sapper; foe Handprint Pike; foe Ash Hound
-  5    36    0   20    0    0     3  Rootholm | person Perrin of the Long Lime; person Tove of the Twice-Struck; person Yarrow of the Three Sisters; person Marl of the Twice-Struck; person Quennel Ashby-Low; skill Hush 3; skill Ember Brand 2; skill Meteor 3
-  6    60    0    0    0    0     0   | person Clemence Ashcombe
-  7    60    0    0    0    0     3  Thornglade | 
-  8    42    0   11    0    4    28  Thornglade | quest By Your Leave
-  9    22    0   37    0    0    12  Thornglade | done By Your Leave; quest The One With the Nail In; quest If the Road's In; person Hedge Gate Board
- 10    26    0   29    0    0     6  Thornglade, The Windfalls | quest Pigs at the Roots; person Dunstan of the Wet Alder; quest It Has Fooled Two Magistrates; person Agnes of the Low Elm; quest Look at the Smoke; event Kindly Tick One
- 11    34   16    0    0    9     0  The Windfalls | event Kindly Tick One: He has ticked it for you. (good)
- 12    24   16    0   11    7     0  The Windfalls | 
- 13    10   21    0   26    2     0  The Windfalls | 
- 14    11   15    0   31    1     1  The Windfalls | 
- 15    24   16    0   11    7     0  The Windfalls | 
- 16    26   14    0    9    8     0  The Windfalls | 
- 17    18    2   24   10    0     0  The Windfalls, Thornglade | done It Has Fooled Two Magistrates; person Iven of the Nettle Oak; person Hew of the Nettle Oak
- 18    35    8    8    0    6    11  Thornglade, The Ringed Acre | quest One Hand Wide; event Much Better, Thank You; foe Ringer; place The Ringed Acre; foe Bark Stripper; event Much Better, Thank You: He is holding his thumb up to the light. (good)
- 19    17   17    0   22    4     0  The Ringed Acre | 
- 20    25   11    0   12    9     0  The Ringed Acre | 
- 21    23   14    0   20    1     1  The Ringed Acre | 
- 22    22    7   23    7    1    16  The Ringed Acre, Thornglade | done One Hand Wide; gear Fustian Wraps of the Bell Rope (uncommon wrists 15); gear Fustian Wraps of the Bell Rope (uncommon wrists 15); quest But You'd Have More Bark
- 23    24    0   33    0    0     9  Thornglade | level level 15; done The One With the Nail In; gear Fustian Trousers of the West Wind (uncommon legs 14); gear Fustian Trousers of the West Wind (uncommon legs 14); quest Like a Man Going to Bed; quest Which Side Is In
- 24    41    0   14    0    3    17  Thornglade, The Windfalls | quest Road, Clearing Of; quest Rings
- 25    33   15    0    0    9     0  The Windfalls | 
- 26    13   38    0    0    0     0  The Windfalls | event died
- 27     9   30    5   12    1     0  The Windfalls, Thornglade | gear Almoner's Cord (rare waist 17); gear Hornet-Sting Signet (rare finger 17)
- 28    36    0   19    0    0    25  Thornglade | done Like a Man Going to Bed; gear Coalwalker's Drape (rare back 16); gear Coalwalker's Drape (rare back 16)
- 29    30    7    0   16    6     5  Thornglade, The Ringed Acre | 
- 30    43    6    0    0    9     0  The Ringed Acre | foe Rafe Coyle
- 31    16   25    0    9    1     0  The Ringed Acre, The Listening Stones | event died; foe Landlord; foe Moss Bear; place The Listening Stones
- 32    25   28    0    7    0     0  The Ringed Acre | 
- 33    37   12    2    7    1     1  The Ringed Acre | gear Bellringer's Leggings (rare legs 18)
- 34    28    5   16    8    1    15  The Ringed Acre, Thornglade | done But You'd Have More Bark; gear Marksman's Handwraps (rare hands 17); gear Marksman's Handwraps (rare hands 17)
- 35    50    6    0    2    1    13  Thornglade | event In Arrears; event In Arrears: It has written that down. (good)
- 36    23    0   26    8    0     1  Five Nights | person Jessamy Sleight; place Five Nights; person A Plank; person Nolly Sleight; done Look at the Smoke; quest The Stool With One Leg
- 37    11    7   26   12    0     0  Five Nights, The Burning Ground | quest Not Ours, the Ones Moving; quest Eighty to the Minute; quest It Screams; place The Burning Ground
- 38    13   23    0   21    2     0  The Burning Ground | 
- 39     7   21    0   31    1     0  The Burning Ground | 
- 40    20   15    0   22    1     0  The Burning Ground | 
- 41    15   17    0   22    3     0  The Burning Ground | event The Stool With One Leg: They are coming; event The Stool With One Leg: Wave 1 of 3; event The Stool With One Leg: It has gone quiet. Sit down for a moment; event The Stool With One Leg: Wave 2 of 3
- 42    20    7   11   18    0     0  The Burning Ground, Five Nights | event The Stool With One Leg: Wave 3 of 3; done The Stool With One Leg
- 43    10    5   40    0    0     0  Five Nights, The Burning Ground | quest Stool Free; done Eighty to the Minute; quest With a Hat Glued On
- 44    17   16    0   14   11     0  The Burning Ground | 
- 45    16   23    0    0   18     0  The Burning Ground | level level 16; foe Fire-Pot Boy; foe Ash Levy
- 46    16   13    0   17    5     0  The Burning Ground | event Stool Free: They are coming; event Stool Free: Wave 1 of 2; event Stool Free: It has gone quiet. Sit down for a moment; event Stool Free: Wave 2 of 2
- 47    23   10   14    9    1     5  The Burning Ground, Five Nights | 
- 48    39    0   17    0    0     3  Five Nights, The Burning Ground | done With a Hat Glued On; gear Fustian Mantle of the Kiln (uncommon shoulders 15); gear Fustian Mantle of the Kiln (uncommon shoulders 15); quest The Dresser of Stumps
- 49     8   31    2   17    1     0  The Burning Ground | foe Tobit Crane; gear Midwife's Leggings (rare legs 18)
- 50    44    0   14    0    0     1  The Burning Ground, Five Nights | done The Dresser of Stumps; gear Ditchfighter's Crook (rare twohand 17); gear Ditchfighter's Crook (rare twohand 17)
- 51    26   13    2    0    0     0  Five Nights | event Mind the Step; event died
- 52    19   23    0    0    2     0   | event died
- 53    34   24    0    0    2     0   | 
- 54    60    0    0    0    0     2  Rootholm | person Linnet of the Quiet Holly; person Ysmay of the Quiet Holly; person Mab of the Long Lime; person Knocking Post; person Thursday; person Idony Pask
- 55    18    0   41    0    0     0  Rootholm | person Oda of the Split Ash; done If the Road's In; quest A Twig, Bent Double; quest The Second Candle; skill Clear Mind 1; skill Firebolt 4
- 56    16    0   39    0    0     0  Rootholm | skill Glass Ward 2; skill Arcane Blast 4
- 57    17    0   38    0    0     0  Rootholm | done A Twig, Bent Double; gear Fustian Sash of the Kiln (uncommon waist 15); gear Fustian Sash of the Kiln (uncommon waist 15); person Garn of the Hollow Beech; person Tansy of the Split Ash; quest Somebody Drinks the Lamps; quest Being From Away; ques
- 58    18    0   37    0    0     6  Rootholm | quest Eleven Stools; quest One of Everything; quest Within Talking Distance; quest Eye Level
- 59    25   26    0    9    1     4  Rootholm, The Leaffall | event About a Beech; place The Leaffall
- 60    11   35    0   11    2     0  The Leaffall | event About a Beech: He has crossed out the beech. (good)
- 61    12   34    0   11    2     2  The Leaffall | 
- 62    26   16    6    9    1    14  The Leaffall | person Ines of the Wet Alder
- 63    40    0    6    0   12     0  The Leaffall | quest Brown; event While I Blink; event While I Blink: He is looking at all of them, one after the other, very quickly. (good)
- 64    23   19    0   10    7     0  The Leaffall | 
- 65    38    0   12    0    6     0  The Leaffall | foe Spoons; done Brown; gear Bronze Ember Core of the Whetstone (uncommon trinket 17); gear Bronze Ember Core of the Whetstone (uncommon trinket 17)
- 66    47    0   12    0    0    18  The Leaffall, Rootholm | done Somebody Drinks the Lamps
- 67    37    9   11    0    1    11  Rootholm | quest For My Lamps
- 68    16   31    0   13    1     0  The Leaffall | 
- 69    20   26    0   13    1     1  The Leaffall | 
- 70    11   32    0   14    2     0  The Leaffall | 
- 71    52    6    0    0    1     0  The Leaffall, Rootholm | 
- 72    53    0    6    0    0    16  Rootholm | 
- 73    50   10    0    0    0     0   | person Garrick Lock
- 74    19    4   29    0    0     0  The Silk Water | event died; person Cade of the Hollow Beech; done Eleven Stools; quest Nobody Signs Them Out; quest Lift a Corner; foe Swaddler; foe Stitcher; place The Silk Water; level level 17; foe Bobbin
+Running 1 test using 1 worker
+
+(node:3374) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+within 90 m: hollowdown 1314, sallowfen 1351, elderwood 1039, skerrow 1304, dawnreach 1474, highmarch 1233, amberveldt 1400, jadewater 1228, sunscar 1169, frostmere 1238, gloamwood 1530, palewaste 1156, cinderlands 1363, stormcrown 1303, wyrmspine 1178, riven 1370, founded 777
+  ✓  1 tests/e2e/m12-towns.spec.ts:22:1 › all sixteen towns stand, one after the other in one page, and one that was founded (3.9m)
+
+  1 passed (4.5m)
