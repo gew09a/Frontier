@@ -3,11 +3,17 @@
 - Using dynamic import() to code-split the application
 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-  23.2 in
-  40.9 picture town 104 416 0.5 -7 8 128
-  57.0 picture street 69 372 0.5 0 8 92
-  73.1 picture lake 84 332 0.5 -110 6 230
- 130.2 no telegraph
- 134.5 picture fight 61 296 0.5 83 31 -150
- 150.6 picture vwood 45 216 0.5 149 17 240
- 166.5 picture cliff 59 289 0.5 112 31 -157
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'x')
+    at eval (eval at evaluate (:377:30), <anonymous>:1:118)
+    at UtilityScript.evaluate (<anonymous>:379:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+    at shot (/tmp/w-logs/lean/pics.mjs:25:287)
+    at async file:///tmp/w-logs/lean/pics.mjs:27:24 {
+  log: []
+}
+
+Node.js v22.23.5
