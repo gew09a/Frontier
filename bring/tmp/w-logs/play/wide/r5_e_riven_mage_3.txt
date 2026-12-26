@@ -1,0 +1,162 @@
+0:00  L47  level   level 47
+0:00  L47  place   Edge
+0:00  L47  place   First Knot
+0:00  L47  person  Perrin Shale
+0:01  L47          -> a golden mark: Perrin Shale (3 m)
+0:24  L47  quest   Mind the Step
+        offered at level 47, meant for 47
+0:26  L47          -> to Berengaria Post with Mind the Step (201 m)
+0:31  L47  foe     Ledge Goat
+0:31  L47  place   The Hawsers
+0:33  L47  foe     Line-Cutter Lookout
+0:40  L47  foe     Line-Cutter
+0:58  L47  person  Goodwin Pell
+1:04  L47  person  Anselm Wray
+1:07  L47  person  Tamsel
+1:11  L47  person  Bec
+1:11  L47  person  Hesper Loam
+1:12  L47  person  The Loose Ends
+1:13  L47  person  Os
+1:13  L47  person  Dunstan Fell
+1:14  L47  person  Berengaria Post
+1:35  L47  done    Mind the Step
+1:57  L47  quest   Hold This a Moment
+        offered at level 47, meant for 47
+1:59  L47          -> a golden mark: Dunstan Fell (8 m)
+2:25  L47  quest   Included in the Price
+        offered at level 47, meant for 47
+2:28  L47          -> Included in the Price: Lanes woken up (6 m)
+3:29  L47          -> to Dunstan Fell with Included in the Price (8 m)
+3:54  L47  done    Included in the Price
+3:57  L47          -> a golden mark: The Loose Ends (8 m)
+4:10  L47  quest   Tonight: You
+        offered at level 47, meant for 47
+4:19  L47  quest   Weight on the Line
+        offered at level 47, meant for 47
+4:20  L47          -> Tonight: You: Lanes woken up (5 m)
+4:50  L47          -> to The Loose Ends with Tonight: You (22 m)
+5:09  L47          -> a golden mark: Hesper Loam (11 m)
+5:36  L47  quest   Rye, Cut in Two
+        offered at level 47, meant for 47
+5:38  L47          -> a golden mark: Ivo Tarn (42 m)
+5:46  L47  person  Ivo Tarn
+6:25  L47  quest   Did Anybody Ask Them?
+        offered at level 47, meant for 48
+6:27  L47          -> a golden mark: Verity Sable (46 m)
+6:50  L47  person  Verity Sable
+7:17  L47  quest   One, Two, Three, Four
+        offered at level 47, meant for 47
+7:18  L47          -> Weight on the Line: Line vultures driven off (83 m)
+7:22  L47  person  Linnet Sharpe
+7:33  L47  foe     Hauled-Up Dead
+7:35  L47  place   The Arches
+7:57  L47  foe     Line Vulture
+   7:30 100% life 100% to spend, at 3652,-433: nobody
+   7:32 100% life 100% to spend, at 3665,-431: nobody
+   7:34 100% life 100% to spend, at 3678,-429: nobody
+   7:36 100% life 100% to spend, at 3688,-422: nobody
+   7:38 100% life 100% to spend, at 3699,-414: nobody
+   7:40 100% life 100% to spend, at 3710,-407: nobody
+   7:42 100% life 100% to spend, at 3722,-403: nobody
+   7:44 100% life 100% to spend, at 3735,-403: nobody
+   7:46 100% life 92% to spend, at 3737,-403: riven:hauled_dead47 6 m 70%
+   7:48 100% life 66% to spend, at 3732,-401: riven:hauled_dead47 8 m 46%
+   7:50 100% life 57% to spend, at 3732,-401: riven:hauled_dead47 3 m 34%
+   7:52 78% life 56% to spend, at 3733,-401: nobody
+   7:54 74% life 63% to spend, at 3746,-401: nobody
+   7:56 72% life 71% to spend, at 3760,-401: nobody
+   7:58 71% life 78% to spend, at 3773,-401: nobody
+   8:00 71% life 86% to spend, at 3786,-400: nobody
+   8:02 71% life 78% to spend, at 3788,-400: riven:line_vulture48 14 m 79%
+   8:04 55% life 76% to spend, at 3788,-397: riven:hauled_dead48 1 m 95%, riven:line_vulture48 2 m 71%
+   8:06 55% life 75% to spend, at 3788,-395: riven:hauled_dead48 2 m 95%, riven:line_vulture48 2 m 59%
+   8:08 52% life 66% to spend, at 3788,-395: riven:hauled_dead48 2 m 95%, riven:line_vulture48 2 m 35%
+   8:10 32% life 65% to spend, at 3788,-395: riven:line_vulture48 2 m 23%, riven:hauled_dead48 2 m 95%
+   8:12 6% life 49% to spend, at 3788,-395: riven:hauled_dead48 2 m 94%
+        began at 71%, 16 s, most at once 2, potions 10: Line Vulture 48 after 3 s dead, Hauled-Up Dead 48 after 5 s 73%
+8:13  fell at 3788, -395, beside riven:hauled_dead 48
+8:13  L47  event   died
+8:22  L47          -> Weight on the Line: Line vultures driven off (108 m)
+   8:34 100% life 100% to spend, at 3621,-440: nobody
+   8:36 100% life 100% to spend, at 3633,-445: nobody
+   8:38 100% life 100% to spend, at 3645,-444: nobody
+   8:40 100% life 100% to spend, at 3657,-440: nobody
+   8:42 100% life 100% to spend, at 3667,-431: nobody
+   8:44 100% life 100% to spend, at 3676,-421: nobody
+   8:46 100% life 100% to spend, at 3687,-414: nobody
+   8:48 100% life 100% to spend, at 3699,-409: nobody
+   8:50 100% life 100% to spend, at 3712,-408: nobody
+   8:52 100% life 100% to spend, at 3726,-407: nobody
+   8:54 100% life 100% to spend, at 3739,-406: nobody
+   8:56 100% life 100% to spend, at 3752,-405: nobody
+   8:58 100% life 100% to spend, at 3765,-403: nobody
+   9:00 100% life 100% to spend, at 3778,-401: nobody
+   9:02 100% life 100% to spend, at 3791,-398: nobody
+   9:04 100% life 93% to spend, at 3794,-397: riven:line_vulture48 13 m 79%
+   9:06 100% life 91% to spend, at 3793,-389: riven:line_vulture48 7 m 70%, riven:hauled_dead48 7 m 95%, riven:hauled_dead48 10 m 100%
+   9:08 92% life 90% to spend, at 3793,-389: riven:line_vulture48 2 m 57%, riven:hauled_dead48 4 m 100%, riven:hauled_dead48 4 m 95%
+   9:10 74% life 98% to spend, at 3801,-385: riven:hauled_dead48 2 m 100%, riven:line_vulture48 7 m 57%, riven:hauled_dead48 10 m 95%
+   9:12 69% life 73% to spend, at 3801,-385: riven:line_vulture48 2 m 2%, riven:hauled_dead48 2 m 95%, riven:hauled_dead48 2 m 100%
+   9:14 30% life 72% to spend, at 3801,-385: riven:hauled_dead48 2 m 100%, riven:hauled_dead48 2 m 95%
+   9:16 4% life 72% to spend, at 3801,-385: riven:hauled_dead48 2 m 100%, riven:hauled_dead48 2 m 77%
+        began at 100%, 18 s, most at once 3, potions 9: Line Vulture 48 after 4 s dead, Hauled-Up Dead 48 after 6 s 67%, Hauled-Up Dead 48 after 7 s 100%
+9:16  fell at 3801, -385, beside riven:hauled_dead 48, riven:hauled_dead 48
+9:16  L47  event   died
+9:25  L47          -> Rye, Cut in Two: Vultures off the line (108 m)
+11:17  L47  foe     Midmost Sleeper
+11:20  L47  foe     Seam Eel
+11:22  L47  place   The Sundering
+11:53  L47  foe     Glass Beetle
+12:08  stuck at 3828, -706
+13:11  L47          -> Hold This a Moment: Posts seen to (197 m)
+14:55  L47  foe     Squall
+16:12  L47  foe     Lamp Moth
+16:14  L47  place   The Catch
+16:54  stuck at 3994, -1084
+20:04  stuck at 3888, -790
+21:00  L47          -> Weight on the Line: Line vultures driven off (32 m)
+22:12  L47          -> Hold This a Moment: Posts seen to (197 m)
+26:29  L47  place   Fourwinds
+26:44  L47  person  Pegged-Up Sheet
+26:45  L47  person  Grandfer Toly
+26:56  L47  person  Robin Tarrow
+27:55  stuck at 3615, -557
+29:13  L47          -> Rye, Cut in Two: The basket sent out (89 m)
+29:32  L47          -> to Berengaria Post with Hold This a Moment (207 m)
+track 3319,-260 3318,-261 3318,-261 3318,-261 3318,-261 3318,-261 3337,-279 3358,-305 3369,-336 3384,-365 3404,-391 3423,-418 3452,-429 3481,-412 3513,-405 3545,-397 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3551,-390 3548,-389 3545,-389 3545,-389 3545,-389 3545,-389 3545,-389 3558,-390 3560,-374 3549,-378 3537,-369 3521,-377 3535,-378 3564,-376 3546,-399 3524,-397 3538,-400 3560,-389 3550,-380 3552,-378 3557,-389 3545,-390 3545,-390 3545,-390 3545,-390 3546,-396 3546,-396 3546,-396 3546,-396 3546,-396 3545,-401 3557,-405 3569,-394 3553,-378 3544,-373 3537,-369 3560,-374 3551,-399 3547,-398 3542,-398 3538,-397 3538,-397 3538,-397 3538,-397 3538,-397 3546,-402 3560,-423 3548,-441 3538,-447 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3543,-439 3540,-448 3561,-431 3556,-432 3555,-457 3579,-448 3587,-435 3587,-435 3587,-435 3587,-435 3587,-435 3592,-432 3623,-441 3652,-433 3683,-426 3710,-407 3737,-403 3732,-401 3753,-401 3786,-400 3788,-395 3788,-395 3788,-395 3559,-400 3568,-413 3597,-428 3627,-443 3657,-440 3681,-417 3712,-408 3745,-405 3778,-401 3794,-395 3801,-385 3801,-385 3801,-385 3559,-400 3580,-419 3610,-434 3639,-446 3667,-430 3694,-411 3726,-407 3759,-404 3759,-384 3757,-377 3757,-377 3757,-377 3757,-377 3764,-386 3787,-410 3808,-435 3832,-444 3839,-430 3841,-430 3843,-430 3843,-430 3843,-430 3843,-432 3834,-464 3824,-495 3820,-527 3808,-556 3802,-588 3798,-620 3805,-653 3813,-683 3828,-706 3828,-706 3834,-697 3841,-692 3835,-696 3835,-696 3835,-696 3835,-696 3835,-698 3838,-720 3847,-740 3850,-727 3850,-727 3850,-727 3850,-727 3841,-704 3819,-679 3808,-648 3798,-619 3798,-586 3807,-555 3826,-531 3825,-543 3808,-571 3797,-601 3811,-629 3814,-661 3822,-693 3835,-723 3851,-751 3874,-775 3899,-796 3930,-804 3963,-804 3993,-815 4018,-836 4045,-853 4069,-876 4094,-893 4100,-925 4107,-957 4116,-973 4137,-998 4152,-1025 4154,-1058 4167,-1087 4167,-1120 4151,-1147 4136,-1176 4107,-1177 4080,-1178 4057,-1174 4034,-1156 4018,-1140 4010,-1117 4010,-1113 4010,-1113 4018,-1099 4012,-1082 3996,-1080 4003,-1057 3997,-1031 3975,-1006 3972,-981 3972,-981 3966,-975 3962,-948 3956,-919 3936,-893 3914,-869 3908,-836 3901,-804 3878,-780 3858,-755 3849,-724 3849,-724 3849,-724 3849,-724 3849,-724 3846,-718 3827,-691 3811,-664 3806,-631 3798,-601 3801,-569 3819,-542 3827,-530 3818,-558 3801,-586 3801,-617 3814,-645 3817,-678 3828,-706 3838,-731 3857,-757 3880,-781 3888,-790 3888,-790 3888,-790 3866,-768 3846,-742 3838,-712 3822,-684 3814,-653 3799,-624 3798,-592 3804,-560 3824,-534 3827,-530 3820,-556 3802,-583 3799,-615 3814,-643 3817,-676 3830,-706 3837,-728 3838,-727 3838,-727 3838,-727 3838,-727 3840,-731 3840,-728 3840,-728 3838,-712 3823,-685 3810,-656 3802,-626 3798,-594 3804,-562 3823,-536 3826,-534 3814,-564 3799,-593 3805,-622 3814,-652 3821,-684 3832,-715 3845,-745 3868,-769 3891,-793 3922,-803 3955,-804 3987,-809 4011,-831 4039,-847 4062,-870 4089,-887 4100,-916 4104,-949 4119,-978 4126,-1009 4136,-1039 4154,-1067 4166,-1097 4166,-1130 4146,-1156 4127,-1179 4098,-1189 4075,-1193 4052,-1190 4034,-1168 4010,-1149 3981,-1141 3965,-1133 3941,-1114 3918,-1090 3896,-1066 3891,-1033 3876,-1004 3861,-980 3861,-980 3857,-973 3838,-952 3812,-932 3789,-909 3765,-886 3738,-868 3708,-854 3680,-836 3650,-824 3620,-809 3593,-791 3571,-768 3571,-735 3566,-702 3566,-669 3566,-636 3573,-606 3594,-580 3601,-563 3608,-558 3615,-557 3615,-557 3629,-553 3661,-560 3691,-557 3709,-531 3698,-500 3695,-468 3695,-446 3691,-448 3698,-439 3706,-432 3732,-412 3730,-412 3738,-406 3738,-406 3747,-405 3780,-404 3813,-403 3828,-401 3815,-404 3783,-409 3767,-418 3771,-415 3771,-415
+
+mage: level 47 after 30 min, 2 deaths, 18 kills, 2 quests, 57428 coins; xp discovery 13195, quest 12450, kill 12973
+levels: 47 at 0:00  47 at 0:00
+more than 3 min without news: 11:53-14:55 after Glass Beetle; 16:14-26:29 after The Catch; 26:56-30:00 after Robin Tarrow
+time: walk 68%, fight 9%, read 12%, rest 4%, work 3%, idle 3%, dead 1%; words 10% of it all, the rest of the reading is buttons and lessons (offers 8.4%, rewards 2.0%, buttons 1.3%, shops 0.1%); walking with nobody and nothing near 90 s
+min  walk fight read rest work  alone  where | new
+  0    34    0   22    0    0     2  First Knot, The Hawsers, Edge | level level 47; place Edge; place First Knot; person Perrin Shale; quest Mind the Step; foe Ledge Goat; place The Hawsers; foe Line-Cutter Lookout; foe Line-Cutter; person Goodwin Pell
+  1    17    0   41    0    0     0  Edge | person Anselm Wray; person Tamsel; person Bec; person Hesper Loam; person The Loose Ends; person Os; person Dunstan Fell; person Berengaria Post; done Mind the Step; quest Hold This a Moment
+  2    24    0   26    0    8     0  Edge | quest Included in the Price
+  3    28    0   21    0    8     0  Edge | done Included in the Price
+  4    24    0   19    0   13     0  Edge | quest Tonight: You; quest Weight on the Line
+  5    21    0   36    0    0     0  Edge | quest Rye, Cut in Two; person Ivo Tarn
+  6    25    0   34    0    0     4  Edge | quest Did Anybody Ask Them?; person Verity Sable
+  7    33    7   17    0    1     7  Edge, The Arches | quest One, Two, Three, Four; person Linnet Sharpe; foe Hauled-Up Dead; place The Arches; foe Line Vulture
+  8    38   13    0    0    0     8  The Arches, Edge | event died
+  9    37   14    0    0    0     8  The Arches, Edge | event died
+ 10    23   23    0   13    1     0  The Arches | 
+ 11    45    2    0   12    1     4  The Arches, The Sundering | foe Midmost Sleeper; foe Seam Eel; place The Sundering; foe Glass Beetle
+ 12    22   19    0   15    1     0  The Sundering | 
+ 13    45    0    0    9    3     2  The Sundering | 
+ 14    60    0    0    0    0     2  The Sundering | foe Squall
+ 15    60    0    0    0    0     0   | 
+ 16    49   10    0    0    1     4  The Catch | foe Lamp Moth; place The Catch
+ 17    50   10    0    0    1     1  The Catch | 
+ 18    36    9    0   14    1     3  The Sundering | 
+ 19    57    0    0    0    3     3  The Sundering | 
+ 20    55    0    0    0    3     2  The Sundering | 
+ 21    34   10    0   14    0     1  The Sundering | 
+ 22    44   11    0    0    3     1  The Sundering | 
+ 23    60    0    0    0    0    11  The Sundering | 
+ 24    60    0    0    0    0     0   | 
+ 25    60    0    0    0    0     3  The Catch | 
+ 26    50    9    0    0    1    19  The Catch, Fourwinds | place Fourwinds; person Pegged-Up Sheet; person Grandfer Toly; person Robin Tarrow
+ 27    60    0    0    0    0     6  Fourwinds | 
+ 28    42   14    0    0    4     0  The Sundering, The Arches | 
+ 29    26   17    0    1   12     0  The Arches | 
