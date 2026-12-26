@@ -1,7 +1,7 @@
 /**
  * How one gets from anywhere in a town to a door: for every place somebody wants to go to, how far it is from each square
- * metre of the town, worked out once and kept, because houses do not move. Whoever walks only looks which of the squares
- * around him is nearer. So everybody takes the street everybody takes, and that is where they meet.
+ * metre of the town, worked out once. What is kept of it is which way one turns on each of them, half a byte a square: a town has
+ * a hundred doors, and houses do not move. So everybody takes the street everybody takes, and that is where they meet.
  *
  * `next` works a way out on the spot if it has to. Where that is too much for one tick (a city on the continent, where even
  * asking whether a square is free costs something), `study` does it a slice at a time, and `knows` says when it is done.
@@ -20,7 +20,9 @@ export interface Streets {
 const NONE = 0xffff;
 const DX = [1, -1, 0, 0, 1, 1, -1, -1] as const, DZ = [0, 0, 1, -1, 1, -1, 1, -1] as const;
 
-interface Field { far: Uint16Array; rows: number[][]; d: number; i: number; done: boolean; n: number }
+/** `far` only while it is being worked out. `turn`: for each square the eighth of the circle that leads nearer, HERE where one has arrived, NOWAY where one cannot come from. */
+interface Field { far: Uint16Array | null; turn: Uint8Array | null; rows: number[][]; d: number; i: number; k: number; done: boolean; n: number }
+const HERE = 8, NOWAY = 15;
 
 export function createStreets(cx: number, cz: number, half: number, free: (x: number, z: number) => boolean): Streets {
   const W = half * 2 + 1, open = new Int8Array(W * W), fields = new Map<number, Field>(), aim = { x: 0, z: 0 };
@@ -40,9 +42,18 @@ export function createStreets(cx: number, cz: number, half: number, free: (x: nu
   /** To which of its eight neighbours one gets from a square, a bit each: the same for every way that comes past it, so it is worked out once. -1: not yet. */
   const ways = new Int16Array(W * W).fill(-1), JUMP = DX.map((dx, i) => dx + DZ[i]! * W);
   const waysFrom = (k: number): number => { let m = ways[k]!; if (m < 0) { m = 0; for (let i = 0; i < 8; i++) if (step(k, i) >= 0) m |= 1 << i; ways[k] = m; } return m; };
-  const begin = (goal: number): Field => { let f = fields.get(goal); if (!f) { f = { far: new Uint16Array(W * W).fill(NONE), rows: [[goal]], d: 0, i: 0, done: false, n: 0 }; f.far[goal] = 0; fields.set(goal, f); } return f; };
+  /** One sheet for reckoning is used again and again: at most two or three places are being worked out at a time. */
+  let spare: Uint16Array | null = null;
+  const begin = (goal: number): Field => {
+    let f = fields.get(goal);
+    if (!f) { const far = spare ?? new Uint16Array(W * W); spare = null; far.fill(NONE); far[goal] = 0; fields.set(goal, f = { far, turn: null, rows: [[goal]], d: 0, i: 0, k: 0, done: false, n: 0 }); }
+    return f;
+  };
+  const turnAt = (f: Field, k: number): number => { const b = f.turn![k >> 1]!; return k & 1 ? b >> 4 : b & 15; };
+  const reaches = (f: Field, k: number): boolean => (f.far ? f.far[k] !== NONE : turnAt(f, k) !== NOWAY);
   const work = (f: Field, squares: number): boolean => {
     const { far, rows } = f;
+    if (!far) return true;
     for (; f.d < rows.length; f.d++, f.i = 0) {
       const row = rows[f.d], straight = f.d + 5, across = f.d + 7;
       if (!row) continue;
@@ -57,7 +68,16 @@ export function createStreets(cx: number, cz: number, half: number, free: (x: nu
       // Never looked at again.
       rows[f.d] = [];
     }
-    f.done = true; f.rows = [];
+    // Which way from each: of the squares one gets to, the one that is nearest to the goal.
+    const turn = f.turn ??= new Uint8Array((W * W + 1) >> 1).fill(NOWAY * 17);
+    for (; f.k < far.length; f.k++) {
+      const k = f.k; if (far[k] === NONE) continue;
+      if (squares-- <= 0) return false;
+      let best = far[k]!, to = HERE; const m = waysFrom(k);
+      for (let i = 0; i < 8; i++) if (m & (1 << i) && far[k + JUMP[i]!]! < best) { best = far[k + JUMP[i]!]!; to = i; }
+      turn[k >> 1] = k & 1 ? (turn[k >> 1]! & 15) | (to << 4) : (turn[k >> 1]! & 0xf0) | to;
+    }
+    f.done = true; f.rows = []; f.far = null; spare = far;
     return true;
   };
   return {
@@ -66,20 +86,19 @@ export function createStreets(cx: number, cz: number, half: number, free: (x: nu
     size(x, z) { const k = stand(x, z); return k < 0 ? 0 : fields.get(k)?.n ?? 0; },
     exit(x, z, toX, toZ, r) {
       const goal = stand(toX, toZ), here = stand(x, z), f = goal < 0 ? undefined : fields.get(goal);
-      if (!f?.done || (here >= 0 && f.far[here] !== NONE)) return null;
+      if (!f?.done || (here >= 0 && reaches(f, here))) return null;
       let best = -1, near = Infinity; const n = Math.ceil(r);
-      for (let dv = -n; dv <= n; dv++) for (let du = -n; du <= n; du++) { const d = du * du + dv * dv, q = d < near && d <= r * r ? cell(x + du, z + dv) : -1; if (q >= 0 && f.far[q] !== NONE) { near = d; best = q; } }
+      for (let dv = -n; dv <= n; dv++) for (let du = -n; du <= n; du++) { const d = du * du + dv * dv, q = d < near && d <= r * r ? cell(x + du, z + dv) : -1; if (q >= 0 && reaches(f, q)) { near = d; best = q; } }
       return best < 0 ? null : { x: cx + (best % W) - half, z: cz + Math.floor(best / W) - half };
     },
     next(x, z, toX, toZ) {
       const goal = stand(toX, toZ), here = stand(x, z);
       if (goal < 0 || here < 0) return null;
       const f = begin(goal); if (!f.done) work(f, Infinity);
-      const { far } = f;
-      if (far[here] === NONE) return null;
+      if (!reaches(f, here)) return null;
       let k = here;
       // Two squares ahead, so that nobody walks like a chess piece.
-      for (let n = 0; n < 2 && k !== goal; n++) { let best = k; const m = waysFrom(k); for (let i = 0; i < 8; i++) if (m & (1 << i) && far[k + JUMP[i]!]! < far[best]!) best = k + JUMP[i]!; k = best; }
+      for (let n = 0; n < 2 && k !== goal; n++) { const to = turnAt(f, k); if (to === HERE) break; k += JUMP[to]!; }
       if (k === goal) { aim.x = toX; aim.z = toZ; } else { aim.x = cx + (k % W) - half; aim.z = cz + Math.floor(k / W) - half; }
       return aim;
     },

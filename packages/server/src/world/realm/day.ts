@@ -32,7 +32,7 @@ const SEEN_M = AFAR_M;
 const STUDY_MS = 0.6, SQUARES = 60;
 /** The same until they know the first few: before that nobody can go anywhere, and somebody is looking at them. */
 const AT_FIRST_MS = 2.5, FIRST_WAYS = 5;
-/** All the ways through a town take ten megabytes and more, and there are more than fifty towns: where nobody has been for so long, they are forgotten and learned again. */
+/** All the ways through a town take a megabyte or three, and there are more than fifty towns: where nobody has been for so long, they are forgotten and learned again. */
 const FORGETS_MS = 5 * 60_000;
 /** In the morning so many doors open at a time, every so many ticks. */
 const DOORS = 3, DOOR_TICKS = 70, BODY = 0.42, LOOKS_UP_M = 4.2;

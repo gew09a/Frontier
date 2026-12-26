@@ -54,6 +54,8 @@ interface LiveCell {
 export interface RegionLife {
   sources: LifeSource[];
   hooks: CellHook[];
+  /** Told now and then how many people there are to remember ground for. */
+  room?: (people: number) => void;
   /** The one that fills what nobody owns. It is asked last. */
   wild: LifeSource | null;
   cells: Map<number, LiveCell>;
@@ -136,7 +138,7 @@ export function runLife(zone: Zone): void {
   for (const p of zone.players.values()) look(zone, life, p);
   if (life.queue.length > 0) openSome(zone, life);
   if (zone.tick % CLEAN_EVERY_TICKS === 7) clean(zone, life);
-  if (zone.tick % TIDY_EVERY_TICKS === 11) zone.land?.tidy(TIDY_KEEP);
+  if (zone.tick % TIDY_EVERY_TICKS === 11) { zone.land?.tidy(TIDY_KEEP); life.room?.(zone.players.size); }
 }
 
 /** Whoever has just been set down somewhere else does not wait for the edge of the place he has left. */
