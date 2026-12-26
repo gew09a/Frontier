@@ -1,5 +1,3 @@
-{"kind":"pack","name":"ossuary_2","crew":"ranger","skill":"person","level":14,"rarity":"rare","n":25,"won":23,"fell":0.08,"secs":18.12826086956522,"lo
-{"kind":"pack","name":"wheel_guard","crew":"ranger","skill":"person","level":14,"rarity":"rare","n":25,"won":23,"fell":0.08,"secs":26.606521739130432,
-{"kind":"pack","name":"rest_walk","crew":"ranger","skill":"person","level":14,"rarity":"rare","n":25,"won":22,"fell":0.12,"secs":19.213636363636365,"l
-{"kind":"pack","name":"rest_west","crew":"ranger","skill":"person","level":14,"rarity":"rare","n":25,"won":23,"fell":0.08,"secs":18.617391304347827,"l
-{"kind":"pack","name":"rest_guard","crew":"ranger","skill":"person","level":14,"rarity":"rare","n":25,"won":22,"fell":0.12,"secs":25.90909090909091,"l
+mage: level 26 after 30 min, 1 deaths, 43 kills, 4 quests, 36343 coins; xp discovery 4355, kill 12037, quest 13725
+mage: level 26 after 30 min, 0 deaths, 54 kills, 3 quests, 34252 coins; xp discovery 4355, kill 14127, quest 10425
+mage: level 26 after 30 min, 1 deaths, 59 kills, 3 quests, 34458 coins; xp discovery 3630, kill 15416, quest 10425
