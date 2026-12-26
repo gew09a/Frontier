@@ -1,1 +1,13 @@
-x-stormcrown {"calls":303,"triangles":1222635,"programs":29,"geometries":405,"x":403,"y":111,"z":-85,"fetchMs":396,"crea
+bfall 10328 -> 12857 x 1.245
+dfall 9844 -> 12882 x 1.309
+river 12665 -> 13811 x 1.090
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at /tmp/w-logs/weave/perf.mjs:8:34 {
+  log: []
+}
+
+Node.js v22.23.5
