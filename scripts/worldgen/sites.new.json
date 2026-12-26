@@ -551,10 +551,6 @@
 -1920.0,
 -4220.0
 ],
-"palewaste_landmark_2": [
-1400.0,
--4170.0
-],
 "palewaste_landmark_3": [
 -680.0,
 -4620.0
@@ -594,5 +590,9 @@
 "palewaste_landmark_1": [
 -230.0,
 -4850.0
+],
+"palewaste_landmark_2": [
+1405.0,
+-4185.0
 ]
 }
