@@ -1,81 +1,25 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 1 test using 1 worker
 
- ✓ packages/server/test/finds.test.ts (93 tests) 153250ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 602ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1931ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1510ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 438ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 674ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 914ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1141ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 698ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 550ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1923ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1293ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1808ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1456ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2082ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 828ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1660ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 3747ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1221ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 706ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1734ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 650ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 709ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 564ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 507ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 365ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1348ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 619ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1327ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 373ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 525ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1095ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 472ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 969ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 3549ms
-     ✓ finds and settles everything there is in hollowdown 10618ms
-     ✓ finds and settles everything there is in sallowfen 4216ms
-     ✓ finds and settles everything there is in elderwood 6665ms
-     ✓ finds and settles everything there is in skerrow 4862ms
-     ✓ finds and settles everything there is in dawnreach 9132ms
-     ✓ finds and settles everything there is in highmarch 7929ms
-     ✓ finds and settles everything there is in amberveldt 9337ms
-     ✓ finds and settles everything there is in jadewater 13109ms
-     ✓ finds and settles everything there is in sunscar 6924ms
-     ✓ finds and settles everything there is in frostmere 7166ms
-     ✓ finds and settles everything there is in gloamwood 5579ms
-     ✓ finds and settles everything there is in palewaste 4634ms
-     ✓ finds and settles everything there is in cinderlands 6853ms
-     ✓ finds and settles everything there is in stormcrown 4204ms
-     ✓ finds and settles everything there is in wyrmspine 2942ms
-     ✓ finds and settles everything there is in riven 4533ms
-     ✓ is told by whoever knew the name on a stone, once 961ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1318ms
+(node:3060) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m15-potato.spec.ts:27:1 › a very weak machine: Potato chosen before the world, a fight with every warning in it, and back again @smoke (47.7s)
 
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  22:28:23
-   Duration  158.19s (tests 97%, transform 3%)
-
+  1 passed (1.4m)
