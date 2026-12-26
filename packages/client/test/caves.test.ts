@@ -42,6 +42,12 @@ describe.each(CAVES.filter((c) => c.zone === 'continent').map((c) => [c.id, c] a
       for (const n of mouths) if (n !== m) expect(Math.hypot(n.x - m.x, n.z - m.z)).toBeGreaterThan(60);
     }
   });
+  it('can be walked everywhere: no floor in it, and no way up to it, is steeper than forty degrees', () => {
+    const e = 0.35, slope = (x: number, z: number): number => Math.hypot(world.height(x + e, z) - world.height(x - e, z), world.height(x, z + e) - world.height(x, z - e)) / (2 * e), free = (x: number, z: number): boolean => [[0, 0], [e, 0], [-e, 0], [0, e], [0, -e]].every(([a, b]) => !world.rock!(x + a!, z + b!));
+    let most = 0, where = ''; each((x, z) => { if (!free(x + off, z)) return; const s = slope(x + off, z); if (s > most) { most = s; where = `${x},${z}`; } });
+    expect(most, where).toBeLessThan(0.84);
+    for (const m of mouths) for (let b = 1; b < 26; b++) expect(slope(m.x - Math.sin(m.yaw) * b, m.z - Math.cos(m.yaw) * b), `${b} before the mouth`).toBeLessThan(0.6);
+  });
   it('shows nobody on the grass more than thirty metres of itself', () => {
     for (const m of mouths) for (let side = -3; side <= 3; side += 0.5) for (const d of [3, 7, 14, 25]) {
       const s = Math.sin(m.yaw), c = Math.cos(m.yaw), x = m.x - s * d + c * side, z = m.z - c * d - s * side;

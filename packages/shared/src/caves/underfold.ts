@@ -55,7 +55,7 @@ export const UNDERFOLD: CaveDef = {
         ],
         pillars: [[-3909, 2440, 1.5], [-3839.5, 2340, 0.9], [-3855.5, 2385, 0.9]],
         shelves: [
-          { x: POOL.x, z: POOL.z, r: POOL.r, y: y - 11.4, slope: 2.6 },
+          { x: POOL.x, z: POOL.z, r: POOL.r - 0.4, y: y - 11.4, slope: 4.2 },
           // Where they stood to reach the upper band.
           { x: -3920.5, z: 2430.5, r: 2.4, y: y - 9.4, slope: 2.4 },
         ],
