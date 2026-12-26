@@ -1,9 +1,5 @@
-The Wyrmspine: 4671 buildings, 40 people, 198 spawns, 299 kB, for a browser 62.4 kB, 8985 ms
-  nobody knows a place called "wyrmspine_bridge_1"
-  nobody knows a place called "wyrmspine_bridge_1"
-  wyrmspine:marrow_run: room for 2 of 5 grounds
-The Cinderlands: 7980 buildings, 43 people, 330 spawns, 507 kB, for a browser 99.5 kB, 4361 ms
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar
-[warning] These countries are worked out here, because their plans do not hold: amberveldt, dawnreach, elderwood, frostmere, gloamwood, highmarch, hollowdown, jadewater, palewaste, riven, sallowfen, skerrow, stormcrown, sunscar
-w7-two-ways {"calls":210,"triangles":846378,"programs":32,"geometries":337,"x":855,"y":174,"z":-3766,"fetchMs":48667,"createMs":6758,"helped":false,"settleMs":1438,"built":0,"updateMs":0.135,"slots":125,"kinds":211,"items":6327,"vertices":1290298,"near":48,"far":31,"cards":21421,"portraits":72,"home":"wyrmspine"}
-w8-next-place {"calls":203,"triangles":868993,"spent":{"land":1186,"rivers":16,"falls":1,"lava":28,"bridges":23,"foliage":260,"things":61,"woods":13,"drift":12,"cloudsea":31,"smalls":3,"air":1},"drawn":{"land":61,"woods":2,"smalls":1,"things":55,"foliage":22,"rest":1,"air":1,"rivers":4,"falls":3,"puffs":1,"cloudsea":2,"finds":3,"drift":3},"x":2097,"y":86,"z":-3044,"fetchMs":48667,"createMs":6758,"helped":false,"settleMs":2944,"built":60,"updateMs":0.188,"slots":176,"kinds":283,"items":7108,"vertices":1896561,"near":51,"far":36,"cards":23240,"portraits":86,"home":"wyrmspine"}
+d-hollowdown {"calls":257,"triangles":1334272,"programs":28,"geometries":417,"x":-3253,"y":42,"z":1759,"fetchMs":472,"cr
+d-frostmere {"calls":251,"triangles":1074054,"spent":{"land":1401,"rivers":28,"lava":10,"bridges":20,"foliage":285,"thin
+d-sunscar {"calls":146,"triangles":727040,"spent":{"land":1046,"rivers":14,"lava":10,"foliage":241,"things":375,"woods":
+d-wyrmspine {"calls":243,"triangles":910684,"spent":{"land":1225,"rivers":24,"falls":4,"lava":10,"bridges":5,"foliage":2
+d-cinderlands {"calls":235,"triangles":860104,"spent":{"land":1051,"rivers":13,"lava":25,"foliage":258,"things":131,"woo
