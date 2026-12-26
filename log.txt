@@ -1,20 +1,30 @@
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] 
+[WebServer]   ############################################################
+[WebServer]   #  EPHEMERAL SANDBOX: no database, NOTHING IS SAVED.       #
+[WebServer]   #  Characters, loot and progress vanish on disconnect.     #
+[WebServer]   ############################################################
+[WebServer] 
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 1200 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
 
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+Running 6 tests using 1 worker
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 7232ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 847ms
-     ✓ mage against one of its own level: wins, and notices 438ms
-     ✓ ranger against one of its own level: wins, and notices 414ms
-     ✓ the first enemy forgives everything, an elite does not 1695ms
-     ✓ tallowick can be beaten alone two levels late, and lasts longer than a moment against three 313ms
-     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 388ms
-     ✓ rusk can be beaten alone two levels late, and lasts longer than a moment against three 369ms
-     ✓ dole can be beaten alone two levels late, and lasts longer than a moment against three 356ms
-     ✓ the Hollow King falls to two who know what they are doing 346ms
+(node:3002) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/m8-briarvale.spec.ts:44:3 › M8 Briarvale › a town full of people, and somebody who wants something @smoke (53.2s)
+  ✓  2 tests/e2e/m8-briarvale.spec.ts:64:3 › M8 Briarvale › a merchant: buy, wear, sell, change your mind (23.0s)
+  ✓  3 tests/e2e/m8-briarvale.spec.ts:95:3 › M8 Briarvale › a trainer teaches, and the lesson is on the bar (25.9s)
+  ✓  4 tests/e2e/m8-briarvale.spec.ts:115:3 › M8 Briarvale › the farm: found, on the map, and work to do (42.1s)
+  ✓  5 tests/e2e/m8-briarvale.spec.ts:136:3 › M8 Briarvale › a boar: fought, looted, counted (5.4s)
+  ✓  6 tests/e2e/m8-briarvale.spec.ts:150:3 › M8 Briarvale › places worth a picture (58.2s)
 
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  00:25:48
-   Duration  12.14s (tests 60%, transform 33%, import 7%)
-
+  6 passed (4.3m)
