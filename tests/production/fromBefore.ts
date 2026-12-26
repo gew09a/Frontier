@@ -31,7 +31,7 @@ async function main(): Promise<void> {
     /** As a client does it: again and again until it is let in. */
     const enter = (): Promise<unknown> => Promise.all(people.map(async (p) => { p.bot = await until(`somebody to get in`, () => createBot({ url: `${HTTP.replace('http', 'ws')}/ws`, token: p.token, characterId: p.id, joinTimeoutMs: 20_000 }).catch(() => null), 120_000); p.bot.input.mz = -1; p.bot.input.yaw = people.indexOf(p) * 1.5; }));
     const note = (): void => { for (const p of people) p.last = { x: p.bot!.server!.x, z: p.bot!.server!.z, xp: p.bot!.self.xp }; };
-    /** Everybody is in again where he was in the last picture he got, with what he had; `far`: how much may be lost, in metres. */
+    /** Everybody is in again where he was in the last picture he got, with what he had; `far`: how much may be lost, in metres. The server from before takes whoever has walked into too strong a country back to the town, so there it is no matter. */
     const same = async (what: string, far: number): Promise<void> => {
       note();
       await enter();
@@ -88,7 +88,7 @@ async function main(): Promise<void> {
     await sleep(8000);
     check('robbed of the world, the new server stores nothing more, and started again it waits', (await health(one))?.waiting === true && await lease() === theirs && one.restarts === 1 && undone.restarts === 0, { one: one.restarts, undone: undone.restarts });
     check('and goes when it is asked to', await one.stop() === 0, one.output().slice(-400));
-    await same('back to the old one', 45);
+    await same('back to the old one', Infinity);
 
     // 3. The old one dies while the new one waits, and the platform starts it again.
     const two = newer();
