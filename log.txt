@@ -1,21 +1,21 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 73ms
- ✓ packages/client/test/director.test.ts (13 tests) 7ms
- ✓ packages/client/test/showers.test.ts (8 tests) 14ms
- ✓ packages/client/test/ways.test.ts (3 tests) 47ms
- ✓ packages/client/test/lookout.test.ts (2 tests) 802ms
-   ✓ the scene behind the login (2)
-     ✓ stays within what a form may cost, with a fifth of it on the smallest setting, and leaves nothing behind 797ms
- ✓ packages/client/test/audio-graph.test.ts (5 tests) 35ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 23ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2282ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 953ms
+     ✓ draws the whole of it as one well-formed picture 1301ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 83ms
+ ✓ packages/client/test/standing.test.ts (3 tests) 7ms
+ ✓ packages/client/test/frame-log.test.ts (3 tests) 6ms
 
- Test Files  6 passed (6)
-      Tests  43 passed (43)
-   Start at  16:52:54
-   Duration  7.57s (transform 49%, import 37%, tests 14%)
+ Test Files  5 passed (5)
+      Tests  66 passed (66)
+   Start at  16:52:53
+   Duration  11.26s (transform 49%, import 28%, tests 22%)
 
-     Import  766 modules were evaluated 2981 times · 2.62s total, 37% of tracked time
-             ~1.95s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+     Import  771 modules were evaluated 1351 times · 3.01s total, 28% of tracked time
+             ~1.29s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
              learn more: https://vitest.dev/guide/improving-performance#test-isolation
 
