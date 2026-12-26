@@ -1,81 +1,81 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-vale.test.ts (47 tests) 5948ms
-   ✓ a conversation (13)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 5818ms
- ✓ packages/server/test/pieces.test.ts (43 tests) 36097ms
-   ✓ the basket on the way to the orchard (3)
-     ✓ hums, and calms down when one stands still and says something nice 6586ms
-   ✓ the stampede at Goldmeadow (6)
-     ✓ comes when the boars are handed in, turns at a blow, ends with Agnes and pays once in full 347ms
-     ✓ runs through the yard when nobody does anything, and hurts nobody who only looks 419ms
-   ✓ the evening service (2)
-     ✓ has somebody wake up beside whom nobody stands, and hushes those who live there only for as long as it lasts, and a moment longer 332ms
-   ✓ those who come up and speak (5)
-     ✓ come by themselves to whoever they are meant for, say it all to somebody who stands still, and pay once 1560ms
-     ✓ get to where one is, wherever on the way that is, and do not take long to work out from where 5170ms
-   ✓ two at the same event (3)
-     ✓ who lets it pass is not asked again after every breath, but when it comes round 2318ms
-   ✓ over a real connection (15)
-     ✓ stack is seen by whoever is there, and throws nobody out 5306ms
-     ✓ lanterns is seen by whoever is there, and throws nobody out 10407ms
- ✓ packages/server/test/talents.test.ts (116 tests) 320ms
- ✓ packages/server/test/wayside.test.ts (48 tests) 30444ms
-   ✓ things by the wayside (48)
-     ✓ in briarvale end by themselves, one way or the other: two_of_the_watch 586ms
-     ✓ in briarvale end by themselves, one way or the other: the_ram_will_not 335ms
-     ✓ in briarvale end by themselves, one way or the other: taken_along 752ms
-     ✓ in briarvale end by themselves, one way or the other: carried_home 730ms
-     ✓ in hollowdown end by themselves, one way or the other: two_of_the_watch 2612ms
-     ✓ in hollowdown end by themselves, one way or the other: the_ram_will_not 375ms
-     ✓ in hollowdown end by themselves, one way or the other: taken_along 1146ms
-     ✓ in hollowdown end by themselves, one way or the other: carried_home 907ms
-     ✓ in hollowdown end by themselves, one way or the other: penny_for_the_hedge 356ms
-     ✓ in hollowdown end by themselves, one way or the other: not_her_husband 723ms
-     ✓ in hollowdown end by themselves, one way or the other: the_last_four 590ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: only_the_pin 991ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: that_post_has_moved 948ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: barley_was_a_hen 1177ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: up_your_ladyship 836ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: far_to_dawnhold 629ms
-     ✓ where nobody is in trouble say what they have to say, in order, to whoever is near enough: one_too_many 645ms
-     ✓ meet whoever walks the roads of briarvale: some, never two together, never in anybody's way 1538ms
-     ✓ do not stop at the end of the road in briarvale, however long somebody follows them 3220ms
-     ✓ do not stop at the end of the road in hollowdown, however long somebody follows them 2248ms
-     ✓ leave the road to whoever travels, and him alone: only_the_pin 410ms
-     ✓ leave the road to whoever travels, and him alone: that_post_has_moved 413ms
-     ✓ stay away by themselves where nobody has watched them yet 893ms
-     ✓ leave somebody alone who stands about 564ms
- ✓ packages/server/test/dmMock.test.ts (35 tests) 113ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 103ms
- ✓ packages/client/test/talents-ui.test.ts (11 tests) 46ms
- ✓ packages/client/test/adaptive.test.ts (17 tests) 31ms
- ✓ packages/client/test/director.test.ts (13 tests) 7ms
- ✓ packages/server/test/afar.test.ts (4 tests) 13823ms
-   ✓ somebody far away (4)
-     ✓ is always in exactly one list, from the edge of sight to arm's length and back 9514ms
-     ✓ is dressed and does what he does, and nothing is said about how he is or whom he is after 2952ms
-     ✓ comes near with everything there is to know, in the very snapshot in which he does 1003ms
-     ✓ is not given away while he hides in the ground; and big ones are seen from further off 353ms
- ✓ packages/client/test/showers.test.ts (8 tests) 15ms
- ✓ packages/client/test/card-pool.test.ts (3 tests) 53ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 202ms
- ✓ packages/client/test/interpolation.test.ts (10 tests) 8ms
- ✓ packages/server/test/frameLog.test.ts (3 tests) 90ms
- ✓ packages/server/test/roads.test.ts (3 tests) 5639ms
-   ✓ the roads of Briarvale (3)
-     ✓ one walks every one of them, at the level of the place it leads to, and is never set upon 5623ms
- ✓ packages/server/test/nooks.test.ts (4 tests) 1496ms
-   ✓ ways in and ways up (4)
-     ✓ counts once, pays a little, and is still known tomorrow 1470ms
- ✓ packages/client/test/party.test.ts (4 tests) 15ms
- ✓ packages/shared/test/exact.test.ts (2 tests) 720ms
-   ✓ sines of our own (2)
-     ✓ are sines: as good as the ones of the language, to the last digits 718ms
+ ✓ packages/server/test/finds.test.ts (93 tests) 154783ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 644ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1927ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1515ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 479ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 680ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 975ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1195ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 783ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 577ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2083ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1373ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2017ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1484ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2301ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 882ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1803ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 3930ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1375ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 764ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1911ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 715ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 789ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 588ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 541ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 401ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1427ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 631ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1385ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 400ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 540ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1169ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 519ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 931ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 3530ms
+     ✓ finds and settles everything there is in hollowdown 10845ms
+     ✓ finds and settles everything there is in sallowfen 4418ms
+     ✓ finds and settles everything there is in elderwood 6595ms
+     ✓ finds and settles everything there is in skerrow 4697ms
+     ✓ finds and settles everything there is in dawnreach 9260ms
+     ✓ finds and settles everything there is in highmarch 7882ms
+     ✓ finds and settles everything there is in amberveldt 9138ms
+     ✓ finds and settles everything there is in jadewater 13320ms
+     ✓ finds and settles everything there is in sunscar 6731ms
+     ✓ finds and settles everything there is in frostmere 6948ms
+     ✓ finds and settles everything there is in gloamwood 5309ms
+     ✓ finds and settles everything there is in palewaste 4356ms
+     ✓ finds and settles everything there is in cinderlands 6629ms
+     ✓ finds and settles everything there is in stormcrown 4175ms
+     ✓ finds and settles everything there is in wyrmspine 2889ms
+     ✓ finds and settles everything there is in riven 4439ms
+     ✓ is told by whoever knew the name on a stone, once 990ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1414ms
 
- Test Files  19 passed (19)
-      Tests  404 passed (404)
-   Start at  00:57:57
-   Duration  113.01s (tests 85%, import 11%, transform 4%)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  00:57:13
+   Duration  159.54s (tests 97%, transform 2%)
 
