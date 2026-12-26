@@ -1,113 +1,17 @@
 
-> frontier@0.1.0 build
-> npm run build -w @frontier/client
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
+ ✓ packages/client/test/edges.test.ts (6 tests) 35748ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17732ms
+     ✓ ranger at 0 ms round trip 14220ms
+     ✓ mage at 120 ms round trip 19525ms
+     ✓ ranger at 120 ms round trip 15171ms
+     ✓ mage at 200 ms round trip 20415ms
+     ✓ ranger at 200 ms round trip 15473ms
 
-> @frontier/client@0.1.0 build
-> vite build
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  22:14:44
+   Duration  38.87s (tests 92%, transform 6%, import 1%)
 
-vite v8.4.5 building client environment for production...
-transforming...
-✓ 1513 modules transformed.
-rendering chunks...
-computing gzip size...
-dist/admin.html                             0.94 kB │ gzip:     0.51 kB
-dist/index.html                             0.96 kB │ gzip:     0.56 kB
-dist/assets/land-DpLgkYvQ.json             52.17 kB │ gzip:    10.83 kB
-dist/assets/wyrmspine-GkykbjZs.bin         53.90 kB
-dist/assets/stormcrown-Cl004cPf.bin        58.74 kB
-dist/assets/colour-BSAIkZBL.webp           72.91 kB
-dist/assets/skerrow-dj8LUINO.bin           75.13 kB
-dist/assets/riven-BMEWt5ks.bin             79.60 kB
-dist/assets/palewaste-BXSknDFP.bin         89.12 kB
-dist/assets/frostmere-CeP_XYa7.bin         93.19 kB
-dist/assets/cinderlands-DZBRg3x-.bin       93.68 kB
-dist/assets/sunscar-ICm0QecL.bin           94.09 kB
-dist/assets/highmarch-CBzLBadb.bin         94.46 kB
-dist/assets/jadewater-Ud3udhp-.bin         94.80 kB
-dist/assets/elderwood-14V6SW9d.bin         97.86 kB
-dist/assets/gloamwood-DYE4vlNT.bin         99.88 kB
-dist/assets/amberveldt-FpqVavW_.bin       119.03 kB
-dist/assets/sallowfen-CC5I7pYM.bin        127.02 kB
-dist/assets/hollowdown-CqJ8u-VI.bin       139.39 kB
-dist/assets/dawnreach-BpKk_wrc.bin        147.22 kB
-dist/assets/height-Dh-bVKWO.webp          161.24 kB
-dist/assets/colour-B4ZwbLXx.webp          186.54 kB
-dist/assets/colour-Be2jU5U_.webp          192.17 kB
-dist/assets/colour-D1nqiwtT.webp          248.51 kB
-dist/assets/cards-BVh9CYeE.webp           353.05 kB
-dist/assets/height-BUr7XdUK.webp          353.07 kB
-dist/assets/cards-BzRbluQ0.webp           362.40 kB
-dist/assets/colour-wild-D5N0KCUo.webp     382.18 kB
-dist/assets/colour-nHCSbGD_.webp          384.83 kB
-dist/assets/height-LskwS8Gc.webp          391.35 kB
-dist/assets/colour-Cj7JtHJT.webp          392.16 kB
-dist/assets/height-CgV2UBOu.webp          426.10 kB
-dist/assets/height-BrUau_1w.webp          505.01 kB
-dist/assets/height-wild-CcSsEyab.webp     517.35 kB
-dist/assets/height-DJ1d4IYt.webp          685.04 kB
-dist/assets/colour-MDuD4KE1.webp          733.59 kB
-dist/assets/height-CH05xQv6.webp          993.18 kB
-dist/assets/cards-wild-DeyaTnZv.webp    1,024.08 kB
-dist/assets/cards-wild-2udOkN5Z.webp    1,172.12 kB
-dist/assets/render.worker-Z9EL0SeL.js   3,406.39 kB
-dist/assets/worker-DJgs70LN.js          3,438.93 kB
-dist/assets/land-DysCRf_w.bin           4,148.05 kB
-dist/assets/foundry.worker-DYaBAE22.js  4,419.27 kB
-dist/assets/admin-BzSZFmiZ.css             23.03 kB │ gzip:     6.25 kB
-dist/assets/index-QPSeyl0n.css             25.12 kB │ gzip:     6.93 kB
-dist/assets/modules-CWYmzsU8.css          125.97 kB │ gzip:    28.11 kB
-dist/assets/feed-CUoNazUl.js                1.37 kB │ gzip:     0.78 kB
-dist/assets/closed-QS1ihLw1.js              1.50 kB │ gzip:     0.81 kB
-dist/assets/feet-CPlA3VaS.js                2.52 kB │ gzip:     1.37 kB
-dist/assets/portrait-OLQJHL4Q.js            2.80 kB │ gzip:     1.62 kB
-dist/assets/source-DUIZtGwF.js              2.80 kB │ gzip:     1.25 kB
-dist/assets/quickBatch-BpDv6p9S.js          6.85 kB │ gzip:     3.13 kB
-dist/assets/material-CnAEvvt5.js            7.27 kB │ gzip:     2.79 kB
-dist/assets/realm-EINo-3bi.js              10.52 kB │ gzip:     4.77 kB
-dist/assets/crop-CVZAWS03.js               10.77 kB │ gzip:     5.18 kB
-dist/assets/skyline-CjjiKc5t.js            12.94 kB │ gzip:     5.67 kB
-dist/assets/frontier-D3631-5B.js           13.77 kB │ gzip:     6.76 kB
-dist/assets/sunk-BC24Dgmi.js               15.26 kB │ gzip:     6.62 kB
-dist/assets/paper-CHQdPsv7.js              22.85 kB │ gzip:     9.51 kB
-dist/assets/woods-DbDUIPq0.js              25.40 kB │ gzip:    10.53 kB
-dist/assets/shared-labour-Y1oZqVwt.js      32.26 kB │ gzip:    13.78 kB
-dist/assets/common-ByALanCl.js             32.31 kB │ gzip:    13.21 kB
-dist/assets/wear-DRrPD9Cq.js               35.67 kB │ gzip:    15.87 kB
-dist/assets/dungeon-BmM4Zr-U.js            53.77 kB │ gzip:    20.92 kB
-dist/assets/vale-Nef_dEv0.js               55.13 kB │ gzip:    20.65 kB
-dist/assets/admin-DT_aODtl.js              59.89 kB │ gzip:    23.01 kB
-dist/assets/weather-DLnbm9HK.js            71.94 kB │ gzip:    30.25 kB
-dist/assets/streets-BLsxJenA.js            83.23 kB │ gzip:    30.28 kB
-dist/assets/continent-DwqAAryl.js         164.37 kB │ gzip:    66.54 kB
-dist/assets/modules-CJogEJeL.js           755.29 kB │ gzip:   266.65 kB
-dist/assets/index-BvFJ0xq8.js           3,017.40 kB │ gzip: 1,001.52 kB
-dist/assets/icons-DHw4n1QD.js           3,615.58 kB │ gzip: 1,277.44 kB
-
-[plugin builtin:vite-reporter] 
-(!) Some chunks are larger than 1200 kB after minification. Consider:
-- Using dynamic import() to code-split the application
-- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
-- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 1.96s
-
-> frontier@0.1.0 smoke:production
-> node --import tsx tests/production/smoke.ts
-
-  ok  refuses to run without a database (--ephemeral)
-  ok  refuses a database without tables, and says what to do
-  ok  npm run db:migrate prepares it
-  ok  serves the built client
-  ok  with its script, to be kept for ever
-  ok  the dashboard comes with a strict policy
-  ok  says that it saves and that there are no dev commands
-  ok  no admin API with a short token, and the log says why
-  ok  dev commands do nothing
-  ok  stops when asked, with everything saved
-  ok  with a strong token there is an admin API, for whoever has it
-  ok  the character is still there
-  ok  a new player gets from the front page into the world, in a real browser
-  ok  the dashboard opens under its policy
-  ok  neither of them has anything to complain about
-  ok  no key in the log
-Production smoke: 16 checks passed
