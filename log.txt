@@ -1,5 +1,5 @@
-d-hollowdown {"calls":261,"triangles":1342261,"programs":28,"geometries":420,"x":-3253,"y":42,"z":1759,"fetchMs":366,"cr
-d-frostmere {"calls":257,"triangles":1079628,"spent":{"land":1401,"rivers":28,"lava":10,"bridges":20,"foliage":287,"thin
-d-sunscar {"calls":147,"triangles":744875,"spent":{"land":1046,"rivers":14,"lava":10,"foliage":258,"things":378,"woods":
-d-wyrmspine {"calls":249,"triangles":912440,"spent":{"land":1225,"rivers":24,"falls":4,"lava":10,"bridges":5,"foliage":2
-d-cinderlands {"calls":238,"triangles":873006,"spent":{"land":1051,"rivers":13,"lava":25,"foliage":267,"things":134,"woo
+h-hollowdown {"calls":271,"triangles":1182319,"programs":25,"geometries":402,"x":-2382,"y":29,"z":1225,"fetchMs":469,"cr
+h-sallowfen {"calls":266,"triangles":1033413,"spent":{"land":1598,"rivers":29,"lava":10,"bridges":36,"foliage":287,"thin
+h-amberveldt {"calls":213,"triangles":869188,"spent":{"land":1176,"rivers":27,"lava":10,"foliage":282,"things":294,"wood
+b-jadewater {"calls":164,"triangles":816663,"spent":{"land":1342,"rivers":28,"lava":10,"bridges":22,"foliage":268,"thing
+b-hollowdown {"calls":132,"triangles":827382,"spent":{"land":1298,"rivers":29,"lava":10,"bridges":6,"foliage":287,"thing
