@@ -37,6 +37,7 @@ import { createRivers } from './rivers.ts';
 import { createTerrain, type Terrain } from './terrain.ts';
 import { createSkyline } from './war/skyline.ts';
 import { createSmalls } from './smalls.ts';
+import { createSlices } from './slices.ts';
 import { createStreets } from './streets.ts';
 import { createSurveyor } from './surveyor.ts';
 import { probe } from '../probe.ts';
@@ -58,10 +59,6 @@ export interface ContinentEnvironment extends EnvironmentView {
   /** Work until everything one sees from here is there, for pictures; or with `near`, until everything within so many metres is, for people. */
   settle(focus: THREE.Vector3, eye: THREE.Vector3, near?: number): Steps<void>;
 }
-/** What one frame may spend on new land, ms. */
-const SLICE_MS = 1.8;
-/** Where a picture takes long anyway, a twentieth of it: with two milliseconds out of a hundred one would walk into a town that is not there yet. Milliseconds per second of the last picture. */
-const SLICE_SHARE = 50, SLICE_MOST = 16;
 /** So many times further out the grass at one's feet gets coarser where there is a card for it. */
 const spanOf = (l: FinesseLevel): number => (l > 2 ? 1.6 : 1);
 /** So many seconds it takes from one step of detail to another. */
@@ -134,6 +131,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   built.onClear = (cx, cz) => { feet?.stale(); cells.stir(cx, cz); woods.stir((cx + 0.5) * 64, (cz + 0.5) * 64); };
 
   const eye = new THREE.Vector3(), stood = new THREE.Vector3();
+  const slices = createSlices(); let busy = false;
   let smoke = -1, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
   /** Models and cards go by the same eye, in every picture: a tree is the one in so far as it is not the other. */
   const from = (dt: number): void => { lookFrom(eye, dt); woodUniforms.uWoodEye.value.copy(eye); };
@@ -181,7 +179,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       if (PAINTED) feelGround(focus.x, focus.z, dt);
       if (Math.hypot(focus.x - stood.x, focus.z - stood.z) > LEAP_M) { coming = self.settle(focus.clone(), eye.clone(), ROUND_M); arrived = 0; }
       stood.copy(focus);
-      if (!coming) work(performance.now() + Math.max(SLICE_MS, Math.min(SLICE_MOST, dt * SLICE_SHARE)), false);
+      if (!coming) { const slice = slices.next(dt, busy), until = performance.now() + slice; work(until, false); busy = performance.now() >= until; }
       else for (const stop = performance.now() + Math.min(HASTE_MOST, Math.max(HASTE_MS, dt * 500)); performance.now() < stop;) {
         const s = coming.next();
         if (s.done) { coming = null; arrived = 1; break; }
