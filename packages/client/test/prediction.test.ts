@@ -3,7 +3,7 @@ import { PLAYER_SPEED, paceNotice } from '@frontier/shared';
 import { Prediction, type PredictedPose } from '../src/net/Prediction.ts';
 import { FRAME_S, FakeServer, netLoop, world } from './helpers.ts';
 
-const pose = (): PredictedPose => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, speed: 0, grounded: true });
+const pose = (): PredictedPose => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, speed: 0, grounded: true, sheet: 0 });
 const circle = (n: number) => ({ x: Math.sin(n * 0.02), z: -Math.cos(n * 0.02), yaw: n * 0.02 });
 
 describe('Prediction', () => {

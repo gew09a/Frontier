@@ -1,3 +1,4 @@
+import { sheetOf, trueX } from '@frontier/shared';
 import { NO_CRAFTS, type CraftState } from '@frontier/shared/crafts';
 import {
   AFAR_EVERY_TICKS, AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
@@ -358,15 +359,15 @@ export class GameState implements ClientState {
     const enemy = full.k === 'enemy' ? ENEMIES[full.d as EnemyId] : undefined;
     const e: GameEntity = {
       id: full.id, kind: full.k, def: full.d, name: full.n, level: full.lvl,
-      x: full.x, y: 0, z: full.z, yaw: full.yaw, speed: 0, vx: 0, vz: 0, grounded: full.h <= 0.01, mode: ON_FOOT, mount: null,
+      x: trueX(full.x), y: 0, z: full.z, sheet: sheetOf(full.x), yaw: full.yaw, speed: 0, vx: 0, vz: 0, grounded: full.h <= 0.01, mode: ON_FOOT, mount: null,
       hp: full.hp, maxHp: full.mhp, state: full.st, target: full.tgt, cast: full.cast, auras: full.auras,
       lootable: full.loot ?? false, hide: full.hide ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
       net: { ...full }, view: null, seatedOn: null, unseen: false,
       track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : isSmall(full.d) ? SMALL_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, spent: false, shownCarry: false, shownDoing: null, shownGear: undefined, footfalls: 0, poseDebt: 0,
       strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0, isAfar: false, lag: 0, beat: TICK_MS, there: 0, moved: true, placed: false,
     };
-    e.y = full.alt ?? (this.zoneDef?.height(e.x, e.z) ?? 0) + full.h;
-    e.track.push(time, prevTime, full.x, full.z, full.h, full.yaw, full.alt ?? NaN);
+    e.y = full.alt ?? (this.zoneDef?.height(full.x, e.z) ?? 0) + full.h;
+    e.track.push(time, prevTime, e.x, full.z, full.h, full.yaw, full.alt ?? NaN);
     return e;
   }
 
@@ -396,8 +397,8 @@ export class GameState implements ClientState {
     const e = this.afar.get(id);
     if (!e) return;
     e.beat = beat;
-    Object.assign(e.net, { x, z, yaw, h, alt: alt ?? null });
-    e.track.push(time, time - beat, x, z, h, yaw, alt ?? NaN);
+    Object.assign(e.net, { x, z, yaw, h, alt: alt ?? null }); e.sheet = sheetOf(x);
+    e.track.push(time, time - beat, trueX(x), z, h, yaw, alt ?? NaN);
   }
 
   dressAfar(w: Pick<EntityAfar, 'id'> & Partial<EntityAfar>): void {
@@ -432,7 +433,8 @@ export class GameState implements ClientState {
     const n = e.net;
     const moved = d.x !== undefined || d.z !== undefined || d.h !== undefined || d.yaw !== undefined || d.alt !== undefined;
     Object.assign(n, d);
-    if (moved && !e.isSelf) e.track.push(time, prevTime, n.x, n.z, n.h, n.yaw, n.alt ?? NaN);
+    if (d.x !== undefined) e.sheet = sheetOf(n.x);
+    if (moved && !e.isSelf) e.track.push(time, prevTime, trueX(n.x), n.z, n.h, n.yaw, n.alt ?? NaN);
     if (d.n !== undefined) e.name = d.n;
     if (d.lvl !== undefined) e.level = d.lvl;
     if (d.mhp !== undefined) e.maxHp = d.mhp;

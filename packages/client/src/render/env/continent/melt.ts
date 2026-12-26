@@ -59,17 +59,19 @@ Melt melt( vec2 p, vec2 q, float shore, float rim, float crust, float fall, floa
   float held = 1.0 - smoothstep( - soft, soft, in_ );
   // ── What drifts: rafts, wide apart where it is open, a net of cracks where it is closed. Between them and the banks it never heals. ──
   // Some cracks gape and some are all but closed.
-  float gap = max( mix( 0.56, 0.05, smoothstep( 0.0, 0.85, shut ) ) * ( 0.35 + 1.25 * smoothstep( 0.22, 0.78, far_ ) ), ( 1.0 - smoothstep( 0.1, 1.6, in_ ) ) * 0.46 * ( 0.35 + far_ ) ), sharp = 0.055 + dist * 0.0011;
-  float edge = big.r + ( small.a - 0.5 ) * 0.26, skin = smoothstep( gap, gap + sharp, edge );
+  float gap = max( mix( 0.56, 0.05, smoothstep( 0.0, 0.85, shut ) ) * ( 0.35 + 1.25 * smoothstep( 0.22, 0.78, far_ ) ), ( 1.0 - smoothstep( 0.1, 1.6, in_ ) ) * 0.46 * ( 0.35 + far_ ) ), sharp = mix( 0.055, 0.022, 1.0 - smoothstep( 4.0, 30.0, dist ) ) + dist * 0.0011;
+  // From close by a finer grain in it, or its edges would swim before one's eyes.
+  float by = 1.0 - smoothstep( 9.0, 34.0, dist ); vec4 grain = by > 0.0 ? texture2D( uRafts, q / 2.3 + 0.13 ) : vec4( 0.5 );
+  float edge = big.r + ( small.a - 0.5 ) * 0.26 + by * ( ( grain.a - 0.5 ) * 0.13 + ( grain.b - 0.5 ) * 0.05 ), skin = smoothstep( gap, gap + sharp, edge );
   // Broken small where it hurries.
   float shard = smoothstep( gap * 0.55 + 0.04, gap * 0.55 + 0.04 + sharp * 1.6, small.r + ( big.a - 0.5 ) * 0.3 );
   skin *= mix( 1.0, shard, smoothstep( 0.05, 0.6, steep + 0.35 * ( 1.0 - shut ) ) );
-  // Down a face it runs in ropes.
-  float rope = texture2D( uRafts, vec2( q.x / 60.0, q.y / 7.0 ) ).a * 0.6 + texture2D( uRafts, vec2( q.x / 31.0, q.y / 2.6 ) ).a * 0.4, drop = smoothstep( 0.55, 0.95, fall );
-  float scale_ = smoothstep( 0.10, 0.16 + sharp, texture2D( uRafts, vec2( q.x / 34.0, q.y / 13.0 ) + 0.3 ).r );
-  skin = mix( skin, max( smoothstep( 0.43, 0.47 + sharp, rope ), smoothstep( 0.34, 0.38 + sharp, rope ) * scale_ * 0.95 ), drop );
+  // Down a face it runs in strands along the drop, whole at the lip; further down they part, and pieces of the skin come down between them.
+  float drop = smoothstep( 0.55, 0.95, fall ), thread = texture2D( uRafts, vec2( q.x / 90.0 + 0.5, q.y / 9.0 ) ).a * 0.55 + texture2D( uRafts, vec2( q.x / 64.0, q.y / 3.1 ) ).a * 0.45;
+  float gob = smoothstep( 0.30, 0.36 + sharp, texture2D( uRafts, vec2( q.x / 19.0, q.y / 11.0 ) + 0.3 ).r ) * smoothstep( 0.42, 0.62, texture2D( uRafts, vec2( q.x / 43.0, q.y / 23.0 ) ).a ), rope = thread;
+  skin = mix( skin, max( smoothstep( 0.50, 0.53 + sharp, thread ), gob ), drop );
   // ── Heat: whitest in the middle of what is open, and in the middle of the stream. ──
-  float heat = clamp( ( gap - edge ) / max( gap, 0.12 ), 0.0, 1.0 ) * 0.75 + ( small.a - 0.5 ) * 0.55 + smoothstep( 0.5, 7.0, in_ ) * 0.24 - 0.30 * shut + drop * ( 0.42 - rope ) * 1.1;
+  float heat = clamp( ( gap - edge ) / max( gap, 0.12 ), 0.0, 1.0 ) * 0.75 + ( small.a - 0.5 ) * 0.55 + smoothstep( 0.5, 7.0, in_ ) * 0.24 - 0.30 * shut + by * ( ( grain.a - 0.5 ) * 0.34 - 0.20 * ( 1.0 - smoothstep( 0.0, 0.10, grain.r ) ) * ( 1.0 - drop ) ) + drop * ( 0.52 - rope ) * 1.7;
   vec3 hot = ember( clamp( heat, 0.06, 1.0 ) );
   vec3 glow = hot * ( 1.0 - skin );
   // The rims of the rafts are still red.

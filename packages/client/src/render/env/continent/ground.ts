@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createWorldMaterial, inLook, LAND_GLSL, OTHER, PAINTED, PUDDLE_GLSL } from '../../materials/index.ts';
 import { WAY_GLSL } from '../frontier/way.ts';
+import { CAVE_PARS, caveHole, caveUniforms } from '../dungeon/material.ts';
 import { FEET_NEAR_GLSL, feetUniforms } from './feetNear.ts';
 import { GROUND_GLSL, groundUniforms } from './groundPictures.ts';
 import { BANKS_M } from './build.ts';
@@ -268,9 +269,10 @@ const FRAG = /* glsl */`
     if ( look_ < 0.996 ) rib += ( 1.0 - look_ ) * ribAt( vec2( ( vWorld.x + vWorld.z * 0.3 ) * 0.026, vWorld.y * 0.009 ), blur );
     vec3 rock = max( vRock * ( 1.0 - 0.15 * burnt ), vec3( 0.066, 0.056, 0.054 ) * burnt ) * fine * bold * mix( 1.0, 0.45 + 1.05 * smoothstep( 0.22, 0.78, rib ), smoothstep( 0.80, 0.5, vUp.y ) ) * ( 0.8 + 0.4 * n );
     // Ledges: every few metres a harder bed stands out, with dust and a little of what grows above lying on it and its shadow below. They run on round every corner.
-    float lay3 = ( vWorld.y + dip * 0.55 + ( rib - 0.5 ) * 2.2 + wide * 5.0 ) * 0.235, bed3 = fract( lay3 ), wall_ = smoothstep( 0.70, 0.55, vUp.y ) * ( 1.0 - smoothstep( 260.0, 700.0, dist ) ), held3 = wall_ * ( 0.45 + 0.55 * fract( sin( floor( lay3 ) * 61.3 ) * 811.7 ) ) * smoothstep( 0.30, 0.50, n * 0.5 + drift.g * 0.5 );
+    float lay3 = ( vWorld.y + dip * 0.55 + ( rib - 0.5 ) * 2.2 + wide * 5.0 ) * 0.235, bed3 = fract( lay3 ), wall_ = smoothstep( 0.70, 0.55, vUp.y ) * ( 1.0 - smoothstep( 260.0, 700.0, dist ) ), held3 = wall_ * ( 0.45 + 0.55 * fract( sin( floor( lay3 ) * 61.3 ) * 811.7 ) ) * smoothstep( 0.40, 0.60, n * 0.45 + texture( uSurfTint, vec3( wp.yx / 19.0 + 0.7, float( SURF_STONE ) ) ).a * 0.55 );
+    vec3 dust_ = vTone * min( 0.95, 2.1 * dot( vRock, vec3( 0.30, 0.56, 0.14 ) ) / max( dot( vTone, vec3( 0.30, 0.56, 0.14 ) ), 0.01 ) );
     rock *= 1.0 - 0.42 * held3 * smoothstep( 0.62, 0.78, bed3 ) * ( 1.0 - smoothstep( 0.80, 0.83, bed3 ) );
-    rock = mix( rock, mix( rock * 1.55, vTone * 0.95, 0.5 ), held3 * smoothstep( 0.80, 0.84, bed3 ) * ( 1.0 - smoothstep( 0.93, 1.0, bed3 ) ) * 0.72 );
+    rock = mix( rock, mix( rock * 1.45, dust_, 0.45 ), held3 * smoothstep( 0.80, 0.84, bed3 ) * ( 1.0 - smoothstep( 0.93, 1.0, bed3 ) ) * 0.72 );
     // In a wood moss sits on every ledge of it and comes down in the damp clefts.
     rock = mix( rock, vTone * vec3( 0.62, 0.86, 0.40 ), smoothstep( 0.25, 0.7, vWood ) * smoothstep( 0.42, 0.66, vUp.y + ( rib - 0.5 ) * 0.5 ) * smoothstep( 0.45, 0.62, n * 0.6 + wide * 0.4 ) * 0.7 * ( 1.0 - vMore.x ) );
     // Whatever leans back far enough holds a little of what grows above, or a little snow.
@@ -345,14 +347,14 @@ export function createLandMaterial(): THREE.MeshToonMaterial {
   const m = createWorldMaterial({
     key: 'continent-ground', surfaced: false,
     patch: (s) => {
-      Object.assign(s.uniforms, landUniforms, groundUniforms, PAINTED ? feetUniforms : {}, { uNight: lightUniforms.uNight, uShimmer: lightUniforms.uShimmer, uSkyLow: lightUniforms.uSkyLow });
+      Object.assign(s.uniforms, landUniforms, groundUniforms, PAINTED ? feetUniforms : {}, caveUniforms, { uNight: lightUniforms.uNight, uShimmer: lightUniforms.uShimmer, uSkyLow: lightUniforms.uSkyLow });
       s.vertexShader = s.vertexShader.replace('attribute vec3 aFx;', VERT_PARS)
         // The shape first: normals are asked for before positions.
         .replace(/#include <beginnormal_vertex>[^\n]*\n[^\n]*/, `vec3 transformed;\n${VERT}\nvec3 objectNormal = landN;`)
         .replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal = ( viewMatrix * vec4( landN, 0.0 ) ).xyz;')
         .replace('#include <begin_vertex>', '');
-      s.fragmentShader = s.fragmentShader.replace('void main() {', `${GROUND_GLSL}\n${FRAG_PARS}\n${PAINTED ? PUDDLE_GLSL + WAY_GLSL + FEET_NEAR_GLSL : ''}\nvoid main() {`)
-        .replace('#include <color_fragment>', FRAG)
+      s.fragmentShader = s.fragmentShader.replace('void main() {', `${GROUND_GLSL}\n${FRAG_PARS}\n${PAINTED ? PUDDLE_GLSL + WAY_GLSL + FEET_NEAR_GLSL : ''}\n${CAVE_PARS}\nvoid main() {`)
+        .replace('#include <color_fragment>', `${caveHole('vWorld')}${FRAG}`)
         .replace('#include <opaque_fragment>', 'outgoingLight = mix( outgoingLight + landGlow, uSkyLow * 0.96, mirror * 0.8 );\n#include <opaque_fragment>');
     },
   });

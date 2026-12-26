@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { REGION_IDS, ZONES, contHeight, contSites, installLand, liftAt, showStage, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
+import { REGION_IDS, ZONES, caveFloor, contHeight, onSheet, underlandOf, contSites, installLand, liftAt, showStage, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
 import { ensureLand } from '../net/land.ts';
 import { runSteps } from '../steps.ts';
 import { smokeEye } from '../render/env/frontier/puffs.ts';
@@ -22,6 +22,7 @@ import { simulate, spawnUnit } from './simulate.ts';
  *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&foes=wolf,…[&off=8,16,25][&alike=1]][&land=practice][&alone=1][&detail=112][&slow=1][&low=1][&level=0..3][&rain=1,1,1]
  * &city=<x>,<z>,<stage>: a settlement, and the view relative to its square; see city-mode.ts
  * &hold=<kind>[,free|host[,strength]]: a hold of the Host's at &at or &x=&z=, and the view relative to it; see hold-look.ts
+ * &sheet=1: down in the cave that lies there.
  * `h` is metres over the ground, `t` the hour (0.5 noon). Asking for another view of the same page does not build anything twice.
  */
 export async function continentScene({ q, scene, camera, renderer }: EnvModeContext): Promise<void> {
@@ -51,23 +52,24 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     if ((s.get('look') ?? '') in STYLES) setStyle(s.get('look') as Look);
     hold = placeHold(s);
     if (s.get('city') !== shown) { city = placeCity(s); shown = s.get('city'); }
-    const num = (k: string, d: number) => Number(s.get(k) ?? d), { x, z, yaw } = spot(s), d = num('d', 7.5), h = num('h', 3.3), pitch = (num('pitch', -9) * Math.PI) / 180, y = contHeight(x, z), dx = Math.sin(yaw), dz = Math.cos(yaw);
+    const num = (k: string, d: number) => Number(s.get(k) ?? d), { x, z, yaw } = spot(s), d = num('d', 7.5), h = num('h', 3.3), pitch = (num('pitch', -9) * Math.PI) / 180, sheet = num('sheet', 0), cave = sheet > 0 ? underlandOf('continent', contHeight)?.caveAt(onSheet(x, sheet), z) : null, high = (px: number, pz: number): number => (cave ? caveFloor(cave.sheet, px, pz) : contHeight(px, pz)), y = high(x, z), dx = Math.sin(yaw), dz = Math.cos(yaw);
     dayClock.fixed = num('t', 0.42);
     // The sky stays open in pictures unless one asks: how far it has closed, how hard it falls, how wet the ground is.
     holdWeather((s.get('rain') ?? '0,0,0').split(',').map(Number) as [number, number, number]);
     camera.fov = num('fov', 58); camera.near = env.mood.viewNear ?? 0.1; camera.far = env.mood.viewFar ?? 900;
     const cx = x - dx * d, cz = z - dz * d;
-    camera.position.set(cx, Math.max(Math.max(0, y) + h, contHeight(cx, cz) + 0.6), cz);
+    camera.position.set(cx, Math.max(Math.max(0, y) + h, high(cx, cz) + 0.6), cz);
     camera.lookAt(cx + dx * Math.cos(pitch), camera.position.y + Math.sin(pitch), cz + dz * Math.cos(pitch));
     camera.updateProjectionMatrix(); camera.updateMatrixWorld(); smokeEye.copy(camera.position);
     cast.clear();
-    const put = (unit: string, px: number, pz: number, a: number) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, 'idle', 0.3); u.object.position.set(px, contHeight(px, pz) + liftAt(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
+    const put = (unit: string, px: number, pz: number, a: number) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, 'idle', 0.3); u.object.position.set(px, high(px, pz) + (cave ? 0 : liftAt(px, pz)), pz); u.object.rotation.y = a; cast.add(u.object); };
     const hero = s.get('hero') ?? (h > 8 ? '0' : 'warrior');
     if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
     if (hold && s.get('men') !== '0') for (const m of hold.men()) put(m.unit, m.x, m.z, m.yaw);
     const off = (s.get('off') ?? '8,16,25').split(',').map(Number);
     if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => put(u, x + dx * off[i % off.length]! + dz * (i % 3 - 1) * off[i % off.length]! * 0.22, z + dz * off[i % off.length]! - dx * (i % 3 - 1) * off[i % off.length]! * 0.22, yaw + Math.PI * (i % 2 ? 0.55 : 1.2)));
     focus.set(x, h > 20 ? camera.position.y - 2 : y, z);
+    env.setSheet?.(sheet);
     env.setDetail?.(s.has('low') ? 0 : (num('level', 2) as FinesseLevel));
     const t1 = performance.now(), before = env.terrain.stats.built;
     await runSteps(env.settle(focus, camera.position), hurry, () => {});
@@ -92,7 +94,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   /** Thousands of triangles, by what they are spent on. Counts what is switched on, also behind the camera. */
   const spent = (): Record<string, number> => {
     const by: Record<string, number> = {};
-    for (const group of env.object.children) group.traverseVisible((o) => {
+    for (const group of env.object.children.flatMap((o) => (o.name === 'above' ? (o.visible ? o.children : []) : [o]))) group.traverseVisible((o) => {
       if (!(o instanceof THREE.Mesh)) return;
       const g = o.geometry as THREE.BufferGeometry, n = (g.index ? g.index.count : g.getAttribute('position')?.count ?? 0) / 3;
       const many = o instanceof THREE.BatchedMesh ? ((o as unknown as { _multiDrawCounts: Int32Array; _multiDrawCount: number })._multiDrawCounts.subarray(0, (o as unknown as { _multiDrawCount: number })._multiDrawCount).reduce((a, b) => a + b, 0) / 3) : n * (o instanceof THREE.InstancedMesh ? o.count : g instanceof THREE.InstancedBufferGeometry && Number.isFinite(g.instanceCount) ? g.instanceCount : 1);
@@ -104,7 +106,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   const drawn = (): Record<string, number> => {
     const by: Record<string, number> = {}; let top: THREE.Object3D = env.object; while (top.parent) top = top.parent;
     const l = (renderer as unknown as { renderLists: { get(s: THREE.Object3D, depth: number): Record<'opaque' | 'transmissive' | 'transparent', { object: THREE.Object3D }[]> } }).renderLists.get(top, 0);
-    for (const { object } of [...l.opaque, ...l.transmissive, ...l.transparent]) { let o: THREE.Object3D | null = object; while (o && o.parent !== env.object) o = o.parent; const n = o?.name || 'rest'; by[n] = (by[n] ?? 0) + 1; }
+    for (const { object } of [...l.opaque, ...l.transmissive, ...l.transparent]) { let o: THREE.Object3D | null = object; while (o && o.parent !== env.object && o.parent?.name !== 'above') o = o.parent; const n = o?.name || 'rest'; by[n] = (by[n] ?? 0) + 1; }
     return by;
   };
   const again = async (query: string): Promise<object> => {

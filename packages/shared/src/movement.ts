@@ -102,15 +102,25 @@ function slopeAt(world: CollisionWorld, x: number, z: number): { x: number; z: n
 let footing = 0, onWater = false;
 /** Would going there mean walking up a cliff? In the air one may pass over whatever is lower than one's feet. If not, that is the new footing. */
 function tooSteep(s: MoveState, world: CollisionWorld, climb: number, ledge: number, x: number, z: number): boolean {
+  if (world.rock !== undefined && world.rock(x, z)) return true;
   const to = carry(world, x, z);
   if (to - footing > climb * Math.hypot(x - s.x, z - s.z) + 1e-4 && (s.grounded || to > s.y) && to > ledge) return true;
   footing = to; onWater = afloat;
   return false;
 }
+/** Along the wall of a cave: so far out of the rock one is put at most, a little at a time. */
+const OUT_M = [0.002, 0.03, 0.08, 0.14] as const;
 /** One small step that respects cliffs: straight on, or else along the foot of the cliff, or else not at all. `ledge`: a swimmer gets out onto anything up to here. `hold`: things that end below this are stepped onto.
  * Answers whether there may be such a thing under the feet now. */
 function step(s: MoveState, dx: number, dz: number, world: CollisionWorld, climb: number, ledge: number, radius: number, hold: number): boolean {
   let p = resolveCollisions(world, s.x + dx, s.z + dz, radius, -Infinity, hold), x = p.x, z = p.z;
+  if (world.rock !== undefined && world.rock(x, z)) {
+    // The wall of a cave bends towards one as often as away: what is left of the step goes along it, and as far out of it as it has to.
+    const n = world.wall?.(x, z); if (!n) return true;
+    const into = Math.min(0, dx * n.x + dz * n.z), ax = s.x + dx - n.x * into, az = s.z + dz - n.z * into, nx = n.x, nz = n.z;
+    for (const out of OUT_M) { p = resolveCollisions(world, ax + nx * out, az + nz * out, radius, -Infinity, hold); x = p.x; z = p.z; if (!tooSteep(s, world, climb, ledge, x, z)) { s.x = x; s.z = z; return wentOver(); } }
+    return true;
+  }
   if (tooSteep(s, world, climb, ledge, x, z)) {
     const g = slopeAt(world, s.x + dx, s.z + dz), up = (dx * g.x + dz * g.z) / (g.x * g.x + g.z * g.z + 1e-9);
     if (up <= 0) return true;
@@ -215,6 +225,8 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
   s.on = on && s.grounded;
   if (s.on && !top!.firm && ground - land > STEP_UP && s.dashT <= 0) slip(s, top!);
   s.mode = afloat && s.y <= land ? SWIMMING : ON_FOOT;
+  // Over the line in the mouth of a cave: the ground is the same on both sides of it, and so is everything about him but x.
+  if (world.seam !== undefined) s.x += world.seam(wasX, wasZ, s.x, s.z);
 }
 
 /** So far behind an edge one looks whether there was firm ground: at the edge itself it is steep by nature. */

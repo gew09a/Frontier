@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { CLASSES, MAX_LEVEL, NODES, applyXp, isOverHead, layTownsAt, mulberry32, nodeAt, resolveCollisions, starterGear, townsToLay, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { CLASSES, MAX_LEVEL, NODES, applyXp, isOverHead, isUnder, layTownsAt, mulberry32, nodeAt, resolveCollisions, starterGear, townsToLay, trueX, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { LoadedCharacter } from '../db/state.ts';
 import { guardArrival } from './combat/arrival.ts';
 import { recalcStats } from './combat/progression.ts';
@@ -20,6 +20,7 @@ import { createParties, leaveWorldParty, rejoinParty, tendParties, type Parties 
 import { settleTowns } from '../world/settlements/run.ts';
 import { townAt } from '../world/settlements/towns.ts';
 import { settleWar } from '../world/war/run.ts';
+import { openCaves } from '../world/caves.ts';
 import { moveIn, surveyRealm } from '../world/realm/settle.ts';
 import { settleVale } from '../world/vale/folk.ts';
 import { refreshBuild } from '../world/talents.ts';
@@ -91,6 +92,7 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
     setTimeout(turn, 40).unref();
     settleAldermark(land);
     moveIn(land);
+    openCaves(land);
     settleFinds(land);
     settleCrafts(land);
     settleTowns(land, { store: o.store, snapshot: o.snapshot, living, raids: o.raids ?? false, zones: () => zones.values() });
@@ -204,8 +206,17 @@ function dressForTheRoad(p: PlayerEntity): void {
 /** How far collisions may push a returning player before the saved spot counts as blocked. */
 const MAX_NUDGE = 1.5;
 
+/** So far from its mouth a cave may reach. */
+const SAME_CAVE_M = 400;
+
 /** The saved position, if someone can still stand there: the map may have changed in the meantime. */
 function savedSpot(zone: Zone, at: { x: number; z: number; yaw: number }): { x: number; z: number; yaw: number } | null {
+  // Down in a cave, and the cave has been dug differently since, or is not there any more: then before its mouth, or on the ground over it.
+  if (isUnder(at.x) && (!zone.underland?.caveAt(at.x, at.z) || zone.collision.rock?.(at.x, at.z))) {
+    const x = trueX(at.x), m = zone.underland?.mouths.filter((q) => q.from === 0).sort((a, b) => Math.hypot(a.x - x, a.z - at.z) - Math.hypot(b.x - x, b.z - at.z))[0];
+    if (m && Math.hypot(m.x - x, m.z - at.z) < SAME_CAVE_M) return { x: m.x - Math.sin(m.yaw) * 4, z: m.z - Math.cos(m.yaw) * 4, yaw: m.yaw + Math.PI };
+    return zone.underland ? savedSpot(zone, { ...at, x }) : null;
+  }
   const free = resolveCollisions(zone.collision, at.x, at.z, 0.5);
   const x = free.x, z = free.z;
   if (Math.hypot(x - at.x, z - at.z) > MAX_NUDGE) return null;

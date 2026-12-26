@@ -183,7 +183,7 @@ describe('a building goes up where I stand', () => {
     const live = createNodeCollision();
     const spot = house();
     const p = new Prediction(live.world, spot.x + 0.4, spot.z + 0.3, 0);
-    const pose: PredictedPose = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, speed: 0, grounded: true };
+    const pose: PredictedPose = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, speed: 0, grounded: true, sheet: 0 };
     for (let i = 0; i < 6; i++) p.step(0, 0, 0, false);
     p.sample(1, 1 / 60, pose);
     const fromX = pose.x, fromZ = pose.z;
@@ -213,7 +213,7 @@ describe('a building goes up where I stand', () => {
   it('eases even when the server chose another side, but a real teleport stays a teleport', () => {
     const live = createNodeCollision();
     const p = new Prediction(live.world, 0, 214, 0);
-    const pose: PredictedPose = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, speed: 0, grounded: true };
+    const pose: PredictedPose = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, speed: 0, grounded: true, sheet: 0 };
     for (let i = 0; i < 6; i++) p.step(0, 0, 0, false);
     p.collisionChanged();
     p.reconcile(moveOf(p, 6, -5, 214, live.world));

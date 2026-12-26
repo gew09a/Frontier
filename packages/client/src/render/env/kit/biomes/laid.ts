@@ -4,7 +4,7 @@ import { join, part, type Poly, type Prop } from './shapes.ts';
 import type { DressKind, Level, WildEntry } from './types.ts';
 
 /** Stones of three kinds of country: grey, red, black. `seed % 3` says which. */
-const TONES = [['#8b877d', '#6d6a63'], ['#b07452', '#8a5038'], ['#4d484b', '#2e2a2d']] as const;
+const TONES = [['#8b877d', '#6d6a63'], ['#9b7058', '#74483a'], ['#4d484b', '#2e2a2d']] as const;
 /** A piece of dry wall under the edge of a road, where the hill falls away: laid without mortar, leaning into the slope, its top a hand over the ground, its face towards +z. */
 function drystone(v: number, l: Level, /** From its foot to the ground at its top. */ deep = 1.24): Prop {
   const r = mulberry32(12_400 + v + Math.round(deep * 100)), [light, dark] = TONES[v % 3]!, out: Poly[] = [], rows = l === 2 ? 1 : Math.round((deep + 0.36) * (l ? 1.2 : 2.6)), long = 2.7;

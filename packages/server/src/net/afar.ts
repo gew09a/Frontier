@@ -1,6 +1,7 @@
-import { AFAR_BIG_M, AFAR_EVERY_TICKS, AFAR_M, AFAR_RARE_M, AFAR_SLACK_M, AFAR_SMALL_M } from '@frontier/shared';
+import { AFAR_BIG_M, AFAR_EVERY_TICKS, AFAR_M, AFAR_RARE_M, AFAR_SLACK_M, AFAR_SMALL_M, isUnder, trueDx } from '@frontier/shared';
 import type { Entity, PlayerEntity } from '../sim/entities.ts';
 import type { Zone } from '../sim/zone.ts';
+import { acrossFrom } from '../sim/combat/rules.ts';
 import { isThereFor } from '../world/vale/tales.ts';
 
 /**
@@ -44,11 +45,17 @@ export function sightOf(e: Entity): number {
   return e.kind !== 'object' ? AFAR_M : e.role === 'waystone' ? AFAR_BIG_M : AFAR_SMALL_M;
 }
 
+/** So far into a cave one can still look out of it. Who is out there far away is told already here, or a whole country would turn up in the step over the line. */
+const LOOKS_OUT_M = 22;
+/** How far away on the map the land lies that somebody in a mouth looks out on. 0: he does not. */
+const outFrom = (zone: Zone, me: PlayerEntity): number => (zone.underland && isUnder(me.move.x) ? acrossFrom(me.move.x, me.move.z, LOOKS_OUT_M) : 0);
+
 /** `fresh`: not known yet. Whoever is known already stays a little longer. */
 export function inSightAfar(zone: Zone, me: PlayerEntity, e: Entity, fresh: boolean): boolean {
   // Between walls there is no far away, and nobody is told who waits behind them.
   if (zone.dungeon || e === me) return false;
-  const r = sightOf(e) + (fresh ? 0 : AFAR_SLACK_M), dx = e.move.x - me.move.x, dz = e.move.z - me.move.z;
+  const r = sightOf(e) + (fresh ? 0 : AFAR_SLACK_M), dx = trueDx(me.move.x, e.move.x), dz = e.move.z - me.move.z;
+  if (isUnder(me.move.x) !== isUnder(e.move.x) && (isUnder(e.move.x) || outFrom(zone, me) === 0)) return false;
   return dx * dx + dz * dz <= r * r && !isHidden(me, e);
 }
 /** Somebody who is only there for others, or lies in the ground until one steps on him. */
@@ -67,14 +74,15 @@ export function newsFromAfar(view: AfarView, near: ReadonlyMap<number, unknown>,
   if (!mine || zone.dungeon) return keep ? `{"keep":[${keep.slice(1)}]}` : null;
   const round = Math.floor((tick + me.id) / AFAR_EVERY_TICKS), rare2 = AFAR_RARE_M ** 2, { x: mx, z: mz } = me.move, reach = AFAR_BIG_M + AFAR_SLACK_M;
   let enter = '', at = '', rare = '', upd = '', leave = '', met = 0;
-  for (const e of zone.life && zone.entities.size > CROWD ? zone.grid.query(mx, mz, reach, around) : zone.roster ??= [...zone.entities.values()]) {
+  const out = outFrom(zone, me), many = zone.life && zone.entities.size > CROWD;
+  for (const off of many && out !== 0 ? [0, out] : [0]) for (const e of many ? zone.grid.query(mx + off, mz, reach, around) : zone.roster ??= [...zone.entities.values()]) {
     if (near.has(e.id)) continue;
     const known = view.get(e.id);
     if (!inSightAfar(zone, me, e, !known)) continue;
     met++;
     if (!known) { view.set(e.id, { at: tick, seen: tick }); enter += `,${wholeOf(e)}`; continue; }
     known.seen = tick;
-    const { news } = e, dx = e.move.x - mx, dz = e.move.z - mz, seldom = dx * dx + dz * dz > rare2;
+    const { news } = e, dx = trueDx(mx, e.move.x), dz = e.move.z - mz, seldom = dx * dx + dz * dz > rare2;
     if (seldom && (round + e.id) % 2 !== 0) continue;
     if (news.moved > known.at) { if (seldom) rare += `,${poseOf(e)}`; else at += `,${poseOf(e)}`; }
     if (news.looks > known.at) upd += `,${looksOf(e)}`;

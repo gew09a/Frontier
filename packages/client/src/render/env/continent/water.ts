@@ -176,6 +176,8 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
       float aa = clamp( fwidth( lip ), 0.05, 1.5 ), torn = wNoise( p * 0.9 + uTime * 0.05 ) * 0.6 + wNoise( p * 2.7 - uTime * 0.07 ) * 0.4, lap = 0.5 + 0.5 * sin( uTime * 0.7 + wNoise( p * 0.07 ) * 9.0 ), much = sea ? 1.0 : 0.36;
       float brim = ( 0.45 + 0.8 * lap ) * much, line = lip + ( torn - 0.5 ) * 1.7 * much, next = brim + ( 1.7 + 1.5 * ( 1.0 - lap ) ) * much;
       float lace = max( 1.0 - smoothstep( brim - aa, brim + aa, line ), ( 1.0 - smoothstep( 0.0, aa + 0.05, abs( line - next ) - 0.16 * much ) ) * smoothstep( 0.40, 0.50, torn ) * ( 0.35 + 0.45 * lap ) );
+      // Along a shore it comes in torn: long stretches with nothing but wet sand between them.
+      if ( sea ) lace *= smoothstep( 0.40, 0.56, wNoise( p * 0.13 + vec2( 0.0, uTime * 0.03 ) ) * 0.55 + wNoise( p * 0.47 - uTime * 0.05 ) * 0.45 );
       // Beside a brook it stands only where the water hurries, and there not everywhere: a white line on both sides would be a drawing of a brook.
       if ( ! sea ) lace *= clamp( smoothstep( 1.1, 3.0, speed ) + vRun.z, speed > 0.1 ? 0.0 : 0.5, 1.0 ) * smoothstep( 0.46, 0.60, wNoise( p * 0.31 + 3.0 ) + 0.25 * vRun.z );
       foam = max( foam * ( sea ? 0.8 : 1.0 ), lace * ( 1.0 - smoothstep( 90.0, 240.0, dist ) ) * ( 1.0 - fall ) );

@@ -100,34 +100,55 @@ export function footCell(land: Ground & Pick<Land, 'sampleGrid' | 'water'>, cx: 
 }
 
 // ── Beside roads ──
-const laid = new WeakMap<readonly RoadLine[], Map<number, number[]>>();
-function stretchesBy(roads: readonly RoadLine[]): Map<number, number[]> {
-  let cells = laid.get(roads); if (cells) return cells;
-  cells = new Map();
-  for (const [q, r] of roads.entries()) for (let i = 0; i + 1 < r.points.length; i++) { const a = r.points[i]!, seen = new Set<number>(); for (const p of [-9, 9]) for (const o of [-9, 9]) { const key = keyOf(Math.floor((a.x + p) / CELL_M), Math.floor((a.z + o) / CELL_M)); if (seen.has(key)) continue; seen.add(key); const l = cells.get(key); if (l) l.push(q * 65536 + i); else cells.set(key, [q * 65536 + i]); } }
-  laid.set(roads, cells);
-  return cells;
-}
 /** Metres of one piece of wall, and how far beside the road the hill has to begin to fall for it to be the road's own. */
 const PIECE = 2.6, SHELF = 5;
-/** How far it goes down within a few paces of the brink. */
-const down = (at: (d: number) => [number, number], e: number, land: Ground): number => { const [x, z] = at(e), [u, v] = at(e + 3.6); return land.height(x, z) - land.height(u, v); };
-/** Where the hill falls away beside a road it is held up by a wall without mortar; where it only leans, by a few stones. Along the rest lies what wheels have thrown aside. */
+interface Way { half: number; n: number; x: Float32Array; z: Float32Array; dx: Float32Array; dz: Float32Array; /** What the hill does beside piece k: how steeply it falls, where it begins to, how far down it goes. */ brink: Map<number, readonly [falls: number, e: number, deep: number]> }
+const laid = new WeakMap<readonly RoadLine[], { ways: Way[]; cells: Map<number, number[]> }>();
+/** Every road cut into pieces as long as one of wall, and which of them lie in which cell. */
+function piecesBy(roads: readonly RoadLine[]): { ways: Way[]; cells: Map<number, number[]> } {
+  let k = laid.get(roads); if (k) return k;
+  const cells = new Map<number, number[]>(), ways = roads.map((r, q): Way => {
+    const x: number[] = [], z: number[] = [], dx: number[] = [], dz: number[] = []; let at = PIECE / 2;
+    for (let i = 0; i + 1 < r.points.length; i++) { const a = r.points[i]!, b = r.points[i + 1]!, l = Math.hypot(b.x - a.x, b.z - a.z); for (; at < l; at += PIECE) { x.push(a.x + ((b.x - a.x) * at) / l); z.push(a.z + ((b.z - a.z) * at) / l); dx.push((b.x - a.x) / l); dz.push((b.z - a.z) / l); } at -= l; }
+    x.forEach((u, i) => { const seen = new Set<number>(); for (const o of [-9, 9]) for (const p of [-9, 9]) { const key = keyOf(Math.floor((u + o) / CELL_M), Math.floor((z[i]! + p) / CELL_M)); if (seen.has(key)) continue; seen.add(key); const l = cells.get(key); if (l) l.push(q * 65536 + i); else cells.set(key, [q * 65536 + i]); } });
+    return { half: r.half, n: x.length, x: Float32Array.from(x), z: Float32Array.from(z), dx: Float32Array.from(dx), dz: Float32Array.from(dz), brink: new Map() };
+  });
+  laid.set(roads, (k = { ways, cells }));
+  return k;
+}
+const beside = (w: Way, k: number, s: number, d: number): [number, number] => [w.x[k]! - w.dz[k]! * s * d, w.z[k]! + w.dx[k]! * s * d];
+function brinkOf(land: Ground, w: Way, k: number, s: number): readonly [number, number, number] {
+  const key = k * 2 + (s > 0 ? 1 : 0), had = w.brink.get(key); if (had) return had;
+  let falls = 0, e = w.half + 0.75, y = land.height(...beside(w, k, s, w.half + 0.6));
+  for (let d = w.half + 0.6; d < w.half + SHELF; d += 1.3) { const below = land.height(...beside(w, k, s, d + 1.3)), slope = (y - below) / 1.3; if (slope > falls) { falls = slope; e = d + 0.1; if (slope > 0.62) break; } y = below; }
+  const out = [falls, e, falls > 0.5 ? land.height(...beside(w, k, s, e)) - land.height(...beside(w, k, s, e + 3.6)) : 0] as const; w.brink.set(key, out);
+  return out;
+}
+/** Does a wall stand here? Asked of seven pieces in a row: it runs through where the hill leans back for a pace or two, and nowhere is there a piece by itself. */
+function walled(land: Ground, w: Way, k: number, s: number): boolean {
+  if (k < 0 || k >= w.n) return false;
+  let steep = 0; for (let i = k - 3; i <= k + 3; i++) if (i >= 0 && i < w.n && brinkOf(land, w, i, s)[0] > 0.58) steep++;
+  return steep >= 4;
+}
+/** Where the hill falls away beside a road it is held up by a wall without mortar, from where it begins to fall to where it has done; where it only leans, by a few stones. Along the rest lies what wheels have thrown aside. */
 export function roadsideCell(land: Ground & Pick<Land, 'roads' | 'water' | 'sites'>, cx: number, cz: number): DressProp[] {
-  const out: DressProp[] = [], spans = land.sites.filter((s) => s.kind === 'bridge' && Math.abs(s.x - (cx + 0.5) * CELL_M) < 90 && Math.abs(s.z - (cz + 0.5) * CELL_M) < 90);
-  for (const code of stretchesBy(land.roads).get(keyOf(cx, cz)) ?? []) {
-    const q = code >> 16, i = code & 65535, r = land.roads[q]!, a = r.points[i]!, b = r.points[i + 1]!, len = Math.hypot(b.x - a.x, b.z - a.z) || 1, dx = (b.x - a.x) / len, dz = (b.z - a.z) / len, n = Math.max(1, Math.round(len / PIECE));
-    for (let k = 0; k < n; k++) for (const s of [-1, 1]) {
-      const m = ((k + 0.5) / n) * len, dice = (c: number): number => roll(q * 977 + i * 4 + k, s + 5, 190 + c), at = (d: number): [number, number] => [a.x + dx * m - dz * s * d, a.z + dz * m + dx * s * d], [x0, z0] = at(r.half + 0.6);
-      if (Math.floor(x0 / CELL_M) !== cx || Math.floor(z0 / CELL_M) !== cz) continue;
-      // The brink: where beside the road the ground begins to go down.
-      let falls = 0, e = r.half + 0.75; for (let d = r.half + 0.6, y = land.height(x0, z0); d < r.half + SHELF; d += 1.3) { const [u, v] = at(d + 1.3), below = land.height(u, v), slope = (y - below) / 1.3; if (slope > falls) { falls = slope; e = d + 0.1; if (slope > 0.62) break; } y = below; }
-      const [x, z] = at(e), biome = land.biome(x, z), along = Math.atan2(-dz, dx) + (s > 0 ? 0 : Math.PI); if (land.road(x, z) < 0.3 || spans.some((b) => (b.x - x) ** 2 + (b.z - z) ** 2 < (b.r + 7) ** 2)) continue;
-      // Not all of it still stands. And nobody has walled up a cliff: there the rock itself holds the road, and along the brink runs a low wall, where it has not gone down with the edge.
-      const deep = falls > 0.62 ? down(at, e, land) : 0;
-      if (falls > 0.62 && Math.sin(i * 0.37 + q * 2.1 + s) > (deep > 4.6 ? -0.2 : -0.75) && dice(0) < 0.93) { if (!land.water(x, z)) out.push({ kind: deep > 1.7 && deep < 4.6 ? 'highwall' : 'drystone', x, z, yaw: along + (dice(1) - 0.5) * 0.08, s: (len / n / PIECE) * (1 + dice(2) * 0.08), seed: (DARK.has(biome) ? 2 : RED.has(biome) || redLand(x, z) ? 1 : 0) + (dice(3) < 0.5 ? 3 : 0) }); continue; }
+  const out: DressProp[] = [], { ways, cells } = piecesBy(land.roads), mine = cells.get(keyOf(cx, cz)); if (!mine) return out;
+  const spans = land.sites.filter((s) => s.kind === 'bridge' && Math.abs(s.x - (cx + 0.5) * CELL_M) < 90 && Math.abs(s.z - (cz + 0.5) * CELL_M) < 90);
+  for (const code of mine) {
+    const q = code >> 16, k = code & 65535, w = ways[q]!; if (Math.floor(w.x[k]! / CELL_M) !== cx || Math.floor(w.z[k]! / CELL_M) !== cz) continue;
+    for (const s of [-1, 1]) {
+      const dice = (c: number): number => roll(q * 977 + k, s + 5, 190 + c), [falls, e, deep] = brinkOf(land, w, k, s), wall = walled(land, w, k, s);
+      // In line with its neighbours, or every piece would look for a brink of its own.
+      const line = wall ? (brinkOf(land, w, Math.max(0, k - 1), s)[1] + 2 * e + brinkOf(land, w, Math.min(w.n - 1, k + 1), s)[1]) / 4 : e, [x, z] = beside(w, k, s, line), biome = land.biome(x, z), along = Math.atan2(-w.dz[k]!, w.dx[k]!) + (s > 0 ? 0 : Math.PI);
+      if (land.road(x, z) < 0.3 || land.water(x, z) || spans.some((b) => (b.x - x) ** 2 + (b.z - z) ** 2 < (b.r + 7) ** 2)) continue;
+      if (wall) {
+        // Where it begins and ends it is lower and turns into the slope.
+        const first = !walled(land, w, k - 1, s), last = !walled(land, w, k + 1, s), end = first || last; if (first && last) continue;
+        out.push({ kind: !end && deep > 1.7 && deep < 4.6 ? 'highwall' : 'drystone', x, z, yaw: along + (end ? (last === s > 0 ? -0.32 : 0.32) : (dice(1) - 0.5) * 0.07), s: end ? 0.72 : 1.04 + dice(2) * 0.05, seed: (DARK.has(biome) ? 2 : RED.has(biome) || redLand(x, z) ? 1 : 0) + (dice(3) < 0.5 ? 3 : 0) });
+        continue;
+      }
       if (dice(4) > (falls > 0.3 ? 0.42 : 0.07)) continue;
-      const off = dice(5) * 0.8; out.push({ kind: stoneOf(biome, dice(6), redLand(x, z)), x: x - dz * s * off, z: z + dx * s * off, yaw: dice(7) * 6.283, s: (falls > 0.3 ? 0.55 : 0.3) + 0.45 * dice(8), seed: Math.floor(dice(9) * 1e9) });
+      const off = dice(5) * 0.8, [u, v] = beside(w, k, s, e + off); out.push({ kind: stoneOf(biome, dice(6), redLand(u, v)), x: u, z: v, yaw: dice(7) * 6.283, s: (falls > 0.3 ? 0.55 : 0.3) + 0.45 * dice(8), seed: Math.floor(dice(9) * 1e9) });
     }
   }
   return out;

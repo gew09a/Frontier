@@ -59,7 +59,7 @@ export function region(draft: RegionDraft): RegionContent {
   const { id } = draft;
   // A name the region has itself means that one; any other must exist elsewhere, and check.ts says so if it does not.
   const own = (book: Readonly<Record<string, unknown>> | undefined) => (name: string): string => (book && Object.hasOwn(book, name) ? realmId(id, name) : name);
-  const foe = own(draft.enemies) as (n: string) => EnemyId, who = own(draft.people) as (n: string) => PersonId, thing = own(draft.things) as (n: string) => ThingId, ability = own(draft.abilities), good = own(draft.goods), vendor = own(draft.vendors) as (n: string) => VendorId;
+  const foe = own({ ...draft.enemies, ...draft.below?.enemies }) as (n: string) => EnemyId, who = own({ ...draft.people, ...draft.below?.people }) as (n: string) => PersonId, thing = own({ ...draft.things, ...draft.below?.things }) as (n: string) => ThingId, ability = own(draft.abilities), good = own(draft.goods), vendor = own(draft.vendors) as (n: string) => VendorId;
   const place = (n: string): PlaceId => realmId(id, n);
   const goods = (o: Readonly<Record<string, number>> | undefined) => o && Object.fromEntries(Object.entries(o).map(([g, n]) => [good(g), n]));
   const pack = (p: PackDraft): Pack => ({ ...p, who: p.who.map(foe), share: p.share ?? 1 });
@@ -114,12 +114,12 @@ export function region(draft: RegionDraft): RegionContent {
   const afterwards = (d: PersonDraft): PersonDef['after'] => map(d.after, (lines, t) => ({ tale: realmTaleId(id, t), lines }));
   return {
     id, def: REGIONS[id], draft, places: table(places),
-    people: table(map(draft.people, (d, n): PersonRow => ({
+    people: table(map({ ...draft.people, ...draft.below?.people }, (d, n): PersonRow => ({
       id: realmId(id, n) as PersonId, name: d.name, title: d.title, look: d.look, area: realmId(id, d.at), lines: d.lines, ...(d.vendor ? { vendor: vendor(d.vendor) } : HORSE_DEALERS.has(realmId(id, n)) ? { vendor: 'stables' as const } : {}), ...(d.trainer ? { trainer: d.trainer } : {}),
       ...(d.inn ? { inn: true } : {}), ...(d.stable ? { stable: true } : {}), ...(d.board ? { board: true } : {}), ...(d.after ? { after: afterwards(d) } : {}), draft: d,
     }))),
-    things: table(map(draft.things, (d, n) => ({ id: realmId(id, n) as ThingId, name: d.name, verb: d.verb, doing: d.doing, ms: d.ms ?? 1600, backMs: (d.back ?? 25) * 1000, look: d.look, draft: d }))),
-    enemies: table(map(draft.enemies, (d, n) => enemyFrom(id, n, { ...d, abilities: d.abilities.map(ability), carries: own(draft.spoils)(d.carries) }))),
+    things: table(map({ ...draft.things, ...draft.below?.things }, (d, n) => ({ id: realmId(id, n) as ThingId, name: d.name, verb: d.verb, doing: d.doing, ms: d.ms ?? 1600, backMs: (d.back ?? 25) * 1000, look: d.look, draft: d }))),
+    enemies: table(map({ ...draft.enemies, ...draft.below?.enemies }, (d, n) => enemyFrom(id, n, { ...d, abilities: d.abilities.map(ability), carries: own(draft.spoils)(d.carries) }))),
     // Whoever can call for help does so against two and more. Somebody alone has them, and that is enough.
     abilities: table(map(draft.abilities, (a, n): EnemyAbilityDef => ({ ...a, ai: a.effects.some((e) => e.t === 'summon') ? { minFoes: 2, ...a.ai } : a.ai, id: realmId(id, n), desc: '' }))),
     goods: table(map(draft.goods, (g, n): GoodDef => ({ price: 0, minLevel: 1, ...g, id: realmId(id, n) }))),

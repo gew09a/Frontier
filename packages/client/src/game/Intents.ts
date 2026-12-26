@@ -1,3 +1,4 @@
+import { onSheet } from '@frontier/shared';
 import { nodeById } from '@frontier/shared/crafts';
 import {
   DIVING, DUNGEONS, FINDS, GOODS, HORSES, RIDE, STEEDS, THINGS, WORLD_ABILITIES, apart, arrivalMs, chargeAt, goodOf, isSteed, lineOfSightBlocked,
@@ -79,7 +80,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     if (distanceTo(t) > def.range) return 'range';
     const world = d.world();
     const deep = me.mode === DIVING || t.mode === DIVING;
-    return world && lineOfSightBlocked(world, me.x, me.z, t.x, t.z, deep ? me.y : undefined, deep ? t.y : undefined) ? 'los' : null;
+    return world && lineOfSightBlocked(world, onSheet(me.x, me.sheet), me.z, onSheet(t.x, t.sheet), t.z, deep ? me.y : undefined, deep ? t.y : undefined) ? 'los' : null;
   };
 
   /** The horse this character rode last: the key asks for that one again. */
@@ -110,7 +111,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
         if (e.t !== 'dash') continue;
         if (e.dir === 'target') {
           const t = target === null ? undefined : state.entities.get(target);
-          if (t && state.me) { const c = chargeAt(prediction.state, t, state.me.radius + t.radius, e); prediction.dash(req, { ...c, hop: e.hop }); }
+          if (t && state.me) { const c = chargeAt(prediction.state, { x: onSheet(t.x, t.sheet), y: t.y, z: t.z, mode: t.mode }, state.me.radius + t.radius, e); prediction.dash(req, { ...c, hop: e.hop }); }
           continue;
         }
         // The heading of the newest command: the only one both sides are sure to agree on.

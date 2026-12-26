@@ -1,6 +1,6 @@
 import { mulberry32 } from '@frontier/shared';
 import { PAL } from '../../materials/palette.ts';
-import { block, cloth, dome, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
+import { block, cloth, dome, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
 import type { AnimSet } from '../animator.ts';
 import type { CharacterDefinition } from '../body.ts';
 import { clip, type Key } from '../clip.ts';
@@ -223,6 +223,18 @@ export const dampBracken: CharacterDefinition = {
     b.part('sack', join(...rows), { c: (f) => (f.ny > 0.3 ? '#6f8a45' : '#4c6534'), v: 0.16, top: 0.2 });
     b.part('sack', join(...low), { c: '#8a7a3e', v: 0.14 });
     b.part('root', stones([[0.3, 0.2, 0.05], [-0.24, 0.26, 0.06], [0.04, -0.32, 0.055]], 63), { c: '#6b6964', v: 0.1 });
+  },
+};
+/** Two leaves out of a notebook, written on both sides, and the flint somebody has laid on them. */
+export const looseLeaf: CharacterDefinition = {
+  ...still([bone('leaves', [0, 0, 0], { k: 'gone', after: 0, secs: 0.2 })]), height: 0.3, radius: 0.45,
+  build(b) {
+    // A sheet that has been damp: it lies on its middle and has lifted its corners.
+    const sheet = (w: number, l: number, y: number, a: number, lift: number): Poly => xf(warp(block(w, 0.008, l, { n: 5 }), (x, yy, z) => [x, yy + y + lift * (x / w * 2) ** 2 * Math.abs(z / l * 2) + lift * 0.4 * Math.sin(z * 9 + x * 5), z]), { r: [0, a, 0] });
+    b.part('leaves', join(sheet(0.34, 0.46, 0.03, 0.5, 0.10), xf(sheet(0.33, 0.45, 0.045, -0.35, 0.13), { p: [0.2, 0, 0.09] })), { c: (f) => (f.ny > 0.2 ? '#a89a74' : '#7f734f'), v: 0.05 });
+    // Lines of a small, careful hand.
+    b.part('leaves', join(...[-0.14, -0.08, -0.02, 0.04, 0.1].map((z, i) => xf(block(0.22 - (i % 2) * 0.05, 0.004, 0.011), { p: [0.2 + z * -0.34, 0.066, 0.09 + z * 0.94], r: [0, -0.35, 0] }))), { c: '#4b4236', v: 0.05 });
+    b.part('root', xf(rock(mulberry32(77), 0.095, { detail: 1, cuts: 7, rough: 0.05, squash: [1.3, 0.75, 1] }), { p: [0.03, 0.075, -0.02], r: [0, 0.6, 0] }), { c: (f) => (f.g % 4 === 0 ? '#b9b3a4' : '#33343a'), v: 0.08, top: 0.2 });
   },
 };
 /** A coat on the ground, and a hat where a hat would be. What is laid on him stays on him. */

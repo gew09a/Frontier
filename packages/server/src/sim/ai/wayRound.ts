@@ -1,3 +1,4 @@
+import { isUnder } from '@frontier/shared';
 import type { EnemyEntity, PlayerEntity } from '../entities.ts';
 import { inTown } from '../safe.ts';
 import { girth, type Zone } from '../zone.ts';
@@ -69,7 +70,8 @@ export function wayRound(zone: Zone, at: Spot, to: Spot, r: number, reach: numbe
 
 /** Where to walk next to get at somebody it cannot get at straight, or null: as the crow flies. */
 export function roundabout(zone: Zone, e: EnemyEntity, foe: PlayerEntity): Spot | null {
-  if (zone.dungeon || inTown(zone, foe.move.x, foe.move.z)) return null;
+  // In a cave there is a sheet of ways (caveWay.ts).
+  if (zone.dungeon || isUnder(e.move.x) || isUnder(foe.move.x) || inTown(zone, foe.move.x, foe.move.z)) return null;
   const d = Math.hypot(foe.move.x - e.move.x, foe.move.z - e.move.z);
   let t = thoughts.get(e);
   // A new hunt, or the prey is somewhere else by now.
