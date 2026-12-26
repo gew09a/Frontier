@@ -1,13 +1,1 @@
-c-amberveldt 8034 -> 8247 x 1.027
-c-elderwood 15007 -> 15487 x 1.032
-x-gloamwood 10353 -> 11231 x 1.085
-node:internal/modules/run_main:123
-    triggerUncaughtException(
-    ^
-
-page.evaluate: Target page, context or browser has been closed
-    at /tmp/w-logs/weave/perf.mjs:9:123 {
-  log: []
-}
-
-Node.js v22.23.5
+x-stormcrown {"calls":303,"triangles":1222635,"programs":29,"geometries":405,"x":403,"y":111,"z":-85,"fetchMs":396,"crea
