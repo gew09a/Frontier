@@ -71,14 +71,14 @@ export function createFriendsWindow(ui: Ui, chat: Chat): Part {
     button(acts, '…', () => { more = more === key ? null : key; stale = true; }, 'btn--plain friends__more');
     if (more === key) fill(div('friends__rest', row));
   };
-  const row = (p: Pick<WireKnown, 'name' | 'classId' | 'level'>, where: string, cls = ''): { el: HTMLElement; acts: HTMLElement } => {
+  const row = (p: Pick<WireKnown, 'name' | 'classId' | 'level'>, where: string, cls = '', brief = false): { el: HTMLElement; acts: HTMLElement } => {
     const el = div(`friend ${cls}`, list);
     el.dataset.name = p.name;
     div(`friend__art ${iconClass('cl', p.classId)}`, el);
     const text = div('friend__text', el), top = div('friend__top', text);
     div('friend__name', top, p.name);
-    div('friend__what', top, whatOf(p));
-    div('friend__at', text, where);
+    if (!brief) div('friend__what', top, whatOf(p));
+    div('friend__at', text, brief ? `${whatOf(p)}, ${where}` : where);
     return { el, acts: div('friend__acts', el) };
   };
   const head = (text: string): HTMLElement => div('friends__h', list, text);
@@ -114,7 +114,7 @@ export function createFriendsWindow(ui: Ui, chat: Chat): Part {
     }
   };
   const personRow = (p: WirePerson): void => {
-    const { el, acts } = row(p, p.at, p.is === 'blocked' ? 'is-off' : 'is-on');
+    const { el, acts } = row(p, p.at, p.is === 'blocked' ? 'is-off' : '', true);
     if (p.is === 'blocked') { div('friend__is', acts, 'Blocked'); return; }
     if (p.is === 'friend' || p.is === 'asked') div('friend__is', acts, p.is === 'friend' ? 'Friend' : 'Asked');
     else if (state.friends?.kept) button(acts, p.is === 'asks' ? 'Accept' : 'Befriend', () => act({ k: 'ask', name: p.name }), '');

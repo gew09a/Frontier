@@ -1,5 +1,5 @@
 /* Friends, and who else is playing. Beside the column of buttons, so that the chat stays free: that is where one whispers. */
-.win--friends { right: 74px; top: 66px; width: 456px; max-height: calc(100% - 256px); display: flex; flex-direction: column; }
+.win--friends { right: 74px; top: 66px; width: 516px; max-height: calc(100% - 256px); display: flex; flex-direction: column; }
 .hud__windows[data-open~=bag] .win--friends { right: 460px; }
 .win--friends .win__body { flex: 1; min-height: 0; display: flex; }
 .friends { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
@@ -10,6 +10,7 @@
 .hud .friends__ask .field:focus-visible { outline: 2.5px solid var(--brass-mid); outline-offset: 0; }
 .friends__said { flex: none; min-height: 23px; padding: 3px 1px 0; font-size: 13.5px; line-height: 1.35; color: var(--ink-good); }
 .friends__said.is-bad { color: var(--ink-bad); }
+.friends__ask[hidden] + .friends__said:empty { min-height: 0; padding: 0; }
 .friends__list { flex: 1; min-height: 190px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: var(--parch-lo) transparent; }
 .friends__h { margin: 9px 0 3px; padding-bottom: 2px; font: 700 15px/1.25 var(--serif); border-bottom: 2px solid var(--parch-lo); }
 .friends__h:first-child { margin-top: 0; }
