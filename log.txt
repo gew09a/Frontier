@@ -1,17 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 77759ms
-   ✓ settlements on the real land (6)
-     ✓ there are some forty places the land suggests, and every one has room for a town 8940ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 44206ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 4989ms
-     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 16656ms
-     ✓ is worked out in pieces that no tick feels 1134ms
-     ✓ is the same every time, on both sides 1141ms
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6495ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1418ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 1212ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1546ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  00:32:21
-   Duration  81.23s (tests 96%, transform 3%, import 1%)
+      Tests  7 passed (7)
+   Start at  00:33:35
+   Duration  11.17s (tests 59%, transform 35%, import 7%)
 
