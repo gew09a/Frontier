@@ -157,6 +157,7 @@ Type these into the chat (Enter). They work with `npm run dev` and `npm run sand
 | Command | What it does |
 |---|---|
 | `/ready 20` | Somebody who has played up to level 20: abilities, talents, gear, money, in a country for it. Any level to 50. `/ready 20 stormblood` picks the talent tree |
+| `/craft 5` | Hand 5 as smith and leatherworker, and 60 of every material in the stores, to try the anvil and the bench at once |
 | `/xp 5` | Five times the experience until you leave |
 | `/fly`, or F9 | On the wyvern. W goes where you look, Space up, X down, Shift faster. Again: off |
 | `/goto cinderlands` | Any country or place: `hollowdown`, `dawnhold`, `sunscar`, `briarvale_gate`... |
