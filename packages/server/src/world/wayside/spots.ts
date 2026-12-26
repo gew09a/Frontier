@@ -1,4 +1,4 @@
-import { AOI_ENTER, AREAS, ENEMIES, OUT_OF_SIGHT_M, VALE_ROADS, contRoads, lakeAt, regionAt, regionOf, PLACES, placeAt, planOf, lineOfSightBlocked, valeRoadDistance, valeSlope, contSlope, type WaysideDef, type WaysideLand } from '@frontier/shared';
+import { getsUp, AOI_ENTER, AREAS, ENEMIES, OUT_OF_SIGHT_M, VALE_ROADS, contRoads, lakeAt, regionAt, regionOf, PLACES, placeAt, planOf, lineOfSightBlocked, valeRoadDistance, valeSlope, contSlope, type WaysideDef, type WaysideLand } from '@frontier/shared';
 import { isClear } from '../../sim/ai/steering.ts';
 import { isAloft, type Entity, type PlayerEntity } from '../../sim/entities.ts';
 import type { Zone } from '../../sim/zone.ts';
@@ -83,7 +83,8 @@ export function openWay(zone: Zone, ax: number, az: number, bx: number, bz: numb
     if (!isClear(zone.collision, x, z, 0.7) || (zone.collision.water?.(x, z)?.depth ?? 0) > 0.3 || Math.abs(y - was) > 1.1) return false;
     was = y;
   }
-  return true;
+  // Nor a wall, up or down, and with something to spare: it is walked beside the line as often as on it.
+  return getsUp(zone.scramble, ax, az, bx, bz, 0.85) && getsUp(zone.scramble, bx, bz, ax, az, 0.85);
 }
 
 /** Behind a house, a hill, or the edge of sight. */
