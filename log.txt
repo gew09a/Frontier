@@ -1,3 +1,86 @@
-warrior: level 28 after 30 min, 0 deaths, 34 kills, 5 quests, 41780 coins; xp discovery 3950, kill 12246, quest 21100
-warrior: level 28 after 30 min, 0 deaths, 27 kills, 5 quests, 41373 coins; xp discovery 3950, kill 10329, quest 21100
-warrior: level 28 after 30 min, 0 deaths, 29 kills, 5 quests, 41614 coins; xp discovery 3950, kill 11190, quest 21100
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 19ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 89ms
+ ✓ packages/server/test/quests.test.ts (8 tests) 593ms
+   ✓ taking and handing in (3)
+     ✓ runs a cull from offer to reward 484ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 17044ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 12102ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 4834ms
+ ✓ packages/server/test/dungeon.test.ts (13 tests) 2024ms
+   ✓ strength follows the number of players (1)
+     ✓ at the door, and when somebody leaves, but never in the middle of a fight 360ms
+   ✓ from the porch to the bell (7)
+     ✓ every boss falls, every way opens, and in the end it is over 711ms
+ ✓ packages/client/test/living-world.test.ts (15 tests) 121ms
+ ✓ packages/client/test/closed.test.ts (8 tests) 75897ms
+   ✓ the camera under the open sky (2)
+     ✓ hangs where it hung, in every picture of ten minutes through Briarvale 5012ms
+     ✓ and in Hollowdown 7647ms
+   ✓ the camera where there is rock round one (6)
+     ✓ stays out of the rock and in sight in a crawl, a winding passage and a hall with a gallery 1000ms
+     ✓ and in the mine of Briarvale 687ms
+     ✓ goes into every kind of house and out again without a jump, and hangs there where it hung before 39007ms
+     ✓ and all through the abbey 8474ms
+     ✓ never takes a picture from behind a wall of the abbey: back to it, and turning as fast as a hand can, gates shut or open, at twenty-five pictures a second on a wide screen as well 9715ms
+     ✓ nor from inside the rock of the mine, or of the pit before it 4353ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 1592ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1570ms
+ ✓ packages/server/test/saving.test.ts (8 tests) 4258ms
+   ✓ the sandbox (1)
+     ✓ has no accounts and says so 4186ms
+stdout | packages/client/test/vale-company.test.ts > small animals keep one company > is there along every road of the vale, and changes with the ground
+company: somebody within 45 m at 100 % of 545 places, at most 38, pigeon sparrow deer rabbit jay squirrel crow hen goose gooseGraze frog gull
+
+ ✓ packages/client/test/vale-company.test.ts (6 tests) 839ms
+   ✓ small animals keep one company (4)
+     ✓ is there along every road of the vale, and changes with the ground 771ms
+ ✓ packages/server/test/homes.test.ts (6 tests) 12579ms
+   ✓ houses in the towns of the realm (6)
+     ✓ nearly all of them can be walked into from the street, and out of again 7452ms
+     ✓ whoever has to appear where a house stands appears in the street before it 4116ms
+     ✓ farms and hamlets keep their doors shut, but for those in the middle of a place 305ms
+ ✓ packages/server/test/openAlone.test.ts (19 tests) 10977ms
+   ✓ in the open (19)
+     ✓ hollowdown: whoever attacks stands alone, or in a camp of three and more 748ms
+     ✓ sallowfen: whoever attacks stands alone, or in a camp of three and more 511ms
+     ✓ elderwood: whoever attacks stands alone, or in a camp of three and more 584ms
+     ✓ skerrow: whoever attacks stands alone, or in a camp of three and more 431ms
+     ✓ dawnreach: whoever attacks stands alone, or in a camp of three and more 747ms
+     ✓ highmarch: whoever attacks stands alone, or in a camp of three and more 714ms
+     ✓ amberveldt: whoever attacks stands alone, or in a camp of three and more 750ms
+     ✓ jadewater: whoever attacks stands alone, or in a camp of three and more 652ms
+     ✓ sunscar: whoever attacks stands alone, or in a camp of three and more 605ms
+     ✓ frostmere: whoever attacks stands alone, or in a camp of three and more 550ms
+     ✓ gloamwood: whoever attacks stands alone, or in a camp of three and more 490ms
+     ✓ palewaste: whoever attacks stands alone, or in a camp of three and more 510ms
+     ✓ cinderlands: whoever attacks stands alone, or in a camp of three and more 745ms
+     ✓ stormcrown: whoever attacks stands alone, or in a camp of three and more 504ms
+     ✓ wyrmspine: whoever attacks stands alone, or in a camp of three and more 344ms
+     ✓ riven: whoever attacks stands alone, or in a camp of three and more 414ms
+     ✓ and whoever has woken several at a find has them one at a time, the others stand there and watch 1030ms
+ ✓ packages/client/test/places.test.ts (5 tests) 1211ms
+   ✓ the places of the continent (5)
+     ✓ build near and far, and the far ones cost little 1170ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 9668ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 5106ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1119ms
+     ✓ one gets through on the road 2377ms
+     ✓ a browser, which knows less, lays out the same 427ms
+ ✓ packages/shared/test/weather.test.ts (4 tests) 234ms
+ ✓ packages/client/test/smoke.test.ts (2 tests) 39ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
+ ✓ packages/server/test/windowsNeeds.test.ts (3 tests) 4ms
+ ✓ packages/client/test/flash.test.ts (4 tests) 3ms
+
+ Test Files  19 passed (19)
+      Tests  188 passed (188)
+   Start at  01:40:41
+   Duration  151.34s (tests 92%, import 5%, transform 3%)
+
