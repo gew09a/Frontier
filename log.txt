@@ -1,15 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (12 tests) 62848ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 57723ms
-     ✓ remembers who was killed, also while nobody is there 494ms
-   ✓ getting about (4)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3787ms
+ ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 67454ms
+   ✓ settlements on the real land (6)
+     ✓ there are some forty places the land suggests, and every one has room for a town 7021ms
+     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 37443ms
+     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 4531ms
+     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 15859ms
+     ✓ is worked out in pieces that no tick feels 1028ms
+     ✓ is the same every time, on both sides 968ms
 
  Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  15:43:10
-   Duration  66.66s (tests 94%, transform 5%, import 1%)
+      Tests  6 passed (6)
+   Start at  15:43:09
+   Duration  70.54s (tests 96%, transform 4%, import 1%)
 
