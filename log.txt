@@ -1,24 +1,20 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 51ms
- ✓ packages/shared/test/caves.test.ts (8 tests) 445ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 447ms
-   ✓ out in the world (7)
-     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 328ms
- ✓ packages/client/test/card-pool.test.ts (3 tests) 52ms
- ✓ packages/client/test/nodecollision.test.ts (3 tests) 513ms
-   ✓ collision of the nine-node world (3)
-     ✓ finds exactly what a full rebuild finds, before and after nodes change 479ms
- ✓ packages/client/test/smoke.test.ts (2 tests) 37ms
- ✓ packages/client/test/flash.test.ts (4 tests) 3ms
+ ✓ packages/client/test/ui-vale.test.ts (47 tests) 6561ms
+   ✓ a conversation (13)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 6407ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 15ms
+ ✓ packages/shared/test/crafts.test.ts (16 tests) 324ms
+ ✓ packages/client/test/foundry.test.ts (3 tests) 93ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 4ms
+ ✓ packages/client/test/party.test.ts (4 tests) 16ms
+ ✓ packages/client/test/stall.test.ts (1 test) 405ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 403ms
 
  Test Files  7 passed (7)
-      Tests  39 passed (39)
-   Start at  20:15:38
-   Duration  8.25s (transform 45%, import 35%, tests 20%)
-
-     Import  712 modules were evaluated 1267 times · 2.68s total, 35% of tracked time
-             ~1.17s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
-             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+      Tests  116 passed (116)
+   Start at  20:15:39
+   Duration  14.88s (tests 52%, transform 26%, import 22%)
 
