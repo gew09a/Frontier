@@ -1,82 +1,90 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/vale.test.ts (28 tests) 9769ms
-   ✓ cliffs (1)
-     ✓ nobody shoots from a place enemies cannot reach 8995ms
- ✓ packages/server/test/server.test.ts (15 tests) 46957ms
-   ✓ http (2)
-     ✓ serves health, 404s the rest, and only upgrades /ws 4924ms
-     ✓ serves static files without ever leaving the folder 325ms
-   ✓ timing (1)
-     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4360ms
-   ✓ snapshots (3)
-     ✓ welcomes a player and then sends only what changed 3387ms
-     ✓ shows enemies roaming, outside colliders and away from the player spawn 20381ms
-     ✓ applies interest range with hysteresis and drops players who disconnect 752ms
-   ✓ movement over the wire (3)
-     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4719ms
-     ✓ shows other players running, jumping and stopping 1278ms
-     ✓ bounds a client that sends commands 10x too fast 4324ms
-   ✓ hostile and chatty clients (3)
-     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 536ms
-     ✓ ignores intents before join, answers pings, and refuses a second join 605ms
-     ✓ gives duplicate names a suffix and relays chat with a speech event 430ms
-   ✓ dev commands and stubs (2)
-     ✓ teleports with a zone message and a full resend, and resets the scene 493ms
-     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 438ms
- ✓ packages/server/test/combat.test.ts (14 tests) 142ms
- ✓ packages/client/test/vale-scenery.test.ts (11 tests) 11351ms
-   ✓ the building kit (6)
-     ✓ has a near and a far model for everything that can stand anywhere 4739ms
-     ✓ keeps what stands in Briarvale about as big as what one bumps into 997ms
-   ✓ the land of Briarvale (4)
-     ✓ is drawn exactly where feet stand 486ms
-   ✓ is built in small steps, moves with the player and cleans up after itself 4874ms
- ✓ packages/server/test/land.test.ts (12 tests) 8882ms
-   ✓ the real Aldermark (12)
-     ✓ keeps what every land has to keep 1071ms
-     ✓ is the same land every time 450ms
-     ✓ holds its water: no lake or river stands above the land beside it 987ms
-     ✓ has roads one can walk from end to end 695ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 2507ms
-     ✓ has no pit one falls into and never leaves 2535ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 94ms
- ✓ packages/client/test/localplayer.test.ts (15 tests) 19ms
- ✓ packages/server/test/enemies.test.ts (7 tests) 577ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 507ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 370ms
- ✓ packages/server/test/openRoads.test.ts (5 tests) 59299ms
-   ✓ the roads of the continent (5)
-     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 5425ms
-     ✓ see garrisons only where a hold stands on them 857ms
-     ✓ are crossed by the Host, and not used by it 460ms
-     ✓ are walked from end to end, and nobody goes for the traveller 29521ms
-     ✓ are ridden as well, and nobody goes for the rider 22318ms
- ✓ packages/shared/test/hops.test.ts (1 test) 1791ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 1789ms
- ✓ packages/server/test/wonders.test.ts (10 tests) 2873ms
-   ✓ what each place in hollowdown is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 495ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 486ms
-   ✓ what each place in sallowfen is known for (3)
-     ✓ nobody is walled in: people, chests, finds and foes stand beside it 359ms
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 1013ms
-   ✓ what each place in elderwood is known for (3)
-     ✓ from the way in one comes on foot to where there is something to do, also through the hedges 352ms
- ✓ packages/client/test/arrival.test.ts (4 tests) 6ms
- ✓ packages/server/test/ready.test.ts (5 tests) 5116ms
-   ✓ trying a level out without playing up to it (5)
-     ✓ makes a warrior of 5, 20 and 50 4362ms
- ✓ packages/client/test/stairs.test.ts (4 tests) 11ms
- ✓ packages/client/test/pose-rate.test.ts (3 tests) 15ms
- ✓ packages/client/test/clocksync.test.ts (4 tests) 8ms
- ✓ packages/client/test/flash.test.ts (4 tests) 4ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 17ms
+ ✓ packages/server/test/open.test.ts (52 tests) 31146ms
+   ✓ the open country of hollowdown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 1005ms
+   ✓ the open country of sallowfen (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 398ms
+   ✓ the open country of skerrow (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 431ms
+   ✓ the open country of dawnreach (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 463ms
+   ✓ the open country of highmarch (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 349ms
+   ✓ the open country of amberveldt (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 373ms
+   ✓ the open country of jadewater (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 356ms
+   ✓ the open country of sunscar (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 357ms
+   ✓ the open country of frostmere (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 377ms
+   ✓ the open country of gloamwood (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 364ms
+   ✓ the open country of palewaste (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 386ms
+   ✓ the open country of cinderlands (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 413ms
+   ✓ the open country of stormcrown (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 414ms
+   ✓ the open country of riven (2)
+     ✓ is lived in, by several kinds, and nobody stands where nobody may 401ms
+   ✓ those who start nothing (20)
+     ✓ look on when somebody comes, and fight, alone, when they are hit 1136ms
+     ✓ put nobody into a wall, a rock or a house 2346ms
+     ✓ stand neither on a cart track nor in wait beside it, and one walks it dry and free from one end to the other 2303ms
+     ✓ leave the places of a much weaker neighbour in peace 14706ms
+     ✓ let newcomers into jadewater: nobody strong and nobody in wait along the way in 314ms
+ ✓ packages/client/test/vale-bodies.test.ts (231 tests) 4229ms
+   ✓ everybody in Briarvale has a body of their own (226)
+     ✓ stays inside the triangle budget 1222ms
+ ✓ packages/server/test/robust.test.ts (5 tests) 25336ms
+   ✓ raw connections (2)
+     ✓ an upgrade that is reset right away does not end the process, on any path 6775ms
+     ✓ one address cannot take all places, nor sit on many without joining 11032ms
+   ✓ one broken thing (3)
+     ✓ a player whose state makes the server stumble is put out; everyone else plays on 1172ms
+     ✓ so is an enemy, and another one takes its place 1103ms
+     ✓ when every tick fails the server says so and stops, instead of pretending 5253ms
+ ✓ packages/server/test/bank.test.ts (6 tests) 205ms
+ ✓ packages/client/test/far-towns.test.ts (3 tests) 2758ms
+   ✓ towns seen from afar (3)
+     ✓ come over from the helper as bare data and are the same town, and then every house stands where it stood, higher by a kerb at most 904ms
+     ✓ end up the same whether one has come from afar or was there from the start 1054ms
+ ✓ packages/shared/test/guardrails.test.ts (8 tests) 8ms
+ ✓ packages/server/test/gates.test.ts (4 tests) 31597ms
+   ✓ the ways to a town (4)
+     ✓ reach every gate of the realm that one can get to 348ms
+     ✓ cross no water in a town that is too deep for a cart, except over boards 5668ms
+     ✓ lead away from the gates of what people found, too, over ground one can walk 24767ms
+ ✓ packages/client/test/pastime-clips.test.ts (6 tests) 70ms
+ ✓ packages/server/test/townPaper.test.ts (3 tests) 3030ms
+   ✓ a town on paper and a town worked out (3)
+     ✓ are the same to the millimetre 930ms
+     ✓ come out the same when they are worked out a second time 960ms
+     ✓ lie equally high where somebody stands from the first morning, and nobody works out a town for that 417ms
+ ✓ packages/server/test/planter.test.ts (2 tests) 6906ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 4550ms
+   ✓ a town nobody has been to since the server started (1)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 1643ms
+ ✓ packages/server/test/door.test.ts (2 tests) 2145ms
+   ✓ the game started twice (2)
+     ✓ takes over from one that was cut off, and waits for one that is only just saving 2076ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 65ms
+ ✓ packages/client/test/affix-look.test.ts (5 tests) 281ms
+ ✓ packages/shared/test/validation.test.ts (2 tests) 14ms
+ ✓ packages/client/test/skeleton-upload.test.ts (1 test) 5ms
+ ✓ packages/shared/test/pace.test.ts (5 tests) 4ms
+ ✓ packages/client/test/turns.test.ts (2 tests) 39ms
+ ✓ packages/client/test/larder.test.ts (1 test) 3154ms
+   ✓ bodies made ahead of time (1)
+     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 3152ms
 
- Test Files  18 passed (18)
-      Tests  157 passed (157)
-   Start at  01:52:04
-   Duration  166.97s (tests 89%, import 7%, transform 3%)
+ Test Files  19 passed (19)
+      Tests  382 passed (382)
+   Start at  01:52:44
+   Duration  129.97s (tests 87%, import 8%, transform 6%)
 
