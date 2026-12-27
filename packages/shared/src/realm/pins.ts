@@ -69,6 +69,5 @@ export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
   },
   riven: {
     sites: { riven_bridge_1: [4737, 254], riven_camp_4: [4096, -256], riven_gate_1: [4229, 256], riven_harbour_1: [2944, -1024], riven_landmark_4: [4467, 108], riven_ruin_4: [3461, -92] },
-    places: { catch: [3934, -932] },
   },
 };
