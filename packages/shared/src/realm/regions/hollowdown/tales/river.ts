@@ -44,7 +44,7 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     goals: [use('false_lamp', 5, 'Lamps put out', 'barge_graves'), kill(['low_water_man', 'low_water_netter'], 6, 'Low Water men slain', 'barge_graves')], pay: { gear: ['head', 'legs'] },
   },
   forty_hundredweight: {
-    level: 13, name: 'Forty Hundredweight', giver: 'trow', ender: 'philippa', after: ['lethera', 'pennies'],
+    level: 14, name: 'Forty Hundredweight', giver: 'trow', ender: 'philippa', after: ['lethera', 'pennies'],
     text: 'Wreckers take wine. These left the brandy and took my papers.\n\nGet five of the bills off them. Not for me, I know what I was carrying. Show the Sister at the staithe, because one word keeps coming up on them, and it\'s "Orla".',
     calls: 'Folded small! Try the hats!',
     wait: 'Folded small. Try the hats.',
