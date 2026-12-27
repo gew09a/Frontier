@@ -53,7 +53,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
   },
   silt: {
     level: 17, name: 'Fine as Flour', giver: 'ines', after: ['labels'],
-    text: 'If nobody\'s asked for a thing in a year and a day, the label says "to the mill".\n\nThere\'s a wheel going under the Millpool. You can feel it in the tent pegs. Those white men carry sacks. Put your hand in five of them.',
+    text: 'If nobody\'s asked for a thing in a year and a day, the label says "to the mill".\n\nThere\'s a wheel going under the Millpool. You can feel it in the tent pegs. Those white men carry sacks. Put your hand in five.',
     calls: 'And then go and wash it! Don\'t breathe it in!',
     wait: 'Don\'t breathe it in.',
     done: 'That\'s a tooth. This is paper, with half a word on it, and it\'s "dear".\n\nSo that\'s what it grinds. It goes out as fine as flour, and settles in the Mouths, and sets. It\'s everybody who wasn\'t asked after that has stopped the river.',
@@ -62,7 +62,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
   // The way to the mill: from the Stilts, where the thread stands at sixteen, and down past it to Ines.
   unclaimed: {
     level: 16, name: 'A Year and a Day', giver: 'bet', ender: 'ines', after: ['short_reed'], weight: 1.2,
-    text: 'When one\'s gone to sea I keep her coat, a year and a day. After that they go to the old mill.\n\nThere\'s been no cart for nineteen years, and the coats still go. I hear them on the ladder. Follow them down to the Millpool, and tell Ines what you see.',
+    text: 'When one\'s gone to sea I keep her coat, a year and a day. After that they go to the old mill.\n\nThere\'s been no cart for nineteen years, and they still go. Follow them to the Millpool, and tell Ines.',
     calls: 'If there\'s a green one with a torn pocket, leave it be!',
     wait: 'Down to the Millpool. You\'ll feel it in your teeth before you see it.',
     done: 'Wet sleeves, all pointing the same way? Then it\'s not the river taking them. Something fetches.\n\nThere\'s a boat tied under the loft door. Nobody ties a boat to a mill that\'s shut. Sit down, and have some soup, and find yourself two friends.',
@@ -87,7 +87,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
   // ── With the hags ──
   tobias: {
     page: 11, level: 17, name: 'Is There a Light', giver: 'prudence', after: ['relief'], hard: true, weight: 1.9,
-    text: 'That\'s hers, yes. Wipe your feet.\n\nHe built that tower to look at it, her Tobias. He\'s in Old Reedwick now, under the water, and he looks the wrong way. Every night he asks, "Is there a light?"\n\nSomebody ought to tell him that there is. Somebody who can fight, I\'m afraid.',
+    text: 'That\'s hers, yes. Wipe your feet.\n\nHe built that tower to look at it, her Tobias. He\'s in Old Reedwick now, and looks the wrong way. Every night he asks, "Is there a light?"\n\nSomebody who can fight ought to tell him.',
     calls: 'He\'ll be facing the sea! You\'ll have to turn him round!',
     wait: 'He has never liked the answer. But nobody\'s ever given him this one.',
     done: 'He went up to bed? By himself?\n\nI told her. She didn\'t say anything. She moved her hand on the rope, about so much. In thirty-six years I\'ve never seen her let go of any of it.',

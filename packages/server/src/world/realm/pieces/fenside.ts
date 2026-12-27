@@ -220,7 +220,7 @@ const COW: Piece = meeting({
   stands: 'He has put his ear to the rope',
   stays: [['There. You can feel her chewing.', 3000], ['The wife says I should cut it. She says, that\'s eleven weeks.', 3600], ['And every evening I give it a bit of a tug, and it gives a bit of a tug back.', 4000], ['You have the milk money. I shan\'t say what for.', 3000]],
   end: { good: 'The rope has moved. He says that this is what he has been telling everybody.', bad: 'Behind you he is letting out another yard.' }, share: 0.3, coins: 20,
-}, () => across(place('stringtown'), place('give'), 200));
+}, () => across(place('stringtown'), place('give'), 105));
 
 /** He took ten over, and was careful about it. */
 const COUNTS: Piece = meeting({
