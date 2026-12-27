@@ -6,12 +6,14 @@ import { QuickBatch } from '../../quickBatch.ts';
 import type { Lamp, LightAt } from '../light.ts';
 import { bakeLight } from './bake.ts';
 import { contourSteps, piecesOf } from './contour.ts';
+import { createFall, type FallPlan } from './fall.ts';
 import { fieldSteps, type Box3, type Field, type Solid, type V3 } from './field.ts';
 import { createKey, type Key } from './key.ts';
 import { groundSteps, landHeight, landWalk, type Land } from './land.ts';
 import { Mason, pack, skinOf, type Grime } from './mason.ts';
 import { createMere } from './mere.ts';
 import { layerOf, type GroundPaint } from './paint.ts';
+import { createRiver, type RiverSky } from './river.ts';
 import { broken, type RockKind } from './rock.ts';
 import { createShaft } from './shaft.ts';
 import { withSolids } from './solids.ts';
@@ -35,6 +37,8 @@ export interface Place {
   lamps: readonly Lamp[];
   air: (x: number, y: number, z: number, out: Float32Array) => void;
   key?: Key & { size: number; shaft?: { from: V3; to: V3; radius: number; hue: readonly [number, number, number]; thick: number; steps: number } };
+  /** Under a sky of water: how strongly nets of light wander over whatever looks up. */ nets?: number;
+  sky?: RiverSky; falls?: readonly FallPlan[];
   /** Colour of the air; how thick it is for each metre; what lies on the ground: how thick, how fast it thins out upwards, up to where. Towards `glow` the air shines. */
   haze: { hue: string; thick: number; low: number; thins: number; top: number; glow?: { dir: V3; hue: string; much: number } };
 }
@@ -72,6 +76,9 @@ export function* placeSteps(p: Place): Steps<PlaceView> {
   yield 0.98;
   const object = new THREE.Group(), fog = new THREE.Color(p.haze.hue), key = p.key ? createKey(p.key, [batch], p.key.size) : null, sh = p.key?.shaft, shaft = sh ? createShaft(sh.from, sh.to, sh.radius, sh.hue, sh.steps, sh.thick) : null;
   const mere = p.water ? createMere(land, p.water.y, light, p.water.mirror, p.water.inside) : null;
+  const river = p.sky ? createRiver(p.sky) : null, falls = (p.falls ?? []).map(createFall);
+  if (river) object.add(river.object);
+  for (const f of falls) object.add(f.object);
   object.add(batch); if (shaft) object.add(shaft.mesh); if (mere) object.add(mere.mesh);
   if (key) {
     // Whatever is drawn first asks for the picture from the light's side, once.
@@ -86,8 +93,9 @@ export function* placeSteps(p: Place): Steps<PlaceView> {
       worldUniforms.uTime.value = time;
       worldUniforms.uHaze.value.set(h.thick, h.low, h.thins, h.top);
       if (glow) { worldUniforms.uHazeSun.value.set(glow.r, glow.g, glow.b, h.glow!.much); worldUniforms.uHazeDir.value.set(...h.glow!.dir).normalize(); } else worldUniforms.uHazeSun.value.w = 0;
-      shaft?.look(eye); mere?.update(fog);
+      stoneUniforms.uNets.value.x = p.nets ?? 0;
+      shaft?.look(eye); mere?.update(fog); river?.update(fog); for (const f of falls) f.update(fog);
     },
-    dispose() { worldUniforms.uHaze.value.set(0, 0, 0, 0); worldUniforms.uHazeSun.value.w = 0; key?.dispose(); shaft?.dispose(); mere?.dispose(); batch.dispose(); object.removeFromParent(); },
+    dispose() { worldUniforms.uHaze.value.set(0, 0, 0, 0); worldUniforms.uHazeSun.value.w = 0; key?.dispose(); shaft?.dispose(); mere?.dispose(); river?.dispose(); for (const f of falls) f.dispose(); stoneUniforms.uNets.value.x = 0; batch.dispose(); object.removeFromParent(); },
   };
 }
