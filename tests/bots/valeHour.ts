@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AREAS, BRIARVALE, CONTINENT, isMeant, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, regionAt, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, roomTaken, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale, CAVES, UNDER_M, sheetOf, trueDx, trueX, getsUp, spotOf,
+  ABILITIES, AREAS, BRIARVALE, CONTINENT, isMeant, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, regionAt, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, roomTaken, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale, CAVES, UNDER_M, sheetOf, trueDx, trueX, getsUp, isWall, spotOf,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../packages/server/src/sim/entities.ts';
@@ -60,7 +60,7 @@ const VALE: Country = { zone: BRIARVALE, start: 'briarvale', bounds: VALE_BOUNDS
 export function countryOf(id: RegionId, level: number): Country {
   // Without it everything stands on the stand-in land of the tests, in other places than in the game.
   installRealLand();
-  const book = bookOf(id)!, at = [...Object.keys(book.places).map((k) => PLACES[k as PlaceId]), ...Object.values(PEOPLE).filter((o) => o.id.startsWith(`${id}:`))], leads = (o: TaleDef): number => (o.after.length === 0 ? book.tales.filter((q) => q.after.includes(o.id)).length : -1), first = [...book.tales].sort((x, y) => leads(y) - leads(x))[0]!, who = PEOPLE[first.giver], m = 220;
+  const book = bookOf(id)!, at = [...Object.keys(book.places).map((k) => PLACES[k as PlaceId]), ...Object.values(PEOPLE).filter((o) => o.id.startsWith(`${id}:`))].filter((o) => sheetOf(o.x) === 0), leads = (o: TaleDef): number => (o.after.length === 0 ? book.tales.filter((q) => q.after.includes(o.id)).length : -1), first = [...book.tales].sort((x, y) => leads(y) - leads(x))[0]!, who = PEOPLE[first.giver], m = 220;
   return { id, zone: CONTINENT, start: 'continent', cell: 1.6, road: contRoadDistance, level, from: { x: who.x + 2.2, z: who.z + 2.2 }, bounds: { minX: Math.min(...at.map((o) => o.x)) - m, maxX: Math.max(...at.map((o) => o.x)) + m, minZ: Math.min(...at.map((o) => o.z)) - m, maxZ: Math.max(...at.map((o) => o.z)) + m } };
 }
 /** Roads are what one follows when one can see them; in Briarvale nobody lies in wait beside them. */
@@ -68,6 +68,8 @@ const ROAD = 0.6;
 /** So far round the camp of somebody with a name: he has a tower and tents, and one sees them from further off than that. */
 const CAMP_M = 26;
 const between = (o: Spot, a: Spot, b: Spot): number => { const dx = b.x - a.x, dz = b.z - a.z, k = Math.max(0, Math.min(1, ((o.x - a.x) * dx + (o.z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(o.x - a.x - dx * k, o.z - a.z - dz * k); };
+/** What the way along the edge of a wall costs him, and how near is too near. */
+const BRINK = 5, BESIDE = [[0, 0], [1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]] as const;
 /** One sees it glow, and goes round it. */
 const glows = (world: CollisionWorld, x: number, z: number): boolean => world.water?.(x, z)?.kind === 'lava';
 class Ways {
@@ -82,9 +84,11 @@ class Ways {
   private at(k: number): Spot { const { W, CELL, land: { bounds } } = this; return { x: bounds.minX + (k % W) * CELL, z: bounds.minZ + Math.floor(k / W) * CELL }; }
   private key(p: Spot): number { const { W, CELL, land: { bounds } } = this; return Math.round((p.x - bounds.minX) / CELL) + Math.round((p.z - bounds.minZ) / CELL) * W; }
   private open(k: number): boolean {
-    if (this.free[k] === 0) { const p = this.at(k); this.free[k] = isClear(this.world, p.x, p.z, PLAYER_RADIUS + 0.15) && !glows(this.world, p.x, p.z) ? 1 : 2; this.cost[k] = this.land.road(p.x, p.z) < 2.5 ? ROAD : 1; }
+    if (this.free[k] === 0) { const p = this.at(k); this.free[k] = isClear(this.world, p.x, p.z, PLAYER_RADIUS + 0.15) && !glows(this.world, p.x, p.z) && !isWall(this.world, p.x, p.z) ? 1 : 2; this.cost[k] = (this.land.road(p.x, p.z) < 2.5 ? ROAD : 1) * (this.brink(p.x, p.z) ? BRINK : 1); }
     return this.free[k] === 1;
   }
+  /** A step beside this the ground is a wall: one slides down it, and stands at its foot again. Only where there is no other way. */
+  private brink(x: number, z: number): boolean { return BESIDE.some(([a, b]) => isWall(this.world, x + a, z + b)); }
   /** Camps with somebody in them whom one had better not meet: round them, if there is a way round. */
   keepOff: Spot[] = [];
   /** Somebody has tried, and could not get through here. */
@@ -93,12 +97,12 @@ class Ways {
   /** Whoever has barred every way out for himself was wrong about one of them. */
   private unbar(): boolean { if (this.barred.size === 0) return false; for (const n of this.barred) this.free[n] = 1; this.barred.clear(); return true; }
   find(from: Spot, to: Spot, reach: number): Spot[] | null { return this.search(from, to, reach) ?? (this.unbar() ? this.search(from, to, reach) : null); }
-  /** Can one walk up there? Down always. By the rule of the feet themselves: a wall is asked of the ground, and nobody gets up one at a slant. */
+  /** Can one walk up there? Down always. By the rule of the feet themselves: a wall is asked of the ground, nobody gets up one at a slant, and nobody walks along the face of one either (`open`, `straight`): he slides down it. */
   private climbs(a: Spot, b: Spot): boolean { return getsUp(this.world, a.x, a.z, b.x, b.z, 0.92); }
   straight(a: Spot, b: Spot): boolean {
     if (!this.climbs(a, b)) return false;
     const n = Math.ceil(dist(a, b) / 0.5);
-    for (let i = 1; i <= n; i++) { const x = a.x + ((b.x - a.x) * i) / n, z = a.z + ((b.z - a.z) * i) / n; if (!isClear(this.world, x, z, PLAYER_RADIUS + 0.1) || glows(this.world, x, z)) return false; }
+    for (let i = 1; i <= n; i++) { const x = a.x + ((b.x - a.x) * i) / n, z = a.z + ((b.z - a.z) * i) / n; if (!isClear(this.world, x, z, PLAYER_RADIUS + 0.1) || glows(this.world, x, z) || (i < n && this.brink(x, z))) return false; }
     return true;
   }
   private search(from: Spot, to: Spot, reach: number): Spot[] | null {
