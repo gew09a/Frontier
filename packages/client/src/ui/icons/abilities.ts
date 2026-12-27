@@ -119,6 +119,10 @@ export const AURA_ICONS: Readonly<Record<string, string>> = {
     + inked(line(CREAM, 6, 'M32 32C32 28 38 28 38 33C38 40 26 41 25 32C24 21 40 17 47 27C54 40 42 53 28 51C14 48 8 34 14 20'), 6),
   champion_enrage: ground('#a3231c', '#d8472a', '#661320')
     + inked(p('#ffb02e', 'M32 3C37 14 50 18 53 34C55 50 44 61 32 61C20 61 9 50 11 34C13 25 18 24 20 14C25 18 30 14 32 3z'), 5) + p(INK, 'M17 31L30 39L27 47L18 43zM47 31L34 39L37 47L46 43z'),
+  // One of two who only fall together (server/world/instances/twins.ts): down on one knee, and holding on to his sword.
+  on_his_knees: ground('#4b5468', '#7c889f', '#293041')
+    + inked(line('#cfd8e6', 5, 'M52 16V58') + line('#d8ab4e', 5, 'M45 27H59') + p(CREAM, 'M13 22C20 14 32 15 36 24L50 23V31L36 34L35 41L48 40V58H39V49L28 51V58H4V50H14L16 42z') + dot(CREAM, 30, 11, 7), 5)
+    + p('#a3a08f', 'M28 51L39 49V58H48V40L35 41L36 34C31 41 26 45 14 50H28z'),
   // What the dungeon master does to enemies. Each has its own colour and outline: they are read at 18 px.
   affix_swift: ground('#1f7f9c', '#47b5cf', '#13566e')
     + inked(p('#e9fbff', 'M6 12H20L36 32L20 52H6L21 32z') + p('#a8e4f2', 'M28 12H42L58 32L42 52H28L43 32z'), 6),

@@ -7,6 +7,7 @@ import type { VendorDef, VendorId } from '../data/vendors.ts';
 import type { PersonDef, PersonId } from '../vale/people.ts';
 import type { ThingDef, ThingId } from '../vale/things.ts';
 import type { FindId } from '../finds/types.ts';
+import { livesIn } from '../dungeons/list.ts';
 import { CROWD, enemyFrom, fightsOf, levelCost } from './archetypes.ts';
 import type { At, CampDraft, Compass, GoalDraft, HubDraft, NamedDraft, PackDraft, PatrolDraft, PayDraft, PersonDraft, RegionDraft, TaleDraft, ThingDraft, Want } from './draft.ts';
 import { realmId, realmTaleId, type RealmId } from './ids.ts';
@@ -78,11 +79,14 @@ export function region(draft: RegionDraft): RegionContent {
     return !draft.things[g.thing]?.n && at.length > 0 && at.every((c) => fightsOf(c.who ?? [], small).length >= CROWD && !drafts.some((t) => !t.hard && t.goals.flat().some((o) => goesAfter(o, c.area, c.who!))));
   };
 
+  /** Inside a dungeon the people of the dungeon are meant, whoever is called the same outside. */
+  const foeIn = (inside: string | undefined) => (n: string): EnemyId => (inside && livesIn(inside, n) ? n as EnemyId : foe(n));
+
   const goal = (g: GoalDraft, stage: number): TaleGoal => {
     const s = stage > 0 ? { stage } : {};
     switch (g.t) {
-      case 'kill': return { ...g, ...s, enemies: g.enemies.map(foe), area: place(g.area) };
-      case 'collect': return { ...g, ...s, from: g.from.map(foe), area: place(g.area) };
+      case 'kill': return { ...g, ...s, enemies: g.enemies.map(foeIn(g.inside)), area: place(g.area) };
+      case 'collect': return { ...g, ...s, from: g.from.map(foeIn(g.inside)), area: place(g.area) };
       case 'use': return { ...g, ...s, thing: thing(g.thing), area: place(g.area) };
       case 'talk': { const { who: w, ...rest } = g; return { ...rest, ...s, ...(w ? { who: who(w) } : {}) }; }
       case 'find': return { ...g, ...s, id: (g.id.startsWith('find:') ? g.id : `find:${id}:${g.id}`) as FindId };

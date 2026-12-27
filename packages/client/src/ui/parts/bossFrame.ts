@@ -38,10 +38,13 @@ export function createBossFrame(ui: Ui, parent: HTMLElement, stack: TopStack, in
 
   let id = -1, look = 0, goneAt = 0, last = 0, on = false;
   /** World bosses, and in a dungeon whoever its script calls one, from the first blow on. */
-  const isBoss = (e: ClientEntity): boolean => { const d = state.dungeon; return d ? DUNGEONS[d.id].bosses.some((b) => b.enemy === e.def && (e.state === 'combat' || d.bosses[b.id] === 'fight')) : rankOf(e) === 'boss'; };
+  const isBoss = (e: ClientEntity): boolean => { const d = state.dungeon; return d ? DUNGEONS[d.id].bosses.some((b) => (b.enemy === e.def || b.twin?.enemy === e.def) && (e.state === 'combat' || d.bosses[b.id] === 'fight')) : rankOf(e) === 'boss'; };
   const find = (now: number): ClientEntity | null => {
     const me = state.me;
     if (!me) return null;
+    // Of two who are one boss, the one I am after.
+    const mine = state.targetId === null || state.targetId === id ? undefined : state.entities.get(state.targetId);
+    if (mine && mine.kind === 'enemy' && mine.state !== 'dead' && isBoss(mine)) return mine;
     const now_ = id < 0 ? undefined : state.entities.get(id);
     if (now_ && now_.state !== 'dead' && Math.hypot(now_.x - me.x, now_.z - me.z) < LEAVE_M) return now_;
     if (now_?.state === 'dead' && now < goneAt) return now_;
@@ -71,7 +74,7 @@ export function createBossFrame(ui: Ui, parent: HTMLElement, stack: TopStack, in
       if (last - e.hp > e.maxHp * 0.01 && !ui.g.settings.reduceFlashing) hp.flash(170);
       last = e.hp;
       name(e.name);
-      title(e.state === 'dead' ? 'Defeated' : e.state === 'evade' ? 'Returning, immune' : `${enemyDef(e)?.title ?? 'Boss'}, level ${e.level}`);
+      title(e.state === 'dead' ? 'Defeated' : e.auras.some((a) => a.id === 'on_his_knees') ? 'On his knees: beat the other one, quickly' : e.state === 'evade' ? 'Returning, immune' : `${enemyDef(e)?.title ?? 'Boss'}, level ${e.level}`);
       hp.update(f, dt);
       left(e.hp);
       pct(f > 0 ? Math.max(1, Math.round(f * 100)) : 0);

@@ -1,8 +1,9 @@
-import { DROWNED_ABBEY } from './abbey/index.ts';
 import type { ZoneDef } from '../zones.ts';
 import { solidOf } from './fixtures.ts';
 import { buildGround, gateCollider, type DungeonGround } from './ground.ts';
-import type { DungeonDef } from './types.ts';
+import { BUILT, DUNGEON_IDS, isDungeon, type DungeonId } from './list.ts';
+import { DUNGEON_MAX_PLAYERS } from './scaling.ts';
+import type { DungeonDef, PoolDef } from './types.ts';
 
 export * from './types.ts';
 export * from './scaling.ts';
@@ -11,14 +12,36 @@ export * from './nav.ts';
 export * from './hazards.ts';
 export * from './packs.ts';
 export * from './spoils.ts';
+export * from './turns.ts';
 export { SOLID, solidOf } from './fixtures.ts';
+export { FRONTS, frontOf, type Front, type FrontWall } from './fronts.ts';
 export { ABBEY_ABILITIES, type AbbeyEnemyId } from './abbey/people.ts';
+export { MILL_ABILITIES } from './sunken_mill/people.ts';
 
-/** One line here, one in DUNGEONS, and there is another dungeon. The id is a ZoneId as well. */
-export type DungeonId = 'drowned_abbey';
-export const DUNGEONS: Readonly<Record<DungeonId, DungeonDef>> = { drowned_abbey: DROWNED_ABBEY };
-export const DUNGEON_IDS = Object.keys(DUNGEONS) as DungeonId[];
-export const isDungeon = (zone: string): zone is DungeonId => Object.hasOwn(DUNGEONS, zone);
+export { DUNGEON_IDS, isDungeon, type DungeonEnemyId, type DungeonId } from './list.ts';
+/** What there is stands in list.ts, one line each. */
+export const DUNGEONS = Object.fromEntries(DUNGEON_IDS.map((id) => [id, BUILT[id].def])) as Readonly<Record<DungeonId, DungeonDef>>;
+
+/** The one somebody of this level is best sent to: made for him, and of several the one he has just grown into. Where none is, the nearest. */
+export function dungeonFor(level: number): DungeonId {
+  const off = (id: DungeonId): number => { const [a, b] = DUNGEONS[id].levels; return level < a ? a - level : level > b ? level - b : 0; };
+  return DUNGEON_IDS.reduce((best, id) => (off(id) < off(best) || (off(id) === off(best) && DUNGEONS[id].levels[0] > DUNGEONS[best].levels[0]) ? id : best));
+}
+/** What somebody typed: an id, or a part of one that fits only one. Nothing: the one for his level. */
+export function dungeonCalled(word: string, level: number): DungeonId | null {
+  const w = word.trim().toLowerCase().replace(/[\s-]+/g, '_');
+  if (!w) return dungeonFor(level);
+  if (isDungeon(w)) return w;
+  const fit = DUNGEON_IDS.filter((id) => id.includes(w));
+  return fit.length === 1 ? fit[0]! : null;
+}
+/** For how many it is meant, as advice at the door and in the hand. Nobody is turned away, and strength goes by who is inside anyway. */
+export const partyOf = (id: DungeonId): readonly [min: number, max: number] => DUNGEONS[id].party ?? [1, DUNGEON_MAX_PLAYERS];
+const NUMBER = ['none', 'one', 'two', 'three', 'four', 'five'] as const;
+export function meantFor(id: DungeonId): string {
+  const [few, many] = partyOf(id), [low, high] = DUNGEONS[id].levels;
+  return `Levels ${low} to ${high}, for ${NUMBER[few]}${many > few ? ` to ${NUMBER[many]}` : ''}`;
+}
 
 const grounds = new Map<DungeonId, DungeonGround>();
 /** Worked out when somebody first asks. */
@@ -71,5 +94,7 @@ export function inConvex(shape: readonly (readonly [number, number])[], x: numbe
   }
   return true;
 }
+/** Something one stands in. A film only shines on the floor, and flour is as dry as it is deep. */
+export const isWet = (p: Pick<PoolDef, 'look'>): boolean => p.look !== 'film' && p.look !== 'flour';
 /** Which pool covers a place, whether or not its surface is above the floor there. */
-export const poolAt = (def: DungeonDef, x: number, z: number): string | null => def.pools.find((p) => p.look !== 'film' && p.shapes.some((s) => inConvex(s, x, z)))?.id ?? null;
+export const poolAt = (def: DungeonDef, x: number, z: number): string | null => def.pools.find((p) => isWet(p) && p.shapes.some((s) => inConvex(s, x, z)))?.id ?? null;

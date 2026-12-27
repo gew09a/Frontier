@@ -52,6 +52,7 @@ const suitOf = (...sets: readonly string[]): string[] => Object.values(UNIQUES).
 const COMMON: LootTable = [roll(0.36, { common: 0.62, uncommon: 0.33, rare: 0.05 })];
 const ELITE: LootTable = [roll(0.85, { common: 0.2, uncommon: 0.58, rare: 0.2, epic: 0.02 }, 1), roll(0.25, { common: 0.6, uncommon: 0.4 })];
 const CHAMPION: LootTable = [roll(1, { uncommon: 0.5, rare: 0.42, epic: 0.08 }, 2, { times: 2, ...ALL_MINE })];
+const TRASH: LootTable = [roll(0.3, { common: 0.3, uncommon: 0.58, rare: 0.12 }, 1)];
 
 const list: Readonly<Record<string, LootTable>> = {
   none: [],
@@ -75,8 +76,11 @@ const list: Readonly<Record<string, LootTable>> = {
   /** The last chest of the starting zone. */
   hoard: [named(1, [...suitOf('barrow'), 'nobodys_oath', 'the_lid', 'kings_regret', 'barrow_yew', 'unnamed_ring', 'gravecloth', 'pallbearer', 'mourner_mantle']), roll(1, { uncommon: 0.4, rare: 0.5, epic: 0.1 }, 2, { times: 2, ...ALL_MINE })],
 
-  /** Whoever stands about in the Drowned Abbey, should he ever stand somewhere else. Inside, and for its bosses and chests, what there is goes by how many have come: dungeons/spoils.ts. */
-  abbey_trash: [roll(0.3, { common: 0.3, uncommon: 0.58, rare: 0.12 }, 1)],
+  /**
+   * Whoever stands about in a dungeon, should he ever stand somewhere else. Inside, and for bosses and chests, what there is goes by the dungeon's own
+   * list (`loot` in its script.ts, under this same name) and by how many have come: dungeons/spoils.ts. `abbey_trash` is the older name of it.
+   */
+  dungeon_trash: TRASH, abbey_trash: TRASH,
 
   // ── Bosses of far countries, until each has a dungeon with lists of its own ──
   sunscar_boss: [named(0.8, [...suitOf('sandveil', 'dunestrider', 'sunforged'), 'kingsun', 'the_sting']), roll(1, { rare: 0.75, epic: 0.25 }, 3, { times: 2, ...ALL_MINE })],
