@@ -1,9 +1,9 @@
-import { DUNGEONS, GOODS, MAX_ACTIVE_TALES, dungeonFor, PEOPLE, TALES, endOf, taleGifts, worthOf, type ItemInstance, type PersonDef, type PersonId, type Service, type TaleAnswer, type TaleDef, type TaleOffer } from '@frontier/shared';
+import { DUNGEONS, GOODS, MAX_ACTIVE_TALES, PEOPLE, TALES, dungeonFor, endOf, pageLine, taleGifts, worthOf, type ItemInstance, type PersonDef, type PersonId, type Service, type TaleAnswer, type TaleDef, type TaleOffer } from '@frontier/shared';
 import { div, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { lessonRows } from '../logic/lessons.ts';
 import { junkOf } from '../logic/money.ts';
-import { countText, isErrand, openLine, taleStatus, type TaleStatus, TALE_PAGES } from '../logic/tales.ts';
+import { countText, isErrand, openLine, taleStatus, type TaleStatus } from '../logic/tales.ts';
 import { waitText } from '../logic/quests.ts';
 import { canAct, favourite, firstPage, goOn, handInWords, hasHall, paragraphs, SERVICE_TEXT, talkRows, type TalkRow } from '../logic/talk.ts';
 import { coinRow } from '../parts/coins.ts';
@@ -19,7 +19,6 @@ import { createFigure } from './figure.ts';
 interface Line { row: ListRow; sub: (t: string) => void }
 
 /** Talking to somebody in Briarvale or on the continent, or reading what is nailed to a board: what they say, what they want done, and what they are there for. */
-const PAGES = TALE_PAGES.length;
 export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   const { state, intents } = ui.g;
   const win = ui.windows.create({
@@ -126,7 +125,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     page.replaceChildren();
     let foot: (() => void) | null = null;
     const c = state.classId ?? 'warrior', mine = state.tales.log.find((t) => t.id === d.id), scroll = div('talk__scroll', page);
-    if (d.page) div('offers__label', scroll, `The book of the bounds, page ${d.page} of ${PAGES}`);
+    if (d.page) div('offers__label', scroll, pageLine(d)!);
     div('offers__name', scroll, d.name);
     const story = div('offers__story', scroll);
     for (const t of paragraphs(s === 'ready' ? endOf(d, mine?.parts ?? []).done : s === 'active' ? d.wait : d.text)) div('', story, t);
