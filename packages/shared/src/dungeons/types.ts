@@ -250,6 +250,8 @@ export interface BossDef {
   phases: readonly PhaseDef[];
   /** Rests longer or shorter between two abilities than others do against so many: a factor on paceScale. Some have more for everybody at once, others only for one. */
   pace?: PerPlayers;
+  /** What a mistake costs in this fight, dearer or cheaper than in others against so many: a factor on mistakeScale. When he does all he can already and a party still laughs, this is the screw, and not `pace`. */
+  dear?: PerPlayers;
   /** After this long it stops being a fair fight. */
   enrageMs: PerPlayers;
   /** Which of this dungeon's loot, for everyone by themselves. */

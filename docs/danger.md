@@ -32,8 +32,9 @@ What a mistake costs in the Abbey, in hundredths of a life: ordinary dead 30 to 
 1. Give everything that is warned of a `life` between 0.3 and 0.6, leave plain blows and unwarned things small.
 2. Let a hundred of each class play each boss and each pack, `PERSON` and `FLAWLESS` (`runDungeonBots` with `only` and `once`). Fewer than fifty say nothing: with a hundred the number is right to about five.
 3. Look at what they died of. If one class falls more than the others, it is mostly one thing: something that only reaches those who stand close, a cone too wide to leave through water, a chant nobody can break because the break is still cooling.
-4. If the flawless one dies, the warning is too short or there is no way out. Change that, not the damage.
-5. `packages/server/test/danger.test.ts` plays a small round of it with every test run and looks through the numbers of every dungeon.
+4. If a party still laughs although he hardly rests any more, `pace` has nothing left to give: `dear` in the boss is what a mistake costs in his fight, as a factor per number of players. One of them never costs more than 84 of 100, however dear.
+5. If the flawless one dies, the warning is too short or there is no way out. Change that, not the damage.
+6. `packages/server/test/danger.test.ts` plays a small round of it with every test run and looks through the numbers of every dungeon.
 
 ## The Drowned Abbey
 

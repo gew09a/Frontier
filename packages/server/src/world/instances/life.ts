@@ -104,6 +104,8 @@ export interface DungeonLife {
   dispose(): void;
 }
 
+/** Share of a life one mistake may cost at most where a boss is dearer than others (docs/danger.md: never nine tenths). */
+const MOST_AT_ONCE = 0.84;
 /** Enemies of one dungeon chase a handful of players at most: this many fields are kept, for as long as the doors stay as they are. */
 const FIELDS = 16, REACH_M = 120;
 
@@ -130,7 +132,11 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     point: def.checkpoints[0]!, before: new Map(), size: 1, startedAt: zone.now, endedAt: null, version: 1,
     castScale: (e) => interruptibleCastScale(e.measuredFor || life.size),
     pace(e) { const n = e.measuredFor || life.size, own = e.post?.boss ? life.bosses.get(e.post.boss)?.def.pace : undefined; return paceScale(n, e.def.rank) * (own === undefined ? 1 : forPlayers(own, n)); },
-    cost: (p, share, size, without) => dressedLife(p.classId, Math.min(p.level, def.levels[1])) * share * mistakeScale(size || life.size, without),
+    cost(p, share, size, without) {
+      const n = size || life.size, room = ground.roomAt(p.move.x, p.move.z)?.id ?? '', run = [...life.bosses.values()].find((b) => b.def.dear !== undefined && b.state === 'fight' && b.arena.has(room)), k = share * mistakeScale(n, without) * (run ? forPlayers(run.def.dear!, n) : 1);
+      // However dear: one of them is never the end of somebody who was well.
+      return dressedLife(p.classId, Math.min(p.level, def.levels[1])) * (run ? Math.min(MOST_AT_ONCE, k) : k);
+    },
     autoOf(e) { const a = e.def.auto, k = blowScale(e.measuredFor || life.size, e.without); if (k === 1) return a; const key = `${e.def.id}:${k}`; let s = softer.get(key); if (!s) softer.set(key, s = { ...a, base: a.base * k, coeff: a.coeff * k }); return s; },
     entrance: def.checkpoints[0]!,
     get checkpoint() { return life.point; },
