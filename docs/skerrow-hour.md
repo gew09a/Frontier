@@ -34,6 +34,22 @@
 - **What is beside the way waits** until one has passed: the harpies, the letters, the kale, the Dimming, the Bone Yard, the boards. The small things of the Haven are for 16, for whoever comes that early; at 18 nobody is asked to do them.
 - **The sixty go home** (Mind the Pudding) after the thread, for whoever wants to see it: with Uncle Hawser, the mast and the pudding done.
 
+## Measured
+
+The scripted player (tests/bots/valeHour.ts, `--land=skerrow --until=22`), three classes, three seeds, 27 December. Seven of the nine come out of the Sallowfen at 16, one at 18, one at 19.
+
+| | warrior | mage | ranger | wanted |
+|---|---|---|---|---|
+| begins at | 18 · 16 · 16 | 16 · 16 · 19 | 16 · 16 · 16 | |
+| minutes to 22 | 86 · 126 · 120 | 114 · 131 · 69 | 110 · 115 · 115 | from 18: 85, from 16: 125 |
+| level 18, 19, 20, 21 in minutes, all nine | 21.4, 21.4, 23.4, 25.3 | | | 21, 21, 22, 22 |
+| deaths, one in so many minutes | 29 · 42 · 60 | 16 · 15 · 69 | 110 · 29 · 38 | 12 |
+| things nobody ordered | 15 · 18 · 17 | 16 · 17 · 10 | 18 · 17 · 17 | one in ten minutes |
+| longest without one, minutes | 11 · 12 · 13 | 16 · 17 · 13 | 11 · 15 · 14 | 10 |
+| reading, % | 12 · 11 · 12 | 13 · 12 · 17 | 15 · 14 · 15 | under 12 |
+
+All nine reach the last tide. **What does not pass:** level 21 is three minutes too long; reading is above its mark for mages and rangers, who fight more quickly and so read a larger share; there is one stretch of eleven to seventeen minutes without anybody in every evening; and from the Cape to Cold Skerry it is more than two minutes on foot with nothing near.
+
 ## Who comes up on the way
 
 | `/event` | where | who |
