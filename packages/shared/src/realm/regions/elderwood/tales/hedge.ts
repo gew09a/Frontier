@@ -28,7 +28,7 @@ export const HEDGE: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('old_stagger', 1, 'Old Stagger laid down', 'windfalls')], pay: { gear: ['weapon', 'back'], rarity: 'rare' },
   },
   one_legged: {
-    level: 15, name: 'The Stool With One Leg', giver: 'nolly', after: ['black_and_poor'], weight: 1.2,
+    level: 15, name: 'The Stool With One Leg', giver: 'nolly', after: ['black_and_poor'],
     text: 'One leg. If you nod off you go over. Five nights the stack takes, and I\'ve sat four.\n\nIt\'s the beetles. If they get in, that\'s three weeks\' bread. You take the stool. I\'ll be right here. I\'ll be',
     calls: 'Blue smoke, stop it up! White smoke, leave it be! Have I told you that?',
     wait: 'Blue smoke, stop it up. White smoke, leave it be. I\'ve told you that. Have I told you that?',
@@ -36,7 +36,7 @@ export const HEDGE: Readonly<Record<string, TaleDraft>> = {
     goals: [defend('clamp', [['deathwatch'], ['mast_boar'], ['deathwatch']], 15, 'The fifth night sat out', 'burning_ground')], pay: { gear: ['chest', 'waist'] },
   },
   ticking: {
-    level: 15, name: 'Eighty to the Minute', giver: 'jessamy', after: ['black_and_poor'], weight: 0.9,
+    level: 15, name: 'Eighty to the Minute', giver: 'jessamy', after: ['black_and_poor', 'to_rootholm'], weight: 0.9,
     text: 'We\'ve no clock. So how do you know when to go and wake your husband?\n\nBeetles. The big ones, in the old stacks. They tick for a day after they\'re dead. Bring me five still going.',
     calls: 'You have to hold them up to your ear! I know! Do it anyway!',
     wait: 'If two of them tick together, that\'s luck. If they stop together, come home.',
@@ -52,7 +52,7 @@ export const HEDGE: Readonly<Record<string, TaleDraft>> = {
     goals: [use('cord_wood', 7, 'Butt ends scraped clean', 'burning_ground')], pay: { gear: ['feet', 'shoulders'] },
   },
   tobit: {
-    level: 16, name: 'The Dresser of Stumps', giver: 'nolly', after: ['sawn'], minLevel: 16, hard: true, weight: 1.6,
+    level: 16, name: 'The Dresser of Stumps', giver: 'nolly', after: ['sawn'], minLevel: 15, hard: true, weight: 1.6,
     text: 'I knew some of those trees, I used to say good morning to them.\n\nTobit Crane, he\'s called. He puts the moss on. He\'s out on the Burning Ground, and I\'m no good at being angry. So would you?',
     calls: 'He\'s got a very kind face! He\'ll tell you about his mother!',
     wait: 'He\'s got a very kind face. He\'ll tell you about his mother.',
@@ -68,7 +68,7 @@ export const HEDGE: Readonly<Record<string, TaleDraft>> = {
     goals: [use('ringed_tree', 6, 'Rings bridged', 'ringed_acre'), kill(['bark_stripper', 'ringer'], 6, 'Strippers seen off', 'ringed_acre')], pay: { gear: ['wrists', 'back'] },
   },
   rafe: {
-    level: 16, name: 'But You\'d Have More Bark', giver: 'iven', after: ['bridge_graft'], minLevel: 16, hard: true, weight: 1.6,
+    level: 16, name: 'But You\'d Have More Bark', giver: 'iven', after: ['bridge_graft', 'to_rootholm'], minLevel: 16, hard: true, weight: 1.6,
     text: 'Rafe Coyle. I taught him. He said, what if you went on round? I said, then it dies. He said, yes, but you\'d have more bark.\n\nHe\'s in the middle of the Acre. Bring me his hook.',
     calls: 'Throws a net first. Quick with his hands. I saw to that.',
     wait: 'He\'s quick with his hands. I saw to that.',

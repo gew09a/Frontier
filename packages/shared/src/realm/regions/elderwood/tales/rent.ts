@@ -28,7 +28,7 @@ export const RENT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('clause', 5, 'Clauses copied', 'ivy_court')], pay: { gear: ['chest', 'head'] },
   },
   witnesses: {
-    level: 19, name: 'Stones Are Admissible', giver: 'serle', after: ['clauses'], weight: 1.2,
+    level: 19, name: 'Stones Are Admissible', giver: 'serle', after: ['clauses', 'asked_and_answered'], weight: 1.2,
     text: 'The trees can\'t be witnesses, they are a party. But a stone is admissible. I looked it up.\n\nGo south to the Listening Stones, put your ear to three of them, and write down what they say.',
     calls: 'The one lying down mumbles! You will have to kneel!',
     wait: 'The one lying down mumbles. You will have to kneel.',

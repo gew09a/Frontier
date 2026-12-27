@@ -12,15 +12,15 @@ export const HARBOUR: Readonly<Record<string, TaleDraft>> = {
     goals: [use('oil_barrel', 5, 'Barrels looked into', 'spill')], pay: { gear: ['waist', 'hands'] },
   },
   clerk: {
-    level: 17, name: 'Lost in Transit', giver: 'ambrose', ender: 'petra', after: ['fish_oil'],
+    level: 17, name: 'Lost in Transit', giver: 'ambrose', ender: 'petra', after: ['fish_oil', 'signed'],
     text: 'I wish to leave the Company. The last man to give notice was found in a vat.\n\nI therefore propose to be stolen. If you would walk me to Mossmouth, and if it looked like force, I should be obliged.',
     calls: 'I shall protest a little as we go! Kindly take no notice!',
     wait: 'I shall protest a little as we go. Kindly take no notice.',
-    done: 'He\'s round the back with his feet in a bucket, telling my girls about double entry. They\'re spellbound.\n\nHe\'s got a ledger, and he went pink. He says it\'d be better if we had it from the paper.',
+    done: 'He\'s round the back with his feet in a bucket, telling my girls about double entry. They\'re spellbound.\n\nHe\'s brought his ledger. One thousand, nine hundred and eighty, he makes it, to the tree. He\'s initialled every one. He went pink.',
     goals: [escort('ambrose', 'mossmouth', [['tapper'], ['company_shot'], ['tapper']], 17, 'Ambrose Finch stolen', 'That is a tan pit. That is really the most dreadful smell. I don\'t believe I have ever been so glad of anything.')], pay: { gear: ['back', 'wrists'] },
   },
   in_writing: {
-    level: 17, name: 'Somebody Said Yes', giver: 'petra', after: ['clerk'],
+    level: 17, name: 'Somebody Said Yes', giver: 'petra', after: ['fish_oil'],
     text: 'Somebody said they could. You can\'t take three hundred men into that wood on the quiet.\n\nThere\'s a strongbox in their tents on the Spill, with a contract in. Get me both copies, and duck a few of those fellows.',
     calls: 'If there\'s a third I\'ll have that as well! They\'ve been washing in my pits!',
     wait: 'Two copies. If there\'s a third I\'ll have that as well.',
@@ -28,7 +28,7 @@ export const HARBOUR: Readonly<Record<string, TaleDraft>> = {
     goals: [use('strongbox', 2, 'Copies of the contract', 'spill'), kill(['tapper', 'company_shot', 'cooper'], 8, 'Company men ducked', 'spill')], pay: { gear: ['legs', 'head'] },
   },
   factor: {
-    level: 18, name: 'The Company Regrets', giver: 'sculley', after: ['in_writing'], minLevel: 18, hard: true, weight: 1.7,
+    level: 18, name: 'The Company Regrets', giver: 'sculley', after: ['in_writing', 'signed'], hard: true, weight: 1.7,
     text: 'They only want the harbour till the wood\'s finished, Mr Prewett said. And he\'s got my bell.\n\nHe\'s in the big tent on the Spill, and he throws fire about. If you could see that he\'s, well. Finished.',
     calls: 'He\'ll say "kindly"! Don\'t let it get to you, it got to me!',
     wait: 'He\'ll say "kindly". Don\'t let it get to you, it got to me.',

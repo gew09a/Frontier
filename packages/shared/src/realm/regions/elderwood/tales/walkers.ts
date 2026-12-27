@@ -20,7 +20,7 @@ export const WALKERS: Readonly<Record<string, TaleDraft>> = {
     goals: [defend('its_stump', [['stump_light'], ['lampman'], ['stump_light']], 18, 'The beam given back', 'stumps')], pay: { gear: ['shoulders', 'waist'] },
   },
   home_soil: {
-    level: 19, name: 'The Right Side of the Bed', giver: 'wenna', after: ['look_in_first'], weight: 1.3,
+    level: 19, name: 'The Right Side of the Bed', giver: 'wenna', after: ['clay', 'asked_and_answered'], weight: 1.3,
     text: 'Everybody thinks it\'s rage. They\'ve had their light let out, and they go toward anything that\'s got some. You.\n\nThis is dirt from home. When one\'s nearly beaten, get some on its roots. Four, up at the Stumps.',
     calls: 'Not in the face! They\'ve got faces, sort of! Don\'t look for them!',
     wait: 'Not in the face. They\'ve got faces, sort of. Don\'t look for them.',
@@ -36,7 +36,7 @@ export const WALKERS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('mother_of_rows', 1, 'The Mother of the Rows felled', 'stumps')], pay: { gear: ['weapon', 'chest', 'feet'], rarity: 'rare' },
   },
   turn_it_off: {
-    level: 19, name: 'Whistling', giver: 'wenna', after: ['look_in_first'], hard: true, group: 3, weight: 1.8,
+    level: 19, name: 'Whistling', giver: 'wenna', after: ['clay', 'signed'], hard: true, group: 3, weight: 1.8,
     text: 'Nobody goes near the Heart, it\'s manners, so nobody saw. They\'re in there pumping.\n\nThere\'s a man called Ames on the main valve, and he\'s put up rules about the stairs. I want it off. Bring two friends.',
     calls: 'Lefty loosey! And stop him whistling, you can hear it through the bark!',
     wait: 'Lefty loosey. If it\'s hot, use his sleeve.',

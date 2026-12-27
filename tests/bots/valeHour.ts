@@ -386,7 +386,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     const f = FINDS[id]!, spot = standOf(f), k = FIND_KINDS[f.kind], done = (): boolean => (p.finds[id] ?? 0) >= 2;
     yield* go({ x: spot.x + Math.sin(f.yaw) * 1.8, z: spot.z + Math.cos(f.yaw) * 1.8 }, 1.6); yield* wait(700, 'idle');
     for (let n = 0; n < 4 && !done() && p.state !== 'dead'; n++) {
-      const near = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && far(e) < (n ? 24 : 12)).sort((x, y) => far(x) - far(y))[0];
+      const near = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && !never.has(e) && far(e) < (n ? 24 : 12)).sort((x, y) => far(x) - far(y))[0];
       if (near) { yield* fight(near); yield* go({ x: spot.x + Math.sin(f.yaw) * 1.8, z: spot.z + Math.cos(f.yaw) * 1.8 }, 1.6); }
       // Nobody reads with teeth in his leg.
       for (let k = 0; k < 24 && p.self.combat && attackers().length === 0; k++) yield* wait(500, 'idle');

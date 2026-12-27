@@ -21,7 +21,7 @@ export const SILK: Readonly<Record<string, TaleDraft>> = {
     goals: [use('dressing', 7, 'Dressings looked under', 'silk_water')], pay: { gear: ['wrists', 'feet'] },
   },
   with_a_torch: {
-    level: 18, name: 'Behind the Spiders', giver: 'cade', ender: 'wenna', after: ['dressings'],
+    level: 18, name: 'Behind the Spiders', giver: 'cade', ender: 'wenna', after: ['dressings', 'asked_and_answered'],
     text: 'Somebody should tell Wenna, out by the Rows. She goes along behind the spiders with a torch, and burns the webs off. Three years, now.\n\nI can\'t. She\'d want a look at my leg.',
     calls: 'See that she\'s put the torch down first!',
     wait: 'See that she\'s put the torch down first.',
