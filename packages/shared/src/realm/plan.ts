@@ -30,7 +30,7 @@ import { joinPlaces, waysHome } from './approach.ts';
 import { arrive } from './arrivals.ts';
 import { headsOf, sensible } from './sense.ts';
 import { avenuesOf, wondersOf } from './wonders.ts';
-import { aloftIn } from './aloft.ts';
+import { aloftIn, feetIn, type Feet } from './aloft.ts';
 import { afootIn, onFoot as footOf } from './foot.ts';
 import { PINS, SHAPED } from './pins.ts';
 import { COMPASS, edgeAt, outlineOf, type Outline } from './outline.ts';
@@ -81,6 +81,8 @@ export interface RegionPlan {
   spans: readonly Span[];
   /** Squares of the wild layer's dice that lie where nobody gets up to (aloft.ts). */
   aloft?: readonly number[];
+  /** Where one gets to on foot, for the open country (aloft.ts). */
+  tread?: Feet;
   /** Who sits by the fire and who keeps watch is settled (alone.ts, back.ts), with a walk over the whole country: too much work for a server that starts. */
   stood?: true;
   /** Trodden by so many feet that the grass is gone: tracks and yards outside of the hubs. */
@@ -407,8 +409,8 @@ function settle(book: RegionContent): RegionPlan {
   const fifth = (v: number): number => Math.round(v * 5) / 5; worn.forEach((q, i) => { worn[i] = { x: fifth(q.x), z: fifth(q.z), r: fifth(q.r) }; });
   // Nor is the room a tree leaves; but what lies round a building follows from the building, and is not written down at all (bake.ts).
   const built = new Set(all.map((q) => `${Math.round(q.x * 1000)} ${Math.round(q.z * 1000)}`)); clearings.forEach((q, i) => { if (!built.has(`${Math.round(q.x * 1000)} ${Math.round(q.z * 1000)}`)) clearings[i] = { x: fifth(q.x), z: fifth(q.z), r: fifth(q.r + 0.05) }; });
-  const aloft = aloftIn(region);
-  return { region, book, places, structures: all, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, lanes, spans, entry, complaints, ...(aloft ? { aloft } : {}) };
+  const aloft = aloftIn(region), tread = feetIn(region);
+  return { region, book, places, structures: all, people, things, spawns, guards, villagers, chests, wakes, sites, stones, safe, clearings, worn, planted, hearts, lanes, spans, entry, complaints, ...(aloft ? { aloft } : {}), ...(tread ? { tread } : {}) };
 
 }
 
