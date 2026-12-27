@@ -38,7 +38,7 @@ export const FIXTURES: readonly FixtureDef[] = [
   { id: 'book_scale', kind: 'book', name: 'Notice by the Scales', x: 3.4, z: 34.8, yaw: N, verb: 'Read the notice', ms: 0, again: true, text: 'Customers are asked not to stand on the lighter pan. Underneath, with a nail: watch his thumb.' },
   { id: 'book_hoist', kind: 'book', name: 'Hoist Rules', x: 44.6, z: 9.8, yaw: S, verb: 'Read the rules', ms: 0, again: true, text: 'One up, one down. Never both. No children on the hoist. The last line is crossed out, and somebody has drawn a child on it, waving.' },
   { id: 'book_sacks', kind: 'book', name: 'Chalk on a Bin', x: 5.4, z: -0.2, yaw: N, verb: 'Read the chalk', ms: 0, again: true, text: 'no lamps past here. NO LAMPS. then who keeps lighting them' },
-  { id: 'book_order', kind: 'book', name: 'Standing Order', x: -70, z: 9, yaw: W, verb: 'Read the order', ms: 0, again: true, text: 'To Mr Quern. Whatever is not claimed in a year and a day. By order of the village, until further notice. Forty names. It has been pinned up again so often that it is mostly holes.', needs: 'boss:miller:down', else: 'He is standing in front of it.' },
+  { id: 'book_order', kind: 'book', name: 'Standing Order', x: -70, z: 9, yaw: W, verb: 'Read the order', ms: 0, again: true, text: 'To Mr Quern. Grind whatever is not claimed in a year and a day. By order of the village, until further notice. Forty names. It has been pinned up again so often that it is mostly holes.', needs: 'boss:miller:down', else: 'He is standing in front of it.' },
 ];
 
 /** The race still pulls, in turns, wherever a plank has gone. */
@@ -107,7 +107,7 @@ export const BOSSES: readonly BossDef[] = [
 ];
 
 export const RULES: readonly Rule[] = [
-  { on: 'boss:weigher:down', do: [{ t: 'gate', id: 'sack_door', open: true }, { t: 'checkpoint', id: 'store' }, { t: 'banner', text: 'The sack door hangs open. It goes down' }] },
+  { on: 'boss:weigher:down', do: [{ t: 'gate', id: 'sack_door', open: true }, { t: 'checkpoint', id: 'store' }, { t: 'banner', text: 'The sack door hangs open. There are stairs down' }] },
   // Nobody holds the other end any more.
   { on: 'adds:sackman:down', do: [{ t: 'unaura', aura: 'on_the_rope' }, { t: 'say', text: 'Sack? Pull. Sack?' }] },
   { on: 'boss:hoistman:down', do: [{ t: 'gate', id: 'crooked_door', open: true }, { t: 'checkpoint', id: 'bolting' }, { t: 'banner', text: 'The rope runs out, and a door at the west side gives' }] },

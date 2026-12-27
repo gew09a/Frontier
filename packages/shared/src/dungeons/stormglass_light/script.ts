@@ -103,10 +103,10 @@ export const BOSSES: readonly BossDef[] = [
 export const RULES: readonly Rule[] = [
   { on: 'adds:nan_bit:down', do: [{ t: 'unaura', aura: 'gale_scattered' }, { t: 'say', text: 'She has got hold of herself.' }] },
   { on: 'boss:little_nan:down', do: [{ t: 'gate', id: 'fog_door', open: true }, { t: 'checkpoint', id: 'labels' }, { t: 'banner', text: 'A hat comes down, turning, and settles on the floor' }] },
-  { on: 'boss:long_wednesday:down', do: [{ t: 'gate', id: 'kitchen_door', open: true }, { t: 'checkpoint', id: 'kitchen' }, { t: 'banner', text: 'It has stopped. One notices the quiet, and then that one is hungry' }] },
+  { on: 'boss:long_wednesday:down', do: [{ t: 'gate', id: 'kitchen_door', open: true }, { t: 'checkpoint', id: 'kitchen' }, { t: 'banner', text: 'It has stopped. One notices the quiet, and then how hungry one is' }] },
   { on: 'boss:gale_cut:down', do: [{ t: 'dismiss', enemy: 'gale_run' }, { t: 'banner', text: 'The corks go back in by themselves' }] },
-  { on: 'boss:hollis:down', do: [{ t: 'gate', id: 'gallery_door', open: true }, { t: 'checkpoint', id: 'lamp' }, { t: 'banner', text: '"Is there any left? She does it with turnip." He goes down, holding on to the rail' }] },
-  { on: 'boss:rowan_night:down', do: [{ t: 'banner', text: 'The last window is open. It goes out past the Needles, and then there are stars' }] },
+  { on: 'boss:hollis:down', do: [{ t: 'gate', id: 'gallery_door', open: true }, { t: 'checkpoint', id: 'lamp' }, { t: 'banner', text: '"Is there any dinner left? She does it with turnip." He goes down, holding on to the rail' }] },
+  { on: 'boss:rowan_night:down', do: [{ t: 'banner', text: 'The last window is open. The wind goes out past the Needles, and then there are stars' }] },
 ];
 
 const piecesOf = (...places: readonly string[]): string[] => ['gale_oilcloth', 'gale_seaboot', 'gale_brass'].flatMap((s) => places.map((p) => `${s}_${p}`));

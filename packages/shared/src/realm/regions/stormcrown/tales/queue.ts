@@ -13,7 +13,7 @@ export const QUEUE: Readonly<Record<string, TaleDraft>> = {
   },
   nineteenth: {
     level: 42, name: 'Nineteenth and Twentieth', giver: 'mrs_peverell', minLevel: 41,
-    text: 'He came up because it had rained on his hay. I came because it hadn\'t rained on my beans. It\'s thirty years on Thursday!\n\nI\'d like to do a light quilt. Those big moths, at the Fallen Observatory. Five good handfuls?',
+    text: 'My husband came up because rain spoilt his hay. I came because it hadn\'t rained on my beans. It\'s thirty years on Thursday!\n\nI\'d like to do a light quilt. Those big moths, at the Fallen Observatory. Five good handfuls?',
     calls: 'Not a word to him! He thinks that I\'ve forgotten what day it is!',
     wait: 'Not a word to him. He thinks that I\'ve forgotten what day it is. He thinks it every year.',
     done: 'Oh, that\'s no weight at all. He\'s knocked a hole through between the houses, at pillow height. I can hear him sanding.\n\nI still say it should\'ve rained on my beans. But I don\'t say it as though I minded.',

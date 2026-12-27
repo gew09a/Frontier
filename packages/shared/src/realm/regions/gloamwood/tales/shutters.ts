@@ -8,12 +8,12 @@ export const SHUTTERS: Readonly<Record<string, TaleDraft>> = {
     text: 'Light gets out, and something comes up to it, and breathes on the glass all night. So not one chink.\n\nThe High Numbers have got slack, out east. Where you see light, stuff it. Here\'s wax. Six.',
     calls: 'If there\'s somebody standing there already, go round behind him!',
     wait: 'Press it with your thumb till it\'s warm. If you can still see your thumb, more wax.',
-    done: 'I went up on the wall. Black as a boot, all the way to the trees.\n\nAnd they\'d moved off? Slowly. They would. And they look round. My mother used to say it was only the way they had their hats on.',
+    done: 'I went up on the wall. Black as a boot, all the way to the trees.\n\nAnd they\'d moved off? Slowly. They would. And they look back. My mother used to say they weren\'t really looking, it was only their hats.',
     goals: [use('chink', 6, 'Chinks stuffed with wax', 'high_numbers')], pay: { gear: ['chest', 'head'] },
   },
   knock: {
     level: 36, name: 'Low Down on the Door', giver: 'cress', after: ['to_candlecross'],
-    text: 'Something knocks at my door, every evening. Not up here. Down there. People talk louder till it stops, but there\'s only me at Forty.\n\nThey\'ve something in their hands. They go to the High Numbers. Find out what?',
+    text: 'Something knocks at my door, every evening. Right down low, by the step. People talk louder till it stops, but there\'s only me at Forty.\n\nThey\'ve something in their hands. They go to the High Numbers. Find out what?',
     calls: 'Three, and a stop, and three! It never tries the handle!',
     wait: 'Three, and a stop, and three. It never tries the handle.',
     done: 'Bowls. They were holding them out? Ninety years we\'ve been shouting so as not to hear somebody ask for something.\n\nAnd they\'ve kept it so clean. What do you put in it?',
@@ -21,10 +21,10 @@ export const SHUTTERS: Readonly<Record<string, TaleDraft>> = {
   },
   never_crowed: {
     level: 36, name: 'The Eleventh of His Line', giver: 'ferris', after: ['to_candlecross'], weight: 0.9,
-    text: 'That\'s Hector. There\'s always been a cock at Nineteen, and not one has ever crowed. What at?\n\nHis hens are out in the High Numbers. Somebody left the run open. It was me. Five?',
+    text: 'That\'s Hector. There\'s always been a cock at Nineteen, and not one has ever crowed. What would he crow at?\n\nHis hens are out in the High Numbers. Somebody left the run open. It was me. Five?',
     calls: 'They answer to Hen! All of them!',
     wait: 'They answer to Hen. All of them.',
-    done: 'Count them, Hector. He can\'t count, but I like him to feel it\'s his.\n\nHe did it again last night. He takes a breath, and you think, here we go. You don\'t like to go to bed, you see. In case.',
+    done: 'Count them, Hector. He can\'t count, but I like him to feel in charge.\n\nHe nearly did it again last night. He takes a breath, and you think, here we go. You don\'t like to go to bed, you see. In case.',
     goals: [use('pale_hen', 5, 'Hens brought home to Nineteen', 'high_numbers')], pay: { gear: ['trinket', 'back'] },
   },
   sunk_lamps: {
@@ -40,7 +40,7 @@ export const SHUTTERS: Readonly<Record<string, TaleDraft>> = {
     text: 'I\'m ninety-six, and I\'ve seen the sky. Nobody believes it.\n\nThere\'s a pool north, past Dimhollow, that never got the news. It\'s still got it in there. Go and look. And don\'t tell me what I want to hear!',
     calls: 'Put your face right to it! Wait till you\'ve stopped minding it!',
     wait: 'Get right down and put your face to it. If all you see is your face, wait till you\'ve stopped minding it.',
-    done: 'Say it again. Blue. I told them it was blue! And was there a white bit? That moved? There was. I\'d forgotten that.\n\nWhen there\'s only you. I\'d begun to think I was a silly little girl who\'d seen a plate.',
+    done: 'Say it again. Blue. I told them it was blue! And was there a white bit? That moved? There was. I\'d forgotten that.\n\nWhen you\'re the only one who saw it. I\'d begun to think I was a silly little girl who\'d seen a plate.',
     goals: [{ t: 'explore', area: 'still_pool', r: 24, label: 'Looked into the Still Pool' }], pay: { gear: ['head', 'ring'] },
   },
   fourth_candle: {
@@ -53,7 +53,7 @@ export const SHUTTERS: Readonly<Record<string, TaleDraft>> = {
   },
   landlord: {
     level: 40, name: 'Has Been Very Patient', giver: 'cress', after: ['fourth_candle'], hard: true, group: 2, weight: 1.8, minLevel: 38,
-    text: 'They\'ve stopped coming. The last one pointed up the hill, and ran. There\'s a big one, by the Still Pool, and he won\'t wait to be asked in.\n\nI don\'t say he isn\'t owed. But you can\'t be owed Mrs Pettifer.',
+    text: 'They\'ve stopped coming. The last one pointed up the hill, and ran. There\'s a big one, by the Still Pool, who won\'t wait to be asked in.\n\nI don\'t say he isn\'t owed. But you can\'t be owed Mrs Pettifer next door.',
     calls: 'And take him the bowl back! After, I mean! When he can hold it!',
     wait: 'Take him the bowl back. After, I mean. When he can hold it.',
     done: 'He sat down? With his knees up? And you put a light in, and he got smaller. He\'ll have been that size to begin with. It\'s only waiting that does it.\n\nThey\'re back. Third candle, on the dot. I\'ve had to buy a second tin.',

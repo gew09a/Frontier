@@ -20,7 +20,7 @@ export const PEOPLE: Readonly<Record<string, PersonDraft>> = {
     after: { come_about: ['I\'ve not had the order this year. First time in fifty-five. I went and stood in the yard for a bit.'] },
   },
   amity: { name: 'Amity Crewe', title: 'Taught Lightning to Sit', look: 'folk_monk', at: 'highanvil', by: 'cottage', lines: ['They\'re perfectly bright. It\'s their concentration.', 'Not "zap". We never said "zap". We said "discharge", and we said it with our hands in our laps.'], after: { headmaster: ['I\'ve a few of them in, of an evening. They sit on the curtain rail. I read to them. They can\'t sit still, but they\'ve never once missed.'] } },
-  haldis: { name: 'Haldis Rook', title: 'Weapons, Struck Four Times', look: 'folk_smith', at: 'highanvil', by: 'smithy', vendor: 'rook_blades', lines: ['Wooden grip, every one. You only learn that once.', 'I do my best work about a second after.'] },
+  haldis: { name: 'Haldis Rook', title: 'Weapons, Struck Four Times', look: 'folk_smith', at: 'highanvil', by: 'smithy', vendor: 'rook_blades', lines: ['Wooden grip, every one. You only learn that once.', 'I do my best work about a second after it hits.'] },
   corwen: { name: 'Corwen Pitch', title: 'Armour, Wooden Buttons', look: 'folk_armorer', at: 'highanvil', by: 'armory', vendor: 'pitch_coats', lines: ['Mail? Up here? I\'ll sell it you. I\'d wear it at home. I\'d wear it in bed.'] },
   nan: { name: 'Nan Tiller', title: 'Sundries, Not Yet Struck', look: 'folk_grocer', at: 'highanvil', by: 'store', vendor: 'not_yet', lines: ['I only came up with my husband. Eleven years! They\'re all very kind about it. They say it\'s bound to come.', 'I stood on the roof in March, with a spoon. Nothing.'] },
   gil: { name: 'Gilbert Rowe', title: 'Innkeeper, Struck Three Times', look: 'folk_innkeeper', at: 'highanvil', by: 'inn', vendor: 'earth_wire', inn: true, lines: ['The Earth Wire. Tea\'s black, milk\'s a rumour.', 'Don\'t mind the clocks. That one\'s right twice a day, and it\'s never the same twice.'] },
@@ -45,14 +45,14 @@ export const PEOPLE: Readonly<Record<string, PersonDraft>> = {
   tobias: { name: 'Tobias Ling', title: 'Thirty-First, Stables', look: 'folk_carter', at: 'thunder_steps', by: 'gate', stable: true, lines: ['I\'ll take you anywhere, only somebody\'s got to hold my place. No, not him.'] },
   perrock: {
     name: 'Perrock', title: 'Forty-Fourth, About the Salt', look: 'folk_peddler', at: 'thunder_steps', by: 'square',
-    lines: ['I\'m behind that gentleman. I don\'t mind. I\'ve been fifty-five years, I can do a few more weeks.', 'I came up the back way, behind the water. My legs went. I\'d forgotten that it was all stairs.', 'They keep asking me what I\'m complaining about. I say, nothing. They\'ve been ever so worried.'],
+    lines: ['I\'m behind that gentleman. I don\'t mind. I\'ve been fifty-five years getting here, I can do a few more weeks.', 'I came up the back way, behind the water. My legs went. I\'d forgotten that it was all stairs.', 'They keep asking me what I\'m complaining about. I say, nothing. They\'ve been ever so worried.'],
     after: { come_about: ['I\'m only down here to give up my place. Mam says that I\'m to have my old bed. It\'s this long. I\'ve put a chair on the end of it.'] },
   },
   steps_board: { name: 'Suggestions', title: 'Work at Thunder Steps', look: 'quest_board', at: 'thunder_steps', by: 'notice_board', board: true, lines: ['The oldest one says "Kindly look into this." The newest one says "We refer to our previous."'] },
   // ── The Eyrie ──
   talla: {
     name: 'Talla Tolm', title: 'Had About Enough', look: 'folk_farmwife', at: 'eyrie', by: 'lodge',
-    lines: ['He says hello. He didn\'t, he\'s asleep, but he\'d want to have.', 'It\'s this knee. It\'s going to do something about four o\'clock. The knee\'s never wrong, it\'s only never specific.', 'Did you get the wet one, in May? Was it all right? You\'d say if it wasn\'t.'],
+    lines: ['He says hello. He didn\'t, he\'s counting, but he\'d want to have.', 'It\'s this knee. It\'s going to do something about four o\'clock. The knee\'s never wrong, it\'s only never specific.', 'Did you get the wet one, in May? Was it all right? You\'d say if it wasn\'t.'],
     after: { come_about: ['Seven cups! What for? He won\'t tell me. He goes red. I said, was it for something nice?'], thank_you: ['I\'ve put it on the shelf, where the salt was. He\'s read it four times. He says that the spelling\'s better than it was in his day.'] },
   },
   hanno: {

@@ -17,10 +17,10 @@ export const REPLY: Readonly<Record<string, TaleDraft>> = {
   },
   a_cup_a_day: {
     level: 43, name: 'A Cup a Day', giver: 'sabeen', after: ['calves'], minLevel: 40, weight: 1.3,
-    text: 'A man came, with a clean coat. "There is work. A cup a day." Eleven of us cut stone, on a meadow southwest.\n\nMy cousin brings half of it to my daughter. He walks slowly, so as not to spill. End it.',
+    text: 'A man came, with a clean coat. "There is work. A cup a day." Eleven of us cut stone, on a meadow southwest.\n\nMy cousin saves half of it for me. He carries it slowly, so as not to spill. End it.',
     calls: 'They will not stop when you shout! Take away the hammers!',
     wait: 'They will not stop when you shout. They have been told that who stops gets nothing. Take away the hammers.',
-    done: 'He has slept for two days. There was a barrel, where the man with the coat sat. It had been full the whole time.\n\nMy daughter asked why he did not give it to them. I always knew an answer. This time I said, "Drink."',
+    done: 'He has slept for two days. There was a barrel, where the man with the coat sat. It had been full the whole time.\n\nMy cousin woke and asked why he never shared it. I always knew an answer. This time I said, "Drink."',
     goals: [hold('chisel_meadow', 'Chisel Meadow shut')], pay: { gear: ['hands', 'legs', 'offhand'] },
   },
   brown_with_barley: {
@@ -57,7 +57,7 @@ export const REPLY: Readonly<Record<string, TaleDraft>> = {
   },
   withdrawn: {
     level: 47, name: 'Cannot Be Withdrawn', giver: 'winifred', after: ['wrote_back', 'out_of_breath'], minLevel: 44, weight: 2.4, hard: true, group: 3,
-    text: 'We have withdrawn it, all forty-four complaints. The reply: "Passed to the Rodman, for Thursday." He keeps lightning in jars, at the Rodhouse. One sends it up to the person concerned.\n\nHe is ninety-three! That it be stopped. Carried.',
+    text: 'We have withdrawn all forty-three complaints. The reply: "Passed to the Rodman, for Thursday." He keeps lightning in jars, at the Rodhouse. They go to the person complained of.\n\nHe is ninety-three! That it be stopped. Carried.',
     calls: 'It\'s Wednesday! I only mention it!',
     wait: 'It\'s Wednesday. I only mention it.',
     done: 'It went straight up, and lit the whole mountain, and one could see right to the top. There\'s a light in a window there. There\'s washing.\n\nMr Voss said, "Is that all it is?" Is there any other business? No? I believe that\'s the first time.',

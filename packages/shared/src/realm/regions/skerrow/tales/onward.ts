@@ -16,7 +16,7 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
     text: 'Father Crake has my black ribbon for the wreaths, and I don\'t charge him. He\'s sent this roll back. He\'s no more need of it at present.\n\nI\'ve never known a chapel say that. Take it up again, and see if he meant it?',
     calls: 'You\'ll hear him first!',
     wait: 'North, on the cliff. You\'ll hear him first.',
-    done: 'I MEANT IT. Forgive me, it\'s the wind. It\'s a very good ribbon.\n\nI have only found, lately, that when I tie it on I can\'t remember what I\'m to look so sorry for. One does like to be sure who\'s at home.',
+    done: 'I MEANT IT. Forgive me, it\'s the wind. It\'s a very good ribbon.\n\nI have only found, lately, that when I tie it on I can\'t remember what I\'m to look so sorry for. One likes to know there\'s someone in the coffin.',
     goals: [see('Take the ribbon to Father Crake')], pay: { goods: { potion: 2 } },
   },
   wont_take_it_off: {

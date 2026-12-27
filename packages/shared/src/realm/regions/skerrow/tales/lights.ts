@@ -35,13 +35,13 @@ export const LIGHTS: Readonly<Record<string, TaleDraft>> = {
     done: 'Wind dropped at twenty past.\n\nYou\'ve got cake on you. It can\'t be cake, it\'s six years. That\'s marzipan! She\'ll be so pleased. It\'s only that she\'s never since been able to hang out a tablecloth.',
     goals: [kill('wedding_gale', 1, 'The Wedding Gale shown out', 'glass_sands')], pay: { gear: ['weapon', 'back', 'ring'], rarity: 'rare' },
   },
-  // The way up to the light, for whoever has just come to Skerrow: nothing has to be done first.
+  // The way up to the light: it lies beside the eighth tide, on the same sands.
   not_swede: {
     level: 20, name: 'He Doesn\'t Like Swede', giver: 'merrin', after: ['you_never_saw_me'], minLevel: 19,
-    text: 'I leave his dinner on the stair, and next day the plate\'s out, washed. Eight years. Today there wasn\'t a plate.\n\nGo down on the Glass Sands and look up at the lamp. Tell me what\'s in the windows.',
+    text: 'I leave Dad\'s dinner on the stair, and next day the plate\'s out, washed. Eight years. Today there wasn\'t a plate.\n\nGo down on the Glass Sands and look up at the lamp. Tell me what\'s in the windows.',
     calls: 'Count the windows! If one of them\'s snowing, that\'s all right! That\'s only the pantry!',
     wait: 'Glass Sands, and look up. If one of the windows is snowing, that\'s all right. That\'s only the pantry.',
-    done: 'Different weather in each? Then the corks are out, and he\'s up at the top with it.\n\nDon\'t take a crowd. He can\'t bear a crowd, he starts counting them. One person, who wipes their feet. He might let one person up.',
+    done: 'Different weather in each? Then the corks are out, and he\'s up at the top among them.\n\nDon\'t take a crowd. He can\'t bear a crowd, he starts counting them. One person, who wipes their feet. He might let one person up.',
     goals: [explore('glass_sands', 'What is in the windows')], pay: { gear: ['back', 'feet'] },
   },
   long_wednesday: {

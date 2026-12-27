@@ -3,7 +3,7 @@ import { rankFromLevel, type Known } from '../data/training.ts';
 import type { ClassId } from '../data/types.ts';
 import { NO_TALENTS, talentMods } from './mods.ts';
 import { TALENTS, TREES, type TalentInTree } from './trees/index.ts';
-import type { Build, Talents, TreeDef } from './types.ts';
+import type { Build, Role, Talents, TreeDef } from './types.ts';
 
 /** One point per level from here on. */
 export const FIRST_TALENT_LEVEL = 5;
@@ -25,6 +25,9 @@ export function mainTree(classId: ClassId, t: Talents): TreeDef | null {
   for (const tree of TREES[classId]) { const n = pointsIn(tree, t); if (n > most) { most = n; best = tree; } }
   return best;
 }
+
+/** What a party has in them. Whoever has learned nothing yet strikes. */
+export const roleOf = (classId: ClassId, t: Talents): Role => mainTree(classId, t)?.role ?? 'damage';
 
 export type SpendRefusal = 'unknown' | 'full' | 'points' | 'row' | 'needs';
 /** What stands in the way of one more point here, or null. */
