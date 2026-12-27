@@ -47,20 +47,19 @@ After dark a light goes up in the south, stays up for as long as it takes to say
 | 1 | 12 | Nib counts it. The Reeve: there is no light | see the Reeve | "I have told Nib" |
 | 2 | 12 | Wilkin: a barge that somebody has left the lamp on in | turn down four, on the Drift | it is further off than the Drift |
 | 3 | 13 | Idony: robbers' lamps | put out five, at Hurry Bend | she has known it since she was six |
-| 4 | 14 | Dribble: a moth | look at five, on Lantern Island | a moth goes round. That one is polite |
+| 4 | 14 | Dribble: a moth | look at four, on Lantern Island | a moth goes round. That one is polite |
 | 5 | 14 | Ambrose: marsh gas | a turf on five, at the Cuttings | Dorcas: that is an arm, and it is getting tired |
 | 6 | 15 | Harriet: a woman with a lamp, and nobody has the manners to wave | hold up Bella's sheet, on the Give | it goes up twice. It has never done that |
 | 7 | 15 | Caleb: the shine on his window | cover the panes, at the Folly | it goes up as high as this sill, and no higher |
 | 8 | 16 | Ansel: a dead man who has taken his lamp along | count them, at the Posts | she is not one of his. Those who "go to sea" have no post |
-| 9 | 16 | Bet: a heron | fetch the shutters, from the Standing Wood | when it goes up, somebody goes to sea |
-| 10 | 16 | Mercy: she wants another pair of hands | pull four reeds | all four are short |
-| 11 | 17 | Ines has set the soup by it | read the label, at the Keeping | "Up: cannot hold it." It is no call for one more, it asks to be relieved |
-| 12 | 17 | Prudence: it is hers, and he has never had an answer | tell Tobias that there is a light, in Old Reedwick | she lets go of the rope by so much |
-| 13 | 18 | Hal: if she cannot hold it, nobody holds it | ropes, and the Nineteenth, at the Mouths | water moves |
-| 14 | 18 | Caleb: up, and hold it, and do not bring it down | light the Folly, and stand in the door | it stays up. Then every village has one |
-| 15 | 18 | Nib has counted them. There is one more, in the north, and it does not ask | go to Skerrow | Isa Rowan counts as well |
+| 9 | 16 | Mercy: she wants another pair of hands | pull four reeds | all four are short |
+| 10 | 17 | Ines has set the soup by it | read the label, at the Keeping | "Up: cannot hold it." It is no call for one more, it asks to be relieved |
+| 11 | 17 | Prudence: it is hers, and he has never had an answer | tell Tobias that there is a light, in Old Reedwick | she lets go of the rope by so much |
+| 12 | 18 | Hal: if she cannot hold it, nobody holds it | ropes, and the Nineteenth, at the Mouths | water moves |
+| 13 | 18 | Caleb: up, and hold it, and do not bring it down | light the Folly, and stand in the door | it stays up. Then every village has one |
+| 14 | 18 | Nib has counted them. There is one more, in the north, and it does not ask | go to Skerrow | Isa Rowan counts as well |
 
-The work of a place opens with the page before it (`after` in the tales), as in Briarvale: first the bend, then the island, the Cuttings, Mudhaven, the Folly, the Posts, the Stilts, the Waiting, Old Reedwick, the Mouths. Whoever comes older finds what lies two levels below him fallen away and begins further on; whoever does everything is past a place now and then before he gets there, and goes round it. Stringtown, the man with the bottles and the Bar are for the second time in the west, from page 11 on.
+On the first pass there is the page and one thing beside it; everything else a place has opens two pages later, for whoever comes by again. (Bet's heron, the shutters, is one of those: it is another word for the light, but no page.) The work of a place opens with the page before it (`after` in the tales), as in Briarvale: first the bend, then the island, the Cuttings, Mudhaven, the Folly, the Posts, the Stilts, the Waiting, Old Reedwick, the Mouths. Whoever comes older finds what lies two levels below him fallen away and begins further on; whoever does everything is past a place now and then before he gets there, and goes round it. Stringtown, the man with the bottles and the Bar are for the second time in the west, from page 11 on.
 
 New with it: **Caleb Banister** at the Folly, who has cleaned a window for eleven years and wants to be told that it shines, and **Nan Tiller**, ferry until Tuesday, who sits where her ferry lies and has what there is to do at Hurry Bend.
 

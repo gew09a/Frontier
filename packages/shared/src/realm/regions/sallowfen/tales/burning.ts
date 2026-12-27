@@ -79,7 +79,7 @@ export const BURNING: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('eel_light', 'The Eel Light put out')], pay: { gear: ['wrists', 'ring', 'neck'] },
   },
   dear_brother: {
-    level: 17, name: 'Four Hundred, Facing the Sea', giver: 'matthias', after: ['bottles'], weight: 1.3,
+    level: 17, name: 'Four Hundred, Facing the Sea', giver: 'matthias', after: ['bottles', 'nineteenth'], weight: 1.3,
     text: '"My dear brother. Four hundred soldiers are on the beach. At low tide they walk out up to their belts, and back. There is nothing out that way but Skerrow.\n\nA person has come. They have a sword."',
     calls: '"I think that they would like to be told to go home!" Would you? I\'ll leave a space!',
     wait: '"They have not come back yet. I have left a space."',
