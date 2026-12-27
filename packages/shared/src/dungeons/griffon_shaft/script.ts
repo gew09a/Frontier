@@ -105,12 +105,12 @@ export const BOSSES: readonly BossDef[] = [
     ],
   },
   {
-    id: 'mother_of_nine', enemy: 'mother_of_nine', room: 'rookery', arena: ['rookery', 'brow'], x: NEST.x + 4, z: NEST.z, yaw: W, last: true, seals: ['net'], pace: [1, 0.6, 0.6], dear: [0.9, 1, 1], enrageMs: [600_000, 460_000, 420_000], loot: 'mother_of_nine',
+    id: 'mother_of_nine', enemy: 'mother_of_nine', room: 'rookery', arena: ['rookery', 'brow'], x: NEST.x + 4, z: NEST.z, yaw: W, last: true, seals: ['net'], pace: [1, 0.72, 0.7], dear: [0.93, 0.9, 0.88], enrageMs: [600_000, 460_000, 420_000], loot: 'mother_of_nine',
     carries: { aura: 'taken_up', abil: 'e_lets_go', to: ['brink_w', 'brink_e', 'brink_s'], free: [0.06, 0.05, 0.05] },
     phases: [
       { below: 1, every: [{ ms: [27_000, 24_000, 22_000], first: 11_000, do: [{ t: 'banner', text: 'The snow stands up on the edge of the cliff. Get into the updraught' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: [gale('w')] }], [{ t: 'hazard', runs: [gale('e')] }]] }] }] },
-      { below: 0.66, enter: [{ t: 'say', text: '(One, two, three, four. She stops at eight, and looks at you.)' }, { t: 'summon', enemy: 'shaft_nestling', count: [1, 2, 3, 4, 5], at: ['nest_1', 'nest_2', 'nest_3'] }], every: [{ ms: [26_000, 23_000, 21_000], first: 12_000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: [gale('n')] }], [{ t: 'hazard', runs: [gale('s')] }], [{ t: 'hazard', runs: [gale('e')] }], [{ t: 'hazard', runs: [gale('w')] }]] }] }] },
-      { below: 0.33, enter: [{ t: 'say', text: '(She counts again.)' }, { t: 'summon', enemy: 'shaft_nestling', count: [1, 2, 3, 4, 5], at: ['nest_3', 'nest_2', 'nest_1'] }], every: [{ ms: [27_000, 24_000, 22_000], first: 9000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: [gale('w'), gale('n', 5600)] }], [{ t: 'hazard', runs: [gale('e'), gale('s', 5600)] }]] }] }] },
+      { below: 0.66, enter: [{ t: 'say', text: '(One, two, three, four. She stops at eight, and looks at you.)' }, { t: 'summon', enemy: 'shaft_nestling', count: [1, 2, 2, 3, 4], at: ['nest_1', 'nest_2', 'nest_3'] }], every: [{ ms: [26_000, 23_000, 21_000], first: 12_000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: [gale('n')] }], [{ t: 'hazard', runs: [gale('s')] }], [{ t: 'hazard', runs: [gale('e')] }], [{ t: 'hazard', runs: [gale('w')] }]] }] }] },
+      { below: 0.33, enter: [{ t: 'say', text: '(She counts again.)' }, { t: 'summon', enemy: 'shaft_nestling', count: [1, 2, 2, 3, 4], at: ['nest_3', 'nest_2', 'nest_1'] }], every: [{ ms: [27_000, 24_000, 22_000], first: 9000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: [gale('w'), gale('n', 5600)] }], [{ t: 'hazard', runs: [gale('e'), gale('s', 5600)] }]] }] }] },
     ],
   },
 ];

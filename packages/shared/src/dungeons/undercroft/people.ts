@@ -83,7 +83,7 @@ export const UNDERCROFT_ABILITIES: readonly EnemyAbilityDef[] = [
     effects: [{ t: 'damage', base: 18, coeff: 1.5, life: 0.42 }], fx: { cast: 'shout', tier: 'large' }, telegraph: { shape: { k: 'cone', r: 11, angle: TAU * 0.2 }, at: 'self' }, ai: { minRange: 0, maxRange: 9.5, weight: 4 } },
   /** Whoever is in it when the hand closes is on record (see `carries`). */
   { ...base, id: 'e_take_it_down', name: 'Take It Down', school: 'physical', target: 'enemy', area: { k: 'aroundTarget', r: 3, maxTargets: 1 }, range: 24, castMs: 1700, cooldownMs: 24_000,
-    effects: [{ t: 'damage', base: 9, coeff: 0.8, life: 0.16 }, { t: 'aura', aura: 'on_record', on: 'target' }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 3 }, at: 'target' }, ai: { minRange: 0, maxRange: 24, weight: 6 } },
+    effects: [{ t: 'damage', base: 9, coeff: 0.8, life: 0.22 }, { t: 'aura', aura: 'on_record', on: 'target' }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 3 }, at: 'target' }, ai: { minRange: 0, maxRange: 24, weight: 6 } },
   { ...base, id: 'e_filed', name: 'Filed', school: 'shadow', target: 'none', area: single, range: 40, castMs: 4200, cooldownMs: 0, interruptible: true,
     effects: [{ t: 'damage', base: 27, coeff: 2.2, life: 0.54 }], fx: { cast: 'channel', tier: 'large' }, ai: { minRange: 0, maxRange: 0, weight: 0 } },
   /** A whole row of shelves comes over. */
@@ -113,7 +113,7 @@ export const UNDERCROFT_AURAS: readonly AuraDef[] = [
   { id: 'turned_up', name: 'Turned Up', desc: 'Damage dealt increased by 25%.', school: 'fire', harmful: false, durationMs: 9000, maxStacks: 1, damageDoneMult: 1.25 },
   { id: 'hung_up', name: 'Hung Up', desc: 'Something of yours is hanging on a hook. Damage dealt reduced by 40%.', school: 'arcane', harmful: true, durationMs: 9000, maxStacks: 1, damageDoneMult: 0.6 },
   { id: 'carried_unread', name: 'Carried', desc: 'Damage taken reduced by 45% while somebody still disagrees and is not heard.', school: 'shadow', harmful: false, durationMs: 0, maxStacks: 1, damageTakenMult: 0.55 },
-  { id: 'nobody_there', name: 'Nobody There', desc: 'The lamps are out. Damage taken reduced by 60% until one of them burns.', school: 'shadow', harmful: false, durationMs: 0, maxStacks: 1, damageTakenMult: 0.4 },
+  { id: 'nobody_there', name: 'Nobody There', desc: 'The lamps are out. Damage taken reduced by half until one of them burns.', school: 'shadow', harmful: false, durationMs: 0, maxStacks: 1, damageTakenMult: 0.5 },
   { id: 'on_record', name: 'On Record', desc: 'You are being taken down, word for word, and cannot move.', school: 'shadow', harmful: true, durationMs: 5200, maxStacks: 1 },
   { id: 'edmunds_lamp', name: 'Somebody Is Minding', desc: 'Damage taken reduced by 8%. A lamp is burning for you somewhere, and somebody knows why.', school: 'holy', harmful: false, durationMs: 1_800_000, maxStacks: 1, damageTakenMult: 0.92 },
 ];

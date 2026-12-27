@@ -97,7 +97,7 @@ describe('Lucan Sear', () => {
     expect(out).toHaveLength(1);
     strike(p, out[0]!, 2); run(200);
     expect(has(e, 'nobody_there')).toBe(false);
-    expect(cost(p, e) / dear).toBeCloseTo(2.5, 0);
+    expect(cost(p, e) / dear).toBeCloseTo(2, 0);
   });
 });
 

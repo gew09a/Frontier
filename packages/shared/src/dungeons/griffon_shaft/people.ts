@@ -99,7 +99,7 @@ export const SHAFT_ABILITIES: readonly EnemyAbilityDef[] = [
     effects: [{ t: 'damage', base: 24, coeff: 1.9, life: 0.42 }], fx: { cast: 'nova', tier: 'large' }, telegraph: { shape: { k: 'ring', inner: 5, r: 12 }, at: 'self' }, ai: { minRange: 0, maxRange: 11, weight: 3 } },
   /** Whoever is under it when it closes goes along (see `carries`). */
   { ...base, id: 'e_picks_one', name: 'Picks One', school: 'physical', target: 'enemy', area: { k: 'aroundTarget', r: 3, maxTargets: 1 }, range: 30, castMs: 1700, cooldownMs: 26_000,
-    effects: [{ t: 'damage', base: 10, coeff: 0.9, life: 0.14 }, { t: 'aura', aura: 'taken_up', on: 'target' }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 3 }, at: 'target' }, ai: { minRange: 0, maxRange: 28, weight: 6 } },
+    effects: [{ t: 'damage', base: 10, coeff: 0.9, life: 0.22 }, { t: 'aura', aura: 'taken_up', on: 'target' }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 3 }, at: 'target' }, ai: { minRange: 0, maxRange: 28, weight: 6 } },
   { ...base, id: 'e_lets_go', name: 'Lets Go', school: 'physical', target: 'none', area: single, range: 40, castMs: 4200, cooldownMs: 0, interruptible: true,
     effects: [{ t: 'damage', base: 28, coeff: 2.3, life: 0.52 }], fx: { cast: 'channel', tier: 'large' }, ai: { minRange: 0, maxRange: 0, weight: 0 } },
 ];

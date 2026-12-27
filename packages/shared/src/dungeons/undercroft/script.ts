@@ -52,21 +52,21 @@ const motions = (free: readonly number[], delayMs = 0): HazardRun[] => [1, 2, 3,
 const beams = (turns: number, seconds: number): HazardRun[] => [1, 2].map((i) => ({ hazard: 'beam', at: `beam_${i}`, turns, seconds, warnMs: 2200 }));
 const leaves = (turns: number, seconds: number): HazardRun[] => ['page_n', 'page_s'].map((at) => ({ hazard: 'loose_leaves', at, turns, seconds, warnMs: 2200 }));
 const gavel = (delayMs = 0): HazardRun => ({ hazard: 'gavel', at: 'table', seconds: 2.8, warnMs: 1700, delayMs });
-const dark = (a: number, b: number, c: number): Act[] => [{ t: 'say', text: 'Lights.' }, { t: 'aura', aura: 'nobody_there', on: 'boss' }, { t: 'summon', enemy: 'snuffer', count: [1, 1, 2, 3, 3], at: [`lamp_${a}`, `lamp_${b}`, `lamp_${c}`], idle: true }];
+const dark = (a: number, b: number, c: number): Act[] => [{ t: 'say', text: 'Lights.' }, { t: 'aura', aura: 'nobody_there', on: 'boss' }, { t: 'summon', enemy: 'snuffer', count: [1, 1, 1, 2, 3], at: [`lamp_${a}`, `lamp_${b}`, `lamp_${c}`], idle: true }];
 const row = (i: number): Act => ({ t: 'warn', abil: 'e_the_whole_row', at: [`rack_w${i}`] });
 const lit = (i: number): Act[] => [{ t: 'warn', abil: 'e_adjourned', at: [`lit_${i}`] }];
 
 export const BOSSES: readonly BossDef[] = [
   {
-    id: 'pym', enemy: 'pym', room: 'cloakroom', x: 0, z: 37, yaw: S, seals: ['cloak_door'], pace: [1, 0.6, 0.6], enrageMs: [480_000, 380_000, 340_000], loot: 'pym',
+    id: 'pym', enemy: 'pym', room: 'cloakroom', x: 0, z: 37, yaw: S, seals: ['cloak_door'], pace: [1, 0.6, 0.6], dear: [1, 1.32, 1.22], enrageMs: [480_000, 380_000, 340_000], loot: 'pym',
     phases: [
       { below: 1, every: [{ ms: [27_000, 24_000, 22_000], first: 12_000, do: [{ t: 'say', text: 'Two queues, please! And no, dear, I don\'t mind which.' }, { t: 'weigh', pans: ['queue_l', 'queue_r'], abil: 'e_two_queues', lands: 'e_wrong_queue' }] }] },
-      { below: 0.66, enter: [{ t: 'say', text: 'You won\'t be needing that. Nobody ever comes back for it.' }, { t: 'summon', enemy: 'coat_hook', count: [1, 1, 2, 2, 3], at: ['hook_nw', 'hook_se', 'hook_ne', 'hook_sw'], idle: true }, { t: 'summon', enemy: 'under_usher', count: [1, 1, 1, 2, 2], at: ['usher_w', 'usher_e'] }], every: [{ ms: [27_000, 24_000, 22_000], first: 13_000, do: [{ t: 'say', text: 'One queue is always longer. It\'s always yours.' }, { t: 'weigh', pans: ['queue_l', 'queue_r'], abil: 'e_two_queues', lands: 'e_wrong_queue' }] }] },
-      { below: 0.33, enter: [{ t: 'say', text: 'I had something of my own on forty-one. It\'ll come to me.' }, { t: 'summon', enemy: 'coat_hook', count: [1, 1, 2, 2, 3], at: ['hook_ne', 'hook_sw', 'hook_nw', 'hook_se'], idle: true }], every: [{ ms: [24_000, 21_000, 19_000], first: 9000, do: [{ t: 'weigh', pans: ['queue_l', 'queue_r'], abil: 'e_two_queues', lands: 'e_wrong_queue' }] }] },
+      { below: 0.66, enter: [{ t: 'say', text: 'You won\'t be needing that. Nobody ever comes back for it.' }, { t: 'summon', enemy: 'coat_hook', count: [1, 1, 1, 2, 2], at: ['hook_nw', 'hook_se', 'hook_ne', 'hook_sw'], idle: true }, { t: 'summon', enemy: 'under_usher', count: [1, 1, 1, 2, 2], at: ['usher_w', 'usher_e'] }], every: [{ ms: [27_000, 24_000, 22_000], first: 13_000, do: [{ t: 'say', text: 'One queue is always longer. It\'s always yours.' }, { t: 'weigh', pans: ['queue_l', 'queue_r'], abil: 'e_two_queues', lands: 'e_wrong_queue' }] }] },
+      { below: 0.33, enter: [{ t: 'say', text: 'I had something of my own on forty-one. It\'ll come to me.' }, { t: 'summon', enemy: 'coat_hook', count: [1, 1, 1, 2, 2], at: ['hook_ne', 'hook_sw', 'hook_nw', 'hook_se'], idle: true }], every: [{ ms: [24_000, 21_000, 19_000], first: 9000, do: [{ t: 'weigh', pans: ['queue_l', 'queue_r'], abil: 'e_two_queues', lands: 'e_wrong_queue' }] }] },
     ],
   },
   {
-    id: 'unanimous', enemy: 'unanimous', room: 'chapter', x: 67, z: 6, yaw: W, seals: ['chapter_door'], pace: [1, 0.6, 0.55], enrageMs: [480_000, 380_000, 340_000], loot: 'unanimous',
+    id: 'unanimous', enemy: 'unanimous', room: 'chapter', x: 67, z: 6, yaw: W, seals: ['chapter_door'], pace: [1, 0.6, 0.55], dear: [1.18, 1.4, 1.28], enrageMs: [480_000, 380_000, 340_000], loot: 'unanimous',
     phases: [
       { below: 1, every: [{ ms: [22_000, 19_000, 17_000], first: 9000, do: [{ t: 'say', text: 'MOVED. SECONDED. CARRIED.' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: motions([1, 2]) }], [{ t: 'hazard', runs: motions([3, 4]) }], [{ t: 'hazard', runs: motions([2, 3]) }]] }] }] },
       { below: 0.66, enter: [{ t: 'say', text: 'ONE OF US SAID NO. WHICH ONE OF US SAID NO?' }, { t: 'summon', enemy: 'dissenter', count: [2, 2, 3, 4, 4], at: ['seat_1', 'seat_4', 'seat_2', 'seat_3', 'seat_5'], idle: true }, { t: 'aura', aura: 'carried_unread', on: 'boss' }], every: [{ ms: [24_000, 20_000, 18_000], first: 12_000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: motions([1, 4]) }], [{ t: 'hazard', runs: motions([2, 3]) }], [{ t: 'hazard', runs: motions([1, 2]) }]] }] }] },
@@ -74,7 +74,7 @@ export const BOSSES: readonly BossDef[] = [
     ],
   },
   {
-    id: 'sear', enemy: 'sear', room: 'wicks', x: -38, z: 34, yaw: N, seals: ['wick_gate'], pace: [1, 0.65, 0.65], enrageMs: [480_000, 380_000, 340_000], loot: 'sear',
+    id: 'sear', enemy: 'sear', room: 'wicks', x: -38, z: 34, yaw: N, seals: ['wick_gate'], pace: [1, 0.65, 0.65], dear: [1.2, 1.36, 1.25], enrageMs: [480_000, 380_000, 340_000], loot: 'sear',
     phases: [
       { below: 1, every: [{ ms: [34_000, 30_000, 28_000], first: 13_000, do: [{ t: 'oneOf', acts: [dark(1, 6, 2), dark(3, 4, 5), dark(5, 1, 3)] }] }] },
       { below: 0.66, enter: [{ t: 'say', text: 'You are standing in my light. So is everybody.' }, { t: 'go', mark: 'bench', ms: 11_500 }, { t: 'wait', ms: 1000 }, { t: 'hazard', runs: beams(0.9, 9) }], every: [{ ms: [36_000, 32_000, 30_000], first: 19_000, do: [{ t: 'oneOf', acts: [dark(2, 6, 4), dark(3, 1, 5), dark(4, 2, 6)] }] }] },
@@ -82,7 +82,7 @@ export const BOSSES: readonly BossDef[] = [
     ],
   },
   {
-    id: 'minutes', enemy: 'minutes', room: 'records', x: -30.5, z: -27, yaw: S, seals: ['records_gate'], pace: [1, 0.6, 0.6], enrageMs: [500_000, 400_000, 360_000], loot: 'minutes',
+    id: 'minutes', enemy: 'minutes', room: 'records', x: -30.5, z: -27, yaw: S, seals: ['records_gate'], pace: [1, 0.6, 0.6], dear: [1.06, 1.3, 1.2], enrageMs: [500_000, 400_000, 360_000], loot: 'minutes',
     carries: { aura: 'on_record', abil: 'e_filed', to: ['file_n', 'file_e', 'file_s'], free: [0.06, 0.05, 0.05] },
     phases: [
       { below: 1, every: [{ ms: [19_000, 17_000, 15_000], first: 9000, do: [{ t: 'oneOf', acts: [[row(1)], [row(2)], [row(3)]] }] }] },
