@@ -5,6 +5,7 @@ import type { Structure, StructureKind } from '../frontier/layout.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import { sizeOf } from './boxes.ts';
 import { dry, type Spot } from './ground.ts';
+import { homesOf, type Ground } from './grounds.ts';
 import { HEARTS } from './hearts.ts';
 import { cellKey, type Heart, type RegionPlan } from './plan.ts';
 import { COAST_WONDERS } from './wonders/coast.ts';
@@ -15,6 +16,7 @@ import { REACH_WONDERS } from './wonders/reach.ts';
 import { GLOAM_WONDERS } from './wonders/gloam.ts';
 import type { Wonder } from './wonders/kit.ts';
 import { RIFT_WONDERS } from './wonders/rift.ts';
+import { WONDER_KINDS, type WonderStructureKind } from './wonders/kinds.ts';
 import { LIMBS } from './wonders/limbs.ts';
 import { WYRM_WONDERS } from './wonders/wyrm.ts';
 import { CROWN_WONDERS } from './wonders/crown.ts';
@@ -41,6 +43,10 @@ function middleOf(h: Heart, name: string): { at(right: number, before: number): 
 }
 /** Whether all of it would stand on dry ground, with its middle there. For whoever looks for the site. */
 export const wouldBeDry = (name: string, area: string, at: (right: number, before: number) => Spot): boolean => (WONDERS_BY_HEART[name]?.pieces(mulberry32(hashString(`${area} wonder`))) ?? []).every(([, right, before]) => { const p = at(right, before); return dry(p.x, p.z); });
+/** One more whenever the rules change by which a middle with a large thing finds its spot (filling.ts). */
+const SEAT_RULE = 2;
+/** What the middles of a country are laid from, for the key of its plan: whoever changes a layout, or how large a thing is, has to lay the plan anew, and is told so. */
+export const middlesKey = (book: RegionPlan['book']): unknown[] => { const l = Object.values(book.draft.areas).flatMap((a) => (a.heart && (HEARTS as Record<string, Ground>)[a.heart]?.seat ? [a.heart] : [])); return l.length === 0 ? [] : [[SEAT_RULE, ...l.map((name) => { const { pieces, trees, ...rest } = (HEARTS as Record<string, Ground>)[name]!, w = WONDERS_BY_HEART[name]?.pieces(mulberry32(1)) ?? []; return [name, rest, pieces(mulberry32(1), homesOf('skerrow')), trees?.(mulberry32(1)) ?? 0, w, w.map(([kind]) => WONDER_KINDS[kind as WonderStructureKind]?.foot ?? 0)]; })]]; };
 /** Every one of them with its pieces as they stand on the land, for tests and for tools. */
 export function wondersOf(plan: Pick<RegionPlan, 'book' | 'hearts'>): { area: string; name: string; middle: Spot; yaw: number; pieces: Structure[] }[] {
   return plan.hearts.flatMap((h) => {

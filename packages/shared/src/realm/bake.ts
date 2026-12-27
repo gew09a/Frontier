@@ -19,6 +19,7 @@ import type { Outline } from './outline.ts';
 import { isBuilt } from './builtTown.ts';
 import { spreads } from './grow.ts';
 import type { Clearing, Place, RegionPlan } from './plan.ts';
+import { middlesKey } from './wonders.ts';
 
 /**
  * Putting a region on the land takes a second or two, and neither a server tick nor a picture has that long.
@@ -122,7 +123,7 @@ export function planKey(region: RegionId): string {
   // The land says itself which one it is. Asking it for heights would lay down half a country, only to find out that nothing has changed.
   const book = bookOf(region), land = theLand(), ground = land.hash ?? land.roads.map((r) => [r.points.length, r.points[0], r.points.at(-1)]);
   const below = new Set<string>(Object.keys(book?.draft.below?.enemies ?? {}).map((n) => realmId(region, n))), levels = book && Object.values(book.enemies).filter((e) => !below.has(e.id)).map((e) => [e.id, e.level]);
-  const key = digest(JSON.stringify([PLAN_VERSION, guestsKey(region), contSites().filter((s) => s.region === region), ground, levels, book?.draft, ...(book && spreads(book) ? [GROUNDS_VERSION] : []), ...(book && Object.values(book.draft.hubs).some(isBuilt) ? [TOWN_VERSION] : [])], (k, v: unknown) => (WORDS.has(k) ? undefined : typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v)));
+  const key = digest(JSON.stringify([PLAN_VERSION, guestsKey(region), contSites().filter((s) => s.region === region), ground, levels, book?.draft, ...(book && spreads(book) ? [GROUNDS_VERSION] : []), ...(book ? middlesKey(book) : []), ...(book && Object.values(book.draft.hubs).some(isBuilt) ? [TOWN_VERSION] : [])], (k, v: unknown) => (WORDS.has(k) ? undefined : typeof v === 'number' ? Math.round(v * 1e6) / 1e6 : v)));
   keys.set(region, key);
   return key;
 }
