@@ -13,7 +13,7 @@ import { pagesOf, buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, t
 import { verdictOf } from '../src/ui/logic/gear.ts';
 import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
-import { areaBand, countText, goalAbout, goalLines, isErrand, isOnTheWay, isOverMyHead, markOver, nearestGoal, nextAfter, nextOffer, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, waitsForWord, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
+import { areaBand, countText, goalAbout, goalLines, isErrand, isForMore, isOnTheWay, isOverMyHead, markOver, nearestGoal, nextAfter, nextOffer, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, waitsForWord, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
 import { favourite, firstPage, goOn, handInWords, hasHall, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
 import { foeIcon, goodIcon, iconIds, shopIcon } from '../src/ui/icons/index.ts';
 
@@ -288,6 +288,12 @@ describe('a conversation', () => {
     expect(nextOffer(me((t) => t === out), 16, 'mage', 'sallowfen', from.x, from.z)?.id).toBe(out.id);
     // Joan stands in Hollowdown, and what she has is written in the book of the fen.
     expect(nextOffer(me((t) => t.id === 'tale:sallowfen:further_down'), 12, 'mage', 'hollowdown', 0, 0)?.giver).toBe('hollowdown:joan');
+  });
+  it('leads somebody alone to what he can do by himself first, and to a camp of the Host when there is nothing else', () => {
+    const d = (id: string) => TALES[`tale:sallowfen:${id}`]!, hold = d('one_to_ten'), plain = d('hurry');
+    expect(isForMore(hold, hold.level)).toBe(true); expect(isForMore(hold, hold.level + 3), 'three levels above it he can').toBe(false); expect(isForMore(plain, 13)).toBe(false); expect(isForMore(d('button'), 18)).toBe(true);
+    const at = PEOPLE['sallowfen:nib' as PersonId], w = (id: string, x: number) => ({ ...wire(`sallowfen:${id}`, 'active'), goals: [{ x: at.x + x, z: at.z, r: 5 }] }), followed = (party: unknown, ...t: ReturnType<typeof w>[]) => createTracking({ g: { state: { quests: { log: [] }, tales: log(t), zone: 'continent', party, ways: new Set(), me: { name: 'Una', level: 15, x: at.x, z: at.z }, entities: new Map() } }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]).followed?.id;
+    expect(followed(null, w('one_to_ten', 60), w('hurry', 300))).toBe('tale:sallowfen:hurry'); expect(followed({ members: [] }, w('one_to_ten', 60), w('hurry', 300))).toBe('tale:sallowfen:one_to_ten'); expect(followed(null, w('one_to_ten', 60))).toBe('tale:sallowfen:one_to_ten');
   });
   it('points at work that is for one when one joins, however the log comes in, and afterwards at what one has just been given', () => {
     let clock = 1000; const now = vi.spyOn(performance, 'now').mockImplementation(() => clock), heard: Record<string, () => void> = {};

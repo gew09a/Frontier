@@ -4,20 +4,20 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Why the boglings upriver sit in rows and all look this way. Levels 12 to 15. */
 export const ROWS: Readonly<Record<string, TaleDraft>> = {
   rows: {
-    level: 14, name: 'He Says Hush', giver: 'pim', ender: 'dribble', after: ['false_lights'],
-    text: 'He says hush. There\'s something in the water that goes mmm.\n\nThe boglings have gone quiet too! They\'re on Lantern Island, in rows, with gaps. Go and sit in four! What are they looking at?',
-    calls: 'Don\'t fidget! They hate it if you fidget, that was last time!',
-    wait: 'Just sit. Don\'t fidget. They hate it if you fidget, that was last time.',
+    level: 14, name: 'He Says Hush', giver: 'dribble', after: ['false_lights'],
+    text: 'They sit in rows, over on the island. There are gaps. I was one of the gaps.\n\nOne cannot ask from the front, and I have asked from the back. You go. Sit in four of them, and see what it is they look at.\n\nIf somebody says hush, that is only my cousin.',
+    calls: 'Do not fidget. They hate it if one fidgets. That was last time.',
+    wait: 'Just sit. Do not fidget. That was last time.',
     done: 'You sat badly, but you sat.\n\nThey look at the voice. It lives in the deep bit, by the old man who does not talk. They bring it supper. I have a question about that.',
     goals: [use('empty_place', 4, 'Empty places sat in', 'lantern_island')], pay: { gear: ['back', 'chest'] },
   },
   covered_dish: {
-    level: 14, name: 'The Collection', giver: 'pim', after: ['false_lights'],
-    text: 'The boglings have got dishes, with cloths on, like supper! They carry them down the river, and come back, and they\'re empty!\n\nIf you knock them over they drop it. Get six.',
-    calls: 'And don\'t lick anything!',
-    wait: 'They\'re clean cloths. Where does a bogling get a clean cloth?',
+    level: 14, name: 'The Collection', giver: 'dribble', ender: 'pim', after: ['false_lights'],
+    text: 'They carry dishes to the voice, with a clean cloth on. I was not told what is in them. I was told not to look.\n\nIf you knock one of us over, he drops it. I know, because I dropped mine. Bring six to the small one at the Bellwater. She knows about food, and she tells one everything.',
+    calls: 'Do not lick anything.',
+    wait: 'They are clean cloths. I do not know where they come from. We are not clean.',
     done: 'Eels. Those are our eels! And somebody\'s bread with a bite out, and they\'ve turned the bite round to the back.\n\nHe\'s gone a funny colour. He said a word! He said "bell". That\'s the first one since the frost. Then he did a roof, and then he did water. That\'s the abbey. The one that sank.',
-    goals: [collect(['pew_bogling', 'bogling_deacon'], 6, 'Covered dishes', 'lantern_island', 0.5)], pay: { gear: ['wrists', 'waist'] },
+    goals: [collect(['pew_bogling', 'bogling_deacon'], 6, 'Covered dishes', 'lantern_island', 0.55)], pay: { gear: ['wrists', 'waist'] },
   },
   bearers: {
     level: 14, name: 'A Question About the Sitting', giver: 'dribble', after: ['rows'], weight: 1.2,
