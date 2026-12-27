@@ -62,6 +62,8 @@ Three classes, three seeds each, on foot, 125 minutes from level 10 (`valeHour.t
 
 "Any" counts those as well who come by a second time, the goose for instance. After 14 it is 6 to 11 minutes, and 9 to 19 to the next new one: by then he has met nearly everybody.
 
+**Whoever comes at 11,** as most do out of Briarvale, has it even as well (one ranger, one evening of 100 minutes, not three): 20, 25, 17 and 16 minutes for the levels up to 15, 31 quests, no death, 20 things nobody ordered and never more than nine minutes until the next new one.
+
 **What made the difference to the morning of the same day** (11 to 13 things nobody ordered in 110 minutes, and up to 37 minutes without a new one):
 - **Whoever is on his own is looked for.** Eleven people of Hollowdown go about the country, and when somebody has walked alone for five and a half minutes, the one of them who lives nearest comes up to him (`roams`, vale/pieces.ts).
 - **Three with something to do:** a door in the open, the leaves of a parish book in the wind, and three ringers without a bell who are one short.
