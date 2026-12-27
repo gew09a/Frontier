@@ -106,12 +106,16 @@ export function cornersOf(p: Paper, r: number): Spot[] {
 export const inside = (line: readonly Spot[], x: number, z: number): boolean => { let odd = false; for (let i = 0, k = line.length - 1; i < line.length; k = i++) { const a = line[i]!, b = line[k]!; if (a.z > z !== b.z > z && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) odd = !odd; } return odd; };
 
 export interface Gate extends Site2D { half: number }
+/** Rise over run from which on a stretch of wall would hang in the air with one end; and metres that the ground may fall away under a tower. */
+const BREAK = 1.15, FALLS_M = 1.9;
 /** Pieces along one stretch, as many as it takes, their fronts away from `within`. */
 function stretch(p: Paper, w: WallLook, a: Spot, b: Spot, within: Spot): void {
   const L = hypot(b.x - a.x, b.z - a.z); if (L < 1.2) return;
   const n = Math.max(1, Math.ceil(L / (w.half * 2 * 0.97))), step = L / n, s = Math.max(0.6, Math.min(1, (step * 1.04) / (w.half * 2))), dx = (b.x - a.x) / L, dz = (b.z - a.z) / L;
   let nx = dz, nz = -dx; if (nx * ((a.x + b.x) / 2 - within.x) + nz * ((a.z + b.z) / 2 - within.z) < 0) { nx = -nx; nz = -nz; }
-  for (let i = 0; i < n; i++) { const x = a.x + dx * step * (i + 0.5), z = a.z + dz * step * (i + 0.5); if (depthAt(x, z) > 1.1 || contRoadDistance(x, z) < 1.4) continue; p.set(w.piece, x, z, atan2(nx, nz), s); }
+  // Not in a road, neither with its middle nor with an end; and where the ground breaks off under it the edge is wall enough.
+  const end = w.half * s * 0.96, broken = (x: number, z: number): boolean => { const h = contHeight(x, z); return [-end, end].some((t) => Math.abs(contHeight(x + dx * t, z + dz * t) - h) > end * BREAK || contRoadDistance(x + dx * t, z + dz * t) < 0.6); };
+  for (let i = 0; i < n; i++) { const x = a.x + dx * step * (i + 0.5), z = a.z + dz * step * (i + 0.5); if (depthAt(x, z) > 1.1 || contRoadDistance(x, z) < 1.4 || broken(x, z)) continue; p.set(w.piece, x, z, atan2(nx, nz), s); }
 }
 /** The wall itself, with a gate in the front and, if asked, one in the edge nearest to `back`. */
 export function wallRound(p: Paper, w: WallLook, line: readonly Spot[], back = false): Gate[] {
@@ -128,7 +132,7 @@ export function wallRound(p: Paper, w: WallLook, line: readonly Spot[], back = f
     if (i === n - 1) doorIn(b, a, p.spot(0, 60)); else if (i === rear && L > w.gateHalf * 2 + 3) doorIn(a, b, { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }); else stretch(p, w, a, b, mid);
   }
   if (w.corner) for (const q of line) p.set(w.corner, q.x, q.z, p.rng() * 6);
-  if (w.tower) { const stood: Spot[] = []; for (const q of line) { if (stood.some((o) => hypot(o.x - q.x, o.z - q.z) < w.tower!.apart) || depthAt(q.x, q.z) > 0.8) continue; const d = hypot(mid.x - q.x, mid.z - q.z) || 1, k = w.tower.inside, x = q.x + ((mid.x - q.x) / d) * k, z = q.z + ((mid.z - q.z) / d) * k; if (depthAt(x, z) > 0.8) continue; stood.push(q); p.set(w.tower.kind, x, z, atan2(q.x - mid.x, q.z - mid.z)); } }
+  if (w.tower) { const stood: Spot[] = []; for (const q of line) { if (stood.some((o) => hypot(o.x - q.x, o.z - q.z) < w.tower!.apart) || depthAt(q.x, q.z) > 0.8) continue; const d = hypot(mid.x - q.x, mid.z - q.z) || 1, k = w.tower.inside, x = q.x + ((mid.x - q.x) / d) * k, z = q.z + ((mid.z - q.z) / d) * k; if (depthAt(x, z) > 0.8 || Array.from({ length: 8 }, (_, i) => contHeight(x + sin(i * 0.785) * 2.8, z + cos(i * 0.785) * 2.8)).some((h) => h < contHeight(x, z) - FALLS_M)) continue; stood.push(q); p.set(w.tower.kind, x, z, atan2(q.x - mid.x, q.z - mid.z)); } }
   return gates;
 }
 /** Groves cut down round a hold: only where there was something to cut. */

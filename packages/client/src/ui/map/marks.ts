@@ -2,6 +2,7 @@ import { PING_MS, PARTY_MAX, type ZoneId } from '@frontier/shared';
 import type { ClientState } from '../../contracts.ts';
 import { div, flagOf, placeOf, shownOf, textOf } from '../dom.ts';
 import type { Ui } from '../ui.ts';
+import { createCrowd } from './crowd.ts';
 
 /** From metres to px of a map, and whether the place lies beyond its rim. Null: not on this piece of it. */
 type OnMap = (x: number, z: number) => { x: number; y: number; far?: boolean } | null;
@@ -58,11 +59,12 @@ const STILL = 5;
  * Right click: look here. Double click: my waypoint, or away with it. Both without a key held down, because a Chromebook has a right click
  * (two fingers) and no two systems leave the same keys free for it. `size`: of the surface in its own px, border and all, however much it is zoomed.
  */
-export function pointOut(ui: Ui, surface: HTMLElement, size: () => { w: number; h: number }, to: (x: number, z: number) => { x: number; y: number }, note?: HTMLElement): { update(): void } {
+export function pointOut(ui: Ui, surface: HTMLElement, size: () => { w: number; h: number }, to: (x: number, z: number) => { x: number; y: number }, note?: HTMLElement): { update(zone?: ZoneId): void } {
   const { state, intents } = ui.g;
-  let down = { x: 0, y: 0 };
+  let down = { x: 0, y: 0 }, shows: ZoneId | null = null;
   const placeAt = (e: MouseEvent): { px: number; py: number; x: number; z: number } | null => {
-    if (!state.party || !state.zoneDef || (e.target instanceof Element && e.target.closest('.land__tools'))) return null;
+    // A map of another land than the one I am in: only the one who runs the game opens that, and not to show his party something.
+    if (!state.party || !state.zoneDef || (shows !== null && shows !== state.zone) || (e.target instanceof Element && e.target.closest('.land__tools'))) return null;
     const r = surface.getBoundingClientRect(), s = size(), px = ((e.clientX - r.left) / r.width) * s.w - surface.clientLeft, py = ((e.clientY - r.top) / r.height) * s.h - surface.clientTop, p = fromMap(to, px, py), b = state.zoneDef.bounds;
     return p.x >= b.minX && p.x <= b.maxX && p.z >= b.minZ && p.z <= b.maxZ ? { px, py, ...p } : null;
   };
@@ -80,17 +82,32 @@ export function pointOut(ui: Ui, surface: HTMLElement, size: () => { w: number; 
   });
   const shown = note ? shownOf(note) : null;
   if (note) { note.className = 'pmark__note'; note.textContent = 'Right click: ping. Double click: waypoint'; }
-  return { update() { shown?.(state.party !== null); } };
+  return { update(zone) { shows = zone ?? null; shown?.(state.party !== null); } };
 }
 
-/** Both of it on one of the big maps. */
+/** For the one who runs the game: a click with Ctrl held, and he is there. Before anything on the map hears of it. */
+function goByMap(ui: Ui, surface: HTMLElement, size: () => { w: number; h: number }, to: (x: number, z: number) => { x: number; y: number }): { update(zone: ZoneId): void } {
+  const { state, intents } = ui.g;
+  let zone: ZoneId | null = null, note: HTMLElement | null = null;
+  surface.addEventListener('click', (e) => {
+    if (!state.desk || !zone || !e.ctrlKey) return;
+    e.preventDefault(); e.stopPropagation();
+    const r = surface.getBoundingClientRect(), s = size(), p = fromMap(to, ((e.clientX - r.left) / r.width) * s.w - surface.clientLeft, ((e.clientY - r.top) / r.height) * s.h - surface.clientTop);
+    intents.dev({ k: 'toPoint', zone, x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10 });
+  }, { capture: true });
+  // Written down only for him: on nobody else's page there is so much as a hidden word of it.
+  return { update(z) { zone = z; if (state.desk) note ??= div('map__go', surface, 'Ctrl + click: go there'); if (note) note.hidden = !state.desk; } };
+}
+
+/** Both of it on one of the big maps, and for the one who runs the game everybody besides. */
 export function createPartyMarks(ui: Ui, surface: HTMLElement, layer: HTMLElement, size: () => { w: number; h: number }, to: (x: number, z: number) => { x: number; y: number }): { update(zone: ZoneId, now: number): void } {
-  const marks = createMarks(ui.g.state, layer), hand = pointOut(ui, surface, size, to, div('', surface));
+  const crowd = createCrowd(ui.g.state, layer), marks = createMarks(ui.g.state, layer), hand = pointOut(ui, surface, size, to, div('', surface)), go = goByMap(ui, surface, size, to);
   return {
     update(zone, now) {
-      const s = size();
-      hand.update();
-      marks.update(zone, (x, z) => { const p = to(x, z); return p.x > -20 && p.y > -20 && p.x < s.w + 20 && p.y < s.h + 20 ? p : null; }, now);
+      const s = size(), inside = (x: number, z: number): { x: number; y: number } | null => { const p = to(x, z); return p.x > -20 && p.y > -20 && p.x < s.w + 20 && p.y < s.h + 20 ? p : null; };
+      hand.update(zone); go.update(zone);
+      crowd.update(zone, inside);
+      marks.update(zone, inside, now);
     },
   };
 }

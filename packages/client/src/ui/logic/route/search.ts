@@ -25,7 +25,7 @@ export const PRICE = [0, 9, 8] as const, WILD = 12, WORST = 250, SHUT = 255;
 /** So many levels above mine, and I am better off going round. What that adds on wild ground, on a track, and on a road, where people are let be. */
 const TOO_STRONG = 2, THERE = [72, 56, 14] as const;
 /** Squares. Nobody waits for a longer search than this, twice. */
-const MOST = 90_000;
+const MOST = 150_000;
 /** Metres of road that a ride in a basket is worth. */
 const RIDE_M = 40;
 /** So far beyond the two ends somebody may have to go round. */

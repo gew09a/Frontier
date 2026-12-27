@@ -1,5 +1,5 @@
 import { hideOf } from '@frontier/shared/crafts';
-import { ENEMIES, sheetOf, trueX, byStone, countryOf, FLYING, isMeant, leavesHome, MAX_ACTIVE_TALES, roomTaken, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { ENEMIES, fitsAlways, sheetOf, trueX, byStone, countryOf, FLYING, isMeant, leavesHome, MAX_ACTIVE_TALES, roomTaken, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
@@ -70,6 +70,8 @@ const NONE: ReadonlySet<string> = new Set();
 const HOME_M = 150;
 /** One town, from one end to the other. */
 const HERE_M = 130;
+/** So far into another country one is there, and not only on a road that cuts a corner of it. Looked at every so often. */
+const OVER_M = 150, UNDERFOOT_MS = 500;
 /** In the middle of a sentence: "In Hollowdown". */
 export const countryOfTask = (t: Task): string => (t.kind === 'quest' ? 'the frontier' : countryOf(t.d.region).replace(/^The /, 'the '));
 const questTask = (q: WireQuest): Task => ({ kind: 'quest', q, id: q.def.id, name: q.def.name, ready: q.status === 'ready', foes: NONE, things: NONE });
@@ -97,11 +99,12 @@ export function createTracking(ui: Ui): Tracking {
   /** Who the arrow goes to when nobody has asked me for anything I could do: the next page of the thread, then whoever has something for me, and at the end of Briarvale the coach. */
   const whoNext = (mine: readonly Task[]): TaleDef | null => {
     const me = state.me, vale = zone === 'briarvale', c = state.classId ?? 'warrior';
-    // Nobody is sent to people whose work he could not take on.
-    if (!me || (!vale && zone !== 'continent') || roomTaken(tales.log, level) >= MAX_ACTIVE_TALES) return null;
+    if (!me || (!vale && zone !== 'continent')) return null;
     // The first one of all is Alda, whoever happens to stand half a step nearer.
     if (vale && tales.done.size === 0 && tales.log.length === 0) return TALES['tale:welcome']!;
     const country = vale ? null : regionAt(me.x, me.z), page = vale || country ? openPage(tales, level, country) : null;
+    // Nobody is sent to people whose work he could not take on. A page always has room.
+    if (roomTaken(tales.log, level) >= MAX_ACTIVE_TALES) return page && fitsAlways(page, tales.log.length) ? page : null;
     const mineNow = mine.filter((x) => x.kind === 'tale' && !isLater(x));
     if (vale && (page || mineNow.length > 0)) return page;
     // Out there one is sent on at the first door already, half a kilometre. First what this town has to do, if all I have is a way to go; then the next page of the country's thread.
@@ -109,7 +112,7 @@ export function createTracking(ui: Ui): Tracking {
     // Whoever has the page stands in this very place: then nobody else comes before him. What he himself has beside it he says first.
     const pageHere = page && here?.giver !== page.giver && Math.hypot(trueX(PEOPLE[page.giver].x) - trueX(me.x), PEOPLE[page.giver].z - me.z) <= HERE_M;
     if (here || page || mineNow.length > 0) return pageHere ? page : here ?? page;
-    return nextOffer(tales, level, c, country, me.x, me.z, Infinity, !state.party) ?? (vale && tales.done.has('tale:road') ? COACH : null);
+    return nextOffer(tales, level, c, country, me.x, me.z, Infinity, !state.party) ?? (vale ? (tales.done.has('tale:road') ? COACH : null) : nextOffer(tales, level, c, 'anywhere', me.x, me.z, Infinity, !state.party));
   };
 
   /** One for every country that has roads. Made when somebody wants to be led there. */
@@ -120,8 +123,13 @@ export function createTracking(ui: Ui): Tracking {
   /** Metres one walks to the nearest place it is about, by road and gate, as soon as that is known; until then as the crow flies. */
   const farTo = (x: Task): number => { const me = state.me, g = me ? nearestGoal(goalsOf(x), me.x, me.z) : null; return me && g ? Math.max(0, (guides.get(zone ?? '')?.far(`far:${x.id}`) ?? Math.hypot(g.x - me.x, g.z - me.z)) - g.r) : Infinity; };
 
+  /** The country the choice was made for, and where I last stood in it. */
+  let land: ReturnType<typeof regionAt> = null, lookedAt = 0; const stood = { x: 0, z: 0 };
+  const underfoot = (): ReturnType<typeof regionAt> => { const me = state.me; if (!me || zone !== 'continent') return null; const r = regionAt(me.x, me.z); if (r === land) { stood.x = me.x; stood.z = me.z; } return r; };
+
   const settle = () => {
     quests = state.quests; tales = state.tales; zone = state.zone; level = state.me?.level ?? 1;
+    if (state.me && zone === 'continent') { land = regionAt(state.me.x, state.me.z); stood.x = state.me.x; stood.z = state.me.z; } else land = null;
     const q = quests.log.map(questTask), t = tales.log.flatMap(taleTask), all = [...q, ...t], here = (x: Task): boolean => (x.kind === 'quest' ? 'frontier' : zoneOfTale(x.d)) === zone || (x.kind === 'tale' && (zone === 'continent' || zone === 'briarvale') && leavesHome(x.d, x.ready, state.classId ?? 'warrior'));
     const page = whoNext(all.filter(here)), was = tasks.find((x) => x.kind === 'tale' && x.asks);
     tasks = [...all.filter(here), ...(page ? [was && was.id === `next:${page.id}` ? was : pageTask(page)] : [])];
@@ -139,10 +147,11 @@ export function createTracking(ui: Ui): Tracking {
     if (mine?.ready && followed?.id === mine.id && !followed.ready && farTo(mine) > HOME_M) { const other = tasks.find((x) => x.id === near()); if (other && farTo(other) < farTo(mine) / 2) id = other.id; }
     if (!mine) id = near();
     followed = tasks.find((x) => x.id === id) ?? null;
-    const ids = [...all.map((x) => x.id), ...tasks.filter((x) => x.kind === 'tale' && x.asks).map((x) => x.id)];
+    // Whoever is next stands in no log, so nobody can have taken him down: after an update he is there again, whatever was pinned before.
+    const asks = new Set<string>(tasks.filter((x) => x.kind === 'tale' && x.asks).map((x) => x.id)), ids = [...all.map((x) => x.id), ...asks];
     if (who !== pinsOf) { pinsOf = who; saved = loadPins(store, who); pinned = []; known = new Set(); since = performance.now(); }
     // The log comes in pieces after joining, and none of that is new: it goes back to where it was.
-    if (performance.now() - since < BASELINE_MS) pinned = settlePins(pinned, ids, ids.filter((x) => !known.has(x) && (saved ? saved.includes(x) : pinned.length < MOST_TRACKED)), id).slice(0, MOST_TRACKED);
+    if (performance.now() - since < BASELINE_MS) pinned = settlePins(pinned, ids, ids.filter((x) => !known.has(x) && (asks.has(x) || (saved ? saved.includes(x) : pinned.length < MOST_TRACKED))), id).slice(0, MOST_TRACKED);
     else {
       const next = settlePins(pinned, ids, ids.filter((x) => !known.has(x)), id);
       if (next.join() !== pinned.join()) { pinned = next; savePins(store, who, pinned); }
@@ -201,6 +210,8 @@ export function createTracking(ui: Ui): Tracking {
       const now = performance.now(), me = state.me;
       // How far it is to everything I have in hand, one after the other, so that whoever has to choose knows it.
       if (me && now >= asked && tasks.length > 0 && me.mode !== FLYING) { asked = now + ASK_MS; const x = tasks[turn++ % tasks.length]!, g = nearestGoal(goalsOf(x), me.x, me.z); if (g && Number.isFinite(g.r)) guide()?.lead(`far:${x.id}`, me, me.level, g, now, true); }
+      // Whoever is next is somebody of the country I stand in: over the border, by foot or by coach, it is somebody else.
+      if (me && now - lookedAt >= UNDERFOOT_MS) { lookedAt = now; if (underfoot() !== land && Math.hypot(me.x - stood.x, me.z - stood.z) > OVER_M) settle(); }
       const ms = Math.min(WORK_MS[1], Math.max(WORK_MS[0], (now - last) * WORK_SHARE)); last = now; guides.get(zone ?? '')?.work(ms, now);
     },
     way: (task) => guides.get(zone ?? '')?.way(task.id) ?? null,

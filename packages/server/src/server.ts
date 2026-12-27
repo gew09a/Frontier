@@ -1,11 +1,11 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
-import { BRIARVALE, CONTINENT, FRONTIER, SANDBOX, collisionForZone, forgetBroughtPlans, landInstalled, type ZoneDef } from '@frontier/shared';
+import { BRIARVALE, CONTINENT, FRONTIER, SANDBOX, collisionForZone, forgetBroughtPlans, landInstalled, type DevHealth, type ZoneDef } from '@frontier/shared';
 import { addAdminRoutes } from './admin/api.ts';
 import { createWorldControl } from './admin/control.ts';
 import { DM_DEFAULTS, MAX_SOCKETS_PER_ADDRESS, assertRunnable, usableAdminToken, type DmConfig, type ServerConfig } from './config.ts';
-import { DatabaseUnavailable } from './db/database.ts';
+import { DatabaseUnavailable, reason } from './db/database.ts';
 import { pendingMigrations } from './db/migrate.ts';
 import { takeWorld } from './db/ownership.ts';
 import { openPersistence, upToDate } from './db/persistence.ts';
@@ -19,13 +19,14 @@ import { ApiError, RENEWING, UNAVAILABLE } from './http/errors.ts';
 import { waitingRoom } from './http/renewal.ts';
 import { createRouter, sendError, sendJson } from './http/router.ts';
 import { serveStatic } from './http/static.ts';
-import { watchSlowness } from './net/slowness.ts';
+import { verdict, watchSlowness } from './net/slowness.ts';
 import { createGateway } from './net/gateway.ts';
 import { createLoop, type LoopStats } from './sim/loop.ts';
 import { saveAll } from './world/living.ts';
 import { openDelves } from './world/instances/entrances.ts';
 import { forgetCharacter, saveTowns } from './world/settlements/towns.ts';
 import { saveWar } from './world/war/war.ts';
+import { KEEP_PLACE_MS, partiesNow, resumeParties } from './world/party/parties.ts';
 import { surveyRealm } from './world/realm/settle.ts';
 import { whereabouts } from './world/whereabouts.ts';
 import { startPlanter } from './world/aldermark/planter.ts';
@@ -77,6 +78,8 @@ const GIVE_UP_AFTER_TICKS = 100;
 const tell = (err: unknown): string => (err instanceof Error ? `${err.stack}${err.cause ? `\n  because of ${tell(err.cause)}` : ''}` : String(err));
 /** How long a shutdown waits for the last saves. They take milliseconds unless the database is in trouble. */
 export const DRAIN_MS = 10_000;
+/** And so long, at most, for who plays with whom. */
+const PARTIES_MS = 1500;
 /** An outage shorter than this is repaired before anyone needs to hear about it. */
 const WARN_AFTER_MS = 3000;
 /** Close reasons for the players' connections. The client tells by them what to say (net/Connection.ts). */
@@ -150,6 +153,8 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     world = createWorld(zones, opts.seed ?? Date.now(), startedAt, {
       start, dayMs: config.dayMs, store: persistence?.world, snapshot: await persistence?.world.load() ?? null, raids: config.townRaids,
     });
+    // Nobody's progress hangs on it: if this does not work, they have to ask each other once more.
+    if (persistence) resumeParties(world, await persistence.parties.take().catch((err: unknown) => { log(`parties of the last server not read: ${reason(err)}`); return []; }));
     const land = world.zones.get('continent');
     if (land) travellers = () => land.players.size;
   } catch (err) {
@@ -169,7 +174,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     throw new ApiError('not_found', 'There is nothing here.');
   };
 
-  const gateway = createGateway(http, world, { ...config, persistence, log, lingerMs: opts.lingerMs, friendGraceMs: opts.friendGraceMs });
+  const gateway = createGateway(http, world, { ...config, persistence, log, lingerMs: opts.lingerMs, friendGraceMs: opts.friendGraceMs, health: () => deskHealth() });
   const { everyDays, openAiKey: key, openAiModel: model, openAiBaseUrl: baseUrl } = config.dm;
   // It works beside the simulation and can only propose: what it wants waits until an administrator approves it.
   const dm = persistence && world.living ? createDungeonMaster({ world: world.living, persistence, providers: [createOpenAiProvider({ key, model, baseUrl }), createMockProvider()], everyDays, log }) : null;
@@ -230,6 +235,10 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
       uptime: r((performance.now() - startedAt) / 1000),
     };
   };
+  const deskHealth = (): DevHealth => {
+    const h = health(), m = process.memoryUsage(), mb = (v: number): number => Math.round(v / 1e6);
+    return { players: h.players, since: Math.round(h.uptime), step: h.tickMs, says: verdict(slowness.pace(), h.tickMs.mean).split(';')[0]!, heap: mb(m.heapUsed), room: mb(m.heapTotal), whole: mb(m.rss), unsaved: persistence ? h.unsaved : null };
+  };
   router.add('GET', '/api/health', ({ res }) => {
     const { interval: { mean, p95 }, ...h } = health(), m = slowness.pace();
     // `machine`: the same small piece of work now and in the best minute (net/machine.ts). When that has grown, a slow step is not the game's doing.
@@ -256,6 +265,8 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     if (towns) saveTowns(towns, true);
     const war = world.zones.get('continent')?.war;
     if (war) saveWar(war, true);
+    // Beside the saver, and never in its way: a database in trouble has more important things to store.
+    await Promise.race([persistence?.parties.keep(partiesNow(world), KEEP_PLACE_MS).catch((err: unknown) => log(`parties not kept: ${reason(err)}`)), new Promise((r) => { setTimeout(r, PARTIES_MS).unref(); })]);
     const unsaved = await persistence?.close(DRAIN_MS) ?? [];
     if (unsaved.length > 0) log(`NOT SAVED: the latest changes of ${unsaved.join(', ')}`);
     await sockets;
