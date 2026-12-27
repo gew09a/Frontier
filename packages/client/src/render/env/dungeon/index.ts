@@ -8,6 +8,8 @@ import { lookFrom } from '../sight.ts';
 import { createSky } from '../sky.ts';
 import { createAir } from './air.ts';
 import { layFloor, ownParts } from './floors.ts';
+import { LOOKS } from './looks/index.ts';
+import { worldSteps } from './world/index.ts';
 import { createGates } from './gates.ts';
 import { lampsOf, lightSteps } from './light.ts';
 import { createLiveLamps } from './live.ts';
@@ -37,6 +39,7 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> { for (;;) { 
 export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   if (!isDungeon(zone.id)) throw new Error(`${zone.id} is not a dungeon`);
   const id: DungeonId = zone.id, def: DungeonDef = DUNGEONS[id], g = groundOf(id);
+  if (LOOKS[id]) return yield* worldSteps(def, id, g, LOOKS[id]);
   const object = new THREE.Group();
   object.name = `env:${id}`;
   yield 0.02;

@@ -18,12 +18,12 @@ const SOURCES: Readonly<Record<string, Source>> = {
 };
 
 export function lampsOf(def: DungeonDef, id: DungeonId): Lamp[] {
-  const g = groundOf(id), out: Lamp[] = [];
+  const g = groundOf(id), out: Lamp[] = [], heightAt = (q: PropDef): number => (q.tier ? g.tiers.find((t) => t.id === q.tier)?.height(q.x, q.z) : undefined) ?? g.height(q.x, q.z);
   for (const q of def.props) {
     const s = SOURCES[q.kind];
     if (!s) continue;
     const yaw = q.yaw ?? 0, d = s.out ?? 0, x = q.x + Math.sin(yaw) * d, z = q.z + Math.cos(yaw) * d, k = s.k * (q.kind === 'candles' ? [1, 0.8, 0.7][q.v ?? 0]! : 1) * (q.kind === 'ray' || q.kind === 'chandelier' ? 0.75 + 0.25 * (q.s ?? 1) : 1);
-    out.push({ x, y: g.height(q.x, q.z) + (q.lift ?? 0) + s.up, z, r: s.c[0] * k, g: s.c[1] * k, b: s.c[2] * k, reach: s.reach * (q.kind === 'ray' ? 0.8 + 0.3 * (q.s ?? 1) : 1), flame: s.flame, room: g.roomAt(q.x, q.z)?.id ?? '' });
+    out.push({ x, y: heightAt(q) + (q.lift ?? 0) + s.up, z, r: s.c[0] * k, g: s.c[1] * k, b: s.c[2] * k, reach: s.reach * (q.kind === 'ray' ? 0.8 + 0.3 * (q.s ?? 1) : 1), flame: s.flame, room: g.roomAt(q.x, q.z)?.id ?? '' });
   }
   return out;
 }

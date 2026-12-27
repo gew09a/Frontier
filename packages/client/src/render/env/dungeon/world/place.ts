@@ -7,7 +7,7 @@ import type { Lamp, LightAt } from '../light.ts';
 import { bakeLight } from './bake.ts';
 import { swell } from './dice.ts';
 import { contourSteps, piecesOf } from './contour.ts';
-import { createFall, type FallPlan } from './fall.ts';
+import { createFall, type FallPlan, type FallView } from './fall.ts';
 import { fieldSteps, type Box3, type Field, type Solid, type V3 } from './field.ts';
 import { createKey, type Key } from './key.ts';
 import { groundSteps, landHeight, landWalk, type Land } from './land.ts';
@@ -35,7 +35,7 @@ export interface Place {
   solids: readonly { solid: Solid; box: Box3 }[];
   built: readonly { name: string; paint?: Grime; make: (m: Mason) => void }[];
   /** Things with a shape of their own, in the world's place already. */
-  things?: (light: LightAt) => THREE.BufferGeometry[];
+  things?: (light: LightAt) => Steps<Shape3[]>;
   lamps: readonly Lamp[];
   air: (x: number, y: number, z: number, out: Float32Array) => void;
   key?: Key & { size: number; shaft?: { from: V3; to: V3; radius: number; hue: readonly [number, number, number]; thick: number; steps: number } };
@@ -44,7 +44,10 @@ export interface Place {
   /** Colour of the air; how thick it is for each metre; what lies on the ground: how thick, how fast it thins out upwards, up to where. Towards `glow` the air shines. */
   haze: { hue: string; thick: number; low: number; thins: number; top: number; glow?: { dir: V3; hue: string; much: number } };
 }
-export interface PlaceView { readonly object: THREE.Group; readonly light: LightAt; readonly field: Field; readonly fog: THREE.Color; readonly counts: Record<string, number>; update(time: number, eye: THREE.Vector3): void; dispose(): void }
+/** A model in its place, and what stands for it further off than `lod` metres from the eye; nothing of it beyond `hide`. */
+export interface Shape3 { geo: THREE.BufferGeometry; plain?: THREE.BufferGeometry; lod?: number; hide?: number }
+export interface PlaceView { readonly object: THREE.Group; readonly light: LightAt; readonly field: Field; readonly fog: THREE.Color; readonly counts: Record<string, number>; /** `air`: how it is where one stands, if that is not everywhere the same. */ update(time: number, eye: THREE.Vector3, air?: Haze): void; readonly falls: readonly FallView[]; dispose(): void }
+export interface Haze { hue: THREE.Color; thick: number; low: number; thins: number; top: number }
 
 const CHUNK = 28;
 /** A cliff is looked at from further off than a wall: the picture of its beds is laid larger. They tilt, and are thick here and thin there: no two cliffs are of one piece. */
@@ -77,11 +80,13 @@ export function* placeSteps(p: Place): Steps<PlaceView> {
   if (p.laid) for (const q of yield* from(0.76, 0.8, p.laid(light))) { out.push(q); counts.ground! += q.index!.count / 3; }
   yield 0.8;
   for (const [i, q] of p.built.entries()) { const m = new Mason(); q.make(m); const g = m.build(light, q.paint); if (g) { out.push(g); counts.built! += m.triangles; } yield 0.8 + 0.14 * ((i + 1) / p.built.length); }
-  for (const g of p.things?.(light) ?? []) { out.push(g); counts.things! += g.index!.count / 3; }
+  const models = p.things ? yield* from(0.94, 0.96, p.things(light)) : [], all = [...out, ...models.flatMap((q) => (q.plain ? [q.geo, q.plain] : [q.geo]))];
+  for (const q of models) counts.things! += q.geo.index!.count / 3;
   yield 0.95;
-  const batch = new QuickBatch(out.length, out.reduce((s, g) => s + g.getAttribute('position').count, 0), out.reduce((s, g) => s + g.index!.count, 0), stoneMaterial()), one = new THREE.Matrix4();
+  const batch = new QuickBatch(out.length + models.length, all.reduce((s, g) => s + g.getAttribute('position').count, 0), all.reduce((s, g) => s + g.index!.count, 0), stoneMaterial()), one = new THREE.Matrix4();
   batch.name = 'stone'; batch.receiveShadow = true;
   for (const g of out) { const id = batch.addInstance(batch.addGeometry(g)); batch.setMatrixAt(id, one); g.dispose(); }
+  for (const q of models) { const full = batch.addGeometry(q.geo), id = batch.addInstance(full); batch.setMatrixAt(id, one); if (q.plain || q.hide) batch.setRange(id, full, q.plain ? batch.addGeometry(q.plain) : full, q.plain ? q.lod ?? 60 : 1e6, q.hide ?? 1e6); q.geo.dispose(); q.plain?.dispose(); }
   yield 0.98;
   const object = new THREE.Group(), fog = new THREE.Color(p.haze.hue), key = p.key ? createKey(p.key, [batch], p.key.size) : null, sh = p.key?.shaft, shaft = sh ? createShaft(sh.from, sh.to, sh.radius, sh.hue, sh.steps, sh.thick) : null;
   const mere = p.water ? createMere(land, p.water.y, light, p.water.mirror, p.water.inside) : null;
@@ -97,10 +102,11 @@ export function* placeSteps(p: Place): Steps<PlaceView> {
   const h = p.haze, glow = h.glow ? new THREE.Color().setStyle(h.glow.hue, THREE.LinearSRGBColorSpace) : null;
   stoneUniforms.uBeds.value.set(p.rock.kind.beds.dip[0], p.rock.kind.beds.dip[1], 1, 0.85);
   return {
-    object, light, field, fog, counts,
-    update(time, eye) {
+    object, light, field, fog, counts, falls,
+    update(time, eye, air) {
+      if (air) fog.copy(air.hue);
       worldUniforms.uTime.value = time;
-      worldUniforms.uHaze.value.set(h.thick, h.low, h.thins, h.top);
+      worldUniforms.uHaze.value.set(air?.thick ?? h.thick, air?.low ?? h.low, air?.thins ?? h.thins, air?.top ?? h.top);
       if (glow) { worldUniforms.uHazeSun.value.set(glow.r, glow.g, glow.b, h.glow!.much); worldUniforms.uHazeDir.value.set(...h.glow!.dir).normalize(); } else worldUniforms.uHazeSun.value.w = 0;
       stoneUniforms.uNets.value.x = p.nets ?? 0;
       shaft?.look(eye); mere?.update(fog); river?.update(fog); for (const f of falls) f.update(fog);
