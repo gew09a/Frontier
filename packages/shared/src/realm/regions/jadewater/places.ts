@@ -42,7 +42,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['boats*3', 'stilts*2', 'wreck_line'],
   },
   stilt_roots: {
-    name: 'The Stilt Roots', blurb: 'The trees stand on tiptoe here, so as not to touch what lives underneath.', levels: [26, 28], at: by('palms', 's', 440, { want: 'shore', within: 110 }), r: 180, long: 1.4, turn: 's',
+    name: 'The Stilt Roots', blurb: 'The trees stand on tiptoe here, so as not to touch what lives underneath.', levels: [26, 28], at: by('palms', 's', 430, { want: 'shore', within: 110 }), r: 180, long: 1.4, turn: 's',
     packs: [{ who: ['stilt_crab'], share: 3 }, { who: ['leech', 'leech', 'leech'], share: 2 }, { who: ['barker'], share: 2, levels: [26, 27] }, { who: ['mirejaw'], share: 1 }], every: 40,
     grounds: ['stilts*2', 'dead_wood*2', 'boats', 'den'],
   },
