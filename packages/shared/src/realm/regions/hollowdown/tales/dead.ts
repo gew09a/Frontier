@@ -125,7 +125,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     wait: 'Wethercross, and the chair with the pencil. If she\'s a visitor, wait until they\'ve gone.',
     done: 'Four went, on that side. Six came, on this. Two years, and I sat here counting sheep.\n\nYou split a tally down the middle, and whoever is owed gets the thicker half. That\'s yours. It says the county owes you.',
     cheers: 'Joan Keel wants you, about the river! And Ned wants you, about a horse!',
-    goals: [see('Take the stick home to Maud')], pay: { gear: ['trinket', 'offhand', 'back'], rarity: 'rare', ilvl: 15 },
+    goals: [see('Take the stick home to Maud')], pay: { gear: ['trinket', 'offhand', 'back'], ilvl: 17 },
   },
   at_the_door: {
     level: 13, name: 'Somebody at the Door', giver: 'beckett', after: ['walking_home'], weight: 1.3,
