@@ -11,7 +11,7 @@ import type { AreaDraft, CampDraft, HubDraft, NamedDraft, PatrolDraft, Piece, Re
 export const HUBS: Readonly<Record<string, HubDraft>> = {
   reedwick: {
     name: 'Reedwick', blurb: 'Every house is made of other houses. Ask before you admire a door.', kind: 'town', at: by('sallowfen_town'),
-    build: ['well', 'notice_board', 'market*2', 'guildhall', 'inn', 'storehouse', 'store', 'smithy', 'armory', 'mage_tower', 'cottage*10', 'townhouse*2', 'watchtower', 'longhouse', 'barn', 'haystack*2', 'dock*2', 'rowboat*3', 'fish_rack*3'], wall: 'palisade', guards: 5, villagers: 8,
+    build: ['well', 'notice_board', 'market*2', 'guildhall', 'inn', 'storehouse', 'store', 'smithy', 'armory', 'mage_tower', 'cottage*10', 'townhouse*2', 'watchtower', 'longhouse', 'barn', 'haystack*2'], wall: 'palisade', guards: 5, villagers: 8,
   },
   peat_landing: { name: 'Peat Landing', blurb: 'The Dry Land Company, by appointment. The carpet has been moved up a step twice.', kind: 'camp', at: by('sallowfen_camp_2'), build: ['campfire', 'notice_board', 'lodge', 'tent*3', 'crates', 'cart*2', 'log_pile*2', 'signpost'], guards: 2, villagers: 2 },
   mud: { name: 'Mudhaven', blurb: 'They left over a vote, ninety years ago, and they would like to go on about it.', kind: 'village', at: by('mudhaven'), build: ['campfire', 'notice_board', 'inn', 'store', 'longhouse', 'cottage*7', 'storehouse', 'barrels', 'log_pile'], wall: 'fence', guards: 2, villagers: 5 },
@@ -182,6 +182,8 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'bellwater', look: 'jetty', n: 3, who: ['long_eel'], at: by('bellwater', { want: 'shore' }) },
   { area: 'bellwater', look: [['log_pile', -3, 0], ['log_pile', 0, 0], ['log_pile', 3, 0], ['barrels', 0, -3.4]], n: 3, who: ['bogling_beadle'], levels: [14, 14] },
   { area: 'hurry_bend', look: 'bandits', n: 4, who: ['hurrier'], things: { hurry_chest: 1 } },
+  // The river has left Reedwick, and the boats have gone after it: this is where one lands now.
+  { area: 'hurry_bend', look: 'jetty', at: by('hurry_bend', { want: 'shore' }) },
   { area: 'hurry_bend', look: [['scaffold', 0, 0], ['barrels', 2.4, 1], ['rowboat', -3, 1.6, 0.8]], n: 4, who: ['grappler'], things: { grapple: 2 }, at: by('hurry_bend', { want: 'shore' }) },
   { area: 'give', look: 'wreck', n: 4, who: ['cockle_crab'] },
   { area: 'give', look: [['signpost', 0, 0, 0.3], ['barrels', 1.6, 0.6]], n: 3 },
