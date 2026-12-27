@@ -19,6 +19,9 @@ export interface Piece {
   /** Not drawn from further away than this. */
   hide?: number;
   build(v: number, at: Where): Prop;
+  /** The same thing in a plain dress, for whoever sees it from further off than `lod` metres (60 if nothing is said): its outline and its large planes, nothing thinner than 25 cm. */
+  plain?(v: number, at: Where): Prop;
+  lod?: number;
 }
 
 export const TAU = Math.PI * 2;
