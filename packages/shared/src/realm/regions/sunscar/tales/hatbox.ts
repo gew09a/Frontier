@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The box nobody has signed for (hollowdown/tales/hatbox.ts), where everything is owed to somebody. */
 export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   hatbox: {
-    level: 31, name: 'It Has Got to Be Brass', giver: 'orru', ender: 'lio', minLevel: 29,
+    level: 31, name: 'It Has Got to Be Brass', giver: 'orru', ender: 'lio', after: ['first_cup'], minLevel: 29,
     text: 'Saltgate. It\'s a gate, and there\'s a boy in uniform who stands at it. I never heard that anybody sent him anything.\n\nYou\'ll go by the Feet. There\'s a crew there that plays with cups and pebbles, and they\'ll offer you double or nothing for the box. Don\'t play. I had a cousin who played, he was a Nine-Fathom like me. He\'s a Two now.',
     wait: 'By the Feet, and the pebble men will want a word. Then ask at Saltgate for the one who holds the ruler.',
     done: 'For the gate? I\'m on the gate! I\'m sort of the keeper, on Tuesdays, when Osmer\'s at his lunch! Is it a badge? It\'s got to be a brass badge, a proper one, with a number.\n\nIt\'s cloth, isn\'t it. You can tell from the noise.\n\nAnd whoever it\'s for, have they been at their gate all this time? Every day? Nobody could do that, you\'d want a wee. I\'m only saying.',
