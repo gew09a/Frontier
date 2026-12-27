@@ -42,7 +42,7 @@ for (const b of BOOKS) {
   // And the arrow on the map has to find it well from the settlements within a kilometre (arrow.ts). It follows tracks, and they run elsewhere once a place lies elsewhere; so before
   // a place moves the way on foot is asked too, which is the land's alone.
   // Where the rule puts it a place stays however far that is on foot, as long as there is a way: then it has a stone of its own to wake up at (plan.ts).
-  const arrow = arrowIn(id, true), feetFrom = [...planOf(id)!.places.values()].filter((p) => p.hub).map((p) => ({ at: p.hub!.square as Spot, metres: foot.walk(p.hub!.square) })), found = (x: number, z: number, level: number): boolean => arrow.wrong({ x, z }, level) === null;
+  const arrow = arrowIn(id, true), feetFrom = [...planOf(id)!.places.values()].filter((p) => p.hub).map((p) => ({ at: p.hub!.square as Spot, metres: foot.walk(p.hub!.square) })), found = (x: number, z: number, level: number): boolean => arrow.wrong({ x, z }, level, 1, false) === null;
   const easy = (x: number, z: number): boolean => { const l = feetFrom.filter((h) => Math.hypot(h.at.x - x, h.at.z - z) <= 1010); return !l.length || l.some((h) => h.metres(x, z) <= Math.max(760, 1.7 * Math.hypot(h.at.x - x, h.at.z - z))); };
   const near2 = (name: string, x: number, z: number): boolean => (walked.get(name) ?? []).every(({ from, metres }) => metres(x, z) <= Math.hypot(x - from.x, z - from.z) * 2.2 + 110);
   for (const [name, a] of Object.entries(b.draft.areas)) {
@@ -50,7 +50,7 @@ for (const b of BOOKS) {
     const had = was.places?.[name], good = foot.reach(p.x, p.z, 4) && near2(name, p.x, p.z) && arrow.knows({ x: p.x, z: p.z }, level);
     if (good && share(p.x, p.z, a.r) >= 0.38) continue;
     // Where the arrow finds no good way it finds none twenty metres on either: it takes its time. With a tenth to spare, for the tracks are not laid yet.
-    const never: Spot[] = [], sure = (least: number) => (x: number, z: number): boolean => { if (never.some((l) => Math.hypot(l.x - x, l.z - z) < 20) || !ok(least)(x, z) || !easy(x, z)) return false; if (arrow.wrong({ x, z }, level, 0.9) === null) return true; never.push({ x, z }); return false; };
+    const never: Spot[] = [], sure = (least: number) => (x: number, z: number): boolean => { if (never.some((l) => Math.hypot(l.x - x, l.z - z) < 20) || !ok(least)(x, z) || !easy(x, z)) return false; if (arrow.wrong({ x, z }, level, 0.9, false) === null) return true; never.push({ x, z }); return false; };
     const stays = had && ok(0.36)(had[0], had[1]) ? { x: had[0], z: had[1] } : null;
     const to = stays && found(stays.x, stays.z, level) ? stays : near(p, sure(0.5), 220) ?? near(p, sure(0.4), 400) ?? near(p, sure(0.36), 600) ?? stays ?? (good ? null : near(p, sure(0.25), 500) ?? near(p, sure(0), 900) ?? near(p, ok(0), 900));
     if (!to && good) continue;
