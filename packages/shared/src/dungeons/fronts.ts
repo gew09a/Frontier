@@ -18,7 +18,7 @@ export const FRONTS: Readonly<Record<string, Front>> = {
   /** The roof of a mill as big as a church, and the gable its loft door is in: the rest is under the fen. */
   sunken_mill: {
     clear: 21,
-    walls: [{ x: -4, z: -0.6, hx: 2.4, hz: 0.7, h: 8 }, { x: 4, z: -0.6, hx: 2.4, hz: 0.7, h: 8 }, { x: 0, z: -8, hx: 6.4, hz: 6.6, h: 10 }, { x: -3.8, z: 1.7, r: 1, h: 1.1 }, { x: 3.9, z: 1.5, r: 0.8, h: 1 }],
+    walls: [{ x: -4.2, z: -0.6, hx: 2.7, hz: 0.7, h: 10 }, { x: 4.2, z: -0.6, hx: 2.7, hz: 0.7, h: 10 }, { x: 0, z: -9.6, hx: 7, hz: 8.4, h: 13 }, /* The wheel in its pit, and the sluice. */ { x: 8.6, z: -5.2, hx: 1.4, hz: 5.6, h: 5 }, { x: -3.8, z: 1.7, r: 1, h: 1.1 }, { x: 3.9, z: 1.5, r: 0.8, h: 1 }],
   },
   /** A cleft in a bluff, curtained with silk. */
   silkfall: {
