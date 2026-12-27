@@ -317,10 +317,10 @@ def bed(r, seed, wild=1.0, falls=0):
     left, right = 1.2 + bar * np.clip(0.55 - 0.8 * turn, 0, 1.4), 1.2 + bar * np.clip(0.55 + 0.8 * turn, 0, 1.4)
     bank = np.clip(0.5 + 0.045 * half + 0.5 * fbm(s, np.full(n, seed * 1.9), SEED + 764, 140, 2), 0.4, 1.3)
     deep = 0.35 + 0.13 * half
-    for a, b in r.get('fords', ()):
-        # Where one wades through: wider, stones under foot, and the banks go down to it.
+    for a, b, *to in r.get('fords', ()):
+        # Where one wades through: wider, stones under foot, and the banks go down to it. A third number says how deep it is there, for carts.
         near = 1 - smooth(12, 34, np.hypot(x - a, z - b))
-        half, deep, bank = half * (1 + 0.3 * near), deep + (0.55 - deep) * near, bank + (0.35 - bank) * near
+        half, deep, bank = half * (1 + 0.3 * near), deep + ((to[0] if to else 0.55) - deep) * near, bank + (0.35 - bank) * near
         left, right = left + 5 * near, right + 5 * near
     if lv[-1] < 0.05:
         half, bank = half * (1 + 0.8 * (1 - smooth(10, 110, s[-1] - s))), np.minimum(bank, 0.35 + 0.4 * lv)
@@ -550,7 +550,7 @@ def eased(h, hold, walls=None, rounds=7, least=0.46):
     return h
 
 
-def finish(done, w, h, streams, streamside, still, keep, sites, say, roads=None, nest=(), crisp=None, pairs=(), rock=1.0, sunk=(), pools=None, pits=True):
+def finish(done, w, h, streams, streamside, still, keep, sites, say, roads=None, nest=(), crisp=None, pairs=(), rock=1.0, sunk=(), pools=None, pits=True, crumbs=0):
     """What all of them have in common once the landforms stand: ground or wall and nothing between, scree, roads, places, ways out of every hollow."""
     p, q = done['people'], done['water']
     old = p['h'][w.win].astype(np.float32)
@@ -568,6 +568,8 @@ def finish(done, w, h, streams, streamside, still, keep, sites, say, roads=None,
     if crisp:
         h, _low, _wall = M.crisp(w, h, hold, np.maximum(calm, keep), crisp)
     h = eased(h, hold, w.__dict__.get('walls'))
+    if crumbs:
+        h = M.crumbs(h, hold | (cv2.dilate(hold.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0), crumbs)
     steep = U.slope(h) > 0.95
     tall = blur(cv2.dilate(np.where(steep, h - cv2.erode(h, np.ones((9, 9), np.uint8)), 0).astype(np.float32), np.ones((7, 7), np.uint8)), 9, CELL)
     away = cv2.distanceTransform((~steep).astype(np.uint8), cv2.DIST_L2, 5) * CELL

@@ -119,6 +119,9 @@ def biomes(lie, s, wet, warm, d_water, lava, rocky, pan, element):
     w['heath'] = plain * bell(warm, 2, 15, 2) * bell(wet, .28, .70, .07) * (0.12 + 0.85 * smooth(.15, 1.0, hill + 0.35 * smooth(50, 170, h)) + 0.6 * s['skerrow'] + 0.3 * s['hollowdown'] * smooth(.3, 1, top))
     w['marsh'] = plain * smooth(3, 6, warm) * (smooth(.62, .8, wet) * smooth(.3, .65, s['sallowfen']) * bell(h, -99, 9, 3) * 2.4 + smooth(.70, .92, wet) * smooth(.42, .7, damp) * flat * bell(n3, 0.02, 9, .15) * (1 - s['sallowfen']) * 1.3 + smooth(.35, .6, damp) * flat * bell(n3, 0.1, 9, .15) * (0.9 * s['frostmere'] + 1.4 * s['jadewater']))
     w['mangrove'] = smooth(.6, .8, wet) * smooth(13, 16, warm) * bell(coast, -40, 300, 80) * bell(h, -99, 3.4, 1.2) * (s['sallowfen'] + s['jadewater']) * (2.4 + 1.6 * n1)
+    # In the fen mangroves stand in clumps before the open sea, with gaps the water comes in by, and not as a belt one never sees over.
+    fen = smooth(.35, .65, s['sallowfen'])
+    w['mangrove'] = w['mangrove'] * (1 - fen * (1 - smooth(.05, .35, 0.42 + 0.9 * n1 + 0.5 * n2 - np.maximum(coast, 0) / 330)))
     # High and cold.
     w['alpine'] = plain * bell(warm, 0.5, 9, 1.3) * smooth(.34, .48, wet) * smooth(95, 170, h) * (0.9 + 0.7 * n1 + 0.5 * flat) * (1 + 0.9 * s['highmarch'])
     w['conifer'] = plain * bell(warm, 1.5, 9.5, 1.4) * smooth(.36, .5, wet) * (0.85 + 0.5 * shade - 0.6 * n1 - 0.35 * np.maximum(top, 0)) * smooth(.02, .2, s['highmarch'] + s['frostmere'] + s['skerrow'] + s['stormcrown'] + s['gloamwood'] + 0.4 * s['elderwood'] + 0.5 * smooth(110, 200, h))

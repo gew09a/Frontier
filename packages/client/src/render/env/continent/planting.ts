@@ -1,4 +1,4 @@
-import { BIOME_GROWTH, CELL_M, FARMED, FOLD_M, foldOf, groveAt, growthDef, newBiomeMix, openedAt, wallBy, type BiomeId, type Land, type ScatterKind, type ScatterProp } from '@frontier/shared';
+import { BIOME_GROWTH, CELL_M, FARMED, FOLD_M, copseAt, foldOf, groveAt, growthDef, newBiomeMix, openedAt, standsFirm, wallBy, type BiomeId, type Land, type ScatterKind, type ScatterProp } from '@frontier/shared';
 
 /**
  * Which cards stand where: squares of single trees near the player, squares of groves further out, as
@@ -57,7 +57,7 @@ function put(out: Planted, x: number, y: number, z: number, size: number, tall: 
 }
 const begin = (out: Planted): void => { out.count = 0; out.lo = Infinity; out.hi = -Infinity; out.subjects.length = 0; };
 
-export type PlantLand = Pick<Land, 'height' | 'water' | 'biomes' | 'road'> & Partial<Pick<Land, 'sampleGrid' | 'field'>>;
+export type PlantLand = Pick<Land, 'height' | 'water' | 'biomes' | 'road'> & Partial<Pick<Land, 'sampleGrid' | 'field' | 'region'>>;
 export type TreesOf = (cx: number, cz: number) => readonly ScatterProp[];
 
 /** Every tree of a square of 256 m. */
@@ -153,7 +153,7 @@ export function* plantFar(land: PlantLand, i: number, j: number, out: Planted): 
       const dice = ((h >> 16) & 255) / 255, biome = dice < mix.wa ? mix.a : dice < mix.wa + mix.wb ? mix.b : mix.c, g = BIOME_GROWTH[biome];
       // The same groves and clearings as up close. A full wood has about 45 trees on a cell, and a grove here stands for five or six.
       const u = x - x0, v = z - z0, at = (a: number, b: number): number => groundAt(laid, Math.max(0, Math.min(FAR_M, u + a)), Math.max(0, Math.min(FAR_M, v + b)), 1);
-      const lie = [at(0, 0), at(-FOLD_M, 0), at(FOLD_M, 0), at(0, -FOLD_M), at(0, FOLD_M)] as const, open = groveAt(biome, x, z, foldOf(...lie)) * openedAt(biome, wallBy(...lie)), farm = FARMED.has(biome) ? land.field?.(x, z) ?? null : null;
+      const lie = [at(0, 0), at(-FOLD_M, 0), at(FOLD_M, 0), at(0, -FOLD_M), at(0, FOLD_M)] as const, open = (standsFirm(biome, land.region?.(x, z)) ? copseAt(x, z, foldOf(...lie)) : groveAt(biome, x, z, foldOf(...lie))) * openedAt(biome, wallBy(...lie)), farm = FARMED.has(biome) ? land.field?.(x, z) ?? null : null;
       // In farmland a grove is a piece of hedge with its trees, and there are few of them.
       const full = farm ? (farm.edge < 9 ? 0.22 : 0) : Math.min(1, (g.per * open * woodShare(biome)) / 34);
       if (((h >> 24) & 255) / 255 > full || !treesOf(biome).length || land.road(x, z) < 9) continue;
