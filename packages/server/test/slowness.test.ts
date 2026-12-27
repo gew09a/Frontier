@@ -2,32 +2,42 @@ import { afterEach, expect, it } from 'vitest';
 import { SANDBOX } from '@frontier/shared';
 import { startServer } from '../src/server.ts';
 import { account, between, createYardstick, type Pace, type Yardstick } from '../src/net/machine.ts';
-import { verdict, watchSlowness } from '../src/net/slowness.ts';
+import { WHOLE_WORLD, verdict, watchSlowness } from '../src/net/slowness.ts';
 import type { LoopStats } from '../src/sim/loop.ts';
-import { timeSystems } from '../src/sim/tick.ts';
+import { timeSystems, timing } from '../src/sim/tick.ts';
 import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
 
 /** Something heavy with a name one can find again. */
 function theCulprit(ms: number): number { const end = performance.now() + ms; let x = 0; while (performance.now() < end) x += Math.sqrt(x + 1); return x; }
 const sleep = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, ms); });
 const well: Pace = { now: 0.1, p95: 0.2, best: 0.1, times: 1, kept: 0.01, collector: 0.01, longest: 12 };
-const yard = (p: Partial<Pace> = {}): Yardstick => ({ pace: () => ({ ...well, ...p }), stop() {} });
+const yard = (p: Partial<Pace> = {}): Yardstick => ({ pace: () => ({ ...well, ...p }), swept: () => 0, sweeps: () => 'nothing', stop() {} });
 const loop = (d: LoopStats): { duration(): LoopStats; interval(): LoopStats } => ({ duration: () => d, interval: () => ({ mean: 90, p95: 300, max: 950 }) });
 afterEach(() => timeSystems(null));
 
-it('a server that cannot keep up writes down why: how slow, who is where without a name, and which function eats the time', async () => {
+it('a server that cannot keep up writes down why: how slow, who is where without a name, what a step is made of, and which function eats the time', async () => {
   const world = createWorld([SANDBOX], 1, 0), lines: string[] = [], p = spawnPlayer(world.startZone, 'Isolde', 'mage');
-  const load = setInterval(() => theCulprit(25), 30), slow = watchSlowness({ world, loop: loop({ mean: 60, p95: 250, max: 100 }), log: (l) => lines.push(l), lookEveryMs: 40, profileMs: 400, yard: yard() });
+  const slow = watchSlowness({ world, loop: loop({ mean: 20, p95: 40, max: 45 }), log: (l) => lines.push(l), lookEveryMs: 40, profileMs: 400, fewSteps: 3, yard: yard() });
+  let now = 0; const load = setInterval(() => { theCulprit(25); tickWorld(world, now += 50); timing()?.(WHOLE_WORLD, '', 5); timing()?.('telling the players', '', 30); }, 30);
   for (let i = 0; i < 100 && !lines.some((l) => l.includes('with all below')); i++) await sleep(50);
   clearInterval(load); slow.stop();
-  expect(lines[0]).toMatch(/^\[slow\] a step takes 60\.0 ms on average, one in twenty 250, the longest 100; heap \d+/);
+  expect(lines[0]).toMatch(/^\[slow\] a step takes 20\.0 ms on average, one in twenty 40, the longest 45; heap \d+/);
   expect(lines[1]).toMatch(/it is the game: .* takes 0\.10 ms/);
   expect(lines[2]).toContain(`players idle at ${p.move.x.toFixed(0)}/`);
+  expect(lines[3]).toMatch(/^\[slow\] a step is made of telling the players 30\.00 ms \(\d+%\), .*between the zones [2345]\.\d+ ms/);
   expect(lines.find((l) => l.startsWith('[slow] taken from us:'))).toMatch(/waiting for a processor/);
   expect(lines.find((l) => l.startsWith('[slow] of one processor:'))).toMatch(/: [1-9]\d*% our own work, \d+% the system's/);
   expect(lines.join('\n')).not.toContain('Isolde');
   expect(lines.find((l) => l.startsWith('[slow] itself:'))).toContain('theCulprit test/slowness.test.ts');
 }, 20_000);
+it('the profiler holds everybody up, so it is only asked where the game is at fault and a step has time to spare', async () => {
+  for (const [mean, pace, asked] of [[20, {}, true], [30, {}, false], [20, { times: 2.1 }, false]] as const) {
+    const world = createWorld([SANDBOX], 1, 0), lines: string[] = [], slow = watchSlowness({ world, loop: loop({ mean, p95: 40, max: 45 }), log: (l) => lines.push(l), lookEveryMs: 20, profileMs: 60, fewSteps: 1, yard: yard(pace) });
+    let now = 0; for (let i = 0; i < 100 && !lines.some((l) => l.includes(asked ? 'with all below' : 'of one processor')); i++) { tickWorld(world, now += 50); timing()?.(WHOLE_WORLD, '', 5); await sleep(30); }
+    slow.stop();
+    expect([mean, lines.some((l) => l.includes('itself:'))]).toEqual([mean, asked]);
+  }
+}, 30_000);
 it('a quick one says nothing but how things stand, now and then', async () => {
   const lines: string[] = [], slow = watchSlowness({ world: createWorld([SANDBOX], 1, 0), loop: loop({ mean: 3, p95: 6, max: 80 }), log: (l) => lines.push(l), lookEveryMs: 10, pulseMs: 60, yard: yard() });
   await sleep(200); slow.stop();
@@ -40,15 +50,15 @@ it('tells the machine from the game and from the collector', () => {
   expect(verdict({ ...well, collector: 0.4, longest: 900 }, 48)).toMatch(/^it is the collector of memory/);
   expect(verdict(well, 48)).toMatch(/^it is the game/);
 });
-it('after something that took long in one go it names the part of the step in which it happens again, in one line and not in every step', async () => {
-  const world = createWorld([SANDBOX], 1, 0), lines: string[] = [], slow = watchSlowness({ world, loop: loop({ mean: 5, p95: 9, max: 1475 }), log: (l) => lines.push(l), lookEveryMs: 10, yard: yard() });
+it('after something that took long in one go it names the part of the step in which it happens again, in one line, and how much of it was the collector', async () => {
+  const world = createWorld([SANDBOX], 1, 0), lines: string[] = [], slow = watchSlowness({ world, loop: loop({ mean: 5, p95: 9, max: 1475 }), log: (l) => lines.push(l), lookEveryMs: 10, yard: { ...yard(), swept: () => 120 } });
   await sleep(40);
   // Something in the middle of a step that works for a fifth of a second.
   const { slots } = world.startZone; let now = 0;
   Object.defineProperty(world.startZone, 'slots', { get() { theCulprit(200); return slots; } });
   tickWorld(world, now += 50); tickWorld(world, now += 50);
   await sleep(100); slow.stop();
-  expect(lines).toEqual([expect.stringMatching(/^\[slow\] 2 times a part of a step took more than 150 ms in one go, always the same one: runSpawner in \S+ \d{3}$/)]);
+  expect(lines).toEqual([expect.stringMatching(/^\[slow\] 2 times a part of a step took more than 50 ms in one go, always the same one: runSpawner in \S+ \d{3} \(the collector 120 of it\)$/)]);
 });
 it('the yardstick notices that the same work has become slower, and knows how it was at its best', async () => {
   let ms = 1; const y = createYardstick({ everyMs: 1, work: () => ms });
@@ -65,15 +75,16 @@ it('it notices somebody who takes the processor in bursts too: one piece of work
   expect(verdict(p, 14)).toMatch(/^it is the machine/);
 });
 it('the real piece of work is small, and the collector is seen', async () => {
-  const y = createYardstick({ everyMs: 5 }); let junk: number[][] = [];
+  const y = createYardstick({ everyMs: 5 }), from = performance.now(); let junk: number[][] = [];
   for (let i = 0; i < 60; i++) { for (let k = 0; k < 40; k++) junk.push(new Array<number>(5000).fill(k)); if (i % 10 === 0) junk = []; await sleep(5); }
-  const p = y.pace(); y.stop();
+  const p = y.pace(), said = y.sweeps(), swept = y.swept(from, performance.now()); y.stop();
   expect(p.now).toBeGreaterThan(0); expect(p.now).toBeLessThan(20); expect(p.collector).toBeGreaterThan(0);
+  expect(said).toMatch(/what is young \d+ times a minute, [\d.]+ ms each, \d+ at most/); expect(swept).toBeGreaterThan(0);
 });
 it('says how much was taken from us and which thread has worked', () => {
   const a = account(); theCulprit(300);
   const [taken, used] = between(a);
-  expect(taken).toMatch(/^taken from us: (\d+|\?)% of the machine by others on the same iron, \d+% of the time waiting for a processor, \d+ ms held back by the container$/);
+  expect(taken).toMatch(/^taken from us: (\d+|\?)% of the machine by others on the same iron, \d+% of the time waiting for a processor, \d+ ms held back by the container; \d+ processors$/);
   expect(used).toMatch(/^of one processor: \d+% our own work, \d+% the system's for us, \d+ pages from the disk/);
 });
 it('a server that cannot start says why, and not that its own watch was not there yet', async () => {
