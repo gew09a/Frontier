@@ -219,17 +219,35 @@ def seacliff(w, h, coast, c):
     # The top comes and goes in waves, where dry valleys run out over the edge.
     top = top + c.get('waves', 5) * w.noise(163, 150, 2) * 2
     strand = np.clip(5 + 26 * (w.noise(161, 130, 3) + 0.1), 2, 24)
-    into = coast - strand + 9 * w.noise(162, 62, 3) + 3.5 * w.noise(164, 21, 2)
+    into = coast - strand + 11 * w.noise(162, 62, 3) + c.get('ragged', 1.0) * w.noise(164, 24, 2)
     wall = 0.5 + 0.09 * np.clip(coast, 0, 60) + c.get('hang', 2.5) * np.maximum(into, 0)
     new = np.minimum(top, wall)
     k = smooth(9, 14, top) * (1 - smooth(70, 105, coast)) * (coast > 0)
     return (h + (new - h) * k).astype(np.float32)
 
 
-def even(w, h, much, seed=170):
-    """The land without the marks of the first drawing (combs beside every brook, steps of the grid), with a little unrest of its own."""
+def even(w, h, much, seed=170, soft=24, lines=()):
+    """The land without the marks of the first drawing (combs beside every brook, steps of the grid), with a little unrest of its own. With `soft` small the
+    hills keep their own roughness, and only along the `lines` they are evened out."""
     calm = blur(blur(h, 14, CELL), 20, CELL)
+    if soft < 20:
+        near = np.full(w.shape, 1e3, np.float32)
+        for l in lines:
+            if l['kind'] == 'river' and depth(w, l).max() > -50:
+                win, d, _s, _v = lie(w, l['x'], l['z'], [], 190)
+                near[win] = np.minimum(near[win], d)
+        calm = calm + (blur(h, soft, CELL) - calm) * smooth(70, 180, near)
     return calm + much * (1.5 * w.noise(seed, 84, 3) + 0.5 * w.noise(seed + 1, 27, 2))
+
+
+def oval(w, x, z, long, wide, turn, seed, rag=0.55):
+    """Inside below nought, in metres to the shore: no oval at all once its shore has bays."""
+    a = np.radians(turn)
+    dx, dz = w.xs - x, w.zs - z
+    u, v = dx * np.sin(a) + dz * np.cos(a), dx * np.cos(a) - dz * np.sin(a)
+    v = v + 0.35 * wide * np.sin(u / long * 1.9 + seed)
+    n = noise(w, 1300 + seed, 62, 3) + 0.5 * noise(w, 1301 + seed, 24, 2)
+    return (np.hypot(u / long, v / wide) * (1 + rag * n) - 1) * np.sqrt(long * wide)
 
 
 def pushed(w, lines, pushes):
@@ -280,11 +298,15 @@ def curve(x, z, step):
     return H.resample([q[:, 0], q[:, 1]], step)
 
 
-def bed(r, seed, wild=1.0):
+def bed(r, seed, wild=1.0, falls=0):
     """Banks, bars and a depth for a river people live beside: about as wide as they know it, broad and shallow on the inside of its bends."""
     x, z = r['x'], r['z']
     s, n = H.along(x, z), len(x)
     lv = np.minimum.accumulate(H.ease(np.asarray(r['level'], float), 2))
+    if falls:
+        # In the hills it comes down in steps: a stretch that hardly falls, a fall, the next stretch.
+        ends = 1 - smooth(0, 40, np.minimum(s, s[-1] - s))
+        lv = np.minimum.accumulate(B.falls(lv, s, seed, falls, 0.2) * (1 - ends) + lv * ends)
     slope = H.ease(np.maximum(-np.gradient(lv, s), 0), 2)
     half = r['half'] * np.clip(1 + wild * (0.45 * fbm(s, np.full(n, seed * 5.9), SEED + 763, 130, 3) - 0.22 * smooth(0.03, 0.2, slope)), 0.7, 1.5)
     if r.get('young'):
@@ -376,6 +398,9 @@ def plain(w, h, r, o, seed, held):
     out = np.maximum(away * fray - room, 0)
     steep = smooth(0.08, 0.26, outer + 0.5 * (o.get('wall', 0.5) - 0.5) + 0.35 * fbm(w.xs[win], w.zs[win], SEED + 1122 + seed, 160, 2))
     steep = steep * smooth(3.5, 6.5, h[win] - lv - bk)
+    if o.get('falls'):
+        # Beside a fall the ground goes down as a slope: one walks round it.
+        lv = lv + (cl - lv) * smooth(4, 24, away)
     floor = lv + bk + 0.013 * away + 0.5 * fbm(w.xs[win], w.zs[win], SEED + 1123 + seed, 46, 2) * smooth(2, 14, away)
     upper = floor + (o.get('rise', 0.26) + 2.0 * steep) * out
     if not o.get('cuts', 1):
@@ -394,7 +419,7 @@ def plain(w, h, r, o, seed, held):
     return new.astype(np.float32), streamside
 
 
-def waters(w, h, lines, keep, sites, lies=(), big=dict(room=78, wall=0.62), small=dict(room=20, wall=0.5, rise=0.22), heads=6.5, wild=1.0, over=7, first=200):
+def waters(w, h, lines, keep, sites, lies=(), big=dict(room=78, wall=0.62), small=dict(room=20, wall=0.5, rise=0.22), heads=6.5, wild=1.0, over=7, first=200, falls=0):
     """Every river that runs here gets a bed, a plain and, where it begins, a face to come out of. Abroad it stays what it is to the last number.
     lies: (x, z, how it lies) for rivers that are not like the others. Returns the ground, the lines, and metres to the nearest bank."""
     fresh, streamside = {}, np.full(w.shape, 1e3, np.float32)
@@ -404,7 +429,7 @@ def waters(w, h, lines, keep, sites, lies=(), big=dict(room=78, wall=0.62), smal
             fresh[k] = {f: v for f, v in r.items() if f not in ('fords', 'young')}
             continue
         meets = any(o is not r and o['kind'] == 'river' and np.hypot(o['x'] - r['x'][0], o['z'] - r['z'][0]).min() < 14 for o in lines)
-        new = bed(dict(r, young=not meets and inside[0] > 0), first + k, wild)
+        new = bed(dict(r, young=not meets and inside[0] > 0), first + k, wild, falls)
         new['head'], new['mouth'] = r.get('head') or ('river' if meets else 'spring'), r.get('mouth') or ('sea' if r['level'][-1] < 0.05 else 'river')
         t, out = smooth(0, 60, inside), inside <= 4
         for f in ('level', 'half'):
@@ -525,7 +550,7 @@ def eased(h, hold, walls=None, rounds=7, least=0.46):
     return h
 
 
-def finish(done, w, h, streams, streamside, still, keep, sites, say, roads=None, nest=(), crisp=None, pairs=(), rock=1.0, sunk=(), pools=None):
+def finish(done, w, h, streams, streamside, still, keep, sites, say, roads=None, nest=(), crisp=None, pairs=(), rock=1.0, sunk=(), pools=None, pits=True):
     """What all of them have in common once the landforms stand: ground or wall and nothing between, scree, roads, places, ways out of every hollow."""
     p, q = done['people'], done['water']
     old = p['h'][w.win].astype(np.float32)
@@ -580,7 +605,8 @@ def finish(done, w, h, streams, streamside, still, keep, sites, say, roads=None,
     _n, lab, stat, _c = cv2.connectedComponentsWithStats(((U.slope(h) < 0.76) & ~still).astype(np.uint8), connectivity=4)
     base = still | pools | (streamside < 6) | (lab == 1 + int(np.argmax(stat[1:, cv2.CC_STAT_AREA])))
     full, _r, _o = flood(h, base, 0.12, 0)
-    pit = (full > h + 0.3) & ~hold & ~pools
+    # On ground as flat as a fen a hollow is a wet spot and nobody's trap.
+    pit = (full > h + 0.3) & ~hold & ~pools & bool(pits)
     say(f'  {int(pit.sum()) * 25} m2 of pits filled')
     h = np.where(pit, full, h).astype(np.float32)
     whole[w.win] = h
