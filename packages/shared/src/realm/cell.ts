@@ -2,7 +2,7 @@ import { cos, hypot, sin, sq } from '../exact.ts';
 import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
 import { growthDef } from '../continent/growth.ts';
 import { cellScatter, contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
-import { ENEMIES } from '../data/enemies.ts';
+import { ENEMIES, type EnemyId } from '../data/enemies.ts';
 import { findsNear } from '../finds/defs.ts';
 import { isAloft } from './aloft.ts';
 import { FIND_KINDS } from '../finds/kinds.ts';
@@ -238,7 +238,7 @@ function fell(gx: number, gz: number): Standing | null {
   if (!roomFor(plan, p.x, p.z)) return null;
   const { cap, d: way, shut } = wayIn(plan, p.x, p.z);
   if (shut) return null;
-  const fit = packs.filter((k) => (!k.want || fits(k.want, p.x, p.z) > 0.3) && (baseOf(k.who) <= cap || (way >= NEAR_M + WIDE_M && askedFor(plan.book, area?.row.id, k.who))));
+  const may = (who: readonly EnemyId[]): boolean => baseOf(who) <= cap || (way >= NEAR_M + WIDE_M && askedFor(plan.book, area?.row.id, who)), fit = packs.filter((k) => (!k.want || fits(k.want, p.x, p.z) > 0.3) && may(k.who));
   let roll = luck(gx, gz, 4) * fit.reduce((s, k) => s + k.share, 0);
   const who = fit.find((k) => (roll -= k.share) <= 0);
   if (!who) return null;
@@ -246,8 +246,9 @@ function fell(gx: number, gz: number): Standing | null {
   // Nobody is met before their time: a kind that begins at level nine is never eight.
   // Whoever only wants to pass is chased by those who live off others: hardly by a ram, and by every second of the rest.
   const mild = way < OFF_ROAD_M || track < LANE_CALM_M || baseOf(who.who) > cap || luck(gx, gz, 8) < (who.who.every(grazes) ? (area ? 0.85 : 1) : calmer(plan.book, 0.55));
-  // Those who let people pass stand there as their author wrote them, and none of them minds what happens to a neighbour. Whoever attacks stands alone.
-  const here = mild ? who : { ...who, who: oneOf(who.who, luck(gx, gz, 9)) };
+  // A herd stands there as its author wrote it, and none of it minds what happens to a neighbour. Everybody else stands alone, those who let
+  // people pass as well: a spell that goes round hits both of a pair, and then there are two who mind.
+  const here = mild && who.who.every(grazes) ? who : { ...who, who: oneOf(who.who, luck(gx, gz, 9), may) };
   return { ...p, mild, who: here, level: Math.max(level, ...here.who.map((e) => ENEMIES[e]?.level ?? 0)), roam: who.roam ?? (area ? 4 : 7), area, region };
 }
 const NAMED_ROOM = 32;
