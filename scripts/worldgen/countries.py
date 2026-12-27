@@ -215,8 +215,8 @@ LOOKS = [
     ([(612, 3172), (706, 3132), (795, 3066), (862, 2980), (894, 2930), (912, 2862), (918, 2812)], 37), ([(-128, 3570), (-150, 3440), (-118, 3320)], 34), ([(-330, 4130), (-390, 3990), (-420, 3850)], 46), ([(500, 3440), (380, 3500), (250, 3540)], 34),
     # The great lake from the road between Hearthmere and Elkford, and the Little Mere from the one to Pikestead.
     ([(-120, -2370), (-80, -2480), (-60, -2590)], 48), ([(-1200, -2640), (-1090, -2670), (-1010, -2700)], 40),
-    # The Blind Water from above, the Unlit Tree by itself, the door of the Abbey.
-    ([(-2590, -2560), (-2500, -2550), (-2420, -2560)], 52), ([(-1985, -2470), (-2020, -2580)], 62), ([(-2380, -2800), (-2310, -2890)], 44)]
+    # The Blind Water from above, the Unlit Tree by itself (from its track, and over the water from the western shore), the door of the Abbey.
+    ([(-2590, -2560), (-2500, -2550), (-2420, -2560)], 52), ([(-1985, -2470), (-2020, -2580)], 62), ([(-2104, -2446), (-2076, -2506), (-2030, -2564)], 26), ([(-2196, -2596), (-2110, -2588), (-2030, -2580)], 42), ([(-2380, -2800), (-2310, -2890)], 44)]
 OPEN = {'jungle': 'meadow', 'mangrove': 'beach', 'oldgrowth': 'meadow', 'broadleaf': 'meadow', 'conifer': 'heath', 'taiga': 'tundra', 'gloam': 'blight'}
 
 
