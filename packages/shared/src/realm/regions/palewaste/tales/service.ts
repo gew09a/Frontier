@@ -8,7 +8,7 @@ export const SERVICE: Readonly<Record<string, TaleDraft>> = {
     text: 'Are you expected? No. Then I shall put you down now. "And one." There.\n\nDinner is at seven. Theirs, not ours. There\'s a chimney outside the walls, north. We let down a basket, every evening. Would you be so very good?',
     calls: 'Hand over hand! One counts to forty! One doesn\'t let it drop!',
     wait: 'One counts to forty. If one hears a plate, one may go on to fifty.',
-    done: 'And the plates had been washed? They always are. One doesn\'t know by whom.\n\nWe aren\'t anybody, up here. There were forty-one who had just stepped out, for parsley. We have never been dismissed, you see. What is that, at the bottom? That isn\'t a plate.',
+    done: 'And the plates had been washed? They always are. One doesn\'t know by whom.\n\nWe aren\'t anybody, up here. Forty-one had just stepped out, for parsley, mostly. We have never been dismissed, you see. What is that, at the bottom? That isn\'t a plate.',
     goals: [use('the_stack', 1, 'The basket let down, and up', 'low_town')], pay: { gear: ['feet', 'back'] },
   },
   a_horse: {
@@ -16,7 +16,7 @@ export const SERVICE: Readonly<Record<string, TaleDraft>> = {
     text: 'It\'s a drawing, on the back of a menu. I take that to be a horse. I\'ve counted the legs twice.\n\nTake it to Wick, by the well? He says he\'s never seen that horse in his life.',
     calls: 'I\'m not good with small persons! I never know when they\'ve finished!',
     wait: 'I have put the other plates away. It seemed best to go on.',
-    done: 'You won\'t tell Mr. Tray? It\'s the boy. We do it on the glass, by the skylights. He had his dinner at six, with an egg. So he\'s allowed to get down!\n\nI told him it\'s four legs. He says that one\'s the tail.',
+    done: 'You won\'t tell Mr. Tray? It\'s the boy downstairs. We draw on the skylight glass. He had his dinner at six, with an egg. So he\'s allowed to get down!\n\nI told him it\'s four legs. He says that one\'s the tail.',
     goals: [see('Ask Wick whose horse it is')], pay: { gear: ['ring', 'neck'] },
   },
   labels: {
@@ -24,7 +24,7 @@ export const SERVICE: Readonly<Record<string, TaleDraft>> = {
     text: 'There\'s a garden, northwest, with nothing in it. But we keep the labels up. "Sorrel. Sow in March." You\'ve got to know what it is that\'s not coming up.\n\nRead me six? And see the wolves off the beds.',
     calls: 'If you can\'t read one, lick your thumb! No, on second thoughts, don\'t!',
     wait: 'If there\'s one that you can\'t read, lick your thumb. No, on second thoughts, don\'t.',
-    done: '"Sorrel." "Beans, for the look of it." What\'s this? "Do not pick. For the sweet." That\'s old, that is. Look at that loop on the k.\n\nThat\'s a Backsoon. Let Tansy see it. And have something in your hand, she\'ll want to hold on to somebody.',
+    done: '"Sorrel." "Beans, for the look of it." What\'s this? "Do not pick. For the sweet." That\'s old, that is. Look at that loop on the k.\n\nThat\'s a Backsoon. Let Tansy see it. And stand close, she\'ll want to hold on to somebody.',
     goals: [use('bed_label', 6, 'Labels read', 'kitchen_garden'), kill('table_wolf', 6, 'Table wolves off the beds', 'kitchen_garden')], pay: { gear: ['hands', 'wrists', 'waist'] },
   },
   one_empty_peg: {

@@ -13,7 +13,7 @@ export const LESSONS: Readonly<Record<string, TaleDraft>> = {
   },
   out_of_politeness: {
     level: 37, name: 'Out of Politeness', giver: 'osmund', after: ['expected'], weight: 1.2, classId: 'mage',
-    text: 'You point, and you shout, and off it goes. Nobody\'s ever taught you to listen.\n\nThere are chimneys outside the walls, north, with a palace on the other end. Put your ear to five. Then try a footman.',
+    text: 'You point, and you shout, and off it goes. Nobody\'s ever taught you to listen.\n\nThere are chimneys outside the walls, north, with a palace on the other end. Put your ear to five. Then answer some footmen.',
     calls: 'If you can hear the sea, that\'s you! If you hear forks, that\'s them!',
     wait: 'If you can hear the sea, that\'s you. If you can hear forks, that\'s them.',
     done: 'Somebody breathing in. As if they were about to say something. Yes! The entire palace has breathed in, for nine hundred years.\n\nI\'ve had eleven pupils. Ten told me they\'d heard the wind. I gave them their certificates.',

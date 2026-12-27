@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   hatbox: {
     level: 16, name: 'Until Somebody Says Yes', giver: 'bettany', ender: 'oda', minLevel: 15,
-    text: 'It\'s for "the Keeper of the Gate", by hand. There\'s Moss Gate, out by itself, no wall to it. Stand in the middle and wait until somebody says yes.\n\nMind the bark strippers. They\'ll have that box for its lid.',
+    text: 'It\'s for "the Keeper of the Gate", by hand. There\'s Moss Gate, out by itself, no wall to it. Stand in the middle, ask, and wait until somebody says yes.\n\nMind the bark strippers. They\'ll have that box for its lid.',
     calls: 'Wipe your feet! Both sides!',
     wait: 'Moss Gate, in the middle. If nobody says yes, ask the Reeve in Rootholm. She knows whom one asks.',
     done: 'Nobody said yes? No. Nobody has in three hundred and six rings. It\'s only manners to go on asking.\n\nMay I? There. I knocked, and something in there rolled over. It\'s expecting somebody.',
@@ -14,7 +14,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   },
   hatbox_string: {
     level: 17, name: 'String Is Rent', giver: 'oda', ender: 'serle', after: ['hatbox'],
-    text: 'Oh dear. While we were talking, somebody has had the string. String is thread, you see, and thread is rent.\n\nIt\'ll be at Ivy Court by now, entered in evidence. Ask Matthias Serle if they may. He\'ll say that it depends.',
+    text: 'Oh dear. While we were talking, somebody has had your string. String is thread, you see, and thread is rent.\n\nIt\'ll be at Ivy Court by now, entered in evidence. Ask Matthias Serle if they may. He\'ll say that it depends.',
     calls: 'Hold the lid on until then!',
     wait: 'Ivy Court, and they won\'t give it back for asking. Then Counsel, by the fire on the north side.',
     done: 'In law a thing is delivered when the right hand takes it, and not before. Twenty-six years is nothing. I have a client who has been waiting since my grandfather.\n\nBut look at the wax. That is a judge\'s thumb. A court sent this.',
