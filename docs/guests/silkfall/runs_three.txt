@@ -1,0 +1,48 @@
+
+three level 18 seed 1: finished after 51.7 min, 96 deaths (103 s to work out)
+  pack:front_desk      12 s  low  91 %
+  pack:next_please     62 s  low   0 %  3 deaths  2 tries
+  pack:sit_here        41 s  low   1 %
+  pack:or_there        21 s  low  37 %
+  boss:night_sister   974 s  low   0 %  35 deaths  12 tries
+  pack:folding         46 s  low   4 %  1 deaths
+  boss:litter          89 s  low  19 %
+  pack:scrub           55 s  low  21 %  1 deaths
+  boss:surgeon        314 s  low   2 %  10 deaths  4 tries
+  pack:sun_walk        82 s  low   7 %  1 deaths
+  pack:sun_porter       0 s  low  69 %
+  pack:tea_break      111 s  low   1 %  4 deaths
+  pack:office_door     23 s  low  33 %
+  boss:matron        1275 s  low   1 %  41 deaths  14 tries
+
+three level 18 seed 2: finished after 33.2 min, 66 deaths (45 s to work out)
+  pack:front_desk      13 s  low  91 %
+  pack:next_please     53 s  low   7 %  2 deaths
+  pack:sit_here        51 s  low  15 %  1 deaths
+  pack:or_there        36 s  low  24 %  1 deaths
+  boss:night_sister   152 s  low   7 %  3 deaths  2 tries
+  pack:folding         51 s  low   4 %  2 deaths
+  boss:litter         879 s  low   0 %  35 deaths  12 tries
+  pack:scrub           45 s  low  17 %  1 deaths
+  boss:surgeon        372 s  low   0 %  13 deaths  5 tries
+  pack:sun_walk        65 s  low   7 %  3 deaths  2 tries
+  pack:sun_porter      37 s  low  27 %
+  pack:tea_break       99 s  low   1 %  5 deaths  2 tries
+  pack:office_door     34 s  low   9 %
+  boss:matron         106 s  low  18 %
+
+three level 18 seed 3: finished after 59.9 min, 121 deaths (156 s to work out)
+  pack:front_desk      13 s  low  41 %
+  pack:next_please     42 s  low  17 %  1 deaths
+  pack:sit_here        43 s  low  25 %
+  pack:or_there        25 s  low  59 %
+  boss:night_sister   739 s  low   0 %  28 deaths  10 tries
+  pack:folding        121 s  low   6 %  4 deaths  2 tries
+  boss:litter         108 s  low  13 %  1 deaths
+  pack:scrub           55 s  low   7 %  2 deaths
+  boss:surgeon        940 s  low   1 %  34 deaths  12 tries
+  pack:sun_walk        86 s  low   7 %  3 deaths  2 tries
+  pack:sun_porter      23 s  low  24 %  1 deaths
+  pack:tea_break      124 s  low   1 %  5 deaths  2 tries
+  pack:office_door      0 s  low 100 %
+  boss:matron        1277 s  low   0 %  42 deaths  15 tries

@@ -35,4 +35,12 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
     done: 'Oil? No, no, we\'ve a contract now, with Fairlight. Splendid people. And the men are very good about the dark.\n\nThey never ask for anything, as a matter of fact. I\'ve always put it down to discipline.',
     goals: [see('Ask about the oil in Fairlode')], pay: { goods: { potion: 2, stew: 1 } },
   },
+  fridays_pot: {
+    level: 17, name: 'It\'s Friday, So There\'s a Pot', giver: 'agnes', ender: 'mab', minLevel: 16, weight: 0.4,
+    text: 'It\'s Friday, so there\'s a pot. My husband went to the lake for reeds, and he stops at Mab\'s, in Rootholm. He\'ll be busy. He\'d have sent word, else.\n\nTake it up while it\'s hot? He likes the crust.',
+    calls: 'Don\'t let him say he isn\'t hungry!',
+    wait: 'Up the road to Rootholm, the Low Door. He sits by the window.',
+    done: 'From Agnes. For Corwin. Put it down there, by the stool. No, the empty one. Well, they\'re all empty.\n\nIs it barley? I send the pot back empty every week, and I never say who ate it. Sit down, will you? I\'ve got to tell somebody.',
+    goals: [see('Take the pot to Mab\'s')], pay: { goods: { potion: 2, stew: 1 } },
+  },
 };

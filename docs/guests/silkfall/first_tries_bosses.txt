@@ -1,0 +1,25 @@
+boss:litter       THr   P fell  47% of 60 won in 90 s | e_unwind 45, e_loose_thread 27, auto 13, h_spool 8, e_silk_tuck 7
+boss:litter       THrmr P fell  52% of 60 won in 95 s | e_unwind 42, e_loose_thread 26, auto 13, e_silk_tuck 9, h_spool 9
+boss:litter       m     P fell  60% of 60 won in 45 s | e_unwind 37, e_loose_thread 30, auto 17, e_silk_tuck 9, h_spool 8
+boss:litter       r     P fell  65% of 60 won in 40 s | e_unwind 44, e_loose_thread 27, auto 11, h_spool 10, e_silk_tuck 7
+boss:litter       w     P fell  35% of 60 won in 43 s | e_unwind 51, e_loose_thread 27, auto 13, h_spool 7, e_silk_tuck 3
+boss:long_patient THr   P fell  55% of 60 won in 96 s | e_turn_over 59, e_loose_end 24, auto 11, e_silk_swaddle 5
+boss:long_patient THrmr P fell  65% of 60 won in 122 s | e_turn_over 53, e_loose_end 27, auto 12, e_silk_swaddle 8
+boss:long_patient m     P fell  57% of 60 won in 57 s | e_turn_over 53, e_loose_end 21, auto 18, e_silk_swaddle 8
+boss:long_patient r     P fell  58% of 60 won in 45 s | e_turn_over 55, e_loose_end 22, auto 18, e_silk_swaddle 5
+boss:long_patient w     P fell  22% of 60 won in 49 s | e_turn_over 62, auto 22, e_silk_swaddle 11, e_loose_end 5
+boss:matron       THr   P fell  48% of 60 won in 97 s | e_fresh_linen 35, h_scrub_water 20, e_firm_hand 15, e_triage 14, auto 9, e_silk_tuck 5
+boss:matron       THrmr P fell  48% of 60 won in 93 s | e_fresh_linen 38, h_scrub_water 25, e_firm_hand 12, auto 10, e_triage 10, e_silk_tuck 5
+boss:matron       m     P fell  55% of 60 won in 49 s | e_fresh_linen 26, h_scrub_water 21, auto 20, e_firm_hand 15, e_triage 9, e_silk_tuck 7
+boss:matron       r     P fell  58% of 60 won in 46 s | e_firm_hand 27, e_fresh_linen 23, h_scrub_water 16, auto 15, e_silk_tuck 10, e_triage 9
+boss:matron       w     P fell  30% of 60 won in 43 s | h_scrub_water 24, e_fresh_linen 22, e_firm_hand 19, auto 14, e_triage 13, e_silk_tuck 5
+boss:night_sister THr   P fell  52% of 60 won in 94 s | h_bed_check 34, e_cold_flannel 20, e_hush_now 18, e_eight_eyes 17, auto 8, e_silk_swaddle 4
+boss:night_sister THrmr P fell  45% of 60 won in 85 s | h_bed_check 38, e_cold_flannel 24, e_eight_eyes 15, e_hush_now 12, auto 8, e_silk_swaddle 3
+boss:night_sister m     P fell  57% of 60 won in 46 s | e_cold_flannel 21, e_hush_now 20, h_bed_check 19, e_eight_eyes 15, auto 14, e_silk_swaddle 11
+boss:night_sister r     P fell  50% of 60 won in 38 s | e_cold_flannel 25, e_eight_eyes 20, e_hush_now 17, h_bed_check 15, auto 12, e_silk_swaddle 11
+boss:night_sister w     P fell  58% of 60 won in 46 s | e_hush_now 25, e_eight_eyes 22, e_cold_flannel 20, h_bed_check 18, auto 10, e_silk_swaddle 6
+boss:surgeon      THr   P fell  47% of 60 won in 86 s | e_two_inches 34, e_both_blades 30, h_scrub_water 15, auto 10, e_first_incision 5, e_silk_hem 3
+boss:surgeon      THrmr P fell  40% of 60 won in 85 s | e_two_inches 29, e_both_blades 27, h_scrub_water 20, e_first_incision 12, auto 8, e_silk_hem 2
+boss:surgeon      m     P fell  65% of 60 won in 42 s | e_two_inches 42, e_both_blades 28, h_scrub_water 19, auto 9, e_first_incision 2
+boss:surgeon      r     P fell  57% of 60 won in 36 s | e_two_inches 44, e_both_blades 27, h_scrub_water 18, auto 8, e_first_incision 3
+boss:surgeon      w     P fell  50% of 60 won in 39 s | e_two_inches 43, e_both_blades 35, h_scrub_water 13, auto 8, e_first_incision 2

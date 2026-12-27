@@ -1,0 +1,50 @@
+pack:folding      m     P fell  10% of 60 won in 20 s | e_silk_dose 40, e_silk_hem 30, e_silk_tuck 15, auto 14
+pack:folding      r     P fell  15% of 60 won in 21 s | e_silk_dose 39, e_silk_hem 36, e_silk_tuck 14, auto 11
+pack:folding      w     P fell  18% of 60 won in 19 s | e_silk_dose 53, e_silk_hem 31, auto 9, e_silk_tuck 7
+pack:front_desk   m     P fell   7% of 60 won in 19 s | e_silk_hem 41, auto 39, e_silk_tuck 20
+pack:front_desk   r     P fell  10% of 60 won in 18 s | e_silk_hem 61, auto 25, e_silk_tuck 14
+pack:front_desk   w     P fell   3% of 60 won in 14 s | e_silk_hem 52, auto 26, e_silk_tuck 22
+pack:next_please  m     P fell   3% of 60 won in 18 s | e_silk_swaddle 62, e_silk_hem 23, auto 14, e_silk_tuck 2
+pack:next_please  r     P fell   5% of 60 won in 18 s | e_silk_swaddle 44, e_silk_hem 38, auto 18
+pack:next_please  w     P fell   2% of 60 won in 19 s | e_silk_swaddle 57, auto 22, e_silk_hem 20, e_silk_tuck 2
+pack:office_door  m     P fell  10% of 60 won in 20 s | e_silk_swaddle 44, e_silk_hem 33, auto 17, e_silk_tuck 7
+pack:office_door  r     P fell   3% of 60 won in 21 s | e_silk_swaddle 41, e_silk_hem 28, auto 18, e_silk_tuck 12
+pack:office_door  w     P fell   0% of 60 won in 20 s | e_silk_swaddle 55, e_silk_hem 27, auto 16, e_silk_tuck 3
+pack:or_there     m     P fell   3% of 60 won in 16 s | e_silk_hem 40, e_silk_tuck 31, auto 29
+pack:or_there     r     P fell   7% of 60 won in 16 s | e_silk_hem 49, e_silk_tuck 28, auto 23
+pack:or_there     w     P fell   7% of 60 won in 13 s | e_silk_tuck 50, e_silk_hem 34, auto 16
+pack:scrub        m     P fell  10% of 60 won in 20 s | e_silk_hem 36, e_silk_swaddle 35, auto 17, e_silk_tuck 12
+pack:scrub        r     P fell  15% of 60 won in 20 s | e_silk_swaddle 35, e_silk_hem 31, e_silk_tuck 20, auto 14
+pack:scrub        w     P fell   5% of 60 won in 17 s | e_silk_swaddle 42, e_silk_hem 28, auto 16, e_silk_tuck 14
+pack:sit_here     m     P fell   7% of 60 won in 15 s | e_silk_dose 78, e_silk_hem 16, auto 6
+pack:sit_here     r     P fell   2% of 60 won in 16 s | e_silk_dose 66, e_silk_hem 29, auto 5
+pack:sit_here     w     P fell   2% of 60 won in 16 s | e_silk_dose 64, e_silk_hem 29, auto 7
+pack:sun_porter   m     P fell  13% of 60 won in 28 s | auto 40, e_silk_lift 35, e_silk_curtain 17, e_silk_tuck 7
+pack:sun_porter   r     P fell  18% of 60 won in 26 s | e_silk_lift 43, auto 32, e_silk_curtain 18, e_silk_tuck 7
+pack:sun_porter   w     P fell   8% of 60 won in 24 s | e_silk_lift 59, auto 28, e_silk_tuck 13
+pack:sun_walk     m     P fell   8% of 60 won in 15 s | e_silk_dose 49, e_silk_tuck 33, e_silk_hem 12, auto 6
+pack:sun_walk     r     P fell   7% of 60 won in 14 s | e_silk_dose 56, e_silk_tuck 26, e_silk_hem 13, auto 6
+pack:sun_walk     w     P fell   5% of 60 won in 14 s | e_silk_dose 54, e_silk_hem 21, e_silk_tuck 19, auto 7
+pack:tea_break    m     P fell   7% of 60 won in 18 s | e_silk_dose 63, e_silk_tuck 17, e_silk_hem 15, auto 5
+pack:tea_break    r     P fell  15% of 60 won in 17 s | e_silk_dose 55, e_silk_tuck 22, e_silk_hem 17, auto 7
+pack:tea_break    w     P fell   2% of 60 won in 16 s | e_silk_dose 60, e_silk_tuck 19, e_silk_hem 14, auto 8
+pack:folding      THr   P fell   0% of 60 won in 32 s | e_silk_dose 65, e_silk_hem 20, auto 8, e_silk_swaddle 6, e_silk_tuck 1
+pack:folding      THrmr P fell   2% of 60 won in 31 s | e_silk_hem 48, e_silk_dose 27, auto 16, e_silk_swaddle 9, e_silk_tuck 1
+pack:front_desk   THr   P fell   0% of 60 won in 13 s | e_silk_hem 52, e_silk_tuck 28, auto 20
+pack:front_desk   THrmr P fell   0% of 60 won in 11 s | e_silk_tuck 43, e_silk_hem 40, auto 17
+pack:next_please  THr   P fell   2% of 60 won in 28 s | e_silk_dose 53, e_silk_swaddle 18, auto 12, e_silk_hem 11, e_silk_tuck 5
+pack:next_please  THrmr P fell   2% of 60 won in 36 s | e_silk_hem 33, e_silk_dose 27, auto 19, e_silk_swaddle 13, e_silk_tuck 8
+pack:office_door  THr   P fell   8% of 60 won in 36 s | e_silk_hem 50, auto 22, e_silk_swaddle 13, e_silk_tuck 12, e_silk_dose 3
+pack:office_door  THrmr P fell  20% of 60 won in 44 s | e_silk_hem 46, auto 22, e_silk_tuck 15, e_silk_dose 9, e_silk_swaddle 7
+pack:or_there     THr   P fell   0% of 60 won in 18 s | e_silk_dose 52, e_silk_tuck 19, e_silk_hem 19, auto 10
+pack:or_there     THrmr P fell   0% of 60 won in 31 s | e_silk_hem 27, e_silk_dose 23, e_silk_tuck 19, e_silk_swaddle 18, auto 14
+pack:scrub        THr   P fell   5% of 60 won in 31 s | e_silk_hem 38, e_silk_tuck 17, e_silk_dose 17, e_silk_swaddle 14, auto 13
+pack:scrub        THrmr P fell   2% of 60 won in 29 s | e_silk_hem 34, e_silk_tuck 28, auto 14, e_silk_swaddle 13, e_silk_dose 12
+pack:sit_here     THr   P fell   2% of 60 won in 29 s | e_silk_hem 46, e_silk_swaddle 22, auto 16, e_silk_dose 15, e_silk_tuck 1
+pack:sit_here     THrmr P fell   2% of 60 won in 30 s | e_silk_hem 49, auto 21, e_silk_tuck 16, e_silk_dose 8, e_silk_swaddle 6
+pack:sun_porter   THr   P fell   2% of 60 won in 32 s | e_silk_lift 47, auto 18, e_silk_curtain 18, e_silk_swaddle 13, e_silk_tuck 4
+pack:sun_porter   THrmr P fell   0% of 60 won in 32 s | e_silk_lift 28, auto 23, e_silk_curtain 21, e_silk_swaddle 18, e_silk_dose 8, e_silk_tuck 3
+pack:sun_walk     THr   P fell   0% of 60 won in 23 s | e_silk_hem 39, e_silk_dose 37, auto 14, e_silk_tuck 10
+pack:sun_walk     THrmr P fell   0% of 60 won in 27 s | e_silk_hem 40, e_silk_dose 34, auto 17, e_silk_tuck 9
+pack:tea_break    THr   P fell   5% of 60 won in 28 s | e_silk_hem 40, e_silk_swaddle 17, auto 16, e_silk_tuck 14, e_silk_dose 12
+pack:tea_break    THrmr P fell   8% of 60 won in 33 s | e_silk_hem 48, auto 21, e_silk_tuck 16, e_silk_swaddle 8, e_silk_dose 6

@@ -1,4 +1,4 @@
-import { kill, see, use } from '../../../author.ts';
+import { explore, kill, see, use } from '../../../author.ts';
 import type { GoalDraft, TaleDraft } from '../../../draft.ts';
 
 /** The lake road: eleven empty stools, some very good sewing, and who changes the dressings. Levels 16 to 19. */
@@ -37,9 +37,18 @@ export const SILK: Readonly<Record<string, TaleDraft>> = {
     cheers: 'There\'s the rest of them, behind the fall! Mab\'s kept their stools!',
     goals: [kill('sister_bodkin', 1, 'Sister Bodkin slain', 'silk_water')], pay: { gear: ['hands', 'ring', 'legs'], rarity: 'rare' },
   },
+  // The way to Silkfall, for whoever has just walked into the country: nothing has to be done first.
+  nine_weeks: {
+    level: 17, name: 'His Supper\'s Getting Cold', giver: 'mab', minLevel: 16,
+    text: 'See that stool? Corwin\'s. Nine weeks. He cut his thumb on a Tuesday, and by Wednesday it was just the stool.\n\nFollow the lake road until the trees go white. There\'s a fall at the end. See where they carry them, and tell me.',
+    calls: 'If something offers to look at your thumb, you say no thank you!',
+    wait: 'Lake road, until the trees go white. If something offers to look at your thumb, you say no thank you.',
+    done: 'Behind the water. Carried in, all tucked up, and nobody carried out.\n\nThen that\'s where he is, and Bette, and nine others. It isn\'t a nest, is it? It\'s a hospital. Oh, he\'ll hate that.',
+    goals: [explore('silk_water', 'Where they are carried')], pay: { gear: ['hands', 'back'] },
+  },
   visiting: {
-    level: 18, name: 'Visiting Hours', giver: 'mab', after: ['bodkin'], hard: true, group: 3, weight: 1.8,
-    text: 'There\'s nine to come, behind the fall, where it\'s all white.\n\nOne of them puts the lamps out, and one they call the Surgeon. Take two people, and none of you with so much as a cut finger.',
+    level: 18, name: 'Visiting Hours', giver: 'mab', after: ['nine_weeks'], hard: true, group: 3, weight: 1.8,
+    text: 'There\'s eleven stools empty, and their owners are behind that fall, where it\'s white.\n\nThey say there\'s one in there puts the lamps out, and a Surgeon. Take two people, and none of you with so much as a cut finger.',
     calls: 'Wipe your feet, he says! He says it matters!',
     wait: 'Wipe your feet, he says. He says it matters.',
     done: 'Seven! Sit, sit, don\'t all, mind the. Well, it was only a table.\n\nBut I\'ve no Corwin, and I\'ve no Bette. The one at the top won\'t let go of those two. The Matron. They say it the way we say Oda.',
@@ -51,6 +60,6 @@ export const SILK: Readonly<Record<string, TaleDraft>> = {
     calls: 'Bette\'s deaf in the left ear! Say it\'s Mab, and say it\'s closing time!',
     wait: 'Bette\'s deaf in the left ear. Say it\'s Mab, and say it\'s closing time.',
     done: 'He walked in, and he said I\'d let the fire go down. Nine weeks. I\'d had a whole speech.\n\nHe asked me what time the lamps go out here. I said, when you like, love. You can tell Mab that I knew.',
-    goals: [within('matron', 'The Matron relieved')], pay: { gear: ['weapon', 'trinket', 'shoulders'], rarity: 'rare' },
+    goals: [within('matron', 'The Matron relieved')], pay: { gear: ['weapon', 'trinket', 'shoulders'], rarity: 'epic', ilvl: 20 },
   },
 };
