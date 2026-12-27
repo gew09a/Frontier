@@ -27,7 +27,7 @@ def way(pts, seed, wild=16.0, step=8.0):
     return H.resample([x, z], step)
 
 
-def falls(lv, s, seed, storey=14.0, gentle=0.20, cut=False):
+def falls(lv, s, seed, storey=14.0, gentle=0.20, cut=0):
     """A steady slope into stretches that hardly fall and steps between them, none as high or as far apart as the next.
     `cut`: at the lip of a fall the water stands as high as the land, and below it in a gorge that opens downstream; it never stands higher."""
     slope = H.ease(np.maximum(-np.gradient(lv, s), 0), 4)
@@ -35,6 +35,9 @@ def falls(lv, s, seed, storey=14.0, gentle=0.20, cut=False):
     f = k - np.floor(k)
     bent = (np.floor(k) + gentle * f + (1 - gentle) * (smooth(0.93, 1.0, f) if cut else smooth(0.0, 0.07, f))) * storey - (k - lv / storey) * storey
     out = lv + (bent - lv) * smooth(0.015, 0.05, slope)
+    if cut > 1:
+        # Never lower than where it ends, or it would run uphill to the sea. (The Amberveldt, where none reaches the sea, was finished before.)
+        out = np.maximum(out, lv[-1])
     return np.minimum.accumulate(out)
 
 
@@ -85,7 +88,7 @@ def meet(floor, level, out, room, rise=0.14, wall=2.4, even=None):
     return np.where(floor < 0, floor, np.clip(floor, lower, upper))
 
 
-def shape(r, seed, stay=None, tame=False, young=False, cut=False, leap=None):
+def shape(r, seed, stay=None, tame=False, young=False, cut=0, leap=None):
     """What a river gets that so far was a line of one width in a plain trough: steps, pools, broad and narrow, a steep bank outside every bend and a bar inside."""
     x, z = r['x'], r['z']
     s, n = H.along(x, z), len(x)
@@ -254,7 +257,7 @@ def rivers(w, lines, floor, edge, sea, sites, fords=None, tame=False, lakes=None
                 border[there] = 1 - smooth(-10, 40, w.at(w.inside, r['x'][there], r['z'][there]))
                 border[~there] = 1
                 stay = np.maximum(1 - smooth(26, 70, near), border)
-            fresh = shape(r, 200 + i, stay, tame, fords is not None and bool(mine[0]) and not meets(0) and (lakes is None or w.at(lakes, r['x'][:1], r['z'][:1])[0] < 0.1), w.strict, leaps(r) if w.strict else None)
+            fresh = shape(r, 200 + i, stay, tame, fords is not None and bool(mine[0]) and not meets(0) and (lakes is None or w.at(lakes, r['x'][:1], r['z'][:1])[0] < 0.1), 0 if not w.strict else 1 if 'amberveldt' in w.on else 2, leaps(r) if w.strict else None)
             if w.strict:
                 fresh = abroad(w, r, fresh)
             fresh['head'], fresh['mouth'] = 'spring', 'sea' if r['level'][-1] < 0.05 else 'river' if meets(-1) else 'sink'

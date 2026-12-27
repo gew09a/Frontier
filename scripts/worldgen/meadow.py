@@ -181,6 +181,10 @@ def land(done, w, say, style, pairs, wishes):
     there = things(w) if keep else np.full(w.shape, 1e3, np.float32)
     near = np.minimum(there - 9, np.min([np.hypot(w.xs - t['x'], w.zs - t['z']) - t['r'] - 40 for t in sites], 0)) if keep else there
     h = plain(w, h, lines, water | sea, coast, keep, near < 0)
+    if 'palewaste' in w.on:
+        h = np.where(water | sea, h, G.gum(w, h))
+    if 'sunscar' in w.on:
+        h = np.where(water | sea, h, G.table(w, h))
     none = np.full(w.shape, -1e3, np.float32)
     brooks = lines if keep else B.worth(w, lines, sites)
     before = h.copy()
@@ -225,6 +229,8 @@ def land(done, w, say, style, pairs, wishes):
             clear = np.minimum(clear, np.hypot(w.xs - x, w.zs - z) - r)
         if 'amberveldt' in w.on:
             clear = np.minimum(clear, np.hypot(w.xs - G.LION[1], w.zs - G.LION[2]) - 165)
+        if 'palewaste' in w.on:
+            clear = np.minimum(clear, np.hypot(w.xs - G.TEETH[0], w.zs - G.TEETH[1]) - 330)
         for on in w.on:
             area = float(((w.share[on] > 0.5) & (w.inside > 0) & ~still).sum()) * 25e-6
             h, faces, _made = M.stand(w, h, faces, np.where((w.share[on] > 0.5) & (w.foot < 0.45), clear, -1e3), still, on, area, say)
@@ -253,7 +259,8 @@ def land(done, w, say, style, pairs, wishes):
     ground = np.isin(lab, 1 + np.flatnonzero(stat[1:, cv2.CC_STAT_AREA] > 160)) | hold
     full, _r, _o = flood(h, ground, 0.05, 0)
     h = np.where(ground, h, np.maximum(h, full)).astype(np.float32)
-    h = U.between(w, U.ways_up(w, h, hold if keep else still, w.inside > 0, say), hold if keep else still, pairs, say)
+    bow = style.get('bow', 0.0)
+    h = U.between(w, U.ways_up(w, h, hold if keep else still, w.inside > 0, say, bow), hold if keep else still, pairs, say, bow)
     # No pit one falls into and never leaves: what has no way out is filled up to its lowest edge.
     _n, lab, stat, _c = cv2.connectedComponentsWithStats(((U.slope(h) < 0.76) & ~still).astype(np.uint8), connectivity=4)
     base = still | (streamside < 6) | (lab == 1 + int(np.argmax(stat[1:, cv2.CC_STAT_AREA])))
@@ -273,6 +280,8 @@ def land(done, w, say, style, pairs, wishes):
 
 def figures(w, h, say):
     """Hills that a name says something of."""
+    if 'palewaste' in w.on:
+        h = G.teeth(w, h)
     return G.lion(w, h).astype(np.float32) if 'amberveldt' in w.on else h
 
 

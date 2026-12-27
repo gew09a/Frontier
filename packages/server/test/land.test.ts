@@ -71,6 +71,16 @@ describe('the real Aldermark', () => {
     }
   });
 
+  it('leads no road through deep water where there is no bridge', () => {
+    // Two metres by two along the middle of every road: a cart gets through 0.35 m. Countries whose roads are still the old ones are not asked.
+    const bridges = of('bridge'), wet = new Set<string>(), known = new Set<string>([]);
+    for (const r of land.roads) for (let i = 0; i + 1 < r.points.length; i++) {
+      const a = r.points[i]!, b = r.points[i + 1]!, m = Math.hypot(b.x - a.x, b.z - a.z), c = land.region(a.x, a.z); if (!c || !ANEW.has(c) || known.has(c)) continue;
+      for (let t = 0; t < m; t += 2) { const x = a.x + (b.x - a.x) * t / m, z = a.z + (b.z - a.z) * t / m, w = land.water(x, z); if (w && w.depth > 0.35 && !bridges.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + 4)) wet.add(`${c} at ${x.toFixed(0)}, ${z.toFixed(0)}: ${w.depth.toFixed(2)} m`); }
+    }
+    expect([...wet]).toEqual([]);
+  });
+
   it('has roads one can walk from end to end', () => {
     for (const r of land.roads) for (let i = 0; i + 1 < r.points.length; i++) {
       const a = r.points[i]!, b = r.points[i + 1]!, m = Math.hypot(b.x - a.x, b.z - a.z); if (m < 1) continue;

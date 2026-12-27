@@ -197,3 +197,35 @@ def top_two(stack):
     a, b = np.argsort(-stack, 0, kind='stable')[:2]
     wa, wb = np.take_along_axis(stack, a[None], 0)[0], np.take_along_axis(stack, b[None], 0)[0]
     return a.astype(np.uint8), b.astype(np.uint8), np.round(wa / (wa + wb) * 255).astype(np.uint8)
+
+
+# Open ground before what one is meant to look at: along which line, and how far to either side of it. What stands behind a wood nobody sees.
+LOOKS = [
+    # Up the Little Jade to Hest Falls, the shore of the Mirror, a glade before the towers north of the coast road.
+    ([(612, 3172), (706, 3132), (795, 3066), (862, 2980), (894, 2930), (912, 2862), (918, 2812)], 32), ([(-128, 3570), (-150, 3440), (-118, 3320)], 34), ([(-330, 4130), (-390, 3990), (-420, 3850)], 46), ([(500, 3440), (380, 3500), (250, 3540)], 34),
+    # The great lake from the road between Hearthmere and Elkford, and the Little Mere from the one to Pikestead.
+    ([(-120, -2370), (-80, -2480), (-60, -2590)], 48), ([(-1200, -2640), (-1090, -2670), (-1010, -2700)], 40),
+    # The Blind Water from above, the Unlit Tree by itself, the door of the Abbey.
+    ([(-2590, -2560), (-2500, -2550), (-2420, -2560)], 52), ([(-1985, -2470), (-2020, -2580)], 62), ([(-2380, -2800), (-2310, -2890)], 44)]
+OPEN = {'jungle': 'meadow', 'mangrove': 'beach', 'oldgrowth': 'meadow', 'broadleaf': 'meadow', 'conifer': 'heath', 'taiga': 'tundra', 'gloam': 'blight'}
+
+
+def opened(maps, half):
+    """The woods step back from those lines, with a ragged edge."""
+    n = maps['biomeA'].shape[0]
+    xs, zs = np.meshgrid(np.linspace(-half, half, n, dtype=np.float32), np.linspace(-half, half, n, dtype=np.float32))
+    free = np.zeros((n, n), bool)
+    for line, wide in LOOKS:
+        d = np.full((n, n), 1e9, np.float32)
+        for (x0, z0), (x1, z1) in zip(line, line[1:]):
+            t = np.clip(((xs - x0) * (x1 - x0) + (zs - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2), 0, 1)
+            d = np.minimum(d, np.hypot(xs - x0 - t * (x1 - x0), zs - z0 - t * (z1 - z0)))
+        near = d < wide * 1.7
+        free[near] |= d[near] < wide * (1 + 1.1 * fbm(xs[near], zs[near], SEED + 243, 70, 2))
+    out = dict(maps)
+    for q in ('biomeA', 'biomeB'):
+        a = maps[q].copy()
+        for wood, plain in OPEN.items():
+            a[free & (maps[q] == BIOMES.index(wood))] = BIOMES.index(plain)
+        out[q] = a
+    return out
