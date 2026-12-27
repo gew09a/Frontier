@@ -51,9 +51,9 @@ describe('numbers', () => {
     // Made at one level and met at the next it is what it would have been, made there.
     expect(d(20).hp + d(20).hpPerLevel * 3).toBeCloseTo(d(23).hp, -1);
   });
-  it('a quest is worth a share of its level, all the way up, and never suddenly less: at first what Briarvale pays, seven to the level, and eighteen in the end', () => {
+  it('a quest is worth the same share of its level all the way up (docs/LEVELS.md), and at first what Briarvale pays', () => {
     const share = (l: number): number => taleXp(l) / xpToNext(l);
-    for (let l = 8; l < 50; l++) { expect(share(l), `level ${l}`).toBeGreaterThan(0.05); expect(share(l), `level ${l}`).toBeLessThan(l < 19 ? 0.145 : 0.0605); if (l > 8) { expect(share(l) / share(l - 1), `level ${l}`).toBeGreaterThan(0.87); expect(share(l) / share(l - 1), `level ${l}`).toBeLessThan(1.01); } }
+    for (let l = 8; l < 50; l++) { expect(share(l), `level ${l}`).toBeGreaterThan(0.1195); expect(share(l), `level ${l}`).toBeLessThan(l < 10 ? 0.145 : 0.1205); if (l > 8) expect(taleXp(l), `level ${l}`).toBeGreaterThan(taleXp(l - 1)); }
     expect(taleXp(8)).toBe(110 + 115 * 8);
   });
   it('offers can be read standing up', () => {
