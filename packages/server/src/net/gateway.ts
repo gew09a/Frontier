@@ -3,7 +3,7 @@ import { performance } from 'node:perf_hooks';
 import type { Socket } from 'node:net';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, type WebSocket } from 'ws';
-import type { ClientMsg, ServerMsg } from '@frontier/shared';
+import type { ClientMsg, DevHealth, ServerMsg } from '@frontier/shared';
 import { DatabaseUnavailable } from '../db/database.ts';
 import type { Persistence } from '../db/persistence.ts';
 import { UNAVAILABLE } from '../http/errors.ts';
@@ -26,6 +26,7 @@ import { forgetTowns } from '../world/settlements/run.ts';
 import { forgetWar } from '../world/war/run.ts';
 import { createDesk, eyesOf, type Seat } from '../dev/desk.ts';
 import { ownsOneOf, type DevRights } from '../dev/own.ts';
+import { skyHeld, skyMsg } from '../dev/sky.ts';
 import { createBarter } from './barter.ts';
 import { createFriends } from './friends.ts';
 import { applyIntent } from './intents.ts';
@@ -49,6 +50,8 @@ export interface GatewayOptions {
   lingerMs?: number;
   /** See FriendsOptions. */
   friendGraceMs?: number;
+  /** How the server is doing, for the one who runs the game. */
+  health?: () => DevHealth;
   log(line: string): void;
 }
 
@@ -105,6 +108,8 @@ const WAITING_SHARE = 0.4, WAITING_MIN = 3;
 const JOINS = { perMinute: 20, burst: 6 };
 const FAULT_LOG_EVERY_MS = 5000, FAULT_LOGS = 10;
 const MAX_CONNECTIONS = 400;
+/** So many letters to the developer are fetched at most. */
+const LETTERS = 60;
 /** Unsent bytes at which a client stops getting snapshots, and at which we give up on it. */
 const BACKLOG_SKIP = 64 * 1024;
 const BACKLOG_KILL = 2 * 1024 * 1024;
@@ -123,7 +128,11 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
   const barter = createBarter({ world, saver: persistence?.saver ?? null, log: opts.log, scale: opts.rateLimitScale });
 
   const seats = function* (): Generator<Seat> { for (const s of sessions) if (s.joined && !s.closed) yield { player: s.joined.player, account: s.account, owner: s.dev === 'own', since: s.joined.since, rttMs: s.rttMs }; };
-  const desk = createDesk({ world, seats, kick: (p) => { for (const s of sessions) if (s.joined?.player === p) kick(s, 'sent_out', 'You have been sent out of the world for now. You can come back in.'); } });
+  const desk = createDesk({
+    world, seats, log: opts.log, health: () => opts.health?.() ?? null, toAll: (msg) => { for (const s of sessions) if (s.joined) send(s, msg); },
+    letters: persistence && (async (since) => (await persistence.feedback.list({ limit: LETTERS })).filter((f) => new Date(f.at) >= since).map((f) => ({ at: f.at, kind: f.kind, name: f.name, level: f.level, where: f.where, text: f.text }))),
+    kick: (p) => { for (const s of sessions) if (s.joined?.player === p) kick(s, 'sent_out', 'You have been sent out of the world for now. You can come back in.'); },
+  });
 
   /** Characters whose connection is gone, but who are still in the world. */
   const lingering = new Map<string, { player: PlayerEntity; until: number }>();
@@ -219,6 +228,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
       t: 'welcome', id: player.id, zone: zone.def.id, time: performance.now(), wall: wallClock.now(), tick: zone.tick,
       self: player.self, you: player.wire, inv: player.inv, ...(s.dev === 'none' ? {} : { dev: true as const }), ephemeral: persistence === null,
     });
+    if (skyHeld()) send(s, skyMsg());
     if (s.dev === 'own') desk.enter(player);
     if (player.ways.length > 0) send(s, { t: 'ways', known: [...player.ways] });
     if (Object.keys(player.finds).length > 0) send(s, tellFinds(player));

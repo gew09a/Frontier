@@ -11,17 +11,17 @@ CELL = 5.0
 # turn: which way they point (degrees, 0 is south, None: any way), and how far one may stray from it;
 # patch: only where a slow noise is lower than this, so that they stand in herds.
 STANDS = {
-    'frostmere': [dict(kind='whaleback', many=12, least=62, high=(8, 24), long=(48, 105), slim=(0.34, 0.5), turn=(-20, 16))],
-    'gloamwood': [dict(kind='dell', many=7, least=66, high=(7, 12), long=(48, 82), slim=(0.42, 0.6), turn=None),
-                  dict(kind='whaleback', many=16, least=48, high=(7, 14), long=(34, 66), slim=(0.42, 0.62), turn=None)],
-    'palewaste': [dict(kind='dell', many=4, least=74, high=(9, 15), long=(60, 120), slim=(0.16, 0.25), turn=(78, 24)),
-                  dict(kind='serac', many=4, least=66, high=(8, 18), long=(60, 125), slim=(0.14, 0.24), turn=(78, 30))],
+    'frostmere': [dict(free=1, kind='whaleback', many=12, least=62, high=(8, 24), long=(48, 105), slim=(0.34, 0.5), turn=(-20, 16))],
+    'gloamwood': [dict(free=1, kind='dell', many=4, least=78, high=(8, 14), long=(56, 105), slim=(0.36, 0.55), turn=None),
+                  dict(free=1, kind='whaleback', many=9, least=56, high=(9, 19), long=(44, 105), slim=(0.34, 0.56), turn=None)],
+    'palewaste': [dict(free=1, kind='dell', many=4, least=74, high=(9, 15), long=(60, 120), slim=(0.16, 0.25), turn=(78, 24)),
+                  dict(free=1, kind='serac', many=4, least=66, high=(8, 18), long=(60, 125), slim=(0.14, 0.24), turn=(78, 30))],
     'amberveldt': [dict(kind='cuesta', many=3.2, least=88, high=(8, 15), long=(85, 175), slim=(0.26, 0.38), turn=(4, 28)),
                    dict(kind='kopje', many=2.6, least=78, high=(10, 27), long=(28, 84), slim=(0.42, 0.72), turn=None)],
     'foot': [dict(kind='whaleback', many=12, least=52, high=(12, 28), long=(46, 100), slim=(0.34, 0.5), turn=None)],
     'elderwood': [dict(kind='whaleback', many=8, least=52, high=(7, 13), long=(36, 78), slim=(0.36, 0.55), turn=None), dict(kind='dell', many=2.5, least=66, high=(6, 10), long=(46, 76), slim=(0.36, 0.5), turn=None)],
-    'jadewater': [dict(kind='tower', many=15, least=38, high=(20, 84), long=(20, 62), slim=(0.42, 0.8), turn=None, patch=0.02)],
-    'sunscar': [dict(kind='butte', many=4, least=88, high=(18, 46), long=(52, 115), slim=(0.42, 0.68), turn=(20, 40), patch=0.05)],
+    'jadewater': [dict(free=1, kind='tower', many=15, least=38, high=(20, 84), long=(20, 62), slim=(0.42, 0.8), turn=None, patch=0.02)],
+    'sunscar': [dict(free=1, kind='butte', many=4, least=88, high=(18, 46), long=(52, 115), slim=(0.42, 0.68), turn=(20, 40), patch=0.05)],
 }
 
 
@@ -52,7 +52,7 @@ def spots(w, clear, s, area, seed):
         long = min(pick(1, s['long']), 0.92 * room)
         turn = 360 * d(2) if s['turn'] is None else s['turn'][0] + s['turn'][1] * (2 * d(3) - 1)
         high = min(pick(4, s['high']), 0.62 * long)
-        out.append(dict(kind=s['kind'], x=x, z=z, long=long, wide=long * (s['slim'][0] + (s['slim'][1] - s['slim'][0]) * d(5)), high=high, turn=np.radians(turn), bend=(0.2 + 0.35 * d(6)) * (1 if d(7) > 0.5 else -1), seed=int(1e6 * d(8))))
+        out.append(dict(kind=s['kind'], free=s.get('free', 0), x=x, z=z, long=long, wide=long * (s['slim'][0] + (s['slim'][1] - s['slim'][0]) * d(5)), high=high, turn=np.radians(turn), bend=(0.2 + 0.35 * d(6)) * (1 if d(7) > 0.5 else -1), seed=int(1e6 * d(8))))
         clear = np.minimum(clear, np.hypot(w.xs - x, w.zs - z) - 0.62 * long)
     return out
 
@@ -65,7 +65,9 @@ def body(w, q):
     win = np.s_[r0:r1 + 1, c0:c1 + 1]
     X, Z = w.xs[win], w.zs[win]
     fray = 0.55 * q['wide']
-    X1, Z1 = X + fray * fbm(X, Z, SEED + 801 + q['seed'] % 997, 58, 3), Z + fray * fbm(X, Z, SEED + 802 + q['seed'] % 997, 58, 3)
+    # `free`: the noise is laid askew, or outlines run along the points of the compass.
+    P, Q = (0.83 * X + 0.56 * Z, 0.83 * Z - 0.56 * X) if q['free'] else (X, Z)
+    X1, Z1 = X + fray * fbm(P, Q, SEED + 801 + q['seed'] % 997, 58, 3), Z + fray * fbm(P, Q, SEED + 802 + q['seed'] % 997, 58, 3)
     s, u, v = outline(q, X1, Z1)
     return win, X, Z, s, u, v
 

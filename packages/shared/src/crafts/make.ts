@@ -48,7 +48,9 @@ const spent = (s: ItemStats): number => statPoints(s) - (s.armor ?? 0) * ARMOR_W
 function statsFor(base: ItemBase, ilvl: number, shares: Shares, quality: number): ItemStats {
   const usual = statsOf(base, ilvl, MADE_RARITY, shares);
   if (quality <= 1) return usual;
-  const stats = statsOf(base, ilvl, MADE_RARITY, shares, quality), due = spent(usual) + itemPoints(base.slot, ilvl, MADE_RARITY) * (quality - 1);
+  // On a small thing one point more of one kind can cost another its last. Then it is the usual thing, and all of the rest is health: nothing about it is ever less.
+  const more = statsOf(base, ilvl, MADE_RARITY, shares, quality), less = Object.entries(usual).some(([k, v]) => k !== 'hp' && (more[k as keyof ItemStats] ?? 0) < v);
+  const stats = less ? { ...usual, ...(more.armor ? { armor: more.armor } : {}) } : more, due = spent(usual) + itemPoints(base.slot, ilvl, MADE_RARITY) * (quality - 1);
   const hp = Math.max(spent(stats) > spent(usual) ? 0 : 1, Math.floor((due - spent(stats)) * PER_POINT.hp));
   return hp > 0 ? { ...stats, hp: (stats.hp ?? 0) + hp } : stats;
 }

@@ -332,6 +332,24 @@ describe('private copies', () => {
     expect(world.copies.all.get(zoneKey)).toMatchObject({ party: null, owner: `#${c.id}` });
   });
 
+  it('stay with the one of two who stays, whoever went in first', () => {
+    for (const goes of [0, 1]) {
+      make();
+      const two = [join('Ann'), join('Ben')] as const;
+      team(...two);
+      for (const p of two) movePlayer(world, p, 'drowned_abbey');
+      run(1000);
+      const inside = zoneOf(world, two[0]), left = two[goes]!, stays = two[1 - goes]!;
+      expect(zoneOf(world, two[1])).toBe(inside);
+      partyCommand(world, left, { k: 'leave' });
+      heard(stays);
+      run(31_000);
+      expect(heard(stays).filter((m) => m.t === 'notice')).toEqual([]);
+      expect(zoneOf(world, stays)).toBe(inside);
+      expect(zoneOf(world, left)).not.toBe(inside);
+    }
+  });
+
   it('are limited in number, and the oldest empty one makes room', () => {
     make();
     world.copies.max = 2;
