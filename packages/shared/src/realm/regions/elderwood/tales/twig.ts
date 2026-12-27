@@ -67,7 +67,7 @@ export const TWIG: Readonly<Record<string, TaleDraft>> = {
     text: 'There\'s my knot, that\'s calf. I can\'t take her the paper. I\'d shout, and then I\'d cry, and she\'d make me tea.\n\nGo by the Rows, there\'s a Wenna. Then Oda. That\'s what strangers are for.',
     calls: 'Don\'t say anything! She\'ll know by how you\'re holding it!',
     wait: 'By the Rows first, so that you\'ve seen it. Then both copies. She\'ll look for the second one.',
-    done: 'Yes. That is my O.\n\nWe had boiled the harness. He came with one cart of flour. I did not ask the trees, because I knew what they would say. I would do it again. That is what I lie awake over.',
+    done: 'Yes. That is my O.\n\nWe had boiled the harness. A man came with one cart of flour. I did not ask the trees, because I knew what they would say. I would do it again. That is what I lie awake over.',
     goals: [ask('wenna', 'Look at the Rows on the way', 'Two hundred, it says? That\'s sixteen hundred behind me, in lines, with a hole in each. Can\'t they bloody count? There. That\'s bandage, and a good hard pull. Now take it to her, and mind where you tread, it\'s running.'), see('Lay the contract before Oda')], pay: { goods: { potion: 2 } },
   },
   asked_late: {
@@ -82,7 +82,7 @@ export const TWIG: Readonly<Record<string, TaleDraft>> = {
     page: 9, level: 18, name: 'The Other Side Must Be Heard', giver: 'serle', ender: 'cade', after: ['clauses'], minLevel: 16, weight: 0.5,
     text: 'The other side must be heard, and it has eight legs and no address.\n\nBut one man hung five weeks among them, and came home folded. Cade. He has a tent on the lake road.',
     calls: 'Don\'t lead the witness! Let him wander!',
-    wait: 'On the lake road, in a tent. He was a woodcutter. He could drink six. Now he asks for hot water.',
+    wait: 'On the lake road, in a tent. He was a woodcutter. He could drink six pints. Now he asks for hot water.',
     done: 'You\'re not hurt, are you? Show me your hands. Good. Then they won\'t trouble themselves.\n\nI put an axe in my shin. And then there was a sort of soft, quick knitting. I have never been so well looked after.',
     goals: [see('Find Cade on the lake road')],
   },
