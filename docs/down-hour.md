@@ -7,7 +7,7 @@
 4. The best three: `/page 2` (High Fold, then through the Sheepwalks to the White Ewe, and under her), `/page 6` (the Sexton's boy, who is sixty-one, at Pennyfield), `/page 10` (what the bell counts, at the abbey door).
 5. The arrow goes to the next notch as soon as you have it. Work on the way is offered where you are, not across the county: three or four pieces at a time, all in the same place.
 6. Whoever comes out of Briarvale at 10 or 11 begins at the first notch. Nothing there is two levels below him any more: the first places are for 10 and 11 now, they were for 8 and 9.
-7. `/event flour`, `third`, `ticket`, `verse`: four new people who come up to you along the river. Stand still, or walk on.
+7. `/event shift`, `seven`, `flour`, `pairs`, `third`, `ticket`, `verse`: seven new people who come up to you on the way. Stand still, or walk on.
 8. The last notch is with Maud Tansley. She splits the stick and gives you the thicker half, a trinket for each class that nobody else has.
 9. She sends you on: Joan Keel for the Sallowfen, Ned Ostler for the Elderwood.
 10. What is not new yet: the land itself. It is being shaped anew, and the places are looked at and dressed after that.
@@ -20,17 +20,17 @@ Levels of the quests; the places are for the same or one more. In brackets what 
 |---|---|---|---|
 | 1 Yan | Ilse Garrod to Gaffer Noakes, High Fold | 10 | Nine Hundred Short, Yan Tan Tethera, What Dogs Won't Do, all three in the Sheepwalks; Grey Nan |
 | 2 Tan | Rosamund to Lucian Frye, the White Ewe | 10 | The Ewe on the Hill, The Notes Stop and Whose Turn It Is, both down in the Underfold |
-| 3 Tethera | Frye to Maud Tansley, Wethercross, through the Long Hedges | 11 | Ninety-Three and a Dog on the way; A Penny for the Hedge, Counterfeit Tolls, What They Took for It in one go; The Keeper of Tolls (The Nine Aunts, Ten of Nine) |
-| 4 Methera | Abel Crouch to Josse Tully, Gallows Rise | 11 | The Same Salt (Who Wastes Nothing) |
-| 5 Pip | Maud to Joan Keel, Nether Staithe, by the mills | 12 | Face Up on the Bank; A Penny Each, Churchgoers, Rung Once for the Living, all in the Osiers |
-| 6 Sethera | Sister Philippa to Wilmot Pease, Pennyfield | 13 | Very Full and Very Light, Paid in Full (Other People's Pennies) |
+| 3 Tethera | Frye to Maud Tansley, Wethercross, through the Long Hedges | 11 | Ninety-Three and a Dog on the way; A Penny for the Hedge, Counterfeit Tolls, What They Took for It in one go; The Keeper of Tolls |
+| 4 Methera | Abel Crouch to Josse Tully, Gallows Rise | 12 | The Same Salt, Who Wastes Nothing |
+| 5 Pip | Maud to Joan Keel, Nether Staithe; on the way down five grates at the mills | 13 | A Penny Each, Churchgoers, Rung Once for the Living, all in the Osiers |
+| 6 Sethera | Sister Philippa to Wilmot Pease, Pennyfield | 13 | Very Full and Very Light, Paid in Full |
 | 7 Lethera | Wilmot to Enoch Trow, the Barge Graves | 13 | Lamps on the Wrong Bank, Forty Hundredweight (Low Water) |
-| 8 Hovera | Philippa to Nan Withy, the Old Bed | 13 | the marks in the stakes; Read Them Their Names |
+| 8 Hovera | Philippa to Nan Withy, the Old Bed | 14 | the marks in the stakes; Read Them Their Names |
 | 9 Dovera | Martin Slype, to the abbey water | 14 | he walks, and one walks before him |
 | 10 Dek | Martin to Philippa, by the abbey door | 14 | Forty-One; then The Abbot's Bell, the Drowned Abbey |
 | 11 | Philippa to Maud | 14 | home |
 
-- **What is elsewhere waits.** A quest that leads back over the county (the harpies' nests, the Tor, the Host's camps, the boards) is offered when the walk has passed, to whoever comes by again. Until 27 December all of it was offered at the first door, and the scripted player had not left High Fold after an hour.
+- **What is elsewhere waits.** Oxcombe, the Home Farms, the Prize Field, the Tor, the Nine Aunts, the camps of the Host and the boards are off the way. Their quests are for 13 and 14 now and are told when the walk is over, or when one comes by again. Until 27 December all of it was offered at the first doors, and after an hour the scripted player was still going to and fro round High Fold.
 - **The page leads.** With the next notch in hand it counts as less than half as far as it is (`leads`, client ui/logic/tales.ts), so that nobody turns off for work that lies a few steps nearer the other way. Only out in the world; Briarvale is as it was.
 - **"By Hand"** (the hatbox, tales/hatbox.ts, not ours) goes through the same doors: the Long Hedges, Penn, Tully, Joan, the abbey, Philippa.
 
@@ -38,7 +38,34 @@ Levels of the quests; the places are for the same or one more. In brackets what 
 
 What somebody meets who gets off the coach from Briarvale. The same measure as docs/vale-hour.md, and the same player. What stands below was written on 24 and 25 December, before there was a thread; the table of 27 December comes first.
 
-<!-- 27 December -->
+## The walk, 27 December
+
+Three classes, three seeds each, on foot, 110 minutes from level 10 (`valeHour.ts <class> 110 --land=hollowdown --level=10 --alone`; `--alone`: he leaves the camps of the Host to two or three, as they say themselves). "Before" is 79a26d3ec, one run for each class. "Now" is fd7b16d69, on the land as it was.
+
+| | before: warrior, mage | now: warrior | mage | ranger |
+|---|---|---|---|---|
+| 10 to 11, minutes (18 wanted) | 27, 13 | 15, 18, 18 | 16, 17, 17 | 16, 16, 17 |
+| 11 to 12 (18) | 18, 25 | 14, 13, 12 | 17, 15, 15 | 13, 13, 12 |
+| 12 to 13 (19) | 19, 17 | 23, 20, 23 | 24, 21, 23 | 26, 27, 29 |
+| 13 to 14 (19) | not in 90 minutes, 28 | 19, 20, 19 | 17, 20, 22 | 17, 15, 17 |
+| **10 to 14 (74)** | | **71, 71, 73** | **74, 73, 76** | **73, 71, 74** |
+| 14 to 15 (19) | | 21, 26, 21 | 24, 16, 19 | 22, 21, 22 |
+| quests done | 20 in 90 min., 19 in 90 | 37, 34, 37 | 37, 38, 34 | 35, 36, 35 |
+| offered two levels or more below him, without errands | | 0 | 1, 4, 0, at level 16 | 0 |
+| deaths in 110 minutes | 0, 3 in 90 | 0, 0, 0 | 4, 1, 0 | 0, 1, 0 |
+| different things nobody ordered | | 13, 11, 12 | 12, 12, 11 | 11, 13, 13 |
+| longest without one, minutes | | 18, 21, 19 | 34, 37, 21 | 23, 20, 23 |
+| walks of over a minute with nobody and nothing in sight | | 0 | 0 | 0 |
+| walking, % | 53, 49 | 52 to 54 | 54 | 52 to 57 |
+| reading, % | 12, 11 | 13 | 13 to 15 | 13, 14 |
+
+**Not there yet:**
+- **The longest stretch without anything unordered is about twenty minutes, ten are wanted.** Three gaps: from the ewe to the hedges, in the willows, and from the bend to the Old Bed. Two more people stand in the first two since; not measured again.
+- **He is at the abbey after 105 to 110 minutes, at 15.** The walk is five levels, not four, and docs/LEVELS.md says so now. On the new land the Barge Graves lie in the bend by the river, and with that a detour of eight minutes falls away.
+- **11 to 12 is short and 12 to 13 long.** What the hedges pay has gone up and the last fight under the ewe pays less since; not measured again.
+- **Reading is 13 to 15 %** instead of under 12: he does twice as many quests in the same time.
+- **The Abbey itself** is not in these runs, nor is the last notch.
+
 
 **How it is measured.** The scripted player plays Briarvale to its end (`npx tsx tests/bots/valeHour.ts warrior 125 --save=me.json`) and gets off the coach with what he is then: his level (11), his things, his lessons and his log (`--land=hollowdown --as=me.json`, 75 minutes). Where the arrow leads was followed on a real server with the client's own tracking.
 
