@@ -1,5 +1,5 @@
 import {
-  ABILITIES, DUNGEONS, ENEMIES, ENEMY_ABILITIES, buildNav, cellAt, contRoadDistance, groundOf, insideShape, isDungeon, lineOfSightBlocked, navField, siteById, walkable, wayPoint,
+  ABILITIES, DUNGEONS, ENEMIES, ENEMY_ABILITIES, buildNav, cellAt, contRoadDistance, groundOf, insideShape, isDungeon, liftMiddle, lineOfSightBlocked, navField, siteById, walkable, wayPoint,
   type ClassId, type CollisionWorld, type DungeonId, type EnemyId, type GameEvent, type HazardPath, type NavField, type NavGrid,
 } from '../../packages/shared/src/index.ts';
 import { dungeonWorld } from '../../packages/shared/src/dungeons/check.ts';
@@ -20,6 +20,8 @@ declare global { interface Window { __PILOT__?: Flight } }
 type Tele = Extract<GameEvent, { e: 'tele' }>;
 type Haz = Extract<GameEvent, { e: 'haz' }>;
 type XZ = { x: number; z: number };
+/** At the end of these nobody may move. */
+const STILL = new Set(Object.values(DUNGEONS).flatMap((q) => [...JSON.stringify(q.bosses).matchAll(/"t":"still","abil":"(\w+)"/g)].map((m) => m[1]!)));
 const REACTION_MS = 300, MARGIN = 0.8;
 /** First what is best. */
 const BLOWS: Readonly<Record<ClassId, readonly string[]>> = {
@@ -57,6 +59,8 @@ function createFighter(d: GameDebug, g: Ground, log: { deaths(): void; note(t: s
   };
   const threatens = (t: Tele, x: number, z: number): boolean => insideShape(t.shape, t.x, t.z, t.yaw, x, z, MARGIN);
   const dodge = (): boolean => {
+    // Told to stand still, one does, at the end of it.
+    if (d.entities.some((e) => e.cast && STILL.has(e.cast.abil) && d.serverNow > e.cast.end - 800)) { d.setMove(0, 0); return true; }
     const p = d.player!, now = d.serverNow, e = g.escape([...hazards.values()], now);
     if (e?.jump && performance.now() - jumpAt > 500) { jumpAt = performance.now(); key('Space'); }
     if (e?.to) { head(e.to.x - p.x, e.to.z - p.z); return true; }
@@ -131,10 +135,11 @@ export function delve(d: GameDebug, o: { optional?: boolean; only?: string } = {
   if (!isDungeon(id)) throw new Error('not in a dungeon');
   const def = DUNGEONS[id], ground = groundOf(id), melee = d.player!.classId === 'warrior';
   const goals = o.only ? [o.only] : ROUTES[id].filter((g) => o.optional || !g.startsWith('?')).map((g) => g.replace('?', ''));
-  let world: CollisionWorld | null = null, nav: NavGrid | null = null, stamp = '', fields = new Map<number, NavField>(), at = 0, reached = 0, usedAt = 0;
+  let world: CollisionWorld | null = null, nav: NavGrid | null = null, stamp = '', fields = new Map<number, NavField>(), at = 0, reached = 0, usedAt = 0, pulledAt = 0;
+  const levelOf = (lift: string, y: number): string => { const { levels } = def.lifts!.find((l) => l.id === lift)!; return Object.keys(levels).find((k) => levels[k] === y)!; };
   const ways = (): NavGrid => {
-    const open = [...d.dungeon!.open].sort().join();
-    if (!nav || open !== stamp) { stamp = open; world = dungeonWorld(def, new Set(d.dungeon!.open)); nav = buildNav(world, ground.inside, 0.55, true); fields = new Map(); }
+    const lifted = Object.fromEntries(Object.entries(d.dungeon!.lifts ?? {}).map(([k, w]) => [k, levelOf(k, w.to)])), open = [...d.dungeon!.open].sort().join() + Object.values(lifted).join();
+    if (!nav || open !== stamp) { stamp = open; world = dungeonWorld(def, new Set(d.dungeon!.open), lifted); nav = buildNav(world, ground.inside, 0.55, true); fields = new Map(); }
     return nav;
   };
   const toward = (x: number, z: number, near: number): boolean => {
@@ -166,12 +171,19 @@ export function delve(d: GameDebug, o: { optional?: boolean; only?: string } = {
     ways();
     fighter ??= createFighter(d, place, { deaths() { flight.deaths++; leg().deaths++; }, note(t) { flight.note = t; }, health(s) { leg().low = Math.min(leg().low, s); } });
     if (fighter()) return;
-    const p = d.player!, g = d.dungeon, [kind, name] = flight.goal.split(':') as ['pack' | 'boss' | 'use', string], on = (): void => { at++; reached = 0; next(goals[at] ?? null); };
-    if (kind === 'boss' ? g.bosses[name] === 'down' : kind === 'use' && g.used.includes(name)) { on(); return; }
+    const p = d.player!, g = d.dungeon, [kind, name] = flight.goal.split(':') as ['pack' | 'boss' | 'use' | 'ride', string], on = (): void => { at++; reached = 0; next(goals[at] ?? null); };
+    if (kind === 'boss' ? g.bosses[name] === 'down' : kind === 'use' && (g.used.includes(name) || (pulledAt > 0 && performance.now() - pulledAt > def.fixtures.find((q) => q.id === name)!.ms + 500))) { pulledAt = 0; on(); return; }
     flight.note = 'walking';
+    if (kind === 'ride') {
+      const m = liftMiddle(def.lifts!.find((l) => l.id === name)!), w = g.lifts![name]!;
+      if (levelOf(name, w.to) === flight.goal.split(':')[2] && w.end <= d.serverNow) { on(); return; }
+      // In it, and the gate shut behind him: somebody else does the work.
+      if (toward(m.x, m.z, 1)) flight.note = 'riding';
+      return;
+    }
     if (kind === 'use') {
       const f = def.fixtures.find((q) => q.id === name)!, there = toward(f.x, f.z, 1.9), e = d.entities.find((q) => q.meta.fixture === name);
-      if (there && e && performance.now() - usedAt > f.ms + 2500) { usedAt = performance.now(); d.interact(e.id); }
+      if (there && e && performance.now() - usedAt > f.ms + 2500) { usedAt = performance.now(); if (f.again) pulledAt = usedAt; d.interact(e.id); }
       return;
     }
     const pack = def.packs.find((q) => q.id === name), lair = def.bosses.find((b) => b.id === name), spots: readonly XZ[] = kind === 'boss' ? [lair!] : [pack!, ...(pack!.path ?? []).map(([x, z]) => ({ x, z }))];
