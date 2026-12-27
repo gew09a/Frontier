@@ -49,7 +49,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     calls: 'If I start whistling, tell me!',
     wait: 'I\'ve got it by heart now. The grate one. I\'m not going to say it straight off, I\'ll work up to it.',
     done: 'He came in and stood there. He said he thought of my hands, how cold they were, and he went the colour of a brick and forgot the rest.\n\nHe did the grate. He did it badly. Not a patch on the letters. He\'s here, though.',
-    goals: [escort('will', 'long_quern', [['provost_man'], ['provost_man', 'provost_man'], ['provost_man', 'forager_bow']], 21, 'Will Rooke seen home', 'That\'s the fence. That\'s as far as I got last time. She\'s left the lamp in the window. It\'s the middle of the day.')], pay: { gear: ['feet', 'legs'] },
+    goals: [escort('will', 'long_quern', [['provost_man'], ['provost_man', 'provost_man'], ['provost_man', 'forager_bow']], 20, 'Will Rooke seen home', 'That\'s the fence. That\'s as far as I got last time. She\'s left the lamp in the window. It\'s the middle of the day.')], pay: { gear: ['feet', 'legs'] },
   },
   badges: {
     level: 21, name: 'Discharged', giver: 'verity', after: ['whistle'],
