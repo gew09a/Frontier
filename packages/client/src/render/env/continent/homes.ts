@@ -48,7 +48,7 @@ export function createHomes(models: Models, changed: () => void): HomesView {
   let gates: Built[] = [], gx = Infinity, gz = Infinity, asked = 0, gated = false;
   let home: Kept | null = null, askedX = Infinity, askedZ = Infinity;
   const furnish = (k: Kept): void => {
-    const { s, y } = k.h, room = OPENED[s.kind]?.[1]; if (!room || k.inner) return;
+    const { s, y } = k.h, own = OPENED[s.kind]?.[1], /* Here one weaves and planes in them, and in Briarvale one does not. */ room = own === 'storehouse_room' ? 'storehouse_work' : own; if (!room || k.inner) return;
     structureScale(s, scale);
     k.inner = models.add('home_rooms', inPack('home_rooms', room, k.look), s.x - Math.cos(s.yaw) * ASIDE * scale.x, y - BOARDS, s.z + Math.sin(s.yaw) * ASIDE * scale.x, s.yaw, scale.x, scale.y, scale.z, ROOM_LOD, ROOM_M);
     if (k.hidden) k.inner.hide = -1;

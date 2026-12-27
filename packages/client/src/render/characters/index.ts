@@ -1,5 +1,7 @@
 import { ENEMIES, THINGS, type ThingId } from '@frontier/shared';
 import type { CharacterDesc, CreateCharacter } from '../../contracts.ts';
+import { frontOver } from '../env/kit/fronts/index.ts';
+import { DOOR } from './bodies/fixtures.ts';
 import { definitionFor } from './registry.ts';
 import { createCharacterView, type FrontierCharacter } from './view.ts';
 
@@ -12,5 +14,8 @@ type Look = { body?: string; tint?: readonly [hex: string, k: number] };
 export const createCharacter = ((desc: CharacterDesc): FrontierCharacter => {
   // What a quest sends people to has a name of its own in every region, and looks like something there is a body for.
   const look = Object.hasOwn(ENEMIES, desc.def) ? (ENEMIES as Readonly<Record<string, Look>>)[desc.def] : desc.kind === 'object' ? { body: THINGS[desc.def as ThingId]?.look } : undefined;
-  return createCharacterView(definitionFor(look?.body ?? desc.def, desc.kind), desc, desc.tint ?? look?.tint);
+  const view = createCharacterView(definitionFor(look?.body ?? desc.def, desc.kind), desc, desc.tint ?? look?.tint);
+  // A whole building goes with it.
+  if (desc.def.startsWith(DOOR)) { const front = frontOver(desc.def.slice(DOOR.length)), there = view.setThere; view.object.add(front); view.setThere = (share) => { there.call(view, share); front.visible = share > 0.02; }; }
+  return view;
 }) satisfies CreateCharacter;

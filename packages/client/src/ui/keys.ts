@@ -1,29 +1,21 @@
+import { HUD_ACTIONS, isHud, type Bindings, type HudId } from '../input/bindings.ts';
 import type { Ui } from './ui.ts';
 import type { Chat } from './parts/chat.ts';
 import type { DeathOverlay } from './parts/death.ts';
 import type { Dialog } from './windows/dialog.ts';
 
-/** Keys the HUD owns. Movement, abilities and targeting are in input/bindings.ts. */
+/** Always this one: it is the way out of everything, also out of choosing a key. */
+export const FIXED_KEY = { label: 'Close window, open settings', codes: ['Escape'] } as const;
+/** What the HUD listens for, with the keys it has unless somebody changes them (input/bindings.ts, HUD_ACTIONS). */
 export const UI_KEYS: readonly { label: string; codes: readonly string[] }[] = [
-  { label: 'Character', codes: ['KeyC'] },
-  { label: 'Bag', codes: ['KeyB', 'KeyI'] },
-  { label: 'Abilities', codes: ['KeyP'] },
-  { label: 'Talents', codes: ['KeyN'] },
-  { label: 'Map', codes: ['KeyM'] },
-  { label: 'Quests', codes: ['KeyL'] },
-  { label: 'Settlement', codes: ['KeyU'] },
-  { label: 'Finds', codes: ['KeyJ'] },
-  { label: 'Trades and stores', codes: ['KeyK'] },
-  { label: 'Friends', codes: ['KeyY'] },
-  { label: 'Write to the developer', codes: ['KeyO'] },
-  { label: 'Lock, then accept a trade', codes: ['KeyG'] },
-  { label: 'Chat', codes: ['Enter'] },
-  { label: 'Rise again when dead', codes: ['KeyR', 'Enter'] },
-  { label: 'Close window, open settings', codes: ['Escape'] },
+  ...Object.values(HUD_ACTIONS).map((a) => ({ label: a.label, codes: a.keys })),
+  FIXED_KEY,
 ];
 
+/** With one of these in hand Esc still closes the window, and every other key does what it always does. */
+const NOT_TEXT: ReadonlySet<string> = new Set(['range', 'checkbox', 'radio']);
 const isTyping = (t: EventTarget | null): boolean =>
-  t instanceof HTMLElement && (t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t instanceof HTMLInputElement && t.type !== 'range' && t.type !== 'checkbox'));
+  t instanceof HTMLElement && (t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t instanceof HTMLInputElement && !NOT_TEXT.has(t.type)));
 
 /** A window that is being written in takes every key itself, whichever of its controls has the focus. */
 const hasOwnKeys = (t: EventTarget | null): boolean => t instanceof Element && t.closest('[data-keys=own]') !== null;
@@ -44,52 +36,54 @@ export interface KeyTargets {
  * from the outside in: close a window, else let the game stop the cast or drop the target, else
  * open settings.
  */
-export function installKeys(ui: Ui, { chat, death, dialogs, map, town, craft, barter }: KeyTargets): () => void {
+export function installKeys(ui: Ui, bindings: Bindings, { chat, death, dialogs, map, town, craft, barter }: KeyTargets): () => void {
   const { state } = ui.g, all = Object.values(dialogs);
   const talking = (): Dialog | undefined => { for (const d of all) if (d.open) return d; return undefined; };
+  /** False: not now, and then the key is as good as not pressed. */
+  const act = (id: HudId): boolean => {
+    switch (id) {
+      case 'chat': chat.focus(); return true;
+      case 'respawn': if (!death.open) return false; death.respawn(); return true;
+      case 'map': map(); return true;
+      case 'town': town(); return true;
+      case 'stores': craft(); return true;
+      case 'barter': if (!barter.open) return false; barter.press(); return true;
+      case 'finds': if (state.zone !== 'continent') return false; ui.windows.toggle('finds'); return true;
+      default: ui.windows.toggle(id); return true;
+    }
+  };
   const handle = (e: KeyboardEvent): boolean => {
     // While talking, digits choose and Enter agrees. The window closes itself when a fight starts.
     const dialog = talking();
-    if (dialog && !state.self?.combat) {
+    if (dialog && !state.self?.combat && !e.ctrlKey && !e.altKey) {
       const digit = e.shiftKey ? null : /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
       if (digit) { dialog.pick(Number(digit[1])); return true; }
       if (e.code.endsWith('Enter')) { dialog.act(e.shiftKey); return true; }
       if (e.code === 'Escape' && dialogs[ui.windows.top ?? ''] === dialog && dialog.back?.()) return true;
     }
-    switch (e.code) {
-      case 'Escape':
-        if (ui.windows.closeTop()) return true;
-        if (state.cast || state.queued || state.targetId !== null) return false;
-        ui.windows.toggle('settings', true);
-        return true;
-      case 'Enter': case 'NumpadEnter':
-        if (death.open) death.respawn(); else chat.focus();
-        return true;
-      case 'KeyR':
-        if (!death.open) return false;
-        death.respawn();
-        return true;
-      case 'KeyC': ui.windows.toggle('character'); return true;
-      case 'KeyB': case 'KeyI': ui.windows.toggle('bag'); return true;
-      case 'KeyP': ui.windows.toggle('spellbook'); return true;
-      case 'KeyN': ui.windows.toggle('talents'); return true;
-      case 'KeyM': map(); return true;
-      case 'KeyL': ui.windows.toggle('log'); return true;
-      case 'KeyU': town(); return true;
-      case 'KeyK': craft(); return true;
-      case 'KeyY': ui.windows.toggle('friends'); return true;
-      case 'KeyO': ui.windows.toggle('feedback'); return true;
-      case 'KeyG': if (!barter.open) return false; barter.press(); return true;
-      case 'KeyJ': if (state.zone !== 'continent') return false; ui.windows.toggle('finds'); return true;
-      default: return false;
+    if (e.code === 'Escape') {
+      if (ui.windows.closeTop()) return true;
+      if (state.cast || state.queued || state.targetId !== null) return false;
+      ui.windows.toggle('settings', true);
+      return true;
     }
+    if (death.open && e.code.endsWith('Enter')) { death.respawn(); return true; }
+    const action = bindings.lookup(e.code, e.shiftKey, e.ctrlKey, e.altKey);
+    return action !== null && isHud(action) && act(action);
   };
   const onKey = (e: KeyboardEvent) => {
-    if (!state.connected || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || isTyping(e.target) || hasOwnKeys(e.target)) return;
+    if (!state.connected || e.isComposing || e.metaKey || isTyping(e.target) || hasOwnKeys(e.target)) return;
     // Enter on a focused button presses that button.
     if (e.code.endsWith('Enter') && e.target instanceof HTMLButtonElement) return;
-    if (e.repeat ? (['Escape', 'Enter', 'KeyC', 'KeyB', 'KeyI', 'KeyM', 'KeyL', 'KeyP', 'KeyN', 'KeyU', 'KeyJ', 'KeyY', 'KeyO', 'KeyG'].includes(e.code) || (talking() && e.code.startsWith('Digit'))) : handle(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    if (e.repeat ? isOurs(e) : handle(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
   };
+  /** Held down, a window does not flicker, and the browser gets nothing of it either. */
+  const isOurs = (e: KeyboardEvent): boolean => {
+    if (e.code === 'Escape' || (talking() && e.code.startsWith('Digit') && !e.ctrlKey && !e.altKey)) return true;
+    const action = bindings.lookup(e.code, e.shiftKey, e.ctrlKey, e.altKey);
+    return action !== null && isHud(action);
+  };
+  const off = ui.g.bus.on('local:hud', ({ id }) => { act(id); });
   window.addEventListener('keydown', onKey, true);
-  return () => window.removeEventListener('keydown', onKey, true);
+  return () => { off(); window.removeEventListener('keydown', onKey, true); };
 }

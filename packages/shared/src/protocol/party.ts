@@ -1,4 +1,5 @@
 import type { DungeonId } from '../dungeons/index.ts';
+import type { WireTurn } from '../dungeons/turns.ts';
 import type { ClassId } from '../data/types.ts';
 import type { ZoneId } from '../zones.ts';
 
@@ -22,7 +23,18 @@ export type PartyCommand =
   /** Leader only, or anybody without a party: forget the copies nobody is in, so that the next visit begins anew. */
   | { k: 'reset' };
 
-export type PartyClientMsg = { t: 'party'; cmd: PartyCommand };
+/** How long everybody sees where somebody has pointed. */
+export const PING_MS = 8000;
+/** A place on the map as one sees it, for my party only. `zone`: which map I was looking at; whoever has gone on to another land meanwhile meant a place that is not there. */
+export type MarkCommand =
+  /** Look here, now. */
+  | { k: 'ping'; zone: ZoneId; x: number; z: number }
+  /** This is where we are going. One for each member; it stays until they move it or take it away. */
+  | { k: 'way'; zone: ZoneId; x: number; z: number }
+  | { k: 'unway' };
+
+/** `partyMark` is a message of its own, so that it has a limit of its own: it rings in the ears of four others. */
+export type PartyClientMsg = { t: 'party'; cmd: PartyCommand } | { t: 'partyMark'; cmd: MarkCommand };
 
 export interface WireMember {
   /** Names the member in commands. Means nothing else. */
@@ -35,6 +47,8 @@ export interface WireMember {
   zone: ZoneId | null;
   /** In the same zone as the one who is told, and the same copy of it. */
   here: boolean;
+  /** Where they want to go, if they have said so. Left out as well when it lies in a copy of a dungeon the one who is told is not in. */
+  way?: { zone: ZoneId; x: number; z: number };
 }
 export interface WireParty { leader: string; /** Which of them is me. */ me: string; members: WireMember[] }
 
@@ -55,6 +69,8 @@ export interface WireDungeon {
   /** Gates that stand open. Both sides build their colliders from this list. */
   open: string[];
   pools: Record<string, WirePool>;
+  /** Floors that turn, or are about to. */
+  turning?: Record<string, WireTurn>;
   /** Levers thrown, and chests this player has emptied. */
   used: string[];
   bosses: Record<string, BossState>;
@@ -69,6 +85,8 @@ export type PartyServerMsg =
   | { t: 'partyInvite'; from: string | null; until: number }
   /** A few times a second, for everybody who is online. */
   | { t: 'partyVitals'; v: WireVitals[] }
+  /** Somebody else points at a place in the land I am in. `who`: see WireMember. */
+  | { t: 'partyPing'; who: string; x: number; z: number }
   /** On entering a dungeon and after every change. null: outside. */
   | { t: 'dungeon'; state: WireDungeon | null };
 

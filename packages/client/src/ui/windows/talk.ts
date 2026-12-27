@@ -1,4 +1,4 @@
-import { GOODS, MAX_ACTIVE_TALES, PEOPLE, TALES, endOf, pageLine, taleGifts, worthOf, type ItemInstance, type PersonDef, type PersonId, type Service, type TaleAnswer, type TaleDef, type TaleOffer } from '@frontier/shared';
+import { DUNGEONS, GOODS, MAX_ACTIVE_TALES, PEOPLE, TALES, dungeonFor, endOf, pageLine, taleGifts, worthOf, type ItemInstance, type PersonDef, type PersonId, type Service, type TaleAnswer, type TaleDef, type TaleOffer } from '@frontier/shared';
 import { div, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { lessonRows } from '../logic/lessons.ts';
@@ -82,7 +82,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   // ── The hall ──
   const who = (): PersonDef | undefined => PEOPLE[state.entities.get(npc)?.meta.who as PersonId];
   /** A coach of the vale goes to one place; one of the continent goes wherever I have been. */
-  const serviceSay = (what: Service): string => (what === 'travel' && who()?.stable ? 'Where do your coaches go?' : SERVICE_TEXT[what].say);
+  const serviceSay = (what: Service): string => (what === 'travel' && who()?.stable ? 'Where do your coaches go?' : what === 'delve' ? `Drop me at ${DUNGEONS[dungeonFor(state.me?.level ?? 1)].name}` : SERVICE_TEXT[what].say);
   const restsFor = (id: string): number => { const at = state.tales.resting?.[id]; return at === undefined ? 0 : (at - performance.now()) / 1000; };
   const serviceNote = (what: Service): string => {
     if (what === 'travel' && who()?.stable) return 'To every stable and every waystone you have been to';

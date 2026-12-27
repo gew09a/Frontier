@@ -5,6 +5,7 @@ import { SLOT_SHARE } from './budget.ts';
 import { basesFor, rollItem } from './generate.ts';
 import { ITEM_SLOTS, type Bind, type ItemBase, type ItemInstance, type ItemSlot, type Rarity, type WornGear } from './types.ts';
 import { UNIQUES, makeUnique } from './uniques.ts';
+import { NAMED_FINDS } from './uniques/named_items.ts';
 import { BASE_LIST } from './bases.ts';
 import { placesOf } from './equip.ts';
 
@@ -52,8 +53,22 @@ const suitOf = (...sets: readonly string[]): string[] => Object.values(UNIQUES).
 const COMMON: LootTable = [roll(0.36, { common: 0.62, uncommon: 0.33, rare: 0.05 })];
 const ELITE: LootTable = [roll(0.85, { common: 0.2, uncommon: 0.58, rare: 0.2, epic: 0.02 }, 1), roll(0.25, { common: 0.6, uncommon: 0.4 })];
 const CHAMPION: LootTable = [roll(1, { uncommon: 0.5, rare: 0.42, epic: 0.08 }, 2, { times: 2, ...ALL_MINE })];
+const TRASH: LootTable = [roll(0.3, { common: 0.3, uncommon: 0.58, rare: 0.12 }, 1)];
+
+/**
+ * Champions of the open country who have something of their own: an even chance of a thing with a name in place of the second of their two usual finds.
+ * Epic pieces are no more frequent for it than with any other champion (one kill in six): what the lists hold of them is taken off the usual finds.
+ */
+const USUAL = { uncommon: 0.5, rare: 0.44, epic: 0.06 } as const;
+/** The rare ones among those who carry a list, under its name and `_seldom`: as in Briarvale, whoever finds one goes home with something of its own. Nothing epic, they fall to one alone. */
+const SELDOM = ['highmarch_grass', 'palewaste_door', 'palewaste_trade', 'palewaste_roof', 'stormcrown_waiting', 'stormcrown_weather', 'stormcrown_top'] as const satisfies readonly (keyof typeof NAMED_FINDS)[];
+const withNames = (): Record<string, LootTable> => Object.fromEntries([
+  ...Object.entries(NAMED_FINDS).map(([id, ids]): [string, LootTable] => [id, [named(0.5, ids), roll(1, USUAL, 2, ALL_MINE), roll(0.5, USUAL, 2, ALL_MINE)]]),
+  ...SELDOM.map((id): [string, LootTable] => [`${id}_seldom`, [named(1, NAMED_FINDS[id].filter((u) => UNIQUES[u]!.rarity !== 'epic')), ...ELITE]]),
+]);
 
 const list: Readonly<Record<string, LootTable>> = {
+  ...withNames(),
   none: [],
   /** Animals: now and then something in the stomach. */
   scant: [roll(0.14, { common: 0.72, uncommon: 0.28 })],
@@ -75,8 +90,11 @@ const list: Readonly<Record<string, LootTable>> = {
   /** The last chest of the starting zone. */
   hoard: [named(1, [...suitOf('barrow'), 'nobodys_oath', 'the_lid', 'kings_regret', 'barrow_yew', 'unnamed_ring', 'gravecloth', 'pallbearer', 'mourner_mantle']), roll(1, { uncommon: 0.4, rare: 0.5, epic: 0.1 }, 2, { times: 2, ...ALL_MINE })],
 
-  /** Whoever stands about in the Drowned Abbey, should he ever stand somewhere else. Inside, and for its bosses and chests, what there is goes by how many have come: dungeons/spoils.ts. */
-  abbey_trash: [roll(0.3, { common: 0.3, uncommon: 0.58, rare: 0.12 }, 1)],
+  /**
+   * Whoever stands about in a dungeon, should he ever stand somewhere else. Inside, and for bosses and chests, what there is goes by the dungeon's own
+   * list (`loot` in its script.ts, under this same name) and by how many have come: dungeons/spoils.ts. `abbey_trash` is the older name of it.
+   */
+  dungeon_trash: TRASH, abbey_trash: TRASH,
 
   // ── Bosses of far countries, until each has a dungeon with lists of its own ──
   sunscar_boss: [named(0.8, [...suitOf('sandveil', 'dunestrider', 'sunforged'), 'kingsun', 'the_sting']), roll(1, { rare: 0.75, epic: 0.25 }, 3, { times: 2, ...ALL_MINE })],

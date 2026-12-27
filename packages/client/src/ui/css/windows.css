@@ -127,3 +127,12 @@
 .set__note { font-size: 13px; line-height: 1.2; color: var(--on-parch-dim); }
 .keys { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; align-items: center; }
 .keys__caps { display: flex; gap: 4px; justify-content: flex-end; }
+/* Stays in sight while one scrolls through the list: this is where the answer to a key press is written. */
+.keys__say { position: sticky; top: 0; z-index: 1; margin: 0 0 8px; padding: 6px 8px; min-height: 63px; background: var(--parch-hi); border: 2px solid var(--parch-lo); color: var(--on-parch); }
+.keys__h { margin: 10px 0 3px; }
+.hud .keys__cap { min-width: 70px; font: 700 12px/1.5 var(--sans); border: 2px solid var(--ink); border-bottom-width: 4px; padding: 0 .38em; color: var(--on-parch); background: linear-gradient(var(--parch-hi) 0 45%, var(--parch) 45%); }
+.hud .keys__cap:hover { background: linear-gradient(var(--brass-hi) 0 45%, var(--brass-mid) 45%); }
+.hud .keys__cap.is-free { opacity: .45; } .hud .keys__cap.is-free:hover { opacity: 1; }
+.hud .keys__cap.is-asking { opacity: 1; background: linear-gradient(var(--brass-hi) 0 45%, var(--brass-mid) 45%); outline: 3px solid var(--on-parch); outline-offset: 1px; }
+.keys__fold { margin-top: 10px; } .keys__fold summary { cursor: pointer; font-weight: 700; margin-bottom: 4px; }
+.hud .keys__back { margin-top: 10px; }

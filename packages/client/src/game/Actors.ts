@@ -166,9 +166,10 @@ export function createActors(d: ActorsDeps): Actors {
     // A lever that has been thrown lies over, a chest that is empty stands open.
     if (e.meta.fixture !== undefined && (e.meta.use === null) !== e.spent) { e.spent = e.meta.use === null; v.setDead(e.spent); }
     let stunned = false;
-    for (const a of e.auras) if (AURAS[a.id]?.stun) stunned = true;
+    let knees = false;
+    for (const a of e.auras) { if (AURAS[a.id]?.stun) stunned = true; if (a.id === 'on_his_knees') knees = true; }
     if (stunned !== e.shownStun) { e.shownStun = stunned; v.setStunned(stunned); }
-    const doing = e.state === 'idle' && isDoing(e.meta.doing) ? e.meta.doing : null;
+    const doing = knees ? 'sit' : e.state === 'idle' && isDoing(e.meta.doing) ? e.meta.doing : null;
     if (doing !== e.shownDoing) { e.shownDoing = doing; v.setDoing(doing); }
     const carrying = e.isSelf ? state.quests.carrying !== null : e.meta.carrying === true;
     if (carrying !== e.shownCarry) { e.shownCarry = carrying; v.setCarrying?.(carrying); }

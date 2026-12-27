@@ -51,16 +51,25 @@ export const LIGHTS: Readonly<Record<string, TaleDraft>> = {
     done: 'Wind dropped at twenty past.\n\nYou\'ve got cake on you. It can\'t be cake, it\'s six years. That\'s marzipan! She\'ll be so pleased. It\'s only that she\'s never since been able to hang out a tablecloth.',
     goals: [kill('wedding_gale', 1, 'The Wedding Gale shown out', 'glass_sands')], pay: { gear: ['weapon', 'back', 'ring'], rarity: 'rare' },
   },
+  // The way up to the light, for whoever has just come to Skerrow: nothing has to be done first.
+  not_swede: {
+    level: 20, name: 'He Doesn\'t Like Swede', giver: 'merrin', minLevel: 19,
+    text: 'I leave his dinner on the stair, and next day the plate\'s out, washed. Eight years. Today there wasn\'t a plate.\n\nGo down on the Glass Sands and look up at the lamp. Tell me what\'s in the windows.',
+    calls: 'Count the windows! If one of them\'s snowing, that\'s all right! That\'s only the pantry!',
+    wait: 'Glass Sands, and look up. If one of the windows is snowing, that\'s all right. That\'s only the pantry.',
+    done: 'Different weather in each? Then the corks are out, and he\'s up at the top with it.\n\nDon\'t take a crowd. He can\'t bear a crowd, he starts counting them. One person, who wipes their feet. He might let one person up.',
+    goals: [explore('glass_sands', 'What is in the windows')], pay: { gear: ['back', 'feet'] },
+  },
   long_wednesday: {
-    level: 21, name: 'Nine Days of It', giver: 'merrin', after: ['sky_glass'], hard: true, group: 3, weight: 2,
+    level: 21, name: 'Nine Days of It', giver: 'merrin', after: ['not_swede'], hard: true, weight: 2,
     text: 'He\'s let one out inside, to keep people off the stairs. We call it the Long Wednesday. It went on for nine days. You just stop seeing the point.\n\nIt\'s on the third landing. Go up and finish it.',
-    calls: 'Take the sort of people who nag! If you notice you\'re sitting down, get up!',
+    calls: 'Nag yourself! If you notice you\'re sitting down, get up!',
     wait: 'If you notice that you\'re sitting down, get up.',
     done: 'You came out, and asked me what year it was. Don\'t worry, everybody does.\n\nThe plate\'s gone from the landing. So he\'s only got the other one with him now. There\'s somebody else who should decide about that. I\'ve got as far as the hat.',
     goals: [kill('long_wednesday', 1, 'The Long Wednesday over', 'glass_sands', { inside: 'stormglass_light' })], pay: { gear: ['legs', 'chest', 'neck'], rarity: 'rare' },
   },
   rowan_night: {
-    level: 22, name: 'It\'s Only Wind', giver: 'isa', after: ['last_boat', 'long_wednesday'], hard: true, group: 3, weight: 2.4,
+    level: 22, name: 'It\'s Only Wind', giver: 'isa', after: ['long_wednesday'], hard: true, weight: 2.4,
     text: 'They\'ve still got it, up there in a glass. The one that did it.\n\nI don\'t want it killed. It\'s weather. Get the old man down to his dinner, then let it out, and stand well back.',
     calls: 'I\'ll be on the quay. I want to have a look at it.',
     wait: 'I\'ll be on the quay. I want to have a look at it.',

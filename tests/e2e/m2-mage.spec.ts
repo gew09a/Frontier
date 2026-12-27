@@ -91,6 +91,52 @@ test.describe.serial('M2 mage', () => {
     expect((await waitEvent(page, t, 'a self heal', (e) => e.e === 'heal' && e.abil === 'arcane_mend')).ev.dst).toBe(self);
   });
 
+  test('a click on my frame or on my own back targets me, but not my back in the middle of a fight', async () => {
+    await stage(page, 0, 13, { level: 6, god: true });
+    const self = await me(), target = () => read(page, (d) => d.target?.id ?? null);
+    const frame = page.locator('.uf--me .uf__pick'), back = async () => (await page.evaluate((i) => window.__GAME_DEBUG__!.screenPos(i), self))!;
+    // Not with Esc: with nothing to let go of, that opens the settings.
+    await expect.poll(target).toBeNull();
+    await frame.click();
+    await expect.poll(target).toBe(self);
+    await expect(page.locator('.uf--me')).toHaveClass(/is-target/);
+    await page.keyboard.press('Escape');
+    await expect.poll(target).toBeNull();
+    let at = await back();
+    await page.mouse.click(at.x, at.y);
+    await expect.poll(target).toBe(self);
+    // The mending spell on the second bar has a key for oneself, too.
+    // Nothing can be moved about on the bar in a fight, and the last one is not quite over.
+    await expect.poll(() => read(page, (d) => d.player!.combat)).toBe(false);
+    await page.keyboard.press('KeyP');
+    const from = page.locator(`.hb__slot[data-slot="${await read(page, (d) => d.bar.indexOf('arcane_mend'))}"]`), to = page.locator('.hb__slot[data-slot="13"]');
+    await expect(to).toBeVisible();
+    const a = (await from.boundingBox())!, b = (await to.boundingBox())!;
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 });
+    await page.mouse.up();
+    await page.keyboard.press('KeyP');
+    await expect.poll(() => read(page, (d) => d.bar.indexOf('arcane_mend'))).toBe(13);
+    let t = await mark(page);
+    await page.keyboard.press('Alt+Shift+Digit2');
+    expect((await waitEvent(page, t, 'a self heal from the second bar', (e) => e.e === 'heal' && e.abil === 'arcane_mend')).ev.dst).toBe(self);
+
+    await stage(page, 5.2, 6.5, { level: 6, god: true });
+    const foe = await pick(page, 'skirmisher');
+    t = await mark(page);
+    await page.keyboard.press('Digit1');
+    await waitEvent(page, t, 'a hit', (e) => e.e === 'dmg' && e.src === self);
+    await expect.poll(() => read(page, (d) => d.player!.combat)).toBe(true);
+    at = await back();
+    await page.mouse.click(at.x, at.y);
+    await page.waitForTimeout(300);
+    expect(await target()).not.toBe(self);
+    await frame.click();
+    await expect.poll(target).toBe(self);
+    expect(foe).toBeGreaterThan(0);
+  });
+
   test('Blink is somewhere else within two frames, and the server agrees', async () => {
     await stage(page, 0, 13, { level: 6 });
     const from = await read(page, (d) => ({ x: d.player!.x, z: d.player!.z }));

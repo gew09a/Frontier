@@ -197,6 +197,8 @@ export interface PayDraft {
   /** 'uncommon' if left out. Item level: the tale's, one more when it is hard. */
   rarity?: Rarity; ilvl?: number;
   goods?: Readonly<Record<string, number>>;
+  /** Something there is only one of, by class (items/uniques): instead of gear. For the end of a country's thread. */
+  named?: Readonly<Record<ClassId, string>>;
 }
 export interface TaleDraft {
   level: number; name: string; giver: string;

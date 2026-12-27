@@ -1,4 +1,4 @@
-import { DUNGEONS, groundOf, poolLevel, trapPhase, type WireDungeon } from '@frontier/shared';
+import { DUNGEONS, groundOf, isWet, poolLevel, trapPhase, type WireDungeon } from '@frontier/shared';
 import type { GameContext } from '../contracts.ts';
 import { outOfDoors } from './ambience.ts';
 import type { SoundName } from './bank.ts';
@@ -32,7 +32,7 @@ export function createHall(ctx: GameContext, mix: Mixer, random: () => number = 
     if (!was || was.id !== d.id) return;
     const def = DUNGEONS[d.id];
     for (const g of def.gates) { if (g.kind === 'deep' || d.open.includes(g.id) === was.open.includes(g.id)) continue; mix.play(g.kind === 'portcullis' || g.kind === 'bars' ? 'gate_iron' : 'gate_stone', { at: at(g.x, g.z), prio: 4 }); }
-    for (const p of def.pools) { const a = d.pools[p.id], b = was.pools[p.id]; if (a && b && a.end !== b.end && Math.abs(a.to - a.from) > 0.5) mix.play('water_rush', { at: at(p.shapes[0]![0]![0], p.shapes[0]![0]![1]), gain: 1.1, prio: 4 }); }
+    for (const p of def.pools) { const a = d.pools[p.id], b = was.pools[p.id]; if (a && b && a.end !== b.end && isWet(p) && Math.abs(a.to - a.from) > 0.5) mix.play('water_rush', { at: at(p.shapes[0]![0]![0], p.shapes[0]![0]![1]), gain: 1.1, prio: 4 }); }
     for (const id of d.used) if (!was.used.includes(id)) { const f = def.fixtures.find((q) => q.id === id); if (f && (f.kind === 'lever' || f.kind === 'wheel')) mix.play('lever_throw', { at: at(f.x, f.z), prio: 3 }); if (f?.kind === 'chest') mix.play('crate', { at: at(f.x, f.z), prio: 3 }); }
     for (const b of def.bosses) { const now = d.bosses[b.id], before = was.bosses[b.id]; if (now === before) continue; if (now === 'fight') mix.play('toll', { at: at(b.x, b.z, 4), gain: 0.8, prio: 5 }); else if (now === 'down') mix.play(b.last ? 'bell_rest' : 'far_bell', { prio: 5, gain: b.last ? 1 : 1.3 }); }
   };
@@ -65,7 +65,7 @@ export function createHall(ctx: GameContext, mix: Mixer, random: () => number = 
       const d = state.dungeon;
       if (!d) return false;
       const y = ctx.groundHeight(x, z);
-      for (const p of DUNGEONS[d.id].pools) { const w = d.pools[p.id]; if (w && p.look !== 'film' && poolLevel(w, state.serverNow()) > y + 0.08 && p.shapes.some((s) => { const xs = s.map((q) => q[0]), zs = s.map((q) => q[1]); return x >= Math.min(...xs) && x <= Math.max(...xs) && z >= Math.min(...zs) && z <= Math.max(...zs); })) return true; }
+      for (const p of DUNGEONS[d.id].pools) { const w = d.pools[p.id]; if (w && isWet(p) && poolLevel(w, state.serverNow()) > y + 0.08 && p.shapes.some((s) => { const xs = s.map((q) => q[0]), zs = s.map((q) => q[1]); return x >= Math.min(...xs) && x <= Math.max(...xs) && z >= Math.min(...zs) && z <= Math.max(...zs); })) return true; }
       return false;
     },
     update(dt) {
@@ -80,7 +80,7 @@ export function createHall(ctx: GameContext, mix: Mixer, random: () => number = 
       }
       if (!me || !room) return;
       if (d) traps(d, me.x, me.z);
-      if (d) for (const w of Object.values(d.pools)) if (w.alarm && !alarmed.has(w.alarm[1])) { alarmed.add(w.alarm[1]); mix.play('water_rush', { gain: 0.9, prio: 5 }); }
+      if (d) for (const p of DUNGEONS[d.id].pools) { const w = d.pools[p.id]; if (w?.alarm && !alarmed.has(w.alarm[1])) { alarmed.add(w.alarm[1]); mix.play(p.look === 'flour' ? 'flame_breath' : 'water_rush', { gain: 0.9, prio: 5 }); } }
       wait -= fight ? 0 : dt;
       if (wait > 0) return;
       wait = CALL_S[0] + (CALL_S[1] - CALL_S[0]) * random();

@@ -19,6 +19,8 @@ export interface Adaptive {
   readonly slow: boolean;
   /** The card is far from its limit: everything at the greatest detail, and as far as one can see. */
   readonly rich: boolean;
+  /** What this machine bears, once it has stayed the same for half a minute; null while that is still being found out. For the next time (see `known`). */
+  readonly settled: Settled | null;
   /** One frame of `ms`. Returns true when anything has changed. */
   frame(ms: number): boolean;
   /** How long the graphics card itself worked on a picture, where the browser says so. */
@@ -26,6 +28,15 @@ export interface Adaptive {
   /** Something is being loaded or built: for so long nothing is held against the machine. */
   excuse(ms: number): void;
   reset(): void;
+}
+
+/** Where a machine has ended up. */
+export interface Settled { scale: number; blades: number; shadows: boolean; finish: boolean; slow: boolean }
+/** Out of a browser's memory, where anything may stand. */
+export function readSettled(v: unknown): Settled | null {
+  const s = v as Partial<Settled> | null | undefined;
+  if (!s || typeof s.scale !== 'number' || !(s.scale >= MIN_SCALE && s.scale <= 1) || !BLADES.some((b) => b === s.blades)) return null;
+  return { scale: s.scale, blades: s.blades!, shadows: s.shadows !== false, finish: s.finish !== false, slow: s.slow === true };
 }
 
 /** Below this the picture falls apart, so machines held up by something else keep the full one. */
@@ -44,6 +55,8 @@ const IDLE_CARD_MS = 9;
 const RICH_MS = 8, POOR_MS = 12.5, RICH_WINDOWS = 6;
 /** What was given up for good reasons may have been given up for bad ones: so many fast windows in a row, and it is tried again. Four times as many after each time it did not go well. */
 const REGAIN_WINDOWS = 16;
+/** So many windows without a change, and it is known what the machine bears: half a minute. */
+const SETTLED_WINDOWS = 20;
 /** So many answers of the card make an opinion. */
 const GPU_ANSWERS = 6;
 /** Shares of the blades, step by step. */
@@ -52,8 +65,9 @@ export const BLADES = [1, 0.75, 0.52, 0.35] as const;
 /**
  * `hopeless`: there is no graphics card, the processor paints. It then begins where it would end up anyway:
  * getting there step by step means building every shader anew twice, which takes such a machine minutes.
+ * `known.settled`: the same for a weak card, from the last time. It gets things back by the same rules as if it had lost them today.
  */
-export function createAdaptive(hopeless = false, known: { rich?: boolean } = {}): Adaptive {
+export function createAdaptive(hopeless = false, known: { rich?: boolean; settled?: Settled | null } = {}): Adaptive {
   /** The last answers of the card, and how long nothing counts yet. */
   let answers: number[] = [], excused = 0, rich = !hopeless && known.rich === true, idle = 0, busy = 0, regain = REGAIN_WINDOWS, regained = false, stuck = 0;
   /** Something is given up: if it had just been given back, the next try waits longer. */
@@ -61,6 +75,12 @@ export function createAdaptive(hopeless = false, known: { rich?: boolean } = {})
   const card = (): number => (answers.length < GPU_ANSWERS ? Infinity : [...answers].sort((a, b) => a - b)[answers.length >> 1]!);
   let scale = hopeless ? MIN_SCALE : 1, shadows = !hopeless, finish = !hopeless, slow = hopeless;
   let thin = hopeless ? BLADES.length - 1 : 0, sum = 0, frames = 0, skip = 0, hitches = 0, fast = 0;
+  const last = hopeless ? null : known.settled ?? null;
+  // Whoever had room to spare the last time has it again: only what was given up takes that away.
+  if (last) { ({ scale, shadows, finish, slow } = last); rich &&= scale === 1 && shadows && finish && !slow && last.blades === 1; }
+  /** Windows since something changed. */
+  let calm = 0;
+  if (last) thin = Math.max(0, BLADES.findIndex((b) => b === last.blades));
   /** Frame time with all of the grass, while it is being thinned; whether that was any use; and how long a machine has to be fast before it gets some back: longer each time it could not keep it up. */
   let lush = 0, mows = true, wait = FAST_WINDOWS, regrown = false;
   /** Frame time before the last step down; 0 when there is nothing to compare with. */
@@ -68,7 +88,7 @@ export function createAdaptive(hopeless = false, known: { rich?: boolean } = {})
   /** After a smaller picture did not help, stop trying: the processor is the limit, not the pixels. */
   let helps = true;
 
-  const changed = (): true => { sum = 0; frames = 0; skip = SETTLE_FRAMES; fast = 0; idle = busy = 0; answers = []; return true; };
+  const changed = (): true => { calm = 0; sum = 0; frames = 0; skip = SETTLE_FRAMES; fast = 0; idle = busy = 0; answers = []; return true; };
 
   return {
     get blades() { return BLADES[thin]!; },
@@ -77,6 +97,7 @@ export function createAdaptive(hopeless = false, known: { rich?: boolean } = {})
     get finish() { return finish; },
     get slow() { return slow; },
     get rich() { return rich && !slow && finish && scale === 1; },
+    get settled() { return hopeless || calm < SETTLED_WINDOWS ? null : { scale, blades: BLADES[thin]!, shadows, finish, slow }; },
     gpu(ms) { if (!(ms > 0) || ms > 1000) return; answers.push(ms); if (answers.length > 15) answers.shift(); },
     excuse(ms) { excused = Math.max(excused, ms); sum = 0; frames = 0; },
     frame(ms) {
@@ -89,7 +110,7 @@ export function createAdaptive(hopeless = false, known: { rich?: boolean } = {})
       sum += ms; frames++;
       if (sum < WINDOW_MS || frames < WINDOW_FRAMES) return false;
       const mean = sum / frames, fps = 1000 / mean;
-      sum = 0; frames = 0;
+      sum = 0; frames = 0; calm++;
       const load = card();
       if (load < IDLE_CARD_MS && fps < SLOW_FPS) {
         // It waits for the processor, the browser or a limit somebody has set. Shadows are asked of the processor, too, but only somebody who is slow for long gives them up.

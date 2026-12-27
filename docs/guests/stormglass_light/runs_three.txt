@@ -1,0 +1,51 @@
+
+three level 21 seed 1: finished after 24.4 min, 31 deaths (32 s to work out)
+  pack:doormat          7 s  low  97 %
+  pack:washing_day     73 s  low  17 %  3 deaths  2 tries
+  pack:open_window     24 s  low  21 %
+  pack:top_shelf       30 s  low  69 %
+  boss:little_nan     537 s  low   0 %  17 deaths  6 tries
+  pack:two_pints      103 s  low  14 %  2 deaths
+  pack:half_a_pint      0 s  low  19 %
+  boss:long_wednesday  189 s  low   4 %  1 deaths
+  pack:at_table        38 s  low  18 %
+  pack:one_dozen      140 s  low   0 %  4 deaths  2 tries
+  pack:to_be_called_for    0 s  low  62 %
+  pack:five_seconds     0 s  low  62 %
+  pack:spare_lenses    56 s  low  18 %  1 deaths
+  boss:hollis         150 s  low  11 %  3 deaths  2 tries
+  boss:rowan_night    116 s  low  16 %
+
+three level 21 seed 2: finished after 44.1 min, 64 deaths (63 s to work out)
+  pack:doormat          8 s  low  62 %
+  pack:washing_day     65 s  low  34 %
+  pack:open_window      0 s  low  85 %
+  pack:top_shelf       32 s  low  16 %
+  boss:little_nan     451 s  low   0 %  15 deaths  6 tries
+  pack:two_pints       90 s  low   3 %  3 deaths
+  pack:half_a_pint      0 s  low  81 %
+  boss:long_wednesday  124 s  low   0 %  2 deaths
+  pack:at_table        33 s  low  27 %
+  pack:one_dozen      165 s  low   1 %  7 deaths  3 tries
+  pack:to_be_called_for    0 s  low  84 %
+  pack:five_seconds    27 s  low  84 %
+  pack:spare_lenses    41 s  low  30 %
+  boss:hollis        1379 s  low   0 %  34 deaths  12 tries
+  boss:rowan_night    228 s  low   4 %  3 deaths  2 tries
+
+three level 21 seed 3: finished after 26.9 min, 25 deaths (26 s to work out)
+  pack:doormat          6 s  low  94 %
+  pack:washing_day     76 s  low   8 %  1 deaths
+  pack:open_window     34 s  low  14 %
+  pack:top_shelf        0 s  low  71 %
+  boss:little_nan      96 s  low   0 %
+  pack:two_pints       85 s  low  13 %  1 deaths
+  pack:half_a_pint      0 s  low  59 %
+  boss:long_wednesday  104 s  low  16 %
+  pack:at_table        38 s  low  46 %
+  pack:one_dozen      147 s  low   1 %  7 deaths  3 tries
+  pack:to_be_called_for   15 s  low  29 %
+  pack:five_seconds    39 s  low  21 %
+  pack:spare_lenses    43 s  low  48 %
+  boss:hollis         656 s  low   1 %  13 deaths  5 tries
+  boss:rowan_night    274 s  low   9 %  3 deaths  2 tries

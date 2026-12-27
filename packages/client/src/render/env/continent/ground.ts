@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PLAIN } from '../../graphics.ts';
 import { createWorldMaterial, inLook, LAND_GLSL, OTHER, PAINTED, PUDDLE_GLSL } from '../../materials/index.ts';
+import { LATE } from '../../order.ts';
 import { WAY_GLSL } from '../frontier/way.ts';
 import { CAVE_PARS, caveHole, caveUniforms } from '../dungeon/material.ts';
 import { FEET_NEAR_GLSL, feetUniforms } from './feetNear.ts';
@@ -512,7 +513,7 @@ const PLAIN_FRAG = /* glsl */`
 
 export function createLandMaterial(): THREE.MeshToonMaterial {
   const m = createWorldMaterial({
-    key: 'continent-ground', surfaced: false,
+    key: 'continent-ground', surfaced: false, late: LATE.ground,
     patch: (s) => {
       Object.assign(s.uniforms, landUniforms, groundUniforms, PAINTED ? { ...feetUniforms, ...wearUniforms } : {}, caveUniforms, { uNight: lightUniforms.uNight, uShimmer: lightUniforms.uShimmer, uSkyLow: lightUniforms.uSkyLow });
       s.vertexShader = s.vertexShader.replace('attribute vec3 aFx;', VERT_PARS)

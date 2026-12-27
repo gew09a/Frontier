@@ -2,13 +2,14 @@ const BAR_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'D
 type Upto12 = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 type Upto24 = Upto12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24;
 interface ActionDef { label: string; hold: boolean; keys: readonly string[] }
-type BarActions = Record<`slot${Upto24}` | `self${Upto12}`, ActionDef>;
+type BarActions = Record<`slot${Upto24}` | `self${Upto24}`, ActionDef>;
 const bar = (name: 'slot' | 'self', from: number, label: string, mod: string): BarActions =>
   Object.fromEntries(BAR_KEYS.map((k, i) => [`${name}${from + i + 1}`, { label: `${label} ${i + 1}`, hold: false, keys: [mod + k] }])) as unknown as BarActions;
 
 /**
  * Action map. Game code only ever sees action names; which key produces them is data the player
  * can change. A chord is a KeyboardEvent.code, optionally prefixed with modifiers ("Shift+Tab").
+ * The mouse has codes of its own: WheelUp, WheelDown, Mouse3 (the wheel pressed), Mouse4 and Mouse5.
  */
 export const ACTIONS = {
   forward: { label: 'Move forward', hold: true, keys: ['KeyW', 'ArrowUp'] },
@@ -25,10 +26,15 @@ export const ACTIONS = {
   turnRight: { label: 'Turn camera right', hold: true, keys: ['Shift+ArrowRight'] },
   cameraUp: { label: 'Camera up', hold: true, keys: ['Shift+ArrowUp'] },
   cameraDown: { label: 'Camera down', hold: true, keys: ['Shift+ArrowDown'] },
-  // The twelve places of the first bar, then the second, then the first again but on oneself.
+  // PageUp and PageDown so that whoever wants the wheel for something else can still come closer.
+  zoomIn: { label: 'Camera closer', hold: false, keys: ['WheelUp', 'PageUp'] },
+  zoomOut: { label: 'Camera farther', hold: false, keys: ['WheelDown', 'PageDown'] },
+  // The twelve places of the first bar, then the second, then both again but on oneself.
   ...bar('slot', 0, 'Bar 1, place', ''),
   ...bar('slot', 12, 'Bar 2, place', 'Shift+'),
   ...bar('self', 0, 'On yourself, place', 'Alt+'),
+  // What a talent teaches lies on the first free place, and that is often up here.
+  ...bar('self', 12, 'On yourself, bar 2, place', 'Alt+Shift+'),
   toggleAuto: { label: 'Auto-attack', hold: false, keys: ['KeyT'] },
   interact: { label: 'Interact / loot', hold: false, keys: ['KeyF'] },
   targetNext: { label: 'Next enemy', hold: false, keys: ['Tab'] },
@@ -42,8 +48,44 @@ export const ACTIONS = {
   debugOverlay: { label: 'Debug overlay', hold: false, keys: ['F8'] },
 } as const satisfies Record<string, ActionDef>;
 
+/**
+ * What the HUD does with a key (ui/keys.ts): windows, mostly. The game leaves these alone, but they are bound in the
+ * same place, or a key could belong to two things at once.
+ */
+export const HUD_ACTIONS = {
+  character: { label: 'Character', hold: false, keys: ['KeyC'] },
+  bag: { label: 'Bag', hold: false, keys: ['KeyB', 'KeyI'] },
+  spellbook: { label: 'Abilities', hold: false, keys: ['KeyP'] },
+  talents: { label: 'Talents', hold: false, keys: ['KeyN'] },
+  map: { label: 'Map', hold: false, keys: ['KeyM'] },
+  log: { label: 'Quests', hold: false, keys: ['KeyL'] },
+  town: { label: 'Settlement', hold: false, keys: ['KeyU'] },
+  finds: { label: 'Finds', hold: false, keys: ['KeyJ'] },
+  stores: { label: 'Trades and stores', hold: false, keys: ['KeyK'] },
+  friends: { label: 'Friends', hold: false, keys: ['KeyY'] },
+  feedback: { label: 'Write to the developer', hold: false, keys: ['KeyO'] },
+  barter: { label: 'Lock, then accept a trade', hold: false, keys: ['KeyG'] },
+  chat: { label: 'Chat', hold: false, keys: ['Enter', 'NumpadEnter'] },
+  respawn: { label: 'Rise again when dead', hold: false, keys: ['KeyR'] },
+} as const satisfies Record<string, ActionDef>;
+
 export type ActionId = keyof typeof ACTIONS;
-export const ACTION_IDS = Object.keys(ACTIONS) as ActionId[];
+export type HudId = keyof typeof HUD_ACTIONS;
+/** Whatever a key can be bound to. */
+export type BoundId = ActionId | HudId;
+export const ALL_ACTIONS: Readonly<Record<BoundId, ActionDef>> = { ...ACTIONS, ...HUD_ACTIONS };
+export const ACTION_IDS = Object.keys(ALL_ACTIONS) as BoundId[];
+export const isHud = (a: BoundId): a is HudId => a in HUD_ACTIONS;
+
+/** Ctrl, Alt, Shift: always written in this order. */
+export const chordOf = (code: string, shift: boolean, ctrl: boolean, alt: boolean): string => `${ctrl ? 'Ctrl+' : ''}${alt ? 'Alt+' : ''}${shift ? 'Shift+' : ''}${code}`;
+/** With one of these held down, the twelve keys of the first bar are another row. */
+export type RowMod = 'Shift+' | 'Ctrl+' | 'Alt+';
+export type RowId = 'second' | 'self';
+const ROWS: Readonly<Record<RowId, readonly ActionId[]>> = { second: BAR_KEYS.map((_k, i) => `slot${i + 13}` as ActionId), self: BAR_KEYS.map((_k, i) => `self${i + 1}` as ActionId) };
+
+/** So many keys one thing can have. */
+export const MOST_KEYS = 3;
 
 const STORAGE_KEY = 'frontier.bindings.2';
 /**
@@ -60,35 +102,49 @@ function fromOld(old: Saved): Saved {
   const out: Saved = {};
   for (const [name, v] of Object.entries(old)) {
     if (!isKeys(v)) continue;
-    const moved = OLD_NAMES[name], a = moved?.now ?? name, was = moved ? [moved.keys] : OLD_DEFAULTS[a] ?? (ACTIONS as Record<string, ActionDef>)[a]?.keys;
+    const moved = OLD_NAMES[name], a = moved?.now ?? name, was = moved ? [moved.keys] : OLD_DEFAULTS[a] ?? (ALL_ACTIONS as Record<string, ActionDef>)[a]?.keys;
     if (was && v.join() !== was.join()) out[a] = v;
   }
   return out;
 }
 
 export interface Bindings {
-  keysFor(action: ActionId): readonly string[];
+  /** The first is the one that gets printed on things. */
+  keysFor(action: BoundId): readonly string[];
   /** Action for a key press. An exact chord wins; otherwise the bare key, so Shift never breaks movement. */
-  lookup(code: string, shift: boolean, ctrl: boolean, alt: boolean): ActionId | null;
-  /** Give `chord` to `action`, taking it away from whoever had it. Returns the previous owner. */
-  rebind(action: ActionId, chord: string, index?: number): ActionId | null;
+  lookup(code: string, shift: boolean, ctrl: boolean, alt: boolean): BoundId | null;
+  /** Give `chord` to `action`, taking it away from whoever had it. Returns the previous owner. `index` past the end: one more key. */
+  rebind(action: BoundId, chord: string, index?: number): BoundId | null;
+  unbind(action: BoundId, index: number): void;
+  /** What has to be held down for a whole row of the bar. Null when its keys have been changed one by one. */
+  rowMod(row: RowId): RowMod | null;
+  /** All twelve at once. If the other row had that key, the two change places. */
+  setRow(row: RowId, mod: RowMod): void;
+  /** Is anything played with Ctrl? Then it is held down in fights, next to keys that mean something to the browser. */
+  readonly usesCtrl: boolean;
   reset(): void;
+  /** Whenever a key has changed. Returns the way out. */
+  onChange(fn: () => void): () => void;
 }
 
 /** The player's own keys. Where the browser blocks site storage, already asking for it throws: then the standard keys. */
 export function storedBindings(): Bindings {
-  try { return createBindings(window.localStorage); } catch { return createBindings(null); }
+  // One for the game and the HUD: a key changed in the settings counts from the next press on.
+  if (!mine) { try { mine = createBindings(window.localStorage); } catch { mine = createBindings(null); } }
+  return mine;
 }
+let mine: Bindings | null = null;
 
 export function createBindings(storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null): Bindings {
-  let keys = {} as Record<ActionId, string[]>;
-  let byChord = new Map<string, ActionId>();
+  const keys = {} as Record<BoundId, string[]>, listeners = new Set<() => void>();
+  let byChord = new Map<string, BoundId>(), usesCtrl = false;
 
   const index = () => {
     byChord = new Map();
-    for (const a of ACTION_IDS) for (const c of keys[a]) byChord.set(c, a);
+    usesCtrl = false;
+    for (const a of ACTION_IDS) for (const c of keys[a]) { byChord.set(c, a); usesCtrl ||= c.startsWith('Ctrl+'); }
   };
-  const defaults = () => { for (const a of ACTION_IDS) keys[a] = [...ACTIONS[a].keys]; };
+  const defaults = () => { for (const a of ACTION_IDS) keys[a] = [...ALL_ACTIONS[a].keys]; };
 
   defaults();
   try {
@@ -99,33 +155,65 @@ export function createBindings(storage: Pick<Storage, 'getItem' | 'setItem' | 'r
   } catch { /* unreadable settings: keep the defaults */ }
   index();
 
-  const save = () => { try { storage?.setItem(STORAGE_KEY, JSON.stringify(keys)); } catch { /* storage unavailable */ } };
+  // Only what differs, so that a key the game gets later is not taken for one the player gave away.
+  const save = () => {
+    const changed: Saved = {};
+    for (const a of ACTION_IDS) if (keys[a].join() !== ALL_ACTIONS[a].keys.join()) changed[a] = keys[a];
+    try { storage?.setItem(STORAGE_KEY, JSON.stringify(changed)); } catch { /* storage unavailable */ }
+  };
+  const changed = () => { index(); save(); for (const fn of [...listeners]) fn(); };
+  const drop = (chord: string) => { const owner = byChord.get(chord); if (owner) keys[owner] = keys[owner].filter((c) => c !== chord); };
 
-  return {
+  const self: Bindings = {
     keysFor: (a) => keys[a],
     lookup(code, shift, ctrl, alt) {
       if (shift || ctrl || alt) {
-        const chord = `${ctrl ? 'Ctrl+' : ''}${alt ? 'Alt+' : ''}${shift ? 'Shift+' : ''}${code}`;
-        const exact = byChord.get(chord);
+        const exact = byChord.get(chordOf(code, shift, ctrl, alt));
         if (exact) return exact;
-        // Ctrl and Alt belong to the browser and the OS unless explicitly bound.
-        if (ctrl || alt) return null;
+        // Ctrl and Alt belong to the browser and the OS unless explicitly bound. The wheel does not: with either it zooms as ever.
+        if ((ctrl || alt) && !/^(Wheel|Mouse)/.test(code)) {
+          // Whoever has a bar on Ctrl holds it while running, and must not stop for it (or select the whole page with Ctrl+A).
+          const bare = usesCtrl && ctrl && !alt ? byChord.get(code) : undefined;
+          return bare && (ALL_ACTIONS[bare].hold || bare === 'jump') ? bare : null;
+        }
       }
       return byChord.get(code) ?? null;
     },
     rebind(action, chord, slot = 0) {
       const owner = byChord.get(chord) ?? null;
-      if (owner) keys[owner] = keys[owner].filter((c) => c !== chord);
-      keys[action][slot] = chord;
-      keys[action] = keys[action].filter(Boolean);
-      index();
-      save();
+      const at = Math.min(slot, keys[action].length);
+      if (keys[action][at] === chord) return null;
+      if (owner !== action) drop(chord);
+      const next = [...keys[action]];
+      next[at] = chord;
+      keys[action] = next.filter((c, i) => c !== chord || i === at);
+      changed();
       return owner === action ? null : owner;
     },
+    unbind(action, slot) { keys[action].splice(slot, 1); changed(); },
+    rowMod(row) {
+      const first = keys[ROWS[row][0]!][0] ?? '', mod = first.slice(0, first.length - BAR_KEYS[0].length);
+      return (mod === 'Shift+' || mod === 'Ctrl+' || mod === 'Alt+') && ROWS[row].every((a, i) => keys[a][0] === mod + BAR_KEYS[i]) ? mod : null;
+    },
+    setRow(row, mod) {
+      const was = self.rowMod(row), other: RowId = row === 'second' ? 'self' : 'second', swap = was !== null && was !== mod && self.rowMod(other) === mod;
+      ROWS[row].forEach((a, i) => {
+        const chord = mod + BAR_KEYS[i]!;
+        if (keys[a][0] === chord) return;
+        // The first key changes, a second one that somebody has given it stays.
+        if (swap) { keys[ROWS[other][i]!][0] = was + BAR_KEYS[i]!; keys[a][0] = chord; return; }
+        drop(chord);
+        if (was) keys[a][0] = chord; else keys[a] = [chord, ...keys[a]].slice(0, MOST_KEYS);
+      });
+      changed();
+    },
+    get usesCtrl() { return usesCtrl; },
     reset() {
       defaults();
-      index();
+      changed();
       try { storage?.removeItem(STORAGE_KEY); } catch { /* storage unavailable */ }
     },
+    onChange(fn) { listeners.add(fn); return () => { listeners.delete(fn); }; },
   };
+  return self;
 }

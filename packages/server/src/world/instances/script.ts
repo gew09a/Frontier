@@ -1,4 +1,4 @@
-import { ENEMY_ABILITIES, countForPlayers, type Act, type EnemyAbilityDef } from '@frontier/shared';
+import { ENEMY_ABILITIES, countForPlayers, turnShare, type Act, type EnemyAbilityDef, type PanDef } from '@frontier/shared';
 import { requestState } from '../../sim/ai/types.ts';
 import { applyAura, removeAuras } from '../../sim/combat/auras.ts';
 import { snapshotAttacker } from '../../sim/combat/rules.ts';
@@ -25,10 +25,14 @@ export interface Pending {
 /** These come again with every attempt. Everything else happens once. */
 const AGAIN = /^(adds:|boss:[^:]+:(start|reset)$)/;
 
-export function happen(life: DungeonLife, event: string, by: BossRun | null = null): void {
-  if (!AGAIN.test(event)) { if (life.done.has(event)) return; life.done.add(event); }
+/** `again`: something one may do as often as one likes, a sack one can always push on once more. The rules hear of it each time, everybody else only once. */
+export function happen(life: DungeonLife, event: string, by: BossRun | null = null, again = false): void {
+  const news = AGAIN.test(event) || !life.done.has(event);
+  if (!news && !again) return;
+  if (!AGAIN.test(event)) life.done.add(event);
   const met = (on: string | undefined): boolean => { const all = on?.split('+') ?? []; return all.includes(event) && all.every((e) => e === event || life.done.has(e)); };
   for (const r of life.def.rules) if (met(r.on)) perform(life, r.do, by);
+  if (!news) return;
   for (const p of life.def.packs) if (met(p.waits)) placePack(life, p);
   for (const f of life.def.fixtures) if (met(f.waits)) placeFixture(life, f);
   for (const b of life.def.bosses) if (met(b.waits)) placeBoss(life, life.bosses.get(b.id)!);
@@ -84,7 +88,7 @@ function doAct(life: DungeonLife, act: Act, by: BossRun | null): boolean {
     case 'warn': {
       if (!boss || !by) return true;
       const abil = ENEMY_ABILITIES[act.abil]!, all = act.at === 'players' ? fighters(life, by).map((p) => p.move) : act.at.map((m) => def.marks[m]!), n = act.count === undefined ? all.length : countForPlayers(act.count, by.fight.size);
-      for (const at of all.slice(0, n)) warnAt(zone, boss, abil, at.x, at.z);
+      for (const at of all.slice(0, n)) warnAt(zone, boss, abil, at.x, at.z, 'yaw' in at && act.at !== 'players' ? at.yaw ?? 0 : 0);
       return true;
     }
     case 'hazard': if (by && boss) startHazards(life, by, boss, act.runs); return true;
@@ -97,7 +101,49 @@ function doAct(life: DungeonLife, act: Act, by: BossRun | null): boolean {
     case 'unaura': if (boss) removeAuras(zone, boss, (a) => a.def.id === act.aura); return true;
     case 'go': if (by) { const m = def.marks[act.mark]!; by.going = { x: m.x, z: m.z, yaw: m.yaw ?? null, until: zone.now + act.ms }; } return true;
     case 'dismiss': for (const e of [...zone.enemies.values()]) if (e.def.id === act.enemy && e.state !== 'dead') removeEntity(zone, e.id); return true;
+    case 'turn': turnFloor(life, act.floor, act.speed, act.seconds); return true;
+    case 'load': life.loads.set(act.pan, (life.loads.get(act.pan) ?? 0) + act.n); return true;
+    case 'weigh': return !boss || !by || (boss.casting === null && !boss.mods.stunned && weigh(life, by, boss, act));
     case 'wait': return true;
+  }
+}
+
+export function turnFloor(life: DungeonLife, id: string, speed: number, seconds: number): void {
+  const { now } = life.zone, w = life.turning[id];
+  life.turning[id] = { from: w ? turnShare(w, now) : 0, to: speed, start: now, end: now + seconds * 1000 };
+  life.version++;
+}
+
+const onPan = (p: PanDef, x: number, z: number): boolean => {
+  const dx = x - p.x, dz = z - p.z;
+  if (p.r !== undefined) return Math.hypot(dx, dz) <= p.r;
+  const s = Math.sin(p.yaw ?? 0), c = Math.cos(p.yaw ?? 0);
+  return Math.abs(dx * c - dz * s) <= (p.hx ?? 0) && Math.abs(dx * s + dz * c) <= (p.hz ?? 0);
+};
+/** He casts, and when he is done he counts. What follows waits in the list of his doings, and dies with the fight like the rest. */
+function weigh(life: DungeonLife, by: BossRun, boss: EnemyEntity, act: Extract<Act, { t: 'weigh' }>): boolean {
+  const abil = ENEMY_ABILITIES[act.abil]!, ms = abil.castMs * (abil.interruptible ? life.castScale(boss) : 1);
+  forceCast(life, boss, abil, ms);
+  life.weighing.push({ act, by, attempt: by.attempt, at: life.zone.now + ms });
+  return true;
+}
+export interface Weighing { act: Extract<Act, { t: 'weigh' }>; by: BossRun; attempt: number; at: number }
+export function runWeighing(life: DungeonLife): void {
+  if (life.weighing.length === 0) return;
+  const all = life.weighing;
+  life.weighing = [];
+  for (const w of all) {
+    const { act, by, attempt, at } = w, boss = entityOf(life, by);
+    if (!boss || by.attempt !== attempt) continue;
+    if (boss.casting?.def.id === act.abil) { life.weighing.push(w); continue; }
+    // Broken off: nothing has been weighed.
+    if (life.zone.now < at) continue;
+    const pans = act.pans.map((id) => life.def.pans!.find((p) => p.id === id)!), who = fighters(life, by);
+    const n = pans.map((p) => who.filter((q) => onPan(p, q.move.x, q.move.z)).length + (life.loads.get(p.id) ?? 0)), most = Math.max(...n);
+    for (const p of pans) life.loads.delete(p.id);
+    if (most === 0) continue;
+    if (n.every((k) => k === most)) { if (act.even) perform(life, act.even, by); continue; }
+    pans.forEach((p, i) => { if (n[i] === most) warnAt(life.zone, boss, ENEMY_ABILITIES[act.lands]!, p.x, p.z, p.yaw ?? 0); });
   }
 }
 

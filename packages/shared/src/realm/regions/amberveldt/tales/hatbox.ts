@@ -1,4 +1,4 @@
-import { explore, kill, see } from '../../../author.ts';
+import { ask, explore, kill, see } from '../../../author.ts';
 import type { TaleDraft } from '../../../draft.ts';
 
 /** The box nobody has signed for (hollowdown/tales/hatbox.ts), past the people here who are all waiting for something. */
@@ -29,10 +29,10 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   },
   hatbox_on: {
     level: 29, name: 'Somebody Will Have Signed', giver: 'sunniva', ender: 'jadewater:crewe', after: ['hatbox_cold'], minLevel: 26, weight: 0.4,
-    text: 'I\'d try a harbour. If a person was sent to mind something and never came home, there\'ll have been a ship, or a book with a ship in it. Somebody will have signed.\n\nThere\'s one over the hills, southwest, where it rains. You\'ll be wet before you see it. I\'ve only ever fallen as far as here, or I\'d show you.',
+    text: 'I\'d try a harbour. If a person was sent to mind something and never came home, there\'ll have been a ship, or a book with a ship in it. Somebody will have signed.\n\nThere\'s one southwest, where it rains, and the Highmarch is in between. Stop at Craghollow and get dry, there\'s an innkeeper who asks after everybody that goes over the pass. You\'ll be wet before you see it. I\'ve only ever fallen as far as here, or I\'d show you.',
     calls: 'It\'s warmer down there! I\'m told that\'s not a comfort!',
-    wait: 'Verdance, in Jadewater. The harbourmaster. Put something over the box.',
+    wait: 'Craghollow first. Haysend\'s horses will take you back over, if you\'ve been. Then on down to Verdance, in Jadewater. The harbourmaster. Put something over the box.',
     done: 'I\'m so sorry, I don\'t sign for parcels. I did it once. I sat down in this chair, only for a moment, to put my name to one, and that\'s fourteen years ago.\n\nPut it there, where I can see it. No, further off. Is that all there is on the label? "Keeper of the Gate"? Oh, the poor thing. I wonder what they sat down for.',
-    goals: [see('Ask the harbourmaster of Verdance')], pay: { goods: { potion: 2, swift: 1 } },
+    goals: [[ask('highmarch:dag', 'Stop at the Prop in Craghollow', 'It\'s you! With the hat! You\'ve been all the way in, then. Is it still yellow?\n\nSit by the stove. And nobody had it? Nobody at all? I\'ll tell you what I\'ve learnt in here. Everybody\'s got something that\'s for somebody else.\n\nVerdance is down the south side. You\'ll smell it.')], [see('Ask the harbourmaster of Verdance')]], pay: { goods: { potion: 2, swift: 1 } },
   },
 };

@@ -138,7 +138,7 @@ export const RULES: readonly Rule[] = [
 const piecesOf = (...places: readonly string[]): string[] => ['abbey_choir', 'abbey_eel', 'abbey_warden'].flatMap((s) => places.map((p) => `${s}_${p}`));
 /** What each of them has of his own. Who sees how much of it: dungeons/spoils.ts. */
 export const LOOT: DungeonDef['loot'] = {
-  abbey_trash: { kind: 'pack', named: ['gull_ring', 'verger_key', 'cold_votive'], level: 0, coins: [0, 0] },
+  dungeon_trash: { kind: 'pack', named: ['gull_ring', 'verger_key', 'cold_votive'], level: 0, coins: [0, 0] },
   gudgeon: { kind: 'boss', named: ['bilge_axe', 'penitent_drape', 'gull_ring', 'reed_quiver', 'cantor_wand', ...piecesOf('hands', 'waist', 'feet')], level: 12, coins: [240, 420], goods: [['pearl', 0.8], ['potion', 0.6]] },
   scrivener: { kind: 'boss', named: ['sexton_spade', 'verger_key', 'drowned_rosary', 'cold_votive', ...piecesOf('legs', 'waist', 'hands')], level: 12, coins: [260, 440], goods: [['potion', 0.6]] },
   precentor: { kind: 'boss', named: ['wet_psalter', 'compline', 'tidewrack', 'drowned_rosary', ...piecesOf('head', 'feet', 'legs')], level: 13, coins: [280, 460], goods: [['potion', 0.7]] },

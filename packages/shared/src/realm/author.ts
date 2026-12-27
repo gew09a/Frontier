@@ -7,6 +7,7 @@ import type { VendorDef, VendorId } from '../data/vendors.ts';
 import type { PersonDef, PersonId } from '../vale/people.ts';
 import type { ThingDef, ThingId } from '../vale/things.ts';
 import type { FindId } from '../finds/types.ts';
+import { livesIn } from '../dungeons/list.ts';
 import { CROWD, enemyFrom, fightsOf, levelCost } from './archetypes.ts';
 import type { At, CampDraft, Compass, GoalDraft, HubDraft, NamedDraft, PackDraft, PatrolDraft, PayDraft, PersonDraft, RegionDraft, TaleDraft, ThingDraft, Want } from './draft.ts';
 import { realmId, realmTaleId, type RealmId } from './ids.ts';
@@ -78,11 +79,14 @@ export function region(draft: RegionDraft): RegionContent {
     return !draft.things[g.thing]?.n && at.length > 0 && at.every((c) => fightsOf(c.who ?? [], small).length >= CROWD && !drafts.some((t) => !t.hard && t.goals.flat().some((o) => goesAfter(o, c.area, c.who!))));
   };
 
+  /** Inside a dungeon the people of the dungeon are meant, whoever is called the same outside. */
+  const foeIn = (inside: string | undefined) => (n: string): EnemyId => (inside && livesIn(inside, n) ? n as EnemyId : foe(n));
+
   const goal = (g: GoalDraft, stage: number): TaleGoal => {
     const s = stage > 0 ? { stage } : {};
     switch (g.t) {
-      case 'kill': return { ...g, ...s, enemies: g.enemies.map(foe), area: place(g.area) };
-      case 'collect': return { ...g, ...s, from: g.from.map(foe), area: place(g.area) };
+      case 'kill': return { ...g, ...s, enemies: g.enemies.map(foeIn(g.inside)), area: place(g.area) };
+      case 'collect': return { ...g, ...s, from: g.from.map(foeIn(g.inside)), area: place(g.area) };
       case 'use': return { ...g, ...s, thing: thing(g.thing), area: place(g.area) };
       case 'talk': { const { who: w, ...rest } = g; return { ...rest, ...s, ...(w ? { who: who(w) } : {}) }; }
       case 'find': return { ...g, ...s, id: (g.id.startsWith('find:') ? g.id : `find:${id}:${g.id}`) as FindId };
@@ -105,7 +109,7 @@ export function region(draft: RegionDraft): RegionContent {
     const goalList = stages(t.goals), pay = goods(t.pay?.goods), hold = goalList.some((g) => g.t === 'hold'), hard = t.hard || hold || t.goals.flat().some(inCrowd);
     return {
       id: realmTaleId(id, name), kind: 'tale', name: t.name, region: id, giver: who(t.giver), ender: who(t.ender ?? t.giver), level: t.level, minLevel: Math.max(t.minLevel ?? Math.max(1, t.level - 1), hold ? t.level : 0), after: (t.after ?? []).map((a) => realmTaleId(id, a)),
-      text: t.text, wait: t.wait, done: t.done, ...(t.calls ? { calls: t.calls } : {}), ...(t.cheers ? { cheers: t.cheers } : {}), ...(t.ends ? { ends: t.ends } : {}), goals: goalList, rewards: { xp: taleXp(t.level, t.weight), coins: taleCoins(t.level, t.weight), ...gearOf(t.pay, t.level, !!t.hard), ...(pay ? { goods: pay } : {}) },
+      text: t.text, wait: t.wait, done: t.done, ...(t.calls ? { calls: t.calls } : {}), ...(t.cheers ? { cheers: t.cheers } : {}), ...(t.ends ? { ends: t.ends } : {}), goals: goalList, rewards: { xp: taleXp(t.level, t.weight), coins: taleCoins(t.level, t.weight), ...gearOf(t.pay, t.level, !!t.hard), ...(t.pay?.named ? { named: t.pay.named } : {}), ...(pay ? { goods: pay } : {}) },
       ...(hard ? { hard: true } : {}), ...(t.group ? { group: t.group } : {}), ...(t.page ? { page: t.page } : {}), ...(t.classId ? { classId: t.classId } : {}), ...(repeat ? { repeat } : {}),
     };
   };

@@ -10,7 +10,7 @@ export type DevRights = 'none' | 'own' | 'all';
 
 /** All kinds, so that a new command has to say here whether it reaches further than the one who gives it. */
 const OWN: Readonly<Record<DevCommand['k'], boolean>> = {
-  level: true, ready: true, xp: true, learnAll: true, respec: true, talentTree: true, giveItem: true, giveSet: true, giveGood: true, coins: true, craft: true,
+  level: true, ready: true, page: true, xp: true, learnAll: true, respec: true, talentTree: true, giveItem: true, giveSet: true, giveGood: true, coins: true, craft: true,
   heal: true, god: true, speed: true, fly: true, goto: true, teleport: true, dungeon: true, dungeonAt: true, tale: true, quest: true, find: true, finds: true,
   // These change the world for everybody in it.
   scene: false, town: false, hold: false, event: false, resetZone: false, kill: false, setNode: false, addNodeXp: false, advanceDays: false, siegeDeclare: false, siegeSet: false, siegeEnd: false, clock: false,
