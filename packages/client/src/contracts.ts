@@ -484,7 +484,7 @@ export interface GameContext {
 /** `about`: what the HUD knows and the server does not. Null when nothing is to go along. */
 export interface FeedbackNote { kind: FeedbackKind; text: string; about: { quest: string | null; frame: FrameTimes | null } | null }
 
-export interface ClientSettings { master: number; sfx: number; shake: boolean; reduceFlashing: boolean; shadows: boolean; /** The last pass over the picture: soft shade in corners, glow around fire. */ effects: boolean; /** Showers, snow and dust that come and go. */ weather: boolean; mouseSensitivity: number; /** How much of the picture this machine is asked for (render/graphics.ts). */ graphics: Graphics }
+export interface ClientSettings { master: number; sfx: number; shake: boolean; reduceFlashing: boolean; shadows: boolean; /** The last pass over the picture: soft shade in corners, glow around fire. */ effects: boolean; /** Showers, snow and dust that come and go. */ weather: boolean; mouseSensitivity: number; /** How much of the picture this machine is asked for (render/graphics.ts). */ graphics: Graphics; /** How fine the world is painted: a share of the screen's own points to each side, 0 or nothing for "find it out" (render/size.ts). */ resolution?: number; /** He has chosen one of the levels himself, "auto" included. */ picked?: boolean }
 
 export interface GameModule {
   update(dt: number, nowMs: number): void;

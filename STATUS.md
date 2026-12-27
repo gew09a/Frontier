@@ -296,6 +296,13 @@ Measured on one machine without a graphics card, processor slowed down six times
 - **The picture** is painted from the front to the back, which spares weak computers most. The server writes down by itself whether a slow spell comes from its machine or from the game (`[slow]`, `/api/health`).
 - **Resting in the abbey:** at the cloister and in the ossuary an enemy could walk up to people who sat at the checkpoint. Mended, and tested for every dungeon.
 
+**Six countries on new land, and a Chromebook's keys (M12, round eight), 2026-12-27, afternoon.**
+- **The Amberveldt, Jadewater, the Sunscar, Frostmere, the Gloamwood and the Pale Waste (24 to 42)** are made anew like the ones before them: roads that lie in the ground, walls nobody climbs, no way that winds for minutes, and nothing out of reach (3846 things walked to). People, camps, quests and events stand on it; no story and no fight is another. Some places have moved, the Broken Stair most (660 m). Stormcrown and the Riven have a few new passes. These six are laid, not yet polished: the thread through each and a middle for every place come next, in order of level.
+- **On a school Chromebook** F1 to F5 are taken by the browser's own row, so Z, V, [, ] and \\ stand beside them. Leaving the page in the middle of playing asks first, and a reload goes straight back into the world.
+- **Whoever falls beside friends** wakes up near them, also in a country above his level, as long as one of them is strong enough for it.
+- **Materials for all sixteen countries:** 54 of them, and 32 recipes one finds there. They are laid out in a country the next time it is settled.
+- **"In Step"** (Dawnreach, 23) sent everybody to a stone in the Pale Waste, 3.5 km away. Mended, and a test looks at every goal that names a stone by number.
+
 **A second Claude may help (2026-12-26, evening).** `CLAUDE.md` sends whoever comes to the right page: `GUEST.md` for somebody who builds one closed piece in a private repository of its own (a dungeon first), `HANDOFF.md` for whoever goes on with the whole. `scripts/guest/check.mjs` sends back every change outside the piece, here and on GitHub (`.github/workflows/guest.yml`, on pull requests against `source`; it only reads). The dungeon bots play other dungeons too (`--hall=<id>`). Nothing in the game itself has changed.
 
 Known gaps in it:

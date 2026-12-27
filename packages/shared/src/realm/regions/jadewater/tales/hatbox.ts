@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The box nobody has signed for (hollowdown/tales/hatbox.ts), among people who are only here for the season. */
 export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   hatbox: {
-    level: 27, name: 'What Are the Odds', giver: 'crewe', ender: 'ferdy', minLevel: 26,
+    level: 27, name: 'What Are the Odds', giver: 'crewe', ender: 'ferdy', after: ['acting'], minLevel: 26,
     text: 'It\'s got about. I\'ve had three people in this morning to look at it, and one of them had a hook. The salvors on the Punctual Shore hold that anything unclaimed for nine years is theirs, and yours has been unclaimed nearly three times over.\n\nI should go down there first, before they come up here. And then there\'s a Mr. Sallis, at the Leaning House, who is taking bets on what\'s in it. I\'d like that stopped. I\'ve got two silver on a teapot.',
     wait: 'The shore, and then the house that isn\'t upright. Don\'t let him hold the box.',
     done: 'Is that it? May I? I won\'t touch. Oh, that\'s smaller than they said.\n\nHat\'s the favourite, naturally. Nine to one a teapot, forty to one a head. But most of the money\'s on nobody ever opening it. That\'s what my father would have taken. He always said, back the thing that\'s been happening.',
