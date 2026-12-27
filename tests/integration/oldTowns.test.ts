@@ -1,5 +1,5 @@
 import type { CivicAct, TownBook, WireTown } from '@frontier/shared';
-import { BUILDINGS, isLotName, planOf, type BuildingId } from '@frontier/shared/settlements';
+import { BUILDINGS, foundingSites, isLotName, planOf, type BuildingId } from '@frontier/shared/settlements';
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
@@ -26,7 +26,8 @@ describe('towns out of an old save', () => {
     const old = JSON.parse(readFileSync(new URL('old-towns.json', import.meta.url), 'utf8').replaceAll('@hero', hero.character.id).replaceAll('"Hero"', JSON.stringify(hero.character.name))) as Record<string, Record<string, unknown>[]>;
     for (const [table, rows] of Object.entries(old)) { await sql(db, `delete from ${table}`); for (const r of rows) await sql(db, `insert into ${table} select * from jsonb_populate_record(null::${table}, $1::jsonb)`, [JSON.stringify(r)]); }
     // Worked out before anybody is in the world: while this process thinks it answers nobody, and the server lets go of whoever is silent for twenty seconds.
-    const was = old['settlements'] as unknown as Row[], plans = new Map(was.map((r) => [r.id, planOf({ id: r.id, x: r.x, z: r.z, yaw: r.yaw, origin: 'site', keeps: keepsNear(r.x, r.z) })]));
+    // A town looks the way its ground does today and not the way it was saved: so the server has it too (world/settlements/towns.ts), and the land may have been worked over since.
+    const was = old['settlements'] as unknown as Row[], lies = new Map(foundingSites().map((s) => [s.id, s.yaw])), plans = new Map(was.map((r) => [r.id, planOf({ id: r.id, x: r.x, z: r.z, yaw: lies.get(r.id) ?? r.yaw, origin: 'site', keeps: keepsNear(r.x, r.z) })]));
     const s = await start(db, ENV), b = await play(s.url, hero);
     const ask = (act: CivicAct): void => b.send({ t: 'civic', act });
     await b.waitFor('the towns', () => was.every((r) => towns(b).get(r.id)?.name === r.name), 60_000);
