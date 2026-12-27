@@ -14,10 +14,10 @@ export const PEAT: Readonly<Record<string, TaleDraft>> = {
   six_feet: {
     level: 14, name: 'Six Feet Too High', giver: 'ambrose', after: ['pegs'],
     text: 'The sea stands at nought. The water here stands at six feet. It has no business to.\n\nWould you hold the staff for me at three places? I believe that somebody has put in a plug.',
-    calls: 'The Cuttings, the Bellwater, the Give! And upright, like a good child!',
+    calls: 'The Cuttings, the Give, and that town of string! And upright, like a good child!',
     wait: 'Upright. The bubble should sit in the middle, like a good child.',
     done: 'Six feet, six feet, and six feet and a thumb. It is still coming up.\n\nI was born in a cellar. I swore I would find every inch of wet in the world and run it off. I\'ve never before met any that was being kept.',
-    goals: [explore('cuttings', 'The staff at the Cuttings', { r: 20 }), explore('bellwater', 'The staff at the Bellwater', { r: 20 }), explore('give', 'The staff on the Give', { at: by('give', 'ne', 90), r: 20 })], pay: { gear: ['ring', 'waist'] },
+    goals: [explore('cuttings', 'The staff at the Cuttings', { r: 20 }), explore('stringtown', 'The staff in Stringtown', { r: 20 }), explore('give', 'The staff on the Give', { at: by('give', 'ne', 90), r: 20 })], pay: { gear: ['ring', 'waist'] },
   },
   faces: {
     level: 14, name: 'If It\'s Got Eyelashes', giver: 'dorcas', after: ['not_a_moth'],
@@ -36,7 +36,7 @@ export const PEAT: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Wet Turf', 'Laying it on', 'dead', 'peat_man', 7, 'Laid back to keep', 'cuttings')], pay: { gear: ['chest', 'waist'] },
   },
   cart_uphill: {
-    level: 14, name: 'An Awkward Shape', giver: 'dorcas', after: ['put_back'], weight: 0.9,
+    level: 18, name: 'An Awkward Shape', giver: 'dorcas', after: ['put_back', 'answer'], weight: 0.9,
     text: 'There\'s a cart gone up to Wethercross, before we knew. I loaded it in the dark, and one piece was an awkward shape.\n\nGo up and see if it\'s still under the tarpaulin.',
     calls: 'By the market, past the stone sheep! A wheat-ear on the side!',
     wait: 'Over the bridge and up, till there\'s a stone sheep. The cart has a wheat-ear on the side.',

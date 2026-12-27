@@ -19,12 +19,13 @@ export const MUD: Readonly<Record<string, TaleDraft>> = {
     done: 'A whole basket, and you\'re hardly bleeding. Sit. You\'ll have vinegar on it and you\'ll like it.\n\nIn Reedwick they\'d have found it ready cooked, on somebody\'s plate. Ask them whose! I did. I got a look.',
     goals: [use('cockle_bed', 8, 'Beds raked', 'give'), kill('cockle_crab', 6, 'Crabs told', 'give')], pay: { gear: ['waist', 'hands'] },
   },
+  /** Nan bets on everything. She has rowed the river for thirty years, and nobody has ever asked her what goes out by it. */
   ask_them: {
-    level: 15, name: 'Ask After Their Aunts', giver: 'harriet', after: ['cockles'], weight: 0.8,
-    text: 'I\'ll bet you a cup of the good stuff. Go back to Reedwick, with that nice open face.\n\nAsk the clerk about his mother. Ask Marget about her aunt. They\'ll both say the same three words.',
-    calls: 'And then they\'ll look at the floor! I\'ll have it poured!',
-    wait: 'The same three words. I\'ll have it poured.',
-    done: '"Gone to sea." Drink up, you\'ve won. I only bet so you\'d go.\n\nNow tell me one thing that\'s ever gone to sea from here. One cork. It\'s the cleanest beach in the world. It\'s women they send. And then everybody gets some ham.',
+    level: 13, name: 'Ask After Their Aunts', giver: 'nan', after: ['riding_lights'], weight: 0.6,
+    text: 'I\'ll bet you tuppence. When you\'re back in Reedwick, ask the clerk about his mother. Ask Marget about her aunt.\n\nThey\'ll both say the same three words.',
+    calls: 'And then they\'ll look at the floor!',
+    wait: 'The same three words. I\'ve got tuppence on it.',
+    done: '"Gone to sea." That\'s tuppence.\n\nThirty years I\'ve rowed this river, and I\'ve never seen a thing go out to sea by it. Not a cork. So where do they go? And why does everybody get some ham?',
     goals: [ask('wilkin', 'Ask Wilkin after his mother', 'My mother? She\'s gone to sea. I was nine. She did up my shoes, and said she wouldn\'t be long, and she\'s, well. Gone to sea. Did you want a chair for something?'), ask('marget', 'Ask Marget after Aunt Jonquil', 'Aunt Jonquil! Oh, she\'s gone to sea, years back. Lovely big feet. We had a ham. You always get a ham when somebody\'s gone to sea.')], pay: { gear: ['ring', 'neck'], goods: { cockles: 3 } },
   },
   right_angles: {

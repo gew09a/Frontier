@@ -39,7 +39,7 @@ export const BURNING: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('causeway_bar', 'The Causeway Bar lifted')], pay: { gear: ['wrists', 'waist', 'back'] },
   },
   dry_ground: {
-    level: 15, name: 'The Only Dry Ground in the Parish', giver: 'ambrose', after: ['pegs'], weight: 1.2,
+    level: 15, name: 'The Only Dry Ground in the Parish', giver: 'ambrose', after: ['pegs', 'double'], weight: 1.2,
     text: 'I have surveyed eleven hundred acres here, and one of them is dry. It is a knoll, in the east. It has a thistle. I go there on my birthday.\n\nSoldiers have lit a beacon on my thistle.',
     calls: 'I grew up in a cellar! I should like you not to laugh!',
     wait: 'It\'s just high enough to see over the reeds. I had thought that I might build a bench.',
@@ -55,7 +55,7 @@ export const BURNING: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('blackspade_cuttings', 'Blackspade Cuttings shut down')], pay: { gear: ['shoulders', 'legs', 'offhand'] },
   },
   my_spades: {
-    level: 16, name: 'With My Spades', giver: 'dorcas', after: ['double'], weight: 1.4,
+    level: 16, name: 'With My Spades', giver: 'dorcas', after: ['dry_ground'], weight: 1.4,
     text: 'I\'d forty cutters. I\'ve got twelve. The rest are on a line in the Long Trench, southeast, cutting straight for the Posts.\n\nAnd they\'ve got my spades. I know it\'s not the thing to mind about.',
     calls: 'They\'ll be too tired to run! You\'ll have to make it so there\'s no need to!',
     wait: 'They\'ll be too tired to run. You\'ll have to make it so that there\'s no need to.',
