@@ -41,7 +41,7 @@ describe('dev commands of the owner alone', () => {
     const maker = await boot(db, { devCommands: false }), owner = await createHero(maker.api), other = await createHero(maker.api);
     await maker.close();
     const s = await online(owner.character.name), b = await play(s.url, other);
-    expect(welcome(b).dev).toBe(false);
+    expect('dev' in welcome(b)).toBe(false);
     does(b, { k: 'level', level: 50 });
     await until('the refusal', () => errors(b).some((t) => t.includes('disabled')));
     await sleep(150);

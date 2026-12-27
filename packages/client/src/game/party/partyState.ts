@@ -53,6 +53,8 @@ export type Slash =
   | { k: 'dungeon'; id: string } | { k: 'room'; room: string; clear: boolean }
   | { k: 'whisper'; text: string } | { k: 'reply'; text: string } | { k: 'friend'; cmd: import('@frontier/shared').FriendCommand }
   | { k: 'trade'; name: string }
+  /** Whom I have blocked only my own list knows (WireKnown.who). */
+  | { k: 'unblock'; name: string }
   | { k: 'help' } | { k: 'unknown'; word: string };
 export function slashOf(text: string): Slash | null {
   const m = /^\/(\S+)\s*(.*)$/.exec(text.trim());
@@ -68,6 +70,7 @@ export function slashOf(text: string): Slash | null {
     case 'r': case 'reply': return { k: 'reply', text: rest };
     case 'friend': return rest ? { k: 'friend', cmd: { k: 'ask', name: rest.slice(0, 32) } } : { k: 'help' };
     case 'block': return rest ? { k: 'friend', cmd: { k: 'block', name: rest.slice(0, 32) } } : { k: 'help' };
+    case 'unblock': return rest ? { k: 'unblock', name: rest.slice(0, 32) } : { k: 'help' };
     case 'trade': return { k: 'trade', name: rest.slice(0, 32) };
     case 'reset': return { k: 'party', cmd: { k: 'reset' } };
     case 'dungeon': return { k: 'dungeon', id: rest };
@@ -76,4 +79,4 @@ export function slashOf(text: string): Slash | null {
     default: return { k: 'unknown', word };
   }
 }
-export const SLASH_HELP = 'To one: /w name text, /r text. Friends: /friend name, /block name. Things: /trade name. Party: /invite name, /p text, /accept, /decline, /leave, /reset';
+export const SLASH_HELP = 'To one: /w name text, /r text. Friends: /friend name, /block name, /unblock name. Things: /trade name. Party: /invite name, /p text, /accept, /decline, /leave, /reset';

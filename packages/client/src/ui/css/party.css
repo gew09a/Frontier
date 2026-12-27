@@ -2,6 +2,8 @@
 .party { position: absolute; left: 12px; top: 14px; width: 206px; display: flex; flex-direction: column; gap: 6px; }
 .party:has(+ *) { z-index: 1; }
 .guide:not([hidden]) ~ .party { top: 158px; }
+/* A window at the left lies over all of them but a sliver of the first: then they are gone, like the first-steps card. */
+.hud:has(:is(.win--talk, .win--shop, .win--trainer, .win--ways, .win--meet, .win--character, .win--bank, .win--spellbook):not([hidden])) .party { visibility: hidden; }
 .hud .pm { position: relative; width: 206px; height: 47px; text-align: left; border: 9px solid transparent; border-image: var(--frame-wood) 18 fill / 12px stretch; padding: 0 0 0 31px; }
 .pm__medal { position: absolute; left: -12px; top: 50%; width: 48px; height: 48px; translate: 0 -50%; background: var(--frame-medal-brass) center / 100% 100% no-repeat; }
 .pm__class { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; translate: -50% -50%; }
@@ -73,6 +75,11 @@
 /* Too far off for this map: a dot at the rim, and a point on it that says which way. Smaller by its size: `scale` would push it away from its place, which is set by `transform`. */
 .mini__mate.is-far { left: -4px; top: -4px; width: 8px; height: 8px; background: var(--mate, #4fb4ff); border: 0; }
 .mini__mate.is-far::after { content: ""; position: absolute; left: 0; top: -6px; width: 8px; height: 6px; background: #fff6da; clip-path: polygon(50% 0, 100% 100%, 0 100%); transform-origin: 4px 10px; rotate: var(--turn, 0deg); }
+
+/* Somebody else, whom only the one who runs the game is shown: another ring. */
+.mate--other { --mate: #d9a13a; z-index: 2; } .mini__mate.is-other { --mate: #d9a13a; }
+.map__go { position: absolute; right: 10px; bottom: 8px; z-index: 3; pointer-events: none; font: 700 12px/1.3 var(--sans); color: #fff6da; -webkit-text-stroke: 3.500px var(--ink); paint-order: stroke fill; }
+.map__go[hidden] { display: none; }
 
 /* ── Something written down ───────────────────────────────────────────────── */
 .win--page { left: 50%; top: 44%; translate: -50% -50%; width: 440px; }

@@ -1,4 +1,4 @@
-import { CONTINENT_BOUNDS, PLAYER_SPEED, REGIONS, REGION_IDS, contSites, regionAt, siteName, waterAt, waystoneSites, type RegionId, type Site } from '@frontier/shared';
+import { CONTINENT_BOUNDS, DOORSTEP_M, PLAYER_SPEED, dungeonDoors, REGIONS, REGION_IDS, contSites, regionAt, siteName, waterAt, waystoneSites, type RegionId, type Site } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { setOut } from '../sim/zone.ts';
@@ -23,7 +23,9 @@ function heartOf(region: RegionId): Place | null {
   return { name: REGIONS[region].name, ...at, yaw: 0 };
 }
 
-const placeOf = (s: Site): Place => ({ name: siteName(s), ...(waystoneSites().includes(s) ? beforeStone(s) : { x: s.x, z: s.z, yaw: s.yaw }) });
+/** Before a dungeon, not in its door: in there all is black. Where people come out, and looking at it. */
+const beforeDoor = (s: Site): Omit<Place, 'name'> | null => { const d = dungeonDoors().find((q) => q.x === s.x && q.z === s.z); return d ? { x: d.x + Math.sin(d.yaw) * DOORSTEP_M, z: d.z + Math.cos(d.yaw) * DOORSTEP_M, yaw: d.yaw + Math.PI } : null; };
+const placeOf = (s: Site): Place => ({ name: siteName(s), ...(waystoneSites().includes(s) ? beforeStone(s) : beforeDoor(s) ?? { x: s.x, z: s.z, yaw: s.yaw }) });
 const RANK: Readonly<Partial<Record<Site['kind'], number>>> = { capital: 0, town: 1, gate: 2, village: 3, harbour: 4, waystone: 5 };
 function placeIn(region: RegionId): Place | null {
   const best = contSites().filter((s) => s.region === region && RANK[s.kind] !== undefined).sort((a, b) => RANK[a.kind]! - RANK[b.kind]!)[0];

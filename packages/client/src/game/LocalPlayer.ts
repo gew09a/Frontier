@@ -104,7 +104,8 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
   const readInput = () => {
     const alive = state.me !== null && state.me.state !== 'dead';
     up = 0; fast = false;
-    if (!alive) { dir.x = dir.z = 0; return; }
+    // Whoever looks over somebody's shoulder walks nowhere meanwhile.
+    if (!alive || state.desk?.self.watching) { dir.x = dir.z = 0; return; }
     if (override) { dir.x = override.x; dir.z = override.z; up = override.up; fast = override.fast; return; }
     const { flying, diving, swimming } = prediction;
     if (!flying && !diving && !swimming) {

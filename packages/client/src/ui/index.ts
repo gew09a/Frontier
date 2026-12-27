@@ -121,6 +121,8 @@ import { createMeetWindow } from './windows/finds/meet.ts';
 import { createWaysWindow } from './windows/ways.ts';
 
 const NARROW_W = 1390;
+/** Under this height, a laptop's with the browser's own bars on it, what is only nice to have is smaller. */
+const LOW_H = 760;
 /** On a very weak machine whatever says where one is and what comes next is looked at a few times a second, one after the other. Never what a fight is read by. */
 let turn = 0;
 function calmly(p: Part): Part {
@@ -151,6 +153,7 @@ export const createHud: CreateModule = (g): GameModule => {
     root.style.zoom = String(size.scale);
     // Here the frame of my target reaches the corner: the buttons there move up.
     root.classList.toggle('is-narrow', size.w < NARROW_W);
+    root.classList.toggle('is-low', size.h < LOW_H);
   };
   resize();
   window.addEventListener('resize', resize);

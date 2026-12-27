@@ -1,5 +1,5 @@
 import { AFAR_BIG_M, AFAR_EVERY_TICKS, AFAR_M, AFAR_RARE_M, AFAR_SLACK_M, AFAR_SMALL_M, isUnder, trueDx } from '@frontier/shared';
-import type { Entity, PlayerEntity } from '../sim/entities.ts';
+import { isVeiled, type Entity, type PlayerEntity } from '../sim/entities.ts';
 import type { Zone } from '../sim/zone.ts';
 import { acrossFrom } from '../sim/combat/rules.ts';
 import { isThereFor } from '../world/vale/tales.ts';
@@ -67,18 +67,18 @@ const CROWD = 400;
 
 /**
  * What one client is told in this tick, or null: `keep` are those who have just left its snapshot. Not everybody hears in the same
- * tick, so that none of them has to do all the talking.
+ * tick, so that none of them has to do all the talking. `eye`: whose place he looks from, if it is not his own.
  */
-export function newsFromAfar(view: AfarView, near: ReadonlyMap<number, unknown>, zone: Zone, me: PlayerEntity, keep: string): string | null {
+export function newsFromAfar(view: AfarView, near: ReadonlyMap<number, unknown>, zone: Zone, me: PlayerEntity, keep: string, eye: PlayerEntity = me): string | null {
   const { tick } = zone, mine = (tick + me.id) % AFAR_EVERY_TICKS === 0;
   if (!mine || zone.dungeon) return keep ? `{"keep":[${keep.slice(1)}]}` : null;
-  const round = Math.floor((tick + me.id) / AFAR_EVERY_TICKS), rare2 = AFAR_RARE_M ** 2, { x: mx, z: mz } = me.move, reach = AFAR_BIG_M + AFAR_SLACK_M;
+  const round = Math.floor((tick + me.id) / AFAR_EVERY_TICKS), rare2 = AFAR_RARE_M ** 2, { x: mx, z: mz } = eye.move, reach = AFAR_BIG_M + AFAR_SLACK_M;
   let enter = '', at = '', rare = '', upd = '', leave = '', met = 0;
-  const out = outFrom(zone, me), many = zone.life && zone.entities.size > CROWD;
+  const out = outFrom(zone, eye), many = zone.life && zone.entities.size > CROWD;
   for (const off of many && out !== 0 ? [0, out] : [0]) for (const e of many ? zone.grid.query(mx + off, mz, reach, around) : zone.roster ??= [...zone.entities.values()]) {
-    if (near.has(e.id)) continue;
+    if (near.has(e.id) || isVeiled(e, me, zone.players)) continue;
     const known = view.get(e.id);
-    if (!inSightAfar(zone, me, e, !known)) continue;
+    if (!inSightAfar(zone, eye, e, !known)) continue;
     met++;
     if (!known) { view.set(e.id, { at: tick, seen: tick }); enter += `,${wholeOf(e)}`; continue; }
     known.seen = tick;
