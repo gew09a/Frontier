@@ -21,3 +21,9 @@ Should your Windows lack a part from Microsoft (the Visual C++ runtime) or not l
 With any other trouble the black window says why and writes a file `problem.txt` beside "Play Frontier". Please send that file along.
 
 Every build here is started once on a real Windows machine by GitHub (the "Windows" check beside the newest commit): it makes a character, walks into the world, stops, and starts again. It is also started by a plain user without administrator rights, and on a Windows without Visual C++.
+
+## The code
+
+This branch holds the finished game and no code. The code is in the branch [`source`](https://github.com/gew09a/Frontier/tree/source).
+
+Would you, or a Claude of yours, like to build something for it? Start with [`GUEST.md`](https://github.com/gew09a/Frontier/blob/source/GUEST.md): what there is to do, which files are yours, and how to hand it in.
