@@ -51,28 +51,31 @@ const againstWall = (g: DungeonGround, q: PropDef): boolean => { const yaw = q.y
 const WAYS = [[0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]] as const;
 
 export function* thingSteps(def: DungeonDef, g: DungeonGround, roofs: readonly Roof[], at: LightAt): Steps<Things> {
-  const shapes = new Map<string, THREE.BufferGeometry>(), list: { q: PropDef; piece: Piece; geo: THREE.BufferGeometry; key: string; m: THREE.Matrix4; room: string; h: number }[] = [];
+  const shapes = new Map<string, THREE.BufferGeometry>(), list: { q: PropDef; piece: Piece; geo: THREE.BufferGeometry; /** Its plain dress. */ far: THREE.BufferGeometry | null; key: string; m: THREE.Matrix4; room: string; h: number }[] = [];
   let verts = 0, index = 0;
   for (const [i, q] of def.props.entries()) {
     const piece = PIECES[q.kind];
     if (!piece) continue;
     const { where, y, room } = placeOf(def, g, roofs, q), v = (q.v ?? i) % (piece.variants ?? 1), key = `${q.kind}:${v}:${piece.bake ? where.tall : 0}:${def.rooms.find((r) => r.id === room)!.style}`;
     let geo = shapes.get(key);
-    if (!geo) { geo = loosened(propGeometry(piece.build(v, where))); geo.computeBoundingSphere(); geo.computeBoundingBox(); shapes.set(key, geo); yield (i / def.props.length) * 0.5; }
+    if (!geo) { geo = loosened(propGeometry(piece.build(v, where))); geo.computeBoundingSphere(); geo.computeBoundingBox(); shapes.set(key, geo); if (piece.plain) { const f = loosened(propGeometry(piece.plain(v, where))); f.computeBoundingSphere(); f.computeBoundingBox(); shapes.set(`${key}:plain`, f); } yield (i / def.props.length) * 0.5; }
+    const far = shapes.get(`${key}:plain`) ?? null;
     const s = q.s ?? 1, m = new THREE.Matrix4().compose(P.set(q.x, y, q.z), Q.setFromAxisAngle(up, q.yaw ?? 0), S.set(s, s, s));
-    if (piece.bake || !list.some((o) => o.key === key)) { verts += geo.getAttribute('position').count; index += geo.index!.count; }
-    list.push({ q, piece, geo, key, m, room, h: geo.boundingBox!.max.y * s });
+    if (piece.bake || !list.some((o) => o.key === key)) { verts += geo.getAttribute('position').count + (far?.getAttribute('position').count ?? 0); index += geo.index!.count + (far?.index!.count ?? 0); }
+    list.push({ q, piece, geo, far, key, m, room, h: geo.boundingBox!.max.y * s });
   }
   const mesh = new QuickBatch(list.length, verts, index, thingMaterial()), items: Item[] = [], shared = new Map<string, number>();
   mesh.name = 'things'; mesh.receiveShadow = true;
   let work = 0;
   for (const [i, o] of list.entries()) {
-    let gid: number;
-    if (o.piece.bake) { gid = mesh.addGeometry(paintLight(o.geo, at, o.m, o.room)); work += o.geo.getAttribute('position').count; } else {
+    let gid: number, plain = -1;
+    if (o.piece.bake) { gid = mesh.addGeometry(paintLight(o.geo, at, o.m, o.room)); if (o.far) plain = mesh.addGeometry(paintLight(o.far, at, o.m, o.room)); work += o.geo.getAttribute('position').count; } else {
       gid = shared.get(o.key) ?? mesh.addGeometry(o.geo); shared.set(o.key, gid); work += 60;
+      if (o.far) { const k = `${o.key}:plain`; plain = shared.get(k) ?? mesh.addGeometry(o.far); shared.set(k, plain); }
     }
     const id = mesh.addInstance(gid);
     mesh.setMatrixAt(id, o.m);
+    if (plain >= 0) mesh.setRange(id, gid, plain, o.piece.lod ?? 60, o.piece.hide ?? FAR);
     P.setFromMatrixPosition(o.m);
     if (o.piece.bake) C.setRGB(1, 1, 1); else {
       C.setRGB(0, 0, 0);

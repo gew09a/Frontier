@@ -81,5 +81,5 @@ export function createMere(land: Land, y: number, light: LightAt, mirror: number
     try { gl.setRenderTarget(target); gl.clear(); gl.render(scene, cam); } finally { gl.setRenderTarget(was); gl.shadowMap.autoUpdate = shadows; mesh.visible = true; busy = false; }
     u.uMirror.value = target.texture; u.uMirrored.value = 1;
   };
-  return { mesh, update(fog) { u.uFog.value.copy(fog); }, dispose() { geo.dispose(); mat.dispose(); target?.dispose(); } };
+  return { mesh, update(fog) { u.uFog.value.copy(fog).convertLinearToSRGB(); }, dispose() { geo.dispose(); mat.dispose(); target?.dispose(); } };
 }
