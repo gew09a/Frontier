@@ -163,7 +163,7 @@ describe('the Host', () => {
 
   it('a patrol is at most one level above the place it walks past, whoever has sent it', () => {
     const g = game(); let seen = 0;
-    for (const c of g.w.columns.filter((q) => q.kind === 'patrol' && !q.party && holdDef(q.to)!.kind === 'stronghold' && holdDef(q.to)!.level < 24)) {
+    for (const c of g.w.columns.filter((q) => q.kind === 'patrol' && !q.party && holdDef(q.to)!.kind === 'stronghold' && holdDef(q.to)!.level < 33)) {
       const way = holdDef(c.to)!; let at: { x: number; z: number; i: number } | null = null, s = 0;
       for (; s < c.way.length && !at; s += 12) { const q = { ...pointAt(c.way, s) }; if (regionAt(q.x, q.z) === way.region && (levelsNear(q.x, q.z)?.[1] ?? 99) + 1 < way.level - 2) at = q; }
       if (!at || seen > 2) continue;
