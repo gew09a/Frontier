@@ -1,4 +1,4 @@
-import { PEOPLE, PLACES, contSlope, depthAt, resolveCollisions, taleCoins, taleXp, waterAt, type Goods, type PersonId, type PlaceId } from '@frontier/shared';
+import { PLACES, contSlope, depthAt, resolveCollisions, siteById, taleCoins, taleXp, waterAt, type Goods, type PlaceId } from '@frontier/shared';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { calls, crewOf, extra, extrasOf, lift, next, says, stepTo, type Piece, type Run } from '../../vale/pieces.ts';
@@ -10,7 +10,6 @@ import { squareOf, wayFrom, type P } from './road.ts';
  */
 const has = (p: PlayerEntity, ...ids: readonly string[]): boolean => ids.some((id) => p.tales.done.includes(`tale:skerrow:${id}`));
 const heard = (p: PlayerEntity, ...ids: readonly string[]): boolean => has(p, ...ids) || ids.some((id) => p.tales.active.some((t) => t.id === `tale:skerrow:${id}`));
-const who = (id: string): P => { const { x, z } = PEOPLE[`skerrow:${id}` as PersonId]; return { x, z }; };
 const gap = (a: P, b: P): number => Math.hypot(a.x - b.x, a.z - b.z);
 const what = (run: Run, e: NpcEntity): string => run.part.get(e.id) ?? '';
 const once = <T>(make: () => T): (() => T) => { let v: T | undefined; return () => (v ??= make()); };
@@ -118,9 +117,13 @@ export const POSTBAG: Piece = {
 
 // ── Along the cliff to the Cape, on the Thursday: whoever has the lamp goes in front ──
 
-const MEN = 6, BEHIND_M = 2.1, SEES_M = 10.5, PACE = 4.4, WALK_M = 62;
-/** The last stretch before the old light. They have come over the Ling, and have been round this rock twice. */
-const path = once((): readonly P[] => { const a = who('crake'), b = who('loy'); return Array.from({ length: WALK_M / 2 + 1 }, (_, i) => wayFrom('skerrow', b, a, 95 + WALK_M - i * 2)); });
+const MEN = 6, BEHIND_M = 2.1, SEES_M = 10.5, PACE = 4.4, WALK_M = 84;
+/** The last stretch before the old light, on the side of the chapel. They have come over the Ling, and have been round this rock twice. */
+const path = once((): readonly P[] => {
+  const s = siteById('skerrow_ruin_1')!, line = [[73, 98], [65, 76], [18, 29]].map(([x, z]): P => ({ x: s.x + x!, z: s.z + z! })), out: P[] = [];
+  for (let m = 0; m <= WALK_M; m += 2) { let left = m; for (let i = 1; i < line.length; i++) { const a = line[i - 1]!, b = line[i]!, d = gap(a, b); if (left <= d || i === line.length - 1) { out.push({ x: a.x + ((b.x - a.x) * left) / d, z: a.z + ((b.z - a.z) * left) / d }); break; } left -= d; } }
+  return out;
+});
 const SAID = ['Is that sixteen paces? I make it sixteen.', 'Somebody\'s stood on my heel!', 'I can smell a light. You can, you know. It\'s the brass.', 'Eleven years I\'ve not been out this late.'] as const;
 
 export const NOBODY: Piece = {

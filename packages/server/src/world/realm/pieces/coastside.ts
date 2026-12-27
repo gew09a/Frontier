@@ -1,4 +1,4 @@
-import { PEOPLE, PLACES, siteById, type PersonId, type PlaceId } from '@frontier/shared';
+import { siteById } from '@frontier/shared';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { Piece } from '../../vale/pieces.ts';
 import { passing } from './passing.ts';
@@ -16,13 +16,10 @@ const here = (p: PlayerEntity): boolean => p.level >= 15 && p.level <= 25;
 const before = (p: PlayerEntity): boolean => here(p) && !after(p, 'lit');
 const told = passing(here, 22);
 
-const place = (id: string): P => { const { x, z } = PLACES[`skerrow:${id}` as PlaceId]; return { x, z }; };
-const who = (id: string): P => { const { x, z } = PEOPLE[`skerrow:${id}` as PersonId]; return { x, z }; };
 const site = (id: string): P => { const { x, z } = siteById(id)!; return { x, z }; };
-/** So many metres along the way people take from the one to the other. */
-const on = (from: P, to: P, metres: number) => (): P => wayFrom('skerrow', from, to, metres);
 const lazy = (make: () => P): (() => P) => { let p: P | undefined; return () => (p ??= make()); };
-const spot = (from: () => P, to: () => P, metres: number): (() => P) => lazy(() => on(from(), to(), metres)());
+/** On the track people really walk, said from the nearest thing of the land: when that moves, he moves along. */
+const beside = (id: string, dx: number, dz: number): (() => P) => lazy(() => { const s = site(id); return { x: s.x + dx, z: s.z + dz }; });
 
 // ── In by the road from the south ───────────────────────────────────────────────
 
@@ -35,7 +32,7 @@ const CARDS = told({
   stands: 'She is holding two of them side by side',
   stays: [['The willow. Yes. That\'s what I thought. It\'s kinder.', 3200], ['It\'s eleven names, and one of them\'s got two t\'s. I do like to get it right.', 3800], ['No, they\'ve not died! It\'s for Thursday.', 3000], ['That\'s for your trouble. Mind the edge, it comes off on you.', 3000]],
   end: { good: 'There is a black smudge on your thumb.', bad: 'One of the cards has blown after you. "Sadly missed." There is a line left free.' }, share: 0.3, coins: 30,
-}, spot(() => site('waystone_8'), () => who('quince'), 230));
+}, lazy(() => wayFrom('skerrow', site('waystone_8'), squareOf('skerrow', 'haven'), 230)));
 
 // ── From the Hard round by the bridges ──────────────────────────────────────────
 
@@ -48,7 +45,7 @@ const WEEP = told({
   stands: 'She is trying it again',
   stays: [['Hoo. Hoo-hoo.', 2600], ['No. It sounds like an owl. I\'ve never lost anybody, that\'s the trouble.', 3600], ['I saw one of them wave, off that ship. He\'d got a red scarf.', 3400], ['Oh.', 2000], ['Oh, that\'s it, isn\'t it? That\'s the one.', 3400]],
   end: { good: 'She has got it right. She would sooner not have.', bad: 'She is going to ask for it in writing.' }, share: 0.3, coins: 12, goods: { bread: 2 },
-}, spot(() => squareOf('skerrow', 'hard'), () => who('lyle'), 330));
+}, beside('waystone_46', 85, 72));
 
 // ── From the bridges up to the chapel ───────────────────────────────────────────
 
@@ -61,7 +58,7 @@ const BLANKET = told({
   stands: 'He is looking for something to do with his hands',
   stays: [['I go out by myself now. Afterwards, when the others are counting.', 3600], ['It\'s a small boat. I can only ever take the one.', 3400], ['You have to choose, you see. Nobody tells you that about a small boat.', 3800], ['Take the blanket. I\'ve got the other thirteen.', 3000]],
   end: { good: 'It is a good blanket. It has never been used.', bad: 'He has gone back down. There is smoke from the kettle.' }, share: 0.3, coins: 18, goods: { stew: 1 },
-}, spot(() => who('lyle'), () => who('crake'), 215));
+}, beside('waystone_46', -197, -215));
 
 /** Eleven have come by cart, and somebody has to get them up the hill. */
 const COFFIN = told({
@@ -72,7 +69,7 @@ const COFFIN = told({
   stands: 'She is sitting down on it',
   stays: [['I\'m not supposed to sit on them. But who\'s to mind?', 3200], ['I got in one, once, for a dare. You can hear the sea in it. Like a shell.', 3800], ['They\'re all for tall men. How do they know that they\'re tall?', 3600], ['Well. This won\'t get anybody buried.', 2800]],
   end: { good: 'She has given you half of her cheese. It has sawdust on it.', bad: 'The sledge squeaks for a long way.' }, share: 0.3, coins: 8, goods: { stew: 1, bread: 1 },
-}, spot(() => who('lyle'), () => who('crake'), 640));
+}, beside('skerrow_ruin_3', -150, 256));
 
 // ── From the Cape west along the cliffs ─────────────────────────────────────────
 
@@ -85,18 +82,18 @@ const PLAGUE = told({
   stands: 'He would like to know how one spells it',
   stays: [['Does it want a second E? I had a bet on.', 3000], ['It was "Flooding" at first. But then it was a dry summer.', 3200], ['Eleven years I\'ve kept people off with that. You\'re the first who\'s walked past it with a basket.', 4200], ['Is it eggs? Tell them that I found you. No. Tell them you didn\'t see me.', 3600]],
   end: { good: 'You have not seen anybody, and he has given you something for it.', bad: 'The sign says "PLAGUEE".' }, share: 0.3, coins: 24, goods: { potion: 1 },
-}, spot(() => who('loy'), () => squareOf('skerrow', 'cold'), 300));
+}, beside('skerrow_ruin_3', -280, 158));
 
-/** Two more of them, on the moor. Under the boat it is dark, and they do not agree about the way. */
+/** Two more of them, on the way down to the water. Under the boat it is dark, and they do not agree about the way. */
 const LEGS = told({
-  id: 'legs', title: 'A Boat With Legs', body: 'folk_farmer', name: 'The Front of a Boat', with: { body: 'turned_boat', ahead: -1.05 }, comes: 'A rowing boat is coming across the heather, keel up. It has four legs',
+  id: 'legs', title: 'A Boat With Legs', body: 'folk_farmer', name: 'The Front of a Boat', with: { body: 'turned_boat', ahead: -1.05 }, comes: 'A rowing boat is coming down through the heather, keel up. It has four legs',
   meant: (p) => here(p) && did(p, 'smoke', 'oil', 'hawser'),
   opens: [['Is somebody there? We can\'t see anything but feet.', 3000], ['Are those sixteen-hole boots? He says that they\'re the giant\'s. They\'re not, are they?', 4000]],
   goes: 'They\'re going away! I told you that they weren\'t his!', left: 'The boat has turned round once, and is going on the wrong way.',
   stands: 'It has stopped. The back of it bumps into the front',
   stays: [['We got it out from under his nose. He was asleep, with his hand on it.', 3800], ['He\'d put a blanket over her. I felt bad about the blanket.', 3400], ['Which way\'s the sea? No, don\'t point, we can\'t see you point. Say it.', 3800], ['Left. He says he said left.', 2800]],
   end: { good: 'They have gone left. In a while there is a splash, and somebody cheers.', bad: 'Out on the Ling a boat is having an argument.' }, share: 0.3, coins: 16, goods: { swift: 1 },
-}, spot(() => who('loy'), () => squareOf('skerrow', 'cold'), 760));
+}, beside('waystone_47', 12, 68));
 
 // ── Between Wrackstead, the sands and home ──────────────────────────────────────
 
@@ -109,7 +106,7 @@ const BREEZE = told({
   stands: 'Something is going round your ankles',
   stays: [['Stand still! It likes people who stand still!', 2800], ['It\'s not a bad one. It\'s just never been anywhere.', 3000], ['There. No. There! Put your thumb on it!', 2800], ['It\'s warm. It thinks that you\'re somebody. Mr Vane says they do, at first.', 3800]],
   end: { good: 'It is in the bottle again. It has blown your cloak dry, out of gratitude.', bad: 'It goes with you as far as the next corner, and then it has seen a gull.' }, share: 0.3, coins: 6, goods: { swift: 1, bread: 1 },
-}, spot(() => who('merrin'), () => place('glass_sands'), 330));
+}, beside('stormglass_light', -165, -343));
 
 /** The Host has forty ships lying off, and somebody has to know which of them that is. */
 const LAMPS = told({
@@ -120,7 +117,7 @@ const LAMPS = told({
   stands: 'He is holding out the telescope to you',
   stays: [['There. By the rail. He\'s got a goat on a string, and he\'s showing it the coast.', 3800], ['I\'ve sent in a report. It came back. "Not our Thursday."', 3400], ['I\'ve been in this army for six years. I know when nobody\'s telling me.', 3400], ['I haven\'t seen you either. Go on.', 2600]],
   end: { good: 'He looks after you for some time. Then he turns the telescope back to the ship.', bad: 'Twenty paces on he is asking a goat.' }, share: 0.3, coins: 40,
-}, spot(() => who('merrin'), () => who('isa'), 330));
+}, beside('waystone_9', -47, -23));
 
 // ── Up to the Cape on the Thursday, and home again ──────────────────────────────
 
@@ -133,7 +130,7 @@ const PICNIC = told({
   stands: 'She has put the chair down for you, and stays standing herself',
   stays: [['You sit. You look as if you were going to do something.', 3200], ['We never do, you know. We say, "Oh, look." And somebody\'s got a flask.', 3800], ['My sister said to me, last time: "What if one of us shouted?"', 3600], ['And we all looked at our shoes. Is somebody going to shout? I should like to be there.', 4200]],
   end: { good: 'She is walking faster than she was, and has left the chair where it is.', bad: 'She has a good place, and somebody is passing round the biscuits.' }, share: 0.3, coins: 10, goods: { stew: 2 },
-}, spot(() => who('isa'), () => who('loy'), 520));
+}, beside('skerrow_ruin_3', 3, 329));
 
 /** After it, on the way down: nobody on this coast has ever seen one come in. */
 const BOOT = told({
@@ -144,7 +141,7 @@ const BOOT = told({
   stands: 'She has to hold on to you',
   stays: [['He used to say, "That\'s her," and turn over and go to sleep. Every night. For nine years.', 4000], ['And I\'d be lying there, thinking: that great lamp, in people\'s bedrooms.', 3600], ['It\'s in all the bedrooms! They\'ve all got their lamps lit, all down the hill! Nobody\'s in bed!', 4200], ['I\'m going to go and stand on that quay in my nightgown.', 3200]],
   end: { good: 'All down the hill there are lamps in the windows, and they are going out into the street.', bad: 'All down the hill there are lamps in the windows.' }, share: 0.3, coins: 20, goods: { stew: 1 },
-}, spot(() => who('loy'), () => who('isa'), 420));
+}, beside('skerrow_ruin_3', -127, 50));
 
 /** It is Thursday night, he has it on a list, and there is nothing for him to do. */
 const DAWN = told({
@@ -155,6 +152,6 @@ const DAWN = told({
   stands: 'He is taking his gloves off, one finger at a time',
   stays: [['None? None at all?', 2800], ['Twenty years I\'ve carried for the Box, and I never asked why it was so light.', 3800], ['I thought that I was getting stronger.', 2800], ['Lads! We\'re for the Hard! There\'s luggage!', 3000]],
   end: { good: 'They are running. One of them has thrown his gloves into the ditch.', bad: 'One of them says that they could go and look. Just look.' }, share: 0.3, coins: 16, goods: { potion: 1 },
-}, spot(() => who('loy'), () => who('isa'), 980));
+}, beside('waystone_46', 172, -157));
 
 export const COASTSIDE: readonly Piece[] = [CARDS, WEEP, BLANKET, COFFIN, PLAGUE, LEGS, BREEZE, LAMPS, PICNIC, BOOT, DAWN];
