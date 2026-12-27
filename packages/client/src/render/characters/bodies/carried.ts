@@ -79,4 +79,21 @@ const bundle: CharacterDefinition = {
     b.part('root', xf(slab(0.24, 0.05, 0.13), { p: [0, 0.1, 0.72] }), linen);
   },
 };
-export const CARRIED: Readonly<Record<string, CharacterDefinition>> = { carried_chair: chair, carried_door: door, rolled_barrel: barrel, creeping_bough: bough, hand_cart: cart, carried_bundle: bundle };
+/** Eight panels, and one of them is from another umbrella. It is held at arm's length, over whoever is not there. */
+const umbrella: CharacterDefinition = {
+  ...still(), height: 2.4, radius: 0.3,
+  build(b) {
+    b.part('root', join(loft([{ y: 1.86, r: 0.98 }, { y: 2.02, r: 0.8 }, { y: 2.18, r: 0.46 }, { y: 2.26, r: 0.05 }], { n: 8, capBot: false }), loft([{ y: 2.2, r: 0.04 }, { y: 2.13, r: 0.44 }, { y: 1.98, r: 0.77 }, { y: 1.85, r: 0.96 }], { n: 8, capTop: false })), { c: (f) => (Math.floor(((Math.atan2(f.z, f.x) + Math.PI) / (Math.PI * 2)) * 8) === 2 ? '#8f6a3a' : '#3f5a52'), v: 0.06, top: 0.12, surf: 'cloth' });
+    b.part('root', join(xf(slab(0.018, 0.74, 0.018), { p: [0, 1.56, 0] }), xf(slab(0.012, 0.05, 0.012), { p: [0, 2.3, 0] }), xf(slab(0.016, 0.016, 0.05), { p: [0, 0.82, 0.04] })), dark);
+  },
+};
+/** Two hundred years of one floor have gone into it. The bristles are somebody's second set. */
+const broom: CharacterDefinition = {
+  ...still(), height: 2.6, radius: 0.5,
+  build(b) {
+    b.part('root', xf(slab(0.045, 1.35, 0.045), { p: [0, 1.36, -0.5], r: [0.42, 0, 0] }), dark);
+    b.part('root', xf(slab(0.8, 0.09, 0.13), { p: [0, 0.3, 0.06] }), wood);
+    b.part('root', join(...Array.from({ length: 9 }, (_, i) => xf(slab(0.085, 0.15, 0.11), { p: [-0.7 + i * 0.175, 0.13, 0.08 + (i % 2) * 0.02], r: [0.18, 0, (i % 3 - 1) * 0.05] }))), { c: '#7d8a4c', v: 0.16, top: 0.1 });
+  },
+};
+export const CARRIED: Readonly<Record<string, CharacterDefinition>> = { carried_chair: chair, carried_door: door, rolled_barrel: barrel, creeping_bough: bough, hand_cart: cart, carried_bundle: bundle, umbrella, stone_broom: broom };
