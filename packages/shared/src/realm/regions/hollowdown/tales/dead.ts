@@ -41,7 +41,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     text: 'There\'s a bargeman sat at the bend, with nothing to sit on. Enoch Trow. If anybody knows what weighs what, he does.\n\nShow him the stick. Tell him, thin people, four men to a coffin. See what he says.',
     calls: 'Don\'t ask him about the lamps! He\'ll tell you about the lamps!',
     wait: 'West, until you see masts. He\'s the one who isn\'t looking at them.',
-    done: 'Eleven, on the one bend. You cut it. I\'ve not got the hand, since.\n\nThin people, and four men. I\'ll tell you what weighs like that. I\'d forty hundredweight of it aboard, and nobody would tell me what it was for.',
+    done: 'Eleven barges, on the one bend. You cut it. I\'ve not had the hand, since.\n\nThin people, and four men. I\'ll tell you what weighs like that. I\'d forty hundredweight of it aboard, and nobody would tell me what it was for.',
     goals: [see('Ask Enoch Trow what is so heavy')],
   },
   paid_in_full: {
@@ -62,10 +62,10 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
   },
   high_mark: {
     page: 8, level: 14, name: 'Hovera: The Old Bed', giver: 'philippa', ender: 'withy', after: ['lethera', 'forty_hundredweight'], minLevel: 12,
-    text: 'A flood goes down again. The Wend got up out of its bed, and lay down further west, with one arm in at our door.\n\nThere are stakes down the old bed, with the high water cut in them. Read me six.',
+    text: 'A flood goes down again. The Wend got up out of its bed, and lay down further west, with one arm in at the abbey door.\n\nThere are stakes down the old bed, with the high water cut in them. Read me six.',
     calls: 'Then find Nan Withy! She traps eels there! She heard it go!',
     wait: 'It\'s dry. You\'ll keep expecting it not to be.',
-    done: 'Up a finger every year that they were putting people in with lead on. Sixty fingers. It wasn\'t rain. It was filling up.\n\nThen comes a year with no mark. That\'s when it went to give them back.',
+    done: 'Up a finger every year, for as long as the abbey put people in with lead on. Sixty fingers. It wasn\'t rain. It was filling up.\n\nThen comes a year with no mark. That\'s when it went to give them back.',
     cheers: 'One notch for sixty! I\'ve cut it wide, so that they\'ve room!',
     goals: [use('mooring_stake', 6, 'High marks read', 'old_bed'), { t: 'talk', label: 'Find Nan Withy' }], pay: { gear: ['feet', 'legs'] },
   },
@@ -79,7 +79,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
   },
   third_step: {
     page: 9, level: 14, name: 'Dovera: The Third Step', giver: 'martin', after: ['high_mark'],
-    text: 'The water was at the third step, and everybody went in to sing. And I went out to see to the goat. There never was a goat.\n\nI\'d like to look at the door. If you\'d walk in front, I think I could.',
+    text: 'That night the water was at the third step, and my brothers went in to sing. I went out to see to the goat. There never was a goat.\n\nI\'d like to look at the door. If you walked in front, I think I could.',
     calls: 'If I stop, don\'t say anything. Only don\'t stop as well.',
     wait: 'If I stop, don\'t say anything. Only don\'t stop as well.',
     done: 'The low part, and then a rest. That\'s my rest. That\'s where I come in.\n\nCut it for one. There\'s only ever been the one missing. Two years, every night, they\'ve left the time for him. I thought they\'d be angry.',
@@ -103,10 +103,10 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
   },
   forty_one: {
     page: 10, level: 14, name: 'Dek: Forty-One', giver: 'martin', ender: 'philippa', after: ['third_step'],
-    text: 'At dusk it rings, once for each. Forty-one. That\'s how many of us were in the house.\n\nGet the beads off six who walk there. Then go to the abbey door, and tell the Sister who he\'s ringing for. I\'d only stand there.',
+    text: 'At dusk the abbey rings, once for each. Forty-one. That\'s how many of us there were.\n\nGet the beads off six who walk there. Then look who\'s ringing, at the abbey door, and tell the Sister. I\'d only stand there.',
     calls: 'Bone beads, forty-one to a string! We were very literal!',
     wait: 'Bone beads, forty-one to a string. We were very literal.',
-    done: 'Every night he rings them up, and they get up, and they go in to sing.\n\nForty-one. Not forty-two. He hasn\'t counted himself. He\'d never have thought of it.',
+    done: 'Every night the Abbot rings them up, and they get up, and they go in to sing.\n\nForty-one. Not forty-two. He hasn\'t counted himself. He\'d never have thought of it.',
     cheers: 'That\'s dek! I\'ve cut it myself, and my hand didn\'t shake!',
     goals: [[collect(['lay_brother', 'sister_of_the_hook'], 6, 'Strings of beads', 'abbey_water', 0.55)], [explore('abbey_water', 'The abbey door', { r: 34 })]], pay: { gear: ['chest', 'legs', 'head'] }, weight: 1.2,
   },

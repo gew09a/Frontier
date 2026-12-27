@@ -5,10 +5,10 @@ import type { TaleDraft } from '../../../draft.ts';
 export const FOLDS: Readonly<Record<string, TaleDraft>> = {
   to_the_fold: {
     page: 1, level: 10, name: 'Yan: High Fold', giver: 'garrod', ender: 'noakes', minLevel: 8, weight: 0.4,
-    text: 'That stick is Toby\'s, the Bailiff\'s clerk. One notch for every door in the county, and how many are gone from there.\n\nHe\'d cut none of them when they fetched him. High Fold\'s first. Have you got a knife?',
+    text: 'That stick is Toby\'s, the Bailiff\'s clerk. One notch for every door in the county, and how many are gone from there.\n\nHe\'d cut none of them when the Host fetched him. High Fold\'s first. Have you got a knife?',
     calls: 'If he\'s talking to the fence, sit with him a bit!',
     wait: 'South, along the road, until it smells of sheep. And don\'t lean on it. It\'s hazel, it\'s only for counting.',
-    done: 'That\'s my hazel. I cut that for the boy myself.\n\nNine hundred. I can\'t say it, so I\'ll cut it. There. That\'s yan. You\'d think it would be a bigger one.',
+    done: 'That\'s my hazel. I cut that for the boy myself.\n\nNine hundred sheep. I can\'t say it, so I\'ll cut it. There. That\'s yan. You\'d think it would be a bigger one.',
     cheers: 'You always start with yan! It\'s only sheep!',
     goals: [see('Speak with Gaffer Noakes')],
   },
@@ -42,7 +42,7 @@ export const FOLDS: Readonly<Record<string, TaleDraft>> = {
     text: 'There\'s a scholar camped by the White Ewe. He asked who cut her, and my father told him the weather, and he wrote it down.\n\nHe\'s the next door there is, if you call that a door. Take him the stick.',
     calls: 'West, till you smell the sea! If he\'s talking to himself, that\'s nothing!',
     wait: 'If he offers you a biscuit, it\'s from Dawnhold, and it\'s from last year.',
-    done: 'A tally! Hazel, and this year\'s. What has gone from here? One.\n\nMy predecessor. He went to see who mows her, two years ago. Would you cut it small, and quite straight? He was a careful man.',
+    done: 'A tally! Hazel, and this year\'s. What has gone from here? One.\n\nMy predecessor. He went to see who mows the ewe, two years ago. Would you cut it small, and quite straight? He was a careful man.',
     cheers: 'Do sit down! Only not there, that is where the hill was yesterday!',
     goals: [see('Look in on Lucian Frye')],
   },
