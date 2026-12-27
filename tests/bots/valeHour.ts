@@ -623,7 +623,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       const plans: Plan[] = [], d = (to: Spot): number => Math.hypot(trueDx(p.move.x, to.x), to.z - p.move.z);
       for (const w of tales?.log ?? []) {
         const t = TALES[w.id]!, tried = hopeless.get(w.id) ?? 0;
-        if (w.status === 'ready') { const who = enderOf(t, classId), n = p.tales.done.length; if (tried < 3) plans.push({ d: d(person(who)?.move ?? PEOPLE[who]) * 0.75, at: PEOPLE[who], what: `to ${PEOPLE[who].name} with ${t.name}`, run: function* () { yield* call(who); if (p.tales.done.length === n) hopeless.set(w.id, tried + 1); } }); continue; }
+        if (w.status === 'ready') { const who = enderOf(t, classId), n = p.tales.done.length; if (tried < 3) plans.push({ d: d(person(who)?.move ?? PEOPLE[who]) * (t.page && t.region ? 0.4 : 0.75), at: PEOPLE[who], what: `to ${PEOPLE[who].name} with ${t.name}`, run: function* () { yield* call(who); if (p.tales.done.length === n) hopeless.set(w.id, tried + 1); } }); continue; }
         const i = nextOf(t, w); const lost = beaten.get(w.id); if (i < 0 || tried >= 2 || (lost && lost.n >= 2 && lost.level >= p.level && now() - lost.at < AGAIN_MS)) continue;
         // What is over one's head can wait, and somebody with a skull beside his name needs friends or two more levels.
         if (t.level > p.level + 1 || (t.hard && p.level < Math.min(10, t.level + 1))) continue;

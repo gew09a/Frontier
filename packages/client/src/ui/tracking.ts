@@ -123,7 +123,7 @@ export function createTracking(ui: Ui): Tracking {
     tasks = [...all.filter(here), ...(page ? [was && was.id === `next:${page.id}` ? was : pageTask(page)] : [])];
     elsewhere = zone === 'sandbox' ? [] : all.filter((x) => !here(x));
     // Whoever just took a task wants to be shown the way.
-    const who = state.me?.name ?? '', can = tasks.filter((x) => x.kind !== 'tale' || !isOverMyHead(x, level)), near = (): string | null => nextAfter((can.length > 0 ? can : tasks).map((x) => ({ id: x.id, ready: x.ready, goals: goalsOf(x), x })), state.me?.x ?? 0, state.me?.z ?? 0, (t) => farTo(t.x))?.id ?? null;
+    const who = state.me?.name ?? '', can = tasks.filter((x) => x.kind !== 'tale' || !isOverMyHead(x, level)), near = (): string | null => nextAfter((can.length > 0 ? can : tasks).map((x) => ({ id: x.id, ready: x.ready, leads: x.ready && x.kind === 'tale' && !x.asks && !!x.d.page && x.d.region !== null, goals: goalsOf(x), x })), state.me?.x ?? 0, state.me?.z ?? 0, (t) => farTo(t.x))?.id ?? null;
     // The next page can wait until what there is to do here has been done.
     const fresh = tasks.filter((x) => !known.has(x.id) && !(x.kind === 'tale' && x.asks)).at(-1), joined = who === pinsOf && performance.now() - since >= BASELINE_MS;
     // What comes in while one is still joining was in the log before: nobody has just been given it.
