@@ -60,9 +60,10 @@ export function hallOf(id: DungeonId, level: number) {
     /** Into the fight with one of them, who does nothing but what the test asks for. `still`: not even what his script has for him. */
     facing(boss: string, n = 1, still = true): Facing {
       const all = enter(n), p = all[0]!, l = life(p), e = bossOf(l, boss), r = l.bosses.get(boss)!;
-      for (const x of [e, twinOf(l, boss)]) if (x) x.def = { ...x.def, abilities: [], auto: { ...x.def.auto, range: 0 } };
+      for (const x of [e, twinOf(l, boss)]) if (x) x.def = { ...x.def, abilities: [], auto: { ...x.def.auto, range: -9 } };
       for (const q of all) { q.god = true; put(q, e.move.x + 2.5, e.move.z); }
-      strike(p, e, 0.001); run(200);
+      for (const q of all) strike(q, e, 0.001);
+      run(200);
       expect(r.state).toBe('fight');
       if (still) r.again = r.again.map(() => Infinity);
       all.forEach(whole);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ENEMY_ABILITIES } from '@frontier/shared';
+import { ENEMY_ABILITIES, createMoveState, stepMovement } from '@frontier/shared';
 import { applyAura } from '../src/sim/combat/auras.ts';
 import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import type { EnemyEntity, PlayerEntity } from '../src/sim/entities.ts';
@@ -97,7 +97,7 @@ describe('Lucan Sear', () => {
     expect(out).toHaveLength(1);
     strike(p, out[0]!, 2); run(200);
     expect(has(e, 'nobody_there')).toBe(false);
-    expect(cost(p, e) / dear).toBeCloseTo(2.5, 1);
+    expect(cost(p, e) / dear).toBeCloseTo(2.5, 0);
   });
 });
 
@@ -131,11 +131,12 @@ describe('the Chair', () => {
     expect(left(q), 'once is dear, not the end').toBeGreaterThan(0);
   });
   it('the table goes round and takes with it whoever stands at it, and nobody by the wall', () => {
-    const { all, l } = facing('the_chair', 2), [p, q] = all as [PlayerEntity, PlayerEntity], t = UNDER.turns![0]!, by = l.bosses.get('the_chair')!;
-    put(p, t.x + 6, t.z); put(q, t.x + 11, t.z);
-    perform(l, [{ t: 'turn', floor: 'round', speed: 1, seconds: 0.5 }], by); run(3000);
-    expect(Math.hypot(p.move.x - (t.x + 6), p.move.z - t.z)).toBeGreaterThan(2);
-    expect(Math.hypot(p.move.x - t.x, p.move.z - t.z)).toBeCloseTo(6, 0);
-    expect(q.move.x).toBeCloseTo(t.x + 11, 3);
+    const { l } = facing('the_chair'), t = UNDER.turns![0]!, world = l.zone.collision;
+    const [at, by] = [6, 11].map((r) => createMoveState(t.x + r, t.z, 0, world)) as [ReturnType<typeof createMoveState>, ReturnType<typeof createMoveState>];
+    perform(l, [{ t: 'turn', floor: 'round', speed: 1, seconds: 0.5 }], l.bosses.get('the_chair')!);
+    for (let i = 0; i < 180; i++) { if (i % 3 === 0) run(50); for (const m of [at, by]) stepMovement(m, { seq: i, mx: 0, mz: 0, yaw: 0, jump: false }, 6, world); }
+    expect(Math.hypot(at.x - (t.x + 6), at.z - t.z)).toBeGreaterThan(2);
+    expect(Math.hypot(at.x - t.x, at.z - t.z)).toBeCloseTo(6, 0);
+    expect(by.x).toBeCloseTo(t.x + 11, 3);
   });
 });

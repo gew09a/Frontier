@@ -12,7 +12,7 @@ import { part, type Prop } from '../prop.ts';
 const TAU = Math.PI * 2, MID = -10.6;
 const bark: Paint = { c: (f) => (f.g % 5 === 0 ? '#4b3f31' : f.g % 3 ? '#5c4c3a' : '#66553f'), v: 0.09, top: 0.16, fade: [-0.5, 5, 0.55], surf: 'bark' };
 const sawn: Paint = { c: (f) => (f.g % 4 === 0 ? '#a58350' : '#8f6f42'), v: 0.09, top: 0.12, surf: 'timber' };
-const resin: Paint = { c: (f) => (f.g % 2 ? '#e09a30' : '#ffbe52'), v: 0.1, top: 0.08, glow: 0.62, surf: 'none' };
+const resin: Paint = { c: (f) => (f.g % 2 ? '#b0601a' : '#d58a2e'), v: 0.16, top: 0.2, glow: 0.4, surf: 'none' };
 const DARK: Paint = { c: '#0a0704', v: 0, top: 0, surf: 'none' };
 
 export function heartFront(_v = 0, d: Detail = 0): Prop {

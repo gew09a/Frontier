@@ -46,8 +46,8 @@ export const SHAFT_ABILITIES: readonly EnemyAbilityDef[] = [
     effects: [{ t: 'damage', base: 13, coeff: 1.2, life: 0.36 }], fx: { cast: 'shout', tier: 'medium' }, ai: { minRange: 0, maxRange: 24, weight: 4 } },
   { ...base, id: 'e_tries_a_stoop', name: 'Tries a Stoop', school: 'physical', target: 'enemy', area: { k: 'aroundTarget', r: 2.8, maxTargets: 20 }, range: 16, castMs: 1500, cooldownMs: 6000,
     effects: [{ t: 'damage', base: 13, coeff: 1.2, life: 0.46 }], fx: { cast: 'slam', tier: 'medium' }, telegraph: { shape: { k: 'circle', r: 2.8 }, at: 'target' }, ai: { minRange: 0, maxRange: 15, weight: 4 } },
-  { ...base, id: 'e_all_elbows', name: 'All Elbows', school: 'physical', target: 'none', area: { k: 'frontCone', r: 5.4, angle: TAU * 0.36, maxTargets: 20 }, range: 5, castMs: 1200, cooldownMs: 6000,
-    effects: [{ t: 'damage', base: 12, coeff: 1.1, life: 0.44 }], fx: { cast: 'swing', tier: 'medium' }, telegraph: { shape: { k: 'cone', r: 5.4, angle: TAU * 0.36 }, at: 'self' }, ai: { minRange: 0, maxRange: 4.6, weight: 4 } },
+  { ...base, id: 'e_all_elbows', name: 'All Elbows', school: 'physical', target: 'none', area: { k: 'frontCone', r: 5.4, angle: TAU * 0.36, maxTargets: 20 }, range: 5, castMs: 1200, cooldownMs: 8500,
+    effects: [{ t: 'damage', base: 12, coeff: 1.1, life: 0.34 }], fx: { cast: 'swing', tier: 'medium' }, telegraph: { shape: { k: 'cone', r: 5.4, angle: TAU * 0.36 }, at: 'self' }, ai: { minRange: 0, maxRange: 4.6, weight: 4 } },
   // ── The Cageman, on the bank ──
   { ...base, id: 'e_loose_rope', name: 'Loose Rope', school: 'physical', target: 'none', area: { k: 'frontCone', r: 16, angle: 0.24, maxTargets: 20 }, range: 15, castMs: 1500, cooldownMs: 10_000,
     effects: [{ t: 'damage', base: 23, coeff: 1.8, life: 0.42 }], fx: { cast: 'swing', tier: 'large' }, telegraph: { shape: { k: 'line', len: 16, width: 2.8 }, at: 'self' }, ai: { minRange: 0, maxRange: 14, weight: 4 } },
