@@ -53,7 +53,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
   },
   heart: {
     level: 18, name: 'Lost With All Hands', giver: 'quince', minLevel: 17, hard: true, weight: 1.6,
-    text: 'Last month\'s was the Constant Heart. Lost with all hands, they\'ve got the graves to show for it. But I saw her on Tuesday, going along the Wrack Line, sideways.\n\nSomething\'s moved in. I should so like to know what they left in her.',
+    text: 'Last month\'s was the Constant Heart. Lost with all hands. But I saw her on Tuesday, going along the Wrack Line, sideways.\n\nSomething\'s moved in. I should so like to know what they left in her.',
     calls: 'It\'s the one with portholes! I\'m told that the others are only crabs!',
     wait: 'It\'s the one with portholes. I\'m told that the others are only crabs.',
     done: 'No bones. The bunks are made, and the blankets have been folded in four.\n\nA ship goes down at night, in a gale, and somebody squares off the blankets? Nobody ever made me fold a thing unless I was going ashore.',
@@ -61,7 +61,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
   },
   calendar: {
     level: 18, name: 'Subject to Weather', giver: 'quince', ender: 'lyle', after: ['heart'], minLevel: 17,
-    text: 'All of last year\'s twelve went down on the first Thursday in the month. It isn\'t the tides.\n\nThere\'s a crew over the bridge, the Black Pennant, with a timetable, in pieces. Get me five. There\'s a lady over there with a stool, and show them to her. She has a very legal sort of hat.',
+    text: 'Last year\'s twelve all went down on a first Thursday. It isn\'t the tides.\n\nThere\'s a crew over the bridge, the Black Pennant, with a timetable, in pieces. Get me five, and show them to the lady with the stool.',
     calls: 'Inside pockets! One can hear them singing from here! It\'s rather good!',
     wait: 'Inside pockets. On a still evening one can hear them singing from here. It\'s rather good.',
     done: '"Thursday, the Charlotte. Next month, the Merry Andrew, subject to weather." Yes, that\'s quite right. I have the fair copy.\n\nBut there\'s a column here for soup. "Soup, for fourteen." The owners never asked for soup. Who authorised soup?',

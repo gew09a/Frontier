@@ -32,7 +32,7 @@ export const SKERRY: Readonly<Record<string, TaleDraft>> = {
     text: 'This came in. Green bottle. It says, "Are you there?" If somebody asks, somebody ought to say.\n\nTry it on whoever\'s up the top of this coast. I don\'t need to be told who.',
     calls: 'He can have the bottle. The flower\'s mine.',
     wait: 'He can have the bottle if he wants it. The flower\'s mine.',
-    done: 'That\'s my brother\'s rain. He does it with the side of the nib. But I\'ve sent him four hundred letters. I gave them to Mr Lusk, for the post.\n\nEight years. He\'ll have found a reason for me, and been so kind about it. Has anybody got any paper?',
+    done: 'That\'s my brother\'s rain. He does it with the side of the nib. But I\'ve sent him four hundred letters. I gave them to Mr Lusk, for the post.\n\nEight years. He\'ll have found a reason for me. Has anybody got any paper?',
     goals: [see('Find whose rain it is')], pay: { gear: 'neck' },
   },
   yes: {

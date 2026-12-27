@@ -13,10 +13,10 @@ export const THURSDAY: Readonly<Record<string, TaleDraft>> = {
   },
   lusk: {
     level: 19, name: 'Never a Minute Late', giver: 'lyle', after: ['soup'], minLevel: 17, hard: true, weight: 1.6,
-    text: 'For a year their slates have only had the cargo on.\n\nThere\'s a mate on that beach called Lusk, who goes about with a watch. He has the contract. The original. I should like to look at one line of it, and I don\'t think that he\'ll want to lend it.',
+    text: 'For a year their slates have only had the cargo on.\n\nThere\'s a mate on that beach, Lusk, who goes about with a watch. He has the contract. I should like to look at one line of it. He won\'t want to lend it.',
     calls: 'He can\'t bear to be kept waiting! I\'d go at ten past!',
     wait: 'He\'ll be looking at his watch. It isn\'t rudeness. Well, it is.',
-    done: 'It says ten past, his watch. Oh, dear. I didn\'t mean it as a joke.\n\n"The crews to be taken off first, dry." And somebody has put a line through "first". And later on, in a different ink, through "dry".\n\nI signed underneath that.',
+    done: 'It says ten past, his watch. I didn\'t mean it as a joke.\n\n"The crews to be taken off first, dry." And somebody has put a line through "first". And later on, in a different ink, through "dry".\n\nI signed underneath that.',
     goals: [kill('mr_lusk', 1, 'Mr Lusk kept waiting', 'wreckers_beach')], pay: { gear: ['weapon', 'head'], rarity: 'rare' },
   },
   tar: {

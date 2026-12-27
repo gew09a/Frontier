@@ -29,7 +29,7 @@ export const CLIFFS: Readonly<Record<string, TaleDraft>> = {
   },
   nest_letters: {
     level: 20, name: 'The Lining', giver: 'owen', ender: 'nell', after: ['voices'], minLevel: 18,
-    text: 'I write to Nell. I don\'t send them, I\'m dead. I leave them on the sill. And then the wind gets in, and after the wind it\'s birds.\n\nThey line their nests with me, on the Needles. Get them out, six nests. And if you should be passing the Late Arrival. No. Yes. No.',
+    text: 'I write to Nell. I don\'t send them, I\'m dead. I leave them on the sill, and then it\'s birds.\n\nThey line their nests with me, on the Needles. Get them out. And if you should be passing the Late Arrival. No. Yes. No.',
     calls: 'If the lining bites you, that\'s the lodger!',
     wait: 'Go through the lining with your fingers. If it bites you, that\'s the lodger.',
     done: 'Give me that. That\'s years old, that is. "The roof leaks." Then he can mend it. Eleven years he\'s had! He, shut that door.\n\nYou can\'t read, can you? No. I didn\'t think you could. Sit down. You\'re having the pudding.',

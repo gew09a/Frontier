@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const LIGHTS: Readonly<Record<string, TaleDraft>> = {
   oil: {
     level: 20, name: 'Sixty Pairs of Hands', giver: 'walt', after: ['smoke'], minLevel: 18,
-    text: 'Ferris is lighting her? Then he\'ll want oil, and it\'s the Pennant that\'s got it. Tarpot, down the hill. Five kegs.\n\nWe\'ve not lifted a thing in eleven years that wasn\'t a spoon. You only have to get it as far as the door. We\'ll carry.',
+    text: 'Ferris is lighting her? Then he\'ll want oil, and it\'s the Pennant that\'s got it. Tarpot, down the hill. Five kegs.\n\nWe\'ve not lifted a thing in eleven years that wasn\'t a spoon. Get it as far as the door. We\'ll carry.',
     calls: 'Don\'t smoke down there! I\'m not joking! I had eyebrows!',
     wait: 'Don\'t smoke down there. I\'m not joking. I had eyebrows.',
     done: 'Four nights, if he\'s mean with it. He\'ll be mean with it.\n\nThey\'re fighting about who gets to carry. There\'s lads in there putting their good boots on, to go up a hill in the dark. You\'ve no idea what you\'ve done, have you?',
@@ -21,11 +21,11 @@ export const LIGHTS: Readonly<Record<string, TaleDraft>> = {
   },
   sky_glass: {
     level: 20, name: 'That\'s Only a Tuesday', giver: 'merrin', after: ['you_never_saw_me'], minLevel: 19,
-    text: 'Where it strikes the sands it leaves a finger of glass, and I can see the storm that made it. I\'m looking for one in particular.\n\nSeven, please. And break up six that walk.',
+    text: 'Where lightning strikes the sands it leaves a finger of glass, and I can see the storm that made it. I\'m looking for one in particular.\n\nFive, please. And break up six that walk.',
     calls: 'Snap them low down! One or two are still cross!',
     wait: 'Snap them low down. They\'re sharp, and one or two are still cross.',
     done: 'That\'s only a Tuesday. That\'s the one that had the henhouse. It isn\'t here. So it never struck.\n\nHe got it back into the glass, and he\'s been sitting on the lid ever since. That\'s why he can\'t come down to dinner.',
-    goals: [use('sky_glass', 7, 'Fingers of glass', 'glass_sands'), kill('fulgur', 6, 'Struck sand broken up', 'glass_sands')], pay: { gear: ['shoulders', 'legs'] },
+    goals: [use('sky_glass', 5, 'Fingers of glass', 'glass_sands'), kill('fulgur', 6, 'Struck sand broken up', 'glass_sands')], pay: { gear: ['shoulders', 'legs'] },
   },
   wedding_gale: {
     level: 21, name: 'Not on the List', giver: 'merrin', after: ['as_ordered'], hard: true, weight: 1.6,

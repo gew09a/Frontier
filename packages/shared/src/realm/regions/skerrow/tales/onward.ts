@@ -13,7 +13,7 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
   },
   yards_of_ribbon: {
     level: 18, name: 'Black Ribbon, No Charge', giver: 'petra', ender: 'crake', after: ['in_his_cupboard'], minLevel: 17, weight: 0.4,
-    text: 'Father Crake has my black ribbon for the wreaths, and I don\'t charge him. He\'s sent this roll back. He\'s no more need of it at present.\n\nI\'ve never known a chapel say that. Take it up again, and see if he meant it?',
+    text: 'Father Crake has my black ribbon for the wreaths, and I don\'t charge him. He\'s sent this roll back.\n\nI\'ve never known a chapel do that. Take it up again, and see if he meant it?',
     calls: 'You\'ll hear him first!',
     wait: 'North, on the cliff. You\'ll hear him first.',
     done: 'I MEANT IT. Forgive me, it\'s the wind. It\'s a very good ribbon.\n\nI have only found, lately, that when I tie it on I can\'t remember what I\'m to look so sorry for. One likes to know there\'s someone in the coffin.',
@@ -30,7 +30,7 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
   // Home with the one passenger of the Charlotte, or rather before him: he has to tell it on the way.
   a_verse: {
     level: 22, name: 'You Held the Door', giver: 'bersi', ender: 'highmarch:brannick', after: ['one_in'], minLevel: 20, weight: 0.4,
-    text: 'Sit! Are you sitting? Two hundred of them, and one in the door! A hundred and fifty. Well, there were some.\n\nThey\'ve got to hear that in Stanmoor, up in the Highmarch. It wants a verse! I\'d tell it myself, but I was below, with the goat. Go and ask for Brannick.',
+    text: 'Sit! Are you sitting? Two hundred of them, and one in the door! A hundred and fifty. Well, there were some.\n\nStanmoor has got to hear that. It wants a verse! I\'d tell it, but I was below, with the goat. Ask for Brannick.',
     calls: 'Don\'t say less than eighty! I\'ve a name up there!',
     wait: 'Bet Halyard, at the gate of the Haven, has a coach for Stanmoor. Brannick\'ll be by theirs, looking tall.',
     done: 'You\'re the one! Bersi wrote ahead. Two hundred! So it was eighty. So it was twenty. Was it twenty? That\'s still more than mine!\n\nHow did it go? No! Don\'t tell me how it went. Tell me how it GOES!',
