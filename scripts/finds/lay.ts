@@ -4,7 +4,7 @@
  * the country has too few of and that belongs on such ground. What was laid before stays where it is, with its number,
  * unless something has come too close; so the ids in people's saved games stay true. `--fresh` begins from nothing,
  * `--prune` takes away what has become superfluous since. `--keep`, for when the land has changed (scripts/settle.ts): whatever passes the
- * test stays exactly as it is (`--look a,b`: in these countries nobody else is even looked for), what does not goes to the nearest spot that suits it, and nothing is added while nine tenths have a reason (`--no-more`: nothing at all).
+ * test stays exactly as it is (`--look a,b`: in these countries nobody else is even looked for), what does not goes to the nearest spot that suits it, and nothing is added while nine tenths have a reason (`--no-more`: nothing beyond what the test wants).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { BOOKS, FIND_KINDS, FIND_KIND_IDS, HOLDS, LORE, NUMBERED, SHAPED, findsOf, REGION_IDS, SPOTS, biomeAt, contHeight, contRoadDistance, contSites, contSlope, edgeAt, groundFits as fits, heartOf, hashString, planOf, regionAt, sitsWell, unevenness, walkFrom, waterAt, wildLevelAt, type FindDef, type FindKind, type FindKindId, type RegionId, type Site, type SpotRow, type Want } from '@frontier/shared';
@@ -16,7 +16,7 @@ const args = process.argv.slice(2), fresh = args.includes('--fresh'), keep = arg
 /** Metres between two points that want a reason, between two spots that are tried, and how far a reason reaches. ASK is fine because the best spot is chosen by it: with 30 m the winners were those that caught many points, not much ground, and a country was three hundredths emptier than it said. */
 const ASK = 16, TRY = 17, REACH = 100;
 /** Enough of the country, and what a further find has to be worth, in points of ASK squared: half a hectare. */
-const ENOUGH = 0.912, STILL_ENOUGH = 0.906, WORTH = 5000 / (ASK * ASK);
+const ENOUGH = 0.912, STILL_ENOUGH = 0.906, /** Below this the test complains (finds.test.ts, on another grid). */ LEAST = 0.902, WORTH = 5000 / (ASK * ASK);
 /** What there may be more of than was meant, where a country is larger than its ideas. */
 const FILLERS: readonly FindKindId[] = ['herb', 'ore', 'fishing', 'fruit', 'view', 'hollow', 'wagon', 'den'];
 /** Metres between any two finds. */
@@ -108,7 +108,9 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   else for (const [k, n, x, z, yaw] of [...old.filter((r) => r[0] !== 'heart')].sort((a, b) => Number(wantedBy.has(`${b[0]}_${b[1]}`)) - Number(wantedBy.has(`${a[0]}_${a[1]}`)))) if (FIND_KINDS[k] && (k !== 'rope' || tied.has(n)) && !shut(x, z) && (k === 'rope' || far(x, z, 60)) && n <= (parts(k) ?? Infinity) && (k === 'raft' || (reach(x, z, 4) && regionAt(x, z) === region)) && sits(k, n, x, z, yaw)) put(k, x, z, n, yaw);
 
   prune();
-  if (!keep) lines();
+  // New land may have cut a large piece off: then it gets its line although nothing else is added.
+  const opened: ((x: number, z: number, within: number) => boolean)[] = [];
+  if (!keep || covered / points.length < LEAST) lines();
   // ── Where one could put something ──
   const spots: Spot[] = [], bins = new Map<number, Spot[]>();
   for (let x = -5080; x < 5090; x += TRY) for (let z = -5080; z < 5090; z += TRY) {
@@ -255,7 +257,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
       if (!best) { console.log(`  ${region}: no line to ${mine.length} points round ${p.x} ${p.z}`); continue; }
       const [ax, az, bx, bz] = best, a = num;
       put('rope', ax, az, a, turned(ax - bx, az - bz)); put('rope', bx, bz, a + 1, turned(bx - ax, bz - az));
-      tied.set(a, a + 1); tied.set(a + 1, a); feet.open(ax, az);
+      tied.set(a, a + 1); tied.set(a + 1, a); feet.open(ax, az); opened.push(pocket);
     }
   }
   const around = (x: number, z: number, r: number): Spot[] => { const out: Spot[] = []; for (let i = Math.floor((x - r) / G); i <= Math.floor((x + r) / G); i++) for (let k = Math.floor((z - r) / G); k <= Math.floor((z + r) / G); k++) for (const s of bins.get(key(i, k)) ?? []) if ((s.x - x) ** 2 + (s.z - z) ** 2 < r * r) out.push(s); return out; };
@@ -295,7 +297,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
 
   rehouse();
   /** Kept: only as many of a kind as there were, and no more laid out while enough of the country has a reason. */
-  const had = (k: FindKindId): number => old.reduce((n, r) => n + (r[0] === k ? 1 : 0), 0), enough = keep && (args.includes('--no-more') || covered / points.length >= STILL_ENOUGH);
+  const had = (k: FindKindId): number => old.reduce((n, r) => n + (r[0] === k ? 1 : 0), 0), enough = keep && covered / points.length >= (args.includes('--no-more') ? LEAST : STILL_ENOUGH);
   if (keep) target.set('raft', Math.min(target.get('raft')!, had('raft')));
   // Rafts lie in the water, so they are looked for by themselves.
   for (let i = 0, tries = [...spots].sort((a, b) => luck('raft', a.x, a.z) - luck('raft', b.x, b.z)); i < tries.length && count('raft') < target.get('raft')!; i++) {
@@ -305,6 +307,8 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   const wanted = (): FindKindId[] => FIND_KIND_IDS.filter((k) => k !== 'raft' && k !== 'rope' && count(k) < target.get(k)!);
   const stuck = new Set<Spot>();
   let before = -1;
+  // A basket to where nothing is, is no reason to get into it: ground that has just got its line gets what belongs there as well.
+  if (keep && opened.length) for (const s of spots.filter((q) => opened.some((o) => o(q.x, q.z, 4))).sort((a, b) => gainOf(b) - gainOf(a) || a.x - b.x || a.z - b.z)) { if (gainOf(s) < WORTH * 1.5 || !far(s.x, s.z, APART)) continue; for (const k of FILLERS) target.set(k, Math.max(target.get(k)!, count(k) + 1)); if (!place(wanted(), around(s.x, s.z, 46), gainOf(s))) place(FILLERS, around(s.x, s.z, 46), gainOf(s), 0.6); for (const k of FILLERS) target.set(k, Math.max(most(FIND_KINDS[k]), count(k))); }
   for (let guard = 0; !enough && guard < 1500 && covered / points.length < ENOUGH; guard++) {
     let best: Spot | null = null;
     for (const s of spots) if (!stuck.has(s) && (s.stamp === -1 || !best || s.gain > best.gain) && far(s.x, s.z, APART) && (!best || gainOf(s) > best.gain)) best = s;
