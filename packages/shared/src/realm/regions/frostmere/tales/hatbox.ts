@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The box nobody has signed for (hollowdown/tales/hatbox.ts), in a country without doors. Here one learns that a person was sent along with it. */
 export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   hatbox: {
-    level: 32, name: 'A Bit of Oak, If She Can Spare It', giver: 'thole', ender: 'tilda', minLevel: 30,
+    level: 32, name: 'A Bit of Oak, If She Can Spare It', giver: 'thole', ender: 'tilda', after: ['arrivals'], minLevel: 30,
     text: 'I\'ll tell you what I\'d do. I\'d have it weighed. Tilda Hundredweight, at Elkford, she can hold a thing and tell you what it is, and she\'s never been wrong but once, and he\'d put on weight for a bet.\n\nThe wolves have come down on the Neck, and they\'ve no respect for a parcel. And listen, when you get to this gate. If there\'s a splinter come off it, I\'d pay the post.',
     wait: 'Over the Neck, to Elkford. Ask for the Head Porter. Don\'t let her pick you up.',
     done: 'Give it here. No, don\'t tell me.\n\nEleven ounces and a half. That\'s cloth, a bit of cord, and a bit of brass. It\'s nothing. I\'ve carried a stove up a stair with a cat in it.\n\nBut you put it down as if it was two hundredweight, do you know that? That\'s not the box. That\'s the being late.',
