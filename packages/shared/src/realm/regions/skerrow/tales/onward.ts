@@ -43,4 +43,12 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
     done: 'The Skerrow widows! Four hundred, and never a late letter. So punctual, in their grief.\n\nWho are we beating? My dear, what a question. I\'m not in that department. I only pay for it.',
     goals: [see('Ask at the Countinghouse, Dawnhold')], pay: { goods: { potion: 2, stew: 1 } },
   },
+  one_chimney: {
+    level: 20, name: 'It Snowed on One Chimney', giver: 'ffion', ender: 'merrin', minLevel: 19, weight: 0.4,
+    text: 'There is weather, and there is what comes out of that lighthouse. Last night it snowed on one chimney.\n\nI\'ve been asked not to mention it. The Keeper\'s daughter lives at Wrackstead. She writes down the wind. Ask her what her father had open.',
+    calls: 'And you didn\'t hear it from me! Nobody ever does!',
+    wait: 'West along the shingle, at Wrackstead. She\'ll tell you the wind before she tells you her name.',
+    done: 'North-east, two. I wrote that down at six, look. There\'s no snow in a two.\n\nMy father lets his weather out small, and he says sorry after. Snow isn\'t small. That\'s somebody who\'s dropped something. Stay a bit, would you? I don\'t like it.',
+    goals: [see('Ask the Keeper\'s daughter')], pay: { goods: { potion: 2, stew: 1 } },
+  },
 };

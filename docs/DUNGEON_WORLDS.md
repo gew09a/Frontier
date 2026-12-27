@@ -31,6 +31,45 @@ A country's great dungeon goes to the upper end, a small one for somebody alone 
 9. **Outside inside.** Open sky, a cavern with weather of its own, a sea, a fall, a lake of fire: whatever the sentence of point 1 asks for.
 10. **The boss's room is the end of a road.** One sees it before one stands in it, it has a form of its own, and it does something in the fight.
 
+## Somebody made this
+
+The owner: "I want the world to feel like people actually cared enough to make this." There are designers who spend years on one dungeon before anybody plays it, and a player feels it within a minute. So every dungeon has **one maker who owns it** from the first sentence to the last candle, who can answer every "why is that there", and who throws away what is only good enough. A dungeon is finished when he has nothing left to ask of it and the keeper of the game has nothing left to say against it, not when the list is ticked off.
+
+**The story, told by the place.** Before any plan: what happened here, who wanted what, who paid for it, what is still going on, and what is different after one has been here. Then a table: *what one sees*, *where*, *what one understands from it*, in the order in which one walks. The rule for it: somebody who reads no text at all, no quest and no book, comes out and can tell a friend what happened. Every great thing, every stretch of enemies and every boss stands in that table; what does not, goes. The place asks a question in the first minute and answers it in the last room, and the answer has been in sight all along. When a boss falls, something in the world changes that one can see from afar.
+
+**More than one way.**
+- At least two real forks, where both ways lead on and are different to play: over and under, seen and unseen, short and dangerous or long and calm. Not a loop of ten metres round a pillar. A party argues about it, and the second visit goes another way.
+- **What can be left out.** Of the bosses, those who are not the story's hinge can be gone round, by people who know how. Leaving one out has a price one can name (what he would have dropped, the short way he guards, what he does to the last fight) and a reward (time). Of the packs, a third at least.
+- **A deadly line and a safe one.** For every stretch the maker draws the packs with how far they see, who calls whom, where the patrol is after how many seconds, and two lines through it: the careful one, which a party that waits, looks and pulls round the corner walks without a wipe; and the greedy one, straight through, on which a good party saves minutes and a careless one dies. Both are played by the bots. The ground helps to read it: cover, height, noise, light and dark, a ledge to drop from.
+- **A rhythm of its own.** One thing that goes on in the whole dungeon and that one learns to use (a bell at which everybody turns, a tide, a lamp that goes round, a shift that changes). It decides when to go and when to wait.
+
+**Secrets,** at least six, at three depths. None is marked on the map, none is announced, and the place always gives a fair hint.
+1. Two or three for whoever looks (a wall that sounds hollow, a ledge one can jump to, a window that is lit in an empty house).
+2. Two or three for whoever thinks: what one saw in one district is of use in another.
+3. One that a whole server talks about for weeks: several steps, over the length of the dungeon, with something at the end that nobody would believe: a way to end it differently, somebody who can be saved, a room nobody knew was there. The maker writes it into the notes for the keeper only, never into the patch notes.
+
+**Small things by hand.** In every space of the size of a house one thing is there only once and says something about somebody: a made bed among forty-one, a tally with the last day missing. No scatter of barrels.
+
+## Three gates
+
+Nobody passes one by himself; the keeper of the game sends back what is not good enough, as often as it takes, and says why.
+1. **The page:** story table, forks, what can be left out, both lines through every stretch, the secrets, the plan, the views. Read as if by somebody who has played such dungeons for twenty years: where is he bored, where does he turn a corner and stop?
+2. **The rough shape**, walked through as a player. It has to impress in grey. If it does not, no light will save it. The owner sees it.
+3. **The finished thing**, played whole, both lines, every secret, every fork, with one, three and five, and at the Potato setting; looked at next to the picture painted on the first day.
+
+## Where it lies: most of them under the sky
+
+The owner: "I don't want ALL the dungeons to be down/underground. There can be a section of the world that is inaccessible that roughly matches the size of the dungeon, for example. But it needs to be naturally inaccessible in a way that doesn't feel cheap."
+
+- **At most every third one lies under the ground,** and never two in a row by level. The others are islands, valleys, walled towns, cliffs, crowns, craters, coves, ruins on a height: open to weather, daylight, evening, stars.
+- **It is there.** An open dungeon is a piece of the continent, as large outside as inside. From the roads around one sees it: its towers, its smoke, its own weather, birds over it, a light at night. From inside one sees the country one came from, with the same mountains in the same places, and the town with its lamps where it lies. That is what makes it a place, and it is worth more than any gate.
+- **What keeps people out is what the place is.** The sea round it, with surf on rocks on every side but one. Walls of rock that this country has anyway, and that nobody climbs anywhere. A gorge whose bridge fell in the story. A bog in which people sink, seen to do so. The walls of a town that were built to keep people out. A wood that has grown shut over a road that still stands on the maps. The test: take the dungeon away; would the land still look like this? If not, it is a fence.
+- **Never:** an invisible wall. A rim of the same height all round. A lonely gate in an open field that one could walk round. A sentence that says one may not go there. A mountain put down only to hide something.
+- **One way in, and it has a reason,** told by the country before the dungeon says a word: the one boat that goes over, the stair the masons left, the ferryman who will not wait, the breach the siege made. One comes in where a person would.
+- **From the air** (from the day somebody can fly): one sees the same place from above and may fly there. Coming down into it is a way in: whoever crosses its rim is in his party's copy of it, at the door. It is never empty, never flat, never a hole in the map.
+- **Its edge from inside** follows the same rules. One can look over it, not walk off it, and one sees why.
+- Those under the ground open at least once: to a sky, to daylight, or to something that takes its place.
+
 ## What it must not be
 
 - A room that is a rectangle with a door in the middle of a wall. A corridor between two of them. A ring of anything round a middle.
@@ -52,8 +91,8 @@ The bosses, their fights, their names, words, loot, quests and levels. The floor
 
 ## How it is made
 
-1. **The sentence, the plan, the first picture.** One page: districts, the way, the views (from where to where, how far), the great thing in each district, where the bosses sit. Nobody builds before it has been read.
-2. **The rough shape** in the real client at real size, grey if need be, with somebody running through it. Six pictures from the height of a player: the reveal, each district, the last seat seen from afar. The keeper of the game looks at them, and for the first dungeons the owner.
+1. **The story, the sentence, the plan, the first picture** (gate one). Districts, the ways, the views (from where to where, how far), the great thing in each district, where the bosses sit, both lines, the secrets. Nobody builds before it has been read.
+2. **The rough shape** (gate two) in the real client at real size, grey if need be, with somebody running through it. Six pictures from the height of a player: the reveal, each district, the last seat seen from afar. The keeper of the game looks at them, and for the first dungeons the owner.
 3. **The dress:** ground, walls, the great things, light, air, sound, life.
 4. **The people:** packs, patrols, bosses in their new places.
-5. **Measured and played**, then offered, with a sheet of pictures, one for each district, before and now.
+5. **Measured and played** (gate three), then offered, with a sheet of pictures, one for each district, before and now.

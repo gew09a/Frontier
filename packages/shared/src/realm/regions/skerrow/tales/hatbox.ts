@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The box nobody has signed for (hollowdown/tales/hatbox.ts), on a coast where a good many people are officially lost. */
 export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   hatbox: {
-    level: 18, name: 'One Hat, Dutiable', giver: 'quince', ender: 'isa', minLevel: 16,
+    level: 18, name: 'One Hat, Dutiable', giver: 'quince', ender: 'isa', after: ['twelve'], minLevel: 16,
     text: 'I must ask what\'s in it, and you must say you don\'t know. Thank you. "One hat, dutiable."\n\nThe Pennant\'s men have heard of a box nobody dares open. Discourage them. Then ask Isa Rowan, she counts what goes past.',
     calls: 'I\'ll need it in triplicate! I\'ve no paper!',
     wait: 'Wreckers\' Beach first. Mrs Rowan is down at the Hard, looking at the sea.',
