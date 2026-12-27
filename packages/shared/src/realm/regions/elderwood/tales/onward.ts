@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const ONWARD: Readonly<Record<string, TaleDraft>> = {
   bacon_door: {
     level: 15, name: 'Something Leaned on the Door', giver: 'agnes', ender: 'hollis', minLevel: 14, weight: 0.4,
-    text: 'Hollis, out in the Deep Fern, knows every beast in the wood. He\'ll tell you so. He came in for bandage on Monday. A hare, he said.\n\nI\'ve sewn that man up for thirty rings. Take him this, and look at his door.',
+    text: 'Hollis, out in the Deep Fern, knows every beast in the wood. He\'ll tell you so. He came in for bandage on Monday. A hare, he said.\n\nI\'ve sewn that man up for thirty rings. Take him some more, and look at his door.',
     calls: 'Look at the door!',
     wait: 'In the fern. Go by the road for as long as there is one.',
     done: 'Agnes worries. This is for a graze. I\'d have said it was hardly a bite at all, if I hadn\'t been there.\n\nMind the door. It opens the other way now. It\'s opened every way there is, since Sunday.',

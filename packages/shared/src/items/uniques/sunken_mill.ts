@@ -3,7 +3,7 @@ import { suit, unique } from './make.ts';
 /** The Sunken Mill, levels 15 to 17. A suit for each armour class, and what nobody came to ask for. */
 export const MILL_SUITS = [
   suit({
-    id: 'mill_shift', name: 'Dustcoat of the Last Shift', armor: 'cloth', ilvl: 18, rarity: 'rare', profile: 'lantern', look: 'vestment/bone', text: 'White when he put it on in the morning, and white when they found it. In between it was a man.',
+    id: 'mill_shift', name: 'Dustcoat of the Last Shift', armor: 'cloth', ilvl: 18, rarity: 'rare', profile: 'lantern', look: 'vestment/bone', text: 'White when he put it on in the morning, and white when they found it. In between, there was a man in it.',
     pieces: { head: 'Last Shift Cowl', shoulders: ['Sifter\'s Mantle', 'epic'], chest: ['Sifter\'s Dustcoat', 'epic'], hands: 'Last Shift Gloves', waist: 'Last Shift Apron-String', legs: 'Last Shift Leggings', feet: 'Last Shift Clogs' },
   }),
   suit({
@@ -28,7 +28,7 @@ export const MILL_UNIQUES = [
   unique('hoist_ride', 'A Ride on the Hoist', 'ring', 'rare', 17, 'westwind', 'A brass token, one ride, children only. It has been round and round.'),
   unique('sackcloth_cloak', 'Sackcloth, Doubled', 'cloak', 'rare', 17, 'quarry', 'If you hold it to the light you can read whose it was.', 'mantled/bone'),
   unique('flour_lung', 'Ninety Years of Dust', 'ember', 'rare', 17, 'kiln', 'Keep it in a closed hand, and never near a lamp.'),
-  unique('dust_lamp', 'The Lamp Past the Sign', 'staff', 'rare', 18, 'kiln', 'It says no lamps past here. Somebody could not see the sign.'),
+  unique('dust_lamp', 'The Lamp Past the Sign', 'staff', 'rare', 18, 'kiln', 'The sign says no lamps past here. Somebody could not see it.'),
   unique('paddle_axe', 'Paddle Splitter', 'greataxe', 'rare', 18, 'quarry', 'Taken to the wheel once, by somebody who had had enough. The wheel had not.'),
   unique('race_quiver', 'Withy Quiver from the Race', 'quiver', 'rare', 18, 'hail', 'Woven for eels. It has kept the knack of not letting go.'),
   unique('eel_staff', 'Sounding Pole', 'staff', 'rare', 18, 'lantern', 'Marked in planks. The top one is under your hand.'),

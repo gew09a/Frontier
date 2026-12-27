@@ -40,7 +40,7 @@ export const DOORS: Readonly<Record<string, TaleDraft>> = {
   },
   see_to_stove: {
     level: 31, name: 'See to the Stove', giver: 'constant', ender: 'cordula', after: ['to_elkford'],
-    text: 'We\'re leaving. That is, we left, on Monday, and got as far as this. My wife says we should go on, and I said so too, until she said it, and now I think we ought to go back and see to the stove. She thinks that as well, only not since I started.\n\nI\'d know better if I were standing in the kitchen. Would you walk back with me? She\'ll stop here with the sledge. That way one of us will be right.',
+    text: 'We\'re leaving. That is, we left, on Monday, and got as far as this. My wife says we should go on, and I said so too, until she said it, and now I think we ought to go back and see to the stove. She thought that as well, until I did.\n\nI\'d know better if I were standing in the kitchen. Would you walk back with me? She\'ll stop here with the sledge. That way one of us will be right.',
     wait: 'I\'m coming. I only want to look back once. No, I\'ve done it. No.',
     done: 'That\'s Constant Reed, sweeping. He\'s left us three times since April, and every time he gets as far as Elkford and remembers the stove.\n\nI used to laugh. But he\'s the only one who has ever come back at all, and I\'ve a bag packed myself. It\'s under the desk. I\'d be glad if you hadn\'t heard that.',
     goals: [escort('constant', 'hearthmere', [['shore_wolf', 'shore_wolf'], ['gut_crow', 'gut_crow'], ['rime_hog']], 31, 'Constant Reed walked home', 'That\'s our house. It looks just as it did, only you can see right in, as far as the chair. I thought I\'d feel something, and then I\'d know. I just feel like sweeping up.')], pay: { gear: ['feet', 'wrists'] },
@@ -75,7 +75,7 @@ export const DOORS: Readonly<Record<string, TaleDraft>> = {
   },
   only_until: {
     level: 36, name: 'Only Until', giver: 'cordula', after: ['the_list', 'place_cards'], weight: 1.3,
-    text: 'First. Nine families have left us since April. They all said it was only until there was a door. Second, I wrote to Tilda to ask how they\'d looked when they went over the bridge. She weighs everybody.\n\nShe\'s weighed three.\n\nI haven\'t told anybody the third thing. You\'ve been up to the edge of that kettle. You said that they had cupboards standing about up there, with a latch on the outside. I don\'t want to know what you think. I want you to go and open them.',
+    text: 'First. Nine families have left us since April. They all said it was only until there was a door. Second, I wrote to Tilda to ask how they\'d looked when they went over the bridge. She weighs everybody.\n\nShe\'s only weighed three of them.\n\nI haven\'t told anybody the third thing. You\'ve been up to the edge of that kettle. You said that they had cupboards standing about up there, with a latch on the outside. I don\'t want to know what you think. I want you to go and open them.',
     wait: 'All of them. If one\'s empty, open it anyway.',
     done: 'The Ambles are in my office, wrapped in the carpet. Twenty-six people, and not a scratch on anybody.\n\nThey say they were very well looked after. Dumplings, four times a day. Whenever they put the spoon down, somebody enormous would look in and ask if they\'d like some more. The baby has gained half a stone.\n\nMrs Amble keeps saying how kind they were. Nobody here has had the heart to tell her.',
     goals: [use('pot_cupboard', 6, 'Cupboards opened', 'kettle_rim')], pay: { gear: ['chest', 'hands', 'shoulders'] },

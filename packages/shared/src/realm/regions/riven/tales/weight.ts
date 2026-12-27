@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const WEIGHT: Readonly<Record<string, TaleDraft>> = {
   weigh_in: {
     level: 48, name: 'Both Feet on the Plate', giver: 'berengaria', ender: 'dorcas', after: ['cut_clean'], weight: 0.5,
-    text: 'Go and be weighed. No, I\'m serious, they\'ll not talk to you till you have been. Ballast, down in the south, they were quarrymen. When it tore, they put stones on the roofs so the roofs wouldn\'t go. Then they put some on the barn. That\'s twenty-six years ago, and they\'ve never stopped, and nobody can say it doesn\'t work, because there they still are.\n\nThey\'re two of my ropes behind. I\'ve written. Dorcas Plumb wrote back. She wrote "Busy".',
+    text: 'Go and be weighed. No, I\'m serious, they\'ll not talk to you till you have been. Ballast, down in the south, they were quarrymen. When it tore, they put stones on the roofs so the roofs wouldn\'t go. Then they put some on the barn. That\'s twenty-six years ago, and they\'ve never stopped, and nobody can say it doesn\'t work, because there they still are.\n\nThey owe me hands for two ropes. I\'ve written. Dorcas Plumb wrote back. She wrote "Busy".',
     wait: 'When you\'re asked for your weight, don\'t take anything off it out of vanity. They\'ve a scale.',
     done: 'Stand there. Both feet.\n\nThirteen stone, with the boots. Good boots. You can come in.\n\nFrom the Ropewarden. Two ropes. I know. Hands are on the wall. Wall won\'t stay. Tell her that, or don\'t. Sit. Not that chair. That one\'s light.',
     goals: [see('Report to Dorcas Plumb in Ballast')],
@@ -26,7 +26,7 @@ export const WEIGHT: Readonly<Record<string, TaleDraft>> = {
   },
   immovable: {
     level: 49, name: 'Moved Once', giver: 'hod', after: ['walls_walk'], hard: true, weight: 1.7,
-    text: 'That\'s Immovable. Up the field. You\'ll have seen it and thought it was the field.\n\nMarker stone. Middle of the old parish. Older than walls. They put the line through it, the judge\'s line. Right through. And it got up.\n\nEverything that walks here walks after it. I can build till I\'m dead. Knock it down. It throws. When it draws the ring, stand close in, the middle\'s clear. I\'d come. I don\'t like to see a thing like that fall.',
+    text: 'That\'s Immovable. Up the field. You\'ll have seen it and thought it was the field.\n\nMarker stone. Middle of the old parish. Older than walls. They put the line through it, the judge\'s line. Right through. And it got up.\n\nEverything that walks here walks after it. I can build till I\'m dead. Knock it down. It throws. When it draws the ring, stand close in, the middle\'s clear. I\'d come, only I can\'t watch a thing like that fall.',
     wait: 'Close in, when it draws. The middle\'s clear.',
     done: 'There\'s a cut in it. See. Straight as anything. Not with a chisel. They drew it on paper, and it went through the stone.\n\nI\'ve set it up again. Where it was. I said something to it first. I\'ll not tell you what. It\'s not moved.\n\nThe walls came back. All of them. They\'re standing about in the yard like cows.',
     goals: [kill('immovable', 1, 'Old Immovable laid down', 'loose_ground')], pay: { gear: ['shoulders', 'offhand', 'legs'], rarity: 'rare' },
