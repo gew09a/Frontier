@@ -747,3 +747,17 @@ def handed(done, w, whole, streams, roads, sites, moved, coast5=None, lakes=None
     water = dict(q, rivers=streams, d=d, level=level, half=half, **({'lakes': lakes} if lakes is not None else {}), **({'under': under} if under is not None else {}), **({'pool': pool} if pool is not None else {}))
     return dict(people=people, water=water, shape=dict(g, **({'coast': coast5} if coast5 is not None else {})), new=dict(w=ten(here), young=ten(none), cold=ten(none if cold is None else cold), away=ten(none + 1e3, 1e3)),
                 moved=sorted(moved), at={s['id']: [s['x'], s['z'], s['r']] for s in sites}, plan=dict(places=[], links=[]))
+
+
+def shelf(done, w, x, z, long, wide, turn, deep, seed=140):
+    """A flat floor under shallow water in one part of a mere, for what stands in it: `deep` metres under the surface. Water, shore and all else stay."""
+    p, q = done['people'], done['water']
+    r, c = int(round((z - w.z0) / CELL)), int(round((x - w.x0) / CELL))
+    n = int(q['pool'][w.win][r, c])
+    assert n, 'no water there'
+    lv, h = q['lakes'][n - 1]['level'], p['h'].copy()
+    part, here = h[w.win], q['pool'][w.win] == n
+    floor = lv - deep + 0.07 * noise(w, seed, 22, 2)
+    lift = (1 - smooth(0, 16, oval(w, x, z, long, wide, turn, seed, 0.4))) * here
+    part[:] = np.maximum(part, part + (floor - part) * lift)
+    return dict(done, people=dict(p, h=h))
