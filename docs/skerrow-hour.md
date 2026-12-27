@@ -7,7 +7,7 @@
 4. The best four: `/page 3` (the lady on the stool, who has come early to sign for the wreck), `/page 6` (who lights the stove at Cold Skerry), `/page 10` (what time it was), `/page 11` (Thursday: light the old lamp, and stand in the door).
 5. `/page 8` leads to the sands below the Stormglass Light: a dungeon for one, 20 to 22. Merrin sends you in.
 6. Whoever comes from the Sallowfen at 18 begins at the first tide, and so does whoever comes at 16; whoever comes out of the Elderwood at 20 goes from the first straight to the fifth, at the chapel.
-7. `/event cards`, `weep`, `blanket`, `coffin`, `plague`, `legs`, `breeze`, `lamps`, `picnic`, `one_boot`, `bearers`, `odds`, `fogbell`, `friday_cake`, `nine_yards`: fifteen people who come up to you on the way. Stand still, or walk on.
+7. `/event cards`, `weep`, `blanket`, `coffin`, `plague`, `legs`, `breeze`, `lamps`, `picnic`, `one_boot`, `bearers`, `odds`, `fogbell`, `friday_cake`, `nine_yards`, `pilot`, `flags`, `drum`, `toy`: nineteen people who come up to you on the way. Stand still, or walk on.
 8. `/event fresh`, `postbag`, `nobody`: three things that want a pair of hands. A roof that would like to go, the post from the ship, and sixty dead men who follow whoever has the lamp.
 9. At the last one Isa writes down that one has come in, and you get your stone: whoever sleeps in Gannet Haven has one on the rope over the roof. Each class has its own, and nobody else has it.
 10. Bersi Varrick, off the Charlotte, tells everybody that you held the door against two hundred. He sends you to Stanmoor, in the Highmarch, and Bet Halyard at the gate of the Haven has a coach that goes there from now on.
@@ -49,6 +49,9 @@
 | `picnic` | on the way up to the Cape, on Thursday | somebody's aunt, with a chair |
 | `one_boot`, `bearers` | down again, afterwards | a woman with one boot on; four bearers who are not wanted |
 | `odds`, `fogbell`, `friday_cake` | anywhere, while the ship lies there | a man who takes bets on the hour; a woman with a bell under her coat; the ship's second mate, who needs a cake for Friday |
+| `flags` | from the beach on | a girl with two tea towels, who can only say "Good morning" |
+| `toy` | after Cold Skerry | nobody, with a boat for a girl who was three |
+| `pilot`, `drum` | from Wrackstead home, in the last days | the pilot, with a cold that is paid up till Friday; the band, all one of him |
 | `nine_yards` | anywhere, afterwards | a widow with nine yards of ribbon to spare |
 
 Whoever has met nobody for some minutes is looked for by the next of them whose words fit.
