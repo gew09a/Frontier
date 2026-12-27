@@ -131,8 +131,8 @@ export function tendCopies(w: World): PlayerEntity[] {
   for (const c of [...w.copies.all.values()]) {
     const { players } = c.zone;
     if (players.size > 0) c.emptySince = null; else c.emptySince ??= w.now;
-    // The party is over: whoever is left in it goes on with the copy.
-    if (c.party && c.party.members.length === 0) { c.owner = [...players.values()].map(whoIs)[0] ?? c.party.leader; c.party = null; c.strangers.clear(); }
+    // The party is over: whoever was left in it goes on with the copy (that is its leader now), and not who has just gone out of it, if he stands in here as well.
+    if (c.party && c.party.members.length === 0) { const inside = [...players.values()].map(whoIs), last = c.party.leader; c.owner = inside.includes(last) ? last : inside[0] ?? last; c.party = null; c.strangers.clear(); }
     if (c.emptySince !== null) { if (w.now - c.emptySince > KEEP_COPY_MS) dropCopy(w, c); continue; }
     if (w.tick % 10 !== 0) continue;
     for (const p of players.values()) {
