@@ -410,6 +410,7 @@ All settings are explained in `.env.example`.
 
 - **Quests:** your log, and any quest by its name: accept it, count its goals as done, mark it as done, set it back. Finds: go to the next of a kind, mark a country's, forget all.
 - **World**, which everybody feels, and it says so: enemies by name before you (20 at most), send them away again, kill your target or take it away, begin the dungeon you are in anew, the hour and the weather. Whatever you have called up, and the sky, are given back when you leave, or with one click.
+- **Accounts:** every account there is, a hundred to a page: when it was made, when somebody was last in the world with it, how long it has been played (counted since migration 022, not before), and its characters, deleted ones and those who never came in marked as such. Search by the name of an account or a character, four ways to sort, and who is here now, in the last day, the last week, or never was. No passwords, ids or addresses. It is asked of the database aside: if that is slow or away, the page says so and the game goes on.
 - **Server:** a word to everybody, how the server is doing, and what players have written to the developer (only to read).
 
 What it does is written to the server's log with ids and numbers. Muting lives in memory and ends with the server.

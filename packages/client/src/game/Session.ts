@@ -308,6 +308,7 @@ export function createSession(d: SessionDeps): Session {
       case 'friendWord': bus.emit({ e: 'local:friendWord', ok: m.ok, text: m.text }); break;
       case 'sky': setWall(m.wall); decreeWeather(m.weather); bus.emit({ e: 'local:sky', held: m.held }); break;
       case 'devHealth': bus.emit({ e: 'local:devHealth', health: m.health }); break;
+      case 'devAccounts': bus.emit({ e: 'local:devAccounts', to: m.to, list: m.list }); break;
       case 'devLetters': bus.emit({ e: 'local:devLetters', letters: m.letters }); break;
       case 'devSelf': state.desk = { self: m, people: state.desk?.people ?? [] }; bus.emit({ e: 'local:desk' }); break;
       case 'devPeople': if (state.desk) { state.desk = { ...state.desk, people: m.people }; bus.emit({ e: 'local:deskPeople' }); } break;
