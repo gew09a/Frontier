@@ -92,7 +92,8 @@ export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec):
     const own = CLASSES[dst.classId].resource.fromDamageTaken;
     if (own) gainResource(dst, ((own + talentMods(dst.talents).self.gainWhenHurt) * Math.min(rolled.amount, dst.stats.maxHp)) / dst.stats.maxHp);
   }
-  if (dst.hp <= 0) die(zone, dst, by.id); else feelHurt(zone, dst);
+  // Some in a dungeon go down on their knees first.
+  if (dst.hp <= 0 && !(dst.kind === 'enemy' && zone.dungeon?.holdsOn(dst))) die(zone, dst, by.id); else feelHurt(zone, dst);
   if (owner?.kind === 'player' && !by.echo) answerAttacker(zone, owner, by, dst, spec, crit);
   if (dst.kind === 'player' && dst.hp > 0) {
     const ctx = { abil: spec.abil, school: spec.school, target: attacker ?? null };

@@ -1,5 +1,7 @@
-import { ENEMIES, clampPlayers, dungeonScale, enemyStats, groundOf, membersFor, postOf, resolveCollisions, type EnemyId, type PackDef } from '@frontier/shared';
+import { ENEMIES, clampPlayers, removeThreat, dungeonScale, enemyStats, groundOf, membersFor, postOf, resolveCollisions, type EnemyId, type PackDef } from '@frontier/shared';
 import { stopMoving, requestState } from '../../sim/ai/types.ts';
+import { removeAuras } from '../../sim/combat/auras.ts';
+import { endField } from '../../sim/combat/fields.ts';
 import { joinFight } from '../../sim/combat/threat.ts';
 import { createEnemy, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, removeEntity } from '../../sim/zone.ts';
@@ -7,6 +9,7 @@ import { bossDown, resetBoss, startBoss, type BossRun } from './bosses.ts';
 import type { DungeonLife } from './life.ts';
 import { forceCast, happen } from './script.ts';
 import { beginFight, noFight, type Fight } from './share.ts';
+import { pairOf, rouseTwin, twinDied } from './twins.ts';
 import { ENEMY_ABILITIES } from '@frontier/shared';
 
 /** Packs and adds, and how strong all of them are for so many players. */
@@ -74,7 +77,7 @@ export function catchUp(life: DungeonLife): void {
 
 /** One of them has been noticed, or has noticed somebody. */
 export function pullPack(life: DungeonLife, e: EnemyEntity, playerId: number): void {
-  if (e.post?.boss) { startBoss(life, life.bosses.get(e.post.boss)!); return; }
+  if (e.post?.boss || e.post?.twin) { const run = life.bosses.get(e.post.boss ?? e.post.of!)!; startBoss(life, run); rouseTwin(life, run, e, playerId); return; }
   const run = e.post?.pack ? life.packs.get(e.post.pack) : undefined;
   if (!run) return;
   run.touched = true;
@@ -93,7 +96,12 @@ export function someoneDied(life: DungeonLife, e: EnemyEntity, earners: readonly
   void earners;
   const { post } = e;
   if (!post) return;
-  if (post.boss) { const run = life.bosses.get(post.boss)!; life.before = run.fight.work; bossDown(life, run); return; }
+  if (post.boss || post.twin) {
+    const run = life.bosses.get(post.boss ?? post.of!)!;
+    if (run.def.twin) { twinDied(life, run); if (pairOf(life, run).length > 0) return; }
+    life.before = run.fight.work; bossDown(life, run);
+    return;
+  }
   if (post.pack) {
     const run = life.packs.get(post.pack);
     if (run?.alive.delete(e.id) && run.alive.size === 0) { life.before = run.fight.work; happen(life, `pack:${post.pack}:down`); }
@@ -104,8 +112,18 @@ export function someoneDied(life: DungeonLife, e: EnemyEntity, earners: readonly
   if (![...boss.adds].some((id) => life.zone.enemies.get(id)?.def.id === e.def.id)) happen(life, `adds:${e.def.id}:down`, boss);
 }
 
+/**
+ * He is back at the checkpoint, and out of whatever killed him. What he has left bleeding or burning goes out with him: it would
+ * put him on the list of a boss who finishes a long spell first, and who then runs after him against a door that is shut.
+ */
+export function forgetFallen(life: DungeonLife, p: PlayerEntity): void {
+  const { zone } = life;
+  for (const e of zone.enemies.values()) if (e.state !== 'dead') { removeAuras(zone, e, (a) => a.by.owner === p.id); removeThreat(e.threat, p.id); }
+  for (const f of zone.fields.filter((q) => q.by.owner === p.id)) endField(zone, f, false);
+}
+
 export function someoneGaveUp(life: DungeonLife, e: EnemyEntity): void {
-  if (e.post?.boss) resetBoss(life, life.bosses.get(e.post.boss)!);
+  if (e.post?.boss || e.post?.twin) resetBoss(life, life.bosses.get(e.post.boss ?? e.post.of!)!);
 }
 
 /** Adds: there at once, and angry at everybody who is fighting. */

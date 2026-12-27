@@ -50,7 +50,7 @@ export const SERVICE_TEXT: Readonly<Record<Service, { say: string; note: string 
   craft: { say: 'Let me work here', note: 'What can be made, of what, and to be taught how' },
   lead: { say: 'I am ready. Lead on', note: 'Stay close. They stop when you fall behind' },
   travel: { say: 'Take me down the Dawnhold Road', note: 'Out of the vale, into Hollowdown' },
-  delve: { say: 'Drop me at the Drowned Abbey', note: 'A shortcut for trying things out. Only on servers that take commands' },
+  delve: { say: 'Drop me at the way down that suits me', note: 'A shortcut for trying things out. Only on servers that take commands' },
 };
 
 /** What Enter does with something finished: whoever is given a better thing than what he wears puts it on in the same breath. Plain handing in stays beside it. */

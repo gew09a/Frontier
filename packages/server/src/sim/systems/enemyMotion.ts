@@ -88,7 +88,7 @@ function moveEnemy(zone: Zone, e: EnemyEntity): void {
   if (speed > 0) { vx += push.x * SEPARATION_SPEED; vz += push.z * SEPARATION_SPEED; }
 
   // Most enemies stand still most of the time: skip the whole simulation for them.
-  if (vx === 0 && vz === 0 && move.vx === 0 && move.vz === 0 && move.grounded && move.dashT <= 0) { e.spd = 0; return; }
+  if (vx === 0 && vz === 0 && move.vx === 0 && move.vz === 0 && move.grounded && move.dashT <= 0 && !zone.collision.turns?.(move.x, move.z)) { e.spd = 0; return; }
 
   const x0 = move.x, z0 = move.z;
   cmd.mx = speed > 0 ? vx / speed : 0;

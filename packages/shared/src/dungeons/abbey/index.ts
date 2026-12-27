@@ -1,6 +1,8 @@
+import type { DungeonPiece } from '../list.ts';
 import type { DungeonDef } from '../types.ts';
 import { PROPS } from './dress.ts';
 import { CHECKPOINTS, FLOORS, GATES, MARKS, POOLS, ROOMS } from './layout.ts';
+import { ABBEY_ABILITIES, ABBEY_AURAS, ABBEY_ENEMIES } from './people.ts';
 import { BOSSES, FIXTURES, HAZARDS, LOOT, PACKS, RULES, TRAPS } from './script.ts';
 
 export const DROWNED_ABBEY: DungeonDef = {
@@ -9,3 +11,4 @@ export const DROWNED_ABBEY: DungeonDef = {
   ending: 'The bell hangs still',
   rooms: ROOMS, floors: FLOORS, gates: GATES, pools: POOLS, props: PROPS, fixtures: FIXTURES, packs: PACKS, traps: TRAPS, bosses: BOSSES, hazards: HAZARDS, rules: RULES, marks: MARKS, checkpoints: CHECKPOINTS, loot: LOOT,
 };
+export const ABBEY = { def: DROWNED_ABBEY, enemies: ABBEY_ENEMIES, abilities: ABBEY_ABILITIES, auras: ABBEY_AURAS } satisfies DungeonPiece;
