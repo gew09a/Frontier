@@ -65,7 +65,7 @@ const lease = (m: string): Act[] => [{ t: 'warn', abil: 'e_lease_is_up', at: [`a
 
 export const BOSSES: readonly BossDef[] = [
   {
-    id: 'ames', enemy: 'ames', room: 'mains', x: 47, z: 36, yaw: W, seals: ['mains_gate'], pace: [1, 0.55, 0.6], dear: [0.94, 1.24, 1.18], enrageMs: [480_000, 380_000, 340_000], loot: 'ames',
+    id: 'ames', enemy: 'ames', room: 'mains', x: 47, z: 36, yaw: W, seals: ['mains_gate'], pace: [1, 0.55, 0.6], dear: [0.97, 1.24, 1.18], enrageMs: [480_000, 380_000, 340_000], loot: 'ames',
     phases: [
       { below: 1, every: [{ ms: [21_000, 18_000, 16_000], first: 8000, do: [{ t: 'say', text: 'Open the main! Kindly stand clear!' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: spouts(['n', 0.03]) }], [{ t: 'hazard', runs: spouts(['e', -0.03]) }], [{ t: 'hazard', runs: spouts(['s', 0.03]) }], [{ t: 'hazard', runs: spouts(['w', -0.03]) }]] }] }] },
       { below: 0.66, enter: [{ t: 'say', text: 'All hands! This is not a drill! Well. This is a drill. All hands!' }, { t: 'summon', enemy: 'heart_cooper', count: [1, 1, 1, 2, 2], at: ['bench_s', 'bench_n'] }], every: [{ ms: [23_000, 19_000, 17_000], first: 11_000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: spouts(['n', 0.03], ['s', 0.03]) }], [{ t: 'hazard', runs: spouts(['e', 0.03], ['w', 0.03]) }]] }] }] },
@@ -91,7 +91,7 @@ export const BOSSES: readonly BossDef[] = [
   },
   {
     // Landlords do not speak. What stands in brackets is what one sees.
-    id: 'stayed', enemy: 'stayed_long', name: 'The Two Who Stayed', room: 'sill', x: -17.4, z: 9.4, yaw: W, seals: ['sill_gate'], pace: [1, 0.5, 0.45], dear: [0.97, 1.15, 1.2], enrageMs: [520_000, 420_000, 380_000], loot: 'stayed',
+    id: 'stayed', enemy: 'stayed_long', name: 'The Two Who Stayed', room: 'sill', x: -17.4, z: 9.4, yaw: W, seals: ['sill_gate'], pace: [1, 0.5, 0.45], dear: [0.97, 1.12, 1.14], enrageMs: [520_000, 420_000, 380_000], loot: 'stayed',
     twin: { enemy: 'stayed_short', x: -16.4, z: 13.6, yaw: W, withinMs: [22_000, 13_000, 11_000], share: 0.3, falls: '(It goes on leaning, alone.)', rises: '(It gets up, and puts its back to the door again.)' },
     phases: [
       { below: 1, every: [{ ms: [21_000, 18_000, 16_000], first: 9000, do: [{ t: 'say', text: '(The door moves in its frame.)' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: draught(1) }], [{ t: 'hazard', runs: draught(2) }], [{ t: 'hazard', runs: draught(3) }]] }] }] },
