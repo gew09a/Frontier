@@ -3,6 +3,7 @@ import { setGraphics, type Graphics } from '../render/graphics.ts';
 import { chooseLook, LOOK, PAINTED, setStyle, STYLES, type Look } from '../render/materials/look.ts';
 import { chooseWorld, WAY, WORLD, type World } from '../render/materials/way.ts';
 import { saveSettings } from './settings.ts';
+import { createWayBack } from './wayBack.ts';
 
 /** How the game may look, for the settings and for `/look`. The first is the usual one, the second how it looked before. */
 export const LOOKS: readonly { id: Look; name: string; note: string }[] = [
@@ -23,7 +24,8 @@ export function lookCalled(word: string): Look | null {
   return LOOKS.find((l) => l.id === w)?.id ?? LOOKS.find((l) => l.id !== 'classic' && STYLES[l.id].name.toLowerCase().startsWith(w))?.id ?? null;
 }
 
-const BACK = 'frontier.back';
+/** Straight back into the world after the page has been loaded anew (wayBack.ts). */
+export const wayBack = createWayBack(() => sessionStorage);
 /**
  * From one mood to another it happens at once. The first look has models and pictures of its own, so to and from it the page is
  * loaded again, and whoever was in the world comes back into it by himself. False: that is under way.
@@ -39,11 +41,9 @@ let going = false;
 /** The page once more, because the game wants it so: then nobody is asked whether he really wants to leave. */
 export function reload(): void { going = true; location.reload(); }
 export const goingOurselves = (): boolean => going;
-/** The next page of this tab goes straight back into the world. */
-export function comeBack(): void { try { sessionStorage.setItem(BACK, '1'); } catch { /* then he picks his character himself */ } }
 /** The page once more, and whoever was in the world comes back into it. */
 export function anew(inWorld: boolean): void {
-  if (inWorld) comeBack();
+  if (inWorld) wayBack.mark();
   // What the address asks for would win over what has just been chosen.
   const url = new URL(location.href); for (const k of ['look', 'built', 'grown', 'graphics']) url.searchParams.delete(k); history.replaceState(null, '', url);
   reload();
@@ -73,5 +73,3 @@ export function switchGraphics(s: ClientSettings, v: Graphics, inWorld = false):
   anew(inWorld);
   return 'anew';
 }
-/** Once after such a change: straight back to where one was. */
-export function comingBack(): boolean { try { const yes = sessionStorage.getItem(BACK) === '1'; sessionStorage.removeItem(BACK); return yes; } catch { return false; } }
