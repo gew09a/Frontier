@@ -191,7 +191,7 @@ export interface EnemyEntity extends EntityBase {
   /** On its way to a besieged town (see world/siegeWaves.ts). */
   march: March | null;
   /** Dungeons: the pack or the boss it is, or the boss who called it up (see world/instances/). */
-  post: { pack?: string; boss?: string; of?: string } | null;
+  post: { pack?: string; boss?: string; of?: string; /** The other one of two who are one boss. */ twin?: true } | null;
 }
 
 export interface Journey { zone: ZoneId; at: { x: number; z: number; yaw: number } | null; /** On the key prompt. */ prompt: string }

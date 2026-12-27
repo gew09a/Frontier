@@ -212,7 +212,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
 
   /** Buildings follow node state, exactly as in the browser. */
   const build = (zone: ZoneDef): CollisionWorld => {
-    halls = isDungeon(zone.id) ? createDungeonCollision(zone) : null;
+    halls = isDungeon(zone.id) ? createDungeonCollision(zone, () => performance.now() + offset) : null;
     if (halls) return halls.world;
     // The land of the continent is planted as one goes, and sixty of them in one process need not all plant the same wood.
     if (zone.id === 'continent') return (continent ??= collisionForZone(zone));
