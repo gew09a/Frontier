@@ -5,6 +5,7 @@ import { enqueueCommands, queueAction, type ActionIntent } from '../sim/control.
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { emitAt } from '../sim/zone.ts';
+import { markCommand } from '../world/party/marks.ts';
 import { partyCommand } from '../world/party/parties.ts';
 import type { Barter } from './barter.ts';
 import type { Friends } from './friends.ts';
@@ -67,6 +68,7 @@ const HANDLERS: Handlers = {
     emitAt(zoneOf(world, player), { e: 'say', id: player.id, text }, player.move.x, player.move.z);
   },
   party: ({ world, player }, msg) => partyCommand(world, player, msg.cmd),
+  partyMark: ({ world, player }, msg) => markCommand(world, player, msg.cmd),
   friend: ({ friends, player }, msg) => friends.command(player, msg.cmd),
   whisper: ({ friends, player }, msg) => friends.whisper(player, msg.to, msg.text),
   barter: ({ barter, player }, msg) => barter.command(player, msg.cmd),

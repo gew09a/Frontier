@@ -7,6 +7,7 @@ import { markClass, peopleOnMap, worthAMark, type PersonMark } from '../logic/pe
 import { areaBand } from '../logic/tales.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
+import { createPartyMarks } from './marks.ts';
 import { createMates } from './mates.ts';
 import { smoothLoop } from './contour.ts';
 import { areaAtGoal, areaLoop, areaPoint, fogRing, namePoint, personPoint, spread, toVale, VALE_H, VALE_W } from './valeGeometry.ts';
@@ -53,6 +54,7 @@ export function createValeMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
 
   const marks = div('map__pins', sheet), pins = new Map<PersonId, HTMLElement>();
   const mates = createMates(state, div('map__pins', sheet), div('', sheet));
+  const pointed = createPartyMarks(ui, sheet, div('map__pins', sheet), () => ({ w: VALE_W, h: VALE_H }), toVale);
   const mine = div('map__me', sheet), arrow = div(`map__arrow ${iconClass('mk', 'arrow')}`, mine);
 
   const side = div('map__side map__side--vale', body);
@@ -131,6 +133,7 @@ export function createValeMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
       }
       if (refresh && now > nextSlow) { nextSlow = now + 500; refresh(); }
       mates.update('briarvale', toVale);
+      pointed.update('briarvale', now);
       const at = toVale(me.x, me.z), x = Math.round(at.x * 2) / 2, y = Math.round(at.y * 2) / 2;
       if (x !== mx || y !== my) { mx = x; my = y; mine.style.transform = `translate(${x}px,${y}px)`; }
       const deg = Math.round((bearing(Math.sin(me.yaw), Math.cos(me.yaw)) * 60) / Math.PI) * 3;

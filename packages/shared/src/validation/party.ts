@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { DUNGEON_IDS, type DungeonId } from '../dungeons/index.ts';
+import { ZONES, type ZoneId } from '../zones.ts';
 
 /** Schemas for protocol/party.ts. */
 const id = z.number().int().nonnegative().max(2 ** 31);
@@ -17,7 +18,16 @@ const command = z.discriminatedUnion('k', [
   z.strictObject({ k: z.literal('reset') }),
 ]);
 
-export const partyMsgSchemas = [z.strictObject({ t: z.literal('party'), cmd: command })] as const;
+/** Whether it lies in that land is for the server to say (world/party/marks.ts); no land reaches further than this. */
+const metre = z.number().min(-5120).max(5120);
+const place = { zone: z.enum(Object.keys(ZONES) as [ZoneId, ...ZoneId[]]), x: metre, z: metre };
+const mark = z.discriminatedUnion('k', [
+  z.strictObject({ k: z.literal('ping'), ...place }),
+  z.strictObject({ k: z.literal('way'), ...place }),
+  z.strictObject({ k: z.literal('unway') }),
+]);
+
+export const partyMsgSchemas = [z.strictObject({ t: z.literal('party'), cmd: command }), z.strictObject({ t: z.literal('partyMark'), cmd: mark })] as const;
 
 export const partyDevSchemas = [
   z.strictObject({ k: z.literal('dungeon'), id: dungeon }),

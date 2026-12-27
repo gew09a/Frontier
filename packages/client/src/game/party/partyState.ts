@@ -1,4 +1,4 @@
-import { trueX } from '@frontier/shared';
+import { PING_MS, trueX } from '@frontier/shared';
 import type { ClassId, PartyServerMsg, WireParty, WireVitals, ZoneId } from '@frontier/shared';
 
 /** What this client knows about its party: who, and how they are doing right now. */
@@ -18,7 +18,13 @@ export interface PartyMemberView {
   hp: number; maxHp: number; res: number; maxRes: number;
   x: number; z: number;
   dead: boolean;
+  /** Where they want us to go. Mine is changed here before the server has said so. */
+  way?: { readonly zone: ZoneId; readonly x: number; readonly z: number } | undefined;
 }
+/** Somebody has pointed at a place in the land I am in. `at`: performance.now() of that moment. */
+export interface PingView { readonly who: string; readonly x: number; readonly z: number; readonly at: number }
+/** One for each of us: whoever points again no longer means the old place. */
+export const pinged = (pings: readonly PingView[], one: PingView): readonly PingView[] => [...pings.filter((p) => p.who !== one.who && one.at - p.at < PING_MS), one];
 /** A new object whenever somebody comes, goes, moves to another zone or takes the lead. Me first, then in the order they joined. */
 export interface PartyView { readonly members: readonly PartyMemberView[]; readonly leading: boolean }
 export interface InviteView { readonly from: string; readonly until: number }

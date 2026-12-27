@@ -88,6 +88,7 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
       if (!was || now.rev !== was.rev) mix.play(was && (now.theirs.coins !== was.theirs.coins || now.mine.coins !== was.mine.coins) ? 'coin_clink' : 'goods_take', { gain: 0.8 });
       else if ((now.theirs.locked && !was.theirs.locked) || (now.theirs.accepted && !was.theirs.accepted)) mix.play('ui_ready');
     }),
+    bus.on('local:partyPing', () => { mix.play('ui_ready', { gain: 0.8 }); }),
     // Every blow where it lands; my own a little louder than those of others.
     bus.on('local:beat', (ev) => {
       const what = ev.abil.replace(/^use_(gather|craft)_/, ''), last = ev.n === 2, own = ev.id === state.me?.id;

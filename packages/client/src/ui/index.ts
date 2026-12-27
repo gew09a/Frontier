@@ -27,6 +27,7 @@ import './css/siege.css';
 import './css/vale.css';
 import './css/valeMap.css';
 import './css/party.css';
+import './css/partyMarks.css';
 import './css/aldermark.css';
 import './css/landMap.css';
 import './css/cities.css';

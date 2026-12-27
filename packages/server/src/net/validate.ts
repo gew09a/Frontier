@@ -68,6 +68,7 @@ const LIMITS: Readonly<Record<ClientMsg['t'], readonly [number, number]>> = {
   tool: [4, 8],
   chat: [1, 5],
   party: [3, 10],
+  partyMark: [2, 6],
   friend: [3, 10],
   barter: [8, 24],
   whisper: [1, 5],
