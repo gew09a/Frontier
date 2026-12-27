@@ -52,7 +52,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
     goals: [use('scurvy_grass', 7, 'Bunches picked', 'gull_camp')], pay: { gear: ['waist', 'hands'] },
   },
   heart: {
-    level: 18, name: 'Lost With All Hands', giver: 'quince', after: ['twelve'], minLevel: 17, hard: true, weight: 1.6,
+    level: 18, name: 'Lost With All Hands', giver: 'quince', minLevel: 17, hard: true, weight: 1.6,
     text: 'Last month\'s was the Constant Heart. Lost with all hands, they\'ve got the graves to show for it. But I saw her on Tuesday, going along the Wrack Line, sideways.\n\nSomething\'s moved in. I should so like to know what they left in her.',
     calls: 'It\'s the one with portholes! I\'m told that the others are only crabs!',
     wait: 'It\'s the one with portholes. I\'m told that the others are only crabs.',
