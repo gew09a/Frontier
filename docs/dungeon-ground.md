@@ -261,10 +261,16 @@ the way through each, packs, how many of them can be gone round, and where 30 m 
 
 | | |
 |---|---|
-| Types, this page | stands |
 | Land, edges, floors with `rise`, `band`, `wind`, `Tier` and `Land` for the drawing side | stands, tested (`shared/test/dungeonGround.test.ts`) |
 | Tiers for feet: walking over, falling off, landing on, on both sides alike | stands, tested |
-| Tiers for everything else: sight, blows, ways of enemies, props and people of a tier on the server | next |
-| Falls and deeps, `leads` | after it |
-| Size: ways, sleep, snapshots | after it |
+| Tiers for everybody else: who sees, notices, reaches and strikes whom, and the ways of enemies over stairs and bridges | stands, tested (`server/test/wideDungeon.test.ts`) |
+| Falls and deeps, `leads` | stands, tested |
+| Speed, for a valley of 43 000 m2 with six tiers and 34 gates: ground 0.3 s, ways 0.35 s, both once per start of the server; a height 0.3 µs; the way to somebody 25 m off 0.4 ms | measured in processor time |
+| Seen in the real client: roofs, camera, map, the distance shown on a target across tiers | **not yet** |
+| Many people in one place, clocks, long rounds, calls, rides | in work |
 | Map by `sheets`, stretches, the measure, the proof-reader for all of it | after it |
+
+**Steps onto a floor.** Whoever walks against a floor whose side stands no more than 0.45 m above the land steps up onto it: a doorstep, a quay, a pavement need no ramp. For enemies the same.
+
+**For whoever writes server code:** `playedOf(def)` is the dungeon as the server plays it. People, marks, traps, pools and checkpoints of a tier have the `x` of that tier's
+sheet there; floors, land, gates and furniture stay in their true places. `trueX`, `trueDx` and `around` are for everything that asks how far away somebody is.

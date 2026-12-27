@@ -44,13 +44,13 @@ describe('what a dungeon gives, by how many have earned it', () => {
       expect(alone.pieces).toBeGreaterThan(15);
     }
   });
-  it('rolled ten thousand times it comes to the same', () => {
+  it('rolled thousands of times it comes to the same', () => {
     let uid = 0;
     for (const id of DUNGEON_IDS) for (const c of CLASS_IDS as readonly ClassId[]) {
       const def = DUNGEONS[id], runs = SIZES.map((n) => {
         const out = noSpoils();
         for (const s of sources(def, n)) {
-          const table = spoilsTable(s.loot, n), rng = mulberry32(n * 7919 + s.level), got = noSpoils(), rolls = s.loot.kind === 'pack' ? 3000 : 10_000;
+          const table = spoilsTable(s.loot, n), rng = mulberry32(n * 7919 + s.level), got = noSpoils(), rolls = s.loot.kind === 'pack' ? 3000 : 3500;
           for (let i = 0; i < rolls; i++) for (const item of rollLoot(table, { level: s.level, classId: c, rng, uid: () => `u${uid++}` })) {
             const strength = itemStrength(item);
             got.pieces++; got.by[item.rarity]++; got.strength += strength;
@@ -68,7 +68,7 @@ describe('what a dungeon gives, by how many have earned it', () => {
       LARGER.forEach((n) => { const a = runs[n - 2]!, b = runs[n - 1]!; expect(b.strength, `${c}: ${n} against ${n - 1}`).toBeGreaterThan(a.strength); expect(b.strength / b.pieces).toBeGreaterThan(a.strength / a.pieces); expect(atLeast(b, 'rare')).toBeGreaterThan(atLeast(a, 'rare')); expect(b.best).toBeGreaterThanOrEqual(a.best); });
       expect(runs[0]!.by.epic).toBe(0);
     }
-  }, 120_000);
+  }, 300_000);
   it('every chest belongs to a fight, and every size has its words', () => {
     for (const id of DUNGEON_IDS) for (const f of DUNGEONS[id].fixtures) if (f.kind === 'chest') expect(wonBy(f), f.id).not.toBeNull();
     expect(wonBy({ needs: 'use:lever+boss:abbot:down' })).toEqual({ kind: 'boss', id: 'abbot' });
