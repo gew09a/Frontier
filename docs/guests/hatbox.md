@@ -39,6 +39,6 @@ Three more errands are written and wait for their dungeons, so that nobody is se
 ## Unsure
 
 - Nobody has played it by hand.
-- The last quest of all pays a rare piece, like the other hard ones of the thread. Measured at 50, twelve tries a wave: any two win every one of its four waves with 55 to 80 of 100 of their health left, one alone wins the last one at best. *On the Latch*, which pays an epic for the same ring, has a Warden no two of them beat once.
+- The last quest of all pays a rare piece, like the other hard ones of the thread. Measured at level 50, twelve tries a wave, each wave by itself: any two who play well win all four, with 54 to 84 of 100 of their health left; one alone falls to the third. *On the Latch*, which pays an epic piece at the same ring, has a Warden whom no two of them beat once.
 - Three people called Hale stood in three countries (Slagholm, Highanvil, Ballast). I made one family of them. If they were not meant to be one, say so.
 - Many of the 22 errands within a country may be said by the new threads inside the countries as well. Where that is so, the errand can go: nothing hangs on any of them.
