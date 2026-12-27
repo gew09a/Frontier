@@ -124,7 +124,7 @@ const LAMPS = told({
 /** They have always gone to look. One brings something to sit on. */
 const PICNIC = told({
   roams: true, id: 'picnic', title: 'A Good Place on the Cliff', body: 'folk_farmwife', name: 'Somebody\'s Aunt, in Good Black', with: { body: 'carried_chair', ahead: 0.62, up: 0.5, down: true }, comes: 'An elderly lady in her good black is coming up the hill behind you, carrying a chair',
-  meant: (p) => before(p) && after(p, 'what_time'),
+  meant: (p) => before(p) && did(p, 'date_on_it', 'what_time'),
   opens: [['Are you going up for it? You want to be early. By six it\'s all hats.', 3600], ['I\'ve been to every one since the Petrel. One owes it to them, to look.', 3800]],
   goes: 'You\'ll only get a hat!', left: 'You will only get a hat.',
   stands: 'She has put the chair down for you, and stays standing herself',
@@ -200,4 +200,50 @@ const YARDS = told({
   end: { good: 'You have half a yard of black ribbon, and it has been ironed.', bad: 'From somewhere behind the wall comes the sound of beans being tied up, briskly.' }, share: 0.3, coins: 12, goods: { stew: 1 },
 }, beside('waystone_46', 67, 107));
 
-export const COASTSIDE: readonly Piece[] = [CARDS, WEEP, BLANKET, COFFIN, PLAGUE, LEGS, BREEZE, LAMPS, PICNIC, BOOT, DAWN, ODDS, BELL, CAKE, YARDS];
+// ── In the last days, when one knows most of it ───────────────────────────────
+
+/** Everybody says that she is waiting for a pilot. This is he. */
+const PILOT = told({
+  roams: true, id: 'pilot', title: 'A Cold, Till Friday', body: 'folk_fisher', name: 'The Pilot', comes: 'A man in a very good cap is coming towards you. He has seen the lamps out there, and pulls his scarf up over his nose',
+  meant: (p) => before(p) && did(p, 'smoke', 'as_ordered', 'date_on_it'),
+  opens: [['I\'d go out to her. I\'m the pilot.', 2600], ['Only I\'ve got a cold. Since Monday. It\'s paid up till Friday.', 3400]],
+  goes: 'Atchoo! You see? It\'s a real one!', left: 'He has sneezed after you. It was not much of a sneeze.',
+  stands: 'He has forgotten to cough',
+  stays: [['It\'s my nineteenth. They send the money round with a lemon.', 3200], ['I used to bring them all up here. In fog. Once with a bucket on my head, for a bet.', 4000], ['She\'s got a little flag up. That\'s me. It means, "Please."', 3200], ['It\'s clearing up, I think. The cold. Don\'t tell anybody.', 3200]],
+  end: { good: 'He has given you the lemon.', bad: 'He is walking up and down by the wall, and coughing at the water.' }, share: 0.3, coins: 19, goods: { potion: 1 },
+}, beside('waystone_9', 60, 60));
+
+/** She talks to them every morning. She has not got the right word for it. */
+const FLAGS = told({
+  roams: true, id: 'flags', title: 'Only "Good Morning"', body: 'folk_child', name: 'A Girl With Two Tea Towels', comes: 'A girl is running up to you with a tea towel in each hand',
+  meant: (p) => before(p) && did(p, 'soup', 'lusk', 'in_his_cupboard'),
+  opens: [['Can you do flags? I can only do "Good morning". And "cake".', 3400], ['They always do it back! All eleven, in a row!', 2800]],
+  goes: 'What\'s the one for "Don\'t"? Does ANYBODY know the one for "Don\'t"?', left: 'Behind you somebody is saying good morning to a ship.',
+  stands: 'She is holding out one of the tea towels to you',
+  stays: [['Stand there. Arm out. No, the other out.', 2800], ['I asked at school for "Go away". He said that we don\'t do that one till spring.', 3800], ['So I did "Good morning. Good morning. GOOD MORNING." Very cross.', 3600], ['They took their hats off.', 2600]],
+  end: { good: 'Out there eleven people are saying good morning. She says it back, very cross.', bad: 'She has got it right. It is a beautiful good morning.' }, share: 0.3, coins: 6, goods: { bread: 2 },
+}, beside('waystone_46', -76, 21));
+
+/** There were six of them. It is always the same tune. */
+const DRUM = told({
+  roams: true, id: 'drum', title: 'It\'s the Waiting They Pay For', body: 'folk_smith', name: 'The Band', with: { body: 'band_drum', ahead: 0.48, up: 0.62, down: true }, comes: 'Boom. A man with a drum on his stomach is coming up the way. Boom. One step to each',
+  meant: (p) => before(p) && did(p, 'as_ordered', 'date_on_it'),
+  opens: [['I\'m the band. For Friday. There were six of us, but it\'s always the same tune.', 3800], ['Boom. And then you wait. It\'s the waiting they pay for.', 3400]],
+  goes: 'You\'re too FAST for it! Nobody can cry at that speed!', left: 'Boom, it goes behind you. And then for a long time nothing.',
+  stands: 'He has missed a beat, and is looking at his hand',
+  stays: [['I know another one. We had it for weddings. It goes quicker.', 3200], ['I did it this morning, in the shed, with the door shut. Very quietly.', 3600], ['The goat stood up.', 2200], ['I\'ll do four bars. If anybody comes, it was you.', 3000]],
+  end: { good: 'He is going on up the way, two booms to the step, and looking round at each corner.', bad: 'He has found the old beat again. It is a very good slow one.' }, share: 0.3, coins: 18, goods: { stew: 1 },
+}, beside('waystone_8', 56, 56));
+
+/** One of the sixty. It was only to be for the one winter. */
+const TOY = told({
+  roams: true, id: 'toy', title: 'It Was for a Three-Year-Old', body: 'folk_monk', name: 'Nobody, With a Parcel', with: { body: 'toy_boat', ahead: 0.42, up: 0.86, down: true }, comes: 'A man is coming along with his head down, carrying something in paper, very carefully',
+  meant: (p) => here(p) && did(p, 'you_never_saw_me', 'oil'),
+  opens: [['You didn\'t see me. What does a girl of eleven like?', 3000], ['I carved it the first winter. She was three.', 3000]],
+  goes: 'Not boats! I THOUGHT not boats!', left: 'He is wrapping it up again.',
+  stands: 'He has put it down in front of you, and is unwrapping it',
+  stays: [['It floats. I try it on her birthdays, in the trough.', 3200], ['I\'ve seen her. From up here, on washing days. She\'s got my ears, poor thing.', 3800], ['I never painted it. I always thought, she\'ll want to say what colour.', 3600], ['That\'s it. She can paint it. You don\'t get too old for paint.', 3200]],
+  end: { good: 'He has gone to see about a brush.', bad: 'He is still standing there with his parcel.' }, share: 0.3, coins: 11, goods: { stew: 1 },
+}, beside('waystone_47', -66, 62));
+
+export const COASTSIDE: readonly Piece[] = [CARDS, WEEP, BLANKET, COFFIN, PLAGUE, LEGS, BREEZE, LAMPS, PICNIC, BOOT, DAWN, ODDS, BELL, CAKE, YARDS, PILOT, FLAGS, DRUM, TOY];

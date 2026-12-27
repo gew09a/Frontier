@@ -147,7 +147,33 @@ const oldLamp: CharacterDefinition = {
     b.part('root', xf(loft([{ y: 0, r: 0.5 }, { y: 0.08, r: 0.47 }, { y: 0.22, r: 0.22 }, { y: 0.34, r: 0.12 }, { y: 0.4, r: 0.15 }, { y: 0.44, r: 0.05 }], { n: 12 }), { p: [0, 1.7, 0] }), brass);
   },
 };
+/** For Fridays: the big one, with crape over it. One wears it on the stomach. */
+const bandDrum: CharacterDefinition = {
+  ...still(), height: 0.8, radius: 0.4,
+  build(b) {
+    const lies = { p: [-0.19, 0.38, 0] as V3, r: [0, 0, -Math.PI / 2] as V3 };
+    b.part('root', xf(loft([{ y: 0.03, r: 0.33 }, { y: 0.19, r: 0.345 }, { y: 0.35, r: 0.33 }], { n: 18 }), lies), { c: '#4e6b7a', v: 0.08, top: 0.18 });
+    for (const y of [0, 0.34]) b.part('root', xf(loft([{ y, r: 0.355 }, { y: y + 0.045, r: 0.355 }], { n: 18 }), lies), dark);
+    for (const y of [-0.004, 0.374]) b.part('root', xf(loft([{ y, r: 0.32 }, { y: y + 0.014, r: 0.3 }], { n: 18 }), lies), { c: '#dccfb0', v: 0.06, top: 0.1 });
+    // The cords, to and fro between the hoops.
+    b.part('root', join(...ring(18, (a, i) => tube([[i % 2 ? -0.17 : 0.17, 0.38 + Math.cos(a) * 0.35, Math.sin(a) * 0.35], [i % 2 ? 0.17 : -0.17, 0.38 + Math.cos(a + 0.35) * 0.35, Math.sin(a + 0.35) * 0.35]], [0.008, 0.008], 4))), hemp);
+    // And the crape: over the top, and down on both sides.
+    b.part('root', join(...[-1, 0, 1].map((k) => tube([-1.5, -0.9, -0.3, 0.3, 0.9, 1.5].map((a, i): V3 => [k * 0.075 + (i % 2) * 0.012, 0.38 + Math.cos(a) * 0.365, Math.sin(a) * 0.365]), [0.012, 0.04, 0.044, 0.044, 0.04, 0.012], 5))), { c: '#26242a', v: 0.08, top: 0.1 });
+  },
+};
+/** A hand and a half long, never painted, and for a girl of three. In its paper. */
+const toyBoat: CharacterDefinition = {
+  ...still(), height: 0.5, radius: 0.25,
+  build(b) {
+    const rib = (t: number): readonly [w: number, y: number] => [0.085 * Math.sqrt(Math.max(0, 1 - (t * t) ** 1.5)), 0.125 + 0.03 * t * t];
+    for (let k = 0; k < 4; k++) b.part('root', join(...[-1, 1].map((s) => tube([-1, -0.6, 0, 0.6, 1].map((t): V3 => { const [w, y] = rib(t); return [s * w * (1 - k * 0.24), y - k * 0.026, t * (0.24 - k * 0.012)]; }), Array<number>(5).fill(0.021), 4))), { c: k === 0 ? '#c7a878' : '#d6ba8c', v: 0.08, top: 0.14 });
+    b.part('root', xf(slab(0.07, 0.006, 0.16), { p: [0, 0.115, 0] }), wood);
+    b.part('root', tube([[0, 0.1, 0.03], [0.004, 0.47, 0.02]], [0.011, 0.007], 5), wood); b.part('root', tube([[0, 0.17, 0.02], [0, 0.18, -0.19]], [0.006, 0.006], 4), wood);
+    b.part('root', loft([{ y: 0.185, rx: 0.006, rz: 0.098, z: -0.085 }, { y: 0.325, rx: 0.014, rz: 0.055, z: -0.045 }, { y: 0.455, rx: 0.004, rz: 0.008, z: 0.004 }], { n: 8 }), { c: '#efe6d0', v: 0.05, top: 0.1 });
+    b.part('root', join(...ring(5, (a, i) => xf(slab(0.095, 0.004, 0.1), { p: [Math.sin(a) * 0.1, 0.02 + (i % 2) * 0.012, Math.cos(a) * 0.17], r: [Math.cos(a) * -0.24, 0.3 * i, Math.sin(a) * 0.24] }))), { c: '#b79a6d', v: 0.08, top: 0.1 });
+  },
+};
 
 export const COAST_THINGS: Readonly<Record<string, CharacterDefinition>> = {
-  roof_rope: roofRope, sea_glass: seaGlass, scurvy_grass: scurvyGrass, gull_nest: gullNest, letter_nest: letterNest, tarpaulin, round_stones: roundStones, kale_head: kale, glass_finger: glassFinger, weather_bottle: weatherBottle, old_lamp: oldLamp, carried_coffin: coffin, turned_boat: turnedBoat,
+  roof_rope: roofRope, sea_glass: seaGlass, scurvy_grass: scurvyGrass, gull_nest: gullNest, letter_nest: letterNest, tarpaulin, round_stones: roundStones, kale_head: kale, glass_finger: glassFinger, weather_bottle: weatherBottle, old_lamp: oldLamp, carried_coffin: coffin, turned_boat: turnedBoat, band_drum: bandDrum, toy_boat: toyBoat,
 };
