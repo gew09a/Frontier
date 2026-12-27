@@ -13,7 +13,8 @@ export const jadeSpot = lay('jadewater', [
   way('halcyon', town('palms'), place('punctual_shore'), 0.55),
   way('aseason', place('gardens'), town('verdance'), 0.4),
   way('air', town('breath'), place('courts'), 0.45),
-  way('sweeps', place('courts'), town('breath'), 0.3, 44),
+  // Between Verdance and the Courts everybody comes by here, and for a minute there is nobody else.
+  way('sweeps', place('courts'), town('verdance'), 0.25, 44),
   way('cheese', place('leaning_house'), town('verdance'), 0.5),
   way('spear', town('breath'), place('knuckles'), 0.5),
   way('halfway', town('fever'), place('last_wet_stone'), 0.5),
@@ -24,5 +25,10 @@ export const jadeSpot = lay('jadewater', [
   way('freshrain', town('steps'), place('loud_house'), 0.5),
   way('thinsoup', town('steps'), place('stair_mouth'), 0.45),
   way('ninehundred', town('steps'), place('falls'), 0.28),
+  way('parrot', town('verdance'), place('gutters'), 0.5),
+  way('signpost', town('breath'), town('fever'), 0.5),
+  way('callmejack', place('knuckles'), place('courts'), 0.5),
+  way('thewax', place('loud_house'), place('temple_yard'), 0.4),
+  way('onestep', town('steps'), place('terraces'), 0.6),
   way('ascent', town('steps'), place('temple_yard'), 0.5, 52),
 ], () => [], true);

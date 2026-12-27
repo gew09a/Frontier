@@ -147,4 +147,50 @@ const HUNDRED: Piece = about({
   end: { good: 'He has given you what he had put by for whoever finds it.', bad: 'One. Two. Three.' }, share: 0.3, coins: 69,
 }, () => jadeSpot('ninehundred'));
 
-export const JADESIDE: readonly Piece[] = [MINUTE, FRONT, HALCYON, SEASON, AIR, CHEESE, SPEAR, HALF, SOUP, DRY, SIEGE, SEASONS, FRESH, THIN, HUNDRED];
+const PARROT: Piece = about({
+  roams: true, meant: from(28), id: 'parrot', title: 'It Says That He Is Back', body: 'folk_farmwife', name: 'A Woman With a Covered Cage', with: { body: 'carried_bundle', ahead: 0.1, up: 0.5 }, comes: 'A woman is coming towards you with a cage under a cloth, and is having words with it',
+  opens: [['Back! Sorry. That was the parrot.', 2800], ['He left it with me, so that it\'d tell me when he\'s back.', 3200], ['Back! You see. All day long.', 2600]],
+  goes: 'It doesn\'t mean YOU! It doesn\'t mean anybody!', left: 'Behind you somebody says "Back!", and somebody sighs.',
+  stands: 'She has put a corner of the cloth up, so that it can have a look at you',
+  stays: [['The first year I ran to the door. Every time.', 3000], ['Now I say, so you are, and put the kettle on.', 3000], ['I shouldn\'t know what to do, if it was him. You have this. I always make for two.', 4200]],
+  end: { good: 'You have had what was meant for somebody else. "Back," something said, as you went.', bad: 'It has called after you. You did not answer, and it is used to that.' }, share: 0.3, coins: 13, goods: { bread: 1, stew: 1 },
+}, () => jadeSpot('parrot'));
+
+const SIGN: Piece = about({
+  roams: true, meant: from(29), id: 'signpost', title: 'It Was Right on Monday', body: 'folk_miner', name: 'A Man With a Signpost', with: { body: 'tally_post', ahead: 0.6 }, comes: 'A man is coming along with a signpost in his arms, and is holding it so that it points to where he has been',
+  opens: [['Don\'t go by this! It was right on Monday.', 3000], ['The ground goes down, and it turns a bit, going.', 3000], ['I\'ve sent forty people to Low Palms who wanted the doctor.', 3400]],
+  goes: 'It\'s the OTHER way! Or it was!', left: 'Somebody is hammering behind you, and then it is quiet, and then he says "Oh."',
+  stands: 'He has put it up beside you, and is looking where it points',
+  stays: [['They were very nice about it. One of them has married there.', 3400], ['Which way have you come? No, don\'t point. I\'ll only write it down.', 3800], ['You\'d better have this. It\'s from the last one who thanked me, and he wanted the harbour.', 4200]],
+  end: { good: 'He has turned it round once more, to be on the safe side.', bad: 'It points at you now. He has written it down.' }, share: 0.3, coins: 79,
+}, () => jadeSpot('signpost'));
+
+const JACK: Piece = about({
+  roams: true, meant: from(29), id: 'callmejack', title: 'Call Me Jack', body: 'lizard_hunter', name: 'Somebody Called Jack, for Now', comes: 'A lizard is running towards you, looks at your boots, and slows down',
+  opens: [['Good day. I am Jack. It is only with me.', 3000], ['A traveller said to me, "Call me Jack." And then he went away without it.', 3800], ['I have kept it dry.', 2400]],
+  goes: 'If you are HIM, you need only say so!', left: 'He is asking a heron whether it has lost anything.',
+  stands: 'He is waiting, in case it comes back to you',
+  stays: [['He had boots. He was in a hurry. It is not much to go by.', 3400], ['My own is Long Evening. I gave him that, so that he should not be without.', 3800], ['If you meet a Long Evening in boots, say that I am well. And take this. Jack would want you to.', 4400]],
+  end: { good: 'Somebody called Jack has given you a present. He was very glad that he could.', bad: 'He is keeping it a while longer.' }, share: 0.3, coins: 17, goods: { swift: 1 },
+}, () => jadeSpot('callmejack'));
+
+const WAX: Piece = about({
+  roams: true, meant: from(30), id: 'thewax', title: 'It Is the Wax', body: 'lizard_shaman', name: 'Somebody With Wax in His Ears', comes: 'An old lizard is coming towards you, and is wishing everything he passes a good day, very loudly',
+  opens: [['GOOD DAY! I cannot hear you! It is the WAX!', 3000], ['It is for the BELLS! My wife put it in! In the SPRING!', 3200], ['She said something, afterwards! I did not hear WHAT!', 3200]],
+  goes: 'I SAID GOOD DAY!', left: 'He is wishing a tree a good day. It has not answered, and he does not mind.',
+  stands: 'He is watching your mouth, and is nodding in the wrong places',
+  stays: [['Is it LOUD? Nod!', 2400], ['You have nodded! Or you have a FLY!', 2800], ['I think that she said, take it out when it is OVER! Is it over? Here, have SOME! There is a great deal of it!', 4600]],
+  end: { good: 'You have a little wax. It is still warm. A long way off somebody is wishing a stone a good day.', bad: 'One can hear him as far as the next bend.' }, share: 0.3, coins: 15, goods: { potion: 1 },
+}, () => jadeSpot('thewax'));
+
+/** It is the one that somebody counts and does not find (`ninehundred`). */
+const ONE: Piece = about({
+  roams: true, meant: from(31), id: 'onestep', title: 'One That Nobody Used', body: 'lizard_hunter', name: 'Somebody With Something Flat', with: { body: 'supply_crate', ahead: 0.55, up: 0.35, down: true }, comes: 'Somebody is coming towards you with something heavy in his arms, and has only just seen you',
+  opens: [['It is not a step.', 2600], ['It is a step. It was the one that nobody used. Everybody goes over it.', 3600], ['I sit on it. One may sit on a step.', 2800]],
+  goes: 'You have seen NOTHING! It is a very good STONE!', left: 'He is sitting on it, and looking as if he had always sat there.',
+  stands: 'He has put it down beside you, and is standing in front of it',
+  stays: [['He counts them, the one with the finger. I have heard him.', 3400], ['I should put it back. But he is so glad every time, when he looks for it.', 3800], ['You will not say? Then this is with you, and the step is with me, and he has something to do.', 4200]],
+  end: { good: 'He has carried it on, up the hill. It must be a good step.', bad: 'Something very heavy has been put down behind a bush.' }, share: 0.3, coins: 88,
+}, () => jadeSpot('onestep'));
+
+export const JADESIDE: readonly Piece[] = [MINUTE, FRONT, HALCYON, SEASON, AIR, CHEESE, SPEAR, HALF, SOUP, DRY, SIEGE, SEASONS, FRESH, THIN, HUNDRED, PARROT, SIGN, JACK, WAX, ONE];
