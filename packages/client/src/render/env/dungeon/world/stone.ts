@@ -5,6 +5,7 @@ import { LATE } from '../../../order.ts';
 import { LAMPS, lampUniforms } from '../material.ts';
 import { KEY_GLSL, keyUniforms } from './key.ts';
 import { LIT_MOST } from './mason.ts';
+import { riverUniforms } from './river.ts';
 
 /**
  * What everything great is drawn with: rock, ground, masonry, timber, in one batch and so in one call. Each corner brings its paint and, kept apart
@@ -36,6 +37,7 @@ uniform vec4 uLampAt[${LAMPS}];
 uniform vec4 uLampHue[${LAMPS}];
 uniform vec4 uBeds;
 uniform vec4 uNets;
+uniform float uDuck;
 ${PLAIN ? '' : KEY_GLSL}
 `;
 /** What the corners are too far apart for: beds and runs on rock, joints, chips and lime on what has been hewn, the edge between two grounds. */
@@ -71,6 +73,8 @@ const ROCK = PLAIN ? '' : /* glsl */`
 }
 `;
 const LIT = /* glsl */`
+// Windows and flames duck when the bell strikes.
+if ( vGlow >= 0.3 ) diffuseColor.rgb *= 1.0 - 0.72 * uDuck;
 ${ROCK}
 vec3 outgoingLight;
 {
@@ -105,13 +109,13 @@ ${PLAIN ? '' : /* glsl */`
     extra += uLampHue[ i ].rgb * ( uLampHue[ i ].w + 0.16 ) * face * fall * fall;
     glint += uLampHue[ i ].rgb * pow( max( dot( normal, normalize( dir + eye ) ), 0.0 ), 42.0 ) * fall * step( 0.0, face ) * 0.5 * gloss;
   }
-  outgoingLight = diffuseColor.rgb * max( lit + extra, lit * 0.5 ) + glint * 0.34;
+  outgoingLight = diffuseColor.rgb * max( lit + extra * ( 1.0 - 0.8 * uDuck ), lit * 0.5 ) + glint * 0.34;
 }
 `;
 let stone: THREE.MeshToonMaterial | null = null;
 export function stoneMaterial(): THREE.MeshToonMaterial {
   return (stone ??= createWorldMaterial({ key: 'deep-stone', pall: false, late: LATE.ground, patch: (s) => {
-    Object.assign(s.uniforms, lampUniforms, stoneUniforms, keyUniforms);
+    Object.assign(s.uniforms, lampUniforms, stoneUniforms, keyUniforms, { uDuck: riverUniforms.uDuck });
     s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec4 aLit;\nvarying vec3 vHallAt;\nvarying vec4 vLit;\nvarying float vUp;\nvoid main() {').replace('#include <project_vertex>', `${VERT}\n#include <project_vertex>`);
     const cut = s.fragmentShader.replace(/vec3 outgoingLight = [^;]+;/, LIT);
     if (cut === s.fragmentShader) throw new Error('three.js has changed: the stone material does not find its place');

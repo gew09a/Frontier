@@ -16,7 +16,7 @@ export interface RockPaint {
 }
 export const ROCK_PAINTS = {
   hollow: { pale: '#928c7b', dark: '#66655e', band: '#97805f', deep: '#23302d', top: '#59603a', tops: 0.55, tide: 2.6 },
-  lime: { pale: '#aaa48f', dark: '#7b7a6d', band: '#a8926b', deep: '#26342c', top: '#5c6b3c', tops: 0.75, tide: 9 },
+  lime: { pale: '#c0b9a3', dark: '#908c7c', band: '#b39c74', deep: '#33413a', top: '#64723f', tops: 0.7, tide: 4.5 },
 } as const satisfies Record<string, RockPaint>;
 type Rgb = readonly [number, number, number];
 const known = new Map<string, Rgb>();

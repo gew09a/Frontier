@@ -1,6 +1,8 @@
 import type { FallPlan } from '../world/fall.ts';
 import type { Box3, Solid, V3 } from '../world/field.ts';
 import type { Mason } from '../world/mason.ts';
+import type { NicheWall } from '../world/niches.ts';
+import type { PagesPlan } from '../world/pages.ts';
 import type { RockPaint } from '../world/paint.ts';
 import type { DeadRows, RiverSky } from '../world/river.ts';
 import type { RockKind } from '../world/rock.ts';
@@ -36,11 +38,16 @@ export interface Look {
   /** Floors stand on rock that falls away beside them so steeply, metres down for each metre out; and the bottom of the water. */
   stands: { falls: number; bed: number };
   mere?: { y: number; /** 0..1: how much of the picture is spent on what stands upside down in it. */ mirror: number };
-  sky?: Omit<RiverSky, 'dead'> & { dead?: Omit<DeadRows, 'inside'>; /** How strongly nets of light wander over the ground. */ nets: number };
+  sky?: Omit<RiverSky, 'dead'> & { dead?: Omit<DeadRows, 'inside'>; /** How strongly nets of light wander over the ground. */ nets: number;
+    /** It shivers from this place every so many seconds, and oftener once somebody has fallen. Everybody inside sees it at the same moment. */ toll?: { at: readonly [x: number, z: number]; every: number; then?: { boss: string; every: number } };
+    /** Whose end lays it still. */ still?: string };
   falls?: readonly (FallPlan & { /** All of it while this pool stands as high as `full`, a few threads at `choked`. */ pool?: { id: string; full: number; choked: number } })[];
   /** The one light with edges. */
   key?: { dir: V3; hue: Rgb; mid: V3; half: number };
   works?: readonly Work[];
+  niches?: readonly NicheWall[];
+  /** What drifts over all of it once somebody has fallen. */
+  pages?: PagesPlan & { boss: string };
   /** Rooms whose walls and roofs are not made from the plan, because a piece or a work stands there. */
   bare?: readonly string[];
   lamps: readonly LampLook[];
