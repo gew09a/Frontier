@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Those who came to ask, the mill that grinds what nobody asks for, and those who keep it all until somebody does. Levels 14 to 18. */
 export const WAITING: Readonly<Record<string, TaleDraft>> = {
   forty_blankets: {
-    level: 14, name: 'From Nobody in Particular', giver: 'idony', ender: 'ines', after: ['letters'], weight: 0.4,
+    level: 15, name: 'From Nobody in Particular', giver: 'idony', ender: 'ines', after: ['letters'], weight: 0.4,
     text: 'There\'s a camp down the river, past the bend. Upriver people. They\'ve written to ask whether they may stay. I haven\'t answered.\n\nTake them this bundle. Item, blankets, forty.',
     calls: 'I should be obliged if you\'d say they were from nobody in particular!',
     wait: 'Down the river, past the bend. Look for chairs.',
@@ -12,7 +12,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Take the blankets to the Waiting')], pay: { goods: { eel_pie: 2 } },
   },
   labels: {
-    level: 15, name: 'Kept', giver: 'ines', after: ['forty_blankets'],
+    level: 16, name: 'Kept', giver: 'ines',
     text: 'Things get left by the tents at night. A ring, a cap, clean, with a label on.\n\nIt\'s the hags, west of here. Get me six labels off them. I want to know what they write down.',
     calls: 'They\'ll be on string! I\'ll say this for them, they\'re tidy!',
     wait: 'They\'ll be on string. I\'ll say this for them, they\'re tidy.',
@@ -20,7 +20,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('fen_hag', 6, 'Labels', 'keeping', 0.6)], pay: { gear: ['chest', 'waist'] },
   },
   knot: {
-    level: 15, name: 'A Bow With a Tuck', giver: 'ines', ender: 'wilkin', after: ['labels'], weight: 0.5,
+    level: 16, name: 'A Bow With a Tuck', giver: 'ines', ender: 'wilkin', after: ['labels'], weight: 0.5,
     text: 'One hand ties them all. Look, the end\'s tucked back under. You\'d do that for somebody small who runs about.\n\nThere\'s a clerk in Reedwick who knows knots. Show him. I\'d like a name.',
     calls: 'Don\'t pull it! Let him see it tied!',
     wait: 'Don\'t pull it. Let him see it tied.',
@@ -76,6 +76,15 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('miller', 1, 'Quern told he can stop', 'millpool', { inside: 'sunken_mill' })], pay: { gear: ['weapon', 'chest', 'head'], rarity: 'rare' },
   },
   // ── With the hags ──
+  tobias: {
+    page: 12, level: 17, name: 'Is There a Light', giver: 'prudence', after: ['relief', 'silt'], hard: true, weight: 1.7,
+    text: 'That\'s hers, yes. Wipe your feet.\n\nHe built that tower to look at it, her Tobias. He\'s in Old Reedwick, under the water, and he looks the wrong way. Every night he asks, "Is there a light?" Every night she asks me whether he\'s said anything. It\'s five minutes\' walk.\n\nSomebody ought to tell him that there is. Somebody who can fight, I\'m afraid.',
+    calls: 'He\'ll be facing the sea! You\'ll have to turn him round!',
+    wait: 'He has never liked the answer. But nobody\'s ever given him this one.',
+    done: 'He went up to bed? By himself?\n\nI told her. She didn\'t say anything. She moved her hand on the rope, about so much. I\'ve sat with her for thirty-six years, and that\'s the first time that I\'ve seen her let go of any of it.',
+    cheers: 'Hal Ladder\'s been shouting that he wants to see you! Along the shore, at the Stilts!',
+    goals: [kill('reeve_tobias', 1, 'Reeve Tobias told that there is', 'old_reedwick')], pay: { gear: ['weapon', 'trinket', 'shoulders'], rarity: 'rare' },
+  },
   overflow: {
     level: 17, name: 'Not Enough Shelves', giver: 'prudence', after: ['somebody_nine'],
     text: 'We\'re full, that\'s all it is. The ones there\'s no room for stand about in Old Reedwick, getting cold.\n\nThey only want to be somebody\'s. Tire them first, poor things, and tie a label on. Seven.',

@@ -14,10 +14,10 @@ export const PEAT: Readonly<Record<string, TaleDraft>> = {
   six_feet: {
     level: 14, name: 'Six Feet Too High', giver: 'ambrose', after: ['pegs'],
     text: 'The sea stands at nought. The water here stands at six feet. It has no business to.\n\nWould you hold the staff for me at three places? I believe that somebody has put in a plug.',
-    calls: 'The Cuttings, the Bellwater, the Folly! And upright, like a good child!',
+    calls: 'The Cuttings, the Bellwater, the Give! And upright, like a good child!',
     wait: 'Upright. The bubble should sit in the middle, like a good child.',
     done: 'Six feet, six feet, and six feet and a thumb. It is still coming up.\n\nI was born in a cellar. I swore I would find every inch of wet in the world and run it off. I\'ve never before met any that was being kept.',
-    goals: [explore('cuttings', 'The staff at the Cuttings', { r: 20 }), explore('bellwater', 'The staff at the Bellwater', { r: 20 }), explore('folly', 'The staff at the Folly', { at: by('folly', 's', 50), r: 18 })], pay: { gear: ['ring', 'waist'] },
+    goals: [explore('cuttings', 'The staff at the Cuttings', { r: 20 }), explore('bellwater', 'The staff at the Bellwater', { r: 20 }), explore('give', 'The staff on the Give', { at: by('give', 'ne', 90), r: 20 })], pay: { gear: ['ring', 'waist'] },
   },
   faces: {
     level: 13, name: 'If It\'s Got Eyelashes', giver: 'dorcas',

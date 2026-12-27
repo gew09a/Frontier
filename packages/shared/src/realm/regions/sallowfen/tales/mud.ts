@@ -75,14 +75,6 @@ export const MUD: Readonly<Record<string, TaleDraft>> = {
     done: '"Voted, to hang hurdles in the Mouths, so that nothing more be lost to us. For, forty. Against, seven." And there\'s my gran, third one down.\n\nThey told us she\'d gone off in a temper. Get me a cloth. It\'s the vinegar.',
     goals: [use('sunk_shelf', 6, 'Shelves felt along', 'old_reedwick')], pay: { gear: ['shoulders', 'legs'] },
   },
-  tobias: {
-    level: 17, name: 'Is There a Light', giver: 'matthias', after: ['old_book'], hard: true, weight: 1.7,
-    text: 'It\'s the first Reeve, in Old Reedwick. Toward midnight he asks, "Is there a light?" I\'ve never answered.\n\nSomebody ought to tell him he can go to bed. Somebody who can fight, I\'m afraid.',
-    calls: 'It was his wife who went to hold the hurdles! Nobody sent her!',
-    wait: 'He has never liked the answer.',
-    done: 'I heard him ask. Then I heard you. And then I didn\'t hear him ask.\n\nI took my own lamp out on the sand and held it up, toward the south. I think something down there did the same.',
-    goals: [kill('reeve_tobias', 1, 'Reeve Tobias sent to bed', 'old_reedwick')], pay: { gear: ['weapon', 'trinket', 'shoulders'], rarity: 'rare' },
-  },
   one_missing: {
     level: 18, name: 'Thirty-Nine', giver: 'matthias', after: ['gone_out'], weight: 0.9,
     text: 'There were forty bottles on the beach. This morning there were thirty-nine!\n\nIt\'ll have gone north, to the harbour under the cliffs. Would you stand on the quay for me, just in case?',

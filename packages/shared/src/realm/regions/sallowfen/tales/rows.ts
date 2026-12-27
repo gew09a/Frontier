@@ -4,24 +4,24 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Why the boglings upriver sit in rows and all look this way. Levels 12 to 15. */
 export const ROWS: Readonly<Record<string, TaleDraft>> = {
   rows: {
-    level: 12, name: 'He Says Hush', giver: 'pim', minLevel: 11,
+    level: 12, name: 'He Says Hush', giver: 'pim', ender: 'dribble',
     text: 'He says hush. There\'s something in the water that goes mmm.\n\nThe boglings have gone quiet too! They\'re on Lantern Island, in rows, with gaps. Go and sit in four! What are they looking at?',
     calls: 'Don\'t fidget! They hate it if you fidget, that was last time!',
     wait: 'Just sit. Don\'t fidget. They hate it if you fidget, that was last time.',
-    done: 'They\'re looking at our bit?\n\nHe\'s gone a funny colour. He said a word! He said "bell". That\'s the first one since the frost. Osk, say it again.\n\nNo. He\'s used it up.',
+    done: 'You sat badly, but you sat.\n\nThey look at the voice. It lives in the deep bit, by the old man who does not talk. They bring it supper. I have a question about that.',
     goals: [use('empty_place', 4, 'Empty places sat in', 'lantern_island')], pay: { gear: ['back', 'chest'] },
   },
   covered_dish: {
-    level: 13, name: 'The Collection', giver: 'pim', after: ['rows'],
+    level: 13, name: 'The Collection', giver: 'pim',
     text: 'The boglings have got dishes, with cloths on, like supper! They carry them down the river, and come back, and they\'re empty!\n\nIf you knock them over they drop it. Get six.',
     calls: 'And don\'t lick anything!',
     wait: 'They\'re clean cloths. Where does a bogling get a clean cloth?',
-    done: 'Eels. Those are our eels! And somebody\'s bread with a bite out, and they\'ve turned the bite round to the back.\n\nHe keeps looking at the cloths. He did a roof, and then he did water. That\'s the abbey. The one that sank.',
+    done: 'Eels. Those are our eels! And somebody\'s bread with a bite out, and they\'ve turned the bite round to the back.\n\nHe\'s gone a funny colour. He said a word! He said "bell". That\'s the first one since the frost. Then he did a roof, and then he did water. That\'s the abbey. The one that sank.',
     goals: [collect(['pew_bogling', 'bogling_deacon'], 6, 'Covered dishes', 'lantern_island', 0.5)], pay: { gear: ['wrists', 'waist'] },
   },
   bearers: {
-    level: 13, name: 'A Question About the Sitting', giver: 'dribble', after: ['covered_dish'], weight: 1.2,
-    text: 'You sat badly, but you sat.\n\nThey say, carry the dish to the voice, and do not look. Nine times I did not look. Tonight I will. The others will not like it. Walk with me.',
+    level: 13, name: 'A Question About the Sitting', giver: 'dribble', after: ['rows'], weight: 1.2,
+    text: 'They say, carry the dish to the voice, and do not look. Nine times I did not look. Tonight I will. The others will not like it.\n\nWalk with me. It is not far. I have not been that far.',
     calls: 'If I stop, push. Not hard. I am soft at the back.',
     wait: 'If I stop, push. Not hard. I am soft at the back.',
     done: 'It was a toad. I sat eleven weeks for a toad.\n\nIt ate a thing that is not food, and it cried, and we brought it supper. I think I will go on sitting. But I will sit where I can see.',
