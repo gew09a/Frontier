@@ -1,6 +1,6 @@
 import { atan2, cos, hypot, sin } from '../exact.ts';
 import { CONTINENT_CLIMB, type RegionId } from '../continent/api.ts';
-import { contHeight, contRoadDistance, contRoads, contSlope, regionAt, waterAt } from '../continent/index.ts';
+import { contHeight, contRoadDistance, contRoads, contSlope, regionAt, theLand, waterAt } from '../continent/index.ts';
 import { besideFind } from '../finds/defs.ts';
 import { SPOTS } from '../finds/spots.ts';
 import type { Structure } from '../frontier/layout.ts';
@@ -8,6 +8,7 @@ import { hashString, mulberry32 } from '../rng.ts';
 import { plateOf } from '../sense/tidy.ts';
 import { holdOn } from '../war/defs.ts';
 import { townOf } from './builtTown.ts';
+import { onFoot, type Foot } from './foot.ts';
 import type { Spot } from './ground.ts';
 import type { HubPlan } from './hubs.ts';
 import { SHAPED } from './pins.ts';
@@ -49,6 +50,11 @@ function heap(): { push(cost: number, i: number): void; pop(): number; size(): n
 export const smooth = (way: readonly Spot[]): Spot[] => { let l = [...way]; for (let r = 0; r < 3; r++) l = [l[0]!, ...l.slice(1).flatMap((q, i) => { const p = l[i]!; return [{ x: p.x * 0.75 + q.x * 0.25, z: p.z * 0.75 + q.z * 0.25 }, { x: p.x * 0.25 + q.x * 0.75, z: p.z * 0.25 + q.z * 0.75 }]; }), l.at(-1)!]; return l; };
 const roadsOf = (region: RegionId, lanes: readonly (readonly Spot[])[], towns: readonly HubPlan[]): (readonly Spot[])[] => [...contRoads().map((r) => r.points as readonly Spot[]).filter((l) => l.some((p) => regionAt(p.x, p.z) === region)), ...lanes, ...towns.flatMap((t) => townOf(t)?.streets.map((s) => s.line.points as readonly Spot[]) ?? [])];
 
+/** Where the rule for walls holds a track runs where feet do: not along the top of a ridge nobody gets up to, and not from there down into the next valley. */
+const feetIn = (region: RegionId): Foot | null => (SHAPED.includes(region) && theLand().sampleGrid ? onFoot(region) : null);
+/** Metres of it one after the other where nobody can stand. A stone as high as a knee is no wall: one goes round it (roundLips). */
+const astray = (f: Foot, a: Spot, b: Spot, within: number): number => { const n = Math.ceil(hypot(b.x - a.x, b.z - a.z)); let most = 0, now = 0; for (let i = 0; i <= n; i++) { const t = n ? i / n : 0; now = f.reach(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, within) ? 0 : now + 1; if (now > most) most = now; } return most; };
+
 /** The country in squares of six metres, what one walks on in each, and a search over it. */
 interface Field { of(x: number, z: number): number; at(i: number): Spot; what: Uint8Array; cost: Float64Array; again(i: number): void; /** Not this way: the water is too wide there. */ shut(i: number): void; search(starts: readonly number[], goal?: number, least?: number): void; pathTo(i: number): number[]; roads(): number[] }
 function fieldOf(o: { region: RegionId; about: readonly Spot[]; /** Metres it looks beyond them. */ edge?: number; /** People live at the end of it: it keeps out of sight of the Host, as roads do, goes round towns. */ home?: readonly HubPlan[]; /** Rise a metre along it, at the most. */ climb?: number; roads: readonly (readonly Spot[])[]; worn: readonly Clearing[]; structures: readonly Structure[]; spawns: readonly RealmSpawn[]; tilled(x: number, z: number, r: number): boolean }): Field {
@@ -60,9 +66,16 @@ function fieldOf(o: { region: RegionId; about: readonly Spot[]; /** Metres it lo
   for (const l of o.roads) for (const q of evenly(l, 3)) round(what, q.x, q.z, 3, ROAD);
   for (const s of o.structures) { const p = plateOf(s); round(solid, p.cx, p.cz, p.r * 0.8 + 0.8, 1); }
   for (const s of o.spawns) if (!s.mild) round(solid, s.x, s.z, 13, 2);
+  const feet = feetIn(region), known = feet ? new Uint8Array(n * 4) : null, DIR = [1, w - 1, w, w + 1];
+  /** One gets from this square to the next, on foot. Beside a road there is a bank, and its square may have its middle on it. */
+  const passes = (i: number, k: number): boolean => {
+    if (!feet || (what[i] === ROAD && what[k] === ROAD)) return true; const e = Math.min(i, k) * 4 + DIR.indexOf(Math.abs(k - i)); let v = known![e]!;
+    if (!v) v = known![e] = astray(feet, at(i), at(k), what[i] === ROAD || what[k] === ROAD ? 1.5 : 0) > 0 ? 2 : 1; return v === 1;
+  };
   /** What a metre costs here, in metres of road; nothing is shut that one can walk on, or somebody's place might have no way at all. */
   const dear = (i: number): number => {
     if (what[i] === ROAD) return 0.12; const p = at(i); if (regionAt(p.x, p.z) !== region || holdOn(p.x, p.z, 14) || o.home?.some((t) => hypot(t.square.x - p.x, t.square.z - p.z) < t.r - 2)) return Infinity;
+    if (feet && !feet.reach(p.x, p.z, 2)) return Infinity;
     if (what[i] === TRODDEN) return 0.25;
     const steep = contSlope(p.x, p.z, 4); if (steep > CLIFF) return Infinity; const wet = Math.max(...[[0, 0], [3, 0], [-3, 0], [0, 3], [0, -3]].map(([a, b]) => waterAt(p.x + a!, p.z + b!)?.depth ?? 0));
     return 1 + steep * 5 + Math.max(0, steep - STEEP) * 30 + (wet > TOO_DEEP ? 16 : wet * 20) + (solid[i] === 1 ? 7 : solid[i] === 2 ? 4 : 0) + (o.tilled(p.x, p.z, 2) ? 24 : 0) + (besideFind(p.x, p.z) ? 9 : 0) + (holdOn(p.x, p.z, SIGHT_M) ? (o.home ? 60 : 5) : 0);
@@ -73,7 +86,7 @@ function fieldOf(o: { region: RegionId; about: readonly Spot[]; /** Metres it lo
     cost.fill(Infinity); back.fill(-1); done.fill(0); const open = heap(); for (const i of starts) { cost[i] = 0; open.push(0, i); }
     while (open.size()) {
       const i = open.pop(), c = cost[i]!; if (done[i]) continue; done[i] = 1; if (i === goal) return; const cx = i % w, cz = Math.floor(i / w);
-      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { const nx = cx + dx, nz = cz + dz, k = nz * w + nx; if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= w || nz >= h || done[k]) continue; const d = (price[k] ||= dear(k)); if (d === Infinity || (d > 1 + STEEP * 5 && Math.abs(up(k) - up(i)) > (o.climb ?? CLIMB) * G * (dx && dz ? 1.414 : 1))) continue; const e = c + Math.max(least, d) * G * (dx && dz ? 1.414 : 1); if (e < cost[k]!) { cost[k] = e; back[k] = i; open.push(e, k); } }
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { const nx = cx + dx, nz = cz + dz, k = nz * w + nx; if ((!dx && !dz) || nx < 0 || nz < 0 || nx >= w || nz >= h || done[k]) continue; const d = (price[k] ||= dear(k)); if (d === Infinity || (d > 1 + STEEP * 5 && Math.abs(up(k) - up(i)) > (o.climb ?? CLIMB) * G * (dx && dz ? 1.414 : 1)) || !passes(i, k)) continue; const e = c + Math.max(least, d) * G * (dx && dz ? 1.414 : 1); if (e < cost[k]!) { cost[k] = e; back[k] = i; open.push(e, k); } }
     }
   };
   const pathTo = (i: number): number[] => { const l: number[] = []; for (; i !== -1; i = back[i]!) l.push(i); return l.reverse(); };
@@ -126,6 +139,7 @@ export function joinPlaces(o: Joining): Spot[][] {
   const trodden: Spot[][] = [];
   const { region } = o, goals = [...o.places].flatMap(([id, p]) => (p.hub ? [] : [{ id, ...(o.gates.get(id) ?? o.hearts.find((h) => h.area === id) ?? { x: p.outline.x, z: p.outline.z }) }])); if (!goals.length) return trodden;
   const { of, at, what, cost, search, pathTo, again, shut, roads } = fieldOf({ ...o, structures: [...o.structures, ...o.coming], about: [...goals, ...[...o.places.values()].map((p) => p.outline)], roads: roadsOf(region, o.lanes, o.towns) });
+  const feet = feetIn(region), strays = new Set<number>();
   /** What there is no track on yet gets one. */
   const deep = (i: number): boolean => { const p = at(i); return (waterAt(p.x, p.z)?.depth ?? 0) > TOO_DEEP; };
   /** False where no bridge would hold: then one looks for another way, and not over that water again. */
@@ -133,11 +147,13 @@ export function joinPlaces(o: Joining): Spot[][] {
     let all = true;
     for (let a = 1; a < path.length; a++) {
       if (what[path[a]!]) continue; let b = a; while (b < path.length - 1 && !what[path[b]!]) b++;
-      const piece = path.slice(a - 1, b + 1), begins = what[piece[0]!] === ROAD; a = b; if ((piece.length - 2) * G < LEAST_M && !piece.some(deep)) continue; if (!tread(piece.map(at), begins, id)) { all = false; for (const i of piece) if (deep(i)) shut(i); continue; } for (const i of piece) if (!what[i]) { what[i] = TRODDEN; again(i); }
+      const piece = path.slice(a - 1, b + 1), begins = what[piece[0]!] === ROAD; a = b; if ((piece.length - 2) * G < LEAST_M && !piece.some(deep)) continue; if (!tread(piece.map(at), begins, id)) { all = false; for (const i of piece) if (deep(i) || strays.has(i)) shut(i); continue; } for (const i of piece) if (!what[i]) { what[i] = TRODDEN; again(i); }
     }
     return all;
   };
-  const ends = goals.map((q) => ({ ...q, i: of(q.x, q.z) })).filter((q) => q.i >= 0), there = (q: { i: number }): boolean => cost[q.i]! < Infinity;
+  /** The middle of a place may lie on a rock: then the track ends before it. */
+  const endOf = (q: Spot): number => { if (!feet) return of(q.x, q.z); let best = -1, least = 40; for (let a = -36; a <= 36; a += G) for (let b = -36; b <= 36; b += G) { const d = hypot(a, b), i = d < least ? of(q.x + a, q.z + b) : -1; if (i < 0) continue; const p = at(i); if (feet.reach(p.x, p.z, 2)) { least = d; best = i; } } return best < 0 ? of(q.x, q.z) : best; };
+  const ends = goals.map((q) => ({ ...q, i: endOf(q) })).filter((q) => q.i >= 0), there = (q: { i: number }): boolean => cost[q.i]! < Infinity;
   // The dearest last: the way to a place far off runs along what the nearer ones have trodden.
   const joinAll = (list: readonly (typeof ends)[number][]): (typeof ends)[number][] => list.filter(there).sort((a, b) => cost[a.i]! - cost[b.i]!).map((g) => ({ g, path: pathTo(g.i) })).filter(({ g, path }) => !join(path, g.id)).map(({ g }) => g);
   const starts = roads(); search(starts); const cut = ends.filter((q) => !there(q)); for (let k = 0, left = joinAll(ends); k < 3 && left.length; k++) { search(starts); left = joinAll(left); }
@@ -183,6 +199,8 @@ export function joinPlaces(o: Joining): Spot[][] {
     way = smooth(way);
     const laid = bridged(roundLips(region, evenly(way, 4)), o.spans); if (!laid) return false;
     const rng = mulberry32(hashString(`${id} approach ${Math.round(way[0]!.x)} ${Math.round(way[0]!.z)}`)), fifth = (v: number): number => Math.round(v * 5) / 5, { lane } = laid;
+    // Its corners are cut, and beyond a corner there may be a wall: then not this way.
+    if (feet) { let over = false; for (let i = 1; i < lane.length; i++) if (astray(feet, lane[i - 1]!, lane[i]!, 1.5) > 2) { const k = of(lane[i]!.x, lane[i]!.z); if (k >= 0 && what[k] !== ROAD) { strays.add(k); over = true; } } if (over) return false; }
     o.spans.push(...laid.spans); o.ways.push(lane); trodden.push(lane);
     // Closer than they are wide, or it is a string of beads and no track.
     for (const q of evenly(lane, 2.8)) { if (contRoadDistance(q.x, q.z) > 0.5 && (waterAt(q.x, q.z)?.depth ?? 0) <= TOO_DEEP) o.worn.push({ x: fifth(q.x + (rng() - 0.5) * 0.7), z: fifth(q.z + (rng() - 0.5) * 0.7), r: fifth(TREAD_M + rng() * 0.4) }); }

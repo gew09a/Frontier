@@ -2,12 +2,16 @@ import { atan2, cos, hypot, sin, sq } from '../exact.ts';
 import { CELL_M } from '../continent/api.ts';
 import type { Structure } from '../frontier/layout.ts';
 import { hashString, mulberry32 } from '../rng.ts';
+import { contRoadDistance } from '../continent/index.ts';
+import { clearOf } from '../sense/clear.ts';
+import { PART_OF } from '../sense/roads.ts';
 import { sizeOf } from './boxes.ts';
 import { dry, type Spot } from './ground.ts';
 import { HEARTS } from './hearts.ts';
 import { cellKey, type Heart, type RegionPlan } from './plan.ts';
 import { DOWNS_WONDERS } from './wonders/downs.ts';
 import { FENS_WONDERS } from './wonders/fens.ts';
+import { GLOAM_WONDERS } from './wonders/gloam.ts';
 import type { Wonder } from './wonders/kit.ts';
 import { WOODS_WONDERS } from './wonders/woods.ts';
 
@@ -16,7 +20,7 @@ import { WOODS_WONDERS } from './wonders/woods.ts';
  * rider, a tor, a yard full of ships. One file for each country in wonders/. The plan as it is baked says where the middle of a place lies and which way it faces; what
  * stands here is laid over it when the land is there, on both sides alike. Nothing is drawn by lot that would have to be told.
  */
-const WONDERS: Readonly<Record<string, Wonder>> = { ...DOWNS_WONDERS, ...FENS_WONDERS, ...WOODS_WONDERS };
+const WONDERS: Readonly<Record<string, Wonder>> = { ...DOWNS_WONDERS, ...FENS_WONDERS, ...WOODS_WONDERS, ...GLOAM_WONDERS };
 
 const heartOf = (plan: Pick<RegionPlan, 'book'>, h: Heart): string | undefined => plan.book.draft.areas[h.area.slice(h.area.indexOf(':') + 1)]?.heart;
 /** Where the middle of it lies: the plan only knows the spot where there is something to do. */
@@ -26,6 +30,8 @@ function middleOf(h: Heart, name: string): { at(right: number, before: number): 
 }
 /** Whether all of it would stand on dry ground, with its middle there. For whoever looks for the site. */
 export const wouldBeDry = (name: string, area: string, at: (right: number, before: number) => Spot): boolean => (WONDERS[name]?.pieces(mulberry32(hashString(`${area} wonder`))) ?? []).every(([, right, before]) => { const p = at(right, before); return dry(p.x, p.z); });
+/** Whether none of it would stand in a road: a middle that is no piece of road itself lies beside one. */
+export const wouldBeClear = (name: string, area: string, at: (right: number, before: number) => Spot): boolean => (WONDERS[name]?.pieces(mulberry32(hashString(`${area} wonder`))) ?? []).every(([kind, right, before, , s = 1]) => { const p = at(right, before); return PART_OF.test(kind) || clearOf(kind, s, contRoadDistance(p.x, p.z)); });
 /** Every one of them with its pieces as they stand on the land, for tests and for tools. */
 export function wondersOf(plan: Pick<RegionPlan, 'book' | 'hearts'>): { area: string; name: string; middle: Spot; yaw: number; pieces: Structure[] }[] {
   return plan.hearts.flatMap((h) => {
