@@ -1,4 +1,5 @@
-import { CONTINENT_BOUNDS as B, REGIONS, REGION_IDS, contRoads, contSites, holdOfSite, planOf, regionAt, siteName, theLand, waystoneAt, type HoldDef, type RegionId, type Site, type WireTown } from '@frontier/shared';
+import { CONTINENT_BOUNDS as B, REGIONS, REGION_IDS, contRoads, contSites, holdOfSite, planOf, landInstalled, regionAt, siteById, siteName, theLand, waystoneAt, type HoldDef, type RegionId, type Site, type WireTown } from '@frontier/shared';
+import { ensureLand } from '../../../net/land.ts';
 import { landLabour } from '../../../render/env/continent/shared-labour.ts';
 import { div, h, keepFocusOut } from '../../dom.ts';
 import { iconClass } from '../../icons/index.ts';
@@ -41,7 +42,12 @@ interface Label { id: RegionId; el: HTMLButtonElement; x: number; z: number; nam
  */
 export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): Part {
   const { state } = ui.g, visited = createVisited();
-  const win = ui.windows.create({ id: 'land', title: 'The Aldermark', modal: true, group: 'all', onOpen: () => { fit(); begin(); centre(); stale = true; } });
+  const win = ui.windows.create({ id: 'land', title: 'The Aldermark', modal: true, group: 'all', onOpen: () => {
+    fit();
+    // The one who runs the game opens it from anywhere, and then the land may still have to be fetched.
+    if (!landInstalled()) { void ensureLand().then(() => { if (win.open) { begin(); centre(); stale = true; } }, () => { wait.textContent = 'The map could not be fetched.'; }); return; }
+    begin(); centre(); stale = true;
+  } });
   mount.appendChild(win.el);
   const body = div('land', win.body), view = div('land__view', body), sheet = div('land__sheet', view), side = div('land__side map__side', body);
   view.style.cssText = `width:${VIEW_W}px;height:${VIEW_H}px`; side.style.cssText = `width:${SIDE_W}px;height:${VIEW_H}px`;
@@ -68,7 +74,9 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   const marks: Mark[] = [], labels: Label[] = [];
   const clamp = (): void => { k = Math.max(LEAST, Math.min(MOST, k)); const w = VIEW_W / 2 / k, hh = VIEW_H / 2 / k, in_ = (v: number, half: number, lo: number, hi: number): number => (half * 2 >= hi - lo ? (lo + hi) / 2 : Math.max(lo + half, Math.min(hi - half, v))); cx = in_(cx, w, B.minX - 300, B.maxX + 300); cz = in_(cz, hh, B.minZ, B.maxZ); };
   const toX = (x: number): number => (x - cx) * k + VIEW_W / 2, toY = (z: number): number => (z - cz) * k + VIEW_H / 2;
-  const centre = (): void => { const me = state.me; if (me) { cx = me.x; cz = me.z; } moved = true; };
+  /** Where I am, or where one goes to get to me while I am in another land. */
+  const spot = (): { x: number; z: number } => { const me = state.me; return me && state.zone === 'continent' ? me : siteById('briarvale_gate') ?? { x: 0, z: 0 }; };
+  const centre = (): void => { ({ x: cx, z: cz } = spot()); moved = true; };
   /** Closer or further, keeping what lies under (px, py) where it is. */
   const zoom = (by: number, px = VIEW_W / 2, py = VIEW_H / 2): void => { const x = cx + (px - VIEW_W / 2) / k, z = cz + (py - VIEW_H / 2) / k; k *= by; k = Math.max(LEAST, Math.min(MOST, k)); cx = x - (px - VIEW_W / 2) / k; cz = z - (py - VIEW_H / 2) / k; moved = true; };
   const place = (): void => {
@@ -191,9 +199,10 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   return {
     update(_dt, now) {
       const me = state.me;
-      if (!me || state.zone !== 'continent') { if (win.open) ui.windows.toggle('land', false); return; }
-      if (now > nextLook) { nextLook = now + 1000; if (visited.step(me.name || 'me', me.x, me.z, state.ways)) stale = true; }
-      if (!win.open) return;
+      const there = state.zone === 'continent';
+      if (!me || (!there && !state.desk)) { if (win.open) ui.windows.toggle('land', false); return; }
+      if (there && now > nextLook) { nextLook = now + 1000; if (visited.step(me.name || 'me', me.x, me.z, state.ways)) stale = true; }
+      if (!win.open || !asked) return;
       if (tracking.followed !== followed) { followed = tracking.followed; stale = true; }
       if (stale) {
         stale = false; moved = true; shown = '';
@@ -206,17 +215,17 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
       if (state.towns !== drawn) { drawn = state.towns; moved = true; shown = ''; }
       if (state.war !== fought) { fought = state.war; moved = true; shown = ''; }
       if (moved) place();
-      const id = hovered ?? regionAt(me.x, me.z), key = `${id}`;
+      const here = spot(), id = hovered ?? regionAt(here.x, here.z), key = `${id}`;
       if (key !== shown) { shown = key; if (over) drawTown(over); else if (hold) drawHold(ui, hold, title, band, blurb, list); else { const was = list.scrollTop; drawSide(id); list.scrollTop = id === side_ ? was : 0; side_ = id; } for (const l of labels) l.el.classList.toggle('is-chosen', l.id === id); }
       mates.update('continent', (x, z) => { const px = toX(x), py = toY(z); return px > -20 && py > -20 && px < VIEW_W + 20 && py < VIEW_H + 20 ? { x: px, y: py } : null; });
       pointed.update('continent', now);
-      mine.style.transform = `translate(${toX(me.x).toFixed(1)}px,${toY(me.z).toFixed(1)}px)`;
+      mine.style.transform = `translate(${toX(here.x).toFixed(1)}px,${toY(here.z).toFixed(1)}px)`;
       const deg = Math.round((bearing(Math.sin(me.yaw), Math.cos(me.yaw)) * 60) / Math.PI) * 3;
       if (deg !== turn) { turn = deg; arrow.style.rotate = `${deg}deg`; }
       // Quests of people have their marks from doings.ts.
-      const t = tracking.followed, g = t && t.kind !== 'tale' ? tracking.aim(t) : null, there = g !== null && Number.isFinite(g.x) && g.r !== Infinity;
-      goal.hidden = !there;
-      if (there) goal.style.transform = `translate(${toX(g.x).toFixed(1)}px,${toY(g.z).toFixed(1)}px)`;
+      const t = tracking.followed, g = t && t.kind !== 'tale' ? tracking.aim(t) : null, aimed = there && g !== null && Number.isFinite(g.x) && g.r !== Infinity;
+      goal.hidden = !aimed;
+      if (aimed) goal.style.transform = `translate(${toX(g.x).toFixed(1)}px,${toY(g.z).toFixed(1)}px)`;
     },
   };
 }

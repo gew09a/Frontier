@@ -1,4 +1,4 @@
-import { HUD_ACTIONS, isHud, type Bindings, type HudId } from '../input/bindings.ts';
+import { HUD_ACTIONS, isHud, isTold, type Bindings, type HudId } from '../input/bindings.ts';
 import type { Ui } from './ui.ts';
 import type { Chat } from './parts/chat.ts';
 import type { DeathOverlay } from './parts/death.ts';
@@ -41,6 +41,7 @@ export function installKeys(ui: Ui, bindings: Bindings, { chat, death, dialogs, 
   const talking = (): Dialog | undefined => { for (const d of all) if (d.open) return d; return undefined; };
   /** False: not now, and then the key is as good as not pressed. */
   const act = (id: HudId): boolean => {
+    if (!isTold(id, state)) return false;
     switch (id) {
       case 'chat': chat.focus(); return true;
       case 'respawn': if (!death.open) return false; death.respawn(); return true;

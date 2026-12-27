@@ -95,6 +95,8 @@ export const isBehind = (t: TaleDef, has: (id: string) => boolean, level: number
  * Up to as many again: somebody may collect old ones, but not without end.
  */
 export const roomTaken = (log: readonly { readonly id: string }[], level: number): number => Math.max(log.length - MAX_ACTIVE_TALES, log.reduce((n, { id }) => n + (TALES[id] && isOutgrown(TALES[id]!, level) ? 0 : 1), 0));
+/** The next page of a thread has room in the fullest log: whoever comes into a country with his hands full would never hear what it is about. Up to as many again, as above. */
+export const fitsAlways = (t: Pick<TaleDef, 'page'>, carried: number): boolean => t.page !== undefined && carried < MAX_ACTIVE_TALES * 2;
 /** Everything this person has a part in, in the order it is told. */
 export const talesOf = (who: PersonId): readonly TaleDef[] => byPerson.get(who) ?? [];
 

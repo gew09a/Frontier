@@ -34,6 +34,9 @@ export function createMenu(ui: Ui, openMap: () => void, openTown: () => void): P
   const friends = add('friends', 'friends', 'Friends', 'friends', () => (asks > 0 ? `${asks === 1 ? 'Somebody' : `${asks} people`} would like to be your friend` : 'Who of them is here, and who else is playing'));
   add('feedback', 'letter', 'Feedback', 'feedback', 'Tell the developer what is broken, what feels wrong, or what you like');
   add('settings', 'cog', 'Settings', null, 'Sound, view, mouse and keys');
+  // Only the one who runs the game has it, and only then is it made.
+  let own = false;
+  ui.on('local:desk', () => { if (own) return; own = true; add('dev', 'elite', 'Developer', 'dev', 'Who is playing, and what only you can do'); });
   // Something is waiting: a point, a lesson. Counted when it can have changed, not every frame.
   const badge = (b: HTMLElement) => { const el = div('menu__badge', b); return { text: textOf(el), shown: shownOf(el) }; };
   const forLessons = badge(book), forPoints = badge(tree), forAsks = badge(friends);

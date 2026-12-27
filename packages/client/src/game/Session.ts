@@ -23,12 +23,13 @@ import { craftStore } from './craftStore.ts';
 import { findStore } from './findStore.ts';
 import { townGround } from './townGround.ts';
 import { setWall } from '../wallClock.ts';
+import { decreeWeather } from '../render/env/showers.ts';
 
 /** A character of a logged-in account, or a throwaway one where nothing is saved. */
 export type JoinRequest = { scene: SceneId | null } & ({ token: string; characterId: string } | { name: string; classId: ClassId });
 
 /** Said to someone already playing, these end the session: joining again would only be refused, or throw out whoever took over. */
-const FINAL: ReadonlySet<string> = new Set(['replaced', 'unauthorized', 'not_found']);
+const FINAL: ReadonlySet<string> = new Set(['replaced', 'unauthorized', 'not_found', 'sent_out']);
 
 export interface SessionDeps {
   url: string;
@@ -156,6 +157,8 @@ export function createSession(d: SessionDeps): Session {
 
   const enterWorld = (zone: ZoneId, x: number, z: number, yaw: number, freshSession: boolean) => {
     state.setZone(zone);
+    // Whoever hears of the move asks where I am: there already, and not at the same numbers of the place I come from.
+    if (state.me) { state.me.x = trueX(x); state.me.z = z; state.me.sheet = sheetOf(x); }
     if (!isDungeon(zone)) state.dungeon = null;
     if (!state.zoneDef) { d.onRefused(`This client does not know the zone "${zone}".`, 'unknown_zone'); return; }
     world = collisionOf(state.zoneDef);
@@ -178,12 +181,14 @@ export function createSession(d: SessionDeps): Session {
     state.me = null;
     state.truth = m.self;
     state.inv = m.inv;
-    state.dev = m.dev;
+    state.dev = m.dev === true;
+    state.desk = null;
     state.ephemeral = m.ephemeral;
     state.connected = true;
     clock.reset();
     clock.seed(m.time, performance.now());
     setWall(m.wall);
+    decreeWeather(null);
     pings = 0; nextPing = 0;
     state.spend(0);
     enterWorld(m.zone, m.you.x, m.you.z, m.you.yaw, true);
@@ -300,6 +305,11 @@ export function createSession(d: SessionDeps): Session {
       case 'friends': { const { t: _t, ...rest } = m; state.friends = { ...rest, at: performance.now() }; bus.emit({ e: 'local:friends' }); break; }
       case 'around': state.around = m.people; bus.emit({ e: 'local:around' }); break;
       case 'friendWord': bus.emit({ e: 'local:friendWord', ok: m.ok, text: m.text }); break;
+      case 'sky': setWall(m.wall); decreeWeather(m.weather); bus.emit({ e: 'local:sky', held: m.held }); break;
+      case 'devHealth': bus.emit({ e: 'local:devHealth', health: m.health }); break;
+      case 'devLetters': bus.emit({ e: 'local:devLetters', letters: m.letters }); break;
+      case 'devSelf': state.desk = { self: m, people: state.desk?.people ?? [] }; bus.emit({ e: 'local:desk' }); break;
+      case 'devPeople': if (state.desk) { state.desk = { ...state.desk, people: m.people }; bus.emit({ e: 'local:deskPeople' }); } break;
       case 'whisper': bus.emit({ e: 'local:whisper', name: m.name, text: m.text, out: m.out }); break;
       case 'dungeon': onDungeon(m); break;
       case 'offers': bus.emit({ e: 'local:offers', npc: m.npc, node: m.node, quests: m.quests }); break;
