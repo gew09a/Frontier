@@ -1,13 +1,13 @@
 import { ITEM_BASES, PROFILES, TALES, goalOpen, worthOf, gearChange, swapFor, coinText, wearProblem, type ClassId, type Goods, type InventoryState, type ItemInstance, type Profile, type TaleGoal } from '@frontier/shared';
-import { MATERIAL_LIST, PATTERN_LIST, TRADES, billOf, craftProblem, cutsFor, handIn, lineName, madeItem, madeKey, materialOf, nextLevelAt, workshopFee, type CraftFail, type CraftState, type Line, type MaterialDef, type PatternDef, type TradeId } from '@frontier/shared/crafts';
+import { MATERIAL_LIST, PATTERN_LIST, TRADES, billOf, craftProblem, cutsFor, handIn, knowsPattern, lineName, madeItem, madeKey, materialOf, nextLevelAt, RECIPE_LIST, workshopFee, type CraftFail, type CraftState, type Line, type MaterialDef, type PatternDef, type TradeId } from '@frontier/shared/crafts';
 import type { TaleView } from '../../contracts.ts';
 import { STAT_NAMES } from './gear.ts';
 
 /** What the window of a trade shows, worked out without a page: the same rules the server asks. */
 
-const ORDER = ['mainhand', 'twohand', 'offhand', 'head', 'shoulders', 'chest', 'back', 'wrists', 'hands', 'waist', 'legs', 'feet'];
-/** Everything a trade can make, what I can use myself first, arms before armour. */
-export const patternsOf = (t: TradeId, c: ClassId): PatternDef[] => PATTERN_LIST.filter((p) => p.trade === t).sort((a, b) => Number(forMe(b, c)) - Number(forMe(a, c)) || ORDER.indexOf(ITEM_BASES[a.base]!.slot) - ORDER.indexOf(ITEM_BASES[b.base]!.slot));
+const ORDER = ['mainhand', 'twohand', 'offhand', 'head', 'shoulders', 'chest', 'back', 'wrists', 'hands', 'waist', 'legs', 'feet', 'neck', 'finger', 'trinket'];
+/** Everything I know how to make in a trade, what I can use myself first, arms before armour. `goods`: what I have, for the recipes among it. */
+export const patternsOf = (t: TradeId, c: ClassId, goods: Goods = {}): PatternDef[] => PATTERN_LIST.filter((p) => p.trade === t && knowsPattern(p, goods)).sort((a, b) => Number(forMe(b, c)) - Number(forMe(a, c)) || ORDER.indexOf(ITEM_BASES[a.base]!.slot) - ORDER.indexOf(ITEM_BASES[b.base]!.slot));
 export const forMe = (p: PatternDef, c: ClassId): boolean => { const w = ITEM_BASES[p.base]!.classes; return !w || w.includes(c); };
 /** What it can be made of, plainest first. */
 export const stuffFor = (p: PatternDef): MaterialDef[] => MATERIAL_LIST.filter((m) => m.family === p.bill[0]![0]);
@@ -42,8 +42,13 @@ export interface Plan { item: ItemInstance; bill: Line[]; fee: number; first: bo
 export function planOf(p: PatternDef, m: MaterialDef, cut: Profile, me: { crafts: CraftState; inv: InventoryState | null; name: string; near: boolean; room: number }, forOrder: boolean): Plan {
   const hand = Math.max(m.needs, handIn(me.crafts, p.trade)), item = madeItem(p, m, cut.id, hand, me.name), goods = me.inv?.goods ?? {}, bill = billOf(p, m, goods), fee = forOrder ? 0 : workshopFee(item);
   const fail = craftProblem({ pattern: p.id, of: m.id, cut: cut.id, crafts: me.crafts, goods, coins: forOrder ? Infinity : me.inv?.coins ?? 0, room: forOrder ? 1 : me.room }), why = fail ?? (me.near ? null : 'away'), short = bill.findIndex((l) => l.have < l.need);
-  const words = why === null ? '' : why === 'short' ? `${bill[short]!.need - bill[short]!.have} more ${lineName(bill[short]!, m, short)}` : why === 'coins' ? `You need ${coinText(fee)} for the coal and the place` : why === 'full' ? 'Your bag is full' : why === 'away' ? `Step up to ${TRADES[p.trade].place}` : why === 'hand' ? `Takes hand ${m.needs}` : why === 'trade' ? `Take up ${TRADES[p.trade].name.toLowerCase()} first` : 'That cannot be made';
+  const words = why === null ? '' : why === 'short' ? `${bill[short]!.need - bill[short]!.have} more ${lineName(bill[short]!, m, short)}` : why === 'coins' ? `You need ${coinText(fee)} for the coal and the place` : why === 'full' ? 'Your bag is full' : why === 'away' ? `Step up to ${TRADES[p.trade].place}` : why === 'hand' ? `Takes hand ${m.needs}` : why === 'recipe' ? 'You have not found this recipe' : why === 'trade' ? `Take up ${TRADES[p.trade].name.toLowerCase()} first` : 'That cannot be made';
   return { item, bill, fee, first: !me.crafts.made.includes(madeKey(p, m)), why, words, next: nextLevelAt(m, hand) };
+}
+/** Recipes of a trade, how many I have, and who carries the rest. */
+export function recipesOf(t: TradeId, goods: Goods): { have: number; of: number; words: string } {
+  const all = RECIPE_LIST.filter((r) => r.trade === t), missing = all.filter((r) => !goods[r.good]);
+  return { have: all.length - missing.length, of: all.length, words: missing.map((r) => `${r.name}: ${r.where}`).join('\n') };
 }
 /** What I have been sent for, and have not brought yet. */
 export const gatherWants = (tales: TaleView): Set<string> => new Set(tales.log.flatMap((w) => { const d = TALES[w.id]; return d && w.status === 'active' ? d.goals.flatMap((g, i) => (g.t === 'gather' && goalOpen(d, w.parts, i) ? [...g.of] : [])) : []; }));

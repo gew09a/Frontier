@@ -39,6 +39,7 @@ function against(p: PlayerEntity, w: Wish, trade: TradeId): string | null {
   switch (why) {
     case null: return null;
     case 'trade': return `You would have to take up ${TRADES[pat.trade].name.toLowerCase()} first.`;
+    case 'recipe': return 'Nobody teaches that. Whoever has it written down carries it with him.';
     case 'hand': return `${m.name} takes a better hand. You are ${handIn(p.crafts, pat.trade)}, it wants ${m.needs}.`;
     case 'short': { const bill = billOf(pat, m, p.inv.goods), i = bill.findIndex((l) => l.have < l.need); return `You are short of ${lineName(bill[i]!, m, i)}: ${bill[i]!.have} of ${bill[i]!.need}.`; }
     case 'coins': return `Coal and the use of the place cost ${coinText(workshopFee(madeItem(pat, m, w.cut as ProfileId, handIn(p.crafts, pat.trade), '')))}.`;

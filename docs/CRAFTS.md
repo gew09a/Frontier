@@ -31,6 +31,7 @@ Data and rules: `packages/shared/src/crafts/`. Server: `packages/server/src/worl
 | **trade** | smith, leatherworker, weaver, woodwright, apothecary; two at a time | `trades.ts` |
 | **hand** | how far one is in a trade, 1 to 50 | `trades.ts` |
 | **pattern** | what comes out: a base of `items/bases.ts` and what it takes of which family | `patterns.ts` |
+| **recipe** | a pattern one has to find first, a little better than the usual one | `recipes.ts` |
 | **cut** | what its points go into: a profile of `items/profiles.ts` | `make.ts` |
 | **finish** | something rare that gives a property nothing found has (step 2) | `finishes.ts` |
 | **station** | an anvil, a bench: where a trade can be worked | `stations.ts` |
@@ -41,11 +42,15 @@ Data and rules: `packages/shared/src/crafts/`. Server: `packages/server/src/worl
 - **Nodes are entities like finds** (role `node`, nothing drawn by the entity itself): prompt, reach, bar and refusal are the ones there are. What one has taken is one's own (`crafts.taken`, date in ms) and saved, or leaving and coming back would fill the vale again.
 - **No dice.** A node gives two, always. A beast with a hide gives one, a big one two. The same material, pattern, cut and hand make the same thing to the last point, on both sides of the wire (`madeItem`), so the window shows the thing itself and not a range.
 - **A made thing is a rare thing** of its level: budget of `items/budget.ts` at `rare`, quality exactly 1 where found ones have 0.95 to 1.05. Never epic. The named things of bosses have 1.08 of the same or a better rarity and stay ahead.
+- **Recipes one finds** (`recipes.ts`) are patterns nobody teaches: sixteen, four to a trade. Somebody who should not have it carries it (2.5 % of the ordinary, 10 % of the elite, 35 % of those with a name), and only for whoever practises the trade and has none yet. What comes out has the item level and required level of the usual pattern and 1.06 of its points: over any found rare of that level (1.05 at best), under a boss's named one (1.08). The bill is a little longer. No dice at the anvil, so what the window shows still is what one gets. A recipe is a good of the kind `recipe`, one of each, never used up and never handed on: having it is knowing it, and it is saved where a tusk is.
 - **The level comes from material and hand**: a material has a lowest item level; three steps of the hand above what it needs give one more, six give two. So every step of a trade is worth something, and a thing can be worked over later (step 2).
 - **The lean** of a material moves a tenth of the points (soft iron to health, candle iron to critical hits). It is a reason to go to another country, not a bonus: the sum stays the same.
 - **What teaches**: the first time one makes a pattern of a material (10), an order (25), anything after that (1). A step from hand *n* takes 10 + 2n. Whoever makes sixteen belts has learned about belts.
 - **What a merchant pays** for a made thing is a fifth of what a found one brings, and the workshop takes a tenth for coal and thread. Measured below: nobody gets rich by the anvil, and nobody loses by it.
 - **Bound when worn**, like anything found at that rarity. Until then it can be handed over (step 3).
+- **Weaver and woodwright work in houses that were there.** The loom has stood in one front room in three since the towns were furnished, and the hall in Cooper's Row has a long table. In Larkwell no such front room is open, so one weaves in the storehouse there. `stationsIn` (`stations.ts`) says which house has what, where, and in which of its looks; a door has to be open for it. On the continent the same rule finds an anvil and a bench in every country, Hollowdown first: ore that takes hand 9 had to be carried back over the border before. Looms and long halls it does not find there, no such door is open, so every storehouse has a loom on the left and a workbench on the right.
+- **Small things** (rings, amulets, charms, ember cores): every trade makes two or three, called what somebody of that trade would call them. A leatherworker sews a neck pouch, a weaver ties a knot, a woodwright whittles. Only a leatherworker who also weaves has to find his rings. The bill is short because the thing is worth little. Its picture is in the colours of its material: nobody sees a ring on anybody, so the wardrobe has no say.
+- **What two trades both make** (cloak, quiver, shield, axe, mace, greataxe, maul) differs by what it is made of: wood leans to haste, power or health where metal leans to health, crit or guard.
 - **Nobody is bothered.** Veins and nettles can be seen and taken by everybody from the first minute. The offer to skin a beast appears only for whoever has taken up a trade, gathered something, or been asked to: before that, F on a body does what it always did.
 - **Peoples** later bring patterns (`people?`), materials and palettes; ids are free text and nothing counts on a fixed list.
 
@@ -66,6 +71,7 @@ At a vein, a fallen trunk, a bed of nettles and on a hide: three beats in 1.7 se
 | Gloves, belt, bracers | 5 to 7 pieces: 2 to 3 minutes |
 | A weapon | 9 to 13: 4 to 6 minutes |
 | A chest piece | 12: 5 minutes |
+| A suit of cloth | what one of leather takes: 56 pieces |
 | A whole suit with weapon | about 95: 40 minutes, most of it on the way to something else |
 | First to fifth hand (iron) | 60 points: one order and four new things |
 | Fifth to ninth (Hollowdown) | 92 points |

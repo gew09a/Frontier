@@ -54,6 +54,12 @@ export interface PatternDef {
   /** A key of ITEM_BASES. */
   base: string;
   bill: Bill;
+  /** Only for whoever has found it: the good that teaches it, see recipes.ts. */
+  recipe?: string;
+  /** What the thing is called, where that is not the name of its base. */
+  name?: string;
+  /** Against the usual pattern, 1. */
+  quality?: number;
 }
 
 /** Kept with a thing somebody has made, for good. */

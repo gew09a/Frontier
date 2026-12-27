@@ -2,7 +2,7 @@ import { INVENTORY_SIZE, type Profile } from '@frontier/shared';
 import { OPEN_TRADES, MOST_TRADES, TEACHES, TRADES, WORK_REACH, cutsFor, handIn, handOf, lineName, madeItem, madeKey, materialOf, patternOf, type MaterialDef, type PatternDef, type TradeId } from '@frontier/shared/crafts';
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
 import { goodIcon, iconClass, itemIcon } from '../icons/index.ts';
-import { PURPOSE, WHERE, cutName, cutPoints, forMe, likelyCut, likelyStuff, ordersFor, patternsOf, planOf, rankCuts, storesOf, stuffFor, type Order } from '../logic/crafts.ts';
+import { PURPOSE, WHERE, cutName, cutPoints, forMe, likelyCut, likelyStuff, ordersFor, patternsOf, planOf, rankCuts, recipesOf, storesOf, stuffFor, type Order } from '../logic/crafts.ts';
 import { coinRow } from '../parts/coins.ts';
 import { tipFacts, tipText, tipTitle } from '../parts/tooltip.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -26,7 +26,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   const tabs = div('shelves craft__tabs', win.body), order = div('craft__order', win.body), learn = div('craft__learn', win.body), work = div('craft', win.body), store = div('craft__store', win.body);
 
   // ── Left: what there is to make ──
-  const left = div('craft__left', work), handLine = textOf(div('craft__hand', left)), bar = div('craft__bar', left), fill = div('craft__fill', bar), list = div('craft__list', left), doneLine = textOf(div('craft__done', left)), lay = h('button', 'craft__lay', left, { type: 'button', tabindex: '-1', text: 'Lay this trade down' });
+  const left = div('craft__left', work), handLine = textOf(div('craft__hand', left)), bar = div('craft__bar', left), fill = div('craft__fill', bar), list = div('craft__list', left), doneLine = textOf(div('craft__done', left)), foundEl = div('craft__found', left), foundLine = textOf(foundEl), lay = h('button', 'craft__lay', left, { type: 'button', tabindex: '-1', text: 'Lay this trade down' });
   // ── Middle: of what, and what for ──
   const mid = div('craft__mid', work), name = textOf(h('h3', 'craft__name', mid)), what = textOf(div('craft__what', mid));
   div('craft__h', mid, 'Made of'); const stuff = div('craft__stuff', mid), said = textOf(div('craft__said', mid));
@@ -58,7 +58,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     return p;
   };
   const pickOf = (t: TradeId): { p: PatternDef; m: MaterialDef; cut: Profile; order: Order | undefined } => {
-    const cls = state.classId ?? 'warrior', hand = handIn(state.crafts, t), all = patternsOf(t, cls), had = chosen[t] ?? {}, wanted = ordersFor(state.tales, t).find((o) => o.tale === forOrder), p = (wanted && !wanted.goal.patterns.includes(had.pattern ?? '') ? patternOf(wanted.goal.patterns[0]!) : had.pattern ? patternOf(had.pattern) : undefined) ?? worthIt(t, all, hand);
+    const cls = state.classId ?? 'warrior', hand = handIn(state.crafts, t), all = patternsOf(t, cls, state.inv?.goods), had = chosen[t] ?? {}, wanted = ordersFor(state.tales, t).find((o) => o.tale === forOrder), p = (wanted && !wanted.goal.patterns.includes(had.pattern ?? '') ? patternOf(wanted.goal.patterns[0]!) : had.pattern ? patternOf(had.pattern) : undefined) ?? worthIt(t, all, hand);
     const goods = state.inv?.goods ?? {}, m = (had.of ? stuffFor(p).find((x) => x.id === had.of) : undefined) ?? likelyStuff(p, hand, goods), usable = cutsFor(p, forMe(p, cls) ? cls : null);
     return { p, m, cut: usable.find((x) => x.id === had.cut) ?? likelyCut(p, m, Math.max(1, hand), state.inv ?? null, cls), order: wanted };
   };
@@ -102,13 +102,14 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     learn.replaceChildren(words, sample, rules, b);
   };
   const drawWork = (t: TradeId): void => {
-    const cls = state.classId ?? 'warrior', { p, m, cut, order: o } = pickOf(t), hand = handOf(state.crafts.trades[t] ?? 0), plan = planFor(t), goods = state.inv?.goods ?? {}, all = o ? patternsOf(t, cls).filter((x) => o.goal.patterns.includes(x.id)) : patternsOf(t, cls);
+    const cls = state.classId ?? 'warrior', { p, m, cut, order: o } = pickOf(t), hand = handOf(state.crafts.trades[t] ?? 0), plan = planFor(t), goods = state.inv?.goods ?? {}, all = o ? patternsOf(t, cls, goods).filter((x) => o.goal.patterns.includes(x.id)) : patternsOf(t, cls, goods);
     handLine(`${TRADES[t].name}, hand ${hand.hand}`); fill.style.width = `${hand.of ? Math.round((hand.into / hand.of) * 100) : 100}%`;
     bar.title = hand.of ? `${hand.into} of ${hand.of} to the next` : 'There is nobody better';
     all.forEach((x, i) => { const c = cell(i), mm = x === p ? m : likelyStuff(x, hand.hand, goods), k = x === p ? cut : likelyCut(x, mm, hand.hand, state.inv ?? null, cls); c.set(madeItem(x, mm, k.id, Math.max(hand.hand, mm.needs), state.me?.name ?? '')); c.el.hidden = false; c.el.dataset.pattern = x.id; c.el.classList.toggle('is-chosen', x === p); c.el.classList.toggle('is-new', !state.crafts.made.includes(madeKey(x, mm))); });
     for (let i = all.length; i < cells.length; i++) cells[i]!.el.hidden = true;
-    const known = patternsOf(t, cls), once = known.filter((x) => state.crafts.made.includes(`${x.id}/${m.id}`)).length;
+    const known = patternsOf(t, cls, goods), once = known.filter((x) => state.crafts.made.includes(`${x.id}/${m.id}`)).length;
     doneLine(`${m.name}: ${once} of ${known.length} made`);
+    const found = recipesOf(t, goods); foundLine(`Recipes found: ${found.have} of ${found.of}`); foundEl.title = found.words;
     lay.dataset.sure = ''; lay.textContent = 'Lay this trade down';
     name(plan.item.name); what(plan.first ? `New to you: teaches ${TEACHES.first + (o ? TEACHES.order : 0)}` : o ? `Teaches ${TEACHES.order + TEACHES.again}, because somebody asked` : 'You have made this before. It teaches next to nothing');
     // Of what.

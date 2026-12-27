@@ -1,9 +1,11 @@
 import { AREAS, BRIARVALE, INVENTORY_SIZE, lineOfSightBlocked, SANDBOX, TALES, rollItem, type Collider, type EnemyId, type ServerMsg } from '@frontier/shared';
-import { CRAFT_NODES, GATHER_MS, MATERIAL_LIST, NODE_GIVES, NODE_REACH, NODE_REST_MS, REACH_SLACK, NO_CRAFTS, TRADES, WORK_REACH, handOf, madeItem, materialOf, patternOf, pointsFor, valeStations, workshopFee, type TradeId } from '@frontier/shared/crafts';
+import { CRAFT_NODES, GATHER_MS, MATERIAL_LIST, NODE_GIVES, NODE_REACH, NODE_REST_MS, REACH_SLACK, NO_CRAFTS, OPEN_TRADES, PATTERN_LIST, RECIPE_CHANCE, RECIPE_LIST, TRADES, WORK_REACH, cutsFor, handOf, madeItem, materialOf, patternOf, pointsFor, valeStations, workshopFee, type TradeId } from '@frontier/shared/crafts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { die } from '../src/sim/combat/death.ts';
 import { damage } from '../src/sim/combat/damage.ts';
 import { snapshotAttacker } from '../src/sim/combat/rules.ts';
+import { lootCorpse, rollDrops } from '../src/sim/combat/loot.ts';
+import { openShop, trade } from '../src/world/vale/trade.ts';
 import { setLevel } from '../src/sim/combat/progression.ts';
 import type { EnemyEntity, NpcEntity } from '../src/sim/entities.ts';
 import { interactMeta } from '../src/world/interact.ts';
@@ -20,7 +22,8 @@ function setup(classId: 'warrior' | 'mage' | 'ranger' = 'warrior', others = 0): 
 }
 function put(a: Arena, s: SimPlayer, x: number, z: number): void { s.p.move.x = x; s.p.move.z = z; s.p.move.y = a.zone.collision.height(x, z); s.p.move.vx = s.p.move.vz = 0; a.zone.grid.update(s.p); a.run(50); }
 const nodeOf = (a: Arena, material: string, i = 0): NpcEntity => [...a.zone.npcs.values()].filter((e) => e.craft?.node?.material.id === material)[i]!;
-const station = (a: Arena, t: TradeId): NpcEntity => [...a.zone.npcs.values()].find((e) => e.craft?.station?.trade === t)!;
+/** The house that is there for it, and where there is none, the storehouse. */
+const station = (a: Arena, t: TradeId): NpcEntity => { const all = [...a.zone.npcs.values()].filter((e) => e.craft?.station?.trade === t); return all.find((e) => !e.craft!.station!.id.includes('storehouse')) ?? all[0]!; };
 const person = (a: Arena, id: string): NpcEntity => [...a.zone.npcs.values()].find((e) => e.person?.id === id)!;
 const last = (s: SimPlayer): Crafts => s.messages.findLast((m): m is Crafts => m.t === 'crafts')!;
 const notices = (s: SimPlayer): string[] => s.messages.flatMap((m) => (m.t === 'notice' ? [m.text] : []));
@@ -171,6 +174,24 @@ describe('at the anvil', () => {
     put(a, s, 0, 120); expect(ask({})).toMatch(/stand at the work/); expect(ask({}, 999_999)).toMatch(/stand at the work/);
     expect(s.p.inv.bag).toEqual([]);
   });
+  it('has a place for every trade that is taught, and one can walk up to it from whoever teaches it', () => {
+    for (const t of OPEN_TRADES) {
+      const { a, s, e } = atAnvil({ trade: t, goods: {} }), who = [...a.zone.npcs.values()].find((x) => x.person?.craft === t), w = a.zone.collision; expect(who, t).toBeDefined();
+      // On a fine grid, by feet that need a third of a metre: from his side to within reach of the work.
+      const G = 0.15, free = (x: number, z: number): boolean => w.query(x, z, 0.32).every((c) => (c.k === 'circle' ? Math.hypot(c.x - x, c.z - z) >= c.r + 0.32 : Math.abs((x - c.x) * Math.cos(c.yaw) - (z - c.z) * Math.sin(c.yaw)) >= c.hx + 0.32 || Math.abs((x - c.x) * Math.sin(c.yaw) + (z - c.z) * Math.cos(c.yaw)) >= c.hz + 0.32));
+      const todo: [number, number][] = [[who!.move.x, who!.move.z]], been = new Set<string>(); let near = Infinity;
+      while (todo.length && near > 1.3) {
+        const [x, z] = todo.shift()!; near = Math.min(near, Math.hypot(x - e.move.x, z - e.move.z));
+        for (const [i, k] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) { const q: [number, number] = [x + i * G, z + k * G], key = `${Math.round(q[0] * 20)},${Math.round(q[1] * 20)}`; if (been.has(key) || Math.hypot(q[0] - e.move.x, q[1] - e.move.z) > 45 || !free(q[0], q[1])) continue; been.add(key); todo.push(q); }
+      }
+      expect(near, `${t}: nearest one gets to it`).toBeLessThan(1.6);
+      // And there one can take it up and make something.
+      s.p.crafts = NO_CRAFTS; s.do({ t: 'craft', do: 'take', npc: e.id, trade: t }); a.run(50); expect(last(s).now, t).toEqual([t]);
+      const p = PATTERN_LIST.find((x) => x.trade === t)!; stock(s, { bloom: 20, thin_hide: 20, nettle: 20, lark_ash: 20 });
+      s.do({ t: 'craft', do: 'make', npc: e.id, pattern: p.id, of: MATERIAL_LIST.find((m) => m.family === p.bill[0]![0])!.id, cut: cutsFor(p)[0]!.id }); a.run(TRADES[t].ms + 300);
+      expect(s.p.inv.bag.map((i) => i.base), t).toEqual([p.base]);
+    }
+  });
   it('teaches whoever asks there, two trades at most', () => {
     const { a, s, e } = atAnvil(); s.p.crafts = NO_CRAFTS;
     s.do({ t: 'craft', do: 'take', npc: e.id, trade: 'leatherworker' }); a.run(50); expect(s.p.crafts.now).toEqual([]);
@@ -215,5 +236,41 @@ describe('the first order', () => {
 it('nothing of all this stands on the training ground, and every material is somewhere', () => {
   expect([...createArena(SANDBOX, 1).zone.npcs.values()].some((e) => e.craft)).toBe(false);
   for (const m of MATERIAL_LIST) if (m.region) expect(CRAFT_NODES.some((n) => n.material === m), m.id).toBe(true);
-  expect(valeStations().length).toBe(2);
+  expect([...new Set(valeStations().map((s) => s.trade))].sort()).toEqual([...OPEN_TRADES].sort());
+});
+
+describe('a recipe on somebody who should not have it', () => {
+  const from = (a: Arena, def: EnemyId): EnemyEntity => [...a.zone.enemies.values()].find((e) => e.def.id === def)!;
+  /** How often it is with him, of so many. */
+  const tries = (a: Arena, s: SimPlayer, e: EnemyEntity, good: string, n: number): number => { let had = 0; for (let i = 0; i < n; i++) { e.loot = null; rollDrops(a.zone, e, [s.p]); if (e.loot && (e.loot as Map<number, { goods: Record<string, number> }>).get(s.p.id)?.goods[good]) had++; } return had; };
+  const r = RECIPE_LIST[0]!;
+  it('is there as often as it says, for whoever practises the trade and has none', () => {
+    const { a, s } = setup(), e = from(a, 'cutthroat'); calm(a);
+    expect(tries(a, s, e, r.good, 500)).toBe(0);
+    master(s, 'weaver', 9); expect(tries(a, s, e, r.good, 500)).toBe(0);
+    master(s, 'smith', 1);
+    const share = tries(a, s, e, r.good, 8000) / 8000;
+    expect(share).toBeGreaterThan(RECIPE_CHANCE.normal! * 0.75); expect(share).toBeLessThan(RECIPE_CHANCE.normal! * 1.25);
+    stock(s, { [r.good]: 1 }); expect(tries(a, s, e, r.good, 500)).toBe(0);
+  });
+  it('is taken off him with the coins, once, and then the thing can be made', () => {
+    const { a, s, e: anvil } = atAnvil({ hand: 1 }), wish = { t: 'craft', do: 'make', npc: anvil.id, pattern: r.pattern, of: 'bloom', cut: 'quarry' } as const;
+    s.do(wish); a.run(100); expect(notices(s).at(-1)).toMatch(/Nobody teaches that/); expect(s.p.casting).toBeFalsy();
+    const e = from(a, 'cutthroat'), at = { x: s.p.move.x, z: s.p.move.z };
+    e.move.x = at.x; e.move.z = at.z; e.move.y = s.p.move.y;
+    // Two bodies with the same page: it is still one.
+    for (let i = 0; i < 2; i++) { e.loot = new Map([[s.p.id, { items: [], coins: 1, goods: { [r.good]: 1 } }]]); lootCorpse(a.zone, s.p, e.id, true); }
+    expect(s.p.inv.goods[r.good]).toBe(1);
+    const metal = s.p.inv.goods.bloom!;
+    s.do(wish); a.run(TRADES.smith.ms + 400);
+    expect(s.p.inv.bag.at(-1)).toMatchObject({ name: 'Bloom Redsash Knife of the Quarry', rarity: 'rare', base: 'dagger' });
+    expect(s.p.inv.goods).toMatchObject({ [r.good]: 1, bloom: metal - 7 }); expect(s.p.crafts.made).toEqual([`${r.pattern}/bloom`]);
+  });
+  it('cannot be sold', () => {
+    const { s, a } = setup(); stock(s, { [r.good]: 1 }, 0);
+    const shop = [...a.zone.npcs.values()].find((e) => e.person?.vendor)!;
+    calm(a); put(a, s, shop.move.x + 1, shop.move.z); openShop(a.zone, s.p, shop.id, shop.person!.vendor!);
+    trade(a.zone, s.p, 'sell', r.good, 1); a.run(100);
+    expect(s.p.inv.goods[r.good]).toBe(1); expect(s.p.inv.coins).toBe(0); expect(notices(s).at(-1)).toMatch(/could read it/);
+  });
 });
