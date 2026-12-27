@@ -13,6 +13,7 @@ import numpy as np
 import beds as B
 import countries as C
 import downs
+import fens
 import figures as G
 import fire as Y
 import fords as W
@@ -59,7 +60,7 @@ FOOT = dict(open=0.74, thick=(26, 78), crest=30, hang=(1.7, 3.0), space=320, big
 RANGES = {'stormcrown': 1.0, 'wyrmspine': 1.0, 'highmarch': 0.55, 'skerrow': 0.35}
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
-STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('hollowdown',), ('the gap at Highanvil',), ('amberveldt',)]
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('hollowdown',), ('sallowfen',), ('the gap at Highanvil',), ('amberveldt',)]
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
@@ -793,7 +794,7 @@ def widen(done, line, half, grade=None):
 
 
 # Countries somebody has drawn (drawn.py), and where.
-DRAWN = {'hollowdown': downs.land}
+DRAWN = {'hollowdown': downs.land, 'sallowfen': fens.land}
 
 
 def anew(done, say, grows, base):
@@ -820,7 +821,7 @@ def anew(done, say, grows, base):
             xs, zs = np.meshgrid(np.linspace(-HALF, HALF, base['region'].shape[1]), np.linspace(-HALF, HALF, base['region'].shape[0]))
             beside = np.min([np.hypot(xs - x, zs - z) for gap in [*GAPS[on[0]], *[([p[:2]],) for p in W.NAMED.get(on[0], [])]] for x, z in gap[0]], 0) < 70
             # The rock map asks what has been made for walking, and a strict stage speaks of its own country only.
-            maps = grows(dict(done, **{q: out[q] for q in ('people', 'water', 'shape')}, sculpt=dict(out, new=out.get('six', out['new']))))['maps']
+            maps = grows(dict(done, **{q: out[q] for q in ('people', 'water', 'shape')}, sculpt=dict(out, new=out.get('all', out['new']))))['maps']
             out['maps'] = {q: np.where(beside & ~(late & (q == 'lake')), m, (out.get('maps') or base)[q]).astype(np.uint8) for q, m in maps.items()}
             with open(path, 'wb') as f:
                 pickle.dump(out, f, protocol=4)
@@ -830,7 +831,7 @@ def anew(done, say, grows, base):
             got = one(before, say, on, made)
             if not FINISHED & set(on):
                 got = fenced(before, got, on, say)
-                got['six'] = out.get('six', out['new'])
+                got['all'] = {q: (np.minimum if q == 'away' else np.maximum)(v, got['new'][q]) for q, v in out.get('all', out['new']).items()}
                 mine = got['new']['w'] > 0
                 maps = grows(dict(done, **{q: got[q] for q in ('people', 'water', 'shape')}, sculpt=got))['maps']
                 maps = C.opened(maps, HALF)

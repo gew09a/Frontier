@@ -1,7 +1,7 @@
 import { cos, hypot, pow, sin, sq } from '../exact.ts';
 import { mulberry32 } from '../rng.ts';
 import type { ScatterKind, ScatterProp } from '../frontier/layout.ts';
-import { CELL_M, type BiomeId, type BiomeMix, type Land } from './api.ts';
+import { CELL_M, type BiomeId, type BiomeMix, type Land, type RegionId } from './api.ts';
 import { FARMED } from './fields.ts';
 import { BIOME_GROWTH, growthDef, type GrowthOdds, type SetId } from './growth.ts';
 
@@ -10,7 +10,7 @@ import { BIOME_GROWTH, growthDef, type GrowthOdds, type SetId } from './growth.t
  * be asked for alone, in any order, and its trees still keep their distance from those next door:
  * whoever has the better dice stays, and both cells come to the same verdict.
  */
-export type GrowthLand = Pick<Land, 'height' | 'water' | 'biomes' | 'road'> & Partial<Pick<Land, 'field' | 'sampleGrid'>>;
+export type GrowthLand = Pick<Land, 'height' | 'water' | 'biomes' | 'road'> & Partial<Pick<Land, 'field' | 'sampleGrid' | 'region'>>;
 /** False where somebody else needs the ground: a town, a camp, a dungeon's door. */
 export type ClearAt = (x: number, z: number, r: number) => boolean;
 
@@ -72,6 +72,11 @@ export function groveAt(biome: BiomeId, x: number, z: number, fold: number): num
   if (!k) return 1 - g.grove + g.grove * 2 * smooth(0.36, 0.64, p);
   return (1 - g.grove) * 0.3 + g.grove * 2.8 * smooth(0.46, 0.60, p * (1 - 0.5 * k) + fold * 0.5 * k);
 }
+/** Where it is the other way round: in the fen trees want firm ground under them. They stand on the islands and in rows on the banks, and one looks over the reed from one to the next. */
+const ON_FIRM: Partial<Record<RegionId, BiomeId>> = { sallowfen: 'marsh' };
+export const standsFirm = (biome: BiomeId, region: RegionId | null | undefined): boolean => !!region && ON_FIRM[region] === biome;
+/** Like groveAt, for such ground: a flat has a few trees here and there, a rise of a man's height is a copse. */
+export const copseAt = (x: number, z: number, fold: number): number => 0.1 + 2.3 * smooth(0.53, 0.67, (patches(x, z, 50, 11) * 0.7 + 0.3 * patches(x, z, 17, 12)) * 0.45 + (1 - fold) * 0.55);
 /** Metres between the points whose heights tell a fold from a ridge, and how much deeper than those around it a full hollow lies. */
 export const FOLD_M = 32, FOLD_DEEP = 5;
 export const foldOf = (here: number, a: number, b: number, c: number, d: number): number => Math.max(0, Math.min(1, 0.5 + ((a + b + c + d) / 4 - here) / FOLD_DEEP));
@@ -126,8 +131,8 @@ function seedAt(land: GrowthLand, ix: number, iz: number, clear: ClearAt | undef
   const x = (ix + 0.5 + (roll(ix, iz, 1) - 0.5) * 0.98) * STEP, z = (iz + 0.5 + (roll(ix, iz, 2) - 0.5) * 0.98) * STEP, biome = biomeByDice(land, x, z, roll(ix, iz, 3)), g = BIOME_GROWTH[biome];
   // Where people farm, the ground is kept clear, and what is left stands in the hedges.
   const farm = FARMED.has(biome) ? land.field?.(x, z) ?? null : null;
-  const walls = BY_WALL[biome] !== undefined, wall = walls && !farm && folds.wall(x, z);
-  if (roll(ix, iz, 4) > (farm ? (farm.edge < HEDGE_M ? IN_HEDGE : IN_FIELD) : tries(g.per * groveAt(biome, x, z, FOLDED[biome] ? folds.fold(x, z) : 0) * openedAt(biome, wall)))) return null;
+  const walls = BY_WALL[biome] !== undefined, wall = walls && !farm && folds.wall(x, z), firm = standsFirm(biome, land.region?.(x, z));
+  if (roll(ix, iz, 4) > (farm ? (farm.edge < HEDGE_M ? IN_HEDGE : IN_FIELD) : tries(g.per * (firm ? copseAt(x, z, folds.fold(x, z)) : groveAt(biome, x, z, FOLDED[biome] ? folds.fold(x, z) : 0)) * openedAt(biome, wall)))) return null;
   const [kind, , lo = 0.85, hi = 1.2] = pickKind(farm ? HEDGEROW : wall ? THORNS : g.kinds, roll(ix, iz, 5)), s = lo + (hi - lo) * pow(roll(ix, iz, 6), 1.3), d = growthDef(kind);
   if (sets.some((q) => sq(q.x - x) + sq(q.z - z) < sq(q.r + d.r * s)) || !canStand(land, kind, x, z, s) || (clear && !clear(x, z, d.r * s)) || (walls && d.h * s > 3 && onALip(land, x, z))) return null;
   return { ix, iz, x, z, kind, s, gap: d.gap * (0.6 + 0.4 * s), dice: roll(ix, iz, 7), state: 0 };
