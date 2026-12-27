@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { LATE, nearestFirst, paintLate, type Painted } from '../src/render/order.ts';
+import { LATE, nearestFirst, paintFrom, paintLate, type Painted } from '../src/render/order.ts';
 
 const item = (id: number, material: THREE.Material, z: number, more: Partial<Painted> & { nearest?: number } = {}): Painted => {
   const object = new THREE.Object3D(); if (more.nearest !== undefined) Object.assign(object, { nearest: more.nearest });
@@ -22,5 +22,14 @@ describe('what is painted first', () => {
   });
   it('leaves what somebody has ordered by hand as it is', () => {
     expect(order(item(1, house, 1, { renderOrder: 2 }), item(2, ground, 9, { renderOrder: -1 }), item(3, house, 5))).toEqual([2, 3, 1]);
+  });
+  it('paints the piece of land under the eye before everything if it rises before it, and no other', () => {
+    const land = paintLate(new THREE.MeshBasicMaterial(), LATE.land), piece = (x: number, high: number): THREE.Mesh => { const m = new THREE.Mesh(new THREE.BoxGeometry(40, high, 40).translate(x, high / 2, 0), land); m.updateMatrixWorld(); return m; };
+    const all = (high: number): number[] => order(item(1, land, 1, { object: piece(0, high) }), item(2, land, 30, { object: piece(40, 30) }), item(3, house, 20));
+    paintFrom({ x: 0, y: 3, z: 0 });
+    expect(all(20)).toEqual([1, 3, 2]);
+    expect(all(5)).toEqual([3, 1, 2]);
+    paintFrom({ x: 0, y: 18, z: 0 });
+    expect(all(20)).toEqual([3, 1, 2]);
   });
 });
