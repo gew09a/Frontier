@@ -74,6 +74,9 @@ def mend(h, roads, rivers, say, here=None, name=None):
                 if by:
                     far = np.hypot(*by)
                     k = np.cos(np.clip(np.abs(s - at) / max(45, 2.6 * far), 0, 1) * np.pi / 2) ** 2 * (np.minimum(s, s[-1] - s) > 1)
+                    if (l['flag'] == 2).any():
+                        # A bridge stands where it stands.
+                        k = k * np.clip((np.min(np.abs(s[:, None] - s[l['flag'] == 2][None]), 1) - 14) / 20, 0, 1)
                     l['x'], l['z'] = l['x'] + by[0] * k, l['z'] + by[1] * k
                     new = H.ease(H.sample(h, l['x'], l['z'], 5.0).astype(float), 1.2)
                     l['level'] = np.where(k > 0.02, l['level'] + (new - l['level']) * np.minimum(1, 3 * k), l['level'])
