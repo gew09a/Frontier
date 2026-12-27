@@ -19,6 +19,6 @@ describe('the light in the south', () => {
     expect(most(town, 0)).toBe(1); expect(most(town, 1)).toBe(0); expect(most({ x: at.x, z: at.z - 40 }, 0)).toBe(0); expect(most({ x: 2000, z: -2000 }, 0)).toBe(0);
   });
   it('is answered from every village for whoever has lit the Folly', () => {
-    farLights.done = new Set(['tale:sallowfen:answer']); expect(most({ x: town.x + 300, z: town.z + 300 }, 0)).toBeGreaterThan(6); expect(most(town, 1)).toBe(0); farLights.done = new Set();
+    farLights.done = new Set(['tale:sallowfen:answer']); expect(most({ x: town.x + 300, z: town.z + 300 }, 0)).toBeGreaterThan(6); expect(most({ x: town.x + 300, z: town.z + 300 }, 1), 'at noon as well: that is when he has lit it').toBeGreaterThan(6); farLights.done = new Set();
   });
 });
