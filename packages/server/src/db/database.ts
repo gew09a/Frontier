@@ -164,7 +164,7 @@ export function openDatabase(opts: { url: string; log(line: string): void; owner
     look: (fn) => within(async (sql) => { await sql('begin isolation level repeatable read, read only'); }, fn),
     async aside(ms, fn) {
       if (downSince !== null) throw new DatabaseUnavailable('the database is away');
-      return within(async (sql) => { await sql('begin read only'); await sql("select set_config('statement_timeout', $1, true), set_config('lock_timeout', $1, true)", [String(ms)]); }, fn, calmly);
+      return within(async (sql) => { await sql('begin read only'); await sql("select set_config('statement_timeout', $1, true), set_config('lock_timeout', $1, true), set_config('jit', 'off', true)", [String(ms)]); }, fn, calmly);
     },
     get up() { return downSince === null; },
     get downForMs() { return downSince === null ? 0 : performance.now() - downSince; },
