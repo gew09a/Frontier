@@ -15,6 +15,7 @@ it('a server that cannot keep up writes down why: how slow, who is where without
   expect(lines[0]).toMatch(/^\[slow\] a step takes 60 ms on average, one in twenty 250, the longest 900; heap \d+/);
   expect(lines[1]).toContain(`players idle at ${p.move.x.toFixed(0)}/`);
   expect(lines.find((l) => l.includes('the machine'))).toMatch(/the same sum takes [\d.]+ ms.*stolen by others/);
+  expect(lines.find((l) => l.startsWith('[slow] of a processor:'))).toMatch(/: [1-9]\d*% ours \(all threads\), \d+% the system's, \d+ pages from the disk, \d+ new ones, put aside \d+ times$/);
   expect(lines.join('\n')).not.toContain('Isolde');
   expect(lines.find((l) => l.startsWith('[slow] itself:'))).toContain('theCulprit test/slowness.test.ts');
 }, 20_000);

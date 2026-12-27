@@ -26,9 +26,10 @@ export function watchSlowness(o: { world: World; loop: { duration(): LoopStats; 
     try {
       o.log(`[slow] a step takes ${d.mean.toFixed(0)} ms on average, one in twenty ${d.p95.toFixed(0)}, the longest ${d.max.toFixed(0)}; heap ${mb(process.memoryUsage().heapUsed)} of ${mb(process.memoryUsage().heapTotal)}, resident ${mb(process.memoryUsage().rss)} MB`);
       for (const line of goingsOn(o.world)) o.log(`[slow] ${line}`);
-      const now = doSum(), before = machine();
+      const now = doSum(), before = machine(), used = process.resourceUsage(), at = performance.now();
       const lines = await profile(o.profileMs ?? PROFILE_MS);
       o.log(`[slow] the machine: the same sum takes ${now.toFixed(1)} ms${Number.isFinite(sum) ? `, ${sum.toFixed(1)} when all was well` : ''}; ${since(before)}; load ${loadavg().map((v) => v.toFixed(1)).join(' ')} on ${cpus().length} cores`);
+      o.log(`[slow] of a processor: ${spent(used, performance.now() - at)}`);
       for (const line of lines) o.log(`[slow] ${line}`);
     } catch (err) { o.log(`[slow] could not look closer: ${err instanceof Error ? err.message : String(err)}`); } finally { busy = false; }
   };
@@ -47,6 +48,11 @@ function machine(): Taken {
 }
 function since(a: Taken): string { const b = machine(); return `${b.all > a.all ? (((b.steal - a.steal) / (b.all - a.all)) * 100).toFixed(0) : '?'}% of the time stolen by others, ${((b.braked - a.braked) / 1000).toFixed(0)} ms braked`; }
 const mb = (v: number): string => (v / 1e6).toFixed(0);
+/** Time in our own program against time the system works for us: memory that is fetched back from the disk or given out and taken again shows only there, and in no profile. */
+function spent(a: NodeJS.ResourceUsage, ms: number): string {
+  const b = process.resourceUsage(), share = (us: number): string => `${(us / ms / 10).toFixed(0)}%`;
+  return `${share(b.userCPUTime - a.userCPUTime)} ours (all threads), ${share(b.systemCPUTime - a.systemCPUTime)} the system's, ${b.majorPageFault - a.majorPageFault} pages from the disk, ${b.minorPageFault - a.minorPageFault} new ones, put aside ${b.involuntaryContextSwitches - a.involuntaryContextSwitches} times`;
+}
 
 /** Where people are and how much is awake round them. Places and numbers, no names. */
 function goingsOn(world: World): string[] {
