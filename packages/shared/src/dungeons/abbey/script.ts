@@ -20,7 +20,7 @@ export const PACKS: readonly PackDef[] = [
   pack('press_gang', 'vines', 11, -30.2, 99.6, W, 'b n n b n3 c5', { linked: ['carters'] }), pack('carters', 'vines', 10, -22.6, 103.6, W, 'b n n b3'), pack('fallen_wall', 'vines', 10, -96, 89.6, E, 'l l l l3 b5'), pack('pruners', 'vines', 10, 2, 90, W, 'b n n b3 n5'), pack('sitters', 'vines', 11, -66, 84.6, S, 'n n b b3', { as: ROW }),
   pack('toll', 'vine_gate', 11, -74, 55, N, 'c b n b3 b5'),
   // ── The town ──
-  pack('queue', 'town', 11, -52, 40.6, S, 'n n n b n3 b5', { as: QUEUE }), pack('lamp', 'town', 11, -30.6, 41.6, E, 'b c n b3 n5', { linked: ['cross'] }), pack('stall_dry', 'market', 11, -17, 31.6, S, 'c n n b3 c5'), pack('cross', 'market', 11, -8, 40, S, 'b n b n b3 c5', { linked: ['stall_dry', 'stall_scales'] }), pack('stall_scales', 'market', 11, 1.6, 31, W, 'c b n n3 b5'),
+  pack('queue', 'town', 11, -52, 40.6, S, 'n n n b n3 b5', { as: QUEUE }), pack('lamp', 'town', 11, -30.6, 41.6, E, 'b c n b3 n5', { linked: ['cross'] }), pack('stall_dry', 'market', 11, -16.4, 34.2, S, 'c n n b3 c5'), pack('cross', 'market', 11, -8, 40, S, 'b n b n b3 c5', { linked: ['stall_dry', 'stall_scales'] }), pack('stall_scales', 'market', 11, 1.6, 31, W, 'c b n n3 b5'),
   pack('wade_west', 'low_street', 11, -36, 19.6, E, 'l l l l5'), pack('wade_east', 'low_street', 11, 5, 14.4, E, 'l l l l3 l5'), pack('knockers', 'town', 11, -53, 57.8, E, 'b c n b3 n5', { path: [[-53, 57.8], [-43, 62], [-30, 58.4], [-15, 62]] }), pack('chandler', 'town', 11, 25, 60.2, W, 'v c b n3 v5'),
   pack('harbour_watch', 'town', 11, 34.4, 36.6, W, 'b c b b3 c5'), pack('crane_gang', 'low_street', 11, 33.8, 6.4, E, 'b b n n b3 b5'),
   // ── Over the mere ──

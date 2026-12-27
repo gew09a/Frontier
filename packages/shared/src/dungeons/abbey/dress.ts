@@ -30,6 +30,12 @@ const HOUSES: readonly (readonly [number, number, string, number, number])[] = [
   [-79.2, 28.3, 'a', 0.89, 0], [-74.2, 23.3, 'b', 0.83, 1], [-69.6, 17.9, 'a', 0.87, 2], [-56.5, 19.8, 'c', -0.19, 3], [-21.7, 47.5, 'c', 1.27, 0], [16.9, 47.4, 'b', 1.44, 1], [6.9, 48.6, 'b', 1.44, 2],
 ];
 for (const [x, z, k, yaw, v] of HOUSES) { const face = facing(x, z, yaw); put(`abbey_house_${k}`, x, z, face, { v }); }
+// A market where nothing is sold: booths round a cross, trays with nothing on them. Beside every door a bowl.
+put('abbey_cross', -8.2, 38.4, 0.3, { s: 1.35 });
+for (const [x, z, yaw, v] of [[-20.2, 31.4, 0.35, 0], [-14.6, 29.4, 0.3, 1], [-7.8, 28.2, 0.12, 2], [-2.4, 27.4, 0.3, 3], [1.4, 38.2, -2.7, 1], [-3.6, 43, -2.9, 0], [-12.8, 44.4, 3.0, 3], [-18.4, 43.2, 2.7, 2]] as const) put('abbey_booth', x, z, yaw, { v });
+for (const [i, [x, z, , yaw]] of HOUSES.entries()) if (i % 3 !== 1) { const a = facing(x, z, yaw); put('abbey_bowl', Math.round((x + Math.sin(a) * 3.7 + Math.cos(a) * 1.2) * 10) / 10, Math.round((z + Math.cos(a) * 3.7 - Math.sin(a) * 1.2) * 10) / 10, 0, { v: i % 3, soft: true }); }
+// At the Lean two houses hold each other up, and between their attics hangs what somebody washed for a family.
+put('abbey_washing', 11.9, 48, 0.12, { soft: true, lift: 7.4 });
 /** Doors look at the street they stand at. */
 function facing(x: number, z: number, yaw: number): number {
   let best = Infinity, at: readonly [number, number] = [x, z + 1];

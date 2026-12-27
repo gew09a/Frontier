@@ -47,5 +47,5 @@ export const ABBEY_LOOK: Look = {
     ...([[-35, -134], [-33.0, -144.5], [-36.0, -162.6], [-38.5, -174.3], [-33.8, -190.5], [-18.7, -198.1], [-2.2, -200.3], [11.2, -199.1], [25.6, -197.0], [38, -204]] as const).map(([x, z]) => ({ x, z, up: 1.9, hue: CANDLE, k: 1.7, reach: 15, flame: 0.8 })),
     { x: 46, z: -176, at: 9, hue: RIVER, k: 3, reach: 40 }, { x: 44, z: -180, at: -4, hue: TEAL, k: 1.1, reach: 26 },
   ],
-  great: [...OUTSIDE_AT, ...TERRACES_AT, { kind: 'abbey_rood', x: -0.1, z: -88, y: 9 }],
+  great: [...OUTSIDE_AT, ...TERRACES_AT, { kind: 'abbey_rood', x: -0.1, z: -88, y: 9 }, { kind: 'abbey_redline', x: 0, z: 0, y: 0 }],
 };

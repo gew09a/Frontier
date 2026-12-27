@@ -5,6 +5,7 @@ import { part, type Prop } from '../../kit/prop.ts';
 import { OUTSIDE_PIECES } from './abbeyOutside.ts';
 import { STONE_PIECES } from './abbeyStone.ts';
 import { TERRACE_PIECES } from './abbeyTerraces.ts';
+import { TOWN_PIECES } from './abbeyTown.ts';
 import { TAU, dice, linen, type Piece } from './common.ts';
 
 /**
@@ -167,7 +168,7 @@ function hands(v: number, d: Detail): Prop {
 
 const two = (make: (v: number, d: Detail) => Prop, more: Partial<Piece> = {}): Piece => ({ build: (v) => make(v, 0), plain: (v) => make(v, 1), bake: true, hide: 400, ...more });
 export const ABBEY_PIECES: Readonly<Record<string, Piece>> = {
-  ...OUTSIDE_PIECES, ...TERRACE_PIECES, ...STONE_PIECES,
+  ...OUTSIDE_PIECES, ...TERRACE_PIECES, ...STONE_PIECES, ...TOWN_PIECES,
   abbey_house_a: town('a'), abbey_house_b: town('b'), abbey_house_c: town('c'), abbey_house_d: town('d'), abbey_house_e: town('e'), abbey_house_f: town('f'),
   abbey_drywall: two(drywall, { variants: 5, bake: false, lod: 38 }), abbey_vines: two(vines, { variants: 6, bake: false, lod: 30, hide: 210 }), abbey_press: two(press, { lod: 70 }), abbey_crane: two(crane, { lod: 80 }), abbey_shroud: two(shroud, { variants: 3, bake: false, lod: 25 }),
   abbey_cross: two(wayCross, { hide: 120 }), abbey_boat: two(boat, { variants: 2, lod: 45, hide: 220 }), abbey_barrow: two(barrow, { variants: 3, lod: 40, hide: 160 }), abbey_lamp: two(lamp, { variants: 3, bake: false, lod: 34, hide: 260 }), abbey_halt: two(halt, { lod: 60, hide: 260 }), abbey_lead: two(lead, { variants: 3, bake: false, lod: 25, hide: 90 }),
