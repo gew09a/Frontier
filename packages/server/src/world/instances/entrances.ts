@@ -1,4 +1,4 @@
-import { DUNGEONS, dungeonDoors, type DungeonId } from '@frontier/shared';
+import { DUNGEONS, dungeonDoors } from '@frontier/shared';
 import { createNpc } from '../../sim/entities.ts';
 import { addEntity, type Zone } from '../../sim/zone.ts';
 
@@ -15,5 +15,5 @@ export function addEntrances(zones: ReadonlyMap<string, Zone>): void {
   }
 }
 
-/** Only where dev commands are allowed: the coach in Larkwell goes straight to a dungeon as well, so that nobody has to walk there to try it. */
-export function openDelves(zones: ReadonlyMap<string, Zone>, to: DungeonId): void { const vale = zones.get('briarvale'); if (vale) vale.delve = to; }
+/** Only where dev commands are allowed: the coach in Larkwell also goes straight to the dungeon somebody is just right for, so that nobody has to walk there to try it. */
+export function openDelves(zones: ReadonlyMap<string, Zone>): void { const vale = zones.get('briarvale'); if (vale) vale.delves = true; }

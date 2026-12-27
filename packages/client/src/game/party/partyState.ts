@@ -64,7 +64,7 @@ export function slashOf(text: string): Slash | null {
     case 'block': return rest ? { k: 'friend', cmd: { k: 'block', name: rest.slice(0, 32) } } : { k: 'help' };
     case 'trade': return { k: 'trade', name: rest.slice(0, 32) };
     case 'reset': return { k: 'party', cmd: { k: 'reset' } };
-    case 'dungeon': return { k: 'dungeon', id: rest || 'drowned_abbey' };
+    case 'dungeon': return { k: 'dungeon', id: rest };
     case 'room': return { k: 'room', room: rest.split(/\s+/)[0] ?? '', clear: /\bclear\b/.test(rest) };
     case 'help': case '?': return { k: 'help' };
     default: return { k: 'unknown', word };

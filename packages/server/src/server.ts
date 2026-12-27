@@ -160,7 +160,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   }
   let closing: Promise<string[]> | undefined;
 
-  if (config.devCommands) openDelves(world.zones, 'drowned_abbey');
+  if (config.devCommands) openDelves(world.zones);
 
   const router = createRouter();
   const enter = async (req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> => {
