@@ -1,13 +1,18 @@
 import { atan2, cos, hypot, sin, sq } from '../exact.ts';
-import { CELL_M } from '../continent/api.ts';
-import type { Structure } from '../frontier/layout.ts';
+import { CELL_M, type RegionId } from '../continent/api.ts';
+import { waterAt } from '../continent/index.ts';
+import type { Structure, StructureKind } from '../frontier/layout.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import { sizeOf } from './boxes.ts';
 import { dry, type Spot } from './ground.ts';
 import { HEARTS } from './hearts.ts';
 import { cellKey, type Heart, type RegionPlan } from './plan.ts';
+import { COAST_WONDERS } from './wonders/coast.ts';
 import { DOWNS_WONDERS } from './wonders/downs.ts';
 import { FENS_WONDERS } from './wonders/fens.ts';
+import { MARCH_WONDERS } from './wonders/march.ts';
+import { REACH_WONDERS } from './wonders/reach.ts';
+import { GLOAM_WONDERS } from './wonders/gloam.ts';
 import type { Wonder } from './wonders/kit.ts';
 import { WOODS_WONDERS } from './wonders/woods.ts';
 
@@ -16,7 +21,7 @@ import { WOODS_WONDERS } from './wonders/woods.ts';
  * rider, a tor, a yard full of ships. One file for each country in wonders/. The plan as it is baked says where the middle of a place lies and which way it faces; what
  * stands here is laid over it when the land is there, on both sides alike. Nothing is drawn by lot that would have to be told.
  */
-const WONDERS: Readonly<Record<string, Wonder>> = { ...DOWNS_WONDERS, ...FENS_WONDERS, ...WOODS_WONDERS };
+const WONDERS: Readonly<Record<string, Wonder>> = { ...DOWNS_WONDERS, ...COAST_WONDERS, ...REACH_WONDERS, ...MARCH_WONDERS, ...FENS_WONDERS, ...WOODS_WONDERS, ...GLOAM_WONDERS };
 
 const heartOf = (plan: Pick<RegionPlan, 'book'>, h: Heart): string | undefined => plan.book.draft.areas[h.area.slice(h.area.indexOf(':') + 1)]?.heart;
 /** Where the middle of it lies: the plan only knows the spot where there is something to do. */
@@ -50,13 +55,31 @@ function dressed(list: readonly Structure[], name: string, middle: Spot, yaw: nu
 /** The same for whoever has to know it while the country is still being laid out (sense.ts). */
 export const asTheyWillStand = (plan: RegionPlan): Structure[] => wondersOf(plan).reduce<Structure[]>((l, w) => dressed(l, w.name, w.middle, w.yaw), [...plan.structures]);
 
+/**
+ * What a country is known by from far off, if that is not the middle of a place: a ship at anchor. It lies by a place and goes along with it when the
+ * land moves: so many metres east and south of its middle, and from there the deepest water near by, lengthwise.
+ */
+interface Afar { kind: StructureKind; by: string; east: number; south: number; within: number; /** Half of its length. */ half: number }
+const AFAR: Readonly<Partial<Record<RegionId, Afar>>> = { skerrow: { kind: 'charlotte', by: 'needles', east: -100, south: 40, within: 170, half: 20 } };
+export function afarOf(plan: Pick<RegionPlan, 'book' | 'places'>): Structure | null {
+  const id = plan.book.id, a = AFAR[id], p = a && plan.places.get(`${id}:${a.by}`); if (!a || !p) return null;
+  const deep = (x: number, z: number): number => waterAt(x, z)?.depth ?? -1; let best = 0, at: { x: number; z: number; yaw: number } | null = null;
+  for (let i = -a.within; i <= a.within; i += 14) for (let k = -a.within; k <= a.within; k += 14) {
+    const x = p.outline.x + a.east + i, z = p.outline.z + a.south + k, far = hypot(i, k); if (far > a.within || deep(x, z) < 2.5) continue;
+    for (let q = 0; q < 6; q++) { const yaw = (q * Math.PI) / 6, s = sin(yaw), c = cos(yaw); let least = 9; for (const u of [-1, -0.6, -0.3, 0.3, 0.6, 1, 1.4]) for (const v of [-6, 6]) least = Math.min(least, deep(x + s * u * a.half + c * v, z + c * u * a.half - s * v)); const good = least - far * 0.012; if (least > 2 && good > best) { best = good; at = { x: Math.round(x * 10) / 10, z: Math.round(z * 10) / 10, yaw }; } }
+  }
+  return at && { kind: a.kind, ...at, s: 1, seed: 0 };
+}
+
 const byCell = new Map<number, Structure[]>(), settled = new WeakSet<RegionPlan>();
 /** Once the plans are there, and before anybody asks for a cell. */
 export function openWonders(plans: readonly RegionPlan[]): void {
   byCell.clear();
+  const put = (p: Structure): void => { const k = cellKey(Math.floor(p.x / CELL_M), Math.floor(p.z / CELL_M)), l = byCell.get(k); if (l) l.push(p); else byCell.set(k, [p]); };
   for (const plan of plans) {
+    const far = afarOf(plan); if (far) put(far);
     for (const { name, middle, yaw, pieces } of wondersOf(plan)) {
-      for (const p of pieces) { const k = cellKey(Math.floor(p.x / CELL_M), Math.floor(p.z / CELL_M)), l = byCell.get(k); if (l) l.push(p); else byCell.set(k, [p]); }
+      pieces.forEach(put);
       if (settled.has(plan)) continue;
       const list = plan.structures as Structure[], left = dressed(list, name, middle, yaw); list.splice(0, list.length, ...left);
     }

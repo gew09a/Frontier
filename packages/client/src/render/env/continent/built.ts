@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CELL_M, FOOTPRINTS, PIERS, STANDS, gateSeat, leanAt, leanOf, levelSeat, reachOf, regionAt, waterAt, type Stand, type StructureKind } from '@frontier/shared';
+import { CELL_M, WONDER_KINDS, type WonderKind, FOOTPRINTS, PIERS, STANDS, gateSeat, leanAt, leanOf, levelSeat, reachOf, regionAt, waterAt, type Stand, type StructureKind } from '@frontier/shared';
 import { TOWN_FOOTPRINTS } from '@frontier/shared/town';
 import { smoothstep } from '../noise.ts';
 import { KIT, structureScale, type KitId } from '../kit/structures.ts';
@@ -9,6 +9,7 @@ import { styleOf } from '../kit/city/culture.ts';
 import type { HomesView } from './homes.ts';
 import { lieOfThing, type Lie } from '../lie.ts';
 import { hasTurned, waitsFor } from '../sight.ts';
+import { SMALL_WONDERS, isWonder, wholeTo } from '../kit/wonders/index.ts';
 import { shines } from './lamps.ts';
 import type { Models, Thing } from './models.ts';
 
@@ -18,7 +19,7 @@ import type { Models, Thing } from './models.ts';
  * topple and sink; when one comes from afar everything simply stands there.
  */
 /** Gone from view long before the skyline is, and drawn in full only close by. */
-const SMALL: ReadonlySet<string> = new Set(['crook_light', 'topiary', 'rosette_post', 'straw_ewe', 'basket_heap', 'osier_rack', 'grave_light', 'harvest_wagon', 'ogre_table', 'old_stone', 'skull_gate', 'hung_flock', 'coal_sacks', 'stone_sled', 'f_winch', 'drying_sail', 'campfire', 'tent', 'well', 'field', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'war_banner', 'bone_totem', 'cage', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost', 'garden', 'steps', 'low_wall', 'alley_arch', 'yard_gate', 'tree_ring', 'tavern_table', 'boat', 'crane', 'worksite', 'f_wagon', 'f_ribs', 'f_raft', 'f_shrine', 'f_idol', 'f_asking', 'f_mound', 'f_bones', 'f_ribbons', 'f_hive', 'f_carved', 'f_cairn', 'f_bell', 'f_nest', 'f_notice']);
+const SMALL: ReadonlySet<string> = new Set([...SMALL_WONDERS, 'crook_light', 'topiary', 'rosette_post', 'straw_ewe', 'basket_heap', 'osier_rack', 'grave_light', 'harvest_wagon', 'ogre_table', 'old_stone', 'skull_gate', 'hung_flock', 'coal_sacks', 'stone_sled', 'f_winch', 'drying_sail', 'campfire', 'tent', 'well', 'field', 'market', 'banner', 'statue', 'rubble', 'ruin_wall', 'ember_brazier', 'war_banner', 'bone_totem', 'cage', 'fountain', 'cart', 'haystack', 'scarecrow', 'fence', 'pelt_rack', 'log_pile', 'dock', 'rowboat', 'fish_rack', 'scaffold', 'ore_cart', 'burrow_hut', 'web_wall', 'bandit_tent', 'barricade', 'loot_pile', 'iron_fence', 'angel_statue', 'thorn_wall', 'hedge', 'lamp_post', 'signpost', 'garden', 'steps', 'low_wall', 'alley_arch', 'yard_gate', 'tree_ring', 'tavern_table', 'boat', 'crane', 'worksite', 'f_wagon', 'f_ribs', 'f_raft', 'f_shrine', 'f_idol', 'f_asking', 'f_mound', 'f_bones', 'f_ribbons', 'f_hive', 'f_carved', 'f_cairn', 'f_bell', 'f_nest', 'f_notice']);
 /** Of what a town is made of, what somebody lives in, prays in or drives through. It is as large as any other house and is there as long as one; in its rows a plain model does from the next corner on, and what stands over the roofs keeps its windows further. */
 const IN_ROWS: ReadonlyMap<string, number> = new Map(Object.entries(TOWN_FOOTPRINTS).flatMap(([k, f]) => (f.k !== 'none' && f.h > 4.2 && k !== 'market_cross' ? [[k, f.h > 18 ? 46 : 28] as const] : [])));
 const TINY: ReadonlySet<string> = new Set([...Object.keys(TOWN_FOOTPRINTS).filter((k) => !IN_ROWS.has(k)), 'training_dummy', 'archery_butt', 'weapon_rack', 'notice_board', 'barrels', 'crates', 'flower_bed', 'candle_cluster', 'cocoon', 'bone_pile', 'gravestone', 'bench', 'f_spill', 'f_cloak', 'f_trapdoor', 'f_strongbox', 'f_dugout', 'f_lookout', 'f_page', 'f_grave', 'f_bottle', 'f_basin', 'f_snare', 'f_herb', 'f_ore', 'f_fruit', 'f_rod', 'f_goat', 'f_dice']);
@@ -37,7 +38,7 @@ const CLOSE_M = 520, AGAIN_M = 160;
 const LIGHTS_M = 1500;
 /** Cells from the middle of the land to beyond its shores. Further out nobody builds, and a cell's number would be that of another. */
 const EDGE = 90;
-const onlyNear = (b: Built): boolean => (TINY.has(b.kind) || SMALL.has(b.kind)) && !FLAGS.has(b.kind) && !shines(b.look ?? b.kind);
+const onlyNear = (b: Built): boolean => (TINY.has(b.kind) || SMALL.has(b.kind)) && !FLAGS.has(b.kind) && !shines(isWonder(b.kind) ? b.kind : b.look ?? b.kind);
 
 interface Standing { b: Built; t: Thing }
 interface Cell { cx: number; cz: number; things: Map<string, Standing>; /** The small things, too. */ whole: boolean; /** Put up from the plan alone; there is more to it (feed.ts). */ rough: boolean; /** How near it was when it was asked for: who is not seen from there has been left out. */ asked: number }
@@ -94,7 +95,7 @@ export function seatOfBuilt(b: Built, height: (x: number, z: number) => number):
   // A lantern on its crook is no thing of any plan: a pole, and upright.
   if (!(kind in STANDS) && b.y === undefined) return { y: height(b.x, b.z) + (b.lift ?? 0), right: 0, front: 0, foot: 0 };
   if (b.y !== undefined) return { y: b.y, right: b.lean ?? 0, front: b.tilt ?? 0, foot: 0, ...(how === 'lies' ? { stiff: true } : {}) };
-  const lift = b.lift ?? 0, up = AFLOAT[kind];
+  const lift = b.lift ?? 0, up = AFLOAT[kind] ?? (isWonder(kind) ? (WONDER_KINDS[kind] as WonderKind).float : undefined);
   if (up !== undefined) { const r = reachOf(kind); let level = -Infinity; for (const v of [0, r[3] * 0.8, r[2] * 0.8]) { const w = waterAt(b.x + Math.sin(b.yaw) * v, b.z + Math.cos(b.yaw) * v); if (w) level = Math.max(level, w.level); } if (level > height(b.x, b.z) - 1.2 && level > -Infinity) return { y: level + up + lift, right: 0, front: 0, foot: 0 }; }
   const small = lieOfThing(height, kind, b.x, b.z, b.s);
   if (small) { const c = Math.cos(b.yaw), n = Math.sin(b.yaw); return { y: small.y + lift, right: small.gx * c - small.gz * n, front: small.gx * n + small.gz * c, foot: 0, lie: small }; }
@@ -116,11 +117,11 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
   let version = 0, trodden = structureFeed.trodden, reach = 0;
   const near = (c: Cell): number => { const dx = (c.cx + 0.5) * CELL_M - at.x, dz = (c.cz + 0.5) * CELL_M - at.z; return Math.sqrt(dx * dx + dz * dz); };
 
-  const stand = (t: Thing): void => { standing.add(t); if (t.plume || shines(t.kind)) bright.add(t); version++; }, fall = (t: Thing): void => { standing.delete(t); bright.delete(t); version++; };
+  const stand = (t: Thing): void => { standing.add(t); if (t.plume || shines(t.kind, t.variant)) bright.add(t); version++; }, fall = (t: Thing): void => { standing.delete(t); bright.delete(t); version++; };
   const put = (b: Built): Thing => {
     const kind = (b.look ?? b.kind) as KitId, { h } = sizeOfBuilt(b);
     structureScale(b, scale);
-    const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [28, TINY_M] : SMALL.has(b.kind) ? [40, SMALL_M] : [IN_ROWS.get(b.kind) ?? (HEAVY.has(b.kind) ? 44 : 70), h > 8 ? BIG_M : PLAIN_M];
+    const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [28, TINY_M] : SMALL.has(b.kind) ? [40, SMALL_M] : [IN_ROWS.get(b.kind) ?? wholeTo(b.kind) ?? (HEAVY.has(b.kind) ? 44 : 70), h > 8 ? BIG_M : PLAIN_M];
     const own = homes?.put(b, lod, hide);
     if (own) { stand(own); return own; }
     const seat = seatOfBuilt(b, height), t = models.add(kind, b.seed % KIT[kind].variants, b.x, seat.y, b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide, 1, seat.lie ?? null);

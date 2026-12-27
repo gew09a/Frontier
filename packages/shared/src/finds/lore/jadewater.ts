@@ -1,4 +1,4 @@
-import { aura, coins, foes, gear, hurt, lore, luck, may, reveal, text } from '../write.ts';
+import { across, aura, coins, foes, gear, goods, hurt, lore, luck, may, reveal, text } from '../write.ts';
 
 /** Jadewater: it rains, and everything belongs to whoever is minding it. The Host has sent eleven inspectors to have that stopped. */
 export const JADEWATER_FINDS = lore({
@@ -45,6 +45,168 @@ export const JADEWATER_FINDS = lore({
     the_hem: { name: 'The Hem', title: 'It Goes All the Way Round', kind: 'swift', level: 31, body: 'serpent_giant', scale: 1.6, tint: ['#2f9a7a', 0.4], abilities: ['e_venom_spray', 'e_sweep_round', 'e_lunge'], school: 'nature', trophy: { name: 'A Yard of the Hem', desc: 'Green, with gold, and not one seam. Somebody will want it for a wedding.' } },
   },
   texts: {
+    heart: [
+      text('The Thursday Concert', {
+        place: 'gardens', thing: 'f_page',
+        text: 'There is a small bandstand among the melons, and chairs in rows before it, and all of it stands in two feet of water after a wet night. The band went home for a dry pair of socks. That was eleven years ago. The music is still on the stand, with a stone on it.\n\nIt is Thursday. There is a frog on every chair. They are looking to the front. One in the first row has been keeping a place free for somebody, with a leaf.',
+        choices: [
+          may('Play something', 'There is a triangle. You do what you can. Nobody stirs until it is over. Then there is a pause, and then, from the back, one after another, they all say the same thing, and it is the kindest noise that you have ever heard.', [aura('blessed_long'), coins(0.4)]),
+          may('Sit down on the free chair', 'It was not free. There was a leaf on it.', [foes(['jadewater:barker', 'jadewater:barker'], [coins(1.1), gear('uncommon')], 'He has got his place, and he has got his leaf. He takes something out from under the chair that has been lying there since the interval, and pushes it across to you.')], { note: 'It is being kept for somebody' }),
+          may('Turn over the page', 'They have been on page four for eleven years. You take off the stone, and turn over, and put it back. There is a stir. Somebody has been wanting to know how it goes on.', [coins(0.6), aura('rested')]),
+        ],
+        after: 'Page seven. They have begun to hum.',
+      }),
+      text('The Tenth Step', {
+        place: 'landing', thing: 'f_notice',
+        text: 'There are nine steps down to the boats, and a heap of luggage by every one of them. "WAIT HERE," says a board. "THE BOAT IS EXPECTED." There are nine labels tied to nine handles. The ink has run, but the knots are good.\n\nYou count them again on your way down. One, two, three. There are ten. The tenth is broad, and green, and a bit rounder than the others, and somebody has put down a hatbox on it.',
+        choices: [
+          may('Take the hatbox off it', 'You do it as one takes a cup from somebody who has gone to sleep in his chair. It opens an eye. It shuts it again. In the evening the hat is standing on the topmost step, dry, and next to it lies a fish.', [aura('blessed_long'), goods('trout', 2)]),
+          may('Go down to the tenth', 'One should always count.', [foes(['jadewater:mirejaw'], [coins(1.1), gear('uncommon')], 'You get your boot back, and then somebody else\'s boot, and a very good umbrella, and a carpet bag. It had been a step for a long time.')], { note: 'It was nine a moment ago' }),
+          may('Carry the luggage up again', 'To the shelter, in nine heaps, in the same order. If the boat does come, they are going to need a minute longer. They will be glad to have something to complain about.', [coins(0.6), aura('barkskin')]),
+        ],
+        after: 'There are nine. The hat has gone.',
+      }),
+      text('Not to Touch', {
+        place: 'stilt_roots', thing: 'f_basin',
+        text: 'The trees stand in a ring here, on tiptoe, with their roots drawn up, as one stands when a mouse has gone under the skirting board. In the middle there is a small round pool, quite black.\n\nPeople have done the same. There is a rail with shoes on it. They took them off to wade across, and then they thought better of it, and climbed up somewhere, and sent for them. In the pool something turns over, slowly, and lies on its back.',
+        choices: [
+          may('Scratch its stomach', 'You use a long stick. There is a silence. Then the water begins to purr, right out to the edge, and all round you, one after another, very carefully, the trees put down their feet.', [aura('blessed_long'), aura('barkskin')]),
+          may('Put your foot in', 'You only want to know how deep it is. So does it.', [foes(['jadewater:leech', 'jadewater:leech', 'jadewater:leech'], [coins(1.1), gear('uncommon')], 'You are standing on a root, on tiptoe, with your skirts up, so to speak. From here one sees what people have dropped in their hurry.')], { note: 'The trees would not' }),
+          may('Take the shoes to where they belong', 'You find eleven of the owners. The twelfth pair is very small, and very old. You put it back on the rail, with the toes to the wood, so that one can step into them from the tree.', [coins(0.6), reveal(3, 1200)]),
+        ],
+        after: 'All of the trees are standing properly today, but for one. It is new here.',
+      }),
+      text('Everybody\'s Luggage', {
+        place: 'punctual_shore', thing: 'crates',
+        text: 'She was to take everybody home, all sixty of them, in one go. They sent the luggage on ahead to meet her. Then she went down out there, within sight of the beach, on time.\n\nIt has all been put in rows, by name, and the names have been painted again since. "C. HATCH. NOT WANTED ON VOYAGE." "T. VOSS, WITH CARE." Low Palms has never said a word about it to anybody. But somebody comes and turns the boxes, so that they do not get damp on the one side.',
+        choices: [
+          may('Turn a row of them yourself', 'You do the ten in front. When you have finished you see that there are footmarks beside yours, bare ones, a good many, of all sizes. They must come here at night, all of them, and each of them thinks that nobody knows.', [aura('blessed_long'), coins(0.4)]),
+          may('Look into one of them', 'You have got as far as the string.', [foes(['jadewater:salvor', 'jadewater:salvor_gun'], [coins(1.1), gear('uncommon')], 'It was a summer coat, a pair of gloves, and a present for somebody, with the ribbon still on. You tie it up again as it was. What the two of them had on them you do not tie up again.')], { note: 'Salvage is a trade here' }),
+          may('Ring the bell', 'Once. It is quite a small sound, for all that sea. In Low Palms somebody stops in the middle of a word. In Verdance somebody looks up, and says, "What was that?" and nobody tells her.', [reveal(4, 1300), aura('rested')]),
+        ],
+        after: 'They have all been turned. There is one more, with your name on it, quite small. "WANTED ON VOYAGE."',
+      }),
+      text('The Place Card', {
+        place: 'courts', thing: 'f_page',
+        text: 'It is laid for the summer, for the whole family, with the good glasses. On a still day after rain one can see it from the edge, under the water, and on a dry one, like this, one can walk in and look at it. Everything is in its place. There is sand in the salt cellars.\n\nThe cards have been written by hand. "Aunt." "Aunt." "Uncle, who does not hear on the left." At the end there is one more plate, a little apart, and a card with nothing on it.',
+        choices: [
+          may('Sit down there', 'You keep your elbows in. The light goes to and fro on the ceiling, which is not there any more. At some time somebody on your left passes you something, and you say thank you, and pass it on. You could not have said what it was. It was very good.', [aura('blessed_long'), aura('rested')]),
+          may('Use the wrong fork', 'You are told so.', [foes(['jadewater:stayer', 'jadewater:stayer_novice'], [coins(1.1), gear('uncommon')], 'They have sat down again, and wiped their mouths, and begun to talk about somebody who is not there. Your place has been cleared. There was something under the plate, as there is for a guest.')], { note: 'You feel that you are being watched' }),
+          may('Write a name on the card', 'You think for a moment. Then you write the name of somebody who would have liked it here, and never got anywhere. You turn the glass the right way up.', [reveal(3, 1200), coins(0.4)]),
+        ],
+        after: 'There are crumbs by the last plate.',
+      }),
+      text('And a Rest', {
+        place: 'knuckles', thing: 'f_basin',
+        text: 'There is a drum in the palm of the hand. It has a waist, and a skin that has been mended with another skin. The rock all round it has been polished by people sitting on it, and they were not people.\n\nThe old one is here. He looks at you, and then he beats it: two, and two. And then he holds up his hand, flat, and waits, and it is quite still, right out over the trees. He looks at you again. He would like to know whether you heard that.',
+        choices: [
+          may('Nod', 'He shuts his eyes for a moment. Then he moves over. You sit there until it is dark. Two, and two, and the hand. By the end you are listening only for that, and it seems to you that it is what the rest of it is for.', [aura('blessed_long'), aura('barkskin')]),
+          may('Beat it yourself', 'You do the two and two very nicely. You forget the hand. There is a groan from the whole of the rock.', [foes(['jadewater:knuckle_ape', 'jadewater:ape_thrower'], [coins(1.1), gear('uncommon')], 'He takes your wrist, and holds it up in the air, and waits, and then lets go of it. There, says his face. That was not so hard. They have brought you a melon.')], { note: 'They are all listening' }),
+          may('Mend the skin', 'There is a tear at the edge, no longer than a finger. You have gut, and a needle. He holds the light for you, although there is no light. When he tries it, it is a shade lower, and he looks as one does who has found an old coat.', [coins(0.6), aura('rested')]),
+        ],
+        after: 'Two, and two. You hold up your hand before you have thought about it.',
+      }),
+      text('The Comfortable Chair', {
+        place: 'drowsing_wood', thing: 'f_notice',
+        text: '"PLEASE DO NOT SIT DOWN," says the first board. "REALLY," says the second. "I ONLY WANTED TO SEE WHETHER" says the third, and that is all.\n\nThere are armchairs. They are made of moss, or moss has been made of them. They are all just the right height. There is one with a small table beside it, for one\'s book, and the light falls from the left. On the arm there is a hat, and under the hat, if one looks closely, somebody is smiling.',
+        choices: [
+          may('Wake him up', 'It takes an hour, and all the names that you know. It was the right one in the end. He looks about, and asks how long, and you tell him, and he says "Oh, dear, the eggs." He walks as far as the road with you, holding on to your sleeve.', [aura('blessed_long'), coins(0.6)]),
+          may('Sit down, only for a moment', 'It is even more comfortable than you had thought. There is somebody who tucks you in.', [foes(['jadewater:strangler', 'jadewater:fever_moth'], [coins(1.1), gear('uncommon')], 'You have moss up to your chin. You stand up, which is the hardest thing that you have done for years. Behind you the chair is still warm, and in the seat is everything that has ever slipped out of people\'s pockets.')], { note: 'You have been standing all day' }),
+          may('Put a thistle on every seat', 'You need gloves, and a good hour. It is not a friendly thing to do, and it looks rather nice. You write a fourth board. "SEE?"', [aura('barkskin'), reveal(3, 1000)]),
+        ],
+        after: 'The chair is free. There is a card on the seat. "Gone home. Mind the thistle."',
+      }),
+      text('The Fleet', {
+        place: 'gutters', thing: 'candle_boats',
+        text: 'They built nine of them, as wide as streets, for more rain than anybody had ever seen. It was not enough. One can walk in them now, between the showers. On the walls are marks, with dates, and the last of the marks is over your head.\n\nAt the end of each lies a fleet. It has been folded out of paper, hundreds and hundreds, all sizes. The lizardfolk children let them go at the top, on every feast day. On each there is a word. It is always the same. "BACK?"',
+        choices: [
+          may('Write "SOON", and carry one up again', 'It is a long way up. You put it in at the top, where it begins. It turns round once, and then it goes, very upright. You run along beside it for a bit, and then you stand there with your hands on your knees, laughing, and quite wet.', [aura('blessed_long'), aura('swiftness')]),
+          may('Clear them out', 'They are holding back rather more than one would think.', [foes(['jadewater:loose_water', 'jadewater:loose_water'], [coins(1.1), gear('uncommon')], 'It has gone by. Somewhere below there is a splash, and an apology. It has left you what had been stuck behind the paper for two hundred years.')], { note: 'Something is leaning on them' }),
+          may('Unfold one', 'It is a page out of an account book. "Received, one rain, in good order, to be called for." It has been signed for on the one side. On the other there is only a line. You fold it up again exactly as it was.', [reveal(4, 1300), coins(0.3)]),
+        ],
+        after: 'There is a new one, right in front. It is made of quite another sort of paper. "SOON," it says.',
+      }),
+      text('The Mat', {
+        place: 'stair_mouth', thing: 'f_carved',
+        text: 'It is a hole in the ground, quite round, with steps in it, and it goes down into the dark for longer than you can hear a pebble. Somebody has swept it. There is not one leaf. There is a rack with six brooms, by age, and a mat, and a rail for shoes.\n\nThe mat has been beaten this morning. There is a word woven into it. You take it for "WELCOME", until you see that you are standing on the wrong side of it. It is for people who come up.',
+        choices: [
+          may('Wipe your boots', 'First the left and then the right, and you do the heels as well. There is a sound from below, a good way down, like a very large person who has been holding her breath, and is not doing so any more.', [aura('blessed_long'), coins(0.4)]),
+          may('Drop another pebble', 'You count. At eleven somebody down there says "Tut."', [foes(['jadewater:hooded', 'jadewater:spitter'], [coins(1.1), gear('uncommon')], 'They have brought back the pebble. They have brought back all the pebbles, in a bowl, and with them a few other things that people had wanted to hear fall.')], { note: 'Somebody has just swept there' }),
+          may('Sweep the last step again', 'It did not need it. But you take the oldest of the brooms, which has hardly any straw left. It knows the way by itself, round the corner, and under the edge. When you hang it up it is still swinging a little.', [aura('rested'), aura('barkskin')]),
+        ],
+        after: 'There are slippers on the rail, in your size.',
+      }),
+      text('The Jug', {
+        place: 'terraces', thing: 'f_basin',
+        text: 'They used to do the lamps up here, all thirty of them, step above step, on the feast of oil. One could see it from the sea. Then there was a year with no oil in it, and then another, and by now one says only that they are resting.\n\nOn the stone at the top stands a jug. You tip it. There is something in it still, as much as would go into a thimble. A thumb mark in the dust on the handle shows that somebody comes up here every year, and tips it, and puts it back.',
+        choices: [
+          may('Light one', 'The one at the top, next to the jug. It takes a while, and then it stands there, very straight. You go down in the dark. When you turn round at the bottom you see it, and then, far off, on another hill, there is one too. You had not known that there was a hill.', [aura('blessed_long'), reveal(4, 1400)]),
+          may('Fill the jug', 'You have some oil on you. It is not good oil. You had hardly put in the stopper when somebody came who had been smelling it for quite some time.', [foes(['jadewater:lamp_beetle', 'jadewater:lamp_beetle', 'jadewater:lamp_beetle'], [coins(1.1), gear('uncommon')], 'There is half of it left. That is fifteen lamps. You leave the jug where it stood, with the thumb mark to the front.')], { note: 'It has a very strong smell' }),
+          may('Trim the thirty wicks', 'You go along with a knife, step by step. It is no use to anybody. But if there should be oil one year, they will be the best-kept lamps in the country, and all of them will catch at the first go.', [aura('rested'), coins(0.4)]),
+        ],
+        after: 'There is a second thumb mark on the handle. It is yours.',
+      }),
+      text('River, Miscellaneous', {
+        place: 'sluices', thing: 'f_notice',
+        text: 'They have taken a river to pieces here. It comes in at the top, and goes through the troughs, and through the sieves, and then it lies there in heaps, and each of the heaps has its label. "RIVER, COARSE." "RIVER, FINE." "RIVER, FROGS." Only the jade goes into the tent.\n\nThe last heap is quite small, and nobody has known what to do with it. "RIVER, MISCELLANEOUS." You bend down. It is a kind of glitter, and a smell of evenings, and a sound, very low, like somebody going past.',
+        choices: [
+          may('Put it back in', 'You take it in both hands, and open them over the water. It does not splash. Below the last of the sieves, where up to now it was only something wet going downhill, there is a river. You see a man with a shovel stop, and look at it.', [aura('blessed_long'), coins(0.5)]),
+          may('Kick over the labels', 'There is a form for that, it turns out, and you have not filled it in.', [foes(['jadewater:season_man', 'jadewater:season_shot'], [coins(1.1), gear('uncommon')], 'He is sitting in RIVER, FINE, and letting it run through his fingers. "Do you know," he says, "I have never actually touched it." You leave him there.')], { note: 'The foreman is particular' }),
+          may('Swap two of the labels', 'It is not much. "RIVER, FROGS" is now in the tent, and has been weighed, and entered. In the evening you can hear them right down in Verdance, out of the strongroom, one after the other.', [coins(0.6), aura('swiftness')]),
+        ],
+        after: 'The last heap has gone. On the label somebody has written: "RETURNED TO SENDER."',
+      }),
+      text('The Marble', {
+        place: 'leaning_house', thing: 'f_dice',
+        text: 'It has seven storeys, and it has been leaning since before anybody\'s grandmother. There is a board with the odds. The spring is favourite. Benches have been put up on the side where one is going to see it best, and not on the other.\n\nOutside the kitchen door stands the table, and on the table a marble. It rolls. It comes to the edge, and thinks, and goes back again. Somebody has cut a small groove for it, all the way round, over the years, just by letting it.',
+        choices: [
+          may('Turn the table round', 'You take one end of it. The marble stops. It has never done that. It lies there in the middle, and you can see the sky in it, and the house, quite straight. Then you turn it back, since that is how they know what the house is doing.', [aura('blessed_long'), coins(0.4)]),
+          may('Lean on the wall, on the other side', 'You had only wanted to give it a hand. There are people who have money on this.', [foes(['jadewater:stayer', 'jadewater:plank_spider'], [coins(1.1), gear('uncommon')], 'There was a creak, and everybody was quiet, and then it had not fallen after all. They are paying out on that. It is a side bet. Apparently you have won it.')], { note: 'You are on the wrong side of it' }),
+          may('Put your money on "Never"', 'It is right at the bottom, in small letters, and the chalk has never been touched. The bookmaker looks at you for a long time. Then he takes your coin, and turns, and says to the house: "Did you hear that?"', [gear('rare', 'ring')], { costs: { coins: 0.5 } }),
+        ],
+        after: 'It is still rolling. "Never" has come in to evens.',
+      }),
+      text('Dropped', {
+        place: 'falls', thing: 'f_basin',
+        text: 'The rain comes in over the hills here, and this is the first place where she can put anything down. So she does. It lies in the pool in the mornings, whatever one can lose in the rain: hats, umbrellas, a kite, a letter with only the "yours" left on it, the second half of a good many conversations.\n\nSomebody fishes it out, and hangs it up to dry, in rows. There is a book. "ONE GLOVE. ONE SIGH. HALF OF A SONG (HUMMED)."',
+        choices: [
+          may('Look for something of your own', 'It takes a while. It is on the third rail, between two umbrellas, and it is smaller than you remember. You had been quite sure that somebody had taken it. You put it in your pocket, and walk up and down a little, with your hand on it.', [aura('blessed_long'), reveal(3, 1000)]),
+          may('Finish the song', 'You know the other half. You had always thought that it was the first.', [foes(['jadewater:loose_water', 'jadewater:spitter'], [coins(1.1), gear('uncommon')], 'They had only come to listen, and did not know how one does that. The pool is quite still. She has put down something else, very gently, right at your feet.')], { note: 'Something in the pool is listening too' }),
+          may('Hand in something you have found', 'One button, brass. It is entered. You are given a receipt, and a cup of something hot, and a seat under the roof, and you listen to it come down.', [aura('rested'), coins(0.5)]),
+        ],
+        after: '"ONE BUTTON," says the book. "CALLED FOR."',
+      }),
+      text('The Mould', {
+        place: 'loud_house', thing: 'f_carved',
+        text: 'This is where they cast the tenth. The mould has been left standing, so that one can come and be pleased about it. Beside it, under a cloth, are the nine small ones that they made first, to see how it is done. They are all a little wrong, and somebody has thrown away none of them.\n\nThere is a line on the inside of the mould, where it came out on the bell, back to front. You hold up your knife, and read it in the blade. "MINE," it says. It had to be cast twice. The first time it came out as "OURS".',
+        choices: [
+          may('Scratch it as it was at first', 'It is only sand. You do it with the point of your knife, back to front, and it takes you three goes to get the R right. If they ever make another, there is going to be some surprise.', [aura('blessed_long'), coins(0.4)]),
+          may('Ring one of the small ones', 'It is a dear little sound, like a spoon in a glass. Everybody in the house has stopped talking.', [foes(['jadewater:bell_spear', 'jadewater:bell_singer'], [coins(1.1), gear('uncommon')], 'You put it back under the cloth. It goes on for a bit, all by itself, in there, and the eight others join in. The singer is lying on his back, and beating time with one finger.')], { note: 'It is the wrong sort of bell' }),
+          may('Sit down on the stool', 'One sees it very well from here. It is worn on both sides. So he does not sit here to be pleased. He sits here as one sits by somebody\'s bed, a little forward, with his elbows on his knees.', [reveal(3, 1200), aura('rested')]),
+        ],
+        after: 'Somebody has smoothed out the sand. He has left the O.',
+      }),
+      text('Ninth Floor', {
+        place: 'temple_yard', thing: 'f_bell',
+        text: 'What one takes for the ground is the roof. There are chimneys. There is a line with washing on it. The boats have been made fast to the gables. The other eight floors are underneath, waiting for the water to go down.\n\nThere is a row of bell pulls by the last step, one under the other, each with a small brass plate. "NINTH: Bells." "EIGHTH: Lamps." "SEVENTH: Nets." They go right down to the ground. "FIRST: The Rain. Please ring twice."',
+        choices: [
+          may('Ring twice', 'You hear it go down, floor by floor, for a long time. Nothing. Then you hear steps, just as slowly, coming up. They stop behind the door. "He is not here yet," says somebody, very politely. "Would you care to wait?"', [aura('blessed_long'), reveal(4, 1400)]),
+          may('Ring at all of them, and run', 'You have not done that for twenty years. You have not got any faster.', [foes(['jadewater:bell_spear', 'jadewater:bell_spear'], [coins(1.1), gear('uncommon')], 'They have got you by the collar, and then it turns out that they had been going to do it themselves for years. One of them shows you where one hides.')], { note: 'You are too old for that' }),
+          may('Take in the washing', 'It is going to rain. It is always going to rain. You fold it, and lay it on the step, with a stone on it. It is nine shirts, and one of them is so small that it must have been hanging there for two hundred years.', [coins(0.6), aura('rested')]),
+        ],
+        after: 'There is a card under the lowest pull. "BACK SHORTLY."',
+      }),
+      text('One Boot on Either Side', {
+        place: 'last_wet_stone', thing: 'f_basin',
+        text: 'It rains up to here. There is a stone, and it is dark on the one half and light on the other, and the line is as sharp as if somebody had folded it. On the left there are ferns. On the right there are thorns, and a row of empty jars.\n\nSomebody has put up two small tables, one on each side, so that they just touch. There is an umbrella over the left one. There is a plate on each, and a cup. The left cup has run over. In the right one lies a dead fly.',
+        choices: [
+          may('Push the full one across', 'Only by a hand. It stands there in the sun, and does not know what to do with itself. Then the whole line bends a little, as when somebody leans forward to hear better, and one drop falls on the wrong side. It makes a sound like a word.', [aura('blessed_long'), coins(0.5)]),
+          may('Stand with one boot on either side', 'One has to have done it. The left one has begun to fill up. It is not only rain that keeps to the line.', [foes(['jadewater:loose_water', 'jadewater:hooded'], [coins(1.1), gear('uncommon')], 'You empty out your left boot, on the right side. It is gone before it has touched the ground. A jar has rolled up against your foot. It is not empty, it is full of silver, and there is a note: "For the water. When there is some."')], { note: 'Your left side is getting wet' }),
+          may('Fill the jars', 'All eleven. You hold them out into the rain, one after another, at arm\'s length, and stand them back on the dry side in their row. Then you go away. It is better if there is nobody to thank.', [aura('barkskin'), aura('swiftness')]),
+        ],
+        after: 'The two cups are standing side by side, in the middle. Both of them are half full.',
+      }),
+    ],
     wagon: [
       text('Wagon of Umbrellas', { says: 'The Host has sent nine hundred umbrellas, black, for the use of inspectors. Every one has been opened, by the wind, and has got away. They are in the trees, from here to the river, like bats. What did not get away is the cash box.' }),
       text('Inspector\'s Wagon', { says: 'He was sent to find out who owns what. There is a very long form. On the first page he has got as far as "Wagon", and under "Owner" there are nine names, in nine different inks, and all of them say that they are only minding it.' }),
