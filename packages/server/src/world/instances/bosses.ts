@@ -9,8 +9,10 @@ import { emitAt, girth, removeEntity } from '../../sim/zone.ts';
 import { makeFoe } from './foes.ts';
 import { dropHazards } from './hazards.ts';
 import type { DungeonLife } from './life.ts';
-import { happen, perform } from './script.ts';
+import { happen, perform, turnFloor } from './script.ts';
 import { COMPANY_M, beginFight, noFight, type Fight } from './share.ts';
+import { letGo, runCarry, type Carry } from './carry.ts';
+import { calmTwins, onKnees, placeTwin, runTwins, pairOf, shareLeft, type TwinRun } from './twins.ts';
 import { calmWaters } from './waters.ts';
 
 /** Phases, seals, patience: a boss is an ordinary enemy with a script in its hand. */
@@ -31,6 +33,8 @@ export interface BossRun {
   sealed: string[] | null;
   enraged: boolean;
   going: { x: number; z: number; yaw: number | null; until: number } | null;
+  twin: TwinRun;
+  carry: Carry | null;
   /** Has been seen charging; judged when it comes to a stand. */
   charging: boolean;
 }
@@ -40,7 +44,7 @@ const SEAL_AFTER_MS = 5000;
 
 export function createBosses(life: DungeonLife): void {
   for (const def of life.def.bosses) {
-    const run: BossRun = { def, fight: noFight(), state: 'up', entity: null, attempt: 0, phase: 0, again: [], adds: new Set(), arena: new Set(def.arena ?? [def.room]), startedAt: 0, sealed: null, enraged: false, going: null, charging: false };
+    const run: BossRun = { def, fight: noFight(), state: 'up', entity: null, attempt: 0, phase: 0, again: [], adds: new Set(), arena: new Set(def.arena ?? [def.room]), startedAt: 0, sealed: null, enraged: false, going: null, twin: { id: null, knees: null }, carry: null, charging: false };
     life.bosses.set(def.id, run);
     if (!def.waits) placeBoss(life, run);
   }
@@ -50,6 +54,7 @@ export function placeBoss(life: DungeonLife, run: BossRun): void {
   if (run.entity !== null || run.state === 'down') return;
   const { def } = run;
   run.entity = makeFoe(life, def.enemy, ENEMIES[def.enemy].level, def.x, def.z, def.yaw, 0, { boss: def.id }).id;
+  placeTwin(life, run);
 }
 
 export const entityOf = (life: DungeonLife, run: BossRun): EnemyEntity | null => { const e = run.entity === null ? undefined : life.zone.enemies.get(run.entity); return e && e.state !== 'dead' ? e : null; };
@@ -65,15 +70,21 @@ export function startBoss(life: DungeonLife, run: BossRun): void {
   run.enraged = false;
   run.charging = false;
   const e = entityOf(life, run);
-  if (e) beginFight(life, run.fight, e.home, run.arena, [e]);
+  if (e) beginFight(life, run.fight, e.home, run.arena, pairOf(life, run));
   life.version++;
   happen(life, `boss:${run.def.id}:start`, run);
 }
+
+/** What turned in a fight comes to rest with it. */
+const stillFloors = (life: DungeonLife): void => { for (const [id, w] of Object.entries(life.turning)) if (w.to !== 0) turnFloor(life, id, 0, 1.5); };
 
 /** The fight is over, one way or the other: nothing of it goes on. */
 function clear(life: DungeonLife, run: BossRun): void {
   const { zone } = life;
   run.attempt++;
+  letGo(life, run, entityOf(life, run));
+  stillFloors(life);
+  life.loads.clear();
   run.going = null;
   run.again = [];
   for (const id of run.adds) removeEntity(zone, id);
@@ -89,6 +100,7 @@ export function resetBoss(life: DungeonLife, run: BossRun): void {
   if (run.state !== 'fight') return;
   run.state = 'up';
   clear(life, run);
+  calmTwins(life, run);
   const e = entityOf(life, run);
   if (e) e.def = ENEMIES[run.def.enemy];
   happen(life, `boss:${run.def.id}:reset`, run);
@@ -106,7 +118,7 @@ export function runBosses(life: DungeonLife): void {
   for (const run of life.bosses.values()) {
     if (run.state !== 'fight') continue;
     const e = entityOf(life, run);
-    if (e) fight(life, run, e);
+    if (e) { fight(life, run, e); if (run.def.twin) runTwins(life, run); if (run.def.carries) runCarry(life, run, e); }
   }
 }
 
@@ -114,9 +126,9 @@ function fight(life: DungeonLife, run: BossRun, e: EnemyEntity): void {
   const { zone } = life, { def } = run, { now } = zone;
   if (run.sealed === null) seal(life, run);
   // Behind shut doors nobody gives up and nurses his wounds, however well somebody hides.
-  else if (def.seals?.length && fighters(life, run).some((p) => isInside(run, life, p))) e.ai.usefulAt = now;
+  else if (def.seals?.length && fighters(life, run).some((p) => life.within(e, p))) for (const x of pairOf(life, run)) x.ai.usefulAt = now;
   // Whoever hits hard may skip a chapter. The last one that counts is the one that is played.
-  const share = e.hp / e.stats.maxHp;
+  const share = shareLeft(life, run, e);
   let phase = Math.max(0, run.phase);
   while (phase + 1 < def.phases.length && share <= def.phases[phase + 1]!.below) phase++;
   if (phase !== run.phase) {
@@ -149,7 +161,7 @@ function crash(life: DungeonLife, run: BossRun, e: EnemyEntity, c: NonNullable<B
   if (c.say) emitAt(life.zone, { e: 'say', id: e.id, text: c.say }, e.move.x, e.move.z);
 }
 
-const isInside = (run: BossRun, life: DungeonLife, who: PlayerEntity | EnemyEntity): boolean => run.arena.has(groundOf(life.def.id).roomAt(who.move.x, who.move.z)?.id ?? '');
+export const isInside = (run: BossRun, life: DungeonLife, who: PlayerEntity | EnemyEntity): boolean => run.arena.has(groundOf(life.def.id).roomAt(who.move.x, who.move.z)?.id ?? '');
 
 /** The doors shut when everybody is in the room, the host included. Whoever dawdles is brought in. */
 function seal(life: DungeonLife, run: BossRun): void {
@@ -173,9 +185,12 @@ function seal(life: DungeonLife, run: BossRun): void {
 
 /** While the script moves him he neither strikes nor picks targets. True: this tick is taken care of. */
 export function commandBoss(life: DungeonLife, e: EnemyEntity): boolean {
-  const run = life.bosses.get(e.post!.boss!)!, { going } = run, { zone } = life;
-  if (!going) return false;
-  if (run.state !== 'fight' || zone.now >= going.until || fighters(life, run).length === 0) { run.going = null; e.ai.usefulAt = zone.now; return false; }
+  const run = life.bosses.get(e.post!.boss ?? (e.post!.twin ? e.post!.of! : ''));
+  if (!run) return false;
+  const { going } = run, { zone } = life;
+  if (onKnees(run, e)) { stopMoving(e.ai); e.ai.usefulAt = zone.now; return true; }
+  if (!going || !e.post!.boss) return false;
+  if (run.state !== 'fight' || zone.now >= going.until || !fighters(life, run).some((p) => life.within(e, p))) { run.going = null; e.ai.usefulAt = zone.now; return false; }
   const { ai, move } = e, d = Math.hypot(going.x - move.x, going.z - move.z);
   ai.usefulAt = zone.now;
   ai.bestDist = Infinity;

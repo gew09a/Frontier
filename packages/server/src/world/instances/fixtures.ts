@@ -73,7 +73,7 @@ function act(life: DungeonLife, p: PlayerEntity, f: FixtureDef): void {
   }
   if (f.aura) applyAura(zone, p, f.aura, snapshotAttacker(p), zone.now);
   life.version++;
-  happen(life, `use:${f.id}`);
+  happen(life, `use:${f.id}`, null, f.again);
 }
 
 export function metaOfFixture(life: DungeonLife, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> {

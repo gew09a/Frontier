@@ -66,7 +66,7 @@ export function lookForPrey(zone: Zone, e: EnemyEntity): void {
 export function currentFoe(zone: Zone, e: EnemyEntity): PlayerEntity | null {
   const id = selectTarget(
     e.threat, zone.now,
-    (pid) => { const p = livingPlayer(zone, pid); return p !== null && !isAloft(p); },
+    (pid) => { const p = livingPlayer(zone, pid); return p !== null && !isAloft(p) && (zone.dungeon?.within(e, p) ?? true); },
     (pid) => edgeDistance(e, zone.players.get(pid)!) <= MELEE_REACH,
   );
   if (id === null) return null;
