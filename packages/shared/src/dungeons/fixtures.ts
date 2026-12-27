@@ -9,6 +9,8 @@ export const SOLID: Readonly<Record<string, { r?: number; hx?: number; hz?: numb
   tomb: { hx: 0.75, hz: 1.35, h: 1.15 }, sarcophagus: { hx: 0.85, hz: 1.5, h: 1.2 }, bone_wall: { hx: 1.6, hz: 0.4, h: 2.6 }, bone_heap: { r: 0.8, h: 0.7 },
   barrel: { r: 0.45, h: 1.1 }, barrel_rack: { hx: 1.9, hz: 0.75, h: 2.3 }, tun: { hx: 1.15, hz: 1.5, h: 2.5 }, crate: { hx: 0.5, hz: 0.5, h: 0.95 }, hearth: { hx: 1.7, hz: 0.5, h: 3 },
   rubble: { r: 1.1, h: 0.9 }, rubble_big: { r: 1.8, h: 1.9 }, beam: null, bell: { r: 2.3, h: 4.2 }, bell_frame: null, sluice: { hx: 0.9, hz: 0.5, h: 2.2 }, plinth: null, rail: { hx: 1, hz: 0.14, h: 1.05 }, balustrade: { hx: 1.5, hz: 0.2, h: 1.05 },
+  // Of a society: what it eats at, hangs its coats on, and keeps what it has put out on.
+  supper_table: { hx: 1.7, hz: 0.8, h: 0.9 }, fine_chair: null, coat_rail: { hx: 1.2, hz: 0.35, h: 1.9 }, counter: { hx: 2.4, hz: 0.5, h: 1.15 }, hook_board: null, carpet: null, umbrella_stand: null, wine_rack: { hx: 1, hz: 0.4, h: 1.7 }, portrait: null, lamp_rack: { hx: 2.2, hz: 0.45, h: 3 }, dead_lamps: null, work_lamp: { r: 0.35, h: 2.2 }, panelling: null, round_table: { r: 1.9, h: 0.9 }, high_chair: { r: 0.5, h: 1.9 },
   // Inside a tree: what the Company has brought, and what was there.
   rib: { r: 0.62, h: 9 }, amber: { r: 0.95, h: 2.3 }, amber_dull: { r: 0.9, h: 1.7 }, amber_vein: null, main_tap: null, hose: null, pump: { hx: 1.1, hz: 0.8, h: 2.4 }, tub: { r: 0.75, h: 0.9 }, bunk: { hx: 1.1, hz: 0.55, h: 1.9 }, notice: null, coats: null, saw: null, chips: { r: 0.9, h: 0.6 },
   stirrer: { r: 0.25, h: 4 }, fungus: null, borings: null, knothole: null, dust: null, twigs: null, socket: null,

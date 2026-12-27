@@ -147,7 +147,7 @@ export interface HazardDef {
   /** Pushes along its way, metres. */
   shove?: number;
   /** For drawing. */
-  look: 'tide' | 'toll' | 'pages' | 'barrel' | 'light' | /** A jet out of a pipe: an arm. */ 'spout' | /** A slow roll of something thick: a bar. */ 'pour' | /** Wind along the floor: a bar. */ 'draught' | /** A ring of powder. */ 'powder';
+  look: 'tide' | 'toll' | 'pages' | 'barrel' | 'light' | /** A jet out of a pipe: an arm. */ 'spout' | /** A slow roll of something thick: a bar. */ 'pour' | /** Wind along the floor: a bar. */ 'draught' | /** A ring of powder. */ 'powder' | /** Light one can touch: an arm. */ 'beam';
 }
 export interface HazardRun {
   /** Id of a HazardDef. */
@@ -188,7 +188,7 @@ export type Act =
   /** One of these at random. For patterns that must not be learnt by heart. */
   | { t: 'oneOf'; acts: readonly (readonly Act[])[] }
   | { t: 'aura'; aura: string; on: 'boss' | 'players' }
-  | { t: 'unaura'; aura: string }
+  | { t: 'unaura'; aura: string; /** Left out: the boss. */ on?: 'boss' | 'players' }
   /** The boss walks to a mark and stays there for a while, or until told otherwise. */
   | { t: 'go'; mark: string; ms: number }
   /** For adds and packs: everybody of this kind, gone. */

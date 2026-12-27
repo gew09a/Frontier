@@ -99,7 +99,7 @@ function doAct(life: DungeonLife, act: Act, by: BossRun | null): boolean {
       for (const e of act.on === 'boss' ? [boss] : fighters(life, by)) applyAura(zone, e, act.aura, snapshotAttacker(boss), zone.now);
       return true;
     }
-    case 'unaura': if (boss) removeAuras(zone, boss, (a) => a.def.id === act.aura); return true;
+    case 'unaura': for (const e of act.on === 'players' ? [...zone.players.values()] : boss ? [boss] : []) removeAuras(zone, e, (a) => a.def.id === act.aura); return true;
     case 'go': if (by) { const m = def.marks[act.mark]!; by.going = { x: m.x, z: m.z, yaw: m.yaw ?? null, until: zone.now + act.ms }; } return true;
     case 'dismiss': for (const e of [...zone.enemies.values()]) if (e.def.id === act.enemy && e.state !== 'dead') removeEntity(zone, e.id); return true;
     case 'turn': turnFloor(life, act.floor, act.speed, act.seconds); return true;

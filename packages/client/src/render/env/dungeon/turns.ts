@@ -12,6 +12,7 @@ import type { Surface } from '../../materials/surfaces.ts';
 interface Look { a: string; b: string; surf: Surface; band: string }
 const TURNS: Readonly<Record<string, Look>> = {
   boards: { a: '#6a5640', b: '#4f3f2f', surf: 'timber', band: '#3f3a36' },
+  parquet: { a: '#6b4030', b: '#4a2b22', surf: 'timber', band: '#8f6c3a' },
   staging: { a: '#7d5a33', b: '#5e4224', surf: 'timber', band: '#4a3a2a' },
   stone: { a: '#7c786b', b: '#5f5c52', surf: 'stone', band: '#4a463f' },
   rings: { a: '#7a5230', b: '#553720', surf: 'bark', band: '#a8752c' },

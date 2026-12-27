@@ -2,6 +2,7 @@ import { HOST_SOUNDS } from './host.ts';
 import { ENEMIES, THINGS, type AbilityDef, type School, type ThingId } from '@frontier/shared';
 import { ABBEY_SOUNDS } from './abbey.ts';
 import { HEART_SOUNDS } from './hollow_heart.ts';
+import { UNDERCROFT_SOUNDS } from './undercroft.ts';
 import { MILL_SOUNDS } from './sunken_mill.ts';
 import { GALE_SOUNDS } from './stormglass_light.ts';
 import type { SoundName } from './bank.ts';
@@ -33,6 +34,7 @@ export const ABILITY_SOUNDS: Readonly<Record<string, AbilitySound>> = {
   ...HOST_SOUNDS,
   ...ABBEY_SOUNDS,
   ...HEART_SOUNDS,
+  ...UNDERCROFT_SOUNDS,
   ...MILL_SOUNDS,
   ...GALE_SOUNDS,
   savage_strike: { swing: 'swing_heavy', contact: 'tear', material: true },

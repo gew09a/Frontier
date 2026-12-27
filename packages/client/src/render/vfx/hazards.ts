@@ -87,6 +87,12 @@ export function createHazards(ctx: GameContext, stage: Stage): Hazards {
     jet.frustumCulled = false; floor.frustumCulled = false; o.add(jet, floor);
     return { object: o, pose(p, y, k, time) { o.position.set(p.x, y, p.z); o.rotation.y = p.yaw; jet.scale.set(1 + 0.08 * Math.sin(time * 23), 1, k < 0.95 ? 0.12 + 0.1 * k : 1); setK(rope, k < 0.95 ? 0.7 : 1.5); setK(film, k < 0.95 ? 0.15 : 0.8); } };
   };
+  /** Light one can touch: a sheet of it that stands on the floor, brightest at its foot. */
+  const beamBody = (len: number, thick: number): Body => {
+    const o = new THREE.Group(), core = glow('#c98a2a', '#fff2c4', 0.1, 8), foot = glow('#a8641a', '#ffd88a', 0, 4), sheet = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1, 16, 2).rotateY(-Math.PI / 2).translate(0, 0.5, 0.5)), core), strip = new THREE.Mesh(keep(new THREE.PlaneGeometry(thick * 0.9, len).rotateX(-Math.PI / 2).translate(0, 0.05, len / 2)), foot);
+    sheet.scale.set(1, 1.7, len); sheet.frustumCulled = false; strip.frustumCulled = false; o.add(sheet, strip);
+    return { object: o, pose(p, y, k, time) { o.position.set(p.x, y, p.z); o.rotation.y = p.yaw; const t = 0.92 + 0.08 * Math.sin(time * 17); setK(core, (k < 0.95 ? 0.25 : 0.95) * t); setK(foot, (k < 0.95 ? 0.2 : 1.1) * t); } };
+  };
   /** Something thick, or the wind: the wave of the river without anybody in it. */
   const rollBody = (w: number, high: number, hue: string, edge: string, wave: number): Body => {
     const o = new THREE.Mesh(keep(waveShape()), glow(hue, edge, wave, 26));
@@ -103,6 +109,7 @@ export function createHazards(ctx: GameContext, stage: Stage): Hazards {
       case 'pages': return s.k === 'arm' ? pagesBody(s.len, s.thick) : lightBody(wide / 2);
       case 'barrel': return barrelBody(wide / 2);
       case 'light': return lightBody(wide / 2);
+      case 'beam': return s.k === 'arm' ? beamBody(s.len, s.thick) : lightBody(wide / 2);
       case 'spout': return s.k === 'arm' ? spoutBody(s.len, s.thick) : lightBody(wide / 2);
       case 'pour': return rollBody(wide, 0.72, '#b8660f', '#ffd98a', 0.35);
       case 'draught': return rollBody(wide, 0.5, '#39434a', '#dfe9ee', 1.4);

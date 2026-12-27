@@ -35,6 +35,11 @@ export const FRONTS: Readonly<Record<string, Front>> = {
     clear: 21,
     walls: [{ x: 0, z: -11.2, r: 10.1, h: 30 }, { x: -4.1, z: -1.5, hx: 2.5, hz: 2.5, h: 8, yaw: 0.24 }, { x: 4.1, z: -1.5, hx: 2.5, hz: 2.5, h: 8, yaw: -0.24 }, { x: 3.9, z: 2.3, r: 0.9, h: 1.1 }, { x: -3.7, z: 2.9, r: 0.6, h: 0.9 }],
   },
+  /** One wall of a church with an empty window in it, and a small porch that somebody sweeps. */
+  undercroft: {
+    clear: 17,
+    walls: [{ x: -4, z: -1.4, hx: 2.65, hz: 0.7, h: 12 }, { x: 4, z: -1.4, hx: 2.65, hz: 0.7, h: 9 }, { x: 0, z: -2.4, hx: 1.6, hz: 0.5, h: 5 }, { x: -1.42, z: -0.15, hx: 0.24, hz: 0.45, h: 3 }, { x: 1.42, z: -0.15, hx: 0.24, hz: 0.45, h: 3 }, { x: -6.3, z: -0.9, hx: 0.7, hz: 1.1, h: 9 }, { x: 6.3, z: -0.9, hx: 0.7, hz: 1.1, h: 6 }],
+  },
   /** A gate between two square towers, what there is of the wall, a gallows and a drum. */
   deserters_keep: {
     clear: 18,

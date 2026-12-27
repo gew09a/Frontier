@@ -1,0 +1,12 @@
+import type { AbilitySound } from './table.ts';
+
+/** The Old Undercroft: soft shoes, paper, a gong, glass and oil; and below, somebody who clears his throat in the dark. */
+export const UNDERCROFT_SOUNDS: Readonly<Record<string, AbilitySound>> = {
+  e_this_way_please: { castOnce: 'creak', land: 'sabre_rush' }, e_not_in_those_shoes: { castOnce: 'creak', land: 'pierce' }, e_from_the_top: { castLoop: 'shadow_cast', release: 'arrow_air', hit: 'arcane_tap_hit' }, e_clears_throat: { castLoop: 'grave_cast', land: 'howl' }, e_drops_it: { castLoop: 'fire_cast', land: 'splat' }, e_dinner_gong: { castOnce: 'bear_wind', land: 'slam' }, e_second_sitting: { castOnce: 'king_charge', land: 'boulder_hit' },
+  e_somebody_knocks: { castLoop: 'shadow_cast', land: 'dread_hit' }, e_do_you_know_me: { castLoop: 'shadow_cast', land: 'grasp' }, e_wet_wick: { castLoop: 'fire_cast', land: 'wax_hit' }, e_burns_low: { castLoop: 'fire_cast', release: 'fire_release' },
+  e_hatpin: { castOnce: 'sabre_draw', land: 'pierce' }, e_umbrella_stand: { castOnce: 'sabre_draw', land: 'sabre_rush' }, e_your_things_please: { castLoop: 'shadow_cast', land: 'grasp' }, e_two_queues: { castLoop: 'shadow_cast' }, e_wrong_queue: { land: 'dread_hit' },
+  e_those_against: { castLoop: 'grave_cast', land: 'howl' }, e_all_in_favour: { castLoop: 'grave_cast', release: 'dread_release', hit: 'dread_hit' }, e_abstentions: { castLoop: 'shadow_cast', land: 'dread_hit' }, e_point_of_view: { castLoop: 'grave_cast', land: 'howl' },
+  e_trim: { castOnce: 'sabre_draw', land: 'pierce' }, e_hot_wax: { castLoop: 'fire_cast', land: 'wax_hit' }, e_wick_and_all: { castLoop: 'fire_cast', land: 'meteor_hit' }, e_snuffing: { castLoop: 'shadow_cast' },
+  e_strike_out: { castOnce: 'king_charge', land: 'slam' }, e_read_out: { castLoop: 'grave_cast', land: 'howl' }, e_take_it_down: { castOnce: 'mud_gather', land: 'grasp' }, e_filed: { castLoop: 'shadow_cast', release: 'dread_release' }, e_the_whole_row: { castOnce: 'king_charge', land: 'boulder_hit' },
+  e_order_order: { castOnce: 'bear_wind', land: 'slam' }, e_through_the_chair: { castLoop: 'shadow_cast', land: 'grasp' }, e_matters_arising: { castLoop: 'shadow_cast', land: 'dread_hit' }, e_motion_to_forget: { castLoop: 'grave_cast', release: 'dread_release', hit: 'dread_hit' }, e_point_of_order: { castLoop: 'shadow_cast' }, e_out_of_order: { land: 'howl' }, e_adjourned: { land: 'howl' },
+};

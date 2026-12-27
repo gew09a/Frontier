@@ -5,6 +5,7 @@ import { HEART } from './hollow_heart/index.ts';
 import { MILL } from './sunken_mill/index.ts';
 import { GALE } from './stormglass_light/index.ts';
 import type { DungeonDef } from './types.ts';
+import { UNDERCROFT } from './undercroft/index.ts';
 
 /** What a dungeon brings along: itself, and who lives there with everything they can do. */
 export interface DungeonPiece {
@@ -24,6 +25,7 @@ export interface DungeonPiece {
 export const BUILT = {
   drowned_abbey: ABBEY,
   hollow_heart: HEART,
+  undercroft: UNDERCROFT,
   sunken_mill: MILL,
   stormglass_light: GALE,
 } satisfies Record<string, DungeonPiece>;
