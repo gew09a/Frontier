@@ -76,6 +76,8 @@ export type BoundId = ActionId | HudId;
 export const ALL_ACTIONS: Readonly<Record<BoundId, ActionDef>> = { ...ACTIONS, ...HUD_ACTIONS };
 export const ACTION_IDS = Object.keys(ALL_ACTIONS) as BoundId[];
 export const isHud = (a: BoundId): a is HudId => a in HUD_ACTIONS;
+/** These are about the others of a party. */
+export const isMate = (a: BoundId): boolean => a === 'party2' || a === 'party3' || a === 'party4' || a === 'party5';
 
 /** Ctrl, Alt, Shift: always written in this order. */
 export const chordOf = (code: string, shift: boolean, ctrl: boolean, alt: boolean): string => `${ctrl ? 'Ctrl+' : ''}${alt ? 'Alt+' : ''}${shift ? 'Shift+' : ''}${code}`;
