@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Those who came to ask, the mill that grinds what nobody asks for, and those who keep it all until somebody does. Levels 14 to 18. */
 export const WAITING: Readonly<Record<string, TaleDraft>> = {
   forty_blankets: {
-    level: 16, name: 'From Nobody in Particular', giver: 'idony', ender: 'ines', after: ['letters', 'short_reed'], weight: 0.4,
+    level: 16, name: 'From Nobody in Particular', giver: 'idony', ender: 'ines', after: ['letters', 'short_reed', 'tobias'], weight: 0.4,
     text: 'There\'s a camp down the river, past the bend. Upriver people. They\'ve written to ask whether they may stay. I haven\'t answered.\n\nTake them this bundle. Item, blankets, forty.',
     calls: 'I should be obliged if you\'d say they were from nobody in particular!',
     wait: 'Down the river, past the bend. Look for chairs.',
@@ -12,7 +12,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Take the blankets to the Waiting')], pay: { goods: { eel_pie: 2 } },
   },
   labels: {
-    level: 16, name: 'Kept', giver: 'ines', after: ['short_reed'],
+    level: 17, name: 'Kept', giver: 'ines', after: ['short_reed', 'tobias'],
     text: 'Things get left by the tents at night. A ring, a cap, clean, with a label on.\n\nIt\'s the hags, west of here. Get me six labels off them. I want to know what they write down.',
     calls: 'They\'ll be on string! I\'ll say this for them, they\'re tidy!',
     wait: 'They\'ll be on string. I\'ll say this for them, they\'re tidy.',
@@ -44,7 +44,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
     goals: [use('wicker_coop', 4, 'Coops cut open', 'keeping'), kill('goody_lack', 1, 'Goody Lack stopped', 'keeping')], pay: { gear: ['weapon', 'neck', 'chest'], rarity: 'rare' },
   },
   harness: {
-    level: 17, name: 'Go On, Laugh', giver: 'fenn', after: ['short_reed'],
+    level: 17, name: 'Go On, Laugh', giver: 'fenn', after: ['short_reed', 'tobias'],
     text: 'There\'s people here lost husbands, and I\'m here about a horse. Go on, laugh.\n\nButton. He went in with everything on. There\'s brass in the mud by the Millpool, I\'m told. Five pieces would do me.',
     calls: 'He\'d a crescent on his bit! It\'ll be green by now!',
     wait: 'It\'ll be green by now. I used to do it every Sunday.',
@@ -52,7 +52,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
     goals: [use('harness', 5, 'Pieces of brass', 'millpool')], pay: { gear: ['wrists', 'hands'] },
   },
   silt: {
-    level: 16, name: 'Fine as Flour', giver: 'ines', after: ['labels'],
+    level: 17, name: 'Fine as Flour', giver: 'ines', after: ['labels'],
     text: 'If nobody\'s asked for a thing in a year and a day, the label says "to the mill".\n\nThere\'s a wheel going under the Millpool. You can feel it in the tent pegs. Those white men carry sacks. Put your hand in five of them.',
     calls: 'And then go and wash it! Don\'t breathe it in!',
     wait: 'Don\'t breathe it in.',
@@ -86,7 +86,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
   },
   // ── With the hags ──
   tobias: {
-    page: 12, level: 17, name: 'Is There a Light', giver: 'prudence', after: ['relief', 'silt'], hard: true, weight: 1.7,
+    page: 12, level: 17, name: 'Is There a Light', giver: 'prudence', after: ['relief'], hard: true, weight: 1.7,
     text: 'That\'s hers, yes. Wipe your feet.\n\nHe built that tower to look at it, her Tobias. He\'s in Old Reedwick now, under the water, and he looks the wrong way. Every night he asks, "Is there a light?"\n\nSomebody ought to tell him that there is. Somebody who can fight, I\'m afraid.',
     calls: 'He\'ll be facing the sea! You\'ll have to turn him round!',
     wait: 'He has never liked the answer. But nobody\'s ever given him this one.',
@@ -95,7 +95,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('reeve_tobias', 1, 'Reeve Tobias told that there is', 'old_reedwick')], pay: { gear: ['weapon', 'trinket', 'shoulders'], rarity: 'rare' },
   },
   overflow: {
-    level: 17, name: 'Not Enough Shelves', giver: 'prudence', after: ['relief'],
+    level: 17, name: 'Not Enough Shelves', giver: 'prudence', after: ['relief', 'tobias'],
     text: 'We\'re full, that\'s all it is. The ones there\'s no room for stand about in Old Reedwick, getting cold.\n\nThey only want to be somebody\'s. Tire them first, poor things, and tie a label on. Seven.',
     calls: 'Use a bow! Under, and back through!',
     wait: 'Under, and back through. I\'ll show you again if you like, I don\'t mind.',

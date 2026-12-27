@@ -7,7 +7,7 @@ import type { TaleDraft } from '../../../draft.ts';
  */
 export const BURNING: Readonly<Record<string, TaleDraft>> = {
   double: {
-    level: 15, name: 'He Paid Double', giver: 'dorcas', ender: 'ansel', after: ['faces'], weight: 1.2,
+    level: 15, name: 'He Paid Double', giver: 'dorcas', ender: 'ansel', after: ['faces', 'no_post'], weight: 1.2,
     text: 'There\'s a buyer in a grey coat who pays double for my peat, and never turns one over. Everybody turns them over.\n\nHe\'s a camp out east, on the duckboards. Stop the carts, and get Ansel Oar to look. He lives hard by, and he\'d know them.',
     calls: 'Don\'t you turn any over! You\'d not know what you were looking at! Well, you would!',
     wait: 'Don\'t you turn any over.',
@@ -23,7 +23,7 @@ export const BURNING: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('stilt_fort', 'The Stilt Fort taken')], pay: { gear: ['weapon', 'offhand', 'feet'], rarity: 'rare' },
   },
   one_to_ten: {
-    level: 15, name: 'One to Ten', giver: 'nib', after: ['false_lights'], weight: 1.5, hard: true,
+    level: 15, name: 'One to Ten', giver: 'nib', after: ['false_lights', 'wave_back'], weight: 1.5, hard: true,
     text: 'You were number eleven. Nobody\'s ever asked about one to ten.\n\nThey went over before breakfast, in a row, to Fort Leech, along the west dyke. They never came back. Fetch them home.',
     calls: 'Number six has got a goose under his arm! You\'ll know him by the goose!',
     wait: 'There was one with a goose under his arm. That\'s number six. You\'ll know him by the goose.',
@@ -63,7 +63,7 @@ export const BURNING: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('long_trench', 'The Long Trench stopped')], pay: { gear: ['chest', 'waist', 'hands'] },
   },
   pumping: {
-    level: 16, name: 'They Are Pumping the Sea', giver: 'harriet', after: ['wave_back'], weight: 1.4,
+    level: 16, name: 'They Are Pumping the Sea', giver: 'harriet', after: ['wave_back', 'no_post'], weight: 1.4,
     text: 'Those idiots at the Sump have sixty people on a pump, and the water goes round the back and in again! I watched a duck go round.\n\nSixty people, you great lump! What are you standing here for?',
     calls: 'It\'s the only place in the fen that\'s wetter than when they started!',
     wait: 'You can\'t miss it. It\'s the only place in the fen that\'s wetter than when they started.',

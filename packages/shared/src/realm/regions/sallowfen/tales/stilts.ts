@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** A plank a year, a basket on the step, and a reed that was cut to be pulled. Levels 14 to 17. */
 export const STILTS: Readonly<Record<string, TaleDraft>> = {
   plank: {
-    level: 16, name: 'A Plank a Year', giver: 'hal', after: ['no_post'],
+    level: 16, name: 'A Plank a Year', giver: 'hal', after: ['no_post', 'relief'],
     text: 'I need oak. Sound. Not that, that\'s rotten, don\'t lean on it.\n\nThere\'s old barges under the dead wood, on the shore, east. Lever me out seven planks. The house wants raising.',
     calls: 'One plank a year, all round! Count them, if you\'ve nothing else on!',
     wait: 'Straight grain. If a root moves, leave it be.',
@@ -12,7 +12,7 @@ export const STILTS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('dry_timber', 7, 'Planks levered out', 'standing_wood')], pay: { gear: ['hands', 'legs'] },
   },
   for_the_heron: {
-    level: 16, name: 'For the Heron', giver: 'bet', after: ['shutters'],
+    level: 16, name: 'For the Heron', giver: 'bet', after: ['shutters', 'tobias'],
     text: 'Shut the door. Is it shut?\n\nThere\'s baskets go out from here, with soup and a clean cloth. My girl won\'t take them now. Set six down on the old steps by the Millpool, and come away.',
     calls: 'You don\'t look round! If anybody asks, it\'s for the heron!',
     wait: 'You don\'t look round. I\'ll say it again in a minute.',

@@ -36,7 +36,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('driftjaw', 3, 'Brass tags', 'drift', 0.75)], pay: { gear: ['wrists', 'hands'] },
   },
   item_forty: {
-    level: 14, name: 'Item Forty', giver: 'wilkin', after: ['timber', 'riding_lights'], hard: true, weight: 1.6,
+    level: 14, name: 'Item Forty', giver: 'wilkin', after: ['timber', 'riding_lights', 'not_a_moth'], hard: true, weight: 1.6,
     text: 'The fortieth\'s back at the bend. Yesterday Abel\'s boat went by with Abel\'s cousin in it, and now there\'s only the boat.\n\nI can\'t strike him out until he\'s been disposed of. That\'s the rule.',
     calls: 'He\'s the one with moss on! I think he grows it on purpose!',
     wait: 'It\'s the one with moss on. I think he grows it on purpose.',
@@ -44,7 +44,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('item_forty', 1, 'Item Forty disposed of', 'drift')], pay: { gear: ['weapon', 'trinket'], rarity: 'rare' },
   },
   hurry: {
-    level: 13, name: 'Helped to Rest', giver: 'idony', after: ['riding_lights'],
+    level: 12, name: 'Helped to Rest', giver: 'idony', after: ['riding_lights'],
     text: 'The law says rest. It doesn\'t say how soon. So there are persons on the Stilts road who help, with a rope across the river.\n\nOn Tuesday they helped a ferry. Item, five grapples, to be cut.',
     calls: 'And six of the persons on the other end! Discouraged!',
     wait: 'South over the bridges, where the river doubles back. Look for a rope that\'s tighter than it needs to be.',
@@ -52,7 +52,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
     goals: [use('grapple', 5, 'Grapples cut', 'hurry_bend'), kill(['hurrier', 'grappler'], 6, 'Hurriers discouraged', 'hurry_bend')], pay: { gear: ['feet', 'waist'] },
   },
   letters: {
-    level: 13, name: 'It\'s Bound to Be Blackmail', giver: 'nan', ender: 'wilkin', after: ['riding_lights'],
+    level: 12, name: 'It\'s Bound to Be Blackmail', giver: 'nan', ender: 'wilkin', after: ['riding_lights'],
     text: 'They helped my ferry on Tuesday. I\'ve sat here since, and watched what they carry off, and there\'s chests go by with the post-house seal on. What does a robber want with letters?\n\nI say blackmail. Break four open, and take the paper to the clerk in Reedwick.',
     calls: 'Tell him blackmail! I\'ve nobody here to have a bet with!',
     wait: 'Chests, with corners. I\'ve got tuppence on it, only there\'s nobody to take it.',
@@ -92,7 +92,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
     goals: [[explore('longreed', 'The middle of Longreed', { r: 34 })], [collect('bittern', 5, 'Quills, for the cousin', 'longreed', 0.55)]], pay: { gear: ['hands', 'feet'] },
   },
   knee_deep: {
-    level: 14, name: 'An Agreement With the Mud', giver: 'hew', classId: 'warrior', after: ['riding_lights'], weight: 1,
+    level: 14, name: 'An Agreement With the Mud', giver: 'hew', classId: 'warrior', after: ['riding_lights', 'wave_back'], weight: 1,
     text: 'Can you swim? Pity. The ones who can\'t stand better.\n\nThere\'s an old post at the bend. I\'ve told the Hurriers it\'s yours. Put your back to it, let the mud have your boots, and hold it.',
     calls: 'Heels! You\'re up on your toes, I can see it from here!',
     wait: 'You\'re up on your toes. I can see it from the tower. Heels.',
@@ -100,7 +100,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
     goals: [defend('low_post', [['hurrier'], ['grappler'], ['hurrier']], 14, 'The post held', 'drift')], pay: { gear: ['weapon', 'feet'], ilvl: 16 },
   },
   lower_voice: {
-    level: 14, name: 'A Little Lower', giver: 'olwen', classId: 'mage', after: ['riding_lights'], weight: 1,
+    level: 14, name: 'A Little Lower', giver: 'olwen', classId: 'mage', after: ['riding_lights', 'wave_back'], weight: 1,
     text: 'Go down to the Folly and say something to a marsh light. It says it back in your own voice, a little more certain.\n\nMost of my pupils follow that. Put out five, and bring me the wicks.',
     calls: 'Do be rude to each one first! You\'ll want the practice for your colleagues!',
     wait: 'If it says anything clever, that was you.',
@@ -108,7 +108,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('marsh_light', 5, 'Cold wicks', 'folly', 0.6)], pay: { gear: ['weapon', 'offhand'], ilvl: 16 },
   },
   two_logs: {
-    level: 14, name: 'The Other Half', giver: 'kit', classId: 'ranger', after: ['riding_lights'], weight: 1,
+    level: 14, name: 'The Other Half', giver: 'kit', classId: 'ranger', after: ['riding_lights', 'wave_back'], weight: 1,
     text: 'Here\'s a stick. It\'s outlasted four dogs.\n\nGo down the Drift and read me five slides. Then find four logs that aren\'t logs, tire them, and lay the stick across the nose.',
     calls: 'When they sulk you\'ve got it right! A real log doesn\'t sulk!',
     wait: 'A real log doesn\'t mind being looked at.',
