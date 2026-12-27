@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { clockAt, dungeonZone, layTrack, mulberry32, onSheet, onTrack, playedOf, sheetOf, sheetOfTier, trueX, type DungeonDef, type PackDef, type Rule } from '@frontier/shared';
+import { clockAt, dungeonZone, layTrack, mulberry32, onRide, onSheet, onTrack, playedOf, rideOf, sheetOf, sheetOfTier, trueX, type DungeonDef, type PackDef, type Rule } from '@frontier/shared';
 import { DEF } from '../../shared/test/valley.ts';
 import { buildSnapshot, createView } from '../src/net/snapshots.ts';
+import { damage } from '../src/sim/combat/damage.ts';
+import { nobody } from '../src/sim/combat/model.ts';
 import { recalcStats, setLevel } from '../src/sim/combat/progression.ts';
 import { stopCasting } from '../src/sim/combat/stopCasting.ts';
 import { addThreatTo } from '../src/sim/combat/threat.ts';
@@ -165,5 +167,18 @@ describe('doors and beds', () => {
     const p = arena(), q = second(); put(p, 126, -60); put(q, 92, -60); run(1500); expect(life.checkpoint).toMatchObject({ id: 'in' });
     happenNow('use:rope'); run(1500); expect(life.checkpoint).toMatchObject({ id: 'hall' }); happenNow('use:page'); run(1500); expect(life.checkpoint).toMatchObject({ id: 'hall' });
     p.god = false; p.state = 'dead'; put(q, 0, -44); run(1500); expect(life.checkpoint).toMatchObject({ id: 'gate' }); put(q, 124, -60); run(1500); expect(life.checkpoint).toMatchObject({ id: 'in' });
+  });
+});
+
+describe('being carried', () => {
+  const boat = { id: 'boat', kind: 'lever' as const, name: 'Boat', x: 128, z: -60, yaw: 0, verb: 'Get in', ms: 0, again: true, leads: 'quay', rides: { line: [[128, -58, -0.5], [100, -30, 3], [6, -30, 4.4]] as const, seconds: 20, boards: 2000 } };
+  it('goes where the time has it, takes along whoever stands beside it, and sets them down', () => {
+    const p = enter({ fixtures: [boat], marks: { quay: { x: 6, z: -30, yaw: 1 } }, deeps: [] }), q = spawnPlayer(zone, 'Bert', 'ranger'); put(p, 127, -60); put(q, 126, -60); run(100);
+    life.use(p, life.fixtures.get('boat')!, zone.now); run(1000); expect(p.aboard).toBe(true); expect(q.aboard).toBe(false); expect(p.move.z).toBeCloseTo(-58, 1);
+    run(1500); expect(q.aboard).toBe(true); let jump = 0, x = p.move.x, high = 0; goes(p, -1, 0, 100);
+    const def = playedOf(life.def), at = { x: 0, y: 0, z: 0, yaw: 0 }; run(9000, () => { jump = Math.max(jump, Math.abs(p.move.x - x)); x = p.move.x; high = Math.max(high, p.move.y); onRide(rideOf(def, 'boat')!, life.riders.get(p.id)!, zone.now, at); expect(Math.hypot(p.move.x - at.x, p.move.z - at.z)).toBeLessThan(0.45); });
+    expect(jump).toBeLessThan(0.6); expect(high).toBeGreaterThan(2.9); p.god = false; const hp = p.hp; damage(zone, nobody(14), p, { base: 500, coeff: 0, sure: true, school: 'physical', abil: 'fall', kind: 'direct' }); expect(p.hp).toBe(hp);
+    run(12_000); expect(p.aboard).toBe(false); expect(Math.hypot(p.move.x - 6, p.move.z + 30)).toBeLessThan(0.5); expect(p.move.grounded).toBe(true); expect(Math.hypot(q.move.x - 6, q.move.z + 30)).toBeLessThan(0.5); expect(heard).toContain('ride:boat'); expect(p.hp).toBe(hp);
+    goes(p, 0, 1, 500); expect(p.move.z).toBeGreaterThan(-28);
   });
 });

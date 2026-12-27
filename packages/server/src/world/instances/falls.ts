@@ -37,7 +37,7 @@ export function runFalls(life: DungeonLife): void {
     const m = p.move; let f = feet.get(p); if (!f) feet.set(p, f = { x: m.x, y: m.y, z: m.z, top: null, firm: { x: m.x, z: m.z, yaw: m.yaw }, sunk: null });
     // Set down somewhere else since: that was no fall.
     const leapt = Math.abs(trueDx(m.x, f.x)) + Math.abs(m.y - f.y) + Math.abs(m.z - f.z) > MOVED_M; f.x = m.x; f.y = m.y; f.z = m.z;
-    if (p.state === 'dead' || leapt) { f.top = null; f.sunk = null; continue; }
+    if (p.state === 'dead' || leapt || p.aboard) { f.top = null; f.sunk = null; continue; }
     if (f.sunk) {
       if (zone.now < f.sunk.at) continue;
       const d = def.deeps!.find((q) => q.id === f!.sunk!.id)!, to = d.back && d.back !== 'edge' ? def.marks[d.back]! : f.firm;

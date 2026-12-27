@@ -1,4 +1,4 @@
-import { DUNGEONS, collisionForZone, gateColliderOf, isDungeon, turningFloor, type Collider, type DungeonId, type MutableCollisionWorld, type WireDungeon, type ZoneDef } from '@frontier/shared';
+import { DUNGEONS, collisionForZone, gateColliderOf, isDungeon, onRide, playedOf, rideOf, rideOver, turningFloor, type Collider, type DungeonId, type MutableCollisionWorld, type WireDungeon, type ZoneDef } from '@frontier/shared';
 
 /**
  * The same doors as on the server. The building never changes; which of its gates are shut comes with
@@ -10,7 +10,7 @@ export interface DungeonCollision {
   apply(state: WireDungeon): boolean;
 }
 
-export function createDungeonCollision(zone: ZoneDef, now: () => number = () => 0): DungeonCollision {
+export function createDungeonCollision(zone: ZoneDef, now: () => number = () => 0, self: () => number | null = () => null): DungeonCollision {
   if (!isDungeon(zone.id)) throw new Error(`${zone.id} is no dungeon`);
   const id: DungeonId = zone.id, def = DUNGEONS[id], world = collisionForZone(zone), shut = new Set<string>();
   const set = (want: ReadonlySet<string>): boolean => {
@@ -24,9 +24,11 @@ export function createDungeonCollision(zone: ZoneDef, now: () => number = () => 
     world.swap(gone, fresh);
     return true;
   };
-  let turning: WireDungeon['turning'];
+  let turning: WireDungeon['turning'], riders: WireDungeon['riders'];
+  const played = playedOf(def), at = { x: 0, y: 0, z: 0, yaw: 0 };
+  if (def.fixtures.some((f) => f.rides)) world.carried = () => { const w = riders?.[self() ?? -1], r = w && rideOf(played, w.fixture); return w && r && !rideOver(r, w, now()) ? onRide(r, w, now(), at) : null; };
   if (def.turns?.length) world.turns = turningFloor(def, () => turning, now);
   // As it stands before anybody has touched anything.
   set(new Set(def.gates.filter((g) => !g.open).map((g) => g.id)));
-  return { world, apply: (state) => { turning = state.turning; return set(new Set(def.gates.filter((g) => !state.open.includes(g.id)).map((g) => g.id))); } };
+  return { world, apply: (state) => { ({ turning, riders } = state); return set(new Set(def.gates.filter((g) => !state.open.includes(g.id)).map((g) => g.id))); } };
 }

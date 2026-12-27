@@ -267,6 +267,7 @@ const SLIP = 3.5;
 
 /** Mutates `s` by exactly one INPUT_DT. `speed` is the current max speed after snares (0 = rooted/dead/stunned). */
 export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, world: CollisionWorld, radius = PLAYER_RADIUS): void {
+  const c = world.carried?.(); if (c) { s.x = c.x; s.y = c.y; s.z = c.z; s.vx = s.vy = s.vz = s.dashT = 0; s.grounded = s.on = false; s.yaw = cmd.yaw; return; }
   const dt = INPUT_DT;
   s.yaw = cmd.yaw;
   if (s.mode === FLYING) { s.on = false; s.want = s.late = 0; stepFlight(s, cmd, speed, world); return; }

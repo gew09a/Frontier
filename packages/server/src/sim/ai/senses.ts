@@ -50,7 +50,7 @@ export function lookForPrey(zone: Zone, e: EnemyEntity): void {
   let best: PlayerEntity | null = null, bestD = Infinity;
   for (const o of around(zone, e.move.x, e.move.z, most, near)) {
     // Freshly risen players are left alone until they start something.
-    if (o.kind !== 'player' || o.state === 'dead' || o.mods.taken <= 0 || isAloft(o) || o.own?.unnoticed || zone.dungeon?.hidden.has(o.id) || inTown(zone, o.move.x, o.move.z)) continue;
+    if (o.kind !== 'player' || o.state === 'dead' || o.mods.taken <= 0 || isAloft(o) || o.own?.unnoticed || zone.dungeon?.hidden.has(o.id) || o.aboard || inTown(zone, o.move.x, o.move.z)) continue;
     if (garrison && contRoadDistance(o.move.x, o.move.z) < ON_ROAD_M) continue;
     const d = distance(e, o);
     if (!asPlaced && !e.march?.yard && d > Math.min(ear, aggroReach(e.def, e.level, o.level))) continue;
@@ -66,7 +66,7 @@ export function lookForPrey(zone: Zone, e: EnemyEntity): void {
 export function currentFoe(zone: Zone, e: EnemyEntity): PlayerEntity | null {
   const id = selectTarget(
     e.threat, zone.now,
-    (pid) => { const p = livingPlayer(zone, pid); return p !== null && !isAloft(p) && !p.own?.unnoticed && (zone.dungeon?.within(e, p) ?? true); },
+    (pid) => { const p = livingPlayer(zone, pid); return p !== null && !isAloft(p) && !p.own?.unnoticed && !p.aboard && (zone.dungeon?.within(e, p) ?? true); },
     (pid) => edgeDistance(e, zone.players.get(pid)!) <= MELEE_REACH,
   );
   if (id === null) return null;

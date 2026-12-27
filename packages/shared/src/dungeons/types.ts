@@ -183,7 +183,17 @@ export interface FixtureDef extends OnTier {
   /** Brings whoever uses it to this mark: a rope, a ladder, a crane. */
   leads?: string;
   /** And this is the way there, so many seconds of it: he hangs, sits or lies, and looks about. Nobody strikes him meanwhile, and he strikes nobody. Its last knot is where `leads` is. */
-  rides?: { line: readonly Knot3[]; seconds: number; /** For drawing: what he is on. */ look?: string };
+  rides?: RideDef;
+}
+/** x, z and height of whoever is on it. */
+export interface RideDef {
+  line: readonly Knot3[]; seconds: number;
+  /** Casts off so many ms after somebody has got on, and takes along whoever stands within 4 m then. Left out: at once, with him alone. */
+  boards?: number;
+  /** Metres between two who are on it together. */
+  apart?: number;
+  /** For drawing: what they are on. */
+  look?: string;
 }
 
 // ── What the whole place goes by ────────────────────────────────────────────────
@@ -403,7 +413,7 @@ export type Act =
 /**
  * `on`: `boss:<id>:start|reset|down`, `use:<fixture>`, `pack:<id>:down`, `pool:<id>:<level>` (it has got there),
  * `enter:<room>`, `adds:<enemy>:down` (the last of those called up has fallen), or a word of one's own. Several, separated by `+`: when all of them have happened.
- * Each time anew: `clock:<clock>:<phase>` when it begins, `line:<line>`, `round:<pack>:<word>`. With a `+`: each time, once the others have happened.
+ * Each time anew: `clock:<clock>:<phase>` when it begins, `line:<line>`, `round:<pack>:<word>`, `ride:<fixture>` when it has got there. With a `+`: each time, once the others have happened.
  */
 export interface Rule { on: string; do: readonly Act[] }
 

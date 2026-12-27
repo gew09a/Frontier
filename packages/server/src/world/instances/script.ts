@@ -26,7 +26,7 @@ export interface Pending {
 }
 
 /** These come again, with every attempt, every stroke, every step over them. Everything else happens once. */
-const AGAIN = /^(adds:|clock:|line:|round:|boss:[^:]+:(start|reset)$)/;
+const AGAIN = /^(adds:|clock:|line:|round:|ride:|boss:[^:]+:(start|reset)$)/;
 
 /** `again`: something one may do as often as one likes, a sack one can always push on once more. The rules hear of it each time, everybody else only once. */
 export function happen(life: DungeonLife, event: string, by: BossRun | null = null, again = false): void {

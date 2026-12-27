@@ -1,6 +1,7 @@
 import type { DungeonId } from '../dungeons/index.ts';
 import type { WireTurn } from '../dungeons/turns.ts';
 import type { WireClock } from '../dungeons/clocks.ts';
+import type { WireRide } from '../dungeons/rides.ts';
 import type { ClassId } from '../data/types.ts';
 import type { ZoneId } from '../zones.ts';
 
@@ -74,6 +75,8 @@ export interface WireDungeon {
   turning?: Record<string, WireTurn>;
   /** When each clock's round began (dungeons/clocks.ts). */
   clocks?: Record<string, WireClock>;
+  /** Who is being carried where, by entity id. */
+  riders?: Record<number, WireRide>;
   /** Nobody notices this player for as long as he keeps still. */
   hidden?: true;
   /** Levers thrown, and chests this player has emptied. */

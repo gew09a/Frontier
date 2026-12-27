@@ -123,6 +123,8 @@ export interface PlayerEntity extends EntityBase {
   /** Waystones of the continent they have touched, by site id. Replaced, never mutated; saved. */
   ways: readonly string[];
   god: boolean;
+  /** Being carried somewhere (world/instances/rides.ts): his keys do nothing, and nobody strikes him. */
+  aboard: boolean;
   /** The desk of the one who runs the game (dev/desk.ts), while he is here. Null in everybody else. Never saved. */
   own: OwnTools | null;
   control: PlayerControl;
@@ -273,7 +275,7 @@ export function createPlayer(id: number, name: string, classId: ClassId, level: 
     },
     inv: { bag: [], gear: emptyGear(), total: {}, coins: 0, goods: {} },
     bank: [], bankOpen: null, tales: NO_TALES, finds: NO_FINDS, crafts: NO_CRAFTS, skills: null, talents: NO_TALENTS, build: plainBuild(classId, known), barSaved: false, hound: false, procReady: new Map(), seen: [], shop: null, trainerOpen: null, meal: 0,
-    zoneId: 'sandbox', zoneKey: 'sandbox', outside: null, party: null, quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, mount: null, haste: 1, ways: [], god: false, own: null, control: createPlayerControl(), outbox: [], viewReset: false,
+    zoneId: 'sandbox', zoneKey: 'sandbox', outside: null, party: null, quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, mount: null, haste: 1, ways: [], god: false, aboard: false, own: null, control: createPlayerControl(), outbox: [], viewReset: false,
   };
 }
 

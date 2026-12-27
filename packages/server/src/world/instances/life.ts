@@ -1,6 +1,6 @@
 import {
   buildNav, cellAt, copyNav, forPlayers, gateColliderFor, groundFor, growField, mendNav, placed, sheetOf, startField, trueDx, xFor, blowScale, dressedLife, interruptibleCastScale, mistakeScale, navField, paceScale, poolLevel, resolveCollisions, straightWay, turningFloor, isFree, isWide, wayLength, wayPoint,
-  type BossState, type CheckpointDef, type DungeonDef, type FixtureDef, type NavField, type NavGrid, type WireClock, type WireDungeon, type WirePool, type WireTurn,
+  type BossState, type CheckpointDef, type DungeonDef, type FixtureDef, type NavField, type NavGrid, type WireClock, type WireDungeon, type WirePool, type WireRide, type WireTurn,
 } from '@frontier/shared';
 import type { Drops, EnemyEntity, Entity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import { removeEntity, type Zone } from '../../sim/zone.ts';
@@ -12,6 +12,7 @@ import { forgetFallen, placePacks, pullPack, remeasure, someoneDied, someoneGave
 import type { LiveHazard } from './hazards.ts';
 import { lootOf } from './loot.ts';
 import { createClocks } from './pulse.ts';
+import { getsOff } from './rides.ts';
 import { happen, runPending, type Pending, type Weighing } from './script.ts';
 import { countWork } from './share.ts';
 import { kneel } from './twins.ts';
@@ -27,6 +28,7 @@ import { kneel } from './twins.ts';
  *   waters.ts    pools rising and falling, wading, floods
  *   pulse.ts     clocks, how well people notice things, hiding, lines on the floor
  *   rounds.ts    who goes on rounds, and who is sent somewhere
+ *   rides.ts     being carried somewhere
  *   calls.ts     who calls for help, and who comes
  *   falls.ts     falling, and coming back from where there is no ground
  *   share.ts     for how many a fight is measured, and who has earned what
@@ -73,6 +75,8 @@ export interface DungeonLife {
   /** Players nobody notices, because they keep still beside something. */
   readonly hidden: Set<number>;
   calling: Calling[];
+  /** Who is on a boat, a rope or a line, by id. */
+  readonly riders: Map<number, WireRide>;
   /** The ways, as the doors stand now. */
   readonly nav: NavGrid;
   /** Goes up whenever clients have to hear something new. */
@@ -154,7 +158,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
   for (const p of def.pools) { const y = p.levels[p.start]!; pools[p.id] = { from: y, to: y, start: 0, end: 0, level: p.start, told: true }; }
 
   const life: DungeonLife = {
-    zone, def, pools, turning: {}, loads: new Map(), weighing: [], open: new Set(def.gates.filter((g) => g.open).map((g) => g.id)), used: new Set(), emptied: new Map(), bosses: new Map(), packs: new Map(), fixtures: new Map(), done: new Set(), pending: [], hazards: [], clocks: createClocks(def, zone.now), phases: new Map(), hands: new Map(), passed: new Map(), hidden: new Set(), calling: [], nav, reached: new Set([def.checkpoints[0]!.id]), wakes: null, rooms: new Set(),
+    zone, def, pools, turning: {}, loads: new Map(), weighing: [], open: new Set(def.gates.filter((g) => g.open).map((g) => g.id)), used: new Set(), emptied: new Map(), bosses: new Map(), packs: new Map(), fixtures: new Map(), done: new Set(), pending: [], hazards: [], clocks: createClocks(def, zone.now), phases: new Map(), hands: new Map(), passed: new Map(), hidden: new Set(), calling: [], riders: new Map(), nav, reached: new Set([def.checkpoints[0]!.id]), wakes: null, rooms: new Set(),
     point: def.checkpoints[0]!, before: new Map(), size: 1, startedAt: zone.now, endedAt: null, version: 1,
     castScale: (e) => interruptibleCastScale(e.measuredFor || life.size),
     pace(e) { const n = e.measuredFor || life.size, own = e.post?.boss ? life.bosses.get(e.post.boss)?.def.pace : undefined; return paceScale(n, e.def.rank) * (own === undefined ? 1 : forPlayers(own, n)); },
@@ -195,7 +199,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
       return Math.hypot(p.x - x, p.z - z) < 0.6 && ![...life.bosses.values()].some((b) => b.state === 'fight' && b.arena.has(ground.roomAt(x, z)?.id ?? ''));
     },
     entered(p) { told.delete(p); remeasure(life); },
-    left(p) { told.delete(p); p.outbox.push({ t: 'dungeon', state: null }); remeasure(life, p); },
+    left(p) { told.delete(p); getsOff(life, p); life.hidden.delete(p.id); p.outbox.push({ t: 'dungeon', state: null }); remeasure(life, p); },
     forget(p) { told.delete(p); },
     show(p) { p.outbox.push({ t: 'dungeon', state: wireOf(life, p) }); },
     inRoom(room, clear) {
@@ -242,7 +246,7 @@ function wireOf(life: DungeonLife, p: PlayerEntity): WireDungeon {
   for (const id in life.pools) { const { from, to, start, end } = life.pools[id]!; pools[id] = { from, to, start, end, ...(life.pools[id]!.alarm ? { alarm: life.pools[id]!.alarm } : {}) }; }
   // In a fight: what that is measured for.
   const going = [...life.bosses.values()].find((b) => b.state === 'fight');
-  return { id: life.def.id, size: going?.fight.size || life.size, startedAt: life.startedAt, endedAt: life.endedAt, open: [...life.open], pools, ...(Object.keys(life.turning).length > 0 ? { turning: life.turning } : {}), ...(life.def.clocks?.length ? { clocks: { ...life.clocks } } : {}), ...(life.hidden.has(p.id) ? { hidden: true } : {}), used: [...life.used, ...life.emptied.get(whoIs(p)) ?? []], bosses, checkpoint: (life.wakes ?? life.point).id };
+  return { id: life.def.id, size: going?.fight.size || life.size, startedAt: life.startedAt, endedAt: life.endedAt, open: [...life.open], pools, ...(Object.keys(life.turning).length > 0 ? { turning: life.turning } : {}), ...(life.def.clocks?.length ? { clocks: { ...life.clocks } } : {}), ...(life.riders.size > 0 ? { riders: Object.fromEntries(life.riders) } : {}), ...(life.hidden.has(p.id) ? { hidden: true } : {}), used: [...life.used, ...life.emptied.get(whoIs(p)) ?? []], bosses, checkpoint: (life.wakes ?? life.point).id };
 }
 
 /** Whoever has died a third of the way back is not to run it all when the others are far ahead, and not to wake up far ahead when they have gone back. */
