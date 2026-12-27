@@ -23,7 +23,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   },
   hatbox_dinner: {
     level: 41, name: 'Dinner, Continued', giver: 'lantern', ender: 'tray', after: ['hatbox_password'], hard: true, weight: 1.5,
-    text: 'So who was sent? There\'s a palace under the Skylights, and every post there is has a card on that table.\n\nThey don\'t like to be interrupted. Go in strength. Then ask Mr. Tray.',
+    text: 'So who was sent? There\'s a palace under the Skylights, and every post has a card on the dinner table.\n\nThey don\'t like to be interrupted. Go in strength. Then ask Mr. Tray.',
     calls: 'And if you\'re late, say so! It saves nine hundred years!',
     wait: 'The Skylights. After that Rimewatch, and the Under-Butler. He\'ll be expecting you. He always is.',
     done: '"Midmost, the Gate, Keeper of." I have tied it to your string. And one behind it, for "Relief". That one is blank.\n\nOne leaves it blank until one knows who will come. Shall I fill it in? Or would you sooner see the place first?',
@@ -34,7 +34,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
     level: 41, name: 'Somewhere to Get Warm', giver: 'tray', ender: 'cinderlands:dolly', after: ['hatbox_dinner'], minLevel: 39, weight: 0.4,
     text: 'No map of ours has a Midmost. Luggage people know every place there ever was, so I have written to Ember Quay. You are expected.\n\nThe horses go to Hearthmere. There is a notary near by. Have it witnessed.',
     calls: 'And wipe your feet! For them, not for us!',
-    wait: 'The notary at the Leaning Ice, and then southeast, to Ember Quay. If nobody there expects you, say that I do.',
+    wait: 'The notary at the Leaning Ice, and then east, to Ember Quay. If nobody there expects you, say that I do.',
     done: 'You\'re expected! I\'ve had a card, with a crest! I never had a card before.\n\nOoh. Is it unclaimed? It isn\'t? Twenty-six years, and somebody still wants it. That\'s made my week.',
     cheers: 'If she changes her mind, I\'m here till six!',
     goals: [[ask('frostmere:ambrose', 'Have the parcel witnessed', 'One hatbox. Present. Unopened. Bitten. Signed, Tilling.\n\nMay I say that it is a pleasure? I sit here and certify that a thing is getting smaller. This is the first I have had that was getting nearer.')], [see('Ask for the luggage on Ember Quay')]], pay: { goods: { potion: 2, swift: 1 } },

@@ -14,7 +14,7 @@ export const QUAY: Readonly<Record<string, TaleDraft>> = {
     level: 43, name: 'Left Luggage', giver: 'dolly', after: ['trunks'], hard: true, weight: 1.6,
     text: 'Cass Tongs. We came here on the same boat, her and me, with the one trunk between us. We tossed for it. She always said that I\'d cheated. Well, I did cheat. It was a very good trunk.\n\nSo I\'ve got a shop, and she\'s got the road, and I\'ve been buying her stock off her for nine years, through my cousin, so she needn\'t know. It was nice. It was like getting letters.\n\nBut last week she took a trunk with somebody still holding on to the handle, and I can\'t have that on my shelf. She\'ll hook you in and then she swings. She\'s left-handed. She\'ll have her hat on.',
     wait: 'If she says sorry, duck. That\'s how I knew, over the trunk.',
-    done: 'That\'s the hat. Put it down there. Is it raining out?\n\nShe\'d still got it? Our trunk? I sold it. I sold it in the first year, to a man with a bird. She must have gone after him. She must have gone all the way to the, and she never said. And what was in it?\n\nNothing. No, there wouldn\'t be. We never did have anything to put in it. We were going to get things.',
+    done: 'That\'s the hat. Put it down there. Is it raining out?\n\nShe\'d still got it? Our trunk? I sold it. I sold it in the first year, to a man with a bird. She must have gone after him. She must have gone all that way after him, and she never said. And what was in it?\n\nNothing. No, there wouldn\'t be. We never did have anything to put in it. We were going to get things.',
     goals: [kill('cass_tongs', 1, 'Cass Tongs stopped', 'left_tents')], pay: { gear: ['feet', 'ring', 'waist'], rarity: 'rare' },
   },
   nobody_home: {

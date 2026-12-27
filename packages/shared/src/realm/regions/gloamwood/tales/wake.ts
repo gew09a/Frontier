@@ -14,7 +14,7 @@ export const WAKE: Readonly<Record<string, TaleDraft>> = {
   },
   lettering: {
     level: 38, name: 'The Fourth One on the List', giver: 'lettice', after: ['barnaby'], minLevel: 37,
-    text: 'I cut the names on the lamps. There\'s a list down every Monday. Read me the fourth one?\n\nQuite. We bury at the Blind Church. See if he\'s got a stone.',
+    text: 'I cut the names on the lamps. I work from Monday\'s list. Look at the fourth one down.\n\nBarnaby Stope. We bury at the Blind Church. See if any of them has a stone.',
     calls: 'The six newest! Read them with your thumb, then you\'ll know my hand!',
     wait: 'Read them with your thumb. That\'s how you can tell if it\'s my hand.',
     done: 'Not one. I\'ve cut a hundred and four in nine years, and I knew them all, and there\'s none of them got a stone.\n\nBarnaby Stope. I gave the S a bit of a flourish. I remember that I was pleased with it.',
@@ -30,15 +30,15 @@ export const WAKE: Readonly<Record<string, TaleDraft>> = {
   },
   lent_out: {
     level: 39, name: 'A Column Headed Returned', giver: 'lettice', after: ['stammer'], minLevel: 37,
-    text: 'Somebody writes my list, so there\'s a book. They carry it about, in leaves! The trimmers look up at our windows, and tick.\n\nThey\'re in the garden of the Wake House. Five leaves would give me the ruling.',
+    text: 'Somebody writes my list, so there\'s a book. The trimmers carry it about in leaves. They look up at our windows, and tick.\n\nThey\'re in the garden of the Wake House. Five leaves would show me how it\'s ruled.',
     calls: 'Keep them flat! Folding spoils the line!',
     wait: 'Keep them flat. Don\'t fold them again, it spoils the line.',
-    done: 'There\'s a column for who has got him, and one at the end, "Returned". It\'s been ruled on every page for eighty years. There\'s nothing in it.\n\nSo it\'s them, all over town, on the shelf, on the stairs. Nobody\'s to blow anything out.',
+    done: 'There\'s a column for who has got him, and one at the end, "Returned". It\'s been ruled on every page for eighty years. There\'s nothing in it.\n\nSo every lamp in town is somebody, on the shelf, on the stairs. Nobody\'s to blow anything out.',
     goals: [collect(['trimmer', 'sitter'], 5, 'Leaves of the lending book', 'wake_garden', 0.5)], pay: { gear: ['wrists', 'back'] },
   },
   up_the_stairs: {
     level: 38, name: 'They\'ll Hold the Bread for Him', giver: 'annis', after: ['stammer'], hard: true, group: 3, weight: 1.9,
-    text: 'I went up to the Wake House with a loaf. A very nice girl said he\'d slipped away peacefully. Nine years ago! And she took the loaf.\n\nSo I\'m done with civil. Get them out of those beds.',
+    text: 'I went up to the Wake House with a loaf. A very nice girl said my Ellis had slipped away peacefully. Nine years ago! And she took the loaf.\n\nSo I\'m done with civil. Get them out of those beds.',
     calls: 'Take two who don\'t nod off! And if they pat your hand, don\'t lie down!',
     wait: 'Count the beds. Whoever\'s in them, ask them their number. They\'ll still know their number.',
     done: 'Thirty-one, and every one of them knew his number. They\'re in my bakehouse. Old Stope\'s telling the dough about leeks.\n\nAnd there\'s hooks, down the cellar stair, with a lamp on each? And one gap. You needn\'t tell me which.',
@@ -53,8 +53,8 @@ export const WAKE: Readonly<Record<string, TaleDraft>> = {
     goals: [within('chandler', 'Ivo Fairlight, Master Chandler')], pay: { gear: ['weapon', 'offhand', 'trinket'], rarity: 'rare' },
   },
   whose: {
-    level: 39, name: 'The Odd Side of the Street', giver: 'hesper', after: ['lent_out'], weight: 1.2,
-    text: 'There\'s a lamp on my stairs called Alys. And here\'s an Alys Quill. My grandmother\'s sister.\n\nI\'ll tell the even side. You take three? Cress, Ferris, Granny Ure. Say the name.',
+    level: 39, name: 'Say the Name', giver: 'hesper', after: ['lent_out'], weight: 1.2,
+    text: 'There\'s a lamp on my stairs called Alys. And here\'s an Alys Quill in that book. My grandmother\'s sister.\n\nI\'ll do most of the street. You take three? Cress, Ferris, Granny Ure. Say the name.',
     calls: 'And stand there till they\'ve sat down! They can be cross with you!',
     wait: 'If they want to be cross with somebody, let them be cross with you. It\'s a service.',
     done: 'And nobody dropped one? At One-Fifteen he put his under his coat, and sat down on the stairs with it.\n\nTwenty-two years I\'ve been stuffing up the windows. And it was the same people on both sides of the shutter.',
