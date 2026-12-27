@@ -11,6 +11,7 @@ import cv2
 import numpy as np
 
 import beds as B
+import downs
 import figures as G
 import fire as Y
 import forms as M
@@ -56,7 +57,7 @@ FOOT = dict(open=0.74, thick=(26, 78), crest=30, hang=(1.7, 3.0), space=320, big
 RANGES = {'stormcrown': 1.0, 'wyrmspine': 1.0, 'highmarch': 0.55, 'skerrow': 0.35}
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
-STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',)]
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('hollowdown',)]
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
@@ -789,15 +790,22 @@ def widen(done, line, half, grade=None):
     return dict(done, people=dict(done['people'], h=h))
 
 
+# Countries somebody has drawn (drawn.py), and where.
+DRAWN = {'hollowdown': downs.land}
+
+
 def anew(done, say, grows, base):
     """Stage by stage. $WORLDGEN_STAGE=2 takes the first stage from the cache, $WORLDGEN_LAST=2 stops after the second.
     `grows` says what grows on a land, `base` what grew on it before."""
     first, out, made = int(os.environ.get('WORLDGEN_STAGE', 1)), None, ()
+    # Only the last of the finished stages is asked for: it holds all that went before.
+    ready = max([k for k in range(1, first) if os.path.exists(os.path.join(CACHE, f'stage{k}.pkl'))], default=0)
     for k, on in enumerate(STAGES[:int(os.environ.get('WORLDGEN_LAST', len(STAGES)))], 1):
         path = os.path.join(CACHE, f'stage{k}.pkl')
-        if k < first and os.path.exists(path):
-            with open(path, 'rb') as f:
-                out = pickle.load(f)
+        if k <= ready:
+            if k == ready:
+                with open(path, 'rb') as f:
+                    out = pickle.load(f)
         elif on[0] in GAPS:
             say('stage', k, *on)
             for gap in GAPS[on[0]]:
@@ -869,6 +877,8 @@ def fenced(done, got, on, say):
 
 def one(done, say, on, made):
     """The whole map with the chosen countries made anew: everything `pack` needs, in the place of what it had."""
+    if on[0] in DRAWN:
+        return DRAWN[on[0]](done, Window(done['people']['region'], on, made), say)
     p, q, g = done['people'], done['water'], done['shape']
     sc = sculpt(done, say, on, made)
     w = sc['w']
