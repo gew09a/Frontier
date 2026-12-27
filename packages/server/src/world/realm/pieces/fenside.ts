@@ -115,4 +115,89 @@ const NEARLY: Piece = meeting({
   share: 0.35, coins: 6, goods: { potion: 1 },
 }, () => across(fen('waiting'), place('keeping'), 165));
 
-export const FENSIDE: readonly Piece[] = [NAME, CHAIR, ACRE, BOARDS, TOES, EARS, FACE, NEARLY];
+// ── From the Bellwater to the Peat Landing ──────────────────────────────────────
+
+const MAP: Piece = meeting({
+  id: 'map', title: 'All the Dry Bits', body: 'folk_peddler', name: 'A Man With a Map', comes: 'A man is hopping towards you from tussock to tussock, reading',
+  opens: [['Stop there. According to this, you\'re standing in it.', 3400], ['I drew it myself. All the dry bits of the fen, on one sheet. It was a great deal of work.', 4200], ['I\'m sold out, down to the one.', 2600]],
+  goes: 'That way\'s not ON it! Nobody\'s ever been THAT way!', left: 'He has made a small cross where you were.',
+  stands: 'He has unfolded it for you',
+  stays: [['There. You can see for yourself.', 2800], ['Yes. It\'s mostly the colour of the paper.', 3400], ['I\'ll put you in. "Person, standing." That\'s the third dry bit this year.', 4000]],
+  end: { good: 'You are on the map now. There are three of you.', bad: 'He is standing in the wet, and comparing it.' },
+  share: 0.3, coins: 12,
+}, () => across(place('bellwater'), fen('peat_landing'), 235));
+
+// ── From the Peat Landing to Mudhaven ───────────────────────────────────────────
+
+const STRING: Piece = meeting({
+  id: 'string', title: 'The Other End', body: 'folk_corporal', name: 'A Man Tied to a String', comes: 'A man with a string round his middle is walking towards you. The string goes on behind him, out of sight',
+  opens: [['Have you got the other end?', 2400], ['I hold this one. Somebody walks off with the other, and where he stops there\'s a street.', 4200], ['That was Monday.', 2200]],
+  goes: 'If you trip over anything, pull TWICE!', left: 'He has given it a small tug, and is waiting.',
+  stands: 'He is winding it in a little, so as not to be rude',
+  stays: [['He\'d a sandwich with him. He wasn\'t going far.', 3400], ['Nobody\'s told me to stop, you see. It\'s all right. It\'s quite taut, some evenings.', 4400], ['Here. He\'d want you to have half of it.', 3000]],
+  end: { good: 'Behind you the string has moved. It may have been the wind.', bad: 'He has gone on holding his end.' },
+  share: 0.3, coins: 5, goods: { stew: 1 },
+}, () => wayFrom('sallowfen', fen('peat_landing'), fen('mud'), 150));
+
+// ── From the Give to the Folly ──────────────────────────────────────────────────
+
+const PIANO: Piece = meeting({
+  id: 'piano', title: 'It Knows One Tune', body: 'folk_monk', name: 'A Man Who Is Humming', comes: 'Somebody is humming, a little flat, and it is coming nearer', meant: (p) => here(p) && p.level >= 13,
+  opens: [['Do you play? No. Nobody plays.', 2800], ['There\'s a piano went by here in the spring. It was going by itself, with the waves.', 4000], ['I ran along the bank for a mile. It never got to the end of the tune. It went round the bend.', 4400]],
+  goes: 'If you hear it, WRITE IT DOWN!', left: 'He has gone back to the place where it goes up.',
+  stands: 'He is humming it to you',
+  stays: [['Hm hm, hm, hm hm hm.', 3000], ['And then it ought to go down, you\'d think. Go on. What would you do?', 3800], ['No.', 2200], ['No, but that\'s closer than the priest.', 3200]],
+  end: { good: 'You catch yourself at it for the rest of the afternoon. It does not go down.', bad: 'It can be heard for quite some time.' },
+  share: 0.3, coins: 7, goods: { potion: 1 },
+}, () => wayFrom('sallowfen', fen('mud'), fen('reedwick'), 640));
+
+// ── From the Posts to the Stilts ────────────────────────────────────────────────
+
+/** Long before anybody says what it is given for. */
+const HAM: Piece = meeting({
+  id: 'ham', title: 'You Always Get a Ham', body: 'folk_farmwife', name: 'A Woman With Something Heavy', with: { body: 'seed_sack', ahead: 0.5, up: 0.62, down: true }, comes: 'A woman is coming along the way with something heavy in a clean cloth', meant: (p) => here(p) && p.level >= 14,
+  opens: [['It\'s for the Cradles. At the Stilts.', 2800], ['You bring one round, when somebody\'s going to sea. It was my turn.', 3800], ['I\'m early. She\'s not gone yet. I thought, if I bring it now, I shan\'t have to look at the mother.', 5000]],
+  goes: 'You haven\'t seen me! I haven\'t come yet!', left: 'She is walking more slowly.',
+  stands: 'She has put it down, and is looking at it',
+  stays: [['It\'s a good one. It\'s got cloves in.', 3000], ['We had one for my sister. I was seven. I had two slices.', 4200], ['I\'ve never told anybody that.', 3200]],
+  end: { good: 'She has picked it up again, and turned round. You cannot see from here whether she is taking it home.', bad: 'She has got as far as the first rung, and is standing there with it.' },
+  share: 0.35, coins: 4,
+}, () => across(place('posts'), fen('ladders'), 330));
+
+// ── From the Stilts to the Mouths ───────────────────────────────────────────────
+
+const DRAW: Piece = meeting({
+  id: 'draw', title: 'You Have to Wave', body: 'folk_child', name: 'A Girl With Her Fist Shut', comes: 'A small girl is running after you with something in her fist', meant: (p) => here(p) && p.level >= 15,
+  opens: [['Pull one! You have to! Everybody else has gone in for their tea!', 3400], ['You\'re not allowed to look at my face.', 2800]],
+  goes: 'You HAVE to! If nobody pulls, it\'s ME!', left: 'She is looking at what she has in her hand.',
+  stands: 'She is holding out her fist, with four reeds sticking out of it',
+  stays: [['It\'s short! You\'ve got the short one! You have to go to sea!', 3800], ['You have to pack, and then you have to wave, and we have to not cry.', 3800], ['You\'re doing it wrong. You\'re meant to say it\'s only luck.', 3800]],
+  end: { good: 'She has let you off. She says that one can start again if somebody is new.', bad: 'Behind you somebody is counting very quickly.' },
+  share: 0.35, coins: 2, goods: { stew: 1 },
+}, () => across(fen('ladders'), place('hundred_mouths'), 262));
+
+// ── From the Keeping to Old Reedwick ────────────────────────────────────────────
+
+const GLOVE: Piece = meeting({
+  id: 'glove', title: 'I Do Not Think I Am a Glove', body: 'drowned', name: 'Somebody With a Label', comes: 'Somebody very wet is coming towards you, holding out a piece of card on a string. He does not seem to be angry', meant: (p) => here(p) && p.level >= 15,
+  opens: [['Would you read me this. My eyes have gone.', 3400], ['The others have all got theirs. I put mine on in the dark.', 3600]],
+  goes: 'It does not matter. I can ask somebody dry.', left: 'He is feeling along the edge of it with his thumb.',
+  stands: 'He is holding it very close to you',
+  stays: [['"Glove, left."', 2800], ['No. I do not think that I am a glove.', 3600], ['Then somewhere there is a glove which is "Man. Had been going home."', 4600], ['That would be me. Thank you. I will go and find it.', 3800]],
+  end: { good: 'He has gone back towards the shelves, a good deal faster than he came.', bad: 'He has sat down, and is holding it up to the light.' },
+  share: 0.35, coins: 14,
+}, () => across(place('keeping'), place('old_reedwick'), 250));
+
+// ── From the Stilts to the Millpool ─────────────────────────────────────────────
+
+const SPOONS: Piece = meeting({
+  id: 'spoons', title: 'A Year and a Day, on Thursday', body: 'folk_priestess', name: 'An Old Woman, Hurrying', comes: 'An old woman is hurrying along the bank with her shoes in her hand', meant: (p) => here(p) && p.level >= 14,
+  opens: [['What\'s the date? Is it Thursday? Don\'t let it be Thursday.', 3600], ['It\'s only a spoon. It\'s got my mother\'s name on. I\'ve been meaning to ask for it all year.', 4200], ['On Thursday it goes to the mill.', 2600]],
+  goes: 'I\'ll say you\'d have come WITH me!', left: 'She has put her shoes on, to be quicker, and taken them off again.',
+  stands: 'She is getting her breath back',
+  stays: [['One thinks there\'s time. One thinks it knows that one\'s coming.', 3800], ['What do you want back? No, don\'t tell me. Go and ask for it.', 4000], ['Right. I\'m going in there, and I\'m going to be ever so loud.', 3600]],
+  end: { good: 'Somewhere over by the water somebody is being ever so loud.', bad: 'It is Wednesday. She will be told so at the door.' },
+  share: 0.3, coins: 8, goods: { bark: 1 },
+}, () => across(fen('ladders'), place('millpool'), 140));
+
+export const FENSIDE: readonly Piece[] = [NAME, CHAIR, ACRE, BOARDS, TOES, EARS, FACE, NEARLY, MAP, STRING, PIANO, HAM, DRAW, GLOVE, SPOONS];
