@@ -4,7 +4,7 @@ import {
   AFAR_EVERY_TICKS, AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
   ON_FOOT, TICK_MS, type Doing, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityAfar, type EntityDelta, type EntityFull, type PoseAfar, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireBarter, type WirePerson, type WireVitals, type FindState, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
-import type { BankView, ClientEntity, ClientState, FriendsView, PredictedCast, QuestView, SceneView, ShopView, TaleView, TownsView, WarView, WorldView } from '../contracts.ts';
+import type { BankView, ClientEntity, ClientState, DeskView, FriendsView, PredictedCast, QuestView, SceneView, ShopView, TaleView, TownsView, WarView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { townRadius } from './townGround.ts';
 import { EntityTrack } from '../net/Interpolation.ts';
@@ -121,6 +121,7 @@ export class GameState implements ClientState {
   targetId: number | null = null;
   hoverId: number | null = null;
   dev = false;
+  desk: DeskView | null = null;
   ephemeral = false;
   quests: QuestView = NO_QUESTS;
   bank: BankView | null = null;

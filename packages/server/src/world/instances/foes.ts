@@ -56,9 +56,9 @@ function man(life: DungeonLife, run: PackRun): void {
   });
 }
 
-/** Somebody has come or gone. Whoever is fighting keeps the strength the fight began with. `without`: on the way out of the game, and still standing there. */
+/** Somebody has come or gone. Whoever is fighting keeps the strength the fight began with. Whoever nobody sees (dev/desk.ts) does not count. `without`: on the way out of the game, and still standing there. */
 export function remeasure(life: DungeonLife, without?: PlayerEntity): void {
-  const { zone } = life, inside = zone.players.size - (without && zone.players.has(without.id) ? 1 : 0), n = clampPlayers(inside);
+  const { zone } = life, inside = [...zone.players.values()].filter((p) => p !== without && !p.own?.unseen).length, n = clampPlayers(inside);
   if (n === life.size || inside === 0) return;
   life.size = n;
   life.version++;
