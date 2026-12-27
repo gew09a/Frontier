@@ -9,9 +9,7 @@ import type { RegionId } from '../continent/api.ts';
 export interface Pins { readonly sites?: Readonly<Record<string, readonly [x: number, z: number]>>; readonly places?: Readonly<Record<string, readonly [x: number, z: number]>> }
 /** Where the walk over the land says yes and real feet do not get to, or only by a long way round (scripts/reach.ts): nobody and nothing is laid down within SHUN_M of it. */
 export const SHUNNED: Readonly<Partial<Record<RegionId, readonly (readonly [x: number, z: number])[]>>> = {
-  amberveldt: [[2323, -246], [3702, 873]],
   cinderlands: [[2766, -3073]],
-  gloamwood: [[-2051, -2360], [-2599, -2990]],
   stormcrown: [[722, -1586]],
 };
 /** Countries whose land has its new shape (`STAGES` in scripts/worldgen/sculpt.py): there the rule for walls holds for everything that is laid out. */
