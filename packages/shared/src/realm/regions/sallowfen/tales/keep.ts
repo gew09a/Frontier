@@ -44,7 +44,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('item_forty', 1, 'Item Forty disposed of', 'drift')], pay: { gear: ['weapon', 'trinket'], rarity: 'rare' },
   },
   hurry: {
-    level: 13, name: 'Helped to Rest', giver: 'idony', after: ['arrivals'],
+    level: 13, name: 'Helped to Rest', giver: 'idony', after: ['riding_lights'],
     text: 'The law says rest. It doesn\'t say how soon. So there are persons on the Stilts road who help, with a rope across the river.\n\nOn Tuesday they helped a ferry. Item, five grapples, to be cut.',
     calls: 'And six of the persons on the other end! Discouraged!',
     wait: 'South over the bridges, where the river doubles back. Look for a rope that\'s tighter than it needs to be.',

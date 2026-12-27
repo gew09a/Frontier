@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Those who came to ask, the mill that grinds what nobody asks for, and those who keep it all until somebody does. Levels 14 to 18. */
 export const WAITING: Readonly<Record<string, TaleDraft>> = {
   forty_blankets: {
-    level: 15, name: 'From Nobody in Particular', giver: 'idony', ender: 'ines', after: ['letters'], weight: 0.4,
+    level: 16, name: 'From Nobody in Particular', giver: 'idony', ender: 'ines', after: ['letters'], weight: 0.4,
     text: 'There\'s a camp down the river, past the bend. Upriver people. They\'ve written to ask whether they may stay. I haven\'t answered.\n\nTake them this bundle. Item, blankets, forty.',
     calls: 'I should be obliged if you\'d say they were from nobody in particular!',
     wait: 'Down the river, past the bend. Look for chairs.',

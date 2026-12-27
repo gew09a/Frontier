@@ -37,7 +37,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('lantern_moth', 5, 'Moths, seen from the front', 'lantern_island', 0.7)], pay: { gear: ['neck', 'hands'] },
   },
   unlicensed: {
-    page: 5, level: 13, name: 'Applying for Drainage', giver: 'ambrose', ender: 'dorcas', after: ['not_a_moth'], weight: 0.9,
+    page: 5, level: 14, name: 'Applying for Drainage', giver: 'ambrose', ender: 'dorcas', after: ['not_a_moth'], weight: 0.9,
     text: 'Ah, the light! Marsh gas, my dear friend. It rises, it burns, it sinks. It is the land itself, applying for drainage.\n\nThere are five such flames at the Cuttings. Lay a turf on each, and yours will go out with them. Then do tell my forewoman. She will stand and look at it, and it slows the spade.',
     calls: 'Do mind the eyebrows! One is never quite the same without!',
     wait: 'A wet turf, and stand to one side. It is only the land clearing its throat.',

@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Why the boglings upriver sit in rows and all look this way. Levels 12 to 15. */
 export const ROWS: Readonly<Record<string, TaleDraft>> = {
   rows: {
-    level: 12, name: 'He Says Hush', giver: 'pim', ender: 'dribble',
+    level: 13, name: 'He Says Hush', giver: 'pim', ender: 'dribble',
     text: 'He says hush. There\'s something in the water that goes mmm.\n\nThe boglings have gone quiet too! They\'re on Lantern Island, in rows, with gaps. Go and sit in four! What are they looking at?',
     calls: 'Don\'t fidget! They hate it if you fidget, that was last time!',
     wait: 'Just sit. Don\'t fidget. They hate it if you fidget, that was last time.',

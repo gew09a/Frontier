@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** What is laid in the peat to keep, who digs it up, and seven people who put their hands up. Levels 13 to 15. */
 export const PEAT: Readonly<Record<string, TaleDraft>> = {
   pegs: {
-    level: 13, name: 'Land in Prospect', giver: 'ambrose',
+    level: 14, name: 'Land in Prospect', giver: 'ambrose',
     text: 'Welcome, my dear friend, to Lot Fourteen. That is the smell of opportunity.\n\nWe set out pegs at the Cuttings, and every night something pushes them up. Would you drive in seven? The Directors are always moved by pegs.',
     calls: 'Firmly, if you please! Do picture the barley!',
     wait: 'Do picture the barley. It helps with the mallet.',
@@ -20,7 +20,7 @@ export const PEAT: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('cuttings', 'The staff at the Cuttings', { r: 20 }), explore('bellwater', 'The staff at the Bellwater', { r: 20 }), explore('give', 'The staff on the Give', { at: by('give', 'ne', 90), r: 20 })], pay: { gear: ['ring', 'waist'] },
   },
   faces: {
-    level: 13, name: 'If It\'s Got Eyelashes', giver: 'dorcas',
+    level: 14, name: 'If It\'s Got Eyelashes', giver: 'dorcas',
     text: 'I\'d a lad on the fourth step this morning, and he stopped, and he took his cap off.\n\nThey lay their dead in the peat, and nobody told us. Would you wash six of the faces, at the Cuttings? Somebody might know them.',
     calls: 'Cold water and your sleeve! Go round the eyes last!',
     wait: 'Cold water and your sleeve. Go round the eyes last.',
@@ -44,7 +44,7 @@ export const PEAT: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('cuttings', 'The peat cart in Wethercross', { at: by('hollowdown_town'), r: 60 })], pay: { gear: 'back', goods: { eel_pie: 2 } },
   },
   likeness: {
-    level: 14, name: 'A Good Likeness', giver: 'ansel',
+    level: 15, name: 'A Good Likeness', giver: 'ansel',
     text: 'Whoever\'s laid to keep gets a post, with their face on. But some have been planed off.\n\nYou\'ve got thumbs. Feel down seven of them, and tell me what\'s been left.',
     calls: 'On the north side! Eyes shut! You\'ll see it better!',
     wait: 'Eyes shut. You\'ll see it better.',

@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Mudhaven, where they left over the vote and say so, and a man on a beach with a bottle. Levels 13 to 18. */
 export const MUD: Readonly<Record<string, TaleDraft>> = {
   bet: {
-    level: 13, name: 'Never Yet', giver: 'tom', weight: 0.9,
+    level: 14, name: 'Never Yet', giver: 'tom', weight: 0.9,
     text: 'You\'ll never walk the Give. There\'s four shillings in the pot, and everybody\'s bet the same way.\n\nThere\'s three signposts out there. Stand by all three and walk back, and it\'s yours.',
     calls: 'Never stand still! That\'s what I\'d have told the one with the hat!',
     wait: 'Never stand still. That\'s what I\'d have told the one with the hat.',
@@ -12,7 +12,7 @@ export const MUD: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('give', 'The first signpost', { at: by('give', 'ne', 90), r: 18 }), explore('give', 'The one with the hat', { r: 18 }), explore('give', 'The third signpost', { at: by('give', 's', 120), r: 18 })], pay: { gear: ['feet', 'legs'] },
   },
   cockles: {
-    level: 13, name: 'Two Little Holes', giver: 'harriet',
+    level: 14, name: 'Two Little Holes', giver: 'harriet',
     text: 'What do they feed you on, bread? You look like bread. We live on cockles.\n\nRake me eight beds on the Give. The crabs think it\'s their supper. You tell them.',
     calls: 'Two little holes, close together! One hole\'s a worm! Three\'s Pell\'s boot!',
     wait: 'Two holes. One hole\'s a worm. Three\'s Pell\'s boot.',
@@ -20,7 +20,7 @@ export const MUD: Readonly<Record<string, TaleDraft>> = {
     goals: [use('cockle_bed', 8, 'Beds raked', 'give'), kill('cockle_crab', 6, 'Crabs told', 'give')], pay: { gear: ['waist', 'hands'] },
   },
   ask_them: {
-    level: 14, name: 'Ask After Their Aunts', giver: 'harriet', after: ['cockles'], weight: 0.8,
+    level: 15, name: 'Ask After Their Aunts', giver: 'harriet', after: ['cockles'], weight: 0.8,
     text: 'I\'ll bet you a cup of the good stuff. Go back to Reedwick, with that nice open face.\n\nAsk the clerk about his mother. Ask Marget about her aunt. They\'ll both say the same three words.',
     calls: 'And then they\'ll look at the floor! I\'ll have it poured!',
     wait: 'The same three words. I\'ll have it poured.',
@@ -52,7 +52,7 @@ export const MUD: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('slub', 5, 'Right boots', 'give', 0.6)], pay: { gear: ['offhand', 'feet'] },
   },
   bottles: {
-    level: 14, name: 'My Dear Brother', giver: 'matthias',
+    level: 15, name: 'My Dear Brother', giver: 'matthias',
     text: 'My brother went over the sea, and I write to him every evening, and throw it in.\n\nI\'ve never liked to look behind the rocks, north along the beach. Perhaps you\'d read me eight numbers?',
     calls: 'In the corner, with a small drawing of the weather!',
     wait: 'The number is in the corner, with a small drawing of the weather.',
@@ -60,7 +60,7 @@ export const MUD: Readonly<Record<string, TaleDraft>> = {
     goals: [use('bottle', 8, 'Numbers read', 'stringtown')], pay: { gear: ['back', 'hands'] },
   },
   from_the_wall: {
-    level: 15, name: 'The Lean', giver: 'matthias', after: ['bottles'],
+    level: 16, name: 'The Lean', giver: 'matthias', after: ['bottles'],
     text: 'Everything here leans toward the sea, and nothing ever gets there.\n\nWould you put your hand in, down at the Bar, and tell me which way it is going? And then look south, from the last of the sand.',
     calls: 'I\'ve never dared! I was a clerk! We have a horror of finding the mistake!',
     wait: 'South along the shore, as far as the water that isn\'t the sea. Take your time over it. I shan\'t.',
