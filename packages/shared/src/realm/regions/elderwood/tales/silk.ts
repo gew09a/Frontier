@@ -5,7 +5,7 @@ import type { GoalDraft, TaleDraft } from '../../../draft.ts';
 const within = (enemy: string, label: string): GoalDraft => kill(enemy, 1, label, 'silk_water', { inside: 'silkfall' });
 export const SILK: Readonly<Record<string, TaleDraft>> = {
   bundles: {
-    level: 18, name: 'Nobody Signs Them Out', giver: 'cade', after: ['eleven_short'],
+    level: 18, name: 'Nobody Signs Them Out', giver: 'cade', after: ['eleven_short'], weight: 0.9,
     text: 'People say they eat us. But nobody eats a man, and then sends him home with his toenails cut.\n\nThere\'s some along the shore who are well again, only nobody\'s said so. Would you cut five down?',
     calls: 'Hold on to them, they\'ll be dozy! And they may ask you to put them back!',
     wait: 'If it\'s hot to the hand, leave it hanging. That\'s the fever ones.',
@@ -13,7 +13,7 @@ export const SILK: Readonly<Record<string, TaleDraft>> = {
     goals: [use('bundle', 5, 'Bundles cut down', 'silk_water')], pay: { gear: ['chest', 'back'] },
   },
   dressings: {
-    level: 18, name: 'Lift a Corner', giver: 'cade', after: ['eleven_short'],
+    level: 18, name: 'Lift a Corner', giver: 'cade', after: ['eleven_short'], weight: 0.9,
     text: 'It isn\'t us they came for. Look at the trees along the lake, done up to the crown.\n\nLift a corner. Do seven, so you\'re sure.',
     calls: 'Tuck it in again after! They do it like a bed!',
     wait: 'Tuck it in again after. They do it like a bed.',
@@ -29,7 +29,7 @@ export const SILK: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Tell Wenna what the webs are')],
   },
   bodkin: {
-    level: 18, name: 'Three Scars', giver: 'cade', after: ['dressings'], minLevel: 17, hard: true, weight: 1.6,
+    level: 18, name: 'Three Scars', giver: 'cade', after: ['dressings'], minLevel: 17, hard: true, weight: 1.4,
     text: 'There\'s one who isn\'t right. Bodkin, we called her. There\'s not the wounds there were. So she makes them.\n\nShe did my leg three times. She\'s down at the water\'s edge.',
     calls: 'If she lets you think you\'ve hurt yourself, you haven\'t! Look first!',
     wait: 'If she lets you think you\'ve hurt yourself, you haven\'t. Look first.',

@@ -63,7 +63,7 @@ export const TWIG: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Speak with Petra Vell in Mossmouth')],
   },
   signed: {
-    page: 7, level: 18, name: 'An O That Doesn\'t Close', giver: 'petra', ender: 'oda', after: ['in_writing'], minLevel: 16, weight: 0.9,
+    page: 7, level: 18, name: 'An O That Doesn\'t Close', giver: 'petra', ender: 'oda', after: ['in_writing'], minLevel: 16, weight: 0.6,
     text: 'There\'s my knot, that\'s calf. I can\'t take her the paper. I\'d shout, and then I\'d cry, and she\'d make me tea.\n\nGo by the Rows, there\'s a Wenna. Then Oda. That\'s what strangers are for.',
     calls: 'Don\'t say anything! She\'ll know by how you\'re holding it!',
     wait: 'By the Rows first, so that you\'ve seen it. Then both copies. She\'ll look for the second one.',

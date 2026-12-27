@@ -20,7 +20,7 @@ export const HEDGE: Readonly<Record<string, TaleDraft>> = {
     goals: [use('oak_tongue', 5, 'Oak tongues cut', 'windfalls')], pay: { goods: { oak_steak: 3, potion: 2 } },
   },
   old_stagger: {
-    level: 15, name: 'Like a Man Going to Bed', giver: 'bettany', after: ['fallen_twice'], hard: true, weight: 1.6,
+    level: 15, name: 'Like a Man Going to Bed', giver: 'bettany', after: ['fallen_twice'], hard: true, weight: 1.3,
     text: 'He\'s the biggest that came down that night. He lies across the road, ever so neat, like a man going to bed.\n\nOn Thursday the post cart was under him. Would you?',
     calls: 'He brings both arms down at once! I\'d want to be told that, so I\'m telling you!',
     wait: 'He\'s not bad. He\'s tired, and he\'s in the way. I\'ve an uncle like it.',
@@ -52,7 +52,7 @@ export const HEDGE: Readonly<Record<string, TaleDraft>> = {
     goals: [use('cord_wood', 7, 'Butt ends scraped clean', 'burning_ground')], pay: { gear: ['feet', 'shoulders'] },
   },
   tobit: {
-    level: 16, name: 'The Dresser of Stumps', giver: 'nolly', after: ['sawn'], minLevel: 15, hard: true, weight: 1.6,
+    level: 16, name: 'The Dresser of Stumps', giver: 'nolly', after: ['sawn'], minLevel: 15, hard: true, weight: 1.3,
     text: 'I knew some of those trees, I used to say good morning to them.\n\nTobit Crane puts the moss on. He\'s out on the Burning Ground, and I\'m no good at being angry. So would you?',
     calls: 'He\'s got a very kind face! He\'ll tell you about his mother!',
     wait: 'He\'s got a very kind face. He\'ll tell you about his mother.',

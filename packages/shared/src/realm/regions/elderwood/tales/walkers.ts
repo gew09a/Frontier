@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Trees that have had their light let out, and where they go to look for it. Levels 17 to 19. */
 export const WALKERS: Readonly<Record<string, TaleDraft>> = {
   clay: {
-    level: 17, name: 'A Minute and a Bit of Clay', giver: 'wenna', after: ['notice'],
+    level: 17, name: 'A Minute and a Bit of Clay', giver: 'wenna', after: ['notice'], weight: 1.2,
     text: 'There\'s sixteen hundred trees in the Rows with a hole in each, running. It\'d take a minute, and a bit of clay.\n\nDo seven. If anybody in a blue coat says it\'s private, do him after.',
     calls: 'Thumb it in hard! It\'s a wound, it\'s not a pie!',
     wait: 'Hard. It\'s a wound, it\'s not a pie.',

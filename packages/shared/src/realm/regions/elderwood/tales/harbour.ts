@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Mossmouth: oil from no fish, a clerk who wants to be stolen, and whose name is on the paper. Levels 16 to 18. */
 export const HARBOUR: Readonly<Record<string, TaleDraft>> = {
   fish_oil: {
-    level: 17, name: 'Oil From No Fish', giver: 'odger', after: ['follow_nose'],
+    level: 17, name: 'Oil From No Fish', giver: 'odger', after: ['follow_nose'], weight: 1.3,
     text: 'Fish oil. That\'s what\'s chalked on them. Three hundred barrels, out on the Spill. Last week I rolled one, and it never slopped. Oil slops.\n\nKnock the bung out of five, and look.',
     calls: 'And knock it back in, would you! That\'s nice work!',
     wait: 'Get your thumb over it if it comes quick. Then have a look at your thumb.',
@@ -20,7 +20,7 @@ export const HARBOUR: Readonly<Record<string, TaleDraft>> = {
     goals: [escort('ambrose', 'mossmouth', [['tapper'], ['company_shot'], ['tapper']], 17, 'Ambrose Finch stolen', 'That is a tan pit. That is really the most dreadful smell. I don\'t believe I have ever been so glad of anything.')], pay: { gear: ['back', 'wrists'] },
   },
   in_writing: {
-    level: 17, name: 'Somebody Said Yes', giver: 'petra', after: ['fish_oil'],
+    level: 17, name: 'Somebody Said Yes', giver: 'petra', after: ['fish_oil'], weight: 1.3,
     text: 'Somebody said they could. You can\'t take three hundred men into that wood on the quiet.\n\nThere\'s a strongbox in their tents on the Spill. Get me both copies, and duck a few of those fellows.',
     calls: 'If there\'s a third I\'ll have that as well! They\'ve been washing in my pits!',
     wait: 'Two copies. If there\'s a third I\'ll have that as well.',

@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** One for each of the three, from whoever teaches it in Rootholm. Level 16. */
 export const LESSONS: Readonly<Record<string, TaleDraft>> = {
   under_the_chin: {
-    level: 16, name: 'Under the Chin', giver: 'marl', classId: 'warrior', after: ['to_rootholm'], weight: 1.2,
+    level: 16, name: 'Under the Chin', giver: 'marl', classId: 'warrior', after: ['to_rootholm'], weight: 1.4,
     text: 'There\'s bears by Moss Gate. They swing, and everybody hops away, and then they\'ve room for a proper swing.\n\nSo don\'t hop. Get your head under its chin and stop there. Six of them.',
     calls: 'If you can see its teeth you\'re in the wrong place! It\'s quite warm in there!',
     wait: 'In, not back. If you can see its teeth you\'re in the wrong parish. Place.',
@@ -20,7 +20,7 @@ export const LESSONS: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Jam Jar', 'Cupping it', 'weak', 'small_change', 5, 'Sparks that came by themselves', 'rent_table')], pay: { gear: ['weapon', 'offhand'], ilvl: 18 },
   },
   what_no_sounds_like: {
-    level: 16, name: 'What No Sounds Like', giver: 'ysmay', classId: 'ranger', after: ['to_rootholm'], weight: 1.2,
+    level: 16, name: 'What No Sounds Like', giver: 'ysmay', classId: 'ranger', after: ['to_rootholm'], weight: 1.4,
     text: 'You\'ve killed things because you could hit them. Fine. Now our way.\n\nThe Leaffall. The bear\'s bath, the stag\'s bed, the tall stones. Don\'t shoot. You ask, in your head, whoever lives there. And you wait.',
     calls: 'It\'s nearly always no. That\'s what I\'m sending you for.',
     wait: 'Lower. Your elbows are talking.',

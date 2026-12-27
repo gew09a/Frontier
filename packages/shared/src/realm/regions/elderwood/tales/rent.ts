@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The landlords, what is owing, and four lines cut into a wall. Levels 14 to 18. */
 export const RENT: Readonly<Record<string, TaleDraft>> = {
   window_oil: {
-    level: 16, name: 'Somebody Drinks the Lamps', giver: 'tansy', after: ['notice'],
+    level: 16, name: 'Somebody Drinks the Lamps', giver: 'tansy', after: ['notice'], weight: 1.2,
     text: 'I fill the lamps right up to the line. And in the morning they\'re empty!\n\nI think it\'s moths. There\'s big ones in the Leaffall, south-east. Look at six, for soot on their wings?',
     calls: 'You have to look underneath! I\'d go, but there\'s sixty-four windows!',
     wait: 'You have to look underneath. The top\'s just pattern.',
@@ -12,7 +12,7 @@ export const RENT: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('lamp_moth', 6, 'Wings looked at for soot', 'greenfall', 0.6)], pay: { gear: ['ring', 'back'] },
   },
   one_of_each: {
-    level: 16, name: 'One of Everything', giver: 'linnet', after: ['notice'], weight: 1.4,
+    level: 16, name: 'One of Everything', giver: 'linnet', after: ['notice'], weight: 1.2,
     text: 'One boot. One glove. One hinge. It isn\'t spite, it\'s distraint! One takes goods against a debt.\n\nIt\'s laid out at the Rent Table, west. Read six of the lots, please.',
     calls: 'And don\'t tidy! They\'ll have a reason!',
     wait: 'A notch on the peg is a ring. Please don\'t tidy anything. They\'ll have a reason.',
