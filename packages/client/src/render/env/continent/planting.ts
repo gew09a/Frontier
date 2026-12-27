@@ -153,7 +153,7 @@ export function* plantFar(land: PlantLand, i: number, j: number, out: Planted): 
       const dice = ((h >> 16) & 255) / 255, biome = dice < mix.wa ? mix.a : dice < mix.wa + mix.wb ? mix.b : mix.c, g = BIOME_GROWTH[biome];
       // The same groves and clearings as up close. A full wood has about 45 trees on a cell, and a grove here stands for five or six.
       const u = x - x0, v = z - z0, at = (a: number, b: number): number => groundAt(laid, Math.max(0, Math.min(FAR_M, u + a)), Math.max(0, Math.min(FAR_M, v + b)), 1);
-      const lie = [at(0, 0), at(-FOLD_M, 0), at(FOLD_M, 0), at(0, -FOLD_M), at(0, FOLD_M)] as const, open = (standsFirm(biome, land.region?.(x, z)) ? copseAt(x, z, foldOf(...lie)) : groveAt(biome, x, z, foldOf(...lie))) * openedAt(biome, wallBy(...lie)), farm = FARMED.has(biome) ? land.field?.(x, z) ?? null : null;
+      const lie = [at(0, 0), at(-FOLD_M, 0), at(FOLD_M, 0), at(0, -FOLD_M), at(0, FOLD_M)] as const, region = land.region?.(x, z), open = (standsFirm(biome, region) ? copseAt(x, z, foldOf(...lie)) : groveAt(biome, x, z, foldOf(...lie))) * openedAt(biome, wallBy(...lie), region), farm = FARMED.has(biome) ? land.field?.(x, z) ?? null : null;
       // In farmland a grove is a piece of hedge with its trees, and there are few of them.
       const full = farm ? (farm.edge < 9 ? 0.22 : 0) : Math.min(1, (g.per * open * woodShare(biome)) / 34);
       if (((h >> 24) & 255) / 255 > full || !treesOf(biome).length || land.road(x, z) < 9) continue;

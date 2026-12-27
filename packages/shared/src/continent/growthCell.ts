@@ -84,7 +84,10 @@ export const foldOf = (here: number, a: number, b: number, c: number, d: number)
 export const wallBy = (here: number, a: number, b: number, c: number, d: number): boolean => Math.abs(a - here) > 11 || Math.abs(b - here) > 11 || Math.abs(c - here) > 11 || Math.abs(d - here) > 11;
 /** What is left of the trees beside a wall, in the countries whose walls are what one goes there to see. */
 const BY_WALL: Partial<Record<BiomeId, number>> = { downs: 0.1, oldgrowth: 0.3 };
-export const openedAt = (biome: BiomeId, wall: boolean): number => (wall ? BY_WALL[biome] ?? 1 : 1);
+/** And in Dawnreach whatever the ground: her edges stand in fields and meadows, as they do in half the world, so there the country says it and not the ground. */
+const BY_WALL_IN: Partial<Record<RegionId, number>> = { dawnreach: 0.15 };
+const thinned = (biome: BiomeId, region: RegionId | null | undefined): number | undefined => (region ? BY_WALL_IN[region] : undefined) ?? BY_WALL[biome];
+export const openedAt = (biome: BiomeId, wall: boolean, region?: RegionId | null): number => (wall ? thinned(biome, region) ?? 1 : 1);
 /** Metres from its trunk within which a tree there may have no wall: none hangs over an edge, none stands half in it. */
 const LIP = 9, LIP_HIGH = 5.5;
 const onALip = (land: GrowthLand, x: number, z: number): boolean => {
@@ -133,8 +136,8 @@ function seedAt(land: GrowthLand, ix: number, iz: number, clear: ClearAt | undef
   const x = (ix + 0.5 + (roll(ix, iz, 1) - 0.5) * 0.98) * STEP, z = (iz + 0.5 + (roll(ix, iz, 2) - 0.5) * 0.98) * STEP, biome = biomeByDice(land, x, z, roll(ix, iz, 3)), g = BIOME_GROWTH[biome];
   // Where people farm, the ground is kept clear, and what is left stands in the hedges.
   const farm = FARMED.has(biome) ? land.field?.(x, z) ?? null : null;
-  const walls = BY_WALL[biome] !== undefined, wall = walls && !farm && folds.wall(x, z), firm = standsFirm(biome, land.region?.(x, z));
-  if (roll(ix, iz, 4) > (farm ? (farm.edge < HEDGE_M ? IN_HEDGE : IN_FIELD) : tries(g.per * (firm ? copseAt(x, z, folds.fold(x, z)) : groveAt(biome, x, z, FOLDED[biome] ? folds.fold(x, z) : 0)) * openedAt(biome, wall)))) return null;
+  const region = land.region?.(x, z), walls = thinned(biome, region) !== undefined, wall = walls && !farm && folds.wall(x, z), firm = standsFirm(biome, region);
+  if (roll(ix, iz, 4) > (farm ? (farm.edge < HEDGE_M ? IN_HEDGE : IN_FIELD) : tries(g.per * (firm ? copseAt(x, z, folds.fold(x, z)) : groveAt(biome, x, z, FOLDED[biome] ? folds.fold(x, z) : 0)) * openedAt(biome, wall, region)))) return null;
   const [kind, , lo = 0.85, hi = 1.2] = pickKind(farm ? HEDGEROW : wall ? (biome === 'oldgrowth' ? FALLEN : THORNS) : g.kinds, roll(ix, iz, 5)), s = lo + (hi - lo) * pow(roll(ix, iz, 6), 1.3), d = growthDef(kind);
   if (sets.some((q) => sq(q.x - x) + sq(q.z - z) < sq(q.r + d.r * s)) || !canStand(land, kind, x, z, s) || (clear && !clear(x, z, d.r * s)) || (walls && d.h * s > 3 && onALip(land, x, z))) return null;
   return { ix, iz, x, z, kind, s, gap: d.gap * (0.6 + 0.4 * s), dice: roll(ix, iz, 7), state: 0 };

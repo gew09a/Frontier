@@ -160,6 +160,11 @@ def biomes(lie, s, wet, warm, d_water, lava, rocky, pan, element):
     # Before an edge and behind it lies grass, but for the woods along a river: an edge is there to be seen.
     beside = sheep * smooth(.02, .16, blur(smooth(.5, .85, slope), 42, lie.cell)) * (1 - smooth(.35, .75, lie.river))
     w['broadleaf'], w['meadow'], w['downs'] = w['broadleaf'] * (1 - 0.95 * beside), w['meadow'] * (1 - 0.7 * beside), w['downs'] + 0.8 * plain * beside
+    # Dawnreach feeds the capital: her valley is ploughed and mown as far as one sees. Woods stand along the brooks, on shaded slopes, at the edge of the Elderwood and more of them towards the north.
+    fed = smooth(.30, .60, s['dawnreach']) * (lie.region == REGIONS.index('dawnreach') + 1)
+    grove = smooth(.22, .62, 0.55 * damp + 0.55 * shade + 1.0 * n1 + 0.35 * smooth(-900, -1900, lie.zs) + 0.5 * s['elderwood'] - 0.35 * np.maximum(top, 0))
+    w['broadleaf'] = w['broadleaf'] * (1 - fed * (1 - 0.04 - 0.85 * grove))
+    w['meadow'] = w['meadow'] + 0.55 * fed * plain * (1 - grove) * (1 - smooth(.5, .9, slope)) * (1 - 0.85 * smooth(-700, -1500, lie.zs))
     # Warm and dry.
     w['steppe'] = plain * smooth(5, 9, warm) * bell(wet, .16, .40, .045) * (1.15 - 0.3 * n1) * (0.05 + 0.95 * dry_land)
     w['savanna'] = plain * smooth(8, 11, warm) * bell(wet, .24, .60, .05) * (0.95 + 0.8 * n1 + 0.9 * damp) * smooth(.02, .25, s['amberveldt'] + s['jadewater'] + s['sunscar'])

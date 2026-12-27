@@ -86,7 +86,7 @@ def land(done, w, say):
     # Near the sea the old cliffs are neither: there the land begins behind them.
     for k, e in enumerate(EDGES):
         h = D.edge(w, h, e, k)
-    h = D.seacliff(w, h, coast, dict(waves=6))
+    h = D.seacliff(w, h, coast, dict(waves=6, shingle=1.3))
     h = old + (h - old) * (1 - keep)
     # Rivers.
     lines = list(q['rivers'])
@@ -102,5 +102,5 @@ def land(done, w, say):
         h, _v = D.valley(w, h, v, k)
     h = old + (h - old) * (1 - keep)
     still = sea
-    whole, roads = D.finish(done, w, h, streams, streamside, still, keep, sites, say, sunk=SUNK)
+    whole, roads = D.finish(done, w, h, streams, streamside, still, keep, sites, say, sunk=SUNK, coast=coast)
     return D.handed(done, w, whole, streams, roads, sites, [])
