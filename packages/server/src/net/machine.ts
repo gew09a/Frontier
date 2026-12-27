@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync } from 'node:fs';
+import { cpus } from 'node:os';
 import { PerformanceObserver, performance } from 'node:perf_hooks';
 
 /**
@@ -9,6 +10,9 @@ import { PerformanceObserver, performance } from 'node:perf_hooks';
 const EVERY_MS = 500, ROUNDS = 8000, WARM = 200, MINUTE = 120, TURNS_EVERY = 10;
 /** As large as what a step of the world goes through, and in no order: whoever shares the memory with others notices it there first. */
 const FIELD = 1 << 18;
+
+/** The collector's ways, as Node numbers them. */
+const KINDS: Readonly<Record<number, string>> = { 1: 'what is young', 2: 'what is young, marking first', 4: 'everything', 8: 'a slice of everything', 16: 'weak links' };
 
 export interface Pace {
   /**
@@ -25,7 +29,7 @@ export interface Pace {
   /** Share of the last minute the collector of memory held everything up, and its longest pause, ms. */
   collector: number; longest: number;
 }
-export interface Yardstick { pace(): Pace; stop(): void }
+export interface Yardstick { pace(): Pace; /** How much of the time from then to then the collector took, ms. Known a moment later. */ swept(from: number, to: number): number; /** What the collector did in the last minute, by the way it works. */ sweeps(): string; stop(): void }
 
 const mean = (l: readonly number[]): number => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0);
 
@@ -41,7 +45,7 @@ export function createYardstick(o: { everyMs?: number; work?: () => number; turn
   });
   // The first ones are run by a compiler that is still learning, and would make everything after them look quick.
   for (let i = 0; i < WARM; i++) work();
-  let last: number[] = [], best = Infinity, seen: Turns[] = [turns()], pauses: { at: number; ms: number }[] = [];
+  let last: number[] = [], best = Infinity, seen: Turns[] = [turns()], pauses: { at: number; ms: number; kind: number }[] = [];
   let n = 0;
   const timer = setInterval(() => {
     last.push(work());
@@ -51,7 +55,7 @@ export function createYardstick(o: { everyMs?: number; work?: () => number; turn
   }, o.everyMs ?? EVERY_MS);
   timer.unref();
   const minute = (): void => { const from = performance.now() - 60_000; if (pauses.length > 0 && pauses[0]!.at < from) pauses = pauses.filter((p) => p.at >= from); };
-  const collector = new PerformanceObserver((list) => { for (const e of list.getEntries()) pauses.push({ at: e.startTime, ms: e.duration }); minute(); });
+  const collector = new PerformanceObserver((list) => { for (const e of list.getEntries()) pauses.push({ at: e.startTime, ms: e.duration, kind: (e as unknown as { detail?: { kind?: number } }).detail?.kind ?? 0 }); minute(); });
   collector.observe({ entryTypes: ['gc'] });
   return {
     pace() {
@@ -61,6 +65,11 @@ export function createYardstick(o: { everyMs?: number; work?: () => number; turn
         now, p95: sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] ?? 0, kept: ran + waited > 0 ? waited / (ran + waited) : 0, best: Number.isFinite(best) ? best : now, times: Number.isFinite(best) && best > 0 ? now / best : 1,
         collector: pauses.reduce((n, p) => n + p.ms, 0) / 60_000, longest: pauses.reduce((n, p) => Math.max(n, p.ms), 0),
       };
+    },
+    swept: (from, to) => pauses.reduce((n, p) => n + Math.max(0, Math.min(to, p.at + p.ms) - Math.max(from, p.at)), 0),
+    sweeps() {
+      minute(); const kinds = [...new Set(pauses.map((p) => p.kind))];
+      return kinds.map((k) => { const l = pauses.filter((p) => p.kind === k); return `${KINDS[k] ?? `kind ${k}`} ${l.length} times a minute, ${(l.reduce((n, p) => n + p.ms, 0) / l.length).toFixed(1)} ms each, ${Math.max(...l.map((p) => p.ms)).toFixed(0)} at most`; }).join('; ') || 'nothing';
     },
     stop() { clearInterval(timer); collector.disconnect(); last = []; pauses = []; },
   };
@@ -93,13 +102,15 @@ export function account(): Account {
     waited: turnsOf().waited, threads, own: process.resourceUsage(),
   };
 }
+/** What of us has been put out to the disk, and how much of the last minute somebody in our container stood still for want of memory. */
+const shortOfMemory = (): string => { const swap = Number(/^VmSwap:\s+(\d+)/m.exec(read('/proc/self/status'))?.[1] ?? 0) / 1000, wants = /^some avg10=[\d.]+ avg60=([\d.]+)/m; return `${swap.toFixed(0)} MB of us put out to the disk, short of memory ${wants.exec(read('/sys/fs/cgroup/memory.pressure'))?.[1] ?? wants.exec(read('/proc/pressure/memory'))?.[1] ?? '?'}% of the last minute`; };
 /** Hundredths of a second: what Linux counts the time of a thread in. */
 const CLOCK_MS = 10;
 export function between(a: Account, b: Account = account()): string[] {
   const ms = Math.max(1, b.at - a.at), share = (v: number): string => `${((v / ms) * 100).toFixed(0)}%`, busy = [...b.threads].map(([id, t]) => ({ name: t.name, ms: (t.used - (a.threads.get(id)?.used ?? 0)) * CLOCK_MS })).filter((t) => t.ms > 0).sort((x, y) => y.ms - x.ms);
   const user = (b.own.userCPUTime - a.own.userCPUTime) / 1000, system = (b.own.systemCPUTime - a.own.systemCPUTime) / 1000;
   return [
-    `taken from us: ${b.all > a.all ? (((b.steal - a.steal) / (b.all - a.all)) * 100).toFixed(0) : '?'}% of the machine by others on the same iron, ${share(b.waited - a.waited)} of the time waiting for a processor, ${(b.braked - a.braked).toFixed(0)} ms held back by the container`,
-    `of one processor: ${share(user)} our own work, ${share(system)} the system's for us, ${b.own.majorPageFault - a.own.majorPageFault} pages from the disk, ${b.own.minorPageFault - a.own.minorPageFault} new ones, put aside ${b.own.involuntaryContextSwitches - a.own.involuntaryContextSwitches} times; threads: ${busy.slice(0, 6).map((t) => `${t.name} ${share(t.ms)}`).join(', ') || 'unknown'}`,
+    `taken from us: ${b.all > a.all ? (((b.steal - a.steal) / (b.all - a.all)) * 100).toFixed(0) : '?'}% of the machine by others on the same iron, ${share(b.waited - a.waited)} of the time waiting for a processor, ${(b.braked - a.braked).toFixed(0)} ms held back by the container; ${cpus().length} processors`,
+    `of one processor: ${share(user)} our own work, ${share(system)} the system's for us, ${b.own.majorPageFault - a.own.majorPageFault} pages from the disk, ${b.own.minorPageFault - a.own.minorPageFault} new ones, put aside ${b.own.involuntaryContextSwitches - a.own.involuntaryContextSwitches} times; ${shortOfMemory()}; threads: ${busy.slice(0, 6).map((t) => `${t.name} ${share(t.ms)}`).join(', ') || 'unknown'}`,
   ];
 }
