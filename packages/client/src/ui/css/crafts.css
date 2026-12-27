@@ -17,6 +17,7 @@
 /* Never made yet: a corner still blank. */
 .craft__list .cell.is-new::after { content: ''; position: absolute; left: 0; bottom: 0; border: 7px solid transparent; border-left-color: #ffdc7e; border-bottom-color: #ffdc7e; }
 .craft__done { margin-top: auto; padding-top: 9px; font-size: 13.5px; color: var(--on-parch-dim); }
+.craft__found { padding-top: 3px; font-size: 13.5px; color: var(--on-parch-dim); }
 .hud .craft__more { margin-top: 4px; }
 .hud .craft__lay { margin-top: 5px; padding: 0; border: 0; background: none; font: 400 13px/1.3 var(--sans); color: var(--on-parch-dim); text-align: left; text-decoration: underline; cursor: pointer; }
 .craft__name { margin: 0; font: 700 21px/1.15 var(--serif); }
@@ -70,7 +71,8 @@
 .craft__sample .craft__pic { width: 58px; height: 58px; }
 .craft__rules { display: grid; gap: 5px; font-size: 14.5px; line-height: 1.35; max-width: 60ch; }
 .craft__was { font-weight: 700; }
-.craft__store { min-height: 180px; }
+/* With the materials of many countries the stores are longer than the window: they scroll, the window stays. */
+.craft__store { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--parch-lo) transparent; }
 .craft__grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
 .hud .craft__row { display: flex; align-items: center; gap: 9px; padding: 5px 10px 5px 5px; border: 2.5px solid transparent; background: rgb(74 51 34 / .1); text-align: left; color: var(--on-parch); font-family: var(--sans); cursor: default; }
 .hud .craft__row:hover { background: rgb(255 243 216 / .4); }
@@ -96,7 +98,9 @@
 .vein__name { font: 700 13px/1.1 var(--sans); color: #f2e4c4; white-space: nowrap; text-shadow: 0 0 2px #14101a, 0 1px 2px #14101a, 0 0 4px #14101a; }
 .vein.is-wanted .vein__name { color: #ffdc7e; }
 .vein.is-wanted .vein__pic { outline: 2.5px solid #ffdc7e; outline-offset: 1px; background-color: rgb(20 16 26 / .6); }
-.mini__dot.is-stuff { width: 7px; height: 7px; left: -3.5px; top: -3.5px; border-radius: 0; rotate: 45deg; border-width: 1.5px; background: #c9b48a; }
-.mini__dot.is-metal { background: #e0713f; }
-.mini__dot.is-timber { background: #c79a62; }
-.mini__dot.is-fibre { background: #8fbf5a; }
+/* What is turned is the drawing inside: `rotate` on the dot itself would swing it round the corner of the map, away from its place, which is set by `transform`. */
+.mini__dot.is-stuff { --stuff: #c9b48a; width: 7px; height: 7px; left: -3.5px; top: -3.5px; border: 0; background: none; }
+.mini__dot.is-stuff::before { content: ""; position: absolute; inset: 0; box-sizing: border-box; rotate: 45deg; border: 1.5px solid var(--ink); background: var(--stuff); }
+.mini__dot.is-metal { --stuff: #e0713f; }
+.mini__dot.is-timber { --stuff: #c79a62; }
+.mini__dot.is-fibre { --stuff: #8fbf5a; }

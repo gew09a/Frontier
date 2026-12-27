@@ -53,8 +53,8 @@ export function createBagWindow(ui: Ui, bank: Bank, shop: { readonly open: boole
   const goods = div('bag bag--goods', win.body);
   const piles: GoodCell[] = [];
   const pile = (): GoodCell => {
-    const c = createGoodCell(ui, goods, 'left', (d, n) => (barter.open && d.kind !== 'horse' ? `Click to offer one${n > 1 ? '. Shift+click to offer all' : ''}` : d.kind === 'horse' ? `Click to get on, or press ${ui.key('ride')}` : shop.open ? `Click to sell one${n > 1 ? '. Shift+click to sell all' : ''}` : d.kind === 'junk' ? 'Any merchant takes it' : `Click to ${d.kind === 'food' ? 'eat' : 'drink'}. Drag it onto the bar`));
-    c.el.addEventListener('click', (e) => { if (!c.def) return; if (barter.open) barter.putGood(c.def, e.shiftKey); else if (shop.open && c.def.kind !== 'horse') sellGood(c.def, e.shiftKey ? c.n : 1); else eating.use(c.def); });
+    const c = createGoodCell(ui, goods, 'left', (d, n) => (d.kind === 'recipe' ? 'Known by heart. It is among your patterns, at the work it is for' : barter.open && d.kind !== 'horse' ? `Click to offer one${n > 1 ? '. Shift+click to offer all' : ''}` : d.kind === 'horse' ? `Click to get on, or press ${ui.key('ride')}` : shop.open ? `Click to sell one${n > 1 ? '. Shift+click to sell all' : ''}` : d.kind === 'junk' ? 'Any merchant takes it' : `Click to ${d.kind === 'food' ? 'eat' : 'drink'}. Drag it onto the bar`));
+    c.el.addEventListener('click', (e) => { if (!c.def) return; if (barter.open) barter.putGood(c.def, e.shiftKey); else if (shop.open && c.def.kind !== 'horse' && c.def.kind !== 'recipe') sellGood(c.def, e.shiftKey ? c.n : 1); else eating.use(c.def); });
     // Onto the action bar, by hand.
     toBar.source(c.el, () => (c.def?.effect ? { entry: goodEntry(c.def.id), from: null } : null));
     return c;

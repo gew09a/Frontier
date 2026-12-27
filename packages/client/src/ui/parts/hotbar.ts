@@ -73,7 +73,7 @@ export function createHotbar(ui: Ui, bar: HTMLElement, interrupt: InterruptWatch
   // ── The weapon itself: always there, never moved ──
   const auto = build(-1, first, 'hb__slot--auto');
   auto.el.setAttribute('aria-label', 'Auto-attack');
-  auto.key(ui.key('toggleAuto'));
+  ui.onKeys(() => auto.key(ui.key('toggleAuto')));
   auto.el.addEventListener('click', () => intents.toggleAuto());
   ui.tips.attach(auto.el, (into) => {
     const c = state.classId;
@@ -89,7 +89,7 @@ export function createHotbar(ui: Ui, bar: HTMLElement, interrupt: InterruptWatch
 
   const slots = Array.from({ length: BAR_SLOTS }, (_, i): Slot => {
     const s = build(i, i < BAR_ROW ? first : second, i < BAR_ROW ? '' : 'hb__slot--small');
-    s.key(ui.key(slotAction(i)));
+    ui.onKeys(() => s.key(ui.key(slotAction(i))));
     s.el.dataset.slot = String(i);
     s.el.addEventListener('click', () => intents.useSlot(i));
     // In a fight the other button is for looking around, and a slip must not cost an ability.
@@ -190,7 +190,7 @@ export function createHotbar(ui: Ui, bar: HTMLElement, interrupt: InterruptWatch
     const kind = lies.def?.kind ?? 'junk', left = lies.def ? eating.wait(kind) : 0, on = left > 0;
     s.sweeping(on);
     s.cooling(on);
-    if (on && kind !== 'junk' && kind !== 'horse' && kind !== 'material') s.sweep(1 - Math.min(1, left / GOOD_COOLDOWN[kind].ms));
+    if (on && kind !== 'junk' && kind !== 'horse' && kind !== 'material' && kind !== 'recipe') s.sweep(1 - Math.min(1, left / GOOD_COOLDOWN[kind].ms));
     s.count(on ? cooldownText(left) : '');
     s.poor(kind === 'food' && state.self!.combat);
   };

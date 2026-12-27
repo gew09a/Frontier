@@ -27,12 +27,12 @@ def cut_off(roads, w):
         within = (i[0] >= 0) & (i[1] >= 0) & (i[0] < w.shape[1]) & (i[1] < w.shape[0])
         deep = np.full(len(r['x']), -1e3)
         deep[within] = w.inside[i[1][within], i[0][within]]
-        stay = deep < -8
+        stay = deep <= (0 if w.strict else -8.001)
         if stay.all():
             out.append(r)
             continue
         for run in np.split(np.arange(len(stay)), np.flatnonzero(np.diff(stay.astype(int))) + 1):
-            if not stay[run[0]] or len(run) < 4:
+            if not stay[run[0]] or len(run) < (2 if w.strict else 4):
                 continue
             out.append({k: (v[run] if isinstance(v, np.ndarray) else v) for k, v in r.items()})
             for e in (run[0], run[-1]):
@@ -71,6 +71,9 @@ def stand(sc, sites, h, coast, wet, say):
     # Only where one gets to on foot: not on a scrap of level ground in the rock. Large pieces hang together beyond the border, if not here.
     n, lab, stat, _c = cv2.connectedComponentsWithStats(((np.hypot(gx, gz) < 0.75) & ~wet).astype(np.uint8), connectivity=4)
     foot = np.isin(lab, 1 + np.flatnonzero(stat[1:, cv2.CC_STAT_AREA] > 1600))
+    if sc.get('one'):
+        # Only the piece that everything else hangs on, however large another may be.
+        foot = lab == 1 + int(np.argmax(stat[1:, cv2.CC_STAT_AREA]))
     ok0 = (steep < 0.10) & (w.inside > 40) & ~wet & foot
     there = lambda x, z: foot[max(0, int((z - w.z0) / 5) - 2):int((z - w.z0) / 5) + 4, max(0, int((x - w.x0) / 5) - 2):int((x - w.x0) / 5) + 4].any()
     room = cv2.distanceTransform(ok0.astype(np.uint8), cv2.DIST_L2, 5) * 5
@@ -131,18 +134,26 @@ def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say, seed=780, 
     lake[w.win] = lakeside
     extra[(a10 < 0) | (ten(coast) < 14) | (ten(lake) < bank)] = 1e7
     extra[in10 < -14] = 1e7
+    abroad = in10 < (-12 if w.strict else -1e4)
     at = {s['id']: s for s in sites if s['kind'] in ('town', 'village')}
-    links = [(a, b, c) for a, b, c in P.LINKS if a in at and b in at]
+    # A country may lie in two pieces with a neighbour between them: nobody looks for a way where there is none.
+    _n, piece = cv2.connectedComponents((extra < 1e6).astype(np.uint8), connectivity=4)
+    of = lambda q: piece[int(round((q['z'] + HALF) / 10)), int(round((q['x'] + HALF) / 10))]
+    links = [(a, b, c) for a, b, c in P.LINKS if a in at and b in at and (of(at[a]) == of(at[b]) or 0 in (of(at[a]), of(at[b])))]
     for i, g in enumerate(gates):
         id = f'gate{i}'
         at[id] = dict(x=g['x'], z=g['z'])
         q = int(round((g['z'] + HALF) / 10)), int(round((g['x'] + HALF) / 10))
         extra[max(0, q[0] - 3):q[0] + 4, max(0, q[1] - 3):q[1] + 4] = np.minimum(extra[max(0, q[0] - 3):q[0] + 4, max(0, q[1] - 3):q[1] + 4], 2)
-        near = min((k for k in at if not k.startswith('gate')), key=lambda k: np.hypot(at[k]['x'] - g['x'], at[k]['z'] - g['z']))
+        extra[abroad] = 1e7
+        extra[q] = 2
+        _n, piece = cv2.connectedComponents((extra < 1e6).astype(np.uint8), connectivity=4)
+        homes = [k for k in at if not k.startswith('gate')]
+        near = min([k for k in homes if of(at[k]) in (0, of(g))] or homes, key=lambda k: np.hypot(at[k]['x'] - g['x'], at[k]['z'] - g['z']))
         links.append((id, near, 0))
     paths = W.lay(h10, extra, at, links)
     still = np.full(h.shape, 1e3, np.float32)
-    lines, bridges = W.draw(paths, h, rivers, d, half, level, still, still * 0, steepest=STEEP)
+    lines, bridges = W.draw(paths, h, rivers, d, half, level, still, still * 0, steepest=STEEP, wide=w.strict)
     for l, p in zip(lines, paths):
         for e, name in ((0, p['ends'][0]), (-1, p['ends'][1])):
             if name and name.startswith('gate'):
@@ -188,7 +199,7 @@ def waystones(sites, lines, w):
     """They keep their names and go to the nearest road there is now."""
     for s in sites:
         i = int(round((s['z'] - w.z0) / 5)), int(round((s['x'] - w.x0) / 5))
-        if s['kind'] != 'waystone' or not (0 <= i[0] < w.shape[0] and 0 <= i[1] < w.shape[1]) or w.inside[i] < -8:
+        if s['kind'] != 'waystone' or not (0 <= i[0] < w.shape[0] and 0 <= i[1] < w.shape[1]) or w.inside[i] < (0 if w.strict else -8):
             continue
         best = min(((float(np.min(np.hypot(l['x'][2:-2] - s['x'], l['z'][2:-2] - s['z']))), k) for k, l in enumerate(lines) if len(l['x']) > 6), default=None)
         if best is None:

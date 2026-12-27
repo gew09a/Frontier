@@ -1,4 +1,4 @@
-import { ACTIONS, type ActionId, type Bindings } from './bindings.ts';
+import { ALL_ACTIONS, isHud, type BoundId, type Bindings } from './bindings.ts';
 import { belongsToControl, type FocusTarget } from './focus.ts';
 
 /** A press that moves less than this is a click, not a drag. */
@@ -7,11 +7,22 @@ const DRAG_PX = 4;
 const LOOK_HOLD_MS = 140;
 /** Chrome reports the occasional huge delta when the lock engages; nobody moves a mouse that far in one event. */
 const MAX_DELTA_PX = 400;
+/** The wheel has no "let go": a notch counts as held for so long. */
+const NOTCH_MS = 160;
+/** A wheel that has rested this long begins a new notch with its first movement, however small. */
+const WHEEL_REST_MS = 200;
+/** What `MouseEvent.button` is called in the bindings. Left and right steer, and cannot be bound. */
+const MOUSE_CODES: Readonly<Record<number, string>> = { 1: 'Mouse3', 3: 'Mouse4', 4: 'Mouse5' };
+
+/** Notches of a wheel event, down is positive. Lines, pages and trackpad pixels all arrive here; with Shift some browsers roll sideways. */
+export function notches(e: Pick<WheelEvent, 'deltaX' | 'deltaY' | 'deltaMode'>): number {
+  return (e.deltaY || e.deltaX) / (e.deltaMode === 0 ? 100 : e.deltaMode === 1 ? 3 : 1);
+}
 
 export interface PointerInfo { x: number; y: number }
 
 export interface InputHandlers {
-  onAction(action: ActionId): void;
+  onAction(action: BoundId): void;
   /** Button released without dragging. */
   onClick(button: 'left' | 'right', at: PointerInfo): void;
   onLook(dx: number, dy: number): void;
@@ -45,9 +56,9 @@ const focusOf = (t: EventTarget | null): FocusTarget | null => (t instanceof HTM
 
 export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandlers): Input {
   /** Physical key → the action it started, so releasing Shift first still releases the right action. */
-  const held = new Map<string, ActionId>();
+  const held = new Map<string, BoundId>();
   /** Actions tapped since the last simulated step: a tap shorter than a frame must still move. */
-  const taps = new Set<ActionId>();
+  const taps = new Set<BoundId>();
   let left = false, right = false;
   let leftDrag = false, rightDrag = false;
   let travel = 0;
@@ -55,14 +66,17 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
   let downAt: PointerInfo = { x: 0, y: 0 };
   let last: PointerInfo = { x: 0, y: 0 };
   let pointer: PointerInfo | null = null;
-  let bothUsed = false, shift = false;
+  let bothUsed = false, shift = false, ctrl = false;
+  /** Parts of a notch that have not become one yet, and when the wheel last moved. */
+  let rolled = 0, rolledAt = -Infinity;
+  const letGo = new Map<string, number>();
 
-  const active = (a: ActionId): boolean => {
+  const active = (a: BoundId): boolean => {
     if (taps.has(a)) return true;
     for (const v of held.values()) if (v === a) return true;
     return false;
   };
-  const axis = (pos: ActionId, neg: ActionId) => (active(pos) ? 1 : 0) - (active(neg) ? 1 : 0);
+  const axis = (pos: BoundId, neg: BoundId) => (active(pos) ? 1 : 0) - (active(neg) ? 1 : 0);
   const locked = () => document.pointerLockElement === view;
 
   const lock = () => {
@@ -73,29 +87,48 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
   const unlock = () => { if (locked()) document.exitPointerLock(); };
 
   const releaseAll = () => {
-    shift = false;
+    shift = ctrl = false;
     held.clear(); taps.clear();
     left = right = leftDrag = rightDrag = bothUsed = false;
     unlock();
     view.classList.remove('dragging');
   };
 
+  const start = (code: string, action: BoundId) => {
+    held.set(code, action);
+    if (ALL_ACTIONS[action].hold) taps.add(action); else h.onAction(action);
+  };
+
   const onKeyDown = (e: KeyboardEvent) => {
     shift = e.shiftKey;
+    ctrl = e.ctrlKey;
     if (e.isComposing || belongsToControl(focusOf(e.target), e.code)) return;
     const action = bindings.lookup(e.code, e.shiftKey, e.ctrlKey, e.altKey || e.metaKey);
-    if (!action) return;
+    // The HUD listens for its own (ui/keys.ts), and what it did not want means nothing here.
+    if (!action || isHud(action)) return;
     // Tab, Space, F1, F3 and the arrows all mean something to the browser.
     e.preventDefault();
-    if (e.repeat) return;
-    held.set(e.code, action);
-    if (ACTIONS[action].hold) taps.add(action); else h.onAction(action);
+    // Held down, the camera goes on; everything else happens once.
+    if (e.repeat) { if (action === 'zoomIn' || action === 'zoomOut') h.onAction(action); return; }
+    start(e.code, action);
   };
-  const onKeyUp = (e: KeyboardEvent) => { shift = e.shiftKey; held.delete(e.code); };
+  const onKeyUp = (e: KeyboardEvent) => { shift = e.shiftKey; ctrl = e.ctrlKey; held.delete(e.code); };
+  /**
+   * Ctrl+W closes the tab and no page can keep a browser from it. Whoever has a bar on Ctrl holds it with W under the same
+   * hand, so with Ctrl down the browser has to ask first. At any other time, leaving is nobody's business but the player's.
+   */
+  const onBeforeUnload = (e: BeforeUnloadEvent) => { if (ctrl && bindings.usesCtrl) e.preventDefault(); };
 
   // Mouse events, not pointer events: with one button already down, pressing the second only
   // produces a pointermove, and "both buttons = run" depends on seeing that press.
   const onMouseDown = (e: MouseEvent) => {
+    const code = MOUSE_CODES[e.button];
+    if (code) {
+      const action = bindings.lookup(code, e.shiftKey, e.ctrlKey, e.altKey || e.metaKey);
+      // Unbound they stay the browser's.
+      if (action) { e.preventDefault(); start(code, action); }
+      return;
+    }
     if (e.button !== 0 && e.button !== 2) return;
     const focused = document.activeElement;
     if (focused instanceof HTMLElement && focused !== document.body) focused.blur();
@@ -122,6 +155,9 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
   };
 
   const onMouseUp = (e: MouseEvent) => {
+    const code = MOUSE_CODES[e.button];
+    // The browser goes back or forward a page when these are let go.
+    if (code && held.delete(code)) e.preventDefault();
     if (e.button === 0 && left) {
       left = false;
       if (!leftDrag && !bothUsed && travel < DRAG_PX) h.onClick('left', downAt);
@@ -138,9 +174,22 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
 
   const onWheel = (e: WheelEvent) => {
     e.preventDefault();
-    // Lines, pages and trackpad pixels all arrive here; normalise to notches.
-    const unit = e.deltaMode === 0 ? 100 : e.deltaMode === 1 ? 3 : 1;
-    h.onZoom(Math.max(-3, Math.min(3, e.deltaY / unit)));
+    const n = notches(e);
+    if (n === 0) return;
+    const code = n < 0 ? 'WheelUp' : 'WheelDown', action = bindings.lookup(code, e.shiftKey, e.ctrlKey, e.altKey || e.metaKey);
+    // The camera follows a finger on a trackpad smoothly; anything else happens once a notch.
+    if (action === 'zoomIn' || action === 'zoomOut') { h.onZoom(Math.min(3, Math.abs(n)) * (action === 'zoomIn' ? -1 : 1)); return; }
+    if (!action) return;
+    const now = performance.now(), rested = now - rolledAt > WHEEL_REST_MS || Math.sign(n) !== Math.sign(rolled || n);
+    rolledAt = now;
+    rolled = rested ? n : rolled + n;
+    // Half a notch will do: how much a wheel reports for one is up to the machine.
+    if (!rested && Math.abs(rolled) < 0.5) return;
+    // The sign stays, so that turning back is noticed.
+    rolled = Math.sign(n) * 1e-6;
+    clearTimeout(letGo.get(code));
+    letGo.set(code, window.setTimeout(() => held.delete(code), NOTCH_MS));
+    start(code, action);
   };
   const onLeave = () => { pointer = null; };
   const onContext = (e: Event) => e.preventDefault();
@@ -150,6 +199,7 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', releaseAll);
+  window.addEventListener('beforeunload', onBeforeUnload);
   window.addEventListener('focusin', onFocusIn);
   document.addEventListener('visibilitychange', onVisibility);
   window.addEventListener('contextmenu', onContext);
@@ -177,6 +227,7 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', releaseAll);
+      window.removeEventListener('beforeunload', onBeforeUnload);
       window.removeEventListener('focusin', onFocusIn);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('contextmenu', onContext);

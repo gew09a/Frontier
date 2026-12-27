@@ -182,7 +182,7 @@ describe('what enemies drop', () => {
       expect(got.filter((i) => i.unique).length, id).toBe(new Set(got.flatMap((i) => (i.unique ? [i.unique] : []))).size);
     }
     // And nothing made by hand is out of reach: somebody has every table with names in it, or it waits for a dungeon.
-    const used = new Set(Object.values(ENEMIES).map((e) => e.loot)), later = /^(sunscar|gloam|palewaste|cinder|wyrm)_/;
+    const used = new Set(Object.values(ENEMIES).map((e) => e.loot)), later = /^(sunscar|gloam|palewaste|cinder|wyrm)_boss$/;
     for (const [id, t] of Object.entries(LOOT_TABLES)) if (t.some((r) => r.named)) expect(used.has(id) || later.test(id), id).toBe(true);
     const reachable = new Set([...Object.values(LOOT_TABLES).flatMap((t) => t.flatMap((r) => r.named ?? [])), ...Object.values(TALES).flatMap((t) => Object.values(t.rewards.named ?? {})), ...Object.values(DUNGEONS).flatMap((d) => Object.values(d.loot).flatMap((l) => l.named ?? []))]);
     for (const id of UNIQUE_IDS) expect(reachable.has(id), id).toBe(true);

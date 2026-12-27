@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BLADES, createAdaptive, MIN_SCALE } from '../src/render/adaptive.ts';
+import { BLADES, createAdaptive, MIN_SCALE, readSettled } from '../src/render/adaptive.ts';
 import { bladeShare, bladeUniforms, broader, growBlades, setBlades, wantBlades } from '../src/render/env/blades.ts';
 
 /** A machine: a fixed cost per picture, one that grows with the pixels, one for shadows, and one for all of the grass. */
@@ -45,6 +45,37 @@ describe('finding a resolution', () => {
     const a = createAdaptive();
     play(a, { fixed: 32, pixels: 0.5, shadows: 1 }, 40);
     expect([a.scale, a.shadows]).toEqual([1, true]);
+  });
+
+  describe('a weak machine that comes back', () => {
+    /** As a school Chromebook may be: neither the shadows nor the full picture can be had. */
+    const WEAK = { fixed: 22, pixels: 60, shadows: 25, finish: 25, grass: 8 };
+    const all = (a: ReturnType<typeof createAdaptive>): unknown[] => [a.scale, a.blades, a.shadows, a.finish, a.slow];
+    it('begins where it ended up, and has nothing to change', () => {
+      const a = createAdaptive(); expect(a.settled).toBeNull(); play(a, WEAK, 120);
+      expect(a.settled).not.toBeNull(); expect(a.shadows).toBe(false);
+      const b = createAdaptive(false, { settled: readSettled(JSON.parse(JSON.stringify(a.settled))) }); expect(all(b)).toEqual(all(a));
+      let changes = 0; for (let i = 0; i < 1500; i++) if (b.frame(1000 / 25)) changes++;
+      expect(changes).toBe(0);
+    });
+    it('is not what a strong one is taken for: it begins with everything, as it did the last time', () => {
+      const best = { scale: 1, blades: 1, shadows: true, finish: true, slow: false };
+      expect(createAdaptive(false, { rich: true, settled: best }).rich).toBe(true);
+      expect(createAdaptive(false, { rich: true, settled: { ...best, shadows: false } }).rich).toBe(false);
+      expect(createAdaptive(false, { rich: false, settled: best }).rich).toBe(false);
+    });
+    it('gets everything back if it was only a bad day', () => {
+      const a = createAdaptive(false, { settled: { scale: MIN_SCALE, blades: BLADES.at(-1)!, shadows: false, finish: false, slow: true } });
+      play(a, { fixed: 4, pixels: 6, shadows: 2 }, 260); expect(all(a)).toEqual([1, 1, true, true, false]);
+    });
+    it('says nothing while it is still being found out, and nothing for a program that paints', () => {
+      const a = createAdaptive(); play(a, WEAK, 8); expect(a.settled).toBeNull();
+      const b = createAdaptive(true); play(b, WEAK, 120); expect(b.settled).toBeNull();
+    });
+    it('does not believe everything that stands in the memory of a browser', () => {
+      for (const v of [null, undefined, 3, 'x', {}, { scale: 0.1, blades: 1 }, { scale: 4, blades: 1 }, { scale: NaN, blades: 1 }, { scale: 0.7, blades: 0.4 }]) expect(readSettled(v)).toBeNull();
+      expect(readSettled({ scale: 0.7, blades: 1 })).toEqual({ scale: 0.7, blades: 1, shadows: true, finish: true, slow: false });
+    });
   });
 
   /** What the owner's log said on Christmas Day: 60 pictures a second, 5.5 ms of the card, a second and more of standing still on every arrival. */

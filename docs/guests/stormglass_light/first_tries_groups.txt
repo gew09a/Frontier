@@ -1,0 +1,15 @@
+boss:gale_cut     wmmrr P fell  60% of 10 won in 149 s | h_between_them 51, e_cut_across 28, auto 15, e_run_along 6
+boss:gale_cut     wmr   P fell  50% of 10 won in 112 s | h_between_them 43, e_cut_across 34, auto 17, e_run_along 5
+boss:gale_cut     wr    P fell  20% of 10 won in 62 s | e_cut_across 29, h_between_them 27, auto 27, e_run_along 17
+boss:hollis       wmmrr P fell 100% of 10 won in - s | h_great_beam 34, e_boat_hook 33, e_uncorked 14, e_go_down 9, auto 9
+boss:hollis       wmr   P fell  70% of 10 won in 175 s | h_great_beam 36, e_boat_hook 25, e_uncorked 18, e_go_down 12, auto 10
+boss:hollis       wr    P fell  60% of 10 won in 62 s | e_boat_hook 38, h_great_beam 26, e_go_down 14, auto 13, e_uncorked 9
+boss:little_nan   wmmrr P fell  60% of 10 won in 122 s | e_nan_skirts 34, h_hats 28, e_nan_pounce 17, auto 16, e_gale_hat 5
+boss:little_nan   wmr   P fell  30% of 10 won in 98 s | e_nan_skirts 31, e_nan_pounce 27, h_hats 26, auto 12, e_gale_hat 3
+boss:little_nan   wr    P fell  50% of 10 won in 56 s | e_nan_skirts 35, auto 22, h_hats 20, e_nan_pounce 14, e_gale_hat 9
+boss:long_wednesdaywmmrr P fell  10% of 10 won in 95 s | e_drizzle 56, h_fog_bank 18, e_wet_sleeve 17, auto 9
+boss:long_wednesdaywmr   P fell  10% of 10 won in 94 s | e_drizzle 53, e_wet_sleeve 19, h_fog_bank 17, auto 10
+boss:long_wednesdaywr    P fell  10% of 10 won in 44 s | e_drizzle 40, e_wet_sleeve 34, auto 20, h_fog_bank 6
+boss:rowan_night  wmmrr P fell  10% of 10 won in 105 s | e_south_west 37, e_over_the_bar 31, auto 19, h_gust 12
+boss:rowan_night  wmr   P fell   0% of 10 won in 110 s | e_over_the_bar 40, e_south_west 31, auto 18, h_gust 10, e_rowan_bolt 1
+boss:rowan_night  wr    P fell  10% of 10 won in 57 s | e_over_the_bar 42, e_south_west 31, auto 21, h_gust 6

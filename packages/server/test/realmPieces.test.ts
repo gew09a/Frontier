@@ -7,6 +7,7 @@ import { teleportPlayer } from '../src/sim/teleport.ts';
 import { castOf, extrasOf, runningPieces, startPiece, tryPiece, type Run } from '../src/world/vale/pieces.ts';
 import { installRealLand } from '../src/world/land.ts';
 import { REALM_PIECES } from '../src/world/realm/pieces/index.ts';
+import { RIVERSIDE } from '../src/world/realm/pieces/riverside.ts';
 import { ROADSIDE } from '../src/world/realm/pieces/roadside.ts';
 import { FENSIDE } from '../src/world/realm/pieces/fenside.ts';
 import { WOODSIDE } from '../src/world/realm/pieces/woodside.ts';
@@ -192,6 +193,9 @@ describe('since tuesday', () => {
 const HOLLOWDOWN_SAYS: Record<string, readonly [stays: string, goes: string]> = {
   'piece:ewe': ['Now I\'m going to run. Don\'t let on.', 'It\'s all right! She doesn\'t like him either!'], 'piece:tape': ['I\'ll have it back now. I said I\'d stand there.', 'No, no! It\'s only that my nose itches!'],
   'piece:men': ['They gave me this, for whoever\'s in charge. I should think that\'s you.', 'I\'ll put that the road was busy!'], 'piece:pew': ['HMMMMMMM.', 'Hm!'], 'piece:twenty': ['There\'s a day\'s pay in it. We\'re robbers, not cheats.', 'Nineteen and a BUSH, then!'],
+  'piece:seven': ['Ten! I\'ve had TEN of them, all this time!', 'Sethera! No! I\'m awake! I was only resting them!'], 'piece:pairs': ['I\'ll put him with the brown one. It\'s nearly the same.', 'It\'s all right! You\'d have noticed, if it was yours!'],
+  'piece:shift': ['They told me that it was a pig.', 'I\'ll go back down, then! It was only to look!'], 'piece:flour': ['If you do get them turning, would you do it quietly? I should like to be found at it.', 'It\'s sand! If anybody asks you, it\'s sand!'], 'piece:third': ['What do people do, of an evening?', 'I\'ll go on standing here, then! It\'s only habit!'],
+  'piece:ticket': ['Well, I never. And nobody thought to say. What do I do with the ticket?', 'I\'ll keep you a seat!'], 'piece:verse': ['Would you stand behind me a moment? Then it\'ll look as though there were two of us.', 'Tell them I\'m coming! Tell them I\'ve got the candle!'],
 };
 const ELDERWOOD_SAYS: Record<string, readonly [stays: string, goes: string]> = {
   'piece:letter': ['There was this in it. It\'d only go back.', 'I\'ll put that you\'ve moved!'], 'piece:linen': ['Put this on it, then. So that it doesn\'t smell of anything.', 'They\'ll find you! They\'re very good like that!'],
@@ -213,7 +217,7 @@ const SALLOWFEN_SAYS: Record<string, readonly [stays: string, goes: string]> = {
 /** What one has to have heard of already for some of them. */
 const HEARD = ['by_your_leave', 'fallen_twice', 'black_and_poor', 'to_rootholm', 'one_legged', 'bridge_graft', 'notice'].map((x) => `tale:elderwood:${x}` as TaleId);
 
-describe.each([['Hollowdown', 'hollowdown', ROADSIDE, HOLLOWDOWN_SAYS, 11, []], ['the Elderwood', 'elderwood', WOODSIDE, ELDERWOOD_SAYS, 16, HEARD], ['the Sallowfen', 'sallowfen', FENSIDE, SALLOWFEN_SAYS, 14, []]] as const)('those one meets on the ways of %s', (_name, region, SIDE, LAST, meantAt, heard) => {
+describe.each([['Hollowdown', 'hollowdown', [...ROADSIDE, ...RIVERSIDE], HOLLOWDOWN_SAYS, 11, []], ['the Elderwood', 'elderwood', WOODSIDE, ELDERWOOD_SAYS, 16, HEARD], ['the Sallowfen', 'sallowfen', FENSIDE, SALLOWFEN_SAYS, 14, []]] as const)('those one meets on the ways of %s', (_name, region, SIDE, LAST, meantAt, heard) => {
   function out(id: string, level: number = meantAt): { a: Arena; s: SimPlayer; at: { x: number; z: number }; said: () => string[]; end: () => Scene | undefined; run: () => Run | undefined } {
     const piece = SIDE.find((m) => m.id === id)!, a = createArena(CONTINENT, 5, { start: 'continent' }), s = a.join('warrior'), lines: string[] = [];
     s.p.god = true; s.p.level = level; s.p.tales = { active: [], done: [...heard] }; teleportPlayer(a.zone, s.p, piece.at.x, piece.at.z);

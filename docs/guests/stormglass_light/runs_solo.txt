@@ -1,0 +1,153 @@
+
+warrior level 21 seed 1: finished after 13.0 min, 6 deaths (5 s to work out)
+  pack:doormat          6 s  low  97 %
+  pack:washing_day     32 s  low  48 %
+  pack:open_window      0 s  low  48 %
+  pack:top_shelf       32 s  low  41 %
+  boss:little_nan     136 s  low   5 %  2 deaths  3 tries
+  pack:two_pints       40 s  low  10 %
+  pack:half_a_pint     30 s  low  47 %
+  boss:long_wednesday  110 s  low   0 %  1 deaths  2 tries
+  pack:at_table        38 s  low  40 %
+  pack:one_dozen       60 s  low  38 %  1 deaths  2 tries
+  pack:to_be_called_for    0 s  low  91 %
+  pack:five_seconds    24 s  low  74 %
+  pack:spare_lenses    23 s  low  62 %
+  boss:hollis         110 s  low  12 %  1 deaths  2 tries
+  boss:rowan_night    138 s  low  11 %  1 deaths  2 tries
+
+warrior level 21 seed 2: finished after 18.0 min, 17 deaths (6 s to work out)
+  pack:doormat          7 s  low  96 %
+  pack:washing_day     28 s  low   2 %
+  pack:open_window      0 s  low   2 %
+  pack:top_shelf       39 s  low   2 %
+  boss:little_nan     164 s  low   0 %  3 deaths  4 tries
+  pack:two_pints       21 s  low  66 %
+  pack:half_a_pint     21 s  low  49 %
+  boss:long_wednesday   66 s  low  43 %
+  pack:at_table        35 s  low   7 %
+  pack:one_dozen       68 s  low   8 %  1 deaths  2 tries
+  pack:to_be_called_for    0 s  low  52 %
+  pack:five_seconds    33 s  low  33 %
+  pack:spare_lenses    73 s  low  15 %  2 deaths  3 tries
+  boss:hollis         191 s  low   8 %  3 deaths  4 tries
+  boss:rowan_night    335 s  low   0 %  8 deaths  9 tries
+
+warrior level 21 seed 3: finished after 8.5 min, 3 deaths (1 s to work out)
+  pack:doormat          7 s  low  96 %
+  pack:washing_day     31 s  low  13 %
+  pack:open_window      0 s  low  48 %
+  pack:top_shelf       31 s  low  48 %
+  boss:little_nan      45 s  low  10 %
+  pack:two_pints       64 s  low  10 %  1 deaths  2 tries
+  pack:half_a_pint      0 s  low  54 %
+  boss:long_wednesday   65 s  low  42 %
+  pack:at_table        27 s  low  34 %  1 deaths  2 tries
+  pack:one_dozen       48 s  low  26 %  1 deaths  2 tries
+  pack:to_be_called_for    0 s  low  83 %
+  pack:five_seconds    21 s  low  68 %
+  pack:spare_lenses    35 s  low  68 %
+  boss:hollis          63 s  low  30 %
+  boss:rowan_night     76 s  low  16 %
+
+mage level 21 seed 1: finished after 12.8 min, 5 deaths (2 s to work out)
+  pack:doormat         14 s  low  87 %
+  pack:washing_day     28 s  low  81 %
+  pack:open_window     24 s  low  63 %
+  pack:top_shelf       31 s  low  63 %
+  boss:little_nan     131 s  low   1 %  3 deaths  4 tries
+  pack:two_pints       40 s  low  45 %
+  pack:half_a_pint     16 s  low  35 %
+  boss:long_wednesday   61 s  low  15 %
+  pack:at_table        39 s  low  15 %
+  pack:one_dozen       29 s  low  85 %
+  pack:to_be_called_for   34 s  low  85 %
+  pack:five_seconds    26 s  low  84 %
+  pack:spare_lenses    49 s  low  84 %
+  boss:hollis         117 s  low  14 %  1 deaths  2 tries
+  boss:rowan_night    133 s  low  42 %  1 deaths  2 tries
+
+mage level 21 seed 2: finished after 13.1 min, 6 deaths (2 s to work out)
+  pack:doormat          8 s  low  94 %
+  pack:washing_day     34 s  low  86 %
+  pack:open_window     19 s  low  98 %
+  pack:top_shelf       48 s  low  46 %
+  boss:little_nan     157 s  low   1 %  2 deaths  3 tries
+  pack:two_pints       31 s  low  71 %
+  pack:half_a_pint     21 s  low  67 %
+  boss:long_wednesday  128 s  low  11 %  2 deaths  3 tries
+  pack:at_table        34 s  low  46 %
+  pack:one_dozen       32 s  low  61 %
+  pack:to_be_called_for   48 s  low  27 %  2 deaths  3 tries
+  pack:five_seconds    34 s  low  27 %
+  pack:spare_lenses    33 s  low  40 %
+  boss:hollis          70 s  low  12 %
+  boss:rowan_night     91 s  low  10 %
+
+mage level 21 seed 3: finished after 16.2 min, 7 deaths (3 s to work out)
+  pack:doormat         13 s  low  47 %
+  pack:washing_day     44 s  low  47 %
+  pack:open_window     17 s  low  91 %
+  pack:top_shelf       38 s  low  95 %
+  boss:little_nan      61 s  low  33 %
+  pack:two_pints       33 s  low   1 %
+  pack:half_a_pint     31 s  low   1 %
+  boss:long_wednesday  130 s  low  11 %  2 deaths  3 tries
+  pack:at_table        37 s  low  36 %
+  pack:one_dozen       36 s  low  36 %
+  pack:to_be_called_for   30 s  low  10 %
+  pack:five_seconds    36 s  low  10 %
+  pack:spare_lenses    31 s  low  41 %
+  boss:hollis         145 s  low   8 %  1 deaths  2 tries
+  boss:rowan_night    287 s  low  13 %  4 deaths  5 tries
+
+ranger level 21 seed 1: finished after 13.0 min, 7 deaths (3 s to work out)
+  pack:doormat         10 s  low  93 %
+  pack:washing_day     34 s  low  82 %
+  pack:open_window     14 s  low  68 %
+  pack:top_shelf       72 s  low  49 %  1 deaths  2 tries
+  boss:little_nan      73 s  low   7 %  1 deaths  2 tries
+  pack:two_pints       40 s  low  44 %
+  pack:half_a_pint     18 s  low  68 %
+  boss:long_wednesday  134 s  low   8 %  2 deaths  3 tries
+  pack:at_table        39 s  low  41 %
+  pack:one_dozen       47 s  low   1 %  1 deaths  2 tries
+  pack:to_be_called_for   38 s  low  28 %
+  pack:five_seconds    29 s  low  35 %
+  pack:spare_lenses    50 s  low  35 %  1 deaths  2 tries
+  boss:hollis          79 s  low  16 %
+  boss:rowan_night     99 s  low  16 %  1 deaths  2 tries
+
+ranger level 21 seed 2: finished after 22.2 min, 18 deaths (6 s to work out)
+  pack:doormat         10 s  low  57 %
+  pack:washing_day     49 s  low  52 %
+  pack:open_window     14 s  low  99 %
+  pack:top_shelf       42 s  low  47 %
+  boss:little_nan     150 s  low   1 %  2 deaths  3 tries
+  pack:two_pints       37 s  low  52 %
+  pack:half_a_pint     32 s  low  32 %
+  boss:long_wednesday  239 s  low   1 %  5 deaths  6 tries
+  pack:at_table        44 s  low   9 %
+  pack:one_dozen       52 s  low   9 %  1 deaths  2 tries
+  pack:to_be_called_for   31 s  low  85 %
+  pack:five_seconds    20 s  low  19 %
+  pack:spare_lenses    44 s  low  19 %
+  boss:hollis         290 s  low   1 %  5 deaths  6 tries
+  boss:rowan_night    280 s  low   1 %  5 deaths  6 tries
+
+ranger level 21 seed 3: finished after 21.1 min, 18 deaths (6 s to work out)
+  pack:doormat          9 s  low  56 %
+  pack:washing_day     40 s  low  45 %
+  pack:open_window     27 s  low  28 %
+  pack:top_shelf       50 s  low  44 %
+  boss:little_nan     109 s  low   5 %  1 deaths  2 tries
+  pack:two_pints       40 s  low  26 %
+  pack:half_a_pint     19 s  low  16 %
+  boss:long_wednesday  136 s  low   1 %  2 deaths  3 tries
+  pack:at_table        40 s  low  24 %
+  pack:one_dozen       37 s  low  34 %
+  pack:to_be_called_for   36 s  low  34 %
+  pack:five_seconds    33 s  low  34 %
+  pack:spare_lenses    38 s  low  28 %  1 deaths  2 tries
+  boss:hollis         188 s  low   2 %  2 deaths  3 tries
+  boss:rowan_night    464 s  low   1 %  12 deaths  13 tries

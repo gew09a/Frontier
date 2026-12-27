@@ -115,7 +115,7 @@ export function createTargetFrame(ui: Ui, interrupt: InterruptWatch, framed: () 
       hpPct(f > 0 ? Math.max(1, Math.round(f * 100)) : 0);
       cast.update(t.state === 'dead' ? null : t.cast, srv, interrupt.key, interrupt.far);
       casting(cast.visible);
-      footText(cast.visible ? '' : t.state === 'dead' ? (t.lootable ? 'Dead. Press F to loot' : 'Dead')
+      footText(cast.visible ? '' : t.state === 'dead' ? (t.lootable ? `Dead. Press ${ui.key('interact')} to loot` : 'Dead')
         : t.state === 'evade' ? 'Returning home, immune' : t.kind === 'player' ? CLASSES[t.def as ClassId]?.role ?? '' : t.kind === 'npc' ? 'Friendly' : t.state === 'combat' ? '' : 'Not fighting');
       if (t.state === 'dead') { threatShown(false); totShown(false); lastTone = ''; } else updateThreat(t);
       auras.update(t.auras, srv);

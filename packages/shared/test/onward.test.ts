@@ -18,8 +18,8 @@ describe('out in the world', () => {
   it('whoever begins at the beginning is still told everything in its order', () => {
     const b = BOOKS.find((q) => q.id === 'hollowdown')!, first = open(b.tales, none, 8).filter((t) => !t.repeat);
     expect(first.map((t) => t.id)).toEqual(b.tales.filter((t) => t.after.length === 0 && t.minLevel <= 8 && !t.repeat).map((t) => t.id));
-    expect(isNext(TALES['tale:hollowdown:mag']!, none, 10), 'the counterfeit tolls come first').toBe(false); expect(isNext(TALES['tale:hollowdown:mag']!, none, 11), 'unless he is past them').toBe(true);
-    expect(isNext(TALES['tale:hollowdown:mag']!, none, 12), 'and what is past is only for whoever has done the rest').toBe(false);
+    expect(isNext(TALES['tale:hollowdown:mag']!, none, 12), 'the counterfeit tolls come first').toBe(false); expect(isNext(TALES['tale:hollowdown:mag']!, none, 13), 'unless he is past them').toBe(true);
+    expect(isNext(TALES['tale:hollowdown:mag']!, none, 14), 'and what is past is only for whoever has done the rest').toBe(false);
   });
   it('from Briarvale one goes through Hollowdown without ever being sent back below oneself, and never stands there with nothing to do', () => {
     const b = BOOKS.find((q) => q.id === 'hollowdown')!, done = new Set<string>(); let level = 10, xp = 0, n = 0, low = 0;
@@ -56,7 +56,7 @@ describe('out in the world', () => {
   });
   it('having carried a word is no beginning: nobody is held to the first half for it', () => {
     const b = BOOKS.find((q) => q.id === 'hollowdown')!, is = (id: string): boolean => id === 'tale:hollowdown:arrivals', at = (l: number): string[] => open(b.tales, is, l).map((t) => t.id);
-    expect(at(9)).toContain('tale:hollowdown:tollgate'); expect(at(10)).not.toContain('tale:hollowdown:tollgate');
+    expect(at(12)).toContain('tale:hollowdown:tollgate'); expect(at(13)).not.toContain('tale:hollowdown:tollgate');
   });
   it('nobody hears the second half while he is still at the first, nor what comes after a door nobody can open', () => {
     for (const b of BOOKS) for (const t of b.tales) for (const l of [t.level, t.level + 1, t.level + 2, 60]) {

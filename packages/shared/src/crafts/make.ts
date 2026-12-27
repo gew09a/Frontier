@@ -1,19 +1,20 @@
 import type { Goods } from '../data/goods.ts';
 import { ITEM_BASES } from '../items/bases.ts';
-import { itemWorth, levelNeeded } from '../items/budget.ts';
+import { ARMOR_WORTH, PER_POINT, itemPoints, itemWorth, levelNeeded, statPoints } from '../items/budget.ts';
 import { statsOf } from '../items/generate.ts';
 import { MAKES, STYLES, bandOf, familiesOf, lookKey } from '../items/looks.ts';
 import { PROFILES, makerOf, profilesFor, sharesFor, type Profile, type ProfileId, type Shares } from '../items/profiles.ts';
-import type { ItemBase, ItemInstance, Rarity } from '../items/types.ts';
+import type { ItemBase, ItemInstance, ItemStats, Rarity } from '../items/types.ts';
 import type { ClassId } from '../data/types.ts';
 import { MATERIAL_LIST, materialOf } from './materials.ts';
-import { patternOf } from './patterns.ts';
+import { knowsPattern, patternOf } from './patterns.ts';
 import { handIn } from './trades.ts';
 import type { CraftState, Family, MaterialDef, PatternDef } from './types.ts';
 
 /**
  * Making a thing: the same on both sides, to the last point. No dice anywhere: what the window shows is what one gets.
- * A made thing is a rare thing of its level, inside the budget of items/budget.ts, neither better nor worse than one found.
+ * A made thing is a rare thing of its level, inside the budget of items/budget.ts, neither better nor worse than one found. Only a
+ * recipe somebody has found gives a little more (recipes.ts), and that is in its pattern, not in luck.
  */
 export const MADE_RARITY: Rarity = 'rare';
 /** This much of the points goes where the material wants it. */
@@ -35,16 +36,29 @@ function leaning(shares: Shares, to: MaterialDef['lean']): Shares {
   return out;
 }
 function lookOf(b: ItemBase, m: MaterialDef, ilvl: number): string {
+  // Nobody sees a ring on anybody. Its look is only for its picture, and that is in the colours of what it is made of.
+  if (isSmall(b.slot)) return lookKey(b.slot, 'jewel', m.palettes[0]!);
   const band = bandOf(ilvl), style = b.weapon ? STYLES[`${b.weapon}_${MAKES[band]}`]! : familiesOf(b.armor ?? 'cloak')[band]!;
   return lookKey(b.slot, style.id, m.palettes.find((p) => style.palettes.includes(p)) ?? style.palettes[0]!);
+}
+
+const isSmall = (s: ItemBase['slot']): boolean => s === 'finger' || s === 'neck' || s === 'trinket';
+const spent = (s: ItemStats): number => statPoints(s) - (s.armor ?? 0) * ARMOR_WORTH;
+/** Whole numbers swallow a few points in a hundred on a small thing. Where a pattern promises more than the usual, what they have swallowed comes back as health. */
+function statsFor(base: ItemBase, ilvl: number, shares: Shares, quality: number): ItemStats {
+  const usual = statsOf(base, ilvl, MADE_RARITY, shares);
+  if (quality <= 1) return usual;
+  const stats = statsOf(base, ilvl, MADE_RARITY, shares, quality), due = spent(usual) + itemPoints(base.slot, ilvl, MADE_RARITY) * (quality - 1);
+  const hp = Math.max(spent(stats) > spent(usual) ? 0 : 1, Math.floor((due - spent(stats)) * PER_POINT.hp));
+  return hp > 0 ? { ...stats, hp: (stats.hp ?? 0) + hp } : stats;
 }
 
 /** The thing itself. `hand`: of whoever makes it. The `uid` is only a name until somebody has really made it. */
 export function madeItem(p: PatternDef, m: MaterialDef, cut: ProfileId, hand: number, by: string, uid = 'made'): ItemInstance {
   const base = ITEM_BASES[p.base]!, profile = PROFILES[cut], ilvl = levelOf(m, hand);
   return {
-    uid, base: p.base, name: `${m.word} ${base.name} ${profile.suffix}`, slot: base.slot, rarity: MADE_RARITY, ilvl, req: levelNeeded(ilvl, MADE_RARITY),
-    stats: statsOf(base, ilvl, MADE_RARITY, leaning(sharesFor(profile, makerOf(base)), m.lean)), look: lookOf(base, m, ilvl), bind: 'equip', made: { by, of: m.id, cut },
+    uid, base: p.base, name: `${m.word} ${p.name ?? base.name} ${profile.suffix}`, slot: base.slot, rarity: MADE_RARITY, ilvl, req: levelNeeded(ilvl, MADE_RARITY),
+    stats: statsFor(base, ilvl, leaning(sharesFor(profile, makerOf(base)), m.lean), p.quality ?? 1), look: lookOf(base, m, ilvl), bind: 'equip', made: { by, of: m.id, cut },
   };
 }
 
@@ -70,12 +84,13 @@ export const stuffOf = (bill: readonly Line[]): Record<string, number> => { cons
 /** What would do for the line, for telling somebody who has none. */
 export const lineName = (l: Line, m: MaterialDef, i: number): string => (i === 0 ? m.name : sidesOf(l.family, m)[0]?.name ?? l.family);
 
-export type CraftFail = 'unknown' | 'trade' | 'hand' | 'cut' | 'short' | 'coins' | 'full';
+export type CraftFail = 'unknown' | 'trade' | 'recipe' | 'hand' | 'cut' | 'short' | 'coins' | 'full';
 /** Why this cannot be made now, or null. The server asks this very question again. */
 export function craftProblem(o: { pattern: string; of: string; cut: string; crafts: CraftState; goods: Goods; coins: number; room: number }): CraftFail | null {
   const p = patternOf(o.pattern), m = materialOf(o.of);
   if (!p || !m || p.bill[0]![0] !== m.family) return 'unknown';
   if (!o.crafts.now.includes(p.trade)) return 'trade';
+  if (!knowsPattern(p, o.goods)) return 'recipe';
   const hand = handIn(o.crafts, p.trade);
   if (hand < m.needs) return 'hand';
   if (!cutsFor(p).some((c) => c.id === o.cut)) return 'cut';

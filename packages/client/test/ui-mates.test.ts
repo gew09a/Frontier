@@ -24,8 +24,9 @@ describe('people of my party on the maps', () => {
   it('can be told apart when all of them stand in one spot, and names never lie on one another', () => {
     const me = { x: 100, y: 100 }, four = spreadMates(Array.from({ length: 4 }, () => ({ x: 100, y: 100 })), me);
     for (const [i, a] of four.entries()) {
-      expect(Math.hypot(a.x - me.x, a.y - me.y)).toBeLessThan(60);
-      for (const b of [me, ...four.slice(0, i)]) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(17);
+      // Never further off than half a mark: on the map of the land that is a walk already.
+      expect(Math.hypot(a.x - me.x, a.y - me.y)).toBeLessThanOrEqual(6.01);
+      for (const b of [me, ...four.slice(0, i)]) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(4);
       for (const b of four.slice(0, i)) expect(Math.abs(a.x - b.x) >= 74 || Math.abs(a.y + a.line * 14 - (b.y + b.line * 14)) >= 13.9).toBe(true);
     }
     expect(spreadMates([{ x: 10, y: 10 }, { x: 200, y: 90 }], me)).toEqual([{ x: 10, y: 10, line: 0 }, { x: 200, y: 90, line: 0 }]);

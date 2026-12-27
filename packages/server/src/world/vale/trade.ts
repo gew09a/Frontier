@@ -83,6 +83,7 @@ function buyBack(p: PlayerEntity, shop: OpenShop, uid: string): void {
 
 function sellGoods(p: PlayerEntity, id: string, n: number): void {
   if (GOODS[id]!.kind === 'horse') return refuse(p, 'Nobody here buys a friend.');
+  if (GOODS[id]!.kind === 'recipe') return refuse(p, 'Nobody here could read it.');
   const count = Math.min(n, goodsOf(p.inv, id));
   if (count < 1) return;
   p.inv = changePurse(p.inv, GOODS[id]!.worth * count, { [id]: -count });
