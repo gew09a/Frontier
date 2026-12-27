@@ -43,6 +43,12 @@ const CLOISTER: readonly Pt[] = [[-42, -40], [-26, -43], [-11, -42], [-9, -67], 
 const PIT: readonly Pt[] = [[9, -84], [13, -98], [23, -102], [34, -96], [36, -83], [28, -75], [16, -76]];
 const LAKE: readonly Pt[] = [[-33, -150], [-22, -141], [0, -144], [20, -149], [34, -157], [46, -163], [57, -166], [62, -178], [55, -190], [49, -196], [38, -190], [18, -194], [-4, -196], [-22, -193], [-37, -183], [-31, -167]];
 
+/** Houses on the rock by the outline of their floor: the drawing side raises their outsides round the same lines. */
+const WASHING: readonly Pt[] = [[-9, -41], [9, -37], [10.2, -54], [7, -60], [-7, -58]], DORTER: readonly Pt[] = [[-57, -64.4], [-46, -65.6], [-46.4, -51], [-44.6, -36], [-54, -33], [-56, -48]],
+  REFECTORY: readonly Pt[] = [[-86, -65], [-61, -67], [-59.4, -49], [-63, -34], [-79, -31], [-88, -46]], KITCHEN: readonly Pt[] = [[-100, -64], [-90, -66], [-90.4, -52], [-94, -48], [-101, -53]],
+  LIBRARY: readonly Pt[] = [[-108.4, -91.4], [-94, -87], [-78, -90], [-76, -106], [-80, -119], [-92, -120], [-95, -127], [-105, -126], [-106, -113]];
+export const ABBEY_OUTLINES = { WASHING, DORTER, REFECTORY, KITCHEN, LIBRARY, CLOISTER, GARTH, HYTHE } as const;
+
 export const LANDS: readonly LandDef[] = [
   SOUTH,
   { room: 'court', y: ROCK_Y, paving: 'cobble', edge: 'wall', outline: [[13, -44], [21, -45], [29, -48], [41, -52], [46, -62], [38, -67], [22, -66.6], [11.6, -68], [11.4, -56]], sides: { 3: 'parapet' }, forms: [{ k: 'rough', amp: 0.1, wave: 6, seed: 5 }] },
@@ -66,17 +72,17 @@ export const FLOORS: readonly FloorPiece[] = [
   ...band(CAUSEWAY, 8.5, { room: 'causeway', edge: 'open', paving: 'pilgrims' }),
   ...band([[33.6, -35.6, 4.3], [28.4, -43.4, 5], [23.6, -50.6, 5]], 6, { room: 'gatehouse', paving: 'pilgrims' }),
   // ── On the rock ──
-  ...grown('washing', [[-9, -41], [9, -37], [10.2, -54], [7, -60], [-7, -58]], ROCK_Y, { paving: 'flags' }), floor('washing', strip(6, -51, 14, -52, 4), ROCK_Y), ...band([[-6, -51, 5], [-8, -51, 5], [-11, -51.4, 6], [-13, -51.6, 6]], 4, { room: 'washing', paving: 'flags' }),
+  ...grown('washing', WASHING, ROCK_Y, { paving: 'flags' }), floor('washing', strip(6, -51, 14, -52, 4), ROCK_Y), ...band([[-6, -51, 5], [-8, -51, 5], [-11, -51.4, 6], [-13, -51.6, 6]], 4, { room: 'washing', paving: 'flags' }),
   floor('slip', strip(0.4, -41, 1, -34, 2.8), ROCK_Y, { edge: 'wall', sides: { 1: 'open' } }), ...band([[1, -34.2, 5], [1.7, -26.6, -2.2]], 2, { room: 'slip', edge: 'open', paving: 'gutter' }),
   ...band([[13.6, -64.4, 5], [0, -65, 5.4], [-11.6, -62.4, 6]], 3.6, { room: 'entry', paving: 'flags' }),
   ...grown('cloister', CLOISTER, 6, { paving: 'flags' }), floor('garth', GARTH, 4.2, { steps: 2.2, paving: 'mud' }),
-  ...band([[-38.6, -52, 6], [-41.8, -52.2, 6], [-46, -52.6, 8.4], [-48.4, -52.8, 8.4]], 3.4, { room: 'dorter' }), ...grown('dorter', [[-57, -64.4], [-46, -65.6], [-46.4, -51], [-44.6, -36], [-54, -33], [-56, -48]], 8.4, { paving: 'boards' }),
+  ...band([[-38.6, -52, 6], [-41.8, -52.2, 6], [-46, -52.6, 8.4], [-48.4, -52.8, 8.4]], 3.4, { room: 'dorter' }), ...grown('dorter', DORTER, 8.4, { paving: 'boards' }),
   // It has slid: the supper stands on a slope that ends in the mere.
-  ...grown('refectory', [[-86, -65], [-61, -67], [-59.4, -49], [-63, -34], [-79, -31], [-88, -46]], 6, { ...falling([-73, -56], [-70.6, -32], 1.4), paving: 'flags' }), ...grown('kitchen', [[-100, -64], [-90, -66], [-90.4, -52], [-94, -48], [-101, -53]], 6, { paving: 'cobble' }), floor('kitchen', strip(-91.6, -58, -85, -58, 3.6), 6),
+  ...grown('refectory', REFECTORY, 6, { ...falling([-73, -56], [-70.6, -32], 1.4), paving: 'flags' }), ...grown('kitchen', KITCHEN, 6, { paving: 'cobble' }), floor('kitchen', strip(-91.6, -58, -85, -58, 3.6), 6),
   ...band([[-64, -63.4, 6], [-60, -65.4, 6], [-55, -69.6, 6.6], [-48, -71.6, 7.2]], 3.4, { room: 'slype', paving: 'flags' }), ...band([[-38.6, -66.2, 6], [-41.4, -67.8, 6], [-47.4, -71.4, 7.2], [-54.6, -78, 9]], 4.4, { room: 'slype', paving: 'flags' }),
   // Outside, round the edge of the rock, fifteen metres over the water at its end.
   ...band([[-71, -77, 9], [-76.8, -74.6, 9], [-88, -70, 12], [-101, -73, 14.3], [-107, -81, 16.6], [-105.6, -88.6, 18], [-104.6, -93, 18]], 5.5, { room: 'day_stair', paving: 'pilgrims', sides: { [RIGHT_OF_WAY]: 'rock', [LEFT_OF_WAY]: 'parapet' } }),
-  ...grown('library', [[-108.4, -91.4], [-94, -87], [-78, -90], [-76, -106], [-80, -119], [-92, -120], [-95, -127], [-105, -126], [-106, -113]], UPPER_Y, { paving: 'boards' }),
+  ...grown('library', LIBRARY, UPPER_Y, { paving: 'boards' }),
   ...band([[-79, -95.4, 18], [-70, -89, 18], [-64, -78, 18], [-57.6, -70.4, 18]], 4.4, { room: 'night_bridge', tier: HIGH, edge: 'parapet', paving: 'pilgrims' }), floor('light', [[-59.5, -73.2], [-48.8, -71.5], [-50.5, -60.8], [-61.2, -62.5]], UPPER_Y, { tier: HIGH }),
   // What the last masons left hanging: once round the outside, up to under the river. Nobody has cleared it as safe.
   ...band([[-54, -63, 18], [-54.4, -59, 18], [-63.4, -60.4, 23], [-61.6, -75.8, 32], [-46.6, -73.4, 39.6], [-48.2, -61.8, 45.4], [-49.6, -61.4, 46]], 2.2, { room: 'scaffold', tier: LIGHT, edge: 'open', paving: 'boards' }), floor('scaffold', [[-59.5, -73.2], [-48.8, -71.5], [-50.5, -60.8], [-61.2, -62.5]], 46, { tier: LIGHT, edge: 'parapet' }),
