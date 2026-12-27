@@ -28,12 +28,12 @@ export const THURSDAY: Readonly<Record<string, TaleDraft>> = {
     goals: [use('tar_barrel', 5, 'Barrels rolled off', 'deep_mouth'), kill('tarling', 6, 'Spilt tar scraped up', 'deep_mouth')], pay: { gear: ['legs', 'waist'] },
   },
   did_not_fit: {
-    level: 20, name: 'Work Below', giver: 'jonty',
-    text: 'I\'m not proud of it, I held the lantern. The crews are chained, inside the cliff, breaking up ships.\n\nThe bosuns have the keys, up by the Crack. Get four.',
+    level: 20, name: 'Work Below', giver: 'jonty', after: ['date_on_it'], minLevel: 19,
+    text: 'I\'m not proud of it, I held the lantern. The crews are chained, inside the cliff, breaking up ships.\n\nThe bosuns have the keys, up by the Crack. Get three.',
     calls: 'If anybody asks who told you, it was somebody taller!',
     wait: 'They wear them on the belt. You can hear them coming. They think it\'s impressive.',
     done: 'Right. I\'ll go in round the back, at dinner time, and undo whoever I can reach.\n\nI never wanted to hurt anybody. I thought, if I said that out loud, I\'d hear what was wrong with it. And I did. So that\'s annoying.',
-    goals: [collect('pennant_bosun', 4, 'Bosuns\' keys', 'deep_mouth', 0.65)], pay: { gear: ['wrists', 'shoulders'] },
+    goals: [collect('pennant_bosun', 3, 'Bosuns\' keys', 'deep_mouth', 0.8)], pay: { gear: ['wrists', 'shoulders'] },
   },
   singing: {
     level: 20, name: 'She Goes On Singing', giver: 'jonty', after: ['did_not_fit'], hard: true, group: 3, weight: 2,

@@ -72,7 +72,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('kittiwake_beacon', 'The Kittiwake Beacon put out')], pay: { gear: ['back', 'neck', 'offhand'] },
   },
   my_sort: {
-    level: 19, name: 'That Sort of Walk', giver: 'jonty', minLevel: 17, weight: 1.3,
+    level: 19, name: 'That Sort of Walk', giver: 'jonty', after: ['date_on_it'], minLevel: 17, weight: 1.3,
     text: 'They\'re signing up pirates! You get a coat. Windbreak, down at the southwest end.\n\nI\'d got the pen in my hand. And I looked along the line, and it was everybody I\'d run away from. You couldn\'t close it?',
     calls: 'They\'ll say, "Where\'s Jonty?" Say that I drowned! Everybody does!',
     wait: 'They know my face. They\'ll say, "Where\'s Jonty?" Say that I drowned. Everybody does, round here.',

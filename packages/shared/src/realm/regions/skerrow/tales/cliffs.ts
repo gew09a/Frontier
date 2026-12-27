@@ -5,14 +5,14 @@ import type { TaleDraft } from '../../../draft.ts';
 export const CLIFFS: Readonly<Record<string, TaleDraft>> = {
   eggs: {
     level: 17, name: 'One for the Bird', giver: 'tib', after: ['two_sails'], minLevel: 16,
-    text: 'Three eggs in a nest, and you take one. I took two once, and there\'s a bird who still goes for me.\n\nFive eggs. And from the top, look north, and tell me if you see smoke.',
+    text: 'Three eggs in a nest, and you take one. I took two once, and there\'s a bird who still goes for me.\n\nFive, up on the Egg Ledges. And from the top, look north, and tell me if you see smoke.',
     calls: 'See the bonxies off! They think it\'s all theirs!',
     wait: 'One from each nest. She can\'t count, but she knows when it isn\'t three.',
-    done: 'You did see it! Straight up, with a kink in. That\'s somebody who can\'t light a stove.\n\nI take a basket over to that rock, Mondays, for the monks. There aren\'t any monks. I asked Father Crake, and he coughed till I\'d gone.',
-    goals: [use('bonxie_nest', 5, 'Eggs, one from each', 'gull_camp'), kill('bonxie', 6, 'Bonxies seen off', 'gull_camp')], pay: { gear: ['head', 'feet'] },
+    done: 'You did see it! Straight up, with a kink in. That\'s somebody who can\'t light a stove.\n\nI take a basket over that way, Mondays, for the monks. There aren\'t any monks. I asked Father Crake, and he coughed till I\'d gone.',
+    goals: [use('bonxie_nest', 5, 'Eggs, one from each', 'gull_camp'), explore('gull_camp', 'The top, and a look north', { at: by('gull_camp', { want: 'high' }), r: 26 })], pay: { gear: ['head', 'feet'] },
   },
   mast: {
-    level: 18, name: 'Forty Foot, Straight', giver: 'una', after: ['stones'], weight: 0.9,
+    level: 21, name: 'Forty Foot, Straight', giver: 'una', after: ['date_on_it'], minLevel: 18, weight: 0.9,
     text: 'I want a mast. Forty foot, straight. I can\'t tell you what it\'s for. I get it in my thumbs.\n\nGo south, to the town under the great trees, and tell them Una Cleat pays in rope.',
     calls: 'Don\'t let them sell you one with a face on!',
     wait: 'Straight. If you have to squint to make it straight, it isn\'t.',

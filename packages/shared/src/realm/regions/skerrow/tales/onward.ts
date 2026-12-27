@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Who sends one on: to the villages of this country that nobody spoke of, and over its border. Errands, all of them: they never go stale, and nothing waits for them. */
 export const ONWARD: Readonly<Record<string, TaleDraft>> = {
   one_oilskin: {
-    level: 18, name: 'Bought by the Dozen', giver: 'morwen', ender: 'keelson', after: ['over_the_water'], minLevel: 17, weight: 0.4,
+    level: 18, name: 'Bought by the Dozen', giver: 'morwen', ender: 'keelson', after: ['you_never_saw_me'], minLevel: 17, weight: 0.4,
     text: 'Hob Keelson, on the Wrack Line, lives in a boat, wrong way up. He\'s bought twelve oilskins off me since the spring, and there\'s only him and his wife.\n\nWe don\'t ask, here. I\'m sending him his change, and you\'ve got eyes.',
     calls: 'You\'ve got eyes!',
     wait: 'West along the shingle. It\'s a boat, with a chimney. You\'ll see.',
@@ -20,7 +20,7 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Take the ribbon to Father Crake')], pay: { goods: { potion: 2 } },
   },
   wont_take_it_off: {
-    level: 20, name: 'He Cries Into His Hat', giver: 'joan', ender: 'jonty', after: ['you_never_saw_me'], minLevel: 18, weight: 0.4,
+    level: 20, name: 'He Cries Into His Hat', giver: 'joan', ender: 'jonty', after: ['date_on_it'], minLevel: 18, weight: 0.4,
     text: 'There\'s one of the Pennant drinks here, Jonty. He takes his hat off, cries in it, and puts it back on.\n\nHe\'s not been since Thursday. He sleeps at the Deep Mouth. Say that his slate\'s clear. It isn\'t, but say it.',
     calls: 'Tell him it\'s all paid up!',
     wait: 'West, at the big hole in the cliff. Don\'t wear anything black, he\'ll run.',

@@ -20,7 +20,7 @@ export const LIGHTS: Readonly<Record<string, TaleDraft>> = {
     goals: [escort('loy', 'cape', [['pennant_hand', 'pennant_hand'], ['squall'], ['pennant_hand', 'pennant_gunner']], 19, 'Ferris Loy walked up the Cape', 'They\'ve had the brass. They\'ve had the stairs, near enough. They never got the lens! They couldn\'t get it out through the door. I said to the fellow who built it, you\'ll never get that out through the door.')], pay: { gear: ['shoulders', 'wrists'] },
   },
   sky_glass: {
-    level: 21, name: 'That\'s Only a Tuesday', giver: 'merrin', after: ['date_on_it'], minLevel: 19,
+    level: 20, name: 'That\'s Only a Tuesday', giver: 'merrin', after: ['you_never_saw_me'], minLevel: 19,
     text: 'Where it strikes the sands it leaves a finger of glass, and I can see the storm that made it. I\'m looking for one in particular.\n\nSeven, please. And break up six that walk.',
     calls: 'Snap them low down! One or two are still cross!',
     wait: 'Snap them low down. They\'re sharp, and one or two are still cross.',

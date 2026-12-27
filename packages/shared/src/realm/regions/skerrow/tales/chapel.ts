@@ -20,12 +20,12 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
     goals: [use('folded_things', 6, 'Sea chests looked into', 'bone_yard')], pay: { gear: ['feet', 'ring'] },
   },
   gravel: {
-    level: 19, name: 'Answers to William', giver: 'crake', after: ['light_coffins', 'eleven_more'], minLevel: 18,
-    text: 'I\'ve found the stones. They were at morning prayers! One calls gravel William for eleven years, and it feels that something is expected.\n\nPut down seven, and read them this card. "You can be stones now."',
+    level: 19, name: 'Answers to William', giver: 'crake', after: ['light_coffins'], minLevel: 18,
+    text: 'I\'ve found the stones. They were at morning prayers! One calls gravel William for eleven years, and it feels that something is expected.\n\nPut down five, and read them this card. "You can be stones now."',
     calls: 'If one takes its hat off, duck! It isn\'t a hat! You needn\'t shout!',
     wait: 'If one takes its hat off, duck. It isn\'t a hat. Then read it the card.',
     done: 'One of them said thank you? What sort of a voice was it? Gravelly. No, naturally.\n\nDo you know, it was the best congregation that I ever had. They stayed to the end, and I used to stand up there and think, NOBODY IS LISTENING.',
-    goals: [useOn('Father Crake\'s Card', 'Reading out the card', 'dead', 'ballast', 7, 'Put down, and thanked', 'salt_chapel')], pay: { gear: ['legs', 'chest'] },
+    goals: [useOn('Father Crake\'s Card', 'Reading out the card', 'dead', 'ballast', 5, 'Put down, and thanked', 'salt_chapel')], pay: { gear: ['legs', 'chest'] },
   },
   ribbon: {
     level: 20, name: 'More Grief Than Dead', giver: 'crake', after: ['light_coffins', 'smoke'], minLevel: 18,

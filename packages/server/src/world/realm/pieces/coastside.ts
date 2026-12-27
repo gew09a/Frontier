@@ -7,7 +7,8 @@ import { squareOf, wayFrom, type P } from './road.ts';
 /**
  * Who comes up to one on the Skerrow coast, told like those of the other countries (roadside.ts, woodside.ts, fenside.ts): half a minute, nothing to click, and one can
  * walk on. There is a ship out there, everybody knows what is to happen to her on Thursday, and everybody is getting ready for it, in a small way. They mean no harm.
- * They stand on the long stretches of the thread (regions/skerrow/tales/charlotte.ts), in the order in which one walks it.
+ * They stand on the long stretches of the thread (regions/skerrow/tales/charlotte.ts), in the order in which one walks it; and whoever has met nobody for a while is looked
+ * for by the next of them whose words fit (`roams`).
  */
 const did = (p: PlayerEntity, ...ids: readonly string[]): boolean => ids.some((id) => p.tales.done.includes(`tale:skerrow:${id}`) || p.tales.active.some((t) => t.id === `tale:skerrow:${id}`));
 const after = (p: PlayerEntity, id: string): boolean => p.tales.done.includes(`tale:skerrow:${id}`);
@@ -58,31 +59,31 @@ const BLANKET = told({
   stands: 'He is looking for something to do with his hands',
   stays: [['I go out by myself now. Afterwards, when the others are counting.', 3600], ['It\'s a small boat. I can only ever take the one.', 3400], ['You have to choose, you see. Nobody tells you that about a small boat.', 3800], ['Take the blanket. I\'ve got the other thirteen.', 3000]],
   end: { good: 'It is a good blanket. It has never been used.', bad: 'He has gone back down. There is smoke from the kettle.' }, share: 0.3, coins: 18, goods: { stew: 1 },
-}, beside('waystone_46', -197, -215));
+}, beside('waystone_46', -151, -140));
 
 /** Eleven have come by cart, and somebody has to get them up the hill. */
 const COFFIN = told({
-  id: 'coffin', title: 'It Says "Assorted"', body: 'folk_carter', name: 'A Woman With a Coffin', with: { body: 'carried_coffin', ahead: 1.25 }, comes: 'Somebody is pushing a coffin up the hill in front of her, on a sledge',
+  roams: true, id: 'coffin', title: 'It Says "Assorted"', body: 'folk_carter', name: 'A Woman With a Coffin', with: { body: 'carried_coffin', ahead: 1.25 }, comes: 'Somebody is pushing a coffin up the hill in front of her, on a sledge',
   meant: (p) => before(p) && did(p, 'in_his_cupboard', 'light_coffins', 'eleven_more'),
   opens: [['Is it far to the chapel? It\'s always far to the chapel.', 3200], ['Eleven of them. "Assorted sizes." I\'ve done ten.', 3400]],
   goes: 'It isn\'t heavy! That\'s the funny thing!', left: 'It isn\'t heavy. That is the funny thing.',
   stands: 'She is sitting down on it',
   stays: [['I\'m not supposed to sit on them. But who\'s to mind?', 3200], ['I got in one, once, for a dare. You can hear the sea in it. Like a shell.', 3800], ['They\'re all for tall men. How do they know that they\'re tall?', 3600], ['Well. This won\'t get anybody buried.', 2800]],
   end: { good: 'She has given you half of her cheese. It has sawdust on it.', bad: 'The sledge squeaks for a long way.' }, share: 0.3, coins: 8, goods: { stew: 1, bread: 1 },
-}, beside('skerrow_ruin_3', -130, 256));
+}, beside('skerrow_ruin_3', -96, 308));
 
-// ── From the Cape west along the cliffs ─────────────────────────────────────────
+// ── From the Cape over the Ling ─────────────────────────────────────────
 
 /** One of the sixty. He is only out because of the sign. */
 const PLAGUE = told({
-  id: 'plague', title: 'Does It Want a Second E', body: 'folk_monk', name: 'Nobody, With a Paintbrush', comes: 'A man with a pot of red paint has stepped out from behind a sign. He seems to think that you can\'t see him',
+  roams: true, id: 'plague', title: 'Does It Want a Second E', body: 'folk_monk', name: 'Nobody, With a Paintbrush', comes: 'A man with a pot of red paint has stepped out from behind a sign. He seems to think that you can\'t see him',
   meant: (p) => here(p) && did(p, 'smoke'),
   opens: [['You haven\'t seen me. I\'m dead.', 2800], ['I only came out for the sign. The rain gets at the P, and then it says "LAGUE", and people come and look.', 4400]],
   goes: 'If you catch it, it\'s your own fault! I\'ve put it in RED!', left: 'He is painting a skull underneath. It is smiling.',
   stands: 'He would like to know how one spells it',
   stays: [['Does it want a second E? I had a bet on.', 3000], ['It was "Flooding" at first. But then it was a dry summer.', 3200], ['Eleven years I\'ve kept people off with that. You\'re the first who\'s walked past it with a basket.', 4200], ['Is it eggs? Tell them that I found you. No. Tell them you didn\'t see me.', 3600]],
   end: { good: 'You have not seen anybody, and he has given you something for it.', bad: 'The sign says "PLAGUEE".' }, share: 0.3, coins: 24, goods: { potion: 1 },
-}, beside('skerrow_ruin_3', -271, 180));
+}, beside('waystone_47', 346, 101));
 
 /** Two more of them, on the way down to the water. Under the boat it is dark, and they do not agree about the way. */
 const LEGS = told({
@@ -93,7 +94,7 @@ const LEGS = told({
   stands: 'It has stopped. The back of it bumps into the front',
   stays: [['We got it out from under his nose. He was asleep, with his hand on it.', 3800], ['He\'d put a blanket over her. I felt bad about the blanket.', 3400], ['Which way\'s the sea? No, don\'t point, we can\'t see you point. Say it.', 3800], ['Left. He says he said left.', 2800]],
   end: { good: 'They have gone left. In a while there is a splash, and somebody cheers.', bad: 'Out on the Ling a boat is having an argument.' }, share: 0.3, coins: 16, goods: { swift: 1 },
-}, beside('waystone_47', 12, 68));
+}, beside('waystone_47', 56, 77));
 
 // ── Between Wrackstead, the sands and home ──────────────────────────────────────
 
@@ -106,7 +107,7 @@ const BREEZE = told({
   stands: 'Something is going round your ankles',
   stays: [['Stand still! It likes people who stand still!', 2800], ['It\'s not a bad one. It\'s just never been anywhere.', 3000], ['There. No. There! Put your thumb on it!', 2800], ['It\'s warm. It thinks that you\'re somebody. Mr Vane says they do, at first.', 3800]],
   end: { good: 'It is in the bottle again. It has blown your cloak dry, out of gratitude.', bad: 'It goes with you as far as the next corner, and then it has seen a gull.' }, share: 0.3, coins: 6, goods: { swift: 1, bread: 1 },
-}, beside('stormglass_light', -160, -332));
+}, beside('waystone_9', 9, 191));
 
 /** The Host has forty ships lying off, and somebody has to know which of them that is. */
 const LAMPS = told({
@@ -123,18 +124,18 @@ const LAMPS = told({
 
 /** They have always gone to look. One brings something to sit on. */
 const PICNIC = told({
-  id: 'picnic', title: 'A Good Place on the Cliff', body: 'folk_farmwife', name: 'Somebody\'s Aunt, in Good Black', with: { body: 'carried_chair', ahead: 0.62, up: 0.5, down: true }, comes: 'An elderly lady in her good black is coming up the hill behind you, carrying a chair',
+  roams: true, id: 'picnic', title: 'A Good Place on the Cliff', body: 'folk_farmwife', name: 'Somebody\'s Aunt, in Good Black', with: { body: 'carried_chair', ahead: 0.62, up: 0.5, down: true }, comes: 'An elderly lady in her good black is coming up the hill behind you, carrying a chair',
   meant: (p) => before(p) && after(p, 'what_time'),
   opens: [['Are you going up for it? You want to be early. By six it\'s all hats.', 3600], ['I\'ve been to every one since the Petrel. One owes it to them, to look.', 3800]],
   goes: 'You\'ll only get a hat!', left: 'You will only get a hat.',
   stands: 'She has put the chair down for you, and stays standing herself',
   stays: [['You sit. You look as if you were going to do something.', 3200], ['We never do, you know. We say, "Oh, look." And somebody\'s got a flask.', 3800], ['My sister said to me, last time: "What if one of us shouted?"', 3600], ['And we all looked at our shoes. Is somebody going to shout? I should like to be there.', 4200]],
   end: { good: 'She is walking faster than she was, and has left the chair where it is.', bad: 'She has a good place, and somebody is passing round the biscuits.' }, share: 0.3, coins: 10, goods: { stew: 2 },
-}, beside('skerrow_ruin_3', 10, 346));
+}, beside('waystone_46', -235, -204));
 
 /** After it, on the way down: nobody on this coast has ever seen one come in. */
 const BOOT = told({
-  id: 'one_boot', title: 'Is She In?', body: 'folk_innkeeper', name: 'A Woman With One Boot On', comes: 'Somebody is running up the hill towards you, with a lamp, and one boot on',
+  roams: true, id: 'one_boot', title: 'Is She In?', body: 'folk_innkeeper', name: 'A Woman With One Boot On', comes: 'Somebody is running up the hill towards you, with a lamp, and one boot on',
   meant: (p) => here(p) && after(p, 'lit'),
   opens: [['Is she in? Is she IN?', 2200], ['It went by the kitchen window! The light! I\'d forgotten it did that!', 3200], ['It goes right over the dresser!', 2400]],
   goes: 'I\'ll go and LOOK, then! I\'ve only ever seen the other thing!', left: 'She is running back down again. Behind her the light goes over the dresser.',
@@ -145,13 +146,13 @@ const BOOT = told({
 
 /** It is Thursday night, he has it on a list, and there is nothing for him to do. */
 const DAWN = told({
-  id: 'bearers', title: 'Four, Hired by the Hour', body: 'folk_miner', name: 'A Bearer, One of Four', comes: 'Four men\'s worth of shoulders are coming up the road in black gloves. Three of them stay by the wall',
+  roams: true, id: 'bearers', title: 'Four, Hired by the Hour', body: 'folk_miner', name: 'A Bearer, One of Four', comes: 'Four men\'s worth of shoulders are coming up the road in black gloves. Three of them stay by the wall',
   meant: (p) => here(p) && after(p, 'lit'),
   opens: [['We\'re for the chapel. Eleven, for the morning. We were told eleven.', 3400], ['Only there\'s singing down there. There\'s never singing BEFORE.', 3400]],
   goes: 'We\'re paid either way! Aren\'t we? Are we paid either way?', left: 'Four people are standing in the road, and taking their gloves off.',
   stands: 'He is taking his gloves off, one finger at a time',
   stays: [['None? None at all?', 2800], ['Twenty years I\'ve carried for the Box, and I never asked why it was so light.', 3800], ['I thought that I was getting stronger.', 2800], ['Lads! We\'re for the Hard! There\'s luggage!', 3000]],
   end: { good: 'They are running. One of them has thrown his gloves into the ditch.', bad: 'One of them says that they could go and look. Just look.' }, share: 0.3, coins: 16, goods: { potion: 1 },
-}, beside('waystone_46', 178, -155));
+}, beside('waystone_46', 25, 16));
 
 export const COASTSIDE: readonly Piece[] = [CARDS, WEEP, BLANKET, COFFIN, PLAGUE, LEGS, BREEZE, LAMPS, PICNIC, BOOT, DAWN];

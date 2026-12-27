@@ -117,10 +117,10 @@ export const POSTBAG: Piece = {
 
 // ── Along the cliff to the Cape, on the Thursday: whoever has the lamp goes in front ──
 
-const MEN = 6, BEHIND_M = 2.1, SEES_M = 10.5, PACE = 4.4, WALK_M = 70;
-/** From behind the chapel to where one first sees the old light. They have come over the Ling, and have been round this rock twice. */
+const MEN = 6, BEHIND_M = 2.1, SEES_M = 10.5, PACE = 4.4, WALK_M = 62;
+/** From the chapel's side to where one stands before the old light. They have come over the Ling, and have been round this rock twice. */
 const path = once((): readonly P[] => {
-  const s = siteById('skerrow_ruin_1')!, line = [[135, 91], [74, 56]].map(([x, z]): P => ({ x: s.x + x!, z: s.z + z! })), out: P[] = [];
+  const s = siteById('skerrow_ruin_1')!, line = [[102, 102], [58, 58]].map(([x, z]): P => ({ x: s.x + x!, z: s.z + z! })), out: P[] = [];
   for (let m = 0; m <= WALK_M; m += 2) { let left = m; for (let i = 1; i < line.length; i++) { const a = line[i - 1]!, b = line[i]!, d = gap(a, b); if (left <= d || i === line.length - 1) { out.push({ x: a.x + ((b.x - a.x) * left) / d, z: a.z + ((b.z - a.z) * left) / d }); break; } left -= d; } }
   return out;
 });

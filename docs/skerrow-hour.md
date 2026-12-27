@@ -19,16 +19,16 @@
 | tide | from, to | level | work on the way |
 |---|---|---|---|
 | 1 | Barnaby Quince, by the road, to Corwen Daw, Gannet Haven | 17 | Lost With All Hands (the Constant Heart, on the Wrack Line) |
-| 2 | Una Cleat to Isa Rowan, the Hard | 17 | One for Each; then His Share, on the Wrack Line (One for the Bird, on the Egg Ledges) |
+| 2 | Una Cleat to Isa Rowan, the Hard | 17 | One for Each; then His Share, on the Wrack Line, and One for the Bird, on the Egg Ledges, past the stone at Wrackstead |
 | 3 | Isa to Prudence Lyle, over the bridges | 18 | Subject to Weather, A Column for Soup, both on Wreckers' Beach in one go |
 | 4 | Lyle to Father Crake | 18 | Never a Minute Late (Mr Lusk) |
-| 5 | Crake to Ferris Loy, the Cape | 19 | Lift One End |
+| 5 | Crake to Ferris Loy, the Cape | 19 | Lift One End; Answers to William, in the same rows |
 | 6 | Loy to Owen Tarry, Cold Skerry | 19 | She'll Be Cold |
-| 7 | Owen to Merrin Vane, Wrackstead, by the stone | 20 | Sixty Pairs of Hands, at Tarpot (Proof of Life, Taken So Young, on the Stair) |
-| 8 | Merrin, the Glass Sands and back | 20 | He Doesn't Like Swede: the way into the Stormglass Light |
-| 9 | Merrin to Isa | 21 | (That's Only a Tuesday, the Wedding Gale) |
+| 7 | Owen to Merrin Vane, Wrackstead, by the stone | 20 | Sixty Pairs of Hands, at Tarpot Proof of Life and Good at Being Dead, on the Stair (Taken So Young) |
+| 8 | Merrin, the Glass Sands and back | 20 | That's Only a Tuesday; He Doesn't Like Swede: the way into the Stormglass Light |
+| 9 | Merrin to Isa | 21 | (the Wedding Gale) |
 | 10 | Isa, Corwen Daw, Isa | 21 | |
-| 11 | Ferris Loy: Thursday | 22 | the old light |
+| 11 | Isa to Ferris Loy: Thursday | 22 | the old light |
 | 12 | Loy to Isa | 22 | home |
 
 - **What is beside the way waits** until one has passed: the harpies, the letters, the kale, the Dimming, the Bone Yard, the boards. The small things of the Haven are for 16, for whoever comes that early; at 18 nobody is asked to do them.
@@ -42,11 +42,11 @@
 | `weep` | from the Hard to the bridges | a hired mourner, who is new |
 | `blanket` | from the bridges up to the chapel | a pirate who used to do the soup |
 | `coffin` | below the chapel | a woman with a coffin that says "assorted" |
-| `plague` | behind the chapel, on the way west | nobody, with a paintbrush |
+| `plague` | on the way over the Ling | nobody, with a paintbrush |
 | `legs` | below Cold Skerry | a boat with four legs |
 | `breeze` | from Wrackstead to the sands | a girl with an empty bottle |
 | `lamps` | from Wrackstead home | a lieutenant of the Host, with a telescope |
-| `picnic` | up to the Cape, on Thursday | somebody's aunt, with a chair |
+| `picnic` | on the way up to the Cape, on Thursday | somebody's aunt, with a chair |
 | `one_boot`, `bearers` | down again, afterwards | a woman with one boot on; four bearers who are not wanted |
 
 And three with something to do: `fresh` (above the Hard, a roof), `postbag` (the Wrack Line, letters in bottles, until the ship has come in), `nobody` (before the Cape, on Thursday).
