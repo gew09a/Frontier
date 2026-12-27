@@ -13,6 +13,9 @@ export const UNDER_M = 12288;
 /** Which sheet of the map: 0 the land, 1 the caves, 2 the passages under or over those. */
 export const sheetOf = (x: number): number => Math.round(x / UNDER_M) + 0;
 export const isUnder = (x: number): boolean => x > UNDER_M / 2;
+/** From this sheet on they are the tiers of a dungeon (dungeons/ground.ts): one floor over another in one and the same place, where people see and hurt each other across. No land has so many. */
+export const TIER_SHEET = 5;
+export const onTier = (x: number): boolean => x > (TIER_SHEET - 0.5) * UNDER_M;
 /** Where it is on the map, whichever sheet it is on. */
 export const trueX = (x: number): number => (x > UNDER_M / 2 ? x - Math.round(x / UNDER_M) * UNDER_M : x);
 /** The same place for the wire and the collision world: its number on that sheet. */
@@ -69,7 +72,7 @@ const known: Mouth[] = [];
 export function knowMouths(mouths: readonly Mouth[]): void { for (const m of mouths) if (!known.some((k) => k.id === m.id)) known.push(m); }
 export const theMouths = (): readonly Mouth[] => known;
 /** May they see, hear and hurt each other at all: both on one sheet, or both near the mouth between theirs? */
-export const joined = (xa: number, za: number, xb: number, zb: number): boolean => { const d = xb - xa; return (d < UNDER_M / 2 && d > -UNDER_M / 2) || mouthBetween(known, xa, za, xb, zb) !== null; };
+export const joined = (xa: number, za: number, xb: number, zb: number): boolean => { const d = xb - xa; return (d < UNDER_M / 2 && d > -UNDER_M / 2) || onTier(xa) || onTier(xb) || mouthBetween(known, xa, za, xb, zb) !== null; };
 /** Where something at `x` lies for somebody at `from`: on his own sheet. */
 export const xFor = (from: number, x: number): number => { const d = x - from; return d < UNDER_M / 2 && d > -UNDER_M / 2 ? x : from + trueDx(from, x); };
 

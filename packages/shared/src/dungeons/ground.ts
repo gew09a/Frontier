@@ -1,5 +1,5 @@
-import { onSheet, sheetOf, trueX } from '../caves/under.ts';
-import type { Bounds, Collider } from '../world.ts';
+import { TIER_SHEET, onSheet, sheetOf, trueX } from '../caves/under.ts';
+import type { Bounds, Collider, Floors } from '../world.ts';
 import { areaOf, bakeLand, cornerOf, sidesOf, type Land } from './land.ts';
 import type { DungeonDef, EdgeKind, FloorPiece, GateDef, Knot3, Pt, RoomDef } from './types.ts';
 
@@ -64,8 +64,8 @@ export interface DungeonGround {
   roomAt(x: number, z: number): RoomDef | null;
   /** The land as it lies, under floors too. Where there is none, a hair below the floor: only land is a wall where it is steep, and whoever asks compares the two. */
   soil(x: number, z: number): number;
-  /** What x has to be changed by for somebody whose feet are at `y`: which tier he is on follows from that. Nearly always nothing. */
-  shift(x: number, z: number, y: number): number;
+  /** One over the other, for the collision world. */
+  readonly floors: Floors;
 }
 
 /** Walls are this thick, away from the room. More than any step of a dash (see DASH_STEP_M). */
@@ -81,10 +81,9 @@ const REACH_M = 0.6;
 /** Where a tier begins, the floor under it is as high as it for so far: nobody falls between the two. */
 const LAP_M = 1.2;
 /** What stands on an edge: how high, how thick. */
-const PARAPET_H = 1.1, PARAPET_M = 0.4, KERB_H = 0.55, KERB_M = 0.3, ROCK_H = 60;
+const PARAPET_H = 1.1, PARAPET_M = 0.4, KERB_H = 0.55, KERB_M = 0.3, ROCK_H = 4;
 
-/** The tiers of a dungeon in the order they are first named. The caves have the first sheets (caves/under.ts), so these begin well after them. */
-const TIER_SHEET = 5;
+/** The tiers of a dungeon in the order they are first named. */
 export const tierNames = (def: Pick<DungeonDef, 'floors' | 'lands'>): string[] => [...new Set([...(def.lands ?? []), ...def.floors].flatMap((q) => (q.tier ? [q.tier] : [])))];
 export function sheetOfTier(def: Pick<DungeonDef, 'floors' | 'lands'>, tier: string | undefined): number {
   if (!tier) return 0;
@@ -383,7 +382,8 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'props' |
   const roomAt = (wx: number, z: number): RoomDef | null => { const i = on(wx), c = cores[i], x = i ? trueX(wx) : wx; if (!c) return null; const p = c.pieceAt(x, z); if (p) return rooms.get(p.def.room)!; const l = c.landAt(x, z); return l ? l.rooms[l.room[cornerOf(l, x, z)]!]! : null; };
   const all = cores.map((c) => c.bounds), bounds: Bounds = { minX: Math.min(...all.map((b) => b.minX)), maxX: Math.max(...all.map((b) => b.maxX)), minZ: Math.min(...all.map((b) => b.minZ)), maxZ: Math.max(...all.map((b) => b.maxZ)) };
   return {
-    tiers, bounds, walls: lines[0]!.walls, ledges: lines[0]!.ledges, lintels: lines[0]!.lintels, pieces: def.floors, roomAt, shift,
+    tiers, bounds, walls: lines[0]!.walls, ledges: lines[0]!.ledges, lintels: lines[0]!.lintels, pieces: def.floors, roomAt,
+    floors: { sheets: cores.map((c) => c.sheet), shift, near: (x, z) => (many ? there.get(cellOf(x, z)) ?? 0 : 1), height: (n, x, z) => cores[n]!.height(x, z) },
     height: (x, z) => { const i = on(x); return i ? (cores[i] ? heightOn(i, trueX(x), z) : low) : heightOn(0, x, z); },
     inside: (x, z) => { const i = on(x); return i ? cores[i]?.inside(trueX(x), z) ?? false : cores[0]!.inside(x, z); },
     soil: (wx, z) => {
@@ -395,23 +395,24 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'props' |
     colliders: [...def.props.flatMap((q): Collider[] => {
       const s = q.soft ? null : solid(q.kind), k = q.s ?? 1, x = placed(def, q);
       if (!s) return [];
-      return [s.r !== undefined ? { k: 'circle', x, z: q.z, r: s.r * k, h: s.h * k, tag: q.kind } : { k: 'box', x, z: q.z, hx: s.hx! * k, hz: s.hz! * k, yaw: q.yaw ?? 0, h: s.h * k, tag: q.kind }];
+      const y = (q.lift ?? 0) + heightOn(on(x), q.x, q.z);
+      return [s.r !== undefined ? { k: 'circle', y, x, z: q.z, r: s.r * k, h: s.h * k, tag: q.kind } : { k: 'box', y, x, z: q.z, hx: s.hx! * k, hz: s.hz! * k, yaw: q.yaw ?? 0, h: s.h * k, tag: q.kind }];
     }), ...lines.flatMap((l, i) => l.walls.map((w) => { const c = wallCollider(w); return i ? { ...c, x: onSheet(c.x, cores[i]!.sheet) } : c; }))],
   };
 }
 
 /** Outside of the floor, one wall thick, and a little longer at both ends so that corners close. A kerb stands on the floor: whoever hops onto it stands on it. */
 function wallCollider(w: WallSeg): Collider {
-  const len = Math.hypot(w.bx - w.ax, w.bz - w.az), mx = (w.ax + w.bx) / 2, mz = (w.az + w.bz) / 2, yaw = Math.atan2(w.nx, w.nz);
-  if (w.kind === 'kerb') return { k: 'box', x: mx + (w.nx * KERB_M) / 2, z: mz + (w.nz * KERB_M) / 2, hx: len / 2, hz: KERB_M / 2, yaw, h: KERB_H, top: KERB_H, tag: 'kerb' };
-  if (w.kind === 'parapet') return { k: 'box', x: mx - (w.nx * PARAPET_M) / 2, z: mz - (w.nz * PARAPET_M) / 2, hx: len / 2, hz: PARAPET_M / 2, yaw, h: PARAPET_H, tag: 'parapet' };
-  const h = w.kind === 'rock' ? ROCK_H : Math.max(2, w.top - Math.min(w.ya, w.yb));
-  return { k: 'box', x: (w.ax + w.bx) / 2 - (w.nx * WALL_M) / 2, z: (w.az + w.bz) / 2 - (w.nz * WALL_M) / 2, hx: len / 2, hz: WALL_M / 2, yaw: Math.atan2(w.nx, w.nz), h, tag: 'wall' };
+  const len = Math.hypot(w.bx - w.ax, w.bz - w.az), mx = (w.ax + w.bx) / 2, mz = (w.az + w.bz) / 2, yaw = Math.atan2(w.nx, w.nz), y = Math.min(w.ya, w.yb);
+  if (w.kind === 'kerb') return { k: 'box', y, x: mx + (w.nx * KERB_M) / 2, z: mz + (w.nz * KERB_M) / 2, hx: len / 2, hz: KERB_M / 2, yaw, h: KERB_H, top: KERB_H, tag: 'kerb' };
+  if (w.kind === 'parapet') return { k: 'box', y, x: mx - (w.nx * PARAPET_M) / 2, z: mz - (w.nz * PARAPET_M) / 2, hx: len / 2, hz: PARAPET_M / 2, yaw, h: PARAPET_H, tag: 'parapet' };
+  const h = Math.max(w.kind === 'rock' ? ROCK_H : 2, w.top - y);
+  return { k: 'box', y, x: mx - (w.nx * WALL_M) / 2, z: mz - (w.nz * WALL_M) / 2, hx: len / 2, hz: WALL_M / 2, yaw, h, tag: 'wall' };
 }
 
 /** A shut gate. Water too deep to cross can be seen across. `sheet`: that of its tier. */
-export function gateCollider(g: GateDef, sheet = 0): Collider {
-  return { k: 'box', x: onSheet(g.x, sheet), z: g.z, hx: g.w / 2, hz: g.kind === 'deep' ? 0.5 : 0.45, yaw: g.yaw, h: g.kind === 'deep' || g.kind === 'bars' || g.kind === 'portcullis' ? 1.2 : g.h, tag: `gate:${g.kind}` };
+export function gateCollider(g: GateDef, sheet = 0, y?: number): Collider {
+  return { k: 'box', ...(y === undefined ? {} : { y }), x: onSheet(g.x, sheet), z: g.z, hx: g.w / 2, hz: g.kind === 'deep' ? 0.5 : 0.45, yaw: g.yaw, h: g.kind === 'deep' || g.kind === 'bars' || g.kind === 'portcullis' ? 1.2 : g.h, tag: `gate:${g.kind}` };
 }
 
 // ── For whoever writes one ──────────────────────────────────────────────────────

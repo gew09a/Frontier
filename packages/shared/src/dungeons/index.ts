@@ -68,7 +68,7 @@ export function rulesOf(def: DungeonDef): Pick<ZoneDef, 'climb' | 'storey' | 'cl
   if (!isWide(def)) return { climb: DUNGEON_CLIMB, storey: DUNGEON_STOREY };
   const ground = (): DungeonGround => groundFor(def);
   return {
-    climb: DUNGEON_CLIMB, cliff: WALL, under: { height: (x, z) => ground().soil(x, z), water: () => null }, floors: (x, z, y) => ground().shift(x, z, y),
+    climb: DUNGEON_CLIMB, cliff: WALL, under: { height: (x, z) => ground().soil(x, z), water: () => null }, get floors() { return ground().floors; },
     get deep() { const { tiers, bounds: b } = ground(), first = tiers[1]?.sheet; return first === undefined ? undefined : { minX: onSheet(b.minX, first), maxX: onSheet(b.maxX, tiers.at(-1)!.sheet), minZ: b.minZ, maxZ: b.maxZ }; },
   };
 }
@@ -87,7 +87,7 @@ export const gateColliderOf = (id: DungeonId, gate: string): Collider => gateCol
 export function gateColliderFor(def: DungeonDef, gate: string): Collider {
   let all = gates.get(def); if (!all) gates.set(def, all = new Map());
   let c = all.get(gate);
-  if (!c) { const g = def.gates.find((q) => q.id === gate); if (!g) throw new Error(`unknown gate ${def.id}/${gate}`); all.set(gate, c = gateCollider(g, sheetOfTier(def, g.tier))); }
+  if (!c) { const g = def.gates.find((q) => q.id === gate); if (!g) throw new Error(`unknown gate ${def.id}/${gate}`); all.set(gate, c = gateCollider(g, sheetOfTier(def, g.tier), isWide(def) ? groundFor(def).height(placed(def, g), g.z) : undefined)); }
   return c;
 }
 

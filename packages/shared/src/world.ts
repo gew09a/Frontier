@@ -1,4 +1,4 @@
-import { UNDER_M, joined, xFor } from './caves/under.ts';
+import { UNDER_M, joined, onSheet, trueX, xFor } from './caves/under.ts';
 import type { WaterAt } from './continent/api.ts';
 import { ROUND_OUT, isRound, topShare } from './tops.ts';
 
@@ -7,8 +7,8 @@ import { ROUND_OUT, isRound, topShare } from './tops.ts';
 /** A piece of something larger: where that has its middle. What stands in the way of an eye opens as a whole. */
 export type Whole = readonly [x: number, z: number];
 export type Collider =
-  | { k: 'circle'; x: number; z: number; r: number; /** Height; low props do not block line of sight. */ h: number; tag?: string; whole?: Whole; top?: number }
-  | { k: 'box'; x: number; z: number; hx: number; hz: number; yaw: number; h: number; tag?: string; whole?: Whole; /** Where feet may stand on it, metres above the ground it stands on. Left out: what tops.ts says about its kind. */ top?: number };
+  | { k: 'circle'; x: number; z: number; r: number; /** Height; low props do not block line of sight. */ h: number; tag?: string; whole?: Whole; top?: number; /** How high it stands. Said where one looks over things from above (see Floors); left out: on the ground at its place. */ y?: number }
+  | { k: 'box'; x: number; z: number; hx: number; hz: number; yaw: number; h: number; tag?: string; whole?: Whole; /** Where feet may stand on it, metres above the ground it stands on. Left out: what tops.ts says about its kind. */ top?: number; y?: number };
 
 export interface Bounds { minX: number; maxX: number; minZ: number; maxZ: number }
 
@@ -31,8 +31,8 @@ export interface CollisionWorld {
   readonly under?: Beneath;
   /** Lands with caves: what a step from here to there adds to x (caves/under.ts). Nearly always nothing. */
   seam?(x0: number, z0: number, x1: number, z1: number): number;
-  /** Places with one floor over another: what x has to be changed by for whoever has his feet at `y` there, because he is on another of them now (dungeons/ground.ts). Nearly always nothing. */
-  floors?(x: number, z: number, y: number): number;
+  /** Places wide enough for height to count, with one floor over another here and there (dungeons/ground.ts). */
+  readonly floors?: Floors;
   /** Floors that turn: what the one under this place does to whoever stands on it, m/s. Null: it stands still. */
   turns?(x: number, z: number): { readonly x: number; readonly z: number } | null;
   /** Rock: nobody gets in there, not in a jump either. The ground is a cliff there as well, for eyes. */
@@ -44,6 +44,18 @@ export interface CollisionWorld {
 }
 /** See CollisionWorld.under. */
 export interface Beneath { height(x: number, z: number): number; water(x: number, z: number): WaterAt | null }
+
+/** One over the other. Everything but `shift` in true places. */
+export interface Floors {
+  /** The sheet of each tier (caves/under.ts), the ground first: 0. */
+  readonly sheets: readonly number[];
+  /** What x has to be changed by for whoever has his feet at `y` there, because he is on another tier now. Nearly always nothing. */
+  shift(x: number, z: number, y: number): number;
+  /** Which tiers have a floor near here, as bits. Said a little too often, never too seldom. */
+  near(x: number, z: number): number;
+  /** The floor of the n-th there, or -Infinity. */
+  height(n: number, x: number, z: number): number;
+}
 
 /** A collision world whose geometry can change while it is in use. */
 export interface MutableCollisionWorld extends CollisionWorld {
@@ -247,9 +259,44 @@ function bedBetween(world: CollisionWorld, ax: number, ya: number, az: number, b
   return false;
 }
 
+/** So far below a floor the line has to go before that hides anything: a crest, the edge of a bridge. */
+const UNDER_IT = 0.35;
+const sides: number[] = [];
+/**
+ * Where height counts: the straight line from the eyes of the one to the chest of the other. Hidden is whoever has a floor between
+ * them (land is one, too: a line that comes out of a hill has gone into it first), or something that stands higher than the line passes.
+ */
+function hiddenBetween(world: CollisionWorld, floors: Floors, ax: number, ya: number, az: number, bx: number, yb: number, bz: number): boolean {
+  const dx = bx - ax, dz = bz - az, from = ya + EYES, rise = yb + CHEST - from, n = Math.max(2, Math.ceil(Math.hypot(dx, dz, rise) / 0.5)), { sheets } = floors;
+  sides.length = 0;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, x = ax + dx * t, z = az + dz * t, y = from + rise * t, bits = floors.near(x, z);
+    for (let k = 0; k < sheets.length; k++) {
+      const floor = bits & (1 << k) ? floors.height(k, x, z) : -Infinity, was = sides[k] ?? 0;
+      // Beside it: whoever looks past the edge of a bridge sees what is under it.
+      if (floor === -Infinity) sides[k] = 0; else {
+        const now = y > floor ? 1 : y < floor - UNDER_IT ? -1 : was;
+        if (was !== 0 && now !== was) return true;
+        sides[k] = now;
+      }
+      if (i === 0 || i === n || (k > 0 && !(bits & (1 << k)))) continue;
+      for (const c of world.query(onSheet(x, sheets[k]!), z, 0)) {
+        if (c.h < 1.6) continue;
+        const foot = c.y ?? floor, sx = k ? trueX(c.x) : c.x;
+        if (y > foot + c.h || y < foot - 0.5) continue;
+        if (c.k === 'circle' ? (x - sx) ** 2 + (z - c.z) ** 2 >= c.r * c.r : !holds(c, x - sx, z - c.z)) continue;
+        if (!isUnder(c, onSheet(ax, sheets[k]!), az) && !isUnder(c, onSheet(bx, sheets[k]!), bz)) return true;
+      }
+    }
+  }
+  return false;
+}
+const holds = (c: { hx: number; hz: number; yaw: number }, dx: number, dz: number): boolean => { const s = Math.sin(c.yaw), co = Math.cos(c.yaw); return Math.abs(dx * co - dz * s) < c.hx && Math.abs(dx * s + dz * co) < c.hz; };
+
 /** True when a tall collider, or a hill in country that has them, sits between two points. Low props never block. */
 /** `ya`, `yb`: how high the feet of the two are; given only when one of them is under water, and then hills and rocks count by their height. */
 export function lineOfSightBlocked(world: CollisionWorld, ax: number, az: number, bx: number, bz: number, ya?: number, yb?: number): boolean {
+  if (world.floors !== undefined) return hiddenBetween(world, world.floors, trueX(ax), ya ?? world.height(ax, az), az, trueX(bx), yb ?? world.height(bx, bz), bz);
   if (world.seam !== undefined && Math.abs(bx - ax) > UNDER_M / 2) {
     // Through the mouth of a cave: one looks from the sheet below, where the land before the mouth is there once more.
     if (!joined(ax, az, bx, bz)) return true;

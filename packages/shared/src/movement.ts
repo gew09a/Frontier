@@ -323,7 +323,7 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
     if (climb !== undefined) {
       over = step(s, dx, dz, world, climb, wet > HAULS ? level + LEDGE : -Infinity, radius, hold) || over;
       // Onto a bridge, off its end, over its side: which floor carries him follows from where his feet are.
-      const off = world.floors === undefined ? 0 : world.floors(s.x, s.z, s.grounded ? footing : s.y);
+      const off = world.floors === undefined ? 0 : world.floors.shift(s.x, s.z, s.grounded ? footing : s.y);
       if (off !== 0) { s.x += off; footing = carry(world, s.x, s.z); onWater = afloat; }
       continue;
     }

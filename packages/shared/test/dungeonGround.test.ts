@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYER_SPEED, band, collisionForZone, createMoveState, dungeonZone, groundFor, mulberry32, onSheet, rect, sheetOf, sheetOfTier, stepMovement, strip, trueX, wind, type DungeonDef, type FloorPiece, type MoveState } from '../src/index.ts';
+import { PLAYER_SPEED, apart, band, collisionForZone, createMoveState, dungeonZone, groundFor, lineOfSightBlocked, mulberry32, onSheet, rect, sheetOf, sheetOfTier, stepMovement, strip, trueX, wind, type DungeonDef, type FloorPiece, type MoveState } from '../src/index.ts';
 import { DUNGEONS } from '../src/dungeons/index.ts';
 
 const none: DungeonDef = { ...DUNGEONS.drowned_abbey, gates: [], pools: [], props: [], fixtures: [], packs: [], traps: [], bosses: [], rules: [], marks: {}, turns: [], pans: [], checkpoints: [{ id: 'in', name: '', x: 0, z: -50, yaw: 0 }] };
@@ -91,6 +91,22 @@ describe('one above the other', () => {
     const w = ground.tiers.find((t) => t.id === 'walk')!;
     expect(w.drops.length).toBeGreaterThan(0); expect(w.drops.every((d) => d.hiA > d.loA + 4)).toBe(true); expect(new Set(w.drops.map((d) => d.to))).toEqual(new Set(['ground']));
     expect(w.walls.map((v) => v.kind)).toEqual(w.walls.map(() => 'parapet'));
+  });
+});
+
+describe('sight and reach', () => {
+  const on = (x: number, _z: number, tier?: string): number => (tier ? onSheet(x, sheetOfTier(DEF, tier)) : x), sees = (a: readonly [number, number, string?], b: readonly [number, number, string?]): boolean => !lineOfSightBlocked(world, on(...a), a[1], on(...b), b[1]);
+  it('from the walk down into the street and back up, but not through its floor', () => {
+    expect(sees([4, -6, 'walk'], [4, 10])).toBe(true); expect(sees([4, 10], [4, -6, 'walk'])).toBe(true);
+    expect(sees([4, -6, 'walk'], [5, -5])).toBe(false); expect(sees([5, -5], [4, -6, 'walk'])).toBe(false);
+    expect(sees([4, -20], [4, 10]), 'along the street, under it').toBe(true);
+  });
+  it('over the edge of a terrace, and not into the foot of it; not through a stack of rock', () => {
+    expect(sees([-18.6, -10], [0, -10])).toBe(true); expect(sees([-30, -10], [-16.5, -10])).toBe(false);
+    expect(sees([10, 24], [30, 24])).toBe(false); expect(sees([10, 40], [30, 40])).toBe(true);
+  });
+  it('how far it is counts the height, from one floor to another', () => {
+    const p = at(4, -6, 'walk'), q = at(4, -6); expect(apart(p, q)).toBeCloseTo(p.y - q.y - 1.5, 5); expect(apart(at(-24, -6), at(-17, -6, 'walk'))).toBeCloseTo(7, 5);
   });
 });
 
