@@ -7,7 +7,8 @@ const N = Math.PI, S = 0, E = Math.PI / 2, W = -Math.PI / 2;
 
 export const PACKS: readonly PackDef[] = [
   // Below: whoever moved in when the men were gone, and what nobody has switched off.
-  { id: 'lamp_1', room: 'lamp_room', x: -1.6, z: 43, yaw: S, members: [{ enemy: 'shaft_kin', dx: 0, dz: 0 }, { enemy: 'shaft_fuse', dx: 2.6, dz: -2 }, { enemy: 'shaft_kin', dx: 2.6, dz: 0.6, from: 3 }, { enemy: 'shaft_fuse', dx: -2.4, dz: -1.8, from: 5 }] },
+  { id: 'lamp_1', room: 'lamp_room', x: 1.6, z: 43, yaw: S, members: [{ enemy: 'shaft_kin', dx: 0, dz: 0 }, { enemy: 'shaft_fuse', dx: 2.6, dz: -2 }, { enemy: 'shaft_kin', dx: 2.6, dz: 0.6, from: 3 }, { enemy: 'shaft_fuse', dx: -2.4, dz: -1.8, from: 5 }] },
+  { id: 'lamp_2', room: 'lamp_room', x: -7, z: 41.4, yaw: E, members: [{ enemy: 'shaft_kin', dx: 0, dz: 0 }, { enemy: 'shaft_bats', dx: 1.4, dz: 2 }, { enemy: 'shaft_fuse', dx: -1.4, dz: 2, from: 3 }, { enemy: 'shaft_kin', dx: 1.6, dz: -1.8, from: 5 }] },
   { id: 'road_1', room: 'main_road', x: 0, z: 27, yaw: S, members: [{ enemy: 'shaft_bats', dx: -0.8, dz: 0 }, { enemy: 'shaft_bats', dx: 1, dz: -1.6 }, { enemy: 'shaft_kin', dx: 0, dz: 2, from: 3 }, { enemy: 'shaft_bats', dx: 0, dz: -3.2, from: 5 }] },
   { id: 'yard_1', room: 'timber_yard', x: 16.6, z: 21.4, yaw: W, members: [{ enemy: 'shaft_kin', dx: 0, dz: 0 }, { enemy: 'shaft_kin', dx: 1, dz: 2.6 }, { enemy: 'shaft_fuse', dx: 3.4, dz: 1, from: 2 }, { enemy: 'shaft_fuse', dx: 3.2, dz: -1.6, from: 4 }] },
   { id: 'yard_2', room: 'timber_yard', x: 24.4, z: 24, yaw: W, members: [{ enemy: 'shaft_office', dx: 0, dz: 0 }, { enemy: 'shaft_kin', dx: -1.6, dz: 2.4, from: 3 }, { enemy: 'shaft_fuse', dx: 2.6, dz: -1.8, from: 4 }] },
@@ -18,6 +19,7 @@ export const PACKS: readonly PackDef[] = [
   // Higher up they have feathers.
   { id: 'manway_1', room: 'manway', x: -47, z: -4, yaw: S, members: [{ enemy: 'shaft_harpy', dx: -1, dz: 0 }, { enemy: 'shaft_bats', dx: 1.2, dz: -1.2 }, { enemy: 'shaft_harpy', dx: 1.2, dz: 1.2, from: 3 }, { enemy: 'shaft_harpy', dx: 0, dz: -3, from: 5 }] },
   { id: 'gas_1', room: 'gas_road', x: -46, z: -19.6, yaw: S, members: [{ enemy: 'shaft_harpy', dx: 0, dz: 0 }, { enemy: 'shaft_harpy', dx: 2, dz: -1.8 }, { enemy: 'shaft_fledgling', dx: -1.6, dz: -1.6, from: 2 }, { enemy: 'shaft_harpy', dx: 2.4, dz: 1.2, from: 4 }] },
+  { id: 'gas_2', room: 'gas_road', x: -56, z: -16.6, yaw: E, members: [{ enemy: 'shaft_fledgling', dx: 0, dz: 0 }, { enemy: 'shaft_bats', dx: 1.8, dz: -0.6 }, { enemy: 'shaft_harpy', dx: 0.4, dz: -2, from: 3 }, { enemy: 'shaft_bats', dx: 2.6, dz: 0.8, from: 5 }] },
   { id: 'chimney_1', room: 'chimney', x: -22, z: -55, yaw: W, members: [{ enemy: 'shaft_fledgling', dx: 0, dz: -1 }, { enemy: 'shaft_fledgling', dx: 1.8, dz: 1 }, { enemy: 'shaft_harpy', dx: 3.4, dz: -0.8, from: 3 }, { enemy: 'shaft_fledgling', dx: 4.6, dz: 0.8, from: 5 }] },
 ];
 

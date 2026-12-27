@@ -23,7 +23,7 @@ export const ROOMS: readonly RoomDef[] = [
   room('roadway', 'The Tub Road', 1, 13, 'barrel', 'pit', 'mine'),
   room('stope', 'The Great Stope', 1, 18.6, 'timber', 'pit_stope', 'mine'),
   room('manway', 'The Manway', 1, 19.6, 'barrel', 'old_pit', 'draught'),
-  room('gas_road', 'The Old Men\'s Road', 2, 20.6, 'vault', 'old_pit', 'draught'),
+  room('gas_road', 'The Old Men\'s Road', 2, 21.6, 'vault', 'old_pit', 'draught'),
   room('old_nine', 'The First Number Nine', 2, 26, 'broken', 'old_pit_hall', 'draught'),
   room('chimney', 'The Chimney', 2, 29, 'barrel', 'chalk', 'draught'),
   room('rookery', 'The Rookery', 2, 25.2, 'open', 'rookery', 'summit'),
