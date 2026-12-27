@@ -1,5 +1,5 @@
 import { mulberry32 } from '@frontier/shared';
-import { block, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
+import { block, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { iron, moved, type Detail } from '../carpentry.ts';
 import { part, type Prop } from '../prop.ts';
 
@@ -9,6 +9,7 @@ import { part, type Prop } from '../prop.ts';
  * Stands on the walls of shared/src/dungeons/fronts.ts; the doorway is at the origin and looks along +z.
  */
 const slate: Paint = { c: (f) => (f.ny > 0.75 ? '#6d7566' : f.g % 5 === 0 ? '#6a727b' : f.g % 3 ? '#555d67' : '#5f6771'), v: 0.09, top: 0.14, surf: 'stone', fade: [-0.4, 4, 0.7] };
+const turf: Paint = { c: (f) => (f.ny > 0.35 ? (f.g % 3 ? '#66763f' : '#74844a') : '#5d5a45'), v: 0.1, top: 0.08, surf: 'none' };
 const prop: Paint = { c: (f) => (f.g % 4 === 0 ? '#7d6040' : '#8d6c47'), v: 0.08, top: 0.16, surf: 'timber' };
 const old: Paint = { c: (f) => (f.g % 4 === 0 ? '#6b6252' : '#7d7463'), v: 0.08, top: 0.16, surf: 'timber' };
 const board: Paint = { c: '#4b3a2b', v: 0.05, top: 0.1, surf: 'timber' }, white: Paint = { c: '#e3ddcb', v: 0.04, top: 0, surf: 'none' }, bright: Paint = { c: '#85888b', v: 0.05, top: 0.3, surf: 'metal' };
@@ -17,9 +18,11 @@ const log = (a: V3, b: V3, r: number, n = 8): Poly => tube([a, [(a[0] + b[0]) / 
 
 export function shaftFront(_v = 0, d: Detail = 0): Prop {
   const q = mulberry32(909), out: Prop = [], fine = d === 0;
-  // The bluff: two shoulders, the back of it, and what leans against them.
-  const lump = (x: number, z: number, r: number, sx: number, h: number, sz: number, turn: number): Poly => xf(rock(q, r, { detail: fine ? 2 : 1, cuts: 9, rough: 0.06, squash: [sx, h, sz] }), { p: [x, r * h * 0.62, z], r: [0, turn, 0] });
-  out.push(part(join(lump(-4.7, -2.7, 2.7, 1.02, 1.36, 0.86, 0.1), lump(4.7, -2.7, 2.7, 1.02, 1.2, 0.86, -0.14), lump(0, -5.9, 3.2, 1.2, 1.55, 0.8, 0.3), lump(-8.8, -3.5, 2.1, 1.0, 0.95, 1.0, 0.4), xf(block(5.2, 3.4, 3.2, { y0: 0, bev: 0.4 }), { p: [0, 3.5, -2.9] })), slate));
+  // The bluff: ledges of slate, one leaning on the other, and the hill they stick out of.
+  const ledge = (x: number, y: number, z: number, w: number, h: number, dp: number, turn: number, lean = 0): Poly => xf(warp(block(w, h, dp, { bev: Math.min(w, h, dp) * 0.16, n: fine ? 3 : 1 }), (px, py, pz) => [px * (1 - 0.1 * (py / h + 0.5)) + 0.12 * Math.sin(py * 2.1 + x), py + 0.1 * Math.sin(px * 1.7 + z), pz * (1 - 0.14 * (py / h + 0.5)) + 0.1 * Math.sin(px * 2.3 + py)]), { p: [x, y, z], r: [lean, turn, 0.05 * Math.sin(x * 3)] });
+  const side = (m: number): Poly[] => [ledge(m * 3.5, 1.7, -1.7, 2.7, 4.4, 2.6, m * 0.12), ledge(m * 5.7, 1.1, -2.3, 2.6, 3.4, 2.9, m * -0.24), ledge(m * 4.5, 4.1, -3.1, 3.4, 2.3, 2.8, m * 0.3, -0.06), ledge(m * 7.6, 0.8, -3.6, 2.8, 2.6, 3, m * 0.36), ledge(m * 2.9, 5.2, -2.6, 2.4, 1.6, 2.2, m * -0.2), ...(fine ? [ledge(m * 6.2, 3.1, -3.3, 1.8, 1.2, 2, m * 0.5), ledge(m * 9.3, 0.4, -4.4, 2.2, 1.7, 2.4, m * -0.3), ledge(m * 3.1, 0.3, -0.35, 1.1, 0.9, 0.9, m * 0.7)] : [])];
+  out.push(part(join(...side(-1), ...side(1), ledge(0, 5, -2.7, 4.4, 2.6, 2.6, 0.04), ledge(0.5, 6.7, -3.9, 4.2, 1.7, 2.6, -0.16)), slate));
+  out.push(part(xf(warp(loft([{ y: -0.6, rx: 11.4, rz: 6.4 }, { y: 1.6, rx: 10.4, rz: 5.6 }, { y: 4, rx: 7.6, rz: 4.3 }, { y: 5.8, rx: 4.8, rz: 2.9 }, { y: 6.6, rx: 2, rz: 1.2 }], { n: fine ? 26 : 12 }), (x, y, z) => [x + 0.35 * Math.sin(z * 0.9 + y), y + 0.22 * Math.sin(x * 0.8), z]), { p: [0.2, 0, -7.6] }), turf));
   // The mouth. The timber is the best there is, and somebody has hammered every wedge of it.
   out.push(part(join(...[-1, 1].flatMap((s) => [log([s * 1.75, -0.3, 0.05], [s * 1.55, 3.3, 0.05], 0.27), log([s * 1.7, -0.3, -1.5], [s * 1.5, 3.2, -1.5], 0.24), log([s * 1.55, 2.3, 0.05], [s * 0.75, 3.35, 0.05], 0.13)]), log([-2.35, 3.55, 0.05], [2.35, 3.55, 0.05], 0.3), log([-2.1, 3.42, -1.5], [2.1, 3.42, -1.5], 0.25), ...(fine ? [-1.4, -0.7, 0, 0.7, 1.4].map((x) => xf(block(0.5, 0.09, 1.9), { p: [x, 3.76, -0.8], r: [0, 0.05 * x, 0] })) : [])), prop));
   out.push(part(xf(block(3.3, 3.5, 0.1, { y0: -0.2 }), { p: [0, 0, -1.75] }), DARK));

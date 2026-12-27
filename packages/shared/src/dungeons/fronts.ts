@@ -42,8 +42,8 @@ export const FRONTS: Readonly<Record<string, Front>> = {
   },
   /** The timbered mouth of a pit in a bluff of slate, the headframe behind it, a hut for tallies, a full tub. */
   griffon_shaft: {
-    clear: 19,
-    walls: [{ x: -4.7, z: -2.6, hx: 2.75, hz: 2.3, h: 8 }, { x: 4.7, z: -2.6, hx: 2.75, hz: 2.3, h: 7 }, { x: 0, z: -4.6, hx: 3.6, hz: 2.9, h: 13 }, { x: -8.8, z: -3.5, r: 2.2, h: 4 }, { x: 8.2, z: -0.9, hx: 1.55, hz: 1.35, h: 3.2, yaw: -0.24 }, { x: 2.75, z: 3.6, hx: 0.75, hz: 0.98, h: 1.4, yaw: 0.3 }, { x: -5.5, z: 2.3, r: 1.7, h: 1.3 }],
+    clear: 21,
+    walls: [{ x: -4.6, z: -2.2, hx: 2.6, hz: 1.9, h: 6 }, { x: 4.6, z: -2.2, hx: 2.6, hz: 1.9, h: 6 }, { x: 0.2, z: -7.8, hx: 7.6, hz: 5.4, h: 7 }, { x: -8.6, z: -5.6, hx: 2.6, hz: 3.2, h: 3 }, { x: 8.9, z: -5.8, hx: 2.6, hz: 3.4, h: 3 }, { x: 8.2, z: -0.9, hx: 1.55, hz: 1.35, h: 3.2, yaw: -0.24 }, { x: 2.75, z: 3.6, hx: 0.75, hz: 0.98, h: 1.4, yaw: 0.3 }, { x: -5.5, z: 2.3, r: 1.7, h: 1.3 }],
   },
   /** A gate between two square towers, what there is of the wall, a gallows and a drum. */
   deserters_keep: {
