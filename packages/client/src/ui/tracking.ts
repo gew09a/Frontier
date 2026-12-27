@@ -68,6 +68,8 @@ export interface Tracking {
 const NONE: ReadonlySet<string> = new Set();
 /** Further than this is not home but a journey. */
 const HOME_M = 150;
+/** And so far off is a long way: what has just been given waits for what is nearer than HOME_M. */
+const LONG_M = 500;
 /** One town, from one end to the other. */
 const HERE_M = 130;
 /** So far into another country one is there, and not only on a road that cuts a corner of it. Looked at every so often. */
@@ -138,7 +140,9 @@ export function createTracking(ui: Ui): Tracking {
     const fresh = tasks.filter((x) => !known.has(x.id) && !(x.kind === 'tale' && x.asks)).at(-1), joined = who === pinsOf && performance.now() - since >= BASELINE_MS;
     // What comes in while one is still joining was in the log before: nobody has just been given it.
     // An errand is carried along until one passes there: it does not turn the arrow round in the middle of the way.
-    if (fresh && begun) id = !joined || (fresh.kind === 'tale' && (fresh.d.page || isErrand(fresh.d) || isLater(fresh))) ? near() : fresh.id;
+    // Nor does anything that is a long way off, as long as there is something to do right here.
+    const first = (x: Task): string => (farTo(x) <= LONG_M ? x.id : can.filter((o) => o !== x && farTo(o) <= HOME_M).sort((o, u) => farTo(o) - farTo(u))[0]?.id ?? x.id);
+    if (fresh && begun) id = !joined || (fresh.kind === 'tale' && (fresh.d.page || isErrand(fresh.d) || isLater(fresh))) ? near() : first(fresh);
     for (const x of tasks) if (!known.has(x.id)) gaveUp.delete(x.id);
     // Just done, and whoever waits for it is a long way off: first what there is to do here, or one runs home and comes straight back up.
     const mine = tasks.find((x) => x.id === id);
@@ -197,8 +201,10 @@ export function createTracking(ui: Ui): Tracking {
     return near;
   };
 
+  /** Metres from the mouth of the cave on to whoever is meant, by road if that is known. Nothing for what lies down here itself. */
+  const beyond = (task: Task, mouth: Goal): number => { const g = goalNow(task), sheet = state.me?.sheet ?? 0; return (g.under ?? 0) === sheet || !Number.isFinite(g.r) ? 0 : guides.get(zone ?? '')?.far(`far:${task.id}`) ?? Math.hypot(g.x - mouth.x, g.z - mouth.z); };
   const lead = (task: Task): Lead => {
-    const g = aim(task), me = state.me, by = me && Number.isFinite(g.r) && g !== near && me.mode !== FLYING ? guide() : null, below = me?.sheet ? leadBelow(me, g) : null; if (below) return below; if (by && !me?.sheet) return by.lead(task.id, me!, me!.level, g, performance.now());
+    const g = aim(task), me = state.me, by = me && Number.isFinite(g.r) && g !== near && me.mode !== FLYING ? guide() : null, below = me?.sheet ? leadBelow(me, g) : null; if (below) { below.away += beyond(task, g); return below; } if (by && !me?.sheet) return by.lead(task.id, me!, me!.level, g, performance.now());
     straight.x = g.x; straight.z = g.z; straight.away = me ? Math.hypot(g.x - me.x, g.z - me.z) : 0; return straight;
   };
 
