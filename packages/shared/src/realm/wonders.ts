@@ -10,6 +10,7 @@ import { cellKey, type Heart, type RegionPlan } from './plan.ts';
 import { COAST_WONDERS } from './wonders/coast.ts';
 import { DOWNS_WONDERS } from './wonders/downs.ts';
 import { FENS_WONDERS } from './wonders/fens.ts';
+import { MARCH_WONDERS } from './wonders/march.ts';
 import { REACH_WONDERS } from './wonders/reach.ts';
 import { GLOAM_WONDERS } from './wonders/gloam.ts';
 import type { Wonder } from './wonders/kit.ts';
@@ -20,7 +21,7 @@ import { WOODS_WONDERS } from './wonders/woods.ts';
  * rider, a tor, a yard full of ships. One file for each country in wonders/. The plan as it is baked says where the middle of a place lies and which way it faces; what
  * stands here is laid over it when the land is there, on both sides alike. Nothing is drawn by lot that would have to be told.
  */
-const WONDERS: Readonly<Record<string, Wonder>> = { ...DOWNS_WONDERS, ...COAST_WONDERS, ...REACH_WONDERS, ...FENS_WONDERS, ...WOODS_WONDERS, ...GLOAM_WONDERS };
+const WONDERS: Readonly<Record<string, Wonder>> = { ...DOWNS_WONDERS, ...COAST_WONDERS, ...REACH_WONDERS, ...MARCH_WONDERS, ...FENS_WONDERS, ...WOODS_WONDERS, ...GLOAM_WONDERS };
 
 const heartOf = (plan: Pick<RegionPlan, 'book'>, h: Heart): string | undefined => plan.book.draft.areas[h.area.slice(h.area.indexOf(':') + 1)]?.heart;
 /** Where the middle of it lies: the plan only knows the spot where there is something to do. */
