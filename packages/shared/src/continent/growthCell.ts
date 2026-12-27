@@ -3,7 +3,7 @@ import { mulberry32 } from '../rng.ts';
 import type { ScatterKind, ScatterProp } from '../frontier/layout.ts';
 import { CELL_M, type BiomeId, type BiomeMix, type Land, type RegionId } from './api.ts';
 import { FARMED } from './fields.ts';
-import { BIOME_GROWTH, growthDef, type GrowthOdds, type SetId } from './growth.ts';
+import { growthDef, growthOf, type GrowthOdds, type SetId } from './growth.ts';
 
 /**
  * Plants one cell. Everything hangs on a lattice that runs through the whole continent, so a cell can
@@ -66,8 +66,8 @@ export function canStand(land: GrowthLand, kind: ScatterKind, x: number, z: numb
 /** Open country, where trees keep to the folds of the land and fallen rocks to the foot of what they fell from: 0 not at all … 1 nearly always. Its backs are bare, for grass and sheep and sand. */
 const FOLDED: Partial<Record<BiomeId, number>> = { meadow: 0.8, downs: 1, steppe: 0.9, heath: 0.6, alpine: 0.5, savanna: 0.5, tundra: 0.6, scrub: 0.4, dunes: 0.8, mesa: 1, badlands: 0.9, rift: 0.5 };
 /** How many times the usual number of trees stands here: 0 in the open, about 2 in the thick of a copse. `fold`: 0 on a ridge, 1 in a hollow. */
-export function groveAt(biome: BiomeId, x: number, z: number, fold: number): number {
-  const g = BIOME_GROWTH[biome], k = FOLDED[biome] ?? 0, p = patches(x, z, g.groveM, 11) * 0.7 + 0.3 * patches(x, z, g.groveM * 0.31, 12);
+export function groveAt(biome: BiomeId, x: number, z: number, fold: number, region?: RegionId | null): number {
+  const g = growthOf(biome, region), k = FOLDED[biome] ?? 0, p = patches(x, z, g.groveM, 11) * 0.7 + 0.3 * patches(x, z, g.groveM * 0.31, 12);
   // Groves with open ground between, and as many trees over all as if they stood evenly.
   if (!k) return 1 - g.grove + g.grove * 2 * smooth(0.36, 0.64, p);
   return (1 - g.grove) * 0.3 + g.grove * 2.8 * smooth(0.46, 0.60, p * (1 - 0.5 * k) + fold * 0.5 * k);
@@ -84,7 +84,10 @@ export const foldOf = (here: number, a: number, b: number, c: number, d: number)
 export const wallBy = (here: number, a: number, b: number, c: number, d: number): boolean => Math.abs(a - here) > 11 || Math.abs(b - here) > 11 || Math.abs(c - here) > 11 || Math.abs(d - here) > 11;
 /** What is left of the trees beside a wall, in the countries whose walls are what one goes there to see. */
 const BY_WALL: Partial<Record<BiomeId, number>> = { downs: 0.1, oldgrowth: 0.3 };
-export const openedAt = (biome: BiomeId, wall: boolean): number => (wall ? BY_WALL[biome] ?? 1 : 1);
+/** And in Dawnreach whatever the ground: her edges stand in fields and meadows, as they do in half the world, so there the country says it and not the ground. */
+const BY_WALL_IN: Partial<Record<RegionId, number>> = { dawnreach: 0.15 };
+const thinned = (biome: BiomeId, region: RegionId | null | undefined): number | undefined => (region ? BY_WALL_IN[region] : undefined) ?? BY_WALL[biome];
+export const openedAt = (biome: BiomeId, wall: boolean, region?: RegionId | null): number => (wall ? thinned(biome, region) ?? 1 : 1);
 /** Metres from its trunk within which a tree there may have no wall: none hangs over an edge, none stands half in it. */
 const LIP = 9, LIP_HIGH = 5.5;
 const onALip = (land: GrowthLand, x: number, z: number): boolean => {
@@ -130,11 +133,11 @@ interface Seed { ix: number; iz: number; x: number; z: number; kind: ScatterKind
 const tries = (per: number): number => { const k = per / sq(CELL_M / STEP); return Math.min(0.98, k * (1.1 + 7 * k)); };
 
 function seedAt(land: GrowthLand, ix: number, iz: number, clear: ClearAt | undefined, sets: readonly PlacedSet[], folds: Folds): Seed | null {
-  const x = (ix + 0.5 + (roll(ix, iz, 1) - 0.5) * 0.98) * STEP, z = (iz + 0.5 + (roll(ix, iz, 2) - 0.5) * 0.98) * STEP, biome = biomeByDice(land, x, z, roll(ix, iz, 3)), g = BIOME_GROWTH[biome];
+  const x = (ix + 0.5 + (roll(ix, iz, 1) - 0.5) * 0.98) * STEP, z = (iz + 0.5 + (roll(ix, iz, 2) - 0.5) * 0.98) * STEP, biome = biomeByDice(land, x, z, roll(ix, iz, 3)), region = land.region?.(x, z), g = growthOf(biome, region);
   // Where people farm, the ground is kept clear, and what is left stands in the hedges.
   const farm = FARMED.has(biome) ? land.field?.(x, z) ?? null : null;
-  const walls = BY_WALL[biome] !== undefined, wall = walls && !farm && folds.wall(x, z), firm = standsFirm(biome, land.region?.(x, z));
-  if (roll(ix, iz, 4) > (farm ? (farm.edge < HEDGE_M ? IN_HEDGE : IN_FIELD) : tries(g.per * (firm ? copseAt(x, z, folds.fold(x, z)) : groveAt(biome, x, z, FOLDED[biome] ? folds.fold(x, z) : 0)) * openedAt(biome, wall)))) return null;
+  const walls = thinned(biome, region) !== undefined, wall = walls && !farm && folds.wall(x, z), firm = standsFirm(biome, region);
+  if (roll(ix, iz, 4) > (farm ? (farm.edge < HEDGE_M ? IN_HEDGE : IN_FIELD) : tries(g.per * (firm ? copseAt(x, z, folds.fold(x, z)) : groveAt(biome, x, z, FOLDED[biome] ? folds.fold(x, z) : 0, region)) * openedAt(biome, wall, region)))) return null;
   const [kind, , lo = 0.85, hi = 1.2] = pickKind(farm ? HEDGEROW : wall ? (biome === 'oldgrowth' ? FALLEN : THORNS) : g.kinds, roll(ix, iz, 5)), s = lo + (hi - lo) * pow(roll(ix, iz, 6), 1.3), d = growthDef(kind);
   if (sets.some((q) => sq(q.x - x) + sq(q.z - z) < sq(q.r + d.r * s)) || !canStand(land, kind, x, z, s) || (clear && !clear(x, z, d.r * s)) || (walls && d.h * s > 3 && onALip(land, x, z))) return null;
   return { ix, iz, x, z, kind, s, gap: d.gap * (0.6 + 0.4 * s), dice: roll(ix, iz, 7), state: 0 };
@@ -212,7 +215,7 @@ function setsNear(land: GrowthLand, x: number, z: number, r: number, clear?: Cle
   const out: PlacedSet[] = [], far = r * Math.SQRT2 + 30;
   for (let k = Math.floor((z - far) / SET_M); k <= Math.floor((z + far) / SET_M); k++) for (let i = Math.floor((x - far) / SET_M); i <= Math.floor((x + far) / SET_M); i++) {
     // Well inside its square, so that two of them never meet.
-    const sx = (i + 0.25 + 0.5 * roll(i, k, 21)) * SET_M, sz = (k + 0.25 + 0.5 * roll(i, k, 22)) * SET_M, odds = BIOME_GROWTH[biomeByDice(land, sx, sz, 0)].sets;
+    const sx = (i + 0.25 + 0.5 * roll(i, k, 21)) * SET_M, sz = (k + 0.25 + 0.5 * roll(i, k, 22)) * SET_M, odds = growthOf(biomeByDice(land, sx, sz, 0), land.region?.(sx, sz)).sets;
     if (!odds) continue;
     let q = roll(i, k, 23), id: SetId | null = null;
     for (const [s, w] of odds) { if (q < w) { id = s; break; } q -= w; }
