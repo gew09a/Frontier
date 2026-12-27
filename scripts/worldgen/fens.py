@@ -195,7 +195,7 @@ def land(done, w, say):
         free = np.minimum(free, np.hypot(w.xs - t['x'], w.zs - t['z']) - t['r'] - 8)
     basins = []
     for k, (x, z, long, wide, turn, deep) in enumerate(MERES):
-        basins.append((np.maximum(oval(w, x, z, long, wide, turn, 60 + k, 0.8), -free), deep, 0))
+        basins.append((np.maximum(oval(w, x, z, long, wide, turn, 60 + k, 0.8), -free), deep + 1.0, 0))
     speck = D.noise(w, 186, 82, 3) - 0.015 + 0.45 * firm + 0.10 * smooth(0, 60, 40 - streamside)
     basins.append((np.maximum(speck * 90, -free), 0.55, 1))
     still = sea.copy()
@@ -223,8 +223,10 @@ def land(done, w, say):
                 break
             out = cv2.distanceTransform((~here).astype(np.uint8), cv2.DIST_L2, 5) * CELL
             # Its shore is where its floor comes up through the water, not the edge of a cell.
-            f = np.where(out < 30, np.maximum(blur(e.astype(np.float32), 6, CELL) + 4, 0.55 * (out - 3)), 1e3)
-            floor = np.where(f < 0, lv - deep * smooth(0, 24, -f) * (1 + 0.4 * D.noise(w, 187, 30, 2)) + 0.05 * f.clip(-3, 0), lv + 0.06 * f)
+            f = blur(e.astype(np.float32), 6, CELL) + 4
+            f = np.where(here, np.minimum(f, -0.5), np.where(out < 30, np.maximum(f, 0.55 * (out - 3)), 1e3))
+            # Reed stands in water up to a man's thigh: a mere has a fringe of it, and is open and deep behind that.
+            floor = np.where(f < 0, lv - deep * smooth(0, 24 if small else 17, -f) * (1 + (0.4 if small else 0.2) * D.noise(w, 187, 30, 2)) + 0.05 * f.clip(-3, 0), lv + 0.06 * f)
             h = np.where(f < 0, np.minimum(h, floor), np.where((f < 12) & ~sea, np.maximum(h, floor), h)).astype(np.float32)
             ids[here | (out < 11)] = n_
             still |= here

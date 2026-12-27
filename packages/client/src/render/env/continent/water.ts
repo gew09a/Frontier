@@ -127,6 +127,9 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
     vec3 shoal = mix( vec3( 0.070, 0.150, 0.135 ), vec3( 0.085, 0.265, 0.235 ), south ), abyss = mix( vec3( 0.012, 0.044, 0.066 ), vec3( 0.010, 0.070, 0.098 ), south );
     shoal = mix( shoal, vec3( 0.095, 0.150, 0.160 ), cold ); abyss = mix( abyss, vec3( 0.022, 0.048, 0.066 ), cold );
     if ( ! sea ) { shoal = mix( shoal, vec3( 0.075, 0.105, 0.080 ), 0.7 ); abyss = mix( abyss, vec3( 0.020, 0.042, 0.042 ), 0.7 ); }
+    // Where the river gives up, in the Sallowfen, it carries the mud of four countries.
+    float silt = sea || swamp ? 0.0 : 0.85 * ( 1.0 - smoothstep( 950.0, 1300.0, length( p - vec2( -3050.0, 3700.0 ) ) ) );
+    shoal = mix( shoal, vec3( 0.098, 0.092, 0.050 ), silt ); abyss = mix( abyss, vec3( 0.038, 0.044, 0.026 ), silt );
     if ( swamp ) { shoal = vec3( 0.062, 0.066, 0.030 ); abyss = vec3( 0.026, 0.030, 0.016 ); }
     float d = max( 0.0, vDeep ), murk = 1.0 - exp( - d * ( sea ? 0.24 : swamp ? 2.2 : speed > 0.1 ? 1.30 : 0.75 ) );
     vec3 body = mix( shoal, abyss, murk ) * ( 0.86 + 0.28 * w1.z );
@@ -136,7 +139,7 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
     graze *= swamp ? 0.55 : 0.82;
     vec3 back = reflect( - eye, nor ); back.y = abs( back.y );
     vec3 sky = mix( uSkyLow, uSkyHigh, smoothstep( 0.0, 0.62, back.y ) );
-    ${PAINTED ? '// Water has a colour of its own even where it mirrors: grey sky does not make a grey lake.\n    if ( ! swamp ) sky *= mix( vec3( 0.66, 0.84, 0.92 ), vec3( 0.55, 0.85, 0.86 ), south );' : ''}
+    ${PAINTED ? '// Water has a colour of its own even where it mirrors: grey sky does not make a grey lake.\n    if ( ! swamp ) sky *= mix( mix( vec3( 0.66, 0.84, 0.92 ), vec3( 0.55, 0.85, 0.86 ), south ), vec3( 0.90, 0.92, 0.82 ), silt );' : ''}
     float glint = pow( max( dot( back, uSunDir ), 0.0 ), mix( 60.0, 420.0, close ) );
     // Sparks where a small wave happens to stand right.
     float spark = smoothstep( 0.80, 0.98, w2.z * 0.6 + w1.z * 0.55 ) * pow( max( dot( back, uSunDir ), 0.0 ), 14.0 );
