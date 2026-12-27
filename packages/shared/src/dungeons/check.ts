@@ -3,7 +3,7 @@ import { AURAS } from '../data/auras.ts';
 import { GOODS } from '../data/goods.ts';
 import { UNIQUES } from '../items/uniques.ts';
 import { createCollisionWorld, resolveCollisions, type CollisionWorld } from '../world.ts';
-import { DUNGEON_CLIMB, DUNGEON_STOREY, gateColliderOf, groundOf } from './index.ts';
+import { gateColliderFor, groundFor, rulesOf } from './index.ts';
 import { buildNav, cellAt, navField, wayLength } from './nav.ts';
 import { membersFor, postOf, wonBy } from './packs.ts';
 import { DUNGEON_MAX_PLAYERS } from './scaling.ts';
@@ -14,8 +14,8 @@ import type { Act, DungeonDef, Rule } from './types.ts';
  * can be played from the first step to the last boss. Returns what is wrong, in words. Tests run it over all of them.
  */
 export function dungeonWorld(def: DungeonDef, open: ReadonlySet<string>): CollisionWorld {
-  const g = groundOf(def.id);
-  return createCollisionWorld(g.bounds, [...g.colliders, ...def.gates.filter((d) => !open.has(d.id)).map((d) => gateColliderOf(def.id, d.id))], g.height, DUNGEON_CLIMB, DUNGEON_STOREY);
+  const g = groundFor(def), { climb, storey, ...rest } = rulesOf(def);
+  return createCollisionWorld(g.bounds, [...g.colliders, ...def.gates.filter((d) => !open.has(d.id)).map((d) => gateColliderFor(def, d.id))], g.height, climb, storey, rest);
 }
 
 /** A little below walking pace. */
@@ -30,7 +30,7 @@ function* everyAct(def: DungeonDef): Generator<Act> {
 }
 
 export function checkDungeon(def: DungeonDef): string[] {
-  const bad: string[] = [], g = groundOf(def.id), say = (s: string): void => { bad.push(s); };
+  const bad: string[] = [], g = groundFor(def), say = (s: string): void => { bad.push(s); };
   const ids = (what: string, list: readonly { id: string }[]): Set<string> => { const s = new Set<string>(); for (const { id } of list) { if (s.has(id)) say(`two ${what} are called ${id}`); s.add(id); } return s; };
   const rooms = ids('rooms', def.rooms), gates = ids('gates', def.gates), packs = ids('packs', def.packs), fixtures = ids('fixtures', def.fixtures), bosses = ids('bosses', def.bosses), hazards = ids('hazards', def.hazards), points = ids('checkpoints', def.checkpoints);
   const pools = new Map(def.pools.map((p) => [p.id, p]));
@@ -105,7 +105,7 @@ export function checkDungeon(def: DungeonDef): string[] {
 
 /** Everything that can be got at from the entrance is done, whatever that opens is opened, and so on until nothing new happens. */
 export function playThrough(def: DungeonDef): { done: Set<string>; rooms: Set<string>; order: string[] } {
-  const g = groundOf(def.id), open = new Set(startsOpen(def)), done = new Set<string>(), rooms = new Set<string>(), order: string[] = [], start = def.checkpoints[0]!;
+  const g = groundFor(def), open = new Set(startsOpen(def)), done = new Set<string>(), rooms = new Set<string>(), order: string[] = [], start = def.checkpoints[0]!;
   const happens = (e: string): void => { if (done.has(e)) return; done.add(e); order.push(e); };
   const has = (e: string | undefined): boolean => !e || e.split('+').every((x) => done.has(x));
   const fired = new Set<Rule>();
@@ -144,5 +144,5 @@ function flood(nav: ReturnType<typeof buildNav>, from: number): Uint8Array {
 
 /** Metres on foot from one place to another with these gates open, for tests and tools. */
 export function walkingDistance(def: DungeonDef, open: ReadonlySet<string>, ax: number, az: number, bx: number, bz: number): number {
-  return wayLength(navField(buildNav(dungeonWorld(def, open), groundOf(def.id).inside), bx, bz, 500), ax, az);
+  return wayLength(navField(buildNav(dungeonWorld(def, open), groundFor(def).inside), bx, bz, 500), ax, az);
 }
