@@ -221,8 +221,15 @@ def seacliff(w, h, coast, c):
     strand = np.clip(5 + 26 * (w.noise(161, 130, 3) + 0.1), 2, 24)
     into = coast - strand + 11 * w.noise(162, 62, 3) + c.get('ragged', 1.0) * w.noise(164, 24, 2)
     wall = 0.5 + 0.09 * np.clip(coast, 0, 60) + c.get('hang', 2.5) * np.maximum(into, 0)
+    if c.get('shingle'):
+        # What the sea has thrown up before it: a low bank, here higher, there gone.
+        wall = wall + c['shingle'] * np.exp(-((coast - 9) / 5.5) ** 2) * np.clip(0.55 + 1.6 * w.noise(165, 70, 2), 0, 1)
     new = np.minimum(top, wall)
     k = smooth(9, 14, top) * (1 - smooth(70, 105, coast)) * (coast > 0)
+    if c.get('shingle'):
+        # Of the old shore something stands outside the line the coast is drawn by: it would be left as a row of cones before the cliff.
+        rest = (coast <= 0) & (h > 0.3)
+        h = np.where(rest, h + (np.minimum(h, wall) - h) * smooth(9, 14, top), h)
     return (h + (new - h) * k).astype(np.float32)
 
 
@@ -248,6 +255,58 @@ def oval(w, x, z, long, wide, turn, seed, rag=0.55):
     v = v + 0.35 * wide * np.sin(u / long * 1.9 + seed)
     n = noise(w, 1300 + seed, 62, 3) + 0.5 * noise(w, 1301 + seed, 24, 2)
     return (np.hypot(u / long, v / wide) * (1 + rag * n) - 1) * np.sqrt(long * wide)
+
+
+def outside(lake):
+    return cv2.distanceTransform((~lake).astype(np.uint8), cv2.DIST_L2, 5) * CELL
+
+
+def rimmed(h, lake, lv, streamside, away):
+    """Whatever runs past it and is laid beside it, a lake keeps its bed and its rim."""
+    return np.where((away > 0) & (away < 34) & (streamside > 4), np.maximum(h, lv + 0.4 + 0.03 * away), np.where(lake, np.minimum(h, lv - 0.3), h)).astype(np.float32)
+
+
+def reshaped(w, h, q, name, parts, rag=0.42, ring=31):
+    """A lake that was drawn with a round brush gets arms and bays, at its old height and in its old place. parts: (x, z, how long, how wide, which way).
+    Returns the ground, the map of what lies under which lake, where it is wet here, and how high it stands."""
+    n = [l['name'] for l in q['lakes']].index(name) + 1
+    lv, under = q['lakes'][n - 1]['level'], q['under'].copy()
+    part = under[w.win]
+    was = part == n
+    e = np.min([oval(w, x, z, long, wide, turn, 80 + k, rag) for k, (x, z, long, wide, turn) in enumerate(parts)], 0)
+    # The old rim goes: the ground runs on over it as it does further out.
+    near = cv2.dilate(was.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (ring, ring))) > 0
+    _d, (beyond,) = H.paint_cells(~near, [h], CELL)
+    k = 1 - smooth(ring * 2.5 - 45, ring * 2.5 - 5, outside(was))
+    h = (h + (np.maximum(blur(np.where(near, beyond, h).astype(np.float32), 24, CELL), lv + 1.2) - h) * k).astype(np.float32)
+    # Here a strand, there rock a few steps from the water.
+    h = np.where(e < 60, np.minimum(h, lv + 0.6 + 0.10 * np.maximum(e, 0) + 1.9 * np.maximum(e - 16 - 34 * np.clip(0.5 + 1.4 * noise(w, 192, 110, 2), 0, 1), 0)), h)
+    h = np.where(e < 0, lv - 0.3 - 5.5 * smooth(0, 34, -e), np.where(e < 40, np.maximum(h, lv + 0.35 + 0.05 * e), h)).astype(np.float32)
+    part[was] = 0
+    part[e < 0] = n
+    return h, under, e < 0, lv
+
+
+def pond(w, h, e, deep, ids, lakes, wet, sea):
+    """Shallow water in a hollow of its own: `e` metres to its shore, below nought inside. Writes its number into `ids`."""
+    # Two waters of different height never touch.
+    e = np.maximum(e, 22 - outside(wet)) if wet.any() else e
+    n, lab, stat, _c = cv2.connectedComponentsWithStats((e < -4).astype(np.uint8), connectivity=4)
+    for i in range(1, n):
+        if stat[i, cv2.CC_STAT_AREA] < 40:
+            continue
+        here = lab == i
+        out = outside(here)
+        # It is cut into the slope it lies on, never dammed up above it.
+        lv = round(float(np.percentile(h[here], 12)) - 0.15, 2)
+        lakes.append(dict(name='', kind='swamp', level=lv))
+        f = blur(e.astype(np.float32), 6, CELL) + 4
+        f = np.where(here, np.minimum(f, -0.5), np.where(out < 30, np.maximum(f, 0.55 * (out - 3)), 1e3))
+        floor = np.where(f < 0, lv - deep * smooth(0, 24, -f), lv + 0.06 * f)
+        h = np.where(f < 0, np.minimum(h, floor), np.where((f < 12) & ~sea, np.maximum(h, floor), h)).astype(np.float32)
+        ids[here | (out < 11)] = len(lakes)
+        wet = wet | here
+    return h, wet
 
 
 def pushed(w, lines, pushes):
@@ -306,7 +365,10 @@ def bed(r, seed, wild=1.0, falls=0):
     if falls:
         # In the hills it comes down in steps: a stretch that hardly falls, a fall, the next stretch.
         ends = 1 - smooth(0, 40, np.minimum(s, s[-1] - s))
-        lv = np.minimum.accumulate(B.falls(lv, s, seed, falls, 0.2) * (1 - ends) + lv * ends)
+        if 'fast' in r:
+            # Where a road goes through, and in a village, the water stands as high as people know it.
+            ends = np.maximum(ends, r['fast'])
+        lv = np.minimum.accumulate(B.falls(lv, s, seed, falls, 0.2) * (1 - ends) + (lv - 0.08 * ('fast' in r)) * ends)
     slope = H.ease(np.maximum(-np.gradient(lv, s), 0), 2)
     half = r['half'] * np.clip(1 + wild * (0.45 * fbm(s, np.full(n, seed * 5.9), SEED + 763, 130, 3) - 0.22 * smooth(0.03, 0.2, slope)), 0.7, 1.5)
     if r.get('young'):
@@ -324,7 +386,7 @@ def bed(r, seed, wild=1.0, falls=0):
         left, right = left + 5 * near, right + 5 * near
     if lv[-1] < 0.05:
         half, bank = half * (1 + 0.8 * (1 - smooth(10, 110, s[-1] - s))), np.minimum(bank, 0.35 + 0.4 * lv)
-    out = {k: v for k, v in r.items() if k not in ('young', 'fords')}
+    out = {k: v for k, v in r.items() if k not in ('young', 'fords', 'fast')}
     return dict(out, level=lv, half=half, bedL=half + left, bedR=half + right, deep=deep, bank=bank, crust=np.zeros(n), shaped=1, seed=seed)
 
 
@@ -419,7 +481,7 @@ def plain(w, h, r, o, seed, held):
     return new.astype(np.float32), streamside
 
 
-def waters(w, h, lines, keep, sites, lies=(), big=dict(room=78, wall=0.62), small=dict(room=20, wall=0.5, rise=0.22), heads=6.5, wild=1.0, over=7, first=200, falls=0):
+def waters(w, h, lines, keep, sites, lies=(), big=dict(room=78, wall=0.62), small=dict(room=20, wall=0.5, rise=0.22), heads=6.5, wild=1.0, over=7, first=200, falls=0, roads=()):
     """Every river that runs here gets a bed, a plain and, where it begins, a face to come out of. Abroad it stays what it is to the last number.
     lies: (x, z, how it lies) for rivers that are not like the others. Returns the ground, the lines, and metres to the nearest bank."""
     fresh, streamside = {}, np.full(w.shape, 1e3, np.float32)
@@ -429,7 +491,13 @@ def waters(w, h, lines, keep, sites, lies=(), big=dict(room=78, wall=0.62), smal
             fresh[k] = {f: v for f, v in r.items() if f not in ('fords', 'young')}
             continue
         meets = any(o is not r and o['kind'] == 'river' and np.hypot(o['x'] - r['x'][0], o['z'] - r['z'][0]).min() < 14 for o in lines)
-        new = bed(dict(r, young=not meets and inside[0] > 0), first + k, wild, falls)
+        r_ = dict(r, young=not meets and inside[0] > 0)
+        if falls and len(roads):
+            s = H.along(r['x'], r['z'])
+            near = np.min([np.hypot(l['x'][:, None] - r['x'], l['z'][:, None] - r['z']).min(0) for l in roads], 0) < 14
+            near |= w.at(keep, r['x'], r['z']) > 0.5
+            r_['fast'] = 1 - smooth(14, 50, np.abs(s[:, None] - s[near]).min(1)) if near.any() else np.zeros(len(s))
+        new = bed(r_, first + k, wild, falls)
         new['head'], new['mouth'] = r.get('head') or ('river' if meets else 'spring'), r.get('mouth') or ('sea' if r['level'][-1] < 0.05 else 'river')
         t, out = smooth(0, 60, inside), inside <= 4
         for f in ('level', 'half'):
@@ -445,7 +513,7 @@ def waters(w, h, lines, keep, sites, lies=(), big=dict(room=78, wall=0.62), smal
         fresh[k] = new
         wide = float(np.max(np.where(inside > 0, r['half'], 0))) > over
         o = next((o for a, b, o in lies if np.hypot(new['x'] - a, new['z'] - b).min() < 12), big if wide else small)
-        h, side = plain(w, h, new, o, k, None if wide else keep)
+        h, side = plain(w, h, new, o, k, None if wide and not o.get('held') else keep)
         if side is not None:
             streamside = np.minimum(streamside, side)
         if heads and not meets and inside[0] > 30 and w.at(keep, r['x'][:1], r['z'][:1])[0] < 0.3:
@@ -550,7 +618,18 @@ def eased(h, hold, walls=None, rounds=7, least=0.46):
     return h
 
 
-def finish(done, w, h, streams, streamside, still, keep, sites, say, roads=None, nest=(), crisp=None, pairs=(), rock=1.0, sunk=(), pools=None, pits=True, crumbs=0):
+def blunted(h, hold, much=3.5):
+    """No needles: what stands over everything twenty-five metres round it comes down, until it is a knoll."""
+    y, x = np.mgrid[-7:8, -7:8]
+    d = np.hypot(x, y)
+    ring = ((d >= 4.6) & (d <= 6.4)).astype(np.uint8)
+    for _ in range(3):
+        most = cv2.dilate(h, ring) + much
+        h = np.where(hold, h, np.minimum(h, most + 0.15 * np.maximum(h - most, 0))).astype(np.float32)
+    return h
+
+
+def finish(done, w, h, streams, streamside, still, keep, sites, say, roads=None, nest=(), crisp=None, pairs=(), rock=1.0, sunk=(), pools=None, pits=True, crumbs=0, coast=None):
     """What all of them have in common once the landforms stand: ground or wall and nothing between, scree, roads, places, ways out of every hollow."""
     p, q = done['people'], done['water']
     old = p['h'][w.win].astype(np.float32)
@@ -569,12 +648,16 @@ def finish(done, w, h, streams, streamside, still, keep, sites, say, roads=None,
         h, _low, _wall = M.crisp(w, h, hold, np.maximum(calm, keep), crisp)
     h = eased(h, hold, w.__dict__.get('walls'))
     if crumbs:
+        h = blunted(h, hold)
         h = M.crumbs(h, hold | (cv2.dilate(hold.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0), crumbs)
     steep = U.slope(h) > 0.95
     tall = blur(cv2.dilate(np.where(steep, h - cv2.erode(h, np.ones((9, 9), np.uint8)), 0).astype(np.float32), np.ones((7, 7), np.uint8)), 9, CELL)
     away = cv2.distanceTransform((~steep).astype(np.uint8), cv2.DIST_L2, 5) * CELL
     foot = h < blur(h, 22, CELL) - 0.3
     apart = smooth(2, 14, streamside) * smooth(4, 18, road) * (1 - calm) * (1 - keep) * rock
+    if coast is not None:
+        # The sea takes away what falls into it: under a cliff on the shore no heap stands.
+        apart = apart * smooth(34, 66, coast)
     h = np.where(still | steep | ~foot, h, h + scree(w, away, tall, apart) * smooth(5, 10, tall)).astype(np.float32)
     # Its own border first, then roads and places, or they would be laid into ground that is not there.
     b = border(w)

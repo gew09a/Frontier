@@ -83,7 +83,7 @@ export const foldOf = (here: number, a: number, b: number, c: number, d: number)
 /** Ground beside a wall is no fold, however much stands over it: there it stays open, or nobody would see the wall. The same five heights are asked. */
 export const wallBy = (here: number, a: number, b: number, c: number, d: number): boolean => Math.abs(a - here) > 11 || Math.abs(b - here) > 11 || Math.abs(c - here) > 11 || Math.abs(d - here) > 11;
 /** What is left of the trees beside a wall, in the countries whose walls are what one goes there to see. */
-const BY_WALL: Partial<Record<BiomeId, number>> = { downs: 0.1 };
+const BY_WALL: Partial<Record<BiomeId, number>> = { downs: 0.1, oldgrowth: 0.3 };
 export const openedAt = (biome: BiomeId, wall: boolean): number => (wall ? BY_WALL[biome] ?? 1 : 1);
 /** Metres from its trunk within which a tree there may have no wall: none hangs over an edge, none stands half in it. */
 const LIP = 9, LIP_HIGH = 5.5;
@@ -119,6 +119,8 @@ function foldsRound(land: GrowthLand, cx: number, cz: number): Folds {
 const HEDGEROW: readonly GrowthOdds[] = [['hawthorn', 0.6, 0.7, 1.15], ['fieldelm', 0.27, 0.8, 1.15], ['appletree', 0.13, 0.9, 1.1]];
 /** And at the foot of a wall and on top of it: a thorn here and there, and what has come down. */
 const THORNS: readonly GrowthOdds[] = [['hawthorn', 0.62, 0.7, 1.05], ['boulder', 0.38, 0.5, 1.2]];
+/** In the old wood no thorn finds light: there lie blocks and trunks, and one of the great trees stands between. */
+const FALLEN: readonly GrowthOdds[] = [['boulder', 0.4, 0.8, 1.6], ['log', 0.24, 0.9, 1.4], ['stump', 0.16, 0.8, 1.2], ['mossoak', 0.2, 0.85, 1.1]];
 export const HEDGE_M = 3;
 const IN_HEDGE = 0.2, IN_FIELD = 0.0015;
 
@@ -133,7 +135,7 @@ function seedAt(land: GrowthLand, ix: number, iz: number, clear: ClearAt | undef
   const farm = FARMED.has(biome) ? land.field?.(x, z) ?? null : null;
   const walls = BY_WALL[biome] !== undefined, wall = walls && !farm && folds.wall(x, z), firm = standsFirm(biome, land.region?.(x, z));
   if (roll(ix, iz, 4) > (farm ? (farm.edge < HEDGE_M ? IN_HEDGE : IN_FIELD) : tries(g.per * (firm ? copseAt(x, z, folds.fold(x, z)) : groveAt(biome, x, z, FOLDED[biome] ? folds.fold(x, z) : 0)) * openedAt(biome, wall)))) return null;
-  const [kind, , lo = 0.85, hi = 1.2] = pickKind(farm ? HEDGEROW : wall ? THORNS : g.kinds, roll(ix, iz, 5)), s = lo + (hi - lo) * pow(roll(ix, iz, 6), 1.3), d = growthDef(kind);
+  const [kind, , lo = 0.85, hi = 1.2] = pickKind(farm ? HEDGEROW : wall ? (biome === 'oldgrowth' ? FALLEN : THORNS) : g.kinds, roll(ix, iz, 5)), s = lo + (hi - lo) * pow(roll(ix, iz, 6), 1.3), d = growthDef(kind);
   if (sets.some((q) => sq(q.x - x) + sq(q.z - z) < sq(q.r + d.r * s)) || !canStand(land, kind, x, z, s) || (clear && !clear(x, z, d.r * s)) || (walls && d.h * s > 3 && onALip(land, x, z))) return null;
   return { ix, iz, x, z, kind, s, gap: d.gap * (0.6 + 0.4 * s), dice: roll(ix, iz, 7), state: 0 };
 }
