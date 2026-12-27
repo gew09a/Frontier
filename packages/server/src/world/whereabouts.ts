@@ -1,5 +1,18 @@
 import { NODES, nodeAt, PLACES, placeAt, REGIONS, regionAt, trueX, type ClassId, type FeedbackPlace } from '@frontier/shared';
+import type { PlayerEntity } from '../sim/entities.ts';
 import type { World } from '../sim/world.ts';
+
+/** The country somebody is in, as people call it. */
+export function landOf(world: World, p: PlayerEntity): string {
+  const zone = world.zones.get(p.zoneKey)?.def, land = zone?.id === 'continent' ? regionAt(trueX(p.move.x), p.move.z) : null;
+  return land ? REGIONS[land].name : zone?.name ?? 'on the way';
+}
+/** "The Aldermark, Hollowdown": the place, where it has a name, and the country. */
+export function spotOf(world: World, p: PlayerEntity): string {
+  const x = trueX(p.move.x), z = p.move.z, spot = placeAt(p.zoneId, x, z), node = p.zoneId === 'frontier' ? nodeAt(x, z) : null;
+  const name = spot ? PLACES[spot].name : node ? NODES[node].name : null, land = landOf(world, p);
+  return name && name !== land ? `${name}, ${land}` : land;
+}
 
 export interface Whereabouts { level: number; classId: ClassId; at: FeedbackPlace; /** For people: "The Aldermark, Hollowdown, at 120 / -45". */ where: string }
 
