@@ -53,11 +53,9 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
   tuesday_conger: { name: 'The Tuesday Conger', title: 'Also Seen on Fridays', kind: 'swift', rank: 'elite', level: 17, body: 'serpent_giant', scale: 1.3, tint: ['#e6e4dc', 0.45], abilities: ['e_drag_down', 'e_venom_spray', 'e_rend'], hide: 'leather', carries: 'chief', tough: 1.2 },
   nobodys_lamp: { name: 'A Lamp With Nobody', title: 'Going Round Again', kind: 'caster', rank: 'elite', level: 21, body: 'bog_wraith', scale: 1.3, tint: ['#4a5a6a', 0.5], abilities: ['e_firebolt', 'e_dread', 'e_candle_flick'], school: 'fire', hide: 'bare', carries: 'chief', tough: 1.2 },
 
-  // ── Below and above, in the two dungeons (NOTES.md). They stand nowhere on the land. ──
+  // ── Below, in Wreckers' Deep (NOTES.md). They stand nowhere on the land. Those of the Stormglass are in dungeons/stormglass_light. ──
   figurehead: { name: 'The Figurehead', title: 'Off the Constant Heart', kind: 'brute', rank: 'boss', level: 19, body: 'treant', scale: 0.9, tint: ['#c04a3a', 0.4], abilities: ['e_ground_slam', 'e_heavy_blow', 'e_wail'], hide: 'stone', carries: 'chief' },
   captain_thrice: { name: 'Captain Thrice', title: 'Went Down Three Times', kind: 'fighter', rank: 'boss', level: 20, body: 'pirate_captain', scale: 1.15, abilities: ['e_sabre_rush', 'e_sweeping_blade', 'e_volley_fire', 'e_drag_down'], hide: 'mail', carries: 'chief' },
-  long_wednesday: { name: 'The Long Wednesday', title: 'Went On for Nine Days', kind: 'caster', rank: 'boss', level: 21, body: 'water_elemental', scale: 1.5, tint: ['#7d8a94', 0.5], abilities: ['e_brine_bolt', 'e_geyser', 'e_drag_down'], school: 'frost', hide: 'bare', carries: 'chief' },
-  rowan_night: { name: 'The Rowan Night', title: 'Eight Years in Glass', kind: 'caster', rank: 'boss', level: 22, body: 'storm_elemental', scale: 2.2, tint: ['#5a6a8a', 0.5], abilities: ['e_spark', 'e_thunderclap', 'e_eruption', 'e_frost_ring'], school: 'arcane', hide: 'leather', carries: 'chief' },
 };
 
 const base = { gcd: true, cost: 0, projectileSpeed: 0, impactDelayMs: 0, interruptible: false } as const;
