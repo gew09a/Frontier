@@ -1,4 +1,4 @@
-import { CONTINENT, REGIONS, REGION_IDS, planOf, regionAt, waystoneSites, type RegionId } from '@frontier/shared';
+import { CONTINENT, REGIONS, REGION_IDS, planOf, regionAt, siteById, waystoneSites, type RegionId } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { die, respawn } from '../src/sim/combat/death.ts';
 import { respawnPoint } from '../src/sim/spawnPoint.ts';
@@ -6,6 +6,7 @@ import { teleportPlayer } from '../src/sim/teleport.ts';
 import { createWorld, spawnCharacter, spawnPlayer } from '../src/sim/world.ts';
 import type { Zone } from '../src/sim/zone.ts';
 import { captureState } from '../src/db/state.ts';
+import { beforeStone } from '../src/world/aldermark/ways.ts';
 import { installRealLand } from '../src/world/land.ts';
 
 let zone: Zone, world: ReturnType<typeof createWorld>;
@@ -52,6 +53,15 @@ describe('waking up', () => {
       expect(low(regionAt(at.x, at.z)!), where).toBeLessThanOrEqual(low(s.into));
       // Beside it, not on it, and before a stone, not in it.
       expect(Math.hypot(at.x - s.x, at.z - s.z), where).toBeLessThan(fire + 12);
+    }
+  }, 240_000);
+
+  it('is at any stone one has touched that is near enough, also at those that people have raised, if one is strong enough for its country', () => {
+    const all = waystoneSites(), every = all.map((s) => s.id);
+    expect(all.filter((s) => !siteById(s.id)).length, 'raised by people').toBeGreaterThan(0);
+    for (const s of all) {
+      const stone = beforeStone(s), x = stone.x + 20, at = respawnPoint(zone, x, stone.z, 0, every, null, low(s.region));
+      expect(Math.hypot(at.x - x, at.z - stone.z), `${s.id} of ${s.region}`).toBeLessThan(20 + 12);
     }
   }, 240_000);
 
