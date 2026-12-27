@@ -3,6 +3,7 @@
  *   PORT_CLIENT=5409 OUT=/tmp/shots node tests/e2e/play.mjs 1280x720 "class=warrior&q=high" step step ...
  * Steps: dev:{"k":"level","level":12}  chat:/dungeon drowned_abbey  key:KeyW[,ms]  wait:ms  look:yaw[,pitch]
  *        b/step does it on a second page (NAME2, CLASS2), which opens when it is first asked for.
+ *        EACH=4: so many pictures of every boss, six seconds apart (pilot).
  *        EYES=shut: nothing is drawn but for pictures (eyesShut.js), for machines without a graphics card.
  *        walk:x,z  shot:name  eval:code (gets d)  until:code (gets d)  interact:part of a name
  */
@@ -60,7 +61,7 @@ for (const step of steps) {
         const f = await page.evaluate(() => { const q = window.__PILOT__, d = window.__GAME_DEBUG__, p = d.player; return { goal: q.goal, done: q.done, deaths: q.deaths, note: q.note, legs: q.legs, hp: p ? Math.round((p.hp / p.maxHp) * 100) : 0, at: p ? [Math.round(p.x), Math.round(p.z)] : null, fps: Math.round(d.fps * 10) / 10, fight: Object.entries(d.dungeon?.bosses ?? {}).find(([, s]) => s === 'fight')?.[0] }; });
         if (f.goal !== last) { last = f.goal; const l = f.legs.at(-1); if (l) console.log(`  ${l.goal.padEnd(18)} ${String(l.seconds).padStart(4)} s  low ${Math.round(l.low * 100)} %${l.deaths ? `  ${l.deaths} deaths` : ''}`); }
         if (process.env.V) console.log(`    ${((Date.now() - t0) / 1000).toFixed(0)} s ${f.goal} ${f.note} hp ${f.hp} at ${f.at} fps ${f.fps}`);
-        if (f.fight && !pictured.has(f.fight)) { pictured.add(f.fight); await page.waitForTimeout(9000); await picture(`pilot_${f.fight}`); }
+        if (f.fight && !pictured.has(f.fight)) { pictured.add(f.fight); await page.waitForTimeout(9000); await picture(`pilot_${f.fight}`); for (let i = 2; i <= Number(process.env.EACH ?? 1); i++) { await page.waitForTimeout(6000); await picture(`pilot_${f.fight}_${i}`); } }
         if (f.done || Date.now() - t0 > minutes * 60_000) { console.log(f.done ? `THROUGH after ${((Date.now() - t0) / 60_000).toFixed(1)} min, ${f.deaths} deaths` : `not through: ${f.goal}, ${f.note}`); break; }
       }
     } else console.log(`no such step: ${k}`);

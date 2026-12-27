@@ -57,7 +57,7 @@ export const HEART_ABILITIES: readonly EnemyAbilityDef[] = [
   { ...base, id: 'e_long_bit', name: 'The Long Bit', school: 'physical', target: 'none', area: { k: 'frontCone', r: 14, angle: 0.3, maxTargets: 20 }, range: 13, castMs: 1500, cooldownMs: 11_000,
     effects: [{ t: 'damage', base: 20, coeff: 1.7, life: 0.43 }], fx: { cast: 'swing', tier: 'large' }, telegraph: { shape: { k: 'line', len: 14, width: 3 }, at: 'self' }, ai: { minRange: 0, maxRange: 12.5, weight: 5 } },
   { ...base, id: 'e_quarter_turn', name: 'Quarter Turn', school: 'physical', target: 'none', area: { k: 'frontCone', r: 7, angle: TAU * 0.38, maxTargets: 20 }, range: 6, castMs: 1500, cooldownMs: 12_000,
-    effects: [{ t: 'damage', base: 19, coeff: 1.6, life: 0.39 }], fx: { cast: 'swing', tier: 'large' }, telegraph: { shape: { k: 'cone', r: 7, angle: TAU * 0.38 }, at: 'self' }, ai: { minRange: 0, maxRange: 5.6, weight: 4 } },
+    effects: [{ t: 'damage', base: 19, coeff: 1.6, life: 0.35 }], fx: { cast: 'swing', tier: 'large' }, telegraph: { shape: { k: 'cone', r: 7, angle: TAU * 0.38 }, at: 'self' }, ai: { minRange: 0, maxRange: 5.6, weight: 4 } },
   { ...base, id: 'e_all_hands', name: 'Lamp Oil, Loose', school: 'fire', target: 'none', area: { k: 'aroundTarget', r: 2.8, maxTargets: 20 }, range: 30, castMs: 1600, cooldownMs: 17_000,
     effects: [{ t: 'damage', base: 14, coeff: 1.2, life: 0.33 }], fx: { cast: 'throw', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 2.8 }, at: 'scatter', count: 3, staggerMs: 260 }, ai: { minRange: 0, maxRange: 30, weight: 4 } },
   /** He lights the lamp on his own hat, among the oil. Put him out, or be somewhere else. */
@@ -65,9 +65,9 @@ export const HEART_ABILITIES: readonly EnemyAbilityDef[] = [
     effects: [{ t: 'damage', base: 30, coeff: 2.4, life: 0.6 }], fx: { cast: 'channel', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 10 }, at: 'self' }, ai: { minRange: 0, maxRange: 40, weight: 6, belowHp: 0.7 } },
   // ── The Vat, in the cistern ──
   { ...base, id: 'e_heave', name: 'Heave', school: 'nature', target: 'none', area: { k: 'aroundSelf', r: 6.6, maxTargets: 20 }, range: 6.6, castMs: 1700, cooldownMs: 10_500,
-    effects: [{ t: 'damage', base: 20, coeff: 1.7, life: 0.36 }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 6.6 }, at: 'self' }, ai: { minRange: 0, maxRange: 6, weight: 4 } },
+    effects: [{ t: 'damage', base: 20, coeff: 1.7, life: 0.46 }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 6.6 }, at: 'self' }, ai: { minRange: 0, maxRange: 6, weight: 4 } },
   { ...base, id: 'e_gobs', name: 'Gobs', school: 'nature', target: 'none', area: { k: 'aroundTarget', r: 2.9, maxTargets: 20 }, range: 30, castMs: 1700, cooldownMs: 11_000,
-    effects: [{ t: 'damage', base: 12, coeff: 1.1, life: 0.3 }, { t: 'aura', aura: 'set_fast', on: 'target' }], fx: { cast: 'throw', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 2.9 }, at: 'scatter', count: 4, staggerMs: 280 }, ai: { minRange: 0, maxRange: 30, weight: 4 } },
+    effects: [{ t: 'damage', base: 12, coeff: 1.1, life: 0.4 }, { t: 'aura', aura: 'set_fast', on: 'target' }], fx: { cast: 'throw', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 2.9 }, at: 'scatter', count: 4, staggerMs: 280 }, ai: { minRange: 0, maxRange: 30, weight: 4 } },
   /** Whoever is in it when it closes goes along (see `carries`). */
   { ...base, id: 'e_swallow', name: 'Swallow', school: 'nature', target: 'enemy', area: { k: 'aroundTarget', r: 3, maxTargets: 1 }, range: 26, castMs: 1700, cooldownMs: 24_000,
     effects: [{ t: 'damage', base: 8, coeff: 0.8, life: 0.16 }, { t: 'aura', aura: 'swallowed', on: 'target' }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 3 }, at: 'target' }, ai: { minRange: 0, maxRange: 26, weight: 6 } },
@@ -78,10 +78,10 @@ export const HEART_ABILITIES: readonly EnemyAbilityDef[] = [
   // ── The deathwatch, in the clock room ──
   { ...base, id: 'e_quarter_past', name: 'Quarter Past', school: 'physical', target: 'none', area: { k: 'aroundSelf', r: 11.5, maxTargets: 20 }, range: 11, castMs: 1800, cooldownMs: 10_000,
     effects: [{ t: 'damage', base: 19, coeff: 1.6, life: 0.52 }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'ring', inner: 4.6, r: 11.5 }, at: 'self' }, ai: { minRange: 0, maxRange: 11, weight: 4 } },
-  { ...base, id: 'e_shears', name: 'Shears', school: 'physical', target: 'none', area: { k: 'frontCone', r: 7, angle: TAU * 0.34, maxTargets: 20 }, range: 6, castMs: 1500, cooldownMs: 10_500,
-    effects: [{ t: 'damage', base: 19, coeff: 1.6, life: 0.34 }], fx: { cast: 'swing', tier: 'large' }, telegraph: { shape: { k: 'cone', r: 7, angle: TAU * 0.34 }, at: 'self' }, ai: { minRange: 0, maxRange: 5.6, weight: 4 } },
+  { ...base, id: 'e_shears', name: 'Shears', school: 'physical', target: 'none', area: { k: 'frontCone', r: 6.2, angle: TAU * 0.34, maxTargets: 20 }, range: 6, castMs: 1500, cooldownMs: 10_500,
+    effects: [{ t: 'damage', base: 19, coeff: 1.6, life: 0.3 }], fx: { cast: 'swing', tier: 'large' }, telegraph: { shape: { k: 'cone', r: 6.2, angle: TAU * 0.34 }, at: 'self' }, ai: { minRange: 0, maxRange: 5.6, weight: 4 } },
   { ...base, id: 'e_straight_grain', name: 'With the Grain', school: 'physical', target: 'none', area: { k: 'frontCone', r: 17, angle: 0.36, maxTargets: 20 }, range: 17, castMs: 1600, cooldownMs: 13_000,
-    effects: [{ t: 'dash', dir: 'forward', distance: 14, seconds: 0.55, hop: 0 }, { t: 'damage', base: 19, coeff: 1.6, life: 0.44 }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'line', len: 17, width: 3.6 }, at: 'self' }, ai: { minRange: 3, maxRange: 17, weight: 5 } },
+    effects: [{ t: 'dash', dir: 'forward', distance: 14, seconds: 0.55, hop: 0 }, { t: 'damage', base: 19, coeff: 1.6, life: 0.4 }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'line', len: 17, width: 3.6 }, at: 'self' }, ai: { minRange: 3, maxRange: 17, weight: 5 } },
   /** Twelve strokes, and at the last the whole room comes down as powder. The three knotholes are above it. */
   { ...base, id: 'e_twelve', name: 'Twelve', school: 'nature', target: 'none', area: single, range: 0, castMs: 5400, cooldownMs: 0,
     effects: [{ t: 'damage', base: 28, coeff: 2.3, life: 0.5 }, { t: 'aura', aura: 'dust_choked', on: 'target' }], fx: { cast: 'channel', tier: 'large' }, ai: { minRange: 0, maxRange: 0, weight: 0 } },
@@ -148,8 +148,8 @@ export const HEART_ENEMIES: Readonly<Record<HeartEnemyId, EnemyDef>> = {
 
   ames: enemy({ ...stay, id: 'ames', name: 'Head Tapper Ames', title: 'Health and Safety', body: 'folk_miner', tint: [COAT, 0.3], rank: 'champion', level: 19, hp: 4100, hpPerLevel: 400, power: 34, powerPerLevel: 2.8, armor: 120, speed: 4, radius: 0.85, scale: 1.45,
     aggroRadius: 8, assistRadius: 0, preferredRange: 3.2, auto: { range: 4, intervalMs: 2400, base: 6, coeff: 0.46, school: 'physical', impactDelayMs: 380 }, abilities: ['e_long_bit', 'e_quarter_turn', 'e_all_hands', 'e_health_and_safety'], abilityGapMs: [1700, 3000], stunImmune: true, xp: 1150, loot: 'none', spoils: 'chief' }),
-  vat: enemy({ ...stay, id: 'vat', name: 'The Vat', title: 'What Was Too Thick to Pump', body: 'ooze', tint: [AMBER, 0.7], rank: 'champion', level: 19, hp: 4600, hpPerLevel: 400, power: 34, powerPerLevel: 2.8, armor: 40, speed: 3.2, radius: 1.7, scale: 2.5,
-    aggroRadius: 9, assistRadius: 0, preferredRange: 3.6, auto: { range: 4.8, intervalMs: 2500, base: 6, coeff: 0.42, school: 'nature', impactDelayMs: 420 }, abilities: ['e_heave', 'e_gobs', 'e_swallow'], abilityGapMs: [1500, 2700], stunImmune: true, xp: 1200, loot: 'none', spoils: 'chief' }),
+  vat: enemy({ ...stay, id: 'vat', name: 'The Vat', title: 'What Was Too Thick to Pump', body: 'ooze', tint: [AMBER, 0.7], rank: 'champion', level: 19, hp: 4800, hpPerLevel: 400, power: 34, powerPerLevel: 2.8, armor: 40, speed: 3.2, radius: 1.7, scale: 2.5,
+    aggroRadius: 9, assistRadius: 0, preferredRange: 3.6, auto: { range: 4.8, intervalMs: 2500, base: 6, coeff: 0.42, school: 'nature', impactDelayMs: 420 }, abilities: ['e_heave', 'e_gobs', 'e_swallow'], abilityGapMs: [1200, 2200], stunImmune: true, xp: 1200, loot: 'none', spoils: 'chief' }),
   vat_drip: enemy({ ...stay, id: 'vat_drip', name: 'A Drip', body: 'ooze', tint: [AMBER, 0.8], rank: 'normal', level: 18, hp: 330, hpPerLevel: 20, power: 30, powerPerLevel: 1.8, armor: 10, speed: 3.8, radius: 0.45, scale: 0.55,
     aggroRadius: 22, assistRadius: 0, preferredRange: 1.8, auto: { range: 2.4, intervalMs: 1900, base: 2, coeff: 0.34, school: 'nature', impactDelayMs: 240 }, abilities: ['e_drip_burst'], abilityGapMs: [1200, 2200], xp: 14, loot: 'none', spoils: 'none' }),
   great_deathwatch: enemy({ ...stay, id: 'great_deathwatch', name: 'The Deathwatch', title: 'Three Hundred Years, and Never Slow', body: 'beetle', tint: ['#2f2a33', 0.5], rank: 'champion', level: 20, hp: 4200, hpPerLevel: 400, power: 35, powerPerLevel: 2.8, armor: 140, speed: 4, radius: 1.5, scale: 2.5,
