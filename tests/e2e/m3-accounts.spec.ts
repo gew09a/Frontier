@@ -152,12 +152,15 @@ test.describe.serial('M3 accounts and characters', () => {
     await expect(page.getByText('Caps Lock is on')).toBeHidden();
   });
 
-  test('a reload keeps the login; a second window takes the character over', async ({ page, context }) => {
+  test('a reload in the middle of playing leads straight back into the world; a second window takes the character over', async ({ page, context }) => {
     await login(page);
     await row(page, 'Rowan').dblclick();
     await inWorld(page);
+    // Back and Reload lie where a hand slips on some keyboards: nobody has to pick anybody afterwards.
     await page.reload();
-    await page.getByRole('button', { name: /^Play/ }).click();
+    await inWorld(page);
+    await page.goto('about:blank');
+    await page.goBack();
     await inWorld(page);
 
     const other = await context.newPage();

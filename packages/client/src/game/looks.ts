@@ -35,6 +35,10 @@ export function switchLook(v: Look, inWorld = false): boolean {
   anew(inWorld);
   return false;
 }
+let going = false;
+/** The page once more, because the game wants it so: then nobody is asked whether he really wants to leave. */
+export function reload(): void { going = true; location.reload(); }
+export const goingOurselves = (): boolean => going;
 /** The next page of this tab goes straight back into the world. */
 export function comeBack(): void { try { sessionStorage.setItem(BACK, '1'); } catch { /* then he picks his character himself */ } }
 /** The page once more, and whoever was in the world comes back into it. */
@@ -42,7 +46,7 @@ export function anew(inWorld: boolean): void {
   if (inWorld) comeBack();
   // What the address asks for would win over what has just been chosen.
   const url = new URL(location.href); for (const k of ['look', 'built', 'grown', 'graphics']) url.searchParams.delete(k); history.replaceState(null, '', url);
-  location.reload();
+  reload();
 }
 
 /** The two worlds, for the settings and for `/style`: the same places, built and painted by other hands. */
