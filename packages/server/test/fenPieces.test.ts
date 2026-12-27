@@ -49,7 +49,7 @@ describe('what one can lend a hand with in the Sallowfen', () => {
 });
 
 describe('whoever walks about the Sallowfen on his own', () => {
-  const ALONE = 7 * 60_000;
+  const ALONE = 5.5 * 60_000;
   /** To and fro on a dry stretch, far from everybody's own spot. */
   const strolls = (a: Arena, s: SimPlayer, from: { x: number; z: number }, ms: number, until: () => boolean): void => { a.run(ms, () => { const out = Math.floor(a.now / 9000) % 2 === 0, x = from.x + (out ? 22 : -22); s.input.yaw = Math.atan2(x - s.p.move.x, 0); if (s.walkTo(x, from.z) < 1) s.halt(); return until(); }); };
   /** A stretch of forty-four metres with nothing in the way, no water, nobody near and no event's own spot. */

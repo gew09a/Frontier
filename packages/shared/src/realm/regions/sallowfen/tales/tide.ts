@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** What lies between the places in the fen, and who would want to know. By the finds that are there (finds/lore/sallowfen.ts), and to the Drowned Oak. Levels 14 to 16. */
 export const TIDE: Readonly<Record<string, TaleDraft>> = {
   still_six: {
-    level: 15, name: 'One Out Since Thursday', giver: 'nib', after: ['clean_window'], weight: 1.5,
+    level: 15, name: 'One Out Since Thursday', giver: 'nib', after: ['clean_window', 'short_reed'], weight: 1.5,
     text: 'I count people over the bridge, in and out, and it\'s one out! A boy, about nine. He\'s number six.\n\nThere\'s soldiers looking for him as well. He\'ll be in the reeds, right over east.',
     calls: 'There\'s a hole in the bank on the way that talks! It sees who goes by!',
     wait: 'He can hold his breath for ages. He\'ll tell you how long.',
@@ -12,7 +12,7 @@ export const TIDE: Readonly<Record<string, TaleDraft>> = {
     goals: [find('riddle_1', 'The mouth in the bank, answered'), find('runaway_1', 'Number six, found')], pay: { gear: ['head', 'waist', 'ring'] },
   },
   other_clerk: {
-    level: 15, name: 'To Be Kept, in Case', giver: 'wilkin', after: ['clean_window'], weight: 1.5,
+    level: 15, name: 'To Be Kept, in Case', giver: 'wilkin', after: ['clean_window', 'short_reed'], weight: 1.5,
     text: 'The Host had a clerk, on the lower water, just like me. His lamp\'s been out since the spring.\n\nWould you find me the rest of his pages? Out east, beyond the posts.',
     calls: 'Ask at Our Lady of the Rope! People leave word with her!',
     wait: 'He\'ll have a careful hand. He leaves a margin.',
@@ -20,7 +20,7 @@ export const TIDE: Readonly<Record<string, TaleDraft>> = {
     goals: [find('page_1', 'The first page'), find('page_2', 'The page with the piano'), find('shrine_1', 'Word left with Our Lady'), find('page_8', 'The last page')], pay: { gear: ['wrists', 'neck', 'offhand'] },
   },
   letters_only: {
-    level: 16, name: 'The Fortieth', giver: 'matthias', after: ['bottles'], weight: 1.4,
+    level: 17, name: 'The Fortieth', giver: 'matthias', after: ['bottles', 'nineteenth'], weight: 1.4,
     text: 'I\'m told that there is a post! A man with a punt, out to the east. Would you see that he takes the fortieth letter?\n\nAnd do look in on the great bones on the way.',
     calls: 'I told my brother they\'re like a chapel! I should like to know if that was a lie!',
     wait: 'It isn\'t sealed. It says that the weather is as before.',
@@ -28,7 +28,7 @@ export const TIDE: Readonly<Record<string, TaleDraft>> = {
     goals: [find('bones_1', 'The bones, like a chapel or not'), find('drover_1', 'The man with the punt')], pay: { gear: ['chest', 'hands', 'trinket'] },
   },
   heartwood: {
-    level: 15, name: 'One Afternoon', giver: 'ansel', after: ['likeness'], weight: 1.4,
+    level: 15, name: 'One Afternoon', giver: 'ansel', after: ['likeness', 'short_reed'], weight: 1.4,
     text: 'One piece of wood in this fen stopped the river, for one afternoon. My father walked across in his socks.\n\nIt\'s north, the Drowned Oak. Bits of it go about. Bring me three good pieces.',
     calls: 'It\'s for a post! I\'m not going to tell you who from!',
     wait: 'Don\'t split it. If it groans, that\'s only the grain.',

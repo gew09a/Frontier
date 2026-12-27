@@ -80,7 +80,7 @@ export const PIECE_NAMES: readonly string[] = PIECES.map((p) => p.id.slice(6));
 /** Between any two, for one and the same player: one wants to breathe. And whoever has seen it gets this share of what it pays. */
 const REST_MS = 90_000, AGAIN = 0.35;
 /** Nobody walks about for longer than this on his own, as long as there is somebody he has not met. On foot: a rider is not run after. So far ahead of him it has its middle. */
-const ALONE_MS = 7 * 60_000, ON_FOOT = 8, AHEAD_M = 20;
+const ALONE_MS = 5.5 * 60_000, ON_FOOT = 8, AHEAD_M = 20;
 /** Whoever has just stood among the dead for a good reason gets this long to walk away. */
 const GRACE_MS = 25_000;
 /** Whoever is so many times too far away for so long has gone, and it goes on without them: no board, no pay, and it is not made harder for their sake. */
