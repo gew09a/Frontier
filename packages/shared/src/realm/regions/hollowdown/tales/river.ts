@@ -68,7 +68,7 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('jess_low_water', 1, 'Jess Low-Water slain', 'barge_graves')], pay: { gear: ['weapon', 'head', 'ring'], rarity: 'rare' },
   },
   chandler: {
-    level: 9, name: 'Four Dozen Candles', giver: 'gaunt', ender: 'philippa', after: ['wrong_way'], minLevel: 8, weight: 0.6,
+    level: 12, name: 'Four Dozen Candles', giver: 'gaunt', ender: 'philippa', after: ['wrong_way'], weight: 0.6,
     text: 'A nun from Nether Staithe paid me for four dozen candles, and left them on the counter. She\'d heard the bell.\n\nTake them down to her. And ask Joan Keel first if she\'s eating.',
     calls: 'If she isn\'t, I\'ll put a ham in!',
     wait: 'Keep them dry. They\'re the last of the abbey\'s own, there won\'t be more.',

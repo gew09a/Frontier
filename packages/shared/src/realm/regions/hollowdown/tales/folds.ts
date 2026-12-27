@@ -13,7 +13,7 @@ export const FOLDS: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Speak with Gaffer Noakes')],
   },
   yan_tan: {
-    level: 10, name: 'Yan, Tan, Tethera', giver: 'noakes', after: ['to_the_fold'],
+    level: 10, name: 'Yan, Tan, Tethera', giver: 'noakes', after: ['to_the_fold'], minLevel: 8,
     text: 'A lost sheep stands on the last bit of grass she understood, and waits for it to make sense again.\n\nGet in front, talk quietly, and turn her head for home. Eight would do me.',
     calls: 'What you say to them doesn\'t matter! I generally tell them about my wife!',
     wait: 'What you say to them doesn\'t matter. I generally tell them about my wife.',
@@ -29,7 +29,7 @@ export const FOLDS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('down_wolf', 9, 'Down wolves slain', 'sheepwalks')], pay: { gear: ['legs', 'wrists'] },
   },
   grey_nan: {
-    level: 11, name: 'Grey Nan', giver: 'rosamund', after: ['dogs_wont'], hard: true, weight: 1.6,
+    level: 11, name: 'Grey Nan', giver: 'rosamund', after: ['dogs_wont'], minLevel: 9, hard: true, weight: 1.6,
     text: 'Grey Nan has outlived three bounties and one lord. But she\'s old, and some mornings she eats what\'s been left.\n\nLay mutton on the flat stones, three places. Then wait where the bones are.',
     calls: 'She leaps from further off than you\'d think! And at the end she calls her daughters!',
     wait: 'Three stones, so it looks like plenty. One stone looks like me.',

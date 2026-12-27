@@ -30,7 +30,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
   },
   pennyfield: {
     level: 12, name: 'Very Full, and Very Light', giver: 'wilmot', ender: 'philippa', after: ['sethera'],
-    text: 'Half starved, all of them, and it took four of us to lower one. I said so to Abel. He said that death is heavy.\n\nThere\'s the spade. Open six. I\'d do it, only I\'m the boy. If I\'m wrong, I\'ll ask their pardon by name.',
+    text: 'Half starved, all of them, and it took four of us to lower one. I told Abel. He said that death is heavy.\n\nThere\'s the spade. Open six. I\'d do it, only I\'m the boy. If I\'m wrong, I\'ll ask their pardon.',
     calls: 'I\'ll look the other way! I\'m very good at it!',
     wait: 'It\'s the field with too many crosses for its size. Any six will do. Put the lids back straight.',
     done: 'Stones. All of them?\n\nHe sold them the prayer and he sold them the plot. We sang over those. I led the singing. I should like to be by myself, please, and then I should like to go on.',

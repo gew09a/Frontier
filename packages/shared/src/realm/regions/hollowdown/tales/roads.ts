@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The road in, the market town, and the people who have put a gate across everything. Levels 8 to 10. */
 export const ROADS: Readonly<Record<string, TaleDraft>> = {
   arrivals: {
-    page: 3, level: 11, name: 'Tethera: Wethercross', giver: 'frye', ender: 'maud', after: ['man_with_tape', 'notes_stop'], weight: 0.4,
+    page: 3, level: 11, name: 'Tethera: Wethercross', giver: 'frye', ender: 'maud', after: ['man_with_tape', 'notes_stop'], minLevel: 9, weight: 0.4,
     text: 'Sharpening! Then he isn\'t gone at all. Leave the notch, though. I believe he would rather.\n\nWethercross is the next, and Maud Tansley, whose stick it is. Go by the Long Hedges. If somebody asks you for a penny, that will be the third.',
     calls: 'She\'ll ask how many sheep you saw! Don\'t round it up to be kind!',
     wait: 'East, until you see a stone sheep. If you see a real one, tell her. She\'ll want the number.',
@@ -13,8 +13,8 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Take the stick to Maud Tansley')], pay: { gear: ['chest', 'legs'] },
   },
   headcount: {
-    level: 10, name: 'Nine Hundred Short', giver: 'noakes', after: ['to_the_fold'],
-    text: 'There\'s a post at every fold. One notch in, one notch out. I\'m nine hundred short, and I want to know where.\n\nSix of them. That\'s all the boy had left to do, before he came on to me. He never came on to me.',
+    level: 10, name: 'Nine Hundred Short', giver: 'noakes', after: ['to_the_fold'], minLevel: 8,
+    text: 'There\'s a post at every fold. One notch in, one notch out. I\'m nine hundred short, and I want to know where.\n\nSix of them. That\'s what the boy was doing, before he came to me. He never came to me.',
     calls: 'Look for hurdles and no sheep! And mind, the grass has teeth in it!',
     wait: 'South of here, on the grass. Look for hurdles and no sheep.',
     done: 'Forty in, eleven out. Sixty in, none. And here somebody\'s started a notch, and stopped halfway.\n\nThat\'s the boy\'s cut. He held the knife too flat, I always told him. So that\'s where they took him.',

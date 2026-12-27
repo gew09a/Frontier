@@ -7,7 +7,7 @@ import type { TaleDraft } from '../../../draft.ts';
  */
 export const LANES: Readonly<Record<string, TaleDraft>> = {
   other_side: {
-    level: 9, name: 'What\'s It Like, Your Side?', giver: 'wat', after: ['man_with_tape'], minLevel: 8, weight: 1.4,
+    level: 8, name: 'What\'s It Like, Your Side?', giver: 'wat', minLevel: 8, weight: 1.4,
     text: 'Bram writes, "What\'s it like, your side?" Nineteen years I\'ve driven it, and I\'ve never looked.\n\nThere\'s a view, good water, a wagon somebody left, and something very big by the chalk. Tell me.',
     calls: 'Nothing with long words in it! He spells "horse" with two Rs!',
     wait: 'Nothing with long words in it. He spells "horse" with two Rs.',
