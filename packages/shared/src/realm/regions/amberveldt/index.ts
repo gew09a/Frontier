@@ -23,6 +23,6 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  * NOTES.md has the plan, and the two dungeons.
  */
 export const AMBERVELDT = region({
-  id: 'amberveldt', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
+  id: 'amberveldt', thread: 'Lubin\'s token, turn {n} of {of}', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
   tales: { ...FLAME, ...QUEUE, ...WITH, ...ROPE, ...SADDLE, ...THIRTEEN, ...TURN, ...EDGES, ...PUSHED, ...GRASS, ...ONWARD, ...HATBOX }, tasks: TASKS,
 });
