@@ -261,6 +261,9 @@ function slide(s: MoveState, cmd: MoveCommand, speed: number, world: CollisionWo
   s.vx += dvx * k; s.vz += dvz * k;
 }
 
+/** How hard an updraught takes hold, m/s². */
+const VENT_ACCEL = 34;
+
 /** Whoever comes to rest on a rail or on the rim of a crate slips off it, this fast, m/s. */
 const SLIP = 3.5;
 
@@ -279,6 +282,8 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
   const flow = w ? Math.hypot(w.flowX, w.flowZ) : 0, tamed = flow * push > PUSH_MAX ? PUSH_MAX / flow : push, swims = wet > 0.995;
   // A floor that turns takes along whoever stands on it, and nobody who is in the air.
   const floor = world.turns && s.grounded ? world.turns(s.x, s.z) : null;
+  /** The floor itself goes up or down: one's feet stay on it. */
+  const rides = world.rides !== undefined && s.grounded && world.rides(s.x, s.z);
   const pushX = ((w ? w.flowX * tamed : 0) + (floor ? floor.x : 0)) * dt, pushZ = ((w ? w.flowZ * tamed : 0) + (floor ? floor.z : 0)) * dt;
   if (w) speed *= w.kind === 'lava' ? 1 - (1 - LAVA_PACE) * wet : 1 - (1 - SWIM_PACE) * wet * wet;
 
@@ -312,7 +317,7 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
 
   if (world.climb !== undefined) {
     // Whoever stands somewhere stands on what carries them there.
-    if (s.grounded) { footing = s.y; onWater = s.mode === SWIMMING; } else { footing = carry(world, s.x, s.z); onWater = afloat; }
+    if (s.grounded) { footing = rides ? carry(world, s.x, s.z) : s.y; onWater = s.mode === SWIMMING; } else { footing = carry(world, s.x, s.z); onWater = afloat; }
   }
   const hops = Math.max(1, Math.ceil((Math.hypot(s.vx, s.vz) * dt) / DASH_STEP_M)), { climb } = world, wasX = s.x, wasZ = s.z;
   // Up to here a thing with a top is a step, and no wall.
@@ -334,13 +339,19 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
   if (s.grounded) {
     const down = s.y - ground;
     // Off a thing one steps down as far as one steps up. Off a cliff one falls, and so one does off a thing.
-    if (s.on ? down > STEP_UP : climb !== undefined && down > (slides ? SHEER : climb * DROP) * Math.hypot(s.x - wasX, s.z - wasZ) + 0.02) {
+    if (s.on ? down > STEP_UP : climb !== undefined && !rides && down > (slides ? SHEER : climb * DROP) * Math.hypot(s.x - wasX, s.z - wasZ) + 0.02) {
       const v = Math.hypot(s.vx, s.vz) || 1;
       s.late = s.on || sureFooted(world, wasX - (s.vx / v) * BEHIND, wasZ - (s.vz / v) * BEHIND) ? JUMP_LATE : 0;
       s.grounded = false; s.vy = 0;
     }
   }
-  if (s.grounded) {
+  const vent = world.vents ? world.vents(s.x, s.z) : null;
+  if (vent && !afloat && s.y < land + vent.high) {
+    // The wind has one: up, and no faster than it blows.
+    s.grounded = s.on = false;
+    s.vy = Math.min(vent.up, Math.max(s.vy, -vent.up) + VENT_ACCEL * dt);
+    s.y = Math.max(land, s.y + s.vy * dt);
+  } else if (s.grounded) {
     s.y = ground;
     s.vy = 0;
   } else if (afloat && !on && s.y < ground - SKIN) {

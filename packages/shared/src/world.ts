@@ -33,6 +33,10 @@ export interface CollisionWorld {
   seam?(x0: number, z0: number, x1: number, z1: number): number;
   /** Floors that turn: what the one under this place does to whoever stands on it, m/s. Null: it stands still. */
   turns?(x: number, z: number): { readonly x: number; readonly z: number } | null;
+  /** Is the floor here one that goes up or down at the moment? Whoever stands on it stays on it. */
+  rides?(x: number, z: number): boolean;
+  /** Wind that comes up out of the floor: it takes one so high, so fast. */
+  vents?(x: number, z: number): { readonly high: number; readonly up: number } | null;
   /** Rock: nobody gets in there, not in a jump either. The ground is a cliff there as well, for eyes. */
   rock?(x: number, z: number): boolean;
   /** At the edge of such rock: which way it is out of it, a metre long. Whoever runs along it slides, however it bends. */

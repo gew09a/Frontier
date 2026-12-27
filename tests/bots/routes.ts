@@ -13,6 +13,10 @@ export const ROUTES: Readonly<Record<DungeonId, readonly string[]>> = {
     'boss:pym', 'pack:soup', '?pack:high_table', 'pack:fish', 'pack:walk_south', 'pack:walk_east', '?pack:walk_north', 'boss:unanimous', 'use:nine_keys',
     'pack:row_east', 'pack:row_middle', 'pack:row_west', '?use:crooked_rack', 'boss:sear', '?use:waiter_rope', 'boss:minutes', 'pack:last_reading', 'boss:the_chair',
   ],
+  griffon_shaft: [
+    'pack:lamp_1', 'pack:road_1', '?pack:yard_1', '?pack:yard_2', '?boss:night_shift', '?use:worn_door', 'boss:cageman', 'use:cord_low', 'ride:cage:top',
+    'pack:crib_1', 'pack:crib_2', 'pack:road_2', 'boss:the_load', 'pack:manway_1', 'pack:gas_1', 'boss:canary', 'pack:chimney_1', 'boss:mother_of_nine',
+  ],
   hollow_heart: [
     'pack:tap_1', 'pack:tap_2', '?pack:bunk_1', 'pack:tap_3', 'boss:ames', 'pack:spill', 'boss:vat', 'use:spigot',
     'pack:ring_1', '?use:warm_patch', '?pack:window', 'pack:ring_2', 'pack:ring_3', 'boss:deathwatch', 'pack:under_door', '?pack:lost_shift', '?use:hatch', 'boss:stayed', 'boss:subtenant',
@@ -29,5 +33,6 @@ export const BEFORE: Readonly<Record<DungeonId, Readonly<Record<string, string>>
   drowned_abbey: { gudgeon: 'parlour', scrivener: 'day_stair', precentor: 'crossing', cellarer: 'cellar_stair', abbot: 'tombs' },
   sunken_mill: { weigher: 'loft_way', hoistman: 'shaft_way', old_grist: 'meal_way', wheelbound: 'pit_way', miller: 'eye' },
   undercroft: { pym: 'lychdoor', unanimous: 'cloister', sear: 'shelves', minutes: 'shelves', the_chair: 'last_stair' },
+  griffon_shaft: { cageman: 'main_road', night_shift: 'timber_yard', the_load: 'roadway', canary: 'gas_road', mother_of_nine: 'chimney' },
   hollow_heart: { ames: 'hose_way', vat: 'pump_stair', deathwatch: 'rings', stayed: 'sill_stair', subtenant: 'threshold' },
 };

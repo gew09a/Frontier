@@ -13,6 +13,7 @@ import { happen, perform, turnFloor } from './script.ts';
 import { COMPANY_M, beginFight, noFight, type Fight } from './share.ts';
 import { letGo, runCarry, type Carry } from './carry.ts';
 import { calmTwins, onKnees, placeTwin, runTwins, pairOf, shareLeft, type TwinRun } from './twins.ts';
+import { calmLifts } from './lifts.ts';
 import { calmWaters } from './waters.ts';
 
 /** Phases, seals, patience: a boss is an ordinary enemy with a script in its hand. */
@@ -84,6 +85,8 @@ function clear(life: DungeonLife, run: BossRun): void {
   run.attempt++;
   letGo(life, run, entityOf(life, run));
   stillFloors(life);
+  calmLifts(life, run);
+  life.stills = life.stills.filter((s) => s.by !== run);
   life.loads.clear();
   run.going = null;
   run.again = [];

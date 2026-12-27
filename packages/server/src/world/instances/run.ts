@@ -5,15 +5,19 @@ import { catchUp } from './foes.ts';
 import { runHazards } from './hazards.ts';
 import { tellDungeon } from './life.ts';
 import { happen, runPending, runWeighing } from './script.ts';
+import { runLifts } from './lifts.ts';
+import { runStill } from './still.ts';
 import { runWaters } from './waters.ts';
 
 /** Zone system: one dungeon, one tick. After everybody has moved and struck, before anybody is told. */
 export function runDungeon(zone: Zone): void {
   const life = zone.dungeon;
   if (!life) return;
+  runLifts(life);
   runBosses(life);
   runPending(life);
   runWeighing(life);
+  runStill(life);
   runHazards(life);
   runWaters(life);
   if (zone.tick % 10 === 0) {

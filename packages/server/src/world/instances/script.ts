@@ -11,6 +11,8 @@ import { placeFixture } from './fixtures.ts';
 import { quell, startHazards } from './hazards.ts';
 import type { DungeonLife } from './life.ts';
 import { startFlood, turnWater } from './waters.ts';
+import { callLift, sendLift } from './lifts.ts';
+import { holdStill } from './still.ts';
 
 /** What follows from what: events set rules off, rules are lists of acts, and a list may wait in the middle. */
 export interface Pending {
@@ -103,6 +105,9 @@ function doAct(life: DungeonLife, act: Act, by: BossRun | null): boolean {
     case 'go': if (by) { const m = def.marks[act.mark]!; by.going = { x: m.x, z: m.z, yaw: m.yaw ?? null, until: zone.now + act.ms }; } return true;
     case 'dismiss': for (const e of [...zone.enemies.values()]) if (e.def.id === act.enemy && e.state !== 'dead') removeEntity(zone, e.id); return true;
     case 'turn': turnFloor(life, act.floor, act.speed, act.seconds); return true;
+    case 'lift': sendLift(life, act.lift, act.to, act.seconds); return true;
+    case 'call': callLift(life, act); return true;
+    case 'still': return !boss || !by || (boss.casting === null && !boss.mods.stunned && holdStill(life, by, boss, act.abil));
     case 'load': life.loads.set(act.pan, (life.loads.get(act.pan) ?? 0) + act.n); return true;
     case 'weigh': return !boss || !by || (boss.casting === null && !boss.mods.stunned && weigh(life, by, boss, act));
     case 'wait': return true;

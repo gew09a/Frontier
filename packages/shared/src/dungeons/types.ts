@@ -62,6 +62,15 @@ export interface PoolDef {
 /** A ring of floor that can turn, and takes along whoever stands on it. It does no harm: it makes the next thing on the floor harder to leave. */
 export interface TurnDef { id: string; x: number; z: number; /** From this far out to that. What lies inside stands still. */ from: number; to: number; /** At its outer edge, m/s. A little below walking pace: up to 3.2. */ mps: number; /** How it looks: see TURNS in the client's env/dungeon/turns.ts. */ look?: string }
 
+/**
+ * A floor that goes up and down: a cage on a chain. It lies over a piece of floor written at the level it starts from. While it
+ * goes, and where it does not stand, its gates are shut: `gates` says which are open at which level. Up to 3 m/s.
+ */
+export interface LiftDef { id: string; /** Convex. */ shape: readonly Pt[]; /** Heights above y = 0, by name. */ levels: Readonly<Record<string, number>>; start: string; gates?: Readonly<Record<string, readonly string[]>>; /** How it looks: see LIFTS in the client's env/dungeon/lifts.ts. */ look?: string }
+
+/** Where the wind comes up out of the floor: whoever steps into it hangs in the air about `high` metres up for as long as he stays over it, and gets down by steering out of it. */
+export interface VentDef { id: string; x: number; z: number; r: number; high: number; /** How fast it takes one up, m/s. */ up: number }
+
 /** A part of the floor on which people are counted: `r` round it, or a rectangle along its yaw. */
 export interface PanDef { id: string; x: number; z: number; r?: number; hx?: number; hz?: number; yaw?: number }
 
@@ -70,7 +79,7 @@ export interface PropDef { kind: string; x: number; z: number; yaw?: number; s?:
 
 // ── What one can use ────────────────────────────────────────────────────────────
 
-export type FixtureKind = 'lever' | 'wheel' | 'chest' | 'book' | 'bell' | 'shrine' | 'exit';
+export type FixtureKind = /** A wedge under a prop, and a hammer. */ 'prop' | 'lever' | 'wheel' | 'chest' | 'book' | 'bell' | 'shrine' | 'exit';
 export interface FixtureDef {
   id: string;
   kind: FixtureKind;
@@ -88,6 +97,8 @@ export interface FixtureDef {
   text?: string;
   /** Can be used again and again. */
   again?: boolean;
+  /** But not before this many ms have passed: a cloth has to be hung up again first. */
+  rest?: number;
   /** Not there before this has happened. */
   waits?: string;
   /** Effect it leaves on whoever uses it. */
@@ -137,7 +148,7 @@ export interface HazardDef {
   name: string;
   school: School;
   /** What touches: a line lies across its way, centred. A ring grows from `inner` size on. */
-  shape: { k: 'bar'; w: number; d: number } | { k: 'disc'; r: number } | { k: 'ring'; from: number; to: number; thick: number } | { k: 'arm'; len: number; thick: number };
+  shape: { k: 'bar'; w: number; d: number } | { k: 'disc'; r: number } | { k: 'ring'; from: number; to: number; thick: number } | { k: 'arm'; len: number; thick: number } | /** Everything but a circle: whoever is further away than that is in it, for as long as he is. Only in the rooms of its boss. */ { k: 'outside'; r: number };
   /** Share of full health. */
   hurt: number;
   /** Whoever is in the air when it passes is not touched. */
@@ -147,7 +158,7 @@ export interface HazardDef {
   /** Pushes along its way, metres. */
   shove?: number;
   /** For drawing. */
-  look: 'tide' | 'toll' | 'pages' | 'barrel' | 'light' | /** A jet out of a pipe: an arm. */ 'spout' | /** A slow roll of something thick: a bar. */ 'pour' | /** Wind along the floor: a bar. */ 'draught' | /** A ring of powder. */ 'powder' | /** Light one can touch: an arm. */ 'beam';
+  look: 'tide' | 'toll' | 'pages' | 'barrel' | 'light' | /** A jet out of a pipe: an arm. */ 'spout' | /** A slow roll of something thick: a bar. */ 'pour' | /** Wind along the floor: a bar. */ 'draught' | /** A ring of powder. */ 'powder' | /** Light one can touch: an arm. */ 'beam' | /** A tub on rails: a bar. */ 'tub' | /** What the roof lets go of: a disc. */ 'roof' | /** Clear air, and round it what is not: outside. */ 'air' | /** Wind with snow in it, a wall of it: a bar. */ 'gale';
 }
 export interface HazardRun {
   /** Id of a HazardDef. */
@@ -201,12 +212,18 @@ export type Act =
    * same, and nobody has to: then `even` follows.
    */
   | { t: 'weigh'; pans: readonly string[]; abil: string; lands: string; even?: readonly Act[] }
+  /** A lift goes to one of its levels. In a fight: only a little, or whoever is on it is out of it. */
+  | { t: 'lift'; lift: string; to: string; seconds: number }
+  /** Somebody pulls the cord at `here`: if it is elsewhere it comes, and if it is here it goes `there`, after `boards` ms to get in. */
+  | { t: 'call'; lift: string; here: string; there: string; boards: number; seconds: number }
+  /** He casts `abil`, and whoever still moves in the last moment of it gets the effects. */
+  | { t: 'still'; abil: string }
   /** So many heads more on a pan until it has been weighed: a sack, a stone. */
   | { t: 'load'; pan: string; n: number }
   | { t: 'wait'; ms: number };
 
 /**
- * `on`: `boss:<id>:start|reset|down`, `use:<fixture>`, `pack:<id>:down`, `pool:<id>:<level>` (it has got there),
+ * `on`: `boss:<id>:start|reset|down`, `use:<fixture>`, `pack:<id>:down`, `pool:<id>:<level>` and `lift:<id>:<level>` (it has got there),
  * `enter:<room>`, `adds:<enemy>:down` (the last of those called up has fallen), or a word of one's own. Several, separated by `+`: when all of them have happened.
  */
 export interface Rule { on: string; do: readonly Act[] }
@@ -298,6 +315,8 @@ export interface DungeonDef {
   pools: readonly PoolDef[];
   props: readonly PropDef[];
   turns?: readonly TurnDef[];
+  lifts?: readonly LiftDef[];
+  vents?: readonly VentDef[];
   pans?: readonly PanDef[];
   fixtures: readonly FixtureDef[];
   packs: readonly PackDef[];

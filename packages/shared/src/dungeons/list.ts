@@ -1,6 +1,7 @@
 import type { AuraDef, EnemyAbilityDef } from '../data/types.ts';
 import type { EnemyDef } from '../data/enemies.ts';
 import { ABBEY } from './abbey/index.ts';
+import { SHAFT } from './griffon_shaft/index.ts';
 import { HEART } from './hollow_heart/index.ts';
 import { MILL } from './sunken_mill/index.ts';
 import { GALE } from './stormglass_light/index.ts';
@@ -26,6 +27,7 @@ export const BUILT = {
   drowned_abbey: ABBEY,
   hollow_heart: HEART,
   undercroft: UNDERCROFT,
+  griffon_shaft: SHAFT,
   sunken_mill: MILL,
   stormglass_light: GALE,
 } satisfies Record<string, DungeonPiece>;

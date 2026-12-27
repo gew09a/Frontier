@@ -1,4 +1,4 @@
-import { DUNGEONS, collisionForZone, gateColliderOf, isDungeon, turningFloor, type Collider, type DungeonId, type MutableCollisionWorld, type WireDungeon, type ZoneDef } from '@frontier/shared';
+import { DUNGEONS, collisionForZone, fitLifts, gateColliderOf, isDungeon, turningFloor, type Collider, type DungeonId, type MutableCollisionWorld, type WireDungeon, type ZoneDef } from '@frontier/shared';
 
 /**
  * The same doors as on the server. The building never changes; which of its gates are shut comes with
@@ -24,9 +24,10 @@ export function createDungeonCollision(zone: ZoneDef, now: () => number = () => 
     world.swap(gone, fresh);
     return true;
   };
-  let turning: WireDungeon['turning'];
+  let turning: WireDungeon['turning'], lifts: WireDungeon['lifts'];
+  fitLifts(world, def, () => lifts, now);
   if (def.turns?.length) world.turns = turningFloor(def, () => turning, now);
   // As it stands before anybody has touched anything.
   set(new Set(def.gates.filter((g) => !g.open).map((g) => g.id)));
-  return { world, apply: (state) => { turning = state.turning; return set(new Set(def.gates.filter((g) => !state.open.includes(g.id)).map((g) => g.id))); } };
+  return { world, apply: (state) => { turning = state.turning; lifts = state.lifts; return set(new Set(def.gates.filter((g) => !state.open.includes(g.id)).map((g) => g.id))); } };
 }

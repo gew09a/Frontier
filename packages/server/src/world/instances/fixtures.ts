@@ -9,6 +9,7 @@ import { intern } from '../interact.ts';
 import { whoIs } from '../party/parties.ts';
 import { changePurse } from '../purse.ts';
 import type { DungeonLife } from './life.ts';
+import { isInside } from './bosses.ts';
 import { chestOf } from './loot.ts';
 import { happen, tellAll } from './script.ts';
 import { shareOfChest } from './share.ts';
@@ -31,7 +32,7 @@ export function placeFixture(life: DungeonLife, f: FixtureDef): void {
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 const abilities = new Map<string, AbilityDef>();
 const abilityOf = (f: FixtureDef): AbilityDef => { let a = abilities.get(f.id); if (!a) abilities.set(f.id, a = { ...WORLD_ABILITIES.use_fixture, name: f.verb, castMs: f.ms }); return a; };
-const spent = (life: DungeonLife, p: PlayerEntity, f: FixtureDef): boolean => !f.again && (f.kind === 'chest' ? life.emptied.get(whoIs(p))?.has(f.id) === true : life.used.has(f.id));
+const spent = (life: DungeonLife, p: PlayerEntity, f: FixtureDef): boolean => (f.rest !== undefined && (life.rests.get(f.id) ?? 0) > life.zone.now) || (!f.again && (f.kind === 'chest' ? life.emptied.get(whoIs(p))?.has(f.id) === true : life.used.has(f.id)));
 const ready = (life: DungeonLife, f: FixtureDef): boolean => !f.needs || f.needs.split('+').every((e) => life.done.has(e));
 
 export function useFixture(life: DungeonLife, p: PlayerEntity, e: NpcEntity, at: number): void {
@@ -72,8 +73,10 @@ function act(life: DungeonLife, p: PlayerEntity, f: FixtureDef): void {
     if (life.zone.players.size > 1) tellAll(life, `${p.name}: ${f.name}.`);
   }
   if (f.aura) applyAura(zone, p, f.aura, snapshotAttacker(p), zone.now);
+  if (f.rest !== undefined) life.rests.set(f.id, zone.now + f.rest);
   life.version++;
-  happen(life, `use:${f.id}`, null, f.again);
+  // In the middle of somebody's fight it is a part of that.
+  happen(life, `use:${f.id}`, [...life.bosses.values()].find((r) => r.state === 'fight' && isInside(r, life, p)) ?? null, f.again);
 }
 
 export function metaOfFixture(life: DungeonLife, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> {

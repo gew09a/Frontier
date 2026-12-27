@@ -1,6 +1,6 @@
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, DUNGEONS, LESSONS, SANDBOX, buildNav, cellAt, fullSet, groundOf, inConvex, insideShape, lineOfSightBlocked, mulberry32, navField, startingKnown, treeOf, wayLength, wayPoint,
+  ABILITIES, DUNGEONS, LESSONS, SANDBOX, buildNav, cellAt, fullSet, groundOf, hazardPose, hazardTouches, inConvex, insideShape, liftMiddle, liftUnder, lineOfSightBlocked, mulberry32, navField, startingKnown, treeOf, wayLength, wayPoint,
   type ClassId, type DungeonId, type NavField, type NavGrid, type TreeId,
 } from '@frontier/shared';
 import { setLevel, recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
@@ -34,7 +34,7 @@ export const CLUMSY: Player = { dodge: true, interrupt: false, reactionMs: 600, 
 export const BLIND: Player = { dodge: false, interrupt: false, reactionMs: 600, slips: 1 };
 
 /** So long before it moves something that rolls or turns is to be seen (script.ts of the abbey). */
-const SHOWN_MS: Readonly<Record<string, number>> = { pages: 2200, procession: 2200, keg: 1300, toll: 1700, spout: 2000, pour: 2000, under_the_door: 2000 };
+const SHOWN_MS: Readonly<Record<string, number>> = { pages: 2200, procession: 2200, keg: 1300, toll: 1700, spout: 2000, pour: 2000, under_the_door: 2000, loose_tub: 1900, shaft_keg: 1800, roof_down: 4600, no_air: 3000, the_gale: 3000 };
 /** What each of them made of themselves. Two go as each of them would go alone. From three on whoever goes first takes the blows, and the mage after him mends. */
 const SOLO_TREE: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
 const treeFor = (c: ClassId, place: number, crew: number): TreeId => (crew <= 2 ? SOLO_TREE[c] : place === 0 && c === 'warrior' ? 'bulwark' : c === 'mage' && place === 1 ? 'hearthkeeper' : SOLO_TREE[c]);
@@ -119,10 +119,13 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
     if (!skill.dodge) return false;
     const { p } = s, { x, z } = p.move;
     if (s.input.mx || s.input.mz || !headings.has(p.id)) headings.set(p.id, { x: s.input.mx, z: s.input.mz });
+    // Told to stand still, one does, at the end of it.
+    if (life.stills.some((w) => a.now > w.at - 900 && a.now <= w.at + 60 && !slips(p.id, `still${w.at}`))) { s.halt(); return true; }
+    if (overTheGale(s)) return true;
     const act = [...life.bosses.values()].some((b) => b.state === 'fight'), stopped = new Set(a.events('teleStop').map((t) => t.id));
     const floods = act ? def.pools.flatMap((q) => { const w = life.pools[q.id]!.alarm; return w && w[1] > a.now && a.now >= w[0] + skill.reactionMs && !slips(p.id, `flood${w[1]}`) ? [{ pool: q, from: w[0], strikes: w[1] }] : []; }) : [];
     const e = escape({
-      now: a.now, def, ground, height: a.zone.collision.height, hazards: life.hazards.filter((h) => h.def.jump), reactionMs: skill.reactionMs, slips: (what) => slips(p.id, what),
+      now: a.now, def, ground, height: a.zone.collision.height, hazards: life.hazards.filter((h) => h.def.jump && h.def.look !== 'gale'), reactionMs: skill.reactionMs, slips: (what) => slips(p.id, what),
       traps: def.traps.filter((t) => !(t.until && life.done.has(t.until))), since: a.now - life.startedAt, heading: headings.get(p.id)!, floods: [],
     }, x, z, p.move.grounded);
     if (e.jump) s.input.jump = true;
@@ -132,7 +135,7 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       warnings: a.events('tele').filter((t) => t.end > a.now && a.now >= t.start + answers(skill, t.id) && !stopped.has(t.id) && !slips(p.id, `tele${t.id}`)),
       // Whoever has been hit by it once has seen it.
       hazards: life.hazards.filter((h) => a.now > h.start - (SHOWN_MS[h.def.id] ?? 1700) + answers(skill, h.id) && a.now < h.end && (h.hit.has(p.id) || !slips(p.id, `haz${h.id}`))),
-      floods: floods.map((f) => { const level = Math.max(...Object.entries(f.pool.levels).filter(([k]) => k === 'surge' || k === 'flood').map(([, y]) => y)); return { strikes: f.strikes, dry: (px: number, pz: number) => a.zone.collision.height(px, pz) > level + 0.12 || !f.pool.shapes.some((q) => inConvex(q, px, pz)) }; }),
+      floods: floods.map((f) => { const level = Math.max(...Object.entries(f.pool.levels).filter(([k]) => k === 'surge' || k === 'flood').map(([, y]) => y)); return { strikes: f.strikes, dry: (px: number, pz: number) => a.zone.collision.height(px, pz) > level + 0.12 || liftUnder(def, px, pz) !== null || !f.pool.shapes.some((q) => inConvex(q, px, pz)) }; }),
     };
     dangers.set(p.id, danger);
     // Among turning arms one goes round with them, half-way between two.
@@ -142,6 +145,13 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       const at = [r, 6, 5, 7.5, 4, 9].map((q) => ({ x: h.x + Math.sin(an) * q, z: h.z + Math.cos(an) * q })).find((q) => ground.inside(q.x, q.z) && isClear(a.zone.collision, q.x, q.z, 0.5));
       if (at && Math.hypot(at.x - x, at.z - z) > 0.9) { toward(s, at.x, at.z, 0.4); return true; }
     }
+    // Where the air is good one goes along with it, a little ahead.
+    const air = danger.hazards.find((h) => h.def.shape.k === 'outside');
+    if (air && !danger.warnings.some((w) => w.end < a.now + 1400 && insideShape(w.shape, w.x, w.z, w.yaw, x, z, 0.4))) {
+      const at = hazardPose(air.def, air, a.now + 500, { x: 0, z: 0, yaw: 0, r: 0 }), r = (air.def.shape as { r: number }).r;
+      if (Math.hypot(at.x - x, at.z - z) > r - 1.7) { toward(s, at.x, at.z, r - 2.2); return true; }
+      return false;
+    }
     const plan = safest(danger, x, z, going.get(p.id) ?? null);
     if (!plan) { going.delete(p.id); return outOfCorner(s); }
     if (!plan.sure && goRound(s, danger)) { going.delete(p.id); return true; }
@@ -149,6 +159,17 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
     const { to } = plan;
     if (!to) return false;
     going.set(p.id, to); s.walkTo(to.x, to.z);
+    return true;
+  };
+
+  /** A wall of wind that no jump clears: into the nearest updraught, in time and no sooner, and out again when it has gone by. */
+  const overTheGale = (s: SimPlayer): boolean => {
+    const { p } = s, all = life.hazards.filter((h) => h.def.look === 'gale' && a.now > h.start - 3000 + answers(skill, h.id) && a.now < h.end && !slips(p.id, `haz${h.id}`));
+    if (all.length === 0 || !def.vents) return false;
+    const far = (v: { x: number; z: number }): number => Math.hypot(v.x - p.move.x, v.z - p.move.z), v = [...def.vents].sort((x, y) => far(x) - far(y))[0]!, pose = { x: 0, z: 0, yaw: 0, r: 0 };
+    const there = all.some((h) => { let from = Infinity, to = -Infinity; for (let t = h.start; t <= h.end; t += 100) if (hazardTouches(h.def, hazardPose(h.def, h, t, pose), v.x, v.z, -0.4)) { from = Math.min(from, t); to = t; } return a.now < to + 150 && a.now + (far(v) / getMoveSpeed(p)) * 1000 + 1100 > from; });
+    if (!there) return false;
+    if (far(v) > 0.6) toward(s, v.x, v.z, 0.5); else s.halt();
     return true;
   };
 
@@ -183,6 +204,8 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       if (far > 3 && (mx * (target.move.x - p.move.x) + mz * (target.move.z - p.move.z)) / far > 0.99) toward(s, target.move.x, target.move.z, 0.8);
       const v = dangers.get(p.id), l = Math.hypot(s.input.mx, s.input.mz);
       if (v && v.now === a.now && l > 0 && holds(v, p.move.x, p.move.z, s.input.mx / l, s.input.mz / l)) s.halt();
+      const air = l > 0 && v?.now === a.now ? v.hazards.find((h) => h.def.shape.k === 'outside') : undefined;
+      if (air) { const at = hazardPose(air.def, air, a.now + 300, { x: 0, z: 0, yaw: 0, r: 0 }); if (Math.hypot(p.move.x + s.input.mx / l - at.x, p.move.z + s.input.mz / l - at.z) > (air.def.shape as { r: number }).r - 0.7) s.halt(); }
     });
     return true;
   };
@@ -196,11 +219,14 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
   const legs: Leg[] = [];
   const t0 = a.now, limit = (o.maxMinutes ?? 90) * 60_000;
   let deaths = 0;
-  const goals = ROUTES[id].filter((g) => o.optional || o.only || !g.startsWith('?')).map((g) => g.replace('?', '')).filter((g) => (o.only ? o.only.includes(g) : !life.done.has(g.startsWith('use') ? g : `${g}:down`)));
+  /** What has happened when this is done. */
+  const eventOf = (g: string): string => (g.startsWith('use') ? g : g.startsWith('ride') ? g.replace('ride', 'lift') : `${g}:down`);
+  const goals = ROUTES[id].filter((g) => o.optional || o.only || !g.startsWith('?')).map((g) => g.replace('?', '')).filter((g) => (o.only ? o.only.includes(g) : !life.done.has(eventOf(g))));
   for (const goal of goals) {
-    const [kind, name] = goal.split(':') as ['pack' | 'boss' | 'use', string], leg: Leg = { goal, seconds: 0, low: 1, deaths: 0, tries: 1 }, from = a.now;
-    const done = (): boolean => life.done.has(kind === 'use' ? goal : `${goal}:down`);
+    const [kind, name] = goal.split(':') as ['pack' | 'boss' | 'use' | 'ride', string], leg: Leg = { goal, seconds: 0, low: 1, deaths: 0, tries: 1 }, from = a.now;
+    const done = (): boolean => life.done.has(eventOf(goal));
     const spot = (): { x: number; z: number; id: number | null } => {
+      if (kind === 'ride') return { ...liftMiddle(def.lifts!.find((l) => l.id === name)!), id: null };
       if (kind === 'use') { const f = def.fixtures.find((x) => x.id === name)!; return { x: f.x, z: f.z, id: life.fixtures.get(name)?.id ?? null }; }
       const ids = kind === 'boss' ? [life.bosses.get(name)!.entity ?? -1] : [...life.packs.get(name)?.alive ?? []], e = ids.map((i) => a.zone.enemies.get(i)).find((x) => x && x.state !== 'dead'), d = kind === 'boss' ? def.bosses.find((b) => b.id === name)! : def.packs.find((b) => b.id === name)!;
       return e ? { x: e.move.x, z: e.move.z, id: e.id } : { x: d.x, z: d.z, id: null };
@@ -226,20 +252,20 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       const weakest = Math.min(...team.map((s) => (s.p.state === 'dead' ? 1 : Math.min(s.p.hp / s.p.stats.maxHp, s.p.classId === 'warrior' ? 1 : 0.35 + s.p.self.res / s.p.self.mres))));
       if (weakest < 0.7) resting = true; else if (weakest > 0.95) resting = false;
       if (resting) { for (const s of team) if (!evade(s)) s.halt(); return; }
-      const to = spot(), ranged = leader.p.classId !== 'warrior', reach = kind === 'use' ? 2 : ranged ? 20 : 2.4;
+      const to = spot(), ranged = leader.p.classId !== 'warrior', reach = kind === 'use' ? 2 : kind === 'ride' ? 1 : ranged ? 20 : 2.4;
       const seen = !lineOfSightBlocked(a.zone.collision, leader.p.move.x, leader.p.move.z, to.x, to.z);
       if (evade(leader)) return;
       const there = toward(leader, to.x, to.z, seen ? reach : 0.8);
-      team.slice(1).forEach((s, i) => { if (!evade(s)) toward(s, leader.p.move.x + Math.sin(i * 2.4) * 2, leader.p.move.z + Math.cos(i * 2.4) * 2, 3.4); });
+      team.slice(1).forEach((s, i) => { if (!evade(s)) kind === 'ride' ? toward(s, to.x + Math.sin(i * 1.6) * 2, to.z + Math.cos(i * 1.6) * 2, 1) : toward(s, leader.p.move.x + Math.sin(i * 2.4) * 2, leader.p.move.z + Math.cos(i * 2.4) * 2, 3.4); });
       if (there && kind === 'use' && to.id !== null && a.now - usedAt > 1500 && !leader.p.casting) { usedAt = a.now; leader.do({ t: 'interact', id: to.id }); }
-      if (there && kind !== 'use' && seen && to.id !== null) { leader.face(to.id); leader.attack(to.id); }
+      if (there && kind !== 'use' && kind !== 'ride' && seen && to.id !== null) { leader.face(to.id); leader.attack(to.id); }
       return;
     });
     leg.seconds = (a.now - from) / 1000;
     legs.push(leg);
     if (a.now - t0 > limit) break;
   }
-  return { legs, minutes: (a.now - t0) / 60_000, deaths, finished: goals.every((g) => life.done.has(g.startsWith('use') ? g : `${g}:down`)), arena: a, life };
+  return { legs, minutes: (a.now - t0) / 60_000, deaths, finished: goals.every((g) => life.done.has(eventOf(g))), arena: a, life };
 }
 
 function place(a: Arena, s: SimPlayer, x: number, z: number): void { const m = s.p.move; m.x = x; m.z = z; m.y = a.zone.collision.height(x, z); a.zone.grid.update(s.p); }

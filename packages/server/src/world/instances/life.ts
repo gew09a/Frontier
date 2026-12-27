@@ -1,5 +1,5 @@
 import {
-  buildNav, cellAt, forPlayers, gateColliderOf, groundOf, blowScale, dressedLife, interruptibleCastScale, mistakeScale, navField, paceScale, poolLevel, resolveCollisions, straightWay, turningFloor, wayLength, wayPoint,
+  buildNav, cellAt, forPlayers, gateColliderOf, groundOf, blowScale, dressedLife, fitLifts, interruptibleCastScale, liftMiddle, mistakeScale, navField, paceScale, poolLevel, resolveCollisions, straightWay, turningFloor, wayLength, wayPoint,
   type BossState, type CheckpointDef, type DungeonDef, type FixtureDef, type NavField, type NavGrid, type WireDungeon, type WirePool, type WireTurn,
 } from '@frontier/shared';
 import type { Drops, EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
@@ -9,9 +9,11 @@ import { commandBoss, createBosses, isInside, type BossRun } from './bosses.ts';
 import { finishFixture, metaOfFixture, placeFixtures, useFixture } from './fixtures.ts';
 import { forgetFallen, placePacks, pullPack, remeasure, someoneDied, someoneGaveUp, type PackRun } from './foes.ts';
 import type { LiveHazard } from './hazards.ts';
+import { runLifts, startLifts, type LiftRun } from './lifts.ts';
 import { lootOf } from './loot.ts';
 import { happen, runPending, type Pending, type Weighing } from './script.ts';
 import { countWork } from './share.ts';
+import type { Stillness } from './still.ts';
 import { kneel } from './twins.ts';
 
 /**
@@ -26,6 +28,8 @@ import { kneel } from './twins.ts';
  *   share.ts     for how many a fight is measured, and who has earned what
  *   twins.ts     two who must fall together
  *   carry.ts     being taken hold of and carried off
+ *   lifts.ts     floors that go up and down
+ *   still.ts     casts at whose end nobody may move
  *   fixtures.ts  levers, chests, pages, the way out
  *   run.ts       all of it, once a tick
  */
@@ -39,6 +43,11 @@ export interface DungeonLife {
   readonly emptied: Map<string, Set<string>>;
   /** Floors that turn, by id. */
   readonly turning: Record<string, WireTurn>;
+  /** Floors that go up and down, by id. */
+  readonly lifts: Record<string, LiftRun>;
+  /** When what has to be hung up again can be used once more. */
+  readonly rests: Map<string, number>;
+  stills: Stillness[];
   /** Sacks on the pans, until they are weighed. */
   readonly loads: Map<string, number>;
   weighing: Weighing[];
@@ -126,7 +135,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
   for (const p of def.pools) { const y = p.levels[p.start]!; pools[p.id] = { from: y, to: y, start: 0, end: 0, level: p.start, told: true }; }
 
   const life: DungeonLife = {
-    zone, def, pools, turning: {}, loads: new Map(), weighing: [], open: new Set(def.gates.filter((g) => g.open).map((g) => g.id)), used: new Set(), emptied: new Map(), bosses: new Map(), packs: new Map(), fixtures: new Map(), done: new Set(), pending: [], hazards: [], rooms: new Set(),
+    zone, def, pools, turning: {}, lifts: startLifts(def), rests: new Map(), stills: [], loads: new Map(), weighing: [], open: new Set(def.gates.filter((g) => g.open).map((g) => g.id)), used: new Set(), emptied: new Map(), bosses: new Map(), packs: new Map(), fixtures: new Map(), done: new Set(), pending: [], hazards: [], rooms: new Set(),
     point: def.checkpoints[0]!, before: new Map(), size: 1, startedAt: zone.now, endedAt: null, version: 1,
     castScale: (e) => interruptibleCastScale(e.measuredFor || life.size),
     pace(e) { const n = e.measuredFor || life.size, own = e.post?.boss ? life.bosses.get(e.post.boss)?.def.pace : undefined; return paceScale(n, e.def.rank) * (own === undefined ? 1 : forPlayers(own, n)); },
@@ -181,6 +190,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     },
     dispose() { fields.clear(); nav = null; life.pending.length = 0; life.hazards = []; life.fixtures.clear(); life.packs.clear(); life.bosses.clear(); },
   };
+  fitLifts(zone.collision, def, () => life.lifts, () => zone.now);
   if (def.turns?.length) zone.collision.turns = turningFloor(def, () => life.turning, () => zone.now);
   createBosses(life);
   placePacks(life);
@@ -205,7 +215,7 @@ function wireOf(life: DungeonLife, p: PlayerEntity): WireDungeon {
   for (const id in life.pools) { const { from, to, start, end } = life.pools[id]!; pools[id] = { from, to, start, end, ...(life.pools[id]!.alarm ? { alarm: life.pools[id]!.alarm } : {}) }; }
   // In a fight: what that is measured for.
   const going = [...life.bosses.values()].find((b) => b.state === 'fight');
-  return { id: life.def.id, size: going?.fight.size || life.size, startedAt: life.startedAt, endedAt: life.endedAt, open: [...life.open], pools, ...(Object.keys(life.turning).length > 0 ? { turning: life.turning } : {}), used: [...life.used, ...life.emptied.get(whoIs(p)) ?? []], bosses, checkpoint: life.point.id };
+  return { id: life.def.id, size: going?.fight.size || life.size, startedAt: life.startedAt, endedAt: life.endedAt, open: [...life.open], pools, ...(Object.keys(life.turning).length > 0 ? { turning: life.turning } : {}), ...(life.def.lifts ? { lifts: Object.fromEntries(Object.entries(life.lifts).map(([k, { from, to, start, end }]) => [k, { from, to, start, end }])) } : {}), used: [...life.used, ...life.emptied.get(whoIs(p)) ?? []], bosses, checkpoint: life.point.id };
 }
 
 export const levelNow = (life: DungeonLife, pool: string): number => poolLevel(life.pools[pool]!, life.zone.now);
@@ -219,8 +229,18 @@ function roomSpot(def: DungeonDef, room: string): { x: number; z: number; yaw: n
 
 /** Dev: whatever bars the way to this room is dealt with, bosses in the order they are written, each with the levers that come after it. */
 function clearBefore(life: DungeonLife, at: { x: number; z: number }): void {
-  const ground = groundOf(life.def.id), start = life.def.checkpoints[0]!, within = (): boolean => wayLength(navField(buildNav(life.zone.collision, ground.inside, 0.5, true), at.x, at.z, 600), start.x, start.z) < Infinity;
-  const use = (f: FixtureDef): void => { life.used.add(f.id); happen(life, `use:${f.id}`); runPending(life); for (const id in life.pools) { const p = life.pools[id]!; if (!p.told) { p.start = p.end = 0; p.from = p.to; p.told = true; happen(life, `pool:${id}:${p.level}`); runPending(life); } } };
+  const ground = groundOf(life.def.id), start = life.def.checkpoints[0]!;
+  const within = (): boolean => {
+    const f = navField(buildNav(life.zone.collision, ground.inside, 0.5, true), at.x, at.z, 600);
+    // Or from a lift that has left the place where it began: somebody has got in there.
+    return wayLength(f, start.x, start.z) < Infinity || (life.def.lifts ?? []).some((l) => { const m = liftMiddle(l); return life.lifts[l.id]!.level !== l.start && wayLength(f, m.x, m.z) < Infinity; });
+  };
+  const use = (f: FixtureDef): void => { life.used.add(f.id); happen(life, `use:${f.id}`); runPending(life); for (const id in life.pools) { const p = life.pools[id]!; if (!p.told) { p.start = p.end = 0; p.from = p.to; p.told = true; happen(life, `pool:${id}:${p.level}`); runPending(life); } }
+    for (const p of life.pending) if (p.acts.some((a) => a.t === 'lift')) p.at = 0;
+    runPending(life);
+    for (const id in life.lifts) { const l = life.lifts[id]!; l.start = l.end = 0; l.from = l.to; }
+    runLifts(life);
+  };
   for (const b of life.def.bosses.filter((x) => !x.optional && !x.last)) {
     if (within()) break;
     const run = life.bosses.get(b.id)!, e = run.entity === null ? undefined : life.zone.enemies.get(run.entity);
@@ -234,4 +254,4 @@ function clearBefore(life: DungeonLife, at: { x: number; z: number }): void {
   for (const f of life.def.fixtures) if (isSwitch(f) && !life.used.has(f.id) && !within()) use(f);
   life.version++;
 }
-export const isSwitch = (f: FixtureDef): boolean => f.kind === 'lever' || f.kind === 'wheel';
+export const isSwitch = (f: FixtureDef): boolean => f.kind === 'lever' || f.kind === 'wheel' || (f.kind === 'bell' && !f.waits && f.rest === undefined);

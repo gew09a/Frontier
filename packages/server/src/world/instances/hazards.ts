@@ -5,13 +5,13 @@ import { nobody, type Attacker } from '../../sim/combat/model.ts';
 import { snapshotAttacker } from '../../sim/combat/rules.ts';
 import { round2, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { emitAt } from '../../sim/zone.ts';
-import type { BossRun } from './bosses.ts';
+import { isInside, type BossRun } from './bosses.ts';
 import type { DungeonLife } from './life.ts';
 
 /** What moves across a room, and what goes off by the clock. */
 export interface LiveHazard extends HazardPath { id: number; def: HazardDef; /** The mark it comes from. */ from: string; by: Attacker; run: BossRun; /** Player → last time it got them. */ hit: Map<number, number> }
 
-/** An arm that comes round again may hit again; a wave has one try at everybody. */
+/** An arm that comes round again may hit again, and bad air does for as long as one is in it; a wave has one try at everybody. */
 const AGAIN_MS = 900;
 /** Seen a trip late, judged a trip late. Capped, as for telegraphs. */
 const MAX_COMPENSATION_MS = 150;
@@ -45,8 +45,9 @@ export function runHazards(life: DungeonLife): void {
       const at = zone.now - Math.min(p.oneWayMs, MAX_COMPENSATION_MS);
       if (at < h.start || at > h.end) continue;
       const last = h.hit.get(p.id);
-      if (last !== undefined && (h.def.shape.k !== 'arm' || zone.now - last < AGAIN_MS)) continue;
+      if (last !== undefined && ((h.def.shape.k !== 'arm' && h.def.shape.k !== 'outside') || zone.now - last < AGAIN_MS)) continue;
       if (h.def.jump && p.move.y - zone.collision.height(p.move.x, p.move.z) > JUMPED_M) continue;
+      if (h.def.shape.k === 'outside' && !isInside(h.run, life, p)) continue;
       if (!hazardTouches(h.def, hazardPose(h.def, h, at, pose), p.move.x, p.move.z)) continue;
       h.hit.set(p.id, zone.now);
       strike(life, h, p);

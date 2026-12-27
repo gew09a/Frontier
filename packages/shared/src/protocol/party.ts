@@ -1,4 +1,5 @@
 import type { DungeonId } from '../dungeons/index.ts';
+import type { WireLift } from '../dungeons/lifts.ts';
 import type { WireTurn } from '../dungeons/turns.ts';
 import type { ClassId } from '../data/types.ts';
 import type { ZoneId } from '../zones.ts';
@@ -71,6 +72,8 @@ export interface WireDungeon {
   pools: Record<string, WirePool>;
   /** Floors that turn, or are about to. */
   turning?: Record<string, WireTurn>;
+  /** Floors that go up and down, where there are any. */
+  lifts?: Record<string, WireLift>;
   /** Levers thrown, and chests this player has emptied. */
   used: string[];
   bosses: Record<string, BossState>;

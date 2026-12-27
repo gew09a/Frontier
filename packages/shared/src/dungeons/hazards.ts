@@ -25,6 +25,7 @@ export function hazardPose(def: HazardDef, p: HazardPath, at: number, out: Hazar
 export function hazardTouches(def: HazardDef, at: HazardPose, x: number, z: number, slack = 0.12): boolean {
   const dx = x - at.x, dz = z - at.z, { shape } = def;
   switch (shape.k) {
+    case 'outside': return Math.hypot(dx, dz) > shape.r + 0.1 + slack;
     case 'disc': return Math.hypot(dx, dz) < shape.r + 0.45 - slack * 2;
     case 'ring': return Math.abs(Math.hypot(dx, dz) - at.r) < shape.thick / 2 + 0.2 - slack;
     case 'bar': { const s = Math.sin(at.yaw), c = Math.cos(at.yaw); return Math.abs(dx * s + dz * c) < shape.d / 2 + 0.2 - slack && Math.abs(dx * c - dz * s) < shape.w / 2 - slack; }
