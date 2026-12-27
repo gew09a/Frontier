@@ -165,7 +165,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   /** Something is going on here, for everybody. */
   let piece: { x: number; z: number; r: number } | null = null, heard = 0, heardAt = 0;
   const listen = (): void => {
-    for (; heard < s.messages.length; heard++) { const m = s.messages[heard]!; if (m.t === 'tales') { tales = m; out.fullest = Math.max(out.fullest, roomTaken(m.log, p.level)); } else if (m.t === 'scene') { if (m.text === null && m.tale.startsWith('piece:')) piece = null; else if (m.title) { piece = m.text === null || m.end ? null : { x: m.at!.x, z: m.at!.z, r: m.at!.r }; if (m.end) news('event', `${m.title}: ${m.text} (${m.end})`, false); else { if (!seen.has(`event:${m.title}`)) out.happened.push({ at: now(), what: m.title }); news('event', m.title); } } else if (m.text) news('event', `${TALES[m.tale]?.name}: ${m.text}`); } }
+    for (; heard < s.messages.length; heard++) { const m = s.messages[heard]!; if (m.t === 'tales') { tales = m; /* In the first moment he is not yet what he will be, and then nothing is outgrown. */ if (p.level >= land.level) out.fullest = Math.max(out.fullest, roomTaken(m.log, p.level)); } else if (m.t === 'scene') { if (m.text === null && m.tale.startsWith('piece:')) piece = null; else if (m.title) { piece = m.text === null || m.end ? null : { x: m.at!.x, z: m.at!.z, r: m.at!.r }; if (m.end) news('event', `${m.title}: ${m.text} (${m.end})`, false); else { if (!seen.has(`event:${m.title}`)) out.happened.push({ at: now(), what: m.title }); news('event', m.title); } } else if (m.text) news('event', `${TALES[m.tale]?.name}: ${m.text}`); } }
     s.messages.length = heard = 0;
     for (const e of a.log) {
       if (e.t <= heardAt) continue;
