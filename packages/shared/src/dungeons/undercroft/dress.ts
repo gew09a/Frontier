@@ -53,7 +53,7 @@ put('lamp', -21, 34.06, 0, { lift: 2.3 }); put('crate', -24.6, 38, 0.3); put('ro
 
 // ── The records ──
 for (const z of [-15.6, -20.2, -31.8, -36.4]) put('bookcase', -44.9, z, Q); for (const x of [-40.6, -35.8, -25.2, -20.4]) put('bookcase', x, -39.4); for (const x of [-41, -36.4, -22, -17.6]) put('bookcase', x, -12.6, Math.PI); for (const z of [-17.4, -21.7, -25.9, -30.2, -34.4]) put('bookcase', -15.6, z, -Q);
-put('lectern', -30.5, -37.2); put('chandelier', -30.5, -26, 0, { lift: 5, s: 1.4 }); for (const [x, z] of [[-38, -15.4], [-21.4, -36.6], [-41, -29.6], [-19, -24.6], [-26.4, -14.6], [-36, -36.4]] as const) { put('book_pile', x, z, x * 1.3); put('pages', x + 1.4, z + 0.8, z); } put('candle_stand', -32.8, -38); put('candle_stand', -28.2, -38); put('lamp', -46 + 0.06, -21.6, Q, { lift: 2.8 }); put('lamp', -15.06, -37.6, -Q, { lift: 2.8 }); put('stain', -27, -30, 0.7, { s: 1.6, v: 1 });
+put('lectern', -30.5, -37.2); put('chandelier', -30.5, -26, 0, { lift: 5, s: 1.4 }); for (const [x, z] of [[-38, -15.4], [-21.4, -36.6], [-41, -29.6], [-19, -24.6], [-26.4, -14.6], [-36, -36.4]] as const) { put('book_pile', x, z, x * 1.3); put('pages', x + 1.4, z + 0.8, z); } put('candle_stand', -32.8, -38); put('candle_stand', -28.2, -38); put('lamp', -46 + 0.06, -21.6, Q, { lift: 2.8 }); put('lamp', -15.06, -37.6, -Q, { lift: 2.8 }); put('stain', -27, -30, 0.7, { s: 1.6, v: 1 }); for (const [x, z] of [[-43.9, -18], [-43.9, -34.2], [-16.8, -19.6], [-16.8, -32.3]] as const) put('candle_stand', x, z);
 
 // ── The last stair, carpeted ──
 put('carpet', -49.4, -26, Q, { v: 1 }); put('portrait', -52, -28.54, 0, { lift: 2, v: 1 }); put('portrait', -52, -23.46, Math.PI, { lift: 2 }); put('lamp', -55.4, -28.54, 0, { lift: 2.3 }); put('lamp', -48.6, -23.46, Math.PI, { lift: 2.3 });
@@ -61,6 +61,6 @@ put('carpet', -49.4, -26, Q, { v: 1 }); put('portrait', -52, -28.54, 0, { lift: 
 // ── The boardroom: panels, chairs, and a table without a head ──
 put('round_table', TABLE.x, TABLE.z); for (const x of [-85.6, -80.4, -75.2, -70, -64.8, -60.4]) { put('panelling', x, -38.94); put('panelling', x, -13.06, Math.PI); } for (const z of [-35.6, -30.8, -21.2, -16.4]) { put('panelling', -87.94, z, Q); put('panelling', -58.06, z, -Q); } put('panelling', -87.94, -26, Q);
 for (const x of [-82.8, -78, -68, -63.2]) { put('high_chair', x, -37.8); put('high_chair', x, -14.2, Math.PI); } put('high_chair', -86.6, -26, Q, { s: 1.4 }); put('portrait', -87.8, -26, Q, { lift: 4.2, s: 1.5, v: 1 }); for (const [x, z, a] of [[-78, -38.86, 0], [-66, -38.86, 0], [-78, -13.14, Math.PI], [-66, -13.14, Math.PI]] as const) put('portrait', x, z, a, { lift: 3.6, v: Math.abs(x) % 2 });
-put('work_lamp', -83, -27.4, 0, { v: 1 }); put('work_lamp', -66, -35.8, 0, { v: 1 }); put('work_lamp', -66, -16.2, 0, { v: 1 }); put('chandelier', TABLE.x, TABLE.z, 0, { lift: 5.4, s: 1.7 });
+put('work_lamp', -83, -27.4, 0, { v: 1 }); put('work_lamp', -66, -35.8, 0, { v: 1 }); put('work_lamp', -66, -16.2, 0, { v: 1 }); put('chandelier', TABLE.x, TABLE.z, 0, { lift: 5.4, s: 1.7 }); for (const x of [-83, -73, -61.6]) { put('lamp', x, -38.86, 0, { lift: 2.6 }); put('lamp', x, -13.14, Math.PI, { lift: 2.6 }); }
 
 export const PROPS: readonly PropDef[] = out;
