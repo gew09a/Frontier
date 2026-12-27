@@ -65,7 +65,7 @@ const BEETROOT: Piece = later({
   stays: [['Ohh. Like that? No. That\'s toothache.', 3200], ['They came as far as the reeds, last night. They smelled at me, and they went away again.', 4000], ['She always said that I couldn\'t fool a hen. Here. I\'d brought it for her, and it won\'t keep.', 4000]],
   end: { good: 'He will have to knock, like everybody else.', bad: 'Behind you somebody is groaning, and trying it again a little lower.' },
   share: 0.3, coins: 10, goods: { stew: 1 },
-}, () => wayFrom('elderwood', wood('last_sill'), wood('rootholm'), 330));
+}, () => wayFrom('elderwood', wood('last_sill'), wood('rootholm'), 380));
 
 /** North of the last window one goes on a line, if one goes at all. */
 const ROPE: Piece = later({

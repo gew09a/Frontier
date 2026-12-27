@@ -52,7 +52,7 @@ const j2 = (rng: Rng): number => (rng() - 0.5) * 36;
 /** How far the wood keeps away from a heart. */
 const OPEN_M = 11;
 /** Where a town may be founded one day it grows this far, and further along its roads: what a place is known for stands outside, with its middle and with all of its things. */
-const TOWN_M = 190, OUTSKIRTS_M = 180;
+const TOWN_M = 190, OUTSKIRTS_M = 165;
 interface Laid extends Spot { name: GroundName | HeartName; /** Where one comes in. */ gates: Spot[]; done: boolean }
 type Standing = { kind: StructureKind; x: number; z: number; yaw: number; s: number; r: number }[];
 type Frame = (right: number, before: number) => Spot & { yaw: number };
@@ -118,7 +118,8 @@ export function fill(o: Site): void {
     for (const s of strokesAt(a.figure!, at)) for (const q of evenly(s, 1.6)) o.worn.push({ x: cm(q.x), z: cm(q.z), r: 1.2 });
   }
 
-  const growing = contSites().filter((s) => s.kind === 'founding');
+  // Only where the plan was laid by this rule: the others keep what stands in them until they are laid anew.
+  const growing = o.region === 'elderwood' ? contSites().filter((s) => s.kind === 'founding') : [];
   /** A ground stands where the most of it can: what cannot stand there is left out. With more than a third left out it is hardly a ground, but better than nothing on a steep slope. */
   const lay = (id: string, name: GroundName | HeartName, no: number, roads: readonly Spot[][], others: readonly Spot[], somewhere: (rng: Rng) => Spot, area: string | null): Laid | null => {
     const rng = mulberry32(hashString(`${id} ${name} ${no}`)), g: Ground = name in HEARTS ? HEARTS[name as HeartName] : GROUNDS[name as GroundName], pieces = g.pieces(rng, homes), weight = pieces.map(([k, , , , s = 1]) => { const f = sizeOf(k, s); return Math.sqrt(hypot(f.hx, f.hz)); }), whole = weight.reduce((a, b) => a + b, 0);
