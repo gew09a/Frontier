@@ -10,7 +10,7 @@ A scripted player of the level and in the clothes the place is meant for (`PERSO
 
 **The measure is common clothes at the level the quest gives** (for the Abbey 14). Rare ones are looked at beside it: they may make it easier, down to about 40 of 100, and whoever has gone to the trouble has earned that. `/ready 14` gives rare ones.
 
-1. **A boss** beats him in 50 to 60 of 100 attempts. Each class for itself, alone where the place can be played alone. For parties it goes by who is in them: 35 to 60 of 100 where somebody holds and somebody mends, **70 to 85 where everybody only strikes**, and in between where one of the two is missing. The first is how it is meant, the second is hard and can be done.
+1. **A boss** beats him in 50 to 60 of 100 attempts. Each class for itself, alone where the place can be played alone. For parties it goes by who is in them: 35 to 60 of 100 where somebody holds and somebody mends, **70 to 85 where everybody only strikes**. Where one of the two is missing it comes out much the same as where both are (65 to 75). The first is how it is meant, the others are hard and can be done.
 2. **A pack** beats him in about 10 to 15 of 100. The first room behind the door is kinder, those before the last boss are not.
 3. **Whoever makes no mistakes gets through.** The same player without the one in five (`FLAWLESS`) dies in fewer than 10 of 100, boss or pack. What he loses is what nobody could have helped.
 4. **The harm is in what one can see coming.** Everything that takes more than a tenth of a life is warned of: a shape on the ground, a cast one can break, water that rises. Plain blows only keep one from standing still.
