@@ -85,8 +85,8 @@ class Ways {
     if (this.free[k] === 0) { const p = this.at(k); this.free[k] = isClear(this.world, p.x, p.z, PLAYER_RADIUS + 0.15) && !glows(this.world, p.x, p.z) ? 1 : 2; this.cost[k] = this.land.road(p.x, p.z) < 2.5 ? ROAD : 1; }
     return this.free[k] === 1;
   }
-  /** Camps with somebody in them whom one had better not meet: round them, if there is a way round. */
-  keepOff: Spot[] = [];
+  /** Camps with somebody in them whom one had better not meet, and the holds of the Host, as the arrow has it: round them, if there is a way round. */
+  keepOff: (Spot & { /** So far; a camp, if nothing is said. */ r?: number })[] = [];
   /** Somebody has tried, and could not get through here. */
   private readonly barred = new Set<number>();
   shut(p: Spot): void { const { W } = this, k = this.key(p); for (const n of [k, k + 1, k - 1, k + W, k - W]) if (n >= 0 && n < this.size) { this.open(n); if (this.free[n] === 1) this.barred.add(n); this.free[n] = 2; } }
@@ -107,11 +107,11 @@ class Ways {
   }
   private search(from: Spot, to: Spot, reach: number): Spot[] | null {
     const { W, CELL, size } = this;
-    if (dist(from, to) < 40 && !this.keepOff.some((o) => between(o, from, to) < CAMP_M && dist(o, to) > CAMP_M) && this.straight(from, to)) return [to];
+    if (dist(from, to) < 40 && !this.keepOff.some((o) => between(o, from, to) < (o.r ?? CAMP_M) && dist(o, to) > (o.r ?? CAMP_M)) && this.straight(from, to)) return [to];
     const g = new Map<number, number>(), via = new Map<number, number>(), heap: [number, number][] = [];
     const push = (f: number, k: number): void => { let i = heap.push([f, k]) - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p]![0] <= f) break; heap[i] = heap[p]!; i = p; } heap[i] = [f, k]; };
     const pop = (): [number, number] => { const top = heap[0]!, end = heap.pop()!; if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1]![0] < heap[c]![0]) c++; if (heap[c]![0] >= end[0]) break; heap[i] = heap[c]!; i = c; } heap[i] = end; } return top; };
-    const start = this.key(from), shut = new Set<number>(), off = this.keepOff.filter((o) => dist(o, to) > CAMP_M);
+    const start = this.key(from), shut = new Set<number>(), off = this.keepOff.filter((o) => dist(o, to) > (o.r ?? CAMP_M));
     g.set(start, 0); push(0, start);
     while (heap.length) {
       const [, k] = pop(), p = this.at(k);
@@ -126,7 +126,7 @@ class Ways {
       for (const [dx, dz, c] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]] as const) {
         const n = k + dx + dz * W;
         if (n < 0 || n >= size || shut.has(n) || !this.open(n)) continue;
-        const cost = g.get(k)! + c * CELL * this.cost[n]! * (off.length > 0 && off.some((o) => dist(o, this.at(n)) < CAMP_M) ? 8 : 1);
+        const cost = g.get(k)! + c * CELL * this.cost[n]! * (off.length > 0 && off.some((o) => dist(o, this.at(n)) < (o.r ?? CAMP_M)) ? 8 : 1);
         if (cost >= (g.get(n) ?? Infinity)) continue;
         if (!this.climbs(p, this.at(n))) continue;
         g.set(n, cost); via.set(n, k); push(cost + dist(this.at(n), to) * ROAD, n);
@@ -304,6 +304,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   function* go(to: Spot, reach: number, what: What = 'walk', fights = true): Step {
     if (fights) { yield* ride(to); yield* saddle(to); }
     ways.keepOff = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.def.rank !== 'normal' && !e.mild && p.level < e.level + 2).map((e) => e.home);
+    if (land.id) for (const h of zone.war?.holds.values() ?? []) if (h.def.id !== storming && h.s.owner !== 'free' && dist(h.def, p.move) < 900) ways.keepOff.push({ x: h.def.x, z: h.def.z, r: h.def.r + 24 });
     let path = ways.find(p.move, to, reach), best = Infinity, bestAt = a.now, tries = 0; const fell = out.deaths;
     // Run into a corner between two walls, he once stood there for half an hour: back out of it first.
     if (!path) { log(`${clock(now())}  no way to ${to.x.toFixed(0)}, ${to.z.toFixed(0)}`); if (fights) yield* getOut(); return; }
@@ -619,7 +620,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       for (const e of zone.npcs.values()) if (e.person && has(e) && (missed.get(e.person.id) ?? 0) < 4) plans.push({ d: d(e.move) + (d(e.move) < 50 ? 0 : 60) + 80 * (missed.get(e.person.id) ?? 0), at: e.move, what: `a golden mark: ${e.person.name}`, run: () => visit(e) });
       // The next page of the country's thread, wherever that is: the arrow goes there of its own accord.
       const page = land.id && tales ? openPage({ log: tales.log, done: new Set([...p.tales.done, ...sent]) }, p.level, land.id) : null;
-      if (page) plans.push({ d: d(PEOPLE[page.giver]) + 60, at: PEOPLE[page.giver], what: `the next page: ${PEOPLE[page.giver].name}, ${page.name}`, run: function* () { const had = tales!.log.length + p.tales.done.length; yield* call(page.giver); listen(); if (tales!.log.length + p.tales.done.length === had) sent.add(page.id); } });
+      if (page) plans.push({ d: d(PEOPLE[page.giver]) * 0.75, at: PEOPLE[page.giver], what: `the next page: ${PEOPLE[page.giver].name}, ${page.name}`, run: function* () { const had = tales!.log.length + p.tales.done.length; yield* call(page.giver); listen(); if (tales!.log.length + p.tales.done.length === had) sent.add(page.id); } });
       const trainer = [...zone.npcs.values()].find((e) => e.person?.trainer === classId);
       if (trainer && lessons().length > 0) plans.push({ at: trainer.move, d: d(trainer.move) * (lessons().length > 1 ? 0.6 : 0.9), what: 'a lesson', run: () => visit(trainer) });
       // Nothing left to drink, and money in the purse: on the way past, or when it is not far.

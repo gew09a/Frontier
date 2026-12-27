@@ -12,7 +12,7 @@ export const STILTS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('dry_timber', 7, 'Planks levered out', 'standing_wood')], pay: { gear: ['hands', 'legs'] },
   },
   for_the_heron: {
-    level: 15, name: 'For the Heron', giver: 'bet',
+    level: 16, name: 'For the Heron', giver: 'bet', after: ['plank'],
     text: 'Shut the door. Is it shut?\n\nThere\'s baskets go out from here, with soup and a clean cloth. My girl won\'t take them now. Set six down on the old steps by the Millpool, and come away.',
     calls: 'You don\'t look round! If anybody asks, it\'s for the heron!',
     wait: 'You don\'t look round. I\'ll say it again in a minute.',
