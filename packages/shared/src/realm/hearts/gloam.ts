@@ -1,11 +1,9 @@
 import type { Piece } from '../draft.ts';
 import { TOOLS, type Ground } from '../grounds.ts';
-import { rows } from './tools.ts';
+import { both, rows, way } from './tools.ts';
 
 /** Gloamwood: where nobody pays, and what comes to the window about it. What stands in the middle of each: wonders/gloam.ts. */
 const { E, W, N, S, j, any, line, some, graves } = TOOLS;
-const both = (of: (side: -1 | 1) => readonly Piece[]): Piece[] => [...of(-1), ...of(1)];
-const way = (from: number, to: number, r = 2.6): [number, number, number][] => Array.from({ length: Math.round((to - from) / 6) + 1 }, (_, i): [number, number, number] => [0, from + i * 6, r]);
 
 export const GLOAM = {
   /** The Noon Slope. Benches in rows, a stall for buns, and before them a dial as high as a house with one hour on it. */

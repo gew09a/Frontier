@@ -8,7 +8,7 @@ import { FIND_LIST, findsNear } from '../finds/defs.ts';
 import { hashString, mulberry32, type Rng } from '../rng.ts';
 import { holdOn } from '../war/defs.ts';
 import type { RegionContent } from './author.ts';
-import { sizeOf } from './boxes.ts';
+import { outOf, sizeOf } from './boxes.ts';
 import { roomOf } from './camps.ts';
 import type { Piece, Want } from './draft.ts';
 import { dry, fits, surveyOf, unevenness, wants, type Spot } from './ground.ts';
@@ -171,7 +171,8 @@ export function fill(o: Site): void {
     // Whoever lives off the place now is found in the yard, not behind the hill.
     const packs = area ? places.get(area)!.row.packs : [], luck = packs.reduce((n, k) => n + k.share, 0);
     for (const [right, before] of g.crew ?? []) {
-      const p = at(right, before);
+      // Beside what stands there, not in it.
+      const p = g.seat ? outOf(best, at(right, before), 0.8) : at(right, before);
       if (!luck || rng() < 0.2 || !steady(p.x, p.z) || laneDistance(o.lanes, p.x, p.z) < LANE_CLEAR_M || !o.freeOfWalls(p.x, p.z, 1.4) || !outOfTown(p.x, p.z, 14) || holdOn(p.x, p.z, 26) || findsNear(p.x, p.z, 34).some((f) => f.kind !== 'heart') || spawns.some((s) => sq(s.x - p.x) + sq(s.z - p.z) < sq(26)) || o.people.some((q) => hypot(q.x - p.x, q.z - p.z) < 28)) continue;
       let roll = rng() * luck; const pack = packs.find((k) => (roll -= k.share) <= 0) ?? packs[0]!;
       const who = pack.who.slice(0, 3);
