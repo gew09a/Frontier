@@ -15,7 +15,7 @@ export const ENDING: Readonly<Record<string, TaleDraft>> = {
     text: 'Throat, loft, bear. And now you want to know which, love? Nobody\'s ever wanted to know which.\n\nThere\'s ninety-nine verses, and then it just stops. Ask them who make it. The Ledders, down the south road, at the Bar.',
     calls: 'Don\'t let him measure you! You\'ll be in verse sixty by Friday!',
     wait: 'South, to where there\'s a pole across the road. Barto Ledder. Don\'t let him measure you.',
-    done: 'An ending? My dear friend, we don\'t stock one! An ending is when they stop paying.\n\nBut you go round and ask, and I\'ll rule you a sheet. Twelve lines, and they sign. The throat, the loft and the bear, that\'s one. People do like a bear.',
+    done: 'An ending? My dear friend, we don\'t stock one! An ending is when they stop paying.\n\nYou go round and ask, and I\'ll rule you a sheet. Twelve lines, and they sign. The throat, the loft and the bear, that\'s one. People do like a bear.',
     cheers: 'If anybody says "happily", that\'s extra!',
     goals: [see('Ask Barto Ledder how it ends')],
   },
@@ -37,7 +37,7 @@ export const ENDING: Readonly<Record<string, TaleDraft>> = {
   },
   what_they_bought: {
     page: 7, level: 24, name: 'Salt, One Bag', giver: 'uhl', ender: 'agna', after: ['was_there'], minLevel: 22, weight: 0.4,
-    text: 'I was at the top, and they were at the bottom. So there is a part that I did not see.\n\nThe people in the hole write down what they sell. They are good at it. Ask Agna Skarn what was bought that night. It is south.',
+    text: 'I was at the top, and they were at the bottom. There is a part that I did not see.\n\nThe people in the hole write down what they sell. They are good at it. Ask Agna Skarn what was sold that night, south.',
     calls: 'There were forty steps down. There are thirty-nine. One has gone.',
     wait: 'It is Craghollow. It is south, past the falls, and past a wheel that turns by itself.',
     done: 'Seventy-two years. Here. "Lamp, one. Blanket, one. Salt, one bag. Paid." And under it, "Two, going up. One bull, ditto."\n\nUp. And nobody\'s ever written them down again. That\'s a line left open. I can\'t have that in a book.',

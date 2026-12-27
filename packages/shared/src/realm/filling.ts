@@ -120,7 +120,7 @@ export function fill(o: Site): void {
   }
 
   // Only where the plan was laid by this rule: the others keep what stands in them until they are laid anew.
-  const growing = o.region === 'elderwood' ? contSites().filter((s) => s.kind === 'founding') : [];
+  const growing = o.region === 'elderwood' || o.region === 'highmarch' ? contSites().filter((s) => s.kind === 'founding') : [];
   /** A ground stands where the most of it can: what cannot stand there is left out. With more than a third left out it is hardly a ground, but better than nothing on a steep slope. */
   const lay = (id: string, name: GroundName | HeartName, no: number, roads: readonly Spot[][], others: readonly Spot[], somewhere: (rng: Rng, /** Nothing has suited so far. */ wider: boolean) => Spot, area: string | null): Laid | null => {
     const rng = mulberry32(hashString(`${id} ${name} ${no}`)), g: Ground = name in HEARTS ? HEARTS[name as HeartName] : GROUNDS[name as GroundName], pieces = g.pieces(rng, homes), weight = pieces.map(([k, , , , s = 1]) => { const f = sizeOf(k, s); return Math.sqrt(hypot(f.hx, f.hz)); }), whole = weight.reduce((a, b) => a + b, 0);
