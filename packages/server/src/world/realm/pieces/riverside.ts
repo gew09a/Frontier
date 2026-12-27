@@ -48,7 +48,7 @@ const PAIRS: Piece = passes({
   goes: 'It\'s all right! You\'d have noticed, if it was yours!', left: 'She is holding the shoe up against the light, to see who has been in it.',
   stands: 'She is measuring your foot with a reed', stays: [['No. You\'ve got both of yours.', 2600], ['He was about so tall. He walked on the outsides. And he\'d had it mended twice, by somebody who liked him.', 5000], ['I\'ll put him with the brown one. It\'s nearly the same.', 3000]],
   end: { good: 'On a wall by the river there are twenty-two pairs of shoes, and one of them is nearly a pair.', bad: 'Forty-three. She is beginning again, with the big ones.' }, share: 0.35, coins: 2, goods: { potion: 1 },
-}, () => { const a = squareOf('hollowdown', 'staithe'), b = place('osiers'); return { x: a.x + (b.x - a.x) * 0.85, z: a.z + (b.z - a.z) * 0.85 }; });
+}, () => { const a = squareOf('hollowdown', 'staithe'), b = place('osiers'); return { x: a.x + (b.x - a.x) * 0.95, z: a.z + (b.z - a.z) * 0.95 }; });
 
 /** Eleven barges by one row of lamps. Somebody has to have held them. */
 const THIRD: Piece = passes({
