@@ -32,7 +32,7 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
     level: 22, name: 'You Held the Door', giver: 'bersi', ender: 'highmarch:brannick', after: ['one_in'], minLevel: 20, weight: 0.4,
     text: 'Sit! Are you sitting? Two hundred of them, and one in the door! A hundred and fifty. Well, there were some.\n\nThey\'ve got to hear that in Stanmoor, up in the Highmarch. It wants a verse! I\'d tell it myself, but I was below, with the goat. Go and ask for Brannick.',
     calls: 'Don\'t say less than eighty! I\'ve a name up there!',
-    wait: 'Stanmoor, in the Highmarch. South and round by the coach, and then up. Brannick\'ll be at the gate, looking tall.',
+    wait: 'Bet Halyard, at the gate of the Haven, has a coach for Stanmoor. Brannick\'ll be by theirs, looking tall.',
     done: 'You\'re the one! Bersi wrote ahead. Two hundred! So it was eighty. So it was twenty. Was it twenty? That\'s still more than mine!\n\nHow did it go? No! Don\'t tell me how it went. Tell me how it GOES!',
     goals: [see('Tell it to Brannick, in Stanmoor')], pay: { goods: { potion: 3 } },
   },

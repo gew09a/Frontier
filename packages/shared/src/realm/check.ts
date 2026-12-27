@@ -212,6 +212,7 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
       for (const p of [...(gear ? [gear] : []), ...(choice ?? [])]) { if (p.ilvl < t.level - 1 || p.ilvl > t.level + 3) bad(`pay: ${w} gives an item of level ${p.ilvl} for a tale of ${t.level}`); if ((p.rarity === 'epic' && !t.hard) || (p.rarity === 'rare' && !t.hard && t.goals.length < 3)) bad(`pay: ${w} gives a ${p.rarity} piece for something that is not hard`); }
       if (choice && (choice.length < 2 || choice.length > 4)) bad(`pay: ${w} offers ${choice.length} pieces to choose from`);
       if (worth > coins * 4 + 60) bad(`pay: the goods ${w} gives are worth ${worth}, and it pays ${coins} in coin`);
+      if (t.opens && !Object.values(PEOPLE).some((o) => o.area === t.opens && o.stable)) bad(`way: ${w} opens the stables of ${short(t.opens)}, and there are none`);
       if (t.repeat && (gear || choice)) bad(`pay: ${w} is done again and again, and must not pay in gear`);
     }
     // The thread: one page after the other, never downhill, and each of them waits for the one before it.

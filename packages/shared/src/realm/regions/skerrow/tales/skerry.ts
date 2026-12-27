@@ -20,7 +20,7 @@ export const SKERRY: Readonly<Record<string, TaleDraft>> = {
     goals: [ask('nell', 'Ask Nell about the pudding', 'Somebody you know. I see. And he\'s been lifting the lid, has he, to have a look? You tell somebody you know that he\'s to leave it alone. Two hours. He\'s to put the lid on, and go and sit down, and trust it. He never could. Tell him that it\'s still there when he\'s not looking.')], pay: { gear: 'ring', goods: { suet_pudding: 2 } },
   },
   kale: {
-    level: 20, name: 'Good at Being Dead', giver: 'aldred', after: ['smoke'], minLevel: 19,
+    level: 20, name: 'Good at Being Dead', giver: 'aldred', after: ['you_never_saw_me'], minLevel: 19,
     text: 'I\'m the only man here who was ever any good at being dead. I\'ve a bed of kale up on the Stair.\n\nThere\'ll be a frost. If you\'d cover six?',
     calls: 'Tuck it in at the sides! It likes to feel that somebody\'s made an effort!',
     wait: 'Tuck it in at the sides. It likes to feel that somebody\'s made an effort.',

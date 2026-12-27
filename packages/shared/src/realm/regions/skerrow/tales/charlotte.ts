@@ -101,11 +101,11 @@ export const CHARLOTTE: Readonly<Record<string, TaleDraft>> = {
     goals: [[ask('loy', 'Tell Ferris Loy it is Thursday', 'She\'s been out eleven years. I\'ve trimmed the wick. I\'ve trimmed it four times. Go gently with her, it sticks.\n\nEvery ship she turns is a month\'s money to the Pennant, so they\'ll come. I\'ll be behind you. A fair way behind you.')], [defend('cape_lamp', [['pennant_hand', 'pennant_gunner'], ['harpy', 'harpy', 'harpy'], ['squall', 'squall'], ['pennant_bosun', 'pennant_hand']], 21, 'The old light kept burning', 'cape')]], pay: { gear: ['chest', 'head', 'offhand'], rarity: 'rare' },
   },
   one_in: {
-    page: 12, level: 22, name: 'One In', giver: 'loy', ender: 'isa', after: ['lit'], minLevel: 20, weight: 2.4,
+    page: 12, level: 22, opens: 'highmarch:stanmoor', name: 'One In', giver: 'loy', ender: 'isa', after: ['lit'], minLevel: 20, weight: 2.4,
     text: 'She\'s going in! To the Haven, in the dark, by my light! There hasn\'t a stranger tied up down there in twenty years.\n\nThey\'ll none of them remember how. Only Isa. Run down and tell her that it\'s one, and to put the kettle on!',
     calls: 'Tell her it\'s ONE! She\'ll want to write it down!',
     wait: 'Down to the Hard. Tell her it\'s one. She\'ll want to write it down.',
-    done: 'Three. I\'d got it down before you opened your mouth.\n\nEleven of them, up those steps, and a goat. The master asked me whose light that was, and I said, "Ours."\n\nThere\'s one in a hat who\'s for the Highmarch. He\'s telling people that you held that door against two hundred. I\'d go and see where he gets it from.',
+    done: 'Three. I\'d got it down before you opened your mouth.\n\nEleven of them, up those steps, and a goat. The master asked me whose light that was, and I said, "Ours."\n\nThere\'s one in a hat who\'s for the Highmarch. He\'s telling people that you held that door against two hundred. He\'s ordered a coach. There\'s a seat.',
     cheers: 'And there\'s a stone on Una\'s rope with your name on it! Look up, when you go by!',
     goals: [see('Tell Isa that it is one')], pay: { named: { warrior: 'stone_on_the_rope_mail', mage: 'stone_on_the_rope_cloth', ranger: 'stone_on_the_rope_leather' } },
   },

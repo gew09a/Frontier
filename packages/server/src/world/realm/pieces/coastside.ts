@@ -40,7 +40,7 @@ const CARDS = told({
 /** The Box pays for four who weep. One of them is new. */
 const WEEP = told({
   roams: true, id: 'weep', title: 'In Moderation', body: 'folk_farmwife', name: 'A Hired Mourner, New', comes: 'Somebody in borrowed black is coming towards you, sobbing. She stops, and looks at a piece of paper',
-  meant: (p) => before(p) && did(p, 'over_the_water', 'calendar', 'soup'),
+  meant: (p) => before(p) && did(p, 'twelve'),
   opens: [['Was that too much?', 2400], ['It\'s two shillings, and tea. "Weep, in moderation." How much is that?', 3800], ['I\'ve got till Thursday to get it right.', 2800]],
   goes: 'You could have SAID if it was too much!', left: 'Behind you somebody is sobbing, a little less.',
   stands: 'She is trying it again',
@@ -53,7 +53,7 @@ const WEEP = told({
 /** Of the Black Pennant, and still doing the half of it that nobody pays for any more. */
 const BLANKET = told({
   roams: true, id: 'blanket', title: 'Fourteen Off, All Dry', body: 'pirate_cutlass', name: 'A Pirate With a Blanket', comes: 'A man of the Pennant is coming up from the beach, with both hands where you can see them, and a blanket over them',
-  meant: (p) => before(p) && did(p, 'soup', 'lusk', 'in_his_cupboard'),
+  meant: (p) => before(p) && did(p, 'over_the_water', 'calendar', 'soup'),
   opens: [['Don\'t! I\'m not at work!', 2600], ['We used to take them off. All of them. I did the soup.', 3400], ['It was good soup.', 2400]],
   goes: 'I still put the kettle on! I just don\'t tell anybody!', left: 'He is folding the blanket again, in four.',
   stands: 'He is looking for something to do with his hands',
@@ -64,7 +64,7 @@ const BLANKET = told({
 /** Eleven have come by cart, and somebody has to get them up the hill. */
 const COFFIN = told({
   roams: true, id: 'coffin', title: 'It Says "Assorted"', body: 'folk_carter', name: 'A Woman With a Coffin', with: { body: 'carried_coffin', ahead: 1.25 }, comes: 'Somebody is pushing a coffin up the hill in front of her, on a sledge',
-  meant: (p) => before(p) && did(p, 'in_his_cupboard', 'light_coffins', 'eleven_more'),
+  meant: (p) => before(p) && did(p, 'two_sails', 'over_the_water', 'eleven_more'),
   opens: [['Is it far to the chapel? It\'s always far to the chapel.', 3200], ['Eleven of them. "Assorted sizes." I\'ve done ten.', 3400]],
   goes: 'It isn\'t heavy! That\'s the funny thing!', left: 'It isn\'t heavy. That is the funny thing.',
   stands: 'She is sitting down on it',
@@ -101,7 +101,6 @@ const LEGS = told({
 /** From the Stormglass, half a pint of it. It got out in the kitchen. */
 const BREEZE = told({
   roams: true, id: 'breeze', title: 'Good for Drying', body: 'folk_child', name: 'A Girl With an Empty Bottle', comes: 'A girl is running about in zigzags, holding a bottle upside down over her head',
-  meant: (p) => here(p) && did(p, 'as_ordered', 'not_swede', 'sky_glass', 'date_on_it'),
   opens: [['Did it go past you? It\'s only a small one! It\'s a breeze!', 3200], ['Mum bought it for the sheets, and I took the cork out to see.', 3400]],
   goes: 'It\'s in your HAIR! It\'s going with you!', left: 'Your hair is blowing about. Nobody else\'s is.',
   stands: 'Something is going round your ankles',
@@ -112,7 +111,7 @@ const BREEZE = told({
 /** The Host has forty ships lying off, and somebody has to know which of them that is. */
 const LAMPS = told({
   roams: true, id: 'lamps', title: 'Not on My List', body: 'host_ganger', name: 'A Lieutenant With a Telescope', comes: 'An officer of the Host has put away his telescope, and is coming over. He has left his men behind',
-  meant: (p) => before(p) && did(p, 'date_on_it', 'as_ordered', 'what_time'),
+  meant: (p) => before(p) && did(p, 'over_the_water', 'as_ordered', 'what_time'),
   opens: [['You\'re from here? That ship, with the lamps. She isn\'t on my list.', 3400], ['I asked in the town. They said, "What ship?"', 3000], ['One can read by her!', 2000]],
   goes: 'I shall have to put something! I shall put "lamps"!', left: 'He has written "lamps".',
   stands: 'He is holding out the telescope to you',
@@ -155,4 +154,50 @@ const DAWN = told({
   end: { good: 'They are running. One of them has thrown his gloves into the ditch.', bad: 'One of them says that they could go and look. Just look.' }, share: 0.3, coins: 16, goods: { potion: 1 },
 }, beside('waystone_46', 25, 16));
 
-export const COASTSIDE: readonly Piece[] = [CARDS, WEEP, BLANKET, COFFIN, PLAGUE, LEGS, BREEZE, LAMPS, PICNIC, BOOT, DAWN];
+// ── Anywhere between the bridges and the rigs ───────────────────────────────────
+
+/** He takes bets on it. It is for a good cause. */
+const ODDS = told({
+  roams: true, id: 'odds', title: 'A Tenth for the Widows', body: 'folk_peddler', name: 'A Man With a Slate', comes: 'A man with a slate round his neck is waving to you. He has a piece of chalk behind each ear',
+  meant: before,
+  opens: [['Quarter past six, or half past?', 2600], ['For Thursday! What time she touches! It\'s two to one on the quarter.', 3600], ['A tenth goes to the widows.', 2400]],
+  goes: 'I\'ll put you down for the half!', left: 'You are down for the half.',
+  stands: 'He is holding out the chalk to you',
+  stays: [['You could have twenty past. Nobody\'s got twenty past.', 3200], ['There was one said "Never". I\'d no column for that. I had to give him his penny back.', 4000], ['He looked at me. Like you\'re doing.', 2800], ['I\'ve been thinking what the odds would be. On never. Here, have the penny.', 3600]],
+  end: { good: 'He has drawn another column. It is a narrow one.', bad: 'Somebody behind the wall wants to know if it is too late for ten to.' }, share: 0.3, coins: 22,
+}, beside('waystone_9', 120, -18));
+
+/** Off the old light. It has not rung for eleven years, and she sees to it that it doesn't. */
+const BELL = told({
+  roams: true, id: 'fogbell', title: 'Don\'t Let It Swing', body: 'folk_farmwife', name: 'A Woman With Something Under Her Coat', comes: 'A woman is coming towards you with tiny steps, holding something large under her coat with both arms',
+  meant: before,
+  opens: [['Don\'t bump me! It\'s the bell!', 2600], ['Off the old light. For fog. They wanted it out of the way, so I\'ve had it under the bed.', 4000]],
+  goes: 'It\'s all right! It didn\'t! It only nearly did!', left: 'Behind you somebody is standing quite still, with her eyes shut.',
+  stands: 'Her arms are getting tired',
+  stays: [['Hold it a minute. By the clapper. I\'ve got to scratch.', 3200], ['I walk it about, a bit. It can\'t be good for it, lying down.', 3400], ['Oh, you\'ve let it. Oh, don\'t.', 2600], ['Sh. Listen!', 2800], ['That\'s theirs. That\'s the ship\'s. She\'s ANSWERED.', 3600]],
+  end: { good: 'It was only the one note. Out on the water somebody has rung back, twice, politely.', bad: 'She is walking on. It takes her an hour for a mile, she says, but there has never been a sound.' }, share: 0.3, coins: 14, goods: { bread: 2 },
+}, beside('waystone_8', -47, -137));
+
+/** From the ship, with leave until supper. It is about a cake. */
+const CAKE = told({
+  roams: true, id: 'friday_cake', title: 'For Friday', body: 'folk_fisher', name: 'The Second Mate of the Charlotte', comes: 'A man with a red scarf is hurrying after you, very pleased about something, with his hat in his hand',
+  meant: before,
+  opens: [['Please! A baker, is there one?', 2400], ['It is our captain\'s birthday, on Friday. He will be twenty-three.', 3200], ['We are in on Thursday, so there is time!', 2600]],
+  goes: 'Thank you! Everybody here is so kind!', left: 'He is waving his hat. He has a very good coat on, for the occasion.',
+  stands: 'He would like to show you something',
+  stays: [['I have been to one lady. I said, for eleven people, for Friday. And she began to cry.', 4200], ['I said, it need not be a large cake.', 2800], ['Then she gave me her own. Off the table. She would not take money. You have some.', 4000], ['What a town! I shall write to my mother.', 2800]],
+  end: { good: 'It is seed cake. You have some difficulty with it.', bad: 'He has stopped somebody else. She has put her apron over her face.' }, share: 0.3, coins: 10, goods: { stew: 2 },
+}, beside('skerrow_town_harbour', -66, 68));
+
+/** Nine yards of it, for eleven years. */
+const YARDS = told({
+  roams: true, id: 'nine_yards', title: 'It Would Do for Beans', body: 'folk_grocer', name: 'A Widow With Her Sleeves Rolled Up', comes: 'A woman in black is coming along the way, winding something round her hand as she walks',
+  meant: (p) => here(p) && after(p, 'lit'),
+  opens: [['You\'re the one with the door! I was looking for you.', 2800], ['Nine yards of ribbon I\'ve got. I went to put it on this morning, and I couldn\'t think who for.', 4200]],
+  goes: 'It\'ll do for the beans, then! I\'ve got beans!', left: 'There is a woman behind you, tying up a rose. She has plenty of ribbon.',
+  stands: 'She has cut you a piece with her teeth',
+  stays: [['My sister\'s using hers for the goat. It looks very smart.', 3200], ['They\'ll have to be told, you know. The ones that are, well. That aren\'t.', 3600], ['He\'s not going to know what to do with his hands. Nor am I.', 3400], ['Have that. It\'s good ribbon. It\'s only been sad.', 2800]],
+  end: { good: 'You have half a yard of black ribbon, and it has been ironed.', bad: 'From somewhere behind the wall comes the sound of beans being tied up, briskly.' }, share: 0.3, coins: 12, goods: { stew: 1 },
+}, beside('waystone_46', 67, 107));
+
+export const COASTSIDE: readonly Piece[] = [CARDS, WEEP, BLANKET, COFFIN, PLAGUE, LEGS, BREEZE, LAMPS, PICNIC, BOOT, DAWN, ODDS, BELL, CAKE, YARDS];

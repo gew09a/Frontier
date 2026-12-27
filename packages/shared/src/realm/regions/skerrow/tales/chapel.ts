@@ -20,7 +20,7 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
     goals: [use('folded_things', 6, 'Sea chests looked into', 'bone_yard')], pay: { gear: ['feet', 'ring'] },
   },
   gravel: {
-    level: 19, name: 'Answers to William', giver: 'crake', after: ['light_coffins'], minLevel: 18,
+    level: 19, name: 'Answers to William', giver: 'crake', after: ['light_coffins', 'smoke'], minLevel: 18,
     text: 'I\'ve found the stones. They were at morning prayers! One calls gravel William for eleven years, and it feels that something is expected.\n\nPut down five, and read them this card. "You can be stones now."',
     calls: 'If one takes its hat off, duck! It isn\'t a hat! You needn\'t shout!',
     wait: 'If one takes its hat off, duck. It isn\'t a hat. Then read it the card.',
@@ -52,7 +52,7 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Colm\'s Pipe', 'Holding it under the nose', 'weak', 'empty', 5, 'Empties shown the pipe', 'drowned_stair')], pay: { gear: ['chest', 'feet'] },
   },
   chief_mourner: {
-    level: 21, name: 'Taken So Young', giver: 'sim', after: ['proof'], hard: true, weight: 1.7,
+    level: 21, name: 'Taken So Young', giver: 'sim', after: ['proof', 'you_never_saw_me'], hard: true, weight: 1.7,
     text: 'There\'s a thing at the top of the Stair, crying. "Simeon Daw, taken so young." I was fourteen. I had spots.\n\nFour of the lads have lain down in front of it. I\'d like to not be cried at. Would you mind?',
     calls: 'When it breathes in, that\'s the time! All nine faces at once!',
     wait: 'When it breathes in, that\'s the time. All nine faces do it at once.',
