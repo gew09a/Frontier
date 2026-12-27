@@ -1,6 +1,6 @@
 import { mulberry32 } from '@frontier/shared';
 import { block, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
-import { gableRoof, iron, moved, type Detail } from '../carpentry.ts';
+import { extrude, gableRoof, iron, moved, type Detail } from '../carpentry.ts';
 import { part, type Prop } from '../prop.ts';
 
 /**
@@ -10,7 +10,7 @@ import { part, type Prop } from '../prop.ts';
  */
 const HALF = 6.8, EAVE = 3.5, RISE = 11.6, LONG = 18;
 /** Where the water has stood, the youngest year the highest; and the wheel, which has gone down as far as its axle. */
-const TIDE = 2.05, WHEEL = { x: HALF + 1.75, y: 0.25, z: -6.4, r: 4.7 } as const;
+const TIDE = 2.05, WHEEL = { x: HALF + 4.7, y: 0.35, z: -1.9, r: 4.7 } as const;
 const edge = (x: number): number => EAVE + RISE * (1 - Math.abs(x) / HALF);
 const board: Paint = { c: (f) => (f.g % 5 === 0 ? '#4a4236' : f.g % 3 ? '#5d5444' : '#6a604c'), v: 0.08, top: 0.1, surf: 'timber', fade: [-0.4, 2.6, 0.5] };
 const beam: Paint = { c: '#3c3227', v: 0.08, top: 0.14, surf: 'timber' };
@@ -34,7 +34,7 @@ export function millFront(_v = 0, d: Detail = 0): Prop {
     planks.push(xf(warp(block(step - 0.03, top - from, 0.09, { y0: 0, bev: 0.012 }), (px, y, pz) => [px, y > (top - from) / 2 ? y + edge(m + px) - edge(m) : y, pz]), { p: [m, from, z], r: [0, 0, (r() - 0.5) * 0.012] }));
   }
   out.push(part(join(...planks), board));
-  out.push(part(join(xf(block(HALF * 2 - 1.2, 3.6, 0.1, { y0: 0 }), { p: [0, -0.6, -0.52] }), xf(block(HALF * 1.1, 3.6, 0.1, { y0: 0 }), { p: [0, 3, -0.52] }), xf(block(2.8, 3.7, 0.1, { y0: 0 }), { p: [0, -0.3, -1.5] })), DARK));
+  out.push(part(join(xf(block(HALF * 2 - 1.2, 3.6, 0.1, { y0: 0 }), { p: [0, -0.6, -0.52] }), xf(extrude([[-HALF + 0.5, EAVE - 0.4], [HALF - 0.5, EAVE - 0.4], [0, EAVE + RISE - 0.7]], -0.05, 0.05), { r: [0, Math.PI / 2, 0], p: [0, 0, -0.52] }), xf(block(2.8, 3.7, 0.1, { y0: 0 }), { p: [0, -0.3, -1.5] })), DARK));
   // A line for every year: silt, dried where the water stood that winter. The youngest is the highest.
   if (!d) out.push(part(join(...[0.5, 0.92, 1.26, 1.6, 1.88].flatMap((y, i) => [-1, 1].map((s) => xf(block(HALF - 2.1, 0.085, 0.03), { p: [s * (HALF / 2 + 0.88), y, -0.235], r: [0, 0, 0.006 * (i - 1.5)] })))), { c: '#a0957a', v: 0.05, top: 0, surf: 'none' }));
   // What holds it: two posts beside the door, a head over it, and the beam the roof sits on.
@@ -59,14 +59,16 @@ export function millFront(_v = 0, d: Detail = 0): Prop {
   const skirt: Poly[] = [];
   for (let x = -HALF + 0.1; x < HALF - 0.1; x += step) { const m = x + step / 2, y = Math.min(TIDE - 0.1 + r() * 0.22, edge(m) - 0.2); if (Math.abs(m) > 1.85) skirt.push(xf(block(step - 0.02, y + 0.9, 0.05, { y0: -0.9 }), { p: [m, 0, -0.27] })); }
   out.push(part(join(...skirt, ...[-1, 1].map((s) => xf(block(0.06, TIDE + 1.1, LONG - 0.8, { y0: -1.1 }), { p: [s * (HALF + 0.08), 0, -LONG / 2 - 0.1] }))), { c: (f) => (f.g % 4 === 0 ? '#2f3729' : f.g % 3 ? '#343428' : '#3b4030'), v: 0.09, top: 0.05, surf: 'timber' }));
-  // The wheel stands beside it in its pit, as tall as a house, and has not gone round for ninety years. The sluice before it is still shut.
-  const turn = (p: Poly, a: number): Poly => xf(p, { r: [a, 0, 0], p: [WHEEL.x, WHEEL.y, WHEEL.z] }), n = d ? 12 : 24, up = Array.from({ length: n }, (_, i) => (i / n) * Math.PI * 2 + 0.1).filter((a) => Math.cos(a) > -0.3);
+  // The wheel stands beside the gable in its pit, as tall as a house, and has not gone round for ninety years. The sluice is still shut.
+  const turn = (p: Poly, a: number): Poly => xf(xf(p, { r: [a, 0, 0] }), { r: [0, Math.PI / 2, 0], p: [WHEEL.x, WHEEL.y, WHEEL.z] }), n = d ? 12 : 24, up = Array.from({ length: n }, (_, i) => (i / n) * Math.PI * 2 + 0.1).filter((a) => Math.cos(a) > -0.3);
   const rim = (r0: number, s: number): Poly[] => up.map((a) => turn(xf(block(0.12, 0.34, (r0 * Math.PI * 2) / n + 0.1), { p: [s * 0.86, r0, 0] }), a));
-  out.push(part(join(...rim(WHEEL.r, -1), ...rim(WHEEL.r, 1), ...[0, 1, 2, 3, 4, 5].flatMap((i) => [-0.86, 0.86].map((s) => turn(xf(block(0.14, WHEEL.r * 2, 0.2), { p: [s, 0, 0] }), (i / 6) * Math.PI + 0.1))), xf(loft([{ y: -1.9, r: 0.3 }, { y: 1.5, r: 0.3 }], { n: 8 }), { r: [0, 0, Math.PI / 2], p: [WHEEL.x, WHEEL.y, WHEEL.z] })), { ...beam, c: (f) => (f.g % 4 ? '#453a2c' : '#3a3d2c') }));
+  out.push(part(join(...rim(WHEEL.r, -1), ...rim(WHEEL.r, 1), ...[0, 1, 2, 3, 4, 5].flatMap((i) => [-0.86, 0.86].map((s) => turn(xf(block(0.14, WHEEL.r * 2, 0.2), { p: [s, 0, 0] }), (i / 6) * Math.PI + 0.1))), xf(loft([{ y: -4.4, r: 0.3 }, { y: 1.5, r: 0.3 }], { n: 8 }), { r: [Math.PI / 2, 0, 0], p: [WHEEL.x, WHEEL.y, WHEEL.z] })), { ...beam, c: (f) => (f.g % 4 ? '#453a2c' : '#3a3d2c') }));
   // Every third paddle has gone to somebody's fire.
   out.push(part(join(...up.filter((_, i) => i % 3 !== 1).map((a) => turn(xf(block(1.6, 0.86, 0.07, { bev: 0.01 }), { p: [0, WHEEL.r + 0.08, 0] }), a))), { ...board, fade: [-0.5, 4, 0.4] }));
-  const SZ = 0.2;
-  out.push(part(join(...[-1.25, 1.25].flatMap((s) => [xf(block(0.32, 5.2, 0.34, { y0: -0.8, bev: 0.03 }), { p: [WHEEL.x + s, 0, SZ] }), xf(block(0.12, 1.7, 5.4, { y0: -0.7 }), { p: [WHEEL.x + s, 0, SZ - 3] })]), xf(block(3.3, 0.34, 0.4, { bev: 0.03 }), { p: [WHEEL.x, 4.2, SZ] }), xf(block(3.0, 0.16, 0.3), { p: [WHEEL.x, 1.95, SZ] })), beam), part(join(...[0, 1, 2, 3].map((i) => xf(block(2.2, 0.48, 0.1, { bev: 0.012 }), { p: [WHEEL.x, -0.25 + i * 0.5, SZ + 0.02 * (i % 2)] }))), { ...board, c: '#3f4232' }), part(join(xf(block(0.14, 3.0, 0.1), { p: [WHEEL.x, 3.2, SZ + 0.12] }), ...Array.from({ length: d ? 0 : 8 }, (_, i) => xf(block(0.2, 0.06, 0.12), { p: [WHEEL.x, 2.3 + i * 0.27, SZ + 0.14] }))), iron));
+  // The house its axle runs into, no higher than a man, and the sluice beyond.
+  out.push(...moved(gableRoof({ len: 5.4, span: 3.6, eave: 1.7, rise: 1.5, over: 0.3, ends: 0.3, kind: 'slate', color: '#4b4a45' }, d), { p: [WHEEL.x - 0.2, 0, -5.6] }), part(xf(block(5.2, 2.8, 3.4, { y0: -1.1, bev: 0.04 }), { p: [WHEEL.x - 0.2, 0, -5.6] }), { ...board, c: '#4a4538' }));
+  const SZ = -1.2, SX = WHEEL.x + 6.7;
+  out.push(part(join(...[-1.25, 1.25].flatMap((s) => [xf(block(0.32, 5.2, 0.34, { y0: -0.8, bev: 0.03 }), { p: [SX + s, 0, SZ] }), xf(block(0.12, 1.7, 4.4, { y0: -0.7 }), { p: [SX + s, 0, SZ + 2.4] })]), xf(block(3.3, 0.34, 0.4, { bev: 0.03 }), { p: [SX, 4.2, SZ] }), xf(block(3.0, 0.16, 0.3), { p: [SX, 1.95, SZ] })), beam), part(join(...[0, 1, 2, 3].map((i) => xf(block(2.2, 0.48, 0.1, { bev: 0.012 }), { p: [SX, -0.25 + i * 0.5, SZ + 0.02 * (i % 2)] }))), { ...board, c: '#3f4232' }), part(join(xf(block(0.14, 3.0, 0.1), { p: [SX, 3.2, SZ + 0.12] }), ...Array.from({ length: d ? 0 : 8 }, (_, i) => xf(block(0.2, 0.06, 0.12), { p: [SX, 2.3 + i * 0.27, SZ + 0.14] }))), iron));
   const mill = moved(out, { r: [0.018, 0, -0.042], p: [0, -0.02, 0] });
   if (d) return mill;
   // Before the door: what nobody has claimed, in sacks, and the post on which somebody has kept count of the planks.
