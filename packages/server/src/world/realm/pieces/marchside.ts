@@ -1,8 +1,9 @@
-import { PLACES, type PlaceId } from '@frontier/shared';
+import { PEOPLE, PLACES, planOf, type PersonId, type PlaceId } from '@frontier/shared';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { Piece } from '../../vale/pieces.ts';
-import { across, passing } from './passing.ts';
-import { squareOf, wayFrom, type P } from './road.ts';
+import { lay } from './lay.ts';
+import { passing } from './passing.ts';
+import { squareOf, type P } from './road.ts';
 
 /**
  * Whom one meets between the halls of the Highmarch (docs/high-hour.md). Everybody in this country is in a song, or has paid not to be, or was there and would like it to be
@@ -10,7 +11,16 @@ import { squareOf, wayFrom, type P } from './road.ts';
  */
 const did = (p: PlayerEntity, ...ids: readonly string[]): boolean => ids.some((id) => p.tales.done.includes(`tale:highmarch:${id}`) || p.tales.active.some((t) => t.id === `tale:highmarch:${id}`));
 const south = passing((p) => p.level >= 19 && p.level <= 28, 26), north = passing((p) => p.level >= 21 && p.level <= 28, 26), home = passing((p) => p.level >= 23 && p.level <= 28, 26);
-const hall = (hub: string): P => squareOf('highmarch', hub), at = (id: string): P => { const { x, z } = PLACES[`highmarch:${id}` as PlaceId]; return { x, z }; };
+const hall = (hub: string) => (): P => squareOf('highmarch', hub), at = (id: string) => (): P => { const { x, z } = PLACES[`highmarch:${id}` as PlaceId]; return { x, z }; };
+const uhl = (): P => planOf('highmarch')!.people.get('highmarch:uhl' as PersonId) ?? PEOPLE['highmarch:uhl' as PersonId];
+/** On which way whom one meets, in the order of the walk (tales/ending.ts). The ground itself is found by lay.ts. */
+const spot = lay('highmarch', ([
+  ['cow_rope', hall('stanmoor'), at('home_grass'), 0.45], ['forty_of_them', hall('stanmoor'), at('broken_broch'), 0.5], ['plum', at('broken_broch'), at('tollgate_tower'), 0.5],
+  ['excuse', at('tollgate_tower'), hall('ledders_bar'), 0.5], ['christening', hall('ledders_bar'), at('seven_cairns'), 0.6], ['the_bear', at('seven_cairns'), hall('stanmoor'), 0.5],
+  ['one_short', hall('stanmoor'), hall('ring'), 0.25], ['little_shelf', hall('stanmoor'), at('march_wall'), 0.7], ['like_a_boot', at('march_wall'), hall('ring'), 0.5], ['washing', hall('ring'), hall('galehold'), 0.5],
+  ['pebble', hall('galehold'), uhl, 0.5], ['at_four', uhl, at('clatter_falls'), 0.35], ['am_i_late', at('upper_grazings'), at('clatter_falls'), 0.75], ['bucket', at('clatter_falls'), at('shaft_head'), 0.5],
+  ['forty_one', at('shaft_head'), hall('craghollow'), 0.5],
+] as const).map(([id, from, to, k]) => ({ id, from, to, k, r: 70 })), () => []);
 
 // ── South of Stanmoor, where the song comes from ────────────────────────────────
 
@@ -23,7 +33,7 @@ const ROPE: Piece = south({
   stays: [['That\'s a good rope, that. It\'s never been round anything.', 3400], ['My wife says, why don\'t you just leave the gate open? I said, where\'s the honour in that?', 4200], ['You have the cheese. I can\'t eat when I\'m raiding.', 3000]],
   end: { good: 'A very good rope has gone by, with a man on it.', bad: 'Somewhere ahead a gate is opened, and properly shut again.' },
   share: 0.3, coins: 12, goods: { stew: 1 },
-}, () => across(hall('stanmoor'), at('home_grass'), 170));
+}, () => spot('cow_rope'));
 
 /** Numbers shrink here while they are being said. */
 const FORTY: Piece = south({
@@ -34,7 +44,7 @@ const FORTY: Piece = south({
   stays: [['Six. They were fishing.', 2800], ['They gave me one. I didn\'t know what to say. I went home.', 3600], ['I\'ve told it so often that I can\'t look at it. You have it.', 3400]],
   end: { good: 'There were six, and it was a good fish.', bad: 'Behind you there are sixty of them by now, and a dragon.' },
   share: 0.3, coins: 10, goods: { stew: 1 },
-}, () => wayFrom('highmarch', hall('stanmoor'), hall('ledders_bar'), 300));
+}, () => spot('forty_of_them'));
 
 /** One pays by the cow. It says what one has paid for, and not what was. */
 const PLUM: Piece = south({
@@ -45,7 +55,7 @@ const PLUM: Piece = south({
   stays: [['No. It\'s too long in the arms.', 2800], ['I asked them to put the plum in. They said, nobody\'s ever wept over a plum. Well.', 4200], ['You have his gloves. There was nothing the matter with his hands.', 3600]],
   end: { good: 'Verse fifty-eight has been held up against you, and is too long in the arms.', bad: 'Behind you somebody is told that it has hardly been sung.' },
   share: 0.3, coins: 22,
-}, () => wayFrom('highmarch', hall('ledders_bar'), hall('stanmoor'), 260));
+}, () => spot('plum'));
 
 /** Whoever is in it has to get up when it is sung. */
 const CHRISTENING: Piece = south({
@@ -56,7 +66,7 @@ const CHRISTENING: Piece = south({
   stays: [['No. That\'s a bee. That\'s only a bee.', 3000], ['I was a thatcher. Nobody\'s ever sung about a roof. It\'s the best thing that can happen to you.', 4400], ['They put this in with me. I\'ve never found out what it\'s for.', 3600]],
   end: { good: 'You have listened with somebody until it was only a bee.', bad: 'From below comes singing. Behind you something sighs, and gets up.' },
   share: 0.35, coins: 30,
-}, () => across(at('seven_cairns'), hall('stanmoor'), 210));
+}, () => spot('christening'));
 
 /** A silver, or a good excuse. */
 const EXCUSE: Piece = south({
@@ -67,7 +77,7 @@ const EXCUSE: Piece = south({
   stays: [['"I was robbed, by this one here." Could you look a bit worse? Thank you.', 3800], ['No. She\'d only want to know how it went on.', 3000], ['Do you know, it\'s cheaper to PAY? Nine years! You have it. I can\'t face her with money.', 4200]],
   end: { good: 'You look like a possibility, but not like a good one.', bad: 'Behind you somebody says that it was the geese.' },
   share: 0.3, coins: 48,
-}, () => across(hall('ledders_bar'), at('tollgate_tower'), 200));
+}, () => spot('excuse'));
 
 // ── North of it: a wall, a wind, and those who were there ───────────────────────
 
@@ -80,7 +90,7 @@ const SHELF: Piece = north({
   stays: [['You can\'t get a knife in the corner. I\'ve tried, it\'s what I went for.', 3600], ['I put my dinner on that shelf while I worked. In the morning the tin was washed up.', 4200], ['I\'ll do a small bit. Only so that it\'s been done. You have a pie, there\'s always two in there now.', 4400]],
   end: { good: 'You have been told about a very good corner.', bad: 'Behind you a stone falls, and somebody says sorry to it.' },
   share: 0.3, coins: 12, goods: { stew: 2 },
-}, () => wayFrom('highmarch', hall('stanmoor'), hall('ring'), 420));
+}, () => spot('little_shelf'));
 
 /** In Galehold everything is tied on. */
 const SHEET: Piece = north({
@@ -91,7 +101,7 @@ const SHEET: Piece = north({
   stays: [['Fold. Towards me. And again. There.', 3000], ['He came down at Craghollow. He says you can see our roof from up there, and it wants doing.', 4200], ['You\'ve a good grip. Have a bun. Hold on to it.', 3000]],
   end: { good: 'One sheet has been folded, and nobody is missing.', bad: 'Something large and white goes over, and a voice underneath it.' },
   share: 0.3, coins: 9, goods: { stew: 1 },
-}, () => wayFrom('highmarch', hall('ring'), hall('galehold'), 300));
+}, () => spot('washing'));
 
 /** They cannot say what is not so. They can be sorry. */
 const PEBBLE: Piece = north({
@@ -102,7 +112,7 @@ const PEBBLE: Piece = north({
   stays: [['They ran before I could give it to them. I said, "Wait, it was too large."', 4000], ['You could take it. It is not a throw. It is a being sorry.', 3600], ['No. You would lose it. You have lost two buttons. This is one of them.', 3800]],
   end: { good: 'You have a button back. You had not known that it was gone.', bad: 'There is a stone in your shoe.' },
   share: 0.35, coins: 16, goods: { might: 1 },
-}, () => across(hall('galehold'), at('gale_scarp'), 190));
+}, () => spot('pebble'));
 
 /** Insults go by hand, or by word of mouth, for a penny. */
 const BOOT: Piece = north({
@@ -113,7 +123,7 @@ const BOOT: Piece = north({
   stays: [['A BOOT! That somebody\'s been sick in! That\'s it. Thank you.', 3400], ['It\'s my gran\'s, for her cousin. They\'ve done one every Friday since the wedding. She\'s ever so fond of her.', 4600], ['You have the toffee. If I eat it I\'ll say it sticky.', 3200]],
   end: { good: 'It was a boot. You have been a great help.', bad: 'Behind you somebody small is saying: "A face like a gate. A face like a goat."' },
   share: 0.3, coins: 4, goods: { swift: 1 },
-}, () => wayFrom('highmarch', hall('galehold'), hall('ring'), 160));
+}, () => spot('like_a_boot'));
 
 /** The feud has rules, and a rota. */
 const AT_FOUR: Piece = north({
@@ -124,7 +134,7 @@ const AT_FOUR: Piece = north({
   stays: [['Only while I do it the once. There. Was that like verse thirty?', 3800], ['His gran did my grandad. We send a card at midwinter.', 3400], ['You keep the pie. It only gets squashed.', 2800]],
   end: { good: 'He went down very straight. You have held the hat.', bad: 'It is not yet four. Somebody is falling over all the same.' },
   share: 0.3, coins: 10, goods: { stew: 1 },
-}, () => across(at('upper_grazings'), at('clatter_falls'), 260));
+}, () => spot('at_four'));
 
 // ── Down the east side, and home ────────────────────────────────────────────────
 
@@ -137,7 +147,7 @@ const FORTY_ONE: Piece = home({
   stays: [['Was that you, breathing?', 2600], ['We lost one in my father\'s time. He\'d only gone back for his lamp.', 3800], ['I\'ll put a bowl out. It\'s no trouble. You have this one, it\'s poured.', 3600]],
   end: { good: 'There are forty of them, and one bowl over.', bad: 'Behind you somebody says: "Forty-one. Well. Come in, then."' },
   share: 0.35, coins: 14, goods: { stew: 2 },
-}, () => across(at('shaft_head'), hall('craghollow'), 230));
+}, () => spot('forty_one'));
 
 /** Sixty helmets so far. */
 const BUCKET: Piece = home({
@@ -148,7 +158,7 @@ const BUCKET: Piece = home({
   stays: [['Don\'t breathe. It can hear heads.', 3000], ['There. It\'s had a sheep. That\'ll be a surprise for both of them.', 3600], ['I\'d give you the spare lid, but I\'ve only the soup that was under it.', 3600]],
   end: { good: 'You still have a head, and soup.', bad: 'Above you something large is thinking it over.' },
   share: 0.3, coins: 12, goods: { stew: 1 },
-}, () => across(at('clatter_falls'), at('shaft_head'), 150));
+}, () => spot('bucket'));
 
 /** Everybody laughs at Perrock. She writes it down. */
 const CLOUDS: Piece = home({
@@ -159,7 +169,7 @@ const CLOUDS: Piece = home({
   stays: [['There she goes! Look at her RUN!', 2800], ['Whoever he is, up there, he\'ll be stood at the gate with a lamp.', 3600], ['I put salt out, nights. I couldn\'t tell you why. In the morning it\'s gone, and there\'s this.', 4400]],
   end: { good: 'They are all in. You have seen the last one run.', bad: 'It is raining on you, and nowhere else.' },
   share: 0.35, coins: 36,
-}, () => wayFrom('highmarch', hall('stanmoor'), hall('ring'), 180));
+}, () => spot('one_short'));
 
 /** Thirty-eight people and two dogs. They sing "forty". */
 const LATE: Piece = home({
@@ -170,7 +180,7 @@ const LATE: Piece = home({
   stays: [['It was yellow. It\'s come up cream. I think that it\'s better.', 3400], ['I\'ve never been able to ask how it went. People start to sing.', 3600], ['I\'d brought them spoons. Seventy-two years they\'ve been in the drawer. You look as if you eat.', 4200]],
   end: { good: 'You have a spoon that was meant for a wedding.', bad: 'Behind you somebody is hurrying, as well as she can.' },
   share: 0.35, coins: 40,
-}, () => across(at('clatter_falls'), hall('stanmoor'), 280));
+}, () => spot('am_i_late'));
 
 /** Hedda has a throat, Stig has a bear. Somebody has to be it. */
 const BEAR: Piece = home({
@@ -181,6 +191,6 @@ const BEAR: Piece = home({
   stays: [['It\'s hot in there. You can\'t see much. You hear them laugh.', 3600], ['There never was one, was there? You can tell me. I\'ve only been it for thirty years.', 4000], ['Have this. They will throw things. It\'s a good one, that\'s chicken.', 3400]],
   end: { good: 'Somebody has asked you whether there was a bear.', bad: 'Behind you somebody roars, a little flat.' },
   share: 0.3, coins: 12, goods: { stew: 1 },
-}, () => wayFrom('highmarch', hall('stanmoor'), hall('ledders_bar'), 620));
+}, () => spot('the_bear'));
 
 export const MARCHSIDE: readonly Piece[] = [ROPE, FORTY, PLUM, CHRISTENING, EXCUSE, SHELF, SHEET, PEBBLE, BOOT, AT_FOUR, FORTY_ONE, BUCKET, CLOUDS, LATE, BEAR];
