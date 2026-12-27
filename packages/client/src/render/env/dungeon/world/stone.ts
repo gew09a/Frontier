@@ -88,10 +88,11 @@ ${PLAIN ? '' : /* glsl */`
     vec3 to = uLampAt[ i ].xyz - vHallAt; float d = length( to ), fall = max( 1.0 - d / uLampAt[ i ].w, 0.0 );
     if ( fall <= 0.0 ) continue;
     vec3 dir = ( viewMatrix * vec4( to / d, 0.0 ) ).xyz; float face = max( dot( normal, dir ), 0.0 );
-    extra += uLampHue[ i ].rgb * ( uLampHue[ i ].w + 0.18 * face ) * fall * fall;
+    // What never got its light does not tremble with it either.
+    extra += uLampHue[ i ].rgb * ( uLampHue[ i ].w + 0.16 ) * face * fall * fall;
     glint += uLampHue[ i ].rgb * pow( max( dot( normal, normalize( dir + eye ) ), 0.0 ), 42.0 ) * fall * step( 0.0, face ) * 0.5 * gloss;
   }
-  outgoingLight = diffuseColor.rgb * ( lit + extra ) + glint * 0.34;
+  outgoingLight = diffuseColor.rgb * max( lit + extra, lit * 0.5 ) + glint * 0.34;
 }
 `;
 let stone: THREE.MeshToonMaterial | null = null;

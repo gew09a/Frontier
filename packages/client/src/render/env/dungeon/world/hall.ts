@@ -84,6 +84,19 @@ export function hall(m: Mason, p: HallPlan): void {
   }
 }
 
+/** Where it ends: a wall with three tall windows over an altar on its steps, and whoever it is all for in the middle one. */
+export function chancel(m: Mason, p: HallPlan): void {
+  const z = -p.bays * p.bay, s = p.stone, w = p.half, open = [-1, 0, 1].map((k): Opening => ({ x: k * w * 0.62, half: w * (k ? 0.2 : 0.25), sill: p.arcade * 0.62, spring: p.spring + (k ? 0 : 1.6), rise: w * (k ? 0.36 : 0.48) }));
+  m.at(0, 0, z, 0, () => {
+    pierced(m, -w, w, 0, (x) => vaultHeight({ x0: -w, x1: w, z0: -1, z1: 1, spring: p.spring, rise: p.top - p.spring }, x, 1) + 0.2, open, 1.4, s, { n: 7, splay: 0.3 });
+    for (const o of open) { dressed(m, o, s, { rolls: 2, hood: true, r: 0.14, n: 7, foot: true }); window(m, o, -1, s, p.glass, p.seed * 5 + Math.round(o.x), { lights: 2 }); }
+    course(m, -w, w, p.arcade * 0.5, s, 0.5, 0.4); for (let i = 0; i < 7; i++) niche(m, -w + ((i + 0.5) / 7) * w * 2, 1.9, p.arcade * 0.5 - 2.4, w * 0.095, s, p.seed + i, 0.3);
+    for (const e of [-1, 1]) m.at(e * (p.half + p.aisle / 2), 0, 0, 0, () => pierced(m, -p.aisle / 2, p.aisle / 2, 0, p.arcade - 0.5, [], 1, s));
+    for (let i = 0; i < 4; i++) m.box(-w * 0.8 + i * 0.6, i * 0.3, 0, w * 0.8 - i * 0.6, (i + 1) * 0.3, 7 - i * 0.7, trimmed(s, chance(i, 3)), 'kb');
+    m.box(-1.9, 1.2, 1.6, 1.9, 2.15, 2.9, ashlar(s, 1, 2)); m.box(-2.15, 2.15, 1.4, 2.15, 2.4, 3.1, trimmed(s, 0));
+  });
+}
+
 /** What one sees of it from outside: buttresses, the lean roofs of the aisles, flying arches, the steep roof. Bays `from` to `to` on one side. */
 export function flank(m: Mason, p: HallPlan, side: -1 | 1, from: number, to: number): void {
   const { half, aisle, bay, arcade, spring, top, stone: s } = p, x = side * (half + aisle + 1.1), low = arcade - 0.4, eaves = top - 1.6;

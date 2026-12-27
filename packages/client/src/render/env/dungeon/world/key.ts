@@ -31,6 +31,8 @@ export interface KeyLight { /** To be called with the renderer before the first 
 export function createKey(k: Key, still: readonly THREE.Mesh[], size: number): KeyLight {
   const cam = new THREE.OrthographicCamera(-k.half, k.half, k.half, -k.half, 1, LONG), dir = new THREE.Vector3(...k.dir).normalize(), dark = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
   dark.colorWrite = false;
+  // Rock is a skin seen from inside: from the light one looks at its back, and what hangs just under it is still inside the hill.
+  dark.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace(/}\s*$/, `gl_FragDepth = gl_FragCoord.z - ( gl_FrontFacing ? 0.0 : ${(3.2 / LONG).toFixed(6)} );\n}`); };
   cam.position.set(...k.mid).addScaledVector(dir, -LONG * 0.6); cam.up.set(0, 0, 1); cam.lookAt(...k.mid); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
   const depth = new THREE.DepthTexture(size, size, THREE.UnsignedIntType); depth.compareFunction = THREE.LessEqualCompare; depth.minFilter = depth.magFilter = THREE.LinearFilter;
   const target = new THREE.WebGLRenderTarget(size, size, { depthTexture: depth, generateMipmaps: false });

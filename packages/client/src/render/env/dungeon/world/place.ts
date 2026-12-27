@@ -41,6 +41,8 @@ export interface Place {
 export interface PlaceView { readonly object: THREE.Group; readonly light: LightAt; readonly field: Field; readonly fog: THREE.Color; readonly counts: Record<string, number>; update(time: number, eye: THREE.Vector3): void; dispose(): void }
 
 const CHUNK = 28;
+/** A cliff is looked at from further off than a wall: its picture is laid so much larger. */
+const GRAIN = 0.4;
 function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> { for (;;) { const s = steps.next(); if (s.done) return s.value; yield a + (b - a) * s.value; } }
 
 export function* placeSteps(p: Place): Steps<PlaceView> {
@@ -55,7 +57,7 @@ export function* placeSteps(p: Place): Steps<PlaceView> {
   const grown = (w: { pos: number[]; nor: number[]; idx: number[] }, flag: number, surf: number, own: (x: number, y: number, z: number, nx: number, ny: number, nz: number, k: number) => void, edge: Int16Array | null): THREE.BufferGeometry => {
     const n = w.pos.length / 3, paint = new Uint8Array(n * 4), lit = new Uint8Array(n * 4), fx = new Float32Array(n * 3), texN = new Int8Array(n * 4);
     for (let k = 0; k < n; k++) { const q = k * 3, x = w.pos[q]!, y = w.pos[q + 1]!, z = w.pos[q + 2]!, nx = w.nor[q]!, ny = w.nor[q + 1]!, nz = w.nor[q + 2]!; own(x, y, z, nx, ny, nz, k); light(x, y, z, nx, ny, nz, '', l); pack(paint, lit, k, c, l, flag); fx[q + 2] = 1; texN[k * 4] = Math.round(nx * 127); texN[k * 4 + 1] = Math.round(ny * 127); texN[k * 4 + 2] = Math.round(nz * 127); texN[k * 4 + 3] = surf; }
-    return skinOf(Float32Array.from(w.pos), w.nor, paint, lit, fx, texN, edge, w.idx);
+    return skinOf(Float32Array.from(w.pos), w.nor, paint, lit, fx, texN, edge, w.idx, Float32Array.from(w.pos, (v) => v * GRAIN));
   };
   for (const [i, w] of pieces.entries()) { if (!w.idx.length) continue; out.push(grown(w, 1, stone, (x, y, z, nx, ny, nz) => p.rock.paint(x, y, z, nx, ny, nz, c), null)); counts.rock! += w.idx.length / 3; yield 0.62 + 0.14 * (i / pieces.length); }
   const grounds = yield* from(0.76, 0.78, groundSteps(land, CHUNK, part, cols * rows, (x, z) => landWalk(land, x, z) > -1.4)), b = layerOf(p.ground.b);

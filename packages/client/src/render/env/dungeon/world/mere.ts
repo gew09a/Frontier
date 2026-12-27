@@ -37,7 +37,7 @@ vec2 slope( vec2 p, float t ) {
 }
 void main() {
   vec3 way = vAt - cameraPosition; float far = length( way ); vec2 s = slope( vAt.xz, uTime ) / ( 1.0 + far * 0.012 );
-  vec3 n = normalize( vec3( - s.x, 1.0, - s.y ) ), eye = - way / far; float up = max( dot( n, eye ), 0.0 ), rim = 0.035 + 0.965 * pow( 1.0 - up, 4.0 );
+  vec3 n = normalize( vec3( - s.x, 1.0, - s.y ) ), eye = - way / far; float up = max( dot( n, eye ), 0.0 ), rim = 0.16 + 0.84 * pow( 1.0 - up, 2.6 );
   // What the water itself gives back: next to nothing where it is deep.
   float through = max( vDeep, 0.0 ) / max( up, 0.18 ), body = 1.0 - exp( - through * 0.55 );
   vec3 c = uDeep * ( vLit * 1.4 + uKeyHue * keyAt( vAt ) * 0.35 ), mirror = vLit * 0.10;
