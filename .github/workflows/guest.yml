@@ -1,0 +1,28 @@
+# Looks at what a second developer hands in (GUEST.md). It only reads: no secrets, no write access, nothing is put online.
+name: Guest
+on:
+  pull_request:
+    branches: [source]
+permissions:
+  contents: read
+# Only the newest state counts, the minutes of a private repository are not endless.
+concurrency:
+  group: guest-${{ github.head_ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Stays inside its own piece (judged by the rules of source, not of the branch)
+        env: { ID: '${{ github.head_ref }}', BASE: '${{ github.event.pull_request.base.sha }}' }
+        run: |
+          git show "$BASE:scripts/guest/check.mjs" > "$RUNNER_TEMP/check.mjs"
+          node "$RUNNER_TEMP/check.mjs" "$ID" "$BASE"
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npx vitest run --testTimeout 300000 packages/shared/test/dungeons.test.ts packages/shared/test/dungeonSpoils.test.ts packages/shared/test/items.test.ts packages/client/test/hall-env.test.ts packages/client/test/vfx-data.test.ts packages/server/test/dungeon.test.ts
