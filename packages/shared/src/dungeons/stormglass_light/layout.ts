@@ -79,7 +79,7 @@ export const POOLS: readonly PoolDef[] = [
 ];
 
 export const CHECKPOINTS: readonly CheckpointDef[] = [
-  { id: 'step', name: 'The Step', x: 0, z: 73.4, yaw: Math.PI },
+  { id: 'step', name: 'The Step', x: 0, z: 74.2, yaw: Math.PI },
   { id: 'labels', name: 'Fog, Thin, Two Pints', x: 30.4, z: 7.2, yaw: Q },
   { id: 'kitchen', name: 'Kitchen', x: 68.4, z: 34.8, yaw: Q },
   { id: 'lamp', name: 'The Lamp', x: 60.4, z: -33.8, yaw: -Q },

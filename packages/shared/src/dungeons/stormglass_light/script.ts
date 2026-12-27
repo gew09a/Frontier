@@ -7,7 +7,7 @@ const m = (enemy: PackMember['enemy'], dx = 0, dz = 0, from?: number): PackMembe
 
 export const PACKS: readonly PackDef[] = [
   // The step: things that hop, and what a line looks like.
-  { id: 'doormat', room: 'step', x: 0, z: 65, yaw: S, members: [m('gale_breeze'), m('gale_breeze', 1.8, 0.8), m('gale_squall', -1.4, -1, 2), m('gale_breeze', -2.2, 0.8, 3), m('gale_squall', 2, -1.4, 5)] },
+  { id: 'doormat', room: 'step', x: 0, z: 63.6, yaw: S, members: [m('gale_breeze'), m('gale_breeze', 1.8, 0.8), m('gale_squall', -1.4, -1, 2), m('gale_breeze', -2.2, 0.8, 3), m('gale_squall', 2, -1.4, 5)] },
   { id: 'washing_day', room: 'racks', x: 0, z: 50.6, yaw: S, members: [m('gale_squall'), m('gale_breeze', 1.8, 0.8), m('gale_breeze', -1.8, 0.6), m('gale_squall', 0.6, -1.8, 2), m('gale_harpy', -1.4, -1.6, 3), m('gale_squall', 2.4, -1, 5)] },
   { id: 'open_window', room: 'racks', x: -7, z: 39.6, yaw: S, members: [m('gale_harpy'), m('gale_breeze', 1.6, 1), m('gale_squall', -1.2, 1.4, 2), m('gale_breeze', 0.4, 2, 3), m('gale_squall', 1.6, -1, 5)] },
   { id: 'top_shelf', room: 'racks', x: 7.4, z: 39.4, yaw: S, members: [m('gale_squall'), m('gale_squall', 1.4, 1.6), m('gale_breeze', -1.4, 1.2, 2), m('gale_harpy', -1.2, -1.4, 3), m('gale_breeze', 1.8, -0.8, 5)] },
@@ -15,7 +15,7 @@ export const PACKS: readonly PackDef[] = [
   { id: 'two_pints', room: 'labels', x: 39, z: -2, yaw: W, members: [m('gale_fog'), m('gale_squall', -1.6, 1), m('gale_fog', 1.6, -1, 2), m('gale_breeze', -1, -1.6, 3), m('gale_harpy', 1.8, 1.2, 5)] },
   { id: 'half_a_pint', room: 'labels', x: 43.6, z: 10.4, yaw: W, members: [m('gale_fog'), m('gale_harpy', 1.4, 1.2), m('gale_squall', -1.6, 0.8, 2), m('gale_fog', 0.4, -1.8, 3), m('gale_breeze', -1, 2, 5)] },
   // The kitchen. He never comes down for it.
-  { id: 'at_table', room: 'kitchen', x: 76.6, z: 40, yaw: N, members: [m('gale_harpy'), m('gale_hail', -1.6, -0.6), m('gale_breeze', 1.6, 0.4, 2), m('gale_fog', 0.4, 1.4, 3), m('gale_hail', 1.8, -1.2, 5)] },
+  { id: 'at_table', room: 'kitchen', x: 78.2, z: 41.2, yaw: N, members: [m('gale_harpy'), m('gale_hail', -1.6, -0.6), m('gale_breeze', 1.6, 0.4, 2), m('gale_fog', 0.4, 1.4, 3), m('gale_hail', 1.8, -1.2, 5)] },
   { id: 'one_dozen', room: 'hail', x: 80, z: 7.4, yaw: S, members: [m('gale_hail'), m('gale_hail', -1.8, -0.8), m('gale_breeze', 1.6, -0.8, 2), m('gale_harpy', 0.2, -2, 3), m('gale_squall', 2, 1, 5)] },
   { id: 'to_be_called_for', room: 'hail', x: 67, z: 8.6, yaw: S, members: [m('gale_fog'), m('gale_hail', 1.6, 0.6), m('gale_breeze', -1.6, 0.6), m('gale_squall', 0.4, -1.8, 2), m('gale_harpy', -1.6, -1.4, 3), m('gale_hail', 2, -1.4, 5)] },
   { id: 'five_seconds', room: 'hail', x: 75.4, z: -2.6, yaw: S, members: [m('gale_thunder'), m('gale_breeze', 2, 0.4, 2), m('gale_squall', -2, 0.6, 3), m('gale_fog', 0, -1.8, 5)] },
