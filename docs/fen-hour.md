@@ -8,7 +8,7 @@
 5. The best four: `/page 6` (Bella's good sheet on a pole, out on the Give, held up until somebody looks), `/page 7` (the man who thought that it was his window), `/page 11` (what the light has been asking for these ninety years), `/page 14` (you light the tower, and hold the door).
 6. After page 14 stay where you are, or go up anywhere: her light stays up, and eight villages answer it, one after the other. It is so from then on, for you.
 7. `/event low`, `hush`, `plank`, `corner`, `soup`: five things one can lend a hand with. The tide is coming, a congregation that nobody may disturb, a house that gets one plank higher, four corners of a door with somebody on it, and chairs.
-8. Whoever has been on his own for seven minutes is looked for by one of eleven people. `/event map`, `piano`, `ham`, `glove`, `string` are the new ones among them.
+8. Whoever has been on his own for five or six minutes is looked for by one of sixteen people. `/event piano`, `ham`, `glove`, `string`, `loaf`, `cow`, `eleven`, `backwards` are some of the new ones.
 9. The way to the Sunken Mill begins at the Stilts, at 16: Bet Basin keeps the coats of those who went to sea.
 10. At 18 Nib counts the lights, and there is one too many, in the north. That one does not ask. It is the way to Skerrow.
 
@@ -34,7 +34,7 @@
 
 - **The work of a place is told when the page leads there** (`after`), and its enemies are of the level of the page. Whoever comes in at 14 begins on page 4, whoever comes at 16 at the Posts: nobody is sent two levels below himself.
 - **The page comes first where whoever has it stands** (client ui/tracking.ts), in all countries. What the same person has beside it he says first.
-- **Whoever is alone is looked for** (server world/vale/pieces.ts, `roams`): seven minutes on foot without anybody, and somebody of that country comes up, the one who lives nearest of those he has not met. For a minute he waits until nothing else is about. Never in a camp of the Host.
+- **Whoever is alone is looked for** (server world/vale/pieces.ts, `roams`): five and a half minutes on foot without anybody, and somebody of that country comes up, the one who lives nearest of those he has not met. For a minute he waits until nothing else is about. Never in a camp of the Host.
 
 ## Measured
 

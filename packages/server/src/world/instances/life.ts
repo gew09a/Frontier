@@ -67,7 +67,7 @@ export interface DungeonLife {
   /** Share of the usual rest between two abilities. */
   pace(e: EnemyEntity): number;
   /** What a mistake costs this player that is written down as `share` of a life, in a fight for so many. */
-  cost(p: PlayerEntity, share: number, size?: number): number;
+  cost(p: PlayerEntity, share: number, size?: number, without?: number): number;
   /** How it hits between its abilities: softer for few. */
   autoOf(e: EnemyEntity): EnemyEntity['def']['auto'];
   readonly entrance: { x: number; z: number; yaw: number };
@@ -130,8 +130,8 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     point: def.checkpoints[0]!, before: new Map(), size: 1, startedAt: zone.now, endedAt: null, version: 1,
     castScale: (e) => interruptibleCastScale(e.measuredFor || life.size),
     pace(e) { const n = e.measuredFor || life.size, own = e.post?.boss ? life.bosses.get(e.post.boss)?.def.pace : undefined; return paceScale(n, e.def.rank) * (own === undefined ? 1 : forPlayers(own, n)); },
-    cost: (p, share, size) => dressedLife(p.classId, Math.min(p.level, def.levels[1])) * share * mistakeScale(size || life.size),
-    autoOf(e) { const a = e.def.auto, k = blowScale(e.measuredFor || life.size); if (k === 1) return a; const key = `${e.def.id}:${k}`; let s = softer.get(key); if (!s) softer.set(key, s = { ...a, base: a.base * k, coeff: a.coeff * k }); return s; },
+    cost: (p, share, size, without) => dressedLife(p.classId, Math.min(p.level, def.levels[1])) * share * mistakeScale(size || life.size, without),
+    autoOf(e) { const a = e.def.auto, k = blowScale(e.measuredFor || life.size, e.without); if (k === 1) return a; const key = `${e.def.id}:${k}`; let s = softer.get(key); if (!s) softer.set(key, s = { ...a, base: a.base * k, coeff: a.coeff * k }); return s; },
     entrance: def.checkpoints[0]!,
     get checkpoint() { return life.point; },
     way(e, x, z) {
@@ -220,6 +220,7 @@ function roomSpot(def: DungeonDef, room: string): { x: number; z: number; yaw: n
 /** Dev: whatever bars the way to this room is dealt with, bosses in the order they are written, each with the levers that come after it. */
 function clearBefore(life: DungeonLife, at: { x: number; z: number }): void {
   const ground = groundOf(life.def.id), start = life.def.checkpoints[0]!, within = (): boolean => wayLength(navField(buildNav(life.zone.collision, ground.inside, 0.5, true), at.x, at.z, 600), start.x, start.z) < Infinity;
+  const use = (f: FixtureDef): void => { life.used.add(f.id); happen(life, `use:${f.id}`); runPending(life); for (const id in life.pools) { const p = life.pools[id]!; if (!p.told) { p.start = p.end = 0; p.from = p.to; p.told = true; happen(life, `pool:${id}:${p.level}`); runPending(life); } } };
   for (const b of life.def.bosses.filter((x) => !x.optional && !x.last)) {
     if (within()) break;
     const run = life.bosses.get(b.id)!, e = run.entity === null ? undefined : life.zone.enemies.get(run.entity);
@@ -227,8 +228,10 @@ function clearBefore(life: DungeonLife, at: { x: number; z: number }): void {
     if (e) { removeEntity(life.zone, e.id); run.entity = null; }
     happen(life, `boss:${b.id}:down`);
     runPending(life);
+    // The lever he was standing before, or the next one would have to fall for a door that only waits for somebody's hand.
+    for (const f of life.def.fixtures) if (isSwitch(f) && f.needs === `boss:${b.id}:down`) use(f);
   }
-  for (const f of life.def.fixtures) if (isSwitch(f) && !within()) { life.used.add(f.id); happen(life, `use:${f.id}`); runPending(life); for (const id in life.pools) { const p = life.pools[id]!; if (!p.told) { p.start = p.end = 0; p.from = p.to; p.told = true; happen(life, `pool:${id}:${p.level}`); runPending(life); } } }
+  for (const f of life.def.fixtures) if (isSwitch(f) && !life.used.has(f.id) && !within()) use(f);
   life.version++;
 }
 export const isSwitch = (f: FixtureDef): boolean => f.kind === 'lever' || f.kind === 'wheel';

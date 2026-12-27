@@ -21,7 +21,7 @@ export const CLASSES: Readonly<Record<string, TaleDraft>> = {
     level: 48, name: 'Bet You a Supper', giver: 'linnet', classId: 'ranger', after: ['hold_this'], weight: 1.2,
     text: 'There\'s iron rings set high in the wall at the Split Temple, for lamps. I want a line through five of them. You tie a thread to the arrow and you shoot, and the thread goes through and the arrow keeps going. Any fool can hit a thing. I bet you a supper you clip one.\n\nMy mother put half the first ropes across like that, after. There wasn\'t anybody there to catch them. She shot, and she waited, and they were caught.',
     wait: 'Don\'t aim at the ring. Aim at where you want to be when it\'s through.',
-    done: 'Five, and not a scratch on the iron. That\'s a supper I owe you. It\'s soup. Don\'t pull that face, there\'s a bone in it!\n\nI asked her once who caught them. She said that was a good way to spoil your aim. Sixty-one of those, before her eyes went, and after every one she\'d stand there with her head on one side, and then she\'d nod. You know. Like when somebody across a room has said thank you.',
+    done: 'Five, and not a scratch on the iron. That\'s a supper I owe you. It\'s soup. Don\'t pull that face, there\'s a bone in it!\n\nI asked her once who caught them. She said that was a good way to spoil your aim. Sixty-one ropes, before her eyes went, and after every one she\'d stand there with her head on one side, and then she\'d nod. You know. Like when somebody across a room has said thank you.',
     goals: [use('line_ring', 5, 'Lines shot through', 'split_temple')], pay: { gear: ['weapon', 'offhand'], ilvl: 50 },
   },
 };

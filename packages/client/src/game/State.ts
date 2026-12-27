@@ -330,7 +330,7 @@ export class GameState implements ClientState {
 
   setZone(zone: ZoneId): void {
     // What was going on back there goes on without me, and nobody will tell me here how it came out.
-    if (zone !== this.zone) this.scenes = NO_SCENES;
+    if (zone !== this.zone) { this.scenes = NO_SCENES; this.area = null; this.lookedX = this.lookedZ = NaN; }
     this.zone = zone;
     this.pings = [];
     this.zoneDef = ZONES[zone] ?? null;
