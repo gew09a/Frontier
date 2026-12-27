@@ -26,8 +26,8 @@ export const ROOMS: readonly RoomDef[] = [
   room('gas_road', 'The Old Men\'s Road', 2, 20.6, 'vault', 'old_pit', 'draught'),
   room('old_nine', 'The First Number Nine', 2, 26, 'broken', 'old_pit_hall', 'draught'),
   room('chimney', 'The Chimney', 2, 29, 'barrel', 'chalk', 'draught'),
-  room('rookery', 'The Rookery', 2, 29.4, 'open', 'rookery', 'summit'),
-  room('brow', 'The Brow', 2, 28.6, 'open', 'rookery', 'summit'),
+  room('rookery', 'The Rookery', 2, 25.2, 'open', 'rookery', 'summit'),
+  room('brow', 'The Brow', 2, 25.1, 'open', 'rookery', 'summit'),
 ];
 
 const floor = (r: string, shape: readonly Pt[], y: number, more: Partial<FloorPiece> = {}): FloorPiece => ({ room: r, shape, y, ...more });
@@ -94,7 +94,7 @@ export const VENTS: readonly VentDef[] = [
 export const POOLS: readonly PoolDef[] = [
   // The pump has held the water under the boards for eleven weeks. It stops when it is told to.
   { id: 'sump', shapes: [rect(-18, -10, 18, 12), CAGE], levels: { low: PIT - 0.5, warn: PIT + 0.12, flood: PIT + 0.8 }, start: 'low', look: 'sump' },
-  { id: 'gas', shapes: [[[-66, -33], [-62, -29], [-40, -29], [-36, -33], [-36, -57], [-40, -61], [-62, -61], [-66, -57]]], levels: { low: OLD + 0.03, thick: OLD + 1.15 }, start: 'low', look: 'gas' },
+  { id: 'gas', shapes: [[[-66, -33], [-62, -29], [-40, -29], [-36, -33], [-36, -57], [-40, -61], [-62, -61], [-66, -57]]], levels: { low: OLD - 0.3, thick: OLD + 1.1 }, start: 'low', look: 'gas' },
 ];
 
 export const CHECKPOINTS: readonly CheckpointDef[] = [

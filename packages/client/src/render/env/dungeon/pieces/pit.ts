@@ -7,7 +7,7 @@ import { TAU, dice, flame, ivory, oak, oakDark, rust, type Piece, type Where } f
  * is chalk, and above that nobody has put anything there but birds: twigs, moss, helmets.
  */
 const prop: Paint = { c: (f) => (f.g % 5 === 0 ? '#7a5c3c' : f.g % 3 ? '#8a6a45' : '#6f5336'), v: 0.09, top: 0.12, surf: 'timber' };
-const old: Paint = { c: (f) => (f.g % 4 === 0 ? '#756e60' : '#8a8272'), v: 0.09, top: 0.12, surf: 'timber' };
+const old: Paint = { c: (f) => (f.g % 4 === 0 ? '#6f6450' : f.g % 3 ? '#85785f' : '#7a6e58'), v: 0.09, top: 0.12, surf: 'timber' };
 const iron: Paint = { c: (f) => (f.g % 6 === 0 ? '#5b4335' : '#4b4a4b'), v: 0.08, top: 0.22, surf: 'metal' };
 const bright: Paint = { c: '#83868a', v: 0.05, top: 0.3, surf: 'metal' };
 const brass: Paint = { c: '#a98343', v: 0.06, top: 0.28, surf: 'metal' };
@@ -87,7 +87,7 @@ const sheave = (): Prop => { const n = 22, ring = (r: number): V3[] => Array.fro
 /** Rock that somebody ought to have tipped: slate (0), or with a shovel left standing in it (1). */
 function spoilHeap(v: number, at: Where): Prop {
   const q = dice(v + 740), pale = at.style.wall.c[0] > '#9', paint: Paint = pale ? chalk : slate;
-  return [part(join(xf(rock(q, 1.2, { detail: 2, cuts: 0, rough: 0.16, squash: [1.25, 0.72, 1.1] }), { p: [0, 0.28, 0] }), ...Array.from({ length: 16 }, (_, i) => { const a = q() * TAU, d = 0.5 + q() * 1.15, k = 0.14 + q() * 0.24; return xf(rock(q, k, { detail: 1, cuts: 5, rough: 0.05 }), { p: [Math.sin(a) * d * 1.1, Math.max(0.04, 1.02 - d * 0.8) + (i % 3) * 0.03, Math.cos(a) * d], r: [q() * 3, q() * 3, 0] }); })), paint),
+  return [part(join(xf(rock(q, 1.2, { detail: 2, cuts: 12, rough: 0.12, squash: [1.25, 0.66, 1.1] }), { p: [0, 0.2, 0] }), ...Array.from({ length: 26 }, (_, i) => { const a = q() * TAU, d = 0.5 + q() * 1.15, k = 0.14 + q() * 0.3; return xf(rock(q, k, { detail: 1, cuts: 6, rough: 0.04 }), { p: [Math.sin(a) * d * 1.1, Math.max(0.04, 1.02 - d * 0.8) + (i % 3) * 0.03, Math.cos(a) * d], r: [q() * 3, q() * 3, 0] }); })), paint),
     ...(v ? [part(xf(trunk(1.3, 0.025, 0.02, 6), { p: [0.3, 0.9, 0.2], r: [0.28, 0, -0.2] }), oak), part(xf(block(0.16, 0.05, 0.05), { p: [0.6, 2.12, 0.58], r: [0.28, 0, -0.2] }), oak)] : [])];
 }
 /** The good ones, sorted by length (0), and the gap where eight of them have been (1). */
@@ -138,6 +138,11 @@ function crag(v: number): Prop {
   const q = dice(v + 830), at = [[0, 0, 1.5, 2.7], [1.25, -0.3, 0.9, 1.7], [-1.2, -0.2, 0.8, 1.2]] as const;
   return [part(join(...at.map(([x, z, r, h], i) => xf(rock(q, r, { detail: 2, cuts: 8, rough: 0.07, squash: [0.9, h / r, 0.8] }), { p: [x, h * 0.45, z], r: [0.08 * (i - 1), q() * 3, 0.1 * (v - 1)] }))), { c: (f) => (f.ny > 0.62 ? '#eef2f5' : f.g % 4 === 0 ? '#a7a69b' : '#8b8b83'), v: 0.07, top: 0.08, surf: 'stone' })];
 }
+/** The mouth of the chimney, from outside: the last of the cliff, grown over a hole somebody dug from below. It looks along +z. */
+function caveMouth(): Prop {
+  const q = dice(850), lump = (x: number, y: number, r: number, h: number, z = -1.2): Poly => xf(rock(q, r, { detail: 2, cuts: 8, rough: 0.06, squash: [1, h / r, 0.9] }), { p: [x, y, z], r: [0, q() * 3, 0] });
+  return [part(join(lump(-4.4, 1.6, 2.1, 3.6), lump(4.4, 1.4, 2.1, 3.2), lump(-3.3, 4.6, 1.5, 1.7), lump(3.2, 4.4, 1.5, 1.5), lump(-1.4, 5.5, 1.6, 1.2), lump(1.4, 5.6, 1.7, 1.3), lump(-6.6, 0.8, 1.6, 2), lump(6.4, 0.7, 1.5, 1.8), lump(0, 5.2, 1.5, 0.9, -2.6)), { c: (f) => (f.ny > 0.6 ? '#eef2f5' : f.g % 4 === 0 ? '#a7a69b' : '#8b8b83'), v: 0.07, top: 0.08, surf: 'stone' }), part(join(...Array.from({ length: 6 }, (_, i) => xf(loft([{ y: -0.5 - q() * 0.7, r: 0.01 }, { y: 0, r: 0.09 }], { n: 6 }), { p: [-1.8 + i * 0.7, 4.35, 0.1 - q() * 0.5] }))), { c: '#dcecf5', v: 0.03, top: 0.1, surf: 'none' })];
+}
 /** Where the old workings breathe out: a ring of what is left of a shaft's timber, and black in the middle. */
 function ventMouth(v: number): Prop {
   const q = dice(v + 840), n = 11;
@@ -152,7 +157,7 @@ function chalkMarks(v: number): Prop {
 
 export const PIT: Readonly<Record<string, Piece>> = {
   pit_set: { variants: 2, bake: true, build: pitSet }, pit_prop: { variants: 3, bake: true, build: pitProp }, rails: { hide: 46, build: rails }, mine_tub: { variants: 2, bake: true, build: mineTub }, tally_hooks: { variants: 2, bake: true, wall: true, build: tallies },
-  lamp_shelf: { variants: 3, bake: true, wall: true, light: { c: [1, 0.62, 0.3], k: 1.2, reach: 8, up: 1.4, flame: 0.4, out: 0.5 }, build: lampShelf }, pit_lamp: { wall: true, light: { c: [1, 0.6, 0.27], k: 1.45, reach: 10, up: 0.1, flame: 0.75, out: 0.4 }, build: pitLamp },
+  lamp_shelf: { variants: 3, bake: true, wall: true, light: { c: [1, 0.62, 0.3], k: 1.2, reach: 8, up: 1.4, flame: 0.4, out: 0.5 }, build: lampShelf }, pit_lamp: { wall: true, light: { c: [1, 0.58, 0.25], k: 2.1, reach: 13, up: 0.1, flame: 0.75, out: 0.4 }, build: pitLamp },
   winch: { bake: true, build: winch }, sheave: { bake: true, build: sheave }, spoil_heap: { variants: 2, bake: true, build: spoilHeap }, prop_stack: { variants: 2, bake: true, build: propStack }, tool_rack: { variants: 2, wall: true, hide: 40, build: toolRack }, crib_kettle: { light: { c: [1, 0.5, 0.2], k: 1.1, reach: 6, up: 0.7, flame: 0.8, out: 0.5 }, build: cribKettle }, pit_pipe: { wall: true, hide: 50, build: pitPipe },
-  great_cage: { bake: true, build: greatCage }, roost: { bake: true, build: roost }, feathers: { variants: 2, hide: 40, build: feathers }, tarp_roll: { bake: true, build: tarpRoll }, helmet_nest: { variants: 4, hide: 46, build: helmetNest }, snow_drift: { variants: 2, build: snowDrift }, wind_pole: { build: windPole }, crag: { variants: 3, bake: true, build: crag }, vent_mouth: { build: ventMouth }, chalk_marks: { variants: 2, wall: true, hide: 40, build: chalkMarks },
+  great_cage: { bake: true, build: greatCage }, roost: { bake: true, build: roost }, feathers: { variants: 2, hide: 40, build: feathers }, tarp_roll: { bake: true, build: tarpRoll }, helmet_nest: { variants: 4, hide: 46, build: helmetNest }, snow_drift: { variants: 2, build: snowDrift }, wind_pole: { build: windPole }, crag: { variants: 3, bake: true, build: crag }, vent_mouth: { build: ventMouth }, cave_mouth: { bake: true, build: caveMouth }, chalk_marks: { variants: 2, wall: true, hide: 40, build: chalkMarks },
 };

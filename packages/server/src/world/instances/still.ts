@@ -2,7 +2,7 @@ import { ENEMY_ABILITIES } from '@frontier/shared';
 import { applyEffects, payloadOf } from '../../sim/combat/effects.ts';
 import { snapshotAttacker } from '../../sim/combat/rules.ts';
 import type { EnemyEntity } from '../../sim/entities.ts';
-import { entityOf, fighters, type BossRun } from './bosses.ts';
+import { entityOf, isInside, type BossRun } from './bosses.ts';
 import type { DungeonLife } from './life.ts';
 import { forceCast } from './script.ts';
 
@@ -27,7 +27,8 @@ export function runStill(life: DungeonLife): void {
   for (const s of life.stills) {
     const boss = entityOf(life, s.by);
     if (!boss || s.by.attempt !== s.attempt || now < s.at - LAST_MS + LATE_MS) continue;
-    for (const p of fighters(life, s.by)) if (p.control.moving && !s.caught.has(p.id)) { s.caught.add(p.id); applyEffects(life.zone, snapshotAttacker(boss), payloadOf(ENEMY_ABILITIES[s.abil]!), p); }
+    // Everybody in the room: whoever has done nothing to him yet hears the bell as well.
+    for (const p of life.zone.players.values()) if (p.state !== 'dead' && p.control.moving && !s.caught.has(p.id) && isInside(s.by, life, p)) { s.caught.add(p.id); applyEffects(life.zone, snapshotAttacker(boss), payloadOf(ENEMY_ABILITIES[s.abil]!), p); }
   }
   life.stills = life.stills.filter((s) => s.by.attempt === s.attempt && now < s.at);
 }

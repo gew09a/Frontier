@@ -10,6 +10,7 @@ import { keepFront } from './keep.ts';
 import { lightFront } from './light.ts';
 import { millFront } from './mill.ts';
 import { prioryFront } from './priory.ts';
+import { shaftFront } from './shaft.ts';
 import { silkFront } from './silk.ts';
 
 /**
@@ -18,7 +19,7 @@ import { silkFront } from './silk.ts';
  * here before its dungeon does: the door comes with the line in shared/src/dungeons/list.ts, not with this one.
  */
 export const FRONTS_DRAWN: Readonly<Record<string, (v?: number, d?: Detail) => Prop>> = {
-  drowned_abbey: abbeyFront, sunken_mill: millFront, silkfall: silkFront, stormglass_light: lightFront, deserters_keep: keepFront, hollow_heart: heartFront, undercroft: prioryFront,
+  drowned_abbey: abbeyFront, sunken_mill: millFront, silkfall: silkFront, stormglass_light: lightFront, deserters_keep: keepFront, hollow_heart: heartFront, undercroft: prioryFront, griffon_shaft: shaftFront,
 };
 
 /** For whoever has none of his own yet: a doorway of cut stones in a bank. */

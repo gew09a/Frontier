@@ -6,7 +6,7 @@ import { bell, glide, perc, plate, type Track } from '../dsp.ts';
 const strikes = (n: number) => (t: Track): void => {
   for (let i = 0; i < n; i++) {
     const at = 0.02 + i * 0.36;
-    t.modes(plate(t, 740, 1.5, [1, 2.01, 2.76, 5.4, 8.9], 0.45), { at, amp: 0.9, attack: 0.001 });
+    t.modes(plate(t, 740, 1.5 + n * 0.5, [1, 2.01, 2.76, 5.4, 8.9], 0.45), { at, amp: 0.9, attack: 0.001 });
     t.noise({ at, dur: 0.05, f: 4200, q: 1.4, amp: (x) => 0.4 * perc(0.0004, 0.02)(x) });
   }
 };

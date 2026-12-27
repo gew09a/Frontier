@@ -2,13 +2,13 @@ import type { EnemyDef } from '../../data/enemies.ts';
 import type { AuraDef, EnemyAbilityDef } from '../../data/types.ts';
 
 /**
- * Who is left in Number Nine: what has not been told that the shift is over, what steals props, eleven weeks of rock, one
+ * Who is left in Number Nine: the winding house and its offices, which nobody has told that the shift is over, what steals props, eleven weeks of rock, one
  * canary, and at the top those who were there before anybody dug. Numbers are for one player of the same level in uncommon gear.
- * What the five with a name ask for, somebody ordinary has asked for less: burrowkin draw cones and roll things, winches make
- * rings and turn a hook, spoil sits down on people and sheds, harpies swoop and have to be interrupted, young marchwings stoop.
+ * What the five with a name ask for, somebody ordinary has asked for less: burrowkin draw cones and roll things, time offices make
+ * rings and strike round themselves, spoil sits down on people and sheds, harpies swoop and have to be interrupted, young marchwings stoop.
  */
 export type ShaftEnemyId =
-  | 'shaft_kin' | 'shaft_fuse' | 'shaft_bats' | 'shaft_winch' | 'shaft_spoil' | 'shaft_harpy' | 'shaft_fledgling'
+  | 'shaft_kin' | 'shaft_fuse' | 'shaft_bats' | 'shaft_office' | 'shaft_spoil' | 'shaft_harpy' | 'shaft_fledgling'
   | 'cageman' | 'nock' | 'latch' | 'the_load' | 'shaft_heap' | 'canary' | 'mother_of_nine' | 'shaft_nestling';
 
 const base = { desc: '', gcd: true, cost: 0, projectileSpeed: 0, impactDelayMs: 0, interruptible: false } as const;
@@ -31,9 +31,9 @@ export const SHAFT_ABILITIES: readonly EnemyAbilityDef[] = [
   { ...base, id: 'e_too_high_to_hear', name: 'Too High to Hear', school: 'arcane', target: 'enemy', area: single, range: 20, castMs: 2300, cooldownMs: 8000, interruptible: true,
     effects: [{ t: 'damage', base: 11, coeff: 1, life: 0.32 }], fx: { cast: 'shout', tier: 'medium' }, ai: { minRange: 0, maxRange: 20, weight: 3 } },
   // ── What the pit is made of ──
-  { ...base, id: 'e_takes_up_slack', name: 'Takes Up the Slack', school: 'physical', target: 'none', area: { k: 'aroundSelf', r: 9, maxTargets: 20 }, range: 8.6, castMs: 1700, cooldownMs: 7500,
+  { ...base, id: 'e_clocks_you_in', name: 'Clocks Everybody In', school: 'physical', target: 'none', area: { k: 'aroundSelf', r: 9, maxTargets: 20 }, range: 8.6, castMs: 1700, cooldownMs: 7500,
     effects: [{ t: 'damage', base: 18, coeff: 1.6, life: 0.52 }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'ring', inner: 3.8, r: 9 }, at: 'self' }, ai: { minRange: 0, maxRange: 8.6, weight: 4 } },
-  { ...base, id: 'e_hook_round', name: 'Hook, Coming Round', school: 'physical', target: 'none', area: { k: 'aroundSelf', r: 4.8, maxTargets: 20 }, range: 4.6, castMs: 1500, cooldownMs: 6500,
+  { ...base, id: 'e_docks_an_hour', name: 'Docks an Hour', school: 'physical', target: 'none', area: { k: 'aroundSelf', r: 4.8, maxTargets: 20 }, range: 4.6, castMs: 1500, cooldownMs: 6500,
     effects: [{ t: 'damage', base: 18, coeff: 1.6, life: 0.52 }], fx: { cast: 'swing', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 4.8 }, at: 'self' }, ai: { minRange: 0, maxRange: 4.4, weight: 4 } },
   { ...base, id: 'e_sits_on_it', name: 'Sits On It', school: 'nature', target: 'enemy', area: { k: 'aroundTarget', r: 3.4, maxTargets: 20 }, range: 12, castMs: 1700, cooldownMs: 6500,
     effects: [{ t: 'damage', base: 16, coeff: 1.4, life: 0.5 }], fx: { cast: 'slam', tier: 'medium' }, telegraph: { shape: { k: 'circle', r: 3.4 }, at: 'target' }, ai: { minRange: 0, maxRange: 11, weight: 4 } },
@@ -123,8 +123,8 @@ export const SHAFT_ENEMIES: Readonly<Record<ShaftEnemyId, EnemyDef>> = {
     aggroRadius: 10, assistRadius: 6, preferredRange: 11, auto: { range: 2.8, intervalMs: 2200, base: 2, coeff: 0.3, school: 'fire', impactDelayMs: 250 }, abilities: ['e_short_fuse', 'e_rolls_one'], abilityGapMs: [800, 1600], xp: 156, loot: 'dungeon_trash', spoils: 'highmarch:ore' }),
   shaft_bats: enemy({ ...stay, id: 'shaft_bats', name: 'Bats of Number Nine', body: 'bat_swarm', tint: [SLATE, 0.3], rank: 'normal', level: 24, hp: 700, hpPerLevel: 40, power: 48, powerPerLevel: 2.7, armor: 10, speed: 4.6, radius: 0.5, scale: 1.1,
     aggroRadius: 9, assistRadius: 6, preferredRange: 2, auto: { range: 2.6, intervalMs: 1700, base: 2, coeff: 0.32, school: 'physical', impactDelayMs: 200 }, abilities: ['e_all_at_once', 'e_too_high_to_hear'], abilityGapMs: [900, 1800], xp: 120, loot: 'scant', spoils: 'highmarch:crow' }),
-  shaft_winch: enemy({ ...stay, id: 'shaft_winch', name: 'Something Off the Winch', body: 'stone_golem', tint: [RUST, 0.55], rank: 'elite', level: 24, hp: 3200, hpPerLevel: 160, power: 59, powerPerLevel: 3.1, armor: 150, speed: 3.3, radius: 0.8, scale: 0.78,
-    aggroRadius: 8, assistRadius: 5, preferredRange: 2.8, auto: { range: 3.6, intervalMs: 2400, base: 5, coeff: 0.5, school: 'physical', impactDelayMs: 360 }, abilities: ['e_takes_up_slack', 'e_hook_round'], abilityGapMs: [900, 1700], xp: 440, loot: 'dungeon_trash', spoils: 'highmarch:ore' }),
+  shaft_office: enemy({ ...stay, id: 'shaft_office', name: 'A Time Office', body: 'stone_golem', tint: [SLATE, 0.5], rank: 'elite', level: 24, hp: 3200, hpPerLevel: 160, power: 59, powerPerLevel: 3.1, armor: 150, speed: 3.3, radius: 0.8, scale: 0.78,
+    aggroRadius: 8, assistRadius: 5, preferredRange: 2.8, auto: { range: 3.6, intervalMs: 2400, base: 5, coeff: 0.5, school: 'physical', impactDelayMs: 360 }, abilities: ['e_clocks_you_in', 'e_docks_an_hour'], abilityGapMs: [900, 1700], xp: 440, loot: 'dungeon_trash', spoils: 'highmarch:ore' }),
   shaft_spoil: enemy({ ...stay, id: 'shaft_spoil', name: 'A Tub of It', body: 'stone_elemental', tint: [SLATE, 0.6], rank: 'normal', level: 24, hp: 1320, hpPerLevel: 70, power: 54, powerPerLevel: 2.9, armor: 130, speed: 3.4, radius: 0.6, scale: 0.72,
     aggroRadius: 8, assistRadius: 5, preferredRange: 2.4, auto: { range: 3, intervalMs: 2200, base: 3, coeff: 0.42, school: 'nature', impactDelayMs: 320 }, abilities: ['e_sits_on_it', 'e_sheds'], abilityGapMs: [900, 1800], xp: 158, loot: 'dungeon_trash', spoils: 'highmarch:ore' }),
   shaft_harpy: enemy({ ...stay, id: 'shaft_harpy', name: 'Shaft Harpy', body: 'harpy', tint: [CHALK, 0.4], rank: 'normal', level: 25, hp: 1040, hpPerLevel: 56, power: 54, powerPerLevel: 3, armor: 50, speed: 4.2, radius: 0.5, scale: 1.05,
@@ -132,17 +132,17 @@ export const SHAFT_ENEMIES: Readonly<Record<ShaftEnemyId, EnemyDef>> = {
   shaft_fledgling: enemy({ ...stay, id: 'shaft_fledgling', name: 'One of Last Year\'s', body: 'marchwing', tint: [CHALK, 0.3], rank: 'normal', level: 25, hp: 1260, hpPerLevel: 68, power: 55, powerPerLevel: 3, armor: 80, speed: 4.2, radius: 0.7, scale: 0.66,
     aggroRadius: 9, assistRadius: 6, preferredRange: 2.8, auto: { range: 3.2, intervalMs: 2000, base: 3, coeff: 0.42, school: 'physical', impactDelayMs: 280 }, abilities: ['e_tries_a_stoop', 'e_all_elbows'], abilityGapMs: [900, 1700], xp: 170, loot: 'dungeon_trash', spoils: 'highmarch:wing' }),
 
-  cageman: enemy({ ...stay, id: 'cageman', name: 'The Cageman', title: 'Counts Them Down, and Counts Them Up', body: 'stone_golem', tint: [RUST, 0.6], rank: 'champion', level: 24, hp: 5500, hpPerLevel: 320, power: 40, powerPerLevel: 3, armor: 150, speed: 3.6, radius: 1.2, scale: 1.35,
+  cageman: enemy({ ...stay, id: 'cageman', name: 'The Cageman', title: 'Counts Them Down, and Counts Them Up', body: 'stone_golem', tint: ['#5c4a3e', 0.62], rank: 'champion', level: 24, hp: 5500, hpPerLevel: 320, power: 40, powerPerLevel: 3, armor: 150, speed: 3.6, radius: 1.2, scale: 1.35,
     aggroRadius: 9, assistRadius: 0, preferredRange: 3.4, auto: { range: 4.4, intervalMs: 2500, base: 6, coeff: 0.44, school: 'physical', impactDelayMs: 400 }, abilities: ['e_loose_rope', 'e_buffers', 'e_short_measure'], abilityGapMs: [1700, 3000], stunImmune: true, xp: 1750, loot: 'none', spoils: 'chief' }),
   nock: enemy({ ...stay, id: 'nock', name: 'Nock', title: 'The Front Half of the Night Shift', body: 'burrowkin', tint: [COAT, 0.5], rank: 'champion', level: 24, hp: 3700, hpPerLevel: 220, power: 36, powerPerLevel: 2.8, armor: 110, speed: 4.2, radius: 0.7, scale: 1.7,
     aggroRadius: 8, assistRadius: 0, preferredRange: 3, auto: { range: 3.8, intervalMs: 2200, base: 5, coeff: 0.42, school: 'physical', impactDelayMs: 320 }, abilities: ['e_double_hander', 'e_out_of_my_way'], abilityGapMs: [1500, 2700], stunImmune: true, xp: 1750, loot: 'none', spoils: 'chief' }),
   latch: enemy({ ...stay, id: 'latch', name: 'Latch', title: 'The Other Half', body: 'fusetosser', tint: [COAT, 0.5], rank: 'champion', level: 24, hp: 3000, hpPerLevel: 180, power: 33, powerPerLevel: 2.6, armor: 50, speed: 4, radius: 0.65, scale: 1.55,
     aggroRadius: 8, assistRadius: 0, preferredRange: 11, auto: { range: 3.2, intervalMs: 2300, base: 3, coeff: 0.34, school: 'fire', impactDelayMs: 300 }, abilities: ['e_pocketful', 'e_big_one'], abilityGapMs: [1700, 3000], stunImmune: true, xp: 0, loot: 'none', spoils: 'none' }),
-  the_load: enemy({ ...stay, id: 'the_load', name: 'The Load', title: 'Eleven Weeks, Nobody to Tip It', body: 'stone_elemental', tint: [SLATE, 0.6], rank: 'champion', level: 24, hp: 5600, hpPerLevel: 320, power: 40, powerPerLevel: 3, armor: 140, speed: 3.2, radius: 1.5, scale: 1.75,
+  the_load: enemy({ ...stay, id: 'the_load', name: 'The Load', title: 'Eleven Weeks, Nobody to Tip It', body: 'stone_elemental', tint: [SLATE, 0.6], rank: 'champion', level: 24, hp: 5600, hpPerLevel: 320, power: 40, powerPerLevel: 3, armor: 140, speed: 3.2, radius: 1.6, scale: 2.05,
     aggroRadius: 9, assistRadius: 0, preferredRange: 3.6, auto: { range: 4.8, intervalMs: 2600, base: 6, coeff: 0.44, school: 'nature', impactDelayMs: 420 }, abilities: ['e_settling', 'e_overburden', 'e_tips_itself', 'e_loose_stone'], abilityGapMs: [1700, 3000], stunImmune: true, xp: 1850, loot: 'none', spoils: 'chief' }),
   shaft_heap: enemy({ ...stay, id: 'shaft_heap', name: 'What Fell Off It', body: 'stone_elemental', tint: [SLATE, 0.6], rank: 'normal', level: 24, hp: 460, hpPerLevel: 26, power: 36, powerPerLevel: 2, armor: 60, speed: 3.8, radius: 0.45, scale: 0.48,
     aggroRadius: 24, assistRadius: 0, preferredRange: 2, auto: { range: 2.6, intervalMs: 2000, base: 2, coeff: 0.34, school: 'nature', impactDelayMs: 260 }, abilities: ['e_sheds'], abilityGapMs: [1600, 2800], xp: 16, loot: 'none', spoils: 'none' }),
-  canary: enemy({ ...stay, id: 'canary', name: 'The Canary', title: 'Nobody Went Back For It', body: 'harpy', tint: ['#e8c23a', 0.75], rank: 'champion', level: 25, hp: 5500, hpPerLevel: 320, power: 40, powerPerLevel: 3, armor: 70, speed: 4.4, radius: 1.1, scale: 2.2,
+  canary: enemy({ ...stay, id: 'canary', name: 'The Canary', title: 'Nobody Went Back For It', body: 'harpy', tint: ['#f2b705', 0.92], rank: 'champion', level: 25, hp: 5500, hpPerLevel: 320, power: 40, powerPerLevel: 3, armor: 70, speed: 4.4, radius: 1.1, scale: 2.2,
     aggroRadius: 10, assistRadius: 0, preferredRange: 3.6, auto: { range: 4.4, intervalMs: 2300, base: 5, coeff: 0.42, school: 'physical', impactDelayMs: 320 }, abilities: ['e_peck', 'e_bar_to_bar', 'e_seed_husks', 'e_high_c'], abilityGapMs: [1700, 3000], stunImmune: true, xp: 1950, loot: 'none', spoils: 'chief' }),
   mother_of_nine: enemy({ ...stay, id: 'mother_of_nine', name: 'Mother of Nine', title: 'Has Counted Twice, and It Is Eight', body: 'marchwing', tint: ['#ece6d6', 0.45], rank: 'boss', level: 25, hp: 6000, hpPerLevel: 340, power: 41, powerPerLevel: 3, armor: 120, speed: 4.4, radius: 1.6, scale: 1.65,
     aggroRadius: 11, assistRadius: 0, preferredRange: 4, auto: { range: 5, intervalMs: 2500, base: 6, coeff: 0.42, school: 'physical', impactDelayMs: 400 }, abilities: ['e_beat_of_wings', 'e_the_stoop', 'e_turns_on_the_spot', 'e_picks_one'], abilityGapMs: [1900, 3300], stunImmune: true, xp: 2700, loot: 'none', spoils: 'chief' }),

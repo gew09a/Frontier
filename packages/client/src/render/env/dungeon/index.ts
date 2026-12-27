@@ -19,6 +19,7 @@ import { sightSteps } from './sight.ts';
 import { styleOf } from './styles.ts';
 import { thingSteps } from './things.ts';
 import { createTurns } from './turns.ts';
+import { createVista } from './vista.ts';
 import { raiseWalls } from './walls.ts';
 import { createHallWater } from './water.ts';
 
@@ -64,7 +65,8 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   const water = createHallWater(def, g, light), turns = createTurns(def, g, light), lifts = createLifts(def, g, light);
   yield 0.98;
   const air = createAir(def, g, roofs, lamps), rig = createLightRig(18), live = createLiveLamps(lamps, light, rig);
-  const sky = createSky({ zenith: '#3c4850', mid: '#56636a', horizon: '#66727a', smoke: '#333c43', furnace: '#66727a', cover: 1 });
+  const vista = createVista(def, g), sky = createSky(vista ? { zenith: '#5d86ab', mid: '#9fbdd2', horizon: '#dfe9ef', smoke: '#8fa1b0', furnace: '#dfe9ef', cover: 0.55 } : { zenith: '#3c4850', mid: '#56636a', horizon: '#66727a', smoke: '#333c43', furnace: '#66727a', cover: 1 });
+  if (vista) { (sky.material as THREE.ShaderMaterial).uniforms.uFoe!.value = 0; object.add(vista.object); }
   sky.scale.setScalar(2);
   // Whatever one glimpses past the walls is rock, not weather: the sky is only there where one looks up.
   const rock = new THREE.Mesh(new THREE.CylinderGeometry(230, 230, 80, 24, 1, true).translate(0, -12, 0), new THREE.MeshBasicMaterial({ color: '#0b1012', side: THREE.DoubleSide, fog: false })), below = new THREE.Mesh(new THREE.CircleGeometry(232, 24).rotateX(-Math.PI / 2), rock.material);
@@ -80,6 +82,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   const survey = (x: number, z: number): void => {
     lastX = x; lastZ = z;
     for (const s of shells) for (const m of s.parts) m.visible = seen.has(s.id);
+    if (vista) rock.visible = !vista.refresh(room, seen);
     sky.visible = def.rooms.some((r) => seen.has(r.id) && (r.roof === 'broken' || r.roof === 'open'));
     things.refresh(x, z, seen); gates.refresh(seen); water.refresh(seen); turns.refresh(seen); lifts.refresh(seen); air.refresh(seen);
   };
@@ -127,6 +130,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
       viewFocus.on = false; wet.value = 0.6;
       object.removeFromParent();
       for (const s of shells) for (const m of s.parts) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
+      vista?.dispose();
       things.dispose(); gates.dispose(); turns.dispose(); lifts.dispose(); water.dispose(); air.dispose(); live.dispose(); rig.dispose();
       sky.geometry.dispose(); (sky.material as THREE.Material).dispose();
       rock.geometry.dispose(); below.geometry.dispose(); rock.material.dispose();

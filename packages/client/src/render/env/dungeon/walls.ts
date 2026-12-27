@@ -131,7 +131,7 @@ export function raiseWalls(def: DungeonDef, id: DungeonId, room: string, roofs: 
     if (l.room !== room) continue;
     const hi = Math.max(l.hiA, l.hiB), tall = hi - Math.min(l.loA, l.loB);
     const top = (x: number, z: number): number => { const t = Math.hypot(x - l.ax, z - l.az) / (Math.hypot(l.bx - l.ax, l.bz - l.az) || 1); return l.hiA + (l.hiB - l.hiA) * t; };
-    sheet(mesh, tall > 3 ? styleOf('undercroft') : st, room, [l.ax, l.loA - 0.1, l.az], [l.bx, l.loB - 0.1, l.bz], top, l.nx, l.nz, 0.9);
+    sheet(mesh, tall > 3 ? styleOf(st.face ?? 'undercroft') : st, room, [l.ax, l.loA - 0.1, l.az], [l.bx, l.loB - 0.1, l.bz], top, l.nx, l.nz, 0.9);
     if (tall > 3) rim(mesh, st, room, l);
   }
 }

@@ -5,7 +5,7 @@ import { roofOver, roomUnder, type Roof } from './roofs.ts';
 import { bandsOf } from './walls.ts';
 
 /** Of an arch over a doorway: so much of it stands out before its wall, and so much of it is drawn behind. */
-const BEFORE = 0.12, BEHIND = 0.32, CELL = 4;
+const SKY_M = 12, BEFORE = 0.12, BEHIND = 0.32, CELL = 4;
 
 /** What the camera has to know about a dungeon: its floors, its vaults with their ribs, its walls with their half pillars, the arches over its doorways. */
 export function hallRoom(def: DungeonDef, id: DungeonId, roofs: readonly Roof[]): Closed {
@@ -21,7 +21,9 @@ export function hallRoom(def: DungeonDef, id: DungeonId, roofs: readonly Roof[])
   }
   return closedHall(g.inside, (x, z) => {
     const r = roofOver(roofs, x, z), arches = near.get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL));
-    let high = r ? roomUnder(r, x, z) : g.roomAt(x, z)?.top ?? 30;
+    // Where there is no roof the walls say nothing about how high one may look down from.
+    const open = r ? null : g.roomAt(x, z);
+    let high = r ? roomUnder(r, x, z) : open?.roof === 'open' ? Math.max(open.top, g.height(x, z) + SKY_M) : open?.top ?? 30;
     if (arches) for (const under of arches) high = under(x, z, high);
     return high;
   }, bandsOf(def, id, roofs));

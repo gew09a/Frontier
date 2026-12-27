@@ -136,7 +136,7 @@ export function createAir(def: Pick<DungeonDef, 'props' | 'rooms' | 'floors'>, g
   // ── Rain ──
   const rnd = mulberry32(77), drops: number[] = [], falls: number[] = [];
   const drop = (x: number, z: number, top: number): void => { const y = g.height(x, z); drops.push(x, y, z, rnd()); falls.push(top - y, 11 / Math.max(3, top - y)); };
-  for (const r of roofs) if (r.room.roof === 'broken') { const s = boxOf(r.shape), n = Math.round((s.x1 - s.x0) * (s.z1 - s.z0) * 1.1); for (let i = 0; i < n; i++) { const x = s.x0 + rnd() * (s.x1 - s.x0), z = s.z0 + rnd() * (s.z1 - s.z0); if (r.gone(x, z) && g.inside(x, z)) drop(x, z, r.height(x, z)); } }
+  for (const r of roofs) if (r.room.roof === 'broken' && r.room.sound !== 'draught') { const s = boxOf(r.shape), n = Math.round((s.x1 - s.x0) * (s.z1 - s.z0) * 1.1); for (let i = 0; i < n; i++) { const x = s.x0 + rnd() * (s.x1 - s.x0), z = s.z0 + rnd() * (s.z1 - s.z0); if (r.gone(x, z) && g.inside(x, z)) drop(x, z, r.height(x, z)); } }
   for (const f of def.floors) if (!f.steps || f.paving === 'mud') { const room = def.rooms.find((r) => r.id === f.room)!; if (room.roof !== 'open' || room.sound !== 'rain') continue; const s = boxOf(f.shape), n = Math.round((s.x1 - s.x0) * (s.z1 - s.z0) * 0.9); for (let i = 0; i < n; i++) { const x = s.x0 + rnd() * (s.x1 - s.x0), z = s.z0 + rnd() * (s.z1 - s.z0); if (g.inside(x, z)) drop(x, z, room.top + 1); } }
   const streak = new THREE.InstancedBufferGeometry();
   streak.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); streak.setIndex([0, 1, 2, 0, 2, 3]);
@@ -160,7 +160,7 @@ export function createAir(def: Pick<DungeonDef, 'props' | 'rooms' | 'floors'>, g
       n = 0;
       for (const l of flames) if (rooms.has(l.room)) { at.setXYZW(n, l.x, l.y + 0.05, l.z, 0.62 + 0.75 * l.flame); const k = 0.13 + 0.12 * l.flame; hue.setXYZ(n, l.r * k, l.g * k * 0.92, l.b * k * 0.8); n++; }
       quad.instanceCount = n; at.needsUpdate = true; hue.needsUpdate = true;
-      rain.visible = [...rooms].some((r) => { const d = def.rooms.find((q2) => q2.id === r); return d?.roof === 'broken' || (d?.roof === 'open' && d.sound === 'rain'); });
+      rain.visible = [...rooms].some((r) => { const d = def.rooms.find((q2) => q2.id === r); return (d?.roof === 'broken' && d.sound !== 'draught') || (d?.roof === 'open' && d.sound === 'rain'); });
     },
     update(x, y, z, fog, near, far, room) { mid.set(x, y + 2, z); fogNear.value = near; fogFar.value = far; dustHue.copy(fog).multiplyScalar(1.6).addScalar(room ? 0.05 : 0); },
     dispose() { beams.dispose(); for (const q2 of geos) q2.dispose(); for (const m of mats) m.dispose(); },

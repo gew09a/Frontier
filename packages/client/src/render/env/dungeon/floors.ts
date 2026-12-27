@@ -79,6 +79,20 @@ function muddy(j: FloorJob, g: DungeonGround, parts: readonly Shape[], y: number
   }
 }
 
+/** Trodden ground, of whatever it is: the same skin in the colours of the room. */
+function trodden(j: FloorJob, parts: readonly Shape[], y: number): void {
+  const { c, surf } = j.style.floor, bump = (x: number, z: number): number => y + (drift(x * 1.3, z * 1.3) - 0.55) * 0.07;
+  for (const part of parts) {
+    const b = boxOf(part);
+    for (let x = Math.floor(b.x0 / 1.6) * 1.6; x < b.x1; x += 1.6) for (let z = Math.floor(b.z0 / 1.6) * 1.6; z < b.z1; z += 1.6) {
+      const s = overlap(part, [[x, z], [x + 1.6, z], [x + 1.6, z + 1.6], [x, z + 1.6]]);
+      if (!s.length) continue;
+      mixLay(c[0], c[1], 0.25 + 0.6 * drift(x * 0.45, z * 0.45) + 0.2 * chance(x, z), 1, surf, lay);
+      j.mesh.face(s.flatMap(([px, pz]) => [px, bump(px, pz), pz]), 0, 1, 0, lay, j.room);
+    }
+  }
+}
+
 function riser(j: FloorJob, a: Pt, b: Pt, y0: number, y1: number, nx: number, nz: number): void {
   const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.8));
   for (let i = 0; i < n; i++) {
@@ -139,5 +153,6 @@ export function layFloor(def: DungeonDef, g: DungeonGround, i: number, parts: re
     const e = piece.shape[0]!, f = piece.shape[1]!, m: Pt = [(e[0] + f[0]) / 2, (e[1] + f[1]) / 2], [cx, cz] = [boxOf(piece.shape).x0 / 2 + boxOf(piece.shape).x1 / 2, boxOf(piece.shape).z0 / 2 + boxOf(piece.shape).z1 / 2], d = Math.hypot(m[0] - cx, m[1] - cz);
     terrace(j, g, piece.base ?? g.height(m[0] + ((m[0] - cx) / d) * 0.1, m[1] + ((m[1] - cz) / d) * 0.1));
   } else if (piece.paving === 'mud') muddy(j, g, parts, piece.y);
+  else if (style.floor.slab === 0) trodden(j, parts, piece.y);
   else paved(j, g, parts, piece.y);
 }

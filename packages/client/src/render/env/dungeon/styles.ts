@@ -15,6 +15,10 @@ export interface Style {
   /** How the light of this room falls: the haze between the camera and the far wall. */
   haze: string; near: number; far: number;
   roof: string;
+  /** Where a floor breaks off deep: what the face of it is made of. Another style; left out, the oldest stones of the abbey. */
+  face?: string;
+  /** Out in the open and high up: past the wall there are clouds below one, and mountains. */
+  vista?: true;
 }
 
 const base: Style = {
@@ -41,14 +45,14 @@ export const STYLES: Readonly<Record<string, Style>> = {
   shelves: style({ floor: { c: ['#4f4f50', '#3d3d3f'], surf: 'cobble', slab: 1 }, wall: { c: ['#565656', '#424244'], surf: 'brick', tide: 1 }, trim: '#5f5e5c', bays: 5.5, ambient: [0.23, 0.25, 0.30], haze: '#0e1014', near: 9, far: 46, roof: '#434345' }),
   boardroom: style({ floor: { c: ['#58372a', '#41271e'], surf: 'timber', slab: 0.3 }, wall: { c: ['#5b4a48', '#453736'], surf: 'plaster', tide: 0 }, trim: '#3b2119', bays: 0, ambient: [0.29, 0.25, 0.25], haze: '#120d0f', near: 11, far: 50, roof: '#3a221a' }),
   // Number Nine: slate and new timber in lamplight; chalk, where the old men have been; and at the top snow, and no roof.
-  pit: style({ floor: { c: ['#5b5148', '#474039'], surf: 'earth', slab: 0 }, wall: { c: ['#5d5f63', '#484a4f'], surf: 'stone', tide: 0.7 }, trim: '#6b5036', bays: 0, ambient: [0.29, 0.26, 0.24], haze: '#1a1512', near: 13, far: 60, roof: '#4c4a4a' }),
-  pit_room: style({ floor: { c: ['#6b5a45', '#544635'], surf: 'timber', slab: 0.4 }, wall: { c: ['#666464', '#4f4e50'], surf: 'stone', tide: 0.3 }, trim: '#74573a', bays: 5.4, ambient: [0.35, 0.29, 0.23], haze: '#211913', near: 14, far: 62, roof: '#6a5138' }),
-  pit_bank: style({ floor: { c: ['#6f5f4c', '#57493a'], surf: 'timber', slab: 0.5 }, wall: { c: ['#626469', '#4a4c52'], surf: 'stone', tide: 1.3 }, trim: '#74573a', bays: 6, ambient: [0.33, 0.29, 0.26], haze: '#1c1815', near: 16, far: 74, roof: '#5f4a35' }),
-  pit_stope: style({ floor: { c: ['#54555a', '#414348'], surf: 'earth', slab: 0 }, wall: { c: ['#5a5f68', '#434851'], surf: 'stone', tide: 0 }, trim: '#6b5036', bays: 0, ambient: [0.30, 0.29, 0.31], haze: '#16161a', near: 16, far: 72, roof: '#4e4a48' }),
-  old_pit: style({ floor: { c: ['#8a8475', '#6f6a5e'], surf: 'earth', slab: 0 }, wall: { c: ['#9f9a8b', '#7f7b6e'], surf: 'stone', tide: 0 }, trim: '#8a8272', bays: 0, ambient: [0.38, 0.39, 0.40], haze: '#2b2c2c', near: 14, far: 64, roof: '#8d887a' }),
-  old_pit_hall: style({ floor: { c: ['#8f8979', '#746f62'], surf: 'earth', slab: 0 }, wall: { c: ['#a7a292', '#858073'], surf: 'stone', tide: 0 }, trim: '#8a8272', bays: 0, ambient: [0.42, 0.44, 0.46], haze: '#34373a', near: 18, far: 84, roof: '#8d887a' }),
-  chalk: style({ floor: { c: ['#a9a698', '#8b887c'], surf: 'stone', slab: 0 }, wall: { c: ['#b9b5a6', '#96938a'], surf: 'stone', tide: 0 }, trim: '#a5a294', bays: 0, ambient: [0.55, 0.60, 0.66], haze: '#7f8c98', near: 16, far: 70, roof: '#a19d90' }),
-  rookery: style({ floor: { c: ['#c3c8cb', '#a4aab0'], surf: 'stone', slab: 0 }, wall: { c: ['#a3a39a', '#84857e'], surf: 'stone', tide: 0 }, trim: '#b4b4aa', bays: 0, ambient: [0.80, 0.88, 0.97], haze: '#b4c3d0', near: 26, far: 120 }),
+  pit: style({ floor: { c: ['#5b5148', '#474039'], surf: 'earth', slab: 0 }, wall: { c: ['#5d5f63', '#484a4f'], surf: 'stone', tide: 0.7 }, trim: '#6b5036', bays: 0, ambient: [0.40, 0.34, 0.29], haze: '#241a12', near: 13, far: 60, roof: '#4c4a4a', face: 'pit' }),
+  pit_room: style({ floor: { c: ['#6b5a45', '#544635'], surf: 'timber', slab: 0.4 }, wall: { c: ['#666464', '#4f4e50'], surf: 'stone', tide: 0.3 }, trim: '#74573a', bays: 0, ambient: [0.43, 0.34, 0.26], haze: '#2a1e14', near: 14, far: 62, roof: '#6a5138', face: 'pit' }),
+  pit_bank: style({ floor: { c: ['#6f5f4c', '#57493a'], surf: 'timber', slab: 0.5 }, wall: { c: ['#626469', '#4a4c52'], surf: 'stone', tide: 1.3 }, trim: '#74573a', bays: 0, ambient: [0.41, 0.34, 0.28], haze: '#261d15', near: 16, far: 74, roof: '#5f4a35', face: 'pit' }),
+  pit_stope: style({ floor: { c: ['#54555a', '#414348'], surf: 'earth', slab: 0 }, wall: { c: ['#5a5f68', '#434851'], surf: 'stone', tide: 0 }, trim: '#6b5036', bays: 0, ambient: [0.45, 0.41, 0.38], haze: '#25201d', near: 16, far: 72, roof: '#4e4a48', face: 'pit' }),
+  old_pit: style({ floor: { c: ['#8a8475', '#6f6a5e'], surf: 'earth', slab: 0 }, wall: { c: ['#9f9a8b', '#7f7b6e'], surf: 'stone', tide: 0 }, trim: '#8a8272', bays: 0, ambient: [0.38, 0.39, 0.40], haze: '#2b2c2c', near: 14, far: 64, roof: '#8d887a', face: 'old_pit' }),
+  old_pit_hall: style({ floor: { c: ['#8f8979', '#746f62'], surf: 'earth', slab: 0 }, wall: { c: ['#a7a292', '#858073'], surf: 'stone', tide: 0 }, trim: '#8a8272', bays: 0, ambient: [0.42, 0.44, 0.46], haze: '#34373a', near: 18, far: 84, roof: '#8d887a', face: 'old_pit' }),
+  chalk: style({ floor: { c: ['#a9a698', '#8b887c'], surf: 'stone', slab: 0 }, wall: { c: ['#b9b5a6', '#96938a'], surf: 'stone', tide: 0 }, trim: '#a5a294', bays: 0, ambient: [0.55, 0.60, 0.66], haze: '#7f8c98', near: 16, far: 70, roof: '#a19d90', face: 'old_pit' }),
+  rookery: style({ floor: { c: ['#c3c8cb', '#a4aab0'], surf: 'stone', slab: 0 }, wall: { c: ['#a3a39a', '#84857e'], surf: 'stone', tide: 0 }, trim: '#b4b4aa', bays: 0, ambient: [0.80, 0.88, 0.97], haze: '#b4c3d0', near: 26, far: 120, face: 'chalk', vista: true }),
   // Inside a tree. The Company has sawn and boarded what it uses, honey-coloured and new; above that it is as it grew, and at the top nothing is left to see by.
   tree_bark: style({ floor: { c: ['#6b5638', '#54432c'], surf: 'earth', slab: 0 }, wall: { c: ['#6b553c', '#4e3d2b'], surf: 'bark', tide: 0.5 }, trim: '#6a543a', bays: 0, ambient: [0.50, 0.47, 0.40], haze: '#211b13', near: 14, far: 60, roof: '#3f3122' }),
   tree_sawn: style({ floor: { c: ['#9a7646', '#7a5b34'], surf: 'timber', slab: 0.46 }, wall: { c: ['#a27c49', '#7d5d36'], surf: 'timber', tide: 0 }, trim: '#6b4d2c', bays: 0, ambient: [0.42, 0.33, 0.22], haze: '#241a0e', near: 14, far: 64, roof: '#7a5a34' }),
