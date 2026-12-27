@@ -8,7 +8,7 @@ import { buildTown, townSteps } from '../town/town.ts';
 import { FOOTPRINTS, type StructureKind } from '../frontier/layout.ts';
 import { halvesOf } from '../town/furnish.ts';
 import { onFloor, roomOf as insideOf } from '../vale/rooms.ts';
-import { onSteps, sillSpots, type Sill } from './sills.ts';
+import { onSteps, sillSpots, stepsOnRoad, type Sill } from './sills.ts';
 import { ELSEWHERE } from '../town/plots.ts';
 import { Grid, Line, beyond, toRim, within } from '../town/shape.ts';
 import { madeOf, surfaceOf, type Surface } from '../town/surface.ts';
@@ -102,7 +102,7 @@ export function hubOfTown(id: string, h: HubDraft, site: Site, as: Partial<Pick<
   for (let i = 0; i < 300 && town.streets.length > 0 && villagers.length < (h.villagers ?? 0); i++) { const s = town.streets[Math.floor(rng() * town.streets.length)]!, at = rng() * s.line.length, p = s.line.on(at), d = s.line.dir(at), side = rng() < 0.5 ? 1 : -1, off = s.half - 0.7, v = { x: p.x + d.uz * off * side, z: p.z - d.ux * off * side }; if (dry(v.x, v.z) && hypot(v.x - square.x, v.z - square.z) < r * 0.8 && villagers.every((o) => hypot(o.x - v.x, o.z - v.z) > 6)) villagers.push(v); }
   const own = town.streets.flatMap((s) => s.line.points.filter((_, i) => i % 2 === 0).map((p) => ({ x: mm(p.x), z: mm(p.z), r: s.half + s.more * 0.5 })));
   const more = firstMorning(town, square);
-  return { structures: town.structures.map(({ kind, x, z, yaw, s, seed }) => ({ kind, x, z, yaw, s, seed })), open: town.structures.flatMap((s, i) => (s.open ? [i] : [])), town: input, doors: town.doors, square, gates: town.gates, guards, villagers, wake: town.wake, stone: town.stone, chest: town.chest, lanes: own, r, far: Math.ceil(Math.max(r, ...town.strips.flatMap((q) => q.points.map((p) => hypot(p.x - square.x, p.z - square.z))))), ...more };
+  return { structures: town.structures.map(({ kind, x, z, yaw, s, seed }) => ({ kind, x, z, yaw, s, seed })), open: town.structures.flatMap((s, i) => { const room = s.open ? insideOf(s) : null; return s.open && !(room && stepsOnRoad(s, room)) ? [i] : []; }), town: input, doors: town.doors, square, gates: town.gates, guards, villagers, wake: town.wake, stone: town.stone, chest: town.chest, lanes: own, r, far: Math.ceil(Math.max(r, ...town.strips.flatMap((q) => q.points.map((p) => hypot(p.x - square.x, p.z - square.z))))), ...more };
 }
 
 // ── What one walks on there ──

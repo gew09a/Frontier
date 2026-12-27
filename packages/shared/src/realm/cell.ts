@@ -221,7 +221,8 @@ function whoAt(gx: number, gz: number): Standing | null {
 function roomFor(plan: RegionPlan, x: number, z: number): boolean {
   for (const s of plan.safe) if (hypot(s.x - x, s.z - z) < s.r + (s.town ? 16 : 13)) return false;
   // Whoever has a name is fought alone: a spell that goes round, or two steps back, must not bring the neighbours.
-  for (const s of plan.spawns) if (hypot(s.x - x, s.z - z) < (s.named ? NAMED_ROOM : 17)) return false;
+  // A border keeps nobody from being attacked: the neighbour's camps count as one's own.
+  for (const p of plansNear(cellOf(x), cellOf(z))) for (const s of p.spawns) if (hypot(s.x - x, s.z - z) < (s.named ? NAMED_ROOM : 17)) return false;
   for (const f of findsNear(x, z, 26)) { const k = FIND_KINDS[f.kind], d = hypot(f.x - x, f.z - z); if (d < (k.calm || k.guards || f.kind === 'beast' ? 25 : 9)) return false; }
   return true;
 }
@@ -263,7 +264,7 @@ const ONE_FIGHT = 24;
 function joins(me: Standing, plan: RegionPlan, gx: number, gz: number): boolean {
   if (me.mild) return false;
   const many = me.who.who.length > 1;
-  for (const s of plan.spawns) if (!s.mild && hypot(s.x - me.x, s.z - me.z) < ONE_FIGHT + 1.5) return true;
+  for (const p of plansNear(cellOf(me.x), cellOf(me.z))) for (const s of p.spawns) if (!s.mild && hypot(s.x - me.x, s.z - me.z) < ONE_FIGHT + 1.5) return true;
   const mine = luck(gx, gz, 6);
   for (let i = -4; i <= 4; i++) for (let k = -4; k <= 4; k++) {
     if (i === 0 && k === 0) continue;

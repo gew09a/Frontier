@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ACTION_IDS, ALL_ACTIONS, createBindings, isHud, isMate, MOST_KEYS, type Bindings } from '../src/input/bindings.ts';
+import { ACTION_IDS, ALL_ACTIONS, createBindings, isHud, isMate, keepsTopRow, MOST_KEYS, printedKey, type BoundId, type Bindings } from '../src/input/bindings.ts';
 import { caughtKey } from '../src/input/capture.ts';
 import { createInput, notches } from '../src/input/Input.ts';
 import { keyLabel } from '../src/ui/logic/format.ts';
@@ -18,6 +18,30 @@ describe('the standard keys', () => {
   it('leave the wheel to the camera, whatever is held down', () => {
     const b = createBindings(null);
     expect([bare(b, 'WheelUp'), ctrl(b, 'WheelUp'), b.lookup('WheelDown', true, false, false)]).toEqual(['zoomIn', 'zoomIn', 'zoomOut']);
+  });
+});
+
+describe('a machine that keeps the top row for itself', () => {
+  const CHROMEBOOK = 'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36', WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36';
+  const FRAMES: readonly BoundId[] = ['targetSelf', 'party2', 'party3', 'party4', 'party5'];
+  it('is a Chromebook or a Mac, and no other', () => {
+    expect([keepsTopRow({ userAgent: CHROMEBOOK }), keepsTopRow({ userAgent: '', userAgentData: { platform: 'Chrome OS' } }), keepsTopRow({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' }), keepsTopRow({ userAgent: WINDOWS }), keepsTopRow({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64)' })]).toEqual([true, true, true, false, false]);
+  });
+  it('shows none of its keys on the frame of anybody, for there F1 is the way back out of the game; both keys work everywhere', () => {
+    const b = createBindings(null);
+    expect(FRAMES.map((a) => printedKey(b.keysFor(a), true))).toEqual(['KeyZ', 'KeyV', 'BracketLeft', 'BracketRight', 'Backslash']);
+    expect(FRAMES.map((a) => printedKey(b.keysFor(a), false))).toEqual(['F1', 'F2', 'F3', 'F4', 'F5']);
+    for (const a of FRAMES) for (const k of b.keysFor(a)) expect(bare(b, k)).toBe(a);
+  });
+  it('shows what somebody has chosen, and the top row only if there is nothing else', () => {
+    const b = createBindings(null);
+    b.rebind('party2', 'Ctrl+F2', 0); expect(printedKey(b.keysFor('party2'), true)).toBe('KeyV');
+    b.unbind('party2', 1); expect(printedKey(b.keysFor('party2'), true)).toBe('Ctrl+F2');
+    expect(printedKey([], true)).toBeUndefined();
+  });
+  it('leaves Z to whoever has given it to something else before', () => {
+    const s = store(); s.setItem('frontier.bindings.2', JSON.stringify({ jump: ['Space', 'KeyZ'] })); const b = createBindings(s);
+    expect([bare(b, 'KeyZ'), b.keysFor('targetSelf')]).toEqual(['jump', ['F1']]);
   });
 });
 
@@ -108,5 +132,12 @@ describe('a key that the browser has a use for as well', () => {
     const hit = (code: string): boolean => { const e = Object.assign(new Event('keydown', { cancelable: true }), { code, shiftKey: false, ctrlKey: false, altKey: false, metaKey: false }); win.dispatchEvent(e); return e.defaultPrevented; };
     expect([hit('F5'), hit('F3'), hit('F1'), hit('Tab')]).toEqual([false, false, true, true]); expect(done).toEqual(['targetSelf', 'targetNext']);
     party = true; expect(hit('F5')).toBe(true); expect(done.at(-1)).toBe('party5'); input.dispose();
+  });
+  it('that would end the game is asked about first, whatever key it was, but only in the middle of playing', () => {
+    const view = Object.assign(new EventTarget(), { classList: { remove() {}, add() {} } }), win = new EventTarget(); let playing = true;
+    vi.stubGlobal('window', win); vi.stubGlobal('document', Object.assign(new EventTarget(), { pointerLockElement: null, hidden: false }));
+    const input = createInput(view as unknown as HTMLElement, createBindings(null), { onAction() {}, onClick() {}, onLook() {}, onZoom() {}, staying: () => playing });
+    const leave = (): boolean => { const e = new Event('beforeunload', { cancelable: true }); win.dispatchEvent(e); return !e.defaultPrevented; };
+    expect(leave()).toBe(false); playing = false; expect(leave()).toBe(true); input.dispose(); playing = true; expect(leave()).toBe(true);
   });
 });

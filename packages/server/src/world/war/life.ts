@@ -26,6 +26,9 @@ export function raiseHolds(w: War): void {
   }
   if (next) raiseHold(w, next);
 }
+/** A stronghold takes a tenth of a second and more to lay out on a slow machine, all in the step in which somebody first comes near. What is laid out is remembered, so a server does it while it still waits for the world. */
+const LARGE: ReadonlySet<HoldDef['kind']> = new Set(['stronghold', 'fort', 'kiln']);
+export function layAhead(w: War): void { for (const h of w.holds.values()) if (LARGE.has(h.def.kind) && !settledOn(w, h)) holdLayout(h.def, h.s.owner, h.s.strength); }
 export function raiseHold(w: War, h: Hold): void {
   const key = keyOf(w, h);
   if (h.built === key) return;
