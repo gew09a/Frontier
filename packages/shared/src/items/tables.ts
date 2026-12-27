@@ -5,6 +5,7 @@ import { SLOT_SHARE } from './budget.ts';
 import { basesFor, rollItem } from './generate.ts';
 import { ITEM_SLOTS, type Bind, type ItemBase, type ItemInstance, type ItemSlot, type Rarity, type WornGear } from './types.ts';
 import { UNIQUES, makeUnique } from './uniques.ts';
+import { NAMED_FINDS } from './uniques/named_items.ts';
 import { BASE_LIST } from './bases.ts';
 import { placesOf } from './equip.ts';
 
@@ -53,7 +54,20 @@ const COMMON: LootTable = [roll(0.36, { common: 0.62, uncommon: 0.33, rare: 0.05
 const ELITE: LootTable = [roll(0.85, { common: 0.2, uncommon: 0.58, rare: 0.2, epic: 0.02 }, 1), roll(0.25, { common: 0.6, uncommon: 0.4 })];
 const CHAMPION: LootTable = [roll(1, { uncommon: 0.5, rare: 0.42, epic: 0.08 }, 2, { times: 2, ...ALL_MINE })];
 
+/**
+ * Champions of the open country who have something of their own: an even chance of a thing with a name in place of the second of their two usual finds.
+ * Epic pieces are no more frequent for it than with any other champion (one kill in six): what the lists hold of them is taken off the usual finds.
+ */
+const USUAL = { uncommon: 0.5, rare: 0.44, epic: 0.06 } as const;
+/** The rare ones among those who carry a list, under its name and `_seldom`: as in Briarvale, whoever finds one goes home with something of its own. Nothing epic, they fall to one alone. */
+const SELDOM = ['highmarch_grass', 'palewaste_door', 'palewaste_trade', 'palewaste_roof', 'stormcrown_waiting', 'stormcrown_weather', 'stormcrown_top'] as const satisfies readonly (keyof typeof NAMED_FINDS)[];
+const withNames = (): Record<string, LootTable> => Object.fromEntries([
+  ...Object.entries(NAMED_FINDS).map(([id, ids]): [string, LootTable] => [id, [named(0.5, ids), roll(1, USUAL, 2, ALL_MINE), roll(0.5, USUAL, 2, ALL_MINE)]]),
+  ...SELDOM.map((id): [string, LootTable] => [`${id}_seldom`, [named(1, NAMED_FINDS[id].filter((u) => UNIQUES[u]!.rarity !== 'epic')), ...ELITE]]),
+]);
+
 const list: Readonly<Record<string, LootTable>> = {
+  ...withNames(),
   none: [],
   /** Animals: now and then something in the stomach. */
   scant: [roll(0.14, { common: 0.72, uncommon: 0.28 })],
