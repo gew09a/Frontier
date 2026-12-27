@@ -76,7 +76,7 @@ export interface TaleDef {
   rewards: { xp: number; coins: number; /** The first thing one's trainer teaches, for nothing. */ lesson?: true; goods?: Readonly<Record<string, number>>; gear?: GearPay; choice?: readonly GearPay[]; /** Something there is only one of, by class (items/uniques): instead of the others. */ named?: Readonly<Record<ClassId, string>> };
   /** Better not alone, or a level or two later. */
   hard?: boolean;
-  /** Which page this is of the book one carries round the bounds of Briarvale: from one place to the next. */
+  /** Which page this is of the thread that leads through the country, from one place to the next: in Briarvale the book one carries round the bounds. */
   page?: number;
   /** Meant for so many together. */
   group?: number;
