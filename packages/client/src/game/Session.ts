@@ -127,7 +127,7 @@ export function createSession(d: SessionDeps): Session {
   };
 
   const collisionOf = (zone: ZoneDef): CollisionWorld => {
-    halls = isDungeon(zone.id) ? createDungeonCollision(zone) : null;
+    halls = isDungeon(zone.id) ? createDungeonCollision(zone, () => state.serverNow()) : null;
     return halls ? halls.world : zone.id === 'frontier' ? (nodeCollision ??= createNodeCollision()).world : zone.id === 'continent' ? landCollision() : zone.id === 'briarvale' ? valeCollision() : collisionForZone(zone);
   };
 

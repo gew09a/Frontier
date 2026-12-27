@@ -7,6 +7,7 @@ import type { VendorDef, VendorId } from '../data/vendors.ts';
 import type { PersonDef, PersonId } from '../vale/people.ts';
 import type { ThingDef, ThingId } from '../vale/things.ts';
 import type { FindId } from '../finds/types.ts';
+import { livesIn } from '../dungeons/list.ts';
 import { CROWD, enemyFrom, fightsOf, levelCost } from './archetypes.ts';
 import type { At, CampDraft, Compass, GoalDraft, HubDraft, NamedDraft, PackDraft, PatrolDraft, PayDraft, PersonDraft, RegionDraft, TaleDraft, ThingDraft, Want } from './draft.ts';
 import { realmId, realmTaleId, type RealmId } from './ids.ts';
@@ -78,11 +79,14 @@ export function region(draft: RegionDraft): RegionContent {
     return !draft.things[g.thing]?.n && at.length > 0 && at.every((c) => fightsOf(c.who ?? [], small).length >= CROWD && !drafts.some((t) => !t.hard && t.goals.flat().some((o) => goesAfter(o, c.area, c.who!))));
   };
 
+  /** Inside a dungeon the people of the dungeon are meant, whoever is called the same outside. */
+  const foeIn = (inside: string | undefined) => (n: string): EnemyId => (inside && livesIn(inside, n) ? n as EnemyId : foe(n));
+
   const goal = (g: GoalDraft, stage: number): TaleGoal => {
     const s = stage > 0 ? { stage } : {};
     switch (g.t) {
-      case 'kill': return { ...g, ...s, enemies: g.enemies.map(foe), area: place(g.area) };
-      case 'collect': return { ...g, ...s, from: g.from.map(foe), area: place(g.area) };
+      case 'kill': return { ...g, ...s, enemies: g.enemies.map(foeIn(g.inside)), area: place(g.area) };
+      case 'collect': return { ...g, ...s, from: g.from.map(foeIn(g.inside)), area: place(g.area) };
       case 'use': return { ...g, ...s, thing: thing(g.thing), area: place(g.area) };
       case 'talk': { const { who: w, ...rest } = g; return { ...rest, ...s, ...(w ? { who: who(w) } : {}) }; }
       case 'find': return { ...g, ...s, id: (g.id.startsWith('find:') ? g.id : `find:${id}:${g.id}`) as FindId };
@@ -104,9 +108,9 @@ export function region(draft: RegionDraft): RegionContent {
     // A hold of the Host has ten men and a captain in it, whatever else a quest may say: that is for two or three, it says so, and nobody hears of it before he is as old as they are.
     const goalList = stages(t.goals), pay = goods(t.pay?.goods), hold = goalList.some((g) => g.t === 'hold'), hard = t.hard || hold || t.goals.flat().some(inCrowd);
     return {
-      id: realmTaleId(id, name), kind: 'tale', name: t.name, region: id, giver: who(t.giver), ender: who(t.ender ?? t.giver), level: t.level, minLevel: Math.max(t.minLevel ?? Math.max(1, t.level - 2), hold ? t.level : 0), after: (t.after ?? []).map((a) => realmTaleId(id, a)),
-      text: t.text, wait: t.wait, done: t.done, ...(t.calls ? { calls: t.calls } : {}), ...(t.cheers ? { cheers: t.cheers } : {}), goals: goalList, rewards: { xp: taleXp(t.level, t.weight), coins: taleCoins(t.level, t.weight), ...gearOf(t.pay, t.level, !!t.hard), ...(pay ? { goods: pay } : {}) },
-      ...(hard ? { hard: true } : {}), ...(t.group ? { group: t.group } : {}), ...(t.classId ? { classId: t.classId } : {}), ...(repeat ? { repeat } : {}),
+      id: realmTaleId(id, name), kind: 'tale', name: t.name, region: id, giver: who(t.giver), ender: who(t.ender ?? t.giver), level: t.level, minLevel: Math.max(t.minLevel ?? Math.max(1, t.level - 1), hold ? t.level : 0), after: (t.after ?? []).map((a) => realmTaleId(id, a)),
+      text: t.text, wait: t.wait, done: t.done, ...(t.calls ? { calls: t.calls } : {}), ...(t.cheers ? { cheers: t.cheers } : {}), ...(t.ends ? { ends: t.ends } : {}), goals: goalList, rewards: { xp: taleXp(t.level, t.weight), coins: taleCoins(t.level, t.weight), ...gearOf(t.pay, t.level, !!t.hard), ...(pay ? { goods: pay } : {}) },
+      ...(hard ? { hard: true } : {}), ...(t.group ? { group: t.group } : {}), ...(t.page ? { page: t.page } : {}), ...(t.classId ? { classId: t.classId } : {}), ...(repeat ? { repeat } : {}),
     };
   };
 
@@ -153,7 +157,9 @@ export const use = (thing: string, count: number, label: string, area: string): 
 /** The one who finishes the quest. */
 export const see = (label: string): One<'talk'> => ({ t: 'talk', label });
 /** Somebody on the way, and what they say when one comes. */
-export const ask = (who: string, label: string, says: string): One<'talk'> => ({ t: 'talk', who, label, says });
+export const ask = (who: string, label: string, says: string, /** One's own words, on a button: then it counts when one says them. */ say?: string): One<'talk'> => ({ t: 'talk', who, label, says, ...(say ? { say } : {}) });
+/** One of these is enough, and what one has decided is remembered: `...either('lamp', { lit: use(…), kept: ask(…) })`, and `ends: { lit: { done: … } }`. */
+export const either = (word: string, ways: Readonly<Record<string, GoalDraft>>): GoalDraft[] => Object.entries(ways).map(([mark, g]) => ({ ...g, or: word, mark }));
 export const explore = (area: string, label: string, more: { at?: At; r?: number } = {}): One<'explore'> => ({ t: 'explore', area, label, ...more });
 /** Go and do what there is to do at a find of this country (docs/finds.md): `find('grave_2', 'The bowman\'s grave')`. */
 export const find = (id: string, label: string): One<'find'> => ({ t: 'find', id, label });

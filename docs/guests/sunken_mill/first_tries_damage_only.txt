@@ -1,0 +1,15 @@
+The same, 60 tries a cell, for groups in which everybody only does damage (wmr: warrior, mage, ranger; rrmmr: two rangers, two mages, a ranger; each with a damage tree).
+                          wmr    rrmmr
+boss:weigher           95/105    95/76
+boss:hoistman           100/-    100/-
+boss:old_grist          100/-    100/-
+boss:wheelbound         100/-    100/-
+boss:miller             100/-    100/-
+
+Tried and not taken: all bosses rest 1.35 times as long for three to five, 40 tries a cell. T guards, H heals.
+                          THr    THrmr      wmr    rrmmr
+boss:weigher            40/94    43/90    85/83    93/75
+boss:hoistman          43/127   28/118    100/-    100/-
+boss:old_grist         40/117   58/128    100/-    100/-
+boss:wheelbound        30/102   35/101    100/-    100/-
+boss:miller            48/127   38/133    100/-    100/-

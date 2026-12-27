@@ -30,7 +30,7 @@ export type Task = {
   readonly id: string; readonly name: string; readonly ready: boolean;
   /** Enemies and things that count. Empty when it is not about any. */
   readonly foes: ReadonlySet<string>; readonly things: ReadonlySet<string>; readonly hides?: ReadonlySet<string>;
-} & ({ readonly kind: 'quest'; readonly q: WireQuest } | { readonly kind: 'tale'; readonly t: WireTale; readonly d: TaleDef; /** Nobody has asked me yet: this is who has the next page of the bounds. */ readonly asks?: true });
+} & ({ readonly kind: 'quest'; readonly q: WireQuest } | { readonly kind: 'tale'; readonly t: WireTale; readonly d: TaleDef; /** Nobody has asked me yet: this is who has the next page. */ readonly asks?: true });
 
 /** Which task the arrows follow. Shared by the compass, the tracker, the plates and the maps. */
 export interface Tracking {
@@ -92,19 +92,20 @@ export function createTracking(ui: Ui): Tracking {
   let known = new Set<string>();
   const gaveUp = new Set<string>();
 
-  /** Who the arrow goes to when nobody has asked me for anything I could do: the next page, then whoever has something for me, and at the end of Briarvale the coach. */
+  /** Who the arrow goes to when nobody has asked me for anything I could do: the next page of the thread, then whoever has something for me, and at the end of Briarvale the coach. */
   const whoNext = (mine: readonly Task[]): TaleDef | null => {
     const me = state.me, vale = zone === 'briarvale', c = state.classId ?? 'warrior';
     // Nobody is sent to people whose work he could not take on.
     if (!me || (!vale && zone !== 'continent') || roomTaken(tales.log, level) >= MAX_ACTIVE_TALES) return null;
     // The first one of all is Alda, whoever happens to stand half a step nearer.
     if (vale && tales.done.size === 0 && tales.log.length === 0) return TALES['tale:welcome']!;
-    const page = vale ? openPage(tales, level) : null;
+    const country = vale ? null : regionAt(me.x, me.z), page = vale || country ? openPage(tales, level, country) : null;
     const mineNow = mine.filter((x) => x.kind === 'tale' && !isOverMyHead(x, level));
-    if (page || (vale && mineNow.length > 0)) return page;
-    // Out there one is sent on at the first door already, half a kilometre. First what this town has to do, if all I have is a way to go.
-    if (mineNow.length > 0) return mineNow.every((x) => x.kind === 'tale' && isErrand(x.d) && farTo(x) > HERE_M * 2) ? nextOffer(tales, level, c, regionAt(me.x, me.z), me.x, me.z, HERE_M) : null;
-    return nextOffer(tales, level, c, vale ? null : regionAt(me.x, me.z), me.x, me.z) ?? (vale && tales.done.has('tale:road') ? COACH : null);
+    if (vale && (page || mineNow.length > 0)) return page;
+    // Out there one is sent on at the first door already, half a kilometre. First what this town has to do, if all I have is a way to go; then the next page of the country's thread.
+    const away = mineNow.every((x) => x.kind === 'tale' && isErrand(x.d) && farTo(x) > HERE_M * 2), here = !vale && away ? nextOffer(tales, level, c, country, me.x, me.z, HERE_M) : null;
+    if (here || page || mineNow.length > 0) return here ?? page;
+    return nextOffer(tales, level, c, country, me.x, me.z) ?? (vale && tales.done.has('tale:road') ? COACH : null);
   };
 
   /** One for every country that has roads. Made when somebody wants to be led there. */

@@ -26,7 +26,7 @@ export function placeField(zone: Zone, by: Attacker, id: string, abil: string | 
   emitAt(zone, { e: 'field', id: f.id, src: by.id, field: id, x: round3(x), z: round3(z), r: def.r, start: round2(zone.now), end: round2(f.end) }, x, z);
 }
 
-function endField(zone: Zone, f: Field, sprung: boolean): void {
+export function endField(zone: Zone, f: Field, sprung: boolean): void {
   zone.fields = zone.fields.filter((o) => o !== f);
   emitAt(zone, { e: 'fieldStop', id: f.id, sprung }, f.x, f.z);
 }

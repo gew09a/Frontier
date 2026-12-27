@@ -1,5 +1,5 @@
 import { div, flagOf, h, textOf } from '../dom.ts';
-import { DUNGEON_IDS, type DungeonId } from '@frontier/shared';
+import { DUNGEON_IDS, dungeonCalled } from '@frontier/shared';
 import { SLASH_HELP, slashOf } from '../../game/party/partyState.ts';
 import type { Part, Ui } from '../ui.ts';
 import { RUMOR } from './rumor.ts';
@@ -52,7 +52,7 @@ export function createChat(ui: Ui): Chat {
       const e = state.barterAsk || state.targetId === null ? undefined : state.entities.get(state.targetId);
       intents.barter(s.name ? { k: 'ask', name: s.name } : e?.kind === 'player' && !e.isSelf ? { k: 'ask', id: e.id } : { k: 'yes' });
     }
-    else if (s.k === 'dungeon' && state.dev && DUNGEON_IDS.includes(s.id as DungeonId)) intents.dev({ k: 'dungeon', id: s.id as DungeonId });
+    else if (s.k === 'dungeon' && state.dev) { const id = dungeonCalled(s.id, state.me?.level ?? 1); if (id) intents.dev({ k: 'dungeon', id }); else line(`One of these: ${DUNGEON_IDS.join(', ')}`, 'system'); }
     else if (s.k === 'room' && state.dev && s.room) intents.dev({ k: 'dungeonAt', room: s.room, ...(s.clear ? { clear: true } : {}) });
     // The tools for building the world (game/slash.ts) say themselves what they do not know.
     else if (state.dev) { if (s.k === 'help') line(SLASH_HELP, 'system'); intents.chat(text); }

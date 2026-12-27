@@ -1,4 +1,4 @@
-import { DUNGEONS, groundOf } from '@frontier/shared';
+import { DUNGEONS, groundOf, meantFor } from '@frontier/shared';
 import { div, placeOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -24,7 +24,7 @@ export function createHallMap(ui: Ui, mount: HTMLElement): Part {
   ui.on('local:dungeon', () => { stale = true; });
   const draw = (): void => {
     const d = state.dungeon!, def = DUNGEONS[d.id], s = hallSheet(d.id);
-    win.setTitle(def.name);
+    win.setTitle(`${def.name}. ${meantFor(d.id)}`);
     k = Math.min(1.35, (ui.h - 150) / s.h, (ui.w - 80) / s.w);
     sheet.style.width = `${s.w * k}px`; sheet.style.height = `${s.h * k}px`; sheet.style.backgroundImage = s.image;
     svgAt.innerHTML = `<svg class="hallmap__veil" viewBox="0 0 ${s.w} ${s.h}">${def.rooms.filter((r) => !seen.has(r.id)).map((r) => `<path d="${s.outline(r.id)}"/>`).join('')}</svg>`;

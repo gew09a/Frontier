@@ -18,9 +18,12 @@ export function dungeonWorld(def: DungeonDef, open: ReadonlySet<string>): Collis
   return createCollisionWorld(g.bounds, [...g.colliders, ...def.gates.filter((d) => !open.has(d.id)).map((d) => gateColliderOf(def.id, d.id))], g.height, DUNGEON_CLIMB, DUNGEON_STOREY);
 }
 
+/** A little below walking pace. */
+const TURNS_MOST = 3.2;
+
 export const startsOpen = (def: DungeonDef): string[] => def.gates.filter((g) => g.open).map((g) => g.id);
 
-function* actsOf(list: readonly Act[]): Generator<Act> { for (const a of list) { yield a; if (a.t === 'oneOf') for (const b of a.acts) yield* actsOf(b); } }
+function* actsOf(list: readonly Act[]): Generator<Act> { for (const a of list) { yield a; if (a.t === 'oneOf') for (const b of a.acts) yield* actsOf(b); if (a.t === 'weigh' && a.even) yield* actsOf(a.even); } }
 function* everyAct(def: DungeonDef): Generator<Act> {
   for (const r of def.rules) yield* actsOf(r.do);
   for (const b of def.bosses) for (const p of b.phases) { if (p.enter) yield* actsOf(p.enter); for (const e of p.every ?? []) yield* actsOf(e.do); }
@@ -54,10 +57,15 @@ export function checkDungeon(def: DungeonDef): string[] {
     if (!Object.hasOwn(def.loot, b.loot)) say(`boss ${b.id}: unknown loot ${b.loot}`);
     if (b.phases[0]?.below !== 1) say(`boss ${b.id}: the first phase has to begin at 1`);
     for (const p of b.phases) for (const a of p.abilities ?? []) if (!Object.hasOwn(ENEMY_ABILITIES, a)) say(`boss ${b.id}: unknown ability ${a}`);
-    for (const m of b.crash?.at ?? []) if (!Object.hasOwn(def.marks, m)) say(`boss ${b.id}: unknown mark ${m}`);
+    for (const m of [...b.crash?.at ?? [], ...b.carries?.to ?? []]) if (!Object.hasOwn(def.marks, m)) say(`boss ${b.id}: unknown mark ${m}`);
+    if (b.twin) { if (!Object.hasOwn(ENEMIES, b.twin.enemy)) say(`boss ${b.id}: unknown enemy ${b.twin.enemy}`); else stands(`the other one of ${b.id}`, b.twin.x, b.twin.z, ENEMIES[b.twin.enemy].radius); }
+    if (b.carries) { const { abil, aura } = b.carries; if (!Object.hasOwn(AURAS, aura)) say(`boss ${b.id}: unknown aura ${aura}`); if (!Object.hasOwn(ENEMY_ABILITIES, abil)) say(`boss ${b.id}: unknown ability ${abil}`); else if (ENEMY_ABILITIES[abil]!.castMs < 2500 || !ENEMY_ABILITIES[abil]!.interruptible) say(`boss ${b.id} carries people off with ${abil}: whoever is alone has to be able to break it, and to have the time`); }
   }
   for (const [id, l] of Object.entries(def.loot)) { for (const u of l.named ?? []) if (!Object.hasOwn(UNIQUES, u)) say(`loot ${id}: unknown thing ${u}`); for (const [g] of l.goods ?? []) if (!Object.hasOwn(GOODS, g)) say(`loot ${id}: unknown good ${g}`); }
   for (const f of def.fixtures) { if (!g.inside(f.x, f.z)) say(`fixture ${f.id} is outside of the building`); if (f.loot && !Object.hasOwn(def.loot, f.loot)) say(`fixture ${f.id}: unknown loot ${f.loot}`); if (f.kind === 'chest' && !wonBy(f)) say(`chest ${f.id} belongs to no fight: it has to need or wait for one`); if (f.aura && !Object.hasOwn(AURAS, f.aura)) say(`fixture ${f.id}: unknown aura ${f.aura}`); }
+  // A floor nobody can walk against is no floor.
+  for (const t of def.turns ?? []) { if (!(t.from < t.to)) say(`turning floor ${t.id} has no width`); if (t.mps <= 0 || t.mps > TURNS_MOST) say(`turning floor ${t.id} runs at ${t.mps} m/s, and ${TURNS_MOST} is the most`); for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, r = (t.from + t.to) / 2; if (!g.inside(t.x + Math.sin(a) * r, t.z + Math.cos(a) * r)) { say(`turning floor ${t.id} runs through a wall`); break; } } }
+  for (const p of def.pans ?? []) { if (!g.inside(p.x, p.z)) say(`pan ${p.id} is outside of the building`); if (p.r === undefined && (p.hx === undefined || p.hz === undefined)) say(`pan ${p.id} has no size`); }
   for (const p of def.props) if (!p.soft && !g.inside(p.x, p.z)) say(`a ${p.kind} stands outside of the building (${p.x}, ${p.z})`);
 
   // ── Words that have to mean something ──
@@ -73,6 +81,9 @@ export function checkDungeon(def: DungeonDef): string[] {
     case 'aura': case 'unaura': if (!Object.hasOwn(AURAS, a.aura)) say(`unknown aura ${a.aura}`); break;
     case 'checkpoint': if (!points.has(a.id)) say(`unknown checkpoint ${a.id}`); break;
     case 'pack': if (!packs.has(a.id)) say(`unknown pack ${a.id}`); break;
+    case 'turn': if (!def.turns?.some((t) => t.id === a.floor)) say(`unknown turning floor ${a.floor}`); break;
+    case 'load': if (!def.pans?.some((p) => p.id === a.pan)) say(`unknown pan ${a.pan}`); break;
+    case 'weigh': for (const p of a.pans) if (!def.pans?.some((q) => q.id === p)) say(`unknown pan ${p}`); for (const x of [a.abil, a.lands]) if (!Object.hasOwn(ENEMY_ABILITIES, x)) say(`unknown ability ${x}`); if (Object.hasOwn(ENEMY_ABILITIES, a.lands) && !ENEMY_ABILITIES[a.lands]!.telegraph) say(`${a.lands} lands on a pan and nobody is warned`); break;
     default:
   }
   const events = new Set([...def.bosses.flatMap((b) => ['start', 'reset', 'down'].map((k) => `boss:${b.id}:${k}`)), ...def.fixtures.map((f) => `use:${f.id}`), ...def.packs.map((p) => `pack:${p.id}:down`), ...def.rooms.map((r) => `enter:${r.id}`), ...def.pools.flatMap((p) => Object.keys(p.levels).map((l) => `pool:${p.id}:${l}`))]);
