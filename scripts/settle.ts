@@ -66,8 +66,8 @@ async function turns(): Promise<boolean> {
     await bake();
     // All of them, here and with the finds: the ground changes a little way beyond the border as well. What stands well stays.
     const holds = await step('holds of the Host', 'settle/holds.ts', []); await bake();
-    // A find that is gone does not come back in the next round, and is not asked for again: so these are kept.
-    said(await step('finds', 'finds/lay.ts', ['--keep', ...which, ...(all ? [] : ['--look', BOOKS.map((b) => b.id).filter((id) => !which.includes(id)).join()])], tells)); await bake();
+    // A find that is gone does not come back in the next round, and is not asked for again: so these are kept. New ones only in the first two rounds: each moves the plan a little, and the next round would find room for one more.
+    said(await step('finds', 'finds/lay.ts', ['--keep', ...(round > 2 ? ['--no-more'] : []), ...which, ...(all ? [] : ['--look', BOOKS.map((b) => b.id).filter((id) => !which.includes(id)).join()])], tells)); await bake();
     const veins = which.filter((r) => r in NODE_SPOTS); if (veins.length) await step('veins', 'crafts/lay.ts', veins);
     left.length = 0; left.push(...holds.split('\n').filter((l) => l.startsWith('LEFT')).map((l) => l.slice(5)));
     if (written() === was) return true;
