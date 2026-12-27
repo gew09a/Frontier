@@ -19,9 +19,17 @@ export function spawnPoint(zone: Zone, n: number): { x: number; z: number; yaw: 
   return fanOut(zone, x, z, yaw, n);
 }
 
+/** Somebody of the same party, up and about, true place. */
+export interface Friend { x: number; z: number; level: number }
+/** So near to where one wakes up a friend has to be, to be of any help. */
+const FRIEND_M = 300;
+
 /** Where the dead come back. The land may have been worked over since somebody chose the place for his town or his fire: then beside it, where one gets away. */
-export function respawnPoint(zone: Zone, x: number, z: number, n: number, ways: readonly string[] = [], home: string | null = null, level = Infinity): { x: number; z: number; yaw: number } {
-  const at = wakingPlace(zone, x, z, n, ways, home, level), sure = sureGround(zone, at.x, at.z);
+export function respawnPoint(zone: Zone, x: number, z: number, n: number, ways: readonly string[] = [], home: string | null = null, level = Infinity, friends: readonly Friend[] = []): { x: number; z: number; yaw: number } {
+  let at = wakingPlace(zone, x, z, n, ways, home, level);
+  // With somebody at hand who can stand up to that country one stays together, however small one is.
+  if (zone.realm && friends.length > 0) { const near = wakingPlace(zone, x, z, n, ways, home, Infinity), r = regionAt(near.x, near.z); if (friends.some((f) => isFor(r, f.level) && Math.hypot(f.x - near.x, f.z - near.z) <= FRIEND_M)) at = near; }
+  const sure = sureGround(zone, at.x, at.z);
   return sure ? { ...at, ...sure } : spawnPoint(zone, n);
 }
 

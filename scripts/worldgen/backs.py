@@ -49,11 +49,11 @@ def points(w, cells, most):
     return w.xs[0, c[pick]].astype(float), w.zs[r[pick], 0].astype(float)
 
 
-def comb(w, h, still, x0, z0, x1, z1, k):
-    """One combe, dug into `h`."""
+def comb(w, h, still, x0, z0, x1, z1, k, bow=0.0):
+    """One combe, dug into `h`. `bow`: how far it swings out to one side, against its length."""
     long = np.hypot(x1 - x0, z1 - z0)
     over = 14 / long
-    x, z = B.way([(x0 - (x1 - x0) * over, z0 - (z1 - z0) * over), (x0 + (x1 - x0) * 0.5, z0 + (z1 - z0) * 0.5), (x1 + (x1 - x0) * over, z1 + (z1 - z0) * over)], 91 + k, wild=7)
+    x, z = B.way([(x0 - (x1 - x0) * over, z0 - (z1 - z0) * over), (x0 + (x1 - x0) * 0.5 + bow * (z1 - z0) * (-1) ** k, z0 + (z1 - z0) * 0.5 - bow * (x1 - x0) * (-1) ** k), (x1 + (x1 - x0) * over, z1 + (z1 - z0) * over)], 91 + k, wild=7)
     s = H.along(x, z)
     lv = np.interp(s, [0, 14, s[-1] - 14, s[-1]], [float(w.at(h, [a], [b])[0]) for a, b in ((x[0], z[0]), (x0, z0), (x1, z1), (x[-1], z[-1]))])
     half = 7.5 + 3.5 * np.sin(np.linspace(0.4, 2.6, len(s))) + 2.5 * np.sin(s / 23 + k)
@@ -73,7 +73,7 @@ def on_foot(w, easy, p):
     return np.where(lab == 1, dist * CELL, 1e6)
 
 
-def between(w, h, still, pairs, say):
+def between(w, h, still, pairs, say, bow=0.0):
     """A combe where two places lie side by side and yet far apart on foot: there where it shortens the way most for the least digging."""
     for k, (a, b) in enumerate(pairs):
         if w.at(w.w, [a[0], b[0]], [a[1], b[1]]).min() < 0.9:
@@ -86,12 +86,12 @@ def between(w, h, still, pairs, say):
         if not found or found[0][2] > 60 or found[0][1] > 0.75 * now:
             say('  no combe between', a, b)
             continue
-        comb(w, h, still, *found[0][3:], 40 + k)
+        comb(w, h, still, *found[0][3:], 40 + k, bow)
         say(f'  a combe between {a} and {b}: {min(now, 9999):.0f} m on foot become {found[0][1]:.0f}')
     return h
 
 
-def ways_up(w, h, still, mine, say):
+def ways_up(w, h, still, mine, say, bow=0.0):
     """Returns the ground with the combes in it. `mine`: where the country lies. It comes last: what falls and slumps before could close them."""
     made = 0
     for _round in range(3):
@@ -116,7 +116,7 @@ def ways_up(w, h, still, mine, say):
                     continue
                 taken.append(ends)
             for ends in taken:
-                comb(w, h, still, *ends, made)
+                comb(w, h, still, *ends, made, bow)
                 made += 1
     say(made, 'ways up on the backs')
     return h
