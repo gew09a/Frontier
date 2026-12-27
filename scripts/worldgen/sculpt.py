@@ -861,7 +861,7 @@ def fenced(done, got, on, say):
     rivers = B.level_out(B.below_roads(got['water']['rivers'], new['roads'], here), new['h'], mine, say, True)
 
     # Now that the water stands where it stays: every ford shallow, and none on the lip of a fall.
-    ground, new['roads'] = W.mend(new['h'], new['roads'], rivers, say, here)
+    ground, new['roads'] = W.mend(new['h'], new['roads'], rivers, say, here, on[0])
     new['h'] = np.where(five > 0, ground, p['h']).astype(np.float32)
 
     def outside(lines):
