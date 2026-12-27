@@ -10,9 +10,11 @@ import { holdOn } from '../war/defs.ts';
 import { townOf } from './builtTown.ts';
 import type { Spot } from './ground.ts';
 import type { HubPlan } from './hubs.ts';
+import { SHAPED } from './pins.ts';
 import type { Clearing, Heart, Place, Planted, RealmSpawn } from './plan.ts';
 import { TOO_DEEP, boardsAt, bridged, type Span } from './spans.ts';
 import { evenly } from './ways.ts';
+import { WALL } from '../world.ts';
 
 /**
  * Every place can be seen from the road, by the track that leaves it. filling.ts treads tracks from ground to ground within a
@@ -78,6 +80,19 @@ function fieldOf(o: { region: RegionId; about: readonly Spot[]; /** Metres it lo
   return { of, at, what, cost, search, pathTo, again: (i) => { price[i] = 0; }, shut: (i) => { price[i] = Infinity; }, roads: () => Array.from({ length: n }, (_, i) => i).filter((i) => what[i] === ROAD && regionAt(at(i).x, at(i).z) === region) };
 }
 
+/** Where the rule for walls holds, a lip of rock as high as a man's knee is one: a track goes round it, a step or five aside. */
+function roundLips(region: RegionId, lane: Spot[]): Spot[] {
+  if (!SHAPED.includes(region)) return lane;
+  const wall = (x: number, z: number): boolean => hypot(contHeight(x + 0.5, z) - contHeight(x - 0.5, z), contHeight(x, z + 0.5) - contHeight(x, z - 0.5)) > WALL * 0.92 && contRoadDistance(x, z) > 0 && !waterAt(x, z);
+  const free = (a: Spot, b: Spot): boolean => { const n = Math.ceil(hypot(b.x - a.x, b.z - a.z) * 2); for (let i = 1; i <= n; i++) if (wall(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n)) return false; return true; };
+  const out = [...lane];
+  for (let turn = 0; turn < 3; turn++) for (let i = 1; i < out.length - 1; i++) {
+    const a = out[i - 1]!, p = out[i]!, b = out[i + 1]!, bad = (q: Spot): number => (free(a, q) ? 0 : 1) + (free(q, b) ? 0 : 1); let least = bad(p); if (!least) continue;
+    const l = hypot(b.x - a.x, b.z - a.z) || 1, nx = (b.z - a.z) / l, nz = -(b.x - a.x) / l;
+    for (const d of [1, -1, 2, -2, 3, -3, 4, -4, 5, -5]) { const q = { x: Math.round((p.x + nx * d) * 10) / 10, z: Math.round((p.z + nz * d) * 10) / 10 }, n = bad(q); if (n < least) { least = n; out[i] = q; if (!n) break; } }
+  }
+  return out;
+}
 /** Whether anybody can walk it from one end to the other and back without a jump: nowhere does the ground rise faster than feet go up. */
 function walksWell(lane: readonly Spot[], spans: readonly Span[]): boolean {
   let was: number | null = null; for (const q of evenly(lane, 0.5)) { const h = Math.max(contHeight(q.x, q.z), boardsAt(spans, q.x, q.z)); if (was !== null && Math.abs(h - was) > CONTINENT_CLIMB * 0.5) return false; was = h; } return true;
@@ -96,7 +111,7 @@ export function waysHome(region: RegionId, homes: readonly { name: string; gates
   const wayOf = (f: Field, { name, gates }: { name: string; gates: readonly Spot[] }, there: (i: number) => boolean): WayHome[] => {
     const best = gates.map((g) => ({ g, i: f.of(g.x, g.z) })).filter((q) => q.i >= 0 && f.cost[q.i]! < Infinity).sort((a, b) => f.cost[a.i]! - f.cost[b.i]!)[0]; if (!best) return [];
     const path = f.pathTo(best.i); let from = 0; for (let i = 0; i < path.length; i++) if (there(path[i]!)) from = i;
-    const way = bridged(evenly(smooth([...path.slice(from).map(f.at).slice(0, -1), best.g].reverse()), 4).map((p) => ({ x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10 }))); return way ? [{ name, lane: way.lane, spans: way.spans, steep: !walksWell(way.lane, way.spans) }] : [];
+    const way = bridged(roundLips(region, evenly(smooth([...path.slice(from).map(f.at).slice(0, -1), best.g].reverse()), 4).map((p) => ({ x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10 })))); return way ? [{ name, lane: way.lane, spans: way.spans, steep: !walksWell(way.lane, way.spans) }] : [];
   };
   const out: WayHome[] = [], left = (): typeof homes => homes.filter((h) => !out.some((w) => w.name === h.name));
   for (const climb of EASY) { if (!left().length) return out; const f = field(climb); f.search(f.roads()); out.push(...left().flatMap((h) => wayOf(f, h, (i) => f.what[i] === ROAD))); }
@@ -166,7 +181,7 @@ export function joinPlaces(o: Joining): Spot[][] {
   }
   function tread(way: Spot[], fromRoad: boolean, id: string): boolean {
     way = smooth(way);
-    const laid = bridged(evenly(way, 4), o.spans); if (!laid) return false;
+    const laid = bridged(roundLips(region, evenly(way, 4)), o.spans); if (!laid) return false;
     const rng = mulberry32(hashString(`${id} approach ${Math.round(way[0]!.x)} ${Math.round(way[0]!.z)}`)), fifth = (v: number): number => Math.round(v * 5) / 5, { lane } = laid;
     o.spans.push(...laid.spans); o.ways.push(lane); trodden.push(lane);
     // Closer than they are wide, or it is a string of beads and no track.

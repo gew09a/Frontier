@@ -57,7 +57,8 @@ export function canStand(land: GrowthLand, kind: ScatterKind, x: number, z: numb
   const d = growthDef(kind), w = land.water(x, z), depth = w ? w.depth : 0;
   // What stands in water alone (stacks, coral) asks for a depth above zero, and dry land has none.
   if (w?.kind === 'lava' || depth < (d.wet?.[0] ?? 0) || depth > (d.wet ? d.wet[1] * s : 0.05)) return false;
-  return land.road(x, z) > d.r * s + 1.2 && slopeAt(land, x, z) <= d.slope;
+  // Nothing takes hold on a ledge in the middle of a wall either.
+  return land.road(x, z) > d.r * s + 1.2 && slopeAt(land, x, z) <= d.slope && hypot(land.height(x + 5, z) - land.height(x - 5, z), land.height(x, z + 5) - land.height(x, z - 5)) <= 12;
 }
 
 // ── Where trees gather ───────────────────────────────────────────────────────────

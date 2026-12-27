@@ -80,7 +80,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['tor*3', 'stone_row', 'bone_field'],
   },
   cold_shoulder: {
-    name: 'The Cold Shoulder', blurb: 'The side of her that faces the sea. Drakes sit there in a row and look at people\'s chimneys.', levels: [43, 44], at: by('cinderlands_landmark_1'), r: 190, every: 43,
+    name: 'The Cold Shoulder', blurb: 'The side of her that faces the sea. Drakes sit there in a row and look at people\'s chimneys.', levels: [43, 44], at: by('cinderlands_landmark_1', 'n', 1110), r: 190, every: 43,
     packs: [{ who: ['shivering_drakeling', 'shivering_drakeling'], share: 3 }, { who: ['shivering_drakeling'], share: 2 }, { who: ['gutter_drake'], share: 2, levels: [44, 44] }],
     grounds: ['tor*3', 'bone_field*2', 'beacon', 'cairns'],
   },

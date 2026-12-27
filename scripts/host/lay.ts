@@ -1,6 +1,7 @@
-import { FOOTPRINTS, REGIONS, HOLDS_OR_NONE, contHeight, contRoads, contSites, contRoadDistance, holdLayout, regionAt, structureColliders, waterAt, walkable, ENEMIES, biomeAt, type HoldPlace, type RegionId } from './shared.ts';
+import { FOOTPRINTS, REGIONS, HOLDS_OR_NONE, contHeight, contRoads, contSites, contRoadDistance, holdLayout, regionAt, waterAt, ENEMIES, biomeAt, type HoldPlace, type RegionId } from './shared.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { createPicture, type Rgb } from '../realm/picture.ts';
+import { troubles } from './troubles.ts';
 
 /**
  * Lays holds out on the real ground, says what is wrong with them and draws them from above.
@@ -21,20 +22,8 @@ function places(kind: HoldPlace['kind']): HoldPlace[] {
 let bad = 0, ms = 0; const drawn: { def: HoldPlace; lay: ReturnType<typeof holdLayout>; reached: boolean }[] = [];
 for (const kind of kinds) for (const def of places(kind)) {
   const t = performance.now(), lay = holdLayout(def, owner as 'host', Number(strength)); ms = Math.max(ms, performance.now() - t);
-  const say = (m: string): void => { bad++; console.log(`${def.kind} ${def.id} (${def.region} ${def.x.toFixed(0)},${def.z.toFixed(0)}): ${m}`); }, solid = structureColliders(lay.structures), H = def.kind === 'kiln' ? 340 : Math.ceil(def.r * 1.7 + 26), n = H * 2 + 1;
-  const free = (x: number, z: number, r = 0.45): boolean => solid.every((c) => { const dx = x - c.x, dz = z - c.z; if (c.k === 'circle') return dx * dx + dz * dz > (c.r + r) ** 2; const co = Math.cos(c.yaw), si = Math.sin(c.yaw); return Math.abs(dx * co - dz * si) > c.hx + r || Math.abs(dx * si + dz * co) > c.hz + r; });
-  // From the door to the captain, on foot, a metre at a time.
-  const ok = new Uint8Array(n * n), seen = new Uint8Array(n * n), hs = new Float32Array(n * n);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = def.x + i - H, z = def.z + j - H; hs[j * n + i] = contHeight(x, z); const w = waterAt(x, z); ok[j * n + i] = walkable(x, z) && !(w?.kind === 'lava' && w.depth > 0.15) && free(x, z) ? 1 : 0; }
-  const cell = (x: number, z: number): number => { let best = -1, d = 9; for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const a = Math.round(x - def.x + H) + i, b = Math.round(z - def.z + H) + j; if (a < 0 || b < 0 || a >= n || b >= n || !ok[b * n + a]) continue; if (i * i + j * j < d) { d = i * i + j * j; best = b * n + a; } } return best; };
-  { const f = lay.things.find((t) => t.kind === 'fire'); if (f) for (const g of lay.gates) if (Math.hypot(g.x - f.x, g.z - f.z) < 4.5) say('the fire stands in a gateway'); }
-  const queue = [cell(lay.door.x, lay.door.z)]; if (queue[0]! < 0) say('nobody can stand at the door'); else seen[queue[0]!] = 1;
-  while (queue.length) { const q = queue.pop()!; if (q < 0) continue; for (const d of [1, -1, n, -n]) { const o = q + d; if (o < 0 || o >= n * n || seen[o] || !ok[o] || Math.abs(hs[o]! - hs[q]!) > 1.1) continue; seen[o] = 1; queue.push(o); } }
-  const can = (x: number, z: number): boolean => { const c = cell(x, z); return c >= 0 && seen[c] === 1; };
-  let reached = true; for (const s of lay.spawns) if (!can(s.x, s.z)) { if (s.role === 'captain') reached = false; say(`cannot get to ${s.key} ${ENEMIES[s.enemy].name}`); } for (const t of lay.things) if (!can(t.x + Math.sin(t.yaw) * 1.8, t.z + Math.cos(t.yaw) * 1.8) && !can(t.x - Math.sin(t.yaw) * 1.8, t.z - Math.cos(t.yaw) * 1.8) && !can(t.x + 1.8, t.z) && !can(t.x - 1.8, t.z)) say(`cannot get to ${t.key}`);
-  if (owner === 'host') { if (!lay.spawns.some((s) => s.role === 'captain')) say('no captain'); if (!lay.things.some((t) => t.kind === 'fire')) say('no fire'); const want2 = { watch: [3, 7], camp: [6, 13], toll: [4, 9], works: [6, 15], fort: [14, 26], stronghold: [28, 64], kiln: [60, 200] }[def.kind]; if (lay.spawns.length < want2[0]! || lay.spawns.length > want2[1]!) say(`${lay.spawns.length} soldiers`); }
-  const wet = lay.structures.filter((q) => (waterAt(q.x, q.z)?.depth ?? 0) > 1.5).length; if (wet) say(`${wet} pieces in deep water`);
-  drawn.push({ def, lay, reached });
+  const t2 = troubles(def, lay, owner); for (const m of t2.say) { bad++; console.log(`${def.kind} ${def.id} (${def.region} ${def.x.toFixed(0)},${def.z.toFixed(0)}): ${m}`); }
+  drawn.push({ def, lay, reached: t2.reached });
 }
 console.log(`${drawn.length} holds, ${bad} faults, slowest layout ${ms.toFixed(0)} ms, ${drawn.map((d) => d.lay.spawns.length).join(' ')} soldiers, ${Math.max(...drawn.map((d) => d.lay.structures.length))} pieces at most`);
 if (file) {

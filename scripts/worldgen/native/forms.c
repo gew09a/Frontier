@@ -35,3 +35,21 @@ void dunes(int32_t *sand, int nx, int nz, int rounds, int hop, double hold_sand,
     { int cx = X, cz = z; for (int g = 0; g < 12; g++) { int most = 0, mx = 0, mz = 0; for (int d = 0; d < 8; d += 2) { int e = AT(cx, cz) - AT(cx + DX8[d], cz + DZ8[d]); if (e > most) { most = e; mx = DX8[d]; mz = DZ8[d]; } } if (most <= steepest) break; AT(cx, cz)--; cx += mx; cz += mz; AT(cx, cz)++; } }
   }
 }
+
+/* The highest surface under `h` that rises nowhere more than `grade` metres a metre: swept from corner to corner until nothing moves. */
+void gentle(float *h, int nx, int nz, float cell, const float *grade, int most) {
+  const float s = cell, d = cell * 1.41421356f;
+  for (int r = 0; r < most; r++) {
+    float moved = 0;
+    #define TRY(j, len) { float v = h[j] + grade[i] * (len); if (v < h[i]) { if (h[i] - v > moved) moved = h[i] - v; h[i] = v; } }
+    for (int z = 0; z < nz; z++) {
+      for (int x = 0; x < nx; x++) { int64_t i = (int64_t)z * nx + x; if (x) TRY(i - 1, s) if (z) { TRY(i - nx, s) if (x) TRY(i - nx - 1, d) if (x < nx - 1) TRY(i - nx + 1, d) } }
+      for (int x = nx - 2; x >= 0; x--) { int64_t i = (int64_t)z * nx + x; TRY(i + 1, s) }
+    }
+    for (int z = nz - 1; z >= 0; z--) {
+      for (int x = nx - 1; x >= 0; x--) { int64_t i = (int64_t)z * nx + x; if (x < nx - 1) TRY(i + 1, s) if (z < nz - 1) { TRY(i + nx, s) if (x) TRY(i + nx - 1, d) if (x < nx - 1) TRY(i + nx + 1, d) } }
+      for (int x = 1; x < nx; x++) { int64_t i = (int64_t)z * nx + x; TRY(i - 1, s) }
+    }
+    if (moved < 0.005f) break;
+  }
+}
