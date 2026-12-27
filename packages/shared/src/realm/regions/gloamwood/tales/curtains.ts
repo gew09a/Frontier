@@ -16,7 +16,7 @@ export const CURTAINS: Readonly<Record<string, TaleDraft>> = {
     text: 'Mr Fairlight has sent for you. He will take you to the window, and show you the view. He has had that wallpapered.\n\nHe made the first forty lamps himself. Somebody has to tell him that it is over.',
     calls: 'He\'ll ask you to dance. I should decline.',
     wait: 'If he offers you the chair by the fire, there isn\'t one.',
-    done: 'He asked whether the boat was in? Then he\'d known where she took them. He sat at that window every night, with his back to the room.\n\nOne is quite all right. I believe I\'ll just go and see to the grate.',
+    done: 'He asked whether the boat was in? Then he\'d known where the mistress took the first lamps. He sat at that window every night, with his back to the room.\n\nOne is quite all right. I believe I\'ll just go and see to the grate.',
     goals: [kill('mr_fairlight', 1, 'Mr Fairlight no longer at home', 'curtains')], pay: { gear: ['weapon', 'offhand', 'ring'], rarity: 'rare' },
   },
   unopened: {

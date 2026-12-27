@@ -8,7 +8,7 @@ export const LENT: Readonly<Record<string, TaleDraft>> = {
     text: 'Going in? Then you\'ll want a lamp. Sign here. This is Ellis. He\'s a good steady one.\n\nTake him up the slope, to the end of the benches and back. Keep him upright. I\'ve had people swing them.',
     calls: 'Arm out, elbow in! You\'re carrying him, he isn\'t carrying you!',
     wait: 'Arm out, elbow in. It\'s you carrying him, it isn\'t him carrying you.',
-    done: 'He likes you. He does a sort of a hiccup now and again, three little ones and then he\'s off. Take no notice.\n\nIt\'s four gold if you lose him. The last person who had him was very careful as well.',
+    done: 'He likes you. He does a sort of a hiccup now and again, three little ones and then he\'s steady. Take no notice.\n\nIt\'s four gold if you lose him. The last person who had him was very careful as well.',
     goals: [{ t: 'explore', area: 'noon_slope', at: by('noon_slope', { want: 'flat' }), r: 40, label: 'Ellis carried up the slope' }],
   },
   noon: {
@@ -45,7 +45,7 @@ export const LENT: Readonly<Record<string, TaleDraft>> = {
   },
   round: {
     level: 36, name: 'Forty Posts and a Ladder', giver: 'bet', after: ['to_candlecross'],
-    text: 'I walk the Round, forty posts on the south road. I\'ve worn out two husbands and a ladder at it.\n\nThey\'re out. Pinched, with a wet finger! That\'s the tin-heads. Get me six going, and see those off.',
+    text: 'I walk the Round, forty posts on the south road. I\'ve worn out two husbands and a ladder at it.\n\nThe lamps are out. Pinched, with a wet finger! That\'s the tin-heads. Get me six going, and see those off.',
     calls: 'Hold him up to the wick! They come back slowly, like people do!',
     wait: 'Hold him up to the wick and give it a moment. They come back slowly, like people do.',
     done: 'I can see them from here. Dob! Come and look. He\'s looking.\n\nI went up there on my wedding night, with a can. He said, "Is it going to be like this?" and I said yes. He held the ladder.',
@@ -53,7 +53,7 @@ export const LENT: Readonly<Record<string, TaleDraft>> = {
   },
   swallow: {
     level: 36, name: 'Nineteen, All Lit', giver: 'bet', after: ['round'], hard: true, weight: 1.7,
-    text: 'Dob\'s drawn it. It goes along on its knuckles, out on the Round. And those, behind the ribs, that\'s lamps. It\'s swallowed nineteen, and they don\'t go out.\n\nGet them back if you can. They were all signed for.',
+    text: 'There\'s a beast on the Round, Dob\'s drawn it. It goes on its knuckles. And those, behind the ribs, that\'s lamps. It\'s swallowed nineteen, and they don\'t go out.\n\nGet them back if you can. They were all signed for.',
     calls: 'It throws things! Last time that was the other ladder!',
     wait: 'You\'ll see one shining when it opens its mouth. That\'ll be Hob. He was always the bright one.',
     done: 'Nineteen, and all of them still going. Look at him, he\'s wiping them with his sleeve, and he says good evening to every one.\n\nI said, Dob, they\'re lamps. And he looked at me as if I\'d said it about the ladder.',

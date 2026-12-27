@@ -9,7 +9,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
     calls: 'It\'s free, that verse! That\'s how good it is!',
     wait: 'The tower first, they\'re loud. Then up to Stanmoor, and don\'t let him sit on it.',
     done: 'The Keeper of the GATE? I\'ve broken nine gates! Nobody\'s ever sent me a hat for it!\n\nIt\'s not for me? Hm! It\'s a good box. Somebody\'s stood by one gate for twenty-six years, and there\'s no verse? NOBODY\'S done a VERSE?',
-    cheers: 'Tell them they can have one of mine! Not twelve!',
+    cheers: 'Tell them they can have one of my verses! Not twelve!',
     goals: [kill(['chorus_man', 'prompter'], 8, 'The chorus, quietened', 'tollgate_tower'), see('Tell Morrit Varrick it isn\'t his')], pay: { gear: ['shoulders', 'hands'] },
   },
   hatbox_stones: {
@@ -24,7 +24,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   hatbox_pass: {
     level: 25, name: 'The Only Way Over', giver: 'ulla', ender: 'dag', after: ['hatbox_stones'], hard: true, weight: 1.4,
     text: 'East is over the Proud Pass, and there are giants on it who take things personally. One of them sat on our last parcel.\n\nTake somebody with you, and don\'t look up at them. Well, you\'ll have to. Don\'t look impressed.',
-    calls: 'Hold on to the lid! It\'s windy up there, if you ask a Varrick!',
+    calls: 'Hold on to the lid! It\'s windier up there than a Varrick!',
     wait: 'The Proud Pass. Dag Skarn at Craghollow has been over it, once, and come back. He\'ll tell you what\'s on the other side.',
     done: 'You\'ve cleared the pass? With that under your arm?\n\nI went over once. It\'s yellow. It\'s all the way flat and it\'s yellow, and I stood there, and I\'d nothing to take to anybody, so I came home. You\'ve got something.',
     cheers: 'It\'s only grass! I found that out after!',

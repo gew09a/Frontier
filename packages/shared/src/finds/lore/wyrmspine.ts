@@ -37,7 +37,7 @@ export const WYRMSPINE_FINDS = lore({
     herb: [{ id: 'scalewort', name: 'Scalewort', desc: 'It grows where one of them has lain. It lies down when you come near.', worth: 170 }, { id: 'bitterthorn', name: 'Rib Thorn', desc: 'You pick it with tongs, or once.', worth: 166 }],
     ore: [{ id: 'bonechalk', name: 'Dragon Chalk', desc: 'Everything that you write with it sounds a little angry.', worth: 196 }, { id: 'emberstone', name: 'Gizzard Stone', desc: 'They swallow them for the digestion. It has been through a good deal.', worth: 214 }],
     fishing: [{ id: 'saltgudgeon', name: 'Badland Gudgeon', desc: 'The brook has water in it for one week. This is what waits in the mud for that.', worth: 84, eat: 0.85 }],
-    bees: { id: 'ribhoney', name: 'Skull Honey', desc: 'They live in the eye. They look out of it at you.', worth: 134, eat: 0.85 },
+    bees: { id: 'ribhoney', name: 'Skull Honey', desc: 'The bees live in an eye socket. They look out of it at you.', worth: 134, eat: 0.85 },
     fruit: [{ id: 'dragonfig', name: 'Badland Figs', desc: 'Red, prickly, and worth it.', worth: 66, eat: 0.75 }],
   },
   beasts: {
@@ -87,7 +87,7 @@ export const WYRMSPINE_FINDS = lore({
     deserter: [text('Chain Bearer', {
       text: '"There were sixty of us to the chain," he says. "The sergeant said, on three. We put it on her. She was asleep. And then she woke up, and she looked at it, and at us, and do you know, she was so disappointed." He is wearing one link of it as a belt. "I was the one who had the key," he says.',
       who: { name: 'Private Orrick', title: 'He Had the Key', look: 'folk_corporal' },
-      choices: [may('Buy something that will not melt', '"Tested," he says. "That was in there with the captain. It is the captain that is missing."', [gear('uncommon')], { costs: { coins: 0.75 } }), may('Ask where she is now', '"She is where she likes," he says, and one can see how glad he is about it. He tells you where everything else is, so that you can walk round it.', [reveal(6, 1500), coins(0.3)])],
+      choices: [may('Buy something that will not melt', '"Tested," he says. "That was in the fire with the captain. It is the captain that is missing."', [gear('uncommon')], { costs: { coins: 0.75 } }), may('Ask where she is now', '"She is where she likes," he says, and one can see how glad he is about it. He tells you where everything else is, so that you can walk round it.', [reveal(6, 1500), coins(0.3)])],
     })],
     quarrel: [text('Who Killed It', {
       text: 'It is a very large skull. The one has his foot on it. The other has his foot on it too, farther up. "Mine," says the one. "It had been dead for four thousand years," says a third. That is their guide. Nobody listens to her. A goat lives in the skull, and it has looked out twice.',

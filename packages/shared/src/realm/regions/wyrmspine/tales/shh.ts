@@ -14,14 +14,14 @@ export const SHH: Readonly<Record<string, TaleDraft>> = {
     level: 47, name: 'Seven Goats', giver: 'nora', after: ['boots_off'],
     text: 'Goats. From over the hill. They got loose. They\'ve got bells on.\n\nHe turns over once in ten years. He\'s turned over twice since harvest.\n\nHere\'s wool. You don\'t take the bell off, they shout. You get your hand round the tongue of it, so, and you stuff it. Seven goats. If one looks at you, look at something else. They can\'t bear being understood.',
     wait: 'Wool. In the bell. Not in the goat.',
-    done: 'Listen.\n\nHear that? No. Isn\'t it lovely.\n\nMy mother said there\'s four kinds. There\'s nobody in. There\'s somebody asleep. There\'s somebody awake, and not saying. And there\'s snow.\n\nIt\'s been the second kind here, all my life. I\'d know it anywhere.\n\nOnly it isn\'t, tonight. Is it? I keep thinking that it\'s the third.',
+    done: 'Listen.\n\nHear that? No. Isn\'t it lovely.\n\nMy mother said there\'s four kinds of quiet. There\'s nobody in. There\'s somebody asleep. There\'s somebody awake, and not saying. And there\'s snow.\n\nIt\'s been the second kind here, all my life. I\'d know it anywhere.\n\nOnly it isn\'t, tonight. Is it? I keep thinking that it\'s the third.',
     goals: [use('goat_bell', 7, 'Bells stuffed', 'counterpane')], pay: { gear: ['feet', 'waist'] },
   },
   loose_scales: {
     level: 47, name: 'What He Doesn\'t Need', giver: 'ebb', after: ['boots_off'],
     text: 'Give us your hands. No. Cold. Sit on them a bit.\n\nIt\'s on the Counterpane, that\'s his side. The dull ones, with the edge up, they\'re ready. Nail under. Breathe out. Ease. If you pull, he\'ll know it. My dad pulled one, in a hurry, and we found his hat.\n\nSix. We don\'t take more than six. And every time you say thanks, with your mouth shut, like that. Hm. I don\'t know why. He\'s asleep. It\'s only manners.',
     wait: 'Out breath. Always on the out breath. His, not yours.',
-    done: 'That\'s a lovely one. Hold it up. You can see all our house in that.\n\nDid he do anything? When you did the hm?\n\nOnly he does with me. There\'s a place by the shoulder, and it lifts. Only so much. So it\'s easier to get at. I\'ve not told Nora.\n\nI\'m up there every day. I\'ve got five, and it\'s no good telling the wife, she was there. So I tell him. Who\'s got a tooth. Who\'s in love with a goat. It\'s just something to do while your hands are busy.',
+    done: 'That\'s a lovely one. Hold it up. You can see all our house in that.\n\nDid he do anything? When you did the hm?\n\nOnly he does with me. There\'s a place by the shoulder, and it lifts. Only so much. So it\'s easier to get at. I\'ve not told Nora.\n\nI\'m up there every day. We\'ve got five children, and it\'s no good telling the wife their news, she was there. So I tell him. Who\'s got a tooth. Who\'s in love with a goat. It\'s just something to do while your hands are busy.',
     goals: [use('loose_scale', 6, 'Scales eased off', 'counterpane')], pay: { gear: ['hands', 'chest'] },
   },
   drills: {
@@ -33,7 +33,7 @@ export const SHH: Readonly<Record<string, TaleDraft>> = {
   },
   night_foreman: {
     level: 48, name: 'All in One Go', giver: 'ebb', after: ['drills'], hard: true, weight: 1.6,
-    text: 'They\'ve got a foreman. Candle on his hat. He can\'t hear a thing, he\'s been blown up too often. So he doesn\'t know how loud he is. He laughs.\n\nHe\'s got kegs. He\'s going to do it all in one go, on the big hill, by the shoulder. That\'s where I sit.\n\nHe slings them about, and he can\'t tell where they\'ve come down, so keep walking. And if there\'s any way that you could do it over on the far side. And if you could get it to be more of a thud.',
+    text: 'They\'ve got a foreman. Candle on his hat. He can\'t hear a thing, he\'s been blown up too often. So he doesn\'t know how loud he is. He laughs.\n\nHe\'s got kegs. He\'s going to do it all in one go, on the big hill, by the shoulder. That\'s where I sit.\n\nHe slings them about, and he can\'t tell where they\'ve come down, so keep walking. And if there\'s any way you could have it out with him on the far side. And if you could get it to be more of a thud.',
     wait: 'I\'ve told him that you\'re coming. Not the foreman. Him.',
     done: 'Four bangs. We were all of us out in the street, and nobody\'d got anything on their feet. We just stood there and looked at the ground.\n\nAnd it went up. The whole street, houses and all, about so much. My youngest said, "Whee."\n\nAnd then it came down again, ever so slowly, and set us all back. And somebody went, "Hm." Underneath.\n\nThat\'s thanks. That\'s how we do it. That\'s how I do it.',
     goals: [kill('night_foreman', 1, 'The Night Foreman sent home', 'counterpane')], pay: { gear: ['shoulders', 'weapon', 'wrists'], rarity: 'rare' },

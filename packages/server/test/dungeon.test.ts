@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { DUNGEONS, ENEMY_ABILITIES, SANDBOX, dungeonScale, enemyStats, groundOf, navField, trapPhase, wayLength, buildNav, type ClassId, type ServerMsg } from '@frontier/shared';
+import { DUNGEONS, ENEMY_ABILITIES, NOBODY_HOLDS, NOBODY_MENDS, SANDBOX, dungeonScale, enemyStats, groundOf, navField, trapPhase, wayLength, buildNav, type ClassId, type ServerMsg } from '@frontier/shared';
 import { damage } from '../src/sim/combat/damage.ts';
 import { applyAura } from '../src/sim/combat/auras.ts';
 import { die, respawn } from '../src/sim/combat/death.ts';
@@ -56,7 +56,8 @@ describe('strength follows the number of players', () => {
     // By now the doors are shut, and whoever stood about in the porch has been fetched.
     expect(l.zone.collision.height(b.move.x, b.move.z)).toBeLessThan(0);
     expect(l.size).toBe(2);
-    expect(e.stats.maxHp).toBe(Math.round(alone.maxHp * dungeonScale(3, e.def.rank).health));
+    // Three who have learnt nothing yet: nobody holds, nobody mends.
+    expect(e.stats.maxHp).toBe(Math.round(alone.maxHp * dungeonScale(3, e.def.rank, NOBODY_HOLDS | NOBODY_MENDS).health));
     put(a, 0, 66); put(b, 0, 66);
     run(16_000);
     expect(l.bosses.get('gudgeon')!.state).toBe('up');

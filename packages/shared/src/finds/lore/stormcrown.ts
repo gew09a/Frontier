@@ -7,7 +7,7 @@ export const STORMCROWN_FINDS = lore({
   sets: [
     {
       id: 'stormcrown_summit', name: 'Notes From the Third Expedition', kind: 'page',
-      blurb: 'Sir Ranulf\'s third expedition had a man along to write it all down. The first two had come back without one, and people had been free to ask questions.',
+      blurb: 'The first Sir Ranulf, grandfather of this one, had a man along to write down his third expedition. The first two had come back without one, and people had been free to ask questions.',
       parts: [
         'First day. Sir Ranulf has made a speech. There are nine of us, and two mules, and a crate marked GLORY, which holds the sandwiches.',
         'Third day. We are above the clouds. Sir Ranulf calls it "conquering". The mules look over the edge, and one of them has been sick.',
@@ -60,7 +60,7 @@ export const STORMCROWN_FINDS = lore({
     notice: [text('Rules of the Mountain', {
       text: '"BY ORDER. Lightning is to be reported to the officer on duty." The rest of it is ash. So is the officer on duty, there are his boots.',
       choices: [
-        may('Finish the notice for him', '"In person," you write. You empty out his boots, and set them side by side. It was in the left one.', [coins(0.5)]),
+        may('Finish the notice for him', '"In person," you write. You empty out his boots, and set them side by side. The money was in the left one.', [coins(0.5)]),
         may('Stand where he stood', 'You stand there. The hair on your arms stands as well. Somebody below shouts: "He is doing it wrong!"', [foes(['@beast', '@beast'], [coins(0.6), gear('uncommon')], 'They go out like lamps. From below comes a scatter of applause, and a number, held up on a board. It is an eight.')]),
       ],
     })],
@@ -85,14 +85,14 @@ export const STORMCROWN_FINDS = lore({
       text: '"It is over my roof," says the one. "It came out of my field," says the other. It is a cloud, a small one, quite black, and they have each got a rope on it. The goat has got a rope on it as well. No, the goat has eaten one of the ropes.',
       who: { name: 'Jory Tray', title: 'Over His Roof', look: 'folk_farmer' },
       choices: [
-        may('It is his', 'He leads it off, talking to it. It goes along on its string, and looks back. She pays you. Her beans, she says, had been a nuisance anyway.', [coins(0.55)]),
+        may('It is his', 'He leads it off, talking to it. It goes along on its string, and looks back. He pays you. Her beans, she says, had been a nuisance anyway.', [coins(0.55)]),
         may('It is hers', 'She takes the string off it. "It knows where it lives," she says. It goes and rains on him, thoroughly, for about a minute. Then it goes home. You are paid for the minute.', [coins(0.6)]),
         may('Give it some salt', 'It comes down to you, and takes it out of your hand. It weighs nothing at all, and it is trembling. When you look round, they have both let go. "We had been shouting," she says. "They do not like that."', [coins(0.45), aura('swiftness')]),
       ],
       after: 'It is lying down between the two houses. They walk round it on tiptoe.',
     })],
     riddle: [text('The Choir Stone', {
-      text: 'It has got its mouth open. It has had it open for nine hundred years, and is still waiting for the others. You are close enough to hear what it is going to be:\n\n"I speak all languages and I never learned one. I have the last word, always, and I have never once had the first."',
+      text: 'It has got its mouth open. It has had it open for four thousand years, and is still waiting for the others. You are close enough to hear what it is going to be:\n\n"I speak all languages and I never learned one. I have the last word, always, and I have never once had the first."',
       choices: [
         may('An echo', '"An echo," says the stone, and "an echo," says the next one, and it goes off along the ridge from one to the other, until you can only just hear it. It is what they had been waiting for. Something is handed down to you.', [coins(0.8), gear('uncommon')]),
         may('Thunder', '"It does have the first," says the stone. "You have not been here long."', [coins(0.15)]),
@@ -110,6 +110,6 @@ export const STORMCROWN_FINDS = lore({
       ],
     })],
     beast: [text('The Eldest Lamb', { foe: 'stormcrown:f_eldest', says: 'She ought to have been in the valleys sixty years ago. She goes now, all at once, and somewhere far down there a field gets wet that had given up on it. What she had been carrying about in her comes down here: hats, mostly, and one good thing.', gives: [gear('rare'), coins(0.55)] }), text('Miss Rook', { foe: 'stormcrown:f_miss_rook', says: 'The ledge is as neat as a parlour. Watches on the left, medals on the right, and a row of small flags that say "First". There are nineteen of them.', gives: [gear('rare'), coins(0.6)] })],
-    eyrie: [text('Nest Made of Flags', { says: 'They are all the same flag. Every expedition had brought one, and somebody had need of something soft. There are three eggs in it, and somebody\'s chronometer, still going, being sat on.', gives: [coins(0.6), luck([2, 'Nobody is at home.'], [1, 'Somebody comes home, and she can see all this from a long way off.', foes(['@beast'], [coins(0.4)], 'You wind the chronometer, and put it back under the eggs.')])] })],
+    eyrie: [text('Nest Made of Flags', { says: 'They are all the same flag. Every expedition had brought one, and somebody had need of something soft. There are three eggs in it, and somebody\'s chronometer, still going, being sat on.', gives: [coins(0.6), luck([2, 'Nobody is at home.'], [1, 'Somebody comes home, and she has seen what you are doing from a long way off.', foes(['@beast'], [coins(0.4)], 'You wind the chronometer, and put it back under the eggs.')])] })],
   },
 });
