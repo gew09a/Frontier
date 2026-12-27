@@ -30,7 +30,7 @@ const note = (p: PlayerEntity, text: string, kind: 'info' | 'error' = 'info'): v
 
 /** What does not go to the desk (dev/desk.ts). */
 export type PlainDevCommand = Exclude<DevCommand, OwnerDevCommand>;
-const DESK: Readonly<Record<OwnerDevCommand['k'], true>> = { self: true, people: true, person: true, mute: true, unwatch: true, toPoint: true };
+const DESK: Readonly<Record<OwnerDevCommand['k'], true>> = { self: true, people: true, person: true, mute: true, unwatch: true, toPoint: true, untale: true, spawn: true, remove: true, resetDungeon: true, sky: true, announce: true, health: true, letters: true };
 export const isForDesk = (cmd: DevCommand): cmd is OwnerDevCommand => Object.hasOwn(DESK, cmd.k);
 
 /** Test and debugging shortcuts. The caller has already checked that this one may give them. */

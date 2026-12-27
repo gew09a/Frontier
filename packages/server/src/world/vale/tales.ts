@@ -220,6 +220,14 @@ export function setTale(p: PlayerEntity, id: string, state: 'done' | 'ready' | '
   return true;
 }
 
+/** Dev: as if he had never heard of it. What came after it stays as it is. */
+export function forgetTale(p: PlayerEntity, id: string): boolean {
+  if (!TALES[id] || (!findTale(p, id) && !p.tales.done.includes(id) && !(p.tales.resting && id in p.tales.resting))) return false;
+  const resting = Object.fromEntries(Object.entries(p.tales.resting ?? {}).filter(([k]) => k !== id));
+  p.tales = { active: p.tales.active.filter((t) => t.id !== id), done: p.tales.done.filter((d) => d !== id && !d.startsWith(`${id}#`)), ...(Object.keys(resting).length > 0 ? { resting } : {}) };
+  return true;
+}
+
 // ── Telling the client ──────────────────────────────────────────────────────────
 
 type Place = WireTale['goals'][number];
