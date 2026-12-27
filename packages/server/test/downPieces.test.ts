@@ -28,16 +28,17 @@ describe('a door in the open', () => {
     expect(last(s)).toMatchObject({ title: 'A Door in the Open', end: 'good' }); expect(open).toBe(true); expect(run.done).toBe(0); expect(s.p.inv.coins).toBeGreaterThan(coins); gone(a, seen);
   }, 120_000);
   it('is put up again before whoever goes round it, three times, and then it is carried home', () => {
-    const { a, s, run } = out('knock'), seen = new Set<number>(), stood: { x: number; z: number }[] = []; let was = 0;
+    const { a, s, run } = out('knock'), seen = new Set<number>(), stood: { d: number; off: number }[] = []; let was = 0;
     a.run(140_000, () => {
       cast(run, seen);
-      if (run.step === 3 && was !== 3) { const d = extrasOf(a.zone, run, 'door')[0]!; stood.push({ x: d.move.x, z: d.move.z }); }
+      if (run.step === 3 && was !== 3) { const d = extrasOf(a.zone, run, 'door')[0]!, dx = d.move.x - s.p.move.x, dz = d.move.z - s.p.move.z, l = Math.hypot(dx, dz) || 1; stood.push({ d: l, off: (dx / l) * Math.sin(s.p.move.yaw) + (dz / l) * Math.cos(s.p.move.yaw) }); }
       was = run.step; if (run.step < 0) return true;
       // Always on, to and fro over the same field, and round whatever stands there.
       const d = extrasOf(a.zone, run, 'door')[0], g = Math.floor(a.now / 7000) % 2 ? 1 : -1; if (run.step === 3 && d) { const dx = s.p.move.x - d.move.x, dz = s.p.move.z - d.move.z, l = Math.hypot(dx, dz) || 1; s.walkTo(s.p.move.x + (dx / l) * 6 + (dz / l) * 2 * g, s.p.move.z + (dz / l) * 6 - (dx / l) * 2 * g); } else if (run.step === 2) s.walkTo(s.p.move.x + g * 5, s.p.move.z + 1); else s.halt();
       return false;
     });
-    expect(stood).toHaveLength(3); for (const [i, d] of stood.entries()) if (i > 0) expect(Math.hypot(d.x - stood[i - 1]!.x, d.z - stood[i - 1]!.z)).toBeGreaterThan(3);
+    // In front of him each time, wherever he had been going.
+    expect(stood).toHaveLength(3); for (const { d, off } of stood) { expect(d).toBeGreaterThan(1.5); expect(d).toBeLessThan(8); expect(off).toBeGreaterThan(0.4); }
     expect(last(s)).toMatchObject({ end: 'good', text: 'He is carrying it home again. They will want to know where it has been.' }); gone(a, seen);
   }, 180_000);
 });
