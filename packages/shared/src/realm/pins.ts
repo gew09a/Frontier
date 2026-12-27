@@ -43,7 +43,8 @@ export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
     places: { landing: [-59, 4454] },
   },
   sunscar: {
-    sites: { sunscar_bridge_1: [3077, 2682], sunscar_camp_4: [4096, 3328], sunscar_gate_1: [3182, 3574], sunscar_harbour_1: [3968, 4480], sunscar_landmark_4: [4443, 2968], sunscar_ruin_4: [3072, 3200] },
+    sites: { sunscar_bridge_1: [3077, 2682], sunscar_camp_4: [4096, 3328], sunscar_gate_1: [3182, 3574], sunscar_harbour_1: [3968, 4474], sunscar_landmark_4: [4443, 2968], sunscar_ruin_4: [3072, 3200] },
+    places: { dry_side: [1989, 3764] },
   },
   frostmere: {
     sites: { frostmere_camp_4: [-359, -1784], frostmere_gate_1: [-512, -3194], frostmere_harbour_1: [256, -3072], frostmere_landmark_4: [0, -3712], frostmere_ruin_4: [-621, -3489] },
