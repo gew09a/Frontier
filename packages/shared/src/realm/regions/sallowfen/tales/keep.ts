@@ -84,7 +84,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('folly', 'Where the window was', { at: by('sallowfen_ruin_3'), r: 20 }), use('folly_page', 6, 'Pages found', 'folly')], pay: { gear: ['head', 'shoulders'] },
   },
   bull: {
-    level: 12, name: 'There\'s a Bull in Longreed', giver: 'marget', after: ['arrivals'],
+    level: 12, name: 'There\'s a Bull in Longreed', giver: 'marget',
     text: 'There\'s a bull in Longreed. He goes off at dusk like somebody blowing over a jug.\n\nI\'ve a cousin with a rope. Go right into the middle and look, and bring me something of his to show her.',
     calls: 'Don\'t wear red! Or is it that they don\'t mind red?',
     wait: 'West, where it\'s over your head. Follow the bellowing.',
