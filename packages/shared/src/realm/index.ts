@@ -33,6 +33,7 @@ export { NEAR_M as ENTRY_NEAR_M, OFF_ROAD_M as ENTRY_OFF_M, RING_M as ENTRY_RING
 export { figuresOnLand } from './figures.ts';
 export { boardsAt, piecesOfSpan, type Span } from './spans.ts';
 export { lookouts, sees, tallIn, type Tall } from './landmarks.ts';
+export { astray, leadsTo, type Astray } from './bearings.ts';
 export { checkRegion, censusOf, FULL, type Report } from './check.ts';
 export { takenName, uglyIn } from './words.ts';
 export * from './day.ts';

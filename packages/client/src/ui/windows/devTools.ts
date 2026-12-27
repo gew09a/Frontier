@@ -1,6 +1,9 @@
 import { ITEM_BASES, RARITIES, SETS, TREES, UNIQUES, usableBy, type ClassId, type DevCommand, type GearRole, type Rarity } from '@frontier/shared';
-import { div, h, keepFocusOut } from '../dom.ts';
+import { div, h } from '../dom.ts';
 import type { Ui } from '../ui.ts';
+import { button, choice, group, note, number, tick } from './dev/kit.ts';
+import type { DeskPanel } from './dev/panel.ts';
+import type { Win } from './manager.ts';
 
 const TOP = 50, BEST_ITEM = 60, GOLD = 10_000;
 const ROLES: readonly (readonly [GearRole, string])[] = [['damage', 'Damage'], ['tank', 'Tank'], ['heal', 'Healing']];
@@ -15,57 +18,74 @@ export function givable(cls: ClassId): { kinds: { id: string; name: string }[]; 
   };
 }
 
-/** Level, gear, money: for the one who builds the game. Only there where the server has said that he may; it checks every single command again. */
-export function createDevTools(ui: Ui): void {
-  const { state, intents } = ui.g;
+/** Level, gear, money. Returns what brings it up to date when it is opened. */
+function gearPage(ui: Ui, into: HTMLElement): () => void {
+  const { state, intents } = ui.g, send = (cmd: DevCommand): void => intents.dev(cmd);
   let builtFor = '';
-  const win = ui.windows.create({ id: 'dev', title: 'Developer', onOpen: () => build() });
-  // A number typed in here is no ability.
-  win.el.dataset.keys = 'own';
-  win.el.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.code === 'Escape') { e.preventDefault(); ui.windows.toggle('dev', false); } });
-  const send = (cmd: DevCommand): void => intents.dev(cmd);
-
-  const build = (): void => {
+  return () => {
     const cls = state.classId ?? 'warrior', level = state.me?.level ?? 1;
-    if (builtFor === cls) { for (const i of win.body.querySelectorAll<HTMLInputElement>('input[data-level]')) i.value = String(level); return; }
+    if (builtFor === cls) return;
     builtFor = cls;
-    win.body.replaceChildren();
-    const group = (title: string): HTMLElement => { const g = div('dev', win.body); h('h3', 'set__h', g, { text: title }); return div('dev__row', g); };
-    const number = (into: HTMLElement, label: string, max: number): (() => number) => {
-      const l = h('label', 'dev__field', into, { text: label }), i = h('input', 'dev__num', l, { type: 'number', min: '1', max: String(max), step: '1' });
-      i.dataset.level = ''; i.value = String(level);
-      return () => { const n = Math.round(Number(i.value)), v = Math.max(1, Math.min(max, Number.isFinite(n) ? n : 1)); i.value = String(v); return v; };
-    };
-    const choice = (into: HTMLElement, label: string, all: readonly (readonly [string, string])[], first = all[0]![0]): (() => string) => {
-      const l = h('label', 'dev__field', into, { text: label }), s = h('select', 'dev__pick', l);
-      for (const [v, t] of all) s.append(new Option(t, v, v === first, v === first));
-      return () => s.value;
-    };
-    const button = (into: HTMLElement, text: string, fn: () => void, plain = false): HTMLButtonElement => { const b = h('button', plain ? 'btn btn--plain' : 'btn', into, { type: 'button', text }); keepFocusOut(b); b.addEventListener('click', fn); return b; };
-    const tick = (into: HTMLElement, text: string): (() => boolean) => { const l = h('label', 'set__check', into), i = h('input', '', l, { type: 'checkbox' }); div('set__box', l); div('', l, text); return () => i.checked; };
+    into.replaceChildren();
+    const a = group(into, 'Level'), lv = number(a, 'Level', 1, TOP, level);
+    button(a, 'Set level', () => send({ k: 'level', level: lv.value }));
+    const b = group(into, 'Ready to play at that level'), tree = choice(b, 'Talents', TREES[cls].map((t) => [t.name, t.name] as const), TREES[cls].find((t) => t.role === 'damage')?.name), travel = tick(b, 'Take me to a zone for it');
+    button(b, 'Make me ready', () => send({ k: 'ready', level: lv.value, tree: tree.value, ...(travel.el.checked ? {} : { stay: true }) }));
+    note(b, 'The level above, with its abilities, talents, a rare outfit, coins and food.');
 
-    const a = group('Level'), lv = number(a, 'Level', TOP);
-    button(a, 'Set level', () => send({ k: 'level', level: lv() }));
-    const b = group('Ready to play at that level'), tree = choice(b, 'Talents', TREES[cls].map((t) => [t.name, t.name] as const), TREES[cls].find((t) => t.role === 'damage')?.name);
-    const travel = tick(b, 'Take me to a zone for it');
-    button(b, 'Make me ready', () => send({ k: 'ready', level: lv(), tree: tree(), ...(travel() ? {} : { stay: true }) }));
-    div('set__note', b, 'The level above, with its abilities, talents, a rare outfit, coins and food.');
-
-    const c = group('Gear'), il = number(c, 'Item level', BEST_ITEM), rarity = choice(c, 'Quality', RARITIES.filter((r) => r !== 'legendary').map((r) => [r, word(r)] as const), 'epic') as () => Rarity, role = choice(c, 'Made for', ROLES) as () => GearRole;
-    button(c, 'Put on a whole outfit', () => send({ k: 'giveSet', ilvl: il(), rarity: rarity(), role: role() }));
-    const s = group('A matching set'), set = choice(s, 'Set', Object.values(SETS).map((x) => [x.id, x.name] as const));
-    button(s, 'Put it on', () => send({ k: 'giveSet', ilvl: 1, rarity: 'rare', set: set() }));
-    const all = givable(cls), o = group('One item'), l = h('label', 'dev__field', o, { text: 'Item' }), pick = h('select', 'dev__pick', l);
+    const c = group(into, 'Gear'), il = number(c, 'Item level', 1, BEST_ITEM, level), rarity = choice(c, 'Quality', RARITIES.filter((r) => r !== 'legendary').map((r) => [r, word(r)] as const), 'epic'), role = choice(c, 'Made for', ROLES);
+    button(c, 'Put on a whole outfit', () => send({ k: 'giveSet', ilvl: il.value, rarity: rarity.value as Rarity, role: role.value as GearRole }));
+    const s = group(into, 'A matching set'), set = choice(s, 'Set', Object.values(SETS).map((x) => [x.id, x.name] as const));
+    button(s, 'Put it on', () => send({ k: 'giveSet', ilvl: 1, rarity: 'rare', set: set.value }));
+    const all = givable(cls), o = group(into, 'One item'), l = h('label', 'dev__field', o, { text: 'Item' }), pick = h('select', 'dev__pick', l);
     for (const [title, list] of [['With a name', all.named], ['Of the level and quality above', all.kinds]] as const) { const g = document.createElement('optgroup'); g.label = title; for (const x of list) g.append(new Option(x.name, x.id)); pick.append(g); }
-    button(o, 'Into my bag', () => send({ k: 'giveItem', base: pick.value, ilvl: il(), rarity: rarity() }));
+    button(o, 'Into my bag', () => send({ k: 'giveItem', base: pick.value, ilvl: il.value, rarity: rarity.value as Rarity }));
 
-    const m = group('And');
-    button(m, '10 gold', () => send({ k: 'coins', amount: 10 * GOLD }), true);
+    const t = group(into, 'Trades'), hand = number(t, 'Hand in both', 1, 50, Math.max(1, level));
+    button(t, 'Teach me', () => send({ k: 'craft', hand: hand.value }));
+    button(t, '60 of every material', () => send({ k: 'craft', stores: 60 }), true);
+    note(t, 'What one can make goes by the hand: at 50 there is nothing one could not.');
+
+    const m = group(into, 'And'), coins = number(m, 'Gold', 1, 100, 10);
+    button(m, 'Into my purse', () => send({ k: 'coins', amount: coins.value * GOLD }), true);
     button(m, 'Healing draughts', () => send({ k: 'giveGood', id: 'potion', n: 10 }), true);
-    button(m, 'Heal me', () => send({ k: 'heal' }), true);
-    button(m, 'Talent points back', () => send({ k: 'respec' }), true);
-    let god = false;
-    const never = button(m, 'Nothing hurts me: off', () => { god = !god; never.textContent = `Nothing hurts me: ${god ? 'on' : 'off'}`; send({ k: 'god', on: god }); }, true);
-    div('set__note', m, 'More by typing: /help in the chat. Gear is put on whatever its level; what was worn goes into the bag.');
+    button(m, 'Food', () => send({ k: 'giveGood', id: 'stew', n: 10 }), true);
+    note(m, 'More by typing: /help in the chat. Gear is put on whatever its level; what was worn goes into the bag.');
   };
+}
+/** Where dev commands are for everybody (a server that runs for building the game) there is no desk, and so its few switches stand below. */
+function morePage(ui: Ui, into: HTMLElement): void {
+  const send = (cmd: DevCommand): void => ui.g.intents.dev(cmd), m = group(into, 'Myself');
+  button(m, 'Heal me', () => send({ k: 'heal' }), true);
+  button(m, 'Talent points back', () => send({ k: 'respec' }), true);
+  tick(m, 'Nothing hurts me', false, (on) => send({ k: 'god', on }));
+}
+
+/**
+ * The window "Developer". It is made only once the server has said that I may (`welcome.dev`), and becomes the desk of the one who
+ * runs the game when it says that I am he (`devSelf`): that part is fetched then, and nobody else ever sees a word of it.
+ */
+export function createDevTools(ui: Ui): void {
+  const { state } = ui.g;
+  let win: Win | null = null, panel: DeskPanel | null = null, coming = false, plain = (): void => {};
+  const make = (): void => {
+    if (win || !state.dev) return;
+    const w = win = ui.windows.create({ id: 'dev', title: 'Developer', onOpen: () => { if (panel) panel.draw(); else plain(); } });
+    // A number typed in here is no ability.
+    w.el.dataset.keys = 'own';
+    w.el.addEventListener('keydown', (e) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) e.stopPropagation();
+      if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); ui.windows.toggle('dev', false); }
+    });
+    const gear = div('', w.body);
+    plain = gearPage(ui, gear);
+    morePage(ui, div('', w.body));
+  };
+  ui.on('local:zone', make);
+  ui.on('local:desk', () => {
+    if (!state.desk || panel || coming) return;
+    make();
+    coming = true;
+    void import('./dev/panel.ts').then((m) => { panel = m.createDeskPanel(ui, win!, (into) => gearPage(ui, into)); }, () => { coming = false; });
+  });
 }
