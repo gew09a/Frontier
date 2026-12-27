@@ -1,4 +1,5 @@
 """What the ice has left behind: tarns in hollows it has scraped, long and bent, with a bay; rock on one bank, a flat shore on the other."""
+import cv2
 import numpy as np
 
 from relief import blur, smooth
@@ -62,3 +63,51 @@ def tarns(w, old, ids, lakes, rivers, sites, roll, say):
         wall[win] = np.maximum(wall[win], rock * (e > -20))
         say(f"  {l['name']}: {n * 25} m2, now {int(wet.sum()) * 25}")
     return old, new, wall
+
+
+def shores(w, ground, ids, lakes, rivers, sites, say, names=None):
+    """The same for larger waters: bays and points, now and then an island, as large as before and out of the way of hills and houses."""
+    ground, new, wall = ground.copy(), ids.copy(), np.zeros(w.shape, np.float32)
+    for i, l in enumerate(lakes):
+        m = ids == i + 1
+        n = int(m.sum())
+        if l['kind'] != 'lake' or n <= 1400 or w.w[m].min() < 0.95 or (names and l['name'] not in names):
+            continue
+        size = float(np.sqrt(n * 25 / np.pi))
+        to = lambda a: cv2.distanceTransform(a.astype(np.uint8), cv2.DIST_L2, 5) * 5
+        out = to(~m) - to(m)
+        level = l['level']
+        hill = np.maximum(blur(ground, 12, 5.0) - level - 5, 0) * (out > 0)
+        e = out + size * (0.95 * w.noise(103, size * 1.05, 2) + 0.42 * w.noise(104, size * 0.36, 3)) + 1.6 * hill + 4 * w.noise(105, 24, 2)
+        for q in sites:
+            e = np.maximum(e, q['r'] + 24 - np.hypot(w.xs - q['x'], w.zs - q['z']))
+        e = np.where((w.w < 0.96) | (out > 0.55 * size), np.maximum(e, 30), e)
+        # As much water as there was.
+        near = np.sort(e[out < 0.6 * size])
+        e = e - float(near[min(n, len(near) - 1)])
+        for r in rivers:
+            hit = [k for k in np.flatnonzero((np.abs(r['x'] - w.xs[m].mean()) < 3 * size) & (np.abs(r['z'] - w.zs[m].mean()) < 3 * size)) if w.at(out, [r['x'][k]], [r['z'][k]])[0] < 12]
+            if r['kind'] == 'river' and hit:
+                # Where a river comes or goes the water still reaches up to it.
+                k = hit[0] if len(r['x']) - 1 - hit[-1] <= hit[0] else hit[-1]
+                x0, z0 = float(r['x'][k]), float(r['z'][k])
+                c = int(np.argmin(np.where(e < -14, np.hypot(w.xs - x0, w.zs - z0), 1e9)))
+                win, d, _v = w.path(np.array([x0, float(w.xs.flat[c])]), np.array([z0, float(w.zs.flat[c])]), [np.zeros(2)], 60)
+                e[win] = np.minimum(e[win], d * (1 + 0.6 * w.noise(106, 40, 2)[win]) - 11)
+        for q in sites:
+            e = np.maximum(e, q['r'] + 10 - np.hypot(w.xs - q['x'], w.zs - q['z']))
+        wet = (e < 0).astype(np.uint8)
+        c, lab, stat, _c = cv2.connectedComponentsWithStats(wet, connectivity=4)
+        wet = lab == 1 + int(np.argmax(stat[1:, cv2.CC_STAT_AREA]))
+        c, lab, stat, _c = cv2.connectedComponentsWithStats((~wet).astype(np.uint8), connectivity=4)
+        wet |= np.isin(lab, 1 + np.flatnonzero(stat[1:, cv2.CC_STAT_AREA] < 26))
+        wet &= (new == 0) | (new == i + 1)
+        gone = m & ~wet
+        far = to(~wet)
+        ground[gone] = level + 1.0 + 0.05 * np.minimum(far[gone], 60)
+        deep = to(wet)
+        ground[wet] = level - (0.6 + 9 * smooth(0, 46, deep[wet] + 6 * w.noise(107, 60, 2)[wet]))
+        new[gone], new[wet] = 0, i + 1
+        wall = np.maximum(wall, smooth(6, 20, blur(ground, 25, 5.0) - level + 24 * w.noise(108, 130, 2)) * (far > 0) * (far < 110))
+        say(f"  {l['name']}: {n * 25} m2, now {int(wet.sum()) * 25}; {int(stat.shape[0] - 2)} pieces of land in it")
+    return ground, new, wall

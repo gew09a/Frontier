@@ -13,6 +13,8 @@ export interface LayerMeta {
   counts?: number[]; kinds?: string[]; names?: string[];
   /** Of the layer `beds`: the rivers it speaks of, by number, and how each of them begins and ends. Of `roads`: those that are cut into the hill. */
   of?: number[]; heads?: LineHead[]; mouths?: LineMouth[];
+  /** Of `roads`, one for every number in `of`: from which point to before which it is cut in. Left out: all of them, from end to end. */
+  parts?: [number, number][];
 }
 export interface LakeDef { name: string; kind: 'lake' | 'swamp' | 'lava'; level: number }
 export interface LandMeta {
@@ -31,8 +33,8 @@ export interface LandData {
   biomeA: Uint8Array; biomeB: Uint8Array; biomeW: Uint8Array; region: Uint8Array; lake: Uint8Array; calm: Uint8Array; crag: Uint8Array;
   mapN: number;
   rivers: LineSet; roads: LineSet; beds: Beds;
-  /** Numbers of the roads that are cut into the hill. */
-  dug: readonly number[];
+  /** Stretches of road that are cut into the hill: the road, its first point, and one past the last. */
+  dug: readonly (readonly [number, number, number])[];
 }
 
 /** How a layer is inflated is the reader's business: Node and browsers have different words for it. */
@@ -67,6 +69,8 @@ function shapeBeds(beds: Beds, raw: Uint8Array, meta: LayerMeta, l: LineSet): Be
     beds.heads[k] = meta.heads![q]!; beds.mouths[k] = meta.mouths![q]!; beds.shaped[k] = 1;
     for (let p = l.start[k]!; p < l.start[k + 1]!; p++, i++) {
       const at = (c: number): number => v.getInt16((c * m + i) * 2, true);
+      // Beyond the border of the country it was shaped in, a river keeps the plain trough it had: no depth is said there.
+      if (at(2) === 0 && l.kinds[k] !== 'lava') { beds.plain[p] = 1; continue; }
       beds.left[p] = at(0) * 0.1; beds.right[p] = at(1) * 0.1; beds.deep[p] = at(2) * 0.02; beds.bank[p] = at(3) * 0.02; beds.crust[p] = at(4) * 0.001;
     }
   });
@@ -90,6 +94,6 @@ export function decodeLand(meta: LandMeta, layers: Layers): LandData {
   return {
     meta, height: guess16(hraw, hm.n!), heightN: hm.n!, mapN,
     biomeA: map('biomeA'), biomeB: map('biomeB'), biomeW: map('biomeW'), region: map('region'), lake, calm: map('calm'), crag: map('crag'),
-    rivers, roads: linesOf(wraw, wm), dug: wm.of ?? [], beds: bm ? shapeBeds(plain, layer('beds')[1], bm, rivers) : plain,
+    rivers, roads: linesOf(wraw, wm), dug: (wm.of ?? []).map((k, q) => [k, wm.parts?.[q]?.[0] ?? 0, wm.parts?.[q]?.[1] ?? wm.counts![k]!] as const), beds: bm ? shapeBeds(plain, layer('beds')[1], bm, rivers) : plain,
   };
 }

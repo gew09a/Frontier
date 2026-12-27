@@ -131,6 +131,25 @@ def biomes(lie, s, wet, warm, d_water, lava, rocky, pan, element):
     # What stands out of the ice, and the snow that never packs down on its heights.
     w['tundra'] = w['tundra'] + plain * s['palewaste'] * 2.2 * smooth(.28, .5, slope + 0.10 * n1)
     w['snowpeak'] = w['snowpeak'] + plain * s['palewaste'] * 2.0 * smooth(128, 165, h + 26 * n1)
+    # The Highmarch is grazed, and the wind does the rest: woods stand in the valleys, along the water and in the lee of a scarp; the backs are grass, heath and stone.
+    grazed = smooth(.35, .65, s['highmarch'])
+    lee = smooth(.42, .98, 0.9 * lie.river + 0.7 * damp + 0.55 * shade + 0.8 * n1 - 0.7 * top)
+    for name, stays in (('broadleaf', 0.06), ('conifer', 0.10)):
+        w[name] = w[name] * (1 - grazed * (1 - stays - (0.95 - stays) * lee))
+    back = grazed * smooth(-.1, .6, top + 0.35 * n2)
+    w['heath'] = w['heath'] * (1 + 0.7 * back)
+    w['alpine'] = w['alpine'] + 0.75 * back * plain * smooth(45, 110, h) * flat * (0.8 + 0.5 * n1)
+    w['meadow'] = w['meadow'] * (1 + 0.5 * grazed * (1 - lee))
+    # Hollowdown is sheep country: trees stand by the water, in the bottoms and here and there as a hanger under an edge, and the backs are open grass.
+    # Where chalk breaks off it is chalk, and not the rock of whatever grows there.
+    sheep = smooth(.35, .65, s['hollowdown'])
+    wood = smooth(.55, 1.0, 1.0 * lie.river + 0.75 * damp + 0.9 * n1 - 0.55 * top)
+    w['broadleaf'] = w['broadleaf'] * (1 - sheep * (1 - 0.05 - 0.8 * wood))
+    w['downs'] = w['downs'] * (1 + 0.7 * sheep * (1 - wood)) + sheep * plain * 2.6 * smooth(.55, .85, slope)
+    w['heath'] = w['heath'] * (1 - 0.55 * sheep)
+    # Before an edge and behind it lies grass, but for the woods along a river: an edge is there to be seen.
+    beside = sheep * smooth(.02, .16, blur(smooth(.5, .85, slope), 42, lie.cell)) * (1 - smooth(.35, .75, lie.river))
+    w['broadleaf'], w['meadow'], w['downs'] = w['broadleaf'] * (1 - 0.95 * beside), w['meadow'] * (1 - 0.7 * beside), w['downs'] + 0.8 * plain * beside
     # Warm and dry.
     w['steppe'] = plain * smooth(5, 9, warm) * bell(wet, .16, .40, .045) * (1.15 - 0.3 * n1) * (0.05 + 0.95 * dry_land)
     w['savanna'] = plain * smooth(8, 11, warm) * bell(wet, .24, .60, .05) * (0.95 + 0.8 * n1 + 0.9 * damp) * smooth(.02, .25, s['amberveldt'] + s['jadewater'] + s['sunscar'])
@@ -178,7 +197,7 @@ def biomes(lie, s, wet, warm, d_water, lava, rocky, pan, element):
         w[name] = w[name] + mine
     w['rift'] = r * (2.4 * (1 - inner) + 0.7)
     w['beach'] = bell(coast, -70, 34 + 16 * n1, 12) * bell(h, -99, 4.2, 1.4) * (1 - smooth(.3, .5, slope)) * 6 * (1 - 0.7 * s['palewaste']) * (1 - 0.6 * s['sallowfen'])
-    w['seacliff'] = bell(coast, -40, 90 + 60 * n1, 40) * np.maximum(smooth(.45, .8, slope), 0.55 * s['skerrow'] * smooth(6, 20, h)) * 4 * plain
+    w['seacliff'] = bell(coast, -40, 90 + 60 * n1, 40) * np.maximum(smooth(.45, .8, slope), 0.55 * s['skerrow'] * smooth(6, 20, h)) * 4 * plain * (1 - 0.9 * sheep)
     stack = np.stack([np.maximum(w[b], 0) for b in BIOMES]).astype(np.float32) + 1e-6
     stack = np.stack([cv2.GaussianBlur(v, (0, 0), 1.3) for v in stack]) ** 1.4
     return stack / stack.sum(0)

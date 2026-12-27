@@ -93,7 +93,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['boats', 'hurdles*2', 'dead_wood', 'withies'],
   },
   tideline: {
-    name: 'The High Tideline', blurb: 'Boats, weed and crabs, a long way up, all waiting for it to come back.', levels: [48, 49], at: by('waystone_32', 'n', 60), r: 145, long: 1.4, turn: 'n',
+    name: 'The High Tideline', blurb: 'Boats, weed and crabs, a long way up, all waiting for it to come back.', levels: [48, 49], at: by('quay', 's', 250), r: 145, long: 1.4, turn: 'n',
     packs: [{ who: ['tide_crab'], share: 5 }, { who: ['undertow'], share: 6 }, { who: ['dredger', 'dredger_gun'], share: 2 }], every: 31,
     grounds: ['boats*2', 'wreck_line*3', 'hamlet'],
   },

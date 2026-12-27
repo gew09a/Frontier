@@ -71,7 +71,10 @@ def write(h, maps, rivers, roads, sites, lakes, meta):
     for name, ls in (('rivers', rivers), ('roads', roads)):
         rows = [line(l) for l in ls]
         flat = np.concatenate(rows) if rows else np.zeros((0, 4), np.int16)
-        add(name, flat.T.astype('<i2').tobytes(), type='lines', counts=[len(r) for r in rows], kinds=[l.get('kind', 'paved' if l.get('paved') else 'dirt') for l in ls], names=[l.get('name', '') for l in ls], **({'of': [i for i, l in enumerate(ls) if l.get('dug')]} if any(l.get('dug') for l in ls) else {}))
+        cut = [(i, l['dug']) for i, l in enumerate(ls) if l.get('dug')] if name == 'roads' else []
+        # From where to where a road is cut in: a country made anew does not dig in its neighbour's ground.
+        parts = {'parts': [list(d) if isinstance(d, tuple) else [0, len(ls[i]['x'])] for i, d in cut]} if any(isinstance(d, tuple) for _i, d in cut) else {}
+        add(name, flat.T.astype('<i2').tobytes(), type='lines', counts=[len(r) for r in rows], kinds=[l.get('kind', 'paved' if l.get('paved') else 'dirt') for l in ls], names=[l.get('name', '') for l in ls], **({'of': [i for i, _d in cut]} if cut else {}), **parts)
     # The beds of lines whose bed is part of the land: banks in decimetres, depth and height of the banks in 2 cm, crust in thousandths.
     of = [i for i, l in enumerate(rivers) if l.get('shaped')]
     if of:
