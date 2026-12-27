@@ -1,0 +1,8 @@
+
+ordinary, level 19
+            warrior               mage                  ranger                three                 five                  
+figurehead  50% 41s low 21%       40% 45s low 20%       20% 41s low 13%       30% 103s low 9%       10% 94s low 3%        
+press_gang  50% 56s low 17%       30% 69s low 22%       50% 57s low 31%       20% 138s low 3%       10% 115s low 8%       
+purser      40% 48s low 20%       20% 46s low 10%       45% 42s low 22%       35% 124s low 4%       20% 166s low 3%       
+bower       35% 70s low 30%       50% 71s low 17%       30% 80s low 11%       10% 142s low 6%       30% 158s low 4%       
+captain_thrice25% 70s low 13%       25% 66s low 35%       45% 60s low 31%       40% 135s low 9%       30% 130s low 7%       

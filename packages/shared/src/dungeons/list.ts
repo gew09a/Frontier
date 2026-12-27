@@ -4,6 +4,7 @@ import { ABBEY } from './abbey/index.ts';
 import { MILL } from './sunken_mill/index.ts';
 import { GALE } from './stormglass_light/index.ts';
 import { SILK } from './silkfall/index.ts';
+import { WRECK } from './wreckers_deep/index.ts';
 import type { DungeonDef } from './types.ts';
 
 /** What a dungeon brings along: itself, and who lives there with everything they can do. */
@@ -26,6 +27,7 @@ export const BUILT = {
   sunken_mill: MILL,
   stormglass_light: GALE,
   silkfall: SILK,
+  wreckers_deep: WRECK,
 } satisfies Record<string, DungeonPiece>;
 
 export type DungeonId = keyof typeof BUILT;

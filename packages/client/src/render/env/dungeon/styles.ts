@@ -49,5 +49,11 @@ export const STYLES: Readonly<Record<string, Style>> = {
   gale_warm: style({ floor: { c: ['#8a6e50', '#715940'], surf: 'timber', slab: 1.2 }, wall: { c: ['#b3a487', '#96886e'], surf: 'plaster', tide: 0 }, trim: '#8a7455', bays: 5, ambient: [0.54, 0.46, 0.36], haze: '#3a3128', near: 14, far: 60, roof: '#80694e' }),
   gale_lamp: style({ floor: { c: ['#86807a', '#6c6762'], surf: 'stone', slab: 1.4 }, wall: { c: ['#a39a86', '#857d6c'], surf: 'plaster', tide: 0 }, trim: '#9a8350', bays: 6, ambient: [0.50, 0.48, 0.42], haze: '#39372f', near: 16, far: 76, roof: '#7a725f' }),
   gale_open: style({ floor: { c: ['#77817f', '#5f6967'], surf: 'stone', slab: 1.6 }, wall: { c: ['#8f938c', '#747972'], surf: 'brick', tide: 1 }, trim: '#7d827b', bays: 6, ambient: [0.50, 0.54, 0.60], haze: '#3a444e', near: 18, far: 90, roof: '#70756e' }),
+  // Wreckers' Deep: wet rock, decks with a lantern on them, the inside of a hull, one tidy office, and the dock at the bottom.
+  wreck_rock: style({ floor: { c: ['#5f6463', '#484d4d'], surf: 'stone', slab: 1.7 }, wall: { c: ['#5d6464', '#444b4c'], surf: 'stone', tide: 1.5 }, trim: '#596060', bays: 0, ambient: [0.29, 0.34, 0.39], haze: '#141c20', near: 12, far: 62, roof: '#424848' }),
+  wreck_deck: style({ floor: { c: ['#75614a', '#5d4c3a'], surf: 'timber', slab: 0.46 }, wall: { c: ['#5c4a3a', '#46382d'], surf: 'timber', tide: 0.9 }, trim: '#6f5a42', bays: 4.6, ambient: [0.36, 0.38, 0.40], haze: '#161e23', near: 13, far: 66, roof: '#3d4242' }),
+  wreck_hold: style({ floor: { c: ['#5e4c3a', '#493b2e'], surf: 'timber', slab: 0.5 }, wall: { c: ['#54422f', '#3f3225'], surf: 'timber', tide: 1.8 }, trim: '#3f3023', bays: 3.2, ambient: [0.46, 0.42, 0.37], haze: '#1a1613', near: 10, far: 50, roof: '#3b2e22' }),
+  wreck_pay: style({ floor: { c: ['#6b563c', '#54432f'], surf: 'timber', slab: 0.42 }, wall: { c: ['#6d6547', '#565037'], surf: 'timber', tide: 0 }, trim: '#8a6f3e', bays: 4, ambient: [0.38, 0.34, 0.26], haze: '#1e1a12', near: 12, far: 50, roof: '#44382a' }),
+  wreck_dock: style({ floor: { c: ['#4e5a58', '#3a4544'], surf: 'cobble', slab: 1.5 }, wall: { c: ['#4f5b5a', '#394443'], surf: 'brick', tide: 6 }, trim: '#5d6764', bays: 6, ambient: [0.23, 0.32, 0.36], haze: '#0f1b20', near: 12, far: 62, roof: '#3c4443' }),
 };
 export const styleOf = (id: string): Style => STYLES[id] ?? base;

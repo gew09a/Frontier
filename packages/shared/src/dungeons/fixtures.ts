@@ -1,6 +1,7 @@
 import { MILL_SOLID } from './sunken_mill/fixtures.ts';
 import { SILK_SOLID } from './silkfall/fixtures.ts';
 import { GALE_SOLID } from './stormglass_light/fixtures.ts';
+import { WRECK_SOLID } from './wreckers_deep/fixtures.ts';
 
 /** Furniture of dungeons: how much of it one bumps into. Null: only to look at. From 1.6 m on it also blocks sight. */
 export const SOLID: Readonly<Record<string, { r?: number; hx?: number; hz?: number; h: number } | null>> = {
@@ -14,6 +15,7 @@ export const SOLID: Readonly<Record<string, { r?: number; hx?: number; hz?: numb
   ...MILL_SOLID,
   ...SILK_SOLID,
   ...GALE_SOLID,
+  ...WRECK_SOLID,
 };
 export function solidOf(kind: string): { r?: number; hx?: number; hz?: number; h: number } | null {
   if (!Object.hasOwn(SOLID, kind)) throw new Error(`unknown piece of furniture ${kind}`);

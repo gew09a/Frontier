@@ -1,0 +1,7 @@
+                                w        m        r        3        5
+boss:bower                  43/70    40/74    68/79   52/142   50/143
+boss:captain_thrice         67/70    48/70    52/62   53/127   63/134
+boss:figurehead             48/42    43/44    68/42    47/94    57/87
+boss:press_gang             43/59    62/71    55/60   48/124   55/118
+boss:purser                 52/48    58/52    60/44   47/108   47/115
+fall on average                50       50       60       49       54

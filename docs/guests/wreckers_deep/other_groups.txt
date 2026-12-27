@@ -1,0 +1,17 @@
+PERSON, 60 tries: how many of 100 fall / median seconds. T holds, H mends, the others strike (w warrior, m mage, r ranger)
+                              wmr    wmmrr      Tmr      Twr      wHr
+boss:bower                 80/115   67/102   73/109   92/123   60/159
+boss:captain_thrice         58/86    25/83    47/89   75/105   80/108
+boss:figurehead             67/54    43/54    70/59    70/63    63/81
+boss:press_gang             88/95    57/99   88/105    80/94   55/111
+boss:purser                 85/74    48/78    87/87    80/85   67/103
+fall on average                75       48       73       79       65
+
+30 tries
+                                4       wm       mr       wr
+boss:bower                 50/161    50/77    43/74    50/75
+boss:captain_thrice        60/146    53/68    63/67    43/69
+boss:figurehead             37/89    40/42    37/41    30/39
+boss:press_gang            43/123    50/63    37/62    33/57
+boss:purser                57/116    50/58    53/54    57/52
+fall on average                49       48       46       42

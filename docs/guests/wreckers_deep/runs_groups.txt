@@ -1,0 +1,10 @@
+Whole runs, ORDINARY, level 19, cut off after 60 minutes of the game: crew, seed, reached the end, minutes, deaths, tries for each boss
+3 2 true 55 min 92 deaths figurehead 9, press_gang 9, bower 1, captain_thrice 4
+3 3 true 40 min 57 deaths figurehead 4, press_gang 5, bower 4, captain_thrice 2
+3 4 true 59 min 106 deaths figurehead 2, press_gang 17, bower 4, captain_thrice 2
+3 5 true 39 min 59 deaths figurehead 1, press_gang 9, bower 1, captain_thrice 2
+5 1 false 60 min 156 deaths figurehead 7, press_gang 11, bower 1, captain_thrice 4
+5 2 false 60 min 190 deaths figurehead 36
+5 3 false 60 min 147 deaths figurehead 3, press_gang 4, bower 3, captain_thrice 10
+Before the last change of pace, without that limit: five, seed 1, reached the end after 65 minutes with 168 deaths; three, seed 1, stood at the
+Press Gang after 90 minutes, 40 tries of them at the Figurehead.

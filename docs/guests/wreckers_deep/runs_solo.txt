@@ -1,0 +1,171 @@
+
+warrior level 19 seed 1: finished after 19.2 min, 14 deaths (6 s to work out)
+  pack:soup_queue      18 s  low  93 %
+  pack:false_lights    19 s  low  50 %
+  pack:halcyon_aft     35 s  low  50 %
+  pack:halcyon_fore    36 s  low  26 %  1 deaths  2 tries
+  boss:figurehead      53 s  low   7 %
+  pack:port_side       67 s  low   1 %  2 deaths  3 tries
+  pack:keel_end        20 s  low  85 %
+  pack:overseer        26 s  low  16 %
+  boss:press_gang     119 s  low   0 %  1 deaths  2 tries
+  pack:bilge           34 s  low  57 %
+  pack:cable_end       17 s  low  76 %
+  boss:bower          251 s  low   7 %  4 deaths  5 tries
+  pack:boilers         55 s  low   2 %  1 deaths  2 tries
+  pack:caulkers        28 s  low  50 %
+  pack:ladies_watch    50 s  low  13 %  1 deaths  2 tries
+  pack:last_watch      26 s  low  16 %
+  boss:captain_thrice  297 s  low   4 %  4 deaths  5 tries
+
+warrior level 19 seed 2: finished after 37.1 min, 44 deaths (12 s to work out)
+  pack:soup_queue      16 s  low  34 %
+  pack:false_lights    28 s  low  54 %
+  pack:halcyon_aft     34 s  low  54 %
+  pack:halcyon_fore    37 s  low  25 %  1 deaths  2 tries
+  boss:figurehead      80 s  low  17 %  1 deaths  2 tries
+  pack:port_side       59 s  low   9 %  1 deaths  2 tries
+  pack:keel_end         9 s  low  95 %
+  pack:overseer        43 s  low  28 %  1 deaths  2 tries
+  boss:press_gang      57 s  low  13 %
+  pack:bilge           40 s  low  13 %
+  pack:cable_end       32 s  low  38 %
+  boss:bower          514 s  low   6 %  12 deaths  13 tries
+  pack:boilers         51 s  low   1 %  1 deaths  2 tries
+  pack:caulkers        39 s  low  10 %
+  pack:ladies_watch    62 s  low  22 %  1 deaths  2 tries
+  pack:last_watch      39 s  low  37 %
+  boss:captain_thrice 1085 s  low   0 %  26 deaths  27 tries
+
+warrior level 19 seed 3: finished after 16.3 min, 13 deaths (3 s to work out)
+  pack:soup_queue      15 s  low  41 %
+  pack:false_lights    18 s  low  25 %
+  pack:halcyon_aft     48 s  low  25 %  1 deaths  2 tries
+  pack:halcyon_fore    22 s  low   1 %
+  boss:figurehead      46 s  low   1 %  1 deaths  2 tries
+  pack:port_side       53 s  low   1 %  1 deaths  2 tries
+  pack:keel_end        32 s  low   6 %
+  pack:overseer        55 s  low   6 %  1 deaths  2 tries
+  boss:press_gang      96 s  low   0 %  1 deaths  2 tries
+  pack:bilge           39 s  low  35 %
+  pack:cable_end       19 s  low  75 %
+  boss:bower          225 s  low   7 %  3 deaths  4 tries
+  pack:boilers         50 s  low  15 %  1 deaths  2 tries
+  pack:caulkers        13 s  low  22 %
+  pack:ladies_watch    57 s  low  22 %  1 deaths  2 tries
+  pack:last_watch      29 s  low  11 %
+  boss:captain_thrice  161 s  low  11 %  3 deaths  4 tries
+
+mage level 19 seed 1: finished after 20.3 min, 11 deaths (4 s to work out)
+  pack:soup_queue      16 s  low  92 %
+  pack:false_lights    20 s  low  46 %
+  pack:halcyon_aft     59 s  low  38 %
+  pack:halcyon_fore    31 s  low  34 %  1 deaths  2 tries
+  boss:figurehead      99 s  low  17 %  1 deaths  2 tries
+  pack:port_side       39 s  low  16 %
+  pack:keel_end        37 s  low  49 %  1 deaths  2 tries
+  pack:overseer        27 s  low  69 %
+  boss:press_gang      86 s  low  41 %
+  pack:bilge           56 s  low   2 %  1 deaths  2 tries
+  pack:cable_end       33 s  low  33 %
+  boss:bower          280 s  low   1 %  3 deaths  4 tries
+  pack:boilers         36 s  low  10 %
+  pack:caulkers        46 s  low   6 %
+  pack:ladies_watch    76 s  low   5 %  1 deaths  2 tries
+  pack:last_watch      28 s  low  78 %
+  boss:captain_thrice  247 s  low  18 %  3 deaths  4 tries
+
+mage level 19 seed 2: finished after 33.1 min, 32 deaths (8 s to work out)
+  pack:soup_queue      17 s  low  41 %
+  pack:false_lights    35 s  low  31 %  1 deaths  2 tries
+  pack:halcyon_aft     36 s  low  40 %
+  pack:halcyon_fore    30 s  low  37 %
+  boss:figurehead     268 s  low   6 %  4 deaths  5 tries
+  pack:port_side       43 s  low   6 %
+  pack:keel_end        41 s  low  18 %
+  pack:overseer        49 s  low  30 %  1 deaths  2 tries
+  boss:press_gang     285 s  low  10 %  4 deaths  5 tries
+  pack:bilge           41 s  low  24 %
+  pack:cable_end       35 s  low  33 %
+  boss:bower          295 s  low  19 %  4 deaths  5 tries
+  pack:boilers         38 s  low  48 %
+  pack:caulkers        45 s  low  26 %  1 deaths  2 tries
+  pack:ladies_watch    95 s  low  14 %  1 deaths  2 tries
+  pack:last_watch       0 s  low 100 %
+  boss:captain_thrice  632 s  low   0 %  16 deaths  17 tries
+
+mage level 19 seed 3: finished after 50.2 min, 44 deaths (14 s to work out)
+  pack:soup_queue      19 s  low  42 %
+  pack:false_lights    29 s  low   9 %
+  pack:halcyon_aft     44 s  low   9 %
+  pack:halcyon_fore    29 s  low  29 %
+  boss:figurehead     180 s  low  15 %  3 deaths  4 tries
+  pack:port_side       33 s  low   5 %
+  pack:keel_end        49 s  low  31 %  1 deaths  2 tries
+  pack:overseer        29 s  low  68 %
+  boss:press_gang     162 s  low   5 %  2 deaths  3 tries
+  pack:bilge           48 s  low  27 %
+  pack:cable_end       30 s  low  33 %
+  boss:bower          516 s  low   1 %  7 deaths  8 tries
+  pack:boilers         45 s  low  12 %
+  pack:caulkers        35 s  low  54 %
+  pack:ladies_watch    77 s  low  37 %  1 deaths  2 tries
+  pack:last_watch       0 s  low  37 %
+  boss:captain_thrice 1686 s  low   0 %  30 deaths  31 tries
+
+ranger level 19 seed 1: finished after 17.6 min, 8 deaths (3 s to work out)
+  pack:soup_queue      19 s  low  90 %
+  pack:false_lights    21 s  low  48 %
+  pack:halcyon_aft     39 s  low  48 %
+  pack:halcyon_fore    40 s  low   0 %  1 deaths  2 tries
+  boss:figurehead     142 s  low   2 %  2 deaths  3 tries
+  pack:port_side       36 s  low  57 %
+  pack:keel_end        35 s  low  42 %
+  pack:overseer        58 s  low   3 %  2 deaths  3 tries
+  boss:press_gang     151 s  low   6 %  1 deaths  2 tries
+  pack:bilge           51 s  low   6 %
+  pack:cable_end       30 s  low  36 %
+  boss:bower          145 s  low  22 %  1 deaths  2 tries
+  pack:boilers         40 s  low   8 %
+  pack:caulkers        42 s  low   7 %
+  pack:ladies_watch    46 s  low  67 %
+  pack:last_watch      28 s  low   8 %
+  boss:captain_thrice  133 s  low   8 %  1 deaths  2 tries
+
+ranger level 19 seed 2: finished after 49.5 min, 53 deaths (15 s to work out)
+  pack:soup_queue      17 s  low   0 %
+  pack:false_lights    42 s  low   0 %
+  pack:halcyon_aft     38 s  low  56 %
+  pack:halcyon_fore    26 s  low  13 %
+  boss:figurehead     505 s  low   5 %  13 deaths  14 tries
+  pack:port_side       44 s  low  10 %
+  pack:keel_end        39 s  low  10 %
+  pack:overseer        37 s  low  36 %
+  boss:press_gang    1318 s  low   0 %  29 deaths  30 tries
+  pack:bilge           48 s  low  25 %
+  pack:cable_end       20 s  low   5 %
+  boss:bower          246 s  low   5 %  4 deaths  5 tries
+  pack:boilers         44 s  low  16 %  1 deaths  2 tries
+  pack:caulkers        26 s  low  14 %
+  pack:ladies_watch    48 s  low  12 %
+  pack:last_watch      52 s  low  16 %  1 deaths  2 tries
+  boss:captain_thrice  423 s  low   1 %  5 deaths  6 tries
+
+ranger level 19 seed 3: finished after 40.0 min, 45 deaths (11 s to work out)
+  pack:soup_queue      19 s  low  41 %
+  pack:false_lights    29 s  low  28 %  1 deaths  2 tries
+  pack:halcyon_aft     37 s  low  35 %
+  pack:halcyon_fore    30 s  low  72 %
+  boss:figurehead     265 s  low   3 %  5 deaths  6 tries
+  pack:port_side       52 s  low   1 %  1 deaths  2 tries
+  pack:keel_end        86 s  low  32 %  4 deaths  5 tries
+  pack:overseer        33 s  low  44 %
+  boss:press_gang      62 s  low   1 %
+  pack:bilge           47 s  low   1 %
+  pack:cable_end       19 s  low  12 %  1 deaths  2 tries
+  boss:bower         1184 s  low   0 %  24 deaths  25 tries
+  pack:boilers         42 s  low  32 %
+  pack:caulkers        60 s  low  17 %  1 deaths  2 tries
+  pack:ladies_watch    42 s  low  32 %  2 deaths  3 tries
+  pack:last_watch      52 s  low   9 %  1 deaths  2 tries
+  boss:captain_thrice  341 s  low   4 %  5 deaths  6 tries

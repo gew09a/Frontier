@@ -1,0 +1,55 @@
+Packs after the last change to them, on d0d9b227. PERSON, 60 tries: how many of 100 fall / median seconds
+                                w        m        r        3        5
+pack:bilge                   0/19     0/22     3/25     2/39    12/64
+pack:boilers                 7/14     7/13     5/16     3/41     5/55
+pack:cable_end               5/18     5/18     5/18    17/41     2/45
+pack:caulkers               18/19    17/23    27/25     5/45     7/44
+pack:false_lights            2/13    12/14    10/13     8/41    13/49
+pack:halcyon_aft             3/17     3/20     5/20    15/33    15/48
+pack:halcyon_fore           12/20     7/19     7/19    32/43    22/47
+pack:keel_end                7/23    20/17    23/20     2/42     0/48
+pack:ladies_watch           15/21    12/21    17/25    17/36    20/50
+pack:last_watch             12/27     8/25    18/26    18/46    18/48
+pack:overseer                7/25    12/19    13/21     5/35     3/33
+pack:port_side               8/14     2/14     3/17    10/43    10/45
+pack:soup_queue              2/12     2/13    15/16     7/30     5/35
+fall on average                 7        8       11       10       10
+
+halcyon_fore again, with its third body for three held back until four (the table above is from before that)
+                                3        5
+pack:halcyon_fore            7/32    10/48
+fall on average                 7       10
+
+PERSON, 30 tries: four, and warrior with mage
+                                4       wm
+pack:bilge                  10/42     0/16
+pack:boilers                 0/44     3/20
+pack:cable_end               7/42     0/19
+pack:caulkers                3/39     3/22
+pack:false_lights            7/34     3/18
+pack:halcyon_aft            13/38     0/19
+pack:halcyon_fore           20/38     0/19
+pack:keel_end                0/40     0/21
+pack:ladies_watch           20/38    13/19
+pack:last_watch             20/47     0/24
+pack:overseer                7/36     0/23
+pack:port_side              10/42     0/18
+pack:soup_queue             10/29     0/10
+fall on average                 9        1
+
+FLAWLESS, 30 tries
+                                w        m        r        3        5
+pack:bilge                   0/19     0/24     0/25     0/37     0/48
+pack:boilers                 0/14     0/13     0/16     0/39     0/50
+pack:cable_end               0/18     0/19     0/18     0/39     0/39
+pack:caulkers                0/19     0/25     0/25     0/43     0/40
+pack:false_lights            0/13    13/15     0/13     0/37     0/38
+pack:halcyon_aft             0/18     0/20     0/20     0/33     0/36
+pack:halcyon_fore            0/21     0/20     0/19     0/38     0/38
+pack:keel_end                0/24     0/17     0/21     0/40     0/44
+pack:ladies_watch            0/23     0/21     0/24     0/31     0/41
+pack:last_watch              0/28     0/25     0/28     0/43     0/42
+pack:overseer                0/26     0/19     0/21     0/34     0/31
+pack:port_side               0/15     0/13     0/15     0/39     0/41
+pack:soup_queue              0/12     0/13     0/21     0/27     0/30
+fall on average                 0        1        0        0        0

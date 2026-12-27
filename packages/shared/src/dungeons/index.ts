@@ -19,6 +19,7 @@ export { ABBEY_ABILITIES, type AbbeyEnemyId } from './abbey/people.ts';
 export { MILL_ABILITIES } from './sunken_mill/people.ts';
 export { SILK_ABILITIES } from './silkfall/people.ts';
 export { GALE_ABILITIES } from './stormglass_light/people.ts';
+export { WRECK_ABILITIES } from './wreckers_deep/people.ts';
 
 export { DUNGEON_IDS, isDungeon, type DungeonEnemyId, type DungeonId } from './list.ts';
 /** What there is stands in list.ts, one line each. */
