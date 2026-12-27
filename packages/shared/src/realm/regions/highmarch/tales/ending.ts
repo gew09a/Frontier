@@ -29,7 +29,7 @@ export const ENDING: Readonly<Record<string, TaleDraft>> = {
   },
   other_half: {
     page: 5, level: 22, name: 'The Half With the Ribbon', giver: 'bodil', ender: 'ulla', after: ['umpire'], minLevel: 21, weight: 0.4,
-    text: 'You\'ve had that off the one side only. That\'s half a song, and it\'s the half with the shouting.\n\nThose two held the bride\'s train between them. Four and three, they were. Take your sheet to Ulla Tolm, at Galehold, north-east.',
+    text: 'You\'ve only heard the one side sing it. That\'s half a song, and it\'s the half with the shouting.\n\nMorrit and Ulla held the bride\'s train between them, at four and three. Take your sheet to Ulla Tolm, at Galehold, north-east.',
     calls: 'Don\'t tell her what Morrit said! I\'ve only the one whistle!',
     wait: 'North-east, and hold on to something. Don\'t tell her what Morrit said. I\'ve only the one whistle.',
     done: 'He pushed her in. She was my sister, and she swam like a brick. I\'m not upset.\n\nI was three. I had the end of the ribbon, and it went slack. That\'s what I know. The rest I\'ve only sung. Put that, if there\'s room.',
@@ -56,7 +56,7 @@ export const ENDING: Readonly<Record<string, TaleDraft>> = {
     text: 'Barto\'s SOLD it! In the spring, over the pass, all ninety-nine verses, to a town made of hay! They\'ll be drowning my brother over there every night, with a chorus!\n\nHaysend. East. Go and make them STOP!',
     calls: 'And if they clap, tell them it was JAM!',
     wait: 'East, over the Proud Pass, and down till it\'s yellow. The man at the gate. Tell him it was jam.',
-    done: 'The one with the bull? We\'ve only got as far as verse nine. Somebody lights a lamp in verse ten, so I had to take it off them.\n\nAnd they didn\'t die? Neither of them? Well, I wish you\'d said. My wife\'s been wearing black.',
+    done: 'The one with the bull? We\'ve only got as far as verse nine. Somebody lights a lamp in verse ten, so I had to take that one off them.\n\nAnd they didn\'t die? Neither of them? Well, I wish you\'d said. My wife\'s been wearing black.',
     goals: [see('Tell the gate at Haysend')], pay: { goods: { potion: 2, stew: 2 } },
   },
 };
