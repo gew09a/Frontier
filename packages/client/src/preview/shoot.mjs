@@ -19,7 +19,7 @@ for (let i = 0; i < rest.length; i += 2) {
     console.log(rest[i], JSON.stringify(info));
     continue;
   }
-  await page.goto(`http://127.0.0.1:${port}/preview.html?${rest[i + 1]}`);
+  await page.goto(`http://127.0.0.1:${port}/preview.html?${rest[i + 1]}`, { timeout: 240_000 });
   const ok = await page.waitForFunction('window.__ready === true', null, { timeout: 300_000 }).then(() => true, () => false);
   await page.screenshot({ path: `${dir}/${rest[i]}.${ext}`, timeout: 240_000 });
   console.log(rest[i], ok ? JSON.stringify(await page.evaluate('window.__preview')) : 'NOT READY');

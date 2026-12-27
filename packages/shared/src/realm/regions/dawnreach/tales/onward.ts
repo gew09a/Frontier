@@ -13,7 +13,7 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
   },
   one_stitch: {
     level: 20, name: 'It Came Back Too Clean', giver: 'kole', ender: 'purl', minLevel: 19, weight: 0.4,
-    text: 'I sent eleven coats down to the Bleachfields, to be cleaned. I got twelve back.\n\nIt\'s a soldier\'s. It\'s been washed twice, and there\'s a darn in the front, as wide as a thumb. Ask Agnes Purl whose it was.',
+    text: 'I sent eleven coats down to the Bleachfields, to be cleaned. I got twelve back.\n\nThe odd one\'s a soldier\'s. It\'s been washed twice, and there\'s a darn in the front, as wide as a thumb. Ask Agnes Purl whose it was.',
     calls: 'Ask her whose it was!',
     wait: 'West, by the river. It\'s all white, you\'ll want to wipe your feet.',
     done: 'That got in with yours. I\'ve such a lot of those. It\'ll be the front that wants doing, it\'s always the front.\n\nNo, I don\'t ask, my love. If I started asking, I\'d have to ask how many.',
@@ -23,7 +23,7 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
     level: 21, name: 'They Opened the Gate', giver: 'shaw', ender: 'strood', minLevel: 20, weight: 0.4,
     text: 'You hear that, at night? Hounds. The good houses keep forty, and nobody walks them, and somebody opened the gate and felt very kind about it.\n\nThey\'re up in the Chase. The Keeper will shoot them. Ask her what else could be done.',
     calls: 'Don\'t tread on anything!',
-    wait: 'North, where the park is. Look where you put your feet. She will be.',
+    wait: 'North, where the park is. Look where you put your feet. She\'ll be looking.',
     done: 'You\'re from Shaw. You walked on the edges. Somebody\'s told you something, then.\n\nI\'ve had them in my sights since Tuesday. I lift my arm, and they sit down and look at it. I can\'t shoot a thing that\'s doing as it\'s told.',
     goals: [see('See the Keeper of the Chase')], pay: { goods: { potion: 2 } },
   },

@@ -266,7 +266,7 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
     const kinds = new Set(book.tales.flatMap((t) => t.goals.map((g) => g.t)));
     for (const k of ['kill', 'collect', 'use', 'talk', 'explore', 'useOn', 'defend', 'escort'] as const) if (!kinds.has(k)) hint(`size: no tale has a goal of the kind "${k}"`);
     for (const f of ['trainer', 'inn', 'stable', 'vendor'] as const) if (!Object.values(book.people).some((p) => p[f])) bad(`size: there is no ${f === 'vendor' ? 'merchant' : f} in the whole region`);
-    for (let l = lowest; l <= highest; l++) if (!book.tales.some((t) => t.level === l && !t.repeat)) bad(`size: no tale for level ${l}`);
+    for (let l = lowest; l <= highest; l++) if (!book.tales.some((t) => !t.repeat && (t.level === l || (t.level === l + 1 && t.minLevel !== undefined && t.minLevel <= l)))) bad(`size: no tale for level ${l}`); // Of that level, or one above it and meant for it as well.
     if (!book.tales.some((t) => t.classId)) hint('size: no tale for a single class');
   }
 }

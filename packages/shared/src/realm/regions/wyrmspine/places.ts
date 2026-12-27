@@ -49,7 +49,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['boats', 'hurdles*2', 'bone_field', 'dead_wood'],
   },
   hatchery_yard: {
-    name: 'The Hatchery Yard', blurb: 'Whitewash, geraniums, and a sign: Visitors Welcome on Sundays. There is no Sunday on the other side.', levels: [47, 48], at: by('red_hatchery', 'sw', 25), r: 106, every: 33,
+    name: 'The Hatchery Yard', blurb: 'Whitewash, geraniums, and a sign: Visitors Welcome on Sundays. Inside, no day is ever Sunday.', levels: [47, 48], at: by('red_hatchery', 'sw', 25), r: 106, every: 33,
     packs: [{ who: ['provident_man', 'provident_man'], share: 3 }, { who: ['provident_man', 'provident_nurse'], share: 3 }, { who: ['under_bearer'], share: 2 }],
     grounds: ['waiting_rows'],
   },
@@ -108,7 +108,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['waiting_rows*3', 'cairns'],
   },
   egg_vault: {
-    name: 'The Egg Vault', blurb: 'Where one put the ones that did not. There is a hollow for each, and a small stone with nothing on it.', levels: [48, 49], at: by('wyrmspine_ruin_3', 'e', 26), r: 140, every: 39,
+    name: 'The Egg Vault', blurb: 'Where one put the eggs that did not hatch. There is a hollow for each, and a small stone with nothing on it.', levels: [48, 49], at: by('wyrmspine_ruin_3', 'e', 26), r: 140, every: 39,
     packs: [{ who: ['marrow_worm', 'marrow_worm'], share: 2 }, { who: ['carrion_judge', 'carrion_judge', 'carrion_judge'], share: 3 }, { who: ['roc'], share: 1 }, { who: ['ridge_drake'], share: 2 }],
     grounds: ['burial*2', 'bone_field*2', 'stone_row'],
   },
