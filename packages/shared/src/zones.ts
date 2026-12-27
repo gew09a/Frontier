@@ -13,7 +13,7 @@ import { VALE_STRAW } from './vale/straw.ts';
 import { valeSpawns } from './vale/wild.ts';
 import { joinUnderland, type Underland } from './caves/index.ts';
 import { underlandOf } from './caves/list.ts';
-import { DUNGEONS, dungeonZone, type DungeonId } from './dungeons/index.ts';
+import { DUNGEONS, DUNGEON_IDS, dungeonZone, type DungeonId } from './dungeons/index.ts';
 
 export type ZoneId = 'sandbox' | 'frontier' | 'briarvale' | 'continent' | DungeonId;
 
@@ -153,7 +153,7 @@ export const CONTINENT: ZoneDef = {
   makeCollision: () => createLandCollision({ bounds: CONTINENT_BOUNDS, height: contHeight, water: waterAt, climb: CONTINENT_CLIMB, cliff: WALL, cliffAt: wallIn }),
 };
 
-export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT, drowned_abbey: dungeonZone(DUNGEONS.drowned_abbey) };
+export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, frontier: FRONTIER, briarvale: BRIARVALE, continent: CONTINENT, ...Object.fromEntries(DUNGEON_IDS.map((id) => [id, dungeonZone(DUNGEONS[id])])) as Record<DungeonId, ZoneDef> };
 
 export function collisionForZone(zone: ZoneDef, extra: readonly Collider[] = []): MutableCollisionWorld {
   const below = zone.underland?.() ?? null, joined = (w: MutableCollisionWorld): MutableCollisionWorld => (below ? joinUnderland(w, below) : w);

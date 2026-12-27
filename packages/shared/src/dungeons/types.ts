@@ -55,7 +55,7 @@ export interface PoolDef {
   /** Named surfaces, heights above y = 0. */
   levels: Readonly<Record<string, number>>;
   start: string;
-  /** What colour it is, and whether something shines in it. */
+  /** What colour it is, and whether something shines in it: LOOKS in the client's env/dungeon/water.ts. `flour` lies dry in drifts, and glows before it catches. */
   look?: string;
 }
 
@@ -254,6 +254,8 @@ export interface DungeonDef {
   /** Said when the last boss is down. */
   ending: string;
   levels: readonly [number, number];
+  /** For how many it is meant. Only advice: said at the door and in the window, and nobody is kept out. Left out: one to five. */
+  party?: readonly [min: number, max: number];
   /** Where on the continent it is (Site.id), and where people stand after coming out, from the site. */
   site: string;
   rooms: readonly RoomDef[];

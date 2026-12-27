@@ -1,5 +1,7 @@
-import { ENEMIES, clampPlayers, dungeonScale, enemyStats, groundOf, membersFor, postOf, resolveCollisions, type EnemyId, type PackDef } from '@frontier/shared';
+import { ENEMIES, clampPlayers, removeThreat, dungeonScale, enemyStats, groundOf, membersFor, postOf, resolveCollisions, type EnemyId, type PackDef } from '@frontier/shared';
 import { stopMoving, requestState } from '../../sim/ai/types.ts';
+import { removeAuras } from '../../sim/combat/auras.ts';
+import { endField } from '../../sim/combat/fields.ts';
 import { joinFight } from '../../sim/combat/threat.ts';
 import { createEnemy, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, removeEntity } from '../../sim/zone.ts';
@@ -102,6 +104,16 @@ export function someoneDied(life: DungeonLife, e: EnemyEntity, earners: readonly
   const boss = post.of ? life.bosses.get(post.of) : undefined;
   if (!boss?.adds.delete(e.id)) return;
   if (![...boss.adds].some((id) => life.zone.enemies.get(id)?.def.id === e.def.id)) happen(life, `adds:${e.def.id}:down`, boss);
+}
+
+/**
+ * He is back at the checkpoint, and out of whatever killed him. What he has left bleeding or burning goes out with him: it would
+ * put him on the list of a boss who finishes a long spell first, and who then runs after him against a door that is shut.
+ */
+export function forgetFallen(life: DungeonLife, p: PlayerEntity): void {
+  const { zone } = life;
+  for (const e of zone.enemies.values()) if (e.state !== 'dead') { removeAuras(zone, e, (a) => a.by.owner === p.id); removeThreat(e.threat, p.id); }
+  for (const f of zone.fields.filter((q) => q.by.owner === p.id)) endField(zone, f, false);
 }
 
 export function someoneGaveUp(life: DungeonLife, e: EnemyEntity): void {
