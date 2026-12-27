@@ -104,6 +104,23 @@ describe('parties', () => {
     expect(a.party).toBeNull();
   });
 
+  it('hear where somebody is together with the news that they are in another land, not a moment later', () => {
+    make();
+    const a = join('Ann'), b = join('Ben');
+    team(a, b);
+    run(300);
+    // Whenever it happens between two rounds of news.
+    for (let i = 0; i < 5; i++) {
+      run(50); heard(a);
+      movePlayer(world, b, i % 2 ? 'sandbox' : 'drowned_abbey');
+      run(50);
+      const news = heard(a).filter((m) => m.t === 'party' || m.t === 'partyVitals'), at = news.findIndex((m) => m.t === 'party');
+      expect(at).toBeGreaterThanOrEqual(0);
+      const v = news[at + 1];
+      expect(v?.t === 'partyVitals' && v.v.find((x) => x[0] === b.id)?.slice(5, 7)).toEqual([Math.round(b.move.x * 10) / 10, Math.round(b.move.z * 10) / 10]);
+    }
+  });
+
   it('tell each other how they are doing, wherever they are', () => {
     make();
     const a = join('Ann'), b = join('Ben');

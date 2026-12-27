@@ -96,7 +96,9 @@
 .vein__name { font: 700 13px/1.1 var(--sans); color: #f2e4c4; white-space: nowrap; text-shadow: 0 0 2px #14101a, 0 1px 2px #14101a, 0 0 4px #14101a; }
 .vein.is-wanted .vein__name { color: #ffdc7e; }
 .vein.is-wanted .vein__pic { outline: 2.5px solid #ffdc7e; outline-offset: 1px; background-color: rgb(20 16 26 / .6); }
-.mini__dot.is-stuff { width: 7px; height: 7px; left: -3.5px; top: -3.5px; border-radius: 0; rotate: 45deg; border-width: 1.5px; background: #c9b48a; }
-.mini__dot.is-metal { background: #e0713f; }
-.mini__dot.is-timber { background: #c79a62; }
-.mini__dot.is-fibre { background: #8fbf5a; }
+/* What is turned is the drawing inside: `rotate` on the dot itself would swing it round the corner of the map, away from its place, which is set by `transform`. */
+.mini__dot.is-stuff { --stuff: #c9b48a; width: 7px; height: 7px; left: -3.5px; top: -3.5px; border: 0; background: none; }
+.mini__dot.is-stuff::before { content: ""; position: absolute; inset: 0; box-sizing: border-box; rotate: 45deg; border: 1.5px solid var(--ink); background: var(--stuff); }
+.mini__dot.is-metal { --stuff: #e0713f; }
+.mini__dot.is-timber { --stuff: #c79a62; }
+.mini__dot.is-fibre { --stuff: #8fbf5a; }

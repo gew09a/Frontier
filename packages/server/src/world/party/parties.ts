@@ -204,7 +204,8 @@ export function tendParties(w: World): void {
         told.set(p, { party, version: party.version, zones });
         tell(p, { t: 'party', party: { leader: party.leader, me: m.who, members: party.members.map((o) => ({ who: o.who, id: o.player?.id ?? null, name: o.name, classId: o.classId, level: o.level, zone: o.player?.zoneId ?? null, here: o.player?.zoneKey === p.zoneKey })) } });
       }
-      if (vitals) tell(p, { t: 'partyVitals', v: v ??= party.members.flatMap((o) => (o.player ? [vitalsOf(o.player)] : [])) });
+      // Also with every new roster: who has gone to another land has a new place with it. The old one, read on the new map, would be somewhere he has never been.
+      if (vitals || told.get(p) !== last) tell(p, { t: 'partyVitals', v: v ??= party.members.flatMap((o) => (o.player ? [vitalsOf(o.player)] : [])) });
     }
   }
 }

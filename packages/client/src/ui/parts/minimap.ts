@@ -5,6 +5,7 @@ import type { ClientEntity } from '../../contracts.ts';
 import { div, flagOf, h, keepFocusOut, placeOf, shownOf } from '../dom.ts';
 import { iconClass, shopIcon } from '../icons/index.ts';
 import { MAP_H, MAP_W, toMap } from '../map/geometry.ts';
+import { spotOfMate } from '../map/mates.ts';
 import { createLiveSheet, type LiveSheet } from '../map/land/sheet.ts';
 import { mapPaper } from '../map/paper.ts';
 import { HALL_K, hallSheet } from '../map/hallPaper.ts';
@@ -59,7 +60,7 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
   const rim = div(`mini__goal ${iconClass('mk', 'goal')}`, el), rimShown = shownOf(rim), rimAt = placeOf(rim);
   rimShown(false);
 
-  const mark = (into: HTMLElement, cls: string) => { const e = div(cls, into); e.hidden = true; let last = cls; return { shown: shownOf(e), at: placeOf(e), look(v: string) { if (v !== last) { last = v; e.className = v; } } }; };
+  const mark = (into: HTMLElement, cls: string) => { const e = div(cls, into); e.hidden = true; let last = cls, way = ''; return { shown: shownOf(e), at: placeOf(e), turn(rad: number) { const v = `${Math.round((rad * 180) / Math.PI)}deg`; if (v !== way) { way = v; e.style.setProperty('--turn', v); } }, look(v: string) { if (v !== last) { last = v; e.className = v; } } }; };
   const dots = Array.from({ length: DOTS }, () => mark(dotsAt, 'mini__dot')), pins = Array.from({ length: PINS }, () => mark(pinsAt, 'mini__pin ic')), mates = Array.from({ length: 4 }, () => mark(matesAt, 'mini__mate')), rings = Array.from({ length: 6 }, () => { const e = div('mini__ring', goalRings); e.hidden = true; return { e, shown: shownOf(e), at: placeOf(e), r: 0 }; });
   let usedDots = 0, usedPins = 0;
 
@@ -119,12 +120,13 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
       if (d >= DOTS - 6 || !craftStore.grown(n.id)) continue;
       const at = s.to(n.x, n.z), dot = dots[d++]!; dot.look(`mini__dot is-stuff is-${n.material.family}`); dot.at(at.x * K, at.y * K); dot.shown(true);
     }
-    // My party: the same mark as on the big map. Whoever is further away than this map reaches stands at its rim, a little smaller.
+    // My party: the same mark as on the big map. Whoever is further away than this map reaches is a dot at its rim that points to him, and whoever is behind a door of this land stands at the door.
     let n = 0;
     for (const m of state.party?.members ?? []) {
-      if (m.isMe || !m.here || m.id === null || n >= mates.length) continue;
-      const e = state.entities.get(m.id), far = (HALF / K / (s.per ?? 1)) * 0.86, dx = (e?.x ?? m.x) - me.x, dz = (e?.z ?? m.z) - me.z, l = Math.hypot(dx, dz) || 1, f = Math.min(1, far / l), at = s.to(me.x + dx * f, me.z + dz * f), k = mates[n++]!;
-      k.look(`mini__mate ${iconClass('cl', m.classId)}${m.dead ? ' is-dead' : ''}${f < 1 ? ' is-far' : ''}`); k.at(at.x * K, at.y * K); k.shown(true);
+      const spot = m.isMe || n >= mates.length ? null : spotOfMate(m, zone);
+      if (!spot) continue;
+      const e = spot.exact ? state.entities.get(m.id!) : undefined, far = (HALF / K / (s.per ?? 1)) * 0.86, dx = (e?.x ?? spot.x) - me.x, dz = (e?.z ?? spot.z) - me.z, l = Math.hypot(dx, dz) || 1, f = Math.min(1, far / l), at = s.to(me.x + dx * f, me.z + dz * f), k = mates[n++]!;
+      k.look(`mini__mate ${iconClass('cl', m.classId)}${m.dead ? ' is-dead' : ''}${spot.exact ? '' : ' is-there'}${f < 1 ? ' is-far' : ''}`); k.turn(f < 1 ? Math.atan2(dx, -dz) : 0); k.at(at.x * K, at.y * K); k.shown(true);
     }
     for (; n < mates.length; n++) mates[n]!.shown(false);
     for (let i = d; i < usedDots; i++) dots[i]!.shown(false);
