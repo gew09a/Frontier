@@ -3,6 +3,7 @@ import type { ActionId } from '../../input/bindings.ts';
 import type { PartyMemberView } from '../../game/party/partyState.ts';
 import { div, flagOf, h, keepFocusOut, numberOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
+import { mateWord } from '../logic/mates.ts';
 import type { Part, Ui } from '../ui.ts';
 import { createAuraBar } from './auras.ts';
 import { createGauge } from './gauge.ts';
@@ -63,7 +64,7 @@ export function createPartyFrames(ui: Ui): Part {
         r.dead(dead); r.away(m.id === null); r.far(m.id !== null && dist > REACH_M);
         r.target(m.id !== null && state.targetId === m.id);
         r.aimed(m.id !== null && hunted.has(m.id));
-        r.word(m.id === null ? 'away' : dead ? 'dead' : !m.here ? 'elsewhere' : !e ? 'far off' : '');
+        if (slow) r.word(mateWord({ ...m, dead }, me, !!e));
         if (slow) harm[i] = e ? e.auras.filter(matters) : [];
         r.auras.update(harm[i] ?? NONE, srv);
       }
