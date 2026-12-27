@@ -1,0 +1,69 @@
+import { CONTINENT, REGIONS, REGION_IDS, regionAt, waystoneSites, type RegionId } from '@frontier/shared';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { die, respawn } from '../src/sim/combat/death.ts';
+import { respawnPoint } from '../src/sim/spawnPoint.ts';
+import { teleportPlayer } from '../src/sim/teleport.ts';
+import { createWorld, spawnCharacter, spawnPlayer } from '../src/sim/world.ts';
+import type { Zone } from '../src/sim/zone.ts';
+import { captureState } from '../src/db/state.ts';
+import { installRealLand } from '../src/world/land.ts';
+
+let zone: Zone, world: ReturnType<typeof createWorld>;
+beforeAll(() => { installRealLand(); world = createWorld([CONTINENT], 11, 0, { start: 'continent' }); zone = world.zones.get('continent')!; }, 240_000);
+
+const low = (r: RegionId): number => REGIONS[r].levels[0], EASIEST = Math.min(...REGION_IDS.map(low));
+/** Two levels and more above somebody, and it is over his head, as in the vale. The easiest is for everybody: it is where one comes from. */
+const isFor = (r: RegionId | null, level: number): boolean => r === null || low(r) < level + 2 || low(r) === EASIEST;
+
+/** A step over every border there is: a hundred metres into one country from the other, by the names of both. */
+const STEP = 100, MOST = 9;
+interface Over { x: number; z: number; from: RegionId; into: RegionId }
+let known: Map<string, Over[]> | null = null;
+function borders(): Map<string, Over[]> {
+  if (known) return known;
+  const out = known = new Map<string, Over[]>(), { minX, maxX, minZ, maxZ } = CONTINENT.bounds;
+  for (let x = minX; x <= maxX; x += 50) for (let z = minZ; z <= maxZ; z += 50) {
+    const into = regionAt(x, z);
+    if (into) for (const [dx, dz] of [[STEP, 0], [-STEP, 0], [0, STEP], [0, -STEP]] as const) {
+      const from = regionAt(x + dx, z + dz);
+      if (from && from !== into) { const k = `${from} > ${into}`; out.set(k, [...out.get(k) ?? [], { x, z, from, into }]); }
+    }
+  }
+  // Spread along the whole of it, not the first few of one corner.
+  for (const [k, all] of out) out.set(k, all.filter((_, i) => i % Math.ceil(all.length / MOST) === 0));
+  return out;
+}
+
+describe('waking up', () => {
+  it('is never in a country over one\'s head, on whichever side of a border one has fallen, and whatever stones one has touched', () => {
+    const all = borders(), bad: string[] = [], every = waystoneSites().map((s) => s.id);
+    expect(all.size).toBeGreaterThan(20);
+    for (const [k, steps] of all) for (const s of steps) for (const level of new Set([low(s.from), REGIONS[s.from].levels[1], low(s.into)])) for (const ways of [[], every]) {
+      const at = respawnPoint(zone, s.x, s.z, 0, ways, null, level), where = regionAt(at.x, at.z);
+      if (!isFor(where, level)) bad.push(`${k} at ${s.x}, ${s.z}, level ${level}${ways.length ? ' with every stone' : ''}: wakes up in ${where}`);
+    }
+    expect([bad.length, bad.slice(0, 12)]).toEqual([0, []]);
+  }, 240_000);
+
+  it('stays in the country one has fallen in, if one is strong enough for it', () => {
+    for (const steps of borders().values()) for (const s of steps.slice(0, 3)) {
+      const at = respawnPoint(zone, s.x, s.z, 0, [], null, low(s.into)), here = regionAt(at.x, at.z);
+      expect(here, `fallen at ${s.x}, ${s.z} in ${s.into}`).toBe(s.into);
+    }
+  }, 240_000);
+
+  it('is in the easiest country for whoever is too weak for all of them', () => {
+    for (const steps of borders().values()) { const s = steps[0]!, at = respawnPoint(zone, s.x, s.z, 0, [], null, 3); expect(low(regionAt(at.x, at.z)!)).toBe(EASIEST); }
+  }, 240_000);
+
+  it('goes the same way for whoever closes the game on the ground and comes back later', () => {
+    const steps = [...borders()].find(([k]) => k === 'skerrow > gloamwood')![1], s = steps[Math.floor(steps.length / 2)]!;
+    const p = spawnPlayer(zone, 'Una', 'mage'); p.level = 20; teleportPlayer(zone, p, s.x, s.z);
+    die(zone, p, null);
+    const state = captureState(p);
+    respawn(zone, p);
+    expect(isFor(regionAt(p.move.x, p.move.z), 20)).toBe(true);
+    const { player } = spawnCharacter(world, { id: 'later', name: 'Una', classId: 'mage', lease: 'x', version: 1, rewards: [], state });
+    expect(isFor(regionAt(player.move.x, player.move.z), 20), `woke up in ${regionAt(player.move.x, player.move.z)}`).toBe(true);
+  });
+});
