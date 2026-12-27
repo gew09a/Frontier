@@ -51,7 +51,7 @@ describe('the accounts, for the one who runs the game', () => {
     // One who has made an account and no more, and a character that was deleted.
     await s.api.register('onlymade');
     const old = await s.api.create(other.token, 'Goner', 'warrior');
-    await s.api.call('DELETE', `/api/characters/${old.id}`, undefined, other.token);
+    expect((await s.api.call('DELETE', `/api/characters/${old.id}`, { confirmName: 'Goner' }, other.token)).status).toBe(204);
     const list = (await ask(a))!;
     expect(list.counts).toEqual({ all: 4, now: 2, day: 2, week: 2, never: 2, made: 4 });
     expect(list.hits).toBe(4);
@@ -175,7 +175,8 @@ describe('time played', () => {
     // Time he is away does not count, and coming back begins where it was.
     await sleep(1500);
     const c = await play(s.url, hero), again = performance.now();
-    c.input.mz = 1; await sleep(1000); c.input.mz = 0;
+    // Where there is room to walk: whoever only stands there gives nothing to save, and is counted up to his last save.
+    c.input.mz = -1; await sleep(1000); c.input.mz = 0;
     await c.close();
     await until('more', async () => await stored(hero.character.id) > first + 700);
     await sleep(300);
