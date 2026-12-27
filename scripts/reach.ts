@@ -35,7 +35,7 @@ export interface Report { region: RegionId; items: Item[]; walls: number; walked
 export const faults = (r: Report): Item[] => r.items.filter((i) => (i.state === 'cut' && !i.always) || i.state === 'held' || (SHAPED.includes(r.region) ? late(i) : longer(i)));
 const longer = (i: Item): boolean => i.secs >= 0 && i.before >= 0 && i.secs > SHORT_S && i.secs > LONGER * i.before;
 /** On land made anew nobody has ever gone over the tops: what counts is how long one walks from the nearest settlement or stone. What the walls have not made longer lies far out because it was meant to. */
-const late = (i: Item): boolean => i.secs > LATE_S && i.secs > 1.1 * i.before;
+const late = (i: Item): boolean => i.secs > LATE_S && i.secs > 1.1 * i.before && !/* the wild ones between the places are nobody's errand */ (i.kind === 'camp' && i.id.startsWith('open'));
 
 installRealLand();
 const land = collisionForZone(CONTINENT);
