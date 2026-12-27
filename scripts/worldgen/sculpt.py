@@ -59,7 +59,7 @@ FOOT = dict(open=0.74, thick=(26, 78), crest=30, hang=(1.7, 3.0), space=320, big
 RANGES = {'stormcrown': 1.0, 'wyrmspine': 1.0, 'highmarch': 0.55, 'skerrow': 0.35}
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
-STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('hollowdown',), ('the gap at Highanvil',), ('amberveldt',), ('jadewater',), ('sunscar',), ('frostmere',), ('gloamwood',), ('palewaste',), ('three passes in Stormcrown',), ('the plate above Fourwinds',), ('two passes in the ice wall',)]
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('hollowdown',), ('the gap at Highanvil',), ('amberveldt',), ('jadewater',), ('sunscar',), ('frostmere',), ('gloamwood',), ('palewaste',), ('three passes in Stormcrown',), ('the plate above Fourwinds',), ('two passes in the ice wall',), ('steps under the arrow',)]
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
@@ -779,13 +779,54 @@ GAPS = {'four passes in Skerrow': [([(-4528, -3264), (-4563, -3280), (-4604, -32
                                       ([(4200, -968), (4201, -930), (4199, -890), (4202, -850), (4197, -815), (4182, -792), (4156, -784), (4122, -792)], 10.0, 0.39, True)],
         # Down to the Long Silence, and from the Rows to the north coast.
         'two passes in the ice wall': [([(-486, -4342), (-505, -4375), (-530, -4405), (-552, -4440), (-566, -4480), (-578, -4520), (-592, -4560)], 9.0, 0.48, True),
-                                       ([(-212, -4608), (-192, -4610), (-172, -4615), (-150, -4621), (-126, -4622), (-106, -4618)], 8.0, 0.42, True)]}
+                                       ([(-212, -4608), (-192, -4610), (-172, -4615), (-150, -4621), (-126, -4622), (-106, -4618)], 8.0, 0.42, True)],
+        'steps under the arrow': [([(-3738, -3030), (-3735, -3038), (-3728, -3047), (-3719, -3056), (-3711, -3066), (-3708, -3077), (-3704, -3090)], 8.0, 0.42, True),
+                                 # From the beach up to Father Crake, and over the ridge west of his chapel: the arrow's own way.
+                                 ([(-3680, -3118), (-3665, -3135), (-3657, -3143), (-3655, -3151), (-3658, -3159), (-3651, -3165), (-3643, -3173), (-3635, -3180), (-3612, -3180), (-3602, -3182), (-3586, -3198), (-3570, -3212), (-3552, -3223), (-3537, -3231), (-3522, -3243), (-3509, -3251), (-3504, -3274)], 8.0, 0.42, True),
+                                 ([(-3722, -3302), (-3733, -3316), (-3740, -3324), (-3742, -3334), (-3742, -3345), (-3741, -3356), (-3737, -3365), (-3739, -3376), (-3748, -3392)], 8.0, 0.42, True),
+                                 # To the Cape, to Cold Skerry, to the Glass Sands, off the beach at the Hard.
+                                 ([(-3808, -3585), (-3808, -3557), (-3812, -3546), (-3818, -3537), (-3817, -3527), (-3813, -3516), (-3807, -3506), (-3798, -3495), (-3786, -3483)], 10.0, 0.42, True),
+                                 ([(-3841, -3164), (-3844, -3179), (-3844, -3190), (-3840, -3200), (-3836, -3210), (-3832, -3220), (-3828, -3230), (-3823, -3240), (-3812, -3250)], 8.0, 0.42, True),
+                                 ([(-3900, -2352), (-3898, -2339), (-3896, -2327), (-3891, -2316), (-3889, -2304), (-3886, -2292), (-3886, -2276)], 8.0, 0.42, True), ([(-3588, -2656), (-3584, -2663), (-3582, -2675), (-3574, -2683), (-3558, -2682)], 7.0, 0.42, True),
+                                 # A hillside that was neither slope nor wall.
+                                 ([(-3930, -3316), (-3908, -3319), (-3888, -3321), (-3868, -3321), (-3848, -3321), (-3830, -3322)], 7.0, 0.42, True),
+                                  # Wyrmspine; the Cinderlands: a terrace in a valley no feet came up to, its neighbour, a ravine to cross, and a ledge before the Long Acres.
+                                  ([(1612, -2056), (1610, -2036), (1608, -2014), (1606, -1996), (1602, -1974)], 7.0, 0.42, True),
+                                  ([(3142, -3890), (3147, -3852), (3152, -3832), (3165, -3815), (3185, -3806), (3198, -3792)], 7.0, 0.42, True), ([(3236, -3898), (3238, -3875), (3242, -3855), (3247, -3832)], 7.0, 0.42, True),
+                                  ([(3412, -3996), (3436, -3990), (3456, -3982), (3474, -3971), (3492, -3963), (3516, -3957)], 7.0, 0.42, True), ([(2932, -2388), (2931, -2360), (2931, -2340), (2931, -2316)], 7.0, 0.42, True),
+                                  # Small ones: Stormcrown, Jadewater.
+                                  ([(1411, -464), (1420, -445), (1427, -428), (1428, -408), (1424, -388)], 7.0, 0.36, True),
+                                  ([(54, 3300), (70, 3301), (80, 3301), (92, 3300), (113, 3298)], 7.0, 0.42, True)]}
 
 # Stones to wake up at, set by hand where one walks back for minutes and no road comes by: number, country, where, and which way they look.
 STONES = {'the plate above Fourwinds': [(64, 'jadewater', 1100.0, 2000.0, 0.44)]}
 
+# Where a road stands over the ground beside it like a step: a spot on it, and how far to both sides along it its shoulders are laid gently.
+SHOULDERS = {'steps under the arrow': [(-3628.4, -2916.4, 32)]}
 
-def widen(done, line, half, grade=None, _quiet=False):
+
+def shoulders(h, roads, spots):
+    """The ground beside a road comes up to it, a quarter as steep as one climbs at most; nothing is taken away."""
+    h, roads = h.copy(), list(roads)
+    for x, z, far in spots:
+        n = min(range(len(roads)), key=lambda n: np.hypot(roads[n]['x'] - x, roads[n]['z'] - z).min())
+        l, d = roads[n], np.hypot(roads[n]['x'] - x, roads[n]['z'] - z)
+        # Where the road itself breaks it is evened out, most at the spot and not at all where the shoulders end.
+        lv = np.asarray(l['level'], float)
+        l = roads[n] = dict(l, level=lv + (H.ease(lv, 2.2) - lv) * (1 - smooth(0.4 * far, far, d)))
+        k = np.flatnonzero(d < far)
+        s = H.along(l['x'][k], l['z'][k])
+        t = np.linspace(0, s[-1], int(s[-1]) + 1)
+        px, pz, lv, half = [np.interp(t, s, np.asarray(l[q], float)[k]) for q in ('x', 'z', 'level', 'half')]
+        lv = H.ease(lv, 4)
+        c, r = [slice(int((v.min() - 25 + HALF) / CELL), int((v.max() + 25 + HALF) / CELL) + 2) for v in (px, pz)]
+        xs, zs = np.meshgrid(np.arange(c.start, c.stop) * CELL - HALF, np.arange(r.start, r.stop) * CELL - HALF)
+        over = np.maximum(np.hypot(xs[..., None] - px, zs[..., None] - pz) - half, 0)
+        h[r, c] = np.maximum(h[r, c], (lv - 0.05 - 0.22 * over).max(-1))
+    return h, roads
+
+
+def widen(done, line, half, grade=None, _quiet=False, far=45):
     """The rock beside a way that is too narrow. The way itself keeps its height, and nothing is banked up. With a `grade` there was no way yet:
     a gorge is cut that rises no steeper than that from its lower end to where it meets the ground above. `_quiet`: see `anew`, the bottom
     of the gorge gets no steps of rock two metres wide, which nobody can climb and no map of five metres shows."""
@@ -802,7 +843,7 @@ def widen(done, line, half, grade=None, _quiet=False):
     wide = half * (0.55 + 0.45 * smooth(0, 16, end) if grade is None else 1) + (3 if grade is None else 1.5) * fbm(xs.astype(np.float32), zs.astype(np.float32), SEED + 795, 30, 2)
     cut = level[i] + 0.12 * near + 2.3 * np.maximum(near - wide, 0)
     part = h[r, c]
-    h[r, c] = np.minimum(part, np.where(near < 45, cut, 1e9))
+    h[r, c] = np.minimum(part, np.where(near < far, cut, 1e9))
     return dict(done, people=dict(done['people'], h=h))
 
 
@@ -825,11 +866,12 @@ def anew(done, say, grows, base):
         elif on[0] in GAPS:
             say('stage', k, *on)
             for gap in GAPS[on[0]]:
-                out = widen(out, *gap)
+                # A step is no gorge: beside it no hillside is taken down.
+                out = widen(out, *gap, far=22 if on[0] == 'steps under the arrow' else 45)
             # Once strict countries stand on it, every river and lake lies where it lies.
             late = bool(set(made) - FINISHED)
             out = out if late else levelled(out, made, say)
-            h, roads = W.mend(out['people']['h'], out['people']['roads'], out['water']['rivers'], say, name=on[0])
+            h, roads = W.mend(*shoulders(out['people']['h'], out['people']['roads'], SHOULDERS.get(on[0], [])), out['water']['rivers'], say, name=on[0])
             stones = [dict(id=f'waystone_{n}', kind='waystone', region=c, x=x, z=z, yaw=yaw, r=5, name='') for n, c, x, z, yaw in STONES.get(on[0], [])]
             out = dict(out, people=dict(out['people'], h=h, roads=roads, sites=[*out['people']['sites'], *stones]))
             xs, zs = np.meshgrid(np.linspace(-HALF, HALF, base['region'].shape[1]), np.linspace(-HALF, HALF, base['region'].shape[0]))
@@ -893,8 +935,9 @@ def fenced(done, got, on, say):
     rivers = B.level_out(B.below_roads(got['water']['rivers'], new['roads'], here), new['h'], mine, say, True)
 
     # Now that the water stands where it stays: every ford shallow, and none on the lip of a fall.
-    ground, new['roads'] = W.mend(new['h'], new['roads'], rivers, say, here, on[0])
-    new['h'] = np.where(five > 0, ground, p['h']).astype(np.float32)
+    if on[0] not in W.AS_DRAWN:
+        ground, new['roads'] = W.mend(new['h'], new['roads'], rivers, say, here, on[0])
+        new['h'] = np.where(five > 0, ground, p['h']).astype(np.float32)
 
     def outside(lines):
         """Every point that lies in somebody else's country, once, and how it is there."""
