@@ -1,4 +1,4 @@
-import { ENEMIES, forPlayers, groundOf, type BossDef, type BossState } from '@frontier/shared';
+import { ENEMIES, forPlayers, groundFor, type BossDef, type BossState } from '@frontier/shared';
 import { steerToward } from '../../sim/ai/steering.ts';
 import { stopMoving } from '../../sim/ai/types.ts';
 import { applyAura } from '../../sim/combat/auras.ts';
@@ -161,11 +161,11 @@ function crash(life: DungeonLife, run: BossRun, e: EnemyEntity, c: NonNullable<B
   if (c.say) emitAt(life.zone, { e: 'say', id: e.id, text: c.say }, e.move.x, e.move.z);
 }
 
-export const isInside = (run: BossRun, life: DungeonLife, who: PlayerEntity | EnemyEntity): boolean => run.arena.has(groundOf(life.def.id).roomAt(who.move.x, who.move.z)?.id ?? '');
+export const isInside = (run: BossRun, life: DungeonLife, who: PlayerEntity | EnemyEntity): boolean => run.arena.has(groundFor(life.def).roomAt(who.move.x, who.move.z)?.id ?? '');
 
 /** The doors shut when everybody is in the room, the host included. Whoever dawdles is brought in. */
 function seal(life: DungeonLife, run: BossRun): void {
-  const { zone, def } = life, ground = groundOf(def.id), gates = run.def.seals ?? [];
+  const { zone, def } = life, ground = groundFor(def), gates = run.def.seals ?? [];
   const e = entityOf(life, run)!, fight = fighters(life, run), out = [...zone.players.values()].filter((p) => p.state !== 'dead' && !isInside(run, life, p) && (fight.includes(p) || Math.hypot(p.move.x - e.home.x, p.move.z - e.home.z) < COMPANY_M));
   if (out.length > 0 && zone.now - run.startedAt < SEAL_AFTER_MS) return;
   if (out.length > 0) {

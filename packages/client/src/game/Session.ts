@@ -1,3 +1,4 @@
+import { farLights } from '../render/env/continent/farLight.ts';
 import {
   AFAR_EVERY_TICKS, TICK_MS, WORLD_ABILITIES, collisionForZone, isDungeon, isUnder, sheetOf, trueX,
   type AfarNews, type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type NodeId, type SceneId, type ServerMsg, type SnapMsg, type WireNode, type ZoneDef, type ZoneId,
@@ -270,6 +271,7 @@ export function createSession(d: SessionDeps): Session {
       case 'talk': bus.emit({ e: 'local:talk', npc: m.npc, who: m.who, text: m.text, ...(m.said ? { said: true as const } : {}), tales: m.tales, services: m.services, ...(m.answers ? { answers: m.answers } : {}) }); break;
       case 'tales':
         state.tales = { log: m.log.map((t) => ({ ...t, goals: t.goals.map((g) => (isUnder(g.x) ? { ...g, x: trueX(g.x), under: sheetOf(g.x) } : g)) })), done: new Set(m.done), ...(m.resting ? { resting: Object.fromEntries(Object.entries(m.resting).map(([id, s]) => [id, performance.now() + s * 1000])) } : {}) };
+        farLights.done = state.tales.done;
         bus.emit({ e: 'local:tales' });
         break;
       case 'scene': {
@@ -306,6 +308,7 @@ export function createSession(d: SessionDeps): Session {
       case 'friendWord': bus.emit({ e: 'local:friendWord', ok: m.ok, text: m.text }); break;
       case 'sky': setWall(m.wall); decreeWeather(m.weather); bus.emit({ e: 'local:sky', held: m.held }); break;
       case 'devHealth': bus.emit({ e: 'local:devHealth', health: m.health }); break;
+      case 'devAccounts': bus.emit({ e: 'local:devAccounts', to: m.to, list: m.list }); break;
       case 'devLetters': bus.emit({ e: 'local:devLetters', letters: m.letters }); break;
       case 'devSelf': state.desk = { self: m, people: state.desk?.people ?? [] }; bus.emit({ e: 'local:desk' }); break;
       case 'devPeople': if (state.desk) { state.desk = { ...state.desk, people: m.people }; bus.emit({ e: 'local:deskPeople' }); } break;
