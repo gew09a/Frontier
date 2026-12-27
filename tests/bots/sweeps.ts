@@ -4,6 +4,8 @@
  *
  *   node --max-semi-space-size=32 --import tsx tests/bots/sweeps.ts [people: 1] [seconds: 60] [name]
  */
+import { execFileSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
 import { PerformanceObserver } from 'node:perf_hooks';
 import { BRIARVALE, CONTINENT, FRONTIER, SANDBOX } from '@frontier/shared';
 import { runDevCommand } from '../../packages/server/src/dev/commands.ts';
@@ -25,6 +27,9 @@ const wait = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, m
 for (let i = 0; i < 700; i++) { step(); await wait(25); }
 for (const { p } of people) { runDevCommand(world, p, { k: 'ready', level: 12, stay: true } as never); runDevCommand(world, p, { k: 'god', on: true } as never); runDevCommand(world, p, { k: 'goto', to: 'hollowdown' } as never); }
 for (let i = 0; i < 400; i++) { step(); await wait(10); }
+// NAIL=1: the game on the first processor, all its helpers on the second. With a thief on that one it is as where the theft happens below the system, which goes on
+// believing that they work.
+if (process.env.NAIL) for (const id of readdirSync('/proc/self/task')) execFileSync('taskset', ['-cp', Number(id) === process.pid ? '0' : '1', id], { stdio: 'ignore' });
 tidyUp(); await wait(500); pauses = []; bytes = 0;
 timeSystems((system, zone, ms) => { if (ms > 15) pieces.push({ what: `${system} in ${zone}`, at: performance.now(), ms }); });
 const steps: number[] = [], from = performance.now(); let due = from;
