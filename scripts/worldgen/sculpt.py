@@ -12,6 +12,7 @@ import numpy as np
 
 import beds as B
 import downs
+import fens
 import figures as G
 import fire as Y
 import fords as W
@@ -58,7 +59,7 @@ FOOT = dict(open=0.74, thick=(26, 78), crest=30, hang=(1.7, 3.0), space=320, big
 RANGES = {'stormcrown': 1.0, 'wyrmspine': 1.0, 'highmarch': 0.55, 'skerrow': 0.35}
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
-STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('hollowdown',)]
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('hollowdown',), ('sallowfen',)]
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
@@ -792,7 +793,7 @@ def widen(done, line, half, grade=None):
 
 
 # Countries somebody has drawn (drawn.py), and where.
-DRAWN = {'hollowdown': downs.land}
+DRAWN = {'hollowdown': downs.land, 'sallowfen': fens.land}
 
 
 def anew(done, say, grows, base):
