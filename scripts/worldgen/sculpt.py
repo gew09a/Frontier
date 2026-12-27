@@ -13,6 +13,7 @@ import numpy as np
 import beds as B
 import countries as C
 import downs
+import drawn
 import fens
 import figures as G
 import fire as Y
@@ -62,7 +63,11 @@ FOOT = dict(open=0.74, thick=(26, 78), crest=30, hang=(1.7, 3.0), space=320, big
 RANGES = {'stormcrown': 1.0, 'wyrmspine': 1.0, 'highmarch': 0.55, 'skerrow': 0.35}
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
+<<<<<<< HEAD
 STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('hollowdown',), ('sallowfen',), ('elderwood',), ('the gap at Highanvil',), ('amberveldt',), ('jadewater',), ('sunscar',), ('frostmere',), ('gloamwood',), ('palewaste',), ('three passes in Stormcrown',), ('the plate above Fourwinds',), ('two passes in the ice wall',), ('steps under the arrow',), ('heath and open ground',), ('dawnreach',)]
+=======
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('hollowdown',), ('sallowfen',), ('elderwood',), ('dawnreach',), ('a shelf at Old Reedwick',)]
+>>>>>>> ffe0a709e
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
@@ -856,6 +861,8 @@ def widen(done, line, half, grade=None, _quiet=False, far=45):
 
 # Countries somebody has drawn (drawn.py), and where.
 DRAWN = {'hollowdown': downs.land, 'sallowfen': fens.land, 'elderwood': woods.land, 'dawnreach': shires.land}
+# Floors under shallow water, laid when all countries stand: country, then x, z, how long, how wide, which way, how deep (drawn.py).
+FLOORS = {'a shelf at Old Reedwick': [('sallowfen', -3036, 4492, 58, 38, 0, 0.45)]}
 
 
 def anew(done, say, grows, base):
@@ -870,11 +877,18 @@ def anew(done, say, grows, base):
             if k == ready:
                 with open(path, 'rb') as f:
                     out = pickle.load(f)
+<<<<<<< HEAD
         elif on[0] in FACES:
             say('stage', k, *on)
             maps = grows(dict(done, **{q: out[q] for q in ('people', 'water', 'shape')}, sculpt=dict(out, new=out.get('all', out['new']))))['maps']
             here = base['region'] == P.REGIONS.index(FACES[on[0]]) + 1
             out = dict(out, maps=C.opened({q: np.where(here, maps[q], m).astype(np.uint8) if q in ('biomeA', 'biomeB', 'biomeW') else m for q, m in out['maps'].items()}, HALF, C.LATE))
+=======
+        elif on[0] in FLOORS:
+            say('stage', k, *on)
+            for country, *what in FLOORS[on[0]]:
+                out = drawn.shelf(out, Window(out['people']['region'], (country,), ()), *what)
+>>>>>>> ffe0a709e
             with open(path, 'wb') as f:
                 pickle.dump(out, f, protocol=4)
         elif on[0] in GAPS:
@@ -926,7 +940,11 @@ def anew(done, say, grows, base):
                 out['water'] = dict(out['water'], rivers=[dict(r, no=i) for i, r in enumerate(out['water']['rivers'])])
             with open(path, 'wb') as f:
                 pickle.dump(out, f, protocol=4)
+<<<<<<< HEAD
         made += tuple(r for r in on if r not in GAPS and r not in FACES)
+=======
+        made += tuple(r for r in on if r not in GAPS and r not in FLOORS)
+>>>>>>> ffe0a709e
     # The first stages stay as they are in the cache; what follows is done to all of them together.
     return out if 'maps' in out else levelled(out, made, say)
 
