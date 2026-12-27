@@ -34,7 +34,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
     level: 46, name: 'Finders, Keepers', giver: 'tirza', ender: 'wyrmspine:pockets', after: ['hatbox_clean'], minLevel: 44, weight: 0.4,
     text: 'I found a tooth in the wash. It\'s as long as my arm, and I\'m not having it near the whites.\n\nThey\'ve a girl in the Wyrmspine who finds things. She can find who lost it.',
     calls: 'It\'s heavy! Don\'t carry it by the sharp end!',
-    wait: 'East and down, to the Bonepickers\' Camp. Ask for Pockets.',
+    wait: 'North and down, to the Bonepickers\' Camp. Ask for Pockets.',
     done: 'I\'ve GOT that one! I\'ve got the one next to it! They go together, look, click.\n\nWhat\'s in the box? I won\'t take it. I\'ll only find it.',
     cheers: 'Finders keepers! Unless you want it!',
     goals: [see('Bring the tooth to Pockets')], pay: { goods: { potion: 2, swift: 1 } },

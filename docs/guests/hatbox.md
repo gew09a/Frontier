@@ -11,9 +11,9 @@ Two threads, both only in `tales/hatbox.ts` and `tales/onward.ts` of each countr
 - One of them is hard, with a rare reward.
 - `hatbox_on` goes over the border, to whoever has the next country's `hatbox`.
 
-What one learns on the way: a court sent it (Elderwood). The Letter Office in Dawnhold put it on the west coach instead of the east one; it was meant for the Gate at Midmost, which is on no map now (Dawnreach). There is a whistle in it (Jadewater). A seat on the coach was paid for along with it (Frostmere). "N. Hale. A fortnight only. Somebody will come" (the Gloam). It is what a relief gets handed, so it was never for the Keeper (the Pale Waste). Her family, and how one is let go: by a tap, and for an evening, not for good (Cinderlands, Stormcrown, Wyrmspine).
+What one learns on the way: a court sent it (Elderwood). The Letter Office in Dawnhold put it on the wrong coach; where it was meant to go cannot be read, there is tea on the page (Dawnreach). There is a whistle in it (Jadewater). A seat on the coach was paid for along with it (Frostmere). "N. Hale. A fortnight only. Somebody will come" (the Gloam). It is what a relief gets handed, so it was never for the Keeper, and the place is called Midmost, which is on no map now (the Pale Waste). Her family, and how one is let go: by a tap, and for an evening, not for good (Cinderlands, Stormcrown, Wyrmspine).
 
-**The end, in the Riven.** The relief is whoever brings the box. One minds the Gate for an evening, and Nessa Hale goes and sits in the chair that her nephew has kept for her. Then she comes back, because she wants to. She stays the Keeper, so `on_the_latch`, `wants_salt` and `round_once_more` fit before it and after it. The last quest (`hatbox_relief`) also waits for `a_fortnight`, because there she meets one for the first time.
+**The end, in the Riven.** The relief is whoever brings the box. One minds the Gate for an evening, and Nessa Hale goes and sits in the chair that her nephew has kept for her. Then she comes back, because she wants to. She stays the Keeper, so `on_the_latch` and `wants_salt` fit before it and after it. The last quest (`hatbox_relief`) also waits for `round_once_more`, because after it she no longer has to hope that they have written.
 
 ## Quests onward
 
@@ -39,6 +39,6 @@ Three more errands are written and wait for their dungeons, so that nobody is se
 ## Unsure
 
 - Nobody has played it by hand.
-- The last quest of all pays a rare piece, like the other hard ones of the thread. Measured at level 50, twelve tries a wave, each wave by itself: any two who play well win all four, with 54 to 84 of 100 of their health left; one alone falls to the third. *On the Latch*, which pays an epic piece at the same ring, has a Warden whom no two of them beat once.
+- The last quest of all pays an epic piece, as other chains do that end in a stand one can make alone (`token`, `nobody_asked`). To somebody alone the engine sends one enemy a wave, so alone it is not dangerous; somebody who played it alone needed about 85 seconds. The waves as they come to two were measured with bots: two win each of them with half to four fifths of their life left. It pays what the others of its kind pay.
 - Three people called Hale stood in three countries (Slagholm, Highanvil, Ballast). I made one family of them. If they were not meant to be one, say so.
 - Many of the 22 errands within a country may be said by the new threads inside the countries as well. Where that is so, the errand can go: nothing hangs on any of them.

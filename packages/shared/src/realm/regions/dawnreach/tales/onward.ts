@@ -15,7 +15,7 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
     level: 20, name: 'It Came Back Too Clean', giver: 'kole', ender: 'purl', minLevel: 19, weight: 0.4,
     text: 'I sent eleven coats down to the Bleachfields, to be cleaned. I got twelve back.\n\nIt\'s a soldier\'s. It\'s been washed twice, and there\'s a darn in the front, as wide as a thumb. Ask Agnes Purl whose it was.',
     calls: 'Ask her whose it was!',
-    wait: 'North, by the river. It\'s all white, you\'ll want to wipe your feet.',
+    wait: 'West, by the river. It\'s all white, you\'ll want to wipe your feet.',
     done: 'That got in with yours. I\'ve such a lot of those. It\'ll be the front that wants doing, it\'s always the front.\n\nNo, I don\'t ask, my love. If I started asking, I\'d have to ask how many.',
     goals: [see('Take the coat to the Bleachfields')], pay: { goods: { potion: 2 } },
   },
