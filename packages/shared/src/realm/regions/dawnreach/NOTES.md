@@ -25,16 +25,14 @@ from hand to hand, everybody crosses out an address and puts another, and at the
 | 4 | 20 | whistle | Annis, Long Quern, to Will in the Long Leave: forty-one came back |
 | 5 | 20 | home | Will, back to Long Quern (better_letters before it) |
 | 6 | 21 | spelled | Annis to Aubrey Thrip in Dawnhold: nobody has ever sent one back |
-| 7 | 21 | whose_shirt | Agnes Purl, the Bleachfields |
-| 8 | 21 | the_list | Thrip, the old Customs House |
-| 9 | 22 | three_nights | Mrs. Abney to Noll, the Evening Cloister: they were told, and have had it seen to |
-| 10 | 22 | dark_beacon | Tobit Nayle to Ephraim Dole, Beacon Hill |
-| 11 | 23 | going_past | Tobias Harle, Aldercote, the Last Mile |
-| 12 | 23 | walls | Brother Lull, Saint Orrin's: "T. Powl" |
-| 13 | 23 | the_answer | Lull, to Tom, who is walked to where one sees his mother's lamp |
-| 14 | 24 | true_roll | Thrip to Hester, on the Muster Fields |
-| 15 | 24 | last_letter | Hester to Thrip |
-| 16 | 24 | still_open | Thrip to Lubin at Haysend: the one that has to be said (and there is the Highmarch, says Jonquil) |
+| 7 | 21 | the_list | Thrip, the old Customs House: Pole, T., page thirty-one |
+| 8 | 22 | dark_beacon | Tobit Nayle to Ephraim Dole, Beacon Hill: they were told, from ten till five |
+| 9 | 23 | going_past | Tobias Harle, Aldercote, the Last Mile |
+| 10 | 23 | walls | Brother Lull, Saint Orrin's: "T. Powl" |
+| 11 | 23 | the_answer | Lull, to Tom, who is walked to where one sees his mother's lamp |
+| 12 | 24 | true_roll | Thrip to Hester, on the Muster Fields (sergeant before it) |
+| 13 | 24 | last_letter | Hester to Thrip |
+| 14 | 24 | still_open | Thrip to Lubin at Haysend: the one that has to be said (and there is the Highmarch, says Jonquil) |
 
 The work of a place is told when the page leads there; one camp of the Host at a time; boards on the second visit.
 

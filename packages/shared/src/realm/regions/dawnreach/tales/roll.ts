@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The north road, the beacon, and four thousand one hundred and twelve names. Levels 21 to 24. */
 export const ROLL: Readonly<Record<string, TaleDraft>> = {
   north_road: {
-    level: 22, name: 'Aldercote Regrets', giver: 'addicott', ender: 'harle', after: ['three_nights'], weight: 0.5,
+    level: 22, name: 'Aldercote Regrets', giver: 'addicott', ender: 'harle', after: ['dark_beacon'], weight: 0.5,
     text: 'Aldercote pays forty silver a quarter. This time I got a note. "No. Come and look." That\'s Tobias Harle. He once reported a forest fire in one word.\n\nI can\'t leave the gate. Would you go up there?',
     calls: 'Over the river bridge and north, till it\'s all firs! It gets cold!',
     wait: 'Two hours\' walk. It gets colder than it should. You\'ll see the lamps. They light them early.',
@@ -12,7 +12,7 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Find Warden Harle at Aldercote')], pay: { goods: { victory_pie: 3, bark: 1 } },
   },
   going_past: {
-    page: 11, level: 23, name: 'In Step', giver: 'harle', after: ['dark_beacon'],
+    page: 9, level: 23, name: 'In Step', giver: 'harle', after: ['dark_beacon'],
     text: 'They come out of the dark, up at the Last Mile. They don\'t want us.\n\nTrouble\'s what comes behind. Clear eight of those. Then stand by the old stone, and see which way it all walks.',
     calls: 'Cats. And a sort of man, big hat. If you can\'t see your hand, that\'s too far.',
     wait: 'North, along the road. If you can\'t see your hand, that\'s too far.',
@@ -28,7 +28,7 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('footsore', 6, 'Worn soles', 'saint_orrins', 0.55)], pay: { gear: ['feet', 'legs'] },
   },
   dark_beacon: {
-    page: 10, level: 22, name: 'Before the Poplars', giver: 'nayle', ender: 'dole', after: ['three_nights'], weight: 0.7,
+    page: 8, level: 22, name: 'Before the Poplars', giver: 'nayle', ender: 'dole', after: ['the_list'], weight: 0.7,
     text: 'YOU\'LL HAVE TO SPEAK UP! There\'s a ring for when they light the beacon. I can\'t find the beacon. There\'s a hill. There\'s trees.\n\nGo up there and look back, and see if you see me.',
     calls: 'NORTH! PAST THE DEER! I\'LL WAVE!',
     wait: 'NORTH. PAST THE DEER. I\'ll be waving on the hour.',
@@ -36,7 +36,7 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('beacon', 'The top of Beacon Hill', { at: by('beacon', { want: 'high', within: 50 }), r: 28 }), see('Speak with whoever keeps it')], pay: { gear: ['trinket', 'head'] },
   },
   light_it: {
-    level: 23, name: 'From Ten Till Five', giver: 'dole', ender: 'nayle', after: ['dark_beacon', 'the_list'], weight: 1.4,
+    level: 23, name: 'From Ten Till Five', giver: 'dole', ender: 'nayle', after: ['dark_beacon', 'walls'], weight: 1.4,
     text: 'Then I\'ll light it again. Three years I\'ve turned that heap so it wouldn\'t rot.\n\nYou put the torch in, and keep them off until it\'s caught. There\'s some up here now who\'ll not like it.',
     calls: 'In low, at the back! It wants a minute to believe you!',
     wait: 'Get it in low, at the back. It wants a minute to believe you.',
@@ -44,7 +44,7 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
     goals: [defend('beacon_pyre', [['usher', 'lamp_bearer', 'lamp_bearer'], ['usher', 'reader'], ['usher', 'reader', 'lamp_bearer', 'lamp_bearer']], 23, 'The beacon lit', 'beacon')], pay: { gear: ['chest', 'waist'] },
   },
   walls: {
-    page: 12, level: 23, name: 'I\'ve Run Out of Wall', giver: 'lull', after: ['going_past'],
+    page: 10, level: 23, name: 'I\'ve Run Out of Wall', giver: 'lull', after: ['going_past'],
     text: 'Would you mind whispering? They give me their name, and I write it on the wall, and they lie down for a bit.\n\nAnd every evening up they get! Would you copy six pieces of wall?',
     calls: 'The charcoal\'s mine! If there\'s any in another hand, I\'d so like to know!',
     wait: 'The big charcoal ones are mine. If there\'s any in another hand, I\'d so like to know.',
@@ -52,7 +52,7 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
     goals: [use('name_wall', 6, 'Walls copied', 'saint_orrins')], pay: { gear: ['wrists', 'ring'] },
   },
   stand_down: {
-    level: 23, name: 'Dismissed', giver: 'lull', after: ['walls'],
+    level: 23, name: 'Dismissed', giver: 'lull', after: ['walls', 'the_answer'],
     text: 'You can\'t tell a soldier to go in peace, he\'d want to know which column. When he\'s too tired to go on, you say his name, and "Dismissed", and you salute.\n\nWould you do seven? I start to cry.',
     calls: 'Name, dismissed, salute! He\'ll do it back! Don\'t look at his hand!',
     wait: 'Name, dismissed, salute. He\'ll do it back. Don\'t look at his hand, there isn\'t always one.',
@@ -60,7 +60,7 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Discharge, in Brother Lull\'s Hand', 'Dismissing him', 'weak', ['footsore', 'still_aiming'], 7, 'Soldiers dismissed', 'saint_orrins')], pay: { gear: ['chest', 'hands'] },
   },
   the_answer: {
-    page: 13, level: 23, name: 'When Are You Coming Home', giver: 'lull', ender: 'tom', after: ['walls', 'stand_down'], weight: 1.4,
+    page: 11, level: 23, name: 'When Are You Coming Home', giver: 'lull', ender: 'tom', after: ['walls'], weight: 1.4,
     text: 'He\'s by the pump. Thomas Pole. He has seen that you\'ve got a letter, and he daren\'t ask whose.\n\nWould you walk with him to the old stone on the north road? One sees the lamps from there. The others will want him to fall in. Don\'t let him fall in.',
     calls: 'Read it to him when you\'re there! He\'ll say he\'s forgotten his glasses! He never had glasses!',
     wait: 'By the pump. He\'ll have his collar up.',
@@ -76,7 +76,7 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('toll', 1, 'Sergeant-Major Toll relieved', 'saint_orrins')], pay: { gear: ['weapon', 'offhand', 'legs'], rarity: 'rare' },
   },
   true_roll: {
-    page: 14, level: 24, name: 'The Roll of the Ninth', giver: 'thrip', ender: 'hester', after: ['sergeant', 'the_answer'], hard: true, weight: 2.4,
+    page: 12, level: 24, name: 'The Roll of the Ninth', giver: 'thrip', ender: 'hester', after: ['sergeant', 'the_answer'], hard: true, weight: 2.4,
     text: 'It has to be read. All of it, once, with the drum. And then one says "dismissed", and they can stop, and so can I.\n\nWould you beat it? Ask the Corporal first, on the Muster Fields. It\'s his drum.',
     calls: 'I\'ll do the reading! I\'ve sharpened a pencil! I don\'t know why!',
     wait: 'The Muster Fields. Speak to the Corporal first, it\'s his drum. I\'ve sharpened a pencil. I don\'t know why. I always do.',

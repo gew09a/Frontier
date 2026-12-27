@@ -28,7 +28,7 @@ export const LETTERS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('postmistress', 1, 'The Postmistress slain', 'letter_elm')], pay: { gear: ['trinket', 'weapon'], rarity: 'rare' },
   },
   same_hand: {
-    level: 21, name: 'Comparison of Hands', giver: 'crabbe', after: ['spelled'],
+    level: 21, name: 'Comparison of Hands', giver: 'crabbe', after: ['spelled', 'dark_beacon'],
     text: 'This court has received a complaint. "Please look into the letters." The writer has gone over the word "please" twice.\n\nAsk Mrs. Dunstan in the Drip and Dame Isaura at the keep to lend me one each.',
     calls: 'You will not say what I suspect! And you\'ll remember that I haven\'t said it!',
     wait: 'Two specimens, from two households who have never met. I shall know in a minute.',
@@ -36,7 +36,7 @@ export const LETTERS: Readonly<Record<string, TaleDraft>> = {
     goals: [ask('merrial', 'Ask Merrial Dunstan', 'You can borrow Tuesday\'s. I\'d want it back. He says he\'s got a good place by the stove.\n\nHe never felt the cold, my Rob. It was me that did.'), ask('isaura', 'Ask Dame Isaura Flint', 'Take the top one. He was a pupil. He has thanked me for a lesson, in very good order, with a semicolon.\n\nI never taught that boy a semicolon. I hit him with a stick. I thought that it was the war had done it.')], pay: { gear: ['ring', 'neck'] },
   },
   whose_shirt: {
-    page: 7, level: 21, name: 'Linen Rag, Best White', giver: 'purl', after: ['spelled'],
+    level: 21, name: 'Linen Rag, Best White', giver: 'purl', after: ['same_hand'],
     text: 'You want to know where a letter comes from, start with the paper. It\'s rag, my love, did nobody tell you? And this is lovely stuff. Army issue. You\'d think they\'d want them back.\n\nCut me six bales, will you? There\'s spiders. And look at the collars.',
     calls: 'Mind the vats! They used to only bubble!',
     wait: 'Mind the vats. They used to only bubble.',
@@ -44,15 +44,15 @@ export const LETTERS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('rag_bale', 6, 'Bales gone through', 'bleachfields')], pay: { gear: ['chest', 'shoulders'] },
   },
   the_list: {
-    page: 8, level: 21, name: 'Goods in Transit', giver: 'thrip', after: ['whose_shirt'], weight: 0.8,
-    text: 'It was me that wrote to the Justice. I\'m sorry.\n\nThey sent the list three winters ago. "Please notify." I couldn\'t have it in the room with me. Mr. Skeat has it, at the old Customs House. Would you?',
+    page: 7, level: 21, name: 'Goods in Transit', giver: 'thrip', after: ['spelled'], weight: 0.8,
+    text: 'It was me. I\'m sorry. I do them all.\n\nThey sent the list three winters ago. "Please notify." I couldn\'t have it in the room with me. Mr. Skeat has it, at the old Customs House. Would you? I think that I\'d like to look somebody up.',
     calls: 'He\'ll want to know if it\'s dutiable! Say it isn\'t! I don\'t think it is!',
     wait: 'He\'ll want to know if it\'s dutiable. Say it isn\'t. I don\'t think it is.',
     done: 'Four thousand one hundred and twelve. I do them all, once a month. I know who\'s got a cough. Pole, T., that\'s page thirty-one.\n\nI waited for one of them to write back and say, when\'s he coming home? I had an answer ready. I\'ve had it ready for three years, and now I can\'t find it.',
     goals: [ask('skeat', 'Ask Horatio Skeat for the parcel', 'Item: one list, folded, rec\'d from a clerk in distress. Held pending duty. I did not open it. I weighed it.\n\nIt\'s on the high side, for paper. I made a note of that.'), see('Take it back to Aubrey Thrip')], pay: { gear: ['ring', 'wrists'] },
   },
   still_open: {
-    page: 16, level: 24, name: 'Not to Be Written Down', giver: 'thrip', ender: 'amberveldt:lubin', after: ['last_letter'], weight: 0.6,
+    page: 14, level: 24, name: 'Not to Be Written Down', giver: 'thrip', ender: 'amberveldt:lubin', after: ['last_letter'], weight: 0.6,
     text: 'There\'s one that I can\'t do. "Wessel, Haysend, the Amberveldt." They sent it back. They say that down there one doesn\'t write that sort of thing. One goes, and says it.\n\nI\'ve never said anything to anybody. Would you?',
     calls: 'And if you\'d sooner have hills, Jonquil says there\'s another war, in the Highmarch!',
     wait: 'South, till it\'s all hay. Tell the man at the gate.',
@@ -60,7 +60,7 @@ export const LETTERS: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Say it at the gate of Haysend')], pay: { goods: { potion: 3, victory_pie: 2 } },
   },
   last_letter: {
-    page: 15, level: 24, name: 'Dear Mother', giver: 'hester', ender: 'thrip', after: ['true_roll'], weight: 0.6,
+    page: 13, level: 24, name: 'Dear Mother', giver: 'hester', ender: 'thrip', after: ['true_roll'], weight: 0.6,
     text: 'You needn\'t tell me what he looked like. You can tell me that he had his collar up.\n\nIt was the second letter I knew. He said thank you for the socks. Tom! Would you ask that young man for one more? The one where he says goodbye.',
     calls: 'He needn\'t put in commas! Not for this one!',
     wait: 'He needn\'t put in commas. Not for this one.',

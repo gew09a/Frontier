@@ -12,7 +12,7 @@ export const EVENING: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('footman', 5, 'Black cards', 'terraces', 0.55), see('Speak with Mrs. Abney')], pay: { gear: ['ring', 'wrists'] },
   },
   three_nights: {
-    page: 9, level: 22, name: 'Tuesdays, Thursdays, Saturdays', giver: 'abney', ender: 'noll', after: ['the_list'],
+    level: 22, name: 'Tuesdays, Thursdays, Saturdays', giver: 'abney', ender: 'noll', after: ['the_list', 'dark_beacon'],
     text: 'He goes out of an evening with a lamp burning, the master, and he comes home happy, and there\'s less of him. So I followed the carriage, with a ladle.\n\nIt\'s the old priory, west. They go in with a light and come out without one. You go in, and read three of the tags. Then ask Noll Ember, he does the lamps.',
     calls: 'Don\'t let them give you anything to eat! I know the caterer!',
     wait: 'Don\'t let them give you anything to eat. That\'s not superstition. It\'s only that I know the caterer.',

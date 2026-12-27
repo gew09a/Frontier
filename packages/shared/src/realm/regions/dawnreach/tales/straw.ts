@@ -20,7 +20,7 @@ export const STRAW: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('muster_fields', 'The front rank', { at: by('muster_fields', { want: ['road', 'flat'], within: 110 }), r: 42 }), see('Speak with Corporal Tarrant')],
   },
   fallen_in: {
-    level: 19, name: 'Absent From Parade', giver: 'tarrant', after: ['dear_tom'],
+    level: 19, name: 'Absent From Parade', giver: 'tarrant', after: ['roll_call'],
     text: 'I put each of them on a post, tamped. There\'s posts out there now with nothing on.\n\nLook at six of them for me. Thieves cut the twine. Weather breaks the post. I\'ve thought of a third thing.',
     calls: 'Come back and tell me it isn\'t that!',
     wait: 'Six posts. If one of the lads is facing the wrong way, go round him.',
@@ -28,8 +28,8 @@ export const STRAW: Readonly<Record<string, TaleDraft>> = {
     goals: [use('empty_post', 6, 'Empty posts looked at', 'muster_fields')], pay: { gear: ['hands', 'waist'] },
   },
   roll_call: {
-    page: 2, level: 19, name: 'Evening Roll', giver: 'tarrant', after: ['dear_tom', 'fallen_in'], weight: 1.2,
-    text: 'A man must be called by name, or his pay stops. So every evening I read the roll.\n\nThree weeks ago somebody answered. "Here, Corporal." Would you beat the drum tonight? I want to see where it comes from.',
+    page: 2, level: 19, name: 'Evening Roll', giver: 'tarrant', after: ['dear_tom'], weight: 1.2,
+    text: 'A man must be called by name, or his pay stops. So every evening I read them the roll.\n\nThree weeks ago somebody answered. "Here, Corporal." Would you beat the drum tonight, and let me read? I want to hear at which name it is.',
     calls: 'Middle of the field! Once you\'ve started, finish! It\'s rude not to!',
     wait: 'The drum\'s in the middle of the field. Once you\'ve started, finish. It\'s rude not to.',
     done: 'I watched their mouths. I painted those mouths. They don\'t move.\n\nIt comes from behind them. From the north, a long way. And I\'ll tell you at which name it was. "Pole, Thomas." "Here, Corporal."\n\nSo somebody wants that letter. I only can\'t shout so far.',
