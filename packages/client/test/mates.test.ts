@@ -1,4 +1,4 @@
-import { AREAS, landInstalled, PEOPLE, TALES, type Land, type TaleDef, type WireMateTale } from '@frontier/shared';
+import { landInstalled, PEOPLE, TALES, type Land, type TaleDef, type WireMateTale } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { mateWord, matesLeft } from '../src/ui/logic/mates.ts';
 import { leastPx, hudScale } from '../src/ui/prefs.ts';
@@ -10,17 +10,20 @@ if (!landInstalled()) installRealLand();
 const mate = (o: Partial<Parameters<typeof mateWord>[0]> = {}): Parameters<typeof mateWord>[0] => ({ id: 7, zone: 'briarvale', here: true, dead: false, x: 0, z: 0, ...o });
 
 describe('a friend one does not see', () => {
-  const { goldmeadow, northwatch } = AREAS, me = { x: goldmeadow.x, z: goldmeadow.z };
-  it('is so and so far away, at a place that has a name', () => {
-    expect(mateWord(mate({ x: northwatch.x, z: northwatch.z }), me, false)).toMatch(new RegExp(`^\\d+0 m, ${northwatch.name}$`));
-    expect(mateWord(mate({ x: me.x + 34, z: me.z }), me, false), 'where I am too').toBe('30 m');
-    expect(mateWord(mate({ x: me.x + 34, z: me.z }), me, true), 'he stands before me').toBe('');
+  const me = { x: 100, z: -40 }, NORTH = 0, EAST = Math.PI / 2;
+  it('is that way, and so far', () => {
+    // North is -z, east is +x.
+    expect([[0, -300], [300, -300], [300, 0], [0, 300], [-300, 0], [-300, -300]].map(([dx, dz]) => mateWord(mate({ x: me.x + dx!, z: me.z + dz! }), me, NORTH, false)[0])).toEqual(['↑', '↗', '→', '↓', '←', '↖']);
+    expect(mateWord(mate({ x: me.x + 340, z: me.z }), me, NORTH, false)).toBe('→ 340 m');
+    expect(mateWord(mate({ x: me.x + 340, z: me.z }), me, EAST, false), 'I have turned to him').toBe('↑ 340 m');
+    expect(mateWord(mate({ x: me.x, z: me.z - 340 }), me, Math.PI * 1.9, false), 'he is just off to the right').toBe('↑ 340 m');
+    expect(mateWord(mate({ x: me.x + 34, z: me.z }), me, NORTH, true), 'he stands before me').toBe('');
   });
   it('is in another country, and which one that is; or down, or gone', () => {
     const garrod = PEOPLE['hollowdown:garrod' as keyof typeof PEOPLE];
-    expect(mateWord(mate({ here: false, zone: 'continent', x: garrod.x, z: garrod.z }), me, false)).toBe('Hollowdown');
-    expect(mateWord(mate({ here: false, zone: 'sunken_mill' }), me, false)).toBe('The Sunken Mill');
-    expect([mateWord(mate({ dead: true }), me, false), mateWord(mate({ id: null }), me, false), mateWord(mate({ here: false, zone: null }), me, false)]).toEqual(['dead', 'away', 'elsewhere']);
+    expect(mateWord(mate({ here: false, zone: 'continent', x: garrod.x, z: garrod.z }), me, NORTH, false)).toBe('Hollowdown');
+    expect(mateWord(mate({ here: false, zone: 'sunken_mill' }), me, NORTH, false)).toBe('The Sunken Mill');
+    expect([mateWord(mate({ dead: true }), me, NORTH, false), mateWord(mate({ id: null }), me, NORTH, false), mateWord(mate({ here: false, zone: null }), me, NORTH, false)]).toEqual(['dead', 'away', 'elsewhere']);
   });
 });
 
