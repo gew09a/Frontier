@@ -1,5 +1,5 @@
 import { hideOf } from '@frontier/shared/crafts';
-import { ENEMIES, sheetOf, trueX, byStone, countryOf, FLYING, isMeant, leavesHome, MAX_ACTIVE_TALES, roomTaken, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { ENEMIES, fitsAlways, sheetOf, trueX, byStone, countryOf, FLYING, isMeant, leavesHome, MAX_ACTIVE_TALES, roomTaken, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
@@ -97,11 +97,12 @@ export function createTracking(ui: Ui): Tracking {
   /** Who the arrow goes to when nobody has asked me for anything I could do: the next page of the thread, then whoever has something for me, and at the end of Briarvale the coach. */
   const whoNext = (mine: readonly Task[]): TaleDef | null => {
     const me = state.me, vale = zone === 'briarvale', c = state.classId ?? 'warrior';
-    // Nobody is sent to people whose work he could not take on.
-    if (!me || (!vale && zone !== 'continent') || roomTaken(tales.log, level) >= MAX_ACTIVE_TALES) return null;
+    if (!me || (!vale && zone !== 'continent')) return null;
     // The first one of all is Alda, whoever happens to stand half a step nearer.
     if (vale && tales.done.size === 0 && tales.log.length === 0) return TALES['tale:welcome']!;
     const country = vale ? null : regionAt(me.x, me.z), page = vale || country ? openPage(tales, level, country) : null;
+    // Nobody is sent to people whose work he could not take on. A page always has room.
+    if (roomTaken(tales.log, level) >= MAX_ACTIVE_TALES) return page && fitsAlways(page, tales.log.length) ? page : null;
     const mineNow = mine.filter((x) => x.kind === 'tale' && !isLater(x));
     if (vale && (page || mineNow.length > 0)) return page;
     // Out there one is sent on at the first door already, half a kilometre. First what this town has to do, if all I have is a way to go; then the next page of the country's thread.
