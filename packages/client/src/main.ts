@@ -17,7 +17,7 @@ import { loadSurfaces } from './render/materials/index.ts';
 import { createEntryScene, type Cast, type EntryScene } from './game/entryScene.ts';
 import { createGame, type Game } from './game/Game.ts';
 import { createGraphicsChoice, offerPotato } from './game/graphicsChoice.ts';
-import { anew, comeBack, comingBack, reload, WORLD_NAME } from './game/looks.ts';
+import { anew, reload, wayBack, WORLD_NAME } from './game/looks.ts';
 import { createRenewal, scriptOf } from './game/renewal.ts';
 import { PLAIN } from './render/graphics.ts';
 import type { JoinRequest } from './game/Session.ts';
@@ -51,7 +51,7 @@ const game: Game = createGame({
   canvas, uiRoot, params, settings,
   onStruggling: () => offerPotato(uiRoot, settings, () => entered, () => game.state.self?.combat === true),
   onEntered() {
-    entered = true;
+    entered = true; wayBack.arrived();
     arrival.end();
     travel.hide();
     advice.hide(); picture.show(false);
@@ -91,7 +91,7 @@ const renewal = createRenewal({
   },
   memory: { get() { try { return sessionStorage.getItem(RENEWED); } catch { return null; } }, set(s) { try { sessionStorage.setItem(RENEWED, s); return true; } catch { return false; } } },
   renew() {
-    if (playing) comeBack();
+    if (playing) wayBack.mark();
     createCover(uiRoot).show('The game was updated', entered ? 'Loading the new version. You will be back where you stand.' : 'Loading the new version.');
     setTimeout(loadAnew, 1200);
   },
@@ -99,9 +99,9 @@ const renewal = createRenewal({
 let share = 0;
 const arrival = createArrival({ cover: createCover(uiRoot), stage: () => game.stage, share: () => share, hidden: () => document.hidden });
 // Thrown out by Back or Reload, or gone by himself: whoever was in the world is in it again as soon as this tab shows the game once more.
-window.addEventListener('pagehide', () => { if (entered) comeBack(); });
+window.addEventListener('pagehide', () => wayBack.leaving(entered, playing !== null));
 // Kept by the browser just as it was, it has never been away.
-window.addEventListener('pageshow', (e) => { if (e.persisted) comingBack(); });
+window.addEventListener('pageshow', (e) => { if (e.persisted) wayBack.take(); });
 window.addEventListener('error', (e) => arrival.failed(e.error ?? e.message));
 window.addEventListener('unhandledrejection', (e) => arrival.failed(e.reason));
 // A part of a client that is no longer handed out, because there is a newer one: then this page is out of date as a whole.
@@ -172,7 +172,7 @@ const createFront = (ephemeral: boolean, zone: ZoneId): Front => (ephemeral ? cr
   // Whoever has had the page open since before an update, choosing, gets the new one now, and goes on from here by himself.
   enter: (who, where) => { playing = who; enter({ ...who, scene: params.scene }, where); renewal.look(); },
   prepare: (where) => { known = true; if (!params.scene) game.prepare(where); },
-  abort: () => leave(), back: comingBack,
+  abort: () => leave(), back: wayBack.take,
 }));
 
 /** Development: our own server writes down how smoothly it ran on this machine. Nothing is asked of anybody where it does not want to know. */

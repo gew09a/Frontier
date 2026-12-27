@@ -19,6 +19,12 @@ export function savePrefs(p: UiPrefs): void {
 /** The bottom row (both unit frames and the bar) needs this much room; never scale past it. */
 export const MIN_W = 1190, MIN_H = 560;
 
+/**
+ * The smallest letters of the HUD, in its own pixels: eleven on the screen, on however small a one. Not on the very smallest, or the words
+ * would burst what they stand in.
+ */
+export const leastPx = (scale: number): number => Math.round(Math.min(13, Math.max(10, 11 / scale)) * 100) / 100;
+
 /** Bigger screens get a bigger HUD, but less than proportionally: extra pixels are mostly for the world. */
 export function hudScale(w: number, h: number, user: number): number {
   const fit = Math.min(w / 1280, h / 720);

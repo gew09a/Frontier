@@ -92,10 +92,10 @@ export function nextAfter<T extends { readonly ready: boolean; /** The next page
 const hasOrHad = (me: Pick<TaleLog, 'done' | 'log'>) => (id: string): boolean => me.done.has(id) || me.log.some((t) => t.id === id);
 /** Work that is still over my head: it can wait in the log, and no arrow goes there by itself. What has been done is only to be handed in. */
 export const isOverMyHead = (t: { readonly d: Pick<TaleDef, 'level'>; readonly ready: boolean }, level: number): boolean => !t.ready && t.d.level >= level + 2;
-/** So many levels above it somebody alone can do what is meant for two and more; and a camp of the Host, with ten men and a captain in it. */
+/** So many levels above it somebody alone can do what is meant for two and more; and a camp of the Host, with ten men and a captain in it, or a dungeon. */
 const ABOVE = 2, ABOVE_HOST = 4;
 /** Better with a friend, and I am alone: it waits in the log like what is over my head. Whoever wants to go all the same says so, and the arrow goes with him. */
-export const waitsForFriends = (t: { readonly d: Pick<TaleDef, 'level' | 'goals' | 'group'>; readonly ready: boolean }, level: number, alone: boolean): boolean => alone && !t.ready && level < t.d.level + (t.d.goals.some((g) => g.t === 'hold') ? ABOVE_HOST : (t.d.group ?? 1) > 1 ? ABOVE : -Infinity);
+export const waitsForFriends = (t: { readonly d: Pick<TaleDef, 'level' | 'goals' | 'group'>; readonly ready: boolean }, level: number, alone: boolean): boolean => alone && !t.ready && level < t.d.level + (t.d.goals.some((g) => g.t === 'hold' || ('inside' in g && g.inside !== undefined)) ? ABOVE_HOST : (t.d.group ?? 1) > 1 ? ABOVE : -Infinity);
 /** The page of the bounds, or of the thread of this country, that somebody has ready for me, and who that is. Null: I have it already, or there is work to be done first. */
 export function openPage(me: TaleLog, level: number, country: RegionId | null = null): TaleDef | null {
   const pages = pagesOf(country); if (pages.length === 0) return null;

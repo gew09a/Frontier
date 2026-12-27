@@ -1,8 +1,8 @@
-import { forPlayers, hazardPose, hazardTouches, insideShape, pathOf, startDash, trapPhase, type HazardDef, type HazardPath, type HazardPose, type HazardRun, type TrapDef } from '@frontier/shared';
+import { forPlayers, hazardPose, hazardTouches, insideShape, pathOf, startDash, trapPhase, trueDx, xFor, type HazardDef, type HazardPath, type HazardPose, type HazardRun, type TrapDef } from '@frontier/shared';
 import { applyAura } from '../../sim/combat/auras.ts';
 import { damage } from '../../sim/combat/damage.ts';
 import { nobody, type Attacker } from '../../sim/combat/model.ts';
-import { snapshotAttacker } from '../../sim/combat/rules.ts';
+import { LEVEL_M, snapshotAttacker } from '../../sim/combat/rules.ts';
 import { round2, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { emitAt } from '../../sim/zone.ts';
 import type { BossRun } from './bosses.ts';
@@ -47,7 +47,8 @@ export function runHazards(life: DungeonLife): void {
       const last = h.hit.get(p.id);
       if (last !== undefined && (h.def.shape.k !== 'arm' || zone.now - last < AGAIN_MS)) continue;
       if (h.def.jump && p.move.y - zone.collision.height(p.move.x, p.move.z) > JUMPED_M) continue;
-      if (!hazardTouches(h.def, hazardPose(h.def, h, at, pose), p.move.x, p.move.z)) continue;
+      const px = xFor(h.x, p.move.x); if (zone.collision.floors && Math.abs(p.move.y - zone.collision.height(px, p.move.z)) > LEVEL_M) continue;
+      if (!hazardTouches(h.def, hazardPose(h.def, h, at, pose), px, p.move.z)) continue;
       h.hit.set(p.id, zone.now);
       strike(life, h, p);
     }
@@ -71,9 +72,9 @@ const caught = new WeakMap<PlayerEntity, Map<string, number>>();
 function runTrap(life: DungeonLife, t: TrapDef): void {
   const { zone } = life, since = zone.now - life.startedAt;
   for (const p of zone.players.values()) {
-    if (p.state === 'dead' || Math.abs(p.move.x - t.x) > 12 || Math.abs(p.move.z - t.z) > 12) continue;
+    if (p.state === 'dead' || Math.abs(trueDx(p.move.x, t.x)) > 12 || Math.abs(p.move.z - t.z) > 12) continue;
     const seen = since - Math.min(p.oneWayMs, MAX_COMPENSATION_MS);
-    if (!trapPhase(t, seen).on || !insideShape(t.shape, t.x, t.z, t.yaw, p.move.x, p.move.z, 0.1)) continue;
+    if (!trapPhase(t, seen).on || !insideShape(t.shape, t.x, t.z, t.yaw, p.move.x, p.move.z, 0.1) || (zone.collision.floors && Math.abs(p.move.y - zone.collision.height(t.x, t.z)) > LEVEL_M)) continue;
     const round = Math.floor((seen - t.offsetMs) / t.everyMs), mine = caught.get(p) ?? new Map<string, number>();
     if (mine.get(t.id) === round) continue;
     mine.set(t.id, round);

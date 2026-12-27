@@ -127,6 +127,8 @@ interface Entry {
   refused: boolean;
   retry: NodeJS.Timeout | undefined;
   waiters: { upTo: number; resolve(): void; reject(err: Error): void }[];
+  /** How long he had been played when he came, and between which moments he has been here since. `leftAt` null: he still is. */
+  playedMs: number; cameAt: number; leftAt: number | null;
 }
 
 const RETRY_MIN_MS = 250, RETRY_MAX_MS = 5000;
@@ -197,9 +199,10 @@ export function createSaver(o: SaverOptions): Saver {
     e.retry = setTimeout(() => { e.retry = undefined; pump(e); }, hurry ? RETRY_MIN_MS : Math.min(RETRY_MAX_MS, RETRY_MIN_MS * 2 ** (e.failures - 1)));
   };
 
+  const playedBy = (e: Entry): number => Math.round(e.playedMs + (e.leftAt ?? performance.now()) - e.cameAt);
   const toSave = (e: Entry, state: CharacterState): CharacterSave => ({
     id: e.id, lease: e.lease, version: ++e.version, state, items: diffItems(e.stored, state), quests: diffQuests(e.stored?.quests ?? null, state.quests), tales: diffTales(e.stored?.tales ?? null, state.tales),
-    claims: e.stored?.claimed === state.claimed ? [] : state.claimed,
+    claims: e.stored?.claimed === state.claimed ? [] : state.claimed, playedMs: playedBy(e),
   });
   const confirm = (e: Entry, state: CharacterState, upTo: number): void => {
     e.stored = state;
@@ -301,7 +304,7 @@ export function createSaver(o: SaverOptions): Saver {
         id: c.id, name: c.name, lease: c.lease, version: c.version, live: player,
         // Not what was loaded but what is there now: entering may have moved, revived or levelled them.
         latest: { ...c.state, inv: player.inv, bank: player.bank, skills: c.state.skills, claimed: player.claimedRewards.length === 0 ? player.claimedRewards : c.state.claimed }, next: null, stored: c.gaps ? null : c.state, captured: 0, confirmed: 0, periodicAt: performance.now() + every,
-        running: false, work: null, linked: false, lost: false, bonds: new Set(), failures: 0, failingSince: null, refused: false, retry: undefined, waiters: [],
+        running: false, work: null, linked: false, lost: false, bonds: new Set(), failures: 0, failingSince: null, refused: false, retry: undefined, waiters: [], playedMs: c.playedMs ?? 0, cameAt: performance.now(), leftAt: null,
       });
     },
     detach(player) {
@@ -309,6 +312,7 @@ export function createSaver(o: SaverOptions): Saver {
       if (!e?.live || e.live !== player) return;
       const state = captureState(player);
       e.live = null;
+      e.leftAt = performance.now();
       if (hasChanged(state, e.latest)) capture(e, state);
       else if (!isUnsaved(e)) forget(e);
     },

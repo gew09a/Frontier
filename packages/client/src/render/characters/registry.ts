@@ -13,6 +13,7 @@ import { champion, commander } from './bodies/champion.ts';
 import { cultist } from './bodies/cultist.ts';
 import * as Out from './bodies/folk/outskirts.ts';
 import * as Town from './bodies/folk/town.ts';
+import { FEN_THINGS } from './bodies/fenThings.ts';
 import { FIXTURE_BODIES } from './bodies/fixtures.ts';
 import { hollowKing } from './bodies/hollow.ts';
 import { hound, houndPale } from './bodies/hounds.ts';
@@ -41,7 +42,7 @@ const DEFS: Readonly<Record<string, CharacterDefinition>> = {
   /** Finds: what one sees is a building of the land; this is only there to be pressed F on. */
   find: moonpetal,
   supply_crate: supplyCrate, storehouse_chest: storehouseChest, siege_engine: siegeEngine, war_standard: warStandard, war_tent: campTent, ember_brazier: campBrazier, waystone: travelStone, war_fire: warFire, war_wagon: warWagon,
-  ...BEASTS, ...FIXTURE_BODIES, ...REALM_THINGS, ...MARCH_COWS, ...CARRIED,
+  ...BEASTS, ...FIXTURE_BODIES, ...REALM_THINGS, ...FEN_THINGS, ...MARCH_COWS, ...CARRIED,
 };
 export const KNOWN_CHARACTERS: readonly string[] = Object.keys(DEFS);
 
