@@ -67,7 +67,7 @@ export function switchWorld(v: World, inWorld = false): boolean {
 }
 /** How much of the picture is asked of this machine. `anew`: the page is being loaded again for it; `lost`: this browser keeps nothing, so it would come back as it was. */
 export function switchGraphics(s: ClientSettings, v: Graphics, inWorld = false): 'now' | 'anew' | 'lost' {
-  const was = s.graphics; s.graphics = v; const kept = saveSettings(s);
+  const was = s.graphics; s.graphics = v; s.picked = true; const kept = saveSettings(s);
   if (setGraphics(v)) return 'now';
   if (!kept) { s.graphics = was; return 'lost'; }
   anew(inWorld);

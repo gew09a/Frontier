@@ -277,12 +277,10 @@ describe('a conversation', () => {
     const t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]);
     expect(t.followed).toMatchObject({ asks: true, name: 'The Coach to Hollowdown', d: { giver: 'bram' } });
     const g = PEOPLE['hollowdown:garrod' as PersonId]; state.zone = 'continent'; state.me = { name: 'Una', level: 11, x: g.x + 3, z: g.z };
-    // Off the coach it is Garrod, three steps away: first the work he has here, the box, and then the first page of that country's thread.
-    expect(t.followed).toMatchObject({ asks: true, id: 'next:tale:hollowdown:hatbox', d: { giver: g.id } });
-    const box = [...vale, 'hollowdown:hatbox'];
-    state.tales = log([], box); expect(t.followed).toMatchObject({ asks: true, d: { giver: g.id, page: 1 } });
+    // Off the coach it is Garrod, three steps away, with the first page of that country's thread. The box he has comes after it.
+    expect(t.followed).toMatchObject({ asks: true, d: { giver: g.id, page: 1 } });
     // Work in the log that is for him comes first.
-    state.tales = log([wire('hollowdown:to_the_fold', 'ready')], box); expect(t.followed?.id).toBe('tale:hollowdown:to_the_fold');
+    state.tales = log([wire('hollowdown:to_the_fold', 'ready')], vale); expect(t.followed?.id).toBe('tale:hollowdown:to_the_fold');
   });
   it('sends nobody over the border while his own country has work for him, and goes by who stands there and not by whose book it is in', () => {
     const land = (r: string) => Object.values(TALES).filter((t) => regionOf(t.giver) === r), abroad = (t: { ender: unknown }): boolean => regionOf(t.ender as string) !== 'sallowfen', me = (left: (t: (typeof TALES)[string]) => boolean) => log([], Object.values(TALES).filter((t) => !left(t)).map((t) => t.id.slice(5)));

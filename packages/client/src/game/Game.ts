@@ -330,6 +330,7 @@ export function createGame(o: GameOptions) {
     const { dt, elapsed } = core.frame(now);
     // Only what one sees of the world counts, not the forms before it.
     if (state.me && !hidden) { meter.frame(elapsed); if (rescue.frame(elapsed, isSpent(graphicsNow(), o.params.quality, renderer.bears.shadows))) struggling = true; } else meter.forget();
+    renderer.fighting(state.self?.combat === true);
     // Not in the middle of a fight.
     if (struggling && state.me && !state.self?.combat && state.me.state !== 'dead') { struggling = false; o.onStruggling?.(); }
     hidden = arriving > 0;
