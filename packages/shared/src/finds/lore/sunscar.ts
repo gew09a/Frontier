@@ -45,6 +45,158 @@ export const SUNSCAR_FINDS = lore({
     slow_thursday: { name: 'Slow Thursday', title: 'It Has Been Walking for a While', kind: 'brute', level: 34, body: 'sand_worm', scale: 1.15, tint: ['#e8d5a0', 0.4], abilities: ['e_eruption', 'e_drag_down', 'e_mudwave'], trophy: { name: 'Something\'s Milk Tooth', desc: 'As long as your arm. So that one was the child.' } },
   },
   texts: {
+    heart: [
+      text('In Case of Rain', {
+        place: 'dry_side', thing: 'f_basin',
+        text: 'It is made of nine oxhides, on legs as long as a ship\'s, and it runs down to a spout, and under the spout stands a cup. There is a rail for the queue. It was put up by somebody\'s grandfather, who had seen a cloud.\n\nOn a clear day one can watch it raining from here, over in Jadewater, about three miles off. People bring chairs. The cup is dusted once a week.',
+        choices: [
+          may('Dust the cup', 'Somebody has got there before you. It has been turned the right way up, and in the very bottom is a ring, no wider than a hair, where something has dried. You look at the sky for quite a while.', [aura('blessed_long'), reveal(3, 900)]),
+          may('Stand under the spout', 'You do it for a joke. You put your head back and open your mouth. A tongue of dust comes down it, and then something that had been keeping cool in there.', [foes(['sunscar:thirst_beetle', 'sunscar:thirst_beetle'], [coins(1), gear('uncommon')], '"Did it?" shouts an old man from the back of the queue. You have to tell him that it did not. "Ah," he says. "But it came out of there, though? It works?"')], { note: 'There is nobody ahead of you' }),
+          may('Pour a little in at the top', 'It is a crime, strictly. You climb up with your flask, and tip out one mouthful. It takes a long time. Then it goes "tock," in the cup, and every chair on the hill is suddenly empty.', [aura('rested'), coins(0.6)]),
+        ],
+        after: 'There is a hand painted on the cup now, over the top of it. Below there is a queue of eleven.',
+      }),
+      text('Everything That Went', {
+        place: 'thorn_flats', thing: 'f_ribbons',
+        text: 'There is not a bush here without a scrap on it, but this one has the most. Shirts, a flag, half a wedding. The wind brings them, from the caravans, and the thorns keep them.\n\nSomebody has been ironing. There is a stone, still warm, and a row of them hung out by colour, and to each of them is pinned a bit of bone with a number on it. It is how many people were in it.',
+        choices: [
+          may('Unpick one', 'It is a sleeve, blue. It takes you a long time, one thorn after the other, so as not to tear it. When it comes loose it blows out straight, and points. You go that way. It was right.', [reveal(4, 1200), coins(0.3)]),
+          may('Take the flag', 'It has gone round the tree three times and has made a pocket. There was something in the pocket.', [foes(['sunscar:rope_snake', 'sunscar:rope_snake'], [coins(1), gear('uncommon')], 'It is the flag of a place that you have never heard of. It has a fish on it. You hang it up again, higher, where the fish can see.')], { note: 'It would make a good cloak' }),
+          may('Hang up something of your own', 'You have a scarf. You tie it on by the knot that your mother used. If you are ever lost, you think, somebody will iron it. It is an odd thing to be comforted by.', [aura('blessed_long'), aura('rested')]),
+        ],
+        after: 'Yours has been ironed. The bit of bone on it has a 1, and a question mark.',
+      }),
+      text('Between the Toes', {
+        place: 'the_feet', thing: 'f_carved',
+        text: 'They come up to the shin. It is eleven yards from heel to toe, and from the shin up there is only sky, in the shape of a very large man.\n\nBetween the big toe and the next, where it is cool, somebody has cut a line into the stone, a hand high, and signed it. "I was going to do the face last. They have run out of money. I would like it to be known that he was going to be smiling."',
+        choices: [
+          may('Rub his heel', 'They all do, and it is as bright as brass. It is said to be good for blisters. You feel a fool. You have not got a blister all day.', [aura('barkskin'), coins(0.3)]),
+          may('Look up where he was looking', 'You stand between his feet, with your back to the stone, and put your head back. He was looking over the hills, at Jadewater, and he would have been able to see it rain. So that is what he was going to smile at.', [reveal(5, 1500), aura('rested')]),
+          may('Chisel off a toenail', 'People pay for it. It is ground up, for backs.', [foes(['sunscar:sand_scorpion', 'sunscar:bailiff_bird'], [coins(1.1), gear('uncommon')], 'It was under the nail that the bird had kept its summonses. There is one for the sculptor. It is two hundred years old, for a glass of water.')], { note: 'He has nine more' }),
+        ],
+        after: 'Under the signature somebody has drawn a face, quite small, and done it last. It is smiling.',
+      }),
+      text('Number One Oven', {
+        place: 'red_bowl', thing: 'f_carved',
+        text: 'The bowl is hot enough by noon to bake in, if one leaves the door open, and this is the door. The loaves go in on a paddle as long as a boat, and come out by themselves, more or less.\n\nThere is a tally on the wall. It is all loaves. Only right at the bottom it says: "One cup, for the dough. Borrowed. 1 cup. Still borrowed. I am going to pay it back when he asks."',
+        choices: [
+          may('Take a loaf out', 'You get it on the paddle, and lose it, and get it again. It is as heavy as a cat. The baker shows you how to hold it to your ear. It is supposed to sing, and it does.', [heal, aura('rested')]),
+          may('Put your head in', 'You only want to see how far back it goes. It goes back to somebody.', [foes(['sunscar:dust_devil', 'sunscar:bailiff_bird'], [coins(1), gear('uncommon')], 'What had been in there was the draught, mostly. The loaves have come out the shape of its hands. They sell very well.')], { note: 'It is a dry heat' }),
+          may('Pay the cup', 'You have one. You pour it into the dough trough and rub out the line. The baker does not say thank you, one does not, for water. She turns round and is very busy with a cloth.', [aura('blessed_long'), gear('uncommon', 'waist')]),
+        ],
+        after: 'The line at the bottom has gone. Above it, it says: "All paid. I do not know by whom."',
+      }),
+      text('Forty Buckets', {
+        place: 'ribbon', thing: 'f_winch',
+        text: 'It used to lift the river into the beans. It is as high as a house, with forty buckets, and every bucket has a lead seal on it, with the Measure\'s thumb.\n\nIt still goes round, when the river has a good day. Forty times it goes down, and comes up full, and cannot pour. One can hear it, from the fields. The people there have got used to not looking round.',
+        choices: [
+          may('Break one seal', 'You use the back of a knife. Next time it comes round it tips, and there is a noise in the trough that nobody has heard for a generation, and somebody\'s grandmother comes out of the beans with her apron held in front of her.', [aura('blessed_long'), coins(0.6)]),
+          may('Turn it backwards', 'It gives everything back to the river, all at once. The officer in the reeds had been asleep.', [foes(['sunscar:officer', 'sunscar:crossbow'], [coins(1.1), gear('uncommon')], '"Forty buckets," he says. "Forty!" You look at the river. You point out to him that it is all still there. He had never thought of it like that.')], { note: 'It does not like it' }),
+          may('Read the thumb', 'It is the same thumb on all forty, with a scar across it like a river with a bend. You have seen it before. It was on a glass, at the bar in Saltgate, belonging to a man who said that he had never been out here in his life.', [reveal(4, 1100), gear('uncommon', 'ring')]),
+        ],
+        after: 'One bucket is pouring. On its seal somebody has pressed another thumb, over the first. It is a child\'s.',
+      }),
+      text('The Anchor', {
+        place: 'white_pan', thing: 'f_carved',
+        text: 'It is as high as a house. It stands upright, with its arms in the salt, as if whatever it belonged to had only just gone below.\n\nThere are rings on the shank. They are of salt, each a finger wide, and lower down they are blue, and in the lowest there are shells. Somebody has scratched a mark at the top one, and a word beside it. "Tide."',
+        choices: [
+          may('Put your ear to it', 'It is hot. Then it is not. There is a long way in there, all downwards, and at the bottom something slaps against wood, twice, and somebody laughs. You had better not tell them that in Saltgate.', [aura('blessed_long'), reveal(3, 900)]),
+          may('Sit in its shade', 'It is a yard wide, and it goes round. There is a groove in the salt where people have gone round with it, on their backsides, all day, for two hundred years. You do your turn.', [aura('rested'), heal]),
+          may('Pull at the chain', 'It goes down into the salt, link after link, each as long as an arm. You give it a tug. You would have thought that it was fast.', [foes(['sunscar:laid_out', 'sunscar:laid_out'], [coins(1.1), gear('uncommon')], 'They had hold of the other end. One of them has a cap on, with a ribbon. The ribbon says "Homeward," or it did. You lay him down again with his feet to the water, wherever that is.')], { note: 'It is only a chain' }),
+        ],
+        after: 'There is another mark on the shank, a finger higher. It is wet.',
+      }),
+      text('You Again', {
+        place: 'long_dunes', thing: 'f_carved',
+        text: 'It is a face, as large as a cart, put together from bits of mirror on a mast. It moves a little in the wind. Whoever stands before it is there about four hundred times, and in no two of them does he have quite the same expression.\n\nAt the foot is written, in salt: "You are welcome. You have come a long way. You look tired. You will not find it."',
+        choices: [
+          may('Look at all of them', 'It takes a while. There is one, down on the left, who looks as though he had already been told how it ends. You decide to take his word for it. You are a good deal calmer when you go.', [aura('blessed_long'), aura('barkskin')]),
+          may('Ask it what you are looking for', '"You," it says, in the voice of whoever was sitting behind it.', [foes(['sunscar:mirror_blade', 'sunscar:mirror_bow'], [coins(1.2), gear('uncommon')], '"You won," says the last of them, lying down, and it takes you a moment to see that he meant himself. They hang their masks up at night. There are two on the peg.')], { note: 'Everybody asks' }),
+          may('Clean one of the pieces', 'It was dull. You breathe on it, and rub, and there is not you in it at all, but a wet street, with lamps, and somebody running with a newspaper over his head. Then it is you again, with a sleeve.', [reveal(4, 1300), coins(0.4)]),
+        ],
+        after: 'There is a new piece in it, down on the right. It is somebody from the back, going away. He looks quite pleased.',
+      }),
+      text('The Largest', {
+        place: 'glass_field', thing: 'f_carved',
+        text: 'Where it came down it has stayed: thirty feet of green glass, in branches, and at the end of every branch a drop that did not have time to fall. It rings, when a cloud goes over. There are no clouds. It rings all the same.\n\nRound the foot somebody has written the date, in the old reckoning, and "Tuesday," and "We were all out in it. We were WET."',
+        choices: [
+          may('Lick it', 'Everybody does, evidently. There is a clean place at the height of a tongue. It tastes of thunder, and a little of lemon. For an hour or so your shadow has a blue edge.', [aura('blessed_long'), heal]),
+          may('Break off a drop', 'It comes away in your fingers with a small sound. The rest of it stops ringing.', [foes(['sunscar:burning_glass', 'sunscar:mirror_blade'], [coins(1.2), gear('rare')], 'You have put it back, with a bit of gum. It does not ring in quite the same key. "You did that," says one of them, not angrily. It is only how they talk.')], { note: 'It has hundreds' }),
+          may('Stand where they stood', 'There are footprints, in glass, all round it, forty or fifty of them, and not one of them is standing still. You find a pair that fits you. It was a jump, to the left, with somebody by the hand.', [aura('rested'), reveal(3, 1000)]),
+        ],
+        after: 'There is a drop on the lowest branch that was not there before. It is not glass. It has not dried yet, either.',
+      }),
+      text('Threaded', {
+        place: 'needles_eye', thing: 'f_winch',
+        text: 'A hole in a rock, as high as a church door, and through it goes a rope as thick as a horse. On this side it has a knot in it. On the other it goes down into the sea, and it is not slack.\n\nIn Hook Harbour they will tell you that it has always been there. Somebody has hung a card on the knot. "Do not pull. It is holding something together."',
+        choices: [
+          may('Feel which way it goes', 'You lay your hand on it. It is pulled in a hand\'s breadth, and let out, and pulled in, quite slowly, about as often as somebody breathes who is sewing and has pins in her mouth.', [aura('blessed_long'), reveal(4, 1200)]),
+          may('Pull', 'Only a little, to see.', [foes(['sunscar:frog', 'sunscar:lake_jaw'], [coins(1.1), gear('uncommon')], 'The rock behind you has moved over by a yard and there is a pleat in the beach. You push, for quite some time. It is never the same again.')], { note: 'It does say not to' }),
+          may('Tie a second knot', 'The old one has slipped. You make a good one, under it, and draw it tight with your foot. Out at sea there is a sound like a thimble being put down.', [aura('barkskin'), gear('uncommon', 'hands')]),
+        ],
+        after: 'There are two knots. The card has been turned over. "Much obliged," it says. "Wait till you see the lining."',
+      }),
+      text('The Seventh Door', {
+        place: 'tomb_road', thing: 'f_ribbons',
+        text: 'It is as blue as a plate. All seven are, but this one is still tacky. There is a pot on the step, a brush across the pot, and in the dust the knees of somebody who has done the bottom panel.\n\nThere is a knocker, too, in the shape of a hand with a cup. Tied to it is a bundle of old labels. "Kindly leave outside. We have stopped." They are for milk.',
+        choices: [
+          may('Do the top panel', 'She cannot get up there any more. It takes three coats. When you come down there is a plate on the step with dates on it, and no one to be seen, and the seventh king has the best front door in the street.', [aura('blessed_long'), coins(0.6)]),
+          may('Knock', 'You use the hand. The cup in it is not quite empty. Somebody comes, and he takes his time. He has got to find the bolt.', [foes(['sunscar:servant', 'sunscar:doorman'], [coins(1.2), gear('uncommon')], '"Not at home," he had said, very properly, and you could smell the rain on him. There is wet paint on the back of your sleeve. It does not come out.')], { note: 'One has never tried that' }),
+          may('Count the doors', 'Seven, everybody says. You go along the street with your finger. Six, and this one. Then you step back to look at the rock, and there is a patch, to the right, that has been painted as well, very exactly, in the colour of rock.', [reveal(5, 1400), gear('uncommon', 'neck')]),
+        ],
+        after: 'The top panel has been done again. Whoever it was thought that you had left a brush mark.',
+      }),
+      text('Under Lock', {
+        place: 'dry_wells', thing: 'f_notice',
+        text: 'A lid with a chain round it, and on the chain a lock as large as a man. "WELL 9," it says on the notice. "CLOSED FOR YOUR SAFETY. There is nothing in it. Do not listen at the lid."\n\nThe ground in front of the lid has been worn smooth, by knees. The key stands beside it, on a trolley. It is very handsome. It is for another lock.',
+        choices: [
+          may('Listen at the lid', 'You kneel where they all do. It is quite a while. Then it goes "plip," as plain as anything, right down there in the nothing, and you stay on your knees till dark.', [aura('blessed_long'), reveal(3, 900)]),
+          may('Try the key', 'It goes in, and it turns, all the way round, and round again. It winds something up. The notice had not said anything about that.', [foes(['sunscar:officer', 'sunscar:crossbow'], [coins(1.1), gear('uncommon')], 'It had been the alarm. It plays a little tune. Under the lid somebody has begun to hum it, in several voices, a bit flat.')], { note: 'It is the only one there is' }),
+          may('Correct the notice', 'You have a bit of chalk. "There is nothing in it," you read, and you cross out one word. It is wonderful how much better that sounds. The next morning somebody has crossed it out on the other eight.', [coins(0.7), aura('barkskin')]),
+        ],
+        after: 'The notice is new. It is made of iron, and it says that the last one was a forgery. Under it lies a small bunch of reeds.',
+      }),
+      text('Not a Frog', {
+        place: 'hook_shore', thing: 'f_notice',
+        text: 'It is as large as a barn, and it sits, under a sheet, on the best part of the beach. "SALT," it says on a board. "This is a heap of salt." There is another one on the other side: "It is not a frog. By order of the harbour."\n\nThe sheet has two bumps at the top. When the wind goes round to the south one can see toes.',
+        choices: [
+          may('Lift the corner', 'It is of stone, very old, very green. It has the look of somebody who has been told a secret and has every intention of keeping it. Between its feet there is a spring, about as strong as a kettle, and it is as sweet as anything.', [heal, aura('blessed_long')]),
+          may('Say "good evening" to it', '"Good evening," says something, not from under the sheet. From all round.', [foes(['sunscar:frog', 'sunscar:frog'], [coins(1.1), gear('uncommon')], '"We did tell you," says the harbourmaster, helping you up. "Didn\'t we tell him? There are no frogs." He has one in his hat.')], { note: 'One is polite to salt too' }),
+          may('Tuck it in', 'The sheet has slipped. You pull it down over the toes and put a stone on the hem. A man who had been watching you from a boat takes his cap off, holds it to his chest, and puts it on again.', [coins(0.6), reveal(3, 900)]),
+        ],
+        after: 'The sheet has been darned. There is a third board, a small one, for children: "Ribbit is the noise that salt makes."',
+      }),
+      text('As You Were', {
+        place: 'half_buried', thing: 'f_page',
+        text: 'He is in it up to the chin, with his crown on, and he has the look of a man who has heard his name called in a waiting room.\n\nThey have dug him out as far as the collar, this year, and it has blown in again. On a page under a stone it says who did it, and for how many days, and, "I have told him that somebody will be with him shortly. I said that yesterday as well."',
+        choices: [
+          may('Dig', 'You go at it till the sun is down. You get as far as the second button. It is a very good button. "There," you tell him. It is not going to last the night, but it is a warm night, and he has his collar open.', [aura('barkskin'), coins(0.6)]),
+          may('Tell him that he can go', 'It is what the look is waiting for. You say it quite loudly. Nothing happens. Then the sand begins to run, from the left shoulder.', [foes(['sunscar:buried_archer', 'sunscar:buried_archer'], [coins(1.2), gear('rare')], 'They had been standing behind him, at ease, for all that time, and he got up without giving the order. When it is quiet he is back in, up to the chin. He seems to have thought it over.')], { note: 'Somebody has to' }),
+          may('Sit with him', 'You lean your back against his cheek. It is still warm from the day. After a while you tell him what there is new. He is a very good listener. He has the ear for it.', [aura('rested'), reveal(3, 1000)]),
+        ],
+        after: 'There is one more line on the page: "Somebody has been with him. He looks better."',
+      }),
+      text('The Forty First', {
+        place: 'broken_stair', thing: 'f_cairn',
+        text: 'Forty one steps, each as high as a table, and then only the view. It is a very good view. Halfway up there is a landing, and on the landing a pile of stones, and in the pile somebody\'s stick.\n\nIt says on it, burnt in: "Up here for the last time. 1st, 7th, 19th, 40th gone since I was a boy. It is the Table that is leaving. The stair is staying where it is."',
+        choices: [
+          may('Go up to the last one', 'You go on your hands and knees, from about thirty. Then you sit on the edge, with your legs over nothing, where seven kings have stood and waited for the eighth, and you can see a cup shining, on the Table, over there.', [reveal(6, 1600), aura('blessed_long')]),
+          may('Put a stone on the pile', 'You choose a good flat one. The pile says something, in a gravelly sort of way, and shifts, to make room.', [foes(['sunscar:table_stone'], [coins(1.2), gear('uncommon')], 'It was the nineteenth, you think, from the moss. You help it back on to the pile, more or less. It has been wanting to go up again.')], { note: 'It is what one does' }),
+          may('Take the stick back to somebody', 'He is sitting outside Last Shade, looking for it. "I left it there on purpose," he says. "So as not to be tempted." He turns it round. "Was it clear?" You tell him about the cup. He asks you to tell it again.', [coins(0.8), aura('rested')]),
+        ],
+        after: 'There is a stick in the pile, and it has a new line. "Well, once more."',
+      }),
+      text('For One', {
+        place: 'kings_table', thing: 'f_basin',
+        text: 'The stone is as high as a man can reach, and forty feet long, and it has been laid. One plate, one knife, one cup, right at the far end, and a chair cut out of the rock that nobody has ever sat in.\n\nAt this end, down by the ground, the stone is wet. It is no larger than a hand. There is a jar beside it, with a chip out of the rim, and a print in the dust of two old knees.',
+        choices: [
+          may('Put your hand over the wet place', 'It is what they do, over a cup. You stay like that. It is cool. Quite a long way in, on the other side of the stone, somebody swallows.', [aura('blessed_long'), aura('barkskin')]),
+          may('Fill the jar', 'You pour in all that you have on you. It is a good deal, for here. When you look round there is an old woman on the path, and she has seen it, and she puts one finger to her lips, and then sits down, for the first time that day.', [coins(0.7), reveal(4, 1200)]),
+          may('Drink from the king\'s cup', 'It is a long way up, and it is full to the brim. That is what they had set it out for.', [foes(['sunscar:officer', 'sunscar:doorman'], [coins(1.3), gear('rare')], 'It was salt. You might have thought of that. You have turned the cup over, on the plate, and the noise that it made is still going round among the hills.')], { note: 'He has not touched it' }),
+        ],
+        after: 'The cup has been filled again. The wet place is as large as two hands.',
+      }),
+    ],
     wagon: [
       text('Wagon of Locks', { says: 'New ones, for the wells, with a white hand on each. The keys are in a different wagon. Somebody has had to sit down at that point, by the look of it, and laugh until the horses left.' }),
       text('Water Wagon, Full of Sand', { says: 'There is a hole in it the size of a finger. They had brought eleven barrels for four hundred men, and somewhere along the way it had got lighter, and they had been pleased. The officer\'s chest is still locked. The lock is hot.' }),
