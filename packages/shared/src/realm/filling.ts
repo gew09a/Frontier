@@ -9,6 +9,7 @@ import { hashString, mulberry32, type Rng } from '../rng.ts';
 import { holdOn } from '../war/defs.ts';
 import type { RegionContent } from './author.ts';
 import { outOf, sizeOf } from './boxes.ts';
+import { SHAPED } from './pins.ts';
 import { roomOf } from './camps.ts';
 import type { Piece, Want } from './draft.ts';
 import { dry, fits, surveyOf, unevenness, wants, type Spot } from './ground.ts';
@@ -120,15 +121,17 @@ export function fill(o: Site): void {
 
   const growing = contSites().filter((s) => s.kind === 'founding');
   /** A ground stands where the most of it can: what cannot stand there is left out. With more than a third left out it is hardly a ground, but better than nothing on a steep slope. */
-  const lay = (id: string, name: GroundName | HeartName, no: number, roads: readonly Spot[][], others: readonly Spot[], somewhere: (rng: Rng) => Spot, area: string | null): Laid | null => {
+  const lay = (id: string, name: GroundName | HeartName, no: number, roads: readonly Spot[][], others: readonly Spot[], somewhere: (rng: Rng, /** Nothing has suited so far. */ wider: boolean) => Spot, area: string | null): Laid | null => {
     const rng = mulberry32(hashString(`${id} ${name} ${no}`)), g: Ground = name in HEARTS ? HEARTS[name as HeartName] : GROUNDS[name as GroundName], pieces = g.pieces(rng, homes), weight = pieces.map(([k, , , , s = 1]) => { const f = sizeOf(k, s); return Math.sqrt(hypot(f.hx, f.hz)); }), whole = weight.reduce((a, b) => a + b, 0);
     const onRoad = g.along === 'road' && roads.length > 0;
     let best: Standing | null = null, frame: Frame | null = null, middle: Spot = { x: 0, z: 0 }, score = 0;
     // What the place is known for has to have ground of its own, whatever else of it can stand there: it is as large as a house, and it is put up last (wonders.ts). Asked in the middle and round it, for level is not reached.
-    const seated = (at: Frame): boolean => (g.seat ?? []).every(([right, before, r]) => { const { x, z } = at(right, before); return [0, 1, 2, 3, 4].every((k) => steady(x + (k ? sin(k * 1.571) * r : 0), z + (k ? cos(k * 1.571) * r : 0))) && contRoadDistance(x, z) > r + 1.5 && room.free(x, z, r * 0.8) && outOfTown(x, z, 4 + r) && !holdOn(x, z, 26 + r) && unevenness(x, z, r * 0.8) <= (r > 4 ? 3.2 : LEVEL.scene); });
+    const seated = (at: Frame, ease: number): boolean => (g.seat ?? []).every(([right, before, r]) => { const { x, z } = at(right, before); return [0, 1, 2, 3, 4].every((k) => steady(x + (k ? sin(k * 1.571) * r : 0), z + (k ? cos(k * 1.571) * r : 0))) && contRoadDistance(x, z) > r + 1.5 / ease && room.free(x, z, r * 0.8) && outOfTown(x, z, 4 + r) && !holdOn(x, z, 26 + r) && unevenness(x, z, r * 0.8) <= (r > 4 ? 3.2 : LEVEL.scene) * ease; });
+    // In a country made anew there is level ground enough: how much the land falls under all of it, and beyond three metres a spot is only taken if there is nothing better.
+    const even = area !== null && name in HEARTS && SHAPED.includes(region), tilt = (at: Frame): number => { let low = Infinity, high = -Infinity; const see = (right: number, before: number): void => { const p = at(right, before), y = contHeight(p.x, p.z); low = Math.min(low, y); high = Math.max(high, y); }; for (const d of [12, 24, 36]) for (let k = 0; k < 16; k++) see(sin((k / 8) * Math.PI) * d, cos((k / 8) * Math.PI) * d); return Math.min(0.6, Math.max(0, high - low - 3) * 0.08); };
     // And if it belongs to the water, it is worth a long look for the water.
     const ashore = g.seat !== undefined && g.want?.[0] === 'shore';
-    for (let i = 0; i < 220 && score < (ashore ? 2 : 1.3); i++) {
+    for (let i = 0; (i < 220 || (g.seat !== undefined && !best && i < 520)) && score < (ashore ? 2 : 1.3); i++) {
       let at: Frame, mid: Spot;
       if (onRoad) {
         const run = roads[Math.floor(rng() * roads.length)]!, from = Math.floor(rng() * run.length), flip = rng() < 0.5 ? 1 : -1;
@@ -140,7 +143,7 @@ export function fill(o: Site): void {
         };
       } else {
         const yaw = rng() * Math.PI * 2, bend = g.along ? (rng() - 0.5) * 0.014 || 0.001 : 0;
-        mid = somewhere(rng);
+        mid = somewhere(rng, i >= 220);
         const { x: mx, z: mz } = mid;
         at = (right, before) => {
           if (!bend) return { x: mx + right * cos(yaw) + before * sin(yaw), z: mz - right * sin(yaw) + before * cos(yaw), yaw };
@@ -153,10 +156,10 @@ export function fill(o: Site): void {
       const wish = g.want?.length ? g.want.reduce((n, w, k) => n + fits(w, mid.x, mid.z) / (k + 1), 0) / g.want.reduce((n, _, k) => n + 1 / (k + 1), 0) : 1;
       // The emptiest part of the place first.
       const lonely = Math.min(1, others.reduce((m, q) => Math.min(m, hypot(q.x - mid.x, q.z - mid.z)), 200) / 125), extra = wish * (ashore ? 0.9 : 0.16) + lonely * 0.3, most = whole * Math.min(best || i < 140 ? 0.36 : 0.52, 1 - score + extra);
-      if (most <= 0 || (area && name in HEARTS && (!wouldBeDry(name, area, at) || !seated(at) || (growing.some((t) => hypot(t.x - mid.x, t.z - mid.z) < TOWN_M || pieces.some(([, dx, dz]) => { const p = at(dx, dz); return hypot(t.x - p.x, t.z - p.z) < OUTSKIRTS_M; })))))) continue;
+      if (most <= 0 || (area && name in HEARTS && (!wouldBeDry(name, area, at) || !seated(at, i < 160 ? 1 : 1.5) || (growing.some((t) => hypot(t.x - mid.x, t.z - mid.z) < TOWN_M || pieces.some(([, dx, dz]) => { const p = at(dx, dz); return hypot(t.x - p.x, t.z - p.z) < OUTSKIRTS_M; })))))) continue;
       let bad = 0; const set: Standing = [];
       for (let k = 0; k < pieces.length && bad <= most; k++) { const [kind, dx, dz, turn = 0, s = 1] = pieces[k]!, p = at(dx, dz), f = sizeOf(kind, s), r = hypot(f.hx, f.hz); if (firm(kind, p.x, p.z, r)) set.push({ kind, x: p.x, z: p.z, yaw: p.yaw + turn, s, r }); else bad += weight[k]!; }
-      const v = 1 - bad / whole + extra;
+      const v = 1 - bad / whole + extra - (even && bad <= most ? tilt(at) : 0);
       if (bad <= most && v > score) { score = v; best = set; frame = at; middle = mid; }
     }
     if (!best || !frame) return null;
@@ -233,7 +236,7 @@ export function fill(o: Site): void {
     const wide = grown.get(id)!, inside = (x: number, z: number): boolean => reachIn(wide, x, z) < 1, roads = roadsIn(inside), wishes = wished(book.draft.areas[id.slice(region.length + 1)]?.grounds ?? []);
     const laid: Laid[] = [], others: Spot[] = [], draft = book.draft.areas[id.slice(region.length + 1)];
     // What it is known for comes first and lies near the middle. It is large: the next ones keep a little further away.
-    if (draft?.heart) { const g = lay(id, draft.heart, 0, roads, others, draft.figure ? (rng) => { const b = beforeFigure(draft.figure!, p.outline, 185 + rng() * 40); return { x: b.x + j2(rng), z: b.z + j2(rng) }; } : (rng) => within(heartOf(wide), rng, 0.62), id); if (g) { laid.push(g); others.push(g); } else o.complain(`${id}: no room for its heart, ${draft.heart}`); }
+    if (draft?.heart) { const g = lay(id, draft.heart, 0, roads, others, draft.figure ? (rng) => { const b = beforeFigure(draft.figure!, p.outline, 185 + rng() * 40); return { x: b.x + j2(rng), z: b.z + j2(rng) }; } : (rng, wider) => within(heartOf(wide), rng, wider ? 1.1 : 0.62), id); if (g) { laid.push(g); others.push(g); } else o.complain(`${id}: no room for its heart, ${draft.heart}`); }
     wishes.forEach((name, i) => { const g = lay(id, name, wishes.slice(0, i).filter((w) => w === name).length, roads, others, (rng) => within(wide, rng, 0.88), id); if (g) { laid.push(g); others.push(g); } });
     if (laid.length < (wishes.length + (draft?.heart ? 1 : 0)) * 0.7) o.complain(`${id}: room for ${laid.length} of ${wishes.length} grounds`);
     join(id, laid, roads, 300, draft?.growth?.along);
