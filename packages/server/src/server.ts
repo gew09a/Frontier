@@ -229,7 +229,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   router.add('GET', '/api/health', ({ res }) => {
     const { interval: { mean, p95 }, ...h } = health(), m = slowness.pace();
     // `machine`: the same small piece of work now and in the best minute (net/machine.ts). When that has grown, a slow step is not the game's doing.
-    sendJson(res, h.ok ? 200 : 503, { ...h, interval: { mean, p95 }, machine: { work: r(m.now), best: r(m.best), times: r(m.times), collector: r(m.collector) } });
+    sendJson(res, h.ok ? 200 : 503, { ...h, interval: { mean, p95 }, machine: { work: r(m.now), best: r(m.best), times: r(m.times), kept: r(m.kept), collector: r(m.collector) } });
   });
   addFrameLog(router, { file: config.frameLog, trustProxy: config.trustProxy, server: () => { const h = health(); return { tick: h.tickMs, online: h.players }; } });
   addAdminRoutes(router, {
