@@ -85,7 +85,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['diggings*3', 'lamp_row*2', 'foundry'],
   },
   still_pool: {
-    name: 'The Still Pool', blurb: 'It has not heard. Look in, and it is about eleven in the morning.', levels: [39, 40], at: by('founding#1', 'w', 130, { want: 'flat', within: 80 }), r: 160, every: 42,
+    name: 'The Still Pool', blurb: 'It has not heard that it is dark. Look in, and it is about eleven in the morning.', levels: [39, 40], at: by('founding#1', 'w', 130, { want: 'flat', within: 80 }), r: 160, every: 42,
     packs: [{ who: ['grey_hart', 'grey_hart'], share: 3 }, { who: ['grave_light', 'grave_light'], share: 3 }, { who: ['knocker', 'knocker'], share: 2 }, { who: ['burnt_out'], share: 1 }],
     grounds: ['grove*2', 'waiting_rows', 'dead_wood', 'boats'],
   },

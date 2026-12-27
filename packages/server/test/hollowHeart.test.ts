@@ -29,7 +29,7 @@ function enter(n: number, classId: ClassId = 'warrior'): PlayerEntity[] {
 }
 const put = (p: PlayerEntity, x: number, z: number): void => teleportPlayer(zoneOf(world, p), p, x, z, 0);
 const bossOf = (l: DungeonLife, id: string): EnemyEntity => l.zone.enemies.get(l.bosses.get(id)!.entity!)!;
-const strike = (p: PlayerEntity, e: EnemyEntity, share: number): void => { damage(zoneOf(world, p), { ...snapshotAttacker(p), crit: 0, power: 0 }, e, { base: e.stats.maxHp * share * 3, coeff: 0, school: 'arcane', abil: null, kind: 'direct', sure: true }); };
+const strike = (p: PlayerEntity, e: EnemyEntity, share: number): void => { damage(zoneOf(world, p), { ...snapshotAttacker(p), crit: 0, power: 0 }, e, { base: e.stats.maxHp * share, coeff: 0, school: 'arcane', abil: null, kind: 'direct', sure: true }); };
 /** Everything he does by himself would only be in the way. */
 const quiet = (e: EnemyEntity): void => { e.def = { ...e.def, abilities: [], auto: { ...e.def.auto, range: 0 } }; };
 const use = (p: PlayerEntity, id: string): void => { const f = HEART.fixtures.find((q) => q.id === id)!, l = life(p); put(p, f.x + Math.sin(f.yaw) * 1.2, f.z + Math.cos(f.yaw) * 1.2); run(100); interact(l.zone, p, l.fixtures.get(id)!.id, world.now); run(f.ms + 300); };
@@ -40,9 +40,9 @@ function fell(p: PlayerEntity, id: string): void {
   put(p, e.move.x + 2, e.move.z);
   for (let i = 0; i < 1200 && r.state !== 'down'; i++) {
     for (const a of [...r.adds]) { const x = l.zone.enemies.get(a); if (x && x.state !== 'dead') strike(p, x, 1); }
-    strike(p, e, 1 / 60);
+    strike(p, e, 1 / 25);
     const two = r.twin.id === null ? undefined : l.zone.enemies.get(r.twin.id);
-    if (two && two.state !== 'dead') strike(p, two, 1 / 60);
+    if (two && two.state !== 'dead') strike(p, two, 1 / 25);
     run(50);
   }
   expect(r.state, id).toBe('down');
@@ -90,6 +90,7 @@ describe('Ames: a wheel beside every tap', () => {
   it('shuts the jet that comes out of it, and no other', () => {
     const { p, l } = facing('ames');
     perform(l, [{ t: 'hazard', runs: ['n', 's'].map((k) => ({ hazard: 'spout', at: `tap_${k}`, turns: 0.03, seconds: [30, 30, 30], warnMs: 500 })) }], l.bosses.get('ames')!);
+    run(100);
     expect(l.hazards.map((h) => h.from).filter((m) => m === 'tap_n' || m === 'tap_s')).toEqual(['tap_n', 'tap_s']);
     p.outbox.length = 0;
     use(p, 'wheel_n');
@@ -128,7 +129,7 @@ describe('the Two Who Stayed', () => {
 });
 
 describe('the Subtenant: on somebody else\'s light', () => {
-  const lit = (): ReturnType<typeof facing> => { const f = facing('subtenant'); strike(f.p, f.e, 0.36); run(400); return f; };
+  const lit = (): ReturnType<typeof facing> => { const f = facing('subtenant'); f.e.hp = f.e.stats.maxHp * 0.6; run(400); return f; };
   const borrowed = (e: EnemyEntity): boolean => e.activeAuras.some((a) => a.def.id === 'borrowed_light');
   it('halves what it takes while a piece of amber is lit, and no longer', () => {
     const { p, l, e } = lit(), adds = [...l.bosses.get('subtenant')!.adds].map((id) => l.zone.enemies.get(id)!);
@@ -167,7 +168,8 @@ describe('the Great Deathwatch: twelve', () => {
     perform(l, [act], l.bosses.get('deathwatch')!);
     run(200);
     expect(e.casting?.def.id).toBe('e_twelve');
-    run(ENEMY_ABILITIES.e_twelve!.castMs + 200);
+    // Alone one has a little longer to get up onto something.
+    run(ENEMY_ABILITIES.e_twelve!.castMs + 1100);
     expect(p.hp / p.stats.maxHp).toBeLessThan(0.7);
     expect(p.activeAuras.some((a) => a.def.id === 'dust_choked')).toBe(true);
   });

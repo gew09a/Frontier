@@ -44,6 +44,8 @@ Read `tales/roads.ts` and `data/tales.ts` before you write a word. Then:
 
 At most: text 640 characters, wait 170, done 480, a line 170, names and labels 34, blurbs 110.
 
+Whether somebody can follow it is a question of its own, with a page of its own: `words.md`. Read it before you hand in texts.
+
 ## Places
 
 ### Saying where: `At`

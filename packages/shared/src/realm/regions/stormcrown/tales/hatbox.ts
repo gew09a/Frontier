@@ -25,7 +25,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
     level: 46, name: 'By Itself, in Cold', giver: 'lucas', ender: 'tirza', after: ['hatbox_whistle'], hard: true, weight: 1.5,
     text: 'You can\'t give her that. It\'s been snowed on, and something\'s bitten it. Tirza would wash it, at the tarn.\n\nBut the Overdue have come down, and they\'ll rain on anything clean. Take people. Quiet ones.',
     calls: 'They burst! It\'s very loud when they burst!',
-    wait: 'The Overdue, all of them. Then Widow Tarn. She\'ll take it off you before you\'ve said good morning.',
+    wait: 'The Overdue, all of them. Then Tirza, at the tarn. She\'ll take it off you before you\'ve said good morning.',
     done: 'Give it here. By itself, in cold, and dried flat.\n\nThere. It looks like something that\'s meant now. It looked like something that\'s left over.',
     cheers: 'And don\'t you sit on it!',
     goals: [kill(['unmilked', 'thunderhead', 'hail_ewe'], 8, 'Overdue, let go', 'overdue'), see('Have it washed at the tarn')], pay: { gear: ['weapon', 'chest', 'trinket'], rarity: 'rare' },
