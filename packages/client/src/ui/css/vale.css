@@ -24,6 +24,9 @@
 .offer.is-service .offer__mark { width: 26px; height: 26px; margin: -2px; }
 .talk__page { min-height: 0; display: flex; flex-direction: column; }
 .talk__scroll { min-height: 0; overflow-y: auto; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: var(--parch-lo) transparent; }
+.win--talk .talk__scroll { flex: 0 1 auto; min-height: 60px; min-height: calc-size(max-content, min(size, 104px)); padding-bottom: 12px; mask: linear-gradient(#000 calc(100% - 12px), transparent); }
+/* What the text cannot give goes off this, and it scrolls by itself: nothing ever lies under the buttons. */
+.talk__keep { flex: 0 .001 auto; min-height: 0; overflow-y: auto; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: var(--parch-lo) transparent; }
 .talk__page .offers__name { font-size: 21px; }
 .talk__page .offers__story { margin: 3px 0 11px; font-size: 15.5px; line-height: 1.42; }
 .talk__goals { display: grid; gap: 3px; }
