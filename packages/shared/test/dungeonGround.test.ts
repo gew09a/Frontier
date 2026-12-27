@@ -26,6 +26,9 @@ describe('land', () => {
     const wall = walk(at(-8, -20), -30, -20, 8, true); expect(wall.y).toBeLessThan(9);
     const down = walk(at(-24, -20), 0, -20, 8); expect(down.y).toBeLessThan(7); expect(near(down, 0, -20)).toBeLessThan(1);
   });
+  it('one steps up onto a floor a little higher, and off it again', () => {
+    const m = walk(at(80, -45), 88, -45, 4); expect(m.y).toBeCloseTo(0.4, 5); expect(near(m, 88, -45)).toBeLessThan(0.5); expect(walk(m, 80, -45, 4).y).toBe(0);
+  });
   it('nobody gets out of it, however he runs and jumps', () => {
     const rng = mulberry32(4);
     for (let n = 0; n < 60; n++) {
