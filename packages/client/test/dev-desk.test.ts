@@ -1,7 +1,10 @@
-import type { DevPerson } from '@frontier/shared';
+import type { DevPerson, TaleDef } from '@frontier/shared';
 import { expect, it } from 'vitest';
 import type { ClientState } from '../src/contracts.ts';
 import { ACTION_IDS, ALL_ACTIONS, createBindings, isTold } from '../src/input/bindings.ts';
+import { talesCalled } from '../src/ui/windows/dev/quests.ts';
+import { healthLines } from '../src/ui/windows/dev/server.ts';
+import { clockOf } from '../src/ui/windows/dev/world.ts';
 import { labelOfPerson, spotOfPerson, strangers } from '../src/ui/map/crowd.ts';
 
 const person = (o: Partial<DevPerson> = {}): DevPerson => ({ id: 7, name: 'Isolde', classId: 'mage', level: 12, zone: 'briarvale', here: true, x: 10, z: 20, at: 'Larkwell, Briarvale', since: 60, ping: 30, dead: false, muted: 0, ...o });
@@ -32,4 +35,20 @@ it('has a key of its own, which nobody else is told of', () => {
   expect(isTold('dev', { dev: true, desk: {} })).toBe(true);
   expect(isTold('fly', { dev: false, desk: null })).toBe(false);
   expect(isTold('map', { dev: false, desk: null })).toBe(true);
+});
+
+it('finds a quest by some of the words of its name or its country, and nothing by nothing', () => {
+  const all = [{ name: 'The King of the Boars', region: null }, { name: 'A Bell for Two', region: 'hollowdown' }, { name: 'Boar\'s Head', region: null }] as unknown as TaleDef[];
+  expect(talesCalled('boar', all).map((t) => t.name)).toEqual(['Boar\'s Head', 'The King of the Boars']);
+  expect(talesCalled('king BOAR', all)).toHaveLength(1);
+  expect(talesCalled('hollowdown', all).map((t) => t.name)).toEqual(['A Bell for Two']);
+  expect(talesCalled('  ', all)).toEqual([]);
+});
+
+it('says the hour and the state of the server in words', () => {
+  expect([clockOf(0), clockOf(0.5), clockOf(0.9999)]).toEqual(['00:00', '12:00', '23:59']);
+  const lines = healthLines({ players: 3, since: 3 * 3600 + 720, step: { mean: 4.25, p95: 9, max: 31 }, says: 'it is the game: quick', heap: 300, room: 400, whole: 700, unsaved: 0 });
+  expect(lines[0]).toBe('3 playing; the server has been running for 3 h 12 min.');
+  expect(lines[2]).toBe('It is the game: quick.');
+  expect(lines[4]).toBe('Everything is saved.');
 });

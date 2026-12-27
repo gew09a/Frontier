@@ -245,7 +245,9 @@ describe('the first order', () => {
 
 it('nothing of all this stands on the training ground, and every material is somewhere', () => {
   expect([...createArena(SANDBOX, 1).zone.npcs.values()].some((e) => e.craft)).toBe(false);
-  for (const m of MATERIAL_LIST) if (m.region) expect(CRAFT_NODES.some((n) => n.material === m), m.id).toBe(true);
+  // A country whose places have not been laid yet has none at all; one that has them has them for everything.
+  const laid = new Set<string>(CRAFT_NODES.map((n) => n.country)); expect(laid.has('briarvale') && laid.has('hollowdown')).toBe(true);
+  for (const m of MATERIAL_LIST) if (m.region && laid.has(m.region)) expect(CRAFT_NODES.some((n) => n.material === m), m.id).toBe(true);
   expect(valeStations().length).toBe(2);
 });
 

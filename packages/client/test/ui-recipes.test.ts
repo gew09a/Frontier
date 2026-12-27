@@ -14,7 +14,7 @@ describe('a found recipe in the windows', () => {
   });
   it('says how many there are and who has the rest', () => {
     const none = recipesOf('smith', {}), one = recipesOf('smith', { [r.good]: 1 });
-    expect([none.have, none.of, one.have]).toEqual([0, 4, 1]); expect(none.words).toContain(r.where); expect(one.words).not.toContain(r.where);
+    expect([none.have, none.of, one.have]).toEqual([0, 12, 1]); expect(none.words).toContain(r.where); expect(one.words).not.toContain(r.where);
   });
   it('lies in the bag as paper, cannot be eaten, and is told apart from a trade one lacks', () => {
     const def = GOODS[r.good]!;

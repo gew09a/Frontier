@@ -1,4 +1,5 @@
 import type { GoodDef } from '../data/goods.ts';
+import { FAR_MATERIALS } from './materialsFar.ts';
 import type { Family, MaterialDef } from './types.ts';
 
 /**
@@ -21,13 +22,15 @@ const list: readonly MaterialDef[] = [
   material('hedge_elm', 'Hedge Elm', 'timber', 'Elm', { region: 'hollowdown', ilvl: 12, needs: 9, palettes: ['walnut', 'russet', 'moss', 'iron'], lean: 'hp', good: 'Will not split, whatever one does.', desc: 'Out of hedges older than the farms. Coffins are made of it, because it lasts where it is wet.' }),
   material('down_wool', 'Down Wool', 'fibre', 'Wool', { region: 'hollowdown', ilvl: 12, needs: 9, palettes: ['undyed', 'moss', 'russet', 'slate'], lean: 'hp', good: 'Warm when it is wet.', desc: 'Combed off thorns, one lock at a time. The sheep it comes from is mostly somewhere else by now.' }),
   material('heavy_hide', 'Heavy Hide', 'hide', 'Heavy Hide', { region: null, ilvl: 12, needs: 9, palettes: ['walnut', 'moss', 'soot', 'russet'], lean: 'guard', good: 'Teeth stop in it.', desc: 'It takes two to turn it over, and a good knife to argue with it.' }),
+  ...FAR_MATERIALS,
 ];
 export const MATERIALS: Readonly<Record<string, MaterialDef>> = Object.fromEntries(list.map((m) => [m.id, m]));
 export const MATERIAL_LIST = list;
 export const materialOf = (id: string): MaterialDef | undefined => (Object.hasOwn(MATERIALS, id) ? MATERIALS[id] : undefined);
 
-/** A merchant gives next to nothing for it: it is worth something to whoever knows what to do with it. */
-const worth = (m: MaterialDef): number => Math.max(1, Math.round(m.ilvl * 0.45));
+/** A merchant gives next to nothing for it: it is worth something to whoever knows what to do with it. Beyond item level 12 it grows as things do,
+ *  or the anvil would print money there: the thing brings at most four times what the stuff does. */
+const worth = (m: MaterialDef): number => Math.max(1, Math.round(Math.max(m.ilvl * 0.45, m.ilvl * m.ilvl * 0.019 + m.ilvl * 0.18)));
 export const MATERIAL_GOODS: readonly GoodDef[] = list.map((m) => ({ id: m.id, name: m.name, kind: 'material', desc: m.desc, price: 0, worth: worth(m), minLevel: 1 }));
 /** How many of one kind go into the stores. */
 export const MATERIAL_STACK = 999;

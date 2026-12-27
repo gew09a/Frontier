@@ -23,6 +23,7 @@ import { craftStore } from './craftStore.ts';
 import { findStore } from './findStore.ts';
 import { townGround } from './townGround.ts';
 import { setWall } from '../wallClock.ts';
+import { decreeWeather } from '../render/env/showers.ts';
 
 /** A character of a logged-in account, or a throwaway one where nothing is saved. */
 export type JoinRequest = { scene: SceneId | null } & ({ token: string; characterId: string } | { name: string; classId: ClassId });
@@ -187,6 +188,7 @@ export function createSession(d: SessionDeps): Session {
     clock.reset();
     clock.seed(m.time, performance.now());
     setWall(m.wall);
+    decreeWeather(null);
     pings = 0; nextPing = 0;
     state.spend(0);
     enterWorld(m.zone, m.you.x, m.you.z, m.you.yaw, true);
@@ -303,6 +305,9 @@ export function createSession(d: SessionDeps): Session {
       case 'friends': { const { t: _t, ...rest } = m; state.friends = { ...rest, at: performance.now() }; bus.emit({ e: 'local:friends' }); break; }
       case 'around': state.around = m.people; bus.emit({ e: 'local:around' }); break;
       case 'friendWord': bus.emit({ e: 'local:friendWord', ok: m.ok, text: m.text }); break;
+      case 'sky': setWall(m.wall); decreeWeather(m.weather); bus.emit({ e: 'local:sky', held: m.held }); break;
+      case 'devHealth': bus.emit({ e: 'local:devHealth', health: m.health }); break;
+      case 'devLetters': bus.emit({ e: 'local:devLetters', letters: m.letters }); break;
       case 'devSelf': state.desk = { self: m, people: state.desk?.people ?? [] }; bus.emit({ e: 'local:desk' }); break;
       case 'devPeople': if (state.desk) { state.desk = { ...state.desk, people: m.people }; bus.emit({ e: 'local:deskPeople' }); } break;
       case 'whisper': bus.emit({ e: 'local:whisper', name: m.name, text: m.text, out: m.out }); break;

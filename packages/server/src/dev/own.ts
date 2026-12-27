@@ -10,14 +10,18 @@ import { nameKey } from '@frontier/shared/validation';
  */
 export type DevRights = 'none' | 'own' | 'all';
 
-/** How far a command reaches: only himself; the desk of the owner (dev/desk.ts), with which he sees and moves others; or the world of everybody in it. */
-type Reach = 'self' | 'desk' | 'world';
+/**
+ * How far a command reaches: only himself; the desk of the owner (dev/desk.ts), with which he sees and moves others and which has a few
+ * things that everybody feels, each of which says so; or the world of everybody in it, on a server for building the game alone.
+ */
+type Reach = 'self' | 'desk' | 'world' | /** The world, and all the same for the owner as well. */ 'both';
 /** All kinds, so that a new command has to say it here. */
 const REACH: Readonly<Record<DevCommand['k'], Reach>> = {
   level: 'self', ready: 'self', page: 'self', xp: 'self', learnAll: 'self', respec: 'self', talentTree: 'self', giveItem: 'self', giveSet: 'self', giveGood: 'self', coins: 'self', craft: 'self',
   heal: 'self', god: 'self', speed: 'self', fly: 'self', goto: 'self', teleport: 'self', dungeon: 'self', dungeonAt: 'self', tale: 'self', quest: 'self', find: 'self', finds: 'self',
   self: 'desk', people: 'desk', person: 'desk', mute: 'desk', unwatch: 'desk', toPoint: 'desk',
-  scene: 'world', town: 'world', hold: 'world', event: 'world', resetZone: 'world', kill: 'world', setNode: 'world', addNodeXp: 'world', advanceDays: 'world', siegeDeclare: 'world', siegeSet: 'world', siegeEnd: 'world', clock: 'world',
+  untale: 'desk', spawn: 'desk', remove: 'desk', resetDungeon: 'desk', sky: 'desk', announce: 'desk', health: 'desk', letters: 'desk', kill: 'both',
+  scene: 'world', town: 'world', hold: 'world', event: 'world', resetZone: 'world', setNode: 'world', addNodeXp: 'world', advanceDays: 'world', siegeDeclare: 'world', siegeSet: 'world', siegeEnd: 'world', clock: 'world',
 };
 export const mayRun = (rights: DevRights, k: DevCommand['k']): boolean => (rights === 'own' ? REACH[k] !== 'world' : rights === 'all' && REACH[k] !== 'desk');
 /** Why not. Null: he is not told that there is such a thing. */
@@ -26,4 +30,4 @@ export const refusal = (rights: DevRights, k: DevCommand['k']): string | null =>
 /** `names`: as in DEV_CHARACTERS. `mine`: the characters of one account. */
 export const ownsOneOf = (names: readonly string[], mine: readonly { name: string }[]): boolean => mine.some((c) => names.includes(nameKey(c.name)));
 /** What a log says about it. Never what a player has written: these are ids and numbers. */
-export const describeDev = (cmd: DevCommand): string => Object.entries(cmd).map(([k, v]) => (k === 'k' ? String(v) : `${k}=${typeof v === 'object' ? JSON.stringify(v) : String(v)}`)).join(' ').slice(0, 160);
+export const describeDev = (cmd: DevCommand): string => (cmd.k === 'announce' ? `announce length=${cmd.text.length}` : Object.entries(cmd).map(([k, v]) => (k === 'k' ? String(v) : `${k}=${typeof v === 'object' ? JSON.stringify(v) : String(v)}`)).join(' ').slice(0, 160));
