@@ -64,7 +64,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
   },
   downriver: {
     page: 5, level: 12, name: 'Pip: Nether Staithe', giver: 'maud', ender: 'joan', after: ['wrong_way', 'salt'], weight: 0.4,
-    text: 'Four notches, and I can cover the lot with my thumb. Now turn it over.\n\nThat side is for what has come. Nether Staithe writes down what floats by, and Joan Keel\'s crossed out "barrels" and not put anything instead. Ask her for the word.',
+    text: 'Four notches, and I can cover the lot with my thumb. Now turn it over.\n\nThat side is for what has come. Nether Staithe writes down what floats by, and Joan Keel\'s crossed out "barrels" and put nothing instead. Ask her for the word.',
     calls: 'Down the road, to the river! Everything goes down to the river!',
     wait: 'The road goes down to the river. So does everything.',
     done: 'She wants the word.\n\nPeople. You may tell her people. Two last night, and one of them had been under since before I was born. That\'s pip. Cut it on the wet side, where I shan\'t have to look at it.',
