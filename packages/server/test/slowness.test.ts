@@ -9,7 +9,7 @@ import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
 /** Something heavy with a name one can find again. */
 function theCulprit(ms: number): number { const end = performance.now() + ms; let x = 0; while (performance.now() < end) x += Math.sqrt(x + 1); return x; }
 const sleep = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, ms); });
-const well: Pace = { now: 0.1, p95: 0.2, best: 0.1, times: 1, collector: 0.01, longest: 12 };
+const well: Pace = { now: 0.1, p95: 0.2, best: 0.1, times: 1, kept: 0.01, collector: 0.01, longest: 12 };
 const yard = (p: Partial<Pace> = {}): Yardstick => ({ pace: () => ({ ...well, ...p }), stop() {} });
 const loop = (d: LoopStats): { duration(): LoopStats; interval(): LoopStats } => ({ duration: () => d, interval: () => ({ mean: 90, p95: 300, max: 950 }) });
 afterEach(() => timeSystems(null));
@@ -35,26 +35,33 @@ it('a quick one says nothing but how things stand, now and then', async () => {
 });
 it('tells the machine from the game and from the collector', () => {
   expect(verdict({ ...well, now: 0.4, times: 4 }, 48)).toMatch(/^it is the machine: everything takes 4\.0 times as long as in its best minute, a step would be 12\.0 ms there/);
+  expect(verdict({ ...well, kept: 0.84 }, 50)).toMatch(/^it is the machine: others have the processor for 84% of the time we want it, a step would be 8\.0 ms without them/);
   expect(verdict({ ...well, collector: 0.4, longest: 900 }, 48)).toMatch(/^it is the collector of memory/);
   expect(verdict(well, 48)).toMatch(/^it is the game/);
 });
-it('after something that took long in one go it names the part of the step in which it happens again, once and not in every step', async () => {
+it('after something that took long in one go it names the part of the step in which it happens again, in one line and not in every step', async () => {
   const world = createWorld([SANDBOX], 1, 0), lines: string[] = [], slow = watchSlowness({ world, loop: loop({ mean: 5, p95: 9, max: 1475 }), log: (l) => lines.push(l), lookEveryMs: 10, yard: yard() });
-  spawnPlayer(world.startZone, 'Isolde', 'mage');
   await sleep(40);
   // Something in the middle of a step that works for a fifth of a second.
   const { slots } = world.startZone; let now = 0;
   Object.defineProperty(world.startZone, 'slots', { get() { theCulprit(200); return slots; } });
   tickWorld(world, now += 50); tickWorld(world, now += 50);
-  slow.stop();
-  expect(lines.filter((l) => l.includes('in one go'))).toEqual([expect.stringMatching(/^\[slow\] 2\d\d ms in one go: runSpawner in combat_sandbox|^\[slow\] 2\d\d ms in one go: runSpawner in /)]);
+  await sleep(100); slow.stop();
+  expect(lines).toEqual([expect.stringMatching(/^\[slow\] 2 times a part of a step took more than 150 ms in one go, always the same one: runSpawner in \S+ \d{3}$/)]);
 });
 it('the yardstick notices that the same work has become slower, and knows how it was at its best', async () => {
   let ms = 1; const y = createYardstick({ everyMs: 1, work: () => ms });
-  await sleep(200); expect(y.pace()).toMatchObject({ now: 1, best: 1, times: 1 });
-  ms = 3; await sleep(500);
-  const p = y.pace(); y.stop();
+  await sleep(300); expect(y.pace()).toMatchObject({ now: 1, best: 1, times: 1 });
+  ms = 3; await sleep(600); const p = y.pace(); y.stop();
   expect(p).toMatchObject({ now: 3, best: 1, times: 3 });
+});
+it('it notices somebody who takes the processor in bursts too: one piece of work in fifteen, and that one sixty times as long', async () => {
+  let robbed = false, n = 0, ran = 0, waited = 0;
+  const y = createYardstick({ everyMs: 1, work: () => (robbed && ++n % 15 === 0 ? 61 : 1), turns: () => ({ ran: ran += 5, waited: waited += robbed ? 20 : 0 }) });
+  await sleep(300); expect(y.pace()).toMatchObject({ times: 1, kept: 0 });
+  robbed = true; await sleep(700); const p = y.pace(); y.stop();
+  expect(p.times).toBeGreaterThan(4); expect(p.times).toBeLessThan(6); expect(p.kept).toBeCloseTo(0.8, 1);
+  expect(verdict(p, 14)).toMatch(/^it is the machine/);
 });
 it('the real piece of work is small, and the collector is seen', async () => {
   const y = createYardstick({ everyMs: 5 }); let junk: number[][] = [];

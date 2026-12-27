@@ -6,25 +6,31 @@ import { PerformanceObserver, performance } from 'node:perf_hooks';
  * server keeps a yardstick: the same small piece of work, twice a second, from its start to its end. The game has nothing to do
  * with how long that takes. Where a machine is shared with others it changes from one minute to the next, and only this shows it.
  */
-const EVERY_MS = 500, ROUNDS = 8000, WARM = 200, MINUTE = 120;
+const EVERY_MS = 500, ROUNDS = 8000, WARM = 200, MINUTE = 120, TURNS_EVERY = 10;
 /** As large as what a step of the world goes through, and in no order: whoever shares the memory with others notices it there first. */
 const FIELD = 1 << 18;
 
 export interface Pace {
-  /** The piece of work in the last minute, ms: in the middle, and one in twenty. */
+  /**
+   * The piece of work in the last minute, ms: on average, and one in twenty. The average, because somebody who takes the processor away in
+   * bursts leaves most of them alone and makes a few of them fifty times as long; the one in the middle never hears of him.
+   */
   now: number; p95: number;
   /** The best minute since the start. */
   best: number;
   /** So many times as long as in the best minute. 1 until there is something to compare. */
   times: number;
+  /** Of the time in which this thread wanted to work during the last minute, the share in which it was not let. 0 where the system does not say. */
+  kept: number;
   /** Share of the last minute the collector of memory held everything up, and its longest pause, ms. */
   collector: number; longest: number;
 }
 export interface Yardstick { pace(): Pace; stop(): void }
 
-const middle = (sorted: readonly number[], share: number): number => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))] ?? 0;
+const mean = (l: readonly number[]): number => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0);
 
-export function createYardstick(o: { everyMs?: number; work?: () => number } = {}): Yardstick {
+export function createYardstick(o: { everyMs?: number; work?: () => number; turns?: () => Turns } = {}): Yardstick {
+  const turns = o.turns ?? turnsOf;
   const field = new Float64Array(FIELD);
   for (let i = 0; i < FIELD; i++) field[i] = (i * 7919) % FIELD;
   const work = o.work ?? ((): number => {
@@ -35,11 +41,13 @@ export function createYardstick(o: { everyMs?: number; work?: () => number } = {
   });
   // The first ones are run by a compiler that is still learning, and would make everything after them look quick.
   for (let i = 0; i < WARM; i++) work();
-  let last: number[] = [], best = Infinity, pauses: { at: number; ms: number }[] = [];
+  let last: number[] = [], best = Infinity, seen: Turns[] = [turns()], pauses: { at: number; ms: number }[] = [];
+  let n = 0;
   const timer = setInterval(() => {
     last.push(work());
     if (last.length > MINUTE) last.shift();
-    if (last.length >= MINUTE / 4) best = Math.min(best, middle([...last].sort((a, b) => a - b), 0.5));
+    if (last.length >= MINUTE / 2) best = Math.min(best, mean(last));
+    if (++n % TURNS_EVERY === 0) { seen.push(turns()); if (seen.length > MINUTE / TURNS_EVERY + 1) seen.shift(); }
   }, o.everyMs ?? EVERY_MS);
   timer.unref();
   const minute = (): void => { const from = performance.now() - 60_000; if (pauses.length > 0 && pauses[0]!.at < from) pauses = pauses.filter((p) => p.at >= from); };
@@ -48,9 +56,9 @@ export function createYardstick(o: { everyMs?: number; work?: () => number } = {
   return {
     pace() {
       minute();
-      const sorted = [...last].sort((a, b) => a - b), now = middle(sorted, 0.5);
+      const sorted = [...last].sort((a, b) => a - b), now = mean(last), a = seen[0]!, b = seen.at(-1)!, ran = b.ran - a.ran, waited = b.waited - a.waited;
       return {
-        now, p95: middle(sorted, 0.95), best: Number.isFinite(best) ? best : now, times: Number.isFinite(best) && best > 0 ? now / best : 1,
+        now, p95: sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] ?? 0, kept: ran + waited > 0 ? waited / (ran + waited) : 0, best: Number.isFinite(best) ? best : now, times: Number.isFinite(best) && best > 0 ? now / best : 1,
         collector: pauses.reduce((n, p) => n + p.ms, 0) / 60_000, longest: pauses.reduce((n, p) => Math.max(n, p.ms), 0),
       };
     },
@@ -61,6 +69,9 @@ export function createYardstick(o: { everyMs?: number; work?: () => number } = {
 // ── What the system knows ───────────────────────────────────────────────────────
 
 const read = (path: string): string => { try { return readFileSync(path, 'utf8'); } catch { return ''; } };
+/** How long this thread has worked since it began, and how long it has stood in line for a processor, ms. */
+export interface Turns { ran: number; waited: number }
+const turnsOf = (): Turns => { const [ran = 0, waited = 0] = read('/proc/self/schedstat').split(' ').map(Number); return { ran: ran / 1e6, waited: waited / 1e6 }; };
 const words = (stat: string): string[] => stat.slice(stat.lastIndexOf(')') + 2).split(' ');
 
 /** Time that others have taken from us, and time we have used ourselves, thread by thread. Everything counts up; two of them make an answer. */
@@ -79,7 +90,7 @@ export function account(): Account {
   for (const id of ids) { const s = read(`/proc/self/task/${id}/stat`), w = words(s); if (w.length > 13) threads.set(id, { name: Number(id) === process.pid ? 'the game' : s.slice(s.indexOf('(') + 1, s.lastIndexOf(')')), used: Number(w[11]) + Number(w[12]) }); }
   return {
     at: performance.now(), steal: t[7] ?? 0, all: t.slice(0, 8).reduce((a, b) => a + (b || 0), 0), braked: Number(/^throttled_usec (\d+)/m.exec(read('/sys/fs/cgroup/cpu.stat'))?.[1] ?? 0) / 1000,
-    waited: Number(read('/proc/self/schedstat').split(' ')[1] ?? 0) / 1e6, threads, own: process.resourceUsage(),
+    waited: turnsOf().waited, threads, own: process.resourceUsage(),
   };
 }
 /** Hundredths of a second: what Linux counts the time of a thread in. */
