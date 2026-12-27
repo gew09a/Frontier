@@ -1,0 +1,53 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { FLYING, landInstalled, PEOPLE, regionAt, regionOf, TALES, type Land, type PersonId } from '@frontier/shared';
+import { isErrand, nextOffer, type TaleLog } from '../src/ui/logic/tales.ts';
+import { createTracking } from '../src/ui/tracking.ts';
+import { join, startServer, type TestServer } from './headless.ts';
+
+/** On the real ground. The files are read by server code, which the client must not be compiled against. */
+const { installRealLand } = await import(/* @vite-ignore */ new URL('../../server/src/world/land.ts', import.meta.url).href) as { installRealLand(): Land };
+if (!landInstalled()) installRealLand();
+
+const at = (id: string) => PEOPLE[id as PersonId], ilse = at('hollowdown:garrod'), idony = at('sallowfen:idony');
+/** Done with Briarvale, and nothing in the log. */
+const free: TaleLog = { log: [], done: new Set(Object.values(TALES).filter((t) => t.region === null).map((t) => t.id)) };
+
+describe('whom the arrow goes to, out in the world', () => {
+  it('is somebody of the country underfoot: after a coach or a stone at once, and not for a corner that a road cuts', () => {
+    let clock = 1000; const now = vi.spyOn(performance, 'now').mockImplementation(() => (clock += 1));
+    // In the air nobody looks for a way on foot, which is what takes long.
+    const me = { name: 'Una', level: 12, mode: FLYING, x: ilse.x + 3, z: ilse.z }, state = { quests: { log: [] }, tales: free, zone: 'continent', me, entities: new Map() } as Record<string, unknown>;
+    const t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]);
+    const look = (): string | null => { clock += 1000; t.update(); const f = t.followed; return f?.kind === 'tale' ? regionOf(f.d.giver as PersonId) : null; };
+    try {
+      expect(look()).toBe('hollowdown');
+      Object.assign(me, { x: idony.x + 3, z: idony.z }); expect(look(), 'by coach').toBe('sallowfen');
+      Object.assign(me, { x: ilse.x + 3, z: ilse.z }); expect(look(), 'and back').toBe('hollowdown');
+      let out = 0; while (regionAt(ilse.x + out, ilse.z) === 'hollowdown') out += 5;
+      const was = t.followed?.id; for (const over of [-6, 20, 60, 100, 60, -6]) { Object.assign(me, { x: ilse.x + out + over }); look(); expect(t.followed?.id, `${over} m over the border`).toBe(was); }
+      // Work I have in hand is mine wherever I am.
+      state.tales = { ...free, log: [{ id: 'tale:hollowdown:arrivals', status: 'ready', parts: [0], goals: [{ x: ilse.x, z: ilse.z, r: 4 }] }] };
+      Object.assign(me, { x: ilse.x + 3, z: ilse.z }); look(); t.follow('tale:hollowdown:arrivals'); Object.assign(me, { x: idony.x + 3, z: idony.z }); look(); expect(t.followed?.id).toBe('tale:hollowdown:arrivals');
+    } finally { now.mockRestore(); }
+  });
+
+  it('has work of my level: nobody goes back four levels to carry a word, and where nothing is left it leads on', () => {
+    for (let l = 8; l <= 30; l++) { const d = nextOffer(free, l, 'mage', 'hollowdown', ilse.x, ilse.z); if (d && isErrand(d)) expect(d.level, `${d.name} at ${l}`).toBeGreaterThan(l - 4); }
+    for (const l of [16, 20, 24, 32, 40, 48]) { const d = nextOffer(free, l, 'mage', 'anywhere', ilse.x, ilse.z); expect(d, `at ${l}`).not.toBeNull(); expect(Math.abs(d!.level - l), `${d!.name} at ${l}`).toBeLessThanOrEqual(3); }
+    const state = { quests: { log: [] }, tales: free, zone: 'continent', me: { name: 'Una', level: 24, x: ilse.x + 3, z: ilse.z }, entities: new Map() } as Record<string, unknown>;
+    const f = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]).followed;
+    expect(f?.kind === 'tale' && f.asks && regionOf(f.d.giver as PersonId)).not.toBe('hollowdown'); expect(f).not.toBeNull();
+  });
+});
+
+describe('a move to another zone', () => {
+  let server: TestServer; beforeAll(async () => { server = await startServer(40); }, 90_000); afterAll(() => server.close());
+  it('is over when it is told: whoever asks then where I am hears of the new place', async () => {
+    const p = await join(server, 'warrior'), { state, bus } = p.core, told: { zone: string; x: number; z: number }[] = [];
+    try {
+      bus.on('local:zone', () => { if (state.me) told.push({ zone: state.zone!, x: state.me.x, z: state.me.z }); });
+      p.dev({ k: 'goto', to: 'wethercross' }); await p.until('the continent', () => state.zone === 'continent', 20_000); await p.run(300);
+      const [first] = told; expect(first?.zone).toBe('continent'); expect(Math.hypot(first!.x - state.me!.x, first!.z - state.me!.z)).toBeLessThan(3);
+    } finally { p.close(); }
+  }, 60_000);
+});

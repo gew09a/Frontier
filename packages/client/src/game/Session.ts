@@ -155,6 +155,8 @@ export function createSession(d: SessionDeps): Session {
 
   const enterWorld = (zone: ZoneId, x: number, z: number, yaw: number, freshSession: boolean) => {
     state.setZone(zone);
+    // Whoever hears of the move asks where I am: there already, and not at the same numbers of the place I come from.
+    if (state.me) { state.me.x = trueX(x); state.me.z = z; state.me.sheet = sheetOf(x); }
     if (!isDungeon(zone)) state.dungeon = null;
     if (!state.zoneDef) { d.onRefused(`This client does not know the zone "${zone}".`, 'unknown_zone'); return; }
     world = collisionOf(state.zoneDef);
