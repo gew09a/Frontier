@@ -30,7 +30,7 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
   },
   hook: {
     name: 'Hook Harbour', blurb: 'The harbour lies eighty yards above the sea. The water is salt. Please do not ask.', kind: 'village', at: by('hook_harbour'),
-    build: ['well', 'notice_board', 'inn', 'store', 'smithy', 'mud_house*6', 'awning*3', 'wind_tower', 'storehouse', 'dock*2', 'rowboat*3', 'fish_rack*2'], wall: 'stone_wall', guards: 5, villagers: 6,
+    build: ['well', 'notice_board', 'inn', 'store', 'smithy', 'mud_house*6', 'awning*3', 'wind_tower', 'storehouse', 'dock', 'rowboat*2'], wall: 'stone_wall', guards: 5, villagers: 6,
   },
 };
 
