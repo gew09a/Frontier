@@ -12,8 +12,9 @@ import type { Land } from './land.ts';
 import { pack, skinOf, type Mason } from './mason.ts';
 import { layFloors, layLedges, layWalls, pavingOf } from './masses.ts';
 import { linear, rockPaint, wetStone } from './paint.ts';
-import type { Place } from './place.ts';
-import { stood } from './settle.ts';
+import type { Place, Shape3 } from './place.ts';
+import { PIECES } from '../pieces/index.ts';
+import { dressedUp, forgetShapes } from './settle.ts';
 import { depthOf, flanks, on, sheet, type Sheet } from './sheet.ts';
 import { hallSolid, placed } from './solids.ts';
 
@@ -26,9 +27,9 @@ export function inOutline(p: Outline, x: number, z: number): number {
 }
 const OPEN: ReadonlySet<string> = new Set(['water', 'open', 'broken']);
 
-export interface Plan { readonly place: Place; /** Which district is at a place. */ districtAt(x: number, z: number): DistrictLook; readonly lamps: readonly Lamp[]; /** How high there is air over a place of the ground, for the lens. */ ceiling(x: number, z: number): number }
+export interface Plan { readonly place: Place; /** Which district is at a place. */ districtAt(x: number, z: number, y?: number): DistrictLook; readonly lamps: readonly Lamp[]; /** How high there is air over a place of the ground, for the lens. */ ceiling(x: number, z: number): number }
 
-export function planOf(def: DungeonDef, g: DungeonGround, look: Look, o: { cell: number; mirror: number; key: number }): Plan {
+export function planOf(def: DungeonDef, g: DungeonGround, look: Look, o: { cell: number; mirror: number; key: number }, /** Those of its furniture. */ more: readonly Lamp[] = []): Plan {
   const ground = g.tiers[0]!, { hollows } = look, xs = [ground.bounds.minX, ground.bounds.maxX, ...hollows.flatMap((h) => h.shape.map((p) => p[0]))], zs = [ground.bounds.minZ, ground.bounds.maxZ, ...hollows.flatMap((h) => h.shape.map((p) => p[1]))];
   const x0 = Math.floor(Math.min(...xs)) - MARGIN, x1 = Math.ceil(Math.max(...xs)) + MARGIN, z0 = Math.floor(Math.min(...zs)) - MARGIN, z1 = Math.ceil(Math.max(...zs)) + MARGIN;
   const rooms: readonly RoomDef[] = def.rooms, index = new Map(rooms.map((r, i) => [r.id, i])), base = sheet(x0, z0, x1, z1, 1), n = base.v.length, room = new Int16Array(n).fill(-1), mask = new Uint8Array(n), rock = new Uint8Array(n), stone = new Uint8Array(n);
@@ -67,25 +68,40 @@ export function planOf(def: DungeonDef, g: DungeonGround, look: Look, o: { cell:
   for (let k = 0; k < one.v.length; k++) { const d = of(roomNear(x0 + (k % one.cols) * 4, z0 + Math.floor(k / one.cols) * 4)); [...d.above, ...d.beside, ...d.below].forEach((v, i) => { nine[i]!.v[k] = v; }); }
   for (const s of nine) for (let turn = 0; turn < 2; turn++) { const was = s.v.slice(); for (let j = 1; j < s.rows - 1; j++) for (let i = 1; i < s.cols - 1; i++) { const k = j * s.cols + i; s.v[k] = (was[k]! * 2 + was[k - 1]! + was[k + 1]! + was[k - s.cols]! + was[k + s.cols]!) / 6; } }
   const height = (x: number, z: number): number => { const y = ground.height(x, z); return Number.isFinite(y) && ground.inside(x, z) ? y : on(floor, x, z); };
-  const lamps: Lamp[] = look.lamps.map((l) => ({ x: l.x, y: l.at ?? height(l.x, l.z) + (l.up ?? 2), z: l.z, r: l.hue[0] * l.k, g: l.hue[1] * l.k, b: l.hue[2] * l.k, reach: l.reach, flame: l.flame ?? 0, room: '' }));
+  const lamps: Lamp[] = [...more, ...look.lamps.map((l) => ({ x: l.x, y: l.at ?? height(l.x, l.z) + (l.up ?? 2), z: l.z, r: l.hue[0] * l.k, g: l.hue[1] * l.k, b: l.hue[2] * l.k, reach: l.reach, flame: l.flame ?? 0, room: '' }))];
   const water = look.mere?.y ?? -999, wet = wetStone(height, water, 4), dry = wetStone(height, water, 9, 0.6), land: Land = { x0, z0, cell: 1, cols: base.cols, rows: base.rows, h: floor.v, walk: walk.v }, topOf = (id: string): number => rooms[index.get(id) ?? 0]!.top, name = (s: string): string => s;
   const built: { name: string; paint?: typeof wet; make: (m: Mason) => void }[] = [];
   for (const t of g.tiers) built.push({ name: name(`floors ${t.id}`), paint: t.sheet ? dry : wet, make: (m) => layFloors(m, def, t) }, { name: name(`sides ${t.id}`), paint: wet, make: (m) => { layLedges(m, t, STONES.sand); layWalls(m, t, STONES.sand, topOf); } });
   for (const h of look.halls ?? []) built.push({ name: 'hall', paint: dry, make: (m) => m.at(h.x, h.y, h.z, h.yaw, () => { hall(m, h.plan); chancel(m, h.plan); }) });
   return {
-    lamps, districtAt: (x, z) => of(roomNear(x, z)), ceiling: (x, z) => (on(inStone, x, z) > 0 || on(inRock, x, z) > 0 ? roomNear(x, z).top : 999),
+    lamps, districtAt: (x, z, y) => { if (y !== undefined) for (const t of g.tiers.slice(1)) { const a = t.at(x, z); if (a && Math.abs(a.y - y) < 1.5) return of(a.room); } return of(roomNear(x, z)); }, ceiling: (x, z) => (on(inStone, x, z) > 0 || on(inRock, x, z) > 0 ? roomNear(x, z).top : 999),
     place: {
       box, cell: o.cell, land,
       rock: { shape, free, kind: look.rock.kind, seed: look.rock.seed, paint: rockPaint(look.rock.paint, water, look.rock.seed), floor: look.stands.bed + 0.5, hidden: (x, y, z) => on(inStone, x, z) > -1.7 && y < roomNear(x, z).top + 1.2 && hollow(x, z) < 1 },
       ground: null, laid: (light) => landSkins(g, land, hollow, water, light),
       ...(look.mere ? { water: { y: look.mere.y, inside: (x: number, z: number) => hollow(x, z) > -4, mirror: Math.min(o.mirror, look.mere.mirror) } } : {}),
-      solids: (look.halls ?? []).map((h) => { const long = h.plan.bays * h.plan.bay + 2, r = long + 14; return { solid: placed(hallSolid(h.plan), h.x, h.y, h.z, h.yaw), box: { x0: h.x - r, x1: h.x + r, y0: h.y - 2, y1: h.y + h.plan.top + 4, z0: h.z - r, z1: h.z + r } }; }),
-      built, things: (light) => (look.great ?? []).map((q) => stood({ ...q, y: q.y ?? height(q.x, q.z) }, light)),
+      solids: [...wallSolids(g, topOf), ...(look.halls ?? []).map((h) => { const long = h.plan.bays * h.plan.bay + 2, r = long + 14; return { solid: placed(hallSolid(h.plan), h.x, h.y, h.z, h.yaw), box: { x0: h.x - r, x1: h.x + r, y0: h.y - 2, y1: h.y + h.plan.top + 4, z0: h.z - r, z1: h.z + r } }; })],
+      built, things: (light) => greats(def, g, look, height, light),
       lamps, air: (x, y, z, a) => { const k = 0.8 + 0.4 * step(-4, 50, y); for (let i = 0; i < 9; i++) a[i] = on(nine[i]!, x, z) * k; },
       ...(look.key ? { key: { ...look.key, size: o.key } } : {}), ...(look.sky ? { nets: look.sky.nets, sky: { ...look.sky, ...(look.sky.dead ? { dead: { ...look.sky.dead, inside: (x: number, z: number) => hollow(x, z) > 1 } } : { dead: undefined }) } as Place['sky'] } : {}),
       falls: look.falls ?? [], haze: { hue: first.haze, thick: first.thick, low: first.mist?.thick ?? 0, thins: first.mist?.thins ?? 0.1, top: first.mist?.top ?? 0 },
     },
   };
+}
+
+/** Walls keep the light off and the eye in: one thin solid for each stretch, asked only near itself. */
+function wallSolids(g: DungeonGround, topOf: (room: string) => number): { solid: Solid; box: Box3 }[] {
+  const out: { solid: Solid; box: Box3 }[] = [];
+  for (const t of g.tiers) for (const w of t.walls) { if (w.kind !== 'wall') continue; const l = Math.hypot(w.bx - w.ax, w.bz - w.az); if (l < 0.4) continue; const ux = (w.bx - w.ax) / l, uz = (w.bz - w.az) / l, y0 = Math.min(w.ya, w.yb) - 1, y1 = topOf(w.room), cx = (w.ax + w.bx) / 2 - w.nx * 0.45, cz = (w.az + w.bz) / 2 - w.nz * 0.45; out.push({ box: { x0: Math.min(w.ax, w.bx) - 1, x1: Math.max(w.ax, w.bx) + 1, y0, y1, z0: Math.min(w.az, w.bz) - 1, z1: Math.max(w.az, w.bz) + 1 }, solid: (x, y, z) => { const dx = x - cx, dz = z - cz; return Math.max(Math.abs(dx * ux + dz * uz) - l / 2 - 0.2, Math.abs(dx * w.nx + dz * w.nz) - 0.55, y - y1, y0 - y); } }); }
+  return out;
+}
+/** Whatever is large enough to have light on every corner: the great pieces of the look and those props of the data. The small ones stay in a batch of their own (things.ts), where a hundred share one shape. */
+export const isGreat = (kind: string): boolean => PIECES[kind]?.bake === true;
+function* greats(def: DungeonDef, g: DungeonGround, look: Look, height: (x: number, z: number) => number, light: LightAt): Steps<Shape3[]> {
+  const out: Shape3[] = [], list = [...(look.great ?? []).map((q) => ({ kind: q.kind, x: q.x, z: q.z, y: q.y ?? height(q.x, q.z), yaw: q.yaw, s: q.s, v: q.v })), ...def.props.map((q, i) => ({ q, i })).filter(({ q }) => isGreat(q.kind)).map(({ q, i }) => { const t = q.tier ? g.tiers.find((e) => e.id === q.tier) : undefined; return { kind: q.kind, x: q.x, z: q.z, y: (t ? t.height(q.x, q.z) : height(q.x, q.z)) + (q.lift ?? 0), yaw: q.yaw, s: q.s, v: q.v ?? i }; })];
+  for (const [i, q] of list.entries()) { out.push(dressedUp(q, light)); if (i % 6 === 5) yield i / list.length; }
+  forgetShapes();
+  return out;
 }
 
 /** Grown ground: the very triangles people stand on, in the paint of what they are covered with. Beyond the edge towards rock it goes on for a step or two, under the rock. */

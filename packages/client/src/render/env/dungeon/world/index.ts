@@ -1,0 +1,61 @@
+import * as THREE from 'three';
+import type { DungeonDef, DungeonGround, DungeonId, WireDungeon } from '@frontier/shared';
+import type { EnvironmentView } from '../../../../contracts.ts';
+import type { Steps } from '../../../../steps.ts';
+import { PLAIN } from '../../../graphics.ts';
+import { surfaceUniforms, viewFocus, worldUniforms } from '../../../materials/index.ts';
+import { createLightRig } from '../../lights.ts';
+import { lookFrom } from '../../sight.ts';
+import { createAir } from '../air.ts';
+import { createGates } from '../gates.ts';
+import { lampsOf } from '../light.ts';
+import { createLiveLamps } from '../live.ts';
+import type { DistrictLook, Look } from '../looks/types.ts';
+import { thingSteps } from '../things.ts';
+import { createTurns } from '../turns.ts';
+import { createHallWater } from '../water.ts';
+import { closedIn } from './lens.ts';
+import { isGreat, planOf } from './ofGround.ts';
+import { placeSteps, type Haze } from './place.ts';
+
+function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> { for (;;) { const s = steps.next(); if (s.done) return s.value; yield a + (b - a) * s.value; } }
+
+/**
+ * A dungeon that is a world (docs/DUNGEON_WORLDS.md): rock, sky, water and light come from its look, what one stands on and what happens from the
+ * shared data, doors, small things, water that rises and flames from the same hands as in every other dungeon.
+ */
+export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, look: Look): Steps<EnvironmentView> {
+  yield 0.01;
+  const own = lampsOf(def, id), all = { ...look, lamps: look.lamps }, plan = planOf(def, g, all, { cell: PLAIN ? 2.5 : look.rock.cell, mirror: PLAIN ? 0 : 1, key: PLAIN ? 1024 : 4096 }, own);
+  yield 0.05;
+  const place = yield* from(0.05, 0.88, placeSteps(plan.place)), light = place.light, lamps = plan.lamps, rooms: ReadonlySet<string> = new Set(['', ...def.rooms.map((r) => r.id)]);
+  const small: DungeonDef = { ...def, props: def.props.filter((q) => !isGreat(q.kind)) }, things = yield* from(0.88, 0.97, thingSteps(small, g, [], light));
+  const gates = createGates(def, g, light), water = createHallWater(def, g, light), turns = createTurns(def, g, light);
+  yield 0.99;
+  const object = new THREE.Group(), rig = createLightRig(18), live = createLiveLamps(lamps, light, rig), air = createAir({ props: [], rooms: def.rooms, floors: [] }, g, [], lamps);
+  object.name = `env:${id}`; object.add(place.object, things.mesh, gates.object, water.object, turns.object, air.object, rig.group, live.object);
+  water.refresh(rooms); gates.refresh(rooms); turns.refresh(rooms); air.refresh(rooms);
+
+  const haze = (d: DistrictLook): Haze => ({ hue: new THREE.Color(d.haze), thick: d.thick, low: d.mist?.thick ?? 0, thins: d.mist?.thins ?? 0.1, top: d.mist?.top ?? 0 }), known = new Map<DistrictLook, Haze>(), want = (x: number, y: number, z: number): Haze => { const d = plan.districtAt(x, z, y); let h = known.get(d); if (!h) known.set(d, (h = haze(d))); return h; };
+  const now: Haze = haze(Object.values(look.districts)[0]!), mood: EnvironmentView['mood'] = { sky: now.hue.clone(), fog: now.hue.clone(), fogNear: 24, fogFar: 400, exposure: 1 }, eye = new THREE.Vector3(), feet = { y: 0 }, wet = surfaceUniforms.uWet, bell = def.bosses.find((b) => b.last);
+  const lens = closedIn(place.field, (x, z) => g.tiers.reduce((y, t) => { const h = t.inside(x, z) ? t.height(x, z) : NaN; return Number.isFinite(h) && h <= feet.y + 1.2 && h > y ? h : y; }, -999), feet, look.mere?.y ?? -999);
+  let begun = false, state: WireDungeon | null = null, clock: () => number = () => 0, lastX = Infinity, lastZ = Infinity;
+  return {
+    object, mood, sun: rig.sun,
+    closed: () => lens,
+    sees: () => true,
+    setDungeon(next, time) { gates.set(next ? next.open : def.gates.filter((d) => d.open).map((d) => d.id), !state || !next); water.set(next?.pools ?? {}); turns.set(next?.turning); state = next; clock = time; },
+    update(dt, timeSec, focus, camera) {
+      const { x, y, z } = focus, k = begun ? 1 - Math.exp(-dt * 0.9) : 1, h = want(x, y, z); begun = true; feet.y = y;
+      if (camera) { eye.copy(camera.position); lookFrom(eye, dt); things.eye(eye); }
+      if (Math.hypot(x - lastX, z - lastZ) > 3) { lastX = x; lastZ = z; things.refresh(x, z, rooms); }
+      worldUniforms.uWind.value.z = 0.25; worldUniforms.uFogLift.value = 0; worldUniforms.uFogNorth.value.w = 0; wet.value = 1; viewFocus.on = true; viewFocus.x = x; viewFocus.z = z;
+      now.hue.lerp(h.hue, k); now.thick += (h.thick - now.thick) * k; now.low += (h.low - now.low) * k; now.thins += (h.thins - now.thins) * k; now.top += (h.top - now.top) * k;
+      mood.fog.copy(now.hue); mood.sky.copy(now.hue); mood.fogNear = 16; mood.fogFar = 1.5 / Math.max(0.002, now.thick);
+      place.update(timeSec, eye, now);
+      for (const [i, f] of place.falls.entries()) { const p = look.falls?.[i]?.pool, level = p ? water.level(p.id) : null; if (p && level !== null) f.full += (Math.max(0, Math.min(1, (level - p.choked) / (p.full - p.choked))) - f.full) * Math.min(1, dt * 0.8); }
+      gates.update(dt); turns.update(dt, clock()); water.update(dt, clock(), mood.fog, mood.fogNear, mood.fogFar); live.update(dt, timeSec, x, y, z, def.rooms[0]!.id, rooms); air.update(x, y, z, mood.fog, mood.fogNear, mood.fogFar, bell?.id ?? ''); rig.follow(focus);
+    },
+    dispose() { viewFocus.on = false; wet.value = 0.6; object.removeFromParent(); place.dispose(); things.dispose(); gates.dispose(); water.dispose(); turns.dispose(); air.dispose(); live.dispose(); rig.dispose(); },
+  };
+}
