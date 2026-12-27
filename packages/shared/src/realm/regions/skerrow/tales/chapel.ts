@@ -12,7 +12,7 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
     goals: [use('light_grave', 6, 'Coffins lifted', 'salt_chapel')], pay: { gear: ['waist', 'hands'] },
   },
   no_trouble: {
-    level: 18, name: 'A Whale on the Lid', giver: 'florrie', after: ['jumper', 'over_the_water'],
+    level: 18, name: 'A Whale on the Lid', giver: 'florrie', after: ['over_the_water'],
     text: 'He came home with nothing on his feet. Well, he\'d been in the sea.\n\nHis boots will be in his chest, over the hill, in the Bone Yard. Would you look in six or so?',
     calls: 'His has got a whale on the lid! I did it with a poker! It looks like a slipper!',
     wait: 'If he\'s in the window when you go by, give him a wave. He\'ll get there. It takes him a minute.',
@@ -20,7 +20,7 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
     goals: [use('folded_things', 6, 'Sea chests looked into', 'bone_yard')], pay: { gear: ['feet', 'ring'] },
   },
   gravel: {
-    level: 19, name: 'Answers to William', giver: 'crake', after: ['light_coffins', 'smoke'], minLevel: 18,
+    level: 20, name: 'Answers to William', giver: 'crake', after: ['light_coffins', 'smoke'], minLevel: 18,
     text: 'I\'ve found the stones. They were at morning prayers! One calls gravel William for eleven years, and it feels that something is expected.\n\nPut down five, and read them this card. "You can be stones now."',
     calls: 'If one takes its hat off, duck! It isn\'t a hat! You needn\'t shout!',
     wait: 'If one takes its hat off, duck. It isn\'t a hat. Then read it the card.',
@@ -48,11 +48,11 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
     text: 'There\'s one gone home to my wife, and he\'s got my chair. I can\'t tell him to hop it, I\'m dead.\n\nThey come up the Stair thinking they\'re us. Tire five of them, and hold my pipe under their noses.',
     calls: 'Keep it going! That\'s a living man\'s pipe! I\'d like a second opinion!',
     wait: 'Keep it going. It\'s got to be warm. I don\'t know why, I\'d just feel better.',
-    done: 'And they lay down? I felt sorry for them. They\'d only got the one idea, and it was a nice one. Go home, sit down, don\'t upset anybody.\n\nI used to come in shouting about the gate. I can see it from here. It\'s hanging off.',
+    done: 'And they lay down? They\'d only got the one idea, and it was a nice one. Go home, sit down, don\'t upset anybody.\n\nI used to come in shouting about the gate. I can see it from here. It\'s hanging off.',
     goals: [useOn('Colm\'s Pipe', 'Holding it under the nose', 'weak', 'empty', 5, 'Empties shown the pipe', 'drowned_stair')], pay: { gear: ['chest', 'feet'] },
   },
   chief_mourner: {
-    level: 21, name: 'Taken So Young', giver: 'sim', after: ['proof', 'you_never_saw_me'], hard: true, weight: 1.7,
+    level: 21, name: 'Taken So Young', giver: 'sim', after: ['proof', 'kale'], hard: true, weight: 1.7,
     text: 'There\'s a thing at the top of the Stair, crying. "Simeon Daw, taken so young." I was fourteen. I had spots.\n\nFour of the lads have lain down in front of it. I\'d like to not be cried at. Would you mind?',
     calls: 'When it breathes in, that\'s the time! All nine faces at once!',
     wait: 'When it breathes in, that\'s the time. All nine faces do it at once.',

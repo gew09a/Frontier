@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Who sends one on: to the villages of this country that nobody spoke of, and over its border. Errands, all of them: they never go stale, and nothing waits for them. */
 export const ONWARD: Readonly<Record<string, TaleDraft>> = {
   one_oilskin: {
-    level: 18, name: 'Bought by the Dozen', giver: 'morwen', ender: 'keelson', after: ['you_never_saw_me'], minLevel: 17, weight: 0.4,
+    level: 20, name: 'Bought by the Dozen', giver: 'morwen', ender: 'keelson', after: ['you_never_saw_me'], minLevel: 18, weight: 0.4,
     text: 'Hob Keelson, on the Wrack Line, lives in a boat, wrong way up. He\'s bought twelve oilskins off me since the spring, and there\'s only him and his wife.\n\nWe don\'t ask, here. I\'m sending him his change, and you\'ve got eyes.',
     calls: 'You\'ve got eyes!',
     wait: 'West along the shingle. It\'s a boat, with a chimney. You\'ll see.',
@@ -12,7 +12,7 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Take Hob Keelson his change')], pay: { goods: { potion: 2 } },
   },
   yards_of_ribbon: {
-    level: 18, name: 'Black Ribbon, No Charge', giver: 'petra', ender: 'crake', after: ['in_his_cupboard'], minLevel: 17, weight: 0.4,
+    level: 21, name: 'Black Ribbon, No Charge', giver: 'petra', ender: 'crake', after: ['date_on_it'], minLevel: 19, weight: 0.4,
     text: 'Father Crake has my black ribbon for the wreaths, and I don\'t charge him. He\'s sent this roll back.\n\nI\'ve never known a chapel do that. Take it up again, and see if he meant it?',
     calls: 'You\'ll hear him first!',
     wait: 'North, on the cliff. You\'ll hear him first.',
@@ -20,7 +20,7 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Take the ribbon to Father Crake')], pay: { goods: { potion: 2 } },
   },
   wont_take_it_off: {
-    level: 20, name: 'He Cries Into His Hat', giver: 'joan', ender: 'jonty', after: ['date_on_it'], minLevel: 18, weight: 0.4,
+    level: 21, name: 'He Cries Into His Hat', giver: 'joan', ender: 'jonty', after: ['what_time'], minLevel: 18, weight: 0.4,
     text: 'There\'s one of the Pennant drinks here, Jonty. He takes his hat off, cries in it, and puts it back on.\n\nHe\'s not been since Thursday. He sleeps at the Deep Mouth. Say that his slate\'s clear. It isn\'t, but say it.',
     calls: 'Tell him it\'s all paid up!',
     wait: 'West, at the big hole in the cliff. Don\'t wear anything black, he\'ll run.',
@@ -37,7 +37,7 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Tell it to Brannick, in Stanmoor')], pay: { goods: { potion: 3 } },
   },
   payable_when: {
-    level: 20, name: 'It Says Upon Victory', giver: 'thole', ender: 'dawnreach:brack', after: ['date_on_it'], minLevel: 19, weight: 0.4,
+    level: 21, name: 'It Says Upon Victory', giver: 'thole', ender: 'dawnreach:brack', after: ['lit'], minLevel: 19, weight: 0.4,
     text: 'Have a biscuit, dear. The widows\' pensions come from Dawnhold. It used to be silver. This time it\'s paper, and they\'ll pay upon victory.\n\nNow, who are we beating? Would you go down to Dawnreach, and ask Mr Brack at the Countinghouse?',
     calls: 'Ask him who we\'re beating, dear!',
     wait: 'Down the coast, and over the river to the big town. Ask him who we\'re beating, dear. He\'ll have it written down.',

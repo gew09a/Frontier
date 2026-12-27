@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const HAVEN: Readonly<Record<string, TaleDraft>> = {
   rum: {
     level: 17, name: 'His Share', giver: 'isa', after: ['two_sails'],
-    text: 'My man\'s boat came in along the Wrack Line, in pieces. That\'s eight years ago. Now the sand\'s giving back his kegs.\n\nI don\'t drink. I\'d like them all the same. Four, west along the shingle.',
+    text: 'My man\'s boat came in along the Wrack Line, in pieces, eight years ago. Now the sand\'s giving back his kegs.\n\nI don\'t drink. I\'d like them all the same. Four.',
     calls: 'They\'ve his mark on. A fish with a hat.',
     wait: 'They\'ve his mark on. A fish with a hat.',
     done: 'That\'s them. I\'ll put them where he sat.\n\nThey\'re empty, you know. You could have said. Well, you carried them as if they weren\'t.',
@@ -16,7 +16,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
     text: 'It was fresh last night. There\'s a chimney in the harbour.\n\nEvery roof has a rope across, with one stone for each that sleeps underneath. Haul me five ropes tight.',
     calls: 'Foot on the wall, lean back! If a slate goes past, that\'s only Tuesday\'s!',
     wait: 'If a slate goes past you, that\'s only Tuesday\'s.',
-    done: 'That\'ll see out the week.\n\nWhat? Three, on the Tarrys\'. Yes, I know there\'s only her and the girl. I expect that nobody thought to take it off. And at the Skells\', yes. Well, they\'re busy women.',
+    done: 'That\'ll see out the week.\n\nWhat? Three, on the Tarrys\'. Yes, I know there\'s only her and the girl. I expect that nobody thought to take it off. And at the Skells\', yes. Busy women.',
     goals: [use('roof_rope', 5, 'Ropes hauled tight', 'haven')], pay: { gear: ['back', 'wrists'] },
   },
   jumper: {
@@ -24,15 +24,15 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
     text: 'Will you get me sea glass, off the Wrack Line? I\'m not allowed, because of the crabs.\n\nIt\'s for my dad. He\'s dead. He likes green. I put it on the wall, and it\'s gone in the morning. Seven!',
     calls: 'Not the brown! Brown\'s beer!',
     wait: 'Not the brown. Brown\'s beer.',
-    done: 'That\'s seven! This one\'s got a bubble in.\n\nMum says I\'m to say "liked". And there\'s one come home now, in our back room, and she says that\'s him. But I showed him the whistle, and he didn\'t know what it was for.',
+    done: 'That\'s seven! This one\'s got a bubble in.\n\nThere\'s one come home now, in our back room, and Mum says that\'s him. But I showed him the whistle, and he didn\'t know what it was for.',
     goals: [use('green_glass', 7, 'Green glass found', 'wrack_line')], pay: { gear: ['ring', 'neck'] },
   },
   goats: {
     level: 16, name: 'She Looked Me in the Eye', giver: 'una', after: ['twelve'],
-    text: 'Something\'s eating my ropes. I know what it is, and so does she. She looked me in the eye.\n\nGo up on the Goat Rigs and get me back the ends. Five or so, and I can splice them.',
+    text: 'Something\'s eating my ropes. I know what it is, and so does she. She looked me in the eye.\n\nFive of the ends, off the Goat Rigs, and I can splice them.',
     calls: 'Go at them from above! If she\'s chewing, that\'s evidence!',
     wait: 'If she\'s chewing, that\'s evidence.',
-    done: 'That\'s my splice, and that one\'s my mother\'s. She did a lovely tuck.\n\nI\'ll steep the next lot in tar and pepper. It won\'t stop them. But there\'s such a thing as making your feelings known.',
+    done: 'That\'s my splice, and that one\'s my mother\'s. She did a lovely tuck.\n\nI\'ll steep the next lot in tar. It won\'t stop them. But there\'s such a thing as making your feelings known.',
     goals: [collect('sea_goat', 5, 'Rope ends', 'goat_rigs', 0.55)], pay: { gear: ['feet', 'legs'] },
   },
   ballast: {
@@ -40,12 +40,12 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
     text: 'Mind the coffin, dear. It\'s for poor Mr Penhale. One can\'t have it empty, the bearers break into a trot.\n\nThere are lovely round stones up on the Goat Rigs. Six would be about right.',
     calls: 'Smooth ones, dear! They mustn\'t rattle during the prayers!',
     wait: 'Smooth ones, dear. They mustn\'t rattle during the prayers.',
-    done: 'Oh, those are nice. Eleven stone, near enough. That\'s him to the life.\n\nPeople think it\'s a sad trade, but it\'s mostly sums. So much in from the ships, so much out to the widows. In twenty years I\'ve never had to say no to anybody.',
+    done: 'Oh, those are nice. Eleven stone, near enough. That\'s him to the life.\n\nPeople think it\'s a sad trade, but it\'s mostly sums. In from the ships, out to the widows. In twenty years I\'ve never had to say no to anybody.',
     goals: [use('ballast_stone', 6, 'Round stones', 'goat_rigs')], pay: { gear: ['shoulders', 'chest'] },
   },
   stomach: {
     level: 16, name: 'Something for the Stomach', giver: 'daw', after: ['twelve'],
-    text: 'You wouldn\'t have anything for a stomach? There\'s scurvy grass, up on the Egg Ledges. It\'s very bitter. I don\'t feel I\'m being spoilt.\n\nSeven bunches. I\'d go, but Mrs Rowan is on the quay. She always waves.',
+    text: 'You wouldn\'t have anything for a stomach? There\'s scurvy grass, up on the Egg Ledges. Seven bunches. It\'s very bitter.\n\nI\'d go, but Mrs Rowan is on the quay. She always waves.',
     calls: 'The small leaves! If it\'s pleasant, it\'s something else!',
     wait: 'The small leaves. If it\'s pleasant, it\'s something else.',
     done: 'Oh, that\'s horrible. That\'s just right.\n\nI\'ve signed thirty-eight certificates since the New Year. "Lost." There\'s only one I ever wrote out by hand. I blacked his boots as well, before they shut the lid. There, now. That\'s the grass talking.',
@@ -60,11 +60,11 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('constant_heart', 1, 'The Constant Heart boarded', 'wrack_line')], pay: { gear: ['weapon', 'offhand'], rarity: 'rare' },
   },
   calendar: {
-    level: 18, name: 'Subject to Weather', giver: 'quince', ender: 'lyle', after: ['heart'], minLevel: 17,
-    text: 'Last year\'s twelve all went down on a first Thursday. It isn\'t the tides.\n\nThere\'s a crew over the bridge, the Black Pennant, with a timetable, in pieces. Get me five, and show them to the lady with the stool.',
+    level: 18, name: 'Subject to Weather', giver: 'lyle', after: ['over_the_water'], minLevel: 17,
+    text: 'They all go down on a first Thursday. It isn\'t the tides.\n\nThat crew on the beach has a timetable, in pieces, in their inside pockets. Would you get me five? I\'ve the fair copy, and I do like to compare.',
     calls: 'Inside pockets! One can hear them singing from here! It\'s rather good!',
     wait: 'Inside pockets. On a still evening one can hear them singing from here. It\'s rather good.',
-    done: '"Thursday, the Charlotte. Next month, the Merry Andrew, subject to weather." Yes, that\'s quite right. I have the fair copy.\n\nBut there\'s a column here for soup. "Soup, for fourteen." The owners never asked for soup. Who authorised soup?',
+    done: '"Thursday, the Charlotte. Next month, the Merry Andrew, subject to weather." Yes, that\'s quite right.\n\nBut there\'s a column here for soup. "Soup, for fourteen." The owners never asked for soup. Who authorised soup?',
     goals: [collect(['pennant_hand', 'pennant_gunner', 'pennant_lampman'], 5, 'Pieces of a timetable', 'wreckers_beach', 0.55)], pay: { gear: ['neck', 'head'] },
   },
   // ── Lessons ──

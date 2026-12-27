@@ -20,7 +20,7 @@ export const OUT: Readonly<Record<string, TaleDraft>> = {
     goals: [find('view_1', 'Sails, sighted'), find('chart_2', 'A paper, for the back of it'), find('idol_1', 'The one who is never sick')], pay: { gear: ['feet', 'offhand', 'hands'] },
   },
   half_price: {
-    level: 20, name: 'The Dead Drink Half Price', giver: 'walt', after: ['you_never_saw_me'], minLevel: 18, weight: 1.5,
+    level: 21, name: 'The Dead Drink Half Price', giver: 'walt', after: ['date_on_it'], minLevel: 18, weight: 1.5,
     text: 'What\'ll you have, and when did you die? Sorry.\n\nThere\'s one comes in Fridays, and pays full. He\'s left bits of a book along the cliffs, one north, the others east. Would you see if he\'s dead?',
     calls: 'There\'s eggs on the way! Mind the gulls, they know what you\'re after!',
     wait: 'There\'s eggs on the way. Mind the gulls, they know what you\'re after.',

@@ -8,7 +8,7 @@ import { hold } from '../../host.ts';
  */
 export const DUES: Readonly<Record<string, TaleDraft>> = {
   no_men: {
-    level: 19, name: 'We\'ve No Men', giver: 'daw', after: ['smoke'], minLevel: 17, weight: 0.8,
+    level: 20, name: 'We\'ve No Men', giver: 'daw', after: ['smoke'], minLevel: 18, weight: 0.8,
     text: 'They want one man in ten. And I wrote back, "Gannet Haven has none."\n\nThey\'re sending somebody tomorrow. Tell Nell, and Hester at the forge, to put away whatever looks like a man. Pipes. The second plate.',
     calls: 'Walk! Don\'t run! If anybody asks, you\'re collecting for a wreath!',
     wait: 'Walk. Don\'t run. If anybody asks, you\'re collecting for a wreath.',
@@ -16,7 +16,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [[ask('nell', 'Tell Nell to have a look about', 'Tomorrow? Oh, Lord. There\'s his boots. There\'s his other boots. There\'s half a suet pudding with a thumb mark in it. Right. I\'ll put them on the hearth, and I\'ll cry on them. I\'m good at that. I only have to think what he\'ll say about the boots.'), ask('hester', 'Tell Hester at the forge', 'They\'ll want to know who does the striking. I do. I do my own striking. Feel that arm. Go on. What they\'ll want to know is why there\'s two aprons. I\'ll say that one\'s for Sundays.')], [see('Back to the Harbourmaster')]], pay: { goods: { potion: 3, stew: 3 } },
   },
   too_many_chops: {
-    level: 19, name: 'Somebody Counts Smoke', giver: 'nell', after: ['no_men'], minLevel: 17, weight: 1.3,
+    level: 20, name: 'Somebody Counts Smoke', giver: 'nell', after: ['no_men'], minLevel: 17, weight: 1.3,
     text: 'There\'s one up at that False Light with a glass. He asked how many chops go up this street of a Friday.\n\nI\'m not losing my husband to somebody who can do sums. Put that light out.',
     calls: 'And break the glass! If he asks, say widows eat a lot! It\'s the grief!',
     wait: 'West, up on the head. If he asks you anything, say that widows eat a lot. We do. It\'s the grief.',
@@ -40,7 +40,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('mastwood_yard', 'Mastwood Yard shut down')], pay: { gear: ['hands', 'legs', 'offhand'] },
   },
   black_hands: {
-    level: 19, name: 'It Doesn\'t Come Off', giver: 'crake', after: ['smoke'], minLevel: 17, weight: 1.3,
+    level: 20, name: 'It Doesn\'t Come Off', giver: 'crake', after: ['smoke'], minLevel: 17, weight: 1.3,
     text: 'THEY\'RE BOILING PITCH. Forgive me. Up behind the chapel, for the ships.\n\nThere are no men, on paper, so they took eight of the widows. I could have said one word. Fetch them back.',
     calls: 'One can see the smoke from my pulpit! I\'ve been preaching at it!',
     wait: 'The Pitch Pots. One can see the smoke from my pulpit. I\'ve been preaching at it.',
@@ -48,7 +48,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('pitch_pots', 'The Pitch Pots put out')], pay: { gear: ['chest', 'head', 'feet'] },
   },
   forms: {
-    level: 18, name: 'I Outrank Them', giver: 'quince', after: ['heart'], minLevel: 16, weight: 1.5, hard: true,
+    level: 18, name: 'I Outrank Them', giver: 'quince', after: ['twelve'], minLevel: 16, weight: 1.5, hard: true,
     text: 'I went to Fort Barnacle, in the south-east, and asked if they\'d anything to declare.\n\nThey laughed. And one of them filled out a form. It was a very good form. I should like Fort Barnacle, please.',
     calls: 'I\'ll be behind you with the book! A fair way behind you!',
     wait: 'I\'ll be behind you with the book. A fair way behind you. Somebody\'s got to be left to write it up.',
@@ -56,7 +56,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('fort_barnacle', 'Fort Barnacle seized')], pay: { gear: ['weapon', 'shoulders', 'trinket'], rarity: 'rare' },
   },
   torn: {
-    level: 19, name: 'For Hands', giver: 'hester', after: ['no_men'], minLevel: 17, weight: 1.2,
+    level: 20, name: 'For Hands', giver: 'hester', after: ['no_men'], minLevel: 17, weight: 1.2,
     text: 'They fish for runaways, at Torn Net Camp, on the beach to the south. They walk the net in.\n\nThey wanted me to do the hooks. I said, "What are you catching?" and he said, "Hands."',
     calls: 'Go in at low tide, when they\'re cold! I made him one hook, before I asked! Mind it!',
     wait: 'They\'re mostly in the water, up to the waist. Go in at low tide, when they\'re cold.',
@@ -64,7 +64,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('torn_net_camp', 'Torn Net Camp cleared')], pay: { gear: ['wrists', 'waist', 'ring'] },
   },
   two_lights: {
-    level: 19, name: 'One\'s Got a Hand Behind It', giver: 'merrin', after: ['as_ordered'], minLevel: 17, weight: 1.3,
+    level: 20, name: 'One\'s Got a Hand Behind It', giver: 'merrin', after: ['as_ordered'], minLevel: 17, weight: 1.3,
     text: 'South-west, six, and there\'s a light where there\'s never been one. Up on Kittiwake Head.\n\nIt\'s telling the ships where to come in. Theirs. There\'s forty of them lying off. Put it out.',
     calls: 'Come up from the lee side! They\'ll have their collars up!',
     wait: 'It\'s still south-west. Come up from the lee side. They\'ll have their collars up.',
@@ -72,7 +72,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('kittiwake_beacon', 'The Kittiwake Beacon put out')], pay: { gear: ['back', 'neck', 'offhand'] },
   },
   my_sort: {
-    level: 19, name: 'That Sort of Walk', giver: 'jonty', after: ['date_on_it'], minLevel: 17, weight: 1.3,
+    level: 20, name: 'That Sort of Walk', giver: 'jonty', after: ['date_on_it'], minLevel: 17, weight: 1.3,
     text: 'They\'re signing up pirates! You get a coat. Windbreak, down at the southwest end.\n\nI\'d got the pen in my hand. And I looked along the line, and it was everybody I\'d run away from. You couldn\'t close it?',
     calls: 'They\'ll say, "Where\'s Jonty?" Say that I drowned! Everybody does!',
     wait: 'They know my face. They\'ll say, "Where\'s Jonty?" Say that I drowned. Everybody does, round here.',

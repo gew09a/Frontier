@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const THURSDAY: Readonly<Record<string, TaleDraft>> = {
   soup: {
     level: 18, name: 'A Column for Soup', giver: 'lyle', after: ['over_the_water'], minLevel: 17,
-    text: 'They\'ve a kettle on that beach one could wash a horse in. It isn\'t in the contract.\n\nWould you look under four of the tarpaulins? If it\'s cutlasses I shall be so relieved. I have a form for cutlasses.',
+    text: 'They\'ve a kettle on that beach one could wash a horse in. It isn\'t in the contract.\n\nWould you look under four of the tarpaulins? If it\'s cutlasses I shall be so relieved.',
     calls: 'Lift the corner, look, put it back! I was very well brought up!',
     wait: 'Lift the corner, look, put it back. I was very well brought up.',
     done: 'Blankets. Socks. And a slate. "Halcyon, fourteen off, all dry, one cat."\n\nSo they do row out in the dark, and fetch everybody, and there\'s soup. I knew it. I\'ve always said so.\n\nThere\'s dust on these blankets.',
@@ -13,7 +13,7 @@ export const THURSDAY: Readonly<Record<string, TaleDraft>> = {
   },
   lusk: {
     level: 19, name: 'Never a Minute Late', giver: 'lyle', after: ['soup'], minLevel: 17, hard: true, weight: 1.6,
-    text: 'For a year their slates have only had the cargo on.\n\nThere\'s a mate on that beach, Lusk, who goes about with a watch. He has the contract. I should like to look at one line of it. He won\'t want to lend it.',
+    text: 'For a year their slates have only had the cargo on.\n\nThere\'s a mate on that beach with a watch, a Mr Lusk. He has the contract. I should like to see one line of it. He won\'t want to lend it.',
     calls: 'He can\'t bear to be kept waiting! I\'d go at ten past!',
     wait: 'He\'ll be looking at his watch. It isn\'t rudeness. Well, it is.',
     done: 'It says ten past, his watch. I didn\'t mean it as a joke.\n\n"The crews to be taken off first, dry." And somebody has put a line through "first". And later on, in a different ink, through "dry".\n\nI signed underneath that.',
