@@ -14,7 +14,7 @@ const off = (p: P, x: number, z: number): P => ({ x: p.x + x, z: p.z + z });
 
 /** On the way home from the Rows: somebody has to make a noise when they saw. */
 const COUGH: Piece = later({
-  id: 'cough', title: 'Nothing But a Cough', body: 'folk_farmer', name: 'A Man Who Coughs', comes: 'Somebody is coughing behind the trees, as regular as a pump',
+  roams: true, id: 'cough', title: 'Nothing But a Cough', body: 'folk_farmer', name: 'A Man Who Coughs', comes: 'Somebody is coughing behind the trees, as regular as a pump',
   opens: [['Don\'t mind me. I\'m the noise.', 2800], ['When they saw, I cough. One cough a tree, and nobody asks what fell.', 4000], ['Would YOU ask a man with a cough like that?', 3200]],
   goes: 'Kindly don\'t mention it! That\'s in the contract as well!', left: 'He is coughing again. A long way off something comes down.',
   stands: 'He is holding up one finger. Wait',
@@ -25,7 +25,7 @@ const COUGH: Piece = later({
 
 /** What they sell by the pint is every summer a tree has ever stood in. */
 const JAR: Piece = later({
-  id: 'jar', title: 'Four in the Afternoon', body: 'folk_child', name: 'A Boy With a Jar', comes: 'A boy is running towards you. He has something under his shirt, and it shines through',
+  roams: true, id: 'jar', title: 'Four in the Afternoon', body: 'folk_child', name: 'A Boy With a Jar', comes: 'A boy is running towards you. He has something under his shirt, and it shines through',
   opens: [['Are you from the Company? You don\'t look polite enough.', 3200], ['It\'s a Tuesday! It was running down the outside of a tree.', 3400], ['Look THROUGH it. Not at it.', 2600]],
   goes: 'It was only the one Tuesday! You\'ve missed it!', left: 'He has put it back under his shirt.',
   stands: 'It is four in the afternoon, and there is a wasp',
@@ -47,7 +47,7 @@ const ECHO: Piece = later({
 
 /** The Trees against the Host. It has to be heard by twelve. */
 const JURY: Piece = later({
-  id: 'jury', title: 'Twelve Good and Standing', body: 'folk_carter', name: 'A Juror', comes: 'A man with his hat in his hand is coming out from between the trees, sideways',
+  roams: true, id: 'jury', title: 'Twelve Good and Standing', body: 'folk_carter', name: 'A Juror', comes: 'A man with his hat in his hand is coming out from between the trees, sideways',
   opens: [['Is it over? Have they said? Nobody tells one.', 3000], ['There was a leaf on my doorstep, with holes in it. The holes were my name.', 3800], ['So there\'s eleven of them, and me. I\'m the only one who\'s had to go behind a bush.', 4000]],
   goes: 'I\'ll put you down as undecided, then!', left: 'He has stepped back into the row. He is standing very straight.',
   stands: 'He is looking at you as if you were evidence',

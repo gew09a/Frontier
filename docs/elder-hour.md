@@ -43,6 +43,7 @@ Oda's last words name both countries that come next, and why: some of the light 
 
 **Rules for whoever changes something here**
 - What is new on the way takes the place of something. The way has room for about twenty pieces of work at 12 in 100 of a level each (docs/LEVELS.md).
+- **What has to be held** (`defend`) stands alone: nobody who attacks has his place so near that he sees whoever stands there (realm/cell.ts), and the first wave waits as well while one is hurt. The mage came to the stool with half of her life, and two beetles came along with the wave.
 - A loop goes on: the next piece of work lies further along and not back where one has been.
 - `after` of a side quest names the door behind which it lies, and not only what it follows from.
 
@@ -57,10 +58,11 @@ Oda's last words name both countries that come next, and why: some of the light 
 
 Nobody is struck in any of them. Each comes again after thirteen minutes for whoever is there.
 
-**Eighteen who come up and speak,** half a minute each, nothing to click, and one can walk on (server world/realm/pieces/woodside.ts and deepwood.ts). They stand where the scripted player really passed.
+**Twenty who come up and speak,** half a minute each, nothing to click, and one can walk on (server world/realm/pieces/woodside.ts and deepwood.ts). They stand where the scripted player really passed. **Fourteen of them also look for people:** whoever has gone about on foot for seven minutes with nobody coming up to him is met where he is, by the one who lives nearest of those he has not met (`roams`, server world/vale/pieces.ts; the same rule in the Sallowfen).
 
 | | |
 |---|---|
+| anywhere, from the first tree on | `axe` a man whose axe wants to go home · `hide` a girl who counts to a hundred, and there is one tree more than before |
 | in the south | `tick` a gentleman from the Company with two answers to choose from · `arrears` something with a light in it, which counts one's buttons · `letter` the postman without his cart · `linen` a man the spiders have let go · `door` a woman who has only the door left |
 | round Rootholm and the river | `beech` a man who can tell what tree one will be · `blink` a levyman who may not blink · `spoon` a woman who wants her spoon back · `hammer` a girl who knocks in the names of the dead · `barrel` a man who is paid for rolling an empty barrel · `cough` a man who is paid to cough while they saw |
 | east and north | `jar` a boy with a Tuesday in a jar · `echo` a woman whom a stone has answered · `jury` the twelfth juror · `dull` a man with his lamp out · `beetroot` a man with a red bandage · `rope` a man on a rope · `sorry` a man who used to saw, at the Stumps |

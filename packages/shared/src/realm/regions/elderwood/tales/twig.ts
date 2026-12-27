@@ -55,7 +55,7 @@ export const TWIG: Readonly<Record<string, TaleDraft>> = {
     ], pay: { gear: ['neck', 'waist'] },
   },
   follow_nose: {
-    page: 6, level: 17, name: 'Till Your Eyes Water', giver: 'mab', ender: 'petra', after: ['notice', 'window_oil'], minLevel: 15, weight: 0.4,
+    page: 6, level: 17, name: 'Till Your Eyes Water', giver: 'mab', ender: 'petra', after: ['notice', 'window_oil'], minLevel: 15, weight: 0.7,
     text: 'I don\'t repeat what I hear. But Mossmouth\'s got new roofs. Slate! And it isn\'t the leather.\n\nTake your twig to Petra Vell at the tan pits, west down the river. There\'s mine in it now.',
     calls: 'If you can still smell the river you\'re not there yet!',
     wait: 'If you can still smell the river you\'re not there yet.',
@@ -63,7 +63,7 @@ export const TWIG: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Speak with Petra Vell in Mossmouth')],
   },
   signed: {
-    page: 7, level: 18, name: 'An O That Doesn\'t Close', giver: 'petra', ender: 'oda', after: ['in_writing'], minLevel: 16, weight: 0.6,
+    page: 7, level: 18, name: 'An O That Doesn\'t Close', giver: 'petra', ender: 'oda', after: ['in_writing'], minLevel: 16, weight: 0.4,
     text: 'There\'s my knot, that\'s calf. I can\'t take her the paper. I\'d shout, and then I\'d cry, and she\'d make me tea.\n\nGo by the Rows, there\'s a Wenna. Then Oda. That\'s what strangers are for.',
     calls: 'Don\'t say anything! She\'ll know by how you\'re holding it!',
     wait: 'By the Rows first, so that you\'ve seen it. Then both copies. She\'ll look for the second one.',

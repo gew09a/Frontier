@@ -201,16 +201,23 @@ function kept(m: Map<number, Standing | null>, gx: number, gz: number, make: () 
 const townsFor = new WeakMap<object, RegionPlan['safe']>();
 /** Every village and town there is: a garden is no less quiet because the border runs behind it. */
 const towns = (): RegionPlan['safe'] => { const key = landKey(); let all = townsFor.get(key); if (!all) townsFor.set(key, all = BOOKS.flatMap((b) => planOf(b.id)?.safe.filter((s) => s.town) ?? [])); return all; };
+const holdsFor = new WeakMap<object, readonly Spot[]>();
+/** What somebody has to hold against those who come for it. Whoever stood there by chance came on top of them, and one was hurt before it began. */
+function toHold(plan: RegionPlan, x: number, z: number): number {
+  let all = holdsFor.get(plan);
+  if (!all) { const ids = new Set((BOOKS.find((b) => b.id === plan.region)?.tales ?? []).flatMap((t) => t.goals.flatMap((g) => (g.t === 'defend' ? [g.thing] : [])))); holdsFor.set(plan, all = plan.things.filter((t) => ids.has(t.id)).map((t) => ({ x: t.x, z: t.z }))); }
+  let d = Infinity; for (const t of all) d = Math.min(d, hypot(t.x - x, t.z - z)); return d;
+}
 /** So far back somebody goes who has been thrown down beside a road or a village. */
 const BACK_M = 48;
-/** Whether anybody has his place here, and who. Whoever would attack people on a road has it further back; and where there is no room he lets them pass. */
+/** Whether anybody has his place here, and who. Whoever would attack people on a road, or at something they have to hold, has it further back; and where there is no room he lets them pass. */
 function whoAt(gx: number, gz: number): Standing | null {
   return kept(moved, gx, gz, () => {
     const me = whoFell(gx, gz); if (!me || me.mild) return me;
-    const plan = planOf(me.region)!, need = standOff(me.who.who, me.level, me.roam), off = standOffTown(me.who.who, me.level, me.roam); if (toRoad(plan.lanes, me.x, me.z) >= need && fromTowns(towns(), me.x, me.z) >= off) return me;
+    const plan = planOf(me.region)!, need = standOff(me.who.who, me.level, me.roam), off = standOffTown(me.who.who, me.level, me.roam); if (toRoad(plan.lanes, me.x, me.z) >= need && fromTowns(towns(), me.x, me.z) >= off && toHold(plan, me.x, me.z) >= need) return me;
     const by: Standing[] = []; for (let i = -4; i <= 4; i++) for (let k = -4; k <= 4; k++) if (i || k) { const o = whoFell(gx + i, gz + k); if (o) by.push(o); }
     const q = furtherBack(me, BACK_M, (x, z) => {
-      if (toRoad(plan.lanes, x, z) < need || fromTowns(towns(), x, z) < off || !dry(x, z) || contSlope(x, z, 3) > 0.6 || regionAt(x, z) !== me.region || placeIn(plan, x, z) !== me.area) return false;
+      if (toRoad(plan.lanes, x, z) < need || fromTowns(towns(), x, z) < off || toHold(plan, x, z) < need || !dry(x, z) || contSlope(x, z, 3) > 0.6 || regionAt(x, z) !== me.region || placeIn(plan, x, z) !== me.area) return false;
       if (by.some((o) => hypot(o.x - x, o.z - z) < (o.mild ? APART : ONE_FIGHT + 1.5)) || !roomFor(plan, x, z)) return false;
       const { cap, shut } = wayIn(plan, x, z); return !shut && me.level <= cap;
     });

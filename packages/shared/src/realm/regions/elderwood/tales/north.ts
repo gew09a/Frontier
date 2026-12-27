@@ -25,7 +25,7 @@ export const NORTH: Readonly<Record<string, TaleDraft>> = {
     text: 'I need a bit of resin for the wick. Only what\'s fallen, mind. I\'m particular.\n\nIt comes off the trees in the Moth Lofts, and sets among the needles. Six pieces. The moths sit on it. They seem to feel it\'s theirs.',
     calls: 'Lift it, don\'t scrape! And no big ones in your other pocket!',
     wait: 'Lift it, don\'t scrape. And don\'t go putting the big ones in your other pocket, I\'ve known some very nice people do that.',
-    done: 'Hold it up to the fire. Can you see him? There\'s a fly in there, having a lovely day.\n\nThere always used to be a drop left over in the morning. Now it\'s dry. It doesn\'t burn any quicker. It\'s only that there\'s more of them.',
+    done: 'Hold it up to the fire. Can you see him? There\'s a fly in there, having a lovely day.\n\nThere always used to be a drop left over in the morning. Now it\'s dry. It doesn\'t burn any quicker. It\'s only that there\'s more of them drinking.',
     goals: [use('fallen_amber', 6, 'Pieces of amber picked up', 'moth_lofts'), kill(['lamp_moth', 'hollow_bats'], 6, 'Moths and bats told so', 'moth_lofts')], pay: { gear: ['ring', 'wrists'] },
   },
   at_the_window: {
@@ -38,7 +38,7 @@ export const NORTH: Readonly<Record<string, TaleDraft>> = {
   },
   edric: {
     level: 20, name: 'Does Anybody Want Anything', giver: 'osk', after: ['at_the_window', 'asked_and_answered'], hard: true, weight: 1.8,
-    text: 'She asked you about a stick. I\'ve seen him. He\'s still got the lantern, only it\'s started to pull.\n\nHe says, "Does anybody want anything?" Don\'t answer. Stop him, and bring me the stick.',
+    text: 'Hild asked you about a stick. I\'ve seen him. He\'s still got the lantern, only it\'s started to pull.\n\nHe says, "Does anybody want anything?" Don\'t answer. Stop him, and bring me the stick.',
     calls: 'I\'ll say it was in the ditch! I\'ve been practising! It\'s how you say "look"!',
     wait: 'I\'ve been practising it. "Look what was in the ditch." It\'s how you say "look".',
     done: 'I\'d the whole thing ready, about the ditch. She said, "You\'re a bad liar, Osk, and it wants a new ferrule." And she went in.\n\nThen I heard her take the plate down off the dresser. She was washing it.',
