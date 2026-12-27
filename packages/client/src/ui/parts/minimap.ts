@@ -6,6 +6,7 @@ import { div, flagOf, h, keepFocusOut, placeOf, shownOf } from '../dom.ts';
 import { iconClass, shopIcon } from '../icons/index.ts';
 import { MAP_H, MAP_W, toMap } from '../map/geometry.ts';
 import { spotOfMate } from '../map/mates.ts';
+import { spotOfPerson, strangers } from '../map/crowd.ts';
 import { createLiveSheet, type LiveSheet } from '../map/land/sheet.ts';
 import { mapPaper } from '../map/paper.ts';
 import { HALL_K, hallSheet } from '../map/hallPaper.ts';
@@ -62,7 +63,7 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
   rimShown(false);
 
   const mark = (into: HTMLElement, cls: string) => { const e = div(cls, into); e.hidden = true; let last = cls, way = ''; return { shown: shownOf(e), at: placeOf(e), turn(rad: number) { const v = `${Math.round((rad * 180) / Math.PI)}deg`; if (v !== way) { way = v; e.style.setProperty('--turn', v); } }, look(v: string) { if (v !== last) { last = v; e.className = v; } } }; };
-  const dots = Array.from({ length: DOTS }, () => mark(dotsAt, 'mini__dot')), pins = Array.from({ length: PINS }, () => mark(pinsAt, 'mini__pin ic')), mates = Array.from({ length: 4 }, () => mark(matesAt, 'mini__mate')), rings = Array.from({ length: 6 }, () => { const e = div('mini__ring', goalRings); e.hidden = true; return { e, shown: shownOf(e), at: placeOf(e), r: 0 }; });
+  const dots = Array.from({ length: DOTS }, () => mark(dotsAt, 'mini__dot')), pins = Array.from({ length: PINS }, () => mark(pinsAt, 'mini__pin ic')), mates = Array.from({ length: 4 }, () => mark(matesAt, 'mini__mate')), others: ReturnType<typeof mark>[] = [], rings = Array.from({ length: 6 }, () => { const e = div('mini__ring', goalRings); e.hidden = true; return { e, shown: shownOf(e), at: placeOf(e), r: 0 }; });
   let usedDots = 0, usedPins = 0;
 
   /** The continent has no paper of its own; a piece of it is painted wherever I am. */
@@ -123,12 +124,20 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
     }
     // My party: the same mark as on the big map. Whoever is further away than this map reaches is a dot at its rim that points to him, and whoever is behind a door of this land stands at the door.
     let n = 0;
+    const put = (k: ReturnType<typeof mark>, m: { classId: string; dead: boolean }, spot: { x: number; z: number; exact: boolean }, cls: string): void => {
+      const far = (HALF / K / (s.per ?? 1)) * 0.86, dx = spot.x - me.x, dz = spot.z - me.z, l = Math.hypot(dx, dz) || 1, f = Math.min(1, far / l), at = s.to(me.x + dx * f, me.z + dz * f);
+      k.look(`mini__mate${cls} ${iconClass('cl', m.classId)}${m.dead ? ' is-dead' : ''}${spot.exact ? '' : ' is-there'}${f < 1 ? ' is-far' : ''}`); k.turn(f < 1 ? Math.atan2(dx, -dz) : 0); k.at(at.x * K, at.y * K); k.shown(true);
+    };
     for (const m of state.party?.members ?? []) {
       const spot = m.isMe || n >= mates.length ? null : spotOfMate(m, zone);
       if (!spot) continue;
-      const e = spot.exact ? state.entities.get(m.id!) : undefined, far = (HALF / K / (s.per ?? 1)) * 0.86, dx = (e?.x ?? spot.x) - me.x, dz = (e?.z ?? spot.z) - me.z, l = Math.hypot(dx, dz) || 1, f = Math.min(1, far / l), at = s.to(me.x + dx * f, me.z + dz * f), k = mates[n++]!;
-      k.look(`mini__mate ${iconClass('cl', m.classId)}${m.dead ? ' is-dead' : ''}${spot.exact ? '' : ' is-there'}${f < 1 ? ' is-far' : ''}`); k.turn(f < 1 ? Math.atan2(dx, -dz) : 0); k.at(at.x * K, at.y * K); k.shown(true);
+      const e = spot.exact ? state.entities.get(m.id!) : undefined;
+      put(mates[n++]!, m, e ? { ...spot, x: e.x, z: e.z } : spot, '');
     }
+    // The one who runs the game sees everybody.
+    let o = 0;
+    if (state.desk) for (const p of strangers(state)) { const spot = spotOfPerson(state, p, zone); if (spot) put(others[o++] ??= mark(matesAt, 'mini__mate'), p, spot, ' is-other'); }
+    for (; o < others.length; o++) others[o]!.shown(false);
     for (; n < mates.length; n++) mates[n]!.shown(false);
     for (let i = d; i < usedDots; i++) dots[i]!.shown(false);
     for (let i = p; i < usedPins; i++) pins[i]!.shown(false);

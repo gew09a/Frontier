@@ -3,6 +3,7 @@ import { FINDS } from '../finds/defs.ts';
 import { contSlope, regionAt, siteById, waterAt, waystoneAt, waystoneSites } from '../continent/index.ts';
 import { liesBelow, livesBelow } from '../caves/list.ts';
 import { trueX } from '../caves/under.ts';
+import { astray } from './bearings.ts';
 import { AURAS } from '../data/auras.ts';
 import { ENEMIES, ENEMY_ABILITIES } from '../data/enemies.ts';
 import { GOODS, SPOILS } from '../data/goods.ts';
@@ -207,6 +208,7 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
       }
       const ender = PEOPLE[typeof t.ender === 'string' ? t.ender : t.ender.warrior], home = away(from, ender);
       if (!abroad && home > (typeof t.ender === 'string' && t.ender !== t.giver ? ONWARD : TOO_FAR)) bad(`way: from the last goal of ${w} it is ${Math.round(home)} m to ${ender.name}`); else if (home > FAR) hint(`way: from the last goal of ${w} it is ${Math.round(home)} m to ${ender.name}`);
+      for (const a of astray(t)) hint(`way: ${w} says (${a.in}) "${a.said}", and it leads to ${a.but}`);
       // Pay.
       const { gear, choice, goods = {}, coins } = t.rewards, worth = Object.entries(goods).reduce((s, [g, n]) => s + (GOODS[g]!.price || GOODS[g]!.worth * 4) * n, 0);
       for (const p of [...(gear ? [gear] : []), ...(choice ?? [])]) { if (p.ilvl < t.level - 1 || p.ilvl > t.level + 3) bad(`pay: ${w} gives an item of level ${p.ilvl} for a tale of ${t.level}`); if ((p.rarity === 'epic' && !t.hard) || (p.rarity === 'rare' && !t.hard && t.goals.length < 3)) bad(`pay: ${w} gives a ${p.rarity} piece for something that is not hard`); }

@@ -33,6 +33,7 @@ describe('the list of friends', () => {
     expect(Object.values(ACTIONS).flatMap((a) => [...a.keys])).not.toContain(code);
   });
   it('can be had from the chat as well', () => {
+    expect(slashOf('/block Una Mae')).toEqual({ k: 'friend', cmd: { k: 'block', name: 'Una Mae' } }); expect(slashOf('/unblock Una Mae')).toEqual({ k: 'unblock', name: 'Una Mae' }); expect(slashOf('/unblock')).toEqual({ k: 'help' });
     expect(slashOf('/w Una Mae come here')).toEqual({ k: 'whisper', text: 'Una Mae come here' }); expect(slashOf('/r yes')).toEqual({ k: 'reply', text: 'yes' });
     expect(slashOf('/friend Una Mae')).toEqual({ k: 'friend', cmd: { k: 'ask', name: 'Una Mae' } }); expect(slashOf('/block Una')).toEqual({ k: 'friend', cmd: { k: 'block', name: 'Una' } });
     expect(slashOf('/w')).toEqual({ k: 'help' });
