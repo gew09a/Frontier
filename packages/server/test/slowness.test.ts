@@ -10,6 +10,8 @@ import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
 /** Something heavy with a name one can find again. */
 function theCulprit(ms: number): number { const end = performance.now() + ms; let x = 0; while (performance.now() < end) x += Math.sqrt(x + 1); return x; }
 const sleep = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, ms); });
+/** As long as it takes: on a crowded machine a timer comes when it comes. */
+const until = async (done: () => boolean): Promise<void> => { for (let i = 0; i < 2000 && !done(); i++) await sleep(5); };
 const well: Pace = { now: 0.1, p95: 0.2, best: 0.1, times: 1, kept: 0.01, collector: 0.01, longest: 12 };
 const yard = (p: Partial<Pace> = {}): Yardstick => ({ pace: () => ({ ...well, ...p }), swept: () => 0, sweeps: () => 'nothing', stop() {} });
 const loop = (d: LoopStats): { duration(): LoopStats; interval(): LoopStats } => ({ duration: () => d, interval: () => ({ mean: 90, p95: 300, max: 950 }) });
@@ -61,16 +63,16 @@ it('after something that took long in one go it names the part of the step in wh
   expect(lines).toEqual([expect.stringMatching(/^\[slow\] 2 times a part of a step took more than 50 ms in one go, always the same one: runSpawner in \S+ \d{3} \(the collector 120 of it\)$/)]);
 });
 it('the yardstick notices that the same work has become slower, and knows how it was at its best', async () => {
-  let ms = 1; const y = createYardstick({ everyMs: 1, work: () => ms });
-  await sleep(300); expect(y.pace()).toMatchObject({ now: 1, best: 1, times: 1 });
-  ms = 3; await sleep(600); const p = y.pace(); y.stop();
+  let ms = 1, calls = 0; const y = createYardstick({ everyMs: 1, work: () => { calls++; return ms; } }); calls = 0;
+  await until(() => y.pace().best === 1 && calls >= 60); expect(y.pace()).toMatchObject({ now: 1, best: 1, times: 1 });
+  ms = 3; calls = 0; await until(() => calls >= 120); const p = y.pace(); y.stop();
   expect(p).toMatchObject({ now: 3, best: 1, times: 3 });
 });
 it('it notices somebody who takes the processor in bursts too: one piece of work in fifteen, and that one sixty times as long', async () => {
-  let robbed = false, n = 0, ran = 0, waited = 0;
-  const y = createYardstick({ everyMs: 1, work: () => (robbed && ++n % 15 === 0 ? 61 : 1), turns: () => ({ ran: ran += 5, waited: waited += robbed ? 20 : 0 }) });
-  await sleep(300); expect(y.pace()).toMatchObject({ times: 1, kept: 0 });
-  robbed = true; await sleep(700); const p = y.pace(); y.stop();
+  let robbed = false, n = 0, ran = 0, waited = 0, calls = 0;
+  const y = createYardstick({ everyMs: 1, work: () => { calls++; return robbed && ++n % 15 === 0 ? 61 : 1; }, turns: () => ({ ran: ran += 5, waited: waited += robbed ? 20 : 0 }) }); calls = 0;
+  await until(() => calls >= 60); expect(y.pace()).toMatchObject({ times: 1, kept: 0 });
+  robbed = true; calls = 0; await until(() => calls >= 135); const p = y.pace(); y.stop();
   expect(p.times).toBeGreaterThan(4); expect(p.times).toBeLessThan(6); expect(p.kept).toBeCloseTo(0.8, 1);
   expect(verdict(p, 14)).toMatch(/^it is the machine/);
 });
