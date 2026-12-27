@@ -14,7 +14,7 @@ export const ROUTES: Readonly<Record<DungeonId, readonly string[]>> = {
     'pack:row_east', 'pack:row_middle', 'pack:row_west', '?use:crooked_rack', 'boss:sear', '?use:waiter_rope', 'boss:minutes', 'pack:last_reading', 'boss:the_chair',
   ],
   griffon_shaft: [
-    'pack:lamp_1', '?pack:lamp_2', 'pack:road_1', '?pack:yard_1', '?pack:yard_2', '?boss:night_shift', '?use:worn_door', 'boss:cageman', 'use:cord_low', 'ride:cage:top',
+    'pack:adit_1', 'pack:lamp_1', '?pack:lamp_2', 'pack:road_1', '?pack:yard_1', '?pack:yard_2', '?boss:night_shift', '?use:worn_door', 'boss:cageman', 'use:cord_low', 'ride:cage:top',
     'pack:crib_1', 'pack:crib_2', 'pack:road_2', 'boss:the_load', 'pack:manway_1', 'pack:gas_1', '?pack:gas_2', 'boss:canary', 'pack:chimney_1', 'boss:mother_of_nine',
   ],
   hollow_heart: [
@@ -32,7 +32,7 @@ export const BEFORE: Readonly<Record<DungeonId, Readonly<Record<string, string>>
   stormglass_light: { little_nan: 'nan_stair', long_wednesday: 'wednesday_way', gale_cut: 'bottle_way', hollis: 'lamp_stair', rowan_night: 'gallery_stair' },
   drowned_abbey: { gudgeon: 'parlour', scrivener: 'day_stair', precentor: 'crossing', cellarer: 'cellar_stair', abbot: 'tombs' },
   sunken_mill: { weigher: 'loft_way', hoistman: 'shaft_way', old_grist: 'meal_way', wheelbound: 'pit_way', miller: 'eye' },
-  undercroft: { pym: 'lychdoor', unanimous: 'cloister', sear: 'shelves', minutes: 'shelves', the_chair: 'last_stair' },
+  undercroft: { pym: 'lychdoor', unanimous: 'cloister', sear: 'shelves', minutes: 'records', the_chair: 'last_stair' },
   griffon_shaft: { cageman: 'main_road', night_shift: 'timber_yard', the_load: 'roadway', canary: 'gas_road', mother_of_nine: 'chimney' },
   hollow_heart: { ames: 'hose_way', vat: 'pump_stair', deathwatch: 'rings', stayed: 'sill_stair', subtenant: 'threshold' },
 };

@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { DUNGEONS, DUNGEON_IDS, ENEMIES, PLAYER_SPEED, blowScale, countForPlayers, createMoveState, dungeonScale, forPlayers, groundOf, interruptibleCastScale, mistakeScale, paceScale, lineOfSightBlocked, mulberry32, poolLevel, startDash, stepMovement, WALL_M } from '../src/index.ts';
+import { AURAS, DUNGEONS, DUNGEON_IDS, ENEMIES, ENEMY_ABILITIES, PLAYER_SPEED, blowScale, countForPlayers, createMoveState, dungeonScale, forPlayers, groundOf, interruptibleCastScale, mistakeScale, paceScale, lineOfSightBlocked, mulberry32, poolLevel, startDash, stepMovement, WALL_M } from '../src/index.ts';
 import { checkDungeon, dungeonWorld, playThrough, startsOpen, walkingDistance } from '../src/dungeons/check.ts';
+import { BUILT } from '../src/dungeons/list.ts';
 
 for (const id of DUNGEON_IDS) describe(id, () => {
   const def = DUNGEONS[id], ground = groundOf(id);
 
   it('is written without mistakes, and can be played to the end', () => { expect(checkDungeon(def)).toEqual([]); });
+
+  // Two dungeons that call a blow the same would share one of the two, and nobody would be told.
+  it('shares no name with anybody else', () => {
+    const { enemies, abilities, auras } = BUILT[id];
+    for (const e of Object.values(enemies)) expect(ENEMIES[e.id], e.id).toBe(e);
+    for (const a of abilities) expect(ENEMY_ABILITIES[a.id], a.id).toBe(a);
+    for (const a of auras) expect(AURAS[a.id], a.id).toBe(a);
+  });
 
   it('has no wall that reaches into another room', () => {
     for (const w of ground.walls) {

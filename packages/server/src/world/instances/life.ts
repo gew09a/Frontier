@@ -247,8 +247,10 @@ function clearBefore(life: DungeonLife, at: { x: number; z: number }): void {
     for (const id in life.lifts) { const l = life.lifts[id]!; l.start = l.end = 0; l.from = l.to; }
     runLifts(life);
   };
+  // Somebody gets up at a checkpoint only once the one has fallen who gives it, be it that one could walk there before.
+  const gives = new Set(life.def.rules.filter((r) => r.do.some((a) => a.t === 'checkpoint' && a.id === (at as { id?: string }).id)).map((r) => r.on));
   for (const b of life.def.bosses.filter((x) => !x.optional && !x.last)) {
-    if (within()) break;
+    if (within() && !life.def.bosses.some((x) => gives.has(`boss:${x.id}:down`) && life.bosses.get(x.id)!.state !== 'down')) break;
     const run = life.bosses.get(b.id)!, e = run.entity === null ? undefined : life.zone.enemies.get(run.entity);
     run.state = 'down';
     if (e) { removeEntity(life.zone, e.id); run.entity = null; }
