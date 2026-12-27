@@ -22,11 +22,19 @@ const deadLamp = (p: V3, a: number, k = 1): { iron: Poly; glass: Poly; tag: Poly
     glass: at(loft([{ y: 0.05, r: 0.055 }, { y: 0.12, r: 0.072 }, { y: 0.21, r: 0.055 }], { n: 7, capTop: false, capBot: false })), tag: at(xf(block(0.075, 0.11, 0.006), { p: [0.05, 0.13, 0.085], r: [0.12, 0.3, 0.2 * Math.sin(a * 7)] })),
   };
 };
+/** The same from three steps away, on a shelf among seventy: a third of the corners, and nobody will count them. */
+const shelved = (p: V3, a: number, k = 1): ReturnType<typeof deadLamp> => {
+  const at = (q: Poly): Poly => xf(q, { s: k, r: [0, a, 0], p });
+  return {
+    iron: at(join(loft([{ y: 0, r: 0.09 }, { y: 0.05, r: 0.055 }], { n: 5, capBot: false, capTop: false }), loft([{ y: 0.21, r: 0.078 }, { y: 0.31, r: 0.012 }], { n: 5, capBot: false }))),
+    glass: at(loft([{ y: 0.05, r: 0.066 }, { y: 0.21, r: 0.062 }], { n: 5, capTop: false, capBot: false })), tag: at(xf(block(0.075, 0.11, 0.006), { p: [0.05, 0.13, 0.085], r: [0.12, 0.3, 0.2 * Math.sin(a * 7)] })),
+  };
+};
 const lampsTogether = (all: readonly ReturnType<typeof deadLamp>[]): Prop => [part(join(...all.map((l) => l.iron)), COLD), part(join(...all.map((l) => l.glass)), PANE), part(join(...all.map((l) => l.tag)), TAG)];
 /** Five shelves of them, both ways round. Here and there one is missing, and its tag still hangs there. */
 function lampRack(v: number): Prop {
   const q = dice(v + 600), H = 2.95, lamps: ReturnType<typeof deadLamp>[] = [];
-  for (let r = 0; r < 5; r++) for (const z of [-0.2, 0.2]) for (let i = 0; i < 9; i++) if (q() > 0.14) lamps.push(deadLamp([-1.84 + i * 0.46 + (q() - 0.5) * 0.1, 0.18 + r * 0.56, z], (z > 0 ? 0 : Math.PI) + (q() - 0.5) * 0.7, 0.95 + q() * 0.25));
+  for (let r = 0; r < 5; r++) for (const z of [-0.2, 0.2]) for (let i = 0; i < 9; i++) if (q() > 0.14) lamps.push(shelved([-1.84 + i * 0.46 + (q() - 0.5) * 0.1, 0.18 + r * 0.56, z], (z > 0 ? 0 : Math.PI) + (q() - 0.5) * 0.7, 0.95 + q() * 0.25));
   return [part(join(...[-2.14, 0, 2.14].flatMap((x) => [-0.38, 0.38].map((z) => xf(block(0.09, H, 0.09, { y0: 0 }), { p: [x, 0, z] }))), ...[0, 1, 2, 3, 4, 5].map((r) => xf(block(4.36, 0.045, 0.86), { p: [0, 0.14 + r * 0.56, 0] })), xf(block(4.5, 0.1, 0.94, { bev: 0.02 }), { p: [0, H + 0.02, 0] })), oakDark), ...lampsTogether(lamps), part(xf(block(0.5, 0.24, 0.02), { p: [0, H - 0.05, 0.45] }), TAG)];
 }
 const deadLamps = (v: number): Prop => { const q = dice(v + 610); return lampsTogether(Array.from({ length: 7 + v * 5 }, (_, i) => { const a = i * 2.4, d = 0.18 + Math.sqrt(i) * 0.2; return deadLamp([Math.sin(a) * d, 0, Math.cos(a) * d], q() * 6, 0.9 + q() * 0.4); })); };
