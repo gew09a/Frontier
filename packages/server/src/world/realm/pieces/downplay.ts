@@ -1,17 +1,16 @@
-import { PLACES, contSlope, planOf, resolveCollisions, taleCoins, taleXp, waterAt, PEOPLE, type Goods, type PersonId, type PlaceId } from '@frontier/shared';
+import { PLACES, contSlope, resolveCollisions, taleCoins, taleXp, waterAt, type Goods, type PlaceId } from '@frontier/shared';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { removeEntity, type Zone } from '../../../sim/zone.ts';
 import { far, keepUp, leaves, look, meeting as told, on, speak, type Line } from '../../vale/meeting.ts';
 import { crewOf, extra, extrasOf, lift, next, says, stepTo, type Piece, type Run } from '../../vale/pieces.ts';
-import { squareOf, type P } from './road.ts';
+import { spotOf } from './downways.ts';
+import type { P } from './road.ts';
 
 /**
  * What happens in Hollowdown to whoever is there, and has something in it for him to do: a tollman who has brought a door, a parish that has got into
  * the wind, and three old men who are one short. Nobody is struck in any of them, and one can walk on.
  */
 const place = (id: string): P => { const { x, z } = PLACES[`hollowdown:${id}` as PlaceId]; return { x, z }; };
-const person = (id: string): P => planOf('hollowdown')!.people.get(`hollowdown:${id}` as PersonId) ?? PEOPLE[`hollowdown:${id}` as PersonId];
-const part = (a: P, b: P, k: number): P => ({ x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k });
 const dist = (a: P, b: P): number => Math.hypot(a.x - b.x, a.z - b.z);
 const here = (p: PlayerEntity): boolean => p.level >= 9 && p.level <= 20;
 const pays = (goods: Goods): Piece['pay'] => (p, how) => { const l = Math.min(p.level, 15); return how === 'good' ? { xp: taleXp(l, 0.7), coins: taleCoins(l, 0.6), goods } : { xp: taleXp(l, 0.25), coins: 0 }; };
@@ -33,8 +32,7 @@ const doors = new WeakMap<Run, { at: P; yaw: number; rounds: number }>();
 const ahead = (p: PlayerEntity, m: number): P => ({ x: p.move.x + Math.sin(p.move.yaw) * m, z: p.move.z + Math.cos(p.move.yaw) * m });
 const KNOCK: Piece = told({
   roams: true, id: 'knock', title: 'A Door in the Open', body: 'cutthroat', name: 'A Tollman Without a Bar', comes: 'Somebody is running after you with a front door on his back', meant: here, r: 70,
-  get at() { return part(squareOf('hollowdown', 'wethercross'), place('long_hedges'), 0.5); },
-  beside(zone, run, e) {
+  get at() { return spotOf('knock'); },  beside(zone, run, e) {
     const s = doors.get(run), stands = s && (run.step === 3 || run.step === 4), x = stands ? s.at.x : e.move.x - Math.sin(e.move.yaw) * 0.42, z = stands ? s.at.z : e.move.z - Math.cos(e.move.yaw) * 0.42, yaw = stands ? s.yaw + (run.step === 4 && run.last ? 1.25 : 0) : e.move.yaw;
     const door = extrasOf(zone, run, 'door')[0] ?? extra(zone, run, 'carried_door', '', x, z, yaw, 'door');
     door.move.x = x; door.move.z = z; door.move.yaw = yaw; lift(zone, door, zone.collision.height(x, z) + (stands ? 0 : 0.32)); zone.grid.update(door);
@@ -82,7 +80,7 @@ function windAt(zone: Zone, at: P): { dx: number; dz: number } {
   return best;
 }
 const PARISH: Piece = {
-  roams: true, id: 'piece:parish', title: 'In the Wrong Order', get at() { return part(place('home_farms'), squareOf('hollowdown', 'wethercross'), 0.35); }, r: 56, hush: 70, everyMs: 15 * 60_000, meant: (p) => here(p) && !p.self.combat,
+  roams: true, id: 'piece:parish', title: 'In the Wrong Order', get at() { return spotOf('parish'); }, r: 56, hush: 70, everyMs: 15 * 60_000, meant: (p) => here(p) && !p.self.combat,
   begin(zone, run) {
     run.text = 'The wind has got hold of somebody\'s book';
     const { at } = run.piece, w = windAt(zone, at), s = freeNear(zone, { x: at.x - w.dx * 8, z: at.z - w.dz * 8 }); winds.set(run, w);
@@ -128,7 +126,7 @@ interface Peal { from: number; rung: number; aloft: Set<number>; hit: number; mi
 const peals = new WeakMap<Run, Peal>();
 const AT_HIT: Readonly<Record<number, readonly [who: number, text: string]>> = { 1: [2, 'That\'s it! That\'s where he came in!'], 3: [1, 'You\'re flat. So was he.'], 5: [0, 'Don\'t stop now. Don\'t ANYBODY stop.'] };
 const TENOR: Piece = {
-  id: 'piece:tenor', title: 'Ding, Dang, Dong', get at() { return part(squareOf('hollowdown', 'staithe'), person('withy'), 0.62); }, r: 40, hush: 60, everyMs: 15 * 60_000, meant: (p) => p.level >= 11 && p.level <= 20 && !p.self.combat,
+  id: 'piece:tenor', title: 'Ding, Dang, Dong', get at() { return spotOf('tenor'); }, r: 40, hush: 60, everyMs: 15 * 60_000, meant: (p) => p.level >= 11 && p.level <= 20 && !p.self.combat,
   begin(zone, run) {
     run.text = 'Three old men are standing in a row, with room for one more';
     // In a row across the way to the water, and looking at it.
