@@ -234,6 +234,20 @@ def between(was, lv, out):
     return np.where(out, was, np.clip(np.minimum.accumulate(np.clip(lv, below, above)), below, above))
 
 
+def bare(r):
+    """Where a drawn country beside it has said no depth, a river has the plain trough it always had, whatever else stands there (drawn.py, land/data.ts)."""
+    return r['deep'] == 0 if 'deep' in r else np.ones(len(r['x']), bool)
+
+
+def untouched(r):
+    """The river as it was before a neighbour shaped his part of it: plain values wherever no depth is said."""
+    if 'deep' not in r or not bare(r).any():
+        return r
+    half, none = r['half'], bare(r)
+    plain = dict(bedL=half * 1.24 + 2.2, bedR=half * 1.24 + 2.2, deep=0.4 + 0.13 * np.minimum(half, 28), bank=np.full(len(half), 0.45), crust=np.zeros(len(half)))
+    return dict(r, **{q: np.where(none, v, r[q]) for q, v in plain.items()})
+
+
 def rivers(w, lines, floor, edge, sea, sites, fords=None, tame=False, lakes=None):
     """Rivers of the chosen countries: those that run mostly here get beds, the others only ground that fits them. Every head that lies here gets a rock face to come out of."""
     out, faces, side_ = [], [], np.full(w.shape, 1e3, np.float32)
@@ -249,7 +263,7 @@ def rivers(w, lines, floor, edge, sea, sites, fords=None, tame=False, lakes=None
         others = [o for o in lines if o is not r]
         meets = lambda e: any(np.min(np.hypot(o['x'] - r['x'][e], o['z'] - r['z'][e])) < 14 for o in others)
         fresh = r
-        if mine.mean() > 0.6 and not r.get('shaped'):
+        if mine.mean() > 0.6 and not (r.get('shaped') and not bare(r)[mine].all()):
             stay = None
             if fords is not None:
                 near = np.min([np.hypot(r['x'] - x, r['z'] - z) - far for x, z, far in fords], 0) if fords else np.full(len(r['x']), 1e3)
@@ -259,11 +273,15 @@ def rivers(w, lines, floor, edge, sea, sites, fords=None, tame=False, lakes=None
                 stay = np.maximum(1 - smooth(26, 70, near), border)
             fresh = shape(r, 200 + i, stay, tame, fords is not None and bool(mine[0]) and not meets(0) and (lakes is None or w.at(lakes, r['x'][:1], r['z'][:1])[0] < 0.1), 0 if not w.strict else 1 if 'amberveldt' in w.on else 2, leaps(r) if w.strict else None)
             if w.strict:
-                fresh = abroad(w, r, fresh)
+                said = np.where(bare(r) & ~mine, 0.0, 1.0) if 'deep' in r else 1.0
+                fresh = abroad(w, untouched(r), fresh)
+                fresh['deep'] = fresh['deep'] * said
             fresh['head'], fresh['mouth'] = 'spring', 'sea' if r['level'][-1] < 0.05 else 'river' if meets(-1) else 'sink'
         out.append(fresh)
         bl, br = (fresh['bedL'], fresh['bedR']) if 'bedL' in fresh else (r['half'] * 1.24 + 2.2,) * 2
         bank = fresh['bank'] if 'bank' in fresh else np.full(len(r['x']), 0.6)
+        if fresh is r and 'deep' in r:
+            bl, br, bank = (np.where(bare(r), v, u) for u, v in ((bl, r['half'] * 1.24 + 2.2), (br, r['half'] * 1.24 + 2.2), (bank, 0.6)))
         k = np.flatnonzero(there)
         a, b = k[0], k[-1] + 1
         calm = H.ease(fresh['level'], 8)
@@ -311,7 +329,7 @@ def level_out(lines, h, mine, say, strict=False):
             if r['kind'] != 'river' or not here(r['x'], r['z']).any():
                 continue
             inside = here(r['x'], r['z'])
-            deep = r['deep'] if 'deep' in r else 0.4 + 0.13 * np.minimum(r['half'], 28)
+            deep = untouched(r)['deep'] if 'deep' in r else 0.4 + 0.13 * np.minimum(r['half'], 28)
             cap = np.maximum(H.sample(h, r['x'], r['z'], 5.0), -0.4) + deep + 0.7
             near = np.flatnonzero((X > r['x'].min() - 9) & (X < r['x'].max() + 9) & (Z > r['z'].min() - 9) & (Z < r['z'].max() + 9) & (K != k))
             if len(near):
