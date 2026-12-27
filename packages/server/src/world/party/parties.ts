@@ -1,6 +1,7 @@
 import { CLASSES, INVITE_MS, PARTY_MAX, type ClassId, type PartyCommand, type ServerMsg, type WireVitals } from '@frontier/shared';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import type { World } from '../../sim/world.ts';
+import type { KeptParty, LeftParty } from '../../db/parties.ts';
 import { spoken } from '../../net/spoken.ts';
 import { adoptCopies, resetCopies } from '../instances/copies.ts';
 import { wayFor, type Way } from './marks.ts';
@@ -8,7 +9,8 @@ import { wayFor, type Way } from './marks.ts';
 /**
  * Up to five people who play together. A party is a matter of characters, not of connections: whoever
  * drops out stays in it for a while and finds their place when they come back. Kept in memory, because
- * nobody's progress hangs on it; a restart ends all of them.
+ * nobody's progress hangs on it. A server that says goodbye writes down who was with whom (db/parties.ts),
+ * and the next one takes it from there; only one that is killed ends them.
  */
 export interface Member {
   /** Character id, or `#entity` where nothing is saved. */
@@ -33,9 +35,9 @@ export interface Parties {
 }
 
 /** Gone for this long, and the others go on without them. */
-const KEEP_PLACE_MS = 10 * 60_000;
+export const KEEP_PLACE_MS = 10 * 60_000;
 /** Whoever leads and is gone for this long hands it on: without a leader nobody can ask anybody else to come along. */
-const LEADS_ON_MS = 45_000;
+const LEADS_ON_MS = 2 * 60_000;
 const TELL_EVERY_TICKS = 5;
 
 export const createParties = (): Parties => ({ of: new Map(), invites: new Map(), next: 1, manner: () => null });
@@ -184,6 +186,19 @@ export function leaveWorldParty(w: World, p: PlayerEntity): void {
   m.player = null;
   m.goneAt = w.now;
   changed(party);
+}
+
+/** Those that a goodbye must not end, for whoever writes them down. Without a character id nobody can come back. */
+export function partiesNow(w: World): LeftParty[] {
+  const saved = (who: string): boolean => !who.startsWith('#');
+  return [...new Set(w.parties.of.values())].map((p) => ({ leader: p.leader, members: p.members.map((m) => m.who).filter(saved) })).filter((p) => p.members.length > 1);
+}
+/** As if everybody's line had dropped, as long ago as the last server has been gone. */
+export function resumeParties(w: World, kept: readonly KeptParty[]): void {
+  for (const { leader, members, leftMs } of kept) {
+    const party: Party = { id: w.parties.next++, leader, version: 0, members: members.map((m): Member => ({ ...m, player: null, goneAt: w.now - KEEP_PLACE_MS + Math.min(KEEP_PLACE_MS, leftMs) })) };
+    for (const m of members) w.parties.of.set(m.who, party);
+  }
 }
 
 /** What each client was last told. */

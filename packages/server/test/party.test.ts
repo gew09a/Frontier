@@ -110,7 +110,7 @@ describe('parties', () => {
     const a = join('Anna'), b = join('Bert'), c = join('Cid'); a.characterId = 'hero-a'; b.characterId = 'hero-b';
     team(a, b); const { party } = b, was = loaded(a); goAway(a); run(10_000);
     partyCommand(world, b, { k: 'invite', name: 'Cid' }); expect(errors(b)).toEqual(['Only the leader can invite people.']);
-    run(40_000); expect(heard(b)).toContainEqual({ t: 'chat', from: '', text: 'Bert leads the party now.', ch: 'party' });
+    run(115_000); expect(heard(b)).toContainEqual({ t: 'chat', from: '', text: 'Bert leads the party now.', ch: 'party' });
     partyCommand(world, b, { k: 'invite', name: 'Cid' }); partyCommand(world, c, { k: 'accept' }); expect(errors(b)).toEqual([]); expect(c.party).toBe(party);
     const { player: back } = spawnCharacter(world, was); run(50); expect(back.party).toBe(party); expect(party!.leader).toBe('hero-b'); expect(party!.members).toHaveLength(3);
   });
