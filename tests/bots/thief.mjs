@@ -1,0 +1,2 @@
+// Takes so much of one processor in bursts, for whoever shares it. Started with real-time priority nobody gets past it.
+const share = Number(process.argv[2] ?? 0.8), typical = Number(process.argv[3] ?? 40), turn = () => { const b = Math.min(1500, 3 - Math.log(1 - Math.random()) * typical), end = performance.now() + b; while (performance.now() < end); setTimeout(turn, Math.max(1, b * (1 - share) / share)); }; turn();
