@@ -1,4 +1,4 @@
-import { CONTINENT, REGIONS, REGION_IDS, regionAt, waystoneSites, type RegionId } from '@frontier/shared';
+import { CONTINENT, REGIONS, REGION_IDS, planOf, regionAt, waystoneSites, type RegionId } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { die, respawn } from '../src/sim/combat/death.ts';
 import { respawnPoint } from '../src/sim/spawnPoint.ts';
@@ -45,10 +45,13 @@ describe('waking up', () => {
     expect([bad.length, bad.slice(0, 12)]).toEqual([0, []]);
   }, 240_000);
 
-  it('stays in the country one has fallen in, if one is strong enough for it', () => {
+  it('is no further away than the nearest fire of the country one has fallen in, if one is strong enough for it, and in no stronger one', () => {
     for (const steps of borders().values()) for (const s of steps.slice(0, 3)) {
-      const at = respawnPoint(zone, s.x, s.z, 0, [], null, low(s.into)), here = regionAt(at.x, at.z);
-      expect(here, `fallen at ${s.x}, ${s.z} in ${s.into}`).toBe(s.into);
+      const at = respawnPoint(zone, s.x, s.z, 0, [], null, low(s.into)), where = `fallen at ${s.x}, ${s.z} in ${s.into}`;
+      const fire = Math.min(...planOf(s.into)!.wakes.map((w) => Math.hypot(w.x - s.x, w.z - s.z)));
+      expect(low(regionAt(at.x, at.z)!), where).toBeLessThanOrEqual(low(s.into));
+      // Beside it, not on it, and before a stone, not in it.
+      expect(Math.hypot(at.x - s.x, at.z - s.z), where).toBeLessThan(fire + 12);
     }
   }, 240_000);
 
