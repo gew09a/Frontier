@@ -109,7 +109,7 @@ export function region(draft: RegionDraft): RegionContent {
     const goalList = stages(t.goals), pay = goods(t.pay?.goods), hold = goalList.some((g) => g.t === 'hold'), hard = t.hard || hold || t.goals.flat().some(inCrowd);
     return {
       id: realmTaleId(id, name), kind: 'tale', name: t.name, region: id, giver: who(t.giver), ender: who(t.ender ?? t.giver), level: t.level, minLevel: Math.max(t.minLevel ?? Math.max(1, t.level - 1), hold ? t.level : 0), after: (t.after ?? []).map((a) => realmTaleId(id, a)),
-      text: t.text, wait: t.wait, done: t.done, ...(t.calls ? { calls: t.calls } : {}), ...(t.cheers ? { cheers: t.cheers } : {}), ...(t.ends ? { ends: t.ends } : {}), goals: goalList, rewards: { xp: taleXp(t.level, t.weight), coins: taleCoins(t.level, t.weight), ...gearOf(t.pay, t.level, !!t.hard), ...(pay ? { goods: pay } : {}) },
+      text: t.text, wait: t.wait, done: t.done, ...(t.calls ? { calls: t.calls } : {}), ...(t.cheers ? { cheers: t.cheers } : {}), ...(t.ends ? { ends: t.ends } : {}), goals: goalList, rewards: { xp: taleXp(t.level, t.weight), coins: taleCoins(t.level, t.weight), ...gearOf(t.pay, t.level, !!t.hard), ...(t.pay?.named ? { named: t.pay.named } : {}), ...(pay ? { goods: pay } : {}) },
       ...(hard ? { hard: true } : {}), ...(t.group ? { group: t.group } : {}), ...(t.page ? { page: t.page } : {}), ...(t.classId ? { classId: t.classId } : {}), ...(repeat ? { repeat } : {}),
     };
   };

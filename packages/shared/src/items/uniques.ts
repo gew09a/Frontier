@@ -7,12 +7,13 @@ import { ABBEY_SUITS, ABBEY_UNIQUES } from './uniques/abbey.ts';
 import { FAR_SUITS, FAR_UNIQUES } from './uniques/far.ts';
 import { MILL_SUITS, MILL_UNIQUES } from './uniques/sunken_mill.ts';
 import type { SetDef, UniqueDef } from './uniques/make.ts';
+import { DOWN_UNIQUES } from './uniques/down.ts';
 import { VALE_SUITS, VALE_UNIQUES } from './uniques/vale.ts';
 
 /** Things made by hand. To add some: a file in uniques/, and a line here. An id is saved with the item, so it is for good. */
 export type { SetBonus, SetDef, UniqueDef } from './uniques/make.ts';
 const suits = [...VALE_SUITS, ...ABBEY_SUITS, ...FAR_SUITS, ...MILL_SUITS];
-export const UNIQUES: Readonly<Record<string, UniqueDef>> = Object.fromEntries([...suits.flatMap((s) => s.items), ...VALE_UNIQUES, ...ABBEY_UNIQUES, ...FAR_UNIQUES, ...MILL_UNIQUES].map((u) => [u.id, u]));
+export const UNIQUES: Readonly<Record<string, UniqueDef>> = Object.fromEntries([...suits.flatMap((s) => s.items), ...VALE_UNIQUES, ...DOWN_UNIQUES, ...ABBEY_UNIQUES, ...FAR_UNIQUES, ...MILL_UNIQUES].map((u) => [u.id, u]));
 export const UNIQUE_IDS: readonly string[] = Object.keys(UNIQUES);
 export const SETS: Readonly<Record<string, SetDef>> = Object.fromEntries(suits.map((s) => [s.set.id, s.set]));
 
