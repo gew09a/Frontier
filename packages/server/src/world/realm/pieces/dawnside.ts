@@ -121,7 +121,7 @@ const CHIN: Piece = meeting({
   stands: 'He has put his chisel down',
   stays: [['I was up the ladder, and it was snowing. And he walks up, and looks at it, and he looks at me.', 4600], ['"It\'s very like," he says. And he went and knocked at the gate.', 3800], ['I heard him knock. I thought, I\'ll just finish the chin.', 3600], ['You have this. I do gravy boats now.', 2800]],
   end: { good: 'He says that he might do one more. A small one, of somebody knocking.', bad: 'He has told the next milestone that it is nearly right.' }, share: 0.3, coins: 28,
-}, () => across(town('dawnhold'), place('terraces'), 260));
+}, () => across(place('terraces'), place('slow_meadows'), 90));
 
 /** Where there is one, there is something. */
 const QUEUE: Piece = meeting({
