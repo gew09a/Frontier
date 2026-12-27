@@ -1,4 +1,4 @@
-import { NODES, NODE_IDS, VALE_RESPAWNS, nodePoints, planOf, regionAt, trueX } from '@frontier/shared';
+import { NODES, NODE_IDS, REGIONS, REGION_IDS, VALE_RESPAWNS, nodePoints, planOf, regionAt, siteById, trueX, type RegionId } from '@frontier/shared';
 import { beforeStone, nearestKnown } from '../world/aldermark/ways.ts';
 import { wakeUpAt } from '../world/settlements/counter.ts';
 import { sureGround } from './footing.ts';
@@ -25,6 +25,12 @@ export function respawnPoint(zone: Zone, x: number, z: number, n: number, ways: 
   return sure ? { ...at, ...sure } : spawnPoint(zone, n);
 }
 
+/** So many levels above somebody, and a country is over his head: the vale has the same measure (isOverHead). */
+const OVER = 2;
+const easiest = Math.min(...REGION_IDS.map((r) => REGIONS[r].levels[0]));
+/** Whether somebody of this level gets away from there again. The easiest country is for everybody: it is the one they all come from. */
+const isFor = (r: RegionId | null, level: number): boolean => r === null || REGIONS[r].levels[0] < Math.max(level + OVER, easiest + 1);
+
 /** The nearest waystone that is neither in enemy hands nor in ruins. `ways`: those of the continent this character knows. `level`: nobody wakes up among what they cannot fight. */
 function wakingPlace(zone: Zone, at0: number, z: number, n: number, ways: readonly string[], home: string | null, level: number): { x: number; z: number; yaw: number } {
   // Whoever dies in a cave wakes up where he would have over it.
@@ -35,11 +41,13 @@ function wakingPlace(zone: Zone, at0: number, z: number, n: number, ways: readon
     const near = VALE_RESPAWNS.filter((r) => r.from <= level).reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
     return fanOut(zone, near.x, near.z, near.yaw, n);
   }
-  const stone = zone.life ? nearestKnown(ways, x, z) : undefined;
-  // A fire somebody keeps burning may be closer than the last stone one has touched.
-  const region = zone.realm ? regionAt(x, z) : null, fires = region ? planOf(region)?.wakes ?? [] : [], fire = fires.reduce<(typeof fires)[number] | null>((a, b) => (!a || Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a), null);
+  const mayStay = (at: { x: number; z: number }): boolean => !zone.realm || isFor(regionAt(at.x, at.z), level);
+  const stone = zone.life ? nearestKnown(zone.realm ? ways.filter((id) => isFor(siteById(id)?.region ?? null, level)) : ways, x, z) : undefined;
+  // A fire somebody keeps burning may be closer than the last stone one has touched. Whoever has strayed over a border into a country over his head wakes up at one of a country that is not.
+  const region = zone.realm ? regionAt(x, z) : null, lands = !zone.realm ? [] : region && isFor(region, level) ? [region] : REGION_IDS.filter((r) => isFor(r, level));
+  const fire = lands.flatMap((r) => planOf(r)?.wakes ?? []).filter(mayStay).reduce<{ x: number; z: number; yaw: number } | null>((a, b) => (!a || Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a), null);
   // A bed of one's own, or a settlement nearer than either.
-  const away = Math.min(stone ? Math.hypot(stone.x - x, stone.z - z) : Infinity, fire ? Math.hypot(fire.x - x, fire.z - z) : Infinity), bed = zone.towns ? wakeUpAt(zone.towns, home, x, z, away) : null;
+  const away = Math.min(stone ? Math.hypot(stone.x - x, stone.z - z) : Infinity, fire ? Math.hypot(fire.x - x, fire.z - z) : Infinity), bed = zone.towns ? wakeUpAt(zone.towns, home, x, z, away, mayStay) : null;
   if (bed) return fanOut(zone, bed.x, bed.z, bed.yaw, n);
   if (fire && (!stone || Math.hypot(fire.x - x, fire.z - z) < Math.hypot(stone.x - x, stone.z - z))) return fanOut(zone, fire.x, fire.z, fire.yaw, n);
   if (stone) { const at = beforeStone(stone); return fanOut(zone, at.x, at.z, at.yaw, n); }

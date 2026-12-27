@@ -144,10 +144,11 @@ export function createTracking(ui: Ui): Tracking {
     if (mine?.ready && followed?.id === mine.id && !followed.ready && farTo(mine) > HOME_M) { const other = tasks.find((x) => x.id === near()); if (other && farTo(other) < farTo(mine) / 2) id = other.id; }
     if (!mine) id = near();
     followed = tasks.find((x) => x.id === id) ?? null;
-    const ids = [...all.map((x) => x.id), ...tasks.filter((x) => x.kind === 'tale' && x.asks).map((x) => x.id)];
+    // Whoever is next stands in no log, so nobody can have taken him down: after an update he is there again, whatever was pinned before.
+    const asks = new Set<string>(tasks.filter((x) => x.kind === 'tale' && x.asks).map((x) => x.id)), ids = [...all.map((x) => x.id), ...asks];
     if (who !== pinsOf) { pinsOf = who; saved = loadPins(store, who); pinned = []; known = new Set(); since = performance.now(); }
     // The log comes in pieces after joining, and none of that is new: it goes back to where it was.
-    if (performance.now() - since < BASELINE_MS) pinned = settlePins(pinned, ids, ids.filter((x) => !known.has(x) && (saved ? saved.includes(x) : pinned.length < MOST_TRACKED)), id).slice(0, MOST_TRACKED);
+    if (performance.now() - since < BASELINE_MS) pinned = settlePins(pinned, ids, ids.filter((x) => !known.has(x) && (asks.has(x) || (saved ? saved.includes(x) : pinned.length < MOST_TRACKED))), id).slice(0, MOST_TRACKED);
     else {
       const next = settlePins(pinned, ids, ids.filter((x) => !known.has(x)), id);
       if (next.join() !== pinned.join()) { pinned = next; savePins(store, who, pinned); }
