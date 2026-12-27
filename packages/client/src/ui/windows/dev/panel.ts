@@ -5,6 +5,9 @@ import { button } from './kit.ts';
 import { myselfPage } from './myself.ts';
 import { peoplePage } from './people.ts';
 import { placesPage } from './places.ts';
+import { questsPage } from './quests.ts';
+import { serverPage } from './server.ts';
+import { worldPage } from './world.ts';
 
 export interface DeskPanel { draw(): void }
 interface Page { draw(): void }
@@ -30,6 +33,9 @@ export function createDeskPanel(ui: Ui, win: Win, gear: (into: HTMLElement) => (
   add('myself', 'Myself', (into) => myselfPage(ui, into));
   add('gear', 'Level and gear', (into) => ({ draw: gear(into) }));
   add('places', 'Places', (into) => placesPage(ui, into));
+  add('quests', 'Quests', (into) => questsPage(ui, into));
+  add('world', 'World', (into) => worldPage(ui, into));
+  add('server', 'Server', (into) => serverPage(ui, into));
   const draw = (): void => {
     for (const p of pages) { p.el.hidden = p.id !== open; p.tab.classList.toggle('is-chosen', p.id === open); if (p.id === open) p.page.draw(); }
   };

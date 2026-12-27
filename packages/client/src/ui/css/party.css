@@ -80,6 +80,8 @@
 .mate--other { --mate: #d9a13a; z-index: 2; } .mini__mate.is-other { --mate: #d9a13a; }
 .map__go { position: absolute; right: 10px; bottom: 8px; z-index: 3; pointer-events: none; font: 700 12px/1.3 var(--sans); color: #fff6da; -webkit-text-stroke: 3.500px var(--ink); paint-order: stroke fill; }
 .map__go[hidden] { display: none; }
+/* There the three buttons stand in that corner. */
+.land__view .map__go { right: 58px; }
 
 /* ── Something written down ───────────────────────────────────────────────── */
 .win--page { left: 50%; top: 44%; translate: -50% -50%; width: 440px; }
