@@ -33,7 +33,8 @@ export function createDebugOverlay(root: HTMLElement, debug: GameDebug): DebugOv
   const refresh = () => {
     const n = debug.net, p = debug.player, t = debug.target, c = debug.cpu, q = debug.quests;
     el.textContent = [
-      `${debug.fps.toFixed(0)} fps  ${debug.frameMs.toFixed(1)} ms  ×${debug.pixelRatio.toFixed(2)}`,
+      `${debug.fps.toFixed(0)} fps  ${debug.frameMs.toFixed(1)} ms  ×${debug.pixelRatio.toFixed(2)}  ${debug.size.join('×')}`,
+      `graphics card ${debug.cardMs > 0 ? `${debug.cardMs.toFixed(1)} ms` : 'does not say'}`,
       `${debug.drawCalls} draws  ${(debug.triangles / 1000).toFixed(1)}k tris`,
       `cpu sim ${c.sim.toFixed(1)}  actors ${c.actors.toFixed(1)}  env ${c.env.toFixed(1)}  ui+fx ${c.modules.toFixed(1)}  render ${c.render.toFixed(1)} ms`,
       `ping ${n.ping.toFixed(0)} ms  ±${n.jitter.toFixed(1)}  ${(n.bytesPerSec / 1024).toFixed(1)} kB/s`,

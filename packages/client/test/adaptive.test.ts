@@ -41,6 +41,67 @@ describe('finding a resolution', () => {
     expect([a.scale, a.shadows]).toEqual([MIN_SCALE, false]);
   });
 
+  /** A card whose pictures wait for the next turn of a screen of sixty. `more`: how many times the points a dense screen has. */
+  const waits = (a: ReturnType<typeof createAdaptive>, cost: { fixed: number; pixels: number }, seconds: number, says: boolean, more = 1): number => {
+    let t = 0, shown = 0; a.dense(more);
+    for (let n = 0; t < seconds * 1000; n++) {
+      const card = cost.fixed + cost.pixels * a.scale ** 2 * (a.sharp ? more : 1) * (a.finish ? 1.15 : 1);
+      shown = Math.max(1, Math.ceil(card / 16.67 - 0.02)) * 16.67;
+      if (says && n % 12 === 0) a.gpu(card);
+      a.frame(shown); t += shown;
+    }
+    return 1000 / shown;
+  };
+
+  it.each([[true, 'says how long it takes'], [false, 'does not']])('is not fooled by a screen that shows a picture only at its next turn; the card %s', (says) => {
+    const a = createAdaptive();
+    // 33 ms at the full size, 33 ms at three quarters, 17 at the end.
+    expect(waits(a, { fixed: 9, pixels: 21 }, 60, says)).toBeGreaterThan(50);
+    expect(a.scale).toBeLessThan(0.7);
+  });
+
+  it('does not go up and down for ever where the next larger picture is too much', () => {
+    const a = createAdaptive(); waits(a, { fixed: 4, pixels: 20 }, 120, false);
+    let changes = 0, last = a.scale;
+    for (let i = 0; i < 6; i++) { waits(a, { fixed: 4, pixels: 20 }, 10, false); if (a.scale !== last) changes++; last = a.scale; }
+    expect(changes).toBeLessThan(3);
+  });
+
+  /** A town that is too much for sixty whatever the size, and the country before it, which is not if the picture is small. */
+  const TOWN = { fixed: 12, pixels: 20 }, LAND = { fixed: 6.6, pixels: 11 };
+  it('does not take a heavy town for the end of all hope: the card says that the smaller picture was worth it', () => {
+    const a = createAdaptive(); waits(a, TOWN, 90, true); expect(a.scale).toBe(MIN_SCALE);
+    expect(waits(a, LAND, 60, true)).toBeGreaterThan(50); waits(a, TOWN, 90, true); expect(waits(a, LAND, 60, true)).toBeGreaterThan(50);
+  });
+  it('asks again after some minutes where the card says nothing', () => {
+    const a = createAdaptive(); waits(a, { fixed: 15, pixels: 10 }, 60, false); expect(a.scale).toBe(1);
+    // Now it would help: 21 ms in full, 12 at the smallest.
+    waits(a, { fixed: 8, pixels: 13 }, 60, false); expect(a.scale).toBe(1);
+    expect(waits(a, { fixed: 8, pixels: 13 }, 400, false)).toBeGreaterThan(50);
+  });
+  it('notices when it was wrong to go back to the full size', () => {
+    // 33 ms, and 33 at the smallest in a place that is dearer: nothing gained, one would think. But the full picture takes 50 there.
+    const a = createAdaptive(); waits(a, { fixed: 4, pixels: 24 }, 60, false); expect(a.scale).toBeLessThan(1);
+    expect(waits(a, { fixed: 14, pixels: 32 }, 60, false)).toBeGreaterThan(25); expect(a.scale).toBe(MIN_SCALE);
+  });
+
+  it('gives a dense screen all of its points if the card has room for them, and takes them back first', () => {
+    const strong = createAdaptive(); waits(strong, { fixed: 2, pixels: 3 }, 30, true, 2.56);
+    expect(strong.sharp).toBe(true);
+    const weak = createAdaptive(); waits(weak, { fixed: 3, pixels: 8 }, 60, true, 2.56);
+    expect([weak.sharp, weak.scale]).toEqual([false, 1]);
+    waits(strong, { fixed: 3, pixels: 8 }, 10, true, 2.56);
+    expect([strong.sharp, strong.scale, strong.finish]).toEqual([false, 1, true]);
+  });
+
+  it('leaves the size alone when the player has said it, and gives up the rest', () => {
+    const a = createAdaptive(); a.hold(true);
+    play(a, { fixed: 5, pixels: 40, shadows: 2, finish: 14 }, 60);
+    expect([a.scale, a.finish]).toEqual([1, false]);
+    a.hold(false); play(a, { fixed: 5, pixels: 40, shadows: 2 }, 60);
+    expect(a.scale).toBeLessThan(1);
+  });
+
   it('gives the full picture back where pixels are not the problem', () => {
     const a = createAdaptive();
     play(a, { fixed: 32, pixels: 0.5, shadows: 1 }, 40);

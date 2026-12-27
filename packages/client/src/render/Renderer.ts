@@ -10,9 +10,11 @@ import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { createPrimer, type Primer } from './priming.ts';
 import { breathe } from '../steps.ts';
 import { nearestFirst, paintFrom } from './order.ts';
+import { pictureSize } from './size.ts';
+import { createSmooth, type Smooth } from './smooth.ts';
+import { drawTogether } from './together.ts';
 import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms, viewFocus } from './materials/index.ts';
 
-const MAX_DPR = 2;
 /** The field of shadows is a square seen from the sun: on the ground it reaches this much further than half its side. */
 const SHADE_ROOM = 1.45;
 /** How far one sees where the scenery does not say otherwise. */
@@ -39,6 +41,8 @@ export interface GraphicsBackend {
   setExposure(v: number): void;
   /** Gathered shade, bleeding light, grading. */
   setFinish(on: boolean): void;
+  /** Smooth edges while the finish is off, where the canvas has none of its own. */
+  setSmooth(on: boolean): void;
   /** What stands in front of nothing, as seen by this camera: one byte per pixel, bottom row first, 0 where the sky shows. */
   shapes(scene: THREE.Scene, camera: THREE.Camera, width: number, height: number): Uint8Array;
   readonly stats: RenderStats;
@@ -62,8 +66,10 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
   gl.setOpaqueSort(nearestFirst as (a: unknown, b: unknown) => number);
   const stats: RenderStats = { drawCalls: 0, triangles: 0 };
   // Made when first wanted. Null after a failure: the game goes on without.
-  let finish: Finish | null | undefined, finished = false, primer: Primer | null = null;
+  let finish: Finish | null | undefined, finished = false, primer: Primer | null = null, smooth: Smooth | null | undefined, smoothed = false;
   const px = new THREE.Vector2();
+  const teach = (): void => drawTogether(gl.extensions.has('WEBGL_multi_draw') ? gl.extensions.get('WEBGL_multi_draw') as Parameters<typeof drawTogether>[0] : null, (corners) => { gl.info.render.triangles += corners / 3; });
+  teach(); canvas.addEventListener('webglcontextrestored', teach);
   gl.info.autoReset = false;
   const context = gl.getContext() as WebGL2RenderingContext, about = context.getExtension('WEBGL_debug_renderer_info');
   const card = String(context.getParameter(about ? about.UNMASKED_RENDERER_WEBGL : context.RENDERER)), clock = createGpuClock(context);
@@ -74,9 +80,12 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
       if (finished && finish === undefined) {
         try { finish = createFinish(gl); gl.getDrawingBufferSize(px); finish.setSize(px.x, px.y); } catch (err) { finish = null; console.warn('drawing without the finish', err); }
       }
+      if (!(finished && finish) && smoothed && smooth === undefined) {
+        try { smooth = createSmooth(gl); gl.getDrawingBufferSize(px); smooth.setSize(px.x, px.y); } catch (err) { smooth = null; console.warn('drawing without smooth edges', err); }
+      }
       clock?.begin();
       paintFrom(camera.position);
-      if (finished && finish) finish.render(scene, camera); else gl.render(scene, camera);
+      if (finished && finish) finish.render(scene, camera); else if (smoothed && smooth) smooth.render(scene, camera); else gl.render(scene, camera);
       clock?.end();
       stats.drawCalls = gl.info.render.calls;
       stats.triangles = gl.info.render.triangles;
@@ -91,12 +100,13 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
       gl.setPixelRatio(ratio);
       gl.setSize(w, h, false);
       gl.getDrawingBufferSize(px);
-      finish?.setSize(px.x, px.y);
+      finish?.setSize(px.x, px.y); smooth?.setSize(px.x, px.y);
     },
     software: about !== null && PAINTERS.test(card),
     setShadows(on) { gl.shadowMap.enabled = on; },
     setExposure(v) { gl.toneMappingExposure = v; },
     setFinish(on) { finished = on; },
+    setSmooth(on) { smoothed = on; },
     shapes(scene, camera, w, h) {
       const target = new THREE.WebGLRenderTarget(w, h), flat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, side: THREE.DoubleSide });
       const { background, overrideMaterial } = scene, shadows = gl.shadowMap.enabled, clear = gl.getClearColor(new THREE.Color()), clearAlpha = gl.getClearAlpha(), rgba = new Uint8Array(w * h * 4), out = new Uint8Array(w * h);
@@ -114,7 +124,7 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
       return out;
     },
     stats,
-    dispose() { finish?.dispose(); primer?.dispose(); gl.dispose(); },
+    dispose() { canvas.removeEventListener('webglcontextrestored', teach); finish?.dispose(); smooth?.dispose(); primer?.dispose(); gl.dispose(); },
   };
 }
 
@@ -149,6 +159,8 @@ export interface Renderer {
   readonly card: string;
   /** What the machine has been found to bear, and what was asked for. */
   readonly bears: { /** What the player has asked for, or `auto`. */ quality: RenderQuality | Graphics; blades: number; shadows: boolean; finish: boolean; detail: 0 | 1 | 2 | 3; wantsShadows: boolean };
+  /** How long the card works on a picture, in ms; 0 where the browser does not say. */
+  readonly cardMs: number;
   /** Hear how long the graphics card takes for a picture now and then. */
   onGpuTime(fn: ((ms: number) => void) | null): void;
   /** The environment has already moved its sun, sky and shadow frustum for this frame. */
@@ -158,7 +170,8 @@ export interface Renderer {
 
 export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions): Renderer {
   let quality = opts.quality;
-  const backend = createWebGLBackend(canvas, quality !== 'low' && rules().smooth);
+  // Where the finish may be wanted the canvas needs no smooth edges of its own: see smooth.ts.
+  const smoothCanvas = quality !== 'low' && rules().smooth && !(rules().finish && opts.settings.effects), backend = createWebGLBackend(canvas, smoothCanvas);
   if (backend.software) bePainted();
   // To the graphics card at once, not in the middle of the first step into the world.
   void loadSurfaces().then((ok) => { if (ok && !lost) backend.upload([surfaceUniforms.uSurfTint.value, ...(PLAIN ? [] : [surfaceUniforms.uSurfBump.value]), surfaceUniforms.uCards.value]); });
@@ -177,30 +190,36 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   // What this card bore the last time it begins with this time: nobody wants to see the woods grow denser every evening.
   // And a weak one begins where it ended up: getting there anew takes it a minute at a few pictures a second, and every shader is built twice.
   // A new version may be quicker, so there it is found out again.
-  const memory = `frontier.fit:${backend.card}`, recall = (): { rich?: boolean; settled?: unknown; of?: string } => { try { return (JSON.parse(localStorage.getItem(memory) ?? '{}') ?? {}) as { rich?: boolean }; } catch { return {}; } };
+  const memory = `frontier.fit:${backend.card}`, recall = (): { rich?: boolean; sharp?: boolean; settled?: unknown; of?: string } => { try { return (JSON.parse(localStorage.getItem(memory) ?? '{}') ?? {}) as { rich?: boolean }; } catch { return {}; } };
   const kept = recall();
-  let settled = kept.of === GAME_VERSION ? readSettled(kept.settled) : null, rich = kept.rich === true;
-  const fit = createAdaptive(backend.software, { rich, settled });
+  let settled = kept.of === GAME_VERSION ? readSettled(kept.settled) : null, rich = kept.rich === true, sharp = kept.sharp === true;
+  const fit = createAdaptive(backend.software, { rich, sharp, settled });
   const same = (a: Settled | null, b: Settled): boolean => a !== null && a.scale === b.scale && a.blades === b.blades && a.shadows === b.shadows && a.finish === b.finish && a.slow === b.slow;
   const remember = (): void => {
+    // What somebody has asked for says nothing about what the machine bears.
+    if (opts.settings.resolution) return;
     const now = fit.settled;
-    if (fit.rich === rich && (now === null || same(settled, now))) return;
-    rich = fit.rich; settled = now ?? settled; try { localStorage.setItem(memory, JSON.stringify({ rich, settled, of: GAME_VERSION })); } catch { /* then not */ }
+    if (fit.rich === rich && fit.sharp === sharp && (now === null || same(settled, now))) return;
+    rich = fit.rich; sharp = fit.sharp; settled = now ?? settled; try { localStorage.setItem(memory, JSON.stringify({ rich, sharp, settled, of: GAME_VERSION })); } catch { /* then not */ }
   };
   /** That a machine has settled is nothing that happens in one picture: so often somebody looks. */
   const LOOK_MS = 5000;
   let looked = 0;
   /** A country that has just been entered loads for so long, and what is built anew is built for so long. */
   const ARRIVING_MS = 14_000, BUILDING_MS = 4000;
-  let told: ((ms: number) => void) | null = null;
-  if (backend.clock) backend.clock.onTime = (ms) => { fit.gpu(ms); told?.(ms); };
+  let told: ((ms: number) => void) | null = null, cardMs = 0;
+  if (backend.clock) backend.clock.onTime = (ms) => { cardMs = cardMs === 0 ? ms : cardMs + (ms - cardMs) * 0.25; fit.gpu(ms); told?.(ms); };
 
+  /** The player's word on it, when the picture was last measured. */
+  let asks = 0;
   const applySize = () => {
     width = Math.max(1, window.innerWidth);
     height = Math.max(1, window.innerHeight);
-    ratio = quality === 'low' ? 0.5 : Math.max(0.5, Math.min(MAX_DPR, window.devicePixelRatio || 1) * fit.scale);
-    // How coarse the picture may be at most is for the player to say; the page over it stays as sharp as it is.
-    ratio = Math.min(ratio, PLAIN ? rules().sharp : Math.max(0.5, rules().sharp * fit.scale));
+    const resolution = asks = opts.settings.resolution ?? 0;
+    fit.hold(resolution > 0);
+    const size = pictureSize({ width, height, dense: window.devicePixelRatio || 1 }, { resolution, sharp: rules().sharp, scale: PLAIN ? 1 : fit.scale, whole: quality === 'high' || fit.sharp });
+    fit.dense(size.more);
+    ratio = quality === 'low' ? 0.5 : size.ratio;
     backend.setSize(width, height, ratio);
     camera.aspect = width / height;
     // Keep the horizontal view on narrow windows: seeing flankers matters more than seeing sky.
@@ -233,6 +252,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     backend.setShadows(shadows);
     e.sun.castShadow = shadows;
     backend.setFinish(finished());
+    backend.setSmooth(!smoothCanvas && quality !== 'low' && rules().smooth);
     // Asked for by name it is all there; found out by itself, as much as the machine bears, and never more than two thirds without the finish.
     wantBlades(blades());
     expected.level = detail(); e.setDetail?.(expected.level);
@@ -241,6 +261,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   const self: Renderer = {
     scene, camera, onLost: null, software: backend.software, card: backend.card,
     get bears() { return { quality: graphicsNow() === 'auto' ? quality : graphicsNow(), blades: blades(), shadows: shadowed(), finish: finished(), detail: detail(), wantsShadows: opts.settings.shadows }; },
+    get cardMs() { return cardMs; },
     onGpuTime(fn) { told = fn; },
     get lost() { return lost; },
     stats: backend.stats,
@@ -288,7 +309,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
       // The last picture stays up meanwhile, and the game goes on behind it.
       if (building) return;
       if (quality === 'auto') { const changed = fit.frame(frameMs); if (changed) applySize(); if (changed || (looked += frameMs) > LOOK_MS) { looked = 0; remember(); } }
-      if (asked !== rules()) { asked = rules(); applySize(); }
+      if (asked !== rules() || asks !== (opts.settings.resolution ?? 0)) { asked = rules(); applySize(); }
       if (env) {
         if (builtFor !== null && builtFor !== shadowed()) {
           // With or without shadows is another shader for everything there is: all of them at once, and not one by one in the middle of drawing.

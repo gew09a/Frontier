@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { QuickBatch } from '../src/render/env/quickBatch.ts';
 import { COMES_S, giveWay, goAway, sight, TURN_S } from '../src/render/env/sight.ts';
 import { NUMBER } from '../src/render/materials/share.ts';
+import { drawTogether, together } from '../src/render/together.ts';
 import { viewFocus } from '../src/render/materials/toon.ts';
 
 /** What the renderer would send: which piece of the geometry, how much of it, and whose matrix. */
@@ -137,6 +138,53 @@ describe('a batch that knows where its things are', () => {
     const [, b] = pair(2); for (const [i, x] of [-17, 24].entries()) { b.addInstance(1); b.setMatrixAt(i, new THREE.Matrix4().makeScale(20, 20, 20).setPosition(x, 0, 0)); } b.rougher.set(1, 0);
     sun.position.set(0, 60, 1); sun.lookAt(0, 0, 0); sun.updateMatrixWorld(true); Object.assign(viewFocus, { on: true, x: 0, z: 0 }); frame(b); /* Nothing has stirred since. */ const { shadow } = frame(b); Object.assign(viewFocus, { on: false });
     const count = (id: number): number | undefined => shadow!.find((q) => q[2] === id)?.[1]; expect(count(0)).toBe(SHAPES[1]!.index!.count); expect(count(1)).toBe(SHAPES[0]!.index!.count);
+  });
+
+  describe('drawing equal things together', () => {
+    type Call = [starts: Int32Array, counts: Int32Array, many: Int32Array | null, n: number];
+    /** The browser's side: what it is asked to draw, thing by thing, found the way the shader finds it. */
+    const teach = (): { calls: Call[]; corners: number; ask(m: THREE.BatchedMesh): number[][] } => {
+      const out = { calls: [] as Call[], corners: 0, ask(m: THREE.BatchedMesh): number[][] {
+        const s = m as unknown as Seen, { data, width, height } = s._indirectTexture.image as unknown as { data: Uint32Array; width: number; height: number }; out.calls.length = 0;
+        multi.multiDrawElementsWEBGL(4, s._multiDrawCounts, 0, 5125, s._multiDrawStarts, 0, s._multiDrawCount);
+        const [starts, counts, many, n] = out.calls[0]!, things: number[][] = [];
+        for (let call = 0; call < n; call++) for (let i = 0; i < (many ? many[call]! : 1); i++) things.push([starts[call]!, counts[call]!, data[data[(width * height) / 2 + call]! + i]!]);
+        return things;
+      } };
+      const multi = {
+        multiDrawElementsWEBGL: (_m: number, counts: Int32Array, _a: number, _t: number, starts: Int32Array, _b: number, n: number) => { out.calls.push([starts, counts, null, n]); },
+        multiDrawElementsInstancedWEBGL: (_m: number, counts: Int32Array, _a: number, _t: number, starts: Int32Array, _b: number, many: Int32Array, _c: number, n: number) => { out.calls.push([starts, counts, many, n]); },
+      };
+      drawTogether(multi, (n) => { out.corners += n; }); return out;
+    };
+    afterEach(() => { together.on = false; });
+    const show = (m: THREE.BatchedMesh): void => { m.intersectsFrustum(see(eye, planes.eye)); (m as unknown as Hooks).onBeforeRender(card, null, eye, m.geometry, m.material, null); };
+
+    it('draws every thing once with its own shape, in far fewer calls, and tells how many corners that were', () => {
+      const [a, b] = pair(300), browser = teach(); for (let i = 0; i < 300; i++) { const m = place(); for (const q of [a, b]) q.setMatrixAt(q.addInstance(i % 3), m); }
+      let most = 0;
+      for (let round = 0; round < 40; round++) {
+        turn(eye); const want = plain(a).picture; show(b); browser.corners = 0; const got = browser.ask(b);
+        expect(byWhom(got)).toEqual(byWhom(want)); most = Math.max(most, want.length);
+        // Three shapes, three stretches.
+        expect(browser.calls[0]![3]).toBeLessThanOrEqual(9);
+        const drawn = want.reduce((n, q) => n + q[1]!, 0), known = Array.from({ length: browser.calls[0]![3] }, (_, i) => browser.calls[0]![1][i]!).reduce((n, c) => n + c, 0); expect(known + browser.corners).toBe(drawn);
+      }
+      expect(most).toBeGreaterThan(60);
+    });
+    it('still paints what is near before what is far', () => {
+      const [, b] = pair(300), browser = teach(), at: THREE.Vector3[] = []; for (let i = 0; i < 300; i++) { const m = place(); b.setMatrixAt(b.addInstance(i % 3), m); at.push(new THREE.Vector3().setFromMatrixPosition(m)); }
+      for (let round = 0; round < 20; round++) {
+        turn(eye); show(b); const far = browser.ask(b).map((q) => -at[q[2]!]!.clone().applyMatrix4(eye.matrixWorldInverse).z);
+        // Whoever stands beyond the second stretch never comes before anybody in the first: a thing is up to six metres deep.
+        const first = far.findIndex((d) => d > 45 + 14), last = far.findLastIndex((d) => d < 14 - 2); if (first >= 0 && last >= 0) expect(last).toBeLessThan(first);
+      }
+    });
+    it('goes on thing by thing in a browser that cannot do it, and lets lists alone that are not a batch\'s', () => {
+      const old = vi.fn(); drawTogether({ multiDrawElementsWEBGL: old }, () => {}); expect(together.on).toBe(false); drawTogether(null, () => {}); expect(together.on).toBe(false);
+      const [, b] = pair(30); for (let i = 0; i < 30; i++) b.setMatrixAt(b.addInstance(0), new THREE.Matrix4().makeTranslation(i - 15, 0, 0)); eye.position.set(0, 4, 40); eye.lookAt(0, 0, 0); eye.updateMatrixWorld(true); show(b); expect(list(b).length).toBeGreaterThan(20);
+      const plainly = vi.fn(), multi = { multiDrawElementsWEBGL: plainly, multiDrawElementsInstancedWEBGL: vi.fn() }; drawTogether(multi, () => {}); multi.multiDrawElementsWEBGL(4, new Int32Array(1), 0, 5125, new Int32Array(1), 0, 1); expect(plainly).toHaveBeenCalledOnce();
+    });
   });
 
   describe('with a plain shape for further off', () => {

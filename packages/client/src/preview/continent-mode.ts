@@ -15,6 +15,7 @@ import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
 import type { FinesseLevel } from '../render/env/continent/detail.ts';
 import { aroundUniforms } from '../render/materials/contact.ts';
 import { holdWeather } from '../render/env/showers.ts';
+import { cornersOf } from '../render/together.ts';
 import { simulate, spawnUnit } from './simulate.ts';
 
 /**
@@ -98,7 +99,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     for (const group of env.object.children.flatMap((o) => (o.name === 'above' ? (o.visible ? o.children : []) : [o]))) group.traverseVisible((o) => {
       if (!(o instanceof THREE.Mesh)) return;
       const g = o.geometry as THREE.BufferGeometry, n = (g.index ? g.index.count : g.getAttribute('position')?.count ?? 0) / 3;
-      const many = o instanceof THREE.BatchedMesh ? ((o as unknown as { _multiDrawCounts: Int32Array; _multiDrawCount: number })._multiDrawCounts.subarray(0, (o as unknown as { _multiDrawCount: number })._multiDrawCount).reduce((a, b) => a + b, 0) / 3) : n * (o instanceof THREE.InstancedMesh ? o.count : g instanceof THREE.InstancedBufferGeometry && Number.isFinite(g.instanceCount) ? g.instanceCount : 1);
+      const lists = o as unknown as { _multiDrawStarts: Int32Array; _multiDrawCounts: Int32Array; _multiDrawCount: number }, many = o instanceof THREE.BatchedMesh ? cornersOf(lists._multiDrawStarts, lists._multiDrawCounts, lists._multiDrawCount) / 3 : n * (o instanceof THREE.InstancedMesh ? o.count : g instanceof THREE.InstancedBufferGeometry && Number.isFinite(g.instanceCount) ? g.instanceCount : 1);
       by[group.name || 'rest'] = (by[group.name || 'rest'] ?? 0) + many / 1000;
     });
     return Object.fromEntries(Object.entries(by).filter(([, v]) => v >= 1).map(([k, v]) => [k, Math.round(v)]));

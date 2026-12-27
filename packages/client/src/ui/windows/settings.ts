@@ -1,5 +1,6 @@
 import { LOOKS, lookNow, switchGraphics, switchLook, switchWorld, worldNow, WORLDS } from '../../game/looks.ts';
 import { atOnce, CHOICES, graphicsNow } from '../../render/graphics.ts';
+import { RESOLUTION_MIN, sizeName } from '../../render/size.ts';
 import { saveSettings } from '../../game/settings.ts';
 import type { Bindings } from '../../input/bindings.ts';
 import { div, h } from '../dom.ts';
@@ -60,6 +61,10 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; bindings: Bin
   h('button', 'btn', sure, { type: 'button', text: 'Switch' }).addEventListener('click', take);
   h('button', 'btn btn--plain', sure, { type: 'button', text: 'Not now' }).addEventListener('click', rest);
   rest();
+  // All the way to the left it is found out. Only the world gets coarser; what is written on it stays as sharp as the screen.
+  const FIND_OUT = RESOLUTION_MIN - 0.05, screen = () => ({ width: window.innerWidth, height: window.innerHeight, dense: window.devicePixelRatio || 1 });
+  slider(view, 'Resolution', FIND_OUT, 1, 0.05, () => s.resolution || FIND_OUT, (v) => { s.resolution = v < RESOLUTION_MIN - 0.01 ? 0 : v; }, (v) => sizeName(v < RESOLUTION_MIN - 0.01 ? 0 : v, screen()));
+  div('set__note', view, 'Of the world only; names and buttons stay sharp. Auto finds what this machine can keep up with');
   check(view, 'Camera shake', '', () => s.shake, (v) => { s.shake = v; });
   check(view, 'Reduce flashing', 'Softer hits, steady warnings', () => s.reduceFlashing, (v) => { s.reduceFlashing = v; });
   check(view, 'Shadows', 'Turn off for more speed. Low and Potato have none', () => s.shadows, (v) => { s.shadows = v; });

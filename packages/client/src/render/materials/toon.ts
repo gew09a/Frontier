@@ -264,7 +264,7 @@ const SLOPE = /* glsl */`#include <batching_vertex>
 vec2 rise = vec2( batchingMatrix[0].w, batchingMatrix[2].w );
 batchingMatrix[0].w = batchingMatrix[2].w = 0.0;
 #ifdef SHARED
-vShare = batchShare( gl_DrawID );
+vShare = batchShare( batchAt );
 #endif
 rise = vec2( dot( rise, batchingMatrix[0].xz ), dot( rise, batchingMatrix[2].xz ) ) / max( abs( batchingMatrix[1].y ), 0.001 ) * min( aFx.z, 1.0 );
 #else
