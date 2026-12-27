@@ -37,3 +37,5 @@ export const wonderLights = (id: string, look: number): readonly Lit[] => (isWon
 export const SMALL_WONDERS: readonly string[] = WONDER_NAMES.filter((k) => rowOf(k).small);
 /** So far off somebody with a card sees all of it, metres: the taller the further, for one looks at it from further away. */
 export const wholeTo = (kind: string): number | undefined => (isWonder(kind) && !rowOf(kind).small ? Math.max(70, Math.min(170, 30 + ((f) => (f.k === 'none' ? 8 : f.h))(rowOf(kind).foot) * 3)) : undefined);
+/** And so far off one still sees that something stands there: 45 times its height, for further away it is a few pixels, and each country in sight is a draw call of its own. What a country is known by is tall enough for the whole of it. */
+export const seenTo = (kind: string, s = 1): number | undefined => (isWonder(kind) && !rowOf(kind).small ? Math.max(420, Math.min(1650, ((f) => (f.k === 'none' ? 10 : f.h))(rowOf(kind).foot) * s * 45)) : undefined);

@@ -9,7 +9,7 @@ import { styleOf } from '../kit/city/culture.ts';
 import type { HomesView } from './homes.ts';
 import { lieOfThing, type Lie } from '../lie.ts';
 import { hasTurned, waitsFor } from '../sight.ts';
-import { SMALL_WONDERS, isWonder, wholeTo } from '../kit/wonders/index.ts';
+import { SMALL_WONDERS, isWonder, seenTo, wholeTo } from '../kit/wonders/index.ts';
 import { shines } from './lamps.ts';
 import type { Models, Thing } from './models.ts';
 
@@ -121,7 +121,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
   const put = (b: Built): Thing => {
     const kind = (b.look ?? b.kind) as KitId, { h } = sizeOfBuilt(b);
     structureScale(b, scale);
-    const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [28, TINY_M] : SMALL.has(b.kind) ? [40, SMALL_M] : [IN_ROWS.get(b.kind) ?? wholeTo(b.kind) ?? (HEAVY.has(b.kind) ? 44 : 70), h > 8 ? BIG_M : PLAIN_M];
+    const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [28, TINY_M] : SMALL.has(b.kind) ? [40, SMALL_M] : [IN_ROWS.get(b.kind) ?? wholeTo(b.kind) ?? (HEAVY.has(b.kind) ? 44 : 70), seenTo(b.kind, b.s) ?? (h > 8 ? BIG_M : PLAIN_M)];
     const own = homes?.put(b, lod, hide);
     if (own) { stand(own); return own; }
     const seat = seatOfBuilt(b, height), t = models.add(kind, b.seed % KIT[kind].variants, b.x, seat.y, b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide, 1, seat.lie ?? null);
