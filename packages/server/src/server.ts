@@ -25,6 +25,7 @@ import { createLoop, type LoopStats } from './sim/loop.ts';
 import { saveAll } from './world/living.ts';
 import { openDelves } from './world/instances/entrances.ts';
 import { forgetCharacter, saveTowns } from './world/settlements/towns.ts';
+import { layAhead } from './world/war/life.ts';
 import { saveWar } from './world/war/war.ts';
 import { KEEP_PLACE_MS, partiesNow, resumeParties } from './world/party/parties.ts';
 import { surveyRealm } from './world/realm/settle.ts';
@@ -139,7 +140,8 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     for (const z of zones) collisionForZone(z);
     // And whether this one can play that world at all. If not, it ends here, the platform never hears that it is well, and the old one goes on.
     const now = await rehearse(url!, log);
-    if (now) createWorld(zones, 1, startedAt, { start, dayMs: config.dayMs, snapshot: now, raids: config.townRaids });
+    const trial = now && createWorld(zones, 1, startedAt, { start, dayMs: config.dayMs, snapshot: now, raids: config.townRaids }).zones.get('continent')?.war;
+    if (trial) layAhead(trial);
     tidyUp();
     await listen();
   }
