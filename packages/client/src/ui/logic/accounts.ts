@@ -13,7 +13,7 @@ export const since = (s: number): string => (s < 2 * MIN ? 'just now' : s < HOUR
 export const played = (s: number): string => { const m = Math.floor(s / 60); return s <= 0 ? '–' : m < 1 ? 'under a minute' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`; };
 export const day = (ms: number): string => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
-export const lastOf = (a: Pick<DevAccount, 'here' | 'last'>, now: number): { main: string; under: string } => (a.here !== null ? { main: 'Online now', under: '' } : a.last === null ? { main: 'Never', under: 'never came in' } : { main: since((now - a.last) / 1000), /** The date of today is no news. */ under: now - a.last < DAY * 1000 ? '' : day(a.last) });
+export const lastOf = (a: Pick<DevAccount, 'here' | 'last'>, now: number): { main: string; /** The day, for whoever points at it. */ title: string } => (a.here !== null ? { main: 'Online now', title: '' } : a.last === null ? { main: 'Never', title: '' } : { main: since((now - a.last) / 1000), title: day(a.last) });
 /** "level 12 · Larkwell, Briarvale" */
 export const stateOf = (c: DevAccountCharacter): string => [c.fresh ? 'never entered the world' : `level ${c.level}`, ...(c.gone ? ['deleted'] : c.at !== null && !c.fresh ? [c.at] : [])].join(' · ');
 /** "101 to 200 of 340" */

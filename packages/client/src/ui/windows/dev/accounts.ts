@@ -53,9 +53,9 @@ export function accountsPage(ui: Ui, page: HTMLElement, win: Win, show: (id: num
   const row = (a: DevAccount, now: number): void => {
     const el = div(`arow${a.here !== null ? ' is-on' : ''}`, rows), last = lastOf(a, now);
     el.dataset.account = a.name;
-    const name = div('arow__name', el); div('arow__dot', name); div('arow__who', name, a.name); if (a.me) div('arow__me', name, 'you');
-    const cell = (main: string, under: string): void => { const c = div('arow__cell', el); div('', c, main); if (under) div('arow__under', c, under); };
-    cell(day(a.created), since((now - a.created) / 1000)); cell(last.main, last.under); cell(played(a.played), '');
+    const name = div('arow__name', el); div('arow__dot', name); div('arow__who', name, a.name).title = a.name; if (a.me) div('arow__me', name, 'you');
+    const cell = (main: string, under = '', title = ''): void => { const c = div('arow__cell', el); div('', c, main); if (under) div('arow__under', c, under); if (title) c.title = title; };
+    cell(day(a.created), since((now - a.created) / 1000)); cell(last.main, '', last.title); cell(played(a.played));
     const act = div('arow__act', el), id = a.here;
     if (id !== null && !a.me) button(act, 'To the player', () => show(id), true);
     const all = div('arow__chars', el);

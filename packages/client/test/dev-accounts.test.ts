@@ -11,9 +11,9 @@ it('says how long somebody has played, and nothing where nothing was counted', (
 it('says when somebody was last here', () => {
   const now = Date.UTC(2026, 11, 27, 12);
   expect(lastOf({ here: 4, last: now - 1000 }, now).main).toBe('Online now');
-  expect(lastOf({ here: null, last: null }, now)).toEqual({ main: 'Never', under: 'never came in' });
-  expect(lastOf({ here: null, last: now - 3 * DAY * 1000 }, now)).toEqual({ main: '3 days ago', under: '24 Dec 2026' });
-  expect(lastOf({ here: null, last: now - 7200_000 }, now)).toEqual({ main: '2 hours ago', under: '' });
+  expect(lastOf({ here: null, last: null }, now)).toEqual({ main: 'Never', title: '' });
+  expect(lastOf({ here: null, last: now - 3 * DAY * 1000 }, now)).toEqual({ main: '3 days ago', title: '24 Dec 2026' });
+  expect(lastOf({ here: null, last: now - 7200_000 }, now)).toEqual({ main: '2 hours ago', title: '27 Dec 2026' });
 });
 it('tells the deleted and those who never came in from the others', () => {
   const c = { name: 'Isolde', classId: 'mage', level: 12, at: 'Larkwell, Briarvale', gone: false, fresh: false, on: false } as const;

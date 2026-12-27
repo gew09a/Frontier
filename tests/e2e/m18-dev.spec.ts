@@ -218,7 +218,7 @@ test('the one who runs the game sees everybody, goes to them and helps; nobody e
     await page.getByRole('button', { name: 'Further' }).click();
     await expect(list).toHaveCount(20); await expect(page).toContainText('101 to 120 of 120');
     await page.locator('[data-filter=never]').click();
-    await expect(page.locator('.accts__list')).toContainText('never came in');
+    await expect(page.locator('.accts__list')).toContainText('Never');
     await page.locator('[data-filter=all]').click();
     // By the name of a character: that takes one to the account.
     await page.getByLabel('Name of an account or a character').fill('isol');
