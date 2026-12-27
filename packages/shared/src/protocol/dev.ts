@@ -20,7 +20,39 @@ export type OwnerDevCommand =
   /** Back to where he was before he began to watch. */
   | { k: 'unwatch' }
   /** To a point of a map. */
-  | { k: 'toPoint'; zone: ZoneId; x: number; z: number };
+  | { k: 'toPoint'; zone: ZoneId; x: number; z: number }
+  /** A quest as if I had never had it. */
+  | { k: 'untale'; id: string }
+  // From here on it is felt by everybody.
+  /** Enemies before me, by their id. */
+  | { k: 'spawn'; id: string; n: number; level?: number }
+  /** This one goes, without a fight. Without `id`: all I have called. */
+  | { k: 'remove'; id?: number }
+  /** The dungeon I am in begins anew, for everybody in it. */
+  | { k: 'resetDungeon' }
+  /** The hour (0 to 24) and the weather over everybody. Neither of the two: both are given back. */
+  | { k: 'sky'; hour?: number; weather?: 'rain' | 'clear' | 'own' }
+  /** To everybody who is playing. */
+  | { k: 'announce'; text: string }
+  // And this is only looked at.
+  | { k: 'health' }
+  /** What players have written to the developer in the last days. */
+  | { k: 'letters'; days: number };
+
+export type HeldWeather = 'rain' | 'clear' | null;
+export interface DevHealth {
+  players: number; /** Seconds since the server began. */ since: number;
+  /** ms for one step of the world; there are 50 for each. */
+  step: { mean: number; p95: number; max: number };
+  /** In a sentence: is it the game or the machine? */
+  says: string;
+  /** Megabytes in use, set aside, and the whole process. */
+  heap: number; room: number; whole: number;
+  /** Characters whose last state is not in the database yet. Null: nothing is saved here. */
+  unsaved: number | null;
+}
+/** Written by players. To be read, and nothing else: nothing acts on it. */
+export interface DevLetter { at: string; kind: string; name: string | null; level: number | null; where: string | null; text: string }
 
 /** Minutes somebody can be kept from writing in one go. */
 export const MUTE_MAX_MIN = 1440;
@@ -47,5 +79,9 @@ export interface DevPerson {
 
 export type OwnerServerMsg =
   /** What he has switched on. On entering, and after every change: this is what tells his client that there is a desk. */
-  | { t: 'devSelf'; god: boolean; oneBlow: boolean; unnoticed: boolean; unseen: boolean; speed: number; xp: number; people: boolean; /** Whom he watches: the pictures are taken from there. */ watching: { id: number; name: string } | null }
-  | { t: 'devPeople'; people: DevPerson[] };
+  | { t: 'devSelf'; god: boolean; oneBlow: boolean; unnoticed: boolean; unseen: boolean; speed: number; xp: number; people: boolean; /** Enemies I have called that are still about. */ called: number; /** Whom he watches: the pictures are taken from there. */ watching: { id: number; name: string } | null }
+  | { t: 'devPeople'; people: DevPerson[] }
+  | { t: 'devHealth'; health: DevHealth }
+  | { t: 'devLetters'; letters: DevLetter[] }
+  /** To everybody: the clock on the server's wall has been set, or the weather is held. `held`: it is not as it would be by itself. */
+  | { t: 'sky'; wall: number; weather: HeldWeather; held: boolean };

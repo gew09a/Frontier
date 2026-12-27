@@ -32,7 +32,7 @@ describe('dev commands of the owner alone', () => {
     const maker = await boot(db, { devCommands: false }), owner = await createHero(maker.api);
     await maker.close();
     const s = await online(owner.character.name), b = await play(s.url, owner);
-    const others: DevCommand[] = [{ k: 'resetZone' }, { k: 'clock', scale: 100 }, { k: 'advanceDays', days: 3 }, { k: 'town', do: 'raid' }, { k: 'hold', do: 'free' }, { k: 'scene', id: 'active_siege' }, { k: 'event' }, { k: 'kill', id: 1 }];
+    const others: DevCommand[] = [{ k: 'resetZone' }, { k: 'clock', scale: 100 }, { k: 'advanceDays', days: 3 }, { k: 'town', do: 'raid' }, { k: 'hold', do: 'free' }, { k: 'scene', id: 'active_siege' }, { k: 'event' }];
     for (const cmd of others) does(b, cmd);
     await until('a no to each', () => errors(b).filter((t) => t.startsWith('Not here')).length === others.length);
   });
