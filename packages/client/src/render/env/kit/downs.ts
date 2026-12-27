@@ -9,7 +9,7 @@ const TAU = Math.PI * 2;
 /** What of it shines after dark (continent/lamps.ts), and how far over the ground. */
 export const DOWNS_LIT = {
   aunt_stone: { at: [0, 0.5, 1.7], size: 0.9, warm: 1, k: 0.8, reach: 5.5 }, penny_hand: { at: [0, 1.7, 1.2], size: 1.2, warm: 1, k: 0.9, reach: 9 }, barge: { at: [1.4, 1.9, -3.3], size: 0.8, warm: 1, k: 0.6, reach: 6 }, ogre_table: { at: [0.7, 2.6, 0.5], size: 0.9, warm: 1, k: 0.7, reach: 7 },
-  grave_light: { at: [0.86, 3.1, 0], size: 1, warm: 0, k: 0.8, reach: 7 }, lake_gate: { at: [0, 3.6, 0], size: 1.4, warm: 0, k: 0.6, reach: 7 }, grand_stand: { at: [0, 4.6, 2.5], size: 1.3, warm: 1, k: 0.6, reach: 9 }, skull_gate: { at: [0, 3.7, 0.3], size: 0.9, warm: 1, k: 0.7, reach: 6 }, horn_arch: { at: [0, 3.3, 0.2], size: 0.8, warm: 1, k: 0.5, reach: 6 },
+  eel_creel: { at: [-4.3, 2.85, 1.05], size: 0.9, warm: 1, k: 0.8, reach: 9 }, grave_light: { at: [0.86, 3.1, 0], size: 1, warm: 0, k: 0.8, reach: 7 }, lake_gate: { at: [0, 3.6, 0], size: 1.4, warm: 0, k: 0.6, reach: 7 }, grand_stand: { at: [0, 4.6, 2.5], size: 1.3, warm: 1, k: 0.6, reach: 9 }, skull_gate: { at: [0, 3.7, 0.3], size: 0.9, warm: 1, k: 0.7, reach: 6 }, horn_arch: { at: [0, 3.3, 0.2], size: 0.8, warm: 1, k: 0.5, reach: 6 },
 } as const;
 const box: Paint = { c: (f) => (f.ny > 0.7 ? '#7d9148' : f.g % 5 === 0 ? '#4b6130' : f.g % 3 ? '#5c7439' : '#536a34'), v: 0.13, top: 0.18, fade: [0, 1.2, 0.72], surf: 'leaf' }, hull: Paint = { c: (f) => (f.g % 6 < 2 ? '#4c3d30' : f.g % 6 < 4 ? '#5b4938' : '#54432f'), v: 0.09, top: 0.16, surf: 'timber' }, tarred: Paint = { c: (f) => (f.g % 3 ? '#2c2723' : '#39322b'), v: 0.08, top: 0.16, surf: 'timber' };
 const grey: Paint = { c: (f) => (f.g % 4 ? '#8a8172' : '#746b5e'), v: 0.1, top: 0.16, surf: 'timber' }, wicker: Paint = { c: (f) => (f.g % 3 ? '#9c7a4a' : '#7f6038'), v: 0.12, top: 0.16, surf: 'timber' }, straw: Paint = { c: (f) => (f.g % 4 ? '#c2a35c' : '#a18242'), v: 0.1, top: 0.2, surf: 'thatch' }, weed: Paint = { c: (f) => (f.g % 3 ? '#4f5f36' : '#5f7040'), v: 0.12, top: 0.1, surf: 'leaf' };
@@ -99,6 +99,29 @@ export function basketHeap(v: number, d: Detail): Prop {
 export function osierRack(v: number, d: Detail): Prop {
   const r = mulberry32(v + 19), n = d ? 8 : 26, rods: Poly[] = []; for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1, x = -1.6 + (i / (n - 1)) * 3.2 + (r() - 0.5) * 0.1, h = 2.7 + r() * 0.7; rods.push(tube([[x + (r() - 0.5) * 0.2, 0, s * (0.75 + r() * 0.15)], [x, 0.6, s * 0.54], [x, 1.55, s * 0.12], [x + (r() - 0.5) * 0.3, h, -s * (0.35 + r() * 0.2)]], [d ? 0.13 : 0.06, d ? 0.12 : 0.055, d ? 0.1 : 0.045, 0.012], 3)); }
   return [part(join(...rods), { c: (f) => (f.g % 3 ? '#a08146' : v ? '#7d8a4c' : '#8a6a38'), v: 0.12, top: 0.14, surf: 'timber' }), part(join(tube([[-1.8, 1.5, 0], [1.8, 1.55, 0]], [0.06, 0.06], 5), ...[-1.7, 1.7].flatMap((x) => [-0.5, 0.5].map((z) => tube([[x, -0.2, z], [x, 1.65, -z * 0.12]], [0.06, 0.05], 4)))), timber)];
+}
+
+/**
+ * The Creel: an eel trap, eight metres of it, woven by three generations of one family and hung mouth down between two pairs of poles. One can walk in under it
+ * and look up. It has never been let down, and nobody says what for: a trap is made to the size of what one has seen.
+ */
+export function eelCreel(_v: number, d: Detail): Prop {
+  const H = 11.2, n = d ? 9 : 18, turns = d ? 8 : 20, shape: readonly (readonly [y: number, r: number])[] = [[2.5, 2.7], [3.1, 2.15], [3.9, 1.5], [4.7, 1.34], [5.6, 1.62], [6.6, 1.72], [7.7, 1.42], [8.8, 0.94], [9.7, 0.46], [10.2, 0.2]];
+  const wide = (y: number): number => { for (let i = 1; i < shape.length; i++) { const [y1, r1] = shape[i]!, [y0, r0] = shape[i - 1]!; if (y <= y1) return r0 + ((r1 - r0) * (y - y0)) / (y1 - y0); } return 0.2; };
+  // It hangs, so it hangs a little to one side.
+  const lean = (p: V3): V3 => [p[0] + (H - p[1]) * 0.035, p[1], p[2] + (H - p[1]) * 0.02], hoop = (y: number, r: number, q: number): Poly => tube(Array.from({ length: n + 1 }, (_, i): V3 => { const a = (i / n) * TAU; return lean([Math.cos(a) * r, y + Math.sin(a * 3 + y) * 0.03, Math.sin(a) * r]); }), [q], 4);
+  const ribs = Array.from({ length: n }, (_, i) => { const a = ((i + 0.5) / n) * TAU; return tube((d ? shape.filter((_s, k) => k % 2 === 0) : shape).map(([y, r]): V3 => lean([Math.cos(a) * r, y, Math.sin(a) * r])), [0.062, 0.045], 4); });
+  // Close together at the mouth and at the waist, where it is pulled at; and inside a second one, which lets in and not out.
+  const woven = Array.from({ length: turns }, (_, i) => { const y = 2.5 + ((i / (turns - 1)) ** 1.12) * 7.5; return hoop(y, wide(y) + 0.02, i % 5 === 0 ? 0.1 : 0.058); }), throat = [...Array.from({ length: d ? 5 : 11 }, (_, i) => { const a = (i / (d ? 5 : 11)) * TAU; return tube(([[2.55, 2.5], [3.5, 1.25], [5.6, 0.5]] as const).map(([y, r]): V3 => lean([Math.cos(a) * r, y, Math.sin(a) * r])), [0.05, 0.03], 4); }), ...(d ? [] : [hoop(3.5, 1.25, 0.05), hoop(4.6, 0.84, 0.05)])];
+  const legs: Poly[] = []; for (const x of [-4.3, 4.3]) for (const z of [-2.1, 2.1]) legs.push(tube([[x * 1.06, -0.7, z], [x * 0.98, H + 0.75, -z * 0.12]], [0.21, 0.13], 6));
+  const out: Prop = [part(join(...ribs, ...woven, hoop(2.5, 2.7, 0.15), hoop(4.7, 1.36, 0.12)), wicker), part(join(...throat), straw), part(join(...legs, tube([[-4.9, H + 0.2, 0], [0, H + 0.02, 0], [4.9, H + 0.2, 0]], [0.18, 0.2, 0.18], 6), ...[-1, 1].map((s) => tube([[s * 4.35, 3.4, -1.45], [s * 4.35, 3.4, 1.45]], [0.1], 5))), timber)];
+  if (!d) {
+    // What it is let down with, if it ever is: a windlass on one side, and the knots of three generations.
+    out.push(part(join(rope([[0, H, 0], [0.04, 10.7, 0], [0.05, 10.1, 0.01]], 0.09), rope([[0, H + 0.1, 0.1], [2.4, H + 0.2, 0.15], [4.35, H + 0.1, 0.2], [4.5, 5.2, 0.7], [4.62, 1.25, 0.9]], 0.05), ...[0.4, 2.3, 4.1].map((a) => rope([lean([Math.cos(a) * 2.68, 2.5, Math.sin(a) * 2.68]), lean([Math.cos(a) * 2.95, 1.7, Math.sin(a) * 2.95]), lean([Math.cos(a) * 2.8, 0.95, Math.sin(a) * 2.8])], 0.035))), { c: '#b79c66', v: 0.1, surf: 'none' }));
+    out.push(part(join(xf(loft([{ y: -0.62, r: 0.26 }, { y: 0.62, r: 0.26 }], { n: 9 }), { p: [4.62, 1.2, 0.9], r: [Math.PI / 2, 0, 0] }), ...[-0.72, 0.72].map((z) => xf(block(0.16, 1.7, 0.16, { y0: -0.4 }), { p: [4.62, 0, 0.9 + z] })), xf(block(0.09, 0.8, 0.09), { p: [4.62, 1.5, 1.78], r: [0, 0, 0.5] })), plank));
+  }
+  out.push(part(xf(loft([{ y: 0, r: 0.1 }, { y: 0.08, r: 0.2 }, { y: 0.4, r: 0.18 }, { y: 0.5, r: 0.07 }], { n: d ? 5 : 8 }), { p: [-4.32, 2.62, 1.05] }), lit));
+  return out;
 }
 
 // ── The White Ewe, the Sheepwalks ───────────────────────────────────────────────
