@@ -1,5 +1,5 @@
-import { ITEM_BASES, PROFILES, TALES, goalOpen, worthOf, gearChange, swapFor, coinText, wearProblem, type ClassId, type Goods, type InventoryState, type ItemInstance, type Profile, type TaleGoal } from '@frontier/shared';
-import { MATERIAL_LIST, PATTERN_LIST, TRADES, billOf, craftProblem, cutsFor, handIn, knowsPattern, lineName, madeItem, madeKey, materialOf, nextLevelAt, RECIPE_LIST, workshopFee, type CraftFail, type CraftState, type Line, type MaterialDef, type PatternDef, type TradeId } from '@frontier/shared/crafts';
+import { ITEM_BASES, PROFILES, REGIONS, REGION_IDS, TALES, goalOpen, worthOf, gearChange, swapFor, coinText, wearProblem, type ClassId, type Goods, type InventoryState, type ItemInstance, type Profile, type TaleGoal } from '@frontier/shared';
+import { FAR_MATERIALS, MATERIAL_LIST, PATTERN_LIST, TRADES, billOf, craftProblem, cutsFor, handIn, hideFrom, knowsPattern, lineName, madeItem, madeKey, materialOf, nextLevelAt, RECIPE_LIST, workshopFee, type CraftFail, type CraftState, type Family, type Line, type MaterialDef, type PatternDef, type TradeId } from '@frontier/shared/crafts';
 import type { TaleView } from '../../contracts.ts';
 import { STAT_NAMES } from './gear.ts';
 
@@ -11,6 +11,14 @@ export const patternsOf = (t: TradeId, c: ClassId, goods: Goods = {}): PatternDe
 export const forMe = (p: PatternDef, c: ClassId): boolean => { const w = ITEM_BASES[p.base]!.classes; return !w || w.includes(c); };
 /** What it can be made of, plainest first. */
 export const stuffFor = (p: PatternDef): MaterialDef[] => MATERIAL_LIST.filter((m) => m.family === p.bill[0]![0]);
+
+/** How many steps of the hand further back what I can work is still shown. */
+const BEHIND = 4;
+/** What to put before somebody who chooses: what he can work and what came just before it, the next one, whatever he carries, and what he has chosen. Not two dozen kinds of iron. */
+export const stuffNear = (p: PatternDef, hand: number, goods: Goods, chosen: MaterialDef): MaterialDef[] => {
+  const all = stuffFor(p), next = all.find((m) => m.needs > hand)?.needs ?? 0, last = all.findLast((m) => m.needs <= Math.max(1, hand))?.needs ?? 1;
+  return all.filter((m) => m === chosen || (goods[m.id] ?? 0) > 0 || (m.needs >= last - BEHIND && m.needs <= Math.max(last, next)));
+};
 
 /** The best I can work and have enough of; else the best I can work; else the first. */
 export function likelyStuff(p: PatternDef, hand: number, goods: Goods): MaterialDef {
@@ -58,9 +66,12 @@ export const wearsIt = (i: ItemInstance, c: ClassId, level: number): boolean => 
 export interface Store { m: MaterialDef; n: number }
 /** The stores: what I have, by family, plainest first. */
 export const storesOf = (goods: Goods): Store[] => MATERIAL_LIST.flatMap((m) => { const n = goods[m.id] ?? 0; return n > 0 ? [{ m, n }] : []; });
+const LIES: Readonly<Record<Family, string>> = { metal: 'In rock and on steep ground, in', timber: 'Fallen, where trees stand, in', fibre: 'On open ground, in', hide: 'On beasts in', herb: 'In' };
+const FAR_IN: Readonly<Partial<Record<string, string>>> = Object.fromEntries(REGION_IDS.map((id) => [id, REGIONS[id].name.replace(/^The /, 'the ')]));
 export const WHERE: Readonly<Record<string, string>> = {
   bloom: 'In the banks of the Lark and round Stillmere, in Briarvale', lark_ash: 'Fallen, in the low woods of Briarvale', nettle: 'Along walls, by barns and burnt houses, in Briarvale', thin_hide: 'On beasts up to level 5',
   candle_iron: 'In rock and old workings of the vale\'s upland, and in the west of Hollowdown', ridge_fir: 'Thrown by the wind, in the fir woods of the north', heath_flax: 'On the open moor, and on fields nobody works', sound_hide: 'On beasts from level 6',
   ewe_iron: 'In the chalk of Hollowdown\'s slopes', hedge_elm: 'In and under the old hedges of Hollowdown', down_wool: 'On thorns, wherever sheep have been, in Hollowdown', heavy_hide: 'On beasts from level 11',
+  ...Object.fromEntries(FAR_MATERIALS.map((m) => [m.id, m.region ? `${LIES[m.family]} ${FAR_IN[m.region] ?? 'far off'}` : `On beasts from level ${hideFrom(m.id)}`])),
 };
 export { materialOf };
