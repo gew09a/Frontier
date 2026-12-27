@@ -68,7 +68,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['mill*3', 'boats', 'meal_yard*2', 'burnt_hamlet', 'fields*2', 'sheep_wash', 'withies'],
   },
   osiers: {
-    name: 'The Osiers', blurb: 'Willow beds, cut every winter for baskets. This winter nobody went in.', levels: [11, 12], at: by('staithe', 's', 400, { want: ['shore', 'low'] }), r: 180,
+    name: 'The Osiers', blurb: 'Willow beds, cut every winter for baskets. This winter nobody went in.', levels: [11, 12], at: by('hollowdown_landmark_4', 'w', 215, { want: ['low'], within: 50 }), r: 180,
     packs: [{ who: ['osier_bogling'], share: 3 }, { who: ['osier_croaker'], share: 2 }, { who: ['unclaimed'], share: 3 }], every: 38,
     heart: 'basket_yard',
     growth: { about: [['willow', 64, 'low'], ['snag', 10, 'shore']] },
@@ -82,7 +82,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['gallows_row', 'paupers*2', 'tor', 'battle*2', 'mason_yard', 'chapel_ruin', 'burnt_farm'],
   },
   barge_graves: {
-    name: 'The Barge Graves', blurb: 'A bend, a sandbank, and forty years of boats that trusted the wrong lamp.', levels: [12, 13], at: by('hollowdown_ruin_1', 'e', 190, { want: ['shore', 'flat'], within: 160 }), r: 180,
+    name: 'The Barge Graves', blurb: 'A bend, a sandbank, and forty years of boats that trusted the wrong lamp.', levels: [12, 13], at: by('hollowdown_landmark_4', 'ne', 60, { want: ['flat'], within: 60 }), r: 180,
     packs: [{ who: ['low_water_man'], share: 4 }, { who: ['low_water_netter'], share: 3 }], every: 38,
     heart: 'barge_yard',
     growth: { about: [['log', 26, 'shore'], ['snag', 16, 'shore'], ['willow', 10]] },
