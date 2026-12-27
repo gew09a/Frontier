@@ -4,15 +4,15 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Four hundred graves, talked to every Sunday, with nobody in them. Something came to see what was wanted. Levels 18 to 21. */
 export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
   light_coffins: {
-    level: 18, name: 'Lift One End', giver: 'crake', after: ['ballast'],
-    text: 'YOU THERE. Forgive me. I\'ve four hundred graves with only gravel in, it\'s quite usual. But somebody has been getting out.\n\nGo along the rows for me, and lift one end of seven. I\'d rather not know.',
+    level: 19, name: 'Lift One End', giver: 'crake', after: ['in_his_cupboard'], minLevel: 18,
+    text: 'There\'s only GRAVEL in them. There. I\'ve said it. One puts in a respectable weight, and one doesn\'t look up.\n\nBut lately somebody has been getting out. Go along the rows for me, and lift one end of six. I\'d rather not know.',
     calls: 'Bend your knees! You won\'t need to! But bend them!',
     wait: 'Bend your knees. You won\'t need to. But bend them.',
-    done: 'Then even THE STONES HAVE LEFT. Forgive me.\n\nAnd the seventh wouldn\'t lift. By the wall. Yes. That one took six of us. I\'d be particularly obliged if you didn\'t mention it at the Hard.',
-    goals: [use('light_grave', 7, 'Coffins lifted', 'salt_chapel')], pay: { gear: ['waist', 'hands'] },
+    done: 'Then even THE STONES HAVE LEFT. Forgive me.\n\nAnd the sixth wouldn\'t lift. By the wall. Yes. That one took six of us. I\'d be particularly obliged if you didn\'t mention it at the Hard.',
+    goals: [use('light_grave', 6, 'Coffins lifted', 'salt_chapel')], pay: { gear: ['waist', 'hands'] },
   },
   no_trouble: {
-    level: 18, name: 'A Whale on the Lid', giver: 'florrie', after: ['jumper'],
+    level: 18, name: 'A Whale on the Lid', giver: 'florrie', after: ['jumper', 'over_the_water'],
     text: 'He came home with nothing on his feet. Well, he\'d been in the sea.\n\nHis boots will be in his chest, over the hill, in the Bone Yard. Would you look in six or so?',
     calls: 'His has got a whale on the lid! I did it with a poker! It looks like a slipper!',
     wait: 'If he\'s in the window when you go by, give him a wave. He\'ll get there. It takes him a minute.',
@@ -20,7 +20,7 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
     goals: [use('folded_things', 6, 'Sea chests looked into', 'bone_yard')], pay: { gear: ['feet', 'ring'] },
   },
   gravel: {
-    level: 19, name: 'Answers to William', giver: 'crake', after: ['light_coffins'],
+    level: 19, name: 'Answers to William', giver: 'crake', after: ['light_coffins', 'eleven_more'], minLevel: 18,
     text: 'I\'ve found the stones. They were at morning prayers! One calls gravel William for eleven years, and it feels that something is expected.\n\nPut down seven, and read them this card. "You can be stones now."',
     calls: 'If one takes its hat off, it isn\'t a hat! You needn\'t shout!',
     wait: 'If one takes its hat off, it isn\'t a hat. Read it the card.',
@@ -28,7 +28,7 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Father Crake\'s Card', 'Reading out the card', 'dead', 'ballast', 7, 'Put down, and thanked', 'salt_chapel')], pay: { gear: ['legs', 'chest'] },
   },
   ribbon: {
-    level: 19, name: 'More Grief Than Dead', giver: 'crake', after: ['light_coffins'],
+    level: 20, name: 'More Grief Than Dead', giver: 'crake', after: ['light_coffins', 'smoke'], minLevel: 18,
     text: 'Four hundred funerals. AND ONE BODY. No. I didn\'t say that.\n\nSo there\'s all that grief, and nobody that it belongs to, and it goes about at night in ribbon. Get me five lengths.',
     calls: 'When they draw breath, stop them! It\'s the second verse that does the harm!',
     wait: 'When they draw breath, stop them. It\'s the second verse that does the harm.',
@@ -36,7 +36,7 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('keener', 5, 'Lengths of black ribbon', 'salt_chapel', 0.6)], pay: { gear: ['neck', 'wrists'] },
   },
   late_thole: {
-    level: 19, name: 'So Good of You to Come', giver: 'crake', after: ['gravel', 'ribbon'], hard: true, weight: 1.6,
+    level: 20, name: 'So Good of You to Come', giver: 'crake', after: ['gravel', 'ribbon'], hard: true, weight: 1.6,
     text: 'There\'s one I can\'t shift. The Late Mr Thole. His widow made him up from beginning to end, and now there\'s what she described, walking about.\n\nHe takes one\'s hand, and he doesn\'t let go.',
     calls: 'He\'ll say that you shouldn\'t have! Agree with him!',
     wait: 'He\'ll say that you shouldn\'t have. Agree with him.',
@@ -44,12 +44,12 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('late_thole', 1, 'The Late Mr Thole seen off', 'salt_chapel')], pay: { gear: ['weapon', 'offhand', 'waist'], rarity: 'rare' },
   },
   proof: {
-    level: 20, name: 'Proof of Life', giver: 'colm', after: ['smoke', 'no_trouble'],
-    text: 'He\'s got my chair. And I can\'t tell him to hop it, because I\'m dead, aren\'t I?\n\nThey come up the Stair thinking they\'re us. Tire six of them, and hold my pipe under their noses.',
+    level: 20, name: 'Proof of Life', giver: 'colm', after: ['smoke'], minLevel: 19,
+    text: 'He\'s got my chair. And I can\'t tell him to hop it, because I\'m dead, aren\'t I?\n\nThey come up the Stair thinking they\'re us. Tire five of them, and hold my pipe under their noses.',
     calls: 'Keep it going! That\'s a living man\'s pipe! I\'d like a second opinion!',
     wait: 'Keep it going. It\'s got to be warm. I don\'t know why, I\'d just feel better.',
     done: 'And they lay down? I felt sorry for them. They\'d only got the one idea, and it was a nice one. Go home, sit down, don\'t upset anybody.\n\nI used to come in shouting about the gate. I can see it from here. It\'s hanging off.',
-    goals: [useOn('Colm\'s Pipe', 'Holding it under the nose', 'weak', 'empty', 6, 'Empties shown the pipe', 'drowned_stair')], pay: { gear: ['chest', 'feet'] },
+    goals: [useOn('Colm\'s Pipe', 'Holding it under the nose', 'weak', 'empty', 5, 'Empties shown the pipe', 'drowned_stair')], pay: { gear: ['chest', 'feet'] },
   },
   chief_mourner: {
     level: 21, name: 'Taken So Young', giver: 'sim', after: ['proof'], hard: true, weight: 1.7,

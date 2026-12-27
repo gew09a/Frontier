@@ -3,29 +3,21 @@ import type { TaleDraft } from '../../../draft.ts';
 
 /** Ropes over roofs, stones on the ropes, gravel in the coffins. Everybody tells one everything, and nobody says what it means. Levels 16 to 18. */
 export const HAVEN: Readonly<Record<string, TaleDraft>> = {
-  twelve: {
-    level: 16, name: 'Twelve in a Year', giver: 'quince', ender: 'daw', weight: 0.4,
-    text: 'Twelve ships lost last year. Twelve the year before. I\'ve asked if I might see a body. They give me tea.\n\nThese are for the harbourmaster, in Gannet Haven.',
-    calls: 'And if you should pass a drowned man, do send him down!',
-    wait: 'Up over the top, and down to where the water stops. Ask for Daw. He\'ll look ill. Don\'t be alarmed.',
-    done: 'The wrong box. Yes. I would have. He\'s such a pleasant man, and he asks such short questions.\n\nYou\'ll be wanting a bed. We\'ve a great many beds here that are only slept in on the one side.',
-    goals: [see('Speak with the harbourmaster')],
-  },
   rum: {
-    level: 16, name: 'His Share', giver: 'isa',
-    text: 'My man\'s boat came in along the Wrack Line, in pieces. That\'s eight years ago. Now the sand\'s giving back his kegs.\n\nI don\'t drink. I\'d like them all the same. Five, west along the shingle.',
+    level: 17, name: 'His Share', giver: 'isa', after: ['two_sails'],
+    text: 'My man\'s boat came in along the Wrack Line, in pieces. That\'s eight years ago. Now the sand\'s giving back his kegs.\n\nI don\'t drink. I\'d like them all the same. Four, west along the shingle.',
     calls: 'They\'ve his mark on. A fish with a hat.',
     wait: 'They\'ve his mark on. A fish with a hat.',
     done: 'That\'s them. I\'ll put them where he sat.\n\nThey\'re empty, you know. You could have said. Well, you carried them as if they weren\'t.',
-    goals: [use('keg', 5, 'Kegs brought in', 'wrack_line')], pay: { gear: ['hands', 'waist'] },
+    goals: [use('keg', 4, 'Kegs brought in', 'wrack_line')], pay: { gear: ['hands', 'waist'] },
   },
   stones: {
-    level: 16, name: 'One for Each', giver: 'una', after: ['twelve'],
-    text: 'It was fresh last night. There\'s a chimney in the harbour.\n\nEvery roof has a rope across, with one stone for each that sleeps underneath. Haul me seven of them tight.',
+    level: 17, name: 'One for Each', giver: 'una', after: ['twelve'],
+    text: 'It was fresh last night. There\'s a chimney in the harbour.\n\nEvery roof has a rope across, with one stone for each that sleeps underneath. Haul me five of them tight.',
     calls: 'Foot on the wall, lean back! If a slate goes past, that\'s only Tuesday\'s!',
     wait: 'If a slate goes past you, that\'s only Tuesday\'s.',
     done: 'That\'ll see out the week.\n\nWhat? Three, on the Tarrys\'. Yes, I know there\'s only her and the girl. I expect that nobody thought to take it off. And at the Skells\', yes. Well, they\'re busy women.',
-    goals: [use('roof_rope', 7, 'Ropes hauled tight', 'haven')], pay: { gear: ['back', 'wrists'] },
+    goals: [use('roof_rope', 5, 'Ropes hauled tight', 'haven')], pay: { gear: ['back', 'wrists'] },
   },
   jumper: {
     level: 16, name: 'Not the Brown', giver: 'perran',
@@ -36,7 +28,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
     goals: [use('green_glass', 7, 'Green glass found', 'wrack_line')], pay: { gear: ['ring', 'neck'] },
   },
   goats: {
-    level: 16, name: 'She Looked Me in the Eye', giver: 'una', after: ['stones'],
+    level: 16, name: 'She Looked Me in the Eye', giver: 'una', after: ['twelve'],
     text: 'Something\'s eating my ropes. I know what it is, and so does she. She looked me in the eye.\n\nGo up on the Goat Rigs and get me back the ends. Five or so, and I can splice them.',
     calls: 'Go at them from above! If she\'s chewing, that\'s evidence!',
     wait: 'If she\'s chewing, that\'s evidence.',
@@ -44,7 +36,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('sea_goat', 5, 'Rope ends', 'goat_rigs', 0.55)], pay: { gear: ['feet', 'legs'] },
   },
   ballast: {
-    level: 17, name: 'A Respectable Weight', giver: 'thole', after: ['twelve'],
+    level: 16, name: 'A Respectable Weight', giver: 'thole', after: ['twelve'],
     text: 'Mind the coffin, dear. It\'s for poor Mr Penhale. One can\'t have it empty, the bearers will run.\n\nThere are lovely round stones up on the Goat Rigs. Six would be about right.',
     calls: 'Smooth ones, dear! They mustn\'t rattle during the prayers!',
     wait: 'Smooth ones, dear. They mustn\'t rattle during the prayers.',
@@ -52,7 +44,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
     goals: [use('ballast_stone', 6, 'Round stones', 'goat_rigs')], pay: { gear: ['shoulders', 'chest'] },
   },
   stomach: {
-    level: 17, name: 'Something for the Stomach', giver: 'daw', after: ['twelve'],
+    level: 16, name: 'Something for the Stomach', giver: 'daw', after: ['twelve'],
     text: 'You wouldn\'t have anything for a stomach? There\'s scurvy grass, up on the Egg Ledges. It\'s very bitter. I don\'t feel I\'m being spoilt.\n\nSeven bunches. I\'d go, but Mrs Rowan is on the quay. She always waves.',
     calls: 'The small leaves! If it\'s pleasant, it\'s something else!',
     wait: 'The small leaves. If it\'s pleasant, it\'s something else.',
@@ -60,24 +52,24 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
     goals: [use('scurvy_grass', 7, 'Bunches picked', 'gull_camp')], pay: { gear: ['waist', 'hands'] },
   },
   heart: {
-    level: 17, name: 'Lost With All Hands', giver: 'quince', after: ['ballast'], hard: true, weight: 1.6,
-    text: 'They\'ve buried the crew of the Constant Heart. But I saw her on Tuesday, going along the Wrack Line, sideways.\n\nSomething\'s moved in. I should so like to see inside. I can hold a lamp.',
+    level: 18, name: 'Lost With All Hands', giver: 'quince', after: ['twelve'], minLevel: 17, hard: true, weight: 1.6,
+    text: 'Last month\'s was the Constant Heart. Lost with all hands, they\'ve got the graves to show for it. But I saw her on Tuesday, going along the Wrack Line, sideways.\n\nSomething\'s moved in. I should so like to know what they left in her.',
     calls: 'It\'s the one with portholes! I\'m told that the others are only crabs!',
     wait: 'It\'s the one with portholes. I\'m told that the others are only crabs.',
     done: 'No bones. The bunks are made, and the blankets have been folded in four.\n\nA ship goes down at night, in a gale, and somebody squares off the blankets? Nobody ever made me fold a thing unless I was going ashore.',
     goals: [kill('constant_heart', 1, 'The Constant Heart boarded', 'wrack_line')], pay: { gear: ['weapon', 'offhand'], rarity: 'rare' },
   },
   calendar: {
-    level: 17, name: 'Subject to Weather', giver: 'quince', after: ['heart'],
-    text: 'All of last year\'s twelve went down on the first Thursday in the month. It isn\'t the tides.\n\nThere\'s a crew over the water, the Black Pennant, with a timetable, in pieces. Get me five.',
+    level: 18, name: 'Subject to Weather', giver: 'quince', ender: 'lyle', after: ['heart'], minLevel: 17,
+    text: 'All of last year\'s twelve went down on the first Thursday in the month. It isn\'t the tides.\n\nThere\'s a crew over the bridge, the Black Pennant, with a timetable, in pieces. Get me five. There\'s a lady over there with a stool, and show them to her. She has a very legal sort of hat.',
     calls: 'Inside pockets! One can hear them singing from here! It\'s rather good!',
     wait: 'Inside pockets. On a still evening one can hear them singing from here. It\'s rather good.',
-    done: '"First Thursday next month, the Charlotte. The month after, the Merry Andrew, subject to weather." These haven\'t sunk yet!\n\nAnd over here there\'s a column for soup. "Soup, for fourteen." I don\'t understand the soup.',
-    goals: [collect(['pennant_hand', 'pennant_gunner', 'pennant_lampman'], 5, 'Pieces of a calendar', 'wreckers_beach', 0.5)], pay: { gear: ['neck', 'head'] },
+    done: '"Thursday, the Charlotte. Next month, the Merry Andrew, subject to weather." Yes, that\'s quite right. I have the fair copy.\n\nBut there\'s a column here for soup. "Soup, for fourteen." The owners never asked for soup. Who authorised soup?',
+    goals: [collect(['pennant_hand', 'pennant_gunner', 'pennant_lampman'], 5, 'Pieces of a timetable', 'wreckers_beach', 0.55)], pay: { gear: ['neck', 'head'] },
   },
   // ── Lessons ──
   lean: {
-    level: 18, name: 'Lean on It', giver: 'hild', classId: 'warrior', after: ['twelve'], weight: 1.2,
+    level: 18, name: 'Lean on It', giver: 'hild', classId: 'warrior', after: ['two_sails'], weight: 1.2,
     text: 'You fight as if you were indoors. Here there\'s always something to lean on. It\'s called Skerrow.\n\nGo to the Bone Yard, get your back to the sea, and take eight of the Empties. Lean in.',
     calls: 'You\'re upright! Stop being upright!',
     wait: 'You\'re upright. Stop being upright.',
@@ -85,7 +77,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('empty', 8, 'Empties leaned on', 'bone_yard')], pay: { gear: ['weapon', 'chest'], ilvl: 20 },
   },
   corks: {
-    level: 18, name: 'That Isn\'t Weather', giver: 'ffion', classId: 'mage', after: ['twelve'], weight: 1.2,
+    level: 18, name: 'That Isn\'t Weather', giver: 'ffion', classId: 'mage', after: ['two_sails'], weight: 1.2,
     text: 'There\'s a wind here that has been going round since Tuesday. Real weather is on its way to somewhere.\n\nStand on the Ledges, at the Old Widowhouse and on the Goat Rigs, and point to where it comes from.',
     calls: 'Eyes shut! Don\'t tell me what you think! Show me your arm!',
     wait: 'Eyes shut. People always see wind much too early.',
@@ -93,7 +85,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('gull_camp', 'The top of the Ledges', { at: by('gull_camp', { want: 'high' }), r: 24 }), explore('widowhouse', 'The Old Widowhouse', { r: 24 }), explore('goat_rigs', 'The Goat Rigs', { r: 26 })], pay: { gear: ['weapon', 'offhand'], ilvl: 20 },
   },
   two_ends: {
-    level: 18, name: 'Somebody on the Other End', giver: 'una', classId: 'ranger', after: ['twelve'], weight: 1.2,
+    level: 18, name: 'Somebody on the Other End', giver: 'una', classId: 'ranger', after: ['two_sails'], weight: 1.2,
     text: 'You only ever look at where the arrow\'s going.\n\nHere\'s a length of line. There\'s bonxies on the Ledges. Get one tired, get a loop on its leg, and feel where it wants to go. Do five.',
     calls: 'Loose in the hand! If it burns, you\'re holding on to it!',
     wait: 'Loose in the hand. If it burns you\'re holding on to it, and that\'s what I said not to do.',

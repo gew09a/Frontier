@@ -24,7 +24,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('false_light', 'The watcher at False Light stopped')], pay: { gear: ['wrists', 'neck', 'waist'] },
   },
   own_rope: {
-    level: 18, name: 'Not My Knot', giver: 'una', after: ['twelve'], minLevel: 16, weight: 1.5, hard: true,
+    level: 18, name: 'Not My Knot', giver: 'una', after: ['two_sails'], minLevel: 16, weight: 1.5, hard: true,
     text: 'They\'ve a fort above the Hard, all rope. They took nine off our roofs. And the stones went in the harbour.\n\nThey\'ve used granny knots. On my rope! Cordage Fort. Get it back.',
     calls: 'Cut nothing! If you have to cut something, cut it at the end!',
     wait: 'Cut nothing. If you have to cut something, cut it at the end.',
@@ -48,7 +48,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('pitch_pots', 'The Pitch Pots put out')], pay: { gear: ['chest', 'head', 'feet'] },
   },
   forms: {
-    level: 18, name: 'I Outrank Them', giver: 'quince', after: ['twelve'], minLevel: 16, weight: 1.5, hard: true,
+    level: 18, name: 'I Outrank Them', giver: 'quince', after: ['heart'], minLevel: 16, weight: 1.5, hard: true,
     text: 'I went to Fort Barnacle, in the east, and asked if they\'d anything to declare.\n\nThey laughed. And one of them filled out a form. It was a very good form. I should like Fort Barnacle, please.',
     calls: 'I\'ll be behind you with the book! A fair way behind you!',
     wait: 'I\'ll be behind you with the book. A fair way behind you. Somebody\'s got to be left to write it up.',
@@ -64,7 +64,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('torn_net_camp', 'Torn Net Camp cleared')], pay: { gear: ['wrists', 'waist', 'ring'] },
   },
   two_lights: {
-    level: 19, name: 'One\'s Got a Hand Behind It', giver: 'merrin', after: ['twelve'], minLevel: 17, weight: 1.3,
+    level: 19, name: 'One\'s Got a Hand Behind It', giver: 'merrin', after: ['as_ordered'], minLevel: 17, weight: 1.3,
     text: 'South-west, six, and there\'s a light where there\'s never been one. Up on Kittiwake Head.\n\nIt\'s telling the ships where to come in. Theirs. There\'s forty of them lying off. Put it out.',
     calls: 'Come up from the lee side! They\'ll have their collars up!',
     wait: 'It\'s still south-west. Come up from the lee side. They\'ll have their collars up.',

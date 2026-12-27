@@ -3,7 +3,7 @@ import type { GoodDraft, SpoilsDraft, ThingDraft, VendorDraft } from '../../draf
 
 export const THINGS: Readonly<Record<string, ThingDraft>> = {
   // ── The Haven ──
-  keg: { name: 'Stranded Keg', verb: 'Roll it out', doing: 'Rolling it out', look: 'powder_keg', area: 'wrack_line', n: 3, want: 'shore' },
+  keg: { name: 'Stranded Keg', verb: 'Roll it out', doing: 'Rolling it out', look: 'powder_keg', area: 'wrack_line', n: 2, want: 'shore' },
   roof_rope: { name: 'Roof Rope', verb: 'Haul it tight', doing: 'Hauling, with a foot on the wall', look: 'wolf_snare', area: 'haven', n: 9, at: by('haven', { within: 58 }), apart: 13, ms: 2200 },
   green_glass: { name: 'Green Sea Glass', verb: 'Pick it up', doing: 'Holding it to the light', look: 'moonpetal', area: 'wrack_line', n: 9, want: 'shore', apart: 16 },
   ballast_stone: { name: 'Round Stone', verb: 'Heft it', doing: 'Guessing at the weight', look: 'restless_grave', area: 'goat_rigs', n: 2, ms: 2000 },

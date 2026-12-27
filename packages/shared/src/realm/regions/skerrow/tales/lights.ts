@@ -4,39 +4,23 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The honest light, which was let go out, and the other one, which has a storm in it. Levels 19 to 22. */
 export const LIGHTS: Readonly<Record<string, TaleDraft>> = {
   oil: {
-    level: 19, name: 'What I Cost', giver: 'loy',
-    text: 'Mrs Thole says the other light costs them nothing. I said, what does it burn? She said, it doesn\'t.\n\nI\'m going to light mine. I want five kegs of oil, off the Pennant, down at Tarpot.',
-    calls: 'Don\'t smoke! I\'m not joking! I had eyebrows!',
-    wait: 'Don\'t smoke. I\'m not joking. I had eyebrows.',
-    done: 'Four nights, if I\'m mean with it.\n\nThey still look for her, you know. A ship comes past, and her head comes round to where the light was. And she waits. And then she goes to that other one, all pretty colours.',
+    level: 20, name: 'Sixty Pairs of Hands', giver: 'walt', after: ['smoke'], minLevel: 18,
+    text: 'Ferris is lighting her? Then he\'ll want oil, and it\'s the Pennant that\'s got it. Tarpot, down the hill. Five kegs.\n\nWe\'ve not lifted a thing in eleven years that wasn\'t a spoon. You only have to get it as far as the door. We\'ll carry.',
+    calls: 'Don\'t smoke down there! I\'m not joking! I had eyebrows!',
+    wait: 'Don\'t smoke down there. I\'m not joking. I had eyebrows.',
+    done: 'Four nights, if he\'s mean with it. He\'ll be mean with it.\n\nThey\'re fighting about who gets to carry. There\'s lads in there putting their good boots on, to go up a hill in the dark. You\'ve no idea what you\'ve done, have you?',
     goals: [use('oil_keg', 5, 'Kegs of oil', 'tarpot')], pay: { gear: ['feet', 'hands'] },
   },
   up_the_cape: {
-    level: 20, name: 'She\'ll Be Cold', giver: 'loy', after: ['oil'], weight: 1.2,
+    level: 19, name: 'She\'ll Be Cold', giver: 'loy', after: ['eleven_more'], minLevel: 18, weight: 1.2,
     text: 'I can carry the can, or the wick, or I can look behind me. I can\'t do all the three.\n\nThere\'s some of that Pennant sat in my kitchen, up the Cape. Would you walk up there with me?',
     calls: 'She\'ll be cold! She used to stay warm till noon, like a horse!',
     wait: 'I\'m not slow. I\'m looking at it.',
     done: 'I\'d a speech ready. "Well, old girl." And then I just stood there and cleaned her. That\'s eleven years of gulls.\n\nShe\'ll go. She only wants somebody to put a match to her who isn\'t going to mind what comes.',
-    goals: [escort('loy', 'cape', [['pennant_hand', 'pennant_hand'], ['squall'], ['pennant_hand', 'pennant_gunner']], 20, 'Ferris Loy walked up the Cape', 'They\'ve had the brass. They\'ve had the stairs, near enough. They never got the lens! They couldn\'t get it out through the door. I said to the fellow who built it, you\'ll never get that out through the door.')], pay: { gear: ['shoulders', 'wrists'] },
-  },
-  lit: {
-    level: 21, name: 'Never Lost a Dinghy', giver: 'loy', after: ['up_the_cape'], hard: true, weight: 1.6,
-    text: 'Every ship she turns round is a month\'s money to the Pennant. And harpies can\'t leave a light alone.\n\nSo it wants somebody to light her, and then stand in the door.',
-    calls: 'Go gently with her! The wick sticks!',
-    wait: 'Light her and stand there. She\'ll do the rest, she knows how.',
-    done: 'I hadn\'t the nerve to look. And then I saw my own shadow go by.\n\nThere was a ship, headed for the pretty one, and she stopped. Like somebody who\'s heard their name in a crowd. And she went about. That\'s one. That\'s one!',
-    goals: [defend('cape_lamp', [['pennant_hand', 'pennant_gunner'], ['harpy', 'harpy', 'harpy'], ['squall', 'squall'], ['pennant_bosun', 'pennant_hand']], 21, 'The old light kept burning', 'cape')], pay: { gear: ['chest', 'head', 'offhand'], rarity: 'rare' },
-  },
-  as_ordered: {
-    level: 20, name: 'As Ordered', giver: 'merrin',
-    text: 'There\'s hail in a strip as wide as a cart. No sky did that.\n\nHe throws the empties out on the sands. Look at seven of the labels, and tell me who they\'re made out to.',
-    calls: 'Don\'t shake them! If one\'s still got the cork in, walk away slowly!',
-    wait: 'Don\'t shake them. If one\'s still got the cork in, put it down and walk away from it slowly.',
-    done: '"Squall, small. As ordered. A. T." He\'s underlined "small". All he wanted was to be some use to somebody.\n\nThis hasn\'t got an order on. It\'s only got a date, eight years ago. "Wind south-west, eleven. Mine."',
-    goals: [use('storm_bottle', 7, 'Labels read', 'glass_sands')], pay: { gear: ['ring', 'waist'] },
+    goals: [escort('loy', 'cape', [['pennant_hand', 'pennant_hand'], ['squall'], ['pennant_hand', 'pennant_gunner']], 19, 'Ferris Loy walked up the Cape', 'They\'ve had the brass. They\'ve had the stairs, near enough. They never got the lens! They couldn\'t get it out through the door. I said to the fellow who built it, you\'ll never get that out through the door.')], pay: { gear: ['shoulders', 'wrists'] },
   },
   sky_glass: {
-    level: 20, name: 'That\'s Only a Tuesday', giver: 'merrin', after: ['as_ordered'],
+    level: 21, name: 'That\'s Only a Tuesday', giver: 'merrin', after: ['date_on_it'], minLevel: 19,
     text: 'Where it strikes the sands it leaves a finger of glass, and I can see the storm that made it. I\'m looking for one in particular.\n\nSeven, please. And break up six that walk.',
     calls: 'Snap them low down! One or two are still cross!',
     wait: 'Snap them low down. They\'re sharp, and one or two are still cross.',
@@ -53,7 +37,7 @@ export const LIGHTS: Readonly<Record<string, TaleDraft>> = {
   },
   // The way up to the light, for whoever has just come to Skerrow: nothing has to be done first.
   not_swede: {
-    level: 20, name: 'He Doesn\'t Like Swede', giver: 'merrin', minLevel: 19,
+    level: 20, name: 'He Doesn\'t Like Swede', giver: 'merrin', after: ['you_never_saw_me'], minLevel: 19,
     text: 'I leave his dinner on the stair, and next day the plate\'s out, washed. Eight years. Today there wasn\'t a plate.\n\nGo down on the Glass Sands and look up at the lamp. Tell me what\'s in the windows.',
     calls: 'Count the windows! If one of them\'s snowing, that\'s all right! That\'s only the pantry!',
     wait: 'Glass Sands, and look up. If one of the windows is snowing, that\'s all right. That\'s only the pantry.',
