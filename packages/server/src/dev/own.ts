@@ -2,20 +2,26 @@ import type { DevCommand } from '@frontier/shared';
 import { nameKey } from '@frontier/shared/validation';
 
 /**
- * Dev commands on a server where others play: for the owner of the game alone, and only those that touch nobody but himself.
- * Who that is stands in DEV_CHARACTERS: whoever's account owns a character of one of these names has them, with all of his
- * characters. Nobody else can come by such a name (http/api.ts), so nobody comes by the commands.
+ * Dev commands on a server where others play: for the owner of the game alone. Who that is stands in DEV_CHARACTERS: whoever's
+ * account owns a character of one of these names has them, with all of his characters. Nobody else can come by such a name
+ * (http/api.ts), so nobody comes by the commands. No name set: nobody has them.
+ *
+ * 'own': he. 'all': everybody, on a server that runs for building the game (DEV_COMMANDS); what belongs to the desk is not theirs.
  */
 export type DevRights = 'none' | 'own' | 'all';
 
-/** All kinds, so that a new command has to say here whether it reaches further than the one who gives it. */
-const OWN: Readonly<Record<DevCommand['k'], boolean>> = {
-  level: true, ready: true, page: true, xp: true, learnAll: true, respec: true, talentTree: true, giveItem: true, giveSet: true, giveGood: true, coins: true, craft: true,
-  heal: true, god: true, speed: true, fly: true, goto: true, teleport: true, dungeon: true, dungeonAt: true, tale: true, quest: true, find: true, finds: true,
-  // These change the world for everybody in it.
-  scene: false, town: false, hold: false, event: false, resetZone: false, kill: false, setNode: false, addNodeXp: false, advanceDays: false, siegeDeclare: false, siegeSet: false, siegeEnd: false, clock: false,
+/** How far a command reaches: only himself; the desk of the owner (dev/desk.ts), with which he sees and moves others; or the world of everybody in it. */
+type Reach = 'self' | 'desk' | 'world';
+/** All kinds, so that a new command has to say it here. */
+const REACH: Readonly<Record<DevCommand['k'], Reach>> = {
+  level: 'self', ready: 'self', page: 'self', xp: 'self', learnAll: 'self', respec: 'self', talentTree: 'self', giveItem: 'self', giveSet: 'self', giveGood: 'self', coins: 'self', craft: 'self',
+  heal: 'self', god: 'self', speed: 'self', fly: 'self', goto: 'self', teleport: 'self', dungeon: 'self', dungeonAt: 'self', tale: 'self', quest: 'self', find: 'self', finds: 'self',
+  self: 'desk', people: 'desk', person: 'desk', mute: 'desk', unwatch: 'desk', toPoint: 'desk',
+  scene: 'world', town: 'world', hold: 'world', event: 'world', resetZone: 'world', kill: 'world', setNode: 'world', addNodeXp: 'world', advanceDays: 'world', siegeDeclare: 'world', siegeSet: 'world', siegeEnd: 'world', clock: 'world',
 };
-export const mayRun = (rights: DevRights, k: DevCommand['k']): boolean => rights === 'all' || (rights === 'own' && OWN[k]);
+export const mayRun = (rights: DevRights, k: DevCommand['k']): boolean => (rights === 'own' ? REACH[k] !== 'world' : rights === 'all' && REACH[k] !== 'desk');
+/** Why not. Null: he is not told that there is such a thing. */
+export const refusal = (rights: DevRights, k: DevCommand['k']): string | null => (rights === 'own' ? 'Not here: that would change the world for everybody.' : REACH[k] === 'desk' ? null : 'Dev commands are disabled on this server.');
 
 /** `names`: as in DEV_CHARACTERS. `mine`: the characters of one account. */
 export const ownsOneOf = (names: readonly string[], mine: readonly { name: string }[]): boolean => mine.some((c) => names.includes(nameKey(c.name)));

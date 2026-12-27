@@ -9,6 +9,7 @@ import { createPlayerControl, type PlayerControl } from './control.ts';
 import { EMPTY_QUESTS, type QuestLogState } from '../world/types.ts';
 import { NO_CRAFTS, type CraftNode, type CraftState, type Station } from '@frontier/shared/crafts';
 import { NO_FINDS, type FindLog } from '../world/finds/log.ts';
+import type { OwnTools } from '../dev/desk.ts';
 import type { TownRole } from '../world/settlements/people.ts';
 import type { HoldRole } from '../world/war/types.ts';
 import { NO_TALES, type TaleLog } from '../world/vale/tales.ts';
@@ -122,6 +123,8 @@ export interface PlayerEntity extends EntityBase {
   /** Waystones of the continent they have touched, by site id. Replaced, never mutated; saved. */
   ways: readonly string[];
   god: boolean;
+  /** The desk of the one who runs the game (dev/desk.ts), while he is here. Null in everybody else. Never saved. */
+  own: OwnTools | null;
   control: PlayerControl;
   casting: PlayerCast | null;
   /** End of the last cast. A queued spell starts from here, never from when its key was pressed. */
@@ -266,7 +269,7 @@ export function createPlayer(id: number, name: string, classId: ClassId, level: 
     },
     inv: { bag: [], gear: emptyGear(), total: {}, coins: 0, goods: {} },
     bank: [], bankOpen: null, tales: NO_TALES, finds: NO_FINDS, crafts: NO_CRAFTS, skills: null, talents: NO_TALENTS, build: plainBuild(classId, known), barSaved: false, hound: false, procReady: new Map(), seen: [], shop: null, trainerOpen: null, meal: 0,
-    zoneId: 'sandbox', zoneKey: 'sandbox', outside: null, party: null, quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, mount: null, haste: 1, ways: [], god: false, control: createPlayerControl(), outbox: [], viewReset: false,
+    zoneId: 'sandbox', zoneKey: 'sandbox', outside: null, party: null, quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, mount: null, haste: 1, ways: [], god: false, own: null, control: createPlayerControl(), outbox: [], viewReset: false,
   };
 }
 
@@ -303,6 +306,8 @@ function blankWire(id: number, k: EntityKind, d: string): EntityFull {
 /** Metres above the ground at which nobody down there bothers with a rider any more, nor the other way round. */
 export const OUT_OF_REACH = 14;
 /** Somebody flying well above everything that has claws. */
+/** Nobody but himself is told that he is there: neither he, nor the hound at his heels. */
+export const isVeiled = (e: Entity, me: PlayerEntity, players: ReadonlyMap<number, PlayerEntity>): boolean => (e.kind === 'player' ? e.own !== null && e.own.unseen && e !== me : e.kind === 'npc' && e.pack !== null && e.pack.owner !== me.id && players.get(e.pack.owner)?.own?.unseen === true);
 export const isAloft = (e: Entity): boolean => e.kind === 'player' && e.move.mode === FLYING && e.wire.h > OUT_OF_REACH;
 
 export const round2 = (v: number): number => Math.round(v * 100) / 100;

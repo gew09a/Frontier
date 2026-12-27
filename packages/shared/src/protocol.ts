@@ -19,6 +19,7 @@ import type { FriendClientMsg, FriendServerMsg } from './protocol/friends.ts';
 import type { PartyClientMsg, PartyDevCommand, PartyServerMsg } from './protocol/party.ts';
 import type { CivicClientMsg, CivicDevCommand, CivicServerMsg } from './protocol/cities.ts';
 import type { WarDevCommand, WarServerMsg } from './protocol/war.ts';
+import type { OwnerDevCommand, OwnerServerMsg } from './protocol/dev.ts';
 import type { WorldClientMsg, WorldDevCommand, WorldServerMsg } from './protocol/worldserver.ts';
 import type { FindClientMsg, FindDevCommand, FindEvent, FindServerMsg } from './protocol/finds.ts';
 import type { CraftClientMsg, CraftDevCommand, CraftEvent, CraftServerMsg } from './protocol/crafts.ts';
@@ -111,7 +112,8 @@ export type DevCommand =
   /** Game days per real hour, from now on and across restarts. */
   | { k: 'clock'; scale: number }
   | TalentDevCommand
-  | FindDevCommand | CraftDevCommand;
+  | FindDevCommand | CraftDevCommand
+  | OwnerDevCommand;
 
 // ── Server → client ─────────────────────────────────────────────────────────────
 
@@ -372,7 +374,7 @@ export interface SnapMsg {
 export type ServerMsg =
   | WorldServerMsg
   | CivicServerMsg
-  | { t: 'welcome'; id: number; zone: ZoneId; time: number; /** The clock on the server's wall, in ms: the hour of the day and the weather go by it. */ wall: number; tick: number; self: SelfState; you: EntityFull; inv: InventoryState; dev: boolean; ephemeral: boolean }
+  | { t: 'welcome'; id: number; zone: ZoneId; time: number; /** The clock on the server's wall, in ms: the hour of the day and the weather go by it. */ wall: number; tick: number; self: SelfState; you: EntityFull; inv: InventoryState; /** May give dev commands. Left out for everybody else. */ dev?: true; ephemeral: boolean }
   /** Moved to another zone or teleported: drop all entities and prediction history. */
   | { t: 'zone'; zone: ZoneId; x: number; z: number; yaw: number }
   | SnapMsg
@@ -407,9 +409,11 @@ export type ServerMsg =
   | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
   | { t: 'error'; code: string; message: string }
   | ContentServerMsg
-  | FindServerMsg | CraftServerMsg;
+  | FindServerMsg | CraftServerMsg
+  | OwnerServerMsg;
 
 export * from './protocol/content.ts';
 export type * from './protocol/finds.ts';
+export * from './protocol/dev.ts';
 export type * from './protocol/crafts.ts';
 export * from './protocol/talents.ts';

@@ -24,6 +24,7 @@ import { tellPieces } from '../world/vale/pieces.ts';
 import { tellScenes } from '../world/realm/scenes.ts';
 import { forgetTowns } from '../world/settlements/run.ts';
 import { forgetWar } from '../world/war/run.ts';
+import { createDesk, eyesOf, type Seat } from '../dev/desk.ts';
 import { ownsOneOf, type DevRights } from '../dev/own.ts';
 import { createBarter } from './barter.ts';
 import { createFriends } from './friends.ts';
@@ -72,7 +73,7 @@ interface Session {
   inbound: DelayLine;
   outbound: DelayLine;
   validator: Validator;
-  joined: { player: PlayerEntity; view: ClientView } | null;
+  joined: { player: PlayerEntity; view: ClientView; since: number } | null;
   /** Login this connection joined with, and whether it is still being let in. */
   login: string | null;
   account: string | null;
@@ -121,6 +122,9 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
   const friends = createFriends({ world, rows: persistence?.friends ?? null, log: opts.log, scale: opts.rateLimitScale, graceMs: opts.friendGraceMs });
   const barter = createBarter({ world, saver: persistence?.saver ?? null, log: opts.log, scale: opts.rateLimitScale });
 
+  const seats = function* (): Generator<Seat> { for (const s of sessions) if (s.joined && !s.closed) yield { player: s.joined.player, account: s.account, owner: s.dev === 'own', since: s.joined.since, rttMs: s.rttMs }; };
+  const desk = createDesk({ world, seats, kick: (p) => { for (const s of sessions) if (s.joined?.player === p) kick(s, 'sent_out', 'You have been sent out of the world for now. You can come back in.'); } });
+
   /** Characters whose connection is gone, but who are still in the world. */
   const lingering = new Map<string, { player: PlayerEntity; until: number }>();
   const lingerMs = opts.lingerMs ?? LINGER_MS, joins = createRateLimiter(JOINS, opts.rateLimitScale);
@@ -162,6 +166,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     s.joined = null;
     friends.leave(player);
     barter.leave(player);
+    desk.leave(player);
     if (id !== null) online.delete(id);
     if (now || closing || id === null || !hasUnfinished(zone, player)) return depart(player);
     abandonPlayer(zone, player);
@@ -199,7 +204,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     const view = createView();
     primeView(view, player);
     player.oneWayMs = s.rttMs / 2;
-    s.joined = { player, view };
+    s.joined = { player, view, since: performance.now() };
     if (player.characterId !== null) online.set(player.characterId, s);
     // First the map: the client builds the zone from it when `welcome` arrives.
     if (world.living) { send(s, wholeWorld(world.living)); send(s, wholeWar(world.living, player)); }
@@ -212,8 +217,9 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     forgetWar(player);
     send(s, {
       t: 'welcome', id: player.id, zone: zone.def.id, time: performance.now(), wall: wallClock.now(), tick: zone.tick,
-      self: player.self, you: player.wire, inv: player.inv, dev: s.dev !== 'none', ephemeral: persistence === null,
+      self: player.self, you: player.wire, inv: player.inv, ...(s.dev === 'none' ? {} : { dev: true as const }), ephemeral: persistence === null,
     });
+    if (s.dev === 'own') desk.enter(player);
     if (player.ways.length > 0) send(s, { t: 'ways', known: [...player.ways] });
     if (Object.keys(player.finds).length > 0) send(s, tellFinds(player));
     send(s, tellCrafts(player));
@@ -250,7 +256,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     const own = id ? await p.characters.find(who.accountId, id) : null;
     if (!id || !own) return kick(s, 'not_found', 'That character does not exist.');
     s.account = who.accountId;
-    if (s.dev === 'none' && opts.devCharacters.length > 0 && ownsOneOf(opts.devCharacters, await p.characters.list(who.accountId))) s.dev = 'own';
+    if (opts.devCharacters.length > 0 && ownsOneOf(opts.devCharacters, await p.characters.list(who.accountId))) s.dev = 'own';
     s.away = own.away;
     // Only now, or a stranger could use up somebody else's tries.
     const wait = joins.take(id);
@@ -317,7 +323,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     if (msg.t === 'join') return join(s, msg);
     // Intents before joining are a harmless race (keys held during login), so they are dropped quietly.
     if (!s.joined) return;
-    try { applyIntent({ world, player: s.joined.player, now, dev: s.dev, log: opts.log, broadcastChat, friends, barter }, msg); } catch (err) { putOut(s, `handling ${msg.t}`, err); }
+    try { applyIntent({ world, player: s.joined.player, now, dev: s.dev, desk, log: opts.log, broadcastChat, friends, barter }, msg); } catch (err) { putOut(s, `handling ${msg.t}`, err); }
   };
 
   let faultLogs = 0, faultsSince = 0;
@@ -400,11 +406,11 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
   }, PING_EVERY_MS);
 
   const flushSession = (s: Session, { player, view }: NonNullable<Session['joined']>, news: readonly string[], war: boolean): void => {
-    const zone = zoneOf(world, player);
+    const eye = eyesOf(player), zone = zoneOf(world, eye);
     // Before the snapshot, so new walls are up on both sides when positions arrive.
     for (const text of news) sendText(s, text);
     if (war) send(s, siegesFor(world.living!, player));
-    collectEvents(view, zone, player);
+    collectEvents(view, zone, player, eye);
     for (const msg of player.outbox) send(s, msg);
     player.outbox.length = 0;
     if (player.viewReset) { resetView(view); player.viewReset = false; }
@@ -412,7 +418,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     const backlog = s.ws.bufferedAmount;
     if (backlog > BACKLOG_KILL) { s.ws.terminate(); return; }
     // Skipping is safe: whoever has missed a tick gets everything in view whole with the next one.
-    if (backlog <= BACKLOG_SKIP) sendText(s, buildSnapshot(view, zone, player));
+    if (backlog <= BACKLOG_SKIP) sendText(s, buildSnapshot(view, zone, player, eye));
   };
 
   return {
@@ -420,6 +426,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
       clearFaults();
       friends.tend();
       barter.tend();
+      desk.tend();
       const at = performance.now();
       for (const { player, until } of [...lingering.values()]) {
         player.outbox.length = 0;

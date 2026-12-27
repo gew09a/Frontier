@@ -194,5 +194,7 @@ export function removeEntity(zone: Zone, id: number): void {
 
 /** Queue an event for everyone near (x, z), or for a single player when `to` is set. */
 export function emitAt(zone: Zone, ev: GameEvent, x: number, z: number, to: number | null = null): void {
+  // Of somebody whom nobody is to see nobody hears either.
+  if (to === null) { const who = 'src' in ev ? ev.src : 'id' in ev ? ev.id : null; if (typeof who === 'number' && zone.players.get(who)?.own?.unseen) to = who; }
   zone.events.push({ ev, x, z, to, text: null });
 }
