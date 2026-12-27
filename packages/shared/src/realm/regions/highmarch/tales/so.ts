@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** What was said at the Ring, what thirty-one people died of, and who came to the second wedding. Level 26. */
 export const SO: Readonly<Record<string, TaleDraft>> = {
   say_it: {
-    level: 26, name: 'It Is So', giver: 'uhl', ender: 'bodil', after: ['four_lines', 'bell', 'gorrin'], weight: 1.6, minLevel: 25,
+    page: 11, level: 26, name: 'It Is So', giver: 'uhl', ender: 'bodil', after: ['the_wall', 'bell', 'gorrin'], weight: 1.6, minLevel: 25,
     text: 'The umpire has called both of them to the Ring, tonight, and I am to come and say it.\n\nWhen I go among them they run. If you walk beside me, they will look at you first.',
     calls: 'There are some who would rather I did not. Two of them are in a tree.',
     wait: 'I am walking slowly because of the bridge. It is not a strong bridge.',
@@ -20,7 +20,7 @@ export const SO: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Ask Ulla Tolm for Morrit')], pay: { goods: { potion: 3, might: 1 } },
   },
   wedding: {
-    level: 26, name: 'Thirty-Eight People and Two Dogs', giver: 'esk', ender: 'perrock', after: ['died_of', 'better_word'], hard: true, group: 2, weight: 2.4,
+    page: 12, level: 26, name: 'Thirty-Eight People and Two Dogs', giver: 'esk', ender: 'perrock', after: ['say_it', 'died_of', 'better_word'], hard: true, weight: 2.4,
     text: 'He came with an insult ready, and what came out was "Will you". And then he couldn\'t finish. The great wet loaf.\n\nSo it\'s at the Falls. Only the song\'s dead have heard. Keep them off the table?',
     calls: 'I\'ve told him to wear the hat! I can\'t believe I said that!',
     wait: 'I\'ve told Brannick to wear the hat. I can\'t believe I said that.',

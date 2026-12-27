@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Two clans, one umpire, a wet loaf, and some young men who have read to the end. Levels 21 to 24. */
 export const FEUD: Readonly<Record<string, TaleDraft>> = {
   umpire: {
-    level: 21, name: 'The Goat Is Still Disputed', giver: 'morrit', ender: 'bodil', after: ['nine_cows'], weight: 0.5,
+    page: 4, level: 22, name: 'The Goat Is Still Disputed', giver: 'morrit', ender: 'bodil', after: ['nine_cows', 'ask_the_dead'], minLevel: 20, weight: 0.5,
     text: 'You\'ve knocked a Tolm over, so you\'ll have to go in the book!\n\nThe umpire\'s at the Ring, north, by the bridge. Tell her six cows and a shout.',
     calls: 'And that the goat is still disputed! She\'ll close her eyes for a bit!',
     wait: 'North, over the lake. Take her something to eat. She\'s paid by both of us, so she\'s hardly paid.',
@@ -12,7 +12,7 @@ export const FEUD: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Report to the umpire at the Ring')],
   },
   wet_loaf: {
-    level: 21, name: 'The Worst Person in the Highmarch', giver: 'brannick', ender: 'esk', after: ['nine_cows'], weight: 0.6,
+    level: 22, name: 'The Worst Person in the Highmarch', giver: 'brannick', ender: 'esk', after: ['nine_cows', 'ask_the_dead'], minLevel: 20, weight: 0.6,
     text: 'I need an insult taken to Galehold, for Esk Tolm. She called me a wet loaf, in front of forty men!\n\n"You\'ve a voice like a gate, and I\'d know it anywhere." Say it to her face.',
     calls: '"I\'d KNOW it." Not "I know it"! Do you think it wants her hair in?',
     wait: '"I\'d know it anywhere." Not "I know it". "I\'d KNOW it."',
@@ -20,15 +20,15 @@ export const FEUD: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Insult Esk Tolm at Galehold')],
   },
   better_word: {
-    level: 22, name: 'Something to Remember It By', giver: 'esk', ender: 'brannick', after: ['wet_loaf'],
-    text: 'You send something with an insult, so he\'s to look at it every day. Seven roof crow\'s feathers, from the Broch, for that hat.\n\nAnd tell him he couldn\'t find his own feet in the dark.',
+    level: 23, name: 'Something to Remember It By', giver: 'esk', ender: 'brannick', after: ['wet_loaf'], minLevel: 21,
+    text: 'You send something with an insult, so he\'s to look at it every day. Seven roof crow\'s feathers, off the Grazings, for that hat.\n\nAnd tell him he couldn\'t find his own feet in the dark.',
     calls: '"And you ought to have somebody with you!" What are you smiling at?',
     wait: 'Long ones. If they\'re short he\'ll think that I don\'t mean it.',
     done: '"You ought to have somebody with you." Was she angry? Was it the kind where she goes red just here?\n\nAnd seven! You send one, in a dead fish, that\'s the custom. I\'ll need to sit down. I\'m going to need a much bigger insult.',
-    goals: [collect('roof_crow', 7, 'Long black feathers', 'broken_broch', 0.6)], pay: { gear: ['back', 'hands'] },
+    goals: [collect('roof_crow', 7, 'Long black feathers', 'upper_grazings', 0.6)], pay: { gear: ['back', 'hands'] },
   },
   same_nine_cows: {
-    level: 22, name: 'The Same Nine Cows', giver: 'ulla', after: ['wet_loaf'],
+    level: 23, name: 'The Same Nine Cows', giver: 'ulla', after: ['other_half'], minLevel: 21,
     text: 'The Varrick have had nine of my cows, off the Upper Grazings! The red one\'s Duchess.\n\nBring me six. Leave the calves. The green on their ears comes off with spit.',
     calls: 'And shout "TOLM"! It\'s a short name, you\'ve got to lean on it!',
     wait: 'And shout "TOLM". It\'s a short name, you\'ve got to lean on it.',
@@ -44,7 +44,7 @@ export const FEUD: Readonly<Record<string, TaleDraft>> = {
     goals: [use('wall_stone', 6, 'Mason\'s marks copied', 'march_wall')], pay: { gear: ['wrists', 'feet'] },
   },
   no_edges: {
-    level: 23, name: 'No Edges', giver: 'bodil', after: ['higher_wall'], minLevel: 22,
+    level: 25, name: 'No Edges', giver: 'bodil', after: ['quorum'], minLevel: 23,
     text: 'There\'s a camp up by the Cairns. Green lads and blue lads round one fire, at last! And they\'ve painted their faces red, and they\'ve been sharpening.\n\nFile down all you find, and knock some sense in.',
     calls: 'Both sides of the blade! Then try it on your thumb!',
     wait: 'Both sides of the blade. Then try it on your thumb. Then do it again.',
@@ -52,7 +52,7 @@ export const FEUD: Readonly<Record<string, TaleDraft>> = {
     goals: [use('edge_rack', 5, 'Racks of blades filed blunt', 'cairn_camp'), kill(['hothead', 'red_seer'], 8, 'Ninety-Niners knocked flat', 'cairn_camp')], pay: { gear: ['head', 'offhand'] },
   },
   gorrin: {
-    level: 24, name: 'He Never Went In to Dinner', giver: 'bodil', after: ['no_edges'], hard: true, weight: 1.7,
+    level: 25, name: 'He Never Went In to Dinner', giver: 'bodil', after: ['no_edges'], hard: true, weight: 1.7,
     text: 'Gorrin Varrick has two brothers on that stone. Everyone else sings it, and goes in to dinner. He never went in.\n\nHe\'s got the big tent, up at the red camp. Stop him.',
     calls: 'When he\'s hurt he doesn\'t get slower! He gets surer!',
     wait: 'He\'ll tell you which verse you\'re in. You\'re not in any verse. You tell him that.',

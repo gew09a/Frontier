@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The ogres, who were there, and would like it to be right. Levels 23 to 26. */
 export const EXACT: Readonly<Record<string, TaleDraft>> = {
   third_verse: {
-    level: 23, name: 'At the Third Verse', giver: 'pim', after: ['wet_loaf'], minLevel: 22,
+    level: 23, name: 'At the Third Verse', giver: 'pim', after: ['other_half'], minLevel: 21,
     text: 'That\'s sky, that is! Always at the third verse there\'s a rock comes through my roof.\n\nIt\'s the ogres, up on Gale Scarp. Fetch me five they haven\'t thrown yet.',
     calls: 'We\'re doing it quietly tonight! We\'ve put a mattress up!',
     wait: 'We\'re doing it quietly tonight. We\'ve put a mattress up.',
@@ -12,7 +12,7 @@ export const EXACT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('thrown_rock', 5, 'Rocks turned over', 'gale_scarp')], pay: { gear: ['head', 'feet'] },
   },
   was_there: {
-    level: 24, name: 'Somebody Who Was There', giver: 'pim', ender: 'uhl', after: ['third_verse'], weight: 0.6, minLevel: 22,
+    page: 6, level: 23, name: 'Somebody Who Was There', giver: 'pim', ender: 'uhl', after: ['third_verse', 'other_half'], weight: 0.6, minLevel: 21,
     text: 'If he knows how many dogs there were, he was there! Nobody\'s left who was there.\n\nOne of them sits by himself, at the near end of the Scarp, with a small neat pile. Ask him? I\'m terrified.',
     calls: 'Don\'t say "about"! Don\'t say "roughly"!',
     wait: 'Don\'t say "about". Don\'t say "roughly". I said "roughly" to one of them once, out of a window.',
@@ -20,7 +20,7 @@ export const EXACT: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Speak with whoever was there')],
   },
   it_was_jam: {
-    level: 24, name: 'It Was Jam', giver: 'uhl', after: ['was_there'], minLevel: 23,
+    level: 24, name: 'It Was Jam', giver: 'uhl', after: ['was_there'], minLevel: 22,
     text: 'They sing, "And the falls ran red." It was jam. A dog knocked over the jam.\n\nGo to Clatter Falls. Stand where the table stood, where it was red, and where they went.',
     calls: 'The third place is behind the water. Nobody was looking there. I was.',
     wait: 'The falls are loud. This is not my opinion. It is a loud place.',
@@ -28,7 +28,7 @@ export const EXACT: Readonly<Record<string, TaleDraft>> = {
     goals: [{ t: 'explore', area: 'clatter_falls', at: by('clatter_falls', { want: 'flat', within: 50 }), r: 22, label: 'Where the table stood' }, { t: 'explore', area: 'clatter_falls', at: by('clatter_falls', 's', 80), r: 20, label: 'Where it was red' }, { t: 'explore', area: 'clatter_falls', at: by('clatter_falls', 'ne', 95), r: 20, label: 'Where they went' }], pay: { gear: ['chest', 'neck'] },
   },
   the_wall: {
-    level: 25, name: 'Not Shouting', giver: 'uhl', after: ['it_was_jam'], minLevel: 24,
+    page: 10, level: 25, name: 'Not Shouting', giver: 'uhl', after: ['it_was_jam', 'quorum'], minLevel: 23,
     text: 'You will tell them, and they will say, "Who says so?" You will say, "An ogre." They will throw something.\n\nSo bring them our wall. It is north. Copy six panels. The masons do not like hands.',
     calls: 'Do not add anything. People add a little hat. I do not know why.',
     wait: 'Chalk, and lay the cloth flat. If there is a crease you have copied a crease.',
@@ -36,7 +36,7 @@ export const EXACT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('carved_panel', 6, 'Panels copied', 'ogre_ground')], pay: { gear: ['shoulders', 'wrists'] },
   },
   ugmund: {
-    level: 25, name: 'Two Sheep', giver: 'uhl', after: ['the_wall'], hard: true, weight: 1.8,
+    level: 25, name: 'Two Sheep', giver: 'uhl', after: ['say_it'], hard: true, weight: 1.8,
     text: 'One of us says things that did not happen. First the sheep was larger. Then it was a wolf. Now he is a king.\n\nUgmund, on the Cold Grazing. Stop him. He is my brother.',
     calls: 'There is no throne. It is a wall that fell down. He sits on it.',
     wait: 'He is on the Cold Grazing. There is no throne. It is a wall that fell down. He sits on it.',
