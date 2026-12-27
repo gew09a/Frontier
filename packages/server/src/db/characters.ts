@@ -24,8 +24,8 @@ export interface CharacterSave {
   tales: TaleChanges;
   /** Waiting rewards that this state already contains. */
   claims: readonly string[];
-  /** How long he has been played, all in all. Not what has been added: a save that is repeated must not count twice. */
-  playedMs: number;
+  /** How long he has been played, all in all. Not what has been added: a save that is repeated must not count twice. Left out: as it is. */
+  playedMs?: number;
 }
 
 /** Ends a transaction in which somebody was found to be gone. */
@@ -65,10 +65,10 @@ export async function writeCircle(sql: Sql, { saves, trades }: SaveCircle): Prom
 /** The row itself, and out with what is no longer there. */
 async function takeRow(sql: Sql, { id, lease, version, state, items, playedMs }: CharacterSave): Promise<boolean> {
   const row = await sql(
-    `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, coins = $12, goods = $13, skills = $14, seen = $15, talents = $16, action_bar = $17, ways = $18, finds = $19, crafts = $20, played_ms = $21, last_played_at = now()
+    `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, coins = $12, goods = $13, skills = $14, seen = $15, talents = $16, action_bar = $17, ways = $18, finds = $19, crafts = $20, played_ms = coalesce($21, played_ms), last_played_at = now()
      where id = $1 and lease = $2 and save_version < $3 and deleted_at is null`,
     [id, lease, version, state.level, state.xp, state.zone, state.at?.x ?? null, state.at?.z ?? null, state.at?.yaw ?? null, state.hp, state.resource, state.inv.coins, JSON.stringify(state.inv.goods), state.skills === null ? null : JSON.stringify(state.skills), [...state.seen],
-      JSON.stringify(state.talents), state.bar === null ? null : JSON.stringify(state.bar), [...state.ways], JSON.stringify(state.finds), JSON.stringify(state.crafts), playedMs],
+      JSON.stringify(state.talents), state.bar === null ? null : JSON.stringify(state.bar), [...state.ways], JSON.stringify(state.finds), JSON.stringify(state.crafts), playedMs ?? null],
   );
   if (row.count !== 1) return false;
   if (items.remove === 'all') await sql('delete from character_items where character_id = $1', [id]);
