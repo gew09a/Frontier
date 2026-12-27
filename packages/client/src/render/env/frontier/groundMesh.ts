@@ -198,7 +198,7 @@ const PLAIN_FRAG = /* glsl */`
 
 export function createGroundMaterial(g: Pick<GroundData, 'uniforms'>, paint?: Land['paint']): THREE.MeshToonMaterial {
   return createWorldMaterial({
-    key: paint ? `ground-${paint.key}` : 'ground', late: LATE.ground,
+    key: paint ? `ground-${paint.key}` : 'ground', late: LATE.land,
     patch: (s) => {
       if (paint?.dim) { s.uniforms.uDimMap = (g.uniforms as unknown as Record<string, THREE.IUniform>)[paint.dim.map]!; s.uniforms.uDim = paint.dim.much; }
       s.uniforms.uMask = g.uniforms.uMask; s.uniforms.uRect = g.uniforms.uRect;

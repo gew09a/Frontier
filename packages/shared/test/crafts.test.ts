@@ -1,7 +1,7 @@
 import { ARMOR_SLOTS, ARMOR_WORTH, GOODS, INVENTORY_SIZE, ITEM_BASES, STYLES, clientMsgSafe, describeLook, PALETTES, isArm, itemPoints, itemWorth, levelNeeded, madeFor, rollItem, mulberry32, statPoints } from './craftsHelp.ts';
 import { describe, expect, it } from 'vitest';
 import {
-  CRAFT_NODES, MATERIAL_LIST, RECIPE_CHANCE, RECIPE_LIST, RECIPE_QUALITY, knowsPattern, recipesFrom, NODE_GIVES, NO_CRAFTS, OPEN_TRADES, PATTERN_LIST, TEACHES, TRADE_IDS, billOf, craftProblem, craftsFrom, cutsFor, handIn, handOf, hideOf, isGrown, layDown, learnBy, levelOf, madeItem, materialOf, nodesNear, patternOf, pointsFor,
+  CRAFT_NODES, MATERIAL_LIST, RECIPE_CHANCE, RECIPE_LIST, RECIPE_QUALITY, knowsPattern, recipesFrom, NODE_GIVES, NO_CRAFTS, OPEN_TRADES, PATTERN_LIST, TEACHES, TRADES, TRADE_IDS, billOf, craftProblem, craftsFrom, cutsFor, handIn, handOf, hideOf, isGrown, layDown, learnBy, levelOf, madeItem, materialOf, nodesNear, patternOf, pointsFor,
   stuffOf, takeNode, takeUp, tradeProblem, valeStations, workshopFee, type CraftState,
 } from '../src/crafts/index.ts';
 import { ENEMIES, keepsGood, stackOf } from '../src/index.ts';
@@ -166,7 +166,9 @@ describe('where it lies', () => {
     for (const id of ['bogling', 'cutthroat', 'skeleton', 'spinner', 'straw_man'] as const) expect(hideOf(ENEMIES[id], 5), id).toBeNull();
   });
   it('is worked where the houses for it stand', () => {
-    expect([...new Set(valeStations().map((s) => s.trade))].sort()).toEqual([...OPEN_TRADES].sort());
+    // The other two are taught in Briarvale and worked beyond it; the server's homes.test.ts looks whether there is one where they say.
+    expect(valeStations().map((s) => s.trade).sort()).toEqual(['leatherworker', 'smith']);
+    for (const t of OPEN_TRADES) expect(TRADES[t].where === undefined, t).toBe(valeStations().some((s) => s.trade === t));
     for (const t of OPEN_TRADES) expect(PATTERN_LIST.filter((p) => !p.recipe && p.trade === t).length).toBeGreaterThanOrEqual(10);
     expect(TRADE_IDS).toHaveLength(5); expect(INVENTORY_SIZE).toBeGreaterThan(0);
   });

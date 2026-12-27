@@ -9,7 +9,7 @@ import { createFinish, type Finish } from './finish.ts';
 import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { createPrimer, type Primer } from './priming.ts';
 import { breathe } from '../steps.ts';
-import { nearestFirst } from './order.ts';
+import { nearestFirst, paintFrom } from './order.ts';
 import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms, viewFocus } from './materials/index.ts';
 
 const MAX_DPR = 2;
@@ -75,6 +75,7 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
         try { finish = createFinish(gl); gl.getDrawingBufferSize(px); finish.setSize(px.x, px.y); } catch (err) { finish = null; console.warn('drawing without the finish', err); }
       }
       clock?.begin();
+      paintFrom(camera.position);
       if (finished && finish) finish.render(scene, camera); else gl.render(scene, camera);
       clock?.end();
       stats.drawCalls = gl.info.render.calls;

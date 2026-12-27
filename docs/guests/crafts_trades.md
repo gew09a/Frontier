@@ -1,10 +1,10 @@
 # Two more trades, found recipes, and small things (`crafts_trades`)
 
-Number 9 of the order in pull request 1. Two more trades, places to work in every country, sixteen patterns that somebody has to be relieved of first, and rings, amulets and trinkets. In the game: Larkwell, Nell Barrowby (weaving) and Tamsin Vale (woodwork); a loom and a workbench stand in the storehouse there, a long table in Cooper's Row. `docs/CRAFTS.md` has the reasons, `STATUS.md` what is not measured.
+Number 9 of the order in pull request 1. Two more trades, places to work in every country, sixteen patterns that somebody has to be relieved of first, and rings, amulets and trinkets. In the game: Larkwell, Nell Barrowby (weaving) and Tamsin Vale (woodwork); one works from Hollowdown on, first in the storehouse of Wethercross. `docs/CRAFTS.md` has the reasons, `STATUS.md` what is not measured.
 
 ## What it is
 1. **Weaver and woodwright take pupils.** 57 patterns instead of 27, small things included. A mage could make two things of the 27, now twenty-five; every class can make its weapon and a whole suit out of two trades.
-2. **Places to work.** The code found no anvil outside Briarvale, though `STATUS.md` said so. Now the smithies and armourers' of the continent can be worked in, and the storehouses have a loom and a workbench. All four trades in every country.
+2. **Places to work.** The code found no anvil outside Briarvale, though `STATUS.md` said so. Now the smithies and armourers' of the continent can be worked in, and its storehouses have a loom and a workbench. All four trades in every country; Briarvale has anvil and bench, as before.
 3. **Recipes one finds.** Sixteen, four to a trade, on people and beasts of Briarvale and Hollowdown. What is made with one has the level of the usual thing and 1.06 of its points: over a rare find (1.05 at best), under a boss's named one (1.08). The dice are in the finding, none at the anvil.
 4. **Rings, amulets and small things.** Ten patterns for the five places no trade could fill, rares of their level with the usual budget. The bases were there already.
 
@@ -23,7 +23,7 @@ All of it, there is no folder for crafting. By place:
 - one line for the drop: `server/src/sim/combat/loot.ts`
 - the new kind of good, `recipe`, wherever kinds are told apart: `data/goods.ts`, `barter.ts`, `purse.ts`, `vale/trade.ts`, `ui/logic/goods.ts`, `goodArt.ts`, `money.ts`, `ui/parts/eating.ts`, `hotbar.ts`, `ui/windows/bag.ts`
 - two words in `vale/people.ts`: who teaches the two trades. Nobody new, for the starting zone stays as it is
-- the room of the storehouse: `render/env/kit/vale/shops.ts`. The loom stands where chests stood, the workbench where sacks stood. What one bumps into is as it was.
+- the room of the storehouse: `render/env/kit/vale/shops.ts`. On the continent the loom stands where chests stand in Briarvale, the workbench where sacks do. What one bumps into is the same.
 - the tests of all this, and `STATUS.md`
 
 ## If other work moves things

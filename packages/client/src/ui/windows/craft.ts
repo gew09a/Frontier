@@ -96,6 +96,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     const words = div('craft__blurb', null, d.blurb), rules = div('craft__rules', null);
     div('', rules, 'What one makes for the first time teaches most, and what somebody has asked for. The hundredth dagger teaches nothing.');
     div('', rules, 'Two trades at a time. Whoever changes keeps what he has learned.');
+    if (d.where) div('craft__was', rules, `There is ${d.place} in ${d.where}, and in many a town beyond. In Briarvale there is none.`);
     if (had !== undefined) div('craft__was', rules, `You were at ${handOf(had).hand}, and still are.`);
     if (full) div('craft__was', rules, `You practise ${state.crafts.now.map((x) => TRADES[x].name.toLowerCase()).join(' and ')}. Lay one of them down first, on its page.`);
     const sample = div('craft__sample'); for (const p of patternsOf(t, state.classId ?? 'warrior').slice(0, 6)) div(`craft__pic ${itemIcon(madeItem(p, stuffFor(p)[0]!, cutsFor(p)[0]!.id, 1, ''))}`, sample);
@@ -128,7 +129,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     // The best few of them first. Whoever wants to weigh all of them against each other asks for the rest.
     const some = usable.filter((x) => x.role === cut.role), rank = new Map(rankCuts(p, m, some, Math.max(1, hand.hand), state.inv ?? null, cls).map((x, i) => [x.id, i])), few = all_ ? some : some.filter((x) => rank.get(x.id)! < FEW_CUTS || x === cut);
     more.hidden = all_ || few.length === some.length; more.textContent = `${some.length - few.length} more ways to cut it`;
-    cuts.replaceChildren(...few.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!).map((x) => { const b = h('button', `craft__cut ${x.id === cut.id ? 'is-chosen' : ''}`, null, { type: 'button', tabindex: '-1' }); keepFocusOut(b); const n = div('craft__cutName', b, cutName(x.id).replace(/^of (the )?/, '')); if (rank.get(x.id) === 0) div('craft__best', n, 'suits you'); div('craft__cutSub', b, cutPoints(p, m, x, hand.hand)); b.addEventListener('click', () => take(x.id)); return b; }));
+    cuts.replaceChildren(...few.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!).map((x) => { const b = h('button', `craft__cut ${x.id === cut.id ? 'is-chosen' : ''}`, null, { type: 'button', tabindex: '-1' }); keepFocusOut(b); const n = div('craft__cutName', b, cutName(x.id).replace(/^of (the )?/, '')); if (rank.get(x.id) === 0 && forMe(p, cls)) div('craft__best', n, 'suits you'); div('craft__cutSub', b, cutPoints(p, m, x, hand.hand)); b.addEventListener('click', () => take(x.id)); return b; }));
     bill.replaceChildren(...plan.bill.map((l, i) => { const id = l.of[0]?.[0] ?? '', r = div(`craft__line ${l.have < l.need ? 'is-short' : ''}`); div(`craft__pic ${goodIcon(id || (i === 0 ? m.id : idOf(lineName(l, m, i))))}`, r); div('craft__lineName', r, l.of.length > 1 ? l.of.map(([x, n]) => `${n} ${materialOf(x)!.name}`).join(', ') : materialOf(id)?.name ?? lineName(l, m, i)); div('craft__have', r, `${Math.min(l.of.length === 1 && l.have >= l.need ? goods[id] ?? 0 : l.have, 999)} / ${l.need}`); return r; }));
     if (plan.fee > 0) { const r = div(`craft__line ${plan.why === 'coins' ? 'is-short' : ''}`, bill); div('craft__pic ic', r); div('craft__lineName', r, 'Coal, thread, and the place'); coinRow(r, plan.fee); }
     // The thing.

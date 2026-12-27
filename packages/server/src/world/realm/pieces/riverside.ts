@@ -1,7 +1,7 @@
 import { PEOPLE, PLACES, planOf, type PersonId, type PlaceId } from '@frontier/shared';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { Piece } from '../../vale/pieces.ts';
-import { across, passing } from './passing.ts';
+import { passing } from './passing.ts';
 import { squareOf, type P } from './road.ts';
 
 /**
@@ -39,7 +39,7 @@ const FLOUR: Piece = passes({
   goes: 'It\'s sand! If anybody asks you, it\'s sand!', left: 'He is telling a hedge that it is sand.',
   stands: 'He has put the sack down. It is quite a small sack', stays: [['Three wheels, and I buy it in. I rub a bit of my own dust on the bag.', 3800], ['My wife says that it\'s better than mine ever was. I\'ve not told her.', 3600], ['If you do get them turning, would you do it quietly? I should like to be found at it.', 3800]],
   end: { good: 'He has gone home the back way, whistling like somebody who has ground it himself.', bad: 'He has said it to the next one as well, before they had asked.' }, share: 0.3, coins: 16, goods: { bread: 2 },
-}, () => across(squareOf('hollowdown', 'wethercross'), place('millrace'), 300));
+}, () => { const a = place('millrace'), b = squareOf('hollowdown', 'staithe'); return { x: a.x + (b.x - a.x) * 0.55, z: a.z + (b.z - a.z) * 0.55 }; });
 
 /** What comes down does not come down in twos. */
 const PAIRS: Piece = passes({
@@ -48,7 +48,7 @@ const PAIRS: Piece = passes({
   goes: 'It\'s all right! You\'d have noticed, if it was yours!', left: 'She is holding the shoe up against the light, to see who has been in it.',
   stands: 'She is measuring your foot with a reed', stays: [['No. You\'ve got both of yours.', 2600], ['He was about so tall. He walked on the outsides. And he\'d had it mended twice, by somebody who liked him.', 5000], ['I\'ll put him with the brown one. It\'s nearly the same.', 3000]],
   end: { good: 'On a wall by the river there are twenty-two pairs of shoes, and one of them is nearly a pair.', bad: 'Forty-three. She is beginning again, with the big ones.' }, share: 0.35, coins: 2, goods: { potion: 1 },
-}, () => { const a = squareOf('hollowdown', 'staithe'), b = place('osiers'); return { x: a.x + (b.x - a.x) * 0.85, z: a.z + (b.z - a.z) * 0.85 }; });
+}, () => { const a = squareOf('hollowdown', 'staithe'), b = place('osiers'); return { x: a.x + (b.x - a.x) * 0.95, z: a.z + (b.z - a.z) * 0.95 }; });
 
 /** Eleven barges by one row of lamps. Somebody has to have held them. */
 const THIRD: Piece = passes({
@@ -57,7 +57,7 @@ const THIRD: Piece = passes({
   goes: 'I\'ll go on standing here, then! It\'s only habit!', left: 'He is standing where his lamp was, with his arm up.',
   stands: 'He would like to show you something', stays: [['Nine years I\'ve held it up. It won\'t come down.', 3200], ['You couldn\'t just... Oh. OH. That\'s lovely.', 3000], ['What do people do, of an evening?', 2800]],
   end: { good: 'He has gone home with both arms at his sides, trying them out.', bad: 'It is up again. He says that it is easier.' }, share: 0.35, coins: 22,
-}, () => { const a = place('pennyfield'), b = person('trow'); return { x: a.x + (b.x - a.x) * 0.62, z: a.z + (b.z - a.z) * 0.62 }; });
+}, () => { const a = place('pennyfield'), b = person('trow'); return { x: a.x + (b.x - a.x) * 0.7, z: a.z + (b.z - a.z) * 0.7 }; });
 
 /** The river got up one night and lay down over there. Nobody told the passengers. */
 const TICKET: Piece = passes({
@@ -66,7 +66,7 @@ const TICKET: Piece = passes({
   goes: 'I\'ll keep you a seat!', left: 'He has put his hat on the bench beside him, so that nobody else sits there.',
   stands: 'He is looking at your boots. There is grass on them', stays: [['Two years, come Thursday. He said that he\'d be right back.', 3400], ['You WALKED? From over there?', 2800], ['Well, I never. And nobody thought to say. What do I do with the ticket?', 3600]],
   end: { good: 'He is walking to Oxcombe. He goes round the boats and not between them, to be on the safe side.', bad: 'There is a boat in the grass with somebody sitting in it, very upright.' }, share: 0.35, coins: 2, goods: { potion: 1 },
-}, () => { const a = person('withy'), b = place('old_bed'); return { x: a.x + (b.x - a.x) * 0.5, z: a.z + (b.z - a.z) * 0.5 }; });
+}, () => { const a = person('withy'), b = place('old_bed'), l = Math.hypot(b.x - a.x, b.z - a.z) / 20; return { x: a.x + (b.x - a.x) * 0.4 - (b.z - a.z) / l, z: a.z + (b.z - a.z) * 0.4 + (b.x - a.x) / l }; });
 
 /** At dusk it rings once for each. One of them never was on time. */
 const VERSE: Piece = passes({

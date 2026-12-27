@@ -39,6 +39,8 @@ export interface TradeDef {
   one: string;
   /** Where one works. */
   place: string;
+  /** Where the first one is that one comes to, if there is none where it is taught. */
+  where?: string;
   /** Over the bar. */
   doing: string;
   /** In one line, for whoever is choosing. */
