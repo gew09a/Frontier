@@ -25,6 +25,6 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
     goals: [
       [ask('nessa', 'One long, and twice on the left', 'That\'s a whistle. That\'s the. Nobody\'s ever.\n\nThat was my left shoulder. Are you from the office? You\'re from Hollowdown? You walked? With my, no. That\'s not mine. Put it on. Let me look at you.\n\nIt suits you. An evening? I could do an evening. It\'s that ring there. You just keep between it and them. I\'ll get my coat. I had a coat.')],
       [defend('gate_ring', [['lamp_moth', 'lamp_moth', 'usher'], ['settled_water', 'usher'], ['settled_fire', 'usher', 'usher'], ['settled_water', 'settled_fire']], 50, 'The Gate, minded', 'gate_field')],
-    ], pay: { gear: ['weapon', 'chest', 'trinket'], rarity: 'epic' },
+    ], pay: { gear: ['weapon', 'chest', 'trinket'], rarity: 'rare' },
   },
 };
