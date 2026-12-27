@@ -220,6 +220,11 @@ const SALLOWFEN_SAYS: Record<string, readonly [stays: string, goes: string]> = {
   'piece:draw': ['You\'re doing it wrong. You\'re meant to say it\'s only luck.', 'You HAVE to! If nobody pulls, it\'s ME!'],
   'piece:glove': ['That would be me. Thank you. I will go and find it.', 'It does not matter. I can ask somebody dry.'],
   'piece:spoons': ['Right. I\'m going in there, and I\'m going to be ever so loud.', 'I\'ll say you\'d have come WITH me!'],
+  'piece:loaf': ['You can have the other loaf. That one hasn\'t got a hole in.', 'If it stops by YOU, you\'ve got to shout!'],
+  'piece:cow': ['You have the milk money. I shan\'t say what for.', 'Walk ROUND her!'],
+  'piece:eleven': ['Here. That\'s his penny, then. Somebody\'s got to have it.', 'Then it\'s twelve! Now I\'ve got to do it all again!'],
+  'piece:backwards': ['You\'d better have an egg. I can hear that you\'re thin.', 'You\'re looking at it! Don\'t LOOK at it!'],
+  'piece:oar': ['Have that. I was going to buy a second one, and then where would we be?', 'If he asks, I\'ve got BOTH!'],
 };
 /** What one has to have heard of already for some of them. */
 const HEARD = ['by_your_leave', 'fallen_twice', 'black_and_poor', 'to_rootholm', 'one_legged', 'bridge_graft', 'notice'].map((x) => `tale:elderwood:${x}` as TaleId);

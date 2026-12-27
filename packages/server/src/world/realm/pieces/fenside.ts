@@ -200,4 +200,56 @@ const SPOONS: Piece = meeting({
   share: 0.3, coins: 8, goods: { bark: 1 },
 }, () => across(fen('ladders'), place('millpool'), 140));
 
-export const FENSIDE: readonly Piece[] = [NAME, CHAIR, ACRE, BOARDS, TOES, EARS, FACE, NEARLY, MAP, STRING, PIANO, HAM, DRAW, GLOVE, SPOONS];
+// ── Whoever is on his own is looked for by these as well ─────────────────────────
+
+/** One puts a candle in a loaf and sets it on the water, and it stops where somebody lies. */
+const LOAF: Piece = meeting({
+  roams: true, id: 'loaf', title: 'It Stops Where He Is', body: 'folk_child', name: 'A Girl Watching the Water', comes: 'A girl is running along beside you, and does not take her eyes off the water',
+  opens: [['Don\'t talk to it. It\'s working.', 2600], ['It\'s a loaf, with a candle in. You put it on the water, and it stops where he is.', 4400], ['My mum says that it\'s only bread. She baked it, though.', 3200]],
+  goes: 'If it stops by YOU, you\'ve got to shout!', left: 'She is running to keep up with it.',
+  stands: 'She has stopped as well, and is holding on to your sleeve',
+  stays: [['It\'s going round. It does that. It\'s thinking.', 3200], ['It\'s gone on! That\'s four days that it\'s gone on!', 3200], ['So he isn\'t here. That\'s good, isn\'t it? He could be anywhere!', 3600], ['You can have the other loaf. That one hasn\'t got a hole in.', 3200]],
+  end: { good: 'One can see the light for a long way. It does not stop.', bad: 'Round the bend somebody small is shouting at a loaf to make up its mind.' }, share: 0.3, coins: 9, goods: { potion: 1 },
+}, () => across(place('drift'), place('hurry_bend'), 210));
+
+/** A cow that has gone in is not lost. One knows where she is. */
+const COW: Piece = meeting({
+  roams: true, id: 'cow', title: 'She Is a Bit Low at the Moment', body: 'folk_farmer', name: 'A Man With a Rope', comes: 'A man is coming towards you with a rope over his shoulder. The other end of it goes into the ground',
+  opens: [['Mind where you tread. That\'s her.', 2800], ['She\'s a bit low at the moment. She\'ll be up by Thursday.', 3400], ['You don\'t want to pull. She doesn\'t care for being pulled.', 3200]],
+  goes: 'Walk ROUND her!', left: 'He is telling somebody that it was only a stranger.',
+  stands: 'He has put his ear to the rope',
+  stays: [['There. You can feel her chewing.', 3000], ['The wife says I should cut it. She says, that\'s eleven weeks.', 3600], ['And every evening I give it a bit of a tug, and it gives a bit of a tug back.', 4000], ['You have the milk money. I shan\'t say what for.', 3000]],
+  end: { good: 'The rope has moved. He says that this is what he has been telling everybody.', bad: 'Behind you he is letting out another yard.' }, share: 0.3, coins: 20,
+}, () => across(place('stringtown'), fen('peat_landing'), 125));
+
+/** He took ten over, and was careful about it. */
+const COUNTS: Piece = meeting({
+  roams: true, id: 'eleven', title: 'Ten, When I Set Out', body: 'folk_carter', name: 'A Man Who Is Counting', comes: 'A man is walking up and down on the bank, and pointing at places where nobody is standing', meant: (p) => here(p) && p.level >= 14,
+  opens: [['Nine. Ten. Eleven.', 2400], ['I\'d ten when I set out. I took ten pennies.', 3000], ['No, it isn\'t you. I\'d counted before you came.', 3000]],
+  goes: 'Then it\'s twelve! Now I\'ve got to do it all again!', left: 'He has begun again at one.',
+  stands: 'He is pointing past you, one after the other',
+  stays: [['Would you mind? If you all just say your names.', 3000], ['That was eleven. You heard that? The last one was a bit wet.', 3600], ['Well, I can\'t take him back. He\'s not paid. He\'s not been across.', 3800], ['Here. That\'s his penny, then. Somebody\'s got to have it.', 3200]],
+  end: { good: 'There is one more in the grass than there was, a little way behind the others. He has been told that he may stay.', bad: 'Ten, says somebody behind you, very firmly. And after a while: eleven.' }, share: 0.3, coins: 11,
+}, () => across(place('millpool'), place('old_reedwick'), 215));
+
+/** She does not mean to be asked for next. */
+const BACKWARDS: Piece = meeting({
+  roams: true, id: 'backwards', title: 'If It Can\'t See Your Face', body: 'folk_farmwife', name: 'A Woman Walking Backwards', comes: 'A woman is coming towards you, backwards, with a basket on her head', meant: (p) => here(p) && p.level >= 15,
+  opens: [['Is that north, where I\'m going? Say it quietly.', 3000], ['I don\'t turn my back on it. No. I don\'t turn my FACE to it. If it can\'t see your face it doesn\'t know who\'s gone by.', 5200], ['I\'ve three girls.', 2200]],
+  goes: 'You\'re looking at it! Don\'t LOOK at it!', left: 'She has walked into a willow, and has begged its pardon.',
+  stands: 'She has stopped, with her back to you',
+  stays: [['Is it up? The light. You needn\'t say what you see. Just is it up.', 3600], ['My mother went forwards all her life. She\'d a lovely face.', 3400], ['I\'ve told them that it\'s a game. The little one\'s ever so good at it.', 3600], ['You\'d better have an egg. I can hear that you\'re thin.', 3000]],
+  end: { good: 'She is walking on. For three steps she has turned round, and then she has remembered.', bad: 'She has gone by. She has never seen you, and will not know you again.' }, share: 0.3, coins: 14, goods: { potion: 1 },
+}, () => across(place('standing_wood'), place('hundred_mouths'), 185));
+
+/** The other one is in Skerrow. */
+const OAR: Piece = meeting({
+  roams: true, id: 'oar', title: 'Half of It', body: 'folk_fisher', name: 'A Man With One Oar', comes: 'A man with an oar over his shoulder is coming towards you, a little to the left, and a little to the left',
+  opens: [['You\'ve not seen another of these?', 2600], ['They came down on the Monday, the both of them. I\'d the one, and I\'d nearly the other.', 4000], ['My brother-in-law has it. He says he\'s nearly got the one.', 3400]],
+  goes: 'If he asks, I\'ve got BOTH!', left: 'He is going round you, in a bow.',
+  stands: 'He has leant on it',
+  stays: [['We\'d a boat, between us. It\'s his half that floats.', 3400], ['Eleven years he\'s not said a word to me. He waves. He\'s got to, he\'s only the one oar, he goes round.', 4800], ['I\'d give it him. I would. If he\'d come and ask for it.', 3600], ['Have that. I was going to buy a second one, and then where would we be?', 3800]],
+  end: { good: 'He is standing on the bank, holding it up. A long way out somebody is going round and round, and has seen it.', bad: 'He will be back at this place in about twenty minutes.' }, share: 0.3, coins: 17,
+}, () => { const { x, z } = place('longreed'); return { x: x - 40, z: z + 60 }; });
+
+export const FENSIDE: readonly Piece[] = [NAME, CHAIR, ACRE, BOARDS, TOES, EARS, FACE, NEARLY, MAP, STRING, PIANO, HAM, DRAW, GLOVE, SPOONS, LOAF, COW, COUNTS, BACKWARDS, OAR];
