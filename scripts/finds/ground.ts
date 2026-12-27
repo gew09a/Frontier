@@ -1,4 +1,4 @@
-import { BOOKS, HOLDS, LOOSE, WADE, cellGround, contSites, contSlope, depthAt, edgeAt, heartOf, misfitOf, onFoot, outOf, piecesAt, planOf, regionAt, ruled, sitesOf, standOf, walkFrom, waterAt, type FindDef, type RegionId, type Site, type SpotRow } from '@frontier/shared';
+import { BOOKS, HOLDS, LOOSE, WADE, cellGround, contRoadDistance, contSites, contSlope, depthAt, edgeAt, heartOf, misfitOf, onFoot, outOf, piecesAt, planOf, regionAt, ruled, sitesOf, standOf, walkFrom, waterAt, type FindDef, type RegionId, type Site, type SpotRow } from '@frontier/shared';
 
 /** What reasons.ts asks of a country, for whoever lays out finds: which ground counts, and what is there already. */
 export interface Round { x: number; z: number; r: number }
@@ -48,6 +48,8 @@ export function faultOf(f: FindDef, reach: Reach): string | null {
   if (regionAt(f.x, f.z) !== f.region) return 'lies in another country';
   if (f.kind === 'raft' ? wet < 0.2 || wet > WADE : waterAt(f.x, f.z) !== null) return `${wet.toFixed(1)} m of water`;
   if (f.kind === 'fishing' && depthAt(f.x + Math.sin(f.yaw) * 2.9, f.z + Math.cos(f.yaw) * 2.9) < 0.15) return 'the float lies on dry land';
+  // A notice may hang at the very edge; everything else would lie under the wheels.
+  if (f.kind !== 'raft' && contRoadDistance(f.x, f.z) < (f.kind === 'notice' ? 0 : 0.6)) return 'lies in the road';
   if (f.kind !== 'raft' && !reach(f.x, f.z, 4)) return 'nobody can walk there';
   if (f.kind !== 'raft' && slope > 0.8) return `a slope of ${slope.toFixed(2)}`;
   for (const h of HOLDS) if (Math.hypot(h.x - f.x, h.z - f.z) < h.r + 59) return `beside ${h.id}`;
