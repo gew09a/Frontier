@@ -117,10 +117,9 @@ const weatherBottle: CharacterDefinition = {
 const coffin: CharacterDefinition = {
   ...still(), height: 0.8, radius: 0.55,
   build(b) {
-    // Broad at the shoulders, narrow at the feet, as one is.
-    const wide = (z: number): number => (z < -0.35 ? 0.2 + ((z + 0.85) / 0.5) * 0.15 : 0.35 - ((z + 0.35) / 1.2) * 0.13), slices = Array.from({ length: 12 }, (_, i) => -0.779 + i * 0.1417);
-    b.part('root', join(...slices.map((z) => xf(slab(wide(z), 0.17, 0.0712), { p: [0, 0.42, z] }))), wood);
-    b.part('root', join(...slices.map((z) => xf(slab(wide(z) + 0.022, 0.024, 0.0712), { p: [0, 0.614, z] }))), dark);
+    // Broad at the shoulders, narrow at the feet, as one is: two blocks, laid down end to end.
+    const long = (w: number, thick: number, y: number) => join(xf(block(w, 1.2, thick, { tx: 0.63, y0: 0 }), { p: [0, y, -0.35], r: [Math.PI / 2, 0, 0] }), xf(block(w, 0.5, thick, { tx: 0.58, y0: 0 }), { p: [0, y, -0.35], r: [-Math.PI / 2, 0, 0] }));
+    b.part('root', long(0.68, 0.34, 0.42), wood); b.part('root', long(0.74, 0.05, 0.614), dark);
     b.part('root', join(...[-1, 1].flatMap((s) => [-0.3, 0.25].map((z) => tube([[s * 0.35, 0.46, z - 0.09], [s * 0.41, 0.4, z], [s * 0.35, 0.46, z + 0.09]], [0.013, 0.013, 0.013], 4)))), brass);
     b.part('root', join(...[-1, 1].map((s) => tube([[s * 0.24, 0.07, -0.95], [s * 0.24, 0.04, -0.3], [s * 0.24, 0.04, 0.6], [s * 0.24, 0.26, 1.05]], [0.032, 0.034, 0.034, 0.026], 5)), ...[-0.55, 0.35].map((z) => xf(slab(0.3, 0.03, 0.05), { p: [0, 0.18, z] })), ...[-0.55, 0.35].flatMap((z) => [-1, 1].map((s) => xf(slab(0.025, 0.07, 0.03), { p: [s * 0.24, 0.11, z] })))), dark);
     b.part('root', xf(slab(0.1, 0.004, 0.06), { p: [0.02, 0.645, -0.1], r: [0, 0.2, 0] }), paper);
