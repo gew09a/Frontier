@@ -128,8 +128,14 @@ export function fill(o: Site): void {
     let best: Standing | null = null, frame: Frame | null = null, middle: Spot = { x: 0, z: 0 }, score = 0;
     // What the place is known for has to have ground of its own, whatever else of it can stand there: it is as large as a house, and it is put up last (wonders.ts). Asked in the middle and round it, for level is not reached.
     const seated = (at: Frame, ease: number): boolean => (g.seat ?? []).every(([right, before, r]) => { const { x, z } = at(right, before); return [0, 1, 2, 3, 4].every((k) => steady(x + (k ? sin(k * 1.571) * r : 0), z + (k ? cos(k * 1.571) * r : 0))) && contRoadDistance(x, z) > r + 1.5 / ease && room.free(x, z, r * 0.8) && outOfTown(x, z, 4 + r) && !holdOn(x, z, 26 + r) && unevenness(x, z, r * 0.8) <= (r > 4 ? 3.2 : LEVEL.scene) * ease; });
-    // One comes to it on foot and with dry feet, and what there is to do does not lie in the brook. If nothing else suits, the way in may be wet, the spot never.
-    const dryShod = (at: Frame, ease: number): boolean => { if (!g.seat) return true; const [sx, sz] = g.spot ?? [0, 0], [gx, gz] = g.gates?.[0] ?? [0, 30], n = 8; for (let i = 0; i <= (ease > 1 ? 0 : n); i++) { const p = at(sx + ((gx - sx) * i) / n, sz + ((gz - sz) * i) / n); if (!dry(p.x, p.z)) return false; } return true; };
+    // One comes to it on foot, with dry feet and not up a bank, and what there is to do lies on ground one can stand on. If nothing else suits, the way in may be anything, the spot never.
+    const dryShod = (at: Frame, ease: number): boolean => {
+      if (!g.seat) return true;
+      const [sx, sz] = g.spot ?? [0, 0], [gx, gz] = g.gates?.[0] ?? [0, 30], n = ease > 1 ? 0 : 14, step = hypot(gx - sx, gz - sz) / 14, foot = at(sx, sz), y = contHeight(foot.x, foot.z); let last = y;
+      for (const [a, b] of [[1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4]] as const) if (Math.abs(contHeight(foot.x + a, foot.z + b) - y) > 0.9) return false;
+      for (let i = 0; i <= n; i++) { const p = at(sx + ((gx - sx) * i) / 14, sz + ((gz - sz) * i) / 14), h = contHeight(p.x, p.z); if (!dry(p.x, p.z) || Math.abs(h - last) > step * 0.8) return false; last = h; }
+      return true;
+    };
     // In a country made anew there is level ground enough: how much the land falls under all of it, and beyond three metres a spot is only taken if there is nothing better.
     const even = area !== null && name in HEARTS && SHAPED.includes(region), tilt = (at: Frame): number => { let low = Infinity, high = -Infinity; const see = (right: number, before: number): void => { const p = at(right, before), y = contHeight(p.x, p.z); low = Math.min(low, y); high = Math.max(high, y); }; for (const d of [12, 24, 36]) for (let k = 0; k < 16; k++) see(sin((k / 8) * Math.PI) * d, cos((k / 8) * Math.PI) * d); return Math.min(0.6, Math.max(0, high - low - 3) * 0.08); };
     // And if it belongs to the water, it is worth a long look for the water.
