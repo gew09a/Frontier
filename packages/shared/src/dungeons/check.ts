@@ -3,11 +3,11 @@ import { AURAS } from '../data/auras.ts';
 import { GOODS } from '../data/goods.ts';
 import { UNIQUES } from '../items/uniques.ts';
 import { createCollisionWorld, resolveCollisions, type CollisionWorld } from '../world.ts';
-import { gateColliderFor, groundFor, rulesOf } from './index.ts';
-import { buildNav, cellAt, navField, wayLength } from './nav.ts';
+import { gateColliderFor, groundFor, placed, playedOf, rulesOf } from './index.ts';
+import { buildNav, cellAt, cellsRound, floodNav, navField, wayLength } from './nav.ts';
 import { membersFor, postOf, wonBy } from './packs.ts';
 import { DUNGEON_MAX_PLAYERS } from './scaling.ts';
-import type { Act, DungeonDef, Rule } from './types.ts';
+import type { Act, DungeonDef, Pt, Rule } from './types.ts';
 
 /**
  * Proof-reading for whoever writes a dungeon: everything has a place, everything can be reached, and it
@@ -29,7 +29,8 @@ function* everyAct(def: DungeonDef): Generator<Act> {
   for (const b of def.bosses) for (const p of b.phases) { if (p.enter) yield* actsOf(p.enter); for (const e of p.every ?? []) yield* actsOf(e.do); }
 }
 
-export function checkDungeon(def: DungeonDef): string[] {
+export function checkDungeon(written: DungeonDef): string[] {
+  const def = playedOf(written);
   const bad: string[] = [], g = groundFor(def), say = (s: string): void => { bad.push(s); };
   const ids = (what: string, list: readonly { id: string }[]): Set<string> => { const s = new Set<string>(); for (const { id } of list) { if (s.has(id)) say(`two ${what} are called ${id}`); s.add(id); } return s; };
   const rooms = ids('rooms', def.rooms), gates = ids('gates', def.gates), packs = ids('packs', def.packs), fixtures = ids('fixtures', def.fixtures), bosses = ids('bosses', def.bosses), hazards = ids('hazards', def.hazards), points = ids('checkpoints', def.checkpoints);
@@ -66,7 +67,7 @@ export function checkDungeon(def: DungeonDef): string[] {
   // A floor nobody can walk against is no floor.
   for (const t of def.turns ?? []) { if (!(t.from < t.to)) say(`turning floor ${t.id} has no width`); if (t.mps <= 0 || t.mps > TURNS_MOST) say(`turning floor ${t.id} runs at ${t.mps} m/s, and ${TURNS_MOST} is the most`); for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, r = (t.from + t.to) / 2; if (!g.inside(t.x + Math.sin(a) * r, t.z + Math.cos(a) * r)) { say(`turning floor ${t.id} runs through a wall`); break; } } }
   for (const p of def.pans ?? []) { if (!g.inside(p.x, p.z)) say(`pan ${p.id} is outside of the building`); if (p.r === undefined && (p.hx === undefined || p.hz === undefined)) say(`pan ${p.id} has no size`); }
-  for (const p of def.props) if (!p.soft && !g.inside(p.x, p.z)) say(`a ${p.kind} stands outside of the building (${p.x}, ${p.z})`);
+  for (const p of def.props) if (!p.soft && !g.inside(placed(def, p), p.z)) say(`a ${p.kind} stands outside of the building (${p.x}, ${p.z})`);
 
   // ── Words that have to mean something ──
   const mark = (m: string, by: string): void => { if (!Object.hasOwn(def.marks, m)) say(`${by}: unknown mark ${m}`); };
@@ -104,22 +105,22 @@ export function checkDungeon(def: DungeonDef): string[] {
 }
 
 /** Everything that can be got at from the entrance is done, whatever that opens is opened, and so on until nothing new happens. */
-export function playThrough(def: DungeonDef): { done: Set<string>; rooms: Set<string>; order: string[] } {
-  const g = groundFor(def), open = new Set(startsOpen(def)), done = new Set<string>(), rooms = new Set<string>(), order: string[] = [], start = def.checkpoints[0]!;
+export function playThrough(written: DungeonDef): { done: Set<string>; rooms: Set<string>; order: string[] } {
+  const def = playedOf(written), g = groundFor(def), open = new Set(startsOpen(def)), done = new Set<string>(), rooms = new Set<string>(), order: string[] = [], start = def.checkpoints[0]!;
   const happens = (e: string): void => { if (done.has(e)) return; done.add(e); order.push(e); };
   const has = (e: string | undefined): boolean => !e || e.split('+').every((x) => done.has(x));
   const fired = new Set<Rule>();
+  // The middle, or somewhere near a corner: another floor may lie on the middle.
+  const spots = (shape: readonly Pt[], tier?: string): Pt[] => { const cx = shape.reduce((s, p) => s + p[0], 0) / shape.length, cz = shape.reduce((s, p) => s + p[1], 0) / shape.length; return [[cx, cz] as Pt, ...shape.map(([px, pz]): Pt => [px + (cx - px) * 0.12, pz + (cz - pz) * 0.12])].map(([x, z]): Pt => [placed(def, { x, ...(tier ? { tier } : {}) }), z]); };
+  const places = [...def.floors.map((f) => ({ room: f.room, at: spots(f.shape, f.tier) })), ...(def.lands ?? []).flatMap((l) => [{ room: l.room, at: spots(l.outline, l.tier) }, ...(l.places ?? []).map((p) => ({ room: p.room, at: spots(p.shape, l.tier) }))])];
   for (let again = true; again;) {
     again = false;
     const world = dungeonWorld(def, open), nav = buildNav(world, g.inside, 0.62, true), from = cellAt(nav, start.x, start.z), before = done.size;
     // From where one starts to everywhere: the field runs toward a goal, so the links are asked the other way round by going out from the start.
-    const reach = flood(nav, from), can = (x: number, z: number, r: number): boolean => { for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) { const i = Math.floor(x + dx - nav.minX), j = Math.floor(z + dz - nav.minZ); if (i >= 0 && j >= 0 && i < nav.cols && j < nav.rows && reach[j * nav.cols + i] && Math.abs(g.height(x + dx, z + dz) - g.height(x, z)) < 2) return true; } return false; };
-    for (const f of def.floors) {
-      if (rooms.has(f.room)) continue;
-      const cx = f.shape.reduce((s, p) => s + p[0], 0) / f.shape.length, cz = f.shape.reduce((s, p) => s + p[1], 0) / f.shape.length;
-      // The middle, or somewhere near a corner: another floor may lie on the middle.
-      const [x, z] = [[cx, cz], ...f.shape.map(([px, pz]) => [px + (cx - px) * 0.12, pz + (cz - pz) * 0.12])].find(([px, pz]) => g.roomAt(px!, pz!)?.id === f.room && can(px!, pz!, 1)) ?? [];
-      if (x !== undefined && z !== undefined) { rooms.add(f.room); happens(`enter:${f.room}`); }
+    const reach = floodNav(nav, from), can = (x: number, z: number, r: number): boolean => cellsRound(nav, x, z, r).some((k) => reach[k] && Math.abs(nav.y[k]! - g.height(x, z)) < 2);
+    for (const f of places) {
+      if (rooms.has(f.room) || !f.at.some(([x, z]) => g.roomAt(x, z)?.id === f.room && can(x, z, 1))) continue;
+      rooms.add(f.room); happens(`enter:${f.room}`);
     }
     for (const p of def.packs) if (has(p.waits) && can(p.x, p.z, 1)) happens(`pack:${p.id}:down`);
     for (const f of def.fixtures) if (has(f.waits) && has(f.needs) && can(f.x, f.z, 2)) happens(`use:${f.id}`);
@@ -128,18 +129,6 @@ export function playThrough(def: DungeonDef): { done: Set<string>; rooms: Set<st
     if (done.size > before) again = true;
   }
   return { done, rooms, order };
-}
-
-function flood(nav: ReturnType<typeof buildNav>, from: number): Uint8Array {
-  const seen = new Uint8Array(nav.cols * nav.rows), DI = [1, 1, 0, -1, -1, -1, 0, 1], DJ = [0, 1, 1, 1, 0, -1, -1, -1];
-  if (from < 0) return seen;
-  const todo = [from];
-  seen[from] = 1;
-  while (todo.length > 0) {
-    const k = todo.pop()!, i = k % nav.cols, j = (k - i) / nav.cols;
-    for (let d = 0; d < 8; d++) { if (!(nav.links[k]! & (1 << d))) continue; const k2 = (j + DJ[d]!) * nav.cols + i + DI[d]!; if (!seen[k2]) { seen[k2] = 1; todo.push(k2); } }
-  }
-  return seen;
 }
 
 /** Metres on foot from one place to another with these gates open, for tests and tools. */

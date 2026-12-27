@@ -9,7 +9,7 @@ import { dropPeacefulAuras, spendAuras } from './auras.ts';
 import { houndOf } from './companions.ts';
 import { fireAbility } from './effects.ts';
 import { gainResource } from './resources.ts';
-import { hadInSight, inPlayerRange, livingEnemy, livingPlayer } from './rules.ts';
+import { onLevel, CLOSE_M, hadInSight, inPlayerRange, livingEnemy, livingPlayer } from './rules.ts';
 import { settleSwing, stopCasting } from './stopCasting.ts';
 
 /**
@@ -122,7 +122,7 @@ function checkTarget(zone: Zone, p: PlayerEntity, def: Ability, id: number | nul
   const t = def.target === 'enemy' ? livingEnemy(zone, id) : livingPlayer(zone, id);
   if (!t) return 'badTarget';
   if (t === p) return null;
-  if (!inPlayerRange(p, t, def.range)) return 'range';
+  if (!inPlayerRange(p, t, def.range) || (def.range <= CLOSE_M && !onLevel(zone, p, t))) return 'range';
   return hadInSight(zone, p, t) ? null : 'los';
 }
 
