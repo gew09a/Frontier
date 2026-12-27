@@ -66,7 +66,7 @@ export const WAYSIDES: readonly WaysideDef[] = [
     lasts: 55, luck: 0.6,
     says: {
       on: ['Watch! Watch! That\'s us, isn\'t it. We\'re the watch.', 'Stay behind me! No, the other behind me!', 'They said a quiet road!', 'Three of them! I counted twice!'],
-      helped: ['Good timing, $. Bad for my nerves, but good.', 'I\'m writing that down as four of us, $. You\'ve been sworn in.', 'Not a word about the wall I was going to climb, $.'],
+      helped: ['Good timing, $. Bad for my nerves, but good.', 'I\'m writing that down as three of us, $. You\'ve been sworn in.', 'Not a word about the wall I was going to climb, $.'],
       well: ['Is that all of them? Is that all of me?', 'Quiet road, he says. Quiet road.'], badly: ['I\'ll just lie here a moment.', 'Tell Hobb it was twelve.'],
     },
     foesSay: ['Only two of you?', 'Lay it down and walk home!'], xp: 0.14, coins: 0.12,

@@ -26,7 +26,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   },
   hatbox_bells: {
     level: 31, name: 'They Have Their Own', giver: 'poll', ender: 'vigil', after: ['hatbox_pea'], hard: true, weight: 1.5,
-    text: 'I ought to have thought of it! There\'s a gate at the top of the Temple Yard, and the Bells have the keeping of it. They ring to say who may come in, and lately it\'s nobody.\n\nIf they\'ve a keeper short, that\'s where he\'d be. They sing before they strike, so you\'ve a bar and a half to get out of the way. Take friends, and keep them off the beat. Afterwards ask Long Vigil, on the Steps. She keeps something too.',
+    text: 'I ought to have thought of it! There\'s a gate at the top of the Temple Yard, and the Bells have the keeping of it. They ring to say who may come in, and lately it\'s nobody.\n\nIf there\'s a keeper short of a hat, that\'s where to look. They sing before they strike, so you\'ve a bar and a half to get out of the way. Take friends, and keep them off the beat. Afterwards ask Long Vigil, on the Steps. She keeps something too.',
     wait: 'The Temple Yard. Whoever is singing, stop that one first.',
     done: 'They have their own hats. They are very tall. No, it is not for the Bells.\n\nAnd not for me. I keep the steps, which is only sweeping. We are guests here, we have looked after a house for two hundred years for somebody who has gone out. One does it. One does not ask how long.\n\nBut if a person came up those steps one day and said, you may sit down now, I do not know what I would do with my face.',
     goals: [kill(['bell_spear', 'bell_singer', 'bell_hauler'], 8, 'Bells silenced', 'temple_yard'), see('Ask the Keeper of the Steps')], pay: { gear: ['weapon', 'chest', 'trinket'], rarity: 'rare' },

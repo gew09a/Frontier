@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   hatbox: {
     level: 14, name: 'Don\'t Put It Down', giver: 'nib', ender: 'harriet', minLevel: 13,
-    text: '"To the Keeper of the Gate. By hand." We\'ve forty gates. Not one has a wall.\n\nThe hurriers keep looking whether it\'s come to rest. Move them on, and take it to Mudhaven. They voted against our law.',
+    text: '"To the Keeper of the Gate. By hand." We\'ve forty gates. Not one has a wall.\n\nThe hurriers are waiting for you to set it down, so it\'s theirs. Move them on, and take it to Mudhaven. They voted against our law.',
     calls: 'Hold it up! If it touches the floor it\'s Wilkin\'s!',
     wait: 'Hurry Bend, and then over the mud to Wrong Harriet. Change arms if you have to.',
     done: 'Come to rest, my foot. Put it down where you like, it\'s yours here till there\'s been a show of hands.\n\nA gate, though. The old town had one. My gran voted to leave it open. She voted wrong.',
