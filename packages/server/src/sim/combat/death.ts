@@ -81,6 +81,7 @@ export function respawn(zone: Zone, p: PlayerEntity): void {
   p.target = null;
   p.lastCombatAt = -Infinity;
   resetCasting(p);
+  zone.dungeon?.risen(p);
   teleportPlayer(zone, p, at.x, at.z, at.yaw);
   applyAura(zone, p, RESPAWN_AURA, snapshotAttacker(p), zone.now);
   if (wakesBlessed(zone, p)) applyAura(zone, p, 'blessed_long', snapshotAttacker(p), zone.now);

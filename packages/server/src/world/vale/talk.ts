@@ -1,4 +1,4 @@
-import { TALES, WORLD_ABILITIES, endOf, teaches, type PersonDef, type Service } from '@frontier/shared';
+import { TALES, WORLD_ABILITIES, dungeonFor, endOf, teaches, type PersonDef, type Service } from '@frontier/shared';
 import { applyAura } from '../../sim/combat/auras.ts';
 import { startWork } from '../../sim/combat/playerCasts.ts';
 import { snapshotAttacker } from '../../sim/combat/rules.ts';
@@ -24,7 +24,7 @@ const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'no
 
 export const servicesOf = (zone: Zone, p: PlayerEntity, d: PersonDef): Service[] => [
   ...(openGoals(p, 'escort').some((o) => o.goal.who === d.id) ? ['lead' as const] : []),
-  ...(d.vendor ? ['trade' as const] : []), ...(d.craft ? ['craft' as const] : []), ...(teaches(d, p.classId) ? ['train' as const] : []), ...(d.inn ? ['rest' as const] : []), ...(d.coach || d.stable ? ['travel' as const] : []), ...(d.coach && zone.delve ? ['delve' as const] : []),
+  ...(d.vendor ? ['trade' as const] : []), ...(d.craft ? ['craft' as const] : []), ...(teaches(d, p.classId) ? ['train' as const] : []), ...(d.inn ? ['rest' as const] : []), ...(d.coach || d.stable ? ['travel' as const] : []), ...(d.coach && zone.delves ? ['delve' as const] : []),
 ];
 
 /** What somebody says when there is nothing to be done: what the last quest that touched them has left them with, if one has. */
@@ -97,7 +97,7 @@ export function serve(zone: Zone, p: PlayerEntity, npc: number, what: Service): 
       return;
     case 'delve':
       if (p.self.combat) return refuse(p, 'Not with that on your heels.');
-      if (zone.delve) setOut(zone, { player: p, to: zone.delve, at: null });
+      if (zone.delves) setOut(zone, { player: p, to: dungeonFor(p.level), at: null });
   }
 }
 

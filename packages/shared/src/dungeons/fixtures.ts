@@ -1,3 +1,5 @@
+import { MILL_SOLID } from './sunken_mill/fixtures.ts';
+
 /** Furniture of dungeons: how much of it one bumps into. Null: only to look at. From 1.6 m on it also blocks sight. */
 export const SOLID: Readonly<Record<string, { r?: number; hx?: number; hz?: number; h: number } | null>> = {
   pillar: { r: 0.72, h: 9 }, column: { r: 0.42, h: 5 }, low_pillar: { r: 0.8, h: 4 }, stump: { r: 0.75, h: 1.1 }, arcade_pier: { r: 0.55, h: 5 },
@@ -7,6 +9,7 @@ export const SOLID: Readonly<Record<string, { r?: number; hx?: number; hz?: numb
   barrel: { r: 0.45, h: 1.1 }, barrel_rack: { hx: 1.9, hz: 0.75, h: 2.3 }, tun: { hx: 1.15, hz: 1.5, h: 2.5 }, crate: { hx: 0.5, hz: 0.5, h: 0.95 }, hearth: { hx: 1.7, hz: 0.5, h: 3 },
   rubble: { r: 1.1, h: 0.9 }, rubble_big: { r: 1.8, h: 1.9 }, beam: null, bell: { r: 2.3, h: 4.2 }, bell_frame: null, sluice: { hx: 0.9, hz: 0.5, h: 2.2 }, plinth: null, rail: { hx: 1, hz: 0.14, h: 1.05 }, balustrade: { hx: 1.5, hz: 0.2, h: 1.05 },
   candles: null, candle_stand: null, brazier: { r: 0.4, h: 1.1 }, torch: null, lamp: null, chandelier: null, chains: null, bones: null, skull: null, book_pile: null, pages: null, rug: null, banner: null, window: null, rose_window: null, moss: null, roots: null, reeds: null, cobweb: null, puddle: null, ray: null, drip: null, plate: null, net: null, boat: { hx: 0.75, hz: 1.9, h: 0.7 }, ivy: null, tree_dead: { r: 0.35, h: 5 }, sign: null, stain: null, rope: null, niche: null, crucible: null,
+  ...MILL_SOLID,
 };
 export function solidOf(kind: string): { r?: number; hx?: number; hz?: number; h: number } | null {
   if (!Object.hasOwn(SOLID, kind)) throw new Error(`unknown piece of furniture ${kind}`);

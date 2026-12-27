@@ -1,10 +1,11 @@
-import { ABBEY_AURAS } from '../dungeons/abbey/people.ts';
+import { PIECES_BUILT } from '../dungeons/list.ts';
 import { CIVIC_AURAS } from '../settlements/auras.ts';
 import { PLAYER_AURAS } from './playerAuras.ts';
 import type { AuraDef } from './types.ts';
 
 /** What enemies do, what is bought, and what the world does to people. What players do is in playerAuras.ts. */
 const list: AuraDef[] = [
+  { id: 'on_his_knees', name: 'On His Knees', desc: 'Cannot be hurt. Gets up again unless the other one falls in time.', school: 'physical', harmful: false, durationMs: 0, maxStacks: 1, damageTakenMult: 0 },
   { id: 'crippling_ash', name: 'Crippling Ash', desc: 'Movement slowed by 35%.', school: 'shadow', harmful: true, durationMs: 3000, maxStacks: 1, speedMult: 0.65 },
   { id: 'brute_daze', name: 'Dazed', desc: 'Movement slowed by 50%.', school: 'physical', harmful: true, durationMs: 1800, maxStacks: 1, speedMult: 0.5 },
   { id: 'champion_enrage', name: 'Ashen Fury', desc: 'Damage increased by 35%.', school: 'fire', harmful: false, durationMs: 0, maxStacks: 1, damageDoneMult: 1.35 },
@@ -37,7 +38,7 @@ const list: AuraDef[] = [
   ...CIVIC_AURAS,
 ];
 
-export const AURAS: Readonly<Record<string, AuraDef>> = Object.fromEntries([...PLAYER_AURAS, ...list, ...ABBEY_AURAS].map((a) => [a.id, a]));
+export const AURAS: Readonly<Record<string, AuraDef>> = Object.fromEntries([...PLAYER_AURAS, ...list, ...PIECES_BUILT.flatMap((d) => d.auras)].map((a) => [a.id, a]));
 
 /** Given to players when they respawn. */
 export const RESPAWN_AURA = 'spawn_shield';

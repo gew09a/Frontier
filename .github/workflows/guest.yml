@@ -25,4 +25,4 @@ jobs:
           node "$RUNNER_TEMP/check.mjs" "$ID" "$BASE"
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
-      - run: npx vitest run --testTimeout 300000 packages/shared/test/dungeons.test.ts packages/shared/test/dungeonSpoils.test.ts packages/shared/test/items.test.ts packages/client/test/hall-env.test.ts packages/client/test/vfx-data.test.ts packages/server/test/dungeon.test.ts
+      - run: npx vitest run --testTimeout 300000 packages/shared/test/dungeons.test.ts packages/shared/test/dungeonSpoils.test.ts packages/shared/test/items.test.ts packages/client/test/hall-env.test.ts packages/client/test/vfx-data.test.ts packages/client/test/audio-bank.test.ts packages/server/test/dungeon.test.ts packages/server/test/dungeonRest.test.ts

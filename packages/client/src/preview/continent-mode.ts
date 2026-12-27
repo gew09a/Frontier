@@ -19,7 +19,7 @@ import { simulate, spawnUnit } from './simulate.ts';
 
 /**
  * The continent, seen as in the game or from the air.
- *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&foes=wolf,…[&off=8,16,25][&alike=1]][&land=practice][&alone=1][&detail=112][&slow=1][&low=1][&level=0..3][&rain=1,1,1]
+ *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&fronts=silkfall,…: the door of a dungeon at its site, built or not][&foes=wolf,…[&off=8,16,25][&alike=1]][&land=practice][&alone=1][&detail=112][&slow=1][&low=1][&level=0..3][&rain=1,1,1]
  * &city=<x>,<z>,<stage>: a settlement, and the view relative to its square; see city-mode.ts
  * &hold=<kind>[,free|host[,strength]]: a hold of the Host's at &at or &x=&z=, and the view relative to it; see hold-look.ts
  * &sheet=1: down in the cave that lies there.
@@ -66,6 +66,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     const hero = s.get('hero') ?? (h > 8 ? '0' : 'warrior');
     if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
     if (hold && s.get('men') !== '0') for (const m of hold.men()) put(m.unit, m.x, m.z, m.yaw);
+    for (const id of (s.get('fronts') ?? '').split(',').filter(Boolean)) { const f = siteById(id); if (f) put(`door_${id}`, f.x, f.z, f.yaw); }
     const off = (s.get('off') ?? '8,16,25').split(',').map(Number);
     if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => put(u, x + dx * off[i % off.length]! + dz * (i % 3 - 1) * off[i % off.length]! * 0.22, z + dz * off[i % off.length]! - dx * (i % 3 - 1) * off[i % off.length]! * 0.22, yaw + Math.PI * (i % 2 ? 0.55 : 1.2)));
     focus.set(x, h > 20 ? camera.position.y - 2 : y, z);

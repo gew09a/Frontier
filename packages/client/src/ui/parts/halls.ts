@@ -1,4 +1,4 @@
-import { DUNGEONS, ENEMIES, type BossState } from '@frontier/shared';
+import { DUNGEONS, ENEMIES, meantFor, partyOf, type BossState } from '@frontier/shared';
 import { animate, div, oneOf, flagOf, shownOf, textOf, type Writer } from '../dom.ts';
 import type { Part, Ui } from '../ui.ts';
 
@@ -25,7 +25,8 @@ export function createHalls(ui: Ui, parent: HTMLElement): Part {
       list.replaceChildren();
       rows = def.bosses.map((b) => { const r = div('foe', list); div('foe__mark', r); div('foe__name', r, ENEMIES[b.enemy].name); if (b.optional) div('foe__opt', r, 'if you like'); return { id: b.id, el: r, look: oneOf(r, 'is-'), was: '' }; });
     }
-    size(d.size === 1 ? 'For one alone' : `For a party of ${d.size}`);
+    // What it is meant for is only said to whoever has come with fewer.
+    size(`${d.size === 1 ? 'For one alone' : `For a party of ${d.size}`}${d.size < partyOf(d.id)[0] ? `\n${meantFor(d.id)}` : ''}`);
     for (const r of rows) {
       const s = d.bosses[r.id] ?? 'up';
       if (r.was && s === 'down' && r.was !== 'down' && !ui.calm) animate(r.el, [{ filter: 'brightness(2.4)', translate: '8px 0' }, { filter: 'none', translate: '0 0' }], 700);

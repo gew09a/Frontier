@@ -14,7 +14,7 @@ export const OWN = (id) => [
 ];
 /** Lists in which a piece signs itself in. Lines may be added; a line may grow, never lose anything. */
 export const LISTS = [
-  'packages/shared/src/dungeons/index.ts', 'packages/shared/src/dungeons/fixtures.ts', 'packages/shared/src/zones.ts',
+  'packages/shared/src/dungeons/list.ts', 'packages/shared/src/dungeons/index.ts', 'packages/shared/src/dungeons/fixtures.ts', 'packages/shared/src/zones.ts',
   'packages/shared/src/data/auras.ts', 'packages/shared/src/data/enemies.ts', 'packages/shared/src/items/uniques.ts',
   'packages/client/src/ui/icons/index.ts', 'packages/client/src/audio/table.ts', 'packages/client/src/render/vfx/data/index.ts',
   'packages/client/src/render/env/dungeon/styles.ts', 'packages/client/src/render/env/dungeon/pieces/index.ts', 'tests/bots/routes.ts',

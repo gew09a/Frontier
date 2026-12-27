@@ -1,0 +1,162 @@
+
+warrior level 16 seed 1: finished after 15.6 min, 11 deaths (5 s to work out)
+  pack:tally_door      12 s  low  93 %
+  pack:tally_desks     20 s  low  63 %
+  boss:weigher        132 s  low   2 %  3 deaths  4 tries
+  pack:store_carry     19 s  low  89 %
+  pack:store_rope      24 s  low  12 %  1 deaths  2 tries
+  pack:store_bins      13 s  low  71 %
+  boss:hoistman        63 s  low  24 %
+  pack:bolters         38 s  low  24 %
+  pack:dresser         39 s  low  57 %
+  boss:old_grist      109 s  low  17 %  1 deaths  2 tries
+  pack:walk_steps      32 s  low  31 %
+  pack:walk_end        49 s  low  11 %  2 deaths  3 tries
+  pack:race_walk       18 s  low  41 %
+  pack:race_bend       33 s  low  16 %
+  pack:stone_guard     42 s  low  15 %
+  boss:miller         294 s  low   3 %  4 deaths  5 tries
+
+warrior level 16 seed 2: finished after 27.9 min, 22 deaths (8 s to work out)
+  pack:tally_door      14 s  low  64 %
+  pack:tally_desks     30 s  low  21 %
+  boss:weigher        113 s  low  28 %  2 deaths  3 tries
+  pack:store_carry     36 s  low  45 %  1 deaths  2 tries
+  pack:store_rope      10 s  low  10 %
+  pack:store_bins      29 s  low  21 %
+  boss:hoistman       174 s  low  10 %  2 deaths  3 tries
+  pack:bolters         44 s  low   9 %
+  pack:dresser         41 s  low  63 %
+  boss:old_grist      105 s  low   0 %  2 deaths  3 tries
+  pack:walk_steps      41 s  low   3 %
+  pack:walk_end        20 s  low  37 %
+  pack:race_walk       33 s  low  37 %
+  pack:race_bend       38 s  low   8 %  1 deaths  2 tries
+  pack:stone_guard     87 s  low   8 %  2 deaths  3 tries
+  boss:miller         858 s  low   1 %  12 deaths  13 tries
+
+warrior level 16 seed 3: finished after 13.3 min, 7 deaths (3 s to work out)
+  pack:tally_door      13 s  low  93 %
+  pack:tally_desks     22 s  low  22 %  1 deaths  2 tries
+  boss:weigher        108 s  low  15 %  2 deaths  3 tries
+  pack:store_carry     28 s  low  72 %
+  pack:store_rope      12 s  low  26 %
+  pack:store_bins       0 s  low  50 %
+  boss:hoistman        75 s  low  12 %
+  pack:bolters         38 s  low  12 %
+  pack:dresser         38 s  low  33 %
+  boss:old_grist       77 s  low  15 %
+  pack:walk_steps      31 s  low  24 %
+  pack:walk_end        36 s  low  24 %
+  pack:race_walk       31 s  low  66 %
+  pack:race_bend       30 s  low  68 %
+  pack:stone_guard     74 s  low  14 %  2 deaths  3 tries
+  boss:miller         186 s  low   3 %  2 deaths  3 tries
+
+mage level 16 seed 1: finished after 19.3 min, 11 deaths (4 s to work out)
+  pack:tally_door      12 s  low  66 %
+  pack:tally_desks     28 s  low  66 %
+  boss:weigher         68 s  low  12 %
+  pack:store_carry     58 s  low   2 %  1 deaths  2 tries
+  pack:store_rope      20 s  low  64 %
+  pack:store_bins      29 s  low  26 %
+  boss:hoistman       141 s  low   0 %  1 deaths  2 tries
+  pack:bolters         49 s  low   0 %
+  pack:dresser         32 s  low   4 %
+  boss:old_grist      132 s  low   2 %  1 deaths  2 tries
+  pack:walk_steps      35 s  low  31 %
+  pack:walk_end        39 s  low  19 %  1 deaths  2 tries
+  pack:race_walk       34 s  low  14 %  1 deaths  2 tries
+  pack:race_bend       33 s  low  13 %  1 deaths  2 tries
+  pack:stone_guard     34 s  low  28 %
+  boss:miller         415 s  low   1 %  5 deaths  6 tries
+
+mage level 16 seed 2: finished after 20.3 min, 21 deaths (5 s to work out)
+  pack:tally_door      14 s  low  92 %
+  pack:tally_desks     17 s  low  89 %
+  boss:weigher         79 s  low   7 %  1 deaths  2 tries
+  pack:store_carry     92 s  low   2 %  4 deaths  5 tries
+  pack:store_rope      20 s  low  13 %
+  pack:store_bins      30 s  low  13 %
+  boss:hoistman       393 s  low   0 %  7 deaths  8 tries
+  pack:bolters         41 s  low  17 %  1 deaths  2 tries
+  pack:dresser         33 s  low  30 %
+  boss:old_grist       77 s  low  10 %
+  pack:walk_steps      41 s  low  10 %
+  pack:walk_end        32 s  low   9 %  1 deaths  2 tries
+  pack:race_walk       69 s  low   0 %  3 deaths  4 tries
+  pack:race_bend       63 s  low  12 %  2 deaths  3 tries
+  pack:stone_guard     63 s  low  40 %  1 deaths  2 tries
+  boss:miller         151 s  low   9 %  1 deaths  2 tries
+
+mage level 16 seed 3: finished after 30.0 min, 25 deaths (7 s to work out)
+  pack:tally_door      10 s  low  65 %
+  pack:tally_desks     27 s  low  17 %
+  boss:weigher        201 s  low  12 %  4 deaths  5 tries
+  pack:store_carry     57 s  low   9 %  1 deaths  2 tries
+  pack:store_rope      36 s  low  39 %  1 deaths  2 tries
+  pack:store_bins      30 s  low  11 %
+  boss:hoistman       118 s  low  11 %  1 deaths  2 tries
+  pack:bolters         40 s  low  20 %
+  pack:dresser         24 s  low  24 %
+  boss:old_grist       77 s  low  24 %
+  pack:walk_steps      26 s  low  57 %
+  pack:walk_end        34 s  low  11 %
+  pack:race_walk       47 s  low   3 %
+  pack:race_bend       63 s  low   3 %  1 deaths  2 tries
+  pack:stone_guard     61 s  low  31 %  1 deaths  2 tries
+  boss:miller         947 s  low   0 %  16 deaths  17 tries
+
+ranger level 16 seed 1: finished after 64.4 min, 61 deaths (29 s to work out)
+  pack:tally_door      15 s  low  93 %
+  pack:tally_desks     23 s  low  42 %
+  boss:weigher        129 s  low   3 %  3 deaths  4 tries
+  pack:store_carry     69 s  low   7 %  2 deaths  3 tries
+  pack:store_rope      18 s  low   4 %
+  pack:store_bins      40 s  low   4 %
+  boss:hoistman        92 s  low   6 %
+  pack:bolters         44 s  low   6 %
+  pack:dresser         39 s  low  27 %
+  boss:old_grist       66 s  low  15 %
+  pack:walk_steps      38 s  low  15 %
+  pack:walk_end        61 s  low  16 %  1 deaths  2 tries
+  pack:race_walk       55 s  low  19 %  2 deaths  3 tries
+  pack:race_bend       46 s  low  26 %  1 deaths  2 tries
+  pack:stone_guard     30 s  low  10 %
+  boss:miller        3102 s  low   0 %  52 deaths  53 tries
+
+ranger level 16 seed 2: finished after 21.9 min, 20 deaths (6 s to work out)
+  pack:tally_door      15 s  low  66 %
+  pack:tally_desks     30 s  low  28 %
+  boss:weigher         83 s  low   1 %  1 deaths  2 tries
+  pack:store_carry     41 s  low  29 %
+  pack:store_rope      35 s  low  29 %
+  pack:store_bins      27 s  low  46 %
+  boss:hoistman       268 s  low   1 %  6 deaths  7 tries
+  pack:bolters         45 s  low  36 %
+  pack:dresser         69 s  low  37 %  2 deaths  3 tries
+  boss:old_grist      322 s  low   0 %  7 deaths  8 tries
+  pack:walk_steps      34 s  low  15 %
+  pack:walk_end        47 s  low  15 %
+  pack:race_walk       73 s  low  17 %  2 deaths  3 tries
+  pack:race_bend       48 s  low  26 %  1 deaths  2 tries
+  pack:stone_guard     45 s  low  49 %
+  boss:miller         132 s  low   6 %  1 deaths  2 tries
+
+ranger level 16 seed 3: finished after 14.9 min, 11 deaths (3 s to work out)
+  pack:tally_door      18 s  low  36 %
+  pack:tally_desks     36 s  low  17 %  1 deaths  2 tries
+  boss:weigher         73 s  low  42 %  1 deaths  2 tries
+  pack:store_carry     42 s  low  36 %  1 deaths  2 tries
+  pack:store_rope      41 s  low   1 %  1 deaths  2 tries
+  pack:store_bins      43 s  low  11 %  1 deaths  2 tries
+  boss:hoistman        66 s  low   1 %
+  pack:bolters         51 s  low   1 %
+  pack:dresser         38 s  low  59 %
+  boss:old_grist      118 s  low   0 %  2 deaths  3 tries
+  pack:walk_steps      19 s  low  67 %
+  pack:walk_end        29 s  low  32 %
+  pack:race_walk       42 s  low  32 %
+  pack:race_bend       40 s  low   6 %  1 deaths  2 tries
+  pack:stone_guard     29 s  low  77 %
+  boss:miller         207 s  low   8 %  3 deaths  4 tries

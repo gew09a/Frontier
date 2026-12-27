@@ -59,8 +59,17 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
     done: 'That\'s a tooth. This is paper, with half a word on it, and it\'s "dear".\n\nSo that\'s what it grinds. It goes out as fine as flour, and settles in the Mouths, and sets. It\'s everybody who wasn\'t asked after that has stopped the river.',
     goals: [use('silt_sack', 5, 'Sacks looked into', 'millpool'), kill('grist_man', 6, 'Grist men put down', 'millpool')], pay: { gear: ['feet', 'shoulders'] },
   },
+  // The way to the mill, for whoever has just walked into the country: nothing has to be done first.
+  unclaimed: {
+    level: 15, name: 'A Year and a Day', giver: 'marget', ender: 'ines',
+    text: 'It\'s on the sign, and it\'s how long I keep a coat. After that they go to the old mill.\n\nThere\'s been no cart for nineteen years, and the coats still go. Follow them down to the Millpool, and tell Ines what you see.',
+    calls: 'And if you see a green one with a torn pocket, leave it be! I know whose that is!',
+    wait: 'Down to the Millpool. You\'ll feel it in your teeth before you see it.',
+    done: 'Wet sleeves, all pointing the same way? Then it\'s not the river taking them. Something fetches.\n\nThere\'s a boat tied under the loft door. Nobody ties a boat to a mill that\'s shut. Sit down, and have some soup, and find yourself two friends.',
+    goals: [explore('millpool', 'Where the coats go')], pay: { gear: ['back', 'hands'] },
+  },
   short_measure: {
-    level: 16, name: 'Short Measure', giver: 'ines', after: ['silt'], hard: true, group: 3, weight: 2,
+    level: 16, name: 'Short Measure', giver: 'ines', after: ['unclaimed'], hard: true, group: 3, weight: 2,
     text: 'You can still get into the mill, at the top. There\'s scales in there as big as a cart, and somebody who asked my bargemen what they weighed.\n\nHe decides who goes down the chute. I\'d like him to stop.',
     calls: 'Take two or three people! And watch his thumb!',
     wait: 'Watch his thumb.',
@@ -68,12 +77,12 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('weigher', 1, 'The Weigher weighed', 'millpool', { inside: 'sunken_mill' })], pay: { gear: ['chest', 'legs', 'offhand'], rarity: 'rare' },
   },
   nobody_told_him: {
-    level: 17, name: 'Is It Dinner Time', giver: 'mercy', after: ['short_measure', 'short_reed'], hard: true, group: 3, weight: 2.2,
+    level: 17, name: 'Is It Dinner Time', giver: 'mercy', after: ['short_measure'], hard: true, group: 3, weight: 2.2,
     text: 'Give Mr Quern my regards, down that mill. He used to let us ride on the hoist.\n\nThey told him, grind what\'s left over. I don\'t believe that anybody ever went and told him he could stop.',
     calls: 'Shout that it\'s dinner! He always came down for that!',
     wait: 'We used to shout up the hoist to him when it was dinner. He always came down for that.',
     done: '"Is it dinner time?" Oh, bless him. Oh, he heard.\n\nIt\'s gone out of the floor. Can you feel? I\'ve had that in my feet all my life. I thought it was what feet were like.',
-    goals: [kill('miller', 1, 'Quern told he can stop', 'millpool', { inside: 'sunken_mill' })], pay: { gear: ['weapon', 'chest', 'head'], rarity: 'rare' },
+    goals: [kill('miller', 1, 'Quern told he can stop', 'millpool', { inside: 'sunken_mill' })], pay: { gear: ['weapon', 'chest', 'head'], rarity: 'epic', ilvl: 18 },
   },
   // ── With the hags ──
   tobias: {
