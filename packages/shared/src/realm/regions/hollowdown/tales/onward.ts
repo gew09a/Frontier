@@ -11,4 +11,12 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
     done: 'Nan sent you? She thinks that I don\'t eat.\n\nListen. There. They\'re all down there, and they still sing the hours, and somebody still rings them in. Somebody will have to go inside, and ask them to stop. I always thought it ought to be me.',
     goals: [see('Find the lad by the abbey')], pay: { goods: { potion: 2 } },
   },
+  gone_on: {
+    level: 14, name: 'It Went On Without Her', giver: 'dorrie', ender: 'sallowfen:marget', minLevel: 13, weight: 0.4,
+    text: 'A drover left his coat here. I sent it down to Marget Cauldron, at Reedwick in the Sallowfen. Her inn is where coats go.\n\nNow he wants it, and she writes that it\'s gone on without her. It\'s a coat. Would you ask?',
+    calls: 'It\'s brown! They\'re all brown, but ask!',
+    wait: 'Down the river, over the one bridge. The Year and a Day, it says on the sign.',
+    done: 'Dorrie\'s drover. I had it on the hook by the door. I turned round to hang up another one, and there was the hook.\n\nIt\'s not thieves, my dear. Thieves take the good ones. I\'ve a notion where it went, and I don\'t like it.',
+    goals: [see('Ask at the inn in Reedwick')], pay: { goods: { potion: 2, stew: 1 } },
+  },
 };
