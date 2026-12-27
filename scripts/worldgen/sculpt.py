@@ -13,6 +13,7 @@ import numpy as np
 import beds as B
 import figures as G
 import fire as Y
+import fords as W
 import forms as M
 import ice as I2
 import meadow as E
@@ -803,8 +804,10 @@ def anew(done, say, grows, base):
             for gap in GAPS[on[0]]:
                 out = widen(out, *gap)
             out = levelled(out, made, say)
+            h, roads = W.mend(out['people']['h'], out['people']['roads'], out['water']['rivers'], say, name=on[0])
+            out = dict(out, people=dict(out['people'], h=h, roads=roads))
             xs, zs = np.meshgrid(np.linspace(-HALF, HALF, base['region'].shape[1]), np.linspace(-HALF, HALF, base['region'].shape[0]))
-            beside = np.min([np.hypot(xs - x, zs - z) for gap in GAPS[on[0]] for x, z in gap[0]], 0) < 70
+            beside = np.min([np.hypot(xs - x, zs - z) for gap in [*GAPS[on[0]], *[([p[:2]],) for p in W.NAMED.get(on[0], [])]] for x, z in gap[0]], 0) < 70
             maps = grows(dict(done, **{q: out[q] for q in ('people', 'water', 'shape')}, sculpt=out))['maps']
             out['maps'] = {q: np.where(beside, m, (out.get('maps') or base)[q]).astype(np.uint8) for q, m in maps.items()}
             with open(path, 'wb') as f:
