@@ -175,8 +175,11 @@ describe('a place to hold and somebody to walk with', () => {
       const g = play(t.region!, 'warrior'); setLevel(g.zone, g.p, t.level + 1); g.p.tales = { ...g.p.tales, active: [{ id: t.id, parts: t.goals.map(() => 0) }] }; g.run(300);
       const at = g.wire(t.id)!.goals[0]!, thing = () => [...g.zone.npcs.values()].find((o) => o.thing?.id === goal.thing); g.go(at.x + 0.8, at.z); for (let i = 0; i < 40 && !thing(); i++) g.run(250);
       if (n > 1) { const f = spawnPlayer(g.zone, 'Ann', 'mage'); f.tales = g.p.tales; f.god = true; teleportPlayer(g.zone, f, at.x + 2, at.z + 2); }
+      if (n === 1) g.p.hp = g.p.stats.maxHp * 0.4;
       g.say({ t: 'interact', id: thing()!.id }); g.run(thing()!.thing!.ms + 2200);
       const s = g.zone.realm!.scenes[0]!, foes = () => [...s.foes].map((id) => g.zone.enemies.get(id)!), over = (): void => { for (const e of foes()) { e.hp = 0; e.state = 'dead'; } };
+      // He had a fight on the way here: they let him get his breath first, and he reads that they do.
+      if (n === 1) { for (let i = 0; i < 12; i++) { g.p.hp = g.p.stats.maxHp * 0.4; g.run(500); } expect(s.waves).toBe(0); expect(s.text).toMatch(/Not yet/); g.p.hp = g.p.stats.maxHp; for (let i = 0; i < 6 && s.waves === 0; i++) g.run(500); }
       for (let k = 0; k < goal.waves.length; k++) {
         expect(s.waves).toBe(k + 1); if (n === 1) expect(oneByOne(foes().map((e) => e.def.id)), `wave ${k + 1}`).toHaveLength(1); else if (k === big) expect(foes().map((e) => e.def.id)).toEqual(goal.waves[k]);
         if (k + 1 === goal.waves.length) break; over();

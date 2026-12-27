@@ -49,7 +49,7 @@ export const HEDGE: Readonly<Record<string, TaleDraft>> = {
     calls: 'Wind tears! It looks like a bad tooth! You\'ll know when it isn\'t!',
     wait: 'Wind tears. It looks like a bad tooth. You\'ll know when you\'re looking at the other thing.',
     done: 'Flat. All seven? And the moss stuck on with flour paste.\n\nSo it was alive, and somebody cut it down and glued a hat on it, and for ten miles round they look at our smoke.',
-    goals: [use('cord_wood', 7, 'Butt ends scraped clean', 'burning_ground')], pay: { gear: ['feet', 'shoulders'] },
+    goals: [use('cord_wood', 7, 'Butt ends scraped clean', 'burning_ground')], pay: { gear: ['feet', 'shoulders'], goods: { might: 1, potion: 1 } },
   },
   tobit: {
     level: 16, name: 'The Dresser of Stumps', giver: 'nolly', after: ['sawn'], minLevel: 15, hard: true, weight: 1.3,

@@ -19,7 +19,7 @@ const wood = (hub: string): P => squareOf('elderwood', hub);
 
 /** The post cart was under Old Stagger on Thursday. The post was not. */
 const LETTER: Piece = meeting({
-  id: 'letter', title: 'Not at Home', body: 'folk_carter', name: 'A Postman Without a Cart', comes: 'A man with a sack on each shoulder is trying to catch up with you',
+  roams: true, id: 'letter', title: 'Not at Home', body: 'folk_carter', name: 'A Postman Without a Cart', comes: 'A man with a sack on each shoulder is trying to catch up with you',
   meant: here,
   tick(m) {
     const { zone, run, e, p, age } = m;
@@ -41,7 +41,7 @@ const LETTER: Piece = meeting({
 
 /** Silkfall, long before one is sent there: somebody they have let go. */
 const LINEN: Piece = meeting({
-  id: 'linen', title: 'Much Better, Thank You', body: 'folk_smith', name: 'A Man With a Clean Thumb', comes: 'Somebody is walking towards you, very upright. One of his thumbs is wrapped up in white',
+  roams: true, id: 'linen', title: 'Much Better, Thank You', body: 'folk_smith', name: 'A Man With a Clean Thumb', comes: 'Somebody is walking towards you, very upright. One of his thumbs is wrapped up in white',
   meant: (p) => here(p) && did(p, 'bridge_graft', 'eleven_short', 'to_rootholm'),
   tick(m) {
     const { zone, run, e, p, age } = m;
@@ -61,7 +61,7 @@ const LINEN: Piece = meeting({
 
 /** The Company is polite. It would like to have that in writing. */
 const TICK: Piece = meeting({
-  id: 'tick', title: 'Kindly Tick One', body: 'folk_magister', name: 'A Gentleman From the Company', comes: 'Somebody with a board and a pencil is picking his way towards you',
+  roams: true, id: 'tick', title: 'Kindly Tick One', body: 'folk_magister', name: 'A Gentleman From the Company', comes: 'Somebody with a board and a pencil is picking his way towards you',
   meant: (p) => here(p) && did(p, 'fallen_twice', 'oak_tongue', 'old_stagger'),
   tick(m) {
     const { zone, run, e, p, age } = m;
@@ -83,7 +83,7 @@ const TICK: Piece = meeting({
 
 /** One of those to whom rent is due. They do not speak, they collect. */
 const ARREARS: Piece = meeting({
-  id: 'arrears', title: 'In Arrears', body: 'osier', name: 'Something With a Light in It', comes: 'Something made of twigs has stepped out of the fern, and is keeping up',
+  roams: true, id: 'arrears', title: 'In Arrears', body: 'osier', name: 'Something With a Light in It', comes: 'Something made of twigs has stepped out of the fern, and is keeping up',
   meant: (p) => here(p) && did(p, 'black_and_poor', 'to_rootholm'),
   tick(m) {
     const { zone, run, e, p, age } = m;
@@ -106,7 +106,7 @@ const ARREARS: Piece = meeting({
 
 /** The ridge beam is its arm. Sooner or later it wants that back, and takes the house along. */
 const DOOR: Piece = meeting({
-  id: 'door', title: 'Mind the Step', body: 'folk_farmwife', name: 'A Woman Carrying a Door', beside: (zone, run, e) => carries(zone, run, e, run.step === 3 ? { body: 'carried_door', ahead: 0.7 } : { body: 'carried_door', ahead: -0.42, up: 0.12 }), comes: 'A woman is coming along the way with a front door on her back',
+  roams: true, id: 'door', title: 'Mind the Step', body: 'folk_farmwife', name: 'A Woman Carrying a Door', beside: (zone, run, e) => carries(zone, run, e, run.step === 3 ? { body: 'carried_door', ahead: 0.7 } : { body: 'carried_door', ahead: -0.42, up: 0.12 }), comes: 'A woman is coming along the way with a front door on her back',
   meant: (p) => here(p) && did(p, 'to_rootholm'),
   tick(m) {
     const { zone, run, e, p, age } = m;
@@ -126,8 +126,8 @@ const DOOR: Piece = meeting({
 
 /** The Host has been told to hold the wood. Nobody has told the wood. */
 const BLINK: Piece = meeting({
-  id: 'blink', title: 'While I Blink', body: 'host_levy', name: 'A Levyman Walking Backwards', comes: 'A soldier of the Host is coming along the way, the wrong way round',
-  meant: (p) => here(p) && p.level >= 14 && did(p, 'notice'),
+  roams: true, id: 'blink', title: 'While I Blink', body: 'host_levy', name: 'A Levyman Walking Backwards', comes: 'A soldier of the Host is coming along the way, the wrong way round',
+  meant: (p) => here(p) && p.level >= 14 && did(p, 'fallen_twice'),
   tick(m) {
     const { zone, run, e, p, age } = m;
     switch (run.step) {
@@ -148,7 +148,7 @@ const BLINK: Piece = meeting({
 
 /** In Rootholm one is planted under a tree. It is well to have chosen it. */
 const BEECH: Piece = meeting({
-  id: 'beech', title: 'About a Beech', body: 'folk_farmer', name: 'A Man With a Young Tree', comes: 'A man with a small tree under his arm is looking you up and down',
+  roams: true, id: 'beech', title: 'About a Beech', body: 'folk_farmer', name: 'A Man With a Young Tree', comes: 'A man with a small tree under his arm is looking you up and down',
   meant: (p) => here(p) && did(p, 'notice'),
   tick(m) {
     const { zone, run, e, p, age } = m;
@@ -194,7 +194,7 @@ const HAMMER: Piece = later({
 
 /** The Company pays by the barrel. It does not say what is to be in it. */
 const BARREL: Piece = later({
-  id: 'barrel', title: 'Paid by the Barrel', body: 'folk_carter', name: 'A Man Who Rolls a Barrel', with: { body: 'rolled_barrel', ahead: 1.05 }, comes: 'A man is coming down the way behind a barrel, and it sounds hollow',
+  roams: true, id: 'barrel', title: 'Paid by the Barrel', body: 'folk_carter', name: 'A Man Who Rolls a Barrel', with: { body: 'rolled_barrel', ahead: 1.05 }, comes: 'A man is coming down the way behind a barrel, and it sounds hollow',
   opens: [['Don\'t mind me. It\'s empty. They pay by the barrel, and they don\'t say full.', 4000], ['Up in the morning, down in the evening. It\'s eleven on the books.', 3600], ['There\'s a man at the top who signs. He\'s never lifted it. I don\'t think that he wants to.', 4200]],
   goes: 'It\'ll roll back by itself! That counts twice!', left: 'It has rolled back by itself. He has written it down.',
   stands: 'He is looking at your hands',
@@ -205,7 +205,7 @@ const BARREL: Piece = later({
 
 /** The lamp moths drink whatever shines. */
 const DULL: Piece = later({
-  id: 'dull', title: 'Very Dull', body: 'folk_farmer', name: 'A Man With His Lamp Out', comes: 'A man with a black cloth round his lantern is feeling his way towards you, by daylight',
+  roams: true, id: 'dull', title: 'Very Dull', body: 'folk_farmer', name: 'A Man With His Lamp Out', comes: 'A man with a black cloth round his lantern is feeling his way towards you, by daylight',
   opens: [['Is yours lit? Put it out. No, you haven\'t got one. Good.', 3600], ['First it was the wicks. Then the candles. Then my aunt had her reading glasses on.', 4200], ['We sit in the dark now. One hears people ever so much better.', 3600]],
   goes: 'Don\'t SMILE, whatever you do! They can see teeth!', left: 'He has pulled his hat down over his own.',
   stands: 'Something has settled on your shoulder',
@@ -214,4 +214,30 @@ const DULL: Piece = later({
   share: 0.3, coins: 12, goods: { stew: 1 },
 }, () => wayFrom('elderwood', wood('rootholm'), wood('last_sill'), 390));
 
-export const WOODSIDE: readonly Piece[] = [LETTER, LINEN, TICK, ARREARS, DOOR, BLINK, BEECH, SPOON, HAMMER, BARREL, DULL, ...DEEPWOOD];
+// ── Two whom one meets anywhere, from the first tree that has got up again ──────────────────────
+
+const early = passing((p) => here(p) && p.level <= 20 && did(p, 'fallen_twice'), 20);
+
+/** Whoever buys an axe in Thornglade ought to ask where the handle is from. */
+const AXE: Piece = early({
+  roams: true, id: 'axe', title: 'It Pulls to the Left', body: 'folk_trapper', name: 'A Man Behind an Axe', comes: 'A man is coming towards you behind an axe. It looks as if the axe had set out first',
+  opens: [['Mind. It pulls to the left.', 2600], ['The handle\'s ash. It\'s from round here, and it wants to go home.', 3600], ['I only bought it for kindling. I haven\'t slept in my own bed since Friday.', 3800]],
+  goes: 'Not THAT way! That\'s where it lives!', left: 'It has let him sit down for a moment.',
+  stands: 'He is holding it out to you, by the wrong end',
+  stays: [['You feel that? Like a dog that\'s heard something.', 3200], ['It\'s never hurt me. It only looks at my leg.', 3000], ['No, I\'ll go along with it. You have my dinner. It doesn\'t stop for dinner.', 3800]],
+  end: { good: 'You have held an axe that would sooner have been a tree.', bad: 'Behind you somebody says "All right, all right," and is led away between the trees.' },
+  share: 0.3, coins: 11, goods: { stew: 1 },
+}, () => wayFrom('elderwood', wood('thornglade'), wood('rootholm'), 330));
+
+/** They do not do it while one looks at them. She has had her hands over her eyes. */
+const HIDE: Piece = early({
+  roams: true, id: 'hide', title: 'A Hundred', body: 'folk_child', name: 'A Girl Who Is Counting', comes: 'Somebody small is counting out loud, and is coming your way with her hands over her eyes',
+  opens: [['Ninety-nine. A hundred. Are you Hob?', 2800], ['There were nine trees when I shut my eyes. Now there\'s ten.', 3600], ['He\'s ever so good at it. He\'s been good at it since Tuesday.', 3600]],
+  goes: 'If you see him, don\'t TELL me! That\'s cheating!', left: 'She has put her hands over her eyes again. One, two, three.',
+  stands: 'She is looking behind you, in case',
+  stays: [['The new one\'s got his scarf on. He\'ll have lent it.', 3400], ['I\'ve said come out, you\'ve won. It did lean a bit.', 3400], ['You have his apple. I was keeping it for him, but it\'s going soft.', 3600]],
+  end: { good: 'There are ten trees. One of them has a scarf on, tied with some care.', bad: 'Behind you somebody small has got as far as sixty.' },
+  share: 0.3, coins: 3, goods: { stew: 1 },
+}, () => wayFrom('elderwood', wood('five_nights'), wood('rootholm'), 120));
+
+export const WOODSIDE: readonly Piece[] = [LETTER, LINEN, TICK, ARREARS, DOOR, BLINK, BEECH, AXE, HIDE, SPOON, HAMMER, BARREL, DULL, ...DEEPWOOD];
