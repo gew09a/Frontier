@@ -7,6 +7,10 @@ from native import fbm
 from relief import HALF, SEED, blur, smooth
 
 
+# Where a river that steps down in many small falls does it in one, because a name says so: the place, and half its width there.
+LEAPS = {'Hest Falls': (920, 2791, 5.5)}
+
+
 def way(pts, seed, wild=16.0, step=8.0):
     """Points of a drawing into a line that swings a little."""
     x, z = np.array([p[0] for p in pts], float), np.array([p[1] for p in pts], float)
@@ -23,7 +27,7 @@ def way(pts, seed, wild=16.0, step=8.0):
     return H.resample([x, z], step)
 
 
-def falls(lv, s, seed, storey=14.0, gentle=0.20, cut=False):
+def falls(lv, s, seed, storey=14.0, gentle=0.20, cut=0):
     """A steady slope into stretches that hardly fall and steps between them, none as high or as far apart as the next.
     `cut`: at the lip of a fall the water stands as high as the land, and below it in a gorge that opens downstream; it never stands higher."""
     slope = H.ease(np.maximum(-np.gradient(lv, s), 0), 4)
@@ -31,6 +35,9 @@ def falls(lv, s, seed, storey=14.0, gentle=0.20, cut=False):
     f = k - np.floor(k)
     bent = (np.floor(k) + gentle * f + (1 - gentle) * (smooth(0.93, 1.0, f) if cut else smooth(0.0, 0.07, f))) * storey - (k - lv / storey) * storey
     out = lv + (bent - lv) * smooth(0.015, 0.05, slope)
+    if cut > 1:
+        # Never lower than where it ends, or it would run uphill to the sea. (The Amberveldt, where none reaches the sea, was finished before.)
+        out = np.maximum(out, lv[-1])
     return np.minimum.accumulate(out)
 
 
@@ -81,7 +88,7 @@ def meet(floor, level, out, room, rise=0.14, wall=2.4, even=None):
     return np.where(floor < 0, floor, np.clip(floor, lower, upper))
 
 
-def shape(r, seed, stay=None, tame=False, young=False, cut=False):
+def shape(r, seed, stay=None, tame=False, young=False, cut=0, leap=None):
     """What a river gets that so far was a line of one width in a plain trough: steps, pools, broad and narrow, a steep bank outside every bend and a bar inside."""
     x, z = r['x'], r['z']
     s, n = H.along(x, z), len(x)
@@ -94,6 +101,15 @@ def shape(r, seed, stay=None, tame=False, young=False, cut=False):
         # Where a road goes through it or over it that nobody lays anew, the water stands as high as it did.
         least = np.maximum.accumulate(np.where(stay > 0.98, r['level'], -1e9)[::-1])[::-1]
         lv = np.minimum.accumulate(np.maximum(lv + (r['level'] - lv) * stay, least))
+    if leap:
+        # All that it falls between seventy metres above the place and a hundred and ten below it falls here.
+        j = leap[0]
+        a, b = np.searchsorted(s, s[j] - 75), min(n - 1, np.searchsorted(s, s[j] + 115))
+        top, foot = r['level'][a], r['level'][b]
+        lv[a:j + 1], lv[j + 1:b + 1] = np.linspace(top, top - 0.8, j + 1 - a), np.linspace(foot + 0.8, foot, b - j)
+        lv = np.minimum.accumulate(lv)
+        middle = np.maximum(middle, leap[1] * (1 - smooth(50, 150, np.abs(s - s[j]))))
+        r = dict(r, leap=j)
     slope = H.ease(np.maximum(-np.gradient(lv, s), 0), 1.2)
     half = widths(lv, s, middle, seed)
     if tame:
@@ -117,6 +133,15 @@ def shape(r, seed, stay=None, tame=False, young=False, cut=False):
     if to_sea:
         bank = np.minimum(bank, 0.35 + 0.4 * lv)
     return dict(r, level=lv, half=half, bedL=half + left, bedR=half + right, deep=0.35 + 0.14 * half + 1.1 * pool, bank=bank, crust=np.zeros(n), shaped=1, seed=seed)
+
+
+def leaps(r):
+    """The point of a line where it leaps, and how wide it is there."""
+    for x, z, half in LEAPS.values():
+        d = np.hypot(r['x'] - x, r['z'] - z)
+        if d.min() < 70 and 14 < d.argmin() < len(d) - 20:
+            return int(d.argmin()), half
+    return None
 
 
 def worth(w, lines, sites):
@@ -209,6 +234,20 @@ def between(was, lv, out):
     return np.where(out, was, np.clip(np.minimum.accumulate(np.clip(lv, below, above)), below, above))
 
 
+def bare(r):
+    """Where a drawn country beside it has said no depth, a river has the plain trough it always had, whatever else stands there (drawn.py, land/data.ts)."""
+    return r['deep'] == 0 if 'deep' in r else np.ones(len(r['x']), bool)
+
+
+def untouched(r):
+    """The river as it was before a neighbour shaped his part of it: plain values wherever no depth is said."""
+    if 'deep' not in r or not bare(r).any():
+        return r
+    half, none = r['half'], bare(r)
+    plain = dict(bedL=half * 1.24 + 2.2, bedR=half * 1.24 + 2.2, deep=0.4 + 0.13 * np.minimum(half, 28), bank=np.full(len(half), 0.45), crust=np.zeros(len(half)))
+    return dict(r, **{q: np.where(none, v, r[q]) for q, v in plain.items()})
+
+
 def rivers(w, lines, floor, edge, sea, sites, fords=None, tame=False, lakes=None):
     """Rivers of the chosen countries: those that run mostly here get beds, the others only ground that fits them. Every head that lies here gets a rock face to come out of."""
     out, faces, side_ = [], [], np.full(w.shape, 1e3, np.float32)
@@ -224,7 +263,7 @@ def rivers(w, lines, floor, edge, sea, sites, fords=None, tame=False, lakes=None
         others = [o for o in lines if o is not r]
         meets = lambda e: any(np.min(np.hypot(o['x'] - r['x'][e], o['z'] - r['z'][e])) < 14 for o in others)
         fresh = r
-        if mine.mean() > 0.6 and not r.get('shaped'):
+        if mine.mean() > 0.6 and not (r.get('shaped') and not bare(r)[mine].all()):
             stay = None
             if fords is not None:
                 near = np.min([np.hypot(r['x'] - x, r['z'] - z) - far for x, z, far in fords], 0) if fords else np.full(len(r['x']), 1e3)
@@ -232,13 +271,17 @@ def rivers(w, lines, floor, edge, sea, sites, fords=None, tame=False, lakes=None
                 border[there] = 1 - smooth(-10, 40, w.at(w.inside, r['x'][there], r['z'][there]))
                 border[~there] = 1
                 stay = np.maximum(1 - smooth(26, 70, near), border)
-            fresh = shape(r, 200 + i, stay, tame, fords is not None and bool(mine[0]) and not meets(0) and (lakes is None or w.at(lakes, r['x'][:1], r['z'][:1])[0] < 0.1), w.strict)
+            fresh = shape(r, 200 + i, stay, tame, fords is not None and bool(mine[0]) and not meets(0) and (lakes is None or w.at(lakes, r['x'][:1], r['z'][:1])[0] < 0.1), 0 if not w.strict else 1 if 'amberveldt' in w.on else 2, leaps(r) if w.strict else None)
             if w.strict:
-                fresh = abroad(w, r, fresh)
+                said = np.where(bare(r) & ~mine, 0.0, 1.0) if 'deep' in r else 1.0
+                fresh = abroad(w, untouched(r), fresh)
+                fresh['deep'] = fresh['deep'] * said
             fresh['head'], fresh['mouth'] = 'spring', 'sea' if r['level'][-1] < 0.05 else 'river' if meets(-1) else 'sink'
         out.append(fresh)
         bl, br = (fresh['bedL'], fresh['bedR']) if 'bedL' in fresh else (r['half'] * 1.24 + 2.2,) * 2
         bank = fresh['bank'] if 'bank' in fresh else np.full(len(r['x']), 0.6)
+        if fresh is r and 'deep' in r:
+            bl, br, bank = (np.where(bare(r), v, u) for u, v in ((bl, r['half'] * 1.24 + 2.2), (br, r['half'] * 1.24 + 2.2), (bank, 0.6)))
         k = np.flatnonzero(there)
         a, b = k[0], k[-1] + 1
         calm = H.ease(fresh['level'], 8)
@@ -286,7 +329,7 @@ def level_out(lines, h, mine, say, strict=False):
             if r['kind'] != 'river' or not here(r['x'], r['z']).any():
                 continue
             inside = here(r['x'], r['z'])
-            deep = r['deep'] if 'deep' in r else 0.4 + 0.13 * np.minimum(r['half'], 28)
+            deep = untouched(r)['deep'] if 'deep' in r else 0.4 + 0.13 * np.minimum(r['half'], 28)
             cap = np.maximum(H.sample(h, r['x'], r['z'], 5.0), -0.4) + deep + 0.7
             near = np.flatnonzero((X > r['x'].min() - 9) & (X < r['x'].max() + 9) & (Z > r['z'].min() - 9) & (Z < r['z'].max() + 9) & (K != k))
             if len(near):

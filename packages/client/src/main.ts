@@ -17,7 +17,7 @@ import { loadSurfaces } from './render/materials/index.ts';
 import { createEntryScene, type Cast, type EntryScene } from './game/entryScene.ts';
 import { createGame, type Game } from './game/Game.ts';
 import { createGraphicsChoice, offerPotato } from './game/graphicsChoice.ts';
-import { anew, comeBack, comingBack, WORLD_NAME } from './game/looks.ts';
+import { anew, comeBack, comingBack, reload, WORLD_NAME } from './game/looks.ts';
 import { createRenewal, scriptOf } from './game/renewal.ts';
 import { PLAIN } from './render/graphics.ts';
 import type { JoinRequest } from './game/Session.ts';
@@ -81,7 +81,7 @@ const notice = createConnectionNotice(uiRoot), travel = createCover(uiRoot);
 const RENEWED = 'frontier.renewed';
 const handedOut = async (): Promise<string> => { const r = await fetch(location.pathname, { cache: 'no-store' }); if (!r.ok) throw new Error(`${r.status}`); return r.text(); };
 /** Not into the arms of a server that has just gone: what a browser shows then does not try again by itself. */
-const loadAnew = (): void => { handedOut().then(() => location.reload(), () => { setTimeout(loadAnew, 2000); }); };
+const loadAnew = (): void => { handedOut().then(reload, () => { setTimeout(loadAnew, 2000); }); };
 const renewal = createRenewal({
   own: scriptOf(document.head.outerHTML + document.body.outerHTML), later: (fn, ms) => { setTimeout(fn, ms); },
   page: handedOut,
@@ -98,6 +98,10 @@ const renewal = createRenewal({
 });
 let share = 0;
 const arrival = createArrival({ cover: createCover(uiRoot), stage: () => game.stage, share: () => share, hidden: () => document.hidden });
+// Thrown out by Back or Reload, or gone by himself: whoever was in the world is in it again as soon as this tab shows the game once more.
+window.addEventListener('pagehide', () => { if (entered) comeBack(); });
+// Kept by the browser just as it was, it has never been away.
+window.addEventListener('pageshow', (e) => { if (e.persisted) comingBack(); });
 window.addEventListener('error', (e) => arrival.failed(e.error ?? e.message));
 window.addEventListener('unhandledrejection', (e) => arrival.failed(e.reason));
 // A part of a client that is no longer handed out, because there is a newer one: then this page is out of date as a whole.
