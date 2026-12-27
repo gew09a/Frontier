@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { ACTION_IDS, ALL_ACTIONS, createBindings, isHud, MOST_KEYS, type Bindings } from '../src/input/bindings.ts';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ACTION_IDS, ALL_ACTIONS, createBindings, isHud, isMate, MOST_KEYS, type Bindings } from '../src/input/bindings.ts';
 import { caughtKey } from '../src/input/capture.ts';
-import { notches } from '../src/input/Input.ts';
+import { createInput, notches } from '../src/input/Input.ts';
 import { keyLabel } from '../src/ui/logic/format.ts';
 
 const store = () => { const m = new Map<string, string>(); return { m, getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); }, removeItem: (k: string) => { m.delete(k); } }; };
@@ -96,5 +96,17 @@ describe('catching a key', () => {
   });
   it('prints them, short on the bar and long in the list', () => {
     expect([keyLabel('Ctrl+Digit1'), keyLabel('WheelUp'), keyLabel('Ctrl+Digit1', true), keyLabel('WheelUp', true), keyLabel('Shift+Mouse4', true)]).toEqual(['^1', 'M↑', 'Ctrl 1', 'Wheel up', 'Shift Mouse 4']);
+  });
+});
+
+describe('a key that the browser has a use for as well', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+  it('stays the browser\'s while there is nobody it could mean: F5 loads the page anew for whoever is alone, and not in the middle of a party', () => {
+    const view = new EventTarget(), win = new EventTarget(), done: string[] = []; let party = false;
+    vi.stubGlobal('window', win); vi.stubGlobal('document', Object.assign(new EventTarget(), { pointerLockElement: null, hidden: false })); vi.stubGlobal('HTMLElement', class {}); Object.assign(view, { classList: { remove() {}, add() {} } });
+    const input = createInput(view as HTMLElement, createBindings(null), { onAction: (a) => { done.push(a); }, onClick() {}, onLook() {}, onZoom() {}, idle: (a) => isMate(a) && !party });
+    const hit = (code: string): boolean => { const e = Object.assign(new Event('keydown', { cancelable: true }), { code, shiftKey: false, ctrlKey: false, altKey: false, metaKey: false }); win.dispatchEvent(e); return e.defaultPrevented; };
+    expect([hit('F5'), hit('F3'), hit('F1'), hit('Tab')]).toEqual([false, false, true, true]); expect(done).toEqual(['targetSelf', 'targetNext']);
+    party = true; expect(hit('F5')).toBe(true); expect(done.at(-1)).toBe('party5'); input.dispose();
   });
 });

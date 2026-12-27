@@ -7,7 +7,7 @@
 4. The best three: `/page 2` (High Fold, then through the Sheepwalks to the White Ewe, and under her), `/page 6` (the Sexton's boy, who is sixty-one, at Pennyfield), `/page 10` (what the bell counts, at the abbey door).
 5. The arrow goes to the next notch as soon as you have it. Work on the way is offered where you are, not across the county: three or four pieces at a time, all in the same place.
 6. Whoever comes out of Briarvale at 10 or 11 begins at the first notch. Nothing there is two levels below him any more: the first places are for 10 and 11 now, they were for 8 and 9.
-7. `/event shift`, `seven`, `flour`, `pairs`, `third`, `ticket`, `verse`: seven new people who come up to you on the way. Stand still, or walk on.
+7. `/event knock`, `parish`, `tenor`: a door in the open, a book in the wind, and three ringers who are one short (when the third of them has jumped, it is your turn). `/event hedge`, `husband`, `dog`, `purple`, `wether`, `twopence`: people who look for whoever is alone. Stand still, or walk on.
 8. The last notch is with Maud Tansley. She splits the stick and gives you the thicker half, a trinket for each class that nobody else has.
 9. She sends you on: Joan Keel for the Sallowfen, Ned Ostler for the Elderwood.
 10. What is not new yet: the land itself. It is being shaped anew, and the places are looked at and dressed after that.
@@ -36,35 +36,41 @@ Levels of the quests; the places are for the same or one more. In brackets what 
 
 # The first hours, measured
 
-What somebody meets who gets off the coach from Briarvale. The same measure as docs/vale-hour.md, and the same player. What stands below was written on 24 and 25 December, before there was a thread; the table of 27 December comes first.
+What somebody meets who gets off the coach from Briarvale. The same measure as docs/vale-hour.md, and the same player. The table of 27 December comes first; what stands below it was written on 24 and 25 December, before there was a thread.
 
-## The walk, 27 December
+## The walk, 27 December, on the new land
 
-Three classes, three seeds each, on foot, 110 minutes from level 10 (`valeHour.ts <class> 110 --land=hollowdown --level=10 --alone`; `--alone`: he leaves the camps of the Host to two or three, as they say themselves). "Before" is 79a26d3ec, one run for each class. "Now" is fd7b16d69, on the land as it was.
+Three classes, three seeds each, on foot, 125 minutes from level 10 (`valeHour.ts <class> 125 --land=hollowdown --level=10 --alone`; `--alone`: he leaves the camps of the Host to two or three, as they say themselves). "Before" is 79a26d3ec, before there was a thread, one run for each class. "Now" is 3563407a1.
 
 | | before: warrior, mage | now: warrior | mage | ranger |
 |---|---|---|---|---|
-| 10 to 11, minutes (18 wanted) | 27, 13 | 15, 18, 18 | 16, 17, 17 | 16, 16, 17 |
-| 11 to 12 (18) | 18, 25 | 14, 13, 12 | 17, 15, 15 | 13, 13, 12 |
-| 12 to 13 (19) | 19, 17 | 23, 20, 23 | 24, 21, 23 | 26, 27, 29 |
-| 13 to 14 (19) | not in 90 minutes, 28 | 19, 20, 19 | 17, 20, 22 | 17, 15, 17 |
-| **10 to 14 (74)** | | **71, 71, 73** | **74, 73, 76** | **73, 71, 74** |
-| 14 to 15 (19) | | 21, 26, 21 | 24, 16, 19 | 22, 21, 22 |
-| quests done | 20 in 90 min., 19 in 90 | 37, 34, 37 | 37, 38, 34 | 35, 36, 35 |
-| offered two levels or more below him, without errands | | 0 | 0, 4 (at 16), 0 | 0 |
-| deaths in 110 minutes | 0, 3 in 90 | 0, 0, 0 | 4, 1, 0 | 0, 1, 0 |
-| different things nobody ordered | | 13, 11, 12 | 12, 12, 11 | 11, 13, 13 |
-| longest without one, minutes | | 18, 21, 19 | 34, 37, 21 | 23, 20, 23 |
+| 10 to 11, minutes (18 wanted) | 27, 13 | 18, 19, 16 | 20, 19, 19 | 16, 17, 20 |
+| 11 to 12 (18) | 18, 25 | 16, 14, 14 | 12, 15, 13 | 16, 15, 14 |
+| 12 to 13 (19) | 19, 17 | 15, 19, 22 | 20, 16, 24 | 25, 23, 19 |
+| 13 to 14 (19) | not in 90 minutes, 28 | 19, 17, 16 | 21, 16, 17 | 16, 17, 16 |
+| **10 to 14 (74)** | | **68, 69, 69** | **72, 66, 73** | **73, 72, 68** |
+| 14 to 15 (19) | | 13, 17, 16 | 19, 20, 26 | 16, 15, 20 |
+| 15 to 16 (20) | | 19, 24, 22 | 19, 18, 13 | 22, 20, 16 |
+| quests done | 20 in 90 min., 19 in 90 | 39, 40, 38 | 38, 38, 37 | 36, 36, 38 |
+| deaths in 125 minutes | 0, 3 in 90 | 1, 0, 0 | 1, 2, 0 | 0, 0, 0 |
+| different things nobody ordered | | 22, 22, 22 | 21, 24, 20 | 21, 24, 23 |
+| longest without a new one, 10 to 14, minutes | | 9, 13, 11 | 16, 9, 12 | 10, 8, 11 |
+| longest without any, 10 to 14, minutes | | 6, 7, 8 | 8, 7, 8 | 7, 7, 7 |
 | walks of over a minute with nobody and nothing in sight | | 0 | 0 | 0 |
-| walking, % | 53, 49 | 52 to 54 | 54 | 52 to 57 |
-| reading, % | 12, 11 | 13 | 13 to 15 | 13, 14 |
+| walking, % | 53, 49 | 56 to 59 | 53 to 57 | 59 to 62 |
+| reading, % | 12, 11 | 13, 14 | 13, 14 | 13, 14 |
+
+"Any" counts those as well who come by a second time, the goose for instance. After 14 it is 6 to 11 minutes, and 9 to 19 to the next new one: by then he has met nearly everybody.
+
+**What made the difference to the morning of the same day** (11 to 13 things nobody ordered in 110 minutes, and up to 37 minutes without a new one):
+- **Whoever is on his own is looked for.** Eleven people of Hollowdown go about the country, and when somebody has walked alone for five and a half minutes, the one of them who lives nearest comes up to him (`roams`, vale/pieces.ts).
+- **Three with something to do:** a door in the open, the leaves of a parish book in the wind, and three ringers without a bell who are one short.
+- **Where they are met is worked out from the ways** (pieces/lay.ts), and no longer written down as a spot. It holds when a place moves.
 
 **Not there yet:**
-- **The longest stretch without anything unordered is about twenty minutes, ten are wanted.** The longest gap in nearly every run is the one in the willows, from the river road to the bend (minute 67 to 87); then from the ewe to the hedges (23 to 39) and from the bend to the Old Bed (87 on). Two more people stand in the first two since; not measured again. Two of the mages had 34 and 37 minutes because they had met the man with his arm up before they were ten minutes old: he stood near their first way then, and does not on the new land.
-- **He is at the abbey after 105 to 110 minutes, at 15.** The walk is five levels, not four, and docs/LEVELS.md says so now. On the new land the Barge Graves lie in the bend by the river, and with that a detour of eight minutes falls away.
-- **11 to 12 is short and 12 to 13 long.** What the hedges pay has gone up and the last fight under the ewe pays less since; not measured again.
-- **Reading is 13 to 15 %** instead of under 12: he does twice as many quests in the same time.
-- **The Abbey itself** is not in these runs, nor is the last notch.
+- **Reading is 13 to 14 %,** and not under 12: he does twice as many quests in the same time. Briarvale has 13 to 15 % and is liked as it is, so the texts stay as long as they are. The words alone are 10 %.
+- **After the walk** he is 16, and what is left in the country is for 14. That is told as something he may do, not as the way.
+- **The last notch and the Abbey itself** are not in these runs.
 
 
 **How it is measured.** The scripted player plays Briarvale to its end (`npx tsx tests/bots/valeHour.ts warrior 125 --save=me.json`) and gets off the coach with what he is then: his level (11), his things, his lessons and his log (`--land=hollowdown --as=me.json`, 75 minutes). Where the arrow leads was followed on a real server with the client's own tracking.
