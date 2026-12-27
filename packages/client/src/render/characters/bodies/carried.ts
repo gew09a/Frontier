@@ -56,17 +56,16 @@ const bough: CharacterDefinition = {
     b.part('root', xf(block(0.018, 0.2, 0.018), { p: [0.13, 0.5, 0.9], r: [0.3, 0, -0.7] }), iron);
   },
 };
-/** Two wheels, two shafts, and six cheeses under a cloth that is too short. He walks behind it. */
+/** Two wheels, two shafts, and five cheeses. He walks behind it. */
 const cart: CharacterDefinition = {
   ...still(), height: 1.1, radius: 0.7,
   build(b) {
     for (let i = 0; i < 5; i++) b.part('root', xf(slab(0.078, 0.022, 0.62), { p: [-0.33 + i * 0.165, 0.6, 0.15] }), i % 2 ? wood : { ...wood, c: '#97703f' });
-    b.part('root', join(...[-1, 1].flatMap((s) => [xf(slab(0.022, 0.1, 0.62), { p: [s * 0.42, 0.72, 0.15] }), xf(slab(0.03, 0.03, 0.62), { p: [s * 0.36, 0.6, -1.0], r: [-0.12, 0, 0] })]), xf(slab(0.4, 0.1, 0.022), { p: [0, 0.72, 0.77] }), xf(slab(0.4, 0.02, 0.02), { p: [0, 0.68, -1.58] })), dark);
+    b.part('root', join(...[-1, 1].flatMap((s) => [xf(slab(0.022, 0.1, 0.62), { p: [s * 0.42, 0.72, 0.15] }), xf(slab(0.03, 0.03, 0.62), { p: [s * 0.36, 0.62, -1.0] })]), xf(slab(0.4, 0.1, 0.022), { p: [0, 0.72, 0.77] }), xf(slab(0.4, 0.02, 0.02), { p: [0, 0.62, -1.56] })), dark);
     // Wheels of planks with a tyre, as one makes them who has to mend them himself.
     for (const s of [-1, 1]) { b.part('root', xf(loft([{ y: 0, r: 0.36 }, { y: 0.06, r: 0.36 }], { n: 14 }), { p: [s * 0.5 - 0.03, 0.37, 0.12], r: [0, 0, -Math.PI / 2] }), wood); b.part('root', xf(loft([{ y: 0, r: 0.385 }, { y: 0.035, r: 0.385 }], { n: 14 }), { p: [s * 0.5 - 0.018, 0.37, 0.12], r: [0, 0, -Math.PI / 2] }), iron); }
     const rind: Paint = { c: '#c79a4a', v: 0.12, top: 0.16 };
     for (const [x, y, z, r] of [[-0.2, 0.63, 0.45, 0.2], [0.2, 0.63, 0.4, 0.21], [-0.18, 0.63, 0, 0.19], [0.2, 0.63, -0.06, 0.2], [0, 0.78, 0.22, 0.2]] as const) b.part('root', xf(loft([{ y: 0, r: r * 0.94 }, { y: 0.03, r }, { y: 0.12, r }, { y: 0.15, r: r * 0.94 }], { n: 12 }), { p: [x, y, z] }), rind);
-    b.part('root', xf(slab(0.3, 0.012, 0.22), { p: [0.02, 0.95, 0.2], r: [0.04, 0.3, 0.05] }), { c: '#cfc8b4', v: 0.08, top: 0.08 });
   },
 };
 /** Wrapped by somebody who has done a great many of them: tucked in at the sides, a pillow under the head. */
@@ -75,7 +74,8 @@ const bundle: CharacterDefinition = {
   build(b) {
     const linen: Paint = { c: '#d6d0c0', v: 0.07, top: 0.14 }, fold: Paint = { c: '#b3ac9b', v: 0.08, top: 0.08 };
     b.part('root', xf(loft([{ y: 0, r: 0.1 }, { y: 0.16, rx: 0.17, rz: 0.13 }, { y: 0.7, rx: 0.21, rz: 0.16 }, { y: 1.2, rx: 0.27, rz: 0.18 }, { y: 1.42, rx: 0.2, rz: 0.15 }, { y: 1.62, rx: 0.13, rz: 0.13 }, { y: 1.74, r: 0.06 }], { n: 12 }), { p: [0, 0.2, -0.88], r: [Math.PI / 2, 0, 0] }), linen);
-    b.part('root', join(...[-0.62, -0.36, -0.08, 0.2, 0.44].map((z, i) => xf(slab(0.2 + 0.024 * i, 0.012, 0.035), { p: [0, 0.36 + 0.006 * i, z], r: [0, i % 2 ? 0.5 : -0.5, 0] }))), fold);
+    // Strips of it round the outside, crosswise, and pulled tight.
+    b.part('root', join(...([[0.2, 0.172, 0.133], [0.5, 0.198, 0.151], [0.82, 0.228, 0.168], [1.12, 0.262, 0.18], [1.36, 0.222, 0.16]] as const).map(([y, rx, rz], i) => xf(loft([{ y: 0, rx: rx * 1.02, rz: rz * 1.02 }, { y: 0.045, rx: rx * 1.045, rz: rz * 1.045 }, { y: 0.09, rx: rx * 1.02, rz: rz * 1.02 }], { n: 12 }), { p: [0, 0.2, y - 0.93], r: [Math.PI / 2 + (i % 2 ? 0.16 : -0.16), 0, 0] }))), fold);
     b.part('root', xf(slab(0.24, 0.05, 0.13), { p: [0, 0.1, 0.72] }), linen);
   },
 };
