@@ -34,8 +34,8 @@ export interface Report { region: RegionId; items: Item[]; walls: number; walked
 /** What is in the way of a country before the rule can hold there: nothing that one no longer gets to, or not back from, and no way much longer than it was. What nobody got to before either is no matter of walls. */
 export const faults = (r: Report): Item[] => r.items.filter((i) => (i.state === 'cut' && !i.always) || i.state === 'held' || (SHAPED.includes(r.region) ? late(i) : longer(i)));
 const longer = (i: Item): boolean => i.secs >= 0 && i.before >= 0 && i.secs > SHORT_S && i.secs > LONGER * i.before;
-/** On land made anew nobody has ever gone over the tops: there `before` says nothing, and what counts is how long one walks from the nearest settlement or stone. */
-const late = (i: Item): boolean => i.secs > LATE_S;
+/** On land made anew nobody has ever gone over the tops: what counts is how long one walks from the nearest settlement or stone. What the walls have not made longer lies far out because it was meant to. */
+const late = (i: Item): boolean => i.secs > LATE_S && i.secs > 1.1 * i.before;
 
 installRealLand();
 const land = collisionForZone(CONTINENT);
