@@ -1,6 +1,6 @@
 import {
   closedDungeon,
-  coinText, enderOf, FINDS, goalClosed, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isBehind, isLastWord, isNext, isPast, pagesOf, PEOPLE, PLACES, stageOf, talesOf, TALES,
+  coinText, enderOf, FINDS, goalClosed, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isBehind, isLastWord, isNext, isPast, pagesOf, PEOPLE, PLACES, regionOf, stageOf, talesOf, TALES,
   type ClassId, type PersonId, type PlaceId, type RegionId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
 } from '@frontier/shared';
 import type { Goal } from './quests.ts';
@@ -107,20 +107,24 @@ export function openPage(me: TaleLog, level: number, country: RegionId | null = 
 /**
  * With nothing left in my log that is for me: who in this country has something, the nearest of those whose work suits my level.
  * The boards have work that never ends and are no reason to cross a country. `country`: null is Briarvale.
- * `within`: only work to be done, and only from somebody no further away than this. `alone`: what is meant for two comes last.
+ * `within`: only work to be done, and only from somebody no further away than this. `alone`: what is meant for two comes after everything else here.
+ * Whoever sends me over the border is asked last, when nobody here has anything left for me.
  */
 export function nextOffer(me: TaleLog, level: number, c: ClassId, country: RegionId | null, x: number, z: number, within = Infinity, alone = false): TaleDef | null {
   const done = (id: string): boolean => me.done.has(id), has = hasOrHad(me); let best: TaleDef | null = null, least = Infinity;
   for (const d of byCountry(country)) {
     if (d.page || d.repeat || (d.classId && d.classId !== c) || d.minLevel > level || has(d.id) || isPast(d, level, has) || PEOPLE[d.giver].seen || !isNext(d, done, level, has) || closedDungeon(d)) continue;
-    const who = PEOPLE[d.giver], off = isErrand(d) ? 0 : Math.abs(d.level - level), waits = waitsForFriends({ d, ready: false }, level, alone), far = Math.hypot(who.x - x, who.z - z) + (off <= 1 ? 0 : off * 400) + (waits ? 1e5 : 0);
+    const who = PEOPLE[d.giver], off = isErrand(d) ? 0 : Math.abs(d.level - level), waits = waitsForFriends({ d, ready: false }, level, alone), far = Math.hypot(who.x - x, who.z - z) + (off <= 1 ? 0 : off * 400) + (waits ? ABROAD : 0) + (regionOf(enderOf(d, c)) === country ? 0 : ABROAD * 2);
     if (within < Infinity && (waits || isErrand(d) || off > 1 || Math.hypot(who.x - x, who.z - z) > within)) continue;
     if (far < least) { least = far; best = d; }
   }
   return best;
 }
+/** Further than any country is wide. */
+const ABROAD = 1e5;
+/** By where the one who has it stands, not by whose book it is in: a quest can begin with a neighbour. */
 const countries = new Map<RegionId | null, readonly TaleDef[]>();
-const byCountry = (r: RegionId | null): readonly TaleDef[] => { let l = countries.get(r); if (!l) countries.set(r, l = Object.values(TALES).filter((t) => t.region === r)); return l; };
+const byCountry = (r: RegionId | null): readonly TaleDef[] => { let l = countries.get(r); if (!l) countries.set(r, l = Object.values(TALES).filter((t) => regionOf(t.giver) === r)); return l; };
 /** What each of them opens where it leads. */
 const WORK: ReadonlyMap<string, readonly TaleDef[]> = new Map(Object.values(TALES).filter((d) => d.page).map((d) => [d.id, Object.values(TALES).filter((t) => t.page === undefined && t.after.includes(d.id))]));
 
