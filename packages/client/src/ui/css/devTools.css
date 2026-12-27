@@ -1,5 +1,5 @@
 /* For the one who builds the game: level, gear, money. */
-.win--dev { left: 50%; top: 50%; width: 560px; max-height: calc(100% - 24px); translate: -50% -52%; display: flex; flex-direction: column; }
+.win--dev { left: 50%; top: 50%; width: 560px; max-height: calc(100% - 24px); translate: -50% -50%; display: flex; flex-direction: column; }
 .win--dev .win__body { overflow-y: auto; min-height: 0; }
 .dev { padding: 4px 0 10px; } .dev + .dev { border-top: 2px solid var(--parch-lo); }
 .dev__row { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 10px; }
