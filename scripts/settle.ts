@@ -49,7 +49,7 @@ const written = (): string => { const h = createHash('sha1'); for (const f of [P
 
 if (shapedNow().join() !== SHAPED.join()) console.log(`The rule for walls now holds in: ${shapedNow().join(', ')}`);
 if (args.includes('--afresh')) { console.log(`Holds, finds and veins as they lay in ${since}`); for (const f of [HOLDS_FILE, FINDS_FILE, VEINS_FILE]) writeFileSync(`${ROOT}${f}`, textAt(f, since)); }
-/** What real feet do not get to although the walk over the land says so: the spot is written down (SHUNNED in realm/pins.ts), and the plan lays it elsewhere. Without spots: those of the named countries are forgotten. */
+/** What real feet do not get to although the walk over the land says so (what they get to late only wants a stone near by): the spot is written down (SHUNNED in realm/pins.ts), and the plan lays it elsewhere. Without spots: those of the named countries are forgotten. */
 function shun(spots?: readonly { r: string; x: number; z: number }[]): void {
   const text = readFileSync(`${ROOT}${PINS_FILE}`, 'utf8'), from = text.indexOf('export const SHUNNED'), a = text.indexOf('{\n', from) + 2, b = text.indexOf('};', from), now = new Map<string, string[]>([...text.slice(a, b).matchAll(/^ {2}(\w+): \[(.*)\],$/gm)].map((m) => [m[1]!, m[2]!.match(/\[[^\]]+\]/g) ?? []]));
   if (!spots) for (const r of which) now.delete(r); else for (const s of spots) now.set(s.r, [...new Set([...now.get(s.r) ?? [], `[${s.x}, ${s.z}]`])]);
@@ -66,8 +66,8 @@ async function turns(): Promise<boolean> {
     await bake();
     // All of them, here and with the finds: the ground changes a little way beyond the border as well. What stands well stays.
     const holds = await step('holds of the Host', 'settle/holds.ts', []); await bake();
-    // A find that is gone does not come back in the next round, and is not asked for again: so these are kept.
-    said(await step('finds', 'finds/lay.ts', ['--keep', ...which, ...(all ? [] : ['--look', BOOKS.map((b) => b.id).filter((id) => !which.includes(id)).join()])], tells)); await bake();
+    // A find that is gone does not come back in the next round, and is not asked for again: so these are kept. New ones only in the first two rounds: each moves the plan a little, and the next round would find room for one more.
+    said(await step('finds', 'finds/lay.ts', ['--keep', ...(round > 2 ? ['--no-more'] : []), ...which, ...(all ? [] : ['--look', BOOKS.map((b) => b.id).filter((id) => !which.includes(id)).join()])], tells)); await bake();
     const veins = which.filter((r) => r in NODE_SPOTS); if (veins.length) await step('veins', 'crafts/lay.ts', veins);
     left.length = 0; left.push(...holds.split('\n').filter((l) => l.startsWith('LEFT')).map((l) => l.slice(5)));
     if (written() === was) return true;
@@ -79,7 +79,7 @@ let steady = await turns(), verdict = '';
 for (let i = 0; ; i++) {
   console.log(`  feet and the arrow on the map (${clock()})`); verdict = (await run('settle/judge.ts', ...which)).out;
   const hard = [...verdict.matchAll(/^ {2}(\w+): find (\w+) (\d+) at/gm)].map((m) => `${m[1]}:${m[2]}_${m[3]}`); if (i === 4) break;
-  const stuck = [...verdict.matchAll(/^ {2}(\w+): (?:camp|person|quest thing|chest|named foe) .* at (-?\d+), (-?\d+): /gm)].map((m) => ({ r: m[1]!, x: Number(m[2]), z: Number(m[3]) })); if (!hard.length && !stuck.length) break;
+  const stuck = [...verdict.matchAll(/^ {2}(\w+): (?:camp|person|quest thing|chest|named foe) .* at (-?\d+), (-?\d+): (?:cut|held|leap)/gm)].map((m) => ({ r: m[1]!, x: Number(m[2]), z: Number(m[3]) })); if (!hard.length && !stuck.length) break;
   if (stuck.length) { console.log(`    laid elsewhere, for feet do not get there: ${stuck.map((s) => `${s.r} ${s.x}, ${s.z}`).join('; ')}`); shun(stuck); }
   if (hard.length) said(await step('finds that feet hardly get to', 'finds/lay.ts', ['--keep', ...new Set(hard.map((h) => h.split(':')[0]!)), '--away', hard.join()], tells)); steady = await turns();
 }
@@ -93,6 +93,8 @@ show(verdict); left.push(...verdict.split('\n').filter((l) => l.startsWith('  ')
 { const r = await run('settle/who.ts', ...which); show(r.out); left.push(...r.out.split('\n').filter((l) => l.startsWith('  ')).map((l) => `out of reach: ${l.trim()}`)); }
 for (const r of which) { const c = await run('realm/check.ts', r); left.push(...c.out.split('\n').filter((l) => /^\s+ERROR/.test(l)).map((l) => `${r}: ${l.trim().slice(6)}`)); }
 { const c = await run('realm/ways.ts', ...which); left.push(...c.out.split('\n').filter((l) => l.startsWith('NO WAY')).map((l) => `nobody can be walked there: ${l.slice(7)}`)); }
+// Walls between two who send people to each other: a matter of the land, and the line says where a pass would help.
+{ const c = await run('settle/order.ts', ...which); show(c.out); left.push(...c.out.split('\n').filter((l) => l.startsWith('LEFT')).map((l) => l.slice(5))); }
 { const c = await run('settle/towns.ts', ...which); left.push(...c.out.split('\n').filter((l) => l.startsWith('LEFT')).map((l) => l.slice(5))); }
 
 const list: string[] = [`Settled: ${all ? 'all countries' : which.join(', ')}. What stands elsewhere than in ${since}:`];

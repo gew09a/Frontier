@@ -10,7 +10,7 @@ for (const b of BOOKS) {
   const t0 = performance.now(), f = onFoot(b.id), p = planOf(b.id)!, bad: string[] = []; let n = 0;
   const ask = (what: string, x: number, z: number, within: number): void => { n++; if (!f.reach(x, z, within)) bad.push(`${what} at ${Math.round(x)}, ${Math.round(z)}`); };
   for (const r of SPOTS[b.id] ?? []) if (r[0] === 'rope' && f.reach(r[2], r[3], 4)) { const o = SPOTS[b.id]!.find((q) => q[0] === 'rope' && q[1] === r[6]); if (o) f.open(o[2], o[3]); }
-  for (const s of contSites()) if (s.region === b.id && s.kind !== 'bridge') ask(`site ${s.id}`, s.x, s.z, s.kind === 'dungeon' ? 14 : 6);
+  for (const s of contSites()) if (s.region === b.id && s.kind !== 'bridge' && /* a landmark may be a summit to look at; what lies by it is asked for itself */ s.kind !== 'landmark') ask(`site ${s.id}`, s.x, s.z, s.kind === 'dungeon' ? 14 : 6);
   for (const q of p.places.values()) ask(`place ${short(q.row.id)}`, q.outline.x, q.outline.z, Math.min(30, q.outline.r * 0.3));
   for (const [id, q] of p.people) ask(`person ${short(id)}`, q.x, q.z, 3);
   for (const q of p.things) ask(`thing ${short(q.id)}`, q.x, q.z, 3);

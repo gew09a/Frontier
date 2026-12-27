@@ -104,7 +104,9 @@ def main():
     args = sys.argv[1:]
     # --map <folder>: a picture of every country asked for.
     maps = args.pop(args.index('--map') + 1) if '--map' in args else None
-    args = [a for a in args if a != '--map']
+    # --things <folder>: what reach's audit knows of (<country>.json), and whether one still gets to where it lies.
+    known = args.pop(args.index('--things') + 1) if '--things' in args else None
+    args = [a for a in args if a not in ('--map', '--things')]
     tree = os.path.abspath(args.pop(0)) if args and os.path.isdir(args[0]) else os.path.join(HERE, '..', '..')
     h, level, kind, region, about = lay_out(tree)
     gz, gx = np.gradient(h, CELL)
@@ -153,6 +155,14 @@ def main():
         across = sorted(2 * s[2] for s in spots[:ours])
         n = sorted(ways.get(p + 1, 0) for p in range(ours))
         print(f"{name:13s}{m.sum() * 16e-6:5.1f}{share(slope < 0.6)}{share((slope >= 0.6) & (slope <= 1.2))}{share(slope > 1.2)}{share(on)}{ours:8d}{(f'{across[0]:.0f}-{across[-1]:.0f} m' if across else '-'):>10s}{(f'{n[0]}/{n[len(n) // 2]}' if n else '-'):>7s}{max(real.values(), default=0) / PACE:5.0f}s{max(climb, default=0) / PACE:6.0f}s  {len(off)}: {' '.join(off)}")
+        if known and os.path.exists(os.path.join(known, f'{name}.json')):
+            told = json.load(open(os.path.join(known, f'{name}.json')))['items']
+            reach = lambda t: bool(on[at(t)[0] - 1:at(t)[0] + 2, at(t)[1] - 1:at(t)[1] + 2].any())
+            lost = [t for t in told if t['state'] == 'ok' and not reach(t)]
+            late = [t for t in told if t['state'] != 'ok']
+            print(f"  {len(told)} things: {len(lost)} would be cut off where they lie now;", f'{sum(map(reach, late))} of {len(late)} that were cut off are not any more')
+            for t in lost[:12] + [t for t in late if not reach(t)][:12]:
+                print(f"    {t['state']:6s} {t['kind']} {t['id']} {t['x']}, {t['z']}")
 
 
 if __name__ == '__main__':
