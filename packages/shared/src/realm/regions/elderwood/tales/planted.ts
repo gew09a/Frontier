@@ -5,10 +5,10 @@ import type { TaleDraft } from '../../../draft.ts';
 export const PLANTED: Readonly<Record<string, TaleDraft>> = {
   a_good_spot: {
     level: 16, name: 'Within Talking Distance', giver: 'yarrow', after: ['notice'], weight: 0.9,
-    text: 'This is Corm. The rest of him\'s a quince, carry it by the pot.\n\nHe wants to be by his mother. There\'s a hornbeam in the Named Wood, out west, that says Adela. Somewhere within talking distance.',
+    text: 'This is Corm. The rest of him\'s a quince, carry it by the pot.\n\nHe wants to be by his mother. There\'s a hornbeam in the Named Wood, west, that says Adela. Within talking distance.',
     calls: 'Firm him in with your heel! He won\'t mind it, he was a cobbler!',
     wait: 'If it\'s raining, that\'s good. If it isn\'t, wait a minute.',
-    done: 'They never talked, not for thirty rings, it was over a wedding, and I believe a goat. They\'ve time now.\n\nYou\'ve got a face on you. It\'s the walk back, past the names. I do it with my eyes on my boots.',
+    done: 'They never talked, not for thirty rings, it was over a wedding, and I believe a goat. They\'ve time now.',
     goals: [use('open_ground', 1, 'Corm planted by his mother', 'named_wood')], pay: { gear: ['neck', 'feet'] },
   },
   family_taps: {
@@ -16,7 +16,7 @@ export const PLANTED: Readonly<Record<string, TaleDraft>> = {
     text: 'There\'s forty-one of them tapped in the Named Wood. I\'ve forty-one doors to knock at tonight.\n\nPull six for me. There\'ll be men who\'ll say it\'s only a tree. Each one\'s got a name on.',
     calls: 'Turn it to the left! They squeak! And make them read the name first!',
     wait: 'Turn it to the left. They squeak.',
-    done: 'Such small things. This one was in my mother.\n\nDo you know what I thought? I thought, was she any good? Did she burn bright? God help me. She\'d have laughed till she had to sit down.',
+    done: 'Such small things. This one was in my mother.\n\nDo you know what I thought? I thought, did she burn bright? God help me. She\'d have laughed till she had to sit down.',
     goals: [use('family_tap', 6, 'Taps pulled', 'named_wood'), kill('tapper', 6, 'Tappers shown the names', 'named_wood')], pay: { gear: ['shoulders', 'chest'] },
   },
   grandfather: {

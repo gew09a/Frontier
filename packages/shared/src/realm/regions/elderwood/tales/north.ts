@@ -33,7 +33,7 @@ export const NORTH: Readonly<Record<string, TaleDraft>> = {
     text: 'They come as far as the light does, and there they stand. They were people, you can tell by the hats.\n\nTake this lamp. When one\'s nearly worn out, let him look. Five, if you would.',
     calls: 'Don\'t talk! They\'ve come to look!',
     wait: 'Don\'t talk. They\'d have to listen to you, and they\'ve come to look.',
-    done: 'There wasn\'t one with a stick, was there? A blackthorn, with a strap to it. No. I only wondered.\n\nMy husband went up there with a lantern, thirty-eight years ago, to see whether anybody wanted anything. I\'ve still got his supper plate out.',
+    done: 'There wasn\'t one with a stick, was there? A blackthorn, with a strap to it. No. I only wondered.\n\nMy husband went up there thirty-eight years ago, to see whether anybody wanted anything.',
     goals: [useOn('Shuttered Lamp', 'Letting him look', 'weak', 'thin_shade', 5, 'Shades shown a light', 'dim_edge')], pay: { gear: ['head', 'hands'] },
   },
   edric: {

@@ -5,18 +5,18 @@ import type { TaleDraft } from '../../../draft.ts';
 export const RENT: Readonly<Record<string, TaleDraft>> = {
   window_oil: {
     level: 16, name: 'Somebody Drinks the Lamps', giver: 'tansy', after: ['notice'],
-    text: 'I fill the lamps right up to the line. And in the morning they\'re empty!\n\nI think it\'s moths. There\'s big ones in the Leaffall, south-east. Can you look at six, for soot on their wings?',
+    text: 'I fill the lamps right up to the line. And in the morning they\'re empty!\n\nI think it\'s moths. There\'s big ones in the Leaffall, south-east. Look at six, for soot on their wings?',
     calls: 'You have to look underneath! I\'d go, but there\'s sixty-four windows!',
     wait: 'You have to look underneath. The top\'s just pattern.',
-    done: 'No soot? Not on one? Then it isn\'t moths. And it isn\'t mice, I put flour down.\n\nGran Oda says it\'s for the window. That\'s not what a thing\'s for. I\'m going to sit up tonight, and you mustn\'t tell her.',
+    done: 'No soot? Then it isn\'t moths. And it isn\'t mice, I put flour down.\n\nGran Oda says it\'s for the window. That\'s not what a thing\'s for. I\'m going to sit up tonight. Don\'t tell her.',
     goals: [collect('lamp_moth', 6, 'Wings looked at for soot', 'greenfall', 0.6)], pay: { gear: ['ring', 'back'] },
   },
   one_of_each: {
     level: 16, name: 'One of Everything', giver: 'linnet', after: ['notice'], weight: 1.4,
-    text: 'One boot. One glove. One hinge. It isn\'t spite, it\'s distraint! One takes goods against a debt.\n\nIt\'s laid out at the Rent Table, west. Read six of the lots, and bring me the figures.',
+    text: 'One boot. One glove. One hinge. It isn\'t spite, it\'s distraint! One takes goods against a debt.\n\nIt\'s laid out at the Rent Table, west. Read six of the lots, please.',
     calls: 'And don\'t tidy! They\'ll have a reason!',
     wait: 'A notch on the peg is a ring. Please don\'t tidy anything. They\'ll have a reason.',
-    done: 'Forty rings for a boot. Two hundred for a hinge. And there\'s the total. One thousand, nine hundred and eighty!\n\nThat isn\'t money. They\'ve never used money.\n\nOh. Oh, no. Don\'t tell anybody yet. That\'s trees.',
+    done: 'Forty rings for a boot. Two hundred for a hinge. One thousand, nine hundred and eighty!\n\nThat isn\'t money. They\'ve never used money. Oh. Oh, no. Don\'t tell anybody yet. That\'s trees.',
     goals: [use('laid_out', 6, 'Lots read', 'rent_table')], pay: { gear: ['legs', 'offhand'] },
   },
   clauses: {

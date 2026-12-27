@@ -9,7 +9,7 @@ export const SILK: Readonly<Record<string, TaleDraft>> = {
     text: 'People say they eat us. But nobody eats a man, and then sends him home with his toenails cut.\n\nThere\'s some along the shore who are well again, only nobody\'s said so. Would you cut five down?',
     calls: 'Hold on to them, they\'ll be dozy! And they may ask you to put them back!',
     wait: 'If it\'s hot to the hand, leave it hanging. That\'s the fever ones.',
-    done: 'Did you see the hems? My mother couldn\'t sew like that, and she sewed for the gentry.\n\nTwo of them asked for their pillow. I\'d one as well. It\'s only silk with moss in. I still can\'t get off without it.',
+    done: 'Did you see the hems? My mother couldn\'t sew like that.\n\nTwo of them asked for their pillow. I\'d one as well. It\'s only silk with moss in. I still can\'t get off without it.',
     goals: [use('bundle', 5, 'Bundles cut down', 'silk_water')], pay: { gear: ['chest', 'back'] },
   },
   dressings: {
@@ -17,7 +17,7 @@ export const SILK: Readonly<Record<string, TaleDraft>> = {
     text: 'It isn\'t us they came for. Look at the trees along the lake, done up to the crown.\n\nLift a corner. Do seven, so you\'re sure.',
     calls: 'Tuck it in again after! They do it like a bed!',
     wait: 'Tuck it in again after. They do it like a bed.',
-    done: 'Tap holes, packed, and it\'s closing underneath. Every one?\n\nI\'d a birch hung up beside me, the whole five weeks. I used to say to it, never mind, they\'ll have you first. It was in for its dressings.',
+    done: 'Tap holes, packed, and it\'s closing underneath. Every one?\n\nI\'d a birch hung up beside me, the whole five weeks. I used to say to it, they\'ll have you first. It was in for its dressings.',
     goals: [use('dressing', 7, 'Dressings looked under', 'silk_water')], pay: { gear: ['wrists', 'feet'] },
   },
   with_a_torch: {
@@ -30,10 +30,10 @@ export const SILK: Readonly<Record<string, TaleDraft>> = {
   },
   bodkin: {
     level: 18, name: 'Three Scars', giver: 'cade', after: ['dressings'], minLevel: 17, hard: true, weight: 1.6,
-    text: 'There\'s one who isn\'t right. Bodkin, we called her. She does the stitching, and there\'s not the wounds there were. So she makes them.\n\nShe did my leg three times. She\'s down at the water\'s edge.',
+    text: 'There\'s one who isn\'t right. Bodkin, we called her. There\'s not the wounds there were. So she makes them.\n\nShe did my leg three times. She\'s down at the water\'s edge.',
     calls: 'If she lets you think you\'ve hurt yourself, you haven\'t! Look first!',
     wait: 'If she lets you think you\'ve hurt yourself, you haven\'t. Look first.',
-    done: 'Did she say anything? No. I know they don\'t.\n\nThere\'s three scars on this leg. That one\'s the axe, and that one\'s mine, I did that. I\'d just like to be able to tell which is which.',
+    done: 'Did she say anything? No. I know they don\'t.\n\nThat scar\'s the axe, and that one\'s mine, I did that. I\'d just like to be able to tell which is which.',
     cheers: 'There\'s the rest of them, behind the fall! Mab\'s kept their stools!',
     goals: [kill('sister_bodkin', 1, 'Sister Bodkin slain', 'silk_water')], pay: { gear: ['hands', 'ring', 'legs'], rarity: 'rare' },
   },

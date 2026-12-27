@@ -8,7 +8,7 @@ export const WALKERS: Readonly<Record<string, TaleDraft>> = {
     text: 'There\'s sixteen hundred trees in the Rows with a hole in each, running. It\'d take a minute, and a bit of clay.\n\nDo seven. If anybody in a blue coat says it\'s private, do him after.',
     calls: 'Thumb it in hard! It\'s a wound, it\'s not a pie!',
     wait: 'Hard. It\'s a wound, it\'s not a pie.',
-    done: 'Put your hand here. No, flat. Wood ought to be cold. That\'s not the sun, there isn\'t any sun.\n\nIt\'s every summer it ever stood in, and they sell it by the pint to people who like to read in bed.',
+    done: 'Put your hand here. Wood ought to be cold. That\'s not the sun, there isn\'t any sun.\n\nIt\'s every summer it ever stood in, and they sell it by the pint to people who like to read in bed.',
     goals: [use('tap_hole', 7, 'Holes packed with clay', 'weeping_rows'), kill(['tapper', 'lampman', 'company_shot', 'cooper'], 6, 'Company men done after', 'weeping_rows')], pay: { gear: ['hands', 'chest'] },
   },
   its_arm: {
