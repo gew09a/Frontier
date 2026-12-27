@@ -40,6 +40,28 @@ describe('whom the arrow goes to, out in the world', () => {
   });
 });
 
+describe('whoever has just been given something', () => {
+  const log = (...at: readonly (readonly [string, number])[]): TaleLog => ({ ...free, log: at.map(([id, m]) => ({ id: id as `tale:${string}`, status: 'active' as const, parts: [0, 0, 0], goals: [{ x: ilse.x + m, z: ilse.z, r: 4 }] })) as unknown as TaleLog['log'] });
+  /** Neither pages nor errands: `had` is in the log already, and then comes `gets`. */
+  const [had, gets] = Object.values(TALES).filter((t) => t.region === 'hollowdown' && !t.page && t.level <= 12 && t.goals.some((g) => g.t === 'kill') && !t.group).map((t) => t.id) as [string, string];
+  const goes = (near: number, far: number): string | null => {
+    const heard = new Map<string, () => void>(), clock = { at: 1000 }, now = vi.spyOn(performance, 'now').mockImplementation(() => (clock.at += 1));
+    const state = { quests: { log: [] }, tales: log([had, near]), zone: 'continent', me: { name: 'Una', level: 12, mode: FLYING, x: ilse.x, z: ilse.z }, entities: new Map() } as Record<string, unknown>;
+    try {
+      const t = createTracking({ g: { state }, on: (e: string, f: () => void) => { heard.set(e, f); } } as unknown as Parameters<typeof createTracking>[0]);
+      expect(t.followed?.id).toBe(had); clock.at += 60_000;
+      state.tales = log([had, near], [gets, far]); heard.get('local:tales')!();
+      return t.followed?.id ?? null;
+    } finally { now.mockRestore(); }
+  };
+  it('is shown the way there, but not past what lies at his feet to something a long way off', () => {
+    expect(goes(300, 420), 'both some way off').toBe(gets);
+    expect(goes(90, 420), 'not far enough to put it off').toBe(gets);
+    expect(goes(90, 900), 'first what is here').toBe(had);
+    expect(goes(300, 900), 'nothing is here').toBe(gets);
+  });
+});
+
 describe('the corner of the screen, for whoever comes back', () => {
   it('shows who is next, also when he left with nothing there; what he took down himself stays down', () => {
     const kept = new Map([['frontier.tracked.Una', '[]']]); vi.stubGlobal('window', { localStorage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); } } });
