@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { onSheet, BAR_SLOTS, ENEMIES, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, FeedbackNote, GameContext } from '../contracts.ts';
 import { createFrameMeter } from '../debug/frameLog.ts';
-import { isHud, storedBindings, type ActionId } from '../input/bindings.ts';
+import { isHud, isMate, storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
 import { ensureLand } from '../net/land.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
@@ -153,6 +153,8 @@ export function createGame(o: GameOptions) {
       if (isHud(a)) { if (state.connected) bus.emit({ e: 'local:hud', id: a }); return; }
       if (state.connected || a === 'debugOverlay') runAction[a]?.();
     },
+    // In a party they are all kept: whoever slips from F4 to F5 in a fight must not load the page anew.
+    idle: (a) => isMate(a) && !(state.connected && state.party),
     onClick(button, at) {
       if (!state.connected) return;
       const id = picker.at(at.x, at.y);
@@ -340,16 +342,18 @@ export function createGame(o: GameOptions) {
       actors.update(dt, arriving > 0);
       if (arriving === 0 && !PLAIN) larder.idle();
       spent('actors');
-      focus.set(me.x, me.y, me.z);
+      // Whom the one who runs the game looks after; the server sends what lies around him.
+      const watched = state.desk?.self.watching, at = (watched && state.entities.get(watched.id)) || me;
+      focus.set(at.x, at.y, at.z);
       orbit.setGiant(giantNear(me));
       orbit.setFlight(me.mode === FLYING, Math.hypot(me.vx, me.vy, me.vz));
       if (me.mode === DIVING) orbit.setDiving(zone.under?.water(me.x, me.z)?.level ?? null); else orbit.setDiving(null);
       watchProps();
-      env?.setSheet?.(me.sheet ?? 0);
-      orbit.update(dt, me.x, me.y, me.z);
-      updateSeeThrough(camera, me.x, me.y, me.z, 1, orbit.blockers, orbit.closed, orbit.faded);
+      env?.setSheet?.(at.sheet ?? 0);
+      orbit.update(dt, at.x, at.y, at.z);
+      updateSeeThrough(camera, at.x, at.y, at.z, 1, orbit.blockers, orbit.closed, orbit.faded);
       // Looking up from the ground pulls the camera into the body; first person beats seeing teeth.
-      if (me.view) me.view.object.visible = orbit.closed ? orbit.faded < 0.98 : orbit.distance > FIRST_PERSON_M;
+      if (me.view) me.view.object.visible = !watched && (orbit.closed ? orbit.faded < 0.98 : orbit.distance > FIRST_PERSON_M);
       hover();
       const t = state.target;
       ring.update(dt, t, t ? Math.max(0.75, (t.view?.radius ?? t.radius) * 1.25) : 1, t ? ringColor(t) : 0);

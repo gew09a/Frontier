@@ -98,6 +98,8 @@ export interface DungeonLife {
   left(p: PlayerEntity): void;
   /** Their client starts from nothing. */
   forget(p: PlayerEntity): void;
+  /** Tells somebody how it stands who is not in it, but looks into it (dev/desk.ts). */
+  show(p: PlayerEntity): void;
   /** Dev: a place in this room, and with `clear` everything before it done. */
   inRoom(room: string, clear: boolean): { x: number; z: number; yaw: number } | null;
   setGate(id: string, open: boolean): void;
@@ -171,6 +173,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     entered(p) { told.delete(p); remeasure(life); },
     left(p) { told.delete(p); p.outbox.push({ t: 'dungeon', state: null }); remeasure(life, p); },
     forget(p) { told.delete(p); },
+    show(p) { p.outbox.push({ t: 'dungeon', state: wireOf(life, p) }); },
     inRoom(room, clear) {
       const at = def.checkpoints.find((c) => c.id === room) ?? roomSpot(def, room);
       if (!at) return null;

@@ -10,7 +10,11 @@ import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, Plac
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, BarterCommand, WireBarter, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
   FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch,
 } from '@frontier/shared';
+import type { DevPerson, OwnerServerMsg } from '@frontier/shared';
 import type { InviteView, PartyView, PingView } from './game/party/partyState.ts';
+
+/** See ClientState.desk. */
+export interface DeskView { readonly self: Extract<OwnerServerMsg, { t: 'devSelf' }>; readonly people: readonly DevPerson[] }
 
 // ── State the presentation layer reads (never writes) ───────────────────────────
 
@@ -114,6 +118,8 @@ export interface ClientState {
   serverNow(): number;
   readonly ping: number;
   readonly dev: boolean;
+  /** For the one who runs the game: what he has switched on, and everybody who is playing. Null: I am not he, and the server has not said a word about it. */
+  readonly desk: DeskView | null;
   readonly ephemeral: boolean;
   /** Null in zones without nodes, and until the server has sent the map. */
   readonly world: WorldView | null;
@@ -304,6 +310,8 @@ export type ClientEvent =
   /** What became of something I wanted from somebody. */
   | { e: 'local:friendWord'; ok: boolean; text: string }
   /** Said to me alone; `out`: said by me. */
+  /** The desk of the one who runs the game: something on it was switched, or everybody who is playing has been told anew. */
+  | { e: 'local:desk' } | { e: 'local:deskPeople' }
   | { e: 'local:whisper'; name: string; text: string; out: boolean }
   /** state.dungeon has been replaced. */
   | { e: 'local:dungeon'; was: WireDungeon | null }

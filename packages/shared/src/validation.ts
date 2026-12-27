@@ -11,6 +11,7 @@ import { friendMsgSchemas } from './validation/friends.ts';
 import { partyDevSchemas, partyMsgSchemas } from './validation/party.ts';
 import { civicClientSchemas, civicDevSchemas } from './validation/cities.ts';
 import { warDevSchemas } from './validation/war.ts';
+import { ownerDevSchemas } from './validation/dev.ts';
 import { contentMsgs } from './validation/content.ts';
 import { craftDev, craftMsgs } from './validation/crafts.ts';
 import { findDev, findMsgs } from './validation/finds.ts';
@@ -67,6 +68,7 @@ const dev = z.discriminatedUnion('k', [
   ...talentDevSchemas,
   ...findDev,
   ...craftDev,
+  ...ownerDevSchemas,
 ]);
 
 export const clientMsgSchema = z.discriminatedUnion('t', [
