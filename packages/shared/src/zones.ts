@@ -57,6 +57,8 @@ export interface ZoneDef {
   storey?: number;
   /** Lakes and rivers one swims in, and what lies under their jetties (see CollisionWorld). */
   water?: CollisionWorld['water']; under?: CollisionWorld['under'];
+  /** See CollisionWorld. */
+  floors?: CollisionWorld['floors']; deep?: Bounds;
   /** The caves under it. */
   underland?(): Underland | null;
   /** Zones too big to list make their own world, cell by cell. `colliders` is empty there. */
@@ -158,5 +160,5 @@ export const ZONES: Readonly<Record<ZoneId, ZoneDef>> = { sandbox: SANDBOX, fron
 export function collisionForZone(zone: ZoneDef, extra: readonly Collider[] = []): MutableCollisionWorld {
   const below = zone.underland?.() ?? null, joined = (w: MutableCollisionWorld): MutableCollisionWorld => (below ? joinUnderland(w, below) : w);
   if (zone.makeCollision) { const w = zone.makeCollision(); if (extra.length > 0) w.swap([], extra); return joined(w); }
-  return joined(createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.id === 'briarvale' ? valeHeight : zone.height, zone.climb, zone.storey, { ...(zone.water ? { water: zone.water } : {}), ...(zone.under ? { under: zone.under } : {}), ...(zone.cliff !== undefined ? { cliff: zone.cliff } : {}), ...(zone.cliffAt ? { cliffAt: zone.cliffAt } : {}) }));
+  return joined(createCollisionWorld(zone.bounds, extra.length ? [...zone.colliders, ...extra] : zone.colliders, zone.id === 'briarvale' ? valeHeight : zone.height, zone.climb, zone.storey, { ...(zone.water ? { water: zone.water } : {}), ...(zone.under ? { under: zone.under } : {}), ...(zone.cliff !== undefined ? { cliff: zone.cliff } : {}), ...(zone.cliffAt ? { cliffAt: zone.cliffAt } : {}), ...(zone.floors ? { floors: zone.floors } : {}), ...(zone.deep ? { deep: zone.deep } : {}) }));
 }

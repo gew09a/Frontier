@@ -20,13 +20,13 @@ export function startTelegraphs(zone: Zone, src: EnemyEntity, def: EnemyAbilityD
   const players = [...zone.players.values()].filter((p) => src.threat.entries.has(p.id) && p.state !== 'dead');
   const struck = zone.dungeon && count > 1 ? new Set<number>() : undefined;
   for (let i = 0; i < count; i++) {
-    let x = src.move.x, z = src.move.z, y = heightOf(src);
-    if (t.at === 'target') { x = target.move.x; z = target.move.z; y = heightOf(target); }
+    let x = src.move.x, z = src.move.z, y = heightOf(zone, src);
+    if (t.at === 'target') { x = target.move.x; z = target.move.z; y = heightOf(zone, target); }
     else if (t.at === 'scatter') {
       // One under every fighter first, then around them: standing still is always wrong.
       const p = players[i % Math.max(1, players.length)] ?? target;
       const a = zone.rng() * Math.PI * 2, d = i < Math.max(1, players.length) ? 0 : 2 + zone.rng() * (SCATTER_RADIUS - 2);
-      const b = (isUnder(p.move.x) ? zone.collision.deep : undefined) ?? zone.def.bounds; y = heightOf(p);
+      const b = (isUnder(p.move.x) ? zone.collision.deep : undefined) ?? zone.def.bounds; y = heightOf(zone, p);
       x = Math.max(b.minX, Math.min(b.maxX, p.move.x + Math.sin(a) * d));
       z = Math.max(b.minZ, Math.min(b.maxZ, p.move.z + Math.cos(a) * d));
     }
@@ -46,7 +46,7 @@ export function startTelegraphs(zone: Zone, src: EnemyEntity, def: EnemyAbilityD
 export function warnAt(zone: Zone, by: EnemyEntity, def: EnemyAbilityDef, x: number, z: number, yaw = 0): void {
   if (!def.telegraph) return;
   const { shape } = def.telegraph, t: Telegraph = {
-    id: zone.nextId(), by: snapshotAttacker(by), payload: payloadOf(def), abil: def.id, shape, x, z, yaw, start: zone.now, end: zone.now + def.castMs, committed: true, judged: new Set(),
+    id: zone.nextId(), by: snapshotAttacker(by), payload: payloadOf(def), abil: def.id, shape, x, z, ...(zone.collision.floors ? { y: zone.collision.height(x, z) } : {}), yaw, start: zone.now, end: zone.now + def.castMs, committed: true, judged: new Set(),
   };
   zone.telegraphs.push(t);
   emitAt(zone, { e: 'tele', id: t.id, src: by.id, abil: def.id, shape, x: round3(x), z: round3(z), yaw: round3(yaw), start: round2(t.start), end: round2(t.end) }, x, z);
