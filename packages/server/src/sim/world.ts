@@ -256,7 +256,7 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   const kept = placeInCopy(world, c.id);
   const zone = kept?.zone ?? home ?? world.startZone;
   const spot = !kept && home && state.at && state.hp !== 0 ? savedSpot(zone, state.at) : null;
-  let at = kept ? kept.at : spot ?? (home && state.at ? respawnPoint(zone, state.at.x, state.at.z, zone.players.size, state.ways) : spawnPoint(zone, zone.players.size));
+  let at = kept ? kept.at : spot ?? (home && state.at ? respawnPoint(zone, state.at.x, state.at.z, zone.players.size, state.ways, null, state.level) : spawnPoint(zone, zone.players.size));
   // A country can have become stronger than he is while he was away: then he wakes up where he has a chance. Whoever was there a moment ago
   // (another server has taken over, the line was gone) went there on his own feet, and finds himself where he was.
   if (!kept && zone.vale && state.at && (c.awayMs ?? Infinity) > MOMENT_MS && isOverHead(at.x, at.z, state.level)) at = respawnPoint(zone, at.x, at.z, zone.players.size, state.ways, null, state.level);

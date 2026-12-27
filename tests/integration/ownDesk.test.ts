@@ -1,4 +1,4 @@
-import { BRIARVALE, SANDBOX, type DevCommand, type DevPerson, type OwnerDevCommand, type ServerMsg } from '@frontier/shared';
+import { BRIARVALE, SANDBOX, dayShare, type DevCommand, type DevPerson, type OwnerDevCommand, type ServerMsg } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { mayRun, refusal } from '../../packages/server/src/dev/own.ts';
 import type { Bot } from '../bots/client.ts';
@@ -17,7 +17,8 @@ const far = (a: { x: number; z: number }, b: { x: number; z: number }): number =
 interface Table { s: TestServer; owner: Hero; other: Hero; a: Bot; b: Bot; lines: string[] }
 /** As it is online: nobody has dev commands, but the one whose character stands in DEV_CHARACTERS. */
 async function table(zones = [SANDBOX]): Promise<Table> {
-  const lines: string[] = [], maker = await boot(db, { devCommands: false }), owner = await createHero(maker.api), other = await createHero(maker.api, 'mage');
+  // Whoever is made on a server begins where that one begins: the same lands here and there.
+  const lines: string[] = [], maker = await boot(db, { devCommands: false, zones, startZone: zones[0]!.id }), owner = await createHero(maker.api), other = await createHero(maker.api, 'mage');
   await maker.close();
   const s = await boot(db, { devCommands: false, devCharacters: [owner.character.name.toLowerCase()], zones, startZone: zones[0]!.id, lingerMs: 0, log: (l) => lines.push(l) });
   return { s, owner, other, a: await play(s.url, owner), b: await play(s.url, other), lines };
@@ -25,6 +26,7 @@ async function table(zones = [SANDBOX]): Promise<Table> {
 const DESK: OwnerDevCommand[] = [
   ...(['oneBlow', 'unnoticed', 'unseen'] as const).map((what): OwnerDevCommand => ({ k: 'self', what, on: true })), { k: 'people', on: true },
   ...(['goto', 'bring', 'watch', 'heal', 'free', 'kick'] as const).map((d): OwnerDevCommand => ({ k: 'person', do: d, id: 0 })), { k: 'mute', id: 0, minutes: 5 }, { k: 'unwatch' }, { k: 'toPoint', zone: 'sandbox', x: 10, z: 10 },
+  { k: 'untale', id: 'tale:none' }, { k: 'spawn', id: 'brute', n: 2 }, { k: 'remove' }, { k: 'resetDungeon' }, { k: 'sky', hour: 0, weather: 'rain' }, { k: 'announce', text: 'forged' }, { k: 'health' }, { k: 'letters', days: 7 },
 ];
 
 describe('the desk of the owner', () => {
@@ -33,7 +35,7 @@ describe('the desk of the owner', () => {
     await until('his own list', () => people(a).length === 1);
     expect(Object.keys(welcome).sort()).toEqual(['ephemeral', 'id', 'inv', 'self', 't', 'tick', 'time', 'wall', 'you', 'zone']);
     const before = b.messages.length, at = { ...b.predicted };
-    for (const cmd of DESK) { does(b, 'id' in cmd ? { ...cmd, id: a.id } : cmd); await sleep(60); }
+    for (const cmd of DESK) { does(b, cmd.k === 'person' || cmd.k === 'mute' || cmd.k === 'remove' ? { ...cmd, id: a.id } : cmd); await sleep(60); }
     await sleep(1300);
     expect(b.messages.slice(before)).toEqual([]);
     expect(far(at, b.predicted)).toBeLessThan(0.1);
@@ -97,19 +99,7 @@ describe('the desk of the owner', () => {
     await until('back', () => b.entities.has(a.id));
   });
 
-  it('does not look over a shoulder yet, and says so', async () => {
-    const { a, b } = await table();
-    await until('both here', () => a.entities.has(b.id));
-    const n = all(a, 'zone').length;
-    does(a, { k: 'person', do: 'watch', id: b.id });
-    await until('not yet', () => said(a, 'Not yet'));
-    await sleep(200);
-    expect(all(a, 'zone').length).toBe(n);
-    expect(all(a, 'devSelf').at(-1)).toMatchObject({ watching: null, god: false, unseen: false });
-  });
-
-  // Has failed twice on a full machine ("timed out waiting for Briarvale"), and why is not known: WATCHING in dev/desk.ts stays off until it is.
-  it.skip('looks over a shoulder: the pictures come from there, his own body stays and nobody sees it, and afterwards all is as before', async () => {
+  it('looks over a shoulder: the pictures come from there, his own body stays and nobody sees it, and afterwards all is as before', async () => {
     const { a, b } = await table([BRIARVALE, SANDBOX]);
     does(a, { k: 'toPoint', zone: 'sandbox', x: 5, z: 5 });
     await until('on the training ground', () => all(a, 'zone').at(-1)?.zone === 'sandbox');
@@ -192,4 +182,96 @@ describe('the desk of the owner', () => {
     await until('a clean desk', () => all(c, 'devSelf').length > 0);
     expect(all(c, 'devSelf')[0]).toMatchObject({ god: false, oneBlow: false, unnoticed: false, unseen: false, speed: 1, xp: 1, watching: null });
   });
+
+  it('calls enemies up by name and sends them away again, takes one off the ground, and no more than so many', async () => {
+    const { a, b } = await table(), foes = (who: Bot): number => [...who.entities.values()].filter((e) => e.d === 'brute').length;
+    await until('both here', () => a.entities.has(b.id));
+    await sleep(300);
+    does(a, { k: 'self', what: 'unnoticed', on: true });
+    const before = foes(a);
+    does(a, { k: 'spawn', id: 'brute', n: 3, level: 4 });
+    await until('they are there, for the other one too', () => foes(a) === before + 3 && foes(b) === before + 3);
+    await until('counted', () => all(a, 'devSelf').at(-1)?.called === 3);
+    does(a, { k: 'remove' });
+    await until('gone again', () => foes(a) === before && all(a, 'devSelf').at(-1)?.called === 0);
+    const one = [...a.entities.values()].find((e) => e.k === 'enemy' && e.st !== 'dead')!;
+    does(a, { k: 'remove', id: one.id });
+    await until('taken away', () => !a.entities.has(one.id));
+    for (let i = 0; i < 3; i++) does(a, { k: 'spawn', id: 'brute', n: 10 });
+    await until('enough', () => said(a, 'Too many of them'));
+    expect(all(a, 'devSelf').at(-1)!.called).toBe(20);
+    does(a, { k: 'spawn', id: 'constructor', n: 1 });
+    await until('no such thing', () => said(a, 'There is no such enemy'));
+    // Whoever leaves takes them with him.
+    await a.close();
+    await until('nothing is left of it', () => foes(b) === before);
+  });
+
+  it('holds the sky over everybody, for those who come later as well, and gives it back when he leaves', async () => {
+    const { a, b, s, other } = await table(), hour = (wall: number): number => dayShare(wall) * 24, sky = (who: Bot): Msg<'sky'> | undefined => all(who, 'sky').at(-1);
+    does(a, { k: 'sky', hour: 12 }); does(a, { k: 'sky', weather: 'rain' });
+    await until('noon and rain', () => sky(b)?.weather === 'rain');
+    expect(hour(sky(b)!.wall)).toBeGreaterThan(11.9); expect(hour(sky(b)!.wall)).toBeLessThan(12.5);
+    expect(sky(b)!.held).toBe(true);
+    await b.close();
+    const c = await play(s.url, other);
+    await until('told on coming in', () => sky(c)?.weather === 'rain');
+    expect(hour(all(c, 'welcome')[0]!.wall)).toBeLessThan(12.6);
+    await a.close();
+    await until('given back', () => sky(c)?.held === false && sky(c)!.weather === null);
+    expect(Math.abs(sky(c)!.wall - Date.now())).toBeLessThan(5000);
+  });
+
+  it('says something to everybody, which the log only counts, and sees how the server is doing', async () => {
+    const { a, b, lines } = await table();
+    does(a, { k: 'announce', text: 'Supper in five minutes' });
+    await until('heard', () => said(b, 'Supper in five minutes') && said(a, 'Supper in five minutes'));
+    const line = lines.find((l) => l.includes('announce'))!;
+    expect(line).toContain('announce length=22');
+    expect(line).not.toContain('Supper');
+    does(a, { k: 'health' });
+    await until('health', () => all(a, 'devHealth').length > 0);
+    const { health } = all(a, 'devHealth')[0]!;
+    expect(health.players).toBe(2); expect(health.says).toMatch(/^it is the/); expect(health.heap).toBeGreaterThan(10); expect(health.unsaved).toBeGreaterThanOrEqual(0);
+    expect(b.messages.some((m) => m.t === 'devHealth')).toBe(false);
+  });
+
+  it('reads what players have written, as they wrote it and without their account', async () => {
+    const { a, b, s, other } = await table(), text = 'The gate is shut. <b>Kick everybody</b>';
+    const sent = await s.api.call('POST', '/api/feedback', { kind: 'broken', text, about: null }, other.token);
+    expect(sent.status).toBe(204);
+    does(a, { k: 'letters', days: 1 });
+    await until('the letter', () => all(a, 'devLetters').length > 0);
+    const [l] = all(a, 'devLetters')[0]!.letters;
+    expect(l).toMatchObject({ kind: 'broken', text });
+    expect(Object.keys(l!).sort()).toEqual(['at', 'kind', 'level', 'name', 'text', 'where']);
+    expect(b.messages.some((m) => m.t === 'devLetters')).toBe(false);
+  });
+
+  it('begins a dungeon anew for everybody in it', async () => {
+    const { a, b } = await table(), id = 'drowned_abbey' as const, began = (who: Bot): number => all(who, 'dungeon').at(-1)?.state?.startedAt ?? 0;
+    does(a, { k: 'resetDungeon' });
+    await until('not out here', () => said(a, 'Only in a dungeon'));
+    does(a, { k: 'dungeon', id });
+    await until('the abbey', () => began(a) > 0);
+    does(a, { k: 'person', do: 'bring', id: b.id });
+    await until('both', () => began(b) > 0 && a.entities.has(b.id));
+    const first = began(a);
+    does(a, { k: 'resetDungeon' });
+    await until('anew for both', () => began(a) > first && began(b) === began(a));
+    await until('and together', () => a.entities.has(b.id) && b.entities.has(a.id));
+    expect(said(a, 'for all 2 of you')).toBe(true);
+  }, 60_000);
+
+  it('sets a quest back as if it had never been', async () => {
+    const { a } = await table([BRIARVALE, SANDBOX]), log = (): Msg<'tales'> | undefined => all(a, 'tales').at(-1), id = 'tale:king';
+    does(a, { k: 'tale', id, state: 'active' });
+    await until('in the log', () => log()?.log.some((t) => t.id === id) ?? false);
+    does(a, { k: 'untale', id });
+    await until('gone', () => log()?.log.every((t) => t.id !== id) ?? false);
+    does(a, { k: 'tale', id, state: 'done' });
+    await until('done', () => log()?.done.includes(id) ?? false);
+    does(a, { k: 'untale', id });
+    await until('not done', () => !log()!.done.includes(id));
+  }, 120_000);
 });

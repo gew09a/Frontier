@@ -81,7 +81,8 @@ test('the one who runs the game sees everybody, goes to them and helps; nobody e
     }, { id: hisId });
     await hers.waitForTimeout(1500);
     expect(await read(his, (d) => d.net.connected)).toBe(true);
-    expect(await at(his)).toEqual(before);
+    const after = await at(his);
+    expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeLessThan(0.01);
     expect(await hers.evaluate(() => [...window.__wire!.heard].filter((t) => t.startsWith('dev')))).toEqual([]);
     expect(await sees(his, 'Isolde')).toBe(true);
   });
@@ -119,6 +120,78 @@ test('the one who runs the game sees everybody, goes to them and helps; nobody e
     await his.waitForTimeout(700);
     expect(await sees(his, 'Isolde')).toBe(true);
     expect(await sees(hers, OWNER)).toBe(false);
+  });
+
+  await test.step('he looks over her shoulder, and finds himself where he was', async () => {
+    const stood = await at(his);
+    // Somewhere else first, or one could not tell the two places apart.
+    await his.evaluate(({ x, z }) => window.__GAME_DEBUG__!.dev({ k: 'toPoint', zone: 'briarvale', x: x + 60, z: z + 30 }), stood);
+    await expect.poll(gap).toBeGreaterThan(30);
+    await settle(his);
+    const home = await at(his);
+    await his.keyboard.press('F10');
+    await press('Watch');
+    await expect(his.locator('.watching')).toContainText('Watching Isolde');
+    await expect.poll(gap).toBeLessThan(2);
+    await hers.keyboard.down('w'); await hers.waitForTimeout(1500); await hers.keyboard.up('w');
+    await settle(hers);
+    await expect.poll(gap).toBeLessThan(2);
+    // His own keys move nobody meanwhile.
+    const there = await at(hers);
+    await his.keyboard.down('w'); await his.waitForTimeout(600); await his.keyboard.up('w');
+    // To the centimetre: her own screen may still be smoothing out the last hair's breadth.
+    const now = await at(hers);
+    expect(Math.hypot(now.x - there.x, now.z - there.z)).toBeLessThan(0.01);
+    // Nothing there is for his hands.
+    await expect(his.getByText('Talk to Reeve')).toBeHidden();
+    await his.waitForTimeout(500);
+    await snap(his, 'm18-watching');
+    await his.locator('.watching').getByRole('button').click();
+    await expect(his.locator('.watching')).toBeHidden();
+    await expect.poll(async () => { const a = await at(his); return Math.hypot(a.x - home.x, a.z - home.z); }).toBeLessThan(1);
+  });
+
+  await test.step('the big map opens from here as well, with her at the way in', async () => {
+    await his.keyboard.press('F10');
+    await panel(his).getByRole('button', { name: 'World map' }).click();
+    await expect(his.locator('.win--land .land__wait')).toBeHidden({ timeout: 90_000 });
+    await expect(his.locator('.land__view .mate--other:not([hidden])')).toContainText('Isolde, mage 1, in Briarvale');
+    await snap(his, 'm18-worldmap');
+    await his.keyboard.press('Escape');
+  });
+
+  await test.step('enemies, the hour for everybody, quests, and the server', async () => {
+    await his.keyboard.press('F10');
+    const tab = (name: string) => panel(his).locator('.town__tab', { hasText: name }).click();
+    // Or the wolf he calls lies over every picture after this.
+    await tab('Myself');
+    await panel(his).getByText('Nothing hurts me').click();
+    await panel(his).getByRole('button', { name: 'Heal me' }).click();
+    await tab('World');
+    await panel(his).getByLabel('Name', { exact: true }).fill('wolf');
+    await panel(his).getByRole('button', { name: 'Before me' }).click();
+    await expect(panel(his).getByRole('button', { name: 'Send away the one I called' })).toBeVisible();
+    await panel(his).getByRole('button', { name: 'Midnight' }).click();
+    await expect(panel(his).locator('.dev__sky')).toContainText('It is 00:0');
+    await snap(his, 'm18-world');
+    await panel(his).getByRole('button', { name: /Send away/ }).click();
+    await panel(his).getByRole('button', { name: 'Give the sky back' }).click();
+    await tab('Quests');
+    await panel(his).getByLabel('Name of a quest').fill('ledger');
+    await his.keyboard.press('Enter');
+    await panel(his).locator('.dline').first().getByRole('button', { name: 'Accept' }).click();
+    await expect(panel(his).locator('.dline').first()).toContainText('under way');
+    await snap(his, 'm18-quests');
+    await panel(his).locator('.dline').first().getByRole('button', { name: 'Set back' }).click();
+    await tab('Server');
+    await expect(panel(his).locator('.dev__health')).toContainText('2 playing');
+    await panel(his).getByLabel('Message to everybody').fill('Supper in five minutes');
+    await his.keyboard.press('Enter');
+    await expect(hers.locator('.chat__line', { hasText: 'Supper in five minutes' })).toHaveCount(1);
+    await panel(his).getByRole('button', { name: 'Show', exact: true }).click();
+    await expect(panel(his).locator('.dev__letters')).toContainText('Nobody has written anything.');
+    await snap(his, 'm18-server');
+    await his.keyboard.press('F10');
   });
 
   await test.step('he brings her, with every page of the panel looked at, and sends her out', async () => {
