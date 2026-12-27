@@ -3,7 +3,7 @@ import { addThreatTo } from '../combat/threat.ts';
 import { canSee, distance, edgeDistance, livingPlayer } from '../combat/rules.ts';
 import { isAloft, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
 import { inTown } from '../safe.ts';
-import { emitAt, type Zone } from '../zone.ts';
+import { around, emitAt, type Zone } from '../zone.ts';
 import { atWallsEnd } from './wayRound.ts';
 
 /** Close enough that a challenger pulls at the lower melee threshold. */
@@ -48,7 +48,7 @@ export function lookForPrey(zone: Zone, e: EnemyEntity): void {
   const garrison = zone.realm !== null && e.slot !== null && 'hold' in e.slot.spawn;
   const ear = Math.min(e.slot?.spawn.ear ?? Infinity, !asPlaced && !e.march && Math.hypot(trueDx(e.home.x, e.move.x), e.move.z - e.home.z) > e.roam + ASTRAY_M ? 0 : Infinity);
   let best: PlayerEntity | null = null, bestD = Infinity;
-  for (const o of zone.grid.query(e.move.x, e.move.z, most, near)) {
+  for (const o of around(zone, e.move.x, e.move.z, most, near)) {
     // Freshly risen players are left alone until they start something.
     if (o.kind !== 'player' || o.state === 'dead' || o.mods.taken <= 0 || isAloft(o) || o.own?.unnoticed || inTown(zone, o.move.x, o.move.z)) continue;
     if (garrison && contRoadDistance(o.move.x, o.move.z) < ON_ROAD_M) continue;

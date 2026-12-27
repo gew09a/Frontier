@@ -49,6 +49,7 @@ export interface Beneath { height(x: number, z: number): number; water(x: number
 export interface Floors {
   /** The sheet of each tier (caves/under.ts), the ground first: 0. */
   readonly sheets: readonly number[];
+  readonly bounds: readonly Bounds[];
   /** What x has to be changed by for whoever has his feet at `y` there, because he is on another tier now. Nearly always nothing. */
   shift(x: number, z: number, y: number): number;
   /** Which tiers have a floor near here, as bits. Said a little too often, never too seldom. */

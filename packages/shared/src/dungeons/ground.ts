@@ -383,7 +383,7 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'props' |
   const all = cores.map((c) => c.bounds), bounds: Bounds = { minX: Math.min(...all.map((b) => b.minX)), maxX: Math.max(...all.map((b) => b.maxX)), minZ: Math.min(...all.map((b) => b.minZ)), maxZ: Math.max(...all.map((b) => b.maxZ)) };
   return {
     tiers, bounds, walls: lines[0]!.walls, ledges: lines[0]!.ledges, lintels: lines[0]!.lintels, pieces: def.floors, roomAt,
-    floors: { sheets: cores.map((c) => c.sheet), shift, near: (x, z) => (many ? there.get(cellOf(x, z)) ?? 0 : 1), height: (n, x, z) => cores[n]!.height(x, z) },
+    floors: { sheets: cores.map((c) => c.sheet), bounds: cores.map((c) => c.bounds), shift, near: (x, z) => (many ? there.get(cellOf(x, z)) ?? 0 : 1), height: (n, x, z) => cores[n]!.height(x, z) },
     height: (x, z) => { const i = on(x); return i ? (cores[i] ? heightOn(i, trueX(x), z) : low) : heightOn(0, x, z); },
     inside: (x, z) => { const i = on(x); return i ? cores[i]?.inside(trueX(x), z) ?? false : cores[0]!.inside(x, z); },
     soil: (wx, z) => {

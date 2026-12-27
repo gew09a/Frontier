@@ -5,7 +5,7 @@ import { solidOf } from './fixtures.ts';
 import { buildGround, gateCollider, placed, sheetOfTier, type DungeonGround } from './ground.ts';
 import { BUILT, DUNGEON_IDS, isDungeon, type DungeonId } from './list.ts';
 import { DUNGEON_MAX_PLAYERS } from './scaling.ts';
-import type { DungeonDef, PoolDef } from './types.ts';
+import type { DungeonDef, PoolDef, Pt } from './types.ts';
 
 export * from './types.ts';
 export * from './scaling.ts';
@@ -55,6 +55,22 @@ export function groundFor(def: DungeonDef): DungeonGround {
   return g;
 }
 export const groundOf = (id: DungeonId): DungeonGround => groundFor(DUNGEONS[id]);
+
+const asPlayed = new WeakMap<DungeonDef, DungeonDef>();
+/** As the server plays it: whatever people, blows and scripts have to do with on another tier stands where the game has that tier. Floors, land, gates and furniture stay as they are written. A dungeon without tiers is the same in both. */
+export function playedOf(def: DungeonDef): DungeonDef {
+  if (!def.floors.some((f) => f.tier) && !def.lands?.some((l) => l.tier)) return def;
+  let q = asPlayed.get(def); if (q) return q;
+  const by = (tier: string | undefined): number => (tier ? onSheet(0, sheetOfTier(def, tier)) : 0), at = <T extends { x: number; tier?: string }>(o: T): T => (o.tier ? { ...o, x: o.x + by(o.tier) } : o);
+  const all = <T extends { x: number; tier?: string }>(l: readonly T[]): T[] => l.map(at), line = (l: readonly Pt[], tier?: string): Pt[] => l.map(([x, z]) => [x + by(tier), z]);
+  q = {
+    ...def, fixtures: all(def.fixtures), checkpoints: all(def.checkpoints), traps: all(def.traps), marks: Object.fromEntries(Object.entries(def.marks).map(([k, m]) => [k, at(m)])),
+    packs: def.packs.map((p) => ({ ...at(p), ...(p.path ? { path: line(p.path, p.tier) } : {}) })), bosses: def.bosses.map((b) => ({ ...at(b), ...(b.twin ? { twin: { ...b.twin, x: b.twin.x + by(b.tier) } } : {}) })),
+    pools: def.pools.map((p) => (p.tier ? { ...p, shapes: p.shapes.map((h) => line(h, p.tier)) } : p)), ...(def.turns ? { turns: all(def.turns) } : {}), ...(def.pans ? { pans: all(def.pans) } : {}),
+  };
+  asPlayed.set(def, q); asPlayed.set(q, q); grounds.set(q, groundFor(def));
+  return q;
+}
 
 /** Steepest rise over run one can walk up indoors: stairs, but no ledge. */
 export const DUNGEON_CLIMB = 1.1;

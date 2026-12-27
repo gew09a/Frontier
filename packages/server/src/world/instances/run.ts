@@ -1,4 +1,4 @@
-import { groundOf } from '@frontier/shared';
+import { groundFor } from '@frontier/shared';
 import type { Zone } from '../../sim/zone.ts';
 import { runBosses } from './bosses.ts';
 import { catchUp } from './foes.ts';
@@ -17,7 +17,7 @@ export function runDungeon(zone: Zone): void {
   runHazards(life);
   runWaters(life);
   if (zone.tick % 10 === 0) {
-    const ground = groundOf(life.def.id);
+    const ground = groundFor(life.def);
     for (const p of zone.players.values()) { const room = ground.roomAt(p.move.x, p.move.z); if (room && !life.rooms.has(room.id)) { life.rooms.add(room.id); happen(life, `enter:${room.id}`); } }
   }
   if (zone.tick % 40 === 0) catchUp(life);
