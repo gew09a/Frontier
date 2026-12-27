@@ -55,7 +55,7 @@ export const isCalm = (e: EnemyEntity): boolean => e.state === 'idle' && e.ai.st
 export function runSenses(life: DungeonLife): void {
   const { zone, def } = life; if (zone.tick % EVERY_TICKS !== 0) return;
   for (const run of life.packs.values()) {
-    const p = run.def, plain = !def.senses?.length && p.sleeps === undefined && p.sight === undefined && !p.doing && !p.members.some((m) => m.doing); if (plain && !p.calls && !run.come) continue;
+    const p = run.def, plain = !def.senses?.length && p.sleeps === undefined && p.sight === undefined && !p.doing && !p.members.some((m) => m.doing); if (plain && !p.calls && !run.come && !run.walk && !run.errand) continue;
     const h = run.heed = plain ? WIDE_AWAKE : heedOf(life, p, p.room, leaderOf(life, run)); let calm = true;
     for (const id of run.alive) {
       const e = zone.enemies.get(id); if (!e || e.state === 'dead') continue;

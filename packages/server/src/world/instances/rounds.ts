@@ -19,6 +19,8 @@ export interface Walk {
   until: number; phase: ClockPhase | null; doing: Doing | null;
   /** Its members have been set down on it. */
   begun: boolean;
+  /** Back from an errand: everybody to where he stood. */
+  home: boolean;
 }
 /** m/s: somebody on his round, and somebody who has been sent. */
 const PACE = 1.7, SENT_PACE = 2.6;
@@ -36,7 +38,7 @@ export function roundOf(life: DungeonLife, def: PackDef): Walk | null {
 }
 function begin(track: Track, pace: number, u: number, file?: number, halts?: ClockPhase): Walk {
   const next = track.stops.findIndex((s) => s.u >= u);
-  return { track, pace, file, halts, u, next: Math.max(0, next), stood: false, until: 0, phase: null, doing: null, begun: false };
+  return { track, pace, file, halts, u, next: Math.max(0, next), stood: false, until: 0, phase: null, doing: null, begun: false, home: false };
 }
 /** There, a while, and back to what they were at. */
 export function sendPack(life: DungeonLife, id: string, mark: string, ms: number): void {
@@ -52,15 +54,13 @@ export function runRounds(life: DungeonLife): void {
   for (const run of life.packs.values()) {
     const w = run.errand ?? run.walk; if (!w) continue;
     const all = livingOf(zone, run); if (all.length === 0) continue;
-    run.walking = false; run.stands = null;
     // One of them has something else to do: the others are with him, and nobody goes on without them.
-    if (!all.every(isCalm)) { for (const e of all) e.led = false; continue; }
-    const unseen = zone.sleeps && all.every((e) => zone.now > e.awakeUntil), k = unseen ? UNSEEN_TICKS : 1; if (unseen && zone.tick % UNSEEN_TICKS !== 0) { run.walking = true; continue; }
-    const before = w.u, pace = w.pace * run.heed.pace; go(life, run, w, pace * DT * k); run.walking = w.u !== before; run.stands = w;
-    if (run.errand && w.u >= w.track.whole) { run.errand = null; if (run.walk) run.walk.begun = true; }
+    if (!all.every(isCalm)) { run.walking = false; run.stands = null; for (const e of all) e.led = false; continue; }
+    const unseen = zone.sleeps && all.every((e) => zone.now > e.awakeUntil), k = unseen ? UNSEEN_TICKS : 1; if (unseen && zone.tick % UNSEEN_TICKS !== 0) continue;
+    const before = w.u, pace = w.pace * run.heed.pace; if (!w.home) go(life, run, w, pace * DT * k); run.walking = w.home || w.u !== before; run.stands = w;
+    if (run.errand && w.u >= w.track.whole) { if (run.walk) run.errand = null; else w.home = true; }
     seat(life, run, all, w, !w.begun ? Infinity : Math.max(pace, PACE) * CATCH_UP * DT * k, k); w.begun = true;
-    // Back from an errand, and at home nowhere but where they stood.
-    if (!run.errand && !run.walk && all.every((e) => !e.led)) { run.walking = false; run.stands = null; }
+    if (w.home && all.every((e) => !e.led)) { run.errand = null; run.walking = false; run.stands = null; }
   }
 }
 function go(life: DungeonLife, run: PackRun, w: Walk, step: number): void {
@@ -85,10 +85,10 @@ function go(life: DungeonLife, run: PackRun, w: Walk, step: number): void {
 const at: OnTrack = { x: 0, z: 0, yaw: 0 };
 /** Everybody a step nearer to where he belongs. `most`: no further than this at once. */
 function seat(life: DungeonLife, run: PackRun, all: readonly EnemyEntity[], w: Walk, most: number, k: number): void {
-  const { zone } = life, { floors } = zone.collision, who = membersFor(run.def, run.size), ids = [...run.alive], over = !run.errand && !run.walk;
+  const { zone } = life, { floors } = zone.collision, who = membersFor(run.def, run.size), ids = [...run.alive];
   for (const e of all) {
     const i = ids.indexOf(e.id), m = who[run.places.get(e.id) ?? i] ?? who[0]!;
-    if (over) { const p = postOf(run.def, run.places.get(e.id) ?? 0, who); at.x = p.x; at.z = p.z; at.yaw = m.yaw ?? p.yaw; }
+    if (w.home) { const p = postOf(run.def, run.places.get(e.id) ?? 0, who); at.x = p.x; at.z = p.z; at.yaw = m.yaw ?? p.yaw; }
     else if (w.file !== undefined) onTrack(w.track, w.u - i * w.file, at);
     else { onTrack(w.track, w.u + m.dz, at, m.dx); if (m.dx !== 0 && !life.free(at.x, at.z)) { onTrack(w.track, w.u + m.dz, at, m.dx / 2); if (!life.free(at.x, at.z)) onTrack(w.track, w.u + m.dz, at); } }
     const v = e.move, dx = trueDx(v.x, at.x), dz = at.z - v.z, d = Math.hypot(dx, dz), f = d > most ? most / d : 1;
@@ -98,6 +98,6 @@ function seat(life: DungeonLife, run: PackRun, all: readonly EnemyEntity[], w: W
     v.x = x; v.z = z; v.y = zone.collision.height(x, z); v.vx = v.vz = v.vy = 0; v.grounded = true;
     const yaw = f < 1 && d > 0.3 ? Math.atan2(dx, dz) : at.yaw, turn = wrapAngle(yaw - v.yaw), max = most === Infinity ? Math.PI : TURN * DT * k; v.yaw = wrapAngle(v.yaw + Math.max(-max, Math.min(max, turn)));
     e.ai.lookYaw = v.yaw; e.ai.wishPace = 0; e.ai.pace = 0;
-    e.home.x = at.x; e.home.z = at.z; e.led = !(over && f === 1);
+    e.home.x = at.x; e.home.z = at.z; e.led = !(w.home && f === 1 && Math.abs(turn) <= max);
   }
 }

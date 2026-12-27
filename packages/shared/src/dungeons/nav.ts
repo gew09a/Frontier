@@ -235,9 +235,10 @@ export function straightWay(g: NavGrid, a: number, b: number): boolean {
 const at = { x: 0, z: 0 };
 /**
  * Where to head from (x, z): as far along the way as one can walk in a straight line, at most `look`
- * cells ahead. Null: no way, or already there. One object, overwritten by every call.
+ * cells ahead. Null: no way, or already there. One object, overwritten by every call. Where the way goes on along another tier it is
+ * given on one's own, for feet find the other one by themselves; `there`: on the one it lies on.
  */
-export function wayPoint(f: NavField, x: number, z: number, look = 7): { x: number; z: number } | null {
+export function wayPoint(f: NavField, x: number, z: number, look = 7, there = false): { x: number; z: number } | null {
   const { grid: g, dist } = f;
   let k = cellAt(g, x, z);
   if (k < 0 || dist[k] === NOWHERE || k === f.goal) return null;
@@ -259,6 +260,6 @@ export function wayPoint(f: NavField, x: number, z: number, look = 7): { x: numb
   }
   if (best < 0) return null;
   const to = placeOf(g, best), mine = pageOf(g, start).sheet;
-  at.x = best === over && mine !== pageOf(g, best).sheet ? onSheet(trueX(to.x), mine) : to.x; at.z = to.z;
+  at.x = !there && best === over && mine !== pageOf(g, best).sheet ? onSheet(trueX(to.x), mine) : to.x; at.z = to.z;
   return at;
 }

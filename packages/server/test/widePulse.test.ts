@@ -1,0 +1,144 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { clockAt, dungeonZone, layTrack, mulberry32, onSheet, onTrack, playedOf, sheetOf, sheetOfTier, trueX, type DungeonDef, type PackDef, type Rule } from '@frontier/shared';
+import { DEF } from '../../shared/test/valley.ts';
+import { buildSnapshot, createView } from '../src/net/snapshots.ts';
+import { recalcStats, setLevel } from '../src/sim/combat/progression.ts';
+import { stopCasting } from '../src/sim/combat/stopCasting.ts';
+import { addThreatTo } from '../src/sim/combat/threat.ts';
+import { enqueueCommands } from '../src/sim/control.ts';
+import type { EnemyEntity, PlayerEntity } from '../src/sim/entities.ts';
+import { teleportPlayer } from '../src/sim/teleport.ts';
+import { createWorld, spawnPlayer, tickWorld, type World } from '../src/sim/world.ts';
+import { createZone, type Zone } from '../src/sim/zone.ts';
+import { createLife, type DungeonLife } from '../src/world/instances/life.ts';
+import { dungeonListeners } from '../src/world/instances/script.ts';
+
+/** What a wide place goes by: clocks, eyes and ears that change with them, rounds, calls for help, lines on the floor, and what has been left out. */
+const pack = (id: string, x: number, z: number, more: Partial<PackDef> = {}): PackDef => ({ id, room: 'valley', x, z, members: [{ enemy: 'drowned_brother', dx: 0, dz: 0 }], ...more });
+let world: World, zone: Zone, life: DungeonLife, heard: string[];
+const run = (ms: number, each?: () => void): void => { for (let t = 0; t < ms; t += 50) { each?.(); tickWorld(world, world.now + 50); } };
+function enter(more: Partial<DungeonDef>): PlayerEntity {
+  const def: DungeonDef = playedOf({ ...DEF, ...more });
+  zone = createZone(dungeonZone(def), mulberry32(5), () => 1, 1000, 'valley'); world = createWorld([zone.def], 3, 1000); zone = world.startZone;
+  zone.dungeon = life = createLife(zone, def); zone.safe = [];
+  const p = spawnPlayer(zone, 'Anna', 'warrior'); setLevel(zone, p, 14); recalcStats(p); p.hp = p.stats.maxHp; p.god = true; put(p, 110, -60); run(100);
+  return p;
+}
+const put = (p: PlayerEntity, x: number, z: number): void => teleportPlayer(zone, p, x, z, 0);
+const of = (id: string): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.post?.pack === id && e.state !== 'dead');
+const goes = (p: PlayerEntity, mx: number, mz: number, ms: number): void => { let seq = p.control.ackSeq; run(ms, () => { enqueueCommands(p.control, [1, 2, 3].map(() => [++seq, mx, mz, 0, 0] as const), world.now); }); };
+const says = (on: string, word: string): Rule => ({ on, do: [{ t: 'word', word }] });
+beforeEach(() => { heard = []; dungeonListeners.length = 0; dungeonListeners.push((_, e) => { heard.push(e); }); });
+
+const BELL = { id: 'bell', phases: [{ id: 'toll', ms: 8000 }, { id: 'still', ms: 2000 }] };
+
+describe('clocks', () => {
+  it('go round for as long as the place lasts, and rules follow every stroke', () => {
+    enter({ clocks: [BELL], gates: [{ id: 'ward', kind: 'door', x: 6, z: -10, yaw: 0, w: 4, h: 3 }], rules: [{ on: 'clock:bell:still', do: [{ t: 'gate', id: 'ward', open: true }] }, { on: 'clock:bell:toll', do: [{ t: 'gate', id: 'ward', open: false }] }] });
+    const open: boolean[] = []; run(30_000, () => { open.push(life.open.has('ward')); });
+    expect(open.filter((v, i) => v && !open[i - 1])).toHaveLength(3); expect(open.filter(Boolean).length / open.length).toBeCloseTo(0.2, 1);
+    expect(heard.filter((e) => e === 'clock:bell:still')).toHaveLength(3); expect(life.done.has('clock:bell:still')).toBe(false);
+  });
+  it('are the same clock for whoever only knows when it began, and can be set, stopped and started', () => {
+    const p = enter({ clocks: [{ ...BELL, stopped: true }], rules: [{ on: 'go', do: [{ t: 'clock', id: 'bell', run: true }] }, { on: 'hush', do: [{ t: 'clock', id: 'bell', to: 'still', run: false }] }, { on: 'x', do: [] }] });
+    const now = (): string => clockAt(BELL, life.clocks.bell!, world.now).phase, told = (): unknown => { const m = p.outbox.findLast((q) => q.t === 'dungeon'); return m?.t === 'dungeon' ? m.state?.clocks : null; };
+    run(20_000); expect(now()).toBe('toll'); expect(heard).not.toContain('clock:bell:still');
+    life.done.add('nothing'); p.outbox.length = 0; happenNow('go'); run(8100); expect(now()).toBe('still'); expect(told()).toEqual(life.clocks);
+    run(3000); expect(now()).toBe('toll'); happenNow('hush'); run(100); expect(now()).toBe('still'); run(30_000); expect(now()).toBe('still');
+  });
+});
+/** As if somebody had used something. */
+const happenNow = (word: string): void => { for (const r of life.def.rules) if (r.on === word) life.pending.push({ at: 0, acts: r.do, next: 0, by: null, attempt: 0 }); };
+
+describe('eyes and ears', () => {
+  const near = (p: PlayerEntity, e: EnemyEntity, m: number): boolean => { put(p, e.move.x + m, e.move.z); run(700); const seen = e.threat.entries.size > 0; put(p, 110, -60); run(22_000); return seen; };
+  it('whoever sleeps notices nobody who does not walk into him, and is awake when his hour comes', () => {
+    const p = enter({ clocks: [BELL], packs: [pack('bed', 0, -30, { sleeps: 'bell:toll', sight: 9 })] }), e = of('bed')[0]!;
+    run(2000); expect(e.ai.doing).toBe('sleep'); put(p, 3, -30); run(1500); expect(e.threat.entries.size).toBe(0);
+    run(5000); expect(clockAt(BELL, life.clocks.bell!, world.now).phase).toBe('still'); expect(e.threat.entries.size).toBeGreaterThan(0);
+  });
+  it('a hand on them halves how far they see, for as long as it lies there', () => {
+    const p = enter({ packs: [pack('men', 0, -30, { sight: 12 })], senses: [{ id: 'fog', districts: ['low'], see: 0.5 }], rooms: DEF.rooms.map((r) => (r.id === 'valley' ? { ...r, district: 'low' } : r)), rules: [{ on: 'fog', do: [{ t: 'senses', id: 'fog', on: true, ms: 9000 }] }] }), e = of('men')[0]!;
+    expect(near(p, e, 9)).toBe(true); happenNow('fog'); run(300); expect(near(p, e, 9)).toBe(false); expect(near(p, e, 9)).toBe(true);
+  });
+  it('whoever keeps still beside a crate is not noticed, until he moves', () => {
+    const p = enter({ packs: [pack('men', 0, -30, { sight: 10 })], props: [{ kind: 'crate', x: 5, z: -30 }], hiding: { by: ['crate'], m: 3, ms: 2000 } }), e = of('men')[0]!;
+    e.notice = 0.1; put(p, 6.5, -30); run(200); e.notice = 0.1; for (let i = 0; i < 44; i++) { run(50); if (life.hidden.size === 0) { e.notice = 0.1; e.threat.entries.clear(); } }
+    expect(life.hidden.has(p.id)).toBe(true); run(2000); expect(e.threat.entries.size).toBe(0);
+    goes(p, 0, 1, 600); expect(life.hidden.size).toBe(0); expect(e.threat.entries.size).toBeGreaterThan(0);
+  });
+});
+
+describe('rounds', () => {
+  const walk = sheetOfTier(DEF, 'walk');
+  // Over the terrace, along the walk above the street, to the house on the other side, and back.
+  const LINE = [[-34, -12], [-14, -6, 'walk'], [22, -6, 'walk'], [33, -4, 'ground']] as const;
+  it('goes on where nobody is near, across floors, and is the same every time', () => {
+    const p = enter({ packs: [pack('watch', -34, -12, { members: [0, 1, 2].map((i) => ({ enemy: 'drowned_brother' as const, dx: (i - 1) * 0.8, dz: -i })), round: { line: LINE, pace: 3 } })] }), all = of('watch');
+    const track = layTrack({ line: LINE.map(([x, z, t]) => [t === 'walk' ? onSheet(x, walk) : x, z] as const) }, life.nav); expect(track.broken).toBeNull(); expect(track.length).toBeGreaterThan(66); expect(track.length).toBeLessThan(72);
+    run(200); let onWalk = 0, jump = 0; const was = all.map((e) => ({ ...e.move })); const seen: string[] = [];
+    run((track.whole / 3) * 1000 * 2, () => {
+      all.forEach((e, i) => { jump = Math.max(jump, Math.hypot(trueX(e.move.x) - trueX(was[i]!.x), e.move.z - was[i]!.z, e.move.y - was[i]!.y)); was[i] = { ...e.move }; expect(Math.abs(e.move.y - zone.collision.height(e.move.x, e.move.z))).toBeLessThan(0.01); });
+      if (sheetOf(all[0]!.move.x) === walk) { onWalk++; expect(all[0]!.move.y).toBeCloseTo(11, 1); }
+      if (zone.tick % 40 === 0) seen.push(`${trueX(all[0]!.move.x).toFixed(0)}`);
+    });
+    expect(onWalk).toBeGreaterThan(300); expect(jump).toBeLessThan(1.2); expect(new Set(seen).size).toBeGreaterThan(20);
+    expect(p.state).not.toBe('dead'); expect(zone.now - all[0]!.awakeUntil).toBeGreaterThan(0);
+  });
+  it('one sees it from the other end of the valley, and hears of it in short', () => {
+    const p = enter({ packs: [pack('watch', -34, -12, { round: { line: LINE, pace: 3 } }), pack('cellar', 24, -34, { room: 'house' })], rooms: DEF.rooms.map((r) => (r.id === 'house' ? { ...r, roof: 'timber' as const } : r)) }), view = createView(), e = of('watch')[0]!;
+    put(p, 74, -46); let told = 0, bytes = 0, there = false; const ids = new Set<number>();
+    run(20_000, () => { const s = buildSnapshot(view, zone, p), m = JSON.parse(s) as { enter?: { id: number }[]; afar?: { enter?: { id: number }[]; at?: number[][]; rare?: number[][] } }; bytes += s.length; for (const q of [...m.afar?.enter ?? [], ...m.enter ?? []]) ids.add(q.id); there ||= m.afar?.enter?.some((q) => q.id === e.id) ?? false; told += [...m.afar?.at ?? [], ...m.afar?.rare ?? []].filter((q) => q[0] === e.id).length; });
+    expect(there).toBe(true); expect(told).toBeGreaterThan(20); expect(told).toBeLessThan(110); expect(bytes / 20).toBeLessThan(6000);
+    // Whoever is under a roof is told of only from nearby.
+    expect(Math.hypot(74 - 24, -46 + 34)).toBeLessThan(62); put(p, 110, -60); const far = createView(); buildSnapshot(far, zone, p); for (let i = 0; i < 5; i++) { run(50); buildSnapshot(far, zone, p); } expect(far.afar.has(of('cellar')[0]!.id)).toBe(false); expect(far.afar.has(e.id)).toBe(true);
+  });
+  it('stands where it is to stand, waits for the stroke, and says when it is there', () => {
+    enter({ clocks: [BELL], packs: [pack('watch', 0, -40, { round: { line: [[0, -40], [0, -20]], pace: 4, stops: [{ at: 1, until: 'bell:still', word: 'corner', doing: 'watch' }, { at: 0, ms: 1500 }] } })] }); const e = of('watch')[0]!;
+    // Five seconds down, and it waits until the eighth. The first stop is where it begins.
+    run(7000); expect(e.move.z).toBeCloseTo(-20, 0); expect(e.ai.doing).toBe('watch'); expect(e.spd).toBe(0); expect(heard).toContain('round:watch:corner');
+    run(2500); expect(e.move.z).toBeLessThan(-21); expect(e.ai.doing).toBeNull(); run(4000); expect(e.move.z).toBeCloseTo(-40, 0);
+  });
+  it('what disturbs it finds enemies like any others, and what is left goes on from there', () => {
+    const p = enter({ packs: [pack('watch', 0, -40, { members: [{ enemy: 'drowned_brother', dx: 0, dz: 0 }, { enemy: 'drowned_brother', dx: 0, dz: -1.5 }], round: { line: [[0, -40], [0, 10]], pace: 2 } })] }), [a, b] = of('watch');
+    run(8000); const z = a!.move.z; put(p, 0, z + 5); run(1500); expect(a!.state).toBe('combat'); expect(b!.state).toBe('combat');
+    put(p, 110, -60); run(20_000); void z; expect(a!.state).toBe('idle');
+    const at = a!.move.z; run(3000); expect(Math.abs(a!.move.z - at)).toBeGreaterThan(4); expect(Math.abs(a!.move.z - b!.move.z)).toBeCloseTo(1.5, 0);
+  });
+  it('is laid round what stands in the way', () => {
+    enter({}); const t = layTrack({ line: [[18, 14], [18, 36]] }, life.nav), at = { x: 0, z: 0, yaw: 0 }; expect(t.broken).toBeNull(); expect(t.length).toBeGreaterThan(23);
+    for (let u = 0; u < t.length; u += 0.5) { onTrack(t, u, at); expect(life.free(at.x, at.z), `${at.x.toFixed(1)} ${at.z.toFixed(1)}`).toBe(true); }
+  });
+  it('can be sent for, and goes back to what it was at', () => {
+    enter({ packs: [pack('men', 0, -40, { yaw: 1, doing: 'sit' })], marks: { lamp: { x: 5, z: -15 } }, rules: [{ on: 'go', do: [{ t: 'send', pack: 'men', to: 'lamp', ms: 3000 }] }] }); const e = of('men')[0]!; run(300); expect(e.ai.doing).toBe('sit');
+    happenNow('go'); run(5000); expect(e.ai.doing).toBeNull(); expect(e.move.z).toBeGreaterThan(-32); run(6000); expect(Math.hypot(e.move.x - 5, e.move.z + 15)).toBeLessThan(0.5);
+    run(14_000); expect(Math.hypot(e.move.x, e.move.z + 40)).toBeLessThan(0.1); expect(e.move.yaw).toBeCloseTo(1, 1); expect(e.ai.doing).toBe('sit'); expect(life.packs.get('men')!.errand).toBeNull();
+  });
+});
+
+describe('calls for help', () => {
+  const two = (more: Partial<PackDef> = {}): PlayerEntity => enter({ packs: [pack('post', 0, -40, { calls: { packs: ['others'], abil: 'e_shout' } }), pack('others', 4, 25, more)] });
+  it('whoever is let call brings the others, however far they have to run', () => {
+    const p = two(), [a] = of('post'), [b] = of('others'); put(p, 0, -37); let cast = false; run(6000, () => { cast ||= a!.casting?.def.id === 'e_shout'; }); expect(cast).toBe(true);
+    expect(b!.state).toBe('combat'); run(12_000); expect(Math.hypot(trueX(b!.move.x) - p.move.x, b!.move.z - p.move.z)).toBeLessThan(5);
+  });
+  it('broken off, nobody comes', () => {
+    const p = two(), [a] = of('post'), [b] = of('others'); put(p, 0, -37); let cast = false; run(8000, () => { if (a!.casting?.def.id === 'e_shout') { cast = true; stopCasting(zone, a!, 'interrupted'); } }); expect(cast).toBe(true); expect(b!.state).toBe('idle');
+  });
+  it('and not whoever is asleep', () => { const p = two({ sleeps: true }), [b] = of('others'); put(p, 0, -37); run(8000); expect(b!.state).toBe('idle'); });
+});
+
+describe('what has been done, and what has been left out', () => {
+  it('a line on the floor tells of whoever steps over it, and not of whoever jumps', () => {
+    const p = enter({ lines: [{ id: 'thread', from: [-6, -30], to: [16, -30] }], rules: [says('line:thread', 'caught')] });
+    put(p, 5, -33); goes(p, 0, 1, 1200); expect(p.move.z).toBeGreaterThan(-29); expect(heard.filter((e) => e === 'line:thread')).toHaveLength(1); expect(heard).toContain('caught'); goes(p, 0, -1, 1200); expect(heard.filter((e) => e === 'line:thread')).toHaveLength(2);
+    put(p, 5, -31.5); run(50); heard = []; let seq = p.control.ackSeq; run(700, () => { enqueueCommands(p.control, [1, 2, 3].map(() => [++seq, 0, 1, 0, 1] as const), world.now); }); expect(p.move.z).toBeGreaterThan(-29.5); expect(heard).not.toContain('line:thread');
+  });
+  it('acts ask what has happened, and what has not', () => {
+    const rules: Rule[] = [{ on: 'ask', do: [{ t: 'if', has: 'pack:men:down', not: 'use:bell', do: [{ t: 'word', word: 'quiet' }], else: [{ t: 'word', word: 'loud' }] }] }];
+    enter({ packs: [pack('men', 0, -40)], rules }); happenNow('ask'); run(100); expect(heard).toContain('loud'); heard = []; life.done.add('pack:men:down'); happenNow('ask'); run(100); expect(heard).toContain('quiet'); heard = []; life.done.add('use:bell'); life.done.delete('quiet'); life.done.delete('loud'); happenNow('ask'); run(100); expect(heard).toContain('loud');
+  });
+  it('everybody comes when they are roused, asleep or not', () => {
+    const p = enter({ packs: [pack('men', 0, -40, { sleeps: true })], rules: [{ on: 'alarm', do: [{ t: 'rouse', packs: ['men'] }] }] }), [e] = of('men'); put(p, 4, 25); happenNow('alarm'); run(15_000); expect(Math.hypot(e!.move.x - p.move.x, e!.move.z - p.move.z)).toBeLessThan(5); void addThreatTo;
+  });
+});

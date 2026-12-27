@@ -29,7 +29,7 @@ function wayOver(nav: NavGrid, a: Pt, b: Pt, out: Pt[]): boolean {
   if (from < 0 || to < 0) { out.push(b); return false; }
   if (from !== to && !straightWay(nav, from, to)) {
     const f = growField(startField(nav, b[0], b[1], FARTHEST_M), from); if (f.dist[from] === NOWHERE) { out.push(b); return false; }
-    let [x, z] = a; for (let n = 0; n < 2000; n++) { const w = wayPoint(f, x, z, LOOK); if (!w) break; ({ x, z } = w); out.push([x, z]); }
+    let [x, z] = a; for (let n = 0; n < 2000; n++) { const w = wayPoint(f, x, z, LOOK, true); if (!w) break; ({ x, z } = w); out.push([x, z]); }
     // The last cell of the way is the one he wants to: his own place in it, and not its middle.
     if (out.length > 0 && cellAt(nav, x, z) === to) out.pop();
   }
