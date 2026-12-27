@@ -7,7 +7,7 @@ export const PALEWASTE_FINDS = lore({
   sets: [
     {
       id: 'palewaste_etiquette', name: 'At Table With the King', kind: 'page',
-      blurb: 'It is a book of manners, for young persons who were to be presented at court. The court is still sitting. The pages have come up through the ice one at a time.',
+      blurb: 'It is a book of manners, for young persons who were to be presented at court. The court is still sitting, and somebody has been adding rules. The pages have come up through the ice one at a time.',
       parts: [
         '"One does not sit before the King sits. The King has not sat down since the snow began. One stands."',
         '"One does not remark that the soup is cold."',
@@ -46,10 +46,10 @@ export const PALEWASTE_FINDS = lore({
   },
   texts: {
     wagon: [
-      text('Bone Wagon', { says: 'It is stacked as one stacks firewood: long ones, short ones, round ones on top. There is an invoice. "Bone, sorted, for glue." You unload it. It takes the rest of the light. Nobody pays you, and there is money under the seat.' }),
+      text('Bone Wagon', { says: 'It is stacked as one stacks firewood: long ones, short ones, round ones on top. There is an invoice. "Bone, sorted, for glue. E. Pell, Purser." You unload it. It takes the rest of the light. Nobody pays you, and there is money under the seat.' }),
       text('Wagon of Shovels', { says: 'They had sent four hundred shovels, and forty men. They thought that the men would last longer. There is a shovel standing upright in the snow for each of them, in a very straight row, and one more, a little apart, for whoever it was that put up the others.' }),
     ],
-    courier: [text('Courier Who Was Received', { says: 'He had come with a letter for the commander, and took a wrong door in the ice. He is sitting very upright. Somebody has put a napkin round his neck. The letter has been opened, and there is an answer on the back, in an old-fashioned hand: "His Majesty regrets."', gives: [coins(0.65), reveal(3, 1300)] })],
+    courier: [text('Courier Who Was Received', { says: 'He had come with a letter for the commander, and took a wrong door in the ice. He is sitting very upright. Somebody has put a napkin round his neck. It says, "The Twentieth may be released." On the back, in an old-fashioned hand: "His Majesty regrets."', gives: [coins(0.65), reveal(3, 1300)] })],
     hollow: [text('Ballroom Ceiling', { says: 'You have come down through a crack, and are standing on a chandelier. Under the ice below you they are all still there, with one arm up. You move along it very quietly, and take what has been hung on the candle arms: gloves, a fan, a purse.', gives: [coins(0.6), gear('uncommon')] })],
     cellar: [text('The Baker\'s', { says: 'It was a shop. The bread is in the window and it is as hard as the window. Under the counter is the slate, with who owed what. The King is on it, for eleven buns. Somebody has been down since, and has paid for the buns.', gives: [coins(0.8)] })],
     perch: [text('Top of the Bell Tower', { says: 'It comes up to your knee. The rest of it is down there. One can put one\'s hand in at the window and touch the bell, and somebody has used it as a cupboard, because nobody rings it. You take out what is in there without a sound.', gives: [gear('uncommon'), coins(0.45)] })],
@@ -66,7 +66,7 @@ export const PALEWASTE_FINDS = lore({
       text: '"The pleasure of your company is requested. Dinner. Tonight." It has been nailed to a post, by the feel of it about nine hundred years ago, and the ink is wet.',
       choices: [
         may('Decline, with thanks', 'You write it underneath, as nicely as you can. The ink goes in. After a moment there comes up, in the other hand: "Another time, then." There is something behind the board, for your trouble.', [coins(0.6), aura('blessed_long')]),
-        may('Accept', 'You have barely written it. They come up out of the snow, four footmen, one at each corner, with their gloves on, to show you to your place.', [foes(['@dead', '@dead', '@dead'], [coins(0.8), gear('uncommon')], 'Under the last of them there is a card, with your name on it, and a number: four hundred and one.')]),
+        may('Accept', 'You have barely written it. They come up out of the snow, three footmen, in step, with their gloves on, to show you to your place.', [foes(['@dead', '@dead', '@dead'], [coins(0.8), gear('uncommon')], 'Under the last of them there is a card, with your name on it, and a number: four hundred and one.')]),
       ],
     })],
     hermit: [
@@ -94,7 +94,7 @@ export const PALEWASTE_FINDS = lore({
     riddle: [text('The Footman', {
       text: 'He is standing by a door, and there is no wall. He has frost on his eyebrows. "One must ask," he says, "I am so sorry. It is only a form."\n\n"Everybody comes to me in the end, and nobody hurries. I set a place for kings, and for their cooks, and I have never sent a bill."',
       choices: [
-        may('Death', '"Not tonight, though," he says at once, and he looks you over, and I would say that he is relieved. He gives you back your coat. You had not been wearing one. There is something in the pocket.', [coins(0.75), gear('uncommon')]),
+        may('Death', '"Not tonight, though," he says at once, and he looks you over, and you would say that he is relieved. He gives you back your coat. You had not been wearing one. There is something in the pocket.', [coins(0.75), gear('uncommon')]),
         may('The King', '"He sends bills," says the footman.', [coins(0.2)]),
         may('Dinner', 'He consults his list. "So it is," he says, "but they do hurry for that."', [coins(0.2)]),
       ],

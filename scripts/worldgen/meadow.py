@@ -26,6 +26,8 @@ KEPT = [(-3865, 2370, 170), (-3250, 1450, 120)]
 HELD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'held.json')
 # Halfway along a stretch that would be too long: a shelf where one can stand, camp and choose.
 SHELVES = [(2010, -1130, 60), (1330, 1290, 50), (-2060, -2350, 56), (-2992, -2880, 58), (1570, 950, 58), (690, 2240, 58), (1330, 2640, 60), (1335, 4480, 54), (-3500, -1030, 58), (4380, 3700, 60), (4400, 3990, 58), (1228, 1830, 58), (1262, 2080, 58), (1100, 2540, 58), (1600, 1330, 125), (1262, 1860, 60), (1850, -190, 60), (3190, 0, 60), (828, -4366, 46), (1074, -4536, 58), (-2540, -4500, 60), (460, -4462, 60)]
+# One country's own, which the others do not even keep clear of: whoever is finished stays as he is.
+OWN = {'palewaste': [(596, -3806, 52)]}
 
 
 def shelf(w, h, x, z, r):
@@ -60,13 +62,13 @@ def plain(w, h, lines, wet, coast, keep, taken):
     """Two marks of the first drawing go: the steps that ran off sideways from every fall of a river, and in the steppe and by the Hest the round heaps."""
     if {'amberveldt', 'jadewater', 'sunscar'} & set(w.on) or keep:
         steppe = 'amberveldt' in w.on
-        under = blur(cv2.morphologyEx(h.astype(np.float32), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23))), 16, CELL)
+        under = blur(cv2.morphologyEx(h.astype(np.float32), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (37, 37) if 'jadewater' in w.on else (23, 23))), 16, CELL)
         over = np.where(wet, 0, h - under)
         n, lab, stat, _c = cv2.connectedComponentsWithStats((over > 2.5).astype(np.uint8), connectivity=4)
         high = np.zeros(n, np.float32)
         np.maximum.at(high, lab.ravel(), over.ravel().astype(np.float32))
         # A heap goes whole or not at all. In the desert the dunes stay: only what is taller than they are goes.
-        gone = (high > (19 if 'sunscar' in w.on else 12 if keep else 4)) & (high < (24 if steppe else 110)) & (stat[:, cv2.CC_STAT_AREA] < 900)
+        gone = (high > (19 if 'sunscar' in w.on else 12 if keep else 4)) & (high < (24 if steppe else 110)) & (stat[:, cv2.CC_STAT_AREA] < (1300 if 'jadewater' in w.on else 900))
         gone[0] = False
         gone[np.unique(lab[taken])] = False
         k = blur(cv2.dilate(gone[lab].astype(np.float32), np.ones((5, 5), np.uint8)), 7, CELL)
@@ -181,6 +183,10 @@ def land(done, w, say, style, pairs, wishes):
     there = things(w) if keep else np.full(w.shape, 1e3, np.float32)
     near = np.minimum(there - 9, np.min([np.hypot(w.xs - t['x'], w.zs - t['z']) - t['r'] - 40 for t in sites], 0)) if keep else there
     h = plain(w, h, lines, water | sea, coast, keep, near < 0)
+    if 'palewaste' in w.on:
+        h = np.where(water | sea, h, G.gum(w, h))
+    if 'sunscar' in w.on:
+        h = np.where(water | sea, h, G.table(w, h))
     none = np.full(w.shape, -1e3, np.float32)
     brooks = lines if keep else B.worth(w, lines, sites)
     before = h.copy()
@@ -199,8 +205,9 @@ def land(done, w, say, style, pairs, wishes):
         hold = hold | (w.ten(p['d_road']) < 1.5) | (q['pool'][W] > 0) | ((there < 7) & (U.slope(h) < 0.6))
         for t in sites:
             hold = hold | (np.hypot(w.xs - t['x'], w.zs - t['z']) * (1 + 0.45 * np.maximum(w.noise(154, 60, 3), -0.35)) < t['r'] + 6)
+    shelves = [*SHELVES, *(o for on in w.on for o in OWN.get(on, []))]
     calm, fray = np.zeros(w.shape, np.float32), np.maximum(w.noise(154, 60, 3), -0.35)
-    for x, z, r in SHELVES:
+    for x, z, r in shelves:
         if w.x0 < x < w.xs[0, -1] and w.z0 < z < w.zs[-1, 0] and w.at(w.w, [x], [z])[0] > 0.9:
             h = np.where(hold, h, shelf(w, h, x, z, r))
             say(f'  a shelf at {x}, {z}')
@@ -221,19 +228,24 @@ def land(done, w, say, style, pairs, wishes):
         for x, z, _y in R.anchors(p['roads'], w):
             _w, d, _v = w.path(x, z, [], 200)
             clear[_w] = np.minimum(clear[_w], d - 14)
-        for x, z, r in SHELVES:
+        for x, z, r in shelves:
             clear = np.minimum(clear, np.hypot(w.xs - x, w.zs - z) - r)
         if 'amberveldt' in w.on:
             clear = np.minimum(clear, np.hypot(w.xs - G.LION[1], w.zs - G.LION[2]) - 165)
+        if 'palewaste' in w.on:
+            clear = np.minimum(clear, np.hypot(w.xs - G.TEETH[0], w.zs - G.TEETH[1]) - 330)
         for on in w.on:
             area = float(((w.share[on] > 0.5) & (w.inside > 0) & ~still).sum()) * 25e-6
             h, faces, _made = M.stand(w, h, faces, np.where((w.share[on] > 0.5) & (w.foot < 0.45), clear, -1e3), still, on, area, say)
         if (w.foot > 0.45).any():
             clear = M.empty(w, h, still, sites, links, streamside, lakeside, coast)
-            for x, z, r in SHELVES:
+            for x, z, r in shelves:
                 clear = np.minimum(clear, np.hypot(w.xs - x, w.zs - z) - r)
             h, faces, _made = M.stand(w, h, faces, np.where(w.foot > 0.45, clear, -1e3), still, 'foot', float(((w.foot > 0.45) & (w.inside > 0)).sum()) * 25e-6, say)
     h = figures(w, h, say)
+    for r in streams:
+        if 'leap' in r and w.at(w.w, r['x'][r['leap']:][:1], r['z'][r['leap']:][:1])[0] > 0.9:
+            h = np.where(still, h, G.leap(w, h, r, streamside))
     slope = U.slope(h)
     steep = slope > 0.85
     tall = blur(cv2.dilate(np.where(steep, h - cv2.erode(h, np.ones((9, 9), np.uint8)), 0).astype(np.float32), np.ones((7, 7), np.uint8)), 9, CELL)
@@ -250,7 +262,8 @@ def land(done, w, say, style, pairs, wishes):
     ground = np.isin(lab, 1 + np.flatnonzero(stat[1:, cv2.CC_STAT_AREA] > 160)) | hold
     full, _r, _o = flood(h, ground, 0.05, 0)
     h = np.where(ground, h, np.maximum(h, full)).astype(np.float32)
-    h = U.between(w, U.ways_up(w, h, hold if keep else still, w.inside > 0, say), hold if keep else still, pairs, say)
+    bow = style.get('bow', 0.0)
+    h = U.between(w, U.ways_up(w, h, hold if keep else still, w.inside > 0, say, bow), hold if keep else still, pairs, say, bow)
     # No pit one falls into and never leaves: what has no way out is filled up to its lowest edge.
     _n, lab, stat, _c = cv2.connectedComponentsWithStats(((U.slope(h) < 0.76) & ~still).astype(np.uint8), connectivity=4)
     base = still | (streamside < 6) | (lab == 1 + int(np.argmax(stat[1:, cv2.CC_STAT_AREA])))
@@ -270,6 +283,8 @@ def land(done, w, say, style, pairs, wishes):
 
 def figures(w, h, say):
     """Hills that a name says something of."""
+    if 'palewaste' in w.on:
+        h = G.teeth(w, h)
     return G.lion(w, h).astype(np.float32) if 'amberveldt' in w.on else h
 
 

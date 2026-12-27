@@ -1,4 +1,4 @@
-import { TICK_MS, type Goods, type ServerMsg } from '@frontier/shared';
+import { TICK_MS, regionAt, type Goods, type ServerMsg } from '@frontier/shared';
 import { steerToward } from '../../sim/ai/steering.ts';
 import { sendInventory } from '../../sim/combat/loot.ts';
 import { grantXp } from '../../sim/combat/progression.ts';
@@ -6,6 +6,7 @@ import { createNpc, type EnemyEntity, type Entity, type NpcEntity, type PlayerEn
 import { addEntity, emitAt, removeEntity, type Zone } from '../../sim/zone.ts';
 import { teleportPlayer } from '../../sim/teleport.ts';
 import { changePurse } from '../purse.ts';
+import { idle, quietAt } from '../wayside/spots.ts';
 import { COUNT } from './pieces/count.ts';
 import { LANTERNS } from './pieces/lanterns.ts';
 import { KETTLE } from './pieces/kettle.ts';
@@ -39,6 +40,8 @@ export interface Piece {
   settleMs?: number;
   /** For those who know it already: not sooner again than this. */
   everyMs: number;
+  /** Somebody who looks for people: whoever has walked about his country for a while with nobody coming up to him is met where he is, and not only there. */
+  roams?: true;
   begin(zone: Zone, run: Run): void;
   /** Ten times a second. How it came out, or null while it goes on. */
   tick(zone: Zone, run: Run): 'good' | 'bad' | null;
@@ -74,16 +77,18 @@ const piecesOf = (zone: Zone): readonly Piece[] => (zone.vale ? PIECES : zone.re
 /** For whoever wants to see one now: `/event stampede`. */
 export const pieceNamed = (name: string, zone?: Zone): Piece | undefined => (zone ? piecesOf(zone) : PIECES).find((p) => p.id === `piece:${name}`);
 export const PIECE_NAMES: readonly string[] = PIECES.map((p) => p.id.slice(6));
-/** Between any two: one wants to breathe. And whoever has seen it gets this share of what it pays. */
+/** Between any two, for one and the same player: one wants to breathe. And whoever has seen it gets this share of what it pays. */
 const REST_MS = 90_000, AGAIN = 0.35;
+/** Nobody walks about for longer than this on his own, as long as there is somebody he has not met. On foot: a rider is not run after. So far ahead of him it has its middle. */
+const ALONE_MS = 5.5 * 60_000, ON_FOOT = 8, AHEAD_M = 20;
 /** Whoever has just stood among the dead for a good reason gets this long to walk away. */
 const GRACE_MS = 25_000;
 /** Whoever is so many times too far away for so long has gone, and it goes on without them: no board, no pay, and it is not made harder for their sake. */
 const AWAY = 1.5, STRAYS_MS = 8000;
 
-interface Stage { runs: Run[]; last: Map<string, number>; seen: Map<string, Set<string>>; /** Who has been in one of them, to the end or not. */ met: Map<string, Set<string>>; quietUntil: number; told: WeakMap<Run, string>; /** Since when everybody has been here. */ came: Map<number, number>; /** Who was hushed for something that is over by now, and until when. */ waking: { at: number; who: Set<EnemyEntity> }[] }
+interface Stage { runs: Run[]; last: Map<string, number>; seen: Map<string, Set<string>>; /** Who has been in one of them, to the end or not. */ met: Map<string, Set<string>>; /** For whom something is just over, and when. */ over: Map<number, number>; /** Until when somebody had to do with others: a scene of his own, three waves. */ busy: Map<number, number>; told: WeakMap<Run, string>; /** Since when everybody has been here. */ came: Map<number, number>; /** Who was hushed for something that is over by now, and until when. */ waking: { at: number; who: Set<EnemyEntity> }[] }
 const stages = new WeakMap<Zone, Stage>();
-const stageOf = (zone: Zone): Stage => { let s = stages.get(zone); if (!s) stages.set(zone, s = { runs: [], last: new Map(), seen: new Map(), met: new Map(), quietUntil: 0, told: new WeakMap(), came: new Map(), waking: [] }); return s; };
+const stageOf = (zone: Zone): Stage => { let s = stages.get(zone); if (!s) stages.set(zone, s = { runs: [], last: new Map(), seen: new Map(), met: new Map(), over: new Map(), busy: new Map(), told: new WeakMap(), came: new Map(), waking: [] }); return s; };
 export const runningPieces = (zone: Zone): readonly Run[] => stages.get(zone)?.runs ?? [];
 
 const knows = (s: Stage, p: PlayerEntity, id: string): boolean => s.seen.get(p.name)?.has(id) ?? false;
@@ -130,19 +135,31 @@ export function runPieces(zone: Zone): void {
   if (zone.tick % PIECE_TICKS !== 0) return;
   const s = stageOf(zone);
   if (zone.tick % 20 === 0) {
-    for (const id of s.came.keys()) if (!zone.players.has(id)) s.came.delete(id);
+    for (const m of [s.came, s.over, s.busy]) for (const id of m.keys()) if (!zone.players.has(id)) m.delete(id);
     for (const id of zone.players.keys()) if (!s.came.has(id)) s.came.set(id, zone.now);
   }
   if (zone.tick % 20 === 0 && zone.players.size > 0) for (const piece of piecesOf(zone)) {
     // Not twice, and not in the middle of something else.
-    if (s.runs.some((r) => r.piece === piece || Math.hypot(r.piece.at.x - piece.at.x, r.piece.at.z - piece.at.z) < r.piece.r + piece.r * 0.5)) continue;
+    if (s.runs.some((r) => r.piece.id === piece.id || Math.hypot(r.piece.at.x - piece.at.x, r.piece.at.z - piece.at.z) < r.piece.r + piece.r * 0.5)) continue;
     // Whoever is holding out against three waves cannot be number five in a row as well: it waits until he has his hands free.
-    const by = [...zone.players.values()].filter((p) => here(piece, p, piece.r * 0.85) && piece.meant(p) && zone.now - s.came.get(p.id)! >= (piece.settleMs ?? 0) && (piece.atOnce || !zone.realm?.scenes.some((q) => q.goneAt === null && q.crew.has(p.id)))), fresh = by.some((p) => !hasMet(s, p, piece.id));
-    if (by.length > 0 && (fresh ? piece.atOnce || zone.now >= s.quietUntil : zone.now >= (s.last.get(piece.id) ?? 0) + piece.everyMs)) startPiece(zone, piece);
+    const by = [...zone.players.values()].filter((p) => here(piece, p, piece.r * 0.85) && piece.meant(p) && zone.now - s.came.get(p.id)! >= (piece.settleMs ?? 0) && (piece.atOnce || !zone.realm?.scenes.some((q) => q.goneAt === null && q.crew.has(p.id)))), fresh = by.filter((p) => !hasMet(s, p, piece.id));
+    if (by.length > 0 && (fresh.length > 0 ? piece.atOnce || fresh.some((p) => zone.now >= (s.over.get(p.id) ?? -Infinity) + REST_MS) : zone.now >= (s.last.get(piece.id) ?? 0) + piece.everyMs)) startPiece(zone, piece);
   }
+  if (zone.tick % 20 === 0) for (const p of zone.players.values()) lookFor(zone, s, p);
   for (const run of s.runs) step(zone, s, run);
   while (s.waking[0] && zone.now >= s.waking[0].at) for (const e of s.waking.shift()!.who) if (!s.runs.some((r) => r.hushed.has(e))) e.mild = false;
   s.runs = s.runs.filter((r) => r.step >= 0);
+}
+
+/** One of those who go about looks for somebody who has been on his own for a while: the one who lives nearest, of those he has not met. */
+function lookFor(zone: Zone, s: Stage, p: PlayerEntity): void {
+  if (zone.realm?.scenes.some((q) => q.goneAt === null && q.crew.has(p.id))) { s.busy.set(p.id, zone.now); return; }
+  const { x, z } = p.move, alone = zone.now - Math.max(s.over.get(p.id) ?? 0, s.busy.get(p.id) ?? 0, s.came.get(p.id) ?? zone.now);
+  // For a minute he looks for a moment when nothing is about; in a camp of the Host nobody comes and asks the time.
+  if (alone < ALONE_MS || p.spd < 1 || p.spd > ON_FOOT || !idle(zone, p) || (alone < ALONE_MS + 60_000 && !quietAt(zone, x, z)) || [...zone.war?.holds.values() ?? []].some((h) => Math.hypot(h.def.x - x, h.def.z - z) < h.def.r + 20)) return;
+  const land = zone.realm ? regionAt(x, z) : null, d = (q: Piece): number => Math.hypot(q.at.x - x, q.at.z - z);
+  const piece = piecesOf(zone).filter((q) => q.roams && q.meant(p) && !hasMet(s, p, q.id) && !s.runs.some((r) => r.piece.id === q.id) && (!zone.realm || regionAt(q.at.x, q.at.z) === land)).sort((a, b) => d(a) - d(b))[0];
+  if (piece) startPiece(zone, { ...piece, at: { x: x + Math.sin(p.move.yaw) * AHEAD_M, z: z + Math.cos(p.move.yaw) * AHEAD_M } });
 }
 
 export function startPiece(zone: Zone, piece: Piece): Run {
@@ -161,7 +178,7 @@ function step(zone: Zone, s: Stage, run: Run): void {
     if (!p) { run.crew.delete(id); run.strayed.delete(id); continue; }
     if (p.state === 'dead' || here(piece, p, piece.r * AWAY)) { run.strayed.delete(id); continue; }
     const since = run.strayed.get(id) ?? zone.now;
-    if (zone.now - since < STRAYS_MS) run.strayed.set(id, since); else { run.crew.delete(id); run.strayed.delete(id); p.outbox.push(over(piece)); }
+    if (zone.now - since < STRAYS_MS) run.strayed.set(id, since); else { run.crew.delete(id); run.strayed.delete(id); s.over.set(id, zone.now); p.outbox.push(over(piece)); }
   }
   const left = [...run.crew].some((id) => { const p = zone.players.get(id); return p && here(piece, p, piece.r * AWAY); });
   if (piece.hush && zone.tick % 10 === 0) for (const e of zone.enemies.values()) if ((!e.mild || s.waking.some((w) => w.who.has(e))) && e.slot && e.threat.entries.size === 0 && Math.hypot(e.move.x - piece.at.x, e.move.z - piece.at.z) < piece.hush) { e.mild = true; run.hushed.add(e); }
@@ -171,7 +188,7 @@ function step(zone: Zone, s: Stage, run: Run): void {
   if (run.hushed.size > 0) s.waking.push({ at: zone.now + GRACE_MS, who: run.hushed });
   if (how) for (const id of run.crew) { const p = zone.players.get(id); if (p) pay(zone, s, run, p, how); }
   else for (const id of run.crew) zone.players.get(id)?.outbox.push(over(piece));
-  s.last.set(piece.id, zone.now); s.quietUntil = zone.now + REST_MS;
+  s.last.set(piece.id, zone.now); for (const id of run.crew) s.over.set(id, zone.now);
   run.step = -1;
 }
 

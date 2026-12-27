@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const NAMES: Readonly<Record<string, TaleDraft>> = {
   other_way_about: {
     level: 38, name: 'The Other Way About', giver: 'grace', ender: 'tib', after: ['expected'], minLevel: 36, weight: 0.5,
-    text: 'We\'re so very quiet about them, up here. We say "downstairs". At Bonechapel, a long way east, they talk about the dead all day long. They do the voices!\n\nTake them my regards. Does it help?',
+    text: 'We\'re so very quiet about our dead, up here. We say "downstairs". At Bonechapel, a long way east, they talk about the dead all day long. They do the voices!\n\nTake them my regards. Does it help?',
     calls: 'If they ask how tall you are, it\'s kindly meant!',
     wait: 'I\'ve started doing a voice for the Archdeacon. Only when I\'m by myself.',
     done: 'Oh, come in, I\'m being three people, there\'s hardly room. There\'s somebody died who hadn\'t anybody, so one of us has them for a year. This one hums.\n\nDoes it help? Well, dear. It helps them. You\'re a five foot nine, aren\'t you?',
@@ -13,7 +13,7 @@ export const NAMES: Readonly<Record<string, TaleDraft>> = {
   },
   both_names: {
     level: 39, name: 'Say Both Names', giver: 'tib', after: ['other_way_about'], minLevel: 37, weight: 1.4,
-    text: 'That\'s the Rows, north of the chapel. There\'s two names on a stone, who it is, and who\'s being them. And thieves come and dig. For glue!\n\nSet up six, and say both names. Out loud.',
+    text: 'There\'s the Rows, north of the chapel. There\'s two names on a stone, who it is, and who\'s being them. And thieves come and dig. For glue!\n\nSet up six, and say both names. Out loud.',
     calls: 'There\'s a "Penhallow-Smythe" in row three! Have a run at that one!',
     wait: 'There\'s a "Lettice Penhallow-Smythe" in the third row. I\'d have a run at that one.',
     done: 'I heard you, all the way in here. You did "Barney Oakes" as if he owed you money. He\'d have liked that.\n\nSome were empty, weren\'t they? You could hear it. I don\'t mind that they\'re dead. It\'s the glue. I keep looking at chairs.',

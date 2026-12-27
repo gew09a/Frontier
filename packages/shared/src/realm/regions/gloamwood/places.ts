@@ -31,12 +31,12 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   the_round: {
     name: 'The Round', blurb: 'The south road, forty lamp posts long. It is the gaps one notices.', levels: [35, 36], at: between('last_lantern', 'lastlight', 0.44, { want: 'road', within: 90 }), r: 170, long: 1.6, turn: 'e', every: 38,
-    packs: [{ who: ['thin_traveller'], share: 3 }, { who: ['snuffer', 'snuffer'], share: 2, levels: [36, 36] }, { who: ['old_watch'], share: 2, levels: [36, 36] }, { who: ['eyeless_boar'], share: 1 }, { who: ['lantern_eater'], share: 1, levels: [36, 36] }],
+    packs: [{ who: ['thin_traveller'], share: 3 }, { who: ['snuffer', 'snuffer'], share: 2, levels: [36, 36] }, { who: ['old_watch'], share: 3, levels: [36, 36] }, { who: ['eyeless_boar'], share: 1 }, { who: ['lantern_eater'], share: 1, levels: [36, 36] }],
     grounds: ['lamp_row*4', 'burnt_hamlet', 'travellers', 'posts'],
   },
   high_numbers: {
     name: 'The High Numbers', blurb: 'A hundred and eighty to two hundred and eleven. The town never got as far as putting a wall round them.', levels: [36, 37], at: by('candlecross', 'e', 340, { want: 'flat' }), r: 155, every: 37,
-    packs: [{ who: ['thin_traveller', 'thin_traveller'], share: 3 }, { who: ['thin_traveller'], share: 2 }, { who: ['knocker'], share: 3 }, { who: ['knocker', 'dead_spark', 'dead_spark'], share: 2, levels: [37, 37] }],
+    packs: [{ who: ['thin_traveller', 'thin_traveller'], share: 3 }, { who: ['thin_traveller'], share: 2 }, { who: ['knocker'], share: 2 }, { who: ['knocker', 'dead_spark', 'dead_spark'], share: 4, levels: [37, 37] }],
     grounds: ['burnt_hamlet*3', 'burnt_farm', 'lamp_row', 'fields'],
   },
   ashgarden: {
@@ -85,7 +85,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['diggings*3', 'lamp_row*2', 'foundry'],
   },
   still_pool: {
-    name: 'The Still Pool', blurb: 'It has not heard. Look in, and it is about eleven in the morning.', levels: [39, 40], at: by('founding#1', 'w', 130, { want: 'flat', within: 80 }), r: 160, every: 42,
+    name: 'The Still Pool', blurb: 'It has not heard that it is dark. Look in, and it is about eleven in the morning.', levels: [39, 40], at: by('founding#1', 'w', 130, { want: 'flat', within: 80 }), r: 160, every: 42,
     packs: [{ who: ['grey_hart', 'grey_hart'], share: 3 }, { who: ['grave_light', 'grave_light'], share: 3 }, { who: ['knocker', 'knocker'], share: 2 }, { who: ['burnt_out'], share: 1 }],
     grounds: ['grove*2', 'waiting_rows', 'dead_wood', 'boats'],
   },
@@ -130,7 +130,8 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'noon_slope', look: 'nest', n: 3, who: ['eyeless_boar', 'eyeless_boar'] },
   { area: 'the_round', look: [['lamp_post', 0, 0], ['cart', 3.4, 1.6, 0.9], ['barrels', -2.4, 1.4]], n: 3, who: ['snuffer', 'snuffer'], levels: [36, 36], at: by('the_round', { want: 'road' }) },
   { area: 'the_round', look: 'watch', n: 1, who: ['old_watch', 'old_watch'], levels: [36, 36] },
-  { area: 'high_numbers', look: HOUSE, n: 6, who: ['thin_traveller', 'thin_traveller'], things: { chink: 1, shutter: 1 }, apart: 52 },
+  { area: 'high_numbers', look: HOUSE, n: 5, who: ['thin_traveller', 'thin_traveller'], things: { chink: 1, shutter: 1 }, apart: 52 },
+  { area: 'high_numbers', look: HOUSE, n: 1, who: ['knocker', 'dead_spark', 'dead_spark'], levels: [37, 37], things: { chink: 1, shutter: 1 }, apart: 52 },
   { area: 'ashgarden', look: [['flower_bed', -2, 0], ['flower_bed', 2, 0], ['flower_bed', -2, 3], ['flower_bed', 2, 3], ['rubble', 5, -2]], n: 5, who: ['snuffed_wick', 'snuffed_wick', 'snuffed_wick'], things: { ash_bed: 1 } },
   { area: 'mourners_row', look: [['gravestone', -6, 0], ['gravestone', -3, 0.3, 0.1], ['gravestone', 0, 0], ['gravestone', 3, -0.2, -0.1], ['gravestone', 6, 0.2]], n: 4, who: ['thin_traveller', 'thin_traveller', 'thin_traveller'] },
   { area: 'black_tents', look: [['war_tent', 0, -5], ['war_tent', 5.4, -1.6, -0.9], ['war_tent', -5.4, -1.6, 0.9], ['crates', 0, 1.6]], n: 4, who: ['snuffer', 'wickcutter', 'evening_voice'], levels: [37, 38] },

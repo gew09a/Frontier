@@ -7,7 +7,7 @@ export const HUTS: Readonly<Record<string, TaleDraft>> = {
     level: 31, name: 'I Can Read a Nine', giver: 'marrow', ender: 'two', after: ['arrivals'], weight: 0.4,
     text: 'Furs come in on the first of the month. Eleven huts, eleven bundles, and each has a number on it. This month I got nine. I can read a nine.\n\nThey won\'t write. The last time I asked a trapper a question he thought about it till spring. Go up to the Lodge and see Two, she keeps the stove.\n\nThat\'s what they\'re called. It\'s the hut. Don\'t ask what their mothers called them, they\'ll think somebody\'s dead.',
     wait: 'Past Pikestead or round the lake, it\'s cold both ways. Look for one smoke.',
-    done: 'Boots off. Sit. That\'s stew, that\'s bread, and don\'t tell me you\'ve eaten.\n\nNine, was it? Five didn\'t come in, and Eight didn\'t. Decent men, the pair of them. I sent Ten out to look, and he came back, and he won\'t say. He\'s put his chair where he can see the door.\n\nWe\'ve still got ours. Nobody\'s come for it. I shouldn\'t think he\'d dare, I\'ve just done the step.',
+    done: 'Boots off. Sit. That\'s stew, that\'s bread, and don\'t tell me you\'ve eaten.\n\nNine, was it? Five didn\'t come in, and Eight didn\'t. Decent men, the pair of them. I sent Ten out to look, and he came back, and he won\'t say. He\'s put his chair where he can see the door.\n\nWe\'ve still got our door. Nobody\'s come for it. I shouldn\'t think he\'d dare, I\'ve just done the step.',
     goals: [see('Find Two at the Trappers\' Lodge')],
   },
   hut_law: {

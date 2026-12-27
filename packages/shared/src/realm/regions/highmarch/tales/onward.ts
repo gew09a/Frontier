@@ -13,7 +13,7 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
   },
   a_cushion: {
     level: 21, name: 'A Cushion for Verse 22', giver: 'hedda', ender: 'tobber', minLevel: 20, weight: 0.4,
-    text: 'Verse twenty-two. "And the fourth man fell." That\'s Tobber. He\'s dead, love, but we do sing it of a Saturday, and up he has to get.\n\nHe\'s only ever asked for the one thing. Take it down to the Cairns.',
+    text: 'Verse twenty-two. "And the fourth man fell." That\'s Tobber. He\'s dead, love, but we do sing it of a Saturday, and up he has to get.\n\nHe\'s only ever asked for a cushion. Take him this, at the Cairns.',
     calls: 'Don\'t hum!',
     wait: 'South, at the Cairns. And don\'t hum. It isn\'t fair on him.',
     done: 'Is that for me? Goose? Oh, that\'s, well. Would you put it just there? A bit left. That\'s where I land.\n\nI don\'t mind being dead. It\'s the getting up. You\'re not going to sing, are you?',

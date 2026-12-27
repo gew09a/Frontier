@@ -27,7 +27,7 @@ import type { Clearing, Place, RegionPlan } from './plan.ts';
  */
 
 /** One more whenever plan.ts, hubs.ts, camps.ts, ground.ts, back.ts or sense.ts put things elsewhere than before. */
-const PLAN_VERSION = 38;
+const PLAN_VERSION = 39;
 /** The same for grow.ts, grounds.ts, remains.ts and homestead.ts: it only counts where an author has said what the ground is made of. */
 const GROUNDS_VERSION = 24;
 /** And for town/: only where a town is laid out by its rules. */
@@ -86,10 +86,11 @@ export function unpackPlan(b: BakedPlan, book: RegionContent): RegionPlan {
  * stand and what lies about it hears from the server when it comes near. A fifth of the whole, and packed a twelfth.
  */
 export function forBrowser(b: BakedPlan): BakedPlan {
+  const { tread: _tread, ...rest } = b.rest;
   return {
     ...b,
     places: b.places.map((p) => (p.hub ? { ...p, hub: { ...p.hub, villagers: [], guards: [], gates: [], doors: p.hub.doors.map(([, d], i) => [String(i), { x: d.x, z: d.z, yaw: 0 }] as const) } } : p)),
-    rest: { ...b.rest, spawns: [], things: [], guards: [], villagers: [], chests: [], wakes: [], safe: [], entry: [], complaints: [], ...(b.rest.aloft ? { aloft: [] } : {}) },
+    rest: { ...rest, spawns: [], things: [], guards: [], villagers: [], chests: [], wakes: [], safe: [], entry: [], complaints: [], ...(b.rest.aloft ? { aloft: [] } : {}) },
   };
 }
 
@@ -112,7 +113,7 @@ let keysFor: unknown = null;
 const NEAR_M = 300;
 function guestsKey(region: RegionId): unknown[] {
   const s = surveyOf(region), near = (x: number, z: number): boolean => s !== undefined && x > s.minX - NEAR_M && x < s.maxX + NEAR_M && z > s.minZ - NEAR_M && z < s.maxZ + NEAR_M;
-  return [Object.values(SPOTS).map((l) => l!.flatMap((r) => (r[0] === 'heart' || !near(r[2], r[3]) ? [] : [r[2], r[3]]))), HOLDS.filter((h) => near(h.x, h.z)).map((h) => [h.x, h.z, h.r, h.yaw]), landInstalled() ? PINS[region] : 0, SHAPED.includes(region) ? /* what holds only in these: one more when it changes */ [10, SHUNNED[region] ?? 0] : false];
+  return [Object.values(SPOTS).map((l) => l!.flatMap((r) => (r[0] === 'heart' || !near(r[2], r[3]) ? [] : [r[2], r[3]]))), HOLDS.filter((h) => near(h.x, h.z)).map((h) => [h.x, h.z, h.r, h.yaw]), landInstalled() ? PINS[region] : 0, SHAPED.includes(region) ? /* what holds only in these: one more when it changes */ [11, SHUNNED[region] ?? 0] : false];
 }
 /** Numbers to a millionth: a cosine in a draft comes out one digit further back in the browser than on the server, and the plan was refused there and worked out anew, seconds long. */
 export function planKey(region: RegionId): string {
