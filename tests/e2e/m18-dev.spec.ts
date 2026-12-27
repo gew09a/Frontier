@@ -8,11 +8,12 @@ const PASSWORD: string = randomUUID();
 /** As it is online: nobody has dev commands, but whoever's account owns this character. */
 const OWNER = 'Rowan';
 let game: PersistentGame;
-test.beforeAll(async () => { game = await startPersistentGame({ DEV_COMMANDS: '0', DEV_CHARACTERS: OWNER, START_ZONE: 'briarvale' }); });
+test.beforeAll(async () => { game = await startPersistentGame({ DEV_COMMANDS: '0', START_ZONE: 'briarvale' }); });
 test.afterAll(async () => { await game?.close(); });
 
 declare global { interface Window { __wire?: { ws: WebSocket | null; heard: Set<string>; welcome: string } } }
 
+/** Registers and makes a character. Not in the world yet. */
 async function player(browser: Browser, user: string, cls: string, name: string): Promise<{ page: Page; errors: string[] }> {
   const context = await browser.newContext({ baseURL: BASE_URL, viewport: { width: 1366, height: 650 } }), page = await context.newPage(), errors = watchErrors(page);
   // The line itself: what the server really says, and a way to say to it what this client never would.
@@ -35,10 +36,12 @@ async function player(browser: Browser, user: string, cls: string, name: string)
   await page.getByLabel('Name').fill(name);
   await page.keyboard.press('Enter');
   await page.locator('.pick', { hasText: name }).waitFor();
+  return { page, errors };
+}
+async function enter(page: Page): Promise<void> {
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__GAME_DEBUG__?.ready && window.__GAME_DEBUG__.net.connected, null, { timeout: 120_000 });
   await settle(page);
-  return { page, errors };
 }
 const at = (page: Page) => read(page, (d) => ({ x: d.player!.x, z: d.player!.z }));
 const sees = (page: Page, name: string) => page.evaluate((n) => window.__GAME_DEBUG__!.entities.some((e) => e.kind === 'player' && e.name === n), name);
@@ -47,6 +50,10 @@ const panel = (page: Page) => page.locator('.win--dev');
 test('the one who runs the game sees everybody, goes to them and helps; nobody else hears of it', { tag: '@smoke' }, async ({ browser }) => {
   test.setTimeout(600_000);
   const one = await player(browser, 'dev.one', 'Warrior', OWNER), two = await player(browser, 'dev.two', 'Mage', 'Isolde'), his = one.page, hers = two.page;
+  // Once a name stands in the settings nobody can take it any more, not even he: first the character, then the name.
+  await game.stopServer();
+  await game.startServer({ DEV_CHARACTERS: OWNER });
+  await enter(his); await enter(hers);
   const gap = async (): Promise<number> => { const a = await at(his), b = await at(hers); return Math.hypot(a.x - b.x, a.z - b.z); };
   const row = panel(his).locator('.dman[data-name="Isolde"]'), press = (name: string) => row.getByRole('button', { name, exact: true }).click();
   const herId = await read(hers, (d) => d.player!.id), hisId = await read(his, (d) => d.player!.id);

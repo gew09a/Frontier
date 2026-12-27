@@ -30,8 +30,8 @@ export interface PersistentGame {
   database: string;
   /** What the game server has said so far (the last pieces of it). */
   said(): string;
-  /** Start the game server again after a stop. The database is the same one. */
-  startServer(): Promise<void>;
+  /** Start the game server again after a stop. The database is the same one. `also`: further settings from now on. */
+  startServer(also?: Record<string, string>): Promise<void>;
   /** SIGKILL: a crash, no goodbyes and no last save. */
   killServer(): Promise<void>;
   /** An orderly shutdown, as for an update: everything is saved first. */
@@ -68,7 +68,8 @@ export async function startPersistentGame(more: Record<string, string> = {}): Pr
   };
 
   let server: ChildProcess | null = null, told: string[] = [];
-  const startServer = async (): Promise<void> => {
+  const startServer = async (also: Record<string, string> = {}): Promise<void> => {
+    more = { ...more, ...also };
     const s = run(['--import', 'tsx', 'packages/server/src/main.ts'], root, { PORT: SERVER_PORT, DATABASE_URL: url.href, REQUIRE_PERSISTENCE: '1', START_ZONE: 'frontier', ...more });
     server = s.child; told = s.log;
     await answers(`http://127.0.0.1:${SERVER_PORT}/api/health`, s.child, s.log);
