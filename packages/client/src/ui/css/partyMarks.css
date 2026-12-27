@@ -1,7 +1,7 @@
 /* What my party points at (map/marks.ts). The place itself is the point 0, 0 of each mark, and is set by `transform`: whatever grows or turns does so inside. */
 .pmark { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 3; --c: #4aa8f2; }
 .pmark[data-class=warrior] { --c: #e8913c; } .pmark[data-class=ranger] { --c: #b9c23a; }
-.pmark__name { position: absolute; left: 0; top: 4px; translate: -50% 0; font: 700 12px/1.1 var(--sans); color: #fff6da; white-space: nowrap; -webkit-text-stroke: 3.500px var(--ink); paint-order: stroke fill; }
+.pmark__name { position: absolute; left: 0; top: 4px; translate: -50% 0; font: 700 max(12px, var(--least))/1.1 var(--sans); color: #fff6da; white-space: nowrap; -webkit-text-stroke: 3.500px var(--ink); paint-order: stroke fill; }
 /* A flag: its foot is the place. */
 .pmark--way::before { content: ""; position: absolute; left: -2.500px; top: -25px; width: 5px; height: 26px; background: #fff6da; border: 1.500px solid var(--ink); }
 .pmark--way::after { content: ""; position: absolute; left: 1px; top: -26px; width: 20px; height: 16px; background: conic-gradient(from 247deg at calc(100% - 4px) 50%, var(--c) 46deg, var(--ink) 0); clip-path: polygon(0 0, 100% 50%, 0 100%); }
@@ -13,7 +13,7 @@
 @keyframes pmark-out { from { scale: .2; opacity: 1; } 70% { opacity: .85; } to { scale: 1; opacity: 0; } }
 /* Whoever wants less flashing gets one ring that stands still. */
 .hud.is-calm .pmark--ping::before { animation: none; opacity: 1; } .hud.is-calm .pmark--ping::after { animation: none; }
-.pmark__note { position: absolute; right: 10px; top: 8px; z-index: 3; pointer-events: none; font: 700 12px/1.3 var(--sans); color: #fff6da; -webkit-text-stroke: 3.500px var(--ink); paint-order: stroke fill; }
+.pmark__note { position: absolute; right: 10px; top: 8px; z-index: 3; pointer-events: none; font: 700 max(12px, var(--least))/1.3 var(--sans); color: #fff6da; -webkit-text-stroke: 3.500px var(--ink); paint-order: stroke fill; }
 /* On the round map: smaller, and without words. */
 .mini .pmark__name { font-size: 0; -webkit-text-stroke: 0; }
 .mini .pmark--ping::before, .mini .pmark--ping::after { left: -11px; top: -11px; width: 22px; height: 22px; border-width: 2.500px; }
