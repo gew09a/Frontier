@@ -136,6 +136,10 @@ There are more, of two further depths. They stand in the keeper's notes and not 
 
 ## The first minute
 
+![First Sight, as clay](abbey-first-sight.jpg)
+
+*Clay on the real measures, painted on the first day, before anything was built. The finished place is held beside it.*
+
 The lodge is a small room with a slate, a stool and tallow. The stair goes down between wet walls, round four corners, 3.4 m wide: tight on purpose. At the second corner is the window. We are below the water now.
 
 Then the wall on the right ends, and one stands at **First Sight**, a nose of rock with a worn cross, where pilgrims took their hats off: 38 m over the harbour, straight down, 18 m under a river.
