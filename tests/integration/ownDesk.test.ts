@@ -26,7 +26,7 @@ async function table(zones = [SANDBOX]): Promise<Table> {
 const DESK: OwnerDevCommand[] = [
   ...(['oneBlow', 'unnoticed', 'unseen'] as const).map((what): OwnerDevCommand => ({ k: 'self', what, on: true })), { k: 'people', on: true },
   ...(['goto', 'bring', 'watch', 'heal', 'free', 'kick'] as const).map((d): OwnerDevCommand => ({ k: 'person', do: d, id: 0 })), { k: 'mute', id: 0, minutes: 5 }, { k: 'unwatch' }, { k: 'toPoint', zone: 'sandbox', x: 10, z: 10 },
-  { k: 'untale', id: 'tale:none' }, { k: 'spawn', id: 'brute', n: 2 }, { k: 'remove' }, { k: 'resetDungeon' }, { k: 'sky', hour: 0, weather: 'rain' }, { k: 'announce', text: 'forged' }, { k: 'health' }, { k: 'letters', days: 7 },
+  { k: 'untale', id: 'tale:none' }, { k: 'spawn', id: 'brute', n: 2 }, { k: 'remove' }, { k: 'resetDungeon' }, { k: 'sky', hour: 0, weather: 'rain' }, { k: 'announce', text: 'forged' }, { k: 'health' }, { k: 'letters', days: 7 }, { k: 'accounts', q: '', sort: 'last', filter: 'all', page: 0 },
 ];
 
 describe('the desk of the owner', () => {

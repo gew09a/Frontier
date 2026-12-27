@@ -10,7 +10,7 @@ import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, Plac
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, BarterCommand, WireBarter, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
   FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch, WireMateTale,
 } from '@frontier/shared';
-import type { DevHealth, DevLetter, DevPerson, OwnerServerMsg } from '@frontier/shared';
+import type { AccountQuestion, DevAccounts, DevHealth, DevLetter, DevPerson, OwnerServerMsg } from '@frontier/shared';
 import type { InviteView, PartyView, PingView } from './game/party/partyState.ts';
 
 /** See ClientState.desk. */
@@ -313,7 +313,7 @@ export type ClientEvent =
   | { e: 'local:friendWord'; ok: boolean; text: string }
   /** Said to me alone; `out`: said by me. */
   /** The desk of the one who runs the game: something on it was switched, or everybody who is playing has been told anew. */
-  | { e: 'local:desk' } | { e: 'local:deskPeople' } | { e: 'local:devHealth'; health: DevHealth } | { e: 'local:devLetters'; letters: readonly DevLetter[] }
+  | { e: 'local:desk' } | { e: 'local:deskPeople' } | { e: 'local:devHealth'; health: DevHealth } | { e: 'local:devLetters'; letters: readonly DevLetter[] } | { e: 'local:devAccounts'; to: AccountQuestion; list: DevAccounts | null }
   /** The hour or the weather over everybody has been set, or given back. */
   | { e: 'local:sky'; held: boolean }
   | { e: 'local:whisper'; name: string; text: string; out: boolean }
