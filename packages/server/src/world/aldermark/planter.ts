@@ -5,10 +5,13 @@ import type { Order, Planted } from './planterWorker.ts';
 
 /**
  * Planting the trees of a cell takes several milliseconds, and a hundred people walking need forty
- * cells a second. So a second thread does it, ahead of them. It starts with the first order, so a
- * server whose players stay at home pays nothing. If it dies or falls behind, the simulation plants
- * for itself: slower, and otherwise the same.
+ * cells a second. So a second thread does it, ahead of them. It has a land of its own, which is 150 MB, so
+ * it is hired when there is a crowd, and let go when there has been none for a while: for a dozen people
+ * the simulation plants for itself, a cell in a tick, and nobody feels it. The same when the thread dies or falls behind.
  */
+/** People on the continent at whom it comes, and below whom it may go again; and for how long it stays all the same. */
+export const CROWD = 16;
+const FEW = 10, STAYS_MS = 300_000;
 /** Longer than this nobody waits: about what a runner needs from the edge of what is ordered to the edge of what is needed. */
 const PATIENCE_MS = 6000;
 /** Orders on the way at once: enough to keep it busy, few enough that the nearest is soon next. */
@@ -22,8 +25,9 @@ const LOADERS: readonly string[][] = process.features.typescript ? [[], ['--impo
 
 interface Job { cx: number; cz: number; at: number }
 
-export function startPlanter(log: (line: string) => void): () => void {
-  let worker: Worker | null = null, broken = false, away = 0, loader = 0, answered = false;
+/** `people`: how many there are to plant for at the moment. */
+export function startPlanter(log: (line: string) => void, people: () => number = () => Infinity, stays = STAYS_MS): () => void {
+  let worker: Worker | null = null, broken = false, away = 0, loader = 0, answered = false, crowdedAt = 0;
   const jobs = new Map<number, Job>(), waiting: Job[] = [];
 
   const giveUp = (why: string): void => {
@@ -37,9 +41,11 @@ export function startPlanter(log: (line: string) => void): () => void {
   const start = (): Worker => {
     const w = new Worker(new URL('./planterWorker.ts', import.meta.url), { execArgv: LOADERS[loader]! });
     w.on('message', (planted: Planted) => {
+      for (const [cx, cz, ground] of planted) { offerCell(cx, cz, ground); jobs.delete(keyOf(cx, cz)); }
+      // Its last answer, from one that has been let go.
+      if (worker !== w) return;
       answered = true;
       away--;
-      for (const [cx, cz, ground] of planted) { offerCell(cx, cz, ground); jobs.delete(keyOf(cx, cz)); }
       send();
     });
     w.on('error', (err) => {
@@ -66,9 +72,19 @@ export function startPlanter(log: (line: string) => void): () => void {
     }
   };
 
+  /** Nobody orders anything any more when everybody has gone, so somebody has to look. */
+  const watch = setInterval(() => {
+    if (!worker || people() >= FEW || performance.now() - crowdedAt < stays) return;
+    const w = worker;
+    worker = null; away = 0; jobs.clear(); waiting.length = 0;
+    void w.terminate();
+  }, Math.min(stays, 30_000)).unref();
+
   hirePlanter((cx, cz) => {
     if (broken) return false;
-    const key = keyOf(cx, cz), now = performance.now(), known = jobs.get(key);
+    const now = performance.now(), n = people();
+    if (n >= CROWD || (worker && n >= FEW)) crowdedAt = now; else if (!worker) return false;
+    const key = keyOf(cx, cz), known = jobs.get(key);
     if (known) return now - known.at < PATIENCE_MS;
     const j: Job = { cx, cz, at: now };
     jobs.set(key, j);
@@ -77,6 +93,6 @@ export function startPlanter(log: (line: string) => void): () => void {
     send();
     return true;
   });
-  return () => { broken = true; hirePlanter(null); const w = worker; worker = null; void w?.terminate(); };
+  return () => { broken = true; clearInterval(watch); hirePlanter(null); const w = worker; worker = null; void w?.terminate(); };
 }
 const keyOf = (cx: number, cz: number): number => (cx + 4096) * 8192 + (cz + 4096);

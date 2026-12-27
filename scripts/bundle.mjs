@@ -2,7 +2,7 @@
  * Puts the server into plain JavaScript files that need no loader and no node_modules: one for the server,
  * one for its second thread. Used by `npm run build` (scripts/build-server.mjs) and `npm run pack:friend`.
  */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, relative } from 'node:path';
 import { root } from './run-lib.mjs';
@@ -39,6 +39,8 @@ export async function bundleServer({ out, app, more = {} }) {
     define: { __BUILT_AT__: String(Date.now()) },
     banner: { js: `import { createRequire as __createRequire } from 'node:module'; const require = __createRequire(import.meta.url), __HERE__ = import.meta.url, __APP__ = new URL(${JSON.stringify(app)}, __HERE__);` },
   });
+  // One letter that is none of the plain ones, and Node keeps the whole program at two bytes a letter: seven megabytes for lines drawn in comments.
+  for (const f of readdirSync(out).filter((n) => n.endsWith('.mjs'))) writeFileSync(join(out, f), readFileSync(join(out, f), 'utf8').replace(/[^\x00-\x7f]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`));
   if (!readFileSync(join(out, 'server.mjs'), 'utf8').includes('planter.mjs')) throw new Error('The server no longer starts its second thread the way scripts/bundle.mjs expects (packages/server/src/world/aldermark/planter.ts).');
   return built.metafile;
 }

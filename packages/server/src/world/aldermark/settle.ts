@@ -13,10 +13,18 @@ const STONE_SAFE = 11;
 /** What lives where nobody has written anything better. */
 const wild: LifeSource = { id: 'wild', cell: (cx, cz) => ({ spawns: wildSpawns(cx, cz).map((s, i) => ({ ...s, key: String(i) })) }) };
 
+/**
+ * Trees and walls of so many cells are remembered, nine kilobytes each: whatever a party walks to and fro in, and more with every
+ * traveller. What is forgotten is planted again when somebody comes, a cell in a tick (shared/continent/collision.ts, `warm`).
+ */
+const CELLS = { least: 1200, each: 120, most: 8000 };
+export const cellsFor = (people: number): number => Math.min(CELLS.most, CELLS.least + CELLS.each * people);
+
 export function settleAldermark(zone: Zone): void {
-  keepCells(8000);
+  keepCells(cellsFor(0));
   zone.sleeps = true;
   zone.life = createRegionLife(wild);
+  zone.life.room = (people) => keepCells(cellsFor(people));
   zone.safe = waystoneSites().map((s): SafeCircle => {
     const town = s.kind === 'capital' || s.kind === 'town' || s.kind === 'village' || s.kind === 'harbour', at = town ? s : waystoneAt(s);
     return { node: null, x: at.x, z: at.z, r: town ? Math.max(STONE_SAFE, s.r) : STONE_SAFE, town };

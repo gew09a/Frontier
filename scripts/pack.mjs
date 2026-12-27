@@ -75,7 +75,7 @@ const metafile = await bundleServer({ out: APP, app: './', more: { launch: 'scri
 
 put(join(root, 'packages', 'server', 'migrations'), join(APP, 'packages', 'server', 'migrations'));
 put(join(root, 'packages', 'shared', 'assets'), join(APP, 'packages', 'shared', 'assets'));
-put(join(root, 'packages', 'client', 'dist'), join(APP, 'packages', 'client', 'dist'), (p) => basename(p) !== 'admin.html');
+put(join(root, 'packages', 'client', 'dist'), join(APP, 'packages', 'client', 'dist'), (p) => !/^admin\.html|\.(br|gz)$/.test(basename(p)));
 
 // ── Node, PostgreSQL ────────────────────────────────────────────────────────────────
 put(join(PROGRAMS, 'node_modules', system.node, 'bin', system.exe), join(APP, 'runtime', system.exe));

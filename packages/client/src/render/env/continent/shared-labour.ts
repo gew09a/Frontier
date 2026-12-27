@@ -13,7 +13,7 @@ const coming = new Set<string>(), AT_ONCE = 6;
 export function landLabour(): Labour {
   if (one) return one;
   const l = one = createLabour(createWorkshop(theLand(), (cx, cz) => cellGround(cx, cz).scatter), typeof Worker === 'undefined' ? null : () => {
-    const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'land' });
+    const w = new Worker(new URL('./helpers.worker.ts', import.meta.url), { type: 'module', name: 'land' });
     // It cannot see how this page wants its land painted.
     w.postMessage({ bold: PAINTED } satisfies Colours);
     return w;
