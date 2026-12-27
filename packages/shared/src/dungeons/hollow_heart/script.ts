@@ -15,8 +15,8 @@ export const PACKS: readonly PackDef[] = [
   { id: 'spill', room: 'pump_stair', x: 44, z: 18.4, yaw: S, members: [{ enemy: 'heart_resin', dx: -0.9, dz: 0 }, { enemy: 'heart_resin', dx: 1, dz: -1.6 }, { enemy: 'heart_resin', dx: -0.6, dz: -3, from: 3 }, { enemy: 'heart_tapper', dx: 1, dz: 1.2, from: 5 }] },
   // The rings: those who were here first, and those to whom it belongs.
   { id: 'ring_1', room: 'rings', x: 8.4, z: -24.6, yaw: E, members: [{ enemy: 'heart_beetle', dx: 0, dz: -1.4 }, { enemy: 'heart_beetle', dx: -0.6, dz: 1.6 }, { enemy: 'heart_resin', dx: -2.6, dz: 0, from: 3 }, { enemy: 'heart_beetle', dx: 1.6, dz: 0.2, from: 5 }] },
-  { id: 'window', room: 'gallery', x: 8.6, z: -37, yaw: S, members: [{ enemy: 'heart_landlord', dx: -1.6, dz: 0 }, { enemy: 'heart_landlord', dx: 1.8, dz: -0.6 }, { enemy: 'heart_resin', dx: 0.2, dz: 1.6, from: 2 }, { enemy: 'heart_landlord', dx: 0, dz: -2, from: 4 }] },
-  { id: 'ring_2', room: 'rings', x: -9.8, z: -25, yaw: E, members: [{ enemy: 'heart_landlord', dx: -1, dz: -1.6 }, { enemy: 'heart_beetle', dx: 0.6, dz: 0.6 }, { enemy: 'heart_landlord', dx: -1.2, dz: 1.8, from: 2 }, { enemy: 'heart_beetle', dx: 0.4, dz: -2.8, from: 3 }, { enemy: 'heart_landlord', dx: -2.8, dz: 0, from: 5 }] },
+  { id: 'window', room: 'gallery', x: 8.6, z: -37, yaw: S, members: [{ enemy: 'heart_landlord', dx: -1.6, dz: 0 }, { enemy: 'heart_landlord', dx: 1.8, dz: -0.6 }, { enemy: 'heart_resin', dx: 0.2, dz: 1.6 }, { enemy: 'heart_landlord', dx: 0, dz: -2, from: 3 }] },
+  { id: 'ring_2', room: 'rings', x: -9.8, z: -25, yaw: E, members: [{ enemy: 'heart_landlord', dx: -1, dz: -1.6 }, { enemy: 'heart_beetle', dx: 0.6, dz: 0.6 }, { enemy: 'heart_landlord', dx: -1.2, dz: 1.8 }, { enemy: 'heart_beetle', dx: 0.4, dz: -2.8, from: 3 }, { enemy: 'heart_landlord', dx: -2.8, dz: 0, from: 5 }] },
   { id: 'ring_3', room: 'rings', x: -29.6, z: -11.2, yaw: E, members: [{ enemy: 'heart_beetle', dx: 0, dz: -1.2 }, { enemy: 'heart_beetle', dx: 0, dz: 1.2 }, { enemy: 'heart_landlord', dx: -2, dz: 0 }, { enemy: 'heart_landlord', dx: -2, dz: 1.8, from: 3 }] },
   // Past the clock room there are no lamps. These came out from under the door before it was shut.
   { id: 'under_door', room: 'sill_stair', x: -43.6, z: 22, yaw: N, members: [{ enemy: 'heart_shade', dx: -1, dz: 0 }, { enemy: 'heart_shade', dx: 1.2, dz: 0.8 }, { enemy: 'heart_shade', dx: 0, dz: 2, from: 3 }, { enemy: 'heart_shade', dx: 3, dz: 0, from: 5 }] },
@@ -65,7 +65,7 @@ const lease = (m: string): Act[] => [{ t: 'warn', abil: 'e_lease_is_up', at: [`a
 
 export const BOSSES: readonly BossDef[] = [
   {
-    id: 'ames', enemy: 'ames', room: 'mains', x: 47, z: 36, yaw: W, seals: ['mains_gate'], pace: [1, 0.55, 0.65], enrageMs: [480_000, 380_000, 340_000], loot: 'ames',
+    id: 'ames', enemy: 'ames', room: 'mains', x: 47, z: 36, yaw: W, seals: ['mains_gate'], pace: [1, 0.44, 0.5], enrageMs: [480_000, 380_000, 340_000], loot: 'ames',
     phases: [
       { below: 1, every: [{ ms: [21_000, 18_000, 16_000], first: 8000, do: [{ t: 'say', text: 'Open the main! Kindly stand clear!' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: spouts(['n', 0.03]) }], [{ t: 'hazard', runs: spouts(['e', -0.03]) }], [{ t: 'hazard', runs: spouts(['s', 0.03]) }], [{ t: 'hazard', runs: spouts(['w', -0.03]) }]] }] }] },
       { below: 0.66, enter: [{ t: 'say', text: 'All hands! This is not a drill! Well. This is a drill. All hands!' }, { t: 'summon', enemy: 'heart_cooper', count: [1, 1, 1, 2, 2], at: ['bench_s', 'bench_n'] }], every: [{ ms: [23_000, 19_000, 17_000], first: 11_000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: spouts(['n', 0.03], ['s', 0.03]) }], [{ t: 'hazard', runs: spouts(['e', 0.03], ['w', 0.03]) }]] }] }] },
@@ -73,7 +73,7 @@ export const BOSSES: readonly BossDef[] = [
     ],
   },
   {
-    id: 'vat', enemy: 'vat', room: 'cistern', x: VAT.x, z: VAT.z, yaw: S, seals: ['cistern_gate'], pace: [1, 0.6, 0.6], enrageMs: [480_000, 380_000, 340_000], loot: 'vat',
+    id: 'vat', enemy: 'vat', room: 'cistern', x: VAT.x, z: VAT.z, yaw: S, seals: ['cistern_gate'], pace: [1, 0.6, 0.65], enrageMs: [480_000, 380_000, 340_000], loot: 'vat',
     carries: { aura: 'swallowed', abil: 'e_keep', to: ['drain_e', 'drain_n', 'drain_s'], free: [0.06, 0.05, 0.03] },
     phases: [
       { below: 1, every: [{ ms: [30_000, 27_000, 25_000], first: 9000, do: [{ t: 'turn', floor: 'staging', speed: 1, seconds: 2 }, { t: 'wait', ms: 13_000 }, { t: 'turn', floor: 'staging', speed: 0, seconds: 2 }] }] },
@@ -82,7 +82,7 @@ export const BOSSES: readonly BossDef[] = [
     ],
   },
   {
-    id: 'deathwatch', enemy: 'great_deathwatch', room: 'clock', x: -47, z: -5, yaw: E, seals: ['clock_gate'], pace: [1, 1, 1.3], enrageMs: [500_000, 400_000, 360_000], loot: 'deathwatch',
+    id: 'deathwatch', enemy: 'great_deathwatch', room: 'clock', x: -47, z: -5, yaw: E, seals: ['clock_gate'], pace: [1, 0.8, 1.25], enrageMs: [500_000, 400_000, 360_000], loot: 'deathwatch',
     phases: [
       { below: 1, every: [{ ms: [20_000, 21_000, 23_000], first: 9000, do: [{ t: 'hazard', runs: [stroke()] }] }] },
       { below: 0.7, enter: [{ t: 'say', text: 'Tick.' }], every: [{ ms: [36_000, 32_000, 29_000], first: 5000, do: [{ t: 'say', text: 'One. Two. Three. Four.' }, TWELVE] }, { ms: [36_000, 32_000, 29_000], first: 22_000, do: [{ t: 'hazard', runs: [stroke()] }] }] },
@@ -99,7 +99,7 @@ export const BOSSES: readonly BossDef[] = [
     ],
   },
   {
-    id: 'subtenant', enemy: 'subtenant', room: 'heart', arena: ['heart', 'threshold'], x: PITH.x + 3, z: PITH.z, yaw: W, last: true, seals: ['heart_door'], pace: [1, 0.55, 0.6], enrageMs: [600_000, 460_000, 420_000], loot: 'subtenant',
+    id: 'subtenant', enemy: 'subtenant', room: 'heart', arena: ['heart', 'threshold'], x: PITH.x + 3, z: PITH.z, yaw: W, last: true, seals: ['heart_door'], pace: [1, 0.45, 0.48], enrageMs: [600_000, 460_000, 420_000], loot: 'subtenant',
     phases: [
       { below: 1, every: [{ ms: [21_000, 18_000, 16_000], first: 10_000, do: [{ t: 'say', text: 'THIS SIDE IS MINE.' }, { t: 'oneOf', acts: [side('w'), side('e'), side('n'), side('s')] }] }] },
       { below: 0.66, enter: [{ t: 'say', text: 'THERE IS STILL SOME LEFT IN THE WALLS.' }, { t: 'summon', enemy: 'lit_amber', count: [2, 2, 3, 4, 4], at: ['amber_n', 'amber_s', 'amber_e', 'amber_w'], idle: true }, { t: 'aura', aura: 'borrowed_light', on: 'boss' }], every: [{ ms: [24_000, 20_000, 18_000], first: 9000, do: [{ t: 'oneOf', acts: [[...side('w'), { t: 'wait', ms: 3600 }, ...side('e')], [...side('e'), { t: 'wait', ms: 3600 }, ...side('w')], [...side('n'), { t: 'wait', ms: 3600 }, ...side('s')], [...side('s'), { t: 'wait', ms: 3600 }, ...side('n')]] }] }] },

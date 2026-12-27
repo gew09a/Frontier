@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BOOKS, REGIONS, TALES, applyXp, closedDungeon, isNext, isPast, type TaleDef } from '../src/index.ts';
 
-/** Somebody comes into a country at whatever level he happens to have: out of Briarvale at ten or eleven, or because friends are there. */
-const errand = (t: TaleDef): boolean => t.goals.every((g) => g.t === 'talk'), none = (): boolean => false;
+/** Somebody comes into a country at whatever level he happens to have: out of Briarvale at ten or eleven, or because friends are there. The first page of a thread costs nobody a blow either. */
+const errand = (t: TaleDef): boolean => t.goals.every((g) => g.t === 'talk' || (t.page === 1 && g.t === 'use')), none = (): boolean => false;
 /** What has a golden mark. `has`: done, or under way. */
 const open = (all: readonly TaleDef[], done: (id: string) => boolean, level: number, has = done): TaleDef[] => all.filter((t) => !has(t.id) && t.minLevel <= level && !closedDungeon(t) && !isPast(t, level, has) && isNext(t, done, level, has));
 /** Everything that is told after it, however far on. Not over a page: that leads from one story to the next (thread.test.ts). */
