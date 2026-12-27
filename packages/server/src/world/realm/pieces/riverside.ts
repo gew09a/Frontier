@@ -22,6 +22,15 @@ const SHIFT: Piece = passes({
   end: { good: 'He has walked the whole way round her on tiptoe. He thinks she is a very good sheep.', bad: 'Down there they will ask him, and he will say that it was too bright to tell.' }, share: 0.3, coins: 9,
 }, () => { const a = person('frye'), b = place('white_ewe'); return { x: a.x + (b.x - a.x) * 0.42, z: a.z + (b.z - a.z) * 0.42 }; });
 
+/** Everybody up there counts, and this one drops off over it. */
+const SEVEN: Piece = passes({
+  id: 'seven', title: 'As Far as Seven', body: 'folk_farmer', name: 'A Shepherd, Yawning', comes: 'A man with a crook is coming towards you, and his eyes are nearly shut',
+  opens: [['Don\'t mind me. I\'m counting.', 2400], ['Yan. Tan. Tethera. Methera. Pip.', 3000], ['I never get past seven. I go right off.', 2800]],
+  goes: 'Sethera! No! I\'m awake! I was only resting them!', left: 'Behind you somebody has gone to sleep on his feet, leaning on a crook.',
+  stands: 'He has taken hold of your sleeve', stays: [['I\'ll hold on to you. If I start to lean, step aside.', 3200], ['Hovera. Dovera. DEK.', 3000], ['Ten! I\'ve had TEN of them, all this time!', 2800]],
+  end: { good: 'He has gone to tell the other three.', bad: 'It is seven, as far as anybody up there knows.' }, share: 0.3, coins: 10, goods: { bread: 1 },
+}, () => { const a = person('frye'), b = person('perkin'); return { x: a.x + (b.x - a.x) * 0.47, z: a.z + (b.z - a.z) * 0.47 }; });
+
 /** Three mills, and not one turning. He has bread to answer for all the same. */
 const FLOUR: Piece = passes({
   id: 'flour', title: 'It Is Sand', body: 'folk_farmer', name: 'A Miller, at Night', comes: 'Somebody with a sack on his shoulder has seen you, and would rather he had not',
@@ -31,6 +40,15 @@ const FLOUR: Piece = passes({
   stands: 'He has put the sack down. It is quite a small sack', stays: [['Three wheels, and I buy it in. I rub a bit of my own dust on the bag.', 3800], ['My wife says that it\'s better than mine ever was. I\'ve not told her.', 3600], ['If you do get them turning, would you do it quietly? I should like to be found at it.', 3800]],
   end: { good: 'He has gone home the back way, whistling like somebody who has ground it himself.', bad: 'He has said it to the next one as well, before they had asked.' }, share: 0.3, coins: 16, goods: { bread: 2 },
 }, () => across(squareOf('hollowdown', 'wethercross'), place('millrace'), 300));
+
+/** What comes down does not come down in twos. */
+const PAIRS: Piece = passes({
+  id: 'pairs', title: 'Forty-Three', body: 'folk_child', name: 'A Girl With a Shoe', comes: 'A girl is running along the bank towards you. She is holding up one shoe',
+  opens: [['What size are you?', 2200], ['They come down one at a time. I put them in twos.', 3200], ['I\'ve got forty-three. So that\'s somebody.', 3000]],
+  goes: 'It\'s all right! You\'d have noticed, if it was yours!', left: 'She is holding the shoe up against the light, to see who has been in it.',
+  stands: 'She is measuring your foot with a reed', stays: [['No. You\'ve got both of yours.', 2600], ['He was about so tall. He walked on the outsides. And he\'d had it mended twice, by somebody who liked him.', 5000], ['I\'ll put him with the brown one. It\'s nearly the same.', 3000]],
+  end: { good: 'On a wall by the river there are twenty-two pairs of shoes, and one of them is nearly a pair.', bad: 'Forty-three. She is beginning again, with the big ones.' }, share: 0.35, coins: 2, goods: { potion: 1 },
+}, () => { const a = squareOf('hollowdown', 'staithe'), b = place('osiers'); return { x: a.x + (b.x - a.x) * 0.85, z: a.z + (b.z - a.z) * 0.85 }; });
 
 /** Eleven barges by one row of lamps. Somebody has to have held them. */
 const THIRD: Piece = passes({
@@ -59,4 +77,4 @@ const VERSE: Piece = passes({
   end: { good: 'He has gone down the steps. For the length of one breath the singing is louder.', bad: 'Below you they have begun. Somebody has left a gap.' }, share: 0.4, coins: 1, goods: { potion: 1 },
 }, () => { const a = person('martin'), b = place('abbey_water'); return { x: a.x + (b.x - a.x) * 0.5, z: a.z + (b.z - a.z) * 0.5 }; });
 
-export const RIVERSIDE: readonly Piece[] = [SHIFT, FLOUR, THIRD, TICKET, VERSE];
+export const RIVERSIDE: readonly Piece[] = [SHIFT, SEVEN, FLOUR, PAIRS, THIRD, TICKET, VERSE];

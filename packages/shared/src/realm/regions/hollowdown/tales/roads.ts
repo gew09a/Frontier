@@ -22,7 +22,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('tally_stick', 6, 'Tally posts read', 'sheepwalks')], pay: { gear: ['chest', 'legs'] },
   },
   tollgate: {
-    level: 11, name: 'A Penny for the Hedge', giver: 'penn', after: ['arrivals'],
+    level: 11, name: 'A Penny for the Hedge', giver: 'penn', after: ['arrivals'], weight: 1.3,
     text: 'There\'s one lawful toll in this county, and now there\'s a bar across every lane and a lad with a cudgel who\'ll say it\'s tradition.\n\nPull down four. The lads will object.',
     calls: 'I\'ve no cells to put them in! I\'ll be honest, there\'s a goose in there!',
     wait: 'West, down in the Long Hedges. Walk along any lane with money in your pocket, they\'ll find you.',
@@ -48,7 +48,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [escort('perkin', 'wethercross', [['tollman', 'toll_archer'], ['tollman', 'tollman']], 11, 'Perkin brought to Wethercross', 'That\'s the sheep! The stone one. I can see the sheep from here. All right. I can do the rest.')], pay: { gear: ['feet', 'back'] },
   },
   tokens: {
-    level: 11, name: 'Counterfeit Tolls', giver: 'penn', after: ['arrivals'],
+    level: 11, name: 'Counterfeit Tolls', giver: 'penn', after: ['arrivals'], weight: 1.2,
     text: 'One of them dropped this. A toll token, proper lead, old seal. That\'s not robbery, that\'s book-keeping.\n\nGet me four more off them. I want to see whose hand it is.',
     calls: 'In their pockets! With the dice!',
     wait: 'In their pockets, with the dice.',
@@ -64,12 +64,13 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('mag_harrow', 1, 'Mag Harrow stopped', 'long_hedges')], pay: { gear: ['weapon', 'offhand'], rarity: 'rare' },
   },
   downriver: {
-    page: 5, level: 13, name: 'Pip: Nether Staithe', giver: 'maud', ender: 'joan', after: ['wrong_way', 'salt'], weight: 0.4,
-    text: 'Four notches, and I can cover the lot with my thumb. Now turn it over.\n\nThat side is for what has come. Nether Staithe writes down what floats by, and Joan Keel\'s crossed out "barrels" and put nothing instead. Ask her for the word.',
-    calls: 'Down the road, to the river! Everything goes down to the river!',
-    wait: 'The road goes down to the river. So does everything.',
+    page: 5, level: 13, name: 'Pip: Nether Staithe', giver: 'maud', ender: 'joan', after: ['wrong_way', 'salt'], weight: 1.2,
+    text: 'Four notches, and I can cover the lot with my thumb. Now turn it over.\n\nThat side is for what has come. The mills have stopped, on your way down. Clear five of the grates, and then ask Joan Keel what it is.',
+    calls: 'When you see what it is, lay it face up! It\'s been face down long enough!',
+    wait: 'Down to the river, and listen. It\'s the sound of a mill not working. Then on to the ferry.',
     done: 'She wants the word.\n\nPeople. You may tell her people. Two last night, and one of them had been under since before I was born. That\'s pip. Cut it on the wet side, where I shan\'t have to look at it.',
-    goals: [see('Ask Joan Keel for the word')],
+    cheers: 'There goes the first wheel! I\'d forgotten how loud it is!',
+    goals: [[use('mill_grate', 5, 'Grates cleared', 'millrace')], [see('Ask Joan Keel for the word')]], pay: { gear: ['hands', 'feet'] },
   },
   wrong_way: {
     page: 4, level: 12, name: 'Methera: Gallows Rise', giver: 'crouch', ender: 'tully', after: ['arrivals', 'tollgate'],

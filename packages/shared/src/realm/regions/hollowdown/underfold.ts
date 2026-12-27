@@ -35,7 +35,7 @@ export const UNDER: Readonly<Record<string, TaleDraft>> = {
     goals: [use('lisle_leaf', 4, 'Leaves picked up', 'white_ewe')], pay: { gear: ['hands', 'feet'] },
   },
   whose_turn: {
-    level: 11, name: 'Whose Turn It Is', giver: 'lisle', after: ['notes_stop'], minLevel: 10, hard: true, weight: 1.6,
+    level: 11, name: 'Whose Turn It Is', giver: 'lisle', after: ['notes_stop'], minLevel: 10, hard: true, weight: 1.2,
     text: 'It goes round: one holds the scythe, the rest hold the light. Goodman Edge has held it since my grandfather\'s time.\n\nHe has begun to cut further in than the edge. She\'s thinner than she was. You will have seen it from the nose.',
     calls: 'He takes the whole width with him when he swings! Stand close, or stand in Wethercross!',
     wait: 'He doesn\'t sleep. I\'ve sat here two years. I would have noticed.',
