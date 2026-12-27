@@ -1,11 +1,11 @@
-import { WALL_M, type DungeonDef, type DungeonGround, type FloorPiece, type Pt } from '@frontier/shared';
+import { type DungeonDef, type DungeonGround, type FloorPiece, type Pt } from '@frontier/shared';
 import type { Surface } from '../../../materials/surfaces.ts';
 import { boxOf, cut, overlap, type Shape } from '../flat.ts';
 import { ownParts } from '../floors.ts';
 import { mixLay, type Lay } from '../mesh.ts';
 import { dice } from './dice.ts';
 import type { V3 } from './field.ts';
-import { ashlar, course, trimmed, type Stone } from './gothic.ts';
+import { ashlar, trimmed, type Stone } from './gothic.ts';
 import type { Mason } from './mason.ts';
 
 /** Floors, sides and walls as the shared data has them: what somebody has built with a straight edge. */
@@ -75,16 +75,15 @@ export function layLedges(m: Mason, t: Tier, s: Stone): void {
     if (flip) m.quad(a, b, B, A, lay, { k: [0.7, 0.7, 1, 1] }); else m.quad(b, a, A, B, lay, { k: [0.7, 0.7, 1, 1] });
   }
 }
-/** What stands along the outline. */
-export function layWalls(m: Mason, t: Tier, s: Stone, topOf: (room: string) => number, keep: (x: number, z: number) => boolean = () => true): void {
+/** What stands along the outline and one looks over. Walls are in rooms.ts. */
+export function layWalls(m: Mason, t: Tier, s: Stone): void {
   for (const w of t.walls) {
-    if (w.kind === 'rock' || w.kind === 'open') continue;
-    const len = Math.hypot(w.bx - w.ax, w.bz - w.az); if (len < 0.05 || !keep((w.ax + w.bx) / 2, (w.az + w.bz) / 2)) continue;
-    const dx = (w.bx - w.ax) / len, dz = (w.bz - w.az) / len, right = dx * w.nz - dz * w.nx > 0, thick = w.kind === 'wall' ? WALL_M : w.kind === 'parapet' ? 0.42 : 0.6, tall = w.kind === 'wall' ? 0 : w.kind === 'parapet' ? 1.1 : 0.5, y0 = Math.min(w.ya, w.yb), top = topOf(w.room);
+    if (w.kind !== 'parapet' && w.kind !== 'kerb') continue;
+    const len = Math.hypot(w.bx - w.ax, w.bz - w.az); if (len < 0.05) continue;
+    const dx = (w.bx - w.ax) / len, dz = (w.bz - w.az) / len, right = dx * w.nz - dz * w.nx > 0, thick = w.kind === 'parapet' ? 0.42 : 0.6, tall = w.kind === 'parapet' ? 1.1 : 0.5;
     // In a frame of its own: x along it, z into the room.
     const ox = right ? w.ax : w.bx, oz = right ? w.az : w.bz, yaw = Math.atan2(w.nx, w.nz), ya = right ? w.ya : w.yb, yb = right ? w.yb : w.ya;
     m.at(ox, 0, oz, yaw, () => {
-      if (w.kind === 'wall') { m.quad([0, ya - 0.3, 0], [len, yb - 0.3, 0], [len, top, 0], [0, top, 0], ashlar(s, ox, oz), { plain: true, k: [0.75, 0.75, 1, 1] }); m.quad([len, y0 - 5, -thick], [0, y0 - 5, -thick], [0, top, -thick], [len, top, -thick], ashlar(s, ox, oz + 1), { plain: true }); m.quad([0, top, 0], [len, top, 0], [len, top, -thick], [0, top, -thick], trimmed(s, 0.5)); if (len > 1.2) { m.at(0, 0, 0, 0, () => course(m, 0, len, Math.max(ya, yb) + 1.05, s, 0.22, 0.12)); } return; }
       const n = Math.max(1, Math.round(len / 1.25)); for (let i = 0; i < n; i++) { const a = (i / n) * len, b = ((i + 1) / n) * len, y = ya + (yb - ya) * ((i + 0.5) / n), q = dice(Math.round((ox + a) * 3), Math.round(oz * 3), 2), h = tall - (q > 0.9 ? tall * 0.35 : 0); m.box(a + 0.01, y - 0.6, -thick, b - 0.01, y + h - 0.16, 0, ashlar(s, a + ox, i), 'b'); m.box(a, y + h - 0.16, -thick - 0.06, b, y + h, 0.06, trimmed(s, q), 'b'); }
     });
   }

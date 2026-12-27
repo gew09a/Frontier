@@ -1,5 +1,6 @@
 import { OUTSIDE_AT } from '../pieces/abbeyOutside.ts';
 import { TERRACES_AT } from '../pieces/abbeyTerraces.ts';
+import { CHURCH } from './abbeyChurch.ts';
 import { ROCK_PAINTS } from '../world/paint.ts';
 import { ROCKS } from '../world/rock.ts';
 import type { Look, Outline, Rgb } from './types.ts';
@@ -34,13 +35,17 @@ export const ABBEY_LOOK: Look = {
   },
   falls: [{ x: 22, z: -88, top: 56, foot: -9, r: 3.1, pale: '#dcefe9', dark: '#6f9694', glow: '#2f8f8a', reach: 40, pool: { id: 'bell', full: 7.9, choked: -8.78 } }],
   key: { dir: [0.34, -1, -0.42], hue: [1.15, 1.32, 1.20], mid: [-6, 0, 2], half: 158 },
+  works: CHURCH,
+  bare: ['washing', 'dorter', 'refectory', 'kitchen', 'library', 'gatehouse', 'nave', 'crossing', 'choir', 'door', 'gallery', 'screen'],
   lamps: [
     // What the Fall does to everything round it, and what the river lets down along its current.
     { x: 22, z: -88, at: 5, hue: TEAL, k: 3.2, reach: 46 }, { x: 22, z: -88, at: 26, hue: RIVER, k: 2.2, reach: 70 }, { x: 40, z: 60, at: 48, hue: RIVER, k: 1.4, reach: 70 }, { x: 8, z: 0, at: 46, hue: RIVER, k: 1.5, reach: 80 },
     ...([[-22, 40], [-2, 45], [5, 28], [-46, 41], [-66, 44], [30, 38], [-30, 55], [10, 60], [-55, 60], [-14, 17], [-42, 21], [22, 12], [36, 60], [-80, 50]] as const).map(([x, z]) => ({ x, z, up: 2.6, hue: AMBER, k: 1.7, reach: 15, flame: 0.9 })),
     ...([[80, 8], [73, -17], [56, -21], [38, -30], [66, -16]] as const).map(([x, z]) => ({ x, z, up: 2.4, hue: AMBER, k: 1.9, reach: 15, flame: 1.1 })),
-    ...([[-40, -80], [-40, -96], [-22, -80], [-22, -96], [-8, -80], [-8, -96], [50, -92], [60, -98]] as const).map(([x, z]) => ({ x, z, up: 2.2, hue: CANDLE, k: 1.6, reach: 14, flame: 0.7 })),
-    ...([[-40, -140], [-46, -158], [-44, -176], [-32, -192], [-12, -203], [10, -200], [28, -204]] as const).map(([x, z]) => ({ x, z, up: 1.6, hue: CANDLE, k: 1.4, reach: 12, flame: 0.7 })),
+    ...([[-34.8, -94.6], [-34.8, -80.4], [-20.2, -94.6], [-20.2, -80.4], [-5.6, -94.6], [-5.6, -80.4], [50, -92], [60, -98]] as const).map(([x, z]) => ({ x, z, up: 2.2, hue: CANDLE, k: 1.6, reach: 14, flame: 0.7 })),
+    // Three candles in each stone of the Quiet Rows, none where the beds are empty; and what comes down on Orla through the rock.
+    ...([[-35, -134], [-33.0, -144.5], [-36.0, -162.6], [-38.5, -174.3], [-33.8, -190.5], [-18.7, -198.1], [-2.2, -200.3], [11.2, -199.1], [25.6, -197.0], [38, -204]] as const).map(([x, z]) => ({ x, z, up: 1.9, hue: CANDLE, k: 1.7, reach: 15, flame: 0.8 })),
+    { x: 46, z: -176, at: 9, hue: RIVER, k: 3, reach: 40 }, { x: 44, z: -180, at: -4, hue: TEAL, k: 1.1, reach: 26 },
   ],
-  great: [...OUTSIDE_AT, ...TERRACES_AT],
+  great: [...OUTSIDE_AT, ...TERRACES_AT, { kind: 'abbey_rood', x: -0.1, z: -88, y: 9 }],
 };

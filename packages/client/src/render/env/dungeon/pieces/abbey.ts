@@ -3,6 +3,7 @@ import { block, cloth, join, loft, rock, tube, warp, xf, type Paint, type Poly, 
 import { house, iron, moved, plank, timber, type Detail, type HouseSpec } from '../../kit/carpentry.ts';
 import { part, type Prop } from '../../kit/prop.ts';
 import { OUTSIDE_PIECES } from './abbeyOutside.ts';
+import { STONE_PIECES } from './abbeyStone.ts';
 import { TERRACE_PIECES } from './abbeyTerraces.ts';
 import { TAU, dice, linen, type Piece } from './common.ts';
 
@@ -150,23 +151,6 @@ function pages(v: number, d: Detail): Prop {
 }
 
 // ── Saint Orla ──
-/** Eighteen metres of her, walking, with somebody in her arms. Her hem is wet in the stone and her shoes are not. */
-function orla(_v: number, d: Detail): Prop {
-  const n = d ? 9 : 18, out: Poly[] = [], gown: V3[] = [];
-  void gown;
-  // One foot before the other; the gown falls between them in long folds and lags behind the step.
-  const fold = (a: number, y: number): number => (d ? 0 : 0.16 * Math.sin(a * 9 + y * 0.35) * Math.max(0, 1 - y / 12));
-  const dress = loft([{ y: 0.9, rx: 3.0, rz: 3.5, z: -0.7 }, { y: 2.6, rx: 2.5, rz: 2.7, z: -0.4 }, { y: 5, rx: 2.05, rz: 2, z: 0 }, { y: 7.6, rx: 1.75, rz: 1.45, z: 0.25 }, { y: 9.4, rx: 1.5, rz: 1.15, z: 0.3 }, { y: 11, rx: 1.75, rz: 1.25, z: 0.25 }, { y: 12.8, rx: 2.1, rz: 1.25, z: 0.15 }, { y: 13.7, rx: 1.5, rz: 1, z: 0.12 }, { y: 14.2, rx: 0.62, rz: 0.6, z: 0.25 }], { n: d ? 9 : 26 });
-  out.push(warp(dress, (x, y, z) => { const a = Math.atan2(x, z), k = 1 + fold(a, y); return [x * k + Math.sin(y * 0.2) * 0.12, y, z * k]; }));
-  // Head, bent to the one she carries, under a cloth.
-  out.push(xf(loft([{ y: 0, rx: 0.55, rz: 0.55 }, { y: 0.6, rx: 0.82, rz: 0.95, z: 0.12 }, { y: 1.4, rx: 0.98, rz: 1.12, z: 0.1 }, { y: 2.2, rx: 0.86, rz: 1, z: -0.02 }, { y: 2.75, rx: 0.4, rz: 0.5, z: -0.1 }], { n }), { p: [0.12, 13.9, 0.35], r: [0.42, 0.2, -0.12] }), xf(loft([{ y: -2.6, rx: 1.75, rz: 1.1, z: -0.55 }, { y: -1, rx: 1.35, rz: 1.1, z: -0.4 }, { y: 0.6, rx: 1.12, rz: 1.24, z: -0.16 }, { y: 1.9, rx: 1.06, rz: 1.2, z: -0.1 }, { y: 2.9, rx: 0.42, rz: 0.55, z: -0.16 }], { n, arc: [0.95, TAU - 0.95], thick: 0.16 }), { p: [0.1, 13.9, 0.3], r: [0.34, 0.2, -0.12] }));
-  // Arms under him, and him: a long weight that hangs at both ends.
-  for (const s of [-1, 1]) out.push(tube([[s * 1.95, 12.9, 0.1], [s * 2.5, 10.6, 0.7], [s * 1.7, 9.5, 2.1], [s * 0.7, 9.7, 2.6]], [0.72, 0.64, 0.5, 0.42], d ? 5 : 9));
-  out.push(tube([[-4.3, 8.5, 2], [-3.1, 9.9, 2.1], [-1.2, 10.6, 2.1], [0.9, 10.7, 2.1], [2.5, 10.5, 2.1], [3.7, 9.6, 2.2]], [0.42, 0.6, 0.72, 0.92, 0.86, 0.5], d ? 6 : 10), xf(loft([{ y: -0.7, r: 0.4 }, { y: 0, rx: 0.62, rz: 0.72 }, { y: 0.8, r: 0.32 }], { n: d ? 6 : 10 }), { p: [4.3, 9.1, 2.3], r: [0.4, 0, -1.9] }), tube([[2.2, 10.2, 2.7], [2.7, 8.2, 3.1], [2.6, 6.9, 3]], [0.3, 0.24, 0.16], d ? 4 : 7));
-  // The shoes. Small, plain, and every seam on them is sharp.
-  const shoe = (x: number, z: number, up: number): Poly => xf(loft([{ y: 0, rx: 0.62, rz: 1.35 }, { y: 0.4, rx: 0.6, rz: 1.3 }, { y: 0.75, rx: 0.5, rz: 0.75, z: -0.45 }, { y: 1.5, rx: 0.42, rz: 0.46, z: -0.6 }], { n: d ? 7 : 14 }), { p: [x, up, z], r: [up > 0.1 ? 0.28 : 0, 0.06, 0] });
-  return [part(join(...out), { c: (f) => (f.y < 3 ? '#8a8878' : f.g % 7 === 0 ? '#b3ab98' : '#c3bba7'), v: 0.035, top: 0.16, fade: [0, 7, 0.6], surf: 'stone' }), part(join(shoe(-0.9, 2.5, 0), shoe(1, -2.6, 0.18)), { c: '#d6cfbd', v: 0.02, top: 0.14, surf: 'stone' })];
-}
 /** What she stands on. */
 function hands(v: number, d: Detail): Prop {
   const q = dice(v + 300), arms: Poly[] = [], n = d ? 4 : 9;
@@ -183,10 +167,10 @@ function hands(v: number, d: Detail): Prop {
 
 const two = (make: (v: number, d: Detail) => Prop, more: Partial<Piece> = {}): Piece => ({ build: (v) => make(v, 0), plain: (v) => make(v, 1), bake: true, hide: 400, ...more });
 export const ABBEY_PIECES: Readonly<Record<string, Piece>> = {
-  ...OUTSIDE_PIECES, ...TERRACE_PIECES,
+  ...OUTSIDE_PIECES, ...TERRACE_PIECES, ...STONE_PIECES,
   abbey_house_a: town('a'), abbey_house_b: town('b'), abbey_house_c: town('c'), abbey_house_d: town('d'), abbey_house_e: town('e'), abbey_house_f: town('f'),
   abbey_drywall: two(drywall, { variants: 5, bake: false, lod: 38 }), abbey_vines: two(vines, { variants: 6, bake: false, lod: 30, hide: 210 }), abbey_press: two(press, { lod: 70 }), abbey_crane: two(crane, { lod: 80 }), abbey_shroud: two(shroud, { variants: 3, bake: false, lod: 25 }),
   abbey_cross: two(wayCross, { hide: 120 }), abbey_boat: two(boat, { variants: 2, lod: 45, hide: 220 }), abbey_barrow: two(barrow, { variants: 3, lod: 40, hide: 160 }), abbey_lamp: two(lamp, { variants: 3, bake: false, lod: 34, hide: 260 }), abbey_halt: two(halt, { lod: 60, hide: 260 }), abbey_lead: two(lead, { variants: 3, bake: false, lod: 25, hide: 90 }),
-  abbey_pages: two(pages, { variants: 5, bake: false, lod: 24, hide: 90 }), abbey_orla: two(orla, { lod: 60 }), abbey_hands: two(hands, { variants: 5, bake: false, lod: 40, hide: 160 }),
+  abbey_pages: two(pages, { variants: 5, bake: false, lod: 24, hide: 90 }), abbey_hands: two(hands, { variants: 5, bake: false, lod: 40, hide: 160 }),
 };
 void wet; void linen; void plank; void timber; void mulberry32; void rock;

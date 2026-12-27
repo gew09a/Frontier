@@ -6,8 +6,7 @@ import type { Lamp, LightAt } from '../light.ts';
 import type { DistrictLook, Look, Outline } from '../looks/types.ts';
 import { clamp, dice, mix, step, swell, swells } from './dice.ts';
 import type { Box3, Solid } from './field.ts';
-import { STONES } from './gothic.ts';
-import { chancel, hall } from './hall.ts';
+import { STONES, trimmed } from './gothic.ts';
 import type { Land } from './land.ts';
 import { pack, skinOf, type Mason } from './mason.ts';
 import { layFloors, layLedges, layWalls, pavingOf } from './masses.ts';
@@ -16,10 +15,12 @@ import type { Place, Shape3 } from './place.ts';
 import { PIECES } from '../pieces/index.ts';
 import { dressedUp, forgetShapes } from './settle.ts';
 import { depthOf, flanks, on, sheet, type Sheet } from './sheet.ts';
-import { hallSolid, placed } from './solids.ts';
+import { houseRoofs, houseWalls } from './rooms.ts';
 
 /** From a dungeon's ground and its look to a place: what is air, what is rock, what is laid, what shines. */
 const MARGIN = 18;
+/** Metres from one point of the ground to the next that make a cliff of it. */
+const SHEER = 6.5;
 export function inOutline(p: Outline, x: number, z: number): number {
   let d = Infinity, odd = false;
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [ax, az] = p[j]!, [bx, bz] = p[i]!, dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)), e = (x - ax - dx * t) ** 2 + (z - az - dz * t) ** 2; if (e < d) d = e; if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) odd = !odd; }
@@ -35,6 +36,8 @@ export function planOf(def: DungeonDef, g: DungeonGround, look: Look, o: { cell:
   const rooms: readonly RoomDef[] = def.rooms, index = new Map(rooms.map((r, i) => [r.id, i])), base = sheet(x0, z0, x1, z1, 1), n = base.v.length, room = new Int16Array(n).fill(-1), mask = new Uint8Array(n), rock = new Uint8Array(n), stone = new Uint8Array(n);
   for (let j = 0; j < base.rows; j++) for (let i = 0; i < base.cols; i++) { const k = j * base.cols + i, a = ground.at(x0 + i, z0 + j); if (!a) continue; mask[k] = 1; base.v[k] = a.y; room[k] = index.get(a.room.id) ?? 0; if (a.room.roof === 'rock') rock[k] = 1; else if (!OPEN.has(a.room.roof)) stone[k] = 1; }
   const walk = depthOf(base, mask), inRock = depthOf(base, rock), inStone = depthOf(base, stone), steep = flanks(base, mask, look.stands.falls, look.stands.bed), level = flanks(base, mask, 0.12, look.stands.bed);
+  // Where the land itself drops further than a dry wall does, it is a cliff: rock is drawn there, not the land.
+  const cliff = new Uint8Array(n); for (let j = 1; j < base.rows - 1; j++) for (let i = 1; i < base.cols - 1; i++) { const k = j * base.cols + i; if (!mask[k]) continue; let lo = Infinity, hi = -Infinity; for (const e of [k, k - 1, k + 1, k - base.cols, k + base.cols]) if (mask[e]) { lo = Math.min(lo, base.v[e]!); hi = Math.max(hi, base.v[e]!); } if (hi - lo > SHEER) cliff[k] = 1; }
   const deep = hollows.map((h) => sheet(x0, z0, x1, z1, 2, (x, z) => inOutline(h.shape, x, z))), hollow = (x: number, z: number): number => { let d = -99; for (const s of deep) d = Math.max(d, on(s, x, z)); return d; };
   // In the open what one stands on falls away beside itself; towards the cliff it runs on into it.
   const floor: Sheet = { ...base, v: Float32Array.from(base.v, (y, k) => { if (mask[k]) return y; const x = x0 + (k % base.cols), z = z0 + Math.floor(k / base.cols), t = step(0.5, 4, hollow(x, z)), shore = look.stands.bed + Math.max(0, 6 - hollow(x, z)) * 0.8 + 2.4 * (swells(x / 11, 0.5, z / 11, 6) - 0.5); return mix(level.v[k]!, Math.max(steep.v[k]!, shore), t); }) };
@@ -61,7 +64,7 @@ export function planOf(def: DungeonDef, g: DungeonGround, look: Look, o: { cell:
     const lie = (y - on(floor, x, z)) * on(tilt, x, z);
     return Math.max(Math.min(air, lie), inUnder(x, y, z, 1));
   };
-  const free: Solid = (x, y, z) => { const w = on(walk, x, z), h = on(floor, x, z); let a = Math.min(w + 0.25, y - h + 0.6, h + 5.2 - y); const b = on(inStone, x, z); if (b > -1) a = Math.max(a, Math.min(b + 0.9, y - h + 0.6, roomNear(x, z).top - y)); return Math.max(a, inUnder(x, y, z, 0.6)); };
+  const free: Solid = (x, y, z) => { const w = cliff[nodeOf(x, z)] ? -2 : on(walk, x, z), h = on(floor, x, z); let a = Math.min(w + 0.25, y - h + 0.6, h + 5.2 - y); const b = on(inStone, x, z); if (b > -1) a = Math.max(a, Math.min(b + 0.9, y - h + 0.6, roomNear(x, z).top - y)); return Math.max(a, inUnder(x, y, z, 0.6)); };
 
   // Light by district, let run into each other over a dozen metres.
   const first = Object.values(look.districts)[0]!, of = (r: RoomDef): DistrictLook => look.districts[r.district ?? ''] ?? first, nine = Array.from({ length: 9 }, () => sheet(x0, z0, x1, z1, 4)), one = nine[0]!;
@@ -69,10 +72,17 @@ export function planOf(def: DungeonDef, g: DungeonGround, look: Look, o: { cell:
   for (const s of nine) for (let turn = 0; turn < 2; turn++) { const was = s.v.slice(); for (let j = 1; j < s.rows - 1; j++) for (let i = 1; i < s.cols - 1; i++) { const k = j * s.cols + i; s.v[k] = (was[k]! * 2 + was[k - 1]! + was[k + 1]! + was[k - s.cols]! + was[k + s.cols]!) / 6; } }
   const height = (x: number, z: number): number => { const y = ground.height(x, z); return Number.isFinite(y) && ground.inside(x, z) ? y : on(floor, x, z); };
   const lamps: Lamp[] = [...more, ...look.lamps.map((l) => ({ x: l.x, y: l.at ?? height(l.x, l.z) + (l.up ?? 2), z: l.z, r: l.hue[0] * l.k, g: l.hue[1] * l.k, b: l.hue[2] * l.k, reach: l.reach, flame: l.flame ?? 0, room: '' }))];
-  const water = look.mere?.y ?? -999, wet = wetStone(height, water, 4), dry = wetStone(height, water, 9, 0.6), land: Land = { x0, z0, cell: 1, cols: base.cols, rows: base.rows, h: floor.v, walk: walk.v }, topOf = (id: string): number => rooms[index.get(id) ?? 0]!.top, name = (s: string): string => s;
+  const water = look.mere?.y ?? -999, wet = wetStone(height, water, 4), dry = wetStone(height, water, 9, 0.6), land: Land = { x0, z0, cell: 1, cols: base.cols, rows: base.rows, h: floor.v, walk: Float32Array.from(walk.v, (v, k) => (cliff[k] ? -1 : v)) }, topOf = (id: string): number => rooms[index.get(id) ?? 0]!.top, name = (s: string): string => s;
+  const bare: ReadonlySet<string> = new Set(look.bare ?? []);
   const built: { name: string; paint?: typeof wet; make: (m: Mason) => void }[] = [];
-  for (const t of g.tiers) built.push({ name: name(`floors ${t.id}`), paint: t.sheet ? dry : wet, make: (m) => layFloors(m, def, t) }, { name: name(`sides ${t.id}`), paint: wet, make: (m) => { layLedges(m, t, STONES.sand); layWalls(m, t, STONES.sand, topOf); } });
-  for (const h of look.halls ?? []) built.push({ name: 'hall', paint: dry, make: (m) => m.at(h.x, h.y, h.z, h.yaw, () => { hall(m, h.plan); chancel(m, h.plan); }) });
+  for (const t of g.tiers) built.push({ name: name(`floors ${t.id}`), paint: t.sheet ? dry : wet, make: (m) => layFloors(m, def, t) }, { name: name(`sides ${t.id}`), paint: wet, make: (m) => { layLedges(m, t, STONES.sand); layWalls(m, t, STONES.sand); } }, { name: `walls ${t.id}`, paint: dry, make: (m) => houseWalls(m, t, { stone: STONES.sand, outside: (x, z) => hollow(x, z) > 1 && !stone[nodeOf(x, z)], roomOf: (r) => rooms[index.get(r) ?? 0]!, bare, seed: look.rock.seed }) });
+  built.push({ name: 'edges', paint: wet, make: (m) => {
+    // The edge over a drop is never a line: stones lie on it, half over, and some have gone.
+    for (let j = 1; j < base.rows - 1; j++) for (let i = 1; i < base.cols - 1; i++) { const k = j * base.cols + i; if (!cliff[k]) continue; const y = base.v[k]!, up = [k - 1, k + 1, k - base.cols, k + base.cols].some((e) => mask[e] && y - base.v[e]! > SHEER); if (!up) continue;
+      for (let q = 0; q < 2; q++) { const r = (a: number): number => dice(i, j, q, a), size = 0.34 + 0.5 * r(1) ** 2; if (r(2) > 0.88) continue; m.fallen(x0 + i + (r(3) - 0.5) * 1.1, y - size * 0.55 + 0.1, z0 + j + (r(4) - 0.5) * 1.1, size * (0.9 + 0.8 * r(5)), size * 0.75, size * (0.8 + 0.5 * r(6)), (r(7) - 0.5) * 0.5, r(8) * 3, (r(9) - 0.5) * 0.5, trimmed(STONES.sand, r(10))); } }
+  } });
+  built.push({ name: 'roofs', paint: dry, make: (m) => houseRoofs(m, inStone, roomNear, look.rock.seed, bare, (x, z) => hollow(x, z) > 0) });
+  for (const w of look.works ?? []) built.push({ name: w.name, paint: w.paint === 'wet' ? wet : dry, make: w.make });
   return {
     lamps, districtAt: (x, z, y) => { if (y !== undefined) for (const t of g.tiers.slice(1)) { const a = t.at(x, z); if (a && Math.abs(a.y - y) < 1.5) return of(a.room); } return of(roomNear(x, z)); }, ceiling: (x, z) => (on(inStone, x, z) > 0 || on(inRock, x, z) > 0 ? roomNear(x, z).top : 999),
     place: {
@@ -80,7 +90,7 @@ export function planOf(def: DungeonDef, g: DungeonGround, look: Look, o: { cell:
       rock: { shape, free, kind: look.rock.kind, seed: look.rock.seed, paint: rockPaint(look.rock.paint, water, look.rock.seed), floor: look.stands.bed + 0.5, hidden: (x, y, z) => on(inStone, x, z) > -1.7 && y < roomNear(x, z).top + 1.2 && hollow(x, z) < 1 },
       ground: null, laid: (light) => landSkins(g, land, hollow, water, light),
       ...(look.mere ? { water: { y: look.mere.y, inside: (x: number, z: number) => hollow(x, z) > -4, mirror: Math.min(o.mirror, look.mere.mirror) } } : {}),
-      solids: [...wallSolids(g, topOf), ...(look.halls ?? []).map((h) => { const long = h.plan.bays * h.plan.bay + 2, r = long + 14; return { solid: placed(hallSolid(h.plan), h.x, h.y, h.z, h.yaw), box: { x0: h.x - r, x1: h.x + r, y0: h.y - 2, y1: h.y + h.plan.top + 4, z0: h.z - r, z1: h.z + r } }; })],
+      solids: [...wallSolids(g, topOf), ...(look.works ?? []).flatMap((w) => w.solids ?? [])],
       built, things: (light) => greats(def, g, look, height, light),
       lamps, air: (x, y, z, a) => { const k = 0.8 + 0.4 * step(-4, 50, y); for (let i = 0; i < 9; i++) a[i] = on(nine[i]!, x, z) * k; },
       ...(look.key ? { key: { ...look.key, size: o.key } } : {}), ...(look.sky ? { nets: look.sky.nets, sky: { ...look.sky, ...(look.sky.dead ? { dead: { ...look.sky.dead, inside: (x: number, z: number) => hollow(x, z) > 1 } } : { dead: undefined }) } as Place['sky'] } : {}),
@@ -119,7 +129,7 @@ function* landSkins(g: DungeonGround, all: Land, hollow: (x: number, z: number) 
         const four = [paving[k]!, paving[k + 1]!, paving[k + cols]!, paving[k + cols + 1]!], a = four[0]!, b = four.find((e) => e !== a) ?? a, open = v === 2 && hollow(mx, mz) > 1.6, N = open ? 4 : 1, s = cell / N;
         for (let e = 0; e < N * N; e++) {
           const x = minX + i * cell + (e % N) * s, z = minZ + j * cell + Math.floor(e / N) * s; if (open && !t.inside(x + s / 2, z + s / 2)) continue;
-          const ys = N === 1 ? [h(i, j), h(i + 1, j), h(i, j + 1), h(i + 1, j + 1)] : [at(x, z), at(x + s, z), at(x, z + s), at(x + s, z + s)], sharp = Math.max(...ys) - Math.min(...ys) > 1.1 * s;
+          const ys = N === 1 ? [h(i, j), h(i + 1, j), h(i, j + 1), h(i + 1, j + 1)] : [at(x, z), at(x + s, z), at(x, z + s), at(x + s, z + s)], tall = Math.max(...ys) - Math.min(...ys), sharp = tall > 1.1 * s; if (tall > SHEER) continue;
           const nor = (u: number, w: number): [number, number, number] => { const dx = (h(u + 1, w) - h(u - 1, w)) / (2 * cell), dz = (h(u, w + 1) - h(u, w - 1)) / (2 * cell), r = Math.hypot(dx, 1, dz); return [-dx / r, 1 / r, -dz / r]; }, C = (dx: number, dz: number, yy: number, pv: number): number => { const [nx, ny, nz] = sharp ? face : nor(i + (dx ? 1 : 0), j + (dz ? 1 : 0)); return corner(p, x + dx * s, z + dz * s, yy, nx, ny, nz, a, b, pv); };
           const fx = (ys[1]! + ys[3]! - ys[0]! - ys[2]!) / (2 * s), fz = (ys[2]! + ys[3]! - ys[0]! - ys[1]!) / (2 * s), fr = Math.hypot(fx, 1, fz), face: [number, number, number] = [-fx / fr, 1 / fr, -fz / fr];
           const A = C(0, 0, ys[0]!, four[0]!), B = C(1, 0, ys[1]!, four[1]!), D = C(0, 1, ys[2]!, four[2]!), E = C(1, 1, ys[3]!, four[3]!); p.idx.push(A, D, E, A, E, B);

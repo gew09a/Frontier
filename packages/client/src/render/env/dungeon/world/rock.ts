@@ -49,7 +49,7 @@ export function broken(base: Solid, box: Box3, k: RockKind, seed = 1): Solid {
       let best = Infinity;
       for (const q of k.joints) for (let s = 0; s < 4; s++) { let e = q + (s * Math.PI) / 2 - az; e -= Math.round(e / (Math.PI * 2)) * Math.PI * 2; if (Math.abs(e) < Math.abs(best)) best = e; }
       az += best * k.strict + (r1 - 0.5) * k.lean * 0.8; el = el * 0.6 + (r2 - 0.42) * k.lean * 1.6;
-    } else { az = r1 * Math.PI * 2; el = Math.sign(up) * (Math.PI / 2 - r2 * r2 * k.lean * 1.8); }
+    } else { az = r1 * Math.PI * 2; el = Math.sign(up) * (Math.PI / 2 - r2 * r2 * k.lean * (up > 0 ? 0.7 : 1.8)); }
     const c0 = Math.cos(el), mx = Math.cos(az) * c0, my = Math.sin(el), mz = Math.sin(az) * c0, o = (r3 - 0.5) * 2 * k.rough * (Math.abs(up) < 0.8 ? 0.62 : 1);
     sites[at] = x; sites[at + 1] = y; sites[at + 2] = z; sites[at + 3] = mx; sites[at + 4] = my; sites[at + 5] = mz; sites[at + 6] = mx * qx + my * qy + mz * qz + o;
     return at;
@@ -68,13 +68,15 @@ export function broken(base: Solid, box: Box3, k: RockKind, seed = 1): Solid {
     for (let q = 0; q < 8; q++) { const a = site(i0 + (q & 1), j0 + ((q >> 1) & 1), l0 + (q >> 2)), dx = (sites[a]! - x) / L.sx, dy = (sites[a + 1]! - y) / L.sy, dz = (sites[a + 2]! - z) / L.sx, d = dx * dx + dy * dy + dz * dz; if (d < least) { least = d; at = a; } }
     let mx = sites[at + 3]!, my = sites[at + 4]!, mz = sites[at + 5]!, d = mx * x + my * y + mz * z - sites[at + 6]!;
     d = clamp(d, b - most, b + most);
+    // What people may stand beside never rises over the ground it belongs to: up there it is only broken off, never piled on.
+    const lies = my > 0.6; if (lies && d < b) d = b;
     // Chips: the same once more, small, on top of the plane.
     const cu = x / size, cv = y / size, cw = z / size, ci = Math.floor(cu - 0.5), cj = Math.floor(cv - 0.5), cl = Math.floor(cw - 0.5);
     let ki = 0, kj = 0, kl = 0, sx = 0, sy = 0, sz = 0; least = Infinity;
     for (let q = 0; q < 8; q++) { const i = ci + (q & 1), j = cj + ((q >> 1) & 1), l = cl + (q >> 2), px = i + 0.5 + JITTER * (dice(i, j, l, seed + 11) * 2 - 1), py = j + 0.5 + JITTER * (dice(i, j, l, seed + 12) * 2 - 1), pz = l + 0.5 + JITTER * (dice(i, j, l, seed + 13) * 2 - 1), e = (px - cu) ** 2 + (py - cv) ** 2 + (pz - cw) ** 2; if (e < least) { least = e; ki = i; kj = j; kl = l; sx = px; sy = py; sz = pz; } }
     const t0 = dice(ki, kj, kl, seed + 14), whole = t0 > 0.45 ? 0 : 1, tx = (dice(ki, kj, kl, seed + 15) - 0.5) * 2 * tip * whole, ty = (dice(ki, kj, kl, seed + 16) - 0.5) * 2 * tip * whole, tz = (dice(ki, kj, kl, seed + 17) - 0.5) * 2 * tip * whole;
     // Most of a plane stays whole.
-    d += whole * (t0 / 0.45 - 0.35) * bump + tx * (x - sx * size) + ty * (y - sy * size) + tz * (z - sz * size);
+    d += whole * (t0 / 0.45 - (lies ? 0 : 0.35)) * bump + tx * (x - sx * size) + ty * (y - sy * size) + tz * (z - sz * size);
     mx += tx; my += ty; mz += tz;
     // Beds: only walls show them.
     const wall = step(0.92, 0.5, Math.abs(my)), h = y + k.beds.dip[0] * x + k.beds.dip[1] * z + 1.6 * swell(x / 17, 0.5, z / 17, seed + 21);

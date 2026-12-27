@@ -31,10 +31,10 @@ export const PACKS: readonly PackDef[] = [
   pack('at_the_door', 'forecourt', 12, -58, -90, E, 'b c n t t3 b5'), pack('stair_walkers', 'day_stair', 12, -90, -70.6, W, 's s v s3', { path: [[-90, -70.6], [-100.6, -73.2], [-106, -81]] }), pack('hangers_west', 'library', 12, -101, -95, E, 's v s s3 v5'), pack('hangers_east', 'library', 12, -82.6, -94, W, 's s v s3 c5'),
   // ── The church ──
   pack('watchers', 'gallery', 12, -20, -70.9, W, 'v c v v3', { as: QUEUE, tier: 'high' }), pack('rim_east', 'crossing', 12, 40, -88, W, 't t c t3 c5', { as: ROW }), pack('rim_north', 'crossing', 12, 18, -107.4, S, 't n n t3 c5', { as: ROW }), pack('choir_guard', 'choir', 12, 56, -94.6, W, 'w v v c4 b3'),
-  pack('aisle_south', 'nave', 12, -39, -80.4, E, 't c t n2 t5 b3'), pack('aisle_north', 'nave', 12, -8, -97.4, W, 'b n n b t3 c5'),
+  pack('aisle_south', 'nave', 12, -30, -78.5, E, 't c t n2 t5 b3', { as: QUEUE }), pack('aisle_north', 'nave', 12, -12, -96.6, W, 'b n n b t3 c5', { as: QUEUE }),
   // ── The Quiet Rows ──
   pack('lamplighters', 'rows', 12, -40, -146, N, 'w n n3 b5', { path: [[-40, -146], [-43, -160], [-43.6, -176]] }), pack('snuffers', 'rows', 12, -38, -190, E, 'v t v v3 t5', { path: [[-38, -190], [-26, -200], [-10, -202.6]] }), pack('kneeling', 'rows', 12, 8, -203, S, 'c b c b3 c5', { as: ROW }),
-  pack('lain_west', 'empty_rows', 12, 0, -136.4, S, 't t t t3 t5', { as: ROW }), pack('lain_east', 'empty_rows', 12, 34, -149.6, S, 't t t t3 t5', { as: ROW }), pack('sluice_watch', 'rows', 13, 38, -197.6, W, 'w t n t3 b5'), pack('mud', 'lake', 13, 10, -166, E, 'l l l l3 l5', { path: [[10, -166], [28, -175]] }),
+  pack('lain_west', 'empty_rows', 12, 0, -138.2, S, 't t t t3 t5', { as: ROW }), pack('lain_east', 'empty_rows', 12, 34, -149.6, S, 't t t t3 t5', { as: ROW }), pack('sluice_watch', 'rows', 13, 38, -197.6, W, 'w t n t3 b5'), pack('mud', 'lake', 13, 10, -166, E, 'l l l l3 l5', { path: [[10, -166], [28, -175]] }),
   // ── The Abbots' Rest ──
   pack('rest_walk', 'tombs', 13, 73, -134, S, 't t c t3', { path: [[72.4, -134], [67, -126.6], [55, -125.6]] }), pack('polishers', 'tombs', 13, 56, -135.4, E, 'b v c t3 b5'), pack('rest_guard', 'tombs', 13, 50.4, -131.6, S, 'w n v w4 c3'),
 ];

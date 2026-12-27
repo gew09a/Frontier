@@ -17,6 +17,8 @@ export interface HallPlan {
   stone: Stone; glass: Glass; low: Glass; seed: number;
   /** Where something has come through: place, how far round it, and up from which height the walls are gone as well. */
   fallen: readonly { x: number; z: number; r: number; walls?: number }[];
+  /** Another width of the aisle in single bays: left, right. */ aisles?: readonly (readonly [number, number])[];
+  /** On one side somebody walks along behind the outer wall, high up, and looks in: over this height it is open, up to that. */ loft?: { side: -1 | 1; sill: number; top: number };
   /** Bays (from, to) of which one sees the outside too, on the left and on the right. */
   bare?: { left: readonly [number, number]; right: readonly [number, number] };
 }
@@ -29,19 +31,20 @@ export const standing = (p: HallPlan): { x: number; z: number; r: number }[] => 
 const goneAt = (p: HallPlan) => (x: number, z: number, more = 0): boolean => p.fallen.some((f) => Math.hypot(x - f.x, z - f.z) + (swell(x * 0.7, 3, z * 0.7, p.seed) - 0.5) * 3.4 + (dice(Math.round(x * 1.6), 1, Math.round(z * 1.6), p.seed) - 0.5) * 1.5 < f.r + more);
 
 export function hall(m: Mason, p: HallPlan): void {
-  const { half, aisle, bay, arcade, gallery, spring, top, stone: s } = p, gone = goneAt(p), low = arcade - 0.9;
+  const { half, bay, arcade, gallery, spring, top, stone: s } = p, gone = goneAt(p), low = arcade - 0.9, wide = (i: number, side: number): number => p.aisles?.[Math.min(p.bays - 1, Math.max(0, i))]?.[side < 0 ? 0 : 1] ?? p.aisle;
   for (let i = 0; i <= p.bays; i++) for (const side of [-1, 1]) {
     const z = -i * bay, x = side * half, end = i === 0 || i === p.bays;
     // Every fourth or so was made by somebody else: plain, eight-sided.
     pier(m, x, z, 0, arcade * 0.57, PIER, s, { shafts: 8, plain: !end && dice(i, side, p.seed, 1) > 0.78 });
     // The outer wall has half a pier for each of them.
-    pier(m, side * (half + aisle) - side * 0.1, z, 0, low * 0.6, 0.62, s, { shafts: 6 });
+    pier(m, side * (half + Math.min(wide(i, side), wide(i - 1, side))) - side * 0.1, z, 0, low * 0.6, 0.62, s, { shafts: 6 });
   }
   for (let i = 0; i < p.bays; i++) {
     const mz = -(i + 0.5) * bay, bayAt = (x0: number, x1: number, y: number, rise: number): VaultBay => ({ x0, x1, z0: -(i + 1) * bay, z1: -i * bay, spring: y, rise });
     const over: VaultBay = { ...bayAt(-half, half, spring, top - spring), gone };
     vault(m, over, s);
     for (const side of [-1, 1]) {
+      const aisle = wide(i, side);
       // Its wall, seen from the middle.
       m.at(side * half, 0, mz, side > 0 ? -Math.PI / 2 : Math.PI / 2, () => {
         const b = bay / 2, open: Opening = { x: 0, half: b - PIER * 0.78, sill: 0, spring: arcade * 0.57, rise: (b - PIER * 0.78) * 1.28 }, at = (lx: number): [number, number] => [side * half, mz + (side > 0 ? lx : -lx)], walls = Math.min(...p.fallen.filter((f) => f.walls !== undefined && Math.hypot(f.x - side * half, f.z - mz) < f.r + bay * 0.5).map((f) => f.walls!), Infinity);
@@ -51,7 +54,7 @@ export function hall(m: Mason, p: HallPlan): void {
         if (walls > arcade - 1) dressed(m, open, s, { rolls: 3, hood: true, r: 0.15, n: 9 });
         if (walls > arcade + 1) course(m, -b, b, arcade, s, 0.5, 0.34);
         // The gallery: three small arches before the dark.
-        if (walls > gallery - 1) {
+        if (walls > gallery - 1 && gallery - arcade > 2.4) {
           const y0 = arcade + 0.5, tall = gallery - y0, w = (bay - 1.6) / 3, blind = dice(i, side, p.seed, 12) > 0.72;
           const small = [-1, 0, 1].map((k): Opening => ({ x: k * w, half: w * 0.4, sill: y0 + 0.25, spring: y0 + tall * 0.56, rise: w * 0.55 })).filter((_, k) => !blind || k === 1);
           pierced(m, -b, b, y0, (x) => Math.min(gallery, broken(x)), small, 0.55, s, { n: 4 });
@@ -75,9 +78,9 @@ export function hall(m: Mason, p: HallPlan): void {
       // The aisle beside it.
       const x0 = side > 0 ? half : -half - aisle, x1 = side > 0 ? half + aisle : -half; vault(m, { ...bayAt(x0, x1, low * 0.6, low * 0.4), ribs: 0.24 }, s);
       m.at(side * (half + aisle), 0, mz, side > 0 ? -Math.PI / 2 : Math.PI / 2, () => {
-        const o: Opening = { x: 0, half: bay * 0.2, sill: 2.6, spring: low * 0.58, rise: bay * 0.2 * 1.5 }, bricked = dice(i, side, p.seed, 14) > 0.74, wall = (lx: number): number => vaultHeight({ x0: -bay / 2, x1: bay / 2, z0: -1, z1: 1, spring: low * 0.6, rise: low * 0.4 }, lx, 1) + 0.12;
-        pierced(m, -bay / 2, bay / 2, 0, wall, bricked ? [] : [o], 1.1, s, { n: 6, splay: 0.3 });
-        if (!bricked) { dressed(m, o, s, { rolls: 1, hood: true, n: 6, foot: true }); window(m, o, -0.8, s, p.low, p.seed * 17 + i * 5 + side * 3, { lights: 2 }); }
+        const loft = p.loft?.side === side ? p.loft : null, o: Opening = loft ? { x: 0, half: bay * 0.38, sill: loft.sill, spring: loft.sill + (loft.top - loft.sill) * 0.5, rise: bay * 0.38 * 1.1 } : { x: 0, half: bay * 0.2, sill: 2.6, spring: low * 0.58, rise: bay * 0.2 * 1.5 }, bricked = dice(i, side, p.seed, 14) > 0.74, wall = (lx: number): number => vaultHeight({ x0: -bay / 2, x1: bay / 2, z0: -1, z1: 1, spring: low * 0.6, rise: low * 0.4 }, lx, 1) + 0.12;
+        pierced(m, -bay / 2, bay / 2, 0, wall, bricked && !loft ? [] : [o], 1.1, s, { n: 6, splay: loft ? 0 : 0.3, back: loft !== null });
+        if (loft) { dressed(m, o, s, { rolls: 2, hood: true, n: 7 }); for (const e of [-0.32, 0, 0.32]) niche(m, e * bay, 1.6, loft.sill - 3, bay * 0.11, s, p.seed * 3 + i * 5 + Math.round(e * 4), 0.45); course(m, -bay / 2, bay / 2, loft.sill - 0.5, s, 0.5, 0.4); } else if (!bricked) { dressed(m, o, s, { rolls: 1, hood: true, n: 6, foot: true }); window(m, o, -0.8, s, p.low, p.seed * 17 + i * 5 + side * 3, { lights: 2 }); }
         m.box(-bay / 2, 0, 0, bay / 2, 0.55, 0.5, trimmed(s, 0.6), 'kb');
       });
     }
@@ -99,8 +102,9 @@ export function chancel(m: Mason, p: HallPlan): void {
 
 /** What one sees of it from outside: buttresses, the lean roofs of the aisles, flying arches, the steep roof. Bays `from` to `to` on one side. */
 export function flank(m: Mason, p: HallPlan, side: -1 | 1, from: number, to: number): void {
-  const { half, aisle, bay, arcade, spring, top, stone: s } = p, x = side * (half + aisle + 1.1), low = arcade - 0.4, eaves = top - 1.6;
+  const { half, bay, arcade, spring, top, stone: s } = p, wide = (i: number): number => p.aisles?.[Math.min(p.bays - 1, Math.max(0, i))]?.[side < 0 ? 0 : 1] ?? p.aisle, low = arcade - 0.4, eaves = top - 1.6;
   for (let i = from; i < to; i++) {
+    const aisle = wide(i), x = side * (half + aisle + 1.1);
     m.at(x, 0, -(i + 0.5) * bay, side > 0 ? Math.PI / 2 : -Math.PI / 2, () => {
       const o: Opening = { x: 0, half: bay * 0.2, sill: 2.6, spring: (arcade - 0.9) * 0.58, rise: bay * 0.2 * 1.5 };
       pierced(m, -bay / 2, bay / 2, -6, low, [o], 0.6, s, { n: 6 }); dressed(m, o, s, { rolls: 1, hood: true, n: 6, foot: true }); window(m, o, -0.45, s, PANES.warm!, p.seed * 17 + i * 5 + side * 3, { lights: 2 });
@@ -116,7 +120,7 @@ export function flank(m: Mason, p: HallPlan, side: -1 | 1, from: number, to: num
   }
   // Buttresses stand between the bays and pass the weight of the vault over the aisle.
   for (let i = from; i <= to; i++) {
-    const z = -i * bay, tall = arcade + 5.2 + dice(i, side, p.seed, 9), d = side, lost = dice(i, side, p.seed, 10) > 0.8, lay = (k: number): Lay => ashlar(s, z + k, k * 3);
+    const x = side * (half + Math.max(wide(i), wide(i - 1)) + 1.1), z = -i * bay, tall = arcade + 5.2 + dice(i, side, p.seed, 9), d = side, lost = dice(i, side, p.seed, 10) > 0.8, lay = (k: number): Lay => ashlar(s, z + k, k * 3);
     const xs = (a: number, b: number): [number, number] => (d > 0 ? [x + a, x + b] : [x - b, x - a]);
     for (const [y0, y1, out] of [[-6, 3.4, 2.7], [3.4, arcade - 1.4, 2.1], [arcade - 1.4, lost ? arcade + 1 : tall, 1.6]] as const) { const [a, b] = xs(-0.3, out); m.box(a, y0, z - 0.75, b, y1, z + 0.75, lay(y0), 'b'); const [c, e] = xs(-0.3, out + 0.18); m.box(c, y1 - 0.34, z - 0.9, e, y1, z + 0.9, trimmed(s, 0.5), ''); }
     if (!lost) { pinnacle(m, x + d * 0.65, tall, z, 0.72, 3.4, s); // The arch over the aisle, rising towards the nave.

@@ -9,17 +9,18 @@ const cut = (a: number, b: number): number => (a > b ? a : b);
 
 /** In the frame of the hall: it begins at z = 0 and runs towards -z. */
 export function hallSolid(p: HallPlan): Solid {
-  const long = p.bays * p.bay, wall = p.half + p.aisle + 0.55, low = p.arcade - 0.9, gone = (x: number, z: number): number => { let d = Infinity; for (const f of p.fallen) d = Math.min(d, Math.hypot(x - f.x, z - f.z) - f.r); return d; };
+  const long = p.bays * p.bay, low = p.arcade - 0.9, gone = (x: number, z: number): number => { let d = Infinity; for (const f of p.fallen) d = Math.min(d, Math.hypot(x - f.x, z - f.z) - f.r); return d; };
   const vh = (x: number, z: number): number => { const u = clamp(Math.abs(x) / p.half), t = (-z / p.bay) % 1, w = Math.abs((t < 0 ? t + 1 : t) * 2 - 1), H = (q: number): number => archHeight(1, 1.35, q) / 1.35; return p.spring + (p.top - p.spring) * Math.max(H(u), H(w)); };
   return (x, y, z) => {
     const a = Math.abs(x), within = cut(z, -long - z);
     if (within > 12) return within;
+    const side = x < 0 ? 0 : 1, aisle = p.aisles?.[Math.max(0, Math.min(p.bays - 1, Math.floor(-z / p.bay)))]?.[side] ?? p.aisle, wall = p.half + aisle + 0.55, open = p.loft && (p.loft.side > 0) === (side > 0) ? p.loft : null;
     let d = cut(cut(slab(a, wall, 0.55), y - low), within);
     // Windows let through what light there is.
-    const t = Math.abs((((-z / p.bay) % 1) + 1) % 1 - 0.5) * p.bay, hole = cut(t - p.bay * 0.2, slab(y, (2.6 + low * 0.72) / 2, (low * 0.72 - 2.6) / 2)); d = cut(d, -hole);
+    const t = Math.abs((((-z / p.bay) % 1) + 1) % 1 - 0.5) * p.bay, hole = cut(t - p.bay * 0.2, slab(y, (2.6 + low * 0.72) / 2, (low * 0.72 - 2.6) / 2)); d = cut(d, open ? -slab(y, (open.sill + open.top) / 2, (open.top - open.sill) / 2) : -hole);
     const g = gone(x, z), up = p.fallen.reduce((m, f) => (f.walls !== undefined && Math.hypot(x - f.x, z - f.z) < f.r + 2 ? Math.min(m, f.walls) : m), Infinity);
     d = Math.min(d, cut(cut(slab(a, p.half + 0.7, 0.7), p.arcade * 0.8 - y), cut(y - Math.min(p.top, up), within)));
-    d = Math.min(d, cut(cut(slab(y, low + 0.3, 0.35), slab(a, p.half + p.aisle / 2, p.aisle / 2)), within));
+    d = Math.min(d, cut(cut(slab(y, low + 0.3, 0.35), slab(a, p.half + aisle / 2, aisle / 2)), within));
     if (a < p.half + 0.5) d = Math.min(d, cut(cut((Math.abs(y - vh(x, z) - 0.35) - 0.35) * 0.7, -g * 0.7), within));
     // The nearest pier.
     const pz = -Math.round(-z / p.bay) * p.bay; if (within < 1) d = Math.min(d, cut(Math.hypot(a - p.half, z - pz) - 1.05, y - p.arcade));
