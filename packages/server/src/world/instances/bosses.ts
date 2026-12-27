@@ -114,7 +114,7 @@ function fight(life: DungeonLife, run: BossRun, e: EnemyEntity): void {
   const { zone } = life, { def } = run, { now } = zone;
   if (run.sealed === null) seal(life, run);
   // Behind shut doors nobody gives up and nurses his wounds, however well somebody hides.
-  else if (def.seals?.length && fighters(life, run).some((p) => isInside(run, life, p))) e.ai.usefulAt = now;
+  else if (def.seals?.length && fighters(life, run).some((p) => life.within(e, p))) e.ai.usefulAt = now;
   // Whoever hits hard may skip a chapter. The last one that counts is the one that is played.
   const share = e.hp / e.stats.maxHp;
   let phase = Math.max(0, run.phase);
@@ -149,7 +149,7 @@ function crash(life: DungeonLife, run: BossRun, e: EnemyEntity, c: NonNullable<B
   if (c.say) emitAt(life.zone, { e: 'say', id: e.id, text: c.say }, e.move.x, e.move.z);
 }
 
-const isInside = (run: BossRun, life: DungeonLife, who: PlayerEntity | EnemyEntity): boolean => run.arena.has(groundOf(life.def.id).roomAt(who.move.x, who.move.z)?.id ?? '');
+export const isInside = (run: BossRun, life: DungeonLife, who: PlayerEntity | EnemyEntity): boolean => run.arena.has(groundOf(life.def.id).roomAt(who.move.x, who.move.z)?.id ?? '');
 
 /** The doors shut when everybody is in the room, the host included. Whoever dawdles is brought in. */
 function seal(life: DungeonLife, run: BossRun): void {
@@ -175,7 +175,7 @@ function seal(life: DungeonLife, run: BossRun): void {
 export function commandBoss(life: DungeonLife, e: EnemyEntity): boolean {
   const run = life.bosses.get(e.post!.boss!)!, { going } = run, { zone } = life;
   if (!going) return false;
-  if (run.state !== 'fight' || zone.now >= going.until || fighters(life, run).length === 0) { run.going = null; e.ai.usefulAt = zone.now; return false; }
+  if (run.state !== 'fight' || zone.now >= going.until || !fighters(life, run).some((p) => life.within(e, p))) { run.going = null; e.ai.usefulAt = zone.now; return false; }
   const { ai, move } = e, d = Math.hypot(going.x - move.x, going.z - move.z);
   ai.usefulAt = zone.now;
   ai.bestDist = Infinity;

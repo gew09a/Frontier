@@ -5,9 +5,9 @@ import {
 import type { Drops, EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import { removeEntity, type Zone } from '../../sim/zone.ts';
 import { whoIs } from '../party/parties.ts';
-import { commandBoss, createBosses, type BossRun } from './bosses.ts';
+import { commandBoss, createBosses, isInside, type BossRun } from './bosses.ts';
 import { finishFixture, metaOfFixture, placeFixtures, useFixture } from './fixtures.ts';
-import { placePacks, pullPack, remeasure, someoneDied, someoneGaveUp, type PackRun } from './foes.ts';
+import { forgetFallen, placePacks, pullPack, remeasure, someoneDied, someoneGaveUp, type PackRun } from './foes.ts';
 import type { LiveHazard } from './hazards.ts';
 import { lootOf } from './loot.ts';
 import { happen, runPending, type Pending } from './script.ts';
@@ -66,6 +66,10 @@ export interface DungeonLife {
   readonly checkpoint: { x: number; z: number; yaw: number };
   /** Where to walk first to get to (x, z), or null when there is nothing in the way. Shared object. */
   way(e: EnemyEntity, x: number, z: number): { x: number; z: number } | null;
+  /** Can they get at each other? Not through the doors a boss has shut: whoever is outside of them has nothing to do with him any more. */
+  within(e: EnemyEntity, p: PlayerEntity): boolean;
+  /** Back from the dead, at the checkpoint. */
+  risen(p: PlayerEntity): void;
   /** The script moves this boss at the moment. */
   command(e: EnemyEntity): boolean;
   pulled(e: EnemyEntity, playerId: number): void;
@@ -100,6 +104,14 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
   const softer = new Map<string, EnemyEntity['def']['auto']>();
   const fields = new Map<number, NavField>(), told = new WeakMap<PlayerEntity, number>();
   const grid = (): NavGrid => (nav ??= buildNav(zone.collision, ground.inside));
+  const fieldTo = (to: number, x: number, z: number): NavField => {
+    let f = fields.get(to);
+    if (!f) {
+      if (fields.size >= FIELDS) fields.delete(fields.keys().next().value!);
+      fields.set(to, f = navField(grid(), x, z, REACH_M));
+    }
+    return f;
+  };
   const pools: DungeonLife['pools'] = {};
   for (const p of def.pools) { const y = p.levels[p.start]!; pools[p.id] = { from: y, to: y, start: 0, end: 0, level: p.start, told: true }; }
 
@@ -115,13 +127,16 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     way(e, x, z) {
       const g = grid(), from = cellAt(g, e.move.x, e.move.z), to = cellAt(g, x, z);
       if (from < 0 || to < 0 || from === to || straightWay(g, from, to)) return null;
-      let f = fields.get(to);
-      if (!f) {
-        if (fields.size >= FIELDS) fields.delete(fields.keys().next().value!);
-        fields.set(to, f = navField(g, x, z, REACH_M));
-      }
-      return wayPoint(f, e.move.x, e.move.z);
+      return wayPoint(fieldTo(to, x, z), e.move.x, e.move.z);
     },
+    within(e, p) {
+      const run = life.bosses.get(e.post?.boss ?? e.post?.of ?? '');
+      if (!run?.sealed?.length || isInside(run, life, p)) return true;
+      // Outside of his rooms, but perhaps on this side of the door: in the doorway, on the stair behind him.
+      const { x, z } = p.move, to = cellAt(grid(), x, z);
+      return to < 0 || wayLength(fieldTo(to, x, z), e.move.x, e.move.z) < Infinity;
+    },
+    risen: (p) => forgetFallen(life, p),
     command: (e) => commandBoss(life, e),
     pulled: (e, id) => pullPack(life, e, id),
     died: (e, earners) => someoneDied(life, e, earners),

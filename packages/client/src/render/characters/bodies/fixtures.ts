@@ -1,7 +1,7 @@
-import { mulberry32 } from '@frontier/shared';
+import { DUNGEON_IDS, mulberry32 } from '@frontier/shared';
 import { PAL } from '../../materials/palette.ts';
 import { block, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
-import { abbeyFront } from '../../env/kit/abbeyFront.ts';
+import { FRONTS_DRAWN } from '../../env/kit/fronts/index.ts';
 import type { CharacterDefinition } from '../body.ts';
 import { stillAnims } from '../clips/folk.ts';
 import type { ExtraBone, RigSpec } from '../rig.ts';
@@ -11,6 +11,8 @@ import { HERO_RIG } from './warrior.ts';
  * What one can use in a dungeon. Inked and a little brighter than the furniture around it, because it
  * is what a player looks for. Used up means "dead" to the view: the lever has been thrown, the lid is up.
  */
+/** Doors of dungeons are called this and the dungeon's id. */
+export const DOOR = 'door_';
 const wood: Paint = { c: '#7a5435', v: 0.1, top: 0.14 }, dark: Paint = { c: PAL.woodDark, v: 0.08 }, iron: Paint = { c: PAL.steelDark, top: 0.22 }, brass: Paint = { c: PAL.brass, top: 0.24 }, stone: Paint = { c: (f) => (f.g % 3 ? '#8d8878' : '#777264'), v: 0.05, top: 0.16 }, light: Paint = { c: '#a8f0e4', glow: 0.9, line: 0 };
 const still = (extras: ExtraBone[] = []): { rig: RigSpec; anim: ReturnType<typeof stillAnims>; rim: string; muzzle: { bone: string; at: V3 }; glows: string[] } => { const rig: RigSpec = { ...HERO_RIG, extras }; return { rig, anim: stillAnims(rig), rim: '#ffe6bd', muzzle: { bone: 'root', at: [0, 0.8, 0] }, glows: [] }; };
 const TAU = Math.PI * 2;
@@ -85,7 +87,7 @@ const exit: CharacterDefinition = {
   },
 };
 
-/** The front of a whole ruin, as something one can walk up to and use. World sway means something else on bodies, so it is dropped. */
-const abbeyDoor: CharacterDefinition = { ...still(), height: 6, radius: 2.2, rim: '#cfe9f2', build(b) { for (const { poly, paint: { sway: _sway, ...paint } } of abbeyFront()) if (!poly.uv) b.part('root', poly, paint); } };
+/** Whom one asks to be let in. There is nobody: the building round him is drawn by env/kit/fronts/, and he is a pebble under the sill. */
+const doorway: CharacterDefinition = { ...still(), height: 6, radius: 2.2, rim: '#cfe9f2', build(b) { b.part('root', block(0.05, 0.05, 0.05, { y0: -0.4 }), stone); } };
 
-export const FIXTURE_BODIES: Readonly<Record<string, CharacterDefinition>> = { fixture_lever: lever, fixture_wheel: wheel, fixture_chest: chest, fixture_book: book, fixture_bell: bell, fixture_shrine: shrine, fixture_exit: exit, door_drowned_abbey: abbeyDoor };
+export const FIXTURE_BODIES: Readonly<Record<string, CharacterDefinition>> = { fixture_lever: lever, fixture_wheel: wheel, fixture_chest: chest, fixture_book: book, fixture_bell: bell, fixture_shrine: shrine, fixture_exit: exit, ...Object.fromEntries([...new Set([...DUNGEON_IDS, ...Object.keys(FRONTS_DRAWN)])].map((id) => [`${DOOR}${id}`, doorway])) };
