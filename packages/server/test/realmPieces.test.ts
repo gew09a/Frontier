@@ -7,6 +7,7 @@ import { teleportPlayer } from '../src/sim/teleport.ts';
 import { castOf, extrasOf, runningPieces, startPiece, tryPiece, type Run } from '../src/world/vale/pieces.ts';
 import { installRealLand } from '../src/world/land.ts';
 import { REALM_PIECES } from '../src/world/realm/pieces/index.ts';
+import { DOWNSIDE } from '../src/world/realm/pieces/downside.ts';
 import { RIVERSIDE } from '../src/world/realm/pieces/riverside.ts';
 import { ROADSIDE } from '../src/world/realm/pieces/roadside.ts';
 import { FENSIDE } from '../src/world/realm/pieces/fenside.ts';
@@ -195,6 +196,8 @@ const HOLLOWDOWN_SAYS: Record<string, readonly [stays: string, goes: string]> = 
   'piece:men': ['They gave me this, for whoever\'s in charge. I should think that\'s you.', 'I\'ll put that the road was busy!'], 'piece:pew': ['HMMMMMMM.', 'Hm!'], 'piece:twenty': ['There\'s a day\'s pay in it. We\'re robbers, not cheats.', 'Nineteen and a BUSH, then!'],
   'piece:seven': ['Ten! I\'ve had TEN of them, all this time!', 'Sethera! No! I\'m awake! I was only resting them!'], 'piece:pairs': ['I\'ll put him with the brown one. It\'s nearly the same.', 'It\'s all right! You\'d have noticed, if it was yours!'],
   'piece:shift': ['They told me that it was a pig.', 'I\'ll go back down, then! It was only to look!'], 'piece:flour': ['If you do get them turning, would you do it quietly? I should like to be found at it.', 'It\'s sand! If anybody asks you, it\'s sand!'], 'piece:third': ['What do people do, of an evening?', 'I\'ll go on standing here, then! It\'s only habit!'],
+  'piece:wether': ['I could take it off. But then who\'d they have?', 'Slowly! SLOWLY! Oh, now look!'], 'piece:hedge': ['You have the other half. It spoils the line.', 'Mind how you go, then! I mean, RUSTLE!'], 'piece:twopence': ['And if I come at night, and I\'m wet, you\'re to say you\'ve spent them.', 'I\'ll keep them in my shoe, then! Somebody\'s bound to look there!'],
+  'piece:husband': ['Is it wicked, that I like him better? No. Don\'t say. This is his tobacco. He can\'t keep it lit.', 'It\'s nothing! I only wanted to ask somebody! He\'s no trouble!'], 'piece:dog': ['This was for the next time that they did. It\'s only cheese.', 'It\'s a VERY large dog! It\'s eaten Marjorie!'], 'piece:purple': ['So if you do see it, you needn\'t find it at once.', 'If you do see one, it\'s nobody\'s business!'],
   'piece:ticket': ['Well, I never. And nobody thought to say. What do I do with the ticket?', 'I\'ll keep you a seat!'], 'piece:verse': ['Would you stand behind me a moment? Then it\'ll look as though there were two of us.', 'Tell them I\'m coming! Tell them I\'ve got the candle!'],
 };
 const ELDERWOOD_SAYS: Record<string, readonly [stays: string, goes: string]> = {
@@ -213,11 +216,31 @@ const SALLOWFEN_SAYS: Record<string, readonly [stays: string, goes: string]> = {
   'piece:acre': ['Nobody ever has. Thank you. One almost believes it oneself.', 'Through the WALL! Well! One can have that moved!'], 'piece:boards': ['Rub that on your knees, when they start to go cold.', 'That\'s it! That\'s the way! As if you owed it money!'],
   'piece:toes': ['There\'s mud on your knee. No, leave it. That\'s how they\'ll know you.', 'Not yet, then! I\'ll leave the line empty!'], 'piece:face': ['You have this. I shan\'t want it with that face.', 'Now you\'ve made me LAUGH! Now I can start again!'], 'piece:nearly': ['Which way is it? No, don\'t tell me. Point.', 'As late as THAT? Then she\'ll have eaten without me!'],
   'piece:ears': ['That\'s eleven now who\'d know him if he came by. That\'s nearly a street.', 'He\'s taller than that! I ran out of paper!'],
+  'piece:map': ['I\'ll put you in. "Person, standing." That\'s the third dry bit this year.', 'That way\'s not ON it! Nobody\'s ever been THAT way!'],
+  'piece:string': ['Here. He\'d want you to have half of it.', 'If you trip over anything, pull TWICE!'],
+  'piece:piano': ['No, but that\'s closer than the priest.', 'If you hear it, WRITE IT DOWN!'],
+  'piece:ham': ['I\'ve never told anybody that.', 'You haven\'t seen me! I haven\'t come yet!'],
+  'piece:draw': ['You\'re doing it wrong. You\'re meant to say it\'s only luck.', 'You HAVE to! If nobody pulls, it\'s ME!'],
+  'piece:glove': ['That would be me. Thank you. I will go and find it.', 'It does not matter. I can ask somebody dry.'],
+  'piece:spoons': ['Right. I\'m going in there, and I\'m going to be ever so loud.', 'I\'ll say you\'d have come WITH me!'],
+  'piece:loaf': ['You can have the other loaf. That one hasn\'t got a hole in.', 'If it stops by YOU, you\'ve got to shout!'],
+  'piece:cow': ['You have the milk money. I shan\'t say what for.', 'Walk ROUND her!'],
+  'piece:eleven': ['Here. That\'s his penny, then. Somebody\'s got to have it.', 'Then it\'s twelve! Now I\'ve got to do it all again!'],
+  'piece:backwards': ['You\'d better have an egg. I can hear that you\'re thin.', 'You\'re looking at it! Don\'t LOOK at it!'],
+  'piece:oar': ['Have that. I was going to buy a second one, and then where would we be?', 'If he asks, I\'ve got BOTH!'],
+  'piece:tilltea': ['See? You can have half my apple. A post doesn\'t eat.', 'You didn\'t say good morning! You\'re meant to say good morning to them!'],
+  'piece:saw': ['Have that. It\'s off the good leg.', 'Well, it IS a bit to the left! I can see that myself!'],
+  'piece:pleasure': ['There. That\'s his hat. No. No, he\'s under it. He\'s under it!', 'If he asks you, there\'s HAM! Tell him there\'s ham!'],
+  'piece:words': ['Keep it somewhere dry. No charge. They send me people, after.', 'It\'s mostly "Oh", you know! If one leaves it! It\'s mostly "OH"!'],
+  'piece:fainting': ['Take the threepence. TAKE it. Oh, the poor thing!', 'THAT\'S not sad! That\'s only rude!'],
+  'piece:steeple': ['Don\'t tap twice.', 'You\'re over the VESTRY! Wipe your feet!'],
+  'piece:bucket': ['Mum said, if anybody helps, they\'re to have this.', 'Then I\'ll do it by MYSELF!'],
+  'piece:small': ['I\'ll keep them shut a bit longer. It might not have noticed.', 'Don\'t make a WIND!'],
 };
 /** What one has to have heard of already for some of them. */
 const HEARD = ['by_your_leave', 'fallen_twice', 'black_and_poor', 'to_rootholm', 'one_legged', 'bridge_graft', 'notice'].map((x) => `tale:elderwood:${x}` as TaleId);
 
-describe.each([['Hollowdown', 'hollowdown', [...ROADSIDE, ...RIVERSIDE], HOLLOWDOWN_SAYS, 11, []], ['the Elderwood', 'elderwood', WOODSIDE, ELDERWOOD_SAYS, 16, HEARD], ['the Sallowfen', 'sallowfen', FENSIDE, SALLOWFEN_SAYS, 14, []]] as const)('those one meets on the ways of %s', (_name, region, SIDE, LAST, meantAt, heard) => {
+describe.each([['Hollowdown', 'hollowdown', [...ROADSIDE, ...RIVERSIDE, ...DOWNSIDE], HOLLOWDOWN_SAYS, 11, []], ['the Elderwood', 'elderwood', WOODSIDE, ELDERWOOD_SAYS, 16, HEARD], ['the Sallowfen', 'sallowfen', FENSIDE, SALLOWFEN_SAYS, 17, []]] as const)('those one meets on the ways of %s', (_name, region, SIDE, LAST, meantAt, heard) => {
   function out(id: string, level: number = meantAt): { a: Arena; s: SimPlayer; at: { x: number; z: number }; said: () => string[]; end: () => Scene | undefined; run: () => Run | undefined } {
     const piece = SIDE.find((m) => m.id === id)!, a = createArena(CONTINENT, 5, { start: 'continent' }), s = a.join('warrior'), lines: string[] = [];
     s.p.god = true; s.p.level = level; s.p.tales = { active: [], done: [...heard] }; teleportPlayer(a.zone, s.p, piece.at.x, piece.at.z);

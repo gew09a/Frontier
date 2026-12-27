@@ -110,6 +110,7 @@ def grows(done):
     who = {k: ten(v).astype(np.float32) / 255 for k, v in g['who'].items()}
     lie = C.Lie(h, coast, ten(w['d']), ten(w['half']))
     soft = C.reach_of(p['region'], p['cost'], lie)
+    lie.region = p['region']
     wet, warm = C.climate(lie, soft, ten(w['rain']))
     whole = lambda part, v, fill=0.0: ten((lambda a: (a.__setitem__(part['win'], v), a)[1])(np.full((N, N), fill, np.float32)))
     rocky, pan = whole(g['desert'], g['desert']['rocky']), whole(g['desert'], g['desert']['pan'])

@@ -98,6 +98,7 @@ export const COVER: Readonly<Partial<Record<StructureKind, readonly [left: numbe
   dug_pit: [-3.95, 1.95, -2.48, 1.6],
   dung_heap: [-1.41, 1.59, -1.2, 1.2],
   ear_stone: [-1.53, 1.59, -1.19, 1.45],
+  eel_creel: [-4.74, 4.87, -2.63, 2.98],
   ember_brazier: [-0.51, 0.51, -0.45, 0.59],
   f_asking: [-1.2, 1.2, -0.87, 0.89],
   f_basin: [-1.17, 1.17, -1.17, 1.19],

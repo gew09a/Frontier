@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AREAS, BRIARVALE, CONTINENT, isMeant, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, regionAt, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, roomTaken, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale, CAVES, UNDER_M, sheetOf, trueDx, trueX, getsUp, spotOf,
+  onFoot, ruled, ABILITIES, AREAS, BRIARVALE, CONTINENT, isMeant, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, regionAt, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, roomTaken, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale, CAVES, UNDER_M, sheetOf, trueDx, trueX, getsUp, spotOf, isWall,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../packages/server/src/sim/entities.ts';
@@ -60,7 +60,7 @@ const VALE: Country = { zone: BRIARVALE, start: 'briarvale', bounds: VALE_BOUNDS
 export function countryOf(id: RegionId, level: number): Country {
   // Without it everything stands on the stand-in land of the tests, in other places than in the game.
   installRealLand();
-  const book = bookOf(id)!, at = [...Object.keys(book.places).map((k) => PLACES[k as PlaceId]), ...Object.values(PEOPLE).filter((o) => o.id.startsWith(`${id}:`))], leads = (o: TaleDef): number => (o.after.length === 0 ? book.tales.filter((q) => q.after.includes(o.id)).length : -1), first = [...book.tales].sort((x, y) => leads(y) - leads(x))[0]!, who = PEOPLE[first.giver], m = 220;
+  const book = bookOf(id)!, at = [...Object.keys(book.places).map((k) => PLACES[k as PlaceId]), ...Object.values(PEOPLE).filter((o) => o.id.startsWith(`${id}:`))].filter((o) => sheetOf(o.x) === 0), leads = (o: TaleDef): number => (o.after.length === 0 ? book.tales.filter((q) => q.after.includes(o.id)).length : -1), first = [...book.tales].sort((x, y) => leads(y) - leads(x))[0]!, who = PEOPLE[first.giver], m = 220;
   return { id, zone: CONTINENT, start: 'continent', cell: 1.6, road: contRoadDistance, level, from: { x: who.x + 2.2, z: who.z + 2.2 }, bounds: { minX: Math.min(...at.map((o) => o.x)) - m, maxX: Math.max(...at.map((o) => o.x)) + m, minZ: Math.min(...at.map((o) => o.z)) - m, maxZ: Math.max(...at.map((o) => o.z)) + m } };
 }
 /** Roads are what one follows when one can see them; in Briarvale nobody lies in wait beside them. */
@@ -68,6 +68,8 @@ const ROAD = 0.6;
 /** So far round the camp of somebody with a name: he has a tower and tents, and one sees them from further off than that. */
 const CAMP_M = 26;
 const between = (o: Spot, a: Spot, b: Spot): number => { const dx = b.x - a.x, dz = b.z - a.z, k = Math.max(0, Math.min(1, ((o.x - a.x) * dx + (o.z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(o.x - a.x - dx * k, o.z - a.z - dz * k); };
+/** What the way along the edge of a wall costs him, and how near is too near. */
+const BRINK = 5, BESIDE = [[0, 0], [1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]] as const;
 /** One sees it glow, and goes round it. */
 const glows = (world: CollisionWorld, x: number, z: number): boolean => world.water?.(x, z)?.kind === 'lava';
 class Ways {
@@ -82,32 +84,34 @@ class Ways {
   private at(k: number): Spot { const { W, CELL, land: { bounds } } = this; return { x: bounds.minX + (k % W) * CELL, z: bounds.minZ + Math.floor(k / W) * CELL }; }
   private key(p: Spot): number { const { W, CELL, land: { bounds } } = this; return Math.round((p.x - bounds.minX) / CELL) + Math.round((p.z - bounds.minZ) / CELL) * W; }
   private open(k: number): boolean {
-    if (this.free[k] === 0) { const p = this.at(k); this.free[k] = isClear(this.world, p.x, p.z, PLAYER_RADIUS + 0.15) && !glows(this.world, p.x, p.z) ? 1 : 2; this.cost[k] = this.land.road(p.x, p.z) < 2.5 ? ROAD : 1; }
+    if (this.free[k] === 0) { const p = this.at(k); this.free[k] = isClear(this.world, p.x, p.z, PLAYER_RADIUS + 0.15) && !glows(this.world, p.x, p.z) && !isWall(this.world, p.x, p.z) ? 1 : 2; this.cost[k] = (this.land.road(p.x, p.z) < 2.5 ? ROAD : 1) * (this.brink(p.x, p.z) ? BRINK : 1); }
     return this.free[k] === 1;
   }
-  /** Camps with somebody in them whom one had better not meet: round them, if there is a way round. */
-  keepOff: Spot[] = [];
+  /** A step beside this the ground is a wall: one slides down it, and stands at its foot again. Only where there is no other way. */
+  private brink(x: number, z: number): boolean { return BESIDE.some(([a, b]) => isWall(this.world, x + a, z + b)); }
+  /** Camps with somebody in them whom one had better not meet, and the holds of the Host, as the arrow has it: round them, if there is a way round. */
+  keepOff: (Spot & { /** So far; a camp, if nothing is said. */ r?: number })[] = [];
   /** Somebody has tried, and could not get through here. */
   private readonly barred = new Set<number>();
   shut(p: Spot): void { const { W } = this, k = this.key(p); for (const n of [k, k + 1, k - 1, k + W, k - W]) if (n >= 0 && n < this.size) { this.open(n); if (this.free[n] === 1) this.barred.add(n); this.free[n] = 2; } }
   /** Whoever has barred every way out for himself was wrong about one of them. */
   private unbar(): boolean { if (this.barred.size === 0) return false; for (const n of this.barred) this.free[n] = 1; this.barred.clear(); return true; }
   find(from: Spot, to: Spot, reach: number): Spot[] | null { return this.search(from, to, reach) ?? (this.unbar() ? this.search(from, to, reach) : null); }
-  /** Can one walk up there? Down always. By the rule of the feet themselves: a wall is asked of the ground, and nobody gets up one at a slant. */
+  /** Can one walk up there? Down always. By the rule of the feet themselves: a wall is asked of the ground, nobody gets up one at a slant, and nobody walks along the face of one either (`open`, `straight`): he slides down it. */
   private climbs(a: Spot, b: Spot): boolean { return getsUp(this.world, a.x, a.z, b.x, b.z, 0.92); }
   straight(a: Spot, b: Spot): boolean {
     if (!this.climbs(a, b)) return false;
     const n = Math.ceil(dist(a, b) / 0.5);
-    for (let i = 1; i <= n; i++) { const x = a.x + ((b.x - a.x) * i) / n, z = a.z + ((b.z - a.z) * i) / n; if (!isClear(this.world, x, z, PLAYER_RADIUS + 0.1) || glows(this.world, x, z)) return false; }
+    for (let i = 1; i <= n; i++) { const x = a.x + ((b.x - a.x) * i) / n, z = a.z + ((b.z - a.z) * i) / n; if (!isClear(this.world, x, z, PLAYER_RADIUS + 0.1) || glows(this.world, x, z) || (i < n && this.brink(x, z))) return false; }
     return true;
   }
   private search(from: Spot, to: Spot, reach: number): Spot[] | null {
     const { W, CELL, size } = this;
-    if (dist(from, to) < 40 && !this.keepOff.some((o) => between(o, from, to) < CAMP_M && dist(o, to) > CAMP_M) && this.straight(from, to)) return [to];
+    if (dist(from, to) < 40 && !this.keepOff.some((o) => between(o, from, to) < (o.r ?? CAMP_M) && dist(o, to) > (o.r ?? CAMP_M)) && this.straight(from, to)) return [to];
     const g = new Map<number, number>(), via = new Map<number, number>(), heap: [number, number][] = [];
     const push = (f: number, k: number): void => { let i = heap.push([f, k]) - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p]![0] <= f) break; heap[i] = heap[p]!; i = p; } heap[i] = [f, k]; };
     const pop = (): [number, number] => { const top = heap[0]!, end = heap.pop()!; if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1]![0] < heap[c]![0]) c++; if (heap[c]![0] >= end[0]) break; heap[i] = heap[c]!; i = c; } heap[i] = end; } return top; };
-    const start = this.key(from), shut = new Set<number>(), off = this.keepOff.filter((o) => dist(o, to) > CAMP_M);
+    const start = this.key(from), shut = new Set<number>(), off = this.keepOff.filter((o) => dist(o, to) > (o.r ?? CAMP_M));
     g.set(start, 0); push(0, start);
     while (heap.length) {
       const [, k] = pop(), p = this.at(k);
@@ -122,7 +126,7 @@ class Ways {
       for (const [dx, dz, c] of [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]] as const) {
         const n = k + dx + dz * W;
         if (n < 0 || n >= size || shut.has(n) || !this.open(n)) continue;
-        const cost = g.get(k)! + c * CELL * this.cost[n]! * (off.length > 0 && off.some((o) => dist(o, this.at(n)) < CAMP_M) ? 8 : 1);
+        const cost = g.get(k)! + c * CELL * this.cost[n]! * (off.length > 0 && off.some((o) => dist(o, this.at(n)) < (o.r ?? CAMP_M)) ? 8 : 1);
         if (cost >= (g.get(n) ?? Infinity)) continue;
         if (!this.climbs(p, this.at(n))) continue;
         g.set(n, cost); via.set(n, k); push(cost + dist(this.at(n), to) * ROAD, n);
@@ -146,7 +150,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   let ways = above, under: Ways | null = null;
   const mapFor = (): void => { ways = sheetOf(p.move.x) === 0 ? above : under ??= new Ways(zone.collision, { ...land, cell: 0.8, road: () => Infinity, bounds: { minX: land.bounds.minX + UNDER_M, maxX: land.bounds.maxX + UNDER_M, minZ: land.bounds.minZ, maxZ: land.bounds.maxZ } }); };
   // Getting ready sends one off to one's country; from there to the person with whom it begins.
-  if (land.level > 1) { makeReady(a.world, p, land.level); /* That takes him to the country's town first. Nobody there has seen him, and he has not seen it. */ if (land.as) p.level = 1; a.run(5000); if (land.from) p.ways = []; }
+  if (land.level > 1) { makeReady(a.world, p, land.level, undefined, !!land.from); /* Without a place of his own that takes him to the country's town first. Nobody there has seen him, and he has not seen it. */ if (land.as) p.level = 1; a.run(5000); if (land.from) p.ways = []; }
   if (land.done) p.tales = { active: [], done: [...land.done] };
   if (land.as) { const o = land.as; setLevel(zone, p, o.level); Object.assign(p, { tales: o.tales, inv: o.inv, skills: o.skills, finds: o.finds }); p.self.xp = o.xp; refreshBuild(p); recalcStats(p); }
   if (land.from) { teleportPlayer(zone, p, land.from.x, land.from.z); a.run(3000); }
@@ -188,7 +192,10 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   function* stands(ms: number, part: string): Step { out.window[part] = (out.window[part] ?? 0) + ms; yield* wait(ms, 'read'); }
   function* wait(ms: number, what: What): Step { const until = a.now + ms; s.halt(); while (a.now < until) yield what; }
   /** Those one cannot get at from where one is. */
-  const never = new WeakSet<EnemyEntity>();
+  // Whom he has given up; and in a country of walls whoever stands on a ledge no feet get to. Anybody sees that, and looks for another goat.
+  const gaveUp = new WeakSet<EnemyEntity>(), feet = land.id && ruled(land.id) ? onFoot(land.id) : null, where = new WeakMap<EnemyEntity, Spot & { no: boolean }>();
+  const onLedge = (e: EnemyEntity): boolean => { if (!feet || sheetOf(e.move.x) !== 0) return false; const w = where.get(e); if (w && dist(w, e.move) < 3) return w.no; const no = regionAt(e.move.x, e.move.z) === land.id && !feet.reach(e.move.x, e.move.z, 2.5); where.set(e, { x: e.move.x, z: e.move.z, no }); return no; };
+  const never = { add: (e: EnemyEntity): void => { gaveUp.add(e); }, has: (e: EnemyEntity): boolean => gaveUp.has(e) || onLedge(e) };
   /** Somebody with a skull beside the name, too close to this spot for comfort. */
   const boss = (at: Spot, r = 24): boolean => [...zone.enemies.values()].some((e) => e.state !== 'dead' && e.def.rank !== 'normal' && p.level < e.level + 2 && dist(e.home, at) < r);
   const attackers = (): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.state === 'combat' && e.target === p.id && far(e) < 40 && !(never.has(e) && far(e) > 5)).sort((x, y) => far(x) - far(y));
@@ -328,6 +335,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     if (sheetOf(to.x) !== sheetOf(p.move.x)) { yield* throughMouth(to); if (p.state === 'dead' || sheetOf(to.x) !== sheetOf(p.move.x)) return; }
     if (fights) { yield* ride(to); yield* saddle(to); }
     ways.keepOff = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.def.rank !== 'normal' && !e.mild && p.level < e.level + 2).map((e) => e.home);
+    if (land.id) for (const h of zone.war?.holds.values() ?? []) if (h.def.id !== storming && h.s.owner !== 'free' && dist(h.def, p.move) < 900) ways.keepOff.push({ x: h.def.x, z: h.def.z, r: h.def.r + 24 });
     let path = ways.find(p.move, to, reach), best = Infinity, bestAt = a.now, tries = 0; const fell = out.deaths;
     // Run into a corner between two walls, he once stood there for half an hour: back out of it first.
     if (!path) { log(`${clock(now())}  no way to ${to.x.toFixed(0)}, ${to.z.toFixed(0)}`); if (fights) yield* getOut(); return; }
@@ -601,7 +609,9 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         continue;
       }
       if (run && run.piece.id !== 'piece:stampede' && run.piece.id !== 'piece:stack') {
-        const stuck = run.piece.id === 'piece:lanterns' ? extrasOf(zone, run).filter((e) => run.part.get(e.id)!.startsWith('stuck')).sort((x, y) => far(x) - far(y))[0] : undefined, called = run.piece.id === 'piece:service' ? extrasOf(zone, run).find((e) => e.state !== 'dead' && (run.text.endsWith(e.name) || (/no name/.test(run.text) && e.name === 'Nobody Knows'))) : undefined, to = stuck?.move ?? called?.move ?? (run.piece.id === 'piece:climb' ? { x: -35.4, z: -221 } : run.piece.id === 'piece:offduty' ? { x: -36, z: -273 } : run.piece.at);
+        const stuck = run.piece.id === 'piece:lanterns' ? extrasOf(zone, run).filter((e) => run.part.get(e.id)!.startsWith('stuck')).sort((x, y) => far(x) - far(y))[0] : undefined, called = run.piece.id === 'piece:service' ? extrasOf(zone, run).find((e) => e.state !== 'dead' && (run.text.endsWith(e.name) || (/no name/.test(run.text) && e.name === 'Nobody Knows'))) : undefined, to = stuck?.move ?? called?.move ?? (run.piece.id === 'piece:climb' ? { x: -35.4, z: -221 } : run.piece.id === 'piece:offduty' ? { x: -36, z: -273 } : run.aim ?? run.piece.at);
+        // Whoever is told to stand still stands still.
+        if (/^He is looking at you/.test(run.text)) { s.halt(); yield 'work'; continue; }
         if (dist(p.move, to) > 1.2) { s.input.yaw = Math.atan2(to.x - p.move.x, to.z - p.move.z); const w = keep(to, 1); for (let i = 0; i < 20; i++) { const n = w.next(); if (n.done) { kept = null; break; } yield n.value; } } else { s.halt(); }
         yield 'idle'; continue;
       }
@@ -618,7 +628,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     return open.reduce((a, b) => (off(b) < off(a) - 1 ? b : a));
   };
   /** Where the arrow has sent him, and there was nothing. */
-  const sent = new Set<string>();
+  /** Pages asked for in vain. Whoever fell on the way there has not asked: he sets out again, four times at the most. */
+  const sent = new Set<string>(), astray = new Map<string, number>();
   /** Whoever stands beside him at the start may be from next door: he is the one who sends him in. */
   const inLand = (o: Spot): boolean => !land.id || regionAt(trueX(o.x), o.z) === land.id || (!!land.from && dist(o, land.from) < 5);
   function* live(): Step {
@@ -639,6 +650,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         if (t.level > p.level + 1 || (t.hard && p.level < Math.min(10, t.level + 1))) continue;
         // With --alone: a camp of the Host says that it is for two or three, and he believes it.
         if (alone && t.goals[i]!.t === 'hold') continue;
+        // He knows no way about a dungeon, and none of this is about one.
+        if ((t.goals[i] as { inside?: string }).inside) continue;
         const to = w.goals[0]; if (!to) continue;
         plans.push({ later: waitsForFriends({ d: t, ready: false }, p.level, true), at: to, d: Math.max(0, d(to) - to.r) + 15 * Math.max(0, t.level - p.level) + tried * 120, what: `${t.name}: ${(t.goals[i] as TaleGoal).label ?? ''}`, run: function* () { const before = w.parts.join(), n = p.level, fell = out.deaths; yield* pursue(t, i); listen(); const w2 = wire(w.id); if (out.deaths > fell) beaten.set(w.id, { level: p.level, n: (beaten.get(w.id)?.n ?? 0) + 1, at: now() }); else if (w2 && w2.status === 'active' && w2.parts.join() === before && p.level === n) hopeless.set(w.id, tried + 1); } });
       }
@@ -646,7 +659,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       for (const e of zone.npcs.values()) if (e.person && has(e) && (missed.get(e.person.id) ?? 0) < 4) plans.push({ d: d(e.move) + (d(e.move) < 50 ? 0 : 60) + 80 * (missed.get(e.person.id) ?? 0), at: e.move, what: `a golden mark: ${e.person.name}`, run: () => visit(e) });
       // The next page of the country's thread, wherever that is: the arrow goes there of its own accord.
       const page = land.id && tales ? openPage({ log: tales.log, done: new Set([...p.tales.done, ...sent]) }, p.level, land.id) : null;
-      if (page) plans.push({ d: d(PEOPLE[page.giver]) + 60, at: PEOPLE[page.giver], what: `the next page: ${PEOPLE[page.giver].name}, ${page.name}`, run: function* () { const had = tales!.log.length + p.tales.done.length; yield* call(page.giver); listen(); if (tales!.log.length + p.tales.done.length === had) sent.add(page.id); } });
+      if (page) plans.push({ d: d(PEOPLE[page.giver]) * 0.75, at: PEOPLE[page.giver], what: `the next page: ${PEOPLE[page.giver].name}, ${page.name}`, run: function* () { const had = tales!.log.length + p.tales.done.length; yield* call(page.giver); listen(); if (tales!.log.length + p.tales.done.length !== had) return; const e = person(page.giver), n = (astray.get(page.id) ?? 0) + 1; astray.set(page.id, n); if ((e && d(e.move) < 8) || n >= 4) sent.add(page.id); } });
       const trainer = [...zone.npcs.values()].find((e) => e.person?.trainer === classId);
       if (trainer && lessons().length > 0) plans.push({ at: trainer.move, d: d(trainer.move) * (lessons().length > 1 ? 0.6 : 0.9), what: 'a lesson', run: () => visit(trainer) });
       // Nothing left to drink, and money in the purse: on the way past, or when it is not far.

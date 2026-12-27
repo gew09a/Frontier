@@ -17,7 +17,7 @@ const did = (p: PlayerEntity, ...ids: readonly string[]): boolean => ids.some((i
 
 /** He has stolen a sheep, which is what one does here. This one comes after him. */
 const EWE: Piece = meeting({
-  id: 'ewe', title: 'She Followed Him Home', body: 'folk_peddler', name: 'A Thief With a Sheep', comes: 'A man is hurrying towards you. A sheep is hurrying after him',
+  roams: true, id: 'ewe', title: 'She Followed Him Home', body: 'folk_peddler', name: 'A Thief With a Sheep', comes: 'A man is hurrying towards you. A sheep is hurrying after him',
   meant: here,
   beside(zone, run, e, p) {
     const ewe = extrasOf(zone, run, 'ewe')[0] ?? extra(zone, run, 'sheep', '', e.move.x - Math.sin(e.move.yaw) * 3, e.move.z - Math.cos(e.move.yaw) * 3, e.move.yaw, 'ewe');
@@ -67,7 +67,7 @@ const TAPE: Piece = meeting({
 
 /** Piers Lannock has asked Dawnhold for men, and has filled in the form. This is what they had. */
 const MEN: Piece = meeting({
-  id: 'men', title: 'The Men', body: 'folk_reeve', name: 'A Clerk From Dawnhold', comes: 'Somebody in good shoes is hurrying after you',
+  roams: true, id: 'men', title: 'The Men', body: 'folk_reeve', name: 'A Clerk From Dawnhold', comes: 'Somebody in good shoes is hurrying after you',
   meant: (p) => here(p) && (p.level >= 10 || did(p, 'downriver', 'chandler')),
   tick(m) {
     const { zone, run, e, p, age } = m;
@@ -112,7 +112,7 @@ const PEW: Piece = meeting({
 
 /** The Host is one short in the row, and he is a long way off on one boot (hue.ts). The sergeant has an inspection, and Pennygate is only over the hill. */
 const TWENTY: Piece = meeting({
-  id: 'twenty', title: 'Twenty', body: 'host_levy', name: 'A Sergeant With a List', comes: 'A sergeant of the Host is waving at you. He has nothing in the other hand but a pencil',
+  roams: true, id: 'twenty', title: 'Twenty', body: 'host_levy', name: 'A Sergeant With a List', comes: 'A sergeant of the Host is waving at you. He has nothing in the other hand but a pencil',
   meant: (p) => here(p) && p.level >= 10,
   tick(m) {
     const { zone, run, e, p, age } = m;

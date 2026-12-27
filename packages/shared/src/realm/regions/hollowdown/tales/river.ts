@@ -21,10 +21,10 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
   },
   withies: {
     level: 14, name: 'Stronger Baskets', giver: 'anstey', after: ['forty_one'],
-    text: 'My withies are out in the Osiers, seven bundles, and nobody will go in.\n\nBaskets, now, you\'re thinking. You wait till you\'ve to carry somebody up from the water and there\'s nothing to carry them in.',
+    text: 'My withies are out in the Osiers, seven bundles, and nobody will go in.\n\nBaskets, at a time like this, you\'re thinking. You wait till you\'ve to carry somebody up from the water and there\'s nothing to carry them in.',
     calls: 'Tied with red! If it isn\'t tied with red it isn\'t mine!',
     wait: 'They\'re standing in the wet along the bank, tied with red. If it isn\'t tied with red it isn\'t mine.',
-    done: 'That\'s hardly swelled. I\'ll do the long ones first. Six foot, with a handle either end.\n\nTake these. My husband says they\'re too good to wear. He\'s got two feet and he\'s saving them.',
+    done: 'That\'s hardly swelled. I\'ll do the long ones first. Six foot, with a handle either end.\n\nTake these. My husband says they\'re too good to wear. He never has.',
     goals: [use('withy_bundle', 7, 'Bundles of withies', 'osiers')], pay: { gear: ['feet', 'hands'] },
   },
   pennies: {
@@ -39,16 +39,16 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     level: 13, name: 'Lamps on the Wrong Bank', giver: 'lannock', ender: 'trow', after: ['pennies'],
     text: 'Eleven barges in a year, all on the one bend. There\'s a row of lamps, and no water under them.\n\nI asked Dawnhold for men, and Dawnhold sent a form. Put out five, and tell Enoch Trow. He\'s sat by what\'s left of his.',
     calls: 'And as many of the people who light them as feel strongly about it!',
-    wait: 'South, past the Osiers, where the bank turns to sand. Count the masts sticking up, and that\'s the place.',
+    wait: 'South, along the bank, where it turns to sand. Count the masts sticking up, and that\'s the place.',
     done: 'Black as a boot out there. That\'s how it ought to look.\n\nTwenty years I steered by the one lamp, and there was always water under it. Then one night they\'d moved it forty yards, and I\'d said good evening to it before I knew.',
     goals: [use('false_lamp', 5, 'Lamps put out', 'barge_graves'), kill(['low_water_man', 'low_water_netter'], 6, 'Low Water men slain', 'barge_graves')], pay: { gear: ['head', 'legs'] },
   },
   forty_hundredweight: {
-    level: 13, name: 'Forty Hundredweight', giver: 'trow', ender: 'philippa', after: ['lethera', 'pennies'],
+    level: 14, name: 'Forty Hundredweight', giver: 'trow', ender: 'philippa', after: ['lethera', 'pennies'],
     text: 'Wreckers take wine. These left the brandy and took my papers.\n\nGet five of the bills off them. Not for me, I know what I was carrying. Show the Sister at the staithe, because one word keeps coming up on them, and it\'s "Orla".',
     calls: 'Folded small! Try the hats!',
     wait: 'Folded small. Try the hats.',
-    done: 'Lead. Forty hundredweight, to the Abbey. And we never had a roof mended in my time.\n\nIt weighs as much as not burying people. He had them sewn up with it. And he kept the pennies.',
+    done: 'Lead. Forty hundredweight, to the Abbey. And we never had a roof mended in my time.\n\nSo they were never buried. The Abbot had them sewn up with it, and put them back in the river. And he kept the pennies.',
     goals: [collect(['low_water_man', 'low_water_netter'], 5, 'Bills of lading', 'barge_graves', 0.5)], pay: { gear: ['waist', 'wrists'] },
   },
   night_ferry: {

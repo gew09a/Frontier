@@ -5,6 +5,7 @@ import { AREAS, CAMPS, ENTRY, HUBS, NAMED, PATROLS, TRACKS, WILD } from './place
 import { BURNING } from './tales/burning.ts';
 import { HATBOX } from './tales/hatbox.ts';
 import { KEEP } from './tales/keep.ts';
+import { LIGHT } from './tales/light.ts';
 import { MUD } from './tales/mud.ts';
 import { ONWARD } from './tales/onward.ts';
 import { PEAT } from './tales/peat.ts';
@@ -22,5 +23,6 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const SALLOWFEN = region({
   id: 'sallowfen', hubs: HUBS, areas: AREAS, entry: ENTRY, lanes: TRACKS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...KEEP, ...ROWS, ...PEAT, ...MUD, ...STILTS, ...WAITING, ...BURNING, ...TIDE, ...HATBOX, ...ONWARD }, tasks: TASKS,
+  thread: 'The light in the south, night {n} of {of}',
+  tales: { ...KEEP, ...LIGHT, ...ROWS, ...PEAT, ...MUD, ...STILTS, ...WAITING, ...BURNING, ...TIDE, ...ONWARD, ...HATBOX }, tasks: TASKS,
 });
