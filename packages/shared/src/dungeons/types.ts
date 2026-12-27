@@ -59,6 +59,12 @@ export interface PoolDef {
   look?: string;
 }
 
+/** A ring of floor that can turn, and takes along whoever stands on it. It does no harm: it makes the next thing on the floor harder to leave. */
+export interface TurnDef { id: string; x: number; z: number; /** From this far out to that. What lies inside stands still. */ from: number; to: number; /** At its outer edge, m/s. A little below walking pace: up to 3.2. */ mps: number; /** How it looks: see TURNS in the client's env/dungeon/turns.ts. */ look?: string }
+
+/** A part of the floor on which people are counted: `r` round it, or a rectangle along its yaw. */
+export interface PanDef { id: string; x: number; z: number; r?: number; hx?: number; hz?: number; yaw?: number }
+
 /** Furniture: drawn, and stood in the way of. `h` as for colliders: from 1.6 on it hides whoever is behind it. */
 export interface PropDef { kind: string; x: number; z: number; yaw?: number; s?: number; /** Drawn only. */ soft?: boolean; /** Metres above the floor. */ lift?: number; /** Which of its looks. */ v?: number }
 
@@ -185,6 +191,16 @@ export type Act =
   | { t: 'go'; mark: string; ms: number }
   /** For adds and packs: everybody of this kind, gone. */
   | { t: 'dismiss'; enemy: EnemyId }
+  /** A floor begins to turn, or stops: 1 clockwise from above, -1 the other way, 0 stands. */
+  | { t: 'turn'; floor: string; speed: number; seconds: number }
+  /**
+   * Weighed by where one stands. He casts `abil`; when he is done the heads on every pan are counted, sacks included. The fullest
+   * is found heavy and gets `lands`, a warning like any other, in its middle: whoever stands there has to leave. All the
+   * same, and nobody has to: then `even` follows.
+   */
+  | { t: 'weigh'; pans: readonly string[]; abil: string; lands: string; even?: readonly Act[] }
+  /** So many heads more on a pan until it has been weighed: a sack, a stone. */
+  | { t: 'load'; pan: string; n: number }
   | { t: 'wait'; ms: number };
 
 /**
@@ -204,6 +220,18 @@ export interface PhaseDef {
   /** Again and again while it lasts. */
   every?: readonly { ms: PerPlayers; first: number; do: readonly Act[] }[];
 }
+/**
+ * The other of two. Both have a life of their own. Whoever of them is beaten first goes down on his knees and cannot be hurt; if
+ * the other one still stands after `withinMs`, he gets up again with `share` of his health. The fight is measured, phased and
+ * paid as one: a phase begins when what both have left together falls to its share.
+ */
+export interface TwinDef { enemy: EnemyId; x: number; z: number; yaw: number; withinMs: PerPlayers; share: number; /** Said by the one who is still up, and by the one who gets up again. */ falls?: string; rises?: string }
+/**
+ * He takes hold of somebody: one of his abilities, drawn on the ground like any other, leaves `aura` on whomever it strikes. Him he
+ * carries in a straight line to the nearest of `to` while he casts `abil`, whose effects wait there. Free again: when his cast is
+ * broken, or when he has lost `free` of his health since he took hold.
+ */
+export interface CarryDef { aura: string; abil: string; to: readonly string[]; free: PerPlayers; say?: string }
 export interface BossDef {
   id: string;
   enemy: EnemyId;
@@ -226,6 +254,10 @@ export interface BossDef {
   loot: string;
   /** Not there before this has happened. */
   waits?: string;
+  /** Two who must fall together: the other one. */
+  twin?: TwinDef;
+  /** Takes hold of people and carries them off. */
+  carries?: CarryDef;
   /** A charge that ends beside one of these marks ends badly for whoever charged. */
   crash?: { abil: string; at: readonly string[]; within: number; aura: string; say?: string };
 }
@@ -263,6 +295,8 @@ export interface DungeonDef {
   gates: readonly GateDef[];
   pools: readonly PoolDef[];
   props: readonly PropDef[];
+  turns?: readonly TurnDef[];
+  pans?: readonly PanDef[];
   fixtures: readonly FixtureDef[];
   packs: readonly PackDef[];
   traps: readonly TrapDef[];

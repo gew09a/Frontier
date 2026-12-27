@@ -8,6 +8,7 @@ import { part, type Prop } from '../prop.ts';
  * parted in the middle like the curtains of a bed. Everything in front of it is clean, folded, and in rows by size.
  * Stands on the walls of shared/src/dungeons/fronts.ts; the way in is at the origin and looks along +z.
  */
+const TAU = Math.PI * 2;
 const crag: Paint = { c: (f) => (f.g % 4 === 0 ? '#51554f' : f.g % 3 ? '#62665d' : '#6f7267'), v: 0.06, top: 0.16, surf: 'stone', fade: [-0.5, 4.5, 0.6] };
 const SILK: Paint = { c: '#bcc3bf', v: 0.02, top: 0.04, glow: 0.1, surf: 'cloth' }, LIT: Paint = { c: '#c2d0cb', v: 0.02, top: 0, glow: 0.3, surf: 'cloth' };
 
@@ -39,9 +40,9 @@ export function silkFront(_v = 0, d: Detail = 0): Prop {
     ...(d ? [] : [at(rockOf(3, 4.4, 3), -7.3, -0.5, 0.7), at(rockOf(2.8, 3.2, 3), 7.5, -0.6, -0.6), xf(warp(block(3.6, 1.2, 2.6, { bev: 0.2, n: 2 }), (x, y, z) => [x, y + 0.2 * Math.sin(x * 1.6), z + 0.15 * Math.cos(x * 2)]), { p: [0, 6.2, -1.2], r: [0.12, 0.05, 0.03] })]),
   ), crag));
   // What is behind is not dark. That is the first thing one notices.
-  out.push(part(xf(block(2.6, 5.4, 0.1, { y0: -0.2 }), { p: [0, 0, -1.9] }), { c: '#5f7f78', glow: 0.5, v: 0, top: 0, surf: 'none' }), part(xf(block(1.1, 4.4, 0.06, { y0: 0 }), { p: [0.1, 0, -1.82] }), { c: '#a9cfc3', glow: 0.6, v: 0, top: 0, surf: 'none' }));
+  out.push(part(xf(block(2.6, 5.4, 0.1, { y0: -0.2 }), { p: [0, 0, -1.9] }), { c: '#5f7f78', glow: 0.5, v: 0, top: 0, surf: 'none' }), part(join(...[0, 1, 2].map((i) => xf(loft([{ y: 0, rx: 1 - i * 0.26, rz: 0.02 }, { y: 2.2, rx: 0.84 - i * 0.24, rz: 0.02 }, { y: 4.2 - i * 0.5, rx: 0.34 - i * 0.08, rz: 0.02 }, { y: 4.7 - i * 0.6, rx: 0.02, rz: 0.01 }], { n: 12 }), { p: [0.05, 0, -1.82 + i * 0.03] }))), { c: (f) => (f.y > 2.4 ? '#7fa9a0' : '#a3c9bd'), glow: 0.55, v: 0, top: 0, surf: 'none' }));
   // Sheet behind sheet, from the lip down; the nearest ones drawn aside.
-  const hang = (w: number, len: number, x: number, y: number, z: number, o: { pleat?: number; w1?: number; yaw?: number; lean?: number } = {}): Poly => xf(cloth({ w0: w, w1: o.w1 ?? w * 1.05, len, cols: d ? 3 : Math.max(5, Math.round(w * 3)), rows: d ? 2 : 6, pleat: o.pleat ?? 0.09, belly: 0.3, thick: 0.03, hem: (u) => 0.12 * Math.sin(u * 5) }), { p: [x, y, z], r: [0, o.yaw ?? 0, o.lean ?? 0] });
+  const hang = (w: number, len: number, x: number, y: number, z: number, o: { pleat?: number; w1?: number; yaw?: number; lean?: number } = {}): Poly => xf(warp(cloth({ w0: w, w1: o.w1 ?? w * 1.05, len, cols: d ? 3 : Math.max(5, Math.round(w * 3)), rows: d ? 2 : 6, pleat: o.pleat ?? 0.09, belly: 0.3, thick: 0.03, hem: (u) => 0.12 * Math.sin(u * 5) }), (px, py, pz) => [px, py + 0.3 * Math.cos((px / w) * TAU * 2) * Math.max(0, 1 + py / len) ** 2, pz]), { p: [x, y, z - 0.1 * len], r: [-0.1, o.yaw ?? 0, o.lean ?? 0] });
   out.push(part(join(hang(4.4, 8.4, -2.9, 9.3, -0.5, { w1: 3.2, yaw: 0.16 }), hang(4.2, 7.6, 3.1, 8.6, -0.55, { w1: 3.0, yaw: -0.18 }), hang(2.6, 5.4, 0, 11.6, -1.5, { pleat: 0.05 })), LIT));
   out.push(part(join(hang(2.3, 8.2, -2.5, 8.3, 0.12, { w1: 0.72, pleat: 0.16, lean: 0.075 }), hang(2.3, 7.8, 2.55, 7.9, 0.08, { w1: 0.68, pleat: 0.16, lean: -0.08 }), hang(3.0, 5.2, -7.4, 6.6, 0.5, { yaw: 0.5 }), hang(2.8, 4.6, 7.7, 5.8, 0.4, { yaw: -0.5 })), SILK));
   // Cords that tie them back, and the threads everything hangs on.

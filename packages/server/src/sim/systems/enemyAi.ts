@@ -50,7 +50,7 @@ function think(zone: Zone, e: EnemyEntity): void {
   if (e.ai.state === 'idle' || e.ai.state === 'roam' || e.ai.state === 'march' || e.ai.state === 'hunt') lookForPrey(zone, e);
   if (e.ai.since < 0) setAiState(zone, e, e.ai.state);
   // A script may have other plans for it.
-  if (e.post?.boss !== undefined && zone.dungeon?.command(e)) return;
+  if (e.post && zone.dungeon?.command(e)) return;
   const next = STATES[e.ai.state].tick(zone, e);
   if (next) setAiState(zone, e, next);
 }
