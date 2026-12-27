@@ -23,7 +23,7 @@ export function createHalls(ui: Ui, parent: HTMLElement): Part {
       id = d.id;
       name(def.name.replace(/^The /, ''));
       list.replaceChildren();
-      rows = def.bosses.map((b) => { const r = div('foe', list); div('foe__mark', r); div('foe__name', r, ENEMIES[b.enemy].name); if (b.optional) div('foe__opt', r, 'if you like'); return { id: b.id, el: r, look: oneOf(r, 'is-'), was: '' }; });
+      rows = def.bosses.map((b) => { const r = div('foe', list); div('foe__mark', r); div('foe__name', r, b.name ?? ENEMIES[b.enemy].name); if (b.optional) div('foe__opt', r, 'if you like'); return { id: b.id, el: r, look: oneOf(r, 'is-'), was: '' }; });
     }
     // What it is meant for is only said to whoever has come with fewer.
     size(`${d.size === 1 ? 'For one alone' : `For a party of ${d.size}`}${d.size < partyOf(d.id)[0] ? `\n${meantFor(d.id)}` : ''}`);

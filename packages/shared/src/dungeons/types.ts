@@ -254,6 +254,8 @@ export interface CarryDef { aura: string; abil: string; to: readonly string[]; f
 export interface BossDef {
   id: string;
   enemy: EnemyId;
+  /** What the fight is called in the list, when that is not the name of whoever leads it. */
+  name?: string;
   room: string;
   x: number; z: number; yaw: number;
   /** Optional ones do not count toward the end. */
