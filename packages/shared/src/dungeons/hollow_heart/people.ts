@@ -70,7 +70,7 @@ export const HEART_ABILITIES: readonly EnemyAbilityDef[] = [
     effects: [{ t: 'damage', base: 12, coeff: 1.1, life: 0.41 }, { t: 'aura', aura: 'set_fast', on: 'target' }], fx: { cast: 'throw', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 2.9 }, at: 'scatter', count: 4, staggerMs: 280 }, ai: { minRange: 0, maxRange: 30, weight: 4 } },
   /** Whoever is in it when it closes goes along (see `carries`). */
   { ...base, id: 'e_swallow', name: 'Swallow', school: 'nature', target: 'enemy', area: { k: 'aroundTarget', r: 3, maxTargets: 1 }, range: 26, castMs: 1700, cooldownMs: 24_000,
-    effects: [{ t: 'damage', base: 8, coeff: 0.8, life: 0.16 }, { t: 'aura', aura: 'swallowed', on: 'target' }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 3 }, at: 'target' }, ai: { minRange: 0, maxRange: 26, weight: 6 } },
+    effects: [{ t: 'damage', base: 8, coeff: 0.8, life: 0.22 }, { t: 'aura', aura: 'swallowed', on: 'target' }], fx: { cast: 'slam', tier: 'large' }, telegraph: { shape: { k: 'circle', r: 3 }, at: 'target' }, ai: { minRange: 0, maxRange: 26, weight: 6 } },
   { ...base, id: 'e_keep', name: 'Keep', school: 'nature', target: 'none', area: single, range: 40, castMs: 4200, cooldownMs: 0, interruptible: true,
     effects: [{ t: 'damage', base: 26, coeff: 2.2, life: 0.56 }], fx: { cast: 'channel', tier: 'large' }, ai: { minRange: 0, maxRange: 0, weight: 0 } },
   { ...base, id: 'e_drip_burst', name: 'Splash', school: 'nature', target: 'none', area: { k: 'aroundSelf', r: 3, maxTargets: 20 }, range: 3, castMs: 1400, cooldownMs: 5000,
