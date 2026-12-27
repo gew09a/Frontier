@@ -14,7 +14,7 @@ const over = (w: FrontWall, x: number, z: number, slack: number): boolean => {
 function standing(id: string, from = 0.7, to = 1.9): [number, number][] {
   const out: [number, number][] = [];
   for (const { poly, paint } of frontDrawn(id)) {
-    if (poly.uv || (typeof paint.c === 'string' && (paint.glow ?? 0) > 0.05)) continue;
+    if (poly.uv || (typeof paint.c === 'string' && (typeof paint.glow === 'number' ? paint.glow : 0) > 0.05)) continue;
     // Shape by shape: a rope or a stalk of silk is nothing.
     for (let i = 0; i < poly.p.length; i += 3) if (poly.p[i + 1]! > from && poly.p[i + 1]! < to) out.push([poly.p[i]!, poly.p[i + 2]!]);
   }
