@@ -9,7 +9,7 @@ import type { BossRun } from './bosses.ts';
 import type { DungeonLife } from './life.ts';
 
 /** What moves across a room, and what goes off by the clock. */
-export interface LiveHazard extends HazardPath { id: number; def: HazardDef; by: Attacker; run: BossRun; /** Player → last time it got them. */ hit: Map<number, number> }
+export interface LiveHazard extends HazardPath { id: number; def: HazardDef; /** The mark it comes from. */ from: string; by: Attacker; run: BossRun; /** Player → last time it got them. */ hit: Map<number, number> }
 
 /** An arm that comes round again may hit again; a wave has one try at everybody. */
 const AGAIN_MS = 900;
@@ -22,17 +22,18 @@ export function startHazards(life: DungeonLife, run: BossRun, e: EnemyEntity, ru
   const { zone } = life;
   for (const r of runs) {
     const def = life.def.hazards.find((h) => h.id === r.hazard)!, at = zone.now + (r.delayMs ?? 0), start = at + r.warnMs, end = start + forPlayers(r.seconds, run.fight.size) * 1000;
-    const h: LiveHazard = { id: zone.nextId(), def, by: { ...snapshotAttacker(e), crit: 0 }, run, hit: new Map(), ...pathOf(r, life.def.marks), start, end };
+    const h: LiveHazard = { id: zone.nextId(), def, from: r.at, by: { ...snapshotAttacker(e), crit: 0 }, run, hit: new Map(), ...pathOf(r, life.def.marks), start, end };
     life.hazards.push(h);
     emitAt(zone, { e: 'haz', id: h.id, hazard: def.id, x: h.x, z: h.z, yaw: h.yaw, x2: h.x2, z2: h.z2, yaw2: h.yaw2, at: round2(at), start: round2(start), end: round2(end) }, h.x, h.z);
   }
 }
 
-export function dropHazards(life: DungeonLife, run: BossRun): void {
-  if (life.hazards.length === 0) return;
-  for (const h of life.hazards) if (h.run === run) emitAt(life.zone, { e: 'hazStop', id: h.id }, h.x, h.z);
-  life.hazards = life.hazards.filter((h) => h.run !== run);
-}
+const stop = (life: DungeonLife, which: (h: LiveHazard) => boolean): void => {
+  for (const h of life.hazards) if (which(h)) emitAt(life.zone, { e: 'hazStop', id: h.id }, h.x, h.z);
+  life.hazards = life.hazards.filter((h) => !which(h));
+};
+export const dropHazards = (life: DungeonLife, run: BossRun): void => stop(life, (h) => h.run === run);
+export const quell = (life: DungeonLife, marks: readonly string[]): void => stop(life, (h) => marks.includes(h.from));
 
 const pose: HazardPose = { x: 0, z: 0, yaw: 0, r: 0 };
 
@@ -57,7 +58,7 @@ export function runHazards(life: DungeonLife): void {
 
 function strike(life: DungeonLife, h: LiveHazard, p: PlayerEntity): void {
   const { zone } = life, { def } = h;
-  damage(zone, h.by, p, { base: life.cost(p, def.hurt, h.run.fight.size), coeff: 0, sure: true, school: def.school, abil: `h_${def.id}`, kind: 'direct' });
+  damage(zone, h.by, p, { base: life.cost(p, def.hurt, h.run.fight.size, h.run.fight.without), coeff: 0, sure: true, school: def.school, abil: `h_${def.id}`, kind: 'direct' });
   if (p.state as string === 'dead' || p.mods.taken <= 0 || p.god) return;
   if (def.aura) applyAura(zone, p, def.aura, h.by, zone.now);
   if (!def.shove || p.move.dashT > 0) return;

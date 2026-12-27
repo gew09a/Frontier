@@ -1,4 +1,4 @@
-import { DUNGEON_MAX_PLAYERS, clampPlayers, groundOf, wonBy, type FixtureDef } from '@frontier/shared';
+import { DUNGEON_MAX_PLAYERS, NOBODY_HOLDS, NOBODY_MENDS, clampPlayers, groundOf, roleOf, wonBy, type FixtureDef } from '@frontier/shared';
 import type { EnemyEntity, PlayerEntity } from '../../sim/entities.ts';
 import { isAbandoned } from '../../sim/reclaim.ts';
 import { whoIs } from '../party/parties.ts';
@@ -19,12 +19,14 @@ export interface Fight {
   /** The most its spoils can be for. */
   cap: number;
   since: number;
+  /** Somebody who holds it, somebody who mends: whom of the two they have to do without (scaling.ts). */
+  without: number;
   /** Everybody it has been measured for. */
   crew: Set<string>;
   /** Damage done and wounds healed, by who did it. */
   work: Map<string, number>;
 }
-export const noFight = (): Fight => ({ size: 0, cap: 0, since: 0, crew: new Set(), work: new Map() });
+export const noFight = (): Fight => ({ size: 0, cap: 0, since: 0, without: 0, crew: new Set(), work: new Map() });
 
 /** This near to where it stands belongs to the fight, struck or not: a healer on the stairs is no use to anybody. The doors of a boss fetch them in. */
 export const COMPANY_M = 60;
@@ -35,16 +37,18 @@ export const WORK_SHARE = 0.1;
 
 const isNear = (p: PlayerEntity, at: { x: number; z: number }): boolean => Math.hypot(p.move.x - at.x, p.move.z - at.z) < COMPANY_M;
 
+const withoutWhom = (who: readonly PlayerEntity[]): number => { const roles = new Set(who.map((p) => roleOf(p.classId, p.talents))); return (roles.has('tank') ? 0 : NOBODY_HOLDS) | (roles.has('healer') ? 0 : NOBODY_MENDS); };
+
 /** Somebody has laid hands on it, or it on them. */
 export function beginFight(life: DungeonLife, fight: Fight, at: { x: number; z: number }, arena: ReadonlySet<string> | null, foes: Iterable<EnemyEntity>): void {
   const ground = groundOf(life.def.id), who = [...life.zone.players.values()].filter((p) => p.state !== 'dead' && !isAbandoned(p) && (isNear(p, at) || arena?.has(ground.roomAt(p.move.x, p.move.z)?.id ?? '')));
-  Object.assign(fight, { size: clampPlayers(who.length), since: life.zone.now, crew: new Set(who.map(whoIs)), work: new Map() });
+  Object.assign(fight, { size: clampPlayers(who.length), since: life.zone.now, without: withoutWhom(who), crew: new Set(who.map(whoIs)), work: new Map() });
   fight.cap = fight.size;
   for (const e of foes) measure(life, e, fight.size);
 }
 
 /** Who this enemy fights beside. */
-const fightOf = (life: DungeonLife, e: EnemyEntity): Fight | undefined => (e.post?.pack ? life.packs.get(e.post.pack) : life.bosses.get(e.post?.boss ?? e.post?.of ?? ''))?.fight;
+export const fightOf = (life: DungeonLife, e: EnemyEntity): Fight | undefined => (e.post?.pack ? life.packs.get(e.post.pack) : life.bosses.get(e.post?.boss ?? e.post?.of ?? ''))?.fight;
 function* foesOf(life: DungeonLife, fight: Fight): Generator<EnemyEntity> { for (const e of life.zone.enemies.values()) if (e.post && e.state !== 'dead' && fightOf(life, e) === fight) yield e; }
 
 /** Damage and healing, wherever in the fight. */
@@ -56,10 +60,10 @@ export function countWork(life: DungeonLife, e: EnemyEntity, playerId: number, a
   if (fight.crew.has(who)) return;
   // Somebody it has not been measured for. Those who are gone by now leave room for others.
   fight.crew.add(who);
-  const n = Math.min(DUNGEON_MAX_PLAYERS, [...life.zone.players.values()].filter((o) => fight.crew.has(whoIs(o))).length);
-  if (n <= fight.size) return;
-  fight.size = n;
-  if (life.zone.now - fight.since <= LATE_MS) fight.cap = n;
+  const here = [...life.zone.players.values()].filter((o) => fight.crew.has(whoIs(o))), n = Math.min(DUNGEON_MAX_PLAYERS, Math.max(fight.size, here.length)), without = fight.without & withoutWhom(here);
+  if (n === fight.size && without === fight.without) return;
+  if (n > fight.size && life.zone.now - fight.since <= LATE_MS) fight.cap = n;
+  Object.assign(fight, { size: n, without });
   for (const f of foesOf(life, fight)) measure(life, f, n);
   life.version++;
 }
