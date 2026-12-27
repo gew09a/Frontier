@@ -82,7 +82,7 @@ The land and everything in the sixteen countries (it is being made anew right no
 
 ```
 npm run typecheck
-npx vitest run packages/shared/test/dungeons.test.ts packages/shared/test/dungeonSpoils.test.ts packages/shared/test/items.test.ts packages/client/test/hall-env.test.ts packages/client/test/vfx-data.test.ts packages/server/test/dungeon.test.ts
+npx vitest run packages/shared/test/dungeons.test.ts packages/shared/test/dungeonSpoils.test.ts packages/shared/test/items.test.ts packages/client/test/hall-env.test.ts packages/client/test/vfx-data.test.ts packages/client/test/audio-bank.test.ts packages/server/test/dungeon.test.ts packages/server/test/dungeonRest.test.ts
 npx tsx tests/bots/dungeon.ts bosses 20 16 ordinary --hall=<id>
 npx tsx tests/bots/dungeon.ts all 3 16 --ordinary --hall=<id>
 node scripts/guest/check.mjs <id>
