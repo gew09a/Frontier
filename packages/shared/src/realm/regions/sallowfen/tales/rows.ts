@@ -15,8 +15,8 @@ export const ROWS: Readonly<Record<string, TaleDraft>> = {
     level: 14, name: 'The Collection', giver: 'dribble', ender: 'pim', after: ['false_lights'],
     text: 'They carry dishes to the voice, with a clean cloth on. I was not told what is in them. I was told not to look.\n\nIf you knock one of us over, he drops it. I know, because I dropped mine. Bring six to the small one at the Bellwater. She knows about food, and she tells one everything.',
     calls: 'Do not lick anything.',
-    wait: 'They are clean cloths. I do not know where they come from. We are not clean.',
-    done: 'Eels. Those are our eels! And somebody\'s bread with a bite out, and they\'ve turned the bite round to the back.\n\nHe\'s gone a funny colour. He said a word! He said "bell". That\'s the first one since the frost. Then he did a roof, and then he did water. That\'s the abbey. The one that sank.',
+    wait: 'They are clean cloths. We are not clean.',
+    done: 'Eels. Those are our eels! And somebody\'s bread with a bite out, and they\'ve turned the bite round to the back.\n\nHe\'s gone a funny colour. He said a word! He said "bell". Then he did a roof, and then he did water. That\'s the abbey. The one that sank.',
     goals: [collect(['pew_bogling', 'bogling_deacon'], 6, 'Covered dishes', 'lantern_island', 0.55)], pay: { gear: ['wrists', 'waist'] },
   },
   bearers: {

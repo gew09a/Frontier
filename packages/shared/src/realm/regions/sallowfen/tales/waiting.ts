@@ -87,10 +87,10 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
   // ── With the hags ──
   tobias: {
     page: 12, level: 17, name: 'Is There a Light', giver: 'prudence', after: ['relief', 'silt'], hard: true, weight: 1.7,
-    text: 'That\'s hers, yes. Wipe your feet.\n\nHe built that tower to look at it, her Tobias. He\'s in Old Reedwick, under the water, and he looks the wrong way. Every night he asks, "Is there a light?" Every night she asks me whether he\'s said anything. It\'s five minutes\' walk.\n\nSomebody ought to tell him that there is. Somebody who can fight, I\'m afraid.',
+    text: 'That\'s hers, yes. Wipe your feet.\n\nHe built that tower to look at it, her Tobias. He\'s in Old Reedwick now, under the water, and he looks the wrong way. Every night he asks, "Is there a light?"\n\nSomebody ought to tell him that there is. Somebody who can fight, I\'m afraid.',
     calls: 'He\'ll be facing the sea! You\'ll have to turn him round!',
     wait: 'He has never liked the answer. But nobody\'s ever given him this one.',
-    done: 'He went up to bed? By himself?\n\nI told her. She didn\'t say anything. She moved her hand on the rope, about so much. I\'ve sat with her for thirty-six years, and that\'s the first time that I\'ve seen her let go of any of it.',
+    done: 'He went up to bed? By himself?\n\nI told her. She didn\'t say anything. She moved her hand on the rope, about so much. In thirty-six years I\'ve never seen her let go of any of it.',
     cheers: 'Hal Ladder\'s been shouting that he wants to see you! Along the shore, at the Stilts!',
     goals: [kill('reeve_tobias', 1, 'Reeve Tobias told that there is', 'old_reedwick')], pay: { gear: ['weapon', 'trinket', 'shoulders'], rarity: 'rare' },
   },

@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Reedwick and its one law: what comes to rest belongs to whoever finds it. And who helps it to rest. Levels 12 to 14. */
 export const KEEP: Readonly<Record<string, TaleDraft>> = {
   further_down: {
-    level: 12, name: 'The Ones I Don\'t Catch', giver: 'hollowdown:joan', ender: 'nib', weight: 0.4,
+    level: 12, name: 'The Ones I Don\'t Catch', giver: 'hollowdown:joan', ender: 'nib', weight: 0.7,
     text: 'They go past me, the ones I don\'t catch. I\'ve two arms and a boat.\n\nThere\'s a town at the bottom of the river, over the one bridge. Somebody there must do what I do. Go and see.',
     calls: 'Tell them Joan Keel\'s sorry about the numbers!',
     wait: 'Down the road until it gets wet. Then on until it can\'t get any wetter.',
@@ -13,17 +13,17 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
   },
   arrivals: {
     page: 1, level: 12, name: 'Number Eleven', giver: 'nib', ender: 'idony', weight: 0.4,
-    text: 'You\'re number eleven. Did you see it, coming down? After dark, in the south. It goes up, and it stays for as long as it takes to say one thing, and it goes down.\n\nThey all tell me there\'s nothing there. You ask the Reeve, in the big house on the square. If she asks did you come down or did you walk, say walk.',
+    text: 'You\'re number eleven. Did you see it, coming down? After dark, in the south. It goes up, and it stays for as long as it takes to say one thing, and it goes down.\n\nThey all tell me there\'s nothing there. You ask the Reeve, in the big house. If she asks did you come down or did you walk, say walk.',
     calls: 'If you came down you\'d belong to me! And I share a room!',
     wait: 'Big house. "Walked." Practise it on the way.',
-    done: 'Walked. Good. Then I needn\'t find you a shelf.\n\nWe\'ve one law. What comes to rest belongs to whoever finds it. That\'s how four hundred people eat. Do try not to come to rest.\n\nAnd there is no light in the south. I have told Nib.',
+    done: 'Walked. Good. Then I needn\'t find you a shelf.\n\nWe\'ve one law. What comes to rest belongs to whoever finds it. Do try not to come to rest.\n\nAnd there is no light in the south. I have told Nib.',
     goals: [see('Speak with the Reeve')],
   },
   drift: {
     level: 12, name: 'Company for Bernard', giver: 'wilkin', after: ['arrivals'],
     text: 'Something came down last night. There was a bump like a wardrobe.\n\nI\'m not allowed to the bend since the business with the log. Would you bring me six pieces from the Drift? Anything with joints in it.',
     calls: 'If it\'s moving, it isn\'t furniture! I wish that somebody had told me!',
-    wait: 'East, inside the bend. If it\'s moving, it isn\'t furniture. That\'s what I\'d tell myself, if I had it over again.',
+    wait: 'East, inside the bend. If it\'s moving, it isn\'t furniture.',
     done: 'A washstand. Half a loom. And a child\'s high chair, with a name cut in the tray.\n\nI\'ll put it next to Bernard. They\'ve a year and a day to be asked for, and I always tell them, somebody will.',
     goals: [use('driftwood', 6, 'Pieces carried up', 'drift')], pay: { gear: ['chest', 'legs'] },
   },
@@ -55,7 +55,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
     level: 13, name: 'It\'s Bound to Be Blackmail', giver: 'nan', ender: 'wilkin', after: ['riding_lights'],
     text: 'They helped my ferry on Tuesday. I\'ve sat here since, and watched what they carry off, and there\'s chests go by with the post-house seal on. What does a robber want with letters?\n\nI say blackmail. Break four open, and take the paper to the clerk in Reedwick.',
     calls: 'Tell him blackmail! I\'ve nobody here to have a bet with!',
-    wait: 'Chests, with corners. I said blackmail, didn\'t I? I\'ve got tuppence on it, only there\'s nobody to take it.',
+    wait: 'Chests, with corners. I\'ve got tuppence on it, only there\'s nobody to take it.',
     done: 'These are all for us. This one\'s asking after a cradle. This is a man who\'s lost a cart and a brother, and he\'d come down for either.\n\nThey have been asking. I always say nobody\'s asked. I say it to Bernard.',
     goals: [use('hurry_chest', 4, 'Chests broken open', 'hurry_bend')], pay: { gear: ['neck', 'back'] },
   },
@@ -80,7 +80,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
     text: 'You\'ll have noticed. It\'s a lighthouse, and the window doesn\'t face the sea.\n\nThe first Reeve stood up there for thirty years. I\'d like to know what at. His papers are all about here, under the stones, only the marsh lights don\'t like me bending down.',
     calls: 'Six pages would do! Stand where the window was, and you\'ll see how he stood!',
     wait: 'Under the stones. If a piece comes off, that\'s only the wind. I\'ve spoken to it.',
-    done: '"Light. Light. Light." Every night for thirty years. And then, "Light out."\n\nSo he was looking at somebody else\'s. Down there, on that green rise with the willows, where nobody goes. "She has put it out herself, I think, so that I should go to bed."\n\nOh, dear. I\'ve been cleaning a bedroom window.',
+    done: '"Light. Light. Light." Every night for thirty years. And then, "Light out."\n\nSo he was looking at somebody else\'s. Down there, on that green rise where nobody goes. "She has put it out herself, I think, so that I should go to bed."\n\nOh, dear. I\'ve been cleaning a bedroom window.',
     goals: [explore('folly', 'Where the window was', { at: by('sallowfen_ruin_3'), r: 20 }), use('folly_page', 6, 'Pages found', 'folly')], pay: { gear: ['head', 'shoulders'] },
   },
   bull: {
