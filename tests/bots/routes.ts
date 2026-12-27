@@ -12,10 +12,15 @@ export const ROUTES: Readonly<Record<DungeonId, readonly string[]>> = {
     'pack:tap_1', 'pack:tap_2', '?pack:bunk_1', 'pack:tap_3', 'boss:ames', 'pack:spill', 'boss:vat', 'use:spigot',
     'pack:ring_1', '?use:warm_patch', '?pack:window', 'pack:ring_2', 'pack:ring_3', 'boss:deathwatch', 'pack:under_door', '?pack:lost_shift', '?use:hatch', 'boss:stayed', 'boss:subtenant',
   ],
+  sunken_mill: [
+    'pack:tally_door', 'pack:tally_desks', 'boss:weigher', 'pack:store_carry', 'pack:store_rope', 'pack:store_bins', 'boss:hoistman', 'pack:bolters', 'pack:dresser', 'boss:old_grist',
+    'pack:walk_steps', 'pack:walk_end', '?boss:wheelbound', '?use:wheel_sluice', 'pack:race_walk', 'pack:race_bend', 'pack:stone_guard', 'boss:miller',
+  ],
 };
 
 /** Every boss, and the room one waits in before the fight. Only these are played by `bosses`. */
 export const BEFORE: Readonly<Record<DungeonId, Readonly<Record<string, string>>>> = {
-  drowned_abbey: { gudgeon: 'cloister', scrivener: 'day_stair', precentor: 'crossing', cellarer: 'cellar_stair', abbot: 'tombs' },
+  drowned_abbey: { gudgeon: 'parlour', scrivener: 'day_stair', precentor: 'crossing', cellarer: 'cellar_stair', abbot: 'tombs' },
+  sunken_mill: { weigher: 'loft_way', hoistman: 'shaft_way', old_grist: 'meal_way', wheelbound: 'pit_way', miller: 'eye' },
   hollow_heart: { ames: 'hose_way', vat: 'pump_stair', deathwatch: 'rings', stayed: 'sill_stair', subtenant: 'threshold' },
 };

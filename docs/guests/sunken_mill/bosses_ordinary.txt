@@ -1,0 +1,8 @@
+
+ordinary, level 16
+            warrior               mage                  ranger                three                 five                  
+weigher     35% 51s low 33%       25% 49s low 35%       55% 40s low 29%       10% 116s low 4%       15% 122s low 7%       
+hoistman    35% 58s low 34%       30% 61s low 25%       30% 55s low 20%       15% 142s low 4%       10% 184s low 3%       
+old_grist   35% 58s low 19%       30% 62s low 22%       25% 55s low 28%       20% 140s low 10%      10% 208s low 1%       
+wheelbound  40% 47s low 22%       5% 45s low 68%        15% 49s low 7%        20% 102s low 6%       10% 97s low 2%        
+miller      30% 62s low 24%       15% 65s low 14%       5% 77s low 28%        40% 138s low 6%       10% 149s low 6%       

@@ -43,5 +43,9 @@ export const STYLES: Readonly<Record<string, Style>> = {
   tree_dark: style({ floor: { c: ['#5a493b', '#443629'], surf: 'timber', slab: 0.7 }, wall: { c: ['#5c4b3d', '#46382d'], surf: 'bark', tide: 0 }, trim: '#66534a', bays: 0, ambient: [0.32, 0.28, 0.27], haze: '#0f0c0b', near: 10, far: 48, roof: '#6a584a' }),
   tree_black: style({ floor: { c: ['#443d3f', '#332e31'], surf: 'timber', slab: 0.7 }, wall: { c: ['#4c4346', '#383134'], surf: 'bark', tide: 0 }, trim: '#61575a', bays: 0, ambient: [0.34, 0.32, 0.41], haze: '#07070a', near: 10, far: 44, roof: '#443b3e' }),
   undercroft: style({ floor: { c: ['#50584f', '#3c443e'], surf: 'cobble', slab: 1.3 }, wall: { c: ['#5e665d', '#474f49'], surf: 'brick', tide: 7 }, bays: 0, ambient: [0.22, 0.32, 0.36], haze: '#15242a', near: 14, far: 70, roof: '#4a4b46' }),
+  // The Sunken Mill: boards white with flour, boards black with water, and under the river stone that shines green.
+  mill: style({ floor: { c: ['#8a7a62', '#6f614c'], surf: 'timber', slab: 0.46 }, wall: { c: ['#7d6a50', '#63533e'], surf: 'timber', tide: 0 }, trim: '#54402f', bays: 4.6, ambient: [0.37, 0.35, 0.32], haze: '#2a2620', near: 14, far: 64, roof: '#4e3e2e' }),
+  mill_wet: style({ floor: { c: ['#4d4a3c', '#3a392f'], surf: 'timber', slab: 0.5 }, wall: { c: ['#696350', '#524d40'], surf: 'timber', tide: 2.2 }, trim: '#3b3a31', bays: 5, ambient: [0.27, 0.33, 0.33], haze: '#17201f', near: 11, far: 56, roof: '#7a7260' }),
+  race: style({ floor: { c: ['#545f56', '#404942'], surf: 'cobble', slab: 1.2 }, wall: { c: ['#626b60', '#4a534b'], surf: 'brick', tide: 6 }, trim: '#6b6f60', bays: 5.2, ambient: [0.24, 0.36, 0.34], haze: '#142823', near: 11, far: 60, roof: '#6b776c' }),
 };
 export const styleOf = (id: string): Style => STYLES[id] ?? base;
