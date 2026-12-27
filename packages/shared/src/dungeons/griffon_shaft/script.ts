@@ -7,6 +7,7 @@ const N = Math.PI, S = 0, E = Math.PI / 2, W = -Math.PI / 2;
 
 export const PACKS: readonly PackDef[] = [
   // Below: whoever moved in when the men were gone, and what nobody has switched off.
+  { id: 'adit_1', room: 'adit', x: 0, z: 57, yaw: S, members: [{ enemy: 'shaft_bats', dx: -0.9, dz: 0 }, { enemy: 'shaft_bats', dx: 0.9, dz: -1.4 }, { enemy: 'shaft_bats', dx: -0.6, dz: -2.8, from: 3 }, { enemy: 'shaft_kin', dx: 0.4, dz: -4.4, from: 5 }] },
   { id: 'lamp_1', room: 'lamp_room', x: 1.6, z: 43, yaw: S, members: [{ enemy: 'shaft_kin', dx: 0, dz: 0 }, { enemy: 'shaft_fuse', dx: 2.6, dz: -2 }, { enemy: 'shaft_kin', dx: 2.6, dz: 0.6, from: 3 }, { enemy: 'shaft_fuse', dx: -2.4, dz: -1.8, from: 5 }] },
   { id: 'lamp_2', room: 'lamp_room', x: -7, z: 41.4, yaw: E, members: [{ enemy: 'shaft_kin', dx: 0, dz: 0 }, { enemy: 'shaft_bats', dx: 1.4, dz: 2 }, { enemy: 'shaft_fuse', dx: -1.4, dz: 2, from: 3 }, { enemy: 'shaft_kin', dx: 1.6, dz: -1.8, from: 5 }] },
   { id: 'road_1', room: 'main_road', x: 0, z: 27, yaw: S, members: [{ enemy: 'shaft_bats', dx: -0.8, dz: 0 }, { enemy: 'shaft_bats', dx: 1, dz: -1.6 }, { enemy: 'shaft_kin', dx: 0, dz: 2, from: 3 }, { enemy: 'shaft_bats', dx: 0, dz: -3.2, from: 5 }] },

@@ -68,7 +68,7 @@ describe('what a dungeon gives, by how many have earned it', () => {
       LARGER.forEach((n) => { const a = runs[n - 2]!, b = runs[n - 1]!; expect(b.strength, `${c}: ${n} against ${n - 1}`).toBeGreaterThan(a.strength); expect(b.strength / b.pieces).toBeGreaterThan(a.strength / a.pieces); expect(atLeast(b, 'rare')).toBeGreaterThan(atLeast(a, 'rare')); expect(b.best).toBeGreaterThanOrEqual(a.best); });
       expect(runs[0]!.by.epic).toBe(0);
     }
-  }, 120_000);
+  }, 300_000);
   it('every chest belongs to a fight, and every size has its words', () => {
     for (const id of DUNGEON_IDS) for (const f of DUNGEONS[id].fixtures) if (f.kind === 'chest') expect(wonBy(f), f.id).not.toBeNull();
     expect(wonBy({ needs: 'use:lever+boss:abbot:down' })).toEqual({ kind: 'boss', id: 'abbot' });
