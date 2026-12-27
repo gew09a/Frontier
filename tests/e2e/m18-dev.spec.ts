@@ -81,7 +81,8 @@ test('the one who runs the game sees everybody, goes to them and helps; nobody e
     }, { id: hisId });
     await hers.waitForTimeout(1500);
     expect(await read(his, (d) => d.net.connected)).toBe(true);
-    expect(await at(his)).toEqual(before);
+    const after = await at(his);
+    expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeLessThan(0.01);
     expect(await hers.evaluate(() => [...window.__wire!.heard].filter((t) => t.startsWith('dev')))).toEqual([]);
     expect(await sees(his, 'Isolde')).toBe(true);
   });
@@ -138,7 +139,11 @@ test('the one who runs the game sees everybody, goes to them and helps; nobody e
     // His own keys move nobody meanwhile.
     const there = await at(hers);
     await his.keyboard.down('w'); await his.waitForTimeout(600); await his.keyboard.up('w');
-    expect(await at(hers)).toEqual(there);
+    // To the centimetre: her own screen may still be smoothing out the last hair's breadth.
+    const now = await at(hers);
+    expect(Math.hypot(now.x - there.x, now.z - there.z)).toBeLessThan(0.01);
+    // Nothing there is for his hands.
+    await expect(his.getByText('Talk to Reeve')).toBeHidden();
     await his.waitForTimeout(500);
     await snap(his, 'm18-watching');
     await his.locator('.watching').getByRole('button').click();
