@@ -35,6 +35,12 @@ export interface CollisionWorld {
   readonly floors?: Floors;
   /** Somebody is being carried, and not by his own feet: where he is now. Only a world that belongs to one player has it. */
   carried?(): { readonly x: number; readonly y: number; readonly z: number } | null;
+  /** Is the floor under him one that goes up or down at the moment? His feet stay on it. */
+  rides?(x: number, z: number): boolean;
+  /** Wind out of the floor at this place and height: how fast it takes one up, or below 0 lets one fall, m/s. */
+  vents?(x: number, y: number, z: number): number | null;
+  /** Wind across: how it carries whoever is in the air, m/s. */
+  winds?(x: number, z: number): { readonly x: number; readonly z: number } | null;
   /** Floors that turn: what the one under this place does to whoever stands on it, m/s. Null: it stands still. */
   turns?(x: number, z: number): { readonly x: number; readonly z: number } | null;
   /** Rock: nobody gets in there, not in a jump either. The ground is a cliff there as well, for eyes. */

@@ -1,5 +1,5 @@
 import {
-  buildNav, cellAt, copyNav, forPlayers, gateColliderFor, groundFor, growField, mendNav, placed, sheetOf, startField, trueDx, xFor, blowScale, dressedLife, interruptibleCastScale, mistakeScale, navField, paceScale, poolLevel, resolveCollisions, straightWay, turningFloor, isFree, isWide, wayLength, wayPoint,
+  buildNav, cellAt, copyNav, forPlayers, gateColliderFor, groundFor, growField, mendNav, placed, sheetOf, startField, trueDx, xFor, blowScale, dressedLife, fitLifts, interruptibleCastScale, mistakeScale, navField, paceScale, poolLevel, resolveCollisions, straightWay, turningFloor, isFree, isWide, wayLength, wayPoint,
   type BossState, type CheckpointDef, type DungeonDef, type FixtureDef, type NavField, type NavGrid, type WireClock, type WireDungeon, type WirePool, type WireRide, type WireTurn,
 } from '@frontier/shared';
 import type { Drops, EnemyEntity, Entity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
@@ -10,6 +10,7 @@ import { commandBoss, createBosses, isInside, type BossRun } from './bosses.ts';
 import { finishFixture, metaOfFixture, placeFixtures, useFixture } from './fixtures.ts';
 import { forgetFallen, placePacks, pullPack, remeasure, someoneDied, someoneGaveUp, type PackRun } from './foes.ts';
 import type { LiveHazard } from './hazards.ts';
+import { startLifts, type LiftRun } from './lifts.ts';
 import { lootOf } from './loot.ts';
 import { createClocks } from './pulse.ts';
 import { getsOff } from './rides.ts';
@@ -28,6 +29,7 @@ import { kneel } from './twins.ts';
  *   waters.ts    pools rising and falling, wading, floods
  *   pulse.ts     clocks, how well people notice things, hiding, lines on the floor
  *   rounds.ts    who goes on rounds, and who is sent somewhere
+ *   lifts.ts     floors that go up and down
  *   rides.ts     being carried somewhere
  *   calls.ts     who calls for help, and who comes
  *   falls.ts     falling, and coming back from where there is no ground
@@ -75,6 +77,8 @@ export interface DungeonLife {
   /** Players nobody notices, because they keep still beside something. */
   readonly hidden: Set<number>;
   calling: Calling[];
+  /** Floors that go up and down. */
+  readonly lifts: Record<string, LiftRun>;
   /** Who is on a boat, a rope or a line, by id. */
   readonly riders: Map<number, WireRide>;
   /** The ways, as the doors stand now. */
@@ -142,7 +146,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
   const ground = groundFor(def), shut = def.gates.filter((g) => !g.open);
   zone.collision.swap([], shut.map((g) => gateColliderFor(def, g.id)));
   let first = firstWays.get(def); if (!first) firstWays.set(def, first = buildNav(zone.collision, ground.inside));
-  const nav = copyNav(first), spare: Uint16Array[] = [];
+  const still = { ...zone.collision }, nav = copyNav(first), spare: Uint16Array[] = [];
   const softer = new Map<string, EnemyEntity['def']['auto']>();
   const fields = new Map<number, NavField>(), told = new WeakMap<PlayerEntity, number>();
   /** Worked out from there as far as `from`. */
@@ -158,7 +162,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
   for (const p of def.pools) { const y = p.levels[p.start]!; pools[p.id] = { from: y, to: y, start: 0, end: 0, level: p.start, told: true }; }
 
   const life: DungeonLife = {
-    zone, def, pools, turning: {}, loads: new Map(), weighing: [], open: new Set(def.gates.filter((g) => g.open).map((g) => g.id)), used: new Set(), emptied: new Map(), bosses: new Map(), packs: new Map(), fixtures: new Map(), done: new Set(), pending: [], hazards: [], clocks: createClocks(def, zone.now), phases: new Map(), hands: new Map(), passed: new Map(), hidden: new Set(), calling: [], riders: new Map(), nav, reached: new Set([def.checkpoints[0]!.id]), wakes: null, rooms: new Set(),
+    zone, def, pools, turning: {}, loads: new Map(), weighing: [], open: new Set(def.gates.filter((g) => g.open).map((g) => g.id)), used: new Set(), emptied: new Map(), bosses: new Map(), packs: new Map(), fixtures: new Map(), done: new Set(), pending: [], hazards: [], clocks: createClocks(def, zone.now), phases: new Map(), hands: new Map(), passed: new Map(), hidden: new Set(), calling: [], riders: new Map(), lifts: startLifts(def.lifts), nav, reached: new Set([def.checkpoints[0]!.id]), wakes: null, rooms: new Set(),
     point: def.checkpoints[0]!, before: new Map(), size: 1, startedAt: zone.now, endedAt: null, version: 1,
     castScale: (e) => interruptibleCastScale(e.measuredFor || life.size),
     pace(e) { const n = e.measuredFor || life.size, own = e.post?.boss ? life.bosses.get(e.post.boss)?.def.pace : undefined; return paceScale(n, e.def.rank) * (own === undefined ? 1 : forPlayers(own, n)); },
@@ -212,13 +216,15 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
       if (life.open.has(id) === open) return;
       const c = gateColliderFor(def, id), g = def.gates.find((q) => q.id === id)!;
       if (open) { life.open.add(id); zone.collision.swap([c], []); } else { life.open.delete(id); zone.collision.swap([], [c]); }
-      mendNav(nav, zone.collision, ground.inside, c.x, c.z, g.w / 2 + ROUND_GATE_M);
+      mendNav(nav, still, ground.inside, c.x, c.z, g.w / 2 + ROUND_GATE_M);
       for (const f of fields.values()) spare.push(f.dist);
       fields.clear();
       life.version++;
     },
     dispose() { fields.clear(); spare.length = 0; life.pending.length = 0; life.hazards = []; life.fixtures.clear(); life.packs.clear(); life.bosses.clear(); },
   };
+  // The ways of enemies are found on what stays where it is.
+  fitLifts(zone.collision, def, () => life, () => zone.now);
   if (def.turns?.length) zone.collision.turns = turningFloor(def, () => life.turning, () => zone.now);
   // Whoever is too far off to be seen does nothing that anybody could see (sim/systems/sleep.ts).
   zone.sleeps = isWide(def);
@@ -246,7 +252,7 @@ function wireOf(life: DungeonLife, p: PlayerEntity): WireDungeon {
   for (const id in life.pools) { const { from, to, start, end } = life.pools[id]!; pools[id] = { from, to, start, end, ...(life.pools[id]!.alarm ? { alarm: life.pools[id]!.alarm } : {}) }; }
   // In a fight: what that is measured for.
   const going = [...life.bosses.values()].find((b) => b.state === 'fight');
-  return { id: life.def.id, size: going?.fight.size || life.size, startedAt: life.startedAt, endedAt: life.endedAt, open: [...life.open], pools, ...(Object.keys(life.turning).length > 0 ? { turning: life.turning } : {}), ...(life.def.clocks?.length ? { clocks: { ...life.clocks } } : {}), ...(life.riders.size > 0 ? { riders: Object.fromEntries(life.riders) } : {}), ...(life.hidden.has(p.id) ? { hidden: true } : {}), used: [...life.used, ...life.emptied.get(whoIs(p)) ?? []], bosses, checkpoint: (life.wakes ?? life.point).id };
+  return { id: life.def.id, size: going?.fight.size || life.size, startedAt: life.startedAt, endedAt: life.endedAt, open: [...life.open], pools, ...(Object.keys(life.turning).length > 0 ? { turning: life.turning } : {}), ...(life.def.clocks?.length ? { clocks: { ...life.clocks } } : {}), ...(life.def.lifts?.some((l) => !l.by) ? { lifts: Object.fromEntries(Object.entries(life.lifts).map(([id, { from, to, start, end }]) => [id, { from, to, start, end }])) } : {}), ...(life.riders.size > 0 ? { riders: Object.fromEntries(life.riders) } : {}), ...(life.hidden.has(p.id) ? { hidden: true } : {}), used: [...life.used, ...life.emptied.get(whoIs(p)) ?? []], bosses, checkpoint: (life.wakes ?? life.point).id };
 }
 
 /** Whoever has died a third of the way back is not to run it all when the others are far ahead, and not to wake up far ahead when they have gone back. */

@@ -1,7 +1,7 @@
 import { TIER_SHEET, onSheet, sheetOf, trueX } from '../caves/under.ts';
 import type { Bounds, Collider, Floors } from '../world.ts';
-import { areaOf, bakeLand, cornerOf, sidesOf, type Land } from './land.ts';
-import type { DungeonDef, EdgeKind, FloorPiece, GateDef, Knot3, Pt, RoomDef } from './types.ts';
+import { areaOf, bakeLand, cornerOf, sidesOf, within, type Land } from './land.ts';
+import type { DungeonDef, EdgeKind, FloorPiece, GateDef, Knot3, LiftDef, Pt, RoomDef } from './types.ts';
 
 /**
  * From land and convex pieces of floor to a place: one height per place and tier, walls along the common outline, and
@@ -365,7 +365,7 @@ function linesOf(t: Core, all: readonly Core[], rooms: Rooms, low: number): Line
   return { walls, ledges, lintels, drops, joins };
 }
 
-export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'props' | 'lands' | 'deeps'>, solid: (kind: string) => { r?: number; hx?: number; hz?: number; h: number } | null): DungeonGround {
+export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'lifts' | 'props' | 'lands' | 'deeps'>, solid: (kind: string) => { r?: number; hx?: number; hz?: number; h: number } | null): DungeonGround {
   const rooms = new Map(def.rooms.map((r) => [r.id, r])), cores = ['', ...tierNames(def)].map((id, i) => coreOf(def, id, i ? TIER_SHEET + i - 1 : 0, rooms));
   let low = Math.min(...def.floors.map((f) => Math.min(f.y, f.ramp?.y ?? f.y, f.rise ?? f.y)), ...(def.deeps ?? []).map((d) => d.y));
   for (const c of cores) for (const l of c.lands) for (const v of l.y) if (v < low) low = v;
@@ -420,13 +420,15 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'props' |
     height: (x, z) => heightOn(i, x, z), inside: c.inside,
     at(x, z) { const p = c.pieceAt(x, z), l = p ? null : c.landAt(x, z), k = l ? cornerOf(l, x, z) : 0; return p ? { y: c.height(x, z), room: rooms.get(p.def.room)!, paving: p.def.paving ?? null, land: null } : l ? { y: l.height(x, z), room: l.rooms[l.room[k]!]!, paving: l.pavings[l.paving[k]!]!, land: l } : null; },
   }));
-  const on = (x: number): number => { if (!many) return 0; const s = sheetOf(x); return s === 0 ? 0 : s - TIER_SHEET + 1; };
-  const roomAt = (wx: number, z: number): RoomDef | null => { const i = on(wx), c = cores[i], x = i ? trueX(wx) : wx; if (!c) return null; const p = c.pieceAt(x, z); if (p) return rooms.get(p.def.room)!; const l = c.landAt(x, z); return l ? l.rooms[l.room[cornerOf(l, x, z)]!]! : null; };
+  const on = (x: number): number => { if (!many && !def.lifts?.length) return 0; const s = sheetOf(x); return s === 0 ? 0 : s - TIER_SHEET + 1; };
+  // Behind the last of the tiers: the lifts, wherever they are at the moment (lifts.ts).
+  const liftAt = (i: number, x: number, z: number): LiftDef | null => { const l = def.lifts?.[i - cores.length]; return l && within(l.shape, x, z) ? l : null; };
+  const roomAt = (wx: number, z: number): RoomDef | null => { const i = on(wx), c = cores[i], x = i ? trueX(wx) : wx; if (!c) { const l = liftAt(i, x, z); return l ? rooms.get(l.room)! : null; } const p = c.pieceAt(x, z); if (p) return rooms.get(p.def.room)!; const l = c.landAt(x, z); return l ? l.rooms[l.room[cornerOf(l, x, z)]!]! : null; };
   return {
     tiers, bounds, walls: lines[0]!.walls, ledges: lines[0]!.ledges, lintels: lines[0]!.lintels, pieces: def.floors, roomAt,
     floors: { sheets: cores.map((c) => c.sheet), bounds: cores.map((c) => c.bounds), shift, near: (x, z) => (many ? bitsAt(x, z) : 1), height: (n, x, z) => cores[n]!.height(x, z) },
     height: (x, z) => { const i = on(x); return i ? (cores[i] ? heightOn(i, trueX(x), z) : low) : heightOn(0, x, z); },
-    inside: (x, z) => { const i = on(x); return i ? cores[i]?.inside(trueX(x), z) ?? false : cores[0]!.inside(x, z); },
+    inside: (x, z) => { const i = on(x); return i ? cores[i]?.inside(trueX(x), z) ?? liftAt(i, trueX(x), z) !== null : cores[0]!.inside(x, z); },
     soil: (wx, z) => {
       const i = on(wx), c = cores[i], x = i ? trueX(wx) : wx; if (!c) return low;
       const l = c.landAt(x, z) ?? c.lands.find((q) => x > q.minX && z > q.minZ && x < q.minX + (q.cols - 1) * q.cell && z < q.minZ + (q.rows - 1) * q.cell);

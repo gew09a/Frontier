@@ -47,6 +47,7 @@ export function runFalls(life: DungeonLife): void {
     }
     const d = def.deeps?.length ? deepAt(life, m.x, m.y, m.z) : undefined;
     if (d) { f.sunk = { at: zone.now + (d.ms ?? BACK_MS), id: d.id }; continue; }
+    if (!m.grounded && zone.collision.vents?.(m.x, m.y, m.z)) { f.top = m.y; continue; }
     if (!m.grounded) { f.top = Math.max(f.top ?? m.y, m.y); continue; }
     if (f.top !== null) { const down = f.top - m.y - falls.free; f.top = null; if (down > 0) hurt(life, p, Math.min(falls.most, down * falls.per), 'fall'); }
     if (zone.tick % 4 === p.id % 4 && m.dashT <= 0 && !m.on && isFirm(life, m.x, m.z)) f.firm = { x: m.x, z: m.z, yaw: m.yaw };

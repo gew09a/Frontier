@@ -150,6 +150,27 @@ export interface PoolDef extends OnTier {
 /** A ring of floor that can turn, and takes along whoever stands on it. It does no harm: it makes the next thing on the floor harder to leave. */
 export interface TurnDef extends OnTier { id: string; x: number; z: number; /** From this far out to that. What lies inside stands still. */ from: number; to: number; /** At its outer edge, m/s. A little below walking pace: up to 3.2. */ mps: number; /** How it looks: see TURNS in the client's env/dungeon/turns.ts. */ look?: string }
 
+/** A piece of floor that goes up and down: a hoist, a raft on a swell, the tip of a bough. It is a tier of its own: one steps onto it where it lies level with something. Enemies do not take it. */
+export interface LiftDef {
+  id: string; room: string;
+  /** Convex. */
+  shape: readonly Pt[];
+  /** Named heights. */
+  levels: Readonly<Record<string, number>>;
+  start: string;
+  /** From one level to another. */
+  seconds: number;
+  /** Goes by itself: to this level when a clock comes into that phase. Without it acts send it. */
+  by?: { clock: string; at: Readonly<Record<string, string>> };
+  /** Gates that stand open only while it stands at that level. */
+  gates?: Readonly<Record<string, readonly string[]>>;
+  paving?: string; look?: string;
+}
+/** Air that comes up out of the floor. Up: whoever steps in is taken along at so many m/s. Down (negative): whoever falls through it falls no faster than that, and it costs nothing to land. Between these two heights. */
+export interface VentDef { id: string; x: number; z: number; r: number; from: number; to: number; mps: number; during?: ClockPhase; look?: string }
+/** Wind across a place: carries whoever is in the air, m/s. On his feet nobody feels it. */
+export interface WindDef { id: string; shapes: readonly (readonly Pt[])[]; blows: { readonly x: number; readonly z: number }; during?: ClockPhase }
+
 /** A part of the floor on which people are counted: `r` round it, or a rectangle along its yaw. */
 export interface PanDef extends OnTier { id: string; x: number; z: number; r?: number; hx?: number; hz?: number; yaw?: number }
 
@@ -397,6 +418,10 @@ export type Act =
   | { t: 'wait'; ms: number }
   /** Sets a clock to the beginning of a phase, starts it or stops it. */
   | { t: 'clock'; id: string; to?: string; run?: boolean }
+  /** Sends a lift to one of its levels. */
+  | { t: 'lift'; lift: string; to: string; seconds?: number }
+  /** A cord beside a lift: it comes to `here` if it is elsewhere, and otherwise waits so long for whoever gets in and goes to `there`. While it goes nobody is listening. */
+  | { t: 'cord'; lift: string; here: string; there: string; boards: number }
   /** Puts a hand on their senses, for so long, or takes it off again. */
   | { t: 'senses'; id: string; on: boolean; ms?: number }
   /** A pack goes to a mark, stays there for so long and goes back to what it was at. If it is fighting, or gone, nothing happens. */
@@ -413,7 +438,7 @@ export type Act =
 /**
  * `on`: `boss:<id>:start|reset|down`, `use:<fixture>`, `pack:<id>:down`, `pool:<id>:<level>` (it has got there),
  * `enter:<room>`, `adds:<enemy>:down` (the last of those called up has fallen), or a word of one's own. Several, separated by `+`: when all of them have happened.
- * Each time anew: `clock:<clock>:<phase>` when it begins, `line:<line>`, `round:<pack>:<word>`, `ride:<fixture>` when it has got there. With a `+`: each time, once the others have happened.
+ * Each time anew: `clock:<clock>:<phase>` when it begins, `line:<line>`, `round:<pack>:<word>`, `ride:<fixture>` when it has got there, `lift:<lift>:<level>`. With a `+`: each time, once the others have happened.
  */
 export interface Rule { on: string; do: readonly Act[] }
 
@@ -512,6 +537,9 @@ export interface DungeonDef {
   pools: readonly PoolDef[];
   props: readonly PropDef[];
   turns?: readonly TurnDef[];
+  lifts?: readonly LiftDef[];
+  vents?: readonly VentDef[];
+  winds?: readonly WindDef[];
   pans?: readonly PanDef[];
   fixtures: readonly FixtureDef[];
   clocks?: readonly ClockDef[];

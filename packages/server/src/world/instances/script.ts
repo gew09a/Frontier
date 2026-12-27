@@ -11,6 +11,7 @@ import { callUp, placePack } from './foes.ts';
 import { placeFixture } from './fixtures.ts';
 import { startHazards } from './hazards.ts';
 import type { DungeonLife } from './life.ts';
+import { pullCord, sendLift } from './lifts.ts';
 import { turnClock } from './pulse.ts';
 import { sendPack } from './rounds.ts';
 import { startFlood, turnWater } from './waters.ts';
@@ -26,7 +27,7 @@ export interface Pending {
 }
 
 /** These come again, with every attempt, every stroke, every step over them. Everything else happens once. */
-const AGAIN = /^(adds:|clock:|line:|round:|ride:|boss:[^:]+:(start|reset)$)/;
+const AGAIN = /^(adds:|clock:|line:|round:|ride:|lift:|boss:[^:]+:(start|reset)$)/;
 
 /** `again`: something one may do as often as one likes, a sack one can always push on once more. The rules hear of it each time, everybody else only once. */
 export function happen(life: DungeonLife, event: string, by: BossRun | null = null, again = false): void {
@@ -109,6 +110,8 @@ function doAct(life: DungeonLife, act: Act, by: BossRun | null): boolean {
     case 'load': life.loads.set(act.pan, (life.loads.get(act.pan) ?? 0) + act.n); return true;
     case 'weigh': return !boss || !by || (boss.casting === null && !boss.mods.stunned && weigh(life, by, boss, act));
     case 'wait': return true;
+    case 'lift': sendLift(life, act.lift, act.to, act.seconds); return true;
+    case 'cord': pullCord(life, act); return true;
     case 'clock': turnClock(life, act); return true;
     case 'senses': if (act.on) life.hands.set(act.id, zone.now + (act.ms ?? Infinity)); else life.hands.delete(act.id); return true;
     case 'send': sendPack(life, act.pack, act.to, act.ms); return true;

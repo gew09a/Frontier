@@ -1,8 +1,9 @@
-import { onSheet } from '../caves/under.ts';
+import { TIER_SHEET, onSheet } from '../caves/under.ts';
 import { WALL, type Collider } from '../world.ts';
 import type { ZoneDef } from '../zones.ts';
 import { solidOf } from './fixtures.ts';
 import { buildGround, gateCollider, placed, sheetOfTier, type DungeonGround } from './ground.ts';
+import { liftSheet } from './lifts.ts';
 import { BUILT, DUNGEON_IDS, isDungeon, type DungeonId } from './list.ts';
 import { DUNGEON_MAX_PLAYERS } from './scaling.ts';
 import type { DungeonDef, PoolDef, Pt, RoundDef } from './types.ts';
@@ -19,6 +20,7 @@ export * from './turns.ts';
 export * from './clocks.ts';
 export * from './rounds.ts';
 export * from './rides.ts';
+export * from './lifts.ts';
 export { SOLID, solidOf } from './fixtures.ts';
 export { FRONTS, frontOf, type Front, type FrontWall } from './fronts.ts';
 export { ABBEY_ABILITIES, type AbbeyEnemyId } from './abbey/people.ts';
@@ -90,7 +92,7 @@ export function rulesOf(def: DungeonDef): Pick<ZoneDef, 'climb' | 'storey' | 'cl
   const ground = (): DungeonGround => groundFor(def);
   return {
     climb: DUNGEON_CLIMB, cliff: WALL, under: { height: (x, z) => ground().soil(x, z), water: () => null }, get floors() { return ground().floors; },
-    get deep() { const { tiers, bounds: b } = ground(), first = tiers[1]?.sheet; return first === undefined ? undefined : { minX: onSheet(b.minX, first), maxX: onSheet(b.maxX, tiers.at(-1)!.sheet), minZ: b.minZ, maxZ: b.maxZ }; },
+    get deep() { const { tiers, bounds: b } = ground(), lifts = def.lifts?.length ?? 0; return tiers.length + lifts < 2 ? undefined : { minX: onSheet(b.minX, TIER_SHEET), maxX: onSheet(b.maxX, liftSheet(def, lifts - 1)), minZ: b.minZ, maxZ: b.maxZ }; },
   };
 }
 /** A dungeon as a zone. The colliders are those of everything that never moves; the gates come on top (see gatesShut). */

@@ -9,6 +9,7 @@ import { emitAt, girth, removeEntity } from '../../sim/zone.ts';
 import { makeFoe } from './foes.ts';
 import { dropHazards } from './hazards.ts';
 import type { DungeonLife } from './life.ts';
+import { calmLifts } from './lifts.ts';
 import { happen, perform, turnFloor } from './script.ts';
 import { COMPANY_M, beginFight, noFight, type Fight } from './share.ts';
 import { letGo, runCarry, type Carry } from './carry.ts';
@@ -91,6 +92,7 @@ function clear(life: DungeonLife, run: BossRun): void {
   run.adds.clear();
   dropHazards(life, run);
   calmWaters(life, run);
+  calmLifts(life, run);
   for (const g of run.sealed ?? []) life.setGate(g, true);
   run.sealed = null;
   life.version++;

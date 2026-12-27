@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { clockAt, dungeonZone, layTrack, mulberry32, onRide, onSheet, onTrack, playedOf, rideOf, sheetOf, sheetOfTier, trueX, type DungeonDef, type PackDef, type Rule } from '@frontier/shared';
+import { clockAt, collisionForZone, dungeonZone, fitLifts, liftSheet, layTrack, mulberry32, onRide, onSheet, onTrack, playedOf, rideOf, sheetOf, sheetOfTier, trueX, type DungeonDef, type PackDef, type Rule } from '@frontier/shared';
 import { DEF } from '../../shared/test/valley.ts';
 import { buildSnapshot, createView } from '../src/net/snapshots.ts';
 import { damage } from '../src/sim/combat/damage.ts';
@@ -180,5 +180,36 @@ describe('being carried', () => {
     expect(jump).toBeLessThan(0.6); expect(high).toBeGreaterThan(2.9); p.god = false; const hp = p.hp; damage(zone, nobody(14), p, { base: 500, coeff: 0, sure: true, school: 'physical', abil: 'fall', kind: 'direct' }); expect(p.hp).toBe(hp);
     run(12_000); expect(p.aboard).toBe(false); expect(Math.hypot(p.move.x - 6, p.move.z + 30)).toBeLessThan(0.5); expect(p.move.grounded).toBe(true); expect(Math.hypot(q.move.x - 6, q.move.z + 30)).toBeLessThan(0.5); expect(heard).toContain('ride:boat'); expect(p.hp).toBe(hp);
     goes(p, 0, 1, 500); expect(p.move.z).toBeGreaterThan(-28);
+  });
+});
+
+describe('floors that go up and down, and air that carries', () => {
+  // At the foot of the terrace, whose edge is a cliff eleven metres up.
+  const HOIST = { id: 'hoist', room: 'valley', shape: [[-18, -22], [-14, -22], [-14, -18], [-18, -18]] as const, levels: { down: 4.2, up: 11 }, start: 'down', seconds: 4 };
+  const sheet = (): number => liftSheet(life.def, 0);
+  it('one rides on it without a jerk, and steps off where it lies level', () => {
+    const p = enter({ lifts: [HOIST], rules: [{ on: 'cord', do: [{ t: 'cord', lift: 'hoist', here: 'down', there: 'up', boards: 1000 }] }] }); put(p, -11, -20); run(100); goes(p, -1, 0, 700); expect(trueX(p.move.x)).toBeLessThan(-14); run(200); expect(sheetOf(p.move.x)).toBe(sheet());
+    happenNow('cord'); run(900); expect(p.move.y).toBeCloseTo(4.2, 1); let most = 0, y = p.move.y; for (let i = 0; i < 88; i++) { goes(p, 0, 0, 50); most = Math.max(most, Math.abs(p.move.y - y)); y = p.move.y; expect(p.move.grounded).toBe(true); }
+    expect(p.move.y).toBeCloseTo(11, 2); expect(most).toBeLessThan(0.17); expect(heard).toContain('lift:hoist:up'); goes(p, -1, 0, 800); expect(sheetOf(p.move.x)).toBe(0); expect(p.move.y).toBeCloseTo(11, 1); expect(p.move.x).toBeLessThan(-19); expect(p.hp).toBe(p.stats.maxHp);
+  });
+  it('goes by a clock without a word, and whoever stands under it when it comes down stands on it', () => {
+    const p = enter({ clocks: [BELL], lifts: [{ ...HOIST, start: 'up', by: { clock: 'bell', at: { toll: 'up', still: 'down' } }, seconds: 1.5 }] }); put(p, -15.2, -20); run(300); const floor = p.move.y; expect(sheetOf(p.move.x)).toBe(0); expect(floor).toBeLessThan(4.4);
+    goes(p, 0, 0, 9400); expect(heard).toContain('lift:hoist:down'); expect(p.move.y).toBeCloseTo(4.2, 1); expect(sheetOf(p.move.x)).toBe(sheet()); goes(p, 0, 0, 3000); expect(p.move.y).toBeCloseTo(11, 1); expect(p.hp).toBe(p.stats.maxHp);
+    const m = p.outbox.filter((q) => q.t === 'dungeon'); expect(m.length).toBeLessThan(4);
+    goes(p, 1, 0, 700); goes(p, 0, 0, 1500); expect(sheetOf(p.move.x)).toBe(0); expect(p.move.y).toBeLessThan(5);
+  });
+  it('both sides have it at the same height', () => {
+    const p = enter({ clocks: [BELL], lifts: [{ ...HOIST, by: { clock: 'bell', at: { toll: 'up', still: 'down' } } }] }), here = { ...collisionForZone(dungeonZone(life.def)) };
+    fitLifts(here, life.def, () => { const m = p.outbox.findLast((q) => q.t === 'dungeon'); return m?.t === 'dungeon' && m.state ? m.state : {}; }, () => world.now);
+    run(12_000, () => { expect(here.height(onSheet(-16, sheet()), -20)).toBe(zone.collision.height(onSheet(-16, sheet()), -20)); });
+  });
+  it('air out of the floor takes one up, slow air lets one down, and it costs nothing', () => {
+    const p = enter({ vents: [{ id: 'flue', x: 5, z: -30, r: 2, from: -10, to: 14, mps: 7 }, { id: 'well', x: 76, z: -45, r: 6, from: 0, to: 30, mps: -5 }] }), top = sheetOfTier(DEF, 'top'); put(p, 5, -30); goes(p, 0, 0, 3000); expect(p.move.y).toBeGreaterThan(12);
+    put(p, onSheet(77, top), -51.2); run(100); expect(p.move.y).toBe(14); p.move.y += 1; p.move.grounded = false; let fastest = 0, y = p.move.y; goes(p, 0.4, 0.92, 900); y = p.move.y; for (let i = 0; i < 70; i++) { goes(p, 0, 0, 50); fastest = Math.max(fastest, (y - p.move.y) / 0.05); y = p.move.y; }
+    expect(p.move.y).toBeLessThan(0.1); expect(fastest).toBeLessThan(6.5); expect(p.hp).toBe(p.stats.maxHp);
+  });
+  it('wind carries whoever jumps, and nobody who walks', () => {
+    const wind = { id: 'gust', shapes: [[[60, -80], [90, -80], [90, -40], [60, -40]]] as const, blows: { x: 5, z: 0 } }, far = (jump: 0 | 1, winds: DungeonDef['winds']): number => { const p = enter({ winds: winds! }); put(p, 64, -44); run(100); let seq = p.control.ackSeq; run(700, () => { enqueueCommands(p.control, [1, 2, 3].map((i) => [++seq, 1, 0, 0, i === 1 ? jump : 0] as const), world.now); }); return p.move.x - 64; };
+    expect(far(0, [wind])).toBeCloseTo(far(0, []), 1); expect(far(1, [wind]) - far(1, [])).toBeGreaterThan(2);
   });
 });

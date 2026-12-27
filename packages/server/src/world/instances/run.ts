@@ -7,6 +7,7 @@ import { runFalls } from './falls.ts';
 import { runHazards } from './hazards.ts';
 import { chooseBed, tellDungeon } from './life.ts';
 import { runClocks, runHiding, runLines, runSenses } from './pulse.ts';
+import { runLifts } from './lifts.ts';
 import { runRides } from './rides.ts';
 import { runRounds } from './rounds.ts';
 import { happen, runPending, runWeighing } from './script.ts';
@@ -23,6 +24,7 @@ export function runDungeon(zone: Zone): void {
   runWeighing(life);
   runHazards(life);
   runWaters(life);
+  runLifts(life);
   runRides(life);
   runFalls(life);
   runSenses(life);
