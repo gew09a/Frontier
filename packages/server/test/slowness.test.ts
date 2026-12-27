@@ -11,7 +11,7 @@ import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
 function theCulprit(ms: number): number { const end = performance.now() + ms; let x = 0; while (performance.now() < end) x += Math.sqrt(x + 1); return x; }
 const sleep = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, ms); });
 const well: Pace = { now: 0.1, p95: 0.2, best: 0.1, times: 1, kept: 0.01, collector: 0.01, longest: 12 };
-const yard = (p: Partial<Pace> = {}): Yardstick => ({ pace: () => ({ ...well, ...p }), stop() {} });
+const yard = (p: Partial<Pace> = {}): Yardstick => ({ pace: () => ({ ...well, ...p }), swept: () => 0, sweeps: () => 'nothing', stop() {} });
 const loop = (d: LoopStats): { duration(): LoopStats; interval(): LoopStats } => ({ duration: () => d, interval: () => ({ mean: 90, p95: 300, max: 950 }) });
 afterEach(() => timeSystems(null));
 
@@ -73,7 +73,7 @@ it('the real piece of work is small, and the collector is seen', async () => {
 it('says how much was taken from us and which thread has worked', () => {
   const a = account(); theCulprit(300);
   const [taken, used] = between(a);
-  expect(taken).toMatch(/^taken from us: (\d+|\?)% of the machine by others on the same iron, \d+% of the time waiting for a processor, \d+ ms held back by the container$/);
+  expect(taken).toMatch(/^taken from us: (\d+|\?)% of the machine by others on the same iron, \d+% of the time waiting for a processor, \d+ ms held back by the container; \d+ processors$/);
   expect(used).toMatch(/^of one processor: \d+% our own work, \d+% the system's for us, \d+ pages from the disk/);
 });
 it('a server that cannot start says why, and not that its own watch was not there yet', async () => {
