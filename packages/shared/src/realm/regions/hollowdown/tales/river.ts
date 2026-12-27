@@ -4,10 +4,10 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Down at the staithe: mills that stopped, churchgoers in the willows, lamps on the wrong bank, and somebody sitting beside them who has all three pieces of work there are at the bend. Levels 9 to 12. */
 export const RIVER: Readonly<Record<string, TaleDraft>> = {
   face_up: {
-    level: 13, name: 'Face Up on the Bank', giver: 'maud', ender: 'joan', after: ['wrong_way', 'salt'],
-    text: 'Three mills on the river, and not one turning. The grates stop what comes down, and then the wheels stop.\n\nThey\'re on your way. Clear five. When you see what it is, lay it face up, and tell Joan Keel that you did.',
-    calls: 'They\'ve been face down long enough!',
-    wait: 'Down to the river, and listen. It\'s the sound of a mill not working.',
+    level: 14, name: 'Face Up on the Bank', giver: 'joan', after: ['downriver', 'forty_one'],
+    text: 'They\'ve stopped again. All three. I\'d just got used to the noise, and then I woke up, because there wasn\'t any.\n\nClear me five. You know what it is by now. Face up, the same as before.',
+    calls: 'And talk to them! It passes the time!',
+    wait: 'North, along the bank. You\'ll hear it. It\'s the sound of a mill not working.',
     done: 'There goes the first wheel. My mother said you couldn\'t hear yourself think for it, and I thought, how lovely.\n\nI sent the boys up with a cart. They\'ve been polite all day.',
     goals: [use('mill_grate', 5, 'Grates cleared', 'millrace')], pay: { gear: ['hands', 'feet'] },
   },
