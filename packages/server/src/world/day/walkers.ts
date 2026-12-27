@@ -43,7 +43,7 @@ export function stride(zone: Zone, w: Walker, streets: Streets): 'on' | 'there' 
   const { e } = w, to = w.via[0] ?? w.to!, d = Math.hypot(to.x - e.move.x, to.z - e.move.z), step = (w.pace * TICK_MS) / 1000;
   if (e.doing) e.doing = null;
   if (d < w.best - 0.1) { w.best = d; w.bestAt = zone.now; }
-  if (d <= Math.max(step, 0.25)) { if (w.via.length === 0) return 'there'; w.via.shift(); w.best = Infinity; w.bestAt = zone.now; return 'on'; }
+  if (d <= Math.max(step, 0.25)) { if (w.via.length === 0) { e.move.y = zone.collision.height(e.move.x, e.move.z); return 'there'; } w.via.shift(); w.best = Infinity; w.bestAt = zone.now; return 'on'; }
   if (zone.now - w.bestAt > STUCK_MS) return 'stuck';
   const { x, z } = e.move, house = leaving(w) || (w.at?.via !== undefined && w.via.length < w.at.via.length), // Whoever got himself into a pocket squeezes out of it the shortest way, bench or no bench.
     next = house ? to : streets.next(x, z, to.x, to.z) ?? streets.exit(x, z, to.x, to.z, SQUEEZE_M), aim = next ?? to, l = Math.hypot(aim.x - x, aim.z - z) || 1;
@@ -51,10 +51,17 @@ export function stride(zone: Zone, w: Walker, streets: Streets): 'on' | 'there' 
   advance(zone, w, (aim.x - x) / l, (aim.z - z) / l);
   return 'on';
 }
+/**
+ * How high the ground is under somebody who walks through a town. Nobody is told: people on the ground are sent without a height and every browser puts them on its own. So it is
+ * asked twice a second and not at every step: with twenty people about that question alone was a quarter of all the server did for somebody who stood on the square.
+ */
+const GROUND_TICKS = 10;
+export function footing(zone: Zone, e: NpcEntity): void { if ((zone.tick + e.id) % GROUND_TICKS === 0) e.move.y = zone.collision.height(e.move.x, e.move.z); }
 export function advance(zone: Zone, w: Pick<Walker, 'e' | 'pace'>, dx: number, dz: number): void {
   const { e } = w, step = (w.pace * TICK_MS) / 1000;
   if (dx === 0 && dz === 0) { e.spd = 0; return; }
-  e.move.x += dx * step; e.move.z += dz * step; e.move.y = zone.collision.height(e.move.x, e.move.z); e.spd = w.pace;
+  e.move.x += dx * step; e.move.z += dz * step; e.spd = w.pace;
+  footing(zone, e);
   turnTo(e, Math.atan2(dx, dz), 0.3);
 }
 

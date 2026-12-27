@@ -19,18 +19,20 @@ import { ApiError, RENEWING, UNAVAILABLE } from './http/errors.ts';
 import { waitingRoom } from './http/renewal.ts';
 import { createRouter, sendError, sendJson } from './http/router.ts';
 import { serveStatic } from './http/static.ts';
-import { verdict, watchSlowness } from './net/slowness.ts';
+import { WHOLE_WORLD, verdict, watchSlowness } from './net/slowness.ts';
 import { createGateway } from './net/gateway.ts';
 import { createLoop, type LoopStats } from './sim/loop.ts';
 import { saveAll } from './world/living.ts';
 import { openDelves } from './world/instances/entrances.ts';
 import { forgetCharacter, saveTowns } from './world/settlements/towns.ts';
+import { layAhead } from './world/war/life.ts';
 import { saveWar } from './world/war/war.ts';
 import { KEEP_PLACE_MS, partiesNow, resumeParties } from './world/party/parties.ts';
 import { surveyRealm } from './world/realm/settle.ts';
 import { whereabouts } from './world/whereabouts.ts';
 import { startPlanter } from './world/aldermark/planter.ts';
 import { installRealLand } from './world/land.ts';
+import { timing } from './sim/tick.ts';
 import { createWorld, playerCount, tickWorld, type World } from './sim/world.ts';
 import { tidyUp } from './tidy.ts';
 
@@ -138,7 +140,8 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     for (const z of zones) collisionForZone(z);
     // And whether this one can play that world at all. If not, it ends here, the platform never hears that it is well, and the old one goes on.
     const now = await rehearse(url!, log);
-    if (now) createWorld(zones, 1, startedAt, { start, dayMs: config.dayMs, snapshot: now, raids: config.townRaids });
+    const trial = now && createWorld(zones, 1, startedAt, { start, dayMs: config.dayMs, snapshot: now, raids: config.townRaids }).zones.get('continent')?.war;
+    if (trial) layAhead(trial);
     tidyUp();
     await listen();
   }
@@ -203,9 +206,11 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const loop = createLoop(
     (now) => {
       // Even if a tick fails half way: what the players have by now is what gets saved.
-      let failed: unknown = null;
-      try { tickWorld(world, now, Math.max(0, performance.now() - now)); } catch (err) { failed = err; }
-      try { gateway.flushTick(); } finally { persistence?.saver.afterTick(); }
+      let failed: unknown = null, from = performance.now();
+      const told = timing(), done = (part: string): void => { if (told) { const at = performance.now(); told(part, '', at - from); from = at; } };
+      try { tickWorld(world, now, Math.max(0, from - now)); } catch (err) { failed = err; }
+      done(WHOLE_WORLD);
+      try { gateway.flushTick(); } finally { done('telling the players'); persistence?.saver.afterTick(); done('saving'); }
       opts.onTicked?.();
       if (failed) throw failed;
     },
