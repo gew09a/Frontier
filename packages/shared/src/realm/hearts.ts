@@ -15,7 +15,7 @@ import { WOOD } from './hearts/wood.ts';
 const seated = <T extends Record<string, Ground>>(all: T): T => Object.fromEntries(Object.entries(all).map(([name, g]): [string, Ground] => {
   const { seat } = g; if (!seat) return [name, g];
   const clear = (x: number, z: number, r: number): boolean => seat.every(([sx, sz, sr]) => hypot(x - sx, z - sz) > sr + r);
-  return [name, { ...g, pieces: (r, h) => g.pieces(r, h).filter(([k, x, z, , s = 1]) => { const f = sizeOf(k, s); return clear(x, z, Math.min(f.hx, f.hz) + 0.25); }), ...(g.trees ? { trees: (r) => g.trees!(r).filter(([, x, z]) => clear(x, z, 1.4)) } : {}) }];
+  return [name, { ...g, ...(g.crew ? { crew: g.crew.filter(([x, z]) => clear(x, z, 1)) } : {}), pieces: (r, h) => g.pieces(r, h).filter(([k, x, z, , s = 1]) => { const f = sizeOf(k, s); return clear(x, z, Math.min(f.hx, f.hz) + 0.25); }), ...(g.trees ? { trees: (r) => g.trees!(r).filter(([, x, z]) => clear(x, z, 1.4)) } : {}) }];
 })) as T;
 /**
  * The one thing a place is known for, and nobody else has: laid by hand, eighty to a hundred metres of it, near the middle.
