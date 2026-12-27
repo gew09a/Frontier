@@ -202,7 +202,7 @@ def top_two(stack):
 # Open ground before what one is meant to look at: along which line, and how far to either side of it. What stands behind a wood nobody sees.
 LOOKS = [
     # Up the Little Jade to Hest Falls, the shore of the Mirror, a glade before the towers north of the coast road.
-    ([(612, 3172), (706, 3132), (795, 3066), (862, 2980), (894, 2930), (912, 2862), (918, 2812)], 32), ([(-128, 3570), (-150, 3440), (-118, 3320)], 34), ([(-330, 4130), (-390, 3990), (-420, 3850)], 46), ([(500, 3440), (380, 3500), (250, 3540)], 34),
+    ([(612, 3172), (706, 3132), (795, 3066), (862, 2980), (894, 2930), (912, 2862), (918, 2812)], 37), ([(-128, 3570), (-150, 3440), (-118, 3320)], 34), ([(-330, 4130), (-390, 3990), (-420, 3850)], 46), ([(500, 3440), (380, 3500), (250, 3540)], 34),
     # The great lake from the road between Hearthmere and Elkford, and the Little Mere from the one to Pikestead.
     ([(-120, -2370), (-80, -2480), (-60, -2590)], 48), ([(-1200, -2640), (-1090, -2670), (-1010, -2700)], 40),
     # The Blind Water from above, the Unlit Tree by itself, the door of the Abbey.
