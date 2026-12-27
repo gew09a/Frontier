@@ -16,25 +16,32 @@ A lighthouse, and one goes up: the step, the racks, a landing with a breeze in i
 
 ## Measured
 
-Uncommon clothes, level 21. Raw output is in `docs/guests/stormglass_light/`. How many of 100 fall at the first try, `PERSON`, 30 tries each:
+Uncommon clothes, level 21, first tries, `PERSON`, 60 a cell (5 to 6 off either way by chance alone). Raw output is in `docs/guests/stormglass_light/`. How many of 100 times all of them fall. Three and five have somebody who holds and somebody who mends; in the last column three go who only strike.
 
-| | warrior | mage | ranger | seconds |
-|---|---|---|---|---|
-| Little Nan | 47 | 50 | 53 | 45/48/47 |
-| The Long Wednesday | 47 | 50 | 60 | 48/53/49 |
-| Cut and Run | 23 | 60 | 70 | 58/62/79 |
-| Hollis Vane | 50 | 43 | 60 | 60/65/71 |
-| The Rowan Night | 33 | 67 | 40 | 62/64/55 |
+| | warrior | mage | ranger | three | five | three who strike |
+|---|---|---|---|---|---|---|
+| Little Nan | 43 | 52 | 52 | 43 | 62 | 75 |
+| The Long Wednesday | 32 | 43 | 63 | 48 | 48 | 77 |
+| Cut and Run | 28 | 45 | 67 | 47 | 52 | 78 |
+| Hollis Vane | 43 | 40 | 57 | 50 | 47 | 43 |
+| The Rowan Night | 42 | 48 | 32 | 42 | 53 | 68 |
 
-All together: 50. All nine whole runs alone (`ordinary`) reached the end, in 8 to 22 minutes. Packs: 0 to 15 of 100, on average 5. `FLAWLESS`: 3 of 100 on average.
+`FLAWLESS`, all five bosses, one, three and five: 0 to 3 of 100. Packs, of 100: warrior 8, mage 11, ranger 11 on average, 3 to 18 each; three 3, five 4.
+
+What changed for it:
+
+- **Cut and Run.** The turning light met a blow being drawn, and a ranger who made no mistake fell in 38 of 100. Below 70 of 100 it now turns at 0.55 instead of 0.9 and stands for 8 seconds instead of 9, comes a quarter less often for somebody alone, and Cut, Run and the light cost a little more or as much. The ranger is at 3.
+- **The Long Wednesday.** Drizzle, sleeve and the time to see the sleeve: a ranger falls in 63 instead of 77.
+- **Packs.** Six have one more or somebody heavier for whoever is alone, and more for company. `half_a_pint` and `at_table` were moved about so that nobody at the checkpoint is seen.
+- **Company.** Every boss rests and rolls at a pace of its own for three and five. Five people meet one squall at each dead calm of the Rowan Night.
 
 ## What is not right yet
 
-- **`FLAWLESS` still falls 23 of 100 as a mage at Cut and Run**, and 10 as a mage at Hollis. Something there cannot always be avoided; I suspect the turning light on top of a leap. Your aim is under 10.
-- **Packs are too soft**: 5 of 100 against your 10 to 15.
-- Cut and Run is easy on a warrior (23) and hard on a ranger (70).
-- **It is not balanced for company**, on purpose. Anybody can still walk in with friends: in ten tries each, the Rowan Night and the Long Wednesday are far too easy for three and five (0 to 10), and Hollis is too hard for five (100).
-- Nobody has played it by hand. I have seen every room in the preview, not in the running game, and have not heard the sounds.
+- **Cut and Run is still hard on a ranger (67) and easy on a warrior (28)**, and so is the Long Wednesday (63 and 32). What costs a ranger most there costs a warrior least; I found no number that turns only one of them.
+- **Packs are soft for three and five** (3 and 4 of 100).
+- Hollis lets three who only strike off lightly (43).
+- All whole runs with `ordinary` bots reached the end: alone in 14 to 34 minutes with 6 to 42 deaths, three in 32 to 62 minutes with 49 to 86. That was measured one step before the last: two people were moved since, and the newest `scaling.ts` was not in.
+- It has not been played by hand since these changes.
 
 ## I need from the engine
 

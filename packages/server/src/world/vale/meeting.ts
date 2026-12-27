@@ -2,7 +2,7 @@ import { contSlope, lakeAt, lineOfSightBlocked, resolveCollisions, valeSlope, wa
 import { steerToward } from '../../sim/ai/steering.ts';
 import type { NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import type { Zone } from '../../sim/zone.ts';
-import { crewOf, extra, extrasOf, next, says, stepTo, type Piece, type Run } from './pieces.ts';
+import { crewOf, extra, extrasOf, lift, next, says, stepTo, type Piece, type Run } from './pieces.ts';
 
 /**
  * Between one piece of work and the next somebody comes up and has something to say. Nobody is asked to click
@@ -26,16 +26,28 @@ export interface Meeting {
 }
 /** A conversation: who, with whom, and how far they have got. */
 export interface Talk { zone: Zone; run: Run; e: NpcEntity; p: PlayerEntity; mem: Memory; age: number }
-interface Memory { line: number; due: number; since: number; tries: number; to: P | null }
+interface Memory { line: number; due: number; since: number; tries: number; to: P | null; way?: Way }
+/** How near he has got on his way here, when that was, and how many metres he is still climbing. */
+interface Way { best: number; at: number; over: number }
 const memories = new WeakMap<Run, Memory>();
 
-const NEAR_M = 3, COMES = 6.4, FROM_M = 24, GIVES_UP_MS = 30_000, MOST_MS = 150_000, LEAVES = 4.2;
+const NEAR_M = 3, COMES = 6.4, FROM_M = 24, GIVES_UP_MS = 30_000, STUCK_MS = 2500, OVER_M = 3, CLIMBS = 0.35, MOST_MS = 150_000, LEAVES = 4.2;
 export const far = (a: { move: P }, b: { move: P }): number => Math.hypot(a.move.x - b.move.x, a.move.z - b.move.z);
 export const look = (e: NpcEntity, at: P): void => { e.spd = 0; e.move.yaw = Math.atan2(at.x - e.move.x, at.z - e.move.z); };
 const nearest = (all: readonly PlayerEntity[], to: P): PlayerEntity | undefined => [...all].sort((a, b) => Math.hypot(a.move.x - to.x, a.move.z - to.z) - Math.hypot(b.move.x - to.x, b.move.z - to.z))[0];
 
 /** At one's side, however fast one goes: he has come to say something, and says it on the way. */
 export function keepUp(zone: Zone, e: NpcEntity, p: PlayerEntity): boolean { if (far(e, p) <= NEAR_M) { look(e, p.move); return true; } stepTo(zone, e, p.move, Math.max(COMES, p.spd + 2.5)); return false; }
+/** On his way here. He goes round what he can go round; but he does not run up and down before a fence until one has gone: then he climbs over it. */
+function comes(zone: Zone, e: NpcEntity, p: PlayerEntity, mem: Memory): boolean {
+  const left = far(e, p), way = (mem.way ??= { best: left, at: zone.now, over: 0 });
+  if (way.over > 0 && left > NEAR_M) {
+    e.move.x += ((p.move.x - e.move.x) / left) * CLIMBS; e.move.z += ((p.move.z - e.move.z) / left) * CLIMBS; look(e, p.move); lift(zone, e, zone.collision.height(e.move.x, e.move.z)); zone.grid.update(e);
+    way.over -= CLIMBS; way.best = far(e, p); way.at = zone.now; return false;
+  }
+  if (left < way.best - 0.4) { way.best = left; way.at = zone.now; } else if (zone.now - way.at > STUCK_MS) way.over = OVER_M;
+  return keepUp(zone, e, p);
+}
 /** The next thing he has to say, when the last one has been read. True when he has said it all. */
 export function speak({ zone, e, mem }: Talk, lines: readonly Line[]): boolean {
   if (zone.now < mem.due) return false;
@@ -92,9 +104,9 @@ export const meeting = (d: Meeting, work: (level: number) => number): Piece => (
     if (!p) return null;
     run.aim = { x: e.move.x, z: e.move.z }; d.beside?.(zone, run, e, p);
     // He waits until one has a hand free, at a distance.
-    if (p.self.combat && e.state !== 'dead') { look(e, p.move); mem.due += 100; run.stepAt += 100; mem.since += 100; return null; }
+    if (p.self.combat && e.state !== 'dead') { look(e, p.move); mem.due += 100; run.stepAt += 100; mem.since += 100; if (mem.way) mem.way.at += 100; return null; }
     if (run.step === 0) {
-      if (!keepUp(zone, e, p)) return zone.now - run.stepAt > GIVES_UP_MS ? 'bad' : null;
+      if (!comes(zone, e, p, mem)) return zone.now - run.stepAt > GIVES_UP_MS ? 'bad' : null;
       on({ zone, run, e, p, mem, age: 0 }, 1, `${d.name} wants a word`);
     }
     return d.tick({ zone, run, e, p, mem, age: zone.now - run.stepAt });
