@@ -201,8 +201,10 @@ export function createTracking(ui: Ui): Tracking {
     return near;
   };
 
+  /** Metres from the mouth of the cave on to whoever is meant, by road if that is known. Nothing for what lies down here itself. */
+  const beyond = (task: Task, mouth: Goal): number => { const g = goalNow(task), sheet = state.me?.sheet ?? 0; return (g.under ?? 0) === sheet || !Number.isFinite(g.r) ? 0 : guides.get(zone ?? '')?.far(`far:${task.id}`) ?? Math.hypot(g.x - mouth.x, g.z - mouth.z); };
   const lead = (task: Task): Lead => {
-    const g = aim(task), me = state.me, by = me && Number.isFinite(g.r) && g !== near && me.mode !== FLYING ? guide() : null, below = me?.sheet ? leadBelow(me, g) : null; if (below) return below; if (by && !me?.sheet) return by.lead(task.id, me!, me!.level, g, performance.now());
+    const g = aim(task), me = state.me, by = me && Number.isFinite(g.r) && g !== near && me.mode !== FLYING ? guide() : null, below = me?.sheet ? leadBelow(me, g) : null; if (below) { below.away += beyond(task, g); return below; } if (by && !me?.sheet) return by.lead(task.id, me!, me!.level, g, performance.now());
     straight.x = g.x; straight.z = g.z; straight.away = me ? Math.hypot(g.x - me.x, g.z - me.z) : 0; return straight;
   };
 

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { FLYING, landInstalled, PEOPLE, regionAt, regionOf, TALES, type Land, type PersonId } from '@frontier/shared';
+import { contHeight, FLYING, knowMouths, landInstalled, PEOPLE, regionAt, regionOf, TALES, underlandOf, type Land, type PersonId } from '@frontier/shared';
 import { nextOffer, type TaleLog } from '../src/ui/logic/tales.ts';
 import { createTracking } from '../src/ui/tracking.ts';
 import { join, startServer, type TestServer } from './headless.ts';
@@ -38,6 +38,22 @@ describe('whom the arrow goes to, out in the world', () => {
     const f = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]).followed;
     expect(f).toMatchObject({ kind: 'tale', asks: true }); expect(f?.kind === 'tale' && regionOf(f.d.giver as PersonId)).not.toBe('hollowdown');
   });
+});
+
+describe('down in a cave', () => {
+  it('the arrow leads to the mouth, and the metres are those to whom one is going, not to the daylight', () => {
+    const now = vi.spyOn(performance, 'now').mockImplementation(() => 1000), mouth = { x: -3792, z: 2290 };
+    const me = { name: 'Una', level: 12, x: -3796.5, z: 2310, sheet: 1 }, state = { quests: { log: [] }, tales: { ...free, log: [{ id: 'tale:hollowdown:arrivals', status: 'ready', parts: [0], goals: [{ x: ilse.x, z: ilse.z, r: 4 }] }] }, zone: 'continent', me, entities: new Map() } as Record<string, unknown>;
+    // As the client has it from the moment he is out there.
+    knowMouths(underlandOf('continent', contHeight)!.mouths);
+    try {
+      const t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]); t.follow('tale:hollowdown:arrivals');
+      const way = t.lead(t.followed!), beyond = Math.hypot(ilse.x - mouth.x, ilse.z - mouth.z);
+      expect(Math.hypot(way.x - mouth.x, way.z - mouth.z), 'towards the mouth').toBeLessThan(Math.hypot(me.x - mouth.x, me.z - mouth.z));
+      expect(way.away).toBeGreaterThan(beyond + 15); expect(way.away).toBeLessThan(beyond * 1.8 + 60);
+      expect(t.lead(t.followed!).away, 'asked again').toBe(way.away);
+    } finally { now.mockRestore(); }
+  }, 60_000);
 });
 
 describe('whoever has just been given something', () => {
