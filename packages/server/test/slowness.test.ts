@@ -1,25 +1,70 @@
-import { expect, it } from 'vitest';
-import { watchSlowness } from '../src/net/slowness.ts';
-import { spawnPlayer } from '../src/sim/world.ts';
-import { createWorld } from '../src/sim/world.ts';
+import { afterEach, expect, it } from 'vitest';
 import { SANDBOX } from '@frontier/shared';
+import { account, between, createYardstick, type Pace, type Yardstick } from '../src/net/machine.ts';
+import { verdict, watchSlowness } from '../src/net/slowness.ts';
+import type { LoopStats } from '../src/sim/loop.ts';
+import { timeSystems } from '../src/sim/tick.ts';
+import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
 
 /** Something heavy with a name one can find again. */
 function theCulprit(ms: number): number { const end = performance.now() + ms; let x = 0; while (performance.now() < end) x += Math.sqrt(x + 1); return x; }
+const sleep = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, ms); });
+const well: Pace = { now: 0.1, p95: 0.2, best: 0.1, times: 1, collector: 0.01, longest: 12 };
+const yard = (p: Partial<Pace> = {}): Yardstick => ({ pace: () => ({ ...well, ...p }), stop() {} });
+const loop = (d: LoopStats): { duration(): LoopStats; interval(): LoopStats } => ({ duration: () => d, interval: () => ({ mean: 90, p95: 300, max: 950 }) });
+afterEach(() => timeSystems(null));
 
 it('a server that cannot keep up writes down why: how slow, who is where without a name, and which function eats the time', async () => {
   const world = createWorld([SANDBOX], 1, 0), lines: string[] = [], p = spawnPlayer(world.startZone, 'Isolde', 'mage');
-  const load = setInterval(() => theCulprit(25), 30), slow = watchSlowness({ world, loop: { duration: () => ({ mean: 60, p95: 250, max: 900 }), interval: () => ({ mean: 90, p95: 300, max: 950 }) }, log: (l) => lines.push(l), lookEveryMs: 40, profileMs: 400 });
-  for (let i = 0; i < 100 && lines.length < 5; i++) await new Promise((r) => { setTimeout(r, 50); });
+  const load = setInterval(() => theCulprit(25), 30), slow = watchSlowness({ world, loop: loop({ mean: 60, p95: 250, max: 100 }), log: (l) => lines.push(l), lookEveryMs: 40, profileMs: 400, yard: yard() });
+  for (let i = 0; i < 100 && !lines.some((l) => l.includes('with all below')); i++) await sleep(50);
   clearInterval(load); slow.stop();
-  expect(lines[0]).toMatch(/^\[slow\] a step takes 60 ms on average, one in twenty 250, the longest 900; heap \d+/);
-  expect(lines[1]).toContain(`players idle at ${p.move.x.toFixed(0)}/`);
-  expect(lines.find((l) => l.includes('the machine'))).toMatch(/the same sum takes [\d.]+ ms.*stolen by others/);
+  expect(lines[0]).toMatch(/^\[slow\] a step takes 60\.0 ms on average, one in twenty 250, the longest 100; heap \d+/);
+  expect(lines[1]).toMatch(/it is the game: .* takes 0\.10 ms/);
+  expect(lines[2]).toContain(`players idle at ${p.move.x.toFixed(0)}/`);
+  expect(lines.find((l) => l.startsWith('[slow] taken from us:'))).toMatch(/waiting for a processor/);
+  expect(lines.find((l) => l.startsWith('[slow] of one processor:'))).toMatch(/: [1-9]\d*% our own work, \d+% the system's/);
   expect(lines.join('\n')).not.toContain('Isolde');
   expect(lines.find((l) => l.startsWith('[slow] itself:'))).toContain('theCulprit test/slowness.test.ts');
 }, 20_000);
-it('a quick one says nothing', async () => {
-  const lines: string[] = [], slow = watchSlowness({ world: createWorld([SANDBOX], 1, 0), loop: { duration: () => ({ mean: 3, p95: 6, max: 80 }), interval: () => ({ mean: 50, p95: 52, max: 90 }) }, log: (l) => lines.push(l), lookEveryMs: 10 });
-  await new Promise((r) => { setTimeout(r, 150); }); slow.stop();
-  expect(lines).toEqual([]);
+it('a quick one says nothing but how things stand, now and then', async () => {
+  const lines: string[] = [], slow = watchSlowness({ world: createWorld([SANDBOX], 1, 0), loop: loop({ mean: 3, p95: 6, max: 80 }), log: (l) => lines.push(l), lookEveryMs: 10, pulseMs: 60, yard: yard() });
+  await sleep(200); slow.stop();
+  expect(lines.length).toBeGreaterThan(0);
+  expect(lines.filter((l) => !l.startsWith('[pace] a step takes 3.0 ms'))).toEqual([]);
+});
+it('tells the machine from the game and from the collector', () => {
+  expect(verdict({ ...well, now: 0.4, times: 4 }, 48)).toMatch(/^it is the machine: everything takes 4\.0 times as long as in its best minute, a step would be 12\.0 ms there/);
+  expect(verdict({ ...well, collector: 0.4, longest: 900 }, 48)).toMatch(/^it is the collector of memory/);
+  expect(verdict(well, 48)).toMatch(/^it is the game/);
+});
+it('after something that took long in one go it names the part of the step in which it happens again, once and not in every step', async () => {
+  const world = createWorld([SANDBOX], 1, 0), lines: string[] = [], slow = watchSlowness({ world, loop: loop({ mean: 5, p95: 9, max: 1475 }), log: (l) => lines.push(l), lookEveryMs: 10, yard: yard() });
+  spawnPlayer(world.startZone, 'Isolde', 'mage');
+  await sleep(40);
+  // Something in the middle of a step that works for a fifth of a second.
+  const { slots } = world.startZone; let now = 0;
+  Object.defineProperty(world.startZone, 'slots', { get() { theCulprit(200); return slots; } });
+  tickWorld(world, now += 50); tickWorld(world, now += 50);
+  slow.stop();
+  expect(lines.filter((l) => l.includes('in one go'))).toEqual([expect.stringMatching(/^\[slow\] 2\d\d ms in one go: runSpawner in combat_sandbox|^\[slow\] 2\d\d ms in one go: runSpawner in /)]);
+});
+it('the yardstick notices that the same work has become slower, and knows how it was at its best', async () => {
+  let ms = 1; const y = createYardstick({ everyMs: 1, work: () => ms });
+  await sleep(200); expect(y.pace()).toMatchObject({ now: 1, best: 1, times: 1 });
+  ms = 3; await sleep(500);
+  const p = y.pace(); y.stop();
+  expect(p).toMatchObject({ now: 3, best: 1, times: 3 });
+});
+it('the real piece of work is small, and the collector is seen', async () => {
+  const y = createYardstick({ everyMs: 5 }); let junk: number[][] = [];
+  for (let i = 0; i < 60; i++) { for (let k = 0; k < 40; k++) junk.push(new Array<number>(5000).fill(k)); if (i % 10 === 0) junk = []; await sleep(5); }
+  const p = y.pace(); y.stop();
+  expect(p.now).toBeGreaterThan(0); expect(p.now).toBeLessThan(20); expect(p.collector).toBeGreaterThan(0);
+});
+it('says how much was taken from us and which thread has worked', () => {
+  const a = account(); theCulprit(300);
+  const [taken, used] = between(a);
+  expect(taken).toMatch(/^taken from us: (\d+|\?)% of the machine by others on the same iron, \d+% of the time waiting for a processor, \d+ ms held back by the container$/);
+  expect(used).toMatch(/^of one processor: \d+% our own work, \d+% the system's for us, \d+ pages from the disk/);
 });

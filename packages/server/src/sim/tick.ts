@@ -51,6 +51,10 @@ const SYSTEMS: readonly System[] = [
   runLivingWorld, runVale, runRealm, runFinds, runWays, runRiders, runTownsfolk, runScouts, runTowns, runHoldFolk, runWar, runDungeon, closeBanks, closeCounters, tellQuests, tellTales, runPace, publish,
 ];
 
+/** Told how long each part of a step took, while somebody wants to know (net/slowness.ts). Null: nobody does, and nobody asks the clock. */
+let timed: ((system: string, zone: string, ms: number) => void) | null = null;
+export const timeSystems = (tell: typeof timed): void => { timed = tell; };
+
 /**
  * Advance one zone by exactly one 50 ms tick. A system that fails as a whole does not take the
  * others along; its error is thrown at the end, so that whoever runs the loop knows.
@@ -60,7 +64,11 @@ export function tickZone(zone: Zone, now: number, lateMs = 0): void {
   zone.now = now;
   zone.lateMs = lateMs;
   let failed: Fault | null = null;
-  for (const system of SYSTEMS) try { system(zone); } catch (err) { failed ??= { what: system.name, e: null, err }; }
+  for (const system of SYSTEMS) {
+    const from = timed ? performance.now() : 0;
+    try { system(zone); } catch (err) { failed ??= { what: system.name, e: null, err }; }
+    if (timed) timed(system.name, zone.key, performance.now() - from);
+  }
   if (failed) throw new Error(`${failed.what} in ${zone.def.id}`, { cause: failed.err });
 }
 
