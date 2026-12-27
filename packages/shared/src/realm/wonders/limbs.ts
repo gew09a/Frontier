@@ -1,5 +1,4 @@
 import type { WonderStructureKind } from './kinds.ts';
-
 /**
  * What of a large thing sticks out of its footprint as solid mass at the height of a person: [right, before, how large round]. One box does not follow
  * a lying lion, and nobody is to walk through its paw. Taken from the models themselves; the test beside the kit (client/test/wonder-models.test.ts) says when one no longer fits.
@@ -46,4 +45,13 @@ export const LIMBS: Readonly<Partial<Record<WonderStructureKind, readonly (reado
   // gloamwood
   unlit_tree: [[3.2, -10.4, 2.4], [8, 6.8, 1.6], [2.4, 10.8, 1.2], [-10.4, 3.6, 1.2], [9.6, 9.6, 1.2], [-5.6, -8, 1.2], [-0.4, 14.4, 0.8], [1.2, 13.2, 0.8], [-2.4, 16, 0.8], [-9.6, -5.6, 0.8], [-8.8, -3.2, 1.2], [8.8, -4.8, 0.8]],
   boring_bar: [[2.4, 0.4, 0.8]], yew_vigil: [[4.4, -0.8, 1.6]],
+  // riven
+  nose_to_nose: [[3.6, -3.2, 3.2], [-4.4, -4, 2.8]],
+  bent_key: [[2, 0, 1.6]],
+  two_taps: [[-5.2, -0.8, 1.2], [4.8, -0.8, 1.2]],
+  left_half: [[2.4, 0, 2]],
+  bedroom_stair: [[1.2, 0.4, 1.2]],
+  stopped_street: [[-6.8, -0.8, 1.2], [-2, -0.8, 1.2], [-6.8, 0.8, 1.2], [-2, 0.8, 1.2]],
+  window_lantern: [[4.4, -0.8, 0.8]],
+  cut_hawser: [[6, 3.2, 0.8]],
 };
