@@ -24,7 +24,8 @@ describe.each(threads.map((b) => [b.id, b] as const))('the thread of %s', (id, b
       const done = new Set<string>([pages[0]!.id]), is = (x: string): boolean => done.has(x), at = b.tales.filter((t) => t.page && t.page > 1 && offered(t, is, l) || (t.page && t.page > 1 && !isPast(t, l, is)));
       expect(at.length, `at ${l}`).toBeGreaterThan(0); for (const t of at) if (t !== pages.at(-1)) expect(t.level, `${t.name} at ${l}`).toBeGreaterThanOrEqual(l - 1);
     }
-    expect(offered(pages[0]!, none, hi), 'the first is for everybody').toBe(true);
+    expect(offered(pages[0]!, none, hi), 'the first is for everybody').toBe(true); expect(offered(pages[0]!, none, pages.at(-1)!.level + 2), 'but for whoever is past them all').toBe(false);
+    expect(offered(pages.at(-1)!, (x) => x === pages[0]!.id, hi + 4), 'whoever has begun is told the end').toBe(true);
   });
   it('can be followed from the first to the last with the work it waits for, at the pace of the country, and always has a next one', () => {
     for (const from of [lo, lo + 2]) for (const c of CLASS_IDS) {
