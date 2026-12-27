@@ -7,7 +7,6 @@ import type { DistrictLook, Look, Outline } from '../looks/types.ts';
 import { clamp, dice, mix, step, swell, swells } from './dice.ts';
 import type { Box3, Solid } from './field.ts';
 import { STONES } from './gothic.ts';
-import { chancel, hall } from './hall.ts';
 import type { Land } from './land.ts';
 import { pack, skinOf, type Mason } from './mason.ts';
 import { layFloors, layLedges, layWalls, pavingOf } from './masses.ts';
@@ -16,7 +15,7 @@ import type { Place, Shape3 } from './place.ts';
 import { PIECES } from '../pieces/index.ts';
 import { dressedUp, forgetShapes } from './settle.ts';
 import { depthOf, flanks, on, sheet, type Sheet } from './sheet.ts';
-import { hallSolid, placed } from './solids.ts';
+import { houseRoofs, houseWalls } from './rooms.ts';
 
 /** From a dungeon's ground and its look to a place: what is air, what is rock, what is laid, what shines. */
 const MARGIN = 18;
@@ -70,9 +69,11 @@ export function planOf(def: DungeonDef, g: DungeonGround, look: Look, o: { cell:
   const height = (x: number, z: number): number => { const y = ground.height(x, z); return Number.isFinite(y) && ground.inside(x, z) ? y : on(floor, x, z); };
   const lamps: Lamp[] = [...more, ...look.lamps.map((l) => ({ x: l.x, y: l.at ?? height(l.x, l.z) + (l.up ?? 2), z: l.z, r: l.hue[0] * l.k, g: l.hue[1] * l.k, b: l.hue[2] * l.k, reach: l.reach, flame: l.flame ?? 0, room: '' }))];
   const water = look.mere?.y ?? -999, wet = wetStone(height, water, 4), dry = wetStone(height, water, 9, 0.6), land: Land = { x0, z0, cell: 1, cols: base.cols, rows: base.rows, h: floor.v, walk: walk.v }, topOf = (id: string): number => rooms[index.get(id) ?? 0]!.top, name = (s: string): string => s;
+  const bare: ReadonlySet<string> = new Set(look.bare ?? []);
   const built: { name: string; paint?: typeof wet; make: (m: Mason) => void }[] = [];
-  for (const t of g.tiers) built.push({ name: name(`floors ${t.id}`), paint: t.sheet ? dry : wet, make: (m) => layFloors(m, def, t) }, { name: name(`sides ${t.id}`), paint: wet, make: (m) => { layLedges(m, t, STONES.sand); layWalls(m, t, STONES.sand, topOf); } });
-  for (const h of look.halls ?? []) built.push({ name: 'hall', paint: dry, make: (m) => m.at(h.x, h.y, h.z, h.yaw, () => { hall(m, h.plan); chancel(m, h.plan); }) });
+  for (const t of g.tiers) built.push({ name: name(`floors ${t.id}`), paint: t.sheet ? dry : wet, make: (m) => layFloors(m, def, t) }, { name: name(`sides ${t.id}`), paint: wet, make: (m) => { layLedges(m, t, STONES.sand); layWalls(m, t, STONES.sand); } }, { name: `walls ${t.id}`, paint: dry, make: (m) => houseWalls(m, t, { stone: STONES.sand, outside: (x, z) => hollow(x, z) > 1 && !stone[nodeOf(x, z)], roomOf: (r) => rooms[index.get(r) ?? 0]!, bare, seed: look.rock.seed }) });
+  built.push({ name: 'roofs', paint: dry, make: (m) => houseRoofs(m, inStone, roomNear, look.rock.seed, bare, (x, z) => hollow(x, z) > 0) });
+  for (const w of look.works ?? []) built.push({ name: w.name, paint: w.paint === 'wet' ? wet : dry, make: w.make });
   return {
     lamps, districtAt: (x, z, y) => { if (y !== undefined) for (const t of g.tiers.slice(1)) { const a = t.at(x, z); if (a && Math.abs(a.y - y) < 1.5) return of(a.room); } return of(roomNear(x, z)); }, ceiling: (x, z) => (on(inStone, x, z) > 0 || on(inRock, x, z) > 0 ? roomNear(x, z).top : 999),
     place: {
@@ -80,7 +81,7 @@ export function planOf(def: DungeonDef, g: DungeonGround, look: Look, o: { cell:
       rock: { shape, free, kind: look.rock.kind, seed: look.rock.seed, paint: rockPaint(look.rock.paint, water, look.rock.seed), floor: look.stands.bed + 0.5, hidden: (x, y, z) => on(inStone, x, z) > -1.7 && y < roomNear(x, z).top + 1.2 && hollow(x, z) < 1 },
       ground: null, laid: (light) => landSkins(g, land, hollow, water, light),
       ...(look.mere ? { water: { y: look.mere.y, inside: (x: number, z: number) => hollow(x, z) > -4, mirror: Math.min(o.mirror, look.mere.mirror) } } : {}),
-      solids: [...wallSolids(g, topOf), ...(look.halls ?? []).map((h) => { const long = h.plan.bays * h.plan.bay + 2, r = long + 14; return { solid: placed(hallSolid(h.plan), h.x, h.y, h.z, h.yaw), box: { x0: h.x - r, x1: h.x + r, y0: h.y - 2, y1: h.y + h.plan.top + 4, z0: h.z - r, z1: h.z + r } }; })],
+      solids: [...wallSolids(g, topOf), ...(look.works ?? []).flatMap((w) => w.solids ?? [])],
       built, things: (light) => greats(def, g, look, height, light),
       lamps, air: (x, y, z, a) => { const k = 0.8 + 0.4 * step(-4, 50, y); for (let i = 0; i < 9; i++) a[i] = on(nine[i]!, x, z) * k; },
       ...(look.key ? { key: { ...look.key, size: o.key } } : {}), ...(look.sky ? { nets: look.sky.nets, sky: { ...look.sky, ...(look.sky.dead ? { dead: { ...look.sky.dead, inside: (x: number, z: number) => hollow(x, z) > 1 } } : { dead: undefined }) } as Place['sky'] } : {}),

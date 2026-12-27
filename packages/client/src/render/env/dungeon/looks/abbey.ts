@@ -1,3 +1,4 @@
+import { CHURCH } from './abbeyChurch.ts';
 import { ROCK_PAINTS } from '../world/paint.ts';
 import { ROCKS } from '../world/rock.ts';
 import type { Look, Outline, Rgb } from './types.ts';
@@ -32,6 +33,8 @@ export const ABBEY_LOOK: Look = {
   },
   falls: [{ x: 22, z: -88, top: 56, foot: -9, r: 3.1, pale: '#dcefe9', dark: '#6f9694', glow: '#2f8f8a', reach: 40, pool: { id: 'bell', full: 7.9, choked: -8.78 } }],
   key: { dir: [0.34, -1, -0.42], hue: [1.15, 1.32, 1.20], mid: [-6, 0, 2], half: 158 },
+  works: CHURCH,
+  bare: ['washing', 'dorter', 'refectory', 'kitchen', 'library', 'gatehouse', 'nave', 'crossing', 'choir', 'door', 'gallery'],
   lamps: [
     // What the Fall does to everything round it, and what the river lets down along its current.
     { x: 22, z: -88, at: 5, hue: TEAL, k: 3.2, reach: 46 }, { x: 22, z: -88, at: 26, hue: RIVER, k: 2.2, reach: 70 }, { x: 40, z: 60, at: 48, hue: RIVER, k: 1.4, reach: 70 }, { x: 8, z: 0, at: 46, hue: RIVER, k: 1.5, reach: 80 },
