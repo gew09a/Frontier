@@ -15,14 +15,18 @@ import { simulate, spawnUnit } from './simulate.ts';
  * Great places, tried out before a dungeon has them: no zone of the game.
  *   ?mode=deep&scene=hollow[&at=reveal|bridge|door|nave|...][&x=&z=][&yaw=deg][&d=7][&h=3.2][&pitch=-6][&hero=warrior|0][&foes=a,b][&cell=1][&mirror=0.5]
  */
+const async0 = (f: (o: { cell: number; mirror: number; key: number }) => { place: Place }) => (o: { cell: number; mirror: number; key: number }): Place => f(o).place;
 type View = readonly [x: number, z: number, yaw: number, d?: number, h?: number, pitch?: number, y?: number];
 const SCENES: Record<string, () => Promise<{ make: (o: { cell: number; mirror: number; key: number }) => Place; views: Record<string, View> }>> = {
   hollow: async () => ({ make: (await import('./deep/hollow.ts')).hollow, views: {
     reveal: [50.5, 40, 215, 7, 3.6, -7], ledge: [58, 27, 222, 6.5, 3.2, -4], bridge: [44, -18.2, 250, 6.5, 3, 5, 5], court: [-4, -21, 180, 7, 2.6, 12], door: [-4, -37, 180, 7, 2.6, 10], nave: [-4, -52, 180, 7, 2.8, 9], back: [-4, -70, 0, 7, 3, 8], fallen: [-9, -66, 160, 7, 3, 14], gallery: [-62, 6, 120, 6.5, 3.2, -2], rock: [61.5, 6, 100, 5, 2.2, 14], up: [-6, -26, 20, 7, 3.2, 16],
   } }),
+  abbey: async () => ({ make: async0((await import('./deep/grounds.ts')).abbey), views: {
+    sight: [56, 86, 191, 7, 3.4, -7], down: [50, 87, 215, 6.5, 3.4, -20], vines: [-30, 106, 175, 7, 3.2, -6], hythe: [78, 30, 200, 7, 3, 7], way: [73, -16, 235, 7, 3, 8], back: [30, -46, 20, 7, 3, 10], street: [-20, 38, 95, 7, 3, 6], court: [28, -58, 200, 7, 3, 14], nave: [-40, -88, 90, 7, 3, 8], rows: [-40, -136, 180, 7, 3, 2], crossing: [6, -76, 120, 7, 3, 14], over: [-10, 60, 180, 60, 48, -28, 0],
+  } }),
 };
 export async function deepScene({ q, scene, camera, renderer }: EnvModeContext): Promise<void> {
-  const { make, views } = await SCENES[q.get('scene') ?? 'hollow']!(), num0 = (k: string, d: number): number => Number(q.get(k) ?? d), t0 = performance.now(), p = make({ cell: num0('cell', PLAIN ? 2 : 1), mirror: num0('mirror', PLAIN ? 0 : 0.5), key: num0('key', 2048) }), view: PlaceView = finish(placeSteps(p)), created = Math.round(performance.now() - t0);
+  const { make, views } = await SCENES[q.get('scene') ?? 'hollow']!(), num0 = (k: string, d: number): number => Number(q.get(k) ?? d), t0 = performance.now(), p = make({ cell: num0('cell', PLAIN ? 2 : 1), mirror: num0('mirror', PLAIN ? 0 : 0.5), key: num0('key', PLAIN ? 1024 : 2048) }), view: PlaceView = finish(placeSteps(p)), created = Math.round(performance.now() - t0);
   scene.add(view.object);
   const rig = createLightRig(18), live = createLiveLamps(p.lamps.filter((l) => l.flame > 0), view.light, rig), rooms: ReadonlySet<string> = new Set(['']), g = { height: (x: number, z: number) => landHeight(p.land, x, z), roomAt: () => null, inside: () => true };
   const air = createAir({ props: [], rooms: [], floors: [] }, g, [], p.lamps); air.refresh(rooms);

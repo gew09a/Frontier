@@ -1,7 +1,7 @@
 import { mixLay, type Lay } from '../mesh.ts';
 import { clamp, dice, rolls } from './dice.ts';
 import type { V3 } from './field.ts';
-import { ashlar, course, pierced, trimmed, type Opening, type Stone } from './gothic.ts';
+import { ashlar, course, HEWN, pierced, trimmed, type Opening, type Stone } from './gothic.ts';
 import type { Mason } from './mason.ts';
 
 /** What people have laid down to walk on: slabs that have sunk and split, steps where it is steep, walls that keep one from the edge, bridges. */
@@ -29,7 +29,7 @@ export function pave(m: Mason, line: Line, half: number | ((s: number) => number
       const q = dice(row, c, k.seed, 2), across = (steep ? 1.1 : k.slab) * (0.7 + 0.7 * q), e = Math.min(w + 0.1 + 0.3 * dice(row, 8, k.seed), t + across), edge = clamp((Math.max(Math.abs(t), Math.abs(e)) - w * 0.55) / (w * 0.45)), gone = dice(row, c, k.seed, 5) > k.keep + 0.12 - edge * edge * (1 - k.keep);
       if (!gone) {
         const g = 0.028, at = (u: Stride, v: number, dy: number): V3 => { const x = u.x - u.dz * v, z = u.z + u.dx * v; return [x, (steep ? level : h(x, z)) + dy, z]; }, up = 0.035 + (q - 0.6) * 0.035, tip = (dice(row, c, k.seed, 6) - 0.5) * (steep ? 0.02 : 0.05), back = { ...b, x: b.x - b.dx * g, z: b.z - b.dz * g }, near = { ...a, x: a.x + a.dx * g, z: a.z + a.dz * g };
-        const lay = mixLay(k.stone.pale, k.stone.dark, 0.2 + 0.7 * q, 0.82 + 0.3 * dice(row, c, k.seed, 7), 'stone', L), A = at(near, t + g, up + tip), B = at(near, e - g, up - tip), C = at(back, e - g, up + tip * 0.6), D = at(back, t + g, up);
+        const lay = mixLay(k.stone.pale, k.stone.dark, 0.2 + 0.7 * q, 0.82 + 0.3 * dice(row, c, k.seed, 7), HEWN, L), A = at(near, t + g, up + tip), B = at(near, e - g, up - tip), C = at(back, e - g, up + tip * 0.6), D = at(back, t + g, up);
         m.quad(A, B, C, D, lay, { pane: 9 });
         const drop = steep ? Math.abs(slope) * run + 0.14 : 0.16, low = (p: V3): V3 => [p[0], p[1] - drop, p[2]], dim = { k: [0.6, 0.6, 1, 1] as const, pane: 9 };
         if (!steep || slope > 0) m.quad(low(A), low(B), B, A, lay, dim); if (!steep || slope < 0) m.quad(low(C), low(D), D, C, lay, dim);
@@ -62,7 +62,7 @@ export function bridge(m: Mason, p: BridgePlan): void {
   // Cutwaters: what the water has to go round.
   for (let i = 1; i < p.arches; i++) for (const e of [-1, 1]) { const x = i * span; m.round(x, e * half, [[1.5, -foot], [1.4, spring * 0.5], [0.1, spring * 0.18]], 4, ashlar(s, x, e), { flat: true }); }
   // The deck, slab by slab, and its walls.
-  for (let x = 0; x < long; x += 1.05) { if (lost(x + 0.5)) continue; for (let c = 0; c < 3; c++) { const a = -half + (c * half * 2) / 3 + 0.03, b = a + (half * 2) / 3 - 0.06, q = dice(Math.round(x), c, seed); if (q > 0.95) continue; const y = 0.02 + q * 0.04; m.quad([x + 0.02, y, b], [x + 1.02, y, b], [x + 1.02, y, a], [x + 0.02, y, a], mixLay(s.pale, s.dark, q, 0.85 + 0.2 * q, 'stone', L)); }
+  for (let x = 0; x < long; x += 1.05) { if (lost(x + 0.5)) continue; for (let c = 0; c < 3; c++) { const a = -half + (c * half * 2) / 3 + 0.03, b = a + (half * 2) / 3 - 0.06, q = dice(Math.round(x), c, seed); if (q > 0.95) continue; const y = 0.02 + q * 0.04; m.quad([x + 0.02, y, b], [x + 1.02, y, b], [x + 1.02, y, a], [x + 0.02, y, a], mixLay(s.pale, s.dark, q, 0.85 + 0.2 * q, HEWN, L)); }
     for (const e of [-1, 1]) if (dice(Math.floor(x / 4), e, seed, 3) > 0.22) { m.box(x, -0.1, e * half - 0.22, x + 1.05, 0.86, e * half + 0.22, ashlar(s, x, e), 'blr'); m.box(x - 0.02, 0.86, e * half - 0.3, x + 1.07, 1.06, e * half + 0.3, trimmed(s, dice(Math.round(x), 2, seed))); } }
   if (!p.planks || p.fallen < 0) return;
   const x0 = (p.fallen + 0.2) * span, x1 = (p.fallen + 0.84) * span, wood = (k = 1): Lay => mixLay('#6a5238', '#3f3022', r(), (0.85 + 0.3 * r()) * k, 'timber', L);
