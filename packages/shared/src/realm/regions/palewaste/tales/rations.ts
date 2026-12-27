@@ -6,9 +6,9 @@ import { hold } from '../../host.ts';
 export const RATIONS: Readonly<Record<string, TaleDraft>> = {
   returned: {
     level: 37, name: 'Returned to Owner', giver: 'goose', after: ['due_at_eight'], weight: 1.4,
-    text: 'Somebody\'s sent me a receipt. "Received from Whitefall. Old soldiers, sixty." That\'s the first ones, buried to the southwest, standing up, so they\'d be ready. And that lot have opened a quarry on them.\n\nI never signed those out!',
-    calls: 'If they want it in triplicate, take all three!',
-    wait: 'If they want it in triplicate, take all three.',
+    text: 'Somebody\'s sent me a receipt. "Received from Whitefall. Old soldiers, sixty." That\'s our first Relief, buried to the southwest, standing up, so they\'d be ready. And that lot have opened a quarry on them.\n\nI never signed those out!',
+    calls: 'If there\'s a receipt in triplicate, take all three!',
+    wait: 'If there\'s a receipt in triplicate, take all three.',
     done: 'All sixty? In the right order? Old Thursday called the roll, and some say that they were answered. I didn\'t hear it. I wrote it down, though.\n\nI\'ve got a stamp for it, "Returned to Owner". It\'d never been out of its box.',
     goals: [hold('grave_quarry', 'The Grave Quarry shut')], pay: { gear: ['chest', 'waist', 'ring'] },
   },
@@ -38,7 +38,7 @@ export const RATIONS: Readonly<Record<string, TaleDraft>> = {
   },
   minus_sixpence: {
     level: 39, name: 'Minus Sixpence', giver: 'sill', after: ['please_sign'], minLevel: 37, weight: 1.4,
-    text: 'They have taken our name. There is a bar across the road, south of here. "The King\'s Arrears. Pay Here." I thought, at last, an office!\n\nHe said, "Sixpence." I paid it. Close it, please.',
+    text: 'They are charging in our name. There is a bar across the road, south of here. "The King\'s Arrears. Pay Here." I thought, at last, an office!\n\nA man said, "Sixpence." I paid. Close it, please.',
     calls: 'My uncle must not hear of it!',
     wait: 'I have not entered it. I do not know which side of the page it goes on.',
     done: 'This box is sixpences. I cannot take money for snow from somebody who has not ordered any. I put it beside the road. "Please take what is yours."\n\nThey have been so honest! There is one sixpence left. I believe that it is mine.',
@@ -46,7 +46,7 @@ export const RATIONS: Readonly<Record<string, TaleDraft>> = {
   },
   born_in_a_barn: {
     level: 39, name: 'Were You Born in a Barn?', giver: 'merrily', after: ['both_names'], minLevel: 37, weight: 1.5,
-    text: 'You\'d have liked Nan. I\'ve had her for three years. "Were you born in a barn?" she\'d say. And now there\'s a hole.\n\nThey keep them on shelves, southeast, at Ice Cellar. And she hated the cold. Fetch her back?',
+    text: 'You\'d have liked Nan. I\'ve had her for three years. "Were you born in a barn?" she\'d say. Now there\'s a hole where she was.\n\nThey keep them on shelves, southeast, at Ice Cellar. And she hated the cold. Fetch her back?',
     calls: 'I\'ve kept her chair! Somebody went to sit in it, and I made a noise!',
     wait: 'I\'ve kept her chair. Somebody went to sit in it, and I made a noise.',
     done: 'I\'ve got her by the stove, only for the one evening. I didn\'t do the voice. It\'d have been rude, with her there.\n\nAnd then somebody came in, and he left the door open. And I swear to you that I never opened my mouth.',
@@ -81,7 +81,7 @@ export const RATIONS: Readonly<Record<string, TaleDraft>> = {
     text: 'They\'ve had my dogs! Eleven of them! "Dogs, draught." They\'re in Palisade Sixty, just south, on one long chain, in order of size. You can\'t put Two Suppers behind Lady!\n\nGet me the gate open, and I\'ll do the whistling.',
     calls: 'When Problem joins in you\'ll know about it!',
     wait: 'That\'s four of them started. When Problem joins in you\'ll know about it.',
-    done: 'Right across the parade ground, a captain on the end of the chain! It was Problem who\'d got the bolt out. And I\'ve been told to get rid of that dog.\n\nSome lad had fed them. He\'d called Lady "Fred". He can start with the harness.',
+    done: 'Right across the parade ground they went, towing a captain! It was Problem who\'d got the bolt out. And I\'ve been told to get rid of that dog.\n\nSome lad had fed them. He\'d called Lady "Fred". He can start with the harness.',
     goals: [hold('palisade_sixty', 'Palisade Sixty taken')], pay: { gear: ['weapon', 'legs', 'feet'], rarity: 'rare' },
   },
   borrowed: {
@@ -89,7 +89,7 @@ export const RATIONS: Readonly<Record<string, TaleDraft>> = {
     text: 'I was told four hundred chairs, and they needn\'t match. They\'re all to the north, in rows. I carried ours out past my own mother.\n\nTurn six over, and see whose they are.',
     calls: 'The diggers never sit! There\'s a folding one! Put five of them on it!',
     wait: 'I\'ve got the sheet here. "One, pine." "One, pine." "One, small."',
-    done: '"Dad\'s. Don\'t." "Bess is four and this is my chair." "Halloran may stand." That\'s my sister! She\'d have been six!\n\nI\'ve turned the cart round. I\'ve got to knock at every single door. I\'m going to take the coat off first.',
+    done: '"Dad\'s. Don\'t." "Halloran may stand." "Bess is four and this is my chair." That\'s my sister! She\'d have been six!\n\nI\'ve turned the cart round. I\'ve got to knock at every single door. I\'m going to take the coat off first.',
     goals: [use('borrowed_chair', 6, 'Chairs turned over', 'other_table'), useOn('Folding Chair', 'Getting him to sit', 'dead', 'no_rations', 5, 'Diggers sat down', 'other_table')], pay: { gear: ['waist', 'head', 'shoulders'] },
   },
   on_the_list: {
@@ -97,7 +97,7 @@ export const RATIONS: Readonly<Record<string, TaleDraft>> = {
     text: 'I know where he is. The Court of Shovels, east. He\'s got four hundred men who don\'t eat, and he\'s heard of four hundred more, under the ice. He thinks he\'s saving.\n\nTake your friends. And tell him his dinner\'s ready.',
     calls: 'It\'s only stew! I keep on putting the spoon down!',
     wait: 'I\'ve made it. It\'s only stew. I haven\'t had any. I keep on putting the spoon down.',
-    done: 'He said, "Whose?" And I said, "Yours, Edmund." And he looked round at all of them, and he said, "After the men." So they sat down. And then he did.\n\nI went out this morning, and I put my arm down. He\'s in.',
+    done: 'He said, "Whose?" And you said, "Yours, Edmund." And he looked round at all of them, and he said, "After the men." So they sat down. And then he did.\n\nI went out this morning, and I put my arm down. He\'s in.',
     goals: [hold('court_of_shovels', 'The Court of Shovels risen')], pay: { gear: ['weapon', 'chest', 'trinket'], rarity: 'epic', ilvl: 43 },
   },
 };

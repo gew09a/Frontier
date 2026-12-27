@@ -26,10 +26,11 @@ describe('the roads of the continent', () => {
   it('are not the only quiet spots: whatever somebody has to hold is left to those who come for it', () => {
     const bad: string[] = []; let held = 0;
     for (const b of BOOKS) {
-      const plan = planOf(b.id)!, ids = new Set(b.tales.flatMap((t) => t.goals.flatMap((g) => (g.t === 'defend' ? [g.thing] : [])))), camps = new Set(plan.spawns.map((s) => `${s.x},${s.z}`));
+      const plan = planOf(b.id)!, ids = new Set(b.tales.flatMap((t) => t.goals.flatMap((g) => (g.t === 'defend' ? [g.thing] : []))));
       for (const t of plan.things) if (ids.has(t.id)) {
+        // Camps of the author are numbered from one, and he has meant them.
         held++; const x = Math.floor(t.x / CELL_M), z = Math.floor(t.z / CELL_M);
-        for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const s of realmCell(x + i, z + k).spawns) if (!s.mild && !s.route && !camps.has(`${s.x},${s.z}`) && Math.hypot(s.x - t.x, s.z - t.z) < standOff([s.enemy], s.level, s.roam) - 4) bad.push(`${s.enemy} ${s.level}, ${Math.hypot(s.x - t.x, s.z - t.z).toFixed(0)} m from ${t.id}`);
+        for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const s of realmCell(x + i, z + k).spawns) if (!s.mild && !s.route && s.camp >= 100_000 && Math.hypot(s.x - t.x, s.z - t.z) < standOff([s.enemy], s.level, s.roam) - 4) bad.push(`${s.enemy} ${s.level}, ${Math.hypot(s.x - t.x, s.z - t.z).toFixed(0)} m from ${t.id}`);
       }
     }
     expect(bad).toEqual([]); expect(held).toBeGreaterThan(10);

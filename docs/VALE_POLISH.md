@@ -224,6 +224,34 @@ Five went from 6.1 to 7.8 on average. **Cost:** 0.86 to 1.10 million triangles i
 
 **How:** `shared/realm/hearts/wood.ts` (the middles), `wonders/woods.ts` (the large things), `kit/woods.ts` (19 models), `finds/lore/elderwood.ts` (what there is to do).
 
+# The Elderwood, all nineteen middles in the real client (2026-12-27, 13:05)
+
+From a man's height, by day, `medium`, two spots each: where the scripted player comes from (or 40 m before it), and 20 m beside it. On the land of today; the new one is coming, and then all of them once more. One grade for each, by who built them, strict: 8 is a place one would stop at.
+
+| Place | Grade | What one sees |
+|---|---|---|
+| The Windfalls | **8.7** | Three root plates against the light, a road between them, people's things in the lee. The best first sight in the south |
+| The Ringed Acre | **8.6** | Great trunks with a belt cut out of each. One understands it at once, and does not like it |
+| The Leaffall | **8.6** | Gold on the ground and gold overhead, and a rake |
+| The Silk Water | **8.5** | Linen in bales, tied with red; cocoons between, a net on the ground. Clean, and wrong |
+| The Rent Table | **8.2** | Chairs of stone for somebody larger, a swept floor |
+| Moss Gate | **8.1** | A gate and columns over the way, and no wall |
+| The Weeping Rows | **8.1** | Stumps in lines, a watchtower, casks |
+| The Heart's Ground | **8.1** | Red cloth, torches, casks round roots as thick as a house |
+| The Deep Fern | **8.0** | Fern higher than a rider; from outside one sees that there is a room in it |
+| The Listening Stones | **8.0** | They have ears, and stand as if one had interrupted them |
+| The Spill | **8.0** | Casks up the bank, a crane, a boat |
+| The Moth Lofts | **8.0** | Grey cloth in every tree, and a ladder |
+| The Speaking Stones (`sea_stones`) | 7.6 | Good stones, on a height. A fallen trunk lies across the view from one side |
+| The Swallowed Tower | 7.4 | Walls and the tower behind them; nothing says that the tree has swallowed it |
+| The Named Wood | 7.3 | A handsome wood. The names on the trunks cannot be seen from twenty metres |
+| The Burning Ground | 7.2 | One clamp smokes; the rest lies thin over a wide slope |
+| The Stumps | 7.2 | Emptied oaks on a hilltop. The great stump itself is not the first thing one sees |
+| The Dim Edge | 5.5 | A bare slope. The row of lamps lies behind it and is not seen from where one comes; it was moved out of a founding place this morning and has got worse for it |
+| Ivy Court | not graded | Both pictures were taken while the land was still loading |
+
+Twelve of eighteen at 8 or better. **Weakest first after the new land:** the Dim Edge, the Stumps, the Burning Ground, the Named Wood, the Swallowed Tower, the Speaking Stones; and Ivy Court has to be looked at.
+
 ## The owner's list, 24 December 2026, morning
 1. Jump over fences, rocks and the like. **Done** (tops.ts, movement.ts).
 2. **Done.** Levels: the zone runs quickly from 1 to 10, most quests for the higher levels; nobody of level 4 is sent after level 1.

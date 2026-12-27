@@ -13,7 +13,7 @@ export const RELIEF: Readonly<Record<string, TaleDraft>> = {
   },
   turned_out: {
     level: 37, name: 'Who Goes There', giver: 'lantern', after: ['due_at_eight'], weight: 1.4,
-    text: 'The old watch is still at the gate, southwest. Every evening they say, "Password?" And it\'s never that night\'s.\n\nIt\'d be chalked on the slates, one in every box. Read me five, and put some of them down.',
+    text: 'The old watch is still at the gate, southwest. Every evening they say, "Password?" And we\'ve never had that night\'s.\n\nIt\'d be chalked on the slates, one in every box. Read me five, and put some of the watch down.',
     calls: 'Do it properly! They\'ve been on since four!',
     wait: 'Knees slightly bent. You can stand for ever, with your knees slightly bent.',
     done: 'Rubbed out? All of them? Then it was to be kept quiet, that night. The password was a secret! Well, of course it is, but it isn\'t usually a secret.\n\nOne of them told me once, "You\'re late." We weren\'t, you know.',
@@ -21,7 +21,7 @@ export const RELIEF: Readonly<Record<string, TaleDraft>> = {
   },
   all_of_them: {
     level: 38, name: 'He Is Not Supposed to Help', giver: 'thursday', ender: 'sergeant_pike', after: ['turned_out'], minLevel: 36, weight: 0.8,
-    text: '"Marrow", "candlestick", "no fish". I\'ve got all of them, but that one. We\'d set out by then.\n\nThere\'s a sentry on the left of the gate, by himself. Get it wrong in front of him, and see how he looks.',
+    text: '"Marrow", "candlestick", "no fish". I\'ve got them all, but that night\'s. We\'d set out by then.\n\nThere\'s a sentry on the left of the gate, by himself. Get it wrong in front of him, and see how he looks.',
     calls: 'Try "candlestick"! It won\'t be that, but it\'s a nice one to say!',
     wait: 'Try "candlestick". It won\'t be that, but it\'s a nice one to say.',
     done: '"Halt," he says. You try "button". You try "marrow". He shakes his head, and he looks sorry. He isn\'t supposed to help.\n\nThen he looks straight up, and goes on looking. A flake lands on his visor. He doesn\'t wipe it off.',
@@ -32,7 +32,7 @@ export const RELIEF: Readonly<Record<string, TaleDraft>> = {
     text: '"Snow," you say. "Pass, friend."\n\n"It was a surprise for the lady," he says. "Whoever has the word, you open up. And it came along the road. It was only snow. It knew the word. Would you tell the Relief?"',
     calls: '"Halt," he says, out of habit, and then he waves you on.',
     wait: '"Halt," he says, out of habit, and then he waves you on with two fingers.',
-    done: 'Snow. We\'ve had nine hundred years of buttons. And that\'s why they won\'t come off. They think it\'s them.\n\nThey did just what they\'d been told! I\'d have opened up. Right. Eight o\'clock. I\'m going to need the good belt.',
+    done: 'Snow. We\'ve had nine hundred years of buttons. And that\'s why they won\'t come off duty. They think it was their fault.\n\nThey did just what they\'d been told! I\'d have opened up. Right. Eight o\'clock. I\'m going to need the good belt.',
     goals: [see('Tell Blue Lantern the word')], pay: { gear: ['offhand', 'trinket'] },
   },
   officer: {

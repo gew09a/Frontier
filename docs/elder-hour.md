@@ -4,14 +4,14 @@
 
 1. The Elderwood tells one story now, from the first person at the hedge to the last lamp in the north. Its landlords, knee high and made of twigs, have hung a bent birch twig on every door: out by first frost. One carries the twig round and asks everybody whether they ever asked before they took.
 2. There are eleven doors, and each says which it is: "Did anybody ask? Door 3 of 11". Each lies further along than the last, and between two of them there is work on the way.
-3. From 14 to 20 it takes about two hours, 17 to 25 minutes a level. It was three hours, and 42 minutes for the longest level.
+3. From 14 to 20 it takes an hour and fifty minutes, 14 to 23 minutes a level. It was three hours, and 46 minutes for the longest level.
 4. Whoever comes later than 14 begins at the door for his level. Nobody is sent below himself.
 5. What lies beside the way waits until one has passed it, so the log is never full and the arrow never goes back.
-6. Something nobody ordered happens sixteen to nineteen times on the way; it was ten. Boughs creep back to lie in the road, barrels roll down to the river, the spiders make their evening round, and something comes out of the dusk to look at the lamp.
+6. Something nobody ordered happens about twenty times on the way; it was ten. Boughs creep back to lie in the road, barrels roll down to the river, the spiders make their evening round. And whoever has been alone for seven minutes is looked for by somebody.
 7. All nineteen places have a middle now, with something to look at and something to do. Thirteen had none.
-8. One falls once to nine times in two and a half hours, the mage most often: at the night on the stool and before Tobit Crane.
-9. The way leads past the door of Silkfall at 18 and ends an hour's work from the Hollow Heart. Its last words name Skerrow and Dawnreach, and why one should go there.
-10. Not done yet: the new land, and with it the last look at every place from a man's height. No grades before that.
+8. One falls once to five times in two hours and twenty minutes. The one who falls is mostly the mage, at the kilns: on the stool, and before Tobit Crane.
+9. The way leads past the door of Silkfall at 18 and ends an hour's work from the Hollow Heart, with something there is only one of. Its last words name Skerrow and Dawnreach, and why one should go there.
+10. Not done yet: the new land. Six places are weaker than 8 (docs/VALE_POLISH.md, at the end), and it is not worth mending them before the ground under them has moved.
 
 ## The way: did anybody ask?
 
@@ -60,37 +60,40 @@ Oda's last words name both countries that come next, and why: some of the light 
 
 Nobody is struck in any of them. Each comes again after thirteen minutes for whoever is there.
 
-**Twenty who come up and speak,** half a minute each, nothing to click, and one can walk on (server world/realm/pieces/woodside.ts and deepwood.ts). They stand where the scripted player really passed. **Fourteen of them also look for people:** whoever has gone about on foot for seven minutes with nobody coming up to him is met where he is, by the one who lives nearest of those he has not met (`roams`, server world/vale/pieces.ts; the same rule in the Sallowfen).
+**Twenty-three who come up and speak,** half a minute each, nothing to click, and one can walk on (server world/realm/pieces/woodside.ts and deepwood.ts). They stand where the scripted player really passed. **Seventeen of them also look for people:** whoever has gone about on foot for seven minutes with nobody coming up to him is met where he is, by the one who lives nearest of those he has not met (`roams`, server world/vale/pieces.ts; the same rule in the Sallowfen).
 
 | | |
 |---|---|
 | anywhere, from the first tree on | `axe` a man whose axe wants to go home · `hide` a girl who counts to a hundred, and there is one tree more than before |
 | in the south | `tick` a gentleman from the Company with two answers to choose from · `arrears` something with a light in it, which counts one's buttons · `letter` the postman without his cart · `linen` a man the spiders have let go · `door` a woman who has only the door left |
 | round Rootholm and the river | `beech` a man who can tell what tree one will be · `blink` a levyman who may not blink · `spoon` a woman who wants her spoon back · `hammer` a girl who knocks in the names of the dead · `barrel` a man who is paid for rolling an empty barrel · `cough` a man who is paid to cough while they saw |
+| anywhere, from door 8 on | `please` a man who is asking a tree for a cradle · `it_hums` a merchant who has bought a lamp and would like to know whose it is · `name_sewn_in` a woman who does the spiders' washing |
 | east and north | `jar` a boy with a Tuesday in a jar · `echo` a woman whom a stone has answered · `jury` the twelfth juror · `dull` a man with his lamp out · `beetroot` a man with a red bandage · `rope` a man on a rope · `sorry` a man who used to saw, at the Stumps |
 
 ## Measured
 
-The scripted player begins at the hedge at 14 with what he had after Hollowdown, and goes on until he is 20. "Before" is 3323f5d76, six runs (warrior 1 to 3, mage 2 and 3, ranger 2). "Now" is 2bd8aae2e, one run for each class; three seeds each follow when the new land is in.
+The scripted player begins at the hedge at 14 with what he had after Hollowdown, and goes on until he is 20. "Before" is 3323f5d76, six runs (warrior 1 to 3, mage 2 and 3, ranger 2). "Now" is f2f9792f8, one run for each class; three seeds each follow when the new land is in.
 
 | | before | now: warrior | mage | ranger | wanted |
 |---|---|---|---|---|---|
-| 14 to 20, minutes | 168 to 186 | 119 | 131 | 115 | 122 |
-| 14 to 15 | 18 to 26 | 16 | 19 | 16 | 19 |
-| 15 to 16 | 19 to 22 | 15 | 25 | 17 | 20 |
-| 16 to 17 | 28 to 32 | 23 | 23 | 20 | 20 |
-| 17 to 18 | 29 to 34 | 26 | 25 | 25 | 20 |
-| 18 to 19 | 31 to 46 | 18 | 17 | 19 | 21 |
-| 19 to 20 | 28 to 41 | 21 | 21 | 19 | 21 |
-| quests two levels below him | 2 to 5 | 1 | 1 | 1 | 0 |
-| **deaths**, one in so many minutes | 21 to 45 | 144 | 16 | 73 | 12 or more |
-| things nobody ordered | 10 or 11 | 19 | 19 | 16 | |
-| longest without one, minutes | 46 to 108 | 19 | 23 | 16 | 10 |
-| walks over 60 s with nothing near | 0 or 1 | 0 | 0 | 2 | 0 |
-| reading, % (words alone) | 8 to 11 (6 to 8) | 12 (8) | 12 (8) | 12 (8) | under 12 |
-| the last door, at minute, at level | | 135, 20 | 139, 20 | 128, 20 | 20 |
+| 14 to 20, minutes | 168 to 186 | 111 | 114 | 105 | 122 |
+| 14 to 15 | 18 to 26 | 17 | 22 | 17 | 19 |
+| 15 to 16 | 19 to 22 | 14 | 20 | 16 | 20 |
+| 16 to 17 | 28 to 32 | 20 | 18 | 17 | 20 |
+| 17 to 18 | 29 to 34 | 23 | 19 | 21 | 20 |
+| 18 to 19 | 31 to 46 | 19 | 17 | 16 | 21 |
+| 19 to 20 | 28 to 41 | 19 | 18 | 19 | 21 |
+| quests two levels below him | 2 to 5 | 0 | 0 | 0 | 0 |
+| **deaths**, one in so many minutes | 21 to 45 | 140 | 30 | 140 | 12 or more |
+| things nobody ordered | 10 or 11 | 22 | 20 | 19 | |
+| longest without one on the way, minutes | 46 to 108 | 15 | 17 | 15 | 10 |
+| walks over 60 s with nothing near, on the way | 0 or 1 | 0 | 0 | 0 | 0 |
+| reading, % (words alone) | 8 to 11 (6 to 8) | 12 (9) | 12 (8) | 13 (9) | under 12 |
+| the last door, at minute, at level | | 121, 20 | 119, 20 | 114, 20 | 20 |
 
-**Not reached yet:** ten minutes at most without something unordered (it is 16 to 23), 17 to 18 (a quarter too long), and reading, which lies on the line. The one quest two levels below him is Hollowdown's, about singing.
+**Not reached:** ten minutes at most without something unordered: it is so but for one stretch in each run, of 15 to 17 minutes. For the mage it was because she had met everybody by then; three more have been written since (`please`, `it_hums`, `name_sewn_in`), not measured yet. Reading lies on the line. It goes a tenth faster than the curve, as it did in the round before.
+
+**After the last door** he is 20, and the wood has only what lies beside the way. The next level takes him 29 to 38 minutes, with two walks of a minute and a half in the north. That is what Skerrow and Dawnreach are for.
 
 ## Until 26 December: how it stopped being the deadliest wood
 
