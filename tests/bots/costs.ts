@@ -17,7 +17,7 @@ installRealLand();
 const rng = mulberry32(3), world = createWorld([SANDBOX, FRONTIER, BRIARVALE, CONTINENT], 3, 0, { start: 'briarvale' }), vale = world.zones.get('briarvale')!, deaf = { command() {}, whisper() {} } as never;
 let now = 0;
 const people = (['warrior', 'mage', 'ranger', 'mage', 'warrior'] as const).map((c, i) => { const p = spawnPlayer(vale, `Cost${'abcde'[i]}`, c), view = createView(); primeView(view, p); return { p, view, yaw: 0 }; });
-const turn = (): void => { for (const b of people) { if (rng() < 0.03) b.yaw = rng() * 6.283; applyIntent({ world, player: b.p, now, dev: 'all' as never, log() {}, broadcastChat() {}, friends: deaf, barter: deaf }, { t: 'input', c: [0, 1, 2].map((i) => [b.p.control.receivedSeq + 1 + i, Math.sin(b.yaw), Math.cos(b.yaw), b.yaw, 0, 0]) } as never); } };
+const turn = (): void => { for (const b of people) { if (rng() < 0.03) b.yaw = rng() * 6.283; applyIntent({ world, player: b.p, now, dev: 'all' as never, log() {}, broadcastChat() {}, friends: deaf, barter: deaf, desk: { quiet: () => 0 } as never }, { t: 'input', c: [0, 1, 2].map((i) => [b.p.control.receivedSeq + 1 + i, Math.sin(b.yaw), Math.cos(b.yaw), b.yaw, 0, 0]) } as never); } };
 const N = 2400, near: Entity[] = [];
 type Row = Map<string, number>;
 async function measure(): Promise<Row> {
