@@ -44,7 +44,7 @@ export const BOOTS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('lockkeeper', 1, 'The Lockkeeper slain', 'slow_meadows')], pay: { gear: ['weapon', 'legs'], rarity: 'rare' },
   },
   vat_nine: {
-    level: 21, name: 'It Won\'t Come Out', giver: 'purl', after: ['whose_shirt', 'three_nights'], hard: true, weight: 1.6,
+    level: 21, name: 'It Won\'t Come Out', giver: 'purl', after: ['whose_shirt', 'dark_beacon'], hard: true, weight: 1.6,
     text: 'Vat Nine I couldn\'t tip. I\'d had nothing in there but army for three years, and one morning it had climbed out.\n\nIt goes up and down the rows, and stops at each shirt. I think it\'s looking for its size.',
     calls: 'Stay off the spilled bits! It\'s the only stain that ever beat me!',
     wait: 'You\'ll see the grass is clean where it\'s been. Really clean. White.',

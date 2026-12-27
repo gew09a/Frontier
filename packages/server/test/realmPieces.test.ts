@@ -239,6 +239,12 @@ const DAWNREACH_SAYS: Record<string, readonly [stays: string, goes: string]> = {
   'piece:poplars': ['Have a cutting. Put it in front of something.', 'You want to see it in five years! You won\'t see a thing!'],
   'piece:heel': ['You take these. I\'d like to think of them on somebody.', 'I\'ll do you a ten!'],
   'piece:chin': ['You have this. I do gravy boats now.', 'I\'d only the chin still to do! ONLY THE CHIN!'],
+  'piece:queue': ['Here, I\'ve had this in my pocket since the one for candles. One doesn\'t like to come away with nothing.', 'It\'s MOVING! Keep together!'],
+  'piece:skin': ['You have this, it was in the drum. There\'s all sorts gets in, now.', 'This one\'s the RETREAT! It\'s much faster!'],
+  'piece:medal': ['You have one. You\'re conspicuous.', 'You\'re not one of them, are you? No. No.'],
+  'piece:spade': ['I shan\'t say anything. I\'ve put a bench.', 'No hurry! There\'s NO hurry!'],
+  'piece:sweeps': ['You\'ve been standing on the one spot, so that it stays clean. That\'s nice. Nobody\'s thought of that.', 'On the EDGE! Walk on the edge!'],
+  'piece:excellent': ['You have the other chalk. When I know them all, he\'ll have nothing left to hide behind.', 'Has it got TWO Ls?'],
 };
 /** What one has to have heard of already for some of them. */
 const HEARD = ['by_your_leave', 'fallen_twice', 'black_and_poor', 'to_rootholm', 'one_legged', 'bridge_graft', 'notice'].map((x) => `tale:elderwood:${x}` as TaleId);

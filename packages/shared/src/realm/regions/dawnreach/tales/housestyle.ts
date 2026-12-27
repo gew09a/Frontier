@@ -24,7 +24,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('hide_and_lime', 'Hide and Lime shut down')], pay: { gear: ['legs', 'hands', 'shoulders'] },
   },
   improvements: {
-    level: 21, name: 'Improvements to the Road', giver: 'coyle', after: ['home'], weight: 1.2,
+    level: 21, name: 'Improvements to the Road', giver: 'coyle', after: ['home', 'spelled'], weight: 1.2,
     text: 'My sister\'s got the stable in Aldercote. We don\'t write. We send a wave. And at the Riverhand Toll they had my carter in for two hours. What\'s it a signal for?\n\nThey\'ve drawn it. It\'s a picture of my hand.',
     calls: 'I\'d send a wave with you! I don\'t dare to!',
     wait: 'I\'d send a wave with you. I don\'t dare to. I\'ll just stand here.',
@@ -48,7 +48,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('barrel_fort', 'Barrel Fort taken')], pay: { gear: ['weapon', 'offhand', 'chest'], rarity: 'rare' },
   },
   hayrick: {
-    level: 22, name: 'It\'s Only a Hayrick', giver: 'purl', after: ['vat_nine'], weight: 1.2,
+    level: 22, name: 'It\'s Only a Hayrick', giver: 'purl', after: ['vat_nine', 'dark_beacon'], weight: 1.2,
     text: 'There\'s soot on my sheets. "It\'s only a hayrick, Mrs Purl. You must have been mistaken."\n\nIt\'s on the north road, with a man on top of it, and it catches fire of an evening. I\'m not mistaken.',
     calls: 'Mind your cuffs! Straw ash gets into the weave!',
     wait: 'Mind your cuffs. Straw ash gets into the weave, and then you\'ve got it for life.',

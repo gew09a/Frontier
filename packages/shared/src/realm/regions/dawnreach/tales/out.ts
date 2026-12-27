@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Out to the places of Dawnreach that nobody had been sent to. */
 export const OUT: Readonly<Record<string, TaleDraft>> = {
   one_kettle: {
-    level: 20, name: 'One Kettle', giver: 'tranter', after: ['home'], weight: 1.4,
+    level: 20, name: 'One Kettle', giver: 'tranter', after: ['home', 'spelled'], weight: 1.4,
     text: 'There\'s forty lads in the willows with one kettle, and provost\'s men all round them, so they can\'t light it. I haven\'t told you that.\n\nI\'ve made it thick. Set the pot down by them. And put six provost\'s men down as well.',
     calls: 'And I want the pot back! Say it\'s from nobody!',
     wait: 'Keep it level. And I want the pot back.',
@@ -12,7 +12,7 @@ export const OUT: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('long_leave', 'Soup, set down in the willows'), kill('provost_man', 6, 'Provost\'s men, seen off', 'long_leave')], pay: { gear: ['waist', 'feet', 'back'] },
   },
   nine_miles: {
-    level: 22, name: 'The Grey Won\'t Have It', giver: 'coulter', after: ['east_road'], weight: 1.4,
+    level: 22, name: 'The Grey Won\'t Have It', giver: 'coulter', after: ['east_road', 'dark_beacon'], weight: 1.4,
     text: 'The grey stops at the milestone on the east road, and walks round the back of it, and gives me a look.\n\nWould you see what he\'s reading? There\'s a courier been found out there, too.',
     calls: 'Scratch him behind the ear! The left! He doesn\'t care for the right!',
     wait: 'If he\'s there, scratch him behind the ear. The left. He doesn\'t care for the right.',
@@ -20,7 +20,7 @@ export const OUT: Readonly<Record<string, TaleDraft>> = {
     goals: [find('courier_2', 'The courier on the milestone'), find('stone_2', 'The back of the stone')], pay: { gear: ['feet', 'wrists', 'neck'] },
   },
   up_to_the_elbow: {
-    level: 22, name: 'Green and Yellow, to the Elbow', giver: 'purl', after: ['whose_shirt'], weight: 1.4,
+    level: 22, name: 'Green and Yellow, to the Elbow', giver: 'purl', after: ['whose_shirt', 'dark_beacon'], weight: 1.4,
     text: 'There\'s bronze on an officer\'s sleeve, every Wednesday. That\'s the statue, northwest. And yellow clay. There\'s one hole that colour, over west.\n\nWhat does he do out there? I\'d like to know what water to use.',
     calls: 'Bronze is vinegar! Clay\'s a stiff brush!',
     wait: 'Bronze is vinegar. Clay\'s a stiff brush. I don\'t know what the other thing is yet.',

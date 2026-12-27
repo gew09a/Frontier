@@ -12,7 +12,7 @@ export const COUNTRY: Readonly<Record<string, TaleDraft>> = {
     goals: [use('cellar_trap', 5, 'Cellars looked into', 'burnt_farms'), kill(['forager', 'forager_bow'], 6, 'Foragers seen off', 'burnt_farms')], pay: { gear: ['shoulders', 'waist'] },
   },
   hop_poles: {
-    level: 20, name: 'One Good Gust', giver: 'bines', after: ['home'],
+    level: 20, name: 'One Good Gust', giver: 'bines', after: ['home', 'spelled'],
     text: 'That\'s it, then. That\'s the hops done for. There\'s boar in, north of the mills, scratching on the poles.\n\nI don\'t suppose you\'d stand six up? And see to some of the pigs? It won\'t help.',
     calls: 'Lean on it till it bites! It won\'t bite!',
     wait: 'North of the mills. Lean on it till it bites. It won\'t bite.',

@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Those who came back. Levels 18 to 23, from Long Quern to the Keep. */
 export const LEAVE: Readonly<Record<string, TaleDraft>> = {
   requisition: {
-    level: 20, name: 'With Thanks, the Army', giver: 'constance', after: ['unstamped'],
+    level: 20, name: 'With Thanks, the Army', giver: 'constance', after: ['unstamped', 'spelled'],
     text: 'FORTY SACKS. Sorry. Forty sacks. The army has need of my flour, they said. Then they came back for the horse.\n\nAnd they\'re only up in the hop gardens, frying things. Bring me six.',
     calls: 'If they show you a piece of paper, they can keep the paper!',
     wait: 'Up the road and in among the poles, on the right. You\'ll smell pancakes.',
@@ -12,7 +12,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     goals: [use('flour_sack', 6, 'Sacks brought back', 'hop_gardens'), kill(['forager', 'forager_bow'], 6, 'Foragers sent off', 'hop_gardens')], pay: { gear: ['chest', 'hands'] },
   },
   receipts: {
-    level: 20, name: 'Signed For', giver: 'constance', after: ['requisition', 'home'],
+    level: 20, name: 'Signed For', giver: 'constance', after: ['requisition', 'spelled'],
     text: 'A robber doesn\'t leave a receipt. I\'ve got eleven. "One pig, with thanks." It\'s all numbered, and it\'s signed, and I can\'t read it.\n\nI want five more, off those men in the hops. I\'m going to send somebody a bill.',
     calls: 'Inside the hat, mostly! They\'re very careful of them!',
     wait: 'Inside the hat, mostly. They\'re very careful of them.',
@@ -20,7 +20,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     goals: [collect(['forager', 'forager_bow'], 5, 'Receipts', 'hop_gardens', 0.5)], pay: { gear: ['waist', 'legs'] },
   },
   larder: {
-    level: 21, name: 'Rations for Four Thousand', giver: 'constance', after: ['receipts'], hard: true, weight: 1.6,
+    level: 21, name: 'Rations for Four Thousand', giver: 'constance', after: ['receipts', 'spelled'], hard: true, weight: 1.6,
     text: 'His name\'s Jack Larder. He was quartermaster, and he\'s still drawing breakfast for four thousand. He says it\'s laid out. On plates.\n\nHe wept, and he took my other horse. He\'s in the hops. I want him stopped.',
     calls: 'He\'s got a great hook! And I don\'t care to say what\'s in the barrels!',
     wait: 'He\'s camped in the hops, where the smoke\'s thickest. He\'ll offer you something. Don\'t sit.',
@@ -52,7 +52,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     goals: [escort('will', 'long_quern', [['provost_man'], ['provost_man', 'provost_man'], ['provost_man', 'forager_bow']], 20, 'Will Rooke seen home', 'That\'s the fence. That\'s as far as I got last time. She\'s left the lamp in the window. It\'s the middle of the day.')], pay: { gear: ['feet', 'legs'] },
   },
   badges: {
-    level: 21, name: 'Discharged', giver: 'verity', after: ['home'],
+    level: 21, name: 'Discharged', giver: 'verity', after: ['home', 'spelled'],
     text: 'Our provosts hang one of us about every fortnight, and they\'re sick behind a tree afterwards. They can\'t leave until an officer cuts their badge off. They believe in the book.\n\nI\'m an officer. Take my knife. Six.',
     calls: 'Wear them out first! And be brisk, they\'ll want to argue the paragraph!',
     wait: 'Left breast, brass, a nine. Be brisk about it. They\'ll want to argue the paragraph.',

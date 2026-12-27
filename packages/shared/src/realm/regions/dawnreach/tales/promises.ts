@@ -36,7 +36,7 @@ export const PROMISES: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('farthing', 1, 'Gentleman Farthing stopped', 'customs_house')], pay: { gear: ['offhand', 'ring', 'weapon'], rarity: 'rare' },
   },
   writs: {
-    level: 22, name: 'Served in Person', giver: 'crabbe', after: ['nothing_to_declare', 'three_nights'],
+    level: 22, name: 'Served in Person', giver: 'crabbe', after: ['nothing_to_declare', 'dark_beacon'],
     text: 'An army that has bought nothing, and a War Fund that has spent a great deal. I should like the two to meet.\n\nThese are writs, for five houses on the Terraces. By hand. You may be rude to the footmen.',
     calls: 'In at the door, and say "served"! It\'s the only part I enjoy!',
     wait: 'North-east, up behind the city. In at the door, and say "served". You have to say it. It\'s the only part I enjoy.',
@@ -44,7 +44,7 @@ export const PROMISES: Readonly<Record<string, TaleDraft>> = {
     goals: [use('front_door', 5, 'Writs served', 'terraces'), kill(['footman'], 6, 'Footmen put aside', 'terraces')], pay: { gear: ['shoulders', 'chest'] },
   },
   east_road: {
-    level: 21, name: 'Salt Uphill', giver: 'coulter', after: ['three_nights'], weight: 0.7,
+    level: 21, name: 'Salt Uphill', giver: 'coulter', after: ['the_list', 'dark_beacon'], weight: 0.7,
     text: 'My coach ought to go east, into the Highmarch. The driver says that the hounds sat down in the road, like people at a play.\n\nWalk it for me, up to the first town. If you get there, my horses will.',
     calls: 'They\'ll look at your teeth and count you! It\'s only how they say hello!',
     wait: 'East gate, and keep the river on your right. Don\'t mind the box hedge with the eyes. It\'s a swan.',
@@ -60,7 +60,7 @@ export const PROMISES: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('slow_meadows', 'The first town of the Amberveldt', { at: by('amberveldt_town'), r: 80 })], pay: { gear: ['back', 'feet'] },
   },
   his_receipt: {
-    level: 22, name: 'Value for Money', giver: 'brack', after: ['farthing', 'three_nights'],
+    level: 22, name: 'Value for Money', giver: 'brack', after: ['farthing', 'three_nights', 'dark_beacon'],
     text: 'I found a receipt. "One lamp, put out, in full. Forty gold." From the old cloister. And it\'s my signature!\n\nThe ushers carry the good ones. Get me three, and I\'ll see which is mine.',
     calls: 'Number seven hundred and three! It\'s sure to be something silly!',
     wait: 'Seven hundred and three. It\'s sure to be something silly. A birthday, or a mistress.',
