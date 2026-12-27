@@ -67,6 +67,8 @@ export const HUD_ACTIONS = {
   barter: { label: 'Lock, then accept a trade', hold: false, keys: ['KeyG'] },
   chat: { label: 'Chat', hold: false, keys: ['Enter', 'NumpadEnter'] },
   respawn: { label: 'Rise again when dead', hold: false, keys: ['KeyR'] },
+  /** Only for the one who runs the game: for everybody else the key does nothing, and no list says that there is one. */
+  dev: { label: 'Developer', hold: false, keys: ['F10'] },
 } as const satisfies Record<string, ActionDef>;
 
 export type ActionId = keyof typeof ACTIONS;
@@ -75,6 +77,8 @@ export type HudId = keyof typeof HUD_ACTIONS;
 export type BoundId = ActionId | HudId;
 export const ALL_ACTIONS: Readonly<Record<BoundId, ActionDef>> = { ...ACTIONS, ...HUD_ACTIONS };
 export const ACTION_IDS = Object.keys(ALL_ACTIONS) as BoundId[];
+/** May this one know that there is such a key? */
+export const isTold = (a: BoundId, s: { dev: boolean; desk: unknown }): boolean => (a === 'dev' ? s.desk !== null : a !== 'fly' || s.dev);
 export const isHud = (a: BoundId): a is HudId => a in HUD_ACTIONS;
 /** These are about the others of a party. */
 export const isMate = (a: BoundId): boolean => a === 'party2' || a === 'party3' || a === 'party4' || a === 'party5';

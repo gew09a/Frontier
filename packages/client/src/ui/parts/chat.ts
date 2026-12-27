@@ -41,6 +41,7 @@ export function createChat(ui: Ui): Chat {
 
   /** Said aloud, unless it begins with a slash. */
   const speak = (text: string): void => {
+    if (state.desk && /^\/dev$/i.test(text.trim())) { ui.windows.toggle('dev', true); return; }
     const s = slashOf(text);
     if (!s) { intents.chat(text); return; }
     if (s.k === 'party') intents.party(s.cmd);

@@ -9,3 +9,20 @@
 .dev__num, .dev__pick { height: 32px; padding: 0 8px; font: 400 15px/1 var(--sans); color: var(--on-parch); background: var(--parch-hi); border: 2.5px solid var(--ink); border-radius: 0; user-select: text; }
 .dev__num { width: 74px; } .dev__pick { max-width: 232px; }
 .dev .set__h { margin: 2px 0 3px; }
+/* The desk of the one who runs the game: pages, and one line for everybody who is playing. */
+.win--dev.is-desk { width: 640px; height: min(620px, calc(100% - 24px)); }
+.win--dev.is-desk .win__body { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.dev__page { flex: 1; min-height: 0; overflow-y: auto; } .dev__page[hidden] { display: none; }
+.dev__top { align-items: center; } .dev__top .btn { margin-left: auto !important; }
+.dev__count { margin: 6px 0; font-weight: 700; }
+.dev__row--ticks { display: grid; grid-template-columns: 1fr 1fr; } .dev__row--ticks .set__note { grid-column: 1 / -1; }
+.dev__steps { display: flex; gap: 4px; } .hud .dev__steps .btn { margin: 0; padding: 3px 10px; font-size: 14px; } .hud .dev__steps .btn.is-on { color: #1c0f05; background: var(--pick); }
+.dev__find { display: flex; gap: 8px; flex: 1 0 100%; } .dev__find .field { flex: 1; }
+.dman { display: grid; grid-template-columns: 34px 1fr; gap: 2px 10px; padding: 8px 2px; border-top: 2px solid var(--parch-lo); }
+.dman__art { width: 34px; height: 34px; } .dman__top { display: flex; align-items: baseline; gap: 8px; }
+.dman__name { font: 700 17px/1.2 var(--serif); } .dman__what, .dman__line { color: var(--on-parch-dim); font-size: 13px; }
+.dman__acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding-top: 3px; }
+.hud .dman__acts .btn { margin: 0; padding: 2px 9px; font-size: 13.5px; } .hud .dman__acts .dman__kick { margin-left: auto; }
+.dman__mute { display: flex; align-items: center; gap: 3px; margin-left: 6px; } .dman__mute .dev__pick { height: 27px; font-size: 13px; } .dman__mute .dev__pick[hidden] { display: none; }
+.watching { position: absolute; left: 50%; bottom: 190px; translate: -50% 0; display: flex; align-items: center; gap: 14px; padding: 7px 8px 7px 16px; pointer-events: auto; color: var(--bone, #fff6da); background: rgb(27 19 34 / .86); border: 2.5px solid var(--ink); font: 700 16px/1.2 var(--sans); z-index: 5; }
+.watching[hidden] { display: none; }

@@ -27,7 +27,7 @@ import { setWall } from '../wallClock.ts';
 export type JoinRequest = { scene: SceneId | null } & ({ token: string; characterId: string } | { name: string; classId: ClassId });
 
 /** Said to someone already playing, these end the session: joining again would only be refused, or throw out whoever took over. */
-const FINAL: ReadonlySet<string> = new Set(['replaced', 'unauthorized', 'not_found']);
+const FINAL: ReadonlySet<string> = new Set(['replaced', 'unauthorized', 'not_found', 'sent_out']);
 
 export interface SessionDeps {
   url: string;
@@ -179,7 +179,8 @@ export function createSession(d: SessionDeps): Session {
     state.me = null;
     state.truth = m.self;
     state.inv = m.inv;
-    state.dev = m.dev;
+    state.dev = m.dev === true;
+    state.desk = null;
     state.ephemeral = m.ephemeral;
     state.connected = true;
     clock.reset();
@@ -300,6 +301,8 @@ export function createSession(d: SessionDeps): Session {
       case 'friends': { const { t: _t, ...rest } = m; state.friends = { ...rest, at: performance.now() }; bus.emit({ e: 'local:friends' }); break; }
       case 'around': state.around = m.people; bus.emit({ e: 'local:around' }); break;
       case 'friendWord': bus.emit({ e: 'local:friendWord', ok: m.ok, text: m.text }); break;
+      case 'devSelf': state.desk = { self: m, people: state.desk?.people ?? [] }; bus.emit({ e: 'local:desk' }); break;
+      case 'devPeople': if (state.desk) { state.desk = { ...state.desk, people: m.people }; bus.emit({ e: 'local:deskPeople' }); } break;
       case 'whisper': bus.emit({ e: 'local:whisper', name: m.name, text: m.text, out: m.out }); break;
       case 'dungeon': onDungeon(m); break;
       case 'offers': bus.emit({ e: 'local:offers', npc: m.npc, node: m.node, quests: m.quests }); break;

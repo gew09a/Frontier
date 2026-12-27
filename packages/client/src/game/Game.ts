@@ -342,16 +342,18 @@ export function createGame(o: GameOptions) {
       actors.update(dt, arriving > 0);
       if (arriving === 0 && !PLAIN) larder.idle();
       spent('actors');
-      focus.set(me.x, me.y, me.z);
+      // Whom the one who runs the game looks after; the server sends what lies around him.
+      const watched = state.desk?.self.watching, at = (watched && state.entities.get(watched.id)) || me;
+      focus.set(at.x, at.y, at.z);
       orbit.setGiant(giantNear(me));
       orbit.setFlight(me.mode === FLYING, Math.hypot(me.vx, me.vy, me.vz));
       if (me.mode === DIVING) orbit.setDiving(zone.under?.water(me.x, me.z)?.level ?? null); else orbit.setDiving(null);
       watchProps();
-      env?.setSheet?.(me.sheet ?? 0);
-      orbit.update(dt, me.x, me.y, me.z);
-      updateSeeThrough(camera, me.x, me.y, me.z, 1, orbit.blockers, orbit.closed, orbit.faded);
+      env?.setSheet?.(at.sheet ?? 0);
+      orbit.update(dt, at.x, at.y, at.z);
+      updateSeeThrough(camera, at.x, at.y, at.z, 1, orbit.blockers, orbit.closed, orbit.faded);
       // Looking up from the ground pulls the camera into the body; first person beats seeing teeth.
-      if (me.view) me.view.object.visible = orbit.closed ? orbit.faded < 0.98 : orbit.distance > FIRST_PERSON_M;
+      if (me.view) me.view.object.visible = !watched && (orbit.closed ? orbit.faded < 0.98 : orbit.distance > FIRST_PERSON_M);
       hover();
       const t = state.target;
       ring.update(dt, t, t ? Math.max(0.75, (t.view?.radius ?? t.radius) * 1.25) : 1, t ? ringColor(t) : 0);

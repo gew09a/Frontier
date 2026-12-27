@@ -14,9 +14,9 @@ import { claimRewards } from '../world/siegeRewards.ts';
 import { canLeave } from '../world/reach.ts';
 import { linkAldermark, settleAldermark } from '../world/aldermark/settle.ts';
 import { addStones } from '../world/journeys.ts';
-import { createCopies, doorTo, isDungeon, isFrozen, placeInCopy, rememberPlace, tendCopies, wayOut, type Copies } from '../world/instances/copies.ts';
+import { copyOf, createCopies, doorstep, doorTo, isDungeon, isFrozen, placeInCopy, rememberPlace, tendCopies, wayOut, type Copies } from '../world/instances/copies.ts';
 import { addEntrances } from '../world/instances/entrances.ts';
-import { createParties, leaveWorldParty, rejoinParty, tendParties, type Parties } from '../world/party/parties.ts';
+import { createParties, leaveWorldParty, rejoinParty, tendParties, whoIs, type Parties } from '../world/party/parties.ts';
 import { settleTowns } from '../world/settlements/run.ts';
 import { townAt } from '../world/settlements/towns.ts';
 import { settleWar } from '../world/war/run.ts';
@@ -156,6 +156,19 @@ export function movePlayer(world: World, p: PlayerEntity, to: ZoneId, at: { x: n
   if (door) at = door.at;
   // Left the game in the same tick, or there is nowhere to go.
   if (!zone || !from.players.has(p.id)) return false;
+  arrive(from, zone, p, at);
+  return true;
+}
+
+/** Into this very zone, also into a copy of a dungeon that is not his, and to stay there. For the one who runs the game (dev/desk.ts). Only between ticks. */
+export function putInto(world: World, p: PlayerEntity, zone: Zone, at: { x: number; z: number; yaw: number }): void {
+  const from = zoneOf(world, p);
+  if (!from.players.has(p.id)) return;
+  if (zone.dungeon && isDungeon(zone.def.id)) { p.outside ??= doorstep(world, zone.def.id, p); copyOf(world, zone)?.strangers.set(whoIs(p), Infinity); }
+  arrive(from, zone, p, at);
+}
+
+function arrive(from: Zone, zone: Zone, p: PlayerEntity, at: { x: number; z: number; yaw: number } | null): void {
   if (zone !== from) {
     dropCrate(p);
     p.target = null;
@@ -168,7 +181,6 @@ export function movePlayer(world: World, p: PlayerEntity, to: ZoneId, at: { x: n
   teleportPlayer(zone, p, spot.x, spot.z, spot.yaw);
   zone.dungeon?.entered(p);
   if (from.dungeon && zone !== from) from.dungeon.left(p);
-  return true;
 }
 
 /** Back to the doorstep. */
