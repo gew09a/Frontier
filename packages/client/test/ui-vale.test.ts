@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  AREA_IDS, INVENTORY_SIZE, emptyGear, AREAS, AURAS, enderOf, GOOD_IDS, GOODS, ITEM_BASES, itemPrice, LESSONS, PEOPLE, PERSON_IDS, rollItem, startingKnown, TALE_IDS, TALES, trainerOf, VENDORS, ABILITIES, ENEMIES, CLASS_IDS,
+  AREA_IDS, INVENTORY_SIZE, emptyGear, AREAS, AURAS, enderOf, GOOD_IDS, GOODS, ITEM_BASES, itemPrice, LESSONS, regionOf, PEOPLE, PERSON_IDS, rollItem, startingKnown, TALE_IDS, TALES, trainerOf, VENDORS, ABILITIES, ENEMIES, CLASS_IDS,
   type InventoryState, type PersonId, type ItemInstance, type TaleOffer, type VendorId, type WireTale,
   RIDE,
 } from '@frontier/shared';
@@ -281,6 +281,14 @@ describe('a conversation', () => {
     expect(t.followed).toMatchObject({ asks: true, d: { giver: g.id, page: 1 } });
     // Work in the log that is for him comes first.
     state.tales = log([wire('hollowdown:to_the_fold', 'ready')], vale); expect(t.followed?.id).toBe('tale:hollowdown:to_the_fold');
+  });
+  it('sends nobody over the border while his own country has work for him, and goes by who stands there and not by whose book it is in', () => {
+    const land = (r: string) => Object.values(TALES).filter((t) => regionOf(t.giver) === r), abroad = (t: { ender: unknown }): boolean => regionOf(t.ender as string) !== 'sallowfen', me = (left: (t: (typeof TALES)[string]) => boolean) => log([], Object.values(TALES).filter((t) => !left(t)).map((t) => t.id.slice(5)));
+    const ansel = PEOPLE['sallowfen:ansel' as PersonId], out = land('sallowfen').filter((t) => abroad(t) && !t.after.length && t.minLevel <= 16)[0]!, from = PEOPLE[out.giver];
+    const first = nextOffer(me((t) => regionOf(t.giver) === 'sallowfen'), 16, 'mage', 'sallowfen', from.x, from.z)!; expect(abroad(first), first.name).toBe(false); expect(ansel).toBeDefined();
+    expect(nextOffer(me((t) => t === out), 16, 'mage', 'sallowfen', from.x, from.z)?.id).toBe(out.id);
+    // Joan stands in Hollowdown, and what she has is written in the book of the fen.
+    expect(nextOffer(me((t) => t.id === 'tale:sallowfen:further_down'), 12, 'mage', 'hollowdown', 0, 0)?.giver).toBe('hollowdown:joan');
   });
   it('points at work that is for one when one joins, however the log comes in, and afterwards at what one has just been given', () => {
     let clock = 1000; const now = vi.spyOn(performance, 'now').mockImplementation(() => clock), heard: Record<string, () => void> = {};
