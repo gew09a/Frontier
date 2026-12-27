@@ -93,6 +93,8 @@ show(verdict); left.push(...verdict.split('\n').filter((l) => l.startsWith('  ')
 { const r = await run('settle/who.ts', ...which); show(r.out); left.push(...r.out.split('\n').filter((l) => l.startsWith('  ')).map((l) => `out of reach: ${l.trim()}`)); }
 for (const r of which) { const c = await run('realm/check.ts', r); left.push(...c.out.split('\n').filter((l) => /^\s+ERROR/.test(l)).map((l) => `${r}: ${l.trim().slice(6)}`)); }
 { const c = await run('realm/ways.ts', ...which); left.push(...c.out.split('\n').filter((l) => l.startsWith('NO WAY')).map((l) => `nobody can be walked there: ${l.slice(7)}`)); }
+// Walls between two who send people to each other: a matter of the land, and the line says where a pass would help.
+{ const c = await run('settle/order.ts', ...which); show(c.out); left.push(...c.out.split('\n').filter((l) => l.startsWith('LEFT')).map((l) => l.slice(5))); }
 { const c = await run('settle/towns.ts', ...which); left.push(...c.out.split('\n').filter((l) => l.startsWith('LEFT')).map((l) => l.slice(5))); }
 
 const list: string[] = [`Settled: ${all ? 'all countries' : which.join(', ')}. What stands elsewhere than in ${since}:`];
