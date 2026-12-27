@@ -31,7 +31,7 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   // ── Mudhaven and the beach ──
   cockle_bed: { name: 'Two Little Holes', verb: 'Rake them up', doing: 'Raking', look: 'seed_sack', area: 'give', n: 11, want: 'low', apart: 18 },
   line_stake: { name: 'Leveller\'s Stake', verb: 'Pull it up', doing: 'Rocking it loose', look: 'tally_post', area: 'stringtown', n: 3, ms: 1800 },
-  bottle: { name: 'Bottle With a Letter in It', verb: 'Read the number', doing: 'Wiping the glass', look: 'fishing_net', area: 'stringtown', n: 11, want: 'shore', apart: 16 },
+  bottle: { name: 'Bottle With a Letter in It', verb: 'Read the number', doing: 'Wiping the glass', look: 'fishing_net', area: 'the_bar', n: 11, want: 'shore', apart: 16 },
   sunk_shelf: { name: 'Shelf Above the Water', verb: 'Feel along the shelf', doing: 'Reaching in', look: 'stolen_crate', area: 'old_reedwick', n: 3 },
   // ── The Stilts and those who keep ──
   dry_timber: { name: 'Sound Oak', verb: 'Lever out a plank', doing: 'Levering', look: 'stolen_crate', area: 'standing_wood', n: 9, apart: 24, ms: 2200 },
@@ -49,7 +49,7 @@ export const GOODS: Readonly<Record<string, GoodDraft>> = {
   cockles: { name: 'Cup of Cockles', kind: 'food', desc: 'Restores 65% of your health over 10 sec. Only out of combat.', price: 56, worth: 10, minLevel: 12, effect: { t: 'eat', share: 0.65 } },
   eelskin: { name: 'Eelskin', kind: 'junk', desc: 'Garters, purses, and one very quiet door hinge.', worth: 42 },
   quill: { name: 'Bittern Quill', kind: 'junk', desc: 'Writes well. Booms a little on the long strokes.', worth: 44 },
-  toadstone: { name: 'Toadstone', kind: 'junk', desc: 'Out of the head. Sovereign against toads, too late.', worth: 48 },
+  toadstone: { name: 'Toadstone', kind: 'junk', desc: 'Out of a toad\'s head. Sovereign against toads, too late.', worth: 48 },
   timber_tag: { name: 'Brass Timber Tag', kind: 'junk', desc: '"Log, 1." With tooth marks.', worth: 50 },
   moth_dust: { name: 'Twist of Moth Dust', kind: 'junk', desc: 'For lamps. Do not sneeze.', worth: 40 },
   claw: { name: 'Crab Claw', kind: 'junk', desc: 'It goes on closing for an hour or so.', worth: 48 },

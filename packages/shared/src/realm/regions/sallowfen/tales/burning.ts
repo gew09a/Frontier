@@ -64,7 +64,7 @@ export const BURNING: Readonly<Record<string, TaleDraft>> = {
   },
   pumping: {
     level: 16, name: 'They Are Pumping the Sea', giver: 'harriet', after: ['wave_back'], weight: 1.4,
-    text: 'Those idiots at the Sump have sixty people on a pump, and it goes round the back and in again! I watched a duck go round.\n\nSixty people, you great lump! What are you standing here for?',
+    text: 'Those idiots at the Sump have sixty people on a pump, and the water goes round the back and in again! I watched a duck go round.\n\nSixty people, you great lump! What are you standing here for?',
     calls: 'It\'s the only place in the fen that\'s wetter than when they started!',
     wait: 'You can\'t miss it. It\'s the only place in the fen that\'s wetter than when they started.',
     done: 'There was a girl who couldn\'t stop. She was sat there with a mug, going up and down. So I did it as well, and we went slower, and slower.\n\nWhat are you looking at? I\'ve got soup in my eye.',
@@ -81,7 +81,7 @@ export const BURNING: Readonly<Record<string, TaleDraft>> = {
   dear_brother: {
     level: 17, name: 'Four Hundred, Facing the Sea', giver: 'matthias', after: ['bottles'], weight: 1.3,
     text: '"My dear brother. Four hundred soldiers are on the beach. At low tide they walk out up to their belts, and back. There is nothing out that way but Skerrow.\n\nA person has come. They have a sword."',
-    calls: '"I think that they would like to be asked!" Would you? I\'ll leave a space!',
+    calls: '"I think that they would like to be told to go home!" Would you? I\'ll leave a space!',
     wait: '"They have not come back yet. I have left a space."',
     done: '"The whistle has stopped. There are a great many boots on the beach, in pairs, and no one in them.\n\nOne asked me if the sea was always that cold. He was from the Downs, and he had only ever wanted to look at it."',
     goals: [hold('low_tide_lines', 'The Low Tide Lines broken up')], pay: { gear: ['chest', 'shoulders', 'back'] },

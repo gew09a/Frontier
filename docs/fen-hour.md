@@ -1,4 +1,46 @@
-# The first hour in the Sallowfen
+# The Sallowfen, 12 to 18: one light
+
+## Five minutes, for whoever wants to look himself
+1. `/page 1 sallowfen` in the chat puts you on the bridge at Reedwick, level 12, before Nib Lantern, who counts. F: "The light in the south, night 1 of 15" stands over what she says.
+2. After dark a light goes up in the south, stays up for as long as it takes to say one thing, and goes down. Look over the roofs to the south at night: every minute and a half, and for everybody at the same moment.
+3. Each of them has another word for it: a barge, a robber's lamp, a moth, marsh gas, the shine on a window, a dead man with a candle, a heron. Each time you go and look, where that one lives, and each time it goes up again.
+4. `/page <1 to 15> sallowfen` goes to any of them, with everything before it done and you of the right level. Your quests of the Sallowfen are set back for it, nothing else.
+5. The best four: `/page 6` (Bella's good sheet on a pole, out on the Give, held up until somebody looks), `/page 7` (the man who thought that it was his window), `/page 11` (what the light has been asking for these ninety years), `/page 14` (you light the tower, and hold the door).
+6. After page 14 stay where you are, or go up anywhere: her light stays up, and eight villages answer it, one after the other. It is so from then on, for you.
+7. `/event low`, `hush`, `plank`, `corner`, `soup`: five things one can lend a hand with. The tide is coming, a congregation that nobody may disturb, a house that gets one plank higher, four corners of a door with somebody on it, and chairs.
+8. Whoever has been on his own for seven minutes is looked for by one of eleven people. `/event map`, `piano`, `ham`, `glove`, `string` are the new ones among them.
+9. The way to the Sunken Mill begins at the Stilts, at 16: Bet Basin keeps the coats of those who went to sea.
+10. At 18 Nib counts the lights, and there is one too many, in the north. That one does not ask. It is the way to Skerrow.
+
+## The way, page by page
+
+| page | from, to | level | work on the way |
+|---|---|---|---|
+| 1 | Nib Lantern to the Reeve, Reedwick | 12 | A Green Door, There's a Bull in Longreed |
+| 2 | Wilkin Halfdoor, the Drift | 12 | Company for Bernard, Entered as Timber, then Item Forty |
+| 3 | the Reeve, Hurry Bend | 13 | Helped to Rest; from Nan Tiller, whose rope they took: It's Bound to Be Blackmail, The Same Day, The Collection |
+| 4 | Dribble, Lantern Island | 14 | He Says Hush, A Question About the Sitting; the Bellwater beside it |
+| 5 | Ambrose Tallis-Vane to Dorcas Mudge, the Cuttings | 14 | Land in Prospect, If It's Got Eyelashes, Brown Side Up, An Awkward Shape |
+| 6 | Harriet, Mudhaven and the Give | 15 | Never Yet, Two Little Holes, The Other Boot, Ask After Their Aunts |
+| 7 | Caleb Banister, the Reeve's Folly | 15 | The Wrong Window |
+| 8 | Ansel Oar, the Posts | 16 | A Good Likeness, Three Cuts and a Turn, Any Against |
+| 9 | Bet Basin, the Stilts and the Standing Wood | 16 | A Plank a Year, How High's That?, For the Heron; A Year and a Day, and with it the way to the Mill |
+| 10 | Mercy Kettle, the reeds | 16 | |
+| 11 | Ines Marchbanks, the Waiting and the Keeping | 17 | Kept, Fine as Flour at the Millpool, The Living Too; from Matthias Orne on the Bar My Dear Brother and The Lean |
+| 12 | Prudence Halfdoor, Old Reedwick | 17 | Not Enough Shelves |
+| 13 | Hal Ladder, the Stopped Mouths | 18 | By Daylight, It Was Lent |
+| 14 | Caleb, the Folly once more | 18 | |
+| 15 | Nib, and over the border to Isa in Skerrow | 18 | |
+
+- **The work of a place is told when the page leads there** (`after`), and its enemies are of the level of the page. Whoever comes in at 14 begins on page 4, whoever comes at 16 at the Posts: nobody is sent two levels below himself.
+- **The page comes first where whoever has it stands** (client ui/tracking.ts), in all countries. What the same person has beside it he says first.
+- **Whoever is alone is looked for** (server world/vale/pieces.ts, `roams`): seven minutes on foot without anybody, and somebody of that country comes up, the one who lives nearest of those he has not met. For a minute he waits until nothing else is about. Never in a camp of the Host.
+
+## Measured
+
+TABLE
+
+# The first hour, as it was on 24 December
 
 What somebody meets who goes down the river instead of up into the wood: levels 14 to 16. The same measure as docs/down-hour.md and docs/elder-hour.md, and the same player.
 
@@ -14,7 +56,7 @@ What somebody meets who goes down the river instead of up into the wood: levels 
 | level 15 to 16, minutes | 28, 26, 29 | 24, 27, 27 | 32, 30, 26 | 25, 26, 24 | 28, 32, 30 | 21, 24, 29 |
 | walking, % | 59, 57, 55 | 59, 59, 59 | 53, 59, 56 | 60, 59, 62 | 62, 60, 59 | 63, 63, 62 |
 
-## What was done
+## What was done then
 
 No fight number, no place, no track.
 

@@ -37,7 +37,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
   },
   item_forty: {
     level: 14, name: 'Item Forty', giver: 'wilkin', after: ['timber', 'riding_lights'], hard: true, weight: 1.6,
-    text: 'He\'s back at the bend. Yesterday Abel\'s boat went by with Abel\'s cousin in it, and now there\'s only the boat.\n\nI can\'t strike him out until he\'s been disposed of. That\'s the rule.',
+    text: 'The fortieth\'s back at the bend. Yesterday Abel\'s boat went by with Abel\'s cousin in it, and now there\'s only the boat.\n\nI can\'t strike him out until he\'s been disposed of. That\'s the rule.',
     calls: 'He\'s the one with moss on! I think he grows it on purpose!',
     wait: 'It\'s the one with moss on. I think he grows it on purpose.',
     done: '"Disposed of, by hand." It\'s the nicest line in the whole book.\n\nThis was in him. You take it. I\'m just going to stand next to Bernard for a bit.',

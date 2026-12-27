@@ -16,7 +16,7 @@ export const ROWS: Readonly<Record<string, TaleDraft>> = {
     text: 'They go past me of an evening, with a dish each, and a clean cloth over it. I\'ve had nothing since Tuesday but a turnip.\n\nWhen you get over to the island, knock one down, and he\'ll drop it. Take six to little Pim, at the Bellwater. She knows about food. I say it\'s pie.',
     calls: 'I\'ve got tuppence on pie!',
     wait: 'The ones that sit in rows, on the island. I still say pie.',
-    done: 'Eels. Those are our eels! And somebody\'s bread with a bite out, and they\'ve turned the bite round to the back.\n\nHe\'s gone a funny colour. He said a word! He said "bell". Then he did a roof, and then he did water. That\'s the abbey. The one that sank.',
+    done: 'Eels. Those are our eels! And somebody\'s bread with a bite out, and they\'ve turned the bite round to the back.\n\nHe\'s gone a funny colour. He said a word! He said "bell". Then he did a roof, with his hands, and then waves. That\'s the abbey. The one that sank.',
     goals: [collect(['pew_bogling', 'bogling_deacon'], 6, 'Covered dishes', 'lantern_island', 0.55)], pay: { gear: ['wrists', 'waist'] },
   },
   bearers: {
