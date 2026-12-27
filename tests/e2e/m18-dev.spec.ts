@@ -232,6 +232,8 @@ test('the one who runs the game sees everybody, goes to them and helps; nobody e
     // Everything one can press is inside the window, and nothing hangs out of the page sideways.
     for (const b of await page.locator('.accts__filter, .accts__top .btn, .accts__foot .btn:visible').all()) { const x = (await b.boundingBox())!, w = (await panel(his).boundingBox())!; expect(x.x).toBeGreaterThanOrEqual(w.x); expect(x.x + x.width).toBeLessThanOrEqual(w.x + w.width); expect(x.y + x.height).toBeLessThanOrEqual(w.y + w.height); }
     expect(await page.locator('.accts__list').evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+    // Nor does one column run into the next, whatever font this machine has.
+    expect(await page.locator('.arow__cell').evaluateAll((all) => all.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
     await snap(his, 'm18-accounts-small');
     await his.setViewportSize({ width: 1366, height: 650 });
     await hers_.getByRole('button', { name: 'To the player' }).click();

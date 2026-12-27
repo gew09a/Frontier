@@ -36,8 +36,8 @@ export function accountsPage(ui: Ui, page: HTMLElement, win: Win, show: (id: num
   button(top, 'Refresh', () => ask(), true);
   const said = div('accts__said', page), say = textOf(said);
   said.setAttribute('role', 'status');
-  const head = div('arow arow--head', page); for (const t of ['Account', 'Created', 'Last online', 'Played', '']) div('', head, t);
-  const rows = div('accts__list', page), foot = div('accts__foot', page), range = textOf(div('', foot)), back = button(foot, 'Back', () => turn(-1), true), on = button(foot, 'Further', () => turn(1), true), small = note(foot, '');
+  const table = div('accts__table', page), head = div('arow arow--head', table); for (const t of ['Account', 'Created', 'Last online', 'Played', '']) div('', head, t);
+  const rows = div('accts__list', table), foot = div('accts__foot', page), range = textOf(div('', foot)), back = button(foot, 'Back', () => turn(-1), true), on = button(foot, 'Further', () => turn(1), true), small = note(foot, '');
 
   const ask = (again = false): void => {
     askedAt = performance.now();
@@ -77,7 +77,7 @@ export function accountsPage(ui: Ui, page: HTMLElement, win: Win, show: (id: num
     say(`${answer.counts.made} new in the last 7 days. As of ${clock(now)}.`);
     range(rangeOf(to.page, answer));
     back.hidden = to.page === 0; on.hidden = to.page + 1 >= pagesOf(answer.hits);
-    small.textContent = answer.since === null ? '' : `Time played is counted since ${day(answer.since)}, up to the last save. Nobody knows what was before.`;
+    small.textContent = answer.since === null ? '' : `Time played is counted since ${day(answer.since)}, up to the last save.`;
   };
   ui.on('local:devAccounts', ({ to, list: answer }) => {
     // To an older question than the one that stands there now.
