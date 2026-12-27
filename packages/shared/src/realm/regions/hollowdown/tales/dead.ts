@@ -20,7 +20,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('mother_midden', 1, 'Mother Midden slain', 'gallows_rise')], pay: { gear: ['chest', 'legs', 'weapon'], rarity: 'rare' },
   },
   sethera: {
-    page: 6, level: 12, name: 'Sethera: Pennyfield', giver: 'philippa', ender: 'wilmot', after: ['downriver', 'pennies'], weight: 0.4,
+    page: 6, level: 13, name: 'Sethera: Pennyfield', giver: 'philippa', ender: 'wilmot', after: ['downriver', 'pennies'], weight: 0.4,
     text: 'Those who hadn\'t a penny went to Pennyfield. The abbey buried them for nothing. We were rather proud of that.\n\nThe Sexton\'s boy digs there. Ask how many have come to him. He\'ll say that he hasn\'t been counting.',
     calls: 'He\'s sixty-one! There has only ever been the one Sexton!',
     wait: 'West of the willows. Look for a great many crosses, and somebody leaning on a spade.',
@@ -29,7 +29,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Ask the Sexton\'s boy at Pennyfield')],
   },
   pennyfield: {
-    level: 12, name: 'Very Full, and Very Light', giver: 'wilmot', ender: 'philippa', after: ['sethera'],
+    level: 13, name: 'Very Full, and Very Light', giver: 'wilmot', ender: 'philippa', after: ['sethera'],
     text: 'Half starved, all of them, and it took four of us to lower one. I told Abel. He said that death is heavy.\n\nThere\'s the spade. Open six. I\'d do it, only I\'m the boy. If I\'m wrong, I\'ll ask their pardon.',
     calls: 'I\'ll look the other way! I\'m very good at it!',
     wait: 'It\'s the field with too many crosses for its size. Any six will do. Put the lids back straight.',
@@ -37,7 +37,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [use('pauper_grave', 6, 'Graves opened', 'pennyfield')], pay: { gear: ['shoulders', 'hands'] },
   },
   lethera: {
-    page: 7, level: 12, name: 'Lethera: The Barge Graves', giver: 'wilmot', ender: 'trow', after: ['sethera'], weight: 0.4,
+    page: 7, level: 13, name: 'Lethera: The Barge Graves', giver: 'wilmot', ender: 'trow', after: ['sethera'], weight: 0.4,
     text: 'There\'s a bargeman sat at the bend, with nothing to sit on. Enoch Trow. If anybody knows what weighs what, he does.\n\nShow him the stick. Tell him, thin people, four men to a coffin. See what he says.',
     calls: 'Don\'t ask him about the lamps! He\'ll tell you about the lamps!',
     wait: 'West, until you see masts. He\'s the one who isn\'t looking at them.',
@@ -45,7 +45,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Ask Enoch Trow what is so heavy')],
   },
   paid_in_full: {
-    level: 12, name: 'Paid in Full', giver: 'philippa', after: ['pennies'],
+    level: 13, name: 'Paid in Full', giver: 'philippa', after: ['pennies'],
     text: 'There are lights in Pennyfield. It\'s what is left of them, looking for two pennies. Each had a slip from our Almoner, "paid in full".\n\nGet me six. And tell them it\'s been noticed.',
     calls: 'They\'ll have it in the hand! They never let go of a receipt, poor people!',
     wait: 'They\'ll have it in the hand. They never let go of a receipt, poor people.',
@@ -78,7 +78,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('The Sister\'s List', 'Reading the name', 'weak', ['unclaimed', 'bell_walker'], 7, 'Names read out', 'old_bed')], pay: { gear: ['shoulders', 'ring', 'wrists'] },
   },
   third_step: {
-    page: 9, level: 13, name: 'Dovera: The Third Step', giver: 'martin', after: ['high_mark'],
+    page: 9, level: 14, name: 'Dovera: The Third Step', giver: 'martin', after: ['high_mark'],
     text: 'The water was at the third step, and everybody went in to sing. And I went out to see to the goat. There never was a goat.\n\nI\'d like to look at the door. If you\'d walk in front, I think I could.',
     calls: 'If I stop, don\'t say anything. Only don\'t stop as well.',
     wait: 'If I stop, don\'t say anything. Only don\'t stop as well.',
@@ -86,7 +86,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [escort('martin', 'abbey_water', [['bell_walker'], ['bell_walker'], ['lay_brother']], 13, 'Martin taken to the water', 'Fourteen steps. I always thought it was twelve. You can see them all from here, going down.')], pay: { gear: ['head', 'back'] },
   },
   wayside: {
-    level: 13, name: 'A Light on the Way Down', giver: 'martin', after: ['third_step'],
+    level: 14, name: 'A Light on the Way Down', giver: 'martin', after: ['forty_one'],
     text: 'The drowned ones follow lights. If there were a few along the bank, they\'d go to those and stand. They\'d not come up to the farms.\n\nLight six for me. These are the Sister\'s own.',
     calls: 'Shield it with your hand until it\'s sure of itself!',
     wait: 'Shield it with your hand until it\'s sure of itself.',
@@ -102,7 +102,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('old_ferryman', 1, 'The Old Ferryman relieved', 'abbey_water')], pay: { gear: ['weapon', 'chest', 'trinket'], rarity: 'rare' },
   },
   forty_one: {
-    page: 10, level: 13, name: 'Dek: Forty-One', giver: 'martin', ender: 'philippa', after: ['third_step'],
+    page: 10, level: 14, name: 'Dek: Forty-One', giver: 'martin', ender: 'philippa', after: ['third_step'],
     text: 'At dusk it rings, once for each. Forty-one. That\'s how many of us were in the house.\n\nGet the beads off six who walk there. Then go to the abbey door, and tell the Sister who he\'s ringing for. I\'d only stand there.',
     calls: 'Bone beads, forty-one to a string! We were very literal!',
     wait: 'Bone beads, forty-one to a string. We were very literal.',

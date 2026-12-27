@@ -80,7 +80,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [[ask('tully', 'Ask Josse Tully', 'What\'s got fat? Everything that ought to be thin. I\'ve been cutting them down thirty years, and burying them there at the foot, because nobody else would have them. Go up and look. There\'s nobody at the foot.')], [{ t: 'explore', area: 'gallows_rise', label: 'Stand under the gallows', r: 24 }]], pay: { gear: ['waist', 'wrists'] },
   },
   red_hands: {
-    level: 11, name: 'Red Handed', giver: 'rudd', ender: 'dorrie', after: ['man_with_tape'],
+    level: 12, name: 'Red Handed', giver: 'rudd', ender: 'dorrie', after: ['mag'],
     text: 'There\'s tollmen in the hedges selling mutton with four different people\'s red on it.\n\nHere\'s a pot of it. When one\'s beaten and hasn\'t the sense to lie down, get it on his face.',
     calls: 'It doesn\'t wash off till June! I want to see who comes to market in a scarf!',
     wait: 'Wait till he\'s wobbling. A man who\'s still fighting will get it on you.',

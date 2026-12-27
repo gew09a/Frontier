@@ -20,7 +20,7 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     goals: [kill(['osier_bogling', 'osier_croaker'], 10, 'Boglings scattered', 'osiers')], pay: { gear: ['chest', 'shoulders'] },
   },
   withies: {
-    level: 12, name: 'Stronger Baskets', giver: 'anstey', after: ['downriver'],
+    level: 12, name: 'Stronger Baskets', giver: 'anstey', after: ['high_mark'],
     text: 'My withies are out in the Osiers, seven bundles, and nobody will go in.\n\nBaskets, now, you\'re thinking. You wait till you\'ve to carry somebody up from the water and there\'s nothing to carry them in.',
     calls: 'Tied with red! If it isn\'t tied with red it isn\'t mine!',
     wait: 'They\'re standing in the wet along the bank, tied with red. If it isn\'t tied with red it isn\'t mine.',
@@ -36,7 +36,7 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     goals: [use('washed_up', 6, 'The drowned looked at', 'osiers')], pay: { gear: ['neck', 'back'] },
   },
   false_lamps: {
-    level: 12, name: 'Lamps on the Wrong Bank', giver: 'lannock', ender: 'trow', after: ['pennies'],
+    level: 13, name: 'Lamps on the Wrong Bank', giver: 'lannock', ender: 'trow', after: ['pennies'],
     text: 'Eleven barges in a year, all on the one bend. There\'s a row of lamps, and no water under them.\n\nI asked Dawnhold for men, and Dawnhold sent a form. Put out five, and tell Enoch Trow. He\'s sat by what\'s left of his.',
     calls: 'And as many of the people who light them as feel strongly about it!',
     wait: 'South, past the Osiers, where the bank turns to sand. Count the masts sticking up, and that\'s the place.',
@@ -44,7 +44,7 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     goals: [use('false_lamp', 5, 'Lamps put out', 'barge_graves'), kill(['low_water_man', 'low_water_netter'], 6, 'Low Water men slain', 'barge_graves')], pay: { gear: ['head', 'legs'] },
   },
   forty_hundredweight: {
-    level: 12, name: 'Forty Hundredweight', giver: 'trow', ender: 'philippa', after: ['lethera', 'pennies'],
+    level: 13, name: 'Forty Hundredweight', giver: 'trow', ender: 'philippa', after: ['lethera', 'pennies'],
     text: 'Wreckers take wine. These left the brandy and took my papers.\n\nGet five of the bills off them. Not for me, I know what I was carrying. Show the Sister at the staithe, because one word keeps coming up on them, and it\'s "Orla".',
     calls: 'Folded small! Try the hats!',
     wait: 'Folded small. Try the hats.',
