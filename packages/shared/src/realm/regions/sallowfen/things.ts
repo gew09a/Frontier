@@ -1,3 +1,4 @@
+import { by } from '../../author.ts';
 import type { GoodDraft, SpoilsDraft, ThingDraft, VendorDraft } from '../../draft.ts';
 
 export const THINGS: Readonly<Record<string, ThingDraft>> = {
@@ -7,6 +8,16 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   folly_page: { name: 'Page Under a Stone', verb: 'Lift the stone', doing: 'Peeling it off', look: 'wolf_snare', area: 'folly', n: 2 },
   low_post: { name: 'Mooring Post', verb: 'Put your back to it', doing: 'Setting your feet', look: 'tally_post', area: 'drift', n: 1, want: 'shore', back: 90 },
   slide_mark: { name: 'Slide in the Mud', verb: 'Read the slide', doing: 'Measuring it in hands', look: 'restless_grave', area: 'drift', n: 7, want: 'shore', apart: 24 },
+  // ── What people take the light for (tales/light.ts) ──
+  riding_light: { name: 'Riding Light', verb: 'Turn it down', doing: 'Finding the little wheel', look: 'riding_light', area: 'drift', n: 7, want: 'shore', apart: 26 },
+  false_light: { name: 'False Light', verb: 'Put it out', doing: 'Reaching for it', look: 'false_light', area: 'hurry_bend', n: 8, want: 'shore', apart: 30 },
+  gas_flame: { name: 'Flame on the Peat', verb: 'Lay a turf on it', doing: 'Laying it on, wet side down', look: 'heath_fire', area: 'cuttings', n: 8, apart: 24 },
+  good_sheet: { name: 'Bella\'s Good Sheet', verb: 'Hold it up', doing: 'Getting hold of the corners', look: 'good_sheet', area: 'give', n: 1, at: by('give', 's', 110, { want: ['flat', 'open'], within: 60 }), back: 60 },
+  folly_pane: { name: 'Clean Pane', verb: 'Turn it over', doing: 'Turning it over by the edges', look: 'stolen_crate', area: 'folly', n: 6, at: by('sallowfen_ruin_3', { within: 60 }), apart: 14 },
+  great_lamp: { name: 'The Lamp of the Folly', verb: 'Light it', doing: 'Turning up the wick', look: 'great_lamp', area: 'folly', n: 1, at: by('sallowfen_ruin_3', 's', 20, { want: ['flat', 'open'], within: 24 }), ms: 3200, back: 90 },
+  grave_lamp: { name: 'Lamp by a New Post', verb: 'Pinch it out', doing: 'Licking your fingers', look: 'grave_lamp', area: 'posts', n: 8, apart: 30 },
+  lost_shutter: { name: 'Green Shutter', verb: 'Pick it up', doing: 'Shaking the sand off', look: 'lost_shutter', area: 'standing_wood', n: 8, apart: 28 },
+  lamp_shelf: { name: 'Shelf of Lamps', verb: 'Read the labels', doing: 'Reading along the shelf', look: 'lamp_shelf', area: 'keeping', n: 7, apart: 32, ms: 2400 },
   // ── The congregation ──
   empty_place: { name: 'Empty Place in a Row', verb: 'Sit down', doing: 'Looking where they look', look: 'seed_sack', area: 'lantern_island', n: 2, ms: 3200 },
   hung_bell: { name: 'The Third Bell', verb: 'Ring it', doing: 'Ringing', look: 'supply_crate', area: 'hurry_bend', n: 1, at: { by: 'waiting', toward: 'hurry_bend', share: 0.42, want: 'shore' }, back: 90 },
@@ -38,7 +49,7 @@ export const GOODS: Readonly<Record<string, GoodDraft>> = {
   cockles: { name: 'Cup of Cockles', kind: 'food', desc: 'Restores 65% of your health over 10 sec. Only out of combat.', price: 56, worth: 10, minLevel: 12, effect: { t: 'eat', share: 0.65 } },
   eelskin: { name: 'Eelskin', kind: 'junk', desc: 'Garters, purses, and one very quiet door hinge.', worth: 42 },
   quill: { name: 'Bittern Quill', kind: 'junk', desc: 'Writes well. Booms a little on the long strokes.', worth: 44 },
-  toadstone: { name: 'Toadstone', kind: 'junk', desc: 'Out of the head. Sovereign against toads, too late.', worth: 48 },
+  toadstone: { name: 'Toadstone', kind: 'junk', desc: 'Out of a toad\'s head. Sovereign against toads, too late.', worth: 48 },
   timber_tag: { name: 'Brass Timber Tag', kind: 'junk', desc: '"Log, 1." With tooth marks.', worth: 50 },
   moth_dust: { name: 'Twist of Moth Dust', kind: 'junk', desc: 'For lamps. Do not sneeze.', worth: 40 },
   claw: { name: 'Crab Claw', kind: 'junk', desc: 'It goes on closing for an hour or so.', worth: 48 },

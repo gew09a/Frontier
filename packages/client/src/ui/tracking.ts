@@ -3,7 +3,7 @@ import { ENEMIES, sheetOf, trueX, byStone, countryOf, FLYING, isMeant, leavesHom
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
-import { goalAbout, isErrand, isOverMyHead, nearestGoal, nextAfter, nextOffer, openPage, wantedBy } from './logic/tales.ts';
+import { goalAbout, isErrand, isOverMyHead, nearestGoal, nextAfter, nextOffer, openPage, waitsForFriends, wantedBy } from './logic/tales.ts';
 import { aldermarkGround, valeGround } from './logic/route/grounds.ts';
 import { goalFrom, leadBelow } from './logic/route/below.ts';
 import { createGuide, type Guide, type Lead } from './logic/route/guide.ts';
@@ -92,6 +92,8 @@ export function createTracking(ui: Ui): Tracking {
   let known = new Set<string>();
   const gaveUp = new Set<string>();
 
+  /** Over my head, or meant for two while I am alone: it can wait, and no arrow goes there by itself. */
+  const isLater = (x: Task): boolean => x.kind === 'tale' && (isOverMyHead(x, level) || waitsForFriends(x, level, !state.party));
   /** Who the arrow goes to when nobody has asked me for anything I could do: the next page of the thread, then whoever has something for me, and at the end of Briarvale the coach. */
   const whoNext = (mine: readonly Task[]): TaleDef | null => {
     const me = state.me, vale = zone === 'briarvale', c = state.classId ?? 'warrior';
@@ -100,12 +102,14 @@ export function createTracking(ui: Ui): Tracking {
     // The first one of all is Alda, whoever happens to stand half a step nearer.
     if (vale && tales.done.size === 0 && tales.log.length === 0) return TALES['tale:welcome']!;
     const country = vale ? null : regionAt(me.x, me.z), page = vale || country ? openPage(tales, level, country) : null;
-    const mineNow = mine.filter((x) => x.kind === 'tale' && !isOverMyHead(x, level));
+    const mineNow = mine.filter((x) => x.kind === 'tale' && !isLater(x));
     if (vale && (page || mineNow.length > 0)) return page;
     // Out there one is sent on at the first door already, half a kilometre. First what this town has to do, if all I have is a way to go; then the next page of the country's thread.
-    const away = mineNow.every((x) => x.kind === 'tale' && isErrand(x.d) && farTo(x) > HERE_M * 2), here = !vale && away ? nextOffer(tales, level, c, country, me.x, me.z, HERE_M) : null;
-    if (here || page || mineNow.length > 0) return here ?? page;
-    return nextOffer(tales, level, c, country, me.x, me.z) ?? (vale && tales.done.has('tale:road') ? COACH : null);
+    const away = mineNow.every((x) => x.kind === 'tale' && isErrand(x.d) && farTo(x) > HERE_M * 2), here = !vale && away ? nextOffer(tales, level, c, country, me.x, me.z, HERE_M, !state.party) : null;
+    // Whoever has the page stands in this very place: then nobody else comes before him. What he himself has beside it he says first.
+    const pageHere = page && here?.giver !== page.giver && Math.hypot(trueX(PEOPLE[page.giver].x) - trueX(me.x), PEOPLE[page.giver].z - me.z) <= HERE_M;
+    if (here || page || mineNow.length > 0) return pageHere ? page : here ?? page;
+    return nextOffer(tales, level, c, country, me.x, me.z, Infinity, !state.party) ?? (vale && tales.done.has('tale:road') ? COACH : null);
   };
 
   /** One for every country that has roads. Made when somebody wants to be led there. */
@@ -123,12 +127,12 @@ export function createTracking(ui: Ui): Tracking {
     tasks = [...all.filter(here), ...(page ? [was && was.id === `next:${page.id}` ? was : pageTask(page)] : [])];
     elsewhere = zone === 'sandbox' ? [] : all.filter((x) => !here(x));
     // Whoever just took a task wants to be shown the way.
-    const who = state.me?.name ?? '', can = tasks.filter((x) => x.kind !== 'tale' || !isOverMyHead(x, level)), near = (): string | null => nextAfter((can.length > 0 ? can : tasks).map((x) => ({ id: x.id, ready: x.ready, leads: x.ready && x.kind === 'tale' && !x.asks && !!x.d.page && x.d.region !== null, goals: goalsOf(x), x })), state.me?.x ?? 0, state.me?.z ?? 0, (t) => farTo(t.x))?.id ?? null;
+    const who = state.me?.name ?? '', can = tasks.filter((x) => !isLater(x)), near = (): string | null => nextAfter((can.length > 0 ? can : tasks).map((x) => ({ id: x.id, ready: x.ready, leads: x.ready && x.kind === 'tale' && !x.asks && !!x.d.page && x.d.region !== null, goals: goalsOf(x), x })), state.me?.x ?? 0, state.me?.z ?? 0, (t) => farTo(t.x))?.id ?? null;
     // The next page can wait until what there is to do here has been done.
     const fresh = tasks.filter((x) => !known.has(x.id) && !(x.kind === 'tale' && x.asks)).at(-1), joined = who === pinsOf && performance.now() - since >= BASELINE_MS;
     // What comes in while one is still joining was in the log before: nobody has just been given it.
     // An errand is carried along until one passes there: it does not turn the arrow round in the middle of the way.
-    if (fresh && begun) id = !joined || (fresh.kind === 'tale' && (fresh.d.page || isErrand(fresh.d))) ? near() : fresh.id;
+    if (fresh && begun) id = !joined || (fresh.kind === 'tale' && (fresh.d.page || isErrand(fresh.d) || isLater(fresh))) ? near() : fresh.id;
     for (const x of tasks) if (!known.has(x.id)) gaveUp.delete(x.id);
     // Just done, and whoever waits for it is a long way off: first what there is to do here, or one runs home and comes straight back up.
     const mine = tasks.find((x) => x.id === id);

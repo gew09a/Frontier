@@ -13,7 +13,7 @@ import { pagesOf, buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, t
 import { verdictOf } from '../src/ui/logic/gear.ts';
 import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
-import { areaBand, countText, goalAbout, goalLines, isErrand, isOnTheWay, isOverMyHead, markOver, nearestGoal, nextAfter, nextOffer, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, waitsForWord, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
+import { areaBand, countText, goalAbout, goalLines, isErrand, isOnTheWay, isOverMyHead, markOver, nearestGoal, nextAfter, nextOffer, openLine, openPage, rewardWords, waitsForFriends, taleNews, taleStatus, taleTask, waitsForWord, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
 import { favourite, firstPage, goOn, handInWords, hasHall, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
 import { foeIcon, goodIcon, iconIds, shopIcon } from '../src/ui/icons/index.ts';
 
@@ -292,6 +292,17 @@ describe('a conversation', () => {
     // Joan stands in Hollowdown, and what she has is written in the book of the fen.
     expect(nextOffer(me((t) => t.id === 'tale:sallowfen:further_down'), 12, 'mage', 'hollowdown', 0, 0)?.giver).toBe('hollowdown:joan');
   });
+  it('leads somebody alone to what he can do by himself first, and to somebody with more of that rather than to a camp of the Host', () => {
+    const at = PEOPLE['sallowfen:nib' as PersonId], w = (id: string, x: number) => ({ ...wire(`sallowfen:${id}`, 'active'), goals: [{ x: at.x + x, z: at.z, r: 5 }] }), followed = (party: unknown, ...t: ReturnType<typeof w>[]) => createTracking({ g: { state: { quests: { log: [] }, tales: log(t, Object.values(TALES).filter((q) => q.page && q.region === 'sallowfen').map((q) => q.id.slice(5))), zone: 'continent', party, ways: new Set(), me: { name: 'Una', level: 15, x: at.x, z: at.z }, entities: new Map() } }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]).followed?.id;
+    expect(followed(null, w('one_to_ten', 60), w('hurry', 300))).toBe('tale:sallowfen:hurry'); expect(followed({ members: [] }, w('one_to_ten', 60), w('hurry', 300))).toBe('tale:sallowfen:one_to_ten'); expect(followed(null, w('one_to_ten', 60))).toMatch(/^next:tale:sallowfen:/);
+  });
+  it('begins with the page when whoever has it stands in the same place, and with the work of the place when the page is elsewhere', () => {
+    const at = (who: string) => PEOPLE[`sallowfen:${who}` as PersonId], to = (level: number, x: number, z: number, ...done: string[]) => createTracking({ g: { state: { quests: { log: [] }, tales: log([], done.map((d) => `sallowfen:${d}`)), zone: 'continent', party: null, ways: new Set(), me: { name: 'Una', level, x, z }, entities: new Map() } }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]).followed;
+    const nib = at('nib'), square = { x: (nib.x + at('marget').x * 3) / 4, z: (nib.z + at('marget').z * 3) / 4 };
+    expect(to(12, square.x, square.z)?.id).toBe('next:tale:sallowfen:arrivals');
+    // The next one is out on the island: first what Reedwick has to do.
+    const first = to(14, square.x, square.z, 'arrivals', 'riding_lights', 'false_lights')!; expect(first.kind === 'tale' && first.d.page).toBeFalsy();
+  });
   it('points at work that is for one when one joins, however the log comes in, and afterwards at what one has just been given', () => {
     let clock = 1000; const now = vi.spyOn(performance, 'now').mockImplementation(() => clock), heard: Record<string, () => void> = {};
     const state = { quests: { log: [] }, tales: log([]), zone: 'briarvale', me: { name: 'Una', level: 6, x: 170, z: 71 }, entities: new Map() } as Record<string, unknown>;
@@ -347,6 +358,23 @@ describe('a conversation', () => {
     expect(nextAfter([at('far, and done', 300, true), at('next door', 60)], 0, 0)?.id).toBe('next door'); expect(nextAfter([at('a', 100), at('b', 110, true)], 0, 0)?.id).toBe('b'); expect(nextAfter([], 0, 0)).toBeNull();
     // Behind the wall is next door only for a crow.
     expect(nextAfter([at('over the wall', 60), at('down the road', 100)], 0, 0, (t) => (t.id === 'over the wall' ? 420 : null))?.id).toBe('down the road');
+  });
+  it('leads somebody alone past a camp of the Host while there is other work, and there at once when he has company', () => {
+    const all = Object.values(TALES).filter((d) => d.region === 'elderwood'), camp = all.find((d) => d.goals.some((g) => g.t === 'hold') && !d.group)!, two = all.find((d) => d.group === 2)!, plain = all.find((d) => !d.hard && d.level === camp.level && d.giver !== camp.giver && !isErrand(d) && !d.classId)!, open = { ready: false };
+    expect(waitsForFriends({ d: camp, ...open }, camp.level, true)).toBe(true); expect(waitsForFriends({ d: camp, ...open }, camp.level, false)).toBe(false); expect(waitsForFriends({ d: camp, ready: true }, camp.level, true), 'done is done').toBe(false);
+    expect([2, 3, 4].map((up) => waitsForFriends({ d: camp, ...open }, camp.level + up, true))).toEqual([true, true, false]); expect([1, 2].map((up) => waitsForFriends({ d: two, ...open }, two.level + up, true))).toEqual([true, false]); expect(waitsForFriends({ d: plain, ...open }, 1, true)).toBe(false);
+    // In the log: the camp is next door, the other work is half a kilometre off.
+    const heard: Record<string, () => void> = {}, here = PEOPLE[camp.giver], near = { x: here.x + 20, z: here.z, r: 6 }, far = { x: here.x + 500, z: here.z, r: 6 }, now = vi.spyOn(performance, 'now').mockImplementation(() => (clock += 20)); let clock = 60_000;
+    const start = (party: unknown, ...tasks: { id: string; goals: unknown[] }[]): string | undefined => {
+      const state = { quests: { log: [] }, tales: log(tasks.map((t) => ({ id: t.id, status: 'active', parts: TALES[t.id]!.goals.map(() => 0), goals: t.goals })) as never, []), zone: 'continent', party, classId: 'warrior', me: { name: 'Una', level: camp.level, x: here.x, z: here.z }, entities: new Map() };
+      return createTracking({ g: { state }, on: (e: string, f: () => void) => { heard[e] = f; } } as unknown as Parameters<typeof createTracking>[0]).followed?.id;
+    };
+    expect(start(null, { id: camp.id, goals: [near] }, { id: plain.id, goals: [far] })).toBe(plain.id); expect(start({ members: [], leading: true }, { id: camp.id, goals: [near] }, { id: plain.id, goals: [far] })).toBe(camp.id);
+    now.mockRestore();
+    // And nobody is sent across the country to hear of one, as long as somebody has something else.
+    const done = new Set(all.filter((d) => d !== camp && d !== plain).map((d) => d.id)), me = { log: [], done } as unknown as Parameters<typeof nextOffer>[0];
+    expect(nextOffer(me, camp.level, 'warrior', 'elderwood', here.x, here.z, Infinity, false)?.id).toBe(camp.id); expect(nextOffer(me, camp.level, 'warrior', 'elderwood', here.x, here.z, Infinity, true)?.id).toBe(plain.id);
+    done.add(plain.id); expect(nextOffer(me, camp.level, 'warrior', 'elderwood', here.x, here.z, Infinity, true)?.id, 'there is nothing else').toBe(camp.id);
   });
   it('breaks a speech where its writer did', () => { expect(paragraphs('One.\n\nTwo. \n\n')).toEqual(['One.', 'Two.']); });
 });

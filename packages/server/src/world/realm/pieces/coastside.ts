@@ -25,7 +25,7 @@ const beside = (id: string, dx: number, dz: number): (() => P) => lazy(() => { c
 
 /** The first one meets, before one knows what it is about: she has the cards to choose, and it is for Thursday. */
 const CARDS = told({
-  id: 'cards', title: 'Willow or Anchor', body: 'folk_priestess', name: 'A Woman With Samples', comes: 'A woman with a tray of black-edged cards is hurrying after you, holding them down with her chin',
+  roams: true, id: 'cards', title: 'Willow or Anchor', body: 'folk_priestess', name: 'A Woman With Samples', comes: 'A woman with a tray of black-edged cards is hurrying after you, holding them down with her chin',
   meant: before,
   opens: [['You\'ve an honest face! Willow, or anchor?', 3000], ['It\'s for the top of the card. The willow\'s a bit more, but it doesn\'t smudge.', 3800]],
   goes: 'Anchor, then! It\'ll have to be anchor!', left: 'She has written down "anchor", and is not happy with it.',
@@ -38,7 +38,7 @@ const CARDS = told({
 
 /** The Box pays for four who weep. One of them is new. */
 const WEEP = told({
-  id: 'weep', title: 'In Moderation', body: 'folk_farmwife', name: 'A Hired Mourner, New', comes: 'Somebody in borrowed black is coming towards you, sobbing. She stops, and looks at a piece of paper',
+  roams: true, id: 'weep', title: 'In Moderation', body: 'folk_farmwife', name: 'A Hired Mourner, New', comes: 'Somebody in borrowed black is coming towards you, sobbing. She stops, and looks at a piece of paper',
   meant: (p) => before(p) && did(p, 'over_the_water', 'calendar', 'soup'),
   opens: [['Was that too much?', 2400], ['It\'s two shillings, and tea. "Weep, in moderation." How much is that?', 3800], ['I\'ve got till Thursday to get it right.', 2800]],
   goes: 'You could have SAID if it was too much!', left: 'Behind you somebody is sobbing, a little less.',
@@ -51,7 +51,7 @@ const WEEP = told({
 
 /** Of the Black Pennant, and still doing the half of it that nobody pays for any more. */
 const BLANKET = told({
-  id: 'blanket', title: 'Fourteen Off, All Dry', body: 'pirate_cutlass', name: 'A Pirate With a Blanket', comes: 'A man of the Pennant is coming up from the beach, with both hands where you can see them, and a blanket over them',
+  roams: true, id: 'blanket', title: 'Fourteen Off, All Dry', body: 'pirate_cutlass', name: 'A Pirate With a Blanket', comes: 'A man of the Pennant is coming up from the beach, with both hands where you can see them, and a blanket over them',
   meant: (p) => before(p) && did(p, 'soup', 'lusk', 'in_his_cupboard'),
   opens: [['Don\'t! I\'m not at work!', 2600], ['We used to take them off. All of them. I did the soup.', 3400], ['It was good soup.', 2400]],
   goes: 'I still put the kettle on! I just don\'t tell anybody!', left: 'He is folding the blanket again, in four.',
@@ -86,7 +86,7 @@ const PLAGUE = told({
 
 /** Two more of them, on the way down to the water. Under the boat it is dark, and they do not agree about the way. */
 const LEGS = told({
-  id: 'legs', title: 'A Boat With Legs', body: 'folk_farmer', name: 'The Front of a Boat', with: { body: 'turned_boat', ahead: -1.05 }, comes: 'A rowing boat is coming down through the heather, keel up. It has four legs',
+  roams: true, id: 'legs', title: 'A Boat With Legs', body: 'folk_farmer', name: 'The Front of a Boat', with: { body: 'turned_boat', ahead: -1.05 }, comes: 'A rowing boat is coming down through the heather, keel up. It has four legs',
   meant: (p) => here(p) && did(p, 'smoke', 'oil', 'hawser'),
   opens: [['Is somebody there? We can\'t see anything but feet.', 3000], ['Are those sixteen-hole boots? He says that they\'re the giant\'s. They\'re not, are they?', 4000]],
   goes: 'They\'re going away! I told you that they weren\'t his!', left: 'The boat has turned round once, and is going on the wrong way.',
@@ -99,7 +99,7 @@ const LEGS = told({
 
 /** From the Stormglass, half a pint of it. It got out in the kitchen. */
 const BREEZE = told({
-  id: 'breeze', title: 'Good for Drying', body: 'folk_child', name: 'A Girl With an Empty Bottle', comes: 'A girl is running about in zigzags, holding a bottle upside down over her head',
+  roams: true, id: 'breeze', title: 'Good for Drying', body: 'folk_child', name: 'A Girl With an Empty Bottle', comes: 'A girl is running about in zigzags, holding a bottle upside down over her head',
   meant: (p) => here(p) && did(p, 'as_ordered', 'not_swede', 'sky_glass', 'date_on_it'),
   opens: [['Did it go past you? It\'s only a small one! It\'s a breeze!', 3200], ['Mum bought it for the sheets, and I took the cork out to see.', 3400]],
   goes: 'It\'s in your HAIR! It\'s going with you!', left: 'Your hair is blowing about. Nobody else\'s is.',
@@ -110,7 +110,7 @@ const BREEZE = told({
 
 /** The Host has forty ships lying off, and somebody has to know which of them that is. */
 const LAMPS = told({
-  id: 'lamps', title: 'Not on My List', body: 'host_ganger', name: 'A Lieutenant With a Telescope', comes: 'An officer of the Host has put away his telescope, and is coming over. He has left his men behind',
+  roams: true, id: 'lamps', title: 'Not on My List', body: 'host_ganger', name: 'A Lieutenant With a Telescope', comes: 'An officer of the Host has put away his telescope, and is coming over. He has left his men behind',
   meant: (p) => before(p) && did(p, 'date_on_it', 'as_ordered', 'what_time'),
   opens: [['You\'re from here? That ship, with the lamps. She isn\'t on my list.', 3400], ['I asked in the town. They said, "What ship?"', 3000], ['One can read by her!', 2000]],
   goes: 'I shall have to put something! I shall put "lamps"!', left: 'He has written "lamps".',
