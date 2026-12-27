@@ -12,7 +12,7 @@ export const COURTS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('dive_line', 5, 'Lines hauled in', 'courts')], pay: { gear: ['wrists', 'legs'] },
   },
   pairs: {
-    level: 28, name: 'Matched Pairs', giver: 'dibber', after: ['how_long'],
+    level: 28, name: 'Matched Pairs', giver: 'dibber', after: ['off_what'],
     text: 'Eyes, friend. There\'s these big stone fellows in the Courts, harmless as furniture, and they\'ve jade in the face. A matched pair, that\'s a house, with a garden.\n\nThey\'ve turned a bit lively since we started on them. Get me six.',
     calls: 'Go round behind! They swing at where you were!',
     wait: 'Matched, if you can manage it. Nobody wants two left ones. I\'ll take two left ones, but I\'ll sigh.',

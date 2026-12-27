@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** What lies between the places in Jadewater, and who is wondering about it. By the finds that are there (finds/lore/jadewater.ts). Levels 28 to 32. */
 export const MINDING: Readonly<Record<string, TaleDraft>> = {
   only_a_moment: {
-    level: 30, name: 'Hold Her a Moment', giver: 'cob', after: ['acting'], weight: 1.4,
+    level: 30, name: 'Hold Her a Moment', giver: 'cob', after: ['acting', 'with_her'], weight: 1.4,
     text: 'I\'d a goat as well. I asked a fellow to hold her, just for a moment, in the spring. And every day it got harder to go back.\n\nSoutheast, by the water, past a wagon. See if she\'s all right? Don\'t say it\'s me.',
     calls: 'White, with one ear! She\'ll have eaten his hat by now!',
     wait: 'White, with one ear. She\'ll have eaten his hat by now. I ought to have said.',
@@ -76,7 +76,7 @@ export const MINDING: Readonly<Record<string, TaleDraft>> = {
     goals: [find('cellar_1', 'A house on this side'), find('stone_3', 'The stone that was left out'), find('hollow_5', 'A drain with a shelf')], pay: { gear: ['ring', 'chest', 'legs'] },
   },
   behind_me: {
-    level: 30, name: 'What\'s Behind You, Benno?', giver: 'benno', after: ['off_what'], weight: 1.5,
+    level: 30, name: 'What\'s Behind You, Benno?', giver: 'benno', after: ['off_what', 'with_her'], weight: 1.5,
     text: 'Forty years I\'ve looked at that water. And my wife said, "What\'s behind you, Benno?" Well, I\'ve never looked! It\'s not the job.\n\nIt\'s uphill, north, all trees. There\'s a bit of a roof, that the apes see to. What\'s there?',
     calls: 'I\'m listening! I\'m only not turning round!',
     wait: 'I\'m listening. I\'m only not turning round.',

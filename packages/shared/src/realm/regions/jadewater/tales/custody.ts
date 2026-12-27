@@ -25,7 +25,7 @@ export const CUSTODY: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('bleeding_trees', 'The Bleeding Trees left in peace')], pay: { gear: ['hands', 'legs', 'waist'] },
   },
   which_lark: {
-    level: 29, name: 'Which Lark', giver: 'wim', after: ['off_what'], minLevel: 27, weight: 1.2,
+    level: 29, name: 'Which Lark', giver: 'wim', after: ['off_what', 'with_her'], minLevel: 27, weight: 1.2,
     text: 'There\'s a toll up the north road, and they ask what ship you\'re off. Off the Lark, that\'s tuppence. Off the Second Lark, that\'s a shilling. "Doubtful provenance."\n\nThe first lot told them that! One of them lifted her hat to me.',
     calls: 'She hasn\'t got a hat! She\'d borrowed it!',
     wait: 'Don\'t say who sent you. Or say it was the first lot. Say that they were very rude about it.',

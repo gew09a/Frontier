@@ -20,7 +20,7 @@ export const PALMS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('rain_jar', 6, 'Jars stopped with wax', 'stilt_roots')], pay: { gear: ['neck', 'ring'] },
   },
   beacon: {
-    level: 27, name: 'That\'s How You Know It\'s Working', giver: 'benno', after: ['off_what'], weight: 1.2,
+    level: 27, name: 'That\'s How You Know It\'s Working', giver: 'benno', after: ['change_for_silver'], weight: 1.2,
     text: 'My hip\'s gone. Would you stand by the beacon tonight? When it\'s lit, no ship strikes, and Peg\'s salvors get nothing. So they kick it out.\n\nThere\'s not been a ship in years. My father said, that\'s how you know it\'s working.',
     calls: 'Dry stuff underneath, wet stuff on top! They\'ll wait till you\'re bent over!',
     wait: 'Dry stuff underneath, wet stuff on top. They\'ll wait till you\'re bent over.',
@@ -28,7 +28,7 @@ export const PALMS: Readonly<Record<string, TaleDraft>> = {
     goals: [defend('beacon', [['salvor', 'salvor'], ['salvor', 'salvor_gun'], ['salvor', 'salvor', 'salvor_gun']], 27, 'The beacon kept burning', 'punctual_shore')], pay: { gear: ['shoulders', 'head'] },
   },
   bales: {
-    level: 27, name: 'Imported Goods', giver: 'marjory', after: ['off_what'],
+    level: 27, name: 'Imported Goods', giver: 'marjory', after: ['change_for_silver'],
     text: 'There\'s a ship under the shore north of here. Peg Second-Hand\'s people dry her cargo, and sell it in Verdance, to the Company. It\'s the Company\'s own cloth! They\'ve bought some of it four times.\n\nRoll six bales above the tide for us.',
     calls: 'Peg\'s lot will have views!',
     wait: 'Stamped on the end. If it says "Finest Overseas", that\'s the same stamp with another one on top.',
@@ -44,7 +44,7 @@ export const PALMS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('peg', 1, 'Peg Second-Hand slain', 'punctual_shore')], pay: { gear: ['weapon', 'offhand', 'feet'], rarity: 'rare' },
   },
   leech_wife: {
-    level: 31, name: 'Fish on the Step', giver: 'zilla', after: ['off_what'], hard: true, weight: 1.6,
+    level: 31, name: 'Fish on the Step', giver: 'zilla', after: ['off_what', 'with_her'], hard: true, weight: 1.6,
     text: 'We get a fish on the step, every house, every morning. We call it luck. My pot-boy sat up for it.\n\nIt\'s a woman under a hat. She looks in, to see how we\'re sleeping. She pinched his arm, and shook her head.',
     calls: 'She\'s been feeding us! Like geese! And I\'ve been frying it in butter!',
     wait: 'She\'ll mutter, and it closes her up again. So interrupt her. It\'s rude, but there we are.',
@@ -52,7 +52,7 @@ export const PALMS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('leech_wife', 1, 'The Leech Wife slain', 'stilt_roots')], pay: { gear: ['head', 'trinket'], rarity: 'rare' },
   },
   mail: {
-    level: 31, name: 'Nine Years Late', giver: 'benno', after: ['beacon', 'bales'],
+    level: 31, name: 'Nine Years Late', giver: 'benno', after: ['beacon', 'bales', 'with_her'],
     text: 'The Punctual was to fetch them all home from Verdance. She struck here, and we said, somebody ought to go and tell them. And then it was the next morning.\n\nPut your hand on her mast. Then cut the mail loose. Five sacks.',
     calls: 'Flat of the hand! She was elm, my father said!',
     wait: 'Flat of the hand. She was elm, my father said. He\'d gone out as far as his neck.',

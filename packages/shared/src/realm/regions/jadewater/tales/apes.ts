@@ -20,7 +20,7 @@ export const APES: Readonly<Record<string, TaleDraft>> = {
     goals: [{ t: 'explore', area: 'knuckles', r: 22, label: 'The split rock' }, { t: 'explore', area: 'knuckles', at: by('knuckles', 'e', 100), r: 22, label: 'The big fig' }, { t: 'explore', area: 'knuckles', at: by('knuckles', 'n', 105), r: 22, label: 'The ledge at the north end' }], pay: { gear: 'head' },
   },
   out_of_time: {
-    level: 31, name: 'Out-of-Time', giver: 'poll', after: ['listen'], hard: true, weight: 1.7,
+    level: 31, name: 'Out-of-Time', giver: 'poll', after: ['listen', 'with_her'], hard: true, weight: 1.7,
     text: 'Bang, bang, bang, until four in the morning! That isn\'t him. A young one with a red back has pulled the old fellow off his stone and taken the drum.\n\nWhen he pounds the ground, get in close. That\'s where it\'s quiet.',
     calls: 'Count four, and move on the four! He can\'t help the four!',
     wait: 'Count four, and move on the four. He can\'t help coming down on the four.',
