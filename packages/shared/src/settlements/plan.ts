@@ -61,6 +61,8 @@ export function keepsMark(keeps: readonly Keep[] | undefined): string {
 }
 const keyOf = (s: PlanSeat): string => `${s.id}|${s.x.toFixed(1)}|${s.z.toFixed(1)}${keepsMark(s.keeps)}`;
 const plans = new Map<string, TownPlan>(), drawing = new Map<string, Generator<undefined, TownPlan>>(), MOST_PLANS = 64;
+/** How many have been worked out since the start: for tests, and for whoever wants to know why a server is slow. */
+export const planWork = { plans: 0, layouts: 0 };
 /** All at once, a third of a second. For tests, and for whoever has the time. */
 export const planOf = (s: PlanSeat): TownPlan => plans.get(keyOf(s)) ?? planWithin(s, () => true)!;
 /** In pieces of some milliseconds, as long as `more` says so: null until it is ready. For whoever has a tick or a frame to keep. */
@@ -69,7 +71,7 @@ export function planWithin(s: PlanSeat, more: () => boolean): TownPlan | null {
   let job = drawing.get(key); if (!job) drawing.set(key, job = steps(s));
   for (;;) {
     const q = job.next();
-    if (q.done) { drawing.delete(key); if (plans.size >= MOST_PLANS) plans.delete(plans.keys().next().value!); plans.set(key, q.value); return q.value; }
+    if (q.done) { planWork.plans++; drawing.delete(key); if (plans.size >= MOST_PLANS) plans.delete(plans.keys().next().value!); plans.set(key, q.value); return q.value; }
     if (!more()) return null;
   }
 }

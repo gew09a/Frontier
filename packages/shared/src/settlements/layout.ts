@@ -18,7 +18,7 @@ import { floorsOf, opensHere, roomBehind, wallsOf } from './open.ts';
 import { Layer, type Door, type Placed } from './layer.ts';
 import { waterfront, type Post } from './outworks.ts';
 import type { Pt } from './before/ground.ts';
-import { keepsMark, planOf, planWithin, type TownPlan } from './plan.ts';
+import { keepsMark, planOf, planWithin, planWork, type TownPlan } from './plan.ts';
 import type { Stage } from './stages.ts';
 import type { SettlementState, WorksState } from './types.ts';
 
@@ -65,6 +65,7 @@ export function layoutWithin(s: LayoutState, more: () => boolean): TownLayout | 
   if (!job) { for (const k of laying.keys()) if (k.startsWith(`${s.id}|`)) laying.delete(k); laying.set(key, job = laySteps(s)); }
   for (let q = job.next(); ; q = job.next()) {
     if (q.done) {
+      planWork.layouts++;
       laying.delete(key);
       if (kept.size > 90) kept.delete(kept.keys().next().value!);
       kept.set(key, q.value);

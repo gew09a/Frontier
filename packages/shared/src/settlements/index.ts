@@ -11,7 +11,7 @@ export * from './decks.ts';
 export { BOARDS, roomBehind } from './open.ts';
 export { halfOf, inLot, type Door, type Placed } from './layer.ts';
 export * from './layout.ts';
-export { isLotName, isPlanned, lotsKept, planOf, planWithin, forgetPlans, type Lot, type TownPlan } from './plan.ts';
+export { isLotName, isPlanned, lotsKept, planOf, planWithin, forgetPlans, planWork, type Lot, type TownPlan } from './plan.ts';
 export * from './founding.ts';
 export * from './stewardship.ts';
 export * from './tasks.ts';
