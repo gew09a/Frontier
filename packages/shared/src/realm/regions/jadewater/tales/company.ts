@@ -20,7 +20,7 @@ export const COMPANY: Readonly<Record<string, TaleDraft>> = {
     goals: [use('sluice_board', 5, 'Sluice boards knocked out', 'sluices'), kill(['season_man', 'season_shot'], 6, 'Season men driven off', 'sluices')], pay: { gear: ['chest', 'shoulders'] },
   },
   follow_money: {
-    level: 30, name: 'Of Course It Is Numbered', giver: 'percy', after: ['resigned'],
+    level: 31, name: 'Of Course It Is Numbered', giver: 'percy', after: ['resigned'],
     text: 'Every ninth day a man goes out with a purse, and comes home without it. I followed him, as far as the first tree.\n\nBy the Nine Gutters, to the Loud House. Whose door is it? And bring me five pieces of our silver.',
     calls: 'It\'s numbered! Of course it\'s numbered! I numbered it!',
     wait: 'If anybody asks, say you\'re lost. I\'ve always found it to be very nearly true.',
@@ -28,7 +28,7 @@ export const COMPANY: Readonly<Record<string, TaleDraft>> = {
     goals: [[explore('gutters', 'The way by the Nine Gutters', { r: 40 }), explore('loud_house', 'Whose door it is', { r: 40 })], [collect(['bell_spear', 'bell_singer', 'bell_hauler'], 5, 'Numbered silver', 'loud_house', 0.6)]], pay: { gear: ['neck', 'back'] },
   },
   received: {
-    level: 30, name: 'Received With Thanks', giver: 'percy', ender: 'factor', after: ['follow_money', 'telling'], weight: 0.7,
+    level: 31, name: 'Received With Thanks', giver: 'percy', ender: 'factor', after: ['follow_money', 'telling'], weight: 0.7,
     text: 'A letter off that ship, nine years old, and I\'ve seen it before. There\'s a copy in the factor\'s desk. He moved the blotter over it.\n\nI never asked. I\'m asking now, from here. Put it on the blotter, and don\'t say anything.',
     calls: 'It\'s a good sign if he offers you a chair!',
     wait: 'He\'ll offer you a chair. It\'s a good sign, if he offers you a chair.',

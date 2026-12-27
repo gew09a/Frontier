@@ -69,7 +69,7 @@ export const LANTERNS: Readonly<Record<string, TaleDraft>> = {
   },
   // ── Supper ──
   supper: {
-    level: 30, name: 'Not Loudly', giver: 'short_vigil', after: ['resigned'],
+    level: 31, name: 'Not Loudly', giver: 'short_vigil', after: ['resigned'],
     text: 'At six bells I put the basket on the top step, and say "supper", not loudly. My father did it, and his father.\n\nFor a month the young ones have tipped it over. Would you pick up four baskets, and take them there?',
     calls: 'If there are leaves on it, blow on it! She has never been particular!',
     wait: 'If there are leaves on it, blow on it. She has never been particular. At least, we have never had a complaint.',
@@ -77,7 +77,7 @@ export const LANTERNS: Readonly<Record<string, TaleDraft>> = {
     goals: [[use('supper_basket', 4, 'Suppers picked up', 'stair_mouth')], [explore('stair_mouth', 'Supper on the top step', { at: by('serpent_stair'), r: 18 })]], pay: { gear: ['legs', 'wrists'] },
   },
   washed: {
-    level: 30, name: 'A Serpent Has No Hands', giver: 'short_vigil', after: ['supper'],
+    level: 31, name: 'A Serpent Has No Hands', giver: 'short_vigil', after: ['supper'],
     text: 'The bowl goes down full, and it comes back empty. That is not all. It is washed. It is dried. Once it had a chip, and it came back mended.\n\nA serpent has no hands. Would you sit there, and look?',
     calls: 'Sit to the left! The right-hand stone wobbles, and she would hear!',
     wait: 'Sit to the left. The right-hand stone wobbles, and she would hear.',

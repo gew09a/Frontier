@@ -36,7 +36,7 @@ export const FEVER: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('grey_lullaby', 1, 'The Grey Lullaby slain', 'drowsing_wood')], pay: { gear: ['weapon', 'head', 'trinket'], rarity: 'rare' },
   },
   at_home: {
-    level: 30, name: 'It Goes Up at the End', giver: 'otho', ender: 'yssa', after: ['moth_dust'], weight: 0.7,
+    level: 31, name: 'It Goes Up at the End', giver: 'otho', ender: 'yssa', after: ['moth_dust'], weight: 0.7,
     text: 'They talk, you know. Bed two says it, and then bed six. It goes up at the end. I think it\'s a question.\n\nMr. Kesh says to ask the lady at the last wet stone. I\'m not allowed that far. Will you?',
     calls: 'You have to go up at the end! Otherwise it\'s just a noise!',
     wait: 'You have to go up at the end. Otherwise it\'s just a noise.',
@@ -44,7 +44,7 @@ export const FEVER: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Find the lady at the wet stone')], pay: { goods: { potion: 3, swift: 2 } },
   },
   jar_of_dust: {
-    level: 30, name: 'There Is No Law About Dust', giver: 'yssa', ender: 'otho', after: ['at_home'], weight: 0.8,
+    level: 31, name: 'There Is No Law About Dust', giver: 'yssa', ender: 'otho', after: ['at_home'], weight: 0.8,
     text: 'You don\'t take a question like that off a child and give nothing back. What does he want for it?\n\nDust? We\'ve a law about most things, and not about that. Four scoops, then, from my side. Take my jar.',
     calls: 'Put the lid on before you go back over! He\'s got mud!',
     wait: 'Put the lid on before you go back over. Or you\'ll have brought him mud, and he\'s got mud.',

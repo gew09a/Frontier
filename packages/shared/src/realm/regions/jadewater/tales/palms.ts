@@ -12,7 +12,7 @@ export const PALMS: Readonly<Record<string, TaleDraft>> = {
     goals: [ask('benno', 'Have your notch cut', 'Off the road? That\'s new. Hold still. I\'ve a notch for everybody that\'s come ashore, and they all face the water. I\'ll have to cut yours the other way about.'), collect('stilt_crab', 6, 'Crab claws', 'stilt_roots', 0.6)], pay: { gear: ['wrists', 'hands'], goods: { leaf_crab: 2 } },
   },
   rain_for_salt: {
-    level: 27, name: 'A Fair Price for Rain', giver: 'kesh', after: ['off_what'],
+    level: 27, name: 'A Fair Price for Rain', giver: 'kesh', after: ['change_for_silver'],
     text: 'A jar, in a ditch, full to the lip, and a frog sitting in it. Where I come from they\'d hang the frog.\n\nI bring salt, and all I want is what falls on their heads. Six jars from the Stilt Roots, please.',
     calls: 'Quickly, before somebody explains it to them!',
     wait: 'Full. If one comes back not full, somebody has drunk from it, and you and I would have to talk.',
@@ -44,7 +44,7 @@ export const PALMS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('peg', 1, 'Peg Second-Hand slain', 'punctual_shore')], pay: { gear: ['weapon', 'offhand', 'feet'], rarity: 'rare' },
   },
   leech_wife: {
-    level: 28, name: 'Fish on the Step', giver: 'zilla', after: ['off_what'], hard: true, weight: 1.6,
+    level: 30, name: 'Fish on the Step', giver: 'zilla', after: ['off_what'], hard: true, weight: 1.6,
     text: 'We get a fish on the step, every house, every morning. We call it luck. My pot-boy sat up for it.\n\nIt\'s a woman under a hat. She looks in, to see how we\'re sleeping. She pinched his arm, and shook her head.',
     calls: 'She\'s been feeding us! Like geese! And I\'ve been frying it in butter!',
     wait: 'She\'ll mutter, and it closes her up again. So interrupt her. It\'s rude, but there we are.',
@@ -52,7 +52,7 @@ export const PALMS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('leech_wife', 1, 'The Leech Wife slain', 'stilt_roots')], pay: { gear: ['head', 'trinket'], rarity: 'rare' },
   },
   mail: {
-    level: 28, name: 'Nine Years Late', giver: 'benno', after: ['beacon', 'bales'],
+    level: 30, name: 'Nine Years Late', giver: 'benno', after: ['beacon', 'bales'],
     text: 'The Punctual was to fetch them all home from Verdance. She struck here, and we said, somebody ought to go and tell them. And then it was the next morning.\n\nPut your hand on her mast. Then cut the mail loose. Five sacks.',
     calls: 'Flat of the hand! She was elm, my father said!',
     wait: 'Flat of the hand. She was elm, my father said. He\'d gone out as far as his neck.',
@@ -60,7 +60,7 @@ export const PALMS: Readonly<Record<string, TaleDraft>> = {
     goals: [[explore('punctual_shore', 'A hand on the mast', { at: by('punctual_shore', { want: 'shore', within: 150 }), r: 24 })], [use('mail_sack', 5, 'Mail sacks cut free', 'punctual_shore')]], pay: { gear: ['back', 'ring'] },
   },
   telling: {
-    level: 28, name: 'Whoever Is Good Enough', giver: 'marjory', ender: 'crewe', after: ['mail'], weight: 0.7,
+    level: 30, name: 'Whoever Is Good Enough', giver: 'marjory', ender: 'crewe', after: ['mail'], weight: 0.7,
     text: 'We\'ve had a meeting. Nobody said anything, so then we all knew.\n\nTake the mail to the harbourmaster in Verdance. Don\'t explain it, she\'ll read faster than you can talk. And say we\'re sorry about the wine. They drink to that ship with it.',
     calls: 'It\'s not a thing one wants to be early with!',
     wait: 'Take the mule if you like. It\'s not a thing one wants to be early with.',

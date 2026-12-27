@@ -22,11 +22,11 @@ export const VERDANCE: Readonly<Record<string, TaleDraft>> = {
   },
   frog_night: {
     level: 26, name: 'Not Dogs', giver: 'connie', after: ['acting'],
-    text: 'You\'ll hear them tonight. It isn\'t dogs. Every frog in the Drowned Gardens is the size of a calf.\n\nMy sister Faith used to sing at them, and they\'d stop, out of politeness. I can\'t sing. Six throats, please.',
+    text: 'You\'ll hear them tonight. It isn\'t dogs. Every frog in the Drowned Gardens is the size of a calf.\n\nMy sister Faith used to sing at them, and they\'d stop, out of politeness. I can\'t sing. Five throats, please.',
     calls: 'I tell the guests that they keep the thieves off!',
     wait: 'They hook you with the tongue. Everybody says they\'d see it coming.',
     done: 'Listen. Rain, and nobody barking. That\'s how it was the week we came, with one trunk. She said, well, this\'ll do for a season.\n\nI\'ve changed her curtains. I\'ve told her so in four letters, and I\'ve not sent one.',
-    goals: [collect('barker', 6, 'Frog throats', 'gardens', 0.6)], pay: { goods: { leaf_crab: 5, potion: 2 }, gear: 'waist' },
+    goals: [collect('barker', 5, 'Frog throats', 'gardens', 0.7)], pay: { goods: { leaf_crab: 5, potion: 2 }, gear: 'waist' },
   },
   third_step: {
     level: 27, name: 'Mind the Third Step', giver: 'crewe', after: ['acting'], hard: true, weight: 1.6,
@@ -53,7 +53,7 @@ export const VERDANCE: Readonly<Record<string, TaleDraft>> = {
     goals: [{ t: 'talk', label: 'Take the hat to Low Palms' }], pay: { goods: { swift: 2, eel_skewer: 3 } },
   },
   deed: {
-    level: 27, name: 'Whoever Is Minding It', giver: 'averill', ender: 'tilly', after: ['change_for_silver'],
+    level: 30, name: 'Whoever Is Minding It', giver: 'averill', ender: 'tilly', after: ['change_for_silver'],
     text: 'I\'ve had the change for years. I simply can\'t walk in there and say good morning.\n\nBut the shop ought to be hers. I buried the deed in the Stilt Roots, under a post that leans. They all lean. Try three.',
     calls: 'Start with whichever looks like a good idea at the time!',
     wait: 'It\'s in a biscuit tin. There may be a biscuit.',
@@ -61,7 +61,7 @@ export const VERDANCE: Readonly<Record<string, TaleDraft>> = {
     goals: [use('deed_post', 3, 'Leaning posts dug under', 'stilt_roots')], pay: { gear: ['trinket', 'waist'] },
   },
   nine_to_one: {
-    level: 27, name: 'Nine to One', giver: 'ferdy',
+    level: 28, name: 'Nine to One', giver: 'ferdy',
     text: 'Isn\'t she lovely? Seven floors, and always about to fall. I take bets on it, nine to one.\n\nOnly I hear knocking at night, at the bottom. If some swine\'s at the foundations, I\'m ruined. Look at five of the stones for me.',
     calls: 'I daren\'t go under it! I know the odds!',
     wait: 'Round the back. If you hear a creak, that\'s only the creak. It does that.',
@@ -70,7 +70,7 @@ export const VERDANCE: Readonly<Record<string, TaleDraft>> = {
   },
   // ── Lessons ──
   tin_roof: {
-    level: 28, name: 'Under a Tin Roof', giver: 'barnabas', classId: 'warrior', after: ['acting'],
+    level: 27, name: 'Under a Tin Roof', giver: 'barnabas', classId: 'warrior', after: ['acting'],
     text: 'WHAT? Oh. Yes! A shield\'s a roof! When it rains, you wait.\n\nCrabs at the Old Landing. BIG ones. Let eight of them hammer on you, and listen for the gap. That\'s when you get the washing in.',
     calls: 'DID YOU HEAR IT? The GAP!',
     wait: 'DID YOU HEAR IT? The gap! No? Then you were talking.',
@@ -78,7 +78,7 @@ export const VERDANCE: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('landing_crab', 8, 'Crabs stood under', 'landing')], pay: { gear: ['weapon', 'offhand'], ilvl: 30 }, weight: 1.2,
   },
   copper_rod: {
-    level: 28, name: 'Told Something Very Quickly', giver: 'sibyl', classId: 'mage', after: ['acting'],
+    level: 30, name: 'Told Something Very Quickly', giver: 'sibyl', classId: 'mage', after: ['acting'],
     text: 'I need to see a bolt go in from close to. Not into me, I\'ve tried me. Into the water that walks, at the Nine Gutters.\n\nWhen it\'s worn thin, push the rod in, and let go. If in doubt, let go first.',
     calls: 'Write it down at once! One forgets one\'s own name for a minute!',
     wait: 'Write it down at once. One forgets one\'s own name for a minute or two, that\'s perfectly normal.',
@@ -86,7 +86,7 @@ export const VERDANCE: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Copper Rod', 'Pushing it in', 'weak', ['loose_water'], 5, 'Rods set', 'gutters')], pay: { gear: ['weapon', 'offhand'], ilvl: 30 }, weight: 1.2,
   },
   wet_leaves: {
-    level: 28, name: 'Count What Breathes', giver: 'oil', classId: 'ranger',
+    level: 30, name: 'Count What Breathes', giver: 'oil', classId: 'ranger',
     text: 'You hunt with the eye. But here it rains, and the eye sees rain.\n\nGo up to the terraces and stand in three places: where the granary was, at the low wall, at the last lamp. Do not look. Count what breathes.',
     calls: 'If you have a number already, it is wrong! Stand longer!',
     wait: 'If you have a number already, it is wrong. Stand longer.',

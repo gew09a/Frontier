@@ -33,7 +33,7 @@ export const CUSTODY: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('orchid_toll', 'The Orchid Toll lifted')], pay: { gear: ['wrists', 'back', 'ring'] },
   },
   tar: {
-    level: 29, name: 'There Has Been a Complaint', giver: 'short_vigil', after: ['supper'], minLevel: 27, weight: 1.2,
+    level: 29, name: 'There Has Been a Complaint', giver: 'short_vigil', after: ['listen'], minLevel: 27, weight: 1.2,
     text: 'There were never any complaints. It is the one thing that we say about ourselves. This morning I tasted the eels. They taste of roof.\n\nThe soldiers in the hills boil sap, and tip it into the stream. What had I expected, they said?',
     calls: 'I had expected eels!',
     wait: 'Northwest, uphill. If your boots stay behind, you have found it.',
