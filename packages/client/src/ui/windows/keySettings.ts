@@ -1,4 +1,4 @@
-import { ACTION_IDS, ALL_ACTIONS, chordOf, HUD_ACTIONS, MOST_KEYS, type Bindings, type BoundId, type RowId, type RowMod } from '../../input/bindings.ts';
+import { ACTION_IDS, ALL_ACTIONS, chordOf, HUD_ACTIONS, isTold, MOST_KEYS, type Bindings, type BoundId, type RowId, type RowMod } from '../../input/bindings.ts';
 import { caughtKey } from '../../input/capture.ts';
 import { notches } from '../../input/Input.ts';
 import { div, h, keepFocusOut } from '../dom.ts';
@@ -39,12 +39,12 @@ export function createKeySettings(ui: Ui, into: HTMLElement, bindings: Bindings)
   row('second', 'Second bar'); row('self', 'First bar, on yourself');
 
   // ── One by one ──
-  const painters: (() => void)[] = [];
+  const painters: (() => void)[] = [], secret: (() => void)[] = [];
   let asking: { action: BoundId; index: number; cap: HTMLButtonElement } | null = null;
   const line = (table: HTMLElement, action: BoundId): void => {
     const { label } = ALL_ACTIONS[action];
-    div('keys__what', table, label);
-    const caps = div('keys__caps', table);
+    const what = div('keys__what', table, label), caps = div('keys__caps', table);
+    if (action === 'dev' || action === 'fly') secret.push(() => { what.hidden = caps.hidden = !isTold(action, ui.g.state); });
     let was = '';
     painters.push(() => {
       const chords = bindings.keysFor(action), now = chords.join();
@@ -86,7 +86,7 @@ export function createKeySettings(ui: Ui, into: HTMLElement, bindings: Bindings)
     const { action, index } = asking, before = bindings.rebind(action, chord, index), what = ALL_ACTIONS[action].label, key = keyLabel(chord, true);
     stop();
     const left = before ? bindings.keysFor(before).map((c) => keyLabel(c, true)) : [];
-    say([`${what}: ${key}.`, before ? `Before, that was "${ALL_ACTIONS[before].label}", which now has ${left.length > 0 ? left.join(' and ') : 'no key'}.` : '', chord.startsWith('Ctrl+') ? WITH_CTRL : ''].filter(Boolean).join(' '));
+    say([`${what}: ${key}.`, before && isTold(before, ui.g.state) ? `Before, that was "${ALL_ACTIONS[before].label}", which now has ${left.length > 0 ? left.join(' and ') : 'no key'}.` : '', chord.startsWith('Ctrl+') ? WITH_CTRL : ''].filter(Boolean).join(' '));
   };
   const hush = (e: Event): void => { e.preventDefault(); e.stopImmediatePropagation(); };
   const onKey = (e: KeyboardEvent): void => {
@@ -145,5 +145,7 @@ export function createKeySettings(ui: Ui, into: HTMLElement, bindings: Bindings)
     setTimeout(() => { if (!asking) window.removeEventListener('mouseup', onUp, true); }, 1000);
     window.removeEventListener('blur', onBlur);
   }
+  for (const e of ['local:zone', 'local:desk'] as const) ui.on(e, () => { for (const f of secret) f(); });
+  for (const f of secret) f();
   ui.onKeys(() => { for (const f of rows) f(); for (const f of painters) f(); });
 }

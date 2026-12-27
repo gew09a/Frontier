@@ -28,7 +28,7 @@ export const BELOW = { enemies: ENEMIES, people: PEOPLE, things: THINGS } as con
 export const UNDER: Readonly<Record<string, TaleDraft>> = {
   notes_stop: {
     level: 10, name: 'The Notes Stop', giver: 'frye', ender: 'lisle', after: ['chalk_ewe'], minLevel: 9,
-    text: 'My predecessor\'s last page is a sum. Ninety paces of edge, one scythe, one night. It takes nine, he writes.\n\nThere\'s a cut in the bank north of her, and his leaves blow out of it. Would you go in? I have a knee.',
+    text: 'My predecessor\'s last page is a sum. Ninety paces of edge, one scythe, one night. It takes nine men, he writes.\n\nThere\'s a cut in the bank north of her, and his leaves blow out. Would you go in? I have a knee.',
     calls: 'He was called Lisle! Ambrose Lisle! He would want to be cited!',
     wait: 'Four leaves would be a chapter. If you should find his pencil, don\'t bring me that.',
     done: 'Those are mine. You\'ve kept them dry, that was kind.\n\nLucian will want to know how it ends. It doesn\'t. That\'s the whole of it: it is done every night, and in the morning somebody is thanked for the weather.',
@@ -39,7 +39,7 @@ export const UNDER: Readonly<Record<string, TaleDraft>> = {
     text: 'It goes round: one holds the scythe, the rest hold the light. Goodman Edge has held it since my grandfather\'s time.\n\nHe has begun to cut further in than the edge. She\'s thinner than she was. You will have seen it from the nose.',
     calls: 'He takes the whole width with him when he swings! Stand close, or stand in Wethercross!',
     wait: 'He doesn\'t sleep. I\'ve sat here two years. I would have noticed.',
-    done: 'So that\'s him. No, leave it. It was leaning on the wall a moment ago, and now it is leaning on you.\n\nThe handle\'s towards you. That\'s how they ask.',
+    done: 'So that\'s him. No, leave the scythe. It was leaning on the wall a moment ago, and now it is leaning on you.\n\nThe handle\'s towards you. That\'s how they ask.',
     cheers: 'Tell Lucian she\'s mown! Don\'t tell him who by!',
     goals: [kill('goodman_edge', 1, 'Goodman Edge slain', 'white_ewe')], pay: { gear: ['weapon', 'back', 'trinket'], rarity: 'rare' },
   },

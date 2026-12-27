@@ -12,6 +12,10 @@
 .win--talk { left: 16px; top: 44px; width: 408px; max-height: calc(100% - 44px - 102px); display: flex; flex-direction: column; }
 .win--talk .win__body { min-height: 0; display: flex; flex-direction: column; }
 .win--talk.is-waiting .talk__list { opacity: .6; }
+/* On a low screen the text needs the room more than the mirror does. */
+.hud.is-low .win--talk { top: 16px; max-height: calc(100% - 16px - 102px); }
+.hud.is-low .win--talk .figure { width: 90px; height: 108px; }
+.hud.is-low .win--talk :is(.talk__look, .talk__choose, .offers__pay) { margin-top: 6px; }
 .talk__hall { min-height: 0; display: flex; flex-direction: column; }
 .talk__says { flex: 0 1 auto; min-height: 60px; overflow-y: auto; font-style: italic; }
 .offers__story > div + div { margin-top: .6em; }
@@ -24,6 +28,9 @@
 .offer.is-service .offer__mark { width: 26px; height: 26px; margin: -2px; }
 .talk__page { min-height: 0; display: flex; flex-direction: column; }
 .talk__scroll { min-height: 0; overflow-y: auto; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: var(--parch-lo) transparent; }
+.win--talk .talk__scroll { flex: 0 1000 auto; min-height: 60px; min-height: calc-size(max-content, min(size, 104px)); padding-bottom: 12px; mask: linear-gradient(#000 calc(100% - 12px), transparent); }
+/* What the text cannot give goes off this, and it scrolls by itself: nothing ever lies under the buttons. */
+.talk__keep { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding-bottom: 8px; scrollbar-width: thin; scrollbar-color: var(--parch-lo) transparent; }
 .talk__page .offers__name { font-size: 21px; }
 .talk__page .offers__story { margin: 3px 0 11px; font-size: 15.5px; line-height: 1.42; }
 .talk__goals { display: grid; gap: 3px; }
@@ -94,8 +101,9 @@
 .regret { flex: none; margin-top: 8px; padding-top: 7px; border-top: 2px solid var(--parch-lo); }
 .regret__h { margin-bottom: 4px; font-size: 13px; color: var(--on-parch-dim); }
 .regret__shelf { display: flex; gap: 2.5px; }
-.wares__foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; margin-top: 8px; padding-top: 8px; border-top: 2px solid var(--parch-lo); }
+.wares__foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; margin-top: 8px; padding-top: 8px; border-top: 2px solid var(--parch-lo); }
 .wares__hint, .lessons__purse { font-size: 13px; line-height: 1.25; color: var(--on-parch-dim); }
+.wares__hint { flex: 1 1 150px; }
 .hud .wares__junk { flex: none; display: flex; align-items: center; gap: 7px; }
 
 /* ── Lessons ──────────────────────────────────────────────────────────────── */
@@ -108,7 +116,7 @@
 .lesson__name { display: flex; align-items: center; gap: 8px; font: 700 16.5px/1.2 var(--serif); }
 .lesson__new { padding: 0 6px 1px; font: 700 11.5px/1.4 var(--sans); color: #f3ead2; background: #245a5c; border: 2px solid var(--ink); }
 .lesson__what { margin-top: 1px; font-size: 13px; line-height: 1.3; }
-.lesson__gain { display: flex; align-items: center; gap: 6px; font-size: 13.5px; line-height: 1.35; }
+.lesson__gain { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; white-space: nowrap; font-size: 13.5px; line-height: 1.35; }
 .lesson__gain span { min-width: 58px; color: var(--on-parch-dim); }
 .is-chosen .lesson__gain span { color: #2c1a0a; }
 .lesson__gain .is-up { color: var(--ink-good); }

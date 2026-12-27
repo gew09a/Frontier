@@ -249,7 +249,7 @@ describe('the log', () => {
   it('has room for so many and no more', () => {
     const g = play(R, 'warrior'), all = book.tales.filter((t) => !t.classId);
     setLevel(g.zone, g.p, 12);
-    const mine = all.filter((t) => t.level >= 11), old = all.filter((t) => t.level <= 10), next = mine.slice(MAX_ACTIVE_TALES).find((t) => t.after.length > 0 && t.minLevel <= 12)!;
+    const mine = all.filter((t) => t.level >= 11), old = all.filter((t) => t.level <= 10), next = mine.slice(MAX_ACTIVE_TALES).find((t) => t.after.length > 0 && t.minLevel <= 12 && !t.page)!;
     const carries = (l: readonly TaleDef[]): void => { g.p.tales = { done: before(next), active: l.map((t) => ({ id: t.id, parts: t.goals.map(() => 0) })) }; };
     const status = (): string | undefined => { g.meet(next.giver); return g.last('talk')!.tales.find((o) => o.id === next.id)?.status; };
     carries(mine.slice(0, MAX_ACTIVE_TALES)); expect(status()).toBe('full');
@@ -257,6 +257,13 @@ describe('the log', () => {
     // What he has outgrown takes up no room, but there is an end to that too.
     carries([...mine.slice(0, MAX_ACTIVE_TALES - 1), ...old.slice(0, 8)]); expect(status()).toBe('available');
     carries([...mine.slice(0, MAX_ACTIVE_TALES - 1), ...old.slice(0, 15), ...mine.slice(-6).filter((t) => t !== next)]); expect(status()).toBe('full');
+  });
+  it('always has room for the next page of the thread, and for nothing beside it', () => {
+    const g = play(R, 'warrior'); setLevel(g.zone, g.p, 12);
+    const page = book.tales.find((t) => t.page === 1)!, other = book.tales.filter((t) => !t.classId && !t.page && t.level >= 11), give = (n: number): void => { g.p.tales = { done: before(page), active: other.slice(0, n).map((t) => ({ id: t.id, parts: t.goals.map(() => 0) })) }; g.meet(page.giver); };
+    give(MAX_ACTIVE_TALES); expect(g.last('talk')!.tales.find((o) => o.id === page.id)?.status).toBe('available');
+    g.accept(page.id); expect(g.wire(page.id)).toBeDefined();
+    give(MAX_ACTIVE_TALES * 2); expect(g.last('talk')!.tales.find((o) => o.id === page.id)?.status ?? 'full').toBe('full');
   });
   it('gives nobody the quest of another class', () => {
     const t = book.tales.find((x) => x.classId)!, other = CLASS_IDS.find((c) => c !== t.classId)!, g = play(R, other);
