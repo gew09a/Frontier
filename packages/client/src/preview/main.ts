@@ -41,7 +41,7 @@ applyRendererGrade(renderer);
 renderer.shadowMap.enabled = true;
 renderer.info.autoReset = false;
 // As in the game. &apart: every thing of a batch in a call of its own, to compare the two.
-if (!q.has('apart') && renderer.extensions.has('WEBGL_multi_draw')) drawTogether(renderer.extensions.get('WEBGL_multi_draw') as Parameters<typeof drawTogether>[0], () => {});
+if (!q.has('apart') && renderer.extensions.has('WEBGL_multi_draw')) drawTogether(renderer.extensions.get('WEBGL_multi_draw') as Parameters<typeof drawTogether>[0], (corners) => { renderer.info.render.triangles += corners / 3; });
 // &thrift: the shaders of a machine without a graphics card.
 if (q.has('thrift')) bePainted();
 if (!q.has('plain')) await loadSurfaces();

@@ -64,7 +64,7 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; bindings: Bin
   // All the way to the left it is found out. Only the world gets coarser; what is written on it stays as sharp as the screen.
   const FIND_OUT = RESOLUTION_MIN - 0.05, screen = () => ({ width: window.innerWidth, height: window.innerHeight, dense: window.devicePixelRatio || 1 });
   slider(view, 'Resolution', FIND_OUT, 1, 0.05, () => s.resolution || FIND_OUT, (v) => { s.resolution = v < RESOLUTION_MIN - 0.01 ? 0 : v; }, (v) => sizeName(v < RESOLUTION_MIN - 0.01 ? 0 : v, screen()));
-  div('set__note', view, 'Of the world only; names and buttons stay sharp. Auto finds what this machine can keep up with');
+  div('set__note', view, 'Names and buttons stay sharp. Auto finds what this machine can keep up with');
   check(view, 'Camera shake', '', () => s.shake, (v) => { s.shake = v; });
   check(view, 'Reduce flashing', 'Softer hits, steady warnings', () => s.reduceFlashing, (v) => { s.reduceFlashing = v; });
   check(view, 'Shadows', 'Turn off for more speed. Low and Potato have none', () => s.shadows, (v) => { s.shadows = v; });
