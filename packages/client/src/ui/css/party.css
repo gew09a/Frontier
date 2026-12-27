@@ -76,7 +76,8 @@
 
 /* Somebody else, whom only the one who runs the game is shown: another ring. */
 .mate--other { --mate: #d9a13a; z-index: 2; } .mini__mate.is-other { --mate: #d9a13a; }
-.pmark__note--go { top: auto; bottom: 8px; }
+.map__go { position: absolute; right: 10px; bottom: 8px; z-index: 3; pointer-events: none; font: 700 12px/1.3 var(--sans); color: #fff6da; -webkit-text-stroke: 3.500px var(--ink); paint-order: stroke fill; }
+.map__go[hidden] { display: none; }
 
 /* ── Something written down ───────────────────────────────────────────────── */
 .win--page { left: 50%; top: 44%; translate: -50% -50%; width: 440px; }

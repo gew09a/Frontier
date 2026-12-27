@@ -60,6 +60,8 @@ test('the one who runs the game sees everybody, goes to them and helps; nobody e
     await expect(hers.locator('.win--settings').getByText('Developer', { exact: true }).locator('visible=true')).toHaveCount(0);
     await expect(hers.locator('.win--settings').getByText('(dev)').locator('visible=true')).toHaveCount(0);
     await hers.keyboard.press('Escape');
+    // Not even hidden.
+    expect(await hers.evaluate(() => document.documentElement.outerHTML.includes('Ctrl + click'))).toBe(false);
     const wire = await hers.evaluate(() => ({ heard: [...window.__wire!.heard], welcome: window.__wire!.welcome }));
     expect(wire.heard.filter((t) => t.startsWith('dev'))).toEqual([]);
     expect(JSON.parse(wire.welcome)).not.toHaveProperty('dev');
@@ -110,20 +112,6 @@ test('the one who runs the game sees everybody, goes to them and helps; nobody e
     await his.waitForTimeout(700);
     expect(await sees(his, 'Isolde')).toBe(true);
     expect(await sees(hers, OWNER)).toBe(false);
-  });
-
-  await test.step('he looks over her shoulder, and finds himself where he was', async () => {
-    const stood = await at(his);
-    await his.keyboard.press('F10');
-    await press('Watch');
-    await expect(his.locator('.watching')).toContainText('Watching Isolde');
-    await hers.keyboard.down('w'); await hers.waitForTimeout(1500); await hers.keyboard.up('w');
-    await settle(hers);
-    await expect.poll(gap).toBeLessThan(2);
-    await snap(his, 'm18-watching');
-    await his.locator('.watching').getByRole('button').click();
-    await expect(his.locator('.watching')).toBeHidden();
-    await expect.poll(async () => { const a = await at(his); return Math.hypot(a.x - stood.x, a.z - stood.z); }).toBeLessThan(1);
   });
 
   await test.step('he brings her, with every page of the panel looked at, and sends her out', async () => {

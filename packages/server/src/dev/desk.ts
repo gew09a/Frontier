@@ -53,6 +53,9 @@ export interface Desk {
 }
 export interface DeskOptions { world: World; seats(): Iterable<Seat>; kick(p: PlayerEntity): void }
 
+/** Looking over somebody's shoulder is written, but a test of it has failed without anybody knowing why: until that is found out, it is not to be had. */
+const WATCHING: boolean = false;
+
 const PEOPLE_MS = 1000;
 /** Further than this in one tick nobody runs or flies: somewhere else. */
 const LEAP_M = 60;
@@ -204,7 +207,7 @@ export function createDesk({ world, seats, kick }: DeskOptions): Desk {
         return say(p, `${o.name} cannot write for ${cmd.minutes === 1 ? 'a minute' : `${cmd.minutes} minutes`}.`);
       }
       switch (cmd.do) {
-        case 'watch': return watch(p, own, o);
+        case 'watch': return WATCHING ? watch(p, own, o) : say(p, 'Not yet: watching comes with the next version.', 'error');
         case 'goto':
           if (p.state === 'dead') restore(zoneOf(world, p), p);
           send(p, zone, beside(o));

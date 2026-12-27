@@ -86,22 +86,22 @@ export function pointOut(ui: Ui, surface: HTMLElement, size: () => { w: number; 
 }
 
 /** For the one who runs the game: a click with Ctrl held, and he is there. Before anything on the map hears of it. */
-function goByMap(ui: Ui, surface: HTMLElement, size: () => { w: number; h: number }, to: (x: number, z: number) => { x: number; y: number }, note: HTMLElement): { update(zone: ZoneId): void } {
-  const { state, intents } = ui.g, shown = shownOf(note);
-  let zone: ZoneId | null = null;
-  note.className = 'pmark__note pmark__note--go'; note.textContent = 'Ctrl + click: go there';
+function goByMap(ui: Ui, surface: HTMLElement, size: () => { w: number; h: number }, to: (x: number, z: number) => { x: number; y: number }): { update(zone: ZoneId): void } {
+  const { state, intents } = ui.g;
+  let zone: ZoneId | null = null, note: HTMLElement | null = null;
   surface.addEventListener('click', (e) => {
     if (!state.desk || !zone || !e.ctrlKey) return;
     e.preventDefault(); e.stopPropagation();
     const r = surface.getBoundingClientRect(), s = size(), p = fromMap(to, ((e.clientX - r.left) / r.width) * s.w - surface.clientLeft, ((e.clientY - r.top) / r.height) * s.h - surface.clientTop);
     intents.dev({ k: 'toPoint', zone, x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10 });
   }, { capture: true });
-  return { update(z) { zone = z; shown(state.desk !== null); } };
+  // Written down only for him: on nobody else's page there is so much as a hidden word of it.
+  return { update(z) { zone = z; if (state.desk) note ??= div('map__go', surface, 'Ctrl + click: go there'); if (note) note.hidden = !state.desk; } };
 }
 
 /** Both of it on one of the big maps, and for the one who runs the game everybody besides. */
 export function createPartyMarks(ui: Ui, surface: HTMLElement, layer: HTMLElement, size: () => { w: number; h: number }, to: (x: number, z: number) => { x: number; y: number }): { update(zone: ZoneId, now: number): void } {
-  const crowd = createCrowd(ui.g.state, layer), marks = createMarks(ui.g.state, layer), hand = pointOut(ui, surface, size, to, div('', surface)), go = goByMap(ui, surface, size, to, div('', surface));
+  const crowd = createCrowd(ui.g.state, layer), marks = createMarks(ui.g.state, layer), hand = pointOut(ui, surface, size, to, div('', surface)), go = goByMap(ui, surface, size, to);
   return {
     update(zone, now) {
       const s = size(), inside = (x: number, z: number): { x: number; y: number } | null => { const p = to(x, z); return p.x > -20 && p.y > -20 && p.x < s.w + 20 && p.y < s.h + 20 ? p : null; };

@@ -16,11 +16,10 @@ export function peoplePage(ui: Ui, page: HTMLElement): { draw(): void } {
   const count = textOf(div('dev__count', page)), list = div('dev__people', page);
   const row = (id: number) => {
     const el = div('dman', list), art = div('dman__art ic', el), text = div('dman__text', el), head = div('dman__top', text), name = textOf(div('dman__name', head)), what = textOf(div('dman__what', head)), at = textOf(div('dman__at', text)), line = textOf(div('dman__line', text));
-    const acts = div('dman__acts', el), person = (what: 'goto' | 'bring' | 'watch' | 'heal' | 'free' | 'kick') => () => intents.dev({ k: 'person', do: what, id });
+    const acts = div('dman__acts', el), person = (what: 'goto' | 'bring' | 'heal' | 'free' | 'kick') => () => intents.dev({ k: 'person', do: what, id });
     el.dataset.id = String(id);
     button(acts, 'Go there', () => { ui.windows.toggle('dev', false); person('goto')(); });
     button(acts, 'Bring here', person('bring'), true);
-    button(acts, 'Watch', () => { ui.windows.toggle('dev', false); person('watch')(); }, true);
     button(acts, 'Heal', person('heal'), true);
     button(acts, 'Free', person('free'), true).title = 'Out of the fight, and onto good ground near by';
     const quiet = div('dman__mute', acts), m = choice(quiet, '', MINUTES), mute = button(quiet, 'Mute', () => intents.dev({ k: 'mute', id, minutes: muted ? 0 : Number(m.value) }), true);
