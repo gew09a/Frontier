@@ -1,33 +1,55 @@
-pack:at_table     m     P fell   0% of 20 won in 19 s | e_gale_husband 54, auto 46
-pack:at_table     r     P fell   0% of 20 won in 19 s | e_gale_husband 59, e_gale_stones 30, auto 12
-pack:at_table     w     P fell   5% of 20 won in 19 s | e_gale_husband 56, e_gale_stones 33, auto 11
-pack:doormat      m     P fell   0% of 20 won in 9 s | auto 51, e_gale_hat 49
-pack:doormat      r     P fell   0% of 20 won in 9 s | e_gale_hat 53, auto 47
-pack:doormat      w     P fell   0% of 20 won in 6 s | e_gale_hat 65, auto 35
-pack:five_seconds m     P fell   5% of 20 won in 16 s | e_gale_miles 45, auto 32, e_gale_clap 23
-pack:five_seconds r     P fell   0% of 20 won in 18 s | e_gale_miles 41, auto 31, e_gale_clap 28
-pack:five_seconds w     P fell   0% of 20 won in 23 s | e_gale_clap 62, auto 38
-pack:half_a_pint  m     P fell   0% of 20 won in 14 s | e_gale_husband 65, e_gale_pea 35
-pack:half_a_pint  r     P fell   0% of 20 won in 18 s | e_gale_husband 66, e_gale_pea 34
-pack:half_a_pint  w     P fell   0% of 20 won in 15 s | e_gale_husband 55, e_gale_pea 33, auto 13
-pack:one_dozen    m     P fell   5% of 20 won in 20 s | auto 51, e_gale_stones 49
-pack:one_dozen    r     P fell   5% of 20 won in 22 s | auto 52, e_gale_stones 48
-pack:one_dozen    w     P fell   5% of 20 won in 18 s | e_gale_stones 68, auto 32
-pack:open_window  m     P fell   0% of 20 won in 11 s | e_gale_husband 97, auto 3
-pack:open_window  r     P fell   0% of 20 won in 12 s | e_gale_husband 61, e_gale_hat 34, auto 4
-pack:open_window  w     P fell   0% of 20 won in 11 s | e_gale_husband 56, e_gale_hat 34, auto 10
-pack:spare_lenses m     P fell   5% of 20 won in 21 s | e_gale_spark 60, e_gale_stones 25, auto 15
-pack:spare_lenses r     P fell  15% of 20 won in 23 s | e_gale_spark 57, e_gale_stones 32, auto 11
-pack:spare_lenses w     P fell   0% of 20 won in 23 s | e_gale_spark 48, e_gale_stones 28, auto 24
-pack:to_be_called_form     P fell  15% of 20 won in 26 s | e_gale_pea 45, e_gale_stones 26, auto 23, e_gale_hat 7
-pack:to_be_called_forr     P fell   5% of 20 won in 25 s | e_gale_pea 41, e_gale_stones 26, auto 23, e_gale_hat 10
-pack:to_be_called_forw     P fell  15% of 20 won in 25 s | e_gale_pea 50, e_gale_stones 26, auto 24
-pack:top_shelf    m     P fell   0% of 20 won in 24 s | e_gale_spark 100
-pack:top_shelf    r     P fell  15% of 20 won in 24 s | e_gale_spark 100
-pack:top_shelf    w     P fell  15% of 20 won in 18 s | e_gale_spark 72, auto 28
-pack:two_pints    m     P fell  10% of 20 won in 21 s | e_gale_pea 93, e_gale_spark 7
-pack:two_pints    r     P fell  15% of 20 won in 21 s | e_gale_pea 88, e_gale_spark 12
-pack:two_pints    w     P fell  10% of 20 won in 19 s | e_gale_pea 59, e_gale_spark 25, auto 15
-pack:washing_day  m     P fell   5% of 20 won in 23 s | e_gale_spark 58, e_gale_hat 25, auto 17
-pack:washing_day  r     P fell   5% of 20 won in 29 s | e_gale_spark 78, e_gale_hat 12, auto 10
-pack:washing_day  w     P fell   5% of 20 won in 17 s | e_gale_spark 73, auto 19, e_gale_hat 8
+pack:at_table     THr   P fell   2% of 60 won in 30 s | e_gale_stones 38, e_gale_pea 22, auto 21, e_gale_husband 17, e_gale_hat 2
+pack:at_table     THrmr P fell   3% of 60 won in 34 s | e_gale_stones 46, auto 27, e_gale_pea 15, e_gale_husband 9, e_gale_hat 2
+pack:at_table     m     P fell   5% of 60 won in 20 s | e_gale_pea 49, e_gale_husband 43, e_gale_hat 5, auto 3
+pack:at_table     r     P fell   8% of 60 won in 23 s | e_gale_pea 47, e_gale_husband 37, e_gale_hat 13, auto 3
+pack:at_table     w     P fell   0% of 60 won in 20 s | e_gale_husband 48, e_gale_pea 32, e_gale_hat 11, auto 9
+pack:doormat      THr   P fell   0% of 60 won in 15 s | e_gale_spark 53, e_gale_hat 25, auto 22
+pack:doormat      THrmr P fell   0% of 60 won in 13 s | e_gale_spark 53, e_gale_hat 31, auto 16
+pack:doormat      m     P fell   8% of 60 won in 22 s | e_gale_spark 46, e_gale_hat 35, auto 19
+pack:doormat      r     P fell   3% of 60 won in 28 s | e_gale_spark 49, e_gale_hat 31, auto 20
+pack:doormat      w     P fell   7% of 60 won in 17 s | e_gale_spark 65, auto 22, e_gale_hat 13
+pack:five_seconds THr   P fell   2% of 60 won in 39 s | e_gale_clap 30, e_gale_spark 23, e_gale_miles 23, auto 20, e_gale_hat 3
+pack:five_seconds THrmr P fell   2% of 60 won in 44 s | e_gale_clap 26, e_gale_miles 25, auto 21, e_gale_pea 13, e_gale_spark 13, e_gale_hat 2
+pack:five_seconds m     P fell  18% of 60 won in 24 s | e_gale_clap 41, auto 31, e_gale_hat 16, e_gale_miles 12
+pack:five_seconds r     P fell  12% of 60 won in 22 s | e_gale_clap 42, auto 27, e_gale_hat 17, e_gale_miles 14
+pack:five_seconds w     P fell   3% of 60 won in 25 s | e_gale_clap 52, auto 33, e_gale_hat 10, e_gale_miles 5
+pack:half_a_pint  THr   P fell   7% of 60 won in 38 s | e_gale_husband 38, e_gale_pea 29, e_gale_spark 20, auto 12, e_gale_hat 0
+pack:half_a_pint  THrmr P fell   5% of 60 won in 33 s | e_gale_spark 30, e_gale_husband 29, e_gale_pea 25, auto 14, e_gale_hat 2
+pack:half_a_pint  m     P fell   8% of 60 won in 22 s | e_gale_husband 59, e_gale_pea 34, e_gale_hat 6, auto 2
+pack:half_a_pint  r     P fell   7% of 60 won in 23 s | e_gale_husband 59, e_gale_pea 33, e_gale_hat 6, auto 2
+pack:half_a_pint  w     P fell   5% of 60 won in 20 s | e_gale_husband 49, e_gale_pea 36, auto 10, e_gale_hat 5
+pack:one_dozen    THr   P fell   2% of 60 won in 30 s | e_gale_stones 51, auto 31, e_gale_husband 15, e_gale_hat 2
+pack:one_dozen    THrmr P fell   2% of 60 won in 35 s | e_gale_stones 35, auto 27, e_gale_spark 20, e_gale_husband 18, e_gale_hat 1
+pack:one_dozen    m     P fell  18% of 60 won in 26 s | auto 42, e_gale_stones 42, e_gale_hat 16
+pack:one_dozen    r     P fell  18% of 60 won in 28 s | e_gale_stones 42, auto 40, e_gale_hat 18
+pack:one_dozen    w     P fell  17% of 60 won in 21 s | e_gale_stones 69, auto 31
+pack:open_window  THr   P fell   5% of 60 won in 32 s | e_gale_spark 54, e_gale_husband 27, auto 14, e_gale_hat 6
+pack:open_window  THrmr P fell   0% of 60 won in 36 s | e_gale_spark 62, auto 17, e_gale_husband 15, e_gale_hat 6
+pack:open_window  m     P fell  17% of 60 won in 25 s | e_gale_husband 71, e_gale_spark 29
+pack:open_window  r     P fell  15% of 60 won in 42 s | e_gale_husband 68, e_gale_spark 32
+pack:open_window  w     P fell  13% of 60 won in 22 s | e_gale_husband 52, e_gale_spark 38, auto 11
+pack:spare_lenses THr   P fell  13% of 60 won in 43 s | e_gale_stones 33, e_gale_spark 26, e_gale_husband 20, auto 20, e_gale_hat 1
+pack:spare_lenses THrmr P fell  23% of 60 won in 50 s | e_gale_spark 37, e_gale_stones 35, auto 22, e_gale_husband 5, e_gale_hat 0
+pack:spare_lenses m     P fell   5% of 60 won in 23 s | e_gale_spark 61, e_gale_stones 24, auto 15
+pack:spare_lenses r     P fell  15% of 60 won in 21 s | e_gale_spark 58, e_gale_stones 31, auto 12
+pack:spare_lenses w     P fell  10% of 60 won in 23 s | e_gale_spark 43, e_gale_stones 35, auto 22
+pack:to_be_called_forTHr   P fell   2% of 60 won in 41 s | e_gale_spark 32, e_gale_pea 18, auto 18, e_gale_husband 16, e_gale_stones 16, e_gale_hat 0
+pack:to_be_called_forTHrmr P fell   8% of 60 won in 45 s | e_gale_stones 34, e_gale_spark 24, auto 22, e_gale_pea 13, e_gale_husband 7
+pack:to_be_called_form     P fell  12% of 60 won in 25 s | e_gale_pea 48, auto 23, e_gale_stones 22, e_gale_hat 8
+pack:to_be_called_forr     P fell  13% of 60 won in 26 s | e_gale_pea 41, e_gale_stones 33, auto 22, e_gale_hat 5
+pack:to_be_called_forw     P fell   7% of 60 won in 24 s | e_gale_pea 52, auto 26, e_gale_stones 21, e_gale_hat 1
+pack:top_shelf    THr   P fell   0% of 60 won in 39 s | e_gale_spark 71, auto 16, e_gale_husband 12, e_gale_hat 1
+pack:top_shelf    THrmr P fell   0% of 60 won in 39 s | e_gale_spark 64, auto 16, e_gale_husband 15, e_gale_hat 5
+pack:top_shelf    m     P fell  10% of 60 won in 36 s | e_gale_spark 88, e_gale_hat 9, auto 2
+pack:top_shelf    r     P fell  10% of 60 won in 37 s | e_gale_spark 86, e_gale_hat 11, auto 3
+pack:top_shelf    w     P fell   8% of 60 won in 22 s | e_gale_spark 63, auto 21, e_gale_hat 16
+pack:two_pints    THr   P fell   0% of 60 won in 39 s | e_gale_pea 45, e_gale_spark 36, auto 19
+pack:two_pints    THrmr P fell   2% of 60 won in 39 s | e_gale_pea 35, e_gale_spark 33, e_gale_husband 16, auto 15, e_gale_hat 1
+pack:two_pints    m     P fell   8% of 60 won in 21 s | e_gale_pea 89, e_gale_spark 11
+pack:two_pints    r     P fell  12% of 60 won in 21 s | e_gale_pea 89, e_gale_spark 11
+pack:two_pints    w     P fell  12% of 60 won in 19 s | e_gale_pea 50, e_gale_spark 34, auto 16
+pack:washing_day  THr   P fell   0% of 60 won in 33 s | e_gale_spark 43, e_gale_husband 36, auto 15, e_gale_hat 6
+pack:washing_day  THrmr P fell   3% of 60 won in 39 s | e_gale_spark 63, e_gale_husband 23, auto 11, e_gale_hat 3
+pack:washing_day  m     P fell   8% of 60 won in 19 s | e_gale_spark 79, e_gale_hat 12, auto 9
+pack:washing_day  r     P fell  10% of 60 won in 27 s | e_gale_spark 76, e_gale_hat 13, auto 12
+pack:washing_day  w     P fell   5% of 60 won in 17 s | e_gale_spark 71, auto 18, e_gale_hat 12

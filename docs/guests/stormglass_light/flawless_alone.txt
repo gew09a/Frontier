@@ -1,15 +1,25 @@
-boss:gale_cut     m     F fell   0% of 30 won in 63 s | auto 64, h_between_them 26, e_cut_across 10
-boss:gale_cut     r     F fell  23% of 30 won in 79 s | auto 44, h_between_them 35, e_cut_across 12, e_run_along 9
-boss:gale_cut     w     F fell   7% of 30 won in 60 s | h_between_them 46, auto 32, e_run_along 15, e_cut_across 8
-boss:hollis       m     F fell   0% of 30 won in 65 s | auto 44, e_go_down 38, e_boat_hook 10, h_great_beam 8
-boss:hollis       r     F fell  10% of 30 won in 75 s | auto 33, h_great_beam 27, e_go_down 22, e_boat_hook 17, e_uncorked 2
-boss:hollis       w     F fell   0% of 30 won in 62 s | e_go_down 64, auto 27, h_great_beam 7, e_uncorked 3
-boss:little_nan   m     F fell   0% of 30 won in 50 s | auto 72, h_hats 28
-boss:little_nan   r     F fell   0% of 30 won in 47 s | auto 83, h_hats 7, e_nan_pounce 5, e_gale_hat 5
-boss:little_nan   w     F fell   0% of 30 won in 46 s | auto 78, h_hats 22
-boss:long_wednesdaym     F fell   0% of 30 won in 53 s | auto 64, h_fog_bank 24, e_drizzle 8, e_wet_sleeve 4
-boss:long_wednesdayr     F fell   3% of 30 won in 49 s | e_wet_sleeve 49, auto 35, h_fog_bank 13, e_drizzle 2
-boss:long_wednesdayw     F fell   0% of 30 won in 49 s | auto 100
-boss:rowan_night  m     F fell   7% of 30 won in 69 s | auto 44, e_south_west 39, h_gust 17
-boss:rowan_night  r     F fell   0% of 30 won in 58 s | auto 72, h_gust 14, e_over_the_bar 7, e_south_west 7
-boss:rowan_night  w     F fell   0% of 30 won in 65 s | auto 100
+boss:gale_cut     THr   F fell   0% of 60 won in 92 s | auto 48, e_cut_across 33, h_between_them 19
+boss:gale_cut     THrmr F fell   0% of 60 won in 100 s | auto 68, h_between_them 16, e_cut_across 8, e_run_along 7
+boss:gale_cut     m     F fell   2% of 60 won in 57 s | auto 62, e_cut_across 26, h_between_them 13
+boss:gale_cut     r     F fell   3% of 60 won in 72 s | auto 52, h_between_them 31, e_run_along 8, e_cut_across 8
+boss:gale_cut     w     F fell   0% of 60 won in 50 s | auto 87, e_cut_across 9, h_between_them 4
+boss:hollis       THr   F fell   3% of 60 won in 115 s | h_great_beam 43, auto 25, e_boat_hook 17, e_go_down 11, e_uncorked 4
+boss:hollis       THrmr F fell   0% of 60 won in 110 s | h_great_beam 47, auto 26, e_boat_hook 20, e_go_down 4, e_uncorked 2
+boss:hollis       m     F fell   0% of 60 won in 64 s | e_go_down 41, auto 37, h_great_beam 13, e_boat_hook 7, e_uncorked 1
+boss:hollis       r     F fell   3% of 60 won in 75 s | auto 39, h_great_beam 30, e_go_down 21, e_boat_hook 9, e_uncorked 1
+boss:hollis       w     F fell   0% of 60 won in 63 s | e_go_down 52, auto 29, h_great_beam 11, e_boat_hook 9
+boss:little_nan   THr   F fell   0% of 60 won in 85 s | auto 68, h_hats 23, e_nan_skirts 7, e_gale_hat 1
+boss:little_nan   THrmr F fell   0% of 60 won in 89 s | auto 64, h_hats 26, e_nan_skirts 6, e_gale_hat 4
+boss:little_nan   m     F fell   0% of 60 won in 49 s | auto 72, h_hats 26, e_nan_skirts 2
+boss:little_nan   r     F fell   0% of 60 won in 49 s | auto 72, h_hats 23, e_nan_skirts 2, e_nan_pounce 2
+boss:little_nan   w     F fell   0% of 60 won in 46 s | auto 72, h_hats 28
+boss:long_wednesdayTHr   F fell   0% of 60 won in 94 s | auto 52, h_fog_bank 30, e_drizzle 16, e_wet_sleeve 2
+boss:long_wednesdayTHrmr F fell   0% of 60 won in 87 s | auto 43, h_fog_bank 40, e_drizzle 13, e_wet_sleeve 4
+boss:long_wednesdaym     F fell   0% of 60 won in 53 s | auto 80, h_fog_bank 10, e_drizzle 5, e_wet_sleeve 5
+boss:long_wednesdayr     F fell   3% of 60 won in 49 s | e_wet_sleeve 56, auto 30, h_fog_bank 8, e_drizzle 6
+boss:long_wednesdayw     F fell   0% of 60 won in 49 s | auto 85, h_fog_bank 15
+boss:rowan_night  THr   F fell   0% of 60 won in 109 s | auto 79, h_gust 13, e_south_west 5, e_over_the_bar 2
+boss:rowan_night  THrmr F fell   0% of 60 won in 126 s | auto 52, h_gust 28, e_south_west 16, e_over_the_bar 3, e_rowan_bolt 1, e_gale_spark 0
+boss:rowan_night  m     F fell   0% of 60 won in 68 s | auto 84, h_gust 14, e_over_the_bar 3
+boss:rowan_night  r     F fell   0% of 60 won in 55 s | auto 93, h_gust 7
+boss:rowan_night  w     F fell   0% of 60 won in 64 s | auto 100

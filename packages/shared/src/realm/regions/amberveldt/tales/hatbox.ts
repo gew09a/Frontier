@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The box nobody has signed for (hollowdown/tales/hatbox.ts), past the people here who are all waiting for something. */
 export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   hatbox: {
-    level: 25, name: 'It Can\'t Come In', giver: 'lubin', ender: 'sefa', minLevel: 24,
+    level: 25, name: 'It Can\'t Come In', giver: 'lubin', ender: 'sefa', after: ['flint'], minLevel: 24,
     text: 'I\'ve thought about it all night. It rattles, so it can\'t come in. It says "by hand", so I can\'t send it. And it\'s "to the Keeper of the Gate", and I had to read that part to myself several times, because it isn\'t me.\n\nTake it round the outside. There\'s a wagon goes by with two hundred boxes on it, and they\'ve never lost one for long. Ask for Sefa. It\'s laughers all the way, by the Kettles. They think everything\'s funny.',
     calls: 'I\'d have looked after it!',
     wait: 'Past the Kettles. Look where you put your feet, and listen for wheels.',

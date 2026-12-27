@@ -21,23 +21,18 @@ Uncommon clothes, level 16, `PERSON`, first tries, 100 a cell. Raw output is in 
 | | warrior | mage | ranger | w+r | three | four | five | seconds: alone, three, five |
 |---|---|---|---|---|---|---|---|---|
 | The Weigher | 45 | 59 | 42 | 55 | 62 | 53 | 49 | 52/50/43, 98, 103 |
-| Rope and Sack | 33 | 65 | 54 | 50 | 44 | 49 | 52 | 59/65/57, 123, 119 |
-| Old Grist | 59 | 61 | 64 | 46 | 34 | 59 | 60 | 59/60/53, 121, 125 |
+| Rope and Sack | 53 | 65 | 58 | 48 | 45 | 57 | 45 | 59/65/57, 105, 123 |
+| Old Grist | 60 | 62 | 67 | 47 | 50 | 68 | 57 | 59/59/54, 131, 129 |
 | The Wheel | 44 | 56 | 63 | 47 | 50 | 53 | 48 | 48/52/47, 105, 95 |
 | Quern | 41 | 50 | 66 | 48 | 44 | 65 | 59 | 65/71/69, 132, 135 |
 
-Alone 53 on average, in groups 51. With 100 tries a cell may be 5 off either way by chance alone. The crews are those of `tests/bots/dungeon.ts`; from three on, `treeFor` makes the warrior guard and the first mage heal. `FLAWLESS` and the packs were measured before the last tuning, which changed bosses only: one of 750 alone, and 0 to 35 of 100, on average 10.
+Rope and Sack and Old Grist were measured again later, with 60 a cell (`first_tries_two_bosses.txt`): Coming Down costs 0.50 instead of 0.35, Loose Bags 0.28 instead of 0.32, no rigger comes with Sack any more, and Old Grist rests less against exactly three. With 100 tries a cell may be 5 off either way by chance alone. The crews are those of `tests/bots/dungeon.ts`; from three on, `treeFor` makes the warrior guard and the first mage heal. `FLAWLESS` and the packs were measured before the last tuning, which changed bosses only: one of 750 alone, and 0 to 35 of 100, on average 10.
 
-What changed for it: how long bosses rest, for each size; the Beam reaches and is seen further, and is not swung at whoever stands right under him; Quern's Coarse is shorter and hits harder; for exactly three, one drowned rigger comes with Sack.
+What changed for it: how long bosses rest, for each size; the Beam reaches and is seen further, and is not swung at whoever stands right under him; Quern's Coarse is shorter and hits harder.
 
 ### Groups that only do damage
 
-| | three | five |
-|---|---|---|
-| The Weigher | 95 | 95 |
-| the four others | 100 | 100 |
-
-**This is not the 70 to 85 that was asked for, and the mill cannot reach it by itself.** With all bosses resting 1.35 times as long, groups with a tank and a healer were down to 28 to 58, and those without were still at 100 against four of the five. A boss has 4.3 to 7.7 times the health for three to five (`SCALING.health`), so such a group stands there for minutes with nobody to heal it. That would have to change in `scaling.ts`, for all dungeons.
+Formerly 95 to 100 of 100. Since `scaling.ts` knows whether somebody holds and somebody mends, that is the engine's to answer (`docs/danger.md`), and nothing here is bent for it.
 
 ## Where one comes back
 
@@ -45,10 +40,9 @@ Three of the four checkpoints used to stand 4 to 6 m from the next pack, inside 
 
 ## What is not right yet
 
-- Outside of 50 to 60 by more than chance: Rope and Sack as a warrior (33), Old Grist for three (34), and the other way Quern as a ranger (66) and for four (65), Rope and Sack as a mage (65).
-- Groups that only do damage, see above.
+- Outside of 50 to 60 by more than chance: Quern as a ranger (66) and for four (65), Rope and Sack as a mage (65), Old Grist as a ranger (67) and for four (68).
 - Two packs are over the aim for a mage: `race_bend` (35) and `walk_end` (30).
-- Three whole runs with three `ordinary` bots all reached the end, but slowly: 67 to 72 minutes, with 89 to 114 deaths (`runs_three.txt`). That was before the last tuning. An earlier set had one stuck at the Weigher after 49 tries. I have not run five from door to end, only its bosses.
+- Whole runs with `ordinary` bots: all nine alone reached the end, in 15 to 60 minutes. Of three with three players two did (41 and 75 minutes, 62 and 110 deaths), and **one was stopped after 90 minutes** with 157 deaths, 18 tries at the Weigher and 18 at Quern. Neither of those two fights was changed here. I have not run five from door to end, only its bosses.
 - Nobody has played it by hand. I have seen every room in the preview, not in the running game, and have not heard the sounds.
 
 ## I need from the engine
