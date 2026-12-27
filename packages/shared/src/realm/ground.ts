@@ -1,8 +1,9 @@
 import { cos, hypot, sin } from '../exact.ts';
 import { CONTINENT_BOUNDS, CONTINENT_CLIMB, type BiomeId, type RegionId, type Site } from '../continent/api.ts';
-import { biomeAt, contHeight, contRoadDistance, contSites, contSlope, regionAt, waterAt } from '../continent/index.ts';
+import { biomeAt, contHeight, contRoadDistance, contSites, contSlope, landInstalled, regionAt, waterAt } from '../continent/index.ts';
 import { hashString } from '../rng.ts';
 import type { Want } from './draft.ts';
+import { PINS } from './pins.ts';
 
 /** Questions about the land that everybody who puts something on it has to ask. */
 export interface Spot { x: number; z: number }
@@ -98,6 +99,8 @@ export function sitesOf(region: RegionId): readonly Site[] {
   const list = contSites().filter((s) => s.region === region), survey = surveyOf(region);
   let good: Spot[] | null = null;
   if (survey) for (const [kind, n, r] of PROMISED) for (let i = list.filter((s) => sameKind(s, kind)).length; i < n; i++) {
+    const name = `${region}_${kind}_${i + 1}`, pin = landInstalled() ? PINS[region]?.sites?.[name] : undefined;
+    if (pin) { list.push({ id: name, kind, region, x: pin[0], z: pin[1], yaw: (hashString(name) % 628) / 100, r }); continue; }
     const wish: readonly Want[] = kind === 'bridge' || kind === 'harbour' ? ['shore'] : kind === 'landmark' ? ['high'] : kind === 'town' || kind === 'village' ? ['road', 'flat'] : ['flat'];
     let best: Spot | null = null, far = -Infinity;
     for (const g of good ??= goodGround(region, survey)) {
@@ -106,9 +109,11 @@ export function sitesOf(region: RegionId): readonly Site[] {
       if (d > far) { far = d; best = g; }
     }
     if (!best) break;
-    const at = seek(best, 70, wish, (x, z) => dry(x, z) && regionAt(x, z) === region && contSlope(x, z, 4) < 0.3, 80) ?? best, id = `${region}_${kind}_${i + 1}`;
-    list.push({ id, kind, region, x: Math.round(at.x), z: Math.round(at.z), yaw: (hashString(id) % 628) / 100, r });
+    const at = seek(best, 70, wish, (x, z) => dry(x, z) && regionAt(x, z) === region && contSlope(x, z, 4) < 0.3, 80) ?? best;
+    list.push({ id: name, kind, region, x: Math.round(at.x), z: Math.round(at.z), yaw: (hashString(name) % 628) / 100, r });
   }
+  // The land has got a bridge of its own since: the stand-in stays all the same, because places lie by it and are called after nothing else.
+  if (landInstalled()) for (const [id, [x, z]] of Object.entries(PINS[region]?.sites ?? {})) if (!list.some((s) => s.id === id)) { const kind = id.slice(region.length + 1).replace(/_\d+$/, '') as Site['kind']; list.push({ id, kind, region, x, z, yaw: (hashString(id) % 628) / 100, r: PROMISED.find((p) => p[0] === kind)?.[2] ?? 16 }); }
   books.set(region, list);
   return list;
 }

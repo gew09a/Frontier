@@ -55,8 +55,8 @@ export interface Site {
   /** Bridges: how high the deck lies. The ground itself is raised to it, one strip as wide as the road. */
   level?: number;
 }
-/** `y`, where given: how high the road runs there; the ground is cut and banked to meet it. */
-export interface RoadLine { /** Half the width of the trodden ground. */ half: number; paved: boolean; points: readonly { x: number; z: number; y?: number }[] }
+/** `y`, where given: how high the road runs there; the ground is cut and banked to meet it. `half`, where given: half its width there; wider where people meet, narrower between rocks. */
+export interface RoadLine { /** Half the width of the trodden ground. */ half: number; paved: boolean; points: readonly { x: number; z: number; y?: number; half?: number }[] }
 /** Where a line begins. Water: out of a rock face, from under ice, out of a lake, out of a bog, where another line parts in two. Lava: through a breach in a crater's rim, out of a crack in the ground, out of a hole. */
 export type LineHead = 'spring' | 'glacier' | 'lake' | 'bog' | 'fork' | 'breach' | 'fissure' | 'vent';
 /** Where it ends. Water: sea (with shoals), delta, lake, another river, or it seeps away. Lava: a black fan out into the sea, under its own crust, in a pool, in another stream of lava. */

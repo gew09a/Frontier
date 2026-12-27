@@ -5,6 +5,7 @@ import { hashString } from '../rng.ts';
 import { CROWD, fightsOf } from './archetypes.ts';
 import { sentAfter } from './author.ts';
 import { footing } from './back.ts';
+import { afootIn } from './foot.ts';
 import { RING_M, toEntry } from './entry.ts';
 import { dry, type Spot } from './ground.ts';
 import { reachIn } from './outline.ts';
@@ -35,7 +36,7 @@ const WATCHES = 50_000;
  * Done whenever a plan is unpacked, like `standBack`: whoever writes a country need not think of it, and an older bake gives the same world.
  */
 export function standAlone(plan: Pick<RegionPlan, 'region' | 'book' | 'spawns' | 'safe' | 'people' | 'wakes' | 'places' | 'structures' | 'entry'>): readonly RealmSpawn[] {
-  const groups = new Map<number, RealmSpawn[]>(), out = [...plan.spawns], index = new Map(out.map((s, i) => [s, i])), { quiet, free } = footing(plan);
+  const groups = new Map<number, RealmSpawn[]>(), out = [...plan.spawns], index = new Map(out.map((s, i) => [s, i])), { quiet, free } = footing(plan), reached = afootIn(plan.region);
   for (const s of plan.spawns) { const l = groups.get(s.camp); if (l) l.push(s); else groups.set(s.camp, [s]); }
   let camp = WATCHES;
   for (const list of groups.values()) {
@@ -50,7 +51,7 @@ export function standAlone(plan: Pick<RegionPlan, 'region' | 'book' | 'spawns' |
       const own = camp++, put = (to: (s: RealmSpawn) => Partial<RealmSpawn>): void => { for (const s of fight) { const i = index.get(s)!; out[i] = { ...s, ...to(s) }; mine.delete(i); } };
       // The second of a patrol sets out from the other end; a third one goes along and lets people pass.
       if (route) { const back = [...route].reverse(), at = back[0]!; put((s) => (k === 0 ? { camp: own, route: back, x: at.x + s.x - x0, z: at.z + s.z - z0 } : { mild: true })); return; }
-      const good = (x: number, z: number): boolean => dry(x, z) && regionAt(x, z) === plan.region && contSlope(x, z, 3) <= FLAT && (!area || reachIn(area.outline, x, z) <= deep) && quiet(x, z) && free(x, z) && toEntry(plan.entry, x, z) >= way && !out.some((o, i) => !mine.has(i) && hypot(o.x - x, o.z - z) < APART_M);
+      const good = (x: number, z: number): boolean => dry(x, z) && regionAt(x, z) === plan.region && contSlope(x, z, 3) <= FLAT && reached(x, z) && (!area || reachIn(area.outline, x, z) <= deep) && quiet(x, z) && free(x, z) && toEntry(plan.entry, x, z) >= way && !out.some((o, i) => !mine.has(i) && hypot(o.x - x, o.z - z) < APART_M);
       let spot: Spot | null = null;
       for (const r of name ? GUARD : WATCH) for (let i = 0; i < 14 && !spot; i++) { const a = turn + k * 2.1 + i * 2.4, x = x0 + sin(a) * r, z = z0 + cos(a) * r; if (good(x, z)) spot = { x, z }; }
       const cx = fight.reduce((a, s) => a + s.x, 0) / fight.length, cz = fight.reduce((a, s) => a + s.z, 0) / fight.length, at = spot;

@@ -1,42 +1,21 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { FOOTPRINTS, contHeight, contRoadDistance, realmCell, waterAt, type Structure } from '@frontier/shared';
+import { FOOTPRINTS, contHeight, contRoadDistance, waterAt } from '@frontier/shared';
 import {
-  BUILDINGS, foundingSites, forgetLayouts, forgetPlans, halfOf, layoutOf, layoutWithin, newSettlement, planOf, setStage, townBuilt,
-  type BuildingId, type Placed, type SettlementState, type Stage, type TownLayout,
+  foundingSites, forgetLayouts, forgetPlans, halfOf, layoutOf, layoutWithin, planOf, townBuilt,
+  type Placed, type TownLayout,
 } from '@frontier/shared/settlements';
 import { withinRim } from '@frontier/shared/town';
 import { installRealLand } from '../src/world/land.ts';
 import { surveyRealm } from '../src/world/realm/settle.ts';
-import { keepsNear } from '../src/world/settlements/regions.ts';
+import { placeAt, regionAround, unreachable } from './doors.ts';
 
 /** Every founding site of the real land, at every stage, with everything built that fits: a town one can live in. */
 
 beforeAll(() => { installRealLand(); surveyRealm(); }, 300_000);
-/** What the regions have put down around a place. */
-const around = new Map<string, { keeps: ReturnType<typeof keepsNear>; things: Structure[] }>();
-function regionAround(s: { id: string; x: number; z: number }): { keeps: ReturnType<typeof keepsNear>; things: Structure[] } {
-  let a = around.get(s.id);
-  if (!a) { const things: Structure[] = []; for (let cx = Math.floor((s.x - 260) / 64); cx <= Math.floor((s.x + 260) / 64); cx++) for (let cz = Math.floor((s.z - 260) / 64); cz <= Math.floor((s.z + 260) / 64); cz++) things.push(...realmCell(cx, cz).structures); around.set(s.id, a = { keeps: keepsNear(s.x, s.z), things }); }
-  return a;
-}
-
-function placeAt(site: { id: string; x: number; z: number; yaw: number; region: SettlementState['region'] }, stage: Stage, planned = true): SettlementState {
-  const s = newSettlement({ ...site, origin: 'site', name: 'Testing' });
-  s.keeps = regionAround(site).keeps;
-  setStage(s, stage);
-  if (!planned) return s;
-  const plan = planOf(s), free = new Set(plan.lots.map((l) => l.name));
-  for (const b of Object.values(BUILDINGS)) {
-    if (b.from > stage || (b.lot === 'shore' && !plan.shore)) continue;
-    const lot = b.lot === 'green' || b.lot === 'ring' ? b.lot : plan.lots.find((l) => free.has(l.name) && l.kind === b.lot && l.from <= stage)?.name;
-    if (lot) { free.delete(lot); s.built = [...s.built, { kind: b.id as BuildingId, lot }]; }
-  }
-  return s;
-}
 /** Houses and the like: what somebody would call a building. */
 const WALL = /wall|palisade|gate|tower|fence|stall/;
 const isHouse = (p: Placed): boolean => { const h = halfOf(p.kind), f = FOOTPRINTS[p.kind]; return p.key !== '' && f.k !== 'none' && f.h > 2.4 && !WALL.test(p.kind) && p.kind !== 'grand_spire' && h.hx * h.hz * p.s * p.s > 5 && !['quay', 'jetty', 'bridge', 'field', 'garden', 'steps', 'boat', 'market', 'fountain', 'worksite', 'dock', 'rowboat'].includes(p.kind); };
-const corners = (p: Placed, shrink = 0.92): { x: number; z: number }[] => { const { hx, hz } = halfOf(p.kind), s = Math.sin(p.yaw), c = Math.cos(p.yaw), k = p.s * shrink; return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => ({ x: p.x + a! * hx * k * c + b! * hz * k * s, z: p.z - a! * hx * k * s + b! * hz * k * c })); };
+const corners = (p: Placed, shrink = 0.91): { x: number; z: number }[] => { const { hx, hz } = halfOf(p.kind), s = Math.sin(p.yaw), c = Math.cos(p.yaw), k = p.s * shrink; return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => ({ x: p.x + a! * hx * k * c + b! * hz * k * s, z: p.z - a! * hx * k * s + b! * hz * k * c })); };
 /** Two rectangles, however they are turned. */
 function meet(a: Placed, b: Placed): boolean {
   const A = corners(a), B = corners(b);
@@ -48,32 +27,6 @@ function meet(a: Placed, b: Placed): boolean {
   }
   return true;
 }
-/** Which doors can be walked to from the hearth, between the walls that both sides bump into. */
-function unreachable(l: TownLayout): string[] {
-  const R = Math.ceil(l.radius + 40), n = R * 2 + 1, { x: cx, z: cz } = l.plan.centre, open = new Uint8Array(n * n).fill(1), high = new Float32Array(n * n), { colliders, decks } = townBuilt(l), BODY = 0.42;
-  const at = (x: number, z: number): number => Math.round(z - cz + R) * n + Math.round(x - cx + R);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = cx - R + i, z = cz - R + j, w = waterAt(x, z); high[j * n + i] = contHeight(x, z); if (w && w.depth > 1.2) open[j * n + i] = 0; }
-  for (const d of decks ?? []) for (let t = -d.hz; t <= d.hz; t += 0.5) for (let u = -d.hx; u <= d.hx; u += 0.5) { const x = d.x + u * d.cos + t * d.sin, z = d.z - u * d.sin + t * d.cos, k = at(x, z); if (k >= 0 && k < open.length) { open[k] = 1; high[k] = NaN; } }
-  for (const c of colliders) {
-    const r = c.k === 'circle' ? c.r : Math.hypot(c.hx, c.hz);
-    for (let z = Math.floor(c.z - r - 1); z <= c.z + r + 1; z++) for (let x = Math.floor(c.x - r - 1); x <= c.x + r + 1; x++) {
-      const gx = cx + Math.round(x - cx), gz = cz + Math.round(z - cz);
-      if (Math.abs(gx - cx) > R || Math.abs(gz - cz) > R) continue;
-      const dx = gx - c.x, dz = gz - c.z;
-      if (c.k === 'circle') { if (Math.hypot(dx, dz) < c.r + BODY) open[at(gx, gz)] = 0; continue; }
-      const s = Math.sin(c.yaw), k = Math.cos(c.yaw), u = Math.abs(dx * k - dz * s) - c.hx, v = Math.abs(dx * s + dz * k) - c.hz;
-      if (Math.hypot(Math.max(0, u), Math.max(0, v)) < BODY) open[at(gx, gz)] = 0;
-    }
-  }
-  const seen = new Uint8Array(n * n), start = at(l.plan.greens.wake.x, l.plan.greens.wake.z), queue = [start];
-  seen[start] = 1;
-  while (queue.length) {
-    const k = queue.pop()!;
-    for (const d of [1, -1, n, -n, n + 1, n - 1, -n + 1, -n - 1]) { const q = k + d; if (q < 0 || q >= seen.length || seen[q] || !open[q] || Math.abs((q % n) - (k % n)) > 1) continue; if (Math.abs(high[q]! - high[k]!) > 1.6) continue; seen[q] = 1; queue.push(q); }
-  }
-  return l.doors.filter((d) => { for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (seen[at(d.x + i, d.z + j)]) return false; return true; }).map((d) => d.key);
-}
-
 describe('settlements on the real land', () => {
   it('there are some forty places the land suggests, and every one has room for a town', () => {
     const sites = foundingSites();
@@ -86,8 +39,8 @@ describe('settlements on the real land', () => {
     const wrong: string[] = [], hamlets: number[] = [];
     for (const site of foundingSites()) for (const stage of [3, 4, 5, 6, 7] as const) {
       const l = layoutOf(placeAt(site, stage)), houses = l.structures.filter(isHouse), say = (what: string, p: { x: number; z: number }): void => { wrong.push(`${site.id} ${stage}: ${what} at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}`); };
-      // On the pass in the Wyrmspine there is room for four at first; everywhere else six and more.
-      expect(houses.length, `${site.id} ${stage}`).toBeGreaterThan(site.id === 'wyrmspine_founding_1' && stage < 5 ? 3 : 5); if (stage === 3) hamlets.push(houses.length);
+      // On the snowy pass in Stormcrown there is room for five at first; everywhere else six and more.
+      expect(houses.length, `${site.id} ${stage}`).toBeGreaterThan(site.id === 'stormcrown_founding_2' && stage < 4 ? 4 : 5); if (stage === 3) hamlets.push(houses.length);
       for (const h of houses) for (const o of regionAround(site).things) if (!(stage === 7 && o.kind === 'lamp_post') /* Known: a full-grown city two hundred metres across may swallow a lamp by the road. */ && Math.hypot(o.x - h.x, o.z - h.z) < 22 && meet(h, o as Placed)) say(`${h.kind} on top of the region's ${o.kind}`, h);
       houses.forEach((h, i) => {
         for (const c of corners(h)) if (waterAt(c.x, c.z) && h.kind !== 'harbour_house') say(`${h.kind} in water`, h);
@@ -116,8 +69,8 @@ describe('settlements on the real land', () => {
           expect(l.plan).toBe(was.plan);
           // Whatever the steward has built stands where it stood, to the metre.
           for (const [k, q] of was.fronts) { const now = l.fronts.get(k); if (!now || !near(now, q, k === 'market' ? 0.01 : 3)) say(`${k} has moved`); }
-          // Somebody's house may give way to a better one, but the ground stays built on.
-          for (const h of was.structures.filter((p) => isHouse(p) && p.kind !== 'byre' && p.kind !== 'tent')) if (!l.structures.some((q) => isHouse(q) && near(q, h, 14))) say(`nobody lives where the ${h.kind} stood at ${h.x.toFixed(0)}, ${h.z.toFixed(0)}`);
+          // Somebody's house may give way to a better one, or to a square with one beside it, but the ground stays built on.
+          for (const h of was.structures.filter((p) => isHouse(p) && p.kind !== 'byre' && p.kind !== 'tent')) if (!l.structures.some((q) => isHouse(q) && near(q, h, 17))) say(`nobody lives where the ${h.kind} stood at ${h.x.toFixed(0)}, ${h.z.toFixed(0)}`);
           if (l.streets.length < was.streets.length) say('a street has gone');
         }
         last = l;

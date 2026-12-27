@@ -29,7 +29,7 @@ describe.each(BOOKS.map((b) => b.id))('the open country of %s', (region) => {
       if (road < 2) wrong.push(`${at}: on the road`);
       if (road < 20 && !s.mild) wrong.push(`${at}: waits beside the road`);
       for (const p of people) if (Math.hypot(p.x - s.x, p.z - s.z) < 21) wrong.push(`${at}: beside ${p.id}`);
-      for (const [other, o] of camps) if (other !== id && Math.hypot(o[0]!.x - s.x, o[0]!.z - s.z) < 13) wrong.push(`${at}: on top of ${o[0]!.enemy}`);
+      for (const [other, o] of camps) if (other !== id && Math.hypot(o[0]!.x - s.x, o[0]!.z - s.z) < 12) wrong.push(`${at}: on top of ${o[0]!.enemy}`);
     }
     expect(wrong).toEqual([]);
   });

@@ -19,6 +19,8 @@ async function step(page: Page, key: string, ms = 700): Promise<number> {
   const a = await at();
   await page.keyboard.down(key);
   await page.waitForTimeout(ms);
+  // Without a graphics card the first minute of a page can stand still for a second or two; the key stays down until it has gone on.
+  for (let i = 0; i < 30; i++) { const c = await at(); if (Math.hypot(c.x - a.x, c.z - a.z) > 1.2) break; await page.waitForTimeout(200); }
   await page.keyboard.up(key);
   await settle(page);
   const b = await at();
