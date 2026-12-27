@@ -1,16 +1,16 @@
 import type { CraftState, TradeDef, TradeId } from './types.ts';
 
-const trade = (id: TradeId, name: string, one: string, place: string, doing: string, ms: number, blurb: string): TradeDef => ({ id, name, one, place, doing, ms, blurb });
+const trade = (id: TradeId, name: string, one: string, place: string, doing: string, ms: number, blurb: string, where?: string): TradeDef => ({ id, name, one, place, doing, ms, blurb, ...(where ? { where } : {}) });
 export const TRADES: Readonly<Record<TradeId, TradeDef>> = {
   smith: trade('smith', 'Smithing', 'smith', 'an anvil', 'At the anvil', 2400, 'Blades, axes, hammers, mail and shields. Mostly for whoever stands in front.'),
   leatherworker: trade('leatherworker', 'Leatherwork', 'leatherworker', 'a bench', 'At the bench', 2400, 'Hoods, jerkins, boots, cloaks and quivers. For whoever would rather not be seen.'),
-  weaver: trade('weaver', 'Weaving', 'weaver', 'a loom', 'At the loom', 2400, 'Robes, cowls and cloaks. For whoever does it from further off.'),
-  woodwright: trade('woodwright', 'Woodwork', 'woodwright', 'a shaving horse', 'With the drawknife', 2400, 'Staves, bows and wands.'),
+  weaver: trade('weaver', 'Weaving', 'weaver', 'a loom', 'At the loom', 2400, 'Robes, cowls, cloaks and tomes. For whoever does it from further off.', 'the storehouse of Wethercross, in Hollowdown'),
+  woodwright: trade('woodwright', 'Woodwork', 'woodwright', 'a workbench', 'With the drawknife', 2400, 'Staves, wands and bows, and whatever else has more wood in it than iron.', 'the storehouse of Wethercross, in Hollowdown'),
   apothecary: trade('apothecary', 'Apothecary', 'apothecary', 'a still', 'At the still', 2400, 'Draughts, food for the road, and oils.'),
 };
 export const TRADE_IDS = Object.keys(TRADES) as TradeId[];
-/** Those that can be taken up today. The others have no workshop yet. */
-export const OPEN_TRADES: readonly TradeId[] = ['smith', 'leatherworker'];
+/** Those that can be taken up today. The apothecary has no workshop yet, and no herbs grow. */
+export const OPEN_TRADES: readonly TradeId[] = ['smith', 'leatherworker', 'weaver', 'woodwright'];
 /** So many at a time. Whoever changes keeps what he has learned. */
 export const MOST_TRADES = 2;
 

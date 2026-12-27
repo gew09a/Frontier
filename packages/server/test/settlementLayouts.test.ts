@@ -15,7 +15,7 @@ beforeAll(() => { installRealLand(); surveyRealm(); }, 300_000);
 /** Houses and the like: what somebody would call a building. */
 const WALL = /wall|palisade|gate|tower|fence|stall/;
 const isHouse = (p: Placed): boolean => { const h = halfOf(p.kind), f = FOOTPRINTS[p.kind]; return p.key !== '' && f.k !== 'none' && f.h > 2.4 && !WALL.test(p.kind) && p.kind !== 'grand_spire' && h.hx * h.hz * p.s * p.s > 5 && !['quay', 'jetty', 'bridge', 'field', 'garden', 'steps', 'boat', 'market', 'fountain', 'worksite', 'dock', 'rowboat'].includes(p.kind); };
-const corners = (p: Placed, shrink = 0.91): { x: number; z: number }[] => { const { hx, hz } = halfOf(p.kind), s = Math.sin(p.yaw), c = Math.cos(p.yaw), k = p.s * shrink; return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => ({ x: p.x + a! * hx * k * c + b! * hz * k * s, z: p.z - a! * hx * k * s + b! * hz * k * c })); };
+const corners = (p: Placed, shrink = 0.91): { x: number; z: number }[] => { const { hx, hz } = halfOf(p.kind), s = Math.sin(p.yaw), c = Math.cos(p.yaw), k = p.s * shrink, /* A house grows in its front and not in its depth (halvesOf). */ d = FOOTPRINTS[p.kind].k === 'box' ? shrink : k; return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => ({ x: p.x + a! * hx * k * c + b! * hz * d * s, z: p.z - a! * hx * k * s + b! * hz * d * c })); };
 /** Two rectangles, however they are turned. */
 function meet(a: Placed, b: Placed): boolean {
   const A = corners(a), B = corners(b);

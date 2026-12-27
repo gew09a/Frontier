@@ -38,7 +38,7 @@ export function walkFrom(region: RegionId, from: Spot): (x: number, z: number, w
 
 /** The same, and over the chasms in a basket (finds of the kind `rope`): from the far end of every line whose near end one can walk to. */
 export function walkAndRide(region: RegionId, from: Spot): (x: number, z: number, within: number) => boolean {
-  const parts = [walkFrom(region, from)], any = (x: number, z: number, within: number): boolean => parts.some((p) => p(x, z, within)), ropes = (SPOTS[region] ?? []).filter((r) => r[0] === 'rope');
-  for (let more = true; more;) { more = false; for (const r of ropes) { const to = ropes.find((o) => o[1] === r[6]); if (to && any(r[2], r[3], 4) && !any(to[2], to[3], 4)) { parts.push(walkFrom(region, { x: to[2], z: to[3] })); more = true; } } }
+  const parts = [walkFrom(region, from)], any = (x: number, z: number, within: number): boolean => parts.some((p) => p(x, z, within)), ropes = (SPOTS[region] ?? []).filter((r) => r[0] === 'rope'), been = new Set<number>();
+  for (let more = true; more;) { more = false; for (const r of ropes) { const to = ropes.find((o) => o[1] === r[6]); if (to && !been.has(to[1]) && any(r[2], r[3], 4) && !any(to[2], to[3], 4)) { been.add(to[1]); parts.push(walkFrom(region, { x: to[2], z: to[3] })); more = true; } } }
   return any;
 }

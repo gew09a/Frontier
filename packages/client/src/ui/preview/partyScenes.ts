@@ -22,6 +22,13 @@ function scattered(f: Fake, zone: ZoneId, other: ZoneId, far: readonly [x: numbe
   f.bus.emit({ e: 'local:party' });
 }
 const withMates = (of: Scene, zone: ZoneId, other: ZoneId, far: readonly [number, number]): Scene => ({ ...of, run(f, at, open) { of.run(f, at, open); scattered(f, zone, other, far); } });
+/** The same, and two waypoints, mine and one far off, and two pings. */
+const withMarks = (of: Scene, zone: ZoneId): Scene => ({ ...of, run(f, at, open) {
+  of.run(f, at, open);
+  const m = f.state.party!.members, me = f.state.me, now = performance.now();
+  m[0]!.way = { zone, x: me.x + 24, z: me.z - 30 }; m[2]!.way = { zone, x: me.x - 150, z: me.z + 40 };
+  at(1100, () => { f.state.pings = [{ who: m[1]!.who, x: me.x - 28, z: me.z - 22, at: now + 700 }, { who: m[3]!.who, x: me.x + 200, z: me.z + 90, at: now + 900 }]; });
+} });
 const known = (name: string, classId: ClassId, level: number) => ({ who: name, name, classId, level });
 /** Friends who are on and friends who are not, two requests, and the crowd of an evening. */
 function company(f: Fake): void {
@@ -88,6 +95,9 @@ export const PARTY_SCENES: Record<string, Scene> = {
   /** My party on the maps: ?zoom= for the big land. The round map is seen on the last. */
   valemates: withMates(VALE_SCENES.vmap!, 'briarvale', 'drowned_abbey', [-210, -120]),
   landmates: withMates(LAND_SCENES.land!, 'continent', 'briarvale', [420, -260]),
+  valemarks: withMarks(withMates(VALE_SCENES.vmap!, 'briarvale', 'drowned_abbey', [-210, -120]), 'briarvale'),
+  landmarks: withMarks(withMates(LAND_SCENES.land!, 'continent', 'briarvale', [420, -260]), 'continent'),
+  roundmarks: withMarks(withMates(VALE_SCENES.vmany!, 'briarvale', 'continent', [60, -90]), 'briarvale'),
   roundmates: withMates(VALE_SCENES.vmany!, 'briarvale', 'continent', [60, -90]),
   heapmates: { ...VALE_SCENES.vmap!, run(f, at, open) { VALE_SCENES.vmap!.run(f, at, open); scattered(f, 'briarvale', 'briarvale', [2, 3]); } },
   /** What only the owner has: Esc, "Developer". */

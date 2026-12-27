@@ -5,9 +5,11 @@ import type { ClientEntity } from '../../contracts.ts';
 import { div, flagOf, h, keepFocusOut, placeOf, shownOf } from '../dom.ts';
 import { iconClass, shopIcon } from '../icons/index.ts';
 import { MAP_H, MAP_W, toMap } from '../map/geometry.ts';
+import { spotOfMate } from '../map/mates.ts';
 import { createLiveSheet, type LiveSheet } from '../map/land/sheet.ts';
 import { mapPaper } from '../map/paper.ts';
 import { HALL_K, hallSheet } from '../map/hallPaper.ts';
+import { createMarks, pointOut } from '../map/marks.ts';
 import { toVale, VALE_H, VALE_W } from '../map/valeGeometry.ts';
 import { valePaper } from '../map/valePaper.ts';
 import { markOf } from '../logic/quests.ts';
@@ -52,14 +54,14 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
   const shown = shownOf(el), out = flagOf(el, 'is-out');
   shown(false);
   const hole = div('mini__hole', el), land = div('mini__land', hole), slide = placeOf(land);
-  const goalRings = div('mini__layer', land), trail = drawnOn(div('mini__layer', land)), dotsAt = div('mini__layer', land), pinsAt = div('mini__layer', land), matesAt = div('mini__layer', land);
+  const goalRings = div('mini__layer', land), trail = drawnOn(div('mini__layer', land)), dotsAt = div('mini__layer', land), pinsAt = div('mini__layer', land), matesAt = div('mini__layer', land), marks = createMarks(state, div('mini__layer', land));
   const arrow = div(`mini__me ${iconClass('mk', 'arrow')}`, hole);
   div('mini__rim', el);
   div('mini__n', el, 'N');
   const rim = div(`mini__goal ${iconClass('mk', 'goal')}`, el), rimShown = shownOf(rim), rimAt = placeOf(rim);
   rimShown(false);
 
-  const mark = (into: HTMLElement, cls: string) => { const e = div(cls, into); e.hidden = true; let last = cls; return { shown: shownOf(e), at: placeOf(e), look(v: string) { if (v !== last) { last = v; e.className = v; } } }; };
+  const mark = (into: HTMLElement, cls: string) => { const e = div(cls, into); e.hidden = true; let last = cls, way = ''; return { shown: shownOf(e), at: placeOf(e), turn(rad: number) { const v = `${Math.round((rad * 180) / Math.PI)}deg`; if (v !== way) { way = v; e.style.setProperty('--turn', v); } }, look(v: string) { if (v !== last) { last = v; e.className = v; } } }; };
   const dots = Array.from({ length: DOTS }, () => mark(dotsAt, 'mini__dot')), pins = Array.from({ length: PINS }, () => mark(pinsAt, 'mini__pin ic')), mates = Array.from({ length: 4 }, () => mark(matesAt, 'mini__mate')), rings = Array.from({ length: 6 }, () => { const e = div('mini__ring', goalRings); e.hidden = true; return { e, shown: shownOf(e), at: placeOf(e), r: 0 }; });
   let usedDots = 0, usedPins = 0;
 
@@ -119,12 +121,13 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
       if (d >= DOTS - 6 || !craftStore.grown(n.id)) continue;
       const at = s.to(n.x, n.z), dot = dots[d++]!; dot.look(`mini__dot is-stuff is-${n.material.family}`); dot.at(at.x * K, at.y * K); dot.shown(true);
     }
-    // My party: the same mark as on the big map. Whoever is further away than this map reaches stands at its rim, a little smaller.
+    // My party: the same mark as on the big map. Whoever is further away than this map reaches is a dot at its rim that points to him, and whoever is behind a door of this land stands at the door.
     let n = 0;
     for (const m of state.party?.members ?? []) {
-      if (m.isMe || !m.here || m.id === null || n >= mates.length) continue;
-      const e = state.entities.get(m.id), far = (HALF / K / (s.per ?? 1)) * 0.86, dx = (e?.x ?? m.x) - me.x, dz = (e?.z ?? m.z) - me.z, l = Math.hypot(dx, dz) || 1, f = Math.min(1, far / l), at = s.to(me.x + dx * f, me.z + dz * f), k = mates[n++]!;
-      k.look(`mini__mate ${iconClass('cl', m.classId)}${m.dead ? ' is-dead' : ''}${f < 1 ? ' is-far' : ''}`); k.at(at.x * K, at.y * K); k.shown(true);
+      const spot = m.isMe || n >= mates.length ? null : spotOfMate(m, zone);
+      if (!spot) continue;
+      const e = spot.exact ? state.entities.get(m.id!) : undefined, far = (HALF / K / (s.per ?? 1)) * 0.86, dx = (e?.x ?? spot.x) - me.x, dz = (e?.z ?? spot.z) - me.z, l = Math.hypot(dx, dz) || 1, f = Math.min(1, far / l), at = s.to(me.x + dx * f, me.z + dz * f), k = mates[n++]!;
+      k.look(`mini__mate ${iconClass('cl', m.classId)}${m.dead ? ' is-dead' : ''}${spot.exact ? '' : ' is-there'}${f < 1 ? ' is-far' : ''}`); k.turn(f < 1 ? Math.atan2(dx, -dz) : 0); k.at(at.x * K, at.y * K); k.shown(true);
     }
     for (; n < mates.length; n++) mates[n]!.shown(false);
     for (let i = d; i < usedDots; i++) dots[i]!.shown(false);
@@ -152,6 +155,11 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
     if (w) for (let i = w.at; i < w.line.length - 1 && gone < TRAIL_M; i++) { gone += Math.hypot(w.line[i + 1]!.x - w.line[i]!.x, w.line[i + 1]!.z - w.line[i]!.z); d += d ? `Q${at(i)} ${mid(i)}` : `M${mid(i)}`; }
     for (const e of trail) e.setAttribute('d', d);
   };
+
+  /** What my party points at. Beyond the rim it lies at the rim, in its direction. */
+  const atRim = (x: number, z: number) => { const me = state.me!, s = sheet!, far = (HALF / K / (s.per ?? 1)) * 0.84, dx = x - me.x, dz = z - me.z, l = Math.hypot(dx, dz) || 1, f = Math.min(1, far / l), p = s.to(me.x + dx * f, me.z + dz * f); return { x: p.x * K, y: p.y * K, far: f < 1 }; };
+  /** Only pings here: a double click would open the map and close it again. */
+  pointOut(ui, hole, () => ({ w: SIZE, h: SIZE }), (x, z) => { const per = K * (sheet?.per ?? 1), me = state.me!; return { x: HALF + (x - me.x) * per, y: HALF + (z - me.z) * per }; });
 
   const pointAtGoal = () => {
     const task = tracking.followed, me = state.me!;
@@ -182,6 +190,7 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
         const deg = Math.round(((Math.PI - me.yaw) * 60) / Math.PI) * 3;
         if (deg !== turn) { turn = deg; arrow.style.rotate = `${deg}deg`; }
         pointAtGoal();
+        marks.update(zone, atRim, now);
       }
       if (now >= nextDots) { nextDots = now + DOTS_MS; populate(sheet); dotTheWay(sheet); }
     },

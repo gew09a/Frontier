@@ -47,12 +47,18 @@ export function onFoot(region: RegionId, from?: Spot): Foot {
   const town = from ?? siteNamed(region, 'town')!;
   open(town.x, town.z);
   /** Fifths of a metre from there, by square; -1 where one does not get. */
+  const NEXT = [[-1, 10, 0, 0], [1, 10, 0, 0], [-n, 10, 0, 0], [n, 10, 0, 0], [-n - 1, 14, -n, -1], [-n + 1, 14, -n, 1], [n - 1, 14, n, -1], [n + 1, 14, n, 1]] as const;
   const spread = (from: Spot): Int32Array => {
-    // By rings of a fifth of a metre: straight on ten of them, across a corner fourteen.
-    const far = new Int32Array(n * n).fill(-1), rings: number[][] = []; let start = -1, best = Infinity; const c = at(from.x, from.z);
+    // By rings of a fifth of a metre: straight on ten of them, across a corner fourteen, and across it only where both squares beside it are open. No more than fifteen rings are ever in use.
+    const far = new Int32Array(n * n).fill(-1), rings: number[][] = Array.from({ length: 15 }, () => []); let start = -1, best = Infinity, left = 1; const c = at(from.x, from.z);
     for (let k = -5; k <= 5; k++) for (let j = -5; j <= 5; j++) if (k * k + j * j < best && seen[c + k * n + j]) { best = k * k + j * j; start = c + k * n + j; }
-    if (start >= 0) rings[0] = [start]; const settled = new Uint8Array(n * n); if (start >= 0) far[start] = 0;
-    for (let d = 0; d < rings.length; d++) { for (const i of rings[d] ?? []) { if (settled[i]) continue; settled[i] = 1; for (const [q, l] of [[i - 1, 10], [i + 1, 10], [i - n, 10], [i + n, 10], [i - n - 1, 14], [i - n + 1, 14], [i + n - 1, 14], [i + n + 1, 14]] as const) { if (!seen[q] || settled[q] || (l === 14 && !(seen[q > i ? i + n : i - n] && seen[(q - i + n + 1) % n === 0 ? i - 1 : i + 1])) || (far[q]! >= 0 && far[q]! <= d + l)) continue; far[q] = d + l; (rings[d + l] ??= []).push(q); } } delete rings[d]; }
+    if (start < 0) return far;
+    far[start] = 0; rings[0]!.push(start);
+    for (let d = 0; left > 0; d++) {
+      const ring = rings[d % 15]!; left -= ring.length;
+      for (const i of ring) { if (far[i] !== d) continue; for (const [o, l, p, q] of NEXT) { const to = i + o, v = d + l; if (!seen[to] || (l === 14 && !(seen[i + p] && seen[i + q])) || (far[to]! >= 0 && far[to]! <= v)) continue; far[to] = v; rings[v % 15]!.push(to); left++; } }
+      ring.length = 0;
+    }
     return far;
   };
   const walk = (from: Spot): ((x: number, z: number) => number) => {

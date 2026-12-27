@@ -39,5 +39,11 @@ export const STYLES: Readonly<Record<string, Style>> = {
   mill: style({ floor: { c: ['#8a7a62', '#6f614c'], surf: 'timber', slab: 0.46 }, wall: { c: ['#7d6a50', '#63533e'], surf: 'timber', tide: 0 }, trim: '#54402f', bays: 4.6, ambient: [0.37, 0.35, 0.32], haze: '#2a2620', near: 14, far: 64, roof: '#4e3e2e' }),
   mill_wet: style({ floor: { c: ['#4d4a3c', '#3a392f'], surf: 'timber', slab: 0.5 }, wall: { c: ['#696350', '#524d40'], surf: 'timber', tide: 2.2 }, trim: '#3b3a31', bays: 5, ambient: [0.27, 0.33, 0.33], haze: '#17201f', near: 11, far: 56, roof: '#7a7260' }),
   race: style({ floor: { c: ['#545f56', '#404942'], surf: 'cobble', slab: 1.2 }, wall: { c: ['#626b60', '#4a534b'], surf: 'brick', tide: 6 }, trim: '#6b6f60', bays: 5.2, ambient: [0.24, 0.36, 0.34], haze: '#142823', near: 11, far: 60, roof: '#6b776c' }),
+  // The Stormglass Light: whitewash inside, salt outside, a warm kitchen half way up, and brass round the lamp.
+  gale: style({ floor: { c: ['#7d6a54', '#665643'], surf: 'timber', slab: 1.2 }, wall: { c: ['#a9a798', '#8b8a7e'], surf: 'plaster', tide: 0 }, trim: '#847a68', bays: 5, ambient: [0.42, 0.44, 0.46], haze: '#2e3539', near: 13, far: 60, roof: '#7b7364' }),
+  gale_wet: style({ floor: { c: ['#6b7274', '#545b5e'], surf: 'stone', slab: 1.5 }, wall: { c: ['#8f989a', '#737c7f'], surf: 'plaster', tide: 1.4 }, trim: '#7b8284', bays: 5, ambient: [0.40, 0.46, 0.50], haze: '#343e44', near: 9, far: 44, roof: '#6d7476' }),
+  gale_warm: style({ floor: { c: ['#8a6e50', '#715940'], surf: 'timber', slab: 1.2 }, wall: { c: ['#b3a487', '#96886e'], surf: 'plaster', tide: 0 }, trim: '#8a7455', bays: 5, ambient: [0.54, 0.46, 0.36], haze: '#3a3128', near: 14, far: 60, roof: '#80694e' }),
+  gale_lamp: style({ floor: { c: ['#86807a', '#6c6762'], surf: 'stone', slab: 1.4 }, wall: { c: ['#a39a86', '#857d6c'], surf: 'plaster', tide: 0 }, trim: '#9a8350', bays: 6, ambient: [0.50, 0.48, 0.42], haze: '#39372f', near: 16, far: 76, roof: '#7a725f' }),
+  gale_open: style({ floor: { c: ['#77817f', '#5f6967'], surf: 'stone', slab: 1.6 }, wall: { c: ['#8f938c', '#747972'], surf: 'brick', tide: 1 }, trim: '#7d827b', bays: 6, ambient: [0.50, 0.54, 0.60], haze: '#3a444e', near: 18, far: 90, roof: '#70756e' }),
 };
 export const styleOf = (id: string): Style => STYLES[id] ?? base;

@@ -145,7 +145,7 @@ export function createFriendsWindow(ui: Ui, chat: Chat): Part {
   };
 
   ui.on('local:friends', () => {
-    const f = state.friends!, news = newAsks(seen, f.asks, FRIENDS_KEY);
+    const f = state.friends!, news = newAsks(seen, f.asks, ui.key('friends'));
     seen.clear();
     for (const a of f.asks) seen.add(a.who);
     if (news) chat.line(news, 'system');

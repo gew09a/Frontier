@@ -14,6 +14,7 @@ import { createTownsLayer } from './settlements.ts';
 import { createFindsLayer } from './finds.ts';
 import { createDoings } from './doings.ts';
 import { createVisited } from './visited.ts';
+import { createPartyMarks } from '../marks.ts';
 import { createMates } from '../mates.ts';
 
 /** Metres along a side of the land, and of a pixel of its picture. */
@@ -89,6 +90,8 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     war.place(toX, toY, k, inside, (r) => visited.has(r));
     finds.place(toX, toY, k, inside);
   };
+
+  const pointed = createPartyMarks(ui, view, div('land__layer', view), () => ({ w: VIEW_W, h: VIEW_H }), (x, z) => ({ x: toX(x), y: toY(z) }));
 
   let from: { x: number; y: number } | null = null;
   const at = (e: MouseEvent): { x: number; y: number } => { const r = view.getBoundingClientRect(), s = r.width / VIEW_W || 1; return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s }; };
@@ -206,6 +209,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
       const id = hovered ?? regionAt(me.x, me.z), key = `${id}`;
       if (key !== shown) { shown = key; if (over) drawTown(over); else if (hold) drawHold(ui, hold, title, band, blurb, list); else { const was = list.scrollTop; drawSide(id); list.scrollTop = id === side_ ? was : 0; side_ = id; } for (const l of labels) l.el.classList.toggle('is-chosen', l.id === id); }
       mates.update('continent', (x, z) => { const px = toX(x), py = toY(z); return px > -20 && py > -20 && px < VIEW_W + 20 && py < VIEW_H + 20 ? { x: px, y: py } : null; });
+      pointed.update('continent', now);
       mine.style.transform = `translate(${toX(me.x).toFixed(1)}px,${toY(me.z).toFixed(1)}px)`;
       const deg = Math.round((bearing(Math.sin(me.yaw), Math.cos(me.yaw)) * 60) / Math.PI) * 3;
       if (deg !== turn) { turn = deg; arrow.style.rotate = `${deg}deg`; }

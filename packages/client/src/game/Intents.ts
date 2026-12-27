@@ -16,10 +16,13 @@ import { standAt, standAtWork, standBeside, type Spot } from './standing.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
 import { LOOKS, switchLook, switchWorld, worldNow } from './looks.ts';
 import { wishWeather } from '../render/env/showers.ts';
+import { pinged } from './party/partyState.ts';
 import { readSlash } from './slash.ts';
 import type { GameEntity, GameState } from './State.ts';
 import { toolFor, usedToolOn } from './tools.ts';
 
+/** Between two pings, and between two moves of my waypoint. Slower than the server allows, so that nothing I have seen myself do is lost on the way. */
+const PING_GAP_MS = 600;
 /** What the server calls the wait before a thing gives way. */
 const CHANNEL_OF: Readonly<Record<string, string>> = { supply_crate: 'use_crate', siege_engine: 'use_engine', war_standard: 'use_standard', ...Object.fromEntries(['lever', 'wheel', 'chest', 'shrine', 'bell'].map((k) => [`fixture_${k}`, 'use_fixture'])), ...Object.fromEntries(Object.keys(THINGS).map((t) => [t, `use_${t}`])) };
 
@@ -198,6 +201,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     return null;
   };
 
+  let pingedAt = -Infinity, waySetAt = -Infinity;
   const intents: GameIntents = {
     useSlot(slot, onSelf = false) {
       const entry = state.bar[slot] ?? null;
@@ -282,6 +286,21 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     },
     respawn() { send({ t: 'respawn' }); },
     party(cmd) { send({ t: 'party', cmd }); },
+    ping(x, z) {
+      const me = state.party?.members[0], now = performance.now();
+      if (!me || !state.zone || now - pingedAt < PING_GAP_MS) return;
+      pingedAt = now;
+      state.pings = pinged(state.pings, { who: me.who, x, z, at: now });
+      bus.emit({ e: 'local:partyPing' });
+      send({ t: 'partyMark', cmd: { k: 'ping', zone: state.zone, x, z } });
+    },
+    waypoint(at) {
+      const me = state.party?.members[0], now = performance.now();
+      if (!me || !state.zone || now - waySetAt < PING_GAP_MS) return;
+      waySetAt = now;
+      me.way = at ? { zone: state.zone, x: at.x, z: at.z } : undefined;
+      send({ t: 'partyMark', cmd: at ? { k: 'way', zone: state.zone, x: at.x, z: at.z } : { k: 'unway' } });
+    },
     friend(cmd) { if (cmd.k === 'look' && cmd.at !== 'world') state.around = null; send({ t: 'friend', cmd }); },
     barter(cmd) { send({ t: 'barter', cmd }); },
     whisper(to, text) { send({ t: 'whisper', to, text }); },
