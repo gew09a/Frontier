@@ -6,19 +6,19 @@ import { PEOPLE, PLACES } from './tables.ts';
 import { enderOf, holdOfGoal, type PlaceId, type TaleDef } from './tale.ts';
 
 /**
- * "It is up north." Is it? Every compass word in what somebody says when he hands out a quest and while he waits for it, held
+ * "It is up north." Is it? Every compass word in what somebody says when he hands out a quest, calls after one and says while he waits for it, held
  * against where the quest leads, seen from where he stands. A neighbour of the eight directions is right as well. So is a word
  * that is true of a place he names, or of the way there from it ("south of the mill"), and whoever is to hear of it in the end.
  */
-export interface Astray { in: 'text' | 'wait'; /** The word with a few others round it. */ said: string; /** Where it is instead: the nearest few. */ but: string }
+export interface Astray { in: 'text' | 'calls' | 'wait'; /** The word with a few others round it. */ said: string; /** Where it is instead: the nearest few. */ but: string }
 interface Spot { readonly x: number; readonly z: number }
 
 const NAMES = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'] as const;
 const WORD = /\b(north|south)(?:[- ]?(east|west))?(?:wards?)?\b|\b(east|west)(?:wards?)?\b/gi;
 /** The side of a thing, and no way to anywhere: "the north door", "a west wind". */
 const SIDE = /^[- ]?(?:side|gate|door|wall|wind|bank|window|face|end|corner|wing|aisle|tower|slope|room|stair|chimney|bridge|shore|coast|country|men|folk)s?\b/i;
-/** Where somebody or some weather comes from is not where I am to go. */
-const FROM = /\b(?:from(?: the)?|wind) $/i;
+/** Where somebody or some weather comes from is not where I am to go, and "the hollow in the south" is in the south of the wood it speaks of. */
+const FROM = /\b(?:from(?: the)?|wind|in the) $/i;
 /** Whatever is as close as this lies in no direction, and nobody can be sent wrong. */
 const HERE_M = 25;
 const toward = (a: Spot, b: Spot): number => (Math.atan2(b.x - a.x, a.z - b.z) / (Math.PI / 4) + 8) % 8;
@@ -52,8 +52,8 @@ export function astray(t: TaleDef): Astray[] {
   const from: Spot = PEOPLE[t.giver], there = leadsTo(t), out: Astray[] = [], end = { what: PEOPLE[enderOf(t, 'warrior')].name, at: PEOPLE[enderOf(t, 'warrior')] };
   // The maps of Briarvale and of the world outside have nothing to do with each other.
   if (there.length === 0 || t.region === null && [...t.goals.map((g) => (g.t === 'talk' ? g.who : undefined)), enderOf(t, 'warrior')].some((who) => who && regionOf(who) !== null)) return out;
-  for (const where of ['text', 'wait'] as const) for (const m of t[where].matchAll(WORD)) {
-    const s = t[where], i = m.index, word = m[0], before = s.slice(0, i), at = NAMES.indexOf(`${m[1] ? m[1] + (m[2] ? `-${m[2]}` : '') : m[3]!}`.toLowerCase() as (typeof NAMES)[number]);
+  for (const where of ['text', 'calls', 'wait'] as const) for (const m of (t[where] ?? '').matchAll(WORD)) {
+    const s = t[where]!, i = m.index, word = m[0], before = s.slice(0, i), at = NAMES.indexOf(`${m[1] ? m[1] + (m[2] ? `-${m[2]}` : '') : m[3]!}`.toLowerCase() as (typeof NAMES)[number]);
     // A name, "the North Gate", is what it is called and not where it lies.
     if (FROM.test(before) || /^[A-Z]/.test(word) && !/(^|[.!?:"']\s*|\n)$/.test(before) || /^[- ][A-Z]/.test(s.slice(i + word.length)) && /^[A-Z]/.test(word) || SIDE.test(s.slice(i + word.length))) continue;
     const a = Math.max(before.lastIndexOf('.'), before.lastIndexOf('!'), before.lastIndexOf('?'), before.lastIndexOf('\n')) + 1, z = s.slice(i).search(/[.!?\n]/), named = namedIn(t, s.slice(a, z < 0 ? undefined : i + z)), all = [...there, end], of = /^,? (?:of|from)\b/i.test(s.slice(i + word.length));

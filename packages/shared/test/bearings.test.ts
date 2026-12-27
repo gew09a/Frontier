@@ -14,7 +14,7 @@ describe('a compass word in what somebody says', () => {
   });
   it('is none in a name, on the side of a thing or in the weather', () => {
     const w = way(4), W = w[0]!.toUpperCase() + w.slice(1);
-    for (const s of [`Ask at the ${W} Gate.`, `The ${w} door sticks.`, `There is a ${w} wind tonight.`, `They came in from the ${w}.`]) expect(off(s), s).toEqual([]);
+    for (const s of [`Ask at the ${W} Gate.`, `The ${w} door sticks.`, `There is a ${w} wind tonight.`, `They came in from the ${w}.`, `He sits in the ${w} of it.`]) expect(off(s), s).toEqual([]);
     expect(off(`${W}, and mind the dogs.`)).toEqual(['text']);
   });
   // Hesk's "South about" is the way round the lake.

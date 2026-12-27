@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { FLYING, landInstalled, PEOPLE, regionAt, regionOf, TALES, type Land, type PersonId } from '@frontier/shared';
-import { isErrand, nextOffer, type TaleLog } from '../src/ui/logic/tales.ts';
+import { nextOffer, type TaleLog } from '../src/ui/logic/tales.ts';
 import { createTracking } from '../src/ui/tracking.ts';
 import { join, startServer, type TestServer } from './headless.ts';
 
@@ -32,11 +32,11 @@ describe('whom the arrow goes to, out in the world', () => {
   });
 
   it('has work of my level: nobody goes back four levels to carry a word, and where nothing is left it leads on', () => {
-    for (let l = 8; l <= 30; l++) { const d = nextOffer(free, l, 'mage', 'hollowdown', ilse.x, ilse.z); if (d && isErrand(d)) expect(d.level, `${d.name} at ${l}`).toBeGreaterThan(l - 4); }
+    for (let l = 8; l <= 50; l++) { const d = nextOffer(free, l, 'mage', 'hollowdown', ilse.x, ilse.z); if (d) expect(d.level, `${d.name} at ${l}`).toBeGreaterThan(l - 4); if (l >= 20) expect(d?.name ?? null, `at ${l}`).toBeNull(); }
     for (const l of [16, 20, 24, 32, 40, 48]) { const d = nextOffer(free, l, 'mage', 'anywhere', ilse.x, ilse.z); expect(d, `at ${l}`).not.toBeNull(); expect(Math.abs(d!.level - l), `${d!.name} at ${l}`).toBeLessThanOrEqual(3); }
     const state = { quests: { log: [] }, tales: free, zone: 'continent', me: { name: 'Una', level: 24, x: ilse.x + 3, z: ilse.z }, entities: new Map() } as Record<string, unknown>;
     const f = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]).followed;
-    expect(f?.kind === 'tale' && f.asks && regionOf(f.d.giver as PersonId)).not.toBe('hollowdown'); expect(f).not.toBeNull();
+    expect(f).toMatchObject({ kind: 'tale', asks: true }); expect(f?.kind === 'tale' && regionOf(f.d.giver as PersonId)).not.toBe('hollowdown');
   });
 });
 
