@@ -18,5 +18,11 @@ export const jadeSpot = lay('jadewater', [
   way('spear', town('breath'), place('knuckles'), 0.5),
   way('halfway', town('fever'), place('last_wet_stone'), 0.5),
   way('soupagain', place('terraces'), town('steps'), 0.5),
+  way('drysince', town('verdance'), town('fever'), 0.55),
+  way('siege', town('fever'), place('gutters'), 0.45),
+  way('whichseason', town('fever'), place('sluices'), 0.55),
+  way('freshrain', town('steps'), place('loud_house'), 0.5),
+  way('thinsoup', town('steps'), place('stair_mouth'), 0.45),
+  way('ninehundred', town('steps'), place('falls'), 0.4),
   way('ascent', town('steps'), place('temple_yard'), 0.5, 52),
 ], () => []);

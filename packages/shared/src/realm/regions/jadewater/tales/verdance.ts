@@ -53,7 +53,7 @@ export const VERDANCE: Readonly<Record<string, TaleDraft>> = {
     goals: [{ t: 'talk', label: 'Take the hat to Low Palms' }], pay: { goods: { swift: 2, eel_skewer: 3 } },
   },
   deed: {
-    level: 30, name: 'Whoever Is Minding It', giver: 'averill', ender: 'tilly', after: ['change_for_silver'],
+    level: 31, name: 'Whoever Is Minding It', giver: 'averill', ender: 'tilly', after: ['change_for_silver'],
     text: 'I\'ve had the change for years. I simply can\'t walk in there and say good morning.\n\nBut the shop ought to be hers. I buried the deed in the Stilt Roots, under a post that leans. They all lean. Try three.',
     calls: 'Start with whichever looks like a good idea at the time!',
     wait: 'It\'s in a biscuit tin. There may be a biscuit.',

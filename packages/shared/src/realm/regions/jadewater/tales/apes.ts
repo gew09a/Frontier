@@ -12,11 +12,11 @@ export const APES: Readonly<Record<string, TaleDraft>> = {
     goals: [use('instrument', 5, 'Instruments taken back', 'knuckles')], pay: { gear: ['feet', 'shoulders'] },
   },
   listen: {
-    page: 7, level: 28, name: 'The Other Half of It', giver: 'poll', after: ['put_back', 'songbook'],
-    text: 'A cloakroom! Then there were guests. And that drum up there is what one plays when the guests go home. Only the apes have it now, and I can\'t hear where.\n\nStand in three places, and point. Where the lines cross, there he sits.',
+    page: 7, level: 28, name: 'The Other Half of It', giver: 'poll', ender: 'blount', after: ['put_back', 'songbook'],
+    text: 'Guests! That drum is "good night". One plays it when they go home. The apes have kept it up by ear for two hundred years. So somebody hasn\'t gone.\n\nStand in three places, and point. Then ask Doctor Blount. Her guests won\'t get up.',
     calls: 'Point with the whole arm! It\'s not rude, they do it themselves!',
     wait: 'Point with the whole arm. It\'s not rude, they do it themselves.',
-    done: 'So he looks straight down into the old courts. They picked it up by ear, father and son. Two hundred years.\n\nIt\'s "good night", over and over. So somebody has never gone home. Who stays that long? Ask Doctor Blount. Hers won\'t get up either.',
+    done: 'Ignace sends you? About a guest who won\'t go home. Where does he think I\'d get a guest?\n\nI\'ve eleven people who won\'t wake up. Look. That one\'s tapping his foot. Two, and two, and a rest. I\'d never noticed.',
     goals: [{ t: 'explore', area: 'knuckles', r: 22, label: 'The split rock' }, { t: 'explore', area: 'knuckles', at: by('knuckles', 'e', 100), r: 22, label: 'The big fig' }, { t: 'explore', area: 'knuckles', at: by('knuckles', 'n', 105), r: 22, label: 'The ledge at the north end' }], pay: { gear: 'head' },
   },
   out_of_time: {

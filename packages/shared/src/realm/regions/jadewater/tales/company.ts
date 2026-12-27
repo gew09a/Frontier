@@ -12,11 +12,11 @@ export const COMPANY: Readonly<Record<string, TaleDraft>> = {
     goals: [collect(['season_man', 'season_shot'], 6, 'Notes of hand', 'sluices', 0.55)], pay: { gear: ['waist', 'legs'] },
   },
   resigned: {
-    page: 9, level: 29, name: 'Sundries', giver: 'percy', after: ['moth_dust'],
-    text: 'Somebody who\'d pay to keep her? Oh dear. I\'ve got it in figures. More rain, more jade in the river. It\'s a lovely curve, and there are two villages under it.\n\nI resigned that afternoon. Would you knock out five of the sluice boards?',
+    page: 9, level: 29, name: 'Sundries', giver: 'percy', ender: 'vigil', after: ['moth_dust'],
+    text: '"Sundries, for rain." We pay Lantern Steps to keep her awake. More rain, more jade in the river. A lovely curve, and there are two villages under it.\n\nI\'ve resigned. Would you knock out five boards at the sluices, and tell them up there?',
     calls: 'The men will object! Hit the boards on the left!',
     wait: 'Hit them on the left. They were put in by a right-handed man, I was there, I held the nails.',
-    done: 'It\'s dropped an inch. I had to sit on my hands so as not to write it down.\n\nThere\'s an entry I was never to ask about. "Sundries, for rain." So she\'s the rain, your guest. And we pay Lantern Steps to keep her awake.',
+    done: 'They pay us so that she stays awake? We thought that it was for the lamps.\n\nYou say guest. So do we. You have been walking in her since Verdance. Listen. On the roof. That is she.',
     goals: [use('sluice_board', 5, 'Sluice boards knocked out', 'sluices'), kill(['season_man', 'season_shot'], 6, 'Season men driven off', 'sluices')], pay: { gear: ['chest', 'shoulders'] },
   },
   follow_money: {

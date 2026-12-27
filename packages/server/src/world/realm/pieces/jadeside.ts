@@ -5,8 +5,10 @@ import { passing } from './passing.ts';
 
 /**
  * Whom one meets in Jadewater. Everybody there is minding something for somebody who said that he would be right back, and has had it for so long that he
- * no longer knows what to call it. All of them go about and look for people (`roams`, vale/pieces.ts).
+ * no longer knows what to call it. All of them go about and look for people (`roams`, vale/pieces.ts). Each has a level from which on he is about, so that
+ * not everybody has been met in the first hour.
  */
+const from = (least: number) => (p: PlayerEntity): boolean => p.level >= least && p.level <= 36;
 const about = passing((p: PlayerEntity): boolean => p.level >= 25 && p.level <= 36, 32);
 
 const MINUTE: Piece = about({
@@ -28,7 +30,7 @@ const FRONT: Piece = about({
 }, () => jadeSpot('front'));
 
 const HALCYON: Piece = about({
-  roams: true, id: 'halcyon', title: 'Off the Halcyon', body: 'folk_farmwife', name: 'A Woman With a Packed Trunk', with: { body: 'supply_crate', ahead: 0.6, up: 0.4, down: true }, comes: 'A woman is dragging a trunk towards you, and looking past you as if there were a sail',
+  roams: true, meant: from(26), id: 'halcyon', title: 'Off the Halcyon', body: 'folk_farmwife', name: 'A Woman With a Packed Trunk', with: { body: 'supply_crate', ahead: 0.6, up: 0.4, down: true }, comes: 'A woman is dragging a trunk towards you, and looking past you as if there were a sail',
   opens: [['You\'re not off the Halcyon, are you?', 2800], ['They said that she\'d be along. My mother\'s mother had the trunk packed, and I\'ve kept it packed.', 4400], ['It\'s winter things. What IS a winter? Is it big?', 3400]],
   goes: 'If you see her, SHOUT! Not at me! At HER!', left: 'She has sat down on the trunk, with her back to the trees.',
   stands: 'She has put down the trunk, and opened it a little',
@@ -46,7 +48,7 @@ const SEASON: Piece = about({
 }, () => jadeSpot('aseason'));
 
 const AIR: Piece = about({
-  roams: true, id: 'air', title: 'Words Cost Air', body: 'folk_trapper', name: 'A Diver, Walking', comes: 'A man is coming towards you, very upright, with his cheeks full',
+  roams: true, meant: from(27), id: 'air', title: 'Words Cost Air', body: 'folk_trapper', name: 'A Diver, Walking', comes: 'A man is coming towards you, very upright, with his cheeks full',
   opens: [['Hm.', 2000], ['Words cost air.', 2200], ['So.', 1800]],
   goes: 'Hm!', left: 'He has let it out again. He looks sorry about it.',
   stands: 'He is looking at your boots',
@@ -64,7 +66,7 @@ const CHEESE: Piece = about({
 }, () => jadeSpot('cheese'));
 
 const SPEAR: Piece = about({
-  roams: true, id: 'spear', title: 'It Is With You', body: 'lizard_hunter', name: 'A Hunter With Two Spears', comes: 'A hunter is coming out of the wet towards you with a spear in each hand, and is holding one of them out',
+  roams: true, meant: from(27), id: 'spear', title: 'It Is With You', body: 'lizard_hunter', name: 'A Hunter With Two Spears', comes: 'A hunter is coming out of the wet towards you with a spear in each hand, and is holding one of them out',
   opens: [['This is with you.', 2600], ['I found it in a tree. It has been with nobody for some time, and that is not good for a spear.', 4400]],
   goes: 'Then I shall ask the next one! It is a patient spear!', left: 'He is showing it to a bush.',
   stands: 'He is waiting, and so is the spear',
@@ -74,7 +76,7 @@ const SPEAR: Piece = about({
 
 /** They have left the fever house in their sleep. All of them dream the one dream, and it is a king's (regions/jadewater/NOTES.md). */
 const HALF: Piece = about({
-  roams: true, id: 'halfway', title: 'These Are Not My Shoes', body: 'folk_corporal', name: 'A Man With His Eyes Shut', comes: 'A man in a nightshirt is running towards you, and has his eyes shut', meant: (p) => p.level >= 27 && p.level <= 36,
+  roams: true, id: 'halfway', title: 'These Are Not My Shoes', body: 'folk_corporal', name: 'A Man With His Eyes Shut', comes: 'A man in a nightshirt is running towards you, and has his eyes shut', meant: from(28),
   opens: [['Is it raining at home?', 3000], ['I\'ve only come back for the other half. They won\'t let me have her without it.', 4200], ['These aren\'t my shoes.', 2600]],
   goes: 'I\'ll only be a moment!', left: 'He is running on, with his eyes shut, and goes round every tree.',
   stands: 'He has taken hold of your sleeve, very gently',
@@ -83,7 +85,7 @@ const HALF: Piece = about({
 }, () => jadeSpot('halfway'));
 
 const SOUP: Piece = about({
-  roams: true, id: 'soupagain', title: 'Soup Again', body: 'lizard_shaman', name: 'Somebody Called Soup Again', comes: 'An old lizard is coming down the way to you, one step at a time, and has begun to bow already', meant: (p) => p.level >= 28 && p.level <= 36,
+  roams: true, id: 'soupagain', title: 'Soup Again', body: 'lizard_shaman', name: 'Somebody Called Soup Again', comes: 'An old lizard is coming down the way to you, one step at a time, and has begun to bow already', meant: from(29),
   opens: [['Good evening. I am Soup Again.', 3000], ['One is called after one\'s day. It was a long feast, and I came on the eleventh of it.', 4200], ['My sister is Dancing.', 2600]],
   goes: 'If you have a day left over, think of me!', left: 'He is telling a tree that it looks to him like a Tuesday.',
   stands: 'He is walking round you, to see which day it was',
@@ -91,4 +93,58 @@ const SOUP: Piece = about({
   end: { good: 'You have a present for a day that you have yet to find.', bad: 'He is not in a hurry. It is soup again.' }, share: 0.3, coins: 16, goods: { might: 1 },
 }, () => jadeSpot('soupagain'));
 
-export const JADESIDE: readonly Piece[] = [MINUTE, FRONT, HALCYON, SEASON, AIR, CHEESE, SPEAR, HALF, SOUP];
+const DRY: Piece = about({
+  roams: true, meant: from(27), id: 'drysince', title: 'Dry Since Breakfast', body: 'folk_huntress', name: 'A Woman Who Is Dry', comes: 'A woman is coming towards you in a sort of dance, two steps left, one back, and is quite dry',
+  opens: [['Don\'t touch me! I\'ve been dry since breakfast.', 3000], ['There\'s a knack to it. You go left when it goes right.', 3000], ['One only has to know what each of them is going to do.', 3000]],
+  goes: 'Mind how you SHAKE yourself!', left: 'She has gone on, between one drop and the next.',
+  stands: 'She is standing quite still, to show you',
+  stays: [['Thirty-one years I\'ve been working on it. My mother had it as far as the elbows.', 4000], ['You can have my towel. I\'ve no use for it.', 3000], ['Oh. No. It\'s nothing. It\'s one. It\'s gone down my neck. You keep the towel.', 4200]],
+  end: { good: 'It is a very good towel. It has never been wet.', bad: 'She has stepped to the left. It went left as well.' }, share: 0.3, coins: 18, goods: { potion: 1 },
+}, () => jadeSpot('drysince'));
+
+const SIEGE: Piece = about({
+  roams: true, meant: from(28), id: 'siege', title: 'We Have It Surrounded', body: 'host_levy', name: 'A Sentry, Rusting', comes: 'Something is squeaking towards you, one step at a time, with a spear that has a leaf on it',
+  opens: [['Halt. I\'d raise it, but the arm stays up then.', 3000], ['We\'ve got it surrounded. The rain. It was in the orders.', 3200], ['It won\'t come out.', 2400]],
+  goes: 'If you see it, tell it that it\'s SURROUNDED!', left: 'He has tried to turn round, and is waiting until it lets him.',
+  stands: 'He is listening to his own knee',
+  stays: [['Three years. We\'ve cut off its water. That was the captain\'s idea.', 3800], ['Would you bend that one for me? The left. Further. There.', 3400], ['I haven\'t sat down since the spring. Take the pay, I can\'t get at the pocket.', 4000]],
+  end: { good: 'He is sitting on a stone. He will need somebody to come by again tomorrow.', bad: 'Behind you something squeaks, and then it does not.' }, share: 0.3, coins: 83,
+}, () => jadeSpot('siege'));
+
+const SEASONS: Piece = about({
+  roams: true, meant: from(28), id: 'whichseason', title: 'It Hasn\'t Been Rung', body: 'folk_miner', name: 'A Season Man, Off Duty', comes: 'A man with a beard down to his belt is coming towards you, and is looking at your hand',
+  opens: [['You\'ve the stamp as well. One season.', 2800], ['Which one did they give you? I\'ve never been told.', 3000], ['They ring it out, when it\'s over. It hasn\'t been rung.', 3200]],
+  goes: 'If you hear a bell, tell them where I AM!', left: 'He is listening. It was a frog.',
+  stands: 'He is holding his hand beside yours, to see which is older',
+  stays: [['I came without a beard. That\'s how I know that it\'s been a while.', 3400], ['My wife writes, when\'s it over. I write, any day.', 3200], ['Eleven years I\'ve written that. You have the stamp money, I\'ve stopped buying them singly.', 4400]],
+  end: { good: 'He has gone back on duty. It might be rung while he is out.', bad: 'He is showing his hand to a heron.' }, share: 0.3, coins: 76,
+}, () => jadeSpot('whichseason'));
+
+const FRESH: Piece = about({
+  roams: true, meant: from(29), id: 'freshrain', title: 'Fresh Rain', body: 'folk_peddler', name: 'A Man With a Cart of Bottles', with: { body: 'hand_cart', ahead: 1.1 }, comes: 'A man is pushing a cart of bottles towards you through the rain, and is calling out what is in them',
+  opens: [['Rain! Fresh rain! Caught this morning!', 2800], ['No, nobody has. Not yet. I\'ve four hundred.', 3000], ['You think that it can\'t stop. Everybody thinks so.', 3000]],
+  goes: 'You\'ll come ASKING for it!', left: 'He is standing in it, and calling out what it costs.',
+  stands: 'He is holding a bottle against the light, and there is not much light',
+  stays: [['The day it does, there\'ll be one man who has any.', 3200], ['I don\'t say that I want it to. I only want to have some in the house.', 3800], ['Here, one for nothing. Keep it shut. And don\'t tell me what day it was, if you open it.', 4400]],
+  end: { good: 'It says "Tuesday, before noon" on the label. It is a small rain, and it is quite clear.', bad: 'Four hundred bottles are clinking away down the hill.' }, share: 0.3, coins: 5, goods: { potion: 3 },
+}, () => jadeSpot('freshrain'));
+
+const THIN: Piece = about({
+  roams: true, meant: from(30), id: 'thinsoup', title: 'She Likes It Thin', body: 'lizard_shaman', name: 'Somebody With a Bowl', comes: 'A lizard is coming towards you with a bowl in both hands, and does not take her eyes off it',
+  opens: [['Please do not say anything. It is full.', 3000], ['It was half full when I set out. It is for my aunt.', 3200], ['One should set out with less.', 2600]],
+  goes: 'I cannot turn round! Go well! I cannot WAVE!', left: 'She is walking on. It has begun to run over, evenly, on all sides.',
+  stands: 'She has stopped, and it goes on filling',
+  stays: [['Would you drink a little off the top? Then I can get up the hill.', 3400], ['That is still soup? One can taste it? You are polite.', 3200], ['She says every time that it is very good, and that it is thinner than her sister\'s. Take the bread. It is with nobody, wet.', 4600]],
+  end: { good: 'You have had some rain with a carrot in it, and a piece of bread. She has got as far as the bend.', bad: 'Something is dripping up the hill, a little at a time.' }, share: 0.3, coins: 11, goods: { bread: 2, stew: 1 },
+}, () => jadeSpot('thinsoup'));
+
+const HUNDRED: Piece = about({
+  roams: true, meant: from(30), id: 'ninehundred', title: 'Eight Hundred and Ninety-Nine', body: 'lizard_hunter', name: 'Somebody Counting', comes: 'Somebody is coming down towards you with one finger out, and his lips are moving',
+  opens: [['Eight hundred and ninety-eight. Eight hundred and ninety-nine.', 3200], ['There are nine hundred. Everybody knows that there are nine hundred.', 3400], ['I have counted them four times today. Somebody has taken one.', 3200]],
+  goes: 'If it is with you, nobody will be ANGRY!', left: 'He has gone back to the first one.',
+  stands: 'He is looking under your boots',
+  stays: [['It is not with you? You may say so.', 2800], ['Perhaps it is the one that I stand on when I begin. No. That would be foolish.', 4000], ['Please say nothing. I shall count them once more, and I shall find it, and everybody will be glad.', 4600]],
+  end: { good: 'He has given you what he had put by for whoever finds it.', bad: 'One. Two. Three.' }, share: 0.3, coins: 69,
+}, () => jadeSpot('ninehundred'));
+
+export const JADESIDE: readonly Piece[] = [MINUTE, FRONT, HALCYON, SEASON, AIR, CHEESE, SPEAR, HALF, SOUP, DRY, SIEGE, SEASONS, FRESH, THIN, HUNDRED];

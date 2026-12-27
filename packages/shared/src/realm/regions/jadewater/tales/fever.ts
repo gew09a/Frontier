@@ -12,11 +12,11 @@ export const FEVER: Readonly<Record<string, TaleDraft>> = {
     goals: [use('bitterbark', 7, 'Strips of bitterbark', 'drowsing_wood')], pay: { gear: ['hands', 'back'] },
   },
   moth_dust: {
-    page: 8, level: 29, name: 'The Same Dream', giver: 'blount', after: ['listen', 'bitterbark'],
-    text: 'Guests who won\'t get up? I\'ve eleven. And they\'ve all got the one dream. It comes off the moths.\n\nKnock one down, and brush the wings before the dust blows away. Six. And hold your breath, I\'ve one bed left.',
+    page: 8, level: 29, name: 'The Same Dream', giver: 'blount', ender: 'percy', after: ['listen', 'bitterbark'],
+    text: 'Eleven sleepers, and one dream. They\'ve come to fetch somebody, they\'re asked for a ticket, and it\'s at home. It comes off the moths.\n\nBrush six. Show Percy the jars, up the road. He did the Company\'s sums. Who\'d pay to keep a guest?',
     calls: 'Don\'t breathe in! I\'ll say that to the next one too!',
     wait: 'Don\'t breathe in. I know I\'ve said that. I\'ll say it to the next one too.',
-    done: 'I put a grain on my tongue. I\'d come over the hills to fetch somebody, and they asked for my ticket, and I\'d left it at home.\n\nSo your guest was to be fetched. Who\'d pay to keep her? Ask Percy, up the road.',
+    done: 'You\'ve brought me dust? In jars? How many? No. Don\'t tell me, I\'d only enter it.\n\nDoctor Blount asks who\'d pay to keep a guest. Oh dear. I\'ve an awful feeling that I have seen the invoice.',
     goals: [useOn('Glass Jar', 'Brushing off the dust', 'dead', ['fever_moth'], 6, 'Wings brushed', 'drowsing_wood')], pay: { gear: ['head', 'wrists'] },
   },
   commas: {

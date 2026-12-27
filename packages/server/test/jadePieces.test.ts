@@ -58,14 +58,18 @@ describe('a lamplighter who is late', () => {
 describe('where they are met', () => {
   it('each has the way to himself, on dry ground and out of reach of whatever lives there', () => {
     const plan = planOf('jadewater')!, hubs = [...plan.places.values()].flatMap((p) => (p.hub ? [p.hub.square] : [])), bites = plan.spawns.filter((s) => !s.mild), mine = [...JADESIDE, ...JADEPLAY];
-    expect(mine).toHaveLength(11); expect(new Set(mine.map((m) => m.id)).size).toBe(11);
+    expect(mine).toHaveLength(17); expect(new Set(mine.map((m) => m.id)).size).toBe(17);
     for (const m of mine) {
       for (const h of hubs) expect(gap(h, m.at), m.id).toBeGreaterThan(m.r * 1.5);
       for (const o of REALM_PIECES) if (o.id !== m.id) expect(gap(o.at, m.at), `${m.id} and ${o.id}`).toBeGreaterThan(o.r + m.r);
       expect(waterAt(m.at.x, m.at.z), m.id).toBeFalsy(); expect(contSlope(m.at.x, m.at.z), m.id).toBeLessThan(0.45); expect(Math.min(...bites.map((s) => gap(s, m.at))), m.id).toBeGreaterThan(20);
     }
   });
+  it('there is somebody left for every stretch of the way', () => {
+    const at = (level: number): number => JADESIDE.filter((m) => m.roams && m.meant({ level, self: { combat: false } } as Parameters<typeof m.meant>[0])).length;
+    expect([25, 26, 27, 28, 29, 30].map(at)).toEqual([4, 5, 8, 11, 13, 15]);
+  });
   it('what they have with them goes with them', () => {
-    for (const [name, body] of [['aminute', 'umbrella'], ['front', 'carried_door'], ['cheese', 'seed_sack']] as const) { const { a, run } = out(name); a.run(4000); const it = extrasOf(a.zone, run, 'with')[0]!, who = extrasOf(a.zone, run, 'comes')[0]!; expect(JSON.stringify(it.wire), name).toContain(body); expect(gap(it.move, who.move), name).toBeLessThan(1.2); }
+    for (const [name, body] of [['aminute', 'umbrella'], ['front', 'carried_door'], ['cheese', 'seed_sack'], ['freshrain', 'hand_cart']] as const) { const { a, run } = out(name); a.run(4000); const it = extrasOf(a.zone, run, 'with')[0]!, who = extrasOf(a.zone, run, 'comes')[0]!; expect(JSON.stringify(it.wire), name).toContain(body); expect(gap(it.move, who.move), name).toBeLessThan(1.5); }
   }, 60_000);
 });

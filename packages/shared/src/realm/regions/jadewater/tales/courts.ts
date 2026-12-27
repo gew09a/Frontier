@@ -20,11 +20,11 @@ export const COURTS: Readonly<Record<string, TaleDraft>> = {
     goals: [collect(['court_ward', 'court_warden'], 6, 'Jade eyes', 'courts', 0.55)], pay: { gear: ['ring', 'neck'] },
   },
   put_back: {
-    page: 6, level: 28, name: 'Green Side Out', giver: 'lew', after: ['how_long', 'pairs'],
-    text: 'They sweep. The stone ones. Every night, the whole court, under water. We sold their eyes. Me too. Five pairs.\n\nNow they\'re blind. Got Abe. Got Little Dan. Bought these back. Cost me the boat. Get one on its knees. Put them in.',
+    page: 6, level: 28, name: 'Green Side Out', giver: 'lew', ender: 'poll', after: ['how_long', 'pairs'],
+    text: 'They sweep. The stone ones. Under water. We sold their eyes. Me too.\n\nNow they\'re blind. Got Abe. Got Little Dan. Bought these back. Get one on its knees. Put them in. Then tell Poll, by the Knuckles. He collects songs. They hum.',
     calls: 'Knees first! Then quick! Green side out!',
     wait: 'Knees first. Then quick.',
-    done: 'Watched. From the rock. It got up. Went and found the broom.\n\nShowed it your tag. It looked. Held out its arm. Bent. Like this. Like there was a coat on it.\n\nNot guarding. Never were. That\'s the cloakroom.',
+    done: 'Shh! No, go on. It got up, and it went for its broom? And when it saw your tag, it held out an arm, bent, as if there were a coat on it?\n\nThen they never were guards! That\'s a cloakroom!',
     goals: [useOn('Pair of Jade Eyes', 'Setting them in', 'weak', ['court_ward', 'court_warden'], 6, 'Wards given back their eyes', 'courts')], pay: { gear: ['shoulders', 'chest'] },
   },
   hostess: {
