@@ -33,4 +33,4 @@ export const spotOf = lay('elderwood', [
   way('beetroot', place('silk_water'), hub('rootholm'), 0.3),
   way('dull', place('silk_water'), hub('rootholm'), 0.7),
   way('sorry', place('heart_ground'), place('stumps'), 0.6),
-], () => WOODWORK);
+], () => WOODWORK, true);
