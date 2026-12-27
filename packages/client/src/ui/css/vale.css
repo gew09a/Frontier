@@ -116,7 +116,7 @@
 .lesson__name { display: flex; align-items: center; gap: 8px; font: 700 16.5px/1.2 var(--serif); }
 .lesson__new { padding: 0 6px 1px; font: 700 11.5px/1.4 var(--sans); color: #f3ead2; background: #245a5c; border: 2px solid var(--ink); }
 .lesson__what { margin-top: 1px; font-size: 13px; line-height: 1.3; }
-.lesson__gain { display: flex; align-items: center; gap: 6px; font-size: 13.5px; line-height: 1.35; }
+.lesson__gain { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; white-space: nowrap; font-size: 13.5px; line-height: 1.35; }
 .lesson__gain span { min-width: 58px; color: var(--on-parch-dim); }
 .is-chosen .lesson__gain span { color: #2c1a0a; }
 .lesson__gain .is-up { color: var(--ink-good); }

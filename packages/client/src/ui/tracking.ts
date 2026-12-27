@@ -1,5 +1,5 @@
 import { hideOf } from '@frontier/shared/crafts';
-import { ENEMIES, sheetOf, trueX, byStone, countryOf, FLYING, isMeant, leavesHome, MAX_ACTIVE_TALES, roomTaken, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { ENEMIES, fitsAlways, sheetOf, trueX, byStone, countryOf, FLYING, isMeant, leavesHome, MAX_ACTIVE_TALES, roomTaken, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
@@ -99,11 +99,12 @@ export function createTracking(ui: Ui): Tracking {
   /** Who the arrow goes to when nobody has asked me for anything I could do: the next page of the thread, then whoever has something for me, and at the end of Briarvale the coach. */
   const whoNext = (mine: readonly Task[]): TaleDef | null => {
     const me = state.me, vale = zone === 'briarvale', c = state.classId ?? 'warrior';
-    // Nobody is sent to people whose work he could not take on.
-    if (!me || (!vale && zone !== 'continent') || roomTaken(tales.log, level) >= MAX_ACTIVE_TALES) return null;
+    if (!me || (!vale && zone !== 'continent')) return null;
     // The first one of all is Alda, whoever happens to stand half a step nearer.
     if (vale && tales.done.size === 0 && tales.log.length === 0) return TALES['tale:welcome']!;
     const country = vale ? null : regionAt(me.x, me.z), page = vale || country ? openPage(tales, level, country) : null;
+    // Nobody is sent to people whose work he could not take on. A page always has room.
+    if (roomTaken(tales.log, level) >= MAX_ACTIVE_TALES) return page && fitsAlways(page, tales.log.length) ? page : null;
     const mineNow = mine.filter((x) => x.kind === 'tale' && !isLater(x));
     if (vale && (page || mineNow.length > 0)) return page;
     // Out there one is sent on at the first door already, half a kilometre. First what this town has to do, if all I have is a way to go; then the next page of the country's thread.
@@ -144,10 +145,11 @@ export function createTracking(ui: Ui): Tracking {
     if (mine?.ready && followed?.id === mine.id && !followed.ready && farTo(mine) > HOME_M) { const other = tasks.find((x) => x.id === near()); if (other && farTo(other) < farTo(mine) / 2) id = other.id; }
     if (!mine) id = near();
     followed = tasks.find((x) => x.id === id) ?? null;
-    const ids = [...all.map((x) => x.id), ...tasks.filter((x) => x.kind === 'tale' && x.asks).map((x) => x.id)];
+    // Whoever is next stands in no log, so nobody can have taken him down: after an update he is there again, whatever was pinned before.
+    const asks = new Set<string>(tasks.filter((x) => x.kind === 'tale' && x.asks).map((x) => x.id)), ids = [...all.map((x) => x.id), ...asks];
     if (who !== pinsOf) { pinsOf = who; saved = loadPins(store, who); pinned = []; known = new Set(); since = performance.now(); }
     // The log comes in pieces after joining, and none of that is new: it goes back to where it was.
-    if (performance.now() - since < BASELINE_MS) pinned = settlePins(pinned, ids, ids.filter((x) => !known.has(x) && (saved ? saved.includes(x) : pinned.length < MOST_TRACKED)), id).slice(0, MOST_TRACKED);
+    if (performance.now() - since < BASELINE_MS) pinned = settlePins(pinned, ids, ids.filter((x) => !known.has(x) && (asks.has(x) || (saved ? saved.includes(x) : pinned.length < MOST_TRACKED))), id).slice(0, MOST_TRACKED);
     else {
       const next = settlePins(pinned, ids, ids.filter((x) => !known.has(x)), id);
       if (next.join() !== pinned.join()) { pinned = next; savePins(store, who, pinned); }

@@ -1,5 +1,5 @@
 import {
-  ENEMIES, FINDS, liesBelow, livesBelow, trueDx, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, roomTaken, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isBehind, isMeant, isNext, isPast, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
+  ENEMIES, FINDS, fitsAlways, liesBelow, livesBelow, trueDx, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, roomTaken, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isBehind, isMeant, isNext, isPast, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonDef, type PersonId, type TaleAnswer, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
@@ -117,7 +117,7 @@ const SOON_LEVELS = 2;
 /** What this person has for this player, most urgent first. */
 export function talesAt(p: PlayerEntity, who: PersonId): TaleOffer[] {
   const ready: TaleOffer[] = [], open: TaleOffer[] = [], active: TaleOffer[] = [], past: TaleOffer[] = [], later: TaleOffer[] = [];
-  const full = roomTaken(p.tales.active, p.level) >= MAX_ACTIVE_TALES, done = (a: string): boolean => p.tales.done.includes(a), has = (a: string): boolean => done(a) || !!findTale(p, a);
+  const full = roomTaken(p.tales.active, p.level) >= MAX_ACTIVE_TALES, noRoom = (t: TaleDef): boolean => full && !fitsAlways(t, p.tales.active.length), done = (a: string): boolean => p.tales.done.includes(a), has = (a: string): boolean => done(a) || !!findTale(p, a);
   for (const t of talesOf(who)) {
     const { id } = t, mine = findTale(p, id);
     if (mine) {
@@ -128,8 +128,8 @@ export function talesAt(p: PlayerEntity, who: PersonId): TaleOffer[] {
     if (t.giver !== who || (t.classId && t.classId !== p.classId) || done(id) || !isNext(t, done, p.level, has) || closedDungeon(t)) continue;
     const rest = t.repeat ? restsFor(p, id) : 0;
     if (rest > 0) later.push({ id, status: 'resting', waitSec: rest });
-    else if (isPast(t, p.level, has) || isBehind(t, has, p.level)) past.push({ id, status: full ? 'full' : 'past' });
-    else if (p.level >= t.minLevel) open.push({ id, status: full ? 'full' : 'available' });
+    else if (isPast(t, p.level, has) || isBehind(t, has, p.level)) past.push({ id, status: noRoom(t) ? 'full' : 'past' });
+    else if (p.level >= t.minLevel) open.push({ id, status: noRoom(t) ? 'full' : 'available' });
     else if (p.level >= t.minLevel - SOON_LEVELS) later.push({ id, status: 'level' });
   }
   return [...ready, ...open, ...active, ...past, ...later];
@@ -217,6 +217,14 @@ export function setTale(p: PlayerEntity, id: string, state: 'done' | 'ready' | '
   if (state === 'done') before.add(id); else before.delete(id);
   const rest = p.tales.active.filter((x) => x.id !== id && !before.has(x.id));
   p.tales = { done: [...before], active: state === 'done' ? rest : [...rest, state === 'active' ? { id, parts: t.goals.map((_, i) => soFar[i] ?? 0) } : { id, parts: t.goals.reduce<number[]>((parts, g, i) => { if (!isLastWord(g) && !goalClosed(t, parts, i)) parts[i] = goalCountOf(g); return parts; }, t.goals.map(() => 0)) }] };
+  return true;
+}
+
+/** Dev: as if he had never heard of it. What came after it stays as it is. */
+export function forgetTale(p: PlayerEntity, id: string): boolean {
+  if (!TALES[id] || (!findTale(p, id) && !p.tales.done.includes(id) && !(p.tales.resting && id in p.tales.resting))) return false;
+  const resting = Object.fromEntries(Object.entries(p.tales.resting ?? {}).filter(([k]) => k !== id));
+  p.tales = { active: p.tales.active.filter((t) => t.id !== id), done: p.tales.done.filter((d) => d !== id && !d.startsWith(`${id}#`)), ...(Object.keys(resting).length > 0 ? { resting } : {}) };
   return true;
 }
 
