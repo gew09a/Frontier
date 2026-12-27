@@ -7,6 +7,7 @@ import { GLASS } from './tales/glass.ts';
 import { HOOK } from './tales/hook.ts';
 import { KING } from './tales/king.ts';
 import { MEASURE } from './tales/measure.ts';
+import { ONWARD } from './tales/onward.ts';
 import { PAN } from './tales/pan.ts';
 import { SHADE } from './tales/shade.ts';
 import { SOLD } from './tales/sold.ts';
@@ -22,5 +23,5 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const SUNSCAR = region({
   id: 'sunscar', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...SHADE, ...MEASURE, ...PAN, ...TOMBS, ...GLASS, ...HOOK, ...KING, ...SOLD, ...OUT, ...CUPS }, tasks: TASKS,
+  tales: { ...SHADE, ...MEASURE, ...PAN, ...TOMBS, ...GLASS, ...HOOK, ...KING, ...SOLD, ...OUT, ...CUPS, ...ONWARD }, tasks: TASKS,
 });

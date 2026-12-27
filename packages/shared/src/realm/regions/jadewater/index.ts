@@ -9,6 +9,7 @@ import { CUSTODY } from './tales/custody.ts';
 import { FEVER } from './tales/fever.ts';
 import { LANTERNS } from './tales/lanterns.ts';
 import { MINDING } from './tales/minding.ts';
+import { ONWARD } from './tales/onward.ts';
 import { PALMS } from './tales/palms.ts';
 import { TEMPLE } from './tales/temple.ts';
 import { VERDANCE } from './tales/verdance.ts';
@@ -22,5 +23,5 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const JADEWATER = region({
   id: 'jadewater', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...VERDANCE, ...PALMS, ...COURTS, ...APES, ...FEVER, ...COMPANY, ...LANTERNS, ...TEMPLE, ...CUSTODY, ...MINDING }, tasks: TASKS,
+  tales: { ...VERDANCE, ...PALMS, ...COURTS, ...APES, ...FEVER, ...COMPANY, ...LANTERNS, ...TEMPLE, ...CUSTODY, ...MINDING, ...ONWARD }, tasks: TASKS,
 });
