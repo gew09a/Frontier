@@ -20,7 +20,7 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
     name: 'Mossmouth', blurb: 'Tan pits, tar, and low tide. One gets used to it, and then one cannot smell anything else.', kind: 'village', at: by('mossmouth'), guards: 3, villagers: 6,
     build: ['campfire', 'notice_board', 'inn', 'storehouse', 'store', 'longhouse', 'cottage*7', 'pelt_rack*3', 'barrels*3', 'dock', 'rowboat*2'],
   },
-  last_sill: { name: 'The Last Sill', blurb: 'One house, one window, one lamp. North of it nobody has bothered to name anything.', kind: 'camp', at: by('waystone#2', { want: ['road', 'flat'], within: 90 }), build: ['campfire', 'notice_board', 'lodge', 'cottage', 'tent', 'lamp_post*3', 'log_pile'], guards: 2 },
+  last_sill: { name: 'The Last Sill', blurb: 'One house, one window, one lamp. North of it nobody has bothered to name anything.', kind: 'camp', at: by('waystone#2', 'e', 110, { want: 'flat', within: 45 }), build: ['campfire', 'notice_board', 'lodge', 'cottage', 'tent', 'lamp_post*3', 'log_pile'], guards: 2 },
 };
 
 /**
@@ -86,7 +86,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     heart: 'spoon_court',
   },
   ivy_court: {
-    name: 'Ivy Court', blurb: 'A lord once took the forest to law here, for trespass. The forest came to the hearing.', levels: [17, 18], at: by('ruin#1'), r: 155, every: 38,
+    name: 'Ivy Court', blurb: 'A lord once took the forest to law here, for trespass. The forest came to the hearing.', levels: [17, 18], at: by('waystone#1', 'e', 220, { want: 'flat', within: 80 }), r: 155, every: 38,
     packs: [{ who: ['distrainer'], share: 4 }, { who: ['landlord'], share: 3 }, { who: ['small_change', 'small_change', 'small_change'], share: 1 }],
     grounds: ['ivy_hall*2', 'broch', 'grove', 'small_court', 'burial'],
     heart: 'forest_assize',
@@ -98,7 +98,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     heart: 'forty_by_forty',
   },
   speaking_stones: {
-    name: 'The Listening Stones', blurb: 'Lay your ear to one and it is the sea. Lay your ear to the next, and it is somebody listening.', levels: [17, 18], at: by('ivy_court', 's', 410, { want: 'flat', within: 70 }), r: 165, every: 42,
+    name: 'The Listening Stones', blurb: 'Lay your ear to one and it is the sea. Lay your ear to the next, and it is somebody listening.', levels: [17, 18], at: by('ruin#1', 's', 410, { want: 'flat', within: 70 }), r: 165, every: 42,
     packs: [{ who: ['crowned_stag'], share: 2 }, { who: ['landlord'], share: 2 }, { who: ['hollow_bats'], share: 2, levels: [18, 18] }, { who: ['moss_bear'], share: 2 }],
     grounds: ['stone_row*3', 'moot_ring', 'cairns', 'small_court'],
     heart: 'nine_ears',
@@ -110,13 +110,13 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     heart: 'silk_market',
   },
   moth_lofts: {
-    name: 'The Moth Lofts', blurb: 'Seven storeys of branches. On the upper ones the moths hang folded, like washing.', levels: [18, 19], at: by('silkfall', 'w', 430, { want: 'high', within: 90 }), r: 205, every: 42,
+    name: 'The Moth Lofts', blurb: 'Seven storeys of branches. On the upper ones the moths hang folded, like washing.', levels: [18, 19], at: by('silkfall', 'w', 360, { want: 'high', within: 110 }), r: 205, every: 42,
     packs: [{ who: ['hollow_bats'], share: 3 }, { who: ['lamp_moth'], share: 4 }, { who: ['moss_bear'], share: 1 }, { who: ['crowned_stag'], share: 2 }],
     grounds: ['silk_sheets', 'grove*2', 'honey_trees', 'hamlet', 'giants_bole', 'mushroom_logs'],
     heart: 'folded_wings',
   },
   stumps: {
-    name: 'The Stumps', blurb: 'There is a great deal of sky here. Nobody from Rootholm will walk under it.', levels: [18, 19], at: by('ruin#4', { want: 'flat', within: 60 }), r: 200, every: 38,
+    name: 'The Stumps', blurb: 'There is a great deal of sky here. Nobody from Rootholm will walk under it.', levels: [18, 19], at: by('ruin#4', 'e', 180, { want: 'flat', within: 50 }), r: 200, every: 38,
     packs: [{ who: ['stump_light'], share: 4 }, { who: ['emptied'], share: 4 }, { who: ['lampman'], share: 1 }, { who: ['tapper'], share: 1 }],
     grounds: ['wood_yard*3', 'windfall*2', 'charcoal*2', 'saw_pit', 'burnt_hamlet'],
     heart: 'open_sky',
@@ -140,7 +140,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     heart: 'root_mouth',
   },
   dim_edge: {
-    name: 'The Dim Edge', blurb: 'The trees go on. The daylight has stopped about here, as if somebody had called it back.', levels: [19, 20], at: by('last_sill', 'nw', 270, { want: 'flat', within: 80 }), r: 210, every: 40,
+    name: 'The Dim Edge', blurb: 'The trees go on. The daylight has stopped about here, as if somebody had called it back.', levels: [19, 20], at: by('waystone#2', 'nw', 150, { want: 'flat', within: 40 }), r: 210, every: 40,
     packs: [{ who: ['thin_shade'], share: 5 }, { who: ['dusk_stalker'], share: 2 }, { who: ['emptied'], share: 1 }],
     grounds: ['dead_wood*3', 'silk_sheets', 'burnt_hamlet*2', 'windfall', 'battle'],
     heart: 'lamp_row',
