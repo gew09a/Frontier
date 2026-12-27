@@ -26,7 +26,7 @@ export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
   },
   skerrow: {
     sites: { skerrow_bridge_1: [-4340, -2957], skerrow_camp_4: [-3614, -2325], skerrow_gate_1: [-4013, -3144], skerrow_landmark_4: [-4501, -2455], skerrow_ruin_4: [-3200, -2176] },
-    places: { blowhole: [-3209, -2186], bone_yard: [-3607, -1972], cape: [-3720, -3340], goat_rigs: [-3346, -2071] },
+    places: { blowhole: [-3209, -2186], bone_yard: [-3607, -1972], goat_rigs: [-3346, -2071] },
   },
   dawnreach: {
     sites: { dawnreach_camp_4: [-1174, -886], dawnreach_gate_1: [-2175, -672], dawnreach_harbour_1: [-896, -1152], dawnreach_landmark_4: [-1103, -1417], dawnreach_ruin_4: [-2473, -296] },
