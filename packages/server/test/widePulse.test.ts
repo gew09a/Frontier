@@ -142,3 +142,28 @@ describe('what has been done, and what has been left out', () => {
     const p = enter({ packs: [pack('men', 0, -40, { sleeps: true })], rules: [{ on: 'alarm', do: [{ t: 'rouse', packs: ['men'] }] }] }), [e] = of('men'); put(p, 4, 25); happenNow('alarm'); run(15_000); expect(Math.hypot(e!.move.x - p.move.x, e!.move.z - p.move.z)).toBeLessThan(5); void addThreatTo;
   });
 });
+
+describe('doors and beds', () => {
+  const CAMPS = [{ id: 'in', name: '', x: 128, z: -60, yaw: 0 }, { id: 'hall', name: '', x: 94, z: -60, yaw: 0 }, { id: 'gate', name: '', x: 0, z: -50, yaw: 0 }];
+  const arena = (): PlayerEntity => enter({
+    checkpoints: CAMPS, floors: DEF.floors.map((f) => (f.shape.some(([x]) => x === 130) ? { ...f, room: 'house', edge: 'wall' as const } : f)), gates: [{ id: 'door', kind: 'bars', x: 90.5, z: -60, yaw: Math.PI / 2, w: 4, h: 4, open: true }],
+    bosses: [{ id: 'host', enemy: 'drowned_brother', room: 'far', x: 80, z: -72, yaw: 0, seals: ['door'], phases: [{ below: 1 }, { below: 0.5, enter: [{ t: 'word', word: 'enough' }, { t: 'away' }] }], enrageMs: 600_000, loot: Object.keys(DEF.loot)[0]! }],
+    rules: [{ on: 'use:rope', do: [{ t: 'checkpoint', id: 'hall' }] }, { on: 'use:page', do: [{ t: 'checkpoint', id: 'gate' }] }],
+  });
+  const second = (): PlayerEntity => { const q = spawnPlayer(zone, 'Bert', 'ranger'); setLevel(zone, q, 14); recalcStats(q); q.god = true; put(q, 120, -60); run(100); return q; };
+  it('a door that has shut on a fight lets nobody out, and in whoever stands before it', () => {
+    const p = arena(), q = second(), run1 = (): NonNullable<ReturnType<typeof life.bosses.get>> => life.bosses.get('host')!, e = zone.enemies.get(run1().entity!)!;
+    put(q, 0, -44); put(p, 80, -66); run(500); addThreatTo(zone, e, p.id, 50); run(7000); expect(run1().sealed).toEqual(['door']); expect(q.move.x).toBeLessThan(10);
+    put(p, 88, -60); run(100); goes(p, 1, 0, 2500); expect(p.move.x).toBeLessThan(90.6);
+    put(q, 93, -60); run(300); expect(q.move.x).toBeGreaterThan(90); run(900); expect(q.move.x).toBeLessThan(90); expect(Math.hypot(q.move.x - 88, q.move.z + 60)).toBeLessThan(5);
+  });
+  it('a host who has had enough goes, and the place knows that he was not beaten', () => {
+    const p = arena(), e = zone.enemies.get(life.bosses.get('host')!.entity!)!; put(p, 80, -68); run(200); addThreatTo(zone, e, p.id, 50); run(6000); e.hp = e.stats.maxHp * 0.4; run(400);
+    expect(heard).toContain('boss:host:away'); expect(heard).not.toContain('boss:host:down'); expect(zone.enemies.size).toBe(0); expect(life.open.has('door')).toBe(true); expect(life.bosses.get('host')!.state).toBe('down');
+  });
+  it('one wakes up where the living are', () => {
+    const p = arena(), q = second(); put(p, 126, -60); put(q, 92, -60); run(1500); expect(life.checkpoint).toMatchObject({ id: 'in' });
+    happenNow('use:rope'); run(1500); expect(life.checkpoint).toMatchObject({ id: 'hall' }); happenNow('use:page'); run(1500); expect(life.checkpoint).toMatchObject({ id: 'hall' });
+    p.god = false; p.state = 'dead'; put(q, 0, -44); run(1500); expect(life.checkpoint).toMatchObject({ id: 'gate' }); put(q, 124, -60); run(1500); expect(life.checkpoint).toMatchObject({ id: 'in' });
+  });
+});

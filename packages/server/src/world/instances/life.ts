@@ -1,5 +1,5 @@
 import {
-  buildNav, cellAt, copyNav, forPlayers, gateColliderFor, groundFor, growField, mendNav, placed, sheetOf, startField, xFor, blowScale, dressedLife, interruptibleCastScale, mistakeScale, navField, paceScale, poolLevel, resolveCollisions, straightWay, turningFloor, isFree, isWide, wayLength, wayPoint,
+  buildNav, cellAt, copyNav, forPlayers, gateColliderFor, groundFor, growField, mendNav, placed, sheetOf, startField, trueDx, xFor, blowScale, dressedLife, interruptibleCastScale, mistakeScale, navField, paceScale, poolLevel, resolveCollisions, straightWay, turningFloor, isFree, isWide, wayLength, wayPoint,
   type BossState, type CheckpointDef, type DungeonDef, type FixtureDef, type NavField, type NavGrid, type WireClock, type WireDungeon, type WirePool, type WireTurn,
 } from '@frontier/shared';
 import type { Drops, EnemyEntity, Entity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
@@ -58,6 +58,8 @@ export interface DungeonLife {
   /** Rooms somebody has been in. */
   readonly rooms: Set<string>;
   point: CheckpointDef;
+  /** Those one has got to, in a wide place; and that of them which is nearest to most of those who are alive: there one wakes up. Null: at `point`. */
+  readonly reached: Set<string>; wakes: CheckpointDef | null;
   /** Who did how much in the last fight that was won. */
   before: ReadonlyMap<string, number>;
   /** So many are inside. What nobody has touched yet is measured for them. */
@@ -152,14 +154,14 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
   for (const p of def.pools) { const y = p.levels[p.start]!; pools[p.id] = { from: y, to: y, start: 0, end: 0, level: p.start, told: true }; }
 
   const life: DungeonLife = {
-    zone, def, pools, turning: {}, loads: new Map(), weighing: [], open: new Set(def.gates.filter((g) => g.open).map((g) => g.id)), used: new Set(), emptied: new Map(), bosses: new Map(), packs: new Map(), fixtures: new Map(), done: new Set(), pending: [], hazards: [], clocks: createClocks(def, zone.now), phases: new Map(), hands: new Map(), passed: new Map(), hidden: new Set(), calling: [], nav, rooms: new Set(),
+    zone, def, pools, turning: {}, loads: new Map(), weighing: [], open: new Set(def.gates.filter((g) => g.open).map((g) => g.id)), used: new Set(), emptied: new Map(), bosses: new Map(), packs: new Map(), fixtures: new Map(), done: new Set(), pending: [], hazards: [], clocks: createClocks(def, zone.now), phases: new Map(), hands: new Map(), passed: new Map(), hidden: new Set(), calling: [], nav, reached: new Set([def.checkpoints[0]!.id]), wakes: null, rooms: new Set(),
     point: def.checkpoints[0]!, before: new Map(), size: 1, startedAt: zone.now, endedAt: null, version: 1,
     castScale: (e) => interruptibleCastScale(e.measuredFor || life.size),
     pace(e) { const n = e.measuredFor || life.size, own = e.post?.boss ? life.bosses.get(e.post.boss)?.def.pace : undefined; return paceScale(n, e.def.rank) * (own === undefined ? 1 : forPlayers(own, n)); },
     cost: (p, share, size, without) => dressedLife(p.classId, Math.min(p.level, def.levels[1])) * share * mistakeScale(size || life.size, without),
     autoOf(e) { const a = e.def.auto, k = blowScale(e.measuredFor || life.size, e.without); if (k === 1) return a; const key = `${e.def.id}:${k}`; let s = softer.get(key); if (!s) softer.set(key, s = { ...a, base: a.base * k, coeff: a.coeff * k }); return s; },
     entrance: def.checkpoints[0]!,
-    get checkpoint() { return life.point; },
+    get checkpoint() { return life.wakes ?? life.point; },
     way(e, x, z) {
       const from = cellAt(nav, e.move.x, e.move.z), to = cellAt(nav, x, z);
       const way = from < 0 || to < 0 || from === to || straightWay(nav, from, to) ? null : wayPoint(fieldTo(to, x, z, from), e.move.x, e.move.z);
@@ -240,8 +242,19 @@ function wireOf(life: DungeonLife, p: PlayerEntity): WireDungeon {
   for (const id in life.pools) { const { from, to, start, end } = life.pools[id]!; pools[id] = { from, to, start, end, ...(life.pools[id]!.alarm ? { alarm: life.pools[id]!.alarm } : {}) }; }
   // In a fight: what that is measured for.
   const going = [...life.bosses.values()].find((b) => b.state === 'fight');
-  return { id: life.def.id, size: going?.fight.size || life.size, startedAt: life.startedAt, endedAt: life.endedAt, open: [...life.open], pools, ...(Object.keys(life.turning).length > 0 ? { turning: life.turning } : {}), ...(life.def.clocks?.length ? { clocks: { ...life.clocks } } : {}), ...(life.hidden.has(p.id) ? { hidden: true } : {}), used: [...life.used, ...life.emptied.get(whoIs(p)) ?? []], bosses, checkpoint: life.point.id };
+  return { id: life.def.id, size: going?.fight.size || life.size, startedAt: life.startedAt, endedAt: life.endedAt, open: [...life.open], pools, ...(Object.keys(life.turning).length > 0 ? { turning: life.turning } : {}), ...(life.def.clocks?.length ? { clocks: { ...life.clocks } } : {}), ...(life.hidden.has(p.id) ? { hidden: true } : {}), used: [...life.used, ...life.emptied.get(whoIs(p)) ?? []], bosses, checkpoint: (life.wakes ?? life.point).id };
 }
+
+/** Whoever has died a third of the way back is not to run it all when the others are far ahead, and not to wake up far ahead when they have gone back. */
+export function chooseBed(life: DungeonLife): void {
+  const { zone, def } = life; if (!zone.sleeps || life.reached.size < 2) return;
+  const beds = def.checkpoints.filter((c) => life.reached.has(c.id)), votes = new Map<CheckpointDef, number>();
+  for (const p of zone.players.values()) if (p.state !== 'dead') { const near = beds.reduce((a, b) => (off(p, b) < off(p, a) ? b : a)); votes.set(near, (votes.get(near) ?? 0) + 1); }
+  let best: CheckpointDef | null = null; for (const c of beds) if ((votes.get(c) ?? 0) >= Math.max(1, best ? votes.get(best)! : 0)) best = c;
+  // Nobody is left: where they were last.
+  if (best && best !== life.wakes) { life.wakes = best; life.version++; }
+}
+const off = (p: PlayerEntity, c: CheckpointDef): number => Math.hypot(trueDx(c.x, p.move.x), p.move.z - c.z);
 
 export const levelNow = (life: DungeonLife, pool: string): number => poolLevel(life.pools[pool]!, life.zone.now);
 

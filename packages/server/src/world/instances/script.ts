@@ -79,6 +79,7 @@ function doAct(life: DungeonLife, act: Act, by: BossRun | null): boolean {
     case 'banner': tellAll(life, act.text, 'zone'); return true;
     case 'checkpoint': {
       const c = def.checkpoints.find((x) => x.id === act.id)!;
+      life.reached.add(c.id);
       // Never back to an earlier one.
       if (def.checkpoints.indexOf(c) <= def.checkpoints.indexOf(life.point)) return true;
       life.point = c;
