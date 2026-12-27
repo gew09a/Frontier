@@ -2,6 +2,7 @@ import { PEOPLE, PLACES, planOf, type PersonId, type PlaceId } from '@frontier/s
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { Piece } from '../../vale/pieces.ts';
 import { lay } from './lay.ts';
+import { MARCHWORK } from './marchwork.ts';
 import { passing } from './passing.ts';
 import { squareOf, type P } from './road.ts';
 
@@ -20,7 +21,7 @@ const spot = lay('highmarch', ([
   ['one_short', hall('stanmoor'), hall('ring'), 0.25], ['little_shelf', hall('stanmoor'), at('march_wall'), 0.7], ['like_a_boot', at('march_wall'), hall('ring'), 0.5], ['washing', hall('ring'), hall('galehold'), 0.5],
   ['pebble', hall('galehold'), uhl, 0.5], ['at_four', uhl, at('clatter_falls'), 0.35], ['am_i_late', at('upper_grazings'), at('clatter_falls'), 0.75], ['bucket', at('clatter_falls'), at('shaft_head'), 0.5],
   ['forty_one', at('shaft_head'), hall('craghollow'), 0.5],
-] as const).map(([id, from, to, k]) => ({ id, from, to, k, r: 70 })), () => []);
+] as const).map(([id, from, to, k]) => ({ id, from, to, k, r: 70 })), () => MARCHWORK);
 
 // ── South of Stanmoor, where the song comes from ────────────────────────────────
 
