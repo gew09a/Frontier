@@ -54,7 +54,7 @@ void main() {
   // The surface itself, high over it, rolls: broad patches that let more or less day through.
   float day = smoothstep( 0.25, 0.75, rFold( p * 0.018 + vec2( t * 0.02, 0.0 ) + 20.0 ) );
   vec3 c = mix( uDeep * ( 0.8 + 0.5 * day ), uBright, band * ( 0.55 + 0.7 * flow ) );
-  c += uNet * net * mix( 1.0, 0.45, uStill ) * ( 0.12 + 0.12 * day + 0.72 * band ) * ( 0.6 + 0.4 * smoothstep( 0.02, 0.4, up ) );
+  c += uNet * net * mix( 1.0, 0.45, uStill ) * ( 0.07 + 0.10 * day + 0.83 * band ) * ( 0.6 + 0.4 * smoothstep( 0.02, 0.4, up ) );
   // Where it all goes down it is thin as glass.
   float d = distance( p, uDrain.xy ); c += uNet * uDrain.w * ( 1.2 * exp( - d * d / 420.0 ) + 0.35 * exp( - d / 40.0 ) * net );
   float ring = ringAt( p ); c += uNet * ring * 0.62; c *= 1.0 + 0.34 * uStill;

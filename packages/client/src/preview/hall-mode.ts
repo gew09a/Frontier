@@ -16,7 +16,7 @@ import { simulate, spawnUnit } from './simulate.ts';
  */
 /** The same for the abbey's valley: `&at=v:sight`. */
 const VALLEY: Record<string, readonly [number, number, number, number?, number?, number?]> = {
-  sight: [54.4, 83.6, 197, 7, 3.4, -4], down: [50, 88, 222, 6.5, 3.4, -20], vines: [-30, 106, 172, 7, 3.2, -6], hythe: [78, 30, 200, 7, 3, 7], way: [73, -16, 235, 7, 3, 8], back: [30, -47, 20, 7, 3, 10], street: [-20, 38, 95, 7, 3, 6], court: [28, -58, 200, 7, 3, 14], nave: [-40, -88, 90, 7, 3, 8], crossing: [6, -76, 120, 7, 3, 14], rows: [-40, -136, 180, 7, 3, 2], lake: [-4, -198, 60, 7, 3, 2], over: [-10, 60, 180, 60, 48, -28],
+  sight: [54.4, 83.6, 197, 7, 3.4, -4], down: [50, 88, 222, 6.5, 3.4, -20], vines: [-30, 106, 172, 7, 3.2, -6], hythe: [78, 30, 200, 7, 3, 7], way: [73, -16, 235, 7, 3, 8], back: [30, -41, 22, 6, 3, 8], street: [-20, 38, 95, 7, 3, 6], court: [28, -58, 200, 7, 3, 14], nave: [-40, -88, 90, 7, 3, 8], crossing: [6, -76, 120, 7, 3, 14], west: [-66, -90, 88, 7, 3, 16], choir: [47, -93, 100, 5, 3, 12], gallery: [-20, -71.6, 290, 6, 3, -6], rows: [-40, -136, 180, 7, 3, 2], lake: [-4, -198, 60, 7, 3, 2], over: [-10, 60, 180, 60, 48, -28],
 };
 /** x, z, yaw in degrees (0 = south, 90 = east, 180 = north), then camera distance, height over the feet and pitch. */
 const VIEWS: Record<string, readonly [number, number, number, number?, number?, number?]> = {

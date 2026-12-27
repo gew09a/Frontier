@@ -18,23 +18,23 @@ export function houseWalls(m: Mason, t: Tier, p: RoomsPlan): void {
   for (const w of t.walls) {
     if (w.kind !== 'wall' || p.bare.has(w.room)) continue;
     const long = Math.hypot(w.bx - w.ax, w.bz - w.az), room = p.roomOf(w.room), indoors = room.roof !== 'water' && room.roof !== 'open'; if (long < 0.05) continue;
-    const right = ((w.bx - w.ax) * w.nz - (w.bz - w.az) * w.nx) > 0, ox = right ? w.ax : w.bx, oz = right ? w.az : w.bz, ya = right ? w.ya : w.yb, yb = right ? w.yb : w.ya, floor = Math.max(ya, yb), high = room.top - floor, cx = (w.ax + w.bx) / 2, cz = (w.az + w.bz) / 2, open = p.outside(cx - w.nx * 2.6, cz - w.nz * 2.6), key = Math.round(cx * 7), key2 = Math.round(cz * 7);
+    const right = ((w.bx - w.ax) * w.nz - (w.bz - w.az) * w.nx) > 0, ox = right ? w.ax : w.bx, oz = right ? w.az : w.bz, ya = right ? w.ya : w.yb, yb = right ? w.yb : w.ya, floor = Math.max(ya, yb), /** Under the open sky a wall is as high as a wall is, not as the sky. */ top = indoors ? room.top : Math.min(room.top, floor + 4.4 + 1.6 * dice(Math.round(w.ax), Math.round(w.az), p.seed, 9)), high = top - floor, cx = (w.ax + w.bx) / 2, cz = (w.az + w.bz) / 2, open = p.outside(cx - w.nx * 2.6, cz - w.nz * 2.6), key = Math.round(cx * 7), key2 = Math.round(cz * 7);
     if (high < 0.6) continue;
     m.at(ox, 0, oz, Math.atan2(w.nx, w.nz), () => {
       const n = indoors && open && long > 2.6 && high > 3.4 ? Math.max(1, Math.round(long / 4.4)) : 0, gap = long / Math.max(1, n), tall = high > 14, list: Opening[] = [];
       for (let i = 0; i < n; i++) { if (dice(key, key2, i, p.seed) > 0.86) continue; const half = Math.min(gap * 0.24, tall ? 1.15 : 0.8); list.push({ x: (i + 0.5) * gap, half, sill: floor + high * (tall ? 0.18 : 0.34), spring: floor + high * 0.66, rise: half * 1.5 }); }
       const y0 = Math.min(ya, yb) - 0.4, thick = 0.9;
-      pierced(m, 0, long, y0, room.top, list, thick, s, { n: 5, splay: 0.15 });
+      pierced(m, 0, long, y0, top, list, thick, s, { n: 5, splay: 0.15 });
       for (const [i, q] of list.entries()) { dressed(m, q, s, { rolls: 1, hood: tall, r: 0.11, n: 5, foot: true }); window(m, q, -0.6, s, dice(key, i, key2, 4) > 0.3 ? PANES.warm! : PANES.dead!, key + i, { lights: tall ? 2 : 1 }); }
       if (long > 1.4 && high > 3) { course(m, 0, long, floor + Math.min(1.1, high * 0.2), s, 0.24, 0.12); if (high > 6) course(m, 0, long, floor + high * 0.78, s, 0.34, 0.2); }
-      if (!open) { m.quad([0, room.top, 0], [long, room.top, 0], [long, room.top, -thick], [0, room.top, -thick], trimmed(s, 0.5)); return; }
+      if (!open) { m.quad([0, top, 0], [long, top, 0], [long, top, -thick], [0, top, -thick], trimmed(s, 0.5)); return; }
       // From outside: down to whatever it stands on, a foot, a course under the eaves, a buttress now and then.
       m.at(long, 0, -thick, Math.PI, () => {
-        pierced(m, 0, long, y0 - 5, room.top, list.map((q) => ({ ...q, x: long - q.x })), 0.3, s, { n: 5 }); for (const q of list) dressed(m, { ...q, x: long - q.x }, s, { rolls: 1, hood: true, r: 0.13, n: 5, foot: true });
-        course(m, 0, long, floor - 0.2, s, 0.5, 0.3); course(m, 0, long, room.top - 0.5, s, 0.5, 0.36);
+        pierced(m, 0, long, y0 - 5, top, list.map((q) => ({ ...q, x: long - q.x })), 0.3, s, { n: 5 }); for (const q of list) dressed(m, { ...q, x: long - q.x }, s, { rolls: 1, hood: true, r: 0.13, n: 5, foot: true });
+        course(m, 0, long, floor - 0.2, s, 0.5, 0.3); course(m, 0, long, top - 0.5, s, 0.5, 0.36);
         for (let i = 0; i <= n && long > 4; i++) { const x = Math.max(0.5, Math.min(long - 0.5, i * gap)), up = floor + high * 0.74; m.box(x - 0.48, y0 - 5, 0, x + 0.48, up, 1.15, ashlar(s, x + key, 3), 'bkt'); m.quad([x - 0.55, up - 0.1, 1.25], [x + 0.55, up - 0.1, 1.25], [x + 0.55, up + 1.3, 0], [x - 0.55, up + 1.3, 0], trimmed(s, 0.4)); }
       });
-      m.quad([0, room.top, 0], [long, room.top, 0], [long, room.top, -thick], [0, room.top, -thick], trimmed(s, 0.5));
+      m.quad([0, top, 0], [long, top, 0], [long, top, -thick], [0, top, -thick], trimmed(s, 0.5));
     });
   }
   // Over a way through into something lower the wall goes on.

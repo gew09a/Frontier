@@ -63,7 +63,7 @@ function crossing(m: Mason): void {
     rose(m, cx, cy, -0.6, R, s, { ...PANES.warm!, left: 0.8 }, 77, [0.76, 1.24]);
   });
   for (let x = 10.4; x < 41; x += 1.1) { const h = 0.3 + 1.6 * swell(x / 3, 2, 2, 12) + (x > 37 ? (x - 37) * 1.8 : 0), z = x < 30 ? -69.3 : -69.3 - (x - 30) * 0.17; for (let y = -4; y < h; y += 0.62) m.box(x + 0.25 * dice(Math.round(x), Math.round(y * 2), 5), y, z - 0.5, x + 1.15, Math.min(h, y + 0.6), z + 0.55 + 0.1 * dice(Math.round(x), Math.round(y * 2), 6), ashlar(s, x, y), 'b'); }
-  rubble(m, 6, -107, () => 0, 3.2, 1.2, s, 71); rubble(m, 39.6, -106.6, () => 0, 2.8, 1.1, s, 72); rubble(m, 14, -65.5, () => -4, 4.4, 2.2, s, 73); rubble(m, 27, -65, () => -4, 5, 1.6, s, 74);
+  rubble(m, 6, -107, () => 0, 3.2, 1.2, s, 71); rubble(m, 39.6, -106.6, () => 0, 2.8, 1.1, s, 72);
   // Somebody has begun to prop it up, and gone away again.
   const r = rolls(5), post = [[4.8, -100.6], [4.8, -104.8], [8.6, -105], [8.6, -100.8]] as const; for (const [x, z] of post) m.beam([x, 0, z], [x + 0.1, 15.5 + r(), z], 0.3, 0.3, timber(r()));
   for (const y of [4.6, 9.4, 14.2]) { post.forEach(([a, b], i) => { const [d, e] = post[(i + 1) % 4]!; m.beam([a, y, b], [d, y + 0.15, e], 0.18, 0.22, timber(r())); }); for (let i = 0; i < 9; i++) if (r() > 0.18) m.fallen(6.7, y + 0.2, -101 - i * 0.46, 2.2 + 0.3 * r(), 0.03, 0.2, 0, 0, 0.03 * (r() - 0.5), timber(r())); }
