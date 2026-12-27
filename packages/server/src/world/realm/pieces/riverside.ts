@@ -24,7 +24,7 @@ const SHIFT: Piece = passes({
 
 /** Everybody up there counts, and this one drops off over it. */
 const SEVEN: Piece = passes({
-  id: 'seven', title: 'As Far as Seven', body: 'folk_farmer', name: 'A Shepherd, Yawning', comes: 'A man with a crook is coming towards you, and his eyes are nearly shut',
+  roams: true, id: 'seven', title: 'As Far as Seven', body: 'folk_farmer', name: 'A Shepherd, Yawning', comes: 'A man with a crook is coming towards you, and his eyes are nearly shut',
   opens: [['Don\'t mind me. I\'m counting.', 2400], ['Yan. Tan. Tethera. Methera. Pip.', 3000], ['I never get past seven. I go right off.', 2800]],
   goes: 'Sethera! No! I\'m awake! I was only resting them!', left: 'Behind you somebody has gone to sleep on his feet, leaning on a crook.',
   stands: 'He has taken hold of your sleeve', stays: [['I\'ll hold on to you. If I start to lean, step aside.', 3200], ['Hovera. Dovera. DEK.', 3000], ['Ten! I\'ve had TEN of them, all this time!', 2800]],
@@ -33,7 +33,7 @@ const SEVEN: Piece = passes({
 
 /** Three mills, and not one turning. He has bread to answer for all the same. */
 const FLOUR: Piece = passes({
-  id: 'flour', title: 'It Is Sand', body: 'folk_farmer', name: 'A Miller, at Night', comes: 'Somebody with a sack on his shoulder has seen you, and would rather he had not',
+  roams: true, id: 'flour', title: 'It Is Sand', body: 'folk_farmer', name: 'A Miller, at Night', comes: 'Somebody with a sack on his shoulder has seen you, and would rather he had not',
   with: { body: 'seed_sack', ahead: 0.55, up: 0.5, down: true },
   opens: [['You\'ve not seen me.', 2200], ['This is flour. From Dawnhold.', 2600], ['And I\'m a MILLER.', 2200]],
   goes: 'It\'s sand! If anybody asks you, it\'s sand!', left: 'He is telling a hedge that it is sand.',
