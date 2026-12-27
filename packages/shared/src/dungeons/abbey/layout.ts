@@ -127,9 +127,10 @@ export const POOLS: readonly PoolDef[] = [
 
 export const CHECKPOINTS: readonly CheckpointDef[] = [
   { id: 'porch', name: 'The Porch', x: 0, z: 66.2, yaw: Math.PI },
-  { id: 'cloister', name: 'The Cloister', x: 21.5, z: 49, yaw: 2.6 },
+  // By the well, where she lay: the walk about it belongs to those who go round.
+  { id: 'cloister', name: 'The Cloister', x: 41, z: 34, yaw: 2.7 },
   { id: 'crossing', name: 'The Night Stair', x: 18.8, z: 3.8, yaw: -Math.PI / 2 },
-  { id: 'crypt', name: 'The Ossuary', x: -31, z: 20, yaw: -Math.PI / 2 },
+  { id: 'crypt', name: 'The Ossuary', x: -29, z: 20, yaw: -Math.PI / 2 },
 ];
 
 export const MARKS: DungeonDef['marks'] = {

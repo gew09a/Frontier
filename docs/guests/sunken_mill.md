@@ -39,6 +39,10 @@ What changed for it: how long bosses rest, for each size; the Beam reaches and i
 
 **This is not the 70 to 85 that was asked for, and the mill cannot reach it by itself.** With all bosses resting 1.35 times as long, groups with a tank and a healer were down to 28 to 58, and those without were still at 100 against four of the five. A boss has 4.3 to 7.7 times the health for three to five (`SCALING.health`), so such a group stands there for minutes with nobody to heal it. That would have to change in `scaling.ts`, for all dungeons.
 
+## Where one comes back
+
+Three of the four checkpoints used to stand 4 to 6 m from the next pack, inside its sight, and whoever came back there was dead within seconds. They stand on the stairs before it now. One, three and five people stood at each of them for 25 seconds, and nobody came. First tries are not touched by it; whole runs were measured before.
+
 ## What is not right yet
 
 - Outside of 50 to 60 by more than chance: Rope and Sack as a warrior (33), Old Grist for three (34), and the other way Quern as a ranger (66) and for four (65), Rope and Sack as a mage (65).
