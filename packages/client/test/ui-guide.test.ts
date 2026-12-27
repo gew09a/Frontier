@@ -38,7 +38,7 @@ describe('first steps', () => {
   });
 
   it('only mentions keys it knows how to draw', () => {
-    for (const h of Object.values(HINTS)) for (const m of h.text.matchAll(/\{(\w+)\}/g)) expect(['walk', 'interact', 'targetNext', 'slots', 'map']).toContain(m[1]);
+    for (const h of Object.values(HINTS)) for (const m of h.text.matchAll(/\{(\w+)\}/g)) expect(['walk', 'turn', 'interact', 'targetNext', 'slots', 'map']).toContain(m[1]);
   });
 });
 

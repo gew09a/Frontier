@@ -40,3 +40,14 @@ describe.each(threads.map((b) => [b.id, b] as const))('the thread of %s', (id, b
     }
   });
 });
+
+describe('the way to the Sunken Mill', () => {
+  const [coats, measure] = ['tale:sallowfen:unclaimed', 'tale:sallowfen:short_measure'].map((id) => TALES[id]!) as [TaleDef, TaleDef], thread = pagesOf('sallowfen').map((t) => t.id as string), upTo = (n: number) => (id: string): boolean => thread.indexOf(id) >= 0 && thread.indexOf(id) < n;
+  it('opens at the Stilts, with the page that stands there, and whoever walks in at seventeen begins one page before it', () => {
+    const reed = TALES['tale:sallowfen:short_reed']!, page = reed.page!;
+    expect(offered(coats, upTo(page - 1), 16)).toBe(false); expect(offered(coats, upTo(page), 16)).toBe(true);
+    const late = (...ids: string[]) => (id: string): boolean => id === thread[0] || ids.includes(id), before = thread[page - 2]!;
+    expect(offered(TALES[before]!, late(), 17)).toBe(true); expect(offered(reed, late(before), 17)).toBe(true); expect(offered(coats, late(before, reed.id), 17)).toBe(true);
+    expect(offered(measure, (id) => id === coats.id, 17)).toBe(true);
+  });
+});

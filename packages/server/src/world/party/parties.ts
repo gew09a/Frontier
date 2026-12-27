@@ -1,4 +1,4 @@
-import { CLASSES, INVITE_MS, PARTY_MAX, type ClassId, type PartyCommand, type ServerMsg, type WireVitals } from '@frontier/shared';
+import { CLASSES, INVITE_MS, PARTY_MAX, type ClassId, type PartyCommand, type ServerMsg, type WireMateTale, type WireVitals } from '@frontier/shared';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import type { World } from '../../sim/world.ts';
 import type { KeptParty, LeftParty } from '../../db/parties.ts';
@@ -202,7 +202,8 @@ export function resumeParties(w: World, kept: readonly KeptParty[]): void {
 }
 
 /** What each client was last told. */
-const told = new WeakMap<PlayerEntity, { party: Party | null; version: number; zones: string }>();
+const told = new WeakMap<PlayerEntity, { party: Party | null; version: number; zones: string; tales: string }>();
+const NO_TALES = '[]';
 /** The client starts from nothing. */
 export const forgetParty = (p: PlayerEntity): void => { told.delete(p); };
 
@@ -226,14 +227,21 @@ export function tendParties(w: World): void {
       if (!p) continue;
       const last = told.get(p);
       if (last?.party !== party || last.version !== party.version || last.zones !== zones) {
-        told.set(p, { party, version: party.version, zones });
+        told.set(p, { party, version: party.version, zones, tales: last?.party === party ? last.tales : NO_TALES });
         tell(p, { t: 'party', party: { leader: party.leader, me: m.who, members: party.members.map((o) => ({ who: o.who, id: o.player?.id ?? null, name: o.name, classId: o.classId, level: o.level, zone: o.player?.zoneId ?? null, here: o.player?.zoneKey === p.zoneKey, ...wayFor(o, p) })) } });
       }
       // Also with every new roster: who has gone to another land has a new place with it. The old one, read on the new map, would be somewhere he has never been.
       if (vitals || told.get(p) !== last) tell(p, { t: 'partyVitals', v: v ??= party.members.flatMap((o) => (o.player ? [vitalsOf(o.player)] : [])) });
+      if (vitals) {
+        const tales = talesBeside(party, m, p), text = JSON.stringify(tales), now = told.get(p)!;
+        if (text !== now.tales) { now.tales = text; tell(p, { t: 'partyTales', tales }); }
+      }
     }
   }
 }
+
+/** What the others have in hand of all that he has in hand himself. */
+const talesBeside = (party: Party, me: Member, p: PlayerEntity): WireMateTale[] => party.members.flatMap((o) => (o === me || !o.player ? [] : o.player.tales.active.filter((t) => p.tales.active.some((q) => q.id === t.id)).map((t): WireMateTale => ({ who: o.who, id: t.id, parts: t.parts }))));
 
 const round = (n: number): number => Math.round(n * 10) / 10;
 function vitalsOf(p: PlayerEntity): WireVitals {
