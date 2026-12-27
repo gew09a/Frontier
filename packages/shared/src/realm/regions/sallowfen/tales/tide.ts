@@ -21,7 +21,7 @@ export const TIDE: Readonly<Record<string, TaleDraft>> = {
   },
   letters_only: {
     level: 17, name: 'The Fortieth', giver: 'matthias', after: ['bottles', 'nineteenth'], weight: 1.4,
-    text: 'I\'m told that there is a post! A man with a punt, out to the east. Would you see that he takes the fortieth letter?\n\nAnd do look in on the great bones on the way.',
+    text: 'I\'m told that there is a post! A man with a punt. Would you see that he takes the fortieth letter?\n\nAnd do look in on the great bones on the way.',
     calls: 'I told my brother they\'re like a chapel! I should like to know if that was a lie!',
     wait: 'It isn\'t sealed. It says that the weather is as before.',
     done: 'It is like a chapel. With a heron in. I hadn\'t got the heron!\n\nThis one will get there, you see. I ran after him as far as the mud lets one. I\'d wanted to add something. It was only, "How are you?"',

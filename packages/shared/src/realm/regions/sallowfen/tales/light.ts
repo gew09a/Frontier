@@ -37,7 +37,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('lantern_moth', 4, 'Moths, seen from the front', 'lantern_island', 0.75)], pay: { gear: ['neck', 'hands'] },
   },
   unlicensed: {
-    page: 5, level: 14, name: 'Applying for Drainage', giver: 'ambrose', ender: 'dorcas', after: ['not_a_moth'], weight: 0.8,
+    page: 5, level: 14, name: 'Applying for Drainage', giver: 'ambrose', ender: 'dorcas', after: ['not_a_moth'],
     text: 'Ah, the light! Marsh gas, my dear friend. It is the land itself, applying for drainage.\n\nFive such flames, at the Cuttings. Lay a turf on each, and yours goes out as well. Then do tell my forewoman. She stands and looks at it.',
     calls: 'Do mind the eyebrows! One is never quite the same without!',
     wait: 'A wet turf, and stand to one side.',
@@ -46,7 +46,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('gas_flame', 5, 'Flames put out with a turf', 'cuttings'), see('Tell Dorcas Mudge')], pay: { gear: ['waist', 'shoulders'] },
   },
   wave_back: {
-    page: 6, level: 15, name: 'Nobody Has the Manners to Wave', giver: 'harriet', after: ['unlicensed'],
+    page: 6, level: 15, name: 'Nobody Has the Manners to Wave', giver: 'harriet', after: ['unlicensed'], weight: 1.1,
     text: 'A moth? It\'s a woman with a lamp, you great turnip! And in ninety years nobody\'s had the manners to wave.\n\nBella\'s good sheet is up on a pole, out on the Give. Hold it high, till somebody looks.',
     calls: 'Higher! Bella, they\'re not going to hold it high enough!',
     wait: 'Out past the hat. The crabs don\'t care for washing.',
@@ -54,7 +54,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [defend('good_sheet', [['cockle_crab'], ['long_eel'], ['cockle_crab']], 15, 'Bella\'s sheet held up', 'give')], pay: { gear: ['chest', 'feet'] },
   },
   clean_window: {
-    page: 7, level: 15, name: 'It\'s Only My Window', giver: 'caleb', after: ['wave_back'], weight: 0.7,
+    page: 7, level: 15, name: 'It\'s Only My Window', giver: 'caleb', after: ['wave_back'], weight: 0.9,
     text: 'Oh, that\'s me. That\'s the glass. I do it every Thursday, with vinegar, and it catches the evening.\n\nTurn over four of the panes that fell, and then sit on the bench and watch. It\'ll stop. I don\'t like to bother anybody.',
     calls: 'Mind the edges! And don\'t breathe on them, I\'ve just done them!',
     wait: 'Four panes, face down. Then the bench. The left side\'s the comfortable one.',
@@ -63,7 +63,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [[use('folly_pane', 4, 'Panes turned over', 'folly')], [explore('folly', 'The bench below the window', { at: by('sallowfen_ruin_3', 's', 14), r: 10 })]], pay: { gear: ['trinket', 'wrists'] },
   },
   no_post: {
-    page: 8, level: 16, name: 'Not One of Mine', giver: 'ansel', after: ['clean_window'], weight: 0.9,
+    page: 8, level: 16, name: 'Not One of Mine', giver: 'ansel', after: ['clean_window'],
     text: 'We leave a lamp with them, the first nine nights. So it\'ll be one of mine, that\'s got up with it.\n\nPut out the lamps on the new ones. Five, there should be. If there\'s one short, I\'ll go and have a word.',
     calls: 'Pinch it, don\'t blow! It\'s rude to blow!',
     wait: 'Five. By the posts where the wood\'s still yellow.',
@@ -80,7 +80,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('lost_shutter', 5, 'Shutters brought back', 'standing_wood')], pay: { gear: ['shoulders', 'chest'] },
   },
   relief: {
-    page: 10, level: 17, name: 'Out on Loan', giver: 'ines', after: ['short_reed'], weight: 0.9,
+    page: 10, level: 17, name: 'Out on Loan', giver: 'ines', after: ['short_reed'],
     text: 'I\'ve had that for a candle. I put the soup on by it.\n\nBut over there they label everything. If a lamp\'s out, there\'s a gap on a shelf, and a label. West, among the lamps. Look along four, and read me the gap.',
     calls: 'Read it, don\'t take it! She\'ll want to know where to put it back!',
     wait: 'Not the lamps. The place where there isn\'t one.',

@@ -20,7 +20,7 @@ export const STILTS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('low_step', 6, 'Baskets set down', 'millpool')], pay: { gear: ['back', 'wrists'], goods: { eel_pie: 2 } },
   },
   short_reed: {
-    page: 9, level: 16, name: 'You Can Feel the Short One', giver: 'mercy', after: ['no_post'], weight: 0.8,
+    page: 9, level: 16, name: 'You Can Feel the Short One', giver: 'mercy', after: ['no_post'], weight: 0.9,
     text: 'It goes up when she wants another pair of hands, my duck. So then there\'s a draw. Whoever pulls the short reed goes to sea. It\'s only luck.\n\nI\'ve some standing on the path to the shore. Go and pull four, and show me.',
     calls: 'Any one you like! That\'s what I always say to them!',
     wait: 'Any you like. That\'s what I always say to them. Any one you like.',
