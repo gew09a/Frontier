@@ -102,6 +102,8 @@ export function account(): Account {
     waited: turnsOf().waited, threads, own: process.resourceUsage(),
   };
 }
+/** What of us has been put out to the disk, and how much of the last minute somebody in our container stood still for want of memory. */
+const shortOfMemory = (): string => { const swap = Number(/^VmSwap:\s+(\d+)/m.exec(read('/proc/self/status'))?.[1] ?? 0) / 1000, wants = /^some avg10=[\d.]+ avg60=([\d.]+)/m; return `${swap.toFixed(0)} MB of us put out to the disk, short of memory ${wants.exec(read('/sys/fs/cgroup/memory.pressure'))?.[1] ?? wants.exec(read('/proc/pressure/memory'))?.[1] ?? '?'}% of the last minute`; };
 /** Hundredths of a second: what Linux counts the time of a thread in. */
 const CLOCK_MS = 10;
 export function between(a: Account, b: Account = account()): string[] {
@@ -109,6 +111,6 @@ export function between(a: Account, b: Account = account()): string[] {
   const user = (b.own.userCPUTime - a.own.userCPUTime) / 1000, system = (b.own.systemCPUTime - a.own.systemCPUTime) / 1000;
   return [
     `taken from us: ${b.all > a.all ? (((b.steal - a.steal) / (b.all - a.all)) * 100).toFixed(0) : '?'}% of the machine by others on the same iron, ${share(b.waited - a.waited)} of the time waiting for a processor, ${(b.braked - a.braked).toFixed(0)} ms held back by the container; ${cpus().length} processors`,
-    `of one processor: ${share(user)} our own work, ${share(system)} the system's for us, ${b.own.majorPageFault - a.own.majorPageFault} pages from the disk, ${b.own.minorPageFault - a.own.minorPageFault} new ones, put aside ${b.own.involuntaryContextSwitches - a.own.involuntaryContextSwitches} times; threads: ${busy.slice(0, 6).map((t) => `${t.name} ${share(t.ms)}`).join(', ') || 'unknown'}`,
+    `of one processor: ${share(user)} our own work, ${share(system)} the system's for us, ${b.own.majorPageFault - a.own.majorPageFault} pages from the disk, ${b.own.minorPageFault - a.own.minorPageFault} new ones, put aside ${b.own.involuntaryContextSwitches - a.own.involuntaryContextSwitches} times; ${shortOfMemory()}; threads: ${busy.slice(0, 6).map((t) => `${t.name} ${share(t.ms)}`).join(', ') || 'unknown'}`,
   ];
 }
