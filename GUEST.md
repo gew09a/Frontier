@@ -31,6 +31,8 @@ Then read, in this order and nothing more to begin with: AGENTS.md (hard rules),
 ## What there is to do
 
 ### Dungeons: the right piece to start with
+**First read [docs/DUNGEON_WORLDS.md](docs/DUNGEON_WORLDS.md): what a dungeon has to be. It stands above this page.**
+
 
 A dungeon is a folder of data. The server plays it, the client draws it, and it is a world of its own with a door: what happens to the land outside does not reach it. **Thirty doors stand on the map with nothing behind them, and every one is designed already**: story, rooms and bosses are in `packages/shared/src/realm/regions/<country>/NOTES.md`. Follow the design; the quests outside name these people.
 

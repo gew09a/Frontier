@@ -83,13 +83,13 @@ None of your settings, accounts or characters are in it. A newer zip goes on wit
 | 1 to 9, 0, -, = | The first row of the action bar. With Alt: on yourself |
 | Shift + 1 to = | The second row. With Alt as well: on yourself |
 | T | Auto-attack on and off |
-| F | Talk, loot, use, open the storehouse. F1: target yourself |
+| F | Talk, loot, use, open the storehouse. F1 or Z: target yourself |
 | P | Abilities: drag them onto the bar, from place to place, or off it |
 | N | Talents |
 | C, B, M | Character, bag, map |
 | L | All my quests |
 | U | The town I stand in: found, claim, manage |
-| F1 to F5 | Myself and the members of my party |
+| F1 to F5, or Z V [ ] \ | Myself and the members of my party. On a Chromebook or a Mac the frames show the second ones: there the top row belongs to the machine |
 | F9 | Mount the wyvern and fly (dev servers only) |
 | Enter | Chat |
 | R | Rise again after death |

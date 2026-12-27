@@ -8,6 +8,7 @@ import type { Zone } from '../src/sim/zone.ts';
 import { captureState } from '../src/db/state.ts';
 import { beforeStone } from '../src/world/aldermark/ways.ts';
 import { installRealLand } from '../src/world/land.ts';
+import { partyCommand } from '../src/world/party/parties.ts';
 
 let zone: Zone, world: ReturnType<typeof createWorld>;
 beforeAll(() => { installRealLand(); world = createWorld([CONTINENT], 11, 0, { start: 'continent' }); zone = world.zones.get('continent')!; }, 240_000);
@@ -68,6 +69,20 @@ describe('waking up', () => {
   it('is in the easiest country for whoever is too weak for all of them', () => {
     for (const steps of borders().values()) { const s = steps[0]!, at = respawnPoint(zone, s.x, s.z, 0, [], null, 3); expect(low(regionAt(at.x, at.z)!)).toBe(EASIEST); }
   }, 240_000);
+
+  it('is together with a friend who is near enough to come, and strong enough for that country', () => {
+    const over = [...borders()].find(([k]) => k === 'skerrow > gloamwood')![1], s = over[Math.floor(over.length / 2)]!;
+    const big = spawnPlayer(zone, 'Ann', 'warrior'), small = spawnPlayer(zone, 'Ben', 'ranger'); big.level = 38; small.level = 20;
+    partyCommand(world, big, { k: 'invite', name: 'Ben' }); partyCommand(world, small, { k: 'accept' });
+    /** Where he wakes up with her standing at so many metres from the fire there. */
+    const fire = respawnPoint(zone, s.x, s.z, 0), wakes = (away: number): RegionId | null => { teleportPlayer(zone, big, fire.x + away, fire.z); teleportPlayer(zone, small, s.x, s.z); die(zone, small, null); respawn(zone, small); return regionAt(small.move.x, small.move.z); };
+    expect(regionAt(fire.x, fire.z)).toBe('gloamwood');
+    expect(wakes(200)).toBe('gloamwood');
+    expect(isFor(wakes(400), 20), 'she is too far away').toBe(true);
+    big.level = 21; expect(isFor(wakes(200), 20), 'she is no help there herself').toBe(true);
+    big.level = 38; teleportPlayer(zone, big, fire.x + 200, fire.z); die(zone, big, null); teleportPlayer(zone, small, s.x, s.z); die(zone, small, null); respawn(zone, small);
+    expect(isFor(regionAt(small.move.x, small.move.z), 20), 'she lies on the ground as well').toBe(true);
+  });
 
   it('goes the same way for whoever closes the game on the ground and comes back later', () => {
     const steps = [...borders()].find(([k]) => k === 'skerrow > gloamwood')![1], s = steps[Math.floor(steps.length / 2)]!;

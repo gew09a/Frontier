@@ -25,6 +25,8 @@ export interface InputHandlers {
   onAction(action: BoundId): void;
   /** There is nothing this could be about just now, so the browser may have the key: F5 is the fifth of a party, and for somebody alone the way out of a page that hangs. */
   idle?(action: BoundId): boolean;
+  /** Somebody is in the middle of playing: before the page goes, the browser asks. */
+  staying?(): boolean;
   /** Button released without dragging. */
   onClick(button: 'left' | 'right', at: PointerInfo): void;
   onLook(dx: number, dy: number): void;
@@ -68,7 +70,7 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
   let downAt: PointerInfo = { x: 0, y: 0 };
   let last: PointerInfo = { x: 0, y: 0 };
   let pointer: PointerInfo | null = null;
-  let bothUsed = false, shift = false, ctrl = false;
+  let bothUsed = false, shift = false;
   /** Parts of a notch that have not become one yet, and when the wheel last moved. */
   let rolled = 0, rolledAt = -Infinity;
   const letGo = new Map<string, number>();
@@ -89,7 +91,7 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
   const unlock = () => { if (locked()) document.exitPointerLock(); };
 
   const releaseAll = () => {
-    shift = ctrl = false;
+    shift = false;
     held.clear(); taps.clear();
     left = right = leftDrag = rightDrag = bothUsed = false;
     unlock();
@@ -103,7 +105,6 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
 
   const onKeyDown = (e: KeyboardEvent) => {
     shift = e.shiftKey;
-    ctrl = e.ctrlKey;
     if (e.isComposing || belongsToControl(focusOf(e.target), e.code)) return;
     const action = bindings.lookup(e.code, e.shiftKey, e.ctrlKey, e.altKey || e.metaKey);
     // The HUD listens for its own (ui/keys.ts), and what it did not want means nothing here.
@@ -114,12 +115,12 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
     if (e.repeat) { if (action === 'zoomIn' || action === 'zoomOut') h.onAction(action); return; }
     start(e.code, action);
   };
-  const onKeyUp = (e: KeyboardEvent) => { shift = e.shiftKey; ctrl = e.ctrlKey; held.delete(e.code); };
+  const onKeyUp = (e: KeyboardEvent) => { shift = e.shiftKey; held.delete(e.code); };
   /**
-   * Ctrl+W closes the tab and no page can keep a browser from it. Whoever has a bar on Ctrl holds it with W under the same
-   * hand, so with Ctrl down the browser has to ask first. At any other time, leaving is nobody's business but the player's.
+   * Back and Reload lie in the top row of a Chromebook, where others have F1 and F3, Ctrl+W closes the tab beside the keys one walks with,
+   * and no page can keep a browser from any of them. So in the middle of playing it has to ask first, whatever key it was.
    */
-  const onBeforeUnload = (e: BeforeUnloadEvent) => { if (ctrl && bindings.usesCtrl) e.preventDefault(); };
+  const onBeforeUnload = (e: BeforeUnloadEvent) => { if (h.staying?.()) e.preventDefault(); };
 
   // Mouse events, not pointer events: with one button already down, pressing the second only
   // produces a pointermove, and "both buttons = run" depends on seeing that press.
