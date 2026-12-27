@@ -79,7 +79,7 @@ export const FLOORS: readonly FloorPiece[] = [
   ...grown('library', [[-108.4, -91.4], [-94, -87], [-78, -90], [-76, -106], [-80, -119], [-92, -120], [-95, -127], [-105, -126], [-106, -113]], UPPER_Y, { paving: 'boards' }),
   ...band([[-79, -95.4, 18], [-70, -89, 18], [-64, -78, 18], [-57.6, -70.4, 18]], 4.4, { room: 'night_bridge', tier: HIGH, edge: 'parapet', paving: 'pilgrims' }), floor('light', [[-59.5, -73.2], [-48.8, -71.5], [-50.5, -60.8], [-61.2, -62.5]], UPPER_Y, { tier: HIGH }),
   // What the last masons left hanging: once round the outside, up to under the river. Nobody has cleared it as safe.
-  ...band([[-50.4, -61.4, 18], [-49.4, -58.4, 18], [-63.4, -60.4, 24.6], [-61.6, -75.8, 32], [-46.6, -73.4, 39.6], [-48.2, -61.8, 45.4], [-49.6, -61.4, 46]], 2.2, { room: 'scaffold', tier: LIGHT, edge: 'open', paving: 'boards' }), floor('scaffold', [[-59.5, -73.2], [-48.8, -71.5], [-50.5, -60.8], [-61.2, -62.5]], 46, { tier: LIGHT, edge: 'parapet' }),
+  ...band([[-54, -63, 18], [-54.4, -59, 18], [-63.4, -60.4, 23], [-61.6, -75.8, 32], [-46.6, -73.4, 39.6], [-48.2, -61.8, 45.4], [-49.6, -61.4, 46]], 2.2, { room: 'scaffold', tier: LIGHT, edge: 'open', paving: 'boards' }), floor('scaffold', [[-59.5, -73.2], [-48.8, -71.5], [-50.5, -60.8], [-61.2, -62.5]], 46, { tier: LIGHT, edge: 'parapet' }),
   // Over the choir's heads, and at the end nothing.
   floor('gallery', [[-51.4, -74.6], [-51.4, -69], [-27, -68.4], [-27, -72.8]], UPPER_Y, { tier: HIGH, sides: { 3: 'parapet' } }), floor('gallery', [[-27, -72.8], [-27, -68.4], [-2, -69.4], [-2, -74]], UPPER_Y, { tier: HIGH, sides: { 3: 'parapet' } }), floor('gallery', [[-2, -74], [-2, -69.4], [10, -69.5], [10, -73.9]], UPPER_Y, { tier: HIGH, edge: 'open' }),
   floor('door', strip(-50.6, -88, -44.6, -88, 6.4), NAVE_Y), ...grown('nave', [[-46.6, -99], [-46, -76], [-27, -75.6], [-27, -74], [-1.6, -74.8], [-1.4, -103], [-26, -102], [-26, -99.4]], NAVE_Y, { paving: 'church' }),
@@ -92,7 +92,7 @@ export const FLOORS: readonly FloorPiece[] = [
   // ── Below ──
   ...band([[-96, -54, 6], [-97.4, -48.6, 6], [-99, -38, 0], [-94, -22.4, -10]], 4, { room: 'kitchen_stair', tier: UNDER }), ...grown('cellar', [[-110, -23], [-100, -27], [-84, -24], [-75, -14], [-73, 7], [-80, 17], [-92, 21], [-106, 16], [-113, 0]], CELLAR_Y, { paving: 'cobble' }),
   ...band([[-91, 18.4, -10], [-86, 30, -4.6], [-91.4, 41, 1.4], [-89.9, 51, 7.7], [-89.9, 53.4, 8]], 4.4, { room: 'vintners', tier: UNDER }),
-  ...band([[-35, -96.6, 9], [-35.4, -101, 9], [-37, -111, 5.6], [-31, -120, 3], [-33, -133.4, 0]], 5, { room: 'crypt_stair', edge: 'rock' }),
+  ...band([[-35, -96.6, 9], [-35.4, -101, 9], [-37, -111, 5.6], [-31, -120, 3], [-33, -130.4, 0], [-33, -133.4, 0]], 5, { room: 'crypt_stair', edge: 'rock' }),
   // Terraces of the dead round a lake. The lights end where the abbey stopped burying.
   ...grown('rows', [[-46, -132], [-24, -131], [-22, -141], [-33, -150], [-48, -148]], 0, { edge: 'rock' }), ...grown('rows', [[-48, -148], [-33, -150], [-31, -167], [-37, -183], [-51, -177], [-56, -162]], 0, { ...falling([-40, -149], [-44, -180], -3.6), edge: 'rock' }),
   ...grown('rows', [[-51, -177], [-37, -183], [-22, -193], [-4, -196], [-6, -210], [-28, -209], [-46, -197]], -3.6, { ...falling([-44, -180], [-5, -203], -6.6), edge: 'rock' }), ...grown('rows', [[-4, -196], [18, -194], [38, -190], [49, -196], [42, -208], [24, -214], [-6, -210]], -6.6, { ...falling([-5, -203], [24, -201], -7.4), edge: 'rock' }),
