@@ -27,7 +27,7 @@ export interface DropSeg extends LedgeSeg { to: string | null }
 export interface LintelSeg { ax: number; az: number; bx: number; bz: number; /** Into the higher room. */ nx: number; nz: number; from: number; top: number; room: string; to: string }
 
 interface Edge { ax: number; az: number; bx: number; bz: number; /** Outward. */ nx: number; nz: number; len: number; kind: EdgeKind }
-interface Piece { def: FloorPiece; edges: readonly Edge[]; minX: number; maxX: number; minZ: number; maxZ: number; /** Steps: what it rises from. */ base: number; /** Place in the list. */ i: number }
+interface Piece { def: FloorPiece; edges: readonly Edge[]; minX: number; maxX: number; minZ: number; maxZ: number; /** Steps: what it rises from. */ base: number; /** Place in the list. */ i: number; /** Level all over. */ flat: boolean }
 
 export interface Spot { y: number; room: RoomDef; paving: string | null; land: Land | null }
 /** What lies one above the other. Everything in true places. */
@@ -102,7 +102,7 @@ function pieceOf(def: FloorPiece, index: number): Piece {
     // With this winding the inside lies to the left of a → b in (x, z), so outward is to the right.
     return { ax, az, bx, bz, nx: (bz - az) / len, nz: -(bx - ax) / len, len, kind: def.sides?.[turned ? (2 * n - 2 - i) % n : i] ?? def.edge ?? 'wall' };
   });
-  return { def, edges, minX: Math.min(...pts.map((p) => p[0])), maxX: Math.max(...pts.map((p) => p[0])), minZ: Math.min(...pts.map((p) => p[1])), maxZ: Math.max(...pts.map((p) => p[1])), base: def.base ?? 0, i: index };
+  return { def, edges, minX: Math.min(...pts.map((p) => p[0])), maxX: Math.max(...pts.map((p) => p[0])), minZ: Math.min(...pts.map((p) => p[1])), maxZ: Math.max(...pts.map((p) => p[1])), base: def.base ?? 0, i: index, flat: !def.ramp && !def.steps && def.rise === undefined };
 }
 
 /** How far inside, negative outside. */
@@ -150,17 +150,30 @@ type Rooms = ReadonlyMap<string, RoomDef>;
 /** One tier by itself, before it is known what the others are. */
 interface Core {
   id: string; sheet: number; pieces: readonly Piece[]; lands: readonly Land[]; bounds: Bounds;
-  pieceAt(x: number, z: number, before?: number): Piece | null;
+  pieceAt(x: number, z: number): Piece | null;
   landAt(x: number, z: number): Land | null;
   /** Where there is floor. */
   height(x: number, z: number): number;
   inside(x: number, z: number): boolean;
+  /** Is there floor somewhere in this square metre? */
+  covers(x: number, z: number): boolean;
   /** As if its floor went on over the edge it is nearest to. */
   goesOn(x: number, z: number): number;
 }
 const NONE: Piece[] = [];
+/** From this number on it is land that fills a square metre, and before it a floor. */
+const WHOLE_LAND = 1 << 20;
+/** 0: no such land in this square metre, 1: nothing else, 2: its edge is in there. */
+function coverAt(l: Land, x: number, z: number): number {
+  const n = Math.max(1, Math.round(1 / l.cell)); let all = 1, any = 0;
+  for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+    const i = Math.floor((x + (a + 0.5) / n - l.minX) / l.cell), j = Math.floor((z + (b + 0.5) / n - l.minZ) / l.cell), c = i < 0 || j < 0 || i >= l.cols - 1 || j >= l.rows - 1 ? 0 : l.cover[j * l.cols + i]!;
+    if (c !== 0) any = 1; if (c !== 1 && c !== 3) all = 0;
+  }
+  return all ? 1 : any ? 2 : 0;
+}
 function coreOf(def: Pick<DungeonDef, 'floors' | 'lands'>, id: string, sheet: number, rooms: Rooms): Core {
-  const pieces = def.floors.map((f, i) => [f, i] as const).filter(([f]) => (f.tier ?? '') === id).map(([f, i]) => pieceOf(f, i)), cells = new Map<number, Piece[]>();
+  const pieces = def.floors.map((f, i) => [f, i] as const).filter(([f]) => (f.tier ?? '') === id).map(([f, i]) => pieceOf(f, i)), byIndex = new Map(pieces.map((p) => [p.i, p])), cells = new Map<number, Piece[]>();
   const roomOf = (r: string): RoomDef => { const q = rooms.get(r); if (!q) throw new Error(`floor in unknown room ${r}`); return q; };
   const lands = (def.lands ?? []).filter((l) => (l.tier ?? '') === id).map((l) => bakeLand(l, roomOf));
   for (const p of pieces) {
@@ -178,6 +191,35 @@ function coreOf(def: Pick<DungeonDef, 'floors' | 'lands'>, id: string, sheet: nu
     return null;
   };
   const landAt = (x: number, z: number): Land | null => { for (let i = lands.length - 1; i >= 0; i--) if (lands[i]!.inside(x, z)) return lands[i]!; return null; };
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const p of pieces) { minX = Math.min(minX, p.minX); maxX = Math.max(maxX, p.maxX); minZ = Math.min(minZ, p.minZ); maxZ = Math.max(maxZ, p.maxZ); }
+  for (const l of lands) for (const [x, z] of l.def.outline) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z); }
+  // Which floor or land it is, metre by metre: nearly everywhere one and the same for the whole of it, and only at the edges somebody has to look closer.
+  const X0 = Math.floor(minX) - 1, Z0 = Math.floor(minZ) - 1, W = Math.ceil(maxX) + 2 - X0, H = Math.ceil(maxZ) + 2 - Z0, what = new Int32Array(Math.max(1, W * H)), close: { pieces: Piece[]; lands: Land[] }[] = [], edges = new Map<number, Piece[]>();
+  for (const p of pieces) for (let j = Math.floor(p.minZ - 1e-5) - Z0; j <= Math.floor(p.maxZ + 1e-5) - Z0; j++) for (let i = Math.floor(p.minX - 1e-5) - X0; i <= Math.floor(p.maxX + 1e-5) - X0; i++) {
+    const x = X0 + i, z = Z0 + j, k = j * W + i, d = depthIn(p, x + 0.5, z + 0.5); if (d < -0.7072) continue;
+    if (d >= 0.7072 || (depthIn(p, x, z) >= 0 && depthIn(p, x + 1, z) >= 0 && depthIn(p, x, z + 1) >= 0 && depthIn(p, x + 1, z + 1) >= 0)) { what[k] = p.i + 1; edges.delete(k); continue; }
+    let l = edges.get(k); if (!l) edges.set(k, l = what[k]! > 0 ? [byIndex.get(what[k]! - 1)!] : []);
+    l.unshift(p);
+  }
+  if (lands.length > 0 || edges.size > 0) for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const k = j * W + i, l = edges.get(k); if (!l && what[k]! > 0) continue;
+    const under: Land[] = []; let whole = l !== undefined && what[k]! > 0;
+    for (let n = lands.length - 1; n >= 0 && !whole; n--) { const c = coverAt(lands[n]!, X0 + i, Z0 + j); if (c === 0) continue; under.push(lands[n]!); whole = c === 1; }
+    if (!l && under.length === 0) continue;
+    if (!l && under.length === 1 && whole) { what[k] = WHOLE_LAND + lands.indexOf(under[0]!); continue; }
+    close.push({ pieces: l ?? NONE, lands: under }); what[k] = -close.length;
+  }
+  /** Sets `piece` and `land`: what carries whoever is there. */
+  let piece: Piece | null = null, land: Land | null = null;
+  const find = (x: number, z: number): void => {
+    piece = null; land = null; const i = Math.floor(x) - X0, j = Math.floor(z) - Z0; if (i < 0 || j < 0 || i >= W || j >= H) return;
+    const c = what[j * W + i]!; if (c === 0) return;
+    if (c > 0) { if (c >= WHOLE_LAND) land = lands[c - WHOLE_LAND]!; else piece = byIndex.get(c - 1)!; return; }
+    const q = close[-c - 1]!;
+    for (const p of q.pieces) if (x >= p.minX - 1e-6 && x <= p.maxX + 1e-6 && z >= p.minZ - 1e-6 && z <= p.maxZ + 1e-6 && depthIn(p, x, z) >= -1e-6) { piece = p; return; }
+    for (const l of q.lands) if (l.inside(x, z)) { land = l; return; }
+  };
   for (const p of pieces) {
     if (!p.def.steps || p.def.base !== undefined) continue;
     const e = p.edges[0]!, mx = (e.ax + e.bx) / 2, mz = (e.az + e.bz) / 2, under = pieceAt(mx + e.nx * OUT, mz + e.nz * OUT, p.i), land = under ? null : landAt(mx + e.nx * OUT, mz + e.nz * OUT);
@@ -194,13 +236,12 @@ function coreOf(def: Pick<DungeonDef, 'floors' | 'lands'>, id: string, sheet: nu
   for (const l of lands) for (let j = 0; j + 1 < l.rows; j++) for (let i = 0; i + 1 < l.cols; i++) if (l.cover[j * l.cols + i] === 1) {
     const x = l.minX + i * l.cell, z = l.minZ + j * l.cell; if (pieceAt(x, z) && pieceAt(x + l.cell, z) && pieceAt(x, z + l.cell) && pieceAt(x + l.cell, z + l.cell) && pieceAt(x + l.cell / 2, z + l.cell / 2)) l.cover[j * l.cols + i] = 3;
   }
-  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-  for (const p of pieces) { minX = Math.min(minX, p.minX); maxX = Math.max(maxX, p.maxX); minZ = Math.min(minZ, p.minZ); maxZ = Math.max(maxZ, p.maxZ); }
-  for (const l of lands) for (const [x, z] of l.def.outline) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z); }
   return {
-    id, sheet, pieces, lands, bounds: { minX: minX - 2, maxX: maxX + 2, minZ: minZ - 2, maxZ: maxZ + 2 }, pieceAt, landAt,
-    height: (x, z) => { const p = pieceAt(x, z); return p ? heightOf(p, x, z) : landAt(x, z)?.height(x, z) ?? -Infinity; },
-    inside: (x, z) => pieceAt(x, z) !== null || landAt(x, z) !== null,
+    id, sheet, pieces, lands, bounds: { minX: minX - 2, maxX: maxX + 2, minZ: minZ - 2, maxZ: maxZ + 2 },
+    pieceAt: (x, z) => { find(x, z); return piece; }, landAt,
+    height: (x, z) => { find(x, z); return piece ? (piece.flat ? piece.def.y : heightOf(piece, x, z)) : land ? land.height(x, z) : -Infinity; },
+    inside: (x, z) => { find(x, z); return piece !== null || land !== null; },
+    covers: (x, z) => { const i = Math.floor(x) - X0, j = Math.floor(z) - Z0; return i >= 0 && j >= 0 && i < W && j < H && what[j * W + i] !== 0; },
     goesOn(x, z) {
       let best: Piece | null = null, d = -1.5;
       for (const p of near(x, z)) { const k = depthIn(p, x, z); if (k > d) { d = k; best = p; } }
@@ -332,23 +373,24 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'props' |
   const lines = cores.map((c) => linesOf(c, cores, rooms, low)), many = cores.length > 1;
 
   // ── One above the other ──
-  /** By cells of four metres: which tiers have floor there, as bits. Most places have one, and are done with. */
-  const there = new Map<number, number>(), laps = cores.map(() => new Map<number, { shape: Pt[]; to: Core }[]>()), cellOf = (x: number, z: number): number => keyOf(Math.floor(x / CELL), Math.floor(z / CELL));
+  const all = cores.map((c) => c.bounds), bounds: Bounds = { minX: Math.min(...all.map((b) => b.minX)), maxX: Math.max(...all.map((b) => b.maxX)), minZ: Math.min(...all.map((b) => b.minZ)), maxZ: Math.max(...all.map((b) => b.maxZ)) };
+  /** Which tiers have floor in this square metre, as bits: most places have one, and are done with. And on which of them another one begins there. */
+  const X0 = Math.floor(bounds.minX) - 1, Z0 = Math.floor(bounds.minZ) - 1, W = many ? Math.ceil(bounds.maxX) + 2 - X0 : 0, H = many ? Math.ceil(bounds.maxZ) + 2 - Z0 : 0, there = new Uint16Array(W * H), begins = new Uint16Array(W * H);
+  const squareOf = (x: number, z: number): number => { const i = Math.floor(x) - X0, j = Math.floor(z) - Z0; return i < 0 || j < 0 || i >= W || j >= H ? -1 : j * W + i; }, bitsAt = (x: number, z: number): number => { const k = squareOf(x, z); return k < 0 ? 0 : there[k]!; };
+  const laps = cores.map(() => new Map<number, { shape: Pt[]; to: Core }[]>());
   if (many) {
-    cores.forEach((c, i) => { for (let x = Math.floor(c.bounds.minX / CELL) * CELL; x < c.bounds.maxX; x += CELL) for (let z = Math.floor(c.bounds.minZ / CELL) * CELL; z < c.bounds.maxZ; z += CELL) {
-      let any = false; for (let u = 0; u <= CELL && !any; u += 0.5) for (let v = 0; v <= CELL && !any; v += 0.5) any = c.inside(x + u, z + v);
-      if (any) there.set(cellOf(x + 1, z + 1), (there.get(cellOf(x + 1, z + 1)) ?? 0) | (1 << i));
-    } });
+    if (cores.length > 16) throw new Error('more than fifteen tiers');
+    cores.forEach((c, i) => { for (let j = Math.floor(c.bounds.minZ); j <= c.bounds.maxZ; j++) for (let k = Math.floor(c.bounds.minX); k <= c.bounds.maxX; k++) if (c.covers(k + 0.5, j + 0.5)) there[squareOf(k + 0.5, j + 0.5)]! |= 1 << i; });
     cores.forEach((c, i) => { for (const j of lines[i]!.joins) {
       // The floor under the first steps of this tier is as high as it: it is what those steps rest on.
       const inX = -j.nx * LAP_M, inZ = -j.nz * LAP_M, shape: Pt[] = [[j.ax, j.az], [j.bx, j.bz], [j.bx + inX, j.bz + inZ], [j.ax + inX, j.az + inZ]], list = laps[cores.indexOf(j.to)]!;
       const x0 = Math.min(...shape.map((p) => p[0])), x1 = Math.max(...shape.map((p) => p[0])), z0 = Math.min(...shape.map((p) => p[1])), z1 = Math.max(...shape.map((p) => p[1]));
-      for (let cx = Math.floor(x0 / CELL); cx <= Math.floor(x1 / CELL); cx++) for (let cz = Math.floor(z0 / CELL); cz <= Math.floor(z1 / CELL); cz++) { const k = keyOf(cx, cz), l = list.get(k); if (l) l.push({ shape, to: c }); else list.set(k, [{ shape, to: c }]); }
+      for (let x = Math.floor(x0 - 1e-5); x <= Math.floor(x1 + 1e-5); x++) for (let z = Math.floor(z0 - 1e-5); z <= Math.floor(z1 + 1e-5); z++) { const k = squareOf(x, z); if (k < 0) continue; begins[k]! |= 1 << cores.indexOf(j.to); const l = list.get(k); if (l) l.push({ shape, to: c }); else list.set(k, [{ shape, to: c }]); }
     } });
   }
   const holds = (s: readonly Pt[], x: number, z: number): boolean => { let side = 0; for (let i = 0; i < 4; i++) { const [ax, az] = s[i]!, [bx, bz] = s[(i + 1) % 4]!, c = (bx - ax) * (z - az) - (bz - az) * (x - ax); if (Math.abs(c) < 1e-7) continue; if (side === 0) side = c > 0 ? 1 : -1; else if (c > 0 !== side > 0) return false; } return true; };
   /** The tier that begins here, on whose first steps one is. */
-  const lapAt = (i: number, x: number, z: number): Core | null => { const l = laps[i]!.get(cellOf(x, z)); if (l) for (const q of l) if (holds(q.shape, x, z) && q.to.inside(x, z)) return q.to; return null; };
+  const lapAt = (i: number, x: number, z: number): Core | null => { const k = squareOf(x, z); if (k < 0 || !(begins[k]! & (1 << i))) return null; const l = laps[i]!.get(k); if (l) for (const q of l) if (holds(q.shape, x, z) && q.to.inside(x, z)) return q.to; return null; };
   const heightOn = (i: number, x: number, z: number): number => {
     const c = cores[i]!;
     if (!many) { const y = c.height(x, z); return y === -Infinity ? low : y; }
@@ -356,14 +398,14 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'props' |
     if (lap) { const h = lap.height(x, z); if (h > y) return h; }
     if (y !== -Infinity) return y;
     // Over its edge: whatever is there, for whoever goes that way.
-    const edge = c.goesOn(x, z) + REACH_M, bits = there.get(cellOf(x, z)) ?? 0; let best = low;
+    const edge = c.goesOn(x, z) + REACH_M, bits = bitsAt(x, z); let best = low;
     for (let k = 0; k < cores.length; k++) if (k !== i && bits & (1 << k)) { const h = cores[k]!.height(x, z); if (h <= edge && h > best) best = h; }
     return best;
   };
   const shift = (wx: number, z: number, y: number): number => {
     if (!many) return 0;
-    const x = trueX(wx), sheet = sheetOf(wx), i = sheet === 0 ? 0 : sheet - TIER_SHEET + 1, bits = there.get(cellOf(x, z)) ?? 0; if (bits === 1 << i) return 0;
-    const lap = lapAt(i, x, z); if (lap && Math.abs(lap.height(x, z) - y) <= REACH_M) return onSheet(x, lap.sheet) - wx;
+    const x = trueX(wx), sheet = sheetOf(wx), i = sheet === 0 ? 0 : sheet - TIER_SHEET + 1, bits = bitsAt(x, z), lap = lapAt(i, x, z); if (bits === 1 << i && !lap) return 0;
+    if (lap && Math.abs(lap.height(x, z) - y) <= REACH_M) return onSheet(x, lap.sheet) - wx;
     const c = cores[i]; let best = i, h = c && c.inside(x, z) ? c.height(x, z) : -Infinity;
     if (h > y + REACH_M) h = -Infinity;
     const mine = h !== -Infinity;
@@ -380,10 +422,9 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'props' |
   }));
   const on = (x: number): number => { if (!many) return 0; const s = sheetOf(x); return s === 0 ? 0 : s - TIER_SHEET + 1; };
   const roomAt = (wx: number, z: number): RoomDef | null => { const i = on(wx), c = cores[i], x = i ? trueX(wx) : wx; if (!c) return null; const p = c.pieceAt(x, z); if (p) return rooms.get(p.def.room)!; const l = c.landAt(x, z); return l ? l.rooms[l.room[cornerOf(l, x, z)]!]! : null; };
-  const all = cores.map((c) => c.bounds), bounds: Bounds = { minX: Math.min(...all.map((b) => b.minX)), maxX: Math.max(...all.map((b) => b.maxX)), minZ: Math.min(...all.map((b) => b.minZ)), maxZ: Math.max(...all.map((b) => b.maxZ)) };
   return {
     tiers, bounds, walls: lines[0]!.walls, ledges: lines[0]!.ledges, lintels: lines[0]!.lintels, pieces: def.floors, roomAt,
-    floors: { sheets: cores.map((c) => c.sheet), bounds: cores.map((c) => c.bounds), shift, near: (x, z) => (many ? there.get(cellOf(x, z)) ?? 0 : 1), height: (n, x, z) => cores[n]!.height(x, z) },
+    floors: { sheets: cores.map((c) => c.sheet), bounds: cores.map((c) => c.bounds), shift, near: (x, z) => (many ? bitsAt(x, z) : 1), height: (n, x, z) => cores[n]!.height(x, z) },
     height: (x, z) => { const i = on(x); return i ? (cores[i] ? heightOn(i, trueX(x), z) : low) : heightOn(0, x, z); },
     inside: (x, z) => { const i = on(x); return i ? cores[i]?.inside(trueX(x), z) ?? false : cores[0]!.inside(x, z); },
     soil: (wx, z) => {
