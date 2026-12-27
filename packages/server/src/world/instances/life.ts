@@ -220,6 +220,7 @@ function roomSpot(def: DungeonDef, room: string): { x: number; z: number; yaw: n
 /** Dev: whatever bars the way to this room is dealt with, bosses in the order they are written, each with the levers that come after it. */
 function clearBefore(life: DungeonLife, at: { x: number; z: number }): void {
   const ground = groundOf(life.def.id), start = life.def.checkpoints[0]!, within = (): boolean => wayLength(navField(buildNav(life.zone.collision, ground.inside, 0.5, true), at.x, at.z, 600), start.x, start.z) < Infinity;
+  const use = (f: FixtureDef): void => { life.used.add(f.id); happen(life, `use:${f.id}`); runPending(life); for (const id in life.pools) { const p = life.pools[id]!; if (!p.told) { p.start = p.end = 0; p.from = p.to; p.told = true; happen(life, `pool:${id}:${p.level}`); runPending(life); } } };
   for (const b of life.def.bosses.filter((x) => !x.optional && !x.last)) {
     if (within()) break;
     const run = life.bosses.get(b.id)!, e = run.entity === null ? undefined : life.zone.enemies.get(run.entity);
@@ -227,8 +228,10 @@ function clearBefore(life: DungeonLife, at: { x: number; z: number }): void {
     if (e) { removeEntity(life.zone, e.id); run.entity = null; }
     happen(life, `boss:${b.id}:down`);
     runPending(life);
+    // The lever he was standing before, or the next one would have to fall for a door that only waits for somebody's hand.
+    for (const f of life.def.fixtures) if (isSwitch(f) && f.needs === `boss:${b.id}:down`) use(f);
   }
-  for (const f of life.def.fixtures) if (isSwitch(f) && !within()) { life.used.add(f.id); happen(life, `use:${f.id}`); runPending(life); for (const id in life.pools) { const p = life.pools[id]!; if (!p.told) { p.start = p.end = 0; p.from = p.to; p.told = true; happen(life, `pool:${id}:${p.level}`); runPending(life); } } }
+  for (const f of life.def.fixtures) if (isSwitch(f) && !life.used.has(f.id) && !within()) use(f);
   life.version++;
 }
 export const isSwitch = (f: FixtureDef): boolean => f.kind === 'lever' || f.kind === 'wheel';

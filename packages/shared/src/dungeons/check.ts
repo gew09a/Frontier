@@ -1,6 +1,6 @@
 import { ENEMIES, ENEMY_ABILITIES } from '../data/enemies.ts';
 import { AURAS } from '../data/auras.ts';
-import { GOODS } from '../data/goods.ts';
+import { GOODS, SPOILS } from '../data/goods.ts';
 import { UNIQUES } from '../items/uniques.ts';
 import { createCollisionWorld, resolveCollisions, type CollisionWorld } from '../world.ts';
 import { DUNGEON_CLIMB, DUNGEON_STOREY, gateColliderOf, groundOf } from './index.ts';
@@ -67,6 +67,10 @@ export function checkDungeon(def: DungeonDef): string[] {
   for (const t of def.turns ?? []) { if (!(t.from < t.to)) say(`turning floor ${t.id} has no width`); if (t.mps <= 0 || t.mps > TURNS_MOST) say(`turning floor ${t.id} runs at ${t.mps} m/s, and ${TURNS_MOST} is the most`); for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, r = (t.from + t.to) / 2; if (!g.inside(t.x + Math.sin(a) * r, t.z + Math.cos(a) * r)) { say(`turning floor ${t.id} runs through a wall`); break; } } }
   for (const p of def.pans ?? []) { if (!g.inside(p.x, p.z)) say(`pan ${p.id} is outside of the building`); if (p.r === undefined && (p.hx === undefined || p.hz === undefined)) say(`pan ${p.id} has no size`); }
   for (const p of def.props) if (!p.soft && !g.inside(p.x, p.z)) say(`a ${p.kind} stands outside of the building (${p.x}, ${p.z})`);
+
+  // Everybody who can fall in here has pockets that exist.
+  const here = new Set([...def.packs.flatMap((p) => p.members.map((m) => m.enemy)), ...def.bosses.flatMap((b) => [b.enemy, ...(b.twin ? [b.twin.enemy] : [])]), ...[...everyAct(def)].flatMap((a) => (a.t === 'summon' ? [a.enemy] : []))]);
+  for (const id of here) { const e = ENEMIES[id]; if (e && !Object.hasOwn(SPOILS, e.spoils)) say(`${id} carries unknown spoils ${e.spoils}`); for (const a of e?.abilities ?? []) if (!Object.hasOwn(ENEMY_ABILITIES, a)) say(`${id} uses unknown ability ${a}`); }
 
   // ── Words that have to mean something ──
   const mark = (m: string, by: string): void => { if (!Object.hasOwn(def.marks, m)) say(`${by}: unknown mark ${m}`); };

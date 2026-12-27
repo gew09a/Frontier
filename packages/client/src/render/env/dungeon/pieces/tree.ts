@@ -11,7 +11,7 @@ const sawn: Paint = { c: (f) => (f.g % 4 === 0 ? '#a07a48' : '#8d6a3d'), v: 0.09
 const heart: Paint = { c: (f) => (f.g % 5 === 0 ? '#5f4329' : f.g % 3 ? '#4a3421' : '#543b25'), v: 0.1, top: 0.12, surf: 'bark' };
 const brass: Paint = { c: '#8f6d33', v: 0.07, top: 0.24, surf: 'metal' };
 /** Resin that has stood for longer than there have been people. The light is in it. */
-const amber = (glow = 0.5): Paint => ({ c: (f) => (f.ny > 0.5 ? '#ffc65a' : f.g % 3 === 0 ? '#c97a1e' : f.g % 3 === 1 ? '#e09a30' : '#b8661a'), v: 0.12, top: 0.1, glow, surf: 'none' });
+const amber = (glow = 0.5): Paint => ({ c: (f) => { const n = Math.sin(f.x * 4.1 + f.y * 2.3) + Math.sin(f.z * 3.7 - f.y * 3.1); return f.ny > 0.75 ? '#f3b552' : n > 0.9 ? '#e8a03a' : n > 0 ? '#c67a1f' : n > -0.9 ? '#a55c14' : '#7f420c'; }, v: 0.16, top: 0.08, glow, surf: 'none' });
 const within: Paint = { c: '#4a2408', v: 0.05, top: 0, glow: 0.1, surf: 'none' };
 const SHEET: Paint = { c: '#c9bd9b', v: 0.07, top: 0.05, surf: 'none' };
 
@@ -35,16 +35,16 @@ const TAPPER: readonly (readonly (readonly [number, number])[])[] = [
   [[0.18, 0.46], [0.24, 0.36], [0.46, 0.62], [0.42, 0.7]], [[0.34, 0.72], [0.52, 0.56], [0.62, 0.68], [0.44, 0.84]], [[-0.22, 0.44], [-0.16, 0.34], [-0.4, 0.06], [-0.46, 0.12]],
 ];
 function amberLump(v: number): Prop {
-  const q = dice(v + 420), body = xf(rock(q, 1.0, { detail: 2, cuts: 3, rough: 0.05, squash: [0.92, 1.22, 0.72] }), { p: [0, 1.12, 0] });
+  const q = dice(v + 420), body = join(xf(rock(q, 1.0, { detail: 2, cuts: 9, rough: 0.09, depth: 0.7, squash: [1.0, 1.24, 0.74] }), { p: [0, 1.08, 0], r: [0, 0, 0.06 - v * 0.05] }), xf(rock(q, 0.62, { detail: 1, cuts: 6, rough: 0.08, squash: [1.1, 0.9, 0.9] }), { p: [0.66, 0.4, -0.18] }), xf(rock(q, 0.5, { detail: 1, cuts: 6, rough: 0.08, squash: [1, 1.1, 0.9] }), { p: [-0.72, 0.36, -0.1] }));
   const inside = v === 0 ? [LEAVES, LEAVES.map(([x, y]) => [x * 0.7 + 0.42, y * 0.7 + 0.3] as const)] : v === 1 ? DEER : TAPPER;
-  const shape = xf(join(...inside.map((p) => extrude(p, -0.03, 0.03))), { r: [0, -Math.PI / 2, 0], p: [0, 1.14, 0.735], s: v === 0 ? 0.9 : v === 1 ? 1.02 : 0.95 });
-  return [part(body, { ...amber(0.42), top: 0.16 }), part(shape, within), part(join(...Array.from({ length: 5 }, (_, i) => { const a = i * 1.3 + q(), d = 0.75 + q() * 0.3; return xf(rock(q, 0.16 + q() * 0.16, { detail: 1, cuts: 0, rough: 0.05, squash: [1.3, 0.5, 1.2] }), { p: [Math.sin(a) * d, 0.04, Math.cos(a) * d * 0.8] }); })), amber(0.5))];
+  const shape = xf(join(...inside.map((p) => extrude(p, -0.03, 0.03))), { r: [0, -Math.PI / 2, 0], p: [0, 1.14, 0.75], s: v === 0 ? 0.9 : v === 1 ? 1.02 : 0.95 });
+  return [part(body, amber(0.4)), part(shape, within), part(join(...Array.from({ length: 5 }, (_, i) => { const a = i * 1.3 + q(), d = 0.75 + q() * 0.3; return xf(rock(q, 0.16 + q() * 0.16, { detail: 1, cuts: 0, rough: 0.05, squash: [1.3, 0.5, 1.2] }), { p: [Math.sin(a) * d, 0.04, Math.cos(a) * d * 0.8] }); })), amber(0.5))];
 }
 /** What the Company left of one: sawn square, and the light gone out of it. */
 function amberDull(v: number): Prop {
   const q = dice(v + 430);
   return [
-    part(xf(warp(block(1.3, 1.6, 1.0, { y0: 0, bev: 0.05 }), (x, y, z) => [x * (1 - y * 0.08), y, z + (y > 1 ? 0.06 * Math.sin(x * 5) : 0)]), { r: [0, 0.1, 0] }), { c: (f) => (f.nz > 0.7 ? '#6d6458' : f.ny > 0.7 ? '#7d7262' : '#4d463e'), v: 0.08, top: 0.08, surf: 'none' }),
+    part(xf(warp(block(1.3, 1.6, 1.0, { y0: 0, bev: 0.05 }), (x, y, z) => [x * (1 - y * 0.08), y, z + (y > 1 ? 0.06 * Math.sin(x * 5) : 0)]), { r: [0, 0.1, 0] }), { c: (f) => (f.nz > 0.7 ? '#4b4038' : f.ny > 0.7 ? '#5a4d42' : '#372f2a'), v: 0.1, top: 0.06, surf: 'none' }),
     part(join(...Array.from({ length: 6 }, (_, i) => xf(block(1.24, 0.015, 0.02), { p: [0, 0.24 + i * 0.22 + q() * 0.04, 0.505], r: [0, 0.1, 0.01 * (i - 3)] }))), { c: '#2c2722', v: 0, top: 0, surf: 'none' }),
     part(xf(rock(q, 0.2, { detail: 1, cuts: 0, squash: [1, 0.9, 0.5] }), { p: [0.1, 0.9, 0.44] }), { ...within, c: '#211a14' }),
   ];
@@ -52,7 +52,7 @@ function amberDull(v: number): Prop {
 /** Where the wood has been hurt and has shut the place. */
 function vein(v: number): Prop {
   const q = dice(v + 440), runs: Poly[] = [], beads: Poly[] = [];
-  for (let i = 0; i < 5; i++) { const x = -0.7 + i * 0.36 + (q() - 0.5) * 0.2, l = 0.8 + q() * 1.5, y = 0.7 + q() * 0.7; runs.push(warp(tube([[x, y, 0.02], [x + 0.05, y - l * 0.4, 0.13], [x - 0.04, y - l, 0.09]], [0.05, 0.12 + q() * 0.06, 0.06], 7), (px, py, pz) => [px, py, pz * 0.7])); beads.push(xf(rock(q, 0.13 + q() * 0.08, { detail: 1, cuts: 0, rough: 0.03, squash: [0.9, 1.3, 0.8] }), { p: [x - 0.04, y - l - 0.06, 0.08] })); }
+  for (let i = 0; i < 5; i++) { const x = -0.7 + i * 0.36 + (q() - 0.5) * 0.2, l = 0.8 + q() * 1.5, y = 0.7 + q() * 0.7; { const w = 0.05 + q() * 0.035, line = Array.from({ length: 6 }, (_, k): V3 => [x + 0.05 * Math.sin(k * 1.7 + i), y - (l * k) / 5, 0.05 + 0.03 * Math.sin(k * 2.1)]); runs.push(tube(line, line.map((_, k) => w * (k === 0 ? 0.5 : 0.8 + 0.6 * q())), 7)); } beads.push(xf(rock(q, 0.09 + q() * 0.06, { detail: 1, cuts: 0, rough: 0.03, squash: [0.9, 1.3, 0.8] }), { p: [x - 0.04, y - l - 0.06, 0.08] })); }
   return [part(join(...runs, ...beads), amber(0.55))];
 }
 
@@ -102,7 +102,7 @@ function chips(v: number): Prop {
 }
 /** It was to be stirred every hour. */
 const stirrer = (): Prop => [part(join(xf(loft([{ y: -0.4, r: 0.07 }, { y: 4.6, r: 0.06 }], { n: 8 }), { r: [0.16, 0, 0.1] }), xf(block(0.52, 1.0, 0.07, { bev: 0.02 }), { p: [-0.46, 4.4, 0.72], r: [0.16, 0, 0.1] }), xf(block(0.7, 0.08, 0.08), { p: [0, 0.98, 0.16], r: [0.16, 0.6, 0.1] })), oak), part(join(xf(rock(dice(9), 0.36, { detail: 1, cuts: 0, squash: [1, 0.7, 1] }), { p: [0.02, 0, 0] }), tube([[-0.5, 4.0, 0.7], [-0.5, 3.4, 0.72]], [0.05, 0.012], 5)), amber(0.5))];
-const fungus = (v: number): Prop => { const q = dice(v + 490), one = (x: number, y: number, r: number): Poly => xf(warp(loft([{ y: -0.12, rx: r * 0.3, rz: r * 0.4 }, { y: -0.02, rx: r, rz: r * 0.85 }, { y: 0.05, rx: r * 0.8, rz: r * 0.6 }], { n: 12 }), (px, py, pz) => [px, py + 0.04 * Math.sin(px * 9), Math.max(-0.02, pz + r * 0.3)]), { p: [x, y, 0], r: [0.12, 0, (q() - 0.5) * 0.2] }); return [part(join(...Array.from({ length: 6 }, (_, i) => one((q() - 0.5) * 1.3, -0.7 + i * 0.3 + q() * 0.1, 0.2 + q() * 0.26))), { c: (f) => (f.ny > 0.4 ? (v ? '#8d8a7c' : '#8a6137') : v ? '#c4bfae' : '#c79a5e'), v: 0.1, top: 0.1, surf: 'none' })]; };
+const fungus = (v: number): Prop => { const q = dice(v + 490), one = (x: number, y: number, r: number): Poly => xf(warp(loft([{ y: -0.12, rx: r * 0.3, rz: r * 0.4 }, { y: -0.02, rx: r, rz: r * 0.85 }, { y: 0.05, rx: r * 0.8, rz: r * 0.6 }], { n: 12 }), (px, py, pz) => [px, py + 0.04 * Math.sin(px * 9), Math.max(-0.02, pz + r * 0.3)]), { p: [x, y, 0], r: [0.12, 0, (q() - 0.5) * 0.2] }); return [part(join(...Array.from({ length: 6 }, (_, i) => one((q() - 0.5) * 1.3, -0.7 + i * 0.3 + q() * 0.1, 0.2 + q() * 0.26))), { c: (f) => (f.ny > 0.4 ? (v ? '#6b5f4c' : '#7a5230') : v ? '#a3967c' : '#b5874e'), v: 0.1, top: 0.1, surf: 'none' })]; };
 /** Hundreds of holes, all of one size, all quite straight. */
 function borings(v: number): Prop {
   const q = dice(v + 500), at = Array.from({ length: 34 }, (): V3 => { const a = q() * TAU, d = Math.sqrt(q()); return [Math.sin(a) * d * 1.8, Math.cos(a) * d * 1.5, 0]; });

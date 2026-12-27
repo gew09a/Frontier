@@ -23,7 +23,7 @@ export const ROOMS: readonly RoomDef[] = [
   room('sill_stair', 'The Last Step', 2, 13, 'vault', 'tree_dark', 'wood'),
   room('chute', 'The Chip Chute', 0, 12.6, 'timber', 'tree_sawn', 'wood'),
   room('sill', 'The Sill', 2, 16, 'vault', 'tree_dark', 'wood'),
-  room('threshold', 'The Door', 2, 13, 'barrel', 'tree_dark', 'wood'),
+  room('threshold', 'The Door', 2, 14, 'barrel', 'tree_dark', 'wood'),
   room('heart', 'The Heart', 2, 21, 'vault', 'tree_black', 'hollow'),
 ];
 
@@ -103,7 +103,7 @@ export const POOLS: readonly PoolDef[] = [
 ];
 
 /** The staging was built round the spigot so that it could be turned to any tap. Nobody has oiled it since. */
-export const TURNS: readonly TurnDef[] = [{ id: 'staging', x: VAT.x, z: VAT.z, from: 4.9, to: 9.3, mps: 2.5, look: 'boards' }];
+export const TURNS: readonly TurnDef[] = [{ id: 'staging', x: VAT.x, z: VAT.z, from: 4.9, to: 9.3, mps: 2.5, look: 'staging' }];
 
 export const CHECKPOINTS: readonly CheckpointDef[] = [
   { id: 'crack', name: 'The Crack', x: 0, z: 73.4, yaw: Math.PI },

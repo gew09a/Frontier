@@ -73,7 +73,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   const inside = hallRoom(def, id, roofs);
   const first = styleOf(def.rooms[0]!.style), mood: EnvironmentView['mood'] = { sky: new THREE.Color(first.haze), fog: new THREE.Color(first.haze), fogNear: first.near, fogFar: first.far, exposure: 1 };
   const all: ReadonlySet<string> = new Set(def.rooms.map((r) => r.id)), haze = new THREE.Color(), eye = new THREE.Vector3(), bell = def.bosses.find((b) => b.last);
-  let room = def.rooms[0]!.id, seen = all, lastX = Infinity, lastZ = Infinity, begun = false, state: WireDungeon | null = null, clock: () => number = () => 0, hasEye = false;
+  let room = def.rooms[0]!.id, seen = all, lastX = Infinity, lastZ = Infinity, begun = false, dim = 0, wantDim = 0, state: WireDungeon | null = null, clock: () => number = () => 0, hasEye = false;
   const wet = surfaceUniforms.uWet;
 
   const survey = (x: number, z: number): void => {
@@ -93,6 +93,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
       water.set(next?.pools ?? {}); turns.set(next?.turning);
       state = next; clock = now;
     },
+    lampOut(out) { wantDim = out ? 1 : 0; },
     update(dt, timeSec, focus, camera) {
       if (camera) { eye.copy(camera.position); hasEye = true; things.eye(eye); }
       const { x, y, z } = focus;
@@ -107,6 +108,8 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
       begun = true;
       mood.fog.lerp(haze.set(st.haze), k); mood.sky.copy(mood.fog);
       mood.fogNear += (st.near - mood.fogNear) * k; mood.fogFar += (st.far - mood.fogFar) * k;
+      // Comes down fast and lifts slowly. The camera hangs behind him, so it has to be a little more than he would see.
+      if (dim > 0.004 || wantDim) { dim += (wantDim - dim) * (1 - Math.exp(-dt * (wantDim ? 7 : 1.8))); mood.fogNear += (6 - mood.fogNear) * dim; mood.fogFar += (15 - mood.fogFar) * dim; mood.fog.multiplyScalar(1 - 0.7 * dim); }
       // The camera stands in another room, behind a wall: that room makes way.
       const other = hasEye ? g.roomAt(eye.x, eye.z)?.id : undefined;
       for (const s of shells) s.open.value += ((other !== undefined && other === s.id && other !== room && !through(g, eye, x, z) ? 1 : 0) - s.open.value) * (1 - Math.exp(-dt * 12));

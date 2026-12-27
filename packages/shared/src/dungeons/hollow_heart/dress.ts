@@ -51,13 +51,13 @@ put('lamp', 41.66, 23, Q, { lift: 2.3 }); put('lamp', 46.34, 19.4, -Q, { lift: 2
 const LAKE: Pt[] = [[37, 13], [49, 13], [57, 7], [60, -4], [56, -15], [47, -21], [34, -21], [26, -19], [26, -2], [29.5, 7.5]], VATTED: Pt = [VAT.x, VAT.z];
 LAKE.forEach((a, i) => { const b = LAKE[(i + 1) % LAKE.length]!; if (i === 0 || i === 7) return; on('amber_vein', a, b, 0.32, VATTED, 0.06, { lift: 2.6 + (i % 3), v: i }); on('rib', a, b, 0.04, VATTED, 0.7, { s: 1.1 }); });
 for (const [x, z, a] of [[41.75, 9.4, 0], [46.25, 9.4, 0]] as const) put('rail', x, z, Q + a);
-for (const [x, z, v] of [[55.6, 3.8, 0], [51.6, -17, 1], [30, -16.6, 2], [30.2, 5, 0], [37.4, 10.8, 1]] as const) put('amber', x, z, x, { v, s: 1.1 });
+for (const [x, z, v] of [[55.6, 3.8, 0], [51.6, -17, 1], [30, -16.6, 2], [30.2, 5, 0], [37.4, 10.8, 1]] as const) put('amber', x, z, Math.atan2(VAT.x - x, VAT.z - z), { v, s: 1.1 });
 put('stirrer', 33.4, -14.6, 0.5); put('stirrer', 53.6, 8, -0.7); put('candles', 47.6, 5.4, 0, { v: 1 }); put('candles', 36.6, -13.2, 0, { v: 2 }); put('hose', 44.8, 6.8, 0.6, { v: 1 });
 
 // ── The rings. Ledge by ledge the Company stops ──
 put('lamp', 15.96, -26, -Q, { lift: 2.2 }); on('notice', [16, -29], [4, -29], 0.3, [10, -25], 0.06, { lift: 1.7, v: 1 }); put('rib', 4.8, -21.4, 0, { s: 0.9 }); put('rib', 15.2, -28.2, 0, { s: 0.9 }); put('amber_vein', 14, -28.94, 0, { lift: 1.2 }); put('saw', 6, -28.8, 0.05); put('chips', 4.9, -27.8, 0.6, { s: 0.8 }); put('candles', 13.2, -21.6, 0, { v: 2 });
 put('skull', 1.6, -27.4, 0.8); put('fungus', 0, -28.34, 0, { lift: 1.8 }); put('fungus', 1.4, -21.46, Math.PI, { lift: 2.4, v: 1 });
-put('rib', -5, -28.6, 0); put('rib', -15.2, -23, 0, { s: 0.9 }); put('amber', -13.6, -27.2, 0.7, { v: 1 }); put('amber_vein', -8.4, -29.1, 0.09, { lift: 2.2, v: 1 }); put('candle_stand', -5.2, -21.4); put('fungus', -11, -19.8, 2.9, { lift: 2 }); put('coats', -6.6, -20.15, Math.PI - 0.1, { lift: 1.6 });
+put('rib', -5, -28.6, 0); put('rib', -15.2, -23, 0, { s: 0.9 }); put('amber', -13.6, -27.2, 0.9, { v: 1 }); put('amber_vein', -8.4, -29.1, 0.09, { lift: 2.2, v: 1 }); put('candle_stand', -5.2, -21.4); put('fungus', -11, -19.8, 2.9, { lift: 2 }); put('coats', -6.6, -20.15, Math.PI - 0.1, { lift: 1.6 });
 on('amber_vein', [-16, -28.5], [-27, -16], 0.45, [-20, -19], 0.06, { lift: 2 }); on('amber_vein', [-16, -22], [-27, -8.6], 0.5, [-20, -19], 0.06, { lift: 1.8, v: 1 }); put('fungus', -26.94, -14.4, Q, { lift: 1.4 }); put('rib', -32.8, -9.3, 0, { s: 0.8 });
 
 // ── The window: a deer, and leaves, and a man with a mallet, as clear as behind glass ──
@@ -85,6 +85,6 @@ put('candles', -10.4, 10.3, 0, { v: 1 });
 const HEART: Pt[] = [[-6, -8], [-1, -15], [8, -18], [17, -12], [21, 0], [16, 13], [5, 17], [-6, 11.8]], MID: Pt = [PITH.x, PITH.z];
 HEART.forEach((a, i) => { const b = HEART[(i + 1) % HEART.length]!; on('rib', a, b, 0.02, MID, 0.75, { s: 1.2 }); if (i !== 7) on('socket', a, b, 0.5, MID, 0.06, { lift: 1.5, v: i }); });
 for (const [x, z, v] of [[8, -15.8, 0], [19.2, 1.4, 1], [6.4, 15, 0], [-5, -4.4, 1]] as const) put('amber_dull', x, z, Math.atan2(PITH.x - x, PITH.z - z), { v });
-put('saw', 14.4, -12, -0.7); put('skull', -2.2, 9.8, 0.6); put('hose', 1.4, -13.6, 0.3); put('twigs', -4.2, 9.4, 0.4);
+put('candles', 6.4, -14.6, 0, { v: 2 }); put('candles', 18.4, 3.2, 0, { v: 2 }); put('candles', 4.4, 14.4, 0, { v: 2 }); put('candles', -4.4, -2.6, 0, { v: 2 }); put('saw', 14.4, -12, -0.7); put('skull', -2.2, 9.8, 0.6); put('hose', 1.4, -13.6, 0.3); put('twigs', -4.2, 9.4, 0.4);
 
 export const PROPS: readonly PropDef[] = out;
