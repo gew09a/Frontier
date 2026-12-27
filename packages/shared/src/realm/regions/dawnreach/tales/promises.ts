@@ -45,7 +45,7 @@ export const PROMISES: Readonly<Record<string, TaleDraft>> = {
   },
   east_road: {
     level: 22, name: 'Salt Uphill', giver: 'coulter', after: ['the_list', 'the_answer'], weight: 0.7,
-    text: 'My coach ought to go east, into the Highmarch. The driver says that the hounds sat down in the road, like people at a play.\n\nWalk it for me, up to the first town. If you get there, my horses will.',
+    text: 'My coach ought to go east, into the Highmarch. The driver says the hounds sat down in the road, like people at a play.\n\nWalk it for me. If you get there, my horses will.',
     calls: 'They\'ll look at your teeth and count you! It\'s only how they say hello!',
     wait: 'East gate, and keep the river on your right. Don\'t mind the box hedge with the eyes. It\'s a swan.',
     done: 'How many did they make it?\n\nI\'ll put the grey on. He likes a hill, he likes to look down on people. If you\'re up there again, you might mention that we didn\'t stop coming because of them.',

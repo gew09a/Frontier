@@ -13,10 +13,10 @@ export const EVENING: Readonly<Record<string, TaleDraft>> = {
   },
   three_nights: {
     level: 22, name: 'Tuesdays, Thursdays, Saturdays', giver: 'abney', ender: 'noll', after: ['the_list', 'the_answer'],
-    text: 'He goes out of an evening with a lamp burning, the master, and he comes home happy, and there\'s less of him. So I followed the carriage, with a ladle.\n\nIt\'s the old priory, west. They go in with a light and come out without one. You go in, and read three of the tags. Then ask Noll Ember, he does the lamps.',
+    text: 'He goes out of an evening with a lamp, the master, and comes home happy, and there\'s less of him.\n\nIt\'s the old priory, west. They come out without the light. Go in, and read three of the tags. Then ask Noll Ember.',
     calls: 'Don\'t let them give you anything to eat! I know the caterer!',
     wait: 'Don\'t let them give you anything to eat. That\'s not superstition. It\'s only that I know the caterer.',
-    done: 'That\'s a good lamp, there\'s weeks in that. Who\'d put it out?\n\nThere\'s writing. "The gate." "The ninth of January." "Edmund." It\'s not the lamp they\'re putting out, is it? They\'ve only used the lamp to hold it by.\n\nSo somebody did tell them. They\'ve just had it seen to.',
+    done: 'That\'s a good lamp, there\'s weeks in that. Who\'d put it out?\n\n"The gate." "The ninth of January." "Edmund." It\'s not the lamp they\'re putting out, is it? It only holds the thing.\n\nSo somebody did tell them. They\'ve had it seen to.',
     goals: [[explore('cloister', 'The garth of the old priory', { at: by('cloister', 'se', 55, { want: 'flat', within: 40 }), r: 30 })], [use('dead_lamp', 3, 'Tags read', 'cloister'), see('Take the tags to Noll Ember')]], pay: { gear: ['neck', 'trinket'] },
   },
   tapers: {
@@ -45,7 +45,7 @@ export const EVENING: Readonly<Record<string, TaleDraft>> = {
   },
   hole_in_hat: {
     level: 23, name: 'Somebody Knocking', giver: 'kezia', after: ['sunken'], hard: true, weight: 1.6,
-    text: 'That man with the hole in his hat? Well, he\'s out. Forty people threw him in, and they\'ve sort of run together. He\'s huge!\n\nHe goes round the lake and knocks at doors. He knocked at mine. It\'s a tent!',
+    text: 'That man with the hole in his hat? He\'s out. Forty people threw him in, and they\'ve sort of run together. He\'s huge!\n\nHe goes round the lake and knocks at doors. He knocked at mine. It\'s a tent!',
     calls: 'Get in close! It\'s the cold all round him that gets you!',
     wait: 'He says something, when he knocks. It\'s always the same three words. I put the pillow over my head.',
     done: 'Did he say it? "Open the gate"? I\'d got it down as "over the gate". I thought he\'d lost a ball.\n\nThere was a lady on the road, in one shoe. She\'d suddenly remembered that somebody was at the door. I gave her my towel.',
@@ -61,7 +61,7 @@ export const EVENING: Readonly<Record<string, TaleDraft>> = {
   },
   chair: {
     level: 24, name: 'Edmund', giver: 'lisle', after: ['cloakroom'], hard: true, group: 3, weight: 2.2,
-    text: 'There is a lamp with my son\'s name on it. I have a card of my own, you see. I have decided that I\'d rather mind.\n\nPlease go down to the Chair, and end it, and see that everything is lit.',
+    text: 'There is a lamp with my son\'s name on it. I have a card of my own, you see. I have decided that I\'d rather mind.\n\nPlease go down to the Chair, and see that everything is lit.',
     calls: 'He was afraid of moths, my son! You see, I\'m practising!',
     wait: 'He was afraid of moths. He was eleven before he\'d sleep with the window open. You see, I\'m practising.',
     done: 'The lights went on along the whole hill. Hugh sat on the stairs. He said, "We had a boy, Honor. Where is he?"\n\nSo now there are two of us to miss him. It is a great deal better than one.',

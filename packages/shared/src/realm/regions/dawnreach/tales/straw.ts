@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const STRAW: Readonly<Record<string, TaleDraft>> = {
   dear_tom: {
     page: 1, level: 19, name: 'Dear Tom', giver: 'hester', ender: 'tarrant', weight: 0.5,
-    text: 'My Tom\'s with the Ninth. I get a letter every Monday, and I\'ve kept them all, and I\'ve never once written back.\n\nI have now. It\'s only the one line. Would you take it to him? By hand. He\'ll be out on the field, with the garrison.',
+    text: 'My Tom\'s with the Ninth. I get a letter every Monday, and I\'ve never once written back.\n\nI have now. It\'s only the one line. Would you take it to him? By hand. He\'ll be out on the field, with the garrison.',
     calls: 'He\'ll have his collar up! He always has his collar up!',
     wait: 'Out on the field, with the rest of them. He\'ll have his collar up.',
     done: '"Private T. Pole." Second rank, ninth along. Go and give it him.\n\nNo? You\'ve seen, then. I painted that mouth.\n\nI can\'t sign for this. I\'ll cross us out. But you keep hold of it. There\'s something I want to try.',
@@ -29,7 +29,7 @@ export const STRAW: Readonly<Record<string, TaleDraft>> = {
   },
   roll_call: {
     page: 2, level: 19, name: 'Evening Roll', giver: 'tarrant', after: ['dear_tom'], weight: 1.2,
-    text: 'A man must be called by name, or his pay stops. So every evening I read them the roll.\n\nThree weeks ago somebody answered. "Here, Corporal." Would you beat the drum tonight, and let me read? I want to hear at which name it is.',
+    text: 'A man must be called by name, or his pay stops. Every evening I read them the roll.\n\nThree weeks ago somebody answered. "Here, Corporal." Would you beat the drum tonight, and let me read? I want to hear at which name.',
     calls: 'Middle of the field! Once you\'ve started, finish! It\'s rude not to!',
     wait: 'The drum\'s in the middle of the field. Once you\'ve started, finish. It\'s rude not to.',
     done: 'I watched their mouths. I painted those mouths. They don\'t move.\n\nIt comes from behind them. From the north, a long way. And I\'ll tell you at which name it was. "Pole, Thomas." "Here, Corporal."\n\nSo somebody wants that letter. I only can\'t shout so far.',

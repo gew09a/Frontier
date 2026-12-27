@@ -17,7 +17,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
   },
   leather_goods: {
     level: 20, name: 'A Welcome Addition to Local Trade', giver: 'bale', after: ['harvesters'], weight: 1.3,
-    text: '"A leather works, a welcome addition to local trade." They\'re taking the farms\' plough teams. Boots, you see. There\'s a big roan, he used to do my deliveries. He looked in my basket.\n\nHide and Lime, it\'s called. Shut it.',
+    text: '"A welcome addition to local trade." They\'re taking the farms\' plough teams. Boots, you see. There\'s a big roan, he used to do my deliveries. He looked in my basket.\n\nHide and Lime, it\'s called. Shut it.',
     calls: 'He\'s got a white sock! He answers to "Loaf"!',
     wait: 'He\'s a roan with a white sock. He answers to "Loaf". He never had another name.',
     done: 'There\'s thirty-one of them, out in the lane, blocking the road. Loaf walked in as though he\'d only been round the block. I said, "You\'re late."\n\nI\'ve told the Gazette it\'s shut. They asked if I could say it had "moved".',
@@ -25,7 +25,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
   },
   improvements: {
     level: 21, name: 'Improvements to the Road', giver: 'coyle', after: ['home', 'spelled'], weight: 1.2,
-    text: 'My sister\'s got the stable in Aldercote. We don\'t write. We send a wave. And at the Riverhand Toll they had my carter in for two hours. What\'s it a signal for?\n\nThey\'ve drawn it. It\'s a picture of my hand.',
+    text: 'My sister\'s got the stable in Aldercote. We don\'t write. We send a wave. At the Riverhand Toll they had my carter in for two hours over it.\n\nThey\'ve drawn it. It\'s a picture of my hand.',
     calls: 'I\'d send a wave with you! I don\'t dare to!',
     wait: 'I\'d send a wave with you. I don\'t dare to. I\'ll just stand here.',
     done: 'It\'s gone through! Lark says that Ruth looked at it, and she said, "What does he want?" Eleven years!\n\nI got the drawing. It\'s really very good. I\'m going to send it to her. I\'ve written "nothing" on the back.',
@@ -105,7 +105,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
   },
   not_a_hill: {
     level: 24, name: 'It Isn\'t Good News', giver: 'bray', after: ['bayonets', 'hayrick', 'on_the_plinth'], weight: 2.2, hard: true, group: 3,
-    text: 'Good news! No. I can\'t do it. "The new pavilion on the hill was greatly admired." It\'s a keep! They can see it over my head!\n\nIf you go up there and take it, I\'ll tell them what it is.',
+    text: 'Good news! No. I can\'t do it. "The new pavilion on the hill was greatly admired." It\'s a keep! They can see it over my head!\n\nYou take it, and I\'ll tell them what it is.',
     calls: 'Taxman\'s Hill! I\'m to cry it at noon! It\'s ten to twelve!',
     wait: 'It\'s ten to twelve. I\'ve been stood here since ten to twelve yesterday.',
     done: 'I rang the bell, and I said, "There\'s a castle on that hill! And somebody\'s just gone up there and TAKEN it!" Nobody said a word.\n\nAnd then old Nayle, up in the tower, shouted down, "WE KNOW!" And everybody laughed. The whole square.',
@@ -113,7 +113,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
   },
   correction: {
     level: 24, name: 'A Correction', giver: 'bray', ender: 'button', after: ['not_a_hill'], weight: 0.6,
-    text: 'There\'s a bit in the paper called "Corrections". It\'s always been empty. I\'ve written one. "For harvesters read soldiers. For hayrick, for pavilion, for school."\n\nAsk Mrs Abney what she thinks. Then take it to the boy with the papers.',
+    text: 'There\'s a bit in the paper called "Corrections". It\'s always been empty. I\'ve written one. "For harvesters read soldiers. For hayrick, for pavilion, for school."\n\nTake it to Mrs Abney, and then to the boy with the papers.',
     calls: 'He\'ll want a penny for it! Give him tuppence!',
     wait: 'He\'ll want a penny for it. Give him tuppence.',
     done: 'This is TODAY\'S! It\'s never today\'s!\n\nCan I shout it? What, even the bit about the hayrick? I\'ve sold these for two years, and I just shout what they say. I can read, you know. I never thought that there was anything in it.',

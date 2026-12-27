@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const BOOTS: Readonly<Record<string, TaleDraft>> = {
   one_owner: {
     level: 21, name: 'One Previous Owner', giver: 'merrial', ender: 'mullins', after: ['spelled'], weight: 0.6,
-    text: 'I bought these for my brother, for his birthday. From Hanna Latch, on the market. That\'s my mend, on the heel, in blue. They\'re Rob\'s.\n\nWould you ask her? I went to ask, and I bought a pair of laces.',
+    text: 'I bought these for my brother, from Hanna Latch, on the market. That\'s my mend, on the heel, in blue. They\'re Rob\'s.\n\nWould you ask her? I went to ask, and I bought a pair of laces.',
     calls: 'She\'s nice. That\'s what makes it hard.',
     wait: 'She\'s on the market. She\'s nice. That\'s what makes it hard.',
     done: 'Hanna said me? That\'s friendship.\n\nA man says, there\'s crates at such a place, bring them down. I never opened one. You can tell by the weight, though. Which one was it bought them? Oh, no. Not Merrial.',

@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const OUT: Readonly<Record<string, TaleDraft>> = {
   one_kettle: {
     level: 20, name: 'One Kettle', giver: 'tranter', after: ['home', 'spelled'], weight: 1.4,
-    text: 'There\'s forty lads in the willows with one kettle, and provost\'s men all round them, so they can\'t light it. I haven\'t told you that.\n\nI\'ve made it thick. Set the pot down by them. And put six provost\'s men down as well.',
+    text: 'There\'s forty lads in the willows with one kettle, and provost\'s men all round, so they can\'t light it. I haven\'t told you that.\n\nSet the pot down by them. And put six provost\'s men down as well.',
     calls: 'And I want the pot back! Say it\'s from nobody!',
     wait: 'Keep it level. And I want the pot back.',
     done: 'They sent the pot back. Washed! There was a bit of paper in it. "Forty-one, please."\n\nDon\'t you go telling them up in the city. They\'ll want to know which column it goes in. It\'s soup. It\'s for whoever\'s under the lid.',

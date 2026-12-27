@@ -13,7 +13,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
   },
   receipts: {
     level: 20, name: 'Signed For', giver: 'constance', after: ['requisition', 'spelled'],
-    text: 'A robber doesn\'t leave a receipt. I\'ve got eleven. "One pig, with thanks." It\'s all numbered, and it\'s signed, and I can\'t read it.\n\nI want five more, off those men in the hops. I\'m going to send somebody a bill.',
+    text: 'A robber doesn\'t leave a receipt. I\'ve got eleven. "One pig, with thanks." It\'s all signed, and I can\'t read it.\n\nI want five more, off those men in the hops. I\'m going to send somebody a bill.',
     calls: 'Inside the hat, mostly! They\'re very careful of them!',
     wait: 'Inside the hat, mostly. They\'re very careful of them.',
     done: '"For the Commanding Officer. A. Strake, Col." Colonel Strake\'s dead. He fell at the Long Dyke. He\'s a statue! I gave tuppence towards the horse!\n\nWhere do you send a bill to a statue?',
@@ -32,7 +32,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     text: 'My husband\'s with the Ninth, thank you. He writes every Monday.\n\nAnd on Sunday I heard him whistle, in the willows, over the river. He always gets the same note wrong. I didn\'t shout. Will you go and see who it is?',
     calls: 'Go quietly! And don\'t say it was me who asked!',
     wait: 'Over the bridge and up the far bank. If it stops when you tread on something, stand still, he\'ll start again. He can\'t help it.',
-    done: 'Annis sent you. No, you\'re not to say, I know. Is she angry?\n\nI\'m Will. I\'m the one who\'s with the Ninth. Is it right that I write to her? Every week?\n\nTom Pole? He\'d the blanket next to mine, going up. There\'s forty-one of us came back. Don\'t tell his mum it was me that said.',
+    done: 'No, you\'re not to say who sent you, I know. Is she angry?\n\nI\'m Will. I\'m the one who\'s with the Ninth. Do I really write to her? Every week?\n\nTom Pole? He\'d the blanket next to mine, going up. Forty-one of us came back.',
     goals: [see('Find whoever is whistling')],
   },
   better_letters: {
@@ -77,7 +77,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
   },
   on_the_plinth: {
     level: 21, name: 'The Man on the Horse', giver: 'verity', ender: 'bray', after: ['whistle'], weight: 0.4,
-    text: 'Are you going up to the city? It\'s three years on Friday, and they\'ve a crier who likes to do a special. Colonel Strake, how he fell.\n\nGive her a line from me. It\'s what he said, under the north wall, in the snow, with his hat off. "Open the gate."',
+    text: 'Are you going up to the city? It\'s three years on Friday, and they\'ve a crier who does a special. Colonel Strake\'s fall.\n\nGive her a line from me. It\'s what he said, under the north wall, in the snow. "Open the gate."',
     calls: 'Do tell her that it\'s a good likeness! We could see it over the parapet!',
     wait: 'Her name\'s Bray. One hears her before one sees her. "Open the gate." That\'s all of it.',
     done: '"Open the gate." But there\'s no gate at the. Oh. He came here. He said it to us.\n\nI was on that night. There was knocking, and somebody told me it was the wind, and I called out that it was windy.',
