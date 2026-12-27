@@ -8,7 +8,7 @@ import { addEntity, removeEntity } from '../../sim/zone.ts';
 import { bossDown, resetBoss, startBoss, type BossRun } from './bosses.ts';
 import type { DungeonLife } from './life.ts';
 import { forceCast, happen } from './script.ts';
-import { beginFight, noFight, type Fight } from './share.ts';
+import { beginFight, fightOf, noFight, type Fight } from './share.ts';
 import { pairOf, rouseTwin, twinDied } from './twins.ts';
 import { ENEMY_ABILITIES } from '@frontier/shared';
 
@@ -17,10 +17,11 @@ export interface PackRun { def: PackDef; fight: Fight; alive: Set<number>; /** S
 
 /** Brings an enemy into line with the number of players, at the same share of health. */
 export function measure(life: DungeonLife, e: EnemyEntity, size = life.size): void {
-  const k = dungeonScale(size, e.def.rank), s = enemyStats(e.def, e.level), share = e.hp / e.stats.maxHp;
+  const without = fightOf(life, e)?.without ?? 0, k = dungeonScale(size, e.def.rank, without), s = enemyStats(e.def, e.level), share = e.hp / e.stats.maxHp;
   e.stats = { ...s, maxHp: Math.round(s.maxHp * k.health), power: s.power * k.power };
   e.hp = share * e.stats.maxHp;
   e.measuredFor = size;
+  e.without = without;
 }
 
 export function makeFoe(life: DungeonLife, id: EnemyId, level: number, x: number, z: number, yaw: number, roam: number, post: NonNullable<EnemyEntity['post']>, size = life.size): EnemyEntity {

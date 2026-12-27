@@ -167,7 +167,7 @@ tale('crossed_out', 4, 'Three Bowls', 'bet', {
   text: 'You saw three bowls. The grey ones take anybody over fifteen. Ned\'s sixteen in May.\n\nThere\'s a woman in Larkwell who writes down who\'s dead.',
   calls: 'Edmund Ashlock. Get her to put a line through it.',
   wait: 'She\'ll not like it. Ask her anyway. If she says no, ask her how old hers were.',
-  done: 'Shut the door first.\n\nEdmund. Ashlock. There. "Of a fever."',
+  done: 'Come closer first.\n\nEdmund. Ashlock. There. "Of a fever."',
   cheers: 'You couldn\'t tell it from the others, could you?\n\nI don\'t care for how easy it was.',
   goals: [{ t: 'talk', label: 'Ask the Reeve to tell a lie' }],
 });
@@ -341,7 +341,7 @@ tale('burrowkin', 7, 'Candles in the Dark', 'dunn', {
   text: 'Burrowkin. Up to your knee, and always one more than you counted. Their candles are tallow. I didn\'t ask what kind.',
   calls: 'The ones with kegs first, if you like your face!',
   wait: 'Down the ramp. You\'ll smell it. It smells like cooking.',
-  done: 'Ten fewer lights. I count them every night, one for each of mine.',
+  done: 'Eight fewer lights. I count them every night, one for each of mine.',
   cheers: 'I\'ve stopped looking for whoever that belonged to.',
   goals: [{ t: 'kill', enemies: ['burrowkin', 'fusetosser'], count: 8, label: 'Burrowkin slain', area: 'candlepit' }], pay: { gear: { slot: 'feet', ilvl: 7, rarity: 'uncommon' } },
 });

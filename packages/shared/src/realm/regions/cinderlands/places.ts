@@ -49,7 +49,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['waiting_rows*2', 'travellers'],
   },
   buried_bastion: {
-    name: 'The Buried Bastion', blurb: 'Three hundred and twelve, and a garrison. Only the top of the wall shows, and the man on it.', levels: [41, 42], at: by('cinderlands_ruin_3'), r: 160, every: 38,
+    name: 'The Buried Bastion', blurb: 'Under it, three hundred and twelve people and a garrison. Only the wall top shows, and a man on it.', levels: [41, 42], at: by('cinderlands_ruin_3'), r: 160, every: 38,
     packs: [{ who: ['casting'], share: 4 }, { who: ['casting', 'casting'], share: 2 }, { who: ['wall_casting'], share: 1, levels: [42, 42] }],
     grounds: ['battle*2', 'burnt_hamlet', 'diggings', 'paupers'],
   },
@@ -106,7 +106,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['charcoal*2', 'foundry*3', 'burnt_farm'],
   },
   red_seam: {
-    name: 'The Red Seam', blurb: 'Here he cut her, and hung a gate in it, so that she would run and never fill.', levels: [45, 46], at: by('cinderlands_landmark_2', 'ne', 135), r: 165, every: 40,
+    name: 'The Red Seam', blurb: 'Here Quarrel cut her, and hung a gate in it, so that she would run and never fill.', levels: [45, 46], at: by('cinderlands_landmark_2', 'ne', 135), r: 165, every: 40,
     packs: [{ who: ['salamander', 'salamander'], share: 3 }, { who: ['sluiceman', 'sluice_archer', 'night_stoker'], share: 3 }, { who: ['hearth_fat'], share: 1 }, { who: ['slag_brute'], share: 2 }],
     grounds: ['foundry', 'tor*2', 'diggings', 'battle'],
   },

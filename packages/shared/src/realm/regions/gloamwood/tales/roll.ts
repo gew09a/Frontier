@@ -12,15 +12,15 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
     text: 'Rows A to F, all sold! It\'s soldiers. They stand back to back all night, in a camp north of here, and then they come in and cry.\n\nClear that camp? My regulars can\'t get a bench.',
     calls: 'One of them coughs first, and then they all do! You\'ll hear it!',
     wait: 'Somebody up there always coughs first, and then they all do. You\'ll hear it from the road.',
-    done: 'They\'re all free! One of them still comes. He\'s got a plain coat on now, and when it\'s over he says thank you. Not to me. He says it to the noon.\n\nWe\'ve been selling it for thirty years. I\'d never have thought of that.',
+    done: 'All six rows back! One soldier still comes. He\'s got a plain coat on now, and when it\'s over he says thank you. Not to me. He says it to the noon.\n\nWe\'ve been selling it for thirty years. I\'d never have thought of that.',
     goals: [hold('back_to_back', 'The camp Back to Back cleared')], pay: { gear: ['back', 'feet', 'trinket'] },
   },
   my_hands: {
     level: 37, name: 'I Can See My Hands', giver: 'isbel', after: ['to_candlecross'], minLevel: 35, weight: 1.2,
-    text: 'I can see my hands. I don\'t like it! Soldiers have put a great light on the rise, northwest, and the perch have gone mad.\n\nPut it out. I\'d sooner it was between me and the fish.',
+    text: 'I can see my hands. I don\'t like it! Soldiers have put a great light on the rise, northwest, and the perch have gone mad.\n\nPut it out. I\'d sooner the fish couldn\'t see me coming.',
     calls: 'Breathe through a cloth! It\'s mostly wings!',
     wait: 'Northwest, up the rise. Breathe through a cloth. It\'s mostly wings.',
-    done: 'There. That\'s better. Where are you? Say something. Good. They bite as though they\'d thought about it.\n\nI\'d never seen what colour the boat was. I\'ve painted it. In the dark, so I couldn\'t tell you. It\'s a great weight off me.',
+    done: 'There. That\'s better. Where are you? Say something. Good. The perch bite as though they\'d thought about it.\n\nI\'d never seen what colour the boat was. I\'ve painted it. In the dark, so I couldn\'t tell you. It\'s a great weight off me.',
     goals: [hold('moth_beacon', 'The Moth Beacon put out')], pay: { gear: ['hands', 'head', 'waist'] },
   },
   not_wet: {
@@ -73,7 +73,7 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
   },
   through_the_chinks: {
     level: 39, name: 'Don\'t Say Yours', giver: 'tilda', after: ['chinks'], minLevel: 37, weight: 1.7, hard: true,
-    text: 'Don\'t say your name. There\'s a fort to the east where they only whisper. At night they put their mouths to the chinks. "Annis, Fifty-Two. Come outside, Annis."\n\nFour have gone. You do, if somebody says it nicely. Take that fort.',
+    text: 'Don\'t say your name. There\'s a fort to the east where they only whisper. At night they put their mouths to the chinks. "Annis, Fifty-Two. Come outside, Annis."\n\nFour have gone. People go, if it\'s said nicely. Take that fort.',
     calls: 'They\'ll have yours by now! When they say it, say something rude!',
     wait: 'They\'ll have yours by now. When they say it, say something rude.',
     done: 'Hark at that! You can\'t hear yourself think! Tilda, Number One! They\'re home, the four of them. One would have stayed. It was years since anybody had asked for him.\n\nWell, that told us. We say good night to next door now. By name.',
@@ -89,10 +89,10 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
   },
   reads_already: {
     level: 41, name: 'He\'d Read It Already', giver: 'wilkin', after: ['deacon', 'through_the_chinks', 'forty_lamps'], minLevel: 38, weight: 2.4, hard: true, group: 3,
-    text: 'He used to do our readings, in the dark. He\'s gone over to them now, he\'s got the Blind Keep, southeast of here, and he\'s reading out the whole town.\n\nWhoever he reads out is theirs. Stop him?',
+    text: 'The man who did our readings, in the dark, has gone over to the soldiers. He\'s got the Blind Keep, southeast of here, and he\'s reading out the whole town.\n\nWhoever he reads out is theirs. Stop him?',
     calls: 'Fingers in your ears, and hum! Take people who can\'t sit still!',
     wait: 'Put your fingers in your ears, and hum. Don\'t mind how it sounds. Nobody\'s going to ask you to do it twice.',
-    done: 'It\'s quiet. Isn\'t it? Or have I got a leaf in? I\'ve got the book. I do a page a day.\n\nI\'m only saying hello. "Hello, Walter. Hello, Hob." There was a bit of room at the end. I put Susan.',
+    done: 'It\'s quiet. Isn\'t it? Or have I still got a leaf in my ear? I\'ve got the book. I do a page a day.\n\nI\'m only saying hello. "Hello, Walter. Hello, Hob." There was a bit of room at the end. I put Susan.',
     goals: [hold('blind_keep', 'The Blind Keep taken')], pay: { gear: ['weapon', 'shoulders', 'neck'], rarity: 'epic', ilvl: 42 },
   },
 };

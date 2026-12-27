@@ -80,6 +80,8 @@ export const ACTION_IDS = Object.keys(ALL_ACTIONS) as BoundId[];
 /** May this one know that there is such a key? */
 export const isTold = (a: BoundId, s: { dev: boolean; desk: unknown }): boolean => (a === 'dev' ? s.desk !== null : a !== 'fly' || s.dev);
 export const isHud = (a: BoundId): a is HudId => a in HUD_ACTIONS;
+/** These are about the others of a party. */
+export const isMate = (a: BoundId): boolean => a === 'party2' || a === 'party3' || a === 'party4' || a === 'party5';
 
 /** Ctrl, Alt, Shift: always written in this order. */
 export const chordOf = (code: string, shift: boolean, ctrl: boolean, alt: boolean): string => `${ctrl ? 'Ctrl+' : ''}${alt ? 'Alt+' : ''}${shift ? 'Shift+' : ''}${code}`;

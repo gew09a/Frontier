@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { onSheet, BAR_SLOTS, ENEMIES, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, FeedbackNote, GameContext } from '../contracts.ts';
 import { createFrameMeter } from '../debug/frameLog.ts';
-import { isHud, storedBindings, type ActionId } from '../input/bindings.ts';
+import { isHud, isMate, storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
 import { ensureLand } from '../net/land.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
@@ -153,6 +153,8 @@ export function createGame(o: GameOptions) {
       if (isHud(a)) { if (state.connected) bus.emit({ e: 'local:hud', id: a }); return; }
       if (state.connected || a === 'debugOverlay') runAction[a]?.();
     },
+    // In a party they are all kept: whoever slips from F4 to F5 in a fight must not load the page anew.
+    idle: (a) => isMate(a) && !(state.connected && state.party),
     onClick(button, at) {
       if (!state.connected) return;
       const id = picker.at(at.x, at.y);

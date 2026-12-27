@@ -19,16 +19,16 @@ export const LESSONS: Readonly<Record<string, TaleDraft>> = {
   },
   other_arrow: {
     level: 33, name: 'Goose, Left Wing', giver: 'four', classId: 'ranger', after: ['to_lodge'], weight: 1.2, minLevel: 31,
-    text: 'There\'s elk on the Hut Line with arrows in them. Old ones. They limp. Somebody shot, and it wasn\'t good, and it was getting dark, and they went home.\n\nFinish it. Five. Quick, please. Then take the old arrow out and look at the feathers.\n\nI want to know what he used.',
+    text: 'There\'s elk on the Hut Line with arrows in them. Old ones. They limp. Somebody shot, and it wasn\'t good, and it was getting dark, and they went home.\n\nFinish them off. Five. Quick, please. Then take the old arrow out and look at the feathers.\n\nI want to know what he used.',
     wait: 'Look at the feathers. The rest rots.',
     done: 'Grey goose. Left wing. Bound in red.\n\nYes.\n\nThat was three winters ago. I was hungry, and I was good, and I thought one could do it in that light. Five times I thought so.\n\nI\'ve sat here teaching people to hold their breath. Nobody\'s ever asked me what for. It\'s so you\'ve time to say no.',
     goals: [useOn('Skinning Knife', 'Taking out the old arrow', 'dead', 'rag_elk', 5, 'Old arrows taken out', 'hut_line')], pay: { gear: ['weapon', 'hands'], ilvl: 35 },
   },
   best_not_warm: {
     level: 33, name: 'The Blanket Pile', giver: 'ruffe', after: ['boatyard'],
-    text: 'Bear. In the net store. On the nets.\n\nThree of them, up and down the Hut Line, and one here. They used to sleep out on the ice. Now it\'s our things. Two at the Lodge lost a coat.\n\nI\'m a shopkeeper. I went in, and it opened one eye, and I said, "Sorry."',
+    text: 'Bear. In the net store. On the nets.\n\nAnd three more up and down the Hut Line. Go and start on those. They used to sleep out on the ice. Now it\'s our things. Two at the Lodge lost a coat.\n\nI\'m a shopkeeper. I went in, and it opened one eye, and I said, "Sorry."',
     wait: 'Two would do. The others can hear about it.',
-    done: 'Good. There\'s hair on everything. Somebody will want it, somebody always does.\n\nIt had made a nest. It had my wife\'s cardigan in there, right in the middle, folded. She has said that she doesn\'t want it back. She\'s said that twice, so I\'ve washed it, and I\'ve hung it where she\'ll see it.',
+    done: 'Good. Mine\'s cleared off too, it must have heard. There\'s hair on everything. Somebody will want it, somebody always does.\n\nIt had made a nest. It had my wife\'s cardigan in there, right in the middle, folded. She has said that she doesn\'t want it back. She\'s said that twice, so I\'ve washed it, and I\'ve hung it where she\'ll see it.',
     goals: [kill('lake_bear', 2, 'Lake bears turned out', 'hut_line'), explore('hut_line', 'The far end of the line', { at: by('hut_line', 'n', 120, { want: 'flat' }), r: 34 })], pay: { gear: ['chest', 'waist'] },
   },
   goes_with_it: {

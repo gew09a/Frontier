@@ -5,7 +5,7 @@ import { BRIARVALE, CONTINENT, FRONTIER, SANDBOX, collisionForZone, forgetBrough
 import { addAdminRoutes } from './admin/api.ts';
 import { createWorldControl } from './admin/control.ts';
 import { DM_DEFAULTS, MAX_SOCKETS_PER_ADDRESS, assertRunnable, usableAdminToken, type DmConfig, type ServerConfig } from './config.ts';
-import { DatabaseUnavailable } from './db/database.ts';
+import { DatabaseUnavailable, reason } from './db/database.ts';
 import { pendingMigrations } from './db/migrate.ts';
 import { takeWorld } from './db/ownership.ts';
 import { openPersistence, upToDate } from './db/persistence.ts';
@@ -26,6 +26,7 @@ import { saveAll } from './world/living.ts';
 import { openDelves } from './world/instances/entrances.ts';
 import { forgetCharacter, saveTowns } from './world/settlements/towns.ts';
 import { saveWar } from './world/war/war.ts';
+import { KEEP_PLACE_MS, partiesNow, resumeParties } from './world/party/parties.ts';
 import { surveyRealm } from './world/realm/settle.ts';
 import { whereabouts } from './world/whereabouts.ts';
 import { startPlanter } from './world/aldermark/planter.ts';
@@ -77,6 +78,8 @@ const GIVE_UP_AFTER_TICKS = 100;
 const tell = (err: unknown): string => (err instanceof Error ? `${err.stack}${err.cause ? `\n  because of ${tell(err.cause)}` : ''}` : String(err));
 /** How long a shutdown waits for the last saves. They take milliseconds unless the database is in trouble. */
 export const DRAIN_MS = 10_000;
+/** And so long, at most, for who plays with whom. */
+const PARTIES_MS = 1500;
 /** An outage shorter than this is repaired before anyone needs to hear about it. */
 const WARN_AFTER_MS = 3000;
 /** Close reasons for the players' connections. The client tells by them what to say (net/Connection.ts). */
@@ -150,6 +153,8 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     world = createWorld(zones, opts.seed ?? Date.now(), startedAt, {
       start, dayMs: config.dayMs, store: persistence?.world, snapshot: await persistence?.world.load() ?? null, raids: config.townRaids,
     });
+    // Nobody's progress hangs on it: if this does not work, they have to ask each other once more.
+    if (persistence) resumeParties(world, await persistence.parties.take().catch((err: unknown) => { log(`parties of the last server not read: ${reason(err)}`); return []; }));
     const land = world.zones.get('continent');
     if (land) travellers = () => land.players.size;
   } catch (err) {
@@ -256,6 +261,8 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     if (towns) saveTowns(towns, true);
     const war = world.zones.get('continent')?.war;
     if (war) saveWar(war, true);
+    // Beside the saver, and never in its way: a database in trouble has more important things to store.
+    await Promise.race([persistence?.parties.keep(partiesNow(world), KEEP_PLACE_MS).catch((err: unknown) => log(`parties not kept: ${reason(err)}`)), new Promise((r) => { setTimeout(r, PARTIES_MS).unref(); })]);
     const unsaved = await persistence?.close(DRAIN_MS) ?? [];
     if (unsaved.length > 0) log(`NOT SAVED: the latest changes of ${unsaved.join(', ')}`);
     await sockets;
