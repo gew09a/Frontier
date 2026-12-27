@@ -6,7 +6,7 @@ import { styleOf } from './styles.ts';
  * What one sees past the wall of a room that has no roof and stands on top of a mountain: a sea of cloud a little below one's feet,
  * and other mountains standing in it. Three draw calls, and nobody will ever get there.
  */
-export interface Vista { readonly object: THREE.Group; /** Is it to be seen by somebody in `room`, who sees these? */ refresh(room: string, seen: ReadonlySet<string>): boolean; dispose(): void }
+export interface Vista { readonly object: THREE.Group; /** Is it to be seen by somebody in `room`, who sees these? */ refresh(room: string, seen: ReadonlySet<string>): boolean; /** What lies under the clouds, for whoever is out in the open over them. */ hides(room: string, of: string): boolean; dispose(): void }
 
 const CLOUDS_BELOW_M = 7, AROUND = 96;
 /** Near ones first: how far away, how high over the clouds, and the colours of rock and snow through so much air. */
@@ -36,5 +36,5 @@ export function createVista(def: DungeonDef, g: Pick<DungeonGround, 'height'>): 
     }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(v, 3)); geo.setIndex(f); add(geo, 7);
   }
-  return { object, refresh(room, seen) { return (object.visible = seen.has(room) && above(room) && rooms.some((r) => seen.has(r.id))); }, dispose() { for (const o of geos) o.dispose(); for (const o of mats) o.dispose(); } };
+  return { object, hides: (room, of) => rooms.some((r) => r.id === room) && !above(of), refresh(room, seen) { return (object.visible = seen.has(room) && above(room) && rooms.some((r) => seen.has(r.id))); }, dispose() { for (const o of geos) o.dispose(); for (const o of mats) o.dispose(); } };
 }

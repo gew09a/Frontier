@@ -108,7 +108,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
       wet.value = 1;
       viewFocus.on = true; viewFocus.x = x; viewFocus.z = z;
       const here = g.roomAt(x, z)?.id ?? room, st = styleOf(def.rooms.find((r) => r.id === here)!.style), k = begun ? 1 - Math.exp(-dt * 1.6) : 1;
-      if (here !== room || !begun) { room = here; seen = sight.get(room) ?? all; survey(x, z); } else if (Math.hypot(x - lastX, z - lastZ) > REFRESH_M) survey(x, z);
+      if (here !== room || !begun) { room = here; seen = sight.get(room) ?? all; if (vista) seen = new Set([...seen].filter((r) => !vista.hides(room, r))); survey(x, z); } else if (Math.hypot(x - lastX, z - lastZ) > REFRESH_M) survey(x, z);
       begun = true;
       mood.fog.lerp(haze.set(st.haze), k); mood.sky.copy(mood.fog);
       mood.fogNear += (st.near - mood.fogNear) * k; mood.fogFar += (st.far - mood.fogFar) * k;

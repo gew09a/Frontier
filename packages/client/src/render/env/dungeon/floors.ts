@@ -104,7 +104,7 @@ function riser(j: FloorJob, a: Pt, b: Pt, y0: number, y1: number, nx: number, nz
 
 /** Cuts a tread into slabs a good metre long. */
 function tread(j: FloorJob, g: DungeonGround, s: Shape, y: number, ux: number, uz: number): void {
-  const along = s.map(([x, z]) => x * ux + z * uz), lo = Math.min(...along), hi = Math.max(...along), n = Math.max(1, Math.round((hi - lo) / 1.5));
+  const along = s.map(([x, z]) => x * ux + z * uz), lo = Math.min(...along), hi = Math.max(...along), n = j.style.floor.slab === 0 ? 1 : Math.max(1, Math.round((hi - lo) / 1.5));
   for (let i = 0; i < n; i++) {
     const a = lo + ((hi - lo) * i) / n + (i ? 0.012 : 0), b = lo + ((hi - lo) * (i + 1)) / n - (i + 1 < n ? 0.012 : 0);
     const part = cut(cut(s, ux * a, uz * a, -ux, -uz), ux * b, uz * b, ux, uz);

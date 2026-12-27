@@ -55,7 +55,7 @@ export const FLOORS: readonly FloorPiece[] = [
   floor('roadway', rect(-30, -18, -24, 10), GALLERY),
   floor('stope', rect(-53, 10, -21, 38), GALLERY),
   slope('manway', rect(-50, -14, -44, 10), [-47, 8.4], GALLERY, [-47, -13.4], OLD),
-  floor('gas_road', rect(-59, -25, -40, -14), OLD), floor('gas_road', rect(-59, -25, -53.4, -20), OLD + 3.2),
+  floor('gas_road', rect(-53.4, -25, -40, -14), OLD), floor('gas_road', rect(-59, -20, -53.4, -14), OLD), floor('gas_road', rect(-59, -25, -53.4, -20), OLD + 3.2),
   floor('old_nine', rect(-52, -29, -46, -25), OLD), floor('old_nine', [[-66, -33], [-62, -29], [-40, -29], [-36, -33], [-36, -57], [-40, -61], [-62, -61], [-66, -57]], OLD),
   slope('chimney', rect(-36, -57, -10.8, -52.4), [-34.8, -55], OLD, [-12, -55], TOP),
   floor('rookery', ngon(NEST.x, NEST.z, NEST.r, 12), TOP),
