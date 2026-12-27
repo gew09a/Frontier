@@ -2,6 +2,7 @@ import { PLACES, taleXp, type PlaceId } from '@frontier/shared';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import { far, keepUp, leaves, look, meeting as told, on, speak, type Meeting, type P } from '../../vale/meeting.ts';
 import { says, type Piece } from '../../vale/pieces.ts';
+import { DEEPWOOD } from './deepwood.ts';
 import { across, carries, passing } from './passing.ts';
 import { squareOf, wayFrom } from './road.ts';
 
@@ -34,7 +35,7 @@ const LETTER: Piece = meeting({
   },
   end: { good: 'You have been written to. It has rained there, too.', bad: 'Behind you somebody is calling a name into the wood, and waiting.' },
   share: 0.3, coins: 20, goods: { stew: 1 },
-}, () => { const { x, z } = wood('five_nights'); return { x: x + 25, z: z + 185 }; });
+}, () => across(wood('five_nights'), PLACES['elderwood:burning_ground' as PlaceId], 152));
 
 // ── From Thornglade over to the Ringed Acre ─────────────────────────────────────
 
@@ -97,7 +98,7 @@ const ARREARS: Piece = meeting({
       default: return leaves(m) ? 'good' : null;
     }
   },
-  end: { good: 'You are one button short. You have a receipt for it, and change.', bad: 'There is a bent twig in your hood. You did not feel it being put there.' },
+  end: { good: 'You are one button short. You have a receipt for it, and change.', bad: 'There is another twig in your hood. This one has a number on it.' },
   share: 0.35, coins: 9,
 }, () => wayFrom('elderwood', wood('thornglade'), wood('five_nights'), 215));
 
@@ -141,7 +142,7 @@ const BLINK: Piece = meeting({
   },
   end: { good: 'He has blinked twice. That has to last him until tomorrow.', bad: 'There are a great many trees.' },
   share: 0.35, coins: 12, goods: { might: 1 },
-}, () => { const { x, z } = PLACES['elderwood:greenfall' as PlaceId]; return { x, z: z - 140 }; });
+}, () => { const { x, z } = PLACES['elderwood:greenfall' as PlaceId]; return { x: x - 86, z: z - 190 }; });
 
 // ── From Rootholm out to the Leaffall ───────────────────────────────────────────
 
@@ -211,6 +212,6 @@ const DULL: Piece = later({
   stays: [['Keep still. It likes the buckle.', 3000], ['Think of something grey.', 3400], ['There. It\'s gone up. You were very dull. I\'m obliged to you.', 3800]],
   end: { good: 'You have been so dull that something went away again.', bad: 'He is feeling his way home. The sun is shining.' },
   share: 0.3, coins: 12, goods: { stew: 1 },
-}, () => across(at('greenfall'), at('speaking_stones'), 255));
+}, () => wayFrom('elderwood', wood('rootholm'), wood('last_sill'), 390));
 
-export const WOODSIDE: readonly Piece[] = [LETTER, LINEN, TICK, ARREARS, DOOR, BLINK, BEECH, SPOON, HAMMER, BARREL, DULL];
+export const WOODSIDE: readonly Piece[] = [LETTER, LINEN, TICK, ARREARS, DOOR, BLINK, BEECH, SPOON, HAMMER, BARREL, DULL, ...DEEPWOOD];
