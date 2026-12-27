@@ -152,4 +152,4 @@
 .guide__t .keycap { display: inline-block; margin: 0 1px; vertical-align: 1px; }
 .hud .guide__x { position: absolute; right: 0; top: 0; width: 26px; height: 26px; padding: 0; font: 700 19px/1 var(--sans); color: var(--bone-dim); background: none; border: 0; cursor: pointer; pointer-events: auto; }
 .hud .guide__x:hover { color: #ffe08a; }
-.guide:not([hidden]) ~ .rumors .rumor { top: 150px; }
+.guide:not([hidden]) ~ .rumors .rumor { top: calc(var(--guide, 132px) + 22px); }

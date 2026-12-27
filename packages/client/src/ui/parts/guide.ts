@@ -40,7 +40,10 @@ export function createGuide(ui: Ui): Part {
   close.textContent = '×';
   keepFocusOut(close);
   const title = div('guide__h', card), text = div('guide__t', card);
-  const shown = shownOf(el);
+  const show = shownOf(el);
+  /** What stands below it goes by how high it is: hints are of three lines or of four. Asked once for each, for the browser has to lay out the page for it. */
+  let measured = false;
+  const shown = (on: boolean): void => { show(on); if (on && !measured) { measured = true; ui.layers.dock.style.setProperty('--guide', `${el.offsetHeight}px`); } };
   shown(false);
 
   const war = load(KEYS.frontier, GUIDE), vale = load(KEYS.briarvale, VALE_GUIDE);
@@ -69,7 +72,7 @@ export function createGuide(ui: Ui): Part {
     ride: () => [ui.key('ride')], slots: () => [ui.key('slot1'), ui.key('slot2')], book: () => [ui.key('spellbook')], talents: () => [ui.key('talents')], map: () => [ui.key('map')], stores: () => [ui.key('stores')], enter: () => [ui.key('chat')],
   };
   const write = (hint: { title: string; text: string }) => {
-    title.textContent = hint.title;
+    title.textContent = hint.title; measured = false;
     text.replaceChildren(...hint.text.split(/(\{\w+\})/).flatMap((part): Node[] => {
       const caps = /^\{(\w+)\}$/.exec(part)?.[1];
       if (!caps) return [document.createTextNode(part)];
@@ -107,9 +110,9 @@ export function createGuide(ui: Ui): Part {
     if (want) horseUp[want] += 200;
     if (want === horse) return horse !== null;
     horse = want; step = null; changeAt = 0;
+    if (horse) write(horseHint(horse, seller?.name));
     shown(horse !== null);
     if (!horse) return false;
-    write(horseHint(horse, seller?.name));
     animate(card, ui.calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: '-24px 0' }, { opacity: 1, translate: '0 0' }], 260);
     return true;
   };
