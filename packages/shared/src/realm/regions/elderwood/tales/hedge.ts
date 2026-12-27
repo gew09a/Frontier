@@ -3,14 +3,6 @@ import type { TaleDraft } from '../../../draft.ts';
 
 /** Thornglade and the charcoal burners: who has been burning what, and who glued the moss on. Levels 14 to 16. */
 export const HEDGE: Readonly<Record<string, TaleDraft>> = {
-  by_your_leave: {
-    level: 14, name: 'By Your Leave', giver: 'bettany', weight: 0.4,
-    text: 'Stop there! Your foot. That\'s Little Spite you\'re about to tread on.\n\nYou knock, before you go in. Any tree by the road, three times, and you say what you want. You\'d do it at a door.',
-    calls: 'And wait! The waiting\'s the bit people leave out!',
-    wait: 'Three knocks. And wait! The waiting\'s the bit people leave out.',
-    done: 'Nothing. No. It used to do something. A nut, or a creak. For three years now it\'s been like knocking on a wall.\n\nI still do it. My sister says I\'m being polite to timber. Go on in and get dry.',
-    goals: [use('asking_tree', 1, 'Knocked, and waited', 'windfalls')],
-  },
   fallen_twice: {
     level: 14, name: 'The One With the Nail In', giver: 'bettany', after: ['by_your_leave'],
     text: 'Hew dragged a bough off the road on Monday, and on Tuesday it was there again! It\'s got a nail in it.\n\nTake five off, south of here. And look behind you. There\'s boars under that lot.',
@@ -34,14 +26,6 @@ export const HEDGE: Readonly<Record<string, TaleDraft>> = {
     wait: 'He\'s not bad. He\'s tired, and he\'s in the way. I\'ve an uncle like it.',
     done: 'Is he lying down properly? Both ends?\n\nTwo years they\'ve been at it. The ground won\'t have them. He ought to have shaken the cups off my shelf, a tree that size, and I only heard a sort of clatter.',
     goals: [kill('old_stagger', 1, 'Old Stagger laid down', 'windfalls')], pay: { gear: ['weapon', 'back'], rarity: 'rare' },
-  },
-  black_and_poor: {
-    level: 14, name: 'Look at the Smoke', giver: 'agnes', ender: 'nolly', after: ['by_your_leave'], weight: 0.5,
-    text: 'Who\'s upset the wood? Ask who\'s been burning it. There\'s a camp west of here, down the stream, with forty cords a week going up.\n\nTake them this salve, they\'re bound to have burns. I\'m fair.',
-    calls: 'Follow your nose, and after that your cough!',
-    wait: 'Follow your nose, and after that your cough.',
-    done: 'Are you real? Say something only a real person would say. "Agnes sent me." Oh, that\'s good.\n\nShe thinks we did it, and she\'s sent salve. She\'d hang you, but she\'d want you in a clean shirt. Sit down. Not there. That\'s the stool.',
-    goals: [see('Find the colliers at Five Nights')],
   },
   one_legged: {
     level: 15, name: 'The Stool With One Leg', giver: 'nolly', after: ['black_and_poor'], weight: 1.2,
@@ -76,7 +60,7 @@ export const HEDGE: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('tobit_crane', 1, 'Tobit Crane slain', 'burning_ground')], pay: { gear: ['weapon', 'shoulders', 'head'], rarity: 'rare' },
   },
   bridge_graft: {
-    level: 15, name: 'One Hand Wide', giver: 'iven', after: ['by_your_leave'],
+    level: 15, name: 'One Hand Wide', giver: 'iven', after: ['sooty_string'],
     text: 'One strip, a hand wide. A tree can spare you that. All the way round, it\'s dead.\n\nThe Ringed Acre, up the hill, north-east. Cut twigs, one end above the ring, one below. Six trees.',
     calls: 'Thin end up! And if you meet who did it, hit them!',
     wait: 'Thin end up. Sap\'s not clever.',

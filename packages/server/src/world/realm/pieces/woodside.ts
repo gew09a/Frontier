@@ -97,7 +97,7 @@ const ARREARS: Piece = meeting({
       default: return leaves(m) ? 'good' : null;
     }
   },
-  end: { good: 'You are one button short. You have a receipt for it, and change.', bad: 'There is a bent twig in your hood. You did not feel it being put there.' },
+  end: { good: 'You are one button short. You have a receipt for it, and change.', bad: 'There is another twig in your hood. This one has a number on it.' },
   share: 0.35, coins: 9,
 }, () => wayFrom('elderwood', wood('thornglade'), wood('five_nights'), 215));
 

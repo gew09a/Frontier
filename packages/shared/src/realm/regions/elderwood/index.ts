@@ -12,6 +12,7 @@ import { NORTH } from './tales/north.ts';
 import { PLANTED } from './tales/planted.ts';
 import { RENT } from './tales/rent.ts';
 import { SILK } from './tales/silk.ts';
+import { TWIG } from './tales/twig.ts';
 import { WALKERS } from './tales/walkers.ts';
 import { TASKS } from './tasks.ts';
 import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
@@ -22,5 +23,6 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const ELDERWOOD = region({
   id: 'elderwood', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...HEDGE, ...RENT, ...HARBOUR, ...SILK, ...PLANTED, ...WALKERS, ...NORTH, ...LESSONS, ...IDLE, ...COURT, ...LEAVES }, tasks: TASKS,
+  thread: 'The bent twig, {n} of {of}',
+  tales: { ...TWIG, ...HEDGE, ...RENT, ...HARBOUR, ...SILK, ...PLANTED, ...WALKERS, ...NORTH, ...LESSONS, ...IDLE, ...COURT, ...LEAVES }, tasks: TASKS,
 });

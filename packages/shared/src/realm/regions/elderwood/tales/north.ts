@@ -5,14 +5,14 @@ import type { TaleDraft } from '../../../draft.ts';
 export const NORTH: Readonly<Record<string, TaleDraft>> = {
   north_road: {
     level: 19, name: 'The Other One of Everybody\'s', giver: 'linnet', ender: 'hild', after: ['notice'], minLevel: 18, weight: 0.6,
-    text: 'There\'s a column in the rent book that stops. Nobody ruled it off.\n\nIn the last house on the north road, with the light, would you ask who lived further on? And give her these gloves. I knitted the other one of everybody\'s.',
+    text: 'There\'s a column in the rent book that stops. Nobody ruled it off.\n\nIn the last house on the north road, with the light, would you ask her why? And give her these gloves. I knitted the other one of everybody\'s.',
     calls: 'Past the lake, and keep on! If you can\'t see your hand, sing!',
     wait: 'Past the lake, and keep on. If it\'s dark and you can see your hand, that\'s normal. If you can\'t see your hand, sing.',
-    done: 'Two right hands. No, don\'t take them back. I like them.\n\nFurther on there was Candlecross. Two hundred houses. One autumn they gave up the lamp in the window. Why burn good oil for nobody? After that there was no seeing it from here.',
+    done: 'Two right hands. No, don\'t take them back. I like them.\n\nTell her that it stops because they did. That was Candlecross. She\'ll have knitted for them, too. She does the ones who are gone, it keeps her in step.',
     goals: [see('Speak with Hild at the Last Sill')],
   },
   dusk_posts: {
-    level: 19, name: 'Where the Light Stops', giver: 'osk', after: ['north_road'],
+    level: 19, name: 'Where the Light Stops', giver: 'osk', after: ['last_window'],
     text: 'Every autumn I put a post in where the light stops. I put in the last, and turned round, and I couldn\'t see the one before.\n\nWould you read five of them? North, past here.',
     calls: 'And hum something! Then I can hear where you\'ve got to!',
     wait: 'Not that tune. I can\'t be doing with that one up here.',
@@ -21,7 +21,7 @@ export const NORTH: Readonly<Record<string, TaleDraft>> = {
     goals: [use('dusk_post', 5, 'Dusk posts read', 'dim_edge')], pay: { gear: ['feet', 'neck'] },
   },
   what_falls: {
-    level: 19, name: 'A Fly, Having a Lovely Day', giver: 'hild', after: ['north_road'],
+    level: 19, name: 'A Fly, Having a Lovely Day', giver: 'hild', after: ['last_window'],
     text: 'I need a bit of resin for the wick. Only what\'s fallen, mind. I\'m particular.\n\nIt comes off the trees in the Moth Lofts, and sets among the needles. Six pieces. The moths sit on it. They seem to feel it\'s theirs.',
     calls: 'Lift it, don\'t scrape! And no big ones in your other pocket!',
     wait: 'Lift it, don\'t scrape. And don\'t go putting the big ones in your other pocket, I\'ve known some very nice people do that.',
@@ -45,7 +45,7 @@ export const NORTH: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('edric', 1, 'Edric let off his round', 'dim_edge')], pay: { gear: ['weapon', 'shoulders', 'trinket'], rarity: 'rare' },
   },
   good_intention: {
-    level: 19, name: 'The Good Intention', giver: 'jorun', after: ['north_road'], weight: 0.8, minLevel: 18,
+    level: 19, name: 'The Good Intention', giver: 'jorun', after: ['last_window'], weight: 0.8, minLevel: 18,
     text: 'My brother\'s master of the Good Intention. A hundred barrels, and three weeks late.\n\nFollow the coast road into Skerrow till you see the big harbour, and look for a mast with a green top.',
     calls: 'It was meant to be blue! He\'s a dreadful painter as well!',
     wait: 'Green. It was meant to be blue. He\'s a dreadful painter as well.',
