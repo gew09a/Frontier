@@ -35,7 +35,7 @@ export interface Opening { x: number; half: number; /** Where it begins, where i
  * A wall in the plane z = 0 that looks towards +z, with openings in it. `deep`: how thick it is; its back is drawn too if `back`. `top` may slope.
  */
 export function pierced(m: Mason, x0: number, x1: number, y0: number, top: number | ((x: number) => number), open: readonly Opening[], deep: number, s: Stone, o: { back?: boolean; n?: number; splay?: number; jambs?: Stone } = {}): void {
-  const up = typeof top === 'number' ? (): number => top : top, n = o.n ?? 7, list = [...open].sort((a, b) => a.x - b.x), splay = o.splay ?? 0;
+  const up = typeof top === 'number' ? (): number => top : top, n = m.plain ? Math.min(3, o.n ?? 7) : o.n ?? 7, list = [...open].sort((a, b) => a.x - b.x), splay = o.splay ?? 0;
   const face = (z: number, front: boolean, wider: number): void => {
     const put = (a: V3, b: V3, c: V3, d: V3): void => { const lay = ashlar(s, (a[0] + b[0]) / 2 + z, (a[1] + c[1]) / 2); if (front) m.quad(a, b, c, d, lay, { plain: true }); else m.quad(b, a, d, c, lay, { plain: true }); };
     let x = x0;
@@ -69,12 +69,15 @@ const OUT: V3 = [0, 0, 1];
 /** Rolls and a hood round an opening, from its springing or from its foot. `z` in front of the wall. */
 export function dressed(m: Mason, q: Opening, s: Stone, o: { rolls?: number; hood?: boolean; r?: number; n?: number; z?: number; foot?: boolean } = {}): void {
   const n = o.n ?? 8, r = o.r ?? 0.12, z = o.z ?? 0, count = o.rolls ?? 1;
+  // From afar a doorway is one pale band.
+  if (m.plain) { if (count < 2 && !o.hood) return; const h = q.half + r, a = arch(h, q.rise * (h / q.half), 3).map(([x, y]): V3 => [q.x + x, q.spring + y, z]), w = r * (1 + count); m.draw(o.foot ? [[q.x + h, q.sill, z], ...a, [q.x - h, q.sill, z]] : a, OUT, [[0.06, 0], [0.12, w]], trimmed(s, 0.2)); return; }
   const ring = (half: number): V3[] => { const k = half / q.half, a = arch(half, q.rise * k, n).map(([x, y]): V3 => [q.x + x, q.spring + y, z]); return o.foot ? [[q.x + half, q.sill, z], ...a, [q.x - half, q.sill, z]] : a; };
   for (let i = 0; i < count; i++) m.draw(ring(q.half + r * (1.05 + i * 2.15)), OUT, roll(r), trimmed(s, chance(i, q.x) * 0.8), { smooth: true });
   if (o.hood) m.draw(ring(q.half + r * (2.2 * count + 0.4)), OUT, HOOD.map(([a, b]) => [a * (r / 0.12), b * (r / 0.12)] as const), trimmed(s, 0.1));
 }
 /** A course of stone along a wall. */
 export function course(m: Mason, x0: number, x1: number, y: number, s: Stone, tall = 0.36, out = 0.24): void {
+  if (m.plain) { if (tall >= 0.3) m.quad([x0, y, 0.02], [x1, y, 0.02], [x1, y + tall, out], [x0, y + tall, out], trimmed(s, 0.4), { plain: true }); return; }
   const n = Math.max(1, Math.round((x1 - x0) / 3));
   for (let i = 0; i < n; i++) { const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n, l = trimmed(s, chance(a, y)); m.quad([a, y, 0], [b, y, 0], [b, y + tall * 0.55, out], [a, y + tall * 0.55, out], l, { plain: true, k: [0.6, 0.6, 0.9, 0.9] }); m.quad([a, y + tall * 0.55, out], [b, y + tall * 0.55, out], [b, y + tall * 0.8, out], [a, y + tall * 0.8, out], l); m.quad([a, y + tall * 0.8, out], [b, y + tall * 0.8, out], [b, y + tall, 0], [a, y + tall, 0], l, { plain: true }); }
 }
@@ -84,6 +87,7 @@ export function course(m: Mason, x0: number, x1: number, y: number, s: Stone, ta
 export function pier(m: Mason, x: number, z: number, y0: number, y1: number, r: number, s: Stone, o: { shafts?: number; plain?: boolean; from?: number; to?: number; tide?: number } = {}): void {
   const shafts = o.plain ? 0 : o.shafts ?? 8, core = shafts ? r * 0.76 : r, thin = r * 0.25, from = o.from ?? 0, to = o.to ?? 1, foot = Math.min(1.5, (y1 - y0) * 0.16), cap = Math.min(1.1, (y1 - y0) * 0.12), sides = o.plain ? 8 : 12;
   const all = { from, to };
+  if (m.plain) { m.round(x, z, [[r * 1.4, y0], [r * 1.3, y0 + foot], [r, y0 + foot], [r, y1 - cap], [r * 1.45, y1]], 6, trimmed(s, 0.4), all); return; }
   m.round(x, z, [[r * 1.5, y0], [r * 1.5, y0 + foot * 0.42], [r * 1.36, y0 + foot * 0.52], [r * 1.36, y0 + foot * 0.78], [r * 1.12, y0 + foot]], 8, trimmed(s, 0.55), { ...all, flat: true });
   m.round(x, z, [[core, y0 + foot], [core, y1 - cap]], sides, ashlar(s, x, z, 0.92), all);
   for (let i = 0; i < shafts; i++) {
@@ -105,6 +109,8 @@ export const PANES: Readonly<Record<string, Glass>> = {
 };
 /** What fills a pointed opening: mullions, a head of tracery with a ring in it, glass between. In the plane z. */
 export function window(m: Mason, q: Opening, z: number, s: Stone, g: Glass, seed: number, o: { lights?: number; bar?: number } = {}): void {
+  if (m.plain) { const g2 = g.glow > 0 ? 1 : 0, top = q.spring + q.rise, line = arch(q.half, q.rise, 3); for (const [y0, y1, k] of [[q.sill, (q.sill + q.spring) / 2, 0], [(q.sill + q.spring) / 2, q.spring, 1]] as const) for (const e of [-1, 0]) { if (dice(seed, k, e, 5) > g.left + 0.15) continue; const a = q.x + e * q.half, b = a + q.half, lay = mixLay(g.hue[(seed + k + (e ? 0 : 2)) % g.hue.length]!, g.hue[0]!, 0.4, 0.8, 'none', L); for (const f of [0, 1]) if (f) m.quad([b, y0, z - 0.03], [a, y0, z - 0.03], [a, y1, z - 0.03], [b, y1, z - 0.03], lay, { glow: g.glow, plain: true }); else m.quad([a, y0, z], [b, y0, z], [b, y1, z], [a, y1, z], lay, { glow: g.glow, plain: true }); }
+    void top; if (g2) for (let i = 0; i + 1 < line.length; i++) { const lay = mixLay(g.hue[1]!, g.hue[0]!, 0.5, 0.75, 'none', L), p = line[i]!, r = line[i + 1]!; m.facet([q.x + p[0], q.spring + p[1], z], [q.x + r[0], q.spring + r[1], z], [q.x, q.spring, z], lay, [1, 1, 1], g.glow); m.facet([q.x + r[0], q.spring + r[1], z - 0.03], [q.x + p[0], q.spring + p[1], z - 0.03], [q.x, q.spring, z - 0.03], lay, [1, 1, 1], g.glow); } return; }
   const tall = q.spring - q.sill, lights = o.lights ?? Math.max(2, Math.round((q.half * 2) / 1.5)), w = (q.half * 2) / lights, bar = o.bar ?? 0.14 + q.half * 0.018, inner = w / 2, head = Math.min(tall * 0.94, tall - inner * 0.4), r = rolls(seed), stands = (): boolean => r() < 0.55 + 0.45 * g.left;
   const zb = z - bar, zf = z + bar;
   // Upright bars, some broken off: the stump stays below, and a tooth above.
@@ -132,6 +138,7 @@ export function window(m: Mason, q: Opening, z: number, s: Stone, g: Glass, seed
 export function rose(m: Mason, x: number, y: number, z: number, R: number, s: Stone, g: Glass, seed: number, broken: readonly [number, number] = [0, 0]): void {
   const spokes = 12, r = rolls(seed), out = (t: number): boolean => { const a = t - Math.floor(t); return broken[1] > broken[0] && ((a > broken[0] && a < broken[1]) || (a + 1 > broken[0] && a + 1 < broken[1])); }, bar = 0.05 * R, at = (t: number, q: number, dz = 0): V3 => [x + Math.cos(t * Math.PI * 2) * q, y + Math.sin(t * Math.PI * 2) * q, z + dz];
   const circle = (q: number, thick: number, deep: number, whole: boolean): void => { const n = 48; for (let i = 0; i < n; i += 4) { if (!whole && out((i + 2) / n)) continue; m.draw(Array.from({ length: 5 }, (_, k): V3 => at((i + k) / n, q)), OUT, [[-deep, -thick], [deep, -thick], [deep, thick], [-deep, thick], [-deep, -thick]], trimmed(s, r())); } };
+  if (m.plain) { const n = 18; m.draw(Array.from({ length: n + 1 }, (_, i): V3 => at(i / n, R * 1.04, 0.3)), OUT, [[0, -R * 0.06], [0.2, 0], [0, R * 0.16]], trimmed(s, 0.2), { shut: true }); for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n; if (out((t0 + t1) / 2)) continue; for (const [a, b] of [[0.06, 0.5], [0.56, 0.96]] as const) { const lay = mixLay(g.hue[(i + (a > 0.5 ? 2 : 0)) % g.hue.length]!, g.hue[0]!, 0.3, 0.85, 'none', L); m.quad(at(t0, R * a), at(t0, R * b), at(t1, R * b), at(t1, R * a), lay, { glow: g.glow, plain: true }); m.quad(at(t1, R * a, -0.04), at(t1, R * b, -0.04), at(t0, R * b, -0.04), at(t0, R * a, -0.04), lay, { glow: g.glow, plain: true }); } } return; }
   circle(R * 1.0, bar * 1.3, 0.45, true); m.draw(Array.from({ length: 49 }, (_, i): V3 => at(i / 48, R * 1.08, 0.45)), OUT, roll(bar * 0.9), trimmed(s, 0.1), { smooth: true, shut: true }); m.draw(Array.from({ length: 49 }, (_, i): V3 => at(i / 48, R * 1.2, 0.4)), OUT, roll(bar * 0.7), trimmed(s, 0.5), { smooth: true, shut: true });
   circle(R * 0.24, bar * 0.8, 0.22, true); circle(R * 0.62, bar * 0.5, 0.18, false);
   for (let i = 0; i < spokes; i++) {
@@ -156,7 +163,7 @@ export const vaultHeight = (v: VaultBay, x: number, z: number): number => { cons
 export function vault(m: Mason, v: VaultBay, s: Stone): void {
   const cx = (v.x0 + v.x1) / 2, cz = (v.z0 + v.z1) / 2, hx = (v.x1 - v.x0) / 2, hz = (v.z1 - v.z0) / 2, gone = v.gone ?? ((): boolean => false), t = v.ribs ?? 0.34;
   for (const [across, side] of [[true, 1], [true, -1], [false, 1], [false, -1]] as const) {
-    const wide = across ? hx : hz, long = across ? hz : hx, M = Math.max(6, Math.min(14, Math.ceil(wide / 0.55))), N = Math.max(3, Math.min(8, Math.ceil(long / 0.8)));
+    const wide = across ? hx : hz, long = across ? hz : hx, M = m.plain ? 6 : Math.max(6, Math.min(14, Math.ceil(wide / 0.55))), N = m.plain ? 3 : Math.max(3, Math.min(8, Math.ceil(long / 0.8)));
     const at = (a: number, b: number): V3 => { const q = 1 - b / N, p = (-1 + (2 * a) / M) * q, x = across ? cx + p * hx : cx + side * q * hx, z = across ? cz + side * q * hz : cz + p * hz; return [x, v.spring + v.rise * HALF(p), z]; };
     for (let b = 0; b < N; b++) for (let a = 0; a < M; a++) {
       const p = at(a, b), q = at(a + 1, b), r = at(a + 1, b + 1), w = at(a, b + 1), mx = (p[0] + q[0] + r[0] + w[0]) / 4, mz = (p[2] + q[2] + r[2] + w[2]) / 4;
@@ -167,11 +174,12 @@ export function vault(m: Mason, v: VaultBay, s: Stone): void {
     }
   }
   const rib = (ax: number, az: number, bx: number, bz: number, w: number, deep: number): void => {
-    const l = Math.hypot(bx - ax, bz - az), n = Math.max(8, Math.ceil(l / 0.8)), side: V3 = [-(bz - az) / l, 0, (bx - ax) / l], line: V3[] = [];
+    const l = Math.hypot(bx - ax, bz - az), n = m.plain ? 8 : Math.max(8, Math.ceil(l / 0.8)), side: V3 = [-(bz - az) / l, 0, (bx - ax) / l], line: V3[] = [];
     for (let i = 0; i <= n; i++) { const e = i / n, x = ax + (bx - ax) * e, z = az + (bz - az) * e, u = Math.abs(bx - ax) > 0.01 ? (x - cx) / hx : (z - cz) / hz; line.push([x, v.spring + v.rise * HALF(clamp(u, -1, 1)), z]); }
     // A rib is broken where the shell beside it is, but holds on a little longer.
     let run: V3[] = [];
-    const flush = (): void => { if (run.length > 1) m.draw(run, side, [[w / 2, -0.1], [w / 2, deep * 0.55], [w * 0.22, deep], [-w * 0.22, deep], [-w / 2, deep * 0.55], [-w / 2, -0.1]], trimmed(s, chance(ax, bz))); run = []; };
+    const flush = (): void => { if (run.length > 1) m.draw(run, side, [[w / 2, -0.1], [w / 2, deep * 0.55], [w * 0.22, deep], [-w * 0.22, deep], [-w / 2, deep * 0.55], [-w / 2, -0.1]], trimmed(s, chance(ax, bz))); run = []; }, thin = w < 0.5 && m.plain;
+    if (thin) return;
     line.forEach((p, i) => { if (gone(p[0], p[2]) && dice(Math.round(ax * 3), Math.round(az * 3), i >> 2, 8) > 0.45) flush(); else run.push(p); });
     flush();
   };
@@ -183,7 +191,7 @@ export function vault(m: Mason, v: VaultBay, s: Stone): void {
 
 /** Stones that lie as they fell, the large ones below and in the middle. */
 export function rubble(m: Mason, x: number, z: number, y: (x: number, z: number) => number, r: number, high: number, s: Stone, seed: number, n = Math.round(r * r * 5)): void {
-  const q = rolls(seed);
+  const q = rolls(seed); if (m.plain) n = Math.round(n / 4);
   for (let i = 0; i < n; i++) {
     const t = Math.sqrt(q()), a = q() * Math.PI * 2, d = t * r, px = x + Math.cos(a) * d * (0.8 + 0.4 * q()), pz = z + Math.sin(a) * d * (0.8 + 0.4 * q()), size = (0.24 + 0.62 * q() * (1.25 - t)) * (0.7 + r * 0.06), up = high * (1 - t) ** 1.3 * q();
     m.fallen(px, y(px, pz) + up + size * 0.3, pz, size * (0.8 + 0.7 * q()), size * (0.5 + 0.3 * q()), size * (0.6 + 0.4 * q()), (q() - 0.5) * 1.1, q() * 3, (q() - 0.5) * 1.1, stain(mixLay(s.pale, s.dark, q(), 0.8 + 0.3 * q(), HEWN, L), '#3a4034', 0.25 * q()));

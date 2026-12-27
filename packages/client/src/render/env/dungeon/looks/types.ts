@@ -27,7 +27,7 @@ export interface LampLook { x: number; z: number; /** Over the ground there; or 
 export interface GreatLook { kind: string; x: number; z: number; /** Height of its foot; the ground there if left out. */ y?: number; yaw?: number; s?: number; v?: number }
 
 /** Something built by hand for this one place, with the mason's tools (world/mason.ts, gothic.ts, hall.ts); and what of it keeps off light, roughly. */
-export interface Work { name: string; /** What the wet has done to it: much, or little. */ paint: 'wet' | 'dry'; make: (m: Mason) => void; solids?: readonly { solid: Solid; box: Box3 }[] }
+export interface Work { name: string; /** What the wet has done to it: much, or little. */ paint: 'wet' | 'dry'; make: (m: Mason) => void; /** From so many metres on it is made a second time, by a mason who leaves the small things out (70). */ lod?: number; solids?: readonly { solid: Solid; box: Box3 }[] }
 
 export interface Look {
   /** Light and air by the word in RoomDef.district. The first one holds for whoever has none. */

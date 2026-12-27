@@ -58,7 +58,7 @@ export function hall(m: Mason, p: HallPlan): void {
           const y0 = arcade + 0.5, tall = gallery - y0, w = (bay - 1.6) / 3, blind = dice(i, side, p.seed, 12) > 0.72;
           const small = [-1, 0, 1].map((k): Opening => ({ x: k * w, half: w * 0.4, sill: y0 + 0.25, spring: y0 + tall * 0.56, rise: w * 0.55 })).filter((_, k) => !blind || k === 1);
           pierced(m, -b, b, y0, (x) => Math.min(gallery, broken(x)), small, 0.55, s, { n: 4 });
-          for (const o of small) { dressed(m, o, s, { rolls: 1, hood: true, r: 0.09, n: 4 }); for (const e of [-1, 1]) m.round(o.x + e * (o.half + 0.1), 0.05, [[0.2, o.sill], [0.12, o.sill + 0.2], [0.12, o.spring - 0.24], [0.22, o.spring]], 6, trimmed(s, 0.3)); }
+          if (!m.plain) for (const o of small) { dressed(m, o, s, { rolls: 1, hood: true, r: 0.09, n: 4 }); for (const e of [-1, 1]) m.round(o.x + e * (o.half + 0.1), 0.05, [[0.2, o.sill], [0.12, o.sill + 0.2], [0.12, o.spring - 0.24], [0.22, o.spring]], 6, trimmed(s, 0.3)); }
           m.quad([-b, y0, -1.45], [b, y0, -1.45], [b, gallery, -1.45], [-b, gallery, -1.45], mixLay(s.dark, s.dark, 0, 0.34, 'brick', L), { plain: true });
           m.quad([-b, y0 + 0.02, 0], [b, y0 + 0.02, 0], [b, y0 + 0.02, -1.45], [-b, y0 + 0.02, -1.45], trimmed(s, 0.9, 0.5), { plain: true });
           course(m, -b, b, gallery, s, 0.44, 0.3);
@@ -72,7 +72,7 @@ export function hall(m: Mason, p: HallPlan): void {
         // What the ribs come down to: three shafts in one, from the pier or from a stone head on the wall.
         for (const e of i === 0 ? [side > 0 ? 1 : -1, side > 0 ? -1 : 1] : [side > 0 ? -1 : 1]) {
           const lx = e * b, foot = dice(i, side * 2 + e, p.seed, 5) > 0.35 ? arcade * 0.57 : arcade + 0.2; if (broken(lx) < spring) continue;
-          for (const [dx, r] of [[-0.42, 0.17], [0, 0.26], [0.42, 0.17]] as const) m.round(lx + dx, 0.24, [[0.03, foot - 0.5], [r * 1.7, foot + 0.1], [r, foot + 0.3], [r, arcade + 0.1], [r * 1.5, arcade + 0.2], [r * 1.5, arcade + 0.45], [r, arcade + 0.55], [r, spring - 0.9], [r * 1.3, spring - 0.8], [r * 2.3, spring - 0.1], [r * 2.3, spring + 0.15]], 7, trimmed(s, chance(lx, dx)));
+          for (const [dx, r] of m.plain ? [[0, 0.36]] as const : [[-0.42, 0.17], [0, 0.26], [0.42, 0.17]] as const) m.round(lx + dx, 0.24, [[0.03, foot - 0.5], [r * 1.7, foot + 0.1], [r, foot + 0.3], [r, arcade + 0.1], [r * 1.5, arcade + 0.2], [r * 1.5, arcade + 0.45], [r, arcade + 0.55], [r, spring - 0.9], [r * 1.3, spring - 0.8], [r * 2.3, spring - 0.1], [r * 2.3, spring + 0.15]], 7, trimmed(s, chance(lx, dx)));
         }
       });
       // The aisle beside it.
@@ -110,7 +110,7 @@ export function flank(m: Mason, p: HallPlan, side: -1 | 1, from: number, to: num
       pierced(m, -bay / 2, bay / 2, -6, low, [o], 0.6, s, { n: 6 }); dressed(m, o, s, { rolls: 1, hood: true, n: 6, foot: true }); window(m, o, -0.45, s, PANES.warm!, p.seed * 17 + i * 5 + side * 3, { lights: 2 });
       m.box(-bay / 2, -6, 0, bay / 2, 0.7, 0.35, trimmed(s, 0.7), 'kb'); course(m, -bay / 2, bay / 2, low - 0.4, s, 0.5, 0.35);
       // The lean roof, in courses, some slates gone.
-      const deep = aisle + 0.4, rise = 2.9, n = 5; for (let k = 0; k < n; k++) for (let e = 0; e < 5; e++) { if (dice(i * 9 + e, k, p.seed, side + 20) > 0.93) continue; const a = -bay / 2 + (bay * e) / 5, b = a + bay / 5, y0 = low + (rise * k) / n, y1 = low + (rise * (k + 1)) / n + 0.08, z0 = 0.25 - (deep * k) / n, z1 = 0.25 - (deep * (k + 1)) / n; m.quad([a, y0, z0], [b, y0, z0], [b, y1, z1], [a, y1, z1], mixLay(SLATE[0], SLATE[1], dice(i * 9 + e, k, 4), 0.9, 'slate', L)); }
+      const deep = aisle + 0.4, rise = Math.max(2.9, aisle * 0.3), n = m.plain ? 1 : 5; for (let k = 0; k < n; k++) for (let e = 0; e < 5; e++) { if (dice(i * 9 + e, k, p.seed, side + 20) > 0.93) continue; const a = -bay / 2 + (bay * e) / 5, b = a + bay / 5, y0 = low + (rise * k) / n, y1 = low + (rise * (k + 1)) / n + 0.08, z0 = 0.25 - (deep * k) / n, z1 = 0.25 - (deep * (k + 1)) / n; m.quad([a, y0, z0], [b, y0, z0], [b, y1, z1], [a, y1, z1], mixLay(SLATE[0], SLATE[1], dice(i * 9 + e, k, 4), 0.9, 'slate', L)); }
     });
     // Above it the wall of the nave with its window.
     m.at(side * (half + 1.3), 0, -(i + 0.5) * bay, side > 0 ? Math.PI / 2 : -Math.PI / 2, () => {
@@ -132,7 +132,7 @@ export function flank(m: Mason, p: HallPlan, side: -1 | 1, from: number, to: num
 }
 /** The steep roof over the nave from bay `from` to `to`; slates are gone in patches and one sees the rafters. */
 export function steep(m: Mason, p: HallPlan, from: number, to: number, high = 9): void {
-  const eaves = p.top - 1.2, w = p.half + 1.9, n = 9, across = Math.round(((to - from) * p.bay) / 1.7), z0 = -from * p.bay, z1 = -to * p.bay;
+  const eaves = p.top - 1.2, w = p.half + 1.9, n = m.plain ? 3 : 9, across = Math.round(((to - from) * p.bay) / (m.plain ? 4 : 1.7)), z0 = -from * p.bay, z1 = -to * p.bay;
   for (const d of [-1, 1]) for (let k = 0; k < n; k++) for (let i = 0; i < across; i++) {
     const za = z0 + ((z1 - z0) * i) / across, zb = z0 + ((z1 - z0) * (i + 1)) / across; if (swell(i / 3, k / 2.5, d, p.seed + 40) > 0.76 || dice(i, k, d, p.seed) > 0.97) continue;
     const x0 = d * w * (1 - k / n), x1 = d * w * (1 - (k + 1) / n), y0 = eaves + (high * k) / n, y1 = eaves + (high * (k + 1)) / n + 0.08, l = mixLay(SLATE[0], SLATE[1], dice(i, k, d, 3), 0.85 + 0.2 * dice(i, k, d, 5), 'slate', L);
@@ -148,6 +148,7 @@ export function pinnacle(m: Mason, x: number, y: number, z: number, r: number, h
 
 /** Somebody in stone. No two hold the same thing, and time has not been kind to all of them. */
 export function saint(m: Mason, x: number, y: number, z: number, h: number, seed: number, s: Stone): void {
+  if (m.plain) { m.round(x, z, [[h * 0.17, y], [h * 0.13, y + h * 0.5], [h * 0.15, y + h * 0.7], [h * 0.05, y + h * 0.82], [h * 0.06, y + h * 0.92], [0.01, y + h]], 5, trimmed(s, 0.5)); return; }
   const q = rolls(seed * 13 + 5), lay = trimmed(s, 0.3 + 0.6 * q()), k = h / 2, lean = (q() - 0.5) * 0.1, wide = 0.9 + 0.25 * q(), phase = q() * 6, headless = q() > 0.72, hood = q() > 0.5;
   const rings: [number, number, number, number][] = [[0.36, 0.30, 0, 0.12], [0.33, 0.28, 0.25, 0.12], [0.27, 0.23, 0.8, 0.10], [0.24, 0.19, 1.05, 0.07], [0.28, 0.20, 1.35, 0.04], [0.27, 0.18, 1.52, 0.02], [0.10, 0.10, 1.62, 0]], n = 12;
   const at = (j: number, i: number): V3 => { const [rx, rz, ry, fold] = rings[j]!, a = (i / n) * Math.PI * 2, f = 1 + fold * Math.sin(a * 5 + phase); return [x + (Math.sin(a) * rx * f * wide + lean * ry) * k, y + ry * k, z + Math.cos(a) * rz * f * k]; };
@@ -164,6 +165,7 @@ export function niche(m: Mason, x: number, y: number, tall: number, half: number
   const n = 5, a = arch(half, half * 1.4, n), spring = tall - half * 1.4, dark = mixLay(s.dark, s.dark, 0, 0.42, 'stone', L);
   void a; m.quad([x - half, y, 0.02], [x + half, y, 0.02], [x + half, y + spring, 0.02], [x - half, y + spring, 0.02], dark, { plain: true, k: [0.7, 0.7, 1, 1] });
   for (let i = 0; i + 1 < a.length; i++) m.facet([x + a[i]![0], y + spring + a[i]![1], 0.02], [x + a[i + 1]![0], y + spring + a[i + 1]![1], 0.02], [x, y + spring, 0.02], dark);
+  if (m.plain) { if (dice(seed, 5, 1) > empty) saint(m, x, y + 0.02, 0.24, tall * 0.8, seed, s); return; }
   dressed(m, { x, half, sill: y, spring: y + spring, rise: half * 1.4 }, s, { rolls: 1, hood: true, r: 0.09, n });
   for (const e of [-1, 1]) m.round(x + e * (half + 0.1), 0.1, [[0.18, y], [0.1, y + 0.16], [0.1, y + spring - 0.2], [0.19, y + spring]], 6, trimmed(s, 0.4));
   m.round(x, 0.1, [[0.06, y - 0.8], [half * 0.9, y - 0.12], [half * 0.9, y + 0.02], [0, y + 0.02]], 8, trimmed(s, 0.3), { from: -0.25, to: 0.25 });
@@ -181,11 +183,12 @@ export function front(m: Mason, p: FrontPlan): void {
   const door: Opening = { x: 0, half: mid * 0.62, sill: 0, spring: 5.4, rise: mid * 0.62 * 1.22 }, R = mid * 0.52, eye = p.body - R - 2.2, second = door.spring + door.rise + 2.2;
   pierced(m, -mid, mid, 0, second, [door], 0.3, s, { n: 10 });
   const steps = 5; for (let i = 0; i < steps; i++) {
-    const h = door.half - i * 0.42, z0 = -0.3 - i * 0.55, z1 = z0 - 0.55, q: Opening = { x: 0, half: h, sill: 0, spring: door.spring, rise: door.rise * (h / door.half) }, line = arch(h, q.rise, 10), next = arch(h - 0.42, q.rise * ((h - 0.42) / h), 10);
+    const fine = !m.plain;
+    const h = door.half - i * 0.42, z0 = -0.3 - i * 0.55, z1 = z0 - 0.55, q: Opening = { x: 0, half: h, sill: 0, spring: door.spring, rise: door.rise * (h / door.half) }, line = arch(h, q.rise, fine ? 10 : 4), next = arch(h - 0.42, q.rise * ((h - 0.42) / h), fine ? 10 : 4);
     for (let k = 0; k + 1 < line.length; k++) { const [ax, ay] = line[k]!, [bx, by] = line[k + 1]!, [cx, cy] = next[k + 1]!, [dx, dy] = next[k]!; m.quad([ax, door.spring + ay, z0], [bx, door.spring + by, z0], [bx, door.spring + by, z1], [ax, door.spring + ay, z1], ashlar(s, k, i, 0.9), { plain: true }); m.quad([dx, door.spring + dy, z1], [ax, door.spring + ay, z1], [bx, door.spring + by, z1], [cx, door.spring + cy, z1], ashlar(s, k, i + 9, 0.85), { plain: true }); }
-    m.at(0, 0, z1 + 0.22, 0, () => m.draw(arch(h - 0.18, q.rise * ((h - 0.18) / h), 10).map(([x, y]): V3 => [x, door.spring + y, 0]), [0, 0, 1], [[0, 0.16], [0.16, 0.11], [0.2, 0], [0.13, -0.14], [0, -0.2]].map(([a, b]) => [a!, -b!] as const), trimmed(s, r()), { smooth: true }));
+    if (fine) m.at(0, 0, z1 + 0.22, 0, () => m.draw(arch(h - 0.18, q.rise * ((h - 0.18) / h), 10).map(([x, y]): V3 => [x, door.spring + y, 0]), [0, 0, 1], [[0, 0.16], [0.16, 0.11], [0.2, 0], [0.13, -0.14], [0, -0.2]].map(([a, b]) => [a!, -b!] as const), trimmed(s, r()), { smooth: true }));
     for (const e of [-1, 1]) { const x = e * h, x2 = e * (h - 0.42); if (e > 0) { m.quad([x, 0, z0], [x, door.spring, z0], [x, door.spring, z1], [x, 0, z1], ashlar(s, i, 3, 0.9), { plain: true }); m.quad([x2, 0, z1], [x, 0, z1], [x, door.spring, z1], [x2, door.spring, z1], ashlar(s, i, 5, 0.85), { plain: true }); } else { m.quad([x, 0, z1], [x, door.spring, z1], [x, door.spring, z0], [x, 0, z0], ashlar(s, i, 3, 0.9), { plain: true }); m.quad([x, 0, z1], [x2, 0, z1], [x2, door.spring, z1], [x, door.spring, z1], ashlar(s, i, 5, 0.85), { plain: true }); }
-      m.round(e * (h - 0.16), z1 + 0.22, [[0.3, 0], [0.3, 0.5], [0.2, 0.62], [0.17, 0.72], [0.17, door.spring - 0.6], [0.2, door.spring - 0.55], [0.3, door.spring - 0.12], [0.32, door.spring]], 7, trimmed(s, r())); }
+      if (fine) m.round(e * (h - 0.16), z1 + 0.22, [[0.3, 0], [0.3, 0.5], [0.2, 0.62], [0.17, 0.72], [0.17, door.spring - 0.6], [0.2, door.spring - 0.55], [0.3, door.spring - 0.12], [0.32, door.spring]], 7, trimmed(s, r())); }
   }
   dressed(m, door, s, { rolls: 2, hood: true, r: 0.2, n: 11 });
   // A gable over the door, and who stands in it.
