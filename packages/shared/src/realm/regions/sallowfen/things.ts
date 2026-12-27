@@ -49,7 +49,7 @@ export const GOODS: Readonly<Record<string, GoodDraft>> = {
   cockles: { name: 'Cup of Cockles', kind: 'food', desc: 'Restores 65% of your health over 10 sec. Only out of combat.', price: 56, worth: 10, minLevel: 12, effect: { t: 'eat', share: 0.65 } },
   eelskin: { name: 'Eelskin', kind: 'junk', desc: 'Garters, purses, and one very quiet door hinge.', worth: 42 },
   quill: { name: 'Bittern Quill', kind: 'junk', desc: 'Writes well. Booms a little on the long strokes.', worth: 44 },
-  toadstone: { name: 'Toadstone', kind: 'junk', desc: 'Out of the head. Sovereign against toads, too late.', worth: 48 },
+  toadstone: { name: 'Toadstone', kind: 'junk', desc: 'Out of a toad\'s head. Sovereign against toads, too late.', worth: 48 },
   timber_tag: { name: 'Brass Timber Tag', kind: 'junk', desc: '"Log, 1." With tooth marks.', worth: 50 },
   moth_dust: { name: 'Twist of Moth Dust', kind: 'junk', desc: 'For lamps. Do not sneeze.', worth: 40 },
   claw: { name: 'Crab Claw', kind: 'junk', desc: 'It goes on closing for an hour or so.', worth: 48 },

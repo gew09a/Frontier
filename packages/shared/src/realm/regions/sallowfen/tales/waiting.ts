@@ -53,7 +53,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
   },
   silt: {
     level: 16, name: 'Fine as Flour', giver: 'ines', after: ['labels'],
-    text: 'If nobody\'s asked for a thing in a year and a day, the label says "to the mill".\n\nThere\'s a wheel going under the Millpool. You can feel it in the tent pegs. Those white men carry sacks. Put your hand in five.',
+    text: 'If nobody\'s asked for a thing in a year and a day, the label says "to the mill".\n\nThere\'s a wheel going under the Millpool. You can feel it in the tent pegs. Those white men carry sacks. Put your hand in five of them.',
     calls: 'And then go and wash it! Don\'t breathe it in!',
     wait: 'Don\'t breathe it in.',
     done: 'That\'s a tooth. This is paper, with half a word on it, and it\'s "dear".\n\nSo that\'s what it grinds. It goes out as fine as flour, and settles in the Mouths, and sets. It\'s everybody who wasn\'t asked after that has stopped the river.',
@@ -104,10 +104,10 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
   },
   linen: {
     level: 17, name: 'Tucked In', giver: 'prudence', after: ['overflow'], hard: true, group: 3, weight: 2,
-    text: 'It\'s Linen, in the long hall. We all tuck them in.\n\nOnly she\'s begun going round the tents at night, tucking in people who are still using themselves. Take some friends, and wipe your feet.',
+    text: 'It\'s Aunt Linen, in the long hall. We all tuck them in.\n\nOnly she\'s begun going round the tents at night, tucking in people who are still using themselves. Take some friends, and wipe your feet.',
     calls: 'Don\'t let her get the sheet round you! And if the lights go out, light them!',
     wait: 'If the lights go out, light them again. She can\'t mend herself with somebody looking.',
-    done: 'Did Lamp see? She tucked her in herself? Yes. She would.\n\nDo you know, she\'d never once lost a pillowcase. I shall say that, when we have a proper sit down about her. I shall start with the pillowcases.',
+    done: 'Did Aunt Lamp see? She tucked her in herself? Yes. She would.\n\nDo you know, she\'d never once lost a pillowcase. I shall say that, when we have a proper sit down about her. I shall start with the pillowcases.',
     goals: [kill('aunt_linen', 1, 'Aunt Linen put to bed', 'keeping', { inside: 'hagmother_mound' })], pay: { gear: ['legs', 'feet', 'ring'], rarity: 'rare' },
   },
   button: {
@@ -128,7 +128,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
   },
   gone_out: {
     level: 18, name: 'River, One', giver: 'prudence', ender: 'idony', after: ['hagmother'], weight: 0.6,
-    text: 'Somebody ought to tell the Reeve. I would, but I\'d leave prints.\n\nStop at the Drift, where it all used to come ashore, and watch it not. Then give her this. "River, one. Given back."',
+    text: 'Somebody ought to tell the Reeve. I would, but I\'d leave prints.\n\nStop at the Drift, where it all used to come ashore, and watch nothing come. Then give her this. "River, one. Given back."',
     calls: 'She\'ll want it for the book! They always want it for the book!',
     wait: 'She\'ll want it for the book. They always want it for the book.',
     done: 'Down three feet since breakfast. Eleven acres have come up by the Cuttings, and I was standing on them. I\'d been there since four.\n\nThat\'s for Mudhaven. I\'ll take it over there myself. And I\'ve opened the drawer. Can you spell?',

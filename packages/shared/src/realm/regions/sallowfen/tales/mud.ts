@@ -56,7 +56,7 @@ export const MUD: Readonly<Record<string, TaleDraft>> = {
     text: 'My brother went over the sea, and I write to him every evening, and throw it in.\n\nI\'ve never liked to look behind the rocks, north along the beach. Perhaps you\'d read me eight numbers?',
     calls: 'In the corner, with a small drawing of the weather!',
     wait: 'The number is in the corner, with a small drawing of the weather.',
-    done: 'Four. Nineteen, twenty. Two hundred and six. One. You found number one, I see. Then they haven\'t any of them gone.\n\nDo you know, I believe I\'m happier? I had thought it was him.',
+    done: 'Four. Nineteen, twenty. Two hundred and six. One. You found number one, I see. Then none of them has gone.\n\nDo you know, I believe I\'m happier? I had thought it was him.',
     goals: [use('bottle', 8, 'Numbers read', 'stringtown')], pay: { gear: ['back', 'hands'] },
   },
   from_the_wall: {
@@ -69,7 +69,7 @@ export const MUD: Readonly<Record<string, TaleDraft>> = {
   },
   old_book: {
     level: 17, name: 'As Far as the Fourth Stair', giver: 'matthias', ender: 'harriet', after: ['bottles'],
-    text: 'There\'s a voice over the water. "Item, the stairs, as far as the fourth." I think he made the list while it happened.\n\nHis book will be under Old Reedwick, on a shelf. Take it to Harriet, please.',
+    text: 'There\'s a voice over the water. "Item, the stairs, as far as the fourth." I think the old Reeve made the list while it happened.\n\nHis book will be under Old Reedwick, on a shelf. Take it to Harriet, please.',
     calls: 'The upper shelves! The dead there will want to know if you have a ticket!',
     wait: 'The upper shelves. The dead there are very orderly. They\'ll want to know if you have a ticket.',
     done: '"Voted, to hang hurdles in the Mouths, so that nothing more be lost to us. For, forty. Against, seven." And there\'s my gran, third one down.\n\nThey told us she\'d gone off in a temper. Get me a cloth. It\'s the vinegar.',
@@ -80,7 +80,7 @@ export const MUD: Readonly<Record<string, TaleDraft>> = {
     text: 'There were forty bottles on the beach. This morning there were thirty-nine!\n\nIt\'ll have gone north, to the harbour under the cliffs. Would you stand on the quay for me, just in case?',
     calls: 'It\'s number one! It only says, "Are you there?"',
     wait: 'North, past the great wood, as far as the cliffs. It\'s a green bottle. It was a rather good year.',
-    done: 'On a windowsill! With a sprig in it! And she asks them, off every boat that puts in, have you got a brother?\n\nNo, no answer. But it isn\'t only me who\'s asking now.',
+    done: 'On a windowsill! With a sprig in it! And whoever has it asks them, off every boat that puts in, have you got a brother?\n\nNo, no answer. But it isn\'t only me who\'s asking now.',
     goals: [explore('stringtown', 'The harbour in the north', { at: by('skerrow_town'), r: 60 })], pay: { gear: ['ring', 'back'], goods: { potion: 2 } },
   },
 };

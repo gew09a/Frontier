@@ -13,7 +13,7 @@ export const TIDE: Readonly<Record<string, TaleDraft>> = {
   },
   other_clerk: {
     level: 15, name: 'To Be Kept, in Case', giver: 'wilkin', after: ['clean_window'], weight: 1.5,
-    text: 'The Host had a clerk, on the lower water, just like me. There\'s been no lamp since the spring.\n\nWould you find me the rest of his pages? Out east, beyond the posts.',
+    text: 'The Host had a clerk, on the lower water, just like me. His lamp\'s been out since the spring.\n\nWould you find me the rest of his pages? Out east, beyond the posts.',
     calls: 'Ask at Our Lady of the Rope! People leave word with her!',
     wait: 'He\'ll have a careful hand. He leaves a margin.',
     done: '"I have asked the old woman for a rope." And then he went in.\n\nI\'ve opened an entry. "Item, one clerk. Careful. Not yet come down." And I\'ve put a lamp in the window, on that side. It\'s only practical. I work late.',
@@ -21,7 +21,7 @@ export const TIDE: Readonly<Record<string, TaleDraft>> = {
   },
   letters_only: {
     level: 16, name: 'The Fortieth', giver: 'matthias', after: ['bottles'], weight: 1.4,
-    text: 'I\'m told that there is a post! A man with a punt, east, along by the hurdles. Would you see that he takes the fortieth letter?\n\nAnd do look in on the great bones on the way.',
+    text: 'I\'m told that there is a post! A man with a punt, out to the east. Would you see that he takes the fortieth letter?\n\nAnd do look in on the great bones on the way.',
     calls: 'I told my brother they\'re like a chapel! I should like to know if that was a lie!',
     wait: 'It isn\'t sealed. It says that the weather is as before.',
     done: 'It is like a chapel. With a heron in. I hadn\'t got the heron!\n\nThis one will get there, you see. I ran after him as far as the mud lets one. I\'d wanted to add something. It was only, "How are you?"',
@@ -37,7 +37,7 @@ export const TIDE: Readonly<Record<string, TaleDraft>> = {
   },
   how_high: {
     level: 16, name: 'How High\'s That?', giver: 'hal', after: ['plank'], weight: 1.6,
-    text: 'I can\'t start. She\'s asked me how high. I said, as high as it comes. She said, "And how high\'s that?"\n\nThere\'s three stones with a mark cut on. Stand next to them. See where it comes to on you.',
+    text: 'I can\'t start. Wenna\'s asked me how high. I said, as high as it comes. She said, "And how high\'s that?"\n\nThere\'s three stones with a mark cut on. Stand next to them. See where it comes to on you.',
     calls: 'By the carved posts, by the hurdles, and down past the Waiting! Don\'t write it down!',
     wait: 'Knee, hip, chin. That\'ll do me. I\'ve got a knee.',
     done: 'And the last one was over your head?\n\nSo it\'s not a plank a year. It never was. I\'m not cutting legs. I\'m cutting a keel. And don\'t you tell her. She\'ll say that she told me so in March.',
@@ -48,7 +48,7 @@ export const TIDE: Readonly<Record<string, TaleDraft>> = {
     text: 'They all ask me the same. "Is there anybody further on?" I don\'t know. I go as far as I\'m paid for.\n\nThere\'s a mast down south, with pegs in. Look from the ninth. Tell me which smokes are houses.',
     calls: 'Not the eighth. The eighth\'s loose. And if the bell\'s got a sock on, somebody\'s about.',
     wait: 'Nine pegs. Not eight. The eighth\'s loose.',
-    done: 'Four houses? With smoke? You\'re sure?\n\nThere might be somebody in them that somebody up here is looking for. And I\'ve had it just round the corner. I\'ll go down in the morning. I don\'t think that I\'ll charge.',
+    done: 'Four houses? With smoke? You\'re sure?\n\nThere might be somebody in them that somebody up here is looking for. And all this time, just round the corner. I\'ll go down in the morning. I don\'t think that I\'ll charge.',
     goals: [find('bell_1', 'The bell with a sock on'), find('view_2', 'The view from the ninth peg'), find('fruit_1', 'Something to eat on the way')], pay: { gear: ['back', 'neck', 'hands'] },
   },
 };

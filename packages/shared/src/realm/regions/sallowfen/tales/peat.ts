@@ -53,7 +53,7 @@ export const PEAT: Readonly<Record<string, TaleDraft>> = {
   },
   stakes: {
     level: 16, name: 'Three Cuts and a Turn', giver: 'ansel', after: ['likeness', 'faces'], hard: true, weight: 1.3,
-    text: 'There are some past the posts with a stake at each corner. So they shouldn\'t drift, my father said.\n\nI\'d like to see four of those stakes. You\'ll have to take them off the men they were put through.',
+    text: 'There are men laid past the posts with a stake at each corner. So they shouldn\'t drift, my father said.\n\nI\'d like to see four of those stakes. You\'ll have to take them off the men they were put through.',
     calls: 'Hazel! Look at the sharp end, and tell me how many cuts!',
     wait: 'Hazel. Look at the sharpened end, and tell me how many cuts.',
     done: 'Three cuts and a turn of the wrist. That isn\'t how you do a stake. That\'s how you do a chin.\n\nIt\'s my great-grandfather\'s knife. I\'ve still got it. I did the baker with it on Thursday.',

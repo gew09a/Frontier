@@ -124,8 +124,8 @@ export const SALLOWFEN_FINDS = lore({
         place: 'give', thing: 'f_notice',
         text: 'The board has all the odds on it. "TO THE FIRST POST: evens. TO THE HAT: nine to one. TO THE THIRD AND BACK: ha ha."\n\nThere are thirty-one names, and thirty have a line through. The thirty-first is "Wrong Harriet, 1st husband", and it has a question mark. The pot is a jar with four shillings in it. It has been four shillings for eleven years.',
         choices: [
-          may('Put money on yourself', 'They let you. They even hold your coat. You go out to the hat and back with your knees up, never standing still, and when you turn round your footprints have already gone. The jar is emptied on to the bench with a face as if it were a tooth.', [coins(1), aura('swiftness')], { costs: { coins: 0.1 } }),
-          may('Fetch the hat', 'It is quite a good hat. There is somebody under it. He is very much obliged, he has been there since Michaelmas, and he would like to come up. So would the crabs.', [foes(['sallowfen:cockle_crab', 'sallowfen:cockle_crab'], [coins(0.9), gear('uncommon', 'head')], 'His name is Pell. He has a cockle in every pocket. He says that one gets used to it, and that it was very quiet, and may he keep the hat.')], { note: 'It is nodding slightly' }),
+          may('Put money on yourself', 'They let you. They even hold your coat. You go out to the hat and back with your knees up, never standing still, and when you turn round your footprints have already gone. The man with the jar empties it on to the bench, with a face as if it were a tooth.', [coins(1), aura('swiftness')], { costs: { coins: 0.1 } }),
+          may('Fetch the hat', 'It is quite a good hat. There is somebody under it. He is very much obliged, he has been there since Michaelmas, and he would like to come up. So would the crabs.', [foes(['sallowfen:cockle_crab', 'sallowfen:cockle_crab'], [coins(0.9), gear('uncommon', 'head')], 'His name is Osgood. He has a cockle in every pocket. He says that one gets used to it, and that it was very quiet, and may he keep the hat.')], { note: 'It is nodding slightly' }),
           may('Put a line through the question mark', '"You don\'t want to do that," says a voice from the back. "She does that herself. Every year. She has not made up her mind." You give the chalk back. Somebody buys you a cup of something.', [aura('rested'), goods('stew', 2)]),
         ],
         after: 'Your name is on the board. It has no line through it, and people keep coming to look.',
@@ -202,7 +202,7 @@ export const SALLOWFEN_FINDS = lore({
       }),
       text('Forty-Five Stones', {
         place: 'the_bar', thing: 'f_bottle',
-        text: 'There is a river, and here it ends, and there is a beach, and there is nothing on it. No plank. No cork. Somebody has put down a stone every other year, to have something to count.\n\nBy the bench stand four bottles with letters in them, and a slate: "They come back. I throw them in in the evening, and in the morning they are standing here. In a row. They have been wiped. M. Orne."',
+        text: 'There is a river, and here it ends, and there is a beach, and there is nothing on it. No plank. No cork. Somebody has put down a stone every other year, to have something to count.\n\nBy the bench stand five bottles with letters in them, and a slate: "They come back. I throw them in in the evening, and in the morning they are standing here. In a row. They have been wiped. M. Orne."',
         choices: [
           may('Throw one as far as you can', 'It goes a good long way, and turns over once, and floats. You watch it until it is too dark. In the morning it stands on the bench. There is a second letter in it. It says: "Not that way. Sorry."', [reveal(5, 1500), aura('rested')]),
           may('Walk out to where they stop', 'The water is up to your chest, and there it is like a wall. It is leaning on you. It has been leaning for ninety years, and somebody is leaning back. She lets you feel how much.', [foes(['sallowfen:late_passenger', 'sallowfen:settled'], [coins(1.2), gear('uncommon')], 'They had only wanted to go out with the tide. When you stand on the beach again there is one wet footprint next to yours, and it is smaller, and it has bare toes.')], { note: 'It is not as deep as it looks' }),
@@ -315,7 +315,7 @@ export const SALLOWFEN_FINDS = lore({
       after: 'They are building something. The goat stands on the door and watches.',
     })],
     riddle: [text('The Mouth in the Bank', {
-      text: 'There are a hundred stopped mouths in the fen, and this is the one that got the hurdle out. It says, wetly:\n\n"I have a bed and I never lie in it. I have a mouth and I never eat. I am never in the same place, and I have never left. Who am I?"',
+      text: 'There are a hundred stopped mouths in the fen, and this is the one that worked its hurdle loose. It says, wetly:\n\n"I have a bed and I never lie in it. I have a mouth and I never eat. I am never in the same place, and I have never left. Who am I?"',
       choices: [
         may('The river', '"Yes," it says. "It is only that people are so used to me." It gives you something it has had in its cheek for a long time.', [coins(0.7), gear('uncommon')]),
         may('A bad husband', 'There is a long, wet pause. "Go on," says the mouth. But you were only guessing.', [coins(0.15)]),
@@ -331,7 +331,7 @@ export const SALLOWFEN_FINDS = lore({
       ],
     })],
     grave: [
-      text('Kept, Not Claimed', { text: '"MAN, about fifty. Ferryman\'s hands. Came on the first of the ice. Kept, nine winters. Not claimed." Somebody has put a pole next to him, so that he has something to hold on to.', kin: { who: 'sallowfen:josiah', word: 'Ferryman\'s hands. Did it say which side the thumb was gone? No. No, they would not know to write that down.\n\nIt was the left. He taught me to pole. He went over to fetch a midwife, on the first of the ice, and I have rowed past there twice a day ever since. Take this. He would have charged you for it.' } }),
+      text('Kept, Not Claimed', { text: '"MAN, about fifty. Ferryman\'s hands, one thumb gone. Came on the first of the ice. Kept, nine winters. Not claimed." Somebody has put a pole next to him, so that he has something to hold on to.', kin: { who: 'sallowfen:josiah', word: 'Ferryman\'s hands. Did it say which thumb? No. No, they would not know to write that down.\n\nIt was the left. He taught me to pole. He went over to fetch a midwife, on the first of the ice, and I have rowed past there twice a day ever since. Take this. He would have charged you for it.' } }),
       text('Jonah Arkwright\'s Oar', { text: 'There is nobody under it. It is an oar stuck in the mud, and on the blade is burnt: "J. ARKWRIGHT, HARROW LANE. If found, please say so."', kin: { who: 'sallowfen:lysbet', word: 'You are the first who has said so. Everybody goes quiet, and looks at my shoes.\n\nAn oar is not a man, though, is it? An oar is only an oar. He had two. So there is another one somewhere, and he may very well be holding it. Thank you. No, take it, I came with more than I can carry.' } }),
     ],
     idol: [text('The Eel King', {
@@ -342,7 +342,7 @@ export const SALLOWFEN_FINDS = lore({
       ],
     })],
     beast: [text('Auntie Under', { foe: 'sallowfen:f_auntie', says: 'People in the Stilts tell their children that Auntie Under will get them. They will have to think of something else now. In her there is most of a tax collector, and his bag.', gives: [gear('rare'), coins(0.5)] }), text('The Lamplighter', { foe: 'sallowfen:f_lamplighter', says: 'Forty people have followed that light. You find what they had in their hands, in a ring, as if they had put it down to clap.', gives: [gear('rare'), coins(0.5)] })],
-    captive: [text('A Clerk in a Cage', { who: { name: 'Clerk of the Keep', title: 'In a Cage', look: 'folk_magister' }, says: '"They wanted the book with the names of everybody who has been kept," he says. "I told them that I had eaten it. That was a lie. I had only eaten A to F." He is a truthful man, and it has been bothering him. He pays you out of petty cash, and you have to sign.', gives: [coins(0.6), reveal(2, 1000)] })],
+    captive: [text('A Clerk in a Cage', { who: { name: 'Under-Clerk', title: 'In a Cage', look: 'folk_magister' }, says: '"They wanted the book with the names of everybody who has been kept," he says. "I told them that I had eaten it. That was a lie. I had only eaten A to F." He is a truthful man, and it has been bothering him. He pays you out of petty cash, and you have to sign.', gives: [coins(0.6), reveal(2, 1000)] })],
     bones: [text('What the Mud Gave Back', { says: 'The Give takes two miles to get across, and now you know who did not. It is as big as a chapel. A heron has set up in the skull, and is receiving visitors.', gives: [coins(0.45)] })],
   },
 });

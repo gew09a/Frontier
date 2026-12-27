@@ -24,7 +24,7 @@ export const STILTS: Readonly<Record<string, TaleDraft>> = {
     text: 'It goes up when she wants another pair of hands, my duck. So then there\'s a draw. Whoever pulls the short reed goes to sea. It\'s only luck.\n\nI\'ve some cut and standing on the path to the shore. Go and pull four, and show me.',
     calls: 'Any one you like! That\'s what I always say to them!',
     wait: 'Any you like. That\'s what I always say to them. Any one you like.',
-    done: 'All four short. You can feel it in your hand, you see. I always could.\n\nOne year I felt it going to my own Rosie, and I turned my wrist. So Prudence Halfdoor had it. She\'d a boy of nine.',
+    done: 'All four short. You can feel it in your hand, you see. I always could.\n\nOne year I felt it going to my own Rosie, and I turned my wrist. So Prudence Halfdoor drew it. She\'d a boy of nine.',
     goals: [use('short_reed', 4, 'Reeds pulled', 'standing_wood')], pay: { gear: ['ring', 'neck'] },
   },
   by_daylight: {
@@ -37,7 +37,7 @@ export const STILTS: Readonly<Record<string, TaleDraft>> = {
   },
   whose_wood: {
     level: 18, name: 'It Was Lent', giver: 'hal', after: ['by_daylight'], weight: 0.9,
-    text: 'She brought me a bit home. I cut a length on Monday, and on Tuesday it had a leaf on.\n\nThere\'s a town under the big trees, north past the downs. Ask them what it cost.',
+    text: 'Wenna brought me a bit of that hurdle home. I cut a length on Monday, and on Tuesday it had a leaf on.\n\nThere\'s a town under the big trees, north past the downs. Ask them what it cost.',
     calls: 'I don\'t mean money!',
     wait: 'Keep it dry. Or don\'t. It doesn\'t seem to mind.',
     done: '"It was lent"? That\'s all they said?\n\nLent. Right. Well, that\'s a different job. I\'m taking the good saw down there tomorrow, and if anybody asks, I\'m returning something.',
