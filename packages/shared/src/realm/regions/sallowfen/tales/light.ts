@@ -11,7 +11,7 @@ import type { TaleDraft } from '../../../draft.ts';
  */
 export const LIGHT: Readonly<Record<string, TaleDraft>> = {
   riding_lights: {
-    page: 2, level: 12, name: 'Somebody Left It On', giver: 'wilkin', after: ['arrivals'], weight: 0.8,
+    page: 2, level: 12, name: 'Somebody Left It On', giver: 'wilkin', after: ['arrivals'], weight: 0.5,
     text: 'A light? That\'ll be a barge. They come down with the lamp still going, and nobody aboard to see to it. It can burn for a week. I always think that\'s rather loyal.\n\nWould you turn them down, on the Drift? There are four. One oughtn\'t to leave them talking to nobody.',
     calls: 'There\'s a little wheel on the side! Say something to it first! I do!',
     wait: 'There\'s a little wheel on the side. Say something to it first. I do.',
@@ -20,7 +20,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('riding_light', 4, 'Riding lights turned down', 'drift')], pay: { gear: ['head', 'back'] },
   },
   false_lights: {
-    page: 3, level: 13, name: 'There Is No Light', giver: 'idony', after: ['riding_lights', 'drift'],
+    page: 3, level: 13, name: 'There Is No Light', giver: 'idony', after: ['riding_lights', 'drift'], weight: 0.6,
     text: 'Nib again. Very well. Item, lamps, at Hurry Bend. They hang them out over the shallows, and a barge takes them for a landing. That is your light in the south.\n\nFive, to be put out. After that I should be obliged if nobody saw anything.',
     calls: 'And you need not tell Nib that you went!',
     wait: 'South, over the bridges. They hang on crooked poles. They are not even good poles.',
@@ -29,7 +29,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('false_light', 5, 'False lights put out', 'hurry_bend')], pay: { gear: ['wrists', 'legs'] },
   },
   not_a_moth: {
-    page: 4, level: 13, name: 'It Is Not a Moth', giver: 'dribble', after: ['false_lights'], weight: 0.9,
+    page: 4, level: 14, name: 'It Is Not a Moth', giver: 'dribble', after: ['false_lights'], weight: 0.5,
     text: 'They say it is a moth. We have a great many moths. I have looked at them, and they are not it. But I have only ever looked from the back.\n\nLook at five of them from the front. I would like to be wrong. It would be quieter.',
     calls: 'Do not let it look at you first. It is warm, and then it is not.',
     wait: 'They go round and round. That is how one knows it is a moth.',
@@ -37,7 +37,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('lantern_moth', 5, 'Moths, seen from the front', 'lantern_island', 0.7)], pay: { gear: ['neck', 'hands'] },
   },
   unlicensed: {
-    page: 5, level: 14, name: 'Applying for Drainage', giver: 'ambrose', ender: 'dorcas', after: ['not_a_moth'], weight: 0.9,
+    page: 5, level: 14, name: 'Applying for Drainage', giver: 'ambrose', ender: 'dorcas', after: ['not_a_moth'], weight: 0.5,
     text: 'Ah, the light! Marsh gas, my dear friend. It rises, it burns, it sinks. It is the land itself, applying for drainage.\n\nThere are five such flames at the Cuttings. Lay a turf on each, and yours will go out with them. Then do tell my forewoman. She will stand and look at it, and it slows the spade.',
     calls: 'Do mind the eyebrows! One is never quite the same without!',
     wait: 'A wet turf, and stand to one side. It is only the land clearing its throat.',
@@ -46,15 +46,15 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('gas_flame', 5, 'Flames put out with a turf', 'cuttings'), see('Tell Dorcas Mudge')], pay: { gear: ['waist', 'shoulders'] },
   },
   wave_back: {
-    page: 6, level: 14, name: 'Nobody Has the Manners to Wave', giver: 'harriet', after: ['unlicensed', 'cockles'], weight: 1.2,
+    page: 6, level: 15, name: 'Nobody Has the Manners to Wave', giver: 'harriet', after: ['unlicensed', 'cockles'], weight: 0.8,
     text: 'They\'ll have told you it\'s a moth. It\'s a woman with a lamp, you great turnip! There\'s always been a woman with a lamp, and in ninety years not one of them\'s had the manners to wave.\n\nBella\'s good sheet is up on a pole, out on the Give. Hold it high, till somebody looks.',
     calls: 'Higher! Bella, they\'re not going to hold it high enough!',
     wait: 'Out past the hat. The crabs don\'t care for washing. Hold on to it.',
     done: 'It went up TWICE! Did you see? Up, and down, and up!\n\nOh, I don\'t like that. I\'ve shouted about that light since I was four, and it never once looked round. There\'s somebody in there.\n\nThe Folly was built for looking at it. You go and look. I\'m going to sit down.',
-    goals: [defend('good_sheet', [['cockle_crab'], ['long_eel'], ['cockle_crab']], 14, 'Bella\'s sheet held up', 'give')], pay: { gear: ['chest', 'feet'] },
+    goals: [defend('good_sheet', [['cockle_crab'], ['long_eel'], ['cockle_crab']], 15, 'Bella\'s sheet held up', 'give')], pay: { gear: ['chest', 'feet'] },
   },
   clean_window: {
-    page: 7, level: 14, name: 'It\'s Only My Window', giver: 'caleb', after: ['wave_back'], weight: 0.9,
+    page: 7, level: 15, name: 'It\'s Only My Window', giver: 'caleb', after: ['wave_back'], weight: 0.5,
     text: 'Oh, that\'s me. That\'s the glass. I do it every Thursday, with vinegar, and it catches the evening. People have been very kind about it.\n\nI don\'t like to think I\'ve been bothering anybody. The panes are all about, where they fell. Turn four of them over, and then sit down on the bench and watch. You\'ll see that it stops.',
     calls: 'Mind the edges! And don\'t breathe on them, I\'ve just done them!',
     wait: 'Four panes, face down. Then the bench. The left side\'s the comfortable one.',
@@ -63,7 +63,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [[use('folly_pane', 4, 'Panes turned over', 'folly')], [explore('folly', 'The bench below the window', { at: by('sallowfen_ruin_3', 's', 14), r: 10 })]], pay: { gear: ['trinket', 'wrists'] },
   },
   no_post: {
-    page: 8, level: 15, name: 'Not One of Mine', giver: 'ansel', after: ['clean_window', 'likeness'],
+    page: 8, level: 16, name: 'Not One of Mine', giver: 'ansel', after: ['clean_window', 'likeness'], weight: 0.6,
     text: 'We leave a lamp with them, the first nine nights. So it\'ll be one of mine, that\'s got up and taken it along. They do wander, when they\'re new.\n\nGo round the new ones and put the lamps out. Five, there should be. If there\'s one short I\'ll know who it is, and I\'ll go and have a word.',
     calls: 'Pinch it, don\'t blow! It\'s rude to blow!',
     wait: 'Five. They\'re by the posts where the wood\'s still yellow. Pinch it, don\'t blow.',
@@ -71,7 +71,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('grave_lamp', 5, 'Lamps pinched out', 'posts')], pay: { gear: ['head', 'legs'] },
   },
   shutters: {
-    page: 9, level: 15, name: 'We Call It a Heron', giver: 'bet', after: ['no_post', 'plank'], weight: 0.9,
+    page: 9, level: 16, name: 'We Call It a Heron', giver: 'bet', after: ['no_post', 'plank'], weight: 0.6,
     text: 'Shut the door. Is it shut?\n\nWe don\'t look at it. It\'s a heron. The wind has had five of our shutters, all on the one side, as if it knew. Now you can see it from the beds, and the children ask.\n\nThey\'ll be in the dead wood, east. Bring them back, and I\'ll have them up by tonight.',
     calls: 'The green ones! And if you look south, you look at your feet!',
     wait: 'Green ones, in the dead wood. If the roots have got hold of one, don\'t pull. Ask, and then pull.',
@@ -80,7 +80,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('lost_shutter', 5, 'Shutters brought back', 'standing_wood')], pay: { gear: ['shoulders', 'chest'] },
   },
   relief: {
-    page: 11, level: 16, name: 'Out on Loan', giver: 'ines', after: ['short_reed', 'labels'],
+    page: 11, level: 17, name: 'Out on Loan', giver: 'ines', after: ['short_reed', 'labels'], weight: 0.6,
     text: 'I\'ve had that for a candle. I put the soup on by it.\n\nBut they label everything, over there. So if somebody\'s got a lamp out, then there\'s a shelf it came off, and a label where it stood. West, among the lamps. Look along four of them for me, and read me the gap.',
     calls: 'Read it, don\'t take it! She\'ll want to know where to put it back!',
     wait: 'Not the lamps. The place where there isn\'t one.',

@@ -15,7 +15,7 @@ export const BURNING: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('duckboard_camp', 'The carts at Duckboard stopped')], pay: { gear: ['chest', 'hands', 'legs'] },
   },
   left_out: {
-    level: 15, name: 'What He Left Out', giver: 'hal', after: ['plank'], weight: 1.5, hard: true,
+    level: 16, name: 'What He Left Out', giver: 'hal', after: ['plank'], weight: 1.5, hard: true,
     text: 'Shut that.\n\nThey\'ve a fort on stilts, out north-west. My father told them how it\'s done. And the day he died he laughed, and said, "I left one thing out." Take it, and look at the feet.',
     calls: 'Don\'t say anything to anybody! Just look at the feet!',
     wait: 'Look at the feet. Don\'t say anything to anybody. Just look at the feet.',
@@ -23,7 +23,7 @@ export const BURNING: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('stilt_fort', 'The Stilt Fort taken')], pay: { gear: ['weapon', 'offhand', 'feet'], rarity: 'rare' },
   },
   one_to_ten: {
-    level: 15, name: 'One to Ten', giver: 'nib', after: ['arrivals'], weight: 1.5, hard: true,
+    level: 15, name: 'One to Ten', giver: 'nib', after: ['false_lights'], weight: 1.5, hard: true,
     text: 'You were number eleven. Nobody\'s ever asked about one to ten.\n\nThey went over before breakfast, in a row, to Fort Leech, along the west dyke. They never came back. Fetch them home.',
     calls: 'Number six has got a goose under his arm! You\'ll know him by the goose!',
     wait: 'There was one with a goose under his arm. That\'s number six. You\'ll know him by the goose.',
@@ -31,7 +31,7 @@ export const BURNING: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('fort_leech', 'Fort Leech taken')], pay: { gear: ['chest', 'weapon', 'trinket'], rarity: 'rare' },
   },
   penny_each: {
-    level: 16, name: 'Looking, Per Head', giver: 'josiah', after: ['forty_blankets'], weight: 1.2,
+    level: 17, name: 'Looking, Per Head', giver: 'josiah', after: ['forty_blankets'], weight: 1.2,
     text: 'They\'ve barred the causeway. A penny if you\'re looking for one. Tuppence for two.\n\nI had a woman on Thursday with five. She\'d threepence. I could see her working out which.\n\nIt\'s north, where the road\'s narrow.',
     calls: 'I\'ll have the horse ready. I\'m not doing anything else.',
     wait: 'North, where the road\'s narrow. I\'ll have the horse ready. I\'m not doing anything else.',
@@ -47,7 +47,7 @@ export const BURNING: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('dry_knoll_beacon', 'The Dry Knoll\'s beacon put out')], pay: { gear: ['feet', 'neck', 'ring'] },
   },
   kindling: {
-    level: 16, name: 'Eleven Posts', giver: 'ansel', after: ['likeness', 'double'], weight: 1.4,
+    level: 17, name: 'Eleven Posts', giver: 'ansel', after: ['likeness', 'double'], weight: 1.4,
     text: 'Yesterday I had eleven posts come back to me, chopped for kindling. It\'s good peat, under a grave. That\'s Josie Kettle. I did those ears.\n\nThey\'re at Blackspade Cuttings, south of here. I\'d like it if they stopped.',
     calls: 'If you find any more, lay them face up! They don\'t care to be face down!',
     wait: 'If you find any more of them, lay them face up. They don\'t care to be face down. You wouldn\'t.',
@@ -63,7 +63,7 @@ export const BURNING: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('long_trench', 'The Long Trench stopped')], pay: { gear: ['chest', 'waist', 'hands'] },
   },
   pumping: {
-    level: 16, name: 'They Are Pumping the Sea', giver: 'harriet', after: ['cockles'], weight: 1.4,
+    level: 16, name: 'They Are Pumping the Sea', giver: 'harriet', after: ['wave_back'], weight: 1.4,
     text: 'Those idiots at the Sump have sixty people on a pump, and it goes round the back and in again! I watched a duck go round.\n\nSixty people, you great lump! What are you standing here for?',
     calls: 'It\'s the only place in the fen that\'s wetter than when they started!',
     wait: 'You can\'t miss it. It\'s the only place in the fen that\'s wetter than when they started.',

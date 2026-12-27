@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Those who came to ask, the mill that grinds what nobody asks for, and those who keep it all until somebody does. Levels 14 to 18. */
 export const WAITING: Readonly<Record<string, TaleDraft>> = {
   forty_blankets: {
-    level: 16, name: 'From Nobody in Particular', giver: 'idony', ender: 'ines', after: ['letters'], weight: 0.4,
+    level: 16, name: 'From Nobody in Particular', giver: 'idony', ender: 'ines', after: ['letters', 'short_reed'], weight: 0.4,
     text: 'There\'s a camp down the river, past the bend. Upriver people. They\'ve written to ask whether they may stay. I haven\'t answered.\n\nTake them this bundle. Item, blankets, forty.',
     calls: 'I should be obliged if you\'d say they were from nobody in particular!',
     wait: 'Down the river, past the bend. Look for chairs.',
@@ -12,7 +12,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Take the blankets to the Waiting')], pay: { goods: { eel_pie: 2 } },
   },
   labels: {
-    level: 16, name: 'Kept', giver: 'ines',
+    level: 16, name: 'Kept', giver: 'ines', after: ['short_reed'],
     text: 'Things get left by the tents at night. A ring, a cap, clean, with a label on.\n\nIt\'s the hags, west of here. Get me six labels off them. I want to know what they write down.',
     calls: 'They\'ll be on string! I\'ll say this for them, they\'re tidy!',
     wait: 'They\'ll be on string. I\'ll say this for them, they\'re tidy.',
@@ -20,7 +20,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('fen_hag', 6, 'Labels', 'keeping', 0.6)], pay: { gear: ['chest', 'waist'] },
   },
   knot: {
-    level: 16, name: 'A Bow With a Tuck', giver: 'ines', ender: 'wilkin', after: ['labels'], weight: 0.5,
+    level: 17, name: 'A Bow With a Tuck', giver: 'ines', ender: 'wilkin', after: ['labels'], weight: 0.5,
     text: 'One hand ties them all. Look, the end\'s tucked back under. You\'d do that for somebody small who runs about.\n\nThere\'s a clerk in Reedwick who knows knots. Show him. I\'d like a name.',
     calls: 'Don\'t pull it! Let him see it tied!',
     wait: 'Don\'t pull it. Let him see it tied.',
@@ -28,7 +28,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Show the label to Wilkin')], pay: { goods: { eel_pie: 2, potion: 1 } },
   },
   somebody_nine: {
-    level: 16, name: 'From Somebody Who\'s Nine', giver: 'wilkin', ender: 'prudence', after: ['knot'], weight: 0.6,
+    level: 17, name: 'From Somebody Who\'s Nine', giver: 'wilkin', ender: 'prudence', after: ['knot'], weight: 0.6,
     text: 'There\'s a music box I never entered. I thought, she\'d like that, and I hid it.\n\nShe\'d be out past the Waiting, if it\'s her. Would you take it? I can\'t go. I\'m frightened.',
     calls: 'Don\'t say it\'s from a clerk! Say it\'s from somebody who\'s nine!',
     wait: 'If she\'s busy, just leave it. No. Don\'t leave it.',
@@ -36,7 +36,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Find Wilkin\'s mother')], pay: { gear: 'trinket' },
   },
   goody_lack: {
-    level: 16, name: 'The Living Too', giver: 'ines', after: ['labels'], hard: true, weight: 1.7,
+    level: 17, name: 'The Living Too', giver: 'ines', after: ['labels'], hard: true, weight: 1.7,
     text: 'Three gone from the tents. Living ones. There was a label on each bed. "Man, sad." "Girl, sad." "Man, sad, talks."\n\nOne of the hags is starting early. Cut open her coops, and stop her.',
     calls: 'Listen for somebody talking to himself! For once it\'ll be useful!',
     wait: 'Listen for somebody talking to himself. For once it\'ll be useful.',
@@ -44,7 +44,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
     goals: [use('wicker_coop', 4, 'Coops cut open', 'keeping'), kill('goody_lack', 1, 'Goody Lack stopped', 'keeping')], pay: { gear: ['weapon', 'neck', 'chest'], rarity: 'rare' },
   },
   harness: {
-    level: 16, name: 'Go On, Laugh', giver: 'fenn',
+    level: 17, name: 'Go On, Laugh', giver: 'fenn', after: ['short_reed'],
     text: 'There\'s people here lost husbands, and I\'m here about a horse. Go on, laugh.\n\nButton. He went in with everything on. There\'s brass in the mud by the Millpool, I\'m told. Five pieces would do me.',
     calls: 'He\'d a crescent on his bit! It\'ll be green by now!',
     wait: 'It\'ll be green by now. I used to do it every Sunday.',
@@ -86,7 +86,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('reeve_tobias', 1, 'Reeve Tobias told that there is', 'old_reedwick')], pay: { gear: ['weapon', 'trinket', 'shoulders'], rarity: 'rare' },
   },
   overflow: {
-    level: 17, name: 'Not Enough Shelves', giver: 'prudence', after: ['somebody_nine'],
+    level: 17, name: 'Not Enough Shelves', giver: 'prudence', after: ['relief'],
     text: 'We\'re full, that\'s all it is. The ones there\'s no room for stand about in Old Reedwick, getting cold.\n\nThey only want to be somebody\'s. Tire them first, poor things, and tie a label on. Seven.',
     calls: 'Use a bow! Under, and back through!',
     wait: 'Under, and back through. I\'ll show you again if you like, I don\'t mind.',

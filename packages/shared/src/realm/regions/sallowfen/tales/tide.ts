@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** What lies between the places in the fen, and who would want to know. By the finds that are there (finds/lore/sallowfen.ts), and to the Drowned Oak. Levels 14 to 16. */
 export const TIDE: Readonly<Record<string, TaleDraft>> = {
   still_six: {
-    level: 15, name: 'One Out Since Thursday', giver: 'nib', after: ['arrivals'], weight: 1.5,
+    level: 15, name: 'One Out Since Thursday', giver: 'nib', after: ['clean_window'], weight: 1.5,
     text: 'I count people over the bridge, in and out, and it\'s one out! A boy, about nine. He\'s number six.\n\nThere\'s soldiers looking for him as well. He\'ll be in the reeds, right over east.',
     calls: 'There\'s a hole in the bank on the way that talks! It sees who goes by!',
     wait: 'He can hold his breath for ages. He\'ll tell you how long.',
@@ -12,7 +12,7 @@ export const TIDE: Readonly<Record<string, TaleDraft>> = {
     goals: [find('riddle_1', 'The mouth in the bank, answered'), find('runaway_1', 'Number six, found')], pay: { gear: ['head', 'waist', 'ring'] },
   },
   other_clerk: {
-    level: 15, name: 'To Be Kept, in Case', giver: 'wilkin', after: ['timber'], weight: 1.5,
+    level: 15, name: 'To Be Kept, in Case', giver: 'wilkin', after: ['clean_window'], weight: 1.5,
     text: 'The Host had a clerk, on the lower water, just like me. There\'s been no lamp since the spring.\n\nWould you find me the rest of his pages? Out east, beyond the posts.',
     calls: 'Ask at Our Lady of the Rope! People leave word with her!',
     wait: 'He\'ll have a careful hand. He leaves a margin.',
@@ -44,7 +44,7 @@ export const TIDE: Readonly<Record<string, TaleDraft>> = {
     goals: [find('stone_2', 'The mark by the carved posts'), find('stone_3', 'The mark near the hurdles'), find('stone_4', 'The mark nobody talks about')], pay: { gear: ['feet', 'chest', 'offhand'] },
   },
   ninth_peg: {
-    level: 16, name: 'Anybody Further On', giver: 'josiah', after: ['forty_blankets'], weight: 1.4,
+    level: 17, name: 'Anybody Further On', giver: 'josiah', after: ['forty_blankets'], weight: 1.4,
     text: 'They all ask me the same. "Is there anybody further on?" I don\'t know. I go as far as I\'m paid for.\n\nThere\'s a mast down south, with pegs in. Look from the ninth. Tell me which smokes are houses.',
     calls: 'Not the eighth. The eighth\'s loose. And if the bell\'s got a sock on, somebody\'s about.',
     wait: 'Nine pegs. Not eight. The eighth\'s loose.',
