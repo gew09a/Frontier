@@ -48,15 +48,18 @@ export function createFarLight(): { readonly object: THREE.Points; update(eye: {
     object,
     update(eye, day) {
       const dark = smooth(0.45, 0.85, 1 - day), t = dayClock.now() * DAY_S; let n = 0;
-      const put = (id: string, height: number, strength: number, size: number): void => {
+      /** Whoever has just had his answer sees it at whatever hour of the day that was. */
+      const seen = (answered: boolean): number => (answered ? Math.max(0.42, dark) : dark);
+      const put = (id: string, height: number, strength: number, size: number, dark: number): void => {
         const s = spot(id), d = Math.hypot(s.x - eye.x, s.z - eye.z), k = strength * dark * smooth(NEAR_M, NEAR_M * 2, d) * (1 - smooth(FAR_M * 0.85, FAR_M, d)); if (k < 0.01) return;
         pos[n * 3] = s.x; pos[n * 3 + 1] = s.y + height; pos[n * 3 + 2] = s.z; glow[n * 2] = k; glow[n * 2 + 1] = size; n++;
       };
-      if (dark > 0.01) for (const l of LIGHTS) {
-        const answered = farLights.done.has(l.answer), up = answered ? 1 : heldUp(l, t % l.every);
-        if (up > 0.01) put(l.at, l.from + (l.to - l.from) * up, 0.25 + 0.75 * up, 7);
+      for (const l of LIGHTS) {
+        const answered = farLights.done.has(l.answer), k = seen(answered); if (k < 0.01) continue;
+        const up = answered ? 1 : heldUp(l, t % l.every);
+        if (up > 0.01) put(l.at, l.from + (l.to - l.from) * up, 0.25 + 0.75 * up, 7, k);
         // One after the other, as if each had waited for the one before.
-        if (answered) l.then.forEach((id, i) => put(id, 17, 0.72 + 0.08 * Math.sin(t * 1.7 + i * 2.1), 4.4));
+        if (answered) l.then.forEach((id, i) => put(id, 17, 0.72 + 0.08 * Math.sin(t * 1.7 + i * 2.1), 4.4, k));
       }
       object.visible = n > 0; g.setDrawRange(0, n);
       if (n > 0) { a.needsUpdate = true; b.needsUpdate = true; }
