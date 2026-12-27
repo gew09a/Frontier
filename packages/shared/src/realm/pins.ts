@@ -13,7 +13,7 @@ export const SHUNNED: Readonly<Partial<Record<RegionId, readonly (readonly [x: n
   stormcrown: [[722, -1586]],
 };
 /** Countries whose land has its new shape (`STAGES` in scripts/worldgen/sculpt.py): there the rule for walls holds for everything that is laid out. */
-export const SHAPED: readonly RegionId[] = ['hollowdown', 'skerrow', 'highmarch', 'cinderlands', 'stormcrown', 'wyrmspine', 'riven'];
+export const SHAPED: readonly RegionId[] = ['hollowdown', 'sallowfen', 'skerrow', 'highmarch', 'cinderlands', 'stormcrown', 'wyrmspine', 'riven'];
 export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
   hollowdown: {
     sites: { hollowdown_harbour_1: [-2432, 2048], hollowdown_ruin_4: [-2688, 2048] },
