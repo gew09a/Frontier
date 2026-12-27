@@ -1,5 +1,7 @@
 # AGENTS
 
+Who you are here: [CLAUDE.md](CLAUDE.md). A second developer's Claude keeps to [GUEST.md](GUEST.md); whoever looks after the whole reads [HANDOFF.md](HANDOFF.md) first.
+
 ## Layout
 ```
 packages/shared   Data, wire protocol, pure rules (movement, combat, threat, nodes, siege, DM schemas, reserved names). No I/O, no DOM, no Node APIs.

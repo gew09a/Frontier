@@ -1,0 +1,74 @@
+#!/usr/bin/env node
+// Looks at what a guest branch changes and says whether it stays inside its own piece. GUEST.md has the rules in words.
+//   node scripts/guest/check.mjs <id> [base]      id: the piece, e.g. sunken_mill; base: what it was branched from (default origin/source)
+import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+
+/** Files of the piece's own. They may not have been there before. */
+export const OWN = (id) => [
+  `packages/shared/src/dungeons/${id}/`, `packages/shared/src/items/uniques/${id}.ts`,
+  `packages/client/src/ui/icons/${id}.ts`, `packages/client/src/audio/${id}.ts`, `packages/client/src/render/vfx/data/${id}.ts`,
+  `packages/client/src/render/env/dungeon/pieces/${id}.ts`,
+  `packages/shared/test/${id}.test.ts`, `packages/server/test/${id}.test.ts`, `packages/client/test/${id}.test.ts`,
+  `docs/guests/${id}.md`, `docs/guests/${id}/`,
+];
+/** Lists in which a piece signs itself in. Lines may be added; a line may grow, never lose anything. */
+export const LISTS = [
+  'packages/shared/src/dungeons/index.ts', 'packages/shared/src/dungeons/fixtures.ts', 'packages/shared/src/zones.ts',
+  'packages/shared/src/data/auras.ts', 'packages/shared/src/data/enemies.ts', 'packages/shared/src/items/uniques.ts',
+  'packages/client/src/ui/icons/index.ts', 'packages/client/src/audio/table.ts', 'packages/client/src/render/vfx/data/index.ts',
+  'packages/client/src/render/env/dungeon/styles.ts', 'packages/client/src/render/env/dungeon/pieces/index.ts', 'tests/bots/routes.ts',
+];
+const MOST_LIST_LINES = 25, MOST_LINES = 6000, MOST_FILE = 200_000;
+const TAKEN = new Set(['abbey', 'vale', 'index', 'make', 'far', 'realm', 'host']);
+
+const words = (line) => line.match(/[\p{L}\p{N}_$]+|[^\s\p{L}\p{N}_$]/gu) ?? [];
+/** Everything the old line said is still there, in the same order (commas and semicolons at the end do not count). */
+export function grew(old, now) {
+  const a = words(old.replace(/[\s,;]+$/, '')), b = words(now);
+  let i = 0;
+  for (const w of b) if (w === a[i]) i++;
+  return i === a.length;
+}
+
+/** files: [{ path, status, added: string[], removed: string[], size, binary }] */
+export function judge(id, files) {
+  const bad = [];
+  if (!/^[a-z][a-z0-9_]{2,30}$/.test(id) || TAKEN.has(id)) return [`"${id}" cannot be the name of a piece: small letters, digits and _, and not one that is there already`];
+  let total = 0;
+  for (const f of files) {
+    total += f.added.length;
+    if (f.binary || f.size > MOST_FILE) { bad.push(`${f.path}: no binary files and none over ${MOST_FILE / 1000} KB`); continue; }
+    if (OWN(id).some((p) => (p.endsWith('/') ? f.path.startsWith(p) : f.path === p))) {
+      if (f.status !== 'A') bad.push(`${f.path}: was there before this branch, so it belongs to somebody else`);
+      continue;
+    }
+    if (!LISTS.includes(f.path)) { bad.push(`${f.path}: not yours to change. Write what you need from it into docs/guests/${id}.md`); continue; }
+    if (f.status !== 'M') { bad.push(`${f.path}: may only get lines more`); continue; }
+    if (f.added.length > MOST_LIST_LINES) bad.push(`${f.path}: ${f.added.length} lines are too many for signing in (${MOST_LIST_LINES}); the contents belong into your own folder`);
+    for (const old of f.removed) if (old.trim() && !f.added.some((now) => grew(old, now))) bad.push(`${f.path}: takes something away: ${old.trim().slice(0, 90)}`);
+  }
+  if (total > MOST_LINES) bad.push(`${total} new lines in one go: hand it in in parts (at most ${MOST_LINES})`);
+  return bad;
+}
+
+function read(base) {
+  const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1 << 28 }), from = git('merge-base', base, 'HEAD').trim();
+  return git('diff', '--no-renames', '--name-status', '-z', from, 'HEAD').split('\0').filter(Boolean).reduce((all, x, i, l) => {
+    if (i % 2) {
+      const status = l[i - 1][0], text = git('diff', '--no-renames', '-U0', from, 'HEAD', '--', x), body = text.split('\n').slice(4).filter((q) => !q.startsWith('@@'));
+      const size = status === 'D' ? 0 : Number(git('cat-file', '-s', `HEAD:${x}`));
+      // A link or a file that can be run is nothing a piece needs.
+      const odd = /^(new file )?mode 1(20000|00755)/m.test(text) || /^new mode/m.test(text);
+      all.push({ path: x, status, added: body.filter((q) => q[0] === '+' && !q.startsWith('+++ ')).map((q) => q.slice(1)), removed: body.filter((q) => q[0] === '-' && !q.startsWith('--- ')).map((q) => q.slice(1)), size, binary: odd || /^Binary files/m.test(text) });
+    }
+    return all;
+  }, []);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const id = (process.argv[2] ?? '').replace(/^guest\//, ''), files = read(process.argv[3] ?? 'origin/source'), bad = judge(id, files);
+  for (const b of bad) console.error(`✗ ${b}`);
+  console.log(bad.length ? `${bad.length} things outside of "${id}". Take them back before you hand it in.` : `✓ ${files.length} files, all of them inside "${id}".`);
+  process.exit(bad.length ? 1 : 0);
+}
