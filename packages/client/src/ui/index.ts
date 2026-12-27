@@ -12,7 +12,7 @@
  */
 import { moved } from '@frontier/shared';
 import type { ClientEvent, ClientEventOf, CreateModule, GameModule } from '../contracts.ts';
-import { storedBindings } from '../input/bindings.ts';
+import { keepsTopRow, printedKey, storedBindings } from '../input/bindings.ts';
 import { rules } from '../render/graphics.ts';
 import './css/base.css';
 import './css/frames.css';
@@ -141,7 +141,7 @@ export const createHud: CreateModule = (g): GameModule => {
   const column = div('top', layers.dock);
 
   const prefs = loadPrefs();
-  const bindings = storedBindings();
+  const bindings = storedBindings(), topRowKept = keepsTopRow(navigator);
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const size = { w: 0, h: 0, scale: 1 };
   const off: (() => void)[] = [];
@@ -167,7 +167,7 @@ export const createHud: CreateModule = (g): GameModule => {
     get h() { return size.h; },
     get scale() { return size.scale; },
     get calm() { return motion.matches || g.settings.reduceFlashing; },
-    key: (a, long) => { const k = bindings.keysFor(a)[0]; return k ? keyLabel(k, long) : ''; },
+    key: (a, long) => { const k = printedKey(bindings.keysFor(a), topRowKept); return k ? keyLabel(k, long) : ''; },
     onKeys(write) { write(); off.push(bindings.onChange(write)); },
     on<E extends ClientEvent['e']>(type: E, fn: (ev: ClientEventOf<E>) => void) { off.push(g.bus.on(type, fn)); },
   };
