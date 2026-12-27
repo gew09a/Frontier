@@ -32,7 +32,8 @@ export function createCrowd(state: ClientState, layer: HTMLElement): { update(zo
     update(zone, to) {
       // Everybody else pays one look for it.
       if (!state.desk && used === 0) return;
-      const mine = state.me && state.zone === zone ? to(state.me.x, state.me.z) : null;
+      // Where my own mark is, also on the map of another land than the one I am in: at the way there.
+      const { me } = state, at = me && state.zone ? spotOfMate({ id: me.id, zone: state.zone, here: true, x: me.x, z: me.z }, zone) : null, mine = at ? to(at.x, at.z) : null;
       const seen = strangers(state).flatMap((o) => { const spot = spotOfPerson(state, o, zone), p = spot ? to(spot.x, spot.z) : null; return p && spot ? [{ o, exact: spot.exact, p }] : []; }), places = spreadMates(seen.map((s) => s.p), mine);
       for (const [i, s] of seen.entries()) {
         const k = marks[i] ??= mark(), p = places[i]!;

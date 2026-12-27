@@ -6,7 +6,6 @@ import { button, choice, group, note, sure } from './kit.ts';
 
 const MOST = 40;
 const plain = (s: string): string => s.toLowerCase().replace(/[^a-z0-9 ]+/g, '');
-const labelOf = (t: TaleDef): string => `${t.name} (${countryOf(t.region ?? null)}, level ${t.level})`;
 /** Every quest whose name, or country, has these words in it. Those one has come first in alphabetical order. */
 export function talesCalled(words: string, all: readonly TaleDef[]): TaleDef[] {
   const want = plain(words).split(' ').filter(Boolean);
@@ -29,7 +28,7 @@ export function questsPage(ui: Ui, page: HTMLElement): { draw(): void } {
   const row = (into: HTMLElement, t: TaleDef, how: string, acts: readonly (readonly [string, () => void])[]): void => {
     const el = div('dline', into);
     el.dataset.tale = t.id;
-    div('dline__name', el, labelOf(t)); div('dline__how', el, how);
+    div('dline__how', div('dline__name', el, t.name), `${countryOf(t.region ?? null)}, level ${t.level}${how ? ` · ${how}` : ''}`);
     for (const [text, fn] of acts) button(el, text, fn, true);
   };
   const actsOf = (t: TaleDef): (readonly [string, () => void])[] => {

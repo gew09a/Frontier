@@ -38,7 +38,7 @@ export function worldPage(ui: Ui, page: HTMLElement): { draw(): void } {
   let held = false;
   const draw = (): void => {
     const about = state.desk?.self.called ?? 0;
-    called.hidden = about === 0; called.textContent = `Send away the ${about} I called`;
+    called.hidden = about === 0; called.textContent = about === 1 ? 'Send away the one I called' : `Send away all ${about} I called`;
     now(`It is ${clockOf(dayShare(wallNow()))}${held ? ', as you have set it' : ''}.`); back.hidden = !held;
   };
   ui.on('local:sky', (e) => { held = e.held; if (!held) w.el.value = 'own'; draw(); });

@@ -163,10 +163,14 @@ test('the one who runs the game sees everybody, goes to them and helps; nobody e
   await test.step('enemies, the hour for everybody, quests, and the server', async () => {
     await his.keyboard.press('F10');
     const tab = (name: string) => panel(his).locator('.town__tab', { hasText: name }).click();
+    // Or the wolf he calls lies over every picture after this.
+    await tab('Myself');
+    await panel(his).getByText('Nothing hurts me').click();
+    await panel(his).getByRole('button', { name: 'Heal me' }).click();
     await tab('World');
     await panel(his).getByLabel('Name', { exact: true }).fill('wolf');
     await panel(his).getByRole('button', { name: 'Before me' }).click();
-    await expect(panel(his).getByRole('button', { name: /Send away the 1/ })).toBeVisible();
+    await expect(panel(his).getByRole('button', { name: 'Send away the one I called' })).toBeVisible();
     await panel(his).getByRole('button', { name: 'Midnight' }).click();
     await expect(panel(his).locator('.dev__sky')).toContainText('It is 00:0');
     await snap(his, 'm18-world');
