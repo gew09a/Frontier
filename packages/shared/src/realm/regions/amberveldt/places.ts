@@ -53,7 +53,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   // ── West ──
   grass_sea: {
-    name: 'The Grass Sea', blurb: 'Over one\'s head, and it has a swell. The Saighe can see over it. They have mentioned that.', levels: [25, 26], at: by('amberveldt_landmark_3', 'w', 330, { want: 'flat', within: 80 }), r: 205,
+    name: 'The Grass Sea', blurb: 'Over one\'s head, and it has a swell. The Saighe can see over it. They have mentioned that.', levels: [25, 26], at: by('amberveldt_landmark_3', 'nw', 310, { want: 'flat', within: 80 }), r: 205,
     packs: [{ who: ['veldt_runner'], share: 3 }, { who: ['veldt_runner', 'veldt_runner'], share: 2 }, { who: ['quillmane'], share: 2, levels: [26, 26] }, { who: ['laugher', 'laugher'], share: 2 }], every: 42,
     grounds: ['yurts*3', 'den*2', 'convoy', 'stone_row'],
   },

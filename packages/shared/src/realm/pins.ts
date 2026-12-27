@@ -13,7 +13,7 @@ export const SHUNNED: Readonly<Partial<Record<RegionId, readonly (readonly [x: n
   stormcrown: [[722, -1586]],
 };
 /** Countries whose land has its new shape (`STAGES` in scripts/worldgen/sculpt.py): there the rule for walls holds for everything that is laid out. */
-export const SHAPED: readonly RegionId[] = ['hollowdown', 'skerrow', 'highmarch', 'cinderlands', 'stormcrown', 'wyrmspine', 'riven'];
+export const SHAPED: readonly RegionId[] = ['hollowdown', 'skerrow', 'highmarch', 'amberveldt', 'jadewater', 'sunscar', 'frostmere', 'gloamwood', 'palewaste', 'cinderlands', 'stormcrown', 'wyrmspine', 'riven'];
 export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
   hollowdown: {
     sites: { hollowdown_harbour_1: [-2432, 2048], hollowdown_ruin_4: [-2688, 2048] },
@@ -36,22 +36,24 @@ export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
     places: { cold_grazing: [100, -1103], north_gate: [-444, -1031] },
   },
   amberveldt: {
-    sites: { amberveldt_bridge_1: [2560, 768], amberveldt_camp_4: [2688, 512], amberveldt_gate_1: [1920, 640], amberveldt_harbour_1: [2816, -256], amberveldt_landmark_4: [2293, 2112], amberveldt_ruin_4: [3072, 1024] },
+    sites: { amberveldt_bridge_1: [2552, 776], amberveldt_camp_4: [2688, 512], amberveldt_gate_1: [1920, 640], amberveldt_harbour_1: [2816, -256], amberveldt_landmark_4: [2293, 2112], amberveldt_ruin_4: [3072, 1024] },
   },
   jadewater: {
-    sites: { jadewater_camp_4: [1173, 3269], jadewater_gate_1: [520, 2069], jadewater_landmark_4: [1792, 3712], jadewater_ruin_4: [-194, 2719] },
+    sites: { jadewater_camp_4: [1173, 3269], jadewater_gate_1: [520, 2063], jadewater_landmark_4: [1792, 3712], jadewater_ruin_4: [-188, 2719] },
+    places: { landing: [-59, 4454] },
   },
   sunscar: {
-    sites: { sunscar_bridge_1: [3077, 2682], sunscar_camp_4: [4096, 3328], sunscar_gate_1: [3182, 3574], sunscar_harbour_1: [3968, 4480], sunscar_landmark_4: [4443, 2968], sunscar_ruin_4: [3072, 3200] },
+    sites: { sunscar_bridge_1: [3077, 2682], sunscar_camp_4: [4096, 3328], sunscar_gate_1: [3182, 3574], sunscar_harbour_1: [3968, 4474], sunscar_landmark_4: [4443, 2968], sunscar_ruin_4: [3072, 3200] },
+    places: { dry_side: [1989, 3764] },
   },
   frostmere: {
-    sites: { frostmere_camp_4: [-359, -1784], frostmere_gate_1: [-512, -3200], frostmere_harbour_1: [256, -3072], frostmere_landmark_4: [0, -3712], frostmere_ruin_4: [-629, -3497] },
+    sites: { frostmere_camp_4: [-359, -1784], frostmere_gate_1: [-512, -3194], frostmere_harbour_1: [256, -3072], frostmere_landmark_4: [0, -3712], frostmere_ruin_4: [-621, -3489] },
   },
   gloamwood: {
     sites: { gloamwood_camp_4: [-2193, -3292], gloamwood_gate_1: [-2590, -2379], gloamwood_harbour_1: [-3200, -3712], gloamwood_landmark_4: [-2816, -3200], gloamwood_ruin_4: [-3211, -2624] },
   },
   palewaste: {
-    sites: { palewaste_bridge_1: [-640, -4864], palewaste_camp_4: [-1792, -4992], palewaste_gate_1: [-923, -4374], palewaste_harbour_1: [-640, -4864], palewaste_landmark_4: [623, -4316], palewaste_ruin_4: [-1275, -4230] },
+    sites: { palewaste_bridge_1: [-640, -4864], palewaste_camp_4: [-1929, -4766], palewaste_gate_1: [-923, -4374], palewaste_harbour_1: [-640, -4864], palewaste_landmark_4: [623, -4316], palewaste_ruin_4: [-1275, -4230] },
   },
   cinderlands: {
     sites: { cinderlands_bridge_1: [3135, -2519], cinderlands_camp_4: [3607, -4014], cinderlands_gate_1: [4000, -4453], cinderlands_landmark_4: [4515, -3680], cinderlands_ruin_4: [4121, -3320] },
@@ -59,7 +61,7 @@ export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
   },
   stormcrown: {
     sites: { stormcrown_bridge_1: [896, -1536], stormcrown_camp_4: [930, -513], stormcrown_gate_1: [987, -486], stormcrown_harbour_1: [896, -1536], stormcrown_landmark_4: [1036, -1024], stormcrown_ruin_4: [1132, 309] },
-    places: { dry_camp: [1083, 331], drying_ground: [813, -1754], folds: [1004, -993], iron_gate: [1093, -267], last_pitch: [1491, -1415], ledges: [1347, -1485], long_drive: [1216, -138], near_cloud: [1370, -183], rod_ridge: [870, -176], widow_tarn: [935, -1557] },
+    places: { dry_camp: [1083, 331], drying_ground: [813, -1754], folds: [1004, -993], iron_gate: [1093, -267], last_pitch: [1491, -1415], long_drive: [1216, -138], near_cloud: [1370, -183], rod_ridge: [870, -176], stone_choir: [797, -968], widow_tarn: [935, -1557] },
   },
   wyrmspine: {
     sites: { wyrmspine_bridge_1: [1920, -3072], wyrmspine_camp_4: [1280, -3584], wyrmspine_gate_1: [1792, -1920], wyrmspine_harbour_1: [1920, -3072], wyrmspine_landmark_4: [2155, -2759], wyrmspine_ruin_4: [1360, -2473] },

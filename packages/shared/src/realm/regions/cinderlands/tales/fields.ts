@@ -19,7 +19,7 @@ export const FIELDS: Readonly<Record<string, TaleDraft>> = {
   },
   rye: {
     level: 40, name: 'Bread of the Eleventh Year', giver: 'bethan',
-    text: 'Sit. Not that one, it\'s got a leg. It\'s squash today. It\'s been squash since spring, because Wilf grows it and he can\'t stop, and I\'m a cook, I\'m not a magician.\n\nI want to bake. Bring me seven sheaves of black rye off the Long Acres, the good ears, if you can tell which those are. Shake it first. No, don\'t shake it, you\'ll lose the half of it. There\'s beetle in it, it crunches, so you\'ll know. A gentleman from the harbour told me that was the finest seed loaf he\'d ever had in his life, and I said, yes, seeds.',
+    text: 'Sit. Not that one, it\'s got a bad leg. It\'s squash today. It\'s been squash since spring, because Wilf grows it and he can\'t stop, and I\'m a cook, I\'m not a magician.\n\nI want to bake. Bring me seven sheaves of black rye off the Long Acres, the good ears, if you can tell which those are. Shake it first. No, don\'t shake it, you\'ll lose the half of it. There\'s beetle in it, it crunches, so you\'ll know. A gentleman from the harbour told me that was the finest seed loaf he\'d ever had in his life, and I said, yes, seeds.',
     wait: 'Seven. And wipe your feet on something that isn\'t my rye.',
     done: 'Give it here. Oh, you poor things, look at you. When I was a girl you couldn\'t close your hand round an ear of this.\n\nRight. Out of my light. Sieve, stone, salt. It\'ll be flat, and it\'ll be grey, and it\'s going to be bread if I have to stand over it all night. You\'re having the crust. Don\'t argue. Somebody\'s got to show the others that it\'s safe.',
     goals: [use('rye_sheaf', 7, 'Sheaves of black rye', 'long_acres')], pay: { goods: { black_crust: 4, potion: 2 } }, weight: 0.9,
@@ -69,14 +69,14 @@ export const FIELDS: Readonly<Record<string, TaleDraft>> = {
   // ── The Waiting Ground ──
   bowls: {
     level: 41, name: 'What Is in the Bowl', giver: 'midge', ender: 'sanna',
-    text: 'My mum\'s at the tents. You can see it from the barn roof, if somebody lifts you up. Ox did it, but he went red.\n\nShe\'s got a bowl, and when there\'s ash in it she\'s coming home. She went when I was eight and I\'m ten. I\'m not allowed over there, because of the shouting ones. So would you look? In some of the bowls? You don\'t have to say it was for me.\n\nAnd if you see her, she\'s called Sanna. She\'s got my ears.',
+    text: 'My mum\'s at the tents. You can see them from the barn roof, if somebody lifts you up. Ox did it, but he went red.\n\nShe\'s got a bowl, and when there\'s ash in it she\'s coming home. She went when I was eight and I\'m ten. I\'m not allowed over there, because of the shouting ones. So would you look? In some of the bowls? You don\'t have to say it was for me.\n\nAnd if you see her, she\'s called Sanna. She\'s got my ears.',
     wait: 'They don\'t like it when you look. Be quick, and say sorry.',
-    done: 'Dust. Yes, it would be, it\'s been so dry. He says that dust is how it begins.\n\nWho asked you to look? No, don\'t tell me. Somebody with ears.\n\nSay I\'ve nearly finished. I know I said that the last time. But if I get up now, then what was it all for?',
+    done: 'Dust. Yes, it would be, it\'s been so dry. Jonas says that dust is how it begins.\n\nWho asked you to look? No, don\'t tell me. Somebody with ears.\n\nSay I\'ve nearly finished. I know I said that the last time. But if I get up now, then what was it all for?',
     goals: [use('waiting_bowl', 5, 'Bowls looked into', 'waiting_ground'), { t: 'talk', label: 'Find Midge\'s mother' }], pay: { gear: ['trinket', 'neck'] },
   },
   shoes: {
     level: 41, name: 'Whose Shoes', giver: 'bethan', after: ['bowls'],
-    text: 'You\'ve been over there. Were they barefoot? All of them? That\'s what I thought, and now I can\'t get it out of my head.\n\nThey gave up their shoes the first winter, he told them they\'d no need, she\'d be coming to them. Two hundred pair. Now I\'ve a cousin who deals in shoes, and there\'s not been one pair sold, not here, not in the harbour. So where are they? You can\'t eat a shoe. I\'ve read how it\'s done and you can\'t.\n\nPut a few of those shouting ones on their backs and see what they\'ve got in the hems. Five of them should tell us something.',
+    text: 'You\'ve been over there. Were they barefoot? All of them? That\'s what I thought, and now I can\'t get it out of my head.\n\nThey gave up their shoes the first winter, Jonas Brim told them they\'d no need, she\'d be coming to them. Two hundred pair. Now I\'ve a cousin who deals in shoes, and there\'s not been one pair sold, not here, not in the harbour. So where are they? You can\'t eat a shoe. I\'ve read how it\'s done and you can\'t.\n\nPut a few of those shouting ones on their backs and see what they\'ve got in the hems. Five of them should tell us something.',
     wait: 'I\'ve got one of my own out the back, on the block. I keep looking at it.',
     done: 'Buckles. All black. This one\'s melted. That\'s a child\'s.\n\nHe\'s burnt them. What for? They were good shoes. It isn\'t for the warmth, there\'s not one of them has been warm in two years. What do you get from a shoe, if you burn it? You get a buckle, and you get.\n\nOh, he hasn\'t. Tamar! Tamar, leave the stick!',
     goals: [collect(['bowl_bearer', 'barefoot'], 5, 'Scorched buckles', 'waiting_ground', 0.5)], pay: { gear: ['waist', 'hands'] },
@@ -91,7 +91,7 @@ export const FIELDS: Readonly<Record<string, TaleDraft>> = {
   sanna_home: {
     level: 42, name: 'Somebody to Go in Front', giver: 'sanna', ender: 'midge', after: ['bowls', 'full_bowl'],
     text: 'They\'ve gone very quiet over there. Some of them are asking the way home, out loud, as if they\'d come from another country.\n\nI know about the bowl. I\'m not talking about the bowl. It\'s only that I\'ve sat here for two years, and there\'s the well, look, and I\'d have to walk in past it with everybody knowing. And the ones who won\'t have it are standing about in between. They\'re not nice.\n\nWould you go in front? I don\'t mind if you talk. Not about her. Tell me about somewhere with a great deal of weather.',
-    wait: 'My hands keep feeling about for it. I\'ve put them in my sleeves.',
+    wait: 'My hands keep feeling about for the bowl. I\'ve put them in my sleeves.',
     done: 'She\'s asleep. She sat down by the stove and she went to sleep with her mouth open. She\'s got dust all in her hair. I looked at it for ages. It\'s only dust.\n\nShe said sorry, and I said, what for. I know what for. I only wanted her to have to say it a bit longer.',
     goals: [escort('sanna', 'cinderwell', [['barefoot'], ['barefoot', 'bowl_bearer']], 42, 'Sanna brought home', 'That\'s our roof. That\'s her on it. She isn\'t waving. She\'s counting how many of us there are, to see if it\'s right. You go on. I\'ll do the last bit by myself.')], pay: { gear: ['shoulders', 'back'] },
   },

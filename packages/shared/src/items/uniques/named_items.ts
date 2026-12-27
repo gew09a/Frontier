@@ -11,7 +11,7 @@ export const THURSDAY_SUITS = [
 ];
 export const THURSDAY_UNIQUES = [
   // What comes ashore
-  unique('lusks_punctuality', 'Mr Lusk\'s Punctuality', 'sword', 'rare', 19, 'westwind', 'It was always over by half past.'),
+  unique('lusks_punctuality', 'Mr Lusk\'s Punctuality', 'sword', 'rare', 19, 'westwind', 'He liked everybody dealt with by half past.'),
   unique('hawsers_bollard', 'Uncle Hawser\'s Bollard', 'maul', 'epic', 20, 'quarry', 'There is a turn of rope on it yet, and something still tied to the other end.'),
   unique('tide_table', 'Tide Table, Annotated', 'tome', 'rare', 19, 'whetstone', 'Somebody has underlined the Thursdays. All of them, to the end of next year.'),
   unique('hatch_cover', 'Hatch Cover, Number Two', 'shield', 'rare', 19, 'threshold', 'In chalk, on the inside: fourteen off, one cat.'),
@@ -124,7 +124,7 @@ export const STEPPED_UNIQUES = [
   unique('pot_of_glue', 'Pot of Glue, Set', 'maul', 'epic', 42, 'quarry', 'It was left overnight with the stick in it. That is now the handle.', 'maul_runed/frost'),
   unique('not_using_it', 'They Were Not Using It', 'ring', 'rare', 40, 'whetstone', 'It came off quite easily. He has mentioned that several times.', 'jewel/gold'),
   unique('sample_of_snow', 'Sample, Not for Sale', 'orb', 'rare', 41, 'kiln', 'It goes on snowing in there. It is sent to customers who cannot decide how much.', 'orb_runed/frost'),
-  unique('shutter_five_past', 'The Shutter, Five Past Eight', 'shield', 'rare', 41, 'threshold', 'At eight it was over the windowsill. Somebody still thought that this would be the answer.', 'shield_runed/frost'),
+  unique('shutter_five_past', 'The Shutter, Five Past Eight', 'shield', 'rare', 41, 'threshold', 'At eight the snow was over the windowsill. Somebody still thought that this would be the answer.', 'shield_runed/frost'),
   unique('kings_dogs_lead', 'Lead for the King\'s Dog', 'leather_waist', 'rare', 41, 'hail', 'He was only being taken round the yard. There is some sleeve still in the loop.', 'scaled/frost'),
   // On the roof, over the table
   unique('unaccustomed', 'Unaccustomed as I Am', 'staff', 'epic', 42, 'bellrope', 'It is in eleven parts. There is a joke in the ninth, and four hundred people have been waiting for it.', 'staff_runed/frost'),
@@ -155,7 +155,7 @@ export const HOURS_UNIQUES = [
   unique('hand_up_to_knock', 'A Hand Up to Knock', 'mace', 'rare', 44, 'anvil', 'It has been up for thirty years. Its owner did not like to go first.', 'mace_exalted/frost'),
   unique('flag_not_planted', 'Flag, Nearly Planted', 'cloak', 'rare', 45, 'quarry', 'It was carried to within forty feet of where it was going.', 'bannered/crimson'),
   unique('fine_for_saturday', 'Fine for Saturday', 'ember', 'rare', 44, 'whetstone', 'An entire street had asked for it. It went to the wrong street.', 'jewel/dawn'),
-  unique('forty_panes', 'Forty Panes of Glass', 'quiver', 'rare', 45, 'hail', 'There were forty-one. Each has a number on it, and he can tell you which it is.', 'quiver_exalted/frost'),
+  unique('forty_panes', 'Forty Panes of Glass', 'quiver', 'rare', 45, 'hail', 'There were forty-one. Each has a number on it, and he can tell you which one is missing.', 'quiver_exalted/frost'),
   // Too much of it, and none at all
   unique('big_as_your_head', 'One as Big as Your Head', 'maul', 'epic', 46, 'quarry', 'She means it kindly. She has brought enough for everybody.', 'maul_exalted/frost'),
   unique('rain_as_promised', 'Rain, as Promised', 'bow', 'epic', 46, 'whetstone', 'He told four hundred people that it was on its way. He was looking up when he said it.', 'bow_exalted/storm'),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  NODES, PLAYER_SPEED, initialNodeStates, nodeLayout,
+  NODES, PEOPLE, PLACES, PLAYER_SPEED, initialNodeStates, nodeLayout,
   type CollisionWorld, type EntityFull, type InteractMeta, type NodeTier, type SelfMove, type ServerMsg, type WireNode,
 } from '@frontier/shared';
 import { findInteractable, useOf } from '../src/game/interaction.ts';
@@ -54,6 +54,12 @@ describe('the map on the client', () => {
     s.setZone('briarvale'); s.scenes = going;
     s.setZone('briarvale'); expect(s.scenes.size).toBe(1);
     s.setZone('continent'); expect(s.scenes.size).toBe(0);
+  });
+
+  it('comes back to Briarvale out of a town of the continent, and there again, and knows each time where that is', () => {
+    const s = newState(), town = PLACES['hollowdown:wethercross' as keyof typeof PLACES], from = PEOPLE.alda, go = (zone: 'continent' | 'briarvale', p: { x: number; z: number }) => { s.setZone(zone); Object.assign(s.me!, { x: p.x, z: p.z }); s.locate(); return s.area; };
+    s.enter(body(1, 0, 0), 0, 0);
+    expect(go('continent', town)).toBe('hollowdown:wethercross'); expect(go('briarvale', from)).toBe('larkwell'); expect(go('continent', town)).toBe('hollowdown:wethercross');
   });
 
   it('does not flicker between nodes for someone pacing along a border', () => {

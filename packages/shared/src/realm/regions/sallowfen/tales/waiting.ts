@@ -62,7 +62,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
   // The way to the mill, for whoever has just walked into the country: nothing has to be done first.
   unclaimed: {
     level: 15, name: 'A Year and a Day', giver: 'marget', ender: 'ines',
-    text: 'It\'s on the sign, and it\'s how long I keep a coat. After that they go to the old mill.\n\nThere\'s been no cart for nineteen years, and the coats still go. Follow them down to the Millpool, and tell Ines what you see.',
+    text: 'A year and a day, that\'s how long I keep a coat. After that they go to the old mill.\n\nThere\'s been no cart for nineteen years, and the coats still go. Follow them down to the Millpool, and tell Ines what you see.',
     calls: 'And if you see a green one with a torn pocket, leave it be! I know whose that is!',
     wait: 'Down to the Millpool. You\'ll feel it in your teeth before you see it.',
     done: 'Wet sleeves, all pointing the same way? Then it\'s not the river taking them. Something fetches.\n\nThere\'s a boat tied under the loft door. Nobody ties a boat to a mill that\'s shut. Sit down, and have some soup, and find yourself two friends.',
