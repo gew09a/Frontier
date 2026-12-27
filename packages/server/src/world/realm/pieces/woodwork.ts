@@ -102,7 +102,8 @@ export const DOWNHILL: Piece = {
 // ── At the Silk Water: they do their rounds ─────────────────────────────────────
 
 const NURSES = 6, WALKS = 2.4, STOPS = 3, STILL_MS = 2900, GRACE_MS = 1100, PASSES = 5;
-const rounds = new WeakMap<Run, { way: Line; moved: Set<number>; bold: Set<number> }>();
+/** `stood`: where everybody was when she began to count. */
+const rounds = new WeakMap<Run, { way: Line; moved: Set<number>; stood: Map<number, P> }>(), FIDGETS_M = 0.5;
 /** They come by where somebody is, and not through a rock. */
 function wayPast(zone: Zone, p: P): Line { for (let k = 0; k < 12; k++) { const a = zone.rng() * Math.PI * 2, l: Line = { mid: p, dx: Math.sin(a), dz: Math.cos(a) }, open = [-24, -12, 0, 12, 24].every((s) => { const q = on(l, s, PASSES), f = free(zone, q); return gap(f, q) < 0.8; }); if (open || k === 11) return l; } return { mid: p, dx: 1, dz: 0 }; }
 
@@ -110,7 +111,7 @@ export const ROUNDS: Piece = {
   id: 'piece:rounds', title: 'Evening Rounds', get at() { return spot('silk_water'); }, r: 62, hush: 75, everyMs: 13 * 60_000,
   meant: (p) => p.level >= 16 && p.level <= 23 && !p.self.combat && did(p, 'eleven_short', 'bundles', 'dressings'),
   begin(zone, run) {
-    const near = [...zone.players.values()].filter((p) => p.state !== 'dead').sort((a, b) => gap(a.move, run.piece.at) - gap(b.move, run.piece.at))[0], way = wayPast(zone, near ? { x: near.move.x, z: near.move.z } : run.piece.at); rounds.set(run, { way, moved: new Set(), bold: new Set() });
+    const near = [...zone.players.values()].filter((p) => p.state !== 'dead').sort((a, b) => gap(a.move, run.piece.at) - gap(b.move, run.piece.at))[0], way = wayPast(zone, near ? { x: near.move.x, z: near.move.z } : run.piece.at); rounds.set(run, { way, moved: new Set(), stood: new Map() });
     run.text = 'Something is coming along the shore, on a great many feet, in step'; run.of = STOPS;
     for (let i = 0; i < NURSES; i++) { const p = on(way, -26 - Math.floor(i / 2) * 1.5, PASSES + (i % 2 ? 0.7 : -0.7)); extra(zone, run, 'spiderling', 'Orderly', p.x, p.z, Math.atan2(way.dx, way.dz), `nurse:${i}`); }
     const s = on(way, -32, PASSES), b = on(way, -27.5, PASSES); extra(zone, run, 'spinner', 'Sister', s.x, s.z, Math.atan2(way.dx, way.dz), 'sister'); extra(zone, run, 'carried_bundle', 'Somebody, Tucked In', b.x, b.z, Math.atan2(way.dx, way.dz), 'bundle');
@@ -124,10 +125,10 @@ export const ROUNDS: Piece = {
     const put = (e: NpcEntity, back: number, side: number, up = 0): void => { const p = on(r.way, -26 + at - back, PASSES + side); e.move.x = p.x; e.move.z = p.z; e.move.yaw = Math.atan2(r.way.dx, r.way.dz); e.spd = walking ? WALKS : 0; lift(zone, e, zone.collision.height(p.x, p.z) + up); zone.grid.update(e); };
     for (const e of all) { const w = what(run, e); if (w.startsWith('nurse:')) { const i = Number(w.slice(6)); put(e, Math.floor(i / 2) * 1.5, i % 2 ? 0.7 : -0.7); } }
     put(bundle, 1.5, 0, 0.42); put(sister, 6, 0);
-    if (walking && run.step / 2 < STOPS && at >= stops[run.step / 2]!) { r.moved.clear(); says(zone, sister, 'Hush.'); next(zone, run, 'They have stopped. So had you better'); }
+    if (walking && run.step / 2 < STOPS && at >= stops[run.step / 2]!) { r.moved.clear(); r.stood.clear(); says(zone, sister, 'Hush.'); next(zone, run, 'They have stopped. So had you better'); }
     else if (!walking) {
       // She counts whoever is about. What lies still or stands still is well, and what fidgets is not.
-      if (age > GRACE_MS) for (const p of crew) if (p.spd > 0.4) r.moved.add(p.id);
+      if (age > GRACE_MS) for (const p of crew) { const was = r.stood.get(p.id); if (!was) r.stood.set(p.id, { x: p.move.x, z: p.move.z }); else if (gap(was, p.move) > FIDGETS_M) r.moved.add(p.id); }
       if (age > GRACE_MS + STILL_MS) {
         const quiet = crew.some((p) => !r.moved.has(p.id)); if (quiet) run.done++;
         const said = [quiet ? 'I feel much better, thank you.' : 'That one fidgets. They\'ll want to look at that.', quiet ? 'Is it visiting? Is somebody there?' : 'Lie down! It\'s so much nicer if you lie down!', quiet ? 'Tell Mab I\'ll be a while yet.' : 'Sister! There\'s one here who won\'t keep still!'][(run.step - 1) / 2]!; says(zone, bundle, said);

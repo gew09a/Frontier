@@ -63,7 +63,7 @@ export const TWIG: Readonly<Record<string, TaleDraft>> = {
   },
   signed: {
     page: 7, level: 18, name: 'An O That Doesn\'t Close', giver: 'petra', ender: 'oda', after: ['in_writing'], minLevel: 16, weight: 0.9,
-    text: 'There\'s my knot, that\'s calf. And there\'s the paper. I can\'t take it to her. I\'d shout, and then I\'d cry, and she\'d make me tea.\n\nGo by the Rows, there\'s a Wenna. Then put it in front of Oda. That\'s what strangers are for.',
+    text: 'There\'s my knot, that\'s calf. And there\'s the paper. I can\'t take it to her. I\'d shout, and then I\'d cry, and she\'d make me tea.\n\nGo by the Rows, there\'s a Wenna. Then lay it before Oda. That\'s what strangers are for.',
     calls: 'Don\'t say anything! She\'ll know by how you\'re holding it!',
     wait: 'By the Rows first, so that you\'ve seen it. Then both copies. She\'ll look for the second one.',
     done: 'Yes. That is my O.\n\nWe had boiled the harness. He came with one cart of flour. And I did not ask the trees, because I knew what they would say. I would do it again. That is what I lie awake over.',
