@@ -3,6 +3,7 @@ import type { Steps } from '../../../steps.ts';
 import type { Heightfield } from '@frontier/shared';
 import { PLAIN } from '../../graphics.ts';
 import { createWorldMaterial, inLook, PAINTED, PUDDLE_GLSL } from '../../materials/index.ts';
+import { LATE } from '../../order.ts';
 import { FEET_GLSL } from '../feet.ts';
 import { dist, jitter } from '../noise.ts';
 import type { GroundData } from './ground.ts';
@@ -197,7 +198,7 @@ const PLAIN_FRAG = /* glsl */`
 
 export function createGroundMaterial(g: Pick<GroundData, 'uniforms'>, paint?: Land['paint']): THREE.MeshToonMaterial {
   return createWorldMaterial({
-    key: paint ? `ground-${paint.key}` : 'ground',
+    key: paint ? `ground-${paint.key}` : 'ground', late: LATE.ground,
     patch: (s) => {
       if (paint?.dim) { s.uniforms.uDimMap = (g.uniforms as unknown as Record<string, THREE.IUniform>)[paint.dim.map]!; s.uniforms.uDim = paint.dim.much; }
       s.uniforms.uMask = g.uniforms.uMask; s.uniforms.uRect = g.uniforms.uRect;

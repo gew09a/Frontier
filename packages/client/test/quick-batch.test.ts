@@ -45,7 +45,9 @@ function frame(m: THREE.BatchedMesh): { shadow: number[][] | null; picture: numb
 }
 /** three.js itself, without the test of the whole mesh. */
 function plain(m: THREE.BatchedMesh): { shadow: number[][]; picture: number[][] } { const f = m as unknown as Hooks; f.onBeforeShadow({}, m, eye, sun, m.geometry, m.material, null); const shadow = list(m); f.onBeforeRender({}, null, eye, m.geometry, m.material, null); return { shadow, picture: list(m) }; }
-const alike = (a: THREE.BatchedMesh, b: THREE.BatchedMesh): number => { const want = plain(a), got = frame(b); expect(got.shadow ?? []).toEqual(want.shadow); expect(got.picture ?? []).toEqual(want.picture); return want.picture.length; };
+/** What is nearer comes first (render/order.ts); who is in it does not change by that. */
+const byWhom = (l: number[][]): number[][] => [...l].sort((p, q) => p[2]! - q[2]!);
+const alike = (a: THREE.BatchedMesh, b: THREE.BatchedMesh): number => { const want = plain(a), got = frame(b); expect(byWhom(got.shadow ?? [])).toEqual(byWhom(want.shadow)); expect(byWhom(got.picture ?? [])).toEqual(byWhom(want.picture)); return want.picture.length; };
 
 describe('a batch that knows where its things are', () => {
   it('leaves the textures of a material in their slots when its list changes between two batches', () => {
@@ -62,7 +64,7 @@ describe('a batch that knows where its things are', () => {
     for (let round = 0; round < 12; round++) { turn(eye); bind(other, 102); all.forEach((b, i) => draw(b, i === 0)); }
     expect(straight).toBeGreaterThan(20);
   });
-  it('draws what three.js would draw, in the same order, whatever happens to the things', () => {
+  it('draws what three.js would draw, whatever happens to the things', () => {
     const [a, b] = pair(300), ids: number[] = []; let drawn = 0;
     const all = (f: (m: THREE.BatchedMesh) => number | void): number => { const x = f(a), y = f(b); expect(y).toEqual(x); return x as number; };
     for (let step = 0; step < 400; step++) {
@@ -77,6 +79,16 @@ describe('a batch that knows where its things are', () => {
       drawn += alike(a, b);
     }
     expect(drawn).toBeGreaterThan(400 * 10);
+  });
+  it('paints near things first, and says how near the nearest one is', () => {
+    const [, b] = pair(300), at: THREE.Vector3[] = []; for (let i = 0; i < 300; i++) { const m = place(); b.setMatrixAt(b.addInstance(i % 3), m); at.push(new THREE.Vector3().setFromMatrixPosition(m)); }
+    for (let round = 0; round < 20; round++) {
+      turn(eye); b.intersectsFrustum(see(eye, planes.eye)); const nearest = b.nearest;
+      (b as unknown as Hooks).onBeforeRender(card, null, eye, b.geometry, b.material, null);
+      const far = list(b).map((q) => -at[q[2]!]!.clone().applyMatrix4(eye.matrixWorldInverse).z);
+      // A step is as deep as a quarter of the way there, and the middle of a thing is up to six metres behind its front.
+      let deepest = 0; for (const d of far) { expect(d).toBeGreaterThan(deepest * 0.8 - 9); deepest = Math.max(deepest, d); expect(d).toBeGreaterThan(nearest - 6); }
+    }
   });
   it('grows without losing anybody', () => {
     const [a, b] = pair(20); for (let i = 0; i < 20; i++) { const m = place(); for (const q of [a, b]) q.setMatrixAt(q.addInstance(i % 3), m); }

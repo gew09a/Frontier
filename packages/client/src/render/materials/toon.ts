@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PLAIN } from '../graphics.ts';
+import { LATE, paintLate } from '../order.ts';
 import { PAINTED, styleUniforms } from './look.ts';
 import { aroundUniforms, patchContact } from './contact.ts';
 import { patchSeeThrough } from '../seeThrough.ts';
@@ -576,6 +577,8 @@ export interface WorldVariant {
   leafy?: boolean;
   /** It stands on the ground and takes up some of its colour there (contact.ts). */
   grounded?: boolean;
+  /** Most of what wears this lies behind the rest: when it is painted, see order.ts. */
+  late?: number;
   /** Extra shader edits, applied last. */
   patch?: (s: THREE.WebGLProgramParametersWithUniforms) => void;
 }
@@ -584,6 +587,7 @@ export interface WorldVariant {
 export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });
   m.name = `toon-${v.key}`;
+  if (v.late) paintLate(m, v.late);
   m.onBeforeCompile = (s) => {
     // The same clock twice: fragment shaders of others already declare uTime for themselves.
     s.uniforms.uTime = s.uniforms.uPulse = worldUniforms.uTime;
@@ -630,7 +634,7 @@ export function toonCharacterMaterial(): THREE.MeshToonMaterial {
 
 /** Opaque world material: ground scenery, foliage, distant landmarks. Works with InstancedMesh and BatchedMesh. */
 export function toonWorldMaterial(): THREE.MeshToonMaterial {
-  return (worldMaterial ??= createWorldMaterial({ key: 'world' }));
+  return (worldMaterial ??= createWorldMaterial({ key: 'world', late: LATE.far }));
 }
 
 /** For buildings, walls, gates, towers and trees: same look, but it opens up between the camera and the player. */

@@ -19,15 +19,15 @@ import { COMES_S, giveWay, goAway, modelShare, partOf, sight, toCard, TURN_S } f
  * Which of them it shows is asked anew for every picture, from the eye in sight.ts, and nothing swaps: for a second both shapes stand in
  * the list (partOf in sight.ts), the one that is on its way with a share of its pixels (materials/share.ts), and what goes away goes pixel by pixel.
  *
- * What is drawn, and in which order, is the same as before (test/quick-batch.test.ts holds the two against each other). Not for
- * sorted or see-through batches: nobody has any.
+ * What is drawn is the same as before (test/quick-batch.test.ts holds the two against each other), and in the picture what is nearer comes
+ * first (render/order.ts). Not for sorted or see-through batches: nobody has any.
  */
 interface Inner {
   _instanceInfo: { visible: boolean; active: boolean; geometryIndex: number }[]; _geometryInfo: { start: number; count: number }[];
   _multiDrawStarts: Int32Array; _multiDrawCounts: Int32Array; _multiDrawCount: number; _multiDrawBytesPerElement: number; _indirectTexture: THREE.DataTexture | null; _matricesTexture: THREE.DataTexture;
 }
 /** What one of those who look sees: `from` are his six planes, `state` which state of the things it was. `use`: null until it has been drawn once. */
-interface View { /** The eye in sight.ts it was made for, and when. */ x: number; y: number; z: number; now: number; starts: Int32Array; counts: Int32Array; ids: THREE.DataTexture; n: number; state: number; from: Float64Array; use: 'picture' | 'shadow' | null; /** Which entries of the list the card has not been sent yet. */ first: number; last: number }
+interface View { /** The eye in sight.ts it was made for, and when. */ x: number; y: number; z: number; now: number; starts: Int32Array; counts: Int32Array; ids: THREE.DataTexture; n: number; /** Metres to the nearest thing in it. */ nearest: number; state: number; from: Float64Array; use: 'picture' | 'shadow' | null; /** Which entries of the list the card has not been sent yet. */ first: number; last: number }
 
 const OTHER = new THREE.Sphere(), SPHERE = new THREE.Sphere(), M = new THREE.Matrix4(), FRUSTUM = new THREE.Frustum(), P = new Float64Array(24);
 /** Metres from the player to the edge of a thing, and how broad one counts at most: a tree of thirty metres is not nearer to him for having a wide crown. */
@@ -38,6 +38,14 @@ const ROUGH_M = 14, BROAD_M = 5;
  */
 const STILL_M = PLAIN ? 0.04 : 0, STILL_TURN = PLAIN ? 3e-4 : 0;
 const moved = (a: number, b: number, by: number): boolean => (by === 0 ? a !== b : !(Math.abs(a - b) <= by));
+/**
+ * Near things first, roughly: by the step they stand on, and on one step as they were put down. Steps are as deep as a quarter of the way there,
+ * so few change places from one picture to the next and little has to be sent.
+ */
+const STEPS = 48, STEP_OF = 4;
+let depths = new Uint8Array(1024), oldStarts = new Int32Array(1024), oldCounts = new Int32Array(1024), oldIds = new Uint32Array(1024);
+const heads = new Int32Array(STEPS + 1);
+const stepOf = (metres: number): number => (metres < 1 ? 0 : Math.min(STEPS - 1, Math.floor(Math.log2(metres) * STEP_OF) + 1));
 /** Over so many metres one shadow gives way to the other. */
 const ROUGH_BAND = 4;
 /** Of every thing with two shapes: which they are, up to where each is seen, when it came, since when something else can stand in for it further out; then which it shows (1 the full one), since when, and when it was last in the picture. */
@@ -157,12 +165,15 @@ export class QuickBatch extends THREE.BatchedMesh {
     this.show(v, card as Card);
   }
 
+  /** For the order of painting: asked after the picture has been, and before it is drawn. */
+  get nearest(): number { return this.picture?.nearest ?? Infinity; }
+
   private viewOf(who: object): View {
     let v = this.views.get(who);
     if (!v) {
       // Room for twice as many: a thing that is changing its shape stands there with both.
       const side = Math.max(1, Math.ceil(Math.sqrt(this.most * 2))), ids = new THREE.DataTexture(new Uint32Array(side * side), side, side, THREE.RedIntegerFormat, THREE.UnsignedIntType);
-      this.views.set(who, v = { x: NaN, y: NaN, z: NaN, now: -Infinity, starts: new Int32Array(this.most * 2), counts: new Int32Array(this.most * 2), ids, n: 0, state: -1, from: new Float64Array(24), use: null, first: 0, last: 0 });
+      this.views.set(who, v = { x: NaN, y: NaN, z: NaN, now: -Infinity, starts: new Int32Array(this.most * 2), counts: new Int32Array(this.most * 2), ids, n: 0, nearest: Infinity, state: -1, from: new Float64Array(24), use: null, first: 0, last: 0 });
     }
     return v;
   }
@@ -190,12 +201,14 @@ export class QuickBatch extends THREE.BatchedMesh {
     const before = v.now; v.state = this.state; v.x = sight.x; v.y = sight.y; v.z = sight.z; v.now = sight.now;
     const { _instanceInfo: things, _geometryInfo: shapes } = this.inner, b = this.balls, { starts, counts } = v, ids = v.ids.image.data as unknown as Uint32Array, m = this.inner._matricesTexture.image.data as unknown as Float32Array, bytes = this.geometry.getIndex()?.array.BYTES_PER_ELEMENT ?? 1;
     const ranges = this.ranges, shadow = v.use === 'shadow' && viewFocus.on, own = v.use !== 'shadow', { x: sx, y: sy, z: sz, now, covered } = sight;
-    let n = 0;
+    let n = 0, front = 0, nearest = Infinity;
+    if (depths.length < starts.length) { depths = new Uint8Array(starts.length); oldStarts = new Int32Array(starts.length); oldCounts = new Int32Array(starts.length); oldIds = new Uint32Array(starts.length); }
+    heads.fill(0);
+    // First as they come, then in their places.
     const put = (shape: number, i: number, code: number): void => {
-      const g = shapes[shape]!, id = (i | code) >>> 0;
-      starts[n] = g.start * bytes; counts[n] = g.count;
-      // What lies behind the end of the list may stay there: the card has it, and it will be wanted again.
-      if (ids[n] !== id) { ids[n] = id; if (n < v.first) v.first = n; if (n > v.last) v.last = n; }
+      const g = shapes[shape]!, step = stepOf(front);
+      oldStarts[n] = g.start * bytes; oldCounts[n] = g.count; oldIds[n] = (i | code) >>> 0; depths[n] = step; heads[step + 1]!++;
+      if (front < nearest) nearest = front;
       n++;
     };
     next: for (let i = 0, l = things.length, o = 0; i < l; i++, o += 4) {
@@ -209,6 +222,8 @@ export class QuickBatch extends THREE.BatchedMesh {
       }
       const x = b[o]!, y = b[o + 1]!, z = b[o + 2]!;
       for (let k = 0; k < 24; k += 4) if (P[k]! * x + P[k + 1]! * y + P[k + 2]! * z + P[k + 3]! < -r) continue next;
+      // The last plane is the one before the eye.
+      front = P[20]! * x + P[21]! * y + P[22]! * z + P[23]! - r;
       let shape = things[i]!.geometryIndex;
       if (full >= 0) {
         const plain = ranges[q + 1]!, lod = ranges[q + 2]!, hide = ranges[q + 3]!, card = ranges[q + 5]!, go = card === -Infinity ? goAway(hide) : toCard(hide), way = giveWay(lod); d = Math.sqrt(d);
@@ -231,7 +246,14 @@ export class QuickBatch extends THREE.BatchedMesh {
       if (v.use === 'shadow' && viewFocus.on) { const plain = this.rougher.get(shape), dx = x - viewFocus.x, dz = z - viewFocus.z; if (plain !== undefined && dx * dx + dz * dz > (ROUGH_M + Math.min(r, BROAD_M)) ** 2) shape = plain; }
       put(shape, i, 0);
     }
-    v.n = n; this.inner._multiDrawBytesPerElement = bytes;
+    for (let k = 1; k <= STEPS; k++) heads[k]! += heads[k - 1]!;
+    for (let k = 0; k < n; k++) {
+      const to = heads[depths[k]!]!++, id = oldIds[k]!;
+      starts[to] = oldStarts[k]!; counts[to] = oldCounts[k]!;
+      // What lies behind the end of the list may stay there: the card has it, and it will be wanted again.
+      if (ids[to] !== id) { ids[to] = id; if (to < v.first) v.first = to; if (to > v.last) v.last = to; }
+    }
+    v.n = n; v.nearest = nearest; this.inner._multiDrawBytesPerElement = bytes;
   }
 }
 export const seenBy = (c: THREE.Camera): THREE.Frustum => FRUSTUM.setFromProjectionMatrix(M.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse), c.coordinateSystem, (c as unknown as { reversedDepth?: boolean }).reversedDepth);
