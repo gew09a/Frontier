@@ -30,7 +30,7 @@ const deaf = { command() {}, whisper() {} } as never;
 const bots: Bot[] = CLASSES.map((c, i) => {
   const p = spawnPlayer(vale, `Soak${'abcde'[i]}`, c), view = createView();
   primeView(view, p);
-  return { p, view, to: null, until: 0, mode: 'roam', req: 0, ctx: { world, player: p, now, dev: 'all' as never, log() {}, broadcastChat() {}, friends: deaf, barter: deaf } };
+  return { p, view, to: null, until: 0, mode: 'roam', req: 0, ctx: { world, player: p, now, dev: 'all' as never, log() {}, broadcastChat() {}, friends: deaf, barter: deaf, desk: { quiet: () => 0 } as never } };
 });
 type Msg = Parameters<typeof applyIntent>[1];
 const say = (b: Bot, msg: Msg): void => { b.ctx.now = now; applyIntent(b.ctx, msg); };

@@ -50,7 +50,8 @@ async function answers(url: string, who: ChildProcess, log: string[]): Promise<v
 
 const ended = (c: ChildProcess): Promise<void> => (c.exitCode !== null || c.signalCode !== null ? Promise.resolve() : new Promise((r) => { c.once('exit', () => r()); }));
 
-export async function startPersistentGame(): Promise<PersistentGame> {
+/** `more`: settings of the server, on top of the usual ones. */
+export async function startPersistentGame(more: Record<string, string> = {}): Promise<PersistentGame> {
   const { admin, url: adminUrl } = await connectAdmin();
   try {
     await admin.query(`drop database if exists ${DB} with (force)`);
@@ -68,7 +69,7 @@ export async function startPersistentGame(): Promise<PersistentGame> {
 
   let server: ChildProcess | null = null, told: string[] = [];
   const startServer = async (): Promise<void> => {
-    const s = run(['--import', 'tsx', 'packages/server/src/main.ts'], root, { PORT: SERVER_PORT, DATABASE_URL: url.href, REQUIRE_PERSISTENCE: '1', START_ZONE: 'frontier' });
+    const s = run(['--import', 'tsx', 'packages/server/src/main.ts'], root, { PORT: SERVER_PORT, DATABASE_URL: url.href, REQUIRE_PERSISTENCE: '1', START_ZONE: 'frontier', ...more });
     server = s.child; told = s.log;
     await answers(`http://127.0.0.1:${SERVER_PORT}/api/health`, s.child, s.log);
   };
