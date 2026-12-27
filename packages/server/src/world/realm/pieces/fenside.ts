@@ -252,4 +252,86 @@ const OAR: Piece = meeting({
   end: { good: 'He is standing on the bank, holding it up. A long way out somebody is going round and round, and has seen it.', bad: 'He will be back at this place in about twenty minutes.' }, share: 0.3, coins: 17,
 }, () => { const { x, z } = place('longreed'); return { x: x - 40, z: z + 60 }; });
 
-export const FENSIDE: readonly Piece[] = [NAME, CHAIR, ACRE, BOARDS, TOES, EARS, FACE, NEARLY, MAP, STRING, PIANO, HAM, DRAW, GLOVE, SPOONS, LOAF, COW, COUNTS, BACKWARDS, OAR];
+// ── In the south, late: for whoever has met all the others by then ───────────────
+
+/** Whoever is kept has a post. The one beside it rotted, and somebody has noticed. */
+const TILLTEA: Piece = meeting({
+  roams: true, id: 'tilltea', title: 'Only Till Tea', body: 'folk_child', name: 'A Boy Hopping', comes: 'A small boy is hopping towards you, with both feet together and his arms flat at his sides', meant: (p) => here(p) && p.level >= 16,
+  opens: [['I\'m a post. Posts can\'t walk. That\'s why I\'m hopping.', 3400], ['The one next to Grandad\'s gone rotten. So he\'s got nobody to stand by.', 3800], ['It\'s only till tea.', 2200]],
+  goes: 'You didn\'t say good morning! You\'re meant to say good morning to them!', left: 'He is hopping back, and explaining it to somebody.',
+  stands: 'He has put his arms flat again, and is looking straight ahead',
+  stays: [['You can lean on me. People do.', 2800], ['He never said much. It was mostly "Hm." It\'s easy, being the one next to him.', 4200], ['Hm.', 2200], ['See? You can have half my apple. A post doesn\'t eat.', 3400]],
+  end: { good: 'There are two at the end of the row, a tall one and a short one. The short one is eating an apple.', bad: 'Behind you something is hopping, and saying good morning to itself.' }, share: 0.3, coins: 1, goods: { stew: 1 },
+}, () => across(place('posts'), place('standing_wood'), 170));
+
+/** Eleven rungs up, and a saw. */
+const SAW: Piece = meeting({
+  roams: true, id: 'saw', title: 'It Is Nearly Level', body: 'folk_carter', name: 'A Man With a Saw', comes: 'A man with a saw is coming towards you, holding his other hand out flat and squinting along it', meant: (p) => here(p) && p.level >= 16,
+  opens: [['Would you say that\'s level? The house. Behind me. Don\'t say it loud.', 3800], ['It wobbled. So I took a bit off the one leg, and then it wobbled the other way.', 4200], ['We\'d eleven foot when I started.', 2600]],
+  goes: 'Well, it IS a bit to the left! I can see that myself!', left: 'He has gone back to take a bit off the other one.',
+  stands: 'He is showing you with his hand how high it is now',
+  stays: [['It\'s nearly there. One more off the back.', 3000], ['The wife\'s ever so patient. She says, she can reach the ducks now.', 3800], ['She did ask what I\'d do when the water comes up. I said, one thing at a time.', 4200], ['Have that. It\'s off the good leg.', 2800]],
+  end: { good: 'Behind you somebody is sawing. Then nobody is, and there is a splash, and a voice says that now it is level.', bad: 'Behind you somebody is sawing.' }, share: 0.3, coins: 12, goods: { bark: 1 },
+}, () => across(place('posts'), fen('ladders'), 620));
+
+/** Whoever goes to sea from the Stilts is promised to her first. It is one afternoon, and most come home. */
+const PLEASURE: Piece = meeting({
+  roams: true, id: 'pleasure', title: 'With Pleasure', body: 'folk_farmwife', name: 'A Bride With Wet Feet', comes: 'A woman with a wreath on is walking up and down where the ground ends, and turns when she hears you', meant: (p) => here(p) && p.level >= 16,
+  opens: [['Is he out yet? He\'s only to wade in and say it.', 3200], ['They all marry the sea first, our men. It\'s one afternoon. Then it\'s me, at five.', 4400], ['She kept the last two.', 2400]],
+  goes: 'If he asks you, there\'s HAM! Tell him there\'s ham!', left: 'She is wringing out her hem, and looking over it.',
+  stands: 'She has taken hold of your arm, and is counting waves',
+  stays: [['I\'ve told him, don\'t say "I will". Say "With pleasure". It doesn\'t bind you.', 4400], ['My brother said "I will". He\'d a lovely clear voice.', 3600], ['There. That\'s his hat. No. No, he\'s under it. He\'s under it!', 4000]],
+  end: { good: 'Somebody is wading ashore, very white, and saying "With pleasure" to everything he is asked.', bad: 'It is a little after five.' }, share: 0.35, coins: 15, goods: { stew: 1 },
+}, () => across(fen('ladders'), place('hundred_mouths'), 470));
+
+/** One goes under with whatever comes to mind. He has seen to it that something does. */
+const WORDS: Piece = meeting({
+  roams: true, id: 'words', title: 'One Wants a Short One', body: 'folk_peddler', name: 'A Man With Slips of Paper', comes: 'A man with a tray of small slips of paper is picking his way towards you, and looking at how deep you are standing', meant: (p) => here(p) && p.level >= 16,
+  opens: [['Last words? Written ones? You don\'t want to be caught with whatever comes.', 4000], ['Down here one wants a short one. I had a gentleman with "I told you so". He got as far as "I".', 4800]],
+  goes: 'It\'s mostly "Oh", you know! If one leaves it! It\'s mostly "OH"!', left: 'He has made a note of what you were wearing.',
+  stands: 'He is going through the tray for something in your size',
+  stays: [['"Tell her it was quick." No. That\'s been a lot of trouble, that one.', 4000], ['Here. "It was deeper than it looked." I sell more of that than of all the others.', 4200], ['Keep it somewhere dry. No charge. They send me people, after.', 3600]],
+  end: { good: 'There is a slip of paper in your pocket. You have caught yourself saying it over.', bad: 'Behind you somebody is trying out "Oh", in several ways.' }, share: 0.35, coins: 3, goods: { potion: 1 },
+}, () => across(place('millpool'), place('swallow'), 300));
+
+/** She has it from her mother, who was paid in eggs. */
+const FAINTING: Piece = meeting({
+  roams: true, id: 'fainting', title: 'Fourpence With Fainting', body: 'folk_priestess', name: 'A Woman in Black', comes: 'A woman in black is coming towards you, dabbing at one eye and looking into the handkerchief', meant: (p) => here(p) && p.level >= 16,
+  opens: [['Dry. Look at that. Dry as a biscuit, and I\'m on at three.', 3400], ['I do crying. Threepence, and fourpence with fainting. Nobody wants to be laid to keep with only the family there.', 5000], ['Say something sad.', 2200]],
+  goes: 'THAT\'S not sad! That\'s only rude!', left: 'She is thinking about onions.',
+  stands: 'She is waiting, with the handkerchief ready',
+  stays: [['A dog? What sort of a dog?', 2600], ['Oh, that\'s good. And he waited? At the gate? How long did he wait?', 4000], ['Oh, no. Oh, don\'t. What did you call him?', 3400], ['Take the threepence. TAKE it. Oh, the poor thing!', 3200]],
+  end: { good: 'One can hear her for a long way. It is very good work, and she has forgotten to stop.', bad: 'Behind you somebody is crying. One can tell that it is only for threepence.' }, share: 0.3, coins: 3, goods: { potion: 1 },
+}, () => across(fen('waiting'), place('posts'), 650));
+
+/** The first Reedwick, from above. */
+const STEEPLE: Piece = meeting({
+  roams: true, id: 'steeple', title: 'Eleven Foot of Church', body: 'folk_fisher', name: 'A Man With a Very Long Pole', comes: 'A man with a very long pole is coming towards you, and prods the ground before every step', meant: (p) => here(p) && p.level >= 16,
+  opens: [['Shh. There. Hear that? That\'s the weathercock.', 3200], ['I do the church. Every spring, how far down it is. Somebody ought to know.', 3800], ['Eleven foot. It was twelve at Easter.', 2800]],
+  goes: 'You\'re over the VESTRY! Wipe your feet!', left: 'He has written down eleven, and is looking at it.',
+  stands: 'He has given you the pole to hold',
+  stays: [['Tap. Go on, it\'s only polite.', 2600], ['So either it\'s coming up, or I\'m getting taller. I\'m sixty-one.', 4000], ['My gran was married in there. She always said that it was damp.', 3800], ['Don\'t tap twice.', 2400]],
+  end: { good: 'He has pulled the pole up. Behind you, a long way down, something has tapped back, once, politely.', bad: 'Behind you he is prodding, and apologising.' }, share: 0.35, coins: 11,
+}, () => across(place('old_reedwick'), fen('waiting'), 400));
+
+/** One takes back what is not one's own. She has been brought up properly. */
+const BUCKET: Piece = meeting({
+  roams: true, id: 'bucket', title: 'It Came Into Our Kitchen', body: 'folk_child', name: 'A Girl With a Bucket', comes: 'A girl is coming along with a bucket in both hands, leaning a long way over to the other side', meant: (p) => here(p) && p.level >= 16,
+  opens: [['Mind, it\'s full. It\'s the sea.', 2600], ['It came into our kitchen. Mum says, take it back where it came from.', 3800], ['That\'s forty I\'ve taken. There\'s more of it than you\'d think.', 3600]],
+  goes: 'Then I\'ll do it by MYSELF!', left: 'She has changed hands, and has a wet leg.',
+  stands: 'She has put it down between you, and is rubbing her fingers',
+  stays: [['It\'s quite nice, close to. It\'s only when it\'s all together.', 3600], ['There\'s one in it. See? He was under the dresser. He didn\'t want to go.', 4000], ['I say sorry every time I tip it out. You don\'t know who\'s heard.', 3800], ['Mum said, if anybody helps, they\'re to have this.', 3000]],
+  end: { good: 'Behind you somebody has poured out a bucket of sea, and has wished it a good evening.', bad: 'Behind you there is a small splash, and somebody says a word she has from her father.' }, share: 0.3, coins: 5, goods: { stew: 1 },
+}, () => across(fen('ladders'), place('swallow'), 330));
+
+/** It was on the end of a reed. */
+const SMALL: Piece = meeting({
+  roams: true, id: 'small', title: 'It Was Ever So Small', body: 'folk_monk', name: 'A Man With His Hands Shut', comes: 'A man is coming towards you on tiptoe, with both hands shut round something', meant: (p) => here(p) && p.level >= 16,
+  opens: [['I\'ve got it. The light. It was sitting on the end of a reed.', 3600], ['Everybody goes and looks for a big one.', 2800], ['It\'s warm.', 2200]],
+  goes: 'Don\'t make a WIND!', left: 'He is breathing on his thumbs.',
+  stands: 'He is holding his hands up to your eye, and has opened them a crack',
+  stays: [['Closer. It doesn\'t bite. There.', 2800], ['No. No, that\'s only my hands.', 3200], ['It was ever so small, and it was looking at me. One doesn\'t get that so often.', 4200], ['I\'ll keep them shut a bit longer. It might not have noticed.', 3600]],
+  end: { good: 'He is walking on, on tiptoe. Between his fingers it is a little lighter than it ought to be.', bad: 'He has opened his hands, and shut them again at once.' }, share: 0.35, coins: 6, goods: { potion: 1 },
+}, () => across(place('folly'), place('lantern_island'), 130));
+
+export const FENSIDE: readonly Piece[] = [NAME, CHAIR, ACRE, BOARDS, TOES, EARS, FACE, NEARLY, MAP, STRING, PIANO, HAM, DRAW, GLOVE, SPOONS, LOAF, COW, COUNTS, BACKWARDS, OAR, TILLTEA, SAW, PLEASURE, WORDS, FAINTING, STEEPLE, BUCKET, SMALL];

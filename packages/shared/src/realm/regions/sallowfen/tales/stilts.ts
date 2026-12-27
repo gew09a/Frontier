@@ -44,7 +44,7 @@ export const STILTS: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('hundred_mouths', 'The town under the great trees', { at: by('elderwood_town'), r: 60 })], pay: { gear: ['offhand', 'feet'] },
   },
   nineteenth: {
-    page: 12, level: 18, name: 'Eighteen I Can Cut', giver: 'hal', after: ['tobias'], hard: true, weight: 1.8,
+    page: 12, level: 18, name: 'Eighteen I Can Cut', giver: 'hal', after: ['tobias'], hard: true, weight: 2,
     text: 'She can\'t hold it, so nobody holds it. Right. That\'s a different job.\n\nThere\'s nineteen big hurdles in the Mouths. Eighteen I can cut, if you do the ropes first.\n\nThe last one\'s got arms. It put me in the water. There\'s a light in its chest. I\'d go for that.',
     calls: 'Six ropes, then him! And just come back!',
     wait: 'Ropes first. Six. Then him.',

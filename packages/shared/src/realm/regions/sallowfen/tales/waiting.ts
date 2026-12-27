@@ -61,7 +61,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
   },
   // The way to the mill: from the Stilts, where the thread stands at sixteen, and down past it to Ines.
   unclaimed: {
-    level: 16, name: 'A Year and a Day', giver: 'bet', ender: 'ines', after: ['short_reed'],
+    level: 16, name: 'A Year and a Day', giver: 'bet', ender: 'ines', after: ['short_reed'], weight: 1.2,
     text: 'When one\'s gone to sea I keep her coat, a year and a day. After that they go to the old mill.\n\nThere\'s been no cart for nineteen years, and the coats still go. I hear them on the ladder. Follow them down to the Millpool, and tell Ines what you see.',
     calls: 'If there\'s a green one with a torn pocket, leave it be!',
     wait: 'Down to the Millpool. You\'ll feel it in your teeth before you see it.',
@@ -86,7 +86,7 @@ export const WAITING: Readonly<Record<string, TaleDraft>> = {
   },
   // ── With the hags ──
   tobias: {
-    page: 11, level: 17, name: 'Is There a Light', giver: 'prudence', after: ['relief'], hard: true, weight: 1.7,
+    page: 11, level: 17, name: 'Is There a Light', giver: 'prudence', after: ['relief'], hard: true, weight: 1.9,
     text: 'That\'s hers, yes. Wipe your feet.\n\nHe built that tower to look at it, her Tobias. He\'s in Old Reedwick now, under the water, and he looks the wrong way. Every night he asks, "Is there a light?"\n\nSomebody ought to tell him that there is. Somebody who can fight, I\'m afraid.',
     calls: 'He\'ll be facing the sea! You\'ll have to turn him round!',
     wait: 'He has never liked the answer. But nobody\'s ever given him this one.',

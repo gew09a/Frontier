@@ -8,7 +8,7 @@
 5. The best four: `/page 6` (Bella's good sheet on a pole, out on the Give, held up until somebody looks), `/page 7` (the man who thought that it was his window), `/page 10` (what the light has been asking for these ninety years), `/page 13` (you light the tower, and hold the door).
 6. After page 13 stay where you are, or go up anywhere: her light stays up, and eight villages answer it, one after the other. It is so from then on, for you.
 7. `/event low`, `hush`, `plank`, `corner`, `soup`: five things one can lend a hand with. The tide is coming, a congregation that nobody may disturb, a house that gets one plank higher, four corners of a door with somebody on it, and chairs.
-8. Whoever has been on his own for five or six minutes is looked for by one of sixteen people. `/event piano`, `ham`, `glove`, `string`, `loaf`, `cow`, `eleven`, `backwards` are some of the new ones.
+8. Whoever has been on his own for five or six minutes is looked for by one of twenty-four people. `/event piano`, `ham`, `glove`, `string`, `loaf`, `cow`, `eleven`, `backwards` are some of the new ones.
 9. The way to the Sunken Mill begins at the Stilts, at 16: Bet Basin keeps the coats of those who went to sea.
 10. At 18 Nib counts the lights, and there is one too many, in the north. That one does not ask. It is the way to Skerrow.
 
