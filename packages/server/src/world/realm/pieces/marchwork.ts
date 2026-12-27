@@ -46,7 +46,7 @@ export const DUCHESS: Piece = {
   meant: (p) => p.level >= 19 && p.level <= 28 && !p.self.combat && did(p, 'nine_cows', 'same_nine_cows'),
   begin(zone, run) {
     const t = track(), yaw = Math.atan2(t.dx, t.dz); run.text = 'A red cow has opened a gate, and is holding it for the others'; run.of = 3; run.part.set(-1, String(-HALF));
-    for (let i = 0; i < COWS; i++) { const p = on(t, -HALF - i * STEP_M, i % 2 ? 0.9 : -0.5); extra(zone, run, 'ram', i === 0 ? 'Duchess' : '', p.x, p.z, yaw, `cow:${i}`); }
+    for (let i = 0; i < COWS; i++) { const p = on(t, -HALF - i * STEP_M, i % 2 ? 0.9 : -0.5); extra(zone, run, i === 0 ? 'red_cow' : 'march_cow', i === 0 ? 'Duchess' : '', p.x, p.z, yaw, `cow:${i}`); }
   },
   tick(zone, run) {
     const t = track(), age = zone.now - run.stepAt, all = extrasOf(zone, run), crew = crewOf(zone, run), her = all.find((e) => what(run, e) === 'cow:0'), men = all.filter((e) => what(run, e).startsWith('man:')); if (!her) return 'bad';
