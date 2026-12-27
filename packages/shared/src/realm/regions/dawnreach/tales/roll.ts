@@ -17,7 +17,7 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
     calls: 'Cats. And a sort of man, big hat. If you can\'t see your hand, that\'s too far.',
     wait: 'North, along the road. If you can\'t see your hand, that\'s too far.',
     done: 'South. Yes.\n\nThey\'re not going to a fight, then. They\'ve been in one. Soldiers go to Saint Orrin\'s when they\'re hurt. I suppose nobody\'s told them that it burned down.',
-    goals: [kill(['dusk_cat', 'man_in_the_road'], 8, 'The road cleared', 'last_mile'), explore('last_mile', 'The old stone on the north road', { at: by('waystone_42'), r: 26 })], pay: { gear: ['back', 'shoulders'] },
+    goals: [kill(['dusk_cat', 'man_in_the_road'], 8, 'The road cleared', 'last_mile'), explore('last_mile', 'The old stone on the north road', { at: by('waystone_34'), r: 26 })], pay: { gear: ['back', 'shoulders'] },
   },
   soles: {
     level: 23, name: 'Feet', giver: 'maudlin', after: ['north_road'], minLevel: 21,

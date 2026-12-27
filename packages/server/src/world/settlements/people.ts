@@ -4,6 +4,7 @@ import { createNpc, type Entity, type NpcEntity } from '../../sim/entities.ts';
 import type { CellFigure, LifeSource } from '../../sim/regions.ts';
 import { TICK_MS } from '@frontier/shared';
 import { emitAt, type Zone } from '../../sim/zone.ts';
+import { footing } from '../day/walkers.ts';
 import { watch } from '../townsfolk.ts';
 import type { Town, Towns } from './types.ts';
 
@@ -143,7 +144,7 @@ function stroll(zone: Zone, e: NpcEntity, b: Beat): void {
     return;
   }
   e.move.x += (dx / d) * step; e.move.z += (dz / d) * step;
-  e.move.y = zone.collision.height(e.move.x, e.move.z);
+  footing(zone, e);
   // They turn as they walk, they do not snap round.
   const want = Math.atan2(dx, dz), turn = Math.atan2(Math.sin(want - e.move.yaw), Math.cos(want - e.move.yaw));
   e.move.yaw += Math.max(-0.22, Math.min(0.22, turn));
