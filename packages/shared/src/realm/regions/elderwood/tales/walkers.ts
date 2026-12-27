@@ -4,15 +4,15 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Trees that have had their light let out, and where they go to look for it. Levels 17 to 19. */
 export const WALKERS: Readonly<Record<string, TaleDraft>> = {
   clay: {
-    level: 17, name: 'A Minute and a Bit of Clay', giver: 'wenna', after: ['notice'],
+    level: 17, name: 'A Minute and a Bit of Clay', giver: 'wenna', after: ['notice'], weight: 1.2,
     text: 'There\'s sixteen hundred trees in the Rows with a hole in each, running. It\'d take a minute, and a bit of clay.\n\nDo seven. If anybody in a blue coat says it\'s private, do him after.',
     calls: 'Thumb it in hard! It\'s a wound, it\'s not a pie!',
     wait: 'Hard. It\'s a wound, it\'s not a pie.',
-    done: 'Put your hand here. No, flat. Wood ought to be cold. That\'s not the sun, there isn\'t any sun.\n\nIt\'s every summer it ever stood in, and they sell it by the pint to people who like to read in bed.',
+    done: 'Put your hand here. Wood ought to be cold. That\'s not the sun, there isn\'t any sun.\n\nIt\'s every summer it ever stood in, and they sell it by the pint to people who like to read in bed.',
     goals: [use('tap_hole', 7, 'Holes packed with clay', 'weeping_rows'), kill(['tapper', 'lampman', 'company_shot', 'cooper'], 6, 'Company men done after', 'weeping_rows')], pay: { gear: ['hands', 'chest'] },
   },
   its_arm: {
-    level: 18, name: 'Leaning on the House', giver: 'maris', after: ['notice'], minLevel: 17, weight: 1.3,
+    level: 19, name: 'Leaning on the House', giver: 'maris', after: ['asked_and_answered'], weight: 1.3,
     text: 'Every night a tree leans on my gable, with its cheek against the wall. It\'s only got the one arm. And I\'ve a ridge beam I had off a man with a cart.\n\nTake it back to the Stumps, up north-west.',
     calls: 'Thirty foot of oak, and you\'ll carry it by yourself! That\'s what bothers me!',
     wait: 'You\'ll manage it by yourself. That\'s what bothers me. Thirty foot of oak, and you\'ll manage it.',
@@ -20,7 +20,7 @@ export const WALKERS: Readonly<Record<string, TaleDraft>> = {
     goals: [defend('its_stump', [['stump_light'], ['lampman'], ['stump_light']], 18, 'The beam given back', 'stumps')], pay: { gear: ['shoulders', 'waist'] },
   },
   home_soil: {
-    level: 18, name: 'The Right Side of the Bed', giver: 'wenna', after: ['clay'], minLevel: 17,
+    level: 19, name: 'The Right Side of the Bed', giver: 'wenna', after: ['clay', 'asked_and_answered'], weight: 1.3,
     text: 'Everybody thinks it\'s rage. They\'ve had their light let out, and they go toward anything that\'s got some. You.\n\nThis is dirt from home. When one\'s nearly beaten, get some on its roots. Four, up at the Stumps.',
     calls: 'Not in the face! They\'ve got faces, sort of! Don\'t look for them!',
     wait: 'Not in the face. They\'ve got faces, sort of. Don\'t look for them.',
@@ -36,7 +36,7 @@ export const WALKERS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('mother_of_rows', 1, 'The Mother of the Rows felled', 'stumps')], pay: { gear: ['weapon', 'chest', 'feet'], rarity: 'rare' },
   },
   turn_it_off: {
-    level: 19, name: 'Whistling', giver: 'wenna', after: ['clay'], hard: true, group: 3, weight: 1.8,
+    level: 19, name: 'Whistling', giver: 'wenna', after: ['clay', 'signed'], hard: true, group: 3, weight: 1.8,
     text: 'Nobody goes near the Heart, it\'s manners, so nobody saw. They\'re in there pumping.\n\nThere\'s a man called Ames on the main valve, and he\'s put up rules about the stairs. I want it off. Bring two friends.',
     calls: 'Lefty loosey! And stop him whistling, you can hear it through the bark!',
     wait: 'Lefty loosey. If it\'s hot, use his sleeve.',
