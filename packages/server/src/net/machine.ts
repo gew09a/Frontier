@@ -25,7 +25,7 @@ export interface Pace {
   /** Share of the last minute the collector of memory held everything up, and its longest pause, ms. */
   collector: number; longest: number;
 }
-export interface Yardstick { pace(): Pace; stop(): void }
+export interface Yardstick { pace(): Pace; /** How much of the time from then to then the collector took, ms. Known a moment later. */ swept(from: number, to: number): number; stop(): void }
 
 const mean = (l: readonly number[]): number => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0);
 
@@ -62,6 +62,7 @@ export function createYardstick(o: { everyMs?: number; work?: () => number; turn
         collector: pauses.reduce((n, p) => n + p.ms, 0) / 60_000, longest: pauses.reduce((n, p) => Math.max(n, p.ms), 0),
       };
     },
+    swept: (from, to) => pauses.reduce((n, p) => n + Math.max(0, Math.min(to, p.at + p.ms) - Math.max(from, p.at)), 0),
     stop() { clearInterval(timer); collector.disconnect(); last = []; pauses = []; },
   };
 }
