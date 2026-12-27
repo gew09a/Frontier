@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createWorldMaterial } from '../../materials/index.ts';
+import { LATE } from '../../order.ts';
 import { seeThroughUniforms } from '../../seeThrough.ts';
 
 /**
@@ -151,7 +152,7 @@ let rock: THREE.MeshToonMaterial | null = null, left: THREE.MeshToonMaterial | n
 /** The rock of a cave, from inside. Its light is painted on, as in the halls. */
 export const caveMaterial = (): THREE.MeshToonMaterial => {
   if (rock) return rock;
-  rock = createWorldMaterial({ key: 'cave-rock', pall: false, patch: (s) => {
+  rock = createWorldMaterial({ key: 'cave-rock', pall: false, late: LATE.ground, patch: (s) => {
     hall({ form: '1.0', near: '0.45', shell: 2, dim: CAVE_DIM })(s); daylit(s);
     s.fragmentShader = s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${CAVE_ROCK}`).replace('vec3 outgoingLight;', `${FLINT}\nvec3 outgoingLight;`);
   } });
@@ -163,7 +164,7 @@ export const caveThings = (): THREE.MeshToonMaterial => (left ??= createWorldMat
 
 /** Floors, walls or vaults of one room. `open` 0..1: how far it has made way for the camera. */
 export function shellMaterial(open: { value: number } | null, roof = false): THREE.MeshToonMaterial {
-  const m = createWorldMaterial({ key: roof ? 'hall-roof' : open ? 'hall-wall' : 'hall-floor', pall: false, patch: hall({ form: '1.0', near: '0.0', roof, shell: open ? 2 : 1, ...(open ? { open } : {}) }) });
+  const m = createWorldMaterial({ key: roof ? 'hall-roof' : open ? 'hall-wall' : 'hall-floor', pall: false, late: LATE.ground, patch: hall({ form: '1.0', near: '0.0', roof, shell: open ? 2 : 1, ...(open ? { open } : {}) }) });
   m.side = THREE.DoubleSide;
   return m;
 }

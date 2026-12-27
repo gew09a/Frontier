@@ -3,6 +3,7 @@ import { ENEMIES, THINGS, type AbilityDef, type School, type ThingId } from '@fr
 import { ABBEY_SOUNDS } from './abbey.ts';
 import { HEART_SOUNDS } from './hollow_heart.ts';
 import { MILL_SOUNDS } from './sunken_mill.ts';
+import { GALE_SOUNDS } from './stormglass_light.ts';
 import type { SoundName } from './bank.ts';
 import { BEAST_VOICES, type Voice } from './beasts.ts';
 import { MONSTER_VOICES } from './bestiary.ts';
@@ -33,6 +34,7 @@ export const ABILITY_SOUNDS: Readonly<Record<string, AbilitySound>> = {
   ...ABBEY_SOUNDS,
   ...HEART_SOUNDS,
   ...MILL_SOUNDS,
+  ...GALE_SOUNDS,
   savage_strike: { swing: 'swing_heavy', contact: 'tear', material: true },
   shield_slam: { swing: 'swing_heavy', contact: 'shield_slam', material: true },
   cleave: { swing: 'swing_huge', material: true },

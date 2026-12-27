@@ -21,6 +21,7 @@ import { learnAll } from '../world/vale/training.ts';
 import { devDungeon, devDungeonAt } from '../world/instances/dev.ts';
 import { makeReady } from './ready.ts';
 import { goTo, hurry } from './placeCommands.ts';
+import { toPage } from './pageCommand.ts';
 import { runTownCommand } from './townCommands.ts';
 import { runWarCommand } from './warCommands.ts';
 import { giveItem, giveSet } from './gearCommands.ts';
@@ -43,6 +44,7 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
     case 'town': { const r = runTownCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'hold': { const r = runWarCommand(world, p, cmd); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'ready': { const text = makeReady(world, p, cmd.level, cmd.tree, cmd.stay); restore(zoneOf(world, p), p); return note(p, text); }
+    case 'page': { const r = toPage(world, p, cmd.n, cmd.land); if (r.ok) restore(zoneOf(world, p), p); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'event': return note(p, tryWayside(zoneOf(world, p), p, cmd.name) ?? tryPiece(zoneOf(world, p), p, cmd.name));
     case 'xp': setXpRate(p, cmd.factor); return note(p, `${cmd.factor} times the experience, until you leave.`);
     case 'speed': return note(p, hurry(p, cmd.factor).text);

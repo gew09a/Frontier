@@ -141,7 +141,7 @@ export function guildRoom(v: number, d: Detail): Prop {
 }
 
 /** Shelves, sacks and a hoist. `big`: a trading house has the same, and more of it. */
-export function storeRoom(big: boolean, d: Detail): Prop {
+export function storeRoom(big: boolean, d: Detail, /** With a loom and a workbench in it: crafts/stations.ts. */ work = false): Prop {
   const X = big ? 4.72 : 3.14, Z = big ? 3.72 : 2.55, H = big ? 4.8 : 2.95, out: Prop = [part(floor(-X, X, -Z, Z), boards), ...walls(X, -Z, Z, H, big ? [0, 2.96, 3.05] : [0, 2.36, 2.75], { c: '#8b6c4c', v: 0.07, top: 0, fade: [0, H * 0.7, 0.72], glow: 0.26, surf: 'timber' }), ...ceiling(X, -Z, Z, H, d, big ? 5 : 3)];
   out.push(part(join(box(0, 0, 0, 0.3, H, 0.3), ...[-1, 1].map((s) => xf(block(0.15, 1.2, 0.15), { p: [s * 0.4, H - 0.6, 0], r: [0, 0, s * -0.8] }))), beam));
   if (big) {
@@ -155,9 +155,16 @@ export function storeRoom(big: boolean, d: Detail): Prop {
   }
   out.push(part(join(...[0.5, 1.15, 1.8].map((y) => box(0.7, y, -Z + 0.3, 3.0, 0.08, 0.6)), ...[-0.78, 2.18].map((x) => box(x, 0, -Z + 0.3, 0.1, 2.2, 0.6))), wood), ...crate(-2.45, 0.07, -1.95, 1.1, 0.1), ...crate(-2.45, 0.07, -1.0, 1.05, -0.1), ...crate(-2.4, 0.87, -1.6, 0.95, 0.3));
   if (d) return out;
-  const r = mulberry32(12); out.push(...shelfful(-0.7, 2.1, 1.23, -Z + 0.3, 71), ...shelfful(-0.7, 2.1, 1.88, -Z + 0.3, 72), part(join(...[-0.3, 0.45, 1.2, 1.85].map((x) => at(block(0.5, 0.34, 0.42, { y0: 0, bev: 0.02 }), x, 0.58, -Z + 0.3, (r() - 0.5) * 0.2))), beam), ...sacks(5, [[2.6, 0.42, 0.1], [2.6, 0.42, 0.8], [2.62, 0.42, 1.55], [2.6, 1.02, 0.45], [2.62, 1.02, 1.2]]));
-  // The book in which it says whose is what, on a barrel; and chests with names burnt into the lids.
-  out.push(...keg(-1.0, 0.49, 1.6, 0.96), part(join(at(block(0.27, 0.03, 0.4), -1.14, 0.93, 1.6, 0.2), at(block(0.27, 0.03, 0.4), -0.87, 0.93, 1.55, 0.2)), { c: '#d8cfae', v: 0.03, glow: 0.22, surf: 'none' }), ...candle(-1.05, 0.93, 1.35, d), part(join(...[[-2.6, 0.7], [-2.6, 1.6]].map(([x, z]) => at(join(block(0.75, 0.42, 0.5, { y0: 0 }), xf(loft([{ y: -0.375, r: 0.25 }, { y: 0.375, r: 0.25 }], { n: 10 }), { p: [0, 0.42, 0], r: [0, 0, Math.PI / 2] })), x!, 0.07, z!, Math.PI / 2))), wood), part(join(...[0.7, 1.6].flatMap((z) => [-0.22, 0.22].map((q) => box(-2.6, 0.06, z + q, 0.54, 0.62, 0.06)))), iron));
+  const r = mulberry32(12); out.push(...shelfful(-0.7, 2.1, 1.23, -Z + 0.3, 71), ...shelfful(-0.7, 2.1, 1.88, -Z + 0.3, 72), part(join(...[-0.3, 0.45, 1.2, 1.85].map((x) => at(block(0.5, 0.34, 0.42, { y0: 0, bev: 0.02 }), x, 0.58, -Z + 0.3, (r() - 0.5) * 0.2))), beam));
+  // The book in which it says whose is what, on a barrel.
+  out.push(...keg(-1.0, 0.49, 1.6, 0.96), part(join(at(block(0.27, 0.03, 0.4), -1.14, 0.93, 1.6, 0.2), at(block(0.27, 0.03, 0.4), -0.87, 0.93, 1.55, 0.2)), { c: '#d8cfae', v: 0.03, glow: 0.22, surf: 'none' }), ...candle(-1.05, 0.93, 1.35, d));
+  if (work) {
+    // On the right a workbench, with a stave in the vice and what has come off it. Whoever needs one uses it, and sweeps up.
+    out.push(part(join(box(2.55, 0.8, 0.9, 0.8, 0.12, 2.3), ...[-0.95, 0.95].flatMap((z) => [-0.3, 0.3].map((x) => box(2.55 + x, 0.07, 0.9 + z, 0.12, 0.74, 0.12))), box(2.55, 0.3, 0.9, 0.6, 0.06, 1.9), box(2.18, 0.72, 0.3, 0.1, 0.34, 0.3)), wood), part(join(tube([[2.35, 0.99, 0.1], [2.42, 0.99, 1.7]], [0.035, 0.025], 6), ...Array.from({ length: 9 }, () => at(block(0.05 + r() * 0.06, 0.012, 0.12), 2.1 + r() * 0.7, r() < 0.4 ? 0.93 : 0.08, 0.1 + r() * 1.7, r() * 3))), { c: '#d9b983', v: 0.1, glow: 0.18, surf: 'timber' }), part(join(at(block(0.4, 0.03, 0.05), 2.7, 0.94, 1.45, 0.4), at(block(0.14, 0.09, 0.3), 2.72, 0.96, 0.75, -0.3)), iron));
+    // On the left a loom. Whose turn it is on it is in the book as well.
+    out.push(part(join(...[-0.68, 0.68].map((q) => box(-2.6, 0.07, 1.15 + q, 0.12, 1.75, 0.12)), box(-2.6, 1.62, 1.15, 0.1, 0.1, 1.46), box(-2.52, 0.62, 1.15, 0.1, 0.1, 1.46), box(-2.24, 0.4, 1.15, 0.24, 0.06, 0.9)), wood), part(xf(cloth({ w0: 1.2, w1: 1.2, len: 0.95, cols: 5, rows: 3, thick: 0.02 }), { p: [-2.55, 1.62, 1.15], r: [0, Math.PI / 2, 0] }), { c: (f) => (f.g % 5 < 3 ? '#c9b27a' : '#4f6d74'), v: 0.05, glow: 0.16, surf: 'cloth' }));
+    // In Briarvale nobody works in here: sacks, and chests with names burnt into the lids.
+  } else out.push(...sacks(5, [[2.6, 0.42, 0.1], [2.6, 0.42, 0.8], [2.62, 0.42, 1.55], [2.6, 1.02, 0.45], [2.62, 1.02, 1.2]]), part(join(...[[-2.6, 0.7], [-2.6, 1.6]].map(([x, z]) => at(join(block(0.75, 0.42, 0.5, { y0: 0 }), xf(loft([{ y: -0.375, r: 0.25 }, { y: 0.375, r: 0.25 }], { n: 10 }), { p: [0, 0.42, 0], r: [0, 0, Math.PI / 2] })), x!, 0.07, z!, Math.PI / 2))), wood), part(join(...[0.7, 1.6].flatMap((z) => [-0.22, 0.22].map((q) => box(-2.6, 0.06, z + q, 0.54, 0.62, 0.06)))), iron));
   out.push(...pane(-X + 0.02, 1.95, 0.6, Math.PI / 2), ...pane(X - 0.02, 1.95, 0.6, -Math.PI / 2), ...lamp(-0.9, 2.35, 0.3, d), ...lamp(1.3, 2.35, 0.6, d));
   return out;
 }

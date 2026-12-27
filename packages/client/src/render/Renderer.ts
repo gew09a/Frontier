@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { ClientSettings, EnvironmentView } from '../contracts.ts';
-import { createAdaptive } from './adaptive.ts';
+import { GAME_VERSION } from '../version.ts';
+import { createAdaptive, readSettled, type Settled } from './adaptive.ts';
 import { wantBlades } from './env/blades.ts';
 import { expected } from './env/continent/detail.ts';
 import { FOG_FROM, FOG_TO, graphicsNow, PLAIN, rules, sightFrom, type Graphics } from './graphics.ts';
@@ -8,6 +9,7 @@ import { createFinish, type Finish } from './finish.ts';
 import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { createPrimer, type Primer } from './priming.ts';
 import { breathe } from '../steps.ts';
+import { nearestFirst, paintFrom } from './order.ts';
 import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms, viewFocus } from './materials/index.ts';
 
 const MAX_DPR = 2;
@@ -57,6 +59,7 @@ const PAINTERS = /swiftshader|llvmpipe|softpipe|basic render/i;
 function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): GraphicsBackend {
   const gl = new THREE.WebGLRenderer({ canvas, antialias, powerPreference: 'high-performance', stencil: false });
   applyRendererGrade(gl);
+  gl.setOpaqueSort(nearestFirst as (a: unknown, b: unknown) => number);
   const stats: RenderStats = { drawCalls: 0, triangles: 0 };
   // Made when first wanted. Null after a failure: the game goes on without.
   let finish: Finish | null | undefined, finished = false, primer: Primer | null = null;
@@ -72,6 +75,7 @@ function createWebGLBackend(canvas: HTMLCanvasElement, antialias: boolean): Grap
         try { finish = createFinish(gl); gl.getDrawingBufferSize(px); finish.setSize(px.x, px.y); } catch (err) { finish = null; console.warn('drawing without the finish', err); }
       }
       clock?.begin();
+      paintFrom(camera.position);
       if (finished && finish) finish.render(scene, camera); else gl.render(scene, camera);
       clock?.end();
       stats.drawCalls = gl.info.render.calls;
@@ -171,10 +175,21 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   let width = 1, height = 1;
   let ratio = 1;
   // What this card bore the last time it begins with this time: nobody wants to see the woods grow denser every evening.
-  const memory = `frontier.fit:${backend.card}`, recall = (): { rich?: boolean } => { try { return JSON.parse(localStorage.getItem(memory) ?? '{}') as { rich?: boolean }; } catch { return {}; } };
-  const fit = createAdaptive(backend.software, recall());
-  let remembered = recall().rich === true;
-  const remember = (): void => { if (fit.rich === remembered) return; remembered = fit.rich; try { localStorage.setItem(memory, JSON.stringify({ rich: remembered })); } catch { /* then not */ } };
+  // And a weak one begins where it ended up: getting there anew takes it a minute at a few pictures a second, and every shader is built twice.
+  // A new version may be quicker, so there it is found out again.
+  const memory = `frontier.fit:${backend.card}`, recall = (): { rich?: boolean; settled?: unknown; of?: string } => { try { return (JSON.parse(localStorage.getItem(memory) ?? '{}') ?? {}) as { rich?: boolean }; } catch { return {}; } };
+  const kept = recall();
+  let settled = kept.of === GAME_VERSION ? readSettled(kept.settled) : null, rich = kept.rich === true;
+  const fit = createAdaptive(backend.software, { rich, settled });
+  const same = (a: Settled | null, b: Settled): boolean => a !== null && a.scale === b.scale && a.blades === b.blades && a.shadows === b.shadows && a.finish === b.finish && a.slow === b.slow;
+  const remember = (): void => {
+    const now = fit.settled;
+    if (fit.rich === rich && (now === null || same(settled, now))) return;
+    rich = fit.rich; settled = now ?? settled; try { localStorage.setItem(memory, JSON.stringify({ rich, settled, of: GAME_VERSION })); } catch { /* then not */ }
+  };
+  /** That a machine has settled is nothing that happens in one picture: so often somebody looks. */
+  const LOOK_MS = 5000;
+  let looked = 0;
   /** A country that has just been entered loads for so long, and what is built anew is built for so long. */
   const ARRIVING_MS = 14_000, BUILDING_MS = 4000;
   let told: ((ms: number) => void) | null = null;
@@ -272,7 +287,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
       if (lost) return;
       // The last picture stays up meanwhile, and the game goes on behind it.
       if (building) return;
-      if (quality === 'auto' && fit.frame(frameMs)) { applySize(); remember(); }
+      if (quality === 'auto') { const changed = fit.frame(frameMs); if (changed) applySize(); if (changed || (looked += frameMs) > LOOK_MS) { looked = 0; remember(); } }
       if (asked !== rules()) { asked = rules(); applySize(); }
       if (env) {
         if (builtFor !== null && builtFor !== shadowed()) {

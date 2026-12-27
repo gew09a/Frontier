@@ -18,6 +18,7 @@ export { FRONTS, frontOf, type Front, type FrontWall } from './fronts.ts';
 export { ABBEY_ABILITIES, type AbbeyEnemyId } from './abbey/people.ts';
 export { HEART_ABILITIES, type HeartEnemyId } from './hollow_heart/people.ts';
 export { MILL_ABILITIES } from './sunken_mill/people.ts';
+export { GALE_ABILITIES } from './stormglass_light/people.ts';
 
 export { DUNGEON_IDS, isDungeon, type DungeonEnemyId, type DungeonId } from './list.ts';
 /** What there is stands in list.ts, one line each. */

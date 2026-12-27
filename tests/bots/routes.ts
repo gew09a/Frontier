@@ -2,6 +2,7 @@ import type { DungeonId } from '../../packages/shared/src/index.ts';
 
 /** The way through a dungeon for whoever plays it by script. `?`: worth a look, but not on the way. */
 export const ROUTES: Readonly<Record<DungeonId, readonly string[]>> = {
+  stormglass_light: ['pack:doormat', 'pack:washing_day', 'pack:open_window', 'pack:top_shelf', 'boss:little_nan', 'pack:two_pints', 'pack:half_a_pint', 'boss:long_wednesday', 'pack:at_table', '?boss:gale_cut', 'pack:one_dozen', 'pack:to_be_called_for', 'pack:five_seconds', 'pack:spare_lenses', 'boss:hollis', 'boss:rowan_night'],
   drowned_abbey: [
     'pack:parlour_1', 'pack:parlour_2', 'pack:walk_south', 'pack:walk_round', 'pack:walk_east', '?pack:supper_1', '?pack:supper_2', '?pack:high_table', '?use:spit', '?pack:cellar_rats', '?boss:cellarer', 'boss:gudgeon',
     'pack:stair_top', 'pack:copyists', 'pack:rubricators', 'boss:scrivener',
@@ -20,6 +21,7 @@ export const ROUTES: Readonly<Record<DungeonId, readonly string[]>> = {
 
 /** Every boss, and the room one waits in before the fight. Only these are played by `bosses`. */
 export const BEFORE: Readonly<Record<DungeonId, Readonly<Record<string, string>>>> = {
+  stormglass_light: { little_nan: 'nan_stair', long_wednesday: 'wednesday_way', gale_cut: 'bottle_way', hollis: 'lamp_stair', rowan_night: 'gallery_stair' },
   drowned_abbey: { gudgeon: 'parlour', scrivener: 'day_stair', precentor: 'crossing', cellarer: 'cellar_stair', abbot: 'tombs' },
   sunken_mill: { weigher: 'loft_way', hoistman: 'shaft_way', old_grist: 'meal_way', wheelbound: 'pit_way', miller: 'eye' },
   hollow_heart: { ames: 'hose_way', vat: 'pump_stair', deathwatch: 'rings', stayed: 'sill_stair', subtenant: 'threshold' },

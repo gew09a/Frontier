@@ -18,7 +18,11 @@ describe('the way by stone', () => {
   it('is taken where it spares one a long walk, and only between stones he has touched', () => {
     const joan = person('joan'), noakes = person('noakes');
     expect(byStone(noakes, joan, knows(...HUBS))).toMatchObject({ from: { id: 'netherby_down' }, to: { id: 'hollowdown:staithe' } });
-    expect(byStone(noakes, joan, knows('netherby_down', 'hollowdown_town'))).toBeNull(); expect(byStone(noakes, joan, knows())).toBeNull();
+    // One stone alone leads nowhere, and with one in another country it leads the wrong way.
+    const abroad = waystoneSites().find((q) => Math.hypot(at(q.id).x - joan.x, at(q.id).z - joan.z) > 6000)!; expect(abroad).toBeDefined();
+    expect(byStone(noakes, joan, knows())).toBeNull(); expect(byStone(noakes, joan, knows('netherby_down'))).toBeNull(); expect(byStone(noakes, joan, knows('netherby_down', abroad.id)), abroad.id).toBeNull();
+    // Without the best one it is another that he has touched, or none.
+    const some = HUBS.filter((h) => h !== 'hollowdown:staithe'), w = byStone(noakes, joan, knows(...some)); if (w) expect(some).toEqual(expect.arrayContaining([w.from.id, w.to.id]));
     expect(byStone(joan, { x: joan.x + 250, z: joan.z }, knows(...HUBS)), 'round the corner one walks').toBeNull();
   });
   it('does not send anybody to and fro: whoever has set out for the stone gets there, and goes on from the other one on foot', () => {
@@ -41,11 +45,11 @@ describe('the way by stone', () => {
     state.me = { name: 'Una', level: 11, x: noakes.x, z: noakes.z }; state.ways = new Set(['netherby_down']); expect(by()).toBeNull(); expect(aim()).toEqual({ x: joan.x, z: joan.z });
   });
   it('shows whoever is only sent on what there is to do in the town he stands in, and then sends him on', () => {
-    const maud = person('maud'), joan = person('joan'), noakes = person('noakes'), send = (id: string, to: { x: number; z: number }) => ({ id: `tale:hollowdown:${id}`, status: 'ready', parts: [0], goals: [{ x: to.x, z: to.z, r: 3 }] }), before = ['tale:hollowdown:arrivals', 'tale:hollowdown:headcount'];
-    const state = { quests: { log: [] }, tales: { log: [send('downriver', joan), send('to_the_fold', noakes)], done: new Set(before) }, zone: 'continent', classId: 'warrior', me: { name: 'Una', level: 9, x: maud.x + 2, z: maud.z }, entities: new Map(), ways: new Set() } as Record<string, unknown>;
+    const maud = person('maud'), joan = person('joan'), noakes = person('noakes'), send = (id: string, to: { x: number; z: number }) => ({ id: `tale:hollowdown:${id}`, status: 'ready', parts: [0], goals: [{ x: to.x, z: to.z, r: 3 }] }), before = ['to_the_fold', 'man_with_tape', 'notes_stop', 'arrivals'].map((x) => `tale:hollowdown:${x}`);
+    const state = { quests: { log: [] }, tales: { log: [send('little', joan), send('singing', noakes)], done: new Set(before) }, zone: 'continent', classId: 'warrior', me: { name: 'Una', level: 12, x: maud.x + 2, z: maud.z }, entities: new Map(), ways: new Set() } as Record<string, unknown>;
     const t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]), f = t.followed!;
     expect(f).toMatchObject({ kind: 'tale', asks: true }); const giver = PEOPLE[(f as { d: { giver: PersonId } }).d.giver]; expect(Math.hypot(giver.x - maud.x, giver.z - maud.z)).toBeLessThan(135);
     // In the fields between the towns there is nobody, and the way goes on.
-    state.me = { name: 'Una', level: 9, x: maud.x, z: maud.z + 300 }; state.tales = { ...(state.tales as object) }; expect(t.followed).toMatchObject({ id: 'tale:hollowdown:downriver' });
+    state.me = { name: 'Una', level: 12, x: maud.x, z: maud.z + 300 }; state.tales = { ...(state.tales as object) }; expect(t.followed).toMatchObject({ id: 'tale:hollowdown:little' });
   });
 });

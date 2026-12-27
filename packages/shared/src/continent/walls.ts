@@ -9,6 +9,6 @@ import { WALL } from '../world.ts';
  * Until then one climbs in it as one always has, a step no higher than CONTINENT_CLIMB. Players, creatures, ways and the map's way finder all ask here.
  */
 export const WALLED: Readonly<Partial<Record<RegionId, number>>> = {
-  hollowdown: WALL, sallowfen: WALL, elderwood: WALL, dawnreach: WALL, cinderlands: WALL, wyrmspine: WALL, stormcrown: WALL,
+  hollowdown: WALL, sallowfen: WALL, elderwood: WALL, dawnreach: WALL, cinderlands: WALL, wyrmspine: WALL, stormcrown: WALL, riven: WALL, skerrow: WALL, highmarch: WALL,
 };
 export const wallIn = (x: number, z: number): number => { const r = regionAt(x, z); return (r && WALLED[r]) ?? Infinity; };

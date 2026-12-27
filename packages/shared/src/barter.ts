@@ -22,7 +22,7 @@ export const keepsItem = (i: Pick<ItemInstance, 'bound' | 'name'>): string | nul
 /** The same for what is carried by the handful. One horse handed round would do for everybody, and nobody would buy one. */
 export const keepsGood = (id: string): string | null => {
   const def = Object.hasOwn(GOODS, id) ? GOODS[id]! : null;
-  return !def ? 'Nobody knows what that is.' : def.kind === 'horse' ? 'A horse knows who it belongs to.' : null;
+  return !def ? 'Nobody knows what that is.' : def.kind === 'horse' ? 'A horse knows who it belongs to.' : def.kind === 'recipe' ? 'You have it in your head. That cannot be handed over.' : null;
 };
 
 const have = (goods: Goods, id: string): number => (Object.hasOwn(goods, id) ? goods[id]! : 0);

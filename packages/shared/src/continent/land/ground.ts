@@ -34,8 +34,9 @@ export function createGround(data: LandData): Ground {
 
   // What lies under each point of a line of water: 0 a plain trough, 1 lava whose bed the map holds already, 2 a bed with banks of its own.
   const bedKind = new Uint8Array(riv.x.length); beds.shaped.forEach((s, k) => { if (s) bedKind.fill(riv.kinds[k] === 'lava' ? 1 : 2, riv.start[k]!, riv.start[k + 1]!); });
+  beds.plain.forEach((p, i) => { if (p) { bedKind[i] = 0; if (i > 0) bedKind[i - 1] = 0; } });
   // Roads that are cut into the hill instead of lying on a broad ramp.
-  const { left: bedL, right: bedR, deep: bedDeep, bank: bedBank } = beds, dug = new Uint8Array(roads.x.length); for (const k of data.dug) dug.fill(1, roads.start[k]!, roads.start[k + 1]!);
+  const { left: bedL, right: bedR, deep: bedDeep, bank: bedBank } = beds, dug = new Uint8Array(roads.x.length); for (const [k, a, b] of data.dug) dug.fill(1, roads.start[k]! + a, roads.start[k]! + b);
 
   // Bound here once: these run thousands of times for every tile, and an import costs a call to look up in some loaders.
   const sway = swell, soft = smooth, nearest = nearestLine, deepOf = troughDepth, banksOf = troughBank;

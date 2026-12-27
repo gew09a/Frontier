@@ -5,11 +5,12 @@ import type { CraftState, TradeId } from '@frontier/shared/crafts';
  */
 import type * as THREE from 'three';
 import type { Graphics } from './render/graphics.ts';
+import type { HudId } from './input/bindings.ts';
 import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleAnswer, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, BarterCommand, WireBarter, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
   FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch,
 } from '@frontier/shared';
-import type { InviteView, PartyView } from './game/party/partyState.ts';
+import type { InviteView, PartyView, PingView } from './game/party/partyState.ts';
 
 // ── State the presentation layer reads (never writes) ───────────────────────────
 
@@ -147,6 +148,8 @@ export interface ClientState {
   readonly currentNode: NodeId | null;
   /** null while I am on my own. */
   readonly party: PartyView | null;
+  /** Where we have just pointed on the map of the land I am in. A new array with every ping; whether one is over is for its `at` to say. */
+  readonly pings: readonly PingView[];
   /** Somebody wants me in theirs. */
   readonly invite: InviteView | null;
   /** Somebody would like to trade with me. */
@@ -224,6 +227,9 @@ export interface Intents {
   respawn(): void;
   chat(text: string): void;
   party(cmd: PartyCommand): void;
+  /** Show my party a place in the land I am in: for a moment, or as the way to go. `null` takes my waypoint away. */
+  ping(x: number, z: number): void;
+  waypoint(at: { x: number; z: number } | null): void;
   /** Answers: 'local:friendWord', state.friends, state.around. */
   friend(cmd: FriendCommand): void;
   /** Trading with another player. Answers: state.barter, state.barterAsk. */
@@ -283,6 +289,8 @@ export type ClientEvent =
   | { e: 'local:places' }
   /** state.party has been replaced. */
   | { e: 'local:party' }
+  /** One of us has pointed at something: see state.pings. */
+  | { e: 'local:partyPing' }
   /** state.invite has been replaced. */
   | { e: 'local:invite' }
   /** state.barterAsk has been replaced. */
@@ -325,6 +333,8 @@ export type ClientEvent =
   | { e: 'local:ways'; open: { npc: number; here: string } | null }
   /** A place on the bar with something to eat or drink in it was used. */
   | { e: 'local:useGood'; entry: string }
+  /** Something of the HUD's own was asked for with the mouse (its keys it hears itself, see ui/keys.ts). */
+  | { e: 'local:hud'; id: HudId }
   /** state.build has been replaced: something learned, forgotten or grown. */
   | { e: 'local:build' }
   /** state.bar has been replaced. */
