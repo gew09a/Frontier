@@ -17,6 +17,7 @@ export { SOLID, solidOf } from './fixtures.ts';
 export { FRONTS, frontOf, type Front, type FrontWall } from './fronts.ts';
 export { ABBEY_ABILITIES, type AbbeyEnemyId } from './abbey/people.ts';
 export { MILL_ABILITIES } from './sunken_mill/people.ts';
+export { SILK_ABILITIES } from './silkfall/people.ts';
 export { GALE_ABILITIES } from './stormglass_light/people.ts';
 
 export { DUNGEON_IDS, isDungeon, type DungeonEnemyId, type DungeonId } from './list.ts';

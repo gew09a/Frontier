@@ -1,0 +1,144 @@
+
+warrior level 18 seed 1: finished after 13.2 min, 12 deaths (5 s to work out)
+  pack:front_desk      14 s  low  91 %
+  pack:next_please     42 s  low  16 %  1 deaths  2 tries
+  pack:sit_here        30 s  low  43 %
+  pack:or_there         0 s  low  59 %
+  boss:night_sister   266 s  low  11 %  5 deaths  6 tries
+  pack:folding         41 s  low  17 %
+  boss:litter          69 s  low  16 %  1 deaths  2 tries
+  pack:scrub           42 s  low  42 %  1 deaths  2 tries
+  boss:surgeon         66 s  low  18 %  1 deaths  2 tries
+  pack:sun_walk        20 s  low  16 %
+  pack:sun_porter      44 s  low  16 %
+  pack:tea_break       46 s  low   1 %  1 deaths  2 tries
+  pack:office_door      0 s  low  99 %
+  boss:matron         115 s  low  19 %  2 deaths  3 tries
+
+warrior level 18 seed 2: finished after 13.3 min, 14 deaths (4 s to work out)
+  pack:front_desk      16 s  low  39 %  1 deaths  2 tries
+  pack:next_please     35 s  low  27 %  1 deaths  2 tries
+  pack:sit_here        35 s  low   1 %  1 deaths  2 tries
+  pack:or_there         0 s  low  64 %
+  boss:night_sister    92 s  low  15 %  1 deaths  2 tries
+  pack:folding         34 s  low  25 %
+  boss:litter          61 s  low  25 %
+  pack:scrub           33 s  low  45 %
+  boss:surgeon        211 s  low   9 %  7 deaths  8 tries
+  pack:sun_walk        40 s  low   3 %
+  pack:sun_porter      46 s  low   3 %
+  pack:tea_break       60 s  low   7 %  1 deaths  2 tries
+  pack:office_door      0 s  low   7 %
+  boss:matron         133 s  low   7 %  2 deaths  3 tries
+
+warrior level 18 seed 3: finished after 8.7 min, 6 deaths (2 s to work out)
+  pack:front_desk      12 s  low  48 %
+  pack:next_please     42 s  low  13 %  1 deaths  2 tries
+  pack:sit_here        22 s  low  36 %  1 deaths  2 tries
+  pack:or_there        10 s  low  93 %
+  boss:night_sister    82 s  low   9 %  1 deaths  2 tries
+  pack:folding         30 s  low   3 %
+  boss:litter          83 s  low   3 %  1 deaths  2 tries
+  pack:scrub           19 s  low  79 %
+  boss:surgeon         39 s  low  18 %
+  pack:sun_walk        31 s  low  50 %
+  pack:sun_porter      34 s  low  32 %
+  pack:tea_break       41 s  low  50 %  1 deaths  2 tries
+  pack:office_door      8 s  low  97 %
+  boss:matron          70 s  low  24 %  1 deaths  2 tries
+
+mage level 18 seed 1: finished after 15.0 min, 12 deaths (4 s to work out)
+  pack:front_desk      17 s  low  87 %
+  pack:next_please     26 s  low  76 %
+  pack:sit_here        25 s  low  63 %
+  pack:or_there        27 s  low  42 %
+  boss:night_sister   232 s  low   5 %  4 deaths  5 tries
+  pack:folding         42 s  low  51 %  1 deaths  2 tries
+  boss:litter         177 s  low   1 %  3 deaths  4 tries
+  pack:scrub           40 s  low  18 %
+  boss:surgeon         77 s  low  21 %  1 deaths  2 tries
+  pack:sun_walk        26 s  low  18 %
+  pack:sun_porter      42 s  low  18 %
+  pack:tea_break      107 s  low   2 %  3 deaths  4 tries
+  pack:office_door      0 s  low  43 %
+  boss:matron          63 s  low  16 %
+
+mage level 18 seed 2: finished after 33.1 min, 41 deaths (8 s to work out)
+  pack:front_desk      15 s  low  87 %
+  pack:next_please     26 s  low  41 %
+  pack:sit_here        25 s  low  64 %
+  pack:or_there        28 s  low   8 %
+  boss:night_sister   505 s  low   1 %  10 deaths  11 tries
+  pack:folding         43 s  low  19 %
+  boss:litter         119 s  low   2 %  3 deaths  4 tries
+  pack:scrub           43 s  low   2 %
+  boss:surgeon        160 s  low   3 %  4 deaths  5 tries
+  pack:sun_walk        32 s  low  16 %
+  pack:sun_porter      73 s  low  16 %  1 deaths  2 tries
+  pack:tea_break       61 s  low   1 %  2 deaths  3 tries
+  pack:office_door     41 s  low   5 %
+  boss:matron         814 s  low   1 %  21 deaths  22 tries
+
+mage level 18 seed 3: finished after 20.6 min, 22 deaths (5 s to work out)
+  pack:front_desk      19 s  low  79 %
+  pack:next_please     20 s  low  19 %
+  pack:sit_here        27 s  low  52 %
+  pack:or_there        27 s  low  61 %
+  boss:night_sister   185 s  low   3 %  3 deaths  4 tries
+  pack:folding         42 s  low   8 %
+  boss:litter          92 s  low   9 %  1 deaths  2 tries
+  pack:scrub           37 s  low  29 %
+  boss:surgeon        464 s  low   2 %  13 deaths  14 tries
+  pack:sun_walk        29 s  low  14 %
+  pack:sun_porter      44 s  low  14 %
+  pack:tea_break       51 s  low   6 %  2 deaths  3 tries
+  pack:office_door     24 s  low  96 %
+  boss:matron         174 s  low   5 %  3 deaths  4 tries
+
+ranger level 18 seed 1: finished after 14.6 min, 11 deaths (3 s to work out)
+  pack:front_desk      23 s  low  83 %
+  pack:next_please     23 s  low  74 %
+  pack:sit_here        26 s  low  10 %
+  pack:or_there        25 s  low  38 %
+  boss:night_sister    47 s  low   5 %
+  pack:folding         41 s  low  37 %
+  boss:litter         140 s  low   0 %  3 deaths  4 tries
+  pack:scrub           42 s  low  25 %
+  boss:surgeon        149 s  low  20 %  4 deaths  5 tries
+  pack:sun_walk        30 s  low  41 %
+  pack:sun_porter      37 s  low  62 %
+  pack:tea_break       28 s  low  55 %
+  pack:office_door     34 s  low  20 %
+  boss:matron         227 s  low   9 %  4 deaths  5 tries
+
+ranger level 18 seed 2: finished after 17.9 min, 17 deaths (4 s to work out)
+  pack:front_desk      18 s  low  85 %
+  pack:next_please     22 s  low  33 %
+  pack:sit_here        31 s  low  25 %
+  pack:or_there        29 s  low  32 %
+  boss:night_sister   125 s  low  28 %  1 deaths  2 tries
+  pack:folding         37 s  low  57 %
+  boss:litter          58 s  low  24 %
+  pack:scrub           49 s  low   0 %  2 deaths  3 tries
+  boss:surgeon        189 s  low  23 %  7 deaths  8 tries
+  pack:sun_walk        30 s  low  37 %
+  pack:sun_porter      40 s  low  19 %
+  pack:tea_break       39 s  low   7 %
+  pack:office_door     43 s  low   7 %
+  boss:matron         364 s  low  19 %  7 deaths  8 tries
+
+ranger level 18 seed 3: finished after 11.3 min, 8 deaths (2 s to work out)
+  pack:front_desk      17 s  low  42 %
+  pack:next_please     33 s  low   5 %  1 deaths  2 tries
+  pack:sit_here        30 s  low  43 %
+  pack:or_there        27 s  low  42 %
+  boss:night_sister    83 s  low   3 %  1 deaths  2 tries
+  pack:folding         37 s  low  41 %
+  boss:litter          99 s  low   1 %  3 deaths  4 tries
+  pack:scrub           37 s  low  29 %
+  boss:surgeon         69 s  low  37 %  1 deaths  2 tries
+  pack:sun_walk        30 s  low   0 %
+  pack:sun_porter      45 s  low   0 %
+  pack:tea_break       48 s  low  15 %  1 deaths  2 tries
+  pack:office_door     39 s  low  15 %
+  boss:matron          86 s  low   0 %  1 deaths  2 tries

@@ -9,6 +9,7 @@ export const ROUTES: Readonly<Record<DungeonId, readonly string[]>> = {
     'pack:rim_east', 'pack:rim_south', '?pack:choir_guard', 'pack:aisle_west', 'pack:aisle_east', 'boss:precentor', 'use:great_bar',
     'pack:ossuary_1', 'pack:ossuary_2', 'pack:wheel_guard', 'use:wheel_crypt', 'pack:rest_walk', 'pack:rest_west', 'pack:rest_guard', 'use:wheel_bell', 'boss:abbot',
   ],
+  silkfall: ['pack:front_desk', 'pack:next_please', 'pack:sit_here', 'pack:or_there', 'boss:night_sister', 'pack:folding', 'boss:litter', 'pack:scrub', 'boss:surgeon', 'pack:sun_walk', 'pack:sun_porter', '?boss:long_patient', 'pack:tea_break', 'pack:office_door', 'boss:matron'],
   sunken_mill: [
     'pack:tally_door', 'pack:tally_desks', 'boss:weigher', 'pack:store_carry', 'pack:store_rope', 'pack:store_bins', 'boss:hoistman', 'pack:bolters', 'pack:dresser', 'boss:old_grist',
     'pack:walk_steps', 'pack:walk_end', '?boss:wheelbound', '?use:wheel_sluice', 'pack:race_walk', 'pack:race_bend', 'pack:stone_guard', 'boss:miller',
@@ -19,5 +20,6 @@ export const ROUTES: Readonly<Record<DungeonId, readonly string[]>> = {
 export const BEFORE: Readonly<Record<DungeonId, Readonly<Record<string, string>>>> = {
   stormglass_light: { little_nan: 'nan_stair', long_wednesday: 'wednesday_way', gale_cut: 'bottle_way', hollis: 'lamp_stair', rowan_night: 'gallery_stair' },
   drowned_abbey: { gudgeon: 'parlour', scrivener: 'day_stair', precentor: 'crossing', cellarer: 'cellar_stair', abbot: 'tombs' },
+  silkfall: { night_sister: 'ward_way', litter: 'loft_stair', surgeon: 'theatre_way', long_patient: 'bay_way', matron: 'office_way' },
   sunken_mill: { weigher: 'loft_way', hoistman: 'shaft_way', old_grist: 'meal_way', wheelbound: 'pit_way', miller: 'eye' },
 };

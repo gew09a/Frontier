@@ -14,6 +14,7 @@ import { REALM_GOOD_ICONS } from './realmGoods.ts';
 import { emblemOfBody, REALM_EMBLEMS } from './realmFoes.ts';
 import { artOfGood, signOfShop } from '../logic/goodArt.ts';
 import { MILL_AURAS_ICONS, MILL_EMBLEMS } from './sunken_mill.ts';
+import { SILK_AURAS_ICONS, SILK_EMBLEMS } from './silkfall.ts';
 import { GALE_AURAS_ICONS, GALE_EMBLEMS } from './stormglass_light.ts';
 import { SIEGE_ICONS } from './siege.ts';
 import { TALENT_ICONS, TREE_CRESTS } from './talents.ts';
@@ -29,7 +30,7 @@ import { WAR_ICONS } from './war.ts';
 export type IconFamily = 'ab' | 'au' | 'cl' | 'en' | 'it' | 'gl' | 'sl' | 'nd' | 'mk' | /** Goods. */ 'gd' | /** Coins. */ 'cn' | /** Services and trades. */ 'sv' | /** Areas of Briarvale. */ 'ar' | /** Talents, and the crests of their trees. */ 'tl' | 'cr' | /** Finds, by how they behave. */ 'fd';
 
 const FAMILIES: Readonly<Record<IconFamily, Readonly<Record<string, string>>>> = {
-  ab: ABILITY_ICONS, au: { ...AURA_ICONS, ...VALE_AURAS, ...ABBEY_AURAS_ICONS, ...MILL_AURAS_ICONS, ...GALE_AURAS_ICONS }, cl: CLASS_EMBLEMS, en: { ...ENEMY_EMBLEMS, ...VALE_EMBLEMS, ...ABBEY_EMBLEMS, ...MILL_EMBLEMS, ...GALE_EMBLEMS, ...REALM_EMBLEMS, unknown: UNKNOWN_EMBLEM }, it: ITEM_ICONS, gl: GLYPHS, sl: SLOT_HINTS, nd: NODE_ICONS, mk: { ...MARK_ICONS, ...SIEGE_ICONS, ...WAR_ICONS },
+  ab: ABILITY_ICONS, au: { ...AURA_ICONS, ...VALE_AURAS, ...ABBEY_AURAS_ICONS, ...MILL_AURAS_ICONS, ...GALE_AURAS_ICONS, ...SILK_AURAS_ICONS }, cl: CLASS_EMBLEMS, en: { ...ENEMY_EMBLEMS, ...VALE_EMBLEMS, ...ABBEY_EMBLEMS, ...MILL_EMBLEMS, ...GALE_EMBLEMS, ...SILK_EMBLEMS, ...REALM_EMBLEMS, unknown: UNKNOWN_EMBLEM }, it: ITEM_ICONS, gl: GLYPHS, sl: SLOT_HINTS, nd: NODE_ICONS, mk: { ...MARK_ICONS, ...SIEGE_ICONS, ...WAR_ICONS },
   gd: { ...GOOD_ICONS, ...REALM_GOOD_ICONS, ...MATERIAL_ICONS }, cn: COIN_ICONS, sv: SERVICE_ICONS, ar: AREA_ICONS, tl: TALENT_ICONS, cr: TREE_CRESTS, fd: FIND_ICONS,
 };
 const FALLBACK = ground('#5b4f66', '#7a6c88', '#3a3044');

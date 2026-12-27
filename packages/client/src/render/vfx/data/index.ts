@@ -5,6 +5,7 @@ import { ABBEY_FX } from './abbey.ts';
 import { ENEMY_FX } from './enemy.ts';
 import { HOST_FX } from './host.ts';
 import { MILL_FX } from './sunken_mill.ts';
+import { SILK_FX } from './silkfall.ts';
 import { GALE_FX } from './stormglass_light.ts';
 import { PLAYER_FX } from './player.ts';
 import { landOf, REALM_FX } from './realm.ts';
@@ -46,7 +47,7 @@ const cache = new Map<string, AbilityFx | undefined>();
 export function fxFor(abil: string): AbilityFx | undefined {
   if (cache.has(abil)) return cache.get(abil);
   const def = ABILITIES[abil] ?? ENEMY_ABILITIES[abil];
-  let fx = PLAYER_FX[abil] ?? WARRIOR_FX[abil] ?? MAGE_FX[abil] ?? RANGER_FX[abil] ?? ENEMY_FX[abil] ?? VALE_FX[abil] ?? ABBEY_FX[abil] ?? MILL_FX[abil] ?? GALE_FX[abil] ?? HOST_FX[abil];
+  let fx = PLAYER_FX[abil] ?? WARRIOR_FX[abil] ?? MAGE_FX[abil] ?? RANGER_FX[abil] ?? ENEMY_FX[abil] ?? VALE_FX[abil] ?? ABBEY_FX[abil] ?? MILL_FX[abil] ?? GALE_FX[abil] ?? SILK_FX[abil] ?? HOST_FX[abil];
   if (!fx && def) {
     // An author may give one of the shared abilities another name and other numbers: it is told by what it is built from.
     const of = (def as { like?: string }).like ?? abil, land = landOf(def as Parameters<typeof landOf>[0]);

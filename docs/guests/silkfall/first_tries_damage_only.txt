@@ -1,0 +1,10 @@
+boss:litter       rrrmm P fell  93% of 60 won in 89 s | e_unwind 52, e_loose_thread 20, e_silk_tuck 12, auto 10, h_spool 7
+boss:litter       wrr   P fell  63% of 60 won in 59 s | e_unwind 46, e_loose_thread 27, e_silk_tuck 10, auto 10, h_spool 8
+boss:long_patient rrrmm P fell  85% of 60 won in 80 s | e_turn_over 57, e_loose_end 23, auto 11, e_silk_swaddle 9
+boss:long_patient wrr   P fell  50% of 60 won in 57 s | e_turn_over 59, e_loose_end 25, auto 9, e_silk_swaddle 7
+boss:matron       rrrmm P fell  75% of 60 won in 72 s | e_fresh_linen 28, h_scrub_water 22, e_firm_hand 18, e_triage 16, auto 8, e_silk_tuck 6
+boss:matron       wrr   P fell  83% of 60 won in 69 s | e_fresh_linen 33, e_triage 22, e_firm_hand 16, h_scrub_water 14, auto 7, e_silk_tuck 7
+boss:night_sister rrrmm P fell  43% of 60 won in 49 s | h_bed_check 30, e_cold_flannel 27, e_eight_eyes 19, e_hush_now 11, auto 7, e_silk_swaddle 5
+boss:night_sister wrr   P fell  53% of 60 won in 60 s | h_bed_check 29, e_cold_flannel 25, e_eight_eyes 18, e_hush_now 17, e_silk_swaddle 6, auto 6
+boss:surgeon      rrrmm P fell  72% of 60 won in 60 s | e_two_inches 38, e_both_blades 28, h_scrub_water 16, e_first_incision 6, auto 5, e_silk_hem 5
+boss:surgeon      wrr   P fell  77% of 60 won in 56 s | e_two_inches 37, e_both_blades 30, h_scrub_water 14, auto 7, e_first_incision 6, e_silk_tuck 3

@@ -1,0 +1,8 @@
+
+ordinary, level 18
+            warrior               mage                  ranger                three                 five                  
+night_sister45% 40s low 26%       45% 48s low 20%       75% 38s low 23%       15% 84s low 7%        40% 93s low 6%        
+litter      60% 42s low 32%       40% 43s low 22%       20% 40s low 71%       20% 103s low 12%      15% 99s low 8%        
+surgeon     40% 40s low 36%       50% 39s low 32%       45% 37s low 25%       25% 94s low 11%       35% 96s low 4%        
+long_patient60% 49s low 49%       25% 52s low 40%       60% 62s low 36%       30% 112s low 13%      15% 129s low 3%       
+matron      50% 42s low 29%       35% 47s low 17%       35% 44s low 20%       30% 101s low 10%      0% 0s low 0%          
