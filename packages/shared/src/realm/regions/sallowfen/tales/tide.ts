@@ -20,7 +20,7 @@ export const TIDE: Readonly<Record<string, TaleDraft>> = {
     goals: [find('page_1', 'The first page'), find('page_2', 'The page with the piano'), find('shrine_1', 'Word left with Our Lady'), find('page_8', 'The last page')], pay: { gear: ['wrists', 'neck', 'offhand'] },
   },
   letters_only: {
-    level: 17, name: 'The Fortieth', giver: 'matthias', after: ['bottles'], weight: 1.4,
+    level: 17, name: 'The Fortieth', giver: 'matthias', after: ['bottles', 'nineteenth'], weight: 1.4,
     text: 'I\'m told that there is a post! A man with a punt, out to the east. Would you see that he takes the fortieth letter?\n\nAnd do look in on the great bones on the way.',
     calls: 'I told my brother they\'re like a chapel! I should like to know if that was a lie!',
     wait: 'It isn\'t sealed. It says that the weather is as before.',

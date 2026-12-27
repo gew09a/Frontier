@@ -53,7 +53,7 @@ export const MUD: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('slub', 5, 'Right boots', 'give', 0.6)], pay: { gear: ['offhand', 'feet'] },
   },
   bottles: {
-    level: 17, name: 'My Dear Brother', giver: 'matthias', after: ['tobias'],
+    level: 17, name: 'My Dear Brother', giver: 'matthias', after: ['relief'],
     text: 'My brother went over the sea, and I write to him every evening, and throw it in.\n\nI\'ve never liked to look behind the rocks, along the beach. Perhaps you\'d read me eight numbers?',
     calls: 'In the corner, with a small drawing of the weather!',
     wait: 'The number is in the corner, with a small drawing of the weather.',
@@ -61,7 +61,7 @@ export const MUD: Readonly<Record<string, TaleDraft>> = {
     goals: [use('bottle', 8, 'Numbers read', 'the_bar')], pay: { gear: ['back', 'hands'] },
   },
   from_the_wall: {
-    level: 17, name: 'The Lean', giver: 'matthias', after: ['bottles'],
+    level: 17, name: 'The Lean', giver: 'matthias', after: ['bottles', 'nineteenth'],
     text: 'Everything here leans toward the sea, and nothing ever gets there.\n\nWould you put your hand in, down at the Bar, and tell me which way it is going? And then look south, from the last of the sand.',
     calls: 'I\'ve never dared! I was a clerk! We have a horror of finding the mistake!',
     wait: 'South along the shore, as far as the water that isn\'t the sea. Take your time over it. I shan\'t.',
@@ -69,7 +69,7 @@ export const MUD: Readonly<Record<string, TaleDraft>> = {
     goals: [[explore('the_bar', 'Where the river ends', { at: by('the_bar', { want: ['shore', 'low'], within: 170 }), r: 34 })], [explore('the_bar', 'The last of the sand', { at: by('sallowfen_landmark_1'), r: 34 })]], pay: { gear: ['wrists', 'waist'] },
   },
   old_book: {
-    level: 17, name: 'As Far as the Fourth Stair', giver: 'matthias', ender: 'harriet', after: ['bottles'],
+    level: 17, name: 'As Far as the Fourth Stair', giver: 'matthias', ender: 'harriet', after: ['bottles', 'nineteenth'],
     text: 'There\'s a voice over the water. "Item, the stairs, as far as the fourth." I think the old Reeve made the list while it happened.\n\nHis book will be under Old Reedwick, on a shelf. Take it to Harriet, please.',
     calls: 'The upper shelves! The dead there will want to know if you have a ticket!',
     wait: 'The upper shelves. The dead there are very orderly. They\'ll want to know if you have a ticket.',
