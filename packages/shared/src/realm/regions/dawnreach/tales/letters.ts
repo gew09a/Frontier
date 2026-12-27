@@ -65,6 +65,6 @@ export const LETTERS: Readonly<Record<string, TaleDraft>> = {
     calls: 'He needn\'t put in commas! Not for this one!',
     wait: 'He needn\'t put in commas. Not for this one.',
     done: 'They all did, didn\'t they? They\'ve been queuing since morning, all down the steps, and nobody\'s shouted. A man brought me a pear.\n\nI\'ve done Mrs. Pole\'s. I spelled it the way he would have. I think I\'ll just write till I\'m done.',
-    goals: [see('Ask Aubrey Thrip')], pay: { gear: ['neck', 'trinket'] }, weight: 0.8,
+    goals: [see('Ask Aubrey Thrip')], pay: { gear: ['neck', 'trinket'] },
   },
 };
