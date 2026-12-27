@@ -1,19 +1,68 @@
-# The first hour in the Elderwood
+# The Elderwood, 14 to 20
 
-What somebody meets who comes up from Hollowdown: levels 14 to 16, and further down the hour after that, 17 to 19. The same measure as docs/vale-hour.md and docs/down-hour.md, and the same player.
+@@OWNER@@
 
-**How it is measured.** The scripted player plays 75 minutes of Hollowdown and is written down as he is then: level 14, his things, his lessons, and eight or nine quests still in his log (`npx tsx tests/bots/valeHour.ts warrior 75 --land=hollowdown --as=vale.json --save=me.json`). With that he starts at the third milestone, 840 metres south of Thornglade, and plays 75 minutes of the Elderwood (`--land=elderwood --as=me.json`). He stays in this country, and where nothing is in his log and no mark is in sight he goes where the arrow of the game would send him (`nextOffer`). Three classes, three seeds each.
+## The way: did anybody ask?
 
-He uses his interrupt since 25 December (Hush, Rattling Shot), so he is a little better than the one of the other two documents.
+The landlords, who are knee high and made of twigs, have hung a birch twig on every door, bent double. It is notice: out by first frost. Whoever knocks at his first tree has one in his hood as well, and did not know that they did strangers.
 
-## Where we want to be
+A notice can be answered. One carries the twig from door to door, and whoever has had nothing from the wood without asking ties a knot in it, with what he has in his hands all day: linen, sooty string, bark, the stalk of a leaf, wool, a root, an apron string, calfskin, a bandage, red tape, silk. Everybody is quite sure that it was the next one along. Thirteen people live off this wood, and one of them can't tie hers.
 
-- At most one death in twelve minutes, for every class: six in this hour.
-- Nobody is offered anything two levels below him, and hardly anything two above.
-- Something happens that nobody ordered at least every ten minutes.
-- There is always somebody who has something for him, and he can take it on.
+Over each of these quests stands "Did anybody ask? Door 3 of 11" (`regions/elderwood/tales/twig.ts`). They go round in three loops, and home to Rootholm after each.
 
-## The three worst things, measured on 25 December
+| door | from, to | level | what there is to do on the way | who lives there |
+|---|---|---|---|---|
+| 1 | **Bettany** at the hedge, and back | 14 | knock at a tree; The One With the Nail In, It Has Fooled Two Magistrates, Like a Man Going to Bed (Old Stagger) | wolves, boars, windfalls 14; Old Stagger 15 |
+| 2 | Agnes to **Nolly**, Five Nights | 14 | The Stool With One Leg, With a Hat Glued On, The Dresser of Stumps (Tobit Crane) | beetles 14, Tobit 16 |
+| 3 | Nolly back to **Iven**, Thornglade | 15 | One Hand Wide, in the Ringed Acre | strippers and ringers 15 |
+| 4 | Iven, by **Ines** in the Leaffall, to **Oda**, Rootholm | 16 | Somebody Drinks the Lamps | moths 16 |
+| 5 | Oda, to **Linnet** and **Yarrow**, and back | 16 | One of Everything (the Rent Table), Within Talking Distance and Eye Level (the Named Wood), what one's trainer wants | landlords 16, tappers 16 |
+| 6 | Mab to **Petra**, Mossmouth | 17 | Oil From No Fish, Somebody Said Yes (the Spill) | tappers, marksmen, coopers 16 and 17 |
+| 7 | Petra, by **Wenna** and the Weeping Rows, to **Oda** | 18 | A Minute and a Bit of Clay | the Company 17 and 18 |
+| 8 | Oda to **Serle**, Ivy Court | 18 | The Respondent Grew Over It | landlords, distrainers 17 |
+| 9 | Serle to **Cade**, the Silk Water | 18 | Nobody Signs Them Out, Lift a Corner, Three Scars (Sister Bodkin); **the door of Silkfall** | spiders 17, Sister Bodkin 18 |
+| 10 | Cade to **Hild**, the Last Sill | 19 | Up Late for the Fireworks | thin shades 19 |
+| 11 | Hild to **Oda**, and to somebody with one glove | 20 | the last knot; **the Hollow Heart** is an hour's work from here | |
+
+Oda's last words name both countries that come next, and why: some of the light went by sea, and that ship is late in Skerrow; the rest burns at a gate in Dawnreach. Idony (Dawnreach), Jorun and Sculley (Skerrow) have the errands that lead there.
+
+**Whoever comes later** begins at the door for his level: with 16 at the fourth, with 18 at the sixth. The first is for everybody, and costs nobody a blow.
+
+**What lies beside the way** is told by the same people once one has passed: the south after door 4 (the beetles, the hare, Rafe Coyle, Moss Gate, the boards of Thornglade and Five Nights), round the river after door 7 (the clerk who wants to be stolen, Factor Prewett, the tide board), everything else after door 11 (the Stumps, the Swallowed Tower, both kinds of stones, the north, the rest of Serle's case). It was all offered on the way at first, and the scripted player stood at door 7 of 12 when he was twenty.
+
+**Rules for whoever changes something here**
+- What is new on the way takes the place of something. The way has room for about twenty pieces of work at 12 in 100 of a level each (docs/LEVELS.md).
+- A loop goes on: the next piece of work lies further along and not back where one has been.
+- `after` of a side quest names the door behind which it lies, and not only what it follows from.
+
+## What happens by itself
+
+| `/event` | where | what one does |
+|---|---|---|
+| `gerald`: Back by Supper | the road south of Thornglade, after The One With the Nail In | five boughs creep back to lie in the road, and a man with a cartload of cheese wants to get through: stand where one is going, and it thinks better of it |
+| `downhill`: Downhill All the Way | below the Weeping Rows | the Company rolls its barrels down to the river, ten of them: stand in front of one, and what was in it goes up between the trees |
+| `rounds`: Evening Rounds | the Silk Water | six orderlies, a Sister, and somebody tucked in: when they stop, stand still |
+| `window`: As Far as the Light | before the Last Sill | seven come out of the dusk to look at the lamp: go to one and stand before it till it has seen enough |
+
+Nobody is struck in any of them. Each comes again after thirteen minutes for whoever is there.
+
+**Eighteen who come up and speak,** half a minute each, nothing to click, and one can walk on (server world/realm/pieces/woodside.ts and deepwood.ts). They stand where the scripted player really passed.
+
+| | |
+|---|---|
+| in the south | `tick` a gentleman from the Company with two answers to choose from · `arrears` something with a light in it, which counts one's buttons · `letter` the postman without his cart · `linen` a man the spiders have let go · `door` a woman who has only the door left |
+| round Rootholm and the river | `beech` a man who can tell what tree one will be · `blink` a levyman who may not blink · `spoon` a woman who wants her spoon back · `hammer` a girl who knocks in the names of the dead · `barrel` a man who is paid for rolling an empty barrel · `cough` a man who is paid to cough while they saw |
+| east and north | `jar` a boy with a Tuesday in a jar · `echo` a woman whom a stone has answered · `jury` the twelfth juror · `dull` a man with his lamp out · `beetroot` a man with a red bandage · `rope` a man on a rope · `sorry` a man who used to saw, at the Stumps |
+
+## Measured
+
+@@MEASURED@@
+
+## Until 26 December: how it stopped being the deadliest wood
+
+The same player, beginning at the third milestone with what he had after 75 minutes of Hollowdown.
+
+### The three worst things, measured on 25 December
 
 1. **He died.** 16 to 24 times in 75 minutes, every class, every seed; once in three to five minutes. In 124 of 178 deaths there were two on him: two of one's own level are more than most can do, and nearly everything here stood in pairs, in the open and in the camps. Old Stagger alone, with the one he calls up, had 57 of them, the night on the stool 44.
 2. **His log was full.** It held twelve quests, and seven to nine of Hollowdown were in it when he came. It was full six minutes after he had set out, in every one of the nine runs. From then on he could only take on something new when he had finished something, and 8 to 31 times in the hour he went to somebody who had work for him and was told that he already carried twelve.
@@ -21,7 +70,7 @@ He uses his interrupt since 25 December (Hush, Rattling Shot), so he is a little
 
 And one thing that the measure does not show: **nobody in Hollowdown ever said that there is an Elderwood.** No quest led there.
 
-## Before and now
+### Before and now
 
 Three runs for each class before, six now, one after the other where they differ.
 
@@ -44,7 +93,7 @@ Three runs for each class before, six now, one after the other where they differ
 
 "Before" is 39ee199b. "Now" is six seeds, because one says little about deaths: in between the mage had 6, 3, 7, then 14, 5, 7, then 10, 9, 4 with small differences in the wood. Seeds 4 to 6 begin with the same three characters as 1 to 3.
 
-## Who stands where, and what comes when
+### Who stands where, and what comes when
 
 No fight number was touched, and no place and no track.
 
@@ -57,7 +106,7 @@ No fight number was touched, and no place and no track.
 - **The log holds twenty.** While it is full the arrow sends nobody to people who have something new.
 - Four quests that were offered two or three levels too early wait for a level or two (Which Side Is In, We Have Kept Your Tree, You've Missed One, Eleven Stools). "It Screams" is a camp of the Host and says so: better with a friend.
 
-## The second hour, 17 to 19
+### The second hour, 17 to 19
 
 The same player goes on with what he has after these 75 minutes, beginning at the gate of Rootholm (`--from=elderwood:mab`), 75 minutes more. "Before" is 2be388cb.
 
@@ -80,7 +129,7 @@ In 146 of the 175 deaths before there had been two or three on him. Two of one's
 
 **Still open:** the mage falls eleven times in one hour of three, six of these in camps of the Host, where the player goes in alone, twice, whatever they say. A level takes 31 to 43 minutes at 18, longer than at 16.
 
-## From 18 to 20
+### From 18 to 20
 
 The same player at 17, after his first hour in the wood, 150 minutes more. Three classes, three seeds each. "Before" is 0bfb95f72, the evening of 25 December.
 
@@ -110,31 +159,11 @@ The same player at 17, after his first hour in the wood, 150 minutes more. Three
 
 The scripted player had a fault that made these levels look longer than they are, and it is in none of these numbers any more: sent to look at a place and to kill something there, he went to the edge of the wood and turned round. Four quests were never finished.
 
-## The way in
+### The way in
 
 Ned Ostler at the stables in Wethercross, from level 13: **The Horse Came Back.** The post for the Elderwood went up on Thursday, and on Friday the horse came home by himself. It leads to Bettany at the gate of Thornglade, and she has the first work.
 
-## Who comes up on the way
-
-Eleven short meetings (server world/realm/pieces/woodside.ts), the last four from 16 on, told like those of Hollowdown: half a minute, nothing to click, and one can walk on.
-
-| `/event` | where | who |
-|---|---|---|
-| `tick` | between Thornglade and the Windfalls | a gentleman from the Company, with two answers to choose from |
-| `linen` | between Thornglade and the Ringed Acre | a man the spiders have let go, who feels much better |
-| `arrears` | between Thornglade and Five Nights | something with a light in it, which counts one's buttons |
-| `letter` | between Five Nights and the Burning Ground | the postman, without his cart |
-| `door` | between Five Nights and Rootholm | a woman who has only the door left |
-| `beech` | between Rootholm and the Leaffall | a man who can tell what tree one will be |
-| `blink` | in the Leaffall | a levyman who may not blink |
-| `spoon` | beside the Rent Table | a woman who wants her spoon back |
-| `hammer` | between the Rent Table and Moss Gate | a girl who knocks in the names of the dead, and cannot read them |
-| `barrel` | between Mossmouth and the Spill | a man who is paid for rolling an empty barrel |
-| `dull` | between the Leaffall and the Listening Stones | a man with his lamp out, by daylight |
-
-They stand where the scripted player really passed. The postman stood at the milestone first and the levyman in the Deep Fern, and in nine runs neither met anybody.
-
-## Still open
+### Still open
 
 - **The camps of the Host.** Of the 38 deaths of these eighteen runs 19 happened on the way to Stump Camp or in it. It is a place for two or three, and says so.
 - **It goes fast:** a level takes 20 to 28 minutes. That is meant to stay.
