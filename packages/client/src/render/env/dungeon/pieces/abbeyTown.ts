@@ -1,0 +1,55 @@
+import { groundOf } from '@frontier/shared';
+import { block, cloth, join, loft, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
+import { skin, type Detail } from '../../kit/carpentry.ts';
+import { part, type Prop } from '../../kit/prop.ts';
+import { dice, type Piece } from './common.ts';
+
+/** What people go on doing in the town and on the terraces: a market where nothing is sold, washing that never dries, and what runs out of the Press. */
+const oak: Paint = { c: (f) => (f.g % 4 === 0 ? '#5a4a38' : '#46392c'), v: 0.09, top: 0.18, surf: 'timber' }, tin: Paint = { c: (f) => (f.g % 3 ? '#77706a' : '#5f5a55'), v: 0.06, top: 0.25, surf: 'metal' }, copper: Paint = { c: (f) => (f.g % 3 ? '#a8713c' : '#7f5630'), v: 0.12, top: 0.3, surf: 'metal' };
+const lamp: Paint = { c: '#ffbb62', glow: 0.95, v: 0.03, top: 0, surf: 'none' }, ware: Paint = { c: (f) => ['#6a6355', '#77705f', '#4f5a58', '#80735a'][f.g % 4]!, v: 0.1, top: 0.2, surf: 'cloth' };
+const SAIL = [['#8a5a3c', '#6d4a35'], ['#7f8268', '#676b57'], ['#8d8064', '#716750'], ['#5d6a70', '#4b575e']] as const;
+
+/** A booth: four posts, a sheet that has held rain for a very long time, empty trays, a lamp. */
+function booth(v: number, d: Detail): Prop {
+  const q = dice(v * 17 + 3), w = 3, dp = 1.8, col = SAIL[v % 4]!, wood: Poly[] = [], n = d ? 2 : 7;
+  for (const x of [-1, 1]) for (const z of [-1, 1]) wood.push(xf(block(0.11, z > 0 ? 2.35 : 2.75, 0.11, { y0: -0.2, bev: 0 }), { p: [(x * w) / 2, 0, (z * dp) / 2], r: [0, 0, (q() - 0.5) * 0.05] }));
+  wood.push(xf(block(w - 0.1, 0.07, 0.95, { bev: 0 }), { p: [0, 0.92, 0.36] }), xf(block(w - 0.2, 0.6, 0.05, { bev: 0 }), { p: [0, 0.55, 0.8] })); for (const z of [-1, 1]) wood.push(tube([[-w / 2 - 0.1, z > 0 ? 2.2 : 2.58, (z * dp) / 2], [w / 2 + 0.1, z > 0 ? 2.2 : 2.58, (z * dp) / 2]], [0.05], 4));
+  // It hangs through between the poles, and over the front a flap in points.
+  const sag = (i: number, j: number, up: number): V3 => { const u = i / n, t = j / n; return [(u - 0.5) * (w + 0.35), 2.66 - 0.4 * t - 0.3 * Math.sin(u * Math.PI) * Math.sin(t * Math.PI) * (1 + 0.4 * Math.sin(v * 3 + u * 6)) + up, -dp / 2 - 0.12 + t * (dp + 0.3)]; }, flap = (i: number, j: number): V3 => { const u = i / (n * 2), e = sag(u * n, n, 0); return [e[0], e[1] - j * (0.2 + (i % 2 ? 0.16 : 0)), e[2] + 0.02 * j]; };
+  const out: Prop = [part(join(...wood), oak), part(join(skin(n, n, (i, j) => sag(i, j, 0.015), 50, true), skin(n, n, (i, j) => sag(i, j, -0.015), 50), skin(n * 2, 1, flap, 30), skin(n * 2, 1, flap, 30, true)), { c: (f) => col[Math.floor(f.x * 1.6 + 9) % 2]!, v: 0.08, top: 0.12, surf: 'cloth' })];
+  out.push(part(xf(block(0.2, 0.3, 0.2, { bev: 0 }), { p: [0.9, 1.92, 0.55] }), lamp)); if (d) return out;
+  out.push(part(join(...Array.from({ length: 4 }, (_, i) => xf(block(0.52, 0.08, 0.62, { bev: 0.01 }), { p: [-1.05 + i * 0.68, 1, 0.38], r: [0.12, (q() - 0.5) * 0.2, 0] }))), ware), part(join(tube([[0.9, 2.3, 0.55], [0.9, 2.08, 0.55]], [0.012], 3), ...[-1, 1].map((e) => xf(block(0.03, 0.34, 0.03, { bev: 0 }), { p: [0.9 + e * 0.11, 1.92, 0.66] })), xf(block(0.28, 0.05, 0.28, { bev: 0 }), { p: [0.9, 2.09, 0.55] })), tin));
+  out.push(...bowl(v, d, [-0.2 + q() * 0.4, 0.96, 0.62])); return out;
+}
+/** Two pennies in a bowl beside a door. The dead bring what they are asked for. */
+function bowl(v: number, _d: Detail, p: V3 = [0, 0, 0]): Prop {
+  const q = dice(v + 61);
+  return [part(xf(loft([{ y: 0, r: 0.08 }, { y: 0.03, r: 0.1 }, { y: 0.1, r: 0.17 }, { y: 0.1, r: 0.145 }, { y: 0.05, r: 0.09 }], { n: 9 }), { p }), { c: '#8d8778', v: 0.05, top: 0.1, surf: 'plaster' }), part(join(...[0, 1].map(() => xf(loft([{ y: 0, r: 0.035 }, { y: 0.012, r: 0.035 }], { n: 7 }), { p: [p[0] + (q() - 0.5) * 0.12, p[1] + 0.07 + q() * 0.02, p[2] + (q() - 0.5) * 0.12], r: [0.2, 0, 0.25] }))), copper)];
+}
+/** Between two attics: a line of shirts, the largest first. They have not dried and nobody takes them in. */
+function washing(_v: number, d: Detail): Prop {
+  const L = 5.6, at = (x: number): number => 0.22 * ((x / (L / 2)) ** 2 - 1), shirts: Poly[] = [], n = 7;
+  for (let i = 0; i < n; i++) { const s = 1 - i * 0.105, x = -L / 2 + 0.5 + i * 0.76; shirts.push(xf(cloth({ w0: 0.33 * s, w1: 0.36 * s, len: 0.95 * s, cols: d ? 1 : 4, rows: d ? 1 : 3, pleat: 0.03 }), { p: [x, at(x), 0], r: [0.05 * Math.sin(i * 2), 0, 0] })); if (!d) for (const e of [-1, 1]) shirts.push(xf(cloth({ w0: 0.1 * s, w1: 0.09 * s, len: 0.62 * s, cols: 2, rows: 2, pleat: 0.02 }), { p: [x + e * 0.36 * s, at(x) - 0.02, 0.01], r: [0, 0, e * 0.32] })); }
+  return [part(tube([[-L / 2, 0, 0], [-1.4, at(-1.4), 0], [0, at(0), 0], [1.4, at(1.4), 0], [L / 2, 0, 0]], [0.02], 3), { c: '#8a7c60', surf: 'cloth' }), part(join(...shirts), { c: (f) => ['#b7b2a0', '#a9a595', '#c1b79e'][f.g % 3]!, v: 0.05, top: 0.1, surf: 'cloth' })];
+}
+
+/** The gutter from the Press: over the wall, along the terrace, over the next, across the yard and down behind the Vine Gate. In the world's metres. */
+const COURSE: readonly (readonly [number, number])[] = [[-44.4, 98.9], [-45, 97.4], [-45.6, 94.8], [-43.4, 91], [-41.8, 87.4], [-41.6, 84.4], [-46, 80.6], [-54, 77], [-62.4, 73], [-63.6, 70.6], [-65, 67.4], [-69.4, 61.6], [-77, 57], [-84.4, 54.6], [-87, 51.8]];
+function gutter(): Prop {
+  const g = groundOf('drowned_abbey').tiers[0]!, pts: { x: number; y: number; z: number; nx: number; nz: number }[] = [], W = 0.42, stones: Poly[] = [], red: Poly[] = [], q = dice(77);
+  for (let i = 0; i + 1 < COURSE.length; i++) { const [ax, az] = COURSE[i]!, [bx, bz] = COURSE[i + 1]!, l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 0.8)); for (let k = 0; k < n; k++) { const t = k / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; pts.push({ x, z, y: g.inside(x, z) ? g.height(x, z) : NaN, nx: -(bz - az) / l, nz: (bx - ax) / l }); } }
+  let last = pts.find((p) => Number.isFinite(p.y))!.y; for (const p of pts) { if (!Number.isFinite(p.y) || p.y > last + 0.4) p.y = last; last = p.y; }
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i]!, b = pts[i + 1]!, drop = a.y - b.y, at = (p: typeof a, s: number, up: number): V3 => [p.x + p.nx * s, p.y + up, p.z + p.nz * s];
+    // Over a wall it goes a step out and then straight down.
+    if (drop > 1.2) { const o: V3 = [b.x + (b.x - a.x) * 0.8, a.y + 0.36, b.z + (b.z - a.z) * 0.8], e = (s: number, y: number, k: number): V3 => [o[0] + a.nx * s + (b.x - a.x) * k, y, o[2] + a.nz * s + (b.z - a.z) * k]; red.push(skin(2, 5, (u, j) => (j === 0 ? at(a, (u - 1) * W * 0.8, 0.36) : e((u - 1) * W * (0.8 + 0.07 * j), a.y + 0.3 - ((a.y + 0.3 - b.y) * (j - 1)) / 4, 0.12 * j)), 60), skin(2, 5, (u, j) => (j === 0 ? at(a, (u - 1) * W * 0.8, 0.34) : e((u - 1) * W * (0.8 + 0.07 * j), a.y + 0.28 - ((a.y + 0.28 - b.y) * (j - 1)) / 4, 0.12 * j - 0.03)), 60, true)); stones.push(xf(block(1.5, 0.2, 1.5, { bev: 0.04 }), { p: [(a.x + o[0]) / 2, a.y + 0.2, (a.z + o[2]) / 2], r: [0, Math.atan2(a.nx, a.nz), 0] })); continue; }
+    red.push(skin(2, 1, (u, j) => at(j ? b : a, (u - 1) * W, 0.1), 60));
+    if (i % 2 === 0) for (const s of [-1, 1]) if (q() > 0.07) stones.push(xf(block(1.5 + q() * 0.12, 0.3, 0.24, { y0: -0.12, bev: 0.03 }), { r: [0, Math.atan2(-(b.z - a.z), b.x - a.x) + (q() - 0.5) * 0.06, -Math.atan2(drop, 0.8) * -1 * 0], p: [(a.x + b.x) / 2 + a.nx * s * (W + 0.12), (a.y + b.y) / 2, (a.z + b.z) / 2 + a.nz * s * (W + 0.12)] }));
+  }
+  return [part(join(...stones), { c: (f) => (f.g % 3 ? '#77715f' : '#8d8672'), v: 0.08, top: 0.16, surf: 'stone' }), part(join(...red), { c: (f) => (f.g % 3 ? '#8d1826' : '#a8232f'), glow: 0.16, v: 0.05, top: 0.1, surf: 'none' })];
+}
+
+export const TOWN_PIECES: Readonly<Record<string, Piece>> = {
+  abbey_booth: { variants: 4, build: (v) => booth(v, 0), plain: (v) => booth(v, 1), bake: true, lod: 40, hide: 260 }, abbey_bowl: { variants: 3, build: (v) => bowl(v, 0), hide: 24 },
+  abbey_washing: { build: (v) => washing(v, 0), plain: (v) => washing(v, 1), bake: true, lod: 40, hide: 200 }, abbey_redline: { build: gutter, bake: true, hide: 500 },
+};

@@ -20,7 +20,7 @@ export const PACKS: readonly PackDef[] = [
   pack('press_gang', 'vines', 11, -30.2, 99.6, W, 'b n n b n3 c5', { linked: ['carters'] }), pack('carters', 'vines', 10, -22.6, 103.6, W, 'b n n b3'), pack('fallen_wall', 'vines', 10, -96, 89.6, E, 'l l l l3 b5'), pack('pruners', 'vines', 10, 2, 90, W, 'b n n b3 n5'), pack('sitters', 'vines', 11, -66, 84.6, S, 'n n b b3', { as: ROW }),
   pack('toll', 'vine_gate', 11, -74, 55, N, 'c b n b3 b5'),
   // ── The town ──
-  pack('queue', 'town', 11, -52, 40.6, S, 'n n n b n3 b5', { as: QUEUE }), pack('lamp', 'town', 11, -30.6, 41.6, E, 'b c n b3 n5', { linked: ['cross'] }), pack('stall_dry', 'market', 11, -17, 31.6, S, 'c n n b3 c5'), pack('cross', 'market', 11, -8, 40, S, 'b n b n b3 c5', { linked: ['stall_dry', 'stall_scales'] }), pack('stall_scales', 'market', 11, 1.6, 31, W, 'c b n n3 b5'),
+  pack('queue', 'town', 11, -52, 40.6, S, 'n n n b n3 b5', { as: QUEUE }), pack('lamp', 'town', 11, -30.6, 41.6, E, 'b c n b3 n5', { linked: ['cross'] }), pack('stall_dry', 'market', 11, -16.4, 34.2, S, 'c n n b3 c5'), pack('cross', 'market', 11, -8, 40, S, 'b n b n b3 c5', { linked: ['stall_dry', 'stall_scales'] }), pack('stall_scales', 'market', 11, 1.6, 31, W, 'c b n n3 b5'),
   pack('wade_west', 'low_street', 11, -36, 19.6, E, 'l l l l5'), pack('wade_east', 'low_street', 11, 5, 14.4, E, 'l l l l3 l5'), pack('knockers', 'town', 11, -53, 57.8, E, 'b c n b3 n5', { path: [[-53, 57.8], [-43, 62], [-30, 58.4], [-15, 62]] }), pack('chandler', 'town', 11, 25, 60.2, W, 'v c b n3 v5'),
   pack('harbour_watch', 'town', 11, 34.4, 36.6, W, 'b c b b3 c5'), pack('crane_gang', 'low_street', 11, 33.8, 6.4, E, 'b b n n b3 b5'),
   // ── Over the mere ──
@@ -31,10 +31,10 @@ export const PACKS: readonly PackDef[] = [
   pack('at_the_door', 'forecourt', 12, -58, -90, E, 'b c n t t3 b5'), pack('stair_walkers', 'day_stair', 12, -90, -70.6, W, 's s v s3', { path: [[-90, -70.6], [-100.6, -73.2], [-106, -81]] }), pack('hangers_west', 'library', 12, -101, -95, E, 's v s s3 v5'), pack('hangers_east', 'library', 12, -82.6, -94, W, 's s v s3 c5'),
   // ── The church ──
   pack('watchers', 'gallery', 12, -20, -70.9, W, 'v c v v3', { as: QUEUE, tier: 'high' }), pack('rim_east', 'crossing', 12, 40, -88, W, 't t c t3 c5', { as: ROW }), pack('rim_north', 'crossing', 12, 18, -107.4, S, 't n n t3 c5', { as: ROW }), pack('choir_guard', 'choir', 12, 56, -94.6, W, 'w v v c4 b3'),
-  pack('aisle_south', 'nave', 12, -39, -80.4, E, 't c t n2 t5 b3'), pack('aisle_north', 'nave', 12, -8, -97.4, W, 'b n n b t3 c5'),
+  pack('aisle_south', 'nave', 12, -30, -78.5, E, 't c t n2 t5 b3', { as: QUEUE }), pack('aisle_north', 'nave', 12, -12, -96.6, W, 'b n n b t3 c5', { as: QUEUE }),
   // ── The Quiet Rows ──
   pack('lamplighters', 'rows', 12, -40, -146, N, 'w n n3 b5', { path: [[-40, -146], [-43, -160], [-43.6, -176]] }), pack('snuffers', 'rows', 12, -38, -190, E, 'v t v v3 t5', { path: [[-38, -190], [-26, -200], [-10, -202.6]] }), pack('kneeling', 'rows', 12, 8, -203, S, 'c b c b3 c5', { as: ROW }),
-  pack('lain_west', 'empty_rows', 12, 0, -136.4, S, 't t t t3 t5', { as: ROW }), pack('lain_east', 'empty_rows', 12, 34, -149.6, S, 't t t t3 t5', { as: ROW }), pack('sluice_watch', 'rows', 13, 38, -197.6, W, 'w t n t3 b5'), pack('mud', 'lake', 13, 10, -166, E, 'l l l l3 l5', { path: [[10, -166], [28, -175]] }),
+  pack('lain_west', 'empty_rows', 12, 0, -138.2, S, 't t t t3 t5', { as: ROW }), pack('lain_east', 'empty_rows', 12, 34, -149.6, S, 't t t t3 t5', { as: ROW }), pack('sluice_watch', 'rows', 13, 38, -197.6, W, 'w t n t3 b5'), pack('mud', 'lake', 13, 10, -166, E, 'l l l l3 l5', { path: [[10, -166], [28, -175]] }),
   // ── The Abbots' Rest ──
   pack('rest_walk', 'tombs', 13, 73, -134, S, 't t c t3', { path: [[72.4, -134], [67, -126.6], [55, -125.6]] }), pack('polishers', 'tombs', 13, 56, -135.4, E, 'b v c t3 b5'), pack('rest_guard', 'tombs', 13, 50.4, -131.6, S, 'w n v w4 c3'),
 ];

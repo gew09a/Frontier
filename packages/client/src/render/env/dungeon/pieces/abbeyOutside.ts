@@ -22,7 +22,7 @@ interface Shell {
   slid?: { lean: number; hinge: number }; roof?: string; seed: number;
 }
 const stoneOf = (from: number, k = 0): Paint => ({ c: (f) => { const y = f.y - from; return y < 1.6 && f.ny < 0.7 ? (f.g % 3 ? '#5b5d4c' : '#4c4f41') : f.g % 5 === k ? '#a39a86' : f.g % 3 ? '#8f8775' : '#7f7868'; }, v: 0.06, top: 0.12, fade: [from, from + 5, 0.62], surf: 'brick' });
-const trim: Paint = { c: (f) => (f.g % 4 === 1 ? '#b9b09b' : '#a49b87'), v: 0.05, top: 0.14, surf: 'stone' }, dark: Paint = { c: '#12181a', v: 0, top: 0, surf: 'none' }, glass: Paint = { c: (f) => (f.g % 4 === 0 ? '#ffc979' : '#f0a94e'), glow: 0.72, v: 0.05, top: 0 };
+const trim: Paint = { c: (f) => (f.g % 4 === 1 ? '#b9b09b' : '#a49b87'), v: 0.05, top: 0.14, surf: 'stone' }, dark: Paint = { c: '#12181a', v: 0, top: 0, surf: 'none' }, river: Paint = { c: (f) => (f.g % 5 === 0 ? '#86aaa2' : '#5f8682'), glow: 0.4, v: 0.05, top: 0 }, glass: Paint = { c: (f) => (f.g % 4 === 0 ? '#ffc979' : '#f0a94e'), glow: 0.72, v: 0.05, top: 0 };
 
 /** Pushed out by `d` all round, corners sharp. */
 export function pushed(s: readonly Pt[], d: number): Pt[] {
@@ -49,8 +49,24 @@ function hipped(s: readonly Pt[], eaves: number, rise: number, d: Detail, seed: 
   return { p, f, g, crease: 20 };
 }
 
+/** Where a line through the outline goes in and comes out. */
+function across(s: readonly Pt[], at: Pt, dir: Pt): [Pt, Pt] | null {
+  const hits: number[] = []; s.forEach(([ax, az], i) => { const [bx, bz] = s[(i + 1) % s.length]!, ex = bx - ax, ez = bz - az, det = dir[0] * ez - dir[1] * ex; if (Math.abs(det) < 1e-6) return; const u = ((ax - at[0]) * ez - (az - at[1]) * ex) / det, w = ((ax - at[0]) * dir[1] - (az - at[1]) * dir[0]) / det; if (w >= 0 && w < 1) hits.push(u); });
+  const lo = Math.max(...hits.filter((u) => u <= 0)), hi = Math.min(...hits.filter((u) => u > 0)); return Number.isFinite(lo) && Number.isFinite(hi) ? [[at[0] + dir[0] * lo, at[1] + dir[1] * lo], [at[0] + dir[0] * hi, at[1] + dir[1] * hi]] : null;
+}
+/** The roof from below: boards, rafters, beams from wall to wall with a post on each. */
+function beneath(s: readonly Pt[], eaves: number, rise: number, d: Detail, seed: number): Prop {
+  const inn = pushed(s, -0.2), [a, b] = ridge(s, 4), dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1, q = dice(seed + 3), low = eaves - 0.15, up = (x: number, z: number): V3 => { const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (L * L))); return [a[0] + dx * t, eaves + rise - 0.5 - Math.sin(t * Math.PI) * 0.35, a[1] + dz * t]; };
+  const p: number[] = [], f: number[] = [], g: number[] = [], wood: Poly[] = [];
+  for (let i = 0; i < inn.length; i++) { const [x0, z0] = inn[i]!, [x1, z1] = inn[(i + 1) % inn.length]!, cols = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 2.2)); for (let k = 0; k < cols; k++) { const at = (u: number): V3 => [x0 + (x1 - x0) * u, low, z0 + (z1 - z0) * u], c0 = at(k / cols), c1 = at((k + 1) / cols), r0 = up(c0[0], c0[2]), r1 = up(c1[0], c1[2]), n = p.length / 3; p.push(...c0, ...c1, ...r1, ...r0); f.push(n, n + 1, n + 2, n, n + 2, n + 3); g.push(k, k); if (!d) wood.push(tube([[c0[0], c0[1] - 0.1, c0[2]], [r0[0], r0[1] - 0.14, r0[2]]], [0.13], 4)); } }
+  const boards: Prop = [part({ p, f, g, crease: 20 }, { c: (k) => (k.g % 3 ? '#35291e' : '#2b2119'), v: 0.1, top: 0, surf: 'timber' })]; if (d) return boards;
+  const ex: Pt = [-dz / L, dx / L], many = Math.max(2, Math.round(L / 4.6));
+  for (let k = 0; k <= many; k++) { const t = k / many, m: Pt = [a[0] + dx * t, a[1] + dz * t], c = across(inn, m, ex); if (!c) continue; const [l, r] = c, y = eaves - 0.55 - q() * 0.12; wood.push(tube([[l[0], y, l[1]], [m[0], y - 0.12, m[1]], [r[0], y, r[1]]], [0.26], 4), tube([[m[0], y, m[1]], [m[0], eaves + rise - 0.8, m[1]]], [0.2], 4)); for (const e of [l, r]) { const v: V3 = [e[0] + (m[0] - e[0]) * 0.05, y - 2, e[1] + (m[1] - e[1]) * 0.05]; wood.push(tube([v, [e[0] + (m[0] - e[0]) * 0.3, y - 0.1, e[1] + (m[1] - e[1]) * 0.3]], [0.15], 4)); } }
+  return [...boards, part(join(...wood), { c: (k) => (k.g % 4 === 0 ? '#5a4630' : '#4a3927'), v: 0.1, top: 0.1, surf: 'timber' })];
+}
+
 function shell(o: Shell, d: Detail): Prop {
-  const s = pushed(o.outline, 1).map(([x, z]): Pt => [x - o.at[0], z - o.at[1]]), n = s.length, walls: Poly[] = [], cut: Poly[] = [], panes: Poly[] = [], blind: Poly[] = [], q = dice(o.seed), T = 0.45;
+  const s = pushed(o.outline, 1).map(([x, z]): Pt => [x - o.at[0], z - o.at[1]]), n = s.length, walls: Poly[] = [], cut: Poly[] = [], panes: Poly[] = [], blind: Poly[] = [], within: Poly[] = [], q = dice(o.seed), T = 0.45;
   for (let i = 0; i < n; i++) {
     const [ax, az] = s[i]!, [bx, bz] = s[(i + 1) % n]!, len = Math.hypot(bx - ax, bz - az), nx = (bz - az) / len, nz = -(bx - ax) / len, yaw = Math.atan2(nx, nz), mx = (ax + bx) / 2, mz = (az + bz) / 2, put = (w: Poly): Poly => xf(w, { r: [0, yaw, 0], p: [mx, 0, mz] });
     // x runs along the wall, z out of it.
@@ -62,12 +78,13 @@ function shell(o: Shell, d: Detail): Prop {
     for (const e of doors) { if (e.sill > o.from + 1) walls.push(put(wall(e.u - e.w / 2, e.u + e.w / 2, 1, () => o.from, () => e.sill, -T, T))); if (!d) for (const r of [0, 1]) cut.push(...archStones(e.w + r * 0.6, e.sill + e.spring, T + 0.1 - r * 0.06, 0.3, 0.5, 7).map(put), ...[-1, 1].map((k) => put(xf(loft([{ y: e.sill - 0.2, r: 0.26 }, { y: e.sill + 0.3, r: 0.19 }, { y: e.sill + e.spring - 0.25, r: 0.18 }, { y: e.sill + e.spring, r: 0.28 }], { n: 7 }), { p: [e.u + k * (e.w / 2 + 0.14 + r * 0.3), 0, T + 0.12 - r * 0.06] })))); }
     const w = o.windows;
     if (w && len > w.every * 0.9) { const m = Math.max(1, Math.floor((len - 1.6) / w.every)); for (let k = 0; k < m; k++) { const x = (k - (m - 1) / 2) * w.every; if (doors.some((e) => Math.abs(e.u - x) < e.w / 2 + w.w / 2 + 0.4 && e.sill + e.spring + apex(e.w) > w.sill)) continue; const spring = w.sill + w.h, lit = q() < w.lit; (lit ? panes : blind).push(put(wall(x - w.w / 2, x + w.w / 2, d ? 2 : 6, () => w.sill, (u) => spring + pointed(w.w, u - x), T - 0.1, T + 0.03)));
+      within.push(put(wall(x - w.w / 2, x + w.w / 2, d ? 2 : 6, () => w.sill, (u) => spring + pointed(w.w, u - x), -T - 0.03, -T + 0.1)));
       if (d) continue; cut.push(...archStones(w.w, spring, T + 0.06, 0.2, 0.24, 5).map((c) => put(xf(c, { p: [x, 0, 0] }))), ...[-1, 1].map((e) => put(xf(block(0.2, w.h, 0.24, { y0: w.sill }), { p: [x + e * (w.w / 2 + 0.1), 0, T + 0.06] }))), put(xf(block(w.w + 0.7, 0.2, 0.42), { p: [x, w.sill - 0.1, T + 0.12] })), put(xf(block(0.09, w.h + apex(w.w) * 0.9, 0.12, { y0: w.sill, bev: 0 }), { p: [x, 0, T + 0.04] }))); } }
     if (o.buttress && len > 5) { const m = Math.max(1, Math.round(len / o.buttress)), h = o.eaves - o.from; for (let k = 0; k <= m; k++) { const x = -len / 2 + (len * k) / m; if (doors.some((e) => Math.abs(e.u - x) < e.w / 2 + 0.7)) continue; cut.push(put(xf(block(0.9, h * 0.52, 1.5, { y0: o.from, bev: d ? 0 : 0.05 }), { p: [x, 0, T + 0.5] })), put(xf(block(0.8, h * 0.36, 0.95, { y0: o.from + h * 0.5, tz: 0.5, bev: d ? 0 : 0.05 }), { p: [x, 0, T + 0.25] }))); } }
     if (!d) cut.push(put(xf(block(len + 0.5, 0.26, 0.5), { p: [0, o.eaves - 0.1, T + 0.05] })), put(xf(block(len + 0.4, 0.3, 0.4, { bev: 0.04 }), { p: [0, o.from + 1.7, T + 0.04] })));
   }
   const out: Prop = [part(join(...walls), stoneOf(o.from, o.seed % 5)), part(hipped(s, o.eaves, o.rise, d, o.seed), { c: (f) => { const c = o.roof ?? '#475057'; return f.g % 9 === 0 ? '#566066' : f.g % 7 === 0 ? '#3b4348' : c; }, v: 0.08, top: 0.08, surf: 'slate' })];
-  if (cut.length) out.push(part(join(...cut), trim)); if (panes.length) out.push(part(join(...panes), glass)); if (blind.length) out.push(part(join(...blind), dark));
+  if (cut.length) out.push(part(join(...cut), trim)); if (panes.length) out.push(part(join(...panes), glass)); if (blind.length) out.push(part(join(...blind), dark)); if (within.length) out.push(part(join(...within), river)); out.push(...beneath(s, o.eaves, o.rise, d, o.seed));
   if (!d) { const [a, b] = ridge(s, 4); out.push(part(tube([[a[0], o.eaves + o.rise, a[1]], [(a[0] + b[0]) / 2, o.eaves + o.rise - 0.33, (a[1] + b[1]) / 2], [b[0], o.eaves + o.rise, b[1]]], [0.16], 5), { c: '#5b666c', v: 0.06, surf: 'metal' })); }
   if (!o.slid) return out;
   const { lean, hinge } = o.slid, c = Math.cos(lean), e = Math.sin(lean), h = hinge - o.at[1]; return out.map((k) => part(warp(k.poly, (x, y, z) => (z < h ? [x, y, z] : [x, y * c - (z - h) * e, h + (z - h) * c + y * e])), k.paint));
