@@ -3,13 +3,14 @@ import { worldUniforms } from '../../materials/index.ts';
 import { DOWNS_LIT } from '../kit/downs.ts';
 import { FENS_LIT } from '../kit/fens.ts';
 import { WOODS_LIT } from '../kit/woods.ts';
+import { wonderLights } from '../kit/wonders/index.ts';
+import type { Lit } from '../kit/wonders/lit.ts';
 import { HOST_LIT } from '../kit/host/lit.ts';
 import { lights } from '../kit/ways/things.ts';
 import { lightUniforms } from './light.ts';
 import type { Thing } from './models.ts';
 import type { Lamp } from './ways.ts';
 
-interface Lit { at: readonly [number, number, number]; size: number; warm: number; k: number; /** Metres of ground it lights. */ reach: number }
 /** The bloom around everything that shines, and the light it throws on the ground. A house one can go into shines like the one it was.  By day faint, at night what one walks by. */
 const LIT: Readonly<Record<string, Lit>> = lights<Lit>({
   crook_light: { at: [0, 1.96, 0.36], size: 0.75, warm: 1, k: 0.9, reach: 7.5 }, corner_front: { at: [0, 1.9, 0.5], size: 0.6, warm: 1, k: 0.4, reach: 5.5 },
@@ -30,7 +31,8 @@ export const shineOf = (kind: string): { x: number; z: number; r: number } | nul
 /** `ash.inn_open` shines like an inn. */
 const litAs = (kind: string): (typeof LIT)[string] | undefined => { const own = kind.slice(kind.indexOf('.') + 1); return LIT[own] ?? (own.endsWith('_open') ? LIT[own.slice(0, -5)] : undefined); };
 /** A light of its own, that one sees at night from very far. */
-export const shines = (kind: string): boolean => litAs(kind) !== undefined;
+export const shines = (kind: string, look = 0): boolean => litAs(kind) !== undefined || wonderLights(kind, look).length > 0;
+const ONE: Lit[] = [], NONE: readonly Lit[] = [], litsOf = (kind: string, look: number): readonly Lit[] => { const l = litAs(kind); if (l) { ONE[0] = l; return ONE; } return kind.startsWith('wonders_') ? wonderLights(kind, look) : NONE; };
 const VERT = /* glsl */`
 attribute vec4 aLamp; // size, phase, warm 1 .. cold 0, strength
 uniform float uTime, uNight;
@@ -69,11 +71,14 @@ export function createLamps(): Lamps {
       // If there are more than there is room for, the nearest have it.
       const d = (t: Thing): number => (t.x - eye.x) ** 2 + (t.z - eye.z) ** 2;
       for (const t of things.size > ROOM ? [...things].sort((p, q) => d(p) - d(q)) : things) {
-        const l = litAs(t.kind);
-        if (!l || t.quiet || n >= ROOM) continue;
-        const c = Math.cos(t.yaw), s = Math.sin(t.yaw), x = t.x + l.at[0] * c + l.at[2] * s, z = t.z - l.at[0] * s + l.at[2] * c;
-        pos.set([x, t.y + l.at[1], z], n * 3); lamp.set([l.size, ((t.x * 7.3 + t.z * 3.1) % 100) / 100, l.warm, l.k], n * 4); n++;
-        if (l.reach && l.warm) out.push({ x, z, r: l.reach });
+        if (t.quiet) continue;
+        const c = Math.cos(t.yaw), s = Math.sin(t.yaw);
+        for (const l of litsOf(t.kind, t.variant)) {
+          if (n >= ROOM) break;
+          const u = l.at[0] * t.sx, v = l.at[2] * t.sz, x = t.x + u * c + v * s, z = t.z - u * s + v * c;
+          pos.set([x, t.y + l.at[1] * t.sy, z], n * 3); lamp.set([l.size, ((x * 7.3 + z * 3.1) % 100) / 100, l.warm, l.k], n * 4); n++;
+          if (l.reach && l.warm) out.push({ x, z, r: l.reach });
+        }
       }
       g.setDrawRange(0, n); a.needsUpdate = b.needsUpdate = true; object.visible = n > 0;
       return out;

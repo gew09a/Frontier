@@ -6,6 +6,7 @@ import { findsNear } from '../finds/defs.ts';
 import { FIND_KINDS } from '../finds/kinds.ts';
 import { hashString } from '../rng.ts';
 import { holdOn } from '../war/defs.ts';
+import { afoot } from './aloft.ts';
 import { oneOf } from './alone.ts';
 import type { Pack } from './author.ts';
 import { BOOKS } from './books.ts';
@@ -72,7 +73,7 @@ function calmMap(): Map<number, Circle[]> {
 const peaceful = (x: number, z: number): boolean => (calmMap().get(nodeKey(cellOf(x), cellOf(z))) ?? []).some((c) => sq(c.x - x) + sq(c.z - z) < c.r * c.r);
 function stands(x: number, z: number, steep: boolean): Node | null {
   const region = regionAt(x, z), plan = region && planOf(region), road = Math.min(contRoadDistance(x, z), plan ? laneDistance(plan.lanes, x, z) - LANE_CLEAR_M + VERGE : Infinity);
-  if (!plan || road < VERGE || !dry(x, z) || contSlope(x, z, 3) > (steep ? STEEP : LEVEL) || (!steep && contSlope(x, z, 5) > 0.9) || peaceful(x, z) || holdOn(x, z, PEACE)) return null;
+  if (!plan || road < VERGE || !dry(x, z) || !afoot(plan.tread, x, z) || contSlope(x, z, 3) > (steep ? STEEP : LEVEL) || (!steep && contSlope(x, z, 5) > 0.9) || peaceful(x, z) || holdOn(x, z, PEACE)) return null;
   for (const f of findsNear(x, z, PEACE)) { const k = FIND_KINDS[f.kind], d = hypot(f.x - x, f.z - z); if (d < (k.calm || k.guards || f.kind === 'beast' ? PEACE : 9)) return null; }
   return { x, z, steep, region: region!, plan, area: placeIn(plan, x, z), road };
 }
@@ -148,7 +149,7 @@ function settle(n: Node, gx: number, gz: number): RealmSpawn[] {
   const camp = OPEN_CAMPS + (hashString(`open ${gx} ${gz}`) % 800_000_000);
   return who.map((enemy, i): RealmSpawn => {
     // Closer together where the ground falls away or the water begins, and at the worst shoulder to shoulder.
-    const a = turn + (i / who.length) * Math.PI * 2, firm = (r: number): boolean => { const x = n.x + sin(a) * r, z = n.z + cos(a) * r; return dry(x, z) && contSlope(x, z, 3) <= 0.8; }, d = [wide, wide * 0.6, wide * 0.35].find(firm) ?? (dry(n.x + sin(a) * 0.5, n.z + cos(a) * 0.5) ? Math.min(wide, 0.5) : 0);
+    const a = turn + (i / who.length) * Math.PI * 2, firm = (r: number): boolean => { const x = n.x + sin(a) * r, z = n.z + cos(a) * r; return dry(x, z) && contSlope(x, z, 3) <= 0.8 && afoot(n.plan.tread, x, z); }, d = [wide, wide * 0.6, wide * 0.35].find(firm) ?? (dry(n.x + sin(a) * 0.5, n.z + cos(a) * 0.5) ? Math.min(wide, 0.5) : 0);
     return { enemy, x: n.x + sin(a) * d, z: n.z + cos(a) * d, level, roam: pack.roam ?? (mild ? 6 : 5), camp, area: n.area?.row.id ?? null, ...(mild ? { mild: true } : {}) };
   });
 }

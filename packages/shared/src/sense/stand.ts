@@ -1,4 +1,5 @@
 import type { StructureKind } from '../frontier/layout.ts';
+import { WONDER_STANDS } from '../realm/wonders/kinds.ts';
 
 /**
  * How everything stands that somebody has put down, asked before anything is drawn on a slope:
@@ -16,7 +17,7 @@ export const STANDS = {
   // Houses, halls and whatever has a floor
   ...all('level', ['abbey_front', 'abbey_pillar', 'abbey_tower', 'abbey_tomb', 'abbey_saint', 'abbey_arch', 'tomb_steps', 'tomb_gate', 'tomb_column', 'tomb_guardian', 'obelisk', 'mud_house', 'wind_tower', 'mead_hall', 'hide_hut', 'frozen_tower', 'ice_throne', 'wagon_house', 'stilt_house', 'stilt_hut', 'temple_stair', 'temple_gate', 'temple_face', 'serpent_pillar', 'reed_hut', 'tree_house', 'root_house', 'living_arch', 'yurt', 'burnt_house', 'burnt_barn', 'hen_house', 'shed', 'pig_sty', 'dovecote', 'town_hall', 'great_tower', 'great_gate', 'merchant_house', 'gable_house', 'high_house', 'minster', 'byre', 'tithe_barn', 'tolbooth', 'lane_arch', 'alley_arch', 'yard_gate', 'outer_stair', 'corner_front', 'cottage', 'longhouse', 'storehouse', 'windmill', 'smithy', 'chapel', 'watchtower', 'round_tower', 'townhouse', 'guildhall', 'keep', 'grand_spire', 'ruin_house', 'dark_keep', 'lava_forge', 'inn', 'store', 'armory', 'mage_tower', 'barn', 'lodge', 'mine_entrance', 'burrow_hut', 'broken_tower', 'crypt', 'watch_house', 'stables', 'warehouse', 'harbour_house', 'fine_house', 'worksite', 'sod_hut', 'hull_house', 'sunk_house', 'string_house', 'oak_tower', 'stair_tower', 'oak_stair', 'castle_tower', 'castle_gate', 'drowned_spire', 'chimney_stack', 'burnt_frame', 'grand_stand']),
   // Gates
-  ...all('level', ['stone_gate', 'palisade_gate', 'spike_gate', 'obsidian_gate', 'garden_gate', 'rose_arch', 'hive_gate', 'pit_gate', 'web_gate', 'lake_gate', 'skull_gate', 'horn_arch', 'hedge_arch', 'salt_arch', 'thorn_arch', 'moss_gate', 'barrow_door', 'triple_tree', 'shear_legs', 'gate_post']),
+  ...all('level', ['stone_gate', 'palisade_gate', 'spike_gate', 'obsidian_gate', 'garden_gate', 'rose_arch', 'hive_gate', 'pit_gate', 'web_gate', 'lake_gate', 'skull_gate', 'horn_arch', 'hedge_arch', 'salt_arch', 'thorn_arch', 'moss_gate', 'barrow_door', 'triple_tree', 'shear_legs', 'eel_creel', 'gate_post']),
   // The Host
   ...all('level', ['host_tower', 'host_beacon', 'host_beacon_cold', 'host_pavilion', 'host_scaffold', 'host_hall', 'host_hall_burnt', 'host_forge', 'host_kiln', 'host_kiln_cold', 'host_crane', 'host_post', 'host_gate', 'host_gate_burnt', 'host_tollbar', 'host_cage', 'host_cage_open', 'host_gatehouse', 'host_gatehouse_free', 'host_bastion', 'host_bastion_cold', 'host_barracks', 'host_banner', 'host_hearth', 'host_hearth_out', 'host_board', 'host_rack', 'host_tower_burnt', 'free_banner', 'kiln_great', 'kiln_wall', 'kiln_tower', 'kiln_seat', 'kiln_stack', 'kiln_gate', 'obsidian_tower', 'cinder_citadel', 'crow_tree']),
   // Masonry, water, fire, and what is carved
@@ -35,5 +36,7 @@ export const STANDS = {
   ...all('lies', ['tent', 'rider_tent', 'bandit_tent', 'war_tent', 'host_tent', 'host_tent_burnt', 'free_shelter', 'cart', 'hand_cart', 'ore_cart', 'pay_wagon', 'cage_wagon', 'harvest_wagon', 'host_wagon', 'f_wagon', 'stone_sled', 'sunk_coach', 'host_engine', 'host_engine_burnt', 'wreck_prow', 'colossus_head', 'fallen_bell', 'fallen_oak', 'root_plate', 'crates', 'barrels', 'rain_barrel', 'sack_heap', 'coal_sacks', 'basket_heap', 'chest_stack', 'silk_bale', 'log_pile', 'cord_wood', 'haystack', 'cut_stones', 'felled', 'driftwood', 'rubble', 'bone_pile', 'loot_pile', 'campfire', 'bench', 'stone_bench', 'chop_block', 'cocoon', 'silk_shroud', 'host_dump', 'host_slag', 'host_pots', 'apple_heap', 'tithe_heap', 'sow_nest', 'f_ribs', 'f_spill', 'f_cloak', 'f_trapdoor', 'f_strongbox', 'f_dugout', 'f_bottle', 'f_snare', 'f_nest', 'f_ore', 'f_goat', 'f_bones', 'f_dice', 'f_rod', 'gravestone']),
 
   ...all('grown', ['ringed_trunk', 'named_tree', 'gold_tree', 'moth_tree', 'silk_tree', 'heart_oak', 'great_stump', 'tall_fern', 'garden_bush', 'bramble', 'lavender', 'f_herb', 'f_fruit']),
+  // What the places are known for says it itself
+  ...WONDER_STANDS,
 } as const satisfies Readonly<Record<StructureKind, Stands>>;
 export const standsOf = (kind: StructureKind): Stands => STANDS[kind];

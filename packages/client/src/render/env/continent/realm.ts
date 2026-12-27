@@ -1,4 +1,4 @@
-import { addAll, BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, liftAt, piecesOfSpan, planOf, regionAt, townIsLaid, townOf, townPieces, troddenOf, waterAt, wonderFloors, wonderPieces, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
+import { addAll, BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, liftAt, piecesOfSpan, planOf, regionAt, townIsLaid, townOf, townPieces, troddenOf, waterAt, wonderFloors, wonderPieces, WONDER_KINDS, WONDER_NAMES, type WonderKind, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
 import { Line, halfAt, madeOf, toRim, type Town } from '@frontier/shared/town';
 import { structureFeed, type Built } from './feed.ts';
 import { hungUp } from './flags.ts';
@@ -8,6 +8,7 @@ import { styleOf, type StyleId } from '../kit/city/culture.ts';
 import { footingOf, styledId } from '../kit/city/index.ts';
 import { bitOf } from '../kit/town/bits.ts';
 import { KIT, OPENED, type KitId } from '../kit/structures.ts';
+import { inWonders, isWonder } from '../kit/wonders/index.ts';
 import type { Yard } from './ways.ts';
 
 /**
@@ -33,6 +34,7 @@ function shutHouse(s: Structure, style: StyleId, liftOf: (x: number, z: number) 
 const DOOR_AT: Readonly<Partial<Record<StructureKind, readonly number[]>>> = { cottage: [-1.3, 1.4, -1.3], townhouse: [-0.95, 1.1, -0.95], fine_house: [-0.95, 1.05, -0.95], gable_house: [-1.45, 1.45], high_house: [-1.45, 1.45] };
 /** As it is drawn: in the manner of the country, and a field is standing grain that climbs the hill it was sown on. */
 function drawn(s: Structure, style: StyleId): Built {
+  if (isWonder(s.kind)) return { ...s, ...inWonders(s.kind, s.seed) };
   const h = homeOf(s), shell = h ? OPENED[s.kind]?.[0] : undefined, own = styledId((shell ?? s.kind) as StructureKind, style) as KitId, look = own in KIT ? own : shell;
   if (h && look) return { ...s, look, home: h, style };
   const as = look && look !== s.kind ? { ...s, look } : s;
@@ -99,9 +101,11 @@ function tall(s: Structure, style: StyleId): Built[] {
 /** And round what stands between the houses: nobody grows daisies among the cabbages, and under an arch it is always bare. */
 const TROD: Readonly<Partial<Record<StructureKind, number>>> = { garden: 2.5, gravestone: 1.6, alley_arch: 1.9, yard_gate: 2, bench: 1.4, tavern_table: 2, tree_ring: 3.4, statue: 4.2, cart: 1.8, crates: 1.4, barrels: 1.4, log_pile: 1.6, campfire: 2.6, haystack: 1.8, net_rack: 1.8, fish_rack: 1.8, pelt_rack: 1.7, horse_line: 2.6, training_dummy: 1.5, archery_butt: 1.6, weapon_rack: 1.7, awning: 2.6, rune_stone: 1.5, ore_cart: 1.9, candle_cluster: 1.5,
   // Round what Hollowdown is known for (wonders.ts).
-  hedge_arch: 3, topiary: 1.9, barge: 3.4, mill_wheel: 3, grand_stand: 4.4, rosette_post: 1.6, basket_heap: 2.6, osier_rack: 2.4, horn_arch: 3.2, straw_ewe: 1.7, ogre_table: 5, aunt_stone: 3, triple_tree: 5, wheel_post: 2.2, penny_hand: 4, hay_cover: 4.2, harvest_wagon: 3.4, tread_crane: 4, tor_stack: 9, skull_gate: 3, grave_light: 1.3, stone_shepherd: 2.4,
+  hedge_arch: 3, topiary: 1.9, barge: 3.4, mill_wheel: 3, grand_stand: 4.4, rosette_post: 1.6, basket_heap: 2.6, osier_rack: 2.4, eel_creel: 5, horn_arch: 3.2, straw_ewe: 1.7, ogre_table: 5, aunt_stone: 3, triple_tree: 5, wheel_post: 2.2, penny_hand: 4, hay_cover: 4.2, harvest_wagon: 3.4, tread_crane: 4, tor_stack: 9, skull_gate: 3, grave_light: 1.3, stone_shepherd: 2.4,
   // And the Elderwood.
-  moss_gate: 4.6, root_throne: 3.4, barrel_stack: 3, resin_still: 3.6, spoon_table: 4.4, great_spoon: 1.3, ear_stone: 2.6, silk_bale: 2.4, great_stump: 4, last_lamp: 1.5, char_ring: 5 };
+  moss_gate: 4.6, root_throne: 3.4, barrel_stack: 3, resin_still: 3.6, spoon_table: 4.4, great_spoon: 1.3, ear_stone: 2.6, silk_bale: 2.4, great_stump: 4, last_lamp: 1.5, char_ring: 5,
+  // And whatever says it itself.
+  ...Object.fromEntries(WONDER_NAMES.flatMap((k) => { const { trod } = WONDER_KINDS[k] as WonderKind; return trod ? [[k, trod]] : []; })) };
 
 /** Shows it until the returned function is called. */
 export function showRealm(): () => void {

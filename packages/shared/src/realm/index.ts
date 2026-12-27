@@ -23,6 +23,7 @@ export { OPEN_CAMPS } from './open.ts';
 export { settleRealm, showStage } from './install.ts';
 export { homeOf, insideHouse, realmHomes, type Home } from './homes.ts';
 export { clearOfWonders, wonderFloors, wonderPieces, wondersOf } from './wonders.ts';
+export { WONDER_FOOTPRINTS, WONDER_KINDS, WONDER_NAMES, type WonderKind, type WonderStructureKind } from './wonders/kinds.ts';
 export { placeIn } from './cell.ts';
 export { besideTown, layTownOf, layTownsAt, townPieces, townsToLay, townTrees, townscapeOf, type Townscape } from './townscape.ts';
 export * from './tables.ts';
