@@ -14,7 +14,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   },
   hatbox_tents: {
     level: 37, name: 'No Fires, Low Voices', giver: 'hobday', ender: 'wilkin', after: ['hatbox'],
-    text: 'There\'s pencil under the label. I can feel it, but not read it. They took things to read by, at the Black Tents.\n\nThere\'s a young man there with a lantern on his head. He sees very little, so he notices a lot.',
+    text: 'There\'s pencil under the label. I can feel it, but not read it. The lamps for reading went to the Black Tents.\n\nThere\'s a young man there with a lantern on his head. He sees very little, so he notices a lot.',
     calls: 'If they offer you the chair, say no thank you!',
     wait: 'The Black Tents. If you bump into somebody and it says sorry, that\'s him.',
     done: 'Sorry! Was that your box? I had my ear on it.\n\nIt\'s writing. You want Lettice, at Number Eighty, she does letters you can read in the dark. She did my lantern. It says "this way up".',
@@ -32,7 +32,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   },
   hatbox_notice: {
     level: 40, name: 'Notice Has Been Given', giver: 'lettice', ender: 'dorrance', after: ['hatbox_pencil'], hard: true, weight: 1.5,
-    text: 'A Mr. Dorrance would know. He was in service at the House of Curtains. He gave notice, and they wouldn\'t hear it.\n\nThey\'re still asking for him. Go in with friends, and tell them no. Then ask him how one leaves.',
+    text: 'A Mr. Dorrance knows how one resigns. He was in service at the House of Curtains. He gave notice, and they wouldn\'t hear it.\n\nThey\'re still asking for him. Go in with friends, and tell them no. Then ask him how one leaves.',
     calls: 'Wipe your feet! They\'re dreadful, but it\'s a good carpet!',
     wait: 'The House of Curtains. They\'ll say it\'s a lovely afternoon. He\'s outside, with the umbrella.',
     done: 'One can\'t simply go. One is holding the tray. Somebody has to come, and put out both hands, and say "Thank you, I have it."\n\nNobody ever said it to me. I put it down on the stairs, and I ran.',
@@ -41,7 +41,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   },
   hatbox_on: {
     level: 40, name: 'Something for the Dogs', giver: 'dorrance', ender: 'palewaste:hanneke', after: ['hatbox_notice'], minLevel: 37, weight: 0.4,
-    text: 'Then it is north, over the snow. One needs a sledge. There is a person at Sledge Camp with forty dogs, and I have this ham. It was for a Thursday.\n\nI should like it to go to somebody who will be glad.',
+    text: 'There is a whole Relief in the north, over the snow. One needs a sledge. There is a person at Sledge Camp with forty dogs, and I have this ham. It was for a Thursday.\n\nIt should go to somebody who will be glad.',
     calls: 'Do take the umbrella! No? No. Of course.',
     wait: 'The Pale Waste. One hears the dogs before one sees the tents.',
     done: 'Ham! Sit! SIT! Not you. Well, you as well.\n\nThat\'s Two Suppers, he\'s had it. What\'s in the other one? Is it for eating?',
