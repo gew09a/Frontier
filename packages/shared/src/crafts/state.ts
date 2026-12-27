@@ -2,7 +2,7 @@ import { materialOf } from './materials.ts';
 import { madeKey } from './make.ts';
 import { NODE_REST_MS, type CraftNode } from './nodes.ts';
 import { patternOf } from './patterns.ts';
-import { MOST_TRADES, OPEN_TRADES, TEACHES, TRADE_IDS, handOf } from './trades.ts';
+import { MOST_TRADES, OPEN_TRADES, TEACHES, TRADE_IDS, firstTeaches, handOf } from './trades.ts';
 import type { CraftState, MaterialDef, PatternDef, TradeId } from './types.ts';
 
 /** What changes in what somebody knows. Pure: the old state goes in, a new one comes out. */
@@ -21,7 +21,7 @@ export const layDown = (s: CraftState, t: TradeId): CraftState => ({ ...s, now: 
 
 export interface Lesson { state: CraftState; first: boolean; points: number; hand: number; /** The hand has become better. */ up: boolean }
 export function learnBy(s: CraftState, p: PatternDef, m: MaterialDef, order: boolean): Lesson {
-  const key = madeKey(p, m), first = !s.made.includes(key), had = s.trades[p.trade] ?? 0, points = (first ? TEACHES.first : TEACHES.again) + (order ? TEACHES.order : 0), before = handOf(had).hand, { hand } = handOf(had + points);
+  const key = madeKey(p, m), first = !s.made.includes(key), had = s.trades[p.trade] ?? 0, points = (first ? firstTeaches(m.needs) : TEACHES.again) + (order ? TEACHES.order : 0), before = handOf(had).hand, { hand } = handOf(had + points);
   return { state: { ...s, trades: { ...s.trades, [p.trade]: had + points }, made: first ? [...s.made, key] : s.made }, first, points, hand, up: hand > before };
 }
 

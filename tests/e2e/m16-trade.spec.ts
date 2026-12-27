@@ -139,8 +139,6 @@ test('two players trade: ask, offer, change, accept, and both still have it afte
       // The second time with the largest letters there are.
       await p.evaluate(() => localStorage.setItem('frontier.ui', JSON.stringify({ scale: 1.4 })));
       await p.reload();
-      await p.locator('.pick').first().waitFor();
-      await p.keyboard.press('Enter');
       await inFrontier(p);
       expect(await owns(p)).toEqual(had);
     }

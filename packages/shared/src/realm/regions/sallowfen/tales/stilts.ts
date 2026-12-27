@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** A plank a year, a basket on the step, and a reed that was cut to be pulled. Levels 14 to 17. */
 export const STILTS: Readonly<Record<string, TaleDraft>> = {
   plank: {
-    level: 16, name: 'A Plank a Year', giver: 'hal', after: ['no_post', 'relief'],
+    level: 16, name: 'A Plank a Year', giver: 'hal', after: ['no_post', 'tobias'],
     text: 'I need oak. Sound. Not that, that\'s rotten, don\'t lean on it.\n\nThere\'s old barges under the dead wood, on the shore, east. Lever me out seven planks. The house wants raising.',
     calls: 'One plank a year, all round! Count them, if you\'ve nothing else on!',
     wait: 'Straight grain. If a root moves, leave it be.',
@@ -20,7 +20,7 @@ export const STILTS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('low_step', 6, 'Baskets set down', 'millpool')], pay: { gear: ['back', 'wrists'], goods: { eel_pie: 2 } },
   },
   short_reed: {
-    page: 10, level: 16, name: 'You Can Feel the Short One', giver: 'mercy', after: ['shutters'], weight: 0.8,
+    page: 9, level: 16, name: 'You Can Feel the Short One', giver: 'mercy', after: ['no_post'], weight: 0.8,
     text: 'It goes up when she wants another pair of hands, my duck. So then there\'s a draw. Whoever pulls the short reed goes to sea. It\'s only luck.\n\nI\'ve some cut and standing on the path to the shore. Go and pull four, and show me.',
     calls: 'Any one you like! That\'s what I always say to them!',
     wait: 'Any you like. That\'s what I always say to them. Any one you like.',
@@ -44,7 +44,7 @@ export const STILTS: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('hundred_mouths', 'The town under the great trees', { at: by('elderwood_town'), r: 60 })], pay: { gear: ['offhand', 'feet'] },
   },
   nineteenth: {
-    page: 13, level: 18, name: 'Eighteen I Can Cut', giver: 'hal', after: ['tobias'], hard: true, weight: 1.8,
+    page: 12, level: 18, name: 'Eighteen I Can Cut', giver: 'hal', after: ['tobias'], hard: true, weight: 2,
     text: 'She can\'t hold it, so nobody holds it. Right. That\'s a different job.\n\nThere\'s nineteen big hurdles in the Mouths. Eighteen I can cut, if you do the ropes first.\n\nThe last one\'s got arms. It put me in the water. There\'s a light in its chest. I\'d go for that.',
     calls: 'Six ropes, then him! And just come back!',
     wait: 'Ropes first. Six. Then him.',

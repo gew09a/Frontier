@@ -33,12 +33,12 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
 export const AREAS: Readonly<Record<string, AreaDraft>> = {
   // ── West: corn, and what stands in it ──
   muster_fields: {
-    name: 'The Muster Fields', blurb: 'Four thousand men in good order. They have not eaten since they were put up.', levels: [18, 19], at: by('fairlode', 'e', 300, { want: 'flat', within: 70 }), r: 190, heart: 'four_thousand_men',
+    name: 'The Muster Fields', blurb: 'Four thousand men in good order. They have not eaten since they were put up.', levels: [19, 20], at: by('fairlode', 'e', 300, { want: 'flat', within: 70 }), r: 190, heart: 'four_thousand_men',
     packs: [{ who: ['straw_recruit', 'straw_recruit'], share: 3 }, { who: ['straw_recruit', 'straw_slinger'], share: 3 }, { who: ['straw_recruit'], share: 2 }, { who: ['straw_corporal'], share: 1, levels: [19, 19] }], every: 37,
     grounds: ['parade*3', 'travellers*2', 'battle', 'fields*2', 'toll'],
   },
   burnt_farms: {
-    name: 'The Burnt Farms', blurb: 'Five chimneys and no houses. It was a very orderly fire.', levels: [18, 19], at: by('fairlode', 's', 440, { want: 'flat', within: 90 }), r: 185, heart: 'orderly_fire',
+    name: 'The Burnt Farms', blurb: 'Five chimneys and no houses. It was a very orderly fire.', levels: [19, 20], at: by('fairlode', 's', 440, { want: 'flat', within: 90 }), r: 185, heart: 'orderly_fire',
     packs: [{ who: ['forager'], share: 2 }, { who: ['forager', 'forager_bow'], share: 2 }, { who: ['hop_boar'], share: 2 }, { who: ['letter_crow', 'letter_crow'], share: 2 }], every: 40,
     grounds: ['burnt_farm*5', 'fields*2', 'hedge_lane', 'battle'],
   },
@@ -59,38 +59,38 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   // ── South: hops, mills, and men who went home ──
   hop_gardens: {
-    name: 'The Hop Gardens', blurb: 'Poles and wire, and green rooms between them. Pick what you like, somebody has already.', levels: [18, 20], at: between('long_quern', 'dawnhold', 0.45, { aside: 130, want: 'flat', within: 80 }), r: 200, heart: 'breakfast_is_laid',
+    name: 'The Hop Gardens', blurb: 'Poles and wire, and green rooms between them. Pick what you like, somebody has already.', levels: [20, 21], at: between('long_quern', 'dawnhold', 0.45, { aside: 130, want: 'flat', within: 80 }), r: 200, heart: 'breakfast_is_laid',
     packs: [{ who: ['forager', 'forager_bow'], share: 3 }, { who: ['forager'], share: 3 }, { who: ['hop_boar'], share: 3 }], every: 38,
     grounds: ['hop_garden*4', 'farm', 'rick_yard', 'fields', 'bee_garth'],
   },
   long_leave: {
-    name: 'The Long Leave', blurb: 'Forty men and one kettle, in the willows by the river. They get up when a stick breaks.', levels: [19, 20], at: by('dawnreach_camp_2'), r: 145, heart: 'one_kettle',
+    name: 'The Long Leave', blurb: 'Forty men and one kettle, in the willows by the river. They get up when a stick breaks.', levels: [20, 21], at: by('dawnreach_camp_2'), r: 145, heart: 'one_kettle',
     packs: [{ who: ['provost_man'], share: 3 }, { who: ['provost_man', 'forager_bow'], share: 2 }, { who: ['meadow_toad'], share: 2, want: 'shore', levels: [20, 20] }], every: 42,
     grounds: ['robbers', 'boats', 'drovers_halt', 'withies', 'burnt_farm'],
   },
   keep_fields: {
-    name: 'The Glacis', blurb: 'Cut flat for a clear shot, by the book. The stones along the path are whitewashed weekly.', levels: [22, 23], at: by('deserters_keep'), r: 215, heart: 'every_stone_but_one',
+    name: 'The Glacis', blurb: 'Cut flat for a clear shot, by the book. The stones along the path are whitewashed weekly.', levels: [21, 23], at: by('deserters_keep'), r: 215, heart: 'every_stone_but_one',
     packs: [{ who: ['ninth_foot', 'ninth_foot'], share: 3 }, { who: ['ninth_foot', 'ninth_bow'], share: 3 }, { who: ['ninth_provost'], share: 1 }], every: 40,
     grounds: ['parade*3', 'battle*2', 'wall_run*2', 'travellers*2', 'fields'],
   },
   // ── Round the city ──
   customs_house: {
-    name: 'The Old Customs House', blurb: 'Every barge and cart for the war was weighed here. The scales have rusted at nothing.', levels: [19, 20], at: by('dawnreach_landmark_2', 'w', 140, { want: 'flat', within: 60 }), r: 160, heart: 'one_side_is_down',
+    name: 'The Old Customs House', blurb: 'Every barge and cart for the war was weighed here. The scales have rusted at nothing.', levels: [21, 22], at: by('dawnreach_landmark_2', 'w', 140, { want: 'flat', within: 60 }), r: 160, heart: 'one_side_is_down',
     packs: [{ who: ['paper_runner', 'paper_runner'], share: 3 }, { who: ['paper_runner'], share: 2 }, { who: ['press_hand'], share: 2 }], every: 38,
     grounds: ['boats', 'convoy', 'meal_yard', 'robbers', 'breakers'],
   },
   slow_meadows: {
-    name: 'The Slow Meadows', blurb: 'Under water since they shut the sluices. The cows were told in writing.', levels: [20, 21], at: by('dawnhold', 'se', 560, { want: ['low', 'flat'], within: 140 }), r: 205, heart: 'told_in_writing',
+    name: 'The Slow Meadows', blurb: 'Under water since they shut the sluices. The cows were told in writing.', levels: [21, 22], at: by('dawnhold', 'se', 560, { want: ['low', 'flat'], within: 140 }), r: 205, heart: 'told_in_writing',
     packs: [{ who: ['meadow_toad'], share: 3 }, { who: ['meadow_toad', 'meadow_toad'], share: 2 }, { who: ['standing_water'], share: 2 }, { who: ['sluice_jaw'], share: 2 }], every: 41,
     grounds: ['drowned_meadow*3', 'burnt_farm', 'hamlet', 'grange', 'mill'],
   },
   terraces: {
-    name: 'The Long Terraces', blurb: 'Where money goes for the air. The hedges are cut to look like swans, and the men like men.', levels: [20, 21], at: by('dawnhold', 'ne', 560, { want: 'flat', within: 90 }), r: 190, heart: 'eight_of_them_box',
+    name: 'The Long Terraces', blurb: 'Where money goes for the air. The hedges are cut to look like swans, and the men like men.', levels: [21, 22], at: by('dawnhold', 'ne', 560, { want: 'flat', within: 90 }), r: 190, heart: 'eight_of_them_box',
     packs: [{ who: ['footman'], share: 3 }, { who: ['footman', 'footman'], share: 2 }, { who: ['kennel_hound', 'kennel_hound'], share: 2 }, { who: ['footman', 'kennel_hound'], share: 2 }], every: 41,
     grounds: ['clipped_garden*3', 'hedge_lane', 'physic_garden', 'fields'],
   },
   bleachfields: {
-    name: 'The Bleachfields', blurb: 'Acres of wet cloth, pegged out in rows. Mostly shirts. Nobody has asked for them back.', levels: [20, 21], at: by('dawnhold', 'nw', 400, { want: ['shore', 'flat'], within: 110 }), r: 175, heart: 'the_one_stain',
+    name: 'The Bleachfields', blurb: 'Acres of wet cloth, pegged out in rows. Mostly shirts. Nobody has asked for them back.', levels: [21, 22], at: by('dawnhold', 'nw', 400, { want: ['shore', 'flat'], within: 110 }), r: 175, heart: 'the_one_stain',
     packs: [{ who: ['vat_slough'], share: 3 }, { who: ['tenter_spider', 'tenter_spider'], share: 3 }, { who: ['tenter_spider'], share: 1 }, { who: ['paper_runner'], share: 1, levels: [20, 20] }], every: 39,
     grounds: ['bleaching*4', 'mill', 'hamlet', 'ropewalk'],
   },

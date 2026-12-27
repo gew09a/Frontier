@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Below the walls: what comes down the river, and what is kept from going on. Levels 19 to 22. */
 export const BOOTS: Readonly<Record<string, TaleDraft>> = {
   one_owner: {
-    level: 19, name: 'One Previous Owner', giver: 'merrial', ender: 'mullins', weight: 0.6,
+    level: 21, name: 'One Previous Owner', giver: 'merrial', ender: 'mullins', after: ['spelled'], weight: 0.6,
     text: 'I bought these for my brother, for his birthday. From Hanna Latch, on the market. That\'s my mend, on the heel, in blue. They\'re Rob\'s.\n\nWould you ask her? I went to ask, and I bought a pair of laces.',
     calls: 'She\'s nice. That\'s what makes it hard.',
     wait: 'She\'s on the market. She\'s nice. That\'s what makes it hard.',
@@ -12,7 +12,7 @@ export const BOOTS: Readonly<Record<string, TaleDraft>> = {
     goals: [ask('latch', 'Ask Hanna Latch', 'Blue thread? Let me see. Oh, love. Oh, I sold her those. I did her a price.\n\nI get them off a boat. I get everything off a boat. Ask Gaff Mullins, down at the dock. I never asked him because I\'ve got three kids and he\'s got a very expressive face.'), see('Find Gaff Mullins at the dock')], pay: { goods: { gutter_perch: 3, potion: 1 } },
   },
   night_boots: {
-    level: 21, name: 'Without a Lamp', giver: 'mullins', after: ['one_owner'],
+    level: 22, name: 'Without a Lamp', giver: 'mullins', after: ['one_owner', 'the_answer'],
     text: 'I was all right while it was boots. It\'s when it\'s a boot with a mend in it.\n\nSix crates came last night, at the old landings, up the Orrin. You have them. The lads there have got guns.',
     calls: 'There\'s a jetty that isn\'t on the map! If they\'re very polite to you, duck!',
     wait: 'Round behind the city, and up the river. There\'s a jetty that isn\'t on the map. If they\'re very polite to you, duck.',
@@ -20,7 +20,7 @@ export const BOOTS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('boot_crate', 6, 'Crates of boots', 'landings'), kill(['night_bargee', 'barge_gunner'], 6, 'Night bargees slain', 'landings')], pay: { gear: ['feet', 'legs'] },
   },
   gates: {
-    level: 20, name: 'For the Good of the Quays', giver: 'thimble',
+    level: 22, name: 'For the Good of the Quays', giver: 'thimble', after: ['spelled', 'the_answer'],
     text: 'That\'s not rain on my floor, my duck. They\'ve shut the sluices, so it stays nice and deep at the merchants\' quay.\n\nThere\'s a wheel on each gate. You get four of them open, and I\'ll bake you something.',
     calls: 'Out the back and east! Go where it\'s wettest! And take a stick, there\'s toads!',
     wait: 'Out the back and east. It\'s all wet, my duck. Go where it\'s wettest.',
@@ -28,7 +28,7 @@ export const BOOTS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('sluice_gate', 4, 'Sluices wound open', 'slow_meadows')], pay: { gear: ['head', 'feet'] },
   },
   toadskin: {
-    level: 20, name: 'Contra the College', giver: 'catchpole',
+    level: 21, name: 'Contra the College', giver: 'catchpole', after: ['gates'],
     text: 'There\'s fourteen with fever, and nine beds. The College says it\'s the air!\n\nIt\'s the wet. You keep a body dry, it mends. I want toad, on the bed! Six good skins off the meadows.',
     calls: 'The big ones! If it\'s looking you in the eye, it\'s big enough!',
     wait: 'The big ones. If it\'s looking you in the eye, it\'s big enough.',
@@ -44,7 +44,7 @@ export const BOOTS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('lockkeeper', 1, 'The Lockkeeper slain', 'slow_meadows')], pay: { gear: ['weapon', 'legs'], rarity: 'rare' },
   },
   vat_nine: {
-    level: 21, name: 'It Won\'t Come Out', giver: 'purl', after: ['whose_shirt'], hard: true, weight: 1.6,
+    level: 22, name: 'It Won\'t Come Out', giver: 'purl', after: ['whose_shirt', 'the_answer'], hard: true, weight: 1.6,
     text: 'Vat Nine I couldn\'t tip. I\'d had nothing in there but army for three years, and one morning it had climbed out.\n\nIt goes up and down the rows, and stops at each shirt. I think it\'s looking for its size.',
     calls: 'Stay off the spilled bits! It\'s the only stain that ever beat me!',
     wait: 'You\'ll see the grass is clean where it\'s been. Really clean. White.',

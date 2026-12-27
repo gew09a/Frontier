@@ -1,3 +1,4 @@
+import { reload } from './looks.ts';
 /** A sheet over the whole picture that says what is wrong and what happens next. */
 export interface Cover {
   show(title: string, detail: string, action?: { label: string; run(): void }): void;
@@ -28,7 +29,7 @@ export function createCover(root: HTMLElement): Cover {
   };
 }
 
-export const RELOAD = { label: 'Reload the page', run: () => location.reload() };
+export const RELOAD = { label: 'Reload the page', run: () => reload() };
 
 /** Can this browser draw the game at all? Asked before anything else is built. */
 export function hasWebGL2(): boolean {

@@ -1,8 +1,8 @@
-import { INVENTORY_SIZE, type Profile } from '@frontier/shared';
-import { OPEN_TRADES, MOST_TRADES, TEACHES, TRADES, WORK_REACH, cutsFor, handIn, handOf, lineName, madeItem, madeKey, materialOf, patternOf, type MaterialDef, type PatternDef, type TradeId } from '@frontier/shared/crafts';
+import { GOODS, INVENTORY_SIZE, type Profile } from '@frontier/shared';
+import { OPEN_TRADES, MOST_TRADES, TEACHES, TRADES, firstTeaches, WORK_REACH, cutsFor, handIn, handOf, lineName, madeItem, madeKey, materialOf, patternOf, type MaterialDef, type PatternDef, type TradeId } from '@frontier/shared/crafts';
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
 import { goodIcon, iconClass, itemIcon } from '../icons/index.ts';
-import { PURPOSE, WHERE, cutName, cutPoints, forMe, likelyCut, likelyStuff, ordersFor, patternsOf, planOf, rankCuts, recipesOf, storesOf, stuffFor, type Order } from '../logic/crafts.ts';
+import { PURPOSE, WHERE, cutName, cutPoints, forMe, likelyCut, likelyStuff, ordersFor, patternsOf, planOf, rankCuts, recipesOf, storesOf, stuffFor, stuffNear, type Order } from '../logic/crafts.ts';
 import { coinRow } from '../parts/coins.ts';
 import { tipFacts, tipText, tipTitle } from '../parts/tooltip.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -112,9 +112,9 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     doneLine(`${m.name}: ${once} of ${known.length} made`);
     const found = recipesOf(t, goods); foundLine(`Recipes found: ${found.have} of ${found.of}`); foundEl.title = found.words;
     lay.dataset.sure = ''; lay.textContent = 'Lay this trade down';
-    name(plan.item.name); what(plan.first ? `New to you: teaches ${TEACHES.first + (o ? TEACHES.order : 0)}` : o ? `Teaches ${TEACHES.order + TEACHES.again}, because somebody asked` : 'You have made this before. It teaches next to nothing');
+    name(plan.item.name); what(plan.first ? `New to you: teaches ${firstTeaches(m.needs) + (o ? TEACHES.order : 0)}` : o ? `Teaches ${TEACHES.order + TEACHES.again}, because somebody asked` : 'You have made this before. It teaches next to nothing');
     // Of what.
-    stuff.replaceChildren(...stuffFor(p).map((x) => {
+    stuff.replaceChildren(...stuffNear(p, hand.hand, goods, m).map((x) => {
       const n = goods[x.id] ?? 0, shut = x.needs > hand.hand, b = h('button', `cell cell--good craft__m ${x === m ? 'is-chosen' : ''} ${shut ? 'is-shut' : ''}`, null, { type: 'button', tabindex: '-1', 'aria-label': x.name });
       keepFocusOut(b); div(`cell__art ${goodIcon(x.id)}`, b); div('cell__n', b, shut ? `hand ${x.needs}` : String(n));
       b.addEventListener('click', () => { chosen[t] = { ...chosen[t], pattern: p.id, of: x.id }; dirty = true; });
@@ -159,7 +159,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     }
     div('craft__storeNote', store, 'The stores hold 999 of each and take no room in your bag.');
   };
-  const worthOf = (m: MaterialDef): number => Math.max(1, Math.round(m.ilvl * 0.45));
+  const worthOf = (m: MaterialDef): number => GOODS[m.id]!.worth;
 
   const open = (p: Page, npc: number | null): void => { page = p; at = npc; dirty = true; ui.windows.toggle('craft', true); };
   ui.on('local:workshop', ({ npc, trade }) => { const o = ordersFor(state.tales, trade)[0]; forOrder = o && state.crafts.now.includes(trade) ? o.tale : null; open(trade, npc); });

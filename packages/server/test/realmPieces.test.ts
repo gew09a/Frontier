@@ -10,6 +10,7 @@ import { REALM_PIECES } from '../src/world/realm/pieces/index.ts';
 import { DOWNSIDE } from '../src/world/realm/pieces/downside.ts';
 import { RIVERSIDE } from '../src/world/realm/pieces/riverside.ts';
 import { ROADSIDE } from '../src/world/realm/pieces/roadside.ts';
+import { DAWNSIDE } from '../src/world/realm/pieces/dawnside.ts';
 import { FENSIDE } from '../src/world/realm/pieces/fenside.ts';
 import { WOODSIDE } from '../src/world/realm/pieces/woodside.ts';
 import { postAt, ramOf } from '../src/world/realm/pieces/tuesday.ts';
@@ -230,11 +231,38 @@ const SALLOWFEN_SAYS: Record<string, readonly [stays: string, goes: string]> = {
   'piece:eleven': ['Here. That\'s his penny, then. Somebody\'s got to have it.', 'Then it\'s twelve! Now I\'ve got to do it all again!'],
   'piece:backwards': ['You\'d better have an egg. I can hear that you\'re thin.', 'You\'re looking at it! Don\'t LOOK at it!'],
   'piece:oar': ['Have that. I was going to buy a second one, and then where would we be?', 'If he asks, I\'ve got BOTH!'],
+  'piece:tilltea': ['See? You can have half my apple. A post doesn\'t eat.', 'You didn\'t say good morning! You\'re meant to say good morning to them!'],
+  'piece:saw': ['Have that. It\'s off the good leg.', 'Well, it IS a bit to the left! I can see that myself!'],
+  'piece:pleasure': ['There. That\'s his hat. No. No, he\'s under it. He\'s under it!', 'If he asks you, there\'s HAM! Tell him there\'s ham!'],
+  'piece:words': ['Keep it somewhere dry. No charge. They send me people, after.', 'It\'s mostly "Oh", you know! If one leaves it! It\'s mostly "OH"!'],
+  'piece:fainting': ['Take the threepence. TAKE it. Oh, the poor thing!', 'THAT\'S not sad! That\'s only rude!'],
+  'piece:steeple': ['Don\'t tap twice.', 'You\'re over the VESTRY! Wipe your feet!'],
+  'piece:bucket': ['Mum said, if anybody helps, they\'re to have this.', 'Then I\'ll do it by MYSELF!'],
+  'piece:small': ['I\'ll keep them shut a bit longer. It might not have noticed.', 'Don\'t make a WIND!'],
+};
+const DAWNREACH_SAYS: Record<string, readonly [stays: string, goes: string]> = {
+  'piece:aloud': ['Fold it up again for me. Where it goes. And you\'ve not said anything, have you? No.', 'It\'s all right! I\'ll just look at it till Friday!'],
+  'piece:noon': ['You can have one of these. They\'re for the throat. I don\'t think that it\'s my throat.', 'It DOES hold, doesn\'t it?'],
+  'piece:onion': ['Here, you have it. I\'d got an onion all along.', 'Never mind! I\'ll wait for the victory! It can\'t be long!'],
+  'piece:left': ['It goes so much further.', 'Left. Left. Left.'],
+  'piece:nine': ['I\'ve gone off these. Here, that was for my dinner. I\'m not hungry.', 'He\'ll not be back for them, you know!'],
+  'piece:clara': ['Would you hold this? I think that I\'m late for something.', 'It can\'t have been anything important!'],
+  'piece:trace': ['Here. That\'s the reward. I don\'t think I ought to be the one who has it.', 'If you do see him, tell him that I went LEFT!'],
+  'piece:laughs': ['You have my bread. I can\'t eat and carry.', 'You\'re making a WIND!'],
+  'piece:poplars': ['Have a cutting. Put it in front of something.', 'You want to see it in five years! You won\'t see a thing!'],
+  'piece:heel': ['You take these. I\'d like to think of them on somebody.', 'I\'ll do you a ten!'],
+  'piece:chin': ['You have this. I do gravy boats now.', 'I\'d only the chin still to do! ONLY THE CHIN!'],
+  'piece:queue': ['Here, I\'ve had this in my pocket since the one for candles. One doesn\'t like to come away with nothing.', 'It\'s MOVING! Keep together!'],
+  'piece:skin': ['You have this, it was in the drum. There\'s all sorts gets in, now.', 'This one\'s the RETREAT! It\'s much faster!'],
+  'piece:medal': ['You have one. You\'re conspicuous.', 'You\'re not one of them, are you? No. No.'],
+  'piece:spade': ['I shan\'t say anything. I\'ve put a bench.', 'No hurry! There\'s NO hurry!'],
+  'piece:sweeps': ['You\'ve been standing on the one spot, so that it stays clean. That\'s nice. Nobody\'s thought of that.', 'On the EDGE! Walk on the edge!'],
+  'piece:excellent': ['You have the other chalk. When I know them all, he\'ll have nothing left to hide behind.', 'Has it got TWO Ls?'],
 };
 /** What one has to have heard of already for some of them. */
 const HEARD = ['by_your_leave', 'fallen_twice', 'black_and_poor', 'to_rootholm', 'one_legged', 'bridge_graft', 'notice'].map((x) => `tale:elderwood:${x}` as TaleId);
 
-describe.each([['Hollowdown', 'hollowdown', [...ROADSIDE, ...RIVERSIDE, ...DOWNSIDE], HOLLOWDOWN_SAYS, 11, []], ['the Elderwood', 'elderwood', WOODSIDE, ELDERWOOD_SAYS, 16, HEARD], ['the Sallowfen', 'sallowfen', FENSIDE, SALLOWFEN_SAYS, 15, []]] as const)('those one meets on the ways of %s', (_name, region, SIDE, LAST, meantAt, heard) => {
+describe.each([['Hollowdown', 'hollowdown', [...ROADSIDE, ...RIVERSIDE, ...DOWNSIDE], HOLLOWDOWN_SAYS, 11, []], ['the Elderwood', 'elderwood', WOODSIDE, ELDERWOOD_SAYS, 16, HEARD], ['the Sallowfen', 'sallowfen', FENSIDE, SALLOWFEN_SAYS, 17, []], ['Dawnreach', 'dawnreach', DAWNSIDE, DAWNREACH_SAYS, 21, []]] as const)('those one meets on the ways of %s', (_name, region, SIDE, LAST, meantAt, heard) => {
   function out(id: string, level: number = meantAt): { a: Arena; s: SimPlayer; at: { x: number; z: number }; said: () => string[]; end: () => Scene | undefined; run: () => Run | undefined } {
     const piece = SIDE.find((m) => m.id === id)!, a = createArena(CONTINENT, 5, { start: 'continent' }), s = a.join('warrior'), lines: string[] = [];
     s.p.god = true; s.p.level = level; s.p.tales = { active: [], done: [...heard] }; teleportPlayer(a.zone, s.p, piece.at.x, piece.at.z);
@@ -259,7 +287,7 @@ describe.each([['Hollowdown', 'hollowdown', [...ROADSIDE, ...RIVERSIDE, ...DOWNS
       expect(late, `${m.id}: did not get there`).toBeLessThanOrEqual(1);
     }
   }, 480_000);
-  it('leave alone whoever is not meant', () => { for (const l of [5, 24]) for (const m of SIDE) { const o = out(m.id, l); o.a.run(3000); expect(o.run(), `${m.id} at ${l}`).toBeUndefined(); } }, 240_000);
+  it('leave alone whoever is not meant', () => { for (const l of [5, 26]) for (const m of SIDE) { const o = out(m.id, l); o.a.run(3000); expect(o.run(), `${m.id} at ${l}`).toBeUndefined(); } }, 240_000);
 });
 
 describe('over a real connection', () => {

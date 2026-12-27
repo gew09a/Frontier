@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Farms, hops and deer, and what the three teachers of the city have to say. Levels 18 to 22. */
 export const COUNTRY: Readonly<Record<string, TaleDraft>> = {
   cellars: {
-    level: 18, name: 'A Horrible House', giver: 'elias',
+    level: 19, name: 'A Horrible House', giver: 'elias',
     text: 'Everybody says foragers burnt our farms. We did it ourselves! They\'d have taken the barley. It\'s down the cellars.\n\nLift five of the traps, would you? If it\'s dry, wink at me.',
     calls: 'Under the ash! Dry\'s good! Warm isn\'t, warm is mice!',
     wait: 'Under the ash. Dry\'s good. Warm isn\'t, warm is mice.',
@@ -12,7 +12,7 @@ export const COUNTRY: Readonly<Record<string, TaleDraft>> = {
     goals: [use('cellar_trap', 5, 'Cellars looked into', 'burnt_farms'), kill(['forager', 'forager_bow'], 6, 'Foragers seen off', 'burnt_farms')], pay: { gear: ['shoulders', 'waist'] },
   },
   hop_poles: {
-    level: 18, name: 'One Good Gust', giver: 'bines',
+    level: 20, name: 'One Good Gust', giver: 'bines', after: ['home', 'spelled'],
     text: 'That\'s it, then. That\'s the hops done for. There\'s boar in, north of the mills, scratching on the poles.\n\nI don\'t suppose you\'d stand six up? And see to some of the pigs? It won\'t help.',
     calls: 'Lean on it till it bites! It won\'t bite!',
     wait: 'North of the mills. Lean on it till it bites. It won\'t bite.',
@@ -20,7 +20,7 @@ export const COUNTRY: Readonly<Record<string, TaleDraft>> = {
     goals: [use('hop_pole', 6, 'Hop poles righted', 'hop_gardens'), kill('hop_boar', 6, 'Hop boars slain', 'hop_gardens')], pay: { gear: ['feet', 'wrists'] },
   },
   collars: {
-    level: 21, name: 'If Found, Return To', giver: 'strood',
+    level: 22, name: 'If Found, Return To', giver: 'strood', after: ['dark_beacon'],
     text: 'Keep your voice down, there\'s a hind.\n\nHounds. Forty, from the good houses, put out to fend. I could shoot them. They sit when you raise your arm. Wear one out, buckle a collar on, and point it downhill. Six.',
     calls: 'Two fingers\' room! They remember what a collar means!',
     wait: 'Buckle at the side. Two fingers\' room.',
@@ -28,7 +28,7 @@ export const COUNTRY: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Old Collar', 'Buckling the collar', 'weak', 'kennel_hound', 6, 'Hounds collared', 'the_chase')], pay: { gear: ['neck', 'head'] },
   },
   perquisite: {
-    level: 22, name: 'The King\'s, by Right', giver: 'strood', after: ['collars'], hard: true, weight: 1.6,
+    level: 22, name: 'The King\'s, by Right', giver: 'strood', after: ['collars', 'walls'], hard: true, weight: 1.6,
     text: 'One stag\'s the King\'s, and every autumn he\'d come and take it. Four years he\'s not come.\n\nIt\'s as tall as my hut. It stands on the ride, and waits for him. It\'ll have to be you.',
     calls: 'He\'ll lower his head to you first! It\'s manners! Then get off the line!',
     wait: 'He\'ll lower his head to you first. It\'s manners. Then get off the line.',
@@ -37,7 +37,7 @@ export const COUNTRY: Readonly<Record<string, TaleDraft>> = {
   },
   // ── Three lessons ──
   elbow: {
-    level: 20, name: 'Keep the Elbow In', giver: 'isaura', classId: 'warrior', weight: 1.2,
+    level: 21, name: 'Keep the Elbow In', giver: 'isaura', after: ['spelled'], classId: 'warrior', weight: 1.2,
     text: 'You swing as if somebody were watching.\n\nThe footmen of the Terraces stand well, and they don\'t believe that they can lose. Beat one until his knees go. And then, instead of finishing, tuck his elbow in. Five.',
     calls: 'They\'ll hate you for it! You may tell them who sent you!',
     wait: 'Elbow. In. You may tell them who sent you.',
@@ -45,7 +45,7 @@ export const COUNTRY: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('A Firm Hand', 'Correcting the elbow', 'weak', 'footman', 5, 'Elbows corrected', 'terraces')], pay: { gear: ['weapon', 'chest'], ilvl: 22 },
   },
   buckets: {
-    level: 20, name: 'Practice Is in the Yard', giver: 'loy', classId: 'mage', weight: 1.2,
+    level: 21, name: 'Practice Is in the Yard', giver: 'loy', after: ['spelled'], classId: 'mage', weight: 1.2,
     text: 'The water on the Slow Meadows has stood so long that it walks about. It\'s bored.\n\nI should like to know what it thinks about. Tire one, dip the jar, and put the lid on. Four, please.',
     calls: 'Before it finishes the thought! If your sleeve\'s wet, it\'s thinking about you!',
     wait: 'Lid on quickly. If your sleeve\'s wet, that one\'s still thinking about you.',
@@ -53,7 +53,7 @@ export const COUNTRY: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Stoppered Jar', 'Dipping the jar', 'weak', 'standing_water', 4, 'Jars filled', 'slow_meadows')], pay: { gear: ['weapon', 'offhand'], ilvl: 22 },
   },
   pigeons: {
-    level: 20, name: 'Count the Chimneys', giver: 'shaw', classId: 'ranger', weight: 1.2,
+    level: 21, name: 'Count the Chimneys', giver: 'shaw', after: ['spelled'], classId: 'ranger', weight: 1.2,
     text: 'Forget trees. A city\'s only a wood where the birds have rent to pay.\n\nLook at Dawnhold from Crown Hill, from the swan hedges, from the old Customs House. Tell me what\'s flying over which quarter, and what isn\'t.',
     calls: 'Look at what they\'re avoiding! And don\'t shoot anything!',
     wait: 'Look at what they\'re avoiding. That\'s where to look.',

@@ -4,14 +4,14 @@ import type { TaleDraft } from '../../../draft.ts';
 /**
  * The thread of the fen (`page`): after dark a light goes up in the south, stays up for as long as it takes to say one thing, and goes down.
  * Everybody has seen it, and everybody has another word for it: a barge, a robber's lamp, a moth, marsh gas, the shine on a window, a dead man
- * with a candle, a heron. Each of them can be looked into, where that person lives, and each time it goes up again. It is Sabeth, the first
+ * with a candle. Each of them can be looked into, where that person lives, and each time it goes up again. It is Sabeth, the first
  * Reeve's wife, who holds the hurdles, and it means that she cannot any more. For ninety years they have taken it to mean "send me another one".
  * Four of its pages stand with the stories they belong to: arrivals (keep.ts), short_reed and nineteenth (stilts.ts), tobias (waiting.ts).
  * The first is Nib's, who counts everything, and so is the last: there is one more light, in the north, and that one does not ask.
  */
 export const LIGHT: Readonly<Record<string, TaleDraft>> = {
   riding_lights: {
-    page: 2, level: 12, name: 'Somebody Left It On', giver: 'wilkin', after: ['arrivals'], weight: 0.6,
+    page: 2, level: 12, name: 'Somebody Left It On', giver: 'wilkin', after: ['arrivals'], weight: 1,
     text: 'A light? That\'ll be a barge. They come down with the lamp still going, and nobody aboard. It can burn for a week. I always think that\'s rather loyal.\n\nWould you turn them down, on the Drift? There are four.',
     calls: 'There\'s a little wheel on the side! Say something to it first! I do!',
     wait: 'There\'s a little wheel on the side. Say something to it first. I do.',
@@ -20,7 +20,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('riding_light', 4, 'Riding lights turned down', 'drift')], pay: { gear: ['head', 'back'] },
   },
   false_lights: {
-    page: 3, level: 13, name: 'There Is No Light', giver: 'idony', after: ['riding_lights'], weight: 0.8,
+    page: 3, level: 13, name: 'There Is No Light', giver: 'idony', after: ['riding_lights'], weight: 0.9,
     text: 'Nib again. Very well. Item, lamps, at Hurry Bend. They hang them out over the shallows, and a barge takes them for a landing. That is your light in the south.\n\nFive, to be put out. After that I should be obliged if nobody saw anything.',
     calls: 'And you need not tell Nib that you went!',
     wait: 'South, over the bridges. They are not even good poles.',
@@ -29,15 +29,15 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('false_light', 5, 'False lights put out', 'hurry_bend')], pay: { gear: ['wrists', 'legs'] },
   },
   not_a_moth: {
-    page: 4, level: 14, name: 'It Is Not a Moth', giver: 'dribble', after: ['false_lights'], weight: 0.9,
-    text: 'They say it is a moth. I have looked at our moths, and they are not it. But I have only ever looked from the back.\n\nLook at five of them from the front. I would like to be wrong. It would be quieter.',
+    page: 4, level: 14, name: 'It Is Not a Moth', giver: 'dribble', after: ['false_lights'], weight: 1.1,
+    text: 'They say it is a moth. I have looked at our moths, and they are not it. But I have only ever looked from the back.\n\nLook at four of them from the front. I would like to be wrong. It would be quieter.',
     calls: 'Do not let it look at you first. It is warm, and then it is not.',
     wait: 'They go round and round. That is how one knows it is a moth.',
     done: 'No. A moth goes round. That one goes up, and it waits, and it goes down. It is polite.\n\nI think it is somebody who has a question. Ask the ones who dig. They have the light in their eyes all evening.',
-    goals: [collect('lantern_moth', 5, 'Moths, seen from the front', 'lantern_island', 0.7)], pay: { gear: ['neck', 'hands'] },
+    goals: [collect('lantern_moth', 4, 'Moths, seen from the front', 'lantern_island', 0.75)], pay: { gear: ['neck', 'hands'] },
   },
   unlicensed: {
-    page: 5, level: 14, name: 'Applying for Drainage', giver: 'ambrose', ender: 'dorcas', after: ['not_a_moth'], weight: 0.7,
+    page: 5, level: 14, name: 'Applying for Drainage', giver: 'ambrose', ender: 'dorcas', after: ['not_a_moth'], weight: 0.8,
     text: 'Ah, the light! Marsh gas, my dear friend. It rises, it burns, it sinks. It is the land itself, applying for drainage.\n\nThere are five such flames at the Cuttings. Lay a turf on each, and yours will go out with them. Then do tell my forewoman. She stands and looks at it.',
     calls: 'Do mind the eyebrows! One is never quite the same without!',
     wait: 'A wet turf, and stand to one side.',
@@ -71,7 +71,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('grave_lamp', 5, 'Lamps pinched out', 'posts')], pay: { gear: ['head', 'legs'] },
   },
   shutters: {
-    page: 9, level: 16, name: 'We Call It a Heron', giver: 'bet', after: ['no_post'], weight: 0.8,
+    level: 16, name: 'We Call It a Heron', giver: 'bet', after: ['no_post', 'relief'], weight: 0.8,
     text: 'Shut the door. Is it shut?\n\nWe don\'t look at it. It\'s a heron. But the wind has had five of our shutters, and now you can see it from the beds, and the children ask.\n\nThey\'ll be in the dead wood, east. I\'ll have them up by tonight.',
     calls: 'The green ones! And if you look south, you look at your feet!',
     wait: 'Green ones. If the roots have got hold of one, ask, and then pull.',
@@ -80,7 +80,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('lost_shutter', 5, 'Shutters brought back', 'standing_wood')], pay: { gear: ['shoulders', 'chest'] },
   },
   relief: {
-    page: 11, level: 17, name: 'Out on Loan', giver: 'ines', after: ['short_reed'], weight: 0.8,
+    page: 10, level: 17, name: 'Out on Loan', giver: 'ines', after: ['short_reed'], weight: 0.9,
     text: 'I\'ve had that for a candle. I put the soup on by it.\n\nBut over there they label everything. So if somebody\'s got a lamp out, there\'s a gap on a shelf, and a label. West, among the lamps. Look along four of them, and read me the gap.',
     calls: 'Read it, don\'t take it! She\'ll want to know where to put it back!',
     wait: 'Not the lamps. The place where there isn\'t one.',
@@ -88,7 +88,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('lamp_shelf', 4, 'Shelves of lamps read', 'keeping')], pay: { gear: ['ring', 'back'] },
   },
   answer: {
-    page: 14, level: 18, name: 'Up, and Hold It There', giver: 'caleb', after: ['nineteenth'], hard: true, weight: 2.2,
+    page: 13, level: 18, name: 'Up, and Hold It There', giver: 'caleb', after: ['nineteenth'], hard: true, weight: 2.2,
     text: 'You want her lit? I\'ve kept the wick trimmed. I never liked to ask what for.\n\nUp, and don\'t bring it down. On the downs that\'s "coming", Mrs Mudge says. They\'re waiting for you to start, all round the fen.\n\nAnything out there that\'s lost its way will want to come in. You\'ll have to stand in the door.',
     calls: 'Gently with the wheel! She\'s been cleaned a good deal more than she\'s been used!',
     wait: 'Light her, and stand in the door. I\'ll be behind you. I\'ve got a cloth.',
@@ -97,7 +97,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [defend('great_lamp', [['marsh_light'], ['settled'], ['late_passenger'], ['standing_water']], 18, 'The Folly lit, and kept lit', 'folly')], pay: { gear: ['weapon', 'chest', 'trinket'], rarity: 'rare' },
   },
   not_ours: {
-    page: 15, level: 18, name: 'The One That Doesn\'t Ask', giver: 'nib', ender: 'skerrow:isa', after: ['answer'], weight: 0.6,
+    page: 14, level: 18, name: 'The One That Doesn\'t Ask', giver: 'nib', ender: 'skerrow:isa', after: ['answer'], weight: 0.6,
     text: 'I counted them, and I ran out of page! Even the Reeve!\n\nOnly there\'s one that isn\'t ours. It\'s north, past the big wood, where the cliffs are. It\'s ever so pretty. It goes round and round, and it never waits.\n\nI don\'t think that one\'s asking. I think it wants something. Would you go and see whose it is?',
     calls: 'Ask whoever counts! There\'s always somebody who counts! You\'ll still be number eleven!',
     wait: 'North, till there are cliffs. Ask whoever counts. There\'s always somebody.',
