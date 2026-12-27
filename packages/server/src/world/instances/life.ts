@@ -67,7 +67,7 @@ export interface DungeonLife {
   /** Share of the usual rest between two abilities. */
   pace(e: EnemyEntity): number;
   /** What a mistake costs this player that is written down as `share` of a life, in a fight for so many. */
-  cost(p: PlayerEntity, share: number, size?: number): number;
+  cost(p: PlayerEntity, share: number, size?: number, without?: number): number;
   /** How it hits between its abilities: softer for few. */
   autoOf(e: EnemyEntity): EnemyEntity['def']['auto'];
   readonly entrance: { x: number; z: number; yaw: number };
@@ -130,8 +130,8 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     point: def.checkpoints[0]!, before: new Map(), size: 1, startedAt: zone.now, endedAt: null, version: 1,
     castScale: (e) => interruptibleCastScale(e.measuredFor || life.size),
     pace(e) { const n = e.measuredFor || life.size, own = e.post?.boss ? life.bosses.get(e.post.boss)?.def.pace : undefined; return paceScale(n, e.def.rank) * (own === undefined ? 1 : forPlayers(own, n)); },
-    cost: (p, share, size) => dressedLife(p.classId, Math.min(p.level, def.levels[1])) * share * mistakeScale(size || life.size),
-    autoOf(e) { const a = e.def.auto, k = blowScale(e.measuredFor || life.size); if (k === 1) return a; const key = `${e.def.id}:${k}`; let s = softer.get(key); if (!s) softer.set(key, s = { ...a, base: a.base * k, coeff: a.coeff * k }); return s; },
+    cost: (p, share, size, without) => dressedLife(p.classId, Math.min(p.level, def.levels[1])) * share * mistakeScale(size || life.size, without),
+    autoOf(e) { const a = e.def.auto, k = blowScale(e.measuredFor || life.size, e.without); if (k === 1) return a; const key = `${e.def.id}:${k}`; let s = softer.get(key); if (!s) softer.set(key, s = { ...a, base: a.base * k, coeff: a.coeff * k }); return s; },
     entrance: def.checkpoints[0]!,
     get checkpoint() { return life.point; },
     way(e, x, z) {
