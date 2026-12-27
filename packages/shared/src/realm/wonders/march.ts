@@ -21,5 +21,5 @@ export const MARCH_WONDERS: Readonly<Record<string, Wonder>> = {
   sixty_nests: { floor: [[0, 1, 4, 0.1], ...way(8, 31, 2.6, 0.14)], pieces: () => [['helmet_nest', 0, -9]] },
   eyes_down: { floor: way(-33, 37, 3.4, 0.4), pieces: () => [['seated_giant', 0, -14]] },
   a_larger_sheep: { floor: [[0, 1, 5, 0.14], [21, 5, 4, 0.14], ...way(8, 32)], pieces: () => [['wall_throne', 0, -11]] },
-  this_morning: { floor: [[0, 1, 6, 0.2], [20, 2, 4, 0.2], ...way(8, 33)], pieces: () => [['carved_cliff', 0, -10]] },
+  this_morning: { floor: [[0, 1, 6, 0.2], [20, 2, 4, 0.2], ...way(8, 33)], pieces: () => [['carved_cliff', 0, -12.6]] },
 };

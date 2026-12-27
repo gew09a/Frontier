@@ -14,6 +14,8 @@ import { MARCH_WONDERS } from './wonders/march.ts';
 import { REACH_WONDERS } from './wonders/reach.ts';
 import { GLOAM_WONDERS } from './wonders/gloam.ts';
 import type { Wonder } from './wonders/kit.ts';
+import { LIMBS } from './wonders/limbs.ts';
+import { WYRM_WONDERS } from './wonders/wyrm.ts';
 import { CROWN_WONDERS } from './wonders/crown.ts';
 import { CINDER_WONDERS } from './wonders/cinder.ts';
 import { PALE_WONDERS } from './wonders/pale.ts';
@@ -28,7 +30,7 @@ import { WOODS_WONDERS } from './wonders/woods.ts';
  * rider, a tor, a yard full of ships. One file for each country in wonders/. The plan as it is baked says where the middle of a place lies and which way it faces; what
  * stands here is laid over it when the land is there, on both sides alike. Nothing is drawn by lot that would have to be told.
  */
-const WONDERS: Readonly<Record<string, Wonder>> = { ...DOWNS_WONDERS, ...COAST_WONDERS, ...REACH_WONDERS, ...MARCH_WONDERS, ...VELDT_WONDERS, ...JADE_WONDERS, ...DUNES_WONDERS, ...FROST_WONDERS, ...PALE_WONDERS, ...CINDER_WONDERS, ...CROWN_WONDERS, ...FENS_WONDERS, ...WOODS_WONDERS, ...GLOAM_WONDERS };
+export const WONDERS_BY_HEART: Readonly<Record<string, Wonder>> = { ...DOWNS_WONDERS, ...COAST_WONDERS, ...REACH_WONDERS, ...MARCH_WONDERS, ...VELDT_WONDERS, ...JADE_WONDERS, ...DUNES_WONDERS, ...FROST_WONDERS, ...PALE_WONDERS, ...CINDER_WONDERS, ...CROWN_WONDERS, ...WYRM_WONDERS, ...FENS_WONDERS, ...WOODS_WONDERS, ...GLOAM_WONDERS };
 
 const heartOf = (plan: Pick<RegionPlan, 'book'>, h: Heart): string | undefined => plan.book.draft.areas[h.area.slice(h.area.indexOf(':') + 1)]?.heart;
 /** Where the middle of it lies: the plan only knows the spot where there is something to do. */
@@ -37,25 +39,31 @@ function middleOf(h: Heart, name: string): { at(right: number, before: number): 
   return { yaw: h.yaw, at: (right, before) => ({ x: x + right * c + before * s, z: z - right * s + before * c }) };
 }
 /** Whether all of it would stand on dry ground, with its middle there. For whoever looks for the site. */
-export const wouldBeDry = (name: string, area: string, at: (right: number, before: number) => Spot): boolean => (WONDERS[name]?.pieces(mulberry32(hashString(`${area} wonder`))) ?? []).every(([, right, before]) => { const p = at(right, before); return dry(p.x, p.z); });
+export const wouldBeDry = (name: string, area: string, at: (right: number, before: number) => Spot): boolean => (WONDERS_BY_HEART[name]?.pieces(mulberry32(hashString(`${area} wonder`))) ?? []).every(([, right, before]) => { const p = at(right, before); return dry(p.x, p.z); });
 /** Every one of them with its pieces as they stand on the land, for tests and for tools. */
 export function wondersOf(plan: Pick<RegionPlan, 'book' | 'hearts'>): { area: string; name: string; middle: Spot; yaw: number; pieces: Structure[] }[] {
   return plan.hearts.flatMap((h) => {
-    const name = heartOf(plan, h), w = name && WONDERS[name]; if (!name || !w) return [];
+    const name = heartOf(plan, h), w = name && WONDERS_BY_HEART[name]; if (!name || !w) return [];
     const m = middleOf(h, name), rng = mulberry32(hashString(`${h.area} wonder`));
-    return [{ area: h.area, name, middle: m.at(0, 0), yaw: h.yaw, pieces: w.pieces(rng).map(([kind, right, before, turn = 0, s = 1, look], i): Structure => ({ kind, ...m.at(right, before), yaw: h.yaw + turn, s, seed: look === undefined ? hashString(`${h.area} ${i}`) % 4096 : look + 60 })) }];
+    const pieces = w.pieces(rng).map(([kind, right, before, turn = 0, s = 1, look], i): Structure => ({ kind, ...m.at(right, before), yaw: h.yaw + turn, s, seed: look === undefined ? hashString(`${h.area} ${i}`) % 4096 : look + 60 }));
+    return [{ area: h.area, name, middle: m.at(0, 0), yaw: h.yaw, pieces: pieces.flatMap((p) => [p, ...limbsOf(p)]) }];
   });
+}
+/** Its elbows and heels, which one runs into although its footprint knows nothing of them. */
+export function limbsOf(p: Structure): Structure[] {
+  const c = cos(p.yaw), s = sin(p.yaw);
+  return ((LIMBS as Partial<Record<StructureKind, readonly (readonly [number, number, number])[]>>)[p.kind] ?? []).map(([right, before, r]): Structure => ({ kind: 'limb', x: p.x + (right * c + before * s) * p.s, z: p.z + (before * c - right * s) * p.s, yaw: 0, s: r * p.s, seed: 0 }));
 }
 
 /** The way up to each of them, from its gate outwards: where that begins, and which way it looks. One sees the place from there, and nothing else may stand in between. */
 export const avenuesOf = (plan: Pick<RegionPlan, 'book' | 'hearts'>): (Spot & { yaw: number; area: string })[] => plan.hearts.flatMap((h) => { const name = heartOf(plan, h); if (!name) return []; const m = middleOf(h, name), g = (HEARTS as Record<string, { gates?: readonly (readonly [number, number])[] }>)[name]?.gates?.[0] ?? [0, 20], out = atan2(g[0], g[1]); return [{ ...m.at(g[0], g[1]), yaw: h.yaw + out, area: h.area }]; });
 
 /** What one walks on there, for whoever paints the ground. */
-export const wonderFloors = (plan: RegionPlan): { x: number; z: number; r: number; grade: number }[] => plan.hearts.flatMap((h) => { const name = heartOf(plan, h), floor = name && WONDERS[name]?.floor; if (!name || !floor) return []; const m = middleOf(h, name); return floor.map(([right, before, r, grade]) => ({ ...m.at(right, before), r, grade })); });
+export const wonderFloors = (plan: RegionPlan): { x: number; z: number; r: number; grade: number }[] => plan.hearts.flatMap((h) => { const name = heartOf(plan, h), floor = name && WONDERS_BY_HEART[name]?.floor; if (!name || !floor) return []; const m = middleOf(h, name); return floor.map(([right, before, r, grade]) => ({ ...m.at(right, before), r, grade })); });
 
 /** What the plan has put round the middle of such a place, as it stands there in the end: some of it is something else, and some of it is gone. */
 function dressed(list: readonly Structure[], name: string, middle: Spot, yaw: number): Structure[] {
-  const { as, gone } = WONDERS[name]!, c = cos(yaw), s = sin(yaw), near = (o: Structure): { right: number; before: number; d: number } => { const x = o.x - middle.x, z = o.z - middle.z; return { right: x * c - z * s, before: x * s + z * c, d: hypot(x, z) }; };
+  const { as, gone } = WONDERS_BY_HEART[name]!, c = cos(yaw), s = sin(yaw), near = (o: Structure): { right: number; before: number; d: number } => { const x = o.x - middle.x, z = o.z - middle.z; return { right: x * c - z * s, before: x * s + z * c, d: hypot(x, z) }; };
   if (as) for (const o of list) { const to = as[o.kind]; if (to && near(o).d < (to[2] ?? 60)) { o.kind = to[0]; if (to[1] !== undefined) o.s = to[1]; } }
   return gone ? list.filter((o) => { const n = near(o); return !gone.some(([x, z, r, kinds]) => kinds.includes(o.kind) && sq(n.right - x) + sq(n.before - z) < r * r); }) : [...list];
 }
