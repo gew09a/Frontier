@@ -13,7 +13,7 @@ export const WINDOWS: Readonly<Record<string, TaleDraft>> = {
   },
   open_shutters: {
     level: 41, name: 'Every One of Them', giver: 'hesper', after: ['unopened', 'nine_faces'], hard: true, group: 2, weight: 2.4,
-    text: 'Not one chink. I\'ve said that all my life. Tonight it\'s all of them, and the lamp facing out.\n\nOpen six in the High Numbers. Then put the lamp in the last window, and stay till he\'s burnt down. Not blown out. Burnt.',
+    text: 'Not one chink. I\'ve said that all my life. Tonight it\'s all of them, and the lamp facing out.\n\nOpen six in the High Numbers. Then put the lamp in the last window, and stay till he\'s burnt down. Not blown out.',
     calls: 'I\'ve got wax all under my nails! I shall never get it out!',
     wait: 'I\'ve got wax all under my nails. I shall never get it out.',
     done: 'They came up the street, all those hats. Every one to his own window. I had Alys. She put up her hand to the glass. And then they\'d both gone.\n\nThere\'s not a light in the town. And I can see my hand. Why?',

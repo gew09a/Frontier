@@ -23,7 +23,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   },
   hatbox_dinner: {
     level: 41, name: 'Dinner, Continued', giver: 'lantern', ender: 'tray', after: ['hatbox_password'], hard: true, weight: 1.5,
-    text: 'So who was sent? There\'s a palace under the Skylights, and every post there is has a card on their dinner table.\n\nThey don\'t like to be interrupted. Go in strength. Then ask Mr. Tray.',
+    text: 'So who was sent? There\'s a palace under the Skylights, and every post has a card on the dinner table.\n\nThey don\'t like to be interrupted. Go in strength. Then ask Mr. Tray.',
     calls: 'And if you\'re late, say so! It saves nine hundred years!',
     wait: 'The Skylights. After that Rimewatch, and the Under-Butler. He\'ll be expecting you. He always is.',
     done: '"Midmost, the Gate, Keeper of." I have tied it to your string. And one behind it, for "Relief". That one is blank.\n\nOne leaves it blank until one knows who will come. Shall I fill it in? Or would you sooner see the place first?',

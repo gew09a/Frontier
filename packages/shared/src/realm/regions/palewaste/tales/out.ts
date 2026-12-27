@@ -61,7 +61,7 @@ export const OUT: Readonly<Record<string, TaleDraft>> = {
   },
   out_of_the_ice: {
     level: 39, name: 'He Always Shook It', giver: 'ned', after: ['both_names'], minLevel: 37, weight: 1.3,
-    text: 'I\'m being Big Ned. There\'s a hand comes up out of the ice, southeast, and he always got down and shook it. What if it shakes back?\n\nYou do it. And have a look at a box by the road that nobody picks up.',
+    text: 'I\'m being Big Ned. There\'s a hand comes up out of the ice, southeast, and he always got down and shook it. What if it shakes back?\n\nYou do it. And there\'s a box by the road that nobody picks up.',
     calls: 'I\'ve been practising on the pump!',
     wait: 'I\'ve been practising on the pump.',
     done: 'It was warm? And the box was a trap! I said so to the bay.\n\nI went out there last night with my glove off. I said, "I\'m for Big Ned." I\'m not telling anybody what it did. But I\'m not frightened of it now.',

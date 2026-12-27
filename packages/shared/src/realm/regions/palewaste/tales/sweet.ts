@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const SWEET: Readonly<Record<string, TaleDraft>> = {
   to_finish: {
     level: 37, name: 'To Finish', giver: 'tansy', after: ['labels', 'a_horse'], weight: 1.3,
-    text: 'That\'s Backsoon\'s k! She\'d gone for something for the sweet, and we never knew what! And the rest of the menu\'s on the back of Wick\'s horse. "To finish: Snow, with honey and glass apples."\n\nThere\'s a glass apple tree, east along the road!',
+    text: 'That\'s Backsoon\'s k! She\'d gone for something for the sweet, and we never knew what! The menu\'s on the back of Wick\'s horse. "To finish: Snow, with honey and glass apples."\n\nThere\'s a glass apple tree, east along the road!',
     calls: 'I\'m not nervous! It\'s only been nine hundred years!',
     wait: 'I\'ve dropped two bowls. I\'m not nervous, I\'m out of practice, it\'s only been nine hundred years.',
     done: 'It\'s like ice, but it\'s got that whole afternoon in it! I cut one. I had to.\n\nSo there\'s honey still to get. And I tried the snow outside, and it\'s tired. It wants to be the first of it. It wants to be a treat.',

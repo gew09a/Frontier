@@ -53,7 +53,7 @@ export const SHUTTERS: Readonly<Record<string, TaleDraft>> = {
   },
   landlord: {
     level: 40, name: 'Has Been Very Patient', giver: 'cress', after: ['fourth_candle'], hard: true, group: 2, weight: 1.8, minLevel: 38,
-    text: 'They\'ve stopped coming. The last one pointed up the hill, and ran. There\'s a big one, by the Still Pool, and he won\'t wait to be asked in.\n\nI don\'t say he isn\'t owed. But you can\'t be owed Mrs Pettifer next door.',
+    text: 'They\'ve stopped coming. The last one pointed up the hill, and ran. There\'s a big one, by the Still Pool, who won\'t wait to be asked in.\n\nI don\'t say he isn\'t owed. But you can\'t be owed Mrs Pettifer next door.',
     calls: 'And take him the bowl back! After, I mean! When he can hold it!',
     wait: 'Take him the bowl back. After, I mean. When he can hold it.',
     done: 'He sat down? With his knees up? And you put a light in, and he got smaller. He\'ll have been that size to begin with. It\'s only waiting that does it.\n\nThey\'re back. Third candle, on the dot. I\'ve had to buy a second tin.',
