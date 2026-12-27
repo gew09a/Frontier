@@ -95,15 +95,29 @@ def limit(lv, s, grade, fixed, rounds=60):
     return v
 
 
-def draw(paths, h5, rivers, d_river, half_river, level_river, d_still, l_still, cell=5.0, steepest=STEEPEST):
-    """Cell paths into roads with bends one can ride, a profile, bridges and fords."""
+def draw(paths, h5, rivers, d_river, half_river, level_river, d_still, l_still, cell=5.0, steepest=STEEPEST, wide=False):
+    """Cell paths into roads with bends one can ride, a profile, bridges and fords. `wide`: in open land the bends are as wide as it lets them be."""
     out, bridges = [], []
     joints = {}
     for p in paths:
         c = p['cells'].astype(float)
         x, z = c[:, 0] * 10 - HALF, c[:, 1] * 10 - HALF
         x, z = resample([x, z], 10)
-        x, z = ease(x, 2.6), ease(z, 2.6)
+        if wide:
+            def bad(a, b):
+                # What the hill and the water have against this line: metres it climbs too steeply, and metres along a bed.
+                y = sample(h5, a, b, cell)
+                far = np.hypot(np.diff(a), np.diff(b)) + 1e-6
+                return float(np.maximum(np.abs(np.diff(y)) - 0.24 * far, 0).sum() + 0.15 * far[sample(d_river, a, b, cell)[1:] < sample(half_river, a, b, cell)[1:] + 12].sum())
+            tight = ease(x, 2.6), ease(z, 2.6)
+            for e in (9.0, 6.5, 4.5, 3.4):
+                broad = ease(x, e), ease(z, e)
+                if len(x) > 4 * e and bad(*broad) < bad(*tight) + 1.5:
+                    tight = broad
+                    break
+            x, z = tight
+        else:
+            x, z = ease(x, 2.6), ease(z, 2.6)
         x, z = resample([x, z], 6)
         # An end that lies on another road lies on it exactly.
         lv = sample(h5, x, z, cell).astype(float)

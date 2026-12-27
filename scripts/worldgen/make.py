@@ -100,7 +100,7 @@ def people(done):
 
 
 def sculpt(done):
-    return X.anew(done, say)
+    return X.anew(done, say, grows, read()[1])
 
 
 def grows(done):
@@ -142,10 +142,11 @@ def grows(done):
 
 def pack(done):
     done = dict(done, **{k: done['sculpt'][k] for k in ('people', 'water', 'shape')})
-    k, p, w = grows(done), done['people'], done['water']
-    # Outside the countries that were made anew every map stays what it was, to the last cell.
-    old, mine = read()[1], done['sculpt']['new']['w'] > 0
-    k['maps'] = {name: np.where(mine, m, old[name]).astype(np.uint8) for name, m in k['maps'].items()}
+    p, w, k = done['people'], done['water'], dict(maps=done['sculpt'].get('maps'))
+    if not k['maps']:
+        # Outside the countries that were made anew every map stays what it was, to the last cell.
+        k, old, mine = grows(done), read()[1], done['sculpt']['new']['w'] > 0
+        k['maps'] = {name: np.where(mine, m, old[name]).astype(np.uint8) for name, m in k['maps'].items()}
     for r, line in shares(k['maps']['biomeA'], p['region'], ten(p['h'])):
         say(f'  {r:12s}', line)
     say('packing')

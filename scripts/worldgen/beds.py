@@ -1,9 +1,10 @@
 """Lines of water and lava as parts of the land: how they step down, how wide they get, what bed they lie in, how they begin and end."""
+import cv2
 import numpy as np
 
 import water as H
 from native import fbm
-from relief import HALF, SEED, smooth
+from relief import HALF, SEED, blur, smooth
 
 
 def way(pts, seed, wild=16.0, step=8.0):
@@ -22,20 +23,21 @@ def way(pts, seed, wild=16.0, step=8.0):
     return H.resample([x, z], step)
 
 
-def falls(lv, s, seed, storey=14.0, gentle=0.20):
-    """A steady slope into stretches that hardly fall and steps between them, none as high or as far apart as the next."""
+def falls(lv, s, seed, storey=14.0, gentle=0.20, cut=False):
+    """A steady slope into stretches that hardly fall and steps between them, none as high or as far apart as the next.
+    `cut`: at the lip of a fall the water stands as high as the land, and below it in a gorge that opens downstream; it never stands higher."""
     slope = H.ease(np.maximum(-np.gradient(lv, s), 0), 4)
     k = lv / storey + 0.55 * fbm(s, np.full(len(s), seed * 9.3), SEED + 762, 260, 2)
     f = k - np.floor(k)
-    bent = (np.floor(k) + gentle * f + (1 - gentle) * smooth(0.0, 0.07, f)) * storey - (k - lv / storey) * storey
+    bent = (np.floor(k) + gentle * f + (1 - gentle) * (smooth(0.93, 1.0, f) if cut else smooth(0.0, 0.07, f))) * storey - (k - lv / storey) * storey
     out = lv + (bent - lv) * smooth(0.015, 0.05, slope)
     return np.minimum.accumulate(out)
 
 
-def headwall(lv, calm, out, side):
+def headwall(lv, calm, out, side, wide=1.0):
     """How high a stream counts for the ground `out` metres from its bank. Over a fall the rock stands as wide as a row of houses on one
     side, so that the fall comes over a wall and not down a post; on the other side the ground goes round it as a slope, and so do people."""
-    return lv + (calm - lv) * np.where(side > 0, smooth(42, 95, out), smooth(7, 30, out))
+    return lv + (calm - lv) * np.where(side > 0, smooth(42 * wide, 95 * wide, out), smooth(7 * wide, 30 * wide, out))
 
 
 def pools(lv, s, half, least=4.0):
@@ -66,30 +68,46 @@ def widths(lv, s, middle, seed, room=None):
     return half if room is None else np.minimum(half, np.maximum(room, middle * 0.6))
 
 
-def meet(floor, level, out, room, rise=0.14, wall=2.4):
-    """Ground that belongs to a line: it rises gently from the banks for as long as there is room, and beyond that stands a wall, or nothing."""
+def meet(floor, level, out, room, rise=0.14, wall=2.4, even=None):
+    """Ground that belongs to a line: it rises gently from the banks for as long as there is room, and beyond that stands a wall, or nothing.
+    `even`: the level without its steps. Where it is given and the land falls away to one side, it does so only a good way off, or the river
+    would run on a dyke."""
     upper = level + rise * out + wall * np.maximum(out - room, 0)
     lower = level - 0.30 * out - 1.8 * np.maximum(out - 60, 0)
+    if even is not None:
+        lower = level + (np.minimum(level, even) - level) * smooth(6, 45, out) - 0.03 * out - 0.22 * np.maximum(out - 45, 0)
+        lower = floor + np.maximum(lower - floor, 0) * (1 - smooth(70, 190, out))
     # What lies in the sea is no ground that comes to meet anything.
     return np.where(floor < 0, floor, np.clip(floor, lower, upper))
 
 
-def shape(r, seed):
+def shape(r, seed, stay=None, tame=False, young=False, cut=False):
     """What a river gets that so far was a line of one width in a plain trough: steps, pools, broad and narrow, a steep bank outside every bend and a bar inside."""
     x, z = r['x'], r['z']
     s, n = H.along(x, z), len(x)
     middle = np.maximum(np.maximum.accumulate(r['half']) * 1.15, 2.1)
-    lv = falls(r['level'], s, seed, 10.0, 0.18)
+    lv = falls(r['level'], s, seed, 10.0, 0.18, cut)
     ends = 1 - smooth(0, 40, np.minimum(s, s[-1] - s))
     lv = np.minimum.accumulate(lv + (r['level'] - lv) * ends)
     lv[-1] = r['level'][-1]
+    if stay is not None and stay.any():
+        # Where a road goes through it or over it that nobody lays anew, the water stands as high as it did.
+        least = np.maximum.accumulate(np.where(stay > 0.98, r['level'], -1e9)[::-1])[::-1]
+        lv = np.minimum.accumulate(np.maximum(lv + (r['level'] - lv) * stay, least))
     slope = H.ease(np.maximum(-np.gradient(lv, s), 0), 1.2)
     half = widths(lv, s, middle, seed)
+    if tame:
+        # Where people live beside it, it stays about as wide as they know it, and just as wide under their bridges.
+        half = r['half'] * np.clip(half / middle, 0.78, 1.3)
+        half = half + (r['half'] - half) * stay
+    if young:
+        # Out of the rock comes a brook, not a river.
+        half = np.maximum(half * (0.35 + 0.65 * smooth(0, 190, s)), np.minimum(half, 1.6))
     # Under a fall it has dug itself a pool.
-    pool = pools(lv, s, half, 3.0)
+    pool = pools(lv, s, half, 3.0) * (0 if tame else 1)
     half = np.minimum(half * (1 + 1.1 * pool), middle * 2.4)
     to_sea = r['level'][-1] < 0.05
-    if to_sea:
+    if to_sea and not tame:
         half = half * (1 + 1.1 * (1 - smooth(10, 110, s[-1] - s)))
     turn = np.clip(1.6 * turning(x, z), -1, 1)
     bar = 1.2 + 0.9 * half * (1 - smooth(0.06, 0.3, slope)) + 1.5
@@ -107,7 +125,91 @@ def worth(w, lines, sites):
     return [r for r in lines if not stroke(r)]
 
 
-def rivers(w, lines, floor, edge, sea, sites):
+def joined(w, lines):
+    """What flows into a larger river ends where it first touches it, and does not run on beside it in the same bed."""
+    out = list(lines)
+    for i, r in enumerate(out):
+        there = (r['x'] > w.x0) & (r['x'] < w.xs[0, -1]) & (r['z'] > w.z0) & (r['z'] < w.zs[-1, 0])
+        if r['kind'] != 'river' or not there.any():
+            continue
+        for o in out:
+            if o is r or o['kind'] != 'river' or np.hypot(o['x'] - r['x'][-1], o['z'] - r['z'][-1]).min() > 14:
+                continue
+            d = np.hypot(r['x'][:, None] - o['x'][None], r['z'][:, None] - o['z'][None])
+            j = d.argmin(1)
+            touch = np.flatnonzero((d.min(1) < 0.8 * o['half'][j] + 0.5 * r['half']) & there & (w.at(w.inside, r['x'], r['z']) > 0))
+            if not len(touch) or touch[0] < 6 or touch[0] >= len(r['x']) - 2 or o['half'][j[touch[0]]] < r['half'][touch[0]]:
+                continue
+            k = int(touch[0]) + 1
+            cut = {f: (v[:k].copy() if isinstance(v, np.ndarray) and v.ndim and len(v) == len(r['x']) else v) for f, v in r.items()}
+            cut['x'][-1], cut['z'][-1] = o['x'][j[k - 1]], o['z'][j[k - 1]]
+            out[i] = r = cut
+            there = there[:k]
+    return out
+
+
+def swing(w, lines, ground, much, free):
+    """No river runs straight for a kilometre. All of them are pushed aside by one and the same field, so that what met still meets; `free` is
+    0 where nothing may move. Returns the lines, and the ground without the beds they have left: where a stage is strict, the valleys go along."""
+    if w.strict:
+        px, pz = w.noise(120, 260, 2, gain=0.35) * 96 * much * free, w.noise(121, 260, 2, gain=0.35) * 96 * much * free
+    else:
+        px, pz = w.noise(120, 230, 2) * 84 * much * free, w.noise(121, 230, 2) * 84 * much * free
+    near = np.full(w.shape, 1e3, np.float32)
+    out = []
+    for r in lines:
+        there = (r['x'] > w.x0) & (r['x'] < w.xs[0, -1]) & (r['z'] > w.z0) & (r['z'] < w.zs[-1, 0])
+        if r['kind'] != 'river' or not there.any():
+            out.append(r)
+            continue
+        dx, dz = np.zeros(len(r['x'])), np.zeros(len(r['x']))
+        dx[there], dz[there] = w.at(px, r['x'][there], r['z'][there]), w.at(pz, r['x'][there], r['z'][there])
+        if np.hypot(dx, dz).max() < 2:
+            out.append(r)
+            continue
+        k = np.flatnonzero(there)
+        win, d, (hw, gone) = w.path(r['x'][k[0]:k[-1] + 1], r['z'][k[0]:k[-1] + 1], [v[k[0]:k[-1] + 1] for v in (r['half'], np.hypot(dx, dz))], 90)
+        near[win] = np.minimum(near[win], np.where(gone > 2, d - 1.5 * hw - 6, 1e3))
+        out.append(dict(r, x=r['x'] + dx, z=r['z'] + dz))
+    out = joined(w, out)
+    if w.strict and near.min() < 500:
+        # Where the ground of every point has come from: out of the same field, so that a river stays at the bottom of its valley.
+        near = near + 6
+        k = 1 - smooth(150, 420, near)
+        px, pz, x, z = px * k, pz * k, w.xs.copy(), w.zs.copy()
+        for _ in range(12):
+            q = ((x - w.x0) / 5).astype(np.float32), ((z - w.z0) / 5).astype(np.float32)
+            x, z = w.xs - cv2.remap(px, *q, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE), w.zs - cv2.remap(pz, *q, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        moved = cv2.remap(ground.astype(np.float32), ((x - w.x0) / 5).astype(np.float32), ((z - w.z0) / 5).astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+        return out, np.where(np.hypot(px, pz) > 0.01, moved, ground).astype(np.float32)
+    if near.min() < 500:
+        shut = blur(cv2.morphologyEx(ground.astype(np.float32), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))), 14, 5.0)
+        ground = ground + np.maximum(shut - ground, 0) * (1 - smooth(0, 22, near)) * (free > 0)
+    return out, ground
+
+
+def abroad(w, r, fresh):
+    """Beyond the border a river is what it was, and it comes in and goes out at the height it has there."""
+    inside = np.full(len(r['x']), -1e3)
+    there = (r['x'] > w.x0) & (r['x'] < w.xs[0, -1]) & (r['z'] > w.z0) & (r['z'] < w.zs[-1, 0])
+    inside[there] = w.at(w.inside, r['x'][there], r['z'][there])
+    out = inside <= 0
+    if not out.any():
+        return fresh
+    half, k = r['half'], smooth(0, 70, inside)
+    plain = dict(level=r['level'], half=half, bedL=half * 1.24 + 2.2, bedR=half * 1.24 + 2.2, deep=0.4 + 0.13 * np.minimum(half, 28), bank=np.full(len(half), 0.45), crust=np.zeros(len(half)))
+    plain = {q: r.get(q, v) for q, v in plain.items()}
+    new = {q: np.where(out, v, v + (fresh[q] - v) * k) for q, v in plain.items()}
+    return dict(fresh, **dict(new, level=between(r['level'], new['level'], out)))
+
+
+def between(was, lv, out):
+    """Levels that fall from every point beyond the border to the next one, and those stay what they were."""
+    above, below = np.minimum.accumulate(np.where(out, was, 1e9)), np.maximum.accumulate(np.where(out, was, -1e9)[::-1])[::-1]
+    return np.where(out, was, np.clip(np.minimum.accumulate(np.clip(lv, below, above)), below, above))
+
+
+def rivers(w, lines, floor, edge, sea, sites, fords=None, tame=False, lakes=None):
     """Rivers of the chosen countries: those that run mostly here get beds, the others only ground that fits them. Every head that lies here gets a rock face to come out of."""
     out, faces, side_ = [], [], np.full(w.shape, 1e3, np.float32)
     n1 = w.noise(80, 120, 3)
@@ -123,7 +225,16 @@ def rivers(w, lines, floor, edge, sea, sites):
         meets = lambda e: any(np.min(np.hypot(o['x'] - r['x'][e], o['z'] - r['z'][e])) < 14 for o in others)
         fresh = r
         if mine.mean() > 0.6 and not r.get('shaped'):
-            fresh = shape(r, 200 + i)
+            stay = None
+            if fords is not None:
+                near = np.min([np.hypot(r['x'] - x, r['z'] - z) - far for x, z, far in fords], 0) if fords else np.full(len(r['x']), 1e3)
+                border = np.zeros(len(r['x']))
+                border[there] = 1 - smooth(-10, 40, w.at(w.inside, r['x'][there], r['z'][there]))
+                border[~there] = 1
+                stay = np.maximum(1 - smooth(26, 70, near), border)
+            fresh = shape(r, 200 + i, stay, tame, fords is not None and bool(mine[0]) and not meets(0) and (lakes is None or w.at(lakes, r['x'][:1], r['z'][:1])[0] < 0.1), w.strict)
+            if w.strict:
+                fresh = abroad(w, r, fresh)
             fresh['head'], fresh['mouth'] = 'spring', 'sea' if r['level'][-1] < 0.05 else 'river' if meets(-1) else 'sink'
         out.append(fresh)
         bl, br = (fresh['bedL'], fresh['bedR']) if 'bedL' in fresh else (r['half'] * 1.24 + 2.2,) * 2
@@ -131,13 +242,13 @@ def rivers(w, lines, floor, edge, sea, sites):
         k = np.flatnonzero(there)
         a, b = k[0], k[-1] + 1
         calm = H.ease(fresh['level'], 8)
-        win, d, (lv, bL, bR, bk, cl), side = w.path(r['x'][a:b], r['z'][a:b], [v[a:b] for v in (fresh['level'], bl, br, bank, calm)], 200, True)
+        win, d, (lv, bL, bR, bk, cl, ev), side = w.path(r['x'][a:b], r['z'][a:b], [v[a:b] for v in (fresh['level'], bl, br, bank, calm, H.ease(fresh['level'], 24))], 200, True)
         away = np.maximum(d - np.where(side > 0, bL, bR), 0)
-        lv = headwall(lv, cl, away, side * (1 if i % 2 else -1))
+        lv = headwall(lv, cl, away, side * (1 if i % 2 else -1), 1.0 if fords is None else 0.35)
         side_[win] = np.minimum(side_[win], away)
         room = 5 + 46 * np.clip(0.42 + 1.5 * n1[win], 0, 1)
         k = smooth(0.1, 0.7, w.w[win])
-        fits = meet(floor[win], lv + bk, away, room)
+        fits = meet(floor[win], lv + bk, away, room, even=ev if w.strict else None)
         fits = np.where(sea[win], floor[win], fits)
         floor[win] += (fits - floor[win]) * np.maximum(k, 1 - smooth(20, 60, away))
         edge[win] = np.where(k > 0.3, np.minimum(edge[win], away - room), edge[win])
@@ -164,7 +275,7 @@ def spring(w, r, floor, edge, seed, sites):
     return floor, np.maximum(edge, rock)
 
 
-def level_out(lines, h, mine, say):
+def level_out(lines, h, mine, say, strict=False):
     """In countries made anew no river runs over ground that has been laid lower since, and where two meet they lie at one height: the lower one's."""
     out = [dict(r) for r in lines]
     here = lambda x, z: mine[np.clip(((z + HALF) / 10).round().astype(int), 0, mine.shape[0] - 1), np.clip(((x + HALF) / 10).round().astype(int), 0, mine.shape[1] - 1)]
@@ -182,6 +293,8 @@ def level_out(lines, h, mine, say):
                 d = np.hypot(r['x'][:, None] - X[near][None], r['z'][:, None] - Z[near][None])
                 cap = np.minimum(cap, np.where(d < 7, Y[near][None] + 0.3, 1e9).min(1))
             low = np.maximum(np.minimum.accumulate(np.minimum(r['level'], np.where(inside, cap, 1e9))), 0)
+            if strict:
+                low = between(r['level'], low, ~inside)
             by = float((r['level'] - low).max())
             if by > 0.05:
                 changed += 1
@@ -193,12 +306,12 @@ def level_out(lines, h, mine, say):
     return out
 
 
-def below_roads(lines, roads):
+def below_roads(lines, roads, here=None):
     """A brook that would rise on a road or a few steps above it begins on the lower side of it."""
     X, Z = (np.concatenate([np.asarray(r[k], float) for r in roads]) for k in 'xz')
     out = []
     for r in lines:
-        if r['kind'] == 'river' and r.get('head') == 'spring' and len(r['x']) > 12:
+        if r['kind'] == 'river' and r.get('head') == 'spring' and len(r['x']) > 12 and (here is None or here(r['x'][0], r['z'][0])):
             near = np.hypot(r['x'][:8, None] - X[None], r['z'][:8, None] - Z[None]).min(1) < 9
             if near.any():
                 k = int(np.flatnonzero(near).max()) + 1

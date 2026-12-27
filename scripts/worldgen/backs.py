@@ -20,6 +20,8 @@ def slope(h):
 def search(w, h, still, px, pz, there, most=210):
     """Ramps from the points into the cells of `there`, the cheapest first: (cost, x0, z0, x1, z1)."""
     found = []
+    if not len(px):
+        return found
     for ux, uz in DIRS:
         for long in range(50, most + 1, 20):
             qx, qz = px + ux * long, pz + uz * long
