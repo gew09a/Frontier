@@ -23,6 +23,8 @@ export interface Meeting {
   beside?(zone: Zone, run: Run, e: NpcEntity, p: PlayerEntity): void;
   /** Of what a piece of work pays at that level, and what he had on him. */
   share: number; coins: number; goods?: ReturnType<Piece['pay']>['goods'];
+  /** What he has to say is as good anywhere in his country: he looks for people (pieces.ts). */
+  roams?: true;
 }
 /** A conversation: who, with whom, and how far they have got. */
 export interface Talk { zone: Zone; run: Run; e: NpcEntity; p: PlayerEntity; mem: Memory; age: number }
@@ -89,13 +91,13 @@ function whence(zone: Zone, p: PlayerEntity): P {
 
 /** `work`: what a piece of work pays there, by level. */
 export const meeting = (d: Meeting, work: (level: number) => number): Piece => ({
-  id: `piece:${d.id}`, title: d.title, get at() { return d.at; }, r: d.r, hush: d.r + 25, everyMs: 16 * 60_000,
+  id: `piece:${d.id}`, title: d.title, get at() { return d.at; }, r: d.r, hush: d.r + 25, everyMs: 16 * 60_000, ...(d.roams ? { roams: true as const } : {}),
   meant: (p) => !p.self.combat && d.meant(p),
   begin(zone, run) {
-    const p = nearest([...zone.players.values()].filter((q) => q.state !== 'dead'), d.at);
+    const { at: middle } = run.piece, p = nearest([...zone.players.values()].filter((q) => q.state !== 'dead'), middle);
     run.text = d.comes;
     memories.set(run, { line: 0, due: 0, since: zone.now, tries: 0, to: null });
-    const at = p ? whence(zone, p) : d.at; extra(zone, run, d.body, d.name, at.x, at.z, p ? Math.atan2(p.move.x - at.x, p.move.z - at.z) : 0, 'comes');
+    const at = p ? whence(zone, p) : middle; extra(zone, run, d.body, d.name, at.x, at.z, p ? Math.atan2(p.move.x - at.x, p.move.z - at.z) : 0, 'comes');
   },
   tick(zone, run) {
     const e = extrasOf(zone, run)[0], mem = memories.get(run);

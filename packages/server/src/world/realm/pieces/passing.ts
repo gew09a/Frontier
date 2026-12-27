@@ -9,7 +9,7 @@ import type { P } from './road.ts';
  * The plainest kind of meeting, for those that are only words: somebody comes and says what he has to say. Whoever stands still hears the
  * rest of it, whoever walks on has something called after him.
  */
-export interface Passing extends Pick<Meeting, 'id' | 'title' | 'body' | 'name' | 'comes' | 'end' | 'share' | 'coins' | 'goods'> {
+export interface Passing extends Pick<Meeting, 'id' | 'title' | 'body' | 'name' | 'comes' | 'end' | 'share' | 'coins' | 'goods' | 'roams'> {
   /** Everybody of the right level, if left out. */
   meant?: Meeting['meant'];
   opens: readonly Line[];

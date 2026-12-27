@@ -17,7 +17,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
   },
   round: {
     level: 13, name: 'Once a Month, on Foot', giver: 'penn', after: ['mag', 'forty_one'], weight: 1.5,
-    text: '"The Constable shall walk it once a month." The seat on the rise, the alarm bell, the big nest. But then there\'s nobody at the gate.\n\nWould you? And ask the drover. They see things.',
+    text: '"The Constable shall walk the round once a month." The seat on the rise, the alarm bell, the big nest. But then there\'s nobody at the gate.\n\nWould you? And ask the drover. They see things.',
     calls: 'See if the bell\'s still got its sock on!',
     wait: 'Aldwin\'s the one who rings it. He\'s seventy-three. You\'d think he\'d have got tired of it.',
     done: 'A hundred and four scratches. Somebody sat up there a hundred and four days and looked at my gate.\n\nI never knew. I was at the gate.',
@@ -29,7 +29,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
     text: 'Everything that floats is mine to write down. There\'s a boat nobody\'s claimed, a broken lighter, and a raft on a rope.\n\nI want a name against each. I don\'t like "unknown". I\'ve a whole column of it.',
     calls: 'You\'ll get wet for the raft! I\'ve put you down as "floating, temporarily"!',
     wait: 'You\'ll get wet for the raft. I\'ve put you down as "floating, temporarily".',
-    done: 'He keeps his savings out there, where they\'d have to swim for it?\n\nThe Host reads this. "One log. Of no value." There. I believe that\'s the first lie in either book.',
+    done: 'Somebody keeps his savings out there, where a thief would have to swim for them?\n\nThe Host reads this. "One log. Of no value." There. I believe that\'s the first lie in either book.',
     goals: [find('wreck_1', 'The boat nobody has claimed'), find('raft_1', 'The raft on a rope'), find('wreck_2', 'The broken lighter')], pay: { gear: ['hands', 'offhand', 'neck'] },
   },
   coughs: {
@@ -42,7 +42,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
   },
   bottles: {
     level: 14, name: 'Dear Hester', giver: 'anstey', ender: 'sorrel', after: ['forty_hundredweight', 'forty_one'], weight: 1.7,
-    text: 'Thirty years ago there were bottles in my eel trap. "Dear Hester", all of them. I\'m not Hester. I put them back.\n\nNow they\'re turning up again. Would you find some, and take them to her?',
+    text: 'Thirty years ago there were bottles in my eel trap. "Dear Hester", all of them. I\'m not Hester. I put them back.\n\nNow they\'re turning up again. Would you find four, and take them to her? There was a Hester once, in Oxcombe.',
     calls: 'They\'re not private! Well, they are! But he did put them in a river!',
     wait: 'They\'re not private. Well, they are. But he did put them in a river.',
     done: 'Nobody\'s called me that in thirty years.\n\nI stood by that willow every evening till October, with a red petticoat on a stick. I thought he\'d lost interest. Give me a minute. Mind the bar.',
@@ -76,7 +76,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
   },
   still_whistles: {
     level: 13, name: 'As If You Were Late', giver: 'rosamund', after: ['grey_nan', 'arrivals'], weight: 1.6,
-    text: 'I had four dogs. I buried three. On Tuesday I whistled, and something barked. Once. That\'s Fan.\n\nAsk the shepherd in the cage. Look in the wolf wires past Oxcombe. And in the den.',
+    text: 'I had four dogs. I only found three to bury. On Tuesday I whistled, and something barked. Once. That\'s Nell.\n\nAsk the shepherd in the cage. Look in the wolf wires past Oxcombe. And in the den.',
     calls: 'One ear up, one ear down! She\'ll look at you as if you were late!',
     wait: 'One ear up, one ear down. She\'ll look at you as if you were late.',
     done: 'She came up the hill by herself, went round the fold, and moved two that weren\'t where she\'d left them. Then she sat down on my foot.\n\nI said, "Where have you been?" And she looked at me. You know.',
@@ -84,7 +84,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
   },
   in_pieces: {
     level: 14, name: 'The One Who Said Something', giver: 'frye', after: ['tenth'], weight: 1.7,
-    text: 'I have it in ink. "There are nine." And now a stone in a field talks about her sisters. Somebody has broken her up and put her about the county.\n\nWould you read me the four?',
+    text: 'I have it in ink. "There are nine." And now a stone in a field talks about her sisters. Somebody has broken her up and put her about the county.\n\nWould you read me four of the pieces?',
     calls: 'One is only a mouth! If it asks you something, do answer!',
     wait: 'If the mouth asks you something, do answer. I believe that it\'s been waiting for some time.',
     done: '"The hammers had a white hand on the handle." Then the Host has been here before. There\'s a gap in my parish books, four winters. I\'d put "a damp period".\n\nAnd somebody made them go away.',
