@@ -1,6 +1,6 @@
 import { atan2, cos, hypot, sin, sq } from '../exact.ts';
 import type { RegionId } from '../continent/api.ts';
-import { biomeAt, contHeight, contRoadDistance, contRoads, regionAt } from '../continent/index.ts';
+import { biomeAt, contHeight, contRoadDistance, contRoads, contSites, regionAt } from '../continent/index.ts';
 import { ENEMIES, type EnemyId } from '../data/enemies.ts';
 import { growthDef } from '../continent/growth.ts';
 import type { ScatterKind, Structure, StructureKind } from '../frontier/layout.ts';
@@ -8,7 +8,7 @@ import { FIND_LIST, findsNear } from '../finds/defs.ts';
 import { hashString, mulberry32, type Rng } from '../rng.ts';
 import { holdOn } from '../war/defs.ts';
 import type { RegionContent } from './author.ts';
-import { sizeOf } from './boxes.ts';
+import { outOf, sizeOf } from './boxes.ts';
 import { roomOf } from './camps.ts';
 import type { Piece, Want } from './draft.ts';
 import { dry, fits, surveyOf, unevenness, wants, type Spot } from './ground.ts';
@@ -51,6 +51,8 @@ const TRACK = 2.3;
 const j2 = (rng: Rng): number => (rng() - 0.5) * 36;
 /** How far the wood keeps away from a heart. */
 const OPEN_M = 11;
+/** Where a town may be founded one day it grows this far, and further along its roads: what a place is known for stands outside, with its middle and with all of its things. */
+const TOWN_M = 190, OUTSKIRTS_M = 180;
 interface Laid extends Spot { name: GroundName | HeartName; /** Where one comes in. */ gates: Spot[]; done: boolean }
 type Standing = { kind: StructureKind; x: number; z: number; yaw: number; s: number; r: number }[];
 type Frame = (right: number, before: number) => Spot & { yaw: number };
@@ -116,12 +118,17 @@ export function fill(o: Site): void {
     for (const s of strokesAt(a.figure!, at)) for (const q of evenly(s, 1.6)) o.worn.push({ x: cm(q.x), z: cm(q.z), r: 1.2 });
   }
 
+  const growing = contSites().filter((s) => s.kind === 'founding');
   /** A ground stands where the most of it can: what cannot stand there is left out. With more than a third left out it is hardly a ground, but better than nothing on a steep slope. */
   const lay = (id: string, name: GroundName | HeartName, no: number, roads: readonly Spot[][], others: readonly Spot[], somewhere: (rng: Rng) => Spot, area: string | null): Laid | null => {
     const rng = mulberry32(hashString(`${id} ${name} ${no}`)), g: Ground = name in HEARTS ? HEARTS[name as HeartName] : GROUNDS[name as GroundName], pieces = g.pieces(rng, homes), weight = pieces.map(([k, , , , s = 1]) => { const f = sizeOf(k, s); return Math.sqrt(hypot(f.hx, f.hz)); }), whole = weight.reduce((a, b) => a + b, 0);
     const onRoad = g.along === 'road' && roads.length > 0;
     let best: Standing | null = null, frame: Frame | null = null, middle: Spot = { x: 0, z: 0 }, score = 0;
-    for (let i = 0; i < 220 && score < 1.3; i++) {
+    // What the place is known for has to have ground of its own, whatever else of it can stand there: it is as large as a house, and it is put up last (wonders.ts). Asked in the middle and round it, for level is not reached.
+    const seated = (at: Frame): boolean => (g.seat ?? []).every(([right, before, r]) => { const { x, z } = at(right, before); return [0, 1, 2, 3, 4].every((k) => steady(x + (k ? sin(k * 1.571) * r : 0), z + (k ? cos(k * 1.571) * r : 0))) && contRoadDistance(x, z) > r + 1.5 && room.free(x, z, r * 0.8) && outOfTown(x, z, 4 + r) && !holdOn(x, z, 26 + r) && unevenness(x, z, r * 0.8) <= (r > 4 ? 3.2 : LEVEL.scene); });
+    // And if it belongs to the water, it is worth a long look for the water.
+    const ashore = g.seat !== undefined && g.want?.[0] === 'shore';
+    for (let i = 0; i < 220 && score < (ashore ? 2 : 1.3); i++) {
       let at: Frame, mid: Spot;
       if (onRoad) {
         const run = roads[Math.floor(rng() * roads.length)]!, from = Math.floor(rng() * run.length), flip = rng() < 0.5 ? 1 : -1;
@@ -145,8 +152,8 @@ export function fill(o: Site): void {
       }
       const wish = g.want?.length ? g.want.reduce((n, w, k) => n + fits(w, mid.x, mid.z) / (k + 1), 0) / g.want.reduce((n, _, k) => n + 1 / (k + 1), 0) : 1;
       // The emptiest part of the place first.
-      const lonely = Math.min(1, others.reduce((m, q) => Math.min(m, hypot(q.x - mid.x, q.z - mid.z)), 200) / 125), extra = wish * 0.16 + lonely * 0.3, most = whole * Math.min(best || i < 140 ? 0.36 : 0.52, 1 - score + extra);
-      if (most <= 0 || (area && name in HEARTS && !wouldBeDry(name, area, at))) continue;
+      const lonely = Math.min(1, others.reduce((m, q) => Math.min(m, hypot(q.x - mid.x, q.z - mid.z)), 200) / 125), extra = wish * (ashore ? 0.9 : 0.16) + lonely * 0.3, most = whole * Math.min(best || i < 140 ? 0.36 : 0.52, 1 - score + extra);
+      if (most <= 0 || (area && name in HEARTS && (!wouldBeDry(name, area, at) || !seated(at) || (growing.some((t) => hypot(t.x - mid.x, t.z - mid.z) < TOWN_M || pieces.some(([, dx, dz]) => { const p = at(dx, dz); return hypot(t.x - p.x, t.z - p.z) < OUTSKIRTS_M; })))))) continue;
       let bad = 0; const set: Standing = [];
       for (let k = 0; k < pieces.length && bad <= most; k++) { const [kind, dx, dz, turn = 0, s = 1] = pieces[k]!, p = at(dx, dz), f = sizeOf(kind, s), r = hypot(f.hx, f.hz); if (firm(kind, p.x, p.z, r)) set.push({ kind, x: p.x, z: p.z, yaw: p.yaw + turn, s, r }); else bad += weight[k]!; }
       const v = 1 - bad / whole + extra;
@@ -157,13 +164,15 @@ export function fill(o: Site): void {
     for (const q of best) raise(q.kind, q.x, q.z, q.yaw, q.s, q.r, rng);
     // What a place is known for is meant to be seen: the wood stands back from it.
     if (name in HEARTS) for (const q of best) if (!THIN.has(q.kind)) o.clearings.push({ x: cm(q.x), z: cm(q.z), r: hundredth(q.r + (g.open ?? OPEN_M)) });
+    for (const [right, before, r] of g.seat ?? []) { const q = at(right, before); room.add({ x: q.x, z: q.z, r: r + 1.2 }); o.clearings.push({ x: cm(q.x), z: cm(q.z), r: hundredth(r + (g.open ?? OPEN_M)) }); }
     if (g.spot && area) { const p = at(...g.spot); o.hearts.push({ area, x: cm(p.x), z: cm(p.z), yaw: hundredth(p.yaw) }); room.add({ x: p.x, z: p.z, r: 1.6 }); o.clearings.push({ x: cm(p.x), z: cm(p.z), r: 3 }); }
     for (const [x, z, r] of g.worn ?? []) { if (onRoad && Math.abs(z) < 5) continue; const p = at(x, z); if (dry(p.x, p.z)) tread(p.x, p.z, r); }
     for (const [kind, x, z, s] of g.trees?.(rng) ?? []) { const p = at(x, z); plant(kind, p.x, p.z, s, rng, 0.5); }
     // Whoever lives off the place now is found in the yard, not behind the hill.
     const packs = area ? places.get(area)!.row.packs : [], luck = packs.reduce((n, k) => n + k.share, 0);
     for (const [right, before] of g.crew ?? []) {
-      const p = at(right, before);
+      // Beside what stands there, not in it.
+      const p = g.seat ? outOf(best, at(right, before), 0.8) : at(right, before);
       if (!luck || rng() < 0.2 || !steady(p.x, p.z) || laneDistance(o.lanes, p.x, p.z) < LANE_CLEAR_M || !o.freeOfWalls(p.x, p.z, 1.4) || !outOfTown(p.x, p.z, 14) || holdOn(p.x, p.z, 26) || findsNear(p.x, p.z, 34).some((f) => f.kind !== 'heart') || spawns.some((s) => sq(s.x - p.x) + sq(s.z - p.z) < sq(26)) || o.people.some((q) => hypot(q.x - p.x, q.z - p.z) < 28)) continue;
       let roll = rng() * luck; const pack = packs.find((k) => (roll -= k.share) <= 0) ?? packs[0]!;
       const who = pack.who.slice(0, 3);

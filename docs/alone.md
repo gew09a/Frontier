@@ -8,7 +8,7 @@ One fight is one of them, or up to three of the small ones (`swarm`). Two of one
 
 - **In the open** whoever attacks stands alone. Pairs and herds are of the kind that lets people pass, and nobody in them minds what happens to a neighbour.
 - **A camp of two** comes apart: one sits by the fire, the other keeps watch 19 m and more away. The guards of somebody with a name stand 28 m off; the second of a patrol comes from the other end.
-- **A camp of three and more** stays together, and a quest that leads only into it says "Better with a friend". But where any quest sends somebody alone after just these people, they stand one by one as well. 22 camps are left that are for two: in Heart Ground, on the Thorn Ride, in Mourners' Row, on the Abbey's ground, at the Unlit Tree, in the Foundry Yard, in the Red Seam and on the Gate Field.
+- **A camp of three and more** stays together, and a quest that leads only into it says "Better with a friend". But where any quest sends somebody alone after just these people, they stand one by one as well. 26 are left that are for two: four in farmyards, and those in Heart Ground, on the Thorn Ride, in Mourners' Row, on the Abbey's ground, at the Unlit Tree, in the Foundry Yard, in the Red Seam and on the Gate Field.
 - **Whoever calls for help** does so against two and more.
 - **Scenes** (a place to hold, somebody to walk with) send somebody alone one of every wave; two and more get all who are written down. Of those one has woken at a find, one comes at a time and the others watch, and one guards a den or a cage instead of two.
 
@@ -36,5 +36,7 @@ The same player as in the other three (`tests/bots/valeHour.ts`), dressed for th
 | all | 3.8 | 0.7 | 10.0 | 1.7 | 7.5 | 8.4 |
 
 Nobody dies more than four times an hour any more; before, it was six and more in fifteen of twenty-six cases. He is no master and no beginner: he steps out of most things, sits down when he is hurt, and never runs away.
+
+**Again on the evening of the 25th,** on plans of version 35, with pairs that let people pass standing apart as well: the warrior dies 0.6 times an hour, the mage 2.1 times, and both get 8.8 quests done. The hardest is the Riven for the mage, with 5.3; in Sunscar neither of them died.
 
 **Not measured:** the ranger; the later hours of each country; two players together.
