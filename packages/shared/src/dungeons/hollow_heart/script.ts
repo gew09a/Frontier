@@ -91,7 +91,7 @@ export const BOSSES: readonly BossDef[] = [
   },
   {
     // Landlords do not speak. What stands in brackets is what one sees.
-    id: 'stayed', enemy: 'stayed_long', room: 'sill', x: -17.4, z: 9.4, yaw: W, seals: ['sill_gate'], pace: [1, 0.55, 0.5], enrageMs: [520_000, 420_000, 380_000], loot: 'stayed',
+    id: 'stayed', enemy: 'stayed_long', room: 'sill', x: -17.4, z: 9.4, yaw: W, seals: ['sill_gate'], pace: [1, 0.42, 0.36], enrageMs: [520_000, 420_000, 380_000], loot: 'stayed',
     twin: { enemy: 'stayed_short', x: -16.4, z: 13.6, yaw: W, withinMs: [22_000, 13_000, 11_000], share: 0.3, falls: '(It goes on leaning, alone.)', rises: '(It gets up, and puts its back to the door again.)' },
     phases: [
       { below: 1, every: [{ ms: [21_000, 18_000, 16_000], first: 9000, do: [{ t: 'say', text: '(The door moves in its frame.)' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: draught(1) }], [{ t: 'hazard', runs: draught(2) }], [{ t: 'hazard', runs: draught(3) }]] }] }] },
