@@ -6,7 +6,7 @@ import type { Zone } from '../../sim/zone.ts';
 
 const note = (p: PlayerEntity, text: string, kind: 'info' | 'error' = 'info'): void => { p.outbox.push({ t: 'notice', text, kind }); };
 
-/** `/dungeon drowned_abbey`, until one can walk there. */
+/** `/dungeon`, and an id or part of one: straight inside. */
 export function devDungeon(world: World, p: PlayerEntity, id: DungeonId): void {
   if (p.zoneId === id) return note(p, 'You are in there already.', 'error');
   movePlayer(world, p, id);

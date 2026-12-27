@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { DUNGEONS, SANDBOX, dungeonScale, enemyStats, groundOf, navField, trapPhase, wayLength, buildNav, type ClassId, type ServerMsg } from '@frontier/shared';
+import { DUNGEONS, ENEMY_ABILITIES, SANDBOX, dungeonScale, enemyStats, groundOf, navField, trapPhase, wayLength, buildNav, type ClassId, type ServerMsg } from '@frontier/shared';
 import { damage } from '../src/sim/combat/damage.ts';
+import { applyAura } from '../src/sim/combat/auras.ts';
+import { die, respawn } from '../src/sim/combat/death.ts';
 import { recalcStats, setLevel } from '../src/sim/combat/progression.ts';
 import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import type { EnemyEntity, PlayerEntity } from '../src/sim/entities.ts';
@@ -10,6 +12,7 @@ import { removeEntity } from '../src/sim/zone.ts';
 import { interact } from '../src/world/interact.ts';
 import type { DungeonLife } from '../src/world/instances/life.ts';
 import { startHazards } from '../src/world/instances/hazards.ts';
+import { forceCast } from '../src/world/instances/script.ts';
 import { partyCommand } from '../src/world/party/parties.ts';
 
 /** The Drowned Abbey as a server plays it: strength, bosses, seals, water, levers, and what moves across rooms. */
@@ -193,5 +196,47 @@ describe('what the building does', () => {
     p.hp = p.stats.maxHp;
     run(9500);
     expect(p.hp).toBe(p.stats.maxHp);
+  });
+});
+
+describe('whoever has fallen is out of the fight', () => {
+  /** Seen in another dungeon: he died in the middle of a long spell of the boss's, was back at the checkpoint before it ended, and what he had left bleeding pulled the boss after him, behind a shut door, for good. */
+  const fallen = (n: number, aura: string): { p: PlayerEntity; friend: PlayerEntity | undefined; l: DungeonLife; e: EnemyEntity } => {
+    const [p, friend] = enter(n, 'warrior', 14) as [PlayerEntity, PlayerEntity | undefined], l = life(p), def = ABBEY.bosses.find((b) => b.id === 'precentor')!, e = boss(l, 'precentor');
+    for (const q of l.packs.values()) for (const id of [...q.alive]) removeEntity(l.zone, id);
+    p.god = true; if (friend) friend.god = true;
+    put(p, def.x + 2.5, def.z); if (friend) put(friend, def.x - 2.5, def.z);
+    strike(p, e, 1); if (friend) strike(friend, e, 1);
+    // The doors are shut by then.
+    run(6500);
+    expect(l.bosses.get('precentor')!.sealed).not.toBeNull();
+    p.god = false;
+    applyAura(l.zone, e, aura, snapshotAttacker(p), world.now);
+    while (e.casting === null || e.casting.end - world.now < 900) { forceCast(l, e, ENEMY_ABILITIES.e_hymn!); run(50); }
+    die(l.zone, p, e.id); run(100); respawn(l.zone, p);
+    return { p, friend, l, e };
+  };
+  it.each(['gutted', 'poison_arrow'])('alone: the boss goes home, whatever still ticks (%s)', (aura) => {
+    const { p, l, e } = fallen(1, aura);
+    expect(e.activeAuras.some((a) => a.by.id === p.id)).toBe(false);
+    run(9000);
+    expect(l.bosses.get('precentor')!.state).toBe('up');
+    expect(e.threat.entries.size).toBe(0);
+    expect(Math.hypot(e.move.x - e.home.x, e.move.z - e.home.z)).toBeLessThan(1);
+    expect(l.open.has('rood_middle')).toBe(true);
+  });
+  it('with others: it goes on for them, and does not turn after him', () => {
+    const { p, friend, l, e } = fallen(2, 'gutted');
+    run(4000);
+    expect(l.bosses.get('precentor')!.state).toBe('fight');
+    expect(e.threat.entries.has(p.id)).toBe(false);
+    expect(e.target).toBe(friend!.id);
+  });
+  it('nobody left inside who could be struck: behind shut doors it is over', () => {
+    const { p, l, e } = fallen(1, 'gutted');
+    // Somehow it has him on its list again, from out there.
+    e.threat.entries.set(p.id, 50); l.bosses.get('precentor')!.going = { x: 0, z: 14, yaw: 0, until: world.now + 60_000 };
+    run(9000);
+    expect(l.bosses.get('precentor')!.state).toBe('up');
   });
 });

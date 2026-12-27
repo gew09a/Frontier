@@ -43,7 +43,9 @@ function runCommands(zone: Zone, p: PlayerEntity): void {
   }
   consumeCommands(c, n);
   // Real displacement, so a player running into a rock is not animated at full sprint.
-  if (n > 0) p.spd = Math.min(p.move.dashT > 0 || p.move.mode === FLYING ? Infinity : c.pace.spd * 1.05, Math.hypot(trueDx(x0, p.move.x), p.move.z - z0) / (n * INPUT_DT));
+  // (A floor that turns moves him, not his legs.)
+  if (n > 0 && zone.collision.turns?.(p.move.x, p.move.z)) p.spd = Math.hypot(p.move.vx, p.move.vz);
+  else if (n > 0) p.spd = Math.min(p.move.dashT > 0 || p.move.mode === FLYING ? Infinity : c.pace.spd * 1.05, Math.hypot(trueDx(x0, p.move.x), p.move.z - z0) / (n * INPUT_DT));
   else if (c.dryTicks >= DRY_TICKS_TO_STOP) p.spd = 0;
 }
 
