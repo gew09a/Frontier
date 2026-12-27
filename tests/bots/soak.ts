@@ -7,6 +7,7 @@ import type { EnemyEntity, PlayerEntity } from '../../packages/server/src/sim/en
 import { createWorld, spawnPlayer, tickWorld, zoneOf } from '../../packages/server/src/sim/world.ts';
 import { startPlanter } from '../../packages/server/src/world/aldermark/planter.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
+import { wallClock } from '../../packages/server/src/world/vale/night.ts';
 
 /**
  * Hours of five people doing whatever comes into their heads, faster than the clock: hunting, dying, running away with everything after
@@ -20,6 +21,9 @@ installRealLand();
 const dismiss = startPlanter(() => {}), rng = mulberry32(seed), zones = [BRIARVALE, SANDBOX, FRONTIER, CONTINENT];
 let now = 1000;
 const world = createWorld(zones, seed, now, { start: 'briarvale' }), vale = world.zones.get('briarvale')!;
+// The hour of the day goes with the time that is played, from another hour for every seed.
+const HOUR0 = 48 * 60_000 * ((seed * 0.37) % 1);
+wallClock.now = () => HOUR0 + now;
 const pick = <T>(l: readonly T[]): T | undefined => l[Math.floor(rng() * l.length)], chance = (p: number): boolean => rng() < p;
 interface Bot { p: PlayerEntity; view: ClientView; to: { x: number; z: number } | null; until: number; mode: 'hunt' | 'roam' | 'flee' | 'climb' | 'stand' | 'talk'; ctx: IntentContext; req: number }
 const deaf = { command() {}, whisper() {} } as never;
@@ -79,6 +83,7 @@ function move(): void {
   const land = WHERE === 'briarvale' ? false : WHERE === 'continent' ? true : scene % 8 > 4, level = land ? 8 + Math.floor(rng() * 12) : 1 + Math.floor(rng() * 9), together = chance(0.6);
   what = `${land ? 'continent' : 'briarvale'}, level ${level}, ${together ? 'together' : 'each for himself'}${lone ? ', nobody does anything any more' : ''}`;
   if (lone) { for (const b of bots) b.until = 0; return; }
+  if (land && scene % 8 === 7) { what = 'the abbey, ' + what; pairs(); for (const b of bots) { if (b.p.state === 'dead') say(b, { t: 'respawn' }); dev(b, { k: 'ready', level: 14, stay: true }); dev(b, { k: 'god', on: chance(0.5) }); dev(b, { k: 'dungeon', id: 'drowned_abbey' } as never); b.until = 0; } return; }
   const goal = pick(land ? ['hollowdown', 'elderwood', 'dawnreach', 'sallowfen', 'cinderlands'] : ['larkwell'])!;
   for (const b of bots) {
     if (b.p.state === 'dead') say(b, { t: 'respawn' });
@@ -91,6 +96,7 @@ function move(): void {
   spread = together ? 0 : 1; settleAt = now + 12_000;
 }
 let spread = 0, settleAt = Infinity;
+const quiet: string[] = [];
 /** Out of the town they came to, to where things live. */
 function setDown(): void {
   settleAt = Infinity;
@@ -141,11 +147,12 @@ for (let t = 1; t <= T; t++) {
   if (t % PIECE) continue;
   const mean = times.reduce((x, y) => x + y, 0) / times.length, sorted = [...times].sort((x, y) => x - y), text = await piece();
   everything.push(mean);
+  if (lone) quiet.push(`${(t / 1200).toFixed(0)}:${mean.toFixed(2)}`);
   const slow = mean > MEAN_MS || longest.ms > LONG_MS;
   if (slow) { bad++; console.log(`seed ${seed} min ${(t / 1200).toFixed(1)} [${what}] mean ${mean.toFixed(1)}, p95 ${sorted[Math.floor(PIECE * 0.95)]!.toFixed(1)}, longest ${longest.ms.toFixed(0)} ms\n     longest at ${longest.at}\n     now ${goingsOn()}${text}`); }
   else if (t % (PIECE * 12) === 0) console.log(`seed ${seed} min ${(t / 1200).toFixed(0)} [${what}] mean ${mean.toFixed(1)}, p95 ${sorted[Math.floor(PIECE * 0.95)]!.toFixed(1)}, longest ${longest.ms.toFixed(0)}, ${Math.round(process.memoryUsage().heapUsed / 1e6)} MB; modes ${bots.map((b) => `${b.p.state === 'dead' ? 'dead' : b.mode}`).join(' ')}; level ${bots.map((b) => b.p.level).join(' ')}`);
   times = []; longest = { ms: 0, at: '' };
 }
 everything.sort((a, b) => a - b);
-console.log(`seed ${seed}: ${HOURS} hours, pieces of ${PIECE} steps: median ${everything[everything.length >> 1]!.toFixed(2)} ms, dearest ${everything.at(-1)!.toFixed(2)}; dear pieces ${bad}`);
+console.log(`seed ${seed}: ${HOURS} hours, pieces of ${PIECE} steps: median ${everything[everything.length >> 1]!.toFixed(2)} ms, dearest ${everything.at(-1)!.toFixed(2)}; dear pieces ${bad}\n  while nobody did anything (minute:ms): ${quiet.join(' ')}`);
 dismiss(); process.exit(0);
