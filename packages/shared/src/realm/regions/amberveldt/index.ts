@@ -5,6 +5,7 @@ import { AREAS, CAMPS, ENTRY, HUBS, NAMED, PATROLS, WILD } from './places.ts';
 import { EDGES } from './tales/edges.ts';
 import { FLAME } from './tales/flame.ts';
 import { GRASS } from './tales/grass.ts';
+import { ONWARD } from './tales/onward.ts';
 import { PUSHED } from './tales/pushed.ts';
 import { QUEUE } from './tales/queue.ts';
 import { ROPE } from './tales/rope.ts';
@@ -22,5 +23,5 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const AMBERVELDT = region({
   id: 'amberveldt', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...FLAME, ...QUEUE, ...WITH, ...ROPE, ...SADDLE, ...THIRTEEN, ...TURN, ...EDGES, ...PUSHED, ...GRASS }, tasks: TASKS,
+  tales: { ...FLAME, ...QUEUE, ...WITH, ...ROPE, ...SADDLE, ...THIRTEEN, ...TURN, ...EDGES, ...PUSHED, ...GRASS, ...ONWARD }, tasks: TASKS,
 });
