@@ -31,7 +31,7 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   // ── Mudhaven and the beach ──
   cockle_bed: { name: 'Two Little Holes', verb: 'Rake them up', doing: 'Raking', look: 'seed_sack', area: 'give', n: 11, want: 'low', apart: 18 },
   line_stake: { name: 'Leveller\'s Stake', verb: 'Pull it up', doing: 'Rocking it loose', look: 'tally_post', area: 'stringtown', n: 3, ms: 1800 },
-  bottle: { name: 'Bottle With a Letter in It', verb: 'Read the number', doing: 'Wiping the glass', look: 'fishing_net', area: 'stringtown', n: 11, want: 'shore', apart: 16 },
+  bottle: { name: 'Bottle With a Letter in It', verb: 'Read the number', doing: 'Wiping the glass', look: 'fishing_net', area: 'the_bar', n: 11, want: 'shore', apart: 16 },
   sunk_shelf: { name: 'Shelf Above the Water', verb: 'Feel along the shelf', doing: 'Reaching in', look: 'stolen_crate', area: 'old_reedwick', n: 3 },
   // ── The Stilts and those who keep ──
   dry_timber: { name: 'Sound Oak', verb: 'Lever out a plank', doing: 'Levering', look: 'stolen_crate', area: 'standing_wood', n: 9, apart: 24, ms: 2200 },

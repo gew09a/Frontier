@@ -53,11 +53,11 @@ export const MUD: Readonly<Record<string, TaleDraft>> = {
   },
   bottles: {
     level: 16, name: 'My Dear Brother', giver: 'matthias', after: ['relief'],
-    text: 'My brother went over the sea, and I write to him every evening, and throw it in.\n\nI\'ve never liked to look behind the rocks, north along the beach. Perhaps you\'d read me eight numbers?',
+    text: 'My brother went over the sea, and I write to him every evening, and throw it in.\n\nI\'ve never liked to look behind the rocks, along the beach. Perhaps you\'d read me eight numbers?',
     calls: 'In the corner, with a small drawing of the weather!',
     wait: 'The number is in the corner, with a small drawing of the weather.',
     done: 'Four. Nineteen, twenty. Two hundred and six. One. You found number one, I see. Then none of them has gone.\n\nDo you know, I believe I\'m happier? I had thought it was him.',
-    goals: [use('bottle', 8, 'Numbers read', 'stringtown')], pay: { gear: ['back', 'hands'] },
+    goals: [use('bottle', 8, 'Numbers read', 'the_bar')], pay: { gear: ['back', 'hands'] },
   },
   from_the_wall: {
     level: 17, name: 'The Lean', giver: 'matthias', after: ['bottles'],
