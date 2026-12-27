@@ -1,6 +1,6 @@
 import { xFor, ENEMY_ABILITIES, INTERP_DELAY_MS, type EnemyAbilityDef } from '@frontier/shared';
 import { emitFire, fireAbility, leapAt, runSelfEffects } from '../combat/effects.ts';
-import { canSee, edgeDistance, livingPlayer, snapshotAttacker } from '../combat/rules.ts';
+import { onLevel, CLOSE_M, canSee, edgeDistance, livingPlayer, snapshotAttacker } from '../combat/rules.ts';
 import { stopCasting } from '../combat/stopCasting.ts';
 import { commitTelegraphs, startTelegraphs } from '../combat/telegraphs.ts';
 import { round2, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
@@ -29,13 +29,13 @@ const pool: EnemyAbilityDef[] = [];
 /** Pick what to do next by weight, among everything that makes sense right now. */
 function choose(zone: Zone, e: EnemyEntity, foe: PlayerEntity): EnemyAbilityDef | null {
   if (e.def.abilities.length === 0 || zone.now < e.nextAbilityAt) return null;
-  const dist = edgeDistance(e, foe), sees = canSee(zone, e, foe);
+  const dist = edgeDistance(e, foe), sees = canSee(zone, e, foe), level = onLevel(zone, e, foe);
   pool.length = 0;
   let total = 0;
   for (const id of e.def.abilities) {
     const def = ENEMY_ABILITIES[id];
     if (!def) throw new Error(`enemy ${e.def.id} has unknown ability ${id}`);
-    if (usable(zone, e, def, dist, sees)) { pool.push(def); total += def.ai.weight; }
+    if ((level || def.range > CLOSE_M) && usable(zone, e, def, dist, sees)) { pool.push(def); total += def.ai.weight; }
   }
   let roll = zone.rng() * total;
   for (const def of pool) { roll -= def.ai.weight; if (roll < 0) return def; }

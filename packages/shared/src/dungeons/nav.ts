@@ -25,7 +25,8 @@ export interface NavGrid {
   /** From this cell in one step to those of other pages, and to this cell from those. */
   readonly over: Map<number, number[]>; readonly back: Map<number, number[]>;
 }
-export interface NavField { readonly grid: NavGrid; readonly dist: Uint16Array; readonly goal: number }
+/** `wave`: the cells it has got to and not yet gone on from. */
+export interface NavField { readonly grid: NavGrid; readonly dist: Uint16Array; readonly goal: number; wave: number[]; readonly most: number }
 
 const DIRS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]] as const;
 const COST = [10, 14, 10, 14, 10, 14, 10, 14] as const, OVER_COST = 12;
@@ -167,16 +168,26 @@ export function floodNav(g: NavGrid, from: number): Uint8Array {
 /** The middle of a cell, as the game has it. */
 export const placeOf = (g: NavGrid, k: number): { x: number; z: number } => { const p = pageOf(g, k), q = k - p.from, i = q % p.cols; return { x: leftOf(p) + i + 0.5, z: p.minZ + (q - i) / p.cols + 0.5 }; };
 
-/** How far to (x, z) from everywhere, up to `reach` metres. Ways are walked toward the goal, so links are read from the other end. `into`: lists of a field nobody needs any more. */
-export function navField(g: NavGrid, x: number, z: number, reach = 200, into?: Uint16Array): NavField {
+/** How far to (x, z) from everywhere, up to `reach` metres. Ways are walked toward the goal, so links are read from the other end. */
+export const navField = (g: NavGrid, x: number, z: number, reach = 200): NavField => growField(startField(g, x, z, reach));
+/** The same, not worked out yet: `growField` goes on with it as far as somebody needs it. */
+export function startField(g: NavGrid, x: number, z: number, reach = 200, into?: Uint16Array): NavField {
   const dist = (into ?? new Uint16Array(g.free.length)).fill(NOWHERE), goal = cellAt(g, x, z);
-  if (goal < 0) return { grid: g, dist, goal };
+  if (goal >= 0) dist[goal] = 0;
+  // `into`: the list of a field nobody needs any more.
+  return { grid: g, dist, goal, wave: goal < 0 ? [] : [goal], most: reach * 10 };
+}
+/** So many waves more than it takes to get there: a longer way round may have come first. */
+const SETTLES = 3;
+/** On to everywhere, or until it has come to `until`. Whoever chases somebody ten metres off does not need to know the way from the other end of the valley. */
+export function growField(f: NavField, until = -1): NavField {
+  const { grid: g, dist, most } = f, { links, back } = g, one = g.pages.length === 1; let { wave } = f, more = Infinity;
+  if (until >= 0 && dist[until] !== NOWHERE) return f;
   // Buckets of ten: straight steps cost 10, diagonal ones 14. Nearly sorted is enough, a cell may be looked at twice.
-  let wave = [goal], next: number[] = [];
-  const { links, back } = g, one = g.pages.length === 1, most = reach * 10;
-  dist[goal] = 0;
-  while (wave.length > 0) {
-    next = [];
+  while (wave.length > 0 && more > 0) {
+    if (until >= 0 && more === Infinity && dist[until] !== NOWHERE) more = SETTLES;
+    more--;
+    const next: number[] = [];
     for (const k of wave) {
       const at = dist[k]!;
       if (at >= most) continue;
@@ -194,7 +205,8 @@ export function navField(g: NavGrid, x: number, z: number, reach = 200, into?: U
     }
     wave = next;
   }
-  return { grid: g, dist, goal };
+  f.wave = wave;
+  return f;
 }
 const NONE: readonly number[] = [];
 
