@@ -125,11 +125,12 @@ function begin(d: GameDebug, first: string, step: (f: Flight, next: (goal: strin
   return flight;
 }
 
-export function delve(d: GameDebug, o: { optional?: boolean } = {}): Flight {
+/** `only`: this goal and no other, for looking at one boss after `dungeonAt` has put somebody before his door. */
+export function delve(d: GameDebug, o: { optional?: boolean; only?: string } = {}): Flight {
   const id = d.zone as DungeonId;
   if (!isDungeon(id)) throw new Error('not in a dungeon');
   const def = DUNGEONS[id], ground = groundOf(id), melee = d.player!.classId === 'warrior';
-  const goals = ROUTES[id].filter((g) => o.optional || !g.startsWith('?')).map((g) => g.replace('?', ''));
+  const goals = o.only ? [o.only] : ROUTES[id].filter((g) => o.optional || !g.startsWith('?')).map((g) => g.replace('?', ''));
   let world: CollisionWorld | null = null, nav: NavGrid | null = null, stamp = '', fields = new Map<number, NavField>(), at = 0, reached = 0, usedAt = 0;
   const ways = (): NavGrid => {
     const open = [...d.dungeon!.open].sort().join();
