@@ -1,4 +1,4 @@
-import { CORPSE_MS, ENEMIES, ENEMY_ABILITIES, HUNTERS_M, RESPAWN_AURA, removeThreat, respawnFactor, trueDx } from '@frontier/shared';
+import { CORPSE_MS, ENEMIES, ENEMY_ABILITIES, HUNTERS_M, RESPAWN_AURA, removeThreat, respawnFactor, trueDx, trueX } from '@frontier/shared';
 import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
 import { teleportPlayer } from '../teleport.ts';
 import { onEnemyDied, onPlayerDied } from '../../world/events.ts';
@@ -75,7 +75,8 @@ function enemyDied(zone: Zone, e: EnemyEntity): void {
 /** Player pressed "respawn": back at the nearest safe waystone, whole, briefly untouchable. Nothing is lost. */
 export function respawn(zone: Zone, p: PlayerEntity): void {
   if (p.state !== 'dead') return;
-  const at = respawnPoint(zone, p.move.x, p.move.z, p.id % 8, p.ways, homeOf(zone, p), p.level);
+  const friends = p.party?.members.flatMap(({ player: f }) => (f && f !== p && f.state !== 'dead' && f.zoneKey === p.zoneKey ? [{ x: trueX(f.move.x), z: f.move.z, level: f.level }] : [])) ?? [];
+  const at = respawnPoint(zone, p.move.x, p.move.z, p.id % 8, p.ways, homeOf(zone, p), p.level, friends);
   p.state = 'idle';
   p.hp = p.stats.maxHp;
   p.target = null;
