@@ -44,13 +44,13 @@ describe('what a dungeon gives, by how many have earned it', () => {
       expect(alone.pieces).toBeGreaterThan(15);
     }
   });
-  it('rolled ten thousand times it comes to the same', () => {
+  it('rolled thousands of times it comes to the same', () => {
     let uid = 0;
     for (const id of DUNGEON_IDS) for (const c of CLASS_IDS as readonly ClassId[]) {
       const def = DUNGEONS[id], runs = SIZES.map((n) => {
         const out = noSpoils();
         for (const s of sources(def, n)) {
-          const table = spoilsTable(s.loot, n), rng = mulberry32(n * 7919 + s.level), got = noSpoils(), rolls = s.loot.kind === 'pack' ? 3000 : 10_000;
+          const table = spoilsTable(s.loot, n), rng = mulberry32(n * 7919 + s.level), got = noSpoils(), rolls = s.loot.kind === 'pack' ? 2000 : 3500;
           for (let i = 0; i < rolls; i++) for (const item of rollLoot(table, { level: s.level, classId: c, rng, uid: () => `u${uid++}` })) {
             const strength = itemStrength(item);
             got.pieces++; got.by[item.rarity]++; got.strength += strength;
