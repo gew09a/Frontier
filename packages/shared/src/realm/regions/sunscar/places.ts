@@ -30,7 +30,7 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
   },
   hook: {
     name: 'Hook Harbour', blurb: 'The harbour lies eighty yards above the sea. The water is salt. Please do not ask.', kind: 'village', at: by('hook_harbour'),
-    build: ['well', 'notice_board', 'inn', 'store', 'smithy', 'mud_house*6', 'awning*3', 'wind_tower', 'storehouse', 'dock*2', 'rowboat*3', 'fish_rack*2'], wall: 'stone_wall', guards: 5, villagers: 6,
+    build: ['well', 'notice_board', 'inn', 'store', 'smithy', 'mud_house*6', 'awning*3', 'wind_tower', 'storehouse', 'dock', 'rowboat*2'], wall: 'stone_wall', guards: 5, villagers: 6,
   },
 };
 
@@ -101,7 +101,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['tomb_row*3', 'stone_row*2', 'bone_field'],
   },
   broken_stair: {
-    name: 'The Broken Stair', blurb: 'The way up to the Table, for kings. The Table has been shedding steps ever since.', levels: [34, 35], at: between('forgotten_kings', 'sunscar_landmark_4', 0.88, { want: 'flat', within: 140 }), r: 185, heart: 'mind_the_last_step',
+    name: 'The Broken Stair', blurb: 'The way up to the Table, for kings. The Table has been shedding steps ever since.', levels: [34, 35], at: by('sunscar_landmark_1', 'se', 240, { want: 'flat', within: 90 }), r: 185,
     packs: [{ who: ['table_stone'], share: 3 }, { who: ['mirror_blade', 'mirror_blade'], share: 1 }, { who: ['doorman'], share: 1 }, { who: ['buried_archer', 'servant'], share: 2 }], every: 42,
     grounds: ['tomb_row*2', 'tor*2', 'robbers', 'stone_row'],
   },

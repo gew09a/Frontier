@@ -31,12 +31,12 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   the_round: {
     name: 'The Round', blurb: 'The south road, forty lamp posts long. It is the gaps one notices.', levels: [35, 36], at: between('last_lantern', 'lastlight', 0.44, { want: 'road', within: 90 }), r: 170, heart: 'number_forty', long: 1.6, turn: 'e', every: 38,
-    packs: [{ who: ['thin_traveller'], share: 3 }, { who: ['snuffer', 'snuffer'], share: 2, levels: [36, 36] }, { who: ['old_watch'], share: 2, levels: [36, 36] }, { who: ['eyeless_boar'], share: 1 }, { who: ['lantern_eater'], share: 1, levels: [36, 36] }],
+    packs: [{ who: ['thin_traveller'], share: 3 }, { who: ['snuffer', 'snuffer'], share: 2, levels: [36, 36] }, { who: ['old_watch'], share: 3, levels: [36, 36] }, { who: ['eyeless_boar'], share: 1 }, { who: ['lantern_eater'], share: 1, levels: [36, 36] }],
     grounds: ['lamp_row*4', 'burnt_hamlet', 'travellers', 'posts'],
   },
   high_numbers: {
     name: 'The High Numbers', blurb: 'A hundred and eighty to two hundred and eleven. The town never got as far as putting a wall round them.', levels: [36, 37], at: by('candlecross', 'e', 340, { want: 'flat' }), r: 155, heart: 'the_last_number', every: 37,
-    packs: [{ who: ['thin_traveller', 'thin_traveller'], share: 3 }, { who: ['thin_traveller'], share: 2 }, { who: ['knocker'], share: 3 }, { who: ['knocker', 'dead_spark', 'dead_spark'], share: 2, levels: [37, 37] }],
+    packs: [{ who: ['thin_traveller', 'thin_traveller'], share: 3 }, { who: ['thin_traveller'], share: 2 }, { who: ['knocker'], share: 3 }, { who: ['knocker', 'dead_spark', 'dead_spark'], share: 3, levels: [37, 37] }],
     grounds: ['burnt_hamlet*3', 'burnt_farm', 'lamp_row', 'fields'],
   },
   ashgarden: {
