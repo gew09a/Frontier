@@ -31,6 +31,13 @@ const RENEWING_MS = 1000, RENEWING_TRIES = 60;
 /** What the server closes our connection with when another one takes its place. */
 const RENEWING = 'renewing';
 
+/**
+ * A server says something twenty times a second. When a line dies without a word (the wireless is gone, the lid was shut), the
+ * browser may take minutes to notice: the world stands still and nobody says why. After so many seconds of silence it is over for us.
+ * Counted in looks that really happened: whoever froze for ten seconds has ten seconds of messages waiting, and not a dead line.
+ */
+const SILENT_LOOKS = 8, LOOK_MS = 1000;
+
 /** Same origin on purpose: a link must never be able to point a logged-in player at another server. */
 export function defaultSocketUrl(path = '/ws'): string {
   return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${path}`;
@@ -40,13 +47,15 @@ export function createConnection(url: string, h: ConnectionHandlers): Connection
   let ws: WebSocket | null = null;
   let status: ConnectionStatus = 'idle';
   let attempt = 0, renewing = false, answered = false;
-  let retry: ReturnType<typeof setTimeout> | undefined;
+  let retry: ReturnType<typeof setTimeout> | undefined, watch: ReturnType<typeof setInterval> | undefined, silent = 0;
   let bytesIn = 0, messagesIn = 0;
   let rate = 0, windowStart = performance.now(), windowBytes = 0;
 
   const setStatus = (s: ConnectionStatus, wait = 0) => { status = s; h.onStatus(s, attempt, wait, renewing); };
 
+  const listen = () => { clearInterval(watch); silent = 0; watch = setInterval(() => { if (!ws || !answered || ++silent < SILENT_LOOKS) return; const dead = ws; ws = null; clearInterval(watch); dead.close(); later(); }, LOOK_MS); };
   const later = () => {
+    clearInterval(watch);
     const wait = (renewing && attempt < RENEWING_TRIES ? RENEWING_MS : BACKOFF_MS[Math.min(attempt, BACKOFF_MS.length - 1)]!) * (0.8 + Math.random() * 0.4);
     attempt++;
     setStatus('reconnecting', wait);
@@ -59,11 +68,13 @@ export function createConnection(url: string, h: ConnectionHandlers): Connection
     sock.onopen = () => {
       if (ws !== sock) return;
       answered = false;
+      listen();
       setStatus('open');
       h.onOpen();
     };
     sock.onmessage = (ev: MessageEvent) => {
       if (ws !== sock || typeof ev.data !== 'string') return;
+      silent = 0;
       bytesIn += ev.data.length;
       windowBytes += ev.data.length;
       messagesIn++;
@@ -92,7 +103,7 @@ export function createConnection(url: string, h: ConnectionHandlers): Connection
     open() { if (!ws) { clearTimeout(retry); connect(); } },
     send(msg) { if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(msg)); },
     close() {
-      clearTimeout(retry);
+      clearTimeout(retry); clearInterval(watch);
       const sock = ws;
       ws = null;
       attempt = 0;
