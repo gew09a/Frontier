@@ -24,7 +24,7 @@ export const SO: Readonly<Record<string, TaleDraft>> = {
     text: 'He came with an insult ready, and what came out was "Will you". And then he couldn\'t finish. The great wet loaf.\n\nSo it\'s at the Falls. Only the song\'s dead have heard. Keep them off the table?',
     calls: 'I\'ve told him to wear the hat! I can\'t believe I said that!',
     wait: 'I\'ve told Brannick to wear the hat. I can\'t believe I said that.',
-    done: 'They did the short one. And then there was thunder, out of a clear sky, two claps and a little one after. They all got under the table!\n\nI said, that\'s just Dad. I\'ll go up tomorrow. I\'ve put the salt by the door.',
-    goals: [defend('wedding_table', [['sung_dead', 'sung_dead', 'sung_archer'], ['sung_hero', 'sung_dead'], ['sung_dead', 'sung_archer', 'sung_dead', 'sung_archer'], ['sung_hero', 'sung_hero']], 26, 'The table kept till the last dance', 'clatter_falls')], pay: { gear: ['weapon', 'chest', 'trinket'], rarity: 'epic', ilvl: 27 },
+    done: 'They did the short one. Then there was thunder, out of a clear sky, two claps and a small one. They all got under the table!\n\nI said, that\'s just Dad. I\'ll go up tomorrow. The salt\'s wrapped in your sheet. You keep the last line.',
+    goals: [defend('wedding_table', [['sung_dead', 'sung_dead', 'sung_archer'], ['sung_hero', 'sung_dead'], ['sung_dead', 'sung_archer', 'sung_dead', 'sung_archer'], ['sung_hero', 'sung_hero']], 26, 'The table kept till the last dance', 'clatter_falls')], pay: { named: { warrior: 'twelfth_line_mail', mage: 'twelfth_line_cloth', ranger: 'twelfth_line_leather' } },
   },
 };
