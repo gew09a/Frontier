@@ -17,7 +17,7 @@ const on = (kind: string, a: Pt, b: Pt, t: number, mid: Pt, off = 0.06, more: Pa
 const Q = Math.PI / 2;
 
 // ── The crack: bark, daylight behind one, and the first of their boxes ──
-put('ray', 0.4, 71.6, 0.2, { s: 1.3 }); put('roots', -4.2, 67.4, Q, { lift: 6.4 }); put('roots', 3.4, 64.6, -Q, { lift: 6.2 }); put('moss', -2.6, 73.4, 0.4); put('moss', 2.2, 68, 1.4, { s: 0.8 }); put('fungus', -4.1, 65.8, Q, { lift: 1.6 }); put('fungus', 3.7, 71.2, -Q, { lift: 2.2, v: 1 });
+put('ray', 0.4, 71.6, 0.2, { s: 1.3 }); put('roots', -4.2, 67.4, Q, { lift: 6.4 }); put('roots', 3.4, 64.6, -Q, { lift: 6.2 }); put('moss', -3, 73.6, 0.4, { s: 0.7 }); put('moss', 3.2, 67.6, 1.4, { s: 0.55 }); put('moss', -3.6, 69.6, 2.2, { s: 0.4 }); put('fungus', -4.1, 65.8, Q, { lift: 1.6 }); put('fungus', 3.7, 71.2, -Q, { lift: 2.2, v: 1 });
 put('crate', 2.3, 62.4, 0.3); put('crate', 2.5, 61.2, 0.1, { s: 0.8 }); put('barrel', -2.7, 61.6); put('hose', -1.9, 63.4, 0.8); put('notice', -2.55, 57.4, Q, { lift: 1.7 }); put('lamp', 2.55, 57, -Q, { lift: 2.4 });
 
 // ── The taproom ──
@@ -61,7 +61,7 @@ put('rib', -5, -28.6, 0); put('rib', -15.2, -23, 0, { s: 0.9 }); put('amber', -1
 on('amber_vein', [-16, -28.5], [-27, -16], 0.45, [-20, -19], 0.06, { lift: 2 }); on('amber_vein', [-16, -22], [-27, -8.6], 0.5, [-20, -19], 0.06, { lift: 1.8, v: 1 }); put('fungus', -26.94, -14.4, Q, { lift: 1.4 }); put('rib', -32.8, -9.3, 0, { s: 0.8 });
 
 // ── The window: a deer, and leaves, and a man with a mallet, as clear as behind glass ──
-put('amber', 5, -34.6, 0.9, { v: 2, s: 1.25 }); put('amber', 14.4, -34, -0.9, { v: 1, s: 1.35 }); put('amber', 11.2, -39.8, 0.1, { v: 0, s: 1.3 }); put('amber_vein', 8.6, -40.8, 0.2, { lift: 1.8 }); on('amber_vein', [4, -40], [2.4, -34.4], 0.5, [9, -36], 0.06, { lift: 2.2, v: 1 }); put('moss', 8.4, -34, 0.4, { s: 1.2 }); put('ray', 9.6, -36.4, 0.3, { s: 1.1 });
+put('amber', 5, -34.6, 0.9, { v: 2, s: 1.25 }); put('amber', 14.4, -34, -0.9, { v: 1, s: 1.35 }); put('amber', 11.2, -39.8, 0.1, { v: 0, s: 1.3 }); put('amber_vein', 8.6, -40.8, 0.2, { lift: 1.8 }); on('amber_vein', [4, -40], [2.4, -34.4], 0.5, [9, -36], 0.06, { lift: 2.2, v: 1 }); put('moss', 7.2, -32.6, 0.4, { s: 0.5 }); put('moss', 12.8, -38.8, 1.4, { s: 0.45 }); put('ray', 9.6, -36.4, 0.3, { s: 1.1 });
 
 // ── The clock room: bored to lace, and swept ──
 const CLOCK: Pt[] = [[-60, -12], [-49, -20], [-38, -18.4], [-34, -14], [-34, -3], [-39, 9], [-54, 9], [-60.6, 0]], WATCH: Pt = [DIAL.x, DIAL.z];

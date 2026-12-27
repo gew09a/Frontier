@@ -1,6 +1,6 @@
 import {
-  ABILITIES, DUNGEONS, ENEMY_ABILITIES, buildNav, cellAt, contRoadDistance, groundOf, insideShape, isDungeon, lineOfSightBlocked, navField, siteById, walkable, wayPoint,
-  type ClassId, type CollisionWorld, type DungeonId, type GameEvent, type HazardPath, type NavField, type NavGrid,
+  ABILITIES, DUNGEONS, ENEMIES, ENEMY_ABILITIES, buildNav, cellAt, contRoadDistance, groundOf, insideShape, isDungeon, lineOfSightBlocked, navField, siteById, walkable, wayPoint,
+  type ClassId, type CollisionWorld, type DungeonId, type EnemyId, type GameEvent, type HazardPath, type NavField, type NavGrid,
 } from '../../packages/shared/src/index.ts';
 import { dungeonWorld } from '../../packages/shared/src/dungeons/check.ts';
 import type { DebugEntity, GameDebug } from '../../packages/client/src/debug/types.ts';
@@ -27,7 +27,7 @@ const BLOWS: Readonly<Record<ClassId, readonly string[]>> = {
 };
 const key = (code: string, ms = 90): void => { window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true })); setTimeout(() => window.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true })), ms); };
 
-const isBoss = (def: string): boolean => Object.values(DUNGEONS).some((q) => q.bosses.some((b) => b.enemy === def));
+const isBoss = (def: string): boolean => Object.values(DUNGEONS).some((q) => q.bosses.some((b) => b.enemy === def || b.twin?.enemy === def));
 
 /** What a fighter has to know about where it stands. */
 interface Ground {
@@ -92,11 +92,11 @@ function createFighter(d: GameDebug, g: Ground, log: { deaths(): void; note(t: s
     log.health(p.hp / p.maxHp);
     const all = d.entities.filter((e) => e.kind === 'enemy' && e.hostile && e.state !== 'dead' && e.hp > 0), foes = all.filter((e) => e.state === 'combat' && (e.target === p.id || (e.distance < 16 && isBoss(e.def))));
     // The choir fights nobody, and has to be silenced all the same.
-    if (foes.some((e) => isBoss(e.def))) foes.push(...all.filter((e) => e.def === 'chorister' && !foes.includes(e)));
+    if (foes.some((e) => isBoss(e.def))) foes.push(...all.filter((e) => ENEMIES[e.def as EnemyId]?.speed === 0 && !foes.includes(e)));
     if (p.hp < p.maxHp * 0.42 && p.combat && performance.now() - potionAt > 31_000) { potionAt = performance.now(); key('Digit7'); }
     if (dodge()) { log.note('dodging'); return true; }
     if (foes.length > 0) {
-      const e = foes.sort((x, y) => Number(isBoss(x.def)) - Number(isBoss(y.def)) || x.distance - y.distance)[0]!, reach = melee ? 2.6 + (isBoss(e.def) ? 0.9 : 0) : 19;
+      const up = foes.filter((q) => !q.auras.includes('on_his_knees')), e = (up.length ? up : foes).sort((x, y) => Number(isBoss(x.def)) - Number(isBoss(y.def)) || (isBoss(x.def) ? Math.round((y.hp / y.maxHp - x.hp / x.maxHp) * 8) : 0) || x.distance - y.distance)[0]!, reach = melee ? 2.6 + (isBoss(e.def) ? 0.9 : 0) : 19;
       log.note(`fighting ${e.def} ${Math.round((e.hp / e.maxHp) * 100)}%`);
       if ((g.blocked(p, e) || e.distance > reach) && !d.cast) g.toward(e.x, e.z, melee ? 1.8 : 4); else { d.setMove(0, 0); d.look(Math.atan2(e.x - p.x, e.z - p.z), 0.3); }
       strike(e);
