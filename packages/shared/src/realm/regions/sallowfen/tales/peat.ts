@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** What is laid in the peat to keep, who digs it up, and seven people who put their hands up. Levels 13 to 15. */
 export const PEAT: Readonly<Record<string, TaleDraft>> = {
   pegs: {
-    level: 14, name: 'Land in Prospect', giver: 'ambrose', after: ['not_a_moth'],
+    level: 14, name: 'Land in Prospect', giver: 'ambrose', after: ['not_a_moth', 'clean_window'],
     text: 'Welcome, my dear friend, to Lot Fourteen. That is the smell of opportunity.\n\nWe set out pegs at the Cuttings, and every night something pushes them up. Would you drive in seven? The Directors are always moved by pegs.',
     calls: 'Firmly, if you please! Do picture the barley!',
     wait: 'Do picture the barley. It helps with the mallet.',
@@ -28,7 +28,7 @@ export const PEAT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('peat_face', 6, 'Faces washed', 'cuttings')], pay: { gear: ['shoulders', 'hands'] },
   },
   put_back: {
-    level: 14, name: 'Brown Side Up', giver: 'dorcas', after: ['faces'],
+    level: 14, name: 'Brown Side Up', giver: 'dorcas', after: ['faces', 'clean_window'],
     text: 'Some of them don\'t care for the air. They get up. They\'re not angry, they\'re cold, only they\'ve hands like gateposts.\n\nPut seven of them down again, at the Cuttings, and lay a good wet turf on the chest.',
     calls: 'Brown side up! I don\'t know that it matters! Do it for me!',
     wait: 'Brown side up. I don\'t know that it matters. Do it for me.',
@@ -52,7 +52,7 @@ export const PEAT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('face_post', 7, 'Posts felt for a face', 'posts')], pay: { gear: ['neck', 'wrists'] },
   },
   stakes: {
-    level: 16, name: 'Three Cuts and a Turn', giver: 'ansel', after: ['likeness', 'faces'], hard: true, weight: 1.3,
+    level: 16, name: 'Three Cuts and a Turn', giver: 'ansel', after: ['likeness', 'faces', 'short_reed'], hard: true, weight: 1.3,
     text: 'There are men laid past the posts with a stake at each corner. So they shouldn\'t drift, my father said.\n\nI\'d like to see four of those stakes. You\'ll have to take them off the men they were put through.',
     calls: 'Hazel! Look at the sharp end, and tell me how many cuts!',
     wait: 'Hazel. Look at the sharpened end, and tell me how many cuts.',
