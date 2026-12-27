@@ -12,7 +12,7 @@
  */
 import { moved } from '@frontier/shared';
 import type { ClientEvent, ClientEventOf, CreateModule, GameModule } from '../contracts.ts';
-import { storedBindings } from '../input/bindings.ts';
+import { keepsTopRow, printedKey, storedBindings } from '../input/bindings.ts';
 import { rules } from '../render/graphics.ts';
 import './css/base.css';
 import './css/frames.css';
@@ -91,7 +91,7 @@ import { createTownWork } from './parts/townWork.ts';
 import { createVoice } from './parts/voice.ts';
 import { createTracker } from './parts/tracker.ts';
 import { createXpBar } from './parts/xpBar.ts';
-import { hudScale, loadPrefs } from './prefs.ts';
+import { hudScale, leastPx, loadPrefs } from './prefs.ts';
 import { createTracking } from './tracking.ts';
 import type { Part, Ui } from './ui.ts';
 import { createCraftWindow } from './windows/craft.ts';
@@ -141,7 +141,7 @@ export const createHud: CreateModule = (g): GameModule => {
   const column = div('top', layers.dock);
 
   const prefs = loadPrefs();
-  const bindings = storedBindings();
+  const bindings = storedBindings(), topRowKept = keepsTopRow(navigator);
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const size = { w: 0, h: 0, scale: 1 };
   const off: (() => void)[] = [];
@@ -150,7 +150,7 @@ export const createHud: CreateModule = (g): GameModule => {
     size.scale = hudScale(window.innerWidth, window.innerHeight, prefs.scale);
     size.w = window.innerWidth / size.scale;
     size.h = window.innerHeight / size.scale;
-    root.style.zoom = String(size.scale);
+    root.style.zoom = String(size.scale); root.style.setProperty('--least', `${leastPx(size.scale)}px`);
     // Here the frame of my target reaches the corner: the buttons there move up.
     root.classList.toggle('is-narrow', size.w < NARROW_W);
     root.classList.toggle('is-low', size.h < LOW_H);
@@ -167,7 +167,7 @@ export const createHud: CreateModule = (g): GameModule => {
     get h() { return size.h; },
     get scale() { return size.scale; },
     get calm() { return motion.matches || g.settings.reduceFlashing; },
-    key: (a, long) => { const k = bindings.keysFor(a)[0]; return k ? keyLabel(k, long) : ''; },
+    key: (a, long) => { const k = printedKey(bindings.keysFor(a), topRowKept); return k ? keyLabel(k, long) : ''; },
     onKeys(write) { write(); off.push(bindings.onChange(write)); },
     on<E extends ClientEvent['e']>(type: E, fn: (ev: ClientEventOf<E>) => void) { off.push(g.bus.on(type, fn)); },
   };

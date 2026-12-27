@@ -50,6 +50,8 @@ export interface WireMember {
   /** Where they want to go, if they have said so. Left out as well when it lies in a copy of a dungeon the one who is told is not in. */
   way?: { zone: ZoneId; x: number; z: number };
 }
+/** How far one of the others is with something I have in my log as well: what is gathered counts for each alone. `who`: see WireMember. */
+export interface WireMateTale { who: string; id: string; parts: readonly number[] }
 export interface WireParty { leader: string; /** Which of them is me. */ me: string; members: WireMember[] }
 
 /** [entity id, health, full health, resource, full resource, x, z, dead ? 1 : 0] */
@@ -85,6 +87,8 @@ export type PartyServerMsg =
   | { t: 'partyInvite'; from: string | null; until: number }
   /** A few times a second, for everybody who is online. */
   | { t: 'partyVitals'; v: WireVitals[] }
+  /** Whenever one of us has got on with something that others of us have to do too. Always all of it. */
+  | { t: 'partyTales'; tales: readonly WireMateTale[] }
   /** Somebody else points at a place in the land I am in. `who`: see WireMember. */
   | { t: 'partyPing'; who: string; x: number; z: number }
   /** On entering a dungeon and after every change. null: outside. */

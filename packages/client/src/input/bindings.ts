@@ -39,11 +39,12 @@ export const ACTIONS = {
   interact: { label: 'Interact / loot', hold: false, keys: ['KeyF'] },
   targetNext: { label: 'Next enemy', hold: false, keys: ['Tab'] },
   targetPrev: { label: 'Previous enemy', hold: false, keys: ['Shift+Tab'] },
-  targetSelf: { label: 'Target yourself', hold: false, keys: ['F1'] },
-  party2: { label: 'Target party member 2', hold: false, keys: ['F2'] },
-  party3: { label: 'Target party member 3', hold: false, keys: ['F3'] },
-  party4: { label: 'Target party member 4', hold: false, keys: ['F4'] },
-  party5: { label: 'Target party member 5', hold: false, keys: ['F5'] },
+  // The second ones are for machines whose top row never gets as far as a page (`keepsTopRow`). Oneself and the first friend under the hand that walks, the others side by side; no comma and no full stop, which look the same on a small key.
+  targetSelf: { label: 'Target yourself', hold: false, keys: ['F1', 'KeyZ'] },
+  party2: { label: 'Target party member 2', hold: false, keys: ['F2', 'KeyV'] },
+  party3: { label: 'Target party member 3', hold: false, keys: ['F3', 'BracketLeft'] },
+  party4: { label: 'Target party member 4', hold: false, keys: ['F4', 'BracketRight'] },
+  party5: { label: 'Target party member 5', hold: false, keys: ['F5', 'Backslash'] },
   cancel: { label: 'Stop cast / clear target', hold: false, keys: ['Escape'] },
   debugOverlay: { label: 'Debug overlay', hold: false, keys: ['F8'] },
 } as const satisfies Record<string, ActionDef>;
@@ -83,6 +84,14 @@ export const isHud = (a: BoundId): a is HudId => a in HUD_ACTIONS;
 /** These are about the others of a party. */
 export const isMate = (a: BoundId): boolean => a === 'party2' || a === 'party3' || a === 'party4' || a === 'party5';
 
+/**
+ * On a Chromebook the top row is Back, Reload and full screen, and on a Mac the light of the screen, unless somebody has changed that in the
+ * settings of the machine. Both keys of a pair always work; what is printed on things has to be the one that does no harm.
+ */
+export const keepsTopRow = (n: { userAgent: string; userAgentData?: { platform?: string } }): boolean => /\bCrOS\b|\bMacintosh\b/.test(n.userAgent) || /^(Chrom\w+ OS|macOS)$/.test(n.userAgentData?.platform ?? '');
+/** Which one of its keys is printed on a thing: the first, or the first that is not in the top row. */
+export const printedKey = (keys: readonly string[], topRowKept: boolean): string | undefined => (topRowKept ? keys.find((k) => !/(^|\+)F\d+$/.test(k)) : undefined) ?? keys[0];
+
 /** Ctrl, Alt, Shift: always written in this order. */
 export const chordOf = (code: string, shift: boolean, ctrl: boolean, alt: boolean): string => `${ctrl ? 'Ctrl+' : ''}${alt ? 'Alt+' : ''}${shift ? 'Shift+' : ''}${code}`;
 /** With one of these held down, the twelve keys of the first bar are another row. */
@@ -115,7 +124,7 @@ function fromOld(old: Saved): Saved {
 }
 
 export interface Bindings {
-  /** The first is the one that gets printed on things. */
+  /** The first is the one that gets printed on things, if this machine lets it through (`printedKey`). */
   keysFor(action: BoundId): readonly string[];
   /** Action for a key press. An exact chord wins; otherwise the bare key, so Shift never breaks movement. */
   lookup(code: string, shift: boolean, ctrl: boolean, alt: boolean): BoundId | null;

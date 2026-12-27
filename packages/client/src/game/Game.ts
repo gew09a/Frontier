@@ -19,6 +19,7 @@ import { createTargetRing, ringColor } from '../render/targeting.ts';
 import { createActors } from './Actors.ts';
 import { createCombatActions } from './combat/CombatActions.ts';
 import { createDeathFlow } from './combat/deathFlow.ts';
+import { goingOurselves } from './looks.ts';
 import { createCore } from './core.ts';
 import { createLarder } from './larder.ts';
 import type { LaunchParams } from './params.ts';
@@ -155,6 +156,7 @@ export function createGame(o: GameOptions) {
     },
     // In a party they are all kept: whoever slips from F4 to F5 in a fight must not load the page anew.
     idle: (a) => isMate(a) && !(state.connected && state.party),
+    staying: () => state.connected && state.me !== null && !goingOurselves(),
     onClick(button, at) {
       if (!state.connected) return;
       const id = picker.at(at.x, at.y);
@@ -328,6 +330,7 @@ export function createGame(o: GameOptions) {
     const { dt, elapsed } = core.frame(now);
     // Only what one sees of the world counts, not the forms before it.
     if (state.me && !hidden) { meter.frame(elapsed); if (rescue.frame(elapsed, isSpent(graphicsNow(), o.params.quality, renderer.bears.shadows))) struggling = true; } else meter.forget();
+    renderer.fighting(state.self?.combat === true);
     // Not in the middle of a fight.
     if (struggling && state.me && !state.self?.combat && state.me.state !== 'dead') { struggling = false; o.onStruggling?.(); }
     hidden = arriving > 0;

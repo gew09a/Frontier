@@ -277,12 +277,10 @@ describe('a conversation', () => {
     const t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]);
     expect(t.followed).toMatchObject({ asks: true, name: 'The Coach to Hollowdown', d: { giver: 'bram' } });
     const g = PEOPLE['hollowdown:garrod' as PersonId]; state.zone = 'continent'; state.me = { name: 'Una', level: 11, x: g.x + 3, z: g.z };
-    // Off the coach it is Garrod, three steps away: first the work he has here, the box, and then the first page of that country's thread.
-    expect(t.followed).toMatchObject({ asks: true, id: 'next:tale:hollowdown:hatbox', d: { giver: g.id } });
-    const box = [...vale, 'hollowdown:hatbox'];
-    state.tales = log([], box); expect(t.followed).toMatchObject({ asks: true, d: { giver: g.id, page: 1 } });
+    // Off the coach it is Garrod, three steps away, with the first page of that country's thread. The box he has comes after it.
+    expect(t.followed).toMatchObject({ asks: true, d: { giver: g.id, page: 1 } });
     // Work in the log that is for him comes first.
-    state.tales = log([wire('hollowdown:to_the_fold', 'ready')], box); expect(t.followed?.id).toBe('tale:hollowdown:to_the_fold');
+    state.tales = log([wire('hollowdown:to_the_fold', 'ready')], vale); expect(t.followed?.id).toBe('tale:hollowdown:to_the_fold');
   });
   it('sends nobody over the border while his own country has work for him, and goes by who stands there and not by whose book it is in', () => {
     const land = (r: string) => Object.values(TALES).filter((t) => regionOf(t.giver) === r), abroad = (t: { ender: unknown }): boolean => regionOf(t.ender as string) !== 'sallowfen', me = (left: (t: (typeof TALES)[string]) => boolean) => log([], Object.values(TALES).filter((t) => !left(t)).map((t) => t.id.slice(5)));
@@ -291,6 +289,17 @@ describe('a conversation', () => {
     expect(nextOffer(me((t) => t === out), 16, 'mage', 'sallowfen', from.x, from.z)?.id).toBe(out.id);
     // Joan stands in Hollowdown, and what she has is written in the book of the fen.
     expect(nextOffer(me((t) => t.id === 'tale:sallowfen:further_down'), 12, 'mage', 'hollowdown', 0, 0)?.giver).toBe('hollowdown:joan');
+  });
+  it('leads somebody alone to what he can do by himself first, and to somebody with more of that rather than to a camp of the Host', () => {
+    const at = PEOPLE['sallowfen:nib' as PersonId], w = (id: string, x: number) => ({ ...wire(`sallowfen:${id}`, 'active'), goals: [{ x: at.x + x, z: at.z, r: 5 }] }), followed = (party: unknown, ...t: ReturnType<typeof w>[]) => createTracking({ g: { state: { quests: { log: [] }, tales: log(t, Object.values(TALES).filter((q) => q.page && q.region === 'sallowfen').map((q) => q.id.slice(5))), zone: 'continent', party, ways: new Set(), me: { name: 'Una', level: 15, x: at.x, z: at.z }, entities: new Map() } }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]).followed?.id;
+    expect(followed(null, w('one_to_ten', 60), w('hurry', 300))).toBe('tale:sallowfen:hurry'); expect(followed({ members: [] }, w('one_to_ten', 60), w('hurry', 300))).toBe('tale:sallowfen:one_to_ten'); expect(followed(null, w('one_to_ten', 60))).toMatch(/^next:tale:sallowfen:/);
+  });
+  it('begins with the page when whoever has it stands in the same place, and with the work of the place when the page is elsewhere', () => {
+    const at = (who: string) => PEOPLE[`sallowfen:${who}` as PersonId], to = (level: number, x: number, z: number, ...done: string[]) => createTracking({ g: { state: { quests: { log: [] }, tales: log([], done.map((d) => `sallowfen:${d}`)), zone: 'continent', party: null, ways: new Set(), me: { name: 'Una', level, x, z }, entities: new Map() } }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]).followed;
+    const nib = at('nib'), square = { x: (nib.x + at('marget').x * 3) / 4, z: (nib.z + at('marget').z * 3) / 4 };
+    expect(to(12, square.x, square.z)?.id).toBe('next:tale:sallowfen:arrivals');
+    // The next one is out on the island: first what Reedwick has to do.
+    const first = to(14, square.x, square.z, 'arrivals', 'riding_lights', 'false_lights')!; expect(first.kind === 'tale' && first.d.page).toBeFalsy();
   });
   it('points at work that is for one when one joins, however the log comes in, and afterwards at what one has just been given', () => {
     let clock = 1000; const now = vi.spyOn(performance, 'now').mockImplementation(() => clock), heard: Record<string, () => void> = {};
@@ -406,7 +415,7 @@ describe('first steps in Briarvale', () => {
   });
   it('does not explain accepting to somebody who has', () => { expect(nextValeStep({ ...fresh(), walked: 9, tales: 1 }, new Set())).toBe('follow'); });
   it('only mentions keys it knows how to draw, and names people as they are called', () => {
-    for (const s of ['walk', 'talk', 'accept', 'follow', 'fight', 'loot', 'handin', 'trainer', 'junk', 'take'] as const) for (const m of valeHint(s, 'mage').text.matchAll(/\{(\w+)\}/g)) expect(['walk', 'interact', 'targetNext', 'slots', 'map', 'enter', 'stores']).toContain(m[1]);
+    for (const s of ['walk', 'talk', 'accept', 'follow', 'fight', 'loot', 'handin', 'trainer', 'junk', 'take'] as const) for (const m of valeHint(s, 'mage').text.matchAll(/\{(\w+)\}/g)) expect(['walk', 'turn', 'interact', 'targetNext', 'slots', 'map', 'enter', 'stores']).toContain(m[1]);
     expect(valeHint('trainer', 'mage').text).toContain(PEOPLE.quillon.name);
   });
 });

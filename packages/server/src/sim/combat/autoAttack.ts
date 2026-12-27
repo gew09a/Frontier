@@ -6,7 +6,7 @@ import { dropPeacefulAuras } from './auras.ts';
 import { emitFire, impactDelay, launch } from './effects.ts';
 import type { Payload } from './model.ts';
 import { gainResource } from './resources.ts';
-import { canSee, edgeDistance, inPlayerRange, snapshotAttacker } from './rules.ts';
+import { canSee, edgeDistance, inPlayerRange, snapshotAttacker, onLevel } from './rules.ts';
 
 interface AutoDef { base: number; coeff: number; school: School; intervalMs: number; impactDelayMs: number; projectileSpeed?: number }
 
@@ -46,7 +46,7 @@ function playerSwing(zone: Zone, p: PlayerEntity): void {
   const { auto } = CLASSES[p.classId];
   // Bow and wand need a steady hand. The swing is not lost, it goes off with the first moment of standing still.
   if (auto.range > MELEE_M && p.control.moving) return;
-  if (!inPlayerRange(p, target, auto.range) || !canSee(zone, p, target)) return;
+  if (!inPlayerRange(p, target, auto.range) || (auto.range <= MELEE_M && !onLevel(zone, p, target)) || !canSee(zone, p, target)) return;
   dropPeacefulAuras(zone, p);
   gainResource(p, auto.resourceGain + talentMods(p.talents).self.autoGain);
   swing(zone, p, target, auto);
@@ -54,7 +54,7 @@ function playerSwing(zone: Zone, p: PlayerEntity): void {
 
 /** Returns true when it attacked. */
 export function enemySwing(zone: Zone, e: EnemyEntity, target: PlayerEntity): boolean {
-  if (zone.now < e.nextSwingAt || edgeDistance(e, target) > e.def.auto.range || !canSee(zone, e, target)) return false;
+  if (zone.now < e.nextSwingAt || edgeDistance(e, target) > e.def.auto.range || (e.def.auto.range <= MELEE_M && !onLevel(zone, e, target)) || !canSee(zone, e, target)) return false;
   swing(zone, e, target, zone.dungeon?.autoOf(e) ?? e.def.auto);
   return true;
 }

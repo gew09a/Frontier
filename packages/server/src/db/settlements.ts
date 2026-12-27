@@ -18,6 +18,7 @@ const rest = z.object({
   works: z.array(z.object({ kind: building, lot, left: ms, whole: ms })).max(20),
   policy: z.partialRecord(track, z.number().int().min(0).max(3)), study: z.object({ track, left: ms, whole: ms }).nullable(),
   news: z.array(z.object({ at: ms, text })).max(60),
+  lay: z.record(lot, z.tuple([z.number().min(-1e5).max(1e5), z.number().min(-1e5).max(1e5)])).optional(),
 });
 const task = z.object({
   id: z.string().min(1).max(100), town: z.string().min(1).max(64), kind: z.enum(['cull', 'hunt', 'scout', 'deliver', 'patrol']), title: text, text, need: z.number().int().min(1).max(100),
@@ -27,13 +28,13 @@ const tasks = z.array(z.object({ task, have: z.number().int().min(0).max(100) })
 
 const wrong = (r: { success: boolean; error?: z.ZodError | undefined }): string | null => { const i = r.error?.issues[0]; return r.success ? null : `${i?.path.join('.') || 'value'}: ${i?.message ?? 'not valid'}`.slice(0, 300); };
 
-interface Row { id: string; origin: 'site' | 'charter'; x: number; z: number; yaw: number; region: string; name: string; stage: number; xp: number; treasury: number; steward: string | null; state: z.infer<typeof rest>; /** The steward still exists. */ here: boolean }
+interface Row { id: string; origin: 'site' | 'charter'; x: number; z: number; yaw: number; region: string; name: string; stage: number; xp: number; treasury: number; steward: string | null; state: z.infer<typeof rest>; /** The steward still exists. */ here: boolean; /** When the row was last written, ms. */ written: number }
 
 /** A deleted character keeps their rows, like everything else of theirs (see characters.ts, `remove`), but counts for nothing here any more. */
 const living = (row: string): string => `exists (select 1 from characters c where c.id = ${row}.character_id and c.deleted_at is null)`;
 
 export async function readSettlements(sql: Sql, log: (line: string) => void): Promise<TownChange> {
-  const towns = sift((await sql<Row>('select s.id, origin, x, z, yaw, region, s.name, stage, xp, treasury, steward, state, exists (select 1 from characters c where c.id = s.steward and c.deleted_at is null) as here from settlements s order by s.id')).rows,
+  const towns = sift((await sql<Row>('select s.id, origin, x, z, yaw, region, s.name, stage, xp, treasury, steward, state, extract(epoch from s.updated_at)::double precision * 1000 as written, exists (select 1 from characters c where c.id = s.steward and c.deleted_at is null) as here from settlements s order by s.id')).rows,
     (r) => ((REGION_IDS as readonly string[]).includes(r.region) ? wrong(rest.safeParse(r.state)) : `region: there is no ${r.region}`));
   // What its people have done there stays: whoever repairs the row and puts it back finds everything as it was.
   await quarantine(sql, 'settlements', towns.bad.map((b) => ({ key: b.row.id, problem: b.problem })), null, log);
@@ -42,12 +43,12 @@ export async function readSettlements(sql: Sql, log: (line: string) => void): Pr
   await quarantine(sql, 'settlement_folk', folk.bad.map((b) => ({ key: b.row.characterId, problem: b.problem })), null, log);
   const alive = new Set((await sql<{ id: string }>('select id from characters where deleted_at is null and id::text in (select jsonb_array_elements(state -> \'helpers\') ->> \'id\' from settlements)')).rows.map((r) => r.id));
   return {
-    gone: [], deeds, folk: folk.good,
+    gone: [], deeds, folk: folk.good, written: Object.fromEntries(towns.good.map((r) => [r.id, r.written])),
     towns: towns.good.map((r): SettlementState => {
       const s = rest.parse(r.state);
       return {
         id: r.id, origin: r.origin, x: r.x, z: r.z, yaw: r.yaw, region: r.region as RegionId, name: r.name, stage: r.stage as Stage, xp: r.xp, treasury: r.treasury,
-        peak: s.peak as Stage, pulse: s.pulse, founder: s.founder, foundedAt: s.foundedAt, tax: s.tax, owed: s.owed, works: s.works, policy: s.policy, study: s.study, news: s.news,
+        peak: s.peak as Stage, pulse: s.pulse, founder: s.founder, foundedAt: s.foundedAt, tax: s.tax, owed: s.owed, works: s.works, policy: s.policy, study: s.study, news: s.news, ...(s.lay ? { lay: s.lay } : {}),
         built: s.built.map(({ kind, lot: at, shut, harmed }) => ({ kind, lot: at, ...(shut ? { shut } : {}), ...(harmed ? { harmed } : {}) })),
         // Deleted while no server was running, or by hand.
         steward: r.here ? s.steward : null, helpers: s.helpers.filter((h) => alive.has(h.id)),
@@ -56,7 +57,7 @@ export async function readSettlements(sql: Sql, log: (line: string) => void): Pr
   };
 }
 
-const toRow = (s: SettlementState): Omit<Row, 'here'> => {
+const toRow = (s: SettlementState): Omit<Row, 'here' | 'written'> => {
   const { id, origin, x, z: at, yaw, region, name, stage, xp, treasury, keeps: _, ...state } = s;
   // Players of the sandbox have no id in the database. They never get here, but a wrong one would stop the save.
   return { id, origin, x, z: at, yaw, region, name, stage, xp, treasury, steward: UUID.test(s.steward?.id ?? '') ? s.steward!.id : null, state: state as Row['state'] };

@@ -6,7 +6,7 @@ import { TOP_STEP, TRACKS, policyRoom, stepsTaken, studyCost, type Track } from 
 import { planWithin as whereWithin, type TownPlan as OldPlan } from './before/plan.ts';
 import { isLotName, isPlanned, lotsKept, planOf, type LotKind, type PlanSeat } from './plan.ts';
 import { STAGES, stageDef } from './stages.ts';
-import type { BuiltState, SettlementState } from './types.ts';
+import type { BuiltState, Lay, SettlementState } from './types.ts';
 
 /** Running a place: who may, what comes in, what goes out, and what is built. Pure: every answer is a new state or a reason. */
 
@@ -132,18 +132,29 @@ export function peopleBuild(s: SettlementState): BuildingId[] {
   }
   return out;
 }
+type Free = { name: string; kind: LotKind; from: number; x?: number; z?: number };
+const onLot = (b: { kind: BuildingId }): boolean => { const { lot } = BUILDINGS[b.kind]; return lot !== 'green' && lot !== 'ring'; };
+/** From small to large. Whoever finds no lot of his own size takes a larger one; the shore is the shore. */
+const SIZES: readonly LotKind[] = ['s', 'm', 'l'];
+const suits = (kind: LotKind | undefined, b: { kind: BuildingId }): boolean => { const { lot } = BUILDINGS[b.kind], own = SIZES.indexOf(lot as LotKind); return kind === lot || (kind !== undefined && own >= 0 && SIZES.indexOf(kind) > own); };
+/** The nearest one to a spot, or simply the first where nobody knows the spot. First of its own size, then of the next. */
+function nearestFree(all: readonly Free[], stage: number, kind: BuildingId, taken: ReadonlySet<string>, was: { x: number; z: number } | null): Free | undefined {
+  const { lot } = BUILDINGS[kind], own = SIZES.indexOf(lot as LotKind), away = (l: Free): number => (was && l.x !== undefined ? hypot(l.x - was.x, l.z! - was.z) : 0);
+  for (const size of own < 0 ? [lot] : SIZES.slice(own)) {
+    const free = all.filter((l) => l.kind === size && l.from <= stage && !taken.has(l.name)); if (free.length) return free.reduce((m, l) => (away(l) < away(m) ? l : m));
+  }
+  return undefined;
+}
 /** After it has shrunk, or after a change of the plan: what has lost its ground moves to another lot, or closes when there is none. `near`: where a lot of an older plan lay, for whoever wants to come to live next to where he was. */
 export function fitBuildings(s: SettlementState, near?: (lot: string) => { x: number; z: number } | null): void {
   // What still has a lot of the old plan waits until somebody has looked where that lay (`moveIn`).
   if (!near && isFromBefore(s)) return;
-  const all = lotsOf(s), lots = new Map(all.map((l) => [l.name, l])), taken = new Set([...s.built, ...s.works].filter((b) => lots.get(b.lot)?.kind === BUILDINGS[b.kind].lot).map((b) => b.lot)), moved = new Map<string, string>();
+  const all = lotsOf(s), lots = new Map(all.map((l) => [l.name, l])), taken = new Set([...s.built, ...s.works].filter((b) => suits(lots.get(b.lot)?.kind, b)).map((b) => b.lot)), moved = new Map<string, string>();
   const settle = <B extends { kind: BuildingId; lot: string }>(b: B): B => {
-    const { lot: size } = BUILDINGS[b.kind];
-    if (size === 'green' || size === 'ring' || lots.get(b.lot)?.kind === size) return b;
+    if (!onLot(b) || suits(lots.get(b.lot)?.kind, b)) return b;
     // Whoever mends a building does it where the building has gone.
     const with_ = moved.get(`${b.kind}@${b.lot}`); if (with_) return { ...b, lot: with_ };
-    const was = near?.(b.lot) ?? null, free = all.filter((l) => l.kind === size && l.from <= s.stage && !taken.has(l.name)), away = (l: (typeof all)[number]): number => ('x' in l && was ? hypot((l as unknown as { x: number }).x - was.x, (l as unknown as { z: number }).z - was.z) : 0);
-    const to = was ? free.reduce<(typeof all)[number] | undefined>((m, l) => (!m || away(l) < away(m) ? l : m), undefined) : free[0];
+    const to = nearestFree(all, s.stage, b.kind, taken, near?.(b.lot) ?? null);
     // No ground left for it: it stays on the steward's list, shut, until there is some.
     if (!to) return { ...b, lot: homeless(b.lot) };
     taken.add(to.name); moved.set(`${b.kind}@${b.lot}`, to.name);
@@ -165,6 +176,41 @@ export function moveIn(s: SettlementState, more: () => boolean, known: ReadonlyM
   if (!isFromBefore(s)) return true; if (!isPlanned(s)) return false;
   let lots = known; if (!lots) { const old: OldPlan | null = whereWithin(s, more); if (!old) return false; lots = new Map(old.lots.map((l) => [l.name, l])); }
   fitBuildings(s, (name) => lots.get(name) ?? null); return true;
+}
+
+/** Where the lots of its buildings lie now, to the metre. What waits for ground keeps the spot it had. */
+export function layOf(s: SettlementState): Lay {
+  const lots = new Map(planOf(s).lots.map((l) => [l.name, l])), out: Record<string, readonly [number, number]> = {};
+  for (const b of [...s.built, ...s.works]) { if (!onLot(b)) continue; const l = lots.get(b.lot), at = l ? [Math.round(l.x), Math.round(l.z)] as const : s.lay?.[b.lot]; if (at) out[b.lot] = at; }
+  return out;
+}
+/** Less than this and it is the same ground: the plan is worked out to the hand, what is written down to the metre. */
+const SAME_M = 2.5;
+export interface Moved { kind: BuildingId; /** Metres from where it stood; null when there was no ground left for it. */ m: number | null }
+/**
+ * The land has been worked over, and the lots lie elsewhere under their old names. Every building goes to the nearest free lot of its size, as measured from
+ * where it stood, in the order they were built; `was` says where that was, or null where nobody knows, and then it keeps its lot. Nothing is lost: see
+ * `nearestFree`, and what finds no ground at all waits on the steward's list. The plan has to be there already. Says what stands elsewhere now.
+ */
+export function moveAlong(s: SettlementState, was: (lot: string) => { x: number; z: number } | null): Moved[] {
+  const all = planOf(s).lots, lots = new Map(all.map((l) => [l.name, l])), stands = [...s.built, ...s.works].filter(onLot);
+  const still = (b: { kind: BuildingId; lot: string }): boolean => { const l = lots.get(b.lot), w = was(b.lot); return l !== undefined && suits(l.kind, b) && (!w || hypot(l.x - w.x, l.z - w.z) < SAME_M); };
+  if (stands.every(still)) return [];
+  const out: Moved[] = [], moved = new Map<string, string>(), lay: Record<string, readonly [number, number]> = {};
+  // Of whom nobody knows where he stood keeps his lot, and nobody else gets it.
+  const taken = new Set(stands.filter((b) => !was(b.lot) && still(b)).map((b) => b.lot));
+  const settle = <B extends { kind: BuildingId; lot: string }>(b: B): B => {
+    if (!onLot(b)) return b; const w = was(b.lot); if (!w && still(b)) return b;
+    const with_ = moved.get(`${b.kind}@${b.lot}`); if (with_) return { ...b, lot: with_ };
+    // A place that has shrunk still has what stood on its outer lots.
+    const to = nearestFree(all, s.stage, b.kind, taken, w) ?? nearestFree(all, s.peak, b.kind, taken, w), lot = to?.name ?? homeless(b.lot);
+    if (to) taken.add(lot); else if (w) lay[lot] = [w.x, w.z];
+    moved.set(`${b.kind}@${b.lot}`, lot); const m = to && w ? hypot(to.x! - w.x, to.z! - w.z) : to ? 0 : null; if (m === null || m >= SAME_M) out.push({ kind: b.kind, m });
+    return { ...b, lot };
+  };
+  s.built = s.built.map(settle); s.works = s.works.map(settle); s.lay = lay;
+  fitBuildings(s); s.lay = layOf(s);
+  return out;
 }
 
 // ── Policies ────────────────────────────────────────────────────────────────────

@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { BOOKS, SHAPED, bookOf, type RegionId } from '@frontier/shared';
-import { NODE_SPOTS } from '../packages/shared/src/crafts/spots.ts';
+import { MATERIAL_LIST } from '../packages/shared/src/crafts/index.ts';
 import { shapedNow } from './settle/ground.ts';
 import { FINDS_FILE, HOLDS_FILE, PINS_FILE, PLAN, ROOT, VEINS_FILE, WAYS_FILE, tell, textAt } from './settle/moved.ts';
 
@@ -68,7 +68,7 @@ async function turns(): Promise<boolean> {
     const holds = await step('holds of the Host', 'settle/holds.ts', []); await bake();
     // A find that is gone does not come back in the next round, and is not asked for again: so these are kept. New ones only in the first two rounds: each moves the plan a little, and the next round would find room for one more.
     said(await step('finds', 'finds/lay.ts', ['--keep', ...(round > 2 ? ['--no-more'] : []), ...which, ...(all ? [] : ['--look', BOOKS.map((b) => b.id).filter((id) => !which.includes(id)).join()])], tells)); await bake();
-    const veins = which.filter((r) => r in NODE_SPOTS); if (veins.length) await step('veins', 'crafts/lay.ts', veins);
+    const veins = which.filter((r) => MATERIAL_LIST.some((m) => m.region === r)); if (veins.length) await step('veins', 'crafts/lay.ts', veins);
     left.length = 0; left.push(...holds.split('\n').filter((l) => l.startsWith('LEFT')).map((l) => l.slice(5)));
     if (written() === was) return true;
   }

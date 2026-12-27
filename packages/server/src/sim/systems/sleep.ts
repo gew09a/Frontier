@@ -1,7 +1,7 @@
 import { AOI_LEAVE, trueDx } from '@frontier/shared';
 import type { EnemyEntity, Entity, PlayerEntity } from '../entities.ts';
 import { acrossFrom } from '../combat/rules.ts';
-import { rouse, type Zone } from '../zone.ts';
+import { around, rouse, type Zone } from '../zone.ts';
 
 /** How often the neighbourhood of every player is woken, and how long that lasts. */
 const WAKE_EVERY_TICKS = 10;
@@ -32,7 +32,7 @@ export function wakeNeighbourhoods(zone: Zone): void {
   if (zone.life) { wakeLand(zone); return; }
   if (zone.tick % WAKE_EVERY_TICKS !== 1) return;
   for (const p of zone.players.values()) {
-    for (const e of zone.grid.query(p.move.x, p.move.z, WAKE_RADIUS, near)) {
+    for (const e of around(zone, p.move.x, p.move.z, WAKE_RADIUS, near)) {
       if (e.kind !== 'enemy') continue;
       // Briarvale is as crowded as the continent, and saves in the same places: who knows how far off everybody is need not look for them, and far off nobody fidgets.
       if (zone.vale && farOff(zone, e, p)) continue;

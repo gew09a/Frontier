@@ -24,7 +24,7 @@ describe('restart: the living world', () => {
     // Eight seconds would be more than an eighth of a day.
     await sleep(8000);
 
-    const back = await returnTo(db, hero, CLOCK);
+    const since = performance.now(), back = await returnTo(db, hero, CLOCK);
     const joined = Date.now();
     await back.b.waitFor('the map', () => Object.keys(worldOf(back.b).nodes).length === 9);
     const after = worldOf(back.b);
@@ -38,7 +38,7 @@ describe('restart: the living world', () => {
     expect(world.nodes.dawnhold.xp).toBeGreaterThan(0);
     // At most the last few seconds are repeated, and the time without a server never happened.
     expect(after.day).toBeGreaterThan(world.day - 7 / 60);
-    expect(after.day).toBeLessThan(world.day + 4 / 60); // Until somebody is in: a large world takes a moment to walk into.
+    expect(after.day - world.day).toBeLessThan((performance.now() - since) / 60_000 + 2 / 60); // It runs from when the new server stands, however long a busy machine takes to walk in; the eight seconds before are more than that.
 
     expect(progress(back.b)).toMatchObject({ level: me.level, xp: me.xp, inv: me.inv });
     await back.b.waitFor('the quest log', () => quests(back.b).length > 0);

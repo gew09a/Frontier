@@ -1,0 +1,14 @@
+boss:hoistman     THmr  P fell  57% of 60 won in 140 s | e_loose_bags 31, e_bill_hook 22, e_drop_in 20, auto 17, e_sack_row 11
+boss:hoistman     THr   P fell  45% of 60 won in 105 s | e_loose_bags 33, e_drop_in 25, e_bill_hook 20, e_sack_row 12, auto 10
+boss:hoistman     THrmr P fell  45% of 60 won in 123 s | e_loose_bags 29, e_bill_hook 20, e_drop_in 18, auto 17, e_sack_row 16
+boss:hoistman     m     P fell  65% of 60 won in 65 s | e_drop_in 26, auto 24, e_bill_hook 22, e_loose_bags 15, e_sack_row 12
+boss:hoistman     r     P fell  58% of 60 won in 57 s | e_bill_hook 33, e_drop_in 21, e_loose_bags 20, auto 19, e_sack_row 7
+boss:hoistman     w     P fell  53% of 60 won in 59 s | e_bill_hook 29, e_drop_in 27, e_loose_bags 18, auto 17, e_sack_row 9
+boss:hoistman     wr    P fell  48% of 60 won in 60 s | e_loose_bags 26, e_drop_in 24, e_bill_hook 19, auto 19, e_sack_row 12
+boss:old_grist    THmr  P fell  68% of 60 won in 126 s | e_grist_sparks 30, e_grist_pound 17, e_white_fire 17, e_grist_cough 14, auto 13, searing 5
+boss:old_grist    THr   P fell  50% of 60 won in 131 s | e_grist_sparks 33, e_grist_pound 21, e_white_fire 16, e_grist_cough 14, auto 10, searing 5
+boss:old_grist    THrmr P fell  57% of 60 won in 129 s | e_grist_sparks 31, e_grist_pound 17, e_white_fire 17, auto 14, e_grist_cough 12, searing 6
+boss:old_grist    m     P fell  62% of 60 won in 59 s | e_grist_sparks 26, e_white_fire 20, auto 17, e_grist_pound 16, e_grist_cough 15, searing 4
+boss:old_grist    r     P fell  67% of 60 won in 54 s | e_white_fire 26, e_grist_sparks 22, e_grist_pound 18, e_grist_cough 15, auto 15, searing 3
+boss:old_grist    w     P fell  60% of 60 won in 59 s | e_grist_sparks 25, e_grist_pound 23, e_grist_cough 17, e_white_fire 16, auto 13, e_mill_sweep 3
+boss:old_grist    wr    P fell  47% of 60 won in 57 s | e_grist_sparks 22, e_grist_pound 20, auto 20, e_grist_cough 17, e_white_fire 15, e_mill_sweep 5

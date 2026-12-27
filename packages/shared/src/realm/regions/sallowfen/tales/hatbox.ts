@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The box nobody has signed for (hollowdown/tales/hatbox.ts), in a country where whatever is put down belongs to whoever picks it up. */
 export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   hatbox: {
-    level: 14, name: 'Don\'t Put It Down', giver: 'nib', ender: 'harriet', minLevel: 13,
+    level: 14, name: 'Don\'t Put It Down', giver: 'nib', ender: 'harriet', after: ['arrivals'], minLevel: 13,
     text: '"To the Keeper of the Gate. By hand." We\'ve forty gates. Not one has a wall.\n\nThe hurriers are waiting for you to set it down, so it\'s theirs. Move them on, and take it to Mudhaven. They voted against our law.',
     calls: 'Hold it up! If it touches the floor it\'s Wilkin\'s!',
     wait: 'Hurry Bend, and then over the mud to Wrong Harriet. Change arms if you have to.',

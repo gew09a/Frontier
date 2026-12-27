@@ -18,4 +18,4 @@
 .hud.is-dead .hud__windows[data-open~=feedback] { z-index: 1; }
 .hud .dead__tell { pointer-events: auto; margin-top: 16px; font: 400 13px/1.4 var(--sans); color: var(--bone-dim); text-decoration: underline; text-underline-offset: 3px; }
 .hud .dead__tell:hover { color: var(--bone); }
-.dead__tell .keycap { margin-left: .5em; font-size: 11px; }
+.dead__tell .keycap { margin-left: .5em; font-size: max(11px, var(--least)); }

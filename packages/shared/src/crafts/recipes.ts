@@ -1,4 +1,5 @@
 import type { GoodDef } from '../data/goods.ts';
+import { FAR_RECIPES } from './recipesFar.ts';
 import type { Bill, TradeId } from './types.ts';
 
 /**
@@ -50,6 +51,7 @@ const list: readonly RecipeDef[] = [
   recipe('woodwright', 'tidecallers_wand', 'wand', 'Tidecaller\'s Wand', [['timber', 8], ['fibre', 3]], ['bogling_caller', 'long_tom'], 'Tidecallers at Stillmere', 'Written on a water-lily leaf, and still wet.'),
   recipe('woodwright', 'toll_bow', 'bow', 'Toll Bow', [['timber', 8], ['fibre', 3]], ['hollowdown:toll_archer', 'hollowdown:mag_harrow'], 'Toll archers in Hollowdown, and Mag Harrow', 'Made to be seen from the other side of a bridge.'),
   recipe('woodwright', 'croakers_orb', 'orb', 'Croaker\'s Orb', [['timber', 6], ['fibre', 3]], ['hollowdown:osier_croaker', 'hollowdown:keelback'], 'Croakers in the osiers of Hollowdown', 'Turn it until it hums. Then stop.'),
+  ...FAR_RECIPES,
 ];
 export const RECIPE_LIST = list;
 const byGood = new Map(list.map((r) => [r.good, r])), byEnemy = new Map<string, RecipeDef[]>();

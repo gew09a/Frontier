@@ -10,11 +10,90 @@ import type { SpoilsKind } from './spoils.ts';
  * x east, z south, y up, in metres. yaw 0 looks south (+z), as everywhere.
  */
 export type Pt = readonly [x: number, z: number];
+/** A knot in a line: a place, and a height (way, band), a depth (bed) or how much is added (ridge). */
+export type Knot3 = readonly [x: number, z: number, y: number];
+
+/**
+ * One above the other: whatever says `tier` lies on a tier of that name, everything else on the ground. x and z are always the true
+ * place. Which one somebody is on is decided by his feet. docs/dungeon-ground.md
+ */
+export interface OnTier { tier?: string }
+
+/** What an outline is where nothing carries on. */
+export type EdgeKind =
+  /** Masonry up to the room's `top`. */
+  | 'wall'
+  /** The same for feet and eyes, as high as whoever draws it likes. */
+  | 'rock'
+  /** 1.1 m: nobody gets over it, one sees and shoots over it. */
+  | 'parapet'
+  /** 0.5 m: whoever wants to jumps over it. */
+  | 'kerb'
+  /** Nothing: one falls. */
+  | 'open';
+
+// ── The land ────────────────────────────────────────────────────────────────────
+
+/** Sculpted ground on a grid: valleys, terraces, streets that fall and bend, scree, islands of rock. Triangles split along (0,0)-(1,1), as in heightfield.ts. */
+export interface LandDef extends OnTier {
+  /** The room it is, where `places` does not say otherwise. */
+  room: string;
+  /** In order, as many corners as it takes; it may bend in. */
+  outline: readonly Pt[];
+  /** Metres between two corners of the grid. Left out: 1. */
+  cell?: 0.5 | 1 | 2;
+  /** What it is before anything is done to it. */
+  y: number;
+  /** One after the other, as with a spade: the later one works on what the earlier ones have left. */
+  forms: readonly LandForm[];
+  /** Parts of it that are other rooms: the later one wins. */
+  places?: readonly { room: string; shape: readonly Pt[] }[];
+  /** What it is covered with. Left out: earth. */
+  paving?: string;
+  /** Left out: rock. */
+  edge?: EdgeKind;
+  /** For single sides: by the corner the side begins at. */
+  sides?: Readonly<Record<number, EdgeKind>>;
+}
+export type LandForm =
+  /** Flat at `y` inside, and over into what lies round it within `bank` metres. bank 0: a cliff, one cell wide. */
+  | { k: 'level'; shape: readonly Pt[]; y: number; bank: number; paving?: string }
+  /** Tilted: y[0] at `from`, y[1] at `to`. */
+  | { k: 'slope'; shape: readonly Pt[]; from: Pt; to: Pt; y: readonly [from: number, to: number]; bank: number; paving?: string }
+  /** A street, a causeway: level across, along knots with a height each. */
+  | { k: 'way'; line: readonly Knot3[]; wide: number; bank: number; paving?: string }
+  /** Dug out along a line, by so much: a stream, a ditch. */
+  | { k: 'bed'; line: readonly Knot3[]; wide: number; bank: number; paving?: string }
+  /** Added on: a spoil heap, scree. `flat`: how much of its radius is level on top. */
+  | { k: 'heap'; x: number; z: number; r: number; h: number; flat?: number; paving?: string }
+  /** Added on along a line: a dyke, a spur. */
+  | { k: 'ridge'; line: readonly Knot3[]; wide: number; paving?: string }
+  /** Uneven by so much, in waves so long. */
+  | { k: 'rough'; amp: number; wave: number; shape?: readonly Pt[]; seed?: number }
+  /** Nobody gets in there: a stack, a pillar, an island. */
+  | { k: 'rock'; shape: readonly Pt[]; edge?: EdgeKind }
+  /** Only what it is covered with. */
+  | { k: 'cover'; shape: readonly Pt[]; paving: string };
+/** Whoever comes below `y` there is brought back. */
+export interface DeepDef {
+  id: string;
+  /** Left out: wherever there is nothing else. */
+  shapes?: readonly (readonly Pt[])[];
+  y: number;
+  /** To where he last stood firmly, or to a mark. Left out: the edge. */
+  back?: string;
+  /** After this long. Left out: 900. */
+  ms?: number;
+  /** Share of full health. */
+  hurt: number;
+  /** For drawing. */
+  look?: string;
+}
 
 // ── The building ────────────────────────────────────────────────────────────────
 
 /** A convex piece of floor. All pieces together are where one can go; their common outline becomes the walls. */
-export interface FloorPiece {
+export interface FloorPiece extends OnTier {
   room: string;
   /** Corners, in either order. Convex. */
   shape: readonly Pt[];
@@ -27,9 +106,15 @@ export interface FloorPiece {
   base?: number;
   /** What it is paved with, when it is not what the room is. */
   paving?: string;
+  /** Four corners, a stretch of a way or of a winding stair: `y` along the first side (corners 0 and 1), this along the opposite one (2 and 3). */
+  rise?: number;
+  /** What its outline is where nothing carries on. Left out: a wall. */
+  edge?: EdgeKind;
+  /** For single sides: by the corner the side begins at. */
+  sides?: Readonly<Record<number, EdgeKind>>;
 }
 
-export type RoofKind = /** Ribbed stone. */ 'vault' | /** Low and round. */ 'barrel' | /** Beams and boards. */ 'timber' | /** It has come down: beams, holes and daylight. */ 'broken' | 'open';
+export type RoofKind = /** Ribbed stone. */ 'vault' | /** Low and round. */ 'barrel' | /** Beams and boards. */ 'timber' | /** It has come down: beams, holes and daylight. */ 'broken' | /** A cavern's. */ 'rock' | /** A river, or a mere, standing over it. */ 'water' | 'open';
 export interface RoomDef {
   id: string;
   name: string;
@@ -42,13 +127,15 @@ export interface RoomDef {
   storey: number;
   /** For what is heard in it. */
   sound?: string;
+  /** Which district it belongs to: a word for light, air and sound beyond `style`. */
+  district?: string;
 }
 
 export type GateKind = 'great_door' | 'door' | 'portcullis' | 'bars' | /** A wall that is not one. */ 'secret' | /** Water too deep to walk into. */ 'deep' | 'rubble';
 /** Something that can bar the way. Shut, it is a wall both sides collide with; `deep` can be looked across. */
-export interface GateDef { id: string; kind: GateKind; x: number; z: number; /** Along the wall it stands in. */ yaw: number; /** Width and height of the opening. */ w: number; h: number; open?: boolean }
+export interface GateDef extends OnTier { id: string; kind: GateKind; x: number; z: number; /** Along the wall it stands in. */ yaw: number; /** Width and height of the opening. */ w: number; h: number; open?: boolean }
 
-export interface PoolDef {
+export interface PoolDef extends OnTier {
   id: string;
   /** Convex pieces it covers. Floors that rise above the surface stay dry. */
   shapes: readonly (readonly Pt[])[];
@@ -60,18 +147,18 @@ export interface PoolDef {
 }
 
 /** A ring of floor that can turn, and takes along whoever stands on it. It does no harm: it makes the next thing on the floor harder to leave. */
-export interface TurnDef { id: string; x: number; z: number; /** From this far out to that. What lies inside stands still. */ from: number; to: number; /** At its outer edge, m/s. A little below walking pace: up to 3.2. */ mps: number; /** How it looks: see TURNS in the client's env/dungeon/turns.ts. */ look?: string }
+export interface TurnDef extends OnTier { id: string; x: number; z: number; /** From this far out to that. What lies inside stands still. */ from: number; to: number; /** At its outer edge, m/s. A little below walking pace: up to 3.2. */ mps: number; /** How it looks: see TURNS in the client's env/dungeon/turns.ts. */ look?: string }
 
 /** A part of the floor on which people are counted: `r` round it, or a rectangle along its yaw. */
-export interface PanDef { id: string; x: number; z: number; r?: number; hx?: number; hz?: number; yaw?: number }
+export interface PanDef extends OnTier { id: string; x: number; z: number; r?: number; hx?: number; hz?: number; yaw?: number }
 
 /** Furniture: drawn, and stood in the way of. `h` as for colliders: from 1.6 on it hides whoever is behind it. */
-export interface PropDef { kind: string; x: number; z: number; yaw?: number; s?: number; /** Drawn only. */ soft?: boolean; /** Metres above the floor. */ lift?: number; /** Which of its looks. */ v?: number }
+export interface PropDef extends OnTier { kind: string; x: number; z: number; yaw?: number; s?: number; /** Drawn only. */ soft?: boolean; /** Metres above the floor. */ lift?: number; /** Which of its looks. */ v?: number }
 
 // ── What one can use ────────────────────────────────────────────────────────────
 
 export type FixtureKind = 'lever' | 'wheel' | 'chest' | 'book' | 'bell' | 'shrine' | 'exit';
-export interface FixtureDef {
+export interface FixtureDef extends OnTier {
   id: string;
   kind: FixtureKind;
   name: string;
@@ -92,12 +179,14 @@ export interface FixtureDef {
   waits?: string;
   /** Effect it leaves on whoever uses it. */
   aura?: string;
+  /** Brings whoever uses it to this mark: a rope, a ladder, a crane. */
+  leads?: string;
 }
 
 // ── Who lives there ─────────────────────────────────────────────────────────────
 
 export interface PackMember { enemy: EnemyId; dx: number; dz: number; level?: number; /** Only there when at least this many players are. */ from?: number }
-export interface PackDef {
+export interface PackDef extends OnTier {
   id: string;
   room: string;
   x: number; z: number; yaw?: number;
@@ -113,7 +202,7 @@ export interface PackDef {
   roam?: number;
 }
 
-export interface TrapDef {
+export interface TrapDef extends OnTier {
   id: string;
   kind: 'jet' | 'flame' | 'spikes';
   shape: TelegraphShape;
@@ -232,7 +321,7 @@ export interface TwinDef { enemy: EnemyId; x: number; z: number; yaw: number; wi
  * broken, or when he has lost `free` of his health since he took hold.
  */
 export interface CarryDef { aura: string; abil: string; to: readonly string[]; free: PerPlayers; say?: string }
-export interface BossDef {
+export interface BossDef extends OnTier {
   id: string;
   enemy: EnemyId;
   room: string;
@@ -276,7 +365,7 @@ export interface DungeonLoot {
   goods?: readonly (readonly [string, number])[];
 }
 
-export interface CheckpointDef { id: string; name: string; x: number; z: number; yaw: number }
+export interface CheckpointDef extends OnTier { id: string; name: string; x: number; z: number; yaw: number }
 
 export interface DungeonDef {
   id: DungeonId;
@@ -292,6 +381,14 @@ export interface DungeonDef {
   site: string;
   rooms: readonly RoomDef[];
   floors: readonly FloorPiece[];
+  lands?: readonly LandDef[];
+  /** What it costs to fall: a share of full health for every metre beyond the first ones. Left out: see FALLS. Never the whole of what is left. */
+  falls?: { free: number; per: number; most: number };
+  deeps?: readonly DeepDef[];
+  /** Two or three parts one can stop between. */
+  stretches?: readonly { id: string; name: string; rooms: readonly string[] }[];
+  /** Pages of the map. Left out: one for each `storey`. */
+  sheets?: readonly { id: string; name: string; rooms: readonly string[] }[];
   gates: readonly GateDef[];
   pools: readonly PoolDef[];
   props: readonly PropDef[];
@@ -304,7 +401,7 @@ export interface DungeonDef {
   hazards: readonly HazardDef[];
   rules: readonly Rule[];
   /** Named places for scripts. */
-  marks: Readonly<Record<string, { x: number; z: number; yaw?: number }>>;
+  marks: Readonly<Record<string, { x: number; z: number; yaw?: number; tier?: string }>>;
   /** The first one is where one comes in. */
   checkpoints: readonly CheckpointDef[];
   loot: Readonly<Record<string, DungeonLoot>>;
