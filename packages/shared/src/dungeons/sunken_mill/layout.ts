@@ -104,11 +104,12 @@ export const POOLS: readonly PoolDef[] = [
   { id: 'race', shapes: [rect(-65, 14, -57, 48), rect(-88, 40, -65, 48), rect(-88, 25, -80, 40)], levels: { high: RACE + 0.34 }, start: 'high', look: 'bell' },
 ];
 
+/** On the stairs, out of sight of whoever is next: a boss sets them, and the pack behind him is still up. */
 export const CHECKPOINTS: readonly CheckpointDef[] = [
   { id: 'landing', name: 'The Loft Door', x: 0, z: 65.6, yaw: Math.PI },
-  { id: 'store', name: 'The Dry Store', x: 31, z: 20, yaw: Math.PI / 2 },
-  { id: 'bolting', name: 'The Bolting Room', x: 10.6, z: -10.8, yaw: -Math.PI / 2 },
-  { id: 'wheel', name: 'The Wheel Walk', x: -25, z: 16.6, yaw: -Math.PI / 2 },
+  { id: 'store', name: 'The Sack Stair', x: 22, z: 20, yaw: Math.PI / 2 },
+  { id: 'bolting', name: 'The Crooked Stair', x: 22, z: -10.8, yaw: -Math.PI / 2 },
+  { id: 'wheel', name: 'The Wet Stair', x: -25, z: 7, yaw: 0 },
 ];
 
 const at = (x: number, z: number, yaw?: number): { x: number; z: number; yaw?: number } => ({ x, z, ...(yaw === undefined ? {} : { yaw }) });
