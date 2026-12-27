@@ -278,6 +278,8 @@ Measured on one machine without a graphics card, processor slowed down six times
 - **The arrow on the map** no longer leads round a whole town because its street bends (ten gates in seven countries).
 - **Whoever logged out there** may stand in rock or in the air until the search for good ground is in (under work): `/goto` helps, or the waystone.
 
+**A second Claude may help (2026-12-26, evening).** `CLAUDE.md` sends whoever comes to the right page: `GUEST.md` for somebody who builds one closed piece in a private repository of its own (a dungeon first), `HANDOFF.md` for whoever goes on with the whole. `scripts/guest/check.mjs` sends back every change outside the piece, here and on GitHub (`.github/workflows/guest.yml`, on pull requests against `source`; it only reads). The dungeon bots play other dungeons too (`--hall=<id>`). Nothing in the game itself has changed.
+
 Known gaps in it:
 - The machines that check it have no graphics card and draw 4 to 24 pictures a second. How fast it is on a real one is known only from the owner's `perf.log`.
 - The abbey for two, for four, and at levels 10, 11 and 13 has not been measured since it became dangerous, and nobody but a script has played it that way.

@@ -1,0 +1,1 @@
+Tools of the Claude that looks after the project; they expect its workspace (`/home/claude/frontier`, worktrees in `/tmp/w`, `ci.yml` and `job.sh` in `/home/claude/ci`). Nothing here is of use on a fork.
