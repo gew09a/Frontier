@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AREAS, BRIARVALE, CONTINENT, isMeant, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, regionAt, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, roomTaken, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale,
+  ABILITIES, AREAS, BRIARVALE, CONTINENT, isMeant, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, regionAt, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, roomTaken, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale, CAVES, UNDER_M, sheetOf, trueDx, trueX,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../packages/server/src/sim/entities.ts';
@@ -145,7 +145,10 @@ const words = (t: string): number => t.split(/\s+/).length;
 
 export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: string) => void = () => {}, land: Country = VALE, atTheEnd?: (o: Saved) => void, until = Infinity): Hour {
   const onHorse = process.argv.includes('--horse'), alone = process.argv.includes('--alone');
-  const a: Arena = createArena(land.zone, seed, { start: land.start }), s: SimPlayer = a.join(classId, land.from?.x, land.from?.z), { p } = s, zone = a.zone, ways = new Ways(zone.collision, land);
+  const a: Arena = createArena(land.zone, seed, { start: land.start }), s: SimPlayer = a.join(classId, land.from?.x, land.from?.z), { p } = s, zone = a.zone, above = new Ways(zone.collision, land);
+  /** Down in a cave he has another map in his hand: the same place, twelve kilometres further east (docs/CAVES.md). */
+  let ways = above, under: Ways | null = null;
+  const mapFor = (): void => { ways = sheetOf(p.move.x) === 0 ? above : under ??= new Ways(zone.collision, { ...land, cell: 0.8, road: () => Infinity, bounds: { minX: land.bounds.minX + UNDER_M, maxX: land.bounds.maxX + UNDER_M, minZ: land.bounds.minZ, maxZ: land.bounds.maxZ } }); };
   // Getting ready sends one off to one's country; from there to the person with whom it begins.
   if (land.level > 1) { makeReady(a.world, p, land.level); /* That takes him to the country's town first. Nobody there has seen him, and he has not seen it. */ if (land.as) p.level = 1; a.run(5000); if (land.from) p.ways = []; }
   if (land.done) p.tales = { active: [], done: [...land.done] };
@@ -287,7 +290,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   }
   /** By the stones he has touched, where the arrow would send him by them: to the stone, F, and Enter. */
   function* ride(to: Spot): Step {
-    const w = !zone.vale ? byStone(p.move, to, (id) => p.ways.includes(id)) : null; if (!w) return;
+    const w = !zone.vale && sheetOf(p.move.x) === 0 ? byStone(p.move, to, (id) => p.ways.includes(id)) : null; if (!w) return;
     const at = beforeStone(w.from), on = beforeStone(w.to), fell = out.deaths;
     yield* go(at, 2.5, 'walk'); if (out.deaths > fell || dist(p.move, at) > 4 || p.self.combat) return;
     log(`${clock(now())}  L${p.level}          by waystone from ${siteName(w.from)} to ${siteName(w.to)}`);
@@ -301,7 +304,19 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     if (!p.inv.goods[STEEDS[0]!.good]) p.inv = changePurse(p.inv, 0, { [STEEDS[0]!.good]: 1 });
     yield* wait(150, 'walk'); s.do({ t: 'useGood', id: STEEDS[0]!.good }); yield* wait(RIDE.climbMs + 200, 'walk'); if (p.mount) { out.rides = (out.rides ?? 0) + 1; } else noSaddle = a.now + 8000;
   }
+  /** In at the mouth of a cave, or out of it: to the middle of its line, and straight on over it. */
+  function* throughMouth(to: Spot): Step {
+    const inward = sheetOf(p.move.x) === 0, off = inward ? 0 : UNDER_M, k = inward ? 1 : -1, by = inward ? to : p.move, near = (o: Spot): number => Math.hypot(o.x - trueX(by.x), o.z - by.z);
+    const m = CAVES.flatMap((c) => c.plan((x, z) => zone.collision.height(x, z)).mouths).filter((o) => o.from === 0).sort((x, y) => near(x) - near(y))[0]; if (!m) return;
+    const sin = Math.sin(m.yaw) * k, cos = Math.cos(m.yaw) * k, was = sheetOf(p.move.x);
+    yield* go({ x: m.x + off - sin * 1.8, z: m.z - cos * 1.8 }, 0.7); if (p.state === 'dead') return;
+    const from = a.now;
+    while ((sheetOf(p.move.x) === was || a.now - from < 700) && a.now - from < 4000 && (p.state as string) !== 'dead') { s.input.yaw = Math.atan2(sin, cos); s.walkTo(p.move.x + sin * 3, p.move.z + cos * 3); yield 'walk'; }
+    s.halt(); mapFor(); log(`${clock(now())}  ${inward ? 'into' : 'out of'} the cave${sheetOf(p.move.x) === was ? ', and that did not work' : ''}`);
+  }
   function* go(to: Spot, reach: number, what: What = 'walk', fights = true): Step {
+    mapFor();
+    if (sheetOf(to.x) !== sheetOf(p.move.x)) { yield* throughMouth(to); if (p.state === 'dead' || sheetOf(to.x) !== sheetOf(p.move.x)) return; }
     if (fights) { yield* ride(to); yield* saddle(to); }
     ways.keepOff = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.def.rank !== 'normal' && !e.mild && p.level < e.level + 2).map((e) => e.home);
     let path = ways.find(p.move, to, reach), best = Infinity, bestAt = a.now, tries = 0; const fell = out.deaths;
@@ -593,17 +608,17 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   /** Where the arrow has sent him, and there was nothing. */
   const sent = new Set<string>();
   /** Whoever stands beside him at the start may be from next door: he is the one who sends him in. */
-  const inLand = (o: Spot): boolean => !land.id || regionAt(o.x, o.z) === land.id || (!!land.from && dist(o, land.from) < 5);
+  const inLand = (o: Spot): boolean => !land.id || regionAt(trueX(o.x), o.z) === land.id || (!!land.from && dist(o, land.from) < 5);
   function* live(): Step {
     for (;;) {
-      listen();
+      listen(); mapFor();
       if (piece && p.state !== 'dead') { yield* join(); continue; }
       if (p.state === 'dead') { yield* die(); continue; }
       if (attackers().length) { yield* fight(null); yield 'fight'; continue; }
       yield* wait(THINK_MS, 'idle');
       listen();
       interface Plan { d: number; what: string; /** Where it is, if somebody has it for him: this hour is about one country, and he stays in it. */ at?: Spot; run(): Step }
-      const plans: Plan[] = [], d = (to: Spot): number => dist(p.move, to);
+      const plans: Plan[] = [], d = (to: Spot): number => Math.hypot(trueDx(p.move.x, to.x), to.z - p.move.z);
       for (const w of tales?.log ?? []) {
         const t = TALES[w.id]!, tried = hopeless.get(w.id) ?? 0;
         if (w.status === 'ready') { const who = enderOf(t, classId), n = p.tales.done.length; if (tried < 3) plans.push({ d: d(person(who)?.move ?? PEOPLE[who]) * 0.75, at: PEOPLE[who], what: `to ${PEOPLE[who].name} with ${t.name}`, run: function* () { yield* call(who); if (p.tales.done.length === n) hopeless.set(w.id, tried + 1); } }); continue; }

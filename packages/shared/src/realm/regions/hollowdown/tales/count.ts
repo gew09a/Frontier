@@ -9,8 +9,8 @@ import type { TaleDraft } from '../../../draft.ts';
 export const COUNT: Readonly<Record<string, TaleDraft>> = {
   // ── Nineteen ──
   singing: {
-    level: 8, name: 'Two Wagons, Nailed', giver: 'garrod', ender: 'clemency', weight: 0.6,
-    text: '"Two wagons, at night. Nailed. Singing." And under it, in my own hand, "Drink?" Nobody nails up a drunk.\n\nClemency Strake signs for them, in Wethercross. Go and sit down next to her.',
+    level: 8, name: 'Two Wagons, Nailed', giver: 'maud', ender: 'clemency', after: ['arrivals'], weight: 0.6,
+    text: 'Ilse at the milestone writes down what goes past. "Two wagons, at night. Nailed. Singing." And under it, "Drink?" Nobody nails up a drunk.\n\nClemency Strake signs for them. Go and sit down next to her.',
     calls: 'There\'ll be a space round her!',
     wait: 'She\'ll be by the storehouse, with a ledger. There\'ll be a space round her.',
     done: 'You\'ve sat down. Nobody sits down.\n\nI sign for four wagons a week. If it wasn\'t me it\'d be somebody who can\'t add. Nineteen. Yes, I remember those. One of them held the door for me.',
