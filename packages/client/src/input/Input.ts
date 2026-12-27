@@ -23,6 +23,8 @@ export interface PointerInfo { x: number; y: number }
 
 export interface InputHandlers {
   onAction(action: BoundId): void;
+  /** There is nothing this could be about just now, so the browser may have the key: F5 is the fifth of a party, and for somebody alone the way out of a page that hangs. */
+  idle?(action: BoundId): boolean;
   /** Button released without dragging. */
   onClick(button: 'left' | 'right', at: PointerInfo): void;
   onLook(dx: number, dy: number): void;
@@ -105,7 +107,7 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
     if (e.isComposing || belongsToControl(focusOf(e.target), e.code)) return;
     const action = bindings.lookup(e.code, e.shiftKey, e.ctrlKey, e.altKey || e.metaKey);
     // The HUD listens for its own (ui/keys.ts), and what it did not want means nothing here.
-    if (!action || isHud(action)) return;
+    if (!action || isHud(action) || h.idle?.(action)) return;
     // Tab, Space, F1, F3 and the arrows all mean something to the browser.
     e.preventDefault();
     // Held down, the camera goes on; everything else happens once.

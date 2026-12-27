@@ -1,17 +1,15 @@
 import { craftCommand } from '../world/crafts/dev.ts';
 import { findCommand } from '../world/finds/dev.ts';
-import { CLASSES, GOODS, isUnder, type DevCommand } from '@frontier/shared';
-import { removeAuras } from '../sim/combat/auras.ts';
+import { GOODS, isUnder, type DevCommand, type OwnerDevCommand } from '@frontier/shared';
 import { die } from '../sim/combat/death.ts';
 import { sendInventory } from '../sim/combat/loot.ts';
-import { resetCasting } from '../sim/combat/playerCasts.ts';
 import { setLevel, setXpRate } from '../sim/combat/progression.ts';
 import { livingEnemy } from '../sim/combat/rules.ts';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { resetEnemies } from '../sim/spawner.ts';
 import { teleportPlayer } from '../sim/teleport.ts';
 import { zoneOf, type World } from '../sim/world.ts';
-import { emitAt, setOut, type Zone } from '../sim/zone.ts';
+import { setOut } from '../sim/zone.ts';
 import { changePurse } from '../world/purse.ts';
 import { forgetTalents, takeTree } from '../world/talents.ts';
 import { tryPiece } from '../world/vale/pieces.ts';
@@ -20,6 +18,7 @@ import { setTale } from '../world/vale/tales.ts';
 import { learnAll } from '../world/vale/training.ts';
 import { devDungeon, devDungeonAt } from '../world/instances/dev.ts';
 import { makeReady } from './ready.ts';
+import { restore } from './restore.ts';
 import { goTo, hurry } from './placeCommands.ts';
 import { toPage } from './pageCommand.ts';
 import { runTownCommand } from './townCommands.ts';
@@ -29,8 +28,13 @@ import { enterScene, runWorldCommand } from './worldCommands.ts';
 
 const note = (p: PlayerEntity, text: string, kind: 'info' | 'error' = 'info'): void => { p.outbox.push({ t: 'notice', text, kind }); };
 
-/** Test and debugging shortcuts. The caller has already checked that dev commands are enabled. */
-export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): void {
+/** What does not go to the desk (dev/desk.ts). */
+export type PlainDevCommand = Exclude<DevCommand, OwnerDevCommand>;
+const DESK: Readonly<Record<OwnerDevCommand['k'], true>> = { self: true, people: true, person: true, mute: true, unwatch: true, toPoint: true };
+export const isForDesk = (cmd: DevCommand): cmd is OwnerDevCommand => Object.hasOwn(DESK, cmd.k);
+
+/** Test and debugging shortcuts. The caller has already checked that this one may give them. */
+export function runDevCommand(world: World, p: PlayerEntity, cmd: PlainDevCommand): void {
   const zone = zoneOf(world, p);
   switch (cmd.k) {
     case 'scene': {
@@ -95,18 +99,4 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: DevCommand): v
       if (!world.living) return note(p, 'There is no living world on this server.', 'error');
       return runWorldCommand(world.living, p, cmd);
   }
-}
-
-/** Full health and resources, no cooldowns, no lingering effects, back among the living. */
-function restore(zone: Zone, p: PlayerEntity): void {
-  if (p.state === 'dead') {
-    p.state = 'idle';
-    emitAt(zone, { e: 'respawn', id: p.id }, p.move.x, p.move.z);
-  }
-  removeAuras(zone, p, (a) => a.def.harmful);
-  p.hp = p.stats.maxHp;
-  // Rage is earned in combat; mana and focus are what "full" means for everyone else.
-  const { regenOoc, start } = CLASSES[p.classId].resource;
-  p.self.res = regenOoc > 0 ? p.self.mres : Math.max(p.self.res, start);
-  resetCasting(p);
 }

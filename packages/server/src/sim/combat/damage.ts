@@ -71,7 +71,10 @@ export function damage(zone: Zone, by: Attacker, dst: Entity, spec: DamageSpec):
     },
     // Periodic damage never crits: a DoT is a promise, not a gamble.
   }, zone.rng, spec.kind !== 'dot' && !spec.sure);
-  const { crit } = rolled, amount = absorb(zone, dst, rolled.amount), absorbed = rolled.amount - amount;
+  // For the one who runs the game, if he likes: whatever it is, it is down.
+  const felled = dst.kind === 'enemy' && zone.players.get(by.owner)?.own?.oneBlow === true;
+  if (felled) rolled.amount = Math.max(rolled.amount, Math.ceil(dst.hp));
+  const { crit } = rolled, amount = felled ? rolled.amount : absorb(zone, dst, rolled.amount), absorbed = rolled.amount - amount;
   const wasWeak = dst.hp < dst.stats.maxHp * WEAK_BELOW;
   dst.hp -= amount;
   emitAt(zone, { ...event, amt: amount, crit, ...(absorbed > 0 ? { absorbed } : {}), ...(blocked ? { how: 'block' as const } : {}) }, x, z);
