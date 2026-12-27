@@ -1,57 +1,76 @@
-import { readFileSync } from 'node:fs';
 import { Session } from 'node:inspector/promises';
-import { cpus, loadavg } from 'node:os';
+import { performance } from 'node:perf_hooks';
+import { timeSystems } from '../sim/tick.ts';
 import type { World } from '../sim/world.ts';
 import type { LoopStats } from '../sim/loop.ts';
+import { account, between, createYardstick, type Pace, type Yardstick } from './machine.ts';
 
 /**
  * A server that cannot keep up says why, by itself: when the last minute was much too slow it looks over its own shoulder for a few
- * seconds and writes down which functions the time went into, and what was going on in the world. Seldom enough to cost nothing.
+ * seconds and writes down whether it is the game or the machine, which functions the time went into, and what was going on in the
+ * world. When something has taken long in one go, it times the parts of a step for a while and names the one it happens in again.
+ * And every ten minutes one line says how things stand: without knowing how it was before, nobody can tell what has changed.
  */
-const LOOK_EVERY_MS = 15_000, SLOW_MS = 20, PROFILE_MS = 4000, AGAIN_MS = 20 * 60_000, LINES = 14;
+const LOOK_EVERY_MS = 15_000, SLOW_MS = 12, PROFILE_MS = 4000, AGAIN_MS = 20 * 60_000, LINES = 14, PULSE_MS = 10 * 60_000;
+/** One step this long is felt by everybody. For so long afterwards every part is timed: asking the clock a hundred times a step is not free. */
+const LONG_MS = 150, WATCHED_MS = 10 * 60_000, SAYS_AGAIN_MS = 60_000;
+/** So many times its best time for the same piece of work, or kept from working for so much of the time, and it is the machine; so much of all time, and it is the collector. */
+const MACHINE_TIMES = 1.7, KEPT_SHARE = 0.3, COLLECTOR_SHARE = 0.15;
 
-export interface Slowness { stop(): void }
+export interface Slowness { pace(): Pace; stop(): void }
 
-export function watchSlowness(o: { world: World; loop: { duration(): LoopStats; interval(): LoopStats }; log(line: string): void; lookEveryMs?: number; slowMs?: number; profileMs?: number }): Slowness {
-  let last = -Infinity, slow = 0, busy = false;
-  /** How long the same small sum took while all was well. */
-  let sum = Infinity;
+export function watchSlowness(o: { world: World; loop: { duration(): LoopStats; interval(): LoopStats }; log(line: string): void; lookEveryMs?: number; slowMs?: number; profileMs?: number; pulseMs?: number; yard?: Yardstick }): Slowness {
+  const yard = o.yard ?? createYardstick(), slowMs = o.slowMs ?? SLOW_MS;
+  let last = -Infinity, slow = 0, busy = false, pulseAt = performance.now() + (o.pulseMs ?? PULSE_MS), watchedUntil = -Infinity, saidAt = -Infinity, many = 0;
+  const longest = new Map<string, number>();
+  const long = (system: string, zone: string, ms: number): void => { if (ms >= LONG_MS) { many++; const what = `${system} in ${zone}`; if ((longest.get(what) ?? 0) < ms) longest.set(what, ms); } };
+  /** One line a minute at most. The same part again and again is a part to look at; another one each time only happened to be on when somebody pulled the plug. */
+  const tellLong = (): void => {
+    if (many === 0 || performance.now() - saidAt < SAYS_AGAIN_MS) return;
+    saidAt = performance.now();
+    o.log(`[slow] ${many === 1 ? 'once' : `${many} times`} a part of a step took more than ${LONG_MS} ms in one go${many === 1 ? '' : longest.size === 1 ? ', always the same one' : `, ${longest.size} different ones`}: ${[...longest].sort((x, y) => y[1] - x[1]).slice(0, 6).map(([what, ms]) => `${what} ${ms.toFixed(0)}`).join(', ')}`);
+    many = 0; longest.clear();
+  };
   const look = async (): Promise<void> => {
-    const d = o.loop.duration();
-    if (d.mean < (o.slowMs ?? SLOW_MS) / 2) sum = Math.min(sum, doSum());
-    slow = d.mean > (o.slowMs ?? SLOW_MS) ? slow + 1 : 0;
+    const d = o.loop.duration(), now = performance.now();
+    if (d.max > LONG_MS && now > watchedUntil) { watchedUntil = now + WATCHED_MS; timeSystems(long); } else if (now > watchedUntil) timeSystems(null);
+    tellLong();
+    if (now >= pulseAt) { pulseAt = now + (o.pulseMs ?? PULSE_MS); o.log(`[pace] ${stepsOf(d)}; ${people(o.world)} on; ${paceOf(yard.pace())}; ${memory()}`); }
+    slow = d.mean > slowMs ? slow + 1 : 0;
     // Twice in a row: a town being laid out or an old server beside this one are over by then.
-    if (slow < 2 || busy || performance.now() - last < AGAIN_MS) return;
-    busy = true; last = performance.now();
+    if (slow < 2 || busy || now - last < AGAIN_MS) return;
+    busy = true; last = now;
     try {
-      o.log(`[slow] a step takes ${d.mean.toFixed(0)} ms on average, one in twenty ${d.p95.toFixed(0)}, the longest ${d.max.toFixed(0)}; heap ${mb(process.memoryUsage().heapUsed)} of ${mb(process.memoryUsage().heapTotal)}, resident ${mb(process.memoryUsage().rss)} MB`);
+      o.log(`[slow] ${stepsOf(d)}; ${memory()}`);
+      o.log(`[slow] ${verdict(yard.pace(), d.mean)}`);
       for (const line of goingsOn(o.world)) o.log(`[slow] ${line}`);
-      const now = doSum(), before = machine();
-      const lines = await profile(o.profileMs ?? PROFILE_MS);
-      o.log(`[slow] the machine: the same sum takes ${now.toFixed(1)} ms${Number.isFinite(sum) ? `, ${sum.toFixed(1)} when all was well` : ''}; ${since(before)}; load ${loadavg().map((v) => v.toFixed(1)).join(' ')} on ${cpus().length} cores`);
-      for (const line of lines) o.log(`[slow] ${line}`);
+      const before = account(), lines = await profile(o.profileMs ?? PROFILE_MS);
+      for (const line of [...between(before), ...lines]) o.log(`[slow] ${line}`);
     } catch (err) { o.log(`[slow] could not look closer: ${err instanceof Error ? err.message : String(err)}`); } finally { busy = false; }
   };
   const timer = setInterval(() => void look(), o.lookEveryMs ?? LOOK_EVERY_MS);
   timer.unref();
-  return { stop() { clearInterval(timer); } };
+  return { pace: () => yard.pace(), stop() { clearInterval(timer); timeSystems(null); if (!o.yard) yard.stop(); } };
 }
-/** The same work every time: if that has become slow, it is the machine and not the game. */
-function doSum(): number { const t = performance.now(); let x = 0; for (let i = 1; i < 2_000_000; i++) x += Math.sqrt(i) / (x + 1); return x > 0 ? performance.now() - t : 0; }
-/** What Linux knows about time somebody else has taken from us: `steal` by other machines on the same iron, and the brake of our own container. */
-interface Taken { steal: number; all: number; braked: number }
-const read = (path: string): string => { try { return readFileSync(path, 'utf8'); } catch { return ''; } };
-function machine(): Taken {
-  const t = (/^cpu +(.*)$/m.exec(read('/proc/stat'))?.[1] ?? '').split(' ').map(Number);
-  return { steal: t[7] ?? 0, all: t.slice(0, 8).reduce((a, b) => a + (b || 0), 0), braked: Number(/^throttled_usec (\d+)/m.exec(read('/sys/fs/cgroup/cpu.stat'))?.[1] ?? 0) };
+
+const stepsOf = (d: LoopStats): string => `a step takes ${d.mean.toFixed(1)} ms on average, one in twenty ${d.p95.toFixed(0)}, the longest ${d.max.toFixed(0)}`;
+const paceOf = (p: Pace): string => `the same small piece of work takes ${p.now.toFixed(2)} ms, one in twenty ${p.p95.toFixed(2)}, in the best minute ${p.best.toFixed(2)}; kept waiting for a processor for ${(p.kept * 100).toFixed(0)}% of the time we wanted one; the collector held us up for ${(p.collector * 100).toFixed(1)}% of the time, ${p.longest.toFixed(0)} ms at most`;
+/** What it looks like. The numbers stand beside it, for whoever does not believe it. */
+export function verdict(p: Pace, mean: number): string {
+  const what = p.kept >= KEPT_SHARE ? `it is the machine: others have the processor for ${(p.kept * 100).toFixed(0)}% of the time we want it, a step would be ${(mean * (1 - p.kept)).toFixed(1)} ms without them`
+    : p.times >= MACHINE_TIMES ? `it is the machine: everything takes ${p.times.toFixed(1)} times as long as in its best minute, a step would be ${(mean / p.times).toFixed(1)} ms there`
+    : p.collector >= COLLECTOR_SHARE ? 'it is the collector of memory: too much is alive for the room there is' : 'it is the game: the machine is as quick as at its best';
+  return `${what}; ${paceOf(p)}`;
 }
-function since(a: Taken): string { const b = machine(); return `${b.all > a.all ? (((b.steal - a.steal) / (b.all - a.all)) * 100).toFixed(0) : '?'}% of the time stolen by others, ${((b.braked - a.braked) / 1000).toFixed(0)} ms braked`; }
+const memory = (): string => { const m = process.memoryUsage(); return `heap ${mb(m.heapUsed)} of ${mb(m.heapTotal)}, buffers ${mb(m.external)}, resident ${mb(m.rss)} MB`; };
+const people = (w: World): number => { let n = 0; for (const z of w.zones.values()) n += z.players.size; return n; };
 const mb = (v: number): string => (v / 1e6).toFixed(0);
 
 /** Where people are and how much is awake round them. Places and numbers, no names. */
 function goingsOn(world: World): string[] {
+  const somebody = [...world.zones.values()].some((z) => z.players.size > 0);
   return [...world.zones].flatMap(([key, z]) => {
-    if (z.players.size === 0 && z.lively.size < 50) return [];
+    if (z.players.size === 0 && (somebody || z.lively.size < 50)) return [];
     const at = [...z.players.values()].map((p) => `${p.state} at ${p.move.x.toFixed(0)}/${p.move.y.toFixed(0)}/${p.move.z.toFixed(0)}`), states = new Map<string, number>();
     for (const e of z.enemies.values()) if (z.lively.has(e.id)) states.set(e.ai.state, (states.get(e.ai.state) ?? 0) + 1);
     return [`${key}: ${at.length ? `players ${at.join(', ')}; ` : ''}${z.enemies.size} enemies, ${z.lively.size} awake (${[...states].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([s, n]) => `${n} ${s}`).join(', ')})`];
