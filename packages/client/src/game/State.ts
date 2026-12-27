@@ -8,7 +8,7 @@ import type { BankView, ClientEntity, ClientState, FriendsView, PredictedCast, Q
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { townRadius } from './townGround.ts';
 import { EntityTrack } from '../net/Interpolation.ts';
-import type { InviteView, PartyView } from './party/partyState.ts';
+import type { InviteView, PartyView, PingView } from './party/partyState.ts';
 
 /** Client entity plus the bookkeeping only the game core touches. */
 export interface GameEntity extends ClientEntity {
@@ -141,6 +141,7 @@ export class GameState implements ClientState {
   currentNode: NodeId | null = null;
   interactId: number | null = null;
   party: PartyView | null = null;
+  pings: readonly PingView[] = [];
   invite: InviteView | null = null;
   barterAsk: InviteView | null = null;
   barter: WireBarter | null = null;
@@ -246,6 +247,7 @@ export class GameState implements ClientState {
     this.currentNode = null;
     this.interactId = null;
     this.party = null;
+    this.pings = [];
     this.invite = null;
     this.barterAsk = null;
     this.barter = null;
@@ -330,6 +332,7 @@ export class GameState implements ClientState {
     // What was going on back there goes on without me, and nobody will tell me here how it came out.
     if (zone !== this.zone) this.scenes = NO_SCENES;
     this.zone = zone;
+    this.pings = [];
     this.zoneDef = ZONES[zone] ?? null;
   }
 

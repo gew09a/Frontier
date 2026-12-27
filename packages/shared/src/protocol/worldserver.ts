@@ -15,6 +15,8 @@ export type WorldDevCommand =
   | { k: 'goto'; to: string }
   /** Somebody who has played up to this level: lessons, talents in one tree, gear, money, and in a country for it. */
   | { k: 'ready'; level: number; tree?: string; /** Stay where one is. */ stay?: boolean }
+  /** To this page of a country's thread (`land`, or the one I am in): everything before it behind me, of its level, and before whoever has it. */
+  | { k: 'page'; n: number; land?: string }
   /** So many times the experience, until one leaves. */
   | { k: 'xp'; factor: number }
   /** A set piece of Briarvale, now, and me beside it. Without a name: which ones there are. */

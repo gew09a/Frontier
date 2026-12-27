@@ -15,7 +15,7 @@ import { landCollision, onLandBuilt } from './landCollision.ts';
 import { valeCollision } from './valeCollision.ts';
 import { createNodeCollision, type NodeCollision } from './nodeCollision.ts';
 import { createDungeonCollision, type DungeonCollision } from './party/dungeonCollision.ts';
-import { applyVitals, partyView } from './party/partyState.ts';
+import { applyVitals, partyView, pinged } from './party/partyState.ts';
 import type { GameEntity, GameState } from './State.ts';
 import { holdGround } from './holdGround.ts';
 import { craftStore } from './craftStore.ts';
@@ -293,6 +293,7 @@ export function createSession(d: SessionDeps): Session {
       case 'sieges': state.sieges = m.sieges; state.modifiers = m.modifiers; bus.emit({ e: 'local:sieges' }); break;
       case 'party': state.party = partyView(m.party, state.party, state.vitals); bus.emit({ e: 'local:party' }); break;
       case 'partyVitals': state.vitals = m.v; applyVitals(state.party, m); break;
+      case 'partyPing': state.pings = pinged(state.pings, { who: m.who, x: m.x, z: m.z, at: performance.now() }); bus.emit({ e: 'local:partyPing' }); break;
       case 'partyInvite': state.invite = m.from === null ? null : { from: m.from, until: m.until }; bus.emit({ e: 'local:invite' }); break;
       case 'barterAsk': state.barterAsk = m.from === null ? null : { from: m.from, until: m.until }; bus.emit({ e: 'local:barterAsk' }); break;
       case 'barter': state.barter = m.barter; bus.emit({ e: 'local:barter' }); break;

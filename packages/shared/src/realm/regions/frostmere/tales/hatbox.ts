@@ -33,7 +33,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   },
   hatbox_on: {
     level: 35, name: 'Forty Posts, and a Ladder', giver: 'aldis', ender: 'gloamwood:bet', after: ['hatbox_person'], minLevel: 33, weight: 0.4,
-    text: 'There\'s two ways east, and the shorter one\'s dark. I mean that it\'s dark at noon. The post goes that way as far as a hut called First Post, and I\'m told it isn\'t named after us, but I\'ve chosen to be pleased.\n\nIt\'s two people and a ladder. Give them this, it\'s nineteen weeks of their letters. It\'s all bills. And stay on the side with the lamps.',
+    text: 'Whoever went home without a hat, it wasn\'t past us. So try the other road, west, along the Gloam. It\'s dark there. I mean that it\'s dark at noon. The post goes as far as a hut called First Post, and I\'m told it isn\'t named after us, but I\'ve chosen to be pleased.\n\nIt\'s two people and a ladder. Give them this, it\'s nineteen weeks of their letters. It\'s all bills. And stay on the side with the lamps.',
     wait: 'The Gloam, by the south road. First Post is the first one. You\'d be surprised who asks.',
     done: 'Top up, trim, wipe. Hold that. No, the rag. What\'s in the box, is it a globe? We\'re short a globe.\n\nIt\'s a hat. Well, put it on the shelf. Dob! We\'ve got company, and it\'s got a hat!',
     goals: [see('Bring the letters to First Post')], pay: { goods: { potion: 2, swift: 1 } },

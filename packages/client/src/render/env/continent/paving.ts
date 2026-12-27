@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PLAIN } from '../../graphics.ts';
 import { BUILDS, createWorldMaterial, LAND_GLSL, PAINTED } from '../../materials/index.ts';
+import { LATE } from '../../order.ts';
 import { BUILT, OTHER } from '../../materials/way.ts';
 import { DIRT_GLSL, landUniforms } from './ground.ts';
 import { lightUniforms } from './light.ts';
@@ -183,7 +184,7 @@ const DRAWN = PLAIN ? PLAIN_FRAG : FRAG;
 export interface LitBy { sheet: { value: THREE.Texture }; at: { value: THREE.Vector4 }; night: { value: number } }
 export function createPavingMaterial(lit?: LitBy): THREE.MeshToonMaterial {
   const m = createWorldMaterial({
-    key: lit ? 'village-paving' : 'town-paving', surfaced: false,
+    key: lit ? 'village-paving' : 'town-paving', surfaced: false, late: LATE.laid,
     patch: (s) => {
       Object.assign(s.uniforms, lit ? { uNear: lit.sheet, uNearAt: lit.at, uNight: lit.night } : { uNear: landUniforms.uNear, uNearAt: landUniforms.uNearAt, uNight: lightUniforms.uNight });
       s.vertexShader = s.vertexShader.replace('void main() {', `${VERT}\nvoid main() {`)

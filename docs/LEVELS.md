@@ -52,7 +52,7 @@ Two countries lie side by side at nearly every age. **One of them is enough**; w
 | | bands of the country | the thread takes one from, to | minutes | road |
 |---|---|---|---|---|
 | Briarvale | 1 to 10 | 1 to 10 | 80 | both |
-| **Hollowdown** | 8 to 14 | **10 to 14** | 74 | both |
+| **Hollowdown** | 8 to 14 | **10 to 15** (14 at the Old Bed, 15 at the abbey) | 95 to 110 | both |
 | **Sallowfen** | 12 to 18 | **14 to 18** (from 12 on somebody finds work) | 80 | water |
 | **Elderwood** | 14 to 20 | **14 to 19** | 100 | wood |
 | Skerrow | 16 to 22 | 18 to 22 | 85 | water |

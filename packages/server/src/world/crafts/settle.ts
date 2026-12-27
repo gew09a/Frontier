@@ -1,5 +1,5 @@
-import { CONTINENT } from '@frontier/shared';
-import { CRAFT_NODES, GATHER_MS, nodeName, nodeVerb, nodesInCell, valeStations, type CraftNode, type Station } from '@frontier/shared/crafts';
+import { CELL_M, CONTINENT, realmHomes } from '@frontier/shared';
+import { CRAFT_NODES, GATHER_MS, nodeName, nodeVerb, nodesInCell, stationsIn, valeStations, type CraftNode, type Station } from '@frontier/shared/crafts';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addLife } from '../../sim/regions.ts';
 import { addEntity, type Zone } from '../../sim/zone.ts';
@@ -9,14 +9,29 @@ import { grownFor } from './gather.ts';
 const nodeFigure = (zone: Zone, n: CraftNode): NpcEntity => createNpc(zone.nextId(), 'node', nodeName(n), null, n.x, n.z, n.yaw, zone.collision, { craft: { node: n } });
 const stationFigure = (zone: Zone, s: Station): NpcEntity => createNpc(zone.nextId(), 'station', s.name, null, s.x, s.z, s.yaw, zone.collision, { craft: { station: s } });
 
+/** On the continent: every smithy, armourer's, weaver's and long hall whose door stands open, by cell. Whoever lays out another town has its workshops for nothing. */
+function realmStations(): ReadonlyMap<string, readonly Station[]> {
+  const by = new Map<string, Station[]>();
+  for (const { s } of realmHomes()) {
+    for (const at of stationsIn(s, 'continent', `continent:${s.kind}_${Math.round(s.x)}_${Math.round(s.z)}`)) { const k = `${Math.floor(at.x / CELL_M)},${Math.floor(at.z / CELL_M)}`, l = by.get(k); if (l) l.push(at); else by.set(k, [at]); }
+  }
+  return by;
+}
+
 export function settleCrafts(zone: Zone): void {
   if (zone.vale) {
     for (const n of CRAFT_NODES) if (n.zone === 'briarvale') addEntity(zone, nodeFigure(zone, n));
     for (const s of valeStations()) addEntity(zone, stationFigure(zone, s));
-  } else if (zone.life && zone.def.id === CONTINENT.id) addLife(zone, {
-    id: 'crafts',
-    cell(cx, cz) { const here = nodesInCell('continent', cx, cz); return here.length ? { figures: here.map((n) => ({ key: n.id, make: (z: Zone) => nodeFigure(z, n) })) } : null; },
-  });
+  } else if (zone.life && zone.def.id === CONTINENT.id) {
+    const shops = realmStations();
+    addLife(zone, {
+      id: 'crafts',
+      cell(cx, cz) {
+        const here = nodesInCell('continent', cx, cz), work = shops.get(`${cx},${cz}`) ?? [];
+        return here.length + work.length ? { figures: [...here.map((n) => ({ key: n.id, make: (z: Zone) => nodeFigure(z, n) })), ...work.map((s) => ({ key: s.id, make: (z: Zone) => stationFigure(z, s) }))] } : null;
+      },
+    });
+  }
 }
 
 type Meta = Record<string, string | number | boolean | null>;

@@ -26,7 +26,7 @@ describe('the roads of the continent', () => {
   it('see garrisons only where a hold stands on them', () => {
     const near = new Set(HOLDS.filter((h) => h.kind !== 'toll' && holdLayout(h, 'host', 3).spawns.some((s) => toRoad(lanes(), s.x, s.z) < standOff([s.enemy], s.level, s.roam))).map((h) => h.id));
     // They have a road going past their gate and let people pass who stay on it (sim/ai/senses.ts).
-    expect([...near].sort()).toEqual(['cordage_fort', 'fort_inkwell', 'shifting_tents', 'taxmans_hill']);
+    expect([...near].sort()).toEqual(['cordage_fort', 'fort_inkwell', 'taxmans_hill']);
   });
   it('are crossed by the Host, and not used by it', () => {
     const w = createWorld([CONTINENT], 5, 0, { start: 'continent' }).zones.get('continent')!.war!, long: string[] = []; let on = 0, whole = 0;

@@ -37,8 +37,13 @@ export const percent = (f: number): string => `${Math.round(f * 1000) / 10}%`;
 
 const KEY_NAMES: Readonly<Record<string, string>> = {
   Space: 'Space', Escape: 'Esc', ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Backquote: '`', Minus: '-', Equal: '=',
+  PageUp: 'PgUp', PageDown: 'PgDn', Delete: 'Del', Insert: 'Ins', Backspace: '⌫', CapsLock: 'Caps',
+  WheelUp: 'M↑', WheelDown: 'M↓', Mouse3: 'M3', Mouse4: 'M4', Mouse5: 'M5',
   BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: '\'', Comma: ',', Period: '.', Slash: '/', Backslash: '\\',
 };
+
+/** In a list there is room to say what is meant. */
+const LONG_NAMES: Readonly<Record<string, string>> = { WheelUp: 'Wheel up', WheelDown: 'Wheel down', Mouse3: 'Middle button', Mouse4: 'Mouse 4', Mouse5: 'Mouse 5', PageUp: 'Page up', PageDown: 'Page down', Backspace: 'Backspace', NumpadEnter: 'Num Enter' };
 
 /** KeyboardEvent.code, with or without modifiers, as printed on the key: "Shift+Digit1" → "⇧1". */
 export function keyLabel(chord: string, long = false): string {
@@ -47,5 +52,6 @@ export function keyLabel(chord: string, long = false): string {
   const mods = parts.map((m) => (long ? `${m} ` : m === 'Shift' ? '⇧' : m === 'Ctrl' ? '^' : '⌥')).join('');
   const digit = /^(?:Digit|Key)(.)$/.exec(code);
   const pad = /^Numpad(.+)$/.exec(code);
+  if (long && LONG_NAMES[code]) return mods + LONG_NAMES[code];
   return mods + (digit ? digit[1]! : pad ? `N${pad[1]}` : KEY_NAMES[code] ?? code);
 }

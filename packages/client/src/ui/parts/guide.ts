@@ -65,7 +65,7 @@ export function createGuide(ui: Ui): Part {
   const keys: Readonly<Record<string, () => string[]>> = {
     walk: () => (['forward', 'strafeLeft', 'back', 'strafeRight'] as ActionId[]).map((a) => ui.key(a)),
     interact: () => [ui.key('interact')], targetNext: () => [ui.key('targetNext')],
-    ride: () => [ui.key('ride')], slots: () => [ui.key('slot1'), ui.key('slot2')], book: () => ['P'], talents: () => ['N'], map: () => ['M'], stores: () => ['K'], enter: () => ['Enter'],
+    ride: () => [ui.key('ride')], slots: () => [ui.key('slot1'), ui.key('slot2')], book: () => [ui.key('spellbook')], talents: () => [ui.key('talents')], map: () => [ui.key('map')], stores: () => [ui.key('stores')], enter: () => [ui.key('chat')],
   };
   const write = (hint: { title: string; text: string }) => {
     title.textContent = hint.title;

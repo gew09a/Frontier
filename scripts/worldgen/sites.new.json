@@ -258,5 +258,145 @@
 "riven_founding_2": [
 3135.0,
 -1485.0
+],
+"skerrow_town": [
+-3430.0,
+-2565.0
+],
+"wrackstead": [
+-4190.0,
+-2570.0
+],
+"cold_skerry": [
+-4350.0,
+-3260.0
+],
+"wreckers_deep": [
+-4360.0,
+-2710.0
+],
+"stormglass_light": [
+-4080.0,
+-1970.0
+],
+"skerrow_landmark_1": [
+-3980.0,
+-2830.0
+],
+"skerrow_landmark_2": [
+-4210.0,
+-2950.0
+],
+"skerrow_landmark_3": [
+-3980.0,
+-1730.0
+],
+"skerrow_camp_1": [
+-3750.0,
+-3030.0
+],
+"skerrow_camp_2": [
+-4000.0,
+-2400.0
+],
+"skerrow_camp_3": [
+-4530.0,
+-3000.0
+],
+"skerrow_ruin_1": [
+-3720.0,
+-3640.0
+],
+"skerrow_ruin_2": [
+-4310.0,
+-2220.0
+],
+"skerrow_ruin_3": [
+-3500.0,
+-3490.0
+],
+"skerrow_founding_1": [
+-3470.0,
+-1970.0
+],
+"skerrow_founding_2": [
+-4790.0,
+-1990.0
+],
+"skerrow_town_harbour": [
+-3630.0,
+-2650.0
+],
+"wrackstead_harbour": [
+-3640.0,
+-2660.0
+],
+"highmarch_town": [
+-420.0,
+650.0
+],
+"galehold": [
+-30.0,
+-520.0
+],
+"craghollow": [
+40.0,
+1450.0
+],
+"ogre_halls": [
+320.0,
+-720.0
+],
+"griffon_shaft": [
+380.0,
+880.0
+],
+"highmarch_landmark_1": [
+230.0,
+670.0
+],
+"highmarch_landmark_2": [
+380.0,
+1410.0
+],
+"highmarch_landmark_3": [
+-430.0,
+1370.0
+],
+"highmarch_camp_1": [
+-490.0,
+-230.0
+],
+"highmarch_camp_2": [
+-300.0,
+-500.0
+],
+"highmarch_camp_3": [
+-650.0,
+1850.0
+],
+"highmarch_ruin_1": [
+-580.0,
+1110.0
+],
+"highmarch_ruin_2": [
+-280.0,
+30.0
+],
+"highmarch_ruin_3": [
+-805.0,
+1440.0
+],
+"highmarch_founding_1": [
+980.0,
+830.0
+],
+"highmarch_founding_2": [
+-360.0,
+-1500.0
+],
+"highmarch_founding_3": [
+-140.0,
+2050.0
 ]
 }

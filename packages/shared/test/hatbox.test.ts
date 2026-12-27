@@ -35,8 +35,8 @@ describe('the box nobody has signed for', () => {
   it.each(carried)('%s: anybody can take it up there, it goes from hub to hub, and over the border', (r) => {
     const mine = box.filter((t) => t.region === r), first = mine.filter((t) => !t.after.length);
     expect(first.map((t) => t.id)).toEqual([`tale:${r}:hatbox`]);
-    // One after the other, and nobody has to have carried it in another country.
-    for (const t of mine) { expect(t.after.length, t.id).toBeLessThan(2); for (const a of t.after) expect(TALES[a]!.region, t.id).toBe(r); }
+    // One after the other, and nobody has to have carried it in another country. Only the very last one also wants one to have met its Keeper.
+    for (const t of mine) { expect(t.after.length, t.id).toBeLessThan(t.id === 'tale:riven:hatbox_relief' ? 3 : 2); for (const a of t.after) expect(TALES[a]!.region, t.id).toBe(r); }
     expect(new Set(mine.flatMap((t) => [PEOPLE[t.giver].area, ...seen(t).map((w) => PEOPLE[w as PersonId].area)]).filter((a) => regionOf(a) === r)).size).toBeGreaterThan(2);
     // The hard one of each country is worth a detour.
     const hard = mine.filter((t) => t.hard); expect(hard.length).toBeGreaterThan(0);

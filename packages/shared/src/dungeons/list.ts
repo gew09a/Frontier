@@ -2,6 +2,7 @@ import type { AuraDef, EnemyAbilityDef } from '../data/types.ts';
 import type { EnemyDef } from '../data/enemies.ts';
 import { ABBEY } from './abbey/index.ts';
 import { MILL } from './sunken_mill/index.ts';
+import { GALE } from './stormglass_light/index.ts';
 import type { DungeonDef } from './types.ts';
 
 /** What a dungeon brings along: itself, and who lives there with everything they can do. */
@@ -22,6 +23,7 @@ export interface DungeonPiece {
 export const BUILT = {
   drowned_abbey: ABBEY,
   sunken_mill: MILL,
+  stormglass_light: GALE,
 } satisfies Record<string, DungeonPiece>;
 
 export type DungeonId = keyof typeof BUILT;

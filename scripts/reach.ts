@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
-import { BOOKS, CONTINENT, HOLDS, PLAYER_SPEED, SPOTS, SWIM_DEPTH, SWIM_PACE, WALL, WALLED, collisionForZone, contRoadDistance, contSites, copyMoveState, createMoveState, getsUp, isWall, mulberry32, planOf, regionAt, resolveCollisions, stepMovement, type CollisionWorld, type MoveState, type RegionId } from '@frontier/shared';
+import { BOOKS, CONTINENT, HOLDS, PLAYER_SPEED, SHAPED, SPOTS, SWIM_DEPTH, SWIM_PACE, WALL, WALLED, collisionForZone, contRoadDistance, contSites, copyMoveState, createMoveState, getsUp, isWall, mulberry32, planOf, regionAt, resolveCollisions, stepMovement, type CollisionWorld, type MoveState, type RegionId } from '@frontier/shared';
 import { CRAFT_NODES } from '../packages/shared/src/crafts/nodes.ts';
 import { surveyOf } from '../packages/shared/src/realm/ground.ts';
 import { installRealLand } from '../packages/server/src/world/land.ts';
@@ -21,7 +21,7 @@ const args = alone ? process.argv.slice(2) : [], flag = (n: string): string | un
 const dir = flag('--out') ?? '/tmp/reach', asIs = args.includes('--as-is'), wanted = args.filter((a) => !a.startsWith('--'));
 const CELL = 2, MARGIN = 160, LAVA_M = 0.2, MOVES = 0.9;
 /** What is too much: seconds from the nearest settlement, hemmed in, climbing; and so many times as long as before, unless it is short all the same. */
-const FAR_S = 360, NARROW_S = 45, CLIMB_S = 60, LONGER = 1.6, SHORT_S = 120;
+const FAR_S = 360, LATE_S = 180, NARROW_S = 45, CLIMB_S = 60, LONGER = 1.6, SHORT_S = 120;
 /** A way wants ground that holds with a tenth to spare: through a gap a hand wide nobody finds it. */
 const EASE = 0.9;
 /** Ground is open where walls and water are this far off on all sides; between walls that are nearer one has no choice but on or back. */
@@ -32,8 +32,10 @@ type State = 'ok' | 'leap' | 'cut' | 'held';
 export interface Item { kind: string; id: string; x: number; z: number; /** `leap`: only by a leap down, though one gets back. `held`: there is a way on the grid, and real feet that walk it come to a stop. */ state: State; /** Nobody got there before either. */ always: boolean; /** Seconds; -1: not on foot. */ secs: number; before: number; narrow: number; climb: number; /** It stands on a wall itself. */ steep: boolean; /** Where they stopped. */ at?: { x: number; z: number } }
 export interface Report { region: RegionId; items: Item[]; walls: number; walked: number; holes: { x: number; z: number; m2: number }[] }
 /** What is in the way of a country before the rule can hold there: nothing that one no longer gets to, or not back from, and no way much longer than it was. What nobody got to before either is no matter of walls. */
-export const faults = (r: Report): Item[] => r.items.filter((i) => (i.state === 'cut' && !i.always) || i.state === 'held' || longer(i));
+export const faults = (r: Report): Item[] => r.items.filter((i) => (i.state === 'cut' && !i.always) || i.state === 'held' || (SHAPED.includes(r.region) ? late(i) : longer(i)));
 const longer = (i: Item): boolean => i.secs >= 0 && i.before >= 0 && i.secs > SHORT_S && i.secs > LONGER * i.before;
+/** On land made anew nobody has ever gone over the tops: what counts is how long one walks from the nearest settlement or stone. What the walls have not made longer lies far out because it was meant to. */
+const late = (i: Item): boolean => i.secs > LATE_S && i.secs > 1.1 * i.before && !/* the wild ones between the places are nobody's errand */ (i.kind === 'camp' && i.id.startsWith('open'));
 
 installRealLand();
 const land = collisionForZone(CONTINENT);

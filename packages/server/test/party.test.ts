@@ -9,6 +9,7 @@ import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import type { PlayerEntity } from '../src/sim/entities.ts';
 import { createWorld, despawnPlayer, leaveCopy, movePlayer, partWith, spawnCharacter, spawnPlayer, tickWorld, zoneOf, type World } from '../src/sim/world.ts';
 import { KEEP_COPY_MS, MAX_COPIES } from '../src/world/instances/copies.ts';
+import { markCommand } from '../src/world/party/marks.ts';
 import { partyCommand } from '../src/world/party/parties.ts';
 import { flatZone } from './helpers.ts';
 
@@ -104,6 +105,23 @@ describe('parties', () => {
     expect(a.party).toBeNull();
   });
 
+  it('hear where somebody is together with the news that they are in another land, not a moment later', () => {
+    make();
+    const a = join('Ann'), b = join('Ben');
+    team(a, b);
+    run(300);
+    // Whenever it happens between two rounds of news.
+    for (let i = 0; i < 5; i++) {
+      run(50); heard(a);
+      movePlayer(world, b, i % 2 ? 'sandbox' : 'drowned_abbey');
+      run(50);
+      const news = heard(a).filter((m) => m.t === 'party' || m.t === 'partyVitals'), at = news.findIndex((m) => m.t === 'party');
+      expect(at).toBeGreaterThanOrEqual(0);
+      const v = news[at + 1];
+      expect(v?.t === 'partyVitals' && v.v.find((x) => x[0] === b.id)?.slice(5, 7)).toEqual([Math.round(b.move.x * 10) / 10, Math.round(b.move.z * 10) / 10]);
+    }
+  });
+
   it('tell each other how they are doing, wherever they are', () => {
     make();
     const a = join('Ann'), b = join('Ben');
@@ -113,6 +131,60 @@ describe('parties', () => {
     const news = heard(a), last = news.filter((m) => m.t === 'party').at(-1), v = news.filter((m) => m.t === 'partyVitals').at(-1);
     expect(last).toMatchObject({ party: { members: [{ here: true }, { here: false, zone: 'drowned_abbey' }] } });
     expect(v).toMatchObject({ v: [[a.id, Math.round(a.hp)], [b.id, Math.round(b.hp)]].map((x) => expect.arrayContaining(x)) });
+  });
+
+  it('show each other places on the map, and nobody else', () => {
+    make();
+    const a = join('Ann'), b = join('Ben'), c = join('Cid'), stranger = join('Sue');
+    team(a, b, c);
+    movePlayer(world, c, 'drowned_abbey');
+    run(100);
+    for (const p of [a, b, c, stranger]) heard(p);
+    markCommand(world, a, { k: 'ping', zone: 'sandbox', x: 3.14159, z: -4 });
+    const who = a.party!.members[0]!.who;
+    expect(heard(b)).toEqual([{ t: 'partyPing', who, x: 3.1, z: -4 }]);
+    // I have seen my own already. Cid is in another land, and Sue is none of us.
+    for (const p of [a, c, stranger]) expect(heard(p)).toEqual([]);
+
+    const ways = (p: PlayerEntity): unknown => { run(50); const m = heard(p).filter((x) => x.t === 'party').at(-1); return m?.party?.members.map((x) => x.way ?? null); };
+    markCommand(world, a, { k: 'way', zone: 'sandbox', x: 5, z: 6 });
+    expect(ways(b)).toEqual([{ zone: 'sandbox', x: 5, z: 6 }, null, null]);
+    markCommand(world, a, { k: 'unway' });
+    expect(ways(b)).toEqual([null, null, null]);
+    markCommand(world, stranger, { k: 'way', zone: 'sandbox', x: 5, z: 6 });
+    expect(heard(stranger)).toContainEqual(expect.objectContaining({ t: 'notice', kind: 'error' }));
+  });
+
+  it('cannot point at what is not there, and are told again how it is', () => {
+    make();
+    const a = join('Ann'), b = join('Ben');
+    team(a, b);
+    run(100);
+    heard(a); heard(b);
+    for (const at of [{ zone: 'drowned_abbey', x: 0, z: 0 }, { zone: 'sandbox', x: 4000, z: 0 }] as const) {
+      markCommand(world, a, { k: 'ping', ...at });
+      expect(heard(b)).toEqual([]);
+      markCommand(world, a, { k: 'way', ...at });
+      expect(a.party!.members[0]!.way ?? null).toBeNull();
+      run(50);
+      expect(heard(a).filter((m) => m.t === 'party')).toHaveLength(1);
+      heard(b);
+    }
+  });
+
+  it('see a waypoint in a dungeon only in the same copy of it', () => {
+    make();
+    const a = join('Ann'), b = join('Ben');
+    team(a, b);
+    movePlayer(world, a, 'drowned_abbey');
+    run(100);
+    markCommand(world, a, { k: 'way', zone: 'drowned_abbey', x: 0, z: 10 });
+    run(50);
+    const last = (p: PlayerEntity) => heard(p).filter((m) => m.t === 'party').at(-1)!.party!.members[0]!.way;
+    expect(last(b)).toBeUndefined();
+    movePlayer(world, b, 'drowned_abbey');
+    run(50);
+    expect(last(b)).toEqual({ zone: 'drowned_abbey', x: 0, z: 10 });
   });
 
   it('share a kill with whoever stands near, and only then', () => {

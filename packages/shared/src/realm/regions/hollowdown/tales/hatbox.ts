@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The box nobody has signed for: a quest that goes through every country, from hub to hub, to the last one there is. Here it has been a doorstep. In each country somebody can take it up who has not carried it before. */
 export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   hatbox: {
-    level: 9, name: 'By Hand', giver: 'garrod', ender: 'penn', minLevel: 8,
+    level: 10, name: 'By Hand', giver: 'garrod', ender: 'penn', minLevel: 8,
     text: 'That\'s not a step, it\'s a hatbox. The coach left it twenty-six years ago. "By hand", it says, so no coach will take it on.\n\nThe tollmen had the label off it. I\'d like to know whose hat I\'ve been standing on.',
     calls: 'Don\'t shake it! Everybody shakes it!',
     wait: 'In the Long Hedges. They\'ll have torn it up to share it. Take what you find to Constable Penn, he can read.',

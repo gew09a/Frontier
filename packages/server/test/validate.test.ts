@@ -31,6 +31,17 @@ describe('validation layer', () => {
     for (let i = 0; i < 200; i++) expect(patient.check(buf('nope'), false, i * 5000)).toMatchObject({ kick: false });
   });
 
+  it('lets a party point at places, but not everywhere and not all the time', () => {
+    const v = createValidator(0), mark = (cmd: object, now = 0): string => code(v.check(buf({ t: 'partyMark', cmd }), false, now)), at = { zone: 'continent', x: 10.5, z: -4000 };
+    expect(mark({ k: 'ping', ...at, x: 1e9 })).toBe('schema');
+    expect(mark({ k: 'ping', ...at, zone: 'nowhere' })).toBe('schema');
+    expect(mark({ k: 'way', ...at, who: 'somebody else' })).toBe('schema');
+    expect([0, 1, 2, 3, 4, 5, 6].map((i) => mark(i % 2 ? { k: 'unway' } : { k: 'ping', ...at }))).toEqual(['ok', 'ok', 'ok', 'ok', 'ok', 'ok', 'rate']);
+    expect([mark({ k: 'way', ...at }, 500), mark({ k: 'way', ...at }, 500)]).toEqual(['ok', 'rate']);
+    // Whoever has pointed too often can still talk.
+    expect(code(v.check(buf({ t: 'party', cmd: { k: 'say', text: 'there' } }), false, 500))).toBe('ok');
+  });
+
   it('limits each message type separately and refills over time', () => {
     const v = createValidator(0);
     const chat = (now: number): string => code(v.check(buf({ t: 'chat', text: 'hi' }), false, now));
