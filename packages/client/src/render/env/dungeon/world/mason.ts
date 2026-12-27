@@ -131,31 +131,42 @@ export class Mason {
     this.tri(i, j, m);
   }
 
-  /** What it comes to: light on every corner, and the weather `grime` paints before it. */
-  build(light: LightAt | null, grime?: (x: number, y: number, z: number, nx: number, ny: number, nz: number, c: Float32Array) => void): THREE.BufferGeometry | null {
+  /** What it comes to: light on every corner, and the weather `grime` paints before it (wet, 0..1, is the fourth). */
+  build(light: LightAt | null, grime?: Grime): THREE.BufferGeometry | null {
     if (!this.idx.n) return null;
-    const n = this.pos.n / 3, pos = this.pos.a.slice(0, n * 3), nor = this.nor.a.slice(0, n * 3), col = this.col.a.slice(0, n * 3), fx = new Float32Array(n * 3), texN = new Int8Array(n * 4), l = new Float32Array(3), c = new Float32Array(3);
+    const n = this.pos.n / 3, pos = this.pos.a.slice(0, n * 3), nor = this.nor.a.slice(0, n * 3), fx = new Float32Array(n * 3), texN = new Int8Array(n * 4), paint = new Uint8Array(n * 4), lit = new Uint8Array(n * 4), l = new Float32Array(3), c = new Float32Array(4);
     for (let i = 0; i < n; i++) {
-      const g = this.glow.a[i]!, q = i * 3, x = pos[q]!, y = pos[q + 1]!, z = pos[q + 2]!, nx = nor[q]!, ny = nor[q + 1]!, nz = nor[q + 2]!;
-      fx[q] = g; fx[q + 1] = this.swing.a[i]!;
-      texN[i * 4] = Math.round(nx * 127); texN[i * 4 + 1] = Math.round(ny * 127); texN[i * 4 + 2] = Math.round(nz * 127); texN[i * 4 + 3] = g >= 0.3 ? 0 : this.surf.a[i]!;
-      if (g >= 0.3) continue;
-      if (grime) { c[0] = col[q]!; c[1] = col[q + 1]!; c[2] = col[q + 2]!; grime(x, y, z, nx, ny, nz, c); col[q] = c[0]!; col[q + 1] = c[1]!; col[q + 2] = c[2]!; }
-      if (light) { light(x, y, z, nx, ny, nz, '', l); col[q]! *= l[0]!; col[q + 1]! *= l[1]!; col[q + 2]! *= l[2]!; }
+      const g = this.glow.a[i]!, q = i * 3, x = pos[q]!, y = pos[q + 1]!, z = pos[q + 2]!, nx = nor[q]!, ny = nor[q + 1]!, nz = nor[q + 2]!, shines = g >= 0.3;
+      fx[q] = g; fx[q + 1] = this.swing.a[i]!; fx[q + 2] = 1;
+      texN[i * 4] = Math.round(nx * 127); texN[i * 4 + 1] = Math.round(ny * 127); texN[i * 4 + 2] = Math.round(nz * 127); texN[i * 4 + 3] = shines ? 0 : this.surf.a[i]!;
+      c[0] = this.col.a[q]!; c[1] = this.col.a[q + 1]!; c[2] = this.col.a[q + 2]!; c[3] = 0;
+      if (grime && !shines) grime(x, y, z, nx, ny, nz, c);
+      if (light && !shines) light(x, y, z, nx, ny, nz, '', l); else l[0] = l[1] = l[2] = 1;
+      pack(paint, lit, i, c, l, 0);
     }
-    return skinOf(pos, nor, col, fx, texN, this.edge.a.slice(0, n * 4), this.idx.a.slice(0, this.idx.n));
+    return skinOf(pos, nor, paint, lit, fx, texN, this.edge.a.slice(0, n * 4), this.idx.a.slice(0, this.idx.n));
   }
 }
+/** Weather and dirt on a corner: changes its paint (linear rgb) and says how wet it is. */
+export type Grime = (x: number, y: number, z: number, nx: number, ny: number, nz: number, c: Float32Array) => void;
 
-/** The way every skin of a dungeon goes to the card, so that all of them can lie in one batch. The surface lies in the world and carries on over every seam. */
-export function skinOf(pos: Float32Array, nor: Float32Array, col: Float32Array, fx: Float32Array, texN: Int8Array, edge: Int16Array | null, idx: Uint32Array): THREE.BufferGeometry {
+/** Light goes up to this; more than that nobody could tell from white. */
+export const LIT_MOST = 4;
+/** Paint and light of one corner as eight bytes, both as their square roots, or what is dark would come in steps. `grown`: 1 for rock, which gets beds and streaks from the shader. */
+export function pack(paint: Uint8Array, lit: Uint8Array, i: number, c: ArrayLike<number>, l: ArrayLike<number>, grown: number): void {
+  const root = (v: number): number => (v <= 0 ? 0 : v >= 1 ? 255 : Math.round(Math.sqrt(v) * 255)), q = i * 4;
+  paint[q] = root(c[0]!); paint[q + 1] = root(c[1]!); paint[q + 2] = root(c[2]!); paint[q + 3] = Math.round(Math.max(0, Math.min(1, c[3]!)) * 255);
+  lit[q] = root(l[0]! / LIT_MOST); lit[q + 1] = root(l[1]! / LIT_MOST); lit[q + 2] = root(l[2]! / LIT_MOST); lit[q + 3] = Math.round(grown * 255);
+}
+/** The way every skin of a great place goes to the card, so that all of them lie in one batch. The surface lies in the world and carries on over every seam. */
+export function skinOf(pos: Float32Array, nor: ArrayLike<number>, paint: Uint8Array, lit: Uint8Array, fx: Float32Array, texN: Int8Array, edge: Int16Array | null, idx: ArrayLike<number>, /** Where it lies in its picture, if that is not where it lies in the world: a plank has its grain along itself. */ tex?: Float32Array): THREE.BufferGeometry {
   const geo = new THREE.BufferGeometry(), n = pos.length / 3, look = new Int8Array(n * 4);
   for (let i = 0; i < n; i++) { look[i * 4] = Math.round(nor[i * 3]! * 127); look[i * 4 + 1] = Math.round(nor[i * 3 + 1]! * 127); look[i * 4 + 2] = Math.round(nor[i * 3 + 2]! * 127); }
   const at = new THREE.BufferAttribute(pos, 3);
-  geo.setAttribute('position', at); geo.setAttribute('normal', new THREE.BufferAttribute(look, 4, true)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  geo.setAttribute('aFx', new THREE.BufferAttribute(fx, 3)); geo.setAttribute('aTex', at); geo.setAttribute('aTexN', new THREE.BufferAttribute(texN, 4));
+  geo.setAttribute('position', at); geo.setAttribute('normal', new THREE.BufferAttribute(look, 4, true)); geo.setAttribute('color', new THREE.BufferAttribute(paint, 4, true)); geo.setAttribute('aLit', new THREE.BufferAttribute(lit, 4, true));
+  geo.setAttribute('aFx', new THREE.BufferAttribute(fx, 3)); geo.setAttribute('aTex', tex ? new THREE.BufferAttribute(tex, 3) : at); geo.setAttribute('aTexN', new THREE.BufferAttribute(texN, 4));
   geo.setAttribute('aEdge', new THREE.BufferAttribute(edge ?? new Int16Array(n * 4), 4));
-  geo.setIndex(new THREE.BufferAttribute(n > 65535 ? idx : Uint16Array.from(idx), 1));
-  geo.computeBoundingSphere();
+  geo.setIndex(new THREE.BufferAttribute(Uint32Array.from(idx), 1));
+  geo.computeBoundingSphere(); geo.computeBoundingBox();
   return geo;
 }

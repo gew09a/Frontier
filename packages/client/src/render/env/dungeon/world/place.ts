@@ -1,0 +1,91 @@
+import * as THREE from 'three';
+import type { Steps } from '../../../../steps.ts';
+import { worldUniforms } from '../../../materials/index.ts';
+import { surfaceId } from '../../../materials/surfaces.ts';
+import { QuickBatch } from '../../quickBatch.ts';
+import type { Lamp, LightAt } from '../light.ts';
+import { bakeLight } from './bake.ts';
+import { contourSteps, piecesOf } from './contour.ts';
+import { fieldSteps, type Box3, type Field, type Solid, type V3 } from './field.ts';
+import { createKey, type Key } from './key.ts';
+import { groundSteps, landHeight, landWalk, type Land } from './land.ts';
+import { Mason, pack, skinOf, type Grime } from './mason.ts';
+import { createMere } from './mere.ts';
+import { layerOf, type GroundPaint } from './paint.ts';
+import { broken, type RockKind } from './rock.ts';
+import { createShaft } from './shaft.ts';
+import { withSolids } from './solids.ts';
+import { stoneMaterial, stoneUniforms } from './stone.ts';
+
+/**
+ * A whole place out of one description: rock round sculpted ground, what stands in it, water, light and air. In small steps, for it takes a second or
+ * two; what comes out is a handful of draw calls.
+ */
+export interface Place {
+  box: Box3; /** Metres between two points of the rock. */ cell: number;
+  land: Land;
+  rock: { shape: Solid; /** Air that has to stay air: over every way, inside every building. */ free: Solid; kind: RockKind; seed: number; paint: Grime; /** Below this nobody ever looks. */ floor: number };
+  ground: GroundPaint;
+  water?: { y: number; inside: (x: number, z: number) => boolean; mirror: number };
+  /** What is built, for the light; and the building of it, piece by piece: each piece is shown or left out as a whole. */
+  solids: readonly { solid: Solid; box: Box3 }[];
+  built: readonly { name: string; paint?: Grime; make: (m: Mason) => void }[];
+  /** Things with a shape of their own, in the world's place already. */
+  things?: (light: LightAt) => THREE.BufferGeometry[];
+  lamps: readonly Lamp[];
+  air: (x: number, y: number, z: number, out: Float32Array) => void;
+  key?: Key & { size: number; shaft?: { from: V3; to: V3; radius: number; hue: readonly [number, number, number]; thick: number; steps: number } };
+  /** Colour of the air; how thick it is for each metre; what lies on the ground: how thick, how fast it thins out upwards, up to where. Towards `glow` the air shines. */
+  haze: { hue: string; thick: number; low: number; thins: number; top: number; glow?: { dir: V3; hue: string; much: number } };
+}
+export interface PlaceView { readonly object: THREE.Group; readonly light: LightAt; readonly field: Field; readonly fog: THREE.Color; readonly counts: Record<string, number>; update(time: number, eye: THREE.Vector3): void; dispose(): void }
+
+const CHUNK = 28;
+function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> { for (;;) { const s = steps.next(); if (s.done) return s.value; yield a + (b - a) * s.value; } }
+
+export function* placeSteps(p: Place): Steps<PlaceView> {
+  const { box, land } = p, cols = Math.ceil((box.x1 - box.x0) / CHUNK), rows = Math.ceil((box.z1 - box.z0) / CHUNK), part = (x: number, z: number): number => Math.max(0, Math.min(rows - 1, Math.floor((z - box.z0) / CHUNK))) * cols + Math.max(0, Math.min(cols - 1, Math.floor((x - box.x0) / CHUNK)));
+  const raw = broken(p.rock.shape, box, p.rock.kind, p.rock.seed), { free } = p.rock, solid: Solid = (x, y, z, n) => { const d = raw(x, y, z, n), f = free(x, y, z); if (f <= d) return d; if (n) { n[0] = 0; n[1] = 1; n[2] = 0; } return f; };
+  const bare = yield* from(0, 0.4, fieldSteps(solid, box, p.cell));
+  const skin = yield* from(0.4, 0.55, contourSteps(bare, solid, (x, y, z) => (y < p.rock.floor || (landWalk(land, x, z) > 0.8 && y < landHeight(land, x, z) + 0.04) ? -1 : part(x, z))));
+  const pieces = yield* from(0.55, 0.6, piecesOf(skin, cols * rows, 27)), field = withSolids(bare, p.solids);
+  yield 0.62;
+  const light = bakeLight(field, p.lamps, p.air), out: THREE.BufferGeometry[] = [], counts: Record<string, number> = { rock: 0, ground: 0, built: 0, things: 0 }, c = new Float32Array(4), l = new Float32Array(3), stone = surfaceId('stone');
+  /** Corners that have grown: rock (1) or ground (0.5). `own` paints one and may say how the ground is mixed there. */
+  const grown = (w: { pos: number[]; nor: number[]; idx: number[] }, flag: number, surf: number, own: (x: number, y: number, z: number, nx: number, ny: number, nz: number, k: number) => void, edge: Int16Array | null): THREE.BufferGeometry => {
+    const n = w.pos.length / 3, paint = new Uint8Array(n * 4), lit = new Uint8Array(n * 4), fx = new Float32Array(n * 3), texN = new Int8Array(n * 4);
+    for (let k = 0; k < n; k++) { const q = k * 3, x = w.pos[q]!, y = w.pos[q + 1]!, z = w.pos[q + 2]!, nx = w.nor[q]!, ny = w.nor[q + 1]!, nz = w.nor[q + 2]!; own(x, y, z, nx, ny, nz, k); light(x, y, z, nx, ny, nz, '', l); pack(paint, lit, k, c, l, flag); fx[q + 2] = 1; texN[k * 4] = Math.round(nx * 127); texN[k * 4 + 1] = Math.round(ny * 127); texN[k * 4 + 2] = Math.round(nz * 127); texN[k * 4 + 3] = surf; }
+    return skinOf(Float32Array.from(w.pos), w.nor, paint, lit, fx, texN, edge, w.idx);
+  };
+  for (const [i, w] of pieces.entries()) { if (!w.idx.length) continue; out.push(grown(w, 1, stone, (x, y, z, nx, ny, nz) => p.rock.paint(x, y, z, nx, ny, nz, c), null)); counts.rock! += w.idx.length / 3; yield 0.62 + 0.14 * (i / pieces.length); }
+  const grounds = yield* from(0.76, 0.78, groundSteps(land, CHUNK, part, cols * rows, (x, z) => landWalk(land, x, z) > -1.4)), b = layerOf(p.ground.b);
+  for (const w of grounds) { if (!w.idx.length) continue; const edge = new Int16Array((w.pos.length / 3) * 4); out.push(grown(w, 0.5, surfaceId(p.ground.a), (x, y, z, _nx, ny, _nz, k) => { edge[k * 4] = b * 1000; edge[k * 4 + 1] = Math.round(p.ground.at(x, y, z, ny, c) * 1000); }, edge)); counts.ground! += w.idx.length / 3; }
+  yield 0.8;
+  for (const [i, q] of p.built.entries()) { const m = new Mason(); q.make(m); const g = m.build(light, q.paint); if (g) { out.push(g); counts.built! += m.triangles; } yield 0.8 + 0.14 * ((i + 1) / p.built.length); }
+  for (const g of p.things?.(light) ?? []) { out.push(g); counts.things! += g.index!.count / 3; }
+  yield 0.95;
+  const batch = new QuickBatch(out.length, out.reduce((s, g) => s + g.getAttribute('position').count, 0), out.reduce((s, g) => s + g.index!.count, 0), stoneMaterial()), one = new THREE.Matrix4();
+  batch.name = 'stone'; batch.receiveShadow = true;
+  for (const g of out) { const id = batch.addInstance(batch.addGeometry(g)); batch.setMatrixAt(id, one); g.dispose(); }
+  yield 0.98;
+  const object = new THREE.Group(), fog = new THREE.Color(p.haze.hue), key = p.key ? createKey(p.key, [batch], p.key.size) : null, sh = p.key?.shaft, shaft = sh ? createShaft(sh.from, sh.to, sh.radius, sh.hue, sh.steps, sh.thick) : null;
+  const mere = p.water ? createMere(land, p.water.y, light, p.water.mirror, p.water.inside) : null;
+  object.add(batch); if (shaft) object.add(shaft.mesh); if (mere) object.add(mere.mesh);
+  if (key) {
+    // Whatever is drawn first asks for the picture from the light's side, once.
+    const first = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+    first.frustumCulled = false; first.renderOrder = -1000; first.name = 'first look'; first.onBeforeRender = (gl) => { key.draw(gl); first.visible = false; }; object.add(first);
+  }
+  const h = p.haze, glow = h.glow ? new THREE.Color(h.glow.hue) : null;
+  stoneUniforms.uBeds.value.set(p.rock.kind.beds.dip[0], p.rock.kind.beds.dip[1], 1, 0.85);
+  return {
+    object, light, field, fog, counts,
+    update(time, eye) {
+      worldUniforms.uTime.value = time;
+      worldUniforms.uHaze.value.set(h.thick, h.low, h.thins, h.top);
+      if (glow) { worldUniforms.uHazeSun.value.set(glow.r, glow.g, glow.b, h.glow!.much); worldUniforms.uHazeDir.value.set(...h.glow!.dir).normalize(); } else worldUniforms.uHazeSun.value.w = 0;
+      shaft?.look(eye); mere?.update(fog);
+    },
+    dispose() { worldUniforms.uHaze.value.set(0, 0, 0, 0); worldUniforms.uHazeSun.value.w = 0; key?.dispose(); shaft?.dispose(); mere?.dispose(); batch.dispose(); object.removeFromParent(); },
+  };
+}
