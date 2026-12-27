@@ -12,7 +12,7 @@ export const LESSONS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('moss_bear', 6, 'Moss bears stood under', 'deep_fern')], pay: { gear: ['weapon', 'shoulders'], ilvl: 18 },
   },
   one_candle: {
-    level: 16, name: 'The Second Candle', giver: 'quennel', classId: 'mage', after: ['to_rootholm'], weight: 1.2,
+    level: 16, name: 'The Second Candle', giver: 'quennel', classId: 'mage', after: ['to_rootholm'], weight: 1.4,
     text: 'I am allowed one flame in this town.\n\nThere are scraps of light that blow about by the Rent Table. When one is nearly out, cup your hands, and it will come and sit. Five, please, in this jar.',
     calls: 'Don\'t grab! I grabbed at mine! I\'ve the scar, it\'s shaped like a hand grabbing!',
     wait: 'Don\'t grab. I grabbed at mine, my first year. I\'ve the scar, it\'s shaped like a hand grabbing.',

@@ -80,6 +80,36 @@ In 146 of the 175 deaths before there had been two or three on him. Two of one's
 
 **Still open:** the mage falls eleven times in one hour of three, six of these in camps of the Host, where the player goes in alone, twice, whatever they say. A level takes 31 to 43 minutes at 18, longer than at 16.
 
+## From 18 to 20
+
+The same player at 17, after his first hour in the wood, 150 minutes more. Three classes, three seeds each. "Before" is 0bfb95f72, the evening of 25 December.
+
+| | on foot: before | now | on a horse: before | now |
+|---|---|---|---|---|
+| level 18 to 19, minutes | 35 to 46, mean **41** | 32 to 41, mean **37** | 34 to 49, mean **40** | 34 to 45, mean **37** |
+| level 19 to 20 | 25 to 43, mean **33** | 24 to 39, mean **31** | 21 to 41, mean **32** | 23 to 36, mean **29** |
+| level 20 to 21, who got so far | 36 to 43, mean **39** (4 of 9) | 32 to 42, mean **38** (8 of 9) | 31 to 48, mean **43** (7 of 9) | 32 to 40, mean **37** (9 of 9) |
+| quests done in 150 minutes | 25 | 29 | 26 | 30 |
+| deaths in 150 minutes | 7.4 | 3.4 | 10.4 | 6.0 |
+| of these, all nine runs, by the hand of the Host | 39 of 67 | 6 of 31 | 49 of 94 | 5 of 54 |
+| walking, % | 50 | 50 | 46 | 48 |
+
+**The goal of 20 to 30 minutes a level is not reached.** The ways were not what it hung on. He gets between 800 and 1050 points of experience a minute, at 14 as at 19, and a level costs 21,400 of them at 14, 35,000 at 18 and 38,900 at 19. Four quests more in two and a half hours are worth two to six minutes a level. A quest pays 8 % of a level at 14 and 6 % from 18 on (`taleXp`, realm/author.ts).
+
+**What was done.** No fight number, no place, no track.
+
+- **Bettany's sister wants to hear of the gate.** Wenna sits 300 m from Moss Gate, Bettany 1300; nobody ever went back to tell her. Mab hears about the man in the wrong tree.
+- **Two things for the same place at once:** Yarrow's plant and her taps, both in the Named Wood, a kilometre from her door. Cade's bundles and his dressings, both at the lake. Wenna's clay done, she has the Grandfather, the beds and the Mother of the Rows, and two of these are at the Stumps.
+- **Telling Wenna about the webs** is an errand of its own ("Behind the Spiders"). It used to be the end of the seven dressings, and they lay in the log until one happened to go west.
+- **The north road opens at 18** with Linnet's gloves, and not after the last of Serle's stones. Six pieces of work lie up there, and he came at 20.
+- **Serle shows one the ivy** also without the figures from the Rent Table, which lies at the other end of the wood.
+- **More emptied oaks at the Stumps.** Four are asked for, and he looked for them for eight minutes.
+- Four long errands pay for their length: One of Everything, The Right Side of the Bed, Stones Are Admissible, The Second Candle.
+
+**In every country: the arrow leads somebody alone past what is meant for two** as long as there is other work (`waitsForFriends`, client ui/logic/tales.ts). A camp of the Host took him eight or nine minutes and two deaths, and the arrow went there because it was nearest. From four levels above it, and two above a named one that is meant for two or three, it counts like everything else. Whoever chooses such a quest himself is led there, and so is whoever is in a party.
+
+The scripted player had a fault that made these levels look longer than they are, and it is in none of these numbers any more: sent to look at a place and to kill something there, he went to the edge of the wood and turned round. Four quests were never finished.
+
 ## The way in
 
 Ned Ostler at the stables in Wethercross, from level 13: **The Horse Came Back.** The post for the Elderwood went up on Thursday, and on Friday the horse came home by himself. It leads to Bettany at the gate of Thornglade, and she has the first work.
