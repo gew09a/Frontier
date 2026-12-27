@@ -39,6 +39,9 @@ const TELL_EVERY_TICKS = 5;
 export const createParties = (): Parties => ({ of: new Map(), invites: new Map(), next: 1, manner: () => null });
 export const whoIs = (p: PlayerEntity): string => p.characterId ?? `#${p.id}`;
 
+/** `to` has blocked him: what he says goes everywhere else. Nor does `to` hear anybody in the moment before the list of whom he has blocked has come from the database. */
+export const isMuted = (w: World, from: PlayerEntity, to: PlayerEntity): boolean => from !== to && w.parties.manner(from, to, false) !== null;
+
 const tell = (p: PlayerEntity | null | undefined, msg: ServerMsg): void => { p?.outbox.push(msg); };
 const note = (p: PlayerEntity | null | undefined, text: string, kind: 'info' | 'error' = 'info'): void => tell(p, { t: 'notice', text, kind });
 const memberOf = (p: PlayerEntity): Member => ({ who: whoIs(p), name: p.name, classId: p.classId, level: p.level, player: p, goneAt: 0 });
@@ -80,7 +83,7 @@ export function partyCommand(w: World, p: PlayerEntity, cmd: PartyCommand): void
     case 'say': {
       const text = spoken(cmd.text);
       if (!party) return note(p, 'You are not in a party.', 'error');
-      if (text) for (const m of party.members) tell(m.player, { t: 'chat', from: p.name, text, ch: 'party' });
+      if (text) for (const m of party.members) if (m.player && !isMuted(w, p, m.player)) tell(m.player, { t: 'chat', from: p.name, text, ch: 'party' });
       return;
     }
     case 'reset': {

@@ -1,7 +1,7 @@
 import { isDungeon, type MarkCommand, type WireMember, type ZoneId } from '@frontier/shared';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import { zoneOf, type World } from '../../sim/world.ts';
-import type { Member } from './parties.ts';
+import { isMuted, type Member } from './parties.ts';
 
 /** `key`: which copy of a dungeon it lies in. */
 export interface Way { zone: ZoneId; key: string; x: number; z: number }
@@ -31,7 +31,7 @@ export function markCommand(w: World, p: PlayerEntity, cmd: MarkCommand): void {
     party.version++;
     return;
   }
-  for (const m of party.members) if (m.player && m.player !== p && m.player.zoneKey === p.zoneKey) m.player.outbox.push({ t: 'partyPing', who: me.who, x, z });
+  for (const m of party.members) if (m.player && m.player !== p && m.player.zoneKey === p.zoneKey && !isMuted(w, p, m.player)) m.player.outbox.push({ t: 'partyPing', who: me.who, x, z });
 }
 
 /** What `to` is told of where a member wants to go. Another copy of the same dungeon is another place. */

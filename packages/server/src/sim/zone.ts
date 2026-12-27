@@ -52,6 +52,8 @@ export interface ZoneEvent {
   x: number; z: number;
   /** Entity id of the only player who may see it, or null for everyone in range. */
   to: number | null;
+  /** Entity ids of those in range who must not have it: they have blocked whoever says it. */
+  not?: ReadonlySet<number>;
   /** `ev` as JSON, once the first listener has asked. */
   text: string | null;
 }
@@ -193,8 +195,8 @@ export function removeEntity(zone: Zone, id: number): void {
 }
 
 /** Queue an event for everyone near (x, z), or for a single player when `to` is set. */
-export function emitAt(zone: Zone, ev: GameEvent, x: number, z: number, to: number | null = null): void {
+export function emitAt(zone: Zone, ev: GameEvent, x: number, z: number, to: number | null = null, not?: ReadonlySet<number>): void {
   // Of somebody whom nobody is to see nobody hears either.
   if (to === null) { const who = 'src' in ev ? ev.src : 'id' in ev ? ev.id : null; if (typeof who === 'number' && zone.players.get(who)?.own?.unseen) to = who; }
-  zone.events.push({ ev, x, z, to, text: null });
+  zone.events.push({ ev, x, z, to, text: null, ...(not ? { not } : {}) });
 }

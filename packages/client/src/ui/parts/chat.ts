@@ -48,6 +48,7 @@ export function createChat(ui: Ui): Chat {
     else if (s.k === 'whisper') intents.whisper(null, s.text);
     else if (s.k === 'reply') { if (last === null) line('Nobody has whispered to you yet.', 'system'); else if (s.text) intents.whisper(last, s.text); else line('/r and what you want to say.', 'system'); }
     else if (s.k === 'friend') intents.friend(s.cmd);
+    else if (s.k === 'unblock') { const who = state.friends?.blocked.find((b) => b.name.toLowerCase() === s.name.toLowerCase()); if (who) intents.friend({ k: 'unblock', who: who.who }); else line(`You have not blocked anybody called ${s.name}.`, 'system'); }
     else if (s.k === 'trade') {
       // Without a name: whoever has asked me, or else whoever I have picked.
       const e = state.barterAsk || state.targetId === null ? undefined : state.entities.get(state.targetId);

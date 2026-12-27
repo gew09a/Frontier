@@ -7,7 +7,7 @@ import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { emitAt } from '../sim/zone.ts';
 import { markCommand } from '../world/party/marks.ts';
-import { partyCommand } from '../world/party/parties.ts';
+import { isMuted, partyCommand } from '../world/party/parties.ts';
 import type { Barter } from './barter.ts';
 import type { Friends } from './friends.ts';
 import { spoken } from './spoken.ts';
@@ -21,7 +21,7 @@ export interface IntentContext {
   desk: Desk;
   log(line: string): void;
   /** Say something to every connected player. */
-  broadcastChat(from: string, text: string): void;
+  broadcastChat(from: PlayerEntity, text: string): void;
   friends: Friends;
   barter: Barter;
 }
@@ -76,8 +76,10 @@ const HANDLERS: Handlers = {
   chat: (ctx, msg) => {
     const { world, player, broadcastChat } = ctx, text = spoken(msg.text);
     if (!text || isQuiet(ctx)) return;
-    broadcastChat(player.name, text);
-    emitAt(zoneOf(world, player), { e: 'say', id: player.id, text }, player.move.x, player.move.z);
+    broadcastChat(player, text);
+    // The same words over his head: they are kept from the same people, also from one who looks in from another land (dev/desk.ts).
+    const not = new Set<number>(); for (const z of world.zones.values()) for (const o of z.players.values()) if (isMuted(world, player, o)) not.add(o.id);
+    emitAt(zoneOf(world, player), { e: 'say', id: player.id, text }, player.move.x, player.move.z, null, not);
   },
   party: (ctx, msg) => { if (msg.cmd.k !== 'say' || !isQuiet(ctx)) partyCommand(ctx.world, ctx.player, msg.cmd); },
   partyMark: ({ world, player }, msg) => markCommand(world, player, msg.cmd),

@@ -1,4 +1,4 @@
-import { BRIARVALE, CONTINENT, SANDBOX, type DevCommand, type DevPerson, type OwnerDevCommand, type ServerMsg } from '@frontier/shared';
+import { BRIARVALE, SANDBOX, type DevCommand, type DevPerson, type OwnerDevCommand, type ServerMsg } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { mayRun, refusal } from '../../packages/server/src/dev/own.ts';
 import type { Bot } from '../bots/client.ts';
@@ -98,7 +98,7 @@ describe('the desk of the owner', () => {
   });
 
   it('looks over a shoulder: the pictures come from there, his own body stays and nobody sees it, and afterwards all is as before', async () => {
-    const { a, b } = await table([BRIARVALE, CONTINENT, SANDBOX]);
+    const { a, b } = await table([BRIARVALE, SANDBOX]);
     does(a, { k: 'toPoint', zone: 'sandbox', x: 5, z: 5 });
     await until('on the training ground', () => all(a, 'zone').at(-1)?.zone === 'sandbox');
     await sleep(200);
@@ -110,6 +110,16 @@ describe('the desk of the owner', () => {
     await sleep(300);
     expect(far(a.server!, b.server!)).toBeLessThan(1);
     expect(b.entities.has(a.id)).toBe(false);
+    // What is said there he hears, unless he has blocked whoever says it: also from another land.
+    const over = (): string[] => a.events.flatMap((e) => (e.e === 'say' && e.id === b.id ? [e.text] : []));
+    b.send({ t: 'chat', text: 'before' });
+    await until('heard', () => over().includes('before'));
+    a.send({ t: 'friend', cmd: { k: 'block', name: b.me.n } });
+    await until('blocked', () => all(a, 'friends').at(-1)?.blocked.length === 1);
+    b.send({ t: 'chat', text: 'after' });
+    await until('he hears himself', () => all(b, 'chat').some((m) => m.text === 'after'));
+    await sleep(200);
+    expect(over()).toEqual(['before']);
     a.cast('charge', b.id);
     does(a, { k: 'unwatch' });
     await until('back', () => all(a, 'zone').at(-1)?.zone === 'sandbox');
@@ -121,7 +131,7 @@ describe('the desk of the owner', () => {
     await until('Briarvale again', () => all(a, 'zone').at(-1)?.zone === 'briarvale');
     await b.close();
     await until('back again', () => all(a, 'zone').at(-1)?.zone === 'sandbox' && all(a, 'devSelf').at(-1)?.watching === null);
-  }, 60_000);
+  }, 120_000);
 
   it('keeps somebody from writing for a while, wherever he writes, and takes it back', async () => {
     const { a, b, s, other } = await table();

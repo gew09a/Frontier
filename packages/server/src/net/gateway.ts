@@ -11,7 +11,7 @@ import type { PlayerEntity } from '../sim/entities.ts';
 import { describeFault, type Fault } from '../sim/faults.ts';
 import { abandonPlayer, hasUnfinished, reclaimPlayer } from '../sim/reclaim.ts';
 import { despawnPlayer, partWith, spawnCharacter, spawnPlayer, uniqueName, zoneOf, type World } from '../sim/world.ts';
-import { forgetParty } from '../world/party/parties.ts';
+import { forgetParty, isMuted } from '../world/party/parties.ts';
 import type { Zone } from '../sim/zone.ts';
 import { wholeWorld } from '../world/living.ts';
 import { siegesFor, wholeWar } from '../world/siegeWire.ts';
@@ -349,8 +349,9 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
     }
   };
 
-  const broadcastChat = (from: string, text: string): void => {
-    for (const s of sessions) if (s.joined) send(s, { t: 'chat', from, text, ch: 'say' });
+  /** To everybody but those who have blocked him. He hears his own words as ever, and is not told. */
+  const broadcastChat = (from: PlayerEntity, text: string): void => {
+    for (const s of sessions) if (s.joined && !isMuted(world, from, s.joined.player)) send(s, { t: 'chat', from: from.name, text, ch: 'say' });
   };
 
   const onConnection = (ws: WebSocket, raw: Socket, address: string): void => {
