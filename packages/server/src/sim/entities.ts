@@ -191,6 +191,8 @@ export interface EnemyEntity extends EntityBase {
   /** Metres to the nearest player when somebody last looked (systems/sleep.ts), and when that was. Only kept in a land that lives by cells; 0 elsewhere. */
   nearest: number;
   nearestAt: number;
+  /** Dungeons: how far off it notices somebody, metres, when that is not what its kind does; how much further than usual it follows, because it has been called; and whether it goes on a round, and nobody else has to move it (world/instances/rounds.ts). */
+  notice: number | null; far: number; led: boolean;
   /** Which way its neighbours push it; worked out less often while it stands about. */
   pushX: number; pushZ: number;
   /** On its way to a besieged town (see world/siegeWaves.ts). */
@@ -281,7 +283,7 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
     kind: 'enemy', id, name: def.name, level, def, slot, hp: stats.maxHp, stats, radius: def.radius,
     move: createMoveState(x, z, yaw, world), home: { x, z }, roam, mild: slot?.spawn.mild === true, ai: createEnemyAi(yaw),
     ...freshCombatState(), threat: createThreatTable(), credit: new Set(), casting: null, cooldowns: new Map(), spent: new Set(),
-    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, hides: null, corpseUntil: Infinity, summoner: null, victorious: false, guardDamage: 0, affix: null, arrivedAt: 0, measuredFor: 0, without: 0, nearest: 0, nearestAt: -Infinity, pushX: 0, pushZ: 0, march: null, post: null,
+    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, hides: null, corpseUntil: Infinity, summoner: null, victorious: false, guardDamage: 0, affix: null, arrivedAt: 0, measuredFor: 0, without: 0, notice: null, far: 0, led: false, nearest: 0, nearestAt: -Infinity, pushX: 0, pushZ: 0, march: null, post: null,
     wire: blankWire(id, 'enemy', def.id),
   };
 }

@@ -147,6 +147,8 @@ export function cellAt(g: NavGrid, x: number, z: number): number {
   }
   return best;
 }
+/** Can one stand in the square metre this place is in? */
+export function isFree(g: NavGrid, x: number, z: number): boolean { const p = pageAt(g, x); if (!p) return false; const i = Math.floor(x - leftOf(p)), j = Math.floor(z - p.minZ); return i >= 0 && j >= 0 && i < p.cols && j < p.rows && g.free[p.from + j * p.cols + i] === 1; }
 /** The cells round a place, `r` to every side, whether or not one can stand there. */
 export function cellsRound(g: NavGrid, x: number, z: number, r: number): number[] {
   const p = pageAt(g, x), out: number[] = []; if (!p) return out;

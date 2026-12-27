@@ -86,7 +86,7 @@ const PARAPET_H = 1.1, PARAPET_M = 0.4, KERB_H = 0.55, KERB_M = 0.3, ROCK_H = 4;
 /** The tiers of a dungeon in the order they are first named. */
 export const tierNames = (def: Pick<DungeonDef, 'floors' | 'lands'>): string[] => [...new Set([...(def.lands ?? []), ...def.floors].flatMap((q) => (q.tier ? [q.tier] : [])))];
 export function sheetOfTier(def: Pick<DungeonDef, 'floors' | 'lands'>, tier: string | undefined): number {
-  if (!tier) return 0;
+  if (!tier || tier === 'ground') return 0;
   const i = tierNames(def).indexOf(tier); if (i < 0) throw new Error(`unknown tier ${tier}`);
   return TIER_SHEET + i;
 }

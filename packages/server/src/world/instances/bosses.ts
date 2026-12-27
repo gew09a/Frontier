@@ -114,6 +114,16 @@ export function bossDown(life: DungeonLife, run: BossRun): void {
   happen(life, `boss:${run.def.id}:down`, run);
 }
 
+/** He has had enough, and takes along what he has. */
+export function bossAway(life: DungeonLife, run: BossRun): void {
+  if (run.state === 'down') return;
+  const gone = pairOf(life, run);
+  run.state = 'down'; clear(life, run);
+  for (const e of gone) removeEntity(life.zone, e.id);
+  run.entity = null;
+  happen(life, `boss:${run.def.id}:away`, run);
+}
+
 export function runBosses(life: DungeonLife): void {
   for (const run of life.bosses.values()) {
     if (run.state !== 'fight') continue;
