@@ -1,5 +1,6 @@
 import { afterEach, expect, it } from 'vitest';
 import { SANDBOX } from '@frontier/shared';
+import { startServer } from '../src/server.ts';
 import { account, between, createYardstick, type Pace, type Yardstick } from '../src/net/machine.ts';
 import { verdict, watchSlowness } from '../src/net/slowness.ts';
 import type { LoopStats } from '../src/sim/loop.ts';
@@ -75,3 +76,8 @@ it('says how much was taken from us and which thread has worked', () => {
   expect(taken).toMatch(/^taken from us: (\d+|\?)% of the machine by others on the same iron, \d+% of the time waiting for a processor, \d+ ms held back by the container$/);
   expect(used).toMatch(/^of one processor: \d+% our own work, \d+% the system's for us, \d+ pages from the disk/);
 });
+it('a server that cannot start says why, and not that its own watch was not there yet', async () => {
+  const start = (port: number) => startServer({ ephemeral: true, zones: [SANDBOX], port, log() {} }), first = await start(0);
+  await expect(start(first.port).then((s) => s.close())).rejects.toMatchObject({ code: 'EADDRINUSE' });
+  await first.close();
+}, 30_000);
