@@ -11,14 +11,7 @@ const Q = Math.PI / 2, HIGH = 'high';
 put('abbey_cross', 49.6, 88.4, 0.7); put('candles', 50.6, 89.6, 0); put('candles', 48.9, 87.2, 0, { v: 1 }); put('bench', 58, 100, 0.2);
 put('table', 81.4, 133.4, 0.1); put('candles', 81.8, 133.4, 0, { lift: 0.9 }); put('sign', 88.6, 129.4, -Q, { lift: 1.6 }); put('lamp', 95, 129.4, 0, { lift: 2 }); put('lamp', 103.6, 121, -Q, { lift: 2 });
 
-// ── The Vines: dry walls along the foot of every terrace, rows between ──
-for (let i = 1; i <= 5; i++) {
-  const line = wallLine(i); let v = i;
-  for (let k = 0; k + 1 < line.length; k++) {
-    const [ax, az] = line[k]!, [bx, bz] = line[k + 1]!, len = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(len / 4)), yaw = Math.atan2(-(bz - az), bx - ax);
-    for (let j = 0; j < n; j++) { const t = (j + 0.5) / n; put('abbey_drywall', ax + (bx - ax) * t, az + (bz - az) * t, yaw + Math.PI, { soft: true, s: 1, v: v++ % 5 }); }
-  }
-}
+// ── The Vines: rows between the dry walls ──
 /** Rows along the slope, with room between them to pick, to push a barrow, and to go. */
 const WAYS_THROUGH: readonly (readonly [number, number, number, number, number])[] = [[24, 127, 1, 123.5, 4], [1, 123.5, -18, 113, 3.4], [-61, 111.5, -70, 96.5, 3.6], [-24, 100.5, -12.5, 89.5, 3.6], [-47, 90.5, -57, 78.5, 3.6], [-70, 73, -80, 60, 3.6], [-88, 116, -92, 94, 5], [-52, 101, -26, 101, 8], [12, 122, 3, 82, 4]];
 const clear = (x: number, z: number): boolean => WAYS_THROUGH.every(([ax, az, bx, bz, r]) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - dx * t, z - az - dz * t) > r; });

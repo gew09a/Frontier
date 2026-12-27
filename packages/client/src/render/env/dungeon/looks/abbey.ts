@@ -1,3 +1,5 @@
+import { OUTSIDE_AT } from '../pieces/abbeyOutside.ts';
+import { TERRACES_AT } from '../pieces/abbeyTerraces.ts';
 import { ROCK_PAINTS } from '../world/paint.ts';
 import { ROCKS } from '../world/rock.ts';
 import type { Look, Outline, Rgb } from './types.ts';
@@ -40,4 +42,5 @@ export const ABBEY_LOOK: Look = {
     ...([[-40, -80], [-40, -96], [-22, -80], [-22, -96], [-8, -80], [-8, -96], [50, -92], [60, -98]] as const).map(([x, z]) => ({ x, z, up: 2.2, hue: CANDLE, k: 1.6, reach: 14, flame: 0.7 })),
     ...([[-40, -140], [-46, -158], [-44, -176], [-32, -192], [-12, -203], [10, -200], [28, -204]] as const).map(([x, z]) => ({ x, z, up: 1.6, hue: CANDLE, k: 1.4, reach: 12, flame: 0.7 })),
   ],
+  great: [...OUTSIDE_AT, ...TERRACES_AT],
 };

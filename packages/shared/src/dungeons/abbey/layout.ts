@@ -1,7 +1,7 @@
 import { LEFT_OF_WAY, RIGHT_OF_WAY, band, ngon, strip } from '../ground.ts';
 import type { CheckpointDef, DeepDef, DungeonDef, FloorPiece, GateDef, Knot3, LandDef, PoolDef, Pt, RoomDef } from '../types.ts';
 import { falling, grown } from './shape.ts';
-import { FALL, MERE_M, RIVER_M, SOUTH } from './valley.ts';
+import { FALL, MERE_M, RIVER_M, SOUTH, wallLine } from './valley.ts';
 
 /**
  * Saint Orla's, and the valley that went under with it. The valley's slopes and streets are land (valley.ts); what somebody has built
@@ -47,6 +47,8 @@ const LAKE: readonly Pt[] = [[-33, -150], [-22, -141], [0, -144], [20, -149], [3
 const WASHING: readonly Pt[] = [[-9, -41], [9, -37], [10.2, -54], [7, -60], [-7, -58]], DORTER: readonly Pt[] = [[-57, -64.4], [-46, -65.6], [-46.4, -51], [-44.6, -36], [-54, -33], [-56, -48]],
   REFECTORY: readonly Pt[] = [[-86, -65], [-61, -67], [-59.4, -49], [-63, -34], [-79, -31], [-88, -46]], KITCHEN: readonly Pt[] = [[-100, -64], [-90, -66], [-90.4, -52], [-94, -48], [-101, -53]],
   LIBRARY: readonly Pt[] = [[-108.4, -91.4], [-94, -87], [-78, -90], [-76, -106], [-80, -119], [-92, -120], [-95, -127], [-105, -126], [-106, -113]];
+/** The five lines of dry wall in the Vines. */
+export const ABBEY_WALLS: readonly (readonly Pt[])[] = [1, 2, 3, 4, 5].map(wallLine);
 export const ABBEY_OUTLINES = { WASHING, DORTER, REFECTORY, KITCHEN, LIBRARY, CLOISTER, GARTH, HYTHE } as const;
 
 export const LANDS: readonly LandDef[] = [
