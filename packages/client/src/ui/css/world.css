@@ -7,7 +7,7 @@
 .np__hp { --c: #c9563f; position: absolute; inset: 0; }
 .np__level { position: absolute; left: -19px; top: 50%; min-width: 23px; height: 20px; translate: 0 -50%; font: 700 13px/15px var(--sans); text-align: center; background: var(--obsidian); border: 2.5px solid var(--ink); }
 .np__num { display: none; }
-.ec--plate { position: absolute; left: -58px; bottom: 3px; width: 116px; height: 16px; font: 700 12px/1 var(--sans); }
+.ec--plate { position: absolute; left: -58px; bottom: 3px; width: 116px; height: 16px; font: 700 max(12px, var(--least))/1 var(--sans); }
 .ec--plate.is-stoppable { left: -56px; bottom: -4px; width: 118px; height: 20px; font-size: 13px; }
 
 /* Who it is after. Hot red with a mark: me. Dull: somebody else. A tank sees the opposite problem. */
@@ -51,7 +51,7 @@
 .np.is-over .np__row { visibility: hidden; } .np.is-over .np__bar { opacity: .7; }
 .np--ally.is-over { visibility: hidden; }
 .is-slim .np__row { bottom: 31px; }
-.is-slim .np__name { font-size: 12px; color: #f0c4b2; }
+.is-slim .np__name { font-size: max(12px, var(--least)); color: #f0c4b2; }
 .is-slim.rank-elite .np__name, .is-slim.rank-champion .np__name, .is-slim.rank-boss .np__name { color: #ffd98a; }
 
 .np--ally .np__name { color: var(--class); }
@@ -67,7 +67,7 @@
 
 .np__loot { display: none; position: absolute; left: -17px; bottom: 26px; width: 34px; height: 34px; }
 .is-loot .np__loot { display: block; animation: np-loot .7s infinite alternate ease-in-out; }
-.np--dead .np__name { color: var(--bone-dim); font-size: 12px; }
+.np--dead .np__name { color: var(--bone-dim); font-size: max(12px, var(--least)); }
 .np--dead .np__rank { display: none !important; }
 .hud.is-calm .np__loot { animation: none; }
 @keyframes np-loot { to { translate: 0 -6px; } }

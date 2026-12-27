@@ -25,7 +25,7 @@
   position: absolute; left: 50%; bottom: -8px; min-width: 19px; height: 17px; padding: 0 4px; translate: -50% 0; font: 700 12.5px/13px var(--sans); text-align: center;
   color: var(--on-parch); background: linear-gradient(var(--parch-hi) 0 45%, var(--parch) 45%); border: 2px solid var(--ink); border-radius: 3px; -webkit-text-stroke: 0;
 }
-.hb__slot--small .hb__key { bottom: -7px; min-width: 0; height: 15px; padding: 0 3px; font: 700 10.5px/11px var(--sans); }
+.hb__slot--small .hb__key { bottom: -7px; min-width: 0; height: 15px; padding: 0 3px; font: 700 max(10.5px, var(--least))/11px var(--sans); }
 .hb__n { position: absolute; right: 3px; top: -3px; font: 700 13px/1 var(--sans); color: #fff; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
 
 /* An empty place: only its outline, until something is being carried or arranged. */
@@ -94,4 +94,4 @@
 .menu__art { position: absolute; inset: -3px; }
 .menu__b:hover .menu__art { scale: 1.12; }
 .menu__badge { position: absolute; left: -9px; top: -9px; min-width: 20px; height: 20px; padding: 0 4px; font: 700 13px/16px var(--sans); text-align: center; color: #1d0f04; background: linear-gradient(#ffe9a6 0 45%, #f0b43a 45%); border: 2px solid var(--ink); border-radius: 10px; }
-.menu__key { position: absolute; right: -11px; bottom: -12px; font-size: 11px; line-height: 1.25; border-bottom-width: 2px; padding: 0 .25em; }
+.menu__key { position: absolute; right: -11px; bottom: -12px; font-size: max(11px, var(--least)); line-height: 1.25; border-bottom-width: 2px; padding: 0 .25em; }

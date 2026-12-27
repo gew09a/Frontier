@@ -20,9 +20,9 @@
 .spell__ic { position: absolute; inset: 3px; }
 .spell__frame { position: absolute; inset: 0; background: var(--frame-slot) center / 100% 100% no-repeat; }
 .spell__name { font: 700 14.5px/1.15 var(--serif); }
-.spell__sub { font-size: 12px; line-height: 1.25; color: var(--on-parch-dim); }
+.spell__sub { font-size: max(12px, var(--least)); line-height: 1.25; color: var(--on-parch-dim); }
 .hud .spell:hover .spell__sub { color: #3a2208; }
-.spell__key { position: absolute; right: -5px; bottom: -6px; font-size: 10.5px; line-height: 1.25; border-bottom-width: 3px; }
+.spell__key { position: absolute; right: -5px; bottom: -6px; font-size: max(10.5px, var(--least)); line-height: 1.25; border-bottom-width: 3px; }
 .hud .spell.is-missing, .hud .spell.is-ready { cursor: default; background: none; border-style: dashed; }
 .is-missing .spell__ic { filter: grayscale(1) brightness(.62); opacity: .85; }
 .is-missing .spell__name { color: var(--on-parch-dim); }
@@ -50,7 +50,7 @@
 .tree__role { width: 25px; height: 25px; flex: none; }
 .tree__t { flex: 1; min-width: 0; }
 .tree__name { font: 700 17px/1.1 var(--serif); color: #ffe9bd; }
-.tree__sub { font: 700 11.5px/1.2 var(--sans); color: var(--bone-dim); }
+.tree__sub { font: 700 max(11.5px, var(--least))/1.2 var(--sans); color: var(--bone-dim); }
 .tree__spent { font: 700 22px/1 var(--serif); color: #ffe9bd; }
 .tree__field { position: relative; margin: 4px 0 3px; }
 .tree__arrows { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -69,7 +69,7 @@
 .tal.is-open .tal__art { filter: saturate(.75) brightness(.92); }
 .hud .tal:hover .tal__face { filter: brightness(1.2); }
 .hud .tal:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.tal__rank { position: absolute; right: -7px; bottom: -6px; min-width: 25px; padding: 0 3px; font: 700 12px/16px var(--sans); text-align: center; color: #c9beb0; background: #211728; border: 2px solid var(--ink); border-radius: 3px; }
+.tal__rank { position: absolute; right: -7px; bottom: -6px; min-width: 25px; padding: 0 3px; font: 700 max(12px, var(--least))/16px var(--sans); text-align: center; color: #c9beb0; background: #211728; border: 2px solid var(--ink); border-radius: 3px; }
 .tal__rank:empty { display: none; }
 .is-open .tal__rank { color: #fff3d8; } .is-some .tal__rank { color: #a4f56e; } .is-full .tal__rank { color: #ffd15c; }
 .tal.is-fresh::before { content: ""; position: absolute; inset: -5px; background: #a4f56e; opacity: .85; clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px); }

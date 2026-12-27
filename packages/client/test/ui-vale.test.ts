@@ -415,7 +415,7 @@ describe('first steps in Briarvale', () => {
   });
   it('does not explain accepting to somebody who has', () => { expect(nextValeStep({ ...fresh(), walked: 9, tales: 1 }, new Set())).toBe('follow'); });
   it('only mentions keys it knows how to draw, and names people as they are called', () => {
-    for (const s of ['walk', 'talk', 'accept', 'follow', 'fight', 'loot', 'handin', 'trainer', 'junk', 'take'] as const) for (const m of valeHint(s, 'mage').text.matchAll(/\{(\w+)\}/g)) expect(['walk', 'interact', 'targetNext', 'slots', 'map', 'enter', 'stores']).toContain(m[1]);
+    for (const s of ['walk', 'talk', 'accept', 'follow', 'fight', 'loot', 'handin', 'trainer', 'junk', 'take'] as const) for (const m of valeHint(s, 'mage').text.matchAll(/\{(\w+)\}/g)) expect(['walk', 'turn', 'interact', 'targetNext', 'slots', 'map', 'enter', 'stores']).toContain(m[1]);
     expect(valeHint('trainer', 'mage').text).toContain(PEOPLE.quillon.name);
   });
 });
