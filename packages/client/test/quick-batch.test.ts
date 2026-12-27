@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { QuickBatch } from '../src/render/env/quickBatch.ts';
 import { COMES_S, giveWay, goAway, sight, TURN_S } from '../src/render/env/sight.ts';
 import { NUMBER } from '../src/render/materials/share.ts';
@@ -45,7 +45,9 @@ function frame(m: THREE.BatchedMesh): { shadow: number[][] | null; picture: numb
 }
 /** three.js itself, without the test of the whole mesh. */
 function plain(m: THREE.BatchedMesh): { shadow: number[][]; picture: number[][] } { const f = m as unknown as Hooks; f.onBeforeShadow({}, m, eye, sun, m.geometry, m.material, null); const shadow = list(m); f.onBeforeRender({}, null, eye, m.geometry, m.material, null); return { shadow, picture: list(m) }; }
-const alike = (a: THREE.BatchedMesh, b: THREE.BatchedMesh): number => { const want = plain(a), got = frame(b); expect(got.shadow ?? []).toEqual(want.shadow); expect(got.picture ?? []).toEqual(want.picture); return want.picture.length; };
+/** What is nearer comes first (render/order.ts); who is in it does not change by that. */
+const byWhom = (l: number[][]): number[][] => [...l].sort((p, q) => p[2]! - q[2]!);
+const alike = (a: THREE.BatchedMesh, b: THREE.BatchedMesh): number => { const want = plain(a), got = frame(b); expect(byWhom(got.shadow ?? [])).toEqual(byWhom(want.shadow)); expect(byWhom(got.picture ?? [])).toEqual(byWhom(want.picture)); return want.picture.length; };
 
 describe('a batch that knows where its things are', () => {
   it('leaves the textures of a material in their slots when its list changes between two batches', () => {
@@ -62,7 +64,7 @@ describe('a batch that knows where its things are', () => {
     for (let round = 0; round < 12; round++) { turn(eye); bind(other, 102); all.forEach((b, i) => draw(b, i === 0)); }
     expect(straight).toBeGreaterThan(20);
   });
-  it('draws what three.js would draw, in the same order, whatever happens to the things', () => {
+  it('draws what three.js would draw, whatever happens to the things', () => {
     const [a, b] = pair(300), ids: number[] = []; let drawn = 0;
     const all = (f: (m: THREE.BatchedMesh) => number | void): number => { const x = f(a), y = f(b); expect(y).toEqual(x); return x as number; };
     for (let step = 0; step < 400; step++) {
@@ -77,6 +79,16 @@ describe('a batch that knows where its things are', () => {
       drawn += alike(a, b);
     }
     expect(drawn).toBeGreaterThan(400 * 10);
+  });
+  it('paints near things first, and says how near the nearest one is', () => {
+    const [, b] = pair(300), at: THREE.Vector3[] = []; for (let i = 0; i < 300; i++) { const m = place(); b.setMatrixAt(b.addInstance(i % 3), m); at.push(new THREE.Vector3().setFromMatrixPosition(m)); }
+    for (let round = 0; round < 20; round++) {
+      turn(eye); b.intersectsFrustum(see(eye, planes.eye)); const nearest = b.nearest;
+      (b as unknown as Hooks).onBeforeRender(card, null, eye, b.geometry, b.material, null);
+      const far = list(b).map((q) => -at[q[2]!]!.clone().applyMatrix4(eye.matrixWorldInverse).z);
+      // A step is as deep as a quarter of the way there, and the middle of a thing is up to six metres behind its front.
+      let deepest = 0; for (const d of far) { expect(d).toBeGreaterThan(deepest * 0.8 - 9); deepest = Math.max(deepest, d); expect(d).toBeGreaterThan(nearest - 6); }
+    }
   });
   it('grows without losing anybody', () => {
     const [a, b] = pair(20); for (let i = 0; i < 20; i++) { const m = place(); for (const q of [a, b]) q.setMatrixAt(q.addInstance(i % 3), m); }
@@ -98,16 +110,20 @@ describe('a batch that knows where its things are', () => {
     for (const q of [a, b]) { q.position.set(30, 2, -20); q.rotation.y = 0.7; q.updateMatrixWorld(true); } let n = 0;
     for (let i = 0; i < 30; i++) { turn(eye); turn(sun); n += alike(a, b); } expect(n).toBeGreaterThan(100);
   });
-  it('sends nothing to the card while nothing moves, and is a good deal quicker when it does', () => {
+  it('sends nothing to the card while nothing moves, and asks nothing of every single thing when it does', () => {
     const [a, b] = pair(3000); for (let i = 0; i < 3000; i++) { const m = place(); for (const q of [a, b]) q.setMatrixAt(q.addInstance(i % 3), m); }
-    turn(eye); turn(sun); frame(b); let was = card.rows; for (let i = 0; i < 5; i++) frame(b); expect(card.rows).toBe(was);
+    // By the second picture it knows which look is the sun's.
+    turn(eye); turn(sun); frame(b); frame(b); let was = card.rows; for (let i = 0; i < 5; i++) frame(b); expect(card.rows).toBe(was);
     // One tree further along: only from there on. And a card that has lost its memory gets everything.
     b.setVisibleAt(list(b).at(-1)![2]!, false); was = card.rows; frame(b); expect(card.rows - was).toBeLessThan(4);
     b.setVisibleAt(5, false); card.forget(); frame(b); frame(b);
-    const took = (f: () => unknown): number => { let best = Infinity; for (let r = 0; r < 12; r++) { turn(eye); turn(sun); const t = performance.now(); f(); best = Math.min(best, performance.now() - t); } return best; };
-    // Without making lists of it for the eyes of a test.
-    const f = a as unknown as Hooks, g = b as unknown as Hooks, old = (): void => { f.onBeforeShadow({}, a, eye, sun, a.geometry, a.material, null); f.onBeforeRender({}, null, eye, a.geometry, a.material, null); }, quick = (): void => { b.intersectsFrustum(see(eye, planes.eye)); if (b.intersectsFrustum(see(sun, planes.sun))) g.onBeforeShadow(card, b, eye, sun, b.geometry, b.material, null); g.onBeforeRender(card, null, eye, b.geometry, b.material, null); };
-    took(old); took(quick); const before = took(old), now = took(quick); expect(now, `${now} against ${before} ms`).toBeLessThan(before * 0.5);
+    // For every look three.js takes the matrix of every thing in hand and moves its ball there. Here that has been done when the thing was put down. Counted and not timed: a clock on a busy machine says anything.
+    const f = a as unknown as Hooks, g = b as unknown as Hooks, hands = [vi.spyOn(THREE.Matrix4.prototype, 'fromArray'), vi.spyOn(THREE.Sphere.prototype, 'applyMatrix4')], count = (go: () => unknown): number => { for (const h of hands) h.mockClear(); go(); return hands.reduce((n, h) => n + h.mock.calls.length, 0); };
+    turn(eye); turn(sun);
+    const old = count(() => { f.onBeforeShadow({}, a, eye, sun, a.geometry, a.material, null); f.onBeforeRender({}, null, eye, a.geometry, a.material, null); });
+    const quick = count(() => { b.intersectsFrustum(see(eye, planes.eye)); b.intersectsFrustum(see(sun, planes.sun)); g.onBeforeShadow(card, b, eye, sun, b.geometry, b.material, null); g.onBeforeRender(card, null, eye, b.geometry, b.material, null); });
+    for (const h of hands) h.mockRestore();
+    expect(old).toBeGreaterThan(6000); expect(quick).toBeLessThan(10);
   });
 
   it('throws the shadow of what stands further off with the plainer model, and draws the picture as before', () => {

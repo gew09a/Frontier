@@ -108,7 +108,8 @@ export function createBarterWindow(ui: Ui, drag: Drag): BarterWindow {
 
   const word = div('deal__word', win.body), wordText = textOf(word), wordBad = flagOf(word, 'is-bad');
   word.setAttribute('role', 'status');
-  const foot = div('deal__foot', win.body), main = h('button', 'btn btn--go deal__go', foot, { type: 'button' }), mainText = textOf(h('span', '', main)), mainKey = div('keycap', main, BARTER_KEY);
+  const foot = div('deal__foot', win.body), main = h('button', 'btn btn--go deal__go', foot, { type: 'button' }), mainText = textOf(h('span', '', main)), mainKey = div('keycap', main), printKey = textOf(mainKey);
+  ui.onKeys(() => printKey(ui.key('barter')));
   const again = h('button', 'btn btn--plain', foot, { type: 'button', text: 'Change' }), stop = h('button', 'btn btn--plain', foot, { type: 'button', text: 'End' });
   for (const b of [main, again, stop]) keepFocusOut(b);
   main.addEventListener('click', () => press());

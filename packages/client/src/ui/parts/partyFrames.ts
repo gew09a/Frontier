@@ -24,7 +24,8 @@ export function createPartyFrames(ui: Ui): Part {
     keepFocusOut(b);
     const medal = div('pm__medal', b), emblem = div('pm__class ic', medal), level = numberOf(div('pm__level', medal), String);
     const head = div('pm__head', b), crown = shownOf(div('pm__crown', head)), name = textOf(div('pm__name', head));
-    div('pm__key', head, ui.key(KEYS[i]!));
+    const key = textOf(div('pm__key', head));
+    ui.onKeys(() => key(ui.key(KEYS[i]!)));
     const hp = createGauge('pm__hp', b), res = createGauge('pm__res', b, false), wordEl = div('pm__word', b), word = textOf(wordEl), auras = createAuraBar(ui, b, 'pm__auras', 4);
     b.addEventListener('click', () => intents.targetMember(i + 1));
     b.addEventListener('contextmenu', (e) => { e.preventDefault(); const m = state.party?.members[i + 1]; if (m) bus.emit({ e: 'local:person', id: m.id ?? -1 - i }); });

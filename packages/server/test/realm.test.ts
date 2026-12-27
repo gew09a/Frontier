@@ -116,7 +116,7 @@ describe('work from a board', () => {
 
 describe('stages', () => {
   it('what comes later does not count before its turn, and the arrow knows', () => {
-    const t = having((x) => x.goals.some((g) => (g.stage ?? 0) > 0)), later = t.goals.findIndex((g) => (g.stage ?? 0) > 0), g = ready(t), first = g.wire(t.id)!.goals;
+    const t = having((x) => x.goals.some((g) => (g.stage ?? 0) > 0) && !x.goals.some(isLastWord)), later = t.goals.findIndex((g) => (g.stage ?? 0) > 0), g = ready(t), first = g.wire(t.id)!.goals;
     expect(g.wire(t.id)!.parts[later]).toBe(0);
     // Everything of the first stage, by hand: only then the arrow swings round.
     g.p.tales = { ...g.p.tales, active: g.p.tales.active.map((x) => (x.id === t.id ? { ...x, parts: t.goals.map((q, i) => ((q.stage ?? 0) === 0 && !isLastWord(q) ? goalCountOf(q) : x.parts[i]!)) } : x)) };

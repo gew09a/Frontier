@@ -76,12 +76,12 @@ None of your settings, accounts or characters are in it. A newer zip goes on wit
 | Right mouse button, held | Turn the camera and yourself |
 | Left mouse button, held | Look around |
 | Both mouse buttons | Run forward |
-| Mouse wheel | Zoom |
+| Mouse wheel, or Page up and Page down | Zoom |
 | Shift + arrow keys | Turn the camera |
 | Tab, Shift+Tab | Next and previous enemy |
-| Left click | Target. Right click: target and attack |
+| Left click | Target; on your own frame or your own character: yourself (while a living enemy is your target only the frame, so that a missed click does not cost you the fight). Right click: target and attack |
 | 1 to 9, 0, -, = | The first row of the action bar. With Alt: on yourself |
-| Shift + 1 to = | The second row |
+| Shift + 1 to = | The second row. With Alt as well: on yourself |
 | T | Auto-attack on and off |
 | F | Talk, loot, use, open the storehouse. F1: target yourself |
 | P | Abilities: drag them onto the bar, from place to place, or off it |
@@ -99,7 +99,7 @@ None of your settings, accounts or characters are in it. A newer zip goes on wit
 | Esc | Stop casting, drop the target, close a window, open settings |
 | F8 | Numbers: frame rate, ping, corrections, where you are |
 
-You can change most keys in the settings (Esc).
+Every key but Esc can be changed in the settings (Esc, Keys), and everything can have a second one. The wheel, its button and the side buttons of a mouse count as keys. The second bar can be put on Ctrl or Alt as a whole. All of it is kept in the browser one plays in. In a browser window Ctrl with W, T, N or Tab stays with the browser.
 
 **On a weak machine**, a school Chromebook for example, choose **Graphics: Potato**, in the corner of the screen where you log in or later under Esc, View. The picture gets coarse, one sees about a hundred and fifty metres and no grass, and the game asks for a fraction of what it otherwise would; warnings on the ground, enemies, bars and everything you can run into stay as they are. **Low** lies in between, for modest laptops. If the game crawls on Auto it offers Potato by itself, once.
 

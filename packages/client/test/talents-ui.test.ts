@@ -9,7 +9,7 @@ import { FIELD_FX } from '../src/render/vfx/data/skills/fields.ts';
 import { fxFor } from '../src/render/vfx/data/index.ts';
 import { iconIds, type IconFamily } from '../src/ui/icons/index.ts';
 import { auraWords, describe as tell, facts, overTime } from '../src/ui/logic/abilityText.ts';
-import { keyOfEntry, secondRowUsed } from '../src/ui/logic/barKeys.ts';
+import { keyOfEntry, selfKeyOfEntry, secondRowUsed } from '../src/ui/logic/barKeys.ts';
 import { bookPages, taughtByTalent } from '../src/ui/logic/book.ts';
 import { liesThere } from '../src/ui/logic/entry.ts';
 import { neighbour, nodeView, pointsLeft, refusalText, spend, unspend } from '../src/ui/logic/talentView.ts';
@@ -123,6 +123,7 @@ describe('the action bar', () => {
     expect(bar).toHaveLength(BAR_SLOTS);
     expect(keyOfEntry(bar, 'firebolt', key)).toBe('slot1');
     expect(keyOfEntry(bar, 'meteor', key)).toBe('');
+    expect([selfKeyOfEntry(bar, 'firebolt', key), selfKeyOfEntry(bar, 'meteor', key)]).toEqual(['self1', '']);
     expect(secondRowUsed(bar)).toBe(false);
     const far = moved(bar, 'firebolt', 0, BAR_ROW + 2);
     expect(keyOfEntry(far, 'firebolt', key)).toBe('slot15');

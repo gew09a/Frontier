@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Bounds } from '@frontier/shared';
 import { createWorldMaterial } from '../materials/index.ts';
+import { LATE } from '../order.ts';
 import { jitter } from './noise.ts';
 
 export interface TerrainSpec {
@@ -80,7 +81,7 @@ const GROUND = /* glsl */`
 `;
 export function yardMaterial(): THREE.MeshToonMaterial {
   return createWorldMaterial({
-    key: 'yard',
+    key: 'yard', late: LATE.ground,
     patch: (s) => {
       s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vWorld;\nvarying vec3 vUp;\nvarying float vBare;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvWorld = position; vUp = normal; vBare = aFx.z;');
       s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vWorld;\nvarying vec3 vUp;\nvarying float vBare;\nvoid main() {').replace('#include <color_fragment>', GROUND);

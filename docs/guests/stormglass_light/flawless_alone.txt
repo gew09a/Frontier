@@ -1,0 +1,15 @@
+boss:gale_cut     m     F fell   0% of 30 won in 63 s | auto 64, h_between_them 26, e_cut_across 10
+boss:gale_cut     r     F fell  23% of 30 won in 79 s | auto 44, h_between_them 35, e_cut_across 12, e_run_along 9
+boss:gale_cut     w     F fell   7% of 30 won in 60 s | h_between_them 46, auto 32, e_run_along 15, e_cut_across 8
+boss:hollis       m     F fell   0% of 30 won in 65 s | auto 44, e_go_down 38, e_boat_hook 10, h_great_beam 8
+boss:hollis       r     F fell  10% of 30 won in 75 s | auto 33, h_great_beam 27, e_go_down 22, e_boat_hook 17, e_uncorked 2
+boss:hollis       w     F fell   0% of 30 won in 62 s | e_go_down 64, auto 27, h_great_beam 7, e_uncorked 3
+boss:little_nan   m     F fell   0% of 30 won in 50 s | auto 72, h_hats 28
+boss:little_nan   r     F fell   0% of 30 won in 47 s | auto 83, h_hats 7, e_nan_pounce 5, e_gale_hat 5
+boss:little_nan   w     F fell   0% of 30 won in 46 s | auto 78, h_hats 22
+boss:long_wednesdaym     F fell   0% of 30 won in 53 s | auto 64, h_fog_bank 24, e_drizzle 8, e_wet_sleeve 4
+boss:long_wednesdayr     F fell   3% of 30 won in 49 s | e_wet_sleeve 49, auto 35, h_fog_bank 13, e_drizzle 2
+boss:long_wednesdayw     F fell   0% of 30 won in 49 s | auto 100
+boss:rowan_night  m     F fell   7% of 30 won in 69 s | auto 44, e_south_west 39, h_gust 17
+boss:rowan_night  r     F fell   0% of 30 won in 58 s | auto 72, h_gust 14, e_over_the_bar 7, e_south_west 7
+boss:rowan_night  w     F fell   0% of 30 won in 65 s | auto 100

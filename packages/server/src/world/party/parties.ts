@@ -3,6 +3,7 @@ import type { PlayerEntity } from '../../sim/entities.ts';
 import type { World } from '../../sim/world.ts';
 import { spoken } from '../../net/spoken.ts';
 import { adoptCopies, resetCopies } from '../instances/copies.ts';
+import { wayFor, type Way } from './marks.ts';
 
 /**
  * Up to five people who play together. A party is a matter of characters, not of connections: whoever
@@ -16,6 +17,8 @@ export interface Member {
   /** Null while they are not in the world. */
   player: PlayerEntity | null;
   goneAt: number;
+  /** Where they want to go. It goes with them when they leave. */
+  way?: Way | null;
 }
 /** Replaced as a list, never mutated in place while others look at it: `version` goes up with every change. */
 export interface Party { id: number; leader: string; members: Member[]; version: number }
@@ -202,9 +205,10 @@ export function tendParties(w: World): void {
       const last = told.get(p);
       if (last?.party !== party || last.version !== party.version || last.zones !== zones) {
         told.set(p, { party, version: party.version, zones });
-        tell(p, { t: 'party', party: { leader: party.leader, me: m.who, members: party.members.map((o) => ({ who: o.who, id: o.player?.id ?? null, name: o.name, classId: o.classId, level: o.level, zone: o.player?.zoneId ?? null, here: o.player?.zoneKey === p.zoneKey })) } });
+        tell(p, { t: 'party', party: { leader: party.leader, me: m.who, members: party.members.map((o) => ({ who: o.who, id: o.player?.id ?? null, name: o.name, classId: o.classId, level: o.level, zone: o.player?.zoneId ?? null, here: o.player?.zoneKey === p.zoneKey, ...wayFor(o, p) })) } });
       }
-      if (vitals) tell(p, { t: 'partyVitals', v: v ??= party.members.flatMap((o) => (o.player ? [vitalsOf(o.player)] : [])) });
+      // Also with every new roster: who has gone to another land has a new place with it. The old one, read on the new map, would be somewhere he has never been.
+      if (vitals || told.get(p) !== last) tell(p, { t: 'partyVitals', v: v ??= party.members.flatMap((o) => (o.player ? [vitalsOf(o.player)] : [])) });
     }
   }
 }

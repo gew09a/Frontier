@@ -20,7 +20,7 @@ turns until a round changes nothing (two rounds as a rule, six at most; then som
 | 4 | `finds/lay.ts --keep` | `shared/src/finds/spots.ts` | **Finds**: first a few steps aside, with the test's own questions; then the nearest spot of the right kind within one level. A map keeps its hole. New ones are only laid when less than nine tenths of the country have a reason |
 | 5 | `crafts/lay.ts` | `shared/src/crafts/spots.ts` | **Veins**, where the country has any. Briarvale's never |
 | 6 | `war/ways.ts` | `shared/assets/war/ways.json` | **Ways of the Host** and beside the roads, all of them, once at the end: two minutes. `--no-ways` leaves them out while one is trying things |
-| 7 | `settle/who.ts`, `realm/check.ts`, `realm/ways.ts`, `settle/towns.ts` | nothing | **Looking at it**: who cannot be reached, what the region's check says, whether everybody who is walked home finds a way, whether a founded town has a door nobody gets to |
+| 7 | `settle/who.ts`, `realm/check.ts`, `realm/ways.ts`, `settle/towns.ts`, `settle/order.ts`, `finds/cover.ts` | nothing | **Looking at it**: who cannot be reached, what the region's check says, whether everybody who is walked home finds a way, whether a founded town has a door nobody gets to, between whom a wall stands, and whether nine tenths of the country have something within 100 m |
 
 Holds and finds of **all** countries are looked at, whichever are named: the ground changes up to 170 m beyond a border.
 
@@ -53,6 +53,12 @@ land made anew one of them is at most twice the straight line, or two minutes (`
 was the arrow that was wrong (streets that bend, passes narrower than two of its squares), and not the land.
 
 On a machine of GitHub's the command takes 10 to 20 minutes with `--jobs 4`. There is no `big` there: leave out `--since` and `--afresh`, and make the list here afterwards with `settle/moved.ts big <country ...>`.
+
+**Do the places follow each other?** `npx tsx scripts/settle/order.ts <country>` lists them by level, with the seconds on foot from the nearest settlement and from the last place, and every errand with a long
+stretch. `LEFT` stands before two who send people to each other round a wall (180 s and more for what is under 110 s straight), with the spot where a pass would help most: that goes to whoever makes the land. Where the author has a thread of pages, put the
+places in the order of the pages, 40 to 60 s from edge to edge, and ask him first what has to lie by what (water, a height, a free view). People who wait by a place (`spot` in people.ts) and the stones to wake up at stand on its side of the wall by themselves.
+
+**A piece that is cut off** (more than four tenths of a hectare with nothing on it) gets a basket line and finds of its own when the country has too little to find. Ask the feet first: a lip one metre wide counts as shut here, and people get over it.
 
 ## What has to be done by hand
 - **An author's sentence that has lost its meaning.** Places are said relative to others ("by Old Mother"). When earth moves a landmark on purpose, whatever lies

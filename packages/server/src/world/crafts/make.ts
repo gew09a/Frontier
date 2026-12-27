@@ -39,6 +39,7 @@ function against(p: PlayerEntity, w: Wish, trade: TradeId): string | null {
   switch (why) {
     case null: return null;
     case 'trade': return `You would have to take up ${TRADES[pat.trade].name.toLowerCase()} first.`;
+    case 'recipe': return 'Nobody teaches that. Whoever has it written down carries it with him.';
     case 'hand': return `${m.name} takes a better hand. You are ${handIn(p.crafts, pat.trade)}, it wants ${m.needs}.`;
     case 'short': { const bill = billOf(pat, m, p.inv.goods), i = bill.findIndex((l) => l.have < l.need); return `You are short of ${lineName(bill[i]!, m, i)}: ${bill[i]!.have} of ${bill[i]!.need}.`; }
     case 'coins': return `Coal and the use of the place cost ${coinText(workshopFee(madeItem(pat, m, w.cut as ProfileId, handIn(p.crafts, pat.trade), '')))}.`;
@@ -61,7 +62,7 @@ export function craftAction(zone: Zone, p: PlayerEntity, msg: Msg, at: number): 
     return;
   }
   const place = atWork(zone, p, msg.npc);
-  if (!place) return refuse(p, `Step up to ${TRADES[trade].place} for that.`);
+  if (!place) return refuse(p, `Step up to ${TRADES[trade].place} for that.${TRADES[trade].where ? ` There is one in ${TRADES[trade].where}.` : ''}`);
   if (p.engaged) return refuse(p, 'Not with that on your heels.');
   if (p.casting) return;
   const no = against(p, msg, trade);

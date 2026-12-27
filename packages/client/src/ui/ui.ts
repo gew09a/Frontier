@@ -1,5 +1,5 @@
 import type { ClientEvent, ClientEventOf, GameContext } from '../contracts.ts';
-import type { ActionId } from '../input/bindings.ts';
+import type { BoundId } from '../input/bindings.ts';
 import type { UiPrefs } from './prefs.ts';
 import type { Tips } from './parts/tooltip.ts';
 import type { Windows } from './windows/manager.ts';
@@ -19,7 +19,9 @@ export interface Ui {
   /** Reduced flashing or reduced motion: no strobing, no shaking, no overshoot. */
   readonly calm: boolean;
   /** Label of the key bound to an action, e.g. "1". */
-  key(a: ActionId): string;
+  key(a: BoundId, long?: boolean): string;
+  /** Runs `write` now, and again whenever a key has been changed: for whoever prints one and does not ask every frame. */
+  onKeys(write: () => void): void;
   on<E extends ClientEvent['e']>(type: E, fn: (ev: ClientEventOf<E>) => void): void;
 }
 

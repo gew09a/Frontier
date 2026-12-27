@@ -1,0 +1,8 @@
+
+ordinary, level 21
+            warrior               mage                  ranger                three                 five                  
+little_nan  45% 43s low 35%       40% 50s low 26%       40% 44s low 28%       35% 112s low 8%       10% 103s low 2%       
+long_wednesday40% 47s low 23%       35% 53s low 26%       20% 51s low 26%       65% 106s low 7%       45% 98s low 7%        
+gale_cut    45% 56s low 23%       40% 64s low 15%       25% 64s low 23%       50% 122s low 6%       25% 181s low 5%       
+hollis      40% 59s low 18%       20% 58s low 34%       30% 62s low 18%       20% 189s low 3%       0% 0s low 0%          
+rowan_night 55% 61s low 38%       25% 68s low 26%       40% 55s low 35%       90% 114s low 15%      75% 109s low 10%      
