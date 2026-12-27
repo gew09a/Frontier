@@ -12,12 +12,12 @@ export const HEDGE: Readonly<Record<string, TaleDraft>> = {
     goals: [use('fallen_bough', 5, 'Boughs dragged off the road', 'windfalls'), kill(['mast_boar', 'fern_wolf'], 6, 'Boars and wolves driven off', 'windfalls')], pay: { gear: ['hands', 'legs'] },
   },
   oak_tongue: {
-    level: 14, name: 'It Has Fooled Two Magistrates', giver: 'dunstan', after: ['by_your_leave'], weight: 0.8,
-    text: 'There is no meat in this house. Here one has to ask the pig, and the pig declines.\n\nBut there is oak tongue, on dead trunks in the Windfalls. With enough onion it has fooled two magistrates. Seven, please.',
+    level: 14, name: 'It Has Fooled Two Magistrates', giver: 'dunstan', after: ['by_your_leave'], weight: 0.6,
+    text: 'There is no meat in this house. Here one has to ask the pig, and the pig declines.\n\nBut there is oak tongue, on dead trunks in the Windfalls. With enough onion it has fooled two magistrates. Five, please.',
     calls: 'If it pulls away from the knife, it was not a mushroom!',
     wait: 'If it pulls away from the knife, it was not a mushroom.',
     done: 'Look at the grain on that. My wife used to say, shut your eyes and it\'s beef. I told her I would rather keep them open and know.\n\nShe went off with a butcher. Some evenings I nearly see the humour in it.',
-    goals: [use('oak_tongue', 7, 'Oak tongues cut', 'windfalls')], pay: { goods: { oak_steak: 3, potion: 2 } },
+    goals: [use('oak_tongue', 5, 'Oak tongues cut', 'windfalls')], pay: { goods: { oak_steak: 3, potion: 2 } },
   },
   old_stagger: {
     level: 15, name: 'Like a Man Going to Bed', giver: 'bettany', after: ['fallen_twice'], hard: true, weight: 1.6,
@@ -52,7 +52,7 @@ export const HEDGE: Readonly<Record<string, TaleDraft>> = {
     goals: [use('cord_wood', 7, 'Butt ends scraped clean', 'burning_ground')], pay: { gear: ['feet', 'shoulders'] },
   },
   tobit: {
-    level: 16, name: 'The Dresser of Stumps', giver: 'nolly', after: ['sawn'], hard: true, weight: 1.6,
+    level: 16, name: 'The Dresser of Stumps', giver: 'nolly', after: ['sawn'], minLevel: 16, hard: true, weight: 1.6,
     text: 'I knew some of those trees, I used to say good morning to them.\n\nTobit Crane, he\'s called. He puts the moss on. He\'s out on the Burning Ground, and I\'m no good at being angry. So would you?',
     calls: 'He\'s got a very kind face! He\'ll tell you about his mother!',
     wait: 'He\'s got a very kind face. He\'ll tell you about his mother.',
@@ -68,7 +68,7 @@ export const HEDGE: Readonly<Record<string, TaleDraft>> = {
     goals: [use('ringed_tree', 6, 'Rings bridged', 'ringed_acre'), kill(['bark_stripper', 'ringer'], 6, 'Strippers seen off', 'ringed_acre')], pay: { gear: ['wrists', 'back'] },
   },
   rafe: {
-    level: 16, name: 'But You\'d Have More Bark', giver: 'iven', after: ['bridge_graft'], hard: true, weight: 1.6,
+    level: 16, name: 'But You\'d Have More Bark', giver: 'iven', after: ['bridge_graft'], minLevel: 16, hard: true, weight: 1.6,
     text: 'Rafe Coyle. I taught him. He said, what if you went on round? I said, then it dies. He said, yes, but you\'d have more bark.\n\nHe\'s in the middle of the Acre. Bring me his hook.',
     calls: 'Throws a net first. Quick with his hands. I saw to that.',
     wait: 'He\'s quick with his hands. I saw to that.',

@@ -12,7 +12,7 @@ export const WALKERS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('tap_hole', 7, 'Holes packed with clay', 'weeping_rows'), kill(['tapper', 'lampman', 'company_shot', 'cooper'], 6, 'Company men done after', 'weeping_rows')], pay: { gear: ['hands', 'chest'] },
   },
   its_arm: {
-    level: 19, name: 'Leaning on the House', giver: 'maris', after: ['look_in_first'], weight: 1.3,
+    level: 19, name: 'Leaning on the House', giver: 'maris', after: ['asked_and_answered'], weight: 1.3,
     text: 'Every night a tree leans on my gable, with its cheek against the wall. It\'s only got the one arm. And I\'ve a ridge beam I had off a man with a cart.\n\nTake it back to the Stumps, up north-west.',
     calls: 'Thirty foot of oak, and you\'ll carry it by yourself! That\'s what bothers me!',
     wait: 'You\'ll manage it by yourself. That\'s what bothers me. Thirty foot of oak, and you\'ll manage it.',

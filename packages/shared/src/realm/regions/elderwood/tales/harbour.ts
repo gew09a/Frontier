@@ -28,7 +28,7 @@ export const HARBOUR: Readonly<Record<string, TaleDraft>> = {
     goals: [use('strongbox', 2, 'Copies of the contract', 'spill'), kill(['tapper', 'company_shot', 'cooper'], 8, 'Company men ducked', 'spill')], pay: { gear: ['legs', 'head'] },
   },
   factor: {
-    level: 18, name: 'The Company Regrets', giver: 'sculley', after: ['in_writing'], hard: true, weight: 1.7,
+    level: 18, name: 'The Company Regrets', giver: 'sculley', after: ['in_writing'], minLevel: 18, hard: true, weight: 1.7,
     text: 'They only want the harbour till the wood\'s finished, Mr Prewett said. And he\'s got my bell.\n\nHe\'s in the big tent on the Spill, and he throws fire about. If you could see that he\'s, well. Finished.',
     calls: 'He\'ll say "kindly"! Don\'t let it get to you, it got to me!',
     wait: 'He\'ll say "kindly". Don\'t let it get to you, it got to me.',

@@ -12,7 +12,7 @@ export const NORTH: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Speak with Hild at the Last Sill')],
   },
   dusk_posts: {
-    level: 19, name: 'Where the Light Stops', giver: 'osk', after: ['last_window'],
+    level: 19, name: 'Where the Light Stops', giver: 'osk', after: ['last_window'], minLevel: 19,
     text: 'Every autumn I put a post in where the light stops. I put in the last, and turned round, and I couldn\'t see the one before.\n\nWould you read five of them? North, past here.',
     calls: 'And hum something! Then I can hear where you\'ve got to!',
     wait: 'Not that tune. I can\'t be doing with that one up here.',
@@ -21,7 +21,7 @@ export const NORTH: Readonly<Record<string, TaleDraft>> = {
     goals: [use('dusk_post', 5, 'Dusk posts read', 'dim_edge')], pay: { gear: ['feet', 'neck'] },
   },
   what_falls: {
-    level: 19, name: 'A Fly, Having a Lovely Day', giver: 'hild', after: ['last_window'],
+    level: 19, name: 'A Fly, Having a Lovely Day', giver: 'hild', after: ['at_the_window'], minLevel: 19,
     text: 'I need a bit of resin for the wick. Only what\'s fallen, mind. I\'m particular.\n\nIt comes off the trees in the Moth Lofts, and sets among the needles. Six pieces. The moths sit on it. They seem to feel it\'s theirs.',
     calls: 'Lift it, don\'t scrape! And no big ones in your other pocket!',
     wait: 'Lift it, don\'t scrape. And don\'t go putting the big ones in your other pocket, I\'ve known some very nice people do that.',
@@ -29,7 +29,7 @@ export const NORTH: Readonly<Record<string, TaleDraft>> = {
     goals: [use('fallen_amber', 6, 'Pieces of amber picked up', 'moth_lofts'), kill(['lamp_moth', 'hollow_bats'], 6, 'Moths and bats told so', 'moth_lofts')], pay: { gear: ['ring', 'wrists'] },
   },
   at_the_window: {
-    level: 19, name: 'Up Late for the Fireworks', giver: 'hild', after: ['what_falls'],
+    level: 19, name: 'Up Late for the Fireworks', giver: 'hild', after: ['last_window'],
     text: 'They come as far as the light does, and there they stand. They were people, you can tell by the hats.\n\nTake this lamp. When one\'s nearly worn out, let him look. Five, if you would.',
     calls: 'Don\'t talk! They\'ve come to look!',
     wait: 'Don\'t talk. They\'d have to listen to you, and they\'ve come to look.',

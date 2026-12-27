@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Out into the parts of the wood that nobody had been sent to: Moss Gate, the Swallowed Tower, the Speaking Stones, and by the finds that lie between (finds/lore/elderwood.ts). Levels 16 to 18. */
 export const LEAVES: Readonly<Record<string, TaleDraft>> = {
   both_sides: {
-    level: 16, name: 'Which Side Is In', giver: 'bettany', ender: 'wenna', after: ['by_your_leave'], minLevel: 15, weight: 1.6,
+    level: 17, name: 'Which Side Is In', giver: 'bettany', ender: 'wenna', after: ['by_your_leave'], minLevel: 16, weight: 1.6,
     text: 'Moss Gate\'s got no wall to it. You ask, and you\'re in. Only what if you were in already?\n\nAnd there\'s men who strip the bark, and go round! See to six, try it from both sides, and tell my sister Wenna. She\'ll swear.',
     calls: 'Rootholm, then left, and keep on! If it creaks first, that\'s only manners!',
     wait: 'Go to Rootholm, then left, and keep on. If it creaks before you touch it, that\'s only manners.',
@@ -20,7 +20,7 @@ export const LEAVES: Readonly<Record<string, TaleDraft>> = {
     goals: [find('drover_1', 'A drover, asked'), find('riddle_1', 'The Door in the Oak, answered'), find('hermit_1', 'A man in a tree')], pay: { gear: ['back', 'legs', 'wrists'] },
   },
   fifty_two: {
-    level: 18, name: 'He May Stand', giver: 'serle', after: ['clauses'], weight: 1.6,
+    level: 19, name: 'He May Stand', giver: 'serle', after: ['clauses'], weight: 1.6,
     text: 'Their own surveyor counted the first acre. 41 trees. He went back to check, and there were 42.\n\nHe pinned up his pages, west, and south, and one in the north. Fetch me four, and find out where he is.',
     calls: 'Mind the hammer marks! If one of them looks at you, bow!',
     wait: 'Mind the hammer marks. If one of them looks at you, bow.',
@@ -28,7 +28,7 @@ export const LEAVES: Readonly<Record<string, TaleDraft>> = {
     goals: [find('page_1', 'The first acre'), find('page_3', 'The first acre, again'), find('page_4', 'The one about the hat'), find('page_8', 'What the assistant found')], pay: { gear: ['head', 'offhand', 'trinket'] },
   },
   sixty_five: {
-    level: 19, name: 'You\'ve Missed One', giver: 'tansy', after: ['look_in_first'], weight: 1.6,
+    level: 19, name: 'You\'ve Missed One', giver: 'tansy', after: ['asked_and_answered'], weight: 1.6,
     text: 'I do sixty-four windows. And Perrin says I\'ve missed one! There\'s a tower, down southwest, and a tree\'s eaten it, and there\'s a window inside. And it\'s lit!\n\nI\'ve got a pint left over. Would you?',
     calls: 'There\'s empty people walk about there! They get in front of the door!',
     wait: 'Up to the line. If you can\'t see the line, stop when it looks pleased.',
@@ -36,7 +36,7 @@ export const LEAVES: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('swallowed_tower', 'Oil for the sixty-fifth'), kill('emptied', 5, 'The Emptied moved from the door', 'swallowed_tower')], pay: { gear: ['chest', 'ring', 'waist'] },
   },
   from_away: {
-    level: 19, name: 'Being From Away', giver: 'idony', after: ['look_in_first'], weight: 1.6,
+    level: 19, name: 'Being From Away', giver: 'idony', after: ['asked_and_answered'], weight: 1.6,
     text: 'Eighteen years. And they still say, "You\'d not know that, Idony, being from away."\n\nThere are stones up northwest where you can hear the sea. Would you find out which one\'s the loudest?',
     calls: 'There are bats! I\'d want to know about the bats!',
     wait: 'You\'ve to shut your eyes. And don\'t laugh. I shan\'t tell anybody.',

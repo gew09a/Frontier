@@ -63,11 +63,11 @@ export const TWIG: Readonly<Record<string, TaleDraft>> = {
   },
   signed: {
     page: 7, level: 18, name: 'An O That Doesn\'t Close', giver: 'petra', ender: 'oda', after: ['in_writing'], minLevel: 16, weight: 0.9,
-    text: 'There\'s my knot, that\'s calf. And there\'s the paper. I can\'t take it to her. I\'d shout, and then I\'d cry, and she\'d make me tea.\n\nYou\'re a stranger. That\'s what strangers are for. Put it in front of Oda.',
+    text: 'There\'s my knot, that\'s calf. And there\'s the paper. I can\'t take it to her. I\'d shout, and then I\'d cry, and she\'d make me tea.\n\nGo by the Rows, there\'s a Wenna. Then put it in front of Oda. That\'s what strangers are for.',
     calls: 'Don\'t say anything! She\'ll know by how you\'re holding it!',
-    wait: 'Both copies. She\'ll look for the second one.',
+    wait: 'By the Rows first, so that you\'ve seen it. Then both copies. She\'ll look for the second one.',
     done: 'Yes. That is my O.\n\nWe had boiled the harness. He came with one cart of flour. And I did not ask the trees, because I knew what they would say. I would do it again. That is what I lie awake over.',
-    goals: [see('Lay the contract before Oda')], pay: { goods: { potion: 2 } },
+    goals: [ask('wenna', 'Look at the Rows on the way', 'Two hundred, it says. That\'s sixteen hundred behind me, in lines, with a hole in each. Can\'t they bloody count? No, I\'m not angry with you. Take it to her. And mind where you tread, it\'s running.'), see('Lay the contract before Oda')], pay: { goods: { potion: 2 } },
   },
   asked_late: {
     page: 8, level: 18, name: 'Silent on Having Asked Late', giver: 'oda', ender: 'serle', after: ['signed'], minLevel: 16, weight: 0.4,

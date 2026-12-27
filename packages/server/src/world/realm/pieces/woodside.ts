@@ -2,6 +2,7 @@ import { PLACES, taleXp, type PlaceId } from '@frontier/shared';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import { far, keepUp, leaves, look, meeting as told, on, speak, type Meeting, type P } from '../../vale/meeting.ts';
 import { says, type Piece } from '../../vale/pieces.ts';
+import { DEEPWOOD } from './deepwood.ts';
 import { across, carries, passing } from './passing.ts';
 import { squareOf, wayFrom } from './road.ts';
 
@@ -213,4 +214,4 @@ const DULL: Piece = later({
   share: 0.3, coins: 12, goods: { stew: 1 },
 }, () => across(at('greenfall'), at('speaking_stones'), 255));
 
-export const WOODSIDE: readonly Piece[] = [LETTER, LINEN, TICK, ARREARS, DOOR, BLINK, BEECH, SPOON, HAMMER, BARREL, DULL];
+export const WOODSIDE: readonly Piece[] = [LETTER, LINEN, TICK, ARREARS, DOOR, BLINK, BEECH, SPOON, HAMMER, BARREL, DULL, ...DEEPWOOD];
