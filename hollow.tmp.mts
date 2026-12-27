@@ -1,0 +1,22 @@
+import { picture, type Tri } from '/tmp/w-logs/halls/ras.ts';
+import { BOX, SMOOTH, FREE, LAND } from './packages/client/src/preview/deep/hollow.ts';
+import { broken, ROCKS } from './packages/client/src/render/env/dungeon/world/rock.ts';
+import { fieldSteps } from './packages/client/src/render/env/dungeon/world/field.ts';
+import { contourSteps, piecesOf } from './packages/client/src/render/env/dungeon/world/contour.ts';
+import { groundSteps, landHeight, landWalk } from './packages/client/src/render/env/dungeon/world/land.ts';
+import { bakeLight } from './packages/client/src/render/env/dungeon/world/bake.ts';
+const run = <T,>(g: Generator<number, T>): T => { for (;;) { const s = g.next(); if (s.done) return s.value; } }, t = (n: string, a: number) => console.log(n, Math.round(performance.now() - a), 'ms');
+let a = performance.now();
+const rock = broken(SMOOTH, BOX, ROCKS.vault, 3), solid = (x: number, y: number, z: number, n?: Float64Array) => { const d = rock(x, y, z, n), f = FREE(x, y, z); if (f > d) { if (n) { n[0] = 0; n[1] = 1; n[2] = 0; } return f; } return d; };
+const f = run(fieldSteps(solid, BOX, 1)); t('field', a); a = performance.now();
+const skin = run(contourSteps(f, solid, (x, y, z) => (y < -1.5 ? -1 : landWalk(LAND, x, z) > 0.6 && y < landHeight(LAND, x, z) + 0.05 ? -1 : 0))); t('contour', a); a = performance.now();
+const [p] = run(piecesOf(skin, 1)); t('pieces', a); a = performance.now();
+const [g] = run(groundSteps(LAND, 32, () => 0, 1, (x, z) => landWalk(LAND, x, z) > -1.2)); t('ground', a); a = performance.now();
+const lamps = [{ x: -30, y: 36, z: 2, r: 2.2, g: 3.0, b: 3.4, reach: 95, flame: 0, room: '' }, { x: -4, y: 9, z: -30, r: 0.9, g: 1.2, b: 1.3, reach: 40, flame: 0, room: '' }, { x: -4, y: 14, z: -36, r: 1.6, g: 0.8, b: 0.3, reach: 26, flame: 0, room: '' }, ...[[58, 27], [64, 10], [61, -7], [50, -16], [-60, -14], [-62, 16]].map(([x, z]) => ({ x: x!, y: landHeight(LAND, x!, z!) + 2.4, z: z!, r: 1.7, g: 0.9, b: 0.36, reach: 14, flame: 1, room: '' }))];
+const light = bakeLight(f, lamps, (_x, y, _z, o) => { const k = 0.7 + 0.3 * Math.min(1, Math.max(0, y / 30)); o[0] = 0.16 * k; o[1] = 0.23 * k; o[2] = 0.27 * k; o[3] = 0.10 * k; o[4] = 0.145 * k; o[5] = 0.17 * k; o[6] = 0.07 * k; o[7] = 0.12 * k; o[8] = 0.13 * k; });
+const lit = (q: { pos: number[]; nor: number[]; idx: number[] }, c: [number, number, number]): Tri => { const n = q.pos.length, col = new Float32Array(n), l = new Float32Array(3); for (let i = 0; i < n; i += 3) { light(q.pos[i]!, q.pos[i + 1]!, q.pos[i + 2]!, q.nor[i]!, q.nor[i + 1]!, q.nor[i + 2]!, '', l); for (let m = 0; m < 3; m++) col[i + m] = c[m]! * l[m]!; } return { pos: q.pos, idx: q.idx, col }; };
+const T = [lit(p!, [0.42, 0.41, 0.36]), lit(g!, [0.36, 0.33, 0.27])]; t('light', a);
+console.log('rock', p!.idx.length / 3, p!.pos.length / 3, 'ground', g!.idx.length / 3);
+T.push({ pos: [-84, 0, -106, 84, 0, -106, 84, 0, 68, -84, 0, 68], idx: [0, 2, 1, 0, 3, 2], col: Array(4).fill([0.012, 0.03, 0.034]).flat() });
+const V: [string, [number, number, number], number, number][] = [['a', [56, 22.5, 46], Math.atan2(-60, -80), -0.16], ['b', [44, 9, -16], Math.atan2(-48, -20), 0.05], ['c', [-8, 8.5, -20], Math.atan2(60, 62), 0.18], ['d', [61, 9.5, -4], Math.atan2(10, 26), 0.1]];
+for (const [n, eye, yaw, pitch] of V) { a = performance.now(); picture(`/tmp/w-logs/halls/pics/r_${n}.png`, T, { eye, yaw, pitch, fog: [0.075, 0.125, 0.14], thick: 0.0075 }); t(n, a); }
