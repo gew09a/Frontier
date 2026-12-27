@@ -9,15 +9,15 @@ import type { TaleDraft } from '../../../draft.ts';
 export const COUNT: Readonly<Record<string, TaleDraft>> = {
   // ── Nineteen ──
   singing: {
-    level: 9, name: 'Two Wagons, Nailed', giver: 'garrod', ender: 'clemency', after: ['arrivals'], minLevel: 8, weight: 0.6,
-    text: '"Two wagons, at night. Nailed. Singing." And under it, in my own hand, "Drink?" Nobody nails up a drunk.\n\nClemency Strake signs for them, in Wethercross. Go and sit down next to her.',
+    level: 11, name: 'Two Wagons, Nailed', giver: 'maud', ender: 'clemency', after: ['arrivals'], weight: 0.6,
+    text: 'Ilse at the milestone writes down what goes past. "Two wagons, at night. Nailed. Singing." And under it, "Drink?" Nobody nails up a drunk.\n\nClemency Strake signs for them. Go and sit down next to her.',
     calls: 'There\'ll be a space round her!',
     wait: 'She\'ll be by the storehouse, with a ledger. There\'ll be a space round her.',
     done: 'You\'ve sat down. Nobody sits down.\n\nI sign for four wagons a week. If it wasn\'t me it\'d be somebody who can\'t add. Nineteen. Yes, I remember those. One of them held the door for me.',
     goals: [see('Sit next to Clemency Strake')],
   },
   vats: {
-    level: 11, name: 'Four Columns to a Sheep', giver: 'clemency', after: ['singing', 'headcount'], minLevel: 10, weight: 1.4,
+    level: 11, name: 'Four Columns to a Sheep', giver: 'clemency', after: ['singing', 'headcount', 'wrong_way'], minLevel: 10, weight: 1.4,
     text: '"Nineteen, sound. To the Vats." That\'s the tannery, south-west, past the tor. Maud\'s sheep went there as well.\n\nPut the overseer down and put his fire out, and they\'ll all walk.',
     calls: 'I never told you! And don\'t look in the second vat!',
     wait: 'Go up to High Fold first, and then south. You\'ll smell it from the tor. Breathe through your scarf, and don\'t look in the second vat.',
@@ -41,7 +41,7 @@ export const COUNT: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('sodden_row', 'Sodden Row emptied')], pay: { gear: ['shoulders', 'feet', 'back'] },
   },
   his_hand: {
-    level: 12, name: 'Sevens With a Hat On', giver: 'maud', after: ['headcount', 'singing'], minLevel: 10, weight: 1.6, hard: true,
+    level: 12, name: 'Sevens With a Hat On', giver: 'maud', after: ['headcount', 'singing', 'downriver'], minLevel: 10, weight: 1.6, hard: true,
     text: 'My clerk does his sevens with a little hat on. Yesterday there\'s a demand under my door, sealed at Fort Ledger, and every seven\'s wearing a hat.\n\nSo Toby\'s alive. North of the town. Fetch him.',
     calls: 'There\'s a ditch and forty men! He\'ll be wherever there\'s a table!',
     wait: 'He\'ll be wherever there\'s a table. He\'ll have squared the edges of everything on it.',
@@ -68,7 +68,7 @@ export const COUNT: Readonly<Record<string, TaleDraft>> = {
 
   // ── One in ten: what it is like to live next door to it ──
   lambing: {
-    level: 9, name: 'The Lambing Light', giver: 'noakes', after: ['yan_tan'], minLevel: 8, weight: 1.2,
+    level: 10, name: 'The Lambing Light', giver: 'noakes', after: ['yan_tan', 'arrivals'], weight: 1.2,
     text: 'You lit that post on the hill when the first ewe started, and they all came. Now the grey ones light it when somebody goes out after dark.\n\nPut it out for me. I never thought I\'d ask that.',
     calls: 'I met my wife up there! With my arm in a sheep!',
     wait: 'Come at it from the bracken side. My grandfather always meant to clear that bracken.',
@@ -76,7 +76,7 @@ export const COUNT: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('lambing_beacon', 'The Lambing Beacon put out')], pay: { gear: ['head', 'wrists', 'back'] },
   },
   damp_beds: {
-    level: 10, name: 'The Beds Are Damp', giver: 'marsh', after: ['downriver'], minLevel: 9, weight: 1.2,
+    level: 11, name: 'The Beds Are Damp', giver: 'marsh', after: ['pennies'], weight: 1.2,
     text: 'Four came in from the camp at Ram\'s Loss. Beautiful manners. They asked who I\'d got staying. Whoever slept here Monday wasn\'t on the road Tuesday.\n\nSouth-west, past the willows. Break it up.',
     calls: 'Don\'t sleep here tonight, dear! The beds are damp! I tell everybody!',
     wait: 'Don\'t sleep here tonight. No, I mean it, dear. The beds are damp.',
@@ -84,7 +84,7 @@ export const COUNT: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('rams_loss', 'The camp at Ram\'s Loss broken up')], pay: { gear: ['chest', 'waist', 'feet'] },
   },
   nine_glad: {
-    level: 10, name: 'Nine Glad People', giver: 'sorrel', after: ['downriver'], minLevel: 9, weight: 1.3,
+    level: 11, name: 'Nine Glad People', giver: 'sorrel', after: ['downriver'], weight: 1.3,
     text: 'They tapped every tenth one on the shoulder. My Colin was ninth. I looked at the Hobley boy next to him, and I was glad.\n\nHe\'s at Thistle Levy, past Oxcombe. His mother still comes in. Fetch him home.',
     calls: 'Dan Hobley! He\'s got a scar through his eyebrow! My Colin did that, with a gate!',
     wait: 'Dan Hobley. He\'s got a scar through his eyebrow. My Colin did that, with a gate, when they were six.',
@@ -92,7 +92,7 @@ export const COUNT: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('thistle_levy', 'Thistle Levy broken up')], pay: { gear: ['legs', 'shoulders', 'ring'] },
   },
   my_nails: {
-    level: 11, name: 'Four Thousand Nails', giver: 'beckett', after: ['downriver'], minLevel: 10, weight: 1.5, hard: true,
+    level: 12, name: 'Four Thousand Nails', giver: 'beckett', after: ['downriver'], weight: 1.5, hard: true,
     text: 'Palisade Nine. I made the nails for that. Four thousand. He said, "A fence." I hadn\'t sold a nail in a month. I didn\'t ask how high.\n\nGo and pull it down, would you? They\'ll come out straight.',
     calls: 'They skimped on the north side! I gave them two short in every hundred!',
     wait: 'They skimped on the north side. I gave them two short in every hundred. I don\'t know why I did that. Yes, I do.',
