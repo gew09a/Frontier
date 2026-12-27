@@ -23,6 +23,6 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const ELDERWOOD = region({
   id: 'elderwood', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  thread: 'The bent twig, {n} of {of}',
+  thread: 'Did anybody ask? Door {n} of {of}',
   tales: { ...TWIG, ...HEDGE, ...RENT, ...HARBOUR, ...SILK, ...PLANTED, ...WALKERS, ...NORTH, ...LESSONS, ...IDLE, ...COURT, ...LEAVES }, tasks: TASKS,
 });

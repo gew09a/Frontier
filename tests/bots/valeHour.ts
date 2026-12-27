@@ -16,7 +16,7 @@ import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { freeHold } from '../../packages/server/src/world/war/war.ts';
 import { isThereFor, talesAt } from '../../packages/server/src/world/vale/tales.ts';
 import { refreshBuild, taughtTo } from '../../packages/server/src/world/talents.ts';
-import { nextOffer, waitsForFriends } from '../../packages/client/src/ui/logic/tales.ts';
+import { nextOffer, openPage, waitsForFriends } from '../../packages/client/src/ui/logic/tales.ts';
 import { createArena, type Arena, type SimPlayer } from './arena.ts';
 import { PLAY, type Skill } from './rotations.ts';
 import { CRAFT_NODES, GATHER_MS, cutsFor, hideOf, isGrown, materialOf, patternOf, TRADES, type CraftNode } from '@frontier/shared/crafts';
@@ -624,6 +624,9 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       }
       // Golden marks one can see from here, or has seen on the map.
       for (const e of zone.npcs.values()) if (e.person && has(e) && (missed.get(e.person.id) ?? 0) < 4) plans.push({ d: d(e.move) + (d(e.move) < 50 ? 0 : 60) + 80 * (missed.get(e.person.id) ?? 0), at: e.move, what: `a golden mark: ${e.person.name}`, run: () => visit(e) });
+      // The next page of the country's thread, wherever that is: the arrow goes there of its own accord.
+      const page = land.id && tales ? openPage({ log: tales.log, done: new Set([...p.tales.done, ...sent]) }, p.level, land.id) : null;
+      if (page) plans.push({ d: d(PEOPLE[page.giver]) + 60, at: PEOPLE[page.giver], what: `the next page: ${PEOPLE[page.giver].name}, ${page.name}`, run: function* () { const had = tales!.log.length + p.tales.done.length; yield* call(page.giver); listen(); if (tales!.log.length + p.tales.done.length === had) sent.add(page.id); } });
       const trainer = [...zone.npcs.values()].find((e) => e.person?.trainer === classId);
       if (trainer && lessons().length > 0) plans.push({ at: trainer.move, d: d(trainer.move) * (lessons().length > 1 ? 0.6 : 0.9), what: 'a lesson', run: () => visit(trainer) });
       // Nothing left to drink, and money in the purse: on the way past, or when it is not far.

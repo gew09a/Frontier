@@ -102,8 +102,8 @@ export function region(draft: RegionDraft): RegionContent {
     const goalList = stages(t.goals), pay = goods(t.pay?.goods), hold = goalList.some((g) => g.t === 'hold'), hard = t.hard || hold || t.goals.flat().some(inCrowd);
     return {
       id: realmTaleId(id, name), kind: 'tale', name: t.name, region: id, giver: who(t.giver), ender: who(t.ender ?? t.giver), level: t.level, minLevel: Math.max(t.minLevel ?? Math.max(1, t.level - 2), hold ? t.level : 0), after: (t.after ?? []).map((a) => realmTaleId(id, a)),
-      text: t.text, wait: t.wait, done: t.done, ...(t.calls ? { calls: t.calls } : {}), ...(t.cheers ? { cheers: t.cheers } : {}), goals: goalList, rewards: { xp: taleXp(t.level, t.weight), coins: taleCoins(t.level, t.weight), ...gearOf(t.pay, t.level, !!t.hard), ...(pay ? { goods: pay } : {}) },
-      ...(hard ? { hard: true } : {}), ...(t.group ? { group: t.group } : {}), ...(t.classId ? { classId: t.classId } : {}), ...(repeat ? { repeat } : {}),
+      text: t.text, wait: t.wait, done: t.done, ...(t.calls ? { calls: t.calls } : {}), ...(t.cheers ? { cheers: t.cheers } : {}), ...(t.ends ? { ends: t.ends } : {}), goals: goalList, rewards: { xp: taleXp(t.level, t.weight), coins: taleCoins(t.level, t.weight), ...gearOf(t.pay, t.level, !!t.hard), ...(pay ? { goods: pay } : {}) },
+      ...(hard ? { hard: true } : {}), ...(t.group ? { group: t.group } : {}), ...(t.page ? { page: t.page } : {}), ...(t.classId ? { classId: t.classId } : {}), ...(repeat ? { repeat } : {}),
     };
   };
 
@@ -150,7 +150,9 @@ export const use = (thing: string, count: number, label: string, area: string): 
 /** The one who finishes the quest. */
 export const see = (label: string): One<'talk'> => ({ t: 'talk', label });
 /** Somebody on the way, and what they say when one comes. */
-export const ask = (who: string, label: string, says: string): One<'talk'> => ({ t: 'talk', who, label, says });
+export const ask = (who: string, label: string, says: string, /** One's own words, on a button: then it counts when one says them. */ say?: string): One<'talk'> => ({ t: 'talk', who, label, says, ...(say ? { say } : {}) });
+/** One of these is enough, and what one has decided is remembered: `...either('lamp', { lit: use(…), kept: ask(…) })`, and `ends: { lit: { done: … } }`. */
+export const either = (word: string, ways: Readonly<Record<string, GoalDraft>>): GoalDraft[] => Object.entries(ways).map(([mark, g]) => ({ ...g, or: word, mark }));
 export const explore = (area: string, label: string, more: { at?: At; r?: number } = {}): One<'explore'> => ({ t: 'explore', area, label, ...more });
 /** Go and do what there is to do at a find of this country (docs/finds.md): `find('grave_2', 'The bowman\'s grave')`. */
 export const find = (id: string, label: string): One<'find'> => ({ t: 'find', id, label });

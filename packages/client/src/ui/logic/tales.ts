@@ -1,6 +1,6 @@
 import {
   closedDungeon,
-  coinText, enderOf, FINDS, goalClosed, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isBehind, isLastWord, isNext, isPast, PEOPLE, PLACES, stageOf, talesOf, TALES,
+  coinText, enderOf, FINDS, goalClosed, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isBehind, isLastWord, isNext, isPast, pagesOf, PEOPLE, PLACES, stageOf, talesOf, TALES,
   type ClassId, type PersonId, type PlaceId, type RegionId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
 } from '@frontier/shared';
 import type { Goal } from './quests.ts';
@@ -96,10 +96,11 @@ export const isOverMyHead = (t: { readonly d: Pick<TaleDef, 'level'>; readonly r
 const ABOVE = 2, ABOVE_HOST = 4;
 /** Better with a friend, and I am alone: it waits in the log like what is over my head. Whoever wants to go all the same says so, and the arrow goes with him. */
 export const waitsForFriends = (t: { readonly d: Pick<TaleDef, 'level' | 'goals' | 'group'>; readonly ready: boolean }, level: number, alone: boolean): boolean => alone && !t.ready && level < t.d.level + (t.d.goals.some((g) => g.t === 'hold') ? ABOVE_HOST : (t.d.group ?? 1) > 1 ? ABOVE : -Infinity);
-/** The page of the bounds that somebody has ready for me, and who that is. Null: I have it already, or there is work to be done first. */
-export function openPage(me: TaleLog, level: number): TaleDef | null {
+/** The page of the bounds, or of the thread of this country, that somebody has ready for me, and who that is. Null: I have it already, or there is work to be done first. */
+export function openPage(me: TaleLog, level: number, country: RegionId | null = null): TaleDef | null {
+  const pages = pagesOf(country); if (pages.length === 0) return null;
   // Whoever began before there was a book has some of it behind him already: on from the furthest, to a place where there still is work for somebody like him if there is one, and only then what he has left out.
-  const furthest = Math.max(0, ...TALE_PAGES.filter((d) => me.done.has(d.id)).map((d) => d.page!)), open = TALE_PAGES.filter((d) => !me.done.has(d.id) && d.minLevel <= level && !me.log.some((t) => t.id === d.id) && isNext(d, (a) => me.done.has(a), level) && !isBehind(d, hasOrHad(me), level));
+  const furthest = Math.max(0, ...pages.filter((d) => me.done.has(d.id)).map((d) => d.page!)), open = pages.filter((d) => !me.done.has(d.id) && d.minLevel <= level && !me.log.some((t) => t.id === d.id) && isNext(d, (a) => me.done.has(a), level, hasOrHad(me)) && !isPast(d, level, hasOrHad(me)) && !isBehind(d, hasOrHad(me), level));
   const on = open.filter((d) => d.page! > furthest);
   return on.find((d) => WORK.get(d.id)!.some((t) => !me.done.has(t.id) && !isPast(t, level, hasOrHad(me)))) ?? on[0] ?? open[0] ?? null;
 }
@@ -120,10 +121,8 @@ export function nextOffer(me: TaleLog, level: number, c: ClassId, country: Regio
 }
 const countries = new Map<RegionId | null, readonly TaleDef[]>();
 const byCountry = (r: RegionId | null): readonly TaleDef[] => { let l = countries.get(r); if (!l) countries.set(r, l = Object.values(TALES).filter((t) => t.region === r)); return l; };
-/** Pages in the book of the bounds. */
-export const TALE_PAGES = Object.values(TALES).filter((d) => d.page).sort((a, b) => a.page! - b.page!);
 /** What each of them opens where it leads. */
-const WORK: ReadonlyMap<string, readonly TaleDef[]> = new Map(TALE_PAGES.map((d) => [d.id, Object.values(TALES).filter((t) => t.page === undefined && t.after.includes(d.id))]));
+const WORK: ReadonlyMap<string, readonly TaleDef[]> = new Map(Object.values(TALES).filter((d) => d.page).map((d) => [d.id, Object.values(TALES).filter((t) => t.page === undefined && t.after.includes(d.id))]));
 
 export const rewardWords = (d: TaleDef): string[] => [`+${d.rewards.xp} experience`, coinText(d.rewards.coins), ...Object.entries(d.rewards.goods ?? {}).map(([id, n]) => `${n > 1 ? `${n} × ` : ''}${GOODS[id]?.name ?? id}`)];
 
