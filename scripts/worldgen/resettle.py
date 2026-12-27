@@ -112,7 +112,7 @@ def stand(sc, sites, h, coast, wet, say):
 
 
 # Tracks that lead to what one is meant to see, or to a door: from which settlement, and where to.
-TRACKS = [('lantern_steps', 872, 2866), ('jadewater_town', -148, 3436), ('sunscar_town', 3925, 2690), ('sunscar_town', 4000, 2250), ('sunscar_town', 3085, 3180), ('lastlight', -2000, -2556), ('dimhollow', -2312, -2872), ('bonechapel', 1262, -4176)]
+TRACKS = [('lantern_steps', 872, 2866), ('jadewater_town', -148, 3436), ('sunscar_town', 3925, 2690), ('sunscar_town', 4000, 2250), ('sunscar_town', 3085, 3180), ('lastlight', -2000, -2556), ('dimhollow', -2312, -2872), ('bonechapel', 1276, -4256)]
 
 
 def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say, seed=780, rounds=60, bank=14):
@@ -156,6 +156,11 @@ def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say, seed=780, 
         homes = [k for k in at if not k.startswith('gate')]
         near = min([k for k in homes if of(at[k]) in (0, of(g))] or homes, key=lambda k: np.hypot(at[k]['x'] - g['x'], at[k]['z'] - g['z']))
         links.append((id, near, 0))
+    if w.strict and not {'amberveldt', 'jadewater'} & set(w.on):
+        # Past a door and not through it. (Those two were finished before.)
+        for t in sites:
+            if t['kind'] not in ('town', 'village', 'founding', 'harbour'):
+                extra = extra + 14 * (np.hypot(xs - t['x'], zs - t['z']) < t['r'] + 9)
     for name, x, z in TRACKS:
         if name in at and inside[int(round((z + HALF) / 5)), int(round((x + HALF) / 5))] > 0:
             at[f'sight{len(at)}'] = dict(x=x, z=z)
