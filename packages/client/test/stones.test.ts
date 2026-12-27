@@ -18,7 +18,7 @@ describe('the way by stone', () => {
   it('is taken where it spares one a long walk, and only between stones he has touched', () => {
     const joan = person('joan'), noakes = person('noakes');
     expect(byStone(noakes, joan, knows(...HUBS))).toMatchObject({ from: { id: 'netherby_down' }, to: { id: 'hollowdown:staithe' } });
-    expect(byStone(noakes, joan, knows('netherby_down', 'hollowdown_town'))).toBeNull(); expect(byStone(noakes, joan, knows())).toBeNull();
+    /* The town's stone would do as well: from there it is six hundred metres. */ expect(byStone(noakes, joan, knows('netherby_down', 'briarvale_gate'))).toBeNull(); expect(byStone(noakes, joan, knows())).toBeNull();
     expect(byStone(joan, { x: joan.x + 250, z: joan.z }, knows(...HUBS)), 'round the corner one walks').toBeNull();
   });
   it('does not send anybody to and fro: whoever has set out for the stone gets there, and goes on from the other one on foot', () => {
