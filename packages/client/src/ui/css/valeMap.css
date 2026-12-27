@@ -8,7 +8,7 @@
 .zone.is-faint .zone__edge { fill: none; stroke-width: 1.500; opacity: .7; }
 .place__label { position: absolute; translate: -50% 0; text-align: center; white-space: nowrap; pointer-events: none; }
 .place__name { font: 700 15.5px/1.05 var(--serif); color: #180c05; -webkit-text-stroke: 4px #d8caa2; paint-order: stroke fill; }
-.place__band { font: 700 11.5px/1.2 var(--sans); -webkit-text-stroke: 3.500px #d8caa2; paint-order: stroke fill; }
+.place__band { font: 700 max(11.5px, var(--least))/1.2 var(--sans); -webkit-text-stroke: 3.500px #d8caa2; paint-order: stroke fill; }
 /* The colour of danger, as ink on paper. */
 .place__band.con-trivial, .mp__kind.con-trivial { color: #544c45; } .place__band.con-easy, .mp__kind.con-easy { color: #1f5212; } .place__band.con-even, .mp__kind.con-even { color: #38241a; } .place__band.con-hard, .mp__kind.con-hard { color: #7d3a05; } .place__band.con-deadly, .mp__kind.con-deadly { color: #84100f; } .place__band.con-safe, .mp__kind.con-safe { color: #164f55; }
 .place__blank { position: absolute; inset: 0; display: grid; place-items: center; font: 700 44px/1 var(--serif); color: rgb(58 36 24 / .62); pointer-events: none; }
@@ -42,4 +42,4 @@
 .is-many .folk__row > div { min-width: 0; }
 .is-many :is(.folk__name, .folk__title) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .is-many .folk__name { font-size: 12.500px; }
-.folk__title { font-size: 11.5px; line-height: 1.15; color: var(--on-parch-dim); }
+.folk__title { font-size: max(11.5px, var(--least)); line-height: 1.15; color: var(--on-parch-dim); }

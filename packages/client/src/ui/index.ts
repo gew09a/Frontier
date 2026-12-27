@@ -91,7 +91,7 @@ import { createTownWork } from './parts/townWork.ts';
 import { createVoice } from './parts/voice.ts';
 import { createTracker } from './parts/tracker.ts';
 import { createXpBar } from './parts/xpBar.ts';
-import { hudScale, loadPrefs } from './prefs.ts';
+import { hudScale, leastPx, loadPrefs } from './prefs.ts';
 import { createTracking } from './tracking.ts';
 import type { Part, Ui } from './ui.ts';
 import { createCraftWindow } from './windows/craft.ts';
@@ -150,7 +150,7 @@ export const createHud: CreateModule = (g): GameModule => {
     size.scale = hudScale(window.innerWidth, window.innerHeight, prefs.scale);
     size.w = window.innerWidth / size.scale;
     size.h = window.innerHeight / size.scale;
-    root.style.zoom = String(size.scale);
+    root.style.zoom = String(size.scale); root.style.setProperty('--least', `${leastPx(size.scale)}px`);
     // Here the frame of my target reaches the corner: the buttons there move up.
     root.classList.toggle('is-narrow', size.w < NARROW_W);
     root.classList.toggle('is-low', size.h < LOW_H);
