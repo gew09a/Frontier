@@ -88,6 +88,7 @@ const isNpc = (e: Entity): e is NpcEntity => e.kind === 'npc' || e.kind === 'obj
 export function collectEvents(view: ClientView, zone: Zone, me: PlayerEntity): void {
   for (const e of zone.events) {
     if (e.to !== null ? e.to !== me.id : !joined(me.move.x, me.move.z, e.x, e.z) || Math.hypot(trueDx(me.move.x, e.x), e.z - me.move.z) > AOI_LEAVE) continue;
+    if (e.not?.has(me.id)) continue;
     // Said once, heard by many.
     view.events.push(e.text ??= JSON.stringify(e.ev));
   }
