@@ -124,18 +124,17 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   const drawPage = (d: TaleDef, s: TaleStatus) => {
     page.replaceChildren();
     let foot: (() => void) | null = null;
-    const c = state.classId ?? 'warrior', mine = state.tales.log.find((t) => t.id === d.id), scroll = div('talk__scroll', page), keep = div('talk__keep', page);
-    // Only what is said runs on under the edge of a small window: what is to be done and what comes of it stay where they are, above the buttons.
+    const c = state.classId ?? 'warrior', mine = state.tales.log.find((t) => t.id === d.id), scroll = div('talk__scroll', page);
     if (d.page) div('offers__label', scroll, pageLine(d)!);
     div('offers__name', scroll, d.name);
     const story = div('offers__story', scroll);
     for (const t of paragraphs(s === 'ready' ? endOf(d, mine?.parts ?? []).done : s === 'active' ? d.wait : d.text)) div('', story, t);
 
     if (s !== 'ready') {
-      drawGoals(keep, d, s === 'active' ? mine?.parts ?? [] : null, c, state.me?.level ?? 1);
+      drawGoals(scroll, d, s === 'active' ? mine?.parts ?? [] : null, c, state.me?.level ?? 1);
     }
 
-    const pay = div('offers__pay', keep);
+    const pay = div('offers__pay', scroll);
     div('offers__label', pay, 'Reward');
     div('offers__coin', pay, `+${d.rewards.xp} experience`);
     coinRow(pay, d.rewards.coins, 'offers__coin');
@@ -143,10 +142,10 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     if (giftOf !== d.id) { giftOf = d.id; gift = bestOf(offered); }
     if (offered.length || goods.length) {
       const pick = s === 'ready' && offered.length > 1;
-      if (offered.length > 1) div('talk__choose', keep, pick ? 'Choose one' : 'One of these, when it is done');
-      const gifts = div('talk__gifts', keep), boxes: HTMLElement[] = [];
+      if (offered.length > 1) div('talk__choose', scroll, pick ? 'Choose one' : 'One of these, when it is done');
+      const gifts = div('talk__gifts', scroll), boxes: HTMLElement[] = [];
       // The things side by side, and below them the one I am looking at: on me, and what it changes.
-      const look = offered.length && (s === 'ready' || offered.length === 1) ? div('talk__look', keep) : null, words = look ? div('talk__words', look) : null;
+      const look = offered.length && (s === 'ready' || offered.length === 1) ? div('talk__look', scroll) : null, words = look ? div('talk__words', look) : null;
       const choose = (n: number): void => {
         const gear = offered[n]!;
         gift = n;
