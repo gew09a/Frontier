@@ -40,12 +40,15 @@ const STILL_M = PLAIN ? 0.04 : 0, STILL_TURN = PLAIN ? 3e-4 : 0;
 const moved = (a: number, b: number, by: number): boolean => (by === 0 ? a !== b : !(Math.abs(a - b) <= by));
 /**
  * Near things first, roughly: by the step they stand on, and on one step as they were put down. Steps are as deep as a quarter of the way there,
- * so few change places from one picture to the next and little has to be sent.
+ * so few change places from one picture to the next and little has to be sent. A shadow has no colours to work out twice: there everything
+ * stays as it was put down.
  */
 const STEPS = 48, STEP_OF = 4;
 let depths = new Uint8Array(1024), oldStarts = new Int32Array(1024), oldCounts = new Int32Array(1024), oldIds = new Uint32Array(1024);
 const heads = new Int32Array(STEPS + 1);
 const stepOf = (metres: number): number => (metres < 1 ? 0 : Math.min(STEPS - 1, Math.floor(Math.log2(metres) * STEP_OF) + 1));
+/** The same, looked up: it is asked for every thing in every picture. By eighths of a metre, up to half a kilometre. */
+const NEAR = Uint8Array.from({ length: 4096 }, (_, i) => stepOf(i / 8));
 /** Over so many metres one shadow gives way to the other. */
 const ROUGH_BAND = 4;
 /** Of every thing with two shapes: which they are, up to where each is seen, when it came, since when something else can stand in for it further out; then which it shows (1 the full one), since when, and when it was last in the picture. */
@@ -204,9 +207,16 @@ export class QuickBatch extends THREE.BatchedMesh {
     let n = 0, front = 0, nearest = Infinity;
     if (depths.length < starts.length) { depths = new Uint8Array(starts.length); oldStarts = new Int32Array(starts.length); oldCounts = new Int32Array(starts.length); oldIds = new Uint32Array(starts.length); }
     heads.fill(0);
-    // First as they come, then in their places.
+    // First as they come, then in their places. What lies behind the end of the list may stay there: the card has it, and it will be wanted again.
     const put = (shape: number, i: number, code: number): void => {
-      const g = shapes[shape]!, step = stepOf(front);
+      const g = shapes[shape]!;
+      if (!own) {
+        const id = (i | code) >>> 0; starts[n] = g.start * bytes; counts[n] = g.count;
+        if (ids[n] !== id) { ids[n] = id; if (n < v.first) v.first = n; if (n > v.last) v.last = n; }
+        n++;
+        return;
+      }
+      const step = front < 0 ? 0 : front < 512 ? NEAR[(front * 8) | 0]! : stepOf(front);
       oldStarts[n] = g.start * bytes; oldCounts[n] = g.count; oldIds[n] = (i | code) >>> 0; depths[n] = step; heads[step + 1]!++;
       if (front < nearest) nearest = front;
       n++;
@@ -246,11 +256,10 @@ export class QuickBatch extends THREE.BatchedMesh {
       if (v.use === 'shadow' && viewFocus.on) { const plain = this.rougher.get(shape), dx = x - viewFocus.x, dz = z - viewFocus.z; if (plain !== undefined && dx * dx + dz * dz > (ROUGH_M + Math.min(r, BROAD_M)) ** 2) shape = plain; }
       put(shape, i, 0);
     }
-    for (let k = 1; k <= STEPS; k++) heads[k]! += heads[k - 1]!;
-    for (let k = 0; k < n; k++) {
+    if (own) for (let k = 1; k <= STEPS; k++) heads[k]! += heads[k - 1]!;
+    if (own) for (let k = 0; k < n; k++) {
       const to = heads[depths[k]!]!++, id = oldIds[k]!;
       starts[to] = oldStarts[k]!; counts[to] = oldCounts[k]!;
-      // What lies behind the end of the list may stay there: the card has it, and it will be wanted again.
       if (ids[to] !== id) { ids[to] = id; if (to < v.first) v.first = to; if (to > v.last) v.last = to; }
     }
     v.n = n; v.nearest = nearest; this.inner._multiDrawBytesPerElement = bytes;

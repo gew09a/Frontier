@@ -13,7 +13,7 @@ import { pagesOf, buyRefusal, carried, junkOf, sellGoodQuestion, sellQuestion, t
 import { verdictOf } from '../src/ui/logic/gear.ts';
 import { peopleOnMap, signOfPerson, worthAMark } from '../src/ui/logic/people.ts';
 import { markOf, promptText } from '../src/ui/logic/quests.ts';
-import { areaBand, countText, goalAbout, goalLines, isErrand, isOnTheWay, isOverMyHead, markOver, nearestGoal, nextAfter, nextOffer, openLine, openPage, rewardWords, taleNews, taleStatus, taleTask, waitsForWord, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
+import { areaBand, countText, goalAbout, goalLines, isErrand, isOnTheWay, isOverMyHead, markOver, nearestGoal, nextAfter, nextOffer, openLine, openPage, rewardWords, waitsForFriends, taleNews, taleStatus, taleTask, waitsForWord, wantedBy, type TaleLog } from '../src/ui/logic/tales.ts';
 import { favourite, firstPage, goOn, handInWords, hasHall, paragraphs, talkRows, type TalkRow } from '../src/ui/logic/talk.ts';
 import { foeIcon, goodIcon, iconIds, shopIcon } from '../src/ui/icons/index.ts';
 
@@ -277,10 +277,12 @@ describe('a conversation', () => {
     const t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]);
     expect(t.followed).toMatchObject({ asks: true, name: 'The Coach to Hollowdown', d: { giver: 'bram' } });
     const g = PEOPLE['hollowdown:garrod' as PersonId]; state.zone = 'continent'; state.me = { name: 'Una', level: 11, x: g.x + 3, z: g.z };
-    // Off the coach it is the first page of that country's thread, three steps away.
-    expect(t.followed).toMatchObject({ asks: true, d: { giver: g.id, page: 1 } });
+    // Off the coach it is Garrod, three steps away: first the work he has here, the box, and then the first page of that country's thread.
+    expect(t.followed).toMatchObject({ asks: true, id: 'next:tale:hollowdown:hatbox', d: { giver: g.id } });
+    const box = [...vale, 'hollowdown:hatbox'];
+    state.tales = log([], box); expect(t.followed).toMatchObject({ asks: true, d: { giver: g.id, page: 1 } });
     // Work in the log that is for him comes first.
-    state.tales = log([wire('hollowdown:to_the_fold', 'ready')], vale); expect(t.followed?.id).toBe('tale:hollowdown:to_the_fold');
+    state.tales = log([wire('hollowdown:to_the_fold', 'ready')], box); expect(t.followed?.id).toBe('tale:hollowdown:to_the_fold');
   });
   it('sends nobody over the border while his own country has work for him, and goes by who stands there and not by whose book it is in', () => {
     const land = (r: string) => Object.values(TALES).filter((t) => regionOf(t.giver) === r), abroad = (t: { ender: unknown }): boolean => regionOf(t.ender as string) !== 'sallowfen', me = (left: (t: (typeof TALES)[string]) => boolean) => log([], Object.values(TALES).filter((t) => !left(t)).map((t) => t.id.slice(5)));
@@ -345,6 +347,23 @@ describe('a conversation', () => {
     expect(nextAfter([at('far, and done', 300, true), at('next door', 60)], 0, 0)?.id).toBe('next door'); expect(nextAfter([at('a', 100), at('b', 110, true)], 0, 0)?.id).toBe('b'); expect(nextAfter([], 0, 0)).toBeNull();
     // Behind the wall is next door only for a crow.
     expect(nextAfter([at('over the wall', 60), at('down the road', 100)], 0, 0, (t) => (t.id === 'over the wall' ? 420 : null))?.id).toBe('down the road');
+  });
+  it('leads somebody alone past a camp of the Host while there is other work, and there at once when he has company', () => {
+    const all = Object.values(TALES).filter((d) => d.region === 'elderwood'), camp = all.find((d) => d.goals.some((g) => g.t === 'hold') && !d.group)!, two = all.find((d) => d.group === 2)!, plain = all.find((d) => !d.hard && d.level === camp.level && d.giver !== camp.giver && !isErrand(d) && !d.classId)!, open = { ready: false };
+    expect(waitsForFriends({ d: camp, ...open }, camp.level, true)).toBe(true); expect(waitsForFriends({ d: camp, ...open }, camp.level, false)).toBe(false); expect(waitsForFriends({ d: camp, ready: true }, camp.level, true), 'done is done').toBe(false);
+    expect([2, 3, 4].map((up) => waitsForFriends({ d: camp, ...open }, camp.level + up, true))).toEqual([true, true, false]); expect([1, 2].map((up) => waitsForFriends({ d: two, ...open }, two.level + up, true))).toEqual([true, false]); expect(waitsForFriends({ d: plain, ...open }, 1, true)).toBe(false);
+    // In the log: the camp is next door, the other work is half a kilometre off.
+    const heard: Record<string, () => void> = {}, here = PEOPLE[camp.giver], near = { x: here.x + 20, z: here.z, r: 6 }, far = { x: here.x + 500, z: here.z, r: 6 }, now = vi.spyOn(performance, 'now').mockImplementation(() => (clock += 20)); let clock = 60_000;
+    const start = (party: unknown, ...tasks: { id: string; goals: unknown[] }[]): string | undefined => {
+      const state = { quests: { log: [] }, tales: log(tasks.map((t) => ({ id: t.id, status: 'active', parts: TALES[t.id]!.goals.map(() => 0), goals: t.goals })) as never, []), zone: 'continent', party, classId: 'warrior', me: { name: 'Una', level: camp.level, x: here.x, z: here.z }, entities: new Map() };
+      return createTracking({ g: { state }, on: (e: string, f: () => void) => { heard[e] = f; } } as unknown as Parameters<typeof createTracking>[0]).followed?.id;
+    };
+    expect(start(null, { id: camp.id, goals: [near] }, { id: plain.id, goals: [far] })).toBe(plain.id); expect(start({ members: [], leading: true }, { id: camp.id, goals: [near] }, { id: plain.id, goals: [far] })).toBe(camp.id);
+    now.mockRestore();
+    // And nobody is sent across the country to hear of one, as long as somebody has something else.
+    const done = new Set(all.filter((d) => d !== camp && d !== plain).map((d) => d.id)), me = { log: [], done } as unknown as Parameters<typeof nextOffer>[0];
+    expect(nextOffer(me, camp.level, 'warrior', 'elderwood', here.x, here.z, Infinity, false)?.id).toBe(camp.id); expect(nextOffer(me, camp.level, 'warrior', 'elderwood', here.x, here.z, Infinity, true)?.id).toBe(plain.id);
+    done.add(plain.id); expect(nextOffer(me, camp.level, 'warrior', 'elderwood', here.x, here.z, Infinity, true)?.id, 'there is nothing else').toBe(camp.id);
   });
   it('breaks a speech where its writer did', () => { expect(paragraphs('One.\n\nTwo. \n\n')).toEqual(['One.', 'Two.']); });
 });

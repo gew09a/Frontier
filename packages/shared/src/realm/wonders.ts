@@ -9,7 +9,6 @@ import { cellKey, type Heart, type RegionPlan } from './plan.ts';
 import { DOWNS_WONDERS } from './wonders/downs.ts';
 import { FENS_WONDERS } from './wonders/fens.ts';
 import { GLOAM_WONDERS } from './wonders/gloam.ts';
-import { WONDER_KINDS, type WonderKind } from './wonders/kinds.ts';
 import type { Wonder } from './wonders/kit.ts';
 import { WOODS_WONDERS } from './wonders/woods.ts';
 
@@ -28,8 +27,6 @@ function middleOf(h: Heart, name: string): { at(right: number, before: number): 
 }
 /** Whether all of it would stand on dry ground, with its middle there. For whoever looks for the site. */
 export const wouldBeDry = (name: string, area: string, at: (right: number, before: number) => Spot): boolean => (WONDERS[name]?.pieces(mulberry32(hashString(`${area} wonder`))) ?? []).every(([, right, before]) => { const p = at(right, before); return dry(p.x, p.z); });
-/** What of it is large and has a line of its own (wonders/kinds.ts): where that would stand, and how far round its middle it reaches. The ground is looked for with it in mind, and nothing else is put there. */
-export const seatsOf = (name: string, area: string, at: (right: number, before: number) => Spot): (Spot & { r: number; kind: Structure['kind'] })[] => (WONDERS[name]?.pieces(mulberry32(hashString(`${area} wonder`))) ?? []).flatMap(([kind, right, before, , s = 1]) => { const own = (WONDER_KINDS as Readonly<Record<string, WonderKind>>)[kind]; if (!own) return []; const f = sizeOf(kind, s); return [{ ...at(right, before), r: hypot(f.hx, f.hz) * (own.foot.k === 'circle' ? 0.71 : 1), kind }]; });
 /** Every one of them with its pieces as they stand on the land, for tests and for tools. */
 export function wondersOf(plan: Pick<RegionPlan, 'book' | 'hearts'>): { area: string; name: string; middle: Spot; yaw: number; pieces: Structure[] }[] {
   return plan.hearts.flatMap((h) => {

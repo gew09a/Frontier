@@ -12,7 +12,8 @@ const STORES = { bloom: 34, lark_ash: 12, nettle: 21, thin_hide: 18, candle_iron
 
 /** In front of the anvil or the bench of Larkwell, knowing this much. */
 function at_(f: Fake, trade: TradeId, crafts: CraftState, level: number): number {
-  const s = valeStations().find((x) => x.trade === trade)!;
+  // Loom and workbench stand beyond Briarvale; for a picture the anvil's floor will do.
+  const all = valeStations(), s = all.find((x) => x.trade === trade) ?? { ...all[0]!, name: trade === 'weaver' ? 'Loom' : 'Workbench' };
   f.player(cls(trade === 'smith' ? 'warrior' : 'ranger'), level); f.vale(s.x, s.z + 2, { coins: 1_260, goods: { ...STORES, bread: 4, potion: 2 } });
   gearUp(f, f.state.classId!, level, { empty: 3, bag: 9 });
   f.state.crafts = crafts;

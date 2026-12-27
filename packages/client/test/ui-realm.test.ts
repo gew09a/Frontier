@@ -47,7 +47,7 @@ describe('the log', () => {
     expect(groupsOf([task(d), task(vale)], 'briarvale', null)[0]!.name).toBe('Briarvale');
   });
   it('says nothing of what comes later, and counts what is open', () => {
-    const d = find((t) => t.goals.some((g) => (g.stage ?? 0) > 0)), lines = goalLines(d), first = d.goals.map((g) => ((g.stage ?? 0) === 0 ? goalCountOf(g) : 0)), i = d.goals.findIndex((g) => (g.stage ?? 0) > 0);
+    const d = find((t) => t.goals.some((g) => (g.stage ?? 0) > 0) && !t.goals.some(isLastWord)), lines = goalLines(d), first = d.goals.map((g) => ((g.stage ?? 0) === 0 ? goalCountOf(g) : 0)), i = d.goals.findIndex((g) => (g.stage ?? 0) > 0);
     expect(lines[i]!.later).toBe(true); expect(lines[0]!.later).toBe(false);
     expect(openLine(wire(d), d).label).toBe(d.goals[0]!.label);
     expect(goalLines(d, first)[i]!.later).toBe(false);
