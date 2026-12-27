@@ -5,8 +5,8 @@ import { BOOKS, REGIONS, TALES, applyXp, closedDungeon, isNext, isPast, type Tal
 const errand = (t: TaleDef): boolean => t.goals.every((g) => g.t === 'talk'), none = (): boolean => false;
 /** What has a golden mark. `has`: done, or under way. */
 const open = (all: readonly TaleDef[], done: (id: string) => boolean, level: number, has = done): TaleDef[] => all.filter((t) => !has(t.id) && t.minLevel <= level && !closedDungeon(t) && !isPast(t, level, has) && isNext(t, done, level, has));
-/** Everything that is told after it, however far on. */
-const rest = (all: readonly TaleDef[], t: TaleDef): TaleDef[] => { const on = new Set([t.id]), out: TaleDef[] = []; for (let n = -1; n !== out.length;) { n = out.length; for (const q of all) if (!on.has(q.id) && !q.repeat && q.after.some((a) => on.has(a))) { on.add(q.id); out.push(q); } } return out; };
+/** Everything that is told after it, however far on. Not over a page: that leads from one story to the next (thread.test.ts). */
+const rest = (all: readonly TaleDef[], t: TaleDef): TaleDef[] => { const on = new Set([t.id]), out: TaleDef[] = []; for (let n = -1; n !== out.length;) { n = out.length; for (const q of all) if (!on.has(q.id) && !q.repeat && q.page === undefined && q.after.some((a) => on.has(a))) { on.add(q.id); out.push(q); } } return out; };
 const shut = (t: TaleDef): boolean => !!closedDungeon(t) || t.after.some((a) => shut(TALES[a]!));
 
 describe('out in the world', () => {
@@ -39,7 +39,7 @@ describe('out in the world', () => {
   });
   it('whoever has begun a story is told it to its end and in its order, however much he grows meanwhile', () => {
     let stories = 0;
-    for (const b of BOOKS) for (const first of b.tales) { const on = rest(b.tales, first).filter((t) => !shut(t)); if (errand(first) || first.repeat || shut(first) || !on.length) continue;
+    for (const b of BOOKS) for (const first of b.tales) { const on = rest(b.tales, first).filter((t) => !shut(t)); if (errand(first) || first.repeat || first.page || shut(first) || !on.length) continue;
       stories++;
       for (const grown of [first.level + 2, 60]) {
         const done = new Set<string>([first.id]), is = (id: string): boolean => done.has(id), mine = new Set<string>([first.id, ...on.map((t) => t.id)]); let level = grown;
@@ -60,7 +60,7 @@ describe('out in the world', () => {
   });
   it('nobody hears the second half while he is still at the first, nor what comes after a door nobody can open', () => {
     for (const b of BOOKS) for (const t of b.tales) for (const l of [t.level, t.level + 1, t.level + 2, 60]) {
-      expect(open(b.tales.filter((q) => q.after.includes(t.id)), none, l, (id) => id === t.id).map((q) => q.name), `still at ${t.name}, at ${l}`).toEqual([]);
+      expect(open(b.tales.filter((q) => q.after.includes(t.id) && (q.page === undefined || t.page !== undefined)), none, l, (id) => id === t.id).map((q) => q.name), `still at ${t.name}, at ${l}`).toEqual([]);
       if (shut(t)) expect(open([t], none, l), `${t.name} at ${l}`).toEqual([]);
     }
   });
