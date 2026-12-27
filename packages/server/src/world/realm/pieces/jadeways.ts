@@ -25,4 +25,4 @@ export const jadeSpot = lay('jadewater', [
   way('thinsoup', town('steps'), place('stair_mouth'), 0.45),
   way('ninehundred', town('steps'), place('falls'), 0.28),
   way('ascent', town('steps'), place('temple_yard'), 0.5, 52),
-], () => []);
+], () => [], true);
