@@ -35,7 +35,7 @@ export const SCALING: {
   mistake: [1, 1.05, 1.36, 1.36, 1.36],
   blow: [0.46, 0.74, 0.92, 1, 1],
   cast: [1.35, 1.15, 1.05, 1, 1],
-  bare: { blow: [1, 1, 0.5, 0.5, 0.5], mistake: [1, 1, 0.72, 0.7, 0.68], health: [1, 1, 0.79, 0.77, 0.75] },
+  bare: { blow: [1, 1, 0.5, 0.5, 0.5], mistake: [1, 1, 0.72, 0.71, 0.7], health: [1, 1, 0.79, 0.78, 0.77] },
 };
 
 export const clampPlayers = (n: number): number => Math.max(1, Math.min(DUNGEON_MAX_PLAYERS, Math.round(n)));
