@@ -27,7 +27,7 @@ import { setWall } from '../wallClock.ts';
 export type JoinRequest = { scene: SceneId | null } & ({ token: string; characterId: string } | { name: string; classId: ClassId });
 
 /** Said to someone already playing, these end the session: joining again would only be refused, or throw out whoever took over. */
-const FINAL: ReadonlySet<string> = new Set(['replaced', 'unauthorized', 'not_found']);
+const FINAL: ReadonlySet<string> = new Set(['replaced', 'unauthorized', 'not_found', 'sent_out']);
 
 export interface SessionDeps {
   url: string;

@@ -98,6 +98,7 @@ None of your settings, accounts or characters are in it. A newer zip goes on wit
 | O | Write to the developer: also in the corner, in the settings and for the dead |
 | Esc | Stop casting, drop the target, close a window, open settings |
 | F8 | Numbers: frame rate, ping, corrections, where you are |
+| F10 | The desk of the one who runs the game (see "Run it for real"); for everybody else the key does nothing |
 
 Every key but Esc can be changed in the settings (Esc, Keys), and everything can have a second one. The wheel, its button and the side buttons of a mouse count as keys. The second bar can be put on Ctrl or Alt as a whole. All of it is kept in the browser one plays in. In a browser window Ctrl with W, T, N or Tab stays with the browser.
 
@@ -398,6 +399,16 @@ In production one game day is one real day, and the DM proposes something every 
 Before you let strangers in, put a web server with HTTPS in front, and set `TRUST_PROXY=1`. The game itself speaks plain HTTP.
 
 All settings are explained in `.env.example`.
+
+### The desk of the one who runs the game
+
+`DEV_CHARACTERS=Name` in the server's settings: the account that owns a character of that name has it, with all of its characters. No name, no desk. Nobody else's client is told that there is one, and the server refuses every one of its commands from anybody else. F10, the small button in the corner, `/dev` in the chat, or Esc, "Developer":
+
+- **Players:** everybody who is playing, with class, level, place, how long, ping. Go there (into another land or somebody's dungeon as well), bring here, watch (you look over their shoulder, your own body stays where it is and nobody sees it), heal, free (out of the fight, onto good ground), mute for a while, kick (they can come back in). Everybody is also on every map and on the round one, until you turn it off; "World map" opens the big one from anywhere.
+- **Myself:** nothing hurts me, one blow kills, enemies do not notice me, players do not see me, fly, pace, experience. All of it ends when you leave, also when the line is lost.
+- **Level and gear, Places:** any level, outfit, item, material; any place, any dungeon and room of it, any page of a country's story (which changes level, gear and quests of that character for good). On a big map: hold Ctrl and click.
+
+What it does is written to the server's log with ids and numbers. Muting lives in memory and ends with the server.
 
 ## Where things are
 
