@@ -5,6 +5,7 @@ import type { Piece, Where } from '../pieces/common.ts';
 import { PIECES } from '../pieces/index.ts';
 import { styleOf } from '../styles.ts';
 import { pack, skinOf, type Grime } from './mason.ts';
+import type { Shape3 } from './place.ts';
 
 /** Furniture, lamps, great pieces: a model of its own, brought to its place, with the light of that place on it, ready for the batch of the stone. */
 export interface Stand { kind: string; x: number; y: number; z: number; yaw?: number; s?: number; v?: number }
@@ -25,11 +26,14 @@ export function settled(geo: THREE.BufferGeometry, m: THREE.Matrix4, light: Ligh
   return skinOf(p, q, paint, lit, fx, texN, edge, geo.index!.array, tex);
 }
 const shapes = new Map<string, THREE.BufferGeometry>();
-/** One of the pieces in `pieces/`, where it stands. */
-export function stood(q: Stand, light: LightAt, style = 'church', tall = 6): THREE.BufferGeometry {
+/** One of the pieces in `pieces/`, where it stands; with its plain dress, if it has one. */
+export function dressedUp(q: Stand, light: LightAt, style = 'church', tall = 6): Shape3 {
+  const p = PIECES[q.kind]!, geo = stood(q, light, style, tall); return { geo, ...(p.plain ? { plain: stood(q, light, style, tall, true), lod: p.lod ?? 60 } : {}), ...(p.hide ? { hide: p.hide } : {}) };
+}
+export function stood(q: Stand, light: LightAt, style = 'church', tall = 6, plain = false): THREE.BufferGeometry {
   const piece: Piece | undefined = PIECES[q.kind]; if (!piece) throw new Error(`there is no piece called ${q.kind}`);
-  const s = q.s ?? 1, v = (q.v ?? 0) % (piece.variants ?? 1), where: Where = { style: styleOf(style), tall, s }, key = `${q.kind}:${v}:${style}:${tall}`;
-  let g = shapes.get(key); if (!g) shapes.set(key, (g = propGeometry(piece.build(v, where))));
+  const s = q.s ?? 1, v = (q.v ?? 0) % (piece.variants ?? 1), where: Where = { style: styleOf(style), tall, s }, key = `${q.kind}:${v}:${style}:${tall}:${plain}`;
+  let g = shapes.get(key); if (!g) shapes.set(key, (g = propGeometry((plain && piece.plain ? piece.plain : piece.build)(v, where))));
   return settled(g, new THREE.Matrix4().compose(new THREE.Vector3(q.x, q.y, q.z), new THREE.Quaternion().setFromAxisAngle(up, q.yaw ?? 0), new THREE.Vector3(s, s, s)), light);
 }
 /** Nobody asks for them again once a place stands. */

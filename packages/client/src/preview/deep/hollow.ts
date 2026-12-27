@@ -9,7 +9,7 @@ import { groundPaint, ROCK_PAINTS, rockPaint, wetStone } from '../../render/env/
 import { bridge, parapet, pave } from '../../render/env/dungeon/world/pave.ts';
 import type { Place } from '../../render/env/dungeon/world/place.ts';
 import { ROCKS } from '../../render/env/dungeon/world/rock.ts';
-import { stood } from '../../render/env/dungeon/world/settle.ts';
+import { dressedUp } from '../../render/env/dungeon/world/settle.ts';
 import { frontSolid, hallSolid, placed } from '../../render/env/dungeon/world/solids.ts';
 import { inPoly, landOf, type Way } from './shapes.ts';
 
@@ -97,7 +97,7 @@ export function hollow(o: { cell: number; mirror: number; key: number }): Place 
       { name: 'bridge', paint: wetStone((x, z) => Math.min(over(x, z), -4), WATER, 5), make: (m) => m.at(B0[0], DECK, B0[1], yaw, () => bridge(m, { long, half: 2.4, foot: 11, arches: 3, fallen: 1, planks: true, stone: STONES.ash, seed: 21 })) },
       { name: 'fallen', paint: wet, make: (m) => { rubble(m, 14, -39.5, over, 5, 1.8, STONES.ash, 31); rubble(m, 34, -22, () => -1.6, 4.5, 1.6, STONES.ash, 33); rubble(m, -25, -41, over, 3, 1, STONES.ash, 35); } },
     ],
-    things: (light) => FIRES.map(([kind, x, z], i) => stood({ kind, x, y: over(x, z) + 0.03, z, yaw: i * 1.7, v: i % 2 }, light)),
+    things: function* (light) { yield 0; return FIRES.map(([kind, x, z], i) => dressedUp({ kind, x, y: over(x, z) + 0.03, z, yaw: i * 1.7, v: i % 2 }, light)); },
     lamps: [
       ...FIRES.map(([kind, x, z]) => { const s = SHINE[kind]; return lamp(x, over(x, z) + s.up, z, s.c, s.k, s.reach, s.flame); }),
       // The hole, what comes back from where its light lands, and what the church lets out.

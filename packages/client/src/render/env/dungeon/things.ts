@@ -24,7 +24,8 @@ const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion
 
 /** What a piece is told about its place. */
 export function placeOf(def: DungeonDef, g: DungeonGround, roofs: readonly Roof[], q: PropDef): { where: Where; y: number; room: string } {
-  const floor = g.height(q.x, q.z), roof = roofOver(roofs, q.x, q.z), room = g.roomAt(q.x, q.z)?.id ?? roof?.room.id ?? def.rooms[0]!.id, s = q.s ?? 1;
+  // On a tier of its own its place is still the true one (docs/dungeon-ground.md).
+  const tier = q.tier ? g.tiers.find((t) => t.id === q.tier) : undefined, floor = tier ? tier.height(q.x, q.z) : g.height(q.x, q.z), roof = roofOver(roofs, q.x, q.z), room = (tier ? tier.at(q.x, q.z)?.room : g.roomAt(q.x, q.z))?.id ?? roof?.room.id ?? def.rooms[0]!.id, s = q.s ?? 1;
   const top = roof ? (roof.kind === 'gable' || roof.kind === 'flat' ? roof.room.top - 0.3 : roof.spring) : 6;
   return { where: { style: styleOf(def.rooms.find((r) => r.id === room)!.style), tall: Math.round(((top - floor) / s) * 10) / 10, s }, y: floor + (q.lift ?? 0), room };
 }

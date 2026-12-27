@@ -14,6 +14,10 @@ import { simulate, spawnUnit } from './simulate.ts';
  *   ?mode=hall&at=nave|crossing|...[&x=&z=][&yaw=deg][&d=7][&h=3][&pitch=-9][&hero=mage|0][&foes=a,b][&state=...]
  * Asking for another view does not build anything again (see shoot.mjs).
  */
+/** The same for the abbey's valley: `&at=v:sight`. */
+const VALLEY: Record<string, readonly [number, number, number, number?, number?, number?]> = {
+  sight: [54.4, 83.6, 197, 7, 3.4, -4], down: [50, 88, 222, 6.5, 3.4, -20], vines: [-30, 106, 172, 7, 3.2, -6], hythe: [78, 30, 200, 7, 3, 7], way: [73, -16, 235, 7, 3, 8], back: [30, -47, 20, 7, 3, 10], street: [-20, 38, 95, 7, 3, 6], court: [28, -58, 200, 7, 3, 14], nave: [-40, -88, 90, 7, 3, 8], crossing: [6, -76, 120, 7, 3, 14], rows: [-40, -136, 180, 7, 3, 2], lake: [-4, -198, 60, 7, 3, 2], over: [-10, 60, 180, 60, 48, -28],
+};
 /** x, z, yaw in degrees (0 = south, 90 = east, 180 = north), then camera distance, height over the feet and pitch. */
 const VIEWS: Record<string, readonly [number, number, number, number?, number?, number?]> = {
   porch: [0, 66, 180], porchback: [0, 58, 10], parlour: [14, 62, 80], cloister: [21.5, 49, 150], walk: [21, 47, 180], garth: [30, 44, 145], garth2: [36, 40, 180], refectory: [61, 34, 60], refectory2: [66, 50, 180], kitchen: [79, 42, 90], cellar: [89, 42, 90], cellar2: [104, 44, -100],
@@ -32,7 +36,7 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
   let clock = 10, world: CollisionWorld | null = null;
 
   const look = (s: URLSearchParams): object => {
-    const num = (k: string, d: number) => Number(s.get(k) ?? d), v = VIEWS[s.get('at') ?? 'nave'] ?? VIEWS.nave!;
+    const num = (k: string, d: number) => Number(s.get(k) ?? d), v = (s.get('at')?.startsWith('v:') ? VALLEY[s.get('at')!.slice(2)] : VIEWS[s.get('at') ?? 'nave']) ?? VIEWS.nave!;
     const x = num('x', v[0]), z = num('z', v[1]), yaw = (num('yaw', v[2]) * Math.PI) / 180, d = num('d', v[3] ?? 6.4), h = num('h', v[4] ?? 3.1), pitch = (num('pitch', v[5] ?? -10) * Math.PI) / 180, y = g.inside(x, z) ? g.height(x, z) : 0, dx = Math.sin(yaw), dz = Math.cos(yaw);
     camera.fov = num('fov', 58); camera.near = 0.1; camera.far = 900;
     const cx = x - dx * d, cz = z - dz * d;
