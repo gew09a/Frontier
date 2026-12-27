@@ -217,7 +217,7 @@ const SALLOWFEN_SAYS: Record<string, readonly [stays: string, goes: string]> = {
   'piece:ears': ['That\'s eleven now who\'d know him if he came by. That\'s nearly a street.', 'He\'s taller than that! I ran out of paper!'],
 };
 /** What one has to have heard of already for some of them. */
-const HEARD = ['by_your_leave', 'fallen_twice', 'black_and_poor', 'to_rootholm', 'one_legged', 'bridge_graft', 'notice'].map((x) => `tale:elderwood:${x}` as TaleId);
+const HEARD = ['by_your_leave', 'fallen_twice', 'black_and_poor', 'to_rootholm', 'one_legged', 'bridge_graft', 'notice', 'signed', 'asked_late', 'eleven_short'].map((x) => `tale:elderwood:${x}` as TaleId);
 
 describe.each([['Hollowdown', 'hollowdown', [...ROADSIDE, ...RIVERSIDE], HOLLOWDOWN_SAYS, 11, []], ['the Elderwood', 'elderwood', WOODSIDE, ELDERWOOD_SAYS, 16, HEARD], ['the Sallowfen', 'sallowfen', FENSIDE, SALLOWFEN_SAYS, 14, []]] as const)('those one meets on the ways of %s', (_name, region, SIDE, LAST, meantAt, heard) => {
   function out(id: string, level: number = meantAt): { a: Arena; s: SimPlayer; at: { x: number; z: number }; said: () => string[]; end: () => Scene | undefined; run: () => Run | undefined } {
