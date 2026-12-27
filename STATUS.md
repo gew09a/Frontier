@@ -284,9 +284,8 @@ Measured on one machine without a graphics card, processor slowed down six times
 - `docs/OWNER_CHANGES.md`: what the owner changes himself. It wins over everything here.
 - From now on every zone is brought to the level of Briarvale, in the order of their levels, Hollowdown first.
 
-**Hollowdown and the Elderwood play like the first zone, two dungeons more, trades (M12, round seven), 2026-12-27, midday.**
+**Hollowdown plays like the first zone, two dungeons more, trades (M12, round seven), 2026-12-27, midday.**
 - **Hollowdown (10 to 14)** has new land and one walk through the whole country: a stick with eleven notches, from door to door, each with work of one's own level beside it. `/page 1 hollowdown` puts you at its beginning; ten lines for looking at it yourself stand on top of `docs/down-hour.md`. The Barge Graves lie at the White Bend now, 1150 m from where they were.
-- **The Elderwood (14 to 20)** has its own thread, eleven doors (`/page 1 elderwood`, `docs/elder-hour.md`), four events, new people, and all nineteen places have a middle with something to do.
 - **Skerrow, the Highmarch and the Riven** are made anew like the three before them: nothing is out of reach, nobody climbs a wall. Old characters are put on good ground at login.
 - **Two dungeons more:** the Sunken Mill in the Sallowfen (15 to 17, one to five people, door in the Millpool) and the Stormglass Light on Skerrow (20 to 22, for one). All dungeons stand in one list now (`packages/shared/src/dungeons/list.ts`).
 - **Trades:** four of them, 57 things to make, sixteen recipes to be found, a place to work in every country from Hollowdown on (`docs/CRAFTS.md`).
