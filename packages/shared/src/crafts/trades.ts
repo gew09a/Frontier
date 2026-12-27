@@ -21,6 +21,11 @@ export const BEST_HAND = 50;
 export const stepTo = (hand: number): number => 10 + 2 * hand;
 /** What a deed teaches: something for the first time, for somebody who asked for it, and once more. */
 export const TEACHES = { first: 10, order: 25, again: 1 } as const;
+/**
+ * What the first thing of a material teaches. The steps of the hand grow, and what there is to make in a country does not: from
+ * Hollowdown on a harder material teaches a little more, so that it goes on taking some ten new things to be ready for the next one.
+ */
+export const firstTeaches = (needs: number): number => TEACHES.first + Math.max(0, needs - 9);
 
 /** How far one is with so many points: from 1 to BEST_HAND, and how much of the next step is done. */
 export function handOf(points: number): { hand: number; into: number; of: number } {
