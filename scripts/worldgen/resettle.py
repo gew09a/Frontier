@@ -111,6 +111,10 @@ def stand(sc, sites, h, coast, wet, say):
     return [m[0] for m in moved]
 
 
+# Tracks that lead to what one is meant to see, or to a door: from which settlement, and where to.
+TRACKS = [('lantern_steps', 872, 2866), ('jadewater_town', -148, 3436), ('sunscar_town', 3925, 2690), ('sunscar_town', 4000, 2250), ('sunscar_town', 3085, 3180), ('lastlight', -2000, -2556), ('dimhollow', -2312, -2872), ('bonechapel', 1262, -4176)]
+
+
 def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say, seed=780, rounds=60, bank=14):
     """Roads between the ends at the border and the settlements; lava is crossed where it has gone under its crust."""
     ten = lambda a: a[::2, ::2]
@@ -134,7 +138,8 @@ def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say, seed=780, 
     lake[w.win] = lakeside
     extra[(a10 < 0) | (ten(coast) < 14) | (ten(lake) < bank)] = 1e7
     extra[in10 < -14] = 1e7
-    abroad = in10 < (-12 if w.strict else -1e4)
+    # Not along the border on the neighbour's ground, where nothing may be dug for it.
+    abroad = in10 < (-1e4 if not w.strict else -12 if 'amberveldt' in w.on else -1)
     at = {s['id']: s for s in sites if s['kind'] in ('town', 'village')}
     # A country may lie in two pieces with a neighbour between them: nobody looks for a way where there is none.
     _n, piece = cv2.connectedComponents((extra < 1e6).astype(np.uint8), connectivity=4)
@@ -151,6 +156,10 @@ def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say, seed=780, 
         homes = [k for k in at if not k.startswith('gate')]
         near = min([k for k in homes if of(at[k]) in (0, of(g))] or homes, key=lambda k: np.hypot(at[k]['x'] - g['x'], at[k]['z'] - g['z']))
         links.append((id, near, 0))
+    for name, x, z in TRACKS:
+        if name in at and inside[int(round((z + HALF) / 5)), int(round((x + HALF) / 5))] > 0:
+            at[f'sight{len(at)}'] = dict(x=x, z=z)
+            links.append((f'sight{len(at) - 1}', name, 0))
     paths = W.lay(h10, extra, at, links)
     still = np.full(h.shape, 1e3, np.float32)
     lines, bridges = W.draw(paths, h, rivers, d, half, level, still, still * 0, steepest=STEEP, wide=w.strict)

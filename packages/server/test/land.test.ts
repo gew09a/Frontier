@@ -35,7 +35,7 @@ describe('the real Aldermark', () => {
   });
 
   /** Countries whose ground has been made anew (STAGES in scripts/worldgen/sculpt.py). */
-  const ANEW = new Set<RegionId>(['cinderlands', 'wyrmspine', 'stormcrown', 'riven', 'skerrow', 'highmarch', 'hollowdown', 'sallowfen']);
+  const ANEW = new Set<RegionId>(['cinderlands', 'wyrmspine', 'stormcrown', 'riven', 'skerrow', 'highmarch', 'hollowdown', 'sallowfen', 'amberveldt']);
   it('lays every line once, and on the ground', () => {
     // At a fall one point stands on the edge and the next at the foot: there the lower of the two counts.
     const hangs: string[] = [], before = new Set<string>();
@@ -73,7 +73,7 @@ describe('the real Aldermark', () => {
 
   it('leads no road through deep water where there is no bridge', () => {
     // Two metres by two along the middle of every road: a cart gets through 0.35 m. Countries whose roads are still the old ones are not asked.
-    const bridges = of('bridge'), wet = new Set<string>(), known = new Set<string>(['stormcrown']);
+    const bridges = of('bridge'), wet = new Set<string>(), known = new Set<string>([]);
     for (const r of land.roads) for (let i = 0; i + 1 < r.points.length; i++) {
       const a = r.points[i]!, b = r.points[i + 1]!, m = Math.hypot(b.x - a.x, b.z - a.z), c = land.region(a.x, a.z); if (!c || !ANEW.has(c) || known.has(c)) continue;
       for (let t = 0; t < m; t += 2) { const x = a.x + (b.x - a.x) * t / m, z = a.z + (b.z - a.z) * t / m, w = land.water(x, z); if (w && w.depth > 0.35 && !bridges.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + 4)) wet.add(`${c} at ${x.toFixed(0)}, ${z.toFixed(0)}: ${w.depth.toFixed(2)} m`); }
