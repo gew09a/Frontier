@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CONTINENT, FRONTIER, PLACES, TALES, waterAt, type CivicAct, type ServerMsg, holdOn } from '@frontier/shared';
-import { ACTIVITY, BUILDINGS, CHARTER_COST, canFound, DAY_MS, STAGE_DEFS, foundingSites, isOpen, type Stage } from '@frontier/shared/settlements';
+import { ACTIVITY, BUILDINGS, CHARTER_COST, canFound, DAY_MS, STAGE_DEFS, foundingSites, isOpen, planOf, type Stage } from '@frontier/shared/settlements';
 import type { PlayerEntity } from '../src/sim/entities.ts';
 import { createEnemy } from '../src/sim/entities.ts';
 import { createWorld, spawnPlayer, tickWorld, type World } from '../src/sim/world.ts';
@@ -284,5 +284,12 @@ describe('a restart', () => {
     expect(JSON.stringify(u.layout!.structures)).toBe(JSON.stringify(t.layout!.structures));
     // And the land has not suggested the same place twice.
     expect([...h.w.all.keys()].filter((id) => id === HOLLOW)).toHaveLength(1); expect(waterAt(u.s.x, u.s.z)).toBeNull();
+  });
+  it('finds in every save where the lots of a town lie, though nobody has been near it', () => {
+    const g = game(), t = g.w.all.get('sunscar_founding_2')!; forceStage(g.w, t, 5); t.s.built = [...t.s.built.filter((b) => b.kind !== 'inn' && b.kind !== 'smithy'), { kind: 'inn', lot: 'm.1' }, { kind: 'smithy', lot: 'm.2' }];
+    g.saves.length = 0; for (let i = 0; i < 3000 && !g.saves.some((s) => s.change.towns.some((q) => q.id === t.s.id && q.lay)); i++) g.step(); const kept = JSON.parse(JSON.stringify(g.saves.flatMap((s) => s.change.towns).findLast((q) => q.id === t.s.id))) as typeof t.s, lots = planOf(t.s).lots;
+    for (const b of [...kept.built, ...kept.works]) { const l = lots.find((q) => q.name === b.lot); expect(kept.lay![b.lot]).toEqual(l ? [Math.round(l.x), Math.round(l.z)] : undefined); } expect(kept.lay!['m.1']).toBeDefined();
+    // What has been built since goes into the next save of it.
+    t.s.works = [{ kind: 'chapel', lot: 'm.3', left: 9e6, whole: 9e6 }]; const later = takeChanges(g.w, true).towns.find((q) => q.id === t.s.id)!; expect(later.lay!['m.3']).toBeDefined();
   });
 });

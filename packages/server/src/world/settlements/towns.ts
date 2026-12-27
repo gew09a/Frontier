@@ -1,7 +1,7 @@
 import { hashString, isSteed, regionAt } from '@frontier/shared';
 import {
   aThing,
-  DAY_MS, advanceWorks, awayFrom, credit, decay, fitBuildings, foundingSites, handsOf, nameFor, neighboursOf, newSettlement, peopleBuild, seatAt, settleAccounts, setStage, stageDef, stageName, surveyCountry,
+  DAY_MS, advanceWorks, awayFrom, credit, decay, fitBuildings, foundingSites, handsOf, isFromBefore, isPlanned, layOf, nameFor, neighboursOf, newSettlement, peopleBuild, seatAt, settleAccounts, setStage, stageDef, stageName, surveyCountry,
   townNameLook, worthOf, BUILDINGS, WORK_PER_POINT_MS, ABSENT_DAYS, WARN_ABSENT_DAYS, SHUT_DAYS, TRACKS, isOpen,
   type ActivityKind, type Seat, type SettlementState, type Stage,
 } from '@frontier/shared/settlements';
@@ -269,11 +269,13 @@ export const describe = (t: Town): string => `${t.s.name} (${t.s.id}): ${stageNa
 
 // ── Saving ──────────────────────────────────────────────────────────────────────
 
+/** Something stands there on a lot of the plan there is; what is from before the towns grew by rule has first to move in. */
+export const hasLots = (s: SettlementState): boolean => s.built.length + s.works.length > 0 && !isFromBefore(s);
 export function takeChanges(w: Towns, all = false): TownChange {
   // Nothing worth a row has happened where nobody has been.
   if (all) for (const t of w.all.values()) if (t.s.xp > 0 || t.s.stage > 0) w.dirty.add(t.s.id);
   const change: TownChange = {
-    towns: [...w.dirty].flatMap((id) => { const t = w.all.get(id); return t ? [{ ...t.s }] : []; }), gone: [...w.gone],
+    towns: [...w.dirty].flatMap((id) => { const t = w.all.get(id); if (!t) return []; if (hasLots(t.s) && isPlanned(t.s)) t.s.lay = layOf(t.s); return [{ ...t.s }]; }), gone: [...w.gone],
     deeds: [...w.dirtyDeeds.values()].filter((d) => !d.characterId.startsWith('~')).map((d: DeedRecord) => ({ ...d })), folk: [...w.dirtyFolk].flatMap((id) => { const f = w.folk.get(id); return f && !id.startsWith('~') ? [f] : []; }),
   };
   for (const id of w.gone) w.all.delete(id);

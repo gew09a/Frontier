@@ -6,7 +6,7 @@ import { TOP_STEP, TRACKS, policyRoom, stepsTaken, studyCost, type Track } from 
 import { planWithin as whereWithin, type TownPlan as OldPlan } from './before/plan.ts';
 import { isLotName, isPlanned, lotsKept, planOf, type LotKind, type PlanSeat } from './plan.ts';
 import { STAGES, stageDef } from './stages.ts';
-import type { BuiltState, SettlementState } from './types.ts';
+import type { BuiltState, Lay, SettlementState } from './types.ts';
 
 /** Running a place: who may, what comes in, what goes out, and what is built. Pure: every answer is a new state or a reason. */
 
@@ -165,6 +165,13 @@ export function moveIn(s: SettlementState, more: () => boolean, known: ReadonlyM
   if (!isFromBefore(s)) return true; if (!isPlanned(s)) return false;
   let lots = known; if (!lots) { const old: OldPlan | null = whereWithin(s, more); if (!old) return false; lots = new Map(old.lots.map((l) => [l.name, l])); }
   fitBuildings(s, (name) => lots.get(name) ?? null); return true;
+}
+
+/** Where the lots of its buildings lie now, to the metre. The plan has to be there already. */
+export function layOf(s: SettlementState): Lay {
+  const lots = new Map(planOf(s).lots.map((l) => [l.name, l])), out: Record<string, readonly [number, number]> = {};
+  for (const b of [...s.built, ...s.works]) { const l = lots.get(b.lot); if (l) out[b.lot] = [Math.round(l.x), Math.round(l.z)]; }
+  return out;
 }
 
 // ── Policies ────────────────────────────────────────────────────────────────────

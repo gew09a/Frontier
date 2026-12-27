@@ -18,6 +18,7 @@ const rest = z.object({
   works: z.array(z.object({ kind: building, lot, left: ms, whole: ms })).max(20),
   policy: z.partialRecord(track, z.number().int().min(0).max(3)), study: z.object({ track, left: ms, whole: ms }).nullable(),
   news: z.array(z.object({ at: ms, text })).max(60),
+  lay: z.record(lot, z.tuple([z.number().min(-1e5).max(1e5), z.number().min(-1e5).max(1e5)])).optional(),
 });
 const task = z.object({
   id: z.string().min(1).max(100), town: z.string().min(1).max(64), kind: z.enum(['cull', 'hunt', 'scout', 'deliver', 'patrol']), title: text, text, need: z.number().int().min(1).max(100),
@@ -47,7 +48,7 @@ export async function readSettlements(sql: Sql, log: (line: string) => void): Pr
       const s = rest.parse(r.state);
       return {
         id: r.id, origin: r.origin, x: r.x, z: r.z, yaw: r.yaw, region: r.region as RegionId, name: r.name, stage: r.stage as Stage, xp: r.xp, treasury: r.treasury,
-        peak: s.peak as Stage, pulse: s.pulse, founder: s.founder, foundedAt: s.foundedAt, tax: s.tax, owed: s.owed, works: s.works, policy: s.policy, study: s.study, news: s.news,
+        peak: s.peak as Stage, pulse: s.pulse, founder: s.founder, foundedAt: s.foundedAt, tax: s.tax, owed: s.owed, works: s.works, policy: s.policy, study: s.study, news: s.news, ...(s.lay ? { lay: s.lay } : {}),
         built: s.built.map(({ kind, lot: at, shut, harmed }) => ({ kind, lot: at, ...(shut ? { shut } : {}), ...(harmed ? { harmed } : {}) })),
         // Deleted while no server was running, or by hand.
         steward: r.here ? s.steward : null, helpers: s.helpers.filter((h) => alive.has(h.id)),

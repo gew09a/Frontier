@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { fitBuildings, isFromBefore, isLaidOut, isPlanned, layoutKey, layoutWithin, moveIn, planWithin, townBuilt, type TownLayout } from '@frontier/shared/settlements';
+import { fitBuildings, isFromBefore, isLaidOut, isPlanned, layOf, layoutKey, layoutWithin, moveIn, planWithin, townBuilt, type TownLayout } from '@frontier/shared/settlements';
 import { holdOfSite } from '@frontier/shared';
 import { AFTER, putUp, type Round } from '../../sim/building.ts';
 import type { Zone } from '../../sim/zone.ts';
@@ -7,7 +7,7 @@ import { stir } from '../../sim/regions.ts';
 import { setSafe, type SafeCircle } from '../../sim/safe.ts';
 import { oldLots } from './oldLots.ts';
 import { folkKey } from './people.ts';
-import { touch } from './towns.ts';
+import { hasLots, touch } from './towns.ts';
 import type { Town, Towns } from './types.ts';
 
 /**
@@ -39,7 +39,14 @@ export function raiseTowns(w: Towns): void {
   const stop = performance.now() + (next ? (next.layout === null && best < LATE_M ? HURRY_MS : SLICE_MS) : IDLE_MS), more = (): boolean => performance.now() < stop;
   if (next && !settled(w, next, more)) return;
   // One tick thinks the last of it out, the next one builds: both at once would be felt.
-  if (next) { const ready = isLaidOut(next.s), layout = layoutWithin(next.s, more); if (layout && ready) raise(w, next, layout); } else if (ahead) planWithin(ahead.s, more);
+  if (next) { const ready = isLaidOut(next.s), layout = layoutWithin(next.s, more); if (layout && ready) raise(w, next, layout); } else if (ahead) planWithin(ahead.s, more); else noteLots(w, more);
+}
+/** Once after every start each town with buildings is written down with where their lots lie, whether anybody is near or not: the next land will be another one. */
+const noted = new WeakSet<Town>(), told = new WeakSet<Towns>();
+function noteLots(w: Towns, more: () => boolean): void {
+  if (told.has(w)) return; const all = [...w.all.values()].filter((t) => hasLots(t.s));
+  for (const t of all) { if (noted.has(t)) continue; if (!planWithin(t.s, more)) return; t.s.lay = layOf(t.s); noted.add(t); touch(w, t); }
+  told.add(w); console.log(`[server] towns: where the lots lie goes into the save of all ${all.length} with buildings${all.length ? ` (${all.map((t) => t.s.id).join(', ')})` : ''}`);
 }
 /** Now, whatever it takes: for tests and dev commands. */
 export function raiseNow(w: Towns, t: Town): void { while (follow(w.zone, () => true)); settled(w, t, () => true); for (let i = 0; i < 3 && t.builtKey !== layoutKey(t.s); i++) raise(w, t, layoutWithin(t.s, () => true)!); while (follow(w.zone, () => true)); }
