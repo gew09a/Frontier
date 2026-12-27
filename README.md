@@ -25,5 +25,3 @@ Every build here is started once on a real Windows machine by GitHub (the "Windo
 ## The code
 
 This branch holds the finished game and no code. The code is in the branch [`source`](https://github.com/gew09a/Frontier/tree/source).
-
-Would you, or a Claude of yours, like to build something for it? Start with [`GUEST.md`](https://github.com/gew09a/Frontier/blob/source/GUEST.md): what there is to do, which files are yours, and how to hand it in.
