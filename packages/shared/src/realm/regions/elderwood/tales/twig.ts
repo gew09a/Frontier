@@ -105,6 +105,6 @@ export const TWIG: Readonly<Record<string, TaleDraft>> = {
       [ask('oda', 'Put the twig before Oda', 'I went to the ash this morning, and knocked, and said it out loud. Two thousand, and I never asked. It took me four goes. Nothing answered. But I had asked. There. That is mine. It\'s only string.')],
       [ask('thursday', 'Hand it to the one with one glove', 'It counts the knots. It goes back to the last, and holds it up to its own light for some time. Then it pulls it tighter, puts the twig in with the others, and bows. It is not a large bow. There is not much of it.')],
       [see('Tell Oda')],
-    ], pay: { gear: ['chest', 'weapon', 'trinket'], rarity: 'rare' },
+    ], pay: { named: { warrior: 'receipt_mail', mage: 'receipt_cloth', ranger: 'receipt_leather' } },
   },
 };

@@ -35,6 +35,8 @@ Over each of these quests stands "Did anybody ask? Door 3 of 11" (`regions/elder
 | 10 | Cade to **Hild**, the Last Sill | 19 | Up Late for the Fireworks | thin shades 19 |
 | 11 | Hild to **Oda**, and to somebody with one glove | 20 | the last knot; **the Hollow Heart** is an hour's work from here | |
 
+The end pays something there is only one of, for each class its own (items/uniques/threads.ts): **Receipt in Full**, a leaf with holes in it. The landlords are very exact about receipts.
+
 Oda's last words name both countries that come next, and why: some of the light went by sea, and that ship is late in Skerrow; the rest burns at a gate in Dawnreach. Idony (Dawnreach), Jorun and Sculley (Skerrow) have the errands that lead there.
 
 **Whoever comes later** begins at the door for his level: with 16 at the fourth, with 18 at the sixth. The first is for everybody, and costs nobody a blow.
