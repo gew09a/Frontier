@@ -45,6 +45,8 @@ Four ideas of the second developer, and what became of them. All are data, the s
 | **Weighed by where one stands** | `pans`, act `{ t: 'weigh', pans, abil, lands, even }`, act `{ t: 'load', pan, n }` for sacks | Worth it with one change. "The lighter one goes" asks nothing of anybody: all stand on one and it is always the empty one. So the FULLER one is found heavy and has to be left, and if all weigh the same nobody has to go, and `even` follows (a boss who has nothing to say for a moment). A sack is a lever with `again: true` and a rule `use:sack` that loads a pan: with it one alone can make it even. |
 
 ## Another dungeon, step by step
+**First read [DUNGEON_WORLDS.md](DUNGEON_WORLDS.md): what a dungeon has to be. It stands above this page.**
+
 1. **Name it.** One line in `shared/src/dungeons/list.ts`, with the piece its folder exports: `export const MILL = { def, enemies, abilities, auras } satisfies DungeonPiece`. The key is the id: of the zone, of the site on the continent where its door stands, and what quests say. Things with a name have a file and a line of their own (`items/uniques.ts`), and so do sounds, icons and effects in the client (`audio/table.ts`, `ui/icons/index.ts`, `render/vfx/data/index.ts`).
 2. **Draw the plan** on squared paper first. Metres, x east, z south, y up. Rooms may lie on any level, but never one exactly above another. Then write it down in a `layout.ts`:
    - `ROOMS`: id, name, storey (which sheet of the map), `top` (height of the ceiling above zero), roof (`vault`, `barrel`, `timber`, `broken`, `open`), style (see `env/dungeon/styles.ts`), sound (see `audio/hall.ts`).
