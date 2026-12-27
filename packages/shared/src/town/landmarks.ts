@@ -38,7 +38,7 @@ export function signsOf(plots: readonly Plot[], mid: Pt & { rim?: readonly Pt[] 
   // On the edge of a cliff, or where the lanes leave no room, nobody builds a church. There the tower has to do, and a city has it already.
   const corners = plots.filter((p) => p.kind === 'tree_ring' && p.w >= TOWER.w && p.d >= TOWER.d).sort((a, b) => far(a, mid) - far(b, mid)), first = corners[0];
   // The nearest, as long as it shows: a tower that has to be looked for from the market is built on one of the next squares, where the roofs before it leave it free.
-  let corner = first; if (first && mid.rim) { let most = shows(first, plots, mid.rim) + 0.12; for (const c of corners.slice(1, 6)) { const v = shows(c, plots, mid.rim); if (v > most) { most = v; corner = c; } } }
+  let corner = first; if (first && mid.rim) { let most = shows(first, plots, mid.rim) + 0.08; for (const c of corners.slice(1, 9)) { const v = shows(c, plots, mid.rim); if (v > most) { most = v; corner = c; } } }
   if (corner) out.set(corner.id, stage >= 7 || !barn ? { kind: 'great_tower' } : { kind: 'great_tower', state: 'works' });
   return out;
 }
