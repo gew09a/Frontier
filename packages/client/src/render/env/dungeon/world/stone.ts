@@ -38,28 +38,36 @@ uniform vec4 uBeds;
 uniform vec4 uNets;
 ${PLAIN ? '' : KEY_GLSL}
 `;
-/** Beds and streaks: what the corners are too far apart for. */
+/** What the corners are too far apart for: beds and runs on rock, joints, chips and lime on what has been hewn, the edge between two grounds. */
 const ROCK = PLAIN ? '' : /* glsl */`
-if ( vLit.a > 0.5 ) {
-  vec3 p = vHallAt, face3 = normalize( vTexN.xyz );
-  float wall = 1.0 - smoothstep( 0.45, 0.85, abs( vUp ) ), lie = p.y + uBeds.x * p.x + uBeds.y * p.z + 1.1 * sunkNoise( p.xz * 0.11 ) + 0.25 * sunkNoise( p.xz * 0.6 );
-  // Thin beds and thick ones, each a shade of its own, and the dark line where one lies on the other.
-  float n = lie * 0.9 + 0.6 * sunkNoise( vec2( lie * 0.7, 3.0 ) ), i = floor( n ), f = fract( n ), tone = sunkHash( vec2( i, 7.0 ) ), line = smoothstep( 0.0, 0.10, f ) * smoothstep( 1.0, 0.94, f );
-  float shows = wall * uBeds.z * smoothstep( 0.28, 0.6, sunkNoise( vec2( p.x + p.z, p.y ) * 0.13 + i ) );
-  diffuseColor.rgb *= mix( 1.0, mix( 0.80, 1.16, tone ), wall * uBeds.z * 0.8 ) * mix( 1.0, 0.55 + 0.45 * line, shows );
-  // Water comes out of the joints and runs down: dark, and it shines.
-  float along = abs( face3.x ) > abs( face3.z ) ? p.z : p.x, run = sunkNoise( vec2( along * 0.85 + 0.35 * sunkNoise( vec2( p.y * 0.5, along ) ), p.y * 0.035 + 5.0 ) ), wet = max( smoothstep( 0.60, 0.78, run ) * wall * uBeds.w, vColor.a );
-  diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.50, 0.55, 0.56 ), wet * 0.85 );
-  sGloss = mix( sGloss, 1.1, wet );
-} else {
-  if ( vLit.a > 0.25 ) {
+{
+  vec3 p = vHallAt, face3 = normalize( vTexN.xyz ); float along = abs( face3.x ) > abs( face3.z ) ? p.z : p.x, flank = 1.0 - smoothstep( 0.45, 0.85, abs( vUp ) );
+  // Water finds the same ways down for four hundred years: narrow at the top, and it leaves lime beside itself.
+  float way = along * 0.85 + 0.35 * sunkNoise( vec2( p.y * 0.5, along ) ), run = sunkNoise( vec2( way, p.y * 0.035 + 5.0 ) ), beside = sunkNoise( vec2( way * 1.3 + 11.0, p.y * 0.05 ) );
+  if ( vLit.a > 0.75 ) {
+    // Whole beds of it are paler or darker than the next, and never at the same height on two cliffs.
+    float lie = p.y + uBeds.x * p.x + uBeds.y * p.z + 9.0 * sunkNoise( p.xz * 0.013 ) + 0.9 * sunkNoise( p.xz * 0.12 ), n = lie * 0.31 + 0.7 * sunkNoise( vec2( lie * 0.23, 3.0 ) ), i = floor( n ), f = fract( n ), tone = sunkHash( vec2( i, 7.0 ) );
+    diffuseColor.rgb *= mix( 1.0, mix( 0.72, 1.22, tone ), flank * uBeds.z ) * mix( 1.0, 0.62 + 0.38 * smoothstep( 0.0, 0.07, f ), flank * uBeds.z * smoothstep( 0.35, 0.6, sunkNoise( vec2( p.x + p.z, i * 5.0 ) * 0.11 ) ) );
+    // What looks up or hangs over shows no beds.
+    Surf g = surfFlat( SURF_MUD, p.xz * 0.5, 1.0 ); diffuseColor.rgb = mix( diffuseColor.rgb, vColor.rgb * g.tint * g.open, smoothstep( 0.62, 0.86, abs( vUp ) ) );
+    float wet = max( smoothstep( 0.60, 0.80, run ) * flank * uBeds.w, vColor.a );
+    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.40, 0.34 ), 0.34 * smoothstep( 0.70, 0.86, beside ) * flank * uBeds.w * ( 1.0 - wet ) );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.46, 0.52, 0.53 ), wet * 0.9 ); sGloss = mix( sGloss, 1.2, wet );
+  } else if ( vLit.a > 0.25 ) {
     // Ground: a second thing over the first, with an edge of its own.
-    Surf g = surfFlat( int( vEdge.x + 0.5 ), vHallAt.xz, 1.0 );
-    float much = smoothstep( 0.38, 0.62, vEdge.y + ( sunkNoise( vHallAt.xz * 1.9 ) - 0.5 ) * 0.55 + ( g.h - 0.5 ) * 0.3 );
-    diffuseColor.rgb = mix( diffuseColor.rgb, vColor.rgb * g.tint * g.open, much );
+    Surf g = surfFlat( int( vEdge.x + 0.5 ), p.xz, 1.0 ); float much = smoothstep( 0.38, 0.62, vEdge.y + ( sunkNoise( p.xz * 1.9 ) - 0.5 ) * 0.55 + ( g.h - 0.5 ) * 0.3 );
+    diffuseColor.rgb = mix( diffuseColor.rgb, vColor.rgb * g.tint * g.open, much ) * mix( 1.0, 0.72, vColor.a ); sGloss = mix( sGloss, 0.9, vColor.a );
+  } else if ( vGlow < 0.3 ) {
+    int l = int( vTexN.w - 0.5 ); float near = smoothstep( 46.0, 18.0, length( vViewPosition ) ), hewn = l == SURF_MUD ? 1.0 : 0.0, laid = l == SURF_BRICK ? 1.0 : hewn;
+    // Hewn stone lies in drums and blocks, and is chipped where somebody has knocked against it.
+    float course = p.y * 1.08 + 0.02 * sunkNoise( vec2( along * 3.0, p.y ) ), seam = smoothstep( 0.0, 0.030, abs( fract( course ) - 0.5 ) ), block = sunkHash( vec2( floor( course + 0.5 ), floor( along * 0.7 ) ) );
+    diffuseColor.rgb *= mix( 1.0, mix( 0.48, 1.0, seam ) * mix( 0.86, 1.10, block ), hewn * flank * mix( 0.35, 1.0, near ) );
+    float chip = smoothstep( 0.80, 0.88, sunkNoise( vec2( along * 5.3, p.y * 4.7 ) + p.xz * 2.1 ) * 0.62 + 0.38 * sunkNoise( vec2( along, p.y ) * 13.0 ) ); diffuseColor.rgb *= 1.0 - 0.34 * chip * near * laid;
+    float streak = smoothstep( 0.52, 0.85, sunkNoise( vec2( along * 3.1, p.y * 0.22 ) ) ), wet = vColor.a * mix( 1.0, 0.35 + 0.9 * streak, flank );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.52, 0.56, 0.56 ), clamp( wet, 0.0, 1.0 ) * 0.7 ); sGloss = mix( sGloss, 1.0, clamp( wet, 0.0, 1.0 ) );
+    // Lime where it has dried again.
+    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.46, 0.44, 0.38 ), 0.30 * laid * flank * smoothstep( 0.74, 0.90, beside ) * smoothstep( 0.02, 0.2, vColor.a + 0.1 ) );
   }
-  sGloss = mix( sGloss, 0.9, vColor.a );
-  diffuseColor.rgb *= mix( 1.0, 0.72, vColor.a );
 }
 `;
 const LIT = /* glsl */`

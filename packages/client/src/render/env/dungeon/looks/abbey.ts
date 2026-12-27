@@ -1,0 +1,43 @@
+import { ROCK_PAINTS } from '../world/paint.ts';
+import { ROCKS } from '../world/rock.ts';
+import type { Look, Outline, Rgb } from './types.ts';
+
+/** The Drowned Abbey: a valley between cliffs, with a river for a sky. Green is only in the river's own light; stone is pale and rather warm, the town brown and amber, the air grey and blue. */
+const VALLEY: Outline = [[38, 136], [20, 138], [2, 136], [-20, 132], [-38, 136], [-60, 134], [-80, 129], [-97, 121], [-109, 110], [-114, 96], [-108, 84], [-113, 71], [-108, 58], [-103, 49], [-107, 36], [-104, 22], [-113, 10], [-117, -16], [-111, -32], [-114, -50], [-110, -66], [-116, -82], [-113, -102], [-106, -116], [-107, -130], [-92, -131], [-70, -124], [-50, -130], [-24, -124], [-8, -127], [14, -120], [36, -123], [52, -116], [67, -114], [71, -98], [66, -82], [68, -66], [66, -52], [74, -42], [86, -26], [97, -16], [100, 12], [106, 28], [102, 44], [104, 60], [95, 72], [86, 78], [83, 90], [84, 102], [74, 107], [62, 104], [57, 112], [56, 121], [50, 130]];
+const AMBER: Rgb = [1, 0.56, 0.2], CANDLE: Rgb = [1, 0.64, 0.3], TEAL: Rgb = [0.3, 0.95, 0.9], RIVER: Rgb = [0.62, 0.86, 0.76];
+const AIR = '#50616a';
+
+export const ABBEY_LOOK: Look = {
+  districts: {
+    vines: { above: [0.62, 0.72, 0.68], beside: [0.32, 0.38, 0.39], below: [0.20, 0.22, 0.21], haze: AIR, thick: 0.0034, mist: { thick: 0.006, top: 0, thins: 0.11 } },
+    steps: { above: [0.20, 0.19, 0.17], beside: [0.17, 0.16, 0.145], below: [0.13, 0.12, 0.11], haze: '#2b2a26', thick: 0.012 },
+    town: { above: [0.50, 0.58, 0.55], beside: [0.27, 0.30, 0.30], below: [0.20, 0.19, 0.17], haze: AIR, thick: 0.0038, mist: { thick: 0.008, top: 0, thins: 0.13 } },
+    mere: { above: [0.52, 0.62, 0.62], beside: [0.28, 0.34, 0.37], below: [0.16, 0.20, 0.22], haze: AIR, thick: 0.0034, mist: { thick: 0.012, top: -1, thins: 0.16 } },
+    abbey: { above: [0.54, 0.62, 0.60], beside: [0.30, 0.34, 0.35], below: [0.20, 0.21, 0.21], haze: AIR, thick: 0.0036, mist: { thick: 0.006, top: 1, thins: 0.12 } },
+    library: { above: [0.42, 0.38, 0.29], beside: [0.31, 0.28, 0.22], below: [0.24, 0.21, 0.16], haze: '#4a4334', thick: 0.006 },
+    church: { above: [0.30, 0.34, 0.38], beside: [0.21, 0.24, 0.27], below: [0.16, 0.17, 0.18], haze: '#36444d', thick: 0.0065 },
+    fall: { above: [0.46, 0.58, 0.58], beside: [0.28, 0.37, 0.38], below: [0.20, 0.30, 0.30], haze: '#4a6468', thick: 0.006 },
+    cellar: { above: [0.22, 0.17, 0.14], beside: [0.17, 0.13, 0.11], below: [0.13, 0.10, 0.08], haze: '#2a201a', thick: 0.012 },
+    rows: { above: [0.15, 0.19, 0.27], beside: [0.12, 0.15, 0.22], below: [0.10, 0.12, 0.17], haze: '#222c3c', thick: 0.007 },
+    dark: { above: [0.13, 0.16, 0.22], beside: [0.10, 0.125, 0.18], below: [0.08, 0.10, 0.14], haze: '#1c2533', thick: 0.008 },
+    bell: { above: [0.24, 0.40, 0.40], beside: [0.17, 0.31, 0.31], below: [0.15, 0.30, 0.30], haze: '#2c4a4c', thick: 0.010 },
+  },
+  rock: { kind: ROCKS.lime, paint: ROCK_PAINTS.lime, seed: 7, cell: 1.25 },
+  hollows: [{ shape: VALLEY, floor: -12, top: 62 }],
+  stands: { falls: 2.4, bed: -8 },
+  mere: { y: -2, mirror: 0.5 },
+  sky: {
+    y: 56, x0: -170, z0: -190, x1: 160, z1: 190, current: [[70, 150], [58, 88], [20, 50], [4, 4], [22, -88]], broad: 39, drain: [22, -88], deep: '#0f1d20', bright: '#5c8f87', net: '#8cbcb0', nets: 0.55,
+    dead: { x: 1, z: -34, rows: 10, turn: 0.135, near: 12, far: 172, gap: 4.4, tall: 3.1, taken: 0.86 },
+  },
+  falls: [{ x: 22, z: -88, top: 56, foot: -9, r: 3.1, pale: '#dcefe9', dark: '#6f9694', glow: '#2f8f8a', reach: 40, pool: { id: 'bell', full: 7.9, choked: -8.78 } }],
+  key: { dir: [0.34, -1, -0.42], hue: [1.15, 1.32, 1.20], mid: [-6, 0, 2], half: 158 },
+  lamps: [
+    // What the Fall does to everything round it, and what the river lets down along its current.
+    { x: 22, z: -88, at: 5, hue: TEAL, k: 3.2, reach: 46 }, { x: 22, z: -88, at: 26, hue: RIVER, k: 2.2, reach: 70 }, { x: 40, z: 60, at: 48, hue: RIVER, k: 1.4, reach: 70 }, { x: 8, z: 0, at: 46, hue: RIVER, k: 1.5, reach: 80 },
+    ...([[-22, 40], [-2, 45], [5, 28], [-46, 41], [-66, 44], [30, 38], [-30, 55], [10, 60], [-55, 60], [-14, 17], [-42, 21], [22, 12], [36, 60], [-80, 50]] as const).map(([x, z]) => ({ x, z, up: 2.6, hue: AMBER, k: 1.7, reach: 15, flame: 0.9 })),
+    ...([[80, 8], [73, -17], [56, -21], [38, -30], [66, -16]] as const).map(([x, z]) => ({ x, z, up: 2.4, hue: AMBER, k: 1.9, reach: 15, flame: 1.1 })),
+    ...([[-40, -80], [-40, -96], [-22, -80], [-22, -96], [-8, -80], [-8, -96], [50, -92], [60, -98]] as const).map(([x, z]) => ({ x, z, up: 2.2, hue: CANDLE, k: 1.6, reach: 14, flame: 0.7 })),
+    ...([[-40, -140], [-46, -158], [-44, -176], [-32, -192], [-12, -203], [10, -200], [28, -204]] as const).map(([x, z]) => ({ x, z, up: 1.6, hue: CANDLE, k: 1.4, reach: 12, flame: 0.7 })),
+  ],
+};

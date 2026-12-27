@@ -13,8 +13,10 @@ export const STONES = {
   ash: { pale: '#97917f', dark: '#6f6a5d', trim: '#a8a18d' }, blue: { pale: '#7f8a8c', dark: '#5b6668', trim: '#97a09e' }, sand: { pale: '#a3937a', dark: '#776a58', trim: '#b5a68b' }, black: { pale: '#5a5e5c', dark: '#3e4341', trim: '#747a75' },
 } as const satisfies Record<string, Stone>;
 const L: Lay = { r: 0, g: 0, b: 0, surf: 'stone' };
+/** What has been cut by hand: a calm, speckled picture. ('stone' has veins, and a pier of it looks like marble.) Joints and chips come from the shader (stone.ts). */
+export const HEWN = 'mud';
 export const ashlar = (s: Stone, x: number, y: number, k = 1): Lay => mixLay(s.pale, s.dark, chance(Math.round(x * 0.7), Math.round(y * 0.7), 3) * 0.7, (0.9 + 0.2 * chance(x, y)) * k, 'brick', L);
-export const trimmed = (s: Stone, q = 0.5, k = 1): Lay => mixLay(s.trim, s.dark, q * 0.35, (0.92 + 0.14 * q) * k, 'stone', L);
+export const trimmed = (s: Stone, q = 0.5, k = 1): Lay => mixLay(s.trim, s.dark, q * 0.35, (0.92 + 0.14 * q) * k, HEWN, L);
 
 // ── Arches ──
 /** From right to left over the middle, springing at y = 0. `rise` over half the width: 1 round, more pointed. */
@@ -184,6 +186,6 @@ export function rubble(m: Mason, x: number, z: number, y: (x: number, z: number)
   const q = rolls(seed);
   for (let i = 0; i < n; i++) {
     const t = Math.sqrt(q()), a = q() * Math.PI * 2, d = t * r, px = x + Math.cos(a) * d * (0.8 + 0.4 * q()), pz = z + Math.sin(a) * d * (0.8 + 0.4 * q()), size = (0.24 + 0.62 * q() * (1.25 - t)) * (0.7 + r * 0.06), up = high * (1 - t) ** 1.3 * q();
-    m.fallen(px, y(px, pz) + up + size * 0.3, pz, size * (0.8 + 0.7 * q()), size * (0.5 + 0.3 * q()), size * (0.6 + 0.4 * q()), (q() - 0.5) * 1.1, q() * 3, (q() - 0.5) * 1.1, stain(mixLay(s.pale, s.dark, q(), 0.8 + 0.3 * q(), 'stone', L), '#3a4034', 0.25 * q()));
+    m.fallen(px, y(px, pz) + up + size * 0.3, pz, size * (0.8 + 0.7 * q()), size * (0.5 + 0.3 * q()), size * (0.6 + 0.4 * q()), (q() - 0.5) * 1.1, q() * 3, (q() - 0.5) * 1.1, stain(mixLay(s.pale, s.dark, q(), 0.8 + 0.3 * q(), HEWN, L), '#3a4034', 0.25 * q()));
   }
 }
