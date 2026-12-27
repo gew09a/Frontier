@@ -1,10 +1,10 @@
 import { ARMOR_SLOTS, ARMOR_WORTH, GOODS, INVENTORY_SIZE, ITEM_BASES, STYLES, clientMsgSafe, describeLook, PALETTES, isArm, itemPoints, itemWorth, levelNeeded, madeFor, rollItem, mulberry32, statPoints } from './craftsHelp.ts';
 import { describe, expect, it } from 'vitest';
 import {
-  CRAFT_NODES, MATERIAL_LIST, RECIPE_CHANCE, RECIPE_LIST, RECIPE_QUALITY, knowsPattern, recipesFrom, NODE_GIVES, NO_CRAFTS, OPEN_TRADES, PATTERN_LIST, TEACHES, TRADES, TRADE_IDS, billOf, craftProblem, craftsFrom, cutsFor, handIn, handOf, hideOf, isGrown, layDown, learnBy, levelOf, madeItem, materialOf, nodesNear, patternOf, pointsFor,
+  CRAFT_NODES, MATERIAL_LIST, RECIPE_CHANCE, RECIPE_LIST, RECIPE_QUALITY, knowsPattern, recipesFrom, NODE_GIVES, NO_CRAFTS, OPEN_TRADES, PATTERN_LIST, TEACHES, TRADES, TRADE_IDS, billOf, craftProblem, craftsFrom, cutsFor, firstTeaches, handIn, handOf, hideOf, isGrown, layDown, learnBy, levelOf, madeItem, materialOf, nodesNear, patternOf, pointsFor,
   stuffOf, takeNode, takeUp, tradeProblem, valeStations, workshopFee, type CraftState,
 } from '../src/crafts/index.ts';
-import { ENEMIES, keepsGood, stackOf } from '../src/index.ts';
+import { ENEMIES, REGIONS, REGION_IDS, keepsGood, stackOf } from '../src/index.ts';
 
 const everything = PATTERN_LIST.flatMap((p) => MATERIAL_LIST.filter((m) => m.family === p.bill[0]![0]).flatMap((m) => cutsFor(p).flatMap((c) => [m.needs, m.needs + 3, m.needs + 6, 50].map((hand) => ({ p, m, c, hand, item: madeItem(p, m, c.id, hand, 'Hild') })))));
 
@@ -12,9 +12,9 @@ describe('what comes out', () => {
   it('is worth what a rare find of its level is worth, never more', () => {
     for (const { item, p } of everything) {
       const budget = itemPoints(item.slot, item.ilvl, 'rare') * (p.quality ?? 1), armor = (item.stats.armor ?? 0) * ARMOR_WORTH, spent = statPoints(item.stats) - armor;
-      // Whole numbers: half a point of power either way, and less for anything else.
+      // Whole numbers: half a point of power either way, a sixth of one for each rating, and there may be three of those.
       expect(spent, item.name).toBeLessThanOrEqual(budget + 0.55);
-      expect(spent, item.name).toBeGreaterThan(budget - 0.75);
+      expect(spent, item.name).toBeGreaterThan(budget - 1);
       // The most armour a found one of that level has.
       const best = Math.max(...Array.from({ length: 30 }, (_, i) => rollItem(p.base, item.ilvl, 'rare', mulberry32(i), 'x').stats.armor ?? 0));
       expect(item.stats.armor ?? 0, item.name).toBeLessThanOrEqual(Math.ceil(best * (p.recipe ? RECIPE_QUALITY / 1.05 : 1)));
@@ -39,8 +39,9 @@ describe('what comes out', () => {
     for (const { item, p, m } of everything) {
       const stuff = p.bill.reduce((n, [, k]) => n + k * GOODS[m.id]!.worth, 0);
       expect(itemWorth(item) - workshopFee(item), item.name).toBeLessThanOrEqual(stuff + itemWorth(item) * 0.55);
-      // An hour of nothing but this is no better than an hour of anything else: a piece of the bill takes a quarter of a minute at best.
-      expect((itemWorth(item) - workshopFee(item)) / (p.bill.reduce((n, [, k]) => n + k, 0) * 0.25), item.name).toBeLessThan(8 + item.ilvl * 8);
+      // An hour of nothing but this is no better than an hour of anything else: a piece of the bill takes a quarter of a minute at best. What
+      // others earn grows as what things are worth does: three plain enemies a minute leave about as much as one common chest piece brings.
+      expect((itemWorth(item) - workshopFee(item)) / (p.bill.reduce((n, [, k]) => n + k, 0) * 0.25), item.name).toBeLessThan(Math.max(8 + item.ilvl * 8, itemWorth({ ilvl: item.ilvl, rarity: 'common', slot: 'chest' }) * 0.8));
     }
   });
   it('has a use for whoever is there: every class finds a cut in what it can wear', () => {
@@ -91,8 +92,8 @@ describe('a recipe somebody has found', () => {
     expect(RECIPE_QUALITY).toBeGreaterThan(1.05); expect(RECIPE_QUALITY).toBeLessThan(1.08);
     for (const { item } of found) expect(statPoints(item.stats) - (item.stats.armor ?? 0) * ARMOR_WORTH, item.name).toBeLessThan(itemPoints(item.slot, item.ilvl, 'rare') * 1.08 + 0.55);
   });
-  it('is four for every trade, each with a base of its own trade, and costs more than the usual one', () => {
-    for (const t of OPEN_TRADES) expect(RECIPE_LIST.filter((r) => r.trade === t)).toHaveLength(4);
+  it('is twelve for every trade, each with a base of its own trade, and costs more than the usual one', () => {
+    for (const t of OPEN_TRADES) expect(RECIPE_LIST.filter((r) => r.trade === t)).toHaveLength(12);
     for (const r of RECIPE_LIST) {
       const usual = patternOf(`${r.trade}:${r.base}`)!, sum = (b: typeof r.bill): number => b.reduce((n, [, k]) => n + k, 0);
       expect(usual, r.good).toBeDefined(); expect(r.bill.map(([f]) => f)).toEqual(usual.bill.map(([f]) => f)); expect(sum(r.bill)).toBeGreaterThan(sum(usual.bill));
@@ -131,7 +132,9 @@ describe('learning', () => {
     for (const t of OPEN_TRADES) {
       // Everything once with what one can work already, and the next material is within reach. No order is needed for it.
       let points = 0;
-      for (const needs of [1, 5, 9]) { expect(handOf(points).hand, `${t} at ${needs}`).toBeGreaterThanOrEqual(needs); points += TEACHES.first * PATTERN_LIST.filter((p) => !p.recipe && p.trade === t && MATERIAL_LIST.some((m) => m.family === p.bill[0]![0] && m.needs === needs)).length; }
+      // Of two countries on the same step one is enough, but then nearly everything there is to make there.
+      for (const needs of [...new Set(MATERIAL_LIST.map((m) => m.needs))].sort((a, b) => a - b)) { expect(handOf(points).hand, `${t} at ${needs}`).toBeGreaterThanOrEqual(needs); points += firstTeaches(needs) * PATTERN_LIST.filter((p) => !p.recipe && p.trade === t && MATERIAL_LIST.some((m) => m.family === p.bill[0]![0] && m.needs === needs)).length; }
+      expect(handOf(points).hand, t).toBeGreaterThanOrEqual(48);
     }
   });
   it('is two at a time, and nothing is lost by changing', () => {
@@ -148,13 +151,37 @@ describe('learning', () => {
   });
 });
 
+describe('from the first country to the last', () => {
+  it('has something of every family on every step up to item level 50, and a hide for every beast', () => {
+    const steps = [...new Set(MATERIAL_LIST.map((m) => m.ilvl))].sort((a, b) => a - b);
+    expect(steps).toEqual([4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48]);
+    for (const ilvl of steps) for (const f of ['metal', 'timber', 'fibre', 'hide'] as const) expect(MATERIAL_LIST.filter((m) => m.ilvl === ilvl && m.family === f).length, `${f} ${ilvl}`).toBeGreaterThan(0);
+    for (const m of MATERIAL_LIST) expect(levelOf(m, 50), m.id).toBe(m.ilvl + 2);
+    for (let level = 1; level <= 50; level++) { const m = materialOf(hideOf(ENEMIES.wolf, level)!.id)!; expect(levelNeeded(m.ilvl, 'rare'), `${level}`).toBeLessThanOrEqual(level); }
+  });
+  it('gives every country what people of its level can wear, and two countries on one step something different', () => {
+    for (const id of REGION_IDS) {
+      const mine = MATERIAL_LIST.filter((m) => m.region === id); expect(mine.map((m) => m.family).sort(), id).toEqual(['fibre', 'metal', 'timber']);
+      for (const m of mine) { expect(levelNeeded(m.ilvl, 'rare'), m.id).toBeLessThanOrEqual(REGIONS[id].levels[0] + 2); expect(m.ilvl + 2, m.id).toBeLessThanOrEqual(REGIONS[id].levels[1] + 2); }
+    }
+    for (const m of MATERIAL_LIST) for (const o of MATERIAL_LIST) if (m !== o && m.family === o.family && m.ilvl === o.ilvl) expect(m.lean, `${m.id} ${o.id}`).not.toBe(o.lean);
+    expect(new Set(MATERIAL_LIST.map((m) => m.word)).size).toBe(MATERIAL_LIST.length); expect(new Set(MATERIAL_LIST.map((m) => m.name)).size).toBe(MATERIAL_LIST.length);
+    for (const m of MATERIAL_LIST) { expect(m.name.length, m.name).toBeLessThanOrEqual(34); expect(`${m.good} ${m.desc}`, m.id).not.toMatch(/[\u2013\u2014\u2026\u2018\u2019\u201c\u201d]|\.\.\./); }
+  });
+  it('teaches more the harder the stuff is, and what was there before teaches what it did', () => {
+    expect([1, 5, 9].map(firstTeaches)).toEqual([10, 10, 10]); expect(firstTeaches(13)).toBe(14); expect(firstTeaches(44)).toBe(45);
+  });
+});
+
 describe('where it lies', () => {
   it('has a number of its own for every spot, and enough of everything', () => {
     expect(new Set(CRAFT_NODES.map((n) => n.id)).size).toBe(CRAFT_NODES.length);
-    for (const m of MATERIAL_LIST) if (m.region) expect(CRAFT_NODES.filter((n) => n.material === m && n.country === m.region).length, m.id).toBeGreaterThanOrEqual(12);
+    // A country whose places have not been laid yet has none at all; one that has them has enough of everything.
+    const laid = new Set<string>(CRAFT_NODES.map((n) => n.country)); expect(laid.has('briarvale') && laid.has('hollowdown')).toBe(true);
+    for (const m of MATERIAL_LIST) if (m.region && laid.has(m.region)) expect(CRAFT_NODES.filter((n) => n.material === m && n.country === m.region).length, m.id).toBeGreaterThanOrEqual(12);
     for (const n of CRAFT_NODES) expect(nodesNear(n.zone, n.x, n.z, 1)).toContain(n);
     // Enough within a walk for the biggest thing there is, without waiting for any to grow again.
-    for (const m of MATERIAL_LIST) if (m.region) expect(CRAFT_NODES.filter((n) => n.material === m).length * NODE_GIVES, m.id).toBeGreaterThanOrEqual(Math.max(...PATTERN_LIST.flatMap((p) => (p.bill[0]![0] === m.family ? [p.bill[0]![1]] : [0]))) * 2);
+    for (const m of MATERIAL_LIST) if (m.region && laid.has(m.region)) expect(CRAFT_NODES.filter((n) => n.material === m).length * NODE_GIVES, m.id).toBeGreaterThanOrEqual(Math.max(...PATTERN_LIST.flatMap((p) => (p.bill[0]![0] === m.family ? [p.bill[0]![1]] : [0]))) * 2);
   });
   it('is one\'s own when it is emptied, and forgotten when it has grown again', () => {
     const [n, o] = CRAFT_NODES as [typeof CRAFT_NODES[0], typeof CRAFT_NODES[0]], a = takeNode(NO_CRAFTS, n!, 1000);

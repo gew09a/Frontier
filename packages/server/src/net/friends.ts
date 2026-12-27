@@ -1,11 +1,12 @@
 import { createHmac, randomBytes } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
-import { ASKS_MAX, ASKS_MINUTES, FRIENDS_MAX, NODES, PLACES, REGIONS, nodeAt, placeAt, regionAt, trueX, type FriendCommand, type ServerMsg, type WireFriend, type WireKnown, type WirePerson } from '@frontier/shared';
+import { ASKS_MAX, ASKS_MINUTES, FRIENDS_MAX, type FriendCommand, type ServerMsg, type WireFriend, type WireKnown, type WirePerson } from '@frontier/shared';
 import { nameKey } from '@frontier/shared/validation';
 import { DatabaseUnavailable } from '../db/database.ts';
 import type { Face, FriendRows, Relations } from '../db/friends.ts';
 import type { PlayerEntity } from '../sim/entities.ts';
 import type { World } from '../sim/world.ts';
+import { landOf, spotOf } from '../world/whereabouts.ts';
 import { spoken } from './spoken.ts';
 
 /**
@@ -77,15 +78,7 @@ export function createFriends({ world, rows, log, scale, graceMs = GRACE_MS }: F
   /** What stands for `other` towards `me`: says nothing about the account, and is worth nothing to anybody else. */
   const handle = (me: string, other: string): string => createHmac('sha256', secret).update(`${me} ${other}`).digest('hex').slice(0, 16);
 
-  const country = (p: PlayerEntity): string => {
-    const zone = world.zones.get(p.zoneKey)?.def, land = zone?.id === 'continent' ? regionAt(trueX(p.move.x), p.move.z) : null;
-    return land ? REGIONS[land].name : zone?.name ?? 'on the way';
-  };
-  const place = (p: PlayerEntity): string => {
-    const x = trueX(p.move.x), z = p.move.z, spot = placeAt(p.zoneId, x, z), node = p.zoneId === 'frontier' ? nodeAt(x, z) : null;
-    const name = spot ? PLACES[spot].name : node ? NODES[node].name : null, land = country(p);
-    return name && name !== land ? `${name}, ${land}` : land;
-  };
+  const country = (p: PlayerEntity): string => landOf(world, p), place = (p: PlayerEntity): string => spotOf(world, p);
 
   // ── What a client is told ──────────────────────────────────────────────────────
 
@@ -105,7 +98,7 @@ export function createFriends({ world, rows, log, scale, graceMs = GRACE_MS }: F
   };
 
   /** Everybody who can be seen, for all who look. */
-  const crowd = (): { b: Book; p: PlayerEntity; at: string }[] => [...books.values()].filter((b) => b.loaded && b.rel.listed && b.players.length > 0)
+  const crowd = (): { b: Book; p: PlayerEntity; at: string }[] => [...books.values()].filter((b) => b.loaded && b.rel.listed && b.players.length > 0 && !b.shown.own?.unseen)
     .map((b) => ({ b, p: b.shown, at: country(b.shown) })).sort((x, y) => (x.p.name < y.p.name ? -1 : 1));
   const tellAround = (b: Book, all: ReturnType<typeof crowd>): void => {
     if (!b.loaded || b.players.length === 0) return;

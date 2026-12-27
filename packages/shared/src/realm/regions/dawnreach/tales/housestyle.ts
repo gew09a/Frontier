@@ -40,7 +40,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('eastern_count', 'The Eastern Count taken down')], pay: { gear: ['head', 'back', 'ring'] },
   },
   bayonets: {
-    level: 22, name: 'Never Breaks Any', giver: 'tamm', after: ['dark_beacon'], weight: 1.6, hard: true,
+    level: 22, name: 'Never Breaks Any', giver: 'tamm', after: ['the_answer'], weight: 1.6, hard: true,
     text: 'Four thousand bayonets I made, and never a complaint. And there\'s a man on the wall at Barrel Fort, out along the river, and he\'s got one of mine.\n\nI\'ve been arming them. I\'d like my bayonets back.',
     calls: 'You can\'t miss them! They\'re the good ones!',
     wait: 'You can\'t miss them. They\'re the good ones.',
@@ -48,7 +48,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('barrel_fort', 'Barrel Fort taken')], pay: { gear: ['weapon', 'offhand', 'chest'], rarity: 'rare' },
   },
   hayrick: {
-    level: 22, name: 'It\'s Only a Hayrick', giver: 'purl', after: ['vat_nine', 'dark_beacon'], weight: 1.2,
+    level: 22, name: 'It\'s Only a Hayrick', giver: 'purl', after: ['vat_nine', 'the_answer'], weight: 1.2,
     text: 'There\'s soot on my sheets. "It\'s only a hayrick, Mrs Purl. You must have been mistaken."\n\nIt\'s on the north road, with a man on top of it, and it catches fire of an evening. I\'m not mistaken.',
     calls: 'Mind your cuffs! Straw ash gets into the weave!',
     wait: 'Mind your cuffs. Straw ash gets into the weave, and then you\'ve got it for life.',

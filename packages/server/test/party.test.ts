@@ -105,6 +105,16 @@ describe('parties', () => {
     expect(a.party).toBeNull();
   });
 
+  it('can ask others along while the one who led them is away, and he comes back to them as one of them', () => {
+    make();
+    const a = join('Anna'), b = join('Bert'), c = join('Cid'); a.characterId = 'hero-a'; b.characterId = 'hero-b';
+    team(a, b); const { party } = b, was = loaded(a); goAway(a); run(10_000);
+    partyCommand(world, b, { k: 'invite', name: 'Cid' }); expect(errors(b)).toEqual(['Only the leader can invite people.']);
+    run(115_000); expect(heard(b)).toContainEqual({ t: 'chat', from: '', text: 'Bert leads the party now.', ch: 'party' });
+    partyCommand(world, b, { k: 'invite', name: 'Cid' }); partyCommand(world, c, { k: 'accept' }); expect(errors(b)).toEqual([]); expect(c.party).toBe(party);
+    const { player: back } = spawnCharacter(world, was); run(50); expect(back.party).toBe(party); expect(party!.leader).toBe('hero-b'); expect(party!.members).toHaveLength(3);
+  });
+
   it('hear where somebody is together with the news that they are in another land, not a moment later', () => {
     make();
     const a = join('Ann'), b = join('Ben');
@@ -320,6 +330,24 @@ describe('private copies', () => {
     run(40_000);
     expect(c.zoneKey).toBe(zoneKey);
     expect(world.copies.all.get(zoneKey)).toMatchObject({ party: null, owner: `#${c.id}` });
+  });
+
+  it('stay with the one of two who stays, whoever went in first', () => {
+    for (const goes of [0, 1]) {
+      make();
+      const two = [join('Ann'), join('Ben')] as const;
+      team(...two);
+      for (const p of two) movePlayer(world, p, 'drowned_abbey');
+      run(1000);
+      const inside = zoneOf(world, two[0]), left = two[goes]!, stays = two[1 - goes]!;
+      expect(zoneOf(world, two[1])).toBe(inside);
+      partyCommand(world, left, { k: 'leave' });
+      heard(stays);
+      run(31_000);
+      expect(heard(stays).filter((m) => m.t === 'notice')).toEqual([]);
+      expect(zoneOf(world, stays)).toBe(inside);
+      expect(zoneOf(world, left)).not.toBe(inside);
+    }
   });
 
   it('are limited in number, and the oldest empty one makes room', () => {

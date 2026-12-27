@@ -28,7 +28,7 @@ export const LETTERS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('postmistress', 1, 'The Postmistress slain', 'letter_elm')], pay: { gear: ['trinket', 'weapon'], rarity: 'rare' },
   },
   same_hand: {
-    level: 21, name: 'Comparison of Hands', giver: 'crabbe', after: ['spelled', 'dark_beacon'],
+    level: 22, name: 'Comparison of Hands', giver: 'crabbe', after: ['spelled', 'the_answer'],
     text: 'This court has received a complaint. "Please look into the letters." The writer has gone over the word "please" twice.\n\nAsk Mrs. Dunstan in the Drip and Dame Isaura at the keep to lend me one each.',
     calls: 'You will not say what I suspect! And you\'ll remember that I haven\'t said it!',
     wait: 'Two specimens, from two households who have never met. I shall know in a minute.',

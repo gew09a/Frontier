@@ -44,7 +44,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('item_forty', 1, 'Item Forty disposed of', 'drift')], pay: { gear: ['weapon', 'trinket'], rarity: 'rare' },
   },
   hurry: {
-    level: 12, name: 'Helped to Rest', giver: 'idony', after: ['riding_lights'],
+    level: 12, name: 'Helped to Rest', giver: 'idony', after: ['riding_lights'], weight: 1.2,
     text: 'The law says rest. It doesn\'t say how soon. So there are persons on the Stilts road who help, with a rope across the river.\n\nOn Tuesday they helped a ferry. Item, five grapples, to be cut.',
     calls: 'And six of the persons on the other end! Discouraged!',
     wait: 'South over the bridges, where the river doubles back. Look for a rope that\'s tighter than it needs to be.',
@@ -84,7 +84,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('folly', 'Where the window was', { at: by('sallowfen_ruin_3'), r: 20 }), use('folly_page', 6, 'Pages found', 'folly')], pay: { gear: ['head', 'shoulders'] },
   },
   bull: {
-    level: 12, name: 'There\'s a Bull in Longreed', giver: 'marget',
+    level: 12, name: 'There\'s a Bull in Longreed', giver: 'marget', weight: 1.5,
     text: 'There\'s a bull in Longreed. He goes off at dusk like somebody blowing over a jug.\n\nI\'ve a cousin with a rope. Go right into the middle and look, and bring me something of his to show her.',
     calls: 'Don\'t wear red! Or is it that they don\'t mind red?',
     wait: 'West, where it\'s over your head. Follow the bellowing.',

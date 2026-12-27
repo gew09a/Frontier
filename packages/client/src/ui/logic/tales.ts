@@ -108,13 +108,15 @@ export function openPage(me: TaleLog, level: number, country: RegionId | null = 
  * With nothing left in my log that is for me: who in this country has something, the nearest of those whose work suits my level.
  * The boards have work that never ends and are no reason to cross a country. `country`: null is Briarvale.
  * `within`: only work to be done, and only from somebody no further away than this. `alone`: what is meant for two comes after everything else here.
- * Whoever sends me over the border is asked last, when nobody here has anything left for me.
+ * Whoever sends me over the border is asked last, when nobody here has anything left for me. What is only talk can always be asked for (isPast), and the
+ * arrow still does not go back four levels for it. 'anywhere': all countries, for whoever has strayed into one that has nothing for him.
  */
-export function nextOffer(me: TaleLog, level: number, c: ClassId, country: RegionId | null, x: number, z: number, within = Infinity, alone = false): TaleDef | null {
+export function nextOffer(me: TaleLog, level: number, c: ClassId, country: RegionId | null | 'anywhere', x: number, z: number, within = Infinity, alone = false): TaleDef | null {
   const done = (id: string): boolean => me.done.has(id), has = hasOrHad(me); let best: TaleDef | null = null, least = Infinity;
-  for (const d of byCountry(country)) {
+  for (const d of country === 'anywhere' ? OUTSIDE : byCountry(country)) {
     if (d.page || d.repeat || (d.classId && d.classId !== c) || d.minLevel > level || has(d.id) || isPast(d, level, has) || PEOPLE[d.giver].seen || !isNext(d, done, level, has) || closedDungeon(d)) continue;
-    const who = PEOPLE[d.giver], off = isErrand(d) ? 0 : Math.abs(d.level - level), waits = waitsForFriends({ d, ready: false }, level, alone), far = Math.hypot(who.x - x, who.z - z) + (off <= 1 ? 0 : off * 400) + (waits ? ABROAD : 0) + (regionOf(enderOf(d, c)) === country ? 0 : ABROAD * 2);
+    const who = PEOPLE[d.giver], off = isErrand(d) ? 0 : Math.abs(d.level - level), waits = waitsForFriends({ d, ready: false }, level, alone), far = Math.hypot(who.x - x, who.z - z) + (off <= 1 ? 0 : off * 400) + (waits ? ABROAD : 0) + (regionOf(enderOf(d, c)) === regionOf(d.giver) ? 0 : ABROAD * 2);
+    if (level >= d.level + WORD_LEVELS && d.goals.every((g) => g.t === 'talk')) continue;
     if (within < Infinity && (waits || isErrand(d) || off > 1 || Math.hypot(who.x - x, who.z - z) > within)) continue;
     if (far < least) { least = far; best = d; }
   }
@@ -122,6 +124,9 @@ export function nextOffer(me: TaleLog, level: number, c: ClassId, country: Regio
 }
 /** Further than any country is wide. */
 const ABROAD = 1e5;
+/** A word to be carried this many levels below me shows me a way I have long gone. */
+const WORD_LEVELS = 4;
+const OUTSIDE: readonly TaleDef[] = Object.values(TALES).filter((t) => regionOf(t.giver) !== null);
 /** By where the one who has it stands, not by whose book it is in: a quest can begin with a neighbour. */
 const countries = new Map<RegionId | null, readonly TaleDef[]>();
 const byCountry = (r: RegionId | null): readonly TaleDef[] => { let l = countries.get(r); if (!l) countries.set(r, l = Object.values(TALES).filter((t) => regionOf(t.giver) === r)); return l; };

@@ -11,7 +11,7 @@ import type { TaleDraft } from '../../../draft.ts';
  */
 export const LIGHT: Readonly<Record<string, TaleDraft>> = {
   riding_lights: {
-    page: 2, level: 12, name: 'Somebody Left It On', giver: 'wilkin', after: ['arrivals'], weight: 0.6,
+    page: 2, level: 12, name: 'Somebody Left It On', giver: 'wilkin', after: ['arrivals'], weight: 1,
     text: 'A light? That\'ll be a barge. They come down with the lamp still going, and nobody aboard. It can burn for a week. I always think that\'s rather loyal.\n\nWould you turn them down, on the Drift? There are four.',
     calls: 'There\'s a little wheel on the side! Say something to it first! I do!',
     wait: 'There\'s a little wheel on the side. Say something to it first. I do.',
@@ -20,7 +20,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('riding_light', 4, 'Riding lights turned down', 'drift')], pay: { gear: ['head', 'back'] },
   },
   false_lights: {
-    page: 3, level: 13, name: 'There Is No Light', giver: 'idony', after: ['riding_lights'], weight: 0.8,
+    page: 3, level: 13, name: 'There Is No Light', giver: 'idony', after: ['riding_lights'], weight: 0.9,
     text: 'Nib again. Very well. Item, lamps, at Hurry Bend. They hang them out over the shallows, and a barge takes them for a landing. That is your light in the south.\n\nFive, to be put out. After that I should be obliged if nobody saw anything.',
     calls: 'And you need not tell Nib that you went!',
     wait: 'South, over the bridges. They are not even good poles.',
@@ -29,7 +29,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('false_light', 5, 'False lights put out', 'hurry_bend')], pay: { gear: ['wrists', 'legs'] },
   },
   not_a_moth: {
-    page: 4, level: 14, name: 'It Is Not a Moth', giver: 'dribble', after: ['false_lights'], weight: 0.9,
+    page: 4, level: 14, name: 'It Is Not a Moth', giver: 'dribble', after: ['false_lights'], weight: 1.1,
     text: 'They say it is a moth. I have looked at our moths, and they are not it. But I have only ever looked from the back.\n\nLook at four of them from the front. I would like to be wrong. It would be quieter.',
     calls: 'Do not let it look at you first. It is warm, and then it is not.',
     wait: 'They go round and round. That is how one knows it is a moth.',
@@ -37,7 +37,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('lantern_moth', 4, 'Moths, seen from the front', 'lantern_island', 0.75)], pay: { gear: ['neck', 'hands'] },
   },
   unlicensed: {
-    page: 5, level: 14, name: 'Applying for Drainage', giver: 'ambrose', ender: 'dorcas', after: ['not_a_moth'], weight: 0.7,
+    page: 5, level: 14, name: 'Applying for Drainage', giver: 'ambrose', ender: 'dorcas', after: ['not_a_moth'], weight: 0.8,
     text: 'Ah, the light! Marsh gas, my dear friend. It rises, it burns, it sinks. It is the land itself, applying for drainage.\n\nThere are five such flames at the Cuttings. Lay a turf on each, and yours will go out with them. Then do tell my forewoman. She stands and looks at it.',
     calls: 'Do mind the eyebrows! One is never quite the same without!',
     wait: 'A wet turf, and stand to one side.',
@@ -80,7 +80,7 @@ export const LIGHT: Readonly<Record<string, TaleDraft>> = {
     goals: [use('lost_shutter', 5, 'Shutters brought back', 'standing_wood')], pay: { gear: ['shoulders', 'chest'] },
   },
   relief: {
-    page: 10, level: 17, name: 'Out on Loan', giver: 'ines', after: ['short_reed'], weight: 0.8,
+    page: 10, level: 17, name: 'Out on Loan', giver: 'ines', after: ['short_reed'], weight: 0.9,
     text: 'I\'ve had that for a candle. I put the soup on by it.\n\nBut over there they label everything. So if somebody\'s got a lamp out, there\'s a gap on a shelf, and a label. West, among the lamps. Look along four of them, and read me the gap.',
     calls: 'Read it, don\'t take it! She\'ll want to know where to put it back!',
     wait: 'Not the lamps. The place where there isn\'t one.',

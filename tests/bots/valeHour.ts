@@ -621,7 +621,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     return open.reduce((a, b) => (off(b) < off(a) - 1 ? b : a));
   };
   /** Where the arrow has sent him, and there was nothing. */
-  const sent = new Set<string>();
+  /** Pages asked for in vain. Whoever fell on the way there has not asked: he sets out again, four times at the most. */
+  const sent = new Set<string>(), astray = new Map<string, number>();
   /** Whoever stands beside him at the start may be from next door: he is the one who sends him in. */
   const inLand = (o: Spot): boolean => !land.id || regionAt(trueX(o.x), o.z) === land.id || (!!land.from && dist(o, land.from) < 5);
   function* live(): Step {
@@ -651,7 +652,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
       for (const e of zone.npcs.values()) if (e.person && has(e) && (missed.get(e.person.id) ?? 0) < 4) plans.push({ d: d(e.move) + (d(e.move) < 50 ? 0 : 60) + 80 * (missed.get(e.person.id) ?? 0), at: e.move, what: `a golden mark: ${e.person.name}`, run: () => visit(e) });
       // The next page of the country's thread, wherever that is: the arrow goes there of its own accord.
       const page = land.id && tales ? openPage({ log: tales.log, done: new Set([...p.tales.done, ...sent]) }, p.level, land.id) : null;
-      if (page) plans.push({ d: d(PEOPLE[page.giver]) * 0.75, at: PEOPLE[page.giver], what: `the next page: ${PEOPLE[page.giver].name}, ${page.name}`, run: function* () { const had = tales!.log.length + p.tales.done.length; yield* call(page.giver); listen(); if (tales!.log.length + p.tales.done.length === had) sent.add(page.id); } });
+      if (page) plans.push({ d: d(PEOPLE[page.giver]) * 0.75, at: PEOPLE[page.giver], what: `the next page: ${PEOPLE[page.giver].name}, ${page.name}`, run: function* () { const had = tales!.log.length + p.tales.done.length; yield* call(page.giver); listen(); if (tales!.log.length + p.tales.done.length !== had) return; const e = person(page.giver), n = (astray.get(page.id) ?? 0) + 1; astray.set(page.id, n); if ((e && d(e.move) < 8) || n >= 4) sent.add(page.id); } });
       const trainer = [...zone.npcs.values()].find((e) => e.person?.trainer === classId);
       if (trainer && lessons().length > 0) plans.push({ at: trainer.move, d: d(trainer.move) * (lessons().length > 1 ? 0.6 : 0.9), what: 'a lesson', run: () => visit(trainer) });
       // Nothing left to drink, and money in the purse: on the way past, or when it is not far.
