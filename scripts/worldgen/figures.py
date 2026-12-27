@@ -1,6 +1,8 @@
 """Hills that look like something, because a name says so. Each is laid down last, on finished ground, and can be walked up from one side."""
 import numpy as np
 
+import water as H
+
 from relief import smooth
 
 # Name of the place on it, where its middle lies, and where it looks to (degrees, 90 is east).
@@ -38,3 +40,17 @@ def lion(w, floor):
     under = smooth(0, 1.5, high)
     lie = np.interp(u, [-170, 130], [float(np.median(floor[(np.abs(u + 150) < 12) & (np.abs(v) < 30)])), float(np.median(floor[(np.abs(u - 130) < 12) & (np.abs(v) < 30)]))])
     return floor + (lie - floor) * under * smooth(0, 4, high) + high + 1.2 * w.noise(112, 18, 2) * smooth(2, 8, high)
+
+
+def leap(w, h, r, beside):
+    """A river that comes down in one leap needs a cliff to leap from: a horseshoe, open downstream, and on both sides a slope to go round by."""
+    j, x, z = r['leap'], r['x'], r['z']
+    a = np.arctan2(x[j + 4] - x[j - 4], z[j + 4] - z[j - 4])
+    dx, dz = w.xs - 0.5 * (x[j] + x[j + 1]), w.zs - 0.5 * (z[j] + z[j + 1])
+    u, v = dx * np.sin(a) + dz * np.cos(a), dx * np.cos(a) - dz * np.sin(a)
+    lip = 52 * (1 - np.exp(-(v / 70) ** 2)) + 16 * w.noise(113, 45, 3) * smooth(6, 30, np.abs(v))
+    here = (1 - smooth(110, 200, np.abs(v + 40 * w.noise(114, 90, 2)))) * (1 - smooth(70, 180, -u)) * (1 - smooth(90, 230, u)) * smooth(0, 4, beside)
+    top = np.maximum(h, float(r['level'][j]) + 1.4 + 0.07 * beside)
+    foot = np.minimum(h, float(r['level'][j + 1]) + 1.2 + 0.07 * beside + 0.25 * np.maximum(beside - 50, 0))
+    t = smooth(-4, 5, u - lip)
+    return (h + (top + (foot - top) * t - h) * here).astype(np.float32)

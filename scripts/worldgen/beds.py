@@ -7,6 +7,10 @@ from native import fbm
 from relief import HALF, SEED, blur, smooth
 
 
+# Where a river that steps down in many small falls does it in one, because a name says so: the place, and half its width there.
+LEAPS = {'Hest Falls': (920, 2791, 5.5)}
+
+
 def way(pts, seed, wild=16.0, step=8.0):
     """Points of a drawing into a line that swings a little."""
     x, z = np.array([p[0] for p in pts], float), np.array([p[1] for p in pts], float)
@@ -81,7 +85,7 @@ def meet(floor, level, out, room, rise=0.14, wall=2.4, even=None):
     return np.where(floor < 0, floor, np.clip(floor, lower, upper))
 
 
-def shape(r, seed, stay=None, tame=False, young=False, cut=False):
+def shape(r, seed, stay=None, tame=False, young=False, cut=False, leap=None):
     """What a river gets that so far was a line of one width in a plain trough: steps, pools, broad and narrow, a steep bank outside every bend and a bar inside."""
     x, z = r['x'], r['z']
     s, n = H.along(x, z), len(x)
@@ -94,6 +98,15 @@ def shape(r, seed, stay=None, tame=False, young=False, cut=False):
         # Where a road goes through it or over it that nobody lays anew, the water stands as high as it did.
         least = np.maximum.accumulate(np.where(stay > 0.98, r['level'], -1e9)[::-1])[::-1]
         lv = np.minimum.accumulate(np.maximum(lv + (r['level'] - lv) * stay, least))
+    if leap:
+        # All that it falls between seventy metres above the place and a hundred and ten below it falls here.
+        j = leap[0]
+        a, b = np.searchsorted(s, s[j] - 75), min(n - 1, np.searchsorted(s, s[j] + 115))
+        top, foot = r['level'][a], r['level'][b]
+        lv[a:j + 1], lv[j + 1:b + 1] = np.linspace(top, top - 0.8, j + 1 - a), np.linspace(foot + 0.8, foot, b - j)
+        lv = np.minimum.accumulate(lv)
+        middle = np.maximum(middle, leap[1] * (1 - smooth(50, 150, np.abs(s - s[j]))))
+        r = dict(r, leap=j)
     slope = H.ease(np.maximum(-np.gradient(lv, s), 0), 1.2)
     half = widths(lv, s, middle, seed)
     if tame:
@@ -117,6 +130,15 @@ def shape(r, seed, stay=None, tame=False, young=False, cut=False):
     if to_sea:
         bank = np.minimum(bank, 0.35 + 0.4 * lv)
     return dict(r, level=lv, half=half, bedL=half + left, bedR=half + right, deep=0.35 + 0.14 * half + 1.1 * pool, bank=bank, crust=np.zeros(n), shaped=1, seed=seed)
+
+
+def leaps(r):
+    """The point of a line where it leaps, and how wide it is there."""
+    for x, z, half in LEAPS.values():
+        d = np.hypot(r['x'] - x, r['z'] - z)
+        if d.min() < 70 and 14 < d.argmin() < len(d) - 20:
+            return int(d.argmin()), half
+    return None
 
 
 def worth(w, lines, sites):
@@ -232,7 +254,7 @@ def rivers(w, lines, floor, edge, sea, sites, fords=None, tame=False, lakes=None
                 border[there] = 1 - smooth(-10, 40, w.at(w.inside, r['x'][there], r['z'][there]))
                 border[~there] = 1
                 stay = np.maximum(1 - smooth(26, 70, near), border)
-            fresh = shape(r, 200 + i, stay, tame, fords is not None and bool(mine[0]) and not meets(0) and (lakes is None or w.at(lakes, r['x'][:1], r['z'][:1])[0] < 0.1), w.strict)
+            fresh = shape(r, 200 + i, stay, tame, fords is not None and bool(mine[0]) and not meets(0) and (lakes is None or w.at(lakes, r['x'][:1], r['z'][:1])[0] < 0.1), w.strict, leaps(r) if w.strict else None)
             if w.strict:
                 fresh = abroad(w, r, fresh)
             fresh['head'], fresh['mouth'] = 'spring', 'sea' if r['level'][-1] < 0.05 else 'river' if meets(-1) else 'sink'
