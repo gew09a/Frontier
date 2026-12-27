@@ -52,7 +52,7 @@ const THIRD: Piece = passes({
   id: 'third', title: 'Third From the Left', body: 'folk_fisher', name: 'A Man With One Arm Up', comes: 'A man is coming towards you with one arm in the air. There is nothing in his hand',
   opens: [['Are you the one who\'s putting the lamps out?', 3000], ['I was the third from the left.', 2600], ['I\'ve done mine myself. Last night. I just thought, no.', 3000]],
   goes: 'I\'ll go on standing here, then! It\'s only habit!', left: 'He is standing where his lamp was, with his arm up.',
-  stands: 'He would like to show you something', stays: [['Nine years I\'ve held it up. It won\'t come down.', 3200], ['You couldn\'t just... Oh. OH. That\'s lovely.', 3000], ['What do people do, of an evening?', 2800]],
+  stands: 'He would like to show you something', stays: [['A whole year I\'ve held it up. It won\'t come down.', 3200], ['You couldn\'t just... Oh. OH. That\'s lovely.', 3000], ['What do people do, of an evening?', 2800]],
   end: { good: 'He has gone home with both arms at his sides, trying them out.', bad: 'It is up again. He says that it is easier.' }, share: 0.35, coins: 22,
 }, () => spotOf('third'));
 

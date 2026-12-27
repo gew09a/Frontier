@@ -33,7 +33,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['hedge_lane*5', 'farm', 'toll', 'fields*2', 'clippers*2', 'hurdle_makers', 'burnt_farm', 'pinfold'],
   },
   sheepwalks: {
-    name: 'The Sheepwalks', blurb: 'Eleven miles of grass with a sheep on it here and there. There used to be more here than there.', levels: [10, 11], at: by('high_fold', 's', 350), r: 250,
+    name: 'The Sheepwalks', blurb: 'Eleven miles of grass with a sheep on it here and there. It used to be the other way about.', levels: [10, 11], at: by('high_fold', 's', 350), r: 250,
     packs: [{ who: ['down_wolf', 'down_wolf'], share: 3, levels: [10, 10] }, { who: ['down_wolf'], share: 2, levels: [10, 10] }, { who: ['hedge_boar'], share: 2, levels: [10, 10] }, { who: ['tor_ram'], share: 1 }], every: 40,
     heart: 'star_fold',
     growth: { about: [['hawthorn', 22], ['boulder', 16]] },
@@ -82,14 +82,14 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['gallows_row', 'paupers*2', 'tor', 'battle*2', 'mason_yard', 'chapel_ruin', 'burnt_farm'],
   },
   barge_graves: {
-    name: 'The Barge Graves', blurb: 'A bend, a sandbank, and forty years of boats that trusted the wrong lamp.', levels: [12, 13], at: by('hollowdown_landmark_4', 'ne', 60, { want: ['flat'], within: 60 }), r: 180,
+    name: 'The Barge Graves', blurb: 'A bend, a sandbank, and eleven barges that trusted the wrong lamp.', levels: [12, 13], at: by('hollowdown_landmark_4', 'ne', 60, { want: ['flat'], within: 60 }), r: 180,
     packs: [{ who: ['low_water_man'], share: 4 }, { who: ['low_water_netter'], share: 3 }], every: 38,
     heart: 'barge_yard',
     growth: { about: [['log', 26, 'shore'], ['snag', 16, 'shore'], ['willow', 10]] },
     grounds: ['boats*2', 'wreck_line', 'breakers*2', 'ropewalk', 'burnt_hamlet', 'withies'],
   },
   pennyfield: {
-    name: 'Pennyfield', blurb: 'Where the parish buries those who cannot pay. It has been very full for so many empty graves.', levels: [12, 13], at: by('staithe', 'sw', 500, { want: 'flat' }), r: 175,
+    name: 'Pennyfield', blurb: 'Where the parish buries those who cannot pay. It is very full, and very quiet about it.', levels: [12, 13], at: by('staithe', 'sw', 500, { want: 'flat' }), r: 175,
     packs: [{ who: ['penny_shade'], share: 2 }, { who: ['ghoul'], share: 2 }, { who: ['unclaimed'], share: 2 }], every: 38,
     heart: 'potters_field',
     growth: { along: 'poplar', about: [['birch', 26], ['deadtree', 10]] },

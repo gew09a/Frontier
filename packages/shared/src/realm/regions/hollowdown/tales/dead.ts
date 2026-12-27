@@ -8,7 +8,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     text: 'They eat their own. You put one down, and by morning there\'s two, very full.\n\nSo when you\'ve killed one, salt it. Seven of them. Maybe the rest will go off this hill.',
     calls: 'On the open end! You\'ll know which is the open end by then!',
     wait: 'A good handful, on the open end. You\'ll know which is the open end by then.',
-    done: 'One came and sat by the last of them till it got light. It looked at me, the way they used to when I\'d got the knot right.\n\nThirty years. I never once thought about what was under it.',
+    done: 'One came and sat by the last of them till it got light. It looked at me, the way they used to when I\'d got the knot right.\n\nThirty years. I never once thought about what was under my feet.',
     goals: [useOn('Bag of Salt', 'Salting it', 'dead', ['ghoul', 'gorged_ghoul'], 7, 'Ghouls salted', 'gallows_rise')], pay: { gear: ['chest', 'head'] },
   },
   midden: {
@@ -33,7 +33,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     text: 'Half starved, all of them, and it took four of us to lower one. I told Abel. He said that death is heavy.\n\nThere\'s the spade. Open six. I\'d do it, only I\'m the boy. If I\'m wrong, I\'ll ask their pardon.',
     calls: 'I\'ll look the other way! I\'m very good at it!',
     wait: 'It\'s the field with too many crosses for its size. Any six will do. Put the lids back straight.',
-    done: 'Stones. All of them?\n\nHe sold them the prayer and he sold them the plot. We sang over those. I led the singing. I should like to be by myself, please, and then I should like to go on.',
+    done: 'Stones. All of them?\n\nOur Almoner sold them the prayer, and he sold them the plot. We sang over those. I led the singing. I should like to be by myself, please, and then I should like to go on.',
     goals: [use('pauper_grave', 6, 'Graves opened', 'pennyfield')], pay: { gear: ['shoulders', 'hands'] },
   },
   lethera: {
@@ -46,7 +46,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
   },
   paid_in_full: {
     level: 13, name: 'Paid in Full', giver: 'philippa', after: ['pennies'],
-    text: 'There are lights in Pennyfield. It\'s what is left of them, looking for two pennies. Each had a slip from our Almoner, "paid in full".\n\nGet me six. And tell them it\'s been noticed.',
+    text: 'There are lights in Pennyfield. It\'s what is left of the poor, looking for two pennies. Each had a slip from our Almoner, "paid in full".\n\nGet me six. And tell them it\'s been noticed.',
     calls: 'They\'ll have it in the hand! They never let go of a receipt, poor people!',
     wait: 'They\'ll have it in the hand. They never let go of a receipt, poor people.',
     done: 'Hanna Tye, Midsummer. A boy, no name, four years.\n\nIt\'s Brother Osmund\'s writing. He had such a round hand. He taught it to me. And he\'s still there, isn\'t he?',
@@ -54,7 +54,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
   },
   almoner: {
     level: 14, name: 'Other People\'s Pennies', giver: 'philippa', after: ['paid_in_full', 'pennyfield', 'forty_one'], hard: true, weight: 1.7,
-    text: 'He taught me to write. He was kind to anybody who was in front of him. The dead aren\'t in front of you for long.\n\nHe\'s in Pennyfield, sitting on the one real grave there is. Lay him down.',
+    text: 'Brother Osmund taught me to write. He was kind to anybody who was in front of him. The dead aren\'t in front of you for long.\n\nHe\'s in Pennyfield, sitting on the one real grave there is. Lay him down.',
     calls: 'He\'ll want to explain himself! Don\'t let him finish, he\'s very good at it!',
     wait: 'He was the Almoner. He gave it away with one hand. We all watched the one hand.',
     done: 'I\'d never have thought pennies could be so heavy.\n\nSix hundred and twelve. I shall want a lot of candles. No, don\'t help me count. It ought to be somebody from the house.',
@@ -71,9 +71,9 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
   },
   walking_home: {
     level: 14, name: 'Read Them Their Names', giver: 'withy', after: ['high_mark'],
-    text: 'They come up the old bed at night. They\'re going home. Only nobody\'s told them it\'s sixty years.\n\nHere\'s the Sister\'s list. Get them slow, then read them the name, and they\'ll lie down. Seven of them.',
+    text: 'They come up the old bed at night. They\'re going home. Only nobody\'s told them it\'s sixty years.\n\nHere\'s the Sister\'s list. Tire them out, then read them the name, and they\'ll lie down. Seven of them.',
     calls: 'Read it out as if you were calling them in for supper!',
-    wait: 'Get them slow first. Then read it out as if you were calling them in for supper.',
+    wait: 'Tire them out first. Then read it as if you were calling them in for supper.',
     done: 'I heard you go right down the line. "Hanna Tye." And then such a sigh, like taking a pan off.\n\nI\'ve known people buried with six horses who never had it said to them so nicely.',
     goals: [useOn('The Sister\'s List', 'Reading the name', 'weak', ['unclaimed', 'bell_walker'], 7, 'Names read out', 'old_bed')], pay: { gear: ['shoulders', 'ring', 'wrists'] },
   },
@@ -115,7 +115,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     text: 'Corvane was a very good abbot. The roof never leaked. Go in by the porter\'s lodge, with people you trust, or with nobody, and tie up the bell when it\'s over.\n\nThen tell Maud Tansley how many.',
     calls: 'If you see a pair of shoes in there, quite dry, touch them for luck!',
     wait: 'If you see a pair of shoes in there, quite dry, touch them for luck. They were hers.',
-    done: 'Forty-one, and one more. Give me the names slowly.\n\nPhilippa will check it twice, and she\'ll say it\'s one short, and I\'ll tell her: no, love. We\'ve stopped there.',
+    done: 'Forty-one, and one more. Give me the names slowly.\n\nPhilippa will check it twice, and she\'ll say there\'s one missing, and mean herself, and I\'ll tell her: no, love. We\'ve stopped there.',
     goals: [kill('abbot', 1, 'Abbot Corvane laid to rest', 'abbey_water', { inside: 'drowned_abbey' })], pay: { gear: ['weapon', 'chest', 'trinket'], rarity: 'epic', ilvl: 15 },
   },
   home_again: {
@@ -129,7 +129,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
   },
   at_the_door: {
     level: 14, name: 'Somebody at the Door', giver: 'beckett', after: ['walking_home', 'forty_one'], weight: 1.3,
-    text: 'Every night about ten somebody knocks. Two, and then one, as if she had her hands full. She went over with the ferry, two winters back.\n\nWould you walk her down? I\'ll open the door. I\'ll do that part.',
+    text: 'Every night about ten somebody knocks. Two, and then one, as if she had her hands full. She went down with the ferry, two winters back.\n\nWould you walk her to the river? I\'ll open the door. I\'ll do that part.',
     calls: 'Go slow! She had a bad hip!',
     wait: 'Go slow. She had a bad hip.',
     done: 'I heard her stop at the gate, and shut it after her. It never shuts, that gate, you have to lift it.\n\nShe lifted it.',

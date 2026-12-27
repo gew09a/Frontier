@@ -30,7 +30,7 @@ export const HOLLOWDOWN_FINDS = lore({
         '"The shepherds count us and get nine. Then they count their sheep, and get fewer, and blame us. I have seen who takes the sheep. It has two legs and a list."',
         '"The river used to run on the other side of the hill. It changed its mind in one night. That night somebody down there had asked it to."',
         '"Do not lean on my sister Maud. She is only leaning herself."',
-        '"What I said was this: it is not the wolf you hear. They did not care for that, and they broke me up with hammers. The hammers had a white hand on the handle. That was the first time they came. They have been back since."',
+        '"What I said was this: it is not the wolf that takes your sheep. They did not care for that, and they broke me up with hammers. The hammers had a white hand on the handle. That was the first time they came. They have been back since."',
       ],
       whole: 'Put side by side they make one stone about as high as a woman with her chin up. You leave the pieces where they are. She has seen more of the county than the other nine.',
       gives: [coins(1.2), gear('rare', 'ring')],
@@ -52,7 +52,7 @@ export const HOLLOWDOWN_FINDS = lore({
       text('Fleece Wagon', { says: 'Two hundred fleeces, all with the white hand stamped on the skin, and mice in most of them. There is a tally tied to the tail: "From High Fold, freely given." Somebody has underlined "freely" until the paper tore.' }),
       text('Turnip Wagon', { says: 'The Host asked for corn and was sent turnips. They left them by the road to teach people a lesson. The people have come at night and taken the lesson home in sacks. What they missed is down between the boards.' }),
     ],
-    courier: [text('Clerk in a Ditch', { says: 'He has ink on his cuffs and a notch-stick up his sleeve, so he was one of the Host\'s counters. Whoever it was put his hat over his face, which was decent. The sums in his book do not come out, and there is money where they do not.', gives: [coins(0.45), reveal(2, 1200)] })],
+    courier: [text('Clerk in a Ditch', { says: 'He has ink on his cuffs and a notch-stick up his sleeve, so he was one of the Host\'s counters. Whoever it was folded his hands, left over right, and put his hat over his face, which was decent. The sums in his book do not come out, and there is money where they do not.', gives: [coins(0.45), reveal(2, 1200)] })],
     hollow: [
       text('Dew Pond, Dried Out', { says: 'Everybody\'s grandmother dropped something in here for luck and it was too deep to get it back. It is not deep now.', gives: [coins(0.7)] }),
       text('Badger\'s Side Door', { says: 'The badger has dug through somebody\'s hiding place and has thrown it out with the bedding. You are welcome to it. You are not welcome further in.', gives: [coins(0.3), gear('uncommon')] }),
@@ -195,7 +195,7 @@ export const HOLLOWDOWN_FINDS = lore({
       }),
       text('The Wrong Lamp', {
         place: 'barge_graves', thing: 'lamp_post',
-        text: 'A good lamp. You can turn it. One way it says to a barge at night: here is the bend, keep left. The other way it says: straight on, all is well, and there is the sandbank.\n\nThe post is worn bright on that side. On the other is a mark for each of forty years, and under the last of them somebody has cut, very small: "Sorry."',
+        text: 'A good lamp. You can turn it. One way it says to a barge at night: here is the bend, keep left. The other way it says: straight on, all is well, and there is the sandbank.\n\nThe post is worn bright on that side. On the other are eleven marks, one for each barge, and under the last of them somebody has cut, very small: "Sorry."',
         choices: [
           may('Turn it the right way', 'It squeals. It has not gone that way in a long time, and there are people here who know the sound.', [foes(['hollowdown:low_water_man', 'hollowdown:low_water_netter'], [coins(1), gear('uncommon')], 'That night a barge comes round the bend with her bell going, and keeps left. Somebody on her waves, not at you, only at the lamp.')], { note: 'They will hear it' }),
           may('Take the oil out', 'No lamp at all is better than that one. It is good oil. You are paid for it in Nether Staithe, by weight, and nobody asks where it is from. They shake your hand for rather a long time.', [coins(0.9)]),

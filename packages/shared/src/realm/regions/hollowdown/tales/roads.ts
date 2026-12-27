@@ -41,7 +41,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
   },
   ninety_three: {
     level: 11, name: 'Ninety-Three and a Dog', giver: 'perkin', ender: 'dorrie', after: ['man_with_tape'], minLevel: 10,
-    text: 'I was bringing ninety-three to market. They let the sheep through and kept them, and they let me sit here.\n\nWould you walk me to the inn? I want to think what to say.',
+    text: 'I was bringing ninety-three to market. They let the sheep through, and shut the bar behind them. So I\'m sitting here.\n\nWould you walk me to the inn? I want to think what to say.',
     calls: 'The dog comes too. He bites, only it\'s never been the right people.',
     wait: 'You go first. I\'ll look at your back, and then I don\'t have to look at the hedge.',
     done: 'Sit him down by the fire, and the dog under. He can have the soup that\'s for people.\n\nRosamund lost a whole flock at his age, in a fog. She\'s not told anybody else.',
@@ -57,7 +57,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
   },
   mag: {
     level: 12, name: 'The Keeper of Tolls', giver: 'penn', after: ['tokens', 'tollgate'], hard: true, weight: 1.6,
-    text: 'Mag Harrow kept the last honest gate in the county, four years without pay. Then she decided that the road owed her.\n\nShe\'s in the hedges, at the post with her chair on it.',
+    text: 'Mag Harrow kept the last honest gate in the county, four years without pay. Then she decided that the road owed her.\n\nShe\'s still in the hedges. Look for the watch post with her chair on it.',
     calls: 'I should come! She\'s godmother to my girl! And mind, she calls her lads!',
     wait: 'She\'ll ask you what you\'re carrying. She always did. It\'s how she said good morning.',
     done: 'Her key. It\'s for a gate that isn\'t there.\n\nShe kept a book. Every penny, every name, and at the foot of each page what the King owes her. It isn\'t even much.',
@@ -109,7 +109,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     text: 'Anybody can hit what they\'re looking at. I want you to go and be looked at.\n\nThe bank above the Millrace, the top of Gallows Rise, the grass between the Aunts.',
     calls: 'Don\'t shoot it! Tell me which way the wind was!',
     wait: 'If you didn\'t see anything, go back. There was something.',
-    done: 'West, and west, and at the mill none at all. That\'s why you\'ve still got your hand on your knife.\n\nThat\'s the lesson. The bow\'s only for afterwards. Take a better one.',
+    done: 'West, and west, and at the mill none at all. No wind is no warning. That\'s why you\'ve still got your hand on your knife.\n\nThat\'s the lesson. The bow\'s only for afterwards. Take a better one.',
     goals: [{ t: 'explore', area: 'millrace', at: by('millrace', { want: 'high' }), r: 24, label: 'The bank above the mill' }, { t: 'explore', area: 'gallows_rise', at: by('gallows_rise', { want: 'high' }), r: 24, label: 'The top of Gallows Rise' }, { t: 'explore', area: 'nine_aunts', r: 26, label: 'The grass between the Aunts' }], pay: { gear: ['weapon', 'offhand'], ilvl: 12 }, weight: 1.2,
   },
   // The way out, to the north: without it nobody here ever said that there is a wood up there, with work in it.
