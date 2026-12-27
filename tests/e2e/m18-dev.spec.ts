@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import pg from 'pg';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { read, settle, snap, watchErrors } from './helpers.ts';
 import { BASE_URL, startPersistentGame, type PersistentGame } from './persistent.ts';
@@ -191,6 +192,48 @@ test('the one who runs the game sees everybody, goes to them and helps; nobody e
     await panel(his).getByRole('button', { name: 'Show', exact: true }).click();
     await expect(panel(his).locator('.dev__letters')).toContainText('Nobody has written anything.');
     await snap(his, 'm18-server');
+    await his.keyboard.press('F10');
+  });
+
+  await test.step('every account there is: the one she made among them, found by name, and the way from there to her', async () => {
+    // So many others that there is a second page. The names are made up.
+    const db = new pg.Client({ connectionString: game.database });
+    await db.connect();
+    await db.query(`with a as (insert into accounts (username, username_key, password_hash, created_at) select 'player.' || i, 'player.' || i, 'none', now() - i * interval '9 hours' from generate_series(1, 118) i returning id, substr(username, 8)::int as i)
+      insert into characters (account_id, name, name_key, class_id, level, zone, x, z, yaw, last_played_at, played_ms, deleted_at)
+      select id, v.n || ' ' || translate(i::text, '0123456789', 'abcdefghij'), lower(v.n) || ' ' || translate(i::text, '0123456789', 'abcdefghij'), v.c, 1 + (i * 7 + v.k) % 20, 'briarvale', (i * 13) % 90, (i * 29) % 90, 0, case when i % 9 = 0 then null else now() - (i * i) * interval '11 minutes' end, i * 731000, case when v.k = 3 then now() end
+      from a, (values (1, 'Rook', 'warrior'), (2, 'Wren', 'ranger'), (3, 'Moth', 'mage')) v(k, n, c) where v.k <= i % 4`);
+    await db.end();
+    await his.keyboard.press('F10');
+    await panel(his).locator('.town__tab', { hasText: 'Accounts' }).click();
+    const page = panel(his).locator('.accts'), list = page.locator('.accts__list .acct'), hers_ = page.locator('.acct[data-account="dev.two"]');
+    await expect(list).toHaveCount(100);
+    await expect(page.locator('[data-filter=all]')).toContainText('120'); await expect(page.locator('[data-filter=now]')).toContainText('2');
+    await expect(hers_).toContainText('Online now'); await expect(hers_).toContainText('Isolde'); await expect(page.locator('.acct[data-account="dev.one"]')).toContainText('you');
+    await expect(page).toContainText('Time played is counted since');
+    await snap(his, 'm18-accounts');
+    await page.getByRole('button', { name: 'Further' }).click();
+    await expect(list).toHaveCount(20); await expect(page).toContainText('101 to 120 of 120');
+    await page.locator('[data-filter=never]').click();
+    await expect(page.locator('.accts__list')).toContainText('never came in');
+    await page.locator('[data-filter=all]').click();
+    // By the name of a character: that takes one to the account.
+    await page.getByLabel('Name of an account or a character').fill('isol');
+    await expect(list).toHaveCount(1); await expect(hers_).toBeVisible();
+    await snap(his, 'm18-accounts-search');
+    const text = await page.innerText();
+    expect(text).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-/);
+    await his.setViewportSize({ width: 1100, height: 560 });
+    await page.getByLabel('Name of an account or a character').fill('');
+    await expect(list).toHaveCount(100);
+    // Everything one can press is inside the window, and nothing hangs out of the page sideways.
+    for (const b of await page.locator('.accts__filter, .accts__top .btn, .accts__foot .btn:visible').all()) { const x = (await b.boundingBox())!, w = (await panel(his).boundingBox())!; expect(x.x).toBeGreaterThanOrEqual(w.x); expect(x.x + x.width).toBeLessThanOrEqual(w.x + w.width); expect(x.y + x.height).toBeLessThanOrEqual(w.y + w.height); }
+    expect(await page.locator('.accts__list').evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+    await snap(his, 'm18-accounts-small');
+    await his.setViewportSize({ width: 1366, height: 650 });
+    await hers_.getByRole('button', { name: 'To the player' }).click();
+    await expect(row).toHaveClass(/is-found/); await expect(row.getByRole('button', { name: 'Watch' })).toBeVisible();
+    expect(await hers.evaluate(() => [...window.__wire!.heard].filter((t) => t.startsWith('dev')))).toEqual([]);
     await his.keyboard.press('F10');
   });
 
