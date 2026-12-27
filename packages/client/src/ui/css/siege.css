@@ -88,7 +88,7 @@
 .boon { position: relative; width: 36px; height: 36px; background: #1f4c52; border: 2.5px solid var(--ink); outline: 2px solid var(--brass-mid); outline-offset: -4.5px; pointer-events: auto; }
 .boon[data-kind=affix] { background: #4b1d2a; outline-color: #ff6a24; }
 .boon__art { position: absolute; inset: 3px; }
-.boon__time { position: absolute; left: -6px; right: -6px; bottom: -8px; text-align: center; font: 700 12px/1 var(--sans); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.boon__time { position: absolute; left: -6px; right: -6px; bottom: -8px; text-align: center; font: 700 max(12px, var(--least))/1 var(--sans); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
 
 /* ── On the map ───────────────────────────────────────────────────────────── */
 .spot__siege { position: absolute; inset: 4% -14% -10%; display: none; transform-origin: bottom; pointer-events: none; }

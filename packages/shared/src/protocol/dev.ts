@@ -37,7 +37,15 @@ export type OwnerDevCommand =
   // And this is only looked at.
   | { k: 'health' }
   /** What players have written to the developer in the last days. */
-  | { k: 'letters'; days: number };
+  | { k: 'letters'; days: number }
+  /** Every account there is, a page at a time. `q`: part of the name of the account or of one of its characters. `again`: the same question once more, by itself. */
+  | ({ k: 'accounts'; again?: true } & AccountQuestion);
+
+export const ACCOUNT_SORTS = ['last', 'created', 'played', 'level'] as const, ACCOUNT_FILTERS = ['all', 'now', 'day', 'week', 'never'] as const;
+export type AccountSort = /** Who is here, then who was here last. */ (typeof ACCOUNT_SORTS)[number];
+export type AccountFilter = /** `never`: made, and never came into the world. */ (typeof ACCOUNT_FILTERS)[number];
+export interface AccountQuestion { q: string; sort: AccountSort; filter: AccountFilter; /** From 0. */ page: number }
+export const ACCOUNTS_A_PAGE = 100;
 
 export type HeldWeather = 'rain' | 'clear' | null;
 export interface DevHealth {
@@ -53,6 +61,32 @@ export interface DevHealth {
 }
 /** Written by players. To be read, and nothing else: nothing acts on it. */
 export interface DevLetter { at: string; kind: string; name: string | null; level: number | null; where: string | null; text: string }
+
+/** `at`: where he is, or was when he was last saved; null: nobody knows. `gone`: deleted by whoever it belonged to. `fresh`: never entered the world. */
+export interface DevAccountCharacter { name: string; classId: ClassId; level: number; at: string | null; gone: boolean; fresh: boolean; /** Is being played. */ on: boolean }
+/** What the one who runs the game sees of an account: no id, no address, nothing one could log in with. Times are ms since 1970. */
+export interface DevAccount {
+  name: string; created: number;
+  /** In the world, that is; null: never. */
+  last: number | null;
+  /** Entity id of the character that is being played, as in DevPerson. */
+  here: number | null;
+  /** It is his own. */
+  me: boolean;
+  /** Seconds played, as far as they have been counted. */
+  played: number;
+  characters: DevAccountCharacter[];
+  /** So many more characters than are listed. */
+  more: number;
+}
+export interface DevAccounts {
+  /** Of all accounts, whatever was asked for: how many there are, are here, were here in the last 24 hours and 7 days, never came in, and were made in the last 7 days. */
+  counts: { all: number; now: number; day: number; week: number; never: number; made: number };
+  /** How many fit the question, and those on this page of it. */
+  hits: number; rows: DevAccount[];
+  /** Since when time played is counted. */
+  since: number | null;
+}
 
 /** Minutes somebody can be kept from writing in one go. */
 export const MUTE_MAX_MIN = 1440;
@@ -83,5 +117,7 @@ export type OwnerServerMsg =
   | { t: 'devPeople'; people: DevPerson[] }
   | { t: 'devHealth'; health: DevHealth }
   | { t: 'devLetters'; letters: DevLetter[] }
+  /** Null: the database is slow, or away. With the question it answers. */
+  | { t: 'devAccounts'; to: AccountQuestion; list: DevAccounts | null }
   /** To everybody: the clock on the server's wall has been set, or the weather is held. `held`: it is not as it would be by itself. */
   | { t: 'sky'; wall: number; weather: HeldWeather; held: boolean };

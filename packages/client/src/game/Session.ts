@@ -296,8 +296,9 @@ export function createSession(d: SessionDeps): Session {
       case 'shop': state.shop = m.vendor ? { npc: m.npc, vendor: m.vendor, buyback: m.buyback, rate: m.rate ?? 1 } : null; bus.emit({ e: 'local:shop' }); break;
       case 'trainer': state.trainer = m.open ? m.npc : null; bus.emit({ e: 'local:trainer' }); break;
       case 'sieges': state.sieges = m.sieges; state.modifiers = m.modifiers; bus.emit({ e: 'local:sieges' }); break;
-      case 'party': state.party = partyView(m.party, state.party, state.vitals); bus.emit({ e: 'local:party' }); break;
+      case 'party': state.party = partyView(m.party, state.party, state.vitals); if (!m.party) state.mateTales = []; bus.emit({ e: 'local:party' }); break;
       case 'partyVitals': state.vitals = m.v; applyVitals(state.party, m); break;
+      case 'partyTales': state.mateTales = m.tales; break;
       case 'partyPing': state.pings = pinged(state.pings, { who: m.who, x: m.x, z: m.z, at: performance.now() }); bus.emit({ e: 'local:partyPing' }); break;
       case 'partyInvite': state.invite = m.from === null ? null : { from: m.from, until: m.until }; bus.emit({ e: 'local:invite' }); break;
       case 'barterAsk': state.barterAsk = m.from === null ? null : { from: m.from, until: m.until }; bus.emit({ e: 'local:barterAsk' }); break;
@@ -307,6 +308,7 @@ export function createSession(d: SessionDeps): Session {
       case 'friendWord': bus.emit({ e: 'local:friendWord', ok: m.ok, text: m.text }); break;
       case 'sky': setWall(m.wall); decreeWeather(m.weather); bus.emit({ e: 'local:sky', held: m.held }); break;
       case 'devHealth': bus.emit({ e: 'local:devHealth', health: m.health }); break;
+      case 'devAccounts': bus.emit({ e: 'local:devAccounts', to: m.to, list: m.list }); break;
       case 'devLetters': bus.emit({ e: 'local:devLetters', letters: m.letters }); break;
       case 'devSelf': state.desk = { self: m, people: state.desk?.people ?? [] }; bus.emit({ e: 'local:desk' }); break;
       case 'devPeople': if (state.desk) { state.desk = { ...state.desk, people: m.people }; bus.emit({ e: 'local:deskPeople' }); } break;

@@ -40,4 +40,4 @@
 .land__find .land__art { width: 17px; height: 17px; margin: -8.5px; }
 .land__find.is-done .land__art { width: 14px; height: 14px; margin: -7px; opacity: .72; filter: saturate(.55); }
 .land__find.is-told .land__art { width: 19px; height: 19px; margin: -14px -9.5px; }
-.land__find .land__site { left: 11px; font-size: 11px; font-style: italic; }
+.land__find .land__site { left: 11px; font-size: max(11px, var(--least)); font-style: italic; }

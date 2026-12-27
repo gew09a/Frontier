@@ -9,7 +9,7 @@ const MINUTES = [['5', '5 minutes'], ['10', '10 minutes'], ['30', '30 minutes'],
 export const lasted = (s: number): string => { const m = Math.floor(s / 60); return m < 1 ? 'just now' : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
 
 /** Who is playing, and what I can do for them, or about them. */
-export function peoplePage(ui: Ui, page: HTMLElement): { draw(): void } {
+export function peoplePage(ui: Ui, page: HTMLElement): { draw(): void; /** This one, wherever he stands in the list. */ find(id: number): void } {
   const { state, intents } = ui.g, top = div('dev__row dev__top', page);
   const map = tick(top, 'Show everybody on the maps', true, (on) => intents.dev({ k: 'people', on }));
   button(top, 'World map', () => { ui.windows.toggle('dev', false); ui.windows.toggle('land', true); }, true);
@@ -39,7 +39,17 @@ export function peoplePage(ui: Ui, page: HTMLElement): { draw(): void } {
     };
   };
   const rows = new Map<number, ReturnType<typeof row>>();
+  /** Looked for, and not on the list yet. */
+  let wanted: number | null = null;
+  const point = (): void => {
+    const r = wanted === null ? undefined : rows.get(wanted);
+    if (!r) return;
+    wanted = null;
+    for (const o of rows.values()) o.el.classList.toggle('is-found', o === r);
+    r.el.scrollIntoView({ block: 'nearest' });
+  };
   return {
+    find(id) { wanted = id; if (!state.desk?.self.people) intents.dev({ k: 'people', on: true }); point(); },
     draw() {
       const all = state.desk?.people ?? [], on = state.desk?.self.people ?? false;
       map.el.checked = on;
@@ -48,6 +58,7 @@ export function peoplePage(ui: Ui, page: HTMLElement): { draw(): void } {
       for (const [id, r] of rows) if (!shown.some((p) => p.id === id)) { r.el.remove(); rows.delete(id); }
       // Whoever is there stays the same element: a button that is exchanged while it is pressed is never clicked.
       for (const p of shown) { let r = rows.get(p.id); if (!r) rows.set(p.id, r = row(p.id)); r.show(p); }
+      point();
     },
   };
 }

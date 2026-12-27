@@ -10,6 +10,7 @@ import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { createPrimer, type Primer } from './priming.ts';
 import { breathe } from '../steps.ts';
 import { nearestFirst, paintFrom } from './order.ts';
+import { beginsLight } from './cards.ts';
 import { pictureSize } from './size.ts';
 import { createSmooth, type Smooth } from './smooth.ts';
 import { applyRendererGrade, bePainted, loadSurfaces, surfaceUniforms, viewFocus } from './materials/index.ts';
@@ -160,6 +161,8 @@ export interface Renderer {
   readonly cardMs: number;
   /** Hear how long the graphics card takes for a picture now and then. */
   onGpuTime(fn: ((ms: number) => void) | null): void;
+  /** The player is in a fight: then the picture gets no finer. */
+  fighting(on: boolean): void;
   /** The environment has already moved its sun, sky and shadow frustum for this frame. */
   render(frameMs: number): void;
   dispose(): void;
@@ -190,7 +193,8 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   const memory = `frontier.fit:${backend.card}`, recall = (): { rich?: boolean; sharp?: boolean; settled?: unknown; of?: string } => { try { return (JSON.parse(localStorage.getItem(memory) ?? '{}') ?? {}) as { rich?: boolean }; } catch { return {}; } };
   const kept = recall();
   let settled = kept.of === GAME_VERSION ? readSettled(kept.settled) : null, rich = kept.rich === true, sharp = kept.sharp === true;
-  const fit = createAdaptive(backend.software, { rich, sharp, settled });
+  // Of a card that is here for the first time only the name is known.
+  const fit = createAdaptive(backend.software, { rich, sharp, settled, light: !rich && beginsLight(backend.card, { ...opts.settings, graphics: graphicsNow(), bore: readSettled(kept.settled) }) });
   const same = (a: Settled | null, b: Settled): boolean => a !== null && a.scale === b.scale && a.blades === b.blades && a.shadows === b.shadows && a.finish === b.finish && a.slow === b.slow;
   const remember = (): void => {
     // What somebody has asked for says nothing about what the machine bears.
@@ -260,6 +264,7 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
     get bears() { return { quality: graphicsNow() === 'auto' ? quality : graphicsNow(), blades: blades(), shadows: shadowed(), finish: finished(), detail: detail(), wantsShadows: opts.settings.shadows }; },
     get cardMs() { return cardMs; },
     onGpuTime(fn) { told = fn; },
+    fighting(on) { fit.fight(on); },
     get lost() { return lost; },
     stats: backend.stats,
     get width() { return width; },
