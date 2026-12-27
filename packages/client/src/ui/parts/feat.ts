@@ -56,8 +56,8 @@ export function createFeats(ui: Ui, top: HTMLElement): Part {
   /** What to do with it, as things stand. */
   const advice = (): string => {
     const key = keyOfEntry(state.bar, now_!.abil, ui.key), me = state.me!;
-    if (now_!.rank > 1) return key ? `Still on {${key}}` : 'Press {P} to find it';
-    if (!key) return 'Press {P} and drag it onto your bar';
+    if (now_!.rank > 1) return key ? `Still on {${key}}` : `Press {${ui.key('spellbook')}} to find it`;
+    if (!key) return `Press {${ui.key('spellbook')}} and drag it onto your bar`;
     const straw = [...state.entities.values()].some((e) => e.def === 'straw_man' && e.state !== 'dead' && Math.hypot(e.x - me.x, e.z - me.z) < STRAW_M);
     return straw ? `{${ui.key('targetNext')}} picks the Straw Man, {${key}} does the rest` : `It lies on {${key}}`;
   };

@@ -5,6 +5,7 @@ import type { CraftState, TradeId } from '@frontier/shared/crafts';
  */
 import type * as THREE from 'three';
 import type { Graphics } from './render/graphics.ts';
+import type { HudId } from './input/bindings.ts';
 import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleAnswer, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, BarterCommand, WireBarter, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
   FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch,
@@ -325,6 +326,8 @@ export type ClientEvent =
   | { e: 'local:ways'; open: { npc: number; here: string } | null }
   /** A place on the bar with something to eat or drink in it was used. */
   | { e: 'local:useGood'; entry: string }
+  /** Something of the HUD's own was asked for with the mouse (its keys it hears itself, see ui/keys.ts). */
+  | { e: 'local:hud'; id: HudId }
   /** state.build has been replaced: something learned, forgotten or grown. */
   | { e: 'local:build' }
   /** state.bar has been replaced. */

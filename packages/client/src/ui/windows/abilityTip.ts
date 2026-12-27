@@ -1,4 +1,5 @@
 import { ABILITIES, RANK_NAMES, TALENTS, ranksOf, type Ability, type PlayerAbilityDef } from '@frontier/shared';
+import { selfKeyOfEntry } from '../logic/barKeys.ts';
 import { describe, facts, inHands, myView, overTime, type PowerView } from '../logic/abilityText.ts';
 import { nextRank, slotLesson } from '../logic/lessons.ts';
 import { tipFacts, tipText, tipTitle } from '../parts/tooltip.ts';
@@ -20,6 +21,10 @@ export function abilityTip(into: HTMLElement, ui: Ui, id: string, hint = '', vie
   tipText(into, describe(def, view));
   const more = overTime(def, view);
   if (more) tipText(into, more);
+  if (rank > 0 && base.target === 'ally') {
+    const key = selfKeyOfEntry(state.bar, id, (a) => ui.key(a, true));
+    tipText(into, `Goes to the friend you have targeted, otherwise to you.${key ? ` ${key}: always to you.` : ''}`, 'is-dim');
+  }
   const by = (def as Partial<Ability>).by ?? [];
   if (by.length > 0) tipText(into, `Shaped by ${by.map((t) => TALENTS[t]?.name ?? t).join(', ')}`, 'is-gold');
   if (rank === 0 && !base.talent) {

@@ -9,7 +9,10 @@
 
 .uf__head { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
 .uf__name { flex: 0 0 auto; max-width: 100%; font: 700 16px/1.15 var(--serif); color: var(--bone); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 2px 0 var(--ink); }
-.uf--me .uf__name { padding-left: 2px; }
+.uf--me .uf__name { padding-left: 2px; flex: 0 1 auto; }
+.uf__key { margin-left: auto; padding-right: 3px; font: 700 10px/12px var(--sans); color: var(--bone-dim); }
+.hud .uf__pick { position: absolute; inset: 0; }
+.uf--me.is-target { filter: drop-shadow(0 0 0 #ffe9a8) drop-shadow(0 0 5px #ffc94d); }
 /* Who it is comes first: the byname gives way, and not the name. */
 .uf__title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 700 12px/1.2 var(--sans); color: #ffb35c; white-space: nowrap; }
 .uf__title:empty { display: none; }

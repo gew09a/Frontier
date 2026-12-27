@@ -1,5 +1,4 @@
-import { div, flagOf, h } from '../dom.ts';
-import { keyLabel } from '../logic/format.ts';
+import { div, flagOf, h, textOf } from '../dom.ts';
 import { DUNGEON_IDS, type DungeonId } from '@frontier/shared';
 import { SLASH_HELP, slashOf } from '../../game/party/partyState.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -19,7 +18,8 @@ export function createChat(ui: Ui): Chat {
   const form = h('form', 'chat__form', el);
   const input = h('input', 'chat__input', form, { type: 'text', maxlength: 200, autocomplete: 'off', spellcheck: 'false', placeholder: 'Say something', 'aria-label': 'Chat message' });
   const hint = h('button', 'chat__hint', el, { type: 'button', tabindex: '-1' });
-  div('keycap', hint, keyLabel('Enter'));
+  const cap = textOf(div('keycap', hint));
+  ui.onKeys(() => cap(ui.key('chat')));
   hint.append('Chat');
   const open = flagOf(el, 'is-open');
   const lines: { el: HTMLElement; at: number; old: boolean }[] = [];

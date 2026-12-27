@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { onSheet, BAR_ROW, BAR_SLOTS, ENEMIES, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { onSheet, BAR_SLOTS, ENEMIES, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, FeedbackNote, GameContext } from '../contracts.ts';
 import { createFrameMeter } from '../debug/frameLog.ts';
-import { storedBindings, type ActionId } from '../input/bindings.ts';
+import { isHud, storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
 import { ensureLand } from '../net/land.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
@@ -136,6 +136,7 @@ export function createGame(o: GameOptions) {
     interact: () => intents.interactNearest(),
     targetNext: () => intents.targetNearest(),
     targetPrev: () => intents.targetPrevious(),
+    zoomIn: () => orbit.zoom(-1), zoomOut: () => orbit.zoom(1),
     targetSelf: () => intents.targetMember(0), party2: () => intents.targetMember(1), party3: () => intents.targetMember(2), party4: () => intents.targetMember(3), party5: () => intents.targetMember(4),
     cancel: () => { intents.cancel(); },
     debugOverlay: () => o.onToggleDebug(),
@@ -144,16 +145,24 @@ export function createGame(o: GameOptions) {
   };
   for (let i = 0; i < BAR_SLOTS; i++) {
     runAction[`slot${i + 1}` as ActionId] = () => intents.useSlot(i);
-    if (i < BAR_ROW) runAction[`self${i + 1}` as ActionId] = () => intents.useSlot(i, true);
+    runAction[`self${i + 1}` as ActionId] = () => intents.useSlot(i, true);
   }
 
   const input = createInput(o.canvas, bindings, {
-    onAction: (a) => { if (state.connected || a === 'debugOverlay') runAction[a]?.(); },
+    onAction(a) {
+      if (isHud(a)) { if (state.connected) bus.emit({ e: 'local:hud', id: a }); return; }
+      if (state.connected || a === 'debugOverlay') runAction[a]?.();
+    },
     onClick(button, at) {
       if (!state.connected) return;
       const id = picker.at(at.x, at.y);
-      // Clicking bare ground keeps the target: a missed click must not cost you the fight.
-      if (id === null) return;
+      if (id === null) {
+        // Clicking bare ground keeps the target: a missed click must not cost you the fight. Nor must one that lands on
+        // my own back, which is in the middle of the picture: while a living enemy is picked, also on the way to him, the frame and the key are there for that.
+        const foe = state.target?.hostile && state.target.state !== 'dead';
+        if (button === 'left' && !foe && picker.onSelf(at.x, at.y)) intents.setTarget(state.selfId);
+        return;
+      }
       if (button === 'left') intents.setTarget(id); else intents.useEntity(id);
     },
     onLook: (dx, dy) => { if (state.connected) orbit.look(dx, dy); },

@@ -73,7 +73,7 @@ export function createHotbar(ui: Ui, bar: HTMLElement, interrupt: InterruptWatch
   // ── The weapon itself: always there, never moved ──
   const auto = build(-1, first, 'hb__slot--auto');
   auto.el.setAttribute('aria-label', 'Auto-attack');
-  auto.key(ui.key('toggleAuto'));
+  ui.onKeys(() => auto.key(ui.key('toggleAuto')));
   auto.el.addEventListener('click', () => intents.toggleAuto());
   ui.tips.attach(auto.el, (into) => {
     const c = state.classId;
@@ -89,7 +89,7 @@ export function createHotbar(ui: Ui, bar: HTMLElement, interrupt: InterruptWatch
 
   const slots = Array.from({ length: BAR_SLOTS }, (_, i): Slot => {
     const s = build(i, i < BAR_ROW ? first : second, i < BAR_ROW ? '' : 'hb__slot--small');
-    s.key(ui.key(slotAction(i)));
+    ui.onKeys(() => s.key(ui.key(slotAction(i))));
     s.el.dataset.slot = String(i);
     s.el.addEventListener('click', () => intents.useSlot(i));
     // In a fight the other button is for looking around, and a slip must not cost an ability.

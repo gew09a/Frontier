@@ -163,7 +163,8 @@ export const createHud: CreateModule = (g): GameModule => {
     get h() { return size.h; },
     get scale() { return size.scale; },
     get calm() { return motion.matches || g.settings.reduceFlashing; },
-    key: (a) => { const k = bindings.keysFor(a)[0]; return k ? keyLabel(k) : ''; },
+    key: (a, long) => { const k = bindings.keysFor(a)[0]; return k ? keyLabel(k, long) : ''; },
+    onKeys(write) { write(); off.push(bindings.onChange(write)); },
     on<E extends ClientEvent['e']>(type: E, fn: (ev: ClientEventOf<E>) => void) { off.push(g.bus.on(type, fn)); },
   };
 
@@ -202,8 +203,8 @@ export const createHud: CreateModule = (g): GameModule => {
     createCharacterWindow(ui, drag), /* These open the bag, and it must not stand there empty for a frame. */ bank, shop, barter, createBagWindow(ui, bank, shop, barter, eating, drag, toBar, craft.stores), createLoot(ui, toaster), toaster, offers, talk, craft, trainer, ways, folk, town, meet, createFindsWindow(ui), createMapWindow(ui, mapSheet, tracking, calendar), createValeMap(ui, mapSheet, tracking), createLandMap(ui, mapSheet, tracking), createHallMap(ui, mapSheet), createLogWindow(ui, tracking, openMap), createSpellbook(ui, toBar), createTalentWindow(ui), createFriendsWindow(ui, chat), feedback, createMenu(ui, openMap, town.open),
   ];
   createDevTools(ui);
-  createSettingsWindow(ui, { rescale: resize, keysFor: bindings.keysFor });
-  off.push(installKeys(ui, { chat, death, dialogs: { offers, talk, shop, trainer, ways, folk, meet, craft }, map: openMap, town: town.open, craft: craft.toggle, barter }));
+  createSettingsWindow(ui, { rescale: resize, bindings });
+  off.push(installKeys(ui, bindings, { chat, death, dialogs: { offers, talk, shop, trainer, ways, folk, meet, craft }, map: openMap, town: town.open, craft: craft.toggle, barter }));
 
   const online = flagOf(root, 'is-offline'), calm = flagOf(root, 'is-calm'), deadFlag = flagOf(root, 'is-dead');
   return {
