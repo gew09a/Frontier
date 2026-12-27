@@ -4,6 +4,7 @@ import type { KitEntry } from '../structures.ts';
 import { COAST, COAST_LIT } from './coast.ts';
 import { GLOAM, GLOAM_LIT } from './gloam.ts';
 import type { Lit } from './lit.ts';
+import { FROST, FROST_LIT } from './frost.ts';
 import { DUNES, DUNES_LIT } from './dunes.ts';
 import { JADE, JADE_LIT } from './jade.ts';
 import { VELDT, VELDT_LIT } from './veldt.ts';
@@ -11,9 +12,9 @@ import { MARCH, MARCH_LIT } from './march.ts';
 import { REACH, REACH_LIT } from './reach.ts';
 
 /** What the places from Skerrow to the Riven are known for. One file for each country; what one runs into stands in shared/realm/wonders/kinds.ts. */
-export const WONDER_KIT: Readonly<Record<WonderStructureKind, KitEntry>> = { ...COAST, ...REACH, ...MARCH, ...VELDT, ...JADE, ...DUNES, ...GLOAM };
+export const WONDER_KIT: Readonly<Record<WonderStructureKind, KitEntry>> = { ...COAST, ...REACH, ...MARCH, ...VELDT, ...JADE, ...DUNES, ...FROST, ...GLOAM };
 /** What of it shines after dark, and how far over the ground. A ship has more than one lamp. */
-export const WONDER_LIT: Readonly<Partial<Record<WonderStructureKind, readonly Lit[]>>> = { ...COAST_LIT, ...REACH_LIT, ...MARCH_LIT, ...VELDT_LIT, ...JADE_LIT, ...DUNES_LIT, ...GLOAM_LIT };
+export const WONDER_LIT: Readonly<Partial<Record<WonderStructureKind, readonly Lit[]>>> = { ...COAST_LIT, ...REACH_LIT, ...MARCH_LIT, ...VELDT_LIT, ...JADE_LIT, ...DUNES_LIT, ...FROST_LIT, ...GLOAM_LIT };
 
 /** On the continent every name is a draw call of its own, and from a hill one sees half a country: so everything of a country goes under one name. */
 export type WonderPackId = `wonders_${RegionId}`;

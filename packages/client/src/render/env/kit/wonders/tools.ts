@@ -65,7 +65,7 @@ export function crag(r: Rng, w: number, h: number, dd: number, d: Detail, o: { l
   const rows = d ? 4 : Math.max(6, Math.min(11, Math.round(h / 1.1))), n = d ? 8 : 18, y0 = o.y0 ?? -1, top = o.top ?? 0.76, [lx, lz] = o.lean ?? [0, 0], k = many(4, () => r() * TAU), rough = o.rough ?? 1, ledge = many(rows + 1, () => (r() - 0.5) * 0.09 * rough);
   return finely('plain', () => warp(loft(many(rows + 1, (i, _t) => { const t = i / rows, q = (1 - (1 - top) * t ** 1.4) * (1 + ledge[i]!) * (i === rows ? 0.86 : 1); return { y: y0 + (h - y0) * (t + (i > 0 && i < rows ? ledge[(i + 3) % (rows + 1)]! * 0.5 : 0)), rx: (w / 2) * q, rz: (dd / 2) * q, x: lx * t ** 1.3, z: lz * t ** 1.3, sq: o.sq ?? 0.62 }; }), { n }), (x, y, z) => {
     const t = Math.max(0, (y - y0) / (h - y0)), cx = lx * t ** 1.3, cz = lz * t ** 1.3, a = Math.atan2((x - cx) / w, (z - cz) / dd), q = 1 + rough * (0.07 * Math.sin(a * 3 + k[0]! + t * 1.2) + 0.05 * Math.sin(a * 7 + k[1]! - t * 2) + (d ? 0 : 0.03 * Math.sin(a * 11 + k[2]! + y * 1.7)));
-    return [cx + (x - cx) * q, y + t * t * h * (o.ragged ?? 0.09) * (Math.sin(a * 2 + k[3]!) + 0.6 * Math.sin(a * 3 + k[2]! + 1)), cz + (z - cz) * q];
+    return [cx + (x - cx) * q, y + t * t * h * (o.ragged ?? 0.09) * (Math.sin(a + k[3]!) + 0.4 * Math.sin(a * 3 + k[2]! + 1)), cz + (z - cz) * q];
   }));
 }
 /** A head as large as a cart: brow, sockets, a nose somebody has walked into, cheeks; `beard` is how far that hangs down. Its middle lies at 0, `s` is half its height, it looks to +z. */
