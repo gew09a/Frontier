@@ -18,6 +18,9 @@ So somebody has been taking without asking, and one is sent to find out who. It 
 - *The landlords.* Knee high, made of withies, something alight in the middle. They do not speak. Thursday calls on Thursdays.
 - *In the wood.* Hollis, who is always wrong about animals. Serle, whose grandfather was appointed counsel for the forest, and who has not lost yet. Wenna, who dresses trees and swears. Cade, whom the spiders sent home, and who misses them. Hild, at the last lamp before the dark.
 
+## The thread
+**The twig** (`tales/twig.ts`, eleven doors, 14 to 20; docs/elder-hour.md has the table). A notice can be answered: whoever has had nothing without asking ties a knot in it. Everybody blames the next one along, and each of them is right to be hurt by it. It asks the region's question from door to door, and the one who sent one round is the one who can't tie hers. She learns to ask. It ends with a bow from somebody knee high, and with her asking us. Kept open for later: whose lamp it is, and the second name on the lease.
+
 ## Strands
 1. **Hedge** (Thornglade, Five Nights, 14 to 16). The colliers are accused of burning living wood. They have been, without knowing it: the Company sells them its emptied trees, moss glued over the saw cuts. Ends with Tobit Crane, who dresses the stumps, and Rafe Coyle, who rings bark.
 2. **Rent** (Rootholm, 15 to 18). The spoons are laid out in rows and add up to two thousand trees. The lease in Ivy Court. The Bailiff, who leaves a receipt.
