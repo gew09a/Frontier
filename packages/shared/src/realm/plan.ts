@@ -338,8 +338,10 @@ function settle(book: RegionContent): RegionPlan {
     if (at) put(t.id, at, rng); else complain(`room for ${i} of ${d.n} "${t.name}" in ${d.area}`);
   }
   // ── A stone to wake up at wherever it is a long way to the nearest ──
+  // Between walls the nearest as the crow flies may lie across a firth: there it is near only if feet say so.
+  const nearOnFoot = (p: Place, all: readonly Spot[]): boolean => { if (!all.length || !SHAPED.includes(region) || !theLand().sampleGrid) return all.length > 0; const walk = footOf(region).walk(p.outline); return all.some((w) => walk(w.x, w.z) < p.outline.r + 320); };
   for (const p of places.values()) {
-    if (p.hub || wakes.some((w) => hypot(w.x - p.outline.x, w.z - p.outline.z) < p.outline.r + 170)) continue;
+    if (p.hub || nearOnFoot(p, wakes.filter((w) => hypot(w.x - p.outline.x, w.z - p.outline.z) < p.outline.r + 170))) continue;
     const rng = mulberry32(hashString(`${p.row.id} wake`)), far = (o: Place): number => hypot(o.outline.x - p.outline.x, o.outline.z - p.outline.z), town = [...places.values()].filter((o) => o.hub).sort((a, b) => far(a) - far(b))[0];
     const a = town ? atan2(town.outline.x - p.outline.x, town.outline.z - p.outline.z) : 0, d = edgeAt(p.outline, a) * 1.02, at = seek({ x: p.outline.x + sin(a) * d, z: p.outline.z + cos(a) * d }, 60, ['road', 'flat'], (x, z) => steady(x, z) && contRoadDistance(x, z) > 2 && roomy(x, z, 6));
     if (!at) continue;
