@@ -14,7 +14,7 @@ import { createArena, type Arena, type SimPlayer } from './arena.ts';
 import { escape } from './evade.ts';
 import { holds, quietFrom, safest, ways, type Danger, type Spot } from './nimble.ts';
 import { INTERRUPT, PLAY, answers, ready, type Skill } from './rotations.ts';
-import { ROUTES } from './routes.ts';
+import { BEFORE, ROUTES } from './routes.ts';
 
 /**
  * A dungeon played from the door to the last boss by scripted people: they walk the way, pull pack after
@@ -244,6 +244,10 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
 function place(a: Arena, s: SimPlayer, x: number, z: number): void { const m = s.p.move; m.x = x; m.z = z; m.y = a.zone.collision.height(x, z); a.zone.grid.update(s.p); }
 void insideShape;
 
+/** Another dungeon than the abbey: `--hall=sunken_mill`, anywhere. It is taken out, the other words are counted. */
+const hallAt = process.argv.findIndex((a) => a.startsWith('--hall='));
+const HALL = (hallAt < 0 ? 'drowned_abbey' : process.argv.splice(hallAt, 1)[0]!.slice(7)) as DungeonId;
+
 export const CREWS: Readonly<Record<string, Crew>> = {
   warrior: { classes: ['warrior'], level: 12 }, mage: { classes: ['mage'], level: 12 }, ranger: { classes: ['ranger'], level: 12 },
   three: { classes: ['warrior', 'mage', 'ranger'], level: 12 }, five: { classes: ['warrior', 'mage', 'mage', 'ranger', 'ranger'], level: 12 },
@@ -251,11 +255,11 @@ export const CREWS: Readonly<Record<string, Crew>> = {
 
 /** Boss by boss, many times over: how often it is won at the first try, how long it takes, what is left. */
 export function bossTable(names: readonly string[], skill: Player, runs: number, level?: number): string {
-  const before: Record<string, string> = { gudgeon: 'cloister', scrivener: 'day_stair', precentor: 'crossing', cellarer: 'cellar_stair', abbot: 'tombs' }, out: string[] = [`${''.padEnd(12)}${names.map((n) => n.padEnd(22)).join('')}`];
+  const before = BEFORE[HALL], out: string[] = [`${''.padEnd(12)}${names.map((n) => n.padEnd(22)).join('')}`];
   for (const boss of Object.keys(before)) {
     const cells = names.map((n) => {
       const crew = { ...CREWS[n]!, ...(level ? { level } : {}) }, won: number[] = [], low: number[] = [];
-      for (let seed = 1; seed <= runs; seed++) { const r = runDungeonBots('drowned_abbey', crew, skill, { seed, only: [...(boss === 'abbot' ? ['use:wheel_bell'] : []), `boss:${boss}`], from: before[boss]!, quiet: true, once: true, maxMinutes: 12 }); if (r.finished && r.legs.at(-1)?.tries === 1) { won.push(r.legs.at(-1)!.seconds); low.push(r.legs.at(-1)!.low); } }
+      for (let seed = 1; seed <= runs; seed++) { const r = runDungeonBots(HALL, crew, skill, { seed, only: [...(boss === 'abbot' ? ['use:wheel_bell'] : []), `boss:${boss}`], from: before[boss]!, quiet: true, once: true, maxMinutes: 12 }); if (r.finished && r.legs.at(-1)?.tries === 1) { won.push(r.legs.at(-1)!.seconds); low.push(r.legs.at(-1)!.low); } }
       const mean = (v: number[]) => v.reduce((x, y) => x + y, 0) / (v.length || 1);
       return `${Math.round((won.length / runs) * 100)}% ${mean(won).toFixed(0)}s low ${Math.round(mean(low) * 100)}%`.padEnd(22);
     });
@@ -268,7 +272,7 @@ function main(): void {
   const what = process.argv[2] ?? 'solo', solo = ['warrior', 'mage', 'ranger'], seeds = Number(process.argv[3] ?? 2), level = process.argv[4] ? Number(process.argv[4]) : undefined;
   if (what === 'bosses') { for (const [title, skill] of [['steady', STEADY], ['ordinary', ORDINARY], ['clumsy', CLUMSY], ['blind', BLIND]] as const) if (!process.argv[5] || process.argv[5] === title) console.log(`\n${title}${level ? `, level ${level}` : ''}\n${bossTable(process.argv[6]?.split(',') ?? [...solo, 'three', 'five'], skill, seeds, level)}`); return; }
   for (const n of what === 'solo' ? solo : what === 'all' ? Object.keys(CREWS) : what.split(',')) for (let seed = 1; seed <= seeds; seed++) {
-    const crew = { ...CREWS[n]!, ...(level ? { level } : {}) }, t = performance.now(), r = runDungeonBots('drowned_abbey', crew, process.argv.includes('--ordinary') ? ORDINARY : STEADY, { seed, optional: process.argv.includes('--optional') });
+    const crew = { ...CREWS[n]!, ...(level ? { level } : {}) }, t = performance.now(), r = runDungeonBots(HALL, crew, process.argv.includes('--ordinary') ? ORDINARY : STEADY, { seed, optional: process.argv.includes('--optional') });
     console.log(`\n${n} level ${crew.level} seed ${seed}: ${r.finished ? 'finished' : 'STUCK'} after ${r.minutes.toFixed(1)} min, ${r.deaths} deaths (${((performance.now() - t) / 1000).toFixed(0)} s to work out)`);
     console.log(r.legs.map((l) => `  ${l.goal.padEnd(18)} ${l.seconds.toFixed(0).padStart(4)} s  low ${String(Math.round(l.low * 100)).padStart(3)} %${l.deaths ? `  ${l.deaths} deaths` : ''}${l.tries > 1 ? `  ${l.tries} tries` : ''}`).join('\n'));
   }

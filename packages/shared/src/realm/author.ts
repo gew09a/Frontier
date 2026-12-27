@@ -38,11 +38,14 @@ export interface PlaceRow { id: RealmId; name: string; blurb: string; levels: re
 /** Everything about a person but where they stand. */
 export type PersonRow = Omit<PersonDef, 'x' | 'z' | 'yaw'> & { draft: PersonDraft };
 
-/** So much of a level an ordinary quest is worth. With the enemies met on the way, eight or nine of them make a level. */
-const questsPerLevel = (level: number): number => 14 + Math.min(4, Math.max(0, level - 8) * 0.25);
-/** What Briarvale pays (data/tales.ts). Whoever leaves it at level 8 must not find that the same work is worth half beyond the hills; at 19 the two measures meet. */
+/**
+ * An ordinary quest is worth so much of a level, from ten to fifty the same (docs/LEVELS.md): five of them and what one meets on the way make a level at
+ * every age, and the levels get longer only as the work does. Until 27 December it went down to a twentieth: from twenty on a level took twice as long as ten to eleven.
+ */
+const QUEST_SHARE = 0.12;
+/** What Briarvale pays (data/tales.ts). Whoever leaves it early must not find that the same work is worth less beyond the hills; at ten the two measures meet. */
 const asInTheVale = (level: number): number => (level >= 8 ? 110 + 115 * level : 0);
-export const taleXp = (level: number, weight = 1): number => Math.max(5, Math.round((Math.max(levelCost(level) / questsPerLevel(level), asInTheVale(level))) * weight / 5) * 5);
+export const taleXp = (level: number, weight = 1): number => Math.max(5, Math.round((Math.max(levelCost(level) * (level < 8 ? 1 / 14 : QUEST_SHARE), asInTheVale(level))) * weight / 5) * 5);
 export const taleCoins = (level: number, weight = 1): number => Math.round((9 + 11 * level + 1.6 * level * level) * weight);
 
 const map = <A, B>(o: Readonly<Record<string, A>> | undefined, f: (v: A, name: string) => B): B[] => Object.entries(o ?? {}).map(([k, v]) => f(v, k));
@@ -101,9 +104,9 @@ export function region(draft: RegionDraft): RegionContent {
     // A hold of the Host has ten men and a captain in it, whatever else a quest may say: that is for two or three, it says so, and nobody hears of it before he is as old as they are.
     const goalList = stages(t.goals), pay = goods(t.pay?.goods), hold = goalList.some((g) => g.t === 'hold'), hard = t.hard || hold || t.goals.flat().some(inCrowd);
     return {
-      id: realmTaleId(id, name), kind: 'tale', name: t.name, region: id, giver: who(t.giver), ender: who(t.ender ?? t.giver), level: t.level, minLevel: Math.max(t.minLevel ?? Math.max(1, t.level - 2), hold ? t.level : 0), after: (t.after ?? []).map((a) => realmTaleId(id, a)),
-      text: t.text, wait: t.wait, done: t.done, ...(t.calls ? { calls: t.calls } : {}), ...(t.cheers ? { cheers: t.cheers } : {}), goals: goalList, rewards: { xp: taleXp(t.level, t.weight), coins: taleCoins(t.level, t.weight), ...gearOf(t.pay, t.level, !!t.hard), ...(pay ? { goods: pay } : {}) },
-      ...(hard ? { hard: true } : {}), ...(t.group ? { group: t.group } : {}), ...(t.classId ? { classId: t.classId } : {}), ...(repeat ? { repeat } : {}),
+      id: realmTaleId(id, name), kind: 'tale', name: t.name, region: id, giver: who(t.giver), ender: who(t.ender ?? t.giver), level: t.level, minLevel: Math.max(t.minLevel ?? Math.max(1, t.level - 1), hold ? t.level : 0), after: (t.after ?? []).map((a) => realmTaleId(id, a)),
+      text: t.text, wait: t.wait, done: t.done, ...(t.calls ? { calls: t.calls } : {}), ...(t.cheers ? { cheers: t.cheers } : {}), ...(t.ends ? { ends: t.ends } : {}), goals: goalList, rewards: { xp: taleXp(t.level, t.weight), coins: taleCoins(t.level, t.weight), ...gearOf(t.pay, t.level, !!t.hard), ...(pay ? { goods: pay } : {}) },
+      ...(hard ? { hard: true } : {}), ...(t.group ? { group: t.group } : {}), ...(t.page ? { page: t.page } : {}), ...(t.classId ? { classId: t.classId } : {}), ...(repeat ? { repeat } : {}),
     };
   };
 
@@ -150,7 +153,9 @@ export const use = (thing: string, count: number, label: string, area: string): 
 /** The one who finishes the quest. */
 export const see = (label: string): One<'talk'> => ({ t: 'talk', label });
 /** Somebody on the way, and what they say when one comes. */
-export const ask = (who: string, label: string, says: string): One<'talk'> => ({ t: 'talk', who, label, says });
+export const ask = (who: string, label: string, says: string, /** One's own words, on a button: then it counts when one says them. */ say?: string): One<'talk'> => ({ t: 'talk', who, label, says, ...(say ? { say } : {}) });
+/** One of these is enough, and what one has decided is remembered: `...either('lamp', { lit: use(…), kept: ask(…) })`, and `ends: { lit: { done: … } }`. */
+export const either = (word: string, ways: Readonly<Record<string, GoalDraft>>): GoalDraft[] => Object.entries(ways).map(([mark, g]) => ({ ...g, or: word, mark }));
 export const explore = (area: string, label: string, more: { at?: At; r?: number } = {}): One<'explore'> => ({ t: 'explore', area, label, ...more });
 /** Go and do what there is to do at a find of this country (docs/finds.md): `find('grave_2', 'The bowman\'s grave')`. */
 export const find = (id: string, label: string): One<'find'> => ({ t: 'find', id, label });

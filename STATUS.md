@@ -276,7 +276,15 @@ Measured on one machine without a graphics card, processor slowed down six times
 - **Everything that stood there has moved along** (`scripts/settle.ts`, `docs/SETTLE.md`): people, camps, quests, holds, finds, ways of the Host. Checked with real feet: 742, 471 and 424 things, none out of reach.
 - In Stormcrown Her Ledges, the Long Drive and the Near Cloud stand 330 to 480 m elsewhere; 120 finds have moved.
 - **The arrow on the map** no longer leads round a whole town because its street bends (ten gates in seven countries).
-- **Whoever logged out there** may stand in rock or in the air until the search for good ground is in (under work): `/goto` helps, or the waystone.
+- **Whoever logged out there** is put on good ground at login since 27 December.
+
+**Good ground after the land has changed, a lighter server, a shorter first visit (M12, round six), 2026-12-27, morning.**
+- Whoever logged out where the land is another one now (the Cinderlands, the Wyrmspine, Stormcrown) is put on good ground nearby at login, instead of waking up in rock or in the air.
+- The first visit loads 4.1 MB instead of 13.2, and the server needs less memory for the land.
+- `docs/OWNER_CHANGES.md`: what the owner changes himself. It wins over everything here.
+- From now on every zone is brought to the level of Briarvale, in the order of their levels, Hollowdown first.
+
+**A second Claude may help (2026-12-26, evening).** `CLAUDE.md` sends whoever comes to the right page: `GUEST.md` for somebody who builds one closed piece in a private repository of its own (a dungeon first), `HANDOFF.md` for whoever goes on with the whole. `scripts/guest/check.mjs` sends back every change outside the piece, here and on GitHub (`.github/workflows/guest.yml`, on pull requests against `source`; it only reads). The dungeon bots play other dungeons too (`--hall=<id>`). Nothing in the game itself has changed.
 
 Known gaps in it:
 - The machines that check it have no graphics card and draw 4 to 24 pictures a second. How fast it is on a real one is known only from the owner's `perf.log`.

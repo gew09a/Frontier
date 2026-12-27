@@ -212,7 +212,15 @@ Merchants: `vendors: { arms: { title: 'Cutler and Daughter', goods: ['potion'], 
       pay: { gear: ['weapon', 'trinket'], rarity: 'rare' },
     }
 
-`ender` is whoever wants to hear of it, the giver if left out. `after`: what must be done first. `minLevel` is two below `level` unless you say otherwise. `hard`: better not alone. A quest with a hold of the Host in it is always `hard`, and nobody is offered it below its level. `group: 3`: meant for so many. `classId: 'mage'`: only for them.
+`ender` is whoever wants to hear of it, the giver if left out. `after`: what must be done first. `minLevel` is one below `level` unless you say otherwise: nobody is sent above himself, and so everybody is told things in the order of the levels. `hard`: better not alone. A quest with a hold of the Host in it is always `hard`, and nobody is offered it below its level. `group: 3`: meant for so many. `classId: 'mage'`: only for them.
+
+### The thread
+
+A country has one thread that leads through it, from the first person one meets to the last place, in the order of the levels, told in its own way: `page: 1`, `page: 2` on the tales that make it, and `thread: 'The light in the south, night {n} of {of}'` on the region, which stands over each of them in the talk window. Briarvale's is the book of the bounds.
+
+- A page comes `after` the page before it and after the work of the place that nobody should walk past. The arrow leads to whoever has the next one, wherever he is, as soon as nothing in the log is nearer. So let the person at the *new* place give it (then somebody who begins further on is never sent back to a place below him), and let the end of the page before say who that is.
+- Whoever comes at fourteen begins on the page for fourteen: pages two levels below him, and work that he has outgrown, fall away by themselves. Only the first and the last page never grow old: the first says what it is about, the last names the next country and sends one there. Every page has to make sense to somebody who has not read the one before.
+- Pages are for everybody: no class, no group, nothing inside a dungeon. The check says when a number is missing, when it goes downhill, or when a page does not wait for the one before. `packages/shared/test/thread.test.ts` follows it from both ends of the country.
 
 ### Goals
 
@@ -229,6 +237,8 @@ Merchants: `vendors: { arms: { title: 'Cutler and Daughter', goods: ['potion'], 
 | `escort('perkin', 'town', [['tollman'], ['tollman', 'archer']], 8, 'Perkin brought home', 'What he says when he is there.')` | somebody walks, and is set upon as often as there are waves |
 
 A list of goals counts all at once. A list of lists is stages: the second begins when the first is done. `kill('abbot', 1, 'The Abbot laid to rest', 'abbey_water', { inside: 'drowned_abbey' })` is about somebody in a dungeon; the area is where one goes in. As long as there is no zone of that name, the quest is not offered, nor anything that comes after it; the check says which ones that are. So let no more than a handful hang on a dungeon.
+
+One of several is enough: `...either('lamps', { out: use('lamp', 4, 'Lamps put out', 'bend'), left: ask('nib', 'Leave them burning', 'What she says to that.', 'I have left them.') })`. What one has decided is remembered under its name; `ends: { left: { done: '…' } }` is what the quest says then instead of `done`, and a goal with `given: 'left'` is only for whoever decided so. The last word of `ask` is one's own, on a button.
 
 Label: what stands in the log with a number behind it. "Wolves slain", not "Kill 8 wolves".
 
