@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
-import { BRIARVALE, CONTINENT, FRONTIER, SANDBOX, collisionForZone, forgetBroughtPlans, landInstalled, type ZoneDef } from '@frontier/shared';
+import { BRIARVALE, CONTINENT, FRONTIER, SANDBOX, collisionForZone, forgetBroughtPlans, landInstalled, type DevHealth, type ZoneDef } from '@frontier/shared';
 import { addAdminRoutes } from './admin/api.ts';
 import { createWorldControl } from './admin/control.ts';
 import { DM_DEFAULTS, MAX_SOCKETS_PER_ADDRESS, assertRunnable, usableAdminToken, type DmConfig, type ServerConfig } from './config.ts';
@@ -19,7 +19,7 @@ import { ApiError, RENEWING, UNAVAILABLE } from './http/errors.ts';
 import { waitingRoom } from './http/renewal.ts';
 import { createRouter, sendError, sendJson } from './http/router.ts';
 import { serveStatic } from './http/static.ts';
-import { watchSlowness } from './net/slowness.ts';
+import { verdict, watchSlowness } from './net/slowness.ts';
 import { createGateway } from './net/gateway.ts';
 import { createLoop, type LoopStats } from './sim/loop.ts';
 import { saveAll } from './world/living.ts';
@@ -174,7 +174,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     throw new ApiError('not_found', 'There is nothing here.');
   };
 
-  const gateway = createGateway(http, world, { ...config, persistence, log, lingerMs: opts.lingerMs, friendGraceMs: opts.friendGraceMs });
+  const gateway = createGateway(http, world, { ...config, persistence, log, lingerMs: opts.lingerMs, friendGraceMs: opts.friendGraceMs, health: () => deskHealth() });
   const { everyDays, openAiKey: key, openAiModel: model, openAiBaseUrl: baseUrl } = config.dm;
   // It works beside the simulation and can only propose: what it wants waits until an administrator approves it.
   const dm = persistence && world.living ? createDungeonMaster({ world: world.living, persistence, providers: [createOpenAiProvider({ key, model, baseUrl }), createMockProvider()], everyDays, log }) : null;
@@ -234,6 +234,10 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
       interval: { mean: r(i.mean), p95: r(i.p95), max: r(i.max) },
       uptime: r((performance.now() - startedAt) / 1000),
     };
+  };
+  const deskHealth = (): DevHealth => {
+    const h = health(), m = process.memoryUsage(), mb = (v: number): number => Math.round(v / 1e6);
+    return { players: h.players, since: Math.round(h.uptime), step: h.tickMs, says: verdict(slowness.pace(), h.tickMs.mean).split(';')[0]!, heap: mb(m.heapUsed), room: mb(m.heapTotal), whole: mb(m.rss), unsaved: persistence ? h.unsaved : null };
   };
   router.add('GET', '/api/health', ({ res }) => {
     const { interval: { mean, p95 }, ...h } = health(), m = slowness.pace();

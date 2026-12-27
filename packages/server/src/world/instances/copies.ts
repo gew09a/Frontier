@@ -49,7 +49,7 @@ export function copyFor(w: World, p: PlayerEntity, dungeon: DungeonId): Copy | n
 }
 
 /** Null: there are too many already, and none of them can go. */
-function makeCopy(w: World, p: PlayerEntity, dungeon: DungeonId): Copy | null {
+function makeCopy(w: World, dungeon: DungeonId, party: Party | null, owner: string): Copy | null {
   if (w.copies.all.size >= w.copies.max) {
     const idle = [...w.copies.all.values()].filter((c) => c.emptySince !== null).sort((a, b) => a.emptySince! - b.emptySince!)[0];
     if (!idle) return null;
@@ -58,10 +58,17 @@ function makeCopy(w: World, p: PlayerEntity, dungeon: DungeonId): Copy | null {
   const n = ++w.copies.made, key = `${dungeon}#${n}`, zone = createZone(ZONES[dungeon], mulberry32((w.seed + n * 104729) >>> 0), w.startZone.nextId, w.now, key);
   zone.dungeon = createLife(zone, DUNGEONS[dungeon]);
   zone.safe = [];
-  const copy: Copy = { key, dungeon, zone, party: p.party, owner: whoIs(p), emptySince: w.now, places: new Map(), strangers: new Map() };
+  const copy: Copy = { key, dungeon, zone, party, owner, emptySince: w.now, places: new Map(), strangers: new Map() };
   w.copies.all.set(key, copy);
   w.zones.set(key, zone);
   return copy;
+}
+
+/** Another one for the same people, from the beginning. The old one is theirs no longer. */
+export function freshCopy(w: World, old: Copy): Copy | null {
+  const c = makeCopy(w, old.dungeon, old.party, old.owner);
+  if (c) { old.party = null; old.owner = ''; }
+  return c;
 }
 
 export function dropCopy(w: World, c: Copy): void {
@@ -74,7 +81,7 @@ export function dropCopy(w: World, c: Copy): void {
 
 /** Where `movePlayer` should take somebody who is headed for a dungeon. Null: they stay where they are, and have been told why. */
 export function doorTo(w: World, p: PlayerEntity, dungeon: DungeonId): { zone: Zone; at: { x: number; z: number; yaw: number } } | null {
-  const c = copyFor(w, p, dungeon) ?? makeCopy(w, p, dungeon);
+  const c = copyFor(w, p, dungeon) ?? makeCopy(w, dungeon, p.party, whoIs(p));
   if (!c) { note(p, 'Too many people are down there tonight. Try again in a few minutes.'); return null; }
   c.strangers.delete(whoIs(p));
   // Somebody who is already in it walks in at the front again.
@@ -131,8 +138,8 @@ export function tendCopies(w: World): PlayerEntity[] {
   for (const c of [...w.copies.all.values()]) {
     const { players } = c.zone;
     if (players.size > 0) c.emptySince = null; else c.emptySince ??= w.now;
-    // The party is over: whoever is left in it goes on with the copy.
-    if (c.party && c.party.members.length === 0) { c.owner = [...players.values()].map(whoIs)[0] ?? c.party.leader; c.party = null; c.strangers.clear(); }
+    // The party is over: whoever was left in it goes on with the copy (that is its leader now), and not who has just gone out of it, if he stands in here as well.
+    if (c.party && c.party.members.length === 0) { const inside = [...players.values()].map(whoIs), last = c.party.leader; c.owner = inside.includes(last) ? last : inside[0] ?? last; c.party = null; c.strangers.clear(); }
     if (c.emptySince !== null) { if (w.now - c.emptySince > KEEP_COPY_MS) dropCopy(w, c); continue; }
     if (w.tick % 10 !== 0) continue;
     for (const p of players.values()) {
