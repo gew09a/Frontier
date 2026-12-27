@@ -7,6 +7,7 @@ import { dice } from './dice.ts';
 import type { V3 } from './field.ts';
 import { ashlar, trimmed, type Stone } from './gothic.ts';
 import type { Mason } from './mason.ts';
+import { footed } from './rooms.ts';
 
 /** Floors, sides and walls as the shared data has them: what somebody has built with a straight edge. */
 type Tier = DungeonGround['tiers'][number];
@@ -77,7 +78,7 @@ export function layLedges(m: Mason, t: Tier, s: Stone): void {
 }
 /** What stands along the outline and one looks over. Walls are in rooms.ts. */
 export function layWalls(m: Mason, t: Tier, s: Stone): void {
-  for (const w of t.walls) {
+  for (const w of footed(t)) {
     if (w.kind !== 'parapet' && w.kind !== 'kerb') continue;
     const len = Math.hypot(w.bx - w.ax, w.bz - w.az); if (len < 0.05) continue;
     const dx = (w.bx - w.ax) / len, dz = (w.bz - w.az) / len, right = dx * w.nz - dz * w.nx > 0, thick = w.kind === 'parapet' ? 0.42 : 0.6, tall = w.kind === 'parapet' ? 1.1 : 0.5;

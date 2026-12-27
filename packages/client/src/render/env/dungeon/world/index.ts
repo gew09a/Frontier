@@ -41,7 +41,7 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
 
   const haze = (d: DistrictLook): Haze => ({ hue: new THREE.Color(d.haze), thick: d.thick, low: d.mist?.thick ?? 0, thins: d.mist?.thins ?? 0.1, top: d.mist?.top ?? 0 }), known = new Map<DistrictLook, Haze>(), want = (x: number, y: number, z: number): Haze => { const d = plan.districtAt(x, z, y); let h = known.get(d); if (!h) known.set(d, (h = haze(d))); return h; };
   const now: Haze = haze(Object.values(look.districts)[0]!), mood: EnvironmentView['mood'] = { sky: now.hue.clone(), fog: now.hue.clone(), fogNear: 24, fogFar: 400, exposure: 1 }, eye = new THREE.Vector3(), feet = { y: 0 }, wet = surfaceUniforms.uWet, bell = def.bosses.find((b) => b.last);
-  const lens = closedIn(place.field, (x, z) => g.tiers.reduce((y, t) => { const h = t.inside(x, z) ? t.height(x, z) : NaN; return Number.isFinite(h) && h <= feet.y + 1.2 && h > y ? h : y; }, -999), feet, look.mere?.y ?? -999);
+  const lens = closedIn(place.bare, g, (r) => def.rooms.find((q) => q.id === r)!, look.rock.seed, feet, look.mere?.y ?? -999);
   let begun = false, state: WireDungeon | null = null, clock: () => number = () => 0, lastX = Infinity, lastZ = Infinity;
   return {
     object, mood, sun: rig.sun,

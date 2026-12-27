@@ -34,7 +34,7 @@ export interface Place {
   water?: { y: number; inside: (x: number, z: number) => boolean; mirror: number };
   /** What is built, for the light; and the building of it, piece by piece: each piece is shown or left out as a whole. */
   solids: readonly { solid: Solid; box: Box3 }[];
-  built: readonly { name: string; paint?: Grime; make: (m: Mason) => void }[];
+  built: readonly { name: string; paint?: Grime; make: (m: Mason) => void; /** From so many metres on in a plain dress. */ lod?: number }[];
   /** Things with a shape of their own, in the world's place already. */
   things?: (light: LightAt) => Steps<Shape3[]>;
   lamps: readonly Lamp[];
@@ -47,7 +47,7 @@ export interface Place {
 }
 /** A model in its place, and what stands for it further off than `lod` metres from the eye; nothing of it beyond `hide`. */
 export interface Shape3 { geo: THREE.BufferGeometry; plain?: THREE.BufferGeometry; lod?: number; hide?: number }
-export interface PlaceView { readonly object: THREE.Group; /** With the great light in it: for people, water and small things. */ readonly light: LightAt; readonly field: Field; readonly fog: THREE.Color; readonly counts: Record<string, number>; /** `air`: how it is where one stands, if that is not everywhere the same. */ update(time: number, eye: THREE.Vector3, air?: Haze): void; readonly falls: readonly FallView[]; dispose(): void }
+export interface PlaceView { readonly object: THREE.Group; /** With the great light in it: for people, water and small things. */ readonly light: LightAt; /** Rock and masonry; and the rock alone, for whoever knows the walls better. */ readonly field: Field; readonly bare: Field; readonly fog: THREE.Color; readonly counts: Record<string, number>; /** `air`: how it is where one stands, if that is not everywhere the same. */ update(time: number, eye: THREE.Vector3, air?: Haze): void; readonly falls: readonly FallView[]; dispose(): void }
 export interface Haze { hue: THREE.Color; thick: number; low: number; thins: number; top: number }
 
 const CHUNK = 28;
@@ -85,9 +85,14 @@ export function* placeSteps(p: Place): Steps<PlaceView> {
   }
   if (p.laid) for (const q of yield* from(0.76, 0.8, p.laid(light))) { out.push(q); counts.ground! += q.index!.count / 3; }
   yield 0.8;
-  for (const [i, q] of p.built.entries()) { const m = new Mason(); q.make(m); const g = m.build(light, q.paint); if (g) { out.push(g); counts.built! += m.triangles; } yield 0.8 + 0.14 * ((i + 1) / p.built.length); }
-  const models = p.things ? yield* from(0.94, 0.96, p.things(light)) : [], all = [...out, ...models.flatMap((q) => (q.plain ? [q.geo, q.plain] : [q.geo]))];
-  for (const q of models) counts.things! += q.geo.index!.count / 3;
+  const great: Shape3[] = [];
+  for (const [i, q] of p.built.entries()) {
+    const m = new Mason(PLAIN); q.make(m); const g = m.build(light, q.paint); if (!g) continue; counts.built! += m.triangles;
+    if (q.lod && !PLAIN && m.triangles > 1500) { const f = new Mason(true); q.make(f); const plain = f.build(light, q.paint)!; counts.plain = (counts.plain ?? 0) + f.triangles; great.push({ geo: g, plain, lod: q.lod }); } else out.push(g);
+    yield 0.8 + 0.14 * ((i + 1) / p.built.length);
+  }
+  const models = [...great, ...(p.things ? yield* from(0.94, 0.96, p.things(light)) : [])], all = [...out, ...models.flatMap((q) => (q.plain ? [q.geo, q.plain] : [q.geo]))];
+  for (const q of models.slice(great.length)) counts.things! += q.geo.index!.count / 3;
   yield 0.95;
   const batch = new QuickBatch(out.length + models.length, all.reduce((s, g) => s + g.getAttribute('position').count, 0), all.reduce((s, g) => s + g.index!.count, 0), stoneMaterial()), one = new THREE.Matrix4();
   batch.name = 'stone'; batch.receiveShadow = true;
@@ -108,7 +113,7 @@ export function* placeSteps(p: Place): Steps<PlaceView> {
   const h = p.haze, glow = h.glow ? new THREE.Color().setStyle(h.glow.hue, THREE.LinearSRGBColorSpace) : null;
   stoneUniforms.uBeds.value.set(p.rock.kind.beds.dip[0], p.rock.kind.beds.dip[1], 1, 0.85);
   return {
-    object, light: whole, field, fog, counts, falls,
+    object, light: whole, field, bare, fog, counts, falls,
     update(time, eye, air) {
       if (air) fog.copy(air.hue);
       worldUniforms.uTime.value = time;

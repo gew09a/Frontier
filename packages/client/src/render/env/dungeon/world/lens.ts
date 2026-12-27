@@ -1,17 +1,49 @@
+import type { DungeonGround, RoomDef } from '@frontier/shared';
 import type { Closed } from '../../../../contracts.ts';
 import type { Field } from './field.ts';
+import { footed, lintelTop, wallDeep, wallTop } from './rooms.ts';
+
+/** So thick is a wall behind its face, and so far from it a grid of them is asked. */
+const WALL = 1, CELL = 4, HEAD = 2.5;
+interface Side { ax: number; az: number; ux: number; uz: number; nx: number; nz: number; long: number; /** How thick. */ deep: number; /** What it covers, from below to above. */ lo: number; hi: number }
 
 /**
  * Where the lens may hang in a place made of rock: wherever there is air. Under a bridge as well as over it, before a cliff, off the edge of a ledge:
- * the same numbers that made the rock say how far it is. Asked over a place, from the height of whoever is looked at.
+ * the same numbers that made the rock say how far it is. They are too coarse for a wall, though: over a floor the plan has the word (where somebody
+ * can stand there is room for his head), and walls and arches are asked for themselves. Always from the height of whoever is looked at.
  */
-export function closedIn(f: Field, height: (x: number, z: number) => number, at: { y: number }, water: number): Closed {
+export function closedIn(f: Field, g: DungeonGround, roomOf: (id: string) => RoomDef, seed: number, at: { y: number }, water: number): Closed {
+  const grid = new Map<number, Side[]>(), key = (x: number, z: number): number => Math.floor(x / CELL) * 8192 + Math.floor(z / CELL);
+  const put = (w: { ax: number; az: number; bx: number; bz: number; nx: number; nz: number }, lo: number, hi: number, deep: number): void => {
+    const long = Math.hypot(w.bx - w.ax, w.bz - w.az); if (long < 0.05 || hi - lo < 0.3) return;
+    const s: Side = { ax: w.ax, az: w.az, ux: (w.bx - w.ax) / long, uz: (w.bz - w.az) / long, nx: w.nx, nz: w.nz, long, deep, lo, hi }, e = WALL + 0.6;
+    for (let i = Math.floor((Math.min(w.ax, w.bx) - e) / CELL); i <= Math.floor((Math.max(w.ax, w.bx) + e) / CELL); i++) for (let j = Math.floor((Math.min(w.az, w.bz) - e) / CELL); j <= Math.floor((Math.max(w.az, w.bz) + e) / CELL); j++) { const k = i * 8192 + j, list = grid.get(k); if (list) list.push(s); else grid.set(k, [s]); }
+  };
+  for (const t of g.tiers) { for (const w of footed(t)) if (w.kind === 'wall') put(w, Math.min(w.ya, w.yb) - 0.5, wallTop(w, roomOf(w.room), seed), wallDeep(g.tiers, w)); for (const l of t.lintels) put(l, l.from, lintelTop(l, roomOf(l.room)), 0.9); }
   return { leans: 0.35, air(_world, x, z, thick, out) {
-    const eye = at.y + 1.7, keep = thick + 0.35; let y = eye;
-    if (f.at(x, y, z) < keep) { for (const d of [1.4, 2.8, 4.5, -0.9]) if (f.at(x, eye + d, z) >= keep) { y = eye + d; break; } if (y === eye) { out.lo = 1; out.hi = 0; return; } }
-    let hi = y; for (let n = 0; n < 14 && hi < eye + 24; n++) { const d = f.at(x, hi, z); if (d < keep) break; hi += Math.max(0.35, d - keep); }
-    let lo = y; for (let n = 0; n < 14 && lo > eye - 24; n++) { const d = f.at(x, lo, z); if (d < keep) break; lo -= Math.max(0.35, d - keep); }
-    const floor = height(x, z); if (floor < y) lo = Math.max(lo, floor + thick);
+    const eye = at.y + 1.7, keep = thick + 0.35; let floor = -999, over = Infinity, room: RoomDef | null = null;
+    for (const t of g.tiers) { const s = t.at(x, z); if (!s) continue; if (s.y > at.y + 1.2) over = Math.min(over, s.y); else if (s.y > floor) { floor = s.y; room = s.room; } }
+    let lo: number, hi: number, y = eye;
+    if (room && eye - floor < 5) {
+      lo = floor + thick; y = Math.max(eye, floor + HEAD);
+      if (room.roof === 'open' || room.roof === 'water') hi = eye + 24; else { hi = Math.max(room.top - thick, floor + HEAD); }
+      // Rock may hang lower than the plan says, but never as low as somebody's head.
+      let up = y; for (let n = 0; n < 14 && up < hi; n++) { const d = f.at(x, up, z); if (d < keep) break; up += Math.max(0.35, d - keep); } hi = Math.min(hi, Math.max(up, floor + HEAD));
+    } else {
+      if (f.at(x, y, z) < keep) { for (const d of [1.4, 2.8, 4.5, -0.9]) if (f.at(x, eye + d, z) >= keep) { y = eye + d; break; } if (y === eye) { out.lo = 1; out.hi = 0; return; } }
+      hi = y; for (let n = 0; n < 14 && hi < eye + 24; n++) { const d = f.at(x, hi, z); if (d < keep) break; hi += Math.max(0.35, d - keep); }
+      lo = y; for (let n = 0; n < 14 && lo > eye - 24; n++) { const d = f.at(x, lo, z); if (d < keep) break; lo -= Math.max(0.35, d - keep); }
+      if (floor < y) lo = Math.max(lo, floor + thick);
+    }
+    // Another floor over one's head, with what it is made of.
+    if (over - 0.5 - thick > eye) hi = Math.min(hi, over - 0.5 - thick);
+    const near = grid.get(key(x, z));
+    if (near) for (const s of near) {
+      const dx = x - s.ax, dz = z - s.az, off = dx * s.nx + dz * s.nz; if (off > thick || off < -s.deep) continue;
+      const t = dx * s.ux + dz * s.uz; if (t < -0.05 || t > s.long + 0.05 || s.hi < lo || s.lo > hi) continue;
+      // Over it or under it, on whichever side of it the eye is; before it there is nothing.
+      if (eye > s.hi + thick) lo = Math.max(lo, s.hi + thick); else if (eye < s.lo - thick) hi = Math.min(hi, s.lo - thick); else { out.lo = 1; out.hi = 0; return; }
+    }
     out.lo = Math.max(lo, water + thick); out.hi = hi;
   } };
 }
