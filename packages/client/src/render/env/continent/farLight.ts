@@ -1,0 +1,66 @@
+import * as THREE from 'three';
+import { contHeight, siteById } from '@frontier/shared';
+import { dayClock } from './day.ts';
+
+/**
+ * A light one sees from the whole country after dark, and walks by. In the Sallowfen somebody lifts a lamp over the reeds, holds it for as
+ * long as it takes to say one thing, and lets it down (shared/realm/regions/sallowfen/tales/light.ts). It keeps the time of the day, so everybody
+ * sees it go up at the same moment. Once it has been answered it stays up, and one after the other the villages have one as well.
+ */
+interface FarLight { /** Where it is held up: a site of the land. */ at: string; /** Metres above the ground, down and up. */ from: number; to: number; /** Seconds from one time to the next, up, held, down. */ every: number; up: number; hold: number; /** This quest answers it. */ answer: string; /** And then there is one here, too. */ then: readonly string[] }
+const LIGHTS: readonly FarLight[] = [
+  { at: 'hagmother_mound', from: 9, to: 34, every: 90, up: 6, hold: 11, answer: 'tale:sallowfen:answer', then: ['sallowfen_ruin_3', 'sallowfen_town', 'mudhaven', 'stilts', 'sallowfen_camp_2', 'sallowfen_ruin_4', 'sallowfen_ruin_1', 'sallowfen_camp_1'] },
+];
+/** What the player has done: whoever has answered it sees it answered. Told by the game with every log. */
+export const farLights: { done: ReadonlySet<string> } = { done: new Set() };
+/** Seen from so far, and not from right under it: there it is only somebody with a lamp. */
+const FAR_M = 2700, NEAR_M = 110, DAY_S = 2880, ROOM = LIGHTS.reduce((n, l) => n + 1 + l.then.length, 0);
+
+const VERT = /* glsl */`
+attribute vec2 aGlow; // strength, size
+varying float vA;
+void main() {
+  vec4 mv = viewMatrix * vec4( position, 1.0 );
+  gl_Position = projectionMatrix * mv;
+  float d = -mv.z;
+  gl_PointSize = clamp( aGlow.y * projectionMatrix[1][1] * 420.0 / max( 1.0, d ), 9.0, 46.0 );
+  vA = aGlow.x;
+}`;
+const FRAG = /* glsl */`
+varying float vA;
+void main() {
+  float r = length( gl_PointCoord - 0.5 ) * 2.0, a = pow( max( 0.0, 1.0 - r ), 2.4 ) * 0.5 + ( 1.0 - smoothstep( 0.10, 0.34, r ) ) * 0.75;
+  if ( a * vA < 0.004 ) discard;
+  gl_FragColor = vec4( vec3( 1.0, 0.72, 0.36 ) * ( 0.85 + 0.5 * ( 1.0 - smoothstep( 0.0, 0.3, r ) ) ), a * vA );
+  #include <colorspace_fragment>
+}`;
+const smooth = (a: number, b: number, x: number): number => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+/** How far up it is, `t` seconds after it began to rise: 0 is down and out. */
+export const heldUp = (l: Pick<FarLight, 'up' | 'hold'>, t: number): number => smooth(0, l.up, t) * (1 - smooth(l.up + l.hold, l.up * 2 + l.hold, t));
+
+export function createFarLight(): { readonly object: THREE.Points; update(eye: { readonly x: number; readonly z: number }, day: number): void; dispose(): void } {
+  const pos = new Float32Array(ROOM * 3), glow = new Float32Array(ROOM * 2), g = new THREE.BufferGeometry(), a = new THREE.BufferAttribute(pos, 3), b = new THREE.BufferAttribute(glow, 2);
+  g.setAttribute('position', a); g.setAttribute('aGlow', b); g.setDrawRange(0, 0);
+  const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), object = new THREE.Points(g, m);
+  object.frustumCulled = false; object.renderOrder = 6; object.visible = false; object.name = 'far-light';
+  const spots = new Map<string, { x: number; y: number; z: number }>(), spot = (id: string) => { let s = spots.get(id); if (!s) { const o = siteById(id); spots.set(id, s = o ? { x: o.x, y: Math.max(0, contHeight(o.x, o.z)), z: o.z } : { x: 0, y: -1e4, z: 0 }); } return s; };
+  return {
+    object,
+    update(eye, day) {
+      const dark = smooth(0.45, 0.85, 1 - day), t = dayClock.now() * DAY_S; let n = 0;
+      const put = (id: string, height: number, strength: number, size: number): void => {
+        const s = spot(id), d = Math.hypot(s.x - eye.x, s.z - eye.z), k = strength * dark * smooth(NEAR_M, NEAR_M * 2, d) * (1 - smooth(FAR_M * 0.85, FAR_M, d)); if (k < 0.01) return;
+        pos[n * 3] = s.x; pos[n * 3 + 1] = s.y + height; pos[n * 3 + 2] = s.z; glow[n * 2] = k; glow[n * 2 + 1] = size; n++;
+      };
+      if (dark > 0.01) for (const l of LIGHTS) {
+        const answered = farLights.done.has(l.answer), up = answered ? 1 : heldUp(l, t % l.every);
+        if (up > 0.01) put(l.at, l.from + (l.to - l.from) * up, 0.25 + 0.75 * up, 7);
+        // One after the other, as if each had waited for the one before.
+        if (answered) l.then.forEach((id, i) => put(id, 17, 0.72 + 0.08 * Math.sin(t * 1.7 + i * 2.1), 4.4));
+      }
+      object.visible = n > 0; g.setDrawRange(0, n);
+      if (n > 0) { a.needsUpdate = true; b.needsUpdate = true; }
+    },
+    dispose() { g.dispose(); m.dispose(); },
+  };
+}
