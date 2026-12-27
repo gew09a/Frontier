@@ -40,6 +40,17 @@ describe('whom the arrow goes to, out in the world', () => {
   });
 });
 
+describe('the corner of the screen, for whoever comes back', () => {
+  it('shows who is next, also when he left with nothing there; what he took down himself stays down', () => {
+    const kept = new Map([['frontier.tracked.Una', '[]']]); vi.stubGlobal('window', { localStorage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); } } });
+    try {
+      const fold = { id: 'tale:hollowdown:to_the_fold', status: 'ready' as const, parts: [0], goals: [{ x: ilse.x + 900, z: ilse.z, r: 4 }] }, comes = (tales: TaleLog) => createTracking({ g: { state: { quests: { log: [] }, tales, zone: 'continent', me: { name: 'Una', level: 11, x: ilse.x + 3, z: ilse.z }, entities: new Map() } }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]);
+      const t = comes(free); expect(t.followed).toMatchObject({ asks: true }); expect(t.pinned).toEqual([t.followed!.id]);
+      const other = comes({ ...free, log: [fold] }); expect(other.pinned).not.toContain(fold.id);
+    } finally { vi.unstubAllGlobals(); }
+  });
+});
+
 describe('a move to another zone', () => {
   let server: TestServer; beforeAll(async () => { server = await startServer(40); }, 90_000); afterAll(() => server.close());
   it('is over when it is told: whoever asks then where I am hears of the new place', async () => {

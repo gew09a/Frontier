@@ -69,6 +69,11 @@
 .chat__form { display: none; }
 .hud .chat__hint { display: flex; align-items: center; gap: 7px; margin-top: 6px; font-size: 13px; color: var(--bone); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
 .chat__hint .keycap { font-size: 11px; line-height: 1.35; }
+/* Whoever has fallen can still read what the others write, and answer: over the veil, by a click, for Enter lets him rise. */
+.hud.is-dead .hud__dock { isolation: auto; }
+.hud.is-dead .chat { z-index: 1; }
+.hud.is-dead .compass { z-index: 0; }
+.hud.is-dead .chat__hint .keycap { display: none; }
 .chat.is-open .chat__form { display: block; margin-top: 6px; }
 .chat.is-open .chat__hint { display: none; }
 .chat.is-open .chat__log { max-height: 200px; overflow-y: auto; pointer-events: auto; padding: 7px 8px; background: rgb(27 19 34 / .84); border: 2.5px solid var(--ink); scrollbar-width: thin; scrollbar-color: var(--brass-lo) transparent; }

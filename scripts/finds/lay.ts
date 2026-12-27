@@ -65,9 +65,9 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
   const parts = (k: FindKindId): number | undefined => LORE[region]?.sets.find((s) => s.kind === k)?.parts.length;
   const target = new Map(FIND_KIND_IDS.map((k) => [k, parts(k) ?? most(FIND_KINDS[k])])), least = (k: FindKindId): number => parts(k) ?? FIND_KINDS[k].least;
   const old = fresh ? [] : SPOTS[region] ?? [], next = new Map<FindKindId, number>(fresh ? [] : (Object.entries(NUMBERED[region] ?? {}) as [FindKindId, number][])), shut = keepOut(region), rows: SpotRow[] = [];
-  /** Where feet were sent and did not get to well (scripts/settle/judge.ts): nothing lies there any more. */
+  /** Where feet were sent and did not get to well (scripts/settle/judge.ts): nothing lies there any more, nor a hundred and fifty metres round it: whoever creeps away from such a spot by forty metres a round is still behind the same wall. */
   const hard = SPOTS[region]?.filter((r) => away.has(`${region}:${r[0]}_${r[1]}`)) ?? [];
-  const far = (x: number, z: number, d: number, k?: FindKindId): boolean => hard.every((r) => (r[2] - x) ** 2 + (r[3] - z) ** 2 > 1600) && rows.every((r) => (k !== undefined && r[0] !== k) || (r[2] - x) ** 2 + (r[3] - z) ** 2 > d * d);
+  const far = (x: number, z: number, d: number, k?: FindKindId): boolean => hard.every((r) => (r[2] - x) ** 2 + (r[3] - z) ** 2 > 22500) && rows.every((r) => (k !== undefined && r[0] !== k) || (r[2] - x) ** 2 + (r[3] - z) ** 2 > d * d);
   const count = (k: FindKindId): number => rows.reduce((n, r) => n + (r[0] === k ? 1 : 0), 0);
   for (const r of old) if (r[0] !== 'heart') next.set(r[0], Math.max(next.get(r[0]) ?? 0, r[1]));
   /** Does it stand on the ground there, with all its corners? */

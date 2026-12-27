@@ -83,13 +83,13 @@ None of your settings, accounts or characters are in it. A newer zip goes on wit
 | 1 to 9, 0, -, = | The first row of the action bar. With Alt: on yourself |
 | Shift + 1 to = | The second row. With Alt as well: on yourself |
 | T | Auto-attack on and off |
-| F | Talk, loot, use, open the storehouse. F1: target yourself |
+| F | Talk, loot, use, open the storehouse. F1 or Z: target yourself |
 | P | Abilities: drag them onto the bar, from place to place, or off it |
 | N | Talents |
 | C, B, M | Character, bag, map |
 | L | All my quests |
 | U | The town I stand in: found, claim, manage |
-| F1 to F5 | Myself and the members of my party |
+| F1 to F5, or Z V [ ] \ | Myself and the members of my party. On a Chromebook or a Mac the frames show the second ones: there the top row belongs to the machine |
 | F9 | Mount the wyvern and fly (dev servers only) |
 | Enter | Chat |
 | R | Rise again after death |
@@ -404,9 +404,13 @@ All settings are explained in `.env.example`.
 
 `DEV_CHARACTERS=Name` in the server's settings: the account that owns a character of that name has it, with all of its characters. No name, no desk. Nobody else's client is told that there is one, and the server refuses every one of its commands from anybody else. F10, the small button in the corner, `/dev` in the chat, or Esc, "Developer":
 
-- **Players:** everybody who is playing, with class, level, place, how long, ping. Go there (into another land or somebody's dungeon as well), bring here, heal, free (out of the fight, onto good ground), mute for a while, kick (they can come back in). Everybody is also on every map and on the round one, until you turn it off; "World map" opens the big one from anywhere.
+- **Players:** everybody who is playing, with class, level, place, how long, ping. Go there (into another land or somebody's dungeon as well), bring here, watch (you look over their shoulder, your own body stays where it is and nobody sees it), heal, free (out of the fight, onto good ground), mute for a while, kick (they can come back in). Everybody is also on every map and on the round one, until you turn it off; "World map" opens the big one from anywhere.
 - **Myself:** nothing hurts me, one blow kills, enemies do not notice me, players do not see me, fly, pace, experience. All of it ends when you leave, also when the line is lost.
 - **Level and gear, Places:** any level, outfit, item, material; any place, any dungeon and room of it, any page of a country's story (which changes level, gear and quests of that character for good). On a big map: hold Ctrl and click.
+
+- **Quests:** your log, and any quest by its name: accept it, count its goals as done, mark it as done, set it back. Finds: go to the next of a kind, mark a country's, forget all.
+- **World**, which everybody feels, and it says so: enemies by name before you (20 at most), send them away again, kill your target or take it away, begin the dungeon you are in anew, the hour and the weather. Whatever you have called up, and the sky, are given back when you leave, or with one click.
+- **Server:** a word to everybody, how the server is doing, and what players have written to the developer (only to read).
 
 What it does is written to the server's log with ids and numbers. Muting lives in memory and ends with the server.
 
