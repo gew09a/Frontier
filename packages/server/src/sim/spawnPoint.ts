@@ -1,4 +1,4 @@
-import { NODES, NODE_IDS, REGIONS, REGION_IDS, VALE_RESPAWNS, nodePoints, planOf, regionAt, siteById, trueX, type RegionId } from '@frontier/shared';
+import { NODES, NODE_IDS, REGIONS, REGION_IDS, VALE_RESPAWNS, nodePoints, planOf, regionAt, trueX, wayById, type RegionId } from '@frontier/shared';
 import { beforeStone, nearestKnown } from '../world/aldermark/ways.ts';
 import { wakeUpAt } from '../world/settlements/counter.ts';
 import { sureGround } from './footing.ts';
@@ -41,9 +41,8 @@ function wakingPlace(zone: Zone, at0: number, z: number, n: number, ways: readon
     const near = VALE_RESPAWNS.filter((r) => r.from <= level).reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
     return fanOut(zone, near.x, near.z, near.yaw, n);
   }
-  // By the ground it stands on, not by whose it is: some of a country's stones stand a few steps over its border.
   const mayStay = (at: { x: number; z: number }): boolean => !zone.realm || isFor(regionAt(at.x, at.z), level);
-  const stone = zone.life ? nearestKnown(zone.realm ? ways.filter((id) => { const s = siteById(id); return s !== undefined && mayStay(beforeStone(s)); }) : ways, x, z) : undefined;
+  const stone = zone.life ? nearestKnown(zone.realm ? ways.filter((id) => isFor(wayById(id)?.region ?? null, level)) : ways, x, z) : undefined;
   // A fire somebody keeps burning may be closer than the last stone one has touched. Whoever has strayed over a border into a country over his head wakes up at one of a country that is not.
   const region = zone.realm ? regionAt(x, z) : null, lands = !zone.realm ? [] : region && isFor(region, level) ? [region] : REGION_IDS.filter((r) => isFor(r, level));
   const fire = lands.flatMap((r) => planOf(r)?.wakes ?? []).filter(mayStay).reduce<{ x: number; z: number; yaw: number } | null>((a, b) => (!a || Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a), null);
