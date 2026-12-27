@@ -20,7 +20,7 @@ export const MINDING: Readonly<Record<string, TaleDraft>> = {
     goals: [find('page_3', 'About the ground floor'), find('page_6', 'About the man across the street'), find('page_1', 'About the string')], pay: { gear: ['head', 'ring', 'neck'] },
   },
   the_top: {
-    level: 31, name: 'Is There a Top?', giver: 'otho', after: ['bitterbark'], weight: 1.4,
+    level: 31, name: 'Is There a Top?', giver: 'otho', after: ['bitterbark', 'with_her'], weight: 1.4,
     text: 'Is there a top to it? The rain? There\'s got to be! And it\'d be dry, and it\'d be raining on everybody else!\n\nThere\'s a high bit in the south, by the sea, and a nest that\'s higher. I\'m not allowed past the mule.',
     calls: 'I said that you\'re a grown-up! She said, "Even so!"',
     wait: 'Take somebody with you, Doctor Blount says. I said that you\'re a grown-up. She said, "Even so."',
@@ -28,7 +28,7 @@ export const MINDING: Readonly<Record<string, TaleDraft>> = {
     goals: [find('bones_1', 'The end of the long bone thing'), find('eyrie_1', 'The nest that is even higher'), find('view_7', 'The top of it')], pay: { gear: ['head', 'feet', 'trinket'], goods: { eel_skewer: 3 } },
   },
   her_thursday: {
-    level: 31, name: 'The Mules Have Been Told', giver: 'second_net', weight: 1.6,
+    level: 31, name: 'The Mules Have Been Told', giver: 'second_net', after: ['one_hour'], weight: 1.6,
     text: 'One of the mules is not with me. She goes north every year, for nine days, and she comes back fat, and quite dry.\n\nDo not fetch her. Only follow her way. She drinks first, and there is a lamp she likes.',
     calls: 'If you meet her, say good evening, and go round!',
     wait: 'If you meet her, say good evening, and go round.',
@@ -36,7 +36,7 @@ export const MINDING: Readonly<Record<string, TaleDraft>> = {
     goals: [find('spring_1', 'Where she drinks'), find('shrine_1', 'Where she stands'), find('view_2', 'Why she is dry'), find('bees_2', 'What is on her nose')], pay: { gear: ['feet', 'legs', 'back'] },
   },
   eleven_beds: {
-    level: 31, name: 'Eleven Beds', giver: 'half_fast', after: ['uphill'], weight: 1.6,
+    level: 31, name: 'Eleven Beds', giver: 'half_fast', after: ['uphill', 'one_hour'], weight: 1.6,
     text: '"Eleven inspectors of the Host. One night, with supper." I made up eleven beds, and nobody came. At nine I ate the supper.\n\nThat is three weeks now. They were coming from the west, one by one. Ask them whether they still want it.',
     calls: 'If one of them is thin, bring him first!',
     wait: 'If one of them is thin, bring him first.',
@@ -44,7 +44,7 @@ export const MINDING: Readonly<Record<string, TaleDraft>> = {
     goals: [find('deserter_1', 'The one who was sent last'), find('snare_1', 'One who has not got far'), find('snare_2', 'One who got a little further'), find('courier_1', 'The man with their letters')], pay: { gear: ['chest', 'waist', 'offhand'] },
   },
   only_a_sock: {
-    level: 31, name: 'A Bell That Does Not Ring', giver: 'vigil', after: ['late'], weight: 1.5,
+    level: 31, name: 'A Bell That Does Not Ring', giver: 'vigil', after: ['late', 'one_hour'], weight: 1.5,
     text: 'We have nine bells. And now there is another, in the east, on a post. It does not ring. To us a bell that does not ring is very loud.\n\nWould you look, and tell me that it is nothing?',
     calls: 'Go by the fig, and somebody\'s great-grandmother! Go round her on the left!',
     wait: 'Please do not ring it. But if you must, then nine times. And tell me first.',
@@ -52,7 +52,7 @@ export const MINDING: Readonly<Record<string, TaleDraft>> = {
     goals: [find('bones_2', 'Somebody\'s great-grandmother'), find('fruit_8', 'Breadnuts, for the way'), find('fruit_4', 'A fig, for when one is hungry'), find('bell_1', 'The bell, and what it is wearing')], pay: { gear: ['neck', 'wrists', 'ring'] },
   },
   not_mine: {
-    level: 31, name: 'Nobody Jumped', giver: 'nofeast', after: ['with_her'], weight: 1.4,
+    level: 31, name: 'Nobody Jumped', giver: 'nofeast', after: ['with_her', 'one_hour'], weight: 1.4,
     text: 'People put what they find into a stone snake, to the west. So I put my hand in, and said, "MINE!" And nobody jumped. It was no fun at all.\n\nI took a hat. It looks at me. Would you put it back?',
     calls: 'And ask at the old ferry, and on the raft! It is somebody\'s hat!',
     wait: 'It is a good hat. That is what is the matter with it.',
@@ -60,7 +60,7 @@ export const MINDING: Readonly<Record<string, TaleDraft>> = {
     goals: [find('raft_1', 'The raft, asked about a hat'), find('wreck_1', 'The old ferry, asked too'), find('idol_1', 'The hat, put back')], pay: { gear: ['head', 'shoulders', 'hands'] },
   },
   blue_cord: {
-    level: 31, name: 'Three Things to Say', giver: 'nets', after: ['which_first'], weight: 1.7,
+    level: 31, name: 'Three Things to Say', giver: 'nets', after: ['which_first', 'one_hour'], weight: 1.7,
     text: 'There is a blue cord on this tower, for the guest. It says, "with us". It does not say from whom.\n\nThe builders set up stones along the way that the rain came. Would you read me four?',
     calls: 'You need not tell me what you think! Only what it says!',
     wait: 'There is one to the southeast, not far. The others are in the north, and they are not near anything.',
@@ -84,7 +84,7 @@ export const MINDING: Readonly<Record<string, TaleDraft>> = {
     goals: [find('chart_2', 'A paper, not under the stone'), find('shrine_2', 'The one the apes see to'), find('view_8', 'The dry place')], pay: { gear: ['back', 'neck', 'head'] },
   },
   try_again: {
-    level: 31, name: 'Marked Try Again', giver: 'percy', after: ['resigned'], weight: 1.5,
+    level: 31, name: 'Marked Try Again', giver: 'percy', after: ['resigned', 'one_hour'], weight: 1.5,
     text: 'I\'ve two letters that can\'t be delivered. I\'ve resigned, I know, but it\'s printed on them, "try again".\n\nMr. Birch, "Ground Floor", has moved out to the southeast, rather finally. And "Whoever It Is, Low Door, Up the Hill", that\'s north.',
     calls: 'They\'re only circulars, I expect! I keep telling myself so!',
     wait: 'They\'re only circulars, I expect. I keep telling myself so.',
@@ -92,7 +92,7 @@ export const MINDING: Readonly<Record<string, TaleDraft>> = {
     goals: [find('grave_2', 'Mr. Birch, Ground Floor'), find('mound_2', 'Whoever it is, Low Door')], pay: { gear: ['ring', 'offhand', 'waist'] },
   },
   so_am_i: {
-    level: 31, name: 'A Rag on a Stick', giver: 'oil', after: ['aunts'], weight: 1.6,
+    level: 31, name: 'A Rag on a Stick', giver: 'oil', after: ['aunts', 'one_hour'], weight: 1.6,
     text: 'There were two of us who hunted the north side. Then there was a matter of a spear, and he went somewhere wetter.\n\nHe left a stick there with a rag on it. For nine years I have walked round it. Would you dig?',
     calls: 'Dig with your hands! He would not have used iron!',
     wait: 'Dig with your hands. He would not have used iron.',
@@ -100,7 +100,7 @@ export const MINDING: Readonly<Record<string, TaleDraft>> = {
     goals: [find('fruit_2', 'Breadnuts, where they were'), find('hollow_2', 'The drain, and what is dry in it'), find('cache_2', 'The stick with the rag')], pay: { gear: ['weapon', 'feet', 'hands'] },
   },
   another_name: {
-    level: 31, name: 'One That Nobody Is Using', giver: 'short_vigil', after: ['supper'], weight: 1.6,
+    level: 31, name: 'One That Nobody Is Using', giver: 'short_vigil', after: ['supper', 'one_hour'], weight: 1.6,
     text: 'I am called Short because I was. One is not asked.\n\nThere is a fig tree in the northeast that has eaten a temple, and left the face. It asks for your name, and keeps it. Has it one to spare?',
     calls: 'Nothing with a great deal of meaning! Something one can call up a stair!',
     wait: 'Nothing with a great deal of meaning in it. Something one can call up a stair.',
@@ -108,7 +108,7 @@ export const MINDING: Readonly<Record<string, TaleDraft>> = {
     goals: [find('fruit_1', 'A mango, on the way'), find('bees_1', 'Honey, if they allow it'), find('chart_1', 'The bottle, read at last'), find('riddle_1', 'The face in the fig')], pay: { gear: ['head', 'trinket', 'legs'] },
   },
   three_noises: {
-    level: 31, name: 'Three Noises', giver: 'yssa', after: ['at_home'], weight: 1.4,
+    level: 31, name: 'Three Noises', giver: 'yssa', after: ['at_home', 'one_hour'], weight: 1.4,
     text: 'I don\'t sleep. The noise! It\'s like being talked to by somebody who won\'t sit down.\n\nAnd two men to the north shout half the night, and something northwest goes "ting". Would you see? And bring the leaf that people take for it.',
     calls: 'There! "Ting!" Did you not hear that?',
     wait: 'There. "Ting." Did you not hear that?',
