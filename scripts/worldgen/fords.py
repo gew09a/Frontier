@@ -13,6 +13,9 @@ LAID = {'four passes in Skerrow': [((-3374.6, -2651.2), (-3343.8, -2633.6), [(-3
 # In finished countries only the crossings somebody has named are touched: where, and how far round.
 NAMED = {'four passes in Skerrow': [(-3360, -2645, 26), (-3429, -2647, 16)], 'the gap at Highanvil': [(628, -1912, 24)]}
 
+# Made before the rule about the dips beside a ford; they stay as they are.
+BEFORE = ('four passes in Skerrow', 'the gap at Highanvil', 'amberveldt', 'jadewater')
+
 
 def nearest(line, x, z):
     """For every point: metres to a line, and its level and half width there."""
@@ -74,6 +77,9 @@ def mend(h, roads, rivers, say, here=None, name=None):
                 if by:
                     far = np.hypot(*by)
                     k = np.cos(np.clip(np.abs(s - at) / max(45, 2.6 * far), 0, 1) * np.pi / 2) ** 2 * (np.minimum(s, s[-1] - s) > 1)
+                    if (l['flag'] == 2).any():
+                        # A bridge stands where it stands.
+                        k = k * np.clip((np.min(np.abs(s[:, None] - s[l['flag'] == 2][None]), 1) - 14) / 20, 0, 1)
                     l['x'], l['z'] = l['x'] + by[0] * k, l['z'] + by[1] * k
                     new = H.ease(H.sample(h, l['x'], l['z'], 5.0).astype(float), 1.2)
                     l['level'] = np.where(k > 0.02, l['level'] + (new - l['level']) * np.minimum(1, 3 * k), l['level'])
@@ -85,6 +91,10 @@ def mend(h, roads, rivers, say, here=None, name=None):
                 i = int(np.argmin(np.where(near, d, 1e9)))
                 wet[[i, min(i + 1, n - 1) if i + 1 < n and d[min(i + 1, n - 1)] < d[max(i - 1, 0)] else max(i - 1, 0)]] = True
                 l['level'][wet] = water[wet] - SHALLOW
+                if name not in BEFORE:
+                    # No dip where an older ford has lain, just beside the water.
+                    low = near & ~wet & (d < half + 9)
+                    l['level'][low] = np.maximum(l['level'][low], water[low] - SHALLOW)
                 l['flag'][near & (l['flag'] == 1)] = 0
                 l['flag'][wet] = 1
                 l['half'] = np.where(near, np.maximum(l['half'], H.ease(np.where(wet, 5.2, l['half']), 0.8)), l['half'])

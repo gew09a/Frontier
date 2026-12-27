@@ -59,7 +59,7 @@ FOOT = dict(open=0.74, thick=(26, 78), crest=30, hang=(1.7, 3.0), space=320, big
 RANGES = {'stormcrown': 1.0, 'wyrmspine': 1.0, 'highmarch': 0.55, 'skerrow': 0.35}
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
-STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('hollowdown',), ('the gap at Highanvil',), ('amberveldt',)]
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('hollowdown',), ('the gap at Highanvil',), ('amberveldt',), ('jadewater',), ('sunscar',), ('frostmere',), ('gloamwood',), ('palewaste',), ('three passes in Stormcrown',), ('the plate above Fourwinds',), ('two passes in the ice wall',)]
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
@@ -769,12 +769,26 @@ GAPS = {'four passes in Skerrow': [([(-4528, -3264), (-4563, -3280), (-4604, -32
         'the gap at Highanvil': [([(820, -1934), (846, -1943), (868, -1953), (890, -1969), (912, -1983), (932, -1984)], 11.0),
                                  ([(814, -1744), (816, -1728), (824, -1713), (836, -1703), (850, -1694), (862, -1688)], 11.0),
                                  ([(1196, -1526), (1218, -1514), (1240, -1500), (1254, -1482), (1274, -1461), (1306, -1455)], 11.0),
-                                 ([(1610, -1484), (1626, -1496), (1641, -1508), (1658, -1523), (1674, -1536)], 11.0)]}
+                                 ([(1610, -1484), (1626, -1496), (1641, -1508), (1658, -1523), (1674, -1536)], 11.0)],
+        'three passes in Stormcrown': [([(1508, -1800), (1503, -1820), (1501, -1842), (1503, -1860), (1495, -1876), (1484, -1892), (1476, -1908), (1468, -1928), (1454, -1944)], 8.0, 0.3, True),
+                                     ([(1430, -458), (1460, -444), (1486, -434), (1512, -424), (1542, -414)], 11.0, 0.3, True),
+                                       ([(1388, -132), (1404, -118), (1418, -104), (1431, -91), (1444, -77), (1458, -62)], 8.0, 0.3, True)],
+        # Over the lip in the west, up the step in the middle, and out by the ravine in the south.
+        'the plate above Fourwinds': [([(3856, -962), (3878, -970), (3898, -983), (3918, -994), (3936, -1003), (3956, -1006), (3982, -1005)], 7.0, 0.3, True),
+                                      ([(4068, -998), (4094, -1000), (4118, -1008), (4144, -1022)], 8.0, 0.32, True),
+                                      ([(4200, -968), (4201, -930), (4199, -890), (4202, -850), (4197, -815), (4182, -792), (4156, -784), (4122, -792)], 10.0, 0.39, True)],
+        # Down to the Long Silence, and from the Rows to the north coast.
+        'two passes in the ice wall': [([(-486, -4342), (-505, -4375), (-530, -4405), (-552, -4440), (-566, -4480), (-578, -4520), (-592, -4560)], 9.0, 0.48, True),
+                                       ([(-212, -4608), (-192, -4610), (-172, -4615), (-150, -4621), (-126, -4622), (-106, -4618)], 8.0, 0.42, True)]}
+
+# Stones to wake up at, set by hand where one walks back for minutes and no road comes by: number, country, where, and which way they look.
+STONES = {'the plate above Fourwinds': [(64, 'jadewater', 1100.0, 2000.0, 0.44)]}
 
 
-def widen(done, line, half, grade=None):
+def widen(done, line, half, grade=None, _quiet=False):
     """The rock beside a way that is too narrow. The way itself keeps its height, and nothing is banked up. With a `grade` there was no way yet:
-    a gorge is cut that rises no steeper than that from its lower end to where it meets the ground above."""
+    a gorge is cut that rises no steeper than that from its lower end to where it meets the ground above. `_quiet`: see `anew`, the bottom
+    of the gorge gets no steps of rock two metres wide, which nobody can climb and no map of five metres shows."""
     h = done['people']['h'].copy()
     x, z = B.way(line, 5, wild=0, step=4)
     c, r = [slice(int((min(v) - 60 + HALF) / CELL), int((max(v) + 60 + HALF) / CELL) + 1) for v in (x, z)]
@@ -816,12 +830,18 @@ def anew(done, say, grows, base):
             late = bool(set(made) - FINISHED)
             out = out if late else levelled(out, made, say)
             h, roads = W.mend(out['people']['h'], out['people']['roads'], out['water']['rivers'], say, name=on[0])
-            out = dict(out, people=dict(out['people'], h=h, roads=roads))
+            stones = [dict(id=f'waystone_{n}', kind='waystone', region=c, x=x, z=z, yaw=yaw, r=5, name='') for n, c, x, z, yaw in STONES.get(on[0], [])]
+            out = dict(out, people=dict(out['people'], h=h, roads=roads, sites=[*out['people']['sites'], *stones]))
             xs, zs = np.meshgrid(np.linspace(-HALF, HALF, base['region'].shape[1]), np.linspace(-HALF, HALF, base['region'].shape[0]))
             beside = np.min([np.hypot(xs - x, zs - z) for gap in [*GAPS[on[0]], *[([p[:2]],) for p in W.NAMED.get(on[0], [])]] for x, z in gap[0]], 0) < 70
             # The rock map asks what has been made for walking, and a strict stage speaks of its own country only.
-            maps = grows(dict(done, **{q: out[q] for q in ('people', 'water', 'shape')}, sculpt=dict(out, new=out.get('six', out['new']))))['maps']
+            maps = grows(dict(done, **{q: out[q] for q in ('people', 'water', 'shape')}, sculpt=dict(out, new=out.get('all', out['new']))))['maps']
             out['maps'] = {q: np.where(beside & ~(late & (q == 'lake')), m, (out.get('maps') or base)[q]).astype(np.uint8) for q, m in maps.items()}
+            for line, half, *more in GAPS[on[0]]:
+                if len(more) > 1:
+                    x, z = B.way(line, 5, wild=0, step=4)
+                    near = np.min([np.hypot(xs - p, zs - q) for p, q in zip(x, z)], 0)
+                    out['maps']['calm'] = np.maximum(out['maps']['calm'], np.round(255 * (1 - smooth(half + 4, half + 18, near)))).astype(np.uint8)
             with open(path, 'wb') as f:
                 pickle.dump(out, f, protocol=4)
         else:
@@ -830,7 +850,7 @@ def anew(done, say, grows, base):
             got = one(before, say, on, made)
             if not FINISHED & set(on):
                 got = fenced(before, got, on, say)
-                got['six'] = out.get('six', out['new'])
+                got['all'] = {q: (np.minimum if q == 'away' else np.maximum)(v, got['new'][q]) for q, v in out.get('all', out['new']).items()}
                 mine = got['new']['w'] > 0
                 maps = grows(dict(done, **{q: got[q] for q in ('people', 'water', 'shape')}, sculpt=got))['maps']
                 maps = C.opened(maps, HALF)
@@ -873,7 +893,7 @@ def fenced(done, got, on, say):
     rivers = B.level_out(B.below_roads(got['water']['rivers'], new['roads'], here), new['h'], mine, say, True)
 
     # Now that the water stands where it stays: every ford shallow, and none on the lip of a fall.
-    ground, new['roads'] = W.mend(new['h'], new['roads'], rivers, say, here)
+    ground, new['roads'] = W.mend(new['h'], new['roads'], rivers, say, here, on[0])
     new['h'] = np.where(five > 0, ground, p['h']).astype(np.float32)
 
     def outside(lines):

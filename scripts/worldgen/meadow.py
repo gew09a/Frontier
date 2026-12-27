@@ -26,6 +26,8 @@ KEPT = [(-3865, 2370, 170), (-3250, 1450, 120)]
 HELD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'held.json')
 # Halfway along a stretch that would be too long: a shelf where one can stand, camp and choose.
 SHELVES = [(2010, -1130, 60), (1330, 1290, 50), (-2060, -2350, 56), (-2992, -2880, 58), (1570, 950, 58), (690, 2240, 58), (1330, 2640, 60), (1335, 4480, 54), (-3500, -1030, 58), (4380, 3700, 60), (4400, 3990, 58), (1228, 1830, 58), (1262, 2080, 58), (1100, 2540, 58), (1600, 1330, 125), (1262, 1860, 60), (1850, -190, 60), (3190, 0, 60), (828, -4366, 46), (1074, -4536, 58), (-2540, -4500, 60), (460, -4462, 60)]
+# One country's own, which the others do not even keep clear of: whoever is finished stays as he is.
+OWN = {'palewaste': [(596, -3806, 52)]}
 
 
 def shelf(w, h, x, z, r):
@@ -203,8 +205,9 @@ def land(done, w, say, style, pairs, wishes):
         hold = hold | (w.ten(p['d_road']) < 1.5) | (q['pool'][W] > 0) | ((there < 7) & (U.slope(h) < 0.6))
         for t in sites:
             hold = hold | (np.hypot(w.xs - t['x'], w.zs - t['z']) * (1 + 0.45 * np.maximum(w.noise(154, 60, 3), -0.35)) < t['r'] + 6)
+    shelves = [*SHELVES, *(o for on in w.on for o in OWN.get(on, []))]
     calm, fray = np.zeros(w.shape, np.float32), np.maximum(w.noise(154, 60, 3), -0.35)
-    for x, z, r in SHELVES:
+    for x, z, r in shelves:
         if w.x0 < x < w.xs[0, -1] and w.z0 < z < w.zs[-1, 0] and w.at(w.w, [x], [z])[0] > 0.9:
             h = np.where(hold, h, shelf(w, h, x, z, r))
             say(f'  a shelf at {x}, {z}')
@@ -225,7 +228,7 @@ def land(done, w, say, style, pairs, wishes):
         for x, z, _y in R.anchors(p['roads'], w):
             _w, d, _v = w.path(x, z, [], 200)
             clear[_w] = np.minimum(clear[_w], d - 14)
-        for x, z, r in SHELVES:
+        for x, z, r in shelves:
             clear = np.minimum(clear, np.hypot(w.xs - x, w.zs - z) - r)
         if 'amberveldt' in w.on:
             clear = np.minimum(clear, np.hypot(w.xs - G.LION[1], w.zs - G.LION[2]) - 165)
@@ -236,7 +239,7 @@ def land(done, w, say, style, pairs, wishes):
             h, faces, _made = M.stand(w, h, faces, np.where((w.share[on] > 0.5) & (w.foot < 0.45), clear, -1e3), still, on, area, say)
         if (w.foot > 0.45).any():
             clear = M.empty(w, h, still, sites, links, streamside, lakeside, coast)
-            for x, z, r in SHELVES:
+            for x, z, r in shelves:
                 clear = np.minimum(clear, np.hypot(w.xs - x, w.zs - z) - r)
             h, faces, _made = M.stand(w, h, faces, np.where(w.foot > 0.45, clear, -1e3), still, 'foot', float(((w.foot > 0.45) & (w.inside > 0)).sum()) * 25e-6, say)
     h = figures(w, h, say)
