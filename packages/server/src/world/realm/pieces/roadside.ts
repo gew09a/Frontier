@@ -85,7 +85,7 @@ const MEN: Piece = meeting({
   share: 0.3, coins: 18, goods: { potion: 2 },
 }, () => roadFrom('wethercross', 'staithe', 300));
 
-// ── From Nether Staithe over to Pennyfield ──────────────────────────────────────
+// ── From Nether Staithe over to the Sexton's boy at Pennyfield ──────────────────────────────────────
 
 /** The boglings sit in rows, and look down the river (Joan Keel has seen it). One has come out late, and there is somebody standing there. */
 const PEW: Piece = meeting({
@@ -106,7 +106,7 @@ const PEW: Piece = meeting({
   },
   end: { good: 'There is a wet penny in your hand. You seem to have been in church.', bad: 'It has found somebody else to stand next to.' },
   share: 0.35, coins: 1, goods: { potion: 1 },
-}, () => { const a = planOf('hollowdown')!.places.get('hollowdown:staithe')!.hub!.square, b = PLACES['hollowdown:pennyfield' as PlaceId]; return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; });
+}, () => { const a = planOf('hollowdown')!.places.get('hollowdown:staithe')!.hub!.square, b = planOf('hollowdown')!.people.get('hollowdown:wilmot' as PersonId)!; return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; });
 
 // ── From Wethercross out to the gallows ─────────────────────────────────────────
 

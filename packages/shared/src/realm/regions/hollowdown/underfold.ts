@@ -27,7 +27,7 @@ export const BELOW = { enemies: ENEMIES, people: PEOPLE, things: THINGS } as con
 
 export const UNDER: Readonly<Record<string, TaleDraft>> = {
   notes_stop: {
-    level: 10, name: 'The Notes Stop', giver: 'frye', ender: 'lisle', after: ['chalk_ewe'],
+    level: 10, name: 'The Notes Stop', giver: 'frye', ender: 'lisle', after: ['chalk_ewe'], minLevel: 9,
     text: 'My predecessor\'s last page is a sum. Ninety paces of edge, one scythe, one night. It takes nine, he writes.\n\nThere\'s a cut in the bank north of her, and his leaves blow out of it. Would you go in? I have a knee.',
     calls: 'He was called Lisle! Ambrose Lisle! He would want to be cited!',
     wait: 'Four leaves would be a chapter. If you should find his pencil, don\'t bring me that.',
@@ -35,7 +35,7 @@ export const UNDER: Readonly<Record<string, TaleDraft>> = {
     goals: [use('lisle_leaf', 4, 'Leaves picked up', 'white_ewe')], pay: { gear: ['hands', 'feet'] },
   },
   whose_turn: {
-    level: 11, name: 'Whose Turn It Is', giver: 'lisle', after: ['notes_stop'], minLevel: 10, hard: true, weight: 1.6,
+    level: 11, name: 'Whose Turn It Is', giver: 'lisle', after: ['notes_stop'], minLevel: 10, hard: true, weight: 1.2,
     text: 'It goes round: one holds the scythe, the rest hold the light. Goodman Edge has held it since my grandfather\'s time.\n\nHe has begun to cut further in than the edge. She\'s thinner than she was. You will have seen it from the nose.',
     calls: 'He takes the whole width with him when he swings! Stand close, or stand in Wethercross!',
     wait: 'He doesn\'t sleep. I\'ve sat here two years. I would have noticed.',
