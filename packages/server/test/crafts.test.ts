@@ -24,8 +24,7 @@ function setup(classId: 'warrior' | 'mage' | 'ranger' = 'warrior', others = 0): 
 }
 function put(a: Arena, s: SimPlayer, x: number, z: number): void { s.p.move.x = x; s.p.move.z = z; s.p.move.y = a.zone.collision.height(x, z); s.p.move.vx = s.p.move.vz = 0; a.zone.grid.update(s.p); a.run(50); }
 const nodeOf = (a: Arena, material: string, i = 0): NpcEntity => [...a.zone.npcs.values()].filter((e) => e.craft?.node?.material.id === material)[i]!;
-/** The house that is there for it, and where there is none, the storehouse. */
-const station = (a: Arena, t: TradeId): NpcEntity => { const all = [...a.zone.npcs.values()].filter((e) => e.craft?.station?.trade === t); return all.find((e) => !e.craft!.station!.id.includes('storehouse')) ?? all[0]!; };
+const station = (a: Arena, t: TradeId): NpcEntity => [...a.zone.npcs.values()].find((e) => e.craft?.station?.trade === t)!;
 const person = (a: Arena, id: string): NpcEntity => [...a.zone.npcs.values()].find((e) => e.person?.id === id)!;
 const last = (s: SimPlayer): Crafts => s.messages.findLast((m): m is Crafts => m.t === 'crafts')!;
 const notices = (s: SimPlayer): string[] => s.messages.flatMap((m) => (m.t === 'notice' ? [m.text] : []));
@@ -176,8 +175,8 @@ describe('at the anvil', () => {
     put(a, s, 0, 120); expect(ask({})).toMatch(/stand at the work/); expect(ask({}, 999_999)).toMatch(/stand at the work/);
     expect(s.p.inv.bag).toEqual([]);
   });
-  it('has a place for every trade that is taught, and one can walk up to it from whoever teaches it', () => {
-    for (const t of OPEN_TRADES) {
+  it('has anvil and bench, and one can walk up to them from whoever teaches there', () => {
+    for (const t of ['smith', 'leatherworker'] as const) {
       const { a, s, e } = atAnvil({ trade: t, goods: {} }), who = [...a.zone.npcs.values()].find((x) => x.person?.craft === t), w = a.zone.collision; expect(who, t).toBeDefined();
       // On a fine grid, by feet that need a third of a metre: from his side to within reach of the work.
       const G = 0.15, free = (x: number, z: number): boolean => w.query(x, z, 0.32).every((c) => (c.k === 'circle' ? Math.hypot(c.x - x, c.z - z) >= c.r + 0.32 : Math.abs((x - c.x) * Math.cos(c.yaw) - (z - c.z) * Math.sin(c.yaw)) >= c.hx + 0.32 || Math.abs((x - c.x) * Math.sin(c.yaw) + (z - c.z) * Math.cos(c.yaw)) >= c.hz + 0.32));
@@ -192,6 +191,15 @@ describe('at the anvil', () => {
       const p = PATTERN_LIST.find((x) => x.trade === t)!; stock(s, { bloom: 20, thin_hide: 20, nettle: 20, lark_ash: 20 });
       s.do({ t: 'craft', do: 'make', npc: e.id, pattern: p.id, of: MATERIAL_LIST.find((m) => m.family === p.bill[0]![0])!.id, cut: cutsFor(p)[0]!.id }); a.run(TRADES[t].ms + 300);
       expect(s.p.inv.bag.map((i) => i.base), t).toEqual([p.base]);
+    }
+  });
+  it('has somebody for weaving and somebody for woodwork, who say where one goes to work', () => {
+    for (const t of OPEN_TRADES.filter((x) => TRADES[x].where)) {
+      const { a, s } = setup(), who = [...a.zone.npcs.values()].find((x) => x.person?.craft === t)!; calm(a); expect(who, t).toBeDefined(); expect(station(a, t), t).toBeUndefined();
+      put(a, s, who.move.x + 1.2, who.move.z); s.do({ t: 'craft', do: 'take', npc: who.id, trade: t }); a.run(50); expect(last(s).now, t).toEqual([t]);
+      const p = PATTERN_LIST.find((x) => x.trade === t)!; stock(s, { bloom: 20, thin_hide: 20, nettle: 20, lark_ash: 20 });
+      s.do({ t: 'craft', do: 'make', npc: who.id, pattern: p.id, of: MATERIAL_LIST.find((m) => m.family === p.bill[0]![0])!.id, cut: cutsFor(p)[0]!.id }); a.run(TRADES[t].ms + 300);
+      expect(s.p.inv.bag, t).toEqual([]); expect(notices(s).at(-1), t).toMatch(/There is one in the storehouse of Wethercross, in Hollowdown/);
     }
   });
   it('teaches whoever asks there, two trades at most', () => {
@@ -238,7 +246,7 @@ describe('the first order', () => {
 it('nothing of all this stands on the training ground, and every material is somewhere', () => {
   expect([...createArena(SANDBOX, 1).zone.npcs.values()].some((e) => e.craft)).toBe(false);
   for (const m of MATERIAL_LIST) if (m.region) expect(CRAFT_NODES.some((n) => n.material === m), m.id).toBe(true);
-  expect([...new Set(valeStations().map((s) => s.trade))].sort()).toEqual([...OPEN_TRADES].sort());
+  expect(valeStations().length).toBe(2);
 });
 
 describe('a recipe on somebody who should not have it', () => {

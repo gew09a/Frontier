@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { BOOKS, CELL_M, CONTINENT, PLAYER_SPEED, collisionForZone, createMoveState, homeOf, insideHouse, onFloor, planOf, realmHomes, regionAt, resolveCollisions, settleRealm, stepMovement, type CollisionWorld, type Home } from '@frontier/shared';
-import { CRAFT_NODES } from '@frontier/shared/crafts';
+import { CRAFT_NODES, TRADES, stationsIn } from '@frontier/shared/crafts';
 import { openAir } from '../src/sim/openAir.ts';
 import type { NpcEntity } from '../src/sim/entities.ts';
 import { respawnPoint } from '../src/sim/spawnPoint.ts';
@@ -56,6 +56,9 @@ describe('houses in the towns of the realm', () => {
     const crafts = zone.life!.sources.find((s) => s.id === 'crafts')!, at_ = new Map<string, Set<string>>();
     for (const h of realmHomes()) for (const f of crafts.cell(Math.floor(h.s.x / CELL_M), Math.floor(h.s.z / CELL_M), zone)?.figures ?? []) { const { craft, move } = f.make(zone) as NpcEntity; if (!craft?.station) continue; const r = regionAt(move.x, move.z)!, l = at_.get(r) ?? new Set(); l.add(craft.station.trade); at_.set(r, l); }
     for (const b of BOOKS) for (const t of ['smith', 'leatherworker', 'weaver', 'woodwright']) expect(at_.get(b.id), `${b.id} ${t}`).toContain(t);
+    // And where the teachers of Briarvale send one there really is one, in the town and not somewhere about it.
+    const square = planOf('hollowdown')!.places.get('hollowdown:wethercross')!.hub!.square, there = realmHomes().flatMap((h) => stationsIn(h.s, 'continent')).filter((s) => Math.hypot(s.x - square.x, s.z - square.z) < 60).map((s) => s.trade);
+    for (const t of ['weaver', 'woodwright'] as const) { expect(TRADES[t].where).toBe('the storehouse of Wethercross, in Hollowdown'); expect(there).toContain(t); }
     for (const c of new Set(CRAFT_NODES.filter((n) => n.zone === 'continent').map((n) => n.country))) expect(at_.has(c), c).toBe(true);
     // A whole party that has fallen: nobody of it wakes up in a parlour.
     for (const b of BOOKS) for (const w of planOf(b.id)!.wakes) for (let n = 0; n < 40; n++) { const p = respawnPoint(zone, w.x, w.z, n); expect(insideHouse(p.x, p.z, 0), `${b.id} ${w.x.toFixed(0)}, ${w.z.toFixed(0)}`).toBeNull(); }
