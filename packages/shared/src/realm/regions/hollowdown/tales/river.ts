@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Down at the staithe: mills that stopped, churchgoers in the willows, lamps on the wrong bank, and somebody sitting beside them who has all three pieces of work there are at the bend. Levels 9 to 12. */
 export const RIVER: Readonly<Record<string, TaleDraft>> = {
   face_up: {
-    level: 12, name: 'Face Up on the Bank', giver: 'maud', ender: 'joan', after: ['wrong_way', 'salt'],
+    level: 13, name: 'Face Up on the Bank', giver: 'maud', ender: 'joan', after: ['wrong_way', 'salt'],
     text: 'Three mills on the river, and not one turning. The grates stop what comes down, and then the wheels stop.\n\nThey\'re on your way. Clear five. When you see what it is, lay it face up, and tell Joan Keel that you did.',
     calls: 'They\'ve been face down long enough!',
     wait: 'Down to the river, and listen. It\'s the sound of a mill not working.',
@@ -12,15 +12,15 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     goals: [use('mill_grate', 5, 'Grates cleared', 'millrace')], pay: { gear: ['hands', 'feet'] },
   },
   churchgoers: {
-    level: 12, name: 'Churchgoers', giver: 'joan', after: ['downriver'],
+    level: 13, name: 'Churchgoers', giver: 'joan', after: ['downriver'],
     text: 'Boglings can\'t stand each other. That\'s what\'s nice about them. Now they sit in the Osiers in rows, facing downriver, and all lean forward.\n\nBreak it up. I don\'t want there to be a service.',
     calls: 'If they start to hum, come away!',
     wait: 'South of here, in the willow beds. If they start to hum, come away.',
     done: 'It\'s the same on the lake in Briarvale, a woman told me. Rows.\n\nI asked her what they\'d been waiting for. She said that by the time anybody found out, it was too late to wonder.',
-    goals: [kill(['osier_bogling', 'osier_croaker'], 10, 'Boglings scattered', 'osiers')], pay: { gear: ['chest', 'shoulders'] },
+    goals: [kill(['osier_bogling', 'osier_croaker'], 7, 'Boglings scattered', 'osiers')], pay: { gear: ['chest', 'shoulders'] },
   },
   withies: {
-    level: 12, name: 'Stronger Baskets', giver: 'anstey', after: ['high_mark'],
+    level: 14, name: 'Stronger Baskets', giver: 'anstey', after: ['forty_one'],
     text: 'My withies are out in the Osiers, seven bundles, and nobody will go in.\n\nBaskets, now, you\'re thinking. You wait till you\'ve to carry somebody up from the water and there\'s nothing to carry them in.',
     calls: 'Tied with red! If it isn\'t tied with red it isn\'t mine!',
     wait: 'They\'re standing in the wet along the bank, tied with red. If it isn\'t tied with red it isn\'t mine.',
@@ -28,7 +28,7 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     goals: [use('withy_bundle', 7, 'Bundles of withies', 'osiers')], pay: { gear: ['feet', 'hands'] },
   },
   pennies: {
-    level: 12, name: 'A Penny Each', giver: 'philippa', after: ['downriver'],
+    level: 13, name: 'A Penny Each', giver: 'philippa', after: ['downriver'],
     text: 'Whoever the river gave up, we carried in, with a penny on each eye. For four hundred years.\n\nThere are people lying along the Osiers. Would you look at their eyes? I need to know if they were ours.',
     calls: 'You don\'t have to say anything! If you want to, "carried in" is what we say!',
     wait: 'You don\'t have to say anything. If you find you want to, "carried in" is what we say.',
@@ -52,15 +52,15 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     goals: [collect(['low_water_man', 'low_water_netter'], 5, 'Bills of lading', 'barge_graves', 0.5)], pay: { gear: ['waist', 'wrists'] },
   },
   night_ferry: {
-    level: 12, name: 'Rung Once for the Living', giver: 'joan', after: ['downriver'],
+    level: 13, name: 'Rung Once for the Living', giver: 'joan', after: ['downriver'],
     text: 'You ring the bell on the bank, and I come over. Three nights now it\'s rung, and it was nobody living. They hold out a penny.\n\nRing it, stay there, and tell them there\'s no crossing.',
     calls: 'You may have to tell them more than once!',
     wait: 'Once, and then stand your ground. Ringing it twice is only rude.',
     done: 'I sat in the boat with the oars up, and I heard the whole thing.\n\nI think I\'ll leave a lamp out there. They needn\'t come over, but they needn\'t stand in the dark.',
-    goals: [defend('ferry_bell', [['unclaimed'], ['drowned_pilgrim'], ['unclaimed', 'drowned_pilgrim']], 12, 'The landing held', 'osiers')], pay: { gear: ['ring', 'trinket'] }, weight: 1.2,
+    goals: [defend('ferry_bell', [['unclaimed'], ['drowned_pilgrim'], ['unclaimed', 'drowned_pilgrim']], 13, 'The landing held', 'osiers')], pay: { gear: ['ring', 'trinket'] }, weight: 1.2,
   },
   jess: {
-    level: 13, name: 'Low Water', giver: 'trow', after: ['false_lamps'], hard: true, weight: 1.7,
+    level: 14, name: 'Low Water', giver: 'trow', after: ['false_lamps'], hard: true, weight: 1.7,
     text: 'Jess Low-Water piloted this bend for twenty years and never scratched a boat. Then somebody asked her to lose one for them. After that I suppose it\'s only arithmetic.\n\nShe\'s on the sand, with her crew. Stop her.',
     calls: 'She\'ll throw a net first! Don\'t be where it lands!',
     wait: 'She\'ll be the one not looking at the water. The rest of them can\'t help it.',
@@ -68,7 +68,7 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('jess_low_water', 1, 'Jess Low-Water slain', 'barge_graves')], pay: { gear: ['weapon', 'head', 'ring'], rarity: 'rare' },
   },
   chandler: {
-    level: 12, name: 'Four Dozen Candles', giver: 'gaunt', ender: 'philippa', after: ['wrong_way'], weight: 0.6,
+    level: 13, name: 'Four Dozen Candles', giver: 'gaunt', ender: 'philippa', after: ['wrong_way'], weight: 0.6,
     text: 'A nun from Nether Staithe paid me for four dozen candles, and left them on the counter. She\'d heard the bell.\n\nTake them down to her. And ask Joan Keel first if she\'s eating.',
     calls: 'If she isn\'t, I\'ll put a ham in!',
     wait: 'Keep them dry. They\'re the last of the abbey\'s own, there won\'t be more.',

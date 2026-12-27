@@ -1,6 +1,44 @@
-# The first hour in Hollowdown
+# Hollowdown, 10 to 14: one walk
 
-What somebody meets who gets off the coach from Briarvale: levels 11 to 14. The same measure as docs/vale-hour.md, and the same player.
+## Five minutes, for whoever wants to look himself
+1. `/page 1 hollowdown` in the chat puts you at the coach stop, level 10, before Ilse Garrod. F: she gives you a stick. Over it stands "The clerk's stick, notch 1 of 11".
+2. That stick is the way through the country, as the book was in Briarvale: at each door somebody cuts one notch and says where the next door is. Four for what is gone, then it is turned over, and six for what the river has brought.
+3. `/page <1 to 11> hollowdown` goes to any of them, with everything before it done and you of the right level. Your quests of Hollowdown are set back for it, nothing else.
+4. The best three: `/page 2` (High Fold, then through the Sheepwalks to the White Ewe, and under her), `/page 6` (the Sexton's boy, who is sixty-one, at Pennyfield), `/page 10` (what the bell counts, at the abbey door).
+5. The arrow goes to the next notch as soon as you have it. Work on the way is offered where you are, not across the county: three or four pieces at a time, all in the same place.
+6. Whoever comes out of Briarvale at 10 or 11 begins at the first notch. Nothing there is two levels below him any more: the first places are for 10 and 11 now, they were for 8 and 9.
+7. `/event flour`, `third`, `ticket`, `verse`: four new people who come up to you along the river. Stand still, or walk on.
+8. The last notch is with Maud Tansley. She splits the stick and gives you the thicker half, a trinket for each class that nobody else has.
+9. She sends you on: Joan Keel for the Sallowfen, Ned Ostler for the Elderwood.
+10. What is not new yet: the land itself. It is being shaped anew, and the places are looked at and dressed after that.
+
+## The way, notch by notch
+
+Levels of the quests; the places are for the same or one more. In brackets what can be done beside it. `page` on a tale makes it a notch.
+
+| notch | from, to | level | work on the way |
+|---|---|---|---|
+| 1 Yan | Ilse Garrod to Gaffer Noakes, High Fold | 10 | Nine Hundred Short, Yan Tan Tethera, What Dogs Won't Do, all three in the Sheepwalks; Grey Nan |
+| 2 Tan | Rosamund to Lucian Frye, the White Ewe | 10 | The Ewe on the Hill, The Notes Stop and Whose Turn It Is, both down in the Underfold |
+| 3 Tethera | Frye to Maud Tansley, Wethercross, through the Long Hedges | 11 | Ninety-Three and a Dog on the way; A Penny for the Hedge, Counterfeit Tolls, What They Took for It in one go; The Keeper of Tolls (The Nine Aunts, Ten of Nine) |
+| 4 Methera | Abel Crouch to Josse Tully, Gallows Rise | 11 | The Same Salt (Who Wastes Nothing) |
+| 5 Pip | Maud to Joan Keel, Nether Staithe, by the mills | 12 | Face Up on the Bank; A Penny Each, Churchgoers, Rung Once for the Living, all in the Osiers |
+| 6 Sethera | Sister Philippa to Wilmot Pease, Pennyfield | 13 | Very Full and Very Light, Paid in Full (Other People's Pennies) |
+| 7 Lethera | Wilmot to Enoch Trow, the Barge Graves | 13 | Lamps on the Wrong Bank, Forty Hundredweight (Low Water) |
+| 8 Hovera | Philippa to Nan Withy, the Old Bed | 13 | the marks in the stakes; Read Them Their Names |
+| 9 Dovera | Martin Slype, to the abbey water | 14 | he walks, and one walks before him |
+| 10 Dek | Martin to Philippa, by the abbey door | 14 | Forty-One; then The Abbot's Bell, the Drowned Abbey |
+| 11 | Philippa to Maud | 14 | home |
+
+- **What is elsewhere waits.** A quest that leads back over the county (the harpies' nests, the Tor, the Host's camps, the boards) is offered when the walk has passed, to whoever comes by again. Until 27 December all of it was offered at the first door, and the scripted player had not left High Fold after an hour.
+- **The page leads.** With the next notch in hand it counts as less than half as far as it is (`leads`, client ui/logic/tales.ts), so that nobody turns off for work that lies a few steps nearer the other way. Only out in the world; Briarvale is as it was.
+- **"By Hand"** (the hatbox, tales/hatbox.ts, not ours) goes through the same doors: the Long Hedges, Penn, Tully, Joan, the abbey, Philippa.
+
+# The first hours, measured
+
+What somebody meets who gets off the coach from Briarvale. The same measure as docs/vale-hour.md, and the same player. What stands below was written on 24 and 25 December, before there was a thread; the table of 27 December comes first.
+
+<!-- 27 December -->
 
 **How it is measured.** The scripted player plays Briarvale to its end (`npx tsx tests/bots/valeHour.ts warrior 125 --save=me.json`) and gets off the coach with what he is then: his level (11), his things, his lessons and his log (`--land=hollowdown --as=me.json`, 75 minutes). Where the arrow leads was followed on a real server with the client's own tracking.
 

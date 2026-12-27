@@ -5,13 +5,22 @@ import { across, passing } from './passing.ts';
 import { squareOf, type P } from './road.ts';
 
 /**
- * Who comes up to one in the second half of Hollowdown, along the river and beyond it: between the town and the mills, on the way to the
+ * Who comes up to one before the White Ewe, and in the second half of Hollowdown, along the river and beyond it: between the town and the mills, on the way to the
  * bend, in the bed the river has left, and before the abbey. Told like the ones on the roads of the first half (roadside.ts).
  */
 const here = (p: PlayerEntity): boolean => p.level >= 9 && p.level <= 20;
 const passes = passing(here, 15);
 const place = (id: string): P => PLACES[`hollowdown:${id}` as PlaceId];
 const person = (id: string): P => planOf('hollowdown')!.people.get(`hollowdown:${id}` as PersonId) ?? PEOPLE[`hollowdown:${id}` as PersonId];
+
+/** They mow round her every night, and have never once seen her (underfold.ts). This one has come up to look. */
+const SHIFT: Piece = passes({
+  id: 'shift', title: 'By Daylight', body: 'folk_farmer', name: 'Somebody White With Chalk', comes: 'Somebody has come up out of the ground, and is holding both hands over his eyes',
+  opens: [['Is it always as LOUD as this?', 2600], ['The light, I mean.', 2000], ['I only came up to have a look at her.', 2600]],
+  goes: 'I\'ll go back down, then! It was only to look!', left: 'He is feeling his way back along the bank.',
+  stands: 'He has taken one hand away', stays: [['She\'s got LEGS.', 2600], ['Thirty years I\'ve cut round her, and nobody\'s ever said. We only see the edge.', 4000], ['They told me that it was a pig.', 2800]],
+  end: { good: 'He has walked the whole way round her on tiptoe. He thinks she is a very good sheep.', bad: 'Down there they will ask him, and he will say that it was too bright to tell.' }, share: 0.3, coins: 9,
+}, () => { const a = person('frye'), b = place('white_ewe'); return { x: a.x + (b.x - a.x) * 0.42, z: a.z + (b.z - a.z) * 0.42 }; });
 
 /** Three mills, and not one turning. He has bread to answer for all the same. */
 const FLOUR: Piece = passes({
@@ -21,7 +30,7 @@ const FLOUR: Piece = passes({
   goes: 'It\'s sand! If anybody asks you, it\'s sand!', left: 'He is telling a hedge that it is sand.',
   stands: 'He has put the sack down. It is quite a small sack', stays: [['Three wheels, and I buy it in. I rub a bit of my own dust on the bag.', 3800], ['My wife says that it\'s better than mine ever was. I\'ve not told her.', 3600], ['If you do get them turning, would you do it quietly? I should like to be found at it.', 3800]],
   end: { good: 'He has gone home the back way, whistling like somebody who has ground it himself.', bad: 'He has said it to the next one as well, before they had asked.' }, share: 0.3, coins: 16, goods: { bread: 2 },
-}, () => across(squareOf('hollowdown', 'wethercross'), place('millrace'), 235));
+}, () => across(squareOf('hollowdown', 'wethercross'), place('millrace'), 300));
 
 /** Eleven barges by one row of lamps. Somebody has to have held them. */
 const THIRD: Piece = passes({
@@ -50,4 +59,4 @@ const VERSE: Piece = passes({
   end: { good: 'He has gone down the steps. For the length of one breath the singing is louder.', bad: 'Below you they have begun. Somebody has left a gap.' }, share: 0.4, coins: 1, goods: { potion: 1 },
 }, () => { const a = person('martin'), b = place('abbey_water'); return { x: a.x + (b.x - a.x) * 0.5, z: a.z + (b.z - a.z) * 0.5 }; });
 
-export const RIVERSIDE: readonly Piece[] = [FLOUR, THIRD, TICKET, VERSE];
+export const RIVERSIDE: readonly Piece[] = [SHIFT, FLOUR, THIRD, TICKET, VERSE];

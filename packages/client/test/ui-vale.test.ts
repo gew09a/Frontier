@@ -277,9 +277,10 @@ describe('a conversation', () => {
     const t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]);
     expect(t.followed).toMatchObject({ asks: true, name: 'The Coach to Hollowdown', d: { giver: 'bram' } });
     const g = PEOPLE['hollowdown:garrod' as PersonId]; state.zone = 'continent'; state.me = { name: 'Una', level: 11, x: g.x + 3, z: g.z };
-    expect(nextOffer(but(), 11, 'mage', 'hollowdown', g.x, g.z)?.giver).toBe(g.id);
+    // Off the coach it is the first page of that country's thread, three steps away.
+    expect(t.followed).toMatchObject({ asks: true, d: { giver: g.id, page: 1 } });
     // Work in the log that is for him comes first.
-    state.tales = log([wire('hollowdown:arrivals', 'ready')], vale); expect(t.followed?.id).toBe('tale:hollowdown:arrivals');
+    state.tales = log([wire('hollowdown:to_the_fold', 'ready')], vale); expect(t.followed?.id).toBe('tale:hollowdown:to_the_fold');
   });
   it('points at work that is for one when one joins, however the log comes in, and afterwards at what one has just been given', () => {
     let clock = 1000; const now = vi.spyOn(performance, 'now').mockImplementation(() => clock), heard: Record<string, () => void> = {};

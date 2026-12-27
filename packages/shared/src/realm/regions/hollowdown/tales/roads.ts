@@ -32,12 +32,12 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
   },
   small_change: {
     level: 11, name: 'What They Took for It', giver: 'dorrie', after: ['arrivals'],
-    text: 'When people had no pennies left, they took rings. Then boots. A woman came in here Tuesday in her stockings.\n\nIt\'s all in their chests, down by the fires. Bring me five of those.',
+    text: 'When people had no pennies left, they took rings. Then boots. A woman came in here Tuesday in her stockings.\n\nIt\'s all in their chests, down by the fires. Bring me four of those.',
     calls: 'Iron on the corners! They put their feet up on them!',
     wait: 'Iron on the corners. They put their feet up on them.',
     done: 'That\'s the stockings woman\'s ring. That\'s her other ring. And a tooth with gold in, well, somebody will have noticed.\n\nEat. You\'re not paying in here this week.',
     cheers: 'And don\'t argue! I\'ve thrown out better!',
-    goals: [use('toll_chest', 5, 'Toll chests taken back', 'long_hedges')], pay: { goods: { pasty: 4, potion: 2 } }, weight: 0.9,
+    goals: [use('toll_chest', 4, 'Toll chests taken back', 'long_hedges')], pay: { goods: { pasty: 4, potion: 2 } }, weight: 0.9,
   },
   ninety_three: {
     level: 11, name: 'Ninety-Three and a Dog', giver: 'perkin', ender: 'dorrie', after: ['man_with_tape'], minLevel: 10,
@@ -49,11 +49,11 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
   },
   tokens: {
     level: 11, name: 'Counterfeit Tolls', giver: 'penn', after: ['arrivals'],
-    text: 'One of them dropped this. A toll token, proper lead, old seal. That\'s not robbery, that\'s book-keeping.\n\nGet me six more off them. I want to see whose hand it is.',
+    text: 'One of them dropped this. A toll token, proper lead, old seal. That\'s not robbery, that\'s book-keeping.\n\nGet me four more off them. I want to see whose hand it is.',
     calls: 'In their pockets! With the dice!',
     wait: 'In their pockets, with the dice.',
     done: 'Same mould, all of them, with a nick in the crown. There\'s been one keeper at that gatehouse for thirty years.\n\nOh, Mag. They stopped your wages. They stopped everybody\'s wages.',
-    goals: [collect(['tollman', 'toll_archer'], 6, 'Toll tokens', 'long_hedges', 0.5)], pay: { gear: 'neck' },
+    goals: [collect(['tollman', 'toll_archer'], 4, 'Toll tokens', 'long_hedges', 0.5)], pay: { gear: 'neck' },
   },
   mag: {
     level: 12, name: 'The Keeper of Tolls', giver: 'penn', after: ['tokens', 'tollgate'], hard: true, weight: 1.6,
@@ -64,7 +64,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('mag_harrow', 1, 'Mag Harrow stopped', 'long_hedges')], pay: { gear: ['weapon', 'offhand'], rarity: 'rare' },
   },
   downriver: {
-    page: 5, level: 12, name: 'Pip: Nether Staithe', giver: 'maud', ender: 'joan', after: ['wrong_way', 'salt'], weight: 0.4,
+    page: 5, level: 13, name: 'Pip: Nether Staithe', giver: 'maud', ender: 'joan', after: ['wrong_way', 'salt'], weight: 0.4,
     text: 'Four notches, and I can cover the lot with my thumb. Now turn it over.\n\nThat side is for what has come. Nether Staithe writes down what floats by, and Joan Keel\'s crossed out "barrels" and put nothing instead. Ask her for the word.',
     calls: 'Down the road, to the river! Everything goes down to the river!',
     wait: 'The road goes down to the river. So does everything.',
@@ -72,7 +72,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Ask Joan Keel for the word')],
   },
   wrong_way: {
-    page: 4, level: 11, name: 'Methera: Gallows Rise', giver: 'crouch', ender: 'tully', after: ['arrivals', 'tollgate'],
+    page: 4, level: 12, name: 'Methera: Gallows Rise', giver: 'crouch', ender: 'tully', after: ['arrivals', 'tollgate'],
     text: 'What\'s gone from my churchyard? Earth. When a grave falls in I look which way, and it\'s gone sideways, toward Gallows Rise.\n\nTake the stick to old Tully, and ask him what\'s got fat. Then stand under the ropes.',
     calls: 'I put my ear on the spade last night! There was chewing!',
     wait: 'I put my ear on the spade last night. There was chewing. East road, and up.',
@@ -96,12 +96,12 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('hedge_boar', 8, 'Hedge boars stood up to', 'long_hedges')], pay: { gear: ['weapon', 'chest'], ilvl: 12 }, weight: 1.2,
   },
   quiet_lesson: {
-    level: 12, name: 'A Little Quiet', giver: 'imogen', classId: 'mage', after: ['downriver'],
+    level: 13, name: 'A Little Quiet', giver: 'imogen', classId: 'mage', after: ['downriver'],
     text: 'A spell is a sentence. The croakers in the Osiers hum one, and something always interrupts them.\n\nBe that something. When one is nearly done, catch its last note in this bottle. Four would do.',
     calls: 'Cork it at once! I had one get out in the bedroom, and the cat has not been the same!',
     wait: 'Cork it at once. I had one get out in the bedroom, and the cat has not been the same.',
     done: 'Listen. It isn\'t a word. It\'s a number. Forty-one.\n\nNow why would a frog need to count as high as that? You may keep the good stopper.',
-    goals: [useOn('Empty Bottle', 'Catching the last note', 'weak', 'osier_croaker', 4, 'Croakers bottled', 'osiers')], pay: { gear: ['weapon', 'offhand'], ilvl: 13 }, weight: 1.2,
+    goals: [useOn('Empty Bottle', 'Catching the last note', 'weak', 'osier_croaker', 4, 'Croakers bottled', 'osiers')], pay: { gear: ['weapon', 'offhand'], ilvl: 14 }, weight: 1.2,
   },
   wind_lesson: {
     level: 11, name: 'An Hour Before You Meet It', giver: 'tam', classId: 'ranger', after: ['arrivals'],

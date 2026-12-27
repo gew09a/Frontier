@@ -193,7 +193,7 @@ describe('since tuesday', () => {
 const HOLLOWDOWN_SAYS: Record<string, readonly [stays: string, goes: string]> = {
   'piece:ewe': ['Now I\'m going to run. Don\'t let on.', 'It\'s all right! She doesn\'t like him either!'], 'piece:tape': ['I\'ll have it back now. I said I\'d stand there.', 'No, no! It\'s only that my nose itches!'],
   'piece:men': ['They gave me this, for whoever\'s in charge. I should think that\'s you.', 'I\'ll put that the road was busy!'], 'piece:pew': ['HMMMMMMM.', 'Hm!'], 'piece:twenty': ['There\'s a day\'s pay in it. We\'re robbers, not cheats.', 'Nineteen and a BUSH, then!'],
-  'piece:flour': ['If you do get them turning, would you do it quietly? I should like to be found at it.', 'It\'s sand! If anybody asks you, it\'s sand!'], 'piece:third': ['What do people do, of an evening?', 'I\'ll go on standing here, then! It\'s only habit!'],
+  'piece:shift': ['They told me that it was a pig.', 'I\'ll go back down, then! It was only to look!'], 'piece:flour': ['If you do get them turning, would you do it quietly? I should like to be found at it.', 'It\'s sand! If anybody asks you, it\'s sand!'], 'piece:third': ['What do people do, of an evening?', 'I\'ll go on standing here, then! It\'s only habit!'],
   'piece:ticket': ['Well, I never. And nobody thought to say. What do I do with the ticket?', 'I\'ll keep you a seat!'], 'piece:verse': ['Would you stand behind me a moment? Then it\'ll look as though there were two of us.', 'Tell them I\'m coming! Tell them I\'ve got the candle!'],
 };
 const ELDERWOOD_SAYS: Record<string, readonly [stays: string, goes: string]> = {
