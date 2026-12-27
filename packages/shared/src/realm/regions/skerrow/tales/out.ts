@@ -8,7 +8,7 @@ export const OUT: Readonly<Record<string, TaleDraft>> = {
     text: 'I leave my father\'s dinner on the stair. And now there\'s two plates outside. One\'s tin! It says "Punctual"!\n\nA man off that ship is living rough on the southwest side. Would you see him? I\'d only shout.',
     calls: 'Don\'t say that I\'m cross! Say that I asked what the weather\'s like!',
     wait: 'Don\'t say that I\'m cross. Say that I asked what the weather\'s like, up there.',
-    done: 'He\'d come to put the light out. And my father said, "Mind the top step," and made him tea. That\'s what he used to say to me.\n\nI wrote, "What does he look like?" It said, "Tired. Well. He\'s got your nose."',
+    done: 'He\'d come to put the light out. And my father said, "Mind the top step," and made him tea. That\'s what he used to say to me.\n\nI asked, on a plate, "What does Dad look like now?" And back came, "Tired. He\'s got your nose."',
     goals: [find('cache_2', 'The rag on the stick'), find('deserter_1', 'The man off the Punctual')], pay: { gear: ['ring', 'neck', 'back'] },
   },
   sails_sighted: {
@@ -24,7 +24,7 @@ export const OUT: Readonly<Record<string, TaleDraft>> = {
     text: 'What\'ll you have, and when did you die? Sorry.\n\nThere\'s one comes in Fridays, and pays full. He\'s left bits of a book along the cliffs, one north, the others east. Would you see if he\'s dead?',
     calls: 'There\'s eggs on the way! Mind the gulls, they know what you\'re after!',
     wait: 'There\'s eggs on the way. Mind the gulls, they know what you\'re after.',
-    done: 'So he IS one of ours! Lost with all hands, it\'s in the Gazette! And he\'s been paying full price for eight years!\n\nI gave it him back. He said, "I\'d better buy them all one, then." And he went round with his finger. Eleven.',
+    done: 'So he IS one of ours! Lost with all hands, it\'s in the Gazette! And he\'s been paying full price for a year!\n\nI gave it him back. He said, "I\'d better buy them all one, then." And he went round with his finger. Eleven.',
     goals: [find('fruit_1', 'Gulls\' eggs, on the way'), find('page_5', 'The leaf in the north'), find('page_1', 'The first leaf'), find('page_2', 'The leaf in the east')], pay: { gear: ['waist', 'chest', 'trinket'] },
   },
 };

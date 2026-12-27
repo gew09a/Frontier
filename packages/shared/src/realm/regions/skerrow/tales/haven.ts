@@ -13,7 +13,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
   },
   stones: {
     level: 17, name: 'One for Each', giver: 'una', after: ['twelve'],
-    text: 'It was fresh last night. There\'s a chimney in the harbour.\n\nEvery roof has a rope across, with one stone for each that sleeps underneath. Haul me five of them tight.',
+    text: 'It was fresh last night. There\'s a chimney in the harbour.\n\nEvery roof has a rope across, with one stone for each that sleeps underneath. Haul me five ropes tight.',
     calls: 'Foot on the wall, lean back! If a slate goes past, that\'s only Tuesday\'s!',
     wait: 'If a slate goes past you, that\'s only Tuesday\'s.',
     done: 'That\'ll see out the week.\n\nWhat? Three, on the Tarrys\'. Yes, I know there\'s only her and the girl. I expect that nobody thought to take it off. And at the Skells\', yes. Well, they\'re busy women.',
@@ -37,7 +37,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
   },
   ballast: {
     level: 16, name: 'A Respectable Weight', giver: 'thole', after: ['twelve'],
-    text: 'Mind the coffin, dear. It\'s for poor Mr Penhale. One can\'t have it empty, the bearers will run.\n\nThere are lovely round stones up on the Goat Rigs. Six would be about right.',
+    text: 'Mind the coffin, dear. It\'s for poor Mr Penhale. One can\'t have it empty, the bearers break into a trot.\n\nThere are lovely round stones up on the Goat Rigs. Six would be about right.',
     calls: 'Smooth ones, dear! They mustn\'t rattle during the prayers!',
     wait: 'Smooth ones, dear. They mustn\'t rattle during the prayers.',
     done: 'Oh, those are nice. Eleven stone, near enough. That\'s him to the life.\n\nPeople think it\'s a sad trade, but it\'s mostly sums. So much in from the ships, so much out to the widows. In twenty years I\'ve never had to say no to anybody.',
@@ -73,7 +73,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
     text: 'You fight as if you were indoors. Here there\'s always something to lean on. It\'s called Skerrow.\n\nGo to the Bone Yard, get your back to the sea, and take eight of the Empties. Lean in.',
     calls: 'You\'re upright! Stop being upright!',
     wait: 'You\'re upright. Stop being upright.',
-    done: 'You\'re standing crooked. Good. That\'s straight, round here.\n\nMine used to lean in doorways. We had a lintel come down, and he was in the way of it, with my sister\'s two underneath him, an hour and ten minutes. He talked to them about ducks.',
+    done: 'You\'re standing crooked. Good. That\'s straight, round here.\n\nMy man used to lean in doorways. We had a lintel come down, and he was in the way of it, with my sister\'s two underneath him, an hour and ten minutes. He talked to them about ducks.',
     goals: [kill('empty', 8, 'Empties leaned on', 'bone_yard')], pay: { gear: ['weapon', 'chest'], ilvl: 20 },
   },
   corks: {
@@ -89,7 +89,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
     text: 'You only ever look at where the arrow\'s going.\n\nHere\'s a length of line. There\'s bonxies on the Ledges. Get one tired, get a loop on its leg, and feel where it wants to go. Do five.',
     calls: 'Loose in the hand! If it burns, you\'re holding on to it!',
     wait: 'Loose in the hand. If it burns you\'re holding on to it, and that\'s what I said not to do.',
-    done: 'They drop first. Always.\n\nI was on a rope with my sister when I was nine, and her end went light. So I give every rope in this town a pull, last thing. That isn\'t the lesson. The lesson was the drop.',
+    done: 'They drop first. Always.\n\nI was on a rope with my sister when I was nine, and her end went light. So I give every rope in this town a pull, last thing. That isn\'t the lesson. The lesson is, feel for the drop.',
     goals: [useOn('Length of Line', 'Getting a loop on it', 'weak', 'bonxie', 5, 'Bonxies on a line', 'gull_camp')], pay: { gear: ['weapon', 'offhand'], ilvl: 20 },
   },
 };

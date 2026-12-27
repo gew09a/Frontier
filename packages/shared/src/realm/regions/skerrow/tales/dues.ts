@@ -9,7 +9,7 @@ import { hold } from '../../host.ts';
 export const DUES: Readonly<Record<string, TaleDraft>> = {
   no_men: {
     level: 19, name: 'We\'ve No Men', giver: 'daw', after: ['smoke'], minLevel: 17, weight: 0.8,
-    text: 'They want one man in ten. And I wrote back, "Gannet Haven has none."\n\nThey\'re sending somebody tomorrow. Tell Nell, and Hester at the forge, to have a look about. For pipes. For two plates.',
+    text: 'They want one man in ten. And I wrote back, "Gannet Haven has none."\n\nThey\'re sending somebody tomorrow. Tell Nell, and Hester at the forge, to put away whatever looks like a man. Pipes. The second plate.',
     calls: 'Walk! Don\'t run! If anybody asks, you\'re collecting for a wreath!',
     wait: 'Walk. Don\'t run. If anybody asks, you\'re collecting for a wreath.',
     done: 'He went into every house, and they gave him tea in all of them. He said, "There was a woman there who\'d still laid his place." I said, "Yes. They do that."\n\nI\'ve been sick twice. That lie\'s never done anybody any good before.',
@@ -25,7 +25,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
   },
   own_rope: {
     level: 18, name: 'Not My Knot', giver: 'una', after: ['two_sails'], minLevel: 16, weight: 1.5, hard: true,
-    text: 'They\'ve a fort above the Hard, all rope. They took nine off our roofs. And the stones went in the harbour.\n\nThey\'ve used granny knots. On my rope! Cordage Fort. Get it back.',
+    text: 'They\'ve a fort above the Hard, all rope. They took nine ropes off our roofs. And the stones went in the harbour.\n\nThey\'ve used granny knots. On my rope! Cordage Fort. Get it back.',
     calls: 'Cut nothing! If you have to cut something, cut it at the end!',
     wait: 'Cut nothing. If you have to cut something, cut it at the end.',
     done: 'Nine. All here.\n\nWe went down at low water, the whole street, in black, and passed the stones along. And nobody had to say whose was whose. I\'m not going to tell you what it came to. I tied it very tight.',
@@ -34,8 +34,8 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
   tidy: {
     level: 18, name: 'They Cut It Up', giver: 'keelson', minLevel: 16, weight: 1.3,
     text: 'A boat\'s a house. You turn it over, and you\'re in. And at Mastwood Yard they want them to float about!\n\nThey had Joan\'s cousin\'s roof off with the kettle on. Go and tell them.',
-    calls: 'East, along the beach! Mind the big one on the slip! It\'d sleep twelve!',
-    wait: 'East a bit, along the beach. Mind the big one on the slip. I\'ve my eye on that. It\'d sleep twelve.',
+    calls: 'South-west, along the beach! Mind the big one on the slip! It\'d sleep twelve!',
+    wait: 'South-west a bit, along the beach. Mind the big one on the slip. I\'ve my eye on that. It\'d sleep twelve.',
     done: 'It took forty of us, with ropes, and we had it over by dinner time. There\'s not a drip! It\'s going to be a school.\n\nThey\'d painted a name on her. "Obedience." It\'s upside down now.',
     goals: [hold('mastwood_yard', 'Mastwood Yard shut down')], pay: { gear: ['hands', 'legs', 'offhand'] },
   },
@@ -49,7 +49,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
   },
   forms: {
     level: 18, name: 'I Outrank Them', giver: 'quince', after: ['heart'], minLevel: 16, weight: 1.5, hard: true,
-    text: 'I went to Fort Barnacle, in the east, and asked if they\'d anything to declare.\n\nThey laughed. And one of them filled out a form. It was a very good form. I should like Fort Barnacle, please.',
+    text: 'I went to Fort Barnacle, in the south-east, and asked if they\'d anything to declare.\n\nThey laughed. And one of them filled out a form. It was a very good form. I should like Fort Barnacle, please.',
     calls: 'I\'ll be behind you with the book! A fair way behind you!',
     wait: 'I\'ll be behind you with the book. A fair way behind you. Somebody\'s got to be left to write it up.',
     done: '"One fort. Contents, assorted. Seized." That\'s my handwriting.\n\nThere\'s four hundred reams of paper in there! I used one of their forms, to do it on. I did cross out the top. But it really is a very good form.',
@@ -58,7 +58,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
   torn: {
     level: 19, name: 'For Hands', giver: 'hester', after: ['no_men'], minLevel: 17, weight: 1.2,
     text: 'They fish for runaways, at Torn Net Camp, on the beach to the south. They walk the net in.\n\nThey wanted me to do the hooks. I said, "What are you catching?" and he said, "Hands."',
-    calls: 'Go in at low tide, when they\'re cold! I made him one hook! He\'s got it!',
+    calls: 'Go in at low tide, when they\'re cold! I made him one hook, before I asked! Mind it!',
     wait: 'They\'re mostly in the water, up to the waist. Go in at low tide, when they\'re cold.',
     done: 'Nine got off. They\'re in my back shop, under the bellows.\n\nOne of them\'s a smith. I\'ve done my own striking for seven years, and he picked up the other hammer and came in on the beat. I shan\'t be telling anybody. I\'ve had practice.',
     goals: [hold('torn_net_camp', 'Torn Net Camp cleared')], pay: { gear: ['wrists', 'waist', 'ring'] },
@@ -68,7 +68,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     text: 'South-west, six, and there\'s a light where there\'s never been one. Up on Kittiwake Head.\n\nIt\'s telling the ships where to come in. Theirs. There\'s forty of them lying off. Put it out.',
     calls: 'Come up from the lee side! They\'ll have their collars up!',
     wait: 'It\'s still south-west. Come up from the lee side. They\'ll have their collars up.',
-    done: 'Two of them came in anyway, and they went by Dad\'s. You don\'t want to go by Dad\'s.\n\nHe came down to the third stair. "Merrin? Was that one of ours?" I said, "No, Dad." That\'s the most that he\'s said since I was twelve.',
+    done: 'Two of them came in anyway, and they steered by Dad\'s light. You don\'t want to steer by Dad\'s.\n\nHe came down to the third stair. "Merrin? Was that one of ours?" I said, "No, Dad." That\'s the most that he\'s said since I was twelve.',
     goals: [hold('kittiwake_beacon', 'The Kittiwake Beacon put out')], pay: { gear: ['back', 'neck', 'offhand'] },
   },
   my_sort: {
@@ -81,7 +81,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
   },
   herring: {
     level: 20, name: 'They Tax the Herring', giver: 'tib', after: ['eggs'], minLevel: 18, weight: 1.2,
-    text: 'They\'ve put up a gate for fish, in the north. There haven\'t been any herring since I was a girl! So he taxes the eggs.\n\nI gave him the bird\'s. And she knew! I\'ve got eleven stitches.',
+    text: 'They\'ve put up a gate for fish, in the north. There haven\'t been any herring since I was a girl! So the man on it taxes eggs.\n\nI gave him the bird\'s. And she knew! I\'ve got eleven stitches.',
     calls: 'Take your hat off under the cliff! She\'s not over it yet!',
     wait: 'If you go under the cliff, take your hat off. She\'s not over it yet.',
     done: 'I took her two, and I said sorry. I said it out loud. She looked at me for a good long while. And then she sat on one.\n\nIt\'s boiled. I hadn\'t the heart to tell her.',

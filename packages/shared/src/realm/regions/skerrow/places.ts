@@ -33,7 +33,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['tor*3', 'cairns', 'boats', 'wall_run', 'burnt_hamlet'],
   },
   widowhouse: {
-    name: 'The Old Widowhouse', blurb: 'The first Box was kept here, when there was still something the matter with everybody.', levels: [18, 19], at: by('skerrow_ruin_2'), r: 150,
+    name: 'The Old Widowhouse', blurb: 'The first Box was kept here, when people here still took it hard.', levels: [18, 19], at: by('skerrow_ruin_2'), r: 150,
     packs: [{ who: ['keener'], share: 2, levels: [18, 18] }, { who: ['ballast'], share: 3, levels: [18, 18] }, { who: ['sea_goat'], share: 2 }], every: 42,
     grounds: ['chapel_ruin', 'burial', 'burnt_farm', 'wall_run', 'paupers'],
   },
@@ -53,7 +53,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['wreck_line*4', 'boats', 'robbers', 'den'],
   },
   salt_chapel: {
-    name: 'The Salt Chapel', blurb: 'Four hundred graves, well kept, with fresh flowers. It would take one man to carry any of them.', levels: [19, 20], at: by('skerrow_ruin_3'), r: 165,
+    name: 'The Salt Chapel', blurb: 'Four hundred graves, well kept, with fresh flowers. One man could carry any of the coffins.', levels: [19, 20], at: by('skerrow_ruin_3'), r: 165,
     packs: [{ who: ['empty'], share: 2 }, { who: ['ballast'], share: 2 }, { who: ['ballast', 'ballast'], share: 2 }, { who: ['keener'], share: 3 }, { who: ['empty', 'keener'], share: 3 }], every: 38,
     grounds: ['chapel_ruin', 'burial*3', 'paupers*2', 'wall_run'],
   },

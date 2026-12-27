@@ -70,7 +70,7 @@ export const CHARLOTTE: Readonly<Record<string, TaleDraft>> = {
   },
   as_ordered: {
     page: 8, level: 20, name: 'As Ordered', giver: 'merrin', after: ['you_never_saw_me'], minLevel: 19,
-    text: 'He throws the empties out on the sands, below the light. Read five of the labels, and tell me who they\'re made out to.\n\nIf the one for Thursday has still got its cork in, then we\'ve time.',
+    text: 'Dad throws the empties out on the sands, below his light. Read five of the labels, and tell me who they\'re made out to.\n\nIf the one for Thursday has still got its cork in, then we\'ve time.',
     calls: 'Don\'t shake them! If it\'s corked, walk away slowly!',
     wait: 'Don\'t shake them. If one\'s still got the cork in, put it down and walk away from it slowly.',
     done: '"Gale, one, large. The Charlotte, for Thursday. As ordered. A. T." And it was empty?\n\nThen it\'s out. He\'s got it upstairs with him, getting its growth. And look, he\'s underlined "large". All that he ever wanted was to be some use to somebody.',
@@ -86,7 +86,7 @@ export const CHARLOTTE: Readonly<Record<string, TaleDraft>> = {
   },
   what_time: {
     page: 10, level: 21, name: 'Two Chops', giver: 'isa', after: ['date_on_it'], minLevel: 20, weight: 0.8,
-    text: 'Nell Tarry buys two chops of a Friday. I can count. So I know where theirs are. And if not one of them can look at me, then I know about mine.\n\nGo and ask Corwen Daw what time it was.',
+    text: 'Nell Tarry buys two chops of a Friday. I can count. So I know about hers. And if not one of them can look at me, then I know about mine.\n\nGo and ask Corwen Daw what time it was.',
     calls: 'That\'s all. Just ask him what time. He\'s always in.',
     wait: 'He\'ll be in. He\'s always in.',
     done: 'A quarter past four.\n\nHe came down and got it all out, and then he was sick in the harbour.\n\nSo Davin went back for the boy. And the boy went back for the cat. By the wall, is he? I never knew where to stand.\n\nWell. There\'s eleven more out there, with their lamps lit. You\'d better go up.',

@@ -7,7 +7,7 @@ export const CLIFFS: Readonly<Record<string, TaleDraft>> = {
     level: 17, name: 'One for the Bird', giver: 'tib', after: ['two_sails'], minLevel: 16,
     text: 'Three eggs in a nest, and you take one. I took two once, and there\'s a bird who still goes for me.\n\nFive eggs. And from the top, look north, and tell me if you see smoke.',
     calls: 'See the bonxies off! They think it\'s all theirs!',
-    wait: 'One each. She can count to three. She can\'t count to two, but she knows it isn\'t three.',
+    wait: 'One from each nest. She can\'t count, but she knows when it isn\'t three.',
     done: 'You did see it! Straight up, with a kink in. That\'s somebody who can\'t light a stove.\n\nI take a basket over to that rock, Mondays, for the monks. There aren\'t any monks. I asked Father Crake, and he coughed till I\'d gone.',
     goals: [use('bonxie_nest', 5, 'Eggs, one from each', 'gull_camp'), kill('bonxie', 6, 'Bonxies seen off', 'gull_camp')], pay: { gear: ['head', 'feet'] },
   },
@@ -52,7 +52,7 @@ export const CLIFFS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('cold_lamp', 6, 'Lamps lit again', 'blowhole'), kill('dim_shade', 6, 'Borrowers refused', 'blowhole')], pay: { gear: ['waist', 'back'] },
   },
   man_next_door: {
-    level: 21, name: 'There\'s a Point Where It\'s Not', giver: 'petra', after: ['borrowed'], hard: true, weight: 1.6,
+    level: 21, name: 'That Isn\'t Borrowing', giver: 'petra', after: ['borrowed'], hard: true, weight: 1.6,
     text: 'He\'s been back, with nine or ten lanterns down him. And then he looked up. He was looking at the moon!\n\nHe\'s up on the Dimming, as if he\'d taken the place. You\'d better go round.',
     calls: 'Take your own light, and don\'t put it down!',
     wait: 'Take your own light, and don\'t put it down.',
@@ -61,7 +61,7 @@ export const CLIFFS: Readonly<Record<string, TaleDraft>> = {
   },
   hawser: {
     level: 20, name: 'Safe as Houses', giver: 'walt', after: ['smoke'], hard: true, group: 2, weight: 1.8,
-    text: 'Sixty sailors, and not one boat. It\'s Hawser, up on the Ling. He\'s a giant. He carries them up the hill and ties them to something, to be safe.\n\nHe\'s got eleven of ours.',
+    text: 'Sixty sailors, and not one boat. It\'s Hawser, up on the Ling. He\'s a giant. He carries boats up the hill, and ties them to something, to be safe.\n\nHe\'s got eleven of ours.',
     calls: 'He\'ll throw you a rope! Don\'t catch it! It\'s kindly meant, but don\'t!',
     wait: 'He\'ll throw you a rope. Don\'t catch it. It\'s kindly meant, but don\'t.',
     done: 'All eleven? He\'d put a bit of sacking over each of them for the frost.\n\nI liked him, you know. He just couldn\'t stand to see a thing go out. I\'ve a wife like that. Well. Drink up. It\'s on the dead.',

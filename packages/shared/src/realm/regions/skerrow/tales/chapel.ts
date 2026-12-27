@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
   light_coffins: {
     level: 19, name: 'Lift One End', giver: 'crake', after: ['in_his_cupboard'], minLevel: 18,
-    text: 'There\'s only GRAVEL in them. There. I\'ve said it. One puts in a respectable weight, and one doesn\'t look up.\n\nBut lately somebody has been getting out. Go along the rows for me, and lift one end of six. I\'d rather not know.',
+    text: 'There\'s only GRAVEL in them. There. I\'ve said it. One puts in a respectable weight, and one doesn\'t look up.\n\nBut lately somebody has been getting out. Go along the rows for me, and lift one end of six coffins. I\'d rather not know.',
     calls: 'Bend your knees! You won\'t need to! But bend them!',
     wait: 'Bend your knees. You won\'t need to. But bend them.',
     done: 'Then even THE STONES HAVE LEFT. Forgive me.\n\nAnd the sixth wouldn\'t lift. By the wall. Yes. That one took six of us. I\'d be particularly obliged if you didn\'t mention it at the Hard.',
@@ -22,8 +22,8 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
   gravel: {
     level: 19, name: 'Answers to William', giver: 'crake', after: ['light_coffins', 'eleven_more'], minLevel: 18,
     text: 'I\'ve found the stones. They were at morning prayers! One calls gravel William for eleven years, and it feels that something is expected.\n\nPut down seven, and read them this card. "You can be stones now."',
-    calls: 'If one takes its hat off, it isn\'t a hat! You needn\'t shout!',
-    wait: 'If one takes its hat off, it isn\'t a hat. Read it the card.',
+    calls: 'If one takes its hat off, duck! It isn\'t a hat! You needn\'t shout!',
+    wait: 'If one takes its hat off, duck. It isn\'t a hat. Then read it the card.',
     done: 'One of them said thank you? What sort of a voice was it? Gravelly. No, naturally.\n\nDo you know, it was the best congregation that I ever had. They stayed to the end, and I used to stand up there and think, NOBODY IS LISTENING.',
     goals: [useOn('Father Crake\'s Card', 'Reading out the card', 'dead', 'ballast', 7, 'Put down, and thanked', 'salt_chapel')], pay: { gear: ['legs', 'chest'] },
   },
@@ -45,7 +45,7 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
   },
   proof: {
     level: 20, name: 'Proof of Life', giver: 'colm', after: ['smoke'], minLevel: 19,
-    text: 'He\'s got my chair. And I can\'t tell him to hop it, because I\'m dead, aren\'t I?\n\nThey come up the Stair thinking they\'re us. Tire five of them, and hold my pipe under their noses.',
+    text: 'There\'s one gone home to my wife, and he\'s got my chair. And I can\'t tell him to hop it, because I\'m dead, aren\'t I?\n\nThey come up the Stair thinking they\'re us. Tire five of them, and hold my pipe under their noses.',
     calls: 'Keep it going! That\'s a living man\'s pipe! I\'d like a second opinion!',
     wait: 'Keep it going. It\'s got to be warm. I don\'t know why, I\'d just feel better.',
     done: 'And they lay down? I felt sorry for them. They\'d only got the one idea, and it was a nice one. Go home, sit down, don\'t upset anybody.\n\nI used to come in shouting about the gate. I can see it from here. It\'s hanging off.',
@@ -53,10 +53,10 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
   },
   chief_mourner: {
     level: 21, name: 'Taken So Young', giver: 'sim', after: ['proof'], hard: true, weight: 1.7,
-    text: 'It\'s at the top of the Stair. "Simeon Daw, taken so young." I was fourteen. I had spots.\n\nFour of the lads have lain down in front of it. I\'d like to not be cried at. Would you mind?',
-    calls: 'When it breathes in, that\'s the time! All nine do it at once!',
-    wait: 'When it breathes in, that\'s the time. All nine do it at once.',
-    done: 'They got up! They said they were starving.\n\nIt did my dad as well. Only he wasn\'t crying. He was saying, "I\'m sorry, Mrs Rowan." What\'s he sorry to her for? It was Mr Rowan who fetched me. He\'ll have got home all right. Won\'t he?',
+    text: 'There\'s a thing at the top of the Stair, crying. "Simeon Daw, taken so young." I was fourteen. I had spots.\n\nFour of the lads have lain down in front of it. I\'d like to not be cried at. Would you mind?',
+    calls: 'When it breathes in, that\'s the time! All nine faces at once!',
+    wait: 'When it breathes in, that\'s the time. All nine faces do it at once.',
+    done: 'They got up! They said they were starving.\n\nIt did my dad\'s voice as well. Only he wasn\'t crying. He was saying, "I\'m sorry, Mrs Rowan." What\'s he sorry to her for? It was Mr Rowan who fetched me. He\'ll have got home all right. Won\'t he?',
     goals: [kill('chief_mourner', 1, 'The Chief Mourner hushed', 'drowned_stair')], pay: { gear: ['weapon', 'head', 'back'], rarity: 'rare' },
   },
 };

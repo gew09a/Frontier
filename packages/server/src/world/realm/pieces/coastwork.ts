@@ -106,7 +106,7 @@ export const POSTBAG: Piece = {
     if (run.step === 0 && age > 3200) { if (boy) says(zone, boy, 'It\'s post! They\'ve put it in bottles! It\'s going past!'); next(zone, run, 'Wade in, and get hold of a bottle before the sea takes it back'); }
     else if (run.step === 1) {
       if (sent < BOTTLES && age > sent * NEXT_MS) { const { from } = row[sent % row.length]!; extra(zone, run, 'weather_bottle', 'A Letter Home', from.x, from.z, sent, `floats:${sent}:${zone.now}`, zone.collision.height(from.x, from.z)); run.part.set(-1, String(sent + 1)); }
-      const me = crew[0]; run.aim = left.length && me ? { x: 0, z: 0, ...[...left].sort((a, b) => gap(a.move, me.move) - gap(b.move, me.move)).map((e) => ({ x: e.move.x, z: e.move.z }))[0] } : null;
+      const me = crew[0], closest = me ? [...left].sort((a, b) => gap(a.move, me.move) - gap(b.move, me.move))[0] : undefined; run.aim = closest ? { x: closest.move.x, z: closest.move.z } : null;
       if (sent === BOTTLES && !left.length) { if (boy) says(zone, boy, run.done >= POST ? 'I\'ll put a stamp on all of them. I\'ve got one stamp.' : 'They\'ll think that nobody wrote.'); next(zone, run, run.done >= POST ? 'He is putting them inside his jumper' : 'Out there somebody has let another one go'); }
     } else if (run.step === 2 && age > 4500) return run.done >= POST ? 'good' : 'bad';
     return zone.now - run.began > 100_000 ? 'bad' : null;
