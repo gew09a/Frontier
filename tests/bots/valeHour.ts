@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AREAS, BRIARVALE, CONTINENT, isMeant, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, regionAt, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, roomTaken, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale, spotOf,
+  ABILITIES, AREAS, BRIARVALE, CONTINENT, isMeant, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, regionAt, isRead, placeAt, getsUp, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, roomTaken, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale, spotOf,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../packages/server/src/sim/entities.ts';
@@ -93,12 +93,8 @@ class Ways {
   /** Whoever has barred every way out for himself was wrong about one of them. */
   private unbar(): boolean { if (this.barred.size === 0) return false; for (const n of this.barred) this.free[n] = 1; this.barred.clear(); return true; }
   find(from: Spot, to: Spot, reach: number): Spot[] | null { return this.search(from, to, reach) ?? (this.unbar() ? this.search(from, to, reach) : null); }
-  /** Can one walk up there? Down always. */
-  private climbs(a: Spot, b: Spot): boolean {
-    const n = Math.ceil(dist(a, b) / 0.4), most = (this.world.climb ?? 9) * 0.92 * (dist(a, b) / n); let h = this.world.height(a.x, a.z);
-    for (let i = 1; i <= n; i++) { const to = this.world.height(a.x + ((b.x - a.x) * i) / n, a.z + ((b.z - a.z) * i) / n); if (to - h > most) return false; h = to; }
-    return true;
-  }
+  /** Can one walk up there? Down always. By the rule of the feet themselves: a wall is asked of the ground, and nobody gets up one at a slant. */
+  private climbs(a: Spot, b: Spot): boolean { return getsUp(this.world, a.x, a.z, b.x, b.z, 0.92); }
   straight(a: Spot, b: Spot): boolean {
     if (!this.climbs(a, b)) return false;
     const n = Math.ceil(dist(a, b) / 0.5);

@@ -22,6 +22,8 @@ const line = (from: P, to: P, mid: P): Line => { const d = gap(from, to) || 1; r
 const on = (l: Line, along: number, aside: number): P => ({ x: l.mid.x + l.dx * along - l.dz * aside, z: l.mid.z + l.dz * along + l.dx * aside });
 /** The nearest spot where nothing stands. */
 const free = (zone: Zone, p: P): P => resolveCollisions(zone.collision, p.x, p.z, 0.6);
+/** Whether people get from one end of it to the other and back, `wide` metres to either side as well: nobody is lured down a slope that he does not get up again. */
+const level = (l: Line, from: number, to: number, wide: number): boolean => { for (let s = from; s <= to; s += 4) for (const k of [-wide, 0, wide]) { const p = on(l, s, k); if (waterAt(p.x, p.z) || contSlope(p.x, p.z) > 0.5) return false; } return true; };
 const once = <T>(make: () => T): (() => T) => { let v: T | undefined; return () => (v ??= make()); };
 
 // ── South of Thornglade: Gerald ─────────────────────────────────────────────────
@@ -111,7 +113,7 @@ const NURSES = 6, WALKS = 2.4, STOPS = 3, STILL_MS = 2900, GRACE_MS = 1100, PASS
 /** `stood`: where everybody was when she began to count. */
 const rounds = new WeakMap<Run, { way: Line; moved: Set<number>; stood: Map<number, P> }>(), FIDGETS_M = 0.5;
 /** They come by where somebody is, and not through a rock. */
-function wayPast(zone: Zone, p: P): Line { for (let k = 0; k < 12; k++) { const a = zone.rng() * Math.PI * 2, l: Line = { mid: p, dx: Math.sin(a), dz: Math.cos(a) }, open = [-24, -12, 0, 12, 24].every((s) => { const q = on(l, s, PASSES), f = free(zone, q); return gap(f, q) < 0.8; }); if (open || k === 11) return l; } return { mid: p, dx: 1, dz: 0 }; }
+function wayPast(zone: Zone, p: P): Line { for (let k = 0; k < 24; k++) { const a = zone.rng() * Math.PI * 2, l: Line = { mid: p, dx: Math.sin(a), dz: Math.cos(a) }, open = [-24, -12, 0, 12, 24].every((s) => { const q = on(l, s, PASSES), f = free(zone, q); return gap(f, q) < 0.8; }) && level(l, -28, 34, PASSES); if (open || k === 23) return l; } return { mid: p, dx: 1, dz: 0 }; }
 
 export const ROUNDS: Piece = {
   id: 'piece:rounds', title: 'Evening Rounds', get at() { return spot('silk_water'); }, r: 62, hush: 75, everyMs: 13 * 60_000,
@@ -150,7 +152,12 @@ export const ROUNDS: Piece = {
 
 // ── At the last window: as far as the light goes ────────────────────────────────
 
-const pane = once((): Line => { const h = wood('last_sill'), d = spot('dim_edge'); return line(h, d, across(h, d, 46)); });
+/** Out from the lamp towards the dusk, or as near to that as the hill allows. */
+const pane = once((): Line => {
+  const h = wood('last_sill'), d = spot('dim_edge'), to = Math.atan2(d.x - h.x, d.z - h.z), way = (i: number, m: number): Line => { const a = to + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.22, e = { x: h.x + Math.sin(a) * 100, z: h.z + Math.cos(a) * 100 }; return line(h, e, across(h, e, m)); };
+  const all = [46, 52, 42].flatMap((m) => Array.from({ length: 15 }, (_, i) => way(i, m)));
+  return all.find((l) => level(l, IN, OUT, 9)) ?? all.find((l) => level(l, IN, OUT, 4)) ?? way(0, 46);
+});
 const GUESTS = 7, DRIFTS = 1.05, LOOKS_MS = 1700, LOOKS_M = 3.2, HOMEWARD = 1.9, IN = -26, OUT = 24, COME_MS = 4600, ASIDE = [0, -9, 8, -4, 12, -13, 4] as const;
 const looked = new WeakMap<Run, Map<number, number>>();
 
