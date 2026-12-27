@@ -82,7 +82,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['cockle_rows*2', 'wreck_line', 'causeway', 'boats', 'dead_wood', 'burnt_hamlet'],
   },
   posts: {
-    name: 'The Posts', blurb: 'One for each who is laid to keep, with their face on it. They look well. They look very like.', levels: [15, 16], at: by('sallowfen_ruin_1', 'sw', 230), r: 190,
+    name: 'The Posts', blurb: 'One for each who is laid to keep, with their face on it. They look well. They look very like.', levels: [15, 16], at: by('sallowfen_landmark_4', 'w', 370, { want: 'flat', within: 70 }), r: 190,
     packs: [{ who: ['peat_man'], share: 4 }, { who: ['marsh_light'], share: 4 }, { who: ['staked_man'], share: 1, levels: [15, 15] }], every: 38,
     heart: 'shell_of_faces',
     growth: { about: [['willow', 12], ['birch', 24]] },
@@ -111,7 +111,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['salt_pans*2', 'dyke', 'cockle_rows', 'boats', 'tar_yard'],
   },
   old_reedwick: {
-    name: 'Old Reedwick', blurb: 'The first one. They left it a room at a time, going upstairs.', levels: [16, 17], at: by('sallowfen_camp_3'), r: 160,
+    name: 'Old Reedwick', blurb: 'The first one. They left it a room at a time, going upstairs.', levels: [16, 17], at: by('sallowfen_gate_1', 'n', 250, { want: ['low', 'shore'], within: 90 }), r: 160,
     packs: [{ who: ['settled'], share: 5 }, { who: ['late_passenger'], share: 2, levels: [16, 17] }, { who: ['cockle_crab'], share: 1 }], every: 36,
     heart: 'upstairs',
     growth: { about: [['willow', 20, 'shore'], ['snag', 20, 'low']] },
@@ -132,7 +132,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['mill*2', 'patched_houses', 'reed_harvest', 'burnt_farm', 'smokehouses', 'dyke'],
   },
   the_bar: {
-    name: 'The Bar', blurb: 'A river ends here, and there is a beach, and on the beach there is nothing at all.', levels: [16, 17], at: by('sallowfen_landmark_1', 'nw', 200), r: 185,
+    name: 'The Bar', blurb: 'A river ends here, and there is a beach, and on the beach there is nothing at all.', levels: [16, 17], at: by('sallowfen_landmark_1', 'e', 230, { want: ['shore', 'low'], within: 110 }), r: 185,
     packs: [{ who: ['driftjaw'], share: 3 }, { who: ['late_passenger'], share: 2 }, { who: ['settled'], share: 3 }, { who: ['cockle_crab'], share: 3, want: 'shore' }], every: 37,
     heart: 'ninety_stones',
     grounds: ['wreck_line*2', 'hull_row', 'boats', 'sorted_goods', 'dead_wood'],
@@ -145,7 +145,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['hurdles*4', 'dyke*2', 'eel_weir', 'withies', 'dead_wood'],
   },
   swallow: {
-    name: 'The Swallow', blurb: 'It boils, and it is cold. The river has found somewhere to go, and it is down.', levels: [17, 18], at: by('sallowfen_gate_1', 'n', 150), r: 170,
+    name: 'The Swallow', blurb: 'It boils, and it is cold. The river has found somewhere to go, and it is down.', levels: [17, 18], at: by('sallowfen_founding_2', 'nw', 260, { want: 'low', within: 60 }), r: 170,
     packs: [{ who: ['standing_water'], share: 4 }, { who: ['oak_root'], share: 1 }, { who: ['slub'], share: 3 }], every: 38,
     heart: 'way_down',
     growth: { about: [['snag', 30, 'low'], ['deadtree', 16]] },
@@ -191,7 +191,7 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'standing_wood', look: [['log_pile', 0, 0, 0.3], ['log_pile', 3, 1, 1.2], ['bone_pile', -2, 2]], n: 3, who: ['oak_root'], levels: [15, 16], apart: 70 },
   { area: 'oak', look: 'gallows' },
   { area: 'oak', look: 'nest', n: 3, who: ['driftjaw'] },
-  { area: 'posts', look: [['chapel', 0, -7, 0.1], ['angel_statue', -6, 1], ['gravestone', 5, 2, 0.3], ['gravestone', 6.6, 4, -0.3], ['scaffold', 5, -5, 1.4]], at: by('sallowfen_ruin_1') },
+  { area: 'posts', look: [['chapel', 0, -7, 0.1], ['angel_statue', -6, 1], ['gravestone', 5, 2, 0.3], ['gravestone', 6.6, 4, -0.3], ['scaffold', 5, -5, 1.4]], at: by('posts', 'ne', 70, { want: 'flat', within: 50 }) },
   { area: 'stringtown', look: [['fountain', 0, 0], ['signpost', 4, 4], ['signpost', -4, 4], ['signpost', 4, -4], ['signpost', -4, -4], ['scaffold', 7, 0, 1.4], ['log_pile', -7, 1, 0.2]], who: ['leveller'], levels: [16, 16], at: by('stringtown', { want: 'flat' }) },
   { area: 'stringtown', look: 'watch', n: 3, who: ['sapper'], levels: [15, 16], things: { line_stake: 2 } },
   { area: 'old_reedwick', look: 'ruin', n: 6, who: ['settled'], things: { sunk_shelf: 1 } },
