@@ -9,6 +9,7 @@ import { bossDown, resetBoss, startBoss, type BossRun } from './bosses.ts';
 import type { DungeonLife } from './life.ts';
 import { forceCast, happen } from './script.ts';
 import { beginFight, noFight, type Fight } from './share.ts';
+import { pairOf, rouseTwin, twinDied } from './twins.ts';
 import { ENEMY_ABILITIES } from '@frontier/shared';
 
 /** Packs and adds, and how strong all of them are for so many players. */
@@ -76,7 +77,7 @@ export function catchUp(life: DungeonLife): void {
 
 /** One of them has been noticed, or has noticed somebody. */
 export function pullPack(life: DungeonLife, e: EnemyEntity, playerId: number): void {
-  if (e.post?.boss) { startBoss(life, life.bosses.get(e.post.boss)!); return; }
+  if (e.post?.boss || e.post?.twin) { const run = life.bosses.get(e.post.boss ?? e.post.of!)!; startBoss(life, run); rouseTwin(life, run, e, playerId); return; }
   const run = e.post?.pack ? life.packs.get(e.post.pack) : undefined;
   if (!run) return;
   run.touched = true;
@@ -95,7 +96,12 @@ export function someoneDied(life: DungeonLife, e: EnemyEntity, earners: readonly
   void earners;
   const { post } = e;
   if (!post) return;
-  if (post.boss) { const run = life.bosses.get(post.boss)!; life.before = run.fight.work; bossDown(life, run); return; }
+  if (post.boss || post.twin) {
+    const run = life.bosses.get(post.boss ?? post.of!)!;
+    if (run.def.twin) { twinDied(life, run); if (pairOf(life, run).length > 0) return; }
+    life.before = run.fight.work; bossDown(life, run);
+    return;
+  }
   if (post.pack) {
     const run = life.packs.get(post.pack);
     if (run?.alive.delete(e.id) && run.alive.size === 0) { life.before = run.fight.work; happen(life, `pack:${post.pack}:down`); }
@@ -117,7 +123,7 @@ export function forgetFallen(life: DungeonLife, p: PlayerEntity): void {
 }
 
 export function someoneGaveUp(life: DungeonLife, e: EnemyEntity): void {
-  if (e.post?.boss) resetBoss(life, life.bosses.get(e.post.boss)!);
+  if (e.post?.boss || e.post?.twin) resetBoss(life, life.bosses.get(e.post.boss ?? e.post.of!)!);
 }
 
 /** Adds: there at once, and angry at everybody who is fighting. */

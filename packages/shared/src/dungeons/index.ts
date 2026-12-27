@@ -12,6 +12,7 @@ export * from './nav.ts';
 export * from './hazards.ts';
 export * from './packs.ts';
 export * from './spoils.ts';
+export * from './turns.ts';
 export { SOLID, solidOf } from './fixtures.ts';
 export { FRONTS, frontOf, type Front, type FrontWall } from './fronts.ts';
 export { ABBEY_ABILITIES, type AbbeyEnemyId } from './abbey/people.ts';

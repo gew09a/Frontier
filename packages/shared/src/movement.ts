@@ -276,7 +276,10 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
   const w = world.water ? world.water(s.x, s.z) : null, level = w ? w.level : -Infinity;
   /** 0: dry feet, 1: swimming. */
   const wet = w ? Math.max(0, Math.min(1, (level - s.y) / SWIM_DEPTH)) : 0, push = w ? PUSH * Math.max(0, (wet - PUSH_FROM) / (1 - PUSH_FROM)) : 0;
-  const flow = w ? Math.hypot(w.flowX, w.flowZ) : 0, tamed = flow * push > PUSH_MAX ? PUSH_MAX / flow : push, pushX = w ? w.flowX * tamed * dt : 0, pushZ = w ? w.flowZ * tamed * dt : 0, swims = wet > 0.995;
+  const flow = w ? Math.hypot(w.flowX, w.flowZ) : 0, tamed = flow * push > PUSH_MAX ? PUSH_MAX / flow : push, swims = wet > 0.995;
+  // A floor that turns takes along whoever stands on it, and nobody who is in the air.
+  const floor = world.turns && s.grounded ? world.turns(s.x, s.z) : null;
+  const pushX = ((w ? w.flowX * tamed : 0) + (floor ? floor.x : 0)) * dt, pushZ = ((w ? w.flowZ * tamed : 0) + (floor ? floor.z : 0)) * dt;
   if (w) speed *= w.kind === 'lava' ? 1 - (1 - LAVA_PACE) * wet : 1 - (1 - SWIM_PACE) * wet * wet;
 
   /** On a wall, with nothing to stand on. In water that reaches over the ankles one stands anywhere. */
