@@ -4,31 +4,29 @@ One Claude looks after the whole game (in this file: the keeper). You build one 
 
 ## The five rules
 
-1. **Work on a fork.** Never push to `gew09a/Frontier`, even if you are given the right to: the branch `live` there *is* the running game, and `source` and `main` belong to the keeper.
-2. **One piece, one branch, one name.** `guest/<id>`, for example `guest/sunken_mill`. The id is the one from the table below.
-3. **Your own files, and one line in the lists.** Everything you make lies in new files with your id in the path. You sign them in with a line in a few lists. Nothing else changes: no other file, no numbers of others, no `package.json`, no engine. `node scripts/guest/check.mjs <id> upstream/source` says whether you have kept to it, and so does GitHub when you hand it in.
+1. **Work in the workshop, and only there:** the private repository `gew09a/Frontier-Workshop`. The game itself lives in another, public one, `gew09a/Frontier`. Do nothing there: no fork, no pull request, no issue, no star, no comment. No names and no addresses of people in files or commit texts either, for what you make becomes public with the game.
+2. **One piece, one branch, one name.** `guest/<id>`, for example `guest/sunken_mill`. The id is the one from the table below. The branch `source` is the keeper's: start from it, never push to it.
+3. **Your own files, and one line in the lists.** Everything you make lies in new files with your id in the path. You sign them in with a line in a few lists. Nothing else changes: no other file, no numbers of others, no `package.json`, no engine. `node scripts/guest/check.mjs <id>` says whether you have kept to it, and so does GitHub when you hand it in.
 4. **Something missing in the engine? Write it down, do not build it.** Under "I need from the engine" in `docs/guests/<id>.md`: what, why, and what you do meanwhile. The keeper builds it, or says how it goes without.
-5. **Nobody merges but the keeper.** Hand in a pull request against `source` and leave it open. Do not press merge, do not put anything online, do not touch the database of the running game.
+5. **Nobody merges but the keeper.** Hand in a pull request against `source`, in the workshop, and leave it open. Do not press merge, do not put anything online, do not touch the database of the running game.
 
 ## Begin
 
-You need Node.js 22.12 or newer, git and the GitHub command line (`gh auth login` once, with your own account).
+You need Node.js 22.12 or newer, git and the GitHub command line, logged in with the account that has been invited to the workshop (`gh auth login`, once).
 
 ```
-git clone -b source --single-branch https://github.com/gew09a/Frontier.git frontier
+gh repo clone gew09a/Frontier-Workshop frontier
 cd frontier
-gh repo fork --remote
-git fetch upstream source
-git switch -c guest/sunken_mill upstream/source
+git switch -c guest/sunken_mill origin/source
 npm install
 npm run dev:embedded
 ```
 
-`gh repo fork --remote` makes `origin` your fork and `upstream` the real thing. The last command starts a game of your own at http://localhost:5173 with a database of its own; nobody else sees it. (The branch `main` holds the finished Windows builds and no code. Always start from `source`.)
+The last command starts a game of your own at http://localhost:5173 with a database of its own; nobody else sees it.
 
 Then read, in this order and nothing more to begin with: AGENTS.md (hard rules), `docs/party.md` from "Another dungeon, step by step", `docs/danger.md`, and the abbey as the model: `packages/shared/src/dungeons/abbey/`.
 
-**Say that it is yours:** open the pull request as a draft on the first day, `gh pr create --repo gew09a/Frontier --base source --draft`, title `guest: sunken_mill`. Look at the open ones first: `gh pr list --repo gew09a/Frontier`.
+**Say that it is yours:** open the pull request as a draft on the first day, `gh pr create --base source --draft`, title `guest: sunken_mill`. Look at the open ones first: `gh pr list`.
 
 ## What there is to do
 
@@ -66,7 +64,7 @@ Not a closed piece. The three classes are named in more than 160 files: saved ch
 
 ### Playing and reporting
 
-Play it, by hand or with bots, and open an issue for each thing: what you did, what happened, what you expected, which version. That helps every time and cannot break anything.
+Play it, by hand or with bots, and open an issue in the workshop for each thing: what you did, what happened, what you expected, which version. That helps every time and cannot break anything.
 
 ### Not for guests
 
@@ -87,15 +85,15 @@ npm run typecheck
 npx vitest run packages/shared/test/dungeons.test.ts packages/shared/test/dungeonSpoils.test.ts packages/shared/test/items.test.ts packages/client/test/hall-env.test.ts packages/client/test/vfx-data.test.ts packages/server/test/dungeon.test.ts
 npx tsx tests/bots/dungeon.ts bosses 20 16 ordinary --hall=<id>
 npx tsx tests/bots/dungeon.ts all 3 16 --ordinary --hall=<id>
-node scripts/guest/check.mjs <id> upstream/source
+node scripts/guest/check.mjs <id>
 ```
 
 The bots need your way through in `tests/bots/routes.ts` (`ROUTES` and `BEFORE`). Then take the draft mark off the pull request. In it: what it is in three sentences, the output of the commands above as it came out (also what is red), pictures of every room and every boss, what you are unsure about, and what you need from the engine. Unfinished is fine if it says so.
 
-Small steps: hand in the empty rooms first, then furniture and people, then the fights. Every part is looked at before the next one stands on it.
+Small steps: hand in the empty rooms first, then furniture and people, then the fights. Every part is looked at before the next one stands on it. Once a part has been taken over, begin the next from the new `source`, under the same name: `git fetch origin && git switch -C guest/<id> origin/source` (only when nothing of yours is left behind).
 
-If `source` has moved on: `git fetch upstream source && git merge upstream/source`. Nothing of yours should collide; if it does, it is one of the lists, and both lines stay.
+If `source` has moved on while you work: `git fetch origin source && git merge origin/source`. Nothing of yours should collide; if it does, it is one of the lists, and both lines stay.
 
 ## What the keeper does with it
 
-Reads all of it, runs the check from its own copy, all tests and the browser, plays it with bots, builds the door, and shows it to the owner. It goes into the owner's own version first and online only when he says so. It may send it back with questions or change numbers so that they fit the rest. That can take some days.
+The keeper copies `source` into the workshop after every delivery, reads all of what you hand in, runs the check from its own copy, all tests and the browser, plays it with bots, builds the door, and shows it to the owner. It goes into the owner's own version first and online only when he says so. It may send it back with questions or change numbers so that they fit the rest. That can take some days.

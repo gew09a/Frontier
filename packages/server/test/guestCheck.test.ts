@@ -16,6 +16,11 @@ it('sends back whatever lies outside', () => {
     file(list, { status: 'D' }), file(list, { status: 'M', removed: ["export type DungeonId = 'drowned_abbey';"], added: ["export type DungeonId = 'sunken_mill';"] }), file(list, { status: 'M', removed: ['  hurt: 0.4,'], added: ['  hurt: 0.5,'] })]) expect(judge('sunken_mill', [f]), f.path).toHaveLength(1);
   expect(judge('abbey', [])).toHaveLength(1);
 });
+it('lets a piece go on once its first part is in, and still nothing else', () => {
+  const more = file('packages/shared/src/dungeons/sunken_mill/layout.ts', { status: 'M' });
+  expect(judge('sunken_mill', [more], true)).toEqual([]);
+  expect(judge('sunken_mill', [file('packages/shared/src/dungeons/abbey/people.ts', { status: 'M' })], true)).toHaveLength(1);
+});
 it('knows a line that grew from one that changed', () => {
   expect(grew('const a = [...X, ...Y];', 'const a = [...X, ...Y, ...Z];')).toBe(true);
   expect(grew('const a = [...X, ...Y];', 'const a = [...X, ...Z];')).toBe(false);

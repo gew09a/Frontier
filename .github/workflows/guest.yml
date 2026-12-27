@@ -5,6 +5,10 @@ on:
     branches: [source]
 permissions:
   contents: read
+# Only the newest state counts, the minutes of a private repository are not endless.
+concurrency:
+  group: guest-${{ github.head_ref }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest

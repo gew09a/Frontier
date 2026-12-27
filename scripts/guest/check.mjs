@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-/** Files of the piece's own. They may not have been there before. */
+/** Files of the piece's own. They may not have been there before, unless an earlier part of the same piece has been taken over. */
 export const OWN = (id) => [
   `packages/shared/src/dungeons/${id}/`, `packages/shared/src/items/uniques/${id}.ts`,
   `packages/client/src/ui/icons/${id}.ts`, `packages/client/src/audio/${id}.ts`, `packages/client/src/render/vfx/data/${id}.ts`,
@@ -31,8 +31,8 @@ export function grew(old, now) {
   return i === a.length;
 }
 
-/** files: [{ path, status, added: string[], removed: string[], size, binary }] */
-export function judge(id, files) {
+/** files: [{ path, status, added: string[], removed: string[], size, binary }]; goesOn: an earlier part of this piece is in already */
+export function judge(id, files, goesOn = false) {
   const bad = [];
   if (!/^[a-z][a-z0-9_]{2,30}$/.test(id) || TAKEN.has(id)) return [`"${id}" cannot be the name of a piece: small letters, digits and _, and not one that is there already`];
   let total = 0;
@@ -40,7 +40,7 @@ export function judge(id, files) {
     total += f.added.length;
     if (f.binary || f.size > MOST_FILE) { bad.push(`${f.path}: no binary files and none over ${MOST_FILE / 1000} KB`); continue; }
     if (OWN(id).some((p) => (p.endsWith('/') ? f.path.startsWith(p) : f.path === p))) {
-      if (f.status !== 'A') bad.push(`${f.path}: was there before this branch, so it belongs to somebody else`);
+      if (f.status !== 'A' && !goesOn) bad.push(`${f.path}: was there before this branch, so it belongs to somebody else`);
       continue;
     }
     if (!LISTS.includes(f.path)) { bad.push(`${f.path}: not yours to change. Write what you need from it into docs/guests/${id}.md`); continue; }
@@ -52,8 +52,12 @@ export function judge(id, files) {
   return bad;
 }
 
+const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1 << 28 });
+/** Every piece brings its page along; if it is there, the piece is known. */
+const known = (id, base) => { try { return git('ls-tree', '--name-only', git('merge-base', base, 'HEAD').trim(), `docs/guests/${id}.md`).trim() !== ''; } catch { return false; } };
+
 function read(base) {
-  const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1 << 28 }), from = git('merge-base', base, 'HEAD').trim();
+  const from = git('merge-base', base, 'HEAD').trim();
   return git('diff', '--no-renames', '--name-status', '-z', from, 'HEAD').split('\0').filter(Boolean).reduce((all, x, i, l) => {
     if (i % 2) {
       const status = l[i - 1][0], text = git('diff', '--no-renames', '-U0', from, 'HEAD', '--', x), body = text.split('\n').slice(4).filter((q) => !q.startsWith('@@'));
@@ -67,7 +71,7 @@ function read(base) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const id = (process.argv[2] ?? '').replace(/^guest\//, ''), files = read(process.argv[3] ?? 'origin/source'), bad = judge(id, files);
+  const id = (process.argv[2] ?? '').replace(/^guest\//, ''), base = process.argv[3] ?? 'origin/source', files = read(base), bad = judge(id, files, known(id, base));
   for (const b of bad) console.error(`✗ ${b}`);
   console.log(bad.length ? `${bad.length} things outside of "${id}". Take them back before you hand it in.` : `✓ ${files.length} files, all of them inside "${id}".`);
   process.exit(bad.length ? 1 : 0);

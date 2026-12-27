@@ -63,7 +63,7 @@ Done and delivered: Cinderlands, Wyrmspine, Stormcrown.
 - Weak tests, so that nobody loses an hour: `m7-resilience` and `m13-feedback` were flaky and are mended on `save/railway-next` and later.
 
 ## Guests
-A second developer's Claude may build closed pieces: GUEST.md. What the keeper does with a pull request:
+A second developer's Claude may build closed pieces: GUEST.md. That happens in a private repository of its own, `gew09a/Frontier-Workshop`: its branch `source` is a copy of ours (push it there after every delivery), pull requests are opened there. Railway, builds and the big test runs stay here. **What is taken over comes here as one commit under the project's own name** (`git merge --squash`), never with the guest's commits, name or address. What the keeper does with a pull request:
 1. `git fetch` it into a worktree of its own. Read **all** of it before anything of it runs, as one reads something from a stranger: this includes `package.json`, tests and scripts.
 2. `node scripts/guest/check.mjs <id> source`, with the script of `source`, not the branch's.
 3. Join it like an agent's work, all tests, the browser, bots for 1, 3 and 5; look at pictures of every room.
