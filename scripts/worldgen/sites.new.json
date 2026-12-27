@@ -467,6 +467,130 @@
 590.0,
 -2630.0
 ],
+"gloamwood_town": [
+-2520.0,
+-2200.0
+],
+"dimhollow": [
+-2560.0,
+-2790.0
+],
+"lastlight": [
+-1900.0,
+-2040.0
+],
+"unlit_abbey": [
+-2300.0,
+-2910.0
+],
+"wake_house": [
+-2880.0,
+-2110.0
+],
+"gloamwood_landmark_1": [
+-2020.0,
+-2580.0
+],
+"gloamwood_landmark_2": [
+-2820.0,
+-2800.0
+],
+"gloamwood_camp_1": [
+-1710.0,
+-1750.0
+],
+"gloamwood_camp_2": [
+-1370.0,
+-2120.0
+],
+"gloamwood_camp_3": [
+-2000.0,
+-1730.0
+],
+"gloamwood_ruin_1": [
+-1650.0,
+-2470.0
+],
+"gloamwood_ruin_2": [
+-1360.0,
+-1850.0
+],
+"gloamwood_ruin_3": [
+-1740.0,
+-3060.0
+],
+"gloamwood_founding_1": [
+-2900.0,
+-3500.0
+],
+"gloamwood_founding_2": [
+-2520.0,
+-3240.0
+],
+"gloamwood_landmark_3": [
+-2210.0,
+-2270.0
+],
+"palewaste_town": [
+-1270.0,
+-3790.0
+],
+"whitefall": [
+-2100.0,
+-4200.0
+],
+"bonechapel": [
+110.0,
+-4320.0
+],
+"winter_court": [
+-320.0,
+-4290.0
+],
+"ice_crypts": [
+-1920.0,
+-4220.0
+],
+"palewaste_landmark_3": [
+-680.0,
+-4620.0
+],
+"palewaste_camp_1": [
+-120.0,
+-4430.0
+],
+"palewaste_camp_2": [
+-2090.0,
+-4470.0
+],
+"palewaste_camp_3": [
+-380.0,
+-4530.0
+],
+"palewaste_ruin_1": [
+-2480.0,
+-3610.0
+],
+"palewaste_ruin_2": [
+-2330.0,
+-4530.0
+],
+"palewaste_ruin_3": [
+-120.0,
+-3910.0
+],
+"palewaste_founding_1": [
+420.0,
+-3870.0
+],
+"palewaste_founding_2": [
+-2660.0,
+-4110.0
+],
+"palewaste_landmark_1": [
+-290.0,
+-4835.0
+],
 "amberveldt_town": [
 2560.0,
 990.0
@@ -674,5 +798,9 @@
 "jadewater_landmark_2": [
 860.0,
 2870.0
+],
+"palewaste_landmark_2": [
+1285.0,
+-4195.0
 ]
 }

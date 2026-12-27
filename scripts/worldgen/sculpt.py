@@ -58,7 +58,7 @@ FOOT = dict(open=0.74, thick=(26, 78), crest=30, hang=(1.7, 3.0), space=320, big
 RANGES = {'stormcrown': 1.0, 'wyrmspine': 1.0, 'highmarch': 0.55, 'skerrow': 0.35}
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
-STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('the gap at Highanvil',), ('amberveldt',), ('jadewater',), ('sunscar',), ('frostmere',)]
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('the gap at Highanvil',), ('amberveldt',), ('jadewater',), ('sunscar',), ('frostmere',), ('gloamwood',), ('palewaste',), ('two passes in Stormcrown',)]
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
@@ -768,12 +768,15 @@ GAPS = {'four passes in Skerrow': [([(-4528, -3264), (-4563, -3280), (-4604, -32
         'the gap at Highanvil': [([(820, -1934), (846, -1943), (868, -1953), (890, -1969), (912, -1983), (932, -1984)], 11.0),
                                  ([(814, -1744), (816, -1728), (824, -1713), (836, -1703), (850, -1694), (862, -1688)], 11.0),
                                  ([(1196, -1526), (1218, -1514), (1240, -1500), (1254, -1482), (1274, -1461), (1306, -1455)], 11.0),
-                                 ([(1610, -1484), (1626, -1496), (1641, -1508), (1658, -1523), (1674, -1536)], 11.0)]}
+                                 ([(1610, -1484), (1626, -1496), (1641, -1508), (1658, -1523), (1674, -1536)], 11.0)],
+        'two passes in Stormcrown': [([(1508, -1800), (1503, -1820), (1501, -1842), (1503, -1860), (1495, -1876), (1484, -1892), (1476, -1908), (1468, -1928), (1454, -1944)], 8.0, 0.3, True),
+                                     ([(1430, -458), (1460, -444), (1486, -434), (1512, -424), (1542, -414)], 11.0, 0.3, True)]}
 
 
-def widen(done, line, half, grade=None):
+def widen(done, line, half, grade=None, _quiet=False):
     """The rock beside a way that is too narrow. The way itself keeps its height, and nothing is banked up. With a `grade` there was no way yet:
-    a gorge is cut that rises no steeper than that from its lower end to where it meets the ground above."""
+    a gorge is cut that rises no steeper than that from its lower end to where it meets the ground above. `_quiet`: see `anew`, the bottom
+    of the gorge gets no steps of rock two metres wide, which nobody can climb and no map of five metres shows."""
     h = done['people']['h'].copy()
     x, z = B.way(line, 5, wild=0, step=4)
     c, r = [slice(int((min(v) - 60 + HALF) / CELL), int((max(v) + 60 + HALF) / CELL) + 1) for v in (x, z)]
@@ -804,13 +807,20 @@ def anew(done, say, grows, base):
             say('stage', k, *on)
             for gap in GAPS[on[0]]:
                 out = widen(out, *gap)
-            out = levelled(out, made, say)
+            # Once strict countries stand on it, every river and lake lies where it lies.
+            late = bool(set(made) - FINISHED)
+            out = out if late else levelled(out, made, say)
             h, roads = W.mend(out['people']['h'], out['people']['roads'], out['water']['rivers'], say, name=on[0])
             out = dict(out, people=dict(out['people'], h=h, roads=roads))
             xs, zs = np.meshgrid(np.linspace(-HALF, HALF, base['region'].shape[1]), np.linspace(-HALF, HALF, base['region'].shape[0]))
             beside = np.min([np.hypot(xs - x, zs - z) for gap in [*GAPS[on[0]], *[([p[:2]],) for p in W.NAMED.get(on[0], [])]] for x, z in gap[0]], 0) < 70
             maps = grows(dict(done, **{q: out[q] for q in ('people', 'water', 'shape')}, sculpt=out))['maps']
-            out['maps'] = {q: np.where(beside, m, (out.get('maps') or base)[q]).astype(np.uint8) for q, m in maps.items()}
+            out['maps'] = {q: np.where(beside & ~(late & (q == 'lake')), m, (out.get('maps') or base)[q]).astype(np.uint8) for q, m in maps.items()}
+            for line, half, *more in GAPS[on[0]]:
+                if len(more) > 1:
+                    x, z = B.way(line, 5, wild=0, step=4)
+                    near = np.min([np.hypot(xs - p, zs - q) for p, q in zip(x, z)], 0)
+                    out['maps']['calm'] = np.maximum(out['maps']['calm'], np.round(255 * (1 - smooth(half + 4, half + 18, near)))).astype(np.uint8)
             with open(path, 'wb') as f:
                 pickle.dump(out, f, protocol=4)
         else:
