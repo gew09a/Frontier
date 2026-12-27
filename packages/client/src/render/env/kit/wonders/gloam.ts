@@ -35,18 +35,18 @@ export function unlitTree(_v: number, d: Detail): Prop {
   }
   const wood = arms.filter((q) => !d || q.far).map((q) => (d ? tube([q.p[0]!, q.p[q.p.length >> 1]!, q.p[q.p.length - 1]!], [q.w[0]!, q.w[q.w.length >> 1]!, q.w[q.w.length - 1]! * 0.7], 3) : finely('plain', () => (q.w[0]! > 1.05 ? vine(q.p, q.w, 9, 2) : tube(q.p, q.w, q.far ? 5 : 3)))));
   // Roots as thick as a man is high. The larger ones come out of the ground a second time.
-  const m = d ? 6 : 10, feet: Poly[] = Array.from({ length: m }, (_, i) => {
+  const m = d ? 6 : 9, feet: Poly[] = Array.from({ length: m }, (_, i) => {
     const q = mulberry32(300 + i * (d ? 2 : 1)), a = (i / m) * TAU + q() * 0.45, b = a + (q() - 0.5) * 1.1, k = 13 + q() * 8, t = 1.15 + q() * 0.55, path: V3[] = [polar(a, 3.2, 5.6), polar(a, 5.9, 3.1), polar(a, 8.4, 1.25), polar(a * 0.6 + b * 0.4, k * 0.66, 0.42), polar(b, k * 0.88, i % 3 ? -0.15 : 0.3), polar(b + (q() - 0.5) * 0.3, k * 1.08, -1.2)], w = [t * 1.3, t * 1.12, t * 0.8, t * 0.5, t * 0.34, 0.06];
     return finely('plain', () => (d ? tube(path, w, 4) : vine(path, w, 7, 2)));
   });
   const out: Prop = [part(join(trunk, ...wood, ...feet), { ...UNLIT, fade: [0, 9, 0.72] })];
   // What it has instead of leaves: the finest of its wood.
   const twigs = cards();
-  for (const e of ends) { if (e.depth !== d) continue; const s = (d ? 8.4 : 4.4) * (0.8 + r() * 0.5), y = 0.35 + e.up * 0.6, back = s * 0.12; for (const q of d ? [0] : [-0.55, 0.65]) { const a = e.a + q; card('fan', [e.at[0] - Math.sin(e.a) * back, e.at[1] - y * back, e.at[2] - Math.cos(e.a) * back], [Math.sin(a), y, Math.cos(a)], [Math.cos(a + 0.5), 0.35 + r() * 0.6, -Math.sin(a + 0.5)], s * 1.1, s, twigs); } }
+  for (const e of ends) { if (e.depth !== d) continue; const s = (d ? 7.8 : 3.5) * (0.8 + r() * 0.5), y = 0.35 + e.up * 0.6; for (const q of d ? [0] : [-0.95, 0.05, 0.9]) { const a = e.a + q + (r() - 0.5) * 0.4, back = s * (0.1 + Math.abs(q) * 0.28), k = q ? 0.85 + r() * 0.25 : 1.15; card('fan', [e.at[0] - Math.sin(e.a) * back, e.at[1] - y * back, e.at[2] - Math.cos(e.a) * back], [Math.sin(a), y + r() * 0.3, Math.cos(a)], [Math.cos(a + 0.6), 0.2 + r() * 0.9, -Math.sin(a + 0.6)], s * k * 0.78, s * k, twigs); } }
   out.push(part(twigs, { c: '#26242e', v: 0.08, top: 0, round: [1.5, 20, 0.5] })); if (d) return out;
   // One acorn in ninety years. This is where the wood has closed over a place that somebody only leant against.
   const at = (a: number, y: number, k: number): V3 => { const g = line.reduce((b, q) => (Math.abs(q.p[1] - y) < Math.abs(b.p[1] - y) ? q : b)); return [g.p[0] + Math.sin(a) * g.r * k, y, g.p[2] + Math.cos(a) * g.r * k]; };
-  out.push(part(join(...[[0.2, 5.6, 1.1], [1.7, 7.8, 0.8], [3.4, 6.2, 1.2], [4.9, 8.6, 0.9]].map(([a, y, s]) => xf(rock(r, s!, { detail: 1, cuts: 0, rough: 0.12 }), { p: at(a!, y!, 0.96), s: [1, 1.25, 0.6], r: [0, a!, 0] }))), UNLIT));
+  out.push(part(join(...[[0.2, 5.6, 1.1], [1.7, 7.8, 0.8], [3.4, 6.2, 1.2], [4.9, 8.6, 0.9]].map(([a, y, s]) => xf(rock(r, s!, { detail: 0, cuts: 0, rough: 0.12 }), { p: at(a!, y!, 0.96), s: [1, 1.25, 0.6], r: [0, a!, 0] }))), UNLIT));
   return out;
 }
 /** What the Chandlery has brought: a boring bar as long as a mast, on trestles, with a wheel for six. The bit has gone blunt on it, and there is not a mark on the bark. */
