@@ -1,4 +1,6 @@
 import { groundOf, type DungeonDef, type DungeonId, type PropDef } from '@frontier/shared';
+import type { Source } from './pieces/common.ts';
+import { PIECES } from './pieces/index.ts';
 import { styleOf } from './styles.ts';
 
 /**
@@ -8,19 +10,20 @@ import { styleOf } from './styles.ts';
  */
 export interface Lamp { x: number; y: number; z: number; r: number; g: number; b: number; /** Metres to where nothing is left of it. */ reach: number; /** A flame: trembles, and is worth a halo. */ flame: number; room: string }
 
-/** Colour, strength, reach and height over the floor (or over its own `lift`). */
 const FIRE = [1.0, 0.55, 0.22] as const, WAX = [1.0, 0.68, 0.34] as const, DAY = [0.62, 0.80, 0.92] as const, DEEP = [0.25, 0.80, 0.78] as const;
-interface Source { c: readonly [number, number, number]; k: number; reach: number; up: number; flame: number; /** Metres in front of the thing. */ out?: number }
+/** The oldest of them, and what has no body. Everything else says so itself (Piece.light). */
 const SOURCES: Readonly<Record<string, Source>> = {
   candles: { c: WAX, k: 0.95, reach: 6, up: 0.5, flame: 0.55 }, candle_stand: { c: WAX, k: 1.15, reach: 7.5, up: 1.7, flame: 0.7 }, torch: { c: FIRE, k: 1.7, reach: 11, up: 0.5, flame: 1.1, out: 0.45 }, lamp: { c: WAX, k: 1.25, reach: 9, up: 0, flame: 0.7, out: 0.35 },
   brazier: { c: FIRE, k: 1.7, reach: 10, up: 1.3, flame: 1.3 }, chandelier: { c: WAX, k: 1.35, reach: 12, up: -0.2, flame: 0.8 }, hearth: { c: FIRE, k: 1.6, reach: 10, up: 0.6, flame: 0, out: 1 },
   window: { c: DAY, k: 1.25, reach: 13, up: 0, flame: 0, out: 1.4 }, rose_window: { c: [0.75, 0.72, 0.95], k: 2, reach: 20, up: 0, flame: 0, out: 2.5 }, ray: { c: DAY, k: 1.35, reach: 10, up: 1.6, flame: 0 }, bell: { c: DEEP, k: 2.1, reach: 17, up: 2.4, flame: 0 },
 };
 
+const sourceOf = (kind: string): Source | undefined => SOURCES[kind] ?? PIECES[kind]?.light;
+
 export function lampsOf(def: DungeonDef, id: DungeonId): Lamp[] {
   const g = groundOf(id), out: Lamp[] = [];
   for (const q of def.props) {
-    const s = SOURCES[q.kind];
+    const s = sourceOf(q.kind);
     if (!s) continue;
     const yaw = q.yaw ?? 0, d = s.out ?? 0, x = q.x + Math.sin(yaw) * d, z = q.z + Math.cos(yaw) * d, k = s.k * (q.kind === 'candles' ? [1, 0.8, 0.7][q.v ?? 0]! : 1) * (q.kind === 'ray' || q.kind === 'chandelier' ? 0.75 + 0.25 * (q.s ?? 1) : 1);
     out.push({ x, y: g.height(q.x, q.z) + (q.lift ?? 0) + s.up, z, r: s.c[0] * k, g: s.c[1] * k, b: s.c[2] * k, reach: s.reach * (q.kind === 'ray' ? 0.8 + 0.3 * (q.s ?? 1) : 1), flame: s.flame, room: g.roomAt(q.x, q.z)?.id ?? '' });
@@ -77,4 +80,4 @@ export function* lightOver(g: Lit, lamps: readonly Lamp[], ambient: (room: strin
     out[0] = r; out[1] = gr; out[2] = b;
   };
 }
-export const isLit = (q: PropDef): boolean => q.kind in SOURCES;
+export const isLit = (q: PropDef): boolean => sourceOf(q.kind) !== undefined;

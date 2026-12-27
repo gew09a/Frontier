@@ -77,6 +77,7 @@ export function checkDungeon(def: DungeonDef): string[] {
     case 'summon': if (!Object.hasOwn(ENEMIES, a.enemy)) say(`unknown enemy ${a.enemy}`); a.at.forEach((m) => mark(m, 'summon')); break;
     case 'cast': case 'warn': if (!Object.hasOwn(ENEMY_ABILITIES, a.abil)) say(`unknown ability ${a.abil}`); if (a.t === 'warn' && a.at !== 'players') a.at.forEach((m) => mark(m, 'warn')); break;
     case 'hazard': for (const r of a.runs) { if (!hazards.has(r.hazard)) say(`unknown hazard ${r.hazard}`); mark(r.at, 'hazard'); if (r.to) mark(r.to, 'hazard'); } break;
+    case 'quell': a.at.forEach((m) => mark(m, 'quell')); break;
     case 'go': mark(a.mark, 'go'); break;
     case 'aura': case 'unaura': if (!Object.hasOwn(AURAS, a.aura)) say(`unknown aura ${a.aura}`); break;
     case 'checkpoint': if (!points.has(a.id)) say(`unknown checkpoint ${a.id}`); break;

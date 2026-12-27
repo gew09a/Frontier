@@ -30,6 +30,11 @@ export const FRONTS: Readonly<Record<string, Front>> = {
     clear: 17,
     walls: [{ x: 0, z: -4.7, r: 4.3, h: 24 }, { x: -1.25, z: -0.3, hx: 0.3, hz: 0.5, h: 3.4 }, { x: 1.25, z: -0.3, hx: 0.3, hz: 0.5, h: 3.4 }, { x: -6.4, z: -3.6, hx: 2.2, hz: 2.1, h: 3.4, yaw: 0.18 }, { x: 2.9, z: 0.75, hx: 1.05, hz: 0.3, h: 1.8, yaw: -0.42 }, { x: 4.7, z: -0.35, hx: 1.05, hz: 0.3, h: 1.8, yaw: -0.75 }],
   },
+  /** The oldest tree of the wood, with a crack at its root. */
+  hollow_heart: {
+    clear: 21,
+    walls: [{ x: 0, z: -11.2, r: 10.1, h: 30 }, { x: -4.1, z: -1.5, hx: 2.5, hz: 2.5, h: 8, yaw: 0.24 }, { x: 4.1, z: -1.5, hx: 2.5, hz: 2.5, h: 8, yaw: -0.24 }, { x: 3.9, z: 2.3, r: 0.9, h: 1.1 }, { x: -3.7, z: 2.9, r: 0.6, h: 0.9 }],
+  },
   /** A gate between two square towers, what there is of the wall, a gallows and a drum. */
   deserters_keep: {
     clear: 18,

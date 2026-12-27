@@ -147,7 +147,7 @@ export interface HazardDef {
   /** Pushes along its way, metres. */
   shove?: number;
   /** For drawing. */
-  look: 'tide' | 'toll' | 'pages' | 'barrel' | 'light';
+  look: 'tide' | 'toll' | 'pages' | 'barrel' | 'light' | /** A jet out of a pipe: an arm. */ 'spout' | /** A slow roll of something thick: a bar. */ 'pour' | /** Wind along the floor: a bar. */ 'draught' | /** A ring of powder. */ 'powder';
 }
 export interface HazardRun {
   /** Id of a HazardDef. */
@@ -183,6 +183,8 @@ export type Act =
   /** Warnings out of nowhere: at marks, or under players. */
   | { t: 'warn'; abil: string; at: readonly string[] | 'players'; /** How many of them; left out: all. */ count?: PerPlayers; staggerMs?: number }
   | { t: 'hazard'; runs: readonly HazardRun[] }
+  /** Whatever began at these marks stops: somebody has shut the tap. */
+  | { t: 'quell'; at: readonly string[] }
   /** One of these at random. For patterns that must not be learnt by heart. */
   | { t: 'oneOf'; acts: readonly (readonly Act[])[] }
   | { t: 'aura'; aura: string; on: 'boss' | 'players' }

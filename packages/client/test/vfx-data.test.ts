@@ -9,6 +9,7 @@ import { boltFor, fxFor } from '../src/render/vfx/data/index.ts';
 import { DRIPS } from '../src/render/vfx/data/auras.ts';
 import { HOST_FX } from '../src/render/vfx/data/host.ts';
 import { ABBEY_FX } from '../src/render/vfx/data/abbey.ts';
+import { HEART_FX } from '../src/render/vfx/data/hollow_heart.ts';
 import { ENEMY_FX, autoSwingOf } from '../src/render/vfx/data/enemy.ts';
 import { fleshOf } from '../src/render/vfx/data/flesh.ts';
 import { consumeSeq, thingDone } from '../src/render/vfx/data/moments.ts';
@@ -47,11 +48,11 @@ describe('effect table', () => {
 });
 
 describe('Briarvale', () => {
-  const vale = Object.values(ENEMY_ABILITIES).filter((d): d is EnemyAbilityDef => d.id in VALE_FX || d.id in ABBEY_FX);
+  const vale = Object.values(ENEMY_ABILITIES).filter((d): d is EnemyAbilityDef => d.id in VALE_FX || d.id in ABBEY_FX || d.id in HEART_FX);
 
   it('leaves no enemy ability and no attacker to a stand-in', () => {
     // What is made from another ability looks like that one (data/index.ts), so that one has to have a look of its own.
-    for (const own of Object.keys(ENEMY_ABILITIES)) if (!(own in REALM_ABILITIES) && !own.includes(':')) { const id = ENEMY_ABILITIES[own]!.like ?? own; expect(ENEMY_FX[id] ?? VALE_FX[id] ?? ABBEY_FX[id] ?? HOST_FX[id], own).toBeDefined(); }
+    for (const own of Object.keys(ENEMY_ABILITIES)) if (!(own in REALM_ABILITIES) && !own.includes(':')) { const id = ENEMY_ABILITIES[own]!.like ?? own; expect(ENEMY_FX[id] ?? VALE_FX[id] ?? ABBEY_FX[id] ?? HEART_FX[id] ?? HOST_FX[id], own).toBeDefined(); }
     for (const id of Object.keys(VALE_FX)) expect(ENEMY_ABILITIES[id], `${id} still exists`).toBeDefined();
     for (const { id, body } of Object.values(ENEMIES)) if (!body && !id.includes(':')) expect(id in VALE_SWING || ['skirmisher', 'cultist', 'brute', 'champion', 'commander', 'cinderling', 'worldboss'].includes(id), id).toBe(true);
   });

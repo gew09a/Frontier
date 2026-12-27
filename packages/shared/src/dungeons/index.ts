@@ -16,6 +16,7 @@ export * from './turns.ts';
 export { SOLID, solidOf } from './fixtures.ts';
 export { FRONTS, frontOf, type Front, type FrontWall } from './fronts.ts';
 export { ABBEY_ABILITIES, type AbbeyEnemyId } from './abbey/people.ts';
+export { HEART_ABILITIES, type HeartEnemyId } from './hollow_heart/people.ts';
 
 export { DUNGEON_IDS, isDungeon, type DungeonEnemyId, type DungeonId } from './list.ts';
 /** What there is stands in list.ts, one line each. */
@@ -94,6 +95,6 @@ export function inConvex(shape: readonly (readonly [number, number])[], x: numbe
   return true;
 }
 /** Something one stands in. A film only shines on the floor, and flour is as dry as it is deep. */
-export const isWet = (p: Pick<PoolDef, 'look'>): boolean => p.look !== 'film' && p.look !== 'flour';
+export const isWet = (p: Pick<PoolDef, 'look'>): boolean => p.look !== 'film' && p.look !== 'flour' && p.look !== 'dust';
 /** Which pool covers a place, whether or not its surface is above the floor there. */
 export const poolAt = (def: DungeonDef, x: number, z: number): string | null => def.pools.find((p) => isWet(p) && p.shapes.some((s) => inConvex(s, x, z)))?.id ?? null;

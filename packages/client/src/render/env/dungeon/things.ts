@@ -80,7 +80,7 @@ export function* thingSteps(def: DungeonDef, g: DungeonGround, roofs: readonly R
       C.multiplyScalar(1.15);
     }
     mesh.setColorAt(id, C);
-    items.push({ id, x: P.x, z: P.z, hide: o.piece.hide ?? FAR, room: o.room, near: true, shown: true, wall: ON_WALLS.has(o.q.kind) && againstWall(g, o.q) ? { nx: Math.sin(o.q.yaw ?? 0), nz: Math.cos(o.q.yaw ?? 0) } : null });
+    items.push({ id, x: P.x, z: P.z, hide: o.piece.hide ?? FAR, room: o.room, near: true, shown: true, wall: (ON_WALLS.has(o.q.kind) || o.piece.wall) && againstWall(g, o.q) ? { nx: Math.sin(o.q.yaw ?? 0), nz: Math.cos(o.q.yaw ?? 0) } : null });
     if (work > 1500) { work = 0; yield 0.5 + (i / list.length) * 0.5; }
   }
   for (const geo of shapes.values()) geo.dispose();

@@ -56,8 +56,8 @@ export function createHazards(ctx: GameContext, stage: Stage): Hazards {
     const n = Math.max(2, Math.round(w / 1.25)), people = Array.from({ length: n }, (_, i) => { const m = new THREE.Mesh(walker!, folk); m.position.set((i - (n - 1) / 2) * (w / n), 0, 0.1 - (i % 2) * 0.3); o.add(m); return m; });
     return { object: o, pose(p, y, k, time) { o.position.set(p.x, y - (1 - k) * 0.9, p.z); o.rotation.y = p.yaw; setK(water, 0.35 + 0.65 * k); setK(folk, k * 1.3); people.forEach((m, i) => { m.position.y = 0.08 * Math.sin(time * 5 + i * 1.7); m.rotation.z = 0.09 * Math.sin(time * 2.5 + i * 2.1); }); } };
   };
-  const ringBody = (): Body => {
-    const wall = keep(new THREE.CylinderGeometry(1, 1, 1, 64, 1, true).translate(0, 0.5, 0)), m = glow('#1d7f78', '#dcfff8', 0, 180), mesh = new THREE.Mesh(wall, m);
+  const ringBody = (hue = '#1d7f78', edge = '#dcfff8'): Body => {
+    const wall = keep(new THREE.CylinderGeometry(1, 1, 1, 64, 1, true).translate(0, 0.5, 0)), m = glow(hue, edge, 0, 180), mesh = new THREE.Mesh(wall, m);
     return { object: mesh, pose(p, y, k) { mesh.position.set(p.x, y + 0.02, p.z); mesh.scale.set(p.r, 0.62 * Math.max(0.15, k), p.r); setK(m, 0.4 + 0.9 * k); } };
   };
   const pagesBody = (len: number, thick: number): Body => {
@@ -80,6 +80,19 @@ export function createHazards(ctx: GameContext, stage: Stage): Hazards {
     roll.add(lie); o.add(roll);
     return { object: o, pose(p, y, k, time, moved) { o.position.set(p.x, y + r * 0.96 + (moved > 0 ? 0.05 * Math.abs(Math.sin(moved * 1.7)) : 0), p.z); o.rotation.y = p.yaw; roll.rotation.x = moved / r + (moved > 0 ? 0 : 0.05 * Math.sin(time * 26) * k); } };
   };
+  /** A jet out of a pipe: a rope of resin that sags, and spatters where it comes down. */
+  const spoutBody = (len: number, thick: number): Body => {
+    const line = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 1.0, 0.2), new THREE.Vector3(0, 1.02, len * 0.35), new THREE.Vector3(0, 0.7, len * 0.7), new THREE.Vector3(0, 0.08, len)]), rope = glow('#c9761a', '#ffe0a0', 0.5, 60), film = glow('#a85c10', '#ffc868', 0.3, 30);
+    const o = new THREE.Group(), jet = new THREE.Mesh(keep(new THREE.TubeGeometry(line, 24, thick * 0.26, 9)), rope), floor = new THREE.Mesh(keep(new THREE.PlaneGeometry(thick * 0.9, len).rotateX(-Math.PI / 2).translate(0, 0.05, len / 2)), film);
+    jet.frustumCulled = false; floor.frustumCulled = false; o.add(jet, floor);
+    return { object: o, pose(p, y, k, time) { o.position.set(p.x, y, p.z); o.rotation.y = p.yaw; jet.scale.set(1 + 0.08 * Math.sin(time * 23), 1, k < 0.95 ? 0.12 + 0.1 * k : 1); setK(rope, k < 0.95 ? 0.7 : 1.5); setK(film, k < 0.95 ? 0.15 : 0.8); } };
+  };
+  /** Something thick, or the wind: the wave of the river without anybody in it. */
+  const rollBody = (w: number, high: number, hue: string, edge: string, wave: number): Body => {
+    const o = new THREE.Mesh(keep(waveShape()), glow(hue, edge, wave, 26));
+    o.scale.set(w / 2, high, 1); o.frustumCulled = false;
+    return { object: o, pose(p, y, k) { o.position.set(p.x, y - (1 - k) * 0.7 * high, p.z); o.rotation.y = p.yaw; setK(o.material as THREE.Material, 0.3 + 0.8 * k); } };
+  };
   const lightBody = (r: number): Body => { const m = glow('#8a7a3a', '#fff3c8', 0, 20), mesh = new THREE.Mesh(keep(new THREE.CylinderGeometry(r * 0.8, r, 6, 20, 1, true).translate(0, 3, 0)), m); return { object: mesh, pose(p, y, k) { mesh.position.set(p.x, y, p.z); setK(m, k); } }; };
 
   const bodyOf = (d: HazardDef): Body => {
@@ -90,6 +103,10 @@ export function createHazards(ctx: GameContext, stage: Stage): Hazards {
       case 'pages': return s.k === 'arm' ? pagesBody(s.len, s.thick) : lightBody(wide / 2);
       case 'barrel': return barrelBody(wide / 2);
       case 'light': return lightBody(wide / 2);
+      case 'spout': return s.k === 'arm' ? spoutBody(s.len, s.thick) : lightBody(wide / 2);
+      case 'pour': return rollBody(wide, 0.72, '#b8660f', '#ffd98a', 0.35);
+      case 'draught': return rollBody(wide, 0.5, '#39434a', '#dfe9ee', 1.4);
+      case 'powder': return ringBody('#7a6038', '#f0dcae');
     }
   };
   /** The outline it has at this moment, as a telegraph and where that begins. */

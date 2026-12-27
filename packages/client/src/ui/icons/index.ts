@@ -1,5 +1,6 @@
 import { ENEMIES, GOODS, bandOf, describeLook, type ItemInstance, type VendorId } from '@frontier/shared';
 import { ABBEY_AURAS_ICONS, ABBEY_EMBLEMS } from './abbey.ts';
+import { HEART_AURAS_ICONS, HEART_EMBLEMS } from './hollow_heart.ts';
 import { ABILITY_ICONS, AURA_ICONS } from './abilities.ts';
 import { dataUri, ground, svg } from './draw.ts';
 import { VALE_AURAS } from './effects.ts';
@@ -27,7 +28,7 @@ import { WAR_ICONS } from './war.ts';
 export type IconFamily = 'ab' | 'au' | 'cl' | 'en' | 'it' | 'gl' | 'sl' | 'nd' | 'mk' | /** Goods. */ 'gd' | /** Coins. */ 'cn' | /** Services and trades. */ 'sv' | /** Areas of Briarvale. */ 'ar' | /** Talents, and the crests of their trees. */ 'tl' | 'cr' | /** Finds, by how they behave. */ 'fd';
 
 const FAMILIES: Readonly<Record<IconFamily, Readonly<Record<string, string>>>> = {
-  ab: ABILITY_ICONS, au: { ...AURA_ICONS, ...VALE_AURAS, ...ABBEY_AURAS_ICONS }, cl: CLASS_EMBLEMS, en: { ...ENEMY_EMBLEMS, ...VALE_EMBLEMS, ...ABBEY_EMBLEMS, ...REALM_EMBLEMS, unknown: UNKNOWN_EMBLEM }, it: ITEM_ICONS, gl: GLYPHS, sl: SLOT_HINTS, nd: NODE_ICONS, mk: { ...MARK_ICONS, ...SIEGE_ICONS, ...WAR_ICONS },
+  ab: ABILITY_ICONS, au: { ...AURA_ICONS, ...VALE_AURAS, ...ABBEY_AURAS_ICONS, ...HEART_AURAS_ICONS }, cl: CLASS_EMBLEMS, en: { ...ENEMY_EMBLEMS, ...VALE_EMBLEMS, ...ABBEY_EMBLEMS, ...HEART_EMBLEMS, ...REALM_EMBLEMS, unknown: UNKNOWN_EMBLEM }, it: ITEM_ICONS, gl: GLYPHS, sl: SLOT_HINTS, nd: NODE_ICONS, mk: { ...MARK_ICONS, ...SIEGE_ICONS, ...WAR_ICONS },
   gd: { ...GOOD_ICONS, ...REALM_GOOD_ICONS, ...MATERIAL_ICONS }, cn: COIN_ICONS, sv: SERVICE_ICONS, ar: AREA_ICONS, tl: TALENT_ICONS, cr: TREE_CRESTS, fd: FIND_ICONS,
 };
 const FALLBACK = ground('#5b4f66', '#7a6c88', '#3a3044');

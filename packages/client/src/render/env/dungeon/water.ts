@@ -18,6 +18,9 @@ const LOOKS: Readonly<Record<string, Look>> = {
   wine: { deep: '#1c0d10', shallow: '#4b2529', alpha: 0.84, ripple: 0.5, glow: null },
   bell: { deep: '#0d2a2d', shallow: '#2f6f6b', alpha: 0.78, ripple: 1.1, glow: '#39c9bb' },
   flour: { deep: '#857c67', shallow: '#c4baa1', alpha: 0.97, ripple: 0, glow: null, dry: '#ff7a24' },
+  // Not water, and not flour: the one hardly moves, the other lies there until something beats its wings.
+  resin: { deep: '#6b3506', shallow: '#d98a1f', alpha: 0.93, ripple: 0.12, glow: '#ff9d22' },
+  dust: { deep: '#5c4a30', shallow: '#8d744c', alpha: 0.94, ripple: 0, glow: null, dry: '#d9b26a' },
   film: { deep: '#10181b', shallow: '#26343a', alpha: 0.42, ripple: 0.35, glow: null },
 };
 const VERT = /* glsl */`

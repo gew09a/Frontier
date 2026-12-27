@@ -16,7 +16,7 @@ interface Room { beds: Readonly<Partial<Record<Bed, number>>>; calls: readonly S
 const ROOMS: Readonly<Record<string, Room>> = {
   rain: { beds: { rain_in: 1, hall_air: 0.4 }, calls: ['drip', 'crow', 'creak'] }, drip: { beds: { hall_air: 0.8 }, calls: ['drip', 'drip', 'creak'] }, water: { beds: { water_in: 1, hall_air: 0.5, rain_in: 0.25 }, calls: ['drip', 'far_frog', 'drip'] },
   paper: { beds: { hall_air: 0.7, rain_in: 0.16 }, calls: ['whisper', 'creak', 'whisper'] }, hall: { beds: { hall_air: 1.1, rain_in: 0.4 }, calls: ['drip', 'whisper', 'far_bell', 'creak'] }, bell: { beds: { hall_air: 1.2, water_in: 0.8 }, calls: ['far_bell', 'drip'] },
-  chapel: { beds: { hall_air: 0.35 }, calls: ['far_bell'] }, crypt: { beds: { hall_air: 1.1 }, calls: ['drip', 'whisper', 'drip', 'creak'] },
+  chapel: { beds: { hall_air: 0.35 }, calls: ['far_bell'] }, wood: { beds: { hall_air: 0.6 }, calls: ['creak', 'creak', 'drip'] }, resin: { beds: { hall_air: 0.8, water_in: 0.25 }, calls: ['drip', 'creak', 'drip'] }, hollow: { beds: { hall_air: 1.3 }, calls: ['whisper', 'creak'] }, crypt: { beds: { hall_air: 1.1 }, calls: ['drip', 'whisper', 'drip', 'creak'] },
 };
 /** Below the land there is nobody to creak or toll: water, and not much of it. Heard from so far in on. */
 const CAVE: Room = { beds: { hall_air: 0.9 }, calls: ['drip', 'drip', 'drip', 'whisper'] }, CAVE_FROM_M = 9;
@@ -44,7 +44,7 @@ export function createHall(ctx: GameContext, mix: Mixer, random: () => number = 
       if (!h) return;
       const delay = Math.max(0, (ev.start - now) / 1000);
       // The toll is struck when it sets off; everything else is heard coming.
-      if (h.look === 'toll') mix.play('toll', { at: at(ev.x, ev.z, 3), delay, prio: 5 }); else mix.play(h.look === 'barrel' ? 'barrel_roll' : h.look === 'pages' ? 'arrow_air' : 'mudwave', { at: at(ev.x, ev.z), delay, gain: h.look === 'tide' ? 0.5 : 0.8, prio: 3 });
+      if (h.look === 'toll') mix.play('toll', { at: at(ev.x, ev.z, 3), delay, prio: 5 }); else mix.play(h.look === 'barrel' ? 'barrel_roll' : h.look === 'pages' ? 'arrow_air' : h.look === 'spout' ? 'jet_hiss' : h.look === 'draught' ? 'howl' : 'mudwave', { at: at(ev.x, ev.z), delay, gain: h.look === 'tide' ? 0.5 : 0.8, prio: 3 });
     }),
     bus.on('local:zone', () => { hissed.clear(); alarmed.clear(); wait = 4; }),
   ];
@@ -80,7 +80,7 @@ export function createHall(ctx: GameContext, mix: Mixer, random: () => number = 
       }
       if (!me || !room) return;
       if (d) traps(d, me.x, me.z);
-      if (d) for (const p of DUNGEONS[d.id].pools) { const w = d.pools[p.id]; if (w?.alarm && !alarmed.has(w.alarm[1])) { alarmed.add(w.alarm[1]); mix.play(p.look === 'flour' ? 'flame_breath' : 'water_rush', { gain: 0.9, prio: 5 }); } }
+      if (d) for (const p of DUNGEONS[d.id].pools) { const w = d.pools[p.id]; if (w?.alarm && !alarmed.has(w.alarm[1])) { alarmed.add(w.alarm[1]); mix.play(p.look === 'flour' ? 'flame_breath' : p.look === 'dust' ? 'mudwave' : 'water_rush', { gain: 0.9, prio: 5 }); } }
       wait -= fight ? 0 : dt;
       if (wait > 0) return;
       wait = CALL_S[0] + (CALL_S[1] - CALL_S[0]) * random();

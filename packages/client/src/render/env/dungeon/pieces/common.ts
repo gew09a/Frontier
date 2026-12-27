@@ -12,12 +12,18 @@ export interface Where {
   /** Its scale is applied afterwards: things that reach the vault divide by it. */
   s: number;
 }
+/** Colour, strength, reach and height over the floor (or over its own `lift`). */
+export interface Source { c: readonly [number, number, number]; k: number; reach: number; up: number; /** Trembles, and is worth a halo. */ flame: number; /** Metres in front of the thing. */ out?: number }
 export interface Piece {
   variants?: number;
   /** Large, or alight: gets the light of its place on every corner, not one shade for the whole. */
   bake?: boolean;
   /** Not drawn from further away than this. */
   hide?: number;
+  /** Hangs on a wall and looks away from it: from behind the wall one does not see it. */
+  wall?: boolean;
+  /** Shines by itself. A new dungeon brings its light with its furniture. */
+  light?: Source;
   build(v: number, at: Where): Prop;
 }
 

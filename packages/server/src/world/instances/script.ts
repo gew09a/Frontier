@@ -8,7 +8,7 @@ import { emitAt, removeEntity } from '../../sim/zone.ts';
 import { entityOf, fighters, placeBoss, type BossRun } from './bosses.ts';
 import { callUp, placePack } from './foes.ts';
 import { placeFixture } from './fixtures.ts';
-import { startHazards } from './hazards.ts';
+import { quell, startHazards } from './hazards.ts';
 import type { DungeonLife } from './life.ts';
 import { startFlood, turnWater } from './waters.ts';
 
@@ -92,6 +92,7 @@ function doAct(life: DungeonLife, act: Act, by: BossRun | null): boolean {
       return true;
     }
     case 'hazard': if (by && boss) startHazards(life, by, boss, act.runs); return true;
+    case 'quell': quell(life, act.at); return true;
     case 'oneOf': perform(life, act.acts[Math.floor(zone.rng() * act.acts.length)]!, by); return true;
     case 'aura': {
       if (!boss || !by) return true;
