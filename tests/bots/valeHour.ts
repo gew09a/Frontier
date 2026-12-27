@@ -25,7 +25,7 @@ import { canSkin } from '../../packages/server/src/world/crafts/gather.ts';
 /**
  * The first hour in Briarvale, played through by somebody who walks, reads, fights, loots, rests and learns
  * in real time, and does whatever errand is nearest. Prints what each minute was spent on, what was new in
- * it, and where nothing was. Run: npx tsx tests/bots/valeHour.ts [class] [minutes] [--gaps] [--deaths] [--horse] [--seed=1]
+ * it, and where nothing was. Run: npx tsx tests/bots/valeHour.ts [class] [minutes] [--gaps] [--deaths] [--horse] [--alone] [--seed=1]
  * An evening that goes on elsewhere: --save=<file> writes down what he is at the end, and --land=hollowdown --as=<file> gets off the coach with it.
  * One who has been in a country for a while begins beside somebody he knows: --from=elderwood:mab
  * Only until he has grown: --until=12. For the tables of several runs (hourTable.ts): --json=<file> writes down what the minutes are made of.
@@ -144,7 +144,7 @@ const itemlessPrice = GOODS.potion!.price;
 const words = (t: string): number => t.split(/\s+/).length;
 
 export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: string) => void = () => {}, land: Country = VALE, atTheEnd?: (o: Saved) => void, until = Infinity): Hour {
-  const onHorse = process.argv.includes('--horse');
+  const onHorse = process.argv.includes('--horse'), alone = process.argv.includes('--alone');
   const a: Arena = createArena(land.zone, seed, { start: land.start }), s: SimPlayer = a.join(classId, land.from?.x, land.from?.z), { p } = s, zone = a.zone, ways = new Ways(zone.collision, land);
   // Getting ready sends one off to one's country; from there to the person with whom it begins.
   if (land.level > 1) { makeReady(a.world, p, land.level); /* That takes him to the country's town first. Nobody there has seen him, and he has not seen it. */ if (land.as) p.level = 1; a.run(5000); if (land.from) p.ways = []; }
@@ -610,6 +610,8 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
         const i = nextOf(t, w); const lost = beaten.get(w.id); if (i < 0 || tried >= 2 || (lost && lost.n >= 2 && lost.level >= p.level && now() - lost.at < AGAIN_MS)) continue;
         // What is over one's head can wait, and somebody with a skull beside his name needs friends or two more levels.
         if (t.level > p.level + 1 || (t.hard && p.level < Math.min(10, t.level + 1))) continue;
+        // With --alone: a camp of the Host says that it is for two or three, and he believes it.
+        if (alone && t.goals[i]!.t === 'hold') continue;
         const to = w.goals[0]; if (!to) continue;
         plans.push({ at: to, d: Math.max(0, d(to) - to.r) + 15 * Math.max(0, t.level - p.level) + tried * 120, what: `${t.name}: ${(t.goals[i] as TaleGoal).label ?? ''}`, run: function* () { const before = w.parts.join(), n = p.level, fell = out.deaths; yield* pursue(t, i); listen(); const w2 = wire(w.id); if (out.deaths > fell) beaten.set(w.id, { level: p.level, n: (beaten.get(w.id)?.n ?? 0) + 1, at: now() }); else if (w2 && w2.status === 'active' && w2.parts.join() === before && p.level === n) hopeless.set(w.id, tried + 1); } });
       }

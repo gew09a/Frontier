@@ -12,7 +12,7 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     goals: [use('mill_grate', 5, 'Grates cleared', 'millrace')], pay: { gear: ['hands', 'feet'] },
   },
   churchgoers: {
-    level: 12, name: 'Churchgoers', giver: 'joan', after: ['face_up'],
+    level: 12, name: 'Churchgoers', giver: 'joan', after: ['downriver'],
     text: 'Boglings can\'t stand each other. That\'s what\'s nice about them. Now they sit in the Osiers in rows, facing downriver, and all lean forward.\n\nBreak it up. I don\'t want there to be a service.',
     calls: 'If they start to hum, come away!',
     wait: 'South of here, in the willow beds. If they start to hum, come away.',
@@ -36,7 +36,7 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     goals: [use('washed_up', 6, 'The drowned looked at', 'osiers')], pay: { gear: ['neck', 'back'] },
   },
   false_lamps: {
-    level: 12, name: 'Lamps on the Wrong Bank', giver: 'lannock', ender: 'trow', after: ['face_up'],
+    level: 12, name: 'Lamps on the Wrong Bank', giver: 'lannock', ender: 'trow', after: ['pennies'],
     text: 'Eleven barges in a year, all on the one bend. There\'s a row of lamps, and no water under them.\n\nI asked Dawnhold for men, and Dawnhold sent a form. Put out five, and tell Enoch Trow. He\'s sat by what\'s left of his.',
     calls: 'And as many of the people who light them as feel strongly about it!',
     wait: 'South, past the Osiers, where the bank turns to sand. Count the masts sticking up, and that\'s the place.',
@@ -68,7 +68,7 @@ export const RIVER: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('jess_low_water', 1, 'Jess Low-Water slain', 'barge_graves')], pay: { gear: ['weapon', 'head', 'ring'], rarity: 'rare' },
   },
   chandler: {
-    level: 9, name: 'Four Dozen Candles', giver: 'gaunt', ender: 'philippa', after: ['arrivals'], minLevel: 8, weight: 0.6,
+    level: 9, name: 'Four Dozen Candles', giver: 'gaunt', ender: 'philippa', after: ['wrong_way'], minLevel: 8, weight: 0.6,
     text: 'A nun from Nether Staithe paid me for four dozen candles, and left them on the counter. She\'d heard the bell.\n\nTake them down to her. And ask Joan Keel first if she\'s eating.',
     calls: 'If she isn\'t, I\'ll put a ham in!',
     wait: 'Keep them dry. They\'re the last of the abbey\'s own, there won\'t be more.',

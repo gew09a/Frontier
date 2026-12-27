@@ -30,7 +30,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('toll_bar', 4, 'Toll bars pulled down', 'long_hedges'), kill(['tollman', 'toll_archer'], 6, 'Tollmen sent home', 'long_hedges')], pay: { gear: ['hands', 'waist'] },
   },
   small_change: {
-    level: 11, name: 'What They Took for It', giver: 'dorrie', after: ['tollgate'],
+    level: 11, name: 'What They Took for It', giver: 'dorrie', after: ['arrivals'],
     text: 'When people had no pennies left, they took rings. Then boots. A woman came in here Tuesday in her stockings.\n\nIt\'s all in their chests, down by the fires. Bring me five of those.',
     calls: 'Iron on the corners! They put their feet up on them!',
     wait: 'Iron on the corners. They put their feet up on them.',
@@ -39,7 +39,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('toll_chest', 5, 'Toll chests taken back', 'long_hedges')], pay: { goods: { pasty: 4, potion: 2 } }, weight: 0.9,
   },
   ninety_three: {
-    level: 11, name: 'Ninety-Three and a Dog', giver: 'perkin', ender: 'dorrie', minLevel: 10,
+    level: 11, name: 'Ninety-Three and a Dog', giver: 'perkin', ender: 'dorrie', after: ['man_with_tape'], minLevel: 10,
     text: 'I was bringing ninety-three to market. They let the sheep through and kept them, and they let me sit here.\n\nWould you walk me to the inn? I want to think what to say.',
     calls: 'The dog comes too. He bites, only it\'s never been the right people.',
     wait: 'You go first. I\'ll look at your back, and then I don\'t have to look at the hedge.',
@@ -47,7 +47,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [escort('perkin', 'wethercross', [['tollman', 'toll_archer'], ['tollman', 'tollman']], 11, 'Perkin brought to Wethercross', 'That\'s the sheep! The stone one. I can see the sheep from here. All right. I can do the rest.')], pay: { gear: ['feet', 'back'] },
   },
   tokens: {
-    level: 11, name: 'Counterfeit Tolls', giver: 'penn', after: ['tollgate'],
+    level: 11, name: 'Counterfeit Tolls', giver: 'penn', after: ['arrivals'],
     text: 'One of them dropped this. A toll token, proper lead, old seal. That\'s not robbery, that\'s book-keeping.\n\nGet me six more off them. I want to see whose hand it is.',
     calls: 'In their pockets! With the dice!',
     wait: 'In their pockets, with the dice.',
@@ -55,7 +55,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [collect(['tollman', 'toll_archer'], 6, 'Toll tokens', 'long_hedges', 0.5)], pay: { gear: 'neck' },
   },
   mag: {
-    level: 12, name: 'The Keeper of Tolls', giver: 'penn', after: ['tokens'], hard: true, weight: 1.6,
+    level: 12, name: 'The Keeper of Tolls', giver: 'penn', after: ['tokens', 'tollgate'], hard: true, weight: 1.6,
     text: 'Mag Harrow kept the last honest gate in the county, four years without pay. Then she decided that the road owed her.\n\nShe\'s in the hedges, at the post with her chair on it.',
     calls: 'I should come! She\'s godmother to my girl! And mind, she calls her lads!',
     wait: 'She\'ll ask you what you\'re carrying. She always did. It\'s how she said good morning.',
@@ -79,7 +79,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [[ask('tully', 'Ask Josse Tully', 'What\'s got fat? Everything that ought to be thin. I\'ve been cutting them down thirty years, and burying them there at the foot, because nobody else would have them. Go up and look. There\'s nobody at the foot.')], [{ t: 'explore', area: 'gallows_rise', label: 'Stand under the gallows', r: 24 }]], pay: { gear: ['waist', 'wrists'] },
   },
   red_hands: {
-    level: 11, name: 'Red Handed', giver: 'rudd', ender: 'dorrie', after: ['to_the_fold'],
+    level: 11, name: 'Red Handed', giver: 'rudd', ender: 'dorrie', after: ['man_with_tape'],
     text: 'There\'s tollmen in the hedges selling mutton with four different people\'s red on it.\n\nHere\'s a pot of it. When one\'s beaten and hasn\'t the sense to lie down, get it on his face.',
     calls: 'It doesn\'t wash off till June! I want to see who comes to market in a scarf!',
     wait: 'Wait till he\'s wobbling. A man who\'s still fighting will get it on you.',
@@ -87,7 +87,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Pot of Reddle', 'Marking him', 'weak', ['tollman', 'toll_archer'], 5, 'Tollmen marked red', 'long_hedges')], pay: { gear: 'ring', goods: { swift: 2 } },
   },
   bridge_lesson: {
-    level: 11, name: 'How One Holds a Bridge', giver: 'brandt', classId: 'warrior', after: ['tollgate'],
+    level: 11, name: 'How One Holds a Bridge', giver: 'brandt', classId: 'warrior', after: ['arrivals'],
     text: 'You hold a bridge by being hit, and not going anywhere, and being hit again. The hitting back is for company.\n\nThe boars in the hedges will show you. Take eight.',
     calls: 'Knees! I can see your knees from here!',
     wait: 'Knees. I can see your knees from here.',

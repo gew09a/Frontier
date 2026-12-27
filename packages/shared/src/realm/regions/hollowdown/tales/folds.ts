@@ -66,7 +66,7 @@ export const FOLDS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('aunt_stone', 6, 'Rubbings taken', 'nine_aunts')], pay: { gear: ['shoulders', 'ring'] },
   },
   lambs: {
-    level: 11, name: 'Taken Up', giver: 'noakes', after: ['yan_tan'],
+    level: 11, name: 'Taken Up', giver: 'noakes', after: ['yan_tan', 'arrivals'],
     text: 'What does a man do about something that takes from the top?\n\nThe harpies have nests by the Aunts. My lambs are in them, and not all eaten. They like them to keep. Empty five for me.',
     calls: 'Put your hand in slowly! If it\'s wool, pull! If it isn\'t, don\'t!',
     wait: 'Put your hand in slowly. If it\'s wool, pull. If it isn\'t, don\'t.',
@@ -106,7 +106,7 @@ export const FOLDS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('grumbald', 1, 'Grumbald slain', 'wether_tor')], pay: { gear: ['weapon', 'chest', 'back'], rarity: 'rare' },
   },
   look_from_tor: {
-    level: 12, name: 'All of It at Once', giver: 'frye', after: ['chalk_ewe'],
+    level: 12, name: 'All of It at Once', giver: 'frye', after: ['chalk_ewe', 'arrivals'],
     text: 'I have maps from four centuries, and on each the river is somewhere else, always a little nearer the abbey.\n\nWould you climb Wether Tor and draw it? A line will do.',
     calls: 'To the very top, please! My predecessor put in a lake that was a cloud!',
     wait: 'To the very top, please. My predecessor drew it from halfway up and put in a lake that was a cloud.',
