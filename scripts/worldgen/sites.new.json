@@ -398,5 +398,73 @@
 "highmarch_founding_3": [
 -140.0,
 2050.0
+],
+"amberveldt_town": [
+2560.0,
+990.0
+],
+"windrest": [
+2170.0,
+-480.0
+],
+"drywell": [
+3420.0,
+1620.0
+],
+"buried_herd": [
+3080.0,
+180.0
+],
+"red_kraal": [
+2340.0,
+1460.0
+],
+"amberveldt_landmark_1": [
+3390.0,
+620.0
+],
+"amberveldt_landmark_3": [
+2070.0,
+1160.0
+],
+"amberveldt_camp_1": [
+3570.0,
+790.0
+],
+"amberveldt_camp_2": [
+3170.0,
+1900.0
+],
+"amberveldt_camp_3": [
+2520.0,
+-230.0
+],
+"amberveldt_ruin_1": [
+2480.0,
+-1030.0
+],
+"amberveldt_ruin_2": [
+2250.0,
+-940.0
+],
+"amberveldt_ruin_3": [
+2840.0,
+-550.0
+],
+"amberveldt_founding_1": [
+2880.0,
+1450.0
+],
+"amberveldt_founding_2": [
+1660.0,
+1830.0
+],
+"amberveldt_founding_3": [
+2290.0,
+250.0
+],
+"amberveldt_landmark_2": [
+1585.0,
+1335.0
 ]
 }

@@ -60,13 +60,13 @@ def plain(w, h, lines, wet, coast, keep, taken):
     """Two marks of the first drawing go: the steps that ran off sideways from every fall of a river, and in the steppe and by the Hest the round heaps."""
     if {'amberveldt', 'jadewater', 'sunscar'} & set(w.on) or keep:
         steppe = 'amberveldt' in w.on
-        under = blur(cv2.morphologyEx(h.astype(np.float32), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23))), 16, CELL)
+        under = blur(cv2.morphologyEx(h.astype(np.float32), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (37, 37) if 'jadewater' in w.on else (23, 23))), 16, CELL)
         over = np.where(wet, 0, h - under)
         n, lab, stat, _c = cv2.connectedComponentsWithStats((over > 2.5).astype(np.uint8), connectivity=4)
         high = np.zeros(n, np.float32)
         np.maximum.at(high, lab.ravel(), over.ravel().astype(np.float32))
         # A heap goes whole or not at all. In the desert the dunes stay: only what is taller than they are goes.
-        gone = (high > (19 if 'sunscar' in w.on else 12 if keep else 4)) & (high < (24 if steppe else 110)) & (stat[:, cv2.CC_STAT_AREA] < 900)
+        gone = (high > (19 if 'sunscar' in w.on else 12 if keep else 4)) & (high < (24 if steppe else 110)) & (stat[:, cv2.CC_STAT_AREA] < (1300 if 'jadewater' in w.on else 900))
         gone[0] = False
         gone[np.unique(lab[taken])] = False
         k = blur(cv2.dilate(gone[lab].astype(np.float32), np.ones((5, 5), np.uint8)), 7, CELL)
@@ -234,6 +234,9 @@ def land(done, w, say, style, pairs, wishes):
                 clear = np.minimum(clear, np.hypot(w.xs - x, w.zs - z) - r)
             h, faces, _made = M.stand(w, h, faces, np.where(w.foot > 0.45, clear, -1e3), still, 'foot', float(((w.foot > 0.45) & (w.inside > 0)).sum()) * 25e-6, say)
     h = figures(w, h, say)
+    for r in streams:
+        if 'leap' in r and w.at(w.w, r['x'][r['leap']:][:1], r['z'][r['leap']:][:1])[0] > 0.9:
+            h = np.where(still, h, G.leap(w, h, r, streamside))
     slope = U.slope(h)
     steep = slope > 0.85
     tall = blur(cv2.dilate(np.where(steep, h - cv2.erode(h, np.ones((9, 9), np.uint8)), 0).astype(np.float32), np.ones((7, 7), np.uint8)), 9, CELL)
