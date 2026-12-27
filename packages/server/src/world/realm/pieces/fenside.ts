@@ -210,7 +210,7 @@ const LOAF: Piece = meeting({
   stands: 'She has stopped as well, and is holding on to your sleeve',
   stays: [['It\'s going round. It does that. It\'s thinking.', 3200], ['It\'s gone on! That\'s four days that it\'s gone on!', 3200], ['So he isn\'t here. That\'s good, isn\'t it? He could be anywhere!', 3600], ['You can have the other loaf. That one hasn\'t got a hole in.', 3200]],
   end: { good: 'One can see the light for a long way. It does not stop.', bad: 'Round the bend somebody small is shouting at a loaf to make up its mind.' }, share: 0.3, coins: 9, goods: { potion: 1 },
-}, () => across(place('drift'), place('hurry_bend'), 210));
+}, () => across(place('hurry_bend'), place('drift'), 120));
 
 /** A cow that has gone in is not lost. One knows where she is. */
 const COW: Piece = meeting({
@@ -220,7 +220,7 @@ const COW: Piece = meeting({
   stands: 'He has put his ear to the rope',
   stays: [['There. You can feel her chewing.', 3000], ['The wife says I should cut it. She says, that\'s eleven weeks.', 3600], ['And every evening I give it a bit of a tug, and it gives a bit of a tug back.', 4000], ['You have the milk money. I shan\'t say what for.', 3000]],
   end: { good: 'The rope has moved. He says that this is what he has been telling everybody.', bad: 'Behind you he is letting out another yard.' }, share: 0.3, coins: 20,
-}, () => across(place('stringtown'), fen('peat_landing'), 125));
+}, () => across(place('stringtown'), place('give'), 200));
 
 /** He took ten over, and was careful about it. */
 const COUNTS: Piece = meeting({
