@@ -19,9 +19,9 @@ const ring = <T>(n: number, f: (a: number, i: number) => T): T[] => Array.from({
 const roofRope: CharacterDefinition = {
   ...still(), height: 2.3, radius: 0.35,
   build(b) {
-    b.part('root', tube([[0, 0.1, 0.42], [0.02, 0.8, 0.26], [-0.02, 1.6, 0.08], [0, 2.35, -0.12]], [0.03, 0.028, 0.028, 0.03], 6), hemp);
-    b.part('root', xf(slab(0.05, 0.2, 0.05), { p: [0, 0.12, 0.44], r: [0.35, 0.2, 0] }), dark);
-    b.part('root', join(...[0, 1, 2].map((i) => xf(loft([{ y: 0, r: 0.055 }, { y: 0.035, r: 0.06 }, { y: 0.07, r: 0.055 }], { n: 8 }), { p: [0, 0.2 + i * 0.05, 0.4 - i * 0.012], r: [0.2, i, 0.1] }))), hemp);
+    b.part('root', join(tube([[0, 0.1, 0.5], [0.05, 0.42, 0.44], [-0.03, 0.86, 0.3], [0.05, 1.3, 0.16], [-0.04, 1.8, 0.04], [0, 2.35, -0.12]], [0.021, 0.019, 0.019, 0.019, 0.019, 0.021], 5), tube([[0, 0.12, 0.5], [0.16, 0.03, 0.62], [0.06, 0.03, 0.8], [-0.14, 0.03, 0.72], [-0.1, 0.03, 0.56]], [0.019, 0.019, 0.019, 0.018, 0.012], 5)), hemp);
+    b.part('root', xf(slab(0.05, 0.2, 0.05), { p: [0, 0.12, 0.5], r: [0.35, 0.2, 0] }), dark);
+    b.part('root', join(...[0, 1, 2].map((i) => xf(loft([{ y: 0, r: 0.055 }, { y: 0.035, r: 0.06 }, { y: 0.07, r: 0.055 }], { n: 8 }), { p: [0, 0.18 + i * 0.05, 0.49 - i * 0.012], r: [0.2, i, 0.1] }))), hemp);
     for (const [y, z, s, r] of [[1.02, 0.22, 1, 0.13], [1.4, 0.13, -1, 0.11], [1.72, 0.05, 1, 0.12]] as const) { b.part('root', tube([[0, y + 0.16, z], [s * 0.09, y + 0.06, z + 0.02]], [0.012, 0.012], 4), hemp); b.part('root', pebble(Math.round(y * 100), r, [s * 0.13, y - 0.04, z + 0.02], [1, 0.85, 0.9]), stone); }
   },
 };
@@ -37,21 +37,24 @@ const seaGlass: CharacterDefinition = {
 const scurvyGrass: CharacterDefinition = {
   ...still(), height: 0.4, radius: 0.35,
   build(b) {
-    b.part('root', join(...ring(13, (a, i) => { const r = 0.09 + (i % 3) * 0.09, h = 0.1 + (i % 4) * 0.045; return xf(loft([{ y: 0, r: 0.006 }, { y: 0.012, r: 0.052 }, { y: 0.02, r: 0.03 }], { n: 7 }), { p: [Math.sin(a) * r, h, Math.cos(a) * r], r: [Math.cos(a) * 0.5, a, -Math.sin(a) * 0.5] }); })), { c: '#4f7d46', v: 0.18, top: 0.22 });
-    b.part('root', join(...ring(6, (a) => tube([[0, 0, 0], [Math.sin(a) * 0.08, 0.14, Math.cos(a) * 0.08], [Math.sin(a) * 0.12, 0.3, Math.cos(a) * 0.12]], [0.012, 0.01, 0.006], 4))), { c: '#6b8f52', v: 0.12 });
-    b.part('root', join(...ring(6, (a, i) => xf(loft([{ y: 0, r: 0.008 }, { y: 0.015, r: 0.034 }, { y: 0.03, r: 0.02 }], { n: 5 }), { p: [Math.sin(a) * 0.125, 0.3 + (i % 2) * 0.03, Math.cos(a) * 0.125] }))), { c: '#f1f2ea', v: 0.03 });
+    const leaves = ring(17, (a, i) => ({ a: a * 1.02, r: 0.07 + (i % 3) * 0.075, h: 0.15 - (i % 3) * 0.045 }));
+    b.part('root', join(...leaves.map(({ a, r, h }) => tube([[Math.sin(a) * 0.02, 0, Math.cos(a) * 0.02], [Math.sin(a) * r * 0.6, h * 0.9, Math.cos(a) * r * 0.6], [Math.sin(a) * r, h, Math.cos(a) * r]], [0.009, 0.008, 0.006], 4))), { c: '#6b8f52', v: 0.12 });
+    b.part('root', join(...leaves.map(({ a, r, h }) => xf(loft([{ y: 0, r: 0.012 }, { y: 0.01, r: 0.056 }, { y: 0.02, r: 0.034 }], { n: 8 }), { p: [Math.sin(a) * (r + 0.03), h - 0.004, Math.cos(a) * (r + 0.03)], r: [Math.cos(a) * 0.45, a, -Math.sin(a) * 0.45] }))), { c: '#4f7d46', v: 0.18, top: 0.22 });
+    b.part('root', join(...ring(7, (a, i) => tube([[0, 0, 0], [Math.sin(a) * 0.05, 0.16, Math.cos(a) * 0.05], [Math.sin(a) * (0.07 + (i % 2) * 0.04), 0.27 + (i % 3) * 0.03, Math.cos(a) * (0.07 + (i % 2) * 0.04)]], [0.01, 0.008, 0.005], 4))), { c: '#6b8f52', v: 0.12 });
+    b.part('root', join(...ring(7, (a, i) => xf(loft([{ y: 0, r: 0.008 }, { y: 0.012, r: 0.027 }, { y: 0.026, r: 0.016 }], { n: 6 }), { p: [Math.sin(a) * (0.07 + (i % 2) * 0.04), 0.265 + (i % 3) * 0.03, Math.cos(a) * (0.07 + (i % 2) * 0.04)] }))), { c: '#f1f2ea', v: 0.03 });
   },
 };
 const nest = (b: Body, R: number, h: number, seed: number, c: string): void => {
   const rnd = mulberry32(seed);
-  for (let k = 0; k < 3; k++) b.part('root', join(...ring(11, (a) => { const r = R * (0.92 + rnd() * 0.2), y = (h * (k + 0.4)) / 3 + rnd() * 0.03, l = 0.42 + rnd() * 0.2; return tube([[Math.sin(a) * r, y, Math.cos(a) * r], [Math.sin(a + l / 2) * r * 1.07, y + 0.03 * rnd(), Math.cos(a + l / 2) * r * 1.07], [Math.sin(a + l) * r * (0.98 + rnd() * 0.12), y - 0.02, Math.cos(a + l) * r * (0.98 + rnd() * 0.12)]], [0.016, 0.02, 0.008], 4); })), { c, v: 0.2, top: 0.16 });
+  b.part('root', loft([{ y: 0, r: R * 0.96 }, { y: h * 0.45, r: R * 1.08 }, { y: h * 0.86, r: R * 1.02 }, { y: h * 0.9, r: R * 0.86 }, { y: h * 0.5, r: R * 0.66 }, { y: h * 0.3, r: 0.03 }], { n: 16 }), { c, v: 0.3, top: 0.1 });
+  for (let k = 0; k < 3; k++) b.part('root', join(...ring(11, (a) => { const r = R * (0.92 + rnd() * 0.2), y = (h * (k + 0.4)) / 3 + rnd() * 0.03, l = 0.42 + rnd() * 0.2; return tube([[Math.sin(a) * r, y, Math.cos(a) * r], [Math.sin(a + l / 2) * r * 1.07, y + 0.03 * rnd(), Math.cos(a + l / 2) * r * 1.07], [Math.sin(a + l) * r * (0.98 + rnd() * 0.12), y - 0.02, Math.cos(a + l) * r * (0.98 + rnd() * 0.12)]], [0.016, 0.02, 0.008], 4); })), { c, v: 0.26, top: 0.24 });
 };
 /** Three in it. One leaves two. */
 const gullNest: CharacterDefinition = {
   ...still(), height: 0.35, radius: 0.45,
   build(b) {
     nest(b, 0.3, 0.2, 41, '#a08f5c');
-    for (const [x, z, a] of [[-0.09, 0.03, 0.4], [0.09, 0.06, -0.6], [0.01, -0.1, 1.4]] as const) b.part('root', xf(loft([{ y: -0.09, r: 0.01 }, { y: -0.05, r: 0.055 }, { y: 0, r: 0.066 }, { y: 0.06, r: 0.045 }, { y: 0.095, r: 0.008 }], { n: 9 }), { p: [x, 0.13, z], r: [Math.PI / 2 - 0.2, a, 0] }), { c: (f) => (f.g % 7 < 2 ? '#7c7a5e' : '#b9bb9b'), v: 0.08, top: 0.12 });
+    for (const [x, z, a] of [[-0.09, 0.03, 0.4], [0.09, 0.06, -0.6], [0.01, -0.1, 1.4]] as const) b.part('root', xf(loft([{ y: -0.09, r: 0.01 }, { y: -0.05, r: 0.055 }, { y: 0, r: 0.066 }, { y: 0.06, r: 0.045 }, { y: 0.095, r: 0.008 }], { n: 14 }), { p: [x, 0.15, z], r: [Math.PI / 2 - 0.2, a, 0] }), { c: (f) => (f.g % 11 < 1 ? '#8f8c70' : '#eceadb'), v: 0.08, top: 0.12 });
   },
 };
 /** Sticks and wreckage outside. Inside, in several hands, letters. */
@@ -114,9 +117,10 @@ const weatherBottle: CharacterDefinition = {
 const coffin: CharacterDefinition = {
   ...still(), height: 0.8, radius: 0.55,
   build(b) {
-    // Broad at the shoulders: five boards to a side would be the custom, here it is three.
-    for (const [z, w, l] of [[-0.62, 0.23, 0.2], [-0.12, 0.33, 0.32], [0.5, 0.25, 0.32]] as const) b.part('root', xf(slab(w, 0.17, l), { p: [0, 0.42, z] }), wood);
-    for (const [z, w, l] of [[-0.62, 0.25, 0.21], [-0.12, 0.355, 0.33], [0.5, 0.27, 0.34]] as const) b.part('root', xf(slab(w, 0.025, l), { p: [0, 0.615, z] }), dark);
+    // Broad at the shoulders, narrow at the feet, as one is.
+    const wide = (z: number): number => (z < -0.35 ? 0.2 + ((z + 0.85) / 0.5) * 0.15 : 0.35 - ((z + 0.35) / 1.2) * 0.13), slices = Array.from({ length: 12 }, (_, i) => -0.779 + i * 0.1417);
+    b.part('root', join(...slices.map((z) => xf(slab(wide(z), 0.17, 0.0712), { p: [0, 0.42, z] }))), wood);
+    b.part('root', join(...slices.map((z) => xf(slab(wide(z) + 0.022, 0.024, 0.0712), { p: [0, 0.614, z] }))), dark);
     b.part('root', join(...[-1, 1].flatMap((s) => [-0.3, 0.25].map((z) => tube([[s * 0.35, 0.46, z - 0.09], [s * 0.41, 0.4, z], [s * 0.35, 0.46, z + 0.09]], [0.013, 0.013, 0.013], 4)))), brass);
     b.part('root', join(...[-1, 1].map((s) => tube([[s * 0.24, 0.07, -0.95], [s * 0.24, 0.04, -0.3], [s * 0.24, 0.04, 0.6], [s * 0.24, 0.26, 1.05]], [0.032, 0.034, 0.034, 0.026], 5)), ...[-0.55, 0.35].map((z) => xf(slab(0.3, 0.03, 0.05), { p: [0, 0.18, z] })), ...[-0.55, 0.35].flatMap((z) => [-1, 1].map((s) => xf(slab(0.025, 0.07, 0.03), { p: [s * 0.24, 0.11, z] })))), dark);
     b.part('root', xf(slab(0.1, 0.004, 0.06), { p: [0.02, 0.645, -0.1], r: [0, 0.2, 0] }), paper);
@@ -127,15 +131,15 @@ const turnedBoat: CharacterDefinition = {
   ...still(), height: 2, radius: 0.9,
   build(b) {
     const at = (t: number): readonly [w: number, y: number] => [0.62 * Math.sqrt(Math.max(0, 1 - (t * t) ** 1.4)), 1.42 + 0.12 * t * t];
-    for (let k = 0; k < 4; k++) b.part('root', join(...[-1, 1].map((s) => tube([-1, -0.75, -0.4, 0, 0.4, 0.75, 1].map((t): V3 => { const [w, y] = at(t); return [s * w * (1 - k * 0.24), y + k * 0.13, t * 1.55]; }), Array<number>(7).fill(0.085), 4))), k % 2 ? { c: '#3f5f73', v: 0.12, top: 0.18 } : { c: '#4c7085', v: 0.12, top: 0.18 });
-    b.part('root', tube([-1.06, -0.7, 0, 0.7, 1.06].map((t): V3 => [0, 1.9 - Math.abs(t) ** 3 * 0.32, t * 1.5]), [0.05, 0.055, 0.06, 0.055, 0.05], 5), dark);
+    for (let k = 0; k < 7; k++) b.part('root', join(...[-1, 1].map((s) => tube([-1, -0.75, -0.4, 0, 0.4, 0.75, 1].map((t): V3 => { const [w, y] = at(t); return [s * w * (1 - k * 0.145), y + k * 0.072 - k * k * 0.0025, t * (1.55 - k * 0.02)]; }), Array<number>(7).fill(0.078), 4))), k % 3 === 1 ? { c: '#3f5f73', v: 0.12, top: 0.18 } : { c: '#4c7085', v: 0.12, top: 0.18 });
+    b.part('root', tube([-1.06, -0.7, 0, 0.7, 1.06].map((t): V3 => [0, 1.86 - Math.abs(t) ** 3 * 0.24, t * 1.5]), [0.05, 0.055, 0.06, 0.055, 0.05], 5), dark);
     b.part('root', join(...[-0.55, 0.5].map((z) => xf(slab(0.56, 0.02, 0.09), { p: [0, 1.46, z] }))), wood);
     // Whoever goes behind.
     for (const s of [-1, 1]) { b.part('root', tube([[s * 0.13, 1.35, -0.75], [s * 0.14, 0.75, -0.72], [s * 0.13, 0.2, -0.78 + s * 0.12]], [0.11, 0.09, 0.07], 6), { c: '#5a5146', v: 0.12 }); b.part('root', xf(slab(0.07, 0.07, 0.14), { p: [s * 0.13, 0.07, -0.72 + s * 0.12] }), { c: '#3a312a', v: 0.1, top: 0.16 }); }
   },
 };
 /** The lamp of the old light, on its iron foot: a drum of ground glass as high as a man, and a wick that sticks. */
-const greatLamp: CharacterDefinition = {
+const oldLamp: CharacterDefinition = {
   ...still(), height: 2.1, radius: 0.7,
   build(b) {
     b.part('root', loft([{ y: 0, r: 0.52 }, { y: 0.09, r: 0.5 }, { y: 0.14, r: 0.24 }, { y: 0.55, r: 0.2 }, { y: 0.62, r: 0.46 }, { y: 0.7, r: 0.48 }], { n: 12 }), iron);
@@ -146,5 +150,5 @@ const greatLamp: CharacterDefinition = {
 };
 
 export const COAST_THINGS: Readonly<Record<string, CharacterDefinition>> = {
-  roof_rope: roofRope, sea_glass: seaGlass, scurvy_grass: scurvyGrass, gull_nest: gullNest, letter_nest: letterNest, tarpaulin, round_stones: roundStones, kale_head: kale, glass_finger: glassFinger, weather_bottle: weatherBottle, great_lamp: greatLamp, carried_coffin: coffin, turned_boat: turnedBoat,
+  roof_rope: roofRope, sea_glass: seaGlass, scurvy_grass: scurvyGrass, gull_nest: gullNest, letter_nest: letterNest, tarpaulin, round_stones: roundStones, kale_head: kale, glass_finger: glassFinger, weather_bottle: weatherBottle, old_lamp: oldLamp, carried_coffin: coffin, turned_boat: turnedBoat,
 };

@@ -22,7 +22,7 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   // ── Cold Skerry ──
   kale: { name: 'Mr Thole\'s Kale', verb: 'Cover it over', doing: 'Tucking it in', look: 'kale_head', area: 'drowned_stair', n: 9, at: by('skerrow_landmark_2', 'n', 30, { within: 55 }), apart: 8 },
   // ── The lights ──
-  cape_lamp: { name: 'The Old Lamp', verb: 'Light it', doing: 'Trimming the wick', look: 'great_lamp', area: 'cape', n: 1, at: by('skerrow_ruin_1', { within: 30 }), ms: 2600, back: 90 },
+  cape_lamp: { name: 'The Old Lamp', verb: 'Light it', doing: 'Trimming the wick', look: 'old_lamp', area: 'cape', n: 1, at: by('skerrow_ruin_1', { within: 30 }), ms: 2600, back: 90 },
   sky_glass: { name: 'Finger of Sky Glass', verb: 'Snap it off', doing: 'Working it loose', look: 'glass_finger', area: 'glass_sands', n: 3 },
   storm_bottle: { name: 'Stoppered Bottle', verb: 'Read the label', doing: 'Holding it well away', look: 'weather_bottle', area: 'glass_sands', ms: 2000 },
 };
