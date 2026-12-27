@@ -12,6 +12,7 @@ import numpy as np
 
 import beds as B
 import countries as C
+import downs
 import figures as G
 import fire as Y
 import fords as W
@@ -58,7 +59,7 @@ FOOT = dict(open=0.74, thick=(26, 78), crest=30, hang=(1.7, 3.0), space=320, big
 RANGES = {'stormcrown': 1.0, 'wyrmspine': 1.0, 'highmarch': 0.55, 'skerrow': 0.35}
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
-STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('the gap at Highanvil',), ('amberveldt',)]
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('hollowdown',), ('the gap at Highanvil',), ('amberveldt',)]
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
@@ -791,26 +792,36 @@ def widen(done, line, half, grade=None):
     return dict(done, people=dict(done['people'], h=h))
 
 
+# Countries somebody has drawn (drawn.py), and where.
+DRAWN = {'hollowdown': downs.land}
+
+
 def anew(done, say, grows, base):
     """Stage by stage. $WORLDGEN_STAGE=2 takes the first stage from the cache, $WORLDGEN_LAST=2 stops after the second.
     `grows` says what grows on a land, `base` what grew on it before."""
     first, out, made = int(os.environ.get('WORLDGEN_STAGE', 1)), None, ()
+    # Only the last of the finished stages is asked for: it holds all that went before.
+    ready = max([k for k in range(1, first) if os.path.exists(os.path.join(CACHE, f'stage{k}.pkl'))], default=0)
     for k, on in enumerate(STAGES[:int(os.environ.get('WORLDGEN_LAST', len(STAGES)))], 1):
         path = os.path.join(CACHE, f'stage{k}.pkl')
-        if k < first and os.path.exists(path):
-            with open(path, 'rb') as f:
-                out = pickle.load(f)
+        if k <= ready:
+            if k == ready:
+                with open(path, 'rb') as f:
+                    out = pickle.load(f)
         elif on[0] in GAPS:
             say('stage', k, *on)
             for gap in GAPS[on[0]]:
                 out = widen(out, *gap)
-            out = levelled(out, made, say)
+            # Once strict countries stand on it, every river and lake lies where it lies.
+            late = bool(set(made) - FINISHED)
+            out = out if late else levelled(out, made, say)
             h, roads = W.mend(out['people']['h'], out['people']['roads'], out['water']['rivers'], say, name=on[0])
             out = dict(out, people=dict(out['people'], h=h, roads=roads))
             xs, zs = np.meshgrid(np.linspace(-HALF, HALF, base['region'].shape[1]), np.linspace(-HALF, HALF, base['region'].shape[0]))
             beside = np.min([np.hypot(xs - x, zs - z) for gap in [*GAPS[on[0]], *[([p[:2]],) for p in W.NAMED.get(on[0], [])]] for x, z in gap[0]], 0) < 70
-            maps = grows(dict(done, **{q: out[q] for q in ('people', 'water', 'shape')}, sculpt=out))['maps']
-            out['maps'] = {q: np.where(beside, m, (out.get('maps') or base)[q]).astype(np.uint8) for q, m in maps.items()}
+            # The rock map asks what has been made for walking, and a strict stage speaks of its own country only.
+            maps = grows(dict(done, **{q: out[q] for q in ('people', 'water', 'shape')}, sculpt=dict(out, new=out.get('six', out['new']))))['maps']
+            out['maps'] = {q: np.where(beside & ~(late & (q == 'lake')), m, (out.get('maps') or base)[q]).astype(np.uint8) for q, m in maps.items()}
             with open(path, 'wb') as f:
                 pickle.dump(out, f, protocol=4)
         else:
@@ -819,6 +830,7 @@ def anew(done, say, grows, base):
             got = one(before, say, on, made)
             if not FINISHED & set(on):
                 got = fenced(before, got, on, say)
+                got['six'] = out.get('six', out['new'])
                 mine = got['new']['w'] > 0
                 maps = grows(dict(done, **{q: got[q] for q in ('people', 'water', 'shape')}, sculpt=got))['maps']
                 maps = C.opened(maps, HALF)
@@ -878,6 +890,8 @@ def fenced(done, got, on, say):
 
 def one(done, say, on, made):
     """The whole map with the chosen countries made anew: everything `pack` needs, in the place of what it had."""
+    if on[0] in DRAWN:
+        return DRAWN[on[0]](done, Window(done['people']['region'], on, made), say)
     p, q, g = done['people'], done['water'], done['shape']
     sc = sculpt(done, say, on, made)
     w = sc['w']

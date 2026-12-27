@@ -9,6 +9,8 @@ export interface Beds {
   heads: LineHead[]; mouths: LineMouth[];
   /** 1 for lines whose bed is in the map of heights already; the others get the plain trough of `ground.ts`. */
   shaped: Uint8Array;
+  /** 1 for points of shaped lines that keep the plain trough all the same: they lie in a country whose land is still the old one. */
+  plain: Uint8Array;
 }
 
 /** Depth in the middle of a plain trough of this half width; `ground.ts` cuts it. */
@@ -18,7 +20,7 @@ export const troughBank = (half: number): number => 2.2 + 0.24 * half;
 
 /** Beds for files that do not know them yet: what the plain trough makes of a line, and the ends as they lie. */
 export function plainBeds(l: LineSet, meta: LandMeta, lakeAt: (x: number, z: number) => number, sea: number): Beds {
-  const n = l.x.length, lines = l.start.length - 1, beds: Beds = { left: new Float32Array(n), right: new Float32Array(n), deep: new Float32Array(n), bank: new Float32Array(n).fill(0.45), crust: new Float32Array(n), heads: [], mouths: [], shaped: new Uint8Array(lines) };
+  const n = l.x.length, lines = l.start.length - 1, beds: Beds = { left: new Float32Array(n), right: new Float32Array(n), deep: new Float32Array(n), bank: new Float32Array(n).fill(0.45), crust: new Float32Array(n), heads: [], mouths: [], shaped: new Uint8Array(lines), plain: new Uint8Array(n) };
   for (let i = 0; i < n; i++) { const w = l.half[i]!; beds.deep[i] = troughDepth(w); beds.left[i] = beds.right[i] = w + troughBank(w); }
   /** Does the point lie on another line than its own? */
   const meets = (own: number, i: number): boolean => {
