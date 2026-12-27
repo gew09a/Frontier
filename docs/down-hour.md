@@ -51,7 +51,7 @@ Three classes, three seeds each, on foot, 110 minutes from level 10 (`valeHour.t
 | **10 to 14 (74)** | | **71, 71, 73** | **74, 73, 76** | **73, 71, 74** |
 | 14 to 15 (19) | | 21, 26, 21 | 24, 16, 19 | 22, 21, 22 |
 | quests done | 20 in 90 min., 19 in 90 | 37, 34, 37 | 37, 38, 34 | 35, 36, 35 |
-| offered two levels or more below him, without errands | | 0 | 1, 4, 0, at level 16 | 0 |
+| offered two levels or more below him, without errands | | 0 | 0, 4 (at 16), 0 | 0 |
 | deaths in 110 minutes | 0, 3 in 90 | 0, 0, 0 | 4, 1, 0 | 0, 1, 0 |
 | different things nobody ordered | | 13, 11, 12 | 12, 12, 11 | 11, 13, 13 |
 | longest without one, minutes | | 18, 21, 19 | 34, 37, 21 | 23, 20, 23 |
@@ -60,7 +60,7 @@ Three classes, three seeds each, on foot, 110 minutes from level 10 (`valeHour.t
 | reading, % | 12, 11 | 13 | 13 to 15 | 13, 14 |
 
 **Not there yet:**
-- **The longest stretch without anything unordered is about twenty minutes, ten are wanted.** Three gaps: from the ewe to the hedges, in the willows, and from the bend to the Old Bed. Two more people stand in the first two since; not measured again.
+- **The longest stretch without anything unordered is about twenty minutes, ten are wanted.** The longest gap in nearly every run is the one in the willows, from the river road to the bend (minute 67 to 87); then from the ewe to the hedges (23 to 39) and from the bend to the Old Bed (87 on). Two more people stand in the first two since; not measured again. Two of the mages had 34 and 37 minutes because they had met the man with his arm up before they were ten minutes old: he stood near their first way then, and does not on the new land.
 - **He is at the abbey after 105 to 110 minutes, at 15.** The walk is five levels, not four, and docs/LEVELS.md says so now. On the new land the Barge Graves lie in the bend by the river, and with that a detour of eight minutes falls away.
 - **11 to 12 is short and 12 to 13 long.** What the hedges pay has gone up and the last fight under the ewe pays less since; not measured again.
 - **Reading is 13 to 15 %** instead of under 12: he does twice as many quests in the same time.
