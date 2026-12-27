@@ -137,6 +137,7 @@ export function callUp(life: DungeonLife, by: BossRun, boss: EnemyEntity, enemy:
     by.adds.add(e.id);
     for (const id of boss.threat.entries.keys()) { e.threat.entries.set(id, 1); e.credit.add(id); }
     e.ai.reactAt = zone.now + 500 + i * 150;
-    if (idle) { stopMoving(e.ai); forceCast(life, e, ENEMY_ABILITIES.e_choir_note!, 600_000); } else requestState(e, 'alert');
+    // What it is busy with it says itself, if it has an ability of its own that nobody ever sees the end of; the abbey's choir sings.
+    if (idle) { stopMoving(e.ai); forceCast(life, e, ENEMY_ABILITIES[e.def.abilities.find((a) => ENEMY_ABILITIES[a]!.castMs >= 60_000) ?? 'e_choir_note']!, 600_000); } else requestState(e, 'alert');
   }
 }

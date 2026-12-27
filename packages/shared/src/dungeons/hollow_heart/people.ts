@@ -126,7 +126,7 @@ export const HEART_AURAS: readonly AuraDef[] = [
 
 const stay = { leashRadius: 46, respawnMs: 0, chaseSpeed: 7.2 } as const;
 const enemy = (d: EnemyDef): EnemyDef => d;
-const BARK = '#6e5238', AMBER = '#d99a34', COAT = '#3f6a6e', DUSK = '#2b2836';
+const BARK = '#6e5238', RESIN = '#b2600d', COAT = '#3f6a6e', DUSK = '#2b2836';
 
 export const HEART_ENEMIES: Readonly<Record<HeartEnemyId, EnemyDef>> = {
   heart_tapper: enemy({ ...stay, id: 'heart_tapper', name: 'Company Tapper', body: 'cutthroat', tint: [COAT, 0.5], rank: 'normal', level: 19, hp: 900, hpPerLevel: 52, power: 45, powerPerLevel: 2.6, armor: 96, speed: 3.6, radius: 0.5, scale: 1,
@@ -137,7 +137,7 @@ export const HEART_ENEMIES: Readonly<Record<HeartEnemyId, EnemyDef>> = {
     aggroRadius: 10, assistRadius: 6, preferredRange: 10, auto: { range: 2.6, intervalMs: 2200, base: 2, coeff: 0.3, school: 'fire', impactDelayMs: 240 }, abilities: ['e_wick_ends', 'e_naked_flame'], abilityGapMs: [700, 1500], xp: 114, loot: 'dungeon_trash', spoils: 'elderwood:company' }),
   heart_marksman: enemy({ ...stay, id: 'heart_marksman', name: 'Company Marksman', body: 'poacher', tint: [COAT, 0.5], rank: 'normal', level: 19, hp: 700, hpPerLevel: 42, power: 44, powerPerLevel: 2.6, armor: 60, speed: 3.8, radius: 0.5, scale: 1,
     aggroRadius: 10, assistRadius: 6, preferredRange: 14, auto: { range: 2.6, intervalMs: 2200, base: 2, coeff: 0.3, school: 'physical', impactDelayMs: 240 }, abilities: ['e_company_bolt', 'e_right_through'], abilityGapMs: [600, 1300], xp: 112, loot: 'dungeon_trash', spoils: 'elderwood:company' }),
-  heart_resin: enemy({ ...stay, id: 'heart_resin', name: 'Old Resin', body: 'ooze', tint: [AMBER, 0.75], rank: 'normal', level: 19, hp: 1020, hpPerLevel: 58, power: 45, powerPerLevel: 2.6, armor: 30, speed: 2.8, radius: 0.75, scale: 0.92,
+  heart_resin: enemy({ ...stay, id: 'heart_resin', name: 'Old Resin', body: 'ooze', tint: [RESIN, 0.85], rank: 'normal', level: 19, hp: 1020, hpPerLevel: 58, power: 45, powerPerLevel: 2.6, armor: 30, speed: 2.8, radius: 0.75, scale: 0.92,
     aggroRadius: 8, assistRadius: 5, preferredRange: 2.4, auto: { range: 3, intervalMs: 2300, base: 3, coeff: 0.42, school: 'nature', impactDelayMs: 300 }, abilities: ['e_sets_fast', 'e_slop_over'], abilityGapMs: [900, 1700], xp: 116, loot: 'dungeon_trash', spoils: 'elderwood:resin' }),
   heart_beetle: enemy({ ...stay, id: 'heart_beetle', name: 'Ring Borer', body: 'beetle', tint: [BARK, 0.4], rank: 'normal', level: 19, hp: 960, hpPerLevel: 56, power: 45, powerPerLevel: 2.6, armor: 130, speed: 4.2, radius: 0.75, scale: 0.95,
     aggroRadius: 8, assistRadius: 6, preferredRange: 2.4, auto: { range: 3, intervalMs: 1900, base: 3, coeff: 0.42, school: 'physical', impactDelayMs: 260 }, abilities: ['e_tick', 'e_bore_through'], abilityGapMs: [800, 1500], xp: 116, loot: 'dungeon_trash', spoils: 'elderwood:beetle' }),
@@ -148,9 +148,9 @@ export const HEART_ENEMIES: Readonly<Record<HeartEnemyId, EnemyDef>> = {
 
   ames: enemy({ ...stay, id: 'ames', name: 'Head Tapper Ames', title: 'Health and Safety', body: 'folk_miner', tint: [COAT, 0.3], rank: 'champion', level: 19, hp: 4100, hpPerLevel: 400, power: 34, powerPerLevel: 2.8, armor: 120, speed: 4, radius: 0.85, scale: 1.45,
     aggroRadius: 8, assistRadius: 0, preferredRange: 3.2, auto: { range: 4, intervalMs: 2400, base: 6, coeff: 0.46, school: 'physical', impactDelayMs: 380 }, abilities: ['e_long_bit', 'e_quarter_turn', 'e_all_hands', 'e_health_and_safety'], abilityGapMs: [1700, 3000], stunImmune: true, xp: 1150, loot: 'none', spoils: 'chief' }),
-  vat: enemy({ ...stay, id: 'vat', name: 'The Vat', title: 'What Was Too Thick to Pump', body: 'ooze', tint: [AMBER, 0.7], rank: 'champion', level: 19, hp: 4800, hpPerLevel: 400, power: 34, powerPerLevel: 2.8, armor: 40, speed: 3.2, radius: 1.7, scale: 2.5,
+  vat: enemy({ ...stay, id: 'vat', name: 'The Vat', title: 'What Was Too Thick to Pump', body: 'ooze', tint: [RESIN, 0.85], rank: 'champion', level: 19, hp: 4800, hpPerLevel: 400, power: 34, powerPerLevel: 2.8, armor: 40, speed: 3.2, radius: 1.7, scale: 2.5,
     aggroRadius: 9, assistRadius: 0, preferredRange: 3.6, auto: { range: 4.8, intervalMs: 2500, base: 6, coeff: 0.42, school: 'nature', impactDelayMs: 420 }, abilities: ['e_heave', 'e_gobs', 'e_swallow'], abilityGapMs: [1200, 2200], stunImmune: true, xp: 1200, loot: 'none', spoils: 'chief' }),
-  vat_drip: enemy({ ...stay, id: 'vat_drip', name: 'A Drip', body: 'ooze', tint: [AMBER, 0.8], rank: 'normal', level: 18, hp: 330, hpPerLevel: 20, power: 30, powerPerLevel: 1.8, armor: 10, speed: 3.8, radius: 0.45, scale: 0.55,
+  vat_drip: enemy({ ...stay, id: 'vat_drip', name: 'A Drip', body: 'ooze', tint: [RESIN, 0.85], rank: 'normal', level: 18, hp: 330, hpPerLevel: 20, power: 30, powerPerLevel: 1.8, armor: 10, speed: 3.8, radius: 0.45, scale: 0.55,
     aggroRadius: 22, assistRadius: 0, preferredRange: 1.8, auto: { range: 2.4, intervalMs: 1900, base: 2, coeff: 0.34, school: 'nature', impactDelayMs: 240 }, abilities: ['e_drip_burst'], abilityGapMs: [1200, 2200], xp: 14, loot: 'none', spoils: 'none' }),
   great_deathwatch: enemy({ ...stay, id: 'great_deathwatch', name: 'The Deathwatch', title: 'Three Hundred Years, and Never Slow', body: 'beetle', tint: ['#2f2a33', 0.5], rank: 'champion', level: 20, hp: 4200, hpPerLevel: 400, power: 35, powerPerLevel: 2.8, armor: 140, speed: 4, radius: 1.5, scale: 2.5,
     aggroRadius: 9, assistRadius: 0, preferredRange: 3.4, auto: { range: 4.6, intervalMs: 2400, base: 6, coeff: 0.46, school: 'physical', impactDelayMs: 360 }, abilities: ['e_quarter_past', 'e_shears', 'e_straight_grain'], abilityGapMs: [1600, 2900], stunImmune: true, xp: 1250, loot: 'none', spoils: 'chief' }),
@@ -161,5 +161,5 @@ export const HEART_ENEMIES: Readonly<Record<HeartEnemyId, EnemyDef>> = {
   subtenant: enemy({ ...stay, id: 'subtenant', name: 'The Subtenant', title: 'What Moved In', body: 'lantern_eater', tint: [DUSK, 0.5], rank: 'boss', level: 20, hp: 4500, hpPerLevel: 420, power: 32, powerPerLevel: 2.8, armor: 110, speed: 4, radius: 1.4, scale: 1.5,
     aggroRadius: 9, assistRadius: 0, preferredRange: 3.6, auto: { range: 4.8, intervalMs: 2500, base: 6, coeff: 0.35, school: 'shadow', impactDelayMs: 400 }, abilities: ['e_makes_room', 'e_lodgers_supper', 'e_arrears', 'e_last_lamp'], abilityGapMs: [2300, 4000], stunImmune: true, xp: 1900, loot: 'none', spoils: 'chief' }),
   lit_amber: enemy({ ...stay, id: 'lit_amber', name: 'Lit Amber', body: 'ooze', tint: ['#ffc861', 0.95], rank: 'normal', level: 19, hp: 620, hpPerLevel: 34, power: 20, powerPerLevel: 1.6, armor: 0, speed: 0, radius: 0.6, scale: 0.8,
-    aggroRadius: 0, assistRadius: 0, preferredRange: 2, auto: { range: 2.4, intervalMs: 2400, base: 1, coeff: 0.2, school: 'nature', impactDelayMs: 260 }, abilities: [], abilityGapMs: [2000, 3000], xp: 12, loot: 'none', spoils: 'none' }),
+    aggroRadius: 0, assistRadius: 0, preferredRange: 2, auto: { range: 2.4, intervalMs: 2400, base: 1, coeff: 0.2, school: 'nature', impactDelayMs: 260 }, abilities: ['e_still_lit'], abilityGapMs: [2000, 3000], xp: 12, loot: 'none', spoils: 'none' }),
 };

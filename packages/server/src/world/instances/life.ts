@@ -232,6 +232,7 @@ function clearBefore(life: DungeonLife, at: { x: number; z: number }): void {
     const run = life.bosses.get(b.id)!, e = run.entity === null ? undefined : life.zone.enemies.get(run.entity);
     run.state = 'down';
     if (e) { removeEntity(life.zone, e.id); run.entity = null; }
+    if (run.twin.id !== null) { removeEntity(life.zone, run.twin.id); run.twin.id = null; }
     happen(life, `boss:${b.id}:down`);
     runPending(life);
     // The lever he was standing before, or the next one would have to fall for a door that only waits for somebody's hand.
