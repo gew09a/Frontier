@@ -8,7 +8,8 @@ from relief import SEED, blur, smooth
 
 CELL = 5.0
 # kind; many: how many to the square kilometre at most; least: metres to everything else; high, long: metres; slim: how wide against how long;
-# turn: which way they point (degrees, 0 is south, None: any way), and how far one may stray from it.
+# turn: which way they point (degrees, 0 is south, None: any way), and how far one may stray from it;
+# patch: only where a slow noise is lower than this, so that they stand in herds.
 STANDS = {
     'frostmere': [dict(kind='whaleback', many=12, least=62, high=(8, 24), long=(48, 105), slim=(0.34, 0.5), turn=(-20, 16))],
     'gloamwood': [dict(kind='dell', many=7, least=66, high=(7, 12), long=(48, 82), slim=(0.42, 0.6), turn=None),
@@ -18,7 +19,7 @@ STANDS = {
     'amberveldt': [dict(kind='cuesta', many=3.2, least=88, high=(8, 15), long=(85, 175), slim=(0.26, 0.38), turn=(4, 28)),
                    dict(kind='kopje', many=2.6, least=78, high=(10, 27), long=(28, 84), slim=(0.42, 0.72), turn=None)],
     'foot': [dict(kind='whaleback', many=12, least=52, high=(12, 28), long=(46, 100), slim=(0.34, 0.5), turn=None)],
-    'elderwood': [dict(kind='whaleback', many=10, least=52, high=(6, 13), long=(34, 70), slim=(0.36, 0.55), turn=None), dict(kind='dell', many=3, least=66, high=(6, 10), long=(46, 76), slim=(0.36, 0.5), turn=None)],
+    'elderwood': [dict(kind='whaleback', many=8, least=52, high=(7, 13), long=(36, 78), slim=(0.36, 0.55), turn=None), dict(kind='dell', many=2.5, least=66, high=(6, 10), long=(46, 76), slim=(0.36, 0.5), turn=None)],
     'jadewater': [dict(kind='tower', many=15, least=38, high=(20, 84), long=(20, 62), slim=(0.42, 0.8), turn=None, patch=0.02)],
     'sunscar': [dict(kind='butte', many=4, least=88, high=(18, 46), long=(52, 115), slim=(0.42, 0.68), turn=(20, 40), patch=0.05)],
 }
@@ -95,8 +96,12 @@ def shape(w, q):
         return win, up, s
     if q['kind'] in ('kopje', 'serac'):
         ice = q['kind'] == 'serac'
-        size = 17.0 if ice else 21.0 + q['seed'] % 13
-        d1, d2, dc, px, pz = cells(X, Z, SEED + 810 + q['seed'] % 7, size, 0.75)
+        size = 17.0 if ice else 27.0 + q['seed'] % 19
+        if not ice:
+            # No two blocks alike, and none of them round.
+            X = X + 9 * fbm(X, Z, SEED + 806 + q['seed'] % 991, 27, 2)
+            Z = Z + 9 * fbm(X, Z, SEED + 807 + q['seed'] % 991, 27, 2)
+        d1, d2, dc, px, pz = cells(X, Z, SEED + 810 + q['seed'] % 7, size, 0.95)
         sb, _t, _v = outline(q, px, pz)
         near = np.clip(sb / q['wide'], 0, 1)
         top = np.where(sb > (-9 if ice else -14) * (dc > 0.72), q['high'] * (0.30 + 0.70 * near ** 0.7) * (0.62 + 0.62 * ((dc * 7.7) % 1)), 0)
@@ -106,8 +111,13 @@ def shape(w, q):
             up = top * np.clip(2.6 * (d2 - d1) / size, 0, 1) ** 0.5
         else:
             # Some blocks have gone, and what has crumbled from the others lies round them as a low mound.
-            top = np.where((dc * 13.3) % 1 > 0.78, 0, top)
-            up = np.maximum(top * np.clip(1 - (d1 / (0.74 * size)) ** 3, 0, 1) ** 0.6, 0.20 * q['high'] * smooth(-0.25 * q['wide'], 0.8 * q['wide'], s))
+            top = np.where((dc * 13.3) % 1 > 0.70, 0, top)
+            # Slabs with a slant of their own, parted by clefts; where two blocks lean on each other there is none.
+            a = dc * 40
+            top = top * (1 + 0.024 * ((X - px) * np.cos(a) + (Z - pz) * np.sin(a)))
+            reach_ = size * (0.52 + 0.42 * ((dc * 5.1) % 1))
+            block = np.minimum(top, 2.8 * np.maximum(reach_ - d1, 0)) * np.clip(4.5 * (d2 - d1) / size, 0.25, 1)
+            up = np.maximum(block, 0.22 * q['high'] * smooth(-0.25 * q['wide'], 0.8 * q['wide'], s))
         return win, np.maximum(up, 0), np.where(up > 2, np.maximum(s, 2), s)
     if q['kind'] == 'tower':
         # Eaten away from below: a wall all round, green on top.
@@ -206,13 +216,16 @@ def crisp(w, h, hold, calm, grade=0.46):
     wall = np.clip(wall, was - 11, was + 11)
     ledge = smooth(16, 30, gap) * (1 - smooth(0.45, 0.62, face))
     # A tall hillside that is steep all the way up goes up in storeys: a step one can stand on, a wall, the next step.
-    storey = 17 * (1 + 0.45 * w.noise(155, 240, 2))
-    lean = 7 * w.noise(156, 90, 3) + 0.05 * w.xs
+    storey = 36 * (1 + 0.4 * w.noise(155, 420, 2))
+    lean = 30 * w.noise(156, 190, 2, gain=0.4) + 0.05 * w.xs
     k = (was + lean) / storey
     f = k - np.floor(k)
-    beds = (np.floor(k) + 0.34 * f + 0.66 * smooth(0.56, 0.80, f)) * storey - lean
+    # The step lies now low and now high in its storey, and here and there it has crumbled into a slope of scree.
+    low_ = 0.52 + 0.30 * np.clip(w.noise(158, 110, 2), -0.5, 0.5)
+    wide_ = 0.13 + 0.30 * smooth(0.10, 0.30, w.noise(159, 75, 2))
+    beds = (np.floor(k) + 0.36 * f + 0.64 * smooth(low_ - wide_, low_ + wide_, f)) * storey - lean
     tall = smooth(18, 28, gap) * smooth(0.50, 0.60, face) * (1 - smooth(1.2, 1.4, face))
-    wall = wall + (beds - wall) * tall
+    wall = wall + (beds - wall) * tall * smooth(-0.22, 0.02, w.noise(157, 130, 2))
     wall = wall + (was - wall) * np.maximum((1 - tall) * cliff * smooth(0.75, 1.0, face), ledge)
     # Where the wall is whole the ground runs up to its foot as it did; only in a gap is there a ramp. Steps lower than a man's house are none.
     tallest = blur(cv2.dilate(gap.astype(np.float32), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))), 14, CELL)
@@ -221,3 +234,15 @@ def crisp(w, h, hold, calm, grade=0.46):
     out = ramp + (even + (wall - even) * stands - ramp) * whole
     stands = stands * whole
     return np.where(hold, h, out).astype(np.float32), low, gap * stands
+
+
+def crumbs(h, hold, least=70):
+    """A step no longer than a house, with nothing beside it, is no landmark but a crumb: there the ground runs on as if it had never been."""
+    gz, gx = np.gradient(h, CELL)
+    steep = (np.hypot(gx, gz) > 0.62).astype(np.uint8)
+    n, lab, stat, _c = cv2.connectedComponentsWithStats(cv2.dilate(steep, np.ones((3, 3), np.uint8)), connectivity=8)
+    small = np.maximum(stat[:, cv2.CC_STAT_WIDTH], stat[:, cv2.CC_STAT_HEIGHT]) * CELL < least
+    small[0] = False
+    k = blur(cv2.dilate(small[lab].astype(np.float32), np.ones((5, 5), np.uint8)), 8, CELL)
+    out = h + (blur(h, 22, CELL) - h) * np.clip(1.5 * k, 0, 1)
+    return np.where(hold, h, out).astype(np.float32)

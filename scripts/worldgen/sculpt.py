@@ -56,7 +56,7 @@ FOOT = dict(open=0.74, thick=(26, 78), crest=30, hang=(1.7, 3.0), space=320, big
 RANGES = {'stormcrown': 1.0, 'wyrmspine': 1.0, 'highmarch': 0.55, 'skerrow': 0.35}
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
-STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('the gap at Highanvil',), ('frostmere',), ('gloamwood',), ('palewaste',), ('amberveldt',), ('jadewater',), ('sunscar',)]
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('the gap at Highanvil',), ('amberveldt',), ('jadewater',), ('sunscar',), ('frostmere',), ('gloamwood',), ('palewaste',)]
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
@@ -64,15 +64,16 @@ LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), 
 WISHED = [(1345, 262), (905, -2490), (806, -3050), (1024, -3872), (1385, -470), (-3166, -1800), (-3740, -2420), (-4540, -2050), (1110, 850), (240, -905), (1010, 1250)]
 # Neighbours that have to be joined, or a country falls into pieces.
 # Where a landmark belongs that would otherwise go to the next level spot.
-WISHES = {'palewaste_landmark_2': (1385, -4205), 'stormcrown_landmark_2': (975, -1410)}
+WISHES = {'palewaste_landmark_2': (1285, -4195), 'stormcrown_landmark_2': (975, -1410)}
 JOINS = [((4136, -1080), (4568, -1048)), ((4456, 20), (4608, -88)), ((4548, 308), (4600, 660)), ((4164, 560), (4600, 660)), ((3704, -844), (3816, -176)), ((1428, -1350), (1492, -1040)), ((1492, -1040), (1288, -1054)), ((912, -388), (1112, -34)), ((1016, -1444), (1058, -1160)), ((1020, 112), (768, 104)), ((1592, -624), (1248, -674)), ((1628, 208), (1458, 500)), ((1328, 116), (1204, 360)), ((1592, -624), (1364, -480)), ((1628, 208), (1572, -60)), ((1020, 112), (1112, -34)), ((1140, -1538), (1384, -1398)), ((1384, -1398), (1284, -1058)), ((424, -1406), (516, -1674)), ((1120, -430), (1112, -34)), ((1120, -430), (776, -578))]
 # Places side by side with a back of rock between them, that shall have a combe through it.
-COMBES = [((1275, -4180), (1405, -4200)), ((-180, -4640), (-20, -4440)), ((220, -4660), (330, -4400)), ((-2340, -4730), (-2200, -4480)), ((816, -4080), (840, -4652)), ((840, -4652), (1308, -4420)), ((1304, -4424), (1508, -4064)), ((-3252, -2632), (-2960, -3120)), ((-2664, -2692), (-3252, -2632)), ((320, -1908), (28, -1780)), ((460, 436), (408, 212)), ((560, 1124), (388, 1428)), ((-176, 308), (-120, 760)), ((392, 1436), (824, 1604))]
+COMBES = [((-180, -4640), (-20, -4440)), ((220, -4660), (330, -4400)), ((-2340, -4730), (-2200, -4480)), ((816, -4080), (840, -4652)), ((840, -4652), (1308, -4420)), ((1304, -4424), (1508, -4064)), ((-3252, -2632), (-2960, -3120)), ((-2664, -2692), (-3252, -2632)), ((320, -1908), (28, -1780)), ((460, 436), (408, 212)), ((560, 1124), (388, 1428)), ((-176, 308), (-120, 760)), ((392, 1436), (824, 1604))]
 LOOKOUTS = {'wyrmspine_landmark_2': 26, 'wyrmspine_ruin_2': 22, 'wyrmspine_landmark_1': 18}
 SEAM = (-170.0, 25.0)  # metres inside the border where nothing is changed yet, and where all is
 
 
-# These were made before there were foothills.
+# These were made before there were foothills. All the others are strict: nothing at all changes outside the country itself, neither ground nor
+# water, road or map, so that what has been finished stays finished and the order of their stages does not matter.
 FINISHED = {'cinderlands', 'wyrmspine', 'stormcrown', 'riven', 'skerrow', 'highmarch'}
 
 
@@ -96,7 +97,9 @@ class Window:
         # A neighbour who is finished gives forty metres for the seam and not more.
         done = self.ten(np.isin(region10, [P.REGIONS.index(r) + 1 for r in made]).astype(np.float32)) > 0.5
         self.w = np.where(done, np.minimum(self.w, smooth(-40, -4, self.inside)), self.w)
-        self.on = on
+        self.on, self.strict = on, not FINISHED & set(on)
+        if self.strict:
+            self.w = smooth(0, 32 + 20 * np.clip(0.5 + 1.2 * fbm(self.xs, self.zs, SEED + 789, 120, 2), 0, 1), self.inside)
         self.foot = np.zeros(self.shape, np.float32)
         if not FINISHED & set(on):
             for r, much in RANGES.items():
@@ -758,7 +761,8 @@ def sculpt(done, say, on, made=()):
 
 
 # Mended in finished countries afterwards, as stages of their own: a way along the ground as it lies, and how far to either side the rock is cut back.
-GAPS = {'the gap at Highanvil': [([(814, -1744), (816, -1728), (824, -1713), (836, -1703), (850, -1694), (862, -1688)], 11.0),
+GAPS = {'the gap at Highanvil': [([(820, -1934), (846, -1943), (868, -1953), (890, -1969), (912, -1983), (932, -1984)], 11.0),
+                                 ([(814, -1744), (816, -1728), (824, -1713), (836, -1703), (850, -1694), (862, -1688)], 11.0),
                                  ([(1196, -1526), (1218, -1514), (1240, -1500), (1254, -1482), (1274, -1461), (1306, -1455)], 11.0),
                                  ([(1610, -1484), (1626, -1496), (1641, -1508), (1658, -1523), (1674, -1536)], 11.0)]}
 
@@ -782,8 +786,9 @@ def widen(done, line, half):
     return dict(done, people=dict(done['people'], h=h))
 
 
-def anew(done, say):
-    """Stage by stage. $WORLDGEN_STAGE=2 takes the first stage from the cache, $WORLDGEN_LAST=2 stops after the second."""
+def anew(done, say, grows, base):
+    """Stage by stage. $WORLDGEN_STAGE=2 takes the first stage from the cache, $WORLDGEN_LAST=2 stops after the second.
+    `grows` says what grows on a land, `base` what grew on it before."""
     first, out, made = int(os.environ.get('WORLDGEN_STAGE', 1)), None, ()
     for k, on in enumerate(STAGES[:int(os.environ.get('WORLDGEN_LAST', len(STAGES)))], 1):
         path = os.path.join(CACHE, f'stage{k}.pkl')
@@ -794,14 +799,26 @@ def anew(done, say):
             say('stage', k, *on)
             for line, half in GAPS[on[0]]:
                 out = widen(out, line, half)
+            out = levelled(out, made, say)
+            xs, zs = np.meshgrid(np.linspace(-HALF, HALF, base['region'].shape[1]), np.linspace(-HALF, HALF, base['region'].shape[0]))
+            beside = np.min([np.hypot(xs - x, zs - z) for line, _half in GAPS[on[0]] for x, z in line], 0) < 70
+            maps = grows(dict(done, **{q: out[q] for q in ('people', 'water', 'shape')}, sculpt=out))['maps']
+            out['maps'] = {q: np.where(beside, m, base[q]).astype(np.uint8) for q, m in maps.items()}
             with open(path, 'wb') as f:
                 pickle.dump(out, f, protocol=4)
         else:
             say('stage', k, *on)
-            got = one(dict(done, **{q: out[q] for q in ('people', 'water', 'shape')}) if out else done, say, on, made)
-            if out:
+            before = dict(done, **{q: out[q] for q in ('people', 'water', 'shape')}) if out else done
+            got = one(before, say, on, made)
+            if not FINISHED & set(on):
+                got = fenced(before, got, on, say)
+                mine = got['new']['w'] > 0
+                maps = grows(dict(done, **{q: got[q] for q in ('people', 'water', 'shape')}, sculpt=got))['maps']
+                got['maps'] = {q: np.where(mine, m, (out.get('maps') or base)[q]).astype(np.uint8) for q, m in maps.items()}
+            elif out:
                 for q, v in out['new'].items():
                     got['new'][q] = (np.minimum if q == 'away' else np.maximum)(v, got['new'][q])
+            if out:
                 got['moved'], got['at'] = out['moved'] + got['moved'], {**out['at'], **got['at']}
                 n = len(out['plan']['places'])
                 for l in got['plan']['links']:
@@ -811,10 +828,40 @@ def anew(done, say):
             with open(path, 'wb') as f:
                 pickle.dump(out, f, protocol=4)
         made += tuple(r for r in on if r not in GAPS)
-    # The stages stay as they are in the cache; what follows is done to all of them together.
+    # The first stages stay as they are in the cache; what follows is done to all of them together.
+    return out if 'maps' in out else levelled(out, made, say)
+
+
+def levelled(out, made, say):
     clear = B.below_roads(out['water']['rivers'], out['people']['roads'])
-    water = dict(out['water'], rivers=B.level_out(clear, out['people']['h'], np.isin(out['people']['region'], [P.REGIONS.index(r) + 1 for r in made]), say))
-    return dict(out, water=water)
+    mine = np.isin(out['people']['region'], [P.REGIONS.index(r) + 1 for r in made])
+    return dict(out, water=dict(out['water'], rivers=B.level_out(clear, out['people']['h'], mine, say)))
+
+
+def fenced(done, got, on, say):
+    """What lies outside the country is taken from the land as it was, to the last cell. Said aloud if a line has not kept to it."""
+    p, new, id = done['people'], dict(got['people']), P.REGIONS.index(on[0]) + 1
+    mine = p['region'] == id
+    five = cv2.resize(mine.astype(np.uint8), None, fx=2, fy=2, interpolation=cv2.INTER_NEAREST)[:p['h'].shape[0], :p['h'].shape[1]]
+    # A point between two cells of ten metres is the country's only if both are.
+    a = np.pad(mine, ((0, 1), (0, 1)), mode='edge')
+    five[1::2] &= a[1:p['h'].shape[0] // 2 + 1, :].repeat(2, 1)[:, :p['h'].shape[1]].astype(np.uint8)
+    five[:, 1::2] &= a[:, 1:p['h'].shape[1] // 2 + 1].repeat(2, 0)[:p['h'].shape[0]].astype(np.uint8)
+    five[1::2, 1::2] &= a[1:p['h'].shape[0] // 2 + 1, 1:p['h'].shape[1] // 2 + 1].astype(np.uint8)
+    new['h'] = np.where(five > 0, new['h'], p['h']).astype(np.float32)
+    here = lambda x, z: mine[np.clip(((np.asarray(z) + HALF) / 10).round().astype(int), 0, mine.shape[0] - 1), np.clip(((np.asarray(x) + HALF) / 10).round().astype(int), 0, mine.shape[1] - 1)]
+    rivers = B.level_out(B.below_roads(got['water']['rivers'], new['roads'], here), new['h'], mine, say, True)
+
+    def outside(lines):
+        """Every point that lies in somebody else's country, once, and how it is there."""
+        return {(round(float(x) * 5), round(float(z) * 5)): (round(float(y) / 0.025), round(float(w) / 0.02)) for l in lines for x, z, y, w, m in zip(l['x'], l['z'], l['level'], l['half'], here(l['x'], l['z'])) if not m}
+
+    for name, was, now in (('river', done['water']['rivers'], rivers), ('road', p['roads'], new['roads'])):
+        a, b = outside(was), outside(now)
+        gone, fresh, other = set(a) - set(b), set(b) - set(a), [q for q in a if q in b and max(abs(a[q][0] - b[q][0]), abs(a[q][1] - b[q][1])) > 1]
+        if gone or fresh or other:
+            say(f'  abroad, points of a {name}: {len(gone)} gone, {len(fresh)} new, {len(other)} other', *[(q[0] / 5, q[1] / 5) for q in (*gone, *fresh, *other)][:6])
+    return dict(got, people=new, water=dict(got['water'], rivers=rivers))
 
 
 def one(done, say, on, made):
@@ -954,7 +1001,7 @@ def one(done, say, on, made):
     R.waystones(here, laid, w)
     def inland(s):
         i = int(round((s['z'] - w.z0) / 5)), int(round((s['x'] - w.x0) / 5))
-        return 0 <= i[0] < w.shape[0] and 0 <= i[1] < w.shape[1] and w.inside[i] > -8
+        return 0 <= i[0] < w.shape[0] and 0 <= i[1] < w.shape[1] and w.inside[i] > (0 if w.strict else -8)
     sites = [s for s in sites if not (s['kind'] == 'bridge' and inland(s))]
     n = max([int(s['id'].split('_')[1]) for s in p['sites'] if s['kind'] == 'bridge'], default=0)
     for i, b in enumerate(bridges):

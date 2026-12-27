@@ -18,12 +18,14 @@ from native import flood
 from relief import blur, smooth
 
 CELL = 5.0
-# Ground that has to stay as it is to the centimetre: a cave lies under it.
-KEPT = [(-3865, 2370, 170)]
+# Ground that has to stay as it is to the centimetre: a cave lies under it, and the gate everybody comes through.
+KEPT = [(-3865, 2370, 170), (-3250, 1450, 120)]
 
 
+# What stands and lies in the countries where people play already, as x and z.
+HELD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'held.json')
 # Halfway along a stretch that would be too long: a shelf where one can stand, camp and choose.
-SHELVES = [(4380, 3700, 60), (4400, 3990, 58), (1228, 1830, 58), (1262, 2080, 58), (1100, 2540, 58), (1600, 1330, 125), (1262, 1860, 60), (1850, -190, 60), (3190, 0, 60), (828, -4366, 46), (1074, -4536, 58), (-2540, -4500, 60), (460, -4462, 60)]
+SHELVES = [(-2060, -2350, 56), (-2992, -2880, 58), (1570, 950, 58), (690, 2240, 58), (1330, 2640, 60), (1335, 4480, 54), (-3500, -1030, 58), (4380, 3700, 60), (4400, 3990, 58), (1228, 1830, 58), (1262, 2080, 58), (1100, 2540, 58), (1600, 1330, 125), (1262, 1860, 60), (1850, -190, 60), (3190, 0, 60), (828, -4366, 46), (1074, -4536, 58), (-2540, -4500, 60), (460, -4462, 60)]
 
 
 def shelf(w, h, x, z, r):
@@ -54,9 +56,9 @@ def swallow(w, r, h, seed):
     return dict(r, level=lv, half=half, mouth='sink', **more), h
 
 
-def plain(w, h, lines, wet, coast, keep):
+def plain(w, h, lines, wet, coast, keep, taken):
     """Two marks of the first drawing go: the steps that ran off sideways from every fall of a river, and in the steppe and by the Hest the round heaps."""
-    if {'amberveldt', 'jadewater', 'sunscar'} & set(w.on):
+    if {'amberveldt', 'jadewater', 'sunscar'} & set(w.on) or keep:
         steppe = 'amberveldt' in w.on
         under = blur(cv2.morphologyEx(h.astype(np.float32), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23))), 16, CELL)
         over = np.where(wet, 0, h - under)
@@ -64,10 +66,11 @@ def plain(w, h, lines, wet, coast, keep):
         high = np.zeros(n, np.float32)
         np.maximum.at(high, lab.ravel(), over.ravel().astype(np.float32))
         # A heap goes whole or not at all. In the desert the dunes stay: only what is taller than they are goes.
-        gone = (high > (4 if not 'sunscar' in w.on else 19)) & (high < (24 if steppe else 110)) & (stat[:, cv2.CC_STAT_AREA] < 900)
+        gone = (high > (19 if 'sunscar' in w.on else 12 if keep else 4)) & (high < (24 if steppe else 110)) & (stat[:, cv2.CC_STAT_AREA] < 900)
         gone[0] = False
+        gone[np.unique(lab[taken])] = False
         k = blur(cv2.dilate(gone[lab].astype(np.float32), np.ones((5, 5), np.uint8)), 7, CELL)
-        k = k * smooth(20, 70, w.inside) * smooth(40, 110, coast) * (1 - smooth(*((0.12, 0.26) if steppe else (0.3, 0.5)), U.slope(blur(h, 45, CELL))))
+        k = k * smooth(20, 70, w.inside) * smooth(40, 110, coast) * (1 - smooth(*((0.12, 0.26) if steppe else (0.3, 0.5)), U.slope(blur(under, 45, CELL))))
         h = np.where(wet, h, h - np.maximum(h - under, 0) * np.clip(1.3 * k, 0, 1))
     even = np.zeros(w.shape, np.float32)
     for r in lines:
@@ -111,6 +114,18 @@ def hold_on(w, sites, h, wet):
         json.dump(lock, f, indent=0)
 
 
+def things(w):
+    """Metres to the nearest thing somebody has put down here (held.json): camps, people, finds, what a quest asks for."""
+    all_ = json.load(open(HELD))
+    free = np.ones(w.shape, np.uint8)
+    for on in w.on:
+        for x, z in all_.get(on, []):
+            i = int(round((z - w.z0) / CELL)), int(round((x - w.x0) / CELL))
+            if 0 <= i[0] < w.shape[0] and 0 <= i[1] < w.shape[1]:
+                free[i] = 0
+    return cv2.distanceTransform(free, cv2.DIST_L2, 5) * CELL if not free.all() else np.full(w.shape, 1e3, np.float32)
+
+
 def fords(p, w, keep):
     """Where a road that stays goes through a river or over it."""
     out = []
@@ -119,8 +134,12 @@ def fords(p, w, keep):
         if there.any():
             x, z = l['x'][there], l['z'][there]
             some = np.ones(len(x), bool) if keep else w.at(w.inside, x, z) < 60
-            out += list(zip(x[some], z[some]))
-    return out
+            out += [(a, b, 0) for a, b in zip(x[some], z[some])]
+    if keep:
+        # What lies on a bank goes on lying there, dry.
+        held = json.load(open(HELD))
+        out += [(x, z, 0) for on in w.on for x, z in held.get(on, [])]
+    return out + [(t['x'], t['z'], t['r']) for t in p['sites'] if keep and t['kind'] in ('town', 'village', 'capital', 'harbour', 'dungeon', 'bridge')]
 
 
 def land(done, w, say, style, pairs, wishes):
@@ -159,23 +178,27 @@ def land(done, w, say, style, pairs, wishes):
         lower = table + 0.7 - 0.25 * np.maximum(lakeside - 16, 0) - 1.6 * np.maximum(lakeside - 50, 0)
         k = (w.w > 0.4) & ~water & ~sea & (lakeside < 160)
         h = np.where(k, np.clip(h, lower, upper), h).astype(np.float32)
-    h = plain(w, h, lines, water | sea, coast, keep)
+    there = things(w) if keep else np.full(w.shape, 1e3, np.float32)
+    near = np.minimum(there - 9, np.min([np.hypot(w.xs - t['x'], w.zs - t['z']) - t['r'] - 40 for t in sites], 0)) if keep else there
+    h = plain(w, h, lines, water | sea, coast, keep, near < 0)
     none = np.full(w.shape, -1e3, np.float32)
     brooks = lines if keep else B.worth(w, lines, sites)
     before = h.copy()
-    streams, h, faces, streamside = B.rivers(w, brooks, h, none, sea, sites, fords(p, w, keep))
+    streams, h, faces, streamside = B.rivers(w, brooks, h, none, sea, sites, fords(p, w, keep), keep, blur(cv2.dilate(water.astype(np.float32), np.ones((9, 9), np.uint8)), 6, CELL))
     h = np.where(water, before, h)
     ends(w, streams, standing, q['lakes'])
     for i, r in enumerate(streams):
         if r['kind'] == 'river' and r.get('shaped') and r['mouth'] == 'sink' and w.at(w.w, [r['x'][-1]], [r['z'][-1]])[0] > 0.6 and r is not lines[i if i < len(lines) else -1]:
             streams[i], h = swallow(w, r, h, i)
             say(f"  {r.get('name') or 'a brook'} goes into the ground at {r['x'][-1]:.0f}, {r['z'][-1]:.0f}")
+    streams = B.joined(w, streams)
     still = sea | (w.w <= 0) | water
     hold = still | (streamside < 5) | (lakeside < 9)
     if keep:
-        hold = hold | (w.ten(p['d_road']) < 1.5)
+        # The pools of the fen are what they are, and so is every step of a road.
+        hold = hold | (w.ten(p['d_road']) < 1.5) | (q['pool'][W] > 0) | ((there < 7) & (U.slope(h) < 0.6))
         for t in sites:
-            hold = hold | (np.hypot(w.xs - t['x'], w.zs - t['z']) < t['r'] + 4)
+            hold = hold | (np.hypot(w.xs - t['x'], w.zs - t['z']) * (1 + 0.45 * np.maximum(w.noise(154, 60, 3), -0.35)) < t['r'] + 6)
     calm, fray = np.zeros(w.shape, np.float32), np.maximum(w.noise(154, 60, 3), -0.35)
     for x, z, r in SHELVES:
         if w.x0 < x < w.xs[0, -1] and w.z0 < z < w.zs[-1, 0] and w.at(w.w, [x], [z])[0] > 0.9:
@@ -185,6 +208,7 @@ def land(done, w, say, style, pairs, wishes):
     for t in solid:
         calm = np.maximum(calm, 1 - smooth(t['r'] + 4, t['r'] + 26, np.hypot(w.xs - t['x'], w.zs - t['z']) * (1 + 0.8 * fray)))
     h, low, wall = M.crisp(w, h, hold, calm)
+    h = M.crumbs(h, hold)
     # Springs come out of the foot of a low face.
     rock = faces > 0
     inland = cv2.distanceTransform(rock.astype(np.uint8), cv2.DIST_L2, 5) * CELL
@@ -192,6 +216,8 @@ def land(done, w, say, style, pairs, wishes):
     links = []
     if not keep or style['stands']:
         clear = M.empty(w, h, still, sites, links, streamside, lakeside, coast)
+        if keep:
+            clear = np.minimum(clear, np.minimum(there - 12, w.ten(p['d_road']) - 9))
         for x, z, _y in R.anchors(p['roads'], w):
             _w, d, _v = w.path(x, z, [], 200)
             clear[_w] = np.minimum(clear[_w], d - 14)
@@ -215,7 +241,7 @@ def land(done, w, say, style, pairs, wishes):
     for t in sites:
         apart = apart * smooth(t['r'] + 6, t['r'] + 30, np.hypot(w.xs - t['x'], w.zs - t['z']))
     if keep:
-        apart = apart * smooth(3, 16, w.ten(p['d_road']))
+        apart = apart * smooth(3, 16, w.ten(p['d_road'])) * smooth(5, 14, there)
     h = np.where(still | steep | ~foot, h, h + X.rubble(w, -away, tall, apart) * smooth(4, 9, tall)).astype(np.float32)
     h = K.fill(w, h, (~(water | sea | hold)).astype(np.float32))
     n, lab, stat, _c = cv2.connectedComponentsWithStats((still | (U.slope(h) < 0.7)).astype(np.uint8), connectivity=8)
@@ -259,7 +285,9 @@ def widened(lines, w, homes):
         here[within] = smooth(0, 60, w.at(w.inside, l['x'][within], l['z'][within]))
         s = H.along(l['x'], l['z'])
         near = np.min([np.hypot(l['x'] - x, l['z'] - z) - r for x, z, r in homes], 0) if homes else np.full(len(s), 1e3)
-        k = np.clip(H.ease(1 + 0.55 * fbm(s, np.full(len(s), i * 4.7), SEED + 781, 60, 2) + 0.25 * (1 - smooth(0, 70, near)), 1.5), 0.8, 1.45)
+        k = np.clip(H.ease(1 + 0.55 * fbm(s, np.full(len(s), i * 4.7), SEED + 781, 60, 2), 1.5), 0.8, 1.45)
+        # At a gate it fits through the gate.
+        k = 1 + (k - 1) * smooth(5, 60, near)
         flag = np.asarray(l.get('flag', np.zeros(len(s))))
         l = dict(l, half=np.where(flag == 2, l['half'], l['half'] * (1 + (k - 1) * here)))
         out.append(l)
