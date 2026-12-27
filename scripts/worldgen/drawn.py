@@ -257,6 +257,29 @@ def oval(w, x, z, long, wide, turn, seed, rag=0.55):
     return (np.hypot(u / long, v / wide) * (1 + rag * n) - 1) * np.sqrt(long * wide)
 
 
+def ended(w, lines):
+    """A brook ends in the first larger water it comes to, and does not cross it to end in another."""
+    out = list(lines)
+    for i, r in enumerate(out):
+        if r['kind'] != 'river' or depth(w, r).max() <= 0:
+            continue
+        first = None
+        for o in out:
+            if o is r or o['kind'] != 'river' or o['half'].max() <= r['half'].max():
+                continue
+            d = np.hypot(r['x'][:, None] - o['x'][None], r['z'][:, None] - o['z'][None])
+            j = d.argmin(1)
+            touch = np.flatnonzero((d.min(1) < 0.8 * o['half'][j] + 0.5 * r['half']) & (depth(w, r) > 0))
+            if len(touch) and 6 <= touch[0] < len(r['x']) - 2 and (first is None or touch[0] < first[0]):
+                first = int(touch[0]), o, int(j[touch[0]])
+        if first:
+            k, o, j = first
+            r = {f: (v[:k + 1].copy() if isinstance(v, np.ndarray) and v.ndim and len(v) == len(r['x']) else v) for f, v in r.items()}
+            r['x'][-1], r['z'][-1] = o['x'][j], o['z'][j]
+            out[i] = r
+    return out
+
+
 def outside(lake):
     return cv2.distanceTransform((~lake).astype(np.uint8), cv2.DIST_L2, 5) * CELL
 
@@ -369,6 +392,8 @@ def bed(r, seed, wild=1.0, falls=0):
             # Where a road goes through, and in a village, the water stands as high as people know it.
             ends = np.maximum(ends, r['fast'])
         lv = np.minimum.accumulate(B.falls(lv, s, seed, falls, 0.2) * (1 - ends) + (lv - 0.08 * ('fast' in r)) * ends)
+    elif 'fast' in r:
+        lv = np.minimum.accumulate(lv - 0.1 * r['fast'])
     slope = H.ease(np.maximum(-np.gradient(lv, s), 0), 2)
     half = r['half'] * np.clip(1 + wild * (0.45 * fbm(s, np.full(n, seed * 5.9), SEED + 763, 130, 3) - 0.22 * smooth(0.03, 0.2, slope)), 0.7, 1.5)
     if r.get('young'):
@@ -492,12 +517,14 @@ def waters(w, h, lines, keep, sites, lies=(), big=dict(room=78, wall=0.62), smal
             continue
         meets = any(o is not r and o['kind'] == 'river' and np.hypot(o['x'] - r['x'][0], o['z'] - r['z'][0]).min() < 14 for o in lines)
         r_ = dict(r, young=not meets and inside[0] > 0)
-        if falls and len(roads):
+        if len(roads):
             s = H.along(r['x'], r['z'])
             near = np.min([np.hypot(l['x'][:, None] - r['x'], l['z'][:, None] - r['z']).min(0) for l in roads], 0) < 14
             near |= w.at(keep, r['x'], r['z']) > 0.5
             r_['fast'] = 1 - smooth(14, 50, np.abs(s[:, None] - s[near]).min(1)) if near.any() else np.zeros(len(s))
-        new = bed(r_, first + k, wild, falls)
+        # A river's dice are its number at the time it was last drawn (sculpt.py, anew): what other countries drop from the list must not shift them.
+        no = r.get('no', k)
+        new = bed(r_, first + no, wild, falls)
         new['head'], new['mouth'] = r.get('head') or ('river' if meets else 'spring'), r.get('mouth') or ('sea' if r['level'][-1] < 0.05 else 'river')
         t, out = smooth(0, 60, inside), inside <= 4
         for f in ('level', 'half'):
@@ -513,11 +540,11 @@ def waters(w, h, lines, keep, sites, lies=(), big=dict(room=78, wall=0.62), smal
         fresh[k] = new
         wide = float(np.max(np.where(inside > 0, r['half'], 0))) > over
         o = next((o for a, b, o in lies if np.hypot(new['x'] - a, new['z'] - b).min() < 12), big if wide else small)
-        h, side = plain(w, h, new, o, k, None if wide and not o.get('held') else keep)
+        h, side = plain(w, h, new, o, no, None if wide and not o.get('held') else keep)
         if side is not None:
             streamside = np.minimum(streamside, side)
         if heads and not meets and inside[0] > 30 and w.at(keep, r['x'][:1], r['z'][:1])[0] < 0.3:
-            h = spring(w, h, new, k, heads, sites)
+            h = spring(w, h, new, no, heads, sites)
     # What flows into a larger river goes down into its bed, and does not end on a sill over it.
     for k, r in fresh.items():
         if not r.get('shaped') or r['kind'] != 'river' or depth(w, r)[-1] < 0:
