@@ -11,9 +11,9 @@ Two threads, both only in `tales/hatbox.ts` and `tales/onward.ts` of each countr
 - One of them is hard, with a rare reward.
 - `hatbox_on` goes over the border, to whoever has the next country's `hatbox`.
 
-What one learns on the way: a court sent it (Elderwood). The Letter Office in Dawnhold put it on the west coach instead of the east one; it was meant for the Gate at Midmost, which is on no map now (Dawnreach).
+What one learns on the way: a court sent it (Elderwood). The Letter Office in Dawnhold put it on the west coach instead of the east one; it was meant for the Gate at Midmost, which is on no map now (Dawnreach). There is a whistle in it (Jadewater). A seat on the coach was paid for along with it (Frostmere). "N. Hale. A fortnight only. Somebody will come" (the Gloam). It is what a relief gets handed, so it was never for the Keeper (the Pale Waste). Her family, and how one is let go: by a tap, and for an evening, not for good (Cinderlands, Stormcrown, Wyrmspine).
 
-**The end, in the Riven (not written yet).** Nessa Hale was asked to mind the Gate for a fortnight, 26 years ago. In the box are a cap and a whistle: her relief. And the relief is whoever brings it.
+**The end, in the Riven.** The relief is whoever brings the box. One minds the Gate for an evening, and Nessa Hale goes and sits in the chair that her nephew has kept for her. Then she comes back, because she wants to. She stays the Keeper, so `on_the_latch`, `wants_salt` and `round_once_more` fit before it and after it. The last quest (`hatbox_relief`) also waits for `a_fortnight`, because there she meets one for the first time.
 
 ## Quests onward
 
@@ -26,7 +26,7 @@ What one learns on the way: a court sent it (Elderwood). The Letter Office in Da
 | Quests onward, all countries | written |
 | The box, levels 8 to 26, six countries, 24 quests | written |
 | The box, 24 to 37, Amberveldt to Frostmere, 19 quests | written |
-| The box, 35 to 50 | next |
+| The box, 35 to 50, the Gloam to the Riven, 24 quests | written |
 
 `packages/shared/test/hatbox.test.ts` holds the shape of both.
 
@@ -39,4 +39,6 @@ Three more errands are written and wait for their dungeons, so that nobody is se
 ## Unsure
 
 - Nobody has played it by hand.
+- The last quest of all pays an epic piece, for two people, and holds `gate_ring` as `on_the_latch` does, but without the Warden. Its four waves are not measured with bots. If it is too light for what it pays, make it rare.
+- Three people called Hale stood in three countries (Slagholm, Highanvil, Ballast). I made one family of them. If they were not meant to be one, say so.
 - Many of the 22 errands within a country may be said by the new threads inside the countries as well. Where that is so, the errand can go: nothing hangs on any of them.

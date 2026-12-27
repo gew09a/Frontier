@@ -6,6 +6,7 @@ import { BASTION } from './tales/bastion.ts';
 import { CUSTOMER } from './tales/customer.ts';
 import { DAY } from './tales/day.ts';
 import { FIELDS } from './tales/fields.ts';
+import { HATBOX } from './tales/hatbox.ts';
 import { ONWARD } from './tales/onward.ts';
 import { QUAY } from './tales/quay.ts';
 import { SHIFT } from './tales/shift.ts';
@@ -22,5 +23,5 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const CINDERLANDS = region({
   id: 'cinderlands', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...FIELDS, ...BASTION, ...STAIRS, ...SHIFT, ...SWEEPS, ...QUAY, ...DAY, ...CUSTOMER, ...OUT, ...ONWARD }, tasks: TASKS,
+  tales: { ...FIELDS, ...BASTION, ...STAIRS, ...SHIFT, ...SWEEPS, ...QUAY, ...DAY, ...CUSTOMER, ...OUT, ...ONWARD, ...HATBOX }, tasks: TASKS,
 });
