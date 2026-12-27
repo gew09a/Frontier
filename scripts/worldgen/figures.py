@@ -26,13 +26,13 @@ def lion(w, floor):
     dx, dz = w.xs - x + 9 * w.noise(110, 60, 2), w.zs - z + 9 * w.noise(111, 60, 2)
     u, v = dx * np.sin(a) + dz * np.cos(a), dx * np.cos(a) - dz * np.sin(a)
     # The spine: up over the rump, a little hollow behind the shoulders, the mane highest, then down over the brow.
-    spine = np.interp(u, [-150, -84, -40, 10, 44, 66, 84, 96], [0, 17.5, 21, 18.5, 25, 23, 15, 0])
+    spine = np.interp(u, [-150, -84, -40, 10, 40, 64, 84, 98], [0, 23, 27, 21.5, 36, 33, 19, 0])
     wide = np.interp(u, [-150, -84, -40, 10, 44, 66, 84, 96], [40, 38, 36, 31, 38, 32, 22, 10])
     body = spine * np.clip(1 - np.maximum(np.abs(v) - 0.55 * wide, 0) / (0.45 * wide), 0, 1) ** 0.7
-    muzzle = bump(u, v, 84, 0, 26, 15, 11.5, 0.45)
-    paws = np.maximum(bump(u, v, 104, 17, 40, 10, 6.5, 0.4), bump(u, v, 100, -19, 40, 10, 6.5, 0.4))
+    muzzle = bump(u, v, 88, 0, 27, 15, 15.5, 0.45)
+    paws = np.maximum(bump(u, v, 104, 17, 42, 10, 8, 0.4), bump(u, v, 102, -19, 42, 10, 8, 0.4))
     # Haunches at the sides, so that it lies and does not stand.
-    haunch = np.maximum(bump(u, v, -62, 34, 34, 21, 12.5, 0.4), bump(u, v, -62, -34, 34, 21, 12.5, 0.4))
+    haunch = np.maximum(bump(u, v, -62, 34, 34, 21, 17, 0.4), bump(u, v, -62, -34, 34, 21, 17, 0.4))
     high = np.maximum.reduce([body, muzzle, paws, haunch])
     # It lies on level ground, whatever the slope does round it.
     under = smooth(0, 1.5, high)

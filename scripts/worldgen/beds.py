@@ -68,11 +68,15 @@ def widths(lv, s, middle, seed, room=None):
     return half if room is None else np.minimum(half, np.maximum(room, middle * 0.6))
 
 
-def meet(floor, level, out, room, rise=0.14, wall=2.4, broad=False):
+def meet(floor, level, out, room, rise=0.14, wall=2.4, even=None):
     """Ground that belongs to a line: it rises gently from the banks for as long as there is room, and beyond that stands a wall, or nothing.
-    `broad`: where the land falls away to one side it does so only a good way off, or the river would run on a dyke."""
+    `even`: the level without its steps. Where it is given and the land falls away to one side, it does so only a good way off, or the river
+    would run on a dyke."""
     upper = level + rise * out + wall * np.maximum(out - room, 0)
-    lower = level - 0.03 * out - 0.22 * np.maximum(out - 45, 0) if broad else level - 0.30 * out - 1.8 * np.maximum(out - 60, 0)
+    lower = level - 0.30 * out - 1.8 * np.maximum(out - 60, 0)
+    if even is not None:
+        lower = level + (np.minimum(level, even) - level) * smooth(6, 45, out) - 0.03 * out - 0.22 * np.maximum(out - 45, 0)
+        lower = floor + np.maximum(lower - floor, 0) * (1 - smooth(70, 190, out))
     # What lies in the sea is no ground that comes to meet anything.
     return np.where(floor < 0, floor, np.clip(floor, lower, upper))
 
@@ -238,13 +242,13 @@ def rivers(w, lines, floor, edge, sea, sites, fords=None, tame=False, lakes=None
         k = np.flatnonzero(there)
         a, b = k[0], k[-1] + 1
         calm = H.ease(fresh['level'], 8)
-        win, d, (lv, bL, bR, bk, cl), side = w.path(r['x'][a:b], r['z'][a:b], [v[a:b] for v in (fresh['level'], bl, br, bank, calm)], 200, True)
+        win, d, (lv, bL, bR, bk, cl, ev), side = w.path(r['x'][a:b], r['z'][a:b], [v[a:b] for v in (fresh['level'], bl, br, bank, calm, H.ease(fresh['level'], 24))], 200, True)
         away = np.maximum(d - np.where(side > 0, bL, bR), 0)
         lv = headwall(lv, cl, away, side * (1 if i % 2 else -1), 1.0 if fords is None else 0.35)
         side_[win] = np.minimum(side_[win], away)
         room = 5 + 46 * np.clip(0.42 + 1.5 * n1[win], 0, 1)
         k = smooth(0.1, 0.7, w.w[win])
-        fits = meet(floor[win], lv + bk, away, room, broad=w.strict)
+        fits = meet(floor[win], lv + bk, away, room, even=ev if w.strict else None)
         fits = np.where(sea[win], floor[win], fits)
         floor[win] += (fits - floor[win]) * np.maximum(k, 1 - smooth(20, 60, away))
         edge[win] = np.where(k > 0.3, np.minimum(edge[win], away - room), edge[win])

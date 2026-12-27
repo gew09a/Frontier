@@ -4,7 +4,7 @@ import cv2
 import numpy as np
 
 from native import I, F, call, cells, f32, fbm
-from relief import SEED, blur, smooth
+from relief import SEED, blur, smooth, warp
 
 CELL = 5.0
 # kind; many: how many to the square kilometre at most; least: metres to everything else; high, long: metres; slim: how wide against how long;
@@ -190,6 +190,9 @@ def crisp(w, h, hold, calm, grade=0.46):
     gently, and between them it breaks off. Every wall has gaps, low ones many and high ones few, and there it is a slope one can walk.
     What is a wall already stays one. `calm`: 1 where houses stand, there nothing breaks off."""
     away = cv2.distanceTransform((~hold).astype(np.uint8), cv2.DIST_L2, 5) * CELL if hold.any() else np.full(w.shape, 1e3, np.float32)
+    # Rock does not break along the points of the compass, as plain noise does.
+    U1, V1 = warp(0.83 * w.xs + 0.56 * w.zs, 0.83 * w.zs - 0.56 * w.xs, SEED + 851, 26, 85, 3)
+    noise = lambda seed, wave, octaves=3, **k: fbm(U1, V1, SEED + 700 + seed, wave, octaves, **k)
     # A hillside full of gullies would become a maze of little walls: it is evened out first.
     gz, gx = np.gradient(blur(h, 20, CELL), CELL)
     z2, x2 = np.gradient(blur(h, 6, CELL), CELL)
@@ -198,34 +201,37 @@ def crisp(w, h, hold, calm, grade=0.46):
     was = h
     h = h + (blur(h, 17, CELL) - h) * np.maximum(smooth(0.28, 0.5, np.hypot(gx, gz)) * (1 - cliff), calm) * smooth(5, 40, away)
     # No two slopes alike: a ramp of one steepness everywhere has facets.
-    grade = (grade * np.clip(0.80 + 0.8 * w.noise(152, 85, 3), 0.55, 1.06)).astype(np.float32)
+    grade = (grade * np.clip(0.80 + 0.8 * noise(152, 85, 3), 0.55, 1.06)).astype(np.float32)
     low, high = gentle(h, grade), -gentle(-h, grade)
     gap = high - low
     t = (h - low) / np.maximum(gap, 0.01)
-    at = np.clip(0.5 + 0.9 * w.noise(150, 64, 3), 0.24, 0.76)
+    at = np.clip(0.5 + 0.9 * noise(150, 64, 3), 0.24, 0.76)
     wall = low + gap * smooth(at - 0.07, at + 0.07, t)
     ramp = 0.5 * (low + high)
     if hold.any():
         ramp = np.clip(ramp, -gentle(np.where(hold, -h, 1e4), grade), gentle(np.where(hold, h, 1e4), grade))
     # A gap that would have to be dug or banked up by more than two storeys is none: there the wall stays.
     far = smooth(9, 17, blur(np.abs(ramp - was), 7, CELL))
-    whole = smooth(-0.03, 0.03, w.noise(151, 190, 3) + 0.24 * smooth(5, 34, gap) + 0.12 * cliff + 0.8 * far) * (1 - calm * (1 - far))
+    whole = smooth(-0.03, 0.03, noise(151, 190, 3) + 0.24 * smooth(5, 34, gap) + 0.12 * cliff + 0.8 * far) * (1 - calm * (1 - far))
     ramp = ramp + (blur(ramp, 9, CELL) - ramp) * smooth(8, 30, away)
     # A cliff keeps its own face.
     face = np.hypot(x2, z2)
-    wall = np.clip(wall, was - 11, was + 11)
     ledge = smooth(16, 30, gap) * (1 - smooth(0.45, 0.62, face))
-    # A tall hillside that is steep all the way up goes up in storeys: a step one can stand on, a wall, the next step.
-    storey = 36 * (1 + 0.4 * w.noise(155, 420, 2))
-    lean = 30 * w.noise(156, 190, 2, gain=0.4) + 0.05 * w.xs
-    k = (was + lean) / storey
-    f = k - np.floor(k)
-    # The step lies now low and now high in its storey, and here and there it has crumbled into a slope of scree.
-    low_ = 0.52 + 0.30 * np.clip(w.noise(158, 110, 2), -0.5, 0.5)
-    wide_ = 0.13 + 0.30 * smooth(0.10, 0.30, w.noise(159, 75, 2))
-    beds = (np.floor(k) + 0.36 * f + 0.64 * smooth(low_ - wide_, low_ + wide_, f)) * storey - lean
-    tall = smooth(18, 28, gap) * smooth(0.50, 0.60, face) * (1 - smooth(1.2, 1.4, face))
-    wall = wall + (beds - wall) * tall * smooth(-0.22, 0.02, w.noise(157, 130, 2))
+    # A tall hillside that is steep all the way up goes up in one, two or three storeys, each as high as the others: a step one can stand on,
+    # a wall, the next step. They lie now low and now high, and here and there one has crumbled into a slope of scree.
+    many = np.clip(0.75 + gap / 62 * (1 + 0.5 * noise(155, 260, 2)), 1, 3)
+    u = np.clip(t + (0.55 * noise(156, 120, 2)) * 4 * np.clip(t, 0, 1) * (1 - np.clip(t, 0, 1)) / many, 0, 1)
+    mid, soft = 0.52 + 0.4 * np.clip(noise(158, 90, 2), -0.6, 0.6), 0.12 + 0.28 * smooth(0.12, 0.30, noise(159, 70, 2))
+
+    def stair(n):
+        f = u * n - np.floor(np.minimum(u * n, n - 1e-4))
+        return (np.floor(np.minimum(u * n, n - 1e-4)) + 0.22 * f + 0.78 * smooth(mid - soft, mid + soft, f)) / n
+
+    more = smooth(0.35, 0.65, many - np.floor(many))
+    beds = low + gap * (stair(np.floor(many)) * (1 - more) + stair(np.floor(many) + 1) * more)
+    tall = smooth(20, 34, gap) * smooth(0.50, 0.60, face) * (1 - smooth(1.2, 1.4, face))
+    wall = np.clip(wall, was - 11, was + 11)
+    wall = wall + (np.clip(beds, was - 24, was + 24) - wall) * tall
     wall = wall + (was - wall) * np.maximum((1 - tall) * cliff * smooth(0.75, 1.0, face), ledge)
     # Where the wall is whole the ground runs up to its foot as it did; only in a gap is there a ramp. Steps lower than a man's house are none.
     tallest = blur(cv2.dilate(gap.astype(np.float32), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))), 14, CELL)
@@ -237,11 +243,16 @@ def crisp(w, h, hold, calm, grade=0.46):
 
 
 def crumbs(h, hold, least=70):
-    """A step no longer than a house, with nothing beside it, is no landmark but a crumb: there the ground runs on as if it had never been."""
+    """A step no longer than a house, with nothing beside it, is no landmark but a crumb, and so is a longer one no higher than a man can reach
+    twice: there the ground runs on as if it had never been."""
     gz, gx = np.gradient(h, CELL)
     steep = (np.hypot(gx, gz) > 0.62).astype(np.uint8)
     n, lab, stat, _c = cv2.connectedComponentsWithStats(cv2.dilate(steep, np.ones((3, 3), np.uint8)), connectivity=8)
-    small = np.maximum(stat[:, cv2.CC_STAT_WIDTH], stat[:, cv2.CC_STAT_HEIGHT]) * CELL < least
+    long = np.maximum(stat[:, cv2.CC_STAT_WIDTH], stat[:, cv2.CC_STAT_HEIGHT]) * CELL
+    step = cv2.dilate(h, np.ones((5, 5), np.uint8)) - cv2.erode(h, np.ones((5, 5), np.uint8))
+    high = np.zeros(n, np.float32)
+    np.maximum.at(high, lab.ravel(), step.ravel().astype(np.float32))
+    small = (long < least) | ((long < 2.4 * least) & (high < 7.5))
     small[0] = False
     k = blur(cv2.dilate(small[lab].astype(np.float32), np.ones((5, 5), np.uint8)), 8, CELL)
     out = h + (blur(h, 22, CELL) - h) * np.clip(1.5 * k, 0, 1)

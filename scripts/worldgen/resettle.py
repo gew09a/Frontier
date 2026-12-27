@@ -153,7 +153,7 @@ def lay(h, w, gates, sites, away, rock, lakeside, rivers, coast, say, seed=780, 
         links.append((id, near, 0))
     paths = W.lay(h10, extra, at, links)
     still = np.full(h.shape, 1e3, np.float32)
-    lines, bridges = W.draw(paths, h, rivers, d, half, level, still, still * 0, steepest=STEEP)
+    lines, bridges = W.draw(paths, h, rivers, d, half, level, still, still * 0, steepest=STEEP, wide=w.strict)
     for l, p in zip(lines, paths):
         for e, name in ((0, p['ends'][0]), (-1, p['ends'][1])):
             if name and name.startswith('gate'):

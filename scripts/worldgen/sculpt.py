@@ -56,7 +56,7 @@ FOOT = dict(open=0.74, thick=(26, 78), crest=30, hang=(1.7, 3.0), space=320, big
 RANGES = {'stormcrown': 1.0, 'wyrmspine': 1.0, 'highmarch': 0.55, 'skerrow': 0.35}
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
-STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('the gap at Highanvil',), ('amberveldt',), ('jadewater',), ('sunscar',), ('frostmere',), ('gloamwood',), ('palewaste',)]
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',)]
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
@@ -67,7 +67,7 @@ WISHED = [(1345, 262), (905, -2490), (806, -3050), (1024, -3872), (1385, -470), 
 WISHES = {'palewaste_landmark_2': (1285, -4195), 'stormcrown_landmark_2': (975, -1410)}
 JOINS = [((4136, -1080), (4568, -1048)), ((4456, 20), (4608, -88)), ((4548, 308), (4600, 660)), ((4164, 560), (4600, 660)), ((3704, -844), (3816, -176)), ((1428, -1350), (1492, -1040)), ((1492, -1040), (1288, -1054)), ((912, -388), (1112, -34)), ((1016, -1444), (1058, -1160)), ((1020, 112), (768, 104)), ((1592, -624), (1248, -674)), ((1628, 208), (1458, 500)), ((1328, 116), (1204, 360)), ((1592, -624), (1364, -480)), ((1628, 208), (1572, -60)), ((1020, 112), (1112, -34)), ((1140, -1538), (1384, -1398)), ((1384, -1398), (1284, -1058)), ((424, -1406), (516, -1674)), ((1120, -430), (1112, -34)), ((1120, -430), (776, -578))]
 # Places side by side with a back of rock between them, that shall have a combe through it.
-COMBES = [((-180, -4640), (-20, -4440)), ((220, -4660), (330, -4400)), ((-2340, -4730), (-2200, -4480)), ((816, -4080), (840, -4652)), ((840, -4652), (1308, -4420)), ((1304, -4424), (1508, -4064)), ((-3252, -2632), (-2960, -3120)), ((-2664, -2692), (-3252, -2632)), ((320, -1908), (28, -1780)), ((460, 436), (408, 212)), ((560, 1124), (388, 1428)), ((-176, 308), (-120, 760)), ((392, 1436), (824, 1604))]
+COMBES = [((1636, -1256), (1810, -1420)), ((1700, -950), (1900, -720)), ((1690, -1070), (1970, -1060)), ((-180, -4640), (-20, -4440)), ((220, -4660), (330, -4400)), ((-2340, -4730), (-2200, -4480)), ((816, -4080), (840, -4652)), ((840, -4652), (1308, -4420)), ((1304, -4424), (1508, -4064)), ((-3252, -2632), (-2960, -3120)), ((-2664, -2692), (-3252, -2632)), ((320, -1908), (28, -1780)), ((460, 436), (408, 212)), ((560, 1124), (388, 1428)), ((-176, 308), (-120, 760)), ((392, 1436), (824, 1604))]
 LOOKOUTS = {'wyrmspine_landmark_2': 26, 'wyrmspine_ruin_2': 22, 'wyrmspine_landmark_1': 18}
 SEAM = (-170.0, 25.0)  # metres inside the border where nothing is changed yet, and where all is
 
@@ -761,14 +761,17 @@ def sculpt(done, say, on, made=()):
 
 
 # Mended in finished countries afterwards, as stages of their own: a way along the ground as it lies, and how far to either side the rock is cut back.
-GAPS = {'the gap at Highanvil': [([(820, -1934), (846, -1943), (868, -1953), (890, -1969), (912, -1983), (932, -1984)], 11.0),
+GAPS = {'four passes in Skerrow': [([(-4528, -3264), (-4563, -3280), (-4604, -3289)], 12.0, 0.36), ([(-4244, -3469), (-4230, -3534), (-4231, -3578)], 16.0, 0.36),
+                                   ([(-3624, -3380), (-3630, -3335), (-3622, -3275)], 12.0, 0.36), ([(-4493, -2550), (-4511, -2504), (-4540, -2456)], 16.0, 0.36)],
+        'the gap at Highanvil': [([(820, -1934), (846, -1943), (868, -1953), (890, -1969), (912, -1983), (932, -1984)], 11.0),
                                  ([(814, -1744), (816, -1728), (824, -1713), (836, -1703), (850, -1694), (862, -1688)], 11.0),
                                  ([(1196, -1526), (1218, -1514), (1240, -1500), (1254, -1482), (1274, -1461), (1306, -1455)], 11.0),
                                  ([(1610, -1484), (1626, -1496), (1641, -1508), (1658, -1523), (1674, -1536)], 11.0)]}
 
 
-def widen(done, line, half):
-    """The rock beside a way that is too narrow. The way itself keeps its height, and nothing is banked up."""
+def widen(done, line, half, grade=None):
+    """The rock beside a way that is too narrow. The way itself keeps its height, and nothing is banked up. With a `grade` there was no way yet:
+    a gorge is cut that rises no steeper than that from its lower end to where it meets the ground above."""
     h = done['people']['h'].copy()
     x, z = B.way(line, 5, wild=0, step=4)
     c, r = [slice(int((min(v) - 60 + HALF) / CELL), int((max(v) + 60 + HALF) / CELL) + 1) for v in (x, z)]
@@ -776,10 +779,10 @@ def widen(done, line, half):
     d = np.hypot(xs[..., None] - x, zs[..., None] - z)
     level = H.ease(np.minimum.reduce([H.sample(h, x + a, z + b, CELL) for a, b in ((0, 0), (4, 0), (-4, 0), (0, 4), (0, -4))]), 1.5)
     s = H.along(x, z)
-    level = Road.limit(level, s, 0.36, np.isin(np.arange(len(s)), (0, len(s) - 1)), 400)
+    level = Road.limit(level, s, 0.36, np.isin(np.arange(len(s)), (0, len(s) - 1)), 400) if grade is None else np.min(level[None] + grade * np.abs(s[:, None] - s[None]), 1)
     near, i = d.min(-1), d.argmin(-1)
     end = np.minimum(s, s[-1] - s)[i]
-    wide = half * (0.55 + 0.45 * smooth(0, 16, end)) + 3 * fbm(xs.astype(np.float32), zs.astype(np.float32), SEED + 795, 30, 2)
+    wide = half * (0.55 + 0.45 * smooth(0, 16, end) if grade is None else 1) + (3 if grade is None else 1.5) * fbm(xs.astype(np.float32), zs.astype(np.float32), SEED + 795, 30, 2)
     cut = level[i] + 0.12 * near + 2.3 * np.maximum(near - wide, 0)
     part = h[r, c]
     h[r, c] = np.minimum(part, np.where(near < 45, cut, 1e9))
@@ -797,13 +800,13 @@ def anew(done, say, grows, base):
                 out = pickle.load(f)
         elif on[0] in GAPS:
             say('stage', k, *on)
-            for line, half in GAPS[on[0]]:
-                out = widen(out, line, half)
+            for gap in GAPS[on[0]]:
+                out = widen(out, *gap)
             out = levelled(out, made, say)
             xs, zs = np.meshgrid(np.linspace(-HALF, HALF, base['region'].shape[1]), np.linspace(-HALF, HALF, base['region'].shape[0]))
-            beside = np.min([np.hypot(xs - x, zs - z) for line, _half in GAPS[on[0]] for x, z in line], 0) < 70
+            beside = np.min([np.hypot(xs - x, zs - z) for gap in GAPS[on[0]] for x, z in gap[0]], 0) < 70
             maps = grows(dict(done, **{q: out[q] for q in ('people', 'water', 'shape')}, sculpt=out))['maps']
-            out['maps'] = {q: np.where(beside, m, base[q]).astype(np.uint8) for q, m in maps.items()}
+            out['maps'] = {q: np.where(beside, m, (out.get('maps') or base)[q]).astype(np.uint8) for q, m in maps.items()}
             with open(path, 'wb') as f:
                 pickle.dump(out, f, protocol=4)
         else:
