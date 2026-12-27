@@ -119,6 +119,8 @@ export function installGameDebug(game: Game): GameDebug {
     frames() { return game.meter.take(); },
     get fps() { return game.fps; },
     get frameMs() { return game.frameMs; },
+    get cardMs() { return renderer.cardMs; },
+    get size() { return [Math.floor(renderer.width * renderer.pixelRatio), Math.floor(renderer.height * renderer.pixelRatio)] as const; },
     get cpu() { return { ...game.cpu }; },
     stands(r) { const p = state.me; return p ? game.standsWithin(p.x, p.z, r) : 0; },
     get drawCalls() { return renderer.stats.drawCalls; },
