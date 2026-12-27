@@ -271,6 +271,13 @@ Measured on one machine without a graphics card, processor slowed down six times
 
 **A server that writes down why it is slow (M12, round six), 2026-12-26, evening.** On the public server a step of the world took 50 ms on average and up to 1.5 s from 17:12 on, with five players and later with one; it had been so more mildly in the afternoon. It is NOT found yet: in the simulation alone no place of the continent, no camp and no fight costs more than 1.5 ms. From now on such a server looks over its own shoulder (`packages/server/src/net/slowness.ts`): lines that begin with `[slow]` say how slow, where people are (no names), what is awake, and which functions the time goes into.
 
+**The Cinderlands, the Wyrmspine and Stormcrown are made anew (M12, round six), 2026-12-26, evening.** The owner's order of the morning: mountains made for play, and nobody climbs a wall.
+- **The land:** basins and terraces with edges, joined by passes that are seen from afar, mostly two ways round, most places a minute or less apart; volcanoes with gullies, lava and rivers that begin and end somewhere. The climbing limit of 40 degrees holds in all three.
+- **Everything that stood there has moved along** (`scripts/settle.ts`, `docs/SETTLE.md`): people, camps, quests, holds, finds, ways of the Host. Checked with real feet: 742, 471 and 424 things, none out of reach.
+- In Stormcrown Her Ledges, the Long Drive and the Near Cloud stand 330 to 480 m elsewhere; 120 finds have moved.
+- **The arrow on the map** no longer leads round a whole town because its street bends (ten gates in seven countries).
+- **Whoever logged out there** may stand in rock or in the air until the search for good ground is in (under work): `/goto` helps, or the waystone.
+
 Known gaps in it:
 - The machines that check it have no graphics card and draw 4 to 24 pictures a second. How fast it is on a real one is known only from the owner's `perf.log`.
 - The abbey for two, for four, and at levels 10, 11 and 13 has not been measured since it became dangerous, and nobody but a script has played it that way.
