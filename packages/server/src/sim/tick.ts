@@ -54,6 +54,8 @@ const SYSTEMS: readonly System[] = [
 /** Told how long each part of a step took, while somebody wants to know (net/slowness.ts). Null: nobody does, and nobody asks the clock. */
 let timed: ((system: string, zone: string, ms: number) => void) | null = null;
 export const timeSystems = (tell: typeof timed): void => { timed = tell; };
+/** For the parts of a step that are no system: sending, saving. */
+export const timing = (): typeof timed => timed;
 
 /**
  * Advance one zone by exactly one 50 ms tick. A system that fails as a whole does not take the
