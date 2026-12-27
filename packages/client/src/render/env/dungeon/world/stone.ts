@@ -77,13 +77,18 @@ vec3 outgoingLight;
 ${PLAIN ? '' : /* glsl */`
   if ( uKeyDir.w > 0.5 ) {
     vec3 to = ( viewMatrix * vec4( uKeyDir.xyz, 0.0 ) ).xyz; float face = dot( normal, to );
-    if ( face > 0.0 ) { float sun = keyAt( vHallAt + uKeyDir.xyz * 0.12 ) * smoothstep( 0.0, 0.12, face ); lit += uKeyHue * face * sun; glint += uKeyHue * pow( max( dot( normal, normalize( to + eye ) ), 0.0 ), 34.0 ) * sun * gloss * 0.5; }
+    if ( face > 0.0 ) {
+      float sun = keyAt( vHallAt + uKeyDir.xyz * 0.12 ) * smoothstep( 0.0, 0.12, face );
+      if ( uNets.x > 0.0 ) {
+        // Under water light comes in a net, and the net wanders.
+        vec2 q = ( vHallAt.xz + uKeyDir.xz * vHallAt.y ) * 0.16; float t = uPulse * uNets.y;
+        float net = 1.0 - 3.2 * abs( sunkNoise( q + vec2( t * 0.10, t * 0.03 ) + sunkNoise( q * 0.7 ) ) - sunkNoise( q * 1.13 + vec2( 4.0 - t * 0.05, 9.0 + t * 0.09 ) ) );
+        sun *= 1.0 - 0.35 * uNets.x + 1.5 * uNets.x * smoothstep( 0.30, 0.95, net );
+      }
+      lit += uKeyHue * face * sun; glint += uKeyHue * pow( max( dot( normal, normalize( to + eye ) ), 0.0 ), 34.0 ) * sun * gloss * 0.5;
+    }
   }
-  if ( uNets.x > 0.0 && vUp > 0.05 ) {
-    vec2 q = vHallAt.xz * 0.16 + vHallAt.y * 0.05; float t = uPulse * uNets.y;
-    float net = 1.0 - 3.2 * abs( sunkNoise( q + vec2( t * 0.10, t * 0.03 ) ) - sunkNoise( q * 1.13 + vec2( 4.0 - t * 0.05, 9.0 + t * 0.09 ) ) );
-    lit *= 1.0 + uNets.x * smoothstep( 0.35, 0.95, net ) * vUp;
-  }`}
+`}
   for ( int i = 0; i < ${LAMPS}; i ++ ) {
     vec3 to = uLampAt[ i ].xyz - vHallAt; float d = length( to ), fall = max( 1.0 - d / uLampAt[ i ].w, 0.0 );
     if ( fall <= 0.0 ) continue;
