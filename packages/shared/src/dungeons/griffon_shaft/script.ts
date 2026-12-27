@@ -79,7 +79,7 @@ export const BOSSES: readonly BossDef[] = [
     ],
   },
   {
-    id: 'night_shift', enemy: 'nock', room: 'crosscut', x: 43, z: 21, yaw: W, optional: true, seals: ['yard_gate'], pace: [1, 0.5, 0.45], enrageMs: [520_000, 420_000, 380_000], loot: 'night_shift',
+    id: 'night_shift', enemy: 'nock', name: 'The Night Shift', room: 'crosscut', x: 43, z: 21, yaw: W, optional: true, seals: ['yard_gate'], pace: [1, 0.5, 0.45], enrageMs: [520_000, 420_000, 380_000], loot: 'night_shift',
     twin: { enemy: 'latch', x: 46, z: 27.4, yaw: W, withinMs: [22_000, 13_000, 11_000], share: 0.3, falls: 'Get up! They only pay us if there\'s one of us!', rises: 'Right. Where were we?' },
     phases: [
       { below: 1, enter: [{ t: 'say', text: 'Evening. We\'re on the books. He is. I\'m the hat.' }], every: [{ ms: [21_000, 18_000, 16_000], first: 9000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: kegs(1) }], [{ t: 'hazard', runs: kegs(2) }], [{ t: 'hazard', runs: kegs(3) }]] }] }] },
