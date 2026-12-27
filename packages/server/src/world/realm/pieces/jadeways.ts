@@ -14,7 +14,7 @@ export const jadeSpot = lay('jadewater', [
   way('aseason', place('gardens'), town('verdance'), 0.4),
   way('air', town('breath'), place('courts'), 0.45),
   // Between Verdance and the Courts everybody comes by here, and for a minute there is nobody else.
-  way('sweeps', place('courts'), town('verdance'), 0.25, 44),
+  way('sweeps', place('courts'), town('verdance'), 0.2, 44),
   way('cheese', place('leaning_house'), town('verdance'), 0.5),
   way('spear', town('breath'), place('knuckles'), 0.5),
   way('halfway', town('fever'), place('last_wet_stone'), 0.5),
@@ -26,7 +26,7 @@ export const jadeSpot = lay('jadewater', [
   way('thinsoup', town('steps'), place('stair_mouth'), 0.45),
   way('ninehundred', town('steps'), place('falls'), 0.28),
   way('parrot', town('verdance'), place('gutters'), 0.5),
-  way('signpost', town('breath'), town('fever'), 0.5),
+  way('signpost', town('breath'), town('fever'), 0.7),
   way('callmejack', place('knuckles'), place('courts'), 0.5),
   way('thewax', place('loud_house'), place('temple_yard'), 0.4),
   way('onestep', town('steps'), place('terraces'), 0.6),

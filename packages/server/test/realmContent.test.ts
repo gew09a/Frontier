@@ -4,6 +4,8 @@ import { inflateSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { unpackPlan, type BakedPlan } from '../../shared/src/realm/bake.ts';
 import { installRealLand } from '../src/world/land.ts';
+import '../src/world/realm/pieces/index.ts';
+import { lays } from '../src/world/realm/pieces/lay.ts';
 
 /** Every region that is in BOOKS has to be something one can play from one end to the other. */
 beforeAll(() => { installRealLand(); });
@@ -15,6 +17,12 @@ describe('the plans of all regions', () => {
     const first = BOOKS[0]!, file = readFileSync(new URL(`../../shared/assets/realm/${first.id}.json`, import.meta.url), 'utf8');
     expect(written(packPlan(freshPlan(first))) === file, 'layout code has changed: raise PLAN_VERSION in realm/bake.ts, and bake').toBe(true);
     // Seventeen seconds of work; five times that where three others work beside it.
+  }, 240_000);
+  it('come with the spots at which one is met on the ways, so that no start of the world has to look for them: the same script', () => {
+    settleRealm(); expect(lays().length).toBeGreaterThan(1);
+    expect(lays().filter((l) => !l.holds()).map((l) => l.region)).toEqual([]);
+    // Who lives in the open country is not in the key: whoever changes that, or how lay.ts chooses, raises LAID_VERSION there.
+    for (const l of lays()) expect(JSON.parse(readFileSync(l.file, 'utf8')), `${l.region}: raise LAID_VERSION in pieces/lay.ts, and bake`).toEqual(l.fresh());
   }, 240_000);
   it('put the same walls in front of a browser as in front of the server, in a few kilobytes each', () => {
     let bytes = 0;
