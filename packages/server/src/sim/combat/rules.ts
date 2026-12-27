@@ -1,6 +1,6 @@
 import { MOUTH_REACH, UNDER_M, joined, sheetOf, theMouths, trueDx, trueX, CLASSES, DIVING, INTERP_DELAY_MS, RANGE_TOLERANCE, SWIM_DEPTH, WEAK_BELOW, apart, lineOfSightBlocked, talentMods, type TargetState } from '@frontier/shared';
 import { isAloft, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
-import type { Zone } from '../zone.ts';
+import { around, type Zone } from '../zone.ts';
 import { PLAIN_ATTACKER, type Attacker } from './model.ts';
 
 /** Small shared questions about entities. Everything here is a pure read. */
@@ -24,8 +24,13 @@ export const livingEnemy = (zone: Zone, id: number | null): EnemyEntity | null =
 
 /** Over the ground, or straight through the water (shared diving.ts). */
 export const distance = (a: Entity, b: Entity): number => apart(a.move, b.move);
-/** How high the middle of a circle lies that comes from this one or lands on it: only whoever is under water has a height of his own. */
-export const heightOf = (e: Entity): number | undefined => (e.move.mode === DIVING ? e.move.y : undefined);
+/** How high the middle of a circle lies that comes from this one or lands on it: only whoever is under water has a height of his own, and everybody in a place where height counts. */
+export const heightOf = (zone: Zone, e: Entity): number | undefined => (e.move.mode === DIVING || zone.collision.floors ? e.move.y : undefined);
+/** Where height counts a blow reaches so far up and down: a stair, a kerb, somebody in the air, and nobody on the gallery over it. */
+export const LEVEL_M = 3;
+/** What reaches no further than this is a blow, and no shot. */
+export const CLOSE_M = 6;
+export const onLevel = (zone: Zone, a: { move: { y: number } }, b: { move: { y: number } }): boolean => !zone.collision.floors || Math.abs(a.move.y - b.move.y) <= LEVEL_M;
 /** Range is measured to the target's edge, so big enemies are not harder to reach. */
 export const edgeDistance = (from: Entity, to: Entity): number => distance(from, to) - to.radius;
 
@@ -100,6 +105,7 @@ const TALL = 0.9;
 /** How far somebody is above or below the middle of a circle. `y`: that of a circle under water; without it, it lies on the ground, or on the water over whoever is down there. */
 export function offLevel(zone: Zone, e: Entity, y: number | undefined): number {
   if (y === undefined && e.move.mode !== DIVING) return 0;
+  if (zone.collision.floors) return y === undefined || Math.abs(e.move.y - y) <= LEVEL_M ? 0 : Infinity;
   const { collision: c } = zone, at = y ?? ((c.under ?? c).water?.(e.move.x, e.move.z)?.level ?? e.move.y + SWIM_DEPTH) - SWIM_DEPTH;
   return Math.max(0, Math.abs(e.move.y - at) - TALL);
 }
@@ -107,7 +113,7 @@ export function offLevel(zone: Zone, e: Entity, y: number | undefined): number {
 export function inCircle(zone: Zone, side: Entity['kind'], x: number, z: number, r: number, max: number, y?: number): Entity[] {
   // 2 m covers the biggest body radius, which the grid (centres only) does not know about.
   const off = zone.underland ? acrossFrom(x, z) : 0, test = (e: Entity): boolean => e.kind === side && e.state !== 'dead' && !isAloft(e) && Math.hypot(trueDx(x, e.move.x), e.move.z - z, offLevel(zone, e, y)) <= r + e.radius;
-  const hits = zone.grid.query(x, z, r + 2, found).filter(test);
+  const hits = around(zone, x, z, r + 2, found).filter(test);
   // Near the mouth of a cave a circle reaches over the line.
   if (off !== 0) for (const e of zone.grid.query(x + off, z, r + 2, found)) if (joined(x, z, e.move.x, e.move.z) && test(e)) hits.push(e);
   if (hits.length > 1) hits.sort((a, b) => Math.hypot(trueDx(x, a.move.x), a.move.z - z) - Math.hypot(trueDx(x, b.move.x), b.move.z - z));

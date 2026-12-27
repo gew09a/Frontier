@@ -18,6 +18,11 @@ export interface Database {
   tx<T>(fn: (sql: Sql) => Promise<T>): Promise<T>;
   /** Several questions about one and the same moment. Nothing can be changed in there, so nobody has to own anything for it. */
   look<T>(fn: (sql: Sql) => Promise<T>): Promise<T>;
+  /**
+   * A question nobody in the game waits for, and which may be a heavy one: it gets `ms` and no more, on one connection. That it was too
+   * slow says nothing about the database: everything else goes on as if it had never been asked.
+   */
+  aside<T>(ms: number, fn: (sql: Sql) => Promise<T>): Promise<T>;
   readonly up: boolean;
   /** How long it has been unreachable, 0 while it is up. */
   readonly downForMs: number;
@@ -112,22 +117,25 @@ export function openDatabase(opts: { url: string; log(line: string): void; owner
   pool.on('error', down);
   later(CHECK_EVERY_MS);
 
-  const bind = (target: pg.Pool | pg.PoolClient): Sql => async <R>(text: string, params?: readonly unknown[]) => {
+  /** The same, without drawing any conclusion from it. */
+  const calmly = (err: unknown): unknown => (FAULTS.has(sqlState(err)?.slice(0, 2) ?? '') ? err : new DatabaseUnavailable(reason(err), { cause: err }));
+
+  const bind = (target: pg.Pool | pg.PoolClient, sorted = translate): Sql => async <R>(text: string, params?: readonly unknown[]) => {
     try {
       const r = await target.query(text, params as unknown[] | undefined);
       return { rows: r.rows as R[], count: r.rowCount ?? 0 };
-    } catch (err) { throw translate(err); }
+    } catch (err) { throw sorted(err); }
   };
 
   const plain = bind(pool);
   /** `begin` opens the transaction: with the fence, or in a way in which nothing can be written. */
-  const within = async <T>(begin: (sql: Sql) => Promise<void>, fn: (sql: Sql) => Promise<T>): Promise<T> => {
+  const within = async <T>(begin: (sql: Sql) => Promise<void>, fn: (sql: Sql) => Promise<T>, sorted = translate): Promise<T> => {
     let client: pg.PoolClient;
-    try { client = await pool.connect(); } catch (err) { throw translate(err); }
+    try { client = await pool.connect(); } catch (err) { throw sorted(err); }
     // The pool stops listening while a client is checked out; the failing statement reports it anyway.
     const ignore = (): void => {};
     client.on('error', ignore);
-    const sql = bind(client);
+    const sql = bind(client, sorted);
     let broken = false;
     try {
       await begin(sql);
@@ -154,6 +162,10 @@ export function openDatabase(opts: { url: string; log(line: string): void; owner
       }, fn);
     },
     look: (fn) => within(async (sql) => { await sql('begin isolation level repeatable read, read only'); }, fn),
+    async aside(ms, fn) {
+      if (downSince !== null) throw new DatabaseUnavailable('the database is away');
+      return within(async (sql) => { await sql('begin read only'); await sql("select set_config('statement_timeout', $1, true), set_config('lock_timeout', $1, true), set_config('jit', 'off', true)", [String(ms)]); }, fn, calmly);
+    },
     get up() { return downSince === null; },
     get downForMs() { return downSince === null ? 0 : performance.now() - downSince; },
     onChange(listener) { listeners.add(listener); },

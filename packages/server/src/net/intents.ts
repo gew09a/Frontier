@@ -96,7 +96,7 @@ const HANDLERS: Handlers = {
     // Takes off on the step the key was pressed on, so that the client can do the same at once.
     if (cmd.k === 'fly') return void queueAction(player.control, { t: 'fly', on: cmd.on ?? null, seq: Math.min(cmd.seq ?? 0, player.control.receivedSeq) }, now);
     // On a server where others play it can be read afterwards what came out of nowhere.
-    if (dev === 'own') log(`[dev] ${player.name}: ${describeDev(cmd)}${desk.whom(cmd)}`);
+    if (dev === 'own' && !(cmd.k === 'accounts' && cmd.again)) log(`[dev] ${player.name}: ${describeDev(cmd)}${desk.whom(cmd)}`);
     if (isForDesk(cmd)) desk.run(player, cmd); else runDevCommand(world, player, cmd);
   },
   interact: act,

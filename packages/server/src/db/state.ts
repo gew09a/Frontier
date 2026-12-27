@@ -56,6 +56,8 @@ export interface LoadedCharacter {
   forgot?: boolean;
   /** How long ago they were last stored. Null: never. */
   awayMs?: number | null;
+  /** How long he has been played so far, as far as anybody has counted (migration 022). */
+  playedMs?: number;
   state: CharacterState;
 }
 

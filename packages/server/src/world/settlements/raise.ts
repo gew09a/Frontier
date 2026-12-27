@@ -1,10 +1,11 @@
 import { performance } from 'node:perf_hooks';
-import { fitBuildings, isFromBefore, isLaidOut, isPlanned, layoutKey, layoutWithin, moveIn, planWithin, townBuilt, type TownLayout } from '@frontier/shared/settlements';
+import { fitBuildings, isFromBefore, isLaidOut, isPlanned, layOf, layoutKey, layoutWithin, moveAlong, moveIn, planWithin, townBuilt, type TownLayout } from '@frontier/shared/settlements';
 import { holdOfSite } from '@frontier/shared';
 import { AFTER, putUp, type Round } from '../../sim/building.ts';
 import type { Zone } from '../../sim/zone.ts';
 import { stir } from '../../sim/regions.ts';
 import { setSafe, type SafeCircle } from '../../sim/safe.ts';
+import { lotsOn, savedOn } from './landLots.ts';
 import { oldLots } from './oldLots.ts';
 import { folkKey } from './people.ts';
 import { touch } from './towns.ts';
@@ -38,18 +39,34 @@ export function raiseTowns(w: Towns): void {
   }
   const stop = performance.now() + (next ? (next.layout === null && best < LATE_M ? HURRY_MS : SLICE_MS) : IDLE_MS), more = (): boolean => performance.now() < stop;
   if (next && !settled(w, next, more)) return;
+  // Whose buildings have to look for their lots does not wait until somebody comes by.
+  if (!next) for (const t of w.all.values()) if (!t.fitted) { if (!settled(w, t, more)) return; }
   // One tick thinks the last of it out, the next one builds: both at once would be felt.
   if (next) { const ready = isLaidOut(next.s), layout = layoutWithin(next.s, more); if (layout && ready) raise(w, next, layout); } else if (ahead) planWithin(ahead.s, more);
 }
 /** Now, whatever it takes: for tests and dev commands. */
 export function raiseNow(w: Towns, t: Town): void { while (follow(w.zone, () => true)); settled(w, t, () => true); for (let i = 0; i < 3 && t.builtKey !== layoutKey(t.s); i++) raise(w, t, layoutWithin(t.s, () => true)!); while (follow(w.zone, () => true)); }
 
-/** A town out of an old save finds its buildings a place in the new plan before anybody sees it. */
+/**
+ * Before anybody sees a town out of a save, its buildings find their lots. One from before the towns grew by rule moves into the new plan, by where its lots lay then.
+ * Any other one stays, unless the land has been worked over: then the lots lie elsewhere under their names, and every building goes to the nearest one, as measured from
+ * where it stood. Once: from then on the save says where they lie (`lay`), and on the same land nothing is any further than it was.
+ */
 function settled(w: Towns, t: Town, more: () => boolean): boolean {
-  if (!isFromBefore(t.s)) return true;
-  if (!planWithin(t.s, more) || !moveIn(t.s, more, oldLots(t.s.id))) return false;
-  touch(w, t); return true;
+  const { s } = t; if (t.fitted) return true; const before = JSON.stringify([s.built, s.works, s.lay ?? {}]);
+  if (![...s.built, ...s.works].some((b) => b.lot !== 'green' && b.lot !== 'ring')) return t.fitted = true;
+  if (!planWithin(s, more)) return false;
+  if (isFromBefore(s)) { if (!moveIn(s, more, oldLots(s.id))) return false; w.log(`${s.name} (${s.id}): from a save of the first towns; every building stands on the lot next to where it was.`); }
+  else {
+    const land = s.lay ? null : savedOn(t.written), known = land && lotsOn(land, s.id), lay = s.lay, was = (lot: string): { x: number; z: number } | null => { const q = lay?.[lot]; return q ? { x: q[0], z: q[1] } : known?.get(lot) ?? null; };
+    const moved = moveAlong(s, was), far = moved.reduce((m, q) => Math.max(m, q.m ?? 0), 0), none = moved.filter((q) => q.m === null).map((q) => q.kind);
+    if (moved.length) w.log(`${s.name} (${s.id}): the land is another one than it was saved on${land ? ` (${land})` : ''}; ${moved.length} of its buildings stand elsewhere now, each on the free lot nearest to where it was, at most ${Math.round(far)} m from there${none.length ? `, and there is no ground left for ${none.join(', ')}` : ''}.`);
+    else if (land) w.log(`${s.name} (${s.id}): ${known ? `saved on the land of ${land}, every building stands on its lot` : 'where its lots lay is written down nowhere, every building keeps the lot of its name'}.`);
+  }
+  t.fitted = true; s.lay = layOf(s); if (JSON.stringify([s.built, s.works, s.lay]) !== before) touch(w, t); return true;
 }
+/** With the town goes where its lots lie, for the day when the land is another one. */
+function remember(w: Towns, t: Town): void { const lay = layOf(t.s); if (JSON.stringify(lay) !== JSON.stringify(t.s.lay ?? {})) { t.s.lay = lay; touch(w, t); } }
 function raise(w: Towns, t: Town, layout: TownLayout): void {
   const { zone } = w, { s } = t;
   // The plan may be a newer one than the one it was built by: what has lost its ground closes. Told with the next news.
@@ -60,6 +77,7 @@ function raise(w: Towns, t: Town, layout: TownLayout): void {
     // Something stands on another lot now: this layout is not the right one any more.
     if (layoutKey(s) !== key) return;
   }
+  remember(w, t);
   t.layout = layout.structures.length > 0 ? layout : null;
   t.builtKey = layoutKey(s);
   t.folkKey = folkKey(t);
