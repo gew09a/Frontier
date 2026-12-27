@@ -1,12 +1,12 @@
 import { mulberry32 } from '@frontier/shared';
-import { block, clump, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
-import { iron, stone, timber, type Detail } from './carpentry.ts';
-import { part, type Prop } from './prop.ts';
+import { block, clump, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
+import { iron, stone, timber, type Detail } from '../carpentry.ts';
+import { part, type Prop } from '../prop.ts';
 
 /**
  * The west front of Saint Orla's, as one finds it from the land: a gable without a roof behind it, a
  * doorway with the dark in it, half a tower, and the line the river has drawn on all of it. Stands on
- * the colliders of shared/src/dungeons/doors.ts; its doorway is at the origin and looks along +z.
+ * the colliders of shared/src/dungeons/fronts.ts; its doorway is at the origin and looks along +z.
  */
 const TAU = Math.PI * 2;
 /** Coursed blocks with a ragged top: `top(x)` says how high the wall still stands. */
