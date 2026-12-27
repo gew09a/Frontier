@@ -16,6 +16,7 @@ import { neighbourly } from './borders.ts';
 import { LANE_CALM_M, LANE_CLEAR_M, laneDistance } from './lanes.ts';
 import { NEAR_M, OFF_ROAD_M, WIDE_M, askedFor, baseOf, weakest } from './entry.ts';
 import { dry, fits, landKey, surveyOf, type Spot } from './ground.ts';
+import { toHold } from './held.ts';
 import { fromTowns, furtherBack, standOff, standOffTown, toRoad } from './quiet.ts';
 import type { Door } from './hubs.ts';
 import { oneOf } from './alone.ts';
@@ -201,13 +202,6 @@ function kept(m: Map<number, Standing | null>, gx: number, gz: number, make: () 
 const townsFor = new WeakMap<object, RegionPlan['safe']>();
 /** Every village and town there is: a garden is no less quiet because the border runs behind it. */
 const towns = (): RegionPlan['safe'] => { const key = landKey(); let all = townsFor.get(key); if (!all) townsFor.set(key, all = BOOKS.flatMap((b) => planOf(b.id)?.safe.filter((s) => s.town) ?? [])); return all; };
-const holdsFor = new WeakMap<object, readonly Spot[]>();
-/** What somebody has to hold against those who come for it. Whoever stood there by chance came on top of them, and one was hurt before it began. */
-function toHold(plan: RegionPlan, x: number, z: number): number {
-  let all = holdsFor.get(plan);
-  if (!all) { const ids = new Set((BOOKS.find((b) => b.id === plan.region)?.tales ?? []).flatMap((t) => t.goals.flatMap((g) => (g.t === 'defend' ? [g.thing] : [])))); holdsFor.set(plan, all = plan.things.filter((t) => ids.has(t.id)).map((t) => ({ x: t.x, z: t.z }))); }
-  let d = Infinity; for (const t of all) d = Math.min(d, hypot(t.x - x, t.z - z)); return d;
-}
 /** So far back somebody goes who has been thrown down beside a road or a village. */
 const BACK_M = 48;
 /** Whether anybody has his place here, and who. Whoever would attack people on a road, or at something they have to hold, has it further back; and where there is no room he lets them pass. */

@@ -1,4 +1,5 @@
 import { PEOPLE, PLACES, type PersonId, type PlaceId } from '@frontier/shared';
+import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { Piece } from '../../vale/pieces.ts';
 import { across, passing } from './passing.ts';
 import { squareOf, wayFrom, type P } from './road.ts';
@@ -8,6 +9,7 @@ import { squareOf, wayFrom, type P } from './road.ts';
  * Company does, and those who come up on the way have all had something to do with it, or with those who are owed.
  */
 const later = passing((p) => p.level >= 16 && p.level <= 23, 20), at = (id: string): P => { const { x, z } = PLACES[`elderwood:${id}` as PlaceId]; return { x, z }; };
+const did = (p: PlayerEntity, ...ids: readonly string[]): boolean => ids.some((id) => p.tales.done.includes(`tale:elderwood:${id}`) || p.tales.active.some((t) => t.id === `tale:elderwood:${id}`));
 const wood = (hub: string): P => squareOf('elderwood', hub), by = (who: string): P => { const { x, z } = PEOPLE[`elderwood:${who}` as PersonId]; return { x, z }; };
 /** Beside the straight line: people go round the hill and not over it. */
 const off = (p: P, x: number, z: number): P => ({ x: p.x + x, z: p.z + z });
@@ -89,4 +91,37 @@ const SORRY: Piece = later({
   share: 0.35, coins: 46,
 }, () => across(at('weeping_rows'), at('stumps'), 590));
 
-export const DEEPWOOD: readonly Piece[] = [COUGH, JAR, ECHO, JURY, BEETROOT, ROPE, SORRY];
+/** Counsel says that it can be done late. So they have begun. */
+const PLEASE: Piece = later({
+  roams: true, id: 'please', title: 'Or Is It Autumn', body: 'folk_farmer', name: 'A Man Who Is Asking', comes: 'A man is coming towards you backwards, so as not to turn his back on a tree', meant: (p) => p.level >= 17 && p.level <= 23 && did(p, 'asked_late', 'clauses', 'eleven_short'),
+  opens: [['Don\'t look at the axe. I\'m only asking.', 2800], ['"Please. May I." It\'s for a cradle.', 3000], ['It hasn\'t said no. How long do they take?', 3000]],
+  goes: 'If it says yes, SHOUT!', left: 'He has asked again, a little louder.',
+  stands: 'A leaf comes down. It is not certain what that means',
+  stays: [['Is that a yes? Or is it autumn?', 3000], ['My father never asked. He\'d eleven children, and not a straight floor in the house.', 4200], ['I\'ll wait. You have my dinner. It doesn\'t seem right, to eat in front of it.', 3800]],
+  end: { good: 'It was a yes, or it was autumn.', bad: 'Behind you somebody says "please" to a tree.' },
+  share: 0.3, coins: 11, goods: { stew: 1 },
+}, () => wayFrom('elderwood', wood('rootholm'), wood('last_sill'), 190));
+
+/** What they burn at the gates of Dawnreach used to stand here. Now and then somebody notices. */
+const HUMS: Piece = later({
+  roams: true, id: 'it_hums', title: 'It Flickered at the Bridge', body: 'merchant', name: 'A Merchant With a Lamp', comes: 'A man in a good coat is walking from tree to tree, and holds a lamp up to each of them', meant: (p) => p.level >= 17 && p.level <= 23 && did(p, 'signed', 'asked_late'),
+  opens: [['I bought it in Fairlode. It was very dear. It hums.', 3200], ['My wife said good night to it, and it said it back.', 3200], ['So I\'ve come to ask whose it is.', 2600]],
+  goes: 'It\'s gone quite BRIGHT! Do you live near here?', left: 'He is holding it up to the next, and shaking his head.',
+  stands: 'He is holding it up to your face',
+  stays: [['No. It doesn\'t know you. It flickered at the bridge, back there.', 3600], ['One feels such a fool. One goes up to a door, and says, "Is it here?"', 3800], ['You have the oil. I shan\'t fill it again. I\'d like it to go out at home.', 3800]],
+  end: { good: 'The lamp did not know you. It was very polite about it.', bad: 'Behind you a light is going from tree to tree.' },
+  share: 0.3, coins: 40, goods: { potion: 1 },
+}, () => wayFrom('elderwood', wood('mossmouth'), wood('rootholm'), 300));
+
+/** They like to have things ready. */
+const BASKET: Piece = later({
+  roams: true, id: 'name_sewn_in', title: 'There Was a Name Sewn In', body: 'folk_farmwife', name: 'A Woman With a Basket', comes: 'A woman with a basket on her hip is coming towards you, and holds the other hand behind her back', meant: (p) => p.level >= 17 && p.level <= 23 && did(p, 'eleven_short', 'bundles', 'dressings'),
+  opens: [['I do their washing. Somebody has to.', 2800], ['They leave it on the step, folded, with a fly. I never know what to do with the fly.', 4000], ['There was a name sewn in one, this week. It was mine.', 3400]],
+  goes: 'If you\'re hurt, don\'t SAY so! Not out loud!', left: 'She is going home the other way round.',
+  stands: 'She is showing you both her hands',
+  stays: [['There\'s nothing the matter with me. Is there? Look. Not a scratch.', 3600], ['They\'re only being careful. They like to have things ready.', 3400], ['You take it. It\'s clean. I\'ve boiled it three times, and one can still read it.', 3800]],
+  end: { good: 'You have a very clean bandage. One can still read it.', bad: 'Behind you somebody is saying that there is nothing the matter with her.' },
+  share: 0.3, coins: 9, goods: { potion: 2 },
+}, () => across(at('silk_water'), wood('last_sill'), 170));
+
+export const DEEPWOOD: readonly Piece[] = [COUGH, JAR, ECHO, JURY, PLEASE, HUMS, BASKET, BEETROOT, ROPE, SORRY];
