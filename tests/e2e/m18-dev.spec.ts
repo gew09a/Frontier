@@ -206,11 +206,14 @@ test('the one who runs the game sees everybody, goes to them and helps; nobody e
     await db.end();
     await his.keyboard.press('F10');
     await panel(his).locator('.town__tab', { hasText: 'Accounts' }).click();
-    const page = panel(his).locator('.accts'), list = page.locator('.accts__list .acct'), hers_ = page.locator('.acct[data-account="dev.two"]');
+    const page = panel(his).locator('.accts'), list = page.locator('.accts__list .arow'), hers_ = page.locator('.arow[data-account="dev.two"]');
     await expect(list).toHaveCount(100);
     await expect(page.locator('[data-filter=all]')).toContainText('120'); await expect(page.locator('[data-filter=now]')).toContainText('2');
-    await expect(hers_).toContainText('Online now'); await expect(hers_).toContainText('Isolde'); await expect(page.locator('.acct[data-account="dev.one"]')).toContainText('you');
+    await expect(hers_).toContainText('Online now'); await expect(hers_).toContainText('Isolde'); await expect(page.locator('.arow[data-account="dev.one"]')).toContainText('you');
     await expect(page).toContainText('Time played is counted since');
+    // What is written there can be read: dark on light, whatever other windows call their parts.
+    const dark = await hers_.locator('.arow__who, .arow__cell > div:first-child, .achar__name').evaluateAll((all) => all.map((e) => { const [r, g, b] = getComputedStyle(e).color.match(/[\d.]+/g)!.map(Number); return (r! * 3 + g! * 6 + b!) / 10; }));
+    expect(dark.length).toBeGreaterThan(4); expect(Math.max(...dark)).toBeLessThan(110);
     await snap(his, 'm18-accounts');
     await page.getByRole('button', { name: 'Further' }).click();
     await expect(list).toHaveCount(20); await expect(page).toContainText('101 to 120 of 120');

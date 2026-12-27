@@ -36,7 +36,7 @@ export function accountsPage(ui: Ui, page: HTMLElement, win: Win, show: (id: num
   button(top, 'Refresh', () => ask(), true);
   const said = div('accts__said', page), say = textOf(said);
   said.setAttribute('role', 'status');
-  const head = div('acct acct--head', page); for (const t of ['Account', 'Created', 'Last online', 'Played', '']) div('', head, t);
+  const head = div('arow arow--head', page); for (const t of ['Account', 'Created', 'Last online', 'Played', '']) div('', head, t);
   const rows = div('accts__list', page), foot = div('accts__foot', page), range = textOf(div('', foot)), back = button(foot, 'Back', () => turn(-1), true), on = button(foot, 'Further', () => turn(1), true), small = note(foot, '');
 
   const ask = (again = false): void => {
@@ -51,14 +51,14 @@ export function accountsPage(ui: Ui, page: HTMLElement, win: Win, show: (id: num
   const turn = (by: number): void => { q.page = Math.max(0, q.page + by); ask(); };
 
   const row = (a: DevAccount, now: number): void => {
-    const el = div(`acct${a.here !== null ? ' is-on' : ''}`, rows), last = lastOf(a, now);
+    const el = div(`arow${a.here !== null ? ' is-on' : ''}`, rows), last = lastOf(a, now);
     el.dataset.account = a.name;
-    const name = div('acct__name', el); div('acct__dot', name); div('acct__who', name, a.name); if (a.me) div('acct__me', name, 'you');
-    const cell = (main: string, under: string): void => { const c = div('acct__cell', el); div('', c, main); if (under) div('acct__under', c, under); };
+    const name = div('arow__name', el); div('arow__dot', name); div('arow__who', name, a.name); if (a.me) div('arow__me', name, 'you');
+    const cell = (main: string, under: string): void => { const c = div('arow__cell', el); div('', c, main); if (under) div('arow__under', c, under); };
     cell(day(a.created), since((now - a.created) / 1000)); cell(last.main, last.under); cell(played(a.played), '');
-    const act = div('acct__act', el), id = a.here;
+    const act = div('arow__act', el), id = a.here;
     if (id !== null && !a.me) button(act, 'To the player', () => show(id), true);
-    const all = div('acct__chars', el);
+    const all = div('arow__chars', el);
     for (const c of a.characters) {
       const one = div(`achar${c.gone || c.fresh ? ' is-off' : ''}${c.on ? ' is-on' : ''}`, all);
       div(`achar__art ${iconClass('cl', c.classId)}`, one); div('achar__name', one, c.name); div('achar__state', one, stateOf(c));
@@ -77,7 +77,7 @@ export function accountsPage(ui: Ui, page: HTMLElement, win: Win, show: (id: num
     say(`${answer.counts.made} new in the last 7 days. As of ${clock(now)}.`);
     range(rangeOf(to.page, answer));
     back.hidden = to.page === 0; on.hidden = to.page + 1 >= pagesOf(answer.hits);
-    small.textContent = answer.since === null ? '' : `Time played is counted since ${day(answer.since)}. Nobody knows what was before.`;
+    small.textContent = answer.since === null ? '' : `Time played is counted since ${day(answer.since)}, up to the last save. Nobody knows what was before.`;
   };
   ui.on('local:devAccounts', ({ to, list: answer }) => {
     // To an older question than the one that stands there now.
