@@ -1,6 +1,7 @@
 import { HOST_SOUNDS } from './host.ts';
 import { ENEMIES, THINGS, type AbilityDef, type School, type ThingId } from '@frontier/shared';
 import { ABBEY_SOUNDS } from './abbey.ts';
+import { MILL_SOUNDS } from './sunken_mill.ts';
 import type { SoundName } from './bank.ts';
 import { BEAST_VOICES, type Voice } from './beasts.ts';
 import { MONSTER_VOICES } from './bestiary.ts';
@@ -29,6 +30,7 @@ export interface AbilitySound {
 export const ABILITY_SOUNDS: Readonly<Record<string, AbilitySound>> = {
   ...HOST_SOUNDS,
   ...ABBEY_SOUNDS,
+  ...MILL_SOUNDS,
   savage_strike: { swing: 'swing_heavy', contact: 'tear', material: true },
   shield_slam: { swing: 'swing_heavy', contact: 'shield_slam', material: true },
   cleave: { swing: 'swing_huge', material: true },

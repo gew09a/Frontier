@@ -15,6 +15,7 @@ export * from './spoils.ts';
 export { SOLID, solidOf } from './fixtures.ts';
 export { FRONTS, frontOf, type Front, type FrontWall } from './fronts.ts';
 export { ABBEY_ABILITIES, type AbbeyEnemyId } from './abbey/people.ts';
+export { MILL_ABILITIES } from './sunken_mill/people.ts';
 
 export { DUNGEON_IDS, isDungeon, type DungeonEnemyId, type DungeonId } from './list.ts';
 /** What there is stands in list.ts, one line each. */

@@ -54,10 +54,7 @@ export const ENEMIES: Readonly<Record<string, EnemyDraft>> = {
   whitejaw: { name: 'Whitejaw', title: 'Nobody Has Picked Up Twice', kind: 'brute', rank: 'elite', level: 16, body: 'mirejaw', scale: 1.4, tint: ['#e8e4d8', 0.7], abilities: ['e_maul_swipe', 'e_drag_down'], hide: 'mail', carries: 'chief', tough: 1.2 },
   good_intent: { name: 'The Good Intent', title: 'Out of Wethercross, Overdue', kind: 'brute', rank: 'elite', level: 17, body: 'crab_giant', scale: 1.4, abilities: ['e_sweep_round', 'e_heavy_blow', 'e_trample'], hide: 'stone', carries: 'chief', tough: 1.2 },
 
-  // ── Below, in the two dungeons (NOTES.md). They stand nowhere on the land. ──
-  weigher: { name: 'The Weigher', title: 'Short Measure', kind: 'caster', rank: 'boss', level: 15, body: 'bone_mage', scale: 1.4, tint: [PEAT, 0.5], abilities: ['e_grave_bolt', 'e_rockfall', 'e_mend'], school: 'shadow', carries: 'chief' },
-  old_grist: { name: 'Old Grist', title: 'What Did Not Go Through', kind: 'brute', rank: 'boss', level: 16, body: 'charnel_hulk', scale: 1.2, tint: [FLOUR, 0.3], abilities: ['e_ground_slam', 'e_heavy_blow', 'e_cinderfall'], carries: 'chief' },
-  miller: { name: 'Quern', title: 'The Miller', kind: 'brute', rank: 'boss', level: 17, body: 'revenant', scale: 1.4, tint: [FLOUR, 0.7], abilities: ['e_kings_ring', 'e_bone_cleave', 'e_ground_slam'], hide: 'mail', carries: 'chief' },
+  // ── Below, in the Hagmother's Mound (NOTES.md). They stand nowhere on the land. Those of the mill are in dungeons/sunken_mill. ──
   aunt_linen: { name: 'Aunt Linen', title: 'Tucks Them In', kind: 'caster', rank: 'boss', level: 17, body: 'fen_hag', scale: 1.4, tint: [FLOUR, 0.6], abilities: ['e_shadow_bolt', 'e_web_shot', 'e_mend'], school: 'shadow', carries: 'chief' },
   hagmother: { name: 'Sabeth', title: 'The Hagmother', kind: 'caster', rank: 'boss', level: 18, body: 'fen_hag', scale: 2.2, abilities: ['e_shadow_bolt', 'e_drag_down', 'e_wail', 'sallowfen:woven_in'], school: 'shadow', hide: 'stone', carries: 'chief' },
 };

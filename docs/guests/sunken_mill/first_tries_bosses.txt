@@ -1,0 +1,8 @@
+Bosses, PERSON, level 16, uncommon clothes, first tries only, 100 tries a cell: of 100 how many fall / seconds of those that won.
+Crews without particular talents, as in tests/bots/dungeon.ts: from three on, the first warrior guards and the second place, a mage, heals.
+                            w        m        r       wr      wmr     wmmr    wmmrr
+boss:weigher            45/52    59/50    42/43    55/51    62/98   53/102   49/103
+boss:hoistman           33/59    65/65    54/57    50/60   44/123   49/142   52/119
+boss:old_grist          59/59    61/60    64/53    46/56   34/121   59/133   60/125
+boss:wheelbound         44/48    56/52    63/47    47/47   50/105   53/101    48/95
+boss:miller             41/65    50/71    66/69    48/66   44/132   65/140   59/135
