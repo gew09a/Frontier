@@ -104,11 +104,11 @@ describe('being carried off', () => {
     expect(e.casting?.def.id).toBe('e_hymn');
     expect(p.move.dashVz).toBeLessThan(-2);
     expect(p.move.dashT).toBeGreaterThan(3);
-    run(1500);
+    run(1500, () => { p.hp = p.stats.maxHp; });
     expect(e.move.z).toBeLessThan(from - 5);
     // After that he goes for whomever he has set down.
     let near = Infinity;
-    run(3500, () => { near = Math.min(near, Math.hypot(e.move.x - to.x, e.move.z - to.z)); });
+    run(3500, () => { p.hp = p.stats.maxHp; near = Math.min(near, Math.hypot(e.move.x - to.x, e.move.z - to.z)); });
     expect(near).toBeLessThan(4);
     expect(l.bosses.get('precentor')!.carry).toBeNull();
   });
