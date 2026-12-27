@@ -1,4 +1,5 @@
 import type { StructureKind } from '../frontier/layout.ts';
+import { WONDER_STANDS } from '../realm/wonders/kinds.ts';
 
 /**
  * How everything stands that somebody has put down, asked before anything is drawn on a slope:
@@ -35,5 +36,7 @@ export const STANDS = {
   ...all('lies', ['tent', 'rider_tent', 'bandit_tent', 'war_tent', 'host_tent', 'host_tent_burnt', 'free_shelter', 'cart', 'hand_cart', 'ore_cart', 'pay_wagon', 'cage_wagon', 'harvest_wagon', 'host_wagon', 'f_wagon', 'stone_sled', 'sunk_coach', 'host_engine', 'host_engine_burnt', 'wreck_prow', 'colossus_head', 'fallen_bell', 'fallen_oak', 'root_plate', 'crates', 'barrels', 'rain_barrel', 'sack_heap', 'coal_sacks', 'basket_heap', 'chest_stack', 'silk_bale', 'log_pile', 'cord_wood', 'haystack', 'cut_stones', 'felled', 'driftwood', 'rubble', 'bone_pile', 'loot_pile', 'campfire', 'bench', 'stone_bench', 'chop_block', 'cocoon', 'silk_shroud', 'host_dump', 'host_slag', 'host_pots', 'apple_heap', 'tithe_heap', 'sow_nest', 'f_ribs', 'f_spill', 'f_cloak', 'f_trapdoor', 'f_strongbox', 'f_dugout', 'f_bottle', 'f_snare', 'f_nest', 'f_ore', 'f_goat', 'f_bones', 'f_dice', 'f_rod', 'gravestone']),
 
   ...all('grown', ['ringed_trunk', 'named_tree', 'gold_tree', 'moth_tree', 'silk_tree', 'heart_oak', 'great_stump', 'tall_fern', 'garden_bush', 'bramble', 'lavender', 'f_herb', 'f_fruit']),
+  // What the places are known for says it itself
+  ...WONDER_STANDS,
 } as const satisfies Readonly<Record<StructureKind, Stands>>;
 export const standsOf = (kind: StructureKind): Stands => STANDS[kind];

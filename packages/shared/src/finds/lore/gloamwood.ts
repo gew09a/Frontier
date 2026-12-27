@@ -45,6 +45,18 @@ export const GLOAMWOOD_FINDS = lore({
     the_dog: { name: 'The Dog', title: 'He Followed Somebody Home', kind: 'swift', level: 40, body: 'gloam_stalker', scale: 1.7, tint: ['#23202e', 0.5], abilities: ['e_pounce', 'e_rend', 'e_wail'], school: 'shadow', trophy: { name: 'A Collar, Very Large', desc: 'It says REX, and an address. The street has been under the trees for ninety years.' } },
   },
   texts: {
+    heart: [
+      text('The Blunt End', {
+        place: 'unlit_tree', thing: 'f_notice',
+        text: '"Works order. Fairlight and Co., Chandlery. One tree. Bore to the heart, by Friday."\n\nUnder it, in a smaller hand, a column. "Bit 1, blunt. Bit 2, blunt. Bit 3, best steel, blunt. Bit 4, not found."\n\nThere is not a mark on the bark. There is a dent in the wheel, about as high up as a man\'s forehead.',
+        choices: [
+          may('Lean on the wheel', 'It goes round four times, quite easily. Then you see that the bar is standing still, and that it is you who are going round. When you stop there are people sitting on the benches. They have brought cushions.', [foes(['gloamwood:trimmer', 'gloamwood:sitter'], [coins(1.2), gear('rare')], 'They had bit 4, in a cloth, as one keeps a tooth. "It bit back," says the last of them, and shuts his eyes.')], { note: 'It is meant for six' }),
+          may('Take the bar off its trestles', 'It lies down in the grass like a large man who has changed his mind. A moment later something small comes down on your hood and rolls off. It is a twig. You have the idea that it was meant kindly, and that it was aimed.', [aura('barkskin'), coins(0.4)]),
+          may('Lean on the tree', 'It is not cold. It is not warm either. For ninety years everybody who came here has wanted something of it, and it has said no to each of them. You do not want anything. It seems to notice.', [aura('rested'), heal]),
+        ],
+        after: 'Somebody has turned the works order over. On the back it says: "Friday, then."',
+      }),
+    ],
     wagon: [
       text('Wagon Full of Candles', { says: 'The Host had meant to go through here properly. Eleven thousand candles, and one box of matches, and the box is open, and there is one left in it. Whoever it was, he sat here with that and could not decide.' }),
       text('Wagon, Still Warm', { says: 'The reins are over the rail and the seat is warm. There is half a sandwich. You go through the load, and all the time you have the feeling that the driver is sitting there, waiting for you to have done.' }),

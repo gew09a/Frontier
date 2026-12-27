@@ -100,7 +100,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['chapel_ruin*3', 'burial*2', 'wall_run'],
   },
   unlit_tree: {
-    name: 'The Unlit Tree', blurb: 'It is so much larger than anything near it that one takes it for the hill.', levels: [40, 41], at: by('landmark#1', { want: 'flat', within: 60 }), r: 160, every: 40,
+    name: 'The Unlit Tree', blurb: 'It is so much larger than anything near it that one takes it for the hill.', levels: [40, 41], at: by('landmark#1', { want: 'flat', within: 60 }), r: 160, every: 40, heart: 'never_tapped',
     packs: [{ who: ['burnt_out'], share: 2 }, { who: ['masked', 'evening_voice'], share: 3 }, { who: ['knocker', 'knocker'], share: 2 }, { who: ['trimmer', 'trimmer'], share: 2 }],
     grounds: ['dead_wood*3', 'grove', 'stone_row', 'den'],
   },
