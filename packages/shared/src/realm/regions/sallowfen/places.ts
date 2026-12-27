@@ -27,7 +27,7 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
 export const AREAS: Readonly<Record<string, AreaDraft>> = {
   drift: {
     name: 'The Drift', blurb: 'The bend where it all comes ashore. By noon there is nothing left but the footprints.', levels: [12, 13], at: by('reedwick', 'e', 310, { want: ['shore', 'low'], within: 60 }), r: 140,
-    packs: [{ who: ['elver', 'elver', 'elver'], share: 3, want: 'shore' }, { who: ['bittern'], share: 3 }, { who: ['driftjaw'], share: 2, levels: [13, 13] }, { who: ['hurrier'], share: 2, levels: [13, 13] }], every: 38,
+    packs: [{ who: ['elver', 'elver', 'elver'], share: 3, want: 'shore' }, { who: ['bittern'], share: 2 }, { who: ['driftjaw'], share: 4, levels: [13, 13] }, { who: ['hurrier'], share: 1, levels: [13, 13] }], every: 38,
     heart: 'sorted_beach',
     growth: { about: [['willow', 20, 'shore'], ['log', 14, 'shore']] },
     grounds: ['wreck_line', 'boats', 'sorted_goods', 'cockle_rows', 'paupers'],

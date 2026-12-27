@@ -92,6 +92,8 @@ export function nextAfter<T extends { readonly ready: boolean; /** The next page
 const hasOrHad = (me: Pick<TaleLog, 'done' | 'log'>) => (id: string): boolean => me.done.has(id) || me.log.some((t) => t.id === id);
 /** Work that is still over my head: it can wait in the log, and no arrow goes there by itself. What has been done is only to be handed in. */
 export const isOverMyHead = (t: { readonly d: Pick<TaleDef, 'level'>; readonly ready: boolean }, level: number): boolean => !t.ready && t.d.level >= level + 2;
+/** Meant for several together: a camp of the Host, or what says so. Somebody alone is led there last, until he is three levels above it. */
+export const isForMore = (d: Pick<TaleDef, 'group' | 'goals' | 'level'>, level: number): boolean => level < d.level + 3 && (d.group !== undefined || d.goals.some((g) => holdOfGoal(g) !== null));
 /** The page of the bounds, or of the thread of this country, that somebody has ready for me, and who that is. Null: I have it already, or there is work to be done first. */
 export function openPage(me: TaleLog, level: number, country: RegionId | null = null): TaleDef | null {
   const pages = pagesOf(country); if (pages.length === 0) return null;

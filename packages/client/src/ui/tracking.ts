@@ -3,7 +3,7 @@ import { ENEMIES, sheetOf, trueX, byStone, countryOf, FLYING, isMeant, leavesHom
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
-import { goalAbout, isErrand, isOverMyHead, nearestGoal, nextAfter, nextOffer, openPage, wantedBy } from './logic/tales.ts';
+import { goalAbout, isErrand, isForMore, isOverMyHead, nearestGoal, nextAfter, nextOffer, openPage, wantedBy } from './logic/tales.ts';
 import { aldermarkGround, valeGround } from './logic/route/grounds.ts';
 import { goalFrom, leadBelow } from './logic/route/below.ts';
 import { createGuide, type Guide, type Lead } from './logic/route/guide.ts';
@@ -68,6 +68,8 @@ export interface Tracking {
 const NONE: ReadonlySet<string> = new Set();
 /** Further than this is not home but a journey. */
 const HOME_M = 150;
+/** So much further off is what several should do together, for somebody alone: first everything he can do by himself. */
+const FOR_MORE_M = 900;
 /** One town, from one end to the other. */
 const HERE_M = 130;
 /** In the middle of a sentence: "In Hollowdown". */
@@ -123,7 +125,7 @@ export function createTracking(ui: Ui): Tracking {
     tasks = [...all.filter(here), ...(page ? [was && was.id === `next:${page.id}` ? was : pageTask(page)] : [])];
     elsewhere = zone === 'sandbox' ? [] : all.filter((x) => !here(x));
     // Whoever just took a task wants to be shown the way.
-    const who = state.me?.name ?? '', can = tasks.filter((x) => x.kind !== 'tale' || !isOverMyHead(x, level)), near = (): string | null => nextAfter((can.length > 0 ? can : tasks).map((x) => ({ id: x.id, ready: x.ready, leads: x.ready && x.kind === 'tale' && !x.asks && !!x.d.page && x.d.region !== null, goals: goalsOf(x), x })), state.me?.x ?? 0, state.me?.z ?? 0, (t) => farTo(t.x))?.id ?? null;
+    const who = state.me?.name ?? '', can = tasks.filter((x) => x.kind !== 'tale' || !isOverMyHead(x, level)), near = (): string | null => nextAfter((can.length > 0 ? can : tasks).map((x) => ({ id: x.id, ready: x.ready, leads: x.ready && x.kind === 'tale' && !x.asks && !!x.d.page && x.d.region !== null, goals: goalsOf(x), x })), state.me?.x ?? 0, state.me?.z ?? 0, (t) => farTo(t.x) + (!state.party && !t.ready && t.x.kind === 'tale' && isForMore(t.x.d, level) ? FOR_MORE_M : 0))?.id ?? null;
     // The next page can wait until what there is to do here has been done.
     const fresh = tasks.filter((x) => !known.has(x.id) && !(x.kind === 'tale' && x.asks)).at(-1), joined = who === pinsOf && performance.now() - since >= BASELINE_MS;
     // What comes in while one is still joining was in the log before: nobody has just been given it.
