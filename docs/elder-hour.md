@@ -71,7 +71,7 @@ The scripted player begins at the hedge at 14 with what he had after Hollowdown,
 
 | | before | now: warrior | mage | ranger | wanted |
 |---|---|---|---|---|---|
-| 14 to 20, minutes | 168 to 187 | 119 | 131 | 115 | 122 |
+| 14 to 20, minutes | 168 to 186 | 119 | 131 | 115 | 122 |
 | 14 to 15 | 18 to 26 | 16 | 19 | 16 | 19 |
 | 15 to 16 | 19 to 22 | 15 | 25 | 17 | 20 |
 | 16 to 17 | 28 to 32 | 23 | 23 | 20 | 20 |
