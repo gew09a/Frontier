@@ -79,7 +79,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
   },
   third_step: {
     page: 9, level: 14, name: 'Dovera: The Third Step', giver: 'martin', after: ['high_mark'],
-    text: 'That night the water was at the third step, and my brothers went in to sing. I went out to see to the goat. There never was a goat.\n\nI\'d like to look at the door. If you walked in front, I think I could.',
+    text: 'That night the water was at the third step, and my brothers went in to sing. I went out to see to the goat. There was no goat.\n\nI\'d like to look at the door. If you walked in front, I think I could.',
     calls: 'If I stop, don\'t say anything. Only don\'t stop as well.',
     wait: 'If I stop, don\'t say anything. Only don\'t stop as well.',
     done: 'The low part, and then a rest. That\'s my rest. That\'s where I come in.\n\nCut it for one. There\'s only ever been the one missing. Two years, every night, they\'ve left the time for him. I thought they\'d be angry.',
