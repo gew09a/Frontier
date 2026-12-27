@@ -399,6 +399,74 @@
 -140.0,
 2050.0
 ],
+"frostmere_town": [
+-550.0,
+-2360.0
+],
+"pikestead": [
+-1260.0,
+-2860.0
+],
+"elkford": [
+140.0,
+-2590.0
+],
+"mammoth_vault": [
+180.0,
+-2805.0
+],
+"giants_kettle": [
+-210.0,
+-3360.0
+],
+"frostmere_landmark_1": [
+360.0,
+-3340.0
+],
+"frostmere_landmark_2": [
+240.0,
+-2070.0
+],
+"frostmere_landmark_3": [
+-550.0,
+-3860.0
+],
+"frostmere_camp_1": [
+-1150.0,
+-2330.0
+],
+"frostmere_camp_2": [
+-1500.0,
+-2770.0
+],
+"frostmere_camp_3": [
+-1240.0,
+-2590.0
+],
+"frostmere_ruin_1": [
+-2060.0,
+-3445.0
+],
+"frostmere_ruin_2": [
+-790.0,
+-3100.0
+],
+"frostmere_ruin_3": [
+-820.0,
+-2860.0
+],
+"frostmere_founding_1": [
+-1470.0,
+-4190.0
+],
+"frostmere_founding_2": [
+-1040.0,
+-3400.0
+],
+"frostmere_founding_3": [
+590.0,
+-2630.0
+],
 "amberveldt_town": [
 2560.0,
 990.0
@@ -534,6 +602,74 @@
 "jadewater_town_harbour": [
 110.0,
 4260.0
+],
+"sunscar_town": [
+2690.0,
+2640.0
+],
+"last_shade": [
+2230.0,
+3700.0
+],
+"hook_harbour": [
+4310.0,
+4520.0
+],
+"forgotten_kings": [
+3950.0,
+2660.0
+],
+"glass_pit": [
+2870.0,
+3920.0
+],
+"sunscar_landmark_1": [
+4020.0,
+2230.0
+],
+"sunscar_landmark_2": [
+2970.0,
+4260.0
+],
+"sunscar_landmark_3": [
+3560.0,
+3340.0
+],
+"sunscar_camp_1": [
+2990.0,
+2750.0
+],
+"sunscar_camp_2": [
+2490.0,
+2450.0
+],
+"sunscar_camp_3": [
+3840.0,
+4320.0
+],
+"sunscar_ruin_1": [
+4370.0,
+4220.0
+],
+"sunscar_ruin_2": [
+2310.0,
+4070.0
+],
+"sunscar_ruin_3": [
+3320.0,
+4380.0
+],
+"sunscar_founding_1": [
+2640.0,
+3340.0
+],
+"sunscar_founding_2": [
+3430.0,
+2430.0
+],
+"sunscar_founding_3": [
+3550.0,
+3870.0
 ],
 "jadewater_landmark_2": [
 860.0,
