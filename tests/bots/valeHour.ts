@@ -309,7 +309,12 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     const inward = sheetOf(p.move.x) === 0, off = inward ? 0 : UNDER_M, k = inward ? 1 : -1, by = inward ? to : p.move, near = (o: Spot): number => Math.hypot(o.x - trueX(by.x), o.z - by.z);
     const m = CAVES.flatMap((c) => c.plan((x, z) => zone.collision.height(x, z)).mouths).filter((o) => o.from === 0).sort((x, y) => near(x) - near(y))[0]; if (!m) return;
     const sin = Math.sin(m.yaw) * k, cos = Math.cos(m.yaw) * k, was = sheetOf(p.move.x);
+    // First to where one stands before it, and not along the bank it lies in.
+    if (inward) { yield* go({ x: m.x - sin * 9, z: m.z - cos * 9 }, 1.6); if (p.state === 'dead') return; }
     yield* go({ x: m.x + off - sin * 1.8, z: m.z - cos * 1.8 }, 0.7); if (p.state === 'dead') return;
+    // He finds his way by squares, and the bank round a mouth is no matter of squares: whoever has eyes walks round the corner of it.
+    const door = { x: m.x + off - sin * 1.8, z: m.z - cos * 1.8 };
+    if (dist(p.move, door) > 2 && dist(p.move, door) < 45 && attackers().length === 0) { log(`${clock(now())}  led to the mouth of the cave by the hand, from ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}`); yield* wait(4000, 'walk'); teleportPlayer(zone, p, door.x, door.z); }
     const from = a.now;
     // Well past it: the ground is the same on both sides there, and half a step back is out again.
     const past = (): number => (trueX(p.move.x) - m.x) * sin + (p.move.z - m.z) * cos;

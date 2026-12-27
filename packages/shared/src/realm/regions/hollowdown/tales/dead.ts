@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Who was buried and who was not, and the way down to the abbey. Levels 10 to 14. */
 export const DEAD: Readonly<Record<string, TaleDraft>> = {
   salt: {
-    level: 11, name: 'The Same Salt', giver: 'tully', after: ['wrong_way'],
+    level: 12, name: 'The Same Salt', giver: 'tully', after: ['wrong_way'],
     text: 'They eat their own. You put one down, and by morning there\'s two, very full.\n\nSo when you\'ve killed one, salt it. Seven of them. Maybe the rest will go off this hill.',
     calls: 'On the open end! You\'ll know which is the open end by then!',
     wait: 'A good handful, on the open end. You\'ll know which is the open end by then.',
@@ -12,7 +12,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Bag of Salt', 'Salting it', 'dead', ['ghoul', 'gorged_ghoul'], 7, 'Ghouls salted', 'gallows_rise')], pay: { gear: ['chest', 'head'] },
   },
   midden: {
-    level: 12, name: 'Who Wastes Nothing', giver: 'tully', after: ['salt'], hard: true, weight: 1.7,
+    level: 13, name: 'Who Wastes Nothing', giver: 'tully', after: ['salt'], hard: true, weight: 1.7,
     text: 'There\'s a mother to them, on the far side, too well fed to get up.\n\nI hanged Pate Wickham once, for a sheep. He asked if the rope was new. She\'s wearing his buckle. I\'d like that stopped.',
     calls: 'Get round behind her! Her breath\'s the worst of it!',
     wait: 'Follow the ones that are carrying something.',
@@ -53,7 +53,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('penny_shade', 6, 'Slips, paid in full', 'pennyfield', 0.55)], pay: { gear: ['back', 'waist'] },
   },
   almoner: {
-    level: 13, name: 'Other People\'s Pennies', giver: 'philippa', after: ['paid_in_full', 'pennyfield'], hard: true, weight: 1.7,
+    level: 14, name: 'Other People\'s Pennies', giver: 'philippa', after: ['paid_in_full', 'pennyfield', 'forty_one'], hard: true, weight: 1.7,
     text: 'He taught me to write. He was kind to anybody who was in front of him. The dead aren\'t in front of you for long.\n\nHe\'s in Pennyfield, sitting on the one real grave there is. Lay him down.',
     calls: 'He\'ll want to explain himself! Don\'t let him finish, he\'s very good at it!',
     wait: 'He was the Almoner. He gave it away with one hand. We all watched the one hand.',
@@ -61,7 +61,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('almoner', 1, 'The Almoner laid down', 'pennyfield')], pay: { gear: ['weapon', 'neck', 'offhand'], rarity: 'rare' },
   },
   high_mark: {
-    page: 8, level: 13, name: 'Hovera: The Old Bed', giver: 'philippa', ender: 'withy', after: ['lethera', 'forty_hundredweight'],
+    page: 8, level: 14, name: 'Hovera: The Old Bed', giver: 'philippa', ender: 'withy', after: ['lethera', 'forty_hundredweight'], minLevel: 12,
     text: 'A flood goes down again. The Wend got up out of its bed, and lay down further west, with one arm in at our door.\n\nThere are stakes down the old bed, with the high water cut in them. Read me six.',
     calls: 'Then find Nan Withy! She traps eels there! She heard it go!',
     wait: 'It\'s dry. You\'ll keep expecting it not to be.',
@@ -70,7 +70,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [use('mooring_stake', 6, 'High marks read', 'old_bed'), { t: 'talk', label: 'Find Nan Withy' }], pay: { gear: ['feet', 'legs'] },
   },
   walking_home: {
-    level: 13, name: 'Read Them Their Names', giver: 'withy', after: ['high_mark'],
+    level: 14, name: 'Read Them Their Names', giver: 'withy', after: ['high_mark'],
     text: 'They come up the old bed at night. They\'re going home. Only nobody\'s told them it\'s sixty years.\n\nHere\'s the Sister\'s list. Get them slow, then read them the name, and they\'ll lie down. Seven of them.',
     calls: 'Read it out as if you were calling them in for supper!',
     wait: 'Get them slow first. Then read it out as if you were calling them in for supper.',
@@ -128,7 +128,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Take the stick home to Maud')], pay: { named: { warrior: 'thicker_half_mail', mage: 'thicker_half_cloth', ranger: 'thicker_half_leather' } },
   },
   at_the_door: {
-    level: 13, name: 'Somebody at the Door', giver: 'beckett', after: ['walking_home'], weight: 1.3,
+    level: 14, name: 'Somebody at the Door', giver: 'beckett', after: ['walking_home', 'forty_one'], weight: 1.3,
     text: 'Every night about ten somebody knocks. Two, and then one, as if she had her hands full. She went over with the ferry, two winters back.\n\nWould you walk her down? I\'ll open the door. I\'ll do that part.',
     calls: 'Go slow! She had a bad hip!',
     wait: 'Go slow. She had a bad hip.',
@@ -136,7 +136,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [escort('edie', 'old_bed', [['ghoul'], ['gorged_ghoul'], ['ghoul']], 13, 'Edie Beckett seen home', 'She has stopped. She is looking at the boats, all of them moored, as if somebody had tidied. She pats your sleeve, twice, and then once.')], pay: { gear: ['ring', 'chest', 'waist'] },
   },
   bread: {
-    level: 13, name: 'Bread on the Step', giver: 'coram', after: ['high_mark'],
+    level: 14, name: 'Bread on the Step', giver: 'coram', after: ['forty_one'],
     text: 'The dead come in from the fields, sit down at the table, and look at the place where the plate goes. So the farms are empty.\n\nMy wife\'s baked. Put a loaf on each step. Then they mightn\'t come in.',
     calls: 'And don\'t knock! We\'ve all rather gone off knocking!',
     wait: 'On the step, and don\'t knock. We\'ve all rather gone off knocking.',
@@ -144,7 +144,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [use('shut_door', 6, 'Loaves put out', 'home_farms'), kill(['ghoul', 'gorged_ghoul'], 6, 'Ghouls driven off', 'home_farms')], pay: { gear: ['legs', 'feet'] },
   },
   who_sent_you: {
-    level: 13, name: 'Further Than the Ferry', giver: 'joan', ender: 'coram', after: ['high_mark'], weight: 0.5,
+    level: 14, name: 'Further Than the Ferry', giver: 'joan', ender: 'coram', after: ['forty_one'], weight: 0.5,
     text: 'I used to take the smith\'s wife over to Oxcombe, and she\'d bring me back a bun. Nobody\'s rung from that side in a month.\n\nWould you go and see? I know that kind of quiet.',
     calls: 'There\'s bridges, up north, if you\'d sooner stay dry!',
     wait: 'East, past the abbey stream, till you see the smith\'s smoke. If there\'s no smoke, knock loudly.',
@@ -152,7 +152,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Find the reeve of Oxcombe')],
   },
   names_for_maud: {
-    level: 13, name: 'She Counts People Now', giver: 'maud', after: ['forty_hundredweight'],
+    level: 14, name: 'She Counts People Now', giver: 'maud', after: ['forty_hundredweight', 'forty_one'],
     text: 'People here paid for a burial and got a stone. I have to tell them. I\'d like to tell them something else as well.\n\nGo through Pennyfield and the Osiers, and lay down what walks there with our neighbours\' faces on.',
     calls: 'Both places! I don\'t want it said we only did the near one!',
     wait: 'Both places. I don\'t want it said we only did the near one.',

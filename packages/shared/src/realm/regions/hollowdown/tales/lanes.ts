@@ -16,7 +16,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
     goals: [find('view_1', 'The seat with the view'), find('spring_1', 'The good water'), find('wagon_1', 'The wagon somebody left'), find('bones_1', 'Something very big')], pay: { gear: ['feet', 'back', 'waist'] },
   },
   round: {
-    level: 12, name: 'Once a Month, on Foot', giver: 'penn', after: ['mag'], weight: 1.5,
+    level: 13, name: 'Once a Month, on Foot', giver: 'penn', after: ['mag', 'forty_one'], weight: 1.5,
     text: '"The Constable shall walk it once a month." The seat on the rise, the alarm bell, the big nest. But then there\'s nobody at the gate.\n\nWould you? And ask the drover. They see things.',
     calls: 'See if the bell\'s still got its sock on!',
     wait: 'Aldwin\'s the one who rings it. He\'s seventy-three. You\'d think he\'d have got tired of it.',
@@ -25,7 +25,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
     goals: [find('perch_1', 'The lookout\'s seat'), find('bell_1', 'The bell, and its sock'), find('eyrie_2', 'The big nest'), find('drover_1', 'A drover, asked')], pay: { gear: ['head', 'legs', 'wrists'] },
   },
   floats: {
-    level: 12, name: 'The Second Book', giver: 'lannock', after: ['forty_hundredweight'], weight: 1.2,
+    level: 14, name: 'The Second Book', giver: 'lannock', after: ['forty_hundredweight', 'forty_one'], weight: 1.2,
     text: 'Everything that floats is mine to write down. There\'s a boat nobody\'s claimed, a broken lighter, and a raft on a rope.\n\nI want a name against each. I don\'t like "unknown". I\'ve a whole column of it.',
     calls: 'You\'ll get wet for the raft! I\'ve put you down as "floating, temporarily"!',
     wait: 'You\'ll get wet for the raft. I\'ve put you down as "floating, temporarily".',
@@ -33,7 +33,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
     goals: [find('wreck_1', 'The boat nobody has claimed'), find('raft_1', 'The raft on a rope'), find('wreck_2', 'The broken lighter')], pay: { gear: ['hands', 'offhand', 'neck'] },
   },
   coughs: {
-    level: 13, name: 'Ask the Corn Lady', giver: 'philippa', after: ['chandler', 'high_mark'], minLevel: 13, weight: 1.4,
+    level: 14, name: 'Ask the Corn Lady', giver: 'philippa', after: ['chandler', 'forty_one'], weight: 1.4,
     text: 'Sister Agnes\'s book says, for coughs, "Tansy from the far slope. Cure-all from the southern willows." And then, "Ask the Corn Lady."\n\nShe is made of straw. Would you do all of it?',
     calls: 'If she says how long it wants boiling, I should be very glad to know!',
     wait: 'If the Corn Lady says how long it wants boiling, I should be very glad to know.',
@@ -41,7 +41,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
     goals: [find('herb_2', 'Tansy, off the far slope'), find('herb_3', 'Cure-all, from the south'), find('idol_1', 'The Corn Lady, asked')], pay: { gear: ['chest', 'neck', 'ring'], goods: { potion: 3 } },
   },
   bottles: {
-    level: 12, name: 'Dear Hester', giver: 'anstey', ender: 'sorrel', after: ['withies', 'forty_hundredweight'], minLevel: 11, weight: 1.7,
+    level: 14, name: 'Dear Hester', giver: 'anstey', ender: 'sorrel', after: ['forty_hundredweight', 'forty_one'], weight: 1.7,
     text: 'Thirty years ago there were bottles in my eel trap. "Dear Hester", all of them. I\'m not Hester. I put them back.\n\nNow they\'re turning up again. Would you find some, and take them to her?',
     calls: 'They\'re not private! Well, they are! But he did put them in a river!',
     wait: 'They\'re not private. Well, they are. But he did put them in a river.',
@@ -50,7 +50,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
     goals: [[find('page_5', 'A letter, near the Fold'), find('page_4', 'A letter, out by the tor'), find('page_1', 'A letter, down in the south'), find('page_8', 'A letter that is not from him')], [see('Take them to Hester, in Oxcombe')]], pay: { gear: ['ring', 'neck', 'trinket'] },
   },
   bounds: {
-    level: 13, name: 'Ours', giver: 'coram', after: ['who_sent_you'], minLevel: 12, weight: 1.5,
+    level: 14, name: 'Ours', giver: 'coram', after: ['who_sent_you'], weight: 1.5,
     text: 'Once a year we walk the parish, hit each mark with a stick, and say, "Ours." If nobody says it, it stops being true.\n\nThe bowman\'s grave, the dew pond, the big nest, the crab trees.',
     calls: 'Say it aloud! It doesn\'t count if you only think it!',
     wait: 'Hit it properly. And say it aloud. It doesn\'t count if you only think it.',
@@ -58,7 +58,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
     goals: [find('grave_1', 'The bowman\'s grave'), find('hollow_1', 'The dew pond'), find('eyrie_1', 'The big nest'), find('fruit_2', 'The crab trees')], pay: { gear: ['shoulders', 'legs', 'offhand'] },
   },
   hats: {
-    level: 13, name: 'Left Over Right', giver: 'tully', after: ['midden'], minLevel: 13, weight: 1.6,
+    level: 14, name: 'Left Over Right', giver: 'tully', after: ['midden', 'forty_one'], weight: 1.6,
     text: 'Three of the Host\'s clerks lie by the road, each with his hat laid over his face. That\'s manners. I only ever showed one person that.\n\nGo and see how the hands are folded.',
     calls: 'It wants to be left over right! And put the hat back after!',
     wait: 'There\'s one up north of the town, and two down in the south-east. Put the hat back after, how it was.',
@@ -66,7 +66,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
     goals: [find('courier_2', 'The one north of the town'), find('courier_1', 'The one below the old bed'), find('courier_3', 'The one furthest out')], pay: { gear: ['chest', 'hands', 'back'] },
   },
   cleared: {
-    level: 12, name: 'The Last Column', giver: 'clemency', after: ['vats'], minLevel: 11, weight: 1.5,
+    level: 13, name: 'The Last Column', giver: 'clemency', after: ['vats'], weight: 1.5,
     text: '"Cleared." I\'ve written it three hundred times, and never asked what it looks like. Two of those farms are near. Go and see.\n\nAnd ask after Eben Notch, out there. He taught me to carry.',
     calls: 'You needn\'t make it sound any better! I\'d know!',
     wait: 'You needn\'t make it sound any better. I\'d know.',
@@ -75,7 +75,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
     goals: [find('cellar_2', 'The farm with its door on'), find('cellar_1', 'The farm out by the tor'), find('hermit_1', 'Eben Notch, asked if he is well')], pay: { gear: ['wrists', 'head', 'trinket'] },
   },
   still_whistles: {
-    level: 12, name: 'As If You Were Late', giver: 'rosamund', after: ['grey_nan', 'arrivals'], minLevel: 11, weight: 1.6,
+    level: 13, name: 'As If You Were Late', giver: 'rosamund', after: ['grey_nan', 'arrivals'], weight: 1.6,
     text: 'I had four dogs. I buried three. On Tuesday I whistled, and something barked. Once. That\'s Fan.\n\nAsk the shepherd in the cage. Look in the wolf wires past Oxcombe. And in the den.',
     calls: 'One ear up, one ear down! She\'ll look at you as if you were late!',
     wait: 'One ear up, one ear down. She\'ll look at you as if you were late.',
@@ -83,7 +83,7 @@ export const LANES: Readonly<Record<string, TaleDraft>> = {
     goals: [find('captive_1', 'The shepherd in the cage'), find('snare_2', 'The wolf wires, past Oxcombe'), find('den_3', 'The den, looked into')], pay: { gear: ['back', 'feet', 'ring'] },
   },
   in_pieces: {
-    level: 13, name: 'The One Who Said Something', giver: 'frye', after: ['tenth'], weight: 1.7,
+    level: 14, name: 'The One Who Said Something', giver: 'frye', after: ['tenth'], weight: 1.7,
     text: 'I have it in ink. "There are nine." And now a stone in a field talks about her sisters. Somebody has broken her up and put her about the county.\n\nWould you read me the four?',
     calls: 'One is only a mouth! If it asks you something, do answer!',
     wait: 'If the mouth asks you something, do answer. I believe that it\'s been waiting for some time.',
