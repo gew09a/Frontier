@@ -18,12 +18,6 @@ describe('the plans of all regions', () => {
     expect(written(packPlan(freshPlan(first))) === file, 'layout code has changed: raise PLAN_VERSION in realm/bake.ts, and bake').toBe(true);
     // Seventeen seconds of work; five times that where three others work beside it.
   }, 240_000);
-  it('come with the spots at which one is met on the ways, so that no start of the world has to look for them: the same script', () => {
-    settleRealm(); expect(lays().length).toBeGreaterThan(1);
-    expect(lays().filter((l) => !l.holds()).map((l) => l.region)).toEqual([]);
-    // Who lives in the open country is not in the key: whoever changes that, or how lay.ts chooses, raises LAID_VERSION there.
-    for (const l of lays()) expect(JSON.parse(readFileSync(l.file, 'utf8')), `${l.region}: raise LAID_VERSION in pieces/lay.ts, and bake`).toEqual(l.fresh());
-  }, 240_000);
   it('put the same walls in front of a browser as in front of the server, in a few kilobytes each', () => {
     let bytes = 0;
     for (const book of BOOKS) {
@@ -44,6 +38,13 @@ describe('the plans of all regions', () => {
     expect(contSites().length).toBeGreaterThan(50);
     stones.forEach((a, i) => { for (const b of stones.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.z - b.z), `${a.name} and ${b.name}`).toBeGreaterThan(40); });
   });
+  it('come with the spots at which one is met on the ways, so that no start of the world has to look for them: the same script', () => {
+    // After the walls above: once the realm is settled, houses have signs that no file knows.
+    settleRealm(); expect(lays().length).toBeGreaterThan(1);
+    expect(lays().filter((l) => !l.holds()).map((l) => l.region)).toEqual([]);
+    // Who lives in the open country is not in the key: whoever changes that, or how lay.ts chooses, raises LAID_VERSION there.
+    for (const l of lays()) expect(JSON.parse(readFileSync(l.file, 'utf8')), `${l.region}: raise LAID_VERSION in pieces/lay.ts, and bake`).toEqual(l.fresh());
+  }, 240_000);
 });
 
 describe.each(BOOKS.map((b) => [b.id, b] as const))('%s', (_id, book) => {
