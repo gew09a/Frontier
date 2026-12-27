@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { isDungeon, isUnder, removeThreat, trueX, type DevPerson, type OwnSwitch, type OwnerDevCommand, type ServerMsg } from '@frontier/shared';
+import { ENEMIES, isDungeon, isUnder, removeThreat, trueX, type DevHealth, type DevLetter, type DevPerson, type EnemyId, type OwnSwitch, type OwnerDevCommand, type ServerMsg } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { setXpRate, xpRateOf } from '../sim/combat/progression.ts';
 import { sureGround } from '../sim/footing.ts';
@@ -12,7 +12,11 @@ import { forgetTowns } from '../world/settlements/run.ts';
 import { forgetWar } from '../world/war/run.ts';
 import { tellWar } from '../world/war/tell.ts';
 import { spotOf } from '../world/whereabouts.ts';
+import { spoken } from '../net/spoken.ts';
+import { forgetTale } from '../world/vale/tales.ts';
+import { Called, removeFoe, renewDungeon } from './foes.ts';
 import { restore } from './restore.ts';
+import { giveSkyBack, holdWeather, setHour, skyHeld, skyMsg } from './sky.ts';
 
 /**
  * The desk of the one who runs the game: who is playing and where, going to somebody, looking over his shoulder, helping him out,
@@ -51,10 +55,15 @@ export interface Desk {
   /** Every tick, before the snapshots. */
   tend(): void;
 }
-export interface DeskOptions { world: World; seats(): Iterable<Seat>; kick(p: PlayerEntity): void }
-
-/** Looking over somebody's shoulder is written, but a test of it has failed without anybody knowing why: until that is found out, it is not to be had. */
-const WATCHING: boolean = false;
+export interface DeskOptions {
+  world: World; seats(): Iterable<Seat>; kick(p: PlayerEntity): void;
+  /** To everybody who is playing. */
+  toAll(msg: ServerMsg): void;
+  health(): DevHealth | null;
+  /** What players have written since then, newest first. Null: nothing is kept here. */
+  letters: ((since: Date) => Promise<DevLetter[]>) | null;
+  log(line: string): void;
+}
 
 const PEOPLE_MS = 1000;
 /** Further than this in one tick nobody runs or flies: somewhere else. */
@@ -75,7 +84,9 @@ function calm(zone: Zone, p: PlayerEntity): void {
   p.engaged = false;
 }
 
-export function createDesk({ world, seats, kick }: DeskOptions): Desk {
+export function createDesk({ world, seats, kick, toAll, health, letters, log }: DeskOptions): Desk {
+  const called = new Called();
+  const EVERYBODY = 'Everybody feels that.';
   /** By account, or by character where there are none: until when somebody may not write. In memory, so it ends with the server at the latest. */
   const muted = new Map<string, number>();
   let nextPeople = 0;
@@ -146,7 +157,7 @@ export function createDesk({ world, seats, kick }: DeskOptions): Desk {
   const tell: Desk['tell'] = (p) => {
     const { own } = p;
     if (!own) return;
-    const msg: ServerMsg = { t: 'devSelf', god: p.god, oneBlow: own.oneBlow, unnoticed: own.unnoticed, unseen: own.unseen, speed: p.haste, xp: xpRateOf(p), people: own.people, watching: own.watching && { id: own.watching.id, name: own.watching.name } }, text = JSON.stringify(msg);
+    const msg: ServerMsg = { t: 'devSelf', god: p.god, oneBlow: own.oneBlow, unnoticed: own.unnoticed, unseen: own.unseen, speed: p.haste, xp: xpRateOf(p), people: own.people, called: called.alive, watching: own.watching && { id: own.watching.id, name: own.watching.name } }, text = JSON.stringify(msg);
     if (text === own.told) return;
     own.told = text;
     p.outbox.push(msg);
@@ -171,7 +182,11 @@ export function createDesk({ world, seats, kick }: DeskOptions): Desk {
     stopWatching, tell,
     enter(p) { clean(p); p.own = freshTools(); tell(p); },
     leave(p) {
-      if (p.own) clean(p);
+      if (p.own) {
+        clean(p);
+        // What everybody feels does not outlast him: nobody else could take it back.
+        if (![...seats()].some((s) => s.owner && s.player !== p)) { called.dismiss(); if (skyHeld()) { giveSkyBack(); toAll(skyMsg()); } }
+      }
       // Nobody is left to look at.
       for (const s of seats()) if (s.player.own?.watching === p) { say(s.player, `${p.name} has gone.`); stopWatching(s.player); }
     },
@@ -196,6 +211,33 @@ export function createDesk({ world, seats, kick }: DeskOptions): Desk {
         if (p.state === 'dead') restore(zoneOf(world, p), p);
         return send(p, zone, { x: cmd.x, z: cmd.z, yaw: p.move.yaw });
       }
+      if (cmd.k === 'untale') return forgetTale(p, cmd.id) ? say(p, 'As if you had never heard of it.') : say(p, 'You have never had that quest.', 'error');
+      if (cmd.k === 'spawn') {
+        if (!Object.hasOwn(ENEMIES, cmd.id)) return say(p, 'There is no such enemy.', 'error');
+        const n = called.call(zoneOf(world, p), p, cmd.id as EnemyId, cmd.n, cmd.level);
+        return n === 0 ? say(p, 'Too many of them are about already.', 'error') : say(p, `${ENEMIES[cmd.id as EnemyId].name}${n > 1 ? `, ${n} of them` : ''}. ${EVERYBODY}`);
+      }
+      if (cmd.k === 'remove') {
+        if (cmd.id === undefined) return say(p, `${called.dismiss()} of those you have called are gone.`);
+        const name = removeFoe(zoneOf(world, p), cmd.id);
+        return name ? say(p, `${name} is gone. ${EVERYBODY}`) : say(p, 'That is no enemy here.', 'error');
+      }
+      if (cmd.k === 'resetDungeon') { const n = renewDungeon(world, p); return n === null ? say(p, 'Only in a dungeon.', 'error') : say(p, `It begins anew${n > 1 ? `, for all ${n} of you` : ''}.`); }
+      if (cmd.k === 'sky') {
+        if (cmd.hour === undefined && cmd.weather === undefined) giveSkyBack();
+        if (cmd.hour !== undefined) setHour(cmd.hour);
+        if (cmd.weather !== undefined) holdWeather(cmd.weather === 'own' ? null : cmd.weather);
+        toAll(skyMsg());
+        return say(p, skyHeld() ? `The sky is as you want it, over everybody, until you give it back or leave.` : 'The sky does what it likes again.');
+      }
+      if (cmd.k === 'announce') { const text = spoken(cmd.text); if (text) toAll({ t: 'notice', text, kind: 'info' }); return; }
+      if (cmd.k === 'health') { const h = health(); if (h) p.outbox.push({ t: 'devHealth', health: h }); return; }
+      if (cmd.k === 'letters') {
+        if (!letters) return say(p, 'Nothing is kept on this server.', 'error');
+        // He may have gone, or no longer be the one, by the time the database answers.
+        letters(new Date(Date.now() - cmd.days * 86_400_000)).then((list) => { if (p.own === own) p.outbox.push({ t: 'devLetters', letters: list }); }, (err: unknown) => { log(`desk: ${err instanceof Error ? err.message : String(err)}`); if (p.own === own) say(p, 'The letters could not be fetched just now.', 'error'); });
+        return;
+      }
       const s = seatOf(cmd.id), o = s?.player;
       if (!s || !o) return say(p, 'Nobody like that is playing any more.', 'error');
       if (o === p) return say(p, 'That is you.', 'error');
@@ -207,7 +249,7 @@ export function createDesk({ world, seats, kick }: DeskOptions): Desk {
         return say(p, `${o.name} cannot write for ${cmd.minutes === 1 ? 'a minute' : `${cmd.minutes} minutes`}.`);
       }
       switch (cmd.do) {
-        case 'watch': return WATCHING ? watch(p, own, o) : say(p, 'Not yet: watching comes with the next version.', 'error');
+        case 'watch': return watch(p, own, o);
         case 'goto':
           if (p.state === 'dead') restore(zoneOf(world, p), p);
           send(p, zone, beside(o));
