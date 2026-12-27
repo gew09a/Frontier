@@ -14,7 +14,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   },
   hatbox_light: {
     level: 20, name: 'A Keeper of Something', giver: 'isa', ender: 'merrin', after: ['hatbox'],
-    text: 'There\'s a keeper out on the Cape, and his light\'s out. Ferris Loy. The Pennant sits on his doorstep.\n\nIf it\'s for him I\'d like to know. He could do with a parcel.',
+    text: 'There\'s still a keeper on the Cape, but his light\'s out. Ferris Loy. The Pennant sits on his doorstep.\n\nIf it\'s for him I\'d like to know. He could do with a parcel.',
     calls: 'Take him something hot, he won\'t ask!',
     wait: 'Out on the Cape. If it isn\'t his, Merrin Vane in Wrackstead grew up behind a locked door. She knows about keepers.',
     done: 'It isn\'t Dad\'s. He\'d have opened it, and we\'d be picking it out of the roof.\n\nIt\'s light, for a thing that\'s come so far. Go and ask the ones who are lost. They\'re not far. They\'re out of socks.',
