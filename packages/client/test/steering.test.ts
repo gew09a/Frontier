@@ -64,6 +64,7 @@ describe('bindings', () => {
     expect(b.lookup('ArrowLeft', true, false, false)).toBe('turnLeft');
     // Two rows of twelve: the bare keys, and the same with Shift. With Alt: on oneself.
     expect([b.lookup('Digit4', false, false, false), b.lookup('Digit4', true, false, false), b.lookup('Digit4', false, false, true)]).toEqual(['slot4', 'slot16', 'self4']);
+    expect([b.lookup('Digit4', true, false, true), b.lookup('Equal', true, false, true)]).toEqual(['self16', 'self24']);
     expect([b.lookup('Digit0', false, false, false), b.lookup('Minus', false, false, false), b.lookup('Equal', false, false, false), b.lookup('Equal', true, false, false)]).toEqual(['slot10', 'slot11', 'slot12', 'slot24']);
   });
   it('rebinds, takes the key from its old owner and remembers', () => {

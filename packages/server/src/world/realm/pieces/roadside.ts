@@ -106,7 +106,7 @@ const PEW: Piece = meeting({
   },
   end: { good: 'There is a wet penny in your hand. You seem to have been in church.', bad: 'It has found somebody else to stand next to.' },
   share: 0.35, coins: 1, goods: { potion: 1 },
-}, () => { const a = planOf('hollowdown')!.places.get('hollowdown:staithe')!.hub!.square, b = planOf('hollowdown')!.people.get('hollowdown:wilmot' as PersonId)!; return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; });
+}, () => { const a = planOf('hollowdown')!.places.get('hollowdown:staithe')!.hub!.square, b = planOf('hollowdown')!.people.get('hollowdown:wilmot' as PersonId)!; return { x: a.x + (b.x - a.x) * 0.35, z: a.z + (b.z - a.z) * 0.35 }; });
 
 // ── From Wethercross out to the gallows ─────────────────────────────────────────
 
