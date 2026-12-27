@@ -172,13 +172,15 @@ export type AbilityDraft = Omit<EnemyAbilityDef, 'id' | 'desc'>;
 
 // ── Tales ───────────────────────────────────────────────────────────────────────
 
-export type GoalDraft =
+/** One of several is enough: those with the same word in `or`. `mark` is what one has decided with it, `given` is only for whoever decided so. Shorter: `either` in author.ts. */
+export type Deciding = { or?: string; mark?: string; given?: string };
+export type GoalDraft = Deciding & (
   /** A find, by its whole id or by the short one of this country: 'grave_2'. */
   | { t: 'find'; id: string; label: string }
   | { t: 'kill'; enemies: readonly string[]; count: number; label: string; area: string; /** In a dungeon: its id. `area` is where one goes in. */ inside?: string }
   | { t: 'collect'; from: readonly string[]; chance: number; count: number; label: string; area: string; inside?: string }
   | { t: 'use'; thing: string; count: number; label: string; area: string }
-  | { t: 'talk'; label: string; who?: string; says?: string }
+  | { t: 'talk'; label: string; who?: string; says?: string; /** One's own words, on a button. */ say?: string }
   | { t: 'explore'; area: string; at?: At; r?: number; label: string }
   | { t: 'useOn'; tool: string; doing: string; enemies: readonly string[]; when: 'weak' | 'dead'; count: number; label: string; area: string }
   | { t: 'defend'; thing: string; waves: readonly (readonly string[])[]; level: number; label: string; area: string }
@@ -186,7 +188,7 @@ export type GoalDraft =
   /** A hold of the Host (war/defs.ts) is free: whoever has freed it, and also if it was before. */
   | { t: 'hold'; id: string; label: string }
   /** Set foot in an area of this region, or on the ground of a hold, whoever has it. */
-  | { t: 'enter'; area: string; label: string } | { t: 'enter'; hold: string; label: string };
+  | { t: 'enter'; area: string; label: string } | { t: 'enter'; hold: string; label: string });
 
 /** What it pays besides experience and coin. */
 export interface PayDraft {
@@ -206,6 +208,13 @@ export interface TaleDraft {
   text: string; wait: string; done: string;
   /** Called after one who has said yes, and after one who has handed it in: one sentence or two, for the way (server world/vale/calls.ts). */
   calls?: string; cheers?: string;
+  /** How it ends instead, for whoever has decided on this (`mark`). */
+  ends?: Readonly<Record<string, { done: string; cheers?: string }>>;
+  /**
+   * Which page this is of the thread that leads through the country, from its first door to its last (`thread` of the region). Whoever has what he needs is led there next.
+   * What is two levels below him he is not asked to do: whoever comes at fourteen begins on the page for fourteen. Only the first and the last page never grow old.
+   */
+  page?: number;
   /** What is to be done. A list of lists: one stage after the other. */
   goals: readonly GoalDraft[] | readonly (readonly GoalDraft[])[];
   pay?: PayDraft;
@@ -247,5 +256,7 @@ export interface RegionDraft {
   spoils?: Readonly<Record<string, SpoilsDraft>>;
   vendors?: Readonly<Record<string, VendorDraft>>;
   tales: Readonly<Record<string, TaleDraft>>;
+  /** What stands over a page of its thread, in the country's own words: `{n}` is this page, `{of}` how many there are. */
+  thread?: string;
   tasks?: Readonly<Record<string, TaskDraft>>;
 }

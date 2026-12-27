@@ -17,7 +17,7 @@ import { settleRealm } from './install.ts';
 import { cellOf, planOf, spotOf, type RealmSpawn } from './plan.ts';
 import { OPEN_CAMPS } from './open.ts';
 import { walkAndRide, walkFrom } from './reach.ts';
-import { PEOPLE, PLACES, TALES, closedDungeon } from './tables.ts';
+import { PEOPLE, PLACES, TALES, closedDungeon, pagesOf } from './tables.ts';
 import { goalCountOf, holdOfGoal, type PlaceId, type TaleDef } from './tale.ts';
 import { holdDef, holdsOf } from '../war/defs.ts';
 import { THINGS } from './things.ts';
@@ -214,6 +214,16 @@ export function checkRegion(book: RegionContent, o: { finished?: boolean } = {})
       if (worth > coins * 4 + 60) bad(`pay: the goods ${w} gives are worth ${worth}, and it pays ${coins} in coin`);
       if (t.repeat && (gear || choice)) bad(`pay: ${w} is done again and again, and must not pay in gear`);
     }
+    // The thread: one page after the other, never downhill, and each of them waits for the one before it.
+    const pages = pagesOf(book.id);
+    if (pages.length > 0 && !book.draft.thread) bad('thread: the country has pages, and no words to stand over them (`thread`)');
+    pages.forEach((t, i) => {
+      const last = pages[i - 1], waits = new Set<string>(), all = (q: TaleDef): void => { for (const a of q.after) if (!waits.has(a)) { waits.add(a); all(TALES[a]!); } }; all(t);
+      if (t.page !== i + 1) bad(`thread: ${short(t.id)} is page ${t.page}, and ${i + 1} comes next`);
+      if (last && t.level < last.level) bad(`thread: ${short(t.id)} is for ${t.level}, and the page before it for ${last.level}`);
+      if (last && !waits.has(last.id)) bad(`thread: ${short(t.id)} does not wait for ${short(last.id)}`);
+      if (t.classId || t.repeat || t.group) bad(`thread: ${short(t.id)} is not for everybody`);
+    });
     // Chains: nothing waits for itself, and everything hangs together from the first ones on.
     for (let before = -1; before !== done.size;) { before = done.size; for (const t of book.tales) if (!done.has(t.id) && t.after.every((a) => done.has(a) || !a.startsWith(`tale:${book.id}:`))) { done.add(t.id); order.push(t); } }
     for (const t of book.tales) if (!done.has(t.id)) bad(`chain: ${short(t.id)} can never begin`);

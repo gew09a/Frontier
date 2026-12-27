@@ -51,27 +51,44 @@ type Is = (id: string) => boolean;
  * there: an errand, which costs nobody a blow and shows the way, and the rest of a story he is in the middle of.
  * `has`: done, or under way.
  */
-export const isPast = (t: TaleDef, level: number, has: Is): boolean => t.page === undefined && isOutgrown(t, level) && (t.region === null || !isWord(t) && !isBegun(t, has));
+export const isPast = (t: TaleDef, level: number, has: Is): boolean => (t.page !== undefined ? isTurned(t, level, has) : isOutgrown(t, level) && (t.region === null || !isWord(t) && !isBegun(t, has)));
+/**
+ * Out in the world one begins on the page for one's level. The first is where one hears what it is about, and the last where it ends:
+ * those two are for everybody, but for whoever has outgrown the whole of it and never begun.
+ */
+const isTurned = (t: TaleDef, level: number, has: Is): boolean => {
+  if (t.region === null || !isOutgrown(t, level)) return false;
+  const pages = pagesOf(t.region), last = pages.at(-1)!;
+  return t.page! > 1 && t !== last || isOutgrown(last, level) && !pages.some((q) => has(q.id));
+};
 /** It goes on, near or far, from something he has taken a hand in. Having carried a word there is not that, nor is work that is posted again and again. */
-const isBegun = (t: TaleDef, has: Is): boolean => t.repeat === undefined && before(t).some((a) => !isWord(a) && has(a.id));
+const isBegun = (t: TaleDef, has: Is): boolean => t.repeat === undefined && story(t).some((a) => !isWord(a) && has(a.id));
 const isWord = (t: TaleDef): boolean => t.goals.every((g) => g.t === 'talk');
 /** What comes before it is behind him. The bounds go on also for whoever has outgrown the work of a place, and nobody who has is sent back for a page. */
 export const isNext = (t: TaleDef, done: Is, level: number, has: Is = done): boolean => t.after.every((a) => done(a) || fallsAway(TALES[a]!, t, done, level, has));
 /** What has to come before it, and need not any more. */
 const fallsAway = (a: TaleDef, t: TaleDef, done: Is, level: number, has: Is): boolean =>
   // Out in the world every tale can be told by itself: whoever is past the first half is told the second. Not somebody who is past both, nor while he is still at the first, nor when nobody can have been there yet.
-  (t.region !== null ? !has(a.id) && isPast(a, level, has) && !isPast(t, level, has) && !isUntold(a) : t.page !== undefined ? isGone(a, done, level) : a.page !== undefined && isOutgrown(a, level));
+  // The thread goes on also for whoever has outgrown the work of a place, whether it still stands in his log or not.
+  (t.region !== null && t.page !== undefined && a.page === undefined ? isGone(a, done, level) && !isUntold(a) : t.region !== null ? !has(a.id) && isPast(a, level, has) && !isPast(t, level, has) && !isUntold(a) : t.page !== undefined ? isGone(a, done, level) : a.page !== undefined && isOutgrown(a, level));
 /** It leads into a dungeon nobody can walk into yet, or comes after something that does. */
 const isUntold = (t: TaleDef): boolean => closedDungeon(t) !== null || before(t).some((a) => closedDungeon(a) !== null);
 /** The whole story up to there, back to where it begins. */
 const before = (t: TaleDef): readonly TaleDef[] => { let l = stories.get(t.id); if (!l) stories.set(t.id, l = [...new Set(t.after.flatMap((a) => [TALES[a]!, ...before(TALES[a]!)]))]); return l; };
 const stories = new Map<string, readonly TaleDef[]>();
+/** The same as far as the last page: a page leads from one story to the next and belongs to neither. */
+const story = (t: TaleDef): readonly TaleDef[] => { let l = strands.get(t.id); if (!l) strands.set(t.id, l = [...new Set(t.after.flatMap((a) => (TALES[a]!.page !== undefined ? [] : [TALES[a]!, ...story(TALES[a]!)])))]); return l; };
+const strands = new Map<string, readonly TaleDef[]>();
 /** Nobody will be sent to do this any more: he has outgrown it, or some other work that has to come before it. A page is always still to be had. */
 const isGone = (t: TaleDef, done: Is, level: number): boolean => isOutgrown(t, level) || (t.page === undefined && t.after.some((a) => !done(a) && TALES[a]!.page === undefined && isGone(TALES[a]!, done, level)));
-/** The pages of the book, in order. */
-const pages = all.filter((t) => t.page !== undefined);
+/** The pages of a country's thread, in order. Null: the book of the bounds, in Briarvale. */
+export const pagesOf = (region: RegionId | null): readonly TaleDef[] => threads.get(region) ?? [];
+const threads = new Map<RegionId | null, TaleDef[]>();
+for (const t of all) if (t.page !== undefined) threads.set(t.region, [...(threads.get(t.region) ?? []), t].sort((a, b) => a.page! - b.page!));
+/** What stands over a page: which it is, and of what. Null: it is none. */
+export const pageLine = (t: Pick<TaleDef, 'region' | 'page'>): string | null => (t.page === undefined ? null : (t.region ? bookOf(t.region)!.draft.thread ?? 'Page {n} of {of}' : 'The book of the bounds, page {n} of {of}').replace('{n}', String(t.page)).replace('{of}', String(pagesOf(t.region).length)));
 /** A page somebody has left out on his way, and has outgrown since: it leads back to where he has no business any more. `has`: done, or under way. */
-export const isBehind = (t: TaleDef, has: (id: string) => boolean, level: number): boolean => t.page !== undefined && level >= t.level + 2 && pages.some((q) => q.page! > t.page! && has(q.id));
+export const isBehind = (t: TaleDef, has: (id: string) => boolean, level: number): boolean => t.page !== undefined && level >= t.level + 2 && pagesOf(t.region).some((q) => q.page! > t.page! && has(q.id));
 /**
  * How many of the quests in a log count against its room (MAX_ACTIVE_TALES). What he has outgrown can stay in it and takes up none: whoever
  * comes into the next country has seven or eight of the last one with him, and with those in the way nobody had anything for him there.
