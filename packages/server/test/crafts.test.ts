@@ -1,10 +1,12 @@
-import { AREAS, BRIARVALE, INVENTORY_SIZE, lineOfSightBlocked, SANDBOX, TALES, rollItem, type Collider, type EnemyId, type ServerMsg } from '@frontier/shared';
-import { CRAFT_NODES, GATHER_MS, MATERIAL_LIST, NODE_GIVES, NODE_REACH, NODE_REST_MS, REACH_SLACK, NO_CRAFTS, OPEN_TRADES, PATTERN_LIST, RECIPE_CHANCE, RECIPE_LIST, TRADES, WORK_REACH, cutsFor, handOf, madeItem, materialOf, patternOf, pointsFor, valeStations, workshopFee, type TradeId } from '@frontier/shared/crafts';
+import { AREAS, BRIARVALE, GOODS, INVENTORY_SIZE, VENDORS, itemWorth, lineOfSightBlocked, SANDBOX, TALES, rollItem, vendorGood, type VendorId, type Collider, type EnemyId, type ServerMsg } from '@frontier/shared';
+import { CRAFT_NODES, GATHER_MS, MATERIAL_LIST, NODE_GIVES, NODE_REACH, NODE_REST_MS, REACH_SLACK, NO_CRAFTS, OPEN_TRADES, PATTERN_LIST, RECIPE_CHANCE, RECIPE_LIST, TRADES, WORK_REACH, billOf, cutsFor, handOf, madeItem, materialOf, patternOf, pointsFor, stuffOf, valeStations, workshopFee, type TradeId } from '@frontier/shared/crafts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { die } from '../src/sim/combat/death.ts';
 import { damage } from '../src/sim/combat/damage.ts';
 import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import { lootCorpse, rollDrops } from '../src/sim/combat/loot.ts';
+import { itemProblem } from '../src/db/rows.ts';
+import { goodsFrom } from '../src/db/tales.ts';
 import { openShop, trade } from '../src/world/vale/trade.ts';
 import { setLevel } from '../src/sim/combat/progression.ts';
 import type { EnemyEntity, NpcEntity } from '../src/sim/entities.ts';
@@ -272,5 +274,22 @@ describe('a recipe on somebody who should not have it', () => {
     calm(a); put(a, s, shop.move.x + 1, shop.move.z); openShop(a.zone, s.p, shop.id, shop.person!.vendor!);
     trade(a.zone, s.p, 'sell', r.good, 1); a.run(100);
     expect(s.p.inv.goods[r.good]).toBe(1); expect(s.p.inv.coins).toBe(0); expect(notices(s).at(-1)).toMatch(/could read it/);
+  });
+});
+
+describe('everything there is to make', () => {
+  const all = PATTERN_LIST.flatMap((p) => MATERIAL_LIST.filter((m) => m.family === p.bill[0]![0]).flatMap((m) => [m.needs, 50].flatMap((hand) => cutsFor(p).map((c) => ({ p, m, item: madeItem(p, m, c.id, hand, 'Hild') })))));
+  it('is read again from the database as what it is, and so is what one has found written down', () => {
+    expect(all.length).toBeGreaterThan(1000);
+    const bad = all.flatMap(({ item }) => { const why = itemProblem({ ...item, location: 'bag' }); return why ? [`${item.name}: ${why}`] : []; });
+    expect(bad).toEqual([]);
+    const pages = Object.fromEntries(RECIPE_LIST.map((r) => [r.good, 1])); expect(goodsFrom(pages)).toEqual(pages);
+  });
+  it('is no way to print money: the stuff is not for sale, and a merchant pays little more for the thing than for a few hands full of it', () => {
+    for (const m of MATERIAL_LIST) for (const v of Object.keys(VENDORS) as VendorId[]) expect(vendorGood(v, m.id), `${m.id} at ${v}`).toBeFalsy();
+    for (const { p, m, item } of all) {
+      const stuff = stuffOf(billOf(p, m, Object.fromEntries(MATERIAL_LIST.map((x) => [x.id, 99])))), raw = Object.entries(stuff).reduce((n, [id, k]) => n + GOODS[id]!.worth * k, 0);
+      expect((itemWorth(item) - workshopFee(item)) / raw, `${item.name}, ${item.ilvl}`).toBeLessThan(4);
+    }
   });
 });
