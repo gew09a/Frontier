@@ -28,9 +28,22 @@ The Aldermark is made offline by `scripts/worldgen/` and read by `packages/share
 | `shape` | `shape.py`, `native/forms.c` | What makes each country its own: chalk backs, rock heaps, U-valleys and drumlins, ice cap with shelf and crevasses, broken plates, terraces and dragon backs, volcanoes, karst towers, mesas, dunes (a sand simulation after Werner), stacks, fen pools. Then rain drops for the fine gullies. |
 | `water` | `water.py` | Lakes fill until they find a way out. Priority flood, flow accumulation with orographic rain and snow melt, streams from 0.11 km2 of rain up. Bends, meanders on flat ground, pools and falls where it is steep, five arms for the delta, lava from the craters by the same rules. Valley floors are made to fit. |
 | `people` | `people.py`, `sites.py`, `roads.py` | Regions spread from their cores (`places.py`) over a cost that is high at watersheds, crests and rivers. Settlements look for level dry ground near water around where they were wished. Roads are least-cost paths, cut and banked. What can be reached on foot is worked out, then everything else is placed. |
+| `sculpt` | `sculpt.py`, `meadow.py`, `forms.py`, `fire.py`, `rift.py`, `ice.py`, `backs.py`, `beds.py`, `figures.py`, `resettle.py` | The land made for playing: ground one can walk on (under 0.6) or a wall (over 1.2), as little as possible between; places joined by passes; rivers with a head, a bed and a mouth; roads cut into the slope. Country by country, see below. |
 | `pack` | `countries.py`, `pack.py` | Climate (west wind, height, shade, drainage), then the shares of 31 biomes, then the files. |
 
 `view.py` shows the land from a man's eyes: `python3 view.py name x z eye yaw pitch`, through the game's own sampler.
+
+## Country by country
+- `STAGES` in `sculpt.py` is the order. `WORLDGEN_STAGE=8` begins with the eighth, `WORLDGEN_LAST=8` stops after it; stages are kept in the cache. The same stage run twice gives the same land.
+- **The first six countries** gave their neighbours a seam. **All others are strict:** a stage changes nothing outside its own country, neither ground nor water, sites or maps (`fenced` in `sculpt.py` sees to it and says aloud what has not kept to it; road ends may reach three metres over). So the order of their stages does not matter, and what has been settled stays settled.
+- What grows is worked out at the end of a stage and only for its country; everywhere else the maps are those of the last commit, or of the folder in `$WORLDGEN_BASE`.
+- Mountains and hills are laid out anew: places first, then passes, then rock between them (`STYLE`). The gentle countries keep the shape nature gave them (`meadow.py`): what is neither ground nor wall becomes one or the other where it lies (`crisp` in `forms.py`), walls get gaps, tall slopes go up in one to three storeys, and on empty stretches stands what belongs to the country (`STANDS`).
+- A river that is laid aside takes its valley along (`swing`); a fall is cut into the land and never stands over it.
+- `keep=1` (Sallowfen, Elderwood, Dawnreach, Hollowdown): roads, bridges, houses and the courses of rivers stay where they are, and so does the ground under everything in `held.json` and `KEPT`. Whoever puts new things into these countries adds them there before the land is made again.
+- By hand: `COMBES` (a way up between two places), `SHELVES` (a level spot halfway along a stretch that would be too long), `WISHED`, `JOINS`. Places stand where `sites.new.json` says; delete a line to let the land choose again.
+- **A pass that is missing in a finished country** is a small stage of its own, `GAPS`: a line, half its width, and for a new gorge the steepest it may be. Nothing further than 45 m from the line changes.
+- **What a name promises** (`figures.py`; `LEAPS` in `beds.py`): the Lying Lion, the King's Teeth, Hest Falls.
+- `measure.py <tree> <country> --map <folder>` says how it plays (seconds from place to place, ways into each) and draws it; `rings.py` finds steps that a round brush has left.
 
 ## Moving something
 - Coast, crests, valleys, lakes, volcanoes, lagoons, delta arms, river names: `sketch.py`, in metres. Needs `grow`.

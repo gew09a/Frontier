@@ -184,6 +184,8 @@ function settle(book: RegionContent): RegionPlan {
   const taken: Clearing[] = [];
   const clear = (x: number, z: number, r: number, keep = r): void => { clearings.push({ x, z, r }); taken.push({ x, z, r: keep }); };
   const roomy = (x: number, z: number, r: number): boolean => taken.every((t) => sq(t.x - x) + sq(t.z - z) > sq(t.r + r));
+  /** Metres on foot, where the country is laid out by the rule for walls. */
+  const feet = SHAPED.includes(region) && theLand().sampleGrid ? footOf(region) : null;
   const place = (name: string): Place => places.get(name.includes(':') ? name : `${region}:${name}`)!;
 
   // ── Hubs, then areas: an area may lie by a hub, and a hub by an area ──
@@ -291,7 +293,9 @@ function settle(book: RegionContent): RegionPlan {
       people.set(id, at ?? { x: about.x, z: about.z, yaw: 0 });
       continue;
     }
-    const at = d.spot ? find.find(d.spot, (x, z) => steady(x, z) && contRoadDistance(x, z) > 2.5 && roomy(x, z, 8)) : somewhere(d.at, rng, 9, { road: 4, want: ['road'], flat: true }) ?? home.outline;
+    // Who waits by a place waits on this side of the wall: what is a stone's throw as the crow flies may be five minutes round the cliff.
+    const walk = d.spot && !home.hub ? feet?.walk(home.outline) : undefined, on = (x: number, z: number): boolean => !walk || walk(x, z) < 1.8 * hypot(x - home.outline.x, z - home.outline.z) + 110;
+    const at = d.spot ? find.find(d.spot, (x, z) => steady(x, z) && contRoadDistance(x, z) > 2.5 && roomy(x, z, 8) && on(x, z)) : somewhere(d.at, rng, 9, { road: 4, want: ['road'], flat: true }) ?? home.outline;
     build(d.camp ?? 'fire', at, rng);
     const spot = beside(at, rng, 1.6, 3.4);
     people.set(id, { ...spot, yaw: atan2(at.x - spot.x, at.z - spot.z) + Math.PI + (rng() - 0.5) });
@@ -338,10 +342,16 @@ function settle(book: RegionContent): RegionPlan {
     if (at) put(t.id, at, rng); else complain(`room for ${i} of ${d.n} "${t.name}" in ${d.area}`);
   }
   // ── A stone to wake up at wherever it is a long way to the nearest ──
+  // Between walls the nearest as the crow flies may lie across a firth: there it is near only if feet say so.
+  const homes = [...places.values()].filter((o) => o.hub);
   for (const p of places.values()) {
-    if (p.hub || wakes.some((w) => hypot(w.x - p.outline.x, w.z - p.outline.z) < p.outline.r + 170)) continue;
-    const rng = mulberry32(hashString(`${p.row.id} wake`)), far = (o: Place): number => hypot(o.outline.x - p.outline.x, o.outline.z - p.outline.z), town = [...places.values()].filter((o) => o.hub).sort((a, b) => far(a) - far(b))[0];
-    const a = town ? atan2(town.outline.x - p.outline.x, town.outline.z - p.outline.z) : 0, d = edgeAt(p.outline, a) * 1.02, at = seek({ x: p.outline.x + sin(a) * d, z: p.outline.z + cos(a) * d }, 60, ['road', 'flat'], (x, z) => steady(x, z) && contRoadDistance(x, z) > 2 && roomy(x, z, 6));
+    if (p.hub) continue;
+    const c = p.outline, near = c.r + 320, walk = feet?.walk(c), close = wakes.filter((w) => hypot(w.x - c.x, w.z - c.z) < c.r + 170); if (close.some((w) => !walk || walk(w.x, w.z) < near)) continue;
+    const rng = mulberry32(hashString(`${p.row.id} wake`)), far = (o: Place): number => (walk ? walk(o.hub!.square.x, o.hub!.square.z) : hypot(o.outline.x - c.x, o.outline.z - c.z)), town = [...homes].sort((q, o) => far(q) - far(o))[0];
+    // Where one comes in: between walls that is not where the settlement lies as the crow flies, and a stone on the wrong side of the wall is nobody's.
+    const door = town && walk && far(town) < Infinity ? [...feet!.way(town.hub!.square, c) ?? []].reverse().find((q) => hypot(q.x - c.x, q.z - c.z) >= edgeAt(c, atan2(q.x - c.x, q.z - c.z)) * 1.02) : undefined;
+    const a = door ? atan2(door.x - c.x, door.z - c.z) : town ? atan2(town.outline.x - c.x, town.outline.z - c.z) : 0, d = edgeAt(c, a) * 1.02, edge = door ?? { x: c.x + sin(a) * d, z: c.z + cos(a) * d };
+    const ok = (x: number, z: number): boolean => steady(x, z) && contRoadDistance(x, z) > 2 && roomy(x, z, 6) && (!walk || walk(x, z) < near), at = seek(edge, 60, ['road', 'flat'], ok) ?? (walk ? seek(edge, 150, ['flat'], ok) : null);
     if (!at) continue;
     structures.push({ kind: 'waystone', x: at.x, z: at.z, yaw: a, s: 0.75, seed: hashString(p.row.id) });
     clear(at.x, at.z, 4, PEACE - 6);

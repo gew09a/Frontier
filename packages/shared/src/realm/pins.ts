@@ -13,7 +13,7 @@ export const SHUNNED: Readonly<Partial<Record<RegionId, readonly (readonly [x: n
   stormcrown: [[722, -1586]],
 };
 /** Countries whose land has its new shape (`STAGES` in scripts/worldgen/sculpt.py): there the rule for walls holds for everything that is laid out. */
-export const SHAPED: readonly RegionId[] = ['cinderlands', 'stormcrown', 'wyrmspine'];
+export const SHAPED: readonly RegionId[] = ['skerrow', 'highmarch', 'amberveldt', 'cinderlands', 'stormcrown', 'wyrmspine', 'riven'];
 export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
   hollowdown: {
     sites: { hollowdown_harbour_1: [-2432, 2048], hollowdown_ruin_4: [-2688, 2048] },
@@ -25,16 +25,18 @@ export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
     sites: { elderwood_camp_4: [-4107, 1025], elderwood_gate_1: [-4135, -270], elderwood_landmark_4: [-2863, 384], elderwood_ruin_4: [-4110, -663] },
   },
   skerrow: {
-    sites: { skerrow_bridge_1: [-4352, -2944], skerrow_camp_4: [-3614, -2265], skerrow_gate_1: [-4013, -3150], skerrow_landmark_4: [-4484, -2480], skerrow_ruin_4: [-3200, -2176] },
+    sites: { skerrow_bridge_1: [-4340, -2957], skerrow_camp_4: [-3614, -2325], skerrow_gate_1: [-4013, -3144], skerrow_landmark_4: [-4501, -2455], skerrow_ruin_4: [-3200, -2176] },
+    places: { blowhole: [-3209, -2186], bone_yard: [-3607, -1972], goat_rigs: [-3346, -2071] },
   },
   dawnreach: {
     sites: { dawnreach_camp_4: [-1174, -886], dawnreach_gate_1: [-2175, -672], dawnreach_harbour_1: [-896, -1152], dawnreach_landmark_4: [-1103, -1417], dawnreach_ruin_4: [-2473, -296] },
   },
   highmarch: {
-    sites: { highmarch_camp_4: [256, 128], highmarch_gate_1: [-426, -1051], highmarch_harbour_1: [128, -1152], highmarch_landmark_4: [-123, 932], highmarch_ruin_4: [653, 561] },
+    sites: { highmarch_camp_4: [260, 104], highmarch_gate_1: [-426, -1051], highmarch_harbour_1: [128, -1152], highmarch_landmark_4: [-123, 926], highmarch_ruin_4: [653, 561] },
+    places: { cold_grazing: [100, -1103], north_gate: [-444, -1031] },
   },
   amberveldt: {
-    sites: { amberveldt_bridge_1: [2560, 768], amberveldt_camp_4: [2688, 512], amberveldt_gate_1: [1920, 640], amberveldt_harbour_1: [2816, -256], amberveldt_landmark_4: [2293, 2112], amberveldt_ruin_4: [3072, 1024] },
+    sites: { amberveldt_bridge_1: [2552, 776], amberveldt_camp_4: [2688, 512], amberveldt_gate_1: [1920, 640], amberveldt_harbour_1: [2816, -256], amberveldt_landmark_4: [2293, 2112], amberveldt_ruin_4: [3072, 1024] },
   },
   jadewater: {
     sites: { jadewater_camp_4: [1173, 3269], jadewater_gate_1: [520, 2069], jadewater_landmark_4: [1792, 3712], jadewater_ruin_4: [-194, 2719] },
@@ -57,13 +59,14 @@ export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
   },
   stormcrown: {
     sites: { stormcrown_bridge_1: [896, -1536], stormcrown_camp_4: [930, -513], stormcrown_gate_1: [987, -486], stormcrown_harbour_1: [896, -1536], stormcrown_landmark_4: [1036, -1024], stormcrown_ruin_4: [1132, 309] },
-    places: { dry_camp: [1083, 331], drying_ground: [813, -1754], folds: [1004, -993], iron_gate: [1093, -267], last_pitch: [1491, -1415], ledges: [1347, -1485], long_drive: [1216, -138], near_cloud: [1370, -183], rod_ridge: [870, -176], widow_tarn: [935, -1557] },
+    places: { dry_camp: [1083, 331], drying_ground: [813, -1754], folds: [1004, -993], iron_gate: [1093, -267], last_pitch: [1491, -1415], long_drive: [1216, -138], near_cloud: [1370, -183], rod_ridge: [870, -176], stone_choir: [797, -968], widow_tarn: [935, -1557] },
   },
   wyrmspine: {
     sites: { wyrmspine_bridge_1: [1920, -3072], wyrmspine_camp_4: [1280, -3584], wyrmspine_gate_1: [1792, -1920], wyrmspine_harbour_1: [1920, -3072], wyrmspine_landmark_4: [2155, -2759], wyrmspine_ruin_4: [1360, -2473] },
     places: { counterpane: [927, -3549], long_jaw: [2002, -2784], marrow_run: [1929, -3064], small_of_back: [1417, -2706], the_table: [1475, -3227], waiting_room: [1430, -4088] },
   },
   riven: {
-    sites: { riven_bridge_1: [4737, 224], riven_camp_4: [4096, -256], riven_gate_1: [4229, 250], riven_harbour_1: [2944, -1024], riven_landmark_4: [4480, 128], riven_ruin_4: [3461, -92] },
+    sites: { riven_bridge_1: [4737, 254], riven_camp_4: [4096, -256], riven_gate_1: [4229, 256], riven_harbour_1: [2944, -1024], riven_landmark_4: [4467, 108], riven_ruin_4: [3461, -92] },
+    places: { catch: [3934, -932] },
   },
 };

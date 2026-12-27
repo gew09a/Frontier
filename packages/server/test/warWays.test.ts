@@ -7,7 +7,7 @@ import { marchWay, pointAt, supplyWay, alongAt } from '../src/world/war/ways.ts'
 
 beforeAll(() => { installRealLand(); surveyRealm(); }, 300_000);
 /** Nobody has found a way there on foot. More than these: something has been built across a road, or the land has changed. */
-const BY_ROPE = ['tied_down', 'shifting_tents', /* The town called the Edge fills the only crossing now. */ 'tremor_beacon', /* And Highanvil the one between Fort Mitten and this one; the way round was fifteen kilometres. */ 'cloud_foot_beacon'];
+const BY_ROPE = ['tied_down', /* The village at the Thunder Steps fills the pass below it. */ 'first_step_beacon', /* And Highanvil the one between Fort Mitten and this one; the way round was fifteen kilometres. */ 'cloud_foot_beacon'];
 
 describe('the ways of the Host (baked by scripts/war/ways.ts)', () => {
   it('lead from every hold to those it feeds, door to door', () => {
@@ -26,7 +26,7 @@ describe('the ways of the Host (baked by scripts/war/ways.ts)', () => {
     const past = new Set<string>(), pastIt = (p: { x: number; z: number }): boolean => { const h = built.find((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.r); return h !== undefined && h.plots.every((q) => toRim(q.quad, p) > 18); };
     const towns = [...waystoneSites().map((s) => ({ ...waystoneAt(s), r: 11 })), ...BOOKS.flatMap((b) => planOf(b.id)!.safe.filter((s) => s.town))], bad: string[] = [];
     for (const h of HOLDS) { const w = supplyWay(h.id); if (!w) continue; for (let s = 0; s < w.length; s += 6) { const p = pointAt(w, s), t = towns.find((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.r - 1 && !(pastIt(p) && past.add(h.id))); if (t) { bad.push(`${h.id} at ${Math.round(p.x)}, ${Math.round(p.z)}`); break; } const q = waterAt(p.x, p.z); if (q && q.depth > 1.3 && contRoadDistance(p.x, p.z) > 2) { bad.push(`${h.id} is under water at ${Math.round(p.x)}, ${Math.round(p.z)}`); break; } } }
-    expect(bad, 'run scripts/war/ways.ts').toEqual([]); expect([...past].sort(), 'only where there is no other way').toEqual(['first_step_beacon']);
+    expect(bad, 'run scripts/war/ways.ts').toEqual([]); expect([...past].sort(), 'only where there is no other way').toEqual([]);
   });
   it('can be put together, and one finds oneself on them again', () => {
     const w = marchWay('tallow_keep', 'wool_gate')!, a = supplyWay('palisade_nine')!, b = supplyWay('wool_gate')!;

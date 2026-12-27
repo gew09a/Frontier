@@ -4,7 +4,7 @@
  * the country has too few of and that belongs on such ground. What was laid before stays where it is, with its number,
  * unless something has come too close; so the ids in people's saved games stay true. `--fresh` begins from nothing,
  * `--prune` takes away what has become superfluous since. `--keep`, for when the land has changed (scripts/settle.ts): whatever passes the
- * test stays exactly as it is (`--look a,b`: in these countries nobody else is even looked for), what does not goes to the nearest spot that suits it, and nothing is added while nine tenths have a reason.
+ * test stays exactly as it is (`--look a,b`: in these countries nobody else is even looked for), what does not goes to the nearest spot that suits it, and nothing is added while nine tenths have a reason (`--no-more`: nothing at all).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { BOOKS, FIND_KINDS, FIND_KIND_IDS, HOLDS, LORE, NUMBERED, SHAPED, findsOf, REGION_IDS, SPOTS, biomeAt, contHeight, contRoadDistance, contSites, contSlope, edgeAt, groundFits as fits, heartOf, hashString, planOf, regionAt, sitsWell, unevenness, walkFrom, waterAt, wildLevelAt, type FindDef, type FindKind, type FindKindId, type RegionId, type Site, type SpotRow, type Want } from '@frontier/shared';
@@ -147,7 +147,31 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
     for (let d = 0; d < 1800; d += 9) for (let i = 0, m = Math.max(1, Math.round(d / 6)); i < m; i++) { const x = tenth(x0 + Math.sin((i / m) * Math.PI * 2) * d), z = tenth(z0 + Math.cos((i / m) * Math.PI * 2) * d), w = waterAt(x, z); if (w && w.kind !== 'lava' && w.depth > 0.35 && w.depth < 0.95 && Math.hypot(w.flowX, w.flowZ) < 1.2 && regionAt(x, z) === region && !shut(x, z) && far(x, z, APART) && reach(x, z, 20)) return { x, z }; }
     return null;
   }
+  /** A basket is worth its line: both ends go together, to the nearest two spots with the chasm still between them, or both are taken in. */
+  function rehang(): void {
+    const drop = (n: number): void => { const i = rows.findIndex((r) => r[0] === 'rope' && r[1] === n); if (i >= 0) rows.splice(i, 1); }, there = (n: number): boolean => rows.some((r) => r[0] === 'rope' && r[1] === n);
+    const good = (x: number, z: number): boolean => regionAt(x, z) === region && !waterAt(x, z) && contSlope(x, z, 3) <= 0.45 && contRoadDistance(x, z) > 2 && !shut(x, z) && far(x, z, 60) && reach(x, z, 2);
+    interface End { x: number; z: number; d: number }
+    const ends = (o: SpotRow, most: number, step: number): End[] => { const out: End[] = []; for (let d = 0; d <= most; d += step) for (let i = 0, m = Math.max(1, Math.round((d * 6.283) / (step * 1.8))); i < m; i++) { const x = tenth(o[2] + Math.sin((i / m) * 6.283) * d), z = tenth(o[3] + Math.cos((i / m) * 6.283) * d); if (good(x, z)) out.push({ x, z, d }); } return out; };
+    for (const [n, m] of [...tied].filter(([a, b]) => a < b)) {
+      if (there(n) && there(m)) continue; drop(n); drop(m);
+      const a = whole.find((r) => r[1] === n)!, b = whole.find((r) => r[1] === m)!, A = before0.get(`rope_${n}`)!, B = before0.get(`rope_${m}`)!; let best: readonly [End, End] | null = null, least = Infinity;
+      for (const [most, step] of [[110, 5], [420, 11]] as const) {
+        if (best) break; const to = ends(b, most, step);
+        for (const p of ends(a, most, step)) for (const q of to) {
+          const l = Math.hypot(p.x - q.x, p.z - q.z), cost = p.d + q.d + Math.abs(l - Math.hypot(a[2] - b[2], a[3] - b[3])) * 0.5; if (cost >= least || l < 18 || l > LINE) continue;
+          let low = Infinity; for (let i = 1; i < 12; i++) low = Math.min(low, contHeight(p.x + ((q.x - p.x) * i) / 12, p.z + ((q.z - p.z) * i) / 12)); if (low > Math.min(contHeight(p.x, p.z), contHeight(q.x, q.z)) - 9) continue;
+          if (faultOf({ ...A, x: p.x, z: p.z, yaw: turned(p.x - q.x, p.z - q.z) }, reach) || faultOf({ ...B, x: q.x, z: q.z, yaw: turned(q.x - p.x, q.z - p.z) }, reach)) continue;
+          best = [p, q]; least = cost;
+        }
+      }
+      if (!best) { console.log(`  ${region}: no chasm any more for the line from rope_${n} to rope_${m}, and nowhere to go`); tied.delete(n); tied.delete(m); continue; }
+      const [p, q] = best; put('rope', p.x, p.z, n, turned(p.x - q.x, p.z - q.z)); put('rope', q.x, q.z, m, turned(q.x - p.x, q.z - p.z));
+      console.log(`  ${region}: the line from rope_${n} to rope_${m} moved ${Math.round(p.d)} and ${Math.round(q.d)} m`);
+    }
+  }
   function rehouse(): void {
+    if (keep) rehang();
     // Where people have been already nothing goes at all: what has to make room moves aside and keeps its number.
     const known = KNOWN.has(region) ? old.filter((r) => r[0] !== 'rope' && r[0] !== 'heart').map((r) => `${r[0]}_${r[1]}`) : [];
     for (const name of new Set([...wantedBy, ...known])) {
@@ -271,7 +295,7 @@ function lay(region: RegionId): { rows: SpotRow[]; have: number; covered: number
 
   rehouse();
   /** Kept: only as many of a kind as there were, and no more laid out while enough of the country has a reason. */
-  const had = (k: FindKindId): number => old.reduce((n, r) => n + (r[0] === k ? 1 : 0), 0), enough = keep && covered / points.length >= STILL_ENOUGH;
+  const had = (k: FindKindId): number => old.reduce((n, r) => n + (r[0] === k ? 1 : 0), 0), enough = keep && (args.includes('--no-more') || covered / points.length >= STILL_ENOUGH);
   if (keep) target.set('raft', Math.min(target.get('raft')!, had('raft')));
   // Rafts lie in the water, so they are looked for by themselves.
   for (let i = 0, tries = [...spots].sort((a, b) => luck('raft', a.x, a.z) - luck('raft', b.x, b.z)); i < tries.length && count('raft') < target.get('raft')!; i++) {

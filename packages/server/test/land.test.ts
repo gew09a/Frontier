@@ -34,13 +34,15 @@ describe('the real Aldermark', () => {
     }
   });
 
+  /** Countries whose ground has been made anew (STAGES in scripts/worldgen/sculpt.py). */
+  const ANEW = new Set<RegionId>(['cinderlands', 'wyrmspine', 'stormcrown', 'riven', 'skerrow', 'highmarch', 'amberveldt']);
   it('lays every line once, and on the ground', () => {
     // At a fall one point stands on the edge and the next at the foot: there the lower of the two counts.
     const hangs: string[] = [], before = new Set<string>();
     for (const [k, r] of land.rivers.entries()) r.points.forEach((p, i) => {
       const over = (r.points[i + 1] ?? p).level - p.deep - land.height(p.x, p.z); if (over <= 1.5) return;
       // Fourteen brooks in countries that have not been made anew yet do this at a point or two; no more may join them.
-      const c = land.region(p.x, p.z); if (c === 'cinderlands' || c === 'wyrmspine') hangs.push(`${r.name || r.kind} ${k} at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}: ${over.toFixed(1)} m`); else before.add(`${k}`);
+      const c = land.region(p.x, p.z); if (c && ANEW.has(c)) hangs.push(`${r.name || r.kind} ${k} at ${p.x.toFixed(0)}, ${p.z.toFixed(0)}: ${over.toFixed(1)} m`); else before.add(`${k}`);
     });
     expect(hangs).toEqual([]); expect(before.size).toBeLessThanOrEqual(14);
     // Forks and mouths touch at a point; nobody runs along in another's bed.
@@ -67,6 +69,16 @@ describe('the real Aldermark', () => {
       const x = -5000 + (i % n) * 59, z = -5000 + Math.floor(i / n) * 59; land.sampleGrid!(x, z, 6, 2, { height, waterLevel, waterKind });
       if (waterKind[0] && waterKind[0] !== 3 && waterKind[0] !== 5) for (let k = 1; k < 4; k++) if (!waterKind[k] && height[k]! < waterLevel[0]! - 0.35) throw new Error(`still water at ${x}, ${z} ends in a wall of water`);
     }
+  });
+
+  it('leads no road through deep water where there is no bridge', () => {
+    // Two metres by two along the middle of every road: a cart gets through 0.35 m. Countries whose roads are still the old ones are not asked.
+    const bridges = of('bridge'), wet = new Set<string>(), known = new Set<string>([]);
+    for (const r of land.roads) for (let i = 0; i + 1 < r.points.length; i++) {
+      const a = r.points[i]!, b = r.points[i + 1]!, m = Math.hypot(b.x - a.x, b.z - a.z), c = land.region(a.x, a.z); if (!c || !ANEW.has(c) || known.has(c)) continue;
+      for (let t = 0; t < m; t += 2) { const x = a.x + (b.x - a.x) * t / m, z = a.z + (b.z - a.z) * t / m, w = land.water(x, z); if (w && w.depth > 0.35 && !bridges.some((s) => Math.hypot(s.x - x, s.z - z) < s.r + 4)) wet.add(`${c} at ${x.toFixed(0)}, ${z.toFixed(0)}: ${w.depth.toFixed(2)} m`); }
+    }
+    expect([...wet]).toEqual([]);
   });
 
   it('has roads one can walk from end to end', () => {
