@@ -31,6 +31,8 @@ export interface CollisionWorld {
   readonly under?: Beneath;
   /** Lands with caves: what a step from here to there adds to x (caves/under.ts). Nearly always nothing. */
   seam?(x0: number, z0: number, x1: number, z1: number): number;
+  /** Places with one floor over another: what x has to be changed by for whoever has his feet at `y` there, because he is on another of them now (dungeons/ground.ts). Nearly always nothing. */
+  floors?(x: number, z: number, y: number): number;
   /** Floors that turn: what the one under this place does to whoever stands on it, m/s. Null: it stands still. */
   turns?(x: number, z: number): { readonly x: number; readonly z: number } | null;
   /** Rock: nobody gets in there, not in a jump either. The ground is a cliff there as well, for eyes. */
@@ -59,7 +61,7 @@ export const WALL = 0.84;
 const CELL = 8;
 
 /** Uniform-grid collider index. */
-export function createCollisionWorld(bounds: Bounds, colliders: readonly Collider[], height: (x: number, z: number) => number, climb?: number, storey?: number, rest: Pick<CollisionWorld, 'water' | 'under' | 'cliff'> = {}): MutableCollisionWorld {
+export function createCollisionWorld(bounds: Bounds, colliders: readonly Collider[], height: (x: number, z: number) => number, climb?: number, storey?: number, rest: Partial<Pick<CollisionWorld, 'water' | 'under' | 'cliff' | 'cliffAt' | 'floors' | 'deep'>> = {}): MutableCollisionWorld {
   const cells = new Map<number, Collider[]>();
   const key = (cx: number, cz: number) => (cx + 4096) * 8192 + (cz + 4096);
   const eachCell = (c: Collider, visit: (k: number) => void) => {

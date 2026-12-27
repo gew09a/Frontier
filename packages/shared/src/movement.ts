@@ -320,7 +320,13 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
   let over = s.on;
   for (let i = 0; i < hops; i++) {
     const dx = (s.vx * dt + pushX) / hops, dz = (s.vz * dt + pushZ) / hops;
-    if (climb !== undefined) { over = step(s, dx, dz, world, climb, wet > HAULS ? level + LEDGE : -Infinity, radius, hold) || over; continue; }
+    if (climb !== undefined) {
+      over = step(s, dx, dz, world, climb, wet > HAULS ? level + LEDGE : -Infinity, radius, hold) || over;
+      // Onto a bridge, off its end, over its side: which floor carries him follows from where his feet are.
+      const off = world.floors === undefined ? 0 : world.floors(s.x, s.z, s.grounded ? footing : s.y);
+      if (off !== 0) { s.x += off; footing = carry(world, s.x, s.z); onWater = afloat; }
+      continue;
+    }
     const p = resolveCollisions(world, s.x + dx, s.z + dz, radius, -Infinity, hold);
     s.x = p.x;
     s.z = p.z;

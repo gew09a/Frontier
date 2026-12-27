@@ -1,13 +1,16 @@
+import { onSheet } from '../caves/under.ts';
+import { WALL, type Collider } from '../world.ts';
 import type { ZoneDef } from '../zones.ts';
 import { solidOf } from './fixtures.ts';
-import { buildGround, gateCollider, type DungeonGround } from './ground.ts';
+import { buildGround, gateCollider, placed, sheetOfTier, type DungeonGround } from './ground.ts';
 import { BUILT, DUNGEON_IDS, isDungeon, type DungeonId } from './list.ts';
 import { DUNGEON_MAX_PLAYERS } from './scaling.ts';
 import type { DungeonDef, PoolDef } from './types.ts';
 
 export * from './types.ts';
 export * from './scaling.ts';
-export { WALL_M, gateCollider, buildGround, ngon, rect, strip, type DungeonGround, type LedgeSeg, type LintelSeg, type WallSeg } from './ground.ts';
+export { LEFT_OF_WAY, RIGHT_OF_WAY, WALL_M, band, buildGround, gateCollider, ngon, placed, rect, sheetOfTier, strip, wind, type DropSeg, type DungeonGround, type LedgeSeg, type LintelSeg, type Spot as DungeonSpot, type Tier, type WallSeg } from './ground.ts';
+export type { Land as DungeonLand } from './land.ts';
 export * from './nav.ts';
 export * from './hazards.ts';
 export * from './packs.ts';
@@ -44,36 +47,47 @@ export function meantFor(id: DungeonId): string {
   return `Levels ${low} to ${high}, for ${NUMBER[few]}${many > few ? ` to ${NUMBER[many]}` : ''}`;
 }
 
-const grounds = new Map<DungeonId, DungeonGround>();
+const grounds = new WeakMap<DungeonDef, DungeonGround>();
 /** Worked out when somebody first asks. */
-export function groundOf(id: DungeonId): DungeonGround {
-  let g = grounds.get(id);
-  if (!g) grounds.set(id, g = buildGround(DUNGEONS[id], solidOf));
+export function groundFor(def: DungeonDef): DungeonGround {
+  let g = grounds.get(def);
+  if (!g) grounds.set(def, g = buildGround(def, solidOf));
   return g;
 }
+export const groundOf = (id: DungeonId): DungeonGround => groundFor(DUNGEONS[id]);
 
 /** Steepest rise over run one can walk up indoors: stairs, but no ledge. */
 export const DUNGEON_CLIMB = 1.1;
 /** Two people whose floors are further apart than this cannot reach each other, whatever the map says. */
 export const DUNGEON_STOREY = 3.6;
 
-/** A dungeon as a zone. The colliders are those of everything that never moves; the gates come on top (see gatesShut). */
-export function dungeonZone(def: DungeonDef): ZoneDef {
-  const { x, z, yaw } = def.checkpoints[0]!;
+/** Is it a place with land in it, or one floor over another? There sight and reach go by height, not by storeys. */
+export const isWide = (def: Pick<DungeonDef, 'lands' | 'floors'>): boolean => (def.lands?.length ?? 0) > 0 || def.floors.some((f) => f.tier);
+/** What the ground of one asks of a collision world beyond its height. */
+export function rulesOf(def: DungeonDef): Pick<ZoneDef, 'climb' | 'storey' | 'cliff' | 'under' | 'floors' | 'deep'> {
+  if (!isWide(def)) return { climb: DUNGEON_CLIMB, storey: DUNGEON_STOREY };
+  const ground = (): DungeonGround => groundFor(def);
   return {
-    id: def.id, name: def.name, spawn: { x, z, yaw }, spawns: [], climb: DUNGEON_CLIMB, storey: DUNGEON_STOREY,
-    get bounds() { return groundOf(def.id).bounds; },
-    get colliders() { return [...groundOf(def.id).colliders]; },
-    height: (px, pz) => groundOf(def.id).height(px, pz),
+    climb: DUNGEON_CLIMB, cliff: WALL, under: { height: (x, z) => ground().soil(x, z), water: () => null }, floors: (x, z, y) => ground().shift(x, z, y),
+    get deep() { const { tiers, bounds: b } = ground(), first = tiers[1]?.sheet; return first === undefined ? undefined : { minX: onSheet(b.minX, first), maxX: onSheet(b.maxX, tiers.at(-1)!.sheet), minZ: b.minZ, maxZ: b.maxZ }; },
   };
 }
+/** A dungeon as a zone. The colliders are those of everything that never moves; the gates come on top (see gatesShut). */
+export function dungeonZone(def: DungeonDef): ZoneDef {
+  const { z, yaw } = def.checkpoints[0]!, ground = (): DungeonGround => groundFor(def);
+  return Object.defineProperties({ id: def.id, name: def.name, spawn: { x: placed(def, def.checkpoints[0]!), z, yaw }, spawns: [], height: (x: number, z: number) => ground().height(x, z) } as unknown as ZoneDef, {
+    // Worked out when somebody first goes there, and not when the game starts.
+    ...Object.getOwnPropertyDescriptors(rulesOf(def)), bounds: { get: () => ground().bounds, enumerable: true }, colliders: { get: () => [...ground().colliders], enumerable: true },
+  });
+}
 
-const gates = new Map<string, ReturnType<typeof gateCollider>>();
+const gates = new WeakMap<DungeonDef, Map<string, Collider>>();
 /** The same object every time, as `swap` wants it. */
-export function gateColliderOf(id: DungeonId, gate: string): ReturnType<typeof gateCollider> {
-  const key = `${id}/${gate}`;
-  let c = gates.get(key);
-  if (!c) { const def = DUNGEONS[id].gates.find((g) => g.id === gate); if (!def) throw new Error(`unknown gate ${key}`); gates.set(key, c = gateCollider(def)); }
+export const gateColliderOf = (id: DungeonId, gate: string): Collider => gateColliderFor(DUNGEONS[id], gate);
+export function gateColliderFor(def: DungeonDef, gate: string): Collider {
+  let all = gates.get(def); if (!all) gates.set(def, all = new Map());
+  let c = all.get(gate);
+  if (!c) { const g = def.gates.find((q) => q.id === gate); if (!g) throw new Error(`unknown gate ${def.id}/${gate}`); all.set(gate, c = gateCollider(g, sheetOfTier(def, g.tier))); }
   return c;
 }
 

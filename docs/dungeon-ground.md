@@ -140,6 +140,9 @@ packs: [{ id: 'walk_watch', room: 'court', tier: 'walk', x: -5, z: 25, … }],
 bridge begins: where its end is level with what it meets (0.3 m), one walks over, and there it has no edge. Whoever jumps down onto a bridge lands on
 it; whoever goes over its side falls to what is below.
 
+**A bridge begins** with its first side (corners 0 and 1) or its last on the line where the floor it comes from ends, or a hand's breadth over it. A stair that
+ends under the floor it leads to bumps one's head: let that floor begin at the stair's last side.
+
 **What two floors over one another need:** 4 m between them, 3 at the least, except in the last two metres before they meet. A tier never lies
 over itself: a stair that goes round twice is two tiers.
 
@@ -229,10 +232,12 @@ interface Land {
   /** Per corner: an index into `pavings`, and into `rooms`. */
   readonly paving: Uint8Array; readonly pavings: readonly string[];
   readonly room: Uint8Array; readonly rooms: readonly RoomDef[];
-  /** Per cell: 0 outside, 1 inside, 2 the outline goes through it (cut it along `walls`). */
+  /** Per cell: 0 outside, 1 inside, 2 the outline goes through it (cut it along `walls`), 3 inside and all of it under a floor of the same tier. */
   readonly cover: Uint8Array;
 }
 ```
+
+Exported as `DungeonLand` and `DungeonSpot`, for `Land` and `Spot` are taken. `groundFor(def)` gives the same for a dungeon that is not in `list.ts` yet.
 
 Cliffs inside the land are steep triangles; they are not in `drops` (they are not edges, one slides). Water is `pools` (level by level, as before) and `deeps`.
 Free height over a place is `RoomDef.top` for masonry and otherwise the drawing side's affair, the camera's roof as well.
@@ -257,8 +262,9 @@ the way through each, packs, how many of them can be gone round, and where 30 m 
 | | |
 |---|---|
 | Types, this page | stands |
-| Land, edges, floors with `rise`, helpers | next |
-| Tiers: feet, falling, sight, blows, ways of enemies | after it |
+| Land, edges, floors with `rise`, `band`, `wind`, `Tier` and `Land` for the drawing side | stands, tested (`shared/test/dungeonGround.test.ts`) |
+| Tiers for feet: walking over, falling off, landing on, on both sides alike | stands, tested |
+| Tiers for everything else: sight, blows, ways of enemies, props and people of a tier on the server | next |
 | Falls and deeps, `leads` | after it |
 | Size: ways, sleep, snapshots | after it |
-| Map by `sheets`, stretches, the measure | after it |
+| Map by `sheets`, stretches, the measure, the proof-reader for all of it | after it |
