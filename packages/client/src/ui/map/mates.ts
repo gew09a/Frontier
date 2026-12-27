@@ -25,9 +25,13 @@ export const elsewhere = (party: PartyView | null, zone: string): string[] => (p
   return [m.id === null || m.zone === null ? `${m.name} is away` : `${m.name} is in ${ZONES[m.zone].name}`];
 });
 
-/** Px between the middles of two marks, so that both can be told apart; the height of a name, and how far apart two must stand to share a line. */
-const APART = 26, LINE = 14, WIDE = 74;
-/** A party mostly stands in a heap. The marks make room for each other and for mine, and names that would lie on one another go one line down each. */
+/**
+ * Px between the middles of two marks, so that both can be told apart, and how far a mark may leave its place for that: less than half its
+ * own width, so that the place still lies under it. On the map of the land a pixel is six metres and more. The height of a name, and how
+ * far apart two must stand to share a line.
+ */
+const APART = 10, ASIDE = 6, LINE = 14, WIDE = 74;
+/** A party mostly stands in a heap. The marks make a little room for each other and for mine, and names that would lie on one another go one line down each. */
 export function spreadMates(at: readonly { x: number; y: number }[], me: { x: number; y: number } | null): { x: number; y: number; line: number }[] {
   const out = at.map((p) => ({ x: p.x, y: p.y, line: 0 }));
   for (let round = 0; round < 8; round++) for (const [i, a] of out.entries()) {
@@ -37,6 +41,9 @@ export function spreadMates(at: readonly { x: number; y: number }[], me: { x: nu
       // Exactly on one another: each has a side of his own to go to.
       if (d < 0.5) { const w = 0.6 + i * 1.7; dx = Math.cos(w); dy = Math.sin(w); d = 1; }
       a.x = b.x + (dx / d) * APART; a.y = b.y + (dy / d) * APART;
+      // Where he is counts for more than whether all of him can be seen.
+      const p = at[i]!, ox = a.x - p.x, oy = a.y - p.y, off = Math.hypot(ox, oy);
+      if (off > ASIDE) { a.x = p.x + (ox / off) * ASIDE; a.y = p.y + (oy / off) * ASIDE; }
     }
   }
   const done: { x: number; y: number }[] = [];
@@ -53,7 +60,7 @@ export function createMates(state: ClientState, layer: HTMLElement, note: HTMLEl
     const el = div('mate', layer), art = div('mate__art', el), name = div('mate__name', el);
     el.hidden = true;
     let cls = '';
-    return { line(n: number) { const v = n ? `${17 + n * LINE}px` : ''; if (name.style.top !== v) name.style.top = v; }, at: placeOf(el), shown: shownOf(el), name: textOf(name), dead: flagOf(el, 'is-dead'), there: flagOf(el, 'is-there'), look(v: string) { if (v !== cls) { cls = v; el.dataset.class = v; art.className = `mate__art ${iconClass('cl', v)}`; } } };
+    return { line(n: number) { const v = n ? `${10 + n * LINE}px` : ''; if (name.style.top !== v) name.style.top = v; }, at: placeOf(el), shown: shownOf(el), name: textOf(name), dead: flagOf(el, 'is-dead'), there: flagOf(el, 'is-there'), look(v: string) { if (v !== cls) { cls = v; el.dataset.class = v; art.className = `mate__art ${iconClass('cl', v)}`; } } };
   });
   const said = textOf(note), noted = shownOf(note);
   note.className = 'mates__away';

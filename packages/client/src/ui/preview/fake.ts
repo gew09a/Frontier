@@ -7,6 +7,7 @@ import {
 } from '@frontier/shared';
 import type { ClientEntity, ClientSettings, ClientState, EventBus, GameContext, Intents, PredictedCast } from '../../contracts.ts';
 import { createEventBus } from '../../game/EventBus.ts';
+import { pinged } from '../../game/party/partyState.ts';
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 
@@ -86,7 +87,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     get cast() { return cast; }, queued: null as string | null,
     build: null as Build | null, bar: [],
     ability(id: string) { return state.build && resolveAbility(id, state.build, empowering(id, state.me.auras.map((a) => a.id))); },
-    serverNow: now, world: null, quests: { log: [], carrying: null }, sieges: [], modifiers: [], bank: null, crafts: NO_CRAFTS, currentNode: null, interactId: null, tales: { log: [], done: new Set() }, area: null, seen: new Set(), scenes: new Map(), ways: new Set(), towns: { all: new Map(), book: null, work: [] }, town: null, shop: null, trainer: null, party: null, invite: null, barterAsk: null, barter: null, friends: null, around: null, dungeon: null,
+    serverNow: now, world: null, quests: { log: [], carrying: null }, sieges: [], modifiers: [], bank: null, crafts: NO_CRAFTS, currentNode: null, interactId: null, tales: { log: [], done: new Set() }, area: null, seen: new Set(), scenes: new Map(), ways: new Set(), towns: { all: new Map(), book: null, work: [] }, town: null, shop: null, trainer: null, party: null, pings: [], invite: null, barterAsk: null, barter: null, friends: null, around: null, dungeon: null,
   } as unknown as Fake['state'];
 
   const finish = (completed: boolean) => {
@@ -145,7 +146,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
       }, 60);
     },
     destroyItem(uid) { state.inv.bag = state.inv.bag.filter((b) => b.uid !== uid); bus.emit({ e: 'local:inventory' }); },
-    quest(action, id) { bus.emit({ e: 'local:notice', text: `${action} ${id}`, kind: 'info' }); }, respawn() { state.me.state = 'idle'; state.me.hp = state.me.maxHp; }, chat(text) { bus.emit({ e: 'local:chat', from: state.me.name, text, ch: 'say' }); }, dev() {},
+    quest(action, id) { bus.emit({ e: 'local:notice', text: `${action} ${id}`, kind: 'info' }); }, ping(x, z) { const m = state.party?.members[0]; if (m) state.pings = pinged(state.pings, { who: m.who, x, z, at: performance.now() }); }, waypoint(at) { const m = state.party?.members[0]; if (m && state.zone) m.way = at ? { zone: state.zone, ...at } : undefined; }, respawn() { state.me.state = 'idle'; state.me.hp = state.me.maxHp; }, chat(text) { bus.emit({ e: 'local:chat', from: state.me.name, text, ch: 'say' }); }, dev() {},
   };
 
   const v = new THREE.Vector3();

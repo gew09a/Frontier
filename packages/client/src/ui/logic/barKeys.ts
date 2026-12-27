@@ -7,5 +7,10 @@ export function keyOfEntry(bar: ActionBar, entry: string, key: (a: ActionId) => 
   const i = bar.indexOf(entry);
   return i < 0 ? '' : key(slotAction(i));
 }
+/** The same, but on oneself. */
+export function selfKeyOfEntry(bar: ActionBar, entry: string, key: (a: ActionId) => string): string {
+  const i = bar.indexOf(entry);
+  return i < 0 ? '' : key(`self${i + 1}` as ActionId);
+}
 /** Does anything lie in the second row? */
 export const secondRowUsed = (bar: ActionBar): boolean => { for (let i = BAR_ROW; i < bar.length; i++) if (bar[i] !== null) return true; return false; };

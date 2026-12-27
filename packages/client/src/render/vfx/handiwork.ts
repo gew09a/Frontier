@@ -28,13 +28,14 @@ const BLOWS: Readonly<Record<string, readonly [Seq, Seq]>> = {
   hide: [[puff('bone', 2, 0.07)], [puff('bone', 5, 0.1), chips('bone', 3, 0.1)]],
   smith: [[sparks(16, 1), flash(0.8)], [sparks(34, 1.6), flash(1.5), puff('soot', 4, 0.2), { k: 'decal', style: 'bless', ramp: 'fire', stage: [0.4, 2], ms: 420, r: [0.2, 0.9], width: 0.05, ease: 'outQ', grow: 0.4, hold: 0.2 }]],
   leatherworker: [[puff('bone', 2, 0.06)], [puff('bone', 5, 0.09), chips('leaf', 5, 0.14)]],
+  weaver: [[puff('silk', 3, 0.05)], [puff('silk', 8, 0.08)]], woodwright: [[chips('leaf', 5, 0.12)], [chips('leaf', 12, 0.12), puff('dust', 3, 0.14)]],
 };
 const RAMP_OF: Readonly<Record<string, RampName>> = { bloom: 'ember', candle_iron: 'brass', ewe_iron: 'steel', lark_ash: 'leaf', ridge_fir: 'leaf', hedge_elm: 'leaf', nettle: 'nature', heath_flax: 'nature', down_wool: 'silk' };
 /** Now and then the light catches what is there to be taken: seen from the road, and gone before one can stare at it. */
 const GLINT_M = 62, GLINT_EVERY_MS = 2600, GLINT_HIGH: Readonly<Record<string, number>> = { metal: 0.95, timber: 0.62, fibre: 0.98, herb: 0.6 };
 const glint = (ramp: RampName, size: number): Seq => [{ k: 'glyph', glyph: 'glint', ramp, stage: [0, 1.4], ms: 520, size: [size * 0.25, size], ease: 'outQ', hold: 0.45 }];
 /** How high above its foot a thing is struck. */
-const HEIGHT: Readonly<Record<string, number>> = { metal: 0.62, timber: 0.46, fibre: 0.42, hide: 0.35, smith: 0.98, leatherworker: 1.02 };
+const HEIGHT: Readonly<Record<string, number>> = { metal: 0.62, timber: 0.46, fibre: 0.42, hide: 0.35, smith: 0.98, leatherworker: 1.02, weaver: 1.15, woodwright: 0.95 };
 
 interface Flight { ramp: number; x: number; y: number; z: number; t: number; dur: number; side: number }
 export interface Handiwork { /** Where my last blow has landed: what comes of it comes from there. */ readonly at: { x: number; z: number }; got(goods: Readonly<Record<string, number>>, x: number, z: number): void; update(dt: number): void; clear(): void }

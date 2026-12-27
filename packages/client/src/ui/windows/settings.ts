@@ -1,23 +1,14 @@
 import { LOOKS, lookNow, switchGraphics, switchLook, switchWorld, worldNow, WORLDS } from '../../game/looks.ts';
 import { atOnce, CHOICES, graphicsNow } from '../../render/graphics.ts';
 import { saveSettings } from '../../game/settings.ts';
-import { ACTION_IDS, ACTIONS, type ActionId } from '../../input/bindings.ts';
+import type { Bindings } from '../../input/bindings.ts';
 import { div, h } from '../dom.ts';
-import { keyLabel } from '../logic/format.ts';
 import { savePrefs, SCALE_MAX, SCALE_MIN } from '../prefs.ts';
 import type { Ui } from '../ui.ts';
-import { UI_KEYS } from '../keys.ts';
+import { createKeySettings } from './keySettings.ts';
 
-/** Actions people think of as one thing share a line. */
-const GROUPS: readonly { label: string; actions: readonly ActionId[]; /** Which of the keys of each action: the first set, or the second. */ set?: number }[] = [
-  { label: 'Move', actions: ['forward', 'strafeLeft', 'back', 'strafeRight'] },
-  { label: 'Move, the other hand', actions: ['forward', 'strafeLeft', 'back', 'strafeRight'], set: 1 },
-  { label: 'Jump', actions: ['jump'] },
-  { label: 'Turn the camera', actions: ['turnLeft', 'turnRight', 'cameraUp', 'cameraDown'] },
-];
-
-/** Esc: sound, picture, mouse, HUD size and a list of every key. Changes apply at once. */
-export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (typeof ACTION_IDS)[number]): readonly string[] }): void {
+/** Esc: sound, picture, mouse, HUD size and every key. Changes apply at once. */
+export function createSettingsWindow(ui: Ui, o: { rescale(): void; bindings: Bindings }): void {
   const s = ui.g.settings;
   let saveTimer = 0;
   // Sliders fire on every pixel; storage does not need to hear about each one.
@@ -127,24 +118,5 @@ export function createSettingsWindow(ui: Ui, o: { rescale(): void; keysFor(a: (t
     leave.addEventListener('click', () => ui.g.leaveWorld?.());
   }
 
-  const keys = group(right, 'Keys');
-  const table = div('keys', keys);
-  const row = (label: string, chords: readonly string[], asIs = false) => {
-    div('keys__what', table, label);
-    const k = div('keys__caps', table);
-    for (const c of chords) div('keycap', k, asIs ? c : keyLabel(c, true));
-  };
-  const listed = new Set<ActionId>();
-  for (const g of GROUPS) {
-    const chords = g.actions.flatMap((a) => (g.actions.length > 1 ? o.keysFor(a).slice(g.set ?? 0, (g.set ?? 0) + 1) : o.keysFor(a)));
-    // "Shift" once is enough for a row of arrows.
-    if (chords.length > 0) row(g.label, chords.map((c, i) => (i > 0 && c.startsWith('Shift+') && chords[i - 1]!.startsWith('Shift+') ? c.slice(6) : c)));
-    for (const a of g.actions) listed.add(a);
-  }
-  row('Action bar', ['1 – ='], true);
-  row('Second bar', ['Shift 1 – ='], true);
-  row('Use on yourself', ['Alt 1 – ='], true);
-  // Whatever gets added to the action map later still shows up.
-  for (const a of ACTION_IDS) if (!listed.has(a) && !/^(self\d+|slot\d+|debugOverlay)$/.test(a)) row(ACTIONS[a].label, o.keysFor(a));
-  for (const k of UI_KEYS) row(k.label, k.codes);
+  createKeySettings(ui, group(right, 'Keys'), o.bindings);
 }
