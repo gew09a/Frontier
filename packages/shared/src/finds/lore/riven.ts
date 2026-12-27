@@ -35,7 +35,7 @@ export const RIVEN_FINDS = lore({
   ],
   yields: {
     herb: [{ id: 'fourleaf', name: 'Fourwort', desc: 'One leaf is hot, one is wet, one is hard, and the last one has blown away.', worth: 176 }, { id: 'riftmint', name: 'Rift Mint', desc: 'It is still falling when you have picked it.', worth: 172 }],
-    ore: [{ id: 'riftopal', name: 'Quarrel Opal', desc: 'All four are in it, and in there, they get on.', worth: 226 }, { id: 'floatstone', name: 'Floatstone', desc: 'You sell it by weight. That is why it is so dear.', worth: 210 }],
+    ore: [{ id: 'riftopal', name: 'Quarrel Opal', desc: 'All four are in it, and in there, they get on.', worth: 226 }, { id: 'floatstone', name: 'Floatstone', desc: 'It goes up. Selling it by the pound has been a problem.', worth: 210 }],
     fishing: [{ id: 'skyherring', name: 'Air Herring', desc: 'You do not need a hook for it. You need a hat.', worth: 88, eat: 0.85 }],
     bees: { id: 'stormhoney', name: 'Quarrel Honey', desc: 'It is sweet, sour, hot and cold, in that order, and then it says sorry.', worth: 140, eat: 0.85 },
     fruit: [{ id: 'splitpear', name: 'Split Pears', desc: 'One half of it is ripe. The other half is on the other side.', worth: 68, eat: 0.75 }],
@@ -49,19 +49,19 @@ export const RIVEN_FINDS = lore({
       text('Wagon of Very Long Screws', { says: 'They are as long as a man, and as thick as an arm. "For the fixing of the Riven," says the bill. "Quantity: 9. If not enough, apply for more." One of them is in the ground. Somebody has turned it, and then has turned it back, very quickly.' }),
       text('Half a Wagon', { says: 'It was a whole one. It had been driven across at the wrong moment. The other half is over there, and one can see that the driver is getting on quite well: he has a fire going, and he is waving at you to help yourself.' }),
     ],
-    courier: [text('Courier, Still Falling', { says: 'He goes by, and after a while he goes by again. It is a kind of loop, there are places like that here. "If you would not mind," he says, and next time round he holds out the satchel. You have the feeling that he quite likes it.', gives: [coins(0.65), reveal(4, 1400)] })],
+    courier: [text('Courier, Still Falling', { says: 'He goes by, and after a while he goes by again. It is a kind of loop, there are places like that here. "If you would not mind," he says, and next time round he holds out the satchel. The top letter is for the Keeper of the Gate. You have the feeling that he quite likes it.', gives: [coins(0.65), reveal(4, 1400)] })],
     hollow: [text('Where It Did Not Reach', { says: 'It has cracked all round this, on every side, and left it alone: twelve feet of grass, a bench, and a washing line. It is quite quiet in here. There is a box under the bench, and the lid is embroidered.', gives: [coins(0.6), gear('uncommon')] }), text('A Drawer in the Rock', { says: 'The land has opened like a chest of drawers, and in the third one down are somebody\'s things, folded, with lavender. You know that it was a cellar. All the same, you shut it after you.', gives: [coins(0.6), gear('uncommon')] })],
     cellar: [text('House in Two Halves', { says: 'The kitchen is on this side, and the bedroom is on that. They have put up a plank. Then they have put up a longer plank. Then there is a letter, on the kitchen table, with a stone on it: "I have gone round. If you have gone round too, one of us must stay where he is."', gives: [coins(0.7), gear('uncommon')] })],
     perch: [text('A Rock That Stays Up', { says: 'It has no reason to. One gets on to it from the side, with a jump, and it dips a little, like a boat, and then it takes you a yard higher, to be friendly. Somebody has moored a box to it.', gives: [gear('uncommon'), coins(0.45)] })],
     view: [
-      text('Over the Crack', { says: 'One can see down through four colours, and in the last one there is something that moves. You do not lean over. You mark what is on this side. Then you mark it again, a little farther to the left.' }),
+      text('Over the Crack', { says: 'One can see down through four colours, and in the last one there is something that moves. You do not lean over. You mark what is on this side. It moves, so you mark it again, a little farther to the left.' }),
       text('The End of the Road', { says: 'It comes up from the west, over the whole continent, past every inn and every toll, and here it stops, with quite a clean edge. Somebody has put a chair there. It is a very long way to have come. You sit down for a bit.' }),
     ],
     shrine: [
-      text('Four Bowls', { says: 'One has a flame in it, one water, one a stone. The fourth is empty, and that is the one that you must not touch, because it is not. One bows to each of them for the same length of time. They do notice.' }),
+      text('Four Bowls', { says: 'One has a flame in it, one water, one a stone. The fourth is empty, and that is the one that you must not touch, because it is not really empty. One bows to each of them for the same length of time. They do notice.' }),
       text('The Plumb Line', { says: 'It is a string, with a lead on it, and it hangs straight. It is the only thing in the Riven that does. People come and stand next to it, until they do too.' }),
     ],
-    spring: [text('Where Two of Them Get On', { says: 'Fire and water have a place where they meet, out of sight of the others. It steams a little. One is very welcome, as long as one does not say anything about it afterwards.' })],
+    spring: [text('Where Two of Them Get On', { says: 'Fire and water have a place where they meet, out of sight of the others. It steams a little. When one side gets too hot, the other nudges it. One is very welcome, as long as one does not say anything about it afterwards.' })],
     notice: [text('Work Order', {
       text: '"ITEM: the Riven. DAMAGE: split. REMEDY: to be closed. DATE OF COMPLETION:" and there follow eleven dates, all of them crossed out. The last entry reads: "Has anybody asked it?"',
       choices: [
@@ -87,7 +87,7 @@ export const RIVEN_FINDS = lore({
       choices: [may('Buy what he had brought to fix it with', '"It is all good stuff," he says. "It is only that it was for the wrong job."', [gear('uncommon')], { costs: { coins: 0.8 } }), may('Ask to be let down on the rope', 'He lets you down. You hang there, over the fourth colour, and turn slowly, and it looks at you. When he has pulled you up again you have got your hat full of something, and you are both very cheerful.', [coins(0.9), aura('swiftness')])],
     })],
     quarrel: [text('Which Side of the Goat', {
-      text: 'It had been standing across the crack when it opened. It is a very long goat now, and it is not in the least put out. The front end is hers. The back end is his. The milk, says the one. The feeding, says the other. It has bitten both of them, in the same week.',
+      text: 'The goat had been standing across the crack when it opened. It is a very long one now, and it is not in the least put out. The front end is hers. The back end belongs to the man opposite. The milk, says the one. The feeding, says the other. It has bitten both of them, in the same week.',
       who: { name: 'Agathe Thole', title: 'The Front End', look: 'folk_farmwife' },
       choices: [
         may('It belongs to the front', '"Come on, then," she says, and it comes. The back comes too, with a noise like a cork. It is quite an ordinary goat. He is so astonished that he pays you.', [coins(0.65)]),
@@ -109,9 +109,9 @@ export const RIVEN_FINDS = lore({
     idol: [text('Balance', {
       text: 'It is one stone upon another, and another on that one, nine of them, right on the edge, and the top one is no bigger than an egg. There is a dish beside it. You find that you are holding your breath.',
       choices: [
-        may('Leave something, and go on tiptoe', 'It has not moved. You have not moved it. You are in a very good way to be rather pleased with that.', [aura('swiftness')], { costs: { coins: 0.25 }, again: 60 }),
+        may('Leave something, and go on tiptoe', 'It has not moved. You have not moved it. You are, on the whole, rather pleased about that.', [aura('swiftness')], { costs: { coins: 0.25 }, again: 60 }),
         may('Put a stone on top', 'There are ten now. It sways. You sway. All round about it has gone quiet: fire, water, the lot. It stands. Somebody lets out a breath, and it was not only you.', [gear('uncommon'), aura('blessed_long')]),
-        may('Take the dish', 'It was only the dish that had been holding it up.', [coins(1), hurt(0.35), luck([1, 'You hear it going down for a very long time.'], [1, 'Somebody had been fond of that.', foes(['@beast', '@beast'], [coins(0.5)], 'You build it up again. It takes you until evening. It has only got eight.')])]),
+        may('Take the dish', 'It was only the dish that had been holding it up.', [coins(1), hurt(0.35), luck([1, 'You hear it going down for a very long time.'], [1, 'Somebody had been fond of that.', foes(['@beast', '@beast'], [coins(0.5)], 'You build it up again. It takes you until evening. You can only find eight.')])]),
       ],
     })],
     beast: [text('The Misunderstanding', { foe: 'riven:f_the_misunderstanding', says: 'It comes apart: a flame, a puddle, a pebble, a breath of wind. They stay there for a moment, side by side. Then they go off, in four directions, and each of them looks back once. They have left what they had been fighting over.', gives: [gear('rare'), coins(0.6)] }), text('The Undertenant', { foe: 'riven:f_undertenant', says: 'Under it is everything that ever fell down there: ladders, lanterns, a plough, a cradle with a chest in it. It had arranged them. It had put a chair by the lantern.', gives: [gear('rare'), coins(0.65)] })],

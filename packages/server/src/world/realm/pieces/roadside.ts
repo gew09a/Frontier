@@ -1,8 +1,8 @@
-import { PLACES, planOf, taleXp, type PersonId, type PlaceId } from '@frontier/shared';
+import { taleXp } from '@frontier/shared';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import { far, keepUp, leaves, look, meeting as told, on, speak, type Meeting, type P } from '../../vale/meeting.ts';
 import { extra, extrasOf, says, stepTo, type Piece } from '../../vale/pieces.ts';
-import { roadFrom } from './road.ts';
+import { EWE_AT, MEN_AT, spotOf } from './downways.ts';
 
 /**
  * It is a long way from one place of Hollowdown to the next. Where people really walk there is somebody who comes up to one
@@ -39,7 +39,7 @@ const EWE: Piece = meeting({
   },
   end: { good: 'He has a good start. She is in no hurry. She knows where he lives.', bad: 'They have gone over the hill, one after the other.' },
   share: 0.3, coins: 24,
-}, () => roadFrom('wethercross', 'milestone', 390));
+}, () => EWE_AT());
 
 // ── From High Fold over to the White Ewe ────────────────────────────────────────
 
@@ -61,7 +61,7 @@ const TAPE: Piece = meeting({
   },
   end: { good: 'Ninety paces, and a person. It will be in the book.', bad: 'He is standing there again. He said that he would.' },
   share: 0.3, coins: 12, goods: { might: 1 },
-}, () => { const plan = planOf('hollowdown')!, f = plan.people.get('hollowdown:frye' as PersonId)!, h = plan.places.get('hollowdown:high_fold')!.hub!.square, k = 200 / Math.hypot(h.x - f.x, h.z - f.z); return { x: f.x + (h.x - f.x) * k, z: f.z + (h.z - f.z) * k }; });
+}, () => spotOf('tape'));
 
 // ── From Wethercross down to Nether Staithe ─────────────────────────────────────
 
@@ -83,7 +83,7 @@ const MEN: Piece = meeting({
   },
   end: { good: 'The men have arrived, and would like to know where the men are to sleep.', bad: 'The men have gone on by themselves.' },
   share: 0.3, coins: 18, goods: { potion: 2 },
-}, () => roadFrom('wethercross', 'staithe', 300));
+}, () => MEN_AT());
 
 // ── From Nether Staithe over to the Sexton's boy at Pennyfield ──────────────────────────────────────
 
@@ -106,7 +106,7 @@ const PEW: Piece = meeting({
   },
   end: { good: 'There is a wet penny in your hand. You seem to have been in church.', bad: 'It has found somebody else to stand next to.' },
   share: 0.35, coins: 1, goods: { potion: 1 },
-}, () => { const a = planOf('hollowdown')!.places.get('hollowdown:staithe')!.hub!.square, b = planOf('hollowdown')!.people.get('hollowdown:wilmot' as PersonId)!; return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; });
+}, () => spotOf('pew'));
 
 // ── From Wethercross out to the gallows ─────────────────────────────────────────
 
@@ -128,6 +128,6 @@ const TWENTY: Piece = meeting({
   },
   end: { good: 'By the books of the Host you have served for one day, with distinction.', bad: 'It is nineteen again.' },
   share: 0.35, coins: 31,
-}, () => { const { x, z } = PLACES['hollowdown:gallows_rise' as PlaceId]; return { x, z }; });
+}, () => spotOf('twenty'));
 
 export const ROADSIDE: readonly Piece[] = [EWE, TAPE, MEN, PEW, TWENTY];

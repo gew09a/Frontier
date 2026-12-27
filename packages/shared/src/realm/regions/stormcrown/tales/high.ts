@@ -5,17 +5,17 @@ import type { TaleDraft } from '../../../draft.ts';
 export const HIGH: Readonly<Record<string, TaleDraft>> = {
   lenses: {
     level: 42, name: 'Smuts on the Glass', giver: 'emeric', minLevel: 41,
-    text: 'Kindly don\'t stand in the light. In eleven years I have written "cloud" eleven thousand times. A Miss Crane-Foot writes that they have ears.\n\nThe great lenses fell out with the tower. Clean me five.',
+    text: 'Kindly don\'t stand in the light. In eleven years I have written "cloud" eleven thousand times. A Miss Crane-Foot writes that clouds have ears.\n\nThe great lenses came down with the tower. Clean me five.',
     calls: 'With a soft cloth! In circles! Not with that! What IS that?',
     wait: 'With a soft cloth. In circles. Not with that. What IS that?',
-    done: 'Better. Cloud, cloud. It\'s a good deal closer than I\'d. It blinked. There are three nicks. It has eyelashes.\n\nShe sent me nine letters. I had my secretary ask her if she was sleeping.',
+    done: 'Better. Cloud, cloud. It\'s a good deal closer than I\'d thought. It blinked. There are three nicks. It has eyelashes.\n\nShe sent me nine letters. I had my secretary ask her if she was sleeping.',
     goals: [use('lens', 5, 'Lenses cleaned', 'observatory')], pay: { gear: ['head', 'trinket'] },
   },
   no_ash: {
     level: 43, name: 'Regarding Your Ash', giver: 'emeric', after: ['lenses'], minLevel: 41,
     text: 'A colleague in the Cinderlands writes that there has been no ash for eleven years. People hang out white shirts. Is it with us?\n\nWould you go and look at their sky? From the town, straight up.',
     calls: 'I don\'t trust anything I\'ve looked at from here! It may have looked back!',
-    wait: 'Look straight up from the town. If it\'s black, I\'ve been a fool only once this week.',
+    wait: 'Look straight up from their town. If it\'s black, I\'ve been a fool only once this week.',
     done: 'Clear. With a small white one, sitting over the crater, like a hen. On the warm.\n\nAnd somebody put her there, and nobody has ever thought to write to anybody about it. I\'ll put it in the book. I won\'t put "cloud".',
     goals: [explore('observatory', 'The sky over the Cinderlands', { at: by('cinderlands_town'), r: 60 })], pay: { gear: ['ring', 'neck'] },
   },
@@ -61,7 +61,7 @@ export const HIGH: Readonly<Record<string, TaleDraft>> = {
   },
   kettle: {
     level: 46, name: 'First to the Top', giver: 'ranulf', after: ['arrived'], minLevel: 44,
-    text: 'Sir Ranulf Peake. "First to the Top". I\'ve written up to the evening before. If a companion went ahead, south, above the Eyrie, I\'d still be first. In spirit.\n\nThere are giants, throwing snow. Stop two.',
+    text: 'Sir Ranulf Peake. "First to the Top". I\'ve written up to the night before. If a companion went ahead, south, above the Eyrie, I\'d still be first. In spirit.\n\nThere are giants, throwing snow. Stop two.',
     calls: 'I\'ve put "bare and terrible" in chapter one! Do look out for it!',
     wait: 'Bare and terrible. I\'ve put "bare and terrible" in chapter one, so do keep an eye out for it.',
     done: 'A chair. And a kettle? And a washing line, with a sock on it. I shall have to think about chapter one.\n\nSo somebody goes up there of an evening, and looks at every roof. That isn\'t conquering a mountain. It\'s looking in on somebody.',

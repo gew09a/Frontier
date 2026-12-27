@@ -231,7 +231,7 @@ export const GLOAMWOOD_FINDS = lore({
       text('The Lamp That Is Not Lit', { says: 'It has been trimmed and filled, and the glass has been polished. Nobody has lit it. That is what it is for: so that there is one that could be.' }),
       text('Saint of the Second Match', { says: 'The first one always goes out. He holds his hand round nothing. If you put your own hand there it is a good deal warmer than it has any right to be.' }),
     ],
-    spring: [text('The Pool That Has Not Heard', { says: 'It is about four in the afternoon in there. You wash your face in it, and for as long as it is wet you can see everything twice: once as it is, and once in October.' })],
+    spring: [text('The Pool That Has Not Heard', { says: 'It is about eleven in the morning in there. You wash your face in it, and for as long as it is wet you can see everything twice: once as it is, and once in October.' })],
     notice: [text('A Notice Nobody Can Read', {
       text: 'You go over it with your thumb. "BY ORDER," it says, and a good deal more, in raised letters, as they have had to learn that up here. Underneath somebody has added in small, neat knots: "We tie ours."',
       choices: [
@@ -248,7 +248,7 @@ export const GLOAMWOOD_FINDS = lore({
       text('The Other Man at the Fire', {
         text: 'There is a fire, a small one, with a tin round it. There is a man at it. "Sit down," he says. "Do not mind him." You look where he is looking. There is nobody there. "He does not talk much," he says. "But he was here first."',
         who: { name: 'Lorne Hask', title: 'And Friend', look: 'folk_miner' },
-        choices: [may('Say good evening to both of them', 'There is a pause. "He says that you are the first one," says the man. He moves up a bit. Something is put into your hand, and it is not he who has put it there.', [gear('uncommon')]), may('Warm your hands', 'It is a good fire. You notice that there are three shadows. You put your hands closer.', [aura('rested')], { again: 30, open: true })],
+        choices: [may('Say good evening to both of them', 'There is a pause. "He says that nobody else ever has," says the man. He moves up a bit. Something is put into your hand, and it is not he who has put it there.', [gear('uncommon')]), may('Warm your hands', 'It is a good fire. You notice that there are three shadows. You put your hands closer.', [aura('rested')], { again: 30, open: true })],
       }),
     ],
     deserter: [text('Sentry, Relieved', {
@@ -282,7 +282,7 @@ export const GLOAMWOOD_FINDS = lore({
     })],
     grave: [
       text('Lamp Number Two Hundred and Twelve', { text: 'It is a post, with no lamp on it, cut off at the height of a man\'s chest. "SHE WENT TO SEE WHY IT WAS OUT."', kin: { who: 'gloamwood:dob', word: 'You have been out as far as that? By yourself?\n\nThere are two hundred and eleven. Everybody will tell you that, we have a rhyme. I am the one with the ladder. I had a mate, and she said, Dob, there is one out, and I said, there is not, that is the end of the street. She said, there is, though. She went to look.\n\nSo there was a two hundred and twelve. Thank you. I will put it in the rhyme. Take this, it is for climbing.' } }),
-      text('A Quiet Man', { text: 'The letters are so shallow that you have to wet your finger. "HE DID NOT LIKE A FUSS."', kin: { who: 'gloamwood:sibbie', word: 'Forty years, and he never raised his voice, and then one evening he did not come in, and I called, and Wat called. And you know, I heard him. He was out there, quite near, and he said, "It is all right, Sib. I will be along."\n\nThat was my father. I did not tell anybody, because of what he had said. He did not like a fuss.\n\nHere. It is his. It is time that somebody made one.' } }),
+      text('A Quiet Man', { text: 'The letters are so shallow that you have to wet your finger. "HE DID NOT LIKE A FUSS."', kin: { who: 'gloamwood:sibbie', word: 'All my life he never raised his voice, and then one evening he did not come in, and I called, and Wat called. And you know, I heard him. He was out there, quite near, and he said, "It is all right, Sib. I will be along."\n\nThat was my father. I did not tell anybody, because of what he had said. He did not like a fuss.\n\nHere. It is his. It is time that somebody made a fuss.' } }),
     ],
     idol: [text('Somebody Under a Sheet', {
       text: 'It is about as high as a person. There is a sheet over it, and there are candles before it that have never been lit, and a dish. People in the wood say that one should not lift the sheet, and that one should not have wondered.',
