@@ -311,7 +311,9 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
     const sin = Math.sin(m.yaw) * k, cos = Math.cos(m.yaw) * k, was = sheetOf(p.move.x);
     yield* go({ x: m.x + off - sin * 1.8, z: m.z - cos * 1.8 }, 0.7); if (p.state === 'dead') return;
     const from = a.now;
-    while ((sheetOf(p.move.x) === was || a.now - from < 700) && a.now - from < 4000 && (p.state as string) !== 'dead') { s.input.yaw = Math.atan2(sin, cos); s.walkTo(p.move.x + sin * 3, p.move.z + cos * 3); yield 'walk'; }
+    // Well past it: the ground is the same on both sides there, and half a step back is out again.
+    const past = (): number => (trueX(p.move.x) - m.x) * sin + (p.move.z - m.z) * cos;
+    while ((sheetOf(p.move.x) === was || past() < 5) && a.now - from < 5000 && (p.state as string) !== 'dead') { s.input.yaw = Math.atan2(sin, cos); s.walkTo(p.move.x + sin * 3, p.move.z + cos * 3); yield 'walk'; }
     s.halt(); mapFor(); log(`${clock(now())}  ${inward ? 'into' : 'out of'} the cave${sheetOf(p.move.x) === was ? ', and that did not work' : ''}`);
   }
   function* go(to: Spot, reach: number, what: What = 'walk', fights = true): Step {

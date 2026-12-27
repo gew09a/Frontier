@@ -51,9 +51,16 @@ type Is = (id: string) => boolean;
  * there: an errand, which costs nobody a blow and shows the way, and the rest of a story he is in the middle of.
  * `has`: done, or under way.
  */
-export const isPast = (t: TaleDef, level: number, has: Is): boolean => (t.page !== undefined ? isTurned(t, level) : isOutgrown(t, level) && (t.region === null || !isWord(t) && !isBegun(t, has)));
-/** Out in the world one begins on the page for one's level. The first is where one hears what it is about, and the last where it ends: those two are for everybody. */
-const isTurned = (t: TaleDef, level: number): boolean => t.region !== null && isOutgrown(t, level) && t.page! > 1 && t.page! < pagesOf(t.region).length;
+export const isPast = (t: TaleDef, level: number, has: Is): boolean => (t.page !== undefined ? isTurned(t, level, has) : isOutgrown(t, level) && (t.region === null || !isWord(t) && !isBegun(t, has)));
+/**
+ * Out in the world one begins on the page for one's level. The first is where one hears what it is about, and the last where it ends:
+ * those two are for everybody, but for whoever has outgrown the whole of it and never begun.
+ */
+const isTurned = (t: TaleDef, level: number, has: Is): boolean => {
+  if (t.region === null || !isOutgrown(t, level)) return false;
+  const pages = pagesOf(t.region), last = pages.at(-1)!;
+  return t.page! > 1 && t !== last || isOutgrown(last, level) && !pages.some((q) => has(q.id));
+};
 /** It goes on, near or far, from something he has taken a hand in. Having carried a word there is not that, nor is work that is posted again and again. */
 const isBegun = (t: TaleDef, has: Is): boolean => t.repeat === undefined && story(t).some((a) => !isWord(a) && has(a.id));
 const isWord = (t: TaleDef): boolean => t.goals.every((g) => g.t === 'talk');

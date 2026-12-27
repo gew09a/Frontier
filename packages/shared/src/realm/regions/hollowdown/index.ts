@@ -6,7 +6,9 @@ import { COUNT } from './tales/count.ts';
 import { DEAD } from './tales/dead.ts';
 import { FOLDS } from './tales/folds.ts';
 import { FAIR } from './tales/fair.ts';
+import { HATBOX } from './tales/hatbox.ts';
 import { LANES } from './tales/lanes.ts';
+import { ONWARD } from './tales/onward.ts';
 import { RIVER } from './tales/river.ts';
 import { ROADS } from './tales/roads.ts';
 import { TASKS } from './tasks.ts';
@@ -24,5 +26,5 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const HOLLOWDOWN = region({
   id: 'hollowdown', thread: 'The clerk\'s stick, notch {n} of {of}', hubs: HUBS, areas: AREAS, entry: ENTRY, lanes: TRACKS, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, below: BELOW, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...ROADS, ...FOLDS, ...RIVER, ...DEAD, ...COUNT, ...LANES, ...FAIR, ...UNDER }, tasks: TASKS,
+  tales: { ...ROADS, ...FOLDS, ...RIVER, ...DEAD, ...COUNT, ...LANES, ...FAIR, ...UNDER, ...HATBOX, ...ONWARD }, tasks: TASKS,
 });
