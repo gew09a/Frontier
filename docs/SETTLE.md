@@ -67,6 +67,9 @@ places in the order of the pages, 40 to 60 s from edge to edge, and ask him firs
 - **The Kiln** (`war/layoutKiln.ts`) is written for its valley, metre by metre. The list says when one no longer gets in.
 - **Caves** (`shared/src/caves/`): cut into one hill, in coordinates.
 - **`server/src/world/settlements/oldLots.ts`** and everything else about saved towns stays as it is: it says where something once stood.
+- Nothing for towns that players have built: a saved town says where its lots lay (`lay` in `shared/src/settlements/types.ts`), and at the first start on new land every building goes to
+  the nearest free lot of its size (`moveAlong`), once, with a line in the log. For saves from before that was written down there is `landLots.ts`; on whose land such a save was made it
+  works out by itself, or is told by `TOWNS_SAVED_ON=b61f596cd` or `78691067d`.
 - A founding site, a town, a dungeon's door: those are the land's, `scripts/worldgen/sites.new.json`.
 - What the list ends with.
 

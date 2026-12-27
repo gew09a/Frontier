@@ -56,7 +56,7 @@ export function play(every = 20_000): Newcomer {
         if (cost < dist[n]!) { dist[n] = cost; (waves[cost] ??= []).push(n); }
       }
     }
-    const f = { grid, dist, goal };
+    const f: NavField = { grid, dist, goal, wave: [], most: Infinity };
     if (fields.size > 24) fields.clear();
     fields.set(goal, f);
     return f;

@@ -1,7 +1,7 @@
 import { addThreat, taunt } from '@frontier/shared';
 import { requestState } from '../ai/types.ts';
 import type { EnemyEntity, Entity } from '../entities.ts';
-import { rouse, type Zone } from '../zone.ts';
+import { around, rouse, type Zone } from '../zone.ts';
 import { distance, livingPlayer } from './rules.ts';
 
 /** Reaction time before a pulled enemy moves: long enough to read, short enough to matter. */
@@ -53,7 +53,7 @@ const sameCamp = (a: EnemyEntity, b: EnemyEntity): boolean => campOf(a) === unde
 function assist(zone: Zone, e: EnemyEntity, playerId: number): void {
   if (e.def.assistRadius <= 0 || e.mild) return;
   let n = 0;
-  const friends = zone.grid.query(e.move.x, e.move.z, e.def.assistRadius, near)
+  const friends = around(zone, e.move.x, e.move.z, e.def.assistRadius, near)
     .filter((o): o is EnemyEntity => o.kind === 'enemy' && o !== e && !o.mild && canFight(o) && !isEngaged(o) && (!zone.vale || sameCamp(e, o)))
     .sort((a, b) => distance(a, e) - distance(b, e));
   for (const o of friends) {
