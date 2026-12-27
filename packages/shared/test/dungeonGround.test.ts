@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYER_SPEED, apart, band, collisionForZone, createMoveState, dungeonZone, groundFor, lineOfSightBlocked, mulberry32, onSheet, rect, sheetOf, sheetOfTier, stepMovement, strip, trueX, wind, type DungeonDef, type FloorPiece, type MoveState } from '../src/index.ts';
+import { PLAYER_SPEED, apart, band, buildNav, collisionForZone, copyNav, createMoveState, dungeonZone, groundFor, lineOfSightBlocked, mendNav, mulberry32, navField, onSheet, rect, sheetOf, sheetOfTier, stepMovement, strip, trueX, wayLength, wayPoint, wind, type DungeonDef, type FloorPiece, type MoveState, type NavField } from '../src/index.ts';
 import { DUNGEONS } from '../src/dungeons/index.ts';
 
 const none: DungeonDef = { ...DUNGEONS.drowned_abbey, gates: [], pools: [], props: [], fixtures: [], packs: [], traps: [], bosses: [], rules: [], marks: {}, turns: [], pans: [], checkpoints: [{ id: 'in', name: '', x: 0, z: -50, yaw: 0 }] };
@@ -107,6 +107,29 @@ describe('sight and reach', () => {
   });
   it('how far it is counts the height, from one floor to another', () => {
     const p = at(4, -6, 'walk'), q = at(4, -6); expect(apart(p, q)).toBeCloseTo(p.y - q.y - 1.5, 5); expect(apart(at(-24, -6), at(-17, -6, 'walk'))).toBeCloseTo(7, 5);
+  });
+});
+
+describe('ways', () => {
+  const nav = buildNav(world, ground.inside), on = (x: number, tier: string): number => onSheet(x, sheetOfTier(DEF, tier));
+  /** Goes where the field sends one, by the same step as everybody. */
+  const follow = (m: MoveState, f: NavField, seconds: number): MoveState => { for (let i = 0; i < seconds * 60; i++) { const p = wayPoint(f, m.x, m.z); if (!p) break; const dx = p.x - m.x, dz = p.z - m.z, l = Math.hypot(dx, dz) || 1; stepMovement(m, { seq: i, mx: dx / l, mz: dz / l, yaw: 0, jump: false }, PLAYER_SPEED, world); } return m; };
+  it('from the street up onto the walk by the ramp and the terrace, and never up its side', () => {
+    const f = navField(nav, on(4, 'walk'), -6, 400), m = follow(at(4, 5), f, 60);
+    expect(wayLength(f, 4, 5)).toBeGreaterThan(60); expect(near(m, 4, -6)).toBeLessThan(1.6); expect(sheetOf(m.x)).toBe(sheetOfTier(DEF, 'walk'));
+  });
+  it('across the walk to the house on the other side is nearer than round by the street, for whoever is up there', () => {
+    expect(wayLength(navField(nav, 33, -6, 400), -24, -6)).toBeLessThan(62);
+  });
+  it('up a stair that winds round a tower, and down again', () => {
+    const top = navField(nav, on(75, 'top'), -52.6, 400), foot = navField(nav, 75, -48, 400), m = follow(at(70, -45), top, 40);
+    expect(m.y).toBe(14); follow(m, foot, 40); expect(m.y).toBeCloseTo(0, 1); expect(near(m, 75, -48)).toBeLessThan(1.6);
+  });
+  it('is mended round a gate as if it had been made anew', () => {
+    const bar = { k: 'box' as const, x: 0, z: -40, hx: 8, hz: 0.5, yaw: 0, h: 4 }, mine = copyNav(nav), shut = collisionForZone(dungeonZone(DEF), [bar]);
+    mendNav(mine, shut, ground.inside, 0, -40, 11); const anew = buildNav(shut, ground.inside);
+    expect(mine.links).toEqual(anew.links); expect(mine.free).toEqual(anew.free); expect(nav.links).not.toEqual(anew.links);
+    mendNav(mine, world, ground.inside, 0, -40, 11); expect(mine.links).toEqual(nav.links);
   });
 });
 
