@@ -126,7 +126,7 @@ function fight(life: DungeonLife, run: BossRun, e: EnemyEntity): void {
   const { zone } = life, { def } = run, { now } = zone;
   if (run.sealed === null) seal(life, run);
   // Behind shut doors nobody gives up and nurses his wounds, however well somebody hides.
-  else if (def.seals?.length && fighters(life, run).some((p) => life.within(e, p))) e.ai.usefulAt = now;
+  else if (def.seals?.length && fighters(life, run).some((p) => life.within(e, p))) for (const x of pairOf(life, run)) x.ai.usefulAt = now;
   // Whoever hits hard may skip a chapter. The last one that counts is the one that is played.
   const share = shareLeft(life, run, e);
   let phase = Math.max(0, run.phase);
