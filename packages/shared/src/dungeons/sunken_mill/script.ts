@@ -59,7 +59,7 @@ const LIGHT: Act = { t: 'oneOf', acts: [[{ t: 'say', text: 'East pan. Light, I f
 const row = (r: number): string[] => [0, 1, 2, 3, 4].map((c) => `sack_${r}${c}`);
 const SACKS: Act = { t: 'oneOf', acts: [[0, 2], [1, 3], [0, 3], [1, 2]].map((rs) => [{ t: 'warn', abil: 'e_sack_row', at: rs.flatMap(row) } as const]) };
 const WHITE_FIRE: Act = { t: 'flood', pool: 'flour', abil: 'e_white_fire', warn: 'warn', to: 'flood', back: 'lies', backSeconds: 1.6 };
-const swap = (text: string): Act[] => [{ t: 'say', text }, { t: 'aura', aura: 'on_the_rope', on: 'boss' }, { t: 'go', mark: 'hoist', ms: 6000 }, { t: 'summon', enemy: 'sackman', count: [1, 1, 1, 2, 2], at: ['drop_w', 'drop_e'] }, { t: 'summon', enemy: 'mill_rigger', count: [0, 0, 1, 0, 0], at: ['drop_e'] }, { t: 'wait', ms: 1500 }, SACKS];
+const swap = (text: string): Act[] => [{ t: 'say', text }, { t: 'aura', aura: 'on_the_rope', on: 'boss' }, { t: 'go', mark: 'hoist', ms: 6000 }, { t: 'summon', enemy: 'sackman', count: [1, 1, 1, 2, 2], at: ['drop_w', 'drop_e'] }, { t: 'summon', enemy: 'mill_rigger', count: [0, 0, 0, 0, 0], at: ['drop_e'] }, { t: 'wait', ms: 1500 }, SACKS];
 
 export const BOSSES: readonly BossDef[] = [
   {
@@ -71,7 +71,7 @@ export const BOSSES: readonly BossDef[] = [
   },
   {
     // One goes up when the other comes down. The one above cannot be got at, and has sacks.
-    id: 'hoistman', enemy: 'hoistman', room: 'shaft', x: 40, z: -9, yaw: S, seals: ['hoist_gate'], pace: [1, 0.55, 0.3, 0.4, 0.4], enrageMs: [440_000, 350_000, 310_000], loot: 'hoistman',
+    id: 'hoistman', enemy: 'hoistman', room: 'shaft', x: 40, z: -9, yaw: S, seals: ['hoist_gate'], pace: [1, 0.55, 0.36, 0.5, 0.62], enrageMs: [440_000, 350_000, 310_000], loot: 'hoistman',
     phases: [
       { below: 1, every: [{ ms: [22_000, 12_000, 11_000], first: 10_000, do: [SACKS] }] },
       { below: 0.68, enter: swap('Up. Your turn, Sack.'), every: [{ ms: [15_000, 9500, 9000], first: 10_000, do: [SACKS] }] },
@@ -79,7 +79,7 @@ export const BOSSES: readonly BossDef[] = [
     ],
   },
   {
-    id: 'old_grist', enemy: 'old_grist', room: 'meal', x: -23, z: -14, yaw: E, seals: ['flour_door'], pace: [1, 0.85, 0.54, 0.53, 0.56], enrageMs: [440_000, 350_000, 310_000], loot: 'old_grist',
+    id: 'old_grist', enemy: 'old_grist', room: 'meal', x: -23, z: -14, yaw: E, seals: ['flour_door'], pace: [1, 0.85, 0.46, 0.53, 0.56], enrageMs: [440_000, 350_000, 310_000], loot: 'old_grist',
     phases: [
       { below: 1, every: [{ ms: [27_000, 24_000, 22_000], first: 10_000, do: [{ t: 'say', text: 'Lights. Lights in the dust.' }, WHITE_FIRE] }] },
       { below: 0.6, enter: [{ t: 'say', text: 'Eleven of us did not go through. Come and be twelve.' }, { t: 'summon', enemy: 'mill_sweeper', count: [1, 3, 5], at: ['grist_n', 'grist_s'] }], every: [{ ms: [24_000, 21_000, 19_000], first: 9000, do: [WHITE_FIRE] }] },

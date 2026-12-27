@@ -3,7 +3,8 @@ import type { P } from './road.ts';
 
 /**
  * Where people are met is said by the way they are met on: between these two, about so far along. The rest is worked out here, so that it still holds
- * when a place has moved: clear of the towns, of one another and of what bites, on dry ground that is not a slope.
+ * when a place has moved: clear of the towns, of one another and of what bites, on dry ground that is not a slope. Somebody with a name who is now here
+ * and now there counts at every one of his haunts: two metres from one of them nobody was ever told about the next tide, one time in three.
  */
 export interface Wish { id: string; r: number; from(): P; to(): P; /** So far along the way, 0 to 1. */ k: number }
 /** Something else that happens at a place of its own, and is not moved for anybody. */
@@ -19,7 +20,7 @@ const gap = (a: P, b: P): number => Math.hypot(a.x - b.x, a.z - b.z);
 export function lay(region: RegionId, wishes: readonly Wish[], stands: () => readonly Stands[]): (id: string) => P {
   let laid: ReadonlyMap<string, P> | null = null;
   const work = (): ReadonlyMap<string, P> => {
-    const plan = planOf(region)!, towns = [...plan.places.values()].flatMap((p) => (p.hub ? [p.hub.square] : [])), beasts = plan.spawns.filter((s) => !s.mild), out = new Map<string, P>(), taken: Stands[] = stands().map((s) => ({ at: s.at, r: s.r }));
+    const plan = planOf(region)!, towns = [...plan.places.values()].flatMap((p) => (p.hub ? [p.hub.square] : [])), beasts = plan.spawns.filter((s) => !s.mild).flatMap((s): readonly P[] => [s, ...(s.haunts ?? [])]), out = new Map<string, P>(), taken: Stands[] = stands().map((s) => ({ at: s.at, r: s.r }));
     for (const w of wishes) {
       const a = w.from(), b = w.to(), l = gap(a, b) || 1, dx = (b.x - a.x) / l, dz = (b.z - a.z) / l; let best: P = { x: a.x + dx * l * w.k, z: a.z + dz * l * w.k }, least = Infinity;
       for (const side of ASIDE) for (const o of ALONG) {

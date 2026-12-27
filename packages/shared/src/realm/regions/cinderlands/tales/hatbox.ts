@@ -12,10 +12,10 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   },
   hatbox_tap: {
     level: 43, name: 'Twice, on the Left', giver: 'gunnora', ender: 'gwenda', after: ['hatbox'],
-    text: 'I\'ll show you how it\'s done, because there\'s a right way. When a fall came we stood in the doors, and held them up, and people ran out under our arms. And you didn\'t let go. You couldn\'t hear if it was over. So the next one came up behind you and tapped you on the shoulder. Twice, on the left. Then you let go, and not before.\n\nPractise. There\'s a doorway on the Throat road with house fires in it, stand in that. Then go to Nine Brooms and ask Gwenda Rake what comes after. I never found out. I went into teaching.',
-    wait: 'Hold the doorway. If there\'s a tap on the right, that\'s not us, that\'s the ceiling.',
+    text: 'I\'ll show you how it\'s done, because there\'s a right way. When a fall came we stood in the doors, and held them up, and people ran out under our arms. And you didn\'t let go. You couldn\'t hear if it was over. So the next one came up behind you and tapped you on the shoulder. Twice, on the left. Then you let go, and not before.\n\nPractise. You\'ll go by the Cold Shoulder, and the drakes there want to come in where it\'s warm. Stand in the way, and don\'t let them. Then go on to Nine Brooms and ask Gwenda Rake what comes after. I never found out. I went into teaching.',
+    wait: 'Stand in the drakes\' way on the Cold Shoulder. If there\'s a tap on the right, that\'s not us, that\'s a drake.',
     done: 'What comes after? You go home, and you sit down, and your hands keep going.\n\nI was captain of forty. And they said, that\'s it, thank you, the mountain\'s stopped. I was up a ladder at the time. I looked at that brush for a year.\n\nSo don\'t you tell her that it\'s over. Mind your edge! You tell her she can have the evening off. You can say yes to an evening.',
-    goals: [kill(['house_fire', 'cinderwick'], 8, 'Fires kept out of a doorway', 'throat_road'), see('Ask the Captain of Sweeps')], pay: { gear: ['hands', 'shoulders'] },
+    goals: [kill(['shivering_drakeling', 'gutter_drake'], 8, 'Drakes not let past', 'cold_shoulder'), see('Ask the Captain of Sweeps')], pay: { gear: ['hands', 'shoulders'] },
   },
   hatbox_wages: {
     level: 45, name: 'Eightpence a Day, and a Lamp', giver: 'gwenda', ender: 'penhallow', after: ['hatbox_tap'], hard: true, weight: 1.5,

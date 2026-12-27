@@ -268,6 +268,10 @@ describe.each([['Hollowdown', 'hollowdown', [...ROADSIDE, ...RIVERSIDE], HOLLOWD
     expect(SIDE.map((m) => m.id).sort()).toEqual(Object.keys(LAST).sort());
     for (const m of SIDE) { if (m.id === 'piece:ewe') expect(contRoadDistance(m.at.x, m.at.z), m.id).toBeLessThan(6); if (m.id === 'piece:men') expect(Math.min(...planOf('hollowdown')!.lanes.flat().map((q) => Math.hypot(q.x - m.at.x, q.z - m.at.z))), 'on the cart track').toBeLessThan(5); for (const h of hubs) expect(Math.hypot(h.x - m.at.x, h.z - m.at.z), m.id).toBeGreaterThan(m.r * 1.5); for (const o of REALM_PIECES) if (o !== m) expect(Math.hypot(o.at.x - m.at.x, o.at.z - m.at.z), `${m.id} and ${o.id}`).toBeGreaterThan(m.r + o.r); }
   });
+  it('stand where nothing bites, whichever of his haunts somebody with a name is at just now', () => {
+    const bites = planOf(region)!.spawns.filter((b) => !b.mild).flatMap((b) => [{ x: b.x, z: b.z, who: b.enemy }, ...(b.haunts ?? []).map((h) => ({ x: h.x, z: h.z, who: b.enemy }))]);
+    for (const m of SIDE) { const near = bites.map((b) => ({ d: Math.hypot(b.x - m.at.x, b.z - m.at.z), who: b.who })).sort((x, y) => x.d - y.d)[0]!; expect(near.d, `${m.id}: ${near.who}`).toBeGreaterThan(15); }
+  });
   it('come to whoever stands still and say it all, or have an answer for whoever walks on; and nothing stays behind', () => {
     for (const [id, [stays, goes]] of Object.entries(LAST)) for (const walks of [false, true]) {
       const o = out(id), coins = o.s.p.inv.coins, cast = new Set<number>(); let n = 0;

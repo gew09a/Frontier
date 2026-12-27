@@ -8,7 +8,7 @@ import type { Graphics } from './render/graphics.ts';
 import type { HudId } from './input/bindings.ts';
 import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, PlaceId, MoveMode, PersonId, Service, TaleAnswer, TaleOffer, VendorId, WireTale,
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, BarterCommand, WireBarter, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
-  FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch,
+  FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch, WireMateTale,
 } from '@frontier/shared';
 import type { DevHealth, DevLetter, DevPerson, OwnerServerMsg } from '@frontier/shared';
 import type { InviteView, PartyView, PingView } from './game/party/partyState.ts';
@@ -154,6 +154,8 @@ export interface ClientState {
   readonly currentNode: NodeId | null;
   /** null while I am on my own. */
   readonly party: PartyView | null;
+  /** How far the others of it are with what I have in my log too. */
+  readonly mateTales: readonly WireMateTale[];
   /** Where we have just pointed on the map of the land I am in. A new array with every ping; whether one is over is for its `at` to say. */
   readonly pings: readonly PingView[];
   /** Somebody wants me in theirs. */
@@ -484,7 +486,7 @@ export interface GameContext {
 /** `about`: what the HUD knows and the server does not. Null when nothing is to go along. */
 export interface FeedbackNote { kind: FeedbackKind; text: string; about: { quest: string | null; frame: FrameTimes | null } | null }
 
-export interface ClientSettings { master: number; sfx: number; shake: boolean; reduceFlashing: boolean; shadows: boolean; /** The last pass over the picture: soft shade in corners, glow around fire. */ effects: boolean; /** Showers, snow and dust that come and go. */ weather: boolean; mouseSensitivity: number; /** How much of the picture this machine is asked for (render/graphics.ts). */ graphics: Graphics }
+export interface ClientSettings { master: number; sfx: number; shake: boolean; reduceFlashing: boolean; shadows: boolean; /** The last pass over the picture: soft shade in corners, glow around fire. */ effects: boolean; /** Showers, snow and dust that come and go. */ weather: boolean; mouseSensitivity: number; /** How much of the picture this machine is asked for (render/graphics.ts). */ graphics: Graphics; /** How fine the world is painted: a share of the screen's own points to each side, 0 or nothing for "find it out" (render/size.ts). */ resolution?: number; /** He has chosen one of the levels himself, "auto" included. */ picked?: boolean }
 
 export interface GameModule {
   update(dt: number, nowMs: number): void;
