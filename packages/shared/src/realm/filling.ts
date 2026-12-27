@@ -1,6 +1,6 @@
 import { atan2, cos, hypot, sin, sq } from '../exact.ts';
 import type { RegionId } from '../continent/api.ts';
-import { biomeAt, contHeight, contRoadDistance, contRoads, regionAt } from '../continent/index.ts';
+import { biomeAt, contHeight, contRoadDistance, contRoads, contSites, regionAt } from '../continent/index.ts';
 import { ENEMIES, type EnemyId } from '../data/enemies.ts';
 import { growthDef } from '../continent/growth.ts';
 import type { ScatterKind, Structure, StructureKind } from '../frontier/layout.ts';
@@ -51,6 +51,8 @@ const TRACK = 2.3;
 const j2 = (rng: Rng): number => (rng() - 0.5) * 36;
 /** How far the wood keeps away from a heart. */
 const OPEN_M = 11;
+/** Where a town may be founded one day it grows this far, and further along its roads: what a place is known for stands outside, with its middle and with all of its things. */
+const TOWN_M = 190, OUTSKIRTS_M = 180;
 interface Laid extends Spot { name: GroundName | HeartName; /** Where one comes in. */ gates: Spot[]; done: boolean }
 type Standing = { kind: StructureKind; x: number; z: number; yaw: number; s: number; r: number }[];
 type Frame = (right: number, before: number) => Spot & { yaw: number };
@@ -116,6 +118,7 @@ export function fill(o: Site): void {
     for (const s of strokesAt(a.figure!, at)) for (const q of evenly(s, 1.6)) o.worn.push({ x: cm(q.x), z: cm(q.z), r: 1.2 });
   }
 
+  const growing = contSites().filter((s) => s.kind === 'founding');
   /** A ground stands where the most of it can: what cannot stand there is left out. With more than a third left out it is hardly a ground, but better than nothing on a steep slope. */
   const lay = (id: string, name: GroundName | HeartName, no: number, roads: readonly Spot[][], others: readonly Spot[], somewhere: (rng: Rng) => Spot, area: string | null): Laid | null => {
     const rng = mulberry32(hashString(`${id} ${name} ${no}`)), g: Ground = name in HEARTS ? HEARTS[name as HeartName] : GROUNDS[name as GroundName], pieces = g.pieces(rng, homes), weight = pieces.map(([k, , , , s = 1]) => { const f = sizeOf(k, s); return Math.sqrt(hypot(f.hx, f.hz)); }), whole = weight.reduce((a, b) => a + b, 0);
@@ -146,7 +149,7 @@ export function fill(o: Site): void {
       const wish = g.want?.length ? g.want.reduce((n, w, k) => n + fits(w, mid.x, mid.z) / (k + 1), 0) / g.want.reduce((n, _, k) => n + 1 / (k + 1), 0) : 1;
       // The emptiest part of the place first.
       const lonely = Math.min(1, others.reduce((m, q) => Math.min(m, hypot(q.x - mid.x, q.z - mid.z)), 200) / 125), extra = wish * 0.16 + lonely * 0.3, most = whole * Math.min(best || i < 140 ? 0.36 : 0.52, 1 - score + extra);
-      if (most <= 0 || (area && name in HEARTS && !wouldBeDry(name, area, at))) continue;
+      if (most <= 0 || (area && name in HEARTS && (!wouldBeDry(name, area, at) || (growing.some((t) => hypot(t.x - mid.x, t.z - mid.z) < TOWN_M || pieces.some(([, dx, dz]) => { const p = at(dx, dz); return hypot(t.x - p.x, t.z - p.z) < OUTSKIRTS_M; })))))) continue;
       let bad = 0; const set: Standing = [];
       for (let k = 0; k < pieces.length && bad <= most; k++) { const [kind, dx, dz, turn = 0, s = 1] = pieces[k]!, p = at(dx, dz), f = sizeOf(kind, s), r = hypot(f.hx, f.hz); if (firm(kind, p.x, p.z, r)) set.push({ kind, x: p.x, z: p.z, yaw: p.yaw + turn, s, r }); else bad += weight[k]!; }
       const v = 1 - bad / whole + extra;

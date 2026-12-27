@@ -70,7 +70,7 @@ describe('whoever walks about the Sallowfen on his own', () => {
     const listen = (): boolean => { for (const r of runningPieces(a.zone)) if (met.at(-1)?.id !== r.piece.id) met.push({ id: r.piece.id, at: a.now - began }); return met.length >= 2 && runningPieces(a.zone).length === 0; };
     strolls(a, s, at, 2.6 * ALONE, listen);
     expect(met, 'two of them').toHaveLength(2); expect(met[0]!.id).not.toBe(met[1]!.id);
-    expect(met[0]!.at).toBeGreaterThan(ALONE - 2000); expect(met[0]!.at).toBeLessThan(ALONE + 60_000); expect(met[1]!.at - met[0]!.at).toBeGreaterThan(ALONE);
+    expect(met[0]!.at).toBeGreaterThan(ALONE - 2000); expect(met[0]!.at).toBeLessThan(ALONE + 80_000); expect(met[1]!.at - met[0]!.at).toBeGreaterThan(ALONE);
     // They come to him, and are of this country.
     for (const m of met) expect(REALM_PIECES.find((p) => p.id === m.id)).toMatchObject({ roams: true });
     expect(s.messages.filter((m): m is Scene => m.t === 'scene' && !!m.end).length).toBeGreaterThan(0);

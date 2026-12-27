@@ -77,7 +77,7 @@ const piecesOf = (zone: Zone): readonly Piece[] => (zone.vale ? PIECES : zone.re
 /** For whoever wants to see one now: `/event stampede`. */
 export const pieceNamed = (name: string, zone?: Zone): Piece | undefined => (zone ? piecesOf(zone) : PIECES).find((p) => p.id === `piece:${name}`);
 export const PIECE_NAMES: readonly string[] = PIECES.map((p) => p.id.slice(6));
-/** Between any two: one wants to breathe. And whoever has seen it gets this share of what it pays. */
+/** Between any two, for one and the same player: one wants to breathe. And whoever has seen it gets this share of what it pays. */
 const REST_MS = 90_000, AGAIN = 0.35;
 /** Nobody walks about for longer than this on his own, as long as there is somebody he has not met. On foot: a rider is not run after. So far ahead of him it has its middle. */
 const ALONE_MS = 7 * 60_000, ON_FOOT = 8, AHEAD_M = 20;
@@ -86,9 +86,9 @@ const GRACE_MS = 25_000;
 /** Whoever is so many times too far away for so long has gone, and it goes on without them: no board, no pay, and it is not made harder for their sake. */
 const AWAY = 1.5, STRAYS_MS = 8000;
 
-interface Stage { runs: Run[]; last: Map<string, number>; seen: Map<string, Set<string>>; /** Who has been in one of them, to the end or not. */ met: Map<string, Set<string>>; /** For whom something is just over, and when. */ over: Map<number, number>; told: WeakMap<Run, string>; /** Since when everybody has been here. */ came: Map<number, number>; /** Who was hushed for something that is over by now, and until when. */ waking: { at: number; who: Set<EnemyEntity> }[] }
+interface Stage { runs: Run[]; last: Map<string, number>; seen: Map<string, Set<string>>; /** Who has been in one of them, to the end or not. */ met: Map<string, Set<string>>; /** For whom something is just over, and when. */ over: Map<number, number>; /** Until when somebody had to do with others: a scene of his own, three waves. */ busy: Map<number, number>; told: WeakMap<Run, string>; /** Since when everybody has been here. */ came: Map<number, number>; /** Who was hushed for something that is over by now, and until when. */ waking: { at: number; who: Set<EnemyEntity> }[] }
 const stages = new WeakMap<Zone, Stage>();
-const stageOf = (zone: Zone): Stage => { let s = stages.get(zone); if (!s) stages.set(zone, s = { runs: [], last: new Map(), seen: new Map(), met: new Map(), over: new Map(), told: new WeakMap(), came: new Map(), waking: [] }); return s; };
+const stageOf = (zone: Zone): Stage => { let s = stages.get(zone); if (!s) stages.set(zone, s = { runs: [], last: new Map(), seen: new Map(), met: new Map(), over: new Map(), busy: new Map(), told: new WeakMap(), came: new Map(), waking: [] }); return s; };
 export const runningPieces = (zone: Zone): readonly Run[] => stages.get(zone)?.runs ?? [];
 
 const knows = (s: Stage, p: PlayerEntity, id: string): boolean => s.seen.get(p.name)?.has(id) ?? false;
@@ -135,7 +135,7 @@ export function runPieces(zone: Zone): void {
   if (zone.tick % PIECE_TICKS !== 0) return;
   const s = stageOf(zone);
   if (zone.tick % 20 === 0) {
-    for (const m of [s.came, s.over]) for (const id of m.keys()) if (!zone.players.has(id)) m.delete(id);
+    for (const m of [s.came, s.over, s.busy]) for (const id of m.keys()) if (!zone.players.has(id)) m.delete(id);
     for (const id of zone.players.keys()) if (!s.came.has(id)) s.came.set(id, zone.now);
   }
   if (zone.tick % 20 === 0 && zone.players.size > 0) for (const piece of piecesOf(zone)) {
@@ -153,9 +153,11 @@ export function runPieces(zone: Zone): void {
 
 /** One of those who go about looks for somebody who has been on his own for a while: the one who lives nearest, of those he has not met. */
 function lookFor(zone: Zone, s: Stage, p: PlayerEntity): void {
-  if (zone.realm?.scenes.some((q) => q.goneAt === null && q.crew.has(p.id))) { s.over.set(p.id, zone.now); return; }
-  if (zone.now - (s.over.get(p.id) ?? s.came.get(p.id) ?? zone.now) < ALONE_MS || p.spd < 1 || p.spd > ON_FOOT || !idle(zone, p) || !quietAt(zone, p.move.x, p.move.z)) return;
-  const { x, z } = p.move, land = zone.realm ? regionAt(x, z) : null, d = (q: Piece): number => Math.hypot(q.at.x - x, q.at.z - z);
+  if (zone.realm?.scenes.some((q) => q.goneAt === null && q.crew.has(p.id))) { s.busy.set(p.id, zone.now); return; }
+  const { x, z } = p.move, alone = zone.now - Math.max(s.over.get(p.id) ?? 0, s.busy.get(p.id) ?? 0, s.came.get(p.id) ?? zone.now);
+  // For a minute he looks for a moment when nothing is about; in a camp of the Host nobody comes and asks the time.
+  if (alone < ALONE_MS || p.spd < 1 || p.spd > ON_FOOT || !idle(zone, p) || (alone < ALONE_MS + 60_000 && !quietAt(zone, x, z)) || [...zone.war?.holds.values() ?? []].some((h) => Math.hypot(h.def.x - x, h.def.z - z) < h.def.r + 20)) return;
+  const land = zone.realm ? regionAt(x, z) : null, d = (q: Piece): number => Math.hypot(q.at.x - x, q.at.z - z);
   const piece = piecesOf(zone).filter((q) => q.roams && q.meant(p) && !hasMet(s, p, q.id) && !s.runs.some((r) => r.piece.id === q.id) && (!zone.realm || regionAt(q.at.x, q.at.z) === land)).sort((a, b) => d(a) - d(b))[0];
   if (piece) startPiece(zone, { ...piece, at: { x: x + Math.sin(p.move.yaw) * AHEAD_M, z: z + Math.cos(p.move.yaw) * AHEAD_M } });
 }
