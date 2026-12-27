@@ -109,7 +109,9 @@ export function createTracking(ui: Ui): Tracking {
     if (vale && (page || mineNow.length > 0)) return page;
     // Out there one is sent on at the first door already, half a kilometre. First what this town has to do, if all I have is a way to go; then the next page of the country's thread.
     const away = mineNow.every((x) => x.kind === 'tale' && isErrand(x.d) && farTo(x) > HERE_M * 2), here = !vale && away ? nextOffer(tales, level, c, country, me.x, me.z, HERE_M, !state.party) : null;
-    if (here || page || mineNow.length > 0) return here ?? page;
+    // Whoever has the page stands in this very place: then nobody else comes before him. What he himself has beside it he says first.
+    const pageHere = page && here?.giver !== page.giver && Math.hypot(trueX(PEOPLE[page.giver].x) - trueX(me.x), PEOPLE[page.giver].z - me.z) <= HERE_M;
+    if (here || page || mineNow.length > 0) return pageHere ? page : here ?? page;
     return nextOffer(tales, level, c, country, me.x, me.z, Infinity, !state.party) ?? (vale ? (tales.done.has('tale:road') ? COACH : null) : nextOffer(tales, level, c, 'anywhere', me.x, me.z, Infinity, !state.party));
   };
 
