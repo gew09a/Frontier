@@ -34,10 +34,15 @@ export interface Parties {
 
 /** Gone for this long, and the others go on without them. */
 const KEEP_PLACE_MS = 10 * 60_000;
+/** Whoever leads and is gone for this long hands it on: without a leader nobody can ask anybody else to come along. */
+const LEADS_ON_MS = 45_000;
 const TELL_EVERY_TICKS = 5;
 
 export const createParties = (): Parties => ({ of: new Map(), invites: new Map(), next: 1, manner: () => null });
 export const whoIs = (p: PlayerEntity): string => p.characterId ?? `#${p.id}`;
+
+/** `to` has blocked him: what he says goes everywhere else. */
+export const isMuted = (w: World, from: PlayerEntity, to: PlayerEntity): boolean => from !== to && w.parties.manner(from, to, false) === 'mute';
 
 const tell = (p: PlayerEntity | null | undefined, msg: ServerMsg): void => { p?.outbox.push(msg); };
 const note = (p: PlayerEntity | null | undefined, text: string, kind: 'info' | 'error' = 'info'): void => tell(p, { t: 'notice', text, kind });
@@ -80,7 +85,7 @@ export function partyCommand(w: World, p: PlayerEntity, cmd: PartyCommand): void
     case 'say': {
       const text = spoken(cmd.text);
       if (!party) return note(p, 'You are not in a party.', 'error');
-      if (text) for (const m of party.members) tell(m.player, { t: 'chat', from: p.name, text, ch: 'party' });
+      if (text) for (const m of party.members) if (m.player && !isMuted(w, p, m.player)) tell(m.player, { t: 'chat', from: p.name, text, ch: 'party' });
       return;
     }
     case 'reset': {
@@ -197,6 +202,8 @@ export function tendParties(w: World): void {
     for (const m of [...party.members]) {
       if (m.player) { if (m.level !== m.player.level) { m.level = m.player.level; changed(party); } } else if (w.now - m.goneAt > KEEP_PLACE_MS) remove(w, party, m.who, `${m.name} has been away for too long.`);
     }
+    const first = party.members.find((m) => m.who === party.leader), next = first && !first.player && w.now - first.goneAt > LEADS_ON_MS ? party.members.find((m) => m.player) : undefined;
+    if (next) { party.leader = next.who; changed(party); announce(party, `${next.name} leads the party now.`); }
     const zones = party.members.map((m) => m.player?.zoneKey ?? '-').join(), vitals = w.tick % TELL_EVERY_TICKS === 0;
     let v: WireVitals[] | null = null;
     for (const m of party.members) {

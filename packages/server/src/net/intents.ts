@@ -19,7 +19,7 @@ export interface IntentContext {
   dev: DevRights;
   log(line: string): void;
   /** Say something to every connected player. */
-  broadcastChat(from: string, text: string): void;
+  broadcastChat(from: PlayerEntity, text: string): void;
   friends: Friends;
   barter: Barter;
 }
@@ -64,7 +64,7 @@ const HANDLERS: Handlers = {
   chat: ({ world, player, broadcastChat }, msg) => {
     const text = spoken(msg.text);
     if (!text) return;
-    broadcastChat(player.name, text);
+    broadcastChat(player, text);
     emitAt(zoneOf(world, player), { e: 'say', id: player.id, text }, player.move.x, player.move.z);
   },
   party: ({ world, player }, msg) => partyCommand(world, player, msg.cmd),
