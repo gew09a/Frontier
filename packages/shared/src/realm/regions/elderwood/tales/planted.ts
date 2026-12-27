@@ -20,7 +20,7 @@ export const PLANTED: Readonly<Record<string, TaleDraft>> = {
     goals: [use('family_tap', 6, 'Taps pulled', 'named_wood'), kill('tapper', 6, 'Tappers shown the names', 'named_wood')], pay: { gear: ['shoulders', 'chest'] },
   },
   grandfather: {
-    level: 18, name: 'You Only Get the One', giver: 'wenna', after: ['clay', 'signed'], weight: 1.3,
+    level: 18, name: 'You Only Get the One', giver: 'wenna', after: ['clay', 'clauses'], weight: 1.3,
     text: 'There\'s the Grandfather, in the Named Wood. If we were ever in real trouble, one of us could knock, and he\'d have to answer. Only the once.\n\nI\'d call this trouble. Knock at the root, and stand there. They\'ll try to move you.',
     calls: 'Don\'t say what you want! He\'ll know what! It\'s whether, that\'s the question!',
     wait: 'Don\'t say what you want. He\'ll know what. It\'s whether, that\'s the question.',

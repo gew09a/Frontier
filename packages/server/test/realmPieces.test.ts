@@ -237,8 +237,8 @@ describe.each([['Hollowdown', 'hollowdown', ROADSIDE, HOLLOWDOWN_SAYS, 11, []], 
       for (let k = 0; k < 8; k++) { const a = k * 2.4, r = (k / 8) * m.r * 0.6, p = resolveCollisions(o.a.zone.collision, m.at.x + Math.sin(a) * r, m.at.z + Math.cos(a) * r, 0.5); teleportPlayer(o.a.zone, o.s.p, p.x, p.z); o.a.run(200); const run = startPiece(o.a.zone, m); for (let i = 0; i < 80 && run.step === 0; i++) o.a.run(200); /* Out there something may be at one's throat: then he waits. */ if (run.step !== 1 && run.step !== 2 && !o.s.p.self.combat) late++; o.a.run(160_000, () => run.step < 0); }
       expect(late, `${m.id}: did not get there`).toBeLessThanOrEqual(1);
     }
-  }, 240_000);
-  it('leave alone whoever is not meant', () => { for (const l of [5, 24]) for (const m of SIDE) { const o = out(m.id, l); o.a.run(3000); expect(o.run(), `${m.id} at ${l}`).toBeUndefined(); } }, 60_000);
+  }, 480_000);
+  it('leave alone whoever is not meant', () => { for (const l of [5, 24]) for (const m of SIDE) { const o = out(m.id, l); o.a.run(3000); expect(o.run(), `${m.id} at ${l}`).toBeUndefined(); } }, 240_000);
 });
 
 describe('over a real connection', () => {

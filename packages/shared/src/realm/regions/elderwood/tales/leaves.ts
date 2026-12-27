@@ -12,7 +12,7 @@ export const LEAVES: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('moss_gate', 'Moss Gate, from both sides'), kill('bark_stripper', 6, 'Strippers shown the way out', 'moss_gate')], pay: { gear: ['feet', 'shoulders', 'neck'] },
   },
   kept_your_tree: {
-    level: 17, name: 'We Have Kept Your Tree', giver: 'hew', ender: 'mab', after: ['by_your_leave'], minLevel: 16, weight: 1.5,
+    level: 17, name: 'We Have Kept Your Tree', giver: 'hew', ender: 'mab', after: ['to_rootholm'], minLevel: 16, weight: 1.5,
     text: 'We wrote to Linden. "Come home, we have kept your tree." That\'s a year ago.\n\nHe got as far as the road. Ask the drover, and the Door in the Oak, up past that. Then tell Mab. Everybody does.',
     calls: 'Don\'t call him! Just be somewhere, and hum!',
     wait: 'Don\'t call him. Just be somewhere, and hum.',

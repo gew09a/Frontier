@@ -1,4 +1,4 @@
-import { PLACES, type PlaceId } from '@frontier/shared';
+import { PEOPLE, PLACES, type PersonId, type PlaceId } from '@frontier/shared';
 import type { Piece } from '../../vale/pieces.ts';
 import { across, passing } from './passing.ts';
 import { squareOf, wayFrom, type P } from './road.ts';
@@ -8,9 +8,11 @@ import { squareOf, wayFrom, type P } from './road.ts';
  * Company does, and those who come up on the way have all had something to do with it, or with those who are owed.
  */
 const later = passing((p) => p.level >= 16 && p.level <= 23, 20), at = (id: string): P => { const { x, z } = PLACES[`elderwood:${id}` as PlaceId]; return { x, z }; };
-const wood = (hub: string): P => squareOf('elderwood', hub);
+const wood = (hub: string): P => squareOf('elderwood', hub), by = (who: string): P => { const { x, z } = PEOPLE[`elderwood:${who}` as PersonId]; return { x, z }; };
+/** Beside the straight line: people go round the hill and not over it. */
+const off = (p: P, x: number, z: number): P => ({ x: p.x + x, z: p.z + z });
 
-/** On the road along the river: somebody has to make a noise when they saw. */
+/** On the way home from the Rows: somebody has to make a noise when they saw. */
 const COUGH: Piece = later({
   id: 'cough', title: 'Nothing But a Cough', body: 'folk_farmer', name: 'A Man Who Coughs', comes: 'Somebody is coughing behind the trees, as regular as a pump',
   opens: [['Don\'t mind me. I\'m the noise.', 2800], ['When they saw, I cough. One cough a tree, and nobody asks what fell.', 4000], ['Would YOU ask a man with a cough like that?', 3200]],
@@ -19,7 +21,7 @@ const COUGH: Piece = later({
   stays: [['There. You didn\'t hear a thing, did you?', 3000], ['Four hundred and some, since harvest. It used to be put on.', 3800], ['Have a pastille. They send them by the crate. It\'s good work, if you\'ve the chest for it.', 4000]],
   end: { good: 'You have heard nothing, and been given something for your throat.', bad: 'Behind you somebody is coughing. It no longer sounds like work.' },
   share: 0.3, coins: 18, goods: { potion: 1 },
-}, () => wayFrom('elderwood', wood('rootholm'), wood('mossmouth'), 640));
+}, () => across(by('wenna'), wood('rootholm'), 320));
 
 /** What they sell by the pint is every summer a tree has ever stood in. */
 const JAR: Piece = later({
@@ -30,7 +32,7 @@ const JAR: Piece = later({
   stays: [['That\'s before I was born, that is. It was hot.', 3200], ['Gran says that I\'m to put it back in the tree. But it isn\'t there, the tree.', 3800], ['You\'ve a drop on your thumb. No, keep it. I\'ve got till half past five.', 3800]],
   end: { good: 'You have stood in the sun for a moment. It was a Tuesday.', bad: 'Something bright is running away between the trees.' },
   share: 0.3, coins: 8, goods: { might: 1 },
-}, () => across(wood('rootholm'), at('ivy_court'), 430));
+}, () => off(across(wood('rootholm'), at('ivy_court'), 476), 0, -112));
 
 /** The Listening Stones do answer. They take their time over it. */
 const ECHO: Piece = later({
@@ -41,7 +43,7 @@ const ECHO: Piece = later({
   stays: [['No. There\'s nothing in there. That\'s restful, that is.', 3400], ['Three what? He never had three of anything. He had the one boot, latterly.', 4000], ['I\'ll ask it something easy next. You have this. I\'d brought it for the waiting.', 3800]],
   end: { good: 'You have been listened to, and found empty.', bad: 'Behind you a woman is asking a stone what it means by that.' },
   share: 0.3, coins: 10, goods: { stew: 1 },
-}, () => across(at('speaking_stones'), at('ivy_court'), 170));
+}, () => off(at('ivy_court'), -160, -14));
 
 /** The Trees against the Host. It has to be heard by twelve. */
 const JURY: Piece = later({
@@ -52,7 +54,7 @@ const JURY: Piece = later({
   stays: [['They haven\'t moved since Monday. I don\'t like to be the first.', 3400], ['I was for letting them off, to get home. Then somebody showed me the stumps.', 4000], ['No. I\'ll stand. You have my sandwiches. It doesn\'t seem right, to chew.', 3600]],
   end: { good: 'You have a juror\'s sandwiches. He has stepped back into the row.', bad: 'There are twelve of them, standing there. One is wearing a hat.' },
   share: 0.3, coins: 12, goods: { stew: 1 },
-}, () => across(at('ivy_court'), at('silk_water'), 270));
+}, () => across(at('ivy_court'), by('cade'), 312));
 
 /** The spiders take whoever is hurt. They do not have visiting. */
 const BEETROOT: Piece = later({

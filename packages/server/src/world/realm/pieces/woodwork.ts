@@ -1,4 +1,4 @@
-import { PLACES, resolveCollisions, taleCoins, taleXp, type Goods, type PersonId, type PlaceId } from '@frontier/shared';
+import { PLACES, contSlope, resolveCollisions, taleCoins, taleXp, waterAt, type Goods, type PersonId, type PlaceId } from '@frontier/shared';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { calls, crewOf, extra, extrasOf, lift, next, says, stepTo, type Piece, type Run } from '../../vale/pieces.ts';
@@ -39,7 +39,8 @@ export const GERALD: Piece = {
   begin(zone, run) {
     run.text = 'Something is creaking in the verge'; run.of = BOUGHS;
     for (let i = 0; i < BOUGHS; i++) { const v = free(zone, verge(i)), to = place(i); extra(zone, run, 'creeping_bough', i === 2 ? 'Gerald' : 'Bough, On Its Way', v.x, v.z, Math.atan2(to.x - v.x, to.z - v.z), `waits:${i}`); }
-    const c = on(road(), -34, 0); extra(zone, run, 'folk_peddler', 'A Man With Cheese', c.x, c.z, Math.atan2(road().dx, road().dz), 'cheese');
+    // Up from Hollowdown, towards the hedge.
+    const c = on(road(), 34, 0); extra(zone, run, 'folk_peddler', 'A Man With Cheese', c.x, c.z, Math.atan2(-road().dx, -road().dz), 'cheese');
   },
   tick(zone, run) {
     const age = zone.now - run.stepAt, all = extrasOf(zone, run), boughs = all.filter((e) => what(run, e).includes(':')), man = all.find((e) => what(run, e) === 'cheese'), crew = crewOf(zone, run);
@@ -59,7 +60,7 @@ export const GERALD: Piece = {
       if (sent === BOUGHS && !kind('comes').length) { if (man) says(zone, man, kind('lies').length > 2 ? 'There was a road here this morning!' : 'That\'ll do! Mind your toes!'); next(zone, run, 'Let him through'); }
     } else if (run.step === 2 && man) {
       // He goes round one or two of them. At the third he turns round and goes home.
-      const blocked = kind('lies').length > 2, there = stepTo(zone, man, on(road(), blocked ? -14 : 22, 0), 3.1);
+      const blocked = kind('lies').length > 2, there = stepTo(zone, man, on(road(), blocked ? 14 : -22, 0), 3.1);
       if (there || age > 22_000) { says(zone, man, blocked ? 'I\'ll eat it myself, then! All of it!' : 'Much obliged! Have a corner. That\'s the good side.'); next(zone, run); }
     } else if (run.step === 3 && age > 3800) return kind('lies').length > 2 ? 'bad' : 'good';
     return zone.now - run.began > 110_000 ? 'bad' : null;
@@ -70,8 +71,13 @@ export const GERALD: Piece = {
 
 // ── Below the Weeping Rows: what rolls down to the river ────────────────────────
 
-const slope = once((): Line => { const a = spot('weeping_rows'), b = wood('mossmouth'), mid = across(a, b, 135); return line(a, b, mid); });
 const BARRELS = 10, LANES = [-7.5, -2.5, 2.5, 7.5] as const, LANE = [1, 2, 0, 3, 1, 0, 3, 2, 1, 3] as const, FROM = -23, DOWN = 23, ROLLS = 4.9, STOPS_M = 1.7, NEXT_MS = 3400, RISES = 1.5;
+/** Between the Rows and the harbour, as near to the middle of the way as there are forty metres on which nothing would swim or stick. */
+const slope = once((): Line => {
+  const a = spot('weeping_rows'), b = wood('mossmouth'), far = gap(a, b), dry = (l: Line): number => [FROM, -11, 0, 11, DOWN].reduce((n, s) => n + LANES.filter((k) => { const p = on(l, s, k); return !waterAt(p.x, p.z) && contSlope(p.x, p.z) < 0.55; }).length, 0);
+  const all = Array.from({ length: 23 }, (_, i) => far / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 9).filter((s) => s > 60 && s < far - 110).flatMap((s) => [0, 22, -22, 44, -44].map((k) => { const m = across(a, b, s), l = line(a, b, m); return line(a, b, on(l, 0, k)); }));
+  return all.find((l) => dry(l) === 5 * LANES.length) ?? all.sort((x, y) => dry(y) - dry(x))[0]!;
+});
 
 export const DOWNHILL: Piece = {
   id: 'piece:downhill', title: 'Downhill All the Way', get at() { return slope().mid; }, r: 46, hush: 60, get stand() { return on(slope(), 8, 0); }, everyMs: 13 * 60_000,
