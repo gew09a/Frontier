@@ -1,4 +1,5 @@
 import { ABBEY_FX } from './abbey.ts';
+import { SHAFT_FX } from './griffon_shaft.ts';
 import { HEART_FX } from './hollow_heart.ts';
 import { GALE_FX } from './stormglass_light.ts';
 import { MILL_FX } from './sunken_mill.ts';
@@ -12,4 +13,5 @@ export const DUNGEON_FX: Readonly<Record<string, AbilityFx>> = {
   ...GALE_FX,
   ...HEART_FX,
   ...UNDERCROFT_FX,
+  ...SHAFT_FX,
 };

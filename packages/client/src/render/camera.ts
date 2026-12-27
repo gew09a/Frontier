@@ -50,6 +50,8 @@ const GATE_REACH = 4.5;
 /** One missing piece of a town wall is a keyhole. Its neighbours within this distance open with it. */
 const WALL_REACH = 6.5;
 const WALL = /(wall|palisade|gate)$/;
+/** So far beside a floor that goes up or down the lens is still careful of it. */
+const LIFT_EDGE_M = 0.4;
 /** Under a roof the camera is never further back than this. Between rock it stays inside (closed.ts); in a house it stays in the room if it can, but never closer than the least: then the wall makes way. */
 const INDOOR_LEAST = 4.4, INDOOR_MOST = 11.5;
 /** Back again, outside a house: slower than it came. */
@@ -200,7 +202,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     const thick = lensOf(camera.near), here = world!;
     closed = into;
     exact = (x, z, gap) => into.air!(here, x, z, thick, gap);
-    room = sheetOf(exact, () => time);
+    room = sheetOf(exact, () => time, here.rides && ((x, z) => here.rides!(x, z) || here.rides!(x + LIFT_EDGE_M, z) || here.rides!(x - LIFT_EDGE_M, z) || here.rides!(x, z + LIFT_EDGE_M) || here.rides!(x, z - LIFT_EDGE_M)));
     const back = Math.max(0.05, eye.z);
     lens.begin(back, eye.y / back, into.leans);
     restEye.set(0, 0, 0);

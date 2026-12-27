@@ -9,6 +9,7 @@ import { createAir } from './air.ts';
 import { layFloor, ownParts } from './floors.ts';
 import { createGates } from './gates.ts';
 import { lampsOf, lightSteps } from './light.ts';
+import { createLifts } from './lifts.ts';
 import { createLiveLamps } from './live.ts';
 import { shellMaterial } from './material.ts';
 import { createLitMesh } from './mesh.ts';
@@ -60,7 +61,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   const things = yield* from(0.58, 0.94, thingSteps(def, g, roofs, light));
   const gates = createGates(def, g, light);
   yield 0.96;
-  const water = createHallWater(def, g, light), turns = createTurns(def, g, light);
+  const water = createHallWater(def, g, light), turns = createTurns(def, g, light), lifts = createLifts(def, g, light);
   yield 0.98;
   const air = createAir(def, g, roofs, lamps), rig = createLightRig(18), live = createLiveLamps(lamps, light, rig);
   const sky = createSky({ zenith: '#3c4850', mid: '#56636a', horizon: '#66727a', smoke: '#333c43', furnace: '#66727a', cover: 1 });
@@ -68,7 +69,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   // Whatever one glimpses past the walls is rock, not weather: the sky is only there where one looks up.
   const rock = new THREE.Mesh(new THREE.CylinderGeometry(230, 230, 80, 24, 1, true).translate(0, -12, 0), new THREE.MeshBasicMaterial({ color: '#0b1012', side: THREE.DoubleSide, fog: false })), below = new THREE.Mesh(new THREE.CircleGeometry(232, 24).rotateX(-Math.PI / 2), rock.material);
   below.position.y = -34; rock.add(below);
-  object.add(rock, things.mesh, gates.object, turns.object, water.object, air.object, sky, rig.group, live.object);
+  object.add(rock, things.mesh, gates.object, turns.object, lifts.object, water.object, air.object, sky, rig.group, live.object);
 
   const inside = hallRoom(def, id, roofs);
   const first = styleOf(def.rooms[0]!.style), mood: EnvironmentView['mood'] = { sky: new THREE.Color(first.haze), fog: new THREE.Color(first.haze), fogNear: first.near, fogFar: first.far, exposure: 1 };
@@ -80,7 +81,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
     lastX = x; lastZ = z;
     for (const s of shells) for (const m of s.parts) m.visible = seen.has(s.id);
     sky.visible = def.rooms.some((r) => seen.has(r.id) && (r.roof === 'broken' || r.roof === 'open'));
-    things.refresh(x, z, seen); gates.refresh(seen); water.refresh(seen); turns.refresh(seen); air.refresh(seen);
+    things.refresh(x, z, seen); gates.refresh(seen); water.refresh(seen); turns.refresh(seen); lifts.refresh(seen); air.refresh(seen);
   };
   return {
     object, mood, sun: rig.sun,
@@ -90,7 +91,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
     setDungeon(next, now) {
       // On coming in everything already is as it is; later one watches it change.
       gates.set(next ? next.open : def.gates.filter((d) => d.open).map((d) => d.id), !state || !next);
-      water.set(next?.pools ?? {}); turns.set(next?.turning);
+      water.set(next?.pools ?? {}); turns.set(next?.turning); lifts.set(next?.lifts);
       state = next; clock = now;
     },
     lampOut(out) { wantDim = out ? 1 : 0; },
@@ -115,6 +116,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
       for (const s of shells) s.open.value += ((other !== undefined && other === s.id && other !== room && !through(g, eye, x, z) ? 1 : 0) - s.open.value) * (1 - Math.exp(-dt * 12));
       gates.update(dt);
       turns.update(dt, clock());
+      lifts.update(clock(), mood.fog, mood.fogNear, mood.fogFar);
       water.update(dt, clock(), mood.fog, mood.fogNear, mood.fogFar);
       live.update(dt, timeSec, x, y, z, room, seen);
       air.update(x, y, z, mood.fog, mood.fogNear, mood.fogFar, bell?.id ?? '');
@@ -125,7 +127,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
       viewFocus.on = false; wet.value = 0.6;
       object.removeFromParent();
       for (const s of shells) for (const m of s.parts) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
-      things.dispose(); gates.dispose(); turns.dispose(); water.dispose(); air.dispose(); live.dispose(); rig.dispose();
+      things.dispose(); gates.dispose(); turns.dispose(); lifts.dispose(); water.dispose(); air.dispose(); live.dispose(); rig.dispose();
       sky.geometry.dispose(); (sky.material as THREE.Material).dispose();
       rock.geometry.dispose(); below.geometry.dispose(); rock.material.dispose();
     },

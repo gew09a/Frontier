@@ -58,6 +58,17 @@ const book: CharacterDefinition = {
     b.part('root', join(...[-1, 1].flatMap((s) => [0, 1, 2, 3, 4].map((i) => xf(block(0.19 - (i % 3) * 0.03, 0.006, 0.018), { p: [s * 0.145, 1.255 - i * 0.034, -0.06 + i * 0.062], r: [0.5, 0, s * -0.1] })))), { c: '#3a2a20', line: 0 });
   },
 };
+/** What one does about a prop that says "tock": a wedge half out, and the hammer leaning where the last one left it. */
+const propWedge: CharacterDefinition = {
+  ...still([{ name: 'wedge', parent: 'root', pos: [0, 0.34, 0], drive: { k: 'topple', drop: 0.14, after: 0.05, secs: 0.12 } }]), height: 1.5, radius: 0.6,
+  build(b) {
+    b.part('root', join(block(0.9, 0.2, 0.62, { y0: 0, bev: 0.03 }), xf(block(0.12, 0.3, 0.5, { y0: 0 }), { p: [-0.36, 0.18, 0] })), dark);
+    b.part('wedge', xf(block(0.44, 0.3, 0.42, { bev: 0.02, tx: 0.35 }), { r: [0, 0, 0.12] }), wood);
+    b.part('root', xf(loft([{ y: 0, r: 0.03 }, { y: 1.15, r: 0.026 }], { n: 7 }), { p: [0.48, 0.02, 0.16], r: [-0.12, 0, 0.26] }), wood);
+    b.part('root', xf(block(0.36, 0.2, 0.2, { bev: 0.03 }), { p: [0.2, 1.14, 0.02], r: [-0.12, 0, 0.26] }), iron);
+    b.part('root', join(...[-1, 1].map((s) => xf(block(0.3, 0.06, 0.02), { p: [s * 0.09, 0.94, 0.06], r: [0, 0, s * 0.7] })), xf(block(0.05, 0.34, 0.02), { p: [0, 1.06, 0.06] })), { c: '#efe9d6', glow: 0.5, line: 0 });
+  },
+};
 /** The rope that hangs beside the bell, and what one can do with it. */
 const bell: CharacterDefinition = {
   ...still([{ name: 'rope', parent: 'root', pos: [0, 0, 0], drive: { k: 'topple', drop: 0.3, after: 0, secs: 0.6 } }]), height: 2.1, radius: 0.7,
@@ -90,4 +101,4 @@ const exit: CharacterDefinition = {
 /** Whom one asks to be let in. There is nobody: the building round him is drawn by env/kit/fronts/, and he is a pebble under the sill. */
 const doorway: CharacterDefinition = { ...still(), height: 6, radius: 2.2, rim: '#cfe9f2', build(b) { b.part('root', block(0.05, 0.05, 0.05, { y0: -0.4 }), stone); } };
 
-export const FIXTURE_BODIES: Readonly<Record<string, CharacterDefinition>> = { fixture_lever: lever, fixture_wheel: wheel, fixture_chest: chest, fixture_book: book, fixture_bell: bell, fixture_shrine: shrine, fixture_exit: exit, ...Object.fromEntries([...new Set([...DUNGEON_IDS, ...Object.keys(FRONTS_DRAWN)])].map((id) => [`${DOOR}${id}`, doorway])) };
+export const FIXTURE_BODIES: Readonly<Record<string, CharacterDefinition>> = { fixture_lever: lever, fixture_wheel: wheel, fixture_chest: chest, fixture_book: book, fixture_bell: bell, fixture_prop: propWedge, fixture_shrine: shrine, fixture_exit: exit, ...Object.fromEntries([...new Set([...DUNGEON_IDS, ...Object.keys(FRONTS_DRAWN)])].map((id) => [`${DOOR}${id}`, doorway])) };

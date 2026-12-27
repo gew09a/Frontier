@@ -99,6 +99,54 @@ export function createHazards(ctx: GameContext, stage: Stage): Hazards {
     o.scale.set(w / 2, high, 1); o.frustumCulled = false;
     return { object: o, pose(p, y, k) { o.position.set(p.x, y - (1 - k) * 0.7 * high, p.z); o.rotation.y = p.yaw; setK(o.material as THREE.Material, 0.3 + 0.8 * k); } };
   };
+  /** A tub on rails, heaped, and nobody at the brake: its wheels go round as far as it has come. */
+  const tubBody = (w: number, d: number): Body => {
+    const o = new THREE.Group(), box = new THREE.Group(), wood = solid('#7c5c3a'), iron = solid('#4a494a'), rock = solid('#4d5661'), W = w * 0.62, wheels: THREE.Mesh[] = [];
+    const add = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, into: THREE.Object3D = box): THREE.Mesh => { const mesh = new THREE.Mesh(keep(g), m); mesh.position.set(x, y, z); mesh.castShadow = true; into.add(mesh); return mesh; };
+    add(new THREE.CylinderGeometry(W * 0.62, W * 0.46, 0.82, 4, 1).rotateY(Math.PI / 4).scale(1, 1, (d / w) * 1.25), wood, 0, 0.92, 0); add(new THREE.BoxGeometry(W * 0.98, 0.09, d * 0.92), iron, 0, 1.3, 0); add(new THREE.BoxGeometry(W * 0.7, 0.12, d * 0.8), iron, 0, 0.46, 0);
+    for (let i = 0; i < 7; i++) add(new THREE.DodecahedronGeometry(0.24 + (i % 3) * 0.07), rock, (((i * 5) % 7) / 7 - 0.43) * W * 0.8, 1.42 + (i % 2) * 0.12, (((i * 3) % 7) / 7 - 0.43) * d * 0.75).rotation.set(i, i * 2, 0);
+    for (const x of [-0.5, 0.5]) for (const z of [-0.3, 0.3]) wheels.push(add(new THREE.CylinderGeometry(0.21, 0.21, 0.1, 9).rotateZ(Math.PI / 2), iron, x, 0.21, z * d, o));
+    o.add(box);
+    return { object: o, pose(p, y, k, time, moved) { o.position.set(p.x, y, p.z); o.rotation.y = p.yaw; for (const m of wheels) m.rotation.x = moved / 0.21; box.position.y = moved > 0 ? 0.03 * Math.abs(Math.sin(moved * 3.1)) : 0.02 * Math.sin(time * 30) * k; box.rotation.z = moved > 0 ? 0.03 * Math.sin(moved * 1.3) : 0; } };
+  };
+  /** Before it comes, threads of dust; then all of it at once. */
+  const roofBody = (r: number): Body => {
+    const o = new THREE.Group(), n = 26, rocks = new THREE.InstancedMesh(keep(new THREE.DodecahedronGeometry(0.62)), solid('#59636e'), n), dust = glow('#8b8478', '#d9d2c4', 0.2, 14), thread = keep(new THREE.CylinderGeometry(0.05, 0.16, 7.5, 6, 1, true).translate(0, 3.75, 0)), cloud = glow('#6f695e', '#cfc7b7', 0.3, 30), low = new THREE.Mesh(keep(new THREE.CylinderGeometry(r, r * 0.92, 1.5, 28, 1, true).translate(0, 0.75, 0)), cloud);
+    const threads = Array.from({ length: 9 }, (_, i) => { const m = new THREE.Mesh(thread, dust), a = i * 2.4, d = r * Math.sqrt((i + 0.5) / 9) * 0.9; m.position.set(Math.sin(a) * d, 0, Math.cos(a) * d); o.add(m); return m; }), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
+    let fell = -1;
+    rocks.castShadow = true; rocks.frustumCulled = false; rocks.visible = false; o.add(rocks, low);
+    return { object: o, pose(p, y, k, time) {
+      o.position.set(p.x, y, p.z);
+      const down = k > 0.86 || fell >= 0;
+      if (down && fell < 0) fell = time;
+      const t = fell < 0 ? 0 : time - fell;
+      setK(dust, down ? 0 : 0.5 + 0.5 * k); threads.forEach((h, i) => { h.scale.x = h.scale.z = 0.7 + 0.5 * Math.sin(time * 9 + i * 2); });
+      low.visible = down; low.scale.set(0.6 + 0.4 * Math.min(1, t * 4), Math.min(1.4, t * 5), 0.6 + 0.4 * Math.min(1, t * 4)); setK(cloud, down ? 0.9 * k : 0);
+      rocks.visible = down;
+      if (!down) return;
+      for (let i = 0; i < n; i++) { const a = i * 2.399, d = r * Math.sqrt((i + 0.4) / n) * 0.94, from = (i % 5) * 0.035, h = Math.max(0.1 + (i % 3) * 0.12, 8 - 90 * Math.max(0, t - from) ** 2); v.set(Math.sin(a) * d, h, Math.cos(a) * d); m.compose(v, q.setFromEuler(e.set(i + t * 3, i * 2, 0)), s.setScalar((0.6 + ((i * 7) % 5) * 0.2) * Math.min(1, k * 1.2))); rocks.setMatrixAt(i, m); }
+      rocks.instanceMatrix.needsUpdate = true;
+    } };
+  };
+  /** Where the note is the air is clear, as if a glass stood over it. */
+  const airBody = (r: number): Body => {
+    const o = new THREE.Group(), glass = glow('#c9a93a', '#fff6c8', 0, 24), rim = glow('#d8b93f', '#fffbe0', 0, 60), dome = new THREE.Mesh(keep(new THREE.SphereGeometry(r, 32, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.62, 1)), glass), ring = new THREE.Mesh(keep(new THREE.CylinderGeometry(r, r, 0.5, 48, 1, true).translate(0, 0.25, 0)), rim);
+    o.add(dome, ring);
+    return { object: o, pose(p, y, k, time) { o.position.set(p.x, y + 0.02, p.z); const beat = 0.85 + 0.15 * Math.sin(time * 7); setK(glass, 0.16 * k * beat); setK(rim, 1.15 * k * beat); } };
+  };
+  /** A wall of wind with the snow of the whole cliff in it. */
+  const galeBody = (w: number, d: number): Body => {
+    const o = new THREE.Group(), n = 150, white = new THREE.MeshBasicMaterial({ color: '#f3f8fc', transparent: true, opacity: 0.8, depthWrite: false }), flakes = new THREE.InstancedMesh(keep(new THREE.BoxGeometry(0.05, 0.05, 1.5)), white, n), m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(1, 1, 1);
+    mats.push(white); flakes.frustumCulled = false; o.add(flakes);
+    const sheets = [[-0.42, 1.5], [0, 2.1], [0.42, 1.3]].map(([z, h], i) => { const mat = glow('#8fa3b4', '#ffffff', 1.1 + i * 0.2, 40), mesh = new THREE.Mesh(keep(waveShape()), mat); mesh.scale.set(w / 2, h!, 2.2); mesh.position.z = z! * d; mesh.frustumCulled = false; o.add(mesh); return mat; });
+    return { object: o, pose(p, y, k, time) {
+      o.position.set(p.x, y - (1 - Math.min(1, k * 1.15)) * 1.2, p.z); o.rotation.y = p.yaw;
+      for (const mat of sheets) setK(mat, k > 0.86 ? 0.8 : 0.28 * k);
+      white.opacity = k > 0.86 ? 0.85 : 0.4 * k;
+      for (let i = 0; i < n; i++) { const along = (((i * 0.618) % 1) * d * 1.6 + time * 9) % (d * 1.6) - d * 0.8; v.set((((i * 0.381) % 1) - 0.5) * w, 0.15 + ((i * 7) % 23) * 0.14 + 0.2 * Math.sin(time * 5 + i), along); m.compose(v, q, s); flakes.setMatrixAt(i, m); }
+      flakes.instanceMatrix.needsUpdate = true;
+    } };
+  };
   const lightBody = (r: number): Body => { const m = glow('#8a7a3a', '#fff3c8', 0, 20), mesh = new THREE.Mesh(keep(new THREE.CylinderGeometry(r * 0.8, r, 6, 20, 1, true).translate(0, 3, 0)), m); return { object: mesh, pose(p, y, k) { mesh.position.set(p.x, y, p.z); setK(m, k); } }; };
 
   const bodyOf = (d: HazardDef): Body => {
@@ -114,6 +162,10 @@ export function createHazards(ctx: GameContext, stage: Stage): Hazards {
       case 'pour': return rollBody(wide, 0.72, '#b8660f', '#ffd98a', 0.35);
       case 'draught': return rollBody(wide, 0.5, '#39434a', '#dfe9ee', 1.4);
       case 'powder': return ringBody('#7a6038', '#f0dcae');
+      case 'tub': return tubBody(wide, s.k === 'bar' ? s.d : 2);
+      case 'roof': return roofBody(wide / 2);
+      case 'air': return airBody(s.k === 'outside' ? s.r : wide / 2);
+      case 'gale': return galeBody(wide, s.k === 'bar' ? s.d : 6);
     }
   };
   /** The outline it has at this moment, as a telegraph and where that begins. */
@@ -124,6 +176,8 @@ export function createHazards(ctx: GameContext, stage: Stage): Hazards {
       case 'ring': return { shape: { k: 'ring', inner: Math.max(0.1, p.r - s.thick / 2), r: p.r + s.thick / 2 }, back: 0 };
       case 'bar': return { shape: { k: 'line', len: s.d, width: s.w }, back: s.d / 2 };
       case 'arm': return { shape: { k: 'line', len: s.len, width: s.thick }, back: 0 };
+      // What is drawn is where it begins: from there on outward it is bad everywhere.
+      case 'outside': return { shape: { k: 'ring', inner: s.r, r: s.r + 1.6 }, back: 0 };
     }
   };
   const drop = (i: number): void => { const t = tracks[i]!; stage.decals.release(t.slot); group.remove(t.body.object); tracks.splice(i, 1); };
@@ -169,11 +223,12 @@ export function createHazards(ctx: GameContext, stage: Stage): Hazards {
         if (now > ev.end + 260) { drop(i); continue; }
         if (now < ev.at) continue;
         hazardPose(def, ev, now, pose);
-        const y = ctx.groundHeight(pose.x, pose.z), warn = now < ev.start, arrive = clamp01((now - ev.at) / 500), gone = clamp01((now - ev.end) / 260), moved = Math.hypot(pose.x - ev.x, pose.z - ev.z);
+        // What comes over the edge of a room has no floor under it yet: it is as high as the middle of its way.
+        const wild = def.look === 'gale', y = wild ? ctx.groundHeight((ev.x + ev.x2) / 2, (ev.z + ev.z2) / 2) : ctx.groundHeight(pose.x, pose.z), warn = now < ev.start, arrive = clamp01((now - ev.at) / 500), gone = clamp01((now - ev.end) / 260), moved = Math.hypot(pose.x - ev.x, pose.z - ev.z);
         t.body.object.visible = !me || Math.hypot(pose.x - me.x, pose.z - me.z) < SEE_M;
         t.body.pose(pose, y, (warn ? 0.3 + 0.55 * arrive : 1) * (1 - gone), time, moved);
         if (t.slot < 0) continue;
-        const lane = warn && def.shape.k !== 'arm' && def.shape.k !== 'ring' ? Math.hypot(ev.x2 - ev.x, ev.z2 - ev.z) : 0, { shape, back } = outline(def, pose);
+        const lane = warn && !wild && def.shape.k !== 'arm' && def.shape.k !== 'ring' ? Math.hypot(ev.x2 - ev.x, ev.z2 - ev.z) : 0, { shape, back } = outline(def, pose);
         if (lane > 0) {
           // Before it moves one sees where it will go: which lane is free is the whole question.
           const wide = def.shape.k === 'bar' ? def.shape.w : def.shape.k === 'disc' ? def.shape.r * 2 : 1, way: TelegraphShape = { k: 'line', len: lane, width: wide - 0.15 };

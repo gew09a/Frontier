@@ -56,8 +56,9 @@ const ROCK_M = 24;
 /**
  * A room asked for once at every point and remembered: two dozen looks round in every picture go over the same few square metres. Between the points it is as they
  * are, which at the edge of a vault can be a foot out: good for looking round, not for standing there. `clock` in seconds.
+ * `restless`: a floor that goes up or down at the moment. What was true of it a second ago is a metre and a half out, so it is asked every time.
  */
-export function sheetOf(room: Room, clock: () => number): Room {
+export function sheetOf(room: Room, clock: () => number, restless?: (x: number, z: number) => boolean): Room {
   const n = SHEET_N, lo = new Float32Array(n * n), hi = new Float32Array(n * n), at = new Int32Array(n * n).fill(0x7fffffff), when = new Float32Array(n * n), got: Gap = { lo: 0, hi: 0 };
   let level = NaN;
   const know = (i: number, j: number): number => {
@@ -72,6 +73,7 @@ export function sheetOf(room: Room, clock: () => number): Room {
     return k;
   };
   return (x, z, out) => {
+    if (restless?.(x, z)) { room(x, z, out); return; }
     const u = x / SHEET_M, v = z / SHEET_M, i = Math.floor(u), j = Math.floor(v), p = u - i, q = v - j, a = know(i, j), b = know(i + 1, j), c = know(i, j + 1), d = know(i + 1, j + 1), wa = (1 - p) * (1 - q), wb = p * (1 - q), wc = (1 - p) * q, wd = p * q;
     out.lo = lo[a]! * wa + lo[b]! * wb + lo[c]! * wc + lo[d]! * wd; out.hi = hi[a]! * wa + hi[b]! * wb + hi[c]! * wc + hi[d]! * wd;
   };

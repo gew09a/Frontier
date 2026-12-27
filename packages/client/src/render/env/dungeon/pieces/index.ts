@@ -5,6 +5,7 @@ import { REMAINS } from './remains.ts';
 import { MILL_PIECES } from './sunken_mill.ts';
 import { STONEWORK } from './stonework.ts';
 import { GALE_PIECES } from './stormglass_light.ts';
+import { PIT } from './pit.ts';
 import { SOCIETY } from './society.ts';
 import { TREE } from './tree.ts';
 
@@ -16,5 +17,6 @@ export const PIECES: Readonly<Record<string, Piece>> = {
   ...GALE_PIECES,
   ...TREE,
   ...SOCIETY,
+  ...PIT,
 };
 export const BODILESS: ReadonlySet<string> = new Set(['ray', 'drip', 'puddle']);
