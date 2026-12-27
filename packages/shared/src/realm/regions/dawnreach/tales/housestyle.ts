@@ -8,7 +8,7 @@ import { hold } from '../../host.ts';
  */
 export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
   harvesters: {
-    level: 19, name: 'They Aren\'t Harvesters', giver: 'marlow', after: ['fallen_in'], minLevel: 17, weight: 1.2,
+    level: 20, name: 'They Aren\'t Harvesters', giver: 'marlow', after: ['unstamped'], weight: 1.2,
     text: '"Seasonal harvesters have been made welcome by Fairlode." That\'s sixty men with pikes. It\'s January, my love. Who harvests in January?\n\nIt\'s called Stubble Camp, and that\'s all that there\'ll be left. Send them home, would you?',
     calls: 'Don\'t let the Reeve see you! He\'ll want to shake somebody\'s hand!',
     wait: 'Don\'t let the Reeve see you go. He\'ll want to come and shake somebody\'s hand.',
@@ -16,7 +16,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('stubble_camp', 'Stubble Camp sent home')], pay: { gear: ['feet', 'waist', 'back'] },
   },
   leather_goods: {
-    level: 19, name: 'A Welcome Addition to Local Trade', giver: 'bale', after: ['roll_call'], minLevel: 17, weight: 1.3,
+    level: 20, name: 'A Welcome Addition to Local Trade', giver: 'bale', after: ['harvesters'], weight: 1.3,
     text: '"A leather works, a welcome addition to local trade." They\'re taking the farms\' plough teams. Boots, you see. There\'s a big roan, he used to do my deliveries. He looked in my basket.\n\nHide and Lime, it\'s called. Shut it.',
     calls: 'He\'s got a white sock! He answers to "Loaf"!',
     wait: 'He\'s a roan with a white sock. He answers to "Loaf". He never had another name.',
@@ -24,7 +24,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('hide_and_lime', 'Hide and Lime shut down')], pay: { gear: ['legs', 'hands', 'shoulders'] },
   },
   improvements: {
-    level: 20, name: 'Improvements to the Road', giver: 'coyle', after: ['arrivals'], minLevel: 18, weight: 1.2,
+    level: 21, name: 'Improvements to the Road', giver: 'coyle', after: ['home'], weight: 1.2,
     text: 'My sister\'s got the stable in Aldercote. We don\'t write. We send a wave. And at the Riverhand Toll they had my carter in for two hours. What\'s it a signal for?\n\nThey\'ve drawn it. It\'s a picture of my hand.',
     calls: 'I\'d send a wave with you! I don\'t dare to!',
     wait: 'I\'d send a wave with you. I don\'t dare to. I\'ll just stand here.',
@@ -32,7 +32,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('riverhand_toll', 'The Riverhand Toll lifted')], pay: { gear: ['wrists', 'neck', 'offhand'] },
   },
   east_count: {
-    level: 22, name: 'Counted Coming In', giver: 'addicott', after: ['arrivals'], minLevel: 20, weight: 1.3,
+    level: 22, name: 'Counted Coming In', giver: 'addicott', after: ['bayonets'], weight: 1.3,
     text: '"Name and business." Thirty years I\'ve said it. Now there\'s another gate, five hundred yards out, the Eastern Count. They look at people\'s thumbs.\n\nI had a child hold hers out to me yesterday. I need that gate gone.',
     calls: 'They\'ll ask you! Say, "Mind your own!" I miss it!',
     wait: 'They\'ll ask you. Say, "Mind your own." It\'s what people always used to say to me. I miss it.',
@@ -40,7 +40,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('eastern_count', 'The Eastern Count taken down')], pay: { gear: ['head', 'back', 'ring'] },
   },
   bayonets: {
-    level: 22, name: 'Never Breaks Any', giver: 'tamm', after: ['arrivals'], minLevel: 20, weight: 1.6, hard: true,
+    level: 22, name: 'Never Breaks Any', giver: 'tamm', after: ['three_nights'], weight: 1.6, hard: true,
     text: 'Four thousand bayonets I made, and never a complaint. And there\'s a man on the wall at Barrel Fort, out along the river, and he\'s got one of mine.\n\nI\'ve been arming them. I\'d like my bayonets back.',
     calls: 'You can\'t miss them! They\'re the good ones!',
     wait: 'You can\'t miss them. They\'re the good ones.',
@@ -48,7 +48,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('barrel_fort', 'Barrel Fort taken')], pay: { gear: ['weapon', 'offhand', 'chest'], rarity: 'rare' },
   },
   hayrick: {
-    level: 22, name: 'It\'s Only a Hayrick', giver: 'purl', after: ['whose_shirt'], minLevel: 20, weight: 1.2,
+    level: 22, name: 'It\'s Only a Hayrick', giver: 'purl', after: ['vat_nine'], weight: 1.2,
     text: 'There\'s soot on my sheets. "It\'s only a hayrick, Mrs Purl. You must have been mistaken."\n\nIt\'s on the north road, with a man on top of it, and it catches fire of an evening. I\'m not mistaken.',
     calls: 'Mind your cuffs! Straw ash gets into the weave!',
     wait: 'Mind your cuffs. Straw ash gets into the weave, and then you\'ve got it for life.',
@@ -56,7 +56,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('hayrick_beacon', 'The Hayrick Beacon put out')], pay: { gear: ['chest', 'wrists', 'trinket'] },
   },
   rest: {
-    level: 23, name: 'He Likes to Be Rested', giver: 'ruth', after: ['north_road'], minLevel: 21, weight: 1.3,
+    level: 23, name: 'He Likes to Be Rested', giver: 'ruth', after: ['going_past'], weight: 1.3,
     text: 'They\'ve got everything in the Quartermaster\'s Rest that Aldercote\'s lost. Every ham. Our door keys. Forty clocks, and he has them all stopped.\n\nI\'ve put a loose nail in all eleven horses. It\'s a good day for it.',
     calls: 'It\'s always a quarter to four, in there! Did Sander wave? Never mind!',
     wait: 'It\'s a quarter to four. It\'s always a quarter to four, in there.',
@@ -64,7 +64,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('quartermasters_rest', 'Quartermaster\'s Rest cleared')], pay: { gear: ['legs', 'feet', 'neck'] },
   },
   their_fire: {
-    level: 23, name: 'One of Them Got an Answer', giver: 'dole', after: ['dark_beacon'], minLevel: 21, weight: 1.3,
+    level: 23, name: 'One of Them Got an Answer', giver: 'dole', after: ['light_it'], weight: 1.3,
     text: 'I lit mine, and nobody came. There\'s one of theirs now, the Cinder Basket. They light it at nine, and there\'s a wagon by ten.\n\nIt isn\'t that it\'s burning. It\'s that it works. Put it out.',
     calls: 'If you leave the basket, I could use it! Mine\'s rusted through!',
     wait: 'If you leave the basket, I could use the basket. Mine\'s rusted through.',
@@ -72,7 +72,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('cinder_basket', 'The Cinder Basket put out')], pay: { gear: ['shoulders', 'offhand', 'ring'] },
   },
   signature: {
-    level: 23, name: 'I\'ve Got the Docket', giver: 'ferrow', minLevel: 21, weight: 1.3,
+    level: 23, name: 'I\'ve Got the Docket', giver: 'ferrow', after: ['forty_carts'], weight: 1.3,
     text: 'Forty carts, and they said, wait here for the signature. Now there\'s tents at Greyfield, and an officer with a pen. "Are you the Ninth of Foot?" I said, and he laughed.\n\nHe\'s coming back tomorrow with more men.',
     calls: 'I\'d come with you! But somebody has to be here, for the right person!',
     wait: 'I\'d come with you. But somebody has to be here, in case the right person turns up.',
@@ -80,7 +80,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('greyfield_tents', 'The Greyfield Tents struck')], pay: { gear: ['back', 'hands', 'waist'] },
   },
   in_triplicate: {
-    level: 24, name: 'In Triplicate', giver: 'harle', after: ['north_road'], minLevel: 22, weight: 1.6, hard: true,
+    level: 24, name: 'In Triplicate', giver: 'harle', after: ['the_answer'], weight: 1.6, hard: true,
     text: 'Fort Inkwell. The Gazette says it\'s a school. They\'ve got our boys in there, the ones who could write.\n\n"Dear Mother, I am well." My sister had one. He\'s never called her Mother in his life. Get them out.',
     calls: 'North. I\'ll leave a lamp out.',
     wait: 'North. I\'ll leave a lamp out.',
@@ -88,7 +88,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('fort_inkwell', 'Fort Inkwell taken')], pay: { gear: ['weapon', 'chest', 'head'], rarity: 'rare' },
   },
   listening: {
-    level: 24, name: 'Say It Softly', giver: 'lull', after: ['walls'], minLevel: 22, weight: 1.6, hard: true,
+    level: 24, name: 'Say It Softly', giver: 'lull', after: ['in_triplicate'], weight: 1.6, hard: true,
     text: 'Closer. They can hear us, you see. The Listening Fort, over the wall. They\'ve great brass horns. And in the morning somebody says, "We understand that you were unhappy last night."\n\nPeople have stopped talking. Would you?',
     calls: 'I\'m speaking to the stone! They think that I\'m praying! I am, mostly!',
     wait: 'I\'m speaking to the stone. They think that I\'m praying. I am, mostly.',
@@ -96,7 +96,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('listening_fort', 'The Listening Fort taken')], pay: { gear: ['weapon', 'shoulders', 'trinket'], rarity: 'rare' },
   },
   ashhand: {
-    level: 24, name: 'Nothing Against You', giver: 'maudlin', after: ['in_triplicate', 'listening'], minLevel: 22, weight: 2.2, hard: true, group: 3,
+    level: 24, name: 'Nothing Against You', giver: 'maudlin', after: ['listening'], weight: 2.2, hard: true, group: 3,
     text: 'There\'s a Provost at Ashhand Keep. He says, "I\'ve nothing against you," and then it\'s forty days on the wheel. They send me the feet.\n\nI had a girl who\'d taken an apple. I\'m a nun. I\'ve got something against him.',
     calls: 'Take people! Take dry socks! And don\'t let him get to the end of it!',
     wait: 'Take people. Take dry socks. If he starts reading you your rights, don\'t let him get to the end of it.',
@@ -104,7 +104,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('ashhand_keep', 'Ashhand Keep taken')], pay: { gear: ['weapon', 'chest', 'ring'], rarity: 'epic', ilvl: 25 },
   },
   not_a_hill: {
-    level: 24, name: 'It Isn\'t Good News', giver: 'bray', after: ['bayonets', 'hayrick', 'on_the_plinth'], minLevel: 22, weight: 2.2, hard: true, group: 3,
+    level: 24, name: 'It Isn\'t Good News', giver: 'bray', after: ['bayonets', 'hayrick', 'on_the_plinth'], weight: 2.2, hard: true, group: 3,
     text: 'Good news! No. I can\'t do it. "The new pavilion on the hill was greatly admired." It\'s a keep! They can see it over my head!\n\nIf you go up there and take it, I\'ll tell them what it is.',
     calls: 'Taxman\'s Hill! I\'m to cry it at noon! It\'s ten to twelve!',
     wait: 'It\'s ten to twelve. I\'ve been stood here since ten to twelve yesterday.',
@@ -112,7 +112,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('taxmans_hill', 'Taxman\'s Hill taken')], pay: { gear: ['weapon', 'chest', 'ring'], rarity: 'epic', ilvl: 25 },
   },
   correction: {
-    level: 24, name: 'A Correction', giver: 'bray', ender: 'button', after: ['not_a_hill'], minLevel: 22, weight: 0.6,
+    level: 24, name: 'A Correction', giver: 'bray', ender: 'button', after: ['not_a_hill'], weight: 0.6,
     text: 'There\'s a bit in the paper called "Corrections". It\'s always been empty. I\'ve written one. "For harvesters read soldiers. For hayrick, for pavilion, for school."\n\nAsk Mrs Abney what she thinks. Then take it to the boy with the papers.',
     calls: 'He\'ll want a penny for it! Give him tuppence!',
     wait: 'He\'ll want a penny for it. Give him tuppence.',

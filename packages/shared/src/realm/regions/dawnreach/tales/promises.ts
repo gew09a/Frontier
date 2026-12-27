@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** What the city pays with. Levels 19 to 22. */
 export const PROMISES: Readonly<Record<string, TaleDraft>> = {
   to_the_gate: {
-    level: 18, name: 'Name and Business', giver: 'coyle', ender: 'addicott', weight: 0.4,
+    level: 20, name: 'Name and Business', giver: 'coyle', ender: 'addicott', after: ['home'], weight: 0.4,
     text: 'You\'ll be for Dawnhold. Two bridges, and then the walls. Buy a pie before the second bridge, not up the hill. It\'s the same pigeon.\n\nGive Captain Addicott this horseshoe. She lent me one in the bad winter.',
     calls: 'North! If you\'ve got wet feet, you\'re nearly there!',
     wait: 'North. If you\'ve got wet feet, you\'re nearly there.',
@@ -12,7 +12,7 @@ export const PROMISES: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Report to Captain Addicott')],
   },
   change: {
-    level: 19, name: 'Payable Upon Victory', giver: 'brack', ender: 'groat',
+    level: 21, name: 'Payable Upon Victory', giver: 'brack', ender: 'groat', after: ['spelled'],
     text: '"The Countinghouse promises to pay the bearer one silver, upon victory." Now some wretch is making his own!\n\nThey\'re run in from the old Customs House, by lads with satchels. Get me six, and take them to Winifred Groat.',
     calls: 'Look for the satchel! And then the knife, I suppose!',
     wait: 'Out by the river bridge and down the bank. The satchel is the thing to look at. And then the knife, I suppose.',
@@ -20,7 +20,7 @@ export const PROMISES: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('paper_runner', 6, 'Forged Promises', 'customs_house', 0.55), see('Take them to Winifred Groat')], pay: { gear: ['wrists', 'trinket'] },
   },
   nothing_to_declare: {
-    level: 20, name: 'Nothing to Declare', giver: 'skeat', after: ['change'],
+    level: 21, name: 'Nothing to Declare', giver: 'skeat', after: ['change'],
     text: 'I am the last officer of His Majesty\'s Customs. The forgers moved into my house on a Thursday. We are closed Thursdays.\n\nMy ledgers are inside. Five would do. There is a column that isn\'t added up.',
     calls: 'Brown, with red corners! If one is propping up a table, take that one first!',
     wait: 'Brown, with red corners. If one is propping up a table, take that one first.',
@@ -28,7 +28,7 @@ export const PROMISES: Readonly<Record<string, TaleDraft>> = {
     goals: [use('duty_ledger', 5, 'Ledgers brought out', 'customs_house')], pay: { gear: ['legs', 'head'] },
   },
   farthing: {
-    level: 20, name: 'Pays on Demand', giver: 'groat', after: ['nothing_to_declare'], hard: true, weight: 1.6,
+    level: 21, name: 'Pays on Demand', giver: 'groat', after: ['nothing_to_declare'], hard: true, weight: 1.6,
     text: 'He\'s got a counter at the back of the Customs House! You bring him a Promise, and he gives you a real silver. The only honest bank in this city!\n\nHe\'s to be stopped. I hate this.',
     calls: 'He throws the lamp oil! And if there\'s a copper plate, wrap it in something soft!',
     wait: 'Gentleman Farthing, he calls himself. He\'ll be polite. So was his crosshatching.',
@@ -36,7 +36,7 @@ export const PROMISES: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('farthing', 1, 'Gentleman Farthing stopped', 'customs_house')], pay: { gear: ['offhand', 'ring', 'weapon'], rarity: 'rare' },
   },
   writs: {
-    level: 21, name: 'Served in Person', giver: 'crabbe', after: ['nothing_to_declare'],
+    level: 22, name: 'Served in Person', giver: 'crabbe', after: ['nothing_to_declare', 'the_list'],
     text: 'An army that has bought nothing, and a War Fund that has spent a great deal. I should like the two to meet.\n\nThese are writs, for five houses on the Terraces. By hand. You may be rude to the footmen.',
     calls: 'In at the door, and say "served"! It\'s the only part I enjoy!',
     wait: 'North-east, up behind the city. In at the door, and say "served". You have to say it. It\'s the only part I enjoy.',
@@ -44,7 +44,7 @@ export const PROMISES: Readonly<Record<string, TaleDraft>> = {
     goals: [use('front_door', 5, 'Writs served', 'terraces'), kill(['footman'], 6, 'Footmen put aside', 'terraces')], pay: { gear: ['shoulders', 'chest'] },
   },
   east_road: {
-    level: 20, name: 'Salt Uphill', giver: 'coulter', weight: 0.7,
+    level: 21, name: 'Salt Uphill', giver: 'coulter', after: ['the_list'], weight: 0.7,
     text: 'My coach ought to go east, into the Highmarch. The driver says that the hounds sat down in the road, like people at a play.\n\nWalk it for me, up to the first town. If you get there, my horses will.',
     calls: 'They\'ll look at your teeth and count you! It\'s only how they say hello!',
     wait: 'East gate, and keep the river on your right. Don\'t mind the box hedge with the eyes. It\'s a swan.',
@@ -52,7 +52,7 @@ export const PROMISES: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('terraces', 'The first town of the Highmarch', { at: by('highmarch_town'), r: 70 })], pay: { gear: ['feet', 'back'] },
   },
   greys_relations: {
-    level: 24, name: 'The Grey\'s Relations', giver: 'coulter', after: ['east_road', 'boots_north'], weight: 0.7,
+    level: 24, name: 'The Grey\'s Relations', giver: 'coulter', after: ['east_road', 'boots_north', 'true_roll'], weight: 0.7,
     text: 'That grey\'s from the Amberveldt, and I need six more. They don\'t sell horses. They laughed.\n\nGo as far as the town, watch somebody part with a horse, and tell me what it cost him.',
     calls: 'South road, then east, over the pass! When you can see too far, that\'s it!',
     wait: 'South road, then east, and up over the pass. When you can see further than you\'d like, that\'s it.',

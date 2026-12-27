@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Those who came back. Levels 18 to 23, from Long Quern to the Keep. */
 export const LEAVE: Readonly<Record<string, TaleDraft>> = {
   requisition: {
-    level: 18, name: 'With Thanks, the Army', giver: 'constance',
+    level: 20, name: 'With Thanks, the Army', giver: 'constance', after: ['unstamped'],
     text: 'FORTY SACKS. Sorry. Forty sacks. The army has need of my flour, they said. Then they came back for the horse.\n\nAnd they\'re only up in the hop gardens, frying things. Bring me six.',
     calls: 'If they show you a piece of paper, they can keep the paper!',
     wait: 'Up the road and in among the poles, on the right. You\'ll smell pancakes.',
@@ -12,7 +12,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     goals: [use('flour_sack', 6, 'Sacks brought back', 'hop_gardens'), kill(['forager', 'forager_bow'], 6, 'Foragers sent off', 'hop_gardens')], pay: { gear: ['chest', 'hands'] },
   },
   receipts: {
-    level: 19, name: 'Signed For', giver: 'constance', after: ['requisition'],
+    level: 20, name: 'Signed For', giver: 'constance', after: ['requisition'],
     text: 'A robber doesn\'t leave a receipt. I\'ve got eleven. "One pig, with thanks." It\'s all numbered, and it\'s signed, and I can\'t read it.\n\nI want five more, off those men in the hops. I\'m going to send somebody a bill.',
     calls: 'Inside the hat, mostly! They\'re very careful of them!',
     wait: 'Inside the hat, mostly. They\'re very careful of them.',
@@ -20,7 +20,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     goals: [collect(['forager', 'forager_bow'], 5, 'Receipts', 'hop_gardens', 0.5)], pay: { gear: ['waist', 'legs'] },
   },
   larder: {
-    level: 20, name: 'Rations for Four Thousand', giver: 'constance', after: ['receipts'], hard: true, weight: 1.6,
+    level: 21, name: 'Rations for Four Thousand', giver: 'constance', after: ['receipts'], hard: true, weight: 1.6,
     text: 'His name\'s Jack Larder. He was quartermaster, and he\'s still drawing breakfast for four thousand. He says it\'s laid out. On plates.\n\nHe wept, and he took my other horse. He\'s in the hops. I want him stopped.',
     calls: 'He\'s got a great hook! And I don\'t care to say what\'s in the barrels!',
     wait: 'He\'s camped in the hops, where the smoke\'s thickest. He\'ll offer you something. Don\'t sit.',
@@ -28,11 +28,11 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('larder', 1, 'Jack Larder stopped', 'hop_gardens')], pay: { gear: ['weapon', 'chest'], rarity: 'rare' },
   },
   whistle: {
-    level: 19, name: 'Four Notes and a Wrong One', giver: 'annis', ender: 'will', weight: 0.7,
-    text: 'My husband\'s with the Ninth, thank you. He whistles, always wrong in the same place.\n\nI heard it on Sunday, in the willows, over the river. I didn\'t shout. Will you go and see who it is?',
+    page: 4, level: 20, name: 'Four Notes and a Wrong One', giver: 'annis', ender: 'will', after: ['unstamped'], weight: 0.7,
+    text: 'My husband\'s with the Ninth, thank you. He writes every Monday.\n\nAnd on Sunday I heard him whistle, in the willows, over the river. He always gets the same note wrong. I didn\'t shout. Will you go and see who it is?',
     calls: 'Go quietly! And don\'t say it was me who asked!',
-    wait: 'Over the bridge and up the far bank. Go quietly. If it stops when you tread on something, stand still, he\'ll start again. He can\'t help it.',
-    done: 'Annis sent you. No, you\'re not to say, I know. Is she angry?\n\nI\'m Will. I\'m the one who\'s with the Ninth. Is it right that I write to her? The lads say I write to her every week.',
+    wait: 'Over the bridge and up the far bank. If it stops when you tread on something, stand still, he\'ll start again. He can\'t help it.',
+    done: 'Annis sent you. No, you\'re not to say, I know. Is she angry?\n\nI\'m Will. I\'m the one who\'s with the Ninth. Is it right that I write to her? Every week?\n\nTom Pole? He\'d the blanket next to mine, going up. There\'s forty-one of us came back. Don\'t tell his mum it was me that said.',
     goals: [see('Find whoever is whistling')],
   },
   better_letters: {
@@ -44,7 +44,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     goals: [[ask('annis', 'Ask Annis for some letters', 'For the court. Is it. All right. Here\'s nine.\n\nI\'ve put them in order. I\'ve put the grate one on top, I don\'t know if you\'ll want that one, but I should think the court would. Tell the court the grate\'s still there.')], [see('Take them to Will')]], pay: { gear: ['head', 'back'] },
   },
   home: {
-    level: 21, name: 'Hello', giver: 'will', ender: 'annis', after: ['better_letters'], weight: 1.4,
+    page: 5, level: 20, name: 'Hello', giver: 'will', ender: 'annis', after: ['better_letters'], weight: 1.4,
     text: 'I\'ve shaved. Is it straight? Cass held up a spoon.\n\nIt\'s not far. It\'s only that the Provost\'s got men out, and there\'s a rope. I\'m more frightened of her. Would you walk in front?',
     calls: 'If I start whistling, tell me!',
     wait: 'I\'ve got it by heart now. The grate one. I\'m not going to say it straight off, I\'ll work up to it.',
@@ -60,7 +60,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Lieutenant\'s Knife', 'Cutting off the badge', 'weak', ['ninth_foot', 'ninth_bow'], 6, 'Soldiers discharged', 'keep_fields')], pay: { gear: ['hands', 'wrists'] },
   },
   standing_orders: {
-    level: 22, name: 'Attack at First Light', giver: 'verity', after: ['badges'],
+    level: 21, name: 'Attack at First Light', giver: 'verity', after: ['badges'],
     text: 'He was a good colonel. I want to say that while I still do.\n\nHe puts up orders every morning. Bring me five days\' worth. And look at the gate of the Keep while you\'re there.',
     calls: 'On boards, by the paths! He was always one for telling people things clearly!',
     wait: 'On boards, by the paths. He was always a great one for telling people things clearly.',
@@ -76,12 +76,12 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('marl', 1, 'Provost Marl slain', 'keep_fields')], pay: { gear: ['weapon', 'head', 'waist'], rarity: 'rare' },
   },
   on_the_plinth: {
-    level: 21, name: 'The Man on the Horse', giver: 'bray', after: ['receipts'], weight: 0.8,
-    text: 'It\'s three years Friday since the Long Dyke, and I\'m doing a special! Colonel Strake, how he fell! There\'s a lieutenant who was there, down river in the willows. Would you ask her for a line?',
-    calls: 'Something like "Onward!" would do! It\'s got to be shouted!',
-    wait: 'Something like "Onward!" would do. I don\'t want to put words in her mouth, but if she said "Onward!" that\'d be perfect.',
+    level: 21, name: 'The Man on the Horse', giver: 'verity', ender: 'bray', after: ['badges'], weight: 0.4,
+    text: 'Are you going up to the city? It\'s three years on Friday, and they\'ve a crier who likes to do a special. Colonel Strake, how he fell.\n\nGive her a line from me. It\'s what he said, under the north wall, in the snow, with his hat off. "Open the gate."',
+    calls: 'Do tell her that it\'s a good likeness! We could see it over the parapet!',
+    wait: 'Her name\'s Bray. One hears her before one sees her. "Open the gate." That\'s all of it.',
     done: '"Open the gate." But there\'s no gate at the. Oh. He came here. He said it to us.\n\nI was on that night. There was knocking, and somebody told me it was the wind, and I called out that it was windy.',
-    goals: [ask('verity', 'Ask Lieutenant Verity', 'What he said? By all means. Four hundred of us, in the snow, under the north wall. He took his hat off to do it. He said, "Open the gate."\n\nThey had the statue up already, you see. We could see its hat over the parapet. Do tell her it\'s a good likeness.'), see('Take it to Jonquil Bray')], pay: { gear: ['trinket', 'neck'] },
+    goals: [see('Give it to the crier, in Dawnhold')], pay: { gear: ['trinket', 'neck'] },
   },
   drum_and_anvil: {
     level: 23, name: 'First Light', giver: 'verity', after: ['standing_orders', 'marl'], hard: true, group: 3, weight: 1.8,
