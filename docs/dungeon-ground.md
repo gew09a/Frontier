@@ -200,6 +200,59 @@ interface RoomDef { … /** Which district it belongs to: a word of the drawing 
 
 `RoomDef.roof` knows `'rock'` and `'water'` beside the old ones and `'open'`. `RoomDef.top` is how high 'wall' edges go; what is above it is the drawing side's.
 
+## What goes on there
+
+Everything here is data. The types say the rest (`types.ts`); what is tested stands in `server/test/widePulse.test.ts`.
+
+**A clock** is what a whole place goes by: a bell, a wheel, a swell. Both sides work it out from the time, so a stroke is heard, seen and felt in the same moment.
+
+```ts
+clocks: [{ id: 'bell', phases: [{ id: 'toll', ms: 81_000 }, { id: 'still', ms: 9_000 }] }],
+rules: [
+  { on: 'clock:bell:still', do: [{ t: 'gate', id: 'ward_4', open: true }, { t: 'water', pool: 'garth', level: 'low', seconds: 6 }] },
+  { on: 'clock:bell:toll', do: [{ t: 'gate', id: 'ward_4', open: false }] },
+  { on: 'use:rope', do: [{ t: 'clock', id: 'bell', to: 'still', run: false }] },   // it stands still for good
+],
+```
+
+The drawing side: `clockAt(def, state.clocks[id], now)` gives phase, how long it has lasted and how long it will. `isPhase(def, state.clocks, 'bell:still', now)`.
+
+**Senses.** `sight` on a pack: how far they notice somebody, metres. `senses` are hands on all that: whose (packs, rooms, districts), how much (`see`, `hear`, `pace`), and when
+(`during` a phase, `near` somebody who has gone by, or turned by the act `senses`). All that lie on somebody at once are multiplied.
+
+```ts
+senses: [
+  { id: 'deafened', districts: ['rock'], see: 0.6, hear: 0, during: 'bell:toll' },
+  { id: 'sent_to_sleep', districts: ['ward'], see: 0.5, hear: 0, near: { pack: 'the_round', m: 8, ms: 45_000 } },
+],
+packs: [{ id: 'dormitory', sleeps: 'bell:toll', doing: 'sit', sight: 9, … }],         // asleep but for the stroke; `sleeps: true`: until somebody walks into them
+hiding: { by: ['bed', 'bundle'], m: 3, ms: 2000 },                                   // whoever keeps still there is not noticed
+```
+
+**Rounds.** `round` instead of `path`: over slopes, stairs and bridges, a thousand metres if need be. Where they are follows from how far they have gone, so they cost nothing, go on
+where nobody is, are seen from the other end of the valley, and are the same every time.
+
+```ts
+round: { line: [[-34, -12], [-14, -6, 'walk'], [22, -6, 'walk'], [33, -4, 'ground']], pace: 1.7, file: 1.6, halts: 'bell:still',
+  stops: [{ at: 1, ms: 4000, doing: 'watch' }, { at: 3, until: 'bell:toll', word: 'at_the_gate' }] },     // round:<pack>:at_the_gate
+```
+
+Act `{ t: 'send', pack, to: mark, ms }`: they go there, stay, and go back to what they were at.
+
+**Calls for help.** `linked` come at once, as before. `calls: { packs, abil: 'e_horn', by: 2, afterMs: 1500 }`: one of them has to get a cast out first (`e_whistle` 1.3 s, `e_shout` 1.6, `e_horn` 2.6,
+`e_ring_alarm` 3.2; or one of your own). Broken off, or he is dead, and nobody comes. They come from any distance. Who sleeps or hears less than half does not come. Act `{ t: 'rouse', packs }`: they come anyhow.
+
+**What has been left out.** `{ t: 'if', has: 'pack:ringers:down', not: 'use:candle_3', do, else }`, also in the phases of a boss: that is how the last one knows who is still on duty. `{ t: 'word', word }` says a word of
+your own. A `line` on the floor says `line:<id>` when somebody steps over it, and not when he jumps. A boss can have enough: `{ t: 'away' }`, and `boss:<id>:away` happens instead of `down`.
+
+**Being carried.** A fixture with `rides` (and `leads`): a boat, a basket, a line across a ward. `line` is x, z and height of whoever is on it; `boards: 2500` waits so long and takes along whoever stands within 4 m.
+One looks about, has no hand free, and nobody strikes. The drawing side: `state.riders[entity]` with `rideOf`, `onRide`.
+
+**Doors and beds,** without being asked: a door that shuts on a fight lets in whoever stands before it for a moment, and whoever dies wakes up at that checkpoint already reached which is nearest to most of the living.
+
+**Far off** (more than 62 m, up to 150): whoever stands under an open sky (`roof: 'open'`) is told of five times a second at most and in short: where, what kind, what he is at. Under a roof he is told of from 62 m on. Nobody further
+than 52 m from every player fidgets or thinks; rounds and clocks go on.
+
 ## What the drawing side reads
 
 `groundOf(id)` gives it, worked out once (true places everywhere in a `Tier`):
@@ -267,7 +320,9 @@ the way through each, packs, how many of them can be gone round, and where 30 m 
 | Falls and deeps, `leads` | stands, tested |
 | Speed, for a valley of 43 000 m2 with six tiers and 34 gates: ground 0.3 s, ways 0.35 s, both once per start of the server; a height 0.3 µs; the way to somebody 25 m off 0.4 ms | measured in processor time |
 | Seen in the real client: roofs, camera, map, the distance shown on a target across tiers | **not yet** |
-| Many people in one place, clocks, long rounds, calls, rides | in work |
+| Clocks, senses, rounds, calls, words, lines, hiding, rides, doors that let in, beds near the living | stands, tested on the server (`server/test/widePulse.test.ts`); **not yet seen in the real client** |
+| Many people in one place: the abbey's valley with 256 heads in 52 packs, ten rounds, five players in five corners: 0.4 to 0.9 ms a tick, 17 to 26 kB a second for each player | measured in processor time |
+| Floors that go up and down, wind that carries, people who are nobody's enemies (`folk`) | in work |
 | Map by `sheets`, stretches, the measure, the proof-reader for all of it | after it |
 
 **Steps onto a floor.** Whoever walks against a floor whose side stands no more than 0.45 m above the land steps up onto it: a doorstep, a quay, a pavement need no ramp. For enemies the same.
