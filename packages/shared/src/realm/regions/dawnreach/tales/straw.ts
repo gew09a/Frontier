@@ -44,7 +44,7 @@ export const STRAW: Readonly<Record<string, TaleDraft>> = {
     goals: [collect(['straw_recruit', 'straw_slinger'], 6, 'Name tapes', 'muster_fields', 0.5)], pay: { gear: ['neck', 'back'] },
   },
   stook: {
-    level: 20, name: 'Sergeant Stook', giver: 'tarrant', after: ['roll_call'], hard: true, weight: 1.6,
+    level: 20, name: 'Sergeant Stook', giver: 'tarrant', after: ['roll_call', 'whistle'], hard: true, weight: 1.6,
     text: 'I made one better than the others, Stook. He\'s drilling them now, at night.\n\nIf they march, they\'ll march on Fairlode. It\'s the only way I taught him to face. I can\'t do it. He\'s got my scarf on.',
     calls: 'He\'ll call for his men, and then you\'ll have a volley!',
     wait: 'He\'s got a post of his own, with a lookout. I built that as well. I thought he\'d like the view.',
@@ -52,7 +52,7 @@ export const STRAW: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('stook', 1, 'Sergeant Stook stood down', 'muster_fields')], pay: { gear: ['weapon', 'offhand'], rarity: 'rare' },
   },
   acres: {
-    level: 20, name: 'An Acre Each', giver: 'stiles', after: ['name_tapes'],
+    level: 20, name: 'An Acre Each', giver: 'stiles', after: ['name_tapes', 'whistle'],
     text: 'Splendid scheme! Every man of the Ninth to have an acre, with his name up. It\'s all there, north of here.\n\nOnly somebody\'s been hoeing. Read me six of the boards that look tended.',
     calls: 'I\'d go and see, but I\'m needed at a meeting!',
     wait: 'North, over the rise. You\'ll see the stakes. You\'ll see a good many stakes.',

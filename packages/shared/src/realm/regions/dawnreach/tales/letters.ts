@@ -20,7 +20,7 @@ export const LETTERS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('nailed_letter', 7, 'Letters taken down', 'letter_elm')], pay: { gear: ['wrists', 'head'] },
   },
   postmistress: {
-    level: 20, name: 'The Second Post', giver: 'lark', after: ['unstamped'], hard: true, weight: 1.6,
+    level: 20, name: 'The Second Post', giver: 'lark', after: ['unstamped', 'whistle'], hard: true, weight: 1.6,
     text: 'It goes dark, and I think, that\'s a cloud, and the cloud takes the bag off my shoulder!\n\nShe\'s got a nest up by the elm, all envelopes. Three bags! I had to fill in a form for each one!',
     calls: 'She comes straight down, so look for the shadow! And cover your ears after!',
     wait: 'Highest bit, by the elm. If you\'re standing on somebody\'s birthday greetings, you\'re there.',

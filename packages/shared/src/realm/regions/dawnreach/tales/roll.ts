@@ -52,7 +52,7 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
     goals: [use('name_wall', 6, 'Walls copied', 'saint_orrins')], pay: { gear: ['wrists', 'ring'] },
   },
   stand_down: {
-    level: 23, name: 'Dismissed', giver: 'lull', after: ['walls', 'soles'],
+    level: 23, name: 'Dismissed', giver: 'lull', after: ['walls'],
     text: 'You can\'t tell a soldier to go in peace, he\'d want to know which column. When he\'s too tired to go on, you say his name, and "Dismissed", and you salute.\n\nWould you do seven? I start to cry.',
     calls: 'Name, dismissed, salute! He\'ll do it back! Don\'t look at his hand!',
     wait: 'Name, dismissed, salute. He\'ll do it back. Don\'t look at his hand, there isn\'t always one.',
@@ -76,7 +76,7 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('toll', 1, 'Sergeant-Major Toll relieved', 'saint_orrins')], pay: { gear: ['weapon', 'offhand', 'legs'], rarity: 'rare' },
   },
   true_roll: {
-    page: 14, level: 24, name: 'The Roll of the Ninth', giver: 'thrip', ender: 'hester', after: ['light_it', 'sergeant', 'the_answer'], hard: true, weight: 2.4,
+    page: 14, level: 24, name: 'The Roll of the Ninth', giver: 'thrip', ender: 'hester', after: ['sergeant', 'the_answer'], hard: true, weight: 2.4,
     text: 'It has to be read. All of it, once, with the drum. And then one says "dismissed", and they can stop, and so can I.\n\nWould you beat it? Ask the Corporal first, on the Muster Fields. It\'s his drum.',
     calls: 'I\'ll do the reading! I\'ve sharpened a pencil! I don\'t know why!',
     wait: 'The Muster Fields. Speak to the Corporal first, it\'s his drum. I\'ve sharpened a pencil. I don\'t know why. I always do.',

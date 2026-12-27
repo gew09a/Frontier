@@ -12,7 +12,7 @@ export const BOOTS: Readonly<Record<string, TaleDraft>> = {
     goals: [ask('latch', 'Ask Hanna Latch', 'Blue thread? Let me see. Oh, love. Oh, I sold her those. I did her a price.\n\nI get them off a boat. I get everything off a boat. Ask Gaff Mullins, down at the dock. I never asked him because I\'ve got three kids and he\'s got a very expressive face.'), see('Find Gaff Mullins at the dock')], pay: { goods: { gutter_perch: 3, potion: 1 } },
   },
   night_boots: {
-    level: 22, name: 'Without a Lamp', giver: 'mullins', after: ['one_owner'],
+    level: 22, name: 'Without a Lamp', giver: 'mullins', after: ['one_owner', 'dark_beacon'],
     text: 'I was all right while it was boots. It\'s when it\'s a boot with a mend in it.\n\nSix crates came last night, at the old landings, up the Orrin. You have them. The lads there have got guns.',
     calls: 'There\'s a jetty that isn\'t on the map! If they\'re very polite to you, duck!',
     wait: 'Round behind the city, and up the river. There\'s a jetty that isn\'t on the map. If they\'re very polite to you, duck.',
@@ -20,7 +20,7 @@ export const BOOTS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('boot_crate', 6, 'Crates of boots', 'landings'), kill(['night_bargee', 'barge_gunner'], 6, 'Night bargees slain', 'landings')], pay: { gear: ['feet', 'legs'] },
   },
   gates: {
-    level: 21, name: 'For the Good of the Quays', giver: 'thimble', after: ['spelled'],
+    level: 21, name: 'For the Good of the Quays', giver: 'thimble', after: ['spelled', 'dark_beacon'],
     text: 'That\'s not rain on my floor, my duck. They\'ve shut the sluices, so it stays nice and deep at the merchants\' quay.\n\nThere\'s a wheel on each gate. You get four of them open, and I\'ll bake you something.',
     calls: 'Out the back and east! Go where it\'s wettest! And take a stick, there\'s toads!',
     wait: 'Out the back and east. It\'s all wet, my duck. Go where it\'s wettest.',
@@ -44,7 +44,7 @@ export const BOOTS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('lockkeeper', 1, 'The Lockkeeper slain', 'slow_meadows')], pay: { gear: ['weapon', 'legs'], rarity: 'rare' },
   },
   vat_nine: {
-    level: 21, name: 'It Won\'t Come Out', giver: 'purl', after: ['whose_shirt'], hard: true, weight: 1.6,
+    level: 21, name: 'It Won\'t Come Out', giver: 'purl', after: ['whose_shirt', 'three_nights'], hard: true, weight: 1.6,
     text: 'Vat Nine I couldn\'t tip. I\'d had nothing in there but army for three years, and one morning it had climbed out.\n\nIt goes up and down the rows, and stops at each shirt. I think it\'s looking for its size.',
     calls: 'Stay off the spilled bits! It\'s the only stain that ever beat me!',
     wait: 'You\'ll see the grass is clean where it\'s been. Really clean. White.',

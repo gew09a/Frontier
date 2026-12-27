@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Out to the places of Dawnreach that nobody had been sent to. */
 export const OUT: Readonly<Record<string, TaleDraft>> = {
   one_kettle: {
-    level: 20, name: 'One Kettle', giver: 'tranter', after: ['whistle'], weight: 1.4,
+    level: 20, name: 'One Kettle', giver: 'tranter', after: ['home'], weight: 1.4,
     text: 'There\'s forty lads in the willows with one kettle, and provost\'s men all round them, so they can\'t light it. I haven\'t told you that.\n\nI\'ve made it thick. Set the pot down by them. And put six provost\'s men down as well.',
     calls: 'And I want the pot back! Say it\'s from nobody!',
     wait: 'Keep it level. And I want the pot back.',
@@ -44,7 +44,7 @@ export const OUT: Readonly<Record<string, TaleDraft>> = {
     goals: [find('eyrie_1', 'The nest, and who has left it'), find('page_4', 'Paper, with crossings-out'), find('den_3', 'The heap that has been gnawed')], pay: { gear: ['shoulders', 'legs', 'offhand'] },
   },
   forty_carts: {
-    level: 23, name: 'Socks, Blankets, Mittens, Urgent', giver: 'maudlin', after: ['soles'], weight: 1.5,
+    level: 23, name: 'Socks, Blankets, Mittens, Urgent', giver: 'maudlin', after: ['soles', 'walls'], weight: 1.5,
     text: 'Eleven hundred of the Ninth I\'ve had through here, and not one pair of wool socks. It was sent. I\'ve found the paper.\n\nThere\'s a carter, northeast, who won\'t let anybody near forty carts. Ask him if it\'s socks.',
     calls: 'Be kind, if you can be that and quick!',
     wait: 'Forty. If the brakes are on, leave them on. He\'ll have a reason.',

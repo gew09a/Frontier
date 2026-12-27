@@ -28,7 +28,7 @@ export const EVENING: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Noll\'s Taper', 'Lighting the lamp', 'weak', 'lamp_bearer', 7, 'Lamps lit again', 'cloister')], pay: { gear: ['chest', 'head'] },
   },
   vail: {
-    level: 22, name: 'Any Objections', giver: 'addicott', after: ['tapers'], hard: true, weight: 1.6,
+    level: 22, name: 'Any Objections', giver: 'addicott', after: ['tapers', 'dark_beacon'], hard: true, weight: 1.6,
     text: 'I told Alderman Vail that people are being emptied up at that priory. He asked if there was anything I\'d be glad to be rid of myself.\n\nMy constables asked me what it costs. So it\'s you.',
     calls: 'When he starts to speak, stop him! I got as far as the door handle!',
     wait: 'When he starts to speak, stop him. I mean it. I got as far as the door handle.',
@@ -36,7 +36,7 @@ export const EVENING: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('vail', 1, 'Alderman Vail slain', 'cloister')], pay: { gear: ['weapon', 'shoulders', 'neck'], rarity: 'rare' },
   },
   sunken: {
-    level: 23, name: 'One With Something Nice In It', giver: 'kezia', after: ['going_past'],
+    level: 23, name: 'One With Something Nice In It', giver: 'kezia', after: ['walls'],
     text: 'There\'s a man brings the dead lamps up here in a cart, and splosh. If you light one while it\'s wet, you can see what\'s in it!\n\nI\'ve got a cramp. Would you do six? Along the edge.',
     calls: 'If your hand goes numb and somebody\'s holding it, let go!',
     wait: 'If your hand goes numb, that\'s normal. If it goes numb and somebody\'s holding it, let go.',

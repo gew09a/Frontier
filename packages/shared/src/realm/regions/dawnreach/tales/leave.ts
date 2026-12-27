@@ -12,7 +12,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     goals: [use('flour_sack', 6, 'Sacks brought back', 'hop_gardens'), kill(['forager', 'forager_bow'], 6, 'Foragers sent off', 'hop_gardens')], pay: { gear: ['chest', 'hands'] },
   },
   receipts: {
-    level: 20, name: 'Signed For', giver: 'constance', after: ['requisition'],
+    level: 20, name: 'Signed For', giver: 'constance', after: ['requisition', 'home'],
     text: 'A robber doesn\'t leave a receipt. I\'ve got eleven. "One pig, with thanks." It\'s all numbered, and it\'s signed, and I can\'t read it.\n\nI want five more, off those men in the hops. I\'m going to send somebody a bill.',
     calls: 'Inside the hat, mostly! They\'re very careful of them!',
     wait: 'Inside the hat, mostly. They\'re very careful of them.',
@@ -44,7 +44,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     goals: [[ask('annis', 'Ask Annis for some letters', 'For the court. Is it. All right. Here\'s nine.\n\nI\'ve put them in order. I\'ve put the grate one on top, I don\'t know if you\'ll want that one, but I should think the court would. Tell the court the grate\'s still there.')], [see('Take them to Will')]], pay: { gear: ['head', 'back'] },
   },
   home: {
-    page: 5, level: 20, name: 'Hello', giver: 'will', ender: 'annis', after: ['better_letters'], weight: 1.4,
+    page: 5, level: 20, name: 'Hello', giver: 'will', ender: 'annis', after: ['better_letters'], weight: 1.2,
     text: 'I\'ve shaved. Is it straight? Cass held up a spoon.\n\nIt\'s not far. It\'s only that the Provost\'s got men out, and there\'s a rope. I\'m more frightened of her. Would you walk in front?',
     calls: 'If I start whistling, tell me!',
     wait: 'I\'ve got it by heart now. The grate one. I\'m not going to say it straight off, I\'ll work up to it.',
@@ -52,7 +52,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     goals: [escort('will', 'long_quern', [['provost_man'], ['provost_man', 'provost_man'], ['provost_man', 'forager_bow']], 20, 'Will Rooke seen home', 'That\'s the fence. That\'s as far as I got last time. She\'s left the lamp in the window. It\'s the middle of the day.')], pay: { gear: ['feet', 'legs'] },
   },
   badges: {
-    level: 21, name: 'Discharged', giver: 'verity', after: ['whistle'],
+    level: 21, name: 'Discharged', giver: 'verity', after: ['home'],
     text: 'Our provosts hang one of us about every fortnight, and they\'re sick behind a tree afterwards. They can\'t leave until an officer cuts their badge off. They believe in the book.\n\nI\'m an officer. Take my knife. Six.',
     calls: 'Wear them out first! And be brisk, they\'ll want to argue the paragraph!',
     wait: 'Left breast, brass, a nine. Be brisk about it. They\'ll want to argue the paragraph.',
@@ -76,7 +76,7 @@ export const LEAVE: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('marl', 1, 'Provost Marl slain', 'keep_fields')], pay: { gear: ['weapon', 'head', 'waist'], rarity: 'rare' },
   },
   on_the_plinth: {
-    level: 21, name: 'The Man on the Horse', giver: 'verity', ender: 'bray', after: ['badges'], weight: 0.4,
+    level: 21, name: 'The Man on the Horse', giver: 'verity', ender: 'bray', after: ['whistle'], weight: 0.4,
     text: 'Are you going up to the city? It\'s three years on Friday, and they\'ve a crier who likes to do a special. Colonel Strake, how he fell.\n\nGive her a line from me. It\'s what he said, under the north wall, in the snow, with his hat off. "Open the gate."',
     calls: 'Do tell her that it\'s a good likeness! We could see it over the parapet!',
     wait: 'Her name\'s Bray. One hears her before one sees her. "Open the gate." That\'s all of it.',

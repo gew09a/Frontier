@@ -8,7 +8,7 @@ import { hold } from '../../host.ts';
  */
 export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
   harvesters: {
-    level: 20, name: 'They Aren\'t Harvesters', giver: 'marlow', after: ['unstamped'], weight: 1.2,
+    level: 20, name: 'They Aren\'t Harvesters', giver: 'marlow', after: ['unstamped', 'whistle'], weight: 1.2,
     text: '"Seasonal harvesters have been made welcome by Fairlode." That\'s sixty men with pikes. It\'s January, my love. Who harvests in January?\n\nIt\'s called Stubble Camp, and that\'s all that there\'ll be left. Send them home, would you?',
     calls: 'Don\'t let the Reeve see you! He\'ll want to shake somebody\'s hand!',
     wait: 'Don\'t let the Reeve see you go. He\'ll want to come and shake somebody\'s hand.',
@@ -40,7 +40,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('eastern_count', 'The Eastern Count taken down')], pay: { gear: ['head', 'back', 'ring'] },
   },
   bayonets: {
-    level: 22, name: 'Never Breaks Any', giver: 'tamm', after: ['three_nights'], weight: 1.6, hard: true,
+    level: 22, name: 'Never Breaks Any', giver: 'tamm', after: ['dark_beacon'], weight: 1.6, hard: true,
     text: 'Four thousand bayonets I made, and never a complaint. And there\'s a man on the wall at Barrel Fort, out along the river, and he\'s got one of mine.\n\nI\'ve been arming them. I\'d like my bayonets back.',
     calls: 'You can\'t miss them! They\'re the good ones!',
     wait: 'You can\'t miss them. They\'re the good ones.',
@@ -56,7 +56,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('hayrick_beacon', 'The Hayrick Beacon put out')], pay: { gear: ['chest', 'wrists', 'trinket'] },
   },
   rest: {
-    level: 23, name: 'He Likes to Be Rested', giver: 'ruth', after: ['going_past'], weight: 1.3,
+    level: 23, name: 'He Likes to Be Rested', giver: 'ruth', after: ['walls'], weight: 1.3,
     text: 'They\'ve got everything in the Quartermaster\'s Rest that Aldercote\'s lost. Every ham. Our door keys. Forty clocks, and he has them all stopped.\n\nI\'ve put a loose nail in all eleven horses. It\'s a good day for it.',
     calls: 'It\'s always a quarter to four, in there! Did Sander wave? Never mind!',
     wait: 'It\'s a quarter to four. It\'s always a quarter to four, in there.',

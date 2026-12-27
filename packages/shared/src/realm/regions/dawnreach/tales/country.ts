@@ -12,7 +12,7 @@ export const COUNTRY: Readonly<Record<string, TaleDraft>> = {
     goals: [use('cellar_trap', 5, 'Cellars looked into', 'burnt_farms'), kill(['forager', 'forager_bow'], 6, 'Foragers seen off', 'burnt_farms')], pay: { gear: ['shoulders', 'waist'] },
   },
   hop_poles: {
-    level: 20, name: 'One Good Gust', giver: 'bines', after: ['unstamped'],
+    level: 20, name: 'One Good Gust', giver: 'bines', after: ['home'],
     text: 'That\'s it, then. That\'s the hops done for. There\'s boar in, north of the mills, scratching on the poles.\n\nI don\'t suppose you\'d stand six up? And see to some of the pigs? It won\'t help.',
     calls: 'Lean on it till it bites! It won\'t bite!',
     wait: 'North of the mills. Lean on it till it bites. It won\'t bite.',
@@ -20,7 +20,7 @@ export const COUNTRY: Readonly<Record<string, TaleDraft>> = {
     goals: [use('hop_pole', 6, 'Hop poles righted', 'hop_gardens'), kill('hop_boar', 6, 'Hop boars slain', 'hop_gardens')], pay: { gear: ['feet', 'wrists'] },
   },
   collars: {
-    level: 22, name: 'If Found, Return To', giver: 'strood', after: ['three_nights'],
+    level: 22, name: 'If Found, Return To', giver: 'strood', after: ['dark_beacon'],
     text: 'Keep your voice down, there\'s a hind.\n\nHounds. Forty, from the good houses, put out to fend. I could shoot them. They sit when you raise your arm. Wear one out, buckle a collar on, and point it downhill. Six.',
     calls: 'Two fingers\' room! They remember what a collar means!',
     wait: 'Buckle at the side. Two fingers\' room.',
