@@ -183,6 +183,8 @@ export interface EnemyEntity extends EntityBase {
   arrivedAt: number;
   /** World bosses: number of players the present strength is meant for, 0 before the first look around. */
   measuredFor: number;
+  /** In a dungeon: whom those it is measured for have to do without, somebody who holds it or somebody who mends (shared/src/dungeons/scaling.ts). */
+  without: number;
   /** Metres to the nearest player when somebody last looked (systems/sleep.ts), and when that was. Only kept in a land that lives by cells; 0 elsewhere. */
   nearest: number;
   nearestAt: number;
@@ -276,7 +278,7 @@ export function createEnemy(id: number, def: EnemyDef, level: number, x: number,
     kind: 'enemy', id, name: def.name, level, def, slot, hp: stats.maxHp, stats, radius: def.radius,
     move: createMoveState(x, z, yaw, world), home: { x, z }, roam, mild: slot?.spawn.mild === true, ai: createEnemyAi(yaw),
     ...freshCombatState(), threat: createThreatTable(), credit: new Set(), casting: null, cooldowns: new Map(), spent: new Set(),
-    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, hides: null, corpseUntil: Infinity, summoner: null, victorious: false, guardDamage: 0, affix: null, arrivedAt: 0, measuredFor: 0, nearest: 0, nearestAt: -Infinity, pushX: 0, pushZ: 0, march: null, post: null,
+    nextAbilityAt: 0, lastCastAt: -Infinity, lockedUntil: 0, loot: null, hides: null, corpseUntil: Infinity, summoner: null, victorious: false, guardDamage: 0, affix: null, arrivedAt: 0, measuredFor: 0, without: 0, nearest: 0, nearestAt: -Infinity, pushX: 0, pushZ: 0, march: null, post: null,
     wire: blankWire(id, 'enemy', def.id),
   };
 }

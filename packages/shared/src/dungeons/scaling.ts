@@ -23,6 +23,11 @@ export const SCALING: {
   blow: BySize;
   /** Alone nobody covers for a missed interrupt: casts that want one take this much longer. */
   cast: BySize;
+  /**
+   * From three on all of this is made for a party in which somebody holds and somebody mends. Where nobody holds, what an enemy does between its
+   * abilities finds cloth again: `blow`. Where nobody mends, everything adds up: `mistake`, and the `health` of champions and bosses, which is time.
+   */
+  bare: { blow: BySize; mistake: BySize; health: BySize };
 } = {
   health: { normal: [1, 1.62, 2.24, 2.86, 3.48], elite: [1, 1.7, 2.4, 3.1, 3.8], champion: [1, 2, 4.34, 6.01, 7.68], boss: [1, 2, 4.34, 6.01, 7.68] },
   power: { normal: [1, 1.13, 1.26, 1.39, 1.52], elite: [1, 1.16, 1.32, 1.48, 1.64], champion: [1, 1.2, 1.72, 2.08, 2.44], boss: [1, 1.2, 1.72, 2.08, 2.44] },
@@ -30,16 +35,21 @@ export const SCALING: {
   mistake: [1, 1.05, 1.36, 1.36, 1.36],
   blow: [0.46, 0.74, 0.92, 1, 1],
   cast: [1.35, 1.15, 1.05, 1, 1],
+  bare: { blow: [1, 1, 0.5, 0.5, 0.5], mistake: [1, 1, 0.72, 0.7, 0.68], health: [1, 1, 0.79, 0.77, 0.75] },
 };
 
 export const clampPlayers = (n: number): number => Math.max(1, Math.min(DUNGEON_MAX_PLAYERS, Math.round(n)));
 const at = (v: BySize, players: number): number => v[clampPlayers(players) - 1]!;
 
-export const dungeonScale = (players: number, rank: Rank): { health: number; power: number } => ({ health: at(SCALING.health[rank], players), power: at(SCALING.power[rank], players) });
+/** Which of the two a party stands on it has to do without: added up, 0 for neither. */
+export const NOBODY_HOLDS = 1, NOBODY_MENDS = 2;
+const bare = (without: number, who: number, v: BySize, players: number): number => (without & who ? at(v, players) : 1);
+
+export const dungeonScale = (players: number, rank: Rank, without = 0): { health: number; power: number } => ({ health: at(SCALING.health[rank], players) * (rank === 'champion' || rank === 'boss' ? bare(without, NOBODY_MENDS, SCALING.bare.health, players) : 1), power: at(SCALING.power[rank], players) });
 export const interruptibleCastScale = (players: number): number => at(SCALING.cast, players);
-export const blowScale = (players: number): number => at(SCALING.blow, players);
+export const blowScale = (players: number, without = 0): number => at(SCALING.blow, players) * bare(without, NOBODY_HOLDS, SCALING.bare.blow, players);
 export const paceScale = (players: number, rank: Rank): number => at(SCALING.pace[rank], players);
-export const mistakeScale = (players: number): number => at(SCALING.mistake, players);
+export const mistakeScale = (players: number, without = 0): number => at(SCALING.mistake, players) * bare(without, NOBODY_MENDS, SCALING.bare.mistake, players);
 
 /** Read a PerPlayers: given for one, three and five, straight lines in between; or for each. */
 export function forPlayers(v: PerPlayers, players: number): number {

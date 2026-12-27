@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { DUNGEONS, SANDBOX, dungeonScale, enemyStats, paceScale, type ClassId, type ServerMsg } from '@frontier/shared';
+import { DUNGEONS, NOBODY_HOLDS, NOBODY_MENDS, SANDBOX, SCALING, dungeonScale, enemyStats, paceScale, type ClassId, type ServerMsg, type TreeId } from '@frontier/shared';
 import { damage, giveHealth } from '../src/sim/combat/damage.ts';
 import { recalcStats, setLevel } from '../src/sim/combat/progression.ts';
 import { snapshotAttacker } from '../src/sim/combat/rules.ts';
@@ -11,6 +11,7 @@ import { interact } from '../src/world/interact.ts';
 import type { DungeonLife } from '../src/world/instances/life.ts';
 import { shareOf } from '../src/world/instances/share.ts';
 import { partyCommand } from '../src/world/party/parties.ts';
+import { refreshBuild, takeTree } from '../src/world/talents.ts';
 
 /** For how many a fight is measured, who has earned what lies there afterwards, and the ways to cheat about it. */
 const YARD = { ...SANDBOX, spawns: [] }, ABBEY = DUNGEONS.drowned_abbey;
@@ -18,9 +19,9 @@ let world: World;
 const run = (ms: number): void => { for (let t = 0; t < ms; t += 50) tickWorld(world, world.now + 50); };
 const life = (p: PlayerEntity): DungeonLife => zoneOf(world, p).dungeon!;
 /** So many in one party, `inside` of them in the dungeon. Nobody can be hurt: this is about counting. */
-function party(n: number, inside = n, level = 14, classId: ClassId = 'warrior'): PlayerEntity[] {
+function party(n: number, inside = n, level = 14, classOf: ClassId | ((i: number) => ClassId) = 'warrior'): PlayerEntity[] {
   world = createWorld([YARD], 5, 1000);
-  const all = Array.from({ length: n }, (_, i) => { const p = spawnPlayer(world.startZone, `P${i}`, classId); setLevel(world.startZone, p, level); recalcStats(p); p.hp = p.stats.maxHp; p.god = true; return p; });
+  const all = Array.from({ length: n }, (_, i) => { const p = spawnPlayer(world.startZone, `P${i}`, typeof classOf === 'string' ? classOf : classOf(i)); setLevel(world.startZone, p, level); recalcStats(p); p.hp = p.stats.maxHp; p.god = true; return p; });
   for (const p of all.slice(1)) { partyCommand(world, all[0]!, { k: 'invite', name: p.name }); partyCommand(world, p, { k: 'accept' }); }
   for (const p of all.slice(0, inside)) movePlayer(world, p, 'drowned_abbey');
   run(2500);
@@ -46,7 +47,7 @@ describe('a fight is measured when it begins', () => {
       const all = party(n), l = life(all[0]!), e = beside(l, 'gudgeon', ...all);
       hit(all[0]!, e, 0.01);
       expect(l.bosses.get('gudgeon')!.fight.size).toBe(n);
-      expect(e.stats.maxHp).toBe(Math.round(alone(e) * dungeonScale(n, e.def.rank).health));
+      expect(e.stats.maxHp).toBe(Math.round(alone(e) * dungeonScale(n, e.def.rank, l.bosses.get('gudgeon')!.fight.without).health));
       expect(l.pace(e)).toBe(paceScale(n, e.def.rank));
     }
   });
@@ -62,6 +63,34 @@ describe('a fight is measured when it begins', () => {
     expect(shareOf(l.bosses.get('gudgeon')!.fight, a)).toBe(4);
     kill(a, e);
     expect(items(e, a)).toBeGreaterThan(0); expect(items(e, d)).toBeGreaterThan(0);
+  });
+  it('as one with somebody who holds and somebody who mends, and gentler from three on where nobody does', () => {
+    const start = (n: number, trees: readonly (TreeId | null)[]): { l: DungeonLife; all: PlayerEntity[]; e: EnemyEntity } => {
+      const all = party(n, n, 14, (i) => (trees[i] === 'hearthkeeper' ? 'mage' : 'warrior')), l = life(all[0]!), e = beside(l, 'gudgeon', ...all);
+      all.forEach((p, i) => { if (trees[i]) { takeTree(l.zone, p, trees[i]!); refreshBuild(p); } });
+      hit(all[0]!, e, 0.01);
+      return { l, all, e };
+    };
+    const seen = ({ l, all, e }: ReturnType<typeof start>): number[] => [e.stats.maxHp / alone(e), l.cost(all[0]!, 0.4, e.measuredFor, e.without) / l.cost(all[0]!, 0.4, 1), l.autoOf(e)!.base / e.def.auto.base];
+    for (const n of [1, 2]) { const [hp, cost, blow] = seen(start(n, [])); expect(hp).toBeCloseTo(SCALING.health.champion[n - 1]!, 2); expect(cost).toBeCloseTo(SCALING.mistake[n - 1]!, 5); expect(blow).toBeCloseTo(SCALING.blow[n - 1]!, 5); }
+    const both = seen(start(3, ['bulwark', 'hearthkeeper'])), held = seen(start(3, ['bulwark'])), mended = seen(start(3, [null, 'hearthkeeper'])), none = seen(start(3, []));
+    expect(both[0]).toBeCloseTo(SCALING.health.champion[2], 2); expect(both[1]).toBeCloseTo(SCALING.mistake[2], 5); expect(both[2]).toBeCloseTo(SCALING.blow[2], 5);
+    // Nobody mends: mistakes and time. Nobody holds: blows.
+    expect(held[0]).toBeLessThan(both[0]!); expect(held[1]).toBeLessThan(both[1]!); expect(held[2]).toBeCloseTo(both[2]!, 5);
+    expect(mended[0]).toBeCloseTo(both[0]!, 5); expect(mended[1]).toBeCloseTo(both[1]!, 5); expect(mended[2]).toBeLessThan(both[2]!);
+    expect(none).toEqual([held[0], held[1], mended[2]]);
+  });
+  it('and somebody who mends and joins in later makes it what it is meant to be, for good', () => {
+    const all = party(4, 4, 14, (i) => (i === 3 ? 'mage' : 'warrior')), l = life(all[0]!), healer = all[3]!, e = beside(l, 'gudgeon', ...all.slice(0, 3)), { fight } = l.bosses.get('gudgeon')!;
+    takeTree(l.zone, healer, 'hearthkeeper'); refreshBuild(healer);
+    abandonPlayer(l.zone, healer);
+    hit(all[0]!, e, 0.01);
+    expect([fight.size, fight.without]).toEqual([3, NOBODY_HOLDS | NOBODY_MENDS]);
+    hit(healer, e, 0.01);
+    expect([fight.size, fight.without, e.without]).toEqual([4, NOBODY_HOLDS, NOBODY_HOLDS]);
+    fall(healer, e);
+    hit(all[1]!, e, 0.01);
+    expect(fight.without).toBe(NOBODY_HOLDS);
   });
   it('not for a body whose line is down, but for its owner as soon as he strikes', () => {
     const [a, b] = party(2) as [PlayerEntity, PlayerEntity], l = life(a), e = beside(l, 'gudgeon', a, b), { fight } = l.bosses.get('gudgeon')!;

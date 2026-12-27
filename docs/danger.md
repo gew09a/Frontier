@@ -10,7 +10,7 @@ A scripted player of the level and in the clothes the place is meant for (`PERSO
 
 **The measure is common clothes at the level the quest gives** (for the Abbey 14). Rare ones are looked at beside it: they may make it easier, down to about 40 of 100, and whoever has gone to the trouble has earned that. `/ready 14` gives rare ones.
 
-1. **A boss** beats him in 50 to 60 of 100 attempts. Each class for itself, alone where the place can be played alone.
+1. **A boss** beats him in 50 to 60 of 100 attempts. Each class for itself, alone where the place can be played alone. For parties it goes by who is in them: 35 to 60 of 100 where somebody holds and somebody mends, **70 to 85 where everybody only strikes**. Where one of the two is missing it comes out much the same as where both are (65 to 75). The first is how it is meant, the others are hard and can be done.
 2. **A pack** beats him in about 10 to 15 of 100. The first room behind the door is kinder, those before the last boss are not.
 3. **Whoever makes no mistakes gets through.** The same player without the one in five (`FLAWLESS`) dies in fewer than 10 of 100, boss or pack. What he loses is what nobody could have helped.
 4. **The harm is in what one can see coming.** Everything that takes more than a tenth of a life is warned of: a shape on the ground, a cast one can break, water that rises. Plain blows only keep one from standing still.
@@ -22,6 +22,7 @@ A scripted player of the level and in the clothes the place is meant for (`PERSO
 - **A mistake costs a share of a life**, not a number: `life` in the damage of an ability, `hurt` of a hazard or a trap. The share is of the life somebody of that class and level has in common clothes (`dressedLife`), so a mage pays for the same mistake what a warrior pays, and better clothes than that are worth having. Armour, luck and levels do not come into it; wards, stances and talents do. It counts only inside a dungeon: outside, the same ability hits by its `base` and `coeff` as before.
 - **How often there is something to look out for** is `abilityGapMs` and the cooldowns. That is the better screw of the two: more to do is more fun than harder blows.
 - **A party** shares the warnings among its heads, so enemies rest less between two of them and a mistake costs more. All of that is one table by size, `SCALING` in `shared/src/dungeons/scaling.ts`. One boss can rest longer or shorter against a party than the others (`pace` in `BossDef`), and what is called up or rolls through the room is written for one, three and five, or for each size (`PerPlayers`).
+- **A party without a holder or a mender** is measured as one (`bare` in `SCALING`, from three people on). It is not health that kills such a group: with bosses at 65 of 100 of their health it still fell nearly every time, after 50 to 60 seconds, whatever was left of him. Four fifths of the harm were mistakes nobody could mend, the rest blows meant for somebody in mail. So where nobody holds, what an enemy does between its abilities is halved (`blow`); where nobody mends, mistakes cost less (`mistake`) and bosses last less long (`health`). Who holds and who mends is read from what people have put most of their talents into, when the fight begins. Whoever mends and joins in later makes it what it was meant to be, and it stays so when he falls.
 - **Teach first.** Whatever a boss does, somebody ordinary has done before, for less.
 
 What a mistake costs in the Abbey, in hundredths of a life: ordinary dead 30 to 60, the bosses 33 to 60, barrels, pages, tolls and the procession 36 to 47, the jets 25.
@@ -81,6 +82,17 @@ Without mistakes they fall to 0 to 1 of 100 bosses. As a whole they fall to 0.5 
 
 **Two are the size that says least.** A warrior and a mage who have both learnt nothing but guarding and mending are beaten by 7 of 100 bosses, two who have learnt to strike by 45 to 60. No number is right for both. This one is made for the latter, because that is how people get to 14.
 
+**Parties in which nobody holds or nobody mends,** Abbey (level 14) and Sunken Mill (level 16) together, common clothes, 27 December: 16 attempts a boss where everybody strikes, so each number is right to about twelve and the mean of ten bosses to about four; 12 for the last two rows, over five bosses. All beaten, after the stroke how many heads fall.
+
+| | the Abbey's five | the Mill's five | together | before |
+|---|---|---|---|---|
+| three who strike: warrior, mage, ranger | 50, 56, 44, 69, 69 | 75, 100, 88, 88, 100 | **74** / 80 | 95 to 100 |
+| five who strike: two mages, three rangers | 81, 69, 88, 56, 88 | 44, 88, 100, 56, 94 | **76** / 88 | 95 to 100 |
+| three, one of them holds, nobody mends | 58, 58, 67 (Gudgeon, Scrivener, Abbot) | 92, 100 (Old Grist, Quern) | **75** / 81 | not measured |
+| three, one of them mends, nobody holds | 33, 75, 67 (Gudgeon, Scrivener, Abbot) | 67, 92 (Old Grist, Quern) | **67** / 77 | not measured |
+
+The Abbey is the kinder of the two to such groups, and the hoistman and the miller are not made for them.
+
 **What it shows.** In common clothes every class falls to every boss in 50 to 64 of 100, in rare ones in 33 to 60. To packs a ranger still falls twice as often as a warrior.
 
 **What was changed for it**
@@ -91,4 +103,4 @@ Without mistakes they fall to 0 to 1 of 100 bosses. As a whole they fall to 0.5 
 
 **Two levels too early,** at 12, in common clothes: a boss beats warrior, mage and ranger in 69, 80 and 74 of 100, a pack in 18, 24 and 28; without mistakes 2 to 5 of 100 bosses do. The fights last longer there, a mistake costs the same.
 
-**What is not measured:** levels 10, 11 and 13, parties without anybody who guards or mends, and people.
+**What is not measured:** levels 10, 11 and 13, packs against parties in which nobody holds or mends, and people.
