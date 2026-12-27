@@ -28,7 +28,7 @@ export function watchSlowness(o: { world: World; loop: { duration(): LoopStats; 
   const tellLong = (): void => {
     if (many === 0 || performance.now() - saidAt < SAYS_AGAIN_MS) return;
     saidAt = performance.now();
-    o.log(`[slow] ${many} times a part of a step took more than ${LONG_MS} ms in one go, ${longest.size === 1 ? 'always the same one' : `${longest.size} different ones`}: ${[...longest].sort((x, y) => y[1] - x[1]).slice(0, 6).map(([what, ms]) => `${what} ${ms.toFixed(0)}`).join(', ')}`);
+    o.log(`[slow] ${many === 1 ? 'once' : `${many} times`} a part of a step took more than ${LONG_MS} ms in one go${many === 1 ? '' : longest.size === 1 ? ', always the same one' : `, ${longest.size} different ones`}: ${[...longest].sort((x, y) => y[1] - x[1]).slice(0, 6).map(([what, ms]) => `${what} ${ms.toFixed(0)}`).join(', ')}`);
     many = 0; longest.clear();
   };
   const look = async (): Promise<void> => {
