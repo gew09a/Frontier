@@ -34,10 +34,15 @@ The Aldermark is made offline by `scripts/worldgen/` and read by `packages/share
 `view.py` shows the land from a man's eyes: `python3 view.py name x z eye yaw pitch`, through the game's own sampler.
 
 ## Country by country
-- `STAGES` in `sculpt.py` is the order. A stage finds the land as the one before has left it and touches nothing of a finished country but a seam of forty metres. `WORLDGEN_STAGE=8` begins with the eighth, `WORLDGEN_LAST=8` stops after it; stages are kept in the cache. The same stage run twice gives the same land.
-- Mountains and hills are laid out anew: places first, then passes, then rock between them (`STYLE`). The gentle countries keep the shape nature gave them (`meadow.py`): what is neither ground nor wall becomes one or the other where it lies, walls get gaps, and on empty stretches stands what belongs to the country (`STANDS` in `forms.py`).
+- `STAGES` in `sculpt.py` is the order. `WORLDGEN_STAGE=8` begins with the eighth, `WORLDGEN_LAST=8` stops after it; stages are kept in the cache. The same stage run twice gives the same land.
+- **The first six countries** gave their neighbours a seam. **All others are strict:** a stage changes nothing outside its own country, neither ground nor water, sites or maps (`fenced` in `sculpt.py` sees to it and says aloud what has not kept to it; road ends may reach three metres over). So the order of their stages does not matter, and what has been settled stays settled.
+- What grows is worked out at the end of a stage and only for its country; everywhere else the maps are those of the last commit, or of the folder in `$WORLDGEN_BASE`.
+- Mountains and hills are laid out anew: places first, then passes, then rock between them (`STYLE`). The gentle countries keep the shape nature gave them (`meadow.py`): what is neither ground nor wall becomes one or the other where it lies (`crisp` in `forms.py`), walls get gaps, tall slopes go up in one to three storeys, and on empty stretches stands what belongs to the country (`STANDS`).
+- A river that is laid aside takes its valley along (`swing`); a fall is cut into the land and never stands over it.
 - `keep=1` (Sallowfen, Elderwood, Dawnreach, Hollowdown): roads, bridges, houses and the courses of rivers stay where they are, and so does the ground under everything in `held.json` and `KEPT`. Whoever puts new things into these countries adds them there before the land is made again.
-- By hand: `COMBES` (a way up between two places), `SHELVES` (a level spot halfway along a stretch that would be too long), `WISHED`, `JOINS`, `GAPS`. Places stand where `sites.new.json` says; delete a line to let the land choose again.
+- By hand: `COMBES` (a way up between two places), `SHELVES` (a level spot halfway along a stretch that would be too long), `WISHED`, `JOINS`. Places stand where `sites.new.json` says; delete a line to let the land choose again.
+- **A pass that is missing in a finished country** is a small stage of its own, `GAPS`: a line, half its width, and for a new gorge the steepest it may be. Nothing further than 45 m from the line changes.
+- **What a name promises** (`figures.py`; `LEAPS` in `beds.py`): the Lying Lion, the King's Teeth, Hest Falls.
 - `measure.py <tree> <country> --map <folder>` says how it plays (seconds from place to place, ways into each) and draws it; `rings.py` finds steps that a round brush has left.
 
 ## Moving something
