@@ -9,6 +9,7 @@ import { hashString, mulberry32, type Rng } from '../rng.ts';
 import { holdOn } from '../war/defs.ts';
 import type { RegionContent } from './author.ts';
 import { outOf, sizeOf } from './boxes.ts';
+import { SHAPED } from './pins.ts';
 import { roomOf } from './camps.ts';
 import type { Piece, Want } from './draft.ts';
 import { dry, fits, surveyOf, unevenness, wants, type Spot } from './ground.ts';
@@ -126,6 +127,8 @@ export function fill(o: Site): void {
     let best: Standing | null = null, frame: Frame | null = null, middle: Spot = { x: 0, z: 0 }, score = 0;
     // What the place is known for has to have ground of its own, whatever else of it can stand there: it is as large as a house, and it is put up last (wonders.ts). Asked in the middle and round it, for level is not reached.
     const seated = (at: Frame): boolean => (g.seat ?? []).every(([right, before, r]) => { const { x, z } = at(right, before); return [0, 1, 2, 3, 4].every((k) => steady(x + (k ? sin(k * 1.571) * r : 0), z + (k ? cos(k * 1.571) * r : 0))) && contRoadDistance(x, z) > r + 1.5 && room.free(x, z, r * 0.8) && outOfTown(x, z, 4 + r) && !holdOn(x, z, 26 + r) && unevenness(x, z, r * 0.8) <= (r > 4 ? 3.2 : LEVEL.scene); });
+    // In a country made anew there is level ground enough: how much the land falls under all of it, and beyond three metres a spot is only taken if there is nothing better.
+    const even = area !== null && name in HEARTS && SHAPED.includes(region), tilt = (at: Frame): number => { let low = Infinity, high = -Infinity; const see = (right: number, before: number): void => { const p = at(right, before), y = contHeight(p.x, p.z); low = Math.min(low, y); high = Math.max(high, y); }; for (const d of [12, 24, 36]) for (let k = 0; k < 16; k++) see(sin((k / 8) * Math.PI) * d, cos((k / 8) * Math.PI) * d); return Math.min(0.6, Math.max(0, high - low - 3) * 0.08); };
     // And if it belongs to the water, it is worth a long look for the water.
     const ashore = g.seat !== undefined && g.want?.[0] === 'shore';
     for (let i = 0; i < 220 && score < (ashore ? 2 : 1.3); i++) {
@@ -156,7 +159,7 @@ export function fill(o: Site): void {
       if (most <= 0 || (area && name in HEARTS && (!wouldBeDry(name, area, at) || !seated(at) || (growing.some((t) => hypot(t.x - mid.x, t.z - mid.z) < TOWN_M || pieces.some(([, dx, dz]) => { const p = at(dx, dz); return hypot(t.x - p.x, t.z - p.z) < OUTSKIRTS_M; })))))) continue;
       let bad = 0; const set: Standing = [];
       for (let k = 0; k < pieces.length && bad <= most; k++) { const [kind, dx, dz, turn = 0, s = 1] = pieces[k]!, p = at(dx, dz), f = sizeOf(kind, s), r = hypot(f.hx, f.hz); if (firm(kind, p.x, p.z, r)) set.push({ kind, x: p.x, z: p.z, yaw: p.yaw + turn, s, r }); else bad += weight[k]!; }
-      const v = 1 - bad / whole + extra;
+      const v = 1 - bad / whole + extra - (even && bad <= most ? tilt(at) : 0);
       if (bad <= most && v > score) { score = v; best = set; frame = at; middle = mid; }
     }
     if (!best || !frame) return null;
