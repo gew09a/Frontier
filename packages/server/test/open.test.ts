@@ -110,8 +110,8 @@ describe('those who start nothing', () => {
       // Across the border live others, and whoever has a name keeps their strength. So does the group a tale sends one here for, if it lets people pass.
       if (s.level > most && !s.named && !(s.mild && d >= ENTRY_NEAR_M && wanted.has(s.camp)) && (s.enemy.startsWith(`${id}:`) || (d < ENTRY_NEAR_M && s.level > most + 6))) wrong.push(`${s.enemy} is level ${s.level}, ${d.toFixed(0)} m from the road at ${s.x.toFixed(0)}/${s.z.toFixed(0)}, ${most} at most`);
     } }
-    // Not empty either.
-    expect(n).toBeGreaterThan(15);
+    // Not empty either. The way into the Pale Waste is sixty metres long and ends in a town: round so short a one there is room for fewer.
+    expect(n).toBeGreaterThan(lengthOf(plan.entry) < 100 ? 10 : 15);
     expect(wrong).toEqual([]);
   }, 60_000);
 });
