@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Rng } from '@frontier/shared';
-import { GATHER_BEATS, WORK_BEATS, WORK_REACH, materialOf, nodeById, nodesNear, type CraftNode } from '@frontier/shared/crafts';
+import { GATHER_BEATS, WORK_BEATS, WORK_REACH, materialOf, nodeById, nodesNear, type CraftNode, type MaterialDef } from '@frontier/shared/crafts';
 import type { ClientEntity, GameContext } from '../../contracts.ts';
 import { craftStore } from '../../game/craftStore.ts';
 import { clamp01 } from './core/ease.ts';
@@ -23,6 +23,8 @@ const BLOWS: Readonly<Record<string, readonly [Seq, Seq]>> = {
   bloom: [[sparks(5), grit('ember', 5), puff('dust', 3)], [sparks(12), grit('ember', 12), puff('dust', 7, 0.26), flash(0.7)]],
   candle_iron: [[sparks(8), grit('slag', 5), puff('soot', 3)], [sparks(18), grit('slag', 12), puff('soot', 7, 0.26), flash(0.9)]],
   ewe_iron: [[sparks(6), grit('bone', 6), puff('silk', 4)], [sparks(14), grit('bone', 13), puff('silk', 8, 0.28), flash(0.8)]],
+  // What is not named here: any metal, and whatever grows.
+  metal: [[sparks(7), grit('slag', 5), puff('dust', 3)], [sparks(16), grit('slag', 12), puff('dust', 7, 0.26), flash(0.85)]], fibre: [[chips('nature', 5, 0.1)], [chips('nature', 12, 0.1), puff('silk', 3, 0.08)]],
   timber: [[chips('leaf', 7), puff('dust', 2)], [chips('leaf', 16), grit('leaf', 5), puff('dust', 5, 0.22)]],
   nettle: [[chips('nature', 6, 0.1)], [chips('nature', 15, 0.1), puff('nature', 2, 0.14)]], heath_flax: [[chips('nature', 5, 0.1)], [chips('nature', 9, 0.1), chips('arcane', 6, 0.1)]], down_wool: [[puff('silk', 4, 0.07)], [puff('silk', 11, 0.09), chips('leaf', 3)]],
   hide: [[puff('bone', 2, 0.07)], [puff('bone', 5, 0.1), chips('bone', 3, 0.1)]],
@@ -31,6 +33,8 @@ const BLOWS: Readonly<Record<string, readonly [Seq, Seq]>> = {
   weaver: [[puff('silk', 3, 0.05)], [puff('silk', 8, 0.08)]], woodwright: [[chips('leaf', 5, 0.12)], [chips('leaf', 12, 0.12), puff('dust', 3, 0.14)]],
 };
 const RAMP_OF: Readonly<Record<string, RampName>> = { bloom: 'ember', candle_iron: 'brass', ewe_iron: 'steel', lark_ash: 'leaf', ridge_fir: 'leaf', hedge_elm: 'leaf', nettle: 'nature', heath_flax: 'nature', down_wool: 'silk' };
+const RAMP_BY: Readonly<Record<string, RampName>> = { metal: 'steel', timber: 'leaf', fibre: 'nature', hide: 'bone', herb: 'nature' };
+const rampOf = (m: MaterialDef): RampName => RAMP_OF[m.id] ?? RAMP_BY[m.family] ?? 'brass';
 /** Now and then the light catches what is there to be taken: seen from the road, and gone before one can stare at it. */
 const GLINT_M = 62, GLINT_EVERY_MS = 2600, GLINT_HIGH: Readonly<Record<string, number>> = { metal: 0.95, timber: 0.62, fibre: 0.98, herb: 0.6 };
 const glint = (ramp: RampName, size: number): Seq => [{ k: 'glyph', glyph: 'glint', ramp, stage: [0, 1.4], ms: 520, size: [size * 0.25, size], ease: 'outQ', hold: 0.45 }];
@@ -52,7 +56,7 @@ export function createHandiwork(ctx: GameContext, stage: Stage, shake: (amount: 
       const dx = me.x - n.x, dz = me.z - n.z, d = Math.hypot(dx, dz) || 1, side = ((Math.floor((now + off) / every) * 7 + n.seed) % 11) / 11 - 0.5, k = Math.min(0.75, d * 0.3);
       if (d < 1.6) continue;
       const x = n.x + (dx / d) * k + (dz / d) * side, z = n.z + (dz / d) * k - (dx / d) * side, p = stage.aim(x, ctx.groundHeight(n.x, n.z) + (GLINT_HIGH[n.material.family] ?? 0.7) * n.size, z);
-      p.yaw = 0; p.scale = 1; p.dx = 0; p.dy = 1; p.dz = 0; stage.play(glint(RAMP_OF[n.material.id] ?? 'brass', 0.42 + Math.min(0.5, d * 0.011)), p);
+      p.yaw = 0; p.scale = 1; p.dx = 0; p.dy = 1; p.dz = 0; stage.play(glint(rampOf(n.material), 0.42 + Math.min(0.5, d * 0.011)), p);
     }
     last = now;
   };
@@ -82,7 +86,7 @@ export function createHandiwork(ctx: GameContext, stage: Stage, shake: (amount: 
     got(goods, x, z) {
       const id = Object.keys(goods)[0], m = id ? materialOf(id) : undefined;
       if (!m) return;
-      const y = ctx.groundHeight(x, z) + 0.55, ramp = RAMP_ID[RAMP_OF[m.id] ?? 'bone'];
+      const y = ctx.groundHeight(x, z) + 0.55, ramp = RAMP_ID[rampOf(m)];
       for (let i = 0; i < Math.min(4, 1 + goods[id!]!); i++) flights.push({ ramp, x, y, z, t: -0.05 * i, dur: 0.42 + rng() * 0.08, side: (rng() - 0.5) * 1.6 });
     },
     update(dt) {
