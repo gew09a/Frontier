@@ -115,6 +115,8 @@ async function main() {
     cwd: root, windowsHide: true, stdio: ['ignore', out, out, 'ipc'],
     env: {
       ...process.env, NODE_ENV: 'production', NODE_OPTIONS: '', HOST: '127.0.0.1', PORT: String(port), DATABASE_URL: db.url, AUTO_MIGRATE: '1',
+      // One player, one computer: whoever was closed by force must not keep the next start waiting.
+      WAIT_FOR_WORLD: '0',
       // The world ages as it does in development: a day in an hour. And one person may register as often as he likes.
       GAME_DAYS_PER_REAL_HOUR: '1', RATE_LIMIT_SCALE: '10', DM_EVERY_DAYS: '0',
       // Whatever this computer has set for other programs is none of the game's business.

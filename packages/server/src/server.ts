@@ -1,26 +1,32 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
-import { BRIARVALE, CONTINENT, FRONTIER, SANDBOX, landInstalled, type ZoneDef } from '@frontier/shared';
+import { BRIARVALE, CONTINENT, FRONTIER, SANDBOX, collisionForZone, landInstalled, type ZoneDef } from '@frontier/shared';
 import { addAdminRoutes } from './admin/api.ts';
 import { createWorldControl } from './admin/control.ts';
 import { DM_DEFAULTS, MAX_SOCKETS_PER_ADDRESS, assertRunnable, usableAdminToken, type DmConfig, type ServerConfig } from './config.ts';
 import { DatabaseUnavailable } from './db/database.ts';
-import { openPersistence } from './db/persistence.ts';
+import { pendingMigrations } from './db/migrate.ts';
+import { takeWorld } from './db/ownership.ts';
+import { openPersistence, upToDate } from './db/persistence.ts';
+import { rehearse } from './db/rehearsal.ts';
 import { createDungeonMaster } from './dm/dungeonMaster.ts';
 import { createMockProvider } from './dm/mock.ts';
 import { createOpenAiProvider } from './dm/openai.ts';
 import { addApiRoutes } from './http/api.ts';
 import { addFrameLog } from './http/frameLog.ts';
-import { ApiError, UNAVAILABLE } from './http/errors.ts';
+import { ApiError, RENEWING, UNAVAILABLE } from './http/errors.ts';
+import { waitingRoom } from './http/renewal.ts';
 import { createRouter, sendError, sendJson } from './http/router.ts';
 import { serveStatic } from './http/static.ts';
+import { watchSlowness } from './net/slowness.ts';
 import { createGateway } from './net/gateway.ts';
 import { createLoop, type LoopStats } from './sim/loop.ts';
 import { saveAll } from './world/living.ts';
 import { openDelves } from './world/instances/entrances.ts';
 import { forgetCharacter, saveTowns } from './world/settlements/towns.ts';
 import { saveWar } from './world/war/war.ts';
+import { surveyRealm } from './world/realm/settle.ts';
 import { whereabouts } from './world/whereabouts.ts';
 import { startPlanter } from './world/aldermark/planter.ts';
 import { installRealLand } from './world/land.ts';
@@ -43,8 +49,17 @@ export interface StartOptions extends Partial<Omit<ServerConfig, 'dm'>> {
   flushCountersMs?: number;
   /** Test hook: after every tick, when everyone has been told about it. */
   onTicked?: () => void;
-  /** The server has stopped itself because it could no longer save. */
-  onGiveUp?: (unsaved: readonly string[]) => void;
+  /**
+   * The server has stopped itself. `failed`: it could no longer save, or something is broken. `replaced`: the world is a newer server's now.
+   * `robbed`: by one from before there were owners, which knows no better; when that is gone, somebody has to be there again.
+   */
+  onGiveUp?: (unsaved: readonly string[], why: 'failed' | 'replaced' | 'robbed') => void;
+  /** Test hook: after how long without a sign of life the world is taken from its owner. */
+  staleMs?: number;
+  /** Ends the waiting. */
+  stopWaiting?: AbortSignal;
+  /** From now on this server has the world, and must be closed rather than ended. */
+  onOwner?: () => void;
 }
 
 export interface RunningServer {
@@ -63,37 +78,28 @@ const tell = (err: unknown): string => (err instanceof Error ? `${err.stack}${er
 export const DRAIN_MS = 10_000;
 /** An outage shorter than this is repaired before anyone needs to hear about it. */
 const WARN_AFTER_MS = 3000;
+/** Close reasons for the players' connections. The client tells by them what to say (net/Connection.ts). */
+const RENEWED = 'renewing', STOPPED = 'server shutting down';
 
 /** Boot a complete server in this process. Rejects instead of starting in a state we do not support. */
 export async function startServer(opts: StartOptions = {}): Promise<RunningServer> {
   const production = opts.production ?? process.env.NODE_ENV === 'production';
   const config: ServerConfig = {
     port: opts.port ?? 0, host: opts.host ?? '127.0.0.1', production,
-    startZone: opts.startZone ?? null, ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production,
+    startZone: opts.startZone ?? null, ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production, waitForWorld: opts.waitForWorld ?? production, builtAt: opts.builtAt ?? 0,
     dbDownLimitMs: opts.dbDownLimitMs ?? 60_000, trustProxy: opts.trustProxy ?? false, rateLimitScale: opts.rateLimitScale ?? 1, maxSocketsPerAddress: opts.maxSocketsPerAddress ?? MAX_SOCKETS_PER_ADDRESS, devCommands: opts.devCommands ?? !production, devCharacters: opts.devCharacters ?? [],
     simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, townRaids: opts.townRaids ?? false, frameLog: opts.frameLog ?? null, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null, dm: { ...DM_DEFAULTS, ...opts.dm },
   };
   assertRunnable(config);
   const log = opts.log ?? ((line: string) => console.log(`[server] ${line}`));
   const startedAt = performance.now();
-  // First of all: without a place to save there is no server.
-  const persistence = config.ephemeral ? null
-    : await openPersistence({ databaseUrl: config.databaseUrl!, autoMigrate: config.autoMigrate, giveUpMs: config.dbDownLimitMs, saveEveryMs: opts.saveEveryMs, flushCountersMs: opts.flushCountersMs, log });
-  let closing: Promise<string[]> | undefined;
-  const zones = opts.zones ?? [SANDBOX, FRONTIER, BRIARVALE, CONTINENT];
-  // Everything on the continent hangs on the ground, so that comes first.
-  const onLand = zones.some((z) => z.id === 'continent');
-  if (onLand && !landInstalled()) installRealLand();
-  const dismissPlanter = onLand ? startPlanter(log) : () => {};
-  // Without anybody saying so: the frontier for real characters, the training ground where nothing is saved.
-  const start = config.startZone ?? (!config.ephemeral && zones.includes(FRONTIER) ? 'frontier' : undefined);
-  const world = createWorld(zones, opts.seed ?? Date.now(), startedAt, {
-    start, dayMs: config.dayMs, store: persistence?.world, snapshot: await persistence?.world.load() ?? null, raids: config.townRaids,
-  });
+  const waits = !config.ephemeral && config.waitForWorld, url = config.databaseUrl;
+  // First of all: without a place to save there is no server. And nobody is asked to stop for one that could not take over.
+  if (!config.ephemeral) await (config.autoMigrate ? pendingMigrations(url!) : upToDate(url!));
 
-  if (config.devCommands) openDelves(world.zones, 'drowned_abbey');
-
-  const router = createRouter();
+  // Two servers may be on their way at once; until this one has the world, all it can say is that it is waiting.
+  const room = waitingRoom(config.staticDir);
+  let inside: ((req: IncomingMessage, res: ServerResponse, url: URL) => Promise<void>) | null = null;
   const http = createServer((req, res) => {
     void handleHttp(req, res).catch((err: unknown) => {
       const answer = err instanceof DatabaseUnavailable ? new ApiError('unavailable', UNAVAILABLE) : err;
@@ -109,6 +115,51 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     // Prefixing (not resolving against a base) keeps "//evil" a path instead of turning it into a host.
     const url = req.url?.startsWith('/') ? URL.parse(`http://localhost${req.url}`) : null;
     if (!url) throw new ApiError('invalid', 'That address makes no sense.');
+    await (inside ? inside(req, res, url) : room(req, res, url.pathname));
+  };
+  const listen = (): Promise<void> => new Promise<void>((resolve, reject) => {
+    http.once('error', reject);
+    http.listen(config.port, config.host, () => { http.off('error', reject); resolve(); });
+  });
+
+  const zones = opts.zones ?? [SANDBOX, FRONTIER, BRIARVALE, CONTINENT];
+  // Everything on the continent hangs on the ground, so that comes first. And before the world is asked for: that much less do players wait.
+  const onLand = zones.some((z) => z.id === 'continent');
+  if (onLand && !landInstalled()) installRealLand();
+  // Without anybody saying so: the frontier for real characters, the training ground where nothing is saved.
+  const start = config.startZone ?? (!config.ephemeral && zones.includes(FRONTIER) ? 'frontier' : undefined);
+  if (waits) {
+    // What takes seconds and is the same in every world of these zones: laid out before anybody is asked to stop for it. It is remembered.
+    if (onLand) surveyRealm();
+    for (const z of zones) collisionForZone(z);
+    // And whether this one can play that world at all. If not, it ends here, the platform never hears that it is well, and the old one goes on.
+    const now = await rehearse(url!, log);
+    if (now) createWorld(zones, 1, startedAt, { start, dayMs: config.dayMs, snapshot: now, raids: config.townRaids });
+    await listen();
+  }
+  const hangUp = async (): Promise<void> => { http.closeAllConnections(); if (http.listening) await new Promise<void>((resolve) => { http.close(() => resolve()); }); };
+  let owner, persistence, world: World, dismissPlanter: () => void = () => {};
+  try {
+    owner = config.ephemeral ? null : await takeWorld({ url: url!, wait: waits, build: config.builtAt, log, stop: opts.stopWaiting, staleMs: opts.staleMs });
+    opts.onOwner?.();
+    // Only now: neither may the schema change under a server that is still playing, nor the world be read before it has stored the last of it.
+    persistence = owner && await openPersistence({ databaseUrl: url!, owner, autoMigrate: config.autoMigrate, giveUpMs: config.dbDownLimitMs, saveEveryMs: opts.saveEveryMs, flushCountersMs: opts.flushCountersMs, log });
+    if (onLand) dismissPlanter = startPlanter(log);
+    world = createWorld(zones, opts.seed ?? Date.now(), startedAt, {
+      start, dayMs: config.dayMs, store: persistence?.world, snapshot: await persistence?.world.load() ?? null, raids: config.townRaids,
+    });
+  } catch (err) {
+    dismissPlanter();
+    await owner?.release();
+    await hangUp();
+    throw err;
+  }
+  let closing: Promise<string[]> | undefined;
+
+  if (config.devCommands) openDelves(world.zones, 'drowned_abbey');
+
+  const router = createRouter();
+  const enter = async (req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> => {
     if (await router.handle(req, res, url)) return;
     if (config.staticDir && await serveStatic(config.staticDir, req, res, url.pathname)) return;
     throw new ApiError('not_found', 'There is nothing here.');
@@ -136,7 +187,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const giveUpOnWorld = (err: unknown): void => {
     log(`the simulation has failed ${GIVE_UP_AFTER_TICKS} times in a row, stopping the server: ${tell(err)}`);
     gateway.broadcast({ t: 'notice', text: 'Something is broken in this world, and the server has to restart. Your progress is saved.', kind: 'error' });
-    void close().then((unsaved) => opts.onGiveUp?.(unsaved));
+    void close(STOPPED).then((unsaved) => opts.onGiveUp?.(unsaved, 'failed'));
   };
   let failedInARow = 0;
   let errorsSinceLog = 0, lastErrorLog = -Infinity, lastFailedTick = -1;
@@ -184,13 +235,16 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale, accepting: () => closing === undefined, log,
   });
 
-  const close = (): Promise<string[]> => closing ??= (async () => {
+  /** `why` is what the players' connections are closed with. In production somebody else will soon answer in our place, unless we give up. */
+  const close = (why = waits ? RENEWED : STOPPED): Promise<string[]> => closing ??= (async () => {
     clearInterval(watchdog);
     dm?.stop();
     loop.stop();
+    slowness.stop();
     dismissPlanter();
     // Everyone leaves first, which hands their final state to the saver; then we wait for it.
-    const sockets = gateway.close();
+    if (why === RENEWED) gateway.broadcast({ t: 'notice', text: RENEWING, kind: 'info' });
+    const sockets = gateway.close(why);
     if (world.living) saveAll(world.living);
     const towns = world.zones.get('continent')?.towns;
     if (towns) saveTowns(towns, true);
@@ -209,8 +263,8 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const watchdog = setInterval(() => {
     if (!persistence || closing) return;
     if (persistence.world.lost) {
-      gateway.broadcast({ t: 'notice', text: 'This world continues on another server. Please log in again.', kind: 'error' });
-      void close().then((unsaved) => opts.onGiveUp?.(unsaved));
+      gateway.broadcast({ t: 'notice', text: 'This world continues on another server. You will be back in a moment.', kind: 'error' });
+      void close().then((unsaved) => opts.onGiveUp?.(unsaved, owner?.robbed ? 'robbed' : 'replaced'));
       return;
     }
     const failing = persistence.failingForMs;
@@ -222,28 +276,32 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     if (failing > config.dbDownLimitMs) {
       log(`nothing could be saved for ${Math.round(failing / 1000)} s, stopping the server`);
       gateway.broadcast({ t: 'notice', text: 'The server still cannot save and is closing now, so that nobody plays for nothing. Please come back later.', kind: 'error' });
-      void close().then((unsaved) => opts.onGiveUp?.(unsaved));
+      void close(STOPPED).then((unsaved) => opts.onGiveUp?.(unsaved, 'failed'));
     } else if (!warned && failing > Math.min(WARN_AFTER_MS, config.dbDownLimitMs / 2)) {
       warned = true;
       gateway.broadcast({ t: 'notice', text: `The server cannot save right now. If that lasts, it will close in about ${Math.ceil((config.dbDownLimitMs - failing) / 1000)} seconds.`, kind: 'error' });
     }
   }, 250);
 
+  owner?.onOutlived(() => {
+    log('a newer server has been waiting for a minute; making room for it');
+    void close().then((unsaved) => opts.onGiveUp?.(unsaved, 'replaced'));
+  });
+
+  inside = enter;
   try {
-    await new Promise<void>((resolve, reject) => {
-      http.once('error', reject);
-      http.listen(config.port, config.host, () => { http.off('error', reject); resolve(); });
-    });
+    if (!waits) await listen();
   } catch (err) {
     await close();
     throw err;
   }
   loop.start();
+  const slowness = watchSlowness({ world, loop, log });
 
   return {
     port: (http.address() as AddressInfo).port,
     world,
     stats: () => ({ duration: loop.duration(), interval: loop.interval(), skippedTicks: loop.skipped }),
-    close,
+    close: () => close(),
   };
 }

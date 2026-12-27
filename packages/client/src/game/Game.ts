@@ -58,7 +58,7 @@ export interface GameOptions {
   onEntered(): void;
   /** On the way to a zone whose scenery is not ready yet: cover the view. Ends with `onEntered`. */
   onTravel(zone: ZoneDef, share: number): void;
-  onStatus(status: ConnectionStatus, attempt: number): void;
+  onStatus(status: ConnectionStatus, attempt: number, renewing: boolean): void;
   onRefused(message: string, code: string): void;
   /** The player asked to go back to where they chose their character. */
   onLeaveWorld(): void;
@@ -115,9 +115,9 @@ export function createGame(o: GameOptions) {
     },
     onRemove: (e, softly) => actors.remove(e, softly),
     onStepBack: (e) => { e.view?.setHighlight(false); if (highlighted === e.id) highlighted = null; },
-    onStatus(status, attempt) {
+    onStatus(status, attempt, renewing) {
       if (status !== 'open') input.releaseAll();
-      o.onStatus(status, attempt);
+      o.onStatus(status, attempt, renewing);
     },
     onRefused: o.onRefused,
     onRetime: (abil, at) => combat.retime(abil, at),

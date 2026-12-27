@@ -45,6 +45,8 @@ test('a page that was open during an update loads itself anew, once, and the pla
   await game.stopServer(); await game.startServer();
   // It says so for a second, too short to wait for in here.
   await expect.poll(() => loads, { timeout: 90_000 }).toBe(2);
+  // And the new server goes once more while the page is on its way in: that is no reason to stop and ask him for his character.
+  await game.stopServer(); await game.startServer();
   // No click, no password: straight back.
   await inWorld(page);
   const after = await read(page, (d) => ({ x: d.player!.x, z: d.player!.z, name: d.player!.name }));
@@ -55,4 +57,13 @@ test('a page that was open during an update loads itself anew, once, and the pla
   await game.stopServer(); await game.startServer(); await inWorld(page);
   await page.waitForTimeout(18_000);
   expect(loads).toBe(2);
+});
+
+test('a page that arrives without its script asks for it again, and says so', async ({ page }) => {
+  let refused = 0;
+  await page.route(/\/assets\/index-[\w-]+\.js$/, async (route) => { if (refused++ < 2) await route.fulfill({ status: 502, body: '' }); else await route.fallback(); });
+  await page.goto('/?q=low');
+  await expect(page.locator('#boot')).toContainText('Trying again');
+  await expect(page.getByRole('button', { name: 'Create an account' })).toBeVisible({ timeout: 60_000 });
+  expect(refused).toBe(3);
 });

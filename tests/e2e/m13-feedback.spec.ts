@@ -92,6 +92,8 @@ test('a player writes to the developer, and it arrives as it was written', { tag
     await page.keyboard.type('The view from the hill');
     await page.keyboard.press('Control+Enter');
     await expect(sheet(page)).toContainText('Thank you');
+    // The thanks of the last time are still in the page, only hidden: they are no sign that this one has arrived.
+    await expect.poll(async () => (await rows()).length).toBe(2);
     expect((await rows())[1]).toMatchObject({ kind: 'like', text: 'The view from the hill', name: null, whose: null, level: null, class_id: null, place: null, context: null });
   });
 
@@ -126,7 +128,7 @@ test('a player writes to the developer, and it arrives as it was written', { tag
     await list.nth(2).getByLabel('State').selectOption('planned');
     await expect.poll(async () => (await rows())[0]!.state).toBe('planned');
     await desk.screenshot({ path: 'tests/e2e/screenshots/m13-desk.png' });
-    expect(wrong).toEqual([]);
+    expect(wrong, game.said().slice(-2500)).toEqual([]);
     await desk.close();
   });
   expect(errors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);

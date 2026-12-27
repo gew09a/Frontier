@@ -67,6 +67,9 @@ export async function pendingMigrations(url: string, dir?: string): Promise<stri
   return connect(url, async (client) => (await pending(client, migrations)).map((m) => m.file));
 }
 
+/** What still has to run, in order, asked on a connection that is there already. */
+export const pendingSteps = async (client: pg.Client, dir?: string): Promise<Migration[]> => pending(client, await readMigrations(dir));
+
 /** Brings the schema up to date and returns the files that were applied. Safe to run from several processes at once. */
 export async function migrate(url: string, opts: { dir?: string; log?(line: string): void } = {}): Promise<string[]> {
   const migrations = await readMigrations(opts.dir);

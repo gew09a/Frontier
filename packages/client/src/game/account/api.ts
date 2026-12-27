@@ -9,9 +9,9 @@ export interface SignedIn { token: string; account: Account }
 
 export type ApiErrorCode =
   | 'invalid' | 'bad_credentials' | 'username_taken' | 'name_taken' | 'weak_password' | 'too_many_characters'
-  | 'unauthorized' | 'not_found' | 'rate_limited' | 'unavailable';
+  | 'unauthorized' | 'not_found' | 'rate_limited' | 'unavailable' | 'renewing';
 const CODES: ReadonlySet<string> = new Set<ApiErrorCode>([
-  'invalid', 'bad_credentials', 'username_taken', 'name_taken', 'weak_password', 'too_many_characters', 'unauthorized', 'not_found', 'rate_limited', 'unavailable',
+  'invalid', 'bad_credentials', 'username_taken', 'name_taken', 'weak_password', 'too_many_characters', 'unauthorized', 'not_found', 'rate_limited', 'unavailable', 'renewing',
 ]);
 
 export class ApiError extends Error {
