@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Sixty dead men and their socks, a bottle, and what time it was. Levels 19 to 22. */
 export const SKERRY: Readonly<Record<string, TaleDraft>> = {
   accounts: {
-    level: 20, name: 'For One Winter', giver: 'owen', ender: 'thole', after: ['you_never_saw_me'], weight: 0.5,
+    level: 21, name: 'For One Winter', giver: 'owen', ender: 'thole', after: ['what_time'], weight: 0.5,
     text: 'The owners pay the widows, for each ship that\'s lost here. So there\'d have to be widows.\n\nIf one of us is alive then we all are, and it\'s a hanging. Ask Agnes Thole how long.',
     calls: 'She\'ll give you a biscuit! Get the answer first!',
     wait: 'She\'ll give you a biscuit. Get the answer first.',
@@ -20,7 +20,7 @@ export const SKERRY: Readonly<Record<string, TaleDraft>> = {
     goals: [ask('nell', 'Ask Nell about the pudding', 'Somebody you know. I see. And he\'s been lifting the lid, has he, to have a look? You tell somebody you know that he\'s to leave it alone. Two hours. He\'s to put the lid on, and go and sit down, and trust it. He never could. Tell him that it\'s still there when he\'s not looking.')], pay: { gear: 'ring', goods: { suet_pudding: 2 } },
   },
   kale: {
-    level: 20, name: 'Good at Being Dead', giver: 'aldred', after: ['you_never_saw_me'], minLevel: 19,
+    level: 20, name: 'Good at Being Dead', giver: 'aldred', after: ['voices'], minLevel: 19,
     text: 'I\'m the only man here who was ever any good at being dead. I\'ve a bed of kale up on the Stair.\n\nThere\'ll be a frost. If you\'d cover six?',
     calls: 'Tuck it in at the sides! It likes to feel that somebody\'s made an effort!',
     wait: 'Tuck it in at the sides. It likes to feel that somebody\'s made an effort.',
@@ -28,7 +28,7 @@ export const SKERRY: Readonly<Record<string, TaleDraft>> = {
     goals: [use('kale', 6, 'Heads of kale tucked in', 'drowned_stair')], pay: { gear: ['wrists', 'legs'] },
   },
   are_you_there: {
-    level: 19, name: 'Number One', giver: 'isa', ender: 'edric', after: ['rum'], minLevel: 17, weight: 0.6,
+    level: 19, name: 'Number One', giver: 'isa', ender: 'edric', after: ['rum'], minLevel: 18, weight: 0.6,
     text: 'This came in. Green bottle. It says, "Are you there?" If somebody asks, somebody ought to say.\n\nTry it on whoever\'s up the top of this coast. I don\'t need to be told who.',
     calls: 'He can have the bottle. The flower\'s mine.',
     wait: 'He can have the bottle if he wants it. The flower\'s mine.',
