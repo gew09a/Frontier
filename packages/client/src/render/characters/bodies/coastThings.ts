@@ -1,0 +1,150 @@
+import { mulberry32 } from '@frontier/shared';
+import { PAL } from '../../materials/palette.ts';
+import { block, join, loft, rock, tube, xf, type Paint, type V3 } from '../../materials/geo/index.ts';
+import type { Body, CharacterDefinition } from '../body.ts';
+import { stillAnims } from '../clips/folk.ts';
+import { HERO_RIG } from './warrior.ts';
+
+/** What one lays a hand on along the Skerrow coast: ropes with a stone for everybody, glass the sea has had, letters in nests, weather in bottles. */
+const still = (): Pick<CharacterDefinition, 'rig' | 'anim' | 'rim' | 'rimStrength' | 'muzzle' | 'glows'> => ({ rig: HERO_RIG, anim: stillAnims(HERO_RIG, 600), rim: '#e6eef2', rimStrength: 0.9, muzzle: { bone: 'root', at: [0, 1, 0.2] }, glows: [] });
+const wood: Paint = { c: '#8d745a', v: 0.14, top: 0.16 }, dark: Paint = { c: PAL.woodDark, v: 0.12, top: 0.14 }, hemp: Paint = { c: '#b9a27a', v: 0.12, top: 0.1 }, iron: Paint = { c: PAL.steelDark, v: 0.08, top: 0.22 }, brass: Paint = { c: '#8f7340', v: 0.12, top: 0.25 };
+const stone: Paint = { c: '#8b8f92', v: 0.12, top: 0.2 }, paper: Paint = { c: '#e9e0c9', v: 0.05 }, tar: Paint = { c: '#4a4a46', v: 0.1, top: 0.16 }, wool: Paint = { c: '#8a7f8c', v: 0.08, top: 0.12 };
+/** By half its width, height and depth. */
+const slab = (w: number, h: number, d: number) => block(w * 2, h * 2, d * 2);
+const pebble = (seed: number, r: number, p: V3, squash: V3 = [1.15, 0.72, 1]) => xf(rock(mulberry32(seed), r, { detail: 1, squash }), { p });
+/** Round about, so many of something. */
+const ring = <T>(n: number, f: (a: number, i: number) => T): T[] => Array.from({ length: n }, (_, i) => f((i / n) * Math.PI * 2, i));
+
+/** Down from the eaves to a peg in the ground, and on it one stone for each who sleeps up there. */
+const roofRope: CharacterDefinition = {
+  ...still(), height: 2.3, radius: 0.35,
+  build(b) {
+    b.part('root', tube([[0, 0.1, 0.42], [0.02, 0.8, 0.26], [-0.02, 1.6, 0.08], [0, 2.35, -0.12]], [0.03, 0.028, 0.028, 0.03], 6), hemp);
+    b.part('root', xf(slab(0.05, 0.2, 0.05), { p: [0, 0.12, 0.44], r: [0.35, 0.2, 0] }), dark);
+    b.part('root', join(...[0, 1, 2].map((i) => xf(loft([{ y: 0, r: 0.055 }, { y: 0.035, r: 0.06 }, { y: 0.07, r: 0.055 }], { n: 8 }), { p: [0, 0.2 + i * 0.05, 0.4 - i * 0.012], r: [0.2, i, 0.1] }))), hemp);
+    for (const [y, z, s, r] of [[1.02, 0.22, 1, 0.13], [1.4, 0.13, -1, 0.11], [1.72, 0.05, 1, 0.12]] as const) { b.part('root', tube([[0, y + 0.16, z], [s * 0.09, y + 0.06, z + 0.02]], [0.012, 0.012], 4), hemp); b.part('root', pebble(Math.round(y * 100), r, [s * 0.13, y - 0.04, z + 0.02], [1, 0.85, 0.9]), stone); }
+  },
+};
+/** Green. Brown is beer. */
+const seaGlass: CharacterDefinition = {
+  ...still(), height: 0.3, radius: 0.35,
+  build(b) {
+    b.part('root', join(...ring(9, (a, i) => pebble(300 + i, 0.06 + (i % 3) * 0.022, [Math.sin(a) * (0.16 + (i % 2) * 0.13), 0.02, Math.cos(a) * (0.16 + (i % 2) * 0.13)]))), stone);
+    for (const [x, z, y, r, c] of [[0, 0, 0.09, 0.085, '#5fbf8f'], [0.13, 0.08, 0.06, 0.055, '#7fd0a4'], [-0.1, 0.11, 0.06, 0.06, '#4fae86']] as const) b.part('root', pebble(Math.round(r * 1000), r, [x, y, z], [1.3, 0.55, 0.9]), { c, v: 0.06, top: 0.4, glow: 0.22 });
+  },
+};
+/** Small round leaves, and it is bitter. */
+const scurvyGrass: CharacterDefinition = {
+  ...still(), height: 0.4, radius: 0.35,
+  build(b) {
+    b.part('root', join(...ring(13, (a, i) => { const r = 0.09 + (i % 3) * 0.09, h = 0.1 + (i % 4) * 0.045; return xf(loft([{ y: 0, r: 0.006 }, { y: 0.012, r: 0.052 }, { y: 0.02, r: 0.03 }], { n: 7 }), { p: [Math.sin(a) * r, h, Math.cos(a) * r], r: [Math.cos(a) * 0.5, a, -Math.sin(a) * 0.5] }); })), { c: '#4f7d46', v: 0.18, top: 0.22 });
+    b.part('root', join(...ring(6, (a) => tube([[0, 0, 0], [Math.sin(a) * 0.08, 0.14, Math.cos(a) * 0.08], [Math.sin(a) * 0.12, 0.3, Math.cos(a) * 0.12]], [0.012, 0.01, 0.006], 4))), { c: '#6b8f52', v: 0.12 });
+    b.part('root', join(...ring(6, (a, i) => xf(loft([{ y: 0, r: 0.008 }, { y: 0.015, r: 0.034 }, { y: 0.03, r: 0.02 }], { n: 5 }), { p: [Math.sin(a) * 0.125, 0.3 + (i % 2) * 0.03, Math.cos(a) * 0.125] }))), { c: '#f1f2ea', v: 0.03 });
+  },
+};
+const nest = (b: Body, R: number, h: number, seed: number, c: string): void => {
+  const rnd = mulberry32(seed);
+  for (let k = 0; k < 3; k++) b.part('root', join(...ring(11, (a) => { const r = R * (0.92 + rnd() * 0.2), y = (h * (k + 0.4)) / 3 + rnd() * 0.03, l = 0.42 + rnd() * 0.2; return tube([[Math.sin(a) * r, y, Math.cos(a) * r], [Math.sin(a + l / 2) * r * 1.07, y + 0.03 * rnd(), Math.cos(a + l / 2) * r * 1.07], [Math.sin(a + l) * r * (0.98 + rnd() * 0.12), y - 0.02, Math.cos(a + l) * r * (0.98 + rnd() * 0.12)]], [0.016, 0.02, 0.008], 4); })), { c, v: 0.2, top: 0.16 });
+};
+/** Three in it. One leaves two. */
+const gullNest: CharacterDefinition = {
+  ...still(), height: 0.35, radius: 0.45,
+  build(b) {
+    nest(b, 0.3, 0.2, 41, '#a08f5c');
+    for (const [x, z, a] of [[-0.09, 0.03, 0.4], [0.09, 0.06, -0.6], [0.01, -0.1, 1.4]] as const) b.part('root', xf(loft([{ y: -0.09, r: 0.01 }, { y: -0.05, r: 0.055 }, { y: 0, r: 0.066 }, { y: 0.06, r: 0.045 }, { y: 0.095, r: 0.008 }], { n: 9 }), { p: [x, 0.13, z], r: [Math.PI / 2 - 0.2, a, 0] }), { c: (f) => (f.g % 7 < 2 ? '#7c7a5e' : '#b9bb9b'), v: 0.08, top: 0.12 });
+  },
+};
+/** Sticks and wreckage outside. Inside, in several hands, letters. */
+const letterNest: CharacterDefinition = {
+  ...still(), height: 0.75, radius: 0.8,
+  build(b) {
+    nest(b, 0.62, 0.42, 57, '#6f5c46'); const rnd = mulberry32(9);
+    b.part('root', join(...ring(15, (a, i) => { const r = 0.16 + (i % 3) * 0.15; return xf(slab(0.1, 0.004, 0.075), { p: [Math.sin(a) * r, 0.2 + (i % 4) * 0.035 + r * 0.3, Math.cos(a) * r], r: [Math.cos(a) * -0.6 + rnd() * 0.3, rnd() * 3, Math.sin(a) * 0.6 + rnd() * 0.3] }); })), paper);
+    b.part('root', join(...[0, 1, 2].map((i) => xf(slab(0.11, 0.004, 0.08), { p: [Math.sin(i * 2.2) * 0.72, 0.4 + i * 0.05, Math.cos(i * 2.2) * 0.72], r: [1.1, i * 2.2, 0.3] }))), { c: '#ddd2b6', v: 0.05 });
+  },
+};
+/** One corner of the canvas is up. They have been folded in four by somebody who was brought up properly. */
+const tarpaulin: CharacterDefinition = {
+  ...still(), height: 1, radius: 0.75,
+  build(b) {
+    for (let i = 0; i < 4; i++) for (let k = 0; k < 2; k++) b.part('root', xf(slab(0.25, 0.055, 0.24), { p: [-0.27 + k * 0.54, 0.07 + i * 0.115, 0.1], r: [0, (i % 2 ? 1 : -1) * 0.03, 0] }), i % 2 ? wool : { ...wool, c: k ? '#6f7f8a' : '#93806a' });
+    b.part('root', xf(slab(0.62, 0.02, 0.4), { p: [0, 0.56, -0.08], r: [-0.1, 0, 0.02] }), tar); b.part('root', xf(slab(0.62, 0.3, 0.018), { p: [0, 0.3, -0.46], r: [0.12, 0, 0] }), tar);
+    b.part('root', join(xf(slab(0.018, 0.27, 0.34), { p: [-0.64, 0.29, -0.1], r: [0, 0, -0.08] }), xf(slab(0.018, 0.27, 0.3), { p: [0.64, 0.3, -0.14], r: [0, 0, 0.12] }), xf(slab(0.3, 0.018, 0.16), { p: [0.3, 0.66, 0.36], r: [-0.55, 0, -0.18] })), tar);
+    b.part('root', join(pebble(81, 0.1, [-0.5, 0.63, 0.1]), pebble(82, 0.09, [-0.1, 0.62, -0.25]), pebble(83, 0.1, [0.5, 0.62, -0.2])), stone);
+  },
+};
+/** Eleven stone, near enough. */
+const roundStones: CharacterDefinition = {
+  ...still(), height: 0.5, radius: 0.5,
+  build(b) {
+    for (const [i, [x, z, y, r]] of ([[-0.2, 0.06, 0.12, 0.19], [0.19, 0.12, 0.11, 0.17], [0.03, -0.2, 0.12, 0.18], [0.02, 0.02, 0.33, 0.16], [0.42, -0.14, 0.06, 0.1]] as const).entries()) b.part('root', pebble(120 + i, r, [x, y, z], [1.08, 0.8, 1]), i % 2 ? stone : { ...stone, c: '#a29f97' });
+  },
+};
+/** A head of it, with straw round its neck. */
+const kale: CharacterDefinition = {
+  ...still(), height: 0.5, radius: 0.35,
+  build(b) {
+    for (let k = 0; k < 3; k++) b.part('root', join(...ring(7 - k, (a) => { const t = a + k * 0.5, r = 0.2 - k * 0.055; return xf(loft([{ y: 0, r: 0.02 }, { y: 0.09, r: 0.085 }, { y: 0.17, r: 0.075 }, { y: 0.22, r: 0.02 }], { n: 6 }), { p: [Math.sin(t) * r * 0.7, 0.08 + k * 0.05, Math.cos(t) * r * 0.7], r: [Math.cos(t) * (0.75 - k * 0.22), t, -Math.sin(t) * (0.75 - k * 0.22)], s: [1, 1, 0.35] }); })), { c: ['#3f6b4a', '#548257', '#7ba36b'][k]!, v: 0.16, top: 0.2 });
+    b.part('root', join(...ring(12, (a, i) => tube([[Math.sin(a) * 0.12, 0.05, Math.cos(a) * 0.12], [Math.sin(a + 0.3) * (0.3 + (i % 3) * 0.05), 0.03, Math.cos(a + 0.3) * (0.3 + (i % 3) * 0.05)]], [0.009, 0.006], 4))), { c: '#c9b271', v: 0.14 });
+  },
+};
+/** Where it struck, the sand has gone hard and stayed standing. There is still a little of it in there. */
+const glassFinger: CharacterDefinition = {
+  ...still(), height: 1.2, radius: 0.35,
+  build(b) {
+    const glass: Paint = { c: '#8fd0c4', v: 0.12, top: 0.4, glow: 0.3 };
+    b.part('root', tube([[0, -0.1, 0], [0.05, 0.3, 0.02], [-0.05, 0.62, 0.04], [0.04, 0.9, -0.02], [0.02, 1.2, 0.03]], [0.085, 0.07, 0.056, 0.036, 0.008], 6), glass);
+    b.part('root', join(tube([[0.03, 0.36, 0.02], [0.2, 0.56, 0.05], [0.23, 0.8, 0.02]], [0.045, 0.03, 0.006], 5), tube([[-0.04, 0.6, 0.03], [-0.2, 0.7, -0.05], [-0.25, 0.95, -0.04]], [0.036, 0.026, 0.006], 5), tube([[0.02, 0.2, 0], [-0.13, 0.32, 0.12], [-0.16, 0.46, 0.15]], [0.034, 0.022, 0.006], 5)), glass);
+    b.part('root', join(...ring(6, (a, i) => pebble(150 + i, 0.07 + (i % 2) * 0.03, [Math.sin(a) * 0.17, 0, Math.cos(a) * 0.17], [1.2, 0.5, 1]))), { c: '#cbb98f', v: 0.12, top: 0.14 });
+  },
+};
+/** Empty, with the cork lying beside it, and a label in a very neat hand. */
+const weatherBottle: CharacterDefinition = {
+  ...still(), height: 0.7, radius: 0.35,
+  build(b) {
+    const lean: { p: V3; r: V3 } = { p: [0, 0.04, 0], r: [0.32, 0.3, -0.22] };
+    b.part('root', xf(loft([{ y: 0, r: 0.13 }, { y: 0.03, r: 0.16 }, { y: 0.3, r: 0.165 }, { y: 0.4, r: 0.12 }, { y: 0.46, r: 0.05 }, { y: 0.6, r: 0.045 }, { y: 0.62, r: 0.06 }, { y: 0.65, r: 0.05 }], { n: 12 }), lean), { c: '#4d7f78', v: 0.05, top: 0.35, glow: 0.1 });
+    b.part('root', xf(xf(slab(0.09, 0.075, 0.006), { p: [0, 0.2, 0.166] }), lean), paper);
+    b.part('root', xf(join(...[0.03, 0.005, -0.02].map((y) => xf(slab(0.065, 0.005, 0.002), { p: [0, 0.2 + y, 0.173] }))), lean), { c: '#4a4038' });
+    b.part('root', xf(loft([{ y: 0, r: 0.045 }, { y: 0.09, r: 0.036 }], { n: 8 }), { p: [0.26, 0.04, 0.16], r: [Math.PI / 2, 0.7, 0] }), { c: '#b08d5f', v: 0.12 });
+    b.part('root', join(pebble(171, 0.1, [-0.2, 0.01, -0.12]), pebble(172, 0.08, [0.14, 0.01, -0.16])), { c: '#cbb98f', v: 0.12 });
+  },
+};
+/** Pushed uphill, and it is not heavy. Two runners, brass handles, and a lid that somebody has sat on. */
+const coffin: CharacterDefinition = {
+  ...still(), height: 0.8, radius: 0.55,
+  build(b) {
+    // Broad at the shoulders: five boards to a side would be the custom, here it is three.
+    for (const [z, w, l] of [[-0.62, 0.23, 0.2], [-0.12, 0.33, 0.32], [0.5, 0.25, 0.32]] as const) b.part('root', xf(slab(w, 0.17, l), { p: [0, 0.42, z] }), wood);
+    for (const [z, w, l] of [[-0.62, 0.25, 0.21], [-0.12, 0.355, 0.33], [0.5, 0.27, 0.34]] as const) b.part('root', xf(slab(w, 0.025, l), { p: [0, 0.615, z] }), dark);
+    b.part('root', join(...[-1, 1].flatMap((s) => [-0.3, 0.25].map((z) => tube([[s * 0.35, 0.46, z - 0.09], [s * 0.41, 0.4, z], [s * 0.35, 0.46, z + 0.09]], [0.013, 0.013, 0.013], 4)))), brass);
+    b.part('root', join(...[-1, 1].map((s) => tube([[s * 0.24, 0.07, -0.95], [s * 0.24, 0.04, -0.3], [s * 0.24, 0.04, 0.6], [s * 0.24, 0.26, 1.05]], [0.032, 0.034, 0.034, 0.026], 5)), ...[-0.55, 0.35].map((z) => xf(slab(0.3, 0.03, 0.05), { p: [0, 0.18, z] })), ...[-0.55, 0.35].flatMap((z) => [-1, 1].map((s) => xf(slab(0.025, 0.07, 0.03), { p: [s * 0.24, 0.11, z] })))), dark);
+    b.part('root', xf(slab(0.1, 0.004, 0.06), { p: [0.02, 0.645, -0.1], r: [0, 0.2, 0] }), paper);
+  },
+};
+/** Keel up, on two pairs of shoulders. What one sees below it are boots; the second pair is the boat's own. */
+const turnedBoat: CharacterDefinition = {
+  ...still(), height: 2, radius: 0.9,
+  build(b) {
+    const at = (t: number): readonly [w: number, y: number] => [0.62 * Math.sqrt(Math.max(0, 1 - (t * t) ** 1.4)), 1.42 + 0.12 * t * t];
+    for (let k = 0; k < 4; k++) b.part('root', join(...[-1, 1].map((s) => tube([-1, -0.75, -0.4, 0, 0.4, 0.75, 1].map((t): V3 => { const [w, y] = at(t); return [s * w * (1 - k * 0.24), y + k * 0.13, t * 1.55]; }), Array<number>(7).fill(0.085), 4))), k % 2 ? { c: '#3f5f73', v: 0.12, top: 0.18 } : { c: '#4c7085', v: 0.12, top: 0.18 });
+    b.part('root', tube([-1.06, -0.7, 0, 0.7, 1.06].map((t): V3 => [0, 1.9 - Math.abs(t) ** 3 * 0.32, t * 1.5]), [0.05, 0.055, 0.06, 0.055, 0.05], 5), dark);
+    b.part('root', join(...[-0.55, 0.5].map((z) => xf(slab(0.56, 0.02, 0.09), { p: [0, 1.46, z] }))), wood);
+    // Whoever goes behind.
+    for (const s of [-1, 1]) { b.part('root', tube([[s * 0.13, 1.35, -0.75], [s * 0.14, 0.75, -0.72], [s * 0.13, 0.2, -0.78 + s * 0.12]], [0.11, 0.09, 0.07], 6), { c: '#5a5146', v: 0.12 }); b.part('root', xf(slab(0.07, 0.07, 0.14), { p: [s * 0.13, 0.07, -0.72 + s * 0.12] }), { c: '#3a312a', v: 0.1, top: 0.16 }); }
+  },
+};
+/** The lamp of the old light, on its iron foot: a drum of ground glass as high as a man, and a wick that sticks. */
+const greatLamp: CharacterDefinition = {
+  ...still(), height: 2.1, radius: 0.7,
+  build(b) {
+    b.part('root', loft([{ y: 0, r: 0.52 }, { y: 0.09, r: 0.5 }, { y: 0.14, r: 0.24 }, { y: 0.55, r: 0.2 }, { y: 0.62, r: 0.46 }, { y: 0.7, r: 0.48 }], { n: 12 }), iron);
+    b.part('root', join(...[0.72, 0.92, 1.12, 1.32, 1.52].map((y, i) => xf(loft([{ y: 0, r: 0.4 }, { y: 0.09, r: 0.47 - Math.abs(i - 2) * 0.012 }, { y: 0.18, r: 0.4 }], { n: 14 }), { p: [0, y, 0] }))), { c: '#cfe0dc', v: 0.05, top: 0.35, glow: 0.12 });
+    b.part('root', join(...ring(6, (a) => tube([[Math.sin(a) * 0.49, 0.68, Math.cos(a) * 0.49], [Math.sin(a) * 0.5, 1.2, Math.cos(a) * 0.5], [Math.sin(a) * 0.46, 1.74, Math.cos(a) * 0.46]], [0.022, 0.022, 0.022], 4))), brass);
+    b.part('root', xf(loft([{ y: 0, r: 0.5 }, { y: 0.08, r: 0.47 }, { y: 0.22, r: 0.22 }, { y: 0.34, r: 0.12 }, { y: 0.4, r: 0.15 }, { y: 0.44, r: 0.05 }], { n: 12 }), { p: [0, 1.7, 0] }), brass);
+  },
+};
+
+export const COAST_THINGS: Readonly<Record<string, CharacterDefinition>> = {
+  roof_rope: roofRope, sea_glass: seaGlass, scurvy_grass: scurvyGrass, gull_nest: gullNest, letter_nest: letterNest, tarpaulin, round_stones: roundStones, kale_head: kale, glass_finger: glassFinger, weather_bottle: weatherBottle, great_lamp: greatLamp, carried_coffin: coffin, turned_boat: turnedBoat,
+};
