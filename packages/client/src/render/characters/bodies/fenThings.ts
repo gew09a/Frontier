@@ -12,6 +12,8 @@ const still = (extras: readonly ExtraBone[]): Pick<CharacterDefinition, 'rig' | 
 const flame = (pos: V3, parent = 'root'): ExtraBone => ({ name: 'flame', parent, pos, drive: { k: 'fire', dies: true } });
 const wood: Paint = { c: PAL.woodDark, v: 0.14, top: 0.16 }, iron: Paint = { c: PAL.steelDark, v: 0.08, top: 0.22 }, brass: Paint = { c: '#8f7340', v: 0.12, top: 0.25 }, mud: Paint = { c: '#5b5140', v: 0.14 };
 
+/** By half its width, height and depth. */
+const slab = (w: number, h: number, d: number, o?: Parameters<typeof block>[3]) => block(w * 2, h * 2, d * 2, o);
 /** A ship's lamp: four bars, a lid with a ring, a pot for the oil. `y` is where it stands. */
 function lamp(b: Body, bone: string, at: V3, k = 1, metal: Paint = brass): void {
   const [x, y, z] = at, r = 0.11 * k;
@@ -28,14 +30,14 @@ export const ridingLight: CharacterDefinition = {
   ...still([flame([0.06, 0.4, 0.02])]), height: 0.9, radius: 0.4,
   build(b) {
     // A piece of somebody's stern, with the bracket on it.
-    b.part('root', join(xf(block(0.42, 0.06, 0.16), { p: [0, 0.07, 0], r: [0.05, 0.3, 0.08] }), xf(block(0.36, 0.05, 0.13), { p: [-0.05, 0.16, 0.05], r: [-0.06, -0.2, -0.04] })), wood);
+    b.part('root', join(xf(slab(0.42, 0.06, 0.16), { p: [0, 0.07, 0], r: [0.05, 0.3, 0.08] }), xf(slab(0.36, 0.05, 0.13), { p: [-0.05, 0.16, 0.05], r: [-0.06, -0.2, -0.04] })), wood);
     lamp(b, 'root', [0.06, 0.2, 0.02], 1.15); burning(b, 1.15);
     b.part('root', join(...([[-0.35, 0.16, 0.11], [0.36, -0.1, 0.09]] as const).map(([x, z, r], i) => xf(rock(mulberry32(50 + i), r, { detail: 0, squash: [1.2, 0.6, 1] }), { p: [x, r * 0.25, z] }))), mud);
   },
 };
 /** Hung out over the shallows on a crooked pole, where a landing ought to be and is not. */
 export const falseLight: CharacterDefinition = {
-  ...still([{ name: 'hang', parent: 'root', pos: [0.52, 2.18, 0], drive: { k: 'cloth', stiff: 9, lift: 0, back: 0, min: -0.16, max: 0.16, flutter: 1.2, wag: 0.05 } }, flame([0, -0.33, 0], 'hang')]), height: 2.5, radius: 0.45,
+  ...still([{ name: 'hang', parent: 'root', pos: [0.52, 2.18, 0], drive: { k: 'cloth', stiff: 9, lift: 0, back: 0, min: -0.16, max: 0.16, flutter: 1.2, wag: 0.05 } }, flame([0.52, 1.88, 0], 'hang')]), height: 2.5, radius: 0.45,
   build(b) {
     b.part('root', tube([[0, -0.2, 0], [0.03, 0.8, 0.02], [-0.04, 1.7, 0], [0.12, 2.2, 0], [0.54, 2.3, 0]], [0.075, 0.066, 0.056, 0.05, 0.032], 6), wood);
     b.part('root', tube([[-0.02, 1.62, 0.02], [0.22, 1.9, 0.01], [0.36, 2.24, 0]], [0.028, 0.026, 0.024], 5), wood);
@@ -57,14 +59,14 @@ export const graveLamp: CharacterDefinition = {
 export const lampShelf: CharacterDefinition = {
   ...still([]), height: 1.5, radius: 0.8,
   build(b) {
-    b.part('root', join(xf(block(0.13, 0.42, 0.2), { p: [-0.72, 0.4, 0] }), xf(block(0.12, 0.42, 0.19), { p: [0.72, 0.4, 0.02] })), wood);
-    for (const [y, lean] of [[0.42, 0.01], [0.86, -0.015]] as const) b.part('root', xf(block(0.92, 0.032, 0.21), { p: [0, y, 0], r: [0, 0, lean] }), { ...wood, c: '#7d6448' });
+    b.part('root', join(xf(slab(0.13, 0.42, 0.2), { p: [-0.72, 0.4, 0] }), xf(slab(0.12, 0.42, 0.19), { p: [0.72, 0.4, 0.02] })), wood);
+    for (const [y, lean] of [[0.42, 0.01], [0.86, -0.015]] as const) b.part('root', xf(slab(0.92, 0.032, 0.21), { p: [0, y, 0], r: [0, 0, lean] }), { ...wood, c: '#7d6448' });
     ([[-0.62, 0.89, 1], [-0.22, 0.89, 0.86], [0.56, 0.89, 1.08], [-0.48, 0.45, 0.8], [0.04, 0.45, 0.92], [0.5, 0.45, 0.78]] as const).forEach(([x, y, k], i) => {
       lamp(b, 'root', [x, y, 0], k, i % 2 ? iron : brass);
-      b.part('root', xf(block(0.045, 0.03, 0.004), { p: [x + 0.06, y - 0.05, 0.215], r: [0, 0, 0.12 - (i % 3) * 0.1] }), { c: '#e3d7b8', v: 0.05, line: 0.5 });
+      b.part('root', xf(slab(0.045, 0.03, 0.004), { p: [x + 0.06, y - 0.05, 0.215], r: [0, 0, 0.12 - (i % 3) * 0.1] }), { c: '#e3d7b8', v: 0.05, line: 0.5 });
     });
     // The label of the one that is not there.
-    b.part('root', xf(block(0.07, 0.045, 0.005), { p: [0.17, 0.84, 0.216], r: [0, 0, -0.05] }), { c: '#f2e8cc', v: 0.04, line: 0.6 });
+    b.part('root', xf(slab(0.07, 0.045, 0.005), { p: [0.17, 0.84, 0.216], r: [0, 0, -0.05] }), { c: '#f2e8cc', v: 0.04, line: 0.6 });
   },
 };
 /** Bella's good sheet, on the longest pole in Mudhaven. */
@@ -72,9 +74,9 @@ export const goodSheet: CharacterDefinition = {
   ...still([{ name: 'sheet', parent: 'root', pos: [0.04, 3.05, 0], drive: { k: 'cloth', stiff: 7, lift: 0.1, back: 0.1, min: -0.5, max: 1.1, flutter: 3.2, wag: 0.12 } }]), height: 3.3, radius: 0.45,
   build(b) {
     b.part('root', tube([[0, -0.25, 0], [0.02, 1.4, 0.01], [-0.02, 3.2, 0]], [0.07, 0.056, 0.04], 6), wood);
-    b.part('root', xf(block(0.62, 0.022, 0.022), { p: [0.5, 3.08, 0] }), wood);
+    b.part('root', xf(slab(0.62, 0.022, 0.022), { p: [0.5, 3.08, 0] }), wood);
     b.part('sheet', xf(cloth({ w0: 1.1, w1: 1.16, len: 1.55, cols: 6, rows: 8, thick: 0.012, hem: (u) => 0.05 * Math.sin(u * 9) }), { p: [0.5, 0, 0] }), { c: '#e6e0cf', v: 0.05, top: 0.06 });
-    b.part('sheet', xf(block(0.12, 0.09, 0.006), { p: [0.78, -1.02, 0.02], r: [0, 0, 0.2] }), { c: '#a9b8b4', v: 0.06, line: 0.5 });
+    b.part('sheet', xf(slab(0.12, 0.09, 0.006), { p: [0.78, -1.02, 0.02], r: [0, 0, 0.2] }), { c: '#a9b8b4', v: 0.06, line: 0.5 });
     b.part('root', join(...([[-0.2, 0.12, 0.15], [0.19, 0.1, 0.13], [0.02, -0.21, 0.14], [0.05, 0.24, 0.1]] as const).map(([x, z, r], i) => xf(rock(mulberry32(80 + i), r, { detail: 0, squash: [1.1, 0.7, 1] }), { p: [x, r * 0.3, z] }))), mud);
   },
 };
@@ -83,9 +85,9 @@ export const lostShutter: CharacterDefinition = {
   ...still([]), height: 0.6, radius: 0.6,
   build(b) {
     const green: Paint = { c: '#55695c', v: 0.14, top: 0.14 };
-    for (let i = 0; i < 4; i++) b.part('root', xf(block(0.12, 0.022, 0.62), { p: [-0.37 + i * 0.25, 0.14 + i * 0.05, 0], r: [0.04, 0.12, 0.2] }), { ...green, c: i % 2 ? '#4d6155' : '#5c7164' });
-    b.part('root', join(...[-0.4, 0.38].map((z) => xf(block(0.5, 0.02, 0.05), { p: [0, 0.25, z], r: [0, 0.12, 0.2] }))), wood);
-    b.part('root', xf(block(0.05, 0.02, 0.08), { p: [0.36, 0.33, 0.38], r: [0, 0.12, 0.2] }), iron);
+    for (let i = 0; i < 4; i++) b.part('root', xf(slab(0.12, 0.022, 0.62), { p: [-0.37 + i * 0.25, 0.14 + i * 0.05, 0], r: [0.04, 0.12, 0.2] }), { ...green, c: i % 2 ? '#4d6155' : '#5c7164' });
+    b.part('root', join(...[-0.4, 0.38].map((z) => xf(slab(0.5, 0.02, 0.05), { p: [0, 0.25, z], r: [0, 0.12, 0.2] }))), wood);
+    b.part('root', xf(slab(0.05, 0.02, 0.08), { p: [0.36, 0.33, 0.38], r: [0, 0.12, 0.2] }), iron);
   },
 };
 /** The lamp of the Folly, down in its iron cage at the foot of what is left. Nobody has lit it for sixty years, and it has been cleaned every Thursday. */
@@ -104,18 +106,18 @@ export const greatLamp: CharacterDefinition = {
 export const raisedFloor: CharacterDefinition = {
   ...still([]), height: 1.6, radius: 3, reach: 4,
   build(b) {
-    for (let i = 0; i < 11; i++) b.part('root', xf(block(0.27, 0.05, 2.86), { p: [-2.8 + i * 0.56, (i % 3) * 0.008, (i % 2) * 0.05], r: [0, (i % 3 - 1) * 0.006, 0] }), { ...wood, c: ['#8a6d4c', '#7a5f41', '#937551'][i % 3]! });
-    b.part('root', join(...[-2.3, 0, 2.3].map((z) => xf(block(3, 0.09, 0.1), { p: [0, -0.13, z] })), ...[-2.7, 2.7].map((x) => xf(block(0.1, 0.1, 2.9), { p: [x, -0.3, 0] }))), wood);
+    for (let i = 0; i < 11; i++) b.part('root', xf(slab(0.27, 0.05, 2.86), { p: [-2.8 + i * 0.56, (i % 3) * 0.008, (i % 2) * 0.05], r: [0, (i % 3 - 1) * 0.006, 0] }), { ...wood, c: ['#8a6d4c', '#7a5f41', '#937551'][i % 3]! });
+    b.part('root', join(...[-2.3, 0, 2.3].map((z) => xf(slab(3, 0.09, 0.1), { p: [0, -0.13, z] })), ...[-2.7, 2.7].map((x) => xf(slab(0.1, 0.1, 2.9), { p: [x, -0.3, 0] }))), wood);
     // The bed, made. Nobody goes up a plank with an unmade bed.
-    b.part('root', join(xf(block(0.62, 0.12, 1.02), { p: [-1.5, 0.3, -1.2] }), xf(block(0.66, 0.42, 0.05), { p: [-1.5, 0.44, -2.24] }), xf(block(0.66, 0.26, 0.05), { p: [-1.5, 0.3, -0.16] })), wood);
-    b.part('root', xf(block(0.6, 0.09, 0.94, { bev: 0.05 }), { p: [-1.5, 0.5, -1.16] }), { c: '#8d6f63', v: 0.16, top: 0.14 }); b.part('root', xf(block(0.42, 0.07, 0.2, { bev: 0.05 }), { p: [-1.5, 0.62, -1.92] }), { c: '#ddd4bf', v: 0.06 });
+    b.part('root', join(xf(slab(0.62, 0.12, 1.02), { p: [-1.5, 0.3, -1.2] }), xf(slab(0.66, 0.42, 0.05), { p: [-1.5, 0.44, -2.24] }), xf(slab(0.66, 0.26, 0.05), { p: [-1.5, 0.3, -0.16] })), wood);
+    b.part('root', xf(slab(0.6, 0.09, 0.94, { bev: 0.05 }), { p: [-1.5, 0.5, -1.16] }), { c: '#8d6f63', v: 0.16, top: 0.14 }); b.part('root', xf(slab(0.42, 0.07, 0.2, { bev: 0.05 }), { p: [-1.5, 0.62, -1.92] }), { c: '#ddd4bf', v: 0.06 });
     // The cat.
     const cat: Paint = { c: (f) => (f.ny > 0.3 ? '#8c8377' : '#6d655b'), v: 0.12 };
     b.part('root', xf(rock(mulberry32(91), 0.19, { detail: 1, cuts: 0, squash: [1.35, 0.62, 1], rough: 0.06 }), { p: [-1.38, 0.68, -0.96] }), cat); b.part('root', xf(rock(mulberry32(92), 0.095, { detail: 1, cuts: 0, rough: 0.05 }), { p: [-1.58, 0.68, -0.8] }), cat);
     b.part('root', join(...[-1, 1].map((q) => xf(loft([{ y: 0, r: 0.03 }, { y: 0.06, r: 0.004 }], { n: 4 }), { p: [-1.6 + q * 0.045, 0.75, -0.79] }))), cat); b.part('root', tube([[-1.18, 0.62, -1.02], [-1.13, 0.6, -0.84], [-1.3, 0.6, -0.72], [-1.46, 0.61, -0.72]], [0.03, 0.03, 0.026, 0.016], 5), cat);
     // A stove, a stool, and four ropes that go up to nobody knows what.
     b.part('root', xf(loft([{ y: 0, r: 0.34 }, { y: 0.55, r: 0.36 }, { y: 0.7, r: 0.26 }], { n: 9 }), { p: [1.7, 0.05, -1.7] }), iron); b.part('root', tube([[1.7, 0.7, -1.7], [1.7, 1.5, -1.74], [1.86, 1.86, -1.9]], [0.09, 0.08, 0.08], 7), iron);
-    b.part('root', join(xf(block(0.24, 0.03, 0.24), { p: [0.9, 0.5, 0.7] }), ...[[-0.18, -0.18], [0.18, -0.18], [0.18, 0.18], [-0.18, 0.18]].map(([x, z]) => xf(block(0.025, 0.24, 0.025), { p: [0.9 + x!, 0.27, 0.7 + z!] }))), wood);
+    b.part('root', join(xf(slab(0.24, 0.03, 0.24), { p: [0.9, 0.5, 0.7] }), ...[[-0.18, -0.18], [0.18, -0.18], [0.18, 0.18], [-0.18, 0.18]].map(([x, z]) => xf(slab(0.025, 0.24, 0.025), { p: [0.9 + x!, 0.27, 0.7 + z!] }))), wood);
     b.part('root', join(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => tube([[x! * 2.7, -0.1, z! * 2.7], [x! * 2.9, 0.5, z! * 2.9], [x! * 3.05, 1.05, z! * 3.05]], [0.035, 0.035, 0.035], 5))), { c: '#b9a272', v: 0.1 });
   },
 };
@@ -123,14 +125,14 @@ export const raisedFloor: CharacterDefinition = {
 export const laidDoor: CharacterDefinition = {
   ...still([]), height: 0.6, radius: 0.9, reach: 1.4,
   build(b) {
-    for (let i = 0; i < 4; i++) b.part('root', xf(block(0.128, 0.028, 1.06), { p: [-0.39 + i * 0.26, 0, 0] }), { c: i % 2 ? '#5d7f6a' : '#557561', v: 0.14, top: 0.1 });
-    b.part('root', join(...[-0.7, 0.66].map((z) => xf(block(0.52, 0.02, 0.07), { p: [0, -0.045, z] }))), wood);
+    for (let i = 0; i < 4; i++) b.part('root', xf(slab(0.128, 0.028, 1.06), { p: [-0.39 + i * 0.26, 0, 0] }), { c: i % 2 ? '#5d7f6a' : '#557561', v: 0.14, top: 0.1 });
+    b.part('root', join(...[-0.7, 0.66].map((z) => xf(slab(0.52, 0.02, 0.07), { p: [0, -0.045, z] }))), wood);
     const cloak: Paint = { c: '#6b665a', v: 0.12, top: 0.1 };
     b.part('root', xf(loft([{ y: -0.86, rx: 0.17, rz: 0.12 }, { y: -0.5, rx: 0.19, rz: 0.13 }, { y: 0, rx: 0.24, rz: 0.16 }, { y: 0.36, rx: 0.29, rz: 0.18 }, { y: 0.56, rx: 0.2, rz: 0.13 }], { n: 9 }), { p: [0, 0.11, 0], r: [Math.PI / 2, 0, 0] }), cloak);
     b.part('root', xf(rock(mulberry32(95), 0.115, { detail: 1, cuts: 0, rough: 0.05, squash: [0.9, 0.9, 1.1] }), { p: [0, 0.13, 0.76] }), { c: '#cfc4ad', v: 0.05 });
-    b.part('root', join(...[-0.09, 0.1].map((x) => xf(block(0.055, 0.1, 0.05), { p: [x, 0.14, -0.94], r: [-0.1, x * 1.4, 0] }))), { c: '#3f342a', v: 0.1 });
+    b.part('root', join(...[-0.09, 0.1].map((x) => xf(slab(0.055, 0.1, 0.05), { p: [x, 0.14, -0.94], r: [-0.1, x * 1.4, 0] }))), { c: '#3f342a', v: 0.1 });
     b.part('root', xf(loft([{ y: 0, r: 0.2 }, { y: 0.02, r: 0.19 }, { y: 0.03, r: 0.11 }, { y: 0.12, r: 0.085 }, { y: 0.135, r: 0.03 }], { n: 9 }), { p: [0.02, 0.28, 0.2], r: [0.08, 0, 0.05] }), { c: '#4b4236', v: 0.1, top: 0.12 });
-    b.part('root', xf(block(0.36, 0.012, 0.02), { p: [0, 0.27, -0.24], r: [0, 0.1, 0] }), { c: '#b9a272', v: 0.08 });
+    b.part('root', xf(slab(0.36, 0.012, 0.02), { p: [0, 0.27, -0.24], r: [0, 0.1, 0] }), { c: '#b9a272', v: 0.08 });
   },
 };
 export const FEN_THINGS: Readonly<Record<string, CharacterDefinition>> = { riding_light: ridingLight, false_light: falseLight, grave_lamp: graveLamp, lamp_shelf: lampShelf, good_sheet: goodSheet, lost_shutter: lostShutter, great_lamp: greatLamp, raised_floor: raisedFloor, laid_door: laidDoor };
