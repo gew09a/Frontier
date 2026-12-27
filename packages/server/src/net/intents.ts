@@ -6,7 +6,7 @@ import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { emitAt } from '../sim/zone.ts';
 import { markCommand } from '../world/party/marks.ts';
-import { partyCommand } from '../world/party/parties.ts';
+import { isMuted, partyCommand } from '../world/party/parties.ts';
 import type { Barter } from './barter.ts';
 import type { Friends } from './friends.ts';
 import { spoken } from './spoken.ts';
@@ -65,7 +65,9 @@ const HANDLERS: Handlers = {
     const text = spoken(msg.text);
     if (!text) return;
     broadcastChat(player, text);
-    emitAt(zoneOf(world, player), { e: 'say', id: player.id, text }, player.move.x, player.move.z);
+    // The same words over his head: they are kept from the same people.
+    const zone = zoneOf(world, player), not = new Set<number>(); for (const o of zone.players.values()) if (isMuted(world, player, o)) not.add(o.id);
+    emitAt(zone, { e: 'say', id: player.id, text }, player.move.x, player.move.z, null, not);
   },
   party: ({ world, player }, msg) => partyCommand(world, player, msg.cmd),
   partyMark: ({ world, player }, msg) => markCommand(world, player, msg.cmd),

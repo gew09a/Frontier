@@ -1,3 +1,4 @@
+import { atan2, hypot } from '../exact.ts';
 import { FINDS } from '../finds/defs.ts';
 import { holdDef } from '../war/defs.ts';
 import { regionOf } from './ids.ts';
@@ -21,9 +22,9 @@ const SIDE = /^[- ]?(?:side|gate|door|wall|wind|bank|window|face|end|corner|wing
 const FROM = /\b(?:from(?: the)?|wind|in the) $/i;
 /** Whatever is as close as this lies in no direction, and nobody can be sent wrong. */
 const HERE_M = 25;
-const toward = (a: Spot, b: Spot): number => (Math.atan2(b.x - a.x, a.z - b.z) / (Math.PI / 4) + 8) % 8;
+const toward = (a: Spot, b: Spot): number => (atan2(b.x - a.x, a.z - b.z) / (Math.PI / 4) + 8) % 8;
 const apart = (a: number, b: number): number => Math.min(Math.abs(a - b), 8 - Math.abs(a - b));
-const dist = (a: Spot, b: Spot): number => Math.hypot(b.x - a.x, b.z - a.z);
+const dist = (a: Spot, b: Spot): number => hypot(b.x - a.x, b.z - a.z);
 
 /** Every spot the goals of a quest lead to, each with a name. */
 export function leadsTo(t: TaleDef): { what: string; at: Spot }[] {

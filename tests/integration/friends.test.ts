@@ -165,11 +165,12 @@ describe('friends', () => {
     const said = (who: Bot, ch: 'say' | 'party'): string[] => all(who, 'chat').filter((m) => m.ch === ch && m.from === y).map((m) => m.text);
     two.send({ t: 'party', cmd: { k: 'invite', name: x } }); await until('asked', () => !!last(one, 'partyInvite')?.from);
     one.send({ t: 'party', cmd: { k: 'accept' } }); await until('a party', () => (last(two, 'party')?.party?.members.length ?? 0) === 2);
-    two.send({ t: 'chat', text: 'before' }); await until('heard', () => said(one, 'say').includes('before'));
+    const { x: px, z: pz } = two.predicted, zone = 'sandbox' as const, points = (): number => all(one, 'partyPing').length, over = (who: Bot): string[] => who.events.flatMap((e) => (e.e === 'say' && e.id === two.id ? [e.text] : [])), point = (): void => two.send({ t: 'partyMark', cmd: { k: 'ping', zone, x: px, z: pz } });
+    two.send({ t: 'chat', text: 'before' }); point(); await until('heard', () => said(one, 'say').includes('before') && points() === 1 && over(one).includes('before'));
     await does(one, { k: 'block', who: friendsOf(one)[0]!.who });
-    two.send({ t: 'chat', text: 'to all' }); two.send({ t: 'party', cmd: { k: 'say', text: 'to the party' } });
-    await until('he and the others hear it', () => said(two, 'say').includes('to all') && said(two, 'party').includes('to the party') && said(third, 'say').includes('to all')); await sleep(150);
-    expect([said(one, 'say'), said(one, 'party')]).toEqual([['before'], []]);
+    two.send({ t: 'chat', text: 'to all' }); two.send({ t: 'party', cmd: { k: 'say', text: 'to the party' } }); point();
+    await until('he and the others hear it', () => said(two, 'say').includes('to all') && said(two, 'party').includes('to the party') && said(third, 'say').includes('to all') && over(third).includes('to all')); await sleep(150);
+    expect([said(one, 'say'), said(one, 'party'), points(), over(one)]).toEqual([['before'], [], 1, ['before']]);
     one.send({ t: 'chat', text: 'and I?' }); await until('the other way it goes on', () => all(two, 'chat').some((m) => m.from === x && m.text === 'and I?'));
   });
 

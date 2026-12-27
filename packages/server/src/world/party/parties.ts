@@ -41,8 +41,8 @@ const TELL_EVERY_TICKS = 5;
 export const createParties = (): Parties => ({ of: new Map(), invites: new Map(), next: 1, manner: () => null });
 export const whoIs = (p: PlayerEntity): string => p.characterId ?? `#${p.id}`;
 
-/** `to` has blocked him: what he says goes everywhere else. */
-export const isMuted = (w: World, from: PlayerEntity, to: PlayerEntity): boolean => from !== to && w.parties.manner(from, to, false) === 'mute';
+/** `to` has blocked him: what he says goes everywhere else. Nor does `to` hear anybody in the moment before the list of whom he has blocked has come from the database. */
+export const isMuted = (w: World, from: PlayerEntity, to: PlayerEntity): boolean => from !== to && w.parties.manner(from, to, false) !== null;
 
 const tell = (p: PlayerEntity | null | undefined, msg: ServerMsg): void => { p?.outbox.push(msg); };
 const note = (p: PlayerEntity | null | undefined, text: string, kind: 'info' | 'error' = 'info'): void => tell(p, { t: 'notice', text, kind });
