@@ -45,7 +45,7 @@ const WEEP = told({
   stands: 'She is trying it again',
   stays: [['Hoo. Hoo-hoo.', 2600], ['No. It sounds like an owl. I\'ve never lost anybody, that\'s the trouble.', 3600], ['I saw one of them wave, off that ship. He\'d got a red scarf.', 3400], ['Oh.', 2000], ['Oh, that\'s it, isn\'t it? That\'s the one.', 3400]],
   end: { good: 'She has got it right. She would sooner not have.', bad: 'She is going to ask for it in writing.' }, share: 0.3, coins: 12, goods: { bread: 2 },
-}, beside('waystone_46', 85, 72));
+}, beside('waystone_46', 106, 51));
 
 // ── From the bridges up to the chapel ───────────────────────────────────────────
 
@@ -69,7 +69,7 @@ const COFFIN = told({
   stands: 'She is sitting down on it',
   stays: [['I\'m not supposed to sit on them. But who\'s to mind?', 3200], ['I got in one, once, for a dare. You can hear the sea in it. Like a shell.', 3800], ['They\'re all for tall men. How do they know that they\'re tall?', 3600], ['Well. This won\'t get anybody buried.', 2800]],
   end: { good: 'She has given you half of her cheese. It has sawdust on it.', bad: 'The sledge squeaks for a long way.' }, share: 0.3, coins: 8, goods: { stew: 1, bread: 1 },
-}, beside('skerrow_ruin_3', -150, 256));
+}, beside('skerrow_ruin_3', -130, 256));
 
 // ── From the Cape west along the cliffs ─────────────────────────────────────────
 
@@ -82,7 +82,7 @@ const PLAGUE = told({
   stands: 'He would like to know how one spells it',
   stays: [['Does it want a second E? I had a bet on.', 3000], ['It was "Flooding" at first. But then it was a dry summer.', 3200], ['Eleven years I\'ve kept people off with that. You\'re the first who\'s walked past it with a basket.', 4200], ['Is it eggs? Tell them that I found you. No. Tell them you didn\'t see me.', 3600]],
   end: { good: 'You have not seen anybody, and he has given you something for it.', bad: 'The sign says "PLAGUEE".' }, share: 0.3, coins: 24, goods: { potion: 1 },
-}, beside('skerrow_ruin_3', -280, 158));
+}, beside('skerrow_ruin_3', -271, 180));
 
 /** Two more of them, on the way down to the water. Under the boat it is dark, and they do not agree about the way. */
 const LEGS = told({
@@ -106,7 +106,7 @@ const BREEZE = told({
   stands: 'Something is going round your ankles',
   stays: [['Stand still! It likes people who stand still!', 2800], ['It\'s not a bad one. It\'s just never been anywhere.', 3000], ['There. No. There! Put your thumb on it!', 2800], ['It\'s warm. It thinks that you\'re somebody. Mr Vane says they do, at first.', 3800]],
   end: { good: 'It is in the bottle again. It has blown your cloak dry, out of gratitude.', bad: 'It goes with you as far as the next corner, and then it has seen a gull.' }, share: 0.3, coins: 6, goods: { swift: 1, bread: 1 },
-}, beside('stormglass_light', -165, -343));
+}, beside('stormglass_light', -160, -332));
 
 /** The Host has forty ships lying off, and somebody has to know which of them that is. */
 const LAMPS = told({
@@ -130,7 +130,7 @@ const PICNIC = told({
   stands: 'She has put the chair down for you, and stays standing herself',
   stays: [['You sit. You look as if you were going to do something.', 3200], ['We never do, you know. We say, "Oh, look." And somebody\'s got a flask.', 3800], ['My sister said to me, last time: "What if one of us shouted?"', 3600], ['And we all looked at our shoes. Is somebody going to shout? I should like to be there.', 4200]],
   end: { good: 'She is walking faster than she was, and has left the chair where it is.', bad: 'She has a good place, and somebody is passing round the biscuits.' }, share: 0.3, coins: 10, goods: { stew: 2 },
-}, beside('skerrow_ruin_3', 3, 329));
+}, beside('skerrow_ruin_3', 10, 346));
 
 /** After it, on the way down: nobody on this coast has ever seen one come in. */
 const BOOT = told({
@@ -152,6 +152,6 @@ const DAWN = told({
   stands: 'He is taking his gloves off, one finger at a time',
   stays: [['None? None at all?', 2800], ['Twenty years I\'ve carried for the Box, and I never asked why it was so light.', 3800], ['I thought that I was getting stronger.', 2800], ['Lads! We\'re for the Hard! There\'s luggage!', 3000]],
   end: { good: 'They are running. One of them has thrown his gloves into the ditch.', bad: 'One of them says that they could go and look. Just look.' }, share: 0.3, coins: 16, goods: { potion: 1 },
-}, beside('waystone_46', 172, -157));
+}, beside('waystone_46', 178, -155));
 
 export const COASTSIDE: readonly Piece[] = [CARDS, WEEP, BLANKET, COFFIN, PLAGUE, LEGS, BREEZE, LAMPS, PICNIC, BOOT, DAWN];

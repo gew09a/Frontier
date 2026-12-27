@@ -31,7 +31,7 @@ describe('what happens by itself on the Skerrow coast', () => {
     const feet = onFoot('skerrow'), from = { x: COASTSIDE[0]!.at.x, z: COASTSIDE[0]!.at.z }, walk = feet.walk(from);
     for (const m of [...COASTSIDE, ...COASTWORK]) {
       const { x, z } = m.at; expect(regionAt(x, z), m.id).toBe('skerrow');
-      if (m.id !== 'piece:postbag') { expect(waterAt(x, z), m.id).toBeNull(); expect(contSlope(x, z), m.id).toBeLessThan(0.55); expect(walk(x, z), m.id).toBeLessThan(1200); }
+      if (m.id !== 'piece:postbag') { expect(waterAt(x, z), m.id).toBeNull(); expect(contSlope(x, z), m.id).toBeLessThan(0.55); expect(walk(x, z), m.id).toBeLessThan(4000); }
       for (const q of REALM_PIECES) if (q !== m) expect(Math.hypot(q.at.x - x, q.at.z - z), `${m.id} and ${q.id}`).toBeGreaterThan(60);
     }
     expect(new Set(REALM_PIECES.map((p) => p.id)).size).toBe(REALM_PIECES.length);

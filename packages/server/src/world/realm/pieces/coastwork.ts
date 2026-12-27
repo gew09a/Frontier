@@ -71,20 +71,20 @@ const BOTTLES = 8, FLOATS_MS = 9000, WAITS_MS = 9000, NEXT_MS = 5200, CATCH_M = 
 /** Along the water's edge: where one stands to the knee, and where the sea is that they come from. */
 const strand = once((): readonly { at: P; from: P }[] => {
   const { x, z } = PLACES['skerrow:wrack_line' as PlaceId], out: { at: P; from: P; far: number }[] = [];
-  for (let dx = -110; dx <= 110; dx += 5) for (let dz = -110; dz <= 110; dz += 5) {
-    const p = { x: x + dx, z: z + dz }, d = depthAt(p.x, p.z); if (d < 0.12 || d > 0.7 || contSlope(p.x, p.z) > 0.45) continue;
+  for (let dx = -60; dx <= 150; dx += 3) for (let dz = -90; dz <= 60; dz += 3) {
+    const p = { x: x + dx, z: z + dz }, d = depthAt(p.x, p.z); if (d < 0.04 || d > 0.95 || contSlope(p.x, p.z) > 0.8) continue;
     // Out to where it gets deep.
-    for (let a = 0; a < 12; a++) { const q = { x: p.x + Math.sin((a / 12) * 6.283) * 17, z: p.z + Math.cos((a / 12) * 6.283) * 17 }; if (depthAt(q.x, q.z) > 0.9 && depthAt((p.x + q.x) / 2, (p.z + q.z) / 2) > d) { out.push({ at: p, from: q, far: Math.hypot(dx, dz) }); break; } }
+    for (let a = 0; a < 12; a++) { const q = { x: p.x + Math.sin((a / 12) * 6.283) * 15, z: p.z + Math.cos((a / 12) * 6.283) * 15 }; if (depthAt(q.x, q.z) > 1 && depthAt((p.x + q.x) / 2, (p.z + q.z) / 2) > d) { out.push({ at: p, from: q, far: Math.hypot(dx, dz) }); break; } }
   }
-  const [first] = out.sort((a, b) => a.far - b.far), near = first ? out.filter((o) => gap(o.at, first.at) < 34) : [], row: { at: P; from: P }[] = [];
-  for (const o of near) if (row.length < BOTTLES && row.every((r) => gap(r.at, o.at) > 5.5)) row.push(o);
+  const [first] = out.sort((a, b) => a.far - b.far), near = first ? out.filter((o) => gap(o.at, first.at) < 40) : [], row: { at: P; from: P }[] = [];
+  for (const o of near) if (row.length < BOTTLES && row.every((r) => gap(r.at, o.at) > 5)) row.push(o);
   return row;
 });
 const beach = once((): P => { const s = strand(); return s.length ? { x: s.reduce((a, o) => a + o.at.x, 0) / s.length, z: s.reduce((a, o) => a + o.at.z, 0) / s.length } : PLACES['skerrow:wrack_line' as PlaceId]; });
 const LETTERS = ['"Dear Mother, we lie off a most friendly coast."', '"They wave to us! All of them, all day."', '"A lady rowed out to us, and was worried about something."', '"We are to be in on Thursday. I have washed my shirt."', '"The goat is well. She does not like the cliffs."', '"Keep my dinner."'] as const;
 
 export const POSTBAG: Piece = {
-  id: 'piece:postbag', title: 'Post From the Charlotte', get at() { return beach(); }, r: 52, hush: 66, everyMs: 14 * 60_000,
+  id: 'piece:postbag', title: 'Post From the Charlotte', get at() { return beach(); }, r: 58, hush: 72, everyMs: 14 * 60_000,
   meant: (p) => p.level >= 15 && p.level <= 24 && strand().length >= 5 && heard(p, 'two_sails', 'rum') && !has(p, 'lit'),
   begin(zone, run) {
     run.text = 'Somebody small is standing in the water up to the knees, with a sieve'; run.of = POST;
@@ -117,10 +117,10 @@ export const POSTBAG: Piece = {
 
 // ── Along the cliff to the Cape, on the Thursday: whoever has the lamp goes in front ──
 
-const MEN = 6, BEHIND_M = 2.1, SEES_M = 10.5, PACE = 4.4, WALK_M = 84;
-/** The last stretch before the old light, on the side of the chapel. They have come over the Ling, and have been round this rock twice. */
+const MEN = 6, BEHIND_M = 2.1, SEES_M = 10.5, PACE = 4.4, WALK_M = 70;
+/** From behind the chapel to where one first sees the old light. They have come over the Ling, and have been round this rock twice. */
 const path = once((): readonly P[] => {
-  const s = siteById('skerrow_ruin_1')!, line = [[73, 98], [65, 76], [18, 29]].map(([x, z]): P => ({ x: s.x + x!, z: s.z + z! })), out: P[] = [];
+  const s = siteById('skerrow_ruin_1')!, line = [[135, 91], [74, 56]].map(([x, z]): P => ({ x: s.x + x!, z: s.z + z! })), out: P[] = [];
   for (let m = 0; m <= WALK_M; m += 2) { let left = m; for (let i = 1; i < line.length; i++) { const a = line[i - 1]!, b = line[i]!, d = gap(a, b); if (left <= d || i === line.length - 1) { out.push({ x: a.x + ((b.x - a.x) * left) / d, z: a.z + ((b.z - a.z) * left) / d }); break; } left -= d; } }
   return out;
 });
@@ -139,14 +139,14 @@ export const NOBODY: Piece = {
     if (!first) return 'bad';
     // On his back, and it goes where he goes.
     men.forEach((m, i) => { const k = kegs[i]; if (!k) return; k.move.x = m.move.x - Math.sin(m.move.yaw) * 0.42; k.move.z = m.move.z - Math.cos(m.move.yaw) * 0.42; k.move.yaw = m.move.yaw; lift(zone, k, m.move.y + 0.85); zone.grid.update(k); });
-    if (run.step === 0 && age > 3400) { says(zone, first, 'Who\'s that? Have you got a light? Go in FRONT, then! Not so fast!'); next(zone, run, 'Go before them to the Cape. They lose sight of you when you hurry'); }
+    if (run.step === 0 && age > 3400) { says(zone, first, 'Who\'s that? Have you got a light? Go in FRONT, then! Not so fast!'); next(zone, run, 'Go before them towards the Cape. They lose sight of you when you hurry'); }
     else if (run.step === 1) {
       const lead = [...crew].sort((a, b) => gap(a.move, l.at(-1)!) - gap(b.move, l.at(-1)!))[0], at = Math.min(run.done, l.length - 1), to = l[Math.min(at + 1, l.length - 1)]!; run.aim = l[Math.min(at + 4, l.length - 1)]!;
       // Somebody is before them, and near enough to be seen.
       const seen = !!lead && gap(lead.move, first.move) < SEES_M && gap(lead.move, l.at(-1)!) < gap(first.move, l.at(-1)!) + 1.5;
       if (seen) { if (stepTo(zone, first, to, PACE)) { run.done = Math.min(run.done + 1, l.length - 1); if (run.done % 8 === 0) says(zone, men[1 + ((run.done / 8) % (MEN - 1))] ?? first, SAID[(run.done / 8 - 1) % SAID.length]!); } } else { first.spd = 0; if (lead && Math.floor(age / 6000) !== Math.floor((age - 100) / 6000)) says(zone, first, 'Where\'s he gone? Stand still, everybody! Is that you?'); }
       men.forEach((m, i) => { if (!i) return; const before = men[i - 1]!; if (gap(m.move, before.move) > BEHIND_M) stepTo(zone, m, before.move, PACE + 0.6); else m.spd = 0; });
-      if (run.done >= l.length - 1) { says(zone, first, 'That\'s her. That\'s her steps! I know those steps!'); calls(zone, 'skerrow:loy', 'Mind the third one down! It\'s loose! It was always loose!'); for (const m of men) m.spd = 0; next(zone, run, 'They are taking their hats off to it'); }
+      if (run.done >= l.length - 1) { says(zone, first, 'There she is! I could find my way from here dead!'); calls(zone, 'skerrow:loy', 'Mind the third one down! It\'s loose! It was always loose!'); for (const m of men) m.spd = 0; next(zone, run, 'They are taking their hats off to it'); }
       else if (age > 105_000) { says(zone, first, 'We\'ll sit down here. We\'ll sit down, and wait till it gets light.'); next(zone, run, 'They have sat down where they are'); }
     } else if (run.step === 2 && age > 5000) return run.done >= l.length - 1 ? 'good' : 'bad';
     return zone.now - run.began > 125_000 ? 'bad' : null;
