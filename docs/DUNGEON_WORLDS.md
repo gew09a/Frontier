@@ -57,6 +57,19 @@ Nobody passes one by himself; the keeper of the game sends back what is not good
 2. **The rough shape**, walked through as a player. It has to impress in grey. If it does not, no light will save it. The owner sees it.
 3. **The finished thing**, played whole, both lines, every secret, every fork, with one, three and five, and at the Potato setting; looked at next to the picture painted on the first day.
 
+## Where it lies: most of them under the sky
+
+The owner: "I don't want ALL the dungeons to be down/underground. There can be a section of the world that is inaccessible that roughly matches the size of the dungeon, for example. But it needs to be naturally inaccessible in a way that doesn't feel cheap."
+
+- **At most every third one lies under the ground,** and never two in a row by level. The others are islands, valleys, walled towns, cliffs, crowns, craters, coves, ruins on a height: open to weather, daylight, evening, stars.
+- **It is there.** An open dungeon is a piece of the continent, as large outside as inside. From the roads around one sees it: its towers, its smoke, its own weather, birds over it, a light at night. From inside one sees the country one came from, with the same mountains in the same places, and the town with its lamps where it lies. That is what makes it a place, and it is worth more than any gate.
+- **What keeps people out is what the place is.** The sea round it, with surf on rocks on every side but one. Walls of rock that this country has anyway, and that nobody climbs anywhere. A gorge whose bridge fell in the story. A bog in which people sink, seen to do so. The walls of a town that were built to keep people out. A wood that has grown shut over a road that still stands on the maps. The test: take the dungeon away; would the land still look like this? If not, it is a fence.
+- **Never:** an invisible wall. A rim of the same height all round. A lonely gate in an open field that one could walk round. A sentence that says one may not go there. A mountain put down only to hide something.
+- **One way in, and it has a reason,** told by the country before the dungeon says a word: the one boat that goes over, the stair the masons left, the ferryman who will not wait, the breach the siege made. One comes in where a person would.
+- **From the air** (from the day somebody can fly): one sees the same place from above and may fly there. Coming down into it is a way in: whoever crosses its rim is in his party's copy of it, at the door. It is never empty, never flat, never a hole in the map.
+- **Its edge from inside** follows the same rules. One can look over it, not walk off it, and one sees why.
+- Those under the ground open at least once: to a sky, to daylight, or to something that takes its place.
+
 ## What it must not be
 
 - A room that is a rectangle with a door in the middle of a wall. A corridor between two of them. A ring of anything round a middle.
