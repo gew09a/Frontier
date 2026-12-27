@@ -101,7 +101,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['tomb_row*3', 'stone_row*2', 'bone_field'],
   },
   broken_stair: {
-    name: 'The Broken Stair', blurb: 'The way up to the Table, for kings. The Table has been shedding steps ever since.', levels: [34, 35], at: by('sunscar_landmark_1', 'se', 240, { want: 'flat', within: 90 }), r: 185,
+    name: 'The Broken Stair', blurb: 'The way up to the Table, for kings. The Table has been shedding steps ever since.', levels: [34, 35], at: by('sunscar_landmark_1', 'se', 240, { want: 'flat', within: 90 }), r: 185, heart: 'mind_the_last_step',
     packs: [{ who: ['table_stone'], share: 3 }, { who: ['mirror_blade', 'mirror_blade'], share: 1 }, { who: ['doorman'], share: 1 }, { who: ['buried_archer', 'servant'], share: 2 }], every: 42,
     grounds: ['tomb_row*2', 'tor*2', 'robbers', 'stone_row'],
   },
