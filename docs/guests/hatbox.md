@@ -25,7 +25,8 @@ What one learns on the way: a court sent it (Elderwood). The Letter Office in Da
 |---|---|
 | Quests onward, all countries | written |
 | The box, levels 8 to 26, six countries, 24 quests | written |
-| The box, 24 to 50 | next |
+| The box, 24 to 37, Amberveldt to Frostmere, 19 quests | written |
+| The box, 35 to 50 | next |
 
 `packages/shared/test/hatbox.test.ts` holds the shape of both.
 

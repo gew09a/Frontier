@@ -212,7 +212,7 @@ Merchants: `vendors: { arms: { title: 'Cutler and Daughter', goods: ['potion'], 
       pay: { gear: ['weapon', 'trinket'], rarity: 'rare' },
     }
 
-`ender` is whoever wants to hear of it, the giver if left out. `after`: what must be done first. `minLevel` is two below `level` unless you say otherwise. `hard`: better not alone. A quest with a hold of the Host in it is always `hard`, and nobody is offered it below its level. `group: 3`: meant for so many. `classId: 'mage'`: only for them.
+`ender` is whoever wants to hear of it, the giver if left out. `after`: what must be done first. `minLevel` is one below `level` unless you say otherwise: nobody is sent above himself, and so everybody is told things in the order of the levels. `hard`: better not alone. A quest with a hold of the Host in it is always `hard`, and nobody is offered it below its level. `group: 3`: meant for so many. `classId: 'mage'`: only for them.
 
 ### The thread
 
