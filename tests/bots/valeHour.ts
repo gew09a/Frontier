@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import {
-  ABILITIES, AREAS, BRIARVALE, CONTINENT, isMeant, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, regionAt, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, roomTaken, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale, CAVES, UNDER_M, sheetOf, trueDx, trueX, getsUp, isWall, spotOf,
+  onFoot, ruled, ABILITIES, AREAS, BRIARVALE, CONTINENT, isMeant, ENEMIES, FINDS, FIND_KINDS, GOODS, PLACES, TOOL, bookOf, choicesOf, contRoadDistance, regionAt, isRead, placeAt, standOf, INVENTORY_SIZE, LESSONS, NOOKS, PEOPLE, PLAYER_RADIUS, PLAYER_SPEED, RIDE, STEEDS, TALES, VALE_BOUNDS, VENDORS, areaAt, compare, siteById, byStone, siteName, wearProblem, goalOpen, lessonState, lineOfSightBlocked, endOf, enderOf, roomTaken, taleGifts, valeRoadDistance, type AreaId, type Bounds, type ClassId, type HoldId, type PlaceId, type RegionId, type ZoneDef, type CollisionWorld, type EnemyId, type PersonId, type ServerMsg, type TaleDef, type TaleId, type TaleGoal, type WireTale, CAVES, UNDER_M, sheetOf, trueDx, trueX, getsUp, isWall, spotOf,
 } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../packages/server/src/sim/entities.ts';
@@ -97,8 +97,8 @@ export class Ways {
   /** Whoever has barred every way out for himself was wrong about one of them. */
   private unbar(): boolean { if (this.barred.size === 0) return false; for (const n of this.barred) this.free[n] = 1; this.barred.clear(); return true; }
   find(from: Spot, to: Spot, reach: number): Spot[] | null { return this.search(from, to, reach) ?? (this.unbar() ? this.search(from, to, reach) : null); }
-  /** Can one walk up there? Down always. By the rule of the feet themselves: a wall is asked of the ground, nobody gets up one at a slant, and nobody walks along the face of one either (`open`, `straight`): he slides down it. */
-  private climbs(a: Spot, b: Spot): boolean { return getsUp(this.world, a.x, a.z, b.x, b.z, 0.92); }
+  /** Can one walk up there? Down always. By the rule of the feet themselves: a wall is asked of the ground, and nobody gets up one at a slant. */
+  private climbs(a: Spot, b: Spot): boolean { return getsUp(this.world, a.x, a.z, b.x, b.z, 0.86); }
   straight(a: Spot, b: Spot): boolean {
     if (!this.climbs(a, b)) return false;
     const n = Math.ceil(dist(a, b) / 0.5);
@@ -161,7 +161,7 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   let ways = above, under: Ways | null = null;
   const mapFor = (): void => { ways = sheetOf(p.move.x) === 0 ? above : under ??= new Ways(zone.collision, { ...land, cell: 0.8, road: () => Infinity, bounds: { minX: land.bounds.minX + UNDER_M, maxX: land.bounds.maxX + UNDER_M, minZ: land.bounds.minZ, maxZ: land.bounds.maxZ } }); };
   // Getting ready sends one off to one's country; from there to the person with whom it begins.
-  if (land.level > 1) { makeReady(a.world, p, land.level); /* That takes him to the country's town first. Nobody there has seen him, and he has not seen it. */ if (land.as) p.level = 1; a.run(5000); if (land.from) p.ways = []; }
+  if (land.level > 1) { makeReady(a.world, p, land.level, undefined, !!land.from); /* Without a place of his own that takes him to the country's town first. Nobody there has seen him, and he has not seen it. */ if (land.as) p.level = 1; a.run(5000); if (land.from) p.ways = []; }
   if (land.done) p.tales = { active: [], done: [...land.done] };
   if (land.as) { const o = land.as; setLevel(zone, p, o.level); Object.assign(p, { tales: o.tales, inv: o.inv, skills: o.skills, finds: o.finds }); p.self.xp = o.xp; refreshBuild(p); recalcStats(p); }
   if (land.from) { teleportPlayer(zone, p, land.from.x, land.from.z); a.run(3000); }
@@ -203,7 +203,10 @@ export function playHour(classId: ClassId, minutes: number, seed = 1, log: (t: s
   function* stands(ms: number, part: string): Step { out.window[part] = (out.window[part] ?? 0) + ms; yield* wait(ms, 'read'); }
   function* wait(ms: number, what: What): Step { const until = a.now + ms; s.halt(); while (a.now < until) yield what; }
   /** Those one cannot get at from where one is. */
-  const never = new WeakSet<EnemyEntity>();
+  // Whom he has given up; and in a country of walls whoever stands on a ledge no feet get to. Anybody sees that, and looks for another goat.
+  const gaveUp = new WeakSet<EnemyEntity>(), feet = land.id && ruled(land.id) ? onFoot(land.id) : null, where = new WeakMap<EnemyEntity, Spot & { no: boolean }>();
+  const onLedge = (e: EnemyEntity): boolean => { if (!feet || sheetOf(e.move.x) !== 0) return false; const w = where.get(e); if (w && dist(w, e.move) < 3) return w.no; const no = regionAt(e.move.x, e.move.z) === land.id && !feet.reach(e.move.x, e.move.z, 2.5); where.set(e, { x: e.move.x, z: e.move.z, no }); return no; };
+  const never = { add: (e: EnemyEntity): void => { gaveUp.add(e); }, has: (e: EnemyEntity): boolean => gaveUp.has(e) || onLedge(e) };
   /** Somebody with a skull beside the name, too close to this spot for comfort. */
   const boss = (at: Spot, r = 24): boolean => [...zone.enemies.values()].some((e) => e.state !== 'dead' && e.def.rank !== 'normal' && p.level < e.level + 2 && dist(e.home, at) < r);
   const attackers = (): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.state === 'combat' && e.target === p.id && far(e) < 40 && !(never.has(e) && far(e) > 5)).sort((x, y) => far(x) - far(y));
