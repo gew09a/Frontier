@@ -361,7 +361,7 @@ the way through each, packs, how many of them can be gone round, and where 30 m 
 | Seen in the real client, in the abbey's valley: steps, town, mere, bridges over streets, tiers over tiers, the camera between two floors, the map | walked from the door to the undercroft without one correction of the feet, on plain graphics. **Not seen:** the distance shown on a target across tiers |
 | Clocks, senses, rounds, calls, words, lines, hiding, rides, doors that let in, beds near the living | stands, tested on the server (`server/test/widePulse.test.ts`); in the real client only the line and the clock have been seen |
 | Many people in one place: the abbey's valley with 256 heads in 52 packs, ten rounds, five players in five corners: 0.4 to 0.9 ms a tick, 17 to 26 kB a second for each player | measured in processor time |
-| Floors that go up and down by a cord or a clock (`lifts`), air that lifts or lets one down slowly (`vents`), wind that carries whoever jumps (`winds`) | stands, tested; hoist and raft seen in the real client, but nothing draws them yet |
+| Floors that go up and down by a cord or a clock (`lifts`), air that lifts or lets one down slowly (`vents`), wind that carries whoever jumps (`winds`) | stands, tested; hoist, raft and sail seen in the real client, but nothing draws them yet |
 | Land cut out of the country (`country`) | stands, tested against the real country (`server/test/countryDungeon.test.ts`) |
 | The proof-reader knows clocks, senses, rounds, calls, lines, lifts, rides | stands, tested (`shared/test/widePulse.test.ts`) |
 | People who are nobody's enemies (`folk`): where they are | stands, tested; nobody draws them yet |
