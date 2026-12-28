@@ -303,6 +303,17 @@ Measured on one machine without a graphics card, processor slowed down six times
 - **Materials for all sixteen countries:** 54 of them, and 32 recipes one finds there. They are laid out in a country the next time it is settled.
 - **"In Step"** (Dawnreach, 23) sent everybody to a stone in the Pale Waste, 3.5 km away. Mended, and a test looks at every goal that names a stone by number.
 
+**Three countries with a thread, and a friend's work counts for both (M12, round nine), 2026-12-27, night.**
+- **The Sallowfen, Skerrow and Hollowdown** have what Briarvale has: one story that leads through the whole country, one piece of work beside every page of it, and people of that country who come up to whoever has been alone for some minutes. The fen has a light that goes up in the south after dark, for everybody at the same moment; Skerrow has twelve tides till Thursday and a ship with her lamps lit; Hollowdown has twenty new meetings and two middles, an eel trap of eight metres among them. The words of all three are fewer and clearer.
+- **Together:** what one friend uses up or picks up for a quest counts for the others within 60 m too, as a kill did before. A friend's frame points to him and says the metres; whoever is through with a piece of work reads who still needs something. The quest list and the arrow are where they were after a lost connection, and a reload or a slip on "back" leads straight into the world again.
+- **The arrow** asks whether its way can be walked. It no longer leads up a wall or into a town that lies on the other side of one.
+- **Weak computers:** a card gets the size of picture it can keep up with, "Auto" begins with light graphics where the graphics sit in the processor and goes up as long as that goes well. No real Chromebook has been measured yet.
+- **The server** has less to do in a step (hubs and holds are asked twice a second, strongholds are laid out before the first player comes), and the report `[slow]` says what a long step was made of.
+- **For the owner alone:** Accounts, the last page of the desk (F10): every account with its characters, when it was last here, how long it has played, who is on now. No hashes, no tokens, no addresses (migration 022).
+- **Towns keep their buildings when the land is worked over:** every building goes along to the nearest free lot of its size, once, and the save says where each lot lay.
+- **Under the hood, nothing to be seen yet:** land, floors one over another, edges, falls and ropes for dungeons (`docs/dungeon-ground.md`), and what a dungeon has to be from now on (`docs/DUNGEON_WORLDS.md`).
+- **Known:** `landSense`, `landStands` and `landWays` name some places in the fen, Skerrow and the Elderwood where the land is still the old one; these countries are laid on new land next.
+
 **A second Claude may help (2026-12-26, evening).** `CLAUDE.md` sends whoever comes to the right page: `GUEST.md` for somebody who builds one closed piece in a private repository of its own (a dungeon first), `HANDOFF.md` for whoever goes on with the whole. `scripts/guest/check.mjs` sends back every change outside the piece, here and on GitHub (`.github/workflows/guest.yml`, on pull requests against `source`; it only reads). The dungeon bots play other dungeons too (`--hall=<id>`). Nothing in the game itself has changed.
 
 Known gaps in it:
