@@ -1,6 +1,7 @@
 import { OUTSIDE_AT } from '../pieces/abbeyOutside.ts';
 import { TERRACES_AT } from '../pieces/abbeyTerraces.ts';
 import { CHURCH } from './abbeyChurch.ts';
+import { COURSE } from '../pieces/abbeyTown.ts';
 import { STONES } from '../world/gothic.ts';
 import { ROCK_PAINTS } from '../world/paint.ts';
 import { ROCKS } from '../world/rock.ts';
@@ -29,6 +30,7 @@ export const ABBEY_LOOK: Look = {
   rock: { kind: ROCKS.lime, paint: ROCK_PAINTS.lime, seed: 7, cell: 1.25 },
   hollows: [{ shape: VALLEY, floor: -12, top: 62 }],
   stands: { falls: 2.4, bed: -8 },
+  flat: [{ x: 45.8, z: 72.8, r: 2.5 }],
   mere: { y: -2, mirror: 0.5 },
   sky: {
     y: 56, x0: -170, z0: -190, x1: 160, z1: 190, current: [[70, 150], [58, 88], [20, 50], [4, 4], [22, -88]], broad: 39, drain: [22, -88], deep: '#0f1d20', bright: '#5c8f87', net: '#8cbcb0', nets: 0.55, toll: { at: [22, -88], clock: { id: 'bell', phase: 'still' }, every: 90, then: { boss: 'precentor', every: 45 } }, still: 'abbot',
@@ -41,6 +43,12 @@ export const ABBEY_LOOK: Look = {
   niches: [{ rooms: ['rows', 'empty_rows'], rows: 4, high: 1.18, stone: STONES.blue, lit: (x, z) => (z > -150 && x > -24 ? 0 : z < -200 ? Math.max(0, Math.min(0.94, (6 - x) / 9)) : 0.94), taken: (x, z) => (z > -150 && x > -24 ? 0.12 : 0.95) }],
   pages: { boss: 'scrivener', x: -10, z: -10, wide: 90, deep: 110, low: 2, high: 50, many: 420, size: 0.34, hue: '#e9e2cc' },
   bare: ['washing', 'dorter', 'refectory', 'kitchen', 'library', 'gatehouse', 'nave', 'crossing', 'choir', 'door', 'gallery', 'screen'],
+  breath: [
+    // The wine is warm: nobody has let it stand for sixty years.
+    { kind: 'steam', line: COURSE, up: 0.2, each: 1.7, high: 1.7, hue: '#a98482', much: 0.2, wide: 0.35 },
+    // What comes through the roof of the Rows, and over the lake.
+    { kind: 'drops', line: [[-34, -150], [-37, -182], [-16, -203], [24, -200], [30, -170], [4, -160]], at: 7, each: 9, high: 12, hue: '#9fc4bc', much: 0.55, wide: 6 },
+  ],
   lamps: [
     // What the Fall does to everything round it, and what the river lets down along its current.
     { x: 22, z: -88, at: 5, hue: TEAL, k: 3.2, reach: 46 }, { x: 22, z: -88, at: 26, hue: RIVER, k: 2.2, reach: 70 }, { x: 40, z: 60, at: 48, hue: RIVER, k: 1.4, reach: 70 }, { x: 8, z: 0, at: 46, hue: RIVER, k: 1.5, reach: 80 },

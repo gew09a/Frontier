@@ -8,7 +8,7 @@ import type { V3 } from './field.ts';
 export interface Piece { geo: THREE.BufferGeometry; at: V3 }
 
 /** Those corners and triangles of `g` that `list` names (three to a triangle), round their own middle. */
-function taken(g: THREE.BufferGeometry, list: readonly number[], at: V3): THREE.BufferGeometry {
+function taken(g: THREE.BufferGeometry, list: ArrayLike<number>, at: V3): THREE.BufferGeometry {
   const n = g.getAttribute('position').count, to = new Int32Array(n).fill(-1), from: number[] = [], idx = new Uint32Array(list.length);
   for (let i = 0; i < list.length; i++) { const v = list[i]!; if (to[v]! < 0) { to[v] = from.length; from.push(v); } idx[i] = to[v]!; }
   const out = new THREE.BufferGeometry();
@@ -22,9 +22,8 @@ function taken(g: THREE.BufferGeometry, list: readonly number[], at: V3): THREE.
   return out;
 }
 const middleOf = (g: THREE.BufferGeometry): V3 => { if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox!; return [(b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2]; };
-const every = (g: THREE.BufferGeometry): number[] => Array.from(g.index!.array);
 /** The whole of it round its middle. */
-export function centred(geo: THREE.BufferGeometry, at: V3 = middleOf(geo)): Piece { const out = taken(geo, every(geo), at); geo.dispose(); return { geo: out, at }; }
+export function centred(geo: THREE.BufferGeometry, at: V3 = middleOf(geo)): Piece { const out = taken(geo, geo.index!.array, at); geo.dispose(); return { geo: out, at }; }
 
 /** `full` and what stands for it from afar, cut along the same lines. What is only in one of the two goes with the nearest cell that has both. */
 export function cells(full: THREE.BufferGeometry, plain: THREE.BufferGeometry | null, size = 26): { geo: THREE.BufferGeometry; plain?: THREE.BufferGeometry; at: V3 }[] {

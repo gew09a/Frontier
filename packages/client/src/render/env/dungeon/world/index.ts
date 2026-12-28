@@ -14,6 +14,7 @@ import type { DistrictLook, Look } from '../looks/types.ts';
 import { thingSteps } from '../things.ts';
 import { createTurns } from '../turns.ts';
 import { createHallWater } from '../water.ts';
+import { createBreath } from './breath.ts';
 import { closedIn } from './lens.ts';
 import { IN_WATER } from './mere.ts';
 import { createPages } from './pages.ts';
@@ -40,6 +41,7 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
   const object = new THREE.Group(), rig = createLightRig(18), live = createLiveLamps(lamps, light, rig), air = createAir({ props: [], rooms: def.rooms, floors: [] }, g, [], lamps);
   object.name = `env:${id}`; object.userData.parts = place.parts; object.userData.counts = place.counts; object.add(place.object, things.mesh, gates.object, water.object, turns.object, air.object, rig.group, live.object);
   const pages = look.pages && !PLAIN ? createPages(look.pages) : null; if (pages) object.add(pages.mesh);
+  const breath = look.breath ? createBreath(look.breath, (x, z) => { const y = g.height(x, z); return Number.isFinite(y) ? y : 0; }) : null; if (breath) object.add(breath.mesh);
   object.traverse((o) => { if ((o as THREE.Light).isLight) o.layers.enable(IN_WATER); });
   water.refresh(rooms); gates.refresh(rooms); turns.refresh(rooms); air.refresh(rooms);
 
@@ -63,10 +65,11 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
       // What the whole place does at once follows from the server's clock and from who has fallen: nobody has to be told.
       const down = (boss: string | undefined): boolean => boss !== undefined && state?.bosses[boss as never] === 'down', ease1 = (v: number, to: number, s: number): number => v + (to - v) * (1 - Math.exp(-dt / s)), toll = look.sky?.toll;
       if (toll) { const c = toll.clock && def.clocks?.find((q) => q.id === toll.clock!.id), w = c && state?.clocks?.[c.id], every = (down(toll.then?.boss) ? toll.then!.every : toll.every) * 1000, still = down(look.sky?.still), since = still || w?.stands !== undefined ? 1e6 : c && w ? sinceIn(c, toll.clock!.phase, clock() - w.from) : (((clock() - (state?.startedAt ?? 0)) % every) + every) % every / 1000; riverUniforms.uToll.value = since; riverUniforms.uTollAt.value.set(toll.at[0], toll.at[1], 0, 60); riverUniforms.uDuck.value = still ? 0 : Math.min(1, since / 0.12) * Math.exp(-Math.max(0, since - 0.5) * 1.6); riverUniforms.uStill.value = ease1(riverUniforms.uStill.value, still ? 1 : 0, 5); }
+      breath?.update(place.fog);
       if (pages) { pages.much = ease1(pages.much, down(look.pages!.boss) ? 1 : 0, 12); pages.update(place.fog); }
       for (const [i, f] of place.falls.entries()) { const p = look.falls?.[i]?.pool, level = p ? water.level(p.id) : null; if (p && level !== null) f.full += (Math.max(0, Math.min(1, (level - p.choked) / (p.full - p.choked))) - f.full) * Math.min(1, dt * 0.8); }
       gates.update(dt); turns.update(dt, clock()); water.update(dt, clock(), mood.fog, mood.fogNear, mood.fogFar); live.update(dt, timeSec, x, y, z, def.rooms[0]!.id, rooms); air.update(x, y, z, mood.fog, mood.fogNear, mood.fogFar, bell?.id ?? ''); rig.follow(focus);
     },
-    dispose() { viewFocus.on = false; wet.value = 0.6; object.removeFromParent(); pages?.dispose(); riverUniforms.uToll.value = 1e6; riverUniforms.uDuck.value = riverUniforms.uStill.value = 0; place.dispose(); things.dispose(); gates.dispose(); water.dispose(); turns.dispose(); air.dispose(); live.dispose(); rig.dispose(); },
+    dispose() { viewFocus.on = false; wet.value = 0.6; object.removeFromParent(); pages?.dispose(); breath?.dispose(); riverUniforms.uToll.value = 1e6; riverUniforms.uDuck.value = riverUniforms.uStill.value = 0; place.dispose(); things.dispose(); gates.dispose(); water.dispose(); turns.dispose(); air.dispose(); live.dispose(); rig.dispose(); },
   };
 }

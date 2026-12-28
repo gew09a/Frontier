@@ -11,8 +11,8 @@ const TURNS = new Uint8Array(256), HILLS = new Float32Array(256); { for (let i =
 export function swell(x: number, y: number, z: number, salt = 0): number {
   const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), u = ease(x - i), v = ease(y - j), w = ease(z - k), s = i + salt * 57;
   const p = TURNS[s & 255]!, q = TURNS[(s + 1) & 255]!, p0 = TURNS[(p + j) & 255]!, p1 = TURNS[(p + j + 1) & 255]!, q0 = TURNS[(q + j) & 255]!, q1 = TURNS[(q + j + 1) & 255]!;
-  const h = (n: number): number => HILLS[TURNS[(n + k) & 255]!]!, g = (n: number): number => HILLS[TURNS[(n + k + 1) & 255]!]!;
-  const a0 = h(p0), a = a0 + (h(q0) - a0) * u, b0 = h(p1), b = b0 + (h(q1) - b0) * u, c0 = g(p0), c = c0 + (g(q0) - c0) * u, d0 = g(p1), d = d0 + (g(q1) - d0) * u, f = a + (b - a) * v;
+  const a0 = HILLS[TURNS[(p0 + k) & 255]!]!, b0 = HILLS[TURNS[(p1 + k) & 255]!]!, c0 = HILLS[TURNS[(p0 + k + 1) & 255]!]!, d0 = HILLS[TURNS[(p1 + k + 1) & 255]!]!;
+  const a = a0 + (HILLS[TURNS[(q0 + k) & 255]!]! - a0) * u, b = b0 + (HILLS[TURNS[(q1 + k) & 255]!]! - b0) * u, c = c0 + (HILLS[TURNS[(q0 + k + 1) & 255]!]! - c0) * u, d = d0 + (HILLS[TURNS[(q1 + k + 1) & 255]!]! - d0) * u, f = a + (b - a) * v;
   return f + (c + (d - c) * v - f) * w;
 }
 /** Two of them on top of each other, 0..1. */
