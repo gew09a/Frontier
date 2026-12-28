@@ -1,3 +1,4 @@
+import { AT_HOME } from '../which.ts';
 import type { ArmorClass, GearSlot, ItemSlot, WeaponType, WornGear } from './types.ts';
 
 /**
@@ -42,6 +43,8 @@ export type Band = 0 | 1 | 2 | 3 | 4 | 5;
 /** First item level of each band. */
 export const BAND_FROM: readonly number[] = [1, 8, 16, 25, 34, 43];
 export const bandOf = (ilvl: number): Band => {
+  // By how good it is, in the second world: crude, plain, good, fine, peerless.
+  if (!AT_HOME) return ilvl <= 12 ? 0 : ilvl <= 14 ? 1 : ilvl <= 16 ? 2 : ilvl <= 18 ? 3 : 4;
   let b = 0;
   while (b < 5 && ilvl >= BAND_FROM[b + 1]!) b++;
   return b as Band;
@@ -188,6 +191,7 @@ const plainWeapons = (Object.keys(WEAPONS) as WeaponType[]).flatMap((t) => MAKES
 
 const NAMED_WEAPONS: readonly StyleDef[] = [
   // Off the battlefield (frontline/gear/arms.ts)
+  ...MAKES.map((m, i) => special(`crossbow_${m}`, 'bow', i === 0 ? 'bow_crude' : `crossbow_${MAKES[i - 1]}`, i as Band, ['A sawn-off beam, a cart spring and a door bolt.', 'A plain stock, a steel bow, a stirrup for the boot.', 'A bound stock, broad limbs, a crank at the side.', 'Engraved side plates, limbs of horn and steel.', 'Runes along the groove. It is never quite still.', 'A siege engine for one, and it glows where the bolt lies.'][i]!, MAKE_COLOURS[i]!)),
   special('maul_brute', 'maul', 'maul_crude', 1, 'A boulder on a young tree, held on with chain. It was made for somebody twice as big.', ['iron']),
   // Briarvale
   special('greatsword_hollow', 'greatsword', 'greatsword_fine', 2, 'The Hollow King\'s own: a green-black blade with a hole where the heart of it was.', ['verdigris']),
@@ -222,6 +226,9 @@ export const STYLES: Readonly<Record<string, StyleDef>> = Object.fromEntries([..
 /** The six families of an armour class or of cloaks, or the six makes of a weapon, ragged first. */
 export const familiesOf = (kind: StyleKind): readonly StyleDef[] => PLAIN[kind];
 const PLAIN = Object.values(STYLES).reduce((m, s) => { if (!s.like) (m[s.kind] ??= []).push(s); return m; }, {} as Record<StyleKind, StyleDef[]>);
+
+/** How a weapon of this make looks: by what it is, where that has a look of its own, else by its kind. */
+export const weaponStyle = (b: { id: string; weapon?: WeaponType }, band: Band): StyleDef => STYLES[`${b.id}_${MAKES[band]}`] ?? STYLES[`${b.weapon}_${MAKES[band]}`]!;
 
 const PLACE: Readonly<Partial<Record<ItemSlot, string>>> = { twohand: 'mainhand' };
 export const lookKey = (slot: ItemSlot, style: string, palette: string): string => `${PLACE[slot] ?? slot}/${style}/${palette}`;

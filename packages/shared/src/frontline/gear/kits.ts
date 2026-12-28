@@ -1,33 +1,33 @@
 import type { Known } from '../../data/training.ts';
 import type { ClassId } from '../../data/types.ts';
-import type { ItemInstance, WeaponType } from '../../items/types.ts';
+import type { ItemInstance } from '../../items/types.ts';
 import { LEARNED_AT, SKILL_RANK } from './ranks.ts';
 
 /**
  * The weapon in somebody's hands decides two of his abilities. The first of a class is how it has always fought; the other
  * one takes two buttons away and gives two others, in the same places on the bar.
  */
-export type KitId = 'shield' | 'greataxe' | 'ember' | 'orb' | 'longbow' | 'knives' | ArmsId;
+export type KitId = 'shield' | 'greataxe' | 'ember' | 'orb' | 'longbow' | 'crossbow' | ArmsId;
 /** Weapons that belong to nobody: taken up from the battlefield, used up, gone (arms.ts). */
 export type ArmsId = 'brutes_maul';
 type Pair = readonly [string, string];
 export interface KitDef {
   id: KitId; name: string; /** One line for whoever is choosing. */ blurb: string;
   /** Null: whoever has it in his hands. */ classId: ClassId | null;
-  /** What is held for it. The first one of a class is for everything else. */ weapons: readonly WeaponType[];
+  /** What is held for it, by the ids of items/bases.ts. The first one of a class is for everything else. */ weapons: readonly string[];
   /** The two abilities it brings. They lie in the places of whatever two were there before. */ pair: Pair;
 }
 export const KITS: Readonly<Record<KitId, KitDef>> = {
   shield: { id: 'shield', classId: 'warrior', name: 'Sword and Shield', blurb: 'Hold the line. Bash whoever is casting, slam whoever is not looking.', weapons: ['shield'], pair: ['shield_bash', 'shield_slam'] },
   greataxe: { id: 'greataxe', classId: 'warrior', name: 'Great Axe', blurb: 'Haul them out of their ranks and fell them where they stand.', weapons: ['greataxe', 'maul', 'greatsword'], pair: ['hook_and_haul', 'fell'] },
   ember: { id: 'ember', classId: 'mage', name: 'Ember Staff', blurb: 'Stand still and burn it all down.', weapons: ['staff'], pair: ['firebolt', 'meteor'] },
-  orb: { id: 'orb', classId: 'mage', name: 'Frost Orb', blurb: 'Never stand still, and let them wade.', weapons: ['orb'], pair: ['firebolt', 'meteor'] },
+  orb: { id: 'orb', classId: 'mage', name: 'Frost Orb', blurb: 'Never stand still, and let them wade.', weapons: ['orb'], pair: ['cold_needles', 'slow_moon'] },
   longbow: { id: 'longbow', classId: 'ranger', name: 'Longbow', blurb: 'From far away, and only once if you can help it.', weapons: ['bow'], pair: ['quick_shot', 'aimed_shot'] },
-  knives: { id: 'knives', classId: 'ranger', name: 'Two Knives', blurb: 'Close enough to hear them breathe.', weapons: ['offblade'], pair: ['quick_shot', 'aimed_shot'] },
+  crossbow: { id: 'crossbow', classId: 'ranger', name: 'Heavy Crossbow', blurb: 'Stand, crank, and nothing stays where it was.', weapons: ['crossbow'], pair: ['crank_bolt', 'through_the_lot'] },
   brutes_maul: { id: 'brutes_maul', classId: null, name: 'Brute\'s Maul', blurb: 'It was never made for somebody your size.', weapons: [], pair: ['maul_crush', 'maul_hurl'] },
 };
 const PLAIN: Readonly<Record<ClassId, KitId>> = { warrior: 'shield', mage: 'ember', ranger: 'longbow' };
-const OTHER: Readonly<Record<ClassId, KitId>> = { warrior: 'greataxe', mage: 'orb', ranger: 'knives' };
+const OTHER: Readonly<Record<ClassId, KitId>> = { warrior: 'greataxe', mage: 'orb', ranger: 'crossbow' };
 export const plainKit = (c: ClassId): KitId => PLAIN[c];
 
 /** By what is in the hands: the other way of the class as soon as something of its kind is held. */

@@ -4,7 +4,7 @@ import type { ClassId } from '../data/types.ts';
 import type { Rng } from '../rng.ts';
 import { ITEM_BASES, madeFor, usableBy, BASE_LIST } from './bases.ts';
 import { CLOAK_ARMOR, PER_POINT, SHIELD_ARMOR, SUIT_ARMOR, SUIT_SHARE, bulkOf, itemPoints, levelNeeded } from './budget.ts';
-import { COUNTRY_COLOURS, MAKES, PALETTES, STYLES, bandOf, familiesOf, lookKey, type Band } from './looks.ts';
+import { COUNTRY_COLOURS, PALETTES, STYLES, weaponStyle, bandOf, familiesOf, lookKey, type Band } from './looks.ts';
 import { nameOf } from './names.ts';
 import { PLAIN_SHARES, WEAPON_POWER, isArm, makerOf, profilesFor, sharesFor, type ProfileId, PROFILES, type Shares } from './profiles.ts';
 import { GEAR_SLOTS, type ArmorClass, type ArmorSlot, type Bind, type GearRole, type GearSlot, type ItemBase, type ItemInstance, type ItemStats, type Rarity } from './types.ts';
@@ -88,7 +88,7 @@ const SHADES: Readonly<Record<Rarity, readonly [from: number, to: number]>> = { 
 const LOCAL = 0.75;
 const localColour = (all: readonly string[], ilvl: number): string | undefined => { let c = COUNTRY_COLOURS[0]![1]; for (const [from, p] of COUNTRY_COLOURS) if (ilvl >= from) c = p; return c.find((p) => all.includes(p)); };
 function lookOf(b: ItemBase, band: Band, ilvl: number, rarity: Rarity, rng: Rng, palette?: string): string {
-  const style = b.weapon ? STYLES[`${b.weapon}_${MAKES[band]}`]! : b.armor ? familiesOf(b.armor)[band]! : b.slot === 'back' ? familiesOf('cloak')[band]! : STYLES.jewel!;
+  const style = b.weapon ? weaponStyle(b, band) : b.armor ? familiesOf(b.armor)[band]! : b.slot === 'back' ? familiesOf('cloak')[band]! : STYLES.jewel!;
   const all = style.palettes, die = rng();
   // Plainest first in every list: the better the thing, the further down one looks.
   const [from, to] = SHADES[rarity], local = b.armor || b.weapon || b.slot === 'back' ? localColour(all, ilvl) : undefined, any = all[Math.min(all.length - 1, Math.floor((from + die * (to - from)) * all.length))]!;

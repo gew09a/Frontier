@@ -23,6 +23,36 @@ export const KIT_FX: Readonly<Record<string, AbilityFx>> = {
     ],
     impactGround: [shock('haze', 0.5, 2.2, 320)],
   },
+  // Off the rim of the orb, one after the other, flat and quick.
+  cold_needles: {
+    release: [{ k: 'arc', style: 'ring', plane: 'wall', ramp: 'frost', stage: [0, 2], ms: 200, r: [0.6, 0.15], width: [0.14, 0.05], hold: 0.3 }, star('frost', 0.3, 0.9, 110)],
+    bolt: { head: 'prism', ramp: 'frost', size: 0.2, spin: 3, streak: [2.8, 0.14], halo: 0.5, trail: { every: 1.1, spec: { shape: 'shard', n: 1, ramp: 'frost', stage: [0, 1.8], glow: 0.7, life: [240, 420], size: [0.03, 0.06], long: 1.8, from: { k: 'ball', r: 0.05 }, out: [0.1, 0.6], up: [-0.4, 0.2], gravity: 3 } } },
+    impact: [star('frost', 0.5, 1.3, 120), sparks('frost', 6, { size: [0.04, 0.09], along: [2, 7], cone: 1.1 })],
+  },
+  slow_moon: { release: [{ k: 'arc', style: 'ring', plane: 'wall', ramp: 'frost', stage: [0, 2.2], ms: 320, r: [0.3, 1.6], width: [0.4, 0.08], hold: 0.25 }, star('frost', 0.8, 2.2, 180)], ground: [shock('frost', 0.4, 2, 340, { width: 0.6 })] },
+  // Two turns of the crank, a clap, and somebody a step further off.
+  crank_bolt: {
+    cast: { anchor: 'muzzle', gather: { shape: 'shard', ramp: 'steel', rate: [6, 18], r: 0.8, size: 0.05, long: 3, glow: 0.6, stage: [2.4, 0.2] }, focus: { ramp: 'steel', r: [1, 0.2] } },
+    ground: [footing(5, 1.1)],
+    release: [star('steel', 0.4, 1.5, 120), { k: 'arc', style: 'ring', plane: 'wall', ramp: 'steel', stage: [0, 2], ms: 170, r: [0.15, 0.8], width: [0.24, 0.06], hold: 0.3 }, { k: 'shake', amount: 0.07 }],
+    bolt: { head: 'arrow', ramp: 'steel', size: 1.5, streak: [3.6, 0.22], lob: 0.004 },
+    impact: [star('steel', 1.1, 2.5, 160), sparks('steel', 12), { k: 'line', glyph: 'streak', axis: 'back', ramp: 'bone', stage: [0, 1.8], ms: 170, len: [0.8, 2.2], width: [0.5, 0.15], hold: 0.1 }, { k: 'shake', amount: 0.12 }],
+    impactGround: [{ k: 'burst', shape: 'puff', n: 8, ramp: 'dust', stage: [0.8, 2.8], life: [300, 560], size: [0.16, 0.34], curve: 'puff', from: { k: 'rim', r: 0.4, jitter: 0.4 }, out: [0.8, 2.2], up: [0.3, 0.9], drag: 3 }],
+  },
+  through_the_lot: {
+    cast: { anchor: 'muzzle', gather: { shape: 'shard', ramp: 'brass', rate: [10, 34], r: 1.3, size: 0.06, long: 4, glow: 1, stage: [2.4, 0] }, focus: { ramp: 'brass', r: [1.8, 0.24] } },
+    ground: [footing(12, 1.6), shock('haze', 0.4, 2.6, 400)],
+    // 23 m at once, as far as it goes.
+    swing: [
+      star('brass', 1, 3.2, 170),
+      { k: 'line', glyph: 'streak', axis: 'back', ramp: 'bone', stage: [0, 1.8], ms: 300, len: [20, 23], width: [1.2, 0.25], hold: 0.12, add: 0.4 },
+      { k: 'line', at: 30, glyph: 'streak', axis: 'back', ramp: 'wind', stage: [0.6, 2.6], ms: 460, len: [21, 23], width: [2.4, 1.5], hold: 0.1, alpha: 0.5 },
+      { k: 'arc', style: 'ring', plane: 'wall', ramp: 'brass', stage: [0, 2], ms: 300, r: [0.2, 1.6], width: [0.4, 0.08], hold: 0.25 },
+      { k: 'shake', amount: 0.3 },
+    ],
+    impact: [star('brass', 1.5, 3.4, 190), sparks('steel', 14), rubble('dust', 5), { k: 'shake', amount: 0.14 }],
+    impactGround: [shock('dust', 0.5, 2.2, 340)],
+  },
   // It goes up slowly, and there is no stopping it on the way down.
   maul_crush: {
     ground: [footing(10, 1.6)],

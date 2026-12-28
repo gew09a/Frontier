@@ -1,3 +1,4 @@
+import { AT_HOME } from '../which.ts';
 import type { ClassId } from '../data/types.ts';
 import { ARMOR_CLASSES, ARMOR_SLOTS, type ArmorClass, type ItemBase, type ItemSlot, type WeaponType } from './types.ts';
 
@@ -33,6 +34,8 @@ const list: ItemBase[] = [
   any('cloak', 'Cloak', 'back'), any('amulet', 'Amulet', 'neck'), any('ring', 'Ring', 'finger'),
   any('charm', 'Charm', 'trinket'), any('ember', 'Ember Core', 'trinket'),
   ...(Object.keys(WEAPON_SLOT) as WeaponType[]).map((w): ItemBase => ({ id: w, name: WEAPON_NAMES[w], slot: WEAPON_SLOT[w], weapon: w, classes: CLASSES3.filter((c) => CLASS_WEAPONS[c].includes(w)) })),
+  // The second world's rangers may have one of these instead: held like a bow, and wound like a well.
+  ...(AT_HOME ? [] : [{ id: 'crossbow', name: 'Heavy Crossbow', slot: 'mainhand', weapon: 'bow', classes: ['ranger'] } satisfies ItemBase]),
 ];
 export const ITEM_BASES: Readonly<Record<string, ItemBase>> = Object.fromEntries(list.map((b) => [b.id, b]));
 export const BASE_LIST: readonly ItemBase[] = list;

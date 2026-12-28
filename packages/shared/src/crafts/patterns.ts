@@ -27,6 +27,7 @@ const list: readonly PatternDef[] = [
   pattern('woodwright', 'staff', ['timber', 10], ['fibre', 3]), pattern('woodwright', 'wand', ['timber', 7], ['fibre', 2]), pattern('woodwright', 'bow', ['timber', 7], ['fibre', 2]), pattern('woodwright', 'orb', ['timber', 5], ['fibre', 2]),
   pattern('woodwright', 'quiver', ['timber', 4], ['hide', 2]), pattern('woodwright', 'shield', ['timber', 5], ['metal', 3]), pattern('woodwright', 'axe', ['timber', 6], ['metal', 3]), pattern('woodwright', 'mace', ['timber', 7], ['metal', 2]),
   pattern('woodwright', 'greataxe', ['timber', 9], ['metal', 4]), pattern('woodwright', 'maul', ['timber', 10], ['metal', 3]),
+  ...(AT_HOME ? [] : [pattern('woodwright', 'crossbow', ['timber', 7], ['metal', 4])]),
   // Small things: for a finger, for the neck, for the pocket. Every trade has some; only leather and cloth together make no ring.
   // They weigh little and are worth little for it: two or three finds each, on the way to something bigger.
   pattern('smith', 'ring', ['metal', 4], ['timber', 1]), pattern('smith', 'amulet', ['metal', 4], ['fibre', 2]), called('Coal Cage', pattern('smith', 'ember', ['metal', 5], ['timber', 2])),

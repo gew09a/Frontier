@@ -32,7 +32,7 @@ const NOUNS: Readonly<Record<string, readonly string[]>> = {
   mail_head: ['Helm', 'Coif'], mail_shoulders: ['Pauldrons', 'Shoulderplates'], plate: ['Hauberk', 'Cuirass'], mail_wrists: ['Vambraces', 'Armguards'], mail_hands: ['Gauntlets', 'Handguards'], mail_waist: ['Girdle', 'Warbelt'], mail_legs: ['Chausses', 'Legguards'], mail_feet: ['Sabatons', 'Warboots'],
   cloak: ['Cloak', 'Cape', 'Drape'], amulet: ['Amulet', 'Pendant', 'Choker'], ring: ['Ring', 'Band', 'Signet'], charm: ['Charm', 'Talisman', 'Keepsake'], ember: ['Ember Core', 'Brazier Stone', 'Lodestone'],
   sword: ['Sword', 'Blade', 'Falchion'], axe: ['Axe', 'Hatchet', 'Cleaver'], mace: ['Mace', 'Cudgel', 'Morningstar'], dagger: ['Dagger', 'Dirk', 'Athame'], wand: ['Wand', 'Rod'], bow: ['Longbow', 'Recurve', 'Warbow'], greatsword: ['Greatsword', 'Claymore', 'Slab'], greataxe: ['Greataxe', 'Reaver'], maul: ['Maul', 'Sledge', 'Warhammer'], staff: ['Staff', 'Stave', 'Crook'],
-  shield: ['Shield', 'Bulwark', 'Pavise'], offblade: ['Parrying Blade', 'Main Gauche', 'Swordbreaker'], orb: ['Orb', 'Globe', 'Lens'], tome: ['Tome', 'Codex', 'Hymnal'], quiver: ['Quiver', 'Arrowcase'],
+  crossbow: ['Heavy Crossbow', 'Arbalest', 'Siege Crossbow'], shield: ['Shield', 'Bulwark', 'Pavise'], offblade: ['Parrying Blade', 'Main Gauche', 'Swordbreaker'], orb: ['Orb', 'Globe', 'Lens'], tome: ['Tome', 'Codex', 'Hymnal'], quiver: ['Quiver', 'Arrowcase'],
 };
 export const nounsOf = (base: ItemBase): readonly string[] => NOUNS[base.id] ?? [base.name];
 
