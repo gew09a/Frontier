@@ -112,11 +112,6 @@ export function waystone(h: Heap): void {
   for (const part of ['stele', 'steleback']) h.lay(part, { to: [1.18, 3.3, 0.66], p: [0, 1.66, 0], r: [0, 0, 0.02], c: '#83755a', k: 1.06, bend: (x, y, z) => { const k = 1 - 0.10 * (y / 1.65 + 1) / 2; return [x * k, y, z * k]; } });
   for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.78; h.lay('stone', { to: [0.5, 0.42, 0.45], p: [sin(a) * 1.4, 0.2, cos(a) * 1.4], r: [0, i, 0], c: STONE }); }
 }
-/** She has folded her hands and her wings. */
-export function angel(h: Heap, v: number): void {
-  h.lay('block', { to: [1.5, 0.50, 1.5], p: [0, 0.0, 0], c: '#74746c' }); h.lay('block', { to: [1.12, 0.74, 1.12], p: [0, 0.60, 0], c: '#7c7d76' }); h.lay('slab', { to: [1.26, 0.13, 1.26], p: [0, 0.98, 0], c: '#7c7d76' }); h.lay('figure', { to: [0.80, 2.10, 0.56], p: [0, 2.08, 0], c: '#7f8078', k: 1.1 });
-  for (const s of [-1, 1]) { const k = v && s > 0 ? 0.55 : 1; h.lay('wing', { to: [0.92 * k, 1.75, 0.13], c: '#7a7b73', by: (x, y, z) => [s * (0.10 + x + 0.46 * k), 2.42 + y - (k < 1 ? 0.1 * x : 0), -0.24 + z - 0.24 * (x + 0.46 * k)] }); }
-}
 export function bench(h: Heap): void {
   h.lay('plank', { to: [1.82, 0.09, 0.23], p: [0, 0.48, 0.115], r: [0, 0, 0.012], c: PLANK }); h.lay('plank', { to: [1.74, 0.085, 0.20], p: [0.02, 0.475, -0.105], r: [0, 0.01, 0.006], c: PLANK, k: 0.85 });
   for (const x of [-0.62, 0.62]) for (const z of [-0.13, 0.13]) timber(h, [x * 1.08, -0.06, z * 1.25], [x, 0.45, z * 0.8], 0.11); timber(h, [-0.62, 0.22, 0], [0.62, 0.2, 0], 0.07);
@@ -126,3 +121,9 @@ export function woodpile(h: Heap, x: number, z: number, rows = 4, n = 6): void {
   for (let i = 0; i < rows; i++) for (let j = 0; j < n - i; j++) { const r = h.dice(0.20, 0.25); h.lay('log', { to: [0.62 + h.dice(-0.06, 0.06), r, r * h.dice(0.85, 1.05)], c: '#5b4836', k: h.dice(0.85, 1.25), p: [x + h.dice(-0.03, 0.03), 0.10 + i * 0.195, z + (j + i / 2) * 0.228], r: [h.dice(0, 6), h.dice(-0.05, 0.05), 0] }); }
 }
 export { DEEP };
+/** A saint of the abbey. One of them has lost his head. */
+export function saint(h: Heap, v: number): void {
+  const c = '#a5a292'; h.lay('block', { to: [1.35, 0.30, 1.35], p: [0, 0.04, 0], c: '#7d836c' }); h.lay('block', { to: [1.02, 0.72, 1.02], p: [0, 0.52, 0], r: [0, 0.03, 0.015], c }); h.lay('block', { to: [1.14, 0.13, 1.14], p: [0, 0.92, 0], c, k: 1.1 });
+  const H = 2.35, neck = 0.83; h.lay('founder', { to: [1.05, H, 0.9], c, k: 1.08, by: (x, y, z) => { let Y = y / H + 0.5; if (v === 1 && Y > neck) { const t = Math.min(1, (Y - neck) * 9); x *= 1 - t * 0.55; z *= 1 - t * 0.55; Y = neck + 0.012 * Math.sin(x * 40); } return [x + 0.03 * Y, 0.97 + Y * H, z]; } });
+  if (v === 1) h.lay('stone', { to: [0.32, 0.30, 0.34], p: [0.85, 0.12, 0.62], r: [0.4, 1, 0.2], c });
+}

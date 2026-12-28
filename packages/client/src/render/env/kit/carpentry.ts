@@ -87,8 +87,8 @@ function thatched(o: Lie, s: number, top: number): Poly {
 const unit = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
 /** While somebody else puts things together out of carved parts (kit/modelled), he is told here what is wanted, and what he gives back is only the place where it goes. */
-export type Told = { what: 'house'; o: HouseSpec } | { what: 'roof'; o: RoofSpec } | { what: 'door'; w: number; h: number; open: boolean } | { what: 'window'; w: number; h: number; shutter: string | null } | { what: 'chimney'; h: number; w: number };
-export const carver: { told: ((t: Told, p?: V3, yaw?: number) => Prop) | null } = { told: null };
+export type Told = { what: 'house'; o: HouseSpec } | { what: 'roof'; o: RoofSpec } | { what: 'door'; w: number; h: number; open: boolean } | { what: 'window'; w: number; h: number; shutter: string | null } | { what: 'chimney'; h: number; w: number } | /** A single carved part, as long, high and deep as this. */ { what: 'part'; name: string; to: V3; c: string };
+export const carver: { told: ((t: Told, p?: V3, yaw?: number) => Prop) | null; /** Everything that has been told for this model. */ all: readonly Told[] } = { told: null, all: [] };
 
 /** Gable roof. It sags, its eaves wander, and here and there it has been mended with whatever was at hand. */
 export function gableRoof(r: RoofSpec, d: Detail): Prop {

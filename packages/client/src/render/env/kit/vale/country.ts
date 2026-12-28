@@ -1,7 +1,7 @@
 import { BUILDS } from '../../../materials/way.ts';
 import { mulberry32 } from '@frontier/shared';
 import { block, cloth, join, loft, rock, tube, warp, xf, type Paint, type Poly } from '../../../materials/geo/index.ts';
-import { chimney, door, extrude, gableRoof, hollow, iron, openDoor, plank, stone, timber, windowAt, type Detail } from '../carpentry.ts';
+import { carver, chimney, door, extrude, gableRoof, hollow, iron, openDoor, plank, stone, timber, windowAt, type Detail } from '../carpentry.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
 import { bony, straw, wheel } from './street.ts';
@@ -105,7 +105,7 @@ export function lodge(_v: number, d: Detail, open = false): Prop {
 
 export function peltRack(v: number, d: Detail): Prop {
   const out: Prop = [part(join(...[-1, 1].flatMap((s) => [tube([[s * 1.05, -0.2, 0.22], [s * 1.0, 2.0, -0.05]], [0.06, 0.045], 6), tube([[s * 1.05, -0.2, -0.24], [s * 1.0, 2.0, 0.05]], [0.06, 0.045], 6)]), xf(lying(2.4, 0.05, 6), { p: [0, 1.88, 0] })), { ...timber, c: PAL.wood })];
-  const pelt = (x: number, w: number, len: number, c: string, k: number): Prop[number] => part(xf(warp(cloth({ w0: w, w1: w * 0.7, len, cols: d ? 3 : 6, rows: d ? 3 : 6, thick: 0.045, hem: (u) => 0.22 * Math.cos(u * 6 + k) }), (px, y, z) => [px * (1 + 0.2 * Math.sin(y * 4.2 + k)), y, z + 0.05 * Math.sin(px * 6)]), { p: [x, 1.84, 0.06] }), { ...hide(c), sway: (_x, y) => Math.max(0, 1.8 - y) * 0.03 });
+  const pelt = (x: number, w: number, len: number, c: string, k: number): Prop[number] => carver.told ? carver.told({ what: 'part', name: 'hide', to: [w, len, 0.05], c }, [x, 1.86 - len / 2, 0.06])[0]! : part(xf(warp(cloth({ w0: w, w1: w * 0.7, len, cols: d ? 3 : 6, rows: d ? 3 : 6, thick: 0.045, hem: (u) => 0.22 * Math.cos(u * 6 + k) }), (px, y, z) => [px * (1 + 0.2 * Math.sin(y * 4.2 + k)), y, z + 0.05 * Math.sin(px * 6)]), { p: [x, 1.84, 0.06] }), { ...hide(c), sway: (_x, y) => Math.max(0, 1.8 - y) * 0.03 });
   out.push(pelt(-0.5, 0.86, 1.25, '#5a4634', v), pelt(0.52, 0.8, 1.05, v ? '#4a4742' : '#6b5a46', v + 2));
   return out;
 }
