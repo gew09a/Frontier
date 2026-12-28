@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { PLAIN } from '../../graphics.ts';
 import { flatUniforms } from './air.ts';
 import { createWorldMaterial } from '../../materials/index.ts';
+import { CARD_LAYER } from '../../materials/surfaces.ts';
 
 /**
  * What a giant wears. Both are the world's own material with something laid into it, so light, haze, rain, night and the opening between lens and player are those of
@@ -62,6 +63,22 @@ export function barkMaterial(): THREE.MeshToonMaterial {
   } }));
 }
 
+/** What grows at her foot and along the road: the same as other plants of the world, but seen from both sides, and lit like the ground where it says so. */
+let green: THREE.MeshToonMaterial | null = null;
+export function floraMaterial(): THREE.MeshToonMaterial {
+  if (green) return green;
+  green = createWorldMaterial({ key: 'giant-flora', leafy: true, patch: (s) => {
+    s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec4 aBark;\nvarying float vLamp;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLamp = aBark.w;');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vLamp;\nvoid main() {').replace('#include <normal_fragment_begin>', `float faceDirection = gl_FrontFacing ? 1.0 : - 1.0; vec3 normal = normalize( vNormal ); if ( ! gl_FrontFacing && vTexN.w < ${(CARD_LAYER - 0.5).toFixed(1)} ) normal = - normal; vec3 nonPerturbedNormal = normal;`)
+      // A leaf with the sun behind it is lighter than one with the sun on it.
+      .replace('#include <opaque_fragment>', `#if NUM_DIR_LIGHTS > 0
+outgoingLight += diffuseColor.rgb * vec3( 1.2, 1.3, 0.5 ) * directionalLights[ 0 ].color * 0.10 * max( 0.0, dot( normalize( vViewPosition ), - directionalLights[ 0 ].direction ) * 0.5 + 0.5 );
+#endif
+${LAMPLIGHT.replace('vBark.w', 'vLamp')}\n#include <opaque_fragment>`);
+  } });
+  green.side = THREE.DoubleSide; return green;
+}
+
 /**
  * Leaves on cards, thousands to a crown. A tuft is lit like the round thing it stands for, not like the card; and whoever looks up sees the sun come through where there is
  * little above: that is what makes it a wood one stands in and no ceiling.
@@ -90,11 +107,12 @@ vLeaf = aLeaf;
 #if NUM_DIR_LIGHTS > 0
 {
   vec3 sun = directionalLights[ 0 ].direction, eye = normalize( vViewPosition ); float into = max( dot( eye, - sun ), 0.0 ), under = max( - dot( normal, sun ), 0.0 );
-  outgoingLight += diffuseColor.rgb * vec3( 1.30, 1.42, 0.42 ) * directionalLights[ 0 ].color * vLeaf.w * ( 0.03 + 0.24 * under + 0.46 * into * into * into );
+  outgoingLight += diffuseColor.rgb * vec3( 1.30, 1.42, 0.42 ) * directionalLights[ 0 ].color * vLeaf.w * ( 0.10 + 0.85 * under + 0.95 * into * into );
 }
 #endif
 #include <opaque_fragment>`);
-    s.fragmentShader = FAR_OFF(s.fragmentShader);
+    // The leaves are what keeps the light off; how much of it gets to each of them they know themselves.
+    s.fragmentShader = FAR_OFF(s.fragmentShader).replace('if ( uGiant.w > 0.0 )', 'if ( false )');
   } });
   leaves.side = THREE.DoubleSide;
   return leaves;

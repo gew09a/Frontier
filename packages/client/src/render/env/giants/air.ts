@@ -9,15 +9,8 @@ const DEEP_GLSL = /* glsl */`
 // Beyond 300 m depth is squeezed as everywhere in the world (toon.ts).
 void squeeze( float d ) { if ( d > 300.0 ) { float z0 = ( - projectionMatrix[2][2] * 300.0 + projectionMatrix[3][2] ) / 300.0; gl_Position.z = gl_Position.w * ( z0 + ( 0.99999 - z0 ) * min( 1.0, log( d / 300.0 ) / 4.1 ) ); } }`;
 
-/** Places where little of her crown lies over the ground: there the sun gets down. From her middle, and how broad. */
-export function gapsOf(f: giants.Form, heaps: readonly Heap[], most: number): { x: number; z: number; r: number }[] {
-  const { x: X, z: Z, high } = f.giant, far = high * 0.34, spots: { x: number; z: number; v: number }[] = [];
-  for (let x = -far; x <= far; x += 7) for (let z = -far; z <= far; z += 7) { const d = Math.hypot(x, z); if (d > far || d < 30) continue; let over = 0; for (const h of heaps) { const e = Math.hypot(h.x - X - x, h.z - Z - z) / h.r; if (e < 1.35) over += 1.35 - e; } spots.push({ x, z, v: over + 0.004 * d }); }
-  spots.sort((a, b) => a.v - b.v); const out: { x: number; z: number; r: number }[] = [];
-  for (const s of spots) { if (out.some((o) => Math.hypot(o.x - s.x, o.z - s.z) < 37)) continue; out.push({ x: s.x, z: s.z, r: 10 + 7 * ((out.length * 0.618) % 1) }); if (out.length === most) break; }
-  return out;
-}
-
+/** So high over her foot the leaves lie one stands under: there the light comes in. */
+export const ROOF_M = 92;
 /** Light one can see, from the crown to the ground: a few broad bands and one call. */
 export interface Shafts { readonly object: THREE.Mesh; update(strength: number, eye: THREE.Vector3, sun: THREE.Vector3, colour: THREE.Color): void; dispose(): void }
 export function createShafts(f: giants.Form, gaps: readonly { x: number; z: number; r: number }[], ground: (x: number, z: number) => number): Shafts {
@@ -25,7 +18,7 @@ export function createShafts(f: giants.Form, gaps: readonly { x: number; z: numb
   for (let i = 0; i <= N; i++) { pos.push(-1, i / N, 0, 1, i / N, 0); if (i) { const a = i * 2 - 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); } }
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.instanceCount = gaps.length;
   gaps.forEach((q, i) => { at.set([f.giant.x + q.x, f.giant.z + q.z, q.r, i * 1.7], i * 4); low[i] = ground(f.giant.x + q.x, f.giant.z + q.z); }); g.setAttribute('aAt', new THREE.InstancedBufferAttribute(at, 4)); g.setAttribute('aLow', new THREE.InstancedBufferAttribute(low, 1));
-  const top = f.y + f.giant.high * 0.52, uniforms = { uTime: worldUniforms.uTime, uSlope: { value: new THREE.Vector2() }, uTop: { value: top }, uStrength: { value: 0 }, uColour: { value: new THREE.Color() } };
+  const top = f.y + ROOF_M, uniforms = { uTime: worldUniforms.uTime, uSlope: { value: new THREE.Vector2() }, uTop: { value: top }, uStrength: { value: 0 }, uColour: { value: new THREE.Color() } };
   const m = new THREE.ShaderMaterial({ name: 'giant-shafts', uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false, vertexShader: /* glsl */`
 attribute vec4 aAt; attribute float aLow; uniform vec2 uSlope; uniform float uTop; varying vec3 vP; varying float vNear;
 ${DEEP_GLSL}
@@ -47,7 +40,7 @@ void main() {
     object,
     update(strength, eye, sun, colour) {
       const d = Math.hypot(eye.x - f.giant.x, eye.z - f.giant.z), k = strength * (1 - Math.min(1, Math.max(0, (d - 130) / 150))) * Math.min(1, Math.max(0, (sun.y - 0.12) * 5)); object.visible = k > 0.02; if (!object.visible) return;
-      uniforms.uStrength.value = k * 0.15; uniforms.uSlope.value.set(sun.x, sun.z).divideScalar(Math.max(0.5, sun.y)); uniforms.uColour.value.copy(colour);
+      uniforms.uStrength.value = k * 0.15; uniforms.uSlope.value.set(sun.x, sun.z).divideScalar(Math.max(0.62, sun.y)); uniforms.uColour.value.copy(colour);
     },
     dispose() { object.removeFromParent(); g.dispose(); m.dispose(); },
   };
@@ -83,9 +76,9 @@ export function createFlat(shape: THREE.BufferGeometry): { readonly object: THRE
   return { object, dispose() { object.removeFromParent(); shape.dispose(); m.dispose(); } };
 }
 /** Her outline: strands and boughs as bands that are seen from every side, heaps as ragged discs in three planes. A few hundred triangles. */
-export function flatShape(f: giants.Form, heaps: readonly Heap[]): THREE.BufferGeometry {
+export function flatShape(f: giants.Form, company: readonly giants.Form[], heaps: readonly Heap[]): THREE.BufferGeometry {
   const pos: number[] = [], idx: number[] = [], p: giants.Knot = { x: 0, y: 0, z: 0, r: 0 };
-  for (const s of f.strands) { const from = pos.length / 3; let rows = 0; for (let t = 1; t <= s.knots.length - 1; t += 1) { giants.along(s, t, p); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.6; pos.push(p.x + Math.sin(a) * p.r, p.y, p.z + Math.cos(a) * p.r); } if (rows++) { const b = from + (rows - 2) * 4; for (let i = 0; i < 4; i++) { const k = (i + 1) % 4; idx.push(b + i, b + k, b + 4 + k, b + i, b + 4 + k, b + 4 + i); } } } }
-  for (const h of heaps) for (let q = 0; q < 2; q++) { const m = pos.length / 3, a = q * Math.PI / 2 + h.id, N = 9; pos.push(h.x, h.y, h.z); for (let i = 0; i < N; i++) { const w = (i / N) * Math.PI * 2, r = 1.08 + 0.16 * Math.sin(i * 7.3 + h.id * 3); pos.push(h.x + Math.sin(a) * Math.cos(w) * h.r * r, h.y + Math.sin(w) * h.h * r, h.z + Math.cos(a) * Math.cos(w) * h.r * r); } for (let i = 0; i < N; i++) idx.push(m, m + 1 + i, m + 1 + (i + 1) % N); }
+  for (const s of [f, ...company].flatMap((g) => [...g.strands, ...g.arms])) { const from = pos.length / 3; let rows = 0; for (let t = 0; t <= s.knots.length - 1; t += 1) { giants.along(s, t, p); for (let i = 0; i < 3; i++) { const a = i * Math.PI / 1.5 + 0.6; pos.push(p.x + Math.sin(a) * p.r, p.y, p.z + Math.cos(a) * p.r); } if (rows++) { const b = from + (rows - 2) * 3; for (let i = 0; i < 3; i++) { const k = (i + 1) % 3; idx.push(b + i, b + k, b + 3 + k, b + i, b + 3 + k, b + 3 + i); } } } }
+  for (const h of heaps) for (let q = 0; q < (h.roof ? 1 : 2); q++) { const m = pos.length / 3, a = q * Math.PI / 2 + h.id, N = h.roof ? 6 : 9; pos.push(h.x, h.y, h.z); for (let i = 0; i < N; i++) { const w = (i / N) * Math.PI * 2, r = 1.08 + 0.16 * Math.sin(i * 7.3 + h.id * 3); pos.push(h.x + Math.sin(a) * Math.cos(w) * h.r * r, h.y + Math.sin(w) * h.h * r, h.z + Math.cos(a) * Math.cos(w) * h.r * r); } for (let i = 0; i < N; i++) idx.push(m, m + 1 + i, m + 1 + (i + 1) % N); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
 }

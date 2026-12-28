@@ -2,7 +2,7 @@ import { atan2, cos, hypot, sin, sq } from '../../exact.ts';
 import { CELL_M } from '../../continent/api.ts';
 import type { Collider } from '../../world.ts';
 import { along, aroundFrom, barkOut, ease, formOf, runnerHigh, runnerOut, RUNNER_HALF, type Form, type Knot } from './form.ts';
-import { giantOf, STANDING } from './list.ts';
+import { giantOf, niecesOf, STANDING } from './list.ts';
 
 export * from './list.ts';
 export * from './form.ts';
@@ -11,8 +11,10 @@ export * from './form.ts';
  * What one walks on and runs into at the foot of a giant. The land knows nothing of her: the back of the vine and the shelf lie over it like the boards of a
  * bridge, and whatever is lower than somebody's head is in the way. Every spot has one height, so under the road nobody goes: there her roots hang to the ground.
  */
-let standing: readonly Form[] = [];
+let standing: readonly Form[] = [], company = new Map<Form, readonly Form[]>();
 export const giantForms = (): readonly Form[] => standing;
+/** The lesser ones that stand round her. */
+export const companyOf = (f: Form): readonly Form[] => company.get(f) ?? [];
 let ground: (x: number, z: number) => number = () => 0;
 
 /** The rim of the shelf is turned up a little, so that one sees where it ends. */
@@ -60,12 +62,17 @@ export function parapetOf(f: Form): Stalk[] {
   }
   return out;
 }
-/** Five huts, their doors towards the middle. */
-export interface Hut { x: number; y: number; z: number; r: number; door: number }
-const HUTS: readonly (readonly [out: number, side: number, r: number])[] = [[-3, -15.5, 2.5], [6.5, -12.5, 2.1], [14.2, -1.5, 2.6], [8, 11.5, 2.2], [-1.5, 15.2, 2.7]];
+/** Five houses: three that have grown out of her side, and two on the shelf's own edge. Towards the west nothing stands: that is where one looks out. */
+export interface Hut { x: number; y: number; z: number; r: number; /** Which way its door looks. */ door: number; leans: boolean }
+const LEANING: readonly (readonly [degrees: number, r: number])[] = [[264.5, 2.5], [281, 3.3], [298, 2.9]], FREE: readonly (readonly [out: number, side: number, r: number])[] = [[7.5, -14, 2.0], [4, 16.2, 2.4]];
+const built = new WeakMap<Form, Hut[]>();
 export function hutsOf(f: Form): Hut[] {
-  const s = f.runner?.shelf; if (!s) return []; const u = sin(s.turn), v = cos(s.turn);
-  return HUTS.map(([out, side, r]) => { const x = s.x + u * out + v * side, z = s.z + v * out - u * side; return { x, z, y: s.y + 0.05, r, door: atan2(s.x - x, s.z - z) }; });
+  const s = f.runner?.shelf; if (!s) return []; const known = built.get(f); if (known) return known; const u = sin(s.turn), v = cos(s.turn);
+  const l = [
+    ...LEANING.map(([d, r]): Hut => { const a = (d * Math.PI) / 180, o = Math.max(barkOut(f, a, s.y + 0.8), barkOut(f, a, s.y + 2.6)) + r * 0.42; return { x: f.giant.x + sin(a) * o, z: f.giant.z + cos(a) * o, y: s.y, r, door: a, leans: true }; }),
+    ...FREE.map(([out, side, r]): Hut => { const x = s.x + u * out + v * side, z = s.z + v * out - u * side; return { x, z, y: s.y, r, door: atan2(s.x + u * 3 - x, s.z + v * 3 - z), leans: false }; }),
+  ];
+  built.set(f, l); return l;
 }
 /** Nobody goes over the edge who only walks. */
 const HOLDS_FROM = 1.3;
@@ -91,10 +98,10 @@ export function collidersOf(f: Form): Collider[] {
 
 /** Once the land is there, and before anybody asks for a cell. */
 export function openGiants(height: (x: number, z: number) => number, plans: readonly { readonly structures: readonly { readonly x: number; readonly z: number }[] }[] = []): void {
-  ground = height; standing = STANDING.map((id) => formOf(giantOf(id), height)); by.clear();
+  ground = height; standing = STANDING.map((id) => formOf(giantOf(id), height)); company = new Map(standing.map((f) => [f, niecesOf(f.giant).map((g) => formOf(g, height))])); by.clear();
   // The plans were laid before she stood there: a few stumps and a dead tree make way.
   for (const p of plans) { const l = p.structures as { x: number; z: number }[], left = l.filter((s) => !standing.some((f) => { const d = hypot(s.x - f.giant.x, s.z - f.giant.z); return d < 34 || (d < 80 && [0, 1, 2, 3].some((q) => giantFloor(s.x + 2 * sin(q * 1.571), s.z + 2 * cos(q * 1.571)) > -1e9)); })); if (left.length < l.length) l.splice(0, l.length, ...left); }
-  for (const f of standing) for (const c of collidersOf(f)) { const k = keyOf(Math.floor(c.x / CELL_M), Math.floor(c.z / CELL_M)), l = by.get(k); if (l) l.push(c); else by.set(k, [c]); }
+  for (const f of [...standing, ...[...company.values()].flat()]) for (const c of collidersOf(f)) { const k = keyOf(Math.floor(c.x / CELL_M), Math.floor(c.z / CELL_M)), l = by.get(k); if (l) l.push(c); else by.set(k, [c]); }
 }
 const NONE: readonly Collider[] = [];
 export const giantColliders = (cx: number, cz: number): readonly Collider[] => by.get(keyOf(cx, cz)) ?? NONE;

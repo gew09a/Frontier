@@ -14,7 +14,7 @@ export const GRADES: Readonly<Record<'near' | 'lean' | 'far' | 'plain', Grade>> 
   far: { round: [14, 14, 6], step: [6, 14, 18], ribs: 0.55, braids: false }, plain: { round: [12, 12, 5], step: [6, 14, 24], ribs: 0.55, braids: false },
 };
 interface Hide { ridge: Tone; body: Tone; deep: Tone; moss: Tone; dark: Tone; pale: Tone; wet: Tone; /** How much grows on it. */ grown: number }
-const LIVING: Hide = { ridge: tone('#cdbfae'), body: tone('#9a8a7c'), deep: tone('#4b414c'), moss: tone('#6f9436'), dark: tone('#3f6a2c'), pale: tone('#c3c6ae'), wet: tone('#5b5560'), grown: 1 };
+const LIVING: Hide = { ridge: tone('#dccdc0'), body: tone('#a8958c'), deep: tone('#51455a'), moss: tone('#6f9436'), dark: tone('#3f6a2c'), pale: tone('#c3c6ae'), wet: tone('#5b5560'), grown: 1 };
 /** She has had no leaves and no bark for longer than anybody knows: silver, and only where the tide gets to there is something green. */
 const BARE: Hide = { ridge: tone('#f4f1ea'), body: tone('#c9cbcb'), deep: tone('#868c96'), moss: tone('#7d8a5e'), dark: tone('#3d4f49'), pale: tone('#ffffff'), wet: tone('#a3a9b0'), grown: 0.12 };
 export const hideOf = (s: giants.Season): Hide => (s === 'bare' ? BARE : LIVING);
@@ -31,7 +31,8 @@ export function ringsOf(f: giants.Form, st: giants.Strand, from: number, to: num
   // The front is known where the strand stands upright, and carried from there both ways.
   let up = 0; for (let k = 0; k <= n; k++) if (Math.abs(out[k]!.ty) > Math.abs(out[up]!.ty)) up = k;
   const square = (q: Ring, x: number, y: number, z: number): void => { const d = x * q.tx + y * q.ty + z * q.tz; x -= d * q.tx; y -= d * q.ty; z -= d * q.tz; const l = Math.hypot(x, y, z) || 1; q.ox = x / l; q.oy = y / l; q.oz = z / l; q.bx = q.ty * q.oz - q.tz * q.oy; q.by = q.tz * q.ox - q.tx * q.oz; q.bz = q.tx * q.oy - q.ty * q.ox; };
-  { const q = out[up]!; square(q, q.x - f.giant.x, 0, q.z - f.giant.z); }
+  // A bough goes out level: its front is what one sees from below.
+  { const q = out[up]!; if (st.leaves === 0) square(q, 0, -1, 0); else square(q, q.x - f.giant.x, 0, q.z - f.giant.z); }
   for (let k = up + 1; k <= n; k++) { const o = out[k - 1]!; square(out[k]!, o.ox, o.oy, o.oz); } for (let k = up - 1; k >= 0; k--) { const o = out[k + 1]!; square(out[k]!, o.ox, o.oy, o.oz); }
   return out;
 }
@@ -46,22 +47,23 @@ function crossings(f: giants.Form): (y: number) => readonly (Mid | null)[] {
 }
 
 export function* trunkSteps(f: giants.Form, skin: Skin, g: Grade, ground: (x: number, z: number) => number, light: (x: number, y: number, z: number) => number): Steps<void> {
-  const layer = layerOf('bark'), at = crossings(f), { x: X, z: Z, high } = f.giant, k0 = f.giant.thick / 57, h_ = hideOf(f.giant.season), tide = h_ === BARE ? (y: number): number => 1 - smooth(1, 7, y) : (): number => 0;
+  const layer = layerOf('bark'), at = crossings(f), { x: X, z: Z, high } = f.giant, k0 = f.giant.thick / 57, small = f.giant.thick < 24, shut = 38 * Math.min(1, k0 ** 0.72), /** A lesser one wants fewer corners round her. */ fine = small ? 0.36 : 1, h_ = hideOf(f.giant.season), tide = h_ === BARE ? (y: number): number => 1 - smooth(1, 7, y) : (): number => 0;
   let n = 0;
-  for (const st of f.strands) {
-    const id = ++n, middle = st.closes + 0.45, wood = st.leaves + 0.6, whole = ringsOf(f, st, 0, st.knots.length - 1, (t) => g.step[t < middle ? 0 : t < wood ? 1 : 2]), warm = 0.93 + dice(id * 3.1) * 0.14, green = dice(id * 7.7), split = whole.findIndex((q) => q.t >= wood);
+  for (const st of [...f.strands, ...f.arms]) {
+    const arm = st.leaves === 0, id = ++n, middle = st.closes + 0.45, wood = st.leaves + 0.6, whole = ringsOf(f, st, 0, st.knots.length - 1, (t) => (arm ? g.step[2] * 0.7 : small ? g.step[2] * (t < middle ? 0.42 : 1.1) : g.step[t < middle ? 0 : t < wood ? 1 : 2])), warm = 0.93 + dice(id * 3.1) * 0.14, green = dice(id * 7.7), split = whole.findIndex((q) => q.t >= wood);
     // The trunk, and then the limb with fewer corners: it begins one ring further in, inside the other.
-    for (const [rings, part] of [[whole.slice(0, split + 1), 0], [whole.slice(split - 1), 2]] as const) {
-      const round = g.round[part], rows: number[][] = [], inside: boolean[][] = [], ribs = part === 2 ? 4 : 8;
+    const parts: readonly (readonly [readonly Ring[], 0 | 2])[] = arm ? [[whole, 2]] : [[whole.slice(0, split + 1), 0], [whole.slice(split - 1), 2]];
+    for (const [rings, part] of parts) {
+      const round = arm ? Math.round(g.round[2] * 1.4) : Math.max(4, Math.round(g.round[part] * fine)), rows: number[][] = [], inside: boolean[][] = [], ribs = arm ? 6 : part === 2 || small ? 4 : 8;
       for (const q of rings) {
-        const s = q.s, row: number[] = [], hid: boolean[] = [], others = part < 2 || q.t < st.leaves + 1 ? at(q.y) : [], thin = Math.min(1, q.r / (6 * k0)), lobes = 0.075 * q.r, deep = Math.min(2.1, 0.19 * q.r) * g.ribs, above = q.y - f.y;
+        const s = q.s, row: number[] = [], hid: boolean[] = [], others = !arm && (part < 2 || q.t < st.leaves + 1) ? at(q.y) : [], thin = Math.min(1, q.r / (6 * k0)), lobes = 0.075 * q.r, deep = Math.min(2.1, 0.19 * q.r) * g.ribs, above = q.y - f.y;
         for (let i = 0; i <= round; i++) {
           const a = (i % round) / round, on = i / round, w = a * TAU, wander = 0.055 * Math.sin(s * 0.052 + id * 2.1 + w) + 0.03 * Math.sin(s * 0.131 + id * 5.3 - w * 2), one = rib(a * ribs + (wander * ribs) + id * 0.37), two = rib(a * (ribs + 5) - wander * 6 + s * 0.021 + id * 0.71), h = Math.min(one, 0.32 + 0.68 * two);
-          const lobe = Math.sin(w * 2 + id + s * 0.018) + 0.6 * Math.sin(w * 3 - id * 2 - s * 0.027), r = q.r * (part === 2 && q === rings[0] ? 0.8 : 1) + lobes * lobe * 0.7 + deep * (h - 0.72), c = Math.cos(w), d = Math.sin(w), nx = q.ox * c + q.bx * d, ny = q.oy * c + q.by * d, nz = q.oz * c + q.bz * d, x = q.x + nx * r, y = q.y + ny * r, z = q.z + nz * r;
+          const lobe = Math.sin(w * 2 + id + s * 0.018) + 0.6 * Math.sin(w * 3 - id * 2 - s * 0.027), r = q.r * (part === 2 && !arm && q === rings[0] ? 0.8 : 1) + lobes * lobe * 0.7 + deep * (h - 0.72), c = Math.cos(w), d = Math.sin(w), nx = q.ox * c + q.bx * d, ny = q.oy * c + q.by * d, nz = q.oz * c + q.bz * d, x = q.x + nx * r, y = q.y + ny * r, z = q.z + nz * r;
           // In the fold between two strands it is dark, and what lies inside another one is not there at all.
           let fold = 1, within = false;
-          for (let o = 0; o < others.length; o++) { const m = others[o]; if (!m || o === id - 1) continue; const e = Math.hypot(x - m.x, z - m.z) - m.r; if (e < -3.2) within = true; fold = Math.min(fold, smooth(-1.6, 3.4, e)); }
-          const out = Math.hypot(x - X, z - Z), hall = above < 62 && out < 27 * k0 && nx * (x - X) + nz * (z - Z) < 0 ? mix(0.55, 1, smooth(18, 27, out / k0)) : 1; if (above > 47 && out < 11 * k0) within = true;
+          for (let o = 0; o < others.length; o++) { const m = others[o]; if (!m || o === id - 1) continue; const e = Math.hypot(x - m.x, z - m.z) - m.r; if (e < -3.2 * k0) within = true; fold = Math.min(fold, smooth(-1.6 * k0, 3.4 * k0, e)); }
+          const out = Math.hypot(x - X, z - Z), hall = above < 1.6 * shut && !arm && out < 27 * k0 && nx * (x - X) + nz * (z - Z) < 0 ? mix(0.55, 1, smooth(18, 27, out / k0)) : 1; if (above > 1.24 * shut && out < 11 * k0 && !arm) within = true;
           const over = y - ground(x, z), foot = above < 40 ? 1 - smooth(1, 15, over) : 0, wetness = patches(w * 1.4 + id * 9, s * 0.045), moss = clamp01((smooth(0.22, 0.8, ny) * (1 - smooth(70, 190, above)) + foot * 0.55 + smooth(0.62, 0.82, wetness) * 0.5 * (1 - smooth(60, 160, above))) * (0.55 + 0.9 * patches(x * 0.21 + z * 0.07, y * 0.12 + z * 0.17)) * (0.6 + 0.6 * green) * mix(0.45, 1, h) * h_.grown + tide(y) * 0.95);
           let c3: Tone = lerp3(lerp3(h_.deep, h_.body, smooth(0.05, 0.62, h)), h_.ridge, smooth(0.6, 1, h) * 0.8); if (wetness < 0.3) c3 = lerp3(c3, h_.wet, (0.3 - wetness) * 1.8); if (wetness > 0.74) c3 = lerp3(c3, h_.pale, (wetness - 0.74) * 1.5 * h);
           c3 = lerp3(c3, lerp3(h_.dark, h_.moss, h), moss * 0.86, warm * mix(0.40, 1, fold) * hall * mix(1, 0.86, foot) * mix(0.70, 1, smooth(-0.1, 0.55, h)) * mix(1, 0.8, smooth(high * 0.5, high * 0.9, above)));
@@ -70,11 +72,11 @@ export function* trunkSteps(f: giants.Form, skin: Skin, g: Grade, ground: (x: nu
         skin.seam(row[0]!, row[round]!); rows.push(row); inside.push(hid);
       }
       for (let j = 1; j < rows.length; j++) for (let i = 0; i < round; i++) { if (inside[j - 1]![i] && inside[j - 1]![i + 1] && inside[j]![i] && inside[j]![i + 1]) continue; skin.square(rows[j - 1]![i]!, rows[j - 1]![i + 1]!, rows[j]![i + 1]!, rows[j]![i]!); }
-      yield (id - 1) / f.strands.length;
+      yield (id - 1) / (f.strands.length + f.arms.length);
     }
-    if (g.braids) yield* braids(f, st, id, skin);
+    if (g.braids && !arm && !small) yield* braids(f, st, id, skin);
   }
-  if (g !== GRADES.far) { vault(f, skin); yield 1; }
+  if (g !== GRADES.far && !small) { vault(f, skin); yield 1; }
 }
 
 /** Younger roots that came down over the old ones, thick as a house is high, and grew into them. */

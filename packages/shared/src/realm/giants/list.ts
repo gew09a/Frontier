@@ -86,5 +86,13 @@ const ROWS: readonly Row[] = [
 ];
 export const GIANTS: readonly Giant[] = ROWS.map(([id, name, x, z, thick, high, season, lean = [0, 0]]) => ({ id, name, x, z, thick, high, season, lean }));
 export const giantOf = (id: string): Giant => GIANTS.find((g) => g.id === id)!;
+/**
+ * The lesser ones round one of them: a tenth of her age, and still a wonder anywhere else. Their boughs and hers cross overhead; that is what makes it a wood and not one tree on a hill.
+ * East and south of her middle, thickness, height. Between her and the pass nothing stands: from up there one sees her whole.
+ */
+const NIECE_ROWS: Readonly<Record<string, readonly (readonly [dx: number, dz: number, thick: number, high: number, season?: Season])[]>> = {
+  first: [[98, 70, 13, 88], [40, 121, 14, 104], [-38, 128, 12, 116, 'new'], [-122, 26, 15, 132], [-104, -58, 12, 92], [-66, -112, 14, 84], [-22, -142, 11, 82, 'new'], [140, -26, 12, 92], [-152, 92, 14, 138], [-96, 158, 13, 128, 'new'], [-172, -22, 12, 116], [-205, 150, 13, 124]],
+};
+export const niecesOf = (g: Giant): readonly Giant[] => (NIECE_ROWS[g.id] ?? []).map(([dx, dz, thick, high, season = g.season], i) => ({ id: `${g.id}~${i}`, name: '', x: g.x + dx, z: g.z + dz, thick, high, season, lean: [0, 0] as const }));
 /** Those that have been built. Whoever comes next adds a word here. */
 export const STANDING: readonly string[] = ['first', 'sea'];

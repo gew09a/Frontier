@@ -390,12 +390,16 @@ vec2 underGiant( vec3 p ) {
   for ( int i = 0; i < 6; i ++ ) sun = max( sun, smoothstep( 1.0, 0.80, length( q - uGaps[ i ].xy ) / uGaps[ i ].z + ( leaf - 0.5 ) * 0.34 + ( big - 0.5 ) * 0.5 ) );
   // Single leaves let single spots through, as large as a room by the time they get down here.
   sun = max( sun, 0.62 * smoothstep( 0.60, 0.70, shadeNoise( q / 6.3 + 4.0 ) * 0.62 + leaf * 0.38 ) );
-  return vec2( 1.0 - lid * ( 1.0 - sun ) * 0.93, 1.0 - lid * ( 0.34 - 0.20 * sun ) );`}
+  return vec2( 1.0 + lid * ( sun * 1.28 - 1.0 ) * 0.95, 1.0 - lid * ( 0.24 - 0.22 * sun ) );`}
 }
 `;
 /** What does not get down through leaves comes down green. */
 const UNDER_GIANT = /* glsl */`
-if ( uGiant.w > 0.0 ) { vec2 through = underGiant( cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz ); reflectedLight.directDiffuse *= through.x; reflectedLight.indirectDiffuse *= mix( vec3( 0.87, 1.03, 0.82 ), vec3( 1.0 ), smoothstep( 0.6, 1.0, through.y ) ) * through.y; }
+if ( uGiant.w > 0.0 ) {
+  vec2 through = underGiant( cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz ); reflectedLight.directDiffuse *= through.x;
+  // Nor does colour fade there as it does out in the haze: green is green under leaves, and violet violet.
+  float below = 1.0 - smoothstep( 0.72, 1.0, through.y ); vec3 left = reflectedLight.indirectDiffuse * mix( vec3( 1.0 ), vec3( 0.93, 1.06, 0.84 ), below ) * through.y; reflectedLight.indirectDiffuse = max( vec3( 0.0 ), mix( vec3( dot( left, vec3( 0.30, 0.56, 0.14 ) ) ), left, 1.0 + 0.55 * below ) );
+}
 `;
 const SHADE = PLAIN ? UNDER_GIANT : /* glsl */`${UNDER_GIANT}
 if ( uShade.x > 0.0 ) reflectedLight.directDiffuse *= underClouds( ( cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz ).xz );

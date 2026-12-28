@@ -1,4 +1,4 @@
-import { atan2, cos, hypot, sin } from '../../exact.ts';
+import { atan2, cos, hypot, pow, sin } from '../../exact.ts';
 import { hashString, mulberry32 } from '../../rng.ts';
 import type { Giant } from './list.ts';
 
@@ -30,13 +30,16 @@ export interface Form {
   /** The ground at her middle, metres over the sea. */
   readonly y: number;
   readonly strands: readonly Strand[];
+  /** Boughs as thick as houses that leave the closed trunk far below the crown, reach further than anything else of her and sink again at their ends. */
+  readonly arms: readonly Strand[];
   readonly runner: Runner | null;
 }
 /** What the rule cannot know: how her legs stand where a way goes through, and where a road goes up. Degrees. */
-interface Own { legs: readonly number[]; runner?: { from: number; to: number; up: number; shelf: { at: number; out: number; r: number } } }
+interface Own { legs: readonly number[]; /** Which way the boughs go, and how high over the ground they leave her. */ arms?: readonly (readonly [number, number])[]; runner?: { from: number; to: number; up: number; shelf: { at: number; out: number; r: number } } }
 const OWN: Readonly<Record<string, Own>> = {
   // Two great gates: to the north-east, where one comes over the pass, and to the south-west, down into the country.
-  first: { legs: [28, 62, 92, 114, 168, 205, 245, 282, 352], runner: { from: 135, to: 252, up: 26.5, shelf: { at: 279, out: 46, r: 23 } } },
+  // No bough towards the pass: from there one sees all of her, and the road going up.
+  first: { legs: [28, 62, 92, 114, 168, 205, 245, 282, 352], arms: [[8, 80], [36, 64], [64, 82], [92, 68], [199, 80], [219, 62], [240, 86], [262, 64], [277, 85], [293, 60], [308, 80], [323, 57], [338, 74], [353, 58]], runner: { from: 135, to: 252, up: 26.5, shelf: { at: 279, out: 46, r: 23 } } },
 };
 const RAD = Math.PI / 180, TURN = Math.PI * 2;
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -52,8 +55,8 @@ export function runnerOut(r: Runner, a: number): number { const t = (a - r.from)
 export function runnerHigh(r: Runner, a: number): number { const t = Math.min(1, Math.max(0, (a - r.from) / (r.to - r.from))), u = Math.max(0, t - 0.86); return mix(r.low, r.high, (t - u) / 0.93 + (u - (u * u) / 0.28) / 0.93); }
 
 export function formOf(giant: Giant, ground: (x: number, z: number) => number): Form {
-  const { thick, high } = giant, k = thick / 57, v = high / 320, y0 = ground(giant.x, giant.z), rng = mulberry32(hashString(`giant ${giant.id}`)), own = OWN[giant.id];
-  const n = own?.legs.length ?? 8 + Math.floor(rng() * 3), start = rng() * TURN, feet = own ? own.legs.map((d) => d * RAD) : Array.from({ length: n }, (_, i) => start + ((i + (rng() - 0.5) * 0.55) / n) * TURN);
+  const { thick, high } = giant, k = thick / 57, v = high / 320, /** Lesser ones close further down. */ c = Math.min(1, pow(k, 0.72)), shut = 38 * c, y0 = ground(giant.x, giant.z), rng = mulberry32(hashString(`giant ${giant.id}`)), own = OWN[giant.id];
+  const n = own?.legs.length ?? (thick < 24 ? 4 + Math.floor(rng() * 2) : 8 + Math.floor(rng() * 3)), start = rng() * TURN, feet = own ? own.legs.map((d) => d * RAD) : Array.from({ length: n }, (_, i) => start + ((i + (rng() - 0.5) * 0.55) / n) * TURN);
   // In the trunk they stand side by side, each as near over its own foot as the others let it.
   const off = feet.reduce((s, a, i) => s + (a - (i / n) * TURN), 0) / n;
   const at = (x: number, z: number): number => ground(x, z) - y0;
@@ -69,15 +72,15 @@ export function formOf(giant: Giant, ground: (x: number, z: number) => number): 
       put(foot, 31, deep - 7, 8.4); put(foot, 29.4, deep + 1, 8.0); put(foot + D * 0.15, 28, mix(deep + 1, 38, 0.36), 7.7); put(foot + D * 0.5, 26.4, mix(deep + 1, 38, 0.7), 8.3);
     } else {
       // She stands on slopes as well: a leg goes to where the ground is, and where it meets a wall of rock it goes into it.
-      const low = Math.max(-16, Math.min(17, g(foot, 50))), climb = (out: number, a: number, up: number): number => Math.min(g(a, out) + up, low + 17);
-      put(foot + wander, 92 * long, Math.min(g(foot + wander, 92 * long), low + 15) - 2.4, 0.9); put(foot + wander * 0.6, 76, climb(76, foot + wander * 0.6, -0.3), 2.3); put(foot + wander * 0.25, 62, climb(62, foot + wander * 0.25, 1.2), 4.0);
-      put(foot, 50.5, low + 4.2, 5.7); put(foot + D * 0.06, 42, mix(low + 4, 38, 0.30), 6.9); put(foot + D * 0.3, 33, mix(low + 4, 38, 0.70), 8.1);
+      const low = Math.max(-16 * c, Math.min(17 * c, g(foot, 50))), climb = (out: number, a: number, up: number): number => Math.min(g(a, out) + up * c, low + 17 * c);
+      put(foot + wander, 92 * long, Math.min(g(foot + wander, 92 * long), low + 15 * c) - 2.4 * c, 0.9); put(foot + wander * 0.6, 76, climb(76, foot + wander * 0.6, -0.3), 2.3); put(foot + wander * 0.25, 62, climb(62, foot + wander * 0.25, 1.2), 4.0);
+      put(foot, 50.5, low + 4.2 * c, 5.7); put(foot + D * 0.06, 42, mix(low + 4 * c, shut, 0.30), 6.9); put(foot + D * 0.3, 33, mix(low + 4 * c, shut, 0.70), 8.1);
     }
-    put(foot + D * 0.8, 25, 38, 9.3);
-    const closes = knots.length; put(place, 20.4, 57, 10.1);
+    put(foot + D * 0.8, 25, shut, 9.3);
+    const closes = knots.length; put(place, 20.4, 1.5 * shut, 10.1);
     // Up the trunk, all of them turning the same way.
-    const rest = order[i]!, leave = (0.40 + 0.31 * rest) * high, ring = (y: number): number => mix(19.6, 9.5, ease(0.15, 0.72, y / high)), stout = (y: number): number => mix(10.2, 5.6, ease(0.2, 0.74, y / high)), turn = (y: number): number => place + turns * ((y - 57) / 200);
-    for (let y = 88; y < leave - 18 * v; y += 34) put(turn(y), ring(y), y, stout(y));
+    const rest = order[i]!, leave = (0.40 + 0.31 * rest) * high, ring = (y: number): number => mix(19.6, 9.5, ease(0.15, 0.72, y / high)), stout = (y: number): number => mix(10.2, 5.6, ease(0.2, 0.74, y / high)), turn = (y: number): number => place + turns * ((y - 1.5 * shut) / 200);
+    for (let y = shut + 50 * c; y < leave - 18 * v; y += 34) put(turn(y), ring(y), y, stout(y));
     put(turn(leave), ring(leave), leave, stout(leave)); const leaves = knots.length - 1;
     // And out. The lower ones reach furthest and sink again at their ends, the upper ones go up: so she has a broad hem and a round top.
     const reach = mix(1.30, 0.60, rest) * v / k * (0.9 + rng() * 0.2), rise = mix(0.80, 1.24, rest) * v, sinks = mix(15, 0, rest) * v, a = turn(leave), sway = (rng() - 0.5) * 0.7, r0 = stout(leave), y1 = leave;
@@ -90,7 +93,12 @@ export function formOf(giant: Giant, ground: (x: number, z: number) => number): 
     const a = own_.shelf.at * RAD, out = own_.shelf.out * k, up = y0 + own_.up, first = 39.6 * k;
     runner = { ...road, low: ground(giant.x + sin(road.from) * first, giant.z + cos(road.from) * first) - 1.4, high: up, shelf: { x: giant.x + sin(a) * out, z: giant.z + cos(a) * out, y: up, r: own_.shelf.r * k, turn: a } };
   }
-  return { giant, y: y0, strands, runner };
+  const arms = (own?.arms ?? []).map(([d, up], i): Strand => {
+    const a = d * RAD, sway = (rng() - 0.5) * 0.5, long = 0.92 + rng() * 0.22, sag = 10 + rng() * 12, knots: Knot[] = [];
+    for (const [out, y, r, turn] of [[12, -5, 5.2, 0], [26, -1, 4.9, 0], [47, 6, 4.0, 0.1], [78, 10, 3.1, 0.35], [108, 7, 2.2, 0.65], [135, -1, 1.3, 0.9], [156, -sag, 0.35, 1.1]] as const) { const b = a + sway * turn * (i % 2 ? 1 : -1), o = out < 30 ? out : 30 + (out - 30) * long; knots.push({ x: giant.x + sin(b) * o * k, y: y0 + up + y, z: giant.z + cos(b) * o * k, r: r * k }); }
+    return { foot: a, place: a, knots, closes: -1, leaves: 0 };
+  });
+  return { giant, y: y0, strands, arms, runner };
 }
 
 /** A strand as a smooth line: `t` from 0 at its tip to the number of its knots less one. */
