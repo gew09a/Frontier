@@ -37,14 +37,14 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
 
   const look = (s: URLSearchParams): object => {
     const num = (k: string, d: number) => Number(s.get(k) ?? d), v = (s.get('at')?.startsWith('v:') ? VALLEY[s.get('at')!.slice(2)] : VIEWS[s.get('at') ?? 'nave']) ?? VIEWS.nave!;
-    const x = num('x', v[0]), z = num('z', v[1]), yaw = (num('yaw', v[2]) * Math.PI) / 180, d = num('d', v[3] ?? 6.4), h = num('h', v[4] ?? 3.1), pitch = (num('pitch', v[5] ?? -10) * Math.PI) / 180, y = g.inside(x, z) ? g.height(x, z) : 0, dx = Math.sin(yaw), dz = Math.cos(yaw);
+    const x = num('x', v[0]), z = num('z', v[1]), yaw = (num('yaw', v[2]) * Math.PI) / 180, d = num('d', v[3] ?? 6.4), h = num('h', v[4] ?? 3.1), pitch = (num('pitch', v[5] ?? -10) * Math.PI) / 180, on = g.tiers.find((t) => t.id === s.get('tier')), y = on ? on.height(x, z) : g.inside(x, z) ? g.height(x, z) : 0, dx = Math.sin(yaw), dz = Math.cos(yaw);
     camera.fov = num('fov', 58); camera.near = 0.1; camera.far = 900;
     const cx = x - dx * d, cz = z - dz * d;
     camera.position.set(cx, y + h, cz);
     camera.lookAt(cx + dx * Math.cos(pitch), camera.position.y + Math.sin(pitch), cz + dz * Math.cos(pitch));
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     cast.clear(); cast.visible = true;
-    const put = (unit: string, px: number, pz: number, a: number) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, 'idle', 0.3); u.object.position.set(px, g.height(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
+    const put = (unit: string, px: number, pz: number, a: number) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, 'idle', 0.3); u.object.position.set(px, on ? on.height(px, pz) : g.height(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
     const hero = s.get('hero') ?? (h > 8 ? '0' : 'warrior');
     if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
     if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => { const px = x + dx * [6, 11, 17][i % 3]! + dz * (i % 3 - 1) * 3, pz = z + dz * [6, 11, 17][i % 3]! - dx * (i % 3 - 1) * 3; if (g.inside(px, pz)) put(u, px, pz, yaw + Math.PI); });

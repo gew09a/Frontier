@@ -42,7 +42,7 @@ function bed(v: number, d: Detail): Prop {
   const q = dice(v + 40), out: Prop = [part(join(xf(block(1.02, 0.5, 2.3, { y0: -0.15, bev: d ? 0 : 0.05, tx: 0.95, tz: 0.97 }), {}), xf(block(1.14, 0.14, 2.44, { y0: 0.35, bev: d ? 0 : 0.035 }), { r: [0, (q() - 0.5) * 0.03, 0] })), hewn)];
   if (v < 2) { const lying = xf(loft([{ y: -1.02, rx: 0.15, rz: 0.12 }, { y: -0.8, rx: 0.14, rz: 0.14 }, { y: -0.2, rx: 0.21, rz: 0.17 }, { y: 0.35, rx: 0.3, rz: 0.2 }, { y: 0.62, rx: 0.31, rz: 0.18 }, { y: 0.76, rx: 0.16, rz: 0.14 }, { y: 0.95, rx: 0.15, rz: 0.15 }, { y: 1.08, r: 0.05 }], { n: d ? 5 : 8 }), { r: [-Q, 0, 0], p: [0, 0.65, 0] }); out.push(part(lying, wrap)); if (!d) out.push(part(join(...[-0.14, 0.14].map((x) => xf(block(0.13, 0.2, 0.3, { bev: 0.02 }), { p: [x, 0.62, 1.12], r: [-0.5, 0, 0] }))), lead)); }
   else if (v === 3 && !d) out.push(part(skin(5, 6, (i, j) => [0.35 + i * 0.16 + 0.05 * Math.sin(j * 1.7), Math.max(0.03, 0.52 - i * 0.2 + 0.04 * Math.sin(i * 2 + j)), -0.3 + j * 0.2 + 0.06 * Math.sin(i * 1.9)], 60, true), wrap));
-  if (v === 1 && !d) out.push(part(join(...[[-0.4, 0.9, 0.16], [-0.34, 1.04, 0.09], [0.42, 0.96, 0.12]].map(([x, z, h]) => xf(block(0.07, h!, 0.07, { y0: 0.48, bev: 0 }), { p: [x!, 0, z!] }))), wax), part(join(...[[-0.4, 0.9, 0.16], [0.42, 0.96, 0.12]].map(([x, z, h]) => xf(block(0.035, 0.09, 0.035, { y0: 0.49 + h!, bev: 0, tx: 0.2, tz: 0.2 }), { p: [x!, 0, z!] }))), flame));
+  if (v === 1 && !d) out.push(part(join(...[[-0.4, 0.9, 0.16], [-0.34, 1.04, 0.09], [0.42, 0.96, 0.12]].map(([x, z, h]) => xf(block(0.07, h!, 0.07, { y0: 0.48, bev: 0 }), { p: [x!, 0, z!] }))), wax), part(join(...[[-0.4, 0.9, 0.16], [0.42, 0.96, 0.12]].map(([x, z, h]) => xf(block(0.06, 0.16, 0.06, { y0: 0.49 + h!, bev: 0, tx: 0.2, tz: 0.2 }), { p: [x!, 0, z!] }))), flame));
   return out;
 }
 const Q = Math.PI / 2;
@@ -50,7 +50,7 @@ const Q = Math.PI / 2;
 function pillar(v: number, d: Detail): Prop {
   const q = dice(v + 90), ph = q() * 6, body = warp(loft([{ y: -1, rx: 2.1, rz: 1.9 }, { y: 0.5, rx: 1.65, rz: 1.5 }, { y: 2.2, rx: 1.3, rz: 1.2 }, { y: 4.2, rx: 1.35, rz: 1.25 }, { y: 6, rx: 1.9, rz: 1.75 }, { y: 7.6, rx: 3, rz: 2.8 }, { y: 9.4, rx: 4.6, rz: 4.3 }, { y: 14, rx: 5.4, rz: 5 }], { n: d ? 6 : 11, cut: true }), (x, y, z) => { const a = Math.atan2(x, z), k = 1 + 0.12 * Math.sin(a * 3 + y * 0.5 + ph) + 0.06 * Math.sin(a * 7 - y); return [x * k, y, z * k]; });
   const out: Prop = [part(body, hewn)]; if (d) return out;
-  out.push(part(join(...archStones(1, 2.3, 0, 0.16, 0.3, 5).map((p) => xf(p, { p: [0, 0, 1.62] })), xf(block(1.5, 0.14, 0.9, { bev: 0.03 }), { p: [0, 1.02, 1.6] })), { ...hewn, c: '#7b786b' }), part(xf(wall(-0.5, 0.5, 8, () => 1.1, (x) => 2.3 + pointed(1, x), -0.1, 0.02), { p: [0, 0, 1.6] }), { c: '#16191b', v: 0, top: 0, surf: 'none' }), part(join(...[-0.22, 0.05, 0.27].map((x, i) => xf(block(0.09, 0.16 + 0.1 * i, 0.09, { y0: 1.09, bev: 0 }), { p: [x, 0, 1.86] }))), wax), part(join(...[-0.22, 0.05, 0.27].map((x, i) => xf(block(0.05, 0.11, 0.05, { y0: 1.26 + 0.1 * i, bev: 0, tx: 0.2, tz: 0.2 }), { p: [x, 0, 1.86] }))), flame));
+  out.push(part(join(...archStones(1, 2.3, 0, 0.16, 0.3, 5).map((p) => xf(p, { p: [0, 0, 1.62] })), xf(block(1.5, 0.14, 0.9, { bev: 0.03 }), { p: [0, 1.02, 1.6] })), { ...hewn, c: '#7b786b' }), part(xf(wall(-0.5, 0.5, 8, () => 1.1, (x) => 2.3 + pointed(1, x), -0.1, 0.02), { p: [0, 0, 1.6] }), { c: '#16191b', v: 0, top: 0, surf: 'none' }), part(join(...[-0.22, 0.05, 0.27].map((x, i) => xf(block(0.09, 0.16 + 0.1 * i, 0.09, { y0: 1.09, bev: 0 }), { p: [x, 0, 1.86] }))), wax), part(join(...[-0.22, 0.05, 0.27].map((x, i) => xf(block(0.075, 0.18, 0.075, { y0: 1.26 + 0.1 * i, bev: 0, tx: 0.2, tz: 0.2 }), { p: [x, 0, 1.86] }))), flame));
   out.push(part(join(...Array.from({ length: 4 }, () => { const a = q() * TAU; return xf(rock(q, 0.3 + q() * 0.35, { cuts: 5 }), { p: [Math.sin(a) * 2, 0.05, Math.cos(a) * 1.9] }); })), hewn));
   return out;
 }
@@ -79,6 +79,6 @@ function rood(_v: number, d: Detail): Prop {
 }
 
 export const STONE_PIECES: Readonly<Record<string, Piece>> = {
-  abbey_orla: { build: (v) => orla(v, 0), plain: (v) => orla(v, 1), bake: true, lod: 70 }, abbey_bed: { variants: 4, build: (v) => bed(v, 0), plain: (v) => bed(v, 1), bake: false, lod: 24, hide: 110 },
+  abbey_orla: { build: (v) => orla(v, 0), plain: (v) => orla(v, 1), bake: true, lod: 130 }, abbey_bed: { variants: 4, build: (v) => bed(v, 0), plain: (v) => bed(v, 1), bake: false, lod: 24, hide: 110 },
   abbey_pillar: { variants: 3, build: (v) => pillar(v, 0), plain: (v) => pillar(v, 1), bake: true, lod: 60 }, abbey_rood: { build: (v) => rood(v, 0), plain: (v) => rood(v, 1), bake: true, lod: 90 },
 };

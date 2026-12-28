@@ -8,7 +8,7 @@ const put = (kind: string, x: number, z: number, yaw = 0, more: Partial<PropDef>
 const Q = Math.PI / 2, HIGH = 'high';
 
 // ── First Sight ──
-put('abbey_cross', 49.6, 88.4, 0.7); put('candles', 50.6, 89.6, 0); put('candles', 48.9, 87.2, 0, { v: 1 }); put('bench', 58, 100, 0.2);
+put('abbey_cross', 60.6, 82, -0.5); put('candles', 59.6, 83.4, 0); put('candles', 61.4, 83.6, 0, { v: 1 }); put('bench', 58, 100, 0.2);
 put('table', 81.4, 133.4, 0.1); put('candles', 81.8, 133.4, 0, { lift: 0.9 }); put('sign', 88.6, 129.4, -Q, { lift: 1.6 }); put('lamp', 95, 129.4, 0, { lift: 2 }); put('lamp', 103.6, 121, -Q, { lift: 2 });
 
 // ── The Vines: rows between the dry walls ──
@@ -52,7 +52,7 @@ put('abbey_halt', 64.4, -26.6, 0.1); put('candles', 63.6, -25.2, 0); put('abbey_
 // ── On the rock ──
 for (const [x, z, a, v] of [[37, -56, 0.4, 0], [39.6, -58.4, 0.7, 1], [35.4, -59.4, 0.2, 2], [33, -62, 1.2, 0]] as const) put('abbey_lead', x, z, a, { v });
 put('abbey_lamp', 18, -47.4, 0.5); put('abbey_lamp', 27.6, -64.6, 3.4, { v: 2 }); put('abbey_barrow', 14.6, -58.6, 0.1); put('abbey_barrow', 16.4, -60.6, 0.5, { v: 2 });
-put('table', 1, -45.6, 0.1); put('table', 0.6, -53.4, 0.05); put('abbey_lead', -5.6, -45.4, 1.5); put('abbey_barrow', 5.6, -44, 0.3, { v: 1 }); put('candles', 0.4, -45.6, 0, { lift: 0.9 }); put('candles', 1.6, -53.4, 0, { lift: 0.9, v: 1 }); put('lamp', -7.6, -50, Q, { lift: 2.6 }); put('brazier', 6.6, -56.4);
+put('abbey_sewing', 0.4, -47.4, 0.06); put('abbey_sewing', -0.6, -55, 3.1); put('abbey_board', 3.6, -40.8, -0.55); put('abbey_ready', -4.6, -42.8, 0.2); put('abbey_ready', 7.2, -47.6, 1.4); put('abbey_lead', -6.6, -46.6, 1.5); put('abbey_barrow', 5.6, -44, 0.3, { v: 1 }); put('lamp', -7.6, -50, Q, { lift: 2.6 }); put('brazier', 6.6, -56.4);
 for (const [x, z] of [[-31, -45], [-26, -45.6], [-21, -46.4], [-14.8, -52], [-14, -58], [-20, -64], [-27, -65], [-33, -65.6], [-38, -60], [-38.4, -54], [-38, -48]] as const) put('arcade_pier', x, z);
 put('tree_dead', -26, -55, 0.4); put('statue_broken', -19.8, -56.8, 0.4);
 for (let k = 0; k < 6; k++) for (const s of [0, 1]) put('bench', -54 + s * 6.6 + (k % 2) * 0.3, -39 - k * 4.1, s ? -Q : Q, { v: s, soft: true });
@@ -77,8 +77,8 @@ const beside = (line: readonly (readonly [number, number])[], side: 1 | -1, inse
   for (let i = 0; i + 1 < line.length; i++) { const [ax, az] = line[i]!, [bx, bz] = line[i + 1]!, l = Math.hypot(bx - ax, bz - az), nx = (-(bz - az) / l) * side, nz = ((bx - ax) / l) * side; for (; rest < l - 0.8; rest += gap) put1(ax + ((bx - ax) * rest) / l + nx * inset, az + ((bz - az) * rest) / l + nz * inset, Math.atan2(nx, nz), k++); rest = Math.max(1.4, rest - l); }
 };
 const round1 = (n: number): number => Math.round(n * 100) / 100, bed = (x: number, z: number, yaw: number, v: number): void => put('abbey_bed', round1(x), round1(z), round1(yaw), { v });
-beside([[-46.6, -138], [-48, -148], [-56, -162], [-51, -177], [-46, -197], [-28, -209], [-6, -210], [24, -214], [36, -210]], 1, 2, 2.35, (x, z, a, k) => { if (k % 11 !== 6) bed(x, z, a, k % 5 === 2 ? 1 : k % 13 === 9 ? 3 : 0); });
-beside([[-26, -145], [-33, -150], [-31, -167], [-37, -183], [-22, -193], [-4, -196], [18, -194], [34, -190.6]], -1, 2.1, 2.7, (x, z, a, k) => { if (k % 5 === 1) put('abbey_pillar', round1(x), round1(z), round1(a), { v: k % 3 }); else bed(x, z, a, k % 4 === 2 ? 1 : 0); });
+beside([[-46.6, -138], [-48, -148], [-56, -162], [-51, -177], [-46, -197], [-28, -209], [-6, -210], [24, -214], [36, -210]], 1, 2, 2.35, (x, z, a, k) => { if (k % 11 !== 6) bed(x, z, a, k % 13 === 9 ? 3 : k % 5 === 2 || k % 5 === 4 ? 1 : 0); });
+beside([[-26, -145], [-33, -150], [-31, -167], [-37, -183], [-22, -193], [-4, -196], [18, -194], [34, -190.6]], -1, 2.1, 2.7, (x, z, a, k) => { if (k % 5 === 1) put('abbey_pillar', round1(x), round1(z), round1(a), { v: k % 3 }); else bed(x, z, a, k % 5 === 3 || k % 5 === 0 ? 1 : 0); });
 beside([[-16, -131.6], [2, -133], [23, -139], [40, -147], [50, -153.9]], -1, 2, 2.5, (x, z, a, k) => { if (k % 9 !== 5) bed(x, z, a, k % 6 === 1 ? 3 : 2); });
 beside([[-20, -141.4], [0, -144], [20, -149], [34, -157], [42, -160.8]], 1, 2.1, 2.9, (x, z, a, k) => { if (k % 6 === 3) put('abbey_pillar', round1(x), round1(z), round1(a), { v: k % 3 }); else if (k % 6 !== 4) bed(x, z, a, k % 7 === 2 ? 3 : 2); });
 put('abbey_orla', 50, -178, -Q, { lift: 0.4, soft: true }); for (const [x, z, v] of [[48.4, -176.4, 0], [51.4, -179.8, 1], [47, -180.4, 2], [52.6, -175.4, 3], [44.4, -177.4, 4], [55, -178.4, 0], [30, -172, 1], [12, -166, 2], [18, -178, 3], [-6, -168, 4], [0, -180, 0], [-20, -160, 1], [36, -166, 3]] as const) put('abbey_hands', x, z, x, { v, s: x > 40 ? 1.15 : 0.7 });
