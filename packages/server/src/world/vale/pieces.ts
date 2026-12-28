@@ -75,7 +75,8 @@ const PIECES: readonly Piece[] = [STAMPEDE, KETTLE, COUNT, STACK_FIRE, LANTERNS,
 /** The vale has its own, and so has the big land (realm/pieces). */
 const piecesOf = (zone: Zone): readonly Piece[] => (zone.vale ? PIECES : zone.realm ? REALM_PIECES : []);
 /** For whoever wants to see one now: `/event stampede`. */
-export const pieceNamed = (name: string, zone?: Zone): Piece | undefined => (zone ? piecesOf(zone) : PIECES).find((p) => p.id === `piece:${name}`);
+/** The chat only lets letters through: `oneboot` is found as well as `one_boot`. */
+export const pieceNamed = (name: string, zone?: Zone): Piece | undefined => (zone ? piecesOf(zone) : PIECES).find((p) => p.id.slice(6).replaceAll('_', '') === name.replaceAll('_', ''));
 export const PIECE_NAMES: readonly string[] = PIECES.map((p) => p.id.slice(6));
 /** Between any two, for one and the same player: one wants to breathe. And whoever has seen it gets this share of what it pays. */
 const REST_MS = 90_000, AGAIN = 0.35;

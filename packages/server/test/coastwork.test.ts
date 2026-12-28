@@ -1,5 +1,5 @@
 // What happens by itself on the Skerrow coast: played through by somebody who does what the board says, and by somebody who only stands there.
-import { CONTINENT, contSlope, onFoot, regionAt, waterAt, type TaleId } from '@frontier/shared';
+import { CONTINENT, contSlope, holdOn, onFoot, planOf, regionAt, waterAt, type TaleId } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { createArena, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
@@ -7,7 +7,7 @@ import { installRealLand } from '../src/world/land.ts';
 import { REALM_PIECES } from '../src/world/realm/pieces/index.ts';
 import { COASTSIDE } from '../src/world/realm/pieces/coastside.ts';
 import { COASTWORK } from '../src/world/realm/pieces/coastwork.ts';
-import { runningPieces, type Piece, type Run } from '../src/world/vale/pieces.ts';
+import { runningPieces, tryPiece, type Piece, type Run } from '../src/world/vale/pieces.ts';
 
 installRealLand();
 const tale = (...x: string[]): TaleId[] => x.map((n) => `tale:skerrow:${n}` as TaleId), HEARD = tale('stones', 'two_sails', 'rum', 'what_time');
@@ -32,6 +32,8 @@ describe('what happens by itself on the Skerrow coast', () => {
     for (const m of [...COASTSIDE, ...COASTWORK]) {
       const { x, z } = m.at; expect(regionAt(x, z), m.id).toBe('skerrow');
       if (m.id !== 'piece:postbag') { expect(waterAt(x, z), m.id).toBeNull(); expect(contSlope(x, z), m.id).toBeLessThan(0.55); expect(walk(x, z), m.id).toBeLessThan(4000); }
+      // Nobody waits for one inside a fort, or in the middle of a camp.
+      expect(holdOn(x, z, 25), m.id).toBeNull(); if (COASTSIDE.includes(m)) expect(planOf('skerrow')!.spawns.filter((c) => Math.hypot(c.x - x, c.z - z) < 30).length, m.id).toBe(0);
       for (const q of REALM_PIECES) if (q !== m) expect(Math.hypot(q.at.x - x, q.at.z - z), `${m.id} and ${q.id}`).toBeGreaterThan(60);
     }
     expect(new Set(REALM_PIECES.map((p) => p.id)).size).toBe(REALM_PIECES.length);
@@ -46,6 +48,9 @@ describe('what happens by itself on the Skerrow coast', () => {
   }, 240_000);
   it('is for whoever has heard of it, and is of the level', () => {
     for (const m of COASTWORK) for (const [l, h] of [[10, HEARD], [30, HEARD], [20, []]] as const) { const o = out(m, l, h); o.a.run(3000); expect(o.run(), `${m.id} at ${l}`).toBeUndefined(); }
+  }, 120_000);
+  it('is found by whoever asks for it in the chat, which lets only letters through', () => {
+    for (const m of [...COASTSIDE, ...COASTWORK]) { const name = m.id.slice(6); const o = out(m, 20); expect(tryPiece(o.a.zone, o.s.p, name.replaceAll('_', '')), name).toMatch(/it begins/); }
   }, 120_000);
   it('is over when the ship has come in', () => {
     for (const id of ['postbag', 'nobody']) { const o = out(named(id), 21, [...HEARD, ...tale('lit')]); o.a.run(3000); expect(o.run(), id).toBeUndefined(); }
