@@ -11,3 +11,4 @@ export * from './goods/index.ts';
 export * from './materials.ts';
 export * from './bench.ts';
 export * from './mastery.ts';
+export * from './chorus.ts';

@@ -14,6 +14,8 @@ import { captureState, belongingsFrom, diffItems } from '../src/db/state.ts';
 import { itemProblem } from '../src/db/rows.ts';
 import { craftAction, finishCraft } from '../src/world/crafts/make.ts';
 import { runWear, wearOnLeaving, writeWear } from '../src/world/frontline/gear/wear.ts';
+import { castersOf, chorusProgress, openChorus, runChorus } from '../src/world/frontline/gear/chorus.ts';
+import { interact, interactMeta } from '../src/world/interact.ts';
 import { setMastery } from '../src/world/frontline/gear/mastery.ts';
 import { frontSpoils } from '../src/world/frontline/gear/spoils.ts';
 import { createNpc } from '../src/sim/entities.ts';
@@ -199,6 +201,40 @@ describe('knowing a weapon', () => {
       expect(resolveAbility(abil, s.p.build)!.range).toBe((far ? before : resolveAbility(abil, s.p.build)!.range) + far);
       if (abil === 'slow_moon') expect(resolveField('slow_moon', s.p.build, 'slow_moon').r).toBe(7.5);
     }
+  });
+});
+
+describe('the spell of many voices', () => {
+  const scene = (helpers = 0) => {
+    const a = createArena(emptyField([]), 9), broken: number[][] = [], ward = createNpc(a.zone.nextId(), 'thing', 'Ward', null, 0, 20, 0, a.zone.collision, { body: 'hung_ward' });
+    addEntity(a.zone, ward);
+    const ours = Array.from({ length: helpers }, (_, i) => { const e = createNpc(a.zone.nextId(), 'person', 'Speaker', null, 2 + i, 1, 0, a.zone.collision, { body: 'folk_monk' }); addEntity(a.zone, e); return e; });
+    const id = openChorus(a.zone, { x: 0, z: 0, yaw: 0, aim: ward.id, helpers: () => ours, broken: (v) => broken.push(v.map((p) => p.id)) });
+    const step = (ms: number, until: () => boolean = () => false): number => { const from = a.now; a.run(ms, () => { runChorus(a.zone, 50); return until(); }); return a.now - from; };
+    return { a, id, ours, broken, step, ward, join: (p: Parameters<typeof interact>[1]) => interact(a.zone, p, id, a.now), at: () => chorusProgress(a.zone, id) };
+  };
+  it('is nothing for one, takes two, and is faster with each up to five', () => {
+    const took: number[] = [];
+    for (const n of [1, 2, 3, 5]) {
+      const t = scene(), who = Array.from({ length: n }, (_, i) => t.a.join('mage', Math.sin(i * 1.3) * 2, Math.cos(i * 1.3) * 2));
+      t.step(100); for (const s of who) t.join(s.p);
+      took.push(t.step(40_000, () => t.broken.length > 0));
+      expect(t.broken.map((v) => v.length)).toEqual(n < 2 ? [] : [n]);
+      if (n === 1) { expect(t.at()).toBe(0); expect(who[0]!.p.casting?.def.id).toBe('use_speaking_circle'); } else expect(who.every((s) => s.p.casting === null)).toBe(true);
+    }
+    expect(took[1]).toBeGreaterThan(27_000); expect(took[1]).toBeLessThan(30_000);
+    expect(took[2]).toBeLessThan(took[1]!); expect(took[3]).toBeLessThan(13_500);
+  });
+  it('is one player and one of ours; fades when he goes; and a hard blow ends it, a light one does not', () => {
+    const t = scene(1), s = t.a.join('ranger', 0, 2);
+    t.step(3000); expect(t.at()).toBe(0);
+    t.join(s.p); t.step(8000);
+    const far = t.at(); expect(far).toBeGreaterThan(0.2); expect(castersOf(t.a.zone, t.id).length).toBe(2);
+    s.p.hp -= s.p.stats.maxHp * 0.1; t.step(1000); expect(s.p.casting).not.toBeNull();
+    s.p.hp -= s.p.stats.maxHp * 0.4; t.step(200); expect(s.p.casting).toBeNull();
+    t.step(1500); expect(t.at()).toBeLessThan(far); expect(t.at()).toBeGreaterThan(0);
+    expect(interactMeta(t.a.zone, s.p, t.a.zone.npcs.get(t.id)!).prompt).toMatch(/1 speaks already/);
+    t.step(20_000); expect(t.at()).toBe(0); expect(t.broken).toEqual([]);
   });
 });
 
