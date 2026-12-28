@@ -5,6 +5,7 @@ import { createAdaptive, readSettled, type Settled } from './adaptive.ts';
 import { wantBlades } from './env/blades.ts';
 import { expected } from './env/continent/detail.ts';
 import { FOG_FROM, FOG_TO, graphicsNow, PLAIN, rules, sightFrom, type Graphics } from './graphics.ts';
+import { MODELS } from './materials/kitPage.ts';
 import { createFinish, type Finish } from './finish.ts';
 import { createGpuClock, type GpuClock } from './gpuClock.ts';
 import { createPrimer, type Primer } from './priming.ts';
@@ -233,8 +234,8 @@ export function createRenderer(canvas: HTMLCanvasElement, opts: RendererOptions)
   // three.js uploads everything again after a restore; it only has to be allowed to happen.
   let lost = false;
   const onContextLost = (e: Event) => { e.preventDefault(); lost = true; self.onLost?.(true); };
-  // A very weak machine has kept nothing it could send again (env/quickBatch.ts): whoever listens loads the page once more.
-  const onContextRestored = () => { if (PLAIN) { self.onLost?.(false); return; } lost = false; applySize(); self.onLost?.(false); };
+  // Nothing has been kept that could be sent again, on a very weak machine or of carved houses (env/quickBatch.ts): whoever listens loads the page once more.
+  const onContextRestored = () => { if (PLAIN || MODELS) { self.onLost?.(false); return; } lost = false; applySize(); self.onLost?.(false); };
   canvas.addEventListener('webglcontextlost', onContextLost);
   canvas.addEventListener('webglcontextrestored', onContextRestored);
 

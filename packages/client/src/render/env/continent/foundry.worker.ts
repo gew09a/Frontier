@@ -3,8 +3,8 @@ import { goodsOf, pack, shape, type FromFoundry, type ToFoundry } from './foundr
 
 /** Casts one shape after the other, away from the picture (foundry.ts). It needs no land and is ready at once, or as soon as it has the carved parts. */
 const page = self as unknown as { readonly name: string; postMessage(m: FromFoundry, t?: Transferable[]): void; onmessage: ((e: MessageEvent<ToFoundry>) => void) | null };
-const cast = ({ n, kind, v, d }: ToFoundry): void => { try { const c = pack(finish(shape(kind, v, d))); page.postMessage({ n, c }, goodsOf(c)); } catch (err) { page.postMessage({ n, error: String(err) }); } };
-const early: ToFoundry[] = []; let carving = page.name.includes(' carved');
+const carved = page.name.includes(' carved'), cast = ({ n, kind, v, d }: ToFoundry): void => { try { const c = pack(finish(shape(kind, v, d, carved))); page.postMessage({ n, c }, goodsOf(c)); } catch (err) { page.postMessage({ n, error: String(err) }); } };
+const early: ToFoundry[] = []; let carving = carved;
 page.onmessage = (e) => { if (carving) early.push(e.data); else cast(e.data); };
 if (carving) void (async () => {
   // Without the parts it goes on with the old shapes; without their page the other side reads it itself.
