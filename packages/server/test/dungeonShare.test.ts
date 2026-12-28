@@ -36,7 +36,7 @@ const beside = (l: DungeonLife, id: string, ...ps: PlayerEntity[]): EnemyEntity 
 const items = (e: EnemyEntity, p: PlayerEntity): number => e.loot?.get(p.id)?.items.length ?? 0;
 const alone = (e: EnemyEntity): number => enemyStats(e.def, e.level).maxHp;
 const errors = (p: PlayerEntity): string => p.outbox.splice(0).flatMap((m: ServerMsg) => (m.t === 'notice' && m.kind === 'error' ? [m.text] : [])).join();
-const open = (p: PlayerEntity, id: string): void => { const f = ABBEY.fixtures.find((q) => q.id === id)!, l = life(p); put(p, f.x + Math.sin(f.yaw) * 1.2, f.z + Math.cos(f.yaw) * 1.2); run(100); interact(l.zone, p, l.fixtures.get(id)!.id, world.now); run(f.ms + 200); };
+const open = (p: PlayerEntity, id: string): void => { const f = ABBEY.fixtures.find((q) => q.id === id)!, l = life(p), { move } = l.fixtures.get(id)!; put(p, move.x + Math.sin(move.yaw) * 1.2, move.z + Math.cos(move.yaw) * 1.2); run(100); interact(l.zone, p, l.fixtures.get(id)!.id, world.now); run(f.ms + 200); };
 /** Lie down dead, whoever was a god a moment ago. */
 const fall = (p: PlayerEntity, e: EnemyEntity): void => { p.god = false; damage(zoneOf(world, p), snapshotAttacker(e), p, { base: 1e6, coeff: 0, school: 'shadow', abil: null, kind: 'direct', sure: true }); expect(p.state).toBe('dead'); };
 afterEach(() => { world = undefined as unknown as World; });
@@ -116,7 +116,7 @@ describe('nobody gets rich by a trick', () => {
     expect(all.every((p) => (e.loot?.get(p.id)?.coins ?? 0) > 0)).toBe(true);
   });
   it('one clears it alone and four come in for the chest', () => {
-    const all = party(5, 1), [a, b] = all as [PlayerEntity, PlayerEntity], l = life(a), pack = l.packs.get('rest_west')!, foes = [...pack.alive].map((id) => l.zone.enemies.get(id)!);
+    const all = party(5, 1), [a, b] = all as [PlayerEntity, PlayerEntity], l = life(a), pack = l.packs.get('polishers')!, foes = [...pack.alive].map((id) => l.zone.enemies.get(id)!);
     open(a, 'chest_tombs');
     expect(errors(a)).toContain('owners');
     put(a, foes[0]!.move.x + 2, foes[0]!.move.z);
@@ -142,9 +142,9 @@ describe('nobody gets rich by a trick', () => {
     expect(shareOf(fight, big)).toBe(1); expect(shareOf(fight, small)).toBe(1);
   });
   it('friends who come when it is half done make it harder, and nobody richer', () => {
-    const all = party(4, 4), [a, b, c, d] = all as [PlayerEntity, PlayerEntity, PlayerEntity, PlayerEntity], l = life(a), pack = l.packs.get('walk_south')!, e = l.zone.enemies.get([...pack.alive][0]!)!;
+    const all = party(4, 4), [a, b, c, d] = all as [PlayerEntity, PlayerEntity, PlayerEntity, PlayerEntity], l = life(a), pack = l.packs.get('pickers')!, e = l.zone.enemies.get([...pack.alive][0]!)!;
     // The others stand in the choir, far off.
-    for (const p of [b, c, d]) put(p, 0, -38);
+    { const far = l.inRoom('choir', false)!; for (const p of [b, c, d]) put(p, far.x, far.z); }
     put(a, e.move.x + 2, e.move.z);
     hit(a, e, 0.2);
     expect(pack.fight.size).toBe(1);
