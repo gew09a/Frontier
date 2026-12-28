@@ -11,15 +11,20 @@ import type { EnvModeContext } from './env-mode.ts';
  *
  * Somebody stands everywhere one can stand, looks into every direction with the game's own camera, and every point of the picture says what it is: the front of something
  * and how far off, the back of something that has only a front (one looks through it in the game), the sky or the water, or nothing at all. Nothing and backs are holes, whatever
- * lies behind them happens to look like. Of a hole one knows the place in the world where it begins, so that a thousand pictures of it are one line in a list.
+ * lies behind them happens to look like; but not a back with something right behind it, and not what stands between the lens and him, for that is meant to be looked through. Of a hole one knows the place in the world where it begins, so that a thousand pictures of it are one line in a list.
  */
-const W = 176, H = 99, FAR = 900, NEAR = 0.1, STEP = 2.5;
+const W = 176, H = 99, FAR = 900, NEAR = 0.1, STEP = 3.2, VIEWS = 14;
+/** Something this near behind a back closes it. */
+const THIN = 0.8;
 /** What a point of the picture is. */
 const NOTHING = 0, FRONT = 50, WATER = 100, SKY = 150, BACK = 200;
-const SKIES = /^(river|hung|evening|evening sky|lead|swallows)$/, WET = /^(mere|water(:.*)?)$/;
-const CODE = (what: number, both: boolean): string => `
+const SKIES = /^(river|hung|evening|evening sky|lead|swallows)$/, WET = /^mere$/;
+/** So far off is whoever one looks at, and: only fronts this time. */
+const ASK = { hMe: { value: 0 }, hFronts: { value: 0 } };
+const CODE = (what: number, both: boolean, turned: boolean): string => `
   { float hd = ${(NEAR * FAR).toFixed(3)} / ( ${FAR.toFixed(1)} - gl_FragCoord.z * ${(FAR - NEAR).toFixed(1)} ), hv = floor( hd * 60.0 );
-  ${both ? 'bool front = true;' : 'bool front = gl_FrontFacing;'}
+  ${both ? 'bool front = true;' : `bool front = ${turned ? '!' : ''}gl_FrontFacing;`}
+  if ( ! front && ( hFronts > 0.5 || hd < hMe - 0.3 ) ) discard;
   // The back of a thing with two skins lies a finger behind its front, or the two would fight.
   gl_FragDepth = gl_FragCoord.z + ( front ? 0.0 : ${(NEAR * 0.08).toFixed(5)} / ( hd * hd ) );
   gl_FragColor = vec4( ( front ? ${what.toFixed(1)} : ${BACK.toFixed(1)} ) / 255.0, floor( hv / 256.0 ) / 255.0, mod( hv, 256.0 ) / 255.0, 1.0 ); }
@@ -44,8 +49,8 @@ export function holesScene({ q, scene, camera, renderer }: EnvModeContext): void
     if (o.name === 'folk' || o.name === 'abbey-life' || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite) { o.visible = false; o.onBeforeRender = () => {}; keep.add(o); return; }
     if (m && !Array.isArray(m)) {
       if (m.transparent && !s && !w) { keep.add(o); } else if (!done.has(m)) {
-        done.add(m); const both = m.side === THREE.DoubleSide || s || w, code = CODE(s ? SKY : w ? WATER : FRONT, both); m.side = THREE.DoubleSide; m.transparent = false; m.blending = THREE.NoBlending; m.toneMapped = false;
-        const sm = m as THREE.ShaderMaterial; if (sm.isShaderMaterial) sm.fragmentShader = last(sm.fragmentShader, code); else { const was = m.onBeforeCompile.bind(m), key = m.customProgramCacheKey.bind(m); m.onBeforeCompile = (sh, r) => { was(sh, r); sh.fragmentShader = last(sh.fragmentShader, code); }; m.customProgramCacheKey = () => `${key()} holes ${s ? 1 : 0}${w ? 1 : 0}${both ? 1 : 0}`; }
+        done.add(m); const both = m.side === THREE.DoubleSide || s || w, code = CODE(s ? SKY : w ? WATER : FRONT, both, m.side === THREE.BackSide), head = 'uniform float hMe, hFronts;\n'; m.side = THREE.DoubleSide; m.transparent = false; m.blending = THREE.NoBlending; m.toneMapped = false;
+        const sm = m as THREE.ShaderMaterial; if (sm.isShaderMaterial) { sm.fragmentShader = head + last(sm.fragmentShader, code); Object.assign(sm.uniforms, ASK); } else { const was = m.onBeforeCompile.bind(m), key = m.customProgramCacheKey.bind(m); m.onBeforeCompile = (sh, r) => { was(sh, r); sh.fragmentShader = head + last(sh.fragmentShader, code); Object.assign(sh.uniforms, ASK); }; m.customProgramCacheKey = () => `${key()} holes ${s ? 1 : 0}${w ? 1 : 0}${both ? 1 : 0}${m.side}`; }
         m.needsUpdate = true;
       }
     }
@@ -54,13 +59,13 @@ export function holesScene({ q, scene, camera, renderer }: EnvModeContext): void
   // Let it dress first: some of it comes only with the first picture.
   const here = def.checkpoints[0]!; for (let i = 0; i < 20; i++) env.update(0.1, (t += 0.1), new THREE.Vector3(here.x, g.height(here.x, here.z), here.z), camera);
   dress(env.object, false, false);
-  const target = new THREE.WebGLRenderTarget(W, H, { type: THREE.UnsignedByteType, colorSpace: THREE.NoColorSpace, depthBuffer: true, generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), px = new Uint8Array(W * H * 4), label = new Int32Array(W * H), stack = new Int32Array(W * H);
+  const target = new THREE.WebGLRenderTarget(W, H, { type: THREE.UnsignedByteType, colorSpace: THREE.NoColorSpace, depthBuffer: true, generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), px = new Uint8Array(W * H * 4), behind = new Uint8Array(W * H * 4), label = new Int32Array(W * H), stack = new Int32Array(W * H);
   renderer.setClearColor(0x000000, 0); renderer.toneMapping = THREE.NoToneMapping;
 
   // Everywhere one can stand.
   const spots: { x: number; y: number; z: number; tier: string; room: string }[] = [];
   for (const tier of g.tiers) { const b = tier.bounds; for (let x = b.minX + 0.4; x < b.maxX; x += STEP) for (let z = b.minZ + 0.4; z < b.maxZ; z += STEP) { if (!tier.inside(x, z)) continue; const sx = placed(def, { x, ...(tier.id ? { tier: tier.id } : {}) }), p = resolveCollisions(walls.world, sx, z, 0.42), nx = x + (p.x - sx), nz = p.z; if (Math.hypot(p.x - sx, p.z - z) > 1.2 || !tier.inside(nx, nz)) continue; spots.push({ x: nx, y: tier.height(nx, nz), z: nz, tier: tier.id ?? '', room: tier.at(nx, nz)?.room.id ?? '' }); } }
-  const roofed = new Set(def.rooms.filter((r) => ['vault', 'barrel', 'timber', 'rock'].includes(r.roof)).map((r) => r.id)), focus = new THREE.Vector3(), way = new THREE.Vector3(), axis = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] as const;
+  const buried = new Set(def.rooms.filter((r) => r.storey < 1 && ['vault', 'barrel', 'timber', 'rock'].includes(r.roof)).map((r) => r.id)), focus = new THREE.Vector3(), way = new THREE.Vector3(), axis = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] as const;
   const extra = (list: readonly { x: number; y: number; z: number; room: string }[]): void => { for (const s of list) spots.push({ ...s, tier: 'top' }); };
 
   /** Looks about from the spots `from`, `from + by`, …; at most so many ms. */
@@ -68,16 +73,24 @@ export function holesScene({ q, scene, camera, renderer }: EnvModeContext): void
     const found = new Map<string, Hole>(), t0 = performance.now(); let i = from, views = 0;
     for (; i < spots.length && performance.now() - t0 < budget; i += by) {
       const s = spots[i]!; focus.set(s.x, s.y, s.z); ms += 400;
-      for (let v = 0; v < 18; v++) {
-        // Eight directions as one plays, eight looking up, and close behind him.
-        const yaw = ((v % 8) / 8) * Math.PI * 2 + (i % 4) * 0.19, pitch = v < 8 ? 0.24 : v < 16 ? -0.22 : 0.5, near = v >= 16;
-        orbit.yaw = v < 16 ? yaw : ((v - 16) * Math.PI) + i; orbit.pitch = pitch; if (v === 0 || near) for (let k = 0; k < 6; k++) orbit.zoom(near ? -1 : 1); if (v === 0) for (let k = 0; k < 6; k++) orbit.zoom(k < 3 ? -1 : 0);
+      for (let v = 0; v < VIEWS; v++) {
+        // Eight directions as one plays, four looking up, and two close behind him.
+        const near = v >= 12, pitch = v < 8 ? 0.24 : near ? 0.5 : -0.22;
+        orbit.yaw = v < 8 ? (v / 8) * Math.PI * 2 + (i % 4) * 0.19 : near ? (v - 12) * Math.PI + i : ((v - 8) / 4) * Math.PI * 2 + (i % 5) * 0.31; orbit.pitch = pitch; if (v === 0 || near) for (let k = 0; k < 6; k++) orbit.zoom(near ? -1 : 1); if (v === 0) for (let k = 0; k < 6; k++) orbit.zoom(k < 3 ? -1 : 0);
         env.update(0.12, (t += 0.12), focus, camera); for (let k = 0; k < 7; k++) orbit.update(0.12, s.x, s.y, s.z); env.update(0.12, (t += 0.12), focus, camera); updateSeeThrough(camera, s.x, s.y, s.z, 0);
         for (const o of keep) o.visible = false; camera.updateMatrixWorld();
-        renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, camera); renderer.readRenderTargetPixels(target, 0, 0, W, H, px); renderer.setRenderTarget(null); views++;
+        ASK.hMe.value = Math.hypot(camera.position.x - s.x, camera.position.y - s.y - 1.4, camera.position.z - s.z); ASK.hFronts.value = 0;
+        renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, camera); renderer.readRenderTargetPixels(target, 0, 0, W, H, px); views++;
+        let backs = 0; for (let k = 0; k < px.length; k += 4) if (px[k]! > 175) backs++;
+        if (backs > 2) {
+          // What one sees through it. Right behind it: it was the back of a slab that lies on something.
+          ASK.hFronts.value = 1; renderer.clear(); renderer.render(scene, camera); renderer.readRenderTargetPixels(target, 0, 0, W, H, behind);
+          for (let k = 0; k < px.length; k += 4) if (px[k]! > 175 && behind[k]! >= 25 && (behind[k + 1]! - px[k + 1]!) * 256 + behind[k + 2]! - px[k + 2]! < 60 * THIN) { px[k] = behind[k]!; px[k + 1] = behind[k + 1]!; px[k + 2] = behind[k + 2]!; }
+        }
+        renderer.setRenderTarget(null);
         camera.matrixWorld.extractBasis(axis[0], axis[1], axis[2]); const eye = camera.position, tan = Math.tan((camera.fov * Math.PI) / 360), aspect = W / H;
         const point = (k: number, d: number): [number, number, number] => { const u = (((k % W) + 0.5) / W) * 2 - 1, w = ((Math.floor(k / W) + 0.5) / H) * 2 - 1; way.copy(axis[2]).negate().addScaledVector(axis[0], u * tan * aspect).addScaledVector(axis[1], w * tan); return [eye.x + way.x * d, eye.y + way.y * d, eye.z + way.z * d]; };
-        const deep = (k: number): number => (px[k * 4 + 1]! * 256 + px[k * 4 + 2]!) / 60, kindOf = (k: number): Hole['kind'] | null => { const c = px[k * 4]!; return c < 25 ? 'nothing' : c > 175 ? 'back' : c > 75 && roofed.has(s.room) ? 'open' : null; };
+        const deep = (k: number): number => (px[k * 4 + 1]! * 256 + px[k * 4 + 2]!) / 60, kindOf = (k: number): Hole['kind'] | null => { const c = px[k * 4]!; return c < 25 ? 'nothing' : c > 175 ? 'back' : c > 75 && buried.has(s.room) ? 'open' : null; };
         label.fill(0);
         for (let k0 = 0; k0 < W * H; k0++) {
           if (label[k0]) continue; const kind = kindOf(k0); if (!kind) continue; let n = 0, top = 0, best = Infinity, bk = k0; stack[top++] = k0; label[k0] = 1;
