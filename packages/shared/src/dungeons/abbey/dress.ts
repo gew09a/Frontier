@@ -6,6 +6,8 @@ import { FALL, STREETS, wallLine } from './valley.ts';
 const out: PropDef[] = [];
 const put = (kind: string, x: number, z: number, yaw = 0, more: Partial<PropDef> = {}): void => { out.push({ kind, x, z, ...(yaw ? { yaw } : {}), ...more }); };
 const Q = Math.PI / 2, HIGH = 'high';
+/** Along Tallow Lane and down to the harbour, always hard by a wall. */
+export const ROPE_POSTS: readonly (readonly [x: number, z: number])[] = [[-68.4, 54.6], [-55.4, 61], [-43, 63.6], [-30, 60.4], [-15, 63.9], [-2, 55.7], [9.9, 64.6], [22, 61.3], [32.9, 58.4], [43.6, 53.6], [44, 42.8]];
 
 // ── First Sight ──
 put('abbey_cross', 56.4, 83.2, -0.5); put('candles', 55.6, 84.6, 0); put('candles', 57.6, 84.4, 0, { v: 1 }); put('bench', 58, 100, 0.2);
@@ -38,6 +40,8 @@ for (const [x, z, k, yaw, v] of HOUSES) { const face = facing(x, z, yaw); put(`a
 put('abbey_cross', -8.2, 38.4, 0.3, { s: 1.35 });
 for (const [x, z, yaw, v] of [[-20.2, 31.4, 0.35, 0], [-14.6, 29.4, 0.3, 1], [-7.8, 28.2, 0.12, 2], [-2.4, 27.4, 0.3, 3], [1.4, 38.2, -2.7, 1], [-3.6, 43, -2.9, 0], [-12.8, 44.4, 3.0, 3], [-18.4, 43.2, 2.7, 2]] as const) put('abbey_booth', x, z, yaw, { v });
 for (const [i, [x, z, , yaw]] of HOUSES.entries()) if (i % 3 !== 1) { const a = facing(x, z, yaw); put('abbey_bowl', Math.round((x + Math.sin(a) * 3.7 + Math.cos(a) * 1.2) * 10) / 10, Math.round((z + Math.cos(a) * 3.7 - Math.sin(a) * 1.2) * 10) / 10, 0, { v: i % 3, soft: true }); }
+// From the windlass a rope goes over the lane, from post to post, down to the harbour gate.
+for (const [x, z] of ROPE_POSTS) put('abbey_ropepost', x, z);
 put('abbey_chandler', 11.2, 70.2);
 // At the Lean two houses hold each other up, and between their attics hangs what somebody washed for a family.
 put('abbey_washing', 11.9, 48, 0.12, { soft: true, lift: 7.4 });
