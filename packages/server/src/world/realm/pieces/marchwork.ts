@@ -2,6 +2,7 @@ import { PLACES, contSlope, planOf, resolveCollisions, taleCoins, taleXp, waterA
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { calls, crewOf, extra, extrasOf, lift, next, says, stepTo, type Piece, type Run } from '../../vale/pieces.ts';
+import { onGround, openGround } from './ground.ts';
 import { squareOf, type P } from './road.ts';
 
 /**
@@ -11,7 +12,6 @@ import { squareOf, type P } from './road.ts';
 const did = (p: PlayerEntity, ...ids: readonly string[]): boolean => ids.some((id) => p.tales.done.includes(`tale:highmarch:${id}`) || p.tales.active.some((t) => t.id === `tale:highmarch:${id}`));
 const place = (id: string): P => { const { x, z } = PLACES[`highmarch:${id}` as PlaceId]; return { x, z }; };
 const hall = (hub: string): P => squareOf('highmarch', hub);
-const person = (id: string): P => { const { x, z } = planOf('highmarch')!.people.get(`highmarch:${id}` as PersonId)!; return { x, z }; };
 const gap = (a: P, b: P): number => Math.hypot(a.x - b.x, a.z - b.z);
 const what = (run: Run, e: NpcEntity): string => run.part.get(e.id) ?? '';
 const pays = (most: number, goods: Goods, less: Goods = {}): Piece['pay'] => (p, how) => { const l = Math.min(p.level, most); return how === 'good' ? { xp: taleXp(l, 0.8), coins: taleCoins(l, 0.6), goods } : { xp: taleXp(l, 0.3), coins: 16, goods: less }; };
@@ -76,9 +76,10 @@ export const DUCHESS: Piece = {
 // ── At the Old March Wall: a yard higher ────────────────────────────────────────
 
 const STONES = 5, LIFT_M = 1.9, LAYS_M = 4.6, ROW = 1.15;
-const wall = once((): Line => ground(hall('stanmoor'), place('march_wall'), 0.86, 16, 10));
 /** Where they lie: along the wall and before it. */
 const LIE: readonly (readonly [number, number])[] = [[-11, 7], [9, 10], [-3, 14], [13, 3], [-15, 12]];
+/** From the Ring one walks to the wall with a sheet for the mason's marks: half way there, where nobody has built anything. Nobody ever came to the end of the wall that looks at Stanmoor. */
+const wall = once((): Line => { const from = hall('ring'), to = place('march_wall'); return openGround('highmarch', { x: from.x + (to.x - from.x) * 0.52, z: from.z + (to.z - from.z) * 0.52 }, to, (g) => [g.mid, onGround(g, 0, -3.3), ...LIE.map(([a, b]) => onGround(g, a, b))], 60); });
 const SAYS = ['That one is good.', 'That one goes there. No. There.', 'I know that one. It was here on Monday.', 'You have it the wrong way round. So has everybody.', 'There. Now they can lean on it.'] as const;
 
 export const YARD: Piece = {
@@ -114,10 +115,11 @@ export const YARD: Piece = {
   pay: pays(24, { stew: 2, might: 1 }, { stew: 1 }),
 };
 
-// ── Below the Scarp: the third verse ────────────────────────────────────────────
+// ── On the Scarp: the third verse ────────────────────────────────────────────
 
 const ROCKS = 8, FALLS_MS = 2500, NEXT_MS = 3300, HIGH = 26, UNDER_M = 2.3;
-const yard = once((): Line => ground(hall('galehold'), person('uhl'), 0.42, 14, 14));
+/** Among the rocks one is sent to turn over: up there one hears every word. */
+const yard = once((): Line => openGround('highmarch', place('gale_scarp'), hall('galehold'), (g) => [g.mid, ...[-11, -5, 5, 11].flatMap((a) => [-8, 0, 8].map((b) => onGround(g, a, b)))], 90));
 /** What is sung, and what comes back. */
 const WRONG: readonly (readonly [string, string])[] = [
   ['"And FORTY sat them down to dine"', 'There were thirty-eight.'], ['"The bull was BIGGER than a barn"', 'It was not a big bull.'], ['"A hundred spears"', 'Eleven. One was a rake.'], ['"The falls ran RED"', 'It was jam.'],
