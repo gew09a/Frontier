@@ -49,7 +49,8 @@ Over that stands a grammar. It never gives the same thing twice, because everyth
 - `pave.ts`: streets and stairs along a line, a parapet, a bridge that has lost an arch
 - `solids.ts`: roughly what of it keeps the light off (`hallSolid`, `frontSolid`). **A work without solids is shone through.**
 
-`looks/abbeyChurch.ts` is the example: a church of 90 m in one file.
+`preview/deep/hollow.ts` is the example: a hollow with a stair, a broken bridge and a church in one file (`preview.html?mode=deep&scene=hollow&at=reveal`). The Abbey's church (`looks/abbeyChurch.ts`,
+90 m) comes with the Abbey.
 
 **Every work is made twice.** The second time `m.plain` is true and the grammar leaves out by itself what nobody sees from 70 m (`lod`). In what you write yourself, ask `m.plain` and
 leave out what is thinner than 25 cm. The plain one is also what Potato shows from close by, so it has to stand on its own.
@@ -66,9 +67,18 @@ the same batch as the rock, with the light of the place on its corners. Without,
 
 ## What it costs
 
-High, 1280 x 720, counted in the Abbey through the renderer's own numbers. The numbers move with every version; the page `docs/dungeons/<id>.md` carries those of its dungeon.
+1280 x 720, the renderer's own numbers, for the Abbey's valley (290 x 340 m) on 27 December, through the game's camera. They move with every version; a dungeon keeps its own on its page.
 
-@@COUNTS@@
+| | High: calls, triangles | Potato: calls, triangles |
+|---|---|---|
+| the first sight over all of it | 87, 0.83 million | 56, 0.36 million |
+| a court under the church | 68, 0.67 million | 43, 0.23 million |
+| the burial cavern | 22, 0.08 million | 22, 0.05 million |
+| built on a machine with four cores | 4 to 7 s | 2 to 3 s |
+| in memory while it is being built, and after | 380 MB, 190 MB | about half |
+
+**That is still too much.** The aim is 0.7 million and 3 s on High, 0.15 million on Potato, and a peak a weak machine survives. The very first picture draws the shadows of the one great
+light as well and costs once more as much.
 
 - Rock, ground, masonry and pieces are one batch cut into cells of about 26 m: what is behind one is not drawn, what is far is drawn plain.
 - The mirror in the mere draws the scene a second time. `mirror: 0` where the water does not lie in the picture's middle.
