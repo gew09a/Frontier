@@ -2,6 +2,7 @@ import {
   ENEMIES, FINDS, fitsAlways, liesBelow, livesBelow, trueDx, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, roomTaken, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isBehind, isMeant, isNext, isPast, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonDef, type PersonId, type TaleAnswer, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
+import { expectAt } from '../aldermark/ways.ts';
 import { randomUUID } from 'node:crypto';
 import { sendInventory } from '../../sim/combat/loot.ts';
 import { nodesNear, hideOf, isGrown, valeStations, CRAFT_NODES, patternOf } from '@frontier/shared/crafts';
@@ -73,6 +74,12 @@ export function creditTales(zone: Zone, p: PlayerEntity, e: EnemyEntity): void {
     if (found) advance(p, tale.id, i);
   }
 }
+
+/**
+ * What is used up when somebody has done it counts for his friends near by as well, as a kill does (party/credit.ts), or two would need twice as
+ * much of it as one. But nobody decides for another: where one of several is enough, everybody has his own say.
+ */
+export const isShared = (g: TaleGoal): boolean => (g.t === 'use' || g.t === 'useOn') && g.or === undefined && g.mark === undefined;
 
 /** The tale and goal this thing is for, if the player needs one more of it. */
 export function taleForThing(p: PlayerEntity, thing: ThingId): { tale: TaleDef; i: number; defend: boolean } | null {
@@ -203,6 +210,7 @@ export function finishTale(zone: Zone, p: PlayerEntity, who: PersonId, id: strin
   sendInventory(p);
   grantXp(zone, p, xp, 'quest');
   if (t.rewards.lesson) teachFirst(zone, p);
+  if (t.opens) expectAt(p, t.opens);
   reportActivity(zone, p, t);
   return true;
 }

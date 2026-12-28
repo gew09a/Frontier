@@ -59,7 +59,7 @@
 .figure__me { width: 100%; height: 100%; display: block; }
 .figure__wait { position: absolute; left: 50%; top: 44%; width: 74px; height: 74px; translate: -50% -50%; opacity: .92; }
 .figure.is-there .figure__wait { display: none; }
-.figure__say { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 0 3px; text-align: center; font: 700 12px/1.1 var(--sans); color: #ffe9b4; background: rgb(27 19 34 / .72); }
+.figure__say { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px 0 3px; text-align: center; font: 700 max(12px, var(--least))/1.1 var(--sans); color: #ffe9b4; background: rgb(27 19 34 / .72); }
 .talk__page .offers__foot { flex: none; gap: 8px; padding-top: 2px; min-height: 46px; }
 .hud .talk__page .btn--big { padding-inline: 10px; font-size: 18px; }
 /* Three buttons: what one mostly wants has a line of its own. */
@@ -114,7 +114,7 @@
 .lesson.is-coins.is-chosen { background: var(--dip); }
 .lesson__art { width: 48px; height: 48px; border: 3px solid var(--ink); }
 .lesson__name { display: flex; align-items: center; gap: 8px; font: 700 16.5px/1.2 var(--serif); }
-.lesson__new { padding: 0 6px 1px; font: 700 11.5px/1.4 var(--sans); color: #f3ead2; background: #245a5c; border: 2px solid var(--ink); }
+.lesson__new { padding: 0 6px 1px; font: 700 max(11.5px, var(--least))/1.4 var(--sans); color: #f3ead2; background: #245a5c; border: 2px solid var(--ink); }
 .lesson__what { margin-top: 1px; font-size: 13px; line-height: 1.3; }
 .lesson__gain { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; white-space: nowrap; font-size: 13.5px; line-height: 1.35; }
 .lesson__gain span { min-width: 58px; color: var(--on-parch-dim); }
@@ -157,7 +157,7 @@
 .win--loot .spoils:not([hidden]) { margin-bottom: 8px; padding-bottom: 7px; border-bottom: 2px solid var(--parch-lo); }
 
 /* ── Names, trades and prey ───────────────────────────────────────────────── */
-.np__title { position: absolute; left: 0; bottom: -4px; translate: -50% 0; white-space: nowrap; font: 700 12px/1 var(--sans); color: #cfc7b6; }
+.np__title { position: absolute; left: 0; bottom: -4px; translate: -50% 0; white-space: nowrap; font: 700 max(12px, var(--least))/1 var(--sans); color: #cfc7b6; }
 .np__want { width: 17px; height: 17px; margin: -2px 1px -2px 0; }
 .is-target .np__want { width: 21px; height: 21px; }
 .np__trade { position: absolute; left: -16px; bottom: 29px; width: 32px; height: 32px; padding: 4px; background: #30231d; border: 2.5px solid var(--ink); box-shadow: inset 0 0 0 1.5px var(--iron); }
@@ -170,7 +170,7 @@
 .quest.is-away .quest__dial { visibility: hidden; }
 .quest.is-away :is(.quest__name, .quest__count) { opacity: .78; }
 .hud .quest.is-away { cursor: default; } .hud .quest.is-away:hover .quest__name { color: inherit; }
-.quests__more { padding: 1px 4px 0 44px; font: 700 12px/1.3 var(--sans); color: var(--bone-dim); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.quests__more { padding: 1px 4px 0 44px; font: 700 max(12px, var(--least))/1.3 var(--sans); color: var(--bone-dim); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
 
 /* ── The board of an area ─────────────────────────────────────────────────── */
 .sign--area .sign__board { border-image: var(--frame-iron) 20 fill / 15px stretch; padding: 0 5px; }

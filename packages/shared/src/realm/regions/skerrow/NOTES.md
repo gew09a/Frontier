@@ -13,6 +13,13 @@ Nobody has ever dared to tell his widow. To tell Isa Rowan that hers is dead one
 
 It ends with the old light lit, and one boat with sixty dead men in it. Then Isa, whose man is not in it, goes to have a look at the storm. Isa keeps the light. She counts the sails out and she counts them in.
 
+## The thread: twelve tides till Thursday (tales/charlotte.ts)
+The Highmarch has a song, the Sallowfen a light, the Elderwood a twig, Hollowdown a stick. Skerrow has an appointment. The Charlotte lies at anchor in the fjord with all her lamps lit and waits for a pilot; her mourning cards are printed. Nobody hides it, everybody is getting ready for it: the cards, the coffins ("assorted"), a hired mourner who practises, an aunt with a chair. She cannot be warned: the master has it in writing. What can be done is to show her another light, and for that one needs the lamp (Loy), the oil and somebody to carry it (the sixty), and to know that the gale is out of its bottle already (Merrin). On the way Isa gets what she wants, somebody else's handwriting, and it is she who counts the ship in.
+- **Prudence Lyle**, loss adjuster, wants never to have asked. She has signed for nineteen ships and brings a rug. "Crew taken off, dry." Then she sees through which words the line has been drawn, and under what she has signed.
+- **Bersi Varrick**, passenger, is on the card, and has been told, and does not believe it: one does not drown a man in the middle of a verse. Forty shrink to twenty while he speaks. He hands one on to the Highmarch.
+- It is Saturday at the first tide and Thursday at the eleventh. No text on the way says a day that contradicts that.
+- Before this thread Quince found out about the soup and Mr Lusk; that is Lyle's now, who has the contract. The harpies call in Colm's voice, for Colm to hear; the letters in the nests are Owen's.
+
 ## How one can notice from the first minute
 - The widows slip in their tenses: "He likes, he liked, his eggs soft."
 - Every roof has a rope over it, and on the rope hangs one stone for each who lives under it. When somebody dies the stone comes off. Nobody in the Haven has taken a stone off. Only Isa has.
@@ -31,6 +38,8 @@ It ends with the old light lit, and one boat with sixty dead men in it. Then Isa
 | Agnes Thole, Keeper of the Widows' Box | for the sum to come out. Not to have Mr Thole back |
 | Corwen Daw, harbourmaster | to be able to look at Isa. His boy is the one who was fetched |
 | Barnaby Quince, Excise | one body, please, for the form. Later: not to have asked |
+| Prudence Lyle, loss adjuster | to sign for what she sees, and for nobody to ask what she has not |
+| Bersi Varrick, off the Charlotte | to be home before they sing it without him |
 | Nell Tarry, inn | to cook for two and be seen to |
 | Una Cleat, ropes | for people to look at the knots and not at the stones |
 | Perran, eight | to be allowed to say "likes" |
@@ -46,17 +55,18 @@ It ends with the old light lit, and one boat with sixty dead men in it. Then Isa
 | Sim Daw, deceased at fourteen | to be twenty-two |
 
 ## Strands
+0. **The Charlotte** (17 to 22): the thread, see above.
 1. **The Haven** (16 to 18): stones on ropes, ballast in coffins, a crab that lives in a ship lost with all hands, whose lockers are neatly folded.
-2. **The cliffs** (16 to 22): goats, eggs, harpies who call in husbands' voices and line their nests with letters that dead men wrote last month.
-3. **Thursday's wreck** (17 to 20): a calendar with next month's wrecks in it. Turn: the wreckers' store is full of blankets. Then: the blankets have dust on them.
-4. **The Salt Chapel** (18 to 21): what lies down in an empty grave.
+2. **The cliffs** (17 to 22): goats, eggs, harpies who call in husbands' voices and line their nests with letters that dead men wrote last month.
+3. **Thursday's wreck** (18 to 21): a calendar with next month's wrecks in it. Turn: the wreckers' store is full of blankets. Then: the blankets have dust on them.
+4. **The Salt Chapel** (19 to 21): what lies down in an empty grave.
 5. **Cold Skerry** (19 to 22): sixty bachelors.
 6. **The two lights** (19 to 22): the honest one that was let go out, the one that has a storm in it.
 7. **Isa** (16 to 22).
 
-Named: the Constant Heart (17), Mr Lusk (18), the Late Mr Thole (19), Mother Tongue (19), Uncle Hawser (20), the Chief Mourner (21), the Man From Next Door (21), the Wedding Gale (21), the Gannet (22). Rare: the Reverend, the Tuesday Conger, a Lamp With Nobody.
+Named: the Constant Heart (18), Mr Lusk (19), the Late Mr Thole (20), Mother Tongue (20), Uncle Hawser (20), the Chief Mourner (21), the Man From Next Door (21), the Wedding Gale (21), the Gannet (22). Rare: the Reverend, the Tuesday Conger, a Lamp With Nobody.
 Not led to: the organ of blowpipes on the Far Ness, the tea laid on the Drowned Men's Stair, the graveyard of figureheads at the Bone Yard, a ewe's worth of driftglass at the Cape.
-Out: a mast from `elderwood_town` (mast), a letter to the beach by `mudhaven_harbour` (yes), the report to `dawnhold` (nil_return). In: Quince where the road from the south forks (twelve); the bottle on Isa's windowsill.
+Out: a mast from `elderwood_town` (mast), a letter to the beach by `mudhaven_harbour` (yes), the report to `dawnhold` (nil_return). In: Quince by the road before the south gate (twelve); from the Sallowfen to Isa, who counts; the bottle on her windowsill. Out to the next country: Bersi to Brannick in Stanmoor (a_verse).
 
 ## Dungeon: `wreckers_deep`, Wreckers' Deep (18 to 20)
 A harbour inside the cliff. One goes in by a crack and comes out on a gallery, and below, in the dark, forty ships are moored side by side with their masts against the roof. The way leads over their decks, by planks and rope bridges, down into one hold and out of the next. Lanterns, tar, dripping, somebody always hammering: the crews that were never sent home are taking the ships to pieces. Free them and they fight with mallets. The tide comes in twice during a visit and lifts everything by two metres: other planks reach, other ways open. Trap: loose guns that roll when the deck tilts.

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setFlagsFromString } from 'node:v8';
 import { runInNewContext } from 'node:vm';
-import { SANDBOX, type ClassId, type ServerMsg } from '@frontier/shared';
+import { SANDBOX, TALES, type ClassId, type ServerMsg } from '@frontier/shared';
 import { captureState, type LoadedCharacter } from '../src/db/state.ts';
 import { damage } from '../src/sim/combat/damage.ts';
 import { die } from '../src/sim/combat/death.ts';
@@ -130,6 +130,20 @@ describe('parties', () => {
       const v = news[at + 1];
       expect(v?.t === 'partyVitals' && v.v.find((x) => x[0] === b.id)?.slice(5, 7)).toEqual([Math.round(b.move.x * 10) / 10, Math.round(b.move.z * 10) / 10]);
     }
+  });
+
+  it('hear how far the others are with what they have in hand as well, whenever something has changed, and nothing else', () => {
+    make();
+    const a = join('Ann'), b = join('Ben'), c = join('Cid'), [one, two] = Object.keys(TALES) as [string, string];
+    const has = (p: PlayerEntity, ...t: readonly (readonly [string, number])[]): void => { p.tales = { ...p.tales, active: t.map(([id, n]) => ({ id, parts: [n] })) } as PlayerEntity['tales']; };
+    const told = (p: PlayerEntity): unknown[] => heard(p).flatMap((m) => (m.t === 'partyTales' ? [m.tales.map((t) => [t.who === b.party?.members[0]!.who ? 'Ann' : 'Ben', t.id, ...t.parts])] : []));
+    has(a, [one, 2], [two, 0]); has(b, [one, 1]);
+    team(a, b, c); run(1000);
+    expect(told(a)).toEqual([[['Ben', one, 1]]]); expect(told(b)).toEqual([[['Ann', one, 2]]]); expect(told(c)).toEqual([]);
+    run(2000); expect(told(a)).toEqual([]);
+    has(b, [one, 3]); run(1000); expect(told(a)).toEqual([[['Ben', one, 3]]]); expect(told(b)).toEqual([]);
+    // Handed in: there is nothing left to wait for.
+    has(b); run(1000); expect(told(a)).toEqual([[]]);
   });
 
   it('tell each other how they are doing, wherever they are', () => {
