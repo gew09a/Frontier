@@ -1,6 +1,10 @@
 import type { DungeonId } from '../../packages/shared/src/index.ts';
 
-/** The way through a dungeon for whoever plays it by script. `?`: worth a look, but not on the way. */
+/**
+ * The way through a dungeon for whoever plays it by script. `?`: worth a look, but not on the way. `pack:`, `boss:`, `use:` as the dungeon calls them; and for a
+ * line somebody has drawn (docs/DUNGEON_WORLDS.md, the careful one and the greedy one) also `go:<x>,<z>[,<tier>]`, `wait:<ms>`, `until:<clock>:<phase>`,
+ * and `past:<pack>[:<metres>]`: until that pack, on its round, is so far away. What notices them on the way they fight.
+ */
 export const ROUTES: Readonly<Record<DungeonId, readonly string[]>> = {
   stormglass_light: ['pack:doormat', 'pack:washing_day', 'pack:open_window', 'pack:top_shelf', 'boss:little_nan', 'pack:two_pints', 'pack:half_a_pint', 'boss:long_wednesday', 'pack:at_table', '?boss:gale_cut', 'pack:one_dozen', 'pack:to_be_called_for', 'pack:five_seconds', 'pack:spare_lenses', 'boss:hollis', 'boss:rowan_night'],
   drowned_abbey: [
