@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { DungeonDef, DungeonGround, DungeonId, WireDungeon } from '@frontier/shared';
+import { phaseStart, roundMs, type ClockDef, type DungeonDef, type DungeonGround, type DungeonId, type WireDungeon } from '@frontier/shared';
 import type { EnvironmentView } from '../../../../contracts.ts';
 import type { Steps } from '../../../../steps.ts';
 import { PLAIN } from '../../../graphics.ts';
@@ -14,7 +14,9 @@ import type { DistrictLook, Look } from '../looks/types.ts';
 import { thingSteps } from '../things.ts';
 import { createTurns } from '../turns.ts';
 import { createHallWater } from '../water.ts';
+import { createBreath } from './breath.ts';
 import { closedIn } from './lens.ts';
+import { IN_WATER } from './mere.ts';
 import { createPages } from './pages.ts';
 import { riverUniforms } from './river.ts';
 import { isGreat, planOf } from './ofGround.ts';
@@ -22,21 +24,26 @@ import { placeSteps, type Haze } from './place.ts';
 
 function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> { for (;;) { const s = steps.next(); if (s.done) return s.value; yield a + (b - a) * s.value; } }
 
+/** Seconds since this phase of a clock last began. */
+const sinceIn = (c: ClockDef, phase: string, t: number): number => { const whole = roundMs(c); return ((((t - phaseStart(c, phase)) % whole) + whole) % whole) / 1000; };
 /**
  * A dungeon that is a world (docs/DUNGEON_WORLDS.md): rock, sky, water and light come from its look, what one stands on and what happens from the
  * shared data, doors, small things, water that rises and flames from the same hands as in every other dungeon.
  */
 export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, look: Look): Steps<EnvironmentView> {
   yield 0.01;
-  const own = lampsOf(def, id), all = { ...look, lamps: look.lamps }, plan = planOf(def, g, all, { cell: PLAIN ? 2.5 : look.rock.cell, mirror: PLAIN ? 0 : 1, key: PLAIN ? 1024 : 4096 }, own);
+  const plan = planOf(def, g, look, { cell: PLAIN ? 2.5 : look.rock.cell, mirror: PLAIN ? 0 : 1, key: PLAIN ? 1024 : 4096 }, lampsOf(def, id));
   yield 0.05;
   const place = yield* from(0.05, 0.88, placeSteps(plan.place)), light = place.light, lamps = plan.lamps, rooms: ReadonlySet<string> = new Set(['', ...def.rooms.map((r) => r.id)]);
   const small: DungeonDef = { ...def, props: def.props.filter((q) => !isGreat(q.kind)) }, things = yield* from(0.88, 0.97, thingSteps(small, g, [], light));
   const gates = createGates(def, g, light), water = createHallWater(def, g, light), turns = createTurns(def, g, light);
   yield 0.99;
   const object = new THREE.Group(), rig = createLightRig(18), live = createLiveLamps(lamps, light, rig), air = createAir({ props: [], rooms: def.rooms, floors: [] }, g, [], lamps);
-  object.name = `env:${id}`; object.add(place.object, things.mesh, gates.object, water.object, turns.object, air.object, rig.group, live.object);
+  object.name = `env:${id}`; object.userData.parts = place.parts; object.userData.counts = place.counts; object.add(place.object, things.mesh, gates.object, water.object, turns.object, air.object, rig.group, live.object);
   const pages = look.pages && !PLAIN ? createPages(look.pages) : null; if (pages) object.add(pages.mesh);
+
+  const breath = look.breath ? createBreath(look.breath, (x, z) => { const y = g.height(x, z); return Number.isFinite(y) ? y : 0; }) : null; if (breath) object.add(breath.mesh);
+  object.traverse((o) => { if ((o as THREE.Light).isLight) o.layers.enable(IN_WATER); });
   water.refresh(rooms); gates.refresh(rooms); turns.refresh(rooms); air.refresh(rooms);
 
   const haze = (d: DistrictLook): Haze => ({ hue: new THREE.Color(d.haze), thick: d.thick, low: d.mist?.thick ?? 0, thins: d.mist?.thins ?? 0.1, top: d.mist?.top ?? 0 }), known = new Map<DistrictLook, Haze>(), want = (x: number, y: number, z: number): Haze => { const d = plan.districtAt(x, z, y); let h = known.get(d); if (!h) known.set(d, (h = haze(d))); return h; };
@@ -55,14 +62,16 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
       worldUniforms.uWind.value.z = 0.25; worldUniforms.uFogLift.value = 0; worldUniforms.uFogNorth.value.w = 0; wet.value = 1; viewFocus.on = true; viewFocus.x = x; viewFocus.z = z;
       now.hue.lerp(h.hue, k); now.thick += (h.thick - now.thick) * k; now.low += (h.low - now.low) * k; now.thins += (h.thins - now.thins) * k; now.top += (h.top - now.top) * k;
       mood.fog.copy(now.hue); mood.sky.copy(now.hue); mood.fogNear = 16; mood.fogFar = 1.5 / Math.max(0.002, now.thick);
-      place.update(timeSec, eye, now);
+      place.blind(!plan.outdoors(eye.x, eye.y, eye.z)); place.update(timeSec, eye, now);
       // What the whole place does at once follows from the server's clock and from who has fallen: nobody has to be told.
       const down = (boss: string | undefined): boolean => boss !== undefined && state?.bosses[boss as never] === 'down', ease1 = (v: number, to: number, s: number): number => v + (to - v) * (1 - Math.exp(-dt / s)), toll = look.sky?.toll;
-      if (toll) { const every = (down(toll.then?.boss) ? toll.then!.every : toll.every) * 1000, still = down(look.sky?.still), since = still ? 1e6 : (((clock() - (state?.startedAt ?? 0)) % every) + every) % every / 1000; riverUniforms.uToll.value = since; riverUniforms.uTollAt.value.set(toll.at[0], toll.at[1], 0, 60); riverUniforms.uDuck.value = still ? 0 : Math.min(1, since / 0.12) * Math.exp(-Math.max(0, since - 0.5) * 1.6); riverUniforms.uStill.value = ease1(riverUniforms.uStill.value, still ? 1 : 0, 5); }
+      if (toll) { const c = toll.clock && def.clocks?.find((q) => q.id === toll.clock!.id), w = c && state?.clocks?.[c.id], every = (down(toll.then?.boss) ? toll.then!.every : toll.every) * 1000, still = down(look.sky?.still), since = still || w?.stands !== undefined ? 1e6 : c && w ? sinceIn(c, toll.clock!.phase, clock() - w.from) : (((clock() - (state?.startedAt ?? 0)) % every) + every) % every / 1000; riverUniforms.uToll.value = since; riverUniforms.uTollAt.value.set(toll.at[0], toll.at[1], 0, 60); riverUniforms.uDuck.value = still ? 0 : Math.min(1, since / 0.12) * Math.exp(-Math.max(0, since - 0.5) * 1.6); riverUniforms.uStill.value = ease1(riverUniforms.uStill.value, still ? 1 : 0, 5); }
+      breath?.update(place.fog);
       if (pages) { pages.much = ease1(pages.much, down(look.pages!.boss) ? 1 : 0, 12); pages.update(place.fog); }
       for (const [i, f] of place.falls.entries()) { const p = look.falls?.[i]?.pool, level = p ? water.level(p.id) : null; if (p && level !== null) f.full += (Math.max(0, Math.min(1, (level - p.choked) / (p.full - p.choked))) - f.full) * Math.min(1, dt * 0.8); }
+     
       gates.update(dt); turns.update(dt, clock()); water.update(dt, clock(), mood.fog, mood.fogNear, mood.fogFar); live.update(dt, timeSec, x, y, z, def.rooms[0]!.id, rooms); air.update(x, y, z, mood.fog, mood.fogNear, mood.fogFar, bell?.id ?? ''); rig.follow(focus);
     },
-    dispose() { viewFocus.on = false; wet.value = 0.6; object.removeFromParent(); pages?.dispose(); riverUniforms.uToll.value = 1e6; riverUniforms.uDuck.value = riverUniforms.uStill.value = 0; place.dispose(); things.dispose(); gates.dispose(); water.dispose(); turns.dispose(); air.dispose(); live.dispose(); rig.dispose(); },
+    dispose() { viewFocus.on = false; wet.value = 0.6; object.removeFromParent(); pages?.dispose(); breath?.dispose(); riverUniforms.uToll.value = 1e6; riverUniforms.uDuck.value = riverUniforms.uStill.value = 0; place.dispose(); things.dispose(); gates.dispose(); water.dispose(); turns.dispose(); air.dispose(); live.dispose(); rig.dispose(); },
   };
 }

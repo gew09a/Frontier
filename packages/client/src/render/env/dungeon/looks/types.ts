@@ -1,3 +1,4 @@
+import type { BreathPlan } from '../world/breath.ts';
 import type { FallPlan } from '../world/fall.ts';
 import type { Box3, Solid, V3 } from '../world/field.ts';
 import type { Mason } from '../world/mason.ts';
@@ -27,7 +28,7 @@ export interface LampLook { x: number; z: number; /** Over the ground there; or 
 export interface GreatLook { kind: string; x: number; z: number; /** Height of its foot; the ground there if left out. */ y?: number; yaw?: number; s?: number; v?: number }
 
 /** Something built by hand for this one place, with the mason's tools (world/mason.ts, gothic.ts, hall.ts); and what of it keeps off light, roughly. */
-export interface Work { name: string; /** What the wet has done to it: much, or little. */ paint: 'wet' | 'dry'; make: (m: Mason) => void; /** From so many metres on it is made a second time, by a mason who leaves the small things out (70). */ lod?: number; solids?: readonly { solid: Solid; box: Box3 }[] }
+export interface Work { name: string; /** What the wet has done to it: much, or little. */ paint: 'wet' | 'dry'; make: (m: Mason) => void; /** From so many metres on it is made a second time, by a mason who leaves the small things out (70). */ lod?: number; /** From so many on it is not there at all: for what stands inside and nobody sees from outside. */ hide?: number; solids?: readonly { solid: Solid; box: Box3 }[] }
 
 export interface Look {
   /** Light and air by the word in RoomDef.district. The first one holds for whoever has none. */
@@ -37,9 +38,10 @@ export interface Look {
   hollows: readonly { shape: Outline; floor: number; top: number; lean?: number }[];
   /** Floors stand on rock that falls away beside them so steeply, metres down for each metre out; and the bottom of the water. */
   stands: { falls: number; bed: number };
+  /** Round these places only slabs lie on the edge: where one is meant to step up and look down. */ flat?: readonly { x: number; z: number; r: number }[];
   mere?: { y: number; /** 0..1: how much of the picture is spent on what stands upside down in it. */ mirror: number };
   sky?: Omit<RiverSky, 'dead'> & { dead?: Omit<DeadRows, 'inside'>; /** How strongly nets of light wander over the ground. */ nets: number;
-    /** It shivers from this place every so many seconds, and oftener once somebody has fallen. Everybody inside sees it at the same moment. */ toll?: { at: readonly [x: number, z: number]; every: number; then?: { boss: string; every: number } };
+    /** It shivers from this place every so many seconds, and oftener once somebody has fallen. Everybody inside sees it at the same moment. */ toll?: { at: readonly [x: number, z: number]; /** With a clock of the data it goes out whenever this phase begins (docs/dungeon-ground.md, `clocks`), and `every` counts only as long as nobody has wound that clock. */ clock?: { id: string; phase: string }; every: number; then?: { boss: string; every: number } };
     /** Whose end lays it still. */ still?: string };
   falls?: readonly (FallPlan & { /** All of it while this pool stands as high as `full`, a few threads at `choked`. */ pool?: { id: string; full: number; choked: number } })[];
   /** The one light with edges. */
@@ -50,6 +52,7 @@ export interface Look {
   pages?: PagesPlan & { boss: string };
   /** Rooms whose walls and roofs are not made from the plan, because a piece or a work stands there. */
   bare?: readonly string[];
+  /** Steam, smoke, embers, drops: whatever goes up or comes down by itself. All of it is one call. */ breath?: readonly BreathPlan[];
   lamps: readonly LampLook[];
   great?: readonly GreatLook[];
 }

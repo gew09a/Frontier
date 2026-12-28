@@ -28,6 +28,12 @@ export function depthOf(like: Sheet, mask: Uint8Array): Sheet {
   for (let k = 0; k < v.length; k++) v[k] = (mask[k] ? Math.sqrt(into[k]!) - 0.5 : 0.5 - Math.sqrt(off[k]!)) * like.cell;
   return { ...like, v };
 }
+/** Heights that run on level for `steps` cells beyond where they are known: always those of whoever is nearest, and of two the lower. (`flanks` would let the highest far and wide win.) */
+export function nearest(h: Sheet, known: Uint8Array, steps: number): Sheet {
+  const { cols, rows } = h, v = h.v.slice(), has = known.slice(); for (let k = 0; k < v.length; k++) if (!has[k]) v[k] = -99;
+  for (let s = 0; s < steps; s++) { const now = has.slice(); for (let j = 1; j < rows - 1; j++) for (let i = 1; i < cols - 1; i++) { const k = j * cols + i; if (now[k]) continue; let y = Infinity; for (const e of [k - 1, k + 1, k - cols, k + cols, k - cols - 1, k - cols + 1, k + cols - 1, k + cols + 1]) if (now[e] && v[e]! < y) y = v[e]!; if (y < Infinity) { v[k] = y; has[k] = 1; } } }
+  return { ...h, v };
+}
 /** Heights that run on beyond where they are known, falling by `falls` for each metre: the flank of whatever they belong to. */
 export function flanks(h: Sheet, known: Uint8Array, falls: number, least: number): Sheet {
   const { cols, rows, cell } = h, v = new Float32Array(h.v.length); for (let k = 0; k < v.length; k++) v[k] = known[k] ? h.v[k]! : least;
