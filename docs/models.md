@@ -32,20 +32,20 @@ A trial, behind a switch: `?models=1` in the address, or in the preview page (`?
 | | today | new |
 |---|---|---|
 | Draw calls, cottage / street | 79 / 78 | 79 / 78: they lie in the same batch as before |
-| Triangles in the whole picture, cottage / street | 2.51 / 1.69 million | 3.05 / 2.21 million |
-| Download | 0 | 999 KB, once, for all houses and things |
+| Triangles in the whole picture, cottage / street | 2.51 / 1.69 million | 3.06 / 2.21 million |
+| Download | 0 | 999 KB for all houses and things, once, and 12 KB of code |
 | Memory on the card for the page | 0 | about 43 MB (2 pages of 2048, unpacked) |
 | Putting the models of Briarvale together | 7 s | 12 s, on two slow cores with nothing else to help |
 
 | Triangles near / far | today | new |
 |---|---|---|
-| cottage | 4,308 / 408 | 20,582 / 2,812 |
-| townhouse | 5,548 / 588 | 25,436 / 4,256 |
-| inn | 15,927 / 1,536 | 85,633 / 14,642 |
-| well | 1,104 / 262 | 6,652 / 988 |
+| cottage | 4,308 / 408 | 20,650 / 2,860 |
+| townhouse | 5,548 / 588 | 25,596 / 4,272 |
+| inn | 15,927 / 1,536 | 85,757 / 14,846 |
+| well | 1,104 / 262 | 6,740 / 1,012 |
 | cart, barrels, crates | 1,116, 2,196, 1,276 | 1,996, 480, 2,208 |
 
-Machine time for the whole kit: 100 seconds on two cores. Working time for this trial, kit, builders, shader and pictures together: under an hour.
+Machine time for the whole kit: about two minutes on two cores. The trial from the first line to the last picture took an hour and a quarter: kit, builders, shader, pictures.
 
 ## What is not good enough yet
 
