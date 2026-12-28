@@ -299,6 +299,8 @@ export interface FolkDef extends OnTier {
   solid?: boolean;
   /** He is carried along his round and does not walk it: a boat has him. */
   carried?: boolean;
+  /** He carries a light of his own, so high over his feet: one sees it from the other end of the valley. */
+  lamp?: number;
   /** What he says to himself when somebody stands beside him, one of them each time. */
   says?: readonly string[];
   /** His time runs by this clock from the moment it was started, and he goes his way once and stays where it ends. Left out: from when somebody came in, for ever. */
