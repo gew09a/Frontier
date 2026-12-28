@@ -41,7 +41,7 @@ Then Morrit finds out that Barto has sold the song over the pass, to a town made
 
 Nobody is struck in any of them.
 
-**Fifteen who come up and speak** (server world/realm/pieces/marchside.ts), all of whom also look for whoever has been alone for seven minutes: `cow_rope`, `forty_of_them`, `plum`, `excuse`, `christening`, `the_bear` in the south; `one_short`, `little_shelf`, `like_a_boot`, `washing`, `pebble`, `at_four` in the north; `am_i_late`, `bucket`, `forty_one` on the way home. On which way each of them is met stands at the top of the file; the ground itself is found by lay.ts, also when the land changes.
+**Fifteen who come up and speak** (server world/realm/pieces/marchside.ts), all of whom also look for whoever has been alone for five and a half minutes: `cow_rope`, `forty_of_them`, `plum`, `excuse`, `christening`, `the_bear` in the south; `one_short`, `little_shelf`, `like_a_boot`, `washing`, `pebble`, `at_four` in the north; `am_i_late`, `bucket`, `forty_one` on the way home. On which way each of them is met stands at the top of the file; the ground itself is found by lay.ts, also when the land changes.
 
 ## Measured
 
