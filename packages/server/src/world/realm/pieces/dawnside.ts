@@ -81,7 +81,7 @@ const TRACE: Piece = meeting({
   stands: 'He has taken out a small book',
   stays: [['I\'ve been after him since Thursday. I\'m very thorough.', 3400], ['"No trace." I\'ve read it through several times. It\'s the best thing that I ever wrote.', 4000], ['If he\'d any sense he\'d be in Oxcombe by now, with his feet in a bucket.', 3800], ['Here. That\'s the reward. I don\'t think I ought to be the one who has it.', 3600]],
   end: { good: 'In his book it says that the man was last seen going the other way.', bad: 'He has put you down as a witness, name unknown, and very helpful.' }, share: 0.3, coins: 30,
-}, () => across(place('long_leave'), place('burnt_farms'), 215));
+}, () => across(place('hop_gardens'), place('long_leave'), 340));
 
 /** They throw the lamps in when they are done with them, and what is in them is still in them. */
 const GOOSE: Piece = meeting({
@@ -181,6 +181,6 @@ const EXCELLENT: Piece = meeting({
   stands: 'She is holding the slate up to you',
   stays: [['Two. I thought so. It looks better with two.', 2800], ['I\'ve got a list. "Excellent." "Accordingly." "I remain."', 3600], ['It\'s a funny word, that. You\'d think it would mean he\'d stayed.', 3800], ['You have the other chalk. When I know them all, he\'ll have nothing left to hide behind.', 4200]],
   end: { good: 'She has rubbed it all out, and has written "NOT BAD", very large. That she can spell.', bad: 'Some way on there is a tree with "EXELENT" on it, and then one with "EXCELENT".' }, share: 0.3, coins: 14,
-}, () => across(place('hop_gardens'), place('slow_meadows'), 190));
+}, () => across(town('long_quern'), place('letter_elm'), 450));
 
 export const DAWNSIDE: readonly Piece[] = [ALOUD, NOON, ONION, LEFT, NINE, CLARA, TRACE, GOOSE, TREES, HEEL, CHIN, QUEUE, DRUM, MEDAL, SPADE, SWEEPS, EXCELLENT];
