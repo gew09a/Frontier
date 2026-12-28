@@ -161,7 +161,10 @@ function offTheStep(list: readonly RealmSpawn[]): readonly RealmSpawn[] {
   return doors.length === 0 ? list : list.map((s) => {
     if (s.mild) return s;
     const def = ENEMIES[s.enemy], level = Math.max(s.level, def.level), need = aggroReach(def, level, level - 2) + s.roam + STEP_CALM_M, far = (x: number, z: number): boolean => doors.every((d) => hypot(d.x - x, d.z - z) >= need);
-    if (far(s.x, s.z)) return s; const q = furtherBack(s, BACK_M, (x, z) => far(x, z) && dry(x, z) && contSlope(x, z, 3) <= 0.6); return q ? { ...s, ...q } : { ...s, mild: true };
+    if (far(s.x, s.z)) return s;
+    // And not into anybody's road or garden instead.
+    const lanes = planOf(regionAt(s.x, s.z)!)?.lanes ?? [], road = Math.min(toRoad(lanes, s.x, s.z), standOff([s.enemy], s.level, s.roam)), town = Math.min(fromTowns(towns(), s.x, s.z), standOffTown([s.enemy], s.level, s.roam));
+    const q = furtherBack(s, BACK_M, (x, z) => far(x, z) && dry(x, z) && contSlope(x, z, 3) <= 0.6 && toRoad(lanes, x, z) >= road && fromTowns(towns(), x, z) >= town); return q ? { ...s, ...q } : { ...s, mild: true };
   });
 }
 
