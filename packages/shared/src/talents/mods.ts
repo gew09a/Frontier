@@ -1,6 +1,7 @@
 import { ABILITIES } from '../data/abilities.ts';
 import { AURAS } from '../data/auras.ts';
 import type { Effect, PlayerAbilityDef, TargetState } from '../data/types.ts';
+import { KNACKS } from '../frontline/gear/mastery.ts';
 import { TALENTS } from './trees/index.ts';
 import type { AbilityFilter, AbilityMods, AuraShifts, PetMods, Proc, SelfMods, Talents } from './types.ts';
 
@@ -55,11 +56,12 @@ function addUp(talents: Talents): TalentMods {
     return d;
   };
   for (const [id, rank] of Object.entries(talents)) {
-    const def = TALENTS[id];
-    if (!def || rank < 1) continue;
-    const mine = Object.values(ABILITIES).filter((a) => a.classId === def.tree.classId);
+    // What a weapon has taught somebody works like a talent, but is in no tree and costs no point.
+    const def = TALENTS[id], knack = def ? undefined : KNACKS[id], classId = def?.tree.classId ?? knack?.classId;
+    if (!classId || rank < 1) continue;
+    const mine = Object.values(ABILITIES).filter((a) => a.classId === classId);
     const each = (of: AbilityFilter, fn: (d: Draft) => void): void => { for (const a of mine) if (matches(of, a)) fn(shape(a.id, id)); };
-    for (const m of def.mods(rank)) {
+    for (const m of def ? def.mods(rank) : knack!.mods) {
       switch (m.t) {
         case 'stats': { const { t: _, ...rest } = m; add(stats, rest); break; }
         case 'self': add(self, m.mod); break;

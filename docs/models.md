@@ -80,15 +80,22 @@ Measured without a graphics card, so no frame rates.
 | a kiln of the Host's, their seat | 57,000, 100,000 |
 | a room | 2,000 to 12,000: as many as before |
 
-## What a page for the dungeons would need
+## Dungeons
 
-The Abbey first; nobody has begun. Its floors, walls and vaults are drawn by their own code (`env/deep`, `env/abbey`), much closer to the eye than a town and all at once, so:
+Every dungeon with a look (docs/dungeon-looks.md) is built out of the same parts, by itself: whoever writes a piece or a work need not know. So far that is only the Abbey. A dungeon without a look keeps its walls, floors and rock as they were; only its furniture is carved.
 
-- **A page of its own,** loaded with the dungeon: 2048 x 2048 is enough, 8 MB packed. The town's page stays loaded; both have the same reader and the same shader.
-- **About 14 parts:** floor slab whole and cracked, wall ashlar with a chamfer, rib of a vault (one metre, bends), boss where ribs meet, shaft and base and capital of a clustered pier, tracery bar, pew end, grave slab with a figure, iron grille, candle stand, fallen vault stone, wet moss sheet that goes round.
-- **Repeats instead of heaps:** a hall is one bay drawn twenty times. Parts should be joined to one bay (15,000 triangles) and that instanced, not poured into one heap as houses are.
-- **Shade** worked out per bay (`Heap.shade`) and the light of the dungeon's own lamps on top.
-- What moves (doors, chandeliers) has to stay separate from the bay.
+| | where |
+|---|---|
+| Any piece of `dungeon/pieces` through the translator; `cut` on a piece says what no block says of itself (how old, `heavy`, `hewn`, `tide`, `also`; `false`: never) | `modelled/piece.ts`, `shapeOf` in `pieces/common.ts` |
+| Heavy pieces (houses, halls) are put together by a helper only for whoever comes near, and given back behind him; from afar and on level 0 and 1 there is their plain dress, carved as well | `dungeon/world/closeUp.ts`, `carver.worker.ts` |
+| The mason lays single stones, timbers and walls with parts, arches out of stones with joints, shafts out of drums | `dungeon/world/mason.ts`, `gothic.ts` |
+| Rock: pictures of a cliff, of worn and of hewn stone, and 15 great forms let into its skin where nobody walks | `scripts/models/rocks.py` writes `dungeon/world/rock.glb` (552 KB, a minute); `dungeon/world/crag.ts` |
+| What drowned things have besides: slates over any outline, weed, slipped slates | `dungeon/pieces/carving.ts` |
+| All of it is fetched with the dungeon | `dungeon/carved.ts` |
+
+- `surf: 'mud'` (`HEWN`) is stone a chisel has cut; living rock is `living(paint)`. Masonry is `brick`.
+- A new great form of rock is one line in `pieces()` of rocks.py. `sheets=kept` leaves the pictures as they are and takes 15 seconds.
+- Without parts (Potato, `?models=0`) nothing changes: keep it so, `joiner.piece`, `joiner.heap` and `hasCrag()` are null or false there.
 
 ## What is not good enough yet
 

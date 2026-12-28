@@ -51,14 +51,14 @@ export function hall(m: Mason, p: HallPlan): void {
         const b = bay / 2, open: Opening = { x: 0, half: b - PIER * 0.78, sill: 0, spring: arcade * 0.57, rise: (b - PIER * 0.78) * 1.28 }, at = (lx: number): [number, number] => [side * half, mz + (side > 0 ? lx : -lx)], walls = Math.min(...p.fallen.filter((f) => f.walls !== undefined && Math.hypot(f.x - side * half, f.z - mz) < f.r + bay * 0.5).map((f) => f.walls!), Infinity);
         // Where the wall has come down with the vault its edge is a flight of broken courses.
         const broken = (lx: number): number => { const [wx, wz] = at(lx); return Math.min(...p.fallen.filter((f) => f.walls !== undefined).map((f) => f.walls! + Math.max(0, Math.hypot(wx - f.x, wz - f.z) - f.r * 0.7) * 2.2 + Math.floor(3 * dice(Math.round(wz * 1.1), side, p.seed, 3)) * 0.8), Infinity); };
-        pierced(m, -b, b, arcade * 0.4, (x) => Math.min(arcade, broken(x)), [open], 1.5, s, { back: true, n: 9 });
+        pierced(m, -b, b, arcade * 0.4, (x) => Math.min(arcade, broken(x)), [open], 1.5, s, { back: true, n: 9, torn: (x) => broken(x) < arcade });
         if (walls > arcade - 1) dressed(m, open, s, { rolls: 3, hood: true, r: 0.15, n: 9 });
         if (walls > arcade + 1) course(m, -b, b, arcade, s, 0.5, 0.34);
         // The gallery: three small arches before the dark.
         if (walls > gallery - 1 && gallery - arcade > 2.4) {
           const y0 = arcade + 0.5, tall = gallery - y0, w = (bay - 1.6) / 3, blind = dice(i, side, p.seed, 12) > 0.72;
           const small = [-1, 0, 1].map((k): Opening => ({ x: k * w, half: w * 0.4, sill: y0 + 0.25, spring: y0 + tall * 0.56, rise: w * 0.55 })).filter((_, k) => !blind || k === 1);
-          pierced(m, -b, b, y0, (x) => Math.min(gallery, broken(x)), small, 0.55, s, { n: 4 });
+          pierced(m, -b, b, y0, (x) => Math.min(gallery, broken(x)), small, 0.55, s, { n: 4, torn: (x) => broken(x) < gallery });
           if (!m.plain) for (const o of small) { dressed(m, o, s, { rolls: 1, hood: true, r: 0.09, n: 4 }); for (const e of [-1, 1]) m.round(o.x + e * (o.half + 0.1), 0.05, [[0.2, o.sill], [0.12, o.sill + 0.2], [0.12, o.spring - 0.24], [0.22, o.spring]], 6, trimmed(s, 0.3)); }
           m.quad([-b, y0, -1.45], [b, y0, -1.45], [b, gallery, -1.45], [-b, gallery, -1.45], mixLay(s.dark, s.dark, 0, 0.34, 'brick', L), { plain: true });
           m.quad([-b, y0 + 0.02, 0], [b, y0 + 0.02, 0], [b, y0 + 0.02, -1.45], [-b, y0 + 0.02, -1.45], trimmed(s, 0.9, 0.5), { plain: true });
@@ -67,7 +67,7 @@ export function hall(m: Mason, p: HallPlan): void {
         // The windows above, and the wall round them up to where the vault meets it.
         const line = (lx: number): number => Math.min(vaultHeight({ x0: -b, x1: b, z0: -1, z1: 1, spring, rise: top - spring }, lx, 1) + 0.15, broken(lx)), high: Opening = { x: 0, half: bay * 0.24, sill: gallery + 1.3, spring: spring + (top - spring) * 0.36, rise: bay * 0.24 * 1.5 };
         if (broken(0) > gallery) {
-          const holds = broken(0) > high.spring + high.rise; pierced(m, -b, b, gallery + 0.4, line, holds ? [high] : [], 1.3, s, { n: 6, splay: 0.35 });
+          const holds = broken(0) > high.spring + high.rise; pierced(m, -b, b, gallery + 0.4, line, holds ? [high] : [], 1.3, s, { n: 6, splay: 0.35, torn: (x) => broken(x) < spring });
           if (holds) { dressed(m, high, s, { rolls: 2, r: 0.13, n: 7, foot: true }); window(m, high, -0.95, s, p.glass, p.seed * 31 + i * 7 + side, { lights: 2 }); }
         }
         // What the ribs come down to: three shafts in one, from the pier or from a stone head on the wall.

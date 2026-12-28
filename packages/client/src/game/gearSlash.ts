@@ -22,7 +22,7 @@ export function readGearSlash(name: string, given: readonly string[]): GearSlash
     if (ilvl === undefined) return bad(`Which level? /gear 20 epic, or a set: ${Object.keys(SETS).join(', ')}`);
     return { t: 'dev', cmd: { k: 'giveSet', ilvl, rarity: rarity ?? 'uncommon', ...(role ? { role } : {}), ...(armor ? { armor } : {}) } };
   }
-  if (!AT_HOME && ['rank', 'kit', 'arms', 'wear'].includes(name)) { const n = (words[0] === '0' ? 0 : level(words)); return name === 'rank' && n === undefined ? bad('Which rank? /rank 1 to 20') : { t: 'dev', cmd: { k: 'front', do: name as 'rank', ...(n === undefined ? {} : { n }) } }; }
+  if (!AT_HOME && ['rank', 'kit', 'arms', 'wear', 'mastery'].includes(name)) { const n = /^\d{1,3}$/.test(words[0] ?? '') ? Math.min(100, Number(words[0])) : undefined; return name === 'rank' && n === undefined ? bad('Which rank? /rank 1 to 20') : { t: 'dev', cmd: { k: 'front', do: name as 'rank', ...(n === undefined ? {} : { n }) } }; }
   if (name === 'item') {
     const base = words[0];
     if (!base) return bad('Which one? /item greatsword 30 rare, or /item nobodys_oath');
