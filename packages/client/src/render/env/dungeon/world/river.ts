@@ -17,12 +17,13 @@ export interface RiverSky {
   dead?: DeadRows;
 }
 /** Those who hang in it, sewn into sailcloth, a plate of lead at their feet: `rows` on each side of a middle one, all beginning over one point, `turn` radians apart, a body every `gap` metres. */
-export interface DeadRows { x: number; z: number; rows: number; turn: number; near: number; far: number; gap: number; tall: number; /** Share of the places that are taken. */ taken: number; inside: (x: number, z: number) => boolean; /** Where somebody else hangs real ones. */ skip?: (x: number, z: number) => boolean }
+export interface DeadRows { x: number; z: number; rows: number; turn: number; near: number; far: number; gap: number; tall: number; /** Share of the places that are taken. */ taken: number; /** What one sees of them: figures sewn into sailcloth, or only that something long and dark hangs there. Left out: figures. */ as?: 'wrapped' | 'shadows'; inside: (x: number, z: number) => boolean; /** Where somebody else hangs real ones. */ skip?: (x: number, z: number) => boolean }
 export const riverUniforms = {
   /** Seconds since the last stroke. */ uToll: { value: 1e6 },
   /** Where it was struck (x, z), and how fast it runs out from there, metres a second. */ uTollAt: { value: new THREE.Vector4(0, 0, 0, 60) },
   /** 1: not a ripple left, and lighter by a third. */ uStill: { value: 0 },
   /** 1: whatever shines in windows has ducked. Whoever glows may read it. */ uDuck: { value: 0 },
+  /** 1: of those who hang in it one sees a shadow each, and no shape. */ uShade: { value: 0 },
 };
 export const NOISE2 = /* glsl */`
 float rHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
@@ -78,13 +79,16 @@ varying vec2 vUv;
 varying vec3 vAt;
 varying float vSeed;
 uniform vec3 uFog, uCloth, uPlate;
+uniform float uShade;
 ${HAZE_GLSL}
 void main() {
   // Shoulders, a rope round the waist, the feet together, and under them the plate.
   float x = abs( vUv.x - 0.5 ) * 2.0, y = vUv.y, wide = mix( 0.30, 0.84, smoothstep( 0.12, 0.66, y ) ) * mix( 1.0, 0.40, smoothstep( 0.70, 0.84, y ) ) * ( 1.0 - 0.26 * exp( - pow( ( y - 0.44 ) * 24.0, 2.0 ) ) ), head = length( vec2( x, ( y - 0.875 ) * 4.4 ) ), body = step( x, wide ) * step( 0.11, y ) * step( y, 0.88 ) + step( head, 0.40 ), plate = step( x, 0.46 ) * step( 0.02, y ) * step( y, 0.105 );
-  if ( body + plate < 0.5 ) discard;
+  // Or no shape at all: something long that is darker than the water, and a small pale thing at its lower end.
+  float soft = ( 1.0 - smoothstep( 0.35, 1.0, length( vec2( x * 1.5, ( y - 0.52 ) * 2.1 ) ) ) ) * 0.86, seen = mix( step( 0.5, body + plate ), max( soft, plate * 0.7 ), uShade );
+  if ( seen < 0.02 ) discard;
   vec3 way = vAt - cameraPosition, c = mix( uCloth * ( 0.5 + 0.7 * ( 1.0 - x ) * y ) * ( 0.8 + 0.4 * vSeed ), uPlate, plate * ( 1.0 - min( body, 1.0 ) ) );
-  gl_FragColor = vec4( mix( c, hazeColour( uFog, way ), hazeOf( way, cameraPosition.y ) * 0.75 ), 1.0 );
+  gl_FragColor = vec4( mix( c, hazeColour( uFog, way ), hazeOf( way, cameraPosition.y ) * 0.75 ), seen );
 }`;
 const seen = (hex: string): THREE.Color => new THREE.Color().setStyle(hex, THREE.LinearSRGBColorSpace);
 export interface RiverView { readonly object: THREE.Group; readonly bodies: number; update(fog: THREE.Color): void; dispose(): void }
@@ -105,7 +109,7 @@ export function createRiver(o: RiverSky & { /** Not over the rock: a room in it 
     const { x, z, rows: side, turn, near, far, gap, tall, taken, skip, inside } = o.dead, at: number[] = [];
     for (let r = -side; r <= side; r++) for (let q = 0; near + q * gap < far; q++) { const a = r * turn, d = near + q * gap, px = x + Math.sin(a) * d + (dice(r, q, 2) - 0.5) * 0.8, pz = z + Math.cos(a) * d + (dice(r, q, 3) - 0.5) * 0.8; if (!inside(px, pz) || dice(r, q, 4) > taken || skip?.(px, pz)) continue; at.push(px, o.y - 0.2 - 1.3 * dice(r, q, 5), pz, dice(r, q, 6)); }
     n = at.length / 4; const quad = new THREE.InstancedBufferGeometry(), plane = new THREE.PlaneGeometry(2, 1); quad.index = plane.index; quad.setAttribute('position', plane.getAttribute('position')); quad.setAttribute('uv', plane.getAttribute('uv')); quad.setAttribute('aAt', new THREE.InstancedBufferAttribute(Float32Array.from(at), 4)); quad.instanceCount = n;
-    hung = new THREE.Mesh(quad, new THREE.ShaderMaterial({ vertexShader: BODY_VERT, fragmentShader: BODY_FRAG, side: THREE.DoubleSide, uniforms: { ...shared, uTall: { value: tall }, uCloth: { value: seen('#1c2524') }, uPlate: { value: seen('#a9b8b2') } } })); hung.frustumCulled = false; hung.name = 'hung'; object.add(hung);
+    hung = new THREE.Mesh(quad, new THREE.ShaderMaterial({ vertexShader: BODY_VERT, fragmentShader: BODY_FRAG, side: THREE.DoubleSide, transparent: true, uniforms: { ...shared, uTall: { value: tall }, uCloth: { value: seen('#1c2524') }, uPlate: { value: seen('#a9b8b2') } } })); hung.frustumCulled = false; riverUniforms.uShade.value = o.dead.as === 'shadows' ? 1 : 0; hung.name = 'hung'; object.add(hung);
   }
   return { object, bodies: n, update(c) { fog.value.copy(c).convertLinearToSRGB(); }, dispose() { geo.dispose(); mat.dispose(); if (hung) { hung.geometry.dispose(); (hung.material as THREE.Material).dispose(); } object.removeFromParent(); } };
 }

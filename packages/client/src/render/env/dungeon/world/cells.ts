@@ -67,7 +67,7 @@ export function coarse(g: THREE.BufferGeometry, size: number): THREE.BufferGeome
     const a = to[idx[i]!]!, b = to[idx[i + 1]!]!, c = to[idx[i + 2]!]!; if (a === b || b === c || a === c) continue;
     const A = a * 3, B = b * 3, C = c * 3, ux = pos[B]! - pos[A]!, uy = pos[B + 1]! - pos[A + 1]!, uz = pos[B + 2]! - pos[A + 2]!, vx = pos[C]! - pos[A]!, vy = pos[C + 1]! - pos[A + 1]!, vz = pos[C + 2]! - pos[A + 2]!, x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z); if (l < 1e-5) continue;
     // Where the old normal still tells the truth the corner is shared; else it gets the plane's own.
-    for (const v of [a, b, c]) { const w = v * 3, s = 127; if ((nor[v * 4]! * x + nor[v * 4 + 1]! * y + nor[v * 4 + 2]! * z) / (s * l) > 0.86) list.push(v); else { list.push(n + extra.length); extra.push(v); flat.push(x / l, y / l, z / l); } void w; }
+    for (const v of [a, b, c]) { const w = v * 3, s = 127; if ((nor[v * 4]! * x + nor[v * 4 + 1]! * y + nor[v * 4 + 2]! * z) / (s * l) > 0.5) list.push(v); else { list.push(n + extra.length); extra.push(v); flat.push(x / l, y / l, z / l); } void w; }
   }
   const all = n + extra.length, wide = new THREE.BufferGeometry();
   for (const [name, a] of Object.entries(g.attributes) as [string, THREE.BufferAttribute][]) {

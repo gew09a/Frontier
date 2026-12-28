@@ -27,7 +27,7 @@ float keyAt( vec3 p ) {
   return ( texture( uKeyMap, q + vec3( e.x, e.y * 0.4, 0.0 ) ) + texture( uKeyMap, q + vec3( - e.x * 0.4, e.y, 0.0 ) ) + texture( uKeyMap, q + vec3( - e.x, - e.y * 0.4, 0.0 ) ) + texture( uKeyMap, q + vec3( e.x * 0.4, - e.y, 0.0 ) ) ) * 0.25;
 }
 `;
-export interface KeyLight { /** To be called with the renderer before the first picture; it works once. */ draw(gl: THREE.WebGLRenderer): void; dispose(): void }
+export interface KeyLight { /** To be called with the renderer before the first picture; it works once. */ /** Somebody has come back: the light is this place's again. */ keep(): void; draw(gl: THREE.WebGLRenderer): void; dispose(): void }
 
 export function createKey(k: Key, still: readonly THREE.Mesh[], size: number): KeyLight {
   const cam = new THREE.OrthographicCamera(-k.half, k.half, k.half, -k.half, 1, LONG), dir = new THREE.Vector3(...k.dir).normalize(), dark = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide });
@@ -39,7 +39,13 @@ export function createKey(k: Key, still: readonly THREE.Mesh[], size: number): K
   const target = new THREE.WebGLRenderTarget(size, size, { depthTexture: depth, generateMipmaps: false });
   let done = false;
   const bias = 0.35 / LONG;
+  const tell = (): void => {
+    keyUniforms.uKeyMap.value = depth;
+    keyUniforms.uKeyAt.value.makeScale(0.5, 0.5, 0.5).setPosition(0.5, 0.5, 0.5 - bias).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
+    keyUniforms.uKeyHue.value.set(...k.hue); keyUniforms.uKeyDir.value.set(-dir.x, -dir.y, -dir.z, 1);
+  };
   return {
+    keep() { if (done && keyUniforms.uKeyMap.value !== depth) tell(); },
     draw(gl) {
       if (done) return;
       done = true;
@@ -49,9 +55,7 @@ export function createKey(k: Key, still: readonly THREE.Mesh[], size: number): K
       for (const m of still) { const own = m.material; m.material = dark; try { gl.render(m, cam); } finally { m.material = own; } }
       upsideDown.on = upsideDown.all = false;
       gl.setRenderTarget(was); gl.shadowMap.autoUpdate = shadows; gl.info.autoReset = reset; gl.autoClear = clear;
-      keyUniforms.uKeyMap.value = depth;
-      keyUniforms.uKeyAt.value.makeScale(0.5, 0.5, 0.5).setPosition(0.5, 0.5, 0.5 - bias).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
-      keyUniforms.uKeyHue.value.set(...k.hue); keyUniforms.uKeyDir.value.set(-dir.x, -dir.y, -dir.z, 1);
+      tell();
     },
     dispose() { if (keyUniforms.uKeyMap.value === depth) { keyUniforms.uKeyMap.value = NOWHERE; keyUniforms.uKeyDir.value.w = 0; } target.dispose(); depth.dispose(); dark.dispose(); },
   };
