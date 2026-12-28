@@ -60,7 +60,7 @@ const read = (v: string | null): Look | null => (v === null ? null : v === '1' |
 function chosen(): Look {
   if (typeof location === 'undefined') return USUAL;
   // A helper thread has no page of its own to ask: its name says it (foundry.ts).
-  if (typeof document === 'undefined' && typeof self !== 'undefined') return self.name?.endsWith('classic') ? 'classic' : USUAL;
+  if (typeof document === 'undefined' && typeof self !== 'undefined') return self.name?.includes(' classic') ? 'classic' : USUAL;
   const asked = read(new URLSearchParams(location.search).get('look'));
   if (asked !== null) return asked;
   // The rich world has a light and an air of its own; the moods belong to the other one.
