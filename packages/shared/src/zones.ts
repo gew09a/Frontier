@@ -145,7 +145,7 @@ export const CONTINENT: ZoneDef = {
   name: WORLD.land,
   bounds: CONTINENT_BOUNDS,
   colliders: [],
-  get spawn() { const s = WORLD.start.map(siteById).find((q) => q)!; return { x: s.x, z: s.z, yaw: s.yaw }; },
+  get spawn() { if (WORLD.at) return WORLD.at; const s = WORLD.start.map(siteById).find((q) => q)!; return { x: s.x, z: s.z, yaw: s.yaw }; },
   spawns: [],
   height: (x, z) => landBelow()?.height(x, z) ?? contHeight(x, z),
   underland: landBelow,

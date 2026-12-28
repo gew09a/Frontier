@@ -50,7 +50,7 @@ function readNode(words: readonly string[]): Slash {
   if (words[0]?.toLowerCase() !== 'goto') return { t: 'say', text: all.map((n) => `${n.id} ${n.name}`).join(', ') };
   const n = all.find((o) => o.id === want || o.id === `n${want}`) ?? all.find((o) => o.name.toLowerCase().replace(/^the /, '').startsWith(want));
   if (!want || !n) return bad('Which one? /node goto n0 to n8, or a name');
-  return { t: 'dev', cmd: n.ring === 0 ? { k: 'goto', to: n.name } : { k: 'hold', do: 'goto', id: n.id } };
+  return { t: 'dev', cmd: { k: 'goto', to: n.id } };
 }
 
 const TOWN_DEEDS = ['found', 'claim', 'finish', 'remove', 'raid', 'goto', 'stage', 'activity', 'treasury', 'days', 'standing'] as const;

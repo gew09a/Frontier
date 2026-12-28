@@ -1,4 +1,5 @@
-import { CONTINENT_BOUNDS, DOORSTEP_M, PLAYER_SPEED, dungeonDoors, giants, REGIONS, REGION_IDS, contSites, regionAt, siteName, waterAt, waystoneSites, type RegionId, type Site } from '@frontier/shared';
+import { AT_HOME, holdDef, holdLayout, CONTINENT_BOUNDS, DOORSTEP_M, PLAYER_SPEED, dungeonDoors, giants, REGIONS, REGION_IDS, contSites, regionAt, siteName, waterAt, waystoneSites, type RegionId, type Site } from '@frontier/shared';
+import { FRONT_PLAN } from '@frontier/shared/frontline';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { setOut } from '../sim/zone.ts';
@@ -39,10 +40,22 @@ const giantCalled = (fits: (s: string) => boolean): Place | null => {
   return null;
 };
 
+/** A node of the second world, by its id or a part of its name: the camp itself, or two dozen steps before the gate of whoever has it. */
+function nodeCalled(want: string): Place | null {
+  const plain = (s: string): string => s.toLowerCase().replace(/^the /, ''), n = AT_HOME ? undefined : FRONT_PLAN.nodes.find((o) => o.id === want) ?? FRONT_PLAN.nodes.find((o) => plain(o.name).startsWith(want));
+  if (!n) return null;
+  const hold = holdDef(n.id);
+  if (!hold) return { name: n.name, x: n.banner.x, z: n.banner.z, yaw: n.banner.yaw };
+  const { door } = holdLayout(hold, 'host', 3), l = Math.hypot(door.x - hold.x, door.z - hold.z) || 1, x = door.x + ((door.x - hold.x) / l) * 24, z = door.z + ((door.z - hold.z) / l) * 24;
+  return { name: n.name, x, z, yaw: Math.atan2(hold.x - x, hold.z - z) };
+}
+
 /** What somebody means who types this: an id first, then a name, then part of either. */
 export function findPlace(text: string): Place | null {
   const plain = (s: string): string => s.toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim(), want = plain(text), sites = contSites();
   if (!want) return null;
+  const node = nodeCalled(want);
+  if (node) return node;
   for (const fits of [(s: string) => plain(s) === want, (s: string) => plain(s).startsWith(want), (s: string) => plain(s).includes(want)]) {
     const site = sites.find((s) => fits(s.id)), region = REGION_IDS.find((r) => fits(r) || fits(REGIONS[r].name));
     if (site) return placeOf(site);
