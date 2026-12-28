@@ -31,8 +31,9 @@ const SLICE = 160;
 /** Orders the helper has at a time. The rest can still be taken back or done here. */
 const AHEAD = 6;
 
-export function* shape(kind: KitId, v: number, d: 0 | 1): Steps<THREE.BufferGeometry> {
-  const cut = joiner.carved?.(kind, v, d); if (cut) return cut;
+/** `carving`: whether this land is built of carved parts. That somebody else on this side has loaded them does not say so. */
+export function* shape(kind: KitId, v: number, d: 0 | 1, carving = false): Steps<THREE.BufferGeometry> {
+  const cut = carving ? joiner.carved?.(kind, v, d) : null; if (cut) return cut;
   const prop = drawn(kind, v, d);
   yield 0;
   const slice = propGeometrySliced(prop, SLICE);
@@ -76,7 +77,7 @@ export function createFoundry(helper: ((carving: boolean) => Worker) | null = ty
       if (worker && !waiting && !job) return false;
       if (!ready) return orders.size > 0;
       for (;;) {
-        if (!job) { let q: Order | undefined; for (const o of orders.values()) if (!o.sent) { q = o; break; } if (!q) return false; q.sent = true; job = { q, steps: shape(q.o.kind, q.o.v, q.o.d) }; }
+        if (!job) { let q: Order | undefined; for (const o of orders.values()) if (!o.sent) { q = o; break; } if (!q) return false; q.sent = true; job = { q, steps: shape(q.o.kind, q.o.v, q.o.d, carving) }; }
         const s = job.steps.next();
         if (s.done) { const { q } = job; job = null; orders.delete(q.o.n); q.done(s.value); }
         if (performance.now() > until) return true;
