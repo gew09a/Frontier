@@ -8,8 +8,8 @@ import { BLOOM_LAYER } from './surfaces.ts';
  * Not on Potato, and not with `?models=0` in the address: then no shader has a letter more than before, and nothing is loaded.
  */
 export const MODELS = !PLAIN && typeof document !== 'undefined' && typeof location !== 'undefined' && new URLSearchParams(location.search).get('models') !== '0';
-/** On the big land as well: only with `?models=all`, until a helper puts the houses together there. */
-export const MODELS_ABROAD = MODELS && new URLSearchParams(location.search).get('models') === 'all';
+/** Said to a helper thread with its name: it cannot see the address. */
+export const MODELS_NAME = MODELS ? ' carved' : '';
 /** Who puts them together, once they have been loaded: null for whatever there are none for. */
 export const joiner: { carved: ((kind: string, v: number, d: 0 | 1) => THREE.BufferGeometry | null) | null } = { carved: null };
 export const KIT_LAYER = BLOOM_LAYER + 1;

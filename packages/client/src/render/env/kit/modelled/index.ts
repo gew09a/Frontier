@@ -6,7 +6,8 @@ import { part } from '../prop.ts';
 import { KIT, type KitId } from '../structures.ts';
 import { joiner } from '../../../materials/kitPage.ts';
 import { carve } from './carve.ts';
-import { Heap, parts as load } from './heap.ts';
+import type { RawPage } from './glb.ts';
+import { Heap, parts as load, wear } from './heap.ts';
 import { angel, barrels, bench, cart, crates, fence, lampPost, statue, waystone, well, woodpile } from './things.ts';
 
 /** What is put together by hand out of carved parts. Everything else goes through carve.ts, whoever built it. */
@@ -15,8 +16,14 @@ const THINGS: Readonly<Partial<Record<KitId, (h: Heap, v: number) => void>>> = {
 const SIGNS = /grave|stone$|stones$|shrine|waystone|cairn|barrow|stele|menhir/;
 /** Not made by anybody's hands: it grew, or it lay there. */
 const WILD: ReadonlySet<string> = new Set([...GROWTH_KINDS, 'tree', 'pine', 'deadtree', 'boulder', 'obsidian', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', 'cliff', 'bramble', 'hedge', 'high_hedge', 'topiary', 'fallen_oak', 'ivy', 'flower_bed', 'field', 'crop_row', 'grain', 'lavender', 'stook', 'bones', 'bone_pile', 'cocoon', 'web_wall', 'web_veil', 'web_gate', 'silk_shroud', 'silk_tree', 'thorn_wall', 'thorn_arch', 'leaf_drift', 'tall_fern', 'candle_cluster', 'campfire', 'ringed_trunk', 'named_tree', 'gold_tree', 'great_stump', 'moth_tree', 'root_plate', 'driftwood', 'cut_face', 'peat_bank', 'reed_stand']);
-/** The file, once; from then on whoever makes models asks here first. */
-export const parts = async (): Promise<void> => { await load(); joiner.carved = (k, v, d) => carved(k as KitId, v, d); };
+/** The shapes, once; from then on whoever makes models asks here first. */
+export const shapes = async (): Promise<void> => { await load(); joiner.carved = (k, v, d) => carved(k as KitId, v, d); };
+/** Shapes and page: for whoever has no helper. */
+export const parts = async (): Promise<void> => { await shapes(); await wear(); };
+/** The page as it can be handed over. */
+export const pages = async (): Promise<[RawPage, RawPage]> => (await load()).pages();
+export { goodsOf, type RawPage } from './glb.ts';
+export { wear };
 export function carved(kind: KitId, v: number, d: 0 | 1): THREE.BufferGeometry | null {
   if (WILD.has(kind) || /_rooms?$|_in$/.test(kind)) return null;
   const h = new Heap(d === 1, v * 131 + kind.length * 17 + 5), thing = THINGS[kind]; if (thing) { thing(h, v); return h.build(); }

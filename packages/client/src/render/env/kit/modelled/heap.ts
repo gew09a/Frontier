@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { readGlb } from './glb.ts';
+import { readGlb, textureOf, type Glb, type RawPage } from './glb.ts';
 import { mulberry32 } from '@frontier/shared';
 import { KIT_LAYER, kitUniforms } from '../../../materials/kitPage.ts';
 import { tone } from '../../../materials/index.ts';
@@ -16,12 +16,15 @@ export type SheetName = 'plaster' | 'masonry' | 'rubble' | 'shingled' | 'thatche
 const all = new Map<string, Part>(); let sheets = {} as Record<SheetName, Sheet>;
 /** On these moss grows, and rain leaves its marks. */
 const STONY = /^(stone|slab|ashlar|block|drum|capital|frieze|corbel|stele|steleback|masonry|rubble)$/;
-let loading: Promise<void> | null = null;
-export const parts = (): Promise<void> => (loading ??= load());
-async function load(): Promise<void> {
+let loading: Promise<Glb> | null = null, worn: Promise<void> | null = null;
+/** The shapes of the parts, once. */
+export const parts = (): Promise<Glb> => { loading ??= load(); loading.catch(() => { loading = null; }); return loading; };
+/** Their page, for whoever draws. `raw`: a helper has read it already. */
+export const wear = (raw?: readonly [RawPage, RawPage]): Promise<void> => (worn ??= (async () => { const [a, b] = raw ?? (await (await parts()).pages()); kitUniforms.uKitPaint.value = textureOf(a, true); kitUniforms.uKitBump.value = textureOf(b, false); })());
+async function load(): Promise<Glb> {
   const f = await readGlb(new URL('./kit.glb', import.meta.url).href), by = new Map(f.nodes.map((n) => [n.name, n]));
   for (const [n, m] of by) if (!n.endsWith('.far')) all.set(n, { near: m, far: by.get(`${n}.far`) ?? m, size: m.extras.size as V3, mean: m.extras.mean as V3 });
-  sheets = f.extras.sheets as typeof sheets; kitUniforms.uKitPaint.value = f.paint; kitUniforms.uKitBump.value = f.bump;
+  sheets = f.extras.sheets as typeof sheets; return f;
 }
 export const sizeOf = (name: string): V3 => all.get(name)!.size;
 /** How many looks there are of a part: `stone` has stone_0, stone_1 … */
@@ -36,8 +39,11 @@ function boxOf(s: Shape): readonly [number, number, number, number, number, numb
   let b = boxes.get(s); if (!b) { const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (let i = 0; i < s.pos.length; i++) { const c = i % 3; lo[c] = Math.min(lo[c]!, s.pos[i]!); hi[c] = Math.max(hi[c]!, s.pos[i]!); } const h = (c: number): number => Math.max(1e-3, (hi[c]! - lo[c]!) / 2); boxes.set(s, (b = [(lo[0]! + hi[0]!) / 2, (lo[1]! + hi[1]!) / 2, (lo[2]! + hi[2]!) / 2, h(0), h(1), h(2)])); } return b;
 }
 
+/** Numbers in one piece that grows: a castle has a million of them, and as a list they would keep the dustman busy. */
+class Row { a = new Float32Array(3072); n = 0; put(x: number, y: number, z: number): void { if (this.n + 3 > this.a.length) { const b = new Float32Array(this.a.length * 2); b.set(this.a); this.a = b; } const { a, n } = this; a[n] = x; a[n + 1] = y; a[n + 2] = z; this.n = n + 3; } }
+
 export class Heap {
-  private readonly pos: number[] = []; private readonly nor: number[] = []; private readonly col: number[] = []; private readonly fx: number[] = []; private readonly tex: number[] = []; private readonly stony: number[] = []; private readonly layer: number[] = []; private readonly idx: number[] = [];
+  private readonly pos = new Row(); private readonly nor = new Row(); private readonly col = new Row(); private readonly fx = new Row(); private readonly tex = new Row(); private readonly stony: number[] = []; private readonly layer: number[] = []; private readonly idx: number[] = [];
   readonly r: () => number;
   /** Laid over everything that is put down from now on: the sag of a roof, the lean of a wall. */
   over: Map3 | null = null; /** Turns and shifts what a builder lays, before `over`. */ frame: Map3 | null = null; /** Where the whole of it stands in something larger. */ home: Map3 | null = null;
@@ -49,14 +55,14 @@ export class Heap {
     this.take(s, f, o.c ? [t.r / q.mean[0] * light, t.g / q.mean[1] * light, t.b / q.mean[2] * light] : [light, light, light], o.glow ?? 0, STONY.test(name));
   }
   private take(s: Shape, f: Map3, c: V3, glow: number, stony = false): void {
-    const base = this.pos.length / 3, n = s.pos.length / 3, E = 0.004; let turned = 0;
+    const base = this.pos.n / 3, n = s.pos.length / 3, E = 0.004; let turned = 0;
     // Most parts are only turned, stretched and set down: then one look at their corners says where every point goes.
     const box = boxOf(s), [cx, cy, cz, hx, hy, hz] = box, o = f(cx, cy, cz), a1 = f(cx + hx, cy, cz), a2 = f(cx, cy + hy, cz), a3 = f(cx, cy, cz + hz), m = [0, 1, 2].map((i) => [(a1[i]! - o[i]!) / hx, (a2[i]! - o[i]!) / hy, (a3[i]! - o[i]!) / hz] as V3) as [V3, V3, V3], slack = 0.0015 + (hx + hy + hz) * 0.002;
     if (n > 4 && [[1, 1, 1], [-1, 1, -1], [-1, -1, 1], [1, -1, -1], [-1, 0, 0]].every(([i, j, k]) => { const q = f(cx + i! * hx, cy + j! * hy, cz + k! * hz); return m.every((r, c) => Math.abs(o[c]! + r[0] * i! * hx + r[1] * j! * hy + r[2] * k! * hz - q[c]!) < slack); })) {
       const [A, B, C] = m, N = [[B[1] * C[2] - B[2] * C[1], B[2] * C[0] - B[0] * C[2], B[0] * C[1] - B[1] * C[0]], [A[2] * C[1] - A[1] * C[2], A[0] * C[2] - A[2] * C[0], A[1] * C[0] - A[0] * C[1]], [A[1] * B[2] - A[2] * B[1], A[2] * B[0] - A[0] * B[2], A[0] * B[1] - A[1] * B[0]]] as [V3, V3, V3], det = A[0] * N[0][0] + A[1] * N[0][1] + A[2] * N[0][2], sg = det < 0 ? -1 : 1;
       for (let i = 0; i < n; i++) {
         const x = s.pos[i * 3]! - cx, y = s.pos[i * 3 + 1]! - cy, z = s.pos[i * 3 + 2]! - cz, nx = s.nor[i * 3]!, ny = s.nor[i * 3 + 1]!, nz = s.nor[i * 3 + 2]!, mx = (N[0][0] * nx + N[0][1] * ny + N[0][2] * nz) * sg, my = (N[1][0] * nx + N[1][1] * ny + N[1][2] * nz) * sg, mz = (N[2][0] * nx + N[2][1] * ny + N[2][2] * nz) * sg, l = Math.hypot(mx, my, mz) || 1;
-        this.pos.push(o[0] + A[0] * x + A[1] * y + A[2] * z, o[1] + B[0] * x + B[1] * y + B[2] * z, o[2] + C[0] * x + C[1] * y + C[2] * z); this.nor.push(mx / l, my / l, mz / l); this.col.push(c[0], c[1], c[2]); this.fx.push(glow, 0, 1); this.tex.push(s.uv[i * 2]!, s.uv[i * 2 + 1]!, 0); this.layer.push(KIT_LAYER); this.stony.push(stony ? 1 : 0);
+        this.pos.put(o[0] + A[0] * x + A[1] * y + A[2] * z, o[1] + B[0] * x + B[1] * y + B[2] * z, o[2] + C[0] * x + C[1] * y + C[2] * z); this.nor.put(mx / l, my / l, mz / l); this.col.put(c[0], c[1], c[2]); this.fx.put(glow, 0, 1); this.tex.put(s.uv[i * 2]!, s.uv[i * 2 + 1]!, 0); this.layer.push(KIT_LAYER); this.stony.push(stony ? 1 : 0);
       }
       for (let i = 0; i < s.idx.length; i += 3) if (sg < 0) this.idx.push(base + s.idx[i]!, base + s.idx[i + 2]!, base + s.idx[i + 1]!); else this.idx.push(base + s.idx[i]!, base + s.idx[i + 1]!, base + s.idx[i + 2]!);
       return;
@@ -69,7 +75,7 @@ export class Heap {
       const ax = d[0] - a[0], ay = d[1] - a[1], az = d[2] - a[2], gx = e[0] - a[0], gy = e[1] - a[1], gz = e[2] - a[2]; let mx = ay * gz - az * gy, my = az * gx - ax * gz, mz = ax * gy - ay * gx; const ml = Math.hypot(mx, my, mz) || 1;
       // Laid the other way round, its inside would look out.
       const side = mx * (h[0] - a[0]) + my * (h[1] - a[1]) + mz * (h[2] - a[2]) < 0 ? -1 : 1; mx *= side / ml; my *= side / ml; mz *= side / ml; turned += side;
-      this.pos.push(a[0], a[1], a[2]); this.nor.push(mx, my, mz); this.col.push(c[0], c[1], c[2]); this.fx.push(glow, 0, 1); this.tex.push(s.uv[i * 2]!, s.uv[i * 2 + 1]!, 0); this.layer.push(KIT_LAYER); this.stony.push(stony ? 1 : 0);
+      this.pos.put(a[0], a[1], a[2]); this.nor.put(mx, my, mz); this.col.put(c[0], c[1], c[2]); this.fx.put(glow, 0, 1); this.tex.put(s.uv[i * 2]!, s.uv[i * 2 + 1]!, 0); this.layer.push(KIT_LAYER); this.stony.push(stony ? 1 : 0);
     }
     for (let i = 0; i < s.idx.length; i += 3) if (turned < 0) this.idx.push(base + s.idx[i]!, base + s.idx[i + 2]!, base + s.idx[i + 1]!); else this.idx.push(base + s.idx[i]!, base + s.idx[i + 1]!, base + s.idx[i + 2]!);
   }
@@ -96,8 +102,8 @@ export class Heap {
   /** What is still made the old way and belongs to it. */
   old(prop: Prop): void {
     if (!prop.length) return;
-    const mb = createMeshBuilder(false); for (const q of prop) mb.add(q.poly, q.paint); const g = mb.build(false), base = this.pos.length / 3, n = g.getAttribute('position').count, get = (k: string, i: number, c: number): number => g.getAttribute(k).getComponent(i, c);
-    for (let i = 0; i < n; i++) { for (let c = 0; c < 3; c++) { this.pos.push(get('position', i, c)); this.nor.push(get('normal', i, c)); this.col.push(get('color', i, c)); this.fx.push(get('aFx', i, c)); this.tex.push(get('aTex', i, c)); } this.layer.push(-1 - this.loose.length); this.stony.push(0); }
+    const mb = createMeshBuilder(false); for (const q of prop) mb.add(q.poly, q.paint); const g = mb.build(false), base = this.pos.n / 3, n = g.getAttribute('position').count, get = (k: string, i: number, c: number): number => g.getAttribute(k).getComponent(i, c);
+    for (let i = 0; i < n; i++) { for (const [row, k] of [[this.pos, 'position'], [this.nor, 'normal'], [this.col, 'color'], [this.fx, 'aFx'], [this.tex, 'aTex']] as const) row.put(get(k, i, 0), get(k, i, 1), get(k, i, 2)); this.layer.push(-1 - this.loose.length); this.stony.push(0); }
     this.loose.push({ g, from: base }); for (const i of g.index!.array) this.idx.push(base + i);
   }
   private readonly loose: { g: THREE.BufferGeometry; from: number }[] = [];
@@ -106,39 +112,49 @@ export class Heap {
    * some short looks go out into the open. It costs some milliseconds and is done once.
    */
   private shade(): Float32Array {
-    const { pos, nor, idx } = this, n = pos.length / 3, lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], out = new Float32Array(n).fill(1);
-    for (let i = 0; i < pos.length; i++) { const a = i % 3; lo[a] = Math.min(lo[a]!, pos[i]! - 0.2); hi[a] = Math.max(hi[a]!, pos[i]! + 0.2); }
-    // A cathedral is measured with a longer stick than a stool.
-    const C = Math.max(0.1, Math.cbrt(((hi[0]! - lo[0]!) * (hi[1]! - lo[1]!) * (hi[2]! - lo[2]!)) / 5e6));
-    const N = [0, 1, 2].map((a) => Math.ceil((hi[a]! - lo[a]!) / C) + 1) as [number, number, number], full = new Uint8Array(N[0] * N[1] * N[2]), at = (x: number, y: number, z: number): number => { const i = Math.floor((x - lo[0]!) / C), j = Math.floor((y - lo[1]!) / C), k = Math.floor((z - lo[2]!) / C); return i < 0 || j < 0 || k < 0 || i >= N[0] || j >= N[1] || k >= N[2] ? -1 : i + N[0] * (j + N[1] * k); };
-    for (let t = 0; t < idx.length; t += 3) { const a = idx[t]! * 3, b = idx[t + 1]! * 3, c = idx[t + 2]! * 3, l = Math.max(Math.hypot(pos[b]! - pos[a]!, pos[b + 1]! - pos[a + 1]!, pos[b + 2]! - pos[a + 2]!), Math.hypot(pos[c]! - pos[a]!, pos[c + 1]! - pos[a + 1]!, pos[c + 2]! - pos[a + 2]!), Math.hypot(pos[c]! - pos[b]!, pos[c + 1]! - pos[b + 1]!, pos[c + 2]! - pos[b + 2]!)), m = Math.ceil(l / (C * 0.8)); for (let i = 0; i <= m; i++) for (let j = 0; j <= m - i; j++) { const u = i / m, v = j / m, w = 1 - u - v, q = at(pos[a]! * w + pos[b]! * u + pos[c]! * v, pos[a + 1]! * w + pos[b + 1]! * u + pos[c + 1]! * v, pos[a + 2]! * w + pos[b + 2]! * u + pos[c + 2]! * v); if (q >= 0) full[q] = 1; } }
-    const G = Math.PI * (3 - Math.sqrt(5)), ways = Array.from({ length: 26 }, (_, i): V3 => { const y = 1 - (i + 0.5) / 13, s = Math.sqrt(1 - y * y); return [Math.cos(G * i) * s, y, Math.sin(G * i) * s]; }), steps = [0.1, 0.2, 0.32, 0.5, 0.75, 1.1].map((v) => v * Math.max(1, C / 0.14)), off = Math.max(0.13, C * 1.3);
+    const pos = this.pos.a, nor = this.nor.a, { idx } = this, n = this.pos.n / 3, lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], out = new Float32Array(n).fill(1);
+    for (let i = 0; i < n * 3; i++) { const a = i % 3, v = pos[i]!; if (v < lo[a]!) lo[a] = v; if (v > hi[a]!) hi[a] = v; }
+    // A cathedral is measured with a longer stick than a stool. Round it lies as much air as the longest look needs, so that no look has to ask where it is.
+    const C = Math.max(0.1, Math.cbrt(((hi[0]! - lo[0]! + 0.4) * (hi[1]! - lo[1]! + 0.4) * (hi[2]! - lo[2]! + 0.4)) / 4e6)), far = 1.1 * Math.max(1, C / 0.14), off = Math.max(0.13, C * 1.3), room = far + off + C * 2; for (let a = 0; a < 3; a++) { lo[a]! -= room; hi[a]! += room; }
+    const [X, Y, Z] = lo as [number, number, number], N0 = Math.ceil((hi[0]! - X) / C) + 2, N1 = Math.ceil((hi[1]! - Y) / C) + 2, N2 = Math.ceil((hi[2]! - Z) / C) + 2, K = 1 / C, full = new Uint8Array(N0 * N1 * N2);
+    // The ground.
+    const deep = Math.max(0, Math.min(N1, Math.floor((-0.05 - Y) * K))); if (deep) for (let k = 0; k < N2; k++) full.fill(1, N0 * N1 * k, N0 * N1 * k + N0 * deep);
+    for (let t = 0; t < idx.length; t += 3) {
+      const a = idx[t]! * 3, b = idx[t + 1]! * 3, c = idx[t + 2]! * 3, ax = (pos[a]! - X) * K, ay = (pos[a + 1]! - Y) * K, az = (pos[a + 2]! - Z) * K, ux = (pos[b]! - pos[a]!) * K, uy = (pos[b + 1]! - pos[a + 1]!) * K, uz = (pos[b + 2]! - pos[a + 2]!) * K, vx = (pos[c]! - pos[a]!) * K, vy = (pos[c + 1]! - pos[a + 1]!) * K, vz = (pos[c + 2]! - pos[a + 2]!) * K;
+      const m = Math.ceil(Math.sqrt(Math.max(ux * ux + uy * uy + uz * uz, vx * vx + vy * vy + vz * vz, (vx - ux) ** 2 + (vy - uy) ** 2 + (vz - uz) ** 2)) * 1.25) || 1, q = 1 / m;
+      for (let i = 0; i <= m; i++) for (let j = 0; j <= m - i; j++) { const u = i * q, v = j * q; full[((ax + ux * u + vx * v) | 0) + N0 * (((ay + uy * u + vy * v) | 0) + N1 * ((az + uz * u + vz * v) | 0))] = 1; }
+    }
+    // Every look is a row of cubes counted from where it starts; which looks a face has depends only on where it faces, roughly.
+    const G = Math.PI * (3 - Math.sqrt(5)), ways = Array.from({ length: 26 }, (_, i): V3 => { const y = 1 - (i + 0.5) / 13, s = Math.sqrt(1 - y * y); return [Math.cos(G * i) * s, y, Math.sin(G * i) * s]; }), steps = [0.1, 0.2, 0.32, 0.5, 0.75, 1.1].map((v) => v * Math.max(1, C / 0.14) * K), S = steps.length, jump = new Int32Array(26 * S);
+    ways.forEach((w, i) => { steps.forEach((s, k) => { jump[i * S + k] = Math.round(w[0] * s) + N0 * (Math.round(w[1] * s) + N1 * Math.round(w[2] * s)); }); });
+    const seen: (Float32Array | undefined)[] = [];
     for (let i = 0; i < n; i++) {
-      const nx = nor[i * 3]!, ny = nor[i * 3 + 1]!, nz = nor[i * 3 + 2]!, x = pos[i * 3]! + nx * off, y = pos[i * 3 + 1]! + ny * off, z = pos[i * 3 + 2]! + nz * off; let sum = 0, shut = 0;
-      for (const w of ways) { const c = w[0] * nx + w[1] * ny + w[2] * nz; if (c < 0.12) continue; sum += c; for (const [k, s] of steps.entries()) { const py = y + w[1] * s, q = at(x + w[0] * s, py, z + w[2] * s); if (py < -0.05 || (q >= 0 && full[q])) { shut += c * (1 - k * 0.13); break; } } }
-      const a = 1 - (sum ? shut / sum : 0); out[i] = 0.50 + 0.50 * Math.pow(a, 0.8);
+      const nx = nor[i * 3]!, ny = nor[i * 3 + 1]!, nz = nor[i * 3 + 2]!, key = Math.round(nx * 4 + 4) + 9 * (Math.round(ny * 4 + 4) + 9 * Math.round(nz * 4 + 4)); let w = seen[key]; if (!w) { const l: number[] = []; let sum = 0; ways.forEach((q, j) => { const c = q[0] * nx + q[1] * ny + q[2] * nz; if (c >= 0.12) { l.push(j * S, c); sum += c; } }); seen[key] = w = Float32Array.from(l.map((v, j) => (j % 2 ? v / sum : v))); }
+      const at = (((pos[i * 3]! + nx * off - X) * K) | 0) + N0 * ((((pos[i * 3 + 1]! + ny * off - Y) * K) | 0) + N1 * (((pos[i * 3 + 2]! + nz * off - Z) * K) | 0)); let shut = 0;
+      for (let j = 0; j < w.length; j += 2) for (let k = 0, o = w[j]!; k < S; k++) if (full[at + jump[o + k]!]) { shut += w[j + 1]! * (1 - k * 0.13); break; }
+      out[i] = 0.50 + 0.50 * Math.pow(Math.max(0, 1 - shut), 0.8);
     }
     return out;
   }
   /** Triangles so far. */
   get tris(): number { return this.idx.length / 3; }
   build(): THREE.BufferGeometry {
-    const n = this.pos.length / 3, shade = this.shade(), g = new THREE.BufferGeometry(), col = Float32Array.from(this.col), texN = new Int8Array(n * 4), edge = new Int16Array(n * 4);
+    const n = this.pos.n / 3, shade = this.shade(), g = new THREE.BufferGeometry(), whole = (r: Row): Float32Array => r.a.slice(0, r.n), P = this.pos.a, M = this.nor.a, col = whole(this.col), tint = this.col.a, fx = this.fx.a, texN = new Int8Array(n * 4), edge = new Int16Array(n * 4);
     let shut: { g: THREE.BufferGeometry; from: number } | null = null; let nth = -1;
     for (let i = 0; i < n; i++) {
       const l = this.layer[i]!;
       if (l < 0) { if (-l - 1 !== nth) { nth = -l - 1; shut = this.loose[nth]!; } for (let c = 0; c < 4; c++) { texN[i * 4 + c] = shut!.g.getAttribute('aTexN').getComponent(i - shut!.from, c); edge[i * 4 + c] = shut!.g.getAttribute('aEdge')?.getComponent(i - shut!.from, c) ?? 0; } continue; }
-      for (let c = 0; c < 3; c++) { texN[i * 4 + c] = this.nor[i * 3 + c]! * 127; if (this.fx[i * 3]! === 0) col[i * 3 + c]! *= shade[i]! * 1.12; } texN[i * 4 + 3] = l;
+      for (let c = 0; c < 3; c++) { texN[i * 4 + c] = M[i * 3 + c]! * 127; if (fx[i * 3]! === 0) col[i * 3 + c]! *= shade[i]! * 1.12; } texN[i * 4 + 3] = l;
       // Splashed and trodden up to the knee.
       if (this.stony[i]) {
         // Moss at the foot and wherever rain stays, and dark runs down from every edge.
-        const px = this.pos[i * 3]!, py = this.pos[i * 3 + 1]!, pz = this.pos[i * 3 + 2]!, ny = this.nor[i * 3 + 1]!, s0 = Math.sin(px * 1.7 + pz * 2.3 + Math.sin(py * 1.1) * 1.3) * Math.sin(pz * 1.9 - px * 0.9 + py * 0.7), pale = Math.min(1, (this.col[i * 3 + 1]! + this.col[i * 3]!) * 0.9), wet = Math.min(1, Math.max(0, 0.75 - py / 1.2 + 0.7 * s0) * 0.55 + Math.max(0, ny - 0.55) * Math.max(0, s0 + 0.25) * 0.9) * pale, run = Math.max(0, Math.sin(px * 4.7 + Math.sin(pz * 5.3)) * Math.sin(pz * 3.9 + px * 2.1) - 0.15) * (1 - Math.abs(ny)) * 0.30;
+        const px = P[i * 3]!, py = P[i * 3 + 1]!, pz = P[i * 3 + 2]!, ny = M[i * 3 + 1]!, s0 = Math.sin(px * 1.7 + pz * 2.3 + Math.sin(py * 1.1) * 1.3) * Math.sin(pz * 1.9 - px * 0.9 + py * 0.7), pale = Math.min(1, (tint[i * 3 + 1]! + tint[i * 3]!) * 0.9), wet = Math.min(1, Math.max(0, 0.75 - py / 1.2 + 0.7 * s0) * 0.55 + Math.max(0, ny - 0.55) * Math.max(0, s0 + 0.25) * 0.9) * pale, run = Math.max(0, Math.sin(px * 4.7 + Math.sin(pz * 5.3)) * Math.sin(pz * 3.9 + px * 2.1) - 0.15) * (1 - Math.abs(ny)) * 0.30;
         col[i * 3]! *= (1 - 0.36 * wet) * (1 - run); col[i * 3 + 1]! *= (1 - 0.13 * wet) * (1 - run); col[i * 3 + 2]! *= (1 - 0.48 * wet) * (1 - run);
       }
-      const y = this.pos[i * 3 + 1]!, d = Math.max(0, 1 - y / 0.8) * 0.26; if (y > -0.2) { col[i * 3]! *= 1 - d * 0.85; col[i * 3 + 1]! *= 1 - d; col[i * 3 + 2]! *= 1 - d * 1.2; }
+      const y = P[i * 3 + 1]!, d = Math.max(0, 1 - y / 0.8) * 0.26; if (y > -0.2) { col[i * 3]! *= 1 - d * 0.85; col[i * 3 + 1]! *= 1 - d; col[i * 3 + 2]! *= 1 - d * 1.2; }
     }
     const put = (k: string, a: Float32Array | Int8Array | Int16Array, w: number): void => { g.setAttribute(k, new THREE.BufferAttribute(a, w)); };
-    put('position', Float32Array.from(this.pos), 3); put('normal', Float32Array.from(this.nor), 3); put('color', col, 3); put('aFx', Float32Array.from(this.fx), 3); put('aTex', Float32Array.from(this.tex), 3); put('aTexN', texN, 4); put('aEdge', edge, 4);
+    put('position', whole(this.pos), 3); put('normal', whole(this.nor), 3); put('color', col, 3); put('aFx', whole(this.fx), 3); put('aTex', whole(this.tex), 3); put('aTexN', texN, 4); put('aEdge', edge, 4);
     g.setIndex(new THREE.BufferAttribute(n > 65535 ? Uint32Array.from(this.idx) : Uint16Array.from(this.idx), 1)); g.computeBoundingSphere(); for (const o of this.loose) o.g.dispose(); return g;
   }
 }

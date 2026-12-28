@@ -8,6 +8,7 @@ import { drawn } from '../kit/plain.ts';
 import { propGeometry, propGeometrySliced } from '../kit/prop.ts';
 import { wreckSlices, type Harm } from '../kit/wreck.ts';
 import { turned, type Lie } from '../lie.ts';
+import type { Foundry } from '../continent/foundry.ts';
 import { dist } from '../noise.ts';
 import { QuickBatch } from '../quickBatch.ts';
 
@@ -74,9 +75,16 @@ function wreckModel(key: string, harm: Harm, whole: boolean): Model | null {
 /** Room to set aside for them in a batch, as a multiple of the intact kit. Every model of every level fits. */
 export const WRECK_ROOM = 2.65;
 
+/** A helper thread for the next `kitSteps`, lent by whoever loads a world (game/worldLoader.ts): it takes some of the models while this side makes others. */
+export const lent: { foundry: Foundry | null } = { foundry: null };
+function* together(f: Foundry, ids: readonly KitId[]): Steps<void> {
+  const two = new Map<string, Partial<Model>>(); let all = 0, done = 0;
+  for (const id of ids) for (let v = 0; v < KIT[id].variants; v++) { const key = `${id}:${v}`; if (models.has(key)) continue; const m: Partial<Model> = { plume: KIT[id].plume?.(v) ?? null }; two.set(key, m); for (const d of [0, 1] as const) { all++; f.cast(id, v, d, (g) => { done++; if (d) m.far = g; else m.near = g; if (m.near && m.far) models.set(key, m as Model); }); } }
+  try { while (f.under > 0) { f.work(performance.now() + 12, true); yield done / Math.max(1, all); } } finally { f.dispose(); }
+}
 /** The models of these kinds, one at a time, behind the loading screen. */
 export function* kitSteps(ids: readonly KitId[]): Steps<ReadonlyMap<string, Model>> {
-  const wanted = new Map<string, Model>();
+  const wanted = new Map<string, Model>(), f = lent.foundry; lent.foundry = null; if (f) yield* together(f, ids);
   for (const [i, id] of ids.entries()) {
     const e = KIT[id];
     for (let v = 0; v < e.variants; v++) {
