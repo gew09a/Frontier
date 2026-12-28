@@ -4,6 +4,7 @@ import { hashString, mulberry32 } from '../rng.ts';
 import { COMMON } from './lore/common.ts';
 import { LORE } from './lore/index.ts';
 import { SPOTS } from './spots.ts';
+import { isHere } from '../which.ts';
 import type { FindDef, FindId, FindKindId, FindSet, FindText, Yield } from './types.ts';
 
 /** Every find there is: the table of spots, and what the country has to say about each. The same on both sides, known from the start. */
@@ -16,7 +17,7 @@ const LEADS: Readonly<Partial<Record<FindKindId, FindKindId>>> = { chart: 'cache
 const GATHERED: Readonly<Partial<Record<FindKindId, 'herb' | 'ore' | 'fishing' | 'fruit'>>> = { herb: 'herb', ore: 'ore', fishing: 'fishing', fruit: 'fruit' };
 function make(region: RegionId): FindDef[] {
   const book = LORE[region]!, sets: Partial<Record<FindKindId, FindSet>> = Object.fromEntries(book.sets.map((s) => [s.kind, s]));
-  return (SPOTS[region] ?? []).map(([kind, n, x, z, yaw, level, link]): FindDef => {
+  return (isHere(region) ? SPOTS[region] ?? [] : []).map(([kind, n, x, z, yaw, level, link]): FindDef => {
     const id = findId(region, kind, n), set = sets[kind], texts = book.texts[kind] ?? COMMON[kind], at = { id, kind, region, n, x, z, yaw, level };
     if (set) { const part = (n - 1) % set.parts.length; return { ...at, name: `${set.name}, ${part + 1} of ${set.parts.length}`, text: { name: set.name, text: set.parts[part]! }, set: { id: set.id, part } }; }
     const what = GATHERED[kind];

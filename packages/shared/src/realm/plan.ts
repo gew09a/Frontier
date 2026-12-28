@@ -1,3 +1,4 @@
+import { isHere } from '../which.ts';
 import { atan2, cos, hypot, sin, sq } from '../exact.ts';
 import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
 import { contRoadDistance, contSlope, landInstalled, regionAt, theLand, waterAt } from '../continent/index.ts';
@@ -99,7 +100,7 @@ export function planOf(region: RegionId): RegionPlan | null {
   if (plannedFor !== landKey()) { plans = new Map(); plannedFor = landKey(); }
   const known = plans.get(region);
   if (known) return known;
-  const book = bookOf(region);
+  const book = isHere(region) ? bookOf(region) : undefined;
   if (!book) return null;
   // Worked out here or brought along, it goes through the same hands and comes out the same to the millimetre.
   const plan = broughtPlan(book) ?? freshPlan(book);
