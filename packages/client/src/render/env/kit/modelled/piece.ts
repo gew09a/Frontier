@@ -38,5 +38,14 @@ export function carvedPiece(make: () => Prop, v: number, far: boolean, o: Cut = 
   const g = h.build(o.world ? { weather: false } : {}), fx = g.getAttribute('aFx').array, col = g.getAttribute('color').array, tex = g.getAttribute('aTexN').array;
   // Panes that know day and night: down here somebody has a candle behind each of them, and there is no day. From afar a window is a warm spot and nothing else.
   for (let i = 0, k = 0; i < fx.length; i += 3, k += 4) if (fx[i]! > 1.5) { const [r, a, b] = far ? [1, 0.45, 0.085] : [1, 0.54, 0.19], q = 0.86 + 0.14 * Math.sin(k * 0.0007 + v); fx[i] = 1; col[i] = r * q; col[i + 1] = a * q; col[i + 2] = b * q; if (far) tex[k + 3] = 0; }
-  return g;
+  if (far && o.heavy) thinned(g); return g;
+}
+/** From afar nobody sees the backs of timbers that lie on a wall, nor their ends: half of every one of them. */
+function thinned(g: THREE.BufferGeometry): void {
+  g.computeBoundingBox(); const b = g.boundingBox!, mx = (b.min.x + b.max.x) / 2, mz = (b.min.z + b.max.z) / 2, p = g.getAttribute('position').array, idx = g.index!.array, keep: number[] = [];
+  for (let t = 0; t < idx.length; t += 3) {
+    const i = idx[t]! * 3, j = idx[t + 1]! * 3, k = idx[t + 2]! * 3, ux = p[j]! - p[i]!, uy = p[j + 1]! - p[i + 1]!, uz = p[j + 2]! - p[i + 2]!, vx = p[k]! - p[i]!, vy = p[k + 1]! - p[i + 1]!, vz = p[k + 2]! - p[i + 2]!, nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz); if (l < 0.075) continue;
+    const cx = (p[i]! + p[j]! + p[k]!) / 3 - mx, cz = (p[i + 2]! + p[j + 2]! + p[k + 2]!) / 3 - mz, slim = l < 1.3; if (slim && Math.abs(ny) < l * 0.3 && nx * cx + nz * cz < -0.35 * l * Math.hypot(cx, cz)) continue; keep.push(idx[t]!, idx[t + 1]!, idx[t + 2]!);
+  }
+  g.setIndex(keep);
 }

@@ -59,7 +59,7 @@ function lean(o: HouseSpec): Prop {
   if (!o.noDoor) { const dx = o.doorX ?? 0, dw = o.doorW ?? 1.3, dh = o.doorH ?? 2.45; for (const [x, w, h, y] of [[dx - dw / 2 - 0.07, 0.15, dh + 0.1, 0], [dx + dw / 2 + 0.07, 0.15, dh + 0.1, 0], [dx, dw + 0.3, 0.16, dh + 0.02]] as const) wood.push(xf(block(w, h, 0.22, { y0: 0, bev: 0 }), { p: [x, y, D / 2 + 0.07] })); out.push(part(join(...[0.7, dh - 0.55].map((y) => xf(block(dw * 0.8, 0.07, 0.04, { bev: 0 }), { p: [dx - dw * 0.08, y, D / 2 + 0.1] })), xf(block(0.05, 0.12, 0.08, { bev: 0 }), { p: [dx + dw * 0.33, dh * 0.45, D / 2 + 0.12] })), iron), part(xf(block(dw + 0.5, 0.22, 0.5, { y0: -0.05, bev: 0.03 }), { p: [dx, 0, D / 2 + 0.3] }), field)); }
   out.push(part(join(...wood), timber)); return out;
 }
-const town = (k: keyof typeof HOUSE_SPECS): Piece => ({ variants: 4, bake: true, hide: 400, lod: 46, cut: { heavy: true, lod: 16, tide: 3.4, moss: 1.3, also: (h, v, far) => drownedHouse(HOUSE_SPECS[k]!(v))(h, v, far) },
+const town = (k: keyof typeof HOUSE_SPECS): Piece => ({ variants: 4, bake: true, hide: 400, lod: 46, cut: { heavy: true, lod: 13, tide: 3.4, moss: 1.3, also: (h, v, far) => drownedHouse(HOUSE_SPECS[k]!(v))(h, v, far) },
   build: (v) => sunk(BUILDS ? house(HOUSE_SPECS[k]!(v), 0) : lean(HOUSE_SPECS[k]!(v)), v, 2.6), plain: (v) => sunk(house(HOUSE_SPECS[k]!(v), 1), v, 2.6) });
 
 // ── The vines ──

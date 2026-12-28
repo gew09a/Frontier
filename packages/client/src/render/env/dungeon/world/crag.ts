@@ -71,7 +71,8 @@ export function* cragSteps(skin: { pos: Float32Array; quads: Uint32Array }, o: L
     for (let t = 0; t < 3; t++) {
       const d = deep * (wide ? 1.5 : 1) + t * 0.45, m = [A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2], p[0] - n[0] * d, p[1] - n[1] * d, p[2] - n[2] * d], kk: V3 = [k[0] * turned, k[1], k[2]];
       if (stands(s.far, m, kk)) continue;
-      const w = out[o.part(p[0], p[2])]!, tone = 0.86 + 0.30 * r(25), i0 = w[0].idx.length, i1 = w[1].idx.length; lay(w[0], wide ? s.far : s.near, m, kk, tone); lay(w[1], s.far, m, kk, tone);
+      const w = out[o.part(p[0], p[2])]!, tone = 0.86 + 0.30 * r(25), i0 = w[0].idx.length, i1 = w[1].idx.length; lay(w[0], wide ? s.far : s.near, m, kk, tone); // From afar the picture of the cliff says most of it: only what is large, and of the rest every other one, still stands out.
+      if (wide || (kind !== 'block' && size[0] * size[1] > 5 && r(26) < 0.6)) lay(w[1], s.far, m, kk, tone);
       // Mirrored, it would be seen from inside.
       if (turned < 0) for (const [h, from] of [[w[0], i0], [w[1], i1]] as const) for (let i = from; i < h.idx.length; i += 3) { const e = h.idx[i + 1]!; h.idx[i + 1] = h.idx[i + 2]!; h.idx[i + 2] = e; }
       return true;
@@ -95,7 +96,7 @@ export function* cragSteps(skin: { pos: Float32Array; quads: Uint32Array }, o: L
   for (const [i, e] of o.loose.entries()) {
     if (i % 60 === 59) yield 0.97; const flat = e.hy < Math.min(e.hx, e.hz) * 0.5, list = lumps![flat ? 'ledge' : i % 5 === 0 ? 'worn' : 'block'], s = list[i % list.length]!, big = Math.max(e.hx, e.hz), k: V3 = [(e.hx * 2.1) / s.size[0], (e.hy * 2.2) / s.size[1], (e.hz * 2.1) / s.size[2]], cx = Math.cos(e.rx), sx = Math.sin(e.rx), cy = Math.cos(e.ry), sy = Math.sin(e.ry), cz = Math.cos(e.rz), sz = Math.sin(e.rz);
     const turn = (a: number, b: number, c: number): V3 => { const y1 = b * cx - c * sx, z1 = b * sx + c * cx, x2 = a * cy + z1 * sy, z2 = -a * sy + z1 * cy; return [x2 * cz - y1 * sz, x2 * sz + y1 * cz, z2]; }, m = [...turn(1, 0, 0), ...turn(0, 1, 0), ...turn(0, 0, 1), e.x, e.y, e.z], w = out[o.part(e.x, e.z)]!, tone = 0.9 + 0.35 * dice(i, 3, 1, o.seed);
-    lay(w[0], big > 0.3 ? s.near : s.far, m, k, tone, 0.5); if (big > 0.26) lay(w[1], s.far, m, k, tone, 0.5);
+    lay(w[0], big > 0.3 ? s.near : s.far, m, k, tone, 0.5); if (big > 0.34) lay(w[1], s.far, m, k, tone, 0.5);
   }
   return out.map((w) => { if (!w[0].idx.length) return null; const [near, far] = w.map((h) => { const k = h.pos.length / 3, texN = new Int8Array(k * 4), fx = new Float32Array(k * 3); for (let i = 0; i < k; i++) { fx[i * 3 + 2] = 1; for (let q = 0; q < 3; q++) texN[i * 4 + q] = Math.round(h.nor[i * 3 + q]! * 127); } return skinOf(Float32Array.from(h.pos), h.nor, Uint8Array.from(h.paint), Uint8Array.from(h.lit), fx, texN, null, h.idx); }) as [THREE.BufferGeometry, THREE.BufferGeometry]; return { near, far }; });
 }

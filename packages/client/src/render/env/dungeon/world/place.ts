@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { finish, type Steps } from '../../../../steps.ts';
 import { PLAIN } from '../../../graphics.ts';
 import { worldUniforms } from '../../../materials/index.ts';
+import { MODELS } from '../../../materials/kitPage.ts';
 import { surfaceId } from '../../../materials/surfaces.ts';
 import { QuickBatch } from '../../quickBatch.ts';
 import type { Lamp, LightAt } from '../light.ts';
@@ -54,7 +55,7 @@ export interface Inside { name: string; at: V3; r: number; /** From so many metr
 /** A model in its place, and what stands for it further off than `lod` metres from the eye; nothing of it beyond `hide`. */
 export interface Shape3 { /** `geo` is what one sees of it from further off than `lod`; from nearer by this, put together when somebody comes. */ near?: Pick<CloseUp, 'order' | 'settle'>; name?: string; geo: THREE.BufferGeometry; plain?: THREE.BufferGeometry; lod?: number; hide?: number }
 export interface Part { readonly name: string; readonly at: V3; readonly r: number; /** Triangles near and far, and from where on. */ readonly full: number; readonly plain: number | null; readonly lod: number; readonly hide: number }
-export interface PlaceView { readonly object: THREE.Group; /** With the great light in it: for people, water and small things. */ readonly light: LightAt; /** Rock and masonry; and the rock alone, for whoever knows the walls better. */ readonly field: Field; readonly bare: Field; readonly fog: THREE.Color; readonly counts: Record<string, number>; /** What it is put together from: to be weighed (docs/dungeon-looks.md, What it costs). */ readonly parts: readonly Part[]; /** From here one sees nothing of the great water. */ blind(yes: boolean): void; /** So far one sees at the most, and so many times further off than usual things change into their plain dress. */ see(ends: number, nearer: number): void; /** Without what costs most and says least: the light one sees in the air. */ spare(yes: boolean): void; /** Whatever is wanted near whoever stood here last, at once: for pictures. */ whole(): void; /** Goes on furnishing for so many milliseconds; what somebody at this place could see is there afterwards in any case. */ tend(x: number, z: number, ms: number): void; /** `air`: how it is where one stands, if that is not everywhere the same. */ update(time: number, eye: THREE.Vector3, air?: Haze): void; readonly falls: readonly FallView[]; /** Nobody is here any more: what the whole picture shares belongs to the next place. */ leave(): void; dispose(): void }
+export interface PlaceView { readonly object: THREE.Group; /** With the great light in it: for people, water and small things. */ readonly light: LightAt; /** Rock and masonry; and the rock alone, for whoever knows the walls better. */ readonly field: Field; readonly bare: Field; readonly fog: THREE.Color; readonly counts: Record<string, number>; /** What it is put together from: to be weighed (docs/dungeon-looks.md, What it costs). */ readonly parts: readonly Part[]; /** From here one sees nothing of the great water. */ blind(yes: boolean): void; /** So far one sees at the most, and so many times further off than usual things change into their plain dress. */ see(ends: number, nearer: number): void; /** Without what costs most and says least: the light one sees in the air. */ spare(yes: boolean): void; /** Whatever is wanted near whoever stood here last, at once: for pictures. */ whole(): void; /** How many of the great things stand there whole. */ readonly close: number; /** Goes on furnishing for so many milliseconds; what somebody at this place could see is there afterwards in any case. */ tend(x: number, z: number, ms: number): void; /** `air`: how it is where one stands, if that is not everywhere the same. */ update(time: number, eye: THREE.Vector3, air?: Haze): void; readonly falls: readonly FallView[]; /** Nobody is here any more: what the whole picture shares belongs to the next place. */ leave(): void; dispose(): void }
 export interface Haze { hue: THREE.Color; thick: number; low: number; thins: number; top: number }
 
 const CHUNK = 28;
@@ -156,7 +157,8 @@ export function* placeSteps(p: Place): Steps<PlaceView> {
       const q = list[i]!; list[i] = null as never; parts.push({ name: q.name, at: q.at, r: q.geo.boundingSphere!.radius, full: q.geo.index!.count / 3, plain: q.plain ? q.plain.index!.count / 3 : null, lod: q.lod ?? Infinity, hide: q.hide ?? Infinity });
       const full = batch.addGeometry(q.geo), id = batch.addInstance(full); batch.setMatrixAt(id, one.makeTranslation(...q.at)); if (q.near) { const hide = q.hide ?? 1e6; batch.setRange(id, full, full, 1e6, hide); close.push({ batch, id, far: full, none, at: q.at, r: parts.at(-1)!.r, lod: q.lod ?? 60, hide, ...q.near }); } else if (q.plain || q.hide) batch.setRange(id, full, q.plain ? batch.addGeometry(q.plain) : full, q.plain ? q.lod ?? 60 : 1e6, q.hide ?? 1e6); q.geo.dispose(); q.plain?.dispose();
     }
-    batch.complete(); hang(batch);
+    // Out of carved parts there are twice as many corners: only the card keeps them (should it forget, the page is loaded once more: main.ts, watchGraphics).
+    batch.complete(PLAIN || MODELS); hang(batch);
   };
   const rooms = [...(p.inside ?? [])], off = (j: Inside, x: number, z: number): number => Math.hypot(j.at[0] - x, j.at[2] - z) - j.r - j.far;
   const furnish = function* (j: Inside): Steps<void> { const own: Counts = {}; const a = yield* builtOf({ ...p, built: j.built }, light, own); if (j.things) for (const q of yield* thingsOf({ ...p, things: j.things }, light, own)) a.push(q); out = a; pour(); counts.inside = (counts.inside ?? 0) + (own.built ?? 0) + (own.things ?? 0); };
@@ -186,6 +188,7 @@ export function* placeSteps(p: Place): Steps<PlaceView> {
   const h = p.haze, glow = h.glow ? new THREE.Color().setStyle(h.glow.hue, THREE.LinearSRGBColorSpace) : null;
   return {
     object, light: whole, field, bare, fog, counts, parts, falls, blind(yes) { if (mere) mere.blind = yes; }, see(ends, nearer) { limit = [ends, nearer]; for (const b of batches) { b.ends = ends; b.nearer = nearer; } for (const b of near) { b.ends = ends; b.nearer = nearer; } }, spare(yes) { if (shaft) shaft.mesh.visible = !yes; },
+    get close() { return ups.many; },
     whole() { if (at0) ups.whole(at0[0], at0[1], limit[1]); },
     tend(x, z, ms) {
       at0 = [x, z]; if (ms > 0 && !busy) ups.tend(x, z, ms, limit[1]);
