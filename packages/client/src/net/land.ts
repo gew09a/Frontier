@@ -1,4 +1,5 @@
-import { AT_HOME, bringPlans, createLand, installLand, planKey, settleFrontline, settleRealm, type Land, type LandMeta } from '@frontier/shared';
+import { AT_HOME, bringPlans, createLand, installLand, planKey, settleRealm, type Land, type LandMeta } from '@frontier/shared';
+import { settleFrontline } from '@frontier/shared/frontline';
 import binUrl from '../../../shared/assets/continent/land.bin?url';
 import metaUrl from '../../../shared/assets/continent/land.json?url';
 import frontBin from '../../../shared/assets/frontline/land.bin?url';

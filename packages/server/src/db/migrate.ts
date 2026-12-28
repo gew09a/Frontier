@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 import { DatabaseUnavailable, describeUrl, reason, sqlState } from './database.ts';
+import { WORLD_SCHEMA, inOwnSchema, ownPath } from './worldSchema.ts';
 
 /**
  * Forward-only migrations: numbered .sql files, each applied once, in order, in a transaction of
@@ -27,20 +28,23 @@ const LOCK_WAIT_MS = 30_000;
 
 export async function readMigrations(dir = MIGRATIONS_DIR): Promise<Migration[]> {
   const files = (await readdir(dir)).filter((f) => f.endsWith('.sql')).sort();
+  // What only the second world has lies in a folder of its name, numbered from 501 on.
+  if (WORLD_SCHEMA && dir === MIGRATIONS_DIR) files.push(...(await readdir(join(dir, WORLD_SCHEMA))).filter((f) => f.endsWith('.sql')).sort().map((f) => join(WORLD_SCHEMA!, f)));
   const taken = new Map<number, string>();
-  return Promise.all(files.map(async (file) => {
-    const version = Number(NAME.exec(file)?.[1]);
+  return Promise.all(files.map(async (path) => {
+    const file = basename(path), version = Number(NAME.exec(file)?.[1]);
     if (!version) throw new MigrationError(`Migration "${file}" must be named like 002_add_nodes.sql.`);
     if (taken.has(version)) throw new MigrationError(`Migrations "${taken.get(version)!}" and "${file}" have the same number. Give one of them the next free one.`);
     taken.set(version, file);
     // Git may check files out with Windows line endings; that is not a change.
-    const sql = (await readFile(join(dir, file), 'utf8')).replace(/\r\n/g, '\n');
+    const sql = (await readFile(join(dir, path), 'utf8')).replace(/\r\n/g, '\n');
     return { version, file, sql, checksum: createHash('sha256').update(sql).digest('hex') };
   }));
 }
 
 /** Compares the recorded history with the files. Returns what still has to run. */
 async function pending(client: pg.Client, migrations: readonly Migration[]): Promise<Migration[]> {
+  await ownPath(client);
   const known = await client.query<{ present: boolean }>("select to_regclass('schema_migrations') is not null as present");
   if (!known.rows[0]!.present) return [...migrations];
   const files = new Map(migrations.map((m) => [m.version, m]));
@@ -75,6 +79,8 @@ export async function migrate(url: string, opts: { dir?: string; log?(line: stri
   const migrations = await readMigrations(opts.dir);
   return connect(url, async (client) => {
     await lock(client);
+    await ownPath(client);
+    return inOwnSchema(client, async () => {
     await client.query(`create table if not exists schema_migrations (
       version integer primary key, file text not null, checksum text not null, applied_at timestamptz not null default now())`);
     // Read after taking the lock: someone else may have just done the work.
@@ -94,6 +100,7 @@ export async function migrate(url: string, opts: { dir?: string; log?(line: stri
     }
     // The lock belongs to the connection and goes with it.
     return todo.map((m) => m.file);
+    });
   });
 }
 

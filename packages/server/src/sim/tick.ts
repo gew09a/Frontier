@@ -22,6 +22,7 @@ import { runScouts } from '../world/settlements/work.ts';
 import { runTownsfolk } from '../world/settlements/people.ts';
 import { runTowns } from '../world/settlements/run.ts';
 import { runHoldFolk, runWar } from '../world/war/run.ts';
+import { runFront } from '../world/frontline/settle.ts';
 import { runRealm } from '../world/realm/settle.ts';
 import { runFinds } from '../world/finds/settle.ts';
 import { runVale } from '../world/vale/folk.ts';
@@ -48,7 +49,7 @@ const SYSTEMS: readonly System[] = [
   runLife, runSpawner, wakeNeighbourhoods, runHunts, runEnemyAi, runEnemyMotion,
   runUpkeep, runCorpses,
   // Last: the map changes when everyone has acted, and before anyone is told where things are.
-  runLivingWorld, runVale, runRealm, runFinds, runWays, runRiders, runTownsfolk, runScouts, runTowns, runHoldFolk, runWar, runDungeon, closeBanks, closeCounters, tellQuests, tellTales, runPace, publish,
+  runLivingWorld, runVale, runRealm, runFinds, runWays, runRiders, runTownsfolk, runScouts, runTowns, runHoldFolk, runWar, runFront, runDungeon, closeBanks, closeCounters, tellQuests, tellTales, runPace, publish,
 ];
 
 /** Told how long each part of a step took, while somebody wants to know (net/slowness.ts). Null: nobody does, and nobody asks the clock. */
