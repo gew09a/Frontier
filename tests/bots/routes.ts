@@ -35,6 +35,6 @@ export const GREEDY: Readonly<Partial<Record<DungeonId, readonly string[]>>> = {
 /** Every boss, and the room one waits in before the fight. Only these are played by `bosses`. */
 export const BEFORE: Readonly<Record<DungeonId, Readonly<Record<string, string>>>> = {
   stormglass_light: { little_nan: 'nan_stair', long_wednesday: 'wednesday_way', gale_cut: 'bottle_way', hollis: 'lamp_stair', rowan_night: 'gallery_stair' },
-  drowned_abbey: { gudgeon: 'market', scrivener: 'day_stair', precentor: 'crossing', cellarer: 'casks', abbot: 'tombs' },
+  drowned_abbey: { gudgeon: 'hythe', scrivener: 'day_stair', precentor: 'crossing', cellarer: 'casks', abbot: 'tombs' },
   sunken_mill: { weigher: 'loft_way', hoistman: 'shaft_way', old_grist: 'meal_way', wheelbound: 'pit_way', miller: 'eye' },
 };

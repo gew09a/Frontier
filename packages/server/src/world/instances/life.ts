@@ -297,6 +297,8 @@ function roomSpot(def: DungeonDef, room: string): { x: number; z: number; yaw: n
 function clearBefore(life: DungeonLife, at: { x: number; z: number }): void {
   const ground = groundFor(life.def), start = life.def.checkpoints[0]!, within = (): boolean => wayLength(navField(buildNav(life.zone.collision, ground.inside, 0.5, true), at.x, at.z, 2400), start.x, start.z) < Infinity;
   const use = (f: FixtureDef): void => { life.used.add(f.id); happen(life, `use:${f.id}`); runPending(life); for (const id in life.pools) { const p = life.pools[id]!; if (!p.told) { p.start = p.end = 0; p.from = p.to; p.told = true; happen(life, `pool:${id}:${p.level}`); runPending(life); } } };
+  // A lever with somebody standing guard over it is on the way to the first of them: else he and all after him would have to fall for a gate that only waits for a hand.
+  for (const f of life.def.fixtures) if (isSwitch(f) && f.needs?.startsWith('pack:') && !within()) { life.done.add(f.needs); use(f); }
   for (const b of life.def.bosses.filter((x) => !x.optional && !x.last)) {
     if (within()) break;
     const run = life.bosses.get(b.id)!, e = run.entity === null ? undefined : life.zone.enemies.get(run.entity);

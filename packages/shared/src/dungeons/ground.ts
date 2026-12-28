@@ -168,6 +168,8 @@ interface Core {
 }
 /** So much one floor may be above the other where they meet. */
 const MEETS_M = 2.5;
+/** And so far from the line itself one still goes over it: the longest step of a dash. */
+const AT_JOINT_M = 1.9;
 /** So far the floor of his own tier may be over his feet and still be the one he is on. */
 const OWN_M = 2;
 const NONE: Piece[] = [];
@@ -409,6 +411,11 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'lifts' |
   const holds = (s: readonly Pt[], x: number, z: number): boolean => { let side = 0; for (let i = 0; i < 4; i++) { const [ax, az] = s[i]!, [bx, bz] = s[(i + 1) % 4]!, c = (bx - ax) * (z - az) - (bz - az) * (x - ax); if (Math.abs(c) < 1e-7) continue; if (side === 0) side = c > 0 ? 1 : -1; else if (c > 0 !== side > 0) return false; } return true; };
   /** The tier that begins here, on whose first steps one is. */
   const lapAt = (i: number, x: number, z: number): Core | null => { const k = squareOf(x, z); if (k < 0 || !(begins[k]! & (1 << i))) return null; const l = laps[i]!.get(k); if (l) for (const q of l) if (holds(q.shape, x, z) && q.to.inside(x, z)) return q.to; return null; };
+  /** Is one right at a line where the two of them meet? Beside it there is the wall of whatever has a roof. */
+  const atJoint = (i: number, k: number, x: number, z: number): boolean => [[i, k], [k, i]].some(([a, b]) => lines[a!]?.joins.some((j) => {
+    if (j.to !== cores[b!]) return false; const dx = j.bx - j.ax, dz = j.bz - j.az, t = Math.max(0, Math.min(1, ((x - j.ax) * dx + (z - j.az) * dz) / (dx * dx + dz * dz || 1)));
+    return (x - j.ax - dx * t) ** 2 + (z - j.az - dz * t) ** 2 < AT_JOINT_M * AT_JOINT_M;
+  }) ?? false);
   const roofless = (r: RoomDef | null): boolean => !r || r.roof === 'open' || r.roof === 'water' || r.roof === 'broken';
   /**
    * May one who is on (or has just gone over the edge of) tier `i` come down on this floor of tier `k`? What has a roof is not fallen into from outside: from under the sky
@@ -416,7 +423,7 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'lifts' |
    */
   const lets = (i: number, k: number, x: number, z: number, y: number, o: number): boolean => {
     const to = cores[k]!.roomBy(x, z); if (roofless(to)) return true;
-    const e = cores[i]?.goesOn(x, z) ?? -Infinity; if (Math.abs(e - o) <= MEETS_M) return true;
+    const e = cores[i]?.goesOn(x, z) ?? -Infinity; if (Math.abs(e - o) <= MEETS_M && atJoint(i, k, x, z)) return true;
     return e !== -Infinity && y >= e - 1.5 && to!.roof !== 'barrel' && !roofless(cores[i]!.roomBy(x, z)) && e <= to!.top;
   };
   const heightOn = (i: number, x: number, z: number): number => {
