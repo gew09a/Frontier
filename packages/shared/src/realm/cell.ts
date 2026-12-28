@@ -1,7 +1,8 @@
 import { cos, hypot, sin, sq } from '../exact.ts';
 import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
 import { growthDef } from '../continent/growth.ts';
-import { cellScatter, contRoadDistance, contSlope, regionAt } from '../continent/index.ts';
+import { cellScatter, contRoadDistance, contSites, contSlope, regionAt } from '../continent/index.ts';
+import { aggroReach } from '../aggro.ts';
 import { ENEMIES, type EnemyId } from '../data/enemies.ts';
 import { findsNear } from '../finds/defs.ts';
 import { isAloft } from './aloft.ts';
@@ -146,11 +147,22 @@ export function realmCell(cx: number, cz: number): RealmCell {
   let trees: readonly ScatterProp[] | null = null;
   const cell: RealmCell = { cx, cz, ...c,
     // Only the server asks who lives here.
-    get spawns() { return everybody ??= neighbourly(outside(cx, cz, [...settledIn(cx, cz), ...openIn(cx, cz, cachedFor)]).filter((s) => !underGiant(s.x, s.z)), cx, cz, cachedFor); },
+    get spawns() { return everybody ??= offTheStep(neighbourly(outside(cx, cz, [...settledIn(cx, cz), ...openIn(cx, cz, cachedFor)]).filter((s) => !underGiant(s.x, s.z)), cx, cz, cachedFor)); },
     get scatter() { if (!trees) { trees = grown(cellScatter(cx, cz), cx, cz); if (near.length > 0) trees = trees.filter((t) => !near.some((n) => sq(n.x - t.x) + sq(n.z - t.z) < sq(n.r + t.r))); if (c.planted.length > 0) trees = [...trees, ...c.planted.map(asTree)]; } return trees; } };
   if (cache.size >= KEEP) cache.delete(cache.keys().next().value!);
   cache.set(key, cell);
   return cell;
+}
+
+/** So far before a dungeon's door people come out of it (dungeons/doors.ts), often hurt and with the picture still coming up. Whoever would notice somebody standing there has his place further back, by as little as will do: whoever has a name is asked after where he is. */
+const STEP_M = 7, STEP_CALM_M = 4;
+function offTheStep(list: readonly RealmSpawn[]): readonly RealmSpawn[] {
+  const doors = list.length ? contSites().filter((d) => d.kind === 'dungeon' && list.some((s) => hypot(s.x - d.x, s.z - d.z) < 48)).map((d) => ({ x: d.x + sin(d.yaw) * STEP_M, z: d.z + cos(d.yaw) * STEP_M })) : [];
+  return doors.length === 0 ? list : list.map((s) => {
+    if (s.mild) return s;
+    const def = ENEMIES[s.enemy], level = Math.max(s.level, def.level), need = aggroReach(def, level, level - 2) + s.roam + STEP_CALM_M, far = (x: number, z: number): boolean => doors.every((d) => hypot(d.x - x, d.z - z) >= need);
+    if (far(s.x, s.z)) return s; const q = furtherBack(s, BACK_M, (x, z) => far(x, z) && dry(x, z) && contSlope(x, z, 3) <= 0.6); return q ? { ...s, ...q } : { ...s, mild: true };
+  });
 }
 
 // ── What roams ──────────────────────────────────────────────────────────────────

@@ -47,6 +47,12 @@ describe('the door on the coast', () => {
     }
   }, 240_000);
 
+  it('nobody lies in wait on the step before it, and one stands there in peace for as long as one likes', () => {
+    const { world, run, p } = country(), zone = land(world), to = step();
+    p.god = false; teleportPlayer(zone, p, to.x, to.z); let low = 1; for (let t = 0; t < 90_000; t += 1000) { run(1000); low = Math.min(low, p.hp / p.stats.maxHp); }
+    expect(low).toBe(1); expect(p.self.combat).toBe(false);
+  }, 240_000);
+
   it('lets one in, wakes the dead of the first stretch in the lodge, and lets one out where one came in', () => {
     const { world, p, run, door } = country(), to = step(), d = DOOR();
     teleportPlayer(land(world), p, to.x, to.z); run(1500);
