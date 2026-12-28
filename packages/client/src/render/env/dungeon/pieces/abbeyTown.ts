@@ -21,6 +21,13 @@ function booth(v: number, d: Detail): Prop {
   out.push(part(join(...Array.from({ length: 4 }, (_, i) => xf(block(0.52, 0.08, 0.62, { bev: 0.01 }), { p: [-1.05 + i * 0.68, 1, 0.38], r: [0.12, (q() - 0.5) * 0.2, 0] }))), ware), part(join(tube([[0.9, 2.3, 0.55], [0.9, 2.08, 0.55]], [0.012], 3), ...[-1, 1].map((e) => xf(block(0.03, 0.34, 0.03, { bev: 0 }), { p: [0.9 + e * 0.11, 1.92, 0.66] })), xf(block(0.28, 0.05, 0.28, { bev: 0 }), { p: [0.9, 2.09, 0.55] })), tin));
   out.push(...bowl(v, d, [-0.2 + q() * 0.4, 0.96, 0.62])); return out;
 }
+/** Over the stair behind the toll: a roof between its walls, and a stepped gable at either end. Its middle is that of the hole; the way in looks to +z. */
+function hatchRoof(v: number): Prop {
+  const d = v < 0;
+  const wide = 5.5, long = 7.1, slope = Math.atan2(2.3, wide / 2), run = Math.hypot(2.3, wide / 2) + 0.25, slabs = [-1, 1].map((e) => xf(block(run, 0.16, long + 0.5, { bev: 0 }), { p: [(e * wide) / 4, 4.95, 0], r: [0, 0, -e * slope] })), gable: Poly[] = [];
+  for (const z of [-1, 1]) for (let i = 0; i < 5; i++) gable.push(xf(block(wide + 0.5 - i * 1.12, 0.64, 0.5, { bev: d ? 0 : 0.03 }), { p: [0, (z > 0 ? 3.5 : 3.6) + i * 0.6, (z * long) / 2] }));
+  return [part(join(...slabs), { c: (f) => ['#454d52', '#39414a', '#4b5357'][Math.floor(f.x * 2 + 40) % 3]!, v: 0.08, top: 0.14, surf: 'slate' }), part(join(...gable), { c: (f) => (f.g % 3 ? '#7f7969' : '#6a6456'), v: 0.08, top: 0.2, surf: 'stone' })];
+}
 /** Two pennies in a bowl beside a door. The dead bring what they are asked for. */
 function bowl(v: number, _d: Detail, p: V3 = [0, 0, 0]): Prop {
   const q = dice(v + 61);
@@ -88,5 +95,5 @@ function harbourRope(): Prop {
 
 export const TOWN_PIECES: Readonly<Record<string, Piece>> = {
   abbey_booth: { variants: 4, build: (v) => booth(v, 0), plain: (v) => booth(v, 1), bake: true, lod: 40, hide: 260 }, abbey_hats: { variants: 2, build: (v) => hats(v, 0), plain: (v) => hats(v, 1), bake: true, lod: 26, hide: 110 }, abbey_bowl: { variants: 3, build: (v) => bowl(v, 0), hide: 24 },
-  abbey_polelamp: { build: poleLamp }, abbey_basket: { build: basket }, abbey_bundle: { variants: 3, build: bundle }, abbey_handcandle: { build: handCandle }, abbey_washing: { build: (v) => washing(v, 0), plain: (v) => washing(v, 1), bake: true, lod: 40, hide: 200 }, abbey_redline: { build: gutter, bake: true, hide: 500 }, abbey_ropepost: { build: (v) => ropePost(v, 0), plain: (v) => ropePost(v, 1), bake: false, lod: 26, hide: 160 }, abbey_harbourrope: { build: harbourRope, bake: true, hide: 400 },
+  abbey_hatchroof: { build: hatchRoof }, abbey_polelamp: { build: poleLamp }, abbey_basket: { build: basket }, abbey_bundle: { variants: 3, build: bundle }, abbey_handcandle: { build: handCandle }, abbey_washing: { build: (v) => washing(v, 0), plain: (v) => washing(v, 1), bake: true, lod: 40, hide: 200 }, abbey_redline: { build: gutter, bake: true, hide: 500 }, abbey_ropepost: { build: (v) => ropePost(v, 0), plain: (v) => ropePost(v, 1), bake: false, lod: 26, hide: 160 }, abbey_harbourrope: { build: harbourRope, bake: true, hide: 400 },
 };

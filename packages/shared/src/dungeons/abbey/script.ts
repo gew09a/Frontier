@@ -189,7 +189,7 @@ export const RULES: readonly Rule[] = [
   // Whoever of the choir's procession is in the church when she begins stands still and sings. Nobody draws two fights from one door.
   { on: 'boss:precentor:start', do: [{ t: 'senses', id: 'they_sing', on: true }] }, { on: 'boss:precentor:reset', do: [{ t: 'wait', ms: 6000 }, { t: 'senses', id: 'they_sing', on: false }] },
   // The harbour lets go of the town, for good.
-  { on: 'boss:gudgeon:down', do: [{ t: 'gate', id: 'causeway_gate', open: true }, { t: 'checkpoint', id: 'hythe' }, { t: 'water', pool: 'hythe', level: 'low', seconds: 14 }, { t: 'water', pool: 'low_street', level: 'low', seconds: 14 }, { t: 'banner', text: 'The bars at the causeway have come loose' }] },
+  { on: 'boss:gudgeon:down', do: [{ t: 'gate', id: 'causeway_gate', open: true }, { t: 'gate', id: 'gatehouse_gate', open: true }, { t: 'checkpoint', id: 'hythe' }, { t: 'water', pool: 'hythe', level: 'low', seconds: 14 }, { t: 'water', pool: 'low_street', level: 'low', seconds: 14 }, { t: 'banner', text: 'The bars at the causeway have come loose' }] },
   { on: 'boss:scrivener:down', do: [{ t: 'gate', id: 'night_door', open: true }, { t: 'checkpoint', id: 'crossing' }, { t: 'banner', text: 'The door to the night bridge stands open' }] },
   { on: 'boss:precentor:down', do: [{ t: 'gate', id: 'crypt_gate', open: true }, { t: 'checkpoint', id: 'rows' }, { t: 'banner', text: 'The crypt is open' }] },
   { on: 'use:great_bar', do: [{ t: 'gate', id: 'great_door', open: true }, { t: 'banner', text: 'The great door is open: gate, court and church are one way now' }] },

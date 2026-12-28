@@ -38,7 +38,7 @@ const street = (k: keyof typeof STREETS, bank: number, paving: string): LandForm
 export const LEDGE: readonly Pt[] = [[90, 84], [90, 108], [74, 112], [60, 108], [56, 103], [47, 97], [45.8, 91.4], [48.6, 87], [47.2, 80], [44.4, 73.6], [47, 71.6], [51.8, 77], [58, 80.4], [70, 78]];
 export const FOOT: readonly Pt[] = [[-62, 72], [-60, 58], [-70, 46], [-84, 42], [-104, 46], [-106, 60], [-88, 62], [-72, 68]];
 export const QUAY: readonly Pt[] = [[44, 3], [37.5, 2], [25, 8], [12, 4], [-2, 10], [-15, 6], [-30, 13], [-43, 8], [-55, 15], [-69, 12], [-86, 27]];
-/** The iron hatch behind the toll: a hole in the ground, and a stair under it. */
+/** The iron hatch behind the toll: a stair that goes down into the ground, under a small roof of its own. */
 export const HATCH: readonly Pt[] = [[-92.4, 45.5], [-87.4, 45.5], [-87.4, 52.4], [-92.4, 52.4]];
 const ramp = (line: readonly Knot3[], wide = 4.4): LandForm => ({ k: 'way', line, wide, bank: 0.9, paving: 'trodden' });
 
@@ -49,8 +49,8 @@ export const SOUTH: LandDef = {
     ...QUAY, [-86, 43], [-98, 43], [-103, 49], [-108, 58], [-113, 71], [-108, 84], [-114, 96], [-109, 110], [-97, 121], [-80, 129], [-60, 134], [-38, 136], [-20, 132], [2, 136], [20, 138], [38, 136],
     [50, 130], [56, 121], [57, 112], [62, 104], [74, 107], [84, 102], [83, 90], [77, 86], [66, 81], [58, 80], [52.2, 76.4], [47.4, 70.8], [44.5, 70], [44.5, 60], [44.5, 40],
   ],
-  // A kerb runs along the quay, and since the harbour came up it is what holds the water in Low Street; beyond it, in the west, the bank is open; so is the end of every terrace to the gap under First Sight, but that is land as well.
-  sides: Object.fromEntries(QUAY.slice(0, -1).map((_, i) => [i, i < 8 ? 'kerb' as const : 'open' as const])),
+  // A kerb runs along the quay, and since the harbour came up it is what holds the water in Low Street; beyond it, in the west, the bank is open as far as the headland; so is the end of every terrace to the gap under First Sight, but that is land as well.
+  sides: Object.fromEntries(QUAY.slice(0, -1).map((_, i) => [i, i < 8 ? 'kerb' as const : i < 9 ? 'open' as const : 'rock' as const])),
   forms: [
     { k: 'slope', shape: [[-120, -4], [-20, -4], [-20, 90], [-120, 90]], from: [-82, 0], to: [-20, 0], y: [7.9, 2.3], bank: 0 },
     { k: 'slope', shape: [[-20, -4], [60, -4], [60, 90], [-20, 90]], from: [-20, 0], to: [38, 0], y: [2.3, -0.5], bank: 0 },
@@ -69,7 +69,7 @@ export const SOUTH: LandDef = {
     { k: 'way', line: [[-88, 116, 32], [-91.5, 112, 31], [-94, 105, 27.4], [-95, 100.5, 26], [-92, 94, 22.6]], wide: 5, bank: 3, paving: 'rubble' },
     street('low', 2.6, 'silt'), street('tallow', 1, 'cobble'), street('needle', 0.5, 'cobble'), street('drip', 0.5, 'cobble'), street('cold', 0.5, 'cobble'), street('cat', 0.5, 'cobble'), street('wash', 0.5, 'cobble'),
     { k: 'slope', shape: MARKET, from: [-24, 40], to: [5, 32], y: [2.4, 0.9], bank: 1.5, paving: 'cobble' }, street('penny', 1.2, 'cobble'),
-    { k: 'rock', shape: HATCH, edge: 'parapet' },
+    { k: 'rock', shape: HATCH, edge: 'wall' },
   ],
   places: [
     { room: 'sump', shape: [[22, 80], [44, 70], [60, 74], [60, 140], [22, 140]] }, ...TERRACE_Y.map((_, i) => ({ room: 'vines', shape: terrace(i) })), { room: 'vine_gate', shape: FOOT }, { room: 'sight', shape: LEDGE },
