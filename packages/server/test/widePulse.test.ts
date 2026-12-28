@@ -150,7 +150,7 @@ describe('doors and beds', () => {
   const arena = (): PlayerEntity => enter({
     checkpoints: CAMPS, floors: DEF.floors.map((f) => (f.shape.some(([x]) => x === 130) ? { ...f, room: 'house', edge: 'wall' as const } : f)), gates: [{ id: 'door', kind: 'bars', x: 90.5, z: -60, yaw: Math.PI / 2, w: 4, h: 4, open: true }],
     bosses: [{ id: 'host', enemy: 'drowned_brother', room: 'far', x: 80, z: -72, yaw: 0, seals: ['door'], phases: [{ below: 1 }, { below: 0.5, enter: [{ t: 'word', word: 'enough' }, { t: 'away' }] }], enrageMs: 600_000, loot: Object.keys(DEF.loot)[0]! }],
-    rules: [{ on: 'use:rope', do: [{ t: 'checkpoint', id: 'hall' }] }, { on: 'use:page', do: [{ t: 'checkpoint', id: 'gate' }] }],
+    rules: [{ on: 'use:rope', do: [{ t: 'checkpoint', id: 'hall' }] }, { on: 'use:page', do: [{ t: 'checkpoint', id: 'gate' }] }, { on: 'open', do: [{ t: 'gate', id: 'door', open: true }] }, { on: 'shut', do: [{ t: 'gate', id: 'door', open: false }] }],
   });
   const second = (): PlayerEntity => { const q = spawnPlayer(zone, 'Bert', 'ranger'); setLevel(zone, q, 14); recalcStats(q); q.god = true; put(q, 120, -60); run(100); return q; };
   it('a door that has shut on a fight lets nobody out, and in whoever stands before it', () => {
@@ -158,6 +158,11 @@ describe('doors and beds', () => {
     put(q, 0, -44); put(p, 80, -66); run(500); addThreatTo(zone, e, p.id, 50); run(7000); expect(run1().sealed).toEqual(['door']); expect(q.move.x).toBeLessThan(10);
     put(p, 88, -60); run(100); goes(p, 1, 0, 2500); expect(p.move.x).toBeLessThan(90.6);
     put(q, 93, -60); run(300); expect(q.move.x).toBeGreaterThan(90); run(900); expect(q.move.x).toBeLessThan(90); expect(Math.hypot(q.move.x - 88, q.move.z + 60)).toBeLessThan(5);
+  });
+  it('a door that a fight holds stays shut whatever a rule says, and does what was asked of it when the fight is over', () => {
+    const p = arena(), run1 = life.bosses.get('host')!, e = zone.enemies.get(run1.entity!)!; put(p, 80, -66); run(500); addThreatTo(zone, e, p.id, 50); run(6000); expect(run1.sealed).toEqual(['door']);
+    happenNow('open'); run(300); expect(life.open.has('door')).toBe(false); happenNow('shut'); run(300); expect(life.open.has('door')).toBe(false); addThreatTo(zone, e, p.id, 50); p.god = false; p.hp = 1; p.state = 'dead'; run(12_000);
+    expect(run1.state).toBe('up'); expect(run1.sealed).toBeNull(); expect(life.open.has('door')).toBe(false); happenNow('open'); run(100); expect(life.open.has('door')).toBe(true);
   });
   it('a host who has had enough goes, and the place knows that he was not beaten', () => {
     const p = arena(), e = zone.enemies.get(life.bosses.get('host')!.entity!)!; put(p, 80, -68); run(200); addThreatTo(zone, e, p.id, 50); run(6000); e.hp = e.stats.maxHp * 0.4; run(400);

@@ -14,7 +14,7 @@ export interface Measure {
   /** Ground one can walk on, m². */
   ground: number;
   /** From the door to the last boss, past every other one who cannot be left out, with every door open: metres on foot (rides and ropes count as the metres between their ends), how straight that is (1: as the crow flies), and in how many pieces. */
-  way: { metres: number; straight: number; legs: number } | null;
+  way: { metres: number; straight: number; legs: number; /** The same for whoever jumps down nowhere; null: he does not get there. */ noJumps: number | null } | null;
   heights: { low: number; high: number };
   /** Across the way, metres: the narrowest place and the mean. */
   wide: { least: number; mean: number };
@@ -63,6 +63,7 @@ function wayPast(def: DungeonDef, nav: NavGrid, a: { x: number; z: number }, thr
 export function measureDungeon(written: DungeonDef): Measure {
   const def = playedOf(written), g = groundFor(def), world: CollisionWorld = dungeonWorld(def, new Set(def.gates.map((d) => d.id))), nav = buildNav(world, g.inside, 0.55, true), rng = mulberry32(7);
   const rooms = new Map(def.rooms.map((r) => [r.id, r])), start = def.checkpoints[0]!, last = def.bosses.find((b) => b.last) ?? def.bosses.at(-1), all = last ? wayPast(def, nav, start, [...def.bosses.filter((b) => !b.optional && b !== last), last]) : null;
+  const through = last ? [...def.bosses.filter((b) => !b.optional && b !== last), last] : [], calm = last ? wayPast(def, buildNav(world, g.inside), start, through) : null;
   let ground = 0, low = Infinity, high = -Infinity; const free: number[] = []; nav.free.forEach((f, k) => { if (!f) return; ground++; free.push(k); low = Math.min(low, nav.y[k]!); high = Math.max(high, nav.y[k]!); });
   // Along the way, a place every few metres.
   const way: Spot[] = []; let s = 0; (all?.pts ?? []).forEach((p, i, l) => { const q = l[i - 1], d = q ? Math.hypot(trueX(p.x) - trueX(q.x), p.z - q.z) : 0; s += d; if (way.length > 0 && s - way.at(-1)!.s < STEP_M) return; const r = g.roomAt(p.x, p.z); way.push({ ...p, s, room: r?.id ?? '', district: r?.district ?? r?.id ?? '' }); });
@@ -72,7 +73,7 @@ export function measureDungeon(written: DungeonDef): Measure {
   // Looks: from every tenth metre to four hundred places anywhere.
   const looks = way.filter((_, i) => i % 4 === 0).flatMap((p) => { let best = 0, to = ''; for (let n = 0; n < 400 && free.length > 0; n++) { const q = placeOf(nav, free[Math.floor(rng() * free.length)]!), d = Math.hypot(trueX(q.x) - trueX(p.x), q.z - p.z); if (d > best && !lineOfSightBlocked(world, p.x, p.z, q.x, q.z)) { best = d; to = g.roomAt(q.x, q.z)?.id ?? ''; } } return [{ metres: best, from: p.room, to, at: [Math.round(trueX(p.x)), Math.round(p.z)] as const, s: p.s }]; }).sort((a, b) => b.metres - a.metres);
   const views: (typeof looks)[number][] = []; for (const v of looks) if (views.length < 4 && views.every((q) => Math.abs(q.s - v.s) > 60)) views.push(v);
-  const through = new Map<string, number>(); way.forEach((p, i) => { const q = way[i + 1]; if (q) through.set(p.district, (through.get(p.district) ?? 0) + q.s - p.s); });
+  const crossed = new Map<string, number>(); way.forEach((p, i) => { const q = way[i + 1]; if (q) crossed.set(p.district, (crossed.get(p.district) ?? 0) + q.s - p.s); });
   // Whom the way passes, and who can be gone round.
   const sight = (id: string): number => { const p = def.packs.find((q) => q.id === id)!; return p.sight ?? Math.max(...p.members.map((m) => ENEMIES[m.enemy].aggroRadius)); }, near = (x: number, z: number, p: { x: number; z: number }, m: number): boolean => sheetOf(x) === sheetOf(p.x) && Math.hypot(x - p.x, z - p.z) < m;
   const met = def.packs.filter((p) => !p.round && !p.path && way.some((w) => near(w.x, w.z, p, sight(p.id)))); let round = 0;
@@ -86,8 +87,8 @@ export function measureDungeon(written: DungeonDef): Measure {
   for (const p of way) { let news = false; if (!known.has(p.room)) { known.add(p.room); news = true; } for (const t of things) if (!known.has(t.id) && Math.hypot(t.x - trueX(p.x), t.z - p.z) < NEW_M) { known.add(t.id); news = true; } if (!news) continue; if (p.s - since >= EMPTY_M) empty.push({ from: Math.round(since), metres: Math.round(p.s - since), room: where }); since = p.s; where = p.room; }
   const heads = (n: number): number => def.packs.reduce((t, p) => t + membersFor(p, n).length, 0), line = all && last ? Math.hypot(trueX(last.x) - trueX(start.x), last.z - start.z) : 0;
   return {
-    ground, way: all && { metres: Math.round(all.metres), straight: all.metres > 0 ? line / all.metres : 1, legs: all.legs }, heights: { low, high }, wide: { least: across.length ? Math.min(...across) : 0, mean: across.length ? across.reduce((a, b) => a + b, 0) / across.length : 0 },
-    views: views.map(({ metres, from, to, at }) => ({ metres: Math.round(metres), from, to, at })), districts: [...through].map(([id, metres]) => ({ id, metres: Math.round(metres) })).filter((d) => rooms.size > 0 && d.metres > 0),
+    ground, way: all && { metres: Math.round(all.metres), straight: all.metres > 0 ? line / all.metres : 1, legs: all.legs, noJumps: calm && Math.round(calm.metres) }, heights: { low, high }, wide: { least: across.length ? Math.min(...across) : 0, mean: across.length ? across.reduce((a, b) => a + b, 0) / across.length : 0 },
+    views: views.map(({ metres, from, to, at }) => ({ metres: Math.round(metres), from, to, at })), districts: [...crossed].map(([id, metres]) => ({ id, metres: Math.round(metres) })).filter((d) => rooms.size > 0 && d.metres > 0),
     packs: { all: def.packs.length, heads: [heads(1), heads(5)], onWay: met.length, round, walking: def.packs.filter((p) => p.round || p.path).length, perMinute: all ? Math.round((met.length / Math.max(1, all.metres)) * 1000) / 10 : 0 }, empty,
   };
 }
