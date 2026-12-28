@@ -10,7 +10,7 @@
  * Top centre, from the top: compass, then the sign of the place or the siege (#hud-siege), then the
  * boss. parts/topStack.ts adds up their heights, and titles and news start below.
  */
-import { moved } from '@frontier/shared';
+import { AT_HOME, moved } from '@frontier/shared';
 import type { ClientEvent, ClientEventOf, CreateModule, GameModule } from '../contracts.ts';
 import { keepsTopRow, printedKey, storedBindings } from '../input/bindings.ts';
 import { rules } from '../render/graphics.ts';
@@ -33,6 +33,7 @@ import './css/landMap.css';
 import './css/cities.css';
 import './css/log.css';
 import './css/war.css';
+import './css/frontline.css';
 import './css/finds.css';
 import './css/crafts.css';
 import './css/barter.css';
@@ -87,6 +88,7 @@ import { createTopStack } from './parts/topStack.ts';
 import { createTips } from './parts/tooltip.ts';
 import { createTownSign } from './parts/townSign.ts';
 import { createWarSign } from './windows/warSign.ts';
+import { createFrontSign } from './frontline/sign.ts';
 import { createTownWork } from './parts/townWork.ts';
 import { createVoice } from './parts/voice.ts';
 import { createTracker } from './parts/tracker.ts';
@@ -199,7 +201,7 @@ export const createHud: CreateModule = (g): GameModule => {
   const eating = createEating(ui), bar = div('hb', layers.dock), hotbar = createHotbar(ui, bar, interrupt, toBar, eating);
   const sight = createSight(g.state), feedback = createFeedbackWindow(ui, tracking);
   off.push(feedback.dispose);
-  const townSign = createTownSign(ui, signAt, stack, announcer), warSign = createWarSign(ui, signAt, stack, announcer), eventSign = createEventSign(ui, signAt, stack, () => boss.shown);
+  const townSign = createTownSign(ui, signAt, stack, announcer), warSign = AT_HOME ? createWarSign(ui, signAt, stack, announcer) : createFrontSign(ui, signAt, stack, announcer), eventSign = createEventSign(ui, signAt, stack, () => boss.shown);
   const parts: Part[] = [
     tracking, interrupt, createScreenEdge(ui), createVeins(ui), createNameplates(ui, interrupt, tracking, () => boss.id, createPlateSight(g.state, sight)), createCombatText(ui),
     player, calmly(createBoons(ui, player.el, calendar)), createTargetFrame(ui, interrupt, () => boss.id), hotbar, calmly(createXpBar(ui)), createCastBar(ui), createBreathBar(ui),

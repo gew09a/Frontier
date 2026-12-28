@@ -1,6 +1,7 @@
 import '../../ui/css/base.css';
 import '../../ui/css/windows.css';
 import './account.css';
+import '../worlds.css';
 import { div, h } from '../../ui/dom.ts';
 import { installIcons } from '../../ui/icons/index.ts';
 import { hudScale } from '../../ui/prefs.ts';

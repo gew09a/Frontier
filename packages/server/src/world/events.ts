@@ -12,6 +12,7 @@ import { countDeed } from './settlements/towns.ts';
 import { creditWork } from './settlements/work.ts';
 import { onRaiderDied } from './settlements/raid.ts';
 import { onHostDied } from './war/run.ts';
+import { frontFell } from './frontline/settle.ts';
 import { onGarrisonLoss } from './strongholds.ts';
 
 const KILLS = { normal: 'kill', elite: 'elite', champion: 'champion', boss: 'boss' } as const;
@@ -27,6 +28,7 @@ export function onEnemyDied(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, 
   if (e.summoner === null) for (const p of earners) { countDeed(zone, p, KILLS[e.def.rank], e.move, e.level); creditWork(zone, p, e); }
   onRaiderDied(zone, e, earners);
   onHostDied(zone, e, slot, earners);
+  if (zone.front) frontFell(zone, e, slot, earners);
   const w = zone.living;
   if (!w) return;
   const where = nodeAt(e.move.x, e.move.z);

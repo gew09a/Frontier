@@ -1,4 +1,6 @@
 import { MAX_LEVEL } from '../constants.ts';
+import { SKILL_RANK } from '../frontline/gear/ranks.ts';
+import { AT_HOME } from '../which.ts';
 import { abilitiesForClass } from './abilities.ts';
 import { AURAS } from './auras.ts';
 import { FIELDS } from './fields.ts';
@@ -21,7 +23,7 @@ const TAUGHT: Readonly<Record<string, number>> = {
   arcane_blast: 2, frost_nova: 3, hush: 4, meteor: 5,
   poison_arrow: 2, disengage: 3, volley: 4,
 };
-const taughtAt = (a: PlayerAbilityDef): number => TAUGHT[a.id] ?? a.levelReq;
+const taughtAt = (a: PlayerAbilityDef): number => (AT_HOME ? TAUGHT[a.id] ?? a.levelReq : a.levelReq);
 
 export const MAX_RANK = 10;
 export const RANK_STEP = 0.07;
@@ -30,12 +32,12 @@ const RANK_LEVELS = 5;
 export const rankMult = (rank: number): number => 1 + RANK_STEP * (Math.max(1, rank) - 1);
 export const RANK_NAMES = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'] as const;
 /** Ranks an ability skips because it is only taught this late. */
-const headStart = (a: PlayerAbilityDef): number => (a.talent || taughtAt(a) <= RANK_LEVELS ? 0 : Math.floor(taughtAt(a) / RANK_LEVELS));
+const headStart = (a: PlayerAbilityDef): number => (!AT_HOME || a.talent || taughtAt(a) <= RANK_LEVELS ? 0 : Math.floor(taughtAt(a) / RANK_LEVELS));
 /** How strong this rank of it is. */
 export const skillOf = (a: PlayerAbilityDef, rank: number): number => rankMult(headStart(a) + rank);
 export const ranksOf = (a: PlayerAbilityDef): number => (grows(a) ? MAX_RANK - headStart(a) : 1);
 /** What came with a talent is as good as its owner. */
-export const rankFromLevel = (level: number): number => Math.max(1, Math.min(MAX_RANK, Math.floor(level / RANK_LEVELS)));
+export const rankFromLevel = (level: number): number => (AT_HOME ? Math.max(1, Math.min(MAX_RANK, Math.floor(level / RANK_LEVELS))) : SKILL_RANK);
 
 const cost = (level: number, rank: number): number => (rank === 1 ? 12 * level : Math.round(9 * level ** 1.75));
 
@@ -46,6 +48,8 @@ export const grows = (a: PlayerAbilityDef): boolean => a.effects.some((f) => f.t
 /** New abilities up to level 5, then something better at every level: rank II of the first ones from 5 on, III from 10, and so forth; what is taught later improves every fifth level after that. */
 function lessonsFor(c: ClassId): Lesson[] {
   const mine = abilitiesForClass(c).filter((a) => !a.talent), out: Lesson[] = [];
+  // Over there a rank brings an ability by itself, once and as good as it gets.
+  if (!AT_HOME) return mine.map((a) => ({ abil: a.id, rank: 1, level: a.levelReq, cost: 0 })).sort((a, b) => a.level - b.level);
   for (const a of mine) if (!STARTING_ABILITIES[c].includes(a.id)) { const level = taughtAt(a); out.push({ abil: a.id, rank: 1, level, cost: cost(level, 1) }); }
   const early = mine.filter((a) => grows(a) && taughtAt(a) <= RANK_LEVELS);
   for (const a of mine.filter(grows)) {

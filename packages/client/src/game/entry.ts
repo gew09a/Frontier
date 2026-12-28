@@ -1,5 +1,7 @@
 import { CLASSES, CLASS_IDS, type ClassId } from '@frontier/shared';
 import { isCharacterName, NAME_RULE } from './account/text.ts';
+import { createWorldChoice } from './worlds.ts';
+import './worlds.css';
 
 const LAST_KEY = 'frontier.lastCharacter';
 
@@ -70,6 +72,7 @@ export function createEntryScreen(o: EntryOptions): EntryScreen {
     <p class="entry__message" role="status" aria-live="polite"></p>
     <p class="entry__sandbox">Sandbox: nothing is saved</p>`;
   o.root.appendChild(form);
+  form.insertBefore(createWorldChoice(form), form.querySelector('.entry__classes'));
 
   const nameInput = form.querySelector<HTMLInputElement>('input[name=name]')!;
   const button = form.querySelector<HTMLButtonElement>('button')!;

@@ -22,6 +22,8 @@ export type Effect =
   | { t: 'taunt'; ms: number }
   | { t: 'interrupt'; lockoutMs: number }
   | { t: 'resource'; amount: number }
+  /** The target comes to the caster, up to their skin, but no further than this. Whatever is too big or has roots stays where it is. */
+  | { t: 'haul'; distance: number; seconds: number; hop: number }
   /** `heading`: where the newest movement command walks, or straight ahead without one. `target`: up to it, however far that is; `seconds` is for the whole distance. */
   | { t: 'dash'; dir: 'back' | 'forward' | 'heading' | 'target'; distance: number; seconds: number; hop: number }
   | { t: 'summon'; enemy: string; count: number }
@@ -95,6 +97,8 @@ export interface PlayerAbilityDef extends AbilityDef {
   slot: number;
   /** Comes from a talent, never from a trainer. */
   talent?: boolean;
+  /** Not a matter of class: it belongs to something anybody can hold. */
+  anyone?: boolean;
 }
 
 export interface EnemyAbilityDef extends AbilityDef {
@@ -128,6 +132,8 @@ export interface AuraDef {
   damageDoneMult?: number;
   threatMult?: number;
   stun?: boolean;
+  /** Comes with all its stacks at once. */
+  whole?: boolean;
   /** Of physical damage only, on top of damageTakenMult. */
   physicalTakenMult?: number;
   /** Auto-attacks come this much faster. */

@@ -1,4 +1,5 @@
-import { FIRST_TALENT_LEVEL, NO_TALENTS, TREES, coinText, knownWith, pointsIn, respecCost, resolveAbility, sameTalents, type Talents, type TalentInTree, type TreeDef, TALENTS } from '@frontier/shared';
+import { STEP_WORD, schooling } from '../logic/schooling.ts';
+import { AT_HOME, FIRST_TALENT_LEVEL, NO_TALENTS, TREES, coinText, knownWith, pointsIn, respecCost, resolveAbility, sameTalents, type Talents, type TalentInTree, type TreeDef, TALENTS } from '@frontier/shared';
 import { animate, div, flagOf, h, keepFocusOut, oneOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { describe, facts, myView, overTime } from '../logic/abilityText.ts';
@@ -131,7 +132,7 @@ export function createTalentWindow(ui: Ui): Part {
     if (!c) return;
     const n = pointsLeft(level, draft), changed = !sameTalents(draft, learned), atTrainer = state.trainer !== null, any = Object.keys(learned).length > 0;
     leftN(String(Math.max(0, n)));
-    leftT(level < FIRST_TALENT_LEVEL ? `The first point comes at level ${FIRST_TALENT_LEVEL}` : n === 1 ? 'point to spend' : 'points to spend');
+    leftT(level < FIRST_TALENT_LEVEL ? `The first point comes at ${STEP_WORD.toLowerCase()} ${FIRST_TALENT_LEVEL}` : n === 1 ? 'point to spend' : 'points to spend');
     left.classList.toggle('is-none', n <= 0);
     const main = trees.map((t) => ({ t, n: pointsIn(t.def, draft) })).sort((a, b) => b.n - a.n)[0]!;
     blurb(main.n > 0 ? main.t.def.blurb : 'Three ways to go. The further down a tree, the more it changes what you do.');
@@ -158,14 +159,14 @@ export function createTalentWindow(ui: Ui): Part {
     forget.textContent = asking ? 'Forget everything' : 'Forget them all';
     forget.classList.toggle('btn--bad', asking);
     forget.classList.toggle('btn--plain', !asking);
-    note(asking ? `All points come back, all of this is gone. That costs ${coinText(respecCost(level))}.` : changed ? 'Nothing is learned until you say so.' : any ? (atTrainer ? 'Your trainer can make you forget, for' : 'Only your trainer can make you forget, for') : '');
+    note(!AT_HOME ? (asking ? 'All points come back, all of this is gone. Out of a fight you may change your mind as often as you like.' : changed ? 'Nothing is learned until you say so.' : '') : asking ? `All points come back, all of this is gone. That costs ${coinText(respecCost(level))}.` : changed ? 'Nothing is learned until you say so.' : any ? (atTrainer ? 'Your trainer can make you forget, for' : 'Only your trainer can make you forget, for') : '');
   };
 
   ui.on('local:build', () => { dirty = true; });
   ui.on('local:trainer', () => { dirty = true; });
   return {
     update() {
-      const c = state.classId, now = state.build?.talents ?? NO_TALENTS, lvl = state.me?.level ?? 1;
+      const c = state.classId, now = state.build?.talents ?? NO_TALENTS, lvl = schooling(state);
       if (!c) return;
       if (now !== learned) {
         // Learned what was laid out, or forgotten: start from there again.

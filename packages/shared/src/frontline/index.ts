@@ -1,4 +1,13 @@
 export * from './types.ts';
+export * from './tuning.ts';
+export * from './paths.ts';
+export * from './state.ts';
+export * from './alert.ts';
+export * from './news.ts';
+export * from './rules.ts';
+export * from './foes.ts';
+export * from './wire.ts';
+export { roll } from './dice.ts';
 export * from './kinds.ts';
 export * from './layouts/index.ts';
 export * from './world.ts';
@@ -6,3 +15,4 @@ export * from './install.ts';
 export * from './plan.ts';
 export * from './holds.ts';
 export * from './camp.ts';
+export * from './gear/index.ts';

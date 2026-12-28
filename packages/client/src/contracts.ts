@@ -10,6 +10,7 @@ import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, Plac
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, BarterCommand, WireBarter, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
   FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch, WireMateTale,
 } from '@frontier/shared';
+import type { NodeId as FrontNodeId, WireConvoy, WireNode as WireFrontNode } from '@frontier/shared/frontline';
 import type { AccountQuestion, DevAccounts, DevHealth, DevLetter, DevPerson, OwnerServerMsg } from '@frontier/shared';
 import type { InviteView, PartyView, PingView } from './game/party/partyState.ts';
 
@@ -87,6 +88,10 @@ export interface TownsView {
 export interface HoldNow extends WireHold { /** Client ms at which `ago` was true. */ at: number }
 export interface WarView { readonly holds: ReadonlyMap<string, HoldNow>; readonly marches: readonly WireMarch[]; /** Client ms of the last word about them. */ readonly marchesAt: number }
 
+/** The war for the Far Shore (docs/FRONTLINE.md): all nine nodes, and everybody on the road. */
+export interface NodeNow extends WireFrontNode { /** Client ms at which its times were true. */ at: number }
+export interface FrontView { readonly nodes: ReadonlyMap<FrontNodeId, NodeNow>; readonly alert: number; readonly won: boolean; readonly convoys: readonly WireConvoy[]; /** Client ms of the last word about them. */ readonly convoysAt: number }
+
 /** My friends, requests and blocks, as last heard. `at`: performance.now() of that. A new object after every change. */
 export type FriendsView = Omit<Extract<FriendServerMsg, { t: 'friends' }>, 't'> & { readonly at: number };
 
@@ -141,6 +146,8 @@ export interface ClientState {
   readonly crafts: CraftState;
   readonly towns: TownsView;
   readonly war: WarView;
+  /** Null anywhere but on the Far Shore. */
+  readonly front: FrontView | null;
   /** Id of the settlement I am in: between its houses, not only in its country. Sticky at the edge. */
   readonly town: string | null;
   /** null while no merchant is serving me. */
@@ -330,6 +337,8 @@ export type ClientEvent =
   | { e: 'local:towns'; changes: readonly { id: string; from: number | null; to: number }[] }
   /** state.war.holds has been replaced. `from`: who had it before; the same as now if only its strength has changed. */
   | { e: 'local:war'; changes: readonly { id: string; from: 'host' | 'free'; to: 'host' | 'free' }[] }
+  /** state.front has been replaced: nodes, or who is on the road. */
+  | { e: 'local:front'; nodes: boolean }
   /** state.war.marches has been replaced. */
   | { e: 'local:marches' }
   /** state.towns.book has been replaced. `page`: I have asked for it, so open it there. */

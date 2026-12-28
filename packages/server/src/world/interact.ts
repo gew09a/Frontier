@@ -1,5 +1,5 @@
 import { isThereFor } from './vale/tales.ts';
-import { WORLD_ABILITIES, type AbilityDef, type InteractMeta } from '@frontier/shared';
+import { DUNGEONS, WORLD_ABILITIES, isDungeon, type AbilityDef, type InteractMeta } from '@frontier/shared';
 import { startWork } from '../sim/combat/playerCasts.ts';
 import type { NpcEntity, PlayerEntity } from '../sim/entities.ts';
 import { emitAt, setOut, type Zone } from '../sim/zone.ts';
@@ -11,6 +11,8 @@ import { askStone } from './aldermark/ways.ts';
 import { townMeta, townTalk } from './settlements/counter.ts';
 import { climbOn } from './riding.ts';
 import { finishHold, gossip, holdMeta, useHold } from './war/hands.ts';
+import { frontFinish, frontMeta, frontUse } from './frontline/settle.ts';
+import { isArms, takeUp } from './frontline/gear/arms.ts';
 import type { QuestEntry } from './types.ts';
 import { finishGather, finishSkin, gatherAt } from './crafts/gather.ts';
 import { finishCraft, openWorkshop } from './crafts/make.ts';
@@ -46,6 +48,7 @@ export function interact(zone: Zone, p: PlayerEntity, id: number, at: number): v
   // Whoever is not there for me is not there to be asked either.
   if (e.person && !isThereFor(p, e.person)) return;
   if (!inReach(p, e)) return refuse(p, 'Too far away.');
+  if (zone.front && frontUse(zone, p, e, at)) return;
   if (e.town) return townTalk(zone, p, e);
   if (e.hold) return useHold(zone, p, e, at);
   const w = zone.living;
@@ -56,7 +59,7 @@ export function interact(zone: Zone, p: PlayerEntity, id: number, at: number): v
     case 'storehouse_chest': return deliver(zone, p, e);
     case 'waystone': return travel(zone, p, e);
     case 'person': return talkTo(zone, p, e);
-    case 'thing': return workOn(zone, p, e, at);
+    case 'thing': return isArms(zone, e) ? takeUp(zone, p, e) : workOn(zone, p, e, at);
     case 'find': return meetFind(zone, p, e, at);
     case 'node': return gatherAt(zone, p, e, at);
     case 'station': return openWorkshop(p, e, e.craft!.station!.trade);
@@ -104,6 +107,7 @@ export function finishWork(zone: Zone, p: PlayerEntity, id: number): boolean {
   if (beast) return finishSkin(zone, p, beast);
   const e = zone.npcs.get(id);
   if (!e || !inReach(p, e)) return false;
+  if (zone.front) { const done = frontFinish(zone, p, e); if (done !== null) return done; }
   if (e.role === 'node') return finishGather(zone, p, e);
   if (e.role === 'station') return finishCraft(zone, p, e);
   if (e.hold) return finishHold(zone, p, e);
@@ -137,7 +141,14 @@ function deliver(zone: Zone, p: PlayerEntity, chest: NpcEntity): void {
 function travel(zone: Zone, p: PlayerEntity, stone: NpcEntity): void {
   if (p.self.combat) return refuse(p, 'The waystone stays silent while you are fighting.');
   if (stone.way !== null) return askStone(p, stone);
-  if (stone.to) setOut(zone, { player: p, to: stone.to.zone, at: stone.to.at });
+  if (stone.to && !warned(p, stone.to.zone)) setOut(zone, { player: p, to: stone.to.zone, at: stone.to.at });
+}
+/** Whom a door has told what is behind it. */
+const told = new WeakMap<PlayerEntity, Set<string>>();
+function warned(p: PlayerEntity, to: string): boolean {
+  const w = isDungeon(to) ? DUNGEONS[to].warns : undefined; if (!w || p.level >= w.below) return false;
+  let all = told.get(p); if (!all) told.set(p, all = new Set()); if (all.has(to)) return false;
+  all.add(to); p.outbox.push({ t: 'notice', text: w.text, kind: 'heard' }); return true;
 }
 
 // ── What this viewer sees ───────────────────────────────────────────────────────
@@ -171,6 +182,7 @@ function busyWith(m: Meta, doing: string): Meta {
 
 export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Meta { const m = metaFor(zone, p, e); return e.doing ? busyWith(m, e.doing) : m; }
 function metaFor(zone: Zone, p: PlayerEntity, e: NpcEntity): Meta {
+  if (zone.front) { const m = frontMeta(zone, p, e); if (m) return m; }
   if (e.town) return townMeta(zone, p, e);
   if (e.hold) return holdMeta(zone, p, e);
   switch (e.role) {
@@ -183,7 +195,7 @@ function metaFor(zone: Zone, p: PlayerEntity, e: NpcEntity): Meta {
     case 'waystone': return e.to ? intern('travel', 0, null, { prompt: e.to.prompt }) : e.way !== null ? WAYSTONE : NOTHING;
     // Somebody for the occasion, whom nobody has written anything for: one can look at them.
     case 'person': { const d = e.person; if (!d) return NOTHING; return intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, services: servicesOf(zone, p, d).join(), ...(d.board ? { prompt: 'Read what is posted' } : {}) }); }
-    case 'thing': return canWorkOn(p, e) ? intern('work', e.thing!.ms, null, { prompt: e.thing!.verb }) : NOTHING;
+    case 'thing': if (isArms(zone, e)) return intern('work', 0, null, { prompt: e.thing!.verb }); return canWorkOn(p, e) ? intern('work', e.thing!.ms, null, { prompt: e.thing!.verb }) : NOTHING;
     case 'find': return findMeta(zone, p, e);
     case 'node': case 'station': return craftMeta(p, e);
     case 'fixture': return zone.dungeon?.meta(p, e) ?? NOTHING;

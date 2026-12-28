@@ -1,8 +1,9 @@
 import type { RegionDef, RegionId } from '../continent/api.ts';
+import { FRONT_PLAN } from './plan.ts';
 
 /**
  * The second world as the game sees it before anything of it has been loaded: what it is called, and its countries.
- * Leaf of everything: imports nothing but types.
+ * Leaf of everything: imports nothing but types and the plan, which does the same.
  */
 export type WorldId = 'aldermark' | 'frontline';
 export interface WorldDef {
@@ -11,8 +12,8 @@ export interface WorldDef {
   name: string; blurb: string;
   /** What its land is called. */
   land: string;
-  /** Sites of the land where people arrive: the first of them that is there. */
-  start: readonly string[];
+  /** Where people arrive: at the first of these sites of the land that is there, or on a spot of its own. */
+  start: readonly string[]; at?: { readonly x: number; readonly z: number; readonly yaw: number };
   /** Null: the sixteen of the Aldermark (continent/regions.ts). */
   countries: readonly RegionDef[] | null;
 }
@@ -31,5 +32,5 @@ export const FRONT_COUNTRIES: readonly RegionDef[] = [
 ];
 
 export const FRONTLINE: WorldDef = {
-  id: 'frontline', name: 'The Crossing', blurb: 'Our world is lost. This one is taken. Begins at the portal.', land: 'The Far Shore', start: ['n0', 'threshold'], countries: FRONT_COUNTRIES,
+  id: 'frontline', name: 'The Crossing', blurb: 'Our world is lost. This one is taken. Begins at the portal.', land: 'The Far Shore', start: [], at: FRONT_PLAN.start, countries: FRONT_COUNTRIES,
 };

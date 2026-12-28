@@ -6,6 +6,8 @@ import type { FindKindId } from '../finds/types.ts';
 import { THINGS } from '../realm/things.ts';
 import { RIDE } from '../riding.ts';
 import type { ThingId } from '../vale/things.ts';
+import { KIT_ABILITIES, schooled } from '../frontline/gear/abilities.ts';
+import { AT_HOME } from '../which.ts';
 import { MAGE } from './abilities/mage.ts';
 import { RANGER } from './abilities/ranger.ts';
 import { WARRIOR } from './abilities/warrior.ts';
@@ -21,9 +23,12 @@ import type { AbilityDef, ClassId, PlayerAbilityDef } from './types.ts';
  * (talents/resolve.ts). Server, prediction and tooltips ask there. Look things up in here only for
  * what never changes: names, pictures, sounds.
  */
-export const ABILITIES: Readonly<Record<string, PlayerAbilityDef>> = Object.fromEntries([...WARRIOR, ...MAGE, ...RANGER].map((a) => [a.id, a]));
+/** In the second world they are learned by rank, and weapons bring some of their own. */
+function listed(all: readonly PlayerAbilityDef[]): readonly PlayerAbilityDef[] { return AT_HOME ? all : [...schooled(all), ...KIT_ABILITIES]; }
+export const ABILITIES: Readonly<Record<string, PlayerAbilityDef>> = Object.fromEntries(listed([...WARRIOR, ...MAGE, ...RANGER]).map((a) => [a.id, a]));
 
-const byClass: Readonly<Record<ClassId, PlayerAbilityDef[]>> = { warrior: [...WARRIOR], mage: [...MAGE], ranger: [...RANGER] };
+const of = (c: ClassId): PlayerAbilityDef[] => Object.values(ABILITIES).filter((a) => a.classId === c && !a.anyone);
+const byClass: Readonly<Record<ClassId, PlayerAbilityDef[]>> = { warrior: of('warrior'), mage: of('mage'), ranger: of('ranger') };
 for (const list of Object.values(byClass)) list.sort((a, b) => a.slot - b.slot);
 /** In the order of the book. Those that come from talents last. */
 export function abilitiesForClass(classId: ClassId): readonly PlayerAbilityDef[] { return byClass[classId]; }
@@ -43,11 +48,13 @@ const FIND_WORK = Object.fromEntries(FIND_KIND_IDS.map((k) => [`use_find_${k}`, 
 const HOW: Readonly<Record<Family, AbilityDef['fx']['cast']>> = { metal: 'mine', timber: 'hew', hide: 'flay', fibre: 'reap', herb: 'reap' };
 /** Taking materials, by family, and working at a station, by trade (crafts/). */
 const CRAFT_WORK = Object.fromEntries([...Object.entries(GATHER).map(([f, g]) => work(`use_gather_${f}`, g.doing, GATHER_MS, HOW[f as Family])), ...Object.values(TRADES).map((t) => work(`use_craft_${t.id}`, t.doing, t.ms, t.id === 'smith' ? 'forge' : 'stitch'))].map((a) => [a.id, a])) as Record<`use_gather_${Family}` | `use_craft_${TradeId}`, AbilityDef>;
-export const WORLD_ABILITIES: Readonly<Record<`use_gather_${Family}` | `use_craft_${TradeId}` | 'mount_up' | 'use_crate' | 'use_engine' | 'use_fixture' | 'use_host_fire' | 'use_host_wagon' | `use_find_${FindKindId}` | `use_${ThingId}`, AbilityDef>> = {
+export const WORLD_ABILITIES: Readonly<Record<`use_gather_${Family}` | `use_craft_${TradeId}` | 'mount_up' | 'use_crate' | 'use_engine' | 'use_fixture' | 'use_host_fire' | 'use_host_wagon' | 'use_front_banner' | 'use_front_load' | `use_find_${FindKindId}` | `use_${ThingId}`, AbilityDef>> = {
   ...THING_WORK, ...CRAFT_WORK,
   mount_up: work('mount_up', 'Getting on', RIDE.climbMs),
   /** In the holds of the Host (server/src/world/war/hands.ts). A blow in between, and it burns on. */
   use_host_fire: work('use_host_fire', 'Putting out the fire', 5000), use_host_wagon: work('use_host_wagon', 'Going through the wagon', 2600), ...FIND_WORK,
+  /** On the Far Shore (server/src/world/frontline/war/hands.ts). */
+  use_front_banner: work('use_front_banner', 'Planting the banner', 5000), use_front_load: work('use_front_load', 'Loading', 3000),
   /** Levers, wheels and chests in dungeons: how long it takes stands in the FixtureDef. */
   use_fixture: {
     id: 'use_fixture', name: 'Using', desc: '', school: 'physical', target: 'none', area: { k: 'single' }, range: 0, castMs: 2000, cooldownMs: 0, gcd: false, cost: 0,

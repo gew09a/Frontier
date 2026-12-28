@@ -27,7 +27,7 @@ export function mayLie(classId: ClassId, entry: string): boolean {
   if (isQuick(entry)) return true;
   const good = goodOf(entry);
   if (good !== null) return Object.hasOwn(GOODS, good) && GOODS[good]!.effect !== undefined;
-  return Object.hasOwn(ABILITIES, entry) && ABILITIES[entry]!.classId === classId;
+  return Object.hasOwn(ABILITIES, entry) && (ABILITIES[entry]!.classId === classId || ABILITIES[entry]!.anyone === true);
 }
 
 /** New abilities go to the place they are made for if it is one of the first six and free, otherwise to the first free one. */

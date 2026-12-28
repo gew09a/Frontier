@@ -1,4 +1,5 @@
-import { emptyGear, itemWorth, RARITY, wearProblem, type GearSlot, type ItemInstance } from '@frontier/shared';
+import { GRADE_NAMES, gradeOf } from '@frontier/shared/frontline';
+import { AT_HOME, emptyGear, itemWorth, RARITY, wearProblem, type GearSlot, type ItemInstance } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass, itemIcon } from '../icons/index.ts';
 import { PLACE_NAMES, STAT_NAMES, STAT_ORDER, amounts, comparison, diffsOf, kindName, lineOf, otherPlace, setOf, signed, slotName, storyOf, verdictOf, type StatDiff, type Verdict } from '../logic/gear.ts';
@@ -29,7 +30,7 @@ export function itemTip(into: HTMLElement, ui: Ui, item: ItemInstance, worn: boo
   const what = div('tip__pair', into);
   h('span', '', what, { text: slotName(item.slot) });
   h('span', why === 'class' ? 'is-warn' : '', what, { text: kindName(item) });
-  div('tip__ilvl', into, `${RARITY[item.rarity].name}, item level ${item.ilvl}`);
+  div('tip__ilvl', into, AT_HOME ? `${RARITY[item.rarity].name}, item level ${item.ilvl}` : `${GRADE_NAMES[gradeOf(item.ilvl)]}, strength ${item.ilvl}`);
 
   const list = div('tip__stats', into);
   for (const k of STAT_ORDER) {

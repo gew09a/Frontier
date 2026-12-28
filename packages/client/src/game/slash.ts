@@ -1,5 +1,4 @@
 import { AT_HOME, type DevCommand } from '@frontier/shared';
-import { FRONT_PLAN } from '@frontier/shared/frontline';
 import type { Look } from '../render/materials/look.ts';
 import { GEAR_HELP, readGearSlash } from './gearSlash.ts';
 import { lookCalled, worldCalled } from './looks.ts';
@@ -12,7 +11,7 @@ import type { WeatherWish } from '../render/env/showers.ts';
  */
 export type Slash = { t: 'dev'; cmd: DevCommand } | { t: 'fly'; on: boolean | null } | { t: 'look'; to: Look } | { t: 'style'; to: World } | { t: 'weather'; to: WeatherWish } | { t: 'say'; text: string; error?: boolean };
 
-const HELP = '/style rich|classic: which of the two worlds is built around you; it takes about ten seconds. /look f|before|a|b|c|d|e: how the classic one looks. /weather rain|clear|auto: over your own head, for this visit. /ready <level> [talent tree]: somebody who has played that far, dressed, taught and in the right country. /page <number> <country>: to that page of the country\'s story, with everything before it done. /xp <1 to 100>: that many times the experience. /event <name>: a set piece of Briarvale, now (stampede, count, lanterns, service, climb, offduty). /fly (or F9): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. /craft <1 to 50>: that good a hand in both trades, and sixty of every material. /hold list|goto|free|lose|march|captain <name>. /town goto|found|claim|stage <0 to 7>|activity <points>|treasury <copper>|days <n>|standing <points>|finish|raid|remove [name]: settlements. ' + GEAR_HELP;
+const HELP = '/style rich|classic: which of the two worlds is built around you; it takes about ten seconds. /look f|before|a|b|c|d|e: how the classic one looks. /weather rain|clear|auto: over your own head, for this visit. /ready <level> [talent tree]: somebody who has played that far, dressed, taught and in the right country. /page <number> <country>: to that page of the country\'s story, with everything before it done. /xp <1 to 100>: that many times the experience. /event <name>: a set piece of Briarvale, now (stampede, count, lanterns, service, climb, offduty). /fly (or F9): up on the mount and down again. Forward goes where you look, Space up, X down, Shift faster. /goto <region or place>: be there. /speed <1 to 10>: how fast you walk and fly. /level <n>, /heal, /god on|off. /craft <1 to 50>: that good a hand in both trades, and sixty of every material. /hold list|goto|free|lose|march|captain <name>. On the Far Shore: /node list|goto|camps|captain|phase <phase> <node>, /war alert|fast|raid|attack|goods|reset. /town goto|found|claim|stage <0 to 7>|activity <points>|treasury <copper>|days <n>|standing <points>|finish|raid|remove [name]: settlements. ' + GEAR_HELP;
 const bad = (text: string): Slash => ({ t: 'say', text, error: true });
 
 /** Null: not a command, just something to say. */
@@ -39,18 +38,9 @@ export function readSlash(line: string): Slash | null {
     case 'god': return { t: 'dev', cmd: { k: 'god', on: rest !== 'off' } };
     case 'town': return readTown(words);
     case 'hold': return readHold(words);
-    case 'node': return AT_HOME ? bad('There are nodes only in The Crossing.') : readNode(words);
+    case 'node': case 'war': return AT_HOME ? bad('There is such a war only in The Crossing.') : name.toLowerCase() === 'node' ? readNode(words) : readFront(words);
     default: return readGearSlash(name.toLowerCase(), words) ?? bad(`There is no /${name}. /help lists what there is.`);
   }
-}
-
-/** `/node list`, `/node goto n3`, `/node goto bellows`: before the gate of a node of the second world. */
-function readNode(words: readonly string[]): Slash {
-  const all = FRONT_PLAN.nodes, want = words.slice(1).join(' ').toLowerCase().replace(/^the /, '');
-  if (words[0]?.toLowerCase() !== 'goto') return { t: 'say', text: all.map((n) => `${n.id} ${n.name}`).join(', ') };
-  const n = all.find((o) => o.id === want || o.id === `n${want}`) ?? all.find((o) => o.name.toLowerCase().replace(/^the /, '').startsWith(want));
-  if (!want || !n) return bad('Which one? /node goto n0 to n8, or a name');
-  return { t: 'dev', cmd: n.ring === 0 ? { k: 'goto', to: n.name } : { k: 'hold', do: 'goto', id: n.id } };
 }
 
 const TOWN_DEEDS = ['found', 'claim', 'finish', 'remove', 'raid', 'goto', 'stage', 'activity', 'treasury', 'days', 'standing'] as const;
@@ -60,6 +50,22 @@ function readTown(words: readonly string[]): Slash {
   if (!what) return bad(`/town takes one of: ${TOWN_DEEDS.join(', ')}`);
   const rest = words.slice(1), n = Number(rest[0]), counted = rest.length > 0 && Number.isFinite(n), id = (counted ? rest.slice(1) : rest).join('_').replace(/[^A-Za-z0-9_:-]/g, '-').slice(0, 64);
   return { t: 'dev', cmd: { k: 'town', do: what, ...(counted ? { n } : {}), ...(id ? { id } : {}) } };
+}
+
+const NODE_DEEDS = ['list', 'goto', 'phase', 'camps', 'captain'] as const, PHASES = ['enemy', 'contested', 'staging', 'front', 'pacified'] as const, WAR_DEEDS = ['alert', 'fast', 'reset', 'raid', 'attack', 'goods'] as const;
+/** `/node goto 1`, `/node phase front 2`, `/node camps`: about the one named or numbered, or the one I stand at. */
+function readNode(words: readonly string[]): Slash {
+  const what = NODE_DEEDS.find((d) => d === words[0]?.toLowerCase()), to = what === 'phase' ? PHASES.find((d) => d === words[1]?.toLowerCase()) : undefined;
+  if (!what || (what === 'phase' && !to)) return bad(`/node takes list, goto <node>, camps, captain, or phase ${PHASES.join('|')} <node>`);
+  const id = words.slice(to ? 2 : 1).join('_').replace(/['’]/g, '').replace(/[^A-Za-z0-9_:-]/g, '-').slice(0, 64);
+  return { t: 'dev', cmd: { k: 'node', do: what, ...(to ? { to } : {}), ...(id ? { id } : {}) } };
+}
+/** `/war alert 60`, `/war fast 10`, `/war raid`, `/war attack 8 Gull Stair`, `/war goods 20`, `/war reset`. */
+function readFront(words: readonly string[]): Slash {
+  const what = WAR_DEEDS.find((d) => d === words[0]?.toLowerCase());
+  if (!what) return bad('/war takes alert <0 to 100>, fast <1 to 60>, raid, attack <how many> <node>, goods <how many>, or reset');
+  const rest = words.slice(1), n = Number(rest[0]), counted = rest.length > 0 && Number.isFinite(n) && n >= 0 && n <= 1000, id = (counted ? rest.slice(1) : rest).join('_').replace(/['’]/g, '').replace(/[^A-Za-z0-9_:-]/g, '-').slice(0, 64);
+  return { t: 'dev', cmd: { k: 'war', do: what, ...(counted ? { n } : {}), ...(id ? { id } : {}) } };
 }
 
 const HOLD_DEEDS = ['list', 'goto', 'free', 'lose', 'march', 'captain', 'strength'] as const;

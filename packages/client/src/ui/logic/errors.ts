@@ -1,3 +1,4 @@
+import { AT_HOME } from '@frontier/shared';
 import type { CastFailReason } from '@frontier/shared';
 import type { SlotLesson } from './lessons.ts';
 
@@ -16,7 +17,7 @@ export function failText(reason: CastFailReason, abilityName: string, resource: 
     case 'mounted': return 'Not from up here';
     case 'moving': return 'Stand still to cast';
     case 'level': return `${abilityName} unlocks at level ${levelReq}`;
-    case 'untrained': return lesson?.t === 'later' ? `Your trainer teaches ${abilityName} from level ${lesson.level}` : `Your trainer can teach you ${abilityName}`;
+    case 'untrained': return !AT_HOME ? (lesson?.t === 'later' ? `${abilityName} comes with rank ${lesson.level}` : `Not with this weapon in your hands`) : lesson?.t === 'later' ? `Your trainer teaches ${abilityName} from level ${lesson.level}` : `Your trainer can teach you ${abilityName}`;
     case 'noPet': return 'You are alone. Call the hound first';
     case 'changed': return null;
     case 'unknown': return `${abilityName} failed`;
