@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The honest light, which was let go out, and the other one, which has a storm in it. Levels 19 to 22. */
 export const LIGHTS: Readonly<Record<string, TaleDraft>> = {
   oil: {
-    level: 20, name: 'Sixty Pairs of Hands', giver: 'walt', after: ['smoke'], minLevel: 18,
+    level: 20, name: 'Sixty Pairs of Hands', giver: 'walt', after: ['smoke'], minLevel: 18, weight: 1.2,
     text: 'Ferris is lighting her? Then he\'ll want oil, and it\'s the Pennant that\'s got it. Tarpot, down the hill. Five kegs.\n\nWe\'ve not lifted a thing in eleven years that wasn\'t a spoon. Get it as far as the door. We\'ll carry.',
     calls: 'Don\'t smoke down there! I\'m not joking! I had eyebrows!',
     wait: 'Don\'t smoke down there. I\'m not joking. I had eyebrows.',

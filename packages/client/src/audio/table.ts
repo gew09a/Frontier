@@ -80,6 +80,8 @@ export const ABILITY_SOUNDS: Readonly<Record<string, AbilitySound>> = {
   e_hamstring: { swing: 'bite', hit: 'tear' },
   e_pounce: { release: 'pounce', land: 'pounce_land' },
   e_call_pack: { castOnce: 'howl', release: 'howl_answer' },
+  // The same call from people (shared dungeons/calls.ts): each lasts as long as there is time to stop it, and breaks off when it is stopped.
+  e_shout: { castOnce: 'man_calls' }, e_whistle: { castOnce: 'whistle' }, e_horn: { castOnce: 'horn_call' }, e_ring_alarm: { castOnce: 'alarm_bell' },
   e_maul_swipe: { castOnce: 'bear_wind', land: 'maul' },
   e_bog_leap: { release: 'splash_leap', hit: 'splat' },
   e_brine_bolt: { castLoop: 'brine_cast', release: 'brine_release', hit: 'brine_hit' },

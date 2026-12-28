@@ -24,7 +24,7 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
     text: 'I\'ve found the stones. They were at morning prayers! One calls gravel William for eleven years, and it feels that something is expected.\n\nPut down five, and read them this card. "You can be stones now."',
     calls: 'If one takes its hat off, duck! It isn\'t a hat! You needn\'t shout!',
     wait: 'If one takes its hat off, duck. It isn\'t a hat. Then read it the card.',
-    done: 'One of them said thank you? What sort of a voice was it? Gravelly. No, naturally.\n\nDo you know, it was the best congregation that I ever had. They stayed to the end, and I used to stand up there and think, NOBODY IS LISTENING.',
+    done: 'One of them said thank you? What sort of a voice was it? Gravelly. No, naturally.\n\nIt was the best congregation that I ever had. They stayed to the end, and I used to stand up there and think, NOBODY IS LISTENING.',
     goals: [useOn('Father Crake\'s Card', 'Reading out the card', 'dead', 'ballast', 5, 'Put down, and thanked', 'salt_chapel')], pay: { gear: ['legs', 'chest'] },
   },
   ribbon: {
@@ -44,7 +44,7 @@ export const CHAPEL: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('late_thole', 1, 'The Late Mr Thole seen off', 'salt_chapel')], pay: { gear: ['weapon', 'offhand', 'waist'], rarity: 'rare' },
   },
   proof: {
-    level: 20, name: 'Proof of Life', giver: 'colm', after: ['smoke'], minLevel: 19,
+    level: 20, name: 'Proof of Life', giver: 'colm', after: ['smoke'], minLevel: 19, weight: 1.15,
     text: 'There\'s one gone home to my wife, and he\'s got my chair. I can\'t tell him to hop it, I\'m dead.\n\nThey come up the Stair thinking they\'re us. Tire five of them, and hold my pipe under their noses.',
     calls: 'Keep it going! That\'s a living man\'s pipe! I\'d like a second opinion!',
     wait: 'Keep it going. It\'s got to be warm. I don\'t know why, I\'d just feel better.',
