@@ -1,5 +1,6 @@
 import { parentPort } from 'node:worker_threads';
-import { AT_HOME, cellGround, forgetBroughtPlans, keepCells, settleFrontline, settleRealm, type CellGround } from '@frontier/shared';
+import { AT_HOME, cellGround, forgetBroughtPlans, keepCells, settleRealm, type CellGround } from '@frontier/shared';
+import { settleFrontline } from '@frontier/shared/frontline';
 import { installRealLand } from '../land.ts';
 
 /** The other half of planter.ts: a thread with a land of its own that does nothing but plant cells. */

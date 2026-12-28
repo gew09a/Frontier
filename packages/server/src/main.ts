@@ -4,6 +4,8 @@ import { DatabaseUnavailable } from './db/database.ts';
 import { MigrationError } from './db/migrate.ts';
 import { StoppedWaiting } from './db/ownership.ts';
 import { DRAIN_MS, startServer } from './server.ts';
+import { AT_HOME, WORLD } from '@frontier/shared';
+import { startSecondWorld, type SecondWorld, type Up } from './neighbour.ts';
 
 const BANNER = `
   ############################################################
@@ -20,12 +22,14 @@ async function main(): Promise<void> {
   const config: ServerConfig = loadConfig(process.env, process.argv.slice(2));
   if (config.ephemeral) console.warn(BANNER);
   // Development is for one person on one machine: the admin API is always there, with a new key every time.
-  const madeUp = !config.adminToken && !config.production && !config.ephemeral;
+  const madeUp = AT_HOME && !config.adminToken && !config.production && !config.ephemeral;
   if (madeUp) config.adminToken = randomBytes(24).toString('base64url');
   const waiting = new AbortController();
   let owning = false;
+  const tag = AT_HOME ? '[server]' : `[${WORLD.name}]`;
+  const second: SecondWorld | null = config.secondWorld ? startSecondWorld('frontline', (line) => console.log(`${tag} ${line}`)) : null;
   const starting = startServer({
-    ...config,
+    ...config, neighbour: second, ...(AT_HOME ? {} : { log: (line: string) => console.log(`${tag} ${line}`) }),
     stopWaiting: waiting.signal, onOwner: () => { owning = true; },
     // Everything that could be done has been done by now. A supervisor should see a failure and start us again. But not if a newer server
     // has our place: started again, we would only be in its way.
@@ -38,11 +42,15 @@ async function main(): Promise<void> {
   // Asked to stop before it has the world: there is nothing to store. After that it finishes starting and is closed like any other.
   handleShutdown(async () => {
     waiting.abort();
-    if (!owning) return null;
-    return (await starting).close();
+    const gone = second?.stop();
+    if (!owning) { await gone; return null; }
+    const unsaved = await (await starting).close();
+    await gone;
+    return unsaved;
   }, config.ephemeral);
   const server = await starting;
-  console.log(`[server] listening on http://${config.host}:${server.port} (ws at /ws), dev commands ${config.devCommands ? 'on' : 'off'}, ${config.ephemeral ? 'saving nothing' : 'saving to the database'}`);
+  if (!AT_HOME) process.send?.({ listening: server.port } satisfies Up);
+  console.log(`${tag} listening on http://${config.host}:${server.port} (ws at /ws), dev commands ${config.devCommands ? 'on' : 'off'}, ${config.ephemeral ? 'saving nothing' : 'saving to the database'}`);
   if (madeUp) console.log(`[server] admin token of this run (development only): ${config.adminToken}`);
   if (config.simLatencyMs > 0 || config.simJitterMs > 0) console.log(`[server] simulating ${config.simLatencyMs} ms RTT + 0-${config.simJitterMs} ms jitter each way`);
 }
