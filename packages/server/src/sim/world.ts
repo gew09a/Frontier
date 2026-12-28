@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { CLASSES, MAX_LEVEL, NODES, applyXp, isOverHead, isUnder, layTownsAt, mulberry32, nodeAt, resolveCollisions, starterGear, townsToLay, trueX, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { AT_HOME, CLASSES, MAX_LEVEL, NODES, applyXp, isOverHead, isUnder, layTownsAt, mulberry32, nodeAt, resolveCollisions, starterGear, townsToLay, trueX, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { crudeKit } from '@frontier/shared/frontline';
 import type { LoadedCharacter } from '../db/state.ts';
 import { guardArrival } from './combat/arrival.ts';
 import { recalcStats } from './combat/progression.ts';
@@ -230,6 +231,7 @@ export function spawnPlayer(zone: Zone, name: string, classId: ClassId): PlayerE
   const p = createPlayer(zone.nextId(), name, classId, 1, at.x, at.z, at.yaw, zone.collision);
   p.lastInputAt = zone.now;
   if (zone.vale) { beginInVale(p); dressForTheRoad(p); }
+  if (!AT_HOME) { dressForTheWar(p); p.hp = p.stats.maxHp; }
   addEntity(zone, p);
   return p;
 }
@@ -237,6 +239,13 @@ export function spawnPlayer(zone: Zone, name: string, classId: ClassId): PlayerE
 /** Nobody arrives naked. It is worth nothing, in a fight or at a counter. */
 function dressForTheRoad(p: PlayerEntity): void {
   p.inv = { ...p.inv, gear: starterGear(p.classId, randomUUID) };
+}
+
+/** The second world: what the camp has for everybody. */
+function dressForTheWar(p: PlayerEntity): void {
+  const { gear, bag } = crudeKit(p.classId, randomUUID);
+  p.inv = { ...p.inv, gear, bag };
+  recalcStats(p);
 }
 
 /** How far collisions may push a returning player before the saved spot counts as blocked. */
@@ -284,7 +293,7 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   // (another server has taken over, the line was gone) went there on his own feet, and finds himself where he was.
   if (!kept && zone.vale && state.at && (c.awayMs ?? Infinity) > MOMENT_MS && isOverHead(at.x, at.z, state.level)) at = respawnPoint(zone, at.x, at.z, zone.players.size, state.ways, null, state.level);
   // Settles experience earned under an older, steeper curve.
-  const { level, xp } = applyXp(Math.min(state.level, MAX_LEVEL), state.xp, 0);
+  const { level, xp } = !AT_HOME ? { level: Math.max(1, state.level), xp: state.xp } : applyXp(Math.min(state.level, MAX_LEVEL), state.xp, 0);
   const p = createPlayer(zone.nextId(), c.name, c.classId, level, at.x, at.z, at.yaw, zone.collision);
   p.characterId = c.id;
   p.lastInputAt = zone.now;
@@ -303,7 +312,7 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   p.talents = state.talents;
   if (state.bar) { p.self.bar = state.bar; p.barSaved = true; }
   // The very first time, for those who begin in Briarvale.
-  if (zone.vale && state.at === null && state.skills === null) { beginInVale(p); dressForTheRoad(p); } else refreshBuild(p);
+  if (zone.vale && state.at === null && state.skills === null) { beginInVale(p); dressForTheRoad(p); } else if (!AT_HOME && state.at === null) dressForTheWar(p); else refreshBuild(p);
   p.hound = p.build.known.call_hound !== undefined;
   if (world.living) dropStaleQuests(world.living, p);
   recalcStats(p);

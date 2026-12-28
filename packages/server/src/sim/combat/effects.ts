@@ -201,6 +201,7 @@ export function applyEffects(zone: Zone, by: Attacker, payload: Payload, dst: En
         if (hostile && dst.kind === 'enemy') addThreatTo(zone, dst, by.owner, 1);
         break;
       case 'ward': if (!hostile && dealt * f.share >= 1) applyAura(zone, dst, f.aura, by, zone.now, dealt * f.share); break;
+      case 'haul': if (hostile) haul(zone, by, dst, f); break;
       case 'taunt': if (dst.kind === 'enemy' && by.kind === 'player') tauntEnemy(zone, dst, by.id, f.ms); break;
       case 'splash': splash(zone, by, payload, dst, dealt * f.share, f.r, f.max); break;
       case 'leech': { const p = zone.players.get(by.id); if (p) giveHealth(zone, by, p, dealt * f.share, payload.abil ?? '', 'hot'); break; }
@@ -216,6 +217,16 @@ export function applyEffects(zone: Zone, by: Attacker, payload: Payload, dst: En
       default: break; // caster-side effects already ran in runSelfEffects
     }
   }
+}
+
+/** Nobody drags a champion about, nor what has no feet: those only feel the pull. */
+function haul(zone: Zone, by: Attacker, dst: Entity, f: { distance: number; seconds: number; hop: number }): void {
+  const src = zone.entities.get(by.id);
+  if (!src || isImmune(dst) || (dst.kind === 'enemy' && (dst.def.speed === 0 || dst.def.rank === 'champion' || dst.def.rank === 'boss'))) return;
+  const c = chargeAt(dst.move, src.move, src.radius + dst.radius, f);
+  if (c.distance < 0.5) return;
+  startDash(dst.move, c.dx, c.dz, c.distance, c.seconds, f.hop, c.rise);
+  emitAt(zone, { e: 'dash', id: dst.id }, dst.move.x, dst.move.z);
 }
 
 function splash(zone: Zone, by: Attacker, payload: Payload, dst: Entity, amount: number, r: number, max: number): void {

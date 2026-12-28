@@ -1,3 +1,5 @@
+import { onePercentAt, outfitBulk, outfitPoints } from '../frontline/gear/scale.ts';
+import { AT_HOME } from '../which.ts';
 import type { ArmorClass, ArmorSlot, GearSlot, ItemSlot, ItemStats, Rarity, StatId } from './types.ts';
 
 /**
@@ -10,7 +12,9 @@ import type { ArmorClass, ArmorSlot, GearSlot, ItemSlot, ItemStats, Rarity, Stat
  * Points are spent on stats at the prices below. tests: shared/test/items.test.ts, tests/bots/balance.ts.
  */
 export const BUDGET_PER_LEVEL = 3.1;
-export const itemPoints = (slot: ItemSlot, ilvl: number, rarity: Rarity): number => BUDGET_PER_LEVEL * SLOT_SHARE[slot] * (ilvl + 1) * RARITY_MULT[rarity];
+export const itemPoints = (slot: ItemSlot, ilvl: number, rarity: Rarity): number => (AT_HOME ? BUDGET_PER_LEVEL * SLOT_SHARE[slot] * (ilvl + 1) * RARITY_MULT[rarity] : SLOT_SHARE[slot] * outfitPoints(ilvl));
+/** The same for armour, which is not bought with points. */
+export const bulkOf = (ilvl: number, rarity: Rarity): number => (AT_HOME ? (ilvl + 1) * RARITY_MULT[rarity] : outfitBulk(ilvl));
 
 export const RARITY_MULT: Readonly<Record<Rarity, number>> = { common: 1, uncommon: 1.35, rare: 1.7, epic: 2.1, legendary: 2.4 };
 
@@ -54,7 +58,7 @@ export const RATING_IDS: readonly RatingId[] = ['crit', 'haste', 'guard', 'spiri
  * and nothing for the other two.
  */
 const PRICE: Readonly<Record<RatingId, number>> = { crit: 0.6, haste: 0.6, guard: 1.1, spirit: 0.6 };
-const onePercent = (level: number): number => 0.18 + 0.061 * level;
+const onePercent = (level: number): number => (AT_HOME ? 0.18 + 0.061 * level : onePercentAt(level));
 /** What a rating amounts to at a level: 0.05 is five percent. */
 export const ratingShare = (stat: RatingId, rating: number, level: number): number => rating / (PER_POINT[stat] * PRICE[stat] * onePercent(level) * 100);
 /** Nobody gets further than this with gear, talents and all. */
@@ -72,7 +76,8 @@ export const statPoints = (s: ItemStats): number => {
 
 /** Better things come from stronger enemies; whoever beat them should be able to wear them. */
 const AHEAD: Readonly<Record<Rarity, number>> = { common: 2, uncommon: 3, rare: 4, epic: 5, legendary: 5 };
-export const levelNeeded = (ilvl: number, rarity: Rarity): number => Math.max(1, Math.min(LAST_LEVEL, ilvl - AHEAD[rarity]));
+/** In the second world anybody may put on anything. */
+export const levelNeeded = (ilvl: number, rarity: Rarity): number => (!AT_HOME ? 1 : Math.max(1, Math.min(LAST_LEVEL, ilvl - AHEAD[rarity])));
 /** The best things there are lie beyond the last level, and are for people who have reached it. */
 const LAST_LEVEL = 50;
 

@@ -1,0 +1,7 @@
+/** Strength, ranks, weapons and wear of the second world. Start with docs/FRONTLINE-GEAR.md. */
+export * from './scale.ts';
+export * from './strength.ts';
+export * from './ranks.ts';
+export * from './kits.ts';
+export * from './abilities.ts';
+export * from './crude.ts';

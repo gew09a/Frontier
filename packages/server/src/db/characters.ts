@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { LOOK_SLOTS, starterGear, visibleGear, type ClassId, type EntityFull, type ZoneId } from '@frontier/shared';
+import { rankOf } from '@frontier/shared/frontline';
+import { AT_HOME, LOOK_SLOTS, starterGear, visibleGear, type ClassId, type EntityFull, type ZoneId } from '@frontier/shared';
 import { MAX_CHARACTERS, characterIdSchema, nameKey } from '@frontier/shared/validation';
 import { ApiError } from '../http/errors.ts';
 import { craftsFrom } from '@frontier/shared/crafts';
@@ -196,7 +197,7 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
         const tales = (await sql<TaleRow>('select tale_id, status, parts, again_at from character_tales where character_id = $1 order by changed_at, tale_id', [id])).rows, own = belongingsFrom(items.good);
         const rewards = sift((await sql<WaitingReward>('select id, payload from pending_rewards where character_id = $1 and claimed_at is null order by created_at, id', [id])).rows, (r) => earningsProblem(r.payload));
         await quarantine(sql, 'pending_rewards', rewards.bad.map((b) => ({ key: b.row.id, problem: b.problem })), id, log);
-        const chosen = talentsFrom(c.talents, c.class_id, c.level);
+        const chosen = talentsFrom(c.talents, c.class_id, AT_HOME ? c.level : rankOf(c.xp));
         if (chosen.problem) log(`talents of ${c.name} (${id}) forgotten: ${chosen.problem}`);
         return {
           id, name: c.name, classId: c.class_id, lease, version: Number(c.save_version), rewards: rewards.good, gaps: hasGaps(items.good), forgot: chosen.problem !== null, awayMs: c.away_ms, playedMs: c.played_ms,

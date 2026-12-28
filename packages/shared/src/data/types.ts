@@ -22,6 +22,8 @@ export type Effect =
   | { t: 'taunt'; ms: number }
   | { t: 'interrupt'; lockoutMs: number }
   | { t: 'resource'; amount: number }
+  /** The target comes to the caster, up to their skin, but no further than this. Whatever is too big or has roots stays where it is. */
+  | { t: 'haul'; distance: number; seconds: number; hop: number }
   /** `heading`: where the newest movement command walks, or straight ahead without one. `target`: up to it, however far that is; `seconds` is for the whole distance. */
   | { t: 'dash'; dir: 'back' | 'forward' | 'heading' | 'target'; distance: number; seconds: number; hop: number }
   | { t: 'summon'; enemy: string; count: number }

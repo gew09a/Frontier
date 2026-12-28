@@ -6,6 +6,8 @@ import type { FindKindId } from '../finds/types.ts';
 import { THINGS } from '../realm/things.ts';
 import { RIDE } from '../riding.ts';
 import type { ThingId } from '../vale/things.ts';
+import { KIT_ABILITIES, schooled } from '../frontline/gear/abilities.ts';
+import { AT_HOME } from '../which.ts';
 import { MAGE } from './abilities/mage.ts';
 import { RANGER } from './abilities/ranger.ts';
 import { WARRIOR } from './abilities/warrior.ts';
@@ -21,9 +23,12 @@ import type { AbilityDef, ClassId, PlayerAbilityDef } from './types.ts';
  * (talents/resolve.ts). Server, prediction and tooltips ask there. Look things up in here only for
  * what never changes: names, pictures, sounds.
  */
-export const ABILITIES: Readonly<Record<string, PlayerAbilityDef>> = Object.fromEntries([...WARRIOR, ...MAGE, ...RANGER].map((a) => [a.id, a]));
+/** In the second world they are learned by rank, and weapons bring some of their own. */
+function listed(all: readonly PlayerAbilityDef[]): readonly PlayerAbilityDef[] { return AT_HOME ? all : [...schooled(all), ...KIT_ABILITIES]; }
+export const ABILITIES: Readonly<Record<string, PlayerAbilityDef>> = Object.fromEntries(listed([...WARRIOR, ...MAGE, ...RANGER]).map((a) => [a.id, a]));
 
-const byClass: Readonly<Record<ClassId, PlayerAbilityDef[]>> = { warrior: [...WARRIOR], mage: [...MAGE], ranger: [...RANGER] };
+const of = (c: ClassId): PlayerAbilityDef[] => Object.values(ABILITIES).filter((a) => a.classId === c);
+const byClass: Readonly<Record<ClassId, PlayerAbilityDef[]>> = { warrior: of('warrior'), mage: of('mage'), ranger: of('ranger') };
 for (const list of Object.values(byClass)) list.sort((a, b) => a.slot - b.slot);
 /** In the order of the book. Those that come from talents last. */
 export function abilitiesForClass(classId: ClassId): readonly PlayerAbilityDef[] { return byClass[classId]; }

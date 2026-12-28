@@ -1,7 +1,9 @@
+import { BODY_HEALTH, bodyShare } from '../frontline/gear/scale.ts';
+import { AT_HOME } from '../which.ts';
 import type { ClassId } from '../data/types.ts';
 import type { Rng } from '../rng.ts';
 import { ITEM_BASES, madeFor, usableBy, BASE_LIST } from './bases.ts';
-import { CLOAK_ARMOR, PER_POINT, SHIELD_ARMOR, SUIT_ARMOR, SUIT_SHARE, RARITY_MULT, itemPoints, levelNeeded } from './budget.ts';
+import { CLOAK_ARMOR, PER_POINT, SHIELD_ARMOR, SUIT_ARMOR, SUIT_SHARE, bulkOf, itemPoints, levelNeeded } from './budget.ts';
 import { COUNTRY_COLOURS, MAKES, PALETTES, STYLES, bandOf, familiesOf, lookKey, type Band } from './looks.ts';
 import { nameOf } from './names.ts';
 import { PLAIN_SHARES, WEAPON_POWER, isArm, makerOf, profilesFor, sharesFor, type ProfileId, PROFILES, type Shares } from './profiles.ts';
@@ -45,7 +47,7 @@ const plainShares = (base: ItemBase, c?: ClassId): Shares => PLAIN_SHARES[c ?? (
  * one has a point. Always rounding the same way would take nearly all power off low-level gear and turn it into health.
  */
 export function statsOf(base: ItemBase, ilvl: number, rarity: Rarity, shares: Shares, quality = 1, crumb = 0.5): ItemStats {
-  const points = itemPoints(base.slot, ilvl, rarity) * quality, out: ItemStats = {}, s: Record<string, number> = { ...shares };
+  const points = itemPoints(base.slot, ilvl, rarity) * quality, out: ItemStats = {}, s: Record<string, number> = AT_HOME ? { ...shares } : withBody(base, ilvl, shares);
   if (isArm(base.slot) && (s.power ?? 0) < WEAPON_POWER) {
     const rest = 1 - (s.power ?? 0), k = (1 - WEAPON_POWER) / rest;
     for (const id of Object.keys(s)) s[id] = s[id]! * k;
@@ -68,9 +70,17 @@ export function statsOf(base: ItemBase, ilvl: number, rarity: Rarity, shares: Sh
   return out;
 }
 
+/** The second world: the part of it that stands for levels nobody has there. */
+function withBody(b: ItemBase, ilvl: number, shares: Shares): Record<string, number> {
+  const k = bodyShare(ilvl), hp = BODY_HEALTH[b.armor ?? (b.classes?.length === 1 ? ({ warrior: 'mail', ranger: 'leather', mage: 'cloth' } as const)[b.classes[0]!] : 'any')], out: Record<string, number> = {};
+  for (const [id, v] of Object.entries(shares)) out[id] = v * (1 - k);
+  out.power = (out.power ?? 0) + k * (1 - hp); out.hp = (out.hp ?? 0) + k * hp;
+  return out;
+}
+
 function armorOf(b: ItemBase, ilvl: number, rarity: Rarity): number {
   const per = b.armor ? SUIT_ARMOR[b.armor] * SUIT_SHARE[b.slot as ArmorSlot] : b.slot === 'back' ? CLOAK_ARMOR : b.weapon === 'shield' ? SHIELD_ARMOR : 0;
-  return per * (ilvl + 1) * RARITY_MULT[rarity];
+  return per * bulkOf(ilvl, rarity);
 }
 
 const SHADES: Readonly<Record<Rarity, readonly [from: number, to: number]>> = { common: [0, 0.6], uncommon: [0.15, 0.85], rare: [0.4, 1], epic: [0.55, 1], legendary: [0.55, 1] };

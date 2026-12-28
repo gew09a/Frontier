@@ -1,3 +1,5 @@
+import { talentPointsAt } from '../frontline/gear/ranks.ts';
+import { AT_HOME } from '../which.ts';
 import { MAX_LEVEL } from '../constants.ts';
 import { rankFromLevel, type Known } from '../data/training.ts';
 import type { ClassId } from '../data/types.ts';
@@ -5,12 +7,12 @@ import { NO_TALENTS, talentMods } from './mods.ts';
 import { TALENTS, TREES, type TalentInTree } from './trees/index.ts';
 import type { Build, Role, Talents, TreeDef } from './types.ts';
 
-/** One point per level from here on. */
-export const FIRST_TALENT_LEVEL = 5;
+/** One point per level from here on. In the second world every `level` in here is a rank (frontline/gear/ranks.ts). */
+export const FIRST_TALENT_LEVEL = AT_HOME ? 5 : 2;
 /** Points in the tree that open its next row. */
 export const POINTS_PER_ROW = 5;
 
-export const talentPoints = (level: number): number => Math.max(0, Math.min(level, MAX_LEVEL) - FIRST_TALENT_LEVEL + 1);
+export const talentPoints = (level: number): number => (AT_HOME ? Math.max(0, Math.min(level, MAX_LEVEL) - FIRST_TALENT_LEVEL + 1) : talentPointsAt(level));
 export const rankIn = (t: Talents, id: string): number => (Object.hasOwn(t, id) ? t[id]! : 0);
 export function pointsSpent(t: Talents): number { let n = 0; for (const id in t) n += t[id]!; return n; }
 /** In one tree; `above`: only in the rows above this one. */
@@ -67,7 +69,7 @@ export const onlyAdds = (now: Talents, next: Talents): boolean => Object.entries
 export function sameTalents(a: Talents, b: Talents): boolean { return a === b || (Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([id, r]) => b[id] === r)); }
 
 /** What a trainer asks for making all of it undone. */
-export const respecCost = (level: number): number => (level < FIRST_TALENT_LEVEL ? 0 : Math.round(12 * level ** 1.5));
+export const respecCost = (level: number): number => (!AT_HOME || level < FIRST_TALENT_LEVEL ? 0 : Math.round(12 * level ** 1.5));
 
 /** Everything somebody can do: what they were taught, and what comes from talents. The latter grows by itself. */
 export function knownWith(taught: Known, level: number, talents: Talents): Known {

@@ -1,4 +1,4 @@
-import { CLOSE_M, AURAS, GCD_MS, INPUT_RATE, SLIDE_CAST_MS, SPELL_QUEUE_MS, empowering, hasted, needsAgreement, resolveAbility, type Ability, type AbilityDef, type CastFailReason } from '@frontier/shared';
+import { AT_HOME, CLOSE_M, AURAS, GCD_MS, INPUT_RATE, SLIDE_CAST_MS, SPELL_QUEUE_MS, empowering, hasted, needsAgreement, resolveAbility, type Ability, type AbilityDef, type CastFailReason } from '@frontier/shared';
 import { finishWork } from '../../world/interact.ts';
 import { getOff } from '../../world/riding.ts';
 import type { CastIntent } from '../control.ts';
@@ -109,9 +109,9 @@ function resolveTarget(zone: Zone, p: PlayerEntity, def: Ability, id: number | n
 function check(zone: Zone, p: PlayerEntity, def: Ability, target: number | null): CastFailReason | null {
   if (p.state === 'dead') return 'dead';
   if (p.mods.stunned) return 'stunned';
-  if (!def.talent && p.level < def.levelReq) return 'level';
+  if (AT_HOME && !def.talent && p.level < def.levelReq) return 'level';
   // Those who never met a trainer know everything of their level, and nothing that takes a talent.
-  if (!p.build.known[def.id] && (p.skills !== null || def.talent)) return 'untrained';
+  if (!p.build.known[def.id] && (!AT_HOME || p.skills !== null || def.talent)) return 'untrained';
   if (def.needsPet && !houndOf(zone, p)) return 'noPet';
   return checkTarget(zone, p, def, target) ?? (p.self.res < def.cost ? 'resource' : null);
 }
