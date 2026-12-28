@@ -19,12 +19,50 @@ let ground: (x: number, z: number) => number = () => 0;
 
 /** The rim of the shelf is turned up a little, so that one sees where it ends. */
 const RIM = 0.55;
-export function shelfTop(f: Form, x: number, z: number): number {
+/**
+ * What lies on the shelf, in metres from its middle, east and south. The houses are built to her: two stand in folds between her legs, one she has grown over since, two lean on the torn edge.
+ * Between them roots of hers come up through the floor, and where none is it has sunk; the ways to the doors keep clear of both, or have worn the root down.
+ */
+interface Laid { huts: readonly (Omit<Hut, 'x' | 'y' | 'z'> & { at: Spot })[]; ways: readonly (readonly Spot[])[]; roots: readonly { r: number; p: readonly Spot[] }[]; hollows: readonly (readonly [x: number, z: number, r: number])[] }
+type Spot = readonly [x: number, z: number];
+const LAID: Readonly<Record<string, Laid>> = {
+  first: {
+    huts: [
+      { at: [9.6, -10.3], door: 266, wide: 1.9, long: 7.5, high: 3.7, eave: 1.15, lean: 0.05, bend: 0.3, of: 'fold' }, { at: [2.0, 5.3], door: 286, wide: 2.5, long: 8, high: 4.9, eave: 1.45, lean: -0.02, bend: 0, of: 'bark' },
+      { at: [8.6, 14.05], door: 292, wide: 2.15, long: 8, high: 4.2, eave: 1.3, lean: -0.07, bend: -0.5, of: 'fold' }, { at: [-5.7, -13.3], door: 35, wide: 1.6, long: 6.2, high: 3.3, eave: 1.0, lean: 0.09, bend: 0.7, of: 'rim' },
+      { at: [-14.6, -5.3], door: 155, wide: 1.95, long: 8.2, high: 3.8, eave: 1.35, lean: -0.06, bend: -0.6, of: 'rim' },
+    ],
+    ways: [[[3.4, -23.2], [1.5, -15], [-1.5, -8], [-3, -4], [-2.5, 1.5], [0.4, 5.7]], [[0.4, -12], [5, -11.2], [8.0, -10.4]], [[-2.5, 1.5], [-3.2, 7.5], [0.5, 12.6], [6.9, 14.7]], [[0, -11.4], [-3, -10.8], [-4.9, -12.2]], [[-3, -4], [-9, -5.8], [-13.7, -7.2]], [[-3.1, 6], [-7.5, 8.5], [-11.1, 11.5]]],
+    roots: [{ r: 0.44, p: [[2.0, 1.0], [-1.6, 0.2], [-5, 1.6], [-8.6, 0.6], [-11.5, 1.8]] }, { r: 0.40, p: [[4.2, 9.8], [-0.6, 9.8], [-3.2, 13.2], [-2.6, 17]] }, { r: 0.38, p: [[10.5, -5.6], [6.8, -5], [3.4, -6.6], [0.6, -5.9]] }, { r: 0.36, p: [[-14.5, -12.5], [-11.2, -10.2], [-8.2, -9.6], [-6.2, -7.4]] }, { r: 0.32, p: [[-17.6, 6.5], [-14, 6.2], [-10.6, 4.4], [-7.8, 4.9]] }, { r: 0.36, p: [[11.5, 16.9], [7.6, 18.2], [3.2, 18], [0.2, 19.2]] }],
+    hollows: [[2.4, -2.6, 2.0], [3.4, 16.2, 1.6], [-7.2, 14.8, 2.2], [-10.6, -1.6, 2.1], [-10.4, -13, 1.7]],
+  },
+};
+const NO_SHELF: Laid = { huts: [], ways: [], roots: [], hollows: [] };
+const laidOf = (f: Form): Laid => LAID[f.giant.id] ?? NO_SHELF;
+/** How far it is to a line of so many turns. */
+function toLine(l: readonly Spot[], x: number, z: number): number {
+  let d = Infinity; for (let i = 1; i < l.length; i++) { const [ax, az] = l[i - 1]!, ux = l[i]![0] - ax, uz = l[i]![1] - az, t = Math.min(1, Math.max(0, ((x - ax) * ux + (z - az) * uz) / (ux * ux + uz * uz))); d = Math.min(d, sq(x - ax - ux * t) + sq(z - az - uz * t)); } return Math.sqrt(d);
+}
+/** How far it is to where people have gone on the shelf. */
+export function toShelfWay(f: Form, x: number, z: number): number { const s = f.runner!.shelf; let d = 99; for (const l of laidOf(f).ways) d = Math.min(d, toLine(l, x - s.x, z - s.z)); return d; }
+const inWorld = (f: Form) => ([x, z]: Spot): { x: number; z: number } => ({ x: f.runner!.shelf.x + x, z: f.runner!.shelf.z + z });
+export const shelfWays = (f: Form): { x: number; z: number }[][] => laidOf(f).ways.map((l) => l.map(inWorld(f)));
+export const shelfRoots = (f: Form): { r: number; p: { x: number; z: number }[] }[] => laidOf(f).roots.map((q) => ({ r: q.r, p: q.p.map(inWorld(f)) }));
+export const shelfHollows = (f: Form): { x: number; z: number; r: number }[] => laidOf(f).hollows.map(([x, z, r]) => ({ ...inWorld(f)([x, z]), r }));
+/** Up over a root, down into a hollow: at most a foot either way. */
+function relief(f: Form, x: number, z: number, roots: boolean): number {
+  const l = laidOf(f); let y = 0, up = 0;
+  for (const [hx, hz, r] of l.hollows) { const q = (sq(x - hx) + sq(z - hz)) / (r * r); if (q < 1) y -= 0.30 * sq(1 - q); }
+  if (roots) for (const q of l.roots) { const w = 1.5 * q.r, d = toLine(q.p, x, z); if (d < w) { let way = 99; for (const p of l.ways) way = Math.min(way, toLine(p, x, z)); up = Math.max(up, 0.62 * q.r * (1 - sq(d / w)) * (0.3 + 0.7 * ease(0.5, 1.9, way))); } }
+  return y + up;
+}
+/** `roots`: with those that come up through it, as the feet have it; the floor between them is drawn without. */
+export function shelfTop(f: Form, x: number, z: number, roots = true): number {
   const r = f.runner!, s = r.shelf, d = hypot(x - s.x, z - s.z) / s.r; if (d > 1) return -Infinity;
-  if (d <= 0.86) return s.y;
+  const own = d < 0.92 ? relief(f, x - s.x, z - s.z, roots) * (1 - ease(0.86, 0.92, d)) : 0; if (d <= 0.86) return s.y + own;
   // Where the road comes in there is no rim, and the shelf dips under it, or one would stumble there.
   const a = aroundFrom(f, x, z, r.from - 0.4), side = Math.abs(hypot(x - f.giant.x, z - f.giant.z) - runnerOut(r, a)), mouth = a < r.to + 0.25 ? 1 - ease(RUNNER_HALF + 0.2, RUNNER_HALF + 3, side) : 0;
-  return s.y + sq((d - 0.86) / 0.14) * (RIM * (1 - mouth) - 0.4 * mouth);
+  return s.y + own + sq((d - 0.86) / 0.14) * (RIM * (1 - mouth) - 0.4 * mouth);
 }
 /** The back of the vine: hollow in the middle by two hundred years of wheels, and rounding off at the sides. Minus infinity beside it. */
 export function runnerTop(f: Form, x: number, z: number): number {
@@ -91,20 +129,28 @@ export function parapetOf(f: Form): Stalk[] {
   }
   return out;
 }
-/** Five houses: three that have grown out of her side, and two on the shelf's own edge. Down the valley nothing stands: that is where one looks out. */
-export interface Hut { x: number; y: number; z: number; r: number; /** Which way its door looks. */ door: number; leans: boolean }
-const LEANING: readonly (readonly [degrees: number, r: number])[] = [[264.5, 2.5], [281, 3.3], [298, 2.9]], FREE: readonly (readonly [out: number, side: number, r: number])[] = [[5, -15.2, 2.0], [14.6, -5.5, 2.4]];
+/** A house on the shelf: a low one with a long roof, its door in the gable. Down the valley none stands: that is where one looks out. */
+export interface Hut {
+  /** The middle of its front wall, on the floor. */ readonly x: number; readonly y: number; readonly z: number; /** Which way its door looks. */ readonly door: number;
+  /** Half as broad as it is between its walls; how far it goes back; how high its ridge lies over the door, and its eaves over the floor. */ readonly wide: number; readonly long: number; readonly high: number; readonly eave: number;
+  /** To the side with every metre of height; and how far its far end lies beside where it would, if it were straight. */ readonly lean: number; readonly bend: number;
+  /** What it leans on: a fold between two of her legs; her bark, which has grown on and round it; the torn edge of the shelf. */ readonly of: 'fold' | 'bark' | 'rim';
+}
 const built = new WeakMap<Form, Hut[]>();
 export function hutsOf(f: Form): Hut[] {
-  const s = f.runner?.shelf; if (!s) return []; const known = built.get(f); if (known) return known; const u = sin(s.turn), v = cos(s.turn);
-  const l = [
-    ...LEANING.map(([d, r]): Hut => { const a = (d * Math.PI) / 180, o = Math.max(barkOut(f, a, s.y + 0.8), barkOut(f, a, s.y + 2.6)) + r * 0.42; return { x: f.giant.x + sin(a) * o, z: f.giant.z + cos(a) * o, y: s.y, r, door: a, leans: true }; }),
-    ...FREE.map(([out, side, r]): Hut => { const x = s.x + u * out + v * side, z = s.z + v * out - u * side; return { x, z, y: s.y, r, door: atan2(s.x + u * 3 - x, s.z + v * 3 - z), leans: false }; }),
-  ];
-  built.set(f, l); return l;
+  if (!f.runner) return []; let l = built.get(f); if (!l) built.set(f, (l = laidOf(f).huts.map(({ at, door, ...h }) => ({ ...inWorld(f)(at), y: f.runner!.shelf.y, door: (door * Math.PI) / 180, ...h })))); return l;
 }
-/** A table with three seats, beside the place where one sees furthest. */
+/** A place in a house: `u` metres before its front wall, `v` to the side. */
+export const hutSpot = (h: Hut, u: number, v: number): { x: number; z: number } => ({ x: h.x + sin(h.door) * u + cos(h.door) * v, z: h.z + cos(h.door) * u - sin(h.door) * v });
+/** As broad as at its front it is not everywhere: those at the edge taper like a boat. */
+export const hutNarrow = (h: Hut, u: number): number => { const b = Math.min(1, Math.max(0, -u / h.long)); return h.of === 'rim' ? 1 - 0.55 * ease(0.35, 1.05, b) : 1 - 0.06 * b; };
+/** Metres from its walls, less than nothing inside. */
+export function toHut(h: Hut, x: number, z: number): number { const dx = x - h.x, dz = z - h.z, u = dx * sin(h.door) + dz * cos(h.door), v = dx * cos(h.door) - dz * sin(h.door), b = Math.min(1, Math.max(0, -u / h.long)); return Math.max(u, -h.long - u, Math.abs(v - h.bend * b * b) - h.wide * hutNarrow(h, u)); }
+/** A burr one can sit round, beside the place where one sees furthest. */
 export function tableSpot(f: Form): { x: number; y: number; z: number } | null { const s = f.runner?.shelf; if (!s) return null; const a = s.view + 0.62; return { x: s.x + sin(a) * 16.8, y: s.y, z: s.z + cos(a) * 16.8 }; }
+/** Two posts stand before every door: half the way between them, and how far out. */
+export const PORCH_HALF = 1.0;
+export const porchOf = (h: Hut): number => Math.max(0.62, 0.15 * h.high);
 /** Nobody goes over the edge who only walks. */
 const HOLDS_FROM = 1.3;
 export function collidersOf(f: Form): Collider[] {
@@ -121,10 +167,15 @@ export function collidersOf(f: Form): Collider[] {
   }
   const r = f.runner; if (!r) return out;
   for (const s of parapetOf(f)) if (s.drop > HOLDS_FROM) put(s.x, s.z, 0.55, 1.5, 'giant_leaf');
-  for (const h of hutsOf(f)) put(h.x, h.z, h.r * 1.08 + 0.1, 3, 'giant');
+  for (const h of hutsOf(f)) {
+    const at = (u: number, v: number, r: number): void => { const b = Math.min(1, Math.max(0, -u / h.long)), p = hutSpot(h, u, v + h.bend * b * b); put(p.x, p.z, r, 3, 'giant'); };
+    // To the drip of the eaves, for they hang lower than a head; the corners of the front; what carries the porch.
+    for (let u = 0.12 - (h.wide + 0.25); u > 0.6 - h.long; u -= 0.8 * h.wide * hutNarrow(h, u)) at(u, 0, h.wide * hutNarrow(h, u) + 0.25);
+    for (const q of [-1, 1]) { at(-0.32, q * (h.wide - 0.15), 0.42); at(porchOf(h), q * PORCH_HALF, 0.17); if (h.of === 'bark') { at(-0.9, q * (h.wide + 1.2), 0.85); at(-2.0, q * (h.wide + 2.6), 1.0); } }
+  }
   { const t = tableSpot(f)!; put(t.x, t.z, 0.7, 0.8, 'giant_leaf'); }
-  // Her bark beside the road, at the height of whoever walks there.
-  for (let a = r.from; a < r.to + 0.45; a += 0.028) { const y = a > r.to ? r.shelf.y : runnerHigh(r, a), o = Math.max(barkOut(f, a, y + 0.6), barkOut(f, a, y + 2.2)), x = X + sin(a) * (o - 0.95), z = Z + cos(a) * (o - 0.95); if (o > 20 && giantFloor(X + sin(a) * o, Z + cos(a) * o) > -1e9) put(x, z, 1.0, 9, 'giant'); }
+  // Her bark beside the road and at the back of the shelf, at the height of whoever walks there.
+  for (let a = r.from; a < r.to + 0.93; a += 0.028) { const y = a > r.to ? r.shelf.y : runnerHigh(r, a), o = Math.max(barkOut(f, a, y + 0.6), barkOut(f, a, y + 2.2)), x = X + sin(a) * (o - 0.95), z = Z + cos(a) * (o - 0.95); if (o > 20 && giantFloor(X + sin(a) * o, Z + cos(a) * o) > -1e9) put(x, z, 1.0, 9, 'giant'); }
   return out;
 }
 
