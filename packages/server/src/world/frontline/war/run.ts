@@ -15,6 +15,7 @@ import { atTheBanner, fightsOnTheRoad, rollOn, tendRoad, tendStragglers } from '
 import { runSoldiers } from './soldiers.ts';
 import { lendHand, setWar, warIn, type FrontWar, type Site } from './state.ts';
 import { changeOf, warFrom } from './save.ts';
+import { tendWard } from './ward.ts';
 import { sayNews, tellAll, tellNews } from './tell.ts';
 
 /**
@@ -26,7 +27,7 @@ const STEP_MS = 1000, SAVE_MS = 5000;
 export function beginWar(zone: Zone, o: { plan: FrontPlan; war?: War | null; tell: FrontWar['tell']; save?: FrontWar['save'] }): FrontWar {
   const war = o.war ?? newWar(o.plan, 0, zone.tick + 1), sites = new Map<NodeId, Site>();
   for (const id of idsOf(o.plan)) { const wire = wireNode(o.plan, war, id); sites.set(id, { id, wire, gist: gist(wire), layout: null, built: '', roster: [], life: '' }); }
-  const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), squads: new Map(), hornAt: new Map(), busy: new Map(), toldConvoys: '[]', hands: new Map(), history: [], ahead: [], aheadAt: zone.now };
+  const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), squads: new Map(), gates: new Map(), hornAt: new Map(), busy: new Map(), toldConvoys: '[]', hands: new Map(), history: [], ahead: [], aheadAt: zone.now };
   setWar(zone, f);
   const home = homeOf(o.plan);
   setSafe(zone, null, { node: null, x: home.x, z: home.z, r: home.r * 0.8, town: true });
@@ -80,6 +81,7 @@ function step(f: FrontWar, ms: number): void {
   for (const id of atTheBanner(f)) act(f, { t: 'there', convoy: id });
   const { wagons, held } = fightsOnTheRoad(f), r = advance(plan, f.war, { now: f.war.now + ms, online, near, acted, wagons, held });
   take(f, r.war, r.news);
+  for (const s of f.sites.values()) if (s.layout || f.gates.has(s.id)) tendWard(f, s);
   tendRoad(f); tendStragglers(f); tendBarracks(f, Math.min(ms, 2000));
   for (const c of f.war.convoys) if (c.ours && f.carts.has(c.id)) { const at = whereIs(plan, c); lendHand(f, `convoy:${c.id}`, [...zone.players.values()].filter((p) => p.state !== 'dead' && isActive(zone, p) && Math.hypot(p.move.x - at.x, p.move.z - at.z) < WITH_M)); }
   tellNews(f);
@@ -93,6 +95,7 @@ export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earn
   if (errand) {
     f.foes.delete(e.id);
     if (errand.t === 'banner') { lendHand(f, errand.node, earners); act(f, { t: 'foe', node: errand.node }); }
+    else if (errand.t === 'gate') lendHand(f, errand.node, earners);
     else if (errand.t === 'raid') { lendHand(f, `convoy:${errand.convoy}`, earners); act(f, { t: 'raider', convoy: errand.convoy }); }
     else { lendHand(f, `convoy:${errand.convoy}`, earners); act(f, { t: 'marcher', convoy: errand.convoy }); }
     return;

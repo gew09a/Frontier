@@ -9,6 +9,7 @@ import { cameIn, rouse, type Rousing } from './places/alarm.ts';
 import { alertIn, campMen, copyWar, isOurs, isWon, type ConvoyWar, type NodeWar, type War } from './state.ts';
 import { aheadOf, idsOf, isSeat, landDef, nodeOf } from './theatre.ts';
 import { WAR, growthOf } from './tuning.ts';
+import { wardStands } from './ward.ts';
 import { landOf, type FrontPlan, type Good, type LandDef, type LandId, type LandMode, type NodeId, type PlotKind } from './types.ts';
 
 /**
@@ -112,9 +113,9 @@ function theirs(s: Step, id: NodeId, n: NodeWar): void {
 const doors = (plan: FrontPlan, id: NodeId): NodeId[] => linksOf(plan, id).map((l) => l.to).filter((o) => landOf(o) === landOf(id));
 const fedBy = (plan: FrontPlan, w: War, id: NodeId): number => (isSeat(nodeOf(plan, id)) ? 1 + doors(plan, id).filter((o) => !isOurs(w.nodes[o])).length * WAR.keep.fed : 1);
 /** Why he stays inside although his camps are down; null: he comes. */
-export function whyInside(plan: FrontPlan, w: War, id: NodeId): 'fed' | 'rams' | 'men' | null {
+export function whyInside(plan: FrontPlan, w: War, id: NodeId): 'fed' | 'rams' | 'men' | 'ward' | null {
   if (isSeat(nodeOf(plan, id))) { if (doors(plan, id).some((o) => !isOurs(w.nodes[o]))) return 'fed'; if (doors(plan, id).some((o) => (w.nodes[o].plots.workshop ?? 0) < 1)) return 'rams'; }
-  return stillStand(plan, w, id) > 0 ? 'men' : null;
+  return stillStand(plan, w, id) > 0 ? 'men' : wardStands(plan, w, id) ? 'ward' : null;
 }
 /** All camps down: whoever commands there shows himself. */
 function callOut(s: Step, id: NodeId, n: NodeWar): void {
@@ -428,11 +429,12 @@ export type Deed =
   | { t: 'give'; node: NodeId; good: Good; n: number } /** By hand, without goods of one's own. */ | { t: 'load'; node: NodeId; n: number } | { t: 'build'; node: NodeId; ms: number }
   /** So many of a garrison march off with somebody, and so many of them have come back. */ | { t: 'muster'; node: NodeId; n: number } | { t: 'home'; node: NodeId; n: number }
   /** A piece of gear for the soldiers there; and so many of them have fought for so long in what they were given. */ | { t: 'spare'; node: NodeId; item: ItemInstance } | { t: 'worn'; node: NodeId; men: number; ms: number }
+  /** The ward in its gate has been spoken down; so many have come out at whoever was at it. */ | { t: 'ward'; node: NodeId } | { t: 'sally'; node: NodeId; men: number }
   /** By hand of whoever tries it out, or of the game master. */
   | { t: 'wake'; node: NodeId; to: NodeWar['ready'] }
   | { t: 'phase'; node: NodeId; to: NodeWar['phase'] } | { t: 'attack'; to: NodeId; men?: number } | { t: 'alert'; n: number; /** Everywhere, if none is named. */ land?: LandId } | { t: 'raid'; convoy?: number };
 
-export const INSIDE = { fed: 'He sits behind his walls as long as a road still feeds him.', rams: 'His gate wants rams. Both places before it need a workshop.', men: 'He still has men to send. They will be here in a moment.' } as const;
+export const INSIDE = { fed: 'He sits behind his walls as long as a road still feeds him.', rams: 'His gate wants rams. Both places before it need a workshop.', men: 'He still has men to send. They will be here in a moment.', ward: 'A ward hangs in his gate, and he stays behind it. It takes more than one voice to speak it down.' } as const;
 /** Why nobody can plant a banner there; null: go on. */
 export function whyNotPlant(plan: FrontPlan, w: War, id: NodeId): string | null {
   const n = w.nodes[id];
@@ -484,6 +486,8 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
     case 'home': { const n = w.nodes[d.node]; if (isOurs(n)) n.garrison += d.n; break; }
     case 'spare': { const n = w.nodes[d.node]; if (isOurs(n)) n.armoury = lay(n.armoury ?? NO_ARMOURY, d.item); break; }
     case 'worn': { const n = w.nodes[d.node]; if (n.armoury) n.armoury = used(n.armoury, d.men, d.ms); break; }
+    case 'ward': { const n = w.nodes[d.node]; if (!wardStands(plan, w, d.node)) break; n.wardDown = now; stirUp(plan, w, d.node, WAR.alert.captain, now); news.push({ t: 'wardDown', node: d.node }); callOut(s, d.node, n); break; }
+    case 'sally': w.budget[d.node] = Math.max(0, (w.budget[d.node] ?? 0) - d.men / force(w)); break;
     case 'raider': { const c = w.convoys.find((o) => o.id === d.convoy); if (c?.ambush) c.ambush.men = Math.max(0, c.ambush.men - 1); break; }
     case 'guard': { const c = w.convoys.find((o) => o.id === d.convoy); if (c) c.guard = Math.max(0, c.guard - 1); break; }
     case 'marcher': {

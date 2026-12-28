@@ -16,6 +16,7 @@ export interface FrontWar {
   carts: Map<number, Cart>;
   /** Without orders, until nobody sees them go. */ stragglers: Set<number>;
   /** Who marches with whom, by the player's entity id, and when each may blow the horn again. */ squads: Map<number, Squad>; hornAt: Map<number, number>;
+  gates: Map<NodeId, Gate>;
   /** Whoever works at something goes on by himself until he moves: what he has just finished, by the player's entity id. */ busy: Map<number, number>;
   toldConvoys: string;
   /** Zone time at which somebody last did something for a node or a wagon, by entity id: they get something for it. */
@@ -30,13 +31,16 @@ export interface Site {
   /** Who of each outer camp is alive, by his number. */ roster: boolean[][];
   /** What lives there, as text: when it changes the cells round it are asked again. */ life: string;
 }
-export type Errand = { t: 'banner'; node: NodeId } | { t: 'raid'; convoy: number } | { t: 'march'; convoy: number };
+export type Errand = { t: 'banner'; node: NodeId } | { t: 'raid'; convoy: number } | { t: 'march'; convoy: number } | /** Out of a gate, at whoever speaks before it. `gripped`: he has picked one; `idle`: since when nobody has been there to fight, `back`: on his way in again. */ { t: 'gate'; node: NodeId; gripped?: true; idle?: number; back?: true };
+/** What hangs in a gate of theirs, by entity ids: the ward, the circle before it. `inside`: where they come out. */
+export interface Gate { ward: number; circle: number; x: number; z: number; inside: { x: number; z: number }; spokenAt: number | null; nextAt: number; sallies: number }
 export interface Soldier {
   /** Where he belongs, and which way he looks there; those with a wagon walk beside it. */
   post: { x: number; z: number; yaw: number }; route: readonly { x: number; z: number }[] | null; leg: number; rest: number;
   node: NodeId | null; convoy: number | null; aside: number; behind: number;
   /** Marches with this player, by entity id (horn.ts). */ squad: number | null;
   /** So much better than the camp's own is what he wears: health and blows alike. */ strong: number;
+  /** He is speaking (ward.ts), and fights nobody who does not hold him. */ speaks?: boolean;
   foe: number | null; lookAt: number; strikeAt: number; side: number;
   /** 0 to 1, and until when he lies there. */ hurt: number; downUntil: number;
 }

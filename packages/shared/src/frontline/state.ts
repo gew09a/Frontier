@@ -24,6 +24,7 @@ export interface NodeWar extends NodeState {
   /** Since when it has been ours, or theirs; last time anything happened there. */ ownSince: number; stirredAt: number;
   /** Next wagon with its good. */ supplyAt: number;
   /** Spare gear people have handed in for its soldiers (gear/armoury.ts); left out: none. */ armoury?: Armoury;
+  /** When the ward in its gate was spoken down last (ward.ts). */ wardDown?: number;
   /** Since when no enemy has been next door; null: one is. */ calmSince: number | null;
 }
 export interface Ambush { /** Metres along the present way. */ at: number; men: number; from: NodeId; /** They have come out. */ out: boolean }

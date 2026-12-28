@@ -1,4 +1,4 @@
-import { advance, deed, depthOf, homeOf, idsOf, isOurs, linksOf, newWar, whyNotPlant, type Around, type Deed, type News, type NodeId, type War } from '@frontier/shared/frontline';
+import { advance, deed, depthOf, homeOf, idsOf, isOurs, linksOf, newWar, whyInside, whyNotPlant, type Around, type Deed, type News, type NodeId, type War } from '@frontier/shared/frontline';
 import type { FrontPlan } from '@frontier/shared/frontline';
 import { FIELD } from './frontField.ts';
 
@@ -38,6 +38,8 @@ export function play(people: number, hours: readonly [number, number], days: num
       if (!target || go(target)) continue;
       const n = g.war.nodes[target], camp = n.camps.findIndex((c) => c.men > 0);
       if (n.captain === 'out') { q.duel = target; q.until = g.war.now + 30_000 + 120_000 / size; continue; }
+      // The ward in the gate is spoken down as soon as nothing else keeps him inside.
+      if (camp < 0 && whyInside(plan, g.war, target) === 'ward') { g.do({ t: 'ward', node: target }); q.until = g.war.now + 45_000; continue; }
       // A fight with one or two of them, and the breath after it.
       if (camp >= 0) g.do({ t: 'camp', node: target, camp });
       q.until = g.war.now + 8000 + 18_000 / size;
