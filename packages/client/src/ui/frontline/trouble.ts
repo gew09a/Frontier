@@ -1,5 +1,5 @@
 import { ENEMIES, regionAt } from '@frontier/shared';
-import { FRONT_PLAN, TROUBLES, nodeOf, troubleBoard, troubleSpot, whoIn, type WireTrouble } from '@frontier/shared/frontline';
+import { FRONT_PLAN, TROUBLES, nodeOf, stageNow, troubleBoard, troubleSpot, whoIn, type WireTrouble } from '@frontier/shared/frontline';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { foeIcon } from '../icons/index.ts';
 import type { Ui } from '../ui.ts';
@@ -7,7 +7,7 @@ import type { Ui } from '../ui.ts';
 /** Trouble behind the lines on the map, beside it, and on the board over the place (frontline/sign.ts). */
 export const faceOf = (t: WireTrouble): string => { const p = troubleSpot(FRONT_PLAN, t), id = whoIn(TROUBLES[t.kind].face, regionAt(p.x, p.z), 0); return foeIcon(Object.hasOwn(ENEMIES, id) ? id : 'unknown'); };
 /** The one I stand at. */
-export function troubleHere(list: readonly WireTrouble[], x: number, z: number): WireTrouble | null { return list.find((t) => { const p = troubleSpot(FRONT_PLAN, t); return Math.hypot(p.x - x, p.z - z) < p.r + 38; }) ?? null; }
+export function troubleHere(list: readonly WireTrouble[], x: number, z: number): WireTrouble | null { return list.find((t) => { const p = troubleSpot(FRONT_PLAN, t); return Math.hypot(p.x - x, p.z - z) < p.r + stageNow(t).far + 24; }) ?? null; }
 const SIZE = 25;
 export interface TroubleLayer { place(toX: (x: number) => number, toY: (z: number) => number, inside: (x: number, y: number) => boolean): void }
 export function createTroubleLayer(ui: Ui, pins: HTMLElement): TroubleLayer {

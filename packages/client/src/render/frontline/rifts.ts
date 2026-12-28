@@ -4,7 +4,7 @@ import { marvels } from '../env/continent/marvels.ts';
 import { createPortal } from './portal.ts';
 
 /** A tear is a piece of the hole we came by, with the same burning town behind it: small, as high as a house, as high as the trees. */
-const SIZE = [0.2, 0.34, 0.52] as const, DEEP = 0.15;
+const SIZE = [0.27, 0.42, 0.6] as const, DEEP = 0.15;
 const up = new Map<string, string>();
 /** Always all the trouble there is. What it is about comes and goes with it. */
 export function showRifts(list: readonly WireTrouble[]): void {
