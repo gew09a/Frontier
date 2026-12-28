@@ -49,7 +49,7 @@ const TIN: Piece = about({
 
 // ── From Drywell, where they queue ──
 const AFTER: Piece = about({
-  roams: true, meant: from(25), id: 'afteryou', title: 'What Is It For?', body: 'folk_farmer', name: 'A Man Who Is After You', comes: 'A man has stopped behind you. When you go on, he goes on',
+  roams: true, meant: from(25), id: 'afteryou', title: 'Third in Line', body: 'folk_farmer', name: 'A Man Who Is After You', comes: 'A man has stopped behind you. When you go on, he goes on',
   opens: [['I\'m after you.', 2200], ['I don\'t know yet what it\'s for. One gets in early.', 3000], ['The best things I\'ve had, I didn\'t know what they were till I was third.', 3600]],
   goes: 'You\'ve moved UP! Wait! I\'m COMING!', left: 'He is standing where you stood, and looking to see what there was.',
   stands: 'He has put down a stone behind you, and is sitting on it',

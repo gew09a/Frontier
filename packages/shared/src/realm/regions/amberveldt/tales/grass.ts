@@ -64,7 +64,7 @@ export const GRASS: Readonly<Record<string, TaleDraft>> = {
     text: 'There is a post to the west, with marks on a board. Our children are taken to see it. And there is a man of yours who guards a wire. There is no wire.\n\nWould you read the one, and ask the other?',
     calls: 'I think that it says who lives there! Do not tell me yet, if you know!',
     wait: 'I think that it is a name. I think that it says who lives there. Do not tell me yet, if you know.',
-    done: '"Trespassers will be prosecuted." But it is the same grass on the other side! It said to everybody, do not come. And everybody came. We brought the children, and food. It must have been confused.\n\nThe man has a kite. He let me hold the string.',
+    done: '"Trespassers will be prosecuted." But it is the same grass on the other side! It said to everybody, do not come. And everybody came. It must have been confused.\n\nThe man has a kite. He let me hold the string.',
     goals: [find('notice_3', 'What is on the board'), find('deserter_1', 'The one who guards a wire')], pay: { gear: ['wrists', 'feet', 'offhand'] },
   },
   to_lean_on: {

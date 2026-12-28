@@ -5,10 +5,10 @@ import type { TaleDraft } from '../../../draft.ts';
 export const ROPE: Readonly<Record<string, TaleDraft>> = {
   fell_off: {
     page: 6, level: 26, name: 'Mind My Uncle', giver: 'sefa', after: ['place_stones'],
-    text: 'You can\'t bury anybody here, it burns. So we box them, and bring them along. Four came off at the Kettles, bump, bump, and you can\'t stop this once it\'s rolling.\n\nWould you fetch them? One\'s my uncle. He\'ll have a chip out.',
+    text: 'You can\'t bury anybody here, it burns. So we box them. Four came off at the Kettles, bump, bump, and you can\'t stop this once it\'s rolling.\n\nWould you fetch them? One\'s my uncle. He\'ll have a chip out.',
     calls: 'Bend your knees, and say good morning!',
     wait: 'Back along the road, where the ground\'s gone round. If they\'ve landed upside down, they\'ll be cross. Turn them over first.',
-    done: 'There he is, the old devil. Put him next to Mrs. Arkle, she won\'t stand any nonsense.\n\nYou\'re the first who\'s lifted one of these but me since it was meant to be my last day. Eleven years. It was only till somebody took the rope.',
+    done: 'There he is, the old devil. Put him next to Mrs. Arkle, she won\'t stand any nonsense.\n\nYou\'re the first but me who\'s lifted one of these in eleven years. It was only till somebody took the rope.',
     goals: [use('grave_box', 4, 'Graves lifted back', 'kettles')], pay: { gear: ['hands', 'waist'] },
   },
   pepper: {
@@ -16,7 +16,7 @@ export const ROPE: Readonly<Record<string, TaleDraft>> = {
     text: 'Hear them? Hoo hoo hoo. Forty paces back, waiting for one to come off. Here\'s pepper. Put one down, and do its nose, for the others to find. Seven.\n\nThen show that bone of yours to the cow doctor, up on the clay.',
     calls: 'Stand upwind! I should have said that first!',
     wait: 'Stand upwind. I should have said that first. Are your eyes all right?',
-    done: 'Give it here. That\'s a knuckle. Left fore, and it\'s warm. It\'s been sixty years, and it\'s warm!\n\nThat\'s off one of mine. Who\'s been scratching squares in my patient? You smell of pepper. Don\'t touch your eyes. No, too late, they all do.',
+    done: 'Give it here. That\'s a knuckle. Left fore, and it\'s warm. It\'s been sixty years, and it\'s warm!\n\nWho\'s been scratching squares in my patient? You smell of pepper. Don\'t touch your eyes. No, too late, they all do.',
     goals: [useOn('Pinch of Pepper', 'Peppering its nose', 'dead', ['laugher', 'laugher_dam'], 7, 'Laughers peppered', 'laughing_road')], pay: { gear: ['head', 'chest'] },
   },
   merry: {

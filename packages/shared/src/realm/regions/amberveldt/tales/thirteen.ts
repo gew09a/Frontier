@@ -4,11 +4,11 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The Saighe, their bag, and what is not in it. Levels 26 to 30. */
 export const THIRTEEN: Readonly<Record<string, TaleDraft>> = {
   carry_one: {
-    page: 4, level: 25, name: 'Chest Deep', giver: 'rain', ender: 'halda', after: ['muddy_sticks'],
-    text: 'This stick was Sit Down, Mother\'s. She was a hundred and four, and she has six places left in the old grass.\n\nPush until it stops, and remember the number. Then say them at Drywell, to the Ollen. They know whose turn it is.',
+    page: 4, level: 25, name: 'Chest Deep', giver: 'rain', ender: 'halda', after: ['muddy_sticks'], weight: 1.3,
+    text: 'This stick was Sit Down, Mother\'s. She has six places left in the old grass.\n\nPush until it stops, and remember the number. Then say them at Drywell, to the Ollen. They know whose turn it is.',
     calls: 'One says it once, and remembers it! It is not hard work!',
     wait: 'Where the grass is trodden there is a spot. Push until it stops. It goes a long way.',
-    done: 'First, who\'s last? You say "I am." Second, say them again. Nine, nine, ten, eight, ten, eleven. That\'s over your head.\n\nThird, that grass has been waiting for its turn for thirty years, and nobody\'s told it who it\'s after. That isn\'t manners.',
+    done: 'First, who\'s last? Second, say them again. Nine, nine, ten, eight, ten, eleven. That\'s over your head.\n\nThird, that grass has been waiting for its turn for thirty years, and nobody\'s told it who it\'s after. That isn\'t manners.',
     goals: [use('measuring_spot', 6, 'Places measured', 'the_lie')], pay: { gear: ['legs', 'feet'] },
   },
   a_door: {
@@ -40,7 +40,7 @@ export const THIRTEEN: Readonly<Record<string, TaleDraft>> = {
     text: 'Ten thousand of them, sixty years ago, with the grass on fire behind them. A herd in a fire goes every which way. These are in rows.\n\nTake a sight along the horns, six of them. Then ask the horse people what\'s out there.',
     calls: 'Down the left horn! And don\'t let them get behind you, it\'s undignified!',
     wait: 'Down the left horn. Some of them still walk about. Don\'t let them get behind you, it\'s undignified.',
-    done: 'This is Soup. Who are you with? Ah. Somebody get them a drink.\n\nSouth-west, were they? That\'s water. That\'s the lake at Haysend, and somebody\'s fence in the way. Soup says the grass there smells wrong. It\'s been smelling wrong for years.',
+    done: 'This is Soup. Who are you with? Ah. Somebody get them a drink.\n\nSouth-west, were they? That\'s the lake at Haysend, and somebody\'s fence in the way. Soup says the grass there\'s been smelling wrong for years.',
     goals: [use('standing_beast', 6, 'Bearings taken', 'clay_ground'), kill(['clay_ram', 'clay_drover'], 6, 'Baked beasts broken', 'clay_ground')], pay: { gear: ['head', 'shoulders'] },
   },
   one_short: {

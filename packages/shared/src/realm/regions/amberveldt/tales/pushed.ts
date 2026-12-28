@@ -108,7 +108,7 @@ export const PUSHED: Readonly<Record<string, TaleDraft>> = {
     text: 'One of us carries two banners. He was called Khesh. A man in grey asked him, "Whose river is that?" He said, "Yours, if you like." It was a joke. It was hot.\n\nThe man had it written down. Tell the one with Soup.',
     calls: 'Do not leave out that it was hot! He was not wicked! He was hot!',
     wait: 'You have left out "It was hot". It matters. He was not wicked. He was hot.',
-    done: 'He sold it for a joke? That\'s not nothing. He stands on the wall there at night, with a flag in each hand, and holds them as far apart as he can.\n\nSoup, we\'ll have to do something about this. He says after supper.',
+    done: 'He sold it for a joke? He stands on the wall there at night, with a flag in each hand, and holds them as far apart as he can.\n\nSoup, we\'ll have to do something about this. He says after supper.',
     goals: [see('Tell Bettan, and Soup')], pay: { gear: ['ring', 'trinket'] },
   },
   they_remember: {
