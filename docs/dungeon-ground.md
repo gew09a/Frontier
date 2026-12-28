@@ -261,6 +261,9 @@ Act `{ t: 'send', pack, to: mark, ms }`: they go there, stay, and go back to wha
 **What has been left out.** `{ t: 'if', has: 'pack:ringers:down', not: 'use:candle_3', do, else }`, also in the phases of a boss: that is how the last one knows who is still on duty. `{ t: 'word', word }` says a word of
 your own. A `line` on the floor says `line:<id>` when somebody steps over it, and not when he jumps. A boss can have enough: `{ t: 'away' }`, and `boss:<id>:away` happens instead of `down`.
 
+**People who are nobody's enemies.** `folk`: a body, a place, what he is at, a round with stops. Nobody can speak to him or strike him; he is drawn, and the drawing side asks `folkAt(f, now - state.startedAt, out)` where he is, so he costs the server
+nothing and everybody sees him in the same place. `waits` and `until`: when he comes and goes. He goes from corner to corner in a straight line.
+
 **Being carried.** A fixture with `rides` (and `leads`): a boat, a basket, a line across a ward. `line` is x, z and height of whoever is on it; `boards: 2500` waits so long and takes along whoever stands within 4 m.
 One looks about, has no hand free, and nobody strikes. The drawing side: `state.riders[entity]` with `rideOf`, `onRide`.
 
@@ -358,7 +361,7 @@ the way through each, packs, how many of them can be gone round, and where 30 m 
 | Floors that go up and down by a cord or a clock (`lifts`), air that lifts or lets one down slowly (`vents`), wind that carries whoever jumps (`winds`) | stands, tested on the server |
 | Land cut out of the country (`country`) | stands, tested against the real country (`server/test/countryDungeon.test.ts`) |
 | The proof-reader knows clocks, senses, rounds, calls, lines, lifts, rides | stands, tested (`shared/test/widePulse.test.ts`) |
-| People who are nobody's enemies (`folk`) | in work |
+| People who are nobody's enemies (`folk`): where they are | stands, tested; nobody draws them yet |
 | Map by `sheets`, stretches, the measure, the proof-reader for all of it | after it |
 
 **Steps onto a floor.** Whoever walks against a floor whose side stands no more than 0.45 m above the land steps up onto it: a doorstep, a quay, a pavement need no ramp. For enemies the same.

@@ -52,6 +52,10 @@ export function checkDungeon(written: DungeonDef): string[] {
     for (const k of l.loose ?? []) if (!(k in l.levels)) say(`lift ${l.id} is loose at unknown ${k}`); if (l.rise && l.shape.length !== 4) say(`lift ${l.id} leans, and has not four corners`);
     for (const [at, list] of Object.entries(l.gates ?? {})) { if (!(at in l.levels)) say(`lift ${l.id}: gates at unknown ${at}`); for (const g of list) if (!gates.has(g)) say(`lift ${l.id}: unknown gate ${g}`); }
   }
+  for (const f of def.folk ?? []) {
+    if (!rooms.has(f.room)) say(`${f.id} is in unknown room ${f.room}`); if (!g.inside(f.x, f.z)) say(`${f.id} is outside of the building`);
+    f.round?.line.forEach(([x, z], i) => { if (!g.inside(x, z)) say(`corner ${i} of the round of ${f.id} is outside of the building`); }); if (f.round?.halts || f.round?.stops?.some((s) => s.until || s.word)) say(`${f.id} is only drawn: he waits for no clock and says no word`);
+  }
   for (const h of def.hiding?.by ?? []) if (!def.props.some((p) => p.kind === h)) say(`nobody can hide beside a ${h}: there is none`);
 
   // ── Places ──

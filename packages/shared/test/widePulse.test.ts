@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkDungeon } from '../src/dungeons/check.ts';
-import { clockAt, onRide, rideOver, type DungeonDef, type RideDef } from '../src/index.ts';
+import { clockAt, folkAt, onRide, rideOver, type DungeonDef, type FolkDef, type FolkNow, type RideDef } from '../src/index.ts';
 import { DEF } from './valley.ts';
 
 /** What the proof-reader says of what a place goes by, and the plain sums behind it. */
@@ -36,5 +36,12 @@ describe('the time alone', () => {
     const r: RideDef = { line: [[0, 0, 0], [30, 0, 6], [30, 40, 6]], seconds: 10 }, w = { fixture: 'boat', from: 0, seat: 0 }, at = { x: 0, y: 0, z: 0, yaw: 0 }; let was = { ...at }, first = 0, most = 0, whole = 0;
     for (let t = 100; t <= 10_000; t += 100) { onRide(r, w, t, at); const d = Math.hypot(at.x - was.x, at.y - was.y, at.z - was.z); if (!first) first = d; most = Math.max(most, d); whole += d; was = { ...at }; }
     expect(first).toBeLessThan(most / 8); expect(most).toBeLessThan(0.85); expect(whole).toBeCloseTo(Math.hypot(30, 6) + 40, 0); expect(Math.hypot(at.x - 30, at.y - 6, at.z - 40)).toBeLessThan(1e-6); expect(rideOver(r, w, 10_000)).toBe(true); expect(rideOver(r, w, 9999)).toBe(false);
+  });
+  it('tells where somebody is who has all day, and what he is at', () => {
+    const f: FolkDef = { id: 'washer', look: 'folk_farmwife', room: 'valley', x: 0, z: 0, doing: 'sweep', round: { line: [[0, 0], [12, 0]], pace: 1.2, stops: [{ at: 0, ms: 4000 }, { at: 1, ms: 6000, doing: 'talk' }] } }, out: FolkNow = { x: 0, z: 0, yaw: 0, walks: false, doing: null };
+    const at = (ms: number): FolkNow => ({ ...folkAt(f, ms, out) });
+    expect(at(1000)).toMatchObject({ x: 0, walks: false, doing: 'sweep' }); expect(at(9000)).toMatchObject({ walks: true, doing: null }); expect(at(9000).x).toBeCloseTo(6, 5); expect(at(15_000)).toMatchObject({ x: 12, walks: false, doing: 'talk' }); expect(at(25_000).x).toBeCloseTo(6, 5); expect(at(30_500)).toMatchObject({ x: 0, doing: 'sweep' });
+    let was = at(0), jump = 0; for (let t = 50; t < 90_000; t += 50) { const p = at(t); jump = Math.max(jump, Math.hypot(p.x - was.x, p.z - was.z)); was = p; } expect(jump).toBeLessThan(0.07);
+    expect({ ...folkAt({ ...f, round: undefined }, 9999, out) }).toMatchObject({ x: 0, z: 0, walks: false, doing: 'sweep' });
   });
 });
