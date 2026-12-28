@@ -26,7 +26,7 @@ export interface DamageSpec {
 
 /** Nothing gets through: evading enemies, respawn protection, god mode. */
 export function isImmune(dst: Entity): boolean {
-  return dst.state === 'evade' || dst.mods.taken <= 0 || (dst.kind === 'player' && dst.god);
+  return dst.state === 'evade' || dst.mods.taken <= 0 || (dst.kind === 'player' && (dst.god || dst.aboard));
 }
 
 /** Share of a blow that a shield takes off it. */
