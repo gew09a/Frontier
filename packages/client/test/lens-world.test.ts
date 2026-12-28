@@ -19,6 +19,7 @@ describe('the world as the camera knows it', () => {
   });
   it('shows what stands on my floor in its true place, and not the walls of the street far below', () => {
     stand(4, -6, walk); const near = lens.query(4, -6, 3); expect(near.length).toBeGreaterThan(0); expect(near.every((c) => Math.abs(c.x) < 100)).toBe(true); expect(near.some((c) => c.tag === 'parapet')).toBe(true); expect(near.filter((c) => c.tag === 'rock' && (c.y ?? 0) + c.h < 11)).toEqual([]);
+    expect(lens.query(onSheet(4, walk), -6, 3)).toEqual(world.query(onSheet(4, walk), -6, 3)); expect(lens.height(onSheet(4, walk), -6)).toBe(11);
   });
   it('the lens does not go through the bridge over me, and hangs over its side when I am on it', () => {
     const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 500), orbit = createOrbitCamera(camera, { shake: false, mouseSensitivity: 1 } as unknown as ClientSettings), look = (yaw: number, pitch: number): void => { orbit.setWorld(lens); orbit.snap(yaw); orbit.pitch = pitch; for (let i = 0; i < 120; i++) orbit.update(1 / 60, me.x > 1000 ? me.x - onSheet(0, walk) : me.x, me.y, me.z); };

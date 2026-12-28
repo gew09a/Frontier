@@ -22,6 +22,6 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  * rather not know. It begins and ends on a drum in the Muster Fields. NOTES.md has the plan, and the two dungeons.
  */
 export const DAWNREACH = region({
-  id: 'dawnreach', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
+  id: 'dawnreach', thread: 'A letter for Tom Pole, address {n} of {of}', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
   tales: { ...STRAW, ...LETTERS, ...LEAVE, ...PROMISES, ...BOOTS, ...EVENING, ...ROLL, ...COUNTRY, ...HOUSESTYLE, ...OUT, ...HATBOX, ...ONWARD }, tasks: TASKS,
 });

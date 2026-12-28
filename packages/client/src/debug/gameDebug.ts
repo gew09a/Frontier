@@ -45,7 +45,7 @@ export function installGameDebug(game: Game): GameDebug {
     return {
       id: e.id, kind: e.kind, def: e.def, name: e.name, level: e.level, x: e.x, y: e.y, z: e.z, yaw: e.yaw, speed: e.speed,
       hp: e.hp, maxHp: e.maxHp, state: e.state, target: e.target, cast: e.cast, hostile: e.hostile, hasView: e.view !== null,
-      lootable: e.lootable, auras: e.auras.map((a) => a.id), meta: e.meta,
+      lootable: e.lootable, auras: e.auras.map((a) => a.id), meta: e.meta, sheet: e.sheet ?? 0,
       distance: me ? Math.hypot(e.x - me.x, e.z - me.z) : 0,
     };
   };
@@ -60,7 +60,7 @@ export function installGameDebug(game: Game): GameDebug {
         id: p.id, name: p.name, classId: state.classId, level: p.level, x: p.x, y: p.y, z: p.z, yaw: p.yaw,
         hp: p.hp, maxHp: p.maxHp, resource: state.self?.res ?? 0, state: p.state,
         auras: p.auras.map((a) => a.id), combat: state.self?.combat ?? false, auto: state.self?.auto ?? false, xp: state.self?.xp ?? 0,
-        stats: state.self?.stats ?? null, node: state.currentNode, server: { ...session.confirmed },
+        stats: state.self?.stats ?? null, node: state.currentNode, sheet: p.sheet ?? 0, server: { ...session.confirmed },
       };
     },
     get target() { return state.targetId === null ? null : describe(state.targetId); },

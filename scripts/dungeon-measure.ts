@@ -11,7 +11,8 @@ for (const id of ids) {
   const def = DUNGEONS[id], t = performance.now(), m = measureDungeon(def), wrong = checkDungeon(def);
   console.log(`\n${def.name} (${id})`);
   say('ground', `${m.ground.toLocaleString('en')} m2`, m.ground >= 30_000, '30,000 to 70,000');
-  say('door to last boss', m.way ? `${m.way.metres} m${m.way.legs > 1 ? ` in ${m.way.legs} pieces` : ''}, as the crow flies ${Math.round(m.way.metres * m.way.straight)}` : 'no way', !!m.way && m.way.metres >= 800 && m.way.straight < 0.6, '800 to 1400, never one straight line');
+  say('door to last boss', m.way ? `${m.way.metres} m${m.way.legs > 1 ? ` in ${m.way.legs} pieces` : ''}, as the crow flies ${Math.round(m.way.metres * m.way.straight)}` : 'no way', !!m.way && (m.way.noJumps ?? m.way.metres) >= 800 && m.way.straight < 0.6, '800 to 1400, never one straight line');
+  if (m.way) console.log(`${' '.repeat(30)}${m.way.noJumps === null ? 'and no way for whoever jumps down nowhere' : `${m.way.noJumps} m for whoever jumps down nowhere`}`);
   say('heights one stands on', `${m.heights.low.toFixed(1)} to ${m.heights.high.toFixed(1)} m`, m.heights.high - m.heights.low >= 20, 'down on where one will be, up at where one was');
   say('width of the way', `${m.wide.mean.toFixed(1)} m in the mean, ${m.wide.least.toFixed(1)} at the narrowest`, m.wide.mean >= 8, '8, unless it is tight on purpose');
   say('longest looks', m.views.map((v) => `${v.metres}`).join(', ') + ' m', m.views.filter((v) => v.metres >= 120).length >= 4, 'four times 120 to 250'); for (const v of m.views) console.log(`${' '.repeat(30)}${v.metres} m from ${v.from} (${v.at.join(', ')}) to ${v.to}`);

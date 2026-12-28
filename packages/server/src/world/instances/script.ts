@@ -5,7 +5,7 @@ import { snapshotAttacker } from '../../sim/combat/rules.ts';
 import { warnAt } from '../../sim/combat/telegraphs.ts';
 import { round2, type EnemyEntity } from '../../sim/entities.ts';
 import { emitAt, removeEntity } from '../../sim/zone.ts';
-import { bossAway, entityOf, fighters, placeBoss, type BossRun } from './bosses.ts';
+import { askGate, bossAway, entityOf, fighters, placeBoss, type BossRun } from './bosses.ts';
 import { rousePacks } from './calls.ts';
 import { callUp, placePack } from './foes.ts';
 import { placeFixture } from './fixtures.ts';
@@ -73,7 +73,7 @@ export const tellAll = (life: DungeonLife, text: string, kind: 'info' | 'zone' =
 function doAct(life: DungeonLife, act: Act, by: BossRun | null): boolean {
   const { zone, def } = life, boss = by ? entityOf(life, by) : null;
   switch (act.t) {
-    case 'gate': life.setGate(act.id, act.open); return true;
+    case 'gate': askGate(life, act.id, act.open); return true;
     case 'water': turnWater(life, act.pool, act.level, act.seconds); return true;
     case 'flood': return !boss || (boss.casting === null && !boss.mods.stunned && startFlood(life, by!, boss, act));
     case 'say': if (boss) emitAt(zone, { e: 'say', id: boss.id, text: act.text }, boss.move.x, boss.move.z); return true;
