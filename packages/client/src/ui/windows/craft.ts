@@ -148,7 +148,8 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     edge();
   };
   const idOf = (n: string): string => storeIds.find((x) => materialOf(x)!.name === n) ?? '';
-  const storeIds = Object.keys(WHERE);
+  // Only what this world has: WHERE names the stuff of both.
+  const storeIds = Object.keys(WHERE).filter((id) => materialOf(id) !== undefined);
   function materialTip(into: HTMLElement, m: MaterialDef, n: number): void { delete into.dataset.rarity; tipTitle(into, m.name); tipFacts(into, [AT_HOME ? `Item level ${m.ilvl} to ${m.ilvl + 2}` : `Strength ${m.ilvl}${m.ilvl < TOP_STRENGTH ? ` to ${m.ilvl + 1}` : ''}`, `from ${HAND} ${m.needs}`, ...(n ? [`${n} of them`] : [])]); tipText(into, m.desc); tipText(into, m.good); tipText(into, WHERE[m.id] ?? '', 'is-dim'); }
   const drawStore = (): void => {
     const all = storesOf(state.inv?.goods ?? {});
