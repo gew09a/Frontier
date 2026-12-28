@@ -810,6 +810,8 @@ STONES = {'the plate above Fourwinds': [(64, 'jadewater', 1100.0, 2000.0, 0.44)]
 
 # Finished countries that get another growth, and nothing else: no height, no water, no road. Skerrow whole, in others the clearings of LATE (countries.py).
 FACES = {'heath and open ground': 'skerrow'}
+# Sand strewn over what has grown in a finished country (countries.py), and nothing else.
+SANDS = {'three strands on Skerrow': 'skerrow'}
 # Where a road stands over the ground beside it like a step: a spot on it, and how far to both sides along it its shoulders are laid gently.
 SHOULDERS = {'steps under the arrow': [(-3628.4, -2916.4, 32)]}
 
@@ -864,7 +866,7 @@ FLOORS = {'a shelf at Old Reedwick': [('sallowfen', -3036, 4492, 58, 38, 0, 0.45
 
 # Valleys and coves cut into finished countries for a dungeon that lies in them, as large outside as inside (holes.py): last of all.
 HOLES = O.stages()
-STAGES += [(k,) for k in HOLES]
+STAGES += [*[(k,) for k in SANDS], *[(k,) for k in HOLES]]
 
 
 def anew(done, say, grows, base):
@@ -891,6 +893,12 @@ def anew(done, say, grows, base):
             out, about = O.cut(out, HOLES[on[0]], say)
             fresh = grows(dict(done, **{q: out[q] for q in ('people', 'water', 'shape')}, sculpt=dict(out, new=out.get('all', out['new']))))['maps']
             out['maps'] = O.maps(out, about, was, fresh, out.get('maps') or base)
+            with open(path, 'wb') as f:
+                pickle.dump(out, f, protocol=4)
+        elif on[0] in SANDS:
+            say('stage', k, *on)
+            names = np.array(['', *P.REGIONS])
+            out = dict(out, maps=C.strewn(out['maps'], HALF, names[base['region']], SANDS[on[0]]))
             with open(path, 'wb') as f:
                 pickle.dump(out, f, protocol=4)
         elif on[0] in FACES:
@@ -949,7 +957,7 @@ def anew(done, say, grows, base):
                 out['water'] = dict(out['water'], rivers=[dict(r, no=i) for i, r in enumerate(out['water']['rivers'])])
             with open(path, 'wb') as f:
                 pickle.dump(out, f, protocol=4)
-        made += tuple(r for r in on if r not in GAPS and r not in FACES and r not in FLOORS and r not in HOLES)
+        made += tuple(r for r in on if r not in GAPS and r not in FACES and r not in FLOORS and r not in HOLES and r not in SANDS)
     # The first stages stay as they are in the cache; what follows is done to all of them together.
     return out if 'maps' in out else levelled(out, made, say)
 

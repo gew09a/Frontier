@@ -275,6 +275,33 @@ LATE = [([(752, 3045), (790, 2998), (824, 2948), (858, 2892), (905, 2825)], 34),
 OPEN = {'jungle': 'meadow', 'mangrove': 'beach', 'oldgrowth': 'meadow', 'broadleaf': 'meadow', 'conifer': 'heath', 'taiga': 'tundra', 'gloam': 'blight'}
 
 
+# Sand and shingle where a place has its name from it: a line, how wide to both sides, and how closed (1 all sand, 0.5 banks of shingle with heath between).
+STRANDS = {'skerrow': [([(-4150, -1985), (-4115, -1935), (-4070, -1890)], 62, 1.0), ([(-4075, -1960), (-4010, -1945), (-3950, -1925)], 34, 1.0), ([(-4135, -1900), (-4150, -1855)], 40, 1.0),
+                       ([(-3705, -2968), (-3730, -2938), (-3752, -2918)], 40, 0.55), ([(-3752, -2672), (-3725, -2660), (-3690, -2648), (-3664, -2636)], 13, 1.0)]}
+
+
+def strewn(maps, half, region, on):
+    """Blown sand and old shingle over what has grown there; no height changes."""
+    n = maps['biomeA'].shape[0]
+    xs, zs = np.meshgrid(np.linspace(-half, half, n, dtype=np.float32), np.linspace(-half, half, n, dtype=np.float32))
+    sand, k = BIOMES.index('beach'), np.zeros((n, n), np.float32)
+    for line, wide, closed in STRANDS[on]:
+        d = np.full((n, n), 1e9, np.float32)
+        for (x0, z0), (x1, z1) in zip(line, line[1:]):
+            t = np.clip(((xs - x0) * (x1 - x0) + (zs - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2), 0, 1)
+            d = np.minimum(d, np.hypot(xs - x0 - t * (x1 - x0), zs - z0 - t * (z1 - z0)))
+        near = d < wide * 2
+        rough = fbm(xs[near], zs[near], SEED + 247, 46, 2)
+        k[near] = np.maximum(k[near], (1 - smooth(0.72, 1.35, d[near] / wide - 0.7 * rough)) * np.clip(closed + 2.2 * (1 - closed) * (fbm(xs[near], zs[near], SEED + 248, 21, 2) + 0.2), 0, 1))
+    k *= region == on
+    out, a, w = dict(maps), maps['biomeA'], maps['biomeW']
+    most, some = (k > 0.5) & (a != sand), (k > 0.12) & (k <= 0.5) & (a != sand)
+    out['biomeA'] = np.where(most, sand, a).astype(np.uint8)
+    out['biomeB'] = np.where(most, a, np.where(some, sand, maps['biomeB'])).astype(np.uint8)
+    out['biomeW'] = np.where(most, np.round(255 * k), np.where(some, np.round(255 * (1 - k)), w)).astype(np.uint8)
+    return out
+
+
 def opened(maps, half, looks=None):
     """The woods step back from those lines, with a ragged edge."""
     n = maps['biomeA'].shape[0]
