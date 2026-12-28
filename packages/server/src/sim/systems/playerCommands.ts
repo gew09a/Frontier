@@ -29,12 +29,12 @@ function runCommands(zone: Zone, p: PlayerEntity): void {
     const cmd = c.queue[n]!;
     // Being stopped (stunned, dead) counts at once; every other change on the command it was announced for.
     const speed = getMoveSpeed(p) === 0 ? 0 : paceAt(c.pace, cmd.seq);
-    stepMovement(p.move, cmd, speed, zone.collision, p.radius);
+    if (!p.aboard) stepMovement(p.move, cmd, speed, zone.collision, p.radius); else p.move.yaw = cmd.yaw;
     c.ackSeq = cmd.seq;
     c.heading = headingOf(cmd);
     noteCommand(p, cmd);
     settlePace(c.pace, cmd.seq);
-    c.moving = Math.abs(cmd.mx) + Math.abs(cmd.mz) + (p.move.mode === DIVING ? Math.abs(cmd.my ?? 0) : 0) > 0.01 || !p.move.grounded || p.move.dashT > 0;
+    c.moving = !p.aboard && (Math.abs(cmd.mx) + Math.abs(cmd.mz) + (p.move.mode === DIVING ? Math.abs(cmd.my ?? 0) : 0) > 0.01 || !p.move.grounded || p.move.dashT > 0);
     recordTrail(p.trail, cmd.at, p.move.x, p.move.z);
     // Pressed a key, not merely set down on the ground.
     if (p.activeAuras.length > 0 && (cmd.mx !== 0 || cmd.mz !== 0)) endGuard(zone, p);
@@ -44,7 +44,8 @@ function runCommands(zone: Zone, p: PlayerEntity): void {
   consumeCommands(c, n);
   // Real displacement, so a player running into a rock is not animated at full sprint.
   // (A floor that turns moves him, not his legs.)
-  if (n > 0 && zone.collision.turns?.(p.move.x, p.move.z)) p.spd = Math.hypot(p.move.vx, p.move.vz);
+  if (p.aboard) p.spd = 0;
+  else if (n > 0 && zone.collision.turns?.(p.move.x, p.move.z)) p.spd = Math.hypot(p.move.vx, p.move.vz);
   else if (n > 0) p.spd = Math.min(p.move.dashT > 0 || p.move.mode === FLYING ? Infinity : c.pace.spd * 1.05, Math.hypot(trueDx(x0, p.move.x), p.move.z - z0) / (n * INPUT_DT));
   else if (c.dryTicks >= DRY_TICKS_TO_STOP) p.spd = 0;
 }

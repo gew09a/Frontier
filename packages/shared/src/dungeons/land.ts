@@ -1,3 +1,4 @@
+import { theCountry } from './country.ts';
 import type { Knot3, LandDef, LandForm, Pt, RoomDef } from './types.ts';
 
 /**
@@ -110,13 +111,14 @@ export function sidesOf(def: LandDef): Side[] {
 }
 
 export function bakeLand(def: LandDef, roomOf: (id: string) => RoomDef): Land {
-  const cell = def.cell ?? 1, [x0, z0, x1, z1] = boxOf(def.outline, RIM * cell), minX = Math.floor(x0 / cell) * cell, minZ = Math.floor(z0 / cell) * cell, cols = Math.ceil((x1 - minX) / cell) + 1, rows = Math.ceil((z1 - minZ) / cell) + 1, n = cols * rows;
+  const cell = def.cell ?? (def.country ? 2 : 1), [x0, z0, x1, z1] = boxOf(def.outline, RIM * cell), minX = Math.floor(x0 / cell) * cell, minZ = Math.floor(z0 / cell) * cell, cols = Math.ceil((x1 - minX) / cell) + 1, rows = Math.ceil((z1 - minZ) / cell) + 1, n = cols * rows;
   const y = new Float32Array(n).fill(def.y), paving = new Uint8Array(n), room = new Uint8Array(n), cover = new Uint8Array(n), pavings = [def.paving ?? 'earth'], rooms = [roomOf(def.room)], rocks = def.forms.flatMap((f) => (f.k === 'rock' ? [f.shape] : []));
   const nth = <T>(list: T[], v: T): number => { const i = list.indexOf(v); if (i >= 0) return i; if (list.length > 254) throw new Error(`land of ${def.room}: too many kinds`); return list.push(v) - 1; };
   const corners = ([a, b, c, d]: Box, visit: (k: number, x: number, z: number) => void): void => {
     const i0 = Math.max(0, Math.ceil((a - minX) / cell)), i1 = Math.min(cols - 1, Math.floor((c - minX) / cell)), j0 = Math.max(0, Math.ceil((b - minZ) / cell)), j1 = Math.min(rows - 1, Math.floor((d - minZ) / cell));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) visit(j * cols + i, minX + i * cell, minZ + j * cell);
   };
+  if (def.country) { const c = theCountry(`the land of ${def.room}`); for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) y[j * cols + i] = c.height(minX + i * cell, minZ + j * cell) + def.y; }
   for (const f of def.forms) {
     if (f.k === 'rock') continue;
     const p = 'paving' in f && f.paving ? nth(pavings, f.paving) : -1;

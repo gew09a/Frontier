@@ -63,6 +63,8 @@ export const runEnemyMotion = (zone: Zone): void => forEach(zone, zone.awake, 'm
 
 function moveEnemy(zone: Zone, e: EnemyEntity): void {
   if (isAsleep(zone, e)) return;
+  // On its round it is carried along, and pushes nobody aside.
+  if (e.led && e.state === 'idle' && e.ai.state === 'idle') return;
   const { ai, move } = e;
   const calm = e.state === 'idle';
   // Pace above 1 (running home) raises the speed cap, because stepMovement clamps input to length 1.
@@ -82,13 +84,13 @@ function moveEnemy(zone: Zone, e: EnemyEntity): void {
 
   if (e.state === 'dead') { push.x = 0; push.z = 0; }
   // In a crowded land whoever stands about looks round for elbows only now and then; the last shove holds until the next look.
-  else if ((zone.life || zone.vale) && calm && !walking && (zone.tick + e.id) % ELBOWS_EVERY_TICKS !== 0) { push.x = e.pushX; push.z = e.pushZ; }
+  else if ((zone.life || zone.vale || (zone.dungeon && zone.sleeps)) && calm && !walking && (zone.tick + e.id) % ELBOWS_EVERY_TICKS !== 0) { push.x = e.pushX; push.z = e.pushZ; }
   else { separation(zone, e); e.pushX = push.x; e.pushZ = push.z; }
   let vx = ai.wishX * ai.pace * full, vz = ai.wishZ * ai.pace * full;
   if (speed > 0) { vx += push.x * SEPARATION_SPEED; vz += push.z * SEPARATION_SPEED; }
 
   // Most enemies stand still most of the time: skip the whole simulation for them.
-  if (vx === 0 && vz === 0 && move.vx === 0 && move.vz === 0 && move.grounded && move.dashT <= 0 && !zone.collision.turns?.(move.x, move.z)) { e.spd = 0; return; }
+  if (vx === 0 && vz === 0 && move.vx === 0 && move.vz === 0 && move.grounded && move.dashT <= 0 && !zone.collision.turns?.(move.x, move.z) && !zone.collision.rides?.(move.x, move.z)) { e.spd = 0; return; }
 
   const x0 = move.x, z0 = move.z;
   cmd.mx = speed > 0 ? vx / speed : 0;

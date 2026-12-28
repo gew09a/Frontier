@@ -39,9 +39,9 @@ export const SILK: Readonly<Record<string, TaleDraft>> = {
   },
   visiting: {
     level: 18, name: 'Visiting Hours', giver: 'mab', after: ['bodkin'], hard: true, group: 3, weight: 1.8,
-    text: 'There\'s nine to come, behind the fall, where it\'s all white.\n\nOne of them puts the lamps out, and one they call the Surgeon. Take two people, and none of you with so much as a cut finger.',
-    calls: 'Wipe your feet, he says! He says it matters!',
-    wait: 'Wipe your feet, he says. He says it matters.',
+    text: 'There\'s nine to come, behind the fall, where it\'s all white.\n\nOne of the spiders puts the lamps out, and one they call the Surgeon. Take two people, and none of you with so much as a cut finger.',
+    calls: 'Wipe your feet, Cade says! He says it matters!',
+    wait: 'Wipe your feet, Cade says. He says it matters.',
     done: 'Seven! Sit, sit, don\'t all, mind the. Well, it was only a table.\n\nBut I\'ve no Corwin, and I\'ve no Bette. The one at the top won\'t let go of those two. The Matron. They say it the way we say Oda.',
     goals: [within('night_sister', 'The Night Sister slain'), within('surgeon', 'The Surgeon slain')], pay: { gear: ['chest', 'head', 'weapon'], rarity: 'rare' },
   },

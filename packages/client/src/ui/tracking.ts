@@ -14,6 +14,8 @@ import type { Ui } from './ui.ts';
 const PREY_M = 12, THING_M = 4;
 /** The arrow leads nobody to somebody who is this many levels above him, even if he would count. */
 const TOO_STRONG = 4;
+/** And anywhere but at the place itself it passes by whoever is this many levels over both me and the quest: somebody sent after wolves of 36 is not led to those of 40 beside the camp. */
+const HARDER = 2;
 /** Further off than this, somebody nearer may take over, but not more often than this. */
 const SURE_M = 24, LOOK_MS = 700;
 /** So long after joining the log is still coming in. */
@@ -203,7 +205,8 @@ export function createTracking(ui: Ui): Tracking {
     if (!was || !counts(task, best) || (now - was.at > LOOK_MS && Math.hypot(best.x - me.x, best.z - me.z) > SURE_M)) {
       best = undefined;
       let bd = Infinity;
-      for (const e of state.entities.values()) { if (!counts(task, e) || (e.hostile && e.level >= me.level + TOO_STRONG)) continue; const d = e.hostile ? preyDistance(e, me, state.entities.values()) : Math.hypot(e.x - me.x, e.z - me.z); if (d < bd) { bd = d; best = e; } }
+      const there = !(Math.hypot(goal.x - me.x, goal.z - me.z) > goal.r), most = Math.min(me.level + TOO_STRONG, there || task.kind === 'quest' ? Infinity : Math.max(me.level, task.d.level) + HARDER);
+      for (const e of state.entities.values()) { if (!counts(task, e) || (e.hostile && e.level >= most)) continue; const d = e.hostile ? preyDistance(e, me, state.entities.values()) : Math.hypot(e.x - me.x, e.z - me.z); if (d < bd) { bd = d; best = e; } }
       if (best) prey.set(task.id, { id: best.id, at: now });
     }
     if (!best) { prey.delete(task.id); return goal; }

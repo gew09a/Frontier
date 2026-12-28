@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { DUNGEONS, hazardPose, trapPhase, type GameEvent, type HazardDef, type HazardPose, type TelegraphShape, type TrapDef } from '@frontier/shared';
+import { DUNGEONS, hazardPose, trapNow, type GameEvent, type HazardDef, type HazardPose, type TelegraphShape, type TrapDef } from '@frontier/shared';
 import type { GameContext } from '../../contracts.ts';
 import { clamp01 } from './core/ease.ts';
 import { RAMP_ID } from './core/ramps.ts';
@@ -112,7 +112,7 @@ export function createHazards(ctx: GameContext, stage: Stage): Hazards {
       let j = jets.get(t.id);
       if (quiet || far) { if (j) { stage.decals.release(j.slot); group.remove(j.mesh); jets.delete(t.id); } continue; }
       if (!j) { j = { slot: stage.decals.claim(true), mesh: trapMesh(t) }; const patch = shapePatch(t.shape, 0.2); if (j.slot >= 0) stage.decals.settle(j.slot, t.x, t.z, t.yaw, patch.halfX, patch.halfZ, patch.offZ); group.add(j.mesh); jets.set(t.id, j); }
-      const p = trapPhase(t, now - d.startedAt), [style, p0, p1] = shapeParams(t.shape);
+      const p = trapNow(DUNGEONS[d.id], t, d, now), [style, p0, p1] = shapeParams(t.shape);
       j.mesh.visible = p.on || p.warn;
       const k = p.on ? Math.min(1, p.k * 8) * Math.min(1, (1 - p.k) * 5) : p.warn ? 0.16 + 0.1 * Math.sin(time * 40) : 0;
       j.mesh.scale.z = p.on ? Math.min(1, 0.3 + p.k * 6) : 0.22;
