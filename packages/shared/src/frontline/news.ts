@@ -27,8 +27,8 @@ export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?:
     case 'wave': return { text: n.wave === n.of ? `The last of them. ${n.men}, on the road from ${n.from.map(name).join(' and ') || 'the hills'}.` : `${n.men} more on the road from ${n.from.map(name).join(' and ') || 'the hills'}.`, loud: 'near', bad: true, place: n.node };
     case 'bannerDown': return { text: `The banner is down. ${name(n.node)} is theirs, and they have paid for it.`, loud: 'land', bad: true, place: n.node };
     case 'held': return n.why === 'taking' ? { text: `${name(n.node)} has held. Now it needs people.`, loud: 'all', place: n.node } : { text: `${name(n.node)} has held.`, loud: 'all', place: n.node };
-    case 'loading': return { text: `At ${name(n.from)} they are loading wagons for ${name(n.node)}. Lend a hand and it goes faster.`, loud: 'land', place: n.from };
-    case 'rolling': return { text: `The wagons for ${name(n.node)} have left ${name(n.from)}. Somebody should walk with them.`, loud: 'all', place: n.from };
+    case 'loading': return { text: `At ${name(n.from)} they load wagons for ${name(n.node)}. Lend a hand.`, loud: 'land', place: n.from };
+    case 'rolling': return { text: `The wagons for ${name(n.node)} are rolling.`, loud: 'all', place: n.from };
     case 'arrived': return { text: `The wagons are at ${name(n.node)}. They are unpacking.`, loud: 'land', place: n.node };
     case 'front': return n.fresh ? { text: `${name(n.node)} is ours. The first tents are up.`, loud: 'all', place: n.node } : { text: `The enemy is next door to ${name(n.node)} again.`, loud: 'land', bad: true, place: n.node };
     case 'pacified': return { text: `The war has moved on from ${name(n.node)}. What is left there now bites, steals or haunts.`, loud: 'land', place: n.node };

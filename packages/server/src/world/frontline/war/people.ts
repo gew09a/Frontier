@@ -33,7 +33,7 @@ export function tendSite(f: FrontWar, s: Site, mayLay: boolean): boolean {
   if (life !== s.life) { s.life = life; sorted.delete(s); stir(zone, d.x, d.z, reachOf(d.r)); }
   return laid;
 }
-const reachOf = (r: number): number => r * 2 + 90;
+const reachOf = (r: number): number => r + 60;
 
 /** So many of each camp are alive as the rules say. Who has fallen in a fight is known already; what has changed behind everybody's back is made up for here. */
 function roster(f: FrontWar, s: Site): void {

@@ -7,7 +7,7 @@ import type { TopStack } from '../parts/topStack.ts';
 import type { Part, Ui } from '../ui.ts';
 import { boardOf, convoyAt, convoyLine, convoyName, isOurs, nodeName } from './words.ts';
 
-const FULL_MS = 7000, LOOK_MS = 300, EDGE_M = 42, ROAD_M = 34;
+const FULL_MS = 7000, LOOK_MS = 300, NEAR_M = 105, ROAD_M = 34;
 /** The board over a node one stands in, or a wagon one walks beside: whose it is, what is left to do, and how long it will take. */
 export function createFrontSign(ui: Ui, parent: HTMLElement, stack: TopStack, announcer: Announcer): Part & { readonly shown: boolean } {
   const { state } = ui.g, el = div('sign sign--area sign--war sign--front', parent);
@@ -23,7 +23,7 @@ export function createFrontSign(ui: Ui, parent: HTMLElement, stack: TopStack, an
     // Whoever walks beside a wagon wants to know of the wagon, until it is there.
     let best = ROAD_M;
     for (const c of f.convoys) { const p = convoyAt(f, c, now), d = Math.hypot(p.x - me.x, p.z - me.z); if (d < best) { best = d; cart = c; } }
-    for (const n of FRONT_PLAN.nodes) if (Math.hypot(n.x - me.x, n.z - me.z) < n.r + EDGE_M + (key.startsWith(n.id) ? 6 : 0) || n.camps.some((c) => Math.hypot(c.x - me.x, c.z - me.z) < c.r + 14)) at = n;
+    for (const n of FRONT_PLAN.nodes) if (Math.hypot(n.x - me.x, n.z - me.z) < NEAR_M + (key.startsWith(n.id) ? 8 : 0) || n.camps.some((c) => Math.hypot(c.x - me.x, c.z - me.z) < c.r + 32)) at = n;
     if (at && f.nodes.get(at.id)?.fight) cart = null; else if (cart) at = null;
   };
   return {

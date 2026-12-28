@@ -32,7 +32,7 @@ export function runFrontCommand(world: World, p: PlayerEntity, cmd: FrontDevComm
     switch (cmd.do) {
       case 'goto': {
         // Down the road by which one comes, with a view of it. At one of ours: in the yard.
-        const way = f.plan.ways.find((w) => (w.a === id || w.b === id) && (w.a < id || w.b < id)) ?? f.plan.ways.find((w) => w.a === id || w.b === id)!, pts = way.a === id ? way.points : [...way.points].reverse(), out = n.phase === 'enemy' ? d.r + 34 : 16, at = pts.find(([x, z]) => Math.hypot(x - d.x, z - d.z) > out) ?? pts.at(-1)!;
+        const way = f.plan.ways.find((w) => (w.a === id || w.b === id) && (w.a < id || w.b < id)) ?? f.plan.ways.find((w) => w.a === id || w.b === id)!, pts = way.a === id ? way.points : [...way.points].reverse(), out = n.phase === 'enemy' ? 95 : 16, at = pts.find(([x, z]) => Math.hypot(x - d.x, z - d.z) > out) ?? pts.at(-1)!;
         setOut(zone, { player: p, to: zone.def.id, at: { x: at[0], z: at[1], yaw: Math.atan2(d.x - at[0], d.z - at[1]) } });
         return yes(describe(f, id));
       }
