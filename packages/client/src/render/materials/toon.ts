@@ -663,6 +663,22 @@ export function toonCharacterMaterial(): THREE.MeshToonMaterial {
   return (characterMaterial ??= createCharacterMaterial());
 }
 
+let ghostMaterial: THREE.MeshToonMaterial | null = null;
+/**
+ * Whoever is nobody's enemy in a place where everybody else is: like breath on glass, warm and pale, bright where his outline is and hardly there in the middle. He has a
+ * lamp of his own; what the place is lit by does not reach him.
+ */
+export function ghostCharacterMaterial(): THREE.MeshToonMaterial {
+  if (ghostMaterial) return ghostMaterial;
+  const m = createCharacterMaterial(), was = m.onBeforeCompile.bind(m); m.name = 'toon-ghost'; m.transparent = true; m.depthWrite = true;
+  m.onBeforeCompile = (s, r) => { was(s, r); const i = s.fragmentShader.lastIndexOf('}'); s.fragmentShader = `${s.fragmentShader.slice(0, i)}
+  { float edge = pow( 1.0 - max( dot( normal, normalize( vViewPosition ) ), 0.0 ), 1.6 ), paint = dot( diffuseColor.rgb, vec3( 0.30, 0.59, 0.11 ) ), hot = step( 1.02, max( gl_FragColor.r, gl_FragColor.g ) );
+    vec3 breath = mix( vec3( 0.80, 0.70, 0.52 ), vec3( 1.0, 0.92, 0.74 ), edge ) * ( 0.55 + 1.1 * paint );
+    gl_FragColor = vec4( mix( breath, gl_FragColor.rgb, hot ), mix( 0.34 + 0.56 * edge, 1.0, hot ) ); }
+}`; };
+  m.customProgramCacheKey = () => 'frontier-toon-ghost'; return (ghostMaterial = m);
+}
+
 /** Opaque world material: ground scenery, foliage, distant landmarks. Works with InstancedMesh and BatchedMesh. */
 export function toonWorldMaterial(): THREE.MeshToonMaterial {
   return (worldMaterial ??= createWorldMaterial({ key: 'world', late: LATE.far }));

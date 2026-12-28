@@ -293,6 +293,14 @@ export interface FolkDef extends OnTier {
   round?: RoundDef;
   /** Comes when this has happened, and goes when that has. */
   waits?: string; until?: string;
+  /** On water, on a roof: so high, whatever lies there. */
+  y?: number;
+  /** Flesh and blood. Left out: pale, and one sees through him, so that nobody takes him for an enemy. */
+  solid?: boolean;
+  /** He is carried along his round and does not walk it: a boat has him. */
+  carried?: boolean;
+  /** What he says to himself when somebody stands beside him, one of them each time. */
+  says?: readonly string[];
   /** His time runs by this clock from the moment it was started, and he goes his way once and stays where it ends. Left out: from when somebody came in, for ever. */
   clock?: string;
   /** Smaller or taller than his kind, and a wash over it. */

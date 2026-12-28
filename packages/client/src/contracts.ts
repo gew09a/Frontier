@@ -442,6 +442,8 @@ export interface EnvironmentView {
   setSieges?(sieges: readonly WireSiege[]): void;
   /** Dungeons: doors, water and bosses as they are now. `now` is the server's clock. */
   setDungeon?(state: WireDungeon | null, now: () => number): void;
+  /** What somebody who is only drawn has just said to himself beside me, once. */
+  said?(): string | null;
   /** Under a roof, in a cave: what is round somebody who stands there, for the camera. Null: the open sky. The same room is the same object every time. */
   closed?(x: number, z: number): Closed | null;
   /** Dungeons: can somebody at this place be seen at all from the room one is in? Left out: always. */

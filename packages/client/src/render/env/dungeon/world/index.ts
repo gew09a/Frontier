@@ -68,6 +68,7 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
     object, mood, sun: rig.sun,
     closed: () => lens,
     setDetail: bear,
+    said: () => folk?.said() ?? null,
     sees: () => true,
     setDungeon(next, time) { gates.set(next ? next.open : def.gates.filter((d) => d.open).map((d) => d.id), !state || !next); water.set(next?.pools ?? {}); turns.set(next?.turning); state = next; clock = time; },
     update(dt, timeSec, focus, camera) {
@@ -89,7 +90,7 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
       breath?.update(place.fog);
       if (pages) { pages.much = ease1(pages.much, down(look.pages!.boss) ? 1 : 0, 12); pages.update(place.fog); }
       for (const [i, f] of place.falls.entries()) { const p = look.falls?.[i]?.pool, level = p ? water.level(p.id) : null; if (hour && hour.part > 0) { f.full += (0 - f.full) * Math.min(1, dt * 0.5); f.object.visible = hour.part < 0.6; } else if (p && level !== null) f.full += (Math.max(0, Math.min(1, (level - p.choked) / (p.full - p.choked))) - f.full) * Math.min(1, dt * 0.8); }
-      folk?.update(dt, clock(), state, eye); life?.update(dt, clock(), state, eye);
+      folk?.update(dt, clock(), state, eye, focus); life?.update(dt, clock(), state, eye);
       gates.update(dt); turns.update(dt, clock()); water.update(dt, clock(), mood.fog, mood.fogNear, mood.fogFar); live.update(dt, timeSec, x, y, z, def.rooms[0]!.id, rooms); air.update(x, y, z, mood.fog, mood.fogNear, mood.fogFar, bell?.id ?? ''); rig.follow(focus);
     },
     dispose() { if (begun) leave(); object.removeFromParent(); pages?.dispose(); breath?.dispose(); folk?.dispose(); life?.dispose(); evening?.dispose(); place.dispose(); things.dispose(); gates.dispose(); water.dispose(); turns.dispose(); air.dispose(); live.dispose(); rig.dispose(); },
