@@ -23,7 +23,7 @@ function isFirm(life: DungeonLife, x: number, z: number): boolean {
   const { collision } = life.zone, y = collision.height(x, z);
   return ROUND.every(([dx, dz]) => Math.abs(collision.height(x + dx * FIRM_M, z + dz * FIRM_M) - y) < FIRM_STEP);
 }
-const deepAt = (life: DungeonLife, x: number, y: number, z: number): NonNullable<DungeonDef['deeps']>[number] | undefined => life.def.deeps?.find((d) => y < d.y && (d.shapes ? d.shapes.some((s) => inConvex(s, x, z)) : !groundFor(life.def).inside(x, z)));
+const deepAt = (life: DungeonLife, x: number, y: number, z: number): NonNullable<DungeonDef['deeps']>[number] | undefined => life.def.deeps?.find((d) => y < d.y && !(d.until && life.done.has(d.until)) && (d.shapes ? d.shapes.some((s) => inConvex(s, x, z)) : !groundFor(life.def).inside(x, z)));
 /** So much of his full health, but never the last of it. */
 function hurt(life: DungeonLife, p: PlayerEntity, share: number, abil: string): void {
   const amount = Math.min(p.stats.maxHp * share, p.hp - p.stats.maxHp * KEEPS); if (amount <= 0) return;
@@ -60,7 +60,7 @@ export function runFalls(life: DungeonLife): void {
   }
   if (!def.deeps?.length || zone.tick % 10 !== 0) return;
   // Whoever has been pushed over goes home, and nobody has beaten him.
-  for (const e of zone.enemies.values()) if (e.state !== 'dead' && deepAt(life, e.move.x, e.move.y, e.move.z)) sendHome(life, e);
+  for (const e of zone.enemies.values()) if (e.state !== 'dead' && deepAt(life, e.move.x, e.move.y, e.move.z) && !deepAt(life, e.home.x, zone.collision.height(e.home.x, e.home.z), e.home.z)) sendHome(life, e);
 }
 function sendHome(life: DungeonLife, e: EnemyEntity): void {
   const m = e.move; m.x = e.home.x; m.z = e.home.z; m.y = life.zone.collision.height(m.x, m.z); m.vx = m.vy = m.vz = m.dashT = 0; m.grounded = true; m.on = false;

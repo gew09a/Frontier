@@ -227,3 +227,11 @@ describe('floors that go up and down, and air that carries', () => {
     expect(far(0, [wind])).toBeCloseTo(far(0, []), 1); expect(far(1, [wind]) - far(1, [])).toBeGreaterThan(2);
   });
 });
+
+describe('deep water', () => {
+  it('gives back whoever falls into it, and is walked through once it has run off', () => {
+    const lake = [[123, -57], [129, -57], [129, -63], [123, -63]] as const, p = enter({ deeps: [{ id: 'lake', shapes: [lake], y: 900, hurt: 0.06, until: 'dry' }] }), at = (): number => Math.round(p.move.x);
+    put(p, 126, -60); run(1500); expect(at()).toBe(110);
+    life.done.add('dry'); put(p, 126, -60); run(1500); expect(at()).toBe(126);
+  });
+});

@@ -2,7 +2,7 @@ import { onSheet, type DungeonGround, type RoomDef } from '@frontier/shared';
 import type { Closed } from '../../../../contracts.ts';
 import { SOLID_INSIDE, touches } from '../../../closed.ts';
 import type { Field } from './field.ts';
-import { footed, lintelTop, wallDeep, wallTop } from './rooms.ts';
+import { footed, lintelTop, vaultOver, wallDeep, wallTop, type Vault } from './rooms.ts';
 
 /** So thick is a wall behind its face, and so far from it a grid of them is asked. */
 const WALL = 1, CELL = 4, HEAD = 2.5, BESIDE = [[1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]] as const;
@@ -13,7 +13,7 @@ interface Side { ax: number; az: number; ux: number; uz: number; nx: number; nz:
  * the same numbers that made the rock say how far it is. They are too coarse for a wall, though: over a floor the plan has the word (where somebody
  * can stand there is room for his head), and walls and arches are asked for themselves. Always from the height of whoever is looked at.
  */
-export function closedIn(f: Field, g: DungeonGround, roomOf: (id: string) => RoomDef, seed: number, at: { y: number }, water: (x: number, z: number) => number): Closed {
+export function closedIn(f: Field, g: DungeonGround, roomOf: (id: string) => RoomDef, seed: number, at: { y: number; /** He stands in a room of masonry or timber. */ housed?: boolean }, water: (x: number, z: number) => number, bare: ReadonlySet<string> = new Set()): Closed {
   const grid = new Map<number, Side[]>(), key = (x: number, z: number): number => Math.floor(x / CELL) * 8192 + Math.floor(z / CELL);
   const put = (w: { ax: number; az: number; bx: number; bz: number; nx: number; nz: number }, lo: number, hi: number, deep: number): void => {
     const long = Math.hypot(w.bx - w.ax, w.bz - w.az); if (long < 0.05 || hi - lo < 0.3) return;
@@ -24,20 +24,25 @@ export function closedIn(f: Field, g: DungeonGround, roomOf: (id: string) => Roo
   /** Ways that climb through several storeys have their vault over the steps, and not where the plan puts the top of the room. */
   const range = new Map<string, [number, number]>(); for (const t of g.tiers) for (const p of t.pieces) { const e = range.get(p.room) ?? [Infinity, -Infinity], ys = [p.y, p.rise ?? p.ramp?.y ?? p.y]; range.set(p.room, [Math.min(e[0], ...ys), Math.max(e[1], ...ys)]); }
   const climbs = new Set([...range].filter(([id, [a, b]]) => b - a > 3.5 && (roomOf(id).roof === 'barrel' || roomOf(id).roof === 'vault')).map(([id]) => id));
+  const vaults = new Map<string, Vault>(); for (const t of g.tiers) for (const id of new Set(t.pieces.map((p) => p.room))) { const v = bare.has(id) ? null : vaultOver(t, roomOf(id)); if (v) vaults.set(`${t.sheet}/${id}`, v); }
+  /** Is there a step in the ground right here, as high as a wall? */
+  const steps = (x: number, z: number): boolean => { let lo = Infinity, hi = -Infinity; for (const [dx, dz] of BESIDE) { const s = g.tiers[0]!.at(x + dx, z + dz); if (s) { lo = Math.min(lo, s.y); hi = Math.max(hi, s.y); } } return hi - lo > 1.7 && hi > at.y + 1.5; };
   return { leans: 0.35, air(world, x, z, thick, out) {
     const eye = at.y + 1.7, keep = thick + 0.35; let floor = -999, over = Infinity, sheet = 0, room: RoomDef | null = null, earth = -999;
     for (const t of g.tiers) { const s = t.at(x, z); if (!s) continue; if (s.y > at.y + 1.2) { if (t.sheet === 0) earth = s.y; else over = Math.min(over, s.y); } else if (s.y > floor) { floor = s.y; room = s.room; sheet = t.sheet; } }
     // A dry wall stands out from the bank it holds by as much as somebody's shoulders.
-    if (earth === -999 && room && (room.roof === 'water' || room.roof === 'open')) for (const [dx, dz] of BESIDE) { const s = g.tiers[0]!.at(x + dx, z + dz); if (s && s.y > at.y + 3.2) { out.lo = 1; out.hi = 0; return; } }
+    if (sheet === 0 && (earth > -999 || (room && (room.roof === 'water' || room.roof === 'open'))) && steps(x, z)) { out.lo = 1; out.hi = 0; return; }
     // Higher ground with nothing below it is ground all the way down: over the edge of a bank the lens goes, into the terrace behind a wall it does not.
     if (earth > -999) { if (room) over = Math.min(over, earth); else if (earth > at.y + 3.2) { out.lo = 1; out.hi = 0; return; } else floor = earth; }
     let lo: number, hi: number, y = eye;
     if (room && eye - floor < 5) {
       lo = floor + thick; y = Math.max(eye, floor + HEAD);
-      if (room.roof === 'open' || room.roof === 'water') hi = eye + 24; else { hi = Math.max((climbs.has(room.id) ? Math.min(room.top, floor + 4.1) : room.top) - thick, floor + HEAD); }
+      if (room.roof === 'open' || room.roof === 'water') hi = eye + 24; else { hi = Math.max((climbs.has(room.id) ? Math.min(room.top, floor + 4.1) : room.top) - thick, floor + HEAD); const v = vaults.get(`${sheet}/${room.id}`); if (v) hi = Math.max(floor + 2.1, Math.min(hi, v.y(x, z) - thick)); }
       // Rock may hang lower than the plan says, but never as low as somebody's head.
       let up = y; for (let n = 0; n < 14 && up < hi; n++) { const d = f.at(x, up, z); if (d < keep) break; up += Math.max(0.35, d - keep); } hi = Math.min(hi, Math.max(up, floor + HEAD));
     } else {
+      // Whoever is in a house is not looked at from out of the rock beside it.
+      if (at.housed && floor === -999) { out.lo = 1; out.hi = 0; return; }
       if (floor > -999 && y < floor + thick) y = floor + thick + 0.4;
       if (f.at(x, y, z) < keep) { for (const d of [1.4, 2.8, 4.5, -0.9]) if (f.at(x, eye + d, z) >= keep) { y = eye + d; break; } if (y === eye) { out.lo = 1; out.hi = 0; return; } }
       hi = y; for (let n = 0; n < 14 && hi < eye + 24; n++) { const d = f.at(x, hi, z); if (d < keep) break; hi += Math.max(0.35, d - keep); }

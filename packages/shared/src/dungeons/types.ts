@@ -93,6 +93,8 @@ export interface DeepDef {
   ms?: number;
   /** Share of full health. */
   hurt: number;
+  /** Only until this has happened (`pool:lake:low`): then one walks about where it was. */
+  until?: string;
   /** For drawing. */
   look?: string;
 }

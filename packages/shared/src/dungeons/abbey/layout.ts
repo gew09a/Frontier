@@ -108,7 +108,7 @@ export const FLOORS: readonly FloorPiece[] = [
   floor('choir', [[42.2, -101], [42.2, -84], [46.6, -84], [46.6, -101]], NAVE_Y, falling([43.6, -92], [46.4, -92], 9.9)), ...grown('choir', [[46.4, -103], [58, -106], [67, -103], [69, -93], [62, -87], [46.4, -83]], 9.9, { paving: 'church' }),
   floor('reliquary', strip(66.6, -98.6, 76, -101, 2.8), 9.9), ...grown('reliquary', [[74, -106], [82, -108], [86, -101], [81, -95], [74, -97]], 9.9, { edge: 'rock' }),
   // Behind Tallow Lane, under a roof one gets to only over the lowest wall of the Vines: the one dry room in town.
-  floor('loft', [[9.5, 66.2], [12.9, 66.2], [12.9, 74.4], [9.5, 74.4]], 9.2, { tier: ROOFS, paving: 'boards' }), floor('loft', [[10.1, 74.4], [12.3, 74.4], [12.3, 77.6], [10.1, 77.6]], 9.2, { tier: ROOFS, edge: 'open', paving: 'boards' }), floor('vines', [[10.3, 76.8], [12.1, 76.8], [12.1, 79.6], [10.3, 79.6]], 13.4, { edge: 'open', paving: 'boards' }),
+  floor('loft', [[9.5, 66.2], [12.9, 66.2], [12.9, 74.4], [9.5, 74.4]], 9.2, { tier: ROOFS, paving: 'boards' }), floor('vines', [[10.1, 74.4], [12.3, 74.4], [12.3, 77.6], [10.1, 77.6]], 9.2, { tier: ROOFS, edge: 'open', paving: 'boards' }), floor('vines', [[10.3, 76.8], [12.1, 76.8], [12.1, 79.6], [10.3, 79.6]], 13.4, { edge: 'open', paving: 'boards' }),
   // ── Below ──
   ...band([[-96, -54, 6], [-97.4, -48.6, 6], [-99, -38, 0], [-94.2, -23, -10], [-93.6, -20.6, -10]], 4, { room: 'kitchen_stair', tier: UNDER }), ...grown('cellar', CASK_FLOOR, CELLAR_Y, { paving: 'cobble' }),
   // Round it, behind the casks, one can walk all the way.
@@ -153,7 +153,11 @@ export const POOLS: readonly PoolDef[] = [
   { id: 'bell', shapes: [PIT], levels: { high: 7.9, low: PIT_Y + 0.22, flood: PIT_Y + 1.05 }, start: 'high', look: 'bell' },
 ];
 /** Whoever steps off the causeway stands on it again, wet and poorer. */
-export const DEEPS: readonly DeepDef[] = [{ id: 'mere', y: MERE_M - 0.6, hurt: 0.06, look: 'mere' }];
+export const DEEPS: readonly DeepDef[] = [
+  { id: 'mere', y: MERE_M - 0.6, hurt: 0.06, look: 'mere' },
+  // The same for the saint's lake and for the bell, as long as they are full: off the boards, or down from the gallery.
+  { id: 'lake', shapes: grown('lake', LAKE, 0).map((p) => p.shape), y: -9, hurt: 0.06, until: 'pool:crypt:low', look: 'mere' }, { id: 'pit', shapes: grown('pit', PIT, 0).map((p) => p.shape), y: 6, hurt: 0.06, until: 'pool:bell:low', look: 'mere' },
+];
 
 export const CHECKPOINTS: readonly CheckpointDef[] = [
   { id: 'lodge', name: 'The Porter\'s Lodge', x: 83, z: 131, yaw: Q }, { id: 'hythe', name: 'The Hythe', x: 81.6, z: 18, yaw: Math.PI },

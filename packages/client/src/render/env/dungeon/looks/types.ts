@@ -52,6 +52,8 @@ export interface Look {
   /** What drifts over all of it once somebody has fallen. */
   pages?: PagesPlan & { boss: string };
   /** Rooms whose walls and roofs are not made from the plan, because a piece or a work stands there. */
+  /** Rooms whose walls get no windows: something else stands right before them. */
+  blind?: readonly string[];
   bare?: readonly string[];
   /** Steam, smoke, embers, drops: whatever goes up or comes down by itself. All of it is one call. */ breath?: readonly BreathPlan[];
   lamps: readonly LampLook[];
