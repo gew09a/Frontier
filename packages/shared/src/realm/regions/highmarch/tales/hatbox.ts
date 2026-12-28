@@ -13,7 +13,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
     goals: [kill(['chorus_man', 'prompter'], 8, 'The chorus, quietened', 'tollgate_tower'), see('Tell Morrit Varrick it isn\'t his')], pay: { gear: ['shoulders', 'hands'] },
   },
   hatbox_stones: {
-    level: 24, name: 'Two Uprights, No Lintel', giver: 'morrit', ender: 'ulla', after: ['hatbox', 'quorum'],
+    level: 24, name: 'Two Uprights, No Lintel', giver: 'morrit', ender: 'ulla', after: ['hatbox'],
     text: 'The North Stones! That\'s a gate! It\'s OUR gate. Ask anybody. Don\'t ask a Tolm.\n\nStand in it and see if there\'s a keeper. If there isn\'t, go and tell Ulla Tolm there would be one if she\'d let us put the top on!',
     calls: 'Stand on the LEFT side! That\'s our side!',
     wait: 'North, two stones with nothing on. Then Galehold. Say it loudly, she pretends she can\'t hear me.',

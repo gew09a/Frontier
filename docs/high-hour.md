@@ -58,7 +58,7 @@ Then Morrit finds out that Barto has sold the song over the pass, to a town made
 
 Nobody is struck in any of them.
 
-**Twenty-six who come up and speak** (server world/realm/pieces/marchside.ts), all of whom also look for whoever has been alone for five and a half minutes: `cow_rope`, `forty_of_them`, `plum`, `excuse`, `christening`, `the_bear`, `off_a_stool` in the south; `one_short`, `little_shelf`, `like_a_boot`, `washing`, `pebble`, `at_four`, `lovely_quiet`, `blue_left` in the north; `am_i_late`, `bucket`, `forty_one`, `good_tune`, `my_loft`, `clean_spade`, `folding_chair`, `two_leads` from 23 on, `only_lent`, `it_squeaks`, `come_to_weep` from 24 on. On which way each of them is met stands at the top of the file; the ground itself is found by lay.ts, also when the land changes. The events find theirs with `openGround` (ground.ts), which can look for a spot without trees as well.
+**Twenty-six who come up and speak** (server world/realm/pieces/marchside.ts), all of whom also look for whoever has been alone for five and a half minutes: `cow_rope`, `forty_of_them`, `plum`, `excuse`, `christening`, `the_bear`, `off_a_stool` in the south; `one_short`, `little_shelf`, `like_a_boot`, `washing`, `pebble`, `at_four`, `lovely_quiet`, `blue_left` in the north; `am_i_late`, `under_a_bucket`, `forty_one`, `good_tune`, `my_loft`, `clean_spade`, `folding_chair`, `two_leads` from 23 on, `only_lent`, `it_squeaks`, `come_to_weep` from 24 on. On which way each of them is met stands at the top of the file; the ground itself is found by lay.ts, also when the land changes. The events find theirs with `openGround` (ground.ts), which can look for a spot without trees as well.
 
 ## Measured
 

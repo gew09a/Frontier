@@ -20,7 +20,7 @@ const spot = lay('highmarch', ([
   ['cow_rope', hall('stanmoor'), at('home_grass'), 0.45], ['forty_of_them', hall('stanmoor'), at('broken_broch'), 0.5], ['plum', at('broken_broch'), at('tollgate_tower'), 0.5],
   ['excuse', at('tollgate_tower'), hall('ledders_bar'), 0.5], ['christening', hall('ledders_bar'), at('seven_cairns'), 0.6], ['the_bear', at('seven_cairns'), hall('stanmoor'), 0.5],
   ['one_short', hall('stanmoor'), hall('ring'), 0.25], ['little_shelf', hall('stanmoor'), at('march_wall'), 0.7], ['like_a_boot', at('march_wall'), hall('ring'), 0.5], ['washing', hall('ring'), hall('galehold'), 0.5],
-  ['pebble', hall('galehold'), uhl, 0.5], ['at_four', uhl, at('clatter_falls'), 0.35], ['am_i_late', at('upper_grazings'), at('clatter_falls'), 0.75], ['bucket', at('clatter_falls'), at('shaft_head'), 0.5],
+  ['pebble', hall('galehold'), uhl, 0.5], ['at_four', uhl, at('clatter_falls'), 0.35], ['am_i_late', at('upper_grazings'), at('clatter_falls'), 0.75], ['under_a_bucket', at('clatter_falls'), at('shaft_head'), 0.5],
   ['forty_one', at('shaft_head'), hall('craghollow'), 0.5],
   ['lovely_quiet', hall('galehold'), at('gale_scarp'), 0.45], ['blue_left', hall('ring'), at('cairn_camp'), 0.5], ['good_tune', hall('ring'), at('ogre_ground'), 0.6], ['my_loft', at('clatter_falls'), hall('stanmoor'), 0.6],
   ['clean_spade', at('cairn_camp'), hall('galehold'), 0.5], ['folding_chair', at('shaft_head'), at('giants_chair'), 0.5], ['two_leads', hall('craghollow'), at('tips'), 0.5], ['off_a_stool', at('tips'), hall('ledders_bar'), 0.5],
@@ -156,14 +156,14 @@ const FORTY_ONE: Piece = home({
 
 /** Sixty helmets so far. */
 const BUCKET: Piece = home({
-  roams: true, id: 'bucket', title: 'It Can Hear Heads', body: 'folk_miner', name: 'A Man Under a Bucket', comes: 'Somebody with a bucket on his head is running from rock to rock, and has seen that you have none',
+  roams: true, id: 'under_a_bucket', title: 'It Can Hear Heads', body: 'folk_miner', name: 'A Man Under a Bucket', comes: 'Somebody with a bucket on his head is running from rock to rock, and has seen that you have none',
   opens: [['Is it up there? Don\'t LOOK up. Look up with your eyes.', 3400], ['It had my helmet in the spring. With me in. So now I wear this.', 3600], ['They don\'t want a bucket. The handle\'s in the way, for the eggs.', 3400]],
   goes: 'You\'ve nothing ON! It\'ll think that you\'re an EGG!', left: 'He has knocked on his bucket, for luck.',
   stands: 'A shadow goes over, and comes back',
   stays: [['Don\'t breathe. It can hear heads.', 3000], ['There. It\'s had a sheep. That\'ll be a surprise for both of them.', 3600], ['I\'d give you the spare lid, but I\'ve only the soup that was under it.', 3600]],
   end: { good: 'You still have a head, and soup.', bad: 'Above you something large is thinking it over.' },
   share: 0.3, coins: 12, goods: { stew: 1 },
-}, () => spot('bucket'));
+}, () => spot('under_a_bucket'));
 
 /** Everybody laughs at Perrock. She writes it down. */
 const CLOUDS: Piece = home({
