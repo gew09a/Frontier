@@ -1,4 +1,4 @@
-import { siteById, siteName, wayById, waystoneAt, waystoneSites, type Site } from '@frontier/shared';
+import { PLACES, planOf, siteById, siteName, siteNamed, wayById, waystoneAt, waystoneSites, type PlaceId, type Site } from '@frontier/shared';
 import { createNpc, isAloft, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, setOut, type Zone } from '../../sim/zone.ts';
 import { inReach } from '../questGiver.ts';
@@ -45,6 +45,19 @@ function learn(p: PlayerEntity, id: string): boolean {
   p.ways = [...p.ways, id];
   p.saveNow = true;
   return true;
+}
+
+/** Coaches go wherever the stones go. The hub's own place is the one it does not offer. */
+export function stableWay(area: PlaceId): string {
+  const region = PLACES[area].region, name = area.slice(area.indexOf(':') + 1), hub = region ? planOf(region)?.book.draft.hubs[name] : undefined, stones = region ? planOf(region)!.stones : {};
+  // An author may have written `by('town')`: the stone goes by the name of the site.
+  const site = hub && region ? siteNamed(region, hub.at.by)?.id ?? hub.at.by : area;
+  return Object.hasOwn(stones, site) ? site : area;
+}
+/** Somebody has written ahead: the stables there expect him, and he can be driven to where he has never been. */
+export function expectAt(p: PlayerEntity, area: PlaceId): void {
+  if (!wayById(stableWay(area)) || !learn(p, stableWay(area))) return;
+  tell(p); p.outbox.push({ t: 'notice', text: `${PLACES[area].name}: they expect you there. Any stables will take you.`, kind: 'zone' });
 }
 
 /** The Dawnhold Road leaves Briarvale here: from this line on one is on the way, coach or no coach. */

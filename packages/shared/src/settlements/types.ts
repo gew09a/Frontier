@@ -9,6 +9,9 @@ export interface Who { id: string; name: string }
 export interface BuiltState { kind: BuildingId; /** Name of the lot it stands on (see plan/). */ lot: string; /** Closed for want of upkeep, or because the place has shrunk. */ shut?: boolean; /** Harmed in a raid: closed until mended. */ harmed?: boolean }
 export interface WorksState { kind: BuildingId; lot: string; /** Milliseconds of work left, and in all. */ left: number; whole: number }
 
+/** By the name of the lot. */
+export type Lay = Readonly<Record<string, readonly [x: number, z: number]>>;
+
 /** Something that was there before the settlement, and stays: it is built around. */
 export interface Keep { x: number; z: number; r: number }
 
@@ -42,6 +45,11 @@ export interface SettlementState {
   owed: number;
   built: readonly BuiltState[];
   works: readonly WorksState[];
+  /**
+   * Where the lots of its buildings lie, as they were last seen standing. A lot keeps its name when the land is worked over, and not its ground: by this a
+   * building finds the lot next to where it stood (`moveAlong` in stewardship.ts). Saved, and nobody is told. Without it a save is from before 28 December 2026.
+   */
+  lay?: Lay;
   /** Steps taken in each line of policy, and the one being studied. */
   policy: Readonly<Partial<Record<Track, number>>>;
   study: { track: Track; left: number; whole: number } | null;

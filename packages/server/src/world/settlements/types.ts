@@ -13,8 +13,8 @@ export interface FolkRecord {
   /** What was done from which board, and when (world clock). Old ones are forgotten. */
   done: Readonly<Record<string, number>>;
 }
-export interface TownChange { towns: readonly SettlementState[]; /** Ids of those that are no more. */ gone: readonly string[]; deeds: readonly DeedRecord[]; folk: readonly FolkRecord[] }
-export interface TownSnapshot { towns: readonly SettlementState[]; deeds: readonly DeedRecord[]; folk: readonly FolkRecord[]; clockMs: number }
+export interface TownChange { towns: readonly SettlementState[]; /** Ids of those that are no more. */ gone: readonly string[]; deeds: readonly DeedRecord[]; folk: readonly FolkRecord[]; /** When a town was last written down, ms: only said when it is read. */ written?: Readonly<Record<string, number>> }
+export interface TownSnapshot extends Omit<TownChange, 'gone'> { clockMs: number }
 
 /** One settlement while the server runs. */
 export interface Town {
@@ -33,6 +33,8 @@ export interface Town {
   heldAt: number;
   /** Runs while raiders are about. */
   raid: Raid | null;
+  /** Its buildings have found their lots on the land as it is today (raise.ts). `written`: when it was saved, for a save that does not say where they lay. */
+  fitted: boolean; written: number | undefined;
 }
 export interface Raid { until: number; /** Those that are still about. */ ids: Set<number>; path: readonly { x: number; z: number }[]; level: number; /** Per wave, and how many waves are still to come. */ size: number; left: number; nextAt: number; came: number; killed: number }
 
@@ -49,6 +51,8 @@ export interface Towns {
   /** The clock of the living world, if there is one, or null: then this one runs by itself. */
   clock: (() => number) | null;
   save: (change: TownChange, characters: readonly string[]) => void;
+  /** A line for whoever runs the server. */
+  log: (line: string) => void;
   /** News for everybody, wherever they are. */
   cry: (text: string) => void;
   /** Players of all zones: a steward who is away in the frontier is not absent. Null: only those here are known. */
