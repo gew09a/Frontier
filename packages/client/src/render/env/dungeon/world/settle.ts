@@ -47,7 +47,7 @@ export function* settling(geo: THREE.BufferGeometry, m: THREE.Matrix4, light: Li
     if (glow < 0.3) {
       const kit = texN0.getComponent(i, 3) === KIT_LAYER, k = kit ? MEAN : 1; if (grime) { c[0]! *= k; c[1]! *= k; c[2]! *= k; grime(P.x, P.y, P.z, N.x, N.y, N.z, c); c[0]! /= k; c[1]! /= k; c[2]! /= k; }
       light(P.x, P.y, P.z, N.x, N.y, N.z, '', l); evened(c, l);
-    } else l[0] = l[1] = l[2] = 1;
+    } else { const k = Math.max(1, c[0]!, c[1]!, c[2]!); for (let q = 0; q < 3; q++) c[q]! /= k; l[0] = l[1] = l[2] = 1; }
     pack(paint, lit, i, c, l, flag);
     fx[i * 3] = glow; fx[i * 3 + 1] = fx0.getY(i); fx[i * 3 + 2] = fx0.getZ(i);
     for (let k = 0; k < 3; k++) tex[i * 3 + k] = tex0.getComponent(i, k) * s;
