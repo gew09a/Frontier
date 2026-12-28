@@ -1,5 +1,5 @@
 import { CELL_M, resolveCollisions, type EnemyId } from '@frontier/shared';
-import { foeFor, captainOf, layout, layoutBuilt, layoutKey, levelAt, muster, nodeOf, seenOf, type FrontFoe, type NodeId } from '@frontier/shared/frontline';
+import { WAR, foeFor, captainOf, layout, layoutBuilt, layoutKey, levelAt, muster, nodeOf, seenOf, type FrontFoe, type NodeId } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { createNpc } from '../../../sim/entities.ts';
 import { stir, type CellFigure, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
@@ -72,13 +72,19 @@ function sort(f: FrontWar, s: Site): Sorted {
     if (q.role === 'captain' ? s.wire.cap === 'out' : s.wire.phase === 'enemy') foe(q.key, 'captain', 0, q.role, q.x, q.z, q.roam);
   }
   // In twos, and out of earshot of each other: two watch the way in, two sit by the fire, the others are about. One careful player takes a camp pair by pair.
-  s.roster.forEach((men, i) => {
+  if (s.wire.phase === 'enemy') s.roster.forEach((men, i) => {
     const at = byCamp.get(i) ?? [], c = d.camps[i]!, kinds = muster(tier, men.length, false), r = Math.max(10, c.r);
     men.forEach((alive, k) => {
       if (!alive) return;
       const pair = k >> 1, side = k % 2 ? 1.4 : -1.4, a = c.yaw + PAIRS[pair % PAIRS.length]!, out = pair === 1 ? 2.4 : r * (1.18 + 0.12 * Math.floor(pair / PAIRS.length)), x = c.x + Math.sin(a) * out + Math.cos(a) * side, z = c.z + Math.cos(a) * out - Math.sin(a) * side;
       foe(`c${i}.${k}`, i, k, k < 4 && at[k] && tier === 0 ? (k === 1 ? 'shot' : 'foot') : kinds[k]!, x, z, pair === 1 ? 1.5 : 2.5, i * 100 + pair + 1);
     });
+  });
+
+  // Where their camps were, others move in as soon as the army has gone: what bites, what steals, and in the old stones what will not lie still.
+  if (s.wire.phase === 'pacified') d.camps.forEach((c, i) => {
+    const kind = AFTER[(i + Math.floor(luckOf(s.id) * AFTER.length)) % AFTER.length]!;
+    kind.forEach((enemy, k) => { const a = k * 2.399963 + i, r = 4 + k * 3.4, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r; into(out.spawns, x, z, { key: `calm${i}.${k}`, front: s.id, camp_: 'captain', man: 0, enemy, x, z, level: WAR.level[d.ring]! + (d.ring === 0 ? 0 : k % 2), roam: 7, respawnMs: CALM_BACK_MS, ...({ camp: i * 100 + (k >> 1) + 1 }) }); });
   });
 
   const figure = (key: string, x: number, z: number, yaw: number, name: string, body: string, role: Role, more: (e: ReturnType<typeof createNpc>) => void = () => {}): void => into(out.figures, x, z, {
@@ -95,6 +101,9 @@ function sort(f: FrontWar, s: Site): Sorted {
   sorted.set(s, out);
   return out;
 }
+/** Who moves in at a former camp. */
+const AFTER: readonly (readonly EnemyId[])[] = [['wolf', 'wolf', 'wolf', 'wolf'], ['cutthroat', 'poacher', 'cutthroat', 'poacher', 'cutthroat'], ['boar', 'boar', 'boar', 'bear'], ['skeleton', 'skeleton', 'skeleton', 'wight']] as const;
+const CALM_BACK_MS = 4 * 60_000;
 /** Which way from the fire each pair is, seen from the mouth of the camp. */
 const PAIRS = [0, 0, 2.2, -2.2, 1.2, -1.2, Math.PI] as const;
 const SOLDIERS = ['folk_corporal', 'folk_warden', 'guard', 'folk_warden', 'folk_sergeant', 'guard'] as const;

@@ -36,7 +36,7 @@ export function createFrontSign(ui: Ui, parent: HTMLElement, stack: TopStack, an
       if (k !== key) {
         if (!on && !ui.calm) animate(el, [{ translate: '0 -70px', opacity: 0 }, { translate: '0 5px', opacity: 1, offset: 0.7 }, { translate: '0 0' }], 320);
         key = k; on = true; until = Math.max(now, announcer.titleUntil) + FULL_MS;
-        art.className = `sign__art ${n ? iconClass('mk', mine ? 'free_fort' : at!.ring === 4 ? 'host_stronghold' : 'host_fort') : iconClass('mk', cart!.ours ? 'travel' : 'march')}`;
+        art.className = `sign__art ${n ? iconClass('mk', mine ? 'free_fort' : at!.ring === 4 ? 'host_stronghold' : 'host_fort') : iconClass('mk', cart!.ours ? 'wagon' : 'march')}`;
         name(n ? nodeName(n.id) : convoyName(cart!)); free(mine);
         shown(true);
       }

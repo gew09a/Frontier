@@ -43,11 +43,12 @@ const metas = new Map<string, Meta>();
 export function frontThingMeta(zone: Zone, _p: PlayerEntity, e: NpcEntity): Meta | null {
   const f = warIn(zone), r = roleOf(e);
   if (!f || !r) return null;
-  const plant = r.job === 'banner' && whyNotPlant(f.plan, f.war, r.node) === null, load = (r.job === 'stores' || r.job === 'yard') && loadsHere(f, r.node), talk = e.kind === 'npc' && e.state !== 'dead', key = `${r.job}|${plant}|${load}|${talk}`;
+  const plant = r.job === 'banner' && whyNotPlant(f.plan, f.war, r.node) === null, load = (r.job === 'stores' || r.job === 'yard') && loadsHere(f, r.node), talk = e.kind === 'npc' && e.state !== 'dead', key = `${r.job}|${plant}|${load}|${talk}|${e.kind}`;
   let m = metas.get(key);
   if (!m) {
     const use: InteractMeta['use'] = plant || load ? 'work' : talk ? 'talk' : null, meta: InteractMeta = { use, usable: use !== null, ms: plant ? WORLD_ABILITIES.use_front_banner.castMs : load ? WORLD_ABILITIES.use_front_load.castMs : 0, quest: null, mark: null, ...(plant ? { prompt: 'Plant the banner' } : load ? { prompt: 'Load the wagons' } : {}), ...(e.kind === 'npc' ? { title: TITLES[r.job] ?? '' } : {}) };
-    metas.set(key, m = { ...meta });
+    // What one sees there belongs to the layout; this is only something to press F on.
+    metas.set(key, m = { ...meta, ...(e.kind === 'object' && r.job !== 'wagon' ? { ghost: true } : {}) });
   }
   return m;
 }

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { NODE_IDS, WAR, whyNotPlant, type NodeId, type War } from '@frontier/shared/frontline';
 import { HOUR, MIN, game, play, said, type Game } from './frontCrowd.ts';
 import { FIELD } from './frontField.ts';
+import { changeOf, warFrom } from '../src/world/frontline/war/save.ts';
+import { advance, deed } from '@frontier/shared/frontline';
 
 const clear = (g: Game, id: NodeId): void => { g.war.nodes[id].camps.forEach((c, camp) => { for (let i = 0; i < c.men; i++) g.do({ t: 'camp', node: id, camp }); }); };
 
@@ -64,6 +66,26 @@ describe('a node', () => {
     // Four of them are not enough for people behind a palisade.
     const h = game(3); h.do({ t: 'phase', node: 'n1', to: 'front' }); h.war.nodes.n1.plots = { board: 1, shrine: 1, palisade: 1, barracks: 1 }; h.pass(6 * MIN); h.do({ t: 'attack', to: 'n1', men: 4 }); h.pass(15 * MIN);
     expect(said(h, 'held')).toHaveLength(1); expect(h.war.nodes.n1.phase).toBe('front');
+  });
+});
+
+describe('what is saved', () => {
+  it('is the whole war: after a night on paper it goes on as if nothing had been', () => {
+    const g = game(5); for (const id of ['n1', 'n2'] as const) g.do({ t: 'phase', node: id, to: 'front' });
+    g.do({ t: 'phase', node: 'n4', to: 'staging' }); g.pass(9 * MIN, { online: 2 }); g.do({ t: 'attack', to: 'n1', men: 7 }); g.pass(MIN, { online: 2 });
+    const c = JSON.parse(JSON.stringify(changeOf(g.war, null, []))) as ReturnType<typeof changeOf>, back = warFrom(FIELD, { alert: c.alert, budget: c.budget, now: c.now, next: c.next, nodes: c.nodes!, convoys: [...c.convoys!], more: c.more! });
+    expect(Number.isInteger(c.next)).toBe(true); expect(Object.keys(c.nodes!)).toHaveLength(9);
+    expect({ ...back, online: 2 }).toEqual(g.war);
+    // Only what is different the next time.
+    const later = advance(FIELD, g.war, { now: g.war.now + 1000, online: 2 }).war, one = deed(FIELD, later, { t: 'camp', node: 'n8', camp: 0 }).war;
+    expect(Object.keys(changeOf(one, later, []).nodes!)).toContain('n8'); expect(changeOf(later, later, []).nodes).toEqual({});
+  });
+  it('takes an older or a broken row for a first morning, and loads for once more what has got lost on the road', () => {
+    const g = game(6); g.do({ t: 'phase', node: 'n1', to: 'staging' }); g.pass(6 * MIN, { online: 1 });
+    expect(g.war.nodes.n1.loading?.convoy).not.toBeNull();
+    const c = changeOf(g.war, null, []), back = warFrom(FIELD, { alert: 1, budget: {}, now: c.now, next: c.next, nodes: { n1: c.nodes!.n1! }, convoys: [], more: {} });
+    expect(back.nodes.n1.loading).toBeNull(); expect(back.nodes.n5.phase).toBe('enemy'); expect(back.budget.n8).toBe(WAR.troops.most[4]);
+    expect(advance(FIELD, back, { now: back.now + 60_000, online: 1 }).war.nodes.n1.loading).not.toBeNull();
   });
 });
 
