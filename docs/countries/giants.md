@@ -6,7 +6,7 @@ Levels 26 to 32. A page and a plan: nothing of it is built. What a place has to 
 
 ## The sentence
 
-**The trees are getting up. They have been at it for two hundred years, an arm's length a year, and whatever was tied to them, built against them or sitting on them has gone up with them; and that includes the people everybody down here is waiting for.**
+**The trees are getting up. They have been at it for two hundred years, an arm's length a year, the quick ones a metre, and whatever was tied to them, built against them or sitting on them has gone up with them; and that includes the people everybody down here is waiting for.**
 
 Sixty trees stand, one lies. They are 45 to 62 m thick and 240 to 400 m high, and the lizardfolk have always called them the aunts ("One does not touch an aunt"). An ordinary tree grows at the top. An aunt was sitting down. When the borrowed rain came she began to stand up, and nobody knows what for. That is why there is a door in the bark sixty metres up, with a doorstep. Why the roots stand like the legs of a bridge and roads go through between them. Why the temples sank: the ground went down where an aunt had sat. Why one temple went up instead. And why nine hundred steps have to be five steps longer every year, and the young man with the lamps is always late.
 
@@ -69,61 +69,75 @@ The owner wants no climbing, but roads that belong to this wood. So everything h
 - **How one knows at once that this vine is the road.** Its back is worn pale, with two ruts, by two hundred years of wheels. Its leaves stand upright on both sides; on a wild one they lie across the top. Every 19 m a lamp hangs on the side of the bark. Nothing else in the wood has all three, and one of them is enough.
 - **Forks curl.** Where a runner sends out a second one it leaves a coil behind, like a watch spring, as high as a house. Where it stands up, the other way goes up; where it hangs, it goes down. Two coils side by side: a village.
 - **From below** a runner is a green strap laid round a trunk, lighter underneath, with roots like fringe hanging from it and drops falling off the fringe, a string of lamps, and small carts that are gone and come out again on the other side. From trunk to trunk it hangs a little, thick to the end, never like a rope.
-- **Always something solid on one side.** A runner goes round bark, past doors, windows, shelves, waterfalls, through under a knot, once behind the water. That is why it does not feel like the roots between the floating mountains, which hang free over nothing. Those are about the drop. This one is about what comes round the next bend.
+- **Always something solid on one side.** A runner goes round bark, past doors, windows, shelves, waterfalls, through under a knot, once behind the water. That is why it does not feel like the roots between the floating mountains, which hang free over nothing. Those are about the drop; here one cannot see round the trunk, and wants to.
 - **The low road** along the river (3.9 km, as it lies today) leads past everything for whoever is in a hurry, and **the Punt** goes from under the Two to Verdance in three minutes, on one's back, looking up.
 
 **Whoever falls.** From a bough it takes five seconds. Over the lake one gets wet; the elves' young people do it for fun. Anywhere else one is dead, as anywhere else, and may choose whether to wake at the waystone above or below. It can only happen to somebody who jumps. *One wish of mine that nobody has ordered:* a leaf from the violet one, folded, on one's belt. Whoever opens it in the air sails down, 9 m forward for every 5 m of depth. Half a walk in this country is a walk down.
 
-## The Long Runner, bend by bend
+## Adventure
 
-From the Rim to the harbour, 6.3 km, a bend every 174 m, sixteen minutes on foot and ten in the saddle. A trunk or a root hides each from the one before. Numbers as on the plan. **Bends 18 to 26 are the elves'**: until one has been asked up, the gangplank after 17 is drawn in, and one takes the runner that goes down on the other side to 27.
+Not a sight every so many metres. What the wood has to have is that somebody stops on the road, says "what is *that*", and leaves his quest for an evening. So these hold for whoever builds it:
 
-| | what one has not seen before | how large |
+- **One sees it long before one can get there**, and from there one sees the next. The door with the milk from the road at 26; the boughs over it from the last step at 30; from the boughs the meadow on top, in the sun, at 32.
+- **Nothing says so.** No arrow, no mark on the map, no line "you have discovered". The place gives a hint and keeps its mouth shut.
+- **It goes on.** Behind the door is a room, in the room a hole, and through the hole one hears music. One may turn back at any point, and will not want to.
+- **It costs something:** a night outside, a leap, a way back one has not got, something in there that is larger than one.
+- **Alone it is one thing, with friends another.** Somebody has to sit on the swing while somebody else lets go.
+- **And between them it is quiet,** often for a good while. Roots, rain, light. Whoever is shown something at each corner stops looking.
+
+**Seven that begin with somebody being curious.** Only how they begin; how they end stands in the keeper's notes, because this page travels with the code.
+
+1. **The door with the milk.** 55 m up in the bark of the First One, with a doorstep and a mat. The jugs are full in the morning and empty at night, and no road leads to it. Who brings the milk? One could wait for it, at dawn, on the shelf across the way.
+2. **The chain.** An anchor hangs over the road, bright from hands, and its chain goes up into the leaves. In the lake there is another chain, that goes down past the divers. If one pulls at it, somebody pulls back. Whoever puts the two together at 27 knows something nobody will tell him until 30.
+3. **Where do the fish go?** They climb the falling water, silver, one behind the other, 140 m. If one goes up beside them, past the end of the road, along a gutter of bark, it gets lighter, and one hears oars.
+4. **The Hem** goes all the way round. Round what? Somebody has painted a small white cross on the snake where he began.
+5. **The shaft of light that goes the wrong way.** All others turn with the sun. One in the Copper does not. Try to keep up with it.
+6. **The deaf one.** If one knocks on the Deaf Aunt, nothing happens. Stay until the ninth bell.
+7. **Your own road.** A runner grows to where there is light at night. In a dozen places a dry shoot hangs over nothing, pointing at something one can see and not reach. Whoever hangs a lamp there, and comes back to fill it, evening after evening, and gets others to, has a road one day: the whole server has it, and at its beginning stands a post with the name of whoever hung up the first lamp. *A wish, and not part of the first building; but it is what this wood is for.*
+
+And one that everybody can see and nobody mentions: they are getting up. What for? Third of Oil says that he has put clay on sixty of them. There are sixty-one.
+
+## The Long Runner, from the Rim to the harbour
+
+6.3 km, sixteen minutes on foot and ten in the saddle, and nobody attacks one on it: whoever comes at 26 can walk through the whole wood once, look up, and make plans. This is what one passes. The numbers are places on the plan and not a measure; between them is wood. **18 to 26 are the elves'**: until one has been asked up, the gangplank after 17 is drawn in, and one takes the runner that goes down on the other side to 27.
+
+| | | |
 |---|---|---|
-| 1 | THE JADE HILLS, with HILLS crossed out; the mist tears, and the hills have legs | 190 m of air under each |
-| 2 | the road leaves the rock on a single leaf, and one sees one's own shadow walk below it on the next one | 46 m long, 65 m up |
-| 3 | a door in the bark, with a doorstep, a mat and two jugs of milk, this morning's. No way leads to it | 2 m; 55 m over the ground |
-| 4 | a thread of falling water, and fish going *up* it, silver, one behind the other | 140 m of them |
+| 1 | the signpost; the mist tears, and the hills have legs | 190 m of air under each |
+| 2 | the road leaves the rock on a single leaf. One sees one's own shadow walk below it, on the next one | 46 m long, 65 m up |
+| 3 | a door in the bark, a doorstep, a mat, two jugs of milk | no way leads to it |
 | 5 | out between her toes: a hall of roots, and it rains in it, in the sunshine | 90 m wide, 22 high |
-| 6 | Aunt in a Hurry leans right over the road. Somebody has propped her up, with a stake as long as a man. A label: FOR THE TIME BEING | 78 m out of true |
-| 7 | the beetles cross, jade green, each as big as a cart, and go straight on up a trunk, like a street. One waits | forty of them, two minutes |
-| 8 | *quiet:* a chair stands in the river. The seat is dry | one chair |
-| 9 | the Two Who Do Not Speak, back to back. Between them one bough that neither will let go of, and somebody has hung a swing from it. Out over the river and back takes 22 seconds | a gate 69 m wide, 335 high |
-| 10 | a field of seeds like shut lanterns. When the sun gets to them, they all go up at once | three hundred, each 8 m |
-| 11 | October. The road is knee-deep in gold; one hears each leaf arrive | 280 m of autumn; a leaf is 3 m |
-| 12 | a well hangs in the air between her roots, masonry and all. She took it with her. They have put in a longer rope | a shaft of 26 m, upside to nothing |
+| 6 | Aunt in a Hurry leans right over the road. Somebody has propped her up with a stake as long as a man. A label: FOR THE TIME BEING | 78 m out of true |
+| 7 | the jade beetles cross, and go straight on up a trunk, like a street. One waits | forty, each as big as a cart |
+| 8 | a chair stands in the river. The seat is dry | one chair |
+| 9 | the Two Who Do Not Speak, back to back, and between them one bough that neither will let go of. Somebody has hung a swing from it. Out over the river and back takes 22 seconds | a gate 69 m wide, 335 high |
+| 11, 12 | October. The road is knee-deep in gold; one hears each leaf arrive. In the middle of it a well hangs in the air, masonry and all: she took it with her. They have put in a longer rope | a leaf is 3 m, the shaft 26 |
 | 13 | one hears Aunt in Violet before one sees her, in one's teeth: bees. Then a piece of bark as large as a church door opens its eyes and flies away | 308 m of blossom |
-| 14 | an anchor hangs over the road, on a chain that goes up into the leaves. It is bright where people have touched it for luck. "With us. From somebody" | 9 m; 190 m of chain |
-| 15 | for sixty steps the handrail is warm. It is a snake, and it has been asleep since the feast of oil. One does not slide down it | 48 m of it can be seen |
-| 16 | forty terraces of rice on forty shelves, one above the other, each with the sky in it, and the water goes from one to the next by the spoonful | 60 m of mirrors |
-| 17 | *quiet:* the last step. A stone with a dip in it. One sits down, and above one, in the leaves, somebody puts down a cup | one cup |
+| 14 | the anchor over the road. "With us. From somebody" | 9 m, 190 m of chain |
+| 15 | for sixty steps the handrail is warm. It is a snake, asleep since the feast of oil. One does not slide down it | 48 m can be seen |
+| 16 | rice on forty shelves, one above the other, each with the sky in it, and the water goes down from one to the next by the spoonful | 60 m of mirrors |
+| 17 | the last step. A stone with a dip in it. One sits down, and above one, in the leaves, somebody puts down a cup | one cup |
 | 18 | out of the leaves on to the bough, and there is everything: lake, sea, the one that lies, smoke, four seasons, from above | 200 m under one's boots |
-| 19 | a bridge that has grown from the middle. Two boats lay side by side here. The oldest boards one steps over with one stride | 88 m, 7 generations of planks |
-| 20 | a woman walks backwards along the bough with a rope, telling it to lie still. It lies still. It does not like it | 140 m |
-| 21 | a hull so full of presents that the door will not shut, all for the same person, all with "No. Not good enough" on the tag | 46 m, two hundred years |
+| 19 | a bridge that has grown from the middle. Two boats lay side by side here once | 88 m of planks, seven generations |
+| 20 | a woman walks backwards along the bough with a rope, telling it to lie still. "A rope is a root that has been told to lie still. You have to go on telling it" | 140 m of rope |
+| 21 | a hull so full of presents that the door will not shut, all for the same person, each with a tag: "No. Not good enough" | two hundred years of them |
 | 22 | Overmorrow. The harbourmaster has the tide rung in, all hands cast off, and nothing moves | forty-one ships, one above the other |
-| 23 | a terrace with the best view in the country, and fourteen chairs. All taken. Nobody turns round | see below |
+| 23 | a terrace with the best view in the country, and fourteen chairs. All taken. Nobody turns round | below |
 | 24 | in the bilge of a ship the whole country under glass, carved from ballast, every roof. On the road stands somebody in a red cloak. It is you | 9 x 9 m; you are 4 mm |
 | 25 | the road goes behind the fall. On the spray stands one's own shadow, a giant, with a rainbow round its head. Everybody sees it only round his own | 90 m |
-| 26 | twelve steps of marble hang from her root. The lowest one is worn, by water | 27 m over the lake |
-| 27 | *quiet:* one boat did not go up. The lizardfolk paint it every spring. Nobody has ever sat in it | 4 m |
-| 28 | through nine metres of clear water: a table laid for forty, and the candles are burning | 38 m of tablecloth |
-| 29 | the stump of the one that lies. In the middle a hole with steps in it, swept, and warm breath coming out | a bowl 60 m wide, walls of 35 to 55 |
-| 30 | along her back. A wood has grown on it, with deer, and a chapel. On a stone: GOT UP TOO QUICKLY | 360 m of her, 36 high |
-| 31 | she is hollow. Every forty seconds somebody strikes her from inside, and every cup at the tea stall answers | the largest drum there is |
-| 32 | five fingers of a hand that has let go. On the middle one sits an ape, looking at the sun, patting his knee | 52 m |
-| 33 | *quiet:* a field of beans. A man looks up and nods. After all that, it is the strangest thing on the road | one man |
-| 34 | the Guest goes by: a wall of silver rain comes walking between the trunks, crosses the road and is gone, and behind her every bud opens at once | 200 m wide, eighty seconds |
-| 35 | a whole market under a single leaf. It has been patched, with a sail | 62 m |
-| 36 | Verdance, up the Landlady's side, ducks looking out of the ground floor; at the top they are nailing next year's. At the end of the quay a signpost, by the same hand as the first: THE SEA. (CONFIRMED.) | eight floors, 64 m |
-
-The side roads get the same treatment before anybody builds them: a sheet of bends each, and nothing on it that is on this one.
+| 26 | twelve steps of marble hang from her root. The lowest is worn, by water | 27 m over the lake |
+| 27, 28 | one boat did not go up. The lizardfolk paint it every spring, and nobody has ever sat in it. Beside it, through nine metres of clear water, a table laid for forty, with the candles burning | |
+| 29, 30 | the stump, with steps going down in the middle of it, swept, and warm breath coming out. Then the road runs along the back of the one that lies, through a wood that has grown on her. On a stone: GOT UP TOO QUICKLY | a bowl 60 m wide; 360 m of her |
+| 31, 32 | she is hollow, and somebody strikes her from inside: every cup at the tea stall answers. At the end five fingers of a hand that has let go, and on the middle one an ape, looking at the sun, patting his knee | the largest drum there is |
+| 33 | a field of beans. A man looks up and nods. By now it is the strangest thing on the road | one man |
+| 34 | the Guest goes by, if she does: a wall of silver rain comes walking between the trunks, crosses the road and is gone, and behind her every bud opens at once | 200 m wide |
+| 35, 36 | a market under a single leaf, patched with a sail. Then Verdance, up the Landlady's side, ducks looking out of the ground floor. At the end of the quay a signpost, by the same hand as the first: THE SEA. (CONFIRMED.) | the leaf 62 m, the town 64 |
 
 ## Light, weather, night
 
-- **Light falls through** on every sixth step. A shaft is 20 to 60 m thick, stands in warm mist, and has its own small life: seeds and midges going up in it, a ring of flowers at its foot that turns with it, somebody's washing. Where the crowns are violet or gold the light on the ground is violet or gold.
+- **Light falls through** on every sixth step. A shaft is 20 to 60 m thick, stands in warm mist, and has its own small life: seeds and midges going up in it and a ring of flowers at its foot that turns with it. Where the crowns are violet or gold the light on the ground is violet or gold.
 - **The rain is a guest, and guests walk about the house.** There is one great shower in Jadewater, and it is always the same one. She makes her round in a day of the game (48 minutes), nine places, a bell at each, 5 minutes 20 from one to the next: Verdance, the Gardens, Low Palms, the one that lies, the lake, Lantern Steps, the Violet Ground, Hest Falls, the Temple. Children know the timetable. Between her visits the leaves drip in the sun, so it has never once been dry, and that is all anybody remembers. Near the Temple she stays longest.
-- **Morning:** mist to the height of a house, trunks standing in it, and at first light **the Stir**: a groan through the whole wood, three seconds, and every drop on every leaf falls at once. That is today's hand's breadth. They get up a little.
+- **Morning:** mist to the height of a house, trunks standing in it, and at first light **the Stir**: a groan through the whole wood, three seconds, and every drop on every leaf falls at once. That is today's hair's breadth.
 - **Night is louder than day.** The shelves glow blue and rose, the violet one gives back what light she had, the bark lets go of its moths, frogs take over from the bees. The lamps go up round Aunt Nine Hundred one by one. And high up, where nobody lives, a few windows that nobody down here talks about.
 - **Three great things one sees from far away:** the violet crown, 380 m high, from Hollowdown's downs on a clear day; the thread of nine hundred lamps, every evening, from everywhere; and Hest Falls, 160 m out of the fork of the Wet Aunt, with the evening sun in it.
 
@@ -141,7 +155,7 @@ The first. It is the only one that makes everybody below larger as well. From th
 
 They built the temples. When the rain did not stop they took to their boats, rowed to the largest trees, and tied up, for one night. "We'll be back presently," said a young woman of theirs to a lizard child on the steps, and showed her how one rings the bells.
 
-In the morning they were a hand higher. One could have stepped down. The next summer one would have had to jump. And the year after one would have had to ask for a ladder, and explain.
+After a month they hung a hand over the water. One could have stepped down. The next summer one would have had to jump. And two years on one would have had to ask for a ladder, and explain.
 
 That is all. That is two hundred years. They are clever, long-lived, exquisitely brought up, and they are hiding in the trees from the people who clean their gutters. Every bell rung for them down there they have heard. They know exactly who rings.
 
@@ -157,7 +171,7 @@ They call themselves **the Slackwater**, after the still hour between the tides.
 
 **What is funny about them.** Every evening Day After Lamps reaches the last step, sits down and looks up into the leaves. And above him a city of three hundred people stops in the middle of a word, covers its lamps, and sits down behind the rail, with its tea, holding its breath, until he has gone. Eleven minutes. One sits among them. Somebody hands one a biscuit. "It always goes so quiet up there when I sit down," he says, down below. "I think that's nice of them. The birds."
 
-**What is frightening about them.** The Rail. Fourteen chairs with the best view in the country, fourteen people in their best clothes, looking down at the lamps. They only wanted to watch until it stopped. One goes nearer, and the moss does not end at the shoes. A twig has come up through a sleeve and is in leaf. The wood takes whatever sits still for long enough: that is how it got the doors and the well. One of them moves her eyes. "Is it still raining?" she says, very kindly. Behind them stands a fifteenth chair, with a cushion, and a label with a name on it. Every guest gets one. It is made on the first day.
+**What is frightening about them.** The Rail. Fourteen chairs with the best view in the country, fourteen people in their best clothes, looking down at the lamps. They only wanted to watch until it stopped. One goes nearer, and the moss does not end at the shoes. A twig has come up through a sleeve and is in leaf. The wood takes whatever sits still for long enough: that is how it got the doors and the well. One of them moves her eyes. "Is it still raining?" she says, very kindly. Behind them stands a fifteenth chair, with a cushion, and on the cushion a label with your name. Every guest gets one, on the first day.
 
 **How they speak.** Everything is just about to happen. A sentence that would lead downwards is broken off, and one is offered something instead. Two hundred years are "the other evening".
 
@@ -182,7 +196,7 @@ Each goes from the ground up, each is built by another people, and the road lead
 | | from below to above |
 |---|---|
 | **Lantern Steps**, lizardfolk, round Aunt Nine Hundred, 0 to 168 m | they carve and hang: round huts of bark on stages, steps cut into her side. *Foot:* mules, the board, Nobody's Feast. *The Shelf*, 60 m: Half Fast's kitchen and the market on one fungus 45 m broad; kettles go down on strings to whoever lives underneath. *The Middle*, 90 to 130 m: terraces, looms, Eve of Nets in her tower of cords. *The Top*, 168 m: one stone. Each of the three things Long Vigil sends back goes to another floor. New steps are put in at the bottom, five a year. "You are not late," one tells Day After Lamps. "It has got longer." He has to sit down |
-| **Verdance**, traders, up the Landlady's side, 0 to 64 m | they nail: a yard a year, eight floors, stairs, hoists, washing. Below the cellar are the ducks, below the ducks the fish. In Overmorrow somebody has worked it out: at this rate Verdance never gets here. She does eighty-five centimetres to their ninety-one, so it will. In three thousand four hundred years. There is a committee |
+| **Verdance**, traders, up the Landlady's side, 0 to 64 m | they nail: a yard a year, eight floors, stairs, hoists, washing. Below the cellar are the ducks, below the ducks the fish. In Overmorrow they have worked it out: the town down there does ninety-one centimetres a year, the Eldest does a hundred and two. They are quite safe. There is a committee all the same |
 | **Overmorrow**, elves, round the Eldest, 0 to 300 m | they moor. See above |
 
 And smaller ones for whoever looks: a hamlet of nine huts round a niece, a hermit on a shelf with his own weather, eleven inspectors of the Host in eleven hammocks one above the other, by rank.
@@ -196,7 +210,7 @@ Nowhere else in the game. (How figures are drawn is not this page's business. Th
 - **Doorleaf moths**, 5 m across, are bark until evening. Then a wall opens its eyes, and leaves.
 - **Stringfish** climb the falling water, on their way to the lake in the fork. They are eaten on the second floor and admired on the fifth.
 - **Kite frogs** sail from tree to tree on their feet, badly.
-- **The Hem**, the snake that goes all the way round (she is in the game already): here one sees what round. An aunt.
+- **The Hem**, the snake that goes all the way round (she is in the game already): here one may find out round what.
 - **Lodgers**: something with many arms that lives behind the doors in the bark, keeps house in there, and takes in milk. Never quite seen. It has a mat.
 - **The Settled**: elves who have stopped promising. The first enemies of this people, courteous to the last. "Must you?" they say, and draw.
 - **The Stranger's Garden**: whatever was left lying long enough: a plough, a cow bell, a soldier's boot with a birch in it, walking. They are only looking for whoever left them.
@@ -207,7 +221,7 @@ The thread of the brass tag stays, hand by hand, with its people and words (`doc
 
 | page | level | where | below or above | what |
 |---|---|---|---|---|
-| 0, new | 26 | the Rim, bends 1 to 5 | down | the surveyor who crossed out HILLS gives one his map to take to the harbourmaster. Then the Punt, three minutes under everything one will see |
+| 0, new | 26 | the Rim, the First One (1 to 5 on the plan) | down | the surveyor who crossed out HILLS gives one his map to take to the harbourmaster. Then the Punt, three minutes under everything one will see |
 | 1 | 26 | Verdance, the Drowned Gardens | the first two floors | Crewe and the tag |
 | 2, 3 | 26 | the Old Landing, Low Palms | below | Tilly, Mr. Averill who stepped out for a moment. One learns what being late looks like in one man |
 | 4 | 27 | the Tide Roots, the Punctual Shore | below, and 40 m up | roots one walks among at low water; the Punctual ran on the Aunt in the Sea, and half of her hangs in the fork. First runner of one's own, round white wood, with gannets |
@@ -295,7 +309,8 @@ No shadows of crowns from 300 m up: how dark it is under them is painted, as und
 - *"Trees that size are walls. In the picture they are great, and then I run round cylinders for six levels."* Hence the legs, the hollow, the well, the door: one goes under, through, round, along and over them, and each does something. And the hundred ordinary trees at their feet, or nobody sees the size.
 - *"Third day, same ramp, fourth time."* The ferry takes 40 seconds, the steps half of the ramp, down is free. No page goes up the same trunk twice but Lantern Steps, and there each time to another floor.
 - *"I got to the elf city at 26 by the road, and the secret was gone."* So the plank is drawn in until one has been asked.
-- *"Everything glows, so nothing does."* Four quiet bends in thirty-six, a field of beans, and the south stays ordinary country with single giants in it. Violet belongs to four trees of sixty.
+- *"Everything glows, so nothing does."* Hence the chair, the beans, long stretches of nothing but roots and rain, and a south that stays ordinary country with single giants in it. Violet belongs to four trees of sixty.
+- *"A park. I get shown things."* That was the first draft: a sight every 174 m. It is now a road one passes things on, and seven that begin off it, without an arrow.
 - *"Which floor is my quest on?"* The arrow gets a small mark, up or down, and leads to the next way up, not into the trunk.
 - *"Pushed off a bough by lag."* Nobody fights on what is narrow, nobody up there throws people about but Already, and he does it beside the lake.
 - *"Elves again."* They have no bows, no songs about stars, and soup on the stove. They are ashamed. I have not met that before.
