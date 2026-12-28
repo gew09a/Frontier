@@ -1,0 +1,69 @@
+"""What feet can and cannot do on the Far Shore: python3 frontline_feet.py [--keep] [x z]
+
+Asks the game's own ground every two metres: how much is reached on foot from the portal, where one gets in and never out again, whether anybody gets
+over the mountains in the north, where the sea has a hole. With x and z it prints the heights round that place (T a trap, . walked on, # not reached).
+Writes a picture to $WORLDGEN_PICTURES."""
+import ctypes
+import os
+import subprocess
+import sys
+
+import cv2
+import numpy as np
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+CACHE, PICTURES = os.environ.get('WORLDGEN_CACHE', '/tmp/worldgen-cache'), os.environ.get('WORLDGEN_PICTURES', '/tmp/w-logs/worldgen')
+N, X0, Z0, STEP = 1751, -1900, -1300, 2
+SOURCE = '''#include <stdint.h>
+#include <stdlib.h>
+void go(const float *h, const uint8_t *shut, uint8_t *seen, int n, int from, float up, int back) {
+  int *q = malloc(sizeof(int) * n * n), a = 0, b = 0, o[4] = {1, -1, n, -n}; q[b++] = from; seen[from] = 1;
+  while (a < b) { int i = q[a++], c = i % n, r = i / n; if (c < 1 || r < 1 || c >= n - 1 || r >= n - 1) continue;
+    for (int k = 0; k < 4; k++) { int j = i + o[k]; if (seen[j] || shut[j]) continue; float d = h[j] - h[i]; if ((back ? -d : d) > up) continue; seen[j] = 1; q[b++] = j; } }
+  free(q); }'''
+
+
+def spread(h, shut, start, back):
+    lib = os.path.join(CACHE, 'feet.so')
+    with open(lib + '.c', 'w') as f:
+        f.write(SOURCE)
+    subprocess.check_call(['gcc', '-O2', '-shared', '-fPIC', '-o', lib, lib + '.c'])
+    seen, at = np.zeros((N, N), np.uint8), lambda a: a.ctypes.data_as(ctypes.c_void_p)
+    h, shut = np.ascontiguousarray(h, np.float32), np.ascontiguousarray(shut, np.uint8)
+    ctypes.CDLL(lib).go(at(h), at(shut), at(seen), N, start, ctypes.c_float(0.84 * STEP), int(back))
+    return seen > 0
+
+
+def main():
+    out, m = os.path.join(CACHE, 'feet'), N * N
+    if '--keep' not in sys.argv:
+        subprocess.check_call(['node', '--import', 'tsx', 'scripts/worldgen/look.ts', out, 'all', str(X0), str(Z0), str(STEP), str(N)], cwd=ROOT, env={**os.environ, 'WORLD': 'frontline'})
+    with open(out + '-all.bin', 'rb') as f:
+        raw = f.read()
+    h, water, road = [np.frombuffer(raw[a:a + 4 * m], np.float32).reshape(N, N) for a in (0, 4 * m, 24 * m)]
+    level, dry = np.nan_to_num(water, nan=-1e3), np.isnan(water)
+    deep, start = level - h > 1.2, int((330 - Z0) / STEP) * N + int((-1330 - X0) / STEP)
+    there = spread(h, deep, start, False)
+    # On the way back one may swim.
+    trap = there & ~spread(np.where(deep, level, h), np.zeros_like(deep), start, True)
+
+    def spots(what, least):
+        k, _lab, st, mid = cv2.connectedComponentsWithStats(what.astype(np.uint8), connectivity=8)
+        return sorted([(int(st[i][4]) * STEP ** 2, int(mid[i][0] * STEP + X0), int(mid[i][1] * STEP + Z0)) for i in range(1, k) if st[i][4] * STEP ** 2 > least], reverse=True)[:20]
+
+    print(f'reached on foot {there.sum() * STEP ** 2 / 1e6:.2f} km2; no way out (m2, x, z): {spots(trap, 40)}; over the mountains: {int(there[int((-1120 - Z0) / STEP)].sum())}; holes in the sea: {spots(dry & (h < -0.3), 120)}')
+    where = [float(a) for a in sys.argv[1:] if a != '--keep']
+    if where:
+        c, r = int((where[0] - X0) / STEP), int((where[1] - Z0) / STEP)
+        for i in range(r - 14, r + 15, 2):
+            print(' '.join(f'{h[i, j]:4.0f}' + ('T' if trap[i, j] else '.' if there[i, j] else '#') for j in range(c - 14, c + 15, 2)))
+    gz, gx = np.gradient(h, STEP)
+    light = np.clip(0.6 + 0.5 * (-gx - gz) / np.sqrt(1 + gx * gx + gz * gz), 0.1, 1.2)[..., None]
+    im = np.where(there[..., None], np.array((90, 200, 110)), np.array((90, 110, 90))) * light
+    im[trap], im[road < 0] = (40, 40, 255), (120, 170, 220)
+    im[level > h] = im[level > h] / 2 + np.array((90, 50, 0))
+    cv2.imwrite(os.path.join(PICTURES, 'feet.png'), cv2.resize(im.clip(0, 255).astype(np.uint8)[:1250, :1600], None, fx=.95, fy=.95, interpolation=cv2.INTER_AREA))
+
+
+if __name__ == '__main__':
+    main()
