@@ -12,8 +12,10 @@ import { arch, barrels, brackets, bench, cart, crates, fallen, fence, lampPost, 
 
 /** What is put together by hand out of carved parts. Everything else goes through carve.ts, whoever built it. */
 const THINGS: Readonly<Partial<Record<KitId, (h: Heap, v: number) => void>>> = { barrels, crates, cart, fence, lamp_post: lampPost, bench, statue, abbey_saint: saint };
+/** What stands on a slope as well: so broad is the stone under it, a metre down into the ground. */
+const ROOT: Readonly<Partial<Record<KitId, number>>> = { lamp_post: 0.42, waystone: 1.1, well: 1.7, statue: 2.3, abbey_saint: 1.25 };
 /** Whose upright stones have been written on. */
-const SIGNS = /grave|stone$|stones$|shrine|waystone|cairn|barrow|stele|menhir/;
+const SIGNS = /_sign$|_trim$|grave|stone$|stones$|shrine|waystone|cairn|barrow|stele|menhir/;
 /** What the years have done to it. Towns look after their walls; nobody has mended Thornkeep; the dead have had their houses longest. */
 const AGE: readonly (readonly [RegExp, Age])[] = [[/^castle_|^throne|ruin|broken|^red_tower|burnt|_cold$|rubble/, 'ruined'], [/crypt|grave|barrow|abbey|old_|fallen|drowned|sunk|tomb/, 'sunk']];
 const ageOf = (kind: string): Age => AGE.find(([r]) => r.test(kind))?.[1] ?? 'kept';
@@ -46,10 +48,10 @@ export { wear };
 const settle = (x: number, y: number, z: number): [number, number, number] => { const k = Math.min(1, Math.max(0, (y - 0.4) / 2.6)); return [x + 0.075 * k * (y - 0.4) * 0.5, y - 0.10 * k * (0.5 + x / 5.4) - 0.05 * k * (z > 0 ? 0 : -z / 3), z + 0.02 * k * y]; };
 export function carved(kind: KitId, v: number, d: 0 | 1): THREE.BufferGeometry | null {
   if (WILD.has(kind)) return null;
-  const room = /_rooms?$|_in$|_work$/.test(kind), h = new Heap(d === 1, v * 131 + kind.length * 17 + 5), thing = THINGS[kind]; if (thing) { thing(h, v); return h.build(); }
+  const room = /_rooms?$|_in$|_work$/.test(kind), h = new Heap(d === 1, v * 131 + kind.length * 17 + 5), thing = THINGS[kind], root = ROOT[kind]; if (root) h.lay('block', { to: [root, 0.95, root], p: [0, -0.52, 0], c: '#6f6a60' }); if (thing) { thing(h, v); return h.build(); }
   const told: Told[] = []; let share: number;
   making.on = true; carver.all = told; carver.told = (t, p = [0, 0, 0], yaw = 0) => { told.push(t); return [part(known({ p: [], f: [], g: [] }, { as: 'told', size: [1, 1, 1], told: told.length - 1, at: (x, y, z) => { const q = rotate([x, y, z], [0, yaw, 0]); return [q[0] + p[0], q[1] + p[1], q[2] + p[2]]; } }), { c: '#000000' })]; };
-  try { const prop = KIT[kind].build(v, d); making.on = false; carver.told = null; if (kind === 'waystone') { waystone(h); share = 1; h.old(prop.slice(2, 4)); } else if (kind === 'well') { well(h); share = 1; h.old(prop.slice(1, 2).map((q) => part(xf(q.poly, { s: [0.93, 1, 0.93], p: [0, -0.36, 0] }), q.paint))); } else { const age = room ? 'kept' : ageOf(kind); h.moss = age === 'sunk' ? 1.9 : age === 'ruined' ? 1.25 : 1; if (/^crypt/.test(kind) && !room) h.over = settle; share = carve(h, prop, told, SIGNS.test(kind), age, STEPS[kind], { whole: WHOLE.test(kind) || kind in WONDER_KINDS, dressed: kind.startsWith('abbey_'), clay: /^(mud_house|wind_tower)/.test(kind), discs: /sign|shield|butt|gong|clock|drum/.test(kind), tent: /^(tent|war_tent)$/.test(kind), room }); if (!room) also(h, kind, v, d); } } finally { making.on = false; carver.told = null; }
+  try { const prop = KIT[kind].build(v, d); making.on = false; carver.told = null; if (kind === 'waystone') { waystone(h); share = 1; h.old(prop.slice(2, 4)); } else if (kind === 'well') { well(h); share = 1; h.old(prop.slice(1, 2).map((q) => part(xf(q.poly, { s: [0.93, 1, 0.93], p: [0, -0.36, 0] }), q.paint))); } else { const age = room ? 'kept' : ageOf(kind); h.moss = age === 'sunk' ? 1.9 : age === 'ruined' ? 1.25 : 1; if (/^crypt/.test(kind) && !room) h.over = settle; share = carve(h, prop, told, SIGNS.test(kind), age, STEPS[kind], { whole: WHOLE.test(kind) || kind in WONDER_KINDS, dressed: kind.startsWith('abbey_'), clay: /^(mud_house|wind_tower)/.test(kind), discs: !/wagon|cart|ferry/.test(kind), tent: /^(tent|war_tent)$/.test(kind), room }); if (!room) also(h, kind, v, d); } } finally { making.on = false; carver.told = null; }
   if (share < 0.02) return null;
   if (kind.startsWith('cottage') && !room && d === 0) woodpile(h, -3.32, -1.2);
   return h.build();

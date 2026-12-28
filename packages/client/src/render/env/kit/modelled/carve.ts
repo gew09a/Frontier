@@ -79,7 +79,7 @@ const hexed = (S: Solid): Solid | null => {
 class Carver {
   private readonly wheels: V3[] = [];
   private readonly s1: number; private readonly s2: number;
-  constructor(readonly h: Heap, readonly all: readonly Solid[], readonly signs: boolean, readonly age: Age, /** It grew, or a chisel made a figure of it: no stones laid on stones. */ readonly whole: boolean, /** Indoors. */ readonly room: boolean, /** What is round and flat here is a sign or a shield, not a wheel. */ readonly discs: boolean, /** Cloth that hangs before its walls: from corner to corner. */ private readonly veils: readonly (readonly [V3, V3])[] = []) { this.s1 = h.dice(0, 6.28); this.s2 = h.dice(0, 6.28); this.holes = all.filter((q) => (q.stuff === 'slit' || q.stuff === 'glass') && q.s[1] > 0.5).map((q) => { const w = [...q.s].sort((a, b) => a - b); return { p: q.at(0, 0, 0), w: w[1]! / 2 + 0.11, h: q.s[1] / 2 + 0.05, S: q }; }); }
+  constructor(readonly h: Heap, readonly all: readonly Solid[], readonly signs: boolean, readonly age: Age, /** It grew, or a chisel made a figure of it: no stones laid on stones. */ readonly whole: boolean, /** Indoors. */ readonly room: boolean, /** What is round and flat here is a sign, a shield or a table, not a wheel. */ readonly discs: boolean, /** Cloth that hangs before its walls: from corner to corner. */ private readonly veils: readonly (readonly [V3, V3])[] = []) { this.s1 = h.dice(0, 6.28); this.s2 = h.dice(0, 6.28); this.holes = all.filter((q) => (q.stuff === 'slit' || q.stuff === 'glass') && q.s[1] > 0.5).map((q) => { const w = [...q.s].sort((a, b) => a - b); return { p: q.at(0, 0, 0), w: w[1]! / 2 + 0.11, h: q.s[1] / 2 + 0.05, S: q }; }); }
   /** Windows and slits: there no stones are laid. */
   private readonly holes: readonly { p: V3; w: number; h: number; S: Solid }[];
   /** Where they lie on a face: from x to x, from y to y. */
@@ -91,7 +91,7 @@ class Carver {
   private out(y: number, u: number, H: number): number { if (H < 2.6 || this.h.far && H < 4) return 0; const k = this.age === 'kept' ? 0.6 : 1, t = max(0, 1 - max(0, y) / 1.5); return 0.21 * t * t + k * (1 - u * u) * (0.055 * sin(y * 0.95 + this.s1) + 0.045 * sin(u * 3.1 + this.s2)); }
 
   /** Is that point inside anything else? Then nobody will ever see it. */
-  buried(p: V3, self: Solid): boolean { for (const q of this.all) if (q !== self && !self.kin?.includes(q) && q.stuff !== 'glass' && p[0] > q.lo[0] && p[0] < q.hi[0] && p[1] > q.lo[1] && p[1] < q.hi[1] && p[2] > q.lo[2] && p[2] < q.hi[2] && q.in(p)) return true; return p[1] < -0.95; }
+  buried(p: V3, self: Solid): boolean { for (const q of this.all) if (q !== self && !self.kin?.includes(q) && q.stuff !== 'glass' && p[0] > q.lo[0] && p[0] < q.hi[0] && p[1] > q.lo[1] && p[1] < q.hi[1] && p[2] > q.lo[2] && p[2] < q.hi[2] && q.in(p)) return true; return false; }
   private lost(F: Face, x: number, y: number, w: number, hh: number, S: Solid): boolean { return this.buried(F.at(x, y, 0.02), S) && [-1, 1].every((a) => [-1, 1].every((b) => this.buried(F.at(x + a * w * 0.42, y + b * hh * 0.42, 0.02), S))); }
 
   /** Stones in rows on a face, as deep as `deep`. From afar, and higher than one can see it, a sheet. */
@@ -108,7 +108,7 @@ class Carver {
     }
     if (cut <= 0) return;
     h.sheet('plaster', 0, w, 0, cut, o.rake ? S.c : DARK, (x, y, z) => F.at(x, y, z - (o.rake ? 0.03 : age === 'ruined' && deep > 0.2 ? 0.17 : min(0.09, deep * 0.5))), { top: (x) => (shaped && !o.rake ? min(cut, hi(x), hi(max(0, x - 0.32)), hi(min(w, x + 0.32))) - 0.10 : min(cut, hi(x))), foot: lo, k: 0.8, step: bend, mute: true });
-    const holes = this.gaps(F), deepest = (-0.5 - foot) / max(0.2, up), many = o.field && w * cut > 14 ? 1.4 : max(1, min(1.5, Math.sqrt((w * cut) / 60))), q0 = o.quoins ?? [false, false];
+    this.root(S, F, sheet, w, 0, cut, up, foot, bend, lo, hi); const holes = this.gaps(F), deepest = (-0.5 - foot) / max(0.2, up), many = o.field && w * cut > 14 ? 1.4 : max(1, min(1.5, Math.sqrt((w * cut) / 60))), q0 = o.quoins ?? [false, false];
     for (const [j, [y, rh]] of (o.field ? rowsOf(h, 0, cut, 0.66 * many) : rowsOf(h, 0, cut, (cut < 1.4 ? 0.9 : 1) * many)).entries()) {
       if (y + rh / 2 < deepest) continue; const long = (j + (o.odd ?? 0)) % 2 === 0, end = [q0[0] ? (long ? 0.78 : 0.46) : 0, q0[1] ? (long ? 0.78 : 0.46) : 0] as const;
       if (w > 1.9) for (const e of [0, 1] as const) if (end[e]) { const x = e ? w - end[e]! / 2 : end[e]! / 2; if (y <= hi(x) && !this.lost(F, x, y, end[e]!, rh, S)) this.stone(S, F, x, y, end[e]! + 0.05, rh, min(deep + 0.1, 0.42), 0.045, 'block'); }
@@ -123,6 +123,8 @@ class Carver {
     }
     if (o.rake && F.hi && !h.far) this.rake(S, F, hi);
   }
+  /** On a slope one sees some metres of a wall that were meant for the ground: there it is a sheet. */
+  private root(S: Solid, F: Face, sheet: SheetName, w: number, y0: number, y1: number, up: number, foot: number, bend: number, lo: ((x: number) => number) | null = null, hi: ((x: number) => number) | null = null): void { const to = min(y1, (-0.35 - foot) / max(0.2, up)); if (to - y0 > 0.3) this.h.sheet(sheet, 0, w, y0, to, S.c, (x, y, z) => F.at(x, y, z - 0.03), { step: bend, k: 1.12, foot: lo, top: hi ? (x) => min(to, hi(x)) : null }); }
   /** What is left of a stone from a to b beside the holes in its row. */
   private around(holes: readonly (readonly [number, number, number, number])[], a: number, b: number, y: number, rh: number): [number, number][] { let l: [number, number][] = [[a, b]]; for (const [x0, x1, y0, y1] of holes) { if (y + rh * 0.4 < y0 || y - rh * 0.4 > y1) continue; l = l.flatMap(([p, q]): [number, number][] => (q <= x0 || p >= x1 ? [[p, q]] : [[p, x0], [x1, q]] as [number, number][])).filter(([p, q]) => q - p > 0.09); } return l; }
   private veiled(F: Face, x: number, y: number, w: number): boolean { return this.veils.length > 0 && [-0.45, 0, 0.45].some((e) => { const p = F.at(x + e * w, y, 0.15); return this.veils.some(([a, b]) => [0, 1, 2].every((i) => p[i]! > a[i]! - 0.36 && p[i]! < b[i]! + 0.36)); }); }
@@ -277,7 +279,7 @@ class Carver {
       if (L < 0.42) { this.single(S, 'post'); return true; }
       if (T < 0.16) {
         // A board, or as many side by side as it takes.
-        const by = [0, 1, 2].sort((a, b) => S.s[b]! - S.s[a]!) as [number, number, number], F = this.faces(S).filter((q) => q.ax[2] === by[2]), n = this.discs && M < 0.9 ? 1 : max(1, round(M / (h.far ? 0.9 : 0.27))), q0 = F.find((q) => q.e > 0)!, along = q0.ax[1] === by[0], bits = max(1, round(L / 3.6)), b = M / n;
+        const by = [0, 1, 2].sort((a, b) => S.s[b]! - S.s[a]!) as [number, number, number], F = this.faces(S).filter((q) => q.ax[2] === by[2]), n = this.signs && this.discs && M < 0.9 ? 1 : max(1, round(M / (h.far ? 0.9 : 0.27))), q0 = F.find((q) => q.e > 0)!, along = q0.ax[1] === by[0], bits = max(1, round(L / 3.6)), b = M / n;
         for (let i = 0; i < n; i++) for (let j = 0; j < bits; j++) { const c = -M / 2 + (i + 0.5) * b, l = L / bits, m = -L / 2 + (j + 0.5) * l, slip = n > 1 ? h.dice(-0.015, 0.015) : 0; h.lay('plank', { to: [l, b - (n > 1 ? 0.010 : 0), T], c: S.c, k: n > 1 ? h.dice(0.84, 1.18) : 1, by: (p, r, d) => { const q: [number, number, number] = [0, 0, 0]; q[by[0]] = m + p + slip; q[by[1]] = c + r; q[by[2]] = d; return S.at(...q); } }); }
         void along; return true;
       }
@@ -405,7 +407,7 @@ class Carver {
   }
   /** Its rows, all the way round, or from one end to the other. */
   private rows(S: Solid, F: Face, C: number, cut: number, hi: (x: number) => number, ruin: boolean, field: boolean, high: (y: number) => number, bend: number, round_: boolean): void {
-    const { h } = this, large = C > 18 ? max(1, min(1.7, Math.sqrt((C * cut) / 42))) : 1, holes = this.gaps(F); h.sheet('plaster', 0, C, 0, cut, DARK, (x, y, z) => F.at(x, y, z - (ruin ? 0.17 : 0.09)), { k: 0.8, step: ruin ? 0.5 : bend * 1.3, mute: true, top: (x) => min(cut, hi(x)) - (ruin ? 0.05 : 0) });
+    const { h } = this, large = C > 18 ? max(1, min(1.7, Math.sqrt((C * cut) / 42))) : 1, holes = this.gaps(F); this.root(S, F, field ? 'rubble' : 'masonry', C, 0, cut, (high(cut) - high(0)) / (cut || 1), high(0), bend); h.sheet('plaster', 0, C, 0, cut, DARK, (x, y, z) => F.at(x, y, z - (ruin ? 0.17 : 0.09)), { k: 0.8, step: ruin ? 0.5 : bend * 1.3, mute: true, top: (x) => min(cut, hi(x)) - (ruin ? 0.05 : 0) });
     for (const [y, rh] of rowsOf(h, 0, cut, (field ? 0.66 : 1) * large)) { if (high(y) < -0.5) continue; const from = round_ ? h.dice(0, 0.7) : 0; let x = from; while (x < C + from - 0.02) { let q = (field ? h.dice(0.28, 0.6) : h.r() < 0.22 ? h.dice(0.30, 0.48) : h.dice(0.5, 1.1)) * large; if (C + from - x - q < 0.28) q = C + from - x; const a = x; x += q; for (const [p0, p1] of this.around(holes, a, a + q, y, rh)) { const m = (p0 + p1) / 2, ww = p1 - p0; if (y > hi(m) || this.lost(F, m, y, ww, rh, S) || (ruin && y > 1 && h.r() < 0.05)) continue; this.stone(S, F, m, y, ww, rh, 0.28, h.r() < (ruin ? 0.14 : 0.06) ? h.dice(0.03, 0.09) : h.dice(-0.024, 0.016), field ? 'stone' : 'ashlar'); } } }
   }
   /** What is left of a tower: its wall, from outside and from inside, and the broken edge of it. */
