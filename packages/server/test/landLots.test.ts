@@ -59,6 +59,14 @@ describe('a town that was saved on another land', () => {
   it('that was already the one of today, stays as it is', () => {
     const t = town('sunscar_founding_2'), a = run({ towns: [t], written: { [t.id]: LATER } }); expect(nearest(t, a.w.all.get(t.id)!.s, '78691067d')).toBeLessThan(20); expect(a.said).toHaveLength(1);
   }, 200_000);
+  it('goes along when the ground itself has been moved, and not only its lots', () => {
+    // Saved eighty metres away from where the land has its place today: the row still says the old spot, and its lots lay round that.
+    const id = 'skerrow_founding_2', now = town(id), by = { x: 16, z: 76 }, lots = planOf(seat(now)).lots, lay = Object.fromEntries([...now.built, ...now.works].flatMap((b) => { const l = lots.find((q) => q.name === b.lot); return l ? [[b.lot, [Math.round(l.x + by.x), Math.round(l.z - by.z)] as [number, number]]] : []; }));
+    const t: SettlementState = { ...now, x: now.x + by.x, z: now.z - by.z, lay }, a = run({ towns: [t], written: { [id]: LATER } }), s = a.w.all.get(id)!.s, taken = new Set<string>();
+    expect([s.x, s.z]).toEqual([now.x, now.z]); expect(s.built.map((b) => b.kind)).toEqual(t.built.map((b) => b.kind)); expect(s.built.some((b) => b.shut)).toBe(false); expect(a.said).toHaveLength(1); expect(a.said[0]).toMatch(/stand elsewhere now/);
+    [...t.built, ...t.works].forEach((b, i) => { const to = [...s.built, ...s.works][i]!, from = lay[b.lot]; if (!from) return; const m = (l: { x: number; z: number }): number => Math.hypot(l.x - from[0], l.z - from[1]), mine = lots.find((l) => l.name === to.lot)!; for (const l of lots) if (l.kind === mine.kind && l.from <= 7 && !taken.has(l.name)) expect(m(mine), b.kind).toBeLessThanOrEqual(m(l) + 1.5); taken.add(to.lot); });
+    const b = run({ towns: [JSON.parse(JSON.stringify({ ...s, keeps: undefined, x: t.x, z: t.z })) as SettlementState], written: { [id]: LATER } }); expect(b.said).toEqual([]); expect(b.w.all.get(id)!.s.built).toEqual(s.built);
+  }, 200_000);
   it('founded by charter, keeps the lots of its names, for nobody knows where they lay', () => {
     const site = foundingSites().find((s) => s.id === 'sunscar_founding_2')!, t: SettlementState = { ...town('sunscar_founding_2'), id: 'c_test', origin: 'charter', x: site.x, z: site.z }, a = run({ towns: [t], written: { c_test: EARLIER } });
     expect(a.w.all.get('c_test')!.s.built.filter((b) => !b.shut).map((b) => b.lot)).toEqual(t.built.map((b) => b.lot)); expect(a.said[0]).toMatch(/keeps the lot of its name/);
