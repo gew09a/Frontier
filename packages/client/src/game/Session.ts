@@ -91,7 +91,7 @@ export function createSession(d: SessionDeps): Session {
   let world: CollisionWorld | null = null;
   /** Kept for good: it takes a moment to build and follows the map from then on. */
   let nodeCollision: NodeCollision | null = null;
-  /** Of the dungeon I am in. A new one for every visit. */
+  /** Of the dungeon I am in. A new one for every visit, and for every jump inside. */
   let halls: DungeonCollision | null = null;
   let sceneSent = false;
   const confirmed = { x: 0, z: 0 };
@@ -130,6 +130,8 @@ export function createSession(d: SessionDeps): Session {
 
   const collisionOf = (zone: ZoneDef): CollisionWorld => {
     halls = isDungeon(zone.id) ? createDungeonCollision(zone, () => state.serverNow()) : null;
+    // Put somewhere else inside the same one (released, fallen, hauled): no word of its doors, lifts and clocks comes with that, for nothing about them has changed.
+    if (halls && state.dungeon?.id === zone.id) halls.apply(state.dungeon);
     return halls ? halls.world : zone.id === 'frontier' ? (nodeCollision ??= createNodeCollision()).world : zone.id === 'continent' ? landCollision() : zone.id === 'briarvale' ? valeCollision() : collisionForZone(zone);
   };
 
