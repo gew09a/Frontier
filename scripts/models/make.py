@@ -196,7 +196,7 @@ def brush(a, r):
     return out
 occ = nd.gaussian_filter(occ, .8); shade = .42 + .58 * np.clip(occ, 0, 1) ** 1.25; col = col * shade[..., None]; r = max(1, round(2 * PAGE / 2048))
 # Cloth, skins and hewn stone are quiet: brush strokes as large as a hand would make a soldier's coat of them.
-QUIET = {'sack': .62, 'cushion': .35, 'cloth': .35, 'hide': .45, 'founder': .4, 'arm': .4, 'block': .35, 'stone': .25, 'slab': .3}
+QUIET = {'sack': .62, 'cushion': .35, 'cloth': .35, 'hide': .45, 'founder': .4, 'arm': .4, 'block': .35, 'stone': .25, 'slab': .3, 'plate': .55}
 still = np.zeros(col.shape[:2], F)
 for P in parts:
     k_ = QUIET.get(P['name'].rsplit('_', 1)[0])
