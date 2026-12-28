@@ -12,12 +12,13 @@ const OAK: Paint = { ...SAWN, c: (f) => (f.g % 6 === 1 ? '#8a6c48' : f.g % 6 ===
 export const WHEELS: readonly { x: number; z: number; r: number }[] = [-1, 1].flatMap((s) => [{ x: s * 1.02, z: -1.25, r: 0.7 }, { x: s * 1.0, z: 1.2, r: 0.58 }]);
 const DECK = 0.98, LONG = 3.9, BACK = -2.05;
 
-export function wagonBody(load: number, d: Detail): Prop {
+/** `yoked`: with the long pole and the yoke, for whoever has oxen before it. One that stands has its pole taken short, or people would walk through it. */
+export function wagonBody(load: number, d: Detail, yoked = false): Prop {
   const n = d ? 3 : 5, mid = BACK + LONG / 2, side = (s: number, y: number, h: number): Poly => xf(block(0.07, h, LONG), { p: [s * (0.83 + (y - DECK) * 0.22), y, mid], r: [0, 0, s * -0.21] });
   const out: Prop = [part(join(xf(block(1.62, 0.12, LONG), { p: [0, DECK - 0.06, mid] }), ...[-1, 1].flatMap((s) => [side(s, DECK + 0.19, 0.34), side(s, DECK + 0.56, 0.32)]), ...(d ? [] : [-1, 1].flatMap((s) => [BACK + 0.12, mid, BACK + LONG - 0.12].map((z) => xf(block(0.09, 0.86, 0.1), { p: [s * (0.87 + 0.36 * 0.22 + 0.05), DECK + 0.32, z], r: [0, 0, s * -0.21] })))),
     xf(block(1.7, 0.62, 0.07), { p: [0, DECK + 0.3, BACK] }), xf(block(1.7, 0.5, 0.07), { p: [0, DECK + 0.24, BACK + LONG] }), xf(block(1.3, 0.07, 0.42), { p: [0, DECK + 0.66, BACK + LONG - 0.35] })), OAK)];
   // Axles, the reach between them, and the pole with its yoke.
-  out.push(part(join(...[-1.25, 1.2].map((z, i) => xf(block(2.0, 0.15, 0.16), { p: [0, i ? 0.6 : 0.7, z] })), xf(block(1.3, 0.18, 0.2), { p: [0, 0.82, 1.2] }), tube([[0, 0.72, -1.2], [0, 0.66, 1.2], [0, 0.74, 2.2], [0, 0.98, 4.3]], [0.07, 0.07, 0.065, 0.05], d ? 4 : 6), tube([[-1.05, 1.24, 4.05], [-0.55, 1.36, 4.05], [0, 1.18, 4.05], [0.55, 1.36, 4.05], [1.05, 1.24, 4.05]], [0.05, 0.07, 0.075, 0.07, 0.05], d ? 4 : 6)), { ...OAK, c: '#5f4a34' }));
+  out.push(part(join(...[-1.25, 1.2].map((z, i) => xf(block(2.0, 0.15, 0.16), { p: [0, i ? 0.6 : 0.7, z] })), xf(block(1.3, 0.18, 0.2), { p: [0, 0.82, 1.2] }), yoked ? tube([[0, 0.72, -1.2], [0, 0.66, 1.2], [0, 0.74, 2.2], [0, 0.98, 4.3]], [0.07, 0.07, 0.065, 0.05], d ? 4 : 6) : tube([[0, 0.72, -1.2], [0, 0.66, 1.2], [0, 0.4, 2.2], [0, 0.16, 3.0]], [0.07, 0.07, 0.065, 0.05], d ? 4 : 6), ...(yoked ? [tube([[-1.05, 1.24, 4.05], [-0.55, 1.36, 4.05], [0, 1.18, 4.05], [0.55, 1.36, 4.05], [1.05, 1.24, 4.05]], [0.05, 0.07, 0.075, 0.07, 0.05], d ? 4 : 6)] : [])), { ...OAK, c: '#5f4a34' }));
   if (load > 0) {
     const crate = (x: number, z: number, s: number, a: number, y = DECK): Poly => xf(block(s, s * 0.8, s, { y0: 0, bev: d ? 0 : 0.03 }), { p: [x, y, z], r: [0, a, 0] }), sack = (x: number, y: number, z: number, a: number): Poly => xf(loft([{ y: -0.4, rx: 0.1, rz: 0.08 }, { y: -0.26, rx: 0.25, rz: 0.2 }, { y: 0.18, rx: 0.26, rz: 0.21 }, { y: 0.4, rx: 0.12, rz: 0.1 }], { n: d ? 5 : 9 }), { p: [x, y, z], r: [Math.PI / 2 - 0.1, a, 0] });
     const cask = (x: number, z: number): Poly => xf(loft([{ y: 0, r: 0.27 }, { y: 0.42, r: 0.34 }, { y: 0.84, r: 0.27 }], { n: d ? 7 : 12 }), { p: [x, DECK, z] });
