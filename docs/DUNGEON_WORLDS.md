@@ -4,6 +4,8 @@ This page stands above every other one about dungeons. `docs/party.md` says how 
 
 **Why.** People come to this kind of game for the dungeons. The first one somebody walks into is what he tells a friend about. Until 27 December ours were suites of rooms: 20 to 30 m across, 5 to 8 m high, 6000 to 8500 m² in all, a door in the middle of each wall. The bosses were good and the places were not. The owner: the spaces are tiny, the looks uninspired, everything feels cramped.
 
+**The spirit comes first.** The owner, about places in general: "it's not a hard rule, it's the spirit of adventure that should be inherent in the design." So the numbers, lists and tables below are there to notice when something is missing, not to be ticked off. A place that has all of them and does not make one want to know what is behind the next corner has failed; a place that breaks three of them and does, has not.
+
 ## The measure
 
 | | before | from now on |
