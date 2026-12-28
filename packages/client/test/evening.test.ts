@@ -44,6 +44,6 @@ describe('by hand', () => {
   });
   it('whoever reaches up from the ladder is met there', () => {
     const life = createAbbeyLife(groundOf('drowned_abbey')), r = rideOf(def, 'last_ladder')!, seen: number[] = []; for (let t = 0; t < r.seconds * 1000; t += 250) { const n = life.object.children.filter((c) => c.visible).length; life.update(0.25, t, state({ riders: { 7: { fixture: 'last_ladder', from: 0, seat: 0 } } }), eye); if (life.object.children.filter((c) => c.visible && c.position.y > 55 && Math.hypot(c.position.x + 57, c.position.z + 65) < 2).length) seen.push(t); void n; }
-    expect(seen.length).toBeGreaterThan(5); const top = onRide(r, { fixture: '', from: 0, seat: 0 }, seen[seen.length >> 1]!, { x: 0, y: 0, z: 0, yaw: 0 }); expect(top.y).toBeGreaterThan(53); expect(top.y).toBeLessThan(ABBEY_LOOK.sky!.y - 1.6); life.dispose();
+    expect(seen.length).toBeGreaterThan(5); const top = onRide(r, { fixture: '', from: 0, seat: 0 }, seen[seen.length >> 1]!, { x: 0, y: 0, z: 0, yaw: 0 }); expect(top.y).toBeGreaterThan(53); expect(top.y).toBeLessThan(ABBEY_LOOK.sky!.y - 2); life.dispose();
   });
 });

@@ -10,7 +10,7 @@ import type { AuraDef, EnemyAbilityDef } from '../../data/types.ts';
  */
 export type AbbeyEnemyId =
   | 'drowned_brother' | 'drowned_novice' | 'drowned_cantor' | 'cloister_lurker' | 'ink_scribe' | 'vigil_flame' | 'crypt_warden' | 'bell_thrall'
-  | 'gudgeon' | 'gudgeon_fry' | 'scrivener' | 'blotted_copy' | 'precentor' | 'chorister' | 'cellarer' | 'abbot';
+  | 'gudgeon' | 'gudgeon_fry' | 'scrivener' | 'blotted_copy' | 'precentor' | 'chorister' | 'cellarer' | 'abbot' | 'abbey_goat';
 
 const base = { desc: '', gcd: true, cost: 0, projectileSpeed: 0, impactDelayMs: 0, interruptible: false } as const;
 const single = { k: 'single' } as const;
@@ -148,4 +148,6 @@ export const ABBEY_ENEMIES: Readonly<Record<AbbeyEnemyId, EnemyDef>> = {
     aggroRadius: 8, assistRadius: 0, preferredRange: 3.2, auto: { range: 4.2, intervalMs: 2500, base: 6, coeff: 0.66, school: 'physical', impactDelayMs: 420 }, abilities: ['e_stave_in', 'e_last_orders', 'e_corked', 'e_good_year'], abilityGapMs: [1000, 1800], xp: 700, loot: 'none', spoils: 'chief' }),
   abbot: enemy({ ...stay, id: 'abbot', name: 'Abbot Corvane', title: 'Keeper of the Drowned Bell', body: 'drowned_monk', tint: ['#8a9a78', 0.15], rank: 'boss', level: 13, hp: 3800, hpPerLevel: 310, power: 17, powerPerLevel: 2.8, armor: 66, speed: 3.9, radius: 1.15, scale: 1.95,
     aggroRadius: 9, assistRadius: 0, preferredRange: 3.3, auto: { range: 4.6, intervalMs: 2400, base: 5, coeff: 0.5, school: 'physical', impactDelayMs: 380 }, abilities: ['e_crozier', 'e_absolution', 'e_last_rites'], abilityGapMs: [1900, 3200], stunImmune: true, xp: 1200, loot: 'none', spoils: 'chief' }),
+  // Nobody's enemy. It has been here all the time.
+  abbey_goat: enemy({ ...stay, id: 'abbey_goat', name: 'Goat', body: 'goat', rank: 'normal', level: 10, hp: 90, hpPerLevel: 14, power: 1, powerPerLevel: 0, armor: 0, speed: 3, radius: 0.5, scale: 0.92, aggroRadius: 0, assistRadius: 0, preferredRange: 1.6, auto: { range: 1.8, intervalMs: 2400, base: 1, coeff: 0, school: 'physical', impactDelayMs: 300 }, abilities: [], abilityGapMs: [4000, 6000], xp: 0, loot: 'scant', spoils: 'goat' }),
 };
