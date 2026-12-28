@@ -30,7 +30,7 @@ export interface Poly {
  */
 export interface Made {
   as: 'block' | 'loft' | 'tube' | 'rock' | 'prism' | 'cask' | 'shell' | 'told' | 'gone'; size: V3; from: number; to: number; at: (x: number, y: number, z: number) => V3;
-  rings?: readonly Ring[]; n?: number; cut?: boolean; line?: readonly V3[]; thick?: readonly number[]; flat?: number; /** Of a prism: its outline, y and z, pushed along x. */ outline?: readonly (readonly [number, number])[]; /** What somebody was told (carpentry.ts). */ told?: number; /** Of what is left of a round wall: radius, thickness, how far it draws in per metre; from where to where; how high it still stands there. */ wall?: { r: number; thick: number; lean: number; y0: number; from: number; to: number; top: (a: number) => number };
+  rings?: readonly Ring[]; n?: number; /** Where its first corner is. */ phase?: number; cut?: boolean; line?: readonly V3[]; thick?: readonly number[]; flat?: number; /** Of a prism: its outline, y and z, pushed along x. */ outline?: readonly (readonly [number, number])[]; /** What somebody was told (carpentry.ts). */ told?: number; /** Of what is left of a round wall: radius, thickness, how far it draws in per metre; from where to where; how high it still stands there. */ wall?: { r: number; thick: number; lean: number; y0: number; from: number; to: number; top: (a: number) => number };
 }
 export const making = { on: false };
 const same = (x: number, y: number, z: number): V3 => [x, y, z];
@@ -132,7 +132,7 @@ export interface LoftOpts {
   straight?: boolean;
 }
 
-const superR = (a: number, sq: number): number => {
+export const superR = (a: number, sq: number): number => {
   if (sq <= 0) return 1;
   const p = 2 + sq * sq * 10;
   return Math.pow(Math.pow(Math.abs(Math.cos(a)), p) + Math.pow(Math.abs(Math.sin(a)), p), -1 / p);
@@ -187,7 +187,7 @@ export function loft(rings: readonly Ring[], o: LoftOpts = {}): Poly {
   };
   if (bot) cap(0, false);
   if (top) cap(stack.length - 1, true);
-  return making.on ? known(out, { as: 'loft', size: NONE, rings, n: n0, cut: o.cut === true || rings.some((k) => (k.sq ?? 0) > 0.6) }) : out;
+  return making.on ? known(out, { as: 'loft', size: NONE, rings, n: n0, phase: phase0, cut: o.cut === true || rings.some((k) => (k.sq ?? 0) > 0.6) }) : out;
 }
 
 function openLoft(src: readonly Ring[], n0: number, arc: readonly [number, number], thick: number): Poly {
