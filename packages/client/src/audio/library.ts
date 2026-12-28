@@ -18,7 +18,7 @@ export function createLibrary(ctx: BaseAudioContext): Library {
   const store = new Map<SoundName, (AudioBuffer | undefined)[]>(), last = new Map<SoundName, number>();
   const jobs: { name: SoundName; take: number }[] = [];
   // First takes of everything before any second take.
-  for (let take = 0; take < 6; take++) for (const name of ORDER) if (take < soundDef(name).takes) jobs.push({ name, take });
+  for (let take = 0; take < 6; take++) for (const name of ORDER) if (take < soundDef(name).takes && !soundDef(name).late) jobs.push({ name, take });
   const total = jobs.length;
   let ready = 0, disposed = false, timer = 0;
 
@@ -40,6 +40,16 @@ export function createLibrary(ctx: BaseAudioContext): Library {
     timer = window.setTimeout(renderHere, 30);
   };
 
+  /** What is only heard in one place, once somebody is there: a worker of its own, that goes when it is done. */
+  const asked = new Set<SoundName>(); let latecomers: SoundName[] = [], slow: Worker | null = null;
+  const fetchLate = (name: SoundName): void => {
+    if (asked.has(name) || !soundDef(name).late) return; asked.add(name); latecomers.push(name);
+    if (latecomers.length === 1) window.setTimeout(() => {
+      const list = latecomers.flatMap((n) => Array.from({ length: soundDef(n).takes }, (_, i) => ({ name: n, take: i }))).sort((a, b) => a.take - b.take); latecomers = []; if (disposed) return;
+      try { const w = slow = new Worker(new URL('./render.worker.ts', import.meta.url), { type: 'module' }); let left = list.length; w.onmessage = (e: MessageEvent<{ name: SoundName; take: number; data: Float32Array }>) => { put(e.data.name, e.data.take, e.data.data); if (--left === 0) w.terminate(); }; w.postMessage(list); } catch { jobs.push(...list); renderHere(); }
+    }, 400);
+  };
+
   let worker: Worker | null = null;
   try {
     worker = new Worker(new URL('./render.worker.ts', import.meta.url), { type: 'module' });
@@ -54,7 +64,7 @@ export function createLibrary(ctx: BaseAudioContext): Library {
   return {
     take(name) {
       const list = store.get(name);
-      if (!list) return null;
+      if (!list) { fetchLate(name); return null; }
       const n = list.length, prev = last.get(name) ?? -1;
       let i = Math.floor(Math.random() * n);
       if (i === prev && n > 1) i = (i + 1) % n;

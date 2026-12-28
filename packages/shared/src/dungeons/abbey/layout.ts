@@ -10,8 +10,8 @@ import { FALL, MERE_M, QUAY, RIVER_M, SOUTH, wallLine } from './valley.ts';
 const room = (id: string, name: string, storey: number, top: number, roof: RoomDef['roof'], style: string, district: string, sound?: string): RoomDef => ({ id, name, storey, top, roof, style, district, ...(sound ? { sound } : {}) });
 
 export const ROOMS: readonly RoomDef[] = [
-  room('lodge', 'The Porter\'s Lodge', 1, 57.4, 'timber', 'house', 'steps', 'drip'), room('steps', 'The Fourteen Steps', 1, 58, 'rock', 'crypt', 'steps', 'drip'),
-  room('sight', 'First Sight', 1, RIVER_M, 'water', 'open', 'vines', 'river'), room('hatwalk', 'The Hat Walk', 1, RIVER_M, 'water', 'open', 'vines', 'river'), room('vines', 'The Vines', 1, RIVER_M, 'water', 'open', 'vines', 'river'), room('vine_gate', 'The Vine Gate', 1, RIVER_M, 'water', 'open', 'vines', 'river'),
+  room('lodge', 'The Porter\'s Lodge', 1, 57.4, 'timber', 'house', 'steps', 'steps'), room('steps', 'The Fourteen Steps', 1, 58, 'rock', 'crypt', 'steps', 'steps'),
+  room('sight', 'First Sight', 1, RIVER_M, 'water', 'open', 'vines', 'heights'), room('hatwalk', 'The Hat Walk', 1, RIVER_M, 'water', 'open', 'vines', 'heights'), room('vines', 'The Vines', 1, RIVER_M, 'water', 'open', 'vines', 'vines'), room('vine_gate', 'The Vine Gate', 1, RIVER_M, 'water', 'open', 'vines', 'river'),
   room('town', 'Penny Street', 1, RIVER_M, 'water', 'open', 'town', 'town'), room('market', 'The Market', 1, RIVER_M, 'water', 'open', 'town', 'town'), room('loft', 'The Chandler\'s Loft', 2, 12.5, 'timber', 'house', 'town', 'drip'), room('low_street', 'Low Street', 1, RIVER_M, 'water', 'open', 'town', 'water'), room('sump', 'Under First Sight', 1, RIVER_M, 'water', 'open', 'town', 'river'),
   room('hythe', 'The Hythe', 1, 6, 'water', 'open', 'town', 'water'), room('basin', 'The Basin', 1, 6, 'water', 'open', 'town', 'water'),
   room('causeway', 'The Pilgrims\' Causeway', 1, RIVER_M, 'water', 'open', 'mere', 'mere'), room('halt', 'The Halt', 1, RIVER_M, 'water', 'open', 'mere', 'mere'),
