@@ -44,7 +44,7 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
   const gates = createGates(def, g, light), water = createHallWater(def, g, light), turns = createTurns(def, g, light);
   yield 0.99;
   const object = new THREE.Group(), rig = createLightRig(18), live = createLiveLamps(lamps, light, rig), air = createAir({ props: [], rooms: def.rooms, floors: [] }, g, [], lamps);
-  object.name = `env:${id}`; object.userData.parts = place.parts; object.userData.counts = place.counts; object.userData.whole = () => { for (const r of plan.place.inside ?? []) place.tend(r.at[0], r.at[2], 0); }; object.add(place.object, things.mesh, gates.object, water.object, turns.object, air.object, rig.group, live.object);
+  object.name = `env:${id}`; object.userData.parts = place.parts; object.userData.counts = place.counts; object.userData.whole = () => { for (const r of plan.place.inside ?? []) place.tend(r.at[0], r.at[2], 0); }; object.userData.close = () => place.whole(); object.add(place.object, things.mesh, gates.object, water.object, turns.object, air.object, rig.group, live.object);
   const pages = look.pages && !PLAIN ? createPages(look.pages) : null; if (pages) object.add(pages.mesh);
   const folk = createFolk(def, g); if (folk) object.add(folk.object);
   const opens = look.sky?.opens, evening = opens ? createEvening(opens, look.sky!.y, (x, z) => { const y = g.height(x, z); return Number.isFinite(y) ? y : look.mere?.y ?? 0; }) : null; if (evening) object.add(evening.object);

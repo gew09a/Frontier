@@ -2,7 +2,10 @@ import * as THREE from 'three';
 import { surfaceId } from '../../../materials/surfaces.ts';
 import type { LightAt } from '../light.ts';
 import type { Lay } from '../mesh.ts';
+import { joiner } from '../../../materials/kitPage.ts';
+import type { Heap } from '../../kit/modelled/heap.ts';
 import type { V3 } from './field.ts';
+import { settled } from './settle.ts';
 
 /**
  * Stone laid by hand, and timber, and glass: whatever is built and not grown. Everything is said in the builder's own frame (`at`), x to his
@@ -26,7 +29,13 @@ export class Mason {
   private readonly edge = new Pile(shorts(4 << 12), shorts); private readonly idx = new Pile(words(6 << 12), words);
   private f: Frame = { x: 0, y: 0, z: 0, c: 1, s: 0 };
   /** In a plain dress: shapes and large planes, for whoever is far away or has a weak machine. The grammar (gothic.ts) leaves out what nobody sees then. */
-  constructor(readonly plain = false) {}
+  constructor(readonly plain = false) { this.parts = plain ? null : joiner.heap?.(false, 71) ?? null; }
+  /** Where there are carved parts (kit/modelled), single stones, timbers and walls of blocks are laid with them. Null: everything is drawn by hand. */
+  readonly parts: Heap | null;
+  /** What a lay stands for as the parts want to hear it. */
+  private tint(lay: Lay): string { return `#${TINT.setRGB(lay.r, lay.g, lay.b).getHexString()}`; }
+  /** One carved part, so long, high and deep, brought to its place by `by` in the frame one is in. */
+  part(name: string, to: readonly [number, number, number], by: (x: number, y: number, z: number) => V3, lay: Lay, k = 1): void { this.parts!.lay(name, { to, c: this.tint(lay), k, calm: true, by: (x, y, z) => this.place(...by(x, y, z)) }); }
   /** Wind response of what is laid now: cloth and ropes. */
   sway = 0;
   private readonly swing = new Pile(floats(1 << 12), floats);
@@ -34,7 +43,7 @@ export class Mason {
   loose = false;
   private readonly alone = new Pile(bytes(1 << 12), bytes);
 
-  get triangles(): number { return this.idx.n / 3; }
+  get triangles(): number { return this.idx.n / 3 + (this.parts?.tris ?? 0); }
   get corners(): number { return this.pos.n / 3; }
   /** `job` in a frame of its own: moved to (x, y, z) and turned by `yaw`, both as seen from the frame one is in. */
   at(x: number, y: number, z: number, yaw: number, job: () => void): void {
@@ -62,6 +71,7 @@ export class Mason {
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.sqrt(nx * nx + ny * ny + nz * nz);
     if (l < 1e-7) return;
     nx /= l; ny /= l; nz /= l;
+    if (this.parts && lay.surf === 'brick' && !(o.glow! > 0)) { const q = [a, b, c, d].map((e) => this.place(e[0], e[1], e[2])), k = o.k ? (o.k[0] + o.k[1] + o.k[2] + o.k[3]) / 4 : 1; WALL.r = lay.r * k; WALL.g = lay.g * k; WALL.b = lay.b * k; this.parts.skin('masonry', q.flat(), [0, 1, 2, 0, 2, 3], this.tint(WALL)); return; }
     const w = Math.max(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), Math.hypot(c[0] - d[0], c[1] - d[1], c[2] - d[2])), h = Math.max(Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]), Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2])), pane = this.plain ? 7 : o.pane ?? PANE, m = Math.max(1, Math.ceil(w / pane - 0.2)), n = Math.max(1, Math.ceil(h / pane - 0.2)), k = o.k, glow = o.glow ?? 0;
     const hw = o.plain || glow >= 0.3 ? 0 : Math.min(32000, Math.round(w * 500)), hh = o.plain || glow >= 0.3 ? 0 : Math.min(32000, Math.round(h * 500)), base = this.pos.n / 3;
     for (let j = 0; j <= n; j++) for (let i = 0; i <= m; i++) {
@@ -72,7 +82,9 @@ export class Mason {
   }
   /** Square to the frame. `skip`: faces nobody sees, by letter: l r b t (below, top) f k (front, back). */
   box(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, lay: Lay, skip = '', glow = 0): void {
-    const o = { glow };
+    const o = { glow }, w3 = x1 - x0, h3 = y1 - y0, d3 = z1 - z0;
+    // A stone one man or four could have set: one part. Larger ones are walls.
+    if (this.parts && !glow && (lay.surf === 'brick' || lay.surf === 'mud' || lay.surf === 'stone') && Math.max(w3, d3) < 1.75 && h3 < 1.1 && Math.min(w3, h3, d3) > 0.14 && skip.length < 3) { const long = w3 >= d3, mx = (x0 + x1) / 2, my = (y0 + y1) / 2, mz = (z0 + z1) / 2; this.part(h3 < Math.min(w3, d3) * 0.45 ? 'slab' : 'block', long ? [w3, h3, d3] : [d3, h3, w3], (u, v, w) => (long ? [mx + u, my + v, mz + w] : [mx + w, my + v, mz - u]), lay); return; }
     if (!skip.includes('f')) this.quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], lay, o);
     if (!skip.includes('k')) this.quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], lay, o);
     if (!skip.includes('r')) this.quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], lay, o);
@@ -83,6 +95,10 @@ export class Mason {
   /** A block that lies as it fell: middle, half its sides, and how it is turned (about x, then y, then z). */
   fallen(x: number, y: number, z: number, hx: number, hy: number, hz: number, rx: number, ry: number, rz: number, lay: Lay): void {
     const cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz);
+    if (this.parts) {
+      const flat = hy < Math.min(hx, hz) * 0.45, wood = lay.surf === 'timber', long = hx >= hz, to: [number, number, number] = long ? [hx * 2, hy * 2, hz * 2] : [hz * 2, hy * 2, hx * 2];
+      this.part(wood ? 'plank' : flat ? (Math.max(hx, hz) > 0.34 ? 'slab' : 'stone') : hx * hy * hz > 0.05 ? 'block' : 'stone', wood ? to : [to[0] * 1.06, to[1] * 1.1, to[2] * 1.06], (u, v, w) => { const a = long ? u : w, c = long ? w : -u, y1 = v * cx - c * sx, z1 = v * sx + c * cx, x2 = a * cy + z1 * sy, z2 = -a * sy + z1 * cy; return [x + x2 * cz - y1 * sz, y + x2 * sz + y1 * cz, z + z2]; }, lay, 1.05); return;
+    }
     const p = (a: number, b: number, c: number): V3 => { const y1 = b * hy * cx - c * hz * sx, z1 = b * hy * sx + c * hz * cx, x1 = a * hx, x2 = x1 * cy + z1 * sy, z2 = -x1 * sy + z1 * cy; return [x + x2 * cz - y1 * sz, y + x2 * sz + y1 * cz, z + z2]; };
     this.quad(p(-1, -1, 1), p(1, -1, 1), p(1, 1, 1), p(-1, 1, 1), lay); this.quad(p(1, -1, -1), p(-1, -1, -1), p(-1, 1, -1), p(1, 1, -1), lay);
     this.quad(p(1, -1, 1), p(1, -1, -1), p(1, 1, -1), p(1, 1, 1), lay); this.quad(p(-1, -1, -1), p(-1, -1, 1), p(-1, 1, 1), p(-1, 1, -1), lay);
@@ -91,6 +107,10 @@ export class Mason {
   /** A squared timber or a bar from one place to another. */
   beam(a: V3, b: V3, wide: number, tall: number, lay: Lay): void {
     const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], flat = Math.hypot(dx, dz), l = Math.hypot(flat, dy) || 1, sx = flat > 1e-4 ? (-dz / flat) * wide / 2 : wide / 2, sz = flat > 1e-4 ? (dx / flat) * wide / 2 : 0, vx = flat > 1e-4 ? (-(dx / flat) * (dy / l) * tall) / 2 : 0, vy = flat > 1e-4 ? ((flat / l) * tall) / 2 : 0, vz = flat > 1e-4 ? (-(dz / flat) * (dy / l) * tall) / 2 : tall / 2;
+    if (this.parts && lay.surf === 'timber' && Math.min(wide, tall) > 0.05) {
+      const n = Math.max(1, Math.round(l / 3.2)), one = l / n, name = Math.min(wide, tall) < 0.09 ? 'plank' : one > 1.7 ? 'beam' : 'post';
+      for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; this.part(name, [one + 0.02, tall, wide], (u, v, w) => [a[0] + dx * (t + u / l) + ((sx * 2) / wide) * w + ((vx * 2) / tall) * v, a[1] + dy * (t + u / l) + ((vy * 2) / tall) * v, a[2] + dz * (t + u / l) + ((sz * 2) / wide) * w + ((vz * 2) / tall) * v], lay); } return;
+    }
     const p = (e: V3, s: number, v: number): V3 => [e[0] + sx * s + vx * v, e[1] + vy * v, e[2] + sz * s + vz * v];
     this.quad(p(a, 1, 1), p(b, 1, 1), p(b, -1, 1), p(a, -1, 1), lay); this.quad(p(a, -1, -1), p(b, -1, -1), p(b, 1, -1), p(a, 1, -1), lay);
     this.quad(p(a, 1, -1), p(b, 1, -1), p(b, 1, 1), p(a, 1, 1), lay); this.quad(p(a, -1, 1), p(b, -1, 1), p(b, -1, -1), p(a, -1, -1), lay);
@@ -138,7 +158,8 @@ export class Mason {
 
   /** What it comes to: light on every corner, and the weather `grime` paints before it (wet, 0..1, is the fourth). */
   build(light: LightAt | null, grime?: Grime): THREE.BufferGeometry | null {
-    if (!this.idx.n) return null;
+    const laid = this.parts?.tris ? settled(this.parts.build({ shade: false, weather: false }), new THREE.Matrix4(), light ?? DAY, { grime, flag: 0, exact: true }) : null;
+    if (!this.idx.n) return laid;
     const n = this.pos.n / 3, pos = this.pos.a.slice(0, n * 3), nor = this.nor.a.slice(0, n * 3), fx = new Float32Array(n * 3), texN = new Int8Array(n * 4), paint = new Uint8Array(n * 4), lit = new Uint8Array(n * 4), l = new Float32Array(3), c = new Float32Array(4);
     for (let i = 0; i < n; i++) {
       const g = this.glow.a[i]!, q = i * 3, x = pos[q]!, y = pos[q + 1]!, z = pos[q + 2]!, nx = nor[q]!, ny = nor[q + 1]!, nz = nor[q + 2]!, shines = g >= 0.3;
@@ -149,8 +170,14 @@ export class Mason {
       if (light && !shines) light(x, y, z, nx, ny, nz, '', l); else l[0] = l[1] = l[2] = 1;
       pack(paint, lit, i, c, l, this.alone.a[i] ? LOOSE : 0);
     }
-    return skinOf(pos, nor, paint, lit, fx, texN, this.edge.a.slice(0, n * 4), this.idx.a.slice(0, this.idx.n));
+    const own = skinOf(pos, nor, paint, lit, fx, texN, this.edge.a.slice(0, n * 4), this.idx.a.slice(0, this.idx.n)); return laid ? both(own, laid) : own;
   }
+}
+const TINT = new THREE.Color(), WALL: Lay = { r: 0, g: 0, b: 0, surf: 'brick' }, DAY: LightAt = (_x, _y, _z, _a, _b, _c, _r, o) => { o[0] = o[1] = o[2] = 1; };
+/** Two skins as one. */
+function both(a: THREE.BufferGeometry, b: THREE.BufferGeometry): THREE.BufferGeometry {
+  const g = new THREE.BufferGeometry(), n = a.getAttribute('position').count; for (const [k, p] of Object.entries(a.attributes) as [string, THREE.BufferAttribute][]) { const q = b.getAttribute(k) as THREE.BufferAttribute, v = new (p.array.constructor as new (n: number) => THREE.TypedArray)(p.array.length + q.array.length); v.set(p.array); v.set(q.array, p.array.length); g.setAttribute(k, new THREE.BufferAttribute(v, p.itemSize, p.normalized)); }
+  const i = a.index!.array, j = b.index!.array, idx = new Uint32Array(i.length + j.length); idx.set(i); for (let k = 0; k < j.length; k++) idx[i.length + k] = j[k]! + n; g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); a.dispose(); b.dispose(); return g;
 }
 /** Weather and dirt on a corner: changes its paint (linear rgb) and says how wet it is. */
 export type Grime = (x: number, y: number, z: number, nx: number, ny: number, nz: number, c: Float32Array) => void;

@@ -57,6 +57,7 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
     if (s.has('since') || s.has('down')) env.setDungeon?.({ id, size: 1, startedAt: 0, endedAt: null, open: def.gates.filter((d) => d.open).map((d) => d.id), used: (s.get('used') ?? '').split(',').filter(Boolean), bosses: fallen, checkpoint: def.checkpoints[0]!.id, pools: Object.fromEntries((s.get('pools') ?? '').split(',').filter(Boolean).map((q) => { const [id2, level] = q.split(':') as [string, string], y = def.pools.find((e) => e.id === id2)!.levels[level]!; return [id2, { from: y, to: y, start: 0, end: 0, level }]; })), ...(s.has('after') ? { clocks: Object.fromEntries((def.clocks ?? []).map((c) => [c.id, c.stopped && c.id !== 'after' ? { from: 0, stands: 0 } : c.id === 'after' ? { from: ms + 7000 - num('after', 60) * 1000 } : { from: -(c.at ?? 0) }])) } : {}) }, () => ms); else env.setDungeon?.(null, () => ms);
     env.setDetail?.(num('level', 3) as never);
     for (let t = 0; t < 7; t += 0.1) { ms += 100; env.update(0.1, (clock += 0.1), focus, camera); }
+    (env.object.userData.close as (() => void) | undefined)?.();
     // Never from within the rock: it stops where there is no more air.
     const air = env.closed?.(x, z)?.air, gap = { lo: 0, hi: 0 };
     if (air && !s.has('orbit') && h < 20) for (let b = 0; b <= d; b += 0.2) { air({} as CollisionWorld, x - dx * b, z - dz * b, 0.25, gap); if (gap.lo > gap.hi) { const back = Math.max(0.6, b - 0.3); camera.position.set(x - dx * back, y + h, z - dz * back); break; } camera.position.y = Math.max(gap.lo, Math.min(gap.hi, y + h)); }
@@ -78,7 +79,9 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
     if (s.has('lens')) { const [lx, ly, lz] = s.get('lens')!.split(',').map(Number); camera.position.set(lx!, ly!, lz!); camera.lookAt(x, y + 1.3, z); camera.updateMatrixWorld(); env.update(0.1, (clock += 0.1), focus, camera); updateSeeThrough(camera, x, y, z, 1, [], !s.has('was'), 0); cast.visible = true; }
     const t1 = performance.now();
     for (let i = 0; i < 60; i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
-    return { ...(s.has('marks') ? { marks: env.object.userData.counts } : {}), createMs: created, updateMs: +((performance.now() - t1) / 60).toFixed(3) };
+    // &weigh=1: what it is put together from, the heaviest first: how many of a kind, triangles near and from afar.
+    const weigh = (): string[] => { const by = new Map<string, [number, number, number]>(); for (const p of (env.object.userData.parts ?? []) as { name: string; full: number; plain: number | null }[]) { const e = by.get(p.name) ?? [0, 0, 0]; e[0]++; e[1] += p.full; e[2] += p.plain ?? p.full; by.set(p.name, e); } return [...by].sort((a, b) => b[1][1] - a[1][1]).map(([k, [n, a, b]]) => `${k} ${n}x ${a} ${b}`); };
+    return { ...(s.has('marks') ? { marks: env.object.userData.counts } : {}), ...(s.has('weigh') ? { parts: weigh() } : {}), createMs: created, updateMs: +((performance.now() - t1) / 60).toFixed(3) };
   };
   const again = (query: string): object => {
     const extra = look(new URLSearchParams(query));

@@ -1,8 +1,11 @@
 import { ABBEY_OUTLINES } from '@frontier/shared';
 import { block, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { apex, archStones, pointed, wall } from '../../kit/places/masonry.ts';
-import type { Detail } from '../../kit/carpentry.ts';
+import { carver, type Detail } from '../../kit/carpentry.ts';
+import type { Heap } from '../../kit/modelled/heap.ts';
+import type { Cut } from '../../kit/modelled/piece.ts';
 import { part, type Prop } from '../../kit/prop.ts';
+import { slates } from './carving.ts';
 import { dice, type Piece } from './common.ts';
 
 /**
@@ -65,6 +68,13 @@ function beneath(s: readonly Pt[], eaves: number, rise: number, d: Detail, seed:
   return [...boards, part(join(...wood), { c: (k) => (k.g % 4 === 0 ? '#5a4630' : '#4a3927'), v: 0.1, top: 0.1, surf: 'timber' })];
 }
 
+/** The same roof out of carved slates, side by side round its outline. */
+function roofed(h: Heap, o: Shell): void {
+  const s = pushed(o.outline, 1).map(([x, z]): Pt => [x - o.at[0], z - o.at[1]]), out = pushed(s, 0.7), [a, b] = ridge(s, 4), dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, up = (x: number, z: number): V3 => { const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L)); return [a[0] + dx * t, o.eaves + o.rise - Math.sin(t * Math.PI) * 0.35, a[1] + dz * t]; };
+  if (o.slid) { const { lean, hinge } = o.slid, c = Math.cos(lean), e = Math.sin(lean), k = hinge - o.at[1]; h.over = (x, y, z) => (z < k ? [x, y, z] : [x, y * c - (z - k) * e, k + (z - k) * c + y * e]); }
+  out.forEach(([x0, z0], i) => { const [x1, z1] = out[(i + 1) % out.length]!, many = Math.max(1, Math.round(Math.hypot(x1 - x0, z1 - z0) / 9)), at = (t: number): Pt => [x0 + (x1 - x0) * t, z0 + (z1 - z0) * t]; for (let k = 0; k < many; k++) { const p = at(k / many), q = at((k + 1) / many); slates(h, [q[0], o.eaves - 0.2, q[1]], [p[0], o.eaves - 0.2, p[1]], up(...p), up(...q), o.roof ?? '#475057', { sag: 0.05 }); } });
+  h.over = null;
+}
 function shell(o: Shell, d: Detail): Prop {
   const s = pushed(o.outline, 1).map(([x, z]): Pt => [x - o.at[0], z - o.at[1]]), n = s.length, walls: Poly[] = [], cut: Poly[] = [], panes: Poly[] = [], blind: Poly[] = [], within: Poly[] = [], boarded: Poly[] = [], q = dice(o.seed), T = 0.45;
   for (let i = 0; i < n; i++) {
@@ -83,7 +93,7 @@ function shell(o: Shell, d: Detail): Prop {
     if (o.buttress && len > 5) { const m = Math.max(1, Math.round(len / o.buttress)), h = o.eaves - o.from; for (let k = 0; k <= m; k++) { const x = -len / 2 + (len * k) / m; if (doors.some((e) => Math.abs(e.u - x) < e.w / 2 + 0.7)) continue; walls.push(put(xf(block(0.9, h * 0.52, 1.5, { y0: o.from, bev: d ? 0 : 0.05 }), { p: [x, 0, T + 0.5] })), put(xf(block(0.8, h * 0.36, 0.95, { y0: o.from + h * 0.5, tz: 0.5, bev: d ? 0 : 0.05 }), { p: [x, 0, T + 0.25] }))); } }
     if (!d) cut.push(put(xf(block(len + 0.5, 0.26, 0.5), { p: [0, o.eaves - 0.1, T + 0.05] })), put(xf(block(len + 0.4, 0.3, 0.4, { bev: 0.04 }), { p: [0, o.from + 1.7, T + 0.04] })));
   }
-  const out: Prop = [part(join(...walls), stoneOf(o.from, o.seed % 5)), part(hipped(s, o.eaves, o.rise, d, o.seed), { c: (f) => { const c = o.roof ?? '#475057'; return f.g % 9 === 0 ? '#566066' : f.g % 7 === 0 ? '#3b4348' : c; }, v: 0.08, top: 0.08, surf: 'slate' })];
+  const out: Prop = [part(join(...walls), stoneOf(o.from, o.seed % 5)), ...(carver.told ? [] : [part(hipped(s, o.eaves, o.rise, d, o.seed), { c: (f) => { const c = o.roof ?? '#475057'; return f.g % 9 === 0 ? '#566066' : f.g % 7 === 0 ? '#3b4348' : c; }, v: 0.08, top: 0.08, surf: 'slate' })])];
   if (cut.length) out.push(part(join(...cut), trim)); if (panes.length) out.push(part(join(...panes), glass)); if (blind.length) out.push(part(join(...blind), dark)); if (within.length) out.push(part(join(...within), river)); if (boarded.length) out.push(part(join(...boarded), { c: (f) => (f.g % 3 ? '#3f3428' : '#4f4232'), v: 0.12, top: 0.05, surf: 'timber' })); out.push(...beneath(s, o.eaves, o.rise, d, o.seed));
   if (!d) { const [a, b] = ridge(s, 4); out.push(part(tube([[a[0], o.eaves + o.rise, a[1]], [(a[0] + b[0]) / 2, o.eaves + o.rise - 0.33, (a[1] + b[1]) / 2], [b[0], o.eaves + o.rise, b[1]]], [0.16], 5), { c: '#5b666c', v: 0.06, surf: 'metal' })); }
   if (!o.slid) return out;
@@ -117,8 +127,8 @@ function gutter(_v: number, d: Detail): Prop {
   if (!d) { const q = dice(5); out.push(part(join(...Array.from({ length: 9 }, (_, i) => xf(rock(q, 0.7 + q() * 0.8, { cuts: 6 }), { p: [(i % 2 ? 1 : -1) * (1.6 + q()), -7.3 * (i / 9) - 0.4, i * 0.95], r: [0, q() * 6, 0] }))), stoneOf(-7, 1))); }
   return out;
 }
-const piece = (make: (v: number, d: Detail) => Prop, lod = 80): Piece => ({ build: (v) => make(v, 0), plain: (v) => make(v, 1), bake: true, hide: 400, lod });
-export const OUTSIDE_PIECES: Readonly<Record<string, Piece>> = { ...Object.fromEntries(Object.entries(SHELLS).map(([k, o]) => [k, piece((_v, d) => shell(o, d))])), abbey_gatehouse: piece(gatehouse), abbey_gutter: piece(gutter, 60) };
+const piece = (make: (v: number, d: Detail) => Prop, lod = 80, cut?: Cut): Piece => ({ build: (v) => make(v, 0), plain: (v) => make(v, 1), bake: true, hide: 400, lod, ...(cut ? { cut } : {}) });
+export const OUTSIDE_PIECES: Readonly<Record<string, Piece>> = { ...Object.fromEntries(Object.entries(SHELLS).map(([k, o]) => [k, piece((_v, d) => shell(o, d), 80, { heavy: true, lod: 36, moss: 1.1, reach: 2.2, also: (h) => roofed(h, o) })])), abbey_gatehouse: piece(gatehouse, 80, { heavy: true, lod: 42, moss: 1.3, tide: 2.2 }), abbey_gutter: piece(gutter, 60) };
 /** Where each of them stands, and over which floor. */
 export const OUTSIDE_AT: readonly { kind: string; x: number; z: number; y: number; yaw?: number }[] = [
   { kind: 'abbey_out_washing', x: 1, z: -49, y: 5 }, { kind: 'abbey_out_dorter', x: -51, z: -49, y: 8.4 }, { kind: 'abbey_out_refectory', x: -73, z: -49, y: 6 }, { kind: 'abbey_out_kitchen', x: -95.4, z: -56.6, y: 6 }, { kind: 'abbey_out_library', x: -92, z: -104, y: 18 },

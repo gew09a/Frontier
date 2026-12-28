@@ -1,7 +1,10 @@
 import { mulberry32 } from '@frontier/shared';
 import { join, loft, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
-import { part, type Prop } from '../../kit/prop.ts';
+import type * as THREE from 'three';
+import { joiner } from '../../../materials/kitPage.ts';
+import { part, propGeometry, type Prop } from '../../kit/prop.ts';
 import { PAL } from '../../kit/palette.ts';
+import type { Cut } from '../../kit/modelled/piece.ts';
 import type { Style } from '../styles.ts';
 
 /** What a piece of furniture is told about where it stands. */
@@ -22,6 +25,13 @@ export interface Piece {
   /** The same thing in a plain dress, for whoever sees it from further off than `lod` metres (60 if nothing is said): its outline and its large planes, nothing thinner than 25 cm. */
   plain?(v: number, at: Where): Prop;
   lod?: number;
+  /** How it is put together out of carved parts, where they are to be had (kit/modelled/piece.ts); false: never. Left out: as every block of it says. */
+  cut?: Cut | false;
+}
+
+/** A piece as it goes into a batch: out of carved parts where there are any, else as its blocks say. */
+export function shapeOf(p: Piece, v: number, at: Where, far: boolean): THREE.BufferGeometry {
+  const make = (): Prop => (far && p.plain ? p.plain : p.build)(v, at); return (p.cut !== false && joiner.piece?.(make, v, far, p.cut)) || propGeometry(make());
 }
 
 export const TAU = Math.PI * 2;
