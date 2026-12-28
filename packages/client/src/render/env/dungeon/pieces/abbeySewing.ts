@@ -47,7 +47,7 @@ function ready(_v: number, d: Detail): Prop {
 function sheets(v: number, d: Detail): Prop {
   const q = dice(v + 600), n = v ? 3 : 2, W = 2.3, out: Poly[] = [], H = 4.9, L = n * (W + 0.25);
   for (let i = 0; i < n; i++) { const x0 = -L / 2 + i * (W + 0.25) + 0.12, long = 3 + q() * 0.9, torn = v === 1 && i === 1, c = d ? 3 : 9, r = d ? 2 : 7, ph = q() * 6; const at = (dz: number) => (a: number, k: number): V3 => { const u = a / c, t = k / r, sag = 0.12 * Math.sin(u * Math.PI), hem = torn ? 0.9 * Math.max(0, Math.sin(u * 9 + 1)) * u : 0.06 * Math.sin(u * 7 + ph); return [x0 + u * W * (1 - 0.05 * t), H - sag - t * (long - hem), 0.1 * Math.sin(u * 10 + ph) * (0.35 + t) + 0.14 * t * Math.sin(ph) + dz]; }; out.push(skin(c, r, at(0.008), 60), skin(c, r, at(-0.008), 60, true)); }
-  return [part(join(...out), { c: (f) => (f.y < 2.4 ? '#8d8875' : f.g % 5 ? '#b2ac97' : '#a49e8a'), v: 0.05, top: 0.05, surf: 'cloth' }), part(tube([[-L / 2 - 0.4, H + 0.08, 0], [0, H - 0.1, 0], [L / 2 + 0.4, H + 0.08, 0]], [0.022], 3), hemp)];
+  return [part(join(...out), { c: (f) => (f.y < 2.4 ? '#8d8875' : f.g % 5 ? '#b2ac97' : '#a49e8a'), v: 0.05, top: 0.05, surf: 'cloth', sway: (_x, y) => Math.max(0, H - y) * 0.045 }), part(tube([[-L / 2 - 0.4, H + 0.08, 0], [0, H - 0.1, 0], [L / 2 + 0.4, H + 0.08, 0]], [0.022], 3), hemp)];
 }
 /** What they had on their feet. Nobody goes into the river in shoes; somebody has set them out by size. */
 function boots(v: number, d: Detail): Prop {

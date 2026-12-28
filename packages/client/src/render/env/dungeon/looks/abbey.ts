@@ -1,6 +1,7 @@
 import { OUTSIDE_AT } from '../pieces/abbeyOutside.ts';
 import { TERRACES_AT } from '../pieces/abbeyTerraces.ts';
 import { CHURCH } from './abbeyChurch.ts';
+import { CHIMNEYS, createAbbeyLife } from './abbeyLife.ts';
 import { COURSE } from '../pieces/abbeyTown.ts';
 import { STONES } from '../world/gothic.ts';
 import { ROCK_PAINTS } from '../world/paint.ts';
@@ -46,7 +47,9 @@ export const ABBEY_LOOK: Look = {
   pages: { boss: 'scrivener', x: -10, z: -10, wide: 90, deep: 110, low: 2, high: 50, many: 420, size: 0.34, hue: '#e9e2cc' },
   blind: ['slype', 'light'],
   bare: ['washing', 'dorter', 'refectory', 'kitchen', 'library', 'gatehouse', 'nave', 'crossing', 'choir', 'door', 'gallery', 'screen', 'pit', 'loft'],
+  life: createAbbeyLife,
   breath: [
+    ...CHIMNEYS,
     // The wine is warm: nobody has let it stand for sixty years.
     { kind: 'steam', line: COURSE, up: 0.2, each: 1.1, high: 2.1, hue: '#b8958f', much: 0.34, wide: 0.4 },
     // What comes through the roof of the Rows, and over the lake.

@@ -45,6 +45,7 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
   object.name = `env:${id}`; object.userData.parts = place.parts; object.userData.counts = place.counts; object.userData.whole = () => { for (const r of plan.place.inside ?? []) place.tend(r.at[0], r.at[2], 0); }; object.add(place.object, things.mesh, gates.object, water.object, turns.object, air.object, rig.group, live.object);
   const pages = look.pages && !PLAIN ? createPages(look.pages) : null; if (pages) object.add(pages.mesh);
   const folk = createFolk(def, g); if (folk) object.add(folk.object);
+  const life = look.life?.(g) ?? null; if (life) object.add(life.object);
   const breath = look.breath ? createBreath(look.breath, (x, z) => { const y = g.height(x, z); return Number.isFinite(y) ? y : 0; }) : null; if (breath) object.add(breath.mesh);
   object.traverse((o) => { if ((o as THREE.Light).isLight) o.layers.enable(IN_WATER); });
   water.refresh(rooms); gates.refresh(rooms); turns.refresh(rooms); air.refresh(rooms);
@@ -81,9 +82,9 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
       breath?.update(place.fog);
       if (pages) { pages.much = ease1(pages.much, down(look.pages!.boss) ? 1 : 0, 12); pages.update(place.fog); }
       for (const [i, f] of place.falls.entries()) { const p = look.falls?.[i]?.pool, level = p ? water.level(p.id) : null; if (p && level !== null) f.full += (Math.max(0, Math.min(1, (level - p.choked) / (p.full - p.choked))) - f.full) * Math.min(1, dt * 0.8); }
-      folk?.update(dt, clock(), state, eye);
+      folk?.update(dt, clock(), state, eye); life?.update(dt, clock(), state, eye);
       gates.update(dt); turns.update(dt, clock()); water.update(dt, clock(), mood.fog, mood.fogNear, mood.fogFar); live.update(dt, timeSec, x, y, z, def.rooms[0]!.id, rooms); air.update(x, y, z, mood.fog, mood.fogNear, mood.fogFar, bell?.id ?? ''); rig.follow(focus);
     },
-    dispose() { if (begun) leave(); object.removeFromParent(); pages?.dispose(); breath?.dispose(); folk?.dispose(); place.dispose(); things.dispose(); gates.dispose(); water.dispose(); turns.dispose(); air.dispose(); live.dispose(); rig.dispose(); },
+    dispose() { if (begun) leave(); object.removeFromParent(); pages?.dispose(); breath?.dispose(); folk?.dispose(); life?.dispose(); place.dispose(); things.dispose(); gates.dispose(); water.dispose(); turns.dispose(); air.dispose(); live.dispose(); rig.dispose(); },
   };
 }
