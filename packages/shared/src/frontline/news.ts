@@ -8,7 +8,7 @@ export type News =
   | { t: 'bannerDown'; node: NodeId } | { t: 'held'; node: NodeId; why: 'taking' | 'keeping' }
   | { t: 'loading'; node: NodeId; from: NodeId; ms: number } | { t: 'rolling'; node: NodeId; from: NodeId; convoy: number } | { t: 'arrived'; node: NodeId; convoy: number } | { t: 'front'; node: NodeId; fresh: boolean } | { t: 'pacified'; node: NodeId }
   | { t: 'ambush'; convoy: number; from: NodeId; to: NodeId; men: number; what: 'pioneers' | 'supply' } | { t: 'saved'; convoy: number; what: 'pioneers' | 'supply' } | { t: 'wagonLost'; convoy: number; what: 'pioneers' | 'supply'; to: NodeId } | { t: 'supplied'; node: NodeId; from: NodeId; convoy: number }
-  | { t: 'marching'; from: NodeId; to: NodeId; men: number; convoy: number } | { t: 'waiting'; to: NodeId; men: number } | { t: 'beaten'; to: NodeId; convoy: number } | { t: 'lost'; node: NodeId } | { t: 'built'; node: NodeId; plot: PlotKind } | { t: 'grown'; node: NodeId; growth: number }
+  | { t: 'marching'; from: NodeId; to: NodeId; men: number; convoy: number } | { t: 'waiting'; to: NodeId; men: number } | { t: 'beaten'; to: NodeId; convoy: number } | /** Soldiers who were on their way to a place of their own. */ { t: 'stopped'; to: NodeId; convoy: number } | { t: 'lost'; node: NodeId } | { t: 'built'; node: NodeId; plot: PlotKind } | { t: 'grown'; node: NodeId; growth: number }
   /** A place of theirs wakes up; it has sent for soldiers; they are there. */
   | { t: 'answer'; node: NodeId } | { t: 'column'; node: NodeId; from: NodeId; men: number; convoy: number } | { t: 'camped'; node: NodeId; parts: number }
   | { t: 'bell'; node: NodeId } | { t: 'called'; node: NodeId; from: NodeId; men: number; convoy: number } | { t: 'manned'; node: NodeId; ready: number }
@@ -40,6 +40,7 @@ export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?:
     case 'wagonLost': return { text: n.what === 'pioneers' ? `The wagons for ${name(n.to)} are lost. They are loading again.` : `The wagon for ${name(n.to)} is lost, and what was on it.`, loud: 'land', bad: true };
     case 'marching': return { text: `${n.men} of them have left ${name(n.from)} for ${name(n.to)}.`, loud: 'all', bad: true };
     case 'waiting': return { text: `${n.men} of them have lit their fires within sight of ${name(n.to)}.`, loud: 'land', bad: true, place: n.to };
+    case 'stopped': return { text: `The soldiers for ${name(n.to)} will not get there.`, loud: 'near', place: n.to };
     case 'beaten': return { text: `Those who were on their way to ${name(n.to)} will not get there.`, loud: 'land' };
     case 'lost': return { text: `${name(n.node)} is lost.`, loud: 'all', bad: true, place: n.node };
     case 'built': return { text: `${name(n.node)} has ${PLOT[n.plot]}.`, loud: 'near', place: n.node };

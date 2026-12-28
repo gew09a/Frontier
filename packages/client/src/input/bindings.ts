@@ -1,3 +1,5 @@
+import { AT_HOME } from '@frontier/shared';
+
 const BAR_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'Equal'] as const;
 type Upto12 = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 type Upto24 = Upto12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24;
@@ -60,7 +62,8 @@ export const HUD_ACTIONS = {
   talents: { label: 'Talents', hold: false, keys: ['KeyN'] },
   map: { label: 'Map', hold: false, keys: ['KeyM'] },
   log: { label: 'Quests', hold: false, keys: ['KeyL'] },
-  town: { label: 'Settlement', hold: false, keys: ['KeyU'] },
+  /** In the second world there are no settlements: there it is the war horn. */
+  town: { label: AT_HOME ? 'Settlement' : 'War horn', hold: false, keys: ['KeyU'] },
   finds: { label: 'Finds', hold: false, keys: ['KeyJ'] },
   stores: { label: 'Trades and stores', hold: false, keys: ['KeyK'] },
   friends: { label: 'Friends', hold: false, keys: ['KeyY'] },

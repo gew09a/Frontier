@@ -9,6 +9,7 @@ import type { AreaId } from '../vale/terrain.ts';
 import type { FindId } from '../finds/types.ts';
 import type { At } from './draft.ts';
 import type { HoldId } from '../war/types.ts';
+import type { FrontTerms, WarGoal } from '../frontline/tales/terms.ts';
 import type { RealmId, TaleId } from './ids.ts';
 import { makeUnique } from '../items/index.ts';
 import { giftsFor, type GearPay } from './rewards.ts';
@@ -49,7 +50,9 @@ export type TaleGoal = Stage & (
   /** That hold of the Host is free, by whoever's hand. */
   | { t: 'hold'; id: HoldId; label: string }
   /** Be anywhere on the ground of an area or a hold. */
-  | { t: 'enter'; area: PlaceId; label: string } | { t: 'enter'; hold: HoldId; label: string });
+  | { t: 'enter'; area: PlaceId; label: string } | { t: 'enter'; hold: HoldId; label: string }
+  /** Something of the war for the Far Shore (frontline/tales). */
+  | WarGoal & { count: number; label: string; area: PlaceId });
 
 export interface TaleDef {
   id: TaleId;
@@ -86,6 +89,8 @@ export interface TaleDef {
   classId?: ClassId;
   /** Work that is posted again after so many minutes. */
   repeat?: number;
+  /** Of the second world: when the war lets it be told, and when it takes it back. */
+  front?: FrontTerms;
 }
 
 /** Using a quest's own tool: below this share of its health somebody holds still long enough, and from this far. Asked by the server, and by the client before it offers. */

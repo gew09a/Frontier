@@ -288,6 +288,8 @@ export function createSession(d: SessionDeps): Session {
       case 'towns': { const changes = state.setTowns(m); townGround.set(state.towns.all.values()); holdGround.set(state.war.holds.values(), state.towns.all.values()); bus.emit({ e: 'local:towns', changes }); break; }
       case 'war': { const changes = state.setWar(m, performance.now()); holdGround.set(state.war.holds.values(), state.towns.all.values()); bus.emit({ e: 'local:war', changes }); break; }
       case 'front': case 'convoys': state.setFront(m, performance.now()); if (m.t === 'front') frontGround.set(m.nodes); bus.emit({ e: 'local:front', nodes: m.t === 'front' }); break;
+      case 'squad': state.squad = { squad: m.squad, again: m.again, at: performance.now() }; break;
+      case 'depot': bus.emit({ e: 'local:depot', npc: m.npc, node: m.node }); break;
       case 'marches': state.war = { ...state.war, marches: m.list, marchesAt: performance.now() }; bus.emit({ e: 'local:marches' }); break;
       case 'townbook': state.towns = { ...state.towns, book: m.book }; bus.emit({ e: 'local:townbook', page: m.page ?? null }); break;
       case 'townwork': state.towns = { ...state.towns, work: m.log }; bus.emit({ e: 'local:townwork' }); break;

@@ -77,7 +77,7 @@ export * from './barter.ts';
 export * from './finds/index.ts';
 export * from './war/index.ts';
 export * from './protocol/war.ts';
-export type { FrontDevCommand, FrontServerMsg } from './protocol/front.ts';
+export type { FrontClientMsg, FrontDevCommand, FrontServerMsg } from './protocol/front.ts';
 export * from './war/hostKinds.ts';
 export * from './war/people.ts';
 export * from './war/layouts.ts';

@@ -4,9 +4,9 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 const before = vi.hoisted(() => { const was = process.env.WORLD; process.env.WORLD = 'frontline'; return was; });
 afterAll(() => { if (before === undefined) delete process.env.WORLD; else process.env.WORLD = before; });
 
-import { CRAFT_NODES, OPEN_TRADES, materialOf, patternOf } from '@frontier/shared/crafts';
-import { ENEMIES, REGION_IDS, WORLD, playerStats, resolveAbility, resolveField, type ClassId, type EnemyDef } from '@frontier/shared';
-import { FAMILY_OF, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, frontMaterial, kitFor, knownAt, materialsOf, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
+import { CRAFT_NODES, OPEN_TRADES, hideOf, materialOf, patternOf } from '@frontier/shared/crafts';
+import { ENEMIES, REGION_IDS, WORLD, playerStats, regionAt, resolveAbility, resolveField, wildGround, type ClassId, type EnemyDef } from '@frontier/shared';
+import { FAMILY_OF, FRONT_HERDS, LAIR_MS, OLD_ONES, spanOf, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, frontMaterial, kitFor, knownAt, materialsOf, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
 import { layArms, runArms, takeUp } from '../src/world/frontline/gear/arms.ts';
@@ -14,6 +14,12 @@ import { captureState, belongingsFrom, diffItems } from '../src/db/state.ts';
 import { itemProblem } from '../src/db/rows.ts';
 import { craftAction, finishCraft } from '../src/world/crafts/make.ts';
 import { runWear, wearOnLeaving, writeWear } from '../src/world/frontline/gear/wear.ts';
+import { installRealLand } from '../src/world/land.ts';
+import { armsOf } from '@frontier/shared/frontline';
+import { oldOnesNow, settleWild } from '../src/world/frontline/gear/wild.ts';
+import { takeSpare } from '../src/world/frontline/gear/spare.ts';
+import { castersOf, closeChorus, chorusProgress, openChorus, runChorus } from '../src/world/frontline/gear/chorus.ts';
+import { interact, interactMeta } from '../src/world/interact.ts';
 import { setMastery } from '../src/world/frontline/gear/mastery.ts';
 import { frontSpoils } from '../src/world/frontline/gear/spoils.ts';
 import { createNpc } from '../src/sim/entities.ts';
@@ -21,7 +27,7 @@ import { addEntity } from '../src/sim/zone.ts';
 import { giveSet } from '../src/dev/gearCommands.ts';
 import { dressForTheWar } from '../src/world/frontline/gear/kit.ts';
 import { gearAction } from '../src/sim/combat/gear.ts';
-import { grantXp, recalcStats, setDeeds } from '../src/sim/combat/progression.ts';
+import { grantKillXp, grantXp, recalcStats, setDeeds } from '../src/sim/combat/progression.ts';
 
 const CLASSES3: readonly ClassId[] = ['warrior', 'mage', 'ranger'];
 const field = (kind = 'brute', level = 15, x = 0, z = 0) => {
@@ -202,6 +208,42 @@ describe('knowing a weapon', () => {
   });
 });
 
+describe('the spell of many voices', () => {
+  const scene = (helpers = 0) => {
+    const a = createArena(emptyField([]), 9), broken: number[][] = [], ward = createNpc(a.zone.nextId(), 'thing', 'Ward', null, 0, 20, 0, a.zone.collision, { body: 'hung_ward' });
+    addEntity(a.zone, ward);
+    const ours = Array.from({ length: helpers }, (_, i) => { const e = createNpc(a.zone.nextId(), 'person', 'Speaker', null, 2 + i, 1, 0, a.zone.collision, { body: 'folk_monk' }); addEntity(a.zone, e); return e; });
+    const id = openChorus(a.zone, { x: 0, z: 0, yaw: 0, aim: ward.id, helpers: () => ours.map((e) => e.id), broken: (v) => broken.push(v.map((p) => p.id)) });
+    const step = (ms: number, until: () => boolean = () => false): number => { const from = a.now; a.run(ms, () => { runChorus(a.zone, 50); return until(); }); return a.now - from; };
+    return { a, id, ours, broken, step, ward, join: (p: Parameters<typeof interact>[1]) => interact(a.zone, p, id, a.now), at: () => chorusProgress(a.zone, id) };
+  };
+  it('is nothing for one, takes two, and is faster with each up to five', () => {
+    const took: number[] = [];
+    for (const n of [1, 2, 3, 5]) {
+      const t = scene(), who = Array.from({ length: n }, (_, i) => t.a.join('mage', Math.sin(i * 1.3) * 2, Math.cos(i * 1.3) * 2));
+      t.step(100); for (const s of who) t.join(s.p);
+      took.push(t.step(40_000, () => t.broken.length > 0));
+      expect(t.broken.map((v) => v.length)).toEqual(n < 2 ? [] : [n]);
+      if (n === 1) { expect(t.at()).toBe(0); expect(who[0]!.p.casting?.def.id).toBe('use_speaking_circle'); } else expect(who.every((s) => s.p.casting === null)).toBe(true);
+    }
+    expect(took[1]).toBeGreaterThan(27_000); expect(took[1]).toBeLessThan(30_000);
+    expect(took[2]).toBeLessThan(took[1]!); expect(took[3]).toBeLessThan(13_500);
+  });
+  it('is one player and one of ours; fades when he goes; and a hard blow ends it, a light one does not', () => {
+    const t = scene(1), s = t.a.join('ranger', 0, 2);
+    t.step(3000); expect(t.at()).toBe(0);
+    t.join(s.p); t.step(8000);
+    const far = t.at(); expect(far).toBeGreaterThan(0.2); expect(castersOf(t.a.zone, t.id)).toEqual([s.p.id, t.ours[0]!.id]);
+    s.p.hp -= s.p.stats.maxHp * 0.1; t.step(1000); expect(s.p.casting).not.toBeNull();
+    s.p.hp -= s.p.stats.maxHp * 0.4; t.step(200); expect(s.p.casting).toBeNull();
+    t.step(1500); expect(t.at()).toBeLessThan(far); expect(t.at()).toBeGreaterThan(0);
+    expect(interactMeta(t.a.zone, s.p, t.a.zone.npcs.get(t.id)!).prompt).toBe('Begin the word');
+    t.step(20_000); expect(t.at()).toBe(0); expect(t.broken).toEqual([]);
+    // The place has changed hands: it is simply over.
+    t.join(s.p); t.step(1000); closeChorus(t.a.zone, t.id); t.step(200); expect(s.p.casting).toBeNull(); expect(t.a.zone.npcs.has(t.id)).toBe(false); expect(t.broken).toEqual([]);
+  });
+});
+
 describe('making', () => {
   const bench = (plain: boolean) => {
     const f = fighter('warrior', 0, 40), { a, s } = f, station = { id: 'front:test', zone: 'continent' as const, trade: 'smith' as const, name: 'Bench', verb: 'Work', x: s.p.move.x, z: s.p.move.z + 1, yaw: 0, ...(plain ? { plain: true as const } : {}) };
@@ -253,6 +295,30 @@ describe('making', () => {
   });
 });
 
+describe('spare gear', () => {
+  it('goes onto the soldiers, makes them better, and is worn out there', () => {
+    const { a, s } = fighter('warrior');
+    giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 17, rarity: 'epic' });
+    const suit = Object.values(s.p.inv.gear).filter((i) => i !== null), all = suit.reduce((m, i) => lay(m, i), NO_ARMOURY);
+    // A whole outfit is one man for as long as it would have lasted its owner.
+    expect(all.fine).toBeGreaterThan(11); expect(all.fine).toBeLessThan(12.1); expect(NO_ARMOURY).toEqual({});
+    expect(dressed(all, 3)).toEqual(['fine', 'fine', 'fine']); expect(dressed(NO_ARMOURY, 2)).toEqual(['crude', 'crude']);
+    expect(betterIn('peerless')).toBeCloseTo(1.45); expect(betterIn('crude')).toBe(1);
+    let left = all, h = 0; while (dressed(left, 3)[0] !== 'crude' && h < 99) { left = used(left, 3, 3_600_000); h++; }
+    expect(h).toBe(4); expect(armouryText(left, 3)).toMatch(/what the camp had/);
+    const chest = suit.find((i) => i.slot === 'chest')!; expect(hoursIn({ ...chest, worn: LASTS_MS / 2 })).toBeCloseTo(hoursIn(chest) / 2);
+  });
+  it('comes out of the bag, once, and never off his back or the camp\'s own', () => {
+    const { a, s } = fighter('mage'), crude = s.p.inv.bag[0]!;
+    expect(takeSpare(s.p, crude.uid)).toEqual({ why: 'They have that themselves. All of them.' });
+    giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 15, rarity: 'rare' }); giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 13, rarity: 'uncommon' });
+    const worn = s.p.inv.gear.chest!, it = s.p.inv.bag.find((i) => i.ilvl === 15)!;
+    expect(takeSpare(s.p, worn.uid).why).toBe('That is not in your bag.');
+    expect(takeSpare(s.p, it.uid)).toEqual({ item: it }); expect(takeSpare(s.p, it.uid).why).toBeDefined();
+    expect(s.p.inv.bag.some((i) => i.uid === it.uid)).toBe(false);
+  });
+});
+
 describe('wear', () => {
   it('takes twelve hours of fighting, warns twice, never in a fight, and gives a third back', () => {
     const { a, s } = fighter('warrior');
@@ -278,5 +344,24 @@ describe('wear', () => {
     for (const row of put) expect(itemProblem(row)).toBeNull();
     expect(back.chest).toEqual(s.p.inv.gear.chest); expect(back.chest!.worn).toBe(3_600_000); expect(back.chest!.made!.by).toBe('Somebody');
     expect(back.legs).toEqual(s.p.inv.gear.legs); expect(back.legs!.made).toBeUndefined();
+  });
+});
+
+describe('beasts', () => {
+  it('stand in every land as its list says, wear its hides, and are no deed of war', () => {
+    for (const b of [...FRONT_HERDS, ...OLD_ONES]) { const d = ENEMIES[b.enemy]; expect(d, b.enemy).toBeDefined(); expect(hideOf(d, 15), b.enemy).not.toBeNull(); expect(armsOf(d), b.enemy).toBeNull(); }
+    for (const g of LAND_GOODS) for (const c of g.countries) { expect(g.beasts.some((b) => b.in.includes(c)), c).toBe(true); expect(g.old.filter((o) => o.in === c).length, c).toBe(1); }
+    expect(hideOf(ENEMIES[FRONT_HERDS[0]!.enemy], 12, 'f_strand')).toMatchObject({ id: 'grass_hide' });
+    expect(hideOf(ENEMIES[OLD_ONES[0]!.enemy], 14, 'f_strand')).toEqual({ id: 'horned_hide', n: 4 });
+    const { a, s, e } = fighter('ranger'), wild = { ...e, def: ENEMIES[FRONT_HERDS[0]!.enemy] } as typeof e;
+    for (let i = 0; i < 50; i++) expect(frontSpoils(wild, s.p, a.zone.rng)).toEqual({ items: [], goods: {} });
+    grantKillXp(a.zone, wild, [s.p]); expect(s.p.front!.deeds).toBe(2);
+  });
+  it('and the old ones each have a place where one can stand, away from the ways, for a while', () => {
+    const zone = { life: { sources: [], cells: new Map(), hooks: [] }, now: 0 } as never;
+    installRealLand(); settleWild(zone);
+    const now = oldOnesNow(zone); expect(now.length).toBe(OLD_ONES.length);
+    for (const o of now) { expect(wildGround(o.x, o.z), o.enemy).toBe(true); expect(regionAt(o.x, o.z)).toBe(OLD_ONES.find((r) => r.enemy === o.enemy)!.in); expect(o.level).toBeLessThanOrEqual(19); for (const n of FRONT_PLAN.nodes) expect(Math.hypot(n.x - o.x, n.z - o.z), o.enemy).toBeGreaterThan(n.r); }
+    expect(spanOf(LAIR_MS - 1)).toBe(0); expect(spanOf(LAIR_MS)).toBe(1);
   });
 });

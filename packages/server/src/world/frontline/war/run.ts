@@ -7,7 +7,9 @@ import { setSafe } from '../../../sim/safe.ts';
 import type { SpawnSlot, Zone } from '../../../sim/zone.ts';
 import type { FrontContext, FrontPart } from '../settle.ts';
 import { tendBanner } from './banner.ts';
-import { finishFrontWork, frontThingMeta, useFrontThing, wakeAt } from './hands.ts';
+import { tendBarracks } from './barracks.ts';
+import { askedOf, finishFrontWork, frontThingMeta, goOnWorking, useFrontThing, wakeAt } from './hands.ts';
+import { squadsHome, tellSquad, tendSquads } from './horn.ts';
 import { frontLife, frontSpawn, tendSite } from './people.ts';
 import { atTheBanner, fightsOnTheRoad, rollOn, tendRoad, tendStragglers } from './road.ts';
 import { runSoldiers } from './soldiers.ts';
@@ -24,7 +26,7 @@ const STEP_MS = 1000, SAVE_MS = 5000;
 export function beginWar(zone: Zone, o: { plan: FrontPlan; war?: War | null; tell: FrontWar['tell']; save?: FrontWar['save'] }): FrontWar {
   const war = o.war ?? newWar(o.plan, 0, zone.tick + 1), sites = new Map<NodeId, Site>();
   for (const id of idsOf(o.plan)) { const wire = wireNode(o.plan, war, id); sites.set(id, { id, wire, gist: gist(wire), layout: null, built: '', roster: [], life: '' }); }
-  const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), toldConvoys: '[]', hands: new Map(), history: [], ahead: [], aheadAt: zone.now };
+  const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), squads: new Map(), hornAt: new Map(), busy: new Map(), toldConvoys: '[]', hands: new Map(), history: [], ahead: [], aheadAt: zone.now };
   setWar(zone, f);
   const home = homeOf(o.plan);
   setSafe(zone, null, { node: null, x: home.x, z: home.z, r: home.r * 0.8, town: true });
@@ -53,7 +55,7 @@ export function runWarOfTheShore(zone: Zone): void {
   if (!f) return;
   const dt = Math.max(0, zone.now - f.lastAt);
   f.lastAt = zone.now;
-  rollOn(f, dt);
+  rollOn(f, dt); tendSquads(f); goOnWorking(f);
   runSoldiers(f, (s) => { if (s.convoy !== null) act(f, { t: 'guard', convoy: s.convoy }); else if (s.node !== null && f.war.nodes[s.node].contest?.why === 'keeping') act(f, { t: 'soldier', node: s.node }); });
   if (zone.now >= f.stepAt) {
     const ms = f.stepAt === 0 ? STEP_MS : Math.min(5000, zone.now - f.stepAt + STEP_MS);
@@ -78,7 +80,7 @@ function step(f: FrontWar, ms: number): void {
   for (const id of atTheBanner(f)) act(f, { t: 'there', convoy: id });
   const { wagons, held } = fightsOnTheRoad(f), r = advance(plan, f.war, { now: f.war.now + ms, online, near, acted, wagons, held });
   take(f, r.war, r.news);
-  tendRoad(f); tendStragglers(f);
+  tendRoad(f); tendStragglers(f); tendBarracks(f, Math.min(ms, 2000));
   for (const c of f.war.convoys) if (c.ours && f.carts.has(c.id)) { const at = whereIs(plan, c); lendHand(f, `convoy:${c.id}`, [...zone.players.values()].filter((p) => p.state !== 'dead' && isActive(zone, p) && Math.hypot(p.move.x - at.x, p.move.z - at.z) < WITH_M)); }
   tellNews(f);
 }
@@ -104,10 +106,10 @@ export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earn
 }
 
 /** Everybody who has done something for it lately gets something for what has come of it. gear and frame hang ranks on this. */
-export type FrontDeed = 'camp' | 'captain' | 'held' | 'escort' | 'front' | 'beaten';
+export type FrontDeed = 'camp' | 'captain' | 'held' | 'escort' | 'front' | 'beaten' | /** Soldiers of theirs stopped on their way to that place. */ 'stopped' | /** A hand lent there: with the loading, the building, goods or gear brought, a soldier got on his feet. */ 'load' | 'build' | 'give' | 'spare' | 'help';
 export const ON_DEED: ((zone: Zone, p: PlayerEntity, deed: FrontDeed, node: NodeId | null) => void)[] = [];
 /** What each is worth toward a rank (gear/ranks.ts). */
-const WORTH: Readonly<Record<FrontDeed, keyof typeof DEEDS>> = { camp: 'camp', captain: 'captain', held: 'banner', escort: 'wagon', front: 'wagon', beaten: 'raid' };
+const WORTH: Readonly<Record<FrontDeed, keyof typeof DEEDS>> = { camp: 'camp', captain: 'captain', held: 'banner', escort: 'wagon', front: 'wagon', beaten: 'raid', stopped: 'raid', load: 'load', build: 'load', give: 'load', spare: 'load', help: 'load' };
 const LATELY_MS = 12 * 60_000;
 function reward(f: FrontWar, n: News): void {
   const give = (key: string, what: FrontDeed, node: NodeId | null, share: number): void => {
@@ -119,8 +121,9 @@ function reward(f: FrontWar, n: News): void {
     case 'held': return give(n.node, 'held', n.node, 2);
     case 'saved': return give(`convoy:${n.convoy}`, 'beaten', null, 1);
     // Whoever has walked beside it to the end.
-    case 'arrived': case 'supplied': give(`convoy:${n.convoy}`, 'escort', null, 1); f.hands.delete(`convoy:${n.convoy}`); return;
+    case 'arrived': case 'supplied': give(`convoy:${n.convoy}`, 'escort', n.node, 1); f.hands.delete(`convoy:${n.convoy}`); return;
     case 'beaten': return give(`convoy:${n.convoy}`, 'beaten', null, 1);
+    case 'stopped': return give(`convoy:${n.convoy}`, 'stopped', n.to, 1);
     case 'front': if (n.fresh) { give(n.node, 'front', n.node, 2); f.hands.delete(n.node); } return;
     default: return;
   }
@@ -144,7 +147,7 @@ export const warOfTheShore: FrontPart = {
     layAhead(f, true);
   },
   run: runWarOfTheShore,
-  arrived(zone, p) { const f = warIn(zone); if (f) tellAll(f, p); },
-  leave(zone) { const f = warIn(zone); f?.save?.(f.war); },
-  use: useFrontThing, finish: finishFrontWork, meta: frontThingMeta, fell: foeFell, wake: wakeAt,
+  arrived(zone, p) { const f = warIn(zone); if (f) { tellAll(f, p); const s = f.squads.get(p.id) ?? null; if (s) s.told = ''; tellSquad(f, p, s); } },
+  leave(zone) { const f = warIn(zone); if (!f) return; squadsHome(f); f.save?.(f.war); },
+  use: useFrontThing, finish: finishFrontWork, meta: frontThingMeta, ask: askedOf, fell: foeFell, wake: wakeAt,
 };

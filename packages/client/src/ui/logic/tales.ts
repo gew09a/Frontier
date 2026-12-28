@@ -1,5 +1,5 @@
 import {
-  closedDungeon,
+  AT_HOME, closedDungeon,
   coinText, enderOf, FINDS, goalClosed, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isBehind, isLastWord, isNext, isPast, pagesOf, PEOPLE, PLACES, regionOf, stageOf, talesOf, TALES,
   type ClassId, type PersonId, type PlaceId, type RegionId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
 } from '@frontier/shared';
@@ -135,7 +135,9 @@ const byCountry = (r: RegionId | null): readonly TaleDef[] => { let l = countrie
 /** What each of them opens where it leads. */
 const WORK: ReadonlyMap<string, readonly TaleDef[]> = new Map(Object.values(TALES).filter((d) => d.page).map((d) => [d.id, Object.values(TALES).filter((t) => t.page === undefined && t.after.includes(d.id))]));
 
-export const rewardWords = (d: TaleDef): string[] => [`+${d.rewards.xp} experience`, coinText(d.rewards.coins), ...Object.entries(d.rewards.goods ?? {}).map(([id, n]) => `${n > 1 ? `${n} × ` : ''}${GOODS[id]?.name ?? id}`)];
+/** What work is worth: over there it is deeds, and they make a rank. */
+export const gainWords = (n: number): string => `+${n} ${AT_HOME ? 'experience' : 'deeds'}`;
+export const rewardWords = (d: TaleDef): string[] => [gainWords(d.rewards.xp), ...(d.rewards.coins || AT_HOME ? [coinText(d.rewards.coins)] : []), ...Object.entries(d.rewards.goods ?? {}).map(([id, n]) => `${n > 1 ? `${n} × ` : ''}${GOODS[id]?.name ?? id}`)];
 
 // ── What people have for me ─────────────────────────────────────────────────────
 
@@ -195,7 +197,8 @@ export function taleNews(before: TaleLog, now: TaleLog): TaleNews[] {
 
 // ── Areas ───────────────────────────────────────────────────────────────────────
 
-export const levelBand = (l: readonly [number, number] | null): string => (l === null ? 'Safe ground' : l[0] === l[1] ? `Level ${l[0]}` : `Levels ${l[0]} to ${l[1]}`);
+/** Nothing in the second world has a level. */
+export const levelBand = (l: readonly [number, number] | null): string => (!AT_HOME ? '' : l === null ? 'Safe ground' : l[0] === l[1] ? `Level ${l[0]}` : `Levels ${l[0]} to ${l[1]}`);
 export const areaBand = (id: PlaceId): string => levelBand(PLACES[id].levels);
 /** In the middle of a sentence: "the Southwood". */
 export const areaIn = (id: PlaceId): string => PLACES[id].name.replace(/^The /, 'the ');

@@ -1,10 +1,10 @@
-import { GOODS, MAX_ACTIVE_TALES, roomTaken, PEOPLE, PLACES, enderOf, regionAt, taleGifts } from '@frontier/shared';
+import { AT_HOME, GOODS, MAX_ACTIVE_TALES, roomTaken, PEOPLE, PLACES, enderOf, regionAt, taleGifts } from '@frontier/shared';
 import { div, h, keepFocusOut, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { consider } from '../logic/levels.ts';
 import { groupsOf, levelOfTask, placeOfQuest } from '../logic/log.ts';
 import { objective, progressText, rewards } from '../logic/quests.ts';
-import { countText, isErrand, lastWay, openLine } from '../logic/tales.ts';
+import { countText, gainWords, isErrand, lastWay, openLine } from '../logic/tales.ts';
 import { paragraphs } from '../logic/talk.ts';
 import { MOST_TRACKED } from '../logic/tracked.ts';
 import { coinRow } from '../parts/coins.ts';
@@ -36,7 +36,7 @@ export function createLogWindow(ui: Ui, tracking: Tracking, openMap: () => void)
         div(`mp__icon ${iconClass('mk', t.ready ? 'ready' : tracking.followed === t ? 'goal' : 'active')}`, b);
         div('mp__name', b, t.name);
         div('log__state', b, t.ready && !(t.kind === 'tale' && isErrand(t.d)) ? 'Done' : t.kind === 'tale' ? countText(openLine(t.t, t.d)) : progressText(t.q));
-        div(`log__level con-${consider(levelOfTask(t), level)}`, b, String(levelOfTask(t)));
+        div(`log__level con-${consider(levelOfTask(t), level)}`, b, AT_HOME ? String(levelOfTask(t)) : '');
         const eye = h('button', `log__pin ${tracking.pinned.includes(t.id) ? 'is-on' : ''}`, list, { type: 'button', 'aria-label': tracking.pinned.includes(t.id) ? `Take ${t.name} off the screen` : `Keep ${t.name} on the screen`, 'aria-pressed': String(tracking.pinned.includes(t.id)) });
         keepFocusOut(eye);
         div('', eye);
@@ -54,7 +54,7 @@ export function createLogWindow(ui: Ui, tracking: Tracking, openMap: () => void)
     const level = state.me?.level ?? 1, c = state.classId ?? 'warrior', scroll = div('talk__scroll', page);
     div('offers__name', scroll, t.name);
     const from = t.kind === 'tale' ? `${PEOPLE[t.d.giver].name}, ${PLACES[PEOPLE[t.d.giver].area].name}` : placeOfQuest(t);
-    div('log__from', scroll, `${from}  ·  Level ${levelOfTask(t)}`);
+    div('log__from', scroll, AT_HOME ? `${from}  ·  Level ${levelOfTask(t)}` : from);
     const story = div('offers__story', scroll);
     if (t.kind === 'tale') {
       for (const x of [...paragraphs(t.d.text), ...paragraphs(t.d.calls ?? '')]) div('', story, x);
@@ -66,8 +66,8 @@ export function createLogWindow(ui: Ui, tracking: Tracking, openMap: () => void)
       } else drawGoals(scroll, t.d, t.t.parts, c, level);
       const pay = div('offers__pay', scroll), gear = taleGifts(t.d, c), goods = Object.entries(t.d.rewards.goods ?? {}).filter(([id]) => GOODS[id]);
       div('offers__label', pay, 'Reward');
-      div('offers__coin', pay, `+${t.d.rewards.xp} experience`);
-      coinRow(pay, t.d.rewards.coins, 'offers__coin');
+      div('offers__coin', pay, gainWords(t.d.rewards.xp));
+      if (t.d.rewards.coins) coinRow(pay, t.d.rewards.coins, 'offers__coin');
       if (gear.length > 1) div('offers__label', scroll, 'And one of these');
       if (gear.length || goods.length) {
         const gifts = div('talk__gifts log__gifts', scroll);

@@ -35,7 +35,7 @@ function street(n: Desk['node']): Pt[] {
 export const PARTS = 6;
 /** One part, `k` of the outer camps and those after them: tents in a half ring, stakes and a tower towards us, something with a long arm. */
 function part(s: Desk, k: number, i: number, ring: Ring): void {
-  s.part(`part:${i}`); const g = ring.gates[i % ring.gates.length]!, a = g.yaw + [0.75, -0.75, 1.5, -1.5, 2.3, -2.3][i]!, o = s.room(round(ring.mid, a, 62), 10, { within: 46, out: ring.line, steep: 0.26 }); if (!o) return;
+  s.part(`part:${i}`); const g = ring.gates[i % Math.max(1, ring.gates.length)], a = (g?.yaw ?? s.node.yard.yaw) + [0.75, -0.75, 1.5, -1.5, 2.3, -2.3][i]!, o = s.room(round(ring.mid, a, 62), 10, { within: 46, out: ring.line, steep: 0.26 }); if (!o) return;
   const yaw = atan2(o.x - ring.mid.x, o.z - ring.mid.z), at = { ...o, yaw }, here = (v: View): boolean => !swept(v) && v.parts > i && !v.fallen.has(k), was = (burnt: StructureKind | null): When => (v) => (swept(v) || v.parts <= i ? false : v.fallen.has(k) ? burnt ?? false : true);
   s.set('campfire', o, 0, was('char_ring'), 1.15); s.things.push({ it: { key: `camp.${k}`, kind: 'fire', of: 'them', ...at }, when: here });
   for (let t = 0; t < 4; t++) { const b = yaw + Math.PI + (t - 1.5) * 0.78, q = round(o, b, 6.6); s.set(t % 2 ? 'war_tent' : 'host_tent', q, b + Math.PI, was('host_tent_burnt'), t % 2 ? 1.05 : 0.92); }
@@ -68,7 +68,7 @@ export function natives(s: Desk, ring: Ring): Natives {
     let yaw = atan2(near.x - put.x, near.z - put.z), least = Infinity; for (let k = 0; k < 16; k++) { const a = k * 0.3927, d = contRoadDistance(put.x + sin(a) * 7, put.z + cos(a) * 7); if (d < least - 0.05) { least = d; yaw = a; } } yaw += s.dice(-0.3, 0.3);
     const o = { ...put, yaw }, burnt = s.rng() < 0.42, f = sizeOf(h.kind, h.s ?? 1); stands.push({ x: o.x, z: o.z, yaw, hx: f.hx + 0.8, hz: f.hz + 0.8 });
     s.set(h.kind, at(o, 0, -h.r * 0.22, yaw), yaw, (v) => (!v.dead || !burnt ? true : v.ours && v.growth >= 2 ? h.mended : h.hurt), h.s ?? 1);
-    if (burnt) s.set('log_pile', at(o, h.r * 0.75, h.r * 0.55, yaw), yaw + 0.4, (v) => v.ours && v.growth === 1);
+    if (burnt) s.set('log_pile', at(o, h.r * 0.75, -h.r * 0.75, yaw), yaw + 0.4, (v) => v.ours && v.growth === 1);
     const side = s.rng() < 0.5 ? 1 : -1, odd = ODDS[Math.floor(s.rng() * ODDS.length)]!; s.set(odd, at(o, side * h.r * 0.8, h.r * 0.2, yaw), yaw + side * 1.3, (v) => !v.dead || v.ours, 0.9);
     if (i % 2) s.set('wattle', at(o, -side * h.r * 0.95, -0.3, yaw), yaw + 1.57, () => true); ground(o, h.r, 0.35); return [{ o, h, i }];
   });

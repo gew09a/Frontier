@@ -18,6 +18,13 @@ export function kitScenarios(s: Parameters<typeof skillScenarios>[0]): Record<st
     through_the_lot: holding({ ...s.shot('ranger', 'through_the_lot', 7, [0.4, 1.2, 1.36, 1.44, 1.52, 1.75], row), yaw: 0.6 }, xbow),
     maul_crush: holding({ ...s.shot('warrior', 'maul_crush', 2.8, [0.2, 0.56, 0.64, 0.7, 0.8, 1.1], row), yaw: 0.55 }, maul),
     maul_hurl: holding({ ...s.shot('mage', 'maul_hurl', 11, [0.05, 0.12, 0.3, 0.46, 0.52, 0.8], row), yaw: 0.5 }, maul),
+    chorus: { times: [0.32, 0.5, 1.32, 2.06, 2.2, 2.6], yaw: 0.5, pitch: 0.24, run(w, o) {
+      const h = s.hero(w, 'mage', o), all = [h, w.spawn('folk_monk', h.x - 2.4, h.z + 0.6, Math.PI), w.spawn('folk_monk', h.x + 2.4, h.z + 0.4, Math.PI)], ward = w.prop('hung_ward', h.x, h.z - 11);
+      w.prop('speaking_circle', h.x, h.z - 0.4);
+      const say = (abil: string, src: Actor, target: number | null, ms: number): void => { const t = w.ctx.state.serverNow(); w.emit({ e: 'fire', src: src.id, abil, target, x: src.x, z: src.z, yaw: Math.PI, at: t, hitAt: t + ms }); };
+      for (const at of [200, 1150]) w.after(at, () => { for (const a of all) say('chorus_word', a, ward.id, 320); });
+      w.after(1950, () => { say('chorus_last', ward, null, 0); });
+    } },
     arms: { times: [0.12, 0.6, 1.18, 1.25, 1.4, 1.8], yaw: 0.5, run(w, o) { const h = s.hero(w, 'ranger', o); w.prop('brutes_maul', h.x + 2, h.z - 1.4); h.view.setGear(maul, true); w.after(100, () => w.aura(h, h, 'arms_brutes_maul', 0)); w.after(1150, () => { h.view.setGear(null, true); w.emit({ e: 'aura', dst: h.id, src: h.id, aura: 'arms_brutes_maul', on: false }); }); } },
     fell: holding({ ...s.shot('warrior', 'fell', 2.8, [0.12, 0.34, 0.5, 0.56, 0.66, 1], row), yaw: 0.55 }, axe),
     hook_and_haul: holding({ ...s.shot('warrior', 'hook_and_haul', 10, [0.08, 0.17, 0.26, 0.4, 0.6, 0.9]), yaw: 0.6 }, axe),

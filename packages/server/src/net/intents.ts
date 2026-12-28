@@ -68,6 +68,7 @@ const HANDLERS: Handlers = {
   way: act,
   find: act,
   craft: act,
+  front: act,
   skin: act,
   civic: act,
   talents: act,

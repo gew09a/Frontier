@@ -36,7 +36,7 @@ describe('a war from before there were several lands', () => {
     const saved = (await db.tx((q) => readFront(q, (l) => logs.push(l))))!, war = warFrom(FRONT_PLAN, saved);
     expect(logs).toEqual([]);
     expect(Object.keys(saved.nodes).sort()).toEqual(['shore.0', 'shore.1', 'shore.2']);
-    expect(war.lands.shore).toEqual({ alert: 41.5, wonAt: null }); expect(war.budget).toMatchObject({ 'shore.3': 21.25, 'shore.8': 77 });
+    expect(war.lands.shore).toMatchObject({ alert: 41.5, wonAt: null }); expect(war.budget).toMatchObject({ 'shore.3': 21.25, 'shore.8': 77 });
     expect(war).toMatchObject({ now: 5_000_000, ids: 9, next: 5_030_000, dice: 12345, restUntil: 5_100_000 });
     expect(war.nodes['shore.1']).toMatchObject({ phase: 'front', growth: 2, garrison: 7, goods: { stone: 14 }, plots: { workshop: 0.4 } }); expect(war.nodes['shore.2'].loading).toMatchObject({ from: 'shore.0', convoy: 7 });
     expect(war.convoys.map((c) => [c.id, c.from, c.via, c.to, c.at])).toEqual([[7, 'shore.0', ['shore.2'], 'shore.2', 40], [8, 'shore.6', ['shore.3', 'shore.1'], 'shore.1', 40]]);

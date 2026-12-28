@@ -9,6 +9,9 @@ import { VALE_ENEMIES, VALE_ENEMY_ABILITIES, type ValeEnemyId } from './valeEnem
 export { VALE_ENEMIES };
 import { HOST_ABILITIES, HOST_ENEMIES, type HostId } from '../war/people.ts';
 import { FRONT_ENEMIES, type FrontFoeId } from '../frontline/foes.ts';
+import { FRONT_OUTLAWS } from '../frontline/tales/outlaws.ts';
+import { FRONT_BEASTS } from '../frontline/gear/beasts.ts';
+import { AT_HOME } from '../which.ts';
 
 export type EnemyId = 'skirmisher' | 'cultist' | 'brute' | 'champion' | 'cinderling' | 'commander' | 'worldboss' | ValeEnemyId | DungeonEnemyId | RealmId | HostId | FrontFoeId;
 
@@ -150,6 +153,6 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = {
   ...Object.assign({}, ...PIECES_BUILT.map((d) => d.enemies)) as Record<DungeonEnemyId, EnemyDef>,
   ...Object.assign({}, ...BOOKS.map((b) => b.enemies)) as Record<RealmId, EnemyDef>,
   ...HOST_ENEMIES,
-  ...FRONT_ENEMIES,
+  ...FRONT_ENEMIES, ...FRONT_OUTLAWS, ...(AT_HOME ? {} : FRONT_BEASTS),
   ...Object.fromEntries(FIND_ENEMIES.map((e) => [e.id, e])) as Record<RealmId, EnemyDef>,
 };
