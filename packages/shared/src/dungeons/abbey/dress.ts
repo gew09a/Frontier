@@ -9,7 +9,7 @@ const Q = Math.PI / 2, HIGH = 'high';
 
 // ── First Sight ──
 put('abbey_cross', 60.6, 82, -0.5); put('candles', 59.6, 83.4, 0); put('candles', 61.4, 83.6, 0, { v: 1 }); put('bench', 58, 100, 0.2);
-put('abbey_hats', 52.4, 85.2, 0.9, { v: 0 }); put('abbey_hats', 57.8, 91.6, -1.2, { v: 0 }); put('abbey_hats', 48.2, 91.8, 0.4, { v: 1 }); put('abbey_hats', 54.2, 84.6, 2, { v: 1 }); put('abbey_hats', 62.4, 84.8, 1, { v: 1 });
+put('abbey_hats', 55, 87, 0.9, { v: 0 }); put('abbey_hats', 57.8, 91.6, -1.2, { v: 0 }); put('abbey_hats', 48.2, 91.8, 0.4, { v: 1 }); put('abbey_hats', 54.2, 84.6, 2, { v: 1 }); put('abbey_hats', 62.4, 84.8, 1, { v: 1 });
 put('table', 81.4, 133.4, 0.1); put('candles', 81.8, 133.4, 0, { lift: 0.9 }); put('sign', 88.6, 129.4, -Q, { lift: 1.6 }); put('lamp', 95, 129.4, 0, { lift: 2 }); put('lamp', 103.6, 121, -Q, { lift: 2 });
 
 // ── The Vines: rows between the dry walls ──
