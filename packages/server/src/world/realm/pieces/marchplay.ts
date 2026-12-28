@@ -62,12 +62,12 @@ export const LONG_ARMS: Piece = {
 // ── Before the Ring: one goat, two gates ────────────────────────────────────────
 
 const GATE_S = 15, POST = 2.6, WIDE = 9.5, SHY_M = 6.5, KNOWS_M = 6, FAST = 5.4, GOALS = 3, REST_MS = 2600;
-const field = once((): Ground => openGround('highmarch', between(hall('stanmoor'), hall('ring'), 0.86), hall('ring'), (g) => [-17, -11, -5, 0, 5, 11, 17].flatMap((s) => [-8, -3, 3, 8].map((a) => onGround(g, s, a))), 150, 2));
+const field = once((): Ground => openGround('highmarch', between(hall('ring'), hall('galehold'), 0.2), hall('ring'), (g) => [-17, -11, -5, 0, 5, 11, 17].flatMap((s) => [-8, -3, 3, 8].map((a) => onGround(g, s, a))), 150, 2));
 /** Whoever stands behind the gate it went in by, and what the other one makes of it. */
 const IN = [['It\'s IN! Nobody touched it! It WANTED to!', 'That was the wind!'], ['That\'s ours! It\'s the goat\'s own free will!', 'It SLIPPED!'], ['And in! And home! And DRY!', 'He\'s fed it! It smells of bun!']] as const;
 
 export const TWO_GATES: Piece = {
-  id: 'piece:two_gates', title: 'Two Gates, One Goat', get at() { return field().mid; }, r: 44, hush: 60, get stand() { return onGround(field(), 0, 8); }, everyMs: 13 * 60_000,
+  id: 'piece:two_gates', title: 'Two Gates, One Goat', get at() { return field().mid; }, r: 64, hush: 70, get stand() { return onGround(field(), 0, 8); }, everyMs: 13 * 60_000,
   meant: (p) => p.level >= 23 && p.level <= 28 && !p.self.combat && did(p, 'quorum', 'no_edges', 'the_wall'),
   begin(zone, run) {
     const g = field(); run.text = 'A Varrick and a Tolm are shouting at a goat. At each end of the grass there is a gate, and nothing else'; run.of = GOALS;

@@ -37,7 +37,7 @@ export const ENDING: Readonly<Record<string, TaleDraft>> = {
   },
   what_they_bought: {
     page: 7, level: 24, name: 'Salt, One Bag', giver: 'uhl', ender: 'agna', after: ['was_there'], minLevel: 22, weight: 0.6,
-    text: 'I was at the top, and they were at the bottom. There is a part that I did not see.\n\nThe people in the hole write down what they sell. They are good at it. Go south, by the falls. There is still a table. Then ask Agna Skarn what was sold that night.',
+    text: 'I was at the top, and they were at the bottom. There is a part that I did not see.\n\nThe people in the hole write down what they sell. Go south, by the falls. Ask Agna Skarn what was sold that night.',
     calls: 'There were forty steps down. There are thirty-nine. One has gone.',
     wait: 'It is Craghollow. It is south, past the falls, and past a wheel that turns by itself.',
     done: 'Seventy-two years. Here. "Lamp, one. Blanket, one. Salt, one bag. Paid." And under it, "Two, going up. One bull, ditto."\n\nUp. And nobody\'s ever written them down again. That\'s a line left open. I can\'t have that in a book.',

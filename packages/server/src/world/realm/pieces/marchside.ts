@@ -12,7 +12,7 @@ import { squareOf, type P } from './road.ts';
  * right. They stand where the walk goes past, and most of them would as soon tell it anywhere: whoever has gone alone for a while is looked for (vale/pieces.ts).
  */
 const did = (p: PlayerEntity, ...ids: readonly string[]): boolean => ids.some((id) => p.tales.done.includes(`tale:highmarch:${id}`) || p.tales.active.some((t) => t.id === `tale:highmarch:${id}`));
-const south = passing((p) => p.level >= 19 && p.level <= 28, 26), north = passing((p) => p.level >= 21 && p.level <= 28, 26), home = passing((p) => p.level >= 23 && p.level <= 28, 26);
+const south = passing((p) => p.level >= 19 && p.level <= 28, 26), north = passing((p) => p.level >= 21 && p.level <= 28, 26), home = passing((p) => p.level >= 23 && p.level <= 28, 26), late = passing((p) => p.level >= 24 && p.level <= 28, 26);
 const hall = (hub: string) => (): P => squareOf('highmarch', hub), at = (id: string) => (): P => { const { x, z } = PLACES[`highmarch:${id}` as PlaceId]; return { x, z }; };
 const uhl = (): P => planOf('highmarch')!.people.get('highmarch:uhl' as PersonId) ?? PEOPLE['highmarch:uhl' as PersonId];
 /** On which way whom one meets, in the order of the walk (tales/ending.ts). The ground itself is found by lay.ts. */
@@ -24,6 +24,7 @@ const spot = lay('highmarch', ([
   ['forty_one', at('shaft_head'), hall('craghollow'), 0.5],
   ['lovely_quiet', hall('galehold'), at('gale_scarp'), 0.45], ['blue_left', hall('ring'), at('cairn_camp'), 0.5], ['good_tune', hall('ring'), at('ogre_ground'), 0.6], ['my_loft', at('clatter_falls'), hall('stanmoor'), 0.6],
   ['clean_spade', at('cairn_camp'), hall('galehold'), 0.5], ['folding_chair', at('shaft_head'), at('giants_chair'), 0.5], ['two_leads', hall('craghollow'), at('tips'), 0.5], ['off_a_stool', at('tips'), hall('ledders_bar'), 0.5],
+  ['only_lent', at('clatter_falls'), at('shaft_head'), 0.4], ['it_squeaks', at('shaft_head'), hall('craghollow'), 0.25], ['come_to_weep', hall('stanmoor'), hall('ring'), 0.55],
 ] as const).map(([id, from, to, k]) => ({ id, from, to, k, r: 70 })), () => [...MARCHWORK, ...MARCHPLAY], true);
 
 // ── South of Stanmoor, where the song comes from ────────────────────────────────
@@ -287,4 +288,37 @@ const STOOL: Piece = south({
   share: 0.3, coins: 38,
 }, () => spot('off_a_stool'));
 
-export const MARCHSIDE: readonly Piece[] = [ROPE, FORTY, PLUM, CHRISTENING, EXCUSE, SHELF, SHEET, PEBBLE, BOOT, AT_FOUR, FORTY_ONE, BUCKET, CLOUDS, LATE, BEAR, BLUE_LEFT, QUIET, TUNE, LOFT, SPADE, CHAIR, LEADS, STOOL];
+/** They were lent, in the middle of it. */
+const CHAIRS: Piece = late({
+  roams: true, id: 'only_lent', title: 'They Were Only Lent', body: 'folk_farmwife', name: 'A Woman With Two Chairs', comes: 'A woman is coming towards you with a chair on each arm, and has the look of somebody who is late with something', meant: (p) => p.level >= 24 && p.level <= 28 && did(p, 'was_there'),
+  opens: [['They\'re from the Falls. Gran had the lend of them.', 3200], ['She said, "Take them back when they\'ve done with the table."', 3400], ['Seventy-two years! Nobody\'s ever come and said that they\'ve done!', 3400]],
+  goes: 'If they ask, say it was THIS week!', left: 'She has set them down, and sat on one of them, to think about it.',
+  stands: 'She has put one of them down behind you',
+  stays: [['Sit. Is that a wedding chair? You can tell me.', 3000], ['I was born on that one. Don\'t get up.', 2800], ['I\'ll put them back where they were, and go home, and stand. You have the pie. I can\'t eat it standing.', 4200]],
+  end: { good: 'You have sat at the wedding, for a moment.', bad: 'Behind you two chairs are going down the hill, side by side.' },
+  share: 0.3, coins: 18, goods: { stew: 1 },
+}, () => spot('only_lent'));
+
+/** The wheel at Number Nine is turning, and there is nobody at it. */
+const WHEEL: Piece = late({
+  roams: true, id: 'it_squeaks', title: 'It Squeaks if I Don\'t', body: 'folk_miner', name: 'A Man With an Oil Can', comes: 'A man with an oil can is coming towards you, and walks as one does past a room where somebody is asleep', meant: (p) => p.level >= 24 && p.level <= 28 && did(p, 'what_they_bought'),
+  opens: [['It\'s for the wheel, at Number Nine. There\'s nobody at it.', 3400], ['I\'ve oiled it since we shut the door down there. It goes round nicer.', 3600], ['He liked it quiet, on the lates.', 2800]],
+  goes: 'Then go by on the GRASS!', left: 'He is oiling the hinge of a gate, since he is passing.',
+  stands: 'You are both listening to it. It is not squeaking',
+  stays: [['It stops at six. For about as long as it takes to eat a pie.', 3600], ['So I leave a pie. I don\'t look. You don\'t, do you, when a man\'s at his dinner.', 4000], ['There\'s one over today. He\'ll have gone up early.', 3400]],
+  end: { good: 'The wheel is turning, and does not squeak.', bad: 'Behind you something squeaks, once, and is seen to.' },
+  share: 0.35, coins: 14, goods: { stew: 2 },
+}, () => spot('it_squeaks'));
+
+/** Over the pass they have the song as well, and weep more. */
+const WEEPERS: Piece = late({
+  roams: true, id: 'come_to_weep', title: 'We Have Come to Weep', body: 'folk_grocer', name: 'Somebody in Black, From Over the Pass', comes: 'A man in black is coming towards you with a bunch of flowers, and takes his hat off to every shed', meant: (p) => p.level >= 24 && p.level <= 28 && did(p, 'what_they_bought'),
+  opens: [['Is this where she died? We\'ve come over the pass to weep.', 3400], ['We had to leave at four. My wife\'s been at it since the signpost.', 3600], ['It\'s two silver to go in, and three with the beam.', 3000]],
+  goes: 'Don\'t tell HER! She\'s only just got going!', left: 'He has laid the flowers down before a henhouse.',
+  stands: 'He has seen it in your face',
+  stays: [['They didn\'t? Neither of them?', 2800], ['Not so loud. There\'s eleven of us, and we\'ve brought sandwiches.', 3400], ['I\'ll tell them on the way home. After the pass, when it\'s downhill. You have mine, I couldn\'t now.', 4200]],
+  end: { good: 'One of them knows. He will tell the others when it is downhill.', bad: 'Behind you eleven people have begun, all at once.' },
+  share: 0.3, coins: 20, goods: { stew: 1 },
+}, () => spot('come_to_weep'));
+
+export const MARCHSIDE: readonly Piece[] = [ROPE, FORTY, PLUM, CHRISTENING, EXCUSE, SHELF, SHEET, PEBBLE, BOOT, AT_FOUR, FORTY_ONE, BUCKET, CLOUDS, LATE, BEAR, BLUE_LEFT, QUIET, TUNE, LOFT, SPADE, CHAIR, LEADS, STOOL, CHAIRS, WHEEL, WEEPERS];

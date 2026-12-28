@@ -36,7 +36,7 @@ export const SKARN: Readonly<Record<string, TaleDraft>> = {
     goals: [defend('ninth_door', [['pit_bats', 'pit_bats'], ['walking_spoil', 'pit_bats'], ['walking_spoil', 'walking_spoil'], ['pit_bats', 'walking_spoil', 'pit_bats']], 24, 'The door held till five came by', 'shaft_head')], pay: { gear: ['shoulders', 'chest', 'hands'] },
   },
   bell: {
-    level: 24, name: 'If Found, Return to the Top', giver: 'greta', ender: 'perrock', after: ['not_in_the_song', 'whole_song'], minLevel: 22, weight: 0.9,
+    level: 24, name: 'If Found, Return to the Top', giver: 'greta', ender: 'perrock', after: ['held_door', 'whole_song'], minLevel: 22, weight: 0.9,
     text: 'Fifty-five years ago there was a boy on that step, six years old, a bell round his neck. "I\'ve come for the salt," he says. That was Perrock.\n\nIt\'s got writing inside. Take it to him?',
     calls: 'Don\'t ring it! I did, on Monday, and the cat\'s not come out since!',
     wait: 'Don\'t ring it. I did, on Monday. There was one great clap of thunder and the cat\'s not come out since.',
