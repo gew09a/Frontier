@@ -1,6 +1,7 @@
 import { MELEE, SHOT, SPELL } from '../../data/abilities/kit.ts';
 import type { FieldDef } from '../../data/fields.ts';
 import type { AuraDef, PlayerAbilityDef } from '../../data/types.ts';
+import { CHORUS_ABILITIES } from './chorus.ts';
 import { LEARNED_AT } from './ranks.ts';
 
 /** What a weapon can do that another cannot (kits.ts). Only the second world knows these. */
@@ -65,6 +66,7 @@ export const KIT_ABILITIES: readonly PlayerAbilityDef[] = [
     effects: [{ t: 'damage', base: 20, coeff: 2.4 }, { t: 'aura', aura: 'felled', on: 'target' }],
     fx: { cast: 'throw', tier: 'large' },
   },
+  ...CHORUS_ABILITIES,
 ];
 const foe = { harmful: true, maxStacks: 1, school: 'physical' } as const;
 export const KIT_AURAS: readonly AuraDef[] = [

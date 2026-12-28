@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { basesFor, regionAt, rollItem, type ItemInstance, type Rng } from '@frontier/shared';
-import type { Family } from '@frontier/shared/crafts';
-import { FAMILY_OF, FRONT_PLAN, TOP_STRENGTH, frontMaterial, nodeOf, rarityAt, stepFor } from '@frontier/shared/frontline';
+import { hideOf, type Family } from '@frontier/shared/crafts';
+import { FAMILY_OF, FRONT_PLAN, TOP_STRENGTH, frontMaterial, isWild, nodeOf, rarityAt, stepFor } from '@frontier/shared/frontline';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { frontSpawn } from '../war/people.ts';
 
@@ -25,7 +25,7 @@ export function frontSpoils(e: EnemyEntity, p: PlayerEntity, rng: Rng): { items:
   const between = ([a, b]: readonly [number, number]): number => a + Math.floor(rng() * (b - a + 1)), country = regionAt(e.move.x, e.move.z), spawn = frontSpawn(e.slot?.spawn), here = spawn ? FAMILY_OF[nodeOf(FRONT_PLAN, spawn.front).good] : null;
   const family = (): Family => (here && rng() < OF_THE_PLACE ? here : rng() < 0.45 ? WEARS[p.classId] : HAVE[Math.floor(rng() * HAVE.length)]!);
   // Beasts have a hide on them already, and no pockets.
-  const beast = e.def.body !== undefined && /wolf|hound|boar|bear|horse|deer|cat|drake/.test(e.def.body);
+  const beast = isWild(e.def.id) || hideOf(e.def, e.level) !== null;
   if (!beast && rng() < f.often) give(frontMaterial(family(), stepFor(e.level), country).id, between(f.stuff));
   if (f.best > 0) { give(frontMaterial(WEARS[p.classId], 3, country).id, f.best); if (rng() < 0.5) give(frontMaterial(HAVE[Math.floor(rng() * 3)]!, 3, country).id, Math.ceil(f.best / 2)); }
   if (!beast && rng() < f.gear) {

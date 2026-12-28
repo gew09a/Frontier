@@ -42,7 +42,7 @@ const work = (id: string, name: string, castMs: number, cast: AbilityDef['fx']['
   projectileSpeed: 0, impactDelayMs: 0, effects: [], breaksOnDamage: true, fx: { cast, tier: 'small' },
 });
 /** Working on a thing for a tale: `use_` and its ThingId (see vale/things.ts). */
-const THING_WORK = Object.fromEntries(Object.values(THINGS).map((t) => [`use_${t.id}`, work(`use_${t.id}`, t.doing, t.ms)])) as Record<`use_${ThingId}`, AbilityDef>;
+const THING_WORK = Object.fromEntries(Object.values(THINGS).map((t) => [`use_${t.id}`, t.steady ? { ...work(`use_${t.id}`, t.doing, t.ms), breaksOnDamage: false, school: 'arcane' as const } : work(`use_${t.id}`, t.doing, t.ms)])) as Record<`use_${ThingId}`, AbilityDef>;
 /** The same for finds, by their kind (finds/kinds.ts). */
 const FIND_WORK = Object.fromEntries(FIND_KIND_IDS.map((k) => [`use_find_${k}`, work(`use_find_${k}`, FIND_KINDS[k].doing, FIND_KINDS[k].ms)])) as Record<`use_find_${FindKindId}`, AbilityDef>;
 const HOW: Readonly<Record<Family, AbilityDef['fx']['cast']>> = { metal: 'mine', timber: 'hew', hide: 'flay', fibre: 'reap', herb: 'reap' };

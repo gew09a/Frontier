@@ -1,6 +1,7 @@
 import type { EnemyDef } from '../data/enemies.ts';
 import { kindOfBody, type LifeKind } from '../data/pastimes.ts';
-import { FRONT_MATERIALS, HIDE_FROM, STEP_RANKS, frontHides } from '../frontline/gear/materials.ts';
+import { FRONT_MATERIALS, HIDE_FROM, STEP_RANKS, frontHides, frontMaterial } from '../frontline/gear/materials.ts';
+import { isOldOne } from '../frontline/gear/wild.ts';
 import { AT_HOME } from '../which.ts';
 import type { MaterialId } from './types.ts';
 
@@ -18,6 +19,8 @@ const here = (country?: string | null): typeof BY_LEVEL => (AT_HOME ? BY_LEVEL :
 export function hideOf(def: Pick<EnemyDef, 'id' | 'body' | 'rank' | 'still'>, level: number, country?: string | null): { id: MaterialId; n: number } | null {
   const kind = def.still ? undefined : kindOfBody(def), n = kind ? HAIR[kind] ?? (level >= SCALES_FROM ? SCALES[kind] : undefined) ?? 0 : 0;
   if (n === 0) return null;
+  // One of the old ones: nothing else has that on.
+  if (!AT_HOME && isOldOne(def.id)) return { id: frontMaterial('hide', 3, country).id, n: 4 };
   const list = here(country);
   return { id: list.findLast(([from]) => level >= from)?.[1] ?? list[0]![1], n: n + (def.rank === 'champion' || def.rank === 'boss' ? 1 : 0) };
 }
