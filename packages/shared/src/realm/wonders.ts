@@ -1,7 +1,7 @@
 import { atan2, cos, hypot, sin, sq } from '../exact.ts';
 import { CELL_M, type RegionId } from '../continent/api.ts';
-import { waterAt } from '../continent/index.ts';
-import type { Structure, StructureKind } from '../frontier/layout.ts';
+import { contHeight, waterAt } from '../continent/index.ts';
+import { FOOTPRINTS, type Structure, type StructureKind } from '../frontier/layout.ts';
 import { hashString, mulberry32 } from '../rng.ts';
 import { sizeOf } from './boxes.ts';
 import { dry, type Spot } from './ground.ts';
@@ -43,8 +43,15 @@ function middleOf(h: Heart, name: string): { at(right: number, before: number): 
 }
 /** Whether all of it would stand on dry ground, with its middle there. For whoever looks for the site. */
 export const wouldBeDry = (name: string, area: string, at: (right: number, before: number) => Spot): boolean => (WONDERS_BY_HEART[name]?.pieces(mulberry32(hashString(`${area} wonder`))) ?? []).every(([, right, before]) => { const p = at(right, before); return dry(p.x, p.z); });
+/** Whether one sees from the gate what the place is known for: the upper half of it over the ground between. For the same. */
+export function wouldBeSeen(name: string, area: string, at: (right: number, before: number) => Spot, gate: readonly [number, number]): boolean {
+  const w = WONDERS_BY_HEART[name]?.pieces(mulberry32(hashString(`${area} wonder`)))[0]; if (!w) return true;
+  const [kind, right, before, , s = 1] = w, f = FOOTPRINTS[kind], tall = f.k === 'none' ? 9 * s : Math.max(4, f.h * (f.k === 'circle' ? s : 1)), a = at(gate[0], gate[1]), b = at(right, before), eye = contHeight(a.x, a.z) + 1.9, top = contHeight(b.x, b.z) + tall * 0.5, n = Math.max(2, Math.round(hypot(b.x - a.x, b.z - a.z) / 3));
+  for (let i = 1; i < n - 1; i++) { const t = i / n; if (contHeight(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t) > eye + (top - eye) * t) return false; }
+  return true;
+}
 /** One more whenever the rules change by which a middle with a large thing finds its spot (filling.ts). */
-const SEAT_RULE = 2;
+const SEAT_RULE = 3;
 /** What the middles of a country are laid from, for the key of its plan: whoever changes a layout, or how large a thing is, has to lay the plan anew, and is told so. */
 export const middlesKey = (book: RegionPlan['book']): unknown[] => { const l = Object.values(book.draft.areas).flatMap((a) => (a.heart && (HEARTS as Record<string, Ground>)[a.heart]?.seat ? [a.heart] : [])); return l.length === 0 ? [] : [[SEAT_RULE, ...l.map((name) => { const { pieces, trees, ...rest } = (HEARTS as Record<string, Ground>)[name]!, w = WONDERS_BY_HEART[name]?.pieces(mulberry32(1)) ?? []; return [name, rest, pieces(mulberry32(1), homesOf('skerrow')), trees?.(mulberry32(1)) ?? 0, w, w.map(([kind]) => WONDER_KINDS[kind as WonderStructureKind]?.foot ?? 0)]; })]]; };
 /** Every one of them with its pieces as they stand on the land, for tests and for tools. */

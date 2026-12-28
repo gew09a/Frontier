@@ -3,6 +3,7 @@ import { based } from '../base.ts';
 import type { KitEntry } from '../structures.ts';
 import { COAST, COAST_LIT } from './coast.ts';
 import { GLOAM, GLOAM_LIT } from './gloam.ts';
+import { grown, grownLit } from './grown.ts';
 import type { Lit } from './lit.ts';
 import { RIFTS, RIFTS_LIT } from './rift.ts';
 import { WYRM, WYRM_LIT } from './wyrm.ts';
@@ -18,9 +19,12 @@ import { MARCH, MARCH_LIT } from './march.ts';
 import { REACH, REACH_LIT } from './reach.ts';
 
 /** What the places from Skerrow to the Riven are known for. One file for each country; what one runs into stands in shared/realm/wonders/kinds.ts. */
-export const WONDER_KIT: Readonly<Record<WonderStructureKind, KitEntry>> = { limb: { variants: 1, build: () => [] }, ...COAST, ...REACH, ...MARCH, ...VELDT, ...JADE, ...DUNES, ...FROST, ...PALEWASTE, ...CINDER, ...CROWN, ...WYRM, ...RIFTS, ...GLOAM, ...DUSK };
+/** What a country is known by keeps this share of its outline in her haze, or nobody would see at six hundred metres what stands there. The air of the Gloamwood is thicker than any other. */
+const CLEAR: Readonly<Partial<Record<WonderStructureKind, number>>> = { charlotte: 0.35, cape_light: 0.35, letter_elm: 0.35, north_stones: 0.35, great_horns: 0.35, leaning_house: 0.35, colossus_feet: 0.35, last_blue: 0.35, unlit_tree: 0.66, court_spire: 0.35, red_rope: 0.4, rib_pair: 0.35 };
+const ofAll = <T, U>(l: Readonly<Partial<Record<WonderStructureKind, T>>>, f: (e: T, k: WonderStructureKind) => U): Record<WonderStructureKind, U> => Object.fromEntries((Object.entries(l) as [WonderStructureKind, T][]).map(([k, e]) => [k, f(e, k)])) as Record<WonderStructureKind, U>;
+export const WONDER_KIT: Readonly<Record<WonderStructureKind, KitEntry>> = ofAll<KitEntry, KitEntry>({ limb: { variants: 1, build: () => [] }, ...COAST, ...REACH, ...MARCH, ...VELDT, ...JADE, ...DUNES, ...FROST, ...PALEWASTE, ...CINDER, ...CROWN, ...WYRM, ...RIFTS, ...GLOAM, ...DUSK }, (e, k) => grown(e, WONDER_KINDS[k], CLEAR[k]));
 /** What of it shines after dark, and how far over the ground. A ship has more than one lamp. */
-export const WONDER_LIT: Readonly<Partial<Record<WonderStructureKind, readonly Lit[]>>> = { ...COAST_LIT, ...REACH_LIT, ...MARCH_LIT, ...VELDT_LIT, ...JADE_LIT, ...DUNES_LIT, ...FROST_LIT, ...PALEWASTE_LIT, ...CINDER_LIT, ...CROWN_LIT, ...WYRM_LIT, ...RIFTS_LIT, ...GLOAM_LIT, ...DUSK_LIT };
+export const WONDER_LIT: Readonly<Partial<Record<WonderStructureKind, readonly Lit[]>>> = ofAll<readonly Lit[], readonly Lit[]>({ ...COAST_LIT, ...REACH_LIT, ...MARCH_LIT, ...VELDT_LIT, ...JADE_LIT, ...DUNES_LIT, ...FROST_LIT, ...PALEWASTE_LIT, ...CINDER_LIT, ...CROWN_LIT, ...WYRM_LIT, ...RIFTS_LIT, ...GLOAM_LIT, ...DUSK_LIT }, (l, k) => grownLit(l, WONDER_KINDS[k]));
 
 /** On the continent every name is a draw call of its own, and from a hill one sees half a country: so everything of a country goes under one name. */
 export type WonderPackId = `wonders_${RegionId}`;

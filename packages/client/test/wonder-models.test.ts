@@ -44,6 +44,17 @@ describe('the large things in the middles of places', () => {
       if (!row(k).small) expect(tris(far), `${k} from afar`).toBeLessThan(FAR); expect(tris(near), `${k} close by`).toBeLessThan(NEAR);
     }
   }, 240_000);
+  it('have no side without a normal: what is drawn from both sides would come out black', () => {
+    for (const k of NAMES) for (const d of [0, 1] as const) WONDER_KIT[k].build(0, d).forEach(({ poly: { p, f, g, h = g } }, i) => {
+      const sum = new Map<number, [number, number, number, number]>(); let gone = 0, all = 0;
+      for (let t = 0; t < f.length / 3; t++) {
+        const v = (q: number, o: number): number => p[f[t * 3 + q]! * 3 + o]! - p[f[t * 3]! * 3 + o]!, x = v(1, 1) * v(2, 2) - v(1, 2) * v(2, 1), y = v(1, 2) * v(2, 0) - v(1, 0) * v(2, 2), z = v(1, 0) * v(2, 1) - v(1, 1) * v(2, 0), s = sum.get(h[t]!) ?? [0, 0, 0, 0];
+        s[0] += x; s[1] += y; s[2] += z; s[3] += Math.hypot(x, y, z); sum.set(h[t]!, s);
+      }
+      for (const [x, y, z, l] of sum.values()) { all += l; if (Math.hypot(x, y, z) < 0.3 * l) gone += l; }
+      expect(gone / Math.max(all, 1), `${k}, part ${i}, ${d ? 'from afar' : 'close by'}`).toBeLessThan(0.02);
+    });
+  }, 240_000);
   it('one runs into what one sees, and into nothing else', () => {
     for (const k of NAMES) {
       const { foot } = row(k), limbs = LIMBS[k] ?? []; if (foot.k === 'none' || OVERHANGS.has(k)) continue;
