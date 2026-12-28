@@ -83,7 +83,8 @@ export function planOf(def: DungeonDef, g: DungeonGround, look: Look, o: { cell:
   built.push({ name: 'edges', paint: wet, make: (m) => {
     // The edge over a drop is never a line: stones lie on it, half over, and some have gone.
     for (let j = 1; j < base.rows - 1; j++) for (let i = 1; i < base.cols - 1; i++) { const k = j * base.cols + i; if (!cliff[k]) continue; const y = base.v[k]!, up = [k - 1, k + 1, k - base.cols, k + base.cols].some((e) => mask[e] && y - base.v[e]! > SHEER); if (!up) continue;
-      for (let q = 0; q < 2; q++) { const r = (a: number): number => dice(i, j, q, a), size = 0.34 + 0.5 * r(1) ** 2; if (r(2) > 0.88) continue; m.fallen(x0 + i + (r(3) - 0.5) * 1.1, y - size * 0.55 + 0.1, z0 + j + (r(4) - 0.5) * 1.1, size * (0.9 + 0.8 * r(5)), size * 0.75, size * (0.8 + 0.5 * r(6)), (r(7) - 0.5) * 0.5, r(8) * 3, (r(9) - 0.5) * 0.5, trimmed(STONES.sand, r(10))); } }
+      // Most of them no larger than what one could lift, a third of them slabs that lie flat; now and then one that nobody has moved.
+      for (let q = 0; q < 4; q++) { const r = (a: number): number => dice(i, j, q, a), size = r(1) > 0.94 ? 0.6 : 0.16 + 0.26 * r(1) ** 2, slab = r(11) < 0.36; if (r(2) > 0.8) continue; m.fallen(x0 + i + (r(3) - 0.5) * 1.3, y - (slab ? 0.02 : size * 0.4), z0 + j + (r(4) - 0.5) * 1.3, size * (slab ? 1.5 : 0.9 + 0.6 * r(5)), slab ? 0.08 + 0.07 * r(5) : size * 0.8, size * (0.8 + 0.6 * r(6)), (r(7) - 0.5) * (slab ? 0.16 : 0.6), r(8) * 6.3, (r(9) - 0.5) * (slab ? 0.16 : 0.6), trimmed(STONES.sand, r(10))); } }
   } });
   built.push({ name: 'roofs', paint: dry, make: (m) => houseRoofs(m, inStone, roomNear, look.rock.seed, bare, (x, z) => hollow(x, z) > 0) });
   if (look.niches?.length) built.push({ name: 'niches', paint: dry, make: niches.make, lod: 90 });
@@ -92,13 +93,13 @@ export function planOf(def: DungeonDef, g: DungeonGround, look: Look, o: { cell:
     lamps, districtAt: (x, z, y) => { if (y !== undefined) for (const t of g.tiers.slice(1)) { const a = t.at(x, z); if (a && Math.abs(a.y - y) < 1.5) return of(a.room); } return of(roomNear(x, z)); }, ceiling: (x, z) => (on(inStone, x, z) > 0 || on(inRock, x, z) > 0 ? roomNear(x, z).top : 999),
     place: {
       box, cell: o.cell, land,
-      rock: { shape, free, kind: look.rock.kind, seed: look.rock.seed, paint: rockPaint(look.rock.paint, water, look.rock.seed), floor: look.stands.bed + 0.5, hidden: (x, y, z) => on(inStone, x, z) > -1.7 && y < roomNear(x, z).top + 1.2 && hollow(x, z) < 1 },
+      rock: { shape, free, kind: look.rock.kind, seed: look.rock.seed, paint: rockPaint(look.rock.paint, water, look.rock.seed), floor: look.stands.bed + 0.5, hidden: (x, y, z) => on(inStone, x, z) > -1.7 && y < roomNear(x, z).top + 1.2 && hollow(x, z) < 1 && on(inRock, x, z) < -4, passes: (x, y, z) => inUnder(x, y, z, 2.4) > -0.8 },
       ground: null, laid: (light) => landSkins(g, land, hollow, water, light),
       ...(look.mere ? { water: { y: look.mere.y, inside: (x: number, z: number) => hollow(x, z) > -4, mirror: Math.min(o.mirror, look.mere.mirror) } } : {}),
       solids: [...wallSolids(g, topOf), ...(look.works ?? []).flatMap((w) => w.solids ?? [])],
       built, things: (light) => greats(def, g, look, height, light),
       lamps, air: (x, y, z, a) => { const k = 0.8 + 0.4 * step(-4, 50, y); for (let i = 0; i < 9; i++) a[i] = on(nine[i]!, x, z) * k; },
-      ...(look.key ? { key: { ...look.key, size: o.key } } : {}), ...(look.sky ? { nets: look.sky.nets, sky: { ...look.sky, ...(look.sky.dead ? { dead: { ...look.sky.dead, inside: (x: number, z: number) => hollow(x, z) > 1 } } : { dead: undefined }) } as Place['sky'] } : {}),
+      ...(look.key ? { key: { ...look.key, size: o.key } } : {}), ...(look.sky ? { nets: look.sky.nets, sky: { ...look.sky, over: (x: number, z: number) => hollow(x, z) > -9, ...(look.sky.dead ? { dead: { ...look.sky.dead, inside: (x: number, z: number) => hollow(x, z) > 1 } } : { dead: undefined }) } as Place['sky'] } : {}),
       falls: look.falls ?? [], haze: { hue: first.haze, thick: first.thick, low: first.mist?.thick ?? 0, thins: first.mist?.thins ?? 0.1, top: first.mist?.top ?? 0 },
     },
   };
