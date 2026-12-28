@@ -14,7 +14,7 @@ import type { Work } from './types.ts';
 const FLOOR = 9, S = STONES.sand, L: Lay = { r: 0, g: 0, b: 0, surf: 'stone' };
 export const NAVE: HallPlan = {
   bays: 6, bay: 7.3, half: 6.3, aisle: 5.4, aisles: [[5.4, 5.4], [5.4, 5.4], [5.4, 5.4], [8.7, 6.7], [8.7, 6.7], [8.7, 6.7]], arcade: 17, gallery: 18.2, spring: 19.6, top: 32, stone: S, glass: PANES.cold!, low: PANES.warm!, seed: 23,
-  fallen: [{ x: 2.4, z: -41.5, r: 5.6, walls: 24 }], loft: { side: 1, sill: 9, top: 16.6 },
+  fallen: [{ x: 2.4, z: -41.5, r: 5.6, walls: 24 }], loft: { side: 1, sill: 9, top: 16.6 }, /** Down to the crypt. */ doors: [{ side: -1, bay: 1, x: -0.35, half: 2.35, spring: 3, rise: 2.6 }],
 };
 /** The same from outside in the south, where the gallery lies before it. */
 const SOUTH: HallPlan = { ...NAVE, aisles: undefined as never, aisle: 11.7, arcade: 19.6 };
