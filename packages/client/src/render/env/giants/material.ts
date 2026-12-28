@@ -87,7 +87,7 @@ ${LAMPLIGHT.replace('vBark.w', 'vLamp')}\n#include <opaque_fragment>`);
 export function leafMaterial(): THREE.MeshToonMaterial {
   if (leaves) return leaves;
   leaves = createWorldMaterial({ key: 'giant-leaves', surfaced: false, leafy: true, patch: (s) => {
-    Object.assign(s.uniforms, giantUniforms);
+    Object.assign(s.uniforms, giantUniforms, flatUniforms);
     s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec4 aLeaf;\nvarying vec4 vLeaf;\nvoid main() {').replace('#include <begin_vertex>', /* glsl */`#include <begin_vertex>
 vLeaf = aLeaf;
 { // A crown this large breathes; it does not shake.
