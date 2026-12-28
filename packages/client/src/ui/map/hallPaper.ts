@@ -1,7 +1,8 @@
-import { DUNGEONS, groundOf, type DungeonId, type FloorPiece, type Pt } from '@frontier/shared';
+import { DUNGEONS, groundOf, isWide, type DungeonId, type FloorPiece, type Pt } from '@frontier/shared';
+import { pageWith, wideSheet } from './widePaper.ts';
 
 /** The plan of a dungeon, drawn from the same pieces of floor one walks on. No room lies above another, so one sheet shows all storeys; what lies lower is drawn darker. */
-export interface HallSheet { readonly w: number; readonly h: number; readonly image: string; to(x: number, z: number): { x: number; y: number }; /** Outline of a room, for the veil over what nobody has seen. */ outline(room: string): string; middle(room: string): { x: number; y: number } }
+export interface HallSheet { readonly w: number; readonly h: number; readonly image: string; to(x: number, z: number): { x: number; y: number }; /** Outline of a room, for the veil over what nobody has seen. */ outline(room: string): string; middle(room: string): { x: number; y: number }; /** Which of its pages; '' where there is only one. */ readonly page?: string; /** Square metres a room has, where that is known. */ size?(room: string): number; /** Drawn over everything nobody has seen. Left out: one path for each such room. */ veil?(seen: ReadonlySet<string>): string }
 
 const sheets = new Map<string, HallSheet>();
 /** Px per metre on the sheet itself. */
@@ -9,7 +10,9 @@ export const HALL_K = 5;
 const TONES = ['#9fa79b', '#cdbd93', '#e6d6ab'] as const;
 const p1 = (v: number): string => v.toFixed(1);
 
-export function hallSheet(id: DungeonId): HallSheet {
+/** `room`: whichever page that is on, where there are several. */
+export function hallSheet(id: DungeonId, room?: string): HallSheet {
+  if (isWide(DUNGEONS[id])) return wideSheet(id, pageWith(id, room));
   let s = sheets.get(id);
   if (s) return s;
   const def = DUNGEONS[id], g = groundOf(id), { minX, minZ, maxX, maxZ } = g.bounds, w = (maxX - minX) * HALL_K, h = (maxZ - minZ) * HALL_K, to = (x: number, z: number) => ({ x: (x - minX) * HALL_K, y: (z - minZ) * HALL_K });

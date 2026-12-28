@@ -38,6 +38,8 @@ export function toOutline(s: readonly Pt[], x: number, z: number): number {
   for (let i = 0, j = s.length - 1; i < s.length; j = i++) best = Math.min(best, toSegment(s[j]![0], s[j]![1], s[i]![0], s[i]![1], x, z));
   return Math.sqrt(best);
 }
+/** How far inside of a shape, below 0 outside of it. */
+export const depthOf = (s: readonly Pt[], x: number, z: number): number => (within(s, x, z) ? toOutline(s, x, z) : -toOutline(s, x, z));
 /** Squared. `along`: where on it the nearest point lies, 0 to 1. */
 let along = 0;
 function toSegment(ax: number, az: number, bx: number, bz: number, x: number, z: number): number {

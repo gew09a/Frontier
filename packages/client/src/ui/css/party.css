@@ -68,6 +68,9 @@
 .mate.is-there { opacity: .82; } .mate.is-there::before { border-style: dashed; }
 .mate.is-dead::before { border-color: #8a8078; background: #cfc6b4; } .mate.is-dead .mate__art, .mini__mate.is-dead { filter: grayscale(1); }
 .mates__away { position: absolute; left: 10px; top: 8px; z-index: 3; pointer-events: none; font: 700 13px/1.3 var(--sans); color: #fff6da; -webkit-text-stroke: 3.500px var(--ink); paint-order: stroke fill; }
+.hallmap__veil .is-open { fill: #000; stroke: #000; stroke-width: 6; } .hallmap__veil .is-dark { fill: #2b211a; }
+.hallmap__leaves { display: flex; gap: 6px; padding: 8px 4px 0; } .hallmap__leaves[hidden], .hallmap__storeys[hidden] { display: none; } .hallmap__storeys { display: contents; }
+.hallmap__leaf { padding: 4px 12px; border: 2px solid var(--ink); background: none; color: var(--bone-dim); font: 700 13px/1.3 var(--sans); cursor: pointer; } .hallmap__leaf.is-on { background: #dccfa9; color: #180c05; }
 .hallmap__side { display: flex; gap: 16px; align-items: center; padding: 8px 4px 0; font: 700 13px/1.3 var(--sans); color: var(--bone-dim); }
 .hallmap__side span { display: inline-flex; align-items: center; gap: 6px; }
 .hallmap__side i { width: 15px; height: 15px; border: 2px solid var(--ink); }

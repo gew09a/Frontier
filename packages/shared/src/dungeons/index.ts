@@ -12,6 +12,7 @@ export * from './types.ts';
 export * from './scaling.ts';
 export { LEFT_OF_WAY, RIGHT_OF_WAY, WALL_M, band, buildGround, gateCollider, ngon, placed, rect, sheetOfTier, strip, wind, type DropSeg, type DungeonGround, type LedgeSeg, type LintelSeg, type Spot as DungeonSpot, type Tier, type WallSeg } from './ground.ts';
 export type { Land as DungeonLand } from './land.ts';
+export { areaOf as areaWithin, depthOf as placeWithin } from './land.ts';
 export * from './nav.ts';
 export * from './hazards.ts';
 export * from './packs.ts';
