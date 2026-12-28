@@ -29,11 +29,11 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
   },
   bottle_man: {
     level: 14, name: 'Mind the Bottles', giver: 'pell', ender: 'matthias', minLevel: 13, weight: 0.4,
-    text: 'A man up the beach throws bottles in the sea. Every evening, one. They come back in, and I run over them with the sledge.\n\nI\'d like him to know where they go. You tell him. I\'d make a mess of it.',
+    text: 'A man down the beach throws bottles in the sea. Every evening, one. They come back in, and I run over them with the sledge.\n\nI\'d like him to know where they go. You tell him. I\'d make a mess of it.',
     calls: 'Be nice about it!',
-    wait: 'North, by the string. He\'s very polite. That\'s what makes it hard.',
+    wait: 'South, on the Bar. He\'s very polite. That\'s what makes it hard.',
     done: 'Under a sledge? How very uncomfortable for them.\n\nNo, I see what your friend means me to understand. I have a notion of it myself, in the mornings. By the evening it has generally gone, and I find that I have the paper out.',
-    goals: [see('Speak with the man at Stringtown')], pay: { goods: { potion: 2 } },
+    goals: [see('Speak with the man on the Bar')], pay: { goods: { potion: 2 } },
   },
   with_a_ribbon: {
     level: 16, name: 'It Used to Have a Ribbon On', giver: 'ansel', ender: 'elderwood:bettany', minLevel: 15, weight: 0.4,

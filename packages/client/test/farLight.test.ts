@@ -18,6 +18,11 @@ describe('the light in the south', () => {
     farLights.done = new Set();
     expect(most(town, 0)).toBe(1); expect(most(town, 1)).toBe(0); expect(most({ x: at.x, z: at.z - 40 }, 0)).toBe(0); expect(most({ x: 2000, z: -2000 }, 0)).toBe(0);
   });
+  it('stands clear of the wood the further away one is, and no higher than a lamp for whoever comes near', () => {
+    farLights.done = new Set(); const real = Date.now, l = createFarLight();
+    const above = (m: number): number => { let top = 0; try { for (let s = 0; s < 100; s += 2) { Date.now = () => real() + s * 1000; l.update({ x: at.x, z: at.z - m }, 0); if (shown(l)) top = Math.max(top, l.object.geometry.getAttribute('position').getY(0)); } } finally { Date.now = real; } return top; };
+    const near = above(300), far = above(1300); expect(near).toBeGreaterThan(34); expect(near).toBeLessThan(60); expect(far - near).toBeGreaterThan(35); expect(Math.atan2(far, 1300) * 180 / Math.PI).toBeGreaterThan(3);
+  });
   it('is answered from every village for whoever has lit the Folly', () => {
     farLights.done = new Set(['tale:sallowfen:answer']); expect(most({ x: town.x + 300, z: town.z + 300 }, 0)).toBeGreaterThan(6); expect(most({ x: town.x + 300, z: town.z + 300 }, 1), 'at noon as well: that is when he has lit it').toBeGreaterThan(6); farLights.done = new Set();
   });

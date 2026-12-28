@@ -41,6 +41,123 @@ describe('finding a resolution', () => {
     expect([a.scale, a.shadows]).toEqual([MIN_SCALE, false]);
   });
 
+  /** A card whose pictures wait for the next turn of a screen of sixty. `more`: how many times the points a dense screen has. */
+  const waits = (a: ReturnType<typeof createAdaptive>, cost: { fixed: number; pixels: number }, seconds: number, says: boolean, more = 1): number => {
+    let t = 0, shown = 0; a.dense(more);
+    for (let n = 0; t < seconds * 1000; n++) {
+      const card = cost.fixed + cost.pixels * a.scale ** 2 * (a.sharp ? more : 1) * (a.finish ? 1.15 : 1);
+      shown = Math.max(1, Math.ceil(card / 16.67 - 0.02)) * 16.67;
+      if (says && n % 12 === 0) a.gpu(card);
+      a.frame(shown); t += shown;
+    }
+    return 1000 / shown;
+  };
+
+  it.each([[true, 'says how long it takes'], [false, 'does not']])('is not fooled by a screen that shows a picture only at its next turn; the card %s', (says) => {
+    const a = createAdaptive();
+    // 33 ms at the full size, 33 ms at three quarters, 17 at the end.
+    expect(waits(a, { fixed: 9, pixels: 21 }, 60, says)).toBeGreaterThan(50);
+    expect(a.scale).toBeLessThan(0.7);
+  });
+
+  it('does not take the full size back because the last step down from a small one changed nothing one could see', () => {
+    // 33 ms at 0.61, where it was the last time, and 33 ms at the smallest: at the full size it would be 58.
+    const a = createAdaptive(false, { settled: { scale: 0.85 ** 3, blades: 0.35, shadows: false, finish: false, slow: true } }); let most = 0;
+    for (let i = 0; i < 60; i++) { waits(a, { fixed: 7, pixels: 51 }, 1, i > 30); most = Math.max(most, a.scale); }
+    expect([a.scale, most]).toEqual([MIN_SCALE, 0.85 ** 3]);
+  });
+
+  it('does not go up and down for ever where the next larger picture is too much', () => {
+    const a = createAdaptive(); waits(a, { fixed: 4, pixels: 20 }, 120, false);
+    let changes = 0, last = a.scale;
+    for (let i = 0; i < 6; i++) { waits(a, { fixed: 4, pixels: 20 }, 10, false); if (a.scale !== last) changes++; last = a.scale; }
+    expect(changes).toBeLessThan(3);
+  });
+
+  /** A town that is too much for sixty whatever the size, and the country before it, which is not if the picture is small. */
+  const TOWN = { fixed: 12, pixels: 20 }, LAND = { fixed: 6.6, pixels: 11 };
+  it('does not take a heavy town for the end of all hope: the card says that the smaller picture was worth it', () => {
+    const a = createAdaptive(); waits(a, TOWN, 90, true); expect(a.scale).toBe(MIN_SCALE);
+    expect(waits(a, LAND, 60, true)).toBeGreaterThan(50); waits(a, TOWN, 90, true); expect(waits(a, LAND, 60, true)).toBeGreaterThan(50);
+  });
+  it('asks again after some minutes where the card says nothing', () => {
+    const a = createAdaptive(); waits(a, { fixed: 15, pixels: 10 }, 60, false); expect(a.scale).toBe(1);
+    // Now it would help: 21 ms in full, 12 at the smallest.
+    waits(a, { fixed: 8, pixels: 13 }, 60, false); expect(a.scale).toBe(1);
+    expect(waits(a, { fixed: 8, pixels: 13 }, 400, false)).toBeGreaterThan(50);
+  });
+  it('notices when it was wrong to go back to the full size', () => {
+    // 33 ms, and 33 at the smallest in a place that is dearer: nothing gained, one would think. But the full picture takes 50 there.
+    const a = createAdaptive(); waits(a, { fixed: 4, pixels: 24 }, 60, false); expect(a.scale).toBeLessThan(1);
+    expect(waits(a, { fixed: 14, pixels: 32 }, 60, false)).toBeGreaterThan(25); expect(a.scale).toBe(MIN_SCALE);
+  });
+
+  it('gives a dense screen all of its points if the card has room for them, and takes them back first', () => {
+    const strong = createAdaptive(); waits(strong, { fixed: 2, pixels: 3 }, 30, true, 2.56);
+    expect(strong.sharp).toBe(true);
+    const weak = createAdaptive(); waits(weak, { fixed: 3, pixels: 8 }, 60, true, 2.56);
+    expect([weak.sharp, weak.scale]).toEqual([false, 1]);
+    waits(strong, { fixed: 3, pixels: 8 }, 10, true, 2.56);
+    expect([strong.sharp, strong.scale, strong.finish]).toEqual([false, 1, true]);
+  });
+
+  describe('a card of a weak kind, here for the first time', () => {
+    it('begins with little, and one that is not weak has everything within a minute', () => {
+      const a = createAdaptive(false, { light: true });
+      expect([a.shadows, a.finish, a.slow]).toEqual([false, false, true]); expect(a.scale).toBeLessThan(0.7);
+      waits(a, { fixed: 2, pixels: 4 }, 60, true);
+      expect([a.scale, a.blades, a.shadows, a.finish, a.slow]).toEqual([1, 1, true, true, false]);
+    });
+    /** A strong one: so many seconds, and when the first thing changed. */
+    const first = (a: ReturnType<typeof createAdaptive>, seconds: number, each: (t: number) => void = () => {}): number => {
+      let n = 0;
+      for (let t = 0; t < seconds * 1000; t += 16.7) { each(t); if (n++ % 12 === 0) a.gpu(3); if (a.frame(16.7)) return t / 1000; }
+      return Infinity;
+    };
+    it('takes the first step up after ten calm seconds at the earliest', () => {
+      const at = first(createAdaptive(false, { light: true }), 60);
+      expect(at).toBeGreaterThan(10); expect(at).toBeLessThan(20);
+    });
+    it('gets nothing more in the middle of a fight, and ten seconds of calm after it', () => {
+      const a = createAdaptive(false, { light: true });
+      a.fight(true); expect(first(a, 60)).toBe(Infinity);
+      a.fight(false); expect(first(a, 60)).toBeGreaterThan(10);
+      // Also when it had begun to go up already, and the fight is a short one.
+      const at = first(a, 60, (t) => a.fight(t > 500 && t < 900)); expect(at).toBeGreaterThan(10);
+    });
+    it('still gives up what is too much in a fight', () => {
+      const a = createAdaptive(false, { light: true }); a.fight(true);
+      waits(a, { fixed: 9, pixels: 60 }, 20, true);
+      expect(a.scale).toBe(MIN_SCALE);
+    });
+    it('stays with little where more is too much, and does not try again and again', () => {
+      const a = createAdaptive(false, { light: true });
+      waits(a, { fixed: 9, pixels: 30 }, 60, true);
+      let changes = 0; for (let i = 0; i < 12; i++) { const was = a.scale; waits(a, { fixed: 9, pixels: 30 }, 10, true); if (a.scale !== was) changes++; }
+      expect(changes).toBeLessThan(3); expect(a.shadows).toBe(false);
+    });
+    it('gets all that is asked of the card where something else holds it to thirty, and nothing more that is asked of the processor', () => {
+      const a = createAdaptive(false, { light: true }); let n = 0;
+      for (let t = 0; t < 120_000; t += 33.3) { if (n++ % 12 === 0) a.gpu(6 * a.scale ** 2); a.frame(33.3); }
+      // Nobody can tell a battery from two slow cores, and there are more of those.
+      expect([a.scale, a.blades, a.finish]).toEqual([1, 1, true]); expect([a.shadows, a.slow]).toEqual([false, true]);
+      for (let t = 0; t < 60_000; t += 16.7) { if (n++ % 12 === 0) a.gpu(6 * a.scale ** 2); a.frame(16.7); }
+      expect([a.shadows, a.slow]).toEqual([true, false]);
+    });
+    it('goes by what is known of it from the last time, not by its kind', () => {
+      const settled = { scale: 1, blades: 1, shadows: true, finish: true, slow: false }, a = createAdaptive(false, { light: true, settled });
+      expect([a.scale, a.shadows]).toEqual([1, true]);
+    });
+  });
+
+  it('leaves the size alone when the player has said it, and gives up the rest', () => {
+    const a = createAdaptive(); a.hold(true);
+    play(a, { fixed: 5, pixels: 40, shadows: 2, finish: 14 }, 60);
+    expect([a.scale, a.finish]).toEqual([1, false]);
+    a.hold(false); play(a, { fixed: 5, pixels: 40, shadows: 2 }, 60);
+    expect(a.scale).toBeLessThan(1);
+  });
+
   it('gives the full picture back where pixels are not the problem', () => {
     const a = createAdaptive();
     play(a, { fixed: 32, pixels: 0.5, shadows: 1 }, 40);

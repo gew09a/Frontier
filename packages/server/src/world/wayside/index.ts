@@ -52,7 +52,8 @@ export function startWayside(zone: Zone, def: WaysideDef, spot: Spot): Happening
 export function runWayside(zone: Zone): void {
   if (zone.tick % TICKS !== 0 || (!zone.vale && !zone.realm)) return;
   const b = bookOf(zone);
-  if (zone.tick % LOOK_TICKS === 18) for (const p of zone.players.values()) look(zone, b, p);
+  // Where nothing comes by itself nobody looks for a place for it either: that search goes over a hundred and eighty metres of road and plants what stands beside it.
+  if (zone.tick % LOOK_TICKS === 18 && BY_THEMSELVES.includes(zone.vale ? 'briarvale' : 'hollowdown')) for (const p of zone.players.values()) look(zone, b, p);
   if (b.on.length === 0) return;
   for (const h of b.on) step(zone, b, h);
   b.on = b.on.filter((h) => h.since >= 0);

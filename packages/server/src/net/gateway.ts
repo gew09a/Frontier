@@ -131,6 +131,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
   const desk = createDesk({
     world, seats, log: opts.log, health: () => opts.health?.() ?? null, toAll: (msg) => { for (const s of sessions) if (s.joined) send(s, msg); },
     letters: persistence && (async (since) => (await persistence.feedback.list({ limit: LETTERS })).filter((f) => new Date(f.at) >= since).map((f) => ({ at: f.at, kind: f.kind, name: f.name, level: f.level, where: f.where, text: f.text }))),
+    roll: persistence?.roll ?? null,
     kick: (p) => { for (const s of sessions) if (s.joined?.player === p) kick(s, 'sent_out', 'You have been sent out of the world for now. You can come back in.'); },
   });
 

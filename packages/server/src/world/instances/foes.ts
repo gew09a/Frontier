@@ -1,4 +1,4 @@
-import { ENEMIES, clampPlayers, removeThreat, dungeonScale, enemyStats, groundOf, membersFor, postOf, resolveCollisions, type EnemyId, type PackDef } from '@frontier/shared';
+import { ENEMIES, clampPlayers, removeThreat, dungeonScale, enemyStats, groundFor, membersFor, postOf, resolveCollisions, type EnemyId, type PackDef } from '@frontier/shared';
 import { stopMoving, requestState } from '../../sim/ai/types.ts';
 import { removeAuras } from '../../sim/combat/auras.ts';
 import { endField } from '../../sim/combat/fields.ts';
@@ -67,7 +67,7 @@ export function remeasure(life: DungeonLife, without?: PlayerEntity): void {
 
 /** Those who were busy, or watched, when the number changed. Now and then. */
 export function catchUp(life: DungeonLife): void {
-  const { zone } = life, ground = groundOf(life.def.id), watched = new Set([...zone.players.values()].map((p) => ground.roomAt(p.move.x, p.move.z)?.id));
+  const { zone } = life, ground = groundFor(life.def), watched = new Set([...zone.players.values()].map((p) => ground.roomAt(p.move.x, p.move.z)?.id));
   for (const run of life.packs.values()) {
     if (run.touched || run.size === life.size || watched.has(run.def.room)) continue;
     // Nobody pops up, or out, before anybody's eyes.

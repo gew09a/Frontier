@@ -1,5 +1,5 @@
 import {
-  buildNav, cellAt, forPlayers, gateColliderOf, groundOf, blowScale, dressedLife, interruptibleCastScale, mistakeScale, navField, paceScale, poolLevel, resolveCollisions, straightWay, turningFloor, wayLength, wayPoint,
+  buildNav, cellAt, copyNav, forPlayers, gateColliderFor, groundFor, growField, mendNav, placed, sheetOf, startField, xFor, blowScale, dressedLife, interruptibleCastScale, mistakeScale, navField, paceScale, poolLevel, resolveCollisions, straightWay, turningFloor, wayLength, wayPoint,
   type BossState, type CheckpointDef, type DungeonDef, type FixtureDef, type NavField, type NavGrid, type WireDungeon, type WirePool, type WireTurn,
 } from '@frontier/shared';
 import type { Drops, EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
@@ -108,21 +108,26 @@ export interface DungeonLife {
 
 /** Enemies of one dungeon chase a handful of players at most: this many fields are kept, for as long as the doors stay as they are. */
 const FIELDS = 16, REACH_M = 120;
+/** The ways of each dungeon as it is when somebody comes in: worked out once, however many copies there are. */
+const firstWays = new WeakMap<DungeonDef, NavGrid>();
+/** So far beside a gate its shutting is felt, metres. */
+const ROUND_GATE_M = 3;
 
 export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
-  const ground = groundOf(def.id), shut = def.gates.filter((g) => !g.open);
-  zone.collision.swap([], shut.map((g) => gateColliderOf(def.id, g.id)));
-  let nav: NavGrid | null = null;
+  const ground = groundFor(def), shut = def.gates.filter((g) => !g.open);
+  zone.collision.swap([], shut.map((g) => gateColliderFor(def, g.id)));
+  let first = firstWays.get(def); if (!first) firstWays.set(def, first = buildNav(zone.collision, ground.inside));
+  const nav = copyNav(first), spare: Uint16Array[] = [];
   const softer = new Map<string, EnemyEntity['def']['auto']>();
   const fields = new Map<number, NavField>(), told = new WeakMap<PlayerEntity, number>();
-  const grid = (): NavGrid => (nav ??= buildNav(zone.collision, ground.inside));
-  const fieldTo = (to: number, x: number, z: number): NavField => {
+  /** Worked out from there as far as `from`. */
+  const fieldTo = (to: number, x: number, z: number, from: number): NavField => {
     let f = fields.get(to);
     if (!f) {
-      if (fields.size >= FIELDS) fields.delete(fields.keys().next().value!);
-      fields.set(to, f = navField(grid(), x, z, REACH_M));
+      if (fields.size >= FIELDS) { const old = fields.keys().next().value!; spare.push(fields.get(old)!.dist); fields.delete(old); }
+      fields.set(to, f = startField(nav, x, z, REACH_M, spare.pop()));
     }
-    return f;
+    return growField(f, from);
   };
   const pools: DungeonLife['pools'] = {};
   for (const p of def.pools) { const y = p.levels[p.start]!; pools[p.id] = { from: y, to: y, start: 0, end: 0, level: p.start, told: true }; }
@@ -137,16 +142,18 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     entrance: def.checkpoints[0]!,
     get checkpoint() { return life.point; },
     way(e, x, z) {
-      const g = grid(), from = cellAt(g, e.move.x, e.move.z), to = cellAt(g, x, z);
-      if (from < 0 || to < 0 || from === to || straightWay(g, from, to)) return null;
-      return wayPoint(fieldTo(to, x, z), e.move.x, e.move.z);
+      const from = cellAt(nav, e.move.x, e.move.z), to = cellAt(nav, x, z);
+      const way = from < 0 || to < 0 || from === to || straightWay(nav, from, to) ? null : wayPoint(fieldTo(to, x, z, from), e.move.x, e.move.z);
+      if (way || sheetOf(x) === sheetOf(e.move.x)) return way;
+      // On another floor, and no way there: to where it would be on this one.
+      beside.x = xFor(e.move.x, x); beside.z = z; return beside;
     },
     within(e, p) {
       const run = life.bosses.get(e.post?.boss ?? e.post?.of ?? '');
       if (!run?.sealed?.length || isInside(run, life, p)) return true;
       // Outside of his rooms, but perhaps on this side of the door: in the doorway, on the stair behind him.
-      const { x, z } = p.move, to = cellAt(grid(), x, z);
-      return to < 0 || wayLength(fieldTo(to, x, z), e.move.x, e.move.z) < Infinity;
+      const { x, z } = p.move, to = cellAt(nav, x, z);
+      return to < 0 || wayLength(fieldTo(to, x, z, cellAt(nav, e.move.x, e.move.z)), e.move.x, e.move.z) < Infinity;
     },
     holdsOn(e) { const run = life.bosses.get(e.post?.boss ?? (e.post?.twin ? e.post.of : undefined) ?? ''); return !!run && kneel(life, run, e); },
     risen: (p) => forgetFallen(life, p),
@@ -176,13 +183,14 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     },
     setGate(id, open) {
       if (life.open.has(id) === open) return;
-      const c = gateColliderOf(def.id, id);
+      const c = gateColliderFor(def, id), g = def.gates.find((q) => q.id === id)!;
       if (open) { life.open.add(id); zone.collision.swap([c], []); } else { life.open.delete(id); zone.collision.swap([], [c]); }
-      nav = null;
+      mendNav(nav, zone.collision, ground.inside, c.x, c.z, g.w / 2 + ROUND_GATE_M);
+      for (const f of fields.values()) spare.push(f.dist);
       fields.clear();
       life.version++;
     },
-    dispose() { fields.clear(); nav = null; life.pending.length = 0; life.hazards = []; life.fixtures.clear(); life.packs.clear(); life.bosses.clear(); },
+    dispose() { fields.clear(); spare.length = 0; life.pending.length = 0; life.hazards = []; life.fixtures.clear(); life.packs.clear(); life.bosses.clear(); },
   };
   if (def.turns?.length) zone.collision.turns = turningFloor(def, () => life.turning, () => zone.now);
   createBosses(life);
@@ -192,6 +200,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
   return life;
 }
 
+const beside = { x: 0, z: 0 };
 const tellers = new WeakMap<DungeonLife, WeakMap<PlayerEntity, number>>();
 /** Everybody whose picture of it is out of date gets a new one. */
 export function tellDungeon(life: DungeonLife): void {
@@ -215,14 +224,20 @@ export const levelNow = (life: DungeonLife, pool: string): number => poolLevel(l
 
 function roomSpot(def: DungeonDef, room: string): { x: number; z: number; yaw: number } | null {
   const f = def.floors.find((x) => x.room === room);
-  if (!f) return null;
+  if (!f) {
+    // A stretch of land: some place in it from which one can go on.
+    const ground = groundFor(def), l = def.lands?.find((q) => q.room === room || q.places?.some((p) => p.room === room)), shape = l && (l.places?.findLast((p) => p.room === room)?.shape ?? l.outline); if (!l || !shape) return null;
+    const [cx, cz] = [0, 1].map((k) => shape.reduce((s, p) => s + p[k]!, 0) / shape.length) as [number, number];
+    for (const t of [0, 0.3, 0.6]) for (const [px, pz] of shape) { const x = placed(def, { x: cx + (px - cx) * t, ...(l.tier ? { tier: l.tier } : {}) }), z = cz + (pz - cz) * t; if (ground.roomAt(x, z)?.id === room) return { x, z, yaw: 0 }; }
+    return null;
+  }
   const [a, b] = [f.shape[0]!, f.shape[Math.floor(f.shape.length / 2)]!];
-  return { x: a[0] + (b[0] - a[0]) * 0.3, z: a[1] + (b[1] - a[1]) * 0.3, yaw: 0 };
+  return { x: placed(def, { x: a[0] + (b[0] - a[0]) * 0.3, ...(f.tier ? { tier: f.tier } : {}) }), z: a[1] + (b[1] - a[1]) * 0.3, yaw: 0 };
 }
 
 /** Dev: whatever bars the way to this room is dealt with, bosses in the order they are written, each with the levers that come after it. */
 function clearBefore(life: DungeonLife, at: { x: number; z: number }): void {
-  const ground = groundOf(life.def.id), start = life.def.checkpoints[0]!, within = (): boolean => wayLength(navField(buildNav(life.zone.collision, ground.inside, 0.5, true), at.x, at.z, 600), start.x, start.z) < Infinity;
+  const ground = groundFor(life.def), start = life.def.checkpoints[0]!, within = (): boolean => wayLength(navField(buildNav(life.zone.collision, ground.inside, 0.5, true), at.x, at.z, 600), start.x, start.z) < Infinity;
   const use = (f: FixtureDef): void => { life.used.add(f.id); happen(life, `use:${f.id}`); runPending(life); for (const id in life.pools) { const p = life.pools[id]!; if (!p.told) { p.start = p.end = 0; p.from = p.to; p.told = true; happen(life, `pool:${id}:${p.level}`); runPending(life); } } };
   for (const b of life.def.bosses.filter((x) => !x.optional && !x.last)) {
     if (within()) break;

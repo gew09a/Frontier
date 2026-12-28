@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const ROWS: Readonly<Record<string, TaleDraft>> = {
   rows: {
     level: 14, name: 'He Says Hush', giver: 'dribble', after: ['false_lights', 'wave_back'],
-    text: 'They sit in rows, over on the island. There are gaps. I was one of the gaps.\n\nOne cannot ask from the front, and I have asked from the back. You go. Sit in four of them, and see what it is they look at.\n\nIf somebody says hush, that is only my cousin.',
+    text: 'They sit in rows, over on the island. There are gaps. I was one of the gaps.\n\nOne cannot ask from the front. Sit in four of them, and see what they look at.\n\nIf somebody says hush, that is only my cousin.',
     calls: 'Do not fidget. They hate it if one fidgets. That was last time.',
     wait: 'Just sit. Do not fidget. That was last time.',
     done: 'You sat badly, but you sat.\n\nThey look at the voice. It lives in the deep bit, by the old man who does not talk. They bring it supper. I have a question about that.',
@@ -13,10 +13,10 @@ export const ROWS: Readonly<Record<string, TaleDraft>> = {
   },
   covered_dish: {
     level: 14, name: 'The Collection', giver: 'nan', ender: 'pim', after: ['riding_lights', 'wave_back'],
-    text: 'They go past me of an evening, with a dish each, and a clean cloth over it. I\'ve had nothing since Tuesday but a turnip.\n\nWhen you get over to the island, knock one down, and he\'ll drop it. Take six to little Pim, at the Bellwater. She knows about food. I say it\'s pie.',
+    text: 'They go past me of an evening, with a dish each, and a cloth over it. I\'ve had nothing since Tuesday but a turnip.\n\nKnock one down, on the island, and he\'ll drop it. Take six to little Pim, at the Bellwater.',
     calls: 'I\'ve got tuppence on pie!',
     wait: 'The ones that sit in rows, on the island. I still say pie.',
-    done: 'Eels. Those are our eels! And somebody\'s bread with a bite out, and they\'ve turned the bite round to the back.\n\nHe\'s gone a funny colour. He said a word! He said "bell". Then he did a roof, with his hands, and then waves. That\'s the abbey. The one that sank.',
+    done: 'Eels. Those are our eels! And somebody\'s bread, with the bite turned round to the back.\n\nHe\'s gone a funny colour. He said a word! He said "bell". Then he did a roof, with his hands, and then waves. That\'s the abbey. The one that sank.',
     goals: [collect(['pew_bogling', 'bogling_deacon'], 6, 'Covered dishes', 'lantern_island', 0.55)], pay: { gear: ['wrists', 'waist'] },
   },
   bearers: {

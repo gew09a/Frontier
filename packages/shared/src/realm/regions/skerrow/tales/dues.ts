@@ -16,7 +16,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [[ask('nell', 'Tell Nell to have a look about', 'Tomorrow? Oh, Lord. There\'s his boots. There\'s his other boots. There\'s half a suet pudding with a thumb mark in it. Right. I\'ll put them on the hearth, and I\'ll cry on them. I\'m good at that. I only have to think what he\'ll say about the boots.'), ask('hester', 'Tell Hester at the forge', 'They\'ll want to know who does the striking. I do. I do my own striking. Feel that arm. Go on. What they\'ll want to know is why there\'s two aprons. I\'ll say that one\'s for Sundays.')], [see('Back to the Harbourmaster')]], pay: { goods: { potion: 3, stew: 3 } },
   },
   too_many_chops: {
-    level: 20, name: 'Somebody Counts Smoke', giver: 'nell', after: ['no_men'], minLevel: 17, weight: 1.3,
+    level: 21, name: 'Somebody Counts Smoke', giver: 'nell', after: ['no_men', 'lit'], minLevel: 20, weight: 1.3,
     text: 'There\'s one up at that False Light with a glass. He asked how many chops go up this street of a Friday.\n\nI\'m not losing my husband to somebody who can do sums. Put that light out.',
     calls: 'And break the glass! If he asks, say widows eat a lot! It\'s the grief!',
     wait: 'West, up on the head. If he asks you anything, say that widows eat a lot. We do. It\'s the grief.',
@@ -24,7 +24,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('false_light', 'The watcher at False Light stopped')], pay: { gear: ['wrists', 'neck', 'waist'] },
   },
   own_rope: {
-    level: 18, name: 'Not My Knot', giver: 'una', after: ['two_sails'], minLevel: 16, weight: 1.5, hard: true,
+    level: 21, name: 'Not My Knot', giver: 'una', after: ['lit'], minLevel: 20, weight: 1.5, hard: true,
     text: 'They\'ve a fort above the Hard, all rope. They took nine ropes off our roofs. And the stones went in the harbour.\n\nThey\'ve used granny knots. On my rope! Cordage Fort. Get it back.',
     calls: 'Cut nothing! If you have to cut something, cut it at the end!',
     wait: 'Cut nothing. If you have to cut something, cut it at the end.',
@@ -48,7 +48,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('pitch_pots', 'The Pitch Pots put out')], pay: { gear: ['chest', 'head', 'feet'] },
   },
   forms: {
-    level: 18, name: 'I Outrank Them', giver: 'quince', after: ['twelve'], minLevel: 16, weight: 1.5, hard: true,
+    level: 21, name: 'I Outrank Them', giver: 'quince', after: ['lit'], minLevel: 20, weight: 1.5, hard: true,
     text: 'I went to Fort Barnacle, in the south-east, and asked if they\'d anything to declare.\n\nThey laughed. And one of them filled out a form. It was a very good form. I should like Fort Barnacle, please.',
     calls: 'I\'ll be behind you with the book! A fair way behind you!',
     wait: 'I\'ll be behind you with the book. A fair way behind you. Somebody\'s got to be left to write it up.',
@@ -56,7 +56,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('fort_barnacle', 'Fort Barnacle seized')], pay: { gear: ['weapon', 'shoulders', 'trinket'], rarity: 'rare' },
   },
   torn: {
-    level: 20, name: 'For Hands', giver: 'hester', after: ['no_men'], minLevel: 17, weight: 1.2,
+    level: 21, name: 'For Hands', giver: 'hester', after: ['no_men', 'lit'], minLevel: 20, weight: 1.2,
     text: 'They fish for runaways, at Torn Net Camp, on the beach to the south. They walk the net in.\n\nThey wanted me to do the hooks. I said, "What are you catching?" and he said, "Hands."',
     calls: 'Go in at low tide, when they\'re cold! I made him one hook, before I asked! Mind it!',
     wait: 'They\'re mostly in the water, up to the waist. Go in at low tide, when they\'re cold.',
@@ -64,7 +64,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('torn_net_camp', 'Torn Net Camp cleared')], pay: { gear: ['wrists', 'waist', 'ring'] },
   },
   two_lights: {
-    level: 20, name: 'One\'s Got a Hand Behind It', giver: 'merrin', after: ['as_ordered'], minLevel: 17, weight: 1.3,
+    level: 21, name: 'One\'s Got a Hand Behind It', giver: 'merrin', after: ['lit'], minLevel: 20, weight: 1.3,
     text: 'South-west, six, and there\'s a light where there\'s never been one. Up on Kittiwake Head.\n\nIt\'s telling the ships where to come in. Theirs. There\'s forty of them lying off. Put it out.',
     calls: 'Come up from the lee side! They\'ll have their collars up!',
     wait: 'It\'s still south-west. Come up from the lee side. They\'ll have their collars up.',
@@ -72,7 +72,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('kittiwake_beacon', 'The Kittiwake Beacon put out')], pay: { gear: ['back', 'neck', 'offhand'] },
   },
   my_sort: {
-    level: 20, name: 'That Sort of Walk', giver: 'jonty', after: ['date_on_it'], minLevel: 17, weight: 1.3,
+    level: 21, name: 'That Sort of Walk', giver: 'jonty', after: ['lit'], minLevel: 20, weight: 1.3,
     text: 'They\'re signing up pirates! You get a coat. Windbreak, down at the southwest end.\n\nI\'d got the pen in my hand. And I looked along the line, and it was everybody I\'d run away from. You couldn\'t close it?',
     calls: 'They\'ll say, "Where\'s Jonty?" Say that I drowned! Everybody does!',
     wait: 'They know my face. They\'ll say, "Where\'s Jonty?" Say that I drowned. Everybody does, round here.',
@@ -80,7 +80,7 @@ export const DUES: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('windbreak', 'Windbreak\'s recruiters sent off')], pay: { gear: ['feet', 'shoulders', 'hands'] },
   },
   herring: {
-    level: 20, name: 'They Tax the Herring', giver: 'tib', after: ['eggs'], minLevel: 18, weight: 1.2,
+    level: 21, name: 'They Tax the Herring', giver: 'tib', after: ['eggs', 'lit'], minLevel: 20, weight: 1.2,
     text: 'They\'ve put up a gate for fish, in the north. There haven\'t been any herring since I was a girl! So the man on it taxes eggs.\n\nI gave him the bird\'s. And she knew! I\'ve got eleven stitches.',
     calls: 'Take your hat off under the cliff! She\'s not over it yet!',
     wait: 'If you go under the cliff, take your hat off. She\'s not over it yet.',
