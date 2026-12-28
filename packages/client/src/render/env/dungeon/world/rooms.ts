@@ -5,7 +5,7 @@ import type { V3 } from './field.ts';
 import { arch, ashlar, course, dressed, PANES, pierced, STONES, trimmed, window, type Opening, type Stone } from './gothic.ts';
 import { niche } from './hall.ts';
 import type { Mason } from './mason.ts';
-import { depthOf, on, type Sheet } from './sheet.ts';
+import { depthOf, on, sheet, type Sheet } from './sheet.ts';
 
 /**
  * Houses out of the plan alone: every wall of the data with an inside and an outside, windows where there is air behind it, a passage where one goes
@@ -29,8 +29,9 @@ export const wallDeep = (tiers: readonly Tier[], w: Tier['walls'][number]): numb
   for (const k of [0.15, 0.5, 0.85]) { const x = w.ax + (w.bx - w.ax) * k, z = w.az + (w.bz - w.az) * k; for (let d = 0.1; d < deep; d += 0.1) if (tiers.some((t) => { const s = t.at(x - w.nx * d, z - w.nz * d); return s !== null && Math.abs(s.y - y) < 4; })) { deep = d - 0.04; break; } }
   return deep;
 };
-/** What four hundred years have done to a wall: a door that was walled up in another stone, a patch, holes where the scaffold stood, a tie of iron, somebody in a niche. In the frame of the wall; `free`: nothing else is at this place. */
+/** Whatever stone there was when something had to be mended. */
 const WORN: Stone = { pale: '#7d7768', dark: '#58544a', trim: '#8a8371' };
+/** What four hundred years have done to a wall: a door that was walled up in another stone, a patch, holes where the scaffold stood, a tie of iron, somebody in a niche. In the frame of the wall; `free`: nothing else is at this place. */
 function lived(m: Mason, long: number, floor: number, high: number, s: Stone, seed: number, free: (x: number, half: number) => boolean): void {
   const n = Math.floor(long / 6.5), others = [STONES.ash, WORN, STONES.sand].filter((o) => o !== s); if (n < 1 || high < 3.2) return;
   for (let i = 0; i < n; i++) {
@@ -84,13 +85,15 @@ export function houseWalls(m: Mason, t: Tier, p: RoomsPlan): void {
   }
 }
 /**
- * What one sees when one looks up in a masonry room: a vault that rises from its walls whatever outline it has, with ribs across. `like`: a grid over all of the tier.
+ * What one sees when one looks up in a masonry room: a vault that rises from its walls whatever outline it has, with ribs across.
  * Where the way climbs through several storeys there is rock overhead instead.
  */
-export function houseVaults(m: Mason, t: Tier, like: Sheet, rooms: readonly RoomDef[], bare: ReadonlySet<string>, s: Stone, seed: number): void {
+export function houseVaults(m: Mason, t: Tier, rooms: readonly RoomDef[], bare: ReadonlySet<string>, s: Stone, seed: number): void {
   for (const r of rooms) {
     if ((r.roof !== 'vault' && r.roof !== 'barrel') || bare.has(r.id)) continue;
-    const mask = new Uint8Array(like.v.length); let lo = Infinity, hi = -Infinity, any = 0;
+    // Only the part of the plan it lies in.
+    let bx0 = Infinity, bx1 = -Infinity, bz0 = Infinity, bz1 = -Infinity; for (const p of t.pieces) if (p.room === r.id) for (const [x, z] of p.shape) { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); bz0 = Math.min(bz0, z); bz1 = Math.max(bz1, z); } if (bx1 < bx0) continue;
+    const like = sheet(Math.floor(bx0) - 4, Math.floor(bz0) - 4, Math.ceil(bx1) + 4, Math.ceil(bz1) + 4, 1), mask = new Uint8Array(like.v.length); let lo = Infinity, hi = -Infinity, any = 0;
     for (let k = 0; k < mask.length; k++) { const a = t.at(like.x0 + (k % like.cols) * like.cell, like.z0 + Math.floor(k / like.cols) * like.cell); if (a?.room.id !== r.id) continue; mask[k] = 1; any++; lo = Math.min(lo, a.y); hi = Math.max(hi, a.y); }
     if (!any || hi - lo > 3.5) continue;
     const d = depthOf(like, mask); let wide = 0; for (const v of d.v) wide = Math.max(wide, v);
