@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { CONTINENT, collisionForZone, contHeight, createMoveState, giants, installLand, landInstalled, regionAt, settleRealm, stepMovement, type CollisionWorld, type Land, type MoveState } from '../src/index.ts';
 
 /** On the real ground. The files are read by server code, which this package must not be compiled against. */
-const { installRealLand } = await import(/* @vite-ignore */ new URL('../../server/src/world/land.ts', import.meta.url).href) as { installRealLand(): Land };
+const { installRealLand } = await import(/* @vite-ignore */ new (globalThis as unknown as { URL: new (a: string, b: string) => { href: string } }).URL('../../server/src/world/land.ts', (import.meta as unknown as { url: string }).url).href) as { installRealLand(): Land };
 if (!landInstalled()) installLand(installRealLand());
 
 describe('the giants of Jadewater', () => {
