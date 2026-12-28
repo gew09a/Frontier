@@ -61,7 +61,7 @@ One stroke every **90 seconds**; forty-one of them are an hour and a minute, as 
 
 - **Before it:** a rope runs somewhere, for four seconds, and all heads lift.
 - **The Stillness, 9 seconds:** whoever is not fighting stands and faces the church, sees 2 m far and calls nobody. Walk past. Or take one of two who would have come together. Fights that are on go on as ever.
-- **After it:** what waits, goes. The barrow procession leaves for the other end of the causeway (30 s), the choir's procession goes in at the great door or comes out, and that door stands open for 12 seconds.
+- **After it:** what waits, goes. The barrow procession leaves for the other end of the causeway (30 s), the choir's procession goes in at the great door or comes out, and that door stands open for 12 seconds; longer if they are being fought, for it does not shut between people and what they fight, and for good when nobody is left who goes through.
 - **The other way round:** some only sleep, and get up *at* the stroke, for as long as it lasts: those along the fourth wall, in the dorter, in the empty niches. There one goes between two strokes.
 - **Learnt** on the terraces, where it costs little. **Needed** on the market, the causeway and at the great door. **Punished** in the pit: there each stroke is the toll one has to jump, as today.
 - When the Great Sluice chokes the Fall the bell comes free of the water: brighter, every **45 seconds**, 5 seconds of Stillness. From there on it is he who is in a hurry.
@@ -71,7 +71,7 @@ One stroke every **90 seconds**; forty-one of them are an hour and a minute, as 
 **Careful 1480 m, 28 of 53 packs, five bosses at most, 40 to 50 minutes. Deadly 840 m, 12 packs, three bosses, 15 to 20 minutes for people who know it.** They mix as one likes; there are four forks, and at each a party has something to argue about.
 
 1. **Town, or wine?** There is a second way into the abbey, tight and dark, under the mere: the **Vintners' Way**, from the Vine Gate through **Tunnock's** cellar, up his kitchen stair and out of the fireplace into the abbey's supper, from behind. How one gets in from this side has to be found out (keeper's notes).
-   *Left out:* the town, Gudgeon, the causeway, six to nine packs. *The price:* what Gudgeon has; no checkpoint before the crossing; Tunnock is two levels above whoever comes from the terraces and nobody goes round him; and in the last fight the river brings her children with it: at every High Water one of her fry, two for five people.
+   *Left out:* the town, Gudgeon, the causeway, six to nine packs. *The price:* what Gudgeon has; no checkpoint before the crossing; Tunnock is two levels above whoever comes from the terraces and nobody goes round him; and in the last fight the river brings her children with it: at every High Water one of her fry. The hatch says what it costs in chalk, and so does a line when one gets to the casks without having seen the harbour.
    Who comes from the other side finds the same place by the kitchen book, as now.
 2. **Over the causeway, or as freight?** The causeway is open, 90 m, and belongs to the procession: go behind it, or stand behind the chapel of the Halt until it has passed. But beside the Crane lies the barrow boat, and four who load it look away for nine seconds at every stroke. Lie down among them. It rows for half a minute, on one's back, under the thickest of the dead, past the foot of the gutter, and one is carried up and put down **on the table in the Washing House**, with four needles round it.
    *Left out:* causeway, gatehouse, court, four packs. *The price:* nobody chooses that fight.
@@ -81,7 +81,7 @@ One stroke every **90 seconds**; forty-one of them are an hour and a minute, as 
 4. **Along the lights, or along the dark?** From the top of the Quiet Rows two ways lead round the lake to the lesser sluice. On the left hand the lit rows, 145 m: wardens who light the candles and flames who put them out again. *Whoever snuffs a candle sends the next warden there to light it*, away from where one wants to pass. On the right hand the empty rows, 110 m, no light and nobody to be seen. They lie in the niches. They get up at the stroke. It ends on the masons' boards round the saint's shoulders, 9 m over the water, a metre and a half wide.
    *Price of the dark:* no candle, no warden to pull, no way back if one is on the boards when it strikes.
 
-**Drops with no way back:** from the sluice down to the bed of the lake. **Ways that open for good:** the sick basket from the Hythe up to First Sight, when Gudgeon is down; the bar of the great door, from inside; the Vintners' Way, once Tunnock is, or from inside by its bar; the lid from the undercroft up to the crossing, when the Great Sluice is turned.
+**Drops with no way back:** from the sluice down to the bed of the lake. **The way out,** the bell rope, comes down 40 seconds after the clapper has been tied up (100 after his fall if nobody touches it): first one is to look up. **Ways that open for good:** the sick basket from the Hythe up to First Sight, when Gudgeon is down; the bar of the great door, from inside; the Vintners' Way, once Tunnock is, or from inside by its bar; the lid from the undercroft up to the crossing, when the Great Sluice is turned.
 
 **Averil is the hinge** and cannot be gone round by strength, nor can the Abbot. Gudgeon, Malachy and Tunnock can. (Whoever comes over the town leaves out Tunnock, whoever comes through the cellar Gudgeon.)
 
@@ -100,7 +100,7 @@ Somebody always jumps. The rule: **nobody is away from the others for more than 
 | boat | it takes six; the fifth stands up too early | the pack at the Crane has him. The others are told by the boat rocking, and it lies still for as long as one of the party stands on the quay beside it |
 | boat | four have gone, one has not | the boat comes back at once, empty. When the Washing House is quiet it goes without waiting for the stroke, to and fro |
 | boat | the rowers' passengers fall at the table | they wake at the Hythe or, if the harbour is still Gudgeon's, at the lodge; the hoist stays down and the boat stays free |
-| great door | two are in, three stand outside | in a fight the door lets in (first rule). Without one, whoever is inside lifts the bar |
+| great door | two are in, three stand outside | in her fight the door lets in (first rule), and it waits for a fight with the procession. While she fights, the choir in the aisles sings on. Without one, whoever is inside lifts the bar |
 | gallery | one has jumped | he has Averil and the choir on him. The others can jump as well, or run round, 70 m, and the screen lets them in |
 | rows | two along the lights, three along the dark | both end at the lesser sluice. The dark sleeps for those on the lit side |
 | drop | three down on the bed, two still above | the others can always jump after them; from below nobody can call them back, so the wheel says once, before it turns, that there is no way up |

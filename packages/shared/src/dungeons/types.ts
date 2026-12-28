@@ -430,7 +430,8 @@ export interface HazardRun {
 }
 
 export type Act =
-  | { t: 'gate'; id: string; open: boolean }
+  /** `spares`: a pack. It does not shut while that one fights; the next time, then. */
+  | { t: 'gate'; id: string; open: boolean; spares?: string }
   | { t: 'water'; pool: string; level: string; seconds: number }
   /**
    * The water is the blow. The boss casts `abil`, meanwhile the surface goes to `warn` and lights up; when the
@@ -592,6 +593,8 @@ export interface DungeonDef {
   /** Said when the last boss is down. */
   ending: string;
   levels: readonly [number, number];
+  /** What its door says to whoever knocks and is still `below` that level. Once: when he knocks again, it opens. */
+  warns?: { below: number; text: string };
   /** For how many it is meant. Only advice: said at the door and in the window, and nobody is kept out. Left out: one to five. */
   party?: readonly [min: number, max: number];
   /** Where on the continent it is (Site.id), and where people stand after coming out, from the site. */

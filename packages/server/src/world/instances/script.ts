@@ -76,7 +76,7 @@ export const tellAll = (life: DungeonLife, text: string, kind: 'info' | 'zone' =
 function doAct(life: DungeonLife, act: Act, by: BossRun | null): boolean {
   const { zone, def } = life, boss = by ? entityOf(life, by) : null;
   switch (act.t) {
-    case 'gate': askGate(life, act.id, act.open); return true;
+    case 'gate': { const run = act.open || !act.spares ? undefined : life.packs.get(act.spares); if (!run || livingOf(zone, run).every(isCalm)) askGate(life, act.id, act.open); return true; }
     case 'water': turnWater(life, act.pool, act.level, act.seconds); return true;
     case 'flood': return !boss || (boss.casting === null && !boss.mods.stunned && startFlood(life, by!, boss, act));
     case 'say': { const e = act.by ? speaker(life, act.by, act.last === true) : boss; if (e) emitAt(zone, { e: 'say', id: e.id, text: act.text }, e.move.x, e.move.z); return true; }

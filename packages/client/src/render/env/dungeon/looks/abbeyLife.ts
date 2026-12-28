@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { DUNGEONS, clockAt, mulberry32, onRide, rideOf, type DungeonGround, type OnRide, type WireDungeon } from '@frontier/shared';
 import { createWorldMaterial } from '../../../materials/index.ts';
 import { PLAIN } from '../../../graphics.ts';
+import { sight } from '../../sight.ts';
 import { block, join, loft, tube, xf, type Poly } from '../../../materials/geo/index.ts';
 import { part, propGeometry, type Prop } from '../../kit/prop.ts';
 import type { BreathPlan } from '../world/breath.ts';
@@ -92,7 +93,7 @@ export function createAbbeyLife(g: DungeonGround): Life {
         // It carries them as far as the foot of the slide; from there on a rope has them.
         if (r.look === 'boat') { if (w.seat === 0 && sits.y < -1.3) { rowed = true; barge.position.set(sits.x + Math.sin(sits.yaw) * 0.9, QUAYSIDE.y + 0.03 * Math.sin(now / 700), sits.z + Math.cos(sits.yaw) * 0.9); barge.rotation.y = sits.yaw; } continue; }
         if (r.look === 'ladder') { const u = Math.max(0, Math.min(1, (t - r.seconds * 0.3) / 1.4)) * Math.max(0, Math.min(1, (r.seconds * 0.68 - t) / 0.8)); if (u > 0) { reach.visible = true; reach.position.set(-56.72, SURFACE_M + 2.6 - 1.15 * u, -65.05); reach.rotation.set(0.12 * Math.sin(now / 420), 0.4, 0.1 * Math.sin(now / 610)); } }
-        else { const m = under[held++ % under.length]!; m.visible = true; m.position.set(sits.x, sits.y - 5.1, sits.z); m.rotation.y = now / 9000 + held; }
+        else { const m = under[held++ % under.length]!; /* Between narrow walls the lens comes close, and then it would stand among the arms. */ m.visible = sight.y > sits.y + 1.6 || Math.hypot(sight.x - sits.x, sight.z - sits.z) > 2.2; m.position.set(sits.x, sits.y - 5.1, sits.z); m.rotation.y = now / 9000 + held; }
       }
       if (!rowed) { barge.position.set(QUAYSIDE.x, QUAYSIDE.y + 0.03 * Math.sin(now / 700), QUAYSIDE.z); barge.rotation.y = QUAYSIDE.yaw; } barge.visible = Math.hypot(barge.position.x - eye.x, barge.position.z - eye.z) < 160;
       if (k) {
