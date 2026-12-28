@@ -23,7 +23,12 @@ function taken(g: THREE.BufferGeometry, list: ArrayLike<number>, at: V3): THREE.
 }
 const middleOf = (g: THREE.BufferGeometry): V3 => { if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox!; return [(b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2]; };
 /** The whole of it round its middle. */
-export function centred(geo: THREE.BufferGeometry, at: V3 = middleOf(geo)): Piece { const out = taken(geo, geo.index!.array, at); geo.dispose(); return { geo: out, at }; }
+export function centred(geo: THREE.BufferGeometry, at: V3 = middleOf(geo)): Piece {
+  // Moved where it lies: the numbers are its own. Only where its picture lies in the world may be the same list, and that has to stay as it is.
+  const pos = geo.getAttribute('position') as THREE.BufferAttribute, p = pos.array; if (geo.getAttribute('aTex') === pos) geo.setAttribute('aTex', new THREE.BufferAttribute(p.slice(), 3));
+  for (let i = 0; i < p.length; i += 3) { p[i] = p[i]! - at[0]; p[i + 1] = p[i + 1]! - at[1]; p[i + 2] = p[i + 2]! - at[2]; }
+  geo.computeBoundingBox(); geo.computeBoundingSphere(); return { geo, at };
+}
 
 /** `full` and what stands for it from afar, cut along the same lines. What is only in one of the two goes with the nearest cell that has both. */
 export function cells(full: THREE.BufferGeometry, plain: THREE.BufferGeometry | null, size = 26): { geo: THREE.BufferGeometry; plain?: THREE.BufferGeometry; at: V3 }[] {

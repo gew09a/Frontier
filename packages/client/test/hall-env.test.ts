@@ -2,7 +2,8 @@ import { createLiveLamps } from '../src/render/env/dungeon/live.ts';
 import { createLightRig } from '../src/render/env/lights.ts';
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { DUNGEONS, DUNGEON_IDS, collisionForZone, dungeonZone, groundOf, type WireDungeon } from '@frontier/shared';
+import { DUNGEONS, DUNGEON_IDS, collisionForZone, dungeonZone, groundOf, onSheet, type WireDungeon } from '@frontier/shared';
+import { touches } from '../src/render/closed.ts';
 import { createDungeon } from '../src/render/env/dungeon/index.ts';
 import { roofOver, roofsOf } from '../src/render/env/dungeon/roofs.ts';
 import { sightSteps } from '../src/render/env/dungeon/sight.ts';
@@ -48,6 +49,8 @@ describe.each(DUNGEON_IDS)('the building of %s', (id) => {
     const air = { lo: 0, hi: 0 }, tight = new Map<string, string>(), world = collisionForZone(dungeonZone(def));
     for (const t of g.tiers) for (const f of t.pieces) { const b = boxOf(f.shape); for (const u of [0.25, 0.5, 0.75]) for (const v of [0.25, 0.5, 0.75]) {
       const x = b.x0 + (b.x1 - b.x0) * u, z = b.z0 + (b.z1 - b.z0) * v, at = t.at(x, z); if (!at || ![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5], [0.4, 0.4], [-0.4, 0.4], [0.4, -0.4], [-0.4, -0.4]].every(([a, c]) => t.inside(x + a!, z + c!))) continue;
+      // Nobody stands in a pier or a shelf.
+      const sx = onSheet(x, t.sheet); if (world.query(sx, z, 0.45).some((c) => touches(c, sx, z, 0.45))) continue;
       focus.set(x, at.y, z); env.update(0, 3, focus); env.closed!(x, z)!.air!(world, x, z, 0.3, air);
       if (air.hi - at.y < 2.3) tight.set(`${t.id}/${at.room.id}`, `${(air.hi - at.y).toFixed(1)} at ${x.toFixed(1)}, ${z.toFixed(1)}`);
     } }

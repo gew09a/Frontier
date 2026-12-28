@@ -33,7 +33,7 @@ const sinceIn = (c: ClockDef, phase: string, t: number): number => { const whole
  */
 export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, look: Look): Steps<EnvironmentView> {
   yield 0.01;
-  const own = lampsOf(def, id), all = { ...look, lamps: look.lamps }, plan = planOf(def, g, all, { cell: PLAIN ? 2.5 : look.rock.cell, mirror: PLAIN ? 0 : 1, key: PLAIN ? 1024 : 4096 }, own);
+  const plan = planOf(def, g, look, { cell: PLAIN ? 2.5 : look.rock.cell, mirror: PLAIN ? 0 : 1, key: PLAIN ? 1024 : 4096 }, lampsOf(def, id));
   yield 0.05;
   const place = yield* from(0.05, 0.88, placeSteps(plan.place)), light = place.light, lamps = plan.lamps, rooms: ReadonlySet<string> = new Set(['', ...def.rooms.map((r) => r.id)]);
   const small: DungeonDef = { ...def, props: def.props.filter((q) => !isGreat(q.kind)) }, things = yield* from(0.88, 0.97, thingSteps(small, g, [], light));
