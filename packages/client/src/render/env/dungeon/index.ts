@@ -4,9 +4,12 @@ import type { EnvironmentView } from '../../../contracts.ts';
 import { finish, type Steps } from '../../../steps.ts';
 import { surfaceUniforms, viewFocus, worldUniforms } from '../../materials/index.ts';
 import { createLightRig } from '../lights.ts';
+import { lookFrom } from '../sight.ts';
 import { createSky } from '../sky.ts';
 import { createAir } from './air.ts';
 import { layFloor, ownParts } from './floors.ts';
+import { LOOKS } from './looks/index.ts';
+import { worldSteps } from './world/index.ts';
 import { createGates } from './gates.ts';
 import { lampsOf, lightSteps } from './light.ts';
 import { createLiveLamps } from './live.ts';
@@ -36,6 +39,7 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> { for (;;) { 
 export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   if (!isDungeon(zone.id)) throw new Error(`${zone.id} is not a dungeon`);
   const id: DungeonId = zone.id, def: DungeonDef = DUNGEONS[id], g = groundOf(id);
+  if (LOOKS[id]) return yield* worldSteps(def, id, g, LOOKS[id]);
   const object = new THREE.Group();
   object.name = `env:${id}`;
   yield 0.02;
@@ -94,7 +98,7 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
       state = next; clock = now;
     },
     update(dt, timeSec, focus, camera) {
-      if (camera) { eye.copy(camera.position); hasEye = true; things.eye(eye); }
+      if (camera) { eye.copy(camera.position); hasEye = true; things.eye(eye); lookFrom(eye, dt); }
       const { x, y, z } = focus;
       worldUniforms.uTime.value = timeSec;
       worldUniforms.uWind.value.z = 0.25;

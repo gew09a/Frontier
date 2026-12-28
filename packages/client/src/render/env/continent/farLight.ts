@@ -13,25 +13,33 @@ const LIGHTS: readonly FarLight[] = [
 ];
 /** What the player has done: whoever has answered it sees it answered. Told by the game with every log. */
 export const farLights: { done: ReadonlySet<string> } = { done: new Set() };
-/** Seen from so far, and not from right under it: there it is only somebody with a lamp. */
-const FAR_M = 2700, NEAR_M = 110, DAY_S = 2880, ROOM = LIGHTS.reduce((n, l) => n + 1 + l.then.length, 0);
+/** Seen from so far, and not from right under it: there it is only somebody with a lamp. And the further off, the higher over the wood it stands. */
+const FAR_M = 2700, NEAR_M = 110, DAY_S = 2880, RISES = 0.045, ROOM = LIGHTS.reduce((n, l) => n + 1 + l.then.length, 0);
 
 const VERT = /* glsl */`
+#define HIDES_M 40.0
 attribute vec2 aGlow; // strength, size
+uniform float uPx;    // screen height in units of 720
 varying float vA;
 void main() {
   vec4 mv = viewMatrix * vec4( position, 1.0 );
   gl_Position = projectionMatrix * mv;
   float d = -mv.z;
-  gl_PointSize = clamp( aGlow.y * projectionMatrix[1][1] * 420.0 / max( 1.0, d ), 9.0, 46.0 );
+  // Only what stands close to the eye hides it, a house or the trunk one leans on. By the letter there is a wood a kilometre deep between it
+  // and nearly everybody in the fen: it was to be seen from one spot in a hundred.
+  vec4 q = projectionMatrix * vec4( mv.xyz * min( 1.0, HIDES_M / max( 1.0, d ) ), 1.0 );
+  gl_Position.z = q.z / q.w * gl_Position.w;
+  // As large as a coin in the hand, glow and all, on whatever screen: at a kilometre the lamp itself would be less than a star.
+  gl_PointSize = aGlow.y * 12.0 * uPx * clamp( 800.0 / max( 1.0, d ), 0.75, 1.5 );
   vA = aGlow.x;
 }`;
 const FRAG = /* glsl */`
 varying float vA;
 void main() {
-  float r = length( gl_PointCoord - 0.5 ) * 2.0, a = pow( max( 0.0, 1.0 - r ), 2.4 ) * 0.5 + ( 1.0 - smoothstep( 0.10, 0.34, r ) ) * 0.75;
+  // A flame, the ring of light round it in the wet air, and the last of it a long way out.
+  float r = length( gl_PointCoord - 0.5 ) * 2.0, o = max( 0.0, 1.0 - r ), core = 1.0 - smoothstep( 0.05, 0.13, r ), a = core * 0.95 + pow( o, 5.0 ) * 0.85 + o * o * 0.16;
   if ( a * vA < 0.004 ) discard;
-  gl_FragColor = vec4( vec3( 1.0, 0.72, 0.36 ) * ( 0.85 + 0.5 * ( 1.0 - smoothstep( 0.0, 0.3, r ) ) ), a * vA );
+  gl_FragColor = vec4( mix( vec3( 1.0, 0.34, 0.07 ), vec3( 1.0, 0.72, 0.36 ), core ) * 1.25, a * vA );
   #include <colorspace_fragment>
 }`;
 const smooth = (a: number, b: number, x: number): number => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
@@ -41,8 +49,9 @@ export const heldUp = (l: Pick<FarLight, 'up' | 'hold'>, t: number): number => s
 export function createFarLight(): { readonly object: THREE.Points; update(eye: { readonly x: number; readonly z: number }, day: number): void; dispose(): void } {
   const pos = new Float32Array(ROOM * 3), glow = new Float32Array(ROOM * 2), g = new THREE.BufferGeometry(), a = new THREE.BufferAttribute(pos, 3), b = new THREE.BufferAttribute(glow, 2);
   g.setAttribute('position', a); g.setAttribute('aGlow', b); g.setDrawRange(0, 0);
-  const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), object = new THREE.Points(g, m);
+  const m = new THREE.ShaderMaterial({ uniforms: { uPx: { value: 1 } }, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), object = new THREE.Points(g, m);
   object.frustumCulled = false; object.renderOrder = 6; object.visible = false; object.name = 'far-light';
+  const screen = new THREE.Vector2(); object.onBeforeRender = (r) => { m.uniforms.uPx!.value = r.getDrawingBufferSize(screen).y / 720; };
   const spots = new Map<string, { x: number; y: number; z: number }>(), spot = (id: string) => { let s = spots.get(id); if (!s) { const o = siteById(id); spots.set(id, s = o ? { x: o.x, y: Math.max(0, contHeight(o.x, o.z)), z: o.z } : { x: 0, y: -1e4, z: 0 }); } return s; };
   return {
     object,
@@ -52,7 +61,7 @@ export function createFarLight(): { readonly object: THREE.Points; update(eye: {
       const seen = (answered: boolean): number => (answered ? Math.max(0.42, dark) : dark);
       const put = (id: string, height: number, strength: number, size: number, dark: number): void => {
         const s = spot(id), d = Math.hypot(s.x - eye.x, s.z - eye.z), k = strength * dark * smooth(NEAR_M, NEAR_M * 2, d) * (1 - smooth(FAR_M * 0.85, FAR_M, d)); if (k < 0.01) return;
-        pos[n * 3] = s.x; pos[n * 3 + 1] = s.y + height; pos[n * 3 + 2] = s.z; glow[n * 2] = k; glow[n * 2 + 1] = size; n++;
+        pos[n * 3] = s.x; pos[n * 3 + 1] = s.y + height + d * RISES * (height / 34); pos[n * 3 + 2] = s.z; glow[n * 2] = k; glow[n * 2 + 1] = size; n++;
       };
       for (const l of LIGHTS) {
         const answered = farLights.done.has(l.answer), k = seen(answered); if (k < 0.01) continue;
