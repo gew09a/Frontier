@@ -16,7 +16,7 @@ import { takeNode, type Errand } from './front.ts';
 const [classes = 'warrior,mage,ranger', seeds = '1', node = '1'] = process.argv.slice(2);
 installRealLand();
 /** The captain's orders, or for any other node what leads there: sent, camps, captain, wagons (tales/chain.ts). */
-const PAGES = node === '1' ? FRONT_TALES.filter((t) => t.page !== undefined).sort((x, y) => x.page! - y.page!) : ['go', 'camps', 'captain', 'wagon'].map((step) => FRONT_TALES.find((t) => t.id === `tale:shore:${step}_${node}`)!);
+const PAGES = node === '1' ? FRONT_TALES.filter((t) => t.page !== undefined).sort((x, y) => x.page! - y.page!) : ['go', 'camps', 'captain', 'wagon'].flatMap((step) => FRONT_TALES.find((t) => t.id === `tale:shore:${step}_${node}`) ?? []);
 /** What a careful reader takes over what is said to him: two and a half words a second, and a moment to find the button. */
 const READ_MS = (t: string): number => 1500 + t.split(/\s+/).length * 400;
 
