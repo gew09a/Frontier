@@ -19,7 +19,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
     wait: 'The Stone Choir. Get there before they begin.',
     done: 'Shh. One long? With a pea in it? In the open, at night, a mile and a half.\n\nShe\'ll hear it. She\'s been listening for it. Not here, please.',
     cheers: 'Shh! And good luck. Shh!',
-    goals: [kill(['choir_stone', 'gale_harpy'], 8, 'Choristers, not begun', 'stone_choir'), see('Ask how far it carries')], pay: { gear: ['neck', 'ring'] },
+    goals: [kill(['choir_stone', 'gale_harpy'], 7, 'Choristers, not begun', 'stone_choir'), see('Ask how far it carries')], pay: { gear: ['neck', 'ring'] },
   },
   hatbox_clean: {
     level: 46, name: 'By Itself, in Cold', giver: 'lucas', ender: 'tirza', after: ['hatbox_whistle'], hard: true, weight: 1.5,

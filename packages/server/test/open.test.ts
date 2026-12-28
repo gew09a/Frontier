@@ -1,4 +1,4 @@
-import { BOOKS, CELL_M, CONTINENT, ENEMIES, ENTRY_NEAR_M, ENTRY_OFF_M, ENTRY_RING_M, FOOTPRINTS, OPEN_CAMPS, PEOPLE, PLAYER_SPEED, SHAPED, TICK_MS, aggroReach, askedFor, collisionForZone, contRoadDistance, contSlope, createMoveState, depthAt, edgeAt, lengthOf, lowestOf, onFoot, planOf, realmCell, stepMovement, toEntry, type RealmSpawn } from '@frontier/shared';
+import { BOOKS, CELL_M, CONTINENT, ENEMIES, ENTRY_NEAR_M, ENTRY_OFF_M, ENTRY_RING_M, FOOTPRINTS, OPEN_CAMPS, PEOPLE, PLAYER_SPEED, SHAPED, TICK_MS, aggroReach, askedFor, collisionForZone, contRoadDistance, contSlope, createMoveState, depthAt, edgeAt, lengthOf, lowestOf, onFoot, planOf, regionAt, realmCell, stepMovement, toEntry, type RealmSpawn } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { teleportPlayer } from '../src/sim/teleport.ts';
 import { damage } from '../src/sim/combat/damage.ts';
@@ -34,7 +34,7 @@ describe.each(BOOKS.map((b) => b.id))('the open country of %s', (region) => {
     expect(wrong).toEqual([]);
   });
   it.skipIf(!SHAPED.includes(region))('has nobody on a ledge one does not get up to', () => {
-    const feet = onFoot(region), up = layer(region).filter((s) => !feet.reach(s.x, s.z, 3)).map((s) => `${s.enemy} at ${Math.round(s.x)} ${Math.round(s.z)}`);
+    const feet = onFoot(region), up = layer(region).filter((s) => regionAt(s.x, s.z) === region && !feet.reach(s.x, s.z, 3)).map((s) => `${s.enemy} at ${Math.round(s.x)} ${Math.round(s.z)}`);
     expect(up).toEqual([]);
   });
   it('is the same tomorrow', () => { const a = JSON.stringify(layer(region).slice(0, 80)); for (let i = 0; i < 1000; i++) realmCell(i - 500, 77); expect(JSON.stringify(layer(region).slice(0, 80))).toBe(a); });

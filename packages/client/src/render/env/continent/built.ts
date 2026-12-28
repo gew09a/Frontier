@@ -104,7 +104,9 @@ export function seatOfBuilt(b: Built, height: (x: number, z: number) => number):
   if (PIERS.has(kind)) { const g = gateSeat(kind, b.x, b.z, b.yaw, height); return { y: g.y + lift, right: 0, front: 0, foot: g.foot }; }
   const c = Math.cos(b.yaw), n = Math.sin(b.yaw), box = FOOTPRINTS[kind]?.k === 'box' ? 1 : b.s, r = reachOf(kind), u0 = r[0] * b.s * 0.88, u1 = r[1] * b.s * 0.88, v0 = r[2] * box * 0.88, v1 = r[3] * box * 0.88, at = (u: number, v: number): number => height(b.x + u * c + v * n, b.z - u * n + v * c);
   let low = Infinity, high = -Infinity; for (const u of [u0, 0, u1]) for (const v of [v0, 0, v1]) { const y = at(u, v); low = Math.min(low, y); high = Math.max(high, y); }
-  const door = at(0, v1 + 0.6), y = Math.max(door, Math.min(high, door + SILL_M)) + 0.03;
+  // The Host's halls have wide doors and stand on whatever hill there is: the ground is asked across the whole of the door, and right before the wall.
+  const solid = FOOTPRINTS[kind], front = solid?.k === 'box' ? solid.hz : v1;
+  const door = !kind.startsWith('host_') ? at(0, v1 + 0.6) : Math.max(...[-1.2, 0, 1.2].flatMap((u) => [at(u, v1 + 0.6), at(u, front + 0.4)])), y = Math.max(door, Math.min(high, door + SILL_M)) + 0.03;
   return { y: y + lift, right: 0, front: 0, foot: Math.max(0, y - low) };
 }
 
