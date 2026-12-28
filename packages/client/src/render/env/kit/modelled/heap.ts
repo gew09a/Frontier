@@ -23,7 +23,7 @@ export const sizeOf = (name: string): V3 => all.get(name)!.size;
 const looks = new Map<string, string[]>();
 const looksOf = (name: string): string[] => { let l = looks.get(name); if (!l) looks.set(name, (l = [...all.keys()].filter((k) => k.replace(/_\d+$/, '') === name || k === name))); return l; };
 
-export interface Lay { /** How long, high and deep it is to be, metres; null: as it was carved. */ to?: readonly [number | null, number | null, number | null]; p?: V3; r?: V3; /** After it has been given its size, before it is turned and laid. */ bend?: Map3; /** Instead of `r` and `p`. */ by?: Map3; c?: string; /** Lighter or darker. */ k?: number; glow?: number; /** Which look. */ look?: number; flip?: boolean }
+export interface Lay { /** How long, high and deep it is to be, metres; null: as it was carved. */ to?: readonly [number | null, number | null, number | null]; p?: V3; r?: V3; /** After it has been given its size, before it is turned and laid. */ bend?: Map3; /** Instead of `r` and `p`. */ by?: Map3; c?: string; /** Lighter or darker. */ k?: number; glow?: number; /** Which look. */ look?: number; /** Of one colour with its neighbours: a coat, not single pieces. */ calm?: boolean }
 
 export class Heap {
   private readonly pos: number[] = []; private readonly nor: number[] = []; private readonly col: number[] = []; private readonly fx: number[] = []; private readonly tex: number[] = []; private readonly layer: number[] = []; private readonly idx: number[] = [];
@@ -36,7 +36,7 @@ export class Heap {
   readonly of: Record<string, number> = {};
   dice(a: number, b: number): number { return a + (b - a) * this.r(); }
   lay(name: string, o: Lay = {}): void {
-    const l = looksOf(name); this.of[name] = (this.of[name] ?? 0) + (this.far ? all.get(l[0]!)!.far : all.get(l[0]!)!.near).idx.length / 3; const n = l[(o.look ?? Math.floor(this.r() * 97)) % l.length]!, q = all.get(n)!, s = this.far ? q.far : q.near, k = [0, 1, 2].map((i) => { const t = o.to?.[i]; return t == null ? 1 : t / q.size[i]!; }) as [number, number, number], t = tone(o.c ?? '#808080'), light = (o.k ?? 1) * (1 + (this.r() - 0.5) * 0.16), r = o.r ?? [0, 0, 0], p = o.p ?? [0, 0, 0];
+    const l = looksOf(name); this.of[name] = (this.of[name] ?? 0) + (this.far ? all.get(l[0]!)!.far : all.get(l[0]!)!.near).idx.length / 3; const n = l[(o.look ?? Math.floor(this.r() * 97)) % l.length]!, q = all.get(n)!, s = this.far ? q.far : q.near, k = [0, 1, 2].map((i) => { const t = o.to?.[i]; return t == null ? 1 : t / q.size[i]!; }) as [number, number, number], t = tone(o.c ?? '#808080'), light = (o.k ?? 1) * (1 + (this.r() - 0.5) * (o.calm ? 0.05 : 0.16)), r = o.r ?? [0, 0, 0], p = o.p ?? [0, 0, 0];
     const f: Map3 = (x, y, z) => { let v: V3 = [x * k[0], y * k[1], z * k[2]]; if (o.bend) v = o.bend(...v); if (o.by) v = o.by(...v); else { const w = rotate(v, r); v = [w[0] + p[0], w[1] + p[1], w[2] + p[2]]; } if (this.frame) v = this.frame(...v); if (this.over) v = this.over(...v); return this.home ? this.home(...v) : v; };
     this.take(s, f, o.c ? [t.r / q.mean[0] * light, t.g / q.mean[1] * light, t.b / q.mean[2] * light] : [light, light, light], o.glow ?? 0);
   }
@@ -54,9 +54,11 @@ export class Heap {
     }
     for (let i = 0; i < s.idx.length; i += 3) if (turned < 0) this.idx.push(base + s.idx[i]!, base + s.idx[i + 2]!, base + s.idx[i + 1]!); else this.idx.push(base + s.idx[i]!, base + s.idx[i + 1]!, base + s.idx[i + 2]!);
   }
+  /** Where on the long picture of the wall to begin. In two places on it the plaster has come off; most walls are to be whole. */
+  private sound(wide: number): number { const { long } = wall, hurt = [0.17, 0.62], broken = this.r() < 0.28; let best = 0, least = Infinity; for (let i = 0; i < 10; i++) { const s = this.r() * long; let n = 0; for (const h of hurt) for (const t of [h, h + 1]) if (t * long > s - 0.7 && t * long < s + wide + 0.7) n++; if (broken) return s; if (n < least) { least = n; best = s; } } return best; }
   /** Plaster over a wall: `at` says where a point of it lies, x along, y up. Where it is wide, the picture goes on; where it is high, another piece of it begins. */
   daub(x0: number, x1: number, y0: number, y1: number, c: string, at: Map3 = (x, y, z) => [x, y, z], top: ((x: number) => number) | null = null): void {
-    const { long, high, v0, mean } = wall, start = this.r() * long, step = this.far ? 3 : 0.55, nx = Math.max(1, Math.ceil((x1 - x0) / step)), t = tone(c), up = y1 - y0 > high ? high / (y1 - y0) : 1, low = this.dice(0, Math.max(0, high - (y1 - y0))), ny = Math.max(1, Math.ceil((y1 - y0) / step)), pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
+    const { long, high, v0, mean } = wall, start = this.sound(x1 - x0), step = this.far ? 3 : 0.55, nx = Math.max(1, Math.ceil((x1 - x0) / step)), t = tone(c), up = y1 - y0 > high ? high / (y1 - y0) : 1, low = this.dice(0, Math.max(0, high - (y1 - y0))), ny = Math.max(1, Math.ceil((y1 - y0) / step)), pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
     for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) { const x = x0 + ((x1 - x0) * i) / nx, y = y0 + ((top ? top(x) : y1) - y0) * (j / ny); pos.push(x, y, 0); nor.push(0, 0, 1); uv.push((start + x - x0) / long, 1 - ((low + (y - y0) * up) / high) * (1 - v0)); if (i && j) { const a = (i - 1) * (ny + 1) + j - 1, b = a + ny + 1; idx.push(a, b, b + 1, a, b + 1, a + 1); } }
     this.take({ pos: Float32Array.from(pos), nor: Float32Array.from(nor), uv: Float32Array.from(uv), idx }, (x, y, z) => { let v = at(x, y, z); if (this.frame) v = this.frame(...v); if (this.over) v = this.over(...v); return this.home ? this.home(...v) : v; }, [t.r / mean[0] * 1.2, t.g / mean[1] * 1.2, t.b / mean[2] * 1.2], 0);
   }

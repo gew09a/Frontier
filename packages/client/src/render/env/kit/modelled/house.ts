@@ -3,7 +3,7 @@ import { rotate, type V3 } from '../../../materials/geo/index.ts';
 import type { Heap, Map3 } from './heap.ts';
 
 /** Any house the game can think of, out of carved parts: it is told the same as kit/carpentry.ts, so whoever lays out a town need not know. */
-export const WOOD = '#5a4736', PLANK = '#705a45', STONE = '#7d7462', IRON = '#454241', DEEP = 0.9;
+export const WOOD = '#655040', PLANK = '#7a634c', STONE = '#7d7462', IRON = '#454241', DEEP = 0.9;
 const { PI, abs, ceil, hypot, max, min, sin, cos, round } = Math;
 export const turn = (yaw: number, p: V3 = [0, 0, 0]): Map3 => (x, y, z) => { const v = rotate([x, y, z], [0, yaw, 0]); return [v[0] + p[0], v[1] + p[1], v[2] + p[2]]; };
 /** Bent like a branch: `by` metres out of line in the middle. */
@@ -33,7 +33,7 @@ export function roof(h: Heap, r: Roofed): void {
   for (const side of [-1, 1]) {
     const m = at(side), rows = max(1, ceil(L / 1.0)), cols = max(1, round((X * 2) / 2.7));
     // The boards one sees from below, and the ends of the rafters.
-    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const w = L / rows, l = (X * 2 - 0.1) / cols, x0 = -X + 0.05 + (j + 0.5) * l, s0 = (i + 0.5) * w; h.lay('plank', { to: [l, 0.05 * f, w], c: PLANK, k: 0.62, by: (a, b, d) => m(s0 + d, x0 + a, -0.03 * f + b) }); }
+    for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const w = L / rows, l = (X * 2 + 0.02) / cols, x0 = -X - 0.01 + (j + 0.5) * l, s0 = (i + 0.5) * w; h.lay('plank', { to: [l, 0.05 * f, w], c: PLANK, k: 0.62, by: (a, b, d) => m(s0 + d, x0 + a, -0.03 * f + b) }); }
     if (!h.far && over > 0.2) { const n = max(2, round((X * 2) / 0.78)); for (let i = 0; i < n; i++) { const x0 = -X + 0.28 + (i * (X * 2 - 0.56)) / (n - 1), l = min(over + 0.3, 0.95), j = h.dice(-0.03, 0.05); h.lay('post', { to: [l, 0.15 * f, 0.12 * f], c: WOOD, by: (a, b, d) => m(L - l / 2 - 0.02 + j + a, x0 + d, -0.13 * f + b) }); } }
     // Gable boards: past the ridge they cross and stand up like horns.
     for (const e of [-1, 1]) { const horn = 0.30 * f, l = L + horn + 0.02, up = (thatch ? 0.02 : 0.03) * f; h.lay('beam', { to: [l, 0.27 * f, 0.09 * f], c: WOOD, by: (a, b, d) => m(a + (L - horn) / 2, e * (X + 0.02 + side * 0.008) + d, up + b * (1 - 0.25 * a / l)) }); }
@@ -41,11 +41,11 @@ export function roof(h: Heap, r: Roofed): void {
     if (thatch) {
       const e = 0.40 * k * f, n = ceil((L + 0.02) / e);
       for (let i = n; i >= 1; i--) for (let x = -X + 0.02 - h.dice(0, 0.3) * k; x < X - 0.05;) {
-        const w = h.dice(0.66, 1.05) * k * f, x0 = min(max(x + w / 2, -X + w / 2 - 0.06), X - w / 2 + 0.06), s0 = min(i * e, L + 0.05) + h.dice(-0.10, 0.10) * f, low = i === n; x += w * 0.86; const lift = h.dice(0, 0.045), skew = h.dice(-0.05, 0.05);
-        h.lay('sheaf', { to: [0.98 * k * f, (low ? 0.32 : 0.19) * f, w * 1.1], c: r.color, k: h.dice(0.92, 1.08), by: (a, b, d) => m(s0 - 0.49 * k * f + a, x0 + d + skew * a, (0.11 + lift) * f + b + (a / (0.49 * k * f)) * 0.016 * f) });
+        const w = h.dice(0.66, 1.05) * k * f, x0 = min(max(x + w / 2, -X + w / 2 - 0.06), X - w / 2 + 0.06), s0 = min(i * e, L + 0.05) + (0.055 * sin(x0 * 1.7 + i * 2.1 + s1) + h.dice(-0.03, 0.03)) * f, low = i === n; x += w * 0.86; const lift = h.dice(0, 0.018), skew = h.dice(-0.02, 0.02);
+        h.lay('sheaf', { to: [0.98 * k * f, (low ? 0.32 : 0.19) * f, w * 1.1], c: r.color, k: 1, calm: true, by: (a, b, d) => m(s0 - 0.49 * k * f + a, x0 + d + skew * a, (0.11 + lift) * f + b + (a / (0.49 * k * f)) * 0.016 * f) });
       }
       // The saddle over the ridge, held down with rods.
-      for (let x = -X + 0.18; x < X; x += 0.36 * k) { const w = h.dice(0.44, 0.56) * k * f, x0 = min(x, X - 0.16), l = h.dice(0.78, 0.98) * f; h.lay('sheaf', { to: [l, 0.17 * f, w], c: r.color, k: h.dice(0.74, 0.94), by: (a, b, d) => m(l / 2 - 0.10 * f + a, x0 + d, 0.29 * f + b - 0.02 * a) }); }
+      for (let x = -X + 0.18; x < X; x += 0.36 * k) { const w = h.dice(0.44, 0.56) * k * f, x0 = min(x, X - 0.16), l = h.dice(0.78, 0.98) * f; h.lay('sheaf', { to: [l, 0.17 * f, w], c: r.color, k: 0.84, calm: true, by: (a, b, d) => m(l / 2 - 0.10 * f + a, x0 + d, 0.29 * f + b - 0.02 * a) }); }
       if (!h.far) for (const s0 of [0.42, 0.66]) for (let i = 0; i < cols; i++) { const l = (X * 2 - 0.2) / cols, x0 = -X + 0.1 + (i + 0.5) * l; h.lay('rail', { to: [l + 0.05, 0.045 * f, 0.045 * f], c: PLANK, by: (a, b, d) => m(s0 * f + d + 0.03 * sin(a * 3 + i), x0 + a, 0.385 * f + b) }); }
     } else {
       const e = 0.345 * k * f, n = ceil(L / e);
@@ -78,7 +78,7 @@ export function doorIn(h: Heap, x: number, w: number, high: number, foot: number
   const y0 = 0.02, t = 0.24; for (const s of [-1, 1]) timber(h, [x + s * (w / 2 + t / 2 - 0.02), y0 - 0.1, 0.05], [x + s * (w / 2 + t / 2 - 0.03), high + 0.08, 0.05], t, { deep: 0.30 });
   timber(h, [x - w / 2 - 0.36, high + 0.14, 0.08], [x + w / 2 + 0.36, high + 0.14, 0.08], 0.30, { deep: 0.36, part: 'brace', bow: 0.07 });
   const swing = open ? -2.25 : 0, hx = x - w / 2, by = (a: number, b: number, d: number): V3 => { const v = rotate([a, b, d], [0, swing, 0]); return [hx + v[0], b, (open ? 0.12 : 0.02) + v[2]]; }, n = h.far ? 1 : 4;
-  for (let i = 0; i < n; i++) { const pw = w / n; h.lay('plank', { to: [high - 0.06, pw - 0.01, 0.07], c: '#604937', k: h.dice(0.85, 1.2), by: (a, b, d) => by((i + 0.5) * pw + b, y0 + high / 2 + a, d) }); }
+  for (let i = 0; i < n; i++) { const pw = w / n; h.lay('plank', { to: [high - 0.06, pw - 0.01, 0.07], c: '#6b523e', k: h.dice(0.85, 1.2), by: (a, b, d) => by((i + 0.5) * pw + b, y0 + high / 2 + a, d) }); }
   if (h.far) { h.lay('slab', { to: [w + 0.5, 0.2, 0.6], p: [x, 0.0, 0.42], c: STONE }); return; }
   for (const e of [0.2, 0.78]) for (const f of [-1, 1]) h.lay('iron', { to: [w * 0.82, null, 0.085], c: IRON, by: (a, b, d) => by(w * 0.42 + a, high * e + d, f * (0.040 + b)) });
   for (let i = 0; i < 4; i++) h.lay('iron', { to: [0.11, null, 0.025], c: IRON, by: (a, b, d) => { const q = (i * PI) / 2 + a / 0.075; return by(w - 0.2 + cos(q) * (0.075 + b), high * 0.46 + sin(q) * (0.075 + b), 0.06 + d); } });
@@ -134,7 +134,7 @@ export function house(h: Heap, o: HouseSpec): void {
   const long = o.gableFront ? D2 : W2, span = o.gableFront ? W2 : D2, T = o.rise / (span / 2), sag = 0.058 * long, spin: Map3 = o.gableFront ? turn(PI / 2) : (x, y, z) => [x, y, z]; h.frame = spin;
   roof(h, { len: long, span, eave: o.wall, rise: o.rise, ...o.roof, sag });
   for (const e of [-1, 1]) {
-    const m = turn((e * PI) / 2, [e * long / 2, 0, 0]); h.frame = (x, y, z) => spin(...m(x, y, z)); const low = 0.10, hs = span / 2;
+    const m = turn((e * PI) / 2, [e * long / 2, 0, 0]); h.frame = (x, y, z) => spin(...m(x, y, z)); const low = 0.02, hs = span / 2;
     h.daub(-hs, hs, o.wall - 0.02, o.wall + o.rise, daub, undefined, (x) => max(o.wall, o.wall + o.rise - abs(x) * T - low)); if (open) h.daub(-hs, hs, o.wall - 0.02, o.wall + o.rise, '#4c4437', (x, y, z) => [x, y, -0.15 - z], (x) => max(o.wall, o.wall + o.rise - abs(x) * T - low));
     timber(h, [0, o.wall, 0], [0, o.wall + o.rise - 0.25, 0], 0.22, { deep: 0.24, part: 'beam' }); const y = o.wall + o.rise * 0.46, w = (hs * (1 - 0.46)) - 0.12; if (w > 0.4) timber(h, [-w, y, 0.01], [w, y, 0.01], 0.2, { deep: 0.24, bow: 0.05 });
     for (const s of [-1, 1]) { timber(h, [s * hs * 0.60, o.wall + 0.08, -0.01], [s * 0.12, y - 0.1, -0.01], 0.17, { deep: 0.2, part: 'brace', bow: s * -0.10 }); timber(h, [s * (hs - 0.02), o.wall + 0.02, -0.02], [s * 0.05, o.wall + o.rise - 0.14, -0.02], 0.2, { deep: 0.22 }); }

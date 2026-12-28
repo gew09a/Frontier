@@ -117,15 +117,15 @@ def paint_shingle(q, p, n, cv, m, seed):
 def sheaf(q, b, seed):
     r = np.random.default_rng(seed); u = q[:, 0] / b[0] * 0.5 + 0.5; w = q[:, 2] / b[2]; p = rounded(q, b, 0.045).astype(F); lie = q[:, 2] + 0.035 * noise(S(q, 2.2, 0, 3), seed + 1) * u
     c = np.stack([q[:, 0] * 1.2, q[:, 1] * 30, lie * 30], 1); tuft = noise(S(c, 1, 0.35, 0.42), seed + 2); straw = noise(S(c, 1, 1.4, 2.0), seed + 3); hair = noise(S(c, 2, 3.4, 4.6), seed + 4); gap = 1 - st(0, 0.16, np.abs(noise(S(c, 0.8, 0.8, 1.0), seed + 5)))
-    top = q[:, 1] > 0; p[:, 1] *= 1 - 0.34 * np.abs(w) ** 2.4 * top; p[:, 1] *= 0.42 + 0.58 * u ** 0.7; h = 0.014 * tuft + 0.0075 * np.abs(straw) + 0.004 * hair - 0.009 * gap
+    top = q[:, 1] > 0; p[:, 1] *= 1 - 0.34 * np.abs(w) ** 2.4 * top; p[:, 1] *= 0.42 + 0.58 * u ** 0.7; h = 0.010 * tuft + 0.0060 * np.abs(straw) + 0.0035 * hair - 0.005 * gap
     p[:, 1] += h * top; p[:, 2] += np.sign(w) * h * (np.abs(w) > 0.9) * 0.8; e = q[:, 0] > b[0] * 0.999
     long_ = 0.070 * noise(np.stack([q[:, 0] * 0, q[:, 1] * 9, lie * 9], 1), seed + 6) + 0.030 * noise(np.stack([q[:, 0] * 0, q[:, 1] * 60, lie * 60], 1), seed + 7); p[:, 0] += long_ * st(0.6, 1.0, u); p[:, 0] -= 0.03 * (np.abs(w) ** 3) * u; p[:, 2] *= 1 + 0.10 * u ** 3
     return p, dict(tuft=tuft, straw=straw, hair=hair, gap=gap, u=u, e=e)
 
 def paint_sheaf(q, p, n, cv, m, seed):
-    r = np.random.default_rng(seed + 5); c = np.repeat((rgb('#a08a5e') * r.uniform(0.9, 1.1))[None], len(q), 0); c = mix(c, rgb('#c9b482'), 0.65 * st(0.0, 0.75, m['straw'])); c = mix(c, rgb('#6d5a3c'), 0.6 * st(0.05, 0.7, -m['straw'])); c = mix(c, rgb('#7f7a68'), 0.5 * st(-0.2, 0.7, m['tuft']))
-    c = c * (1 + 0.20 * m['hair'])[:, None]; c = mix(c, rgb('#2f2519'), 0.62 * m['gap']); c = c * (0.74 + 0.26 * st(0.2, 0.7, m['u']))[:, None]; c = mix(c, rgb('#d8c796'), 0.22 * st(0.86, 0.99, m['u']) * st(-0.3, 0.4, m['hair'])); c[m['e']] = (mix(c, rgb('#5d4b31'), 0.5 * st(-0.1, 0.4, noise(p * 70, seed + 9))))[m['e']]
-    c = mix(c, rgb('#5d6240'), 0.45 * st(0.3, 0.62, noise(p * 6, seed + 51))); return c * (1 + 0.5 * np.clip(cv[1] / 0.012, -0.7, 0.8))[:, None]
+    r = np.random.default_rng(seed + 5); c = np.repeat((rgb('#a08a5e') * r.uniform(0.9, 1.1))[None], len(q), 0); c = mix(c, rgb('#c2ad7c'), 0.50 * st(0.0, 0.75, m['straw'])); c = mix(c, rgb('#78653f'), 0.5 * st(0.05, 0.7, -m['straw'])); c = mix(c, rgb('#7f7a68'), 0.5 * st(-0.2, 0.7, m['tuft']))
+    c = c * (1 + 0.20 * m['hair'])[:, None]; c = mix(c, rgb('#2f2519'), 0.45 * m['gap']); c = c * (0.74 + 0.26 * st(0.2, 0.7, m['u']))[:, None]; c = mix(c, rgb('#d8c796'), 0.22 * st(0.86, 0.99, m['u']) * st(-0.3, 0.4, m['hair'])); c[m['e']] = (mix(c, rgb('#5d4b31'), 0.5 * st(-0.1, 0.4, noise(p * 70, seed + 9))))[m['e']]
+    c = mix(c, rgb('#5d6240'), 0.22 * st(0.3, 0.62, noise(p * 6, seed + 51))); return c * (1 + 0.5 * np.clip(cv[1] / 0.012, -0.7, 0.8))[:, None]
 
 # ── wall ────────────────────────────────────────────────────────────────────────────
 def plaster(q, LB, seed):
@@ -134,7 +134,7 @@ def plaster(q, LB, seed):
     big = fbm(ring * 1.4, seed); trowel = noise(ring * np.array([2.4, 4.2, 2.4], F) + 0.6 * noise(ring * 3, seed + 1)[:, None], seed + 2); mid = noise(ring * 16, seed + 3); fine = noise(ring * 60, seed + 4)
     crack = 1 - st(0, 0.035, np.abs(noise(ring * 2.3 + 0.22 * noise(ring * 9, seed + 5)[:, None], seed + 6))); crack *= st(0.10, 0.4, noise(ring * 1.1, seed + 7))
     off = np.full(len(q), 9.0, F)
-    for x0, y0, rx, ry in ((LB * 0.17, 0.45, 0.62, 0.40), (LB * 0.62, 2.02, 0.50, 0.30), (LB * 0.86, 0.22, 0.34, 0.22), (LB * 0.40, 1.15, 0.20, 0.16)):
+    for x0, y0, rx, ry in ((LB * 0.17, 0.45, 0.62, 0.40), (LB * 0.62, 2.02, 0.50, 0.30)):
         dx = (q[:, 0] - x0 + LB / 2) % LB - LB / 2; off = np.minimum(off, np.hypot(dx / rx, (q[:, 1] - y0) / ry))
     off = off + 0.30 * noise(ring * 5, seed + 8) + 0.16 * noise(ring * 17, seed + 9); gone = st(1.0, 0.965, off); lip = np.exp(-((off - 1.03) / 0.05) ** 2)
     row = q[:, 1] / 0.052 + 0.25 * noise(ring * np.array([1.6, 0, 1.6], F) + np.floor(q[:, 1] / 0.052)[:, None] * 3.7, seed + 10); fr = np.abs(row % 1 - 0.5) * 2; lath = st(0.86, 0.60, fr); lg = noise(np.stack([ring[:, 0] * 2.2, q[:, 1] * 60, ring[:, 2] * 2.2], 1), seed + 11)
