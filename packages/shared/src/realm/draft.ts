@@ -47,6 +47,8 @@ export interface HubDraft {
   build: readonly string[];
   /** Around it, with a gate at every road. */
   wall?: 'palisade' | 'stone_wall' | 'fence' | 'hedge';
+  /** One gate more, on this side, where no road leads out but everybody comes home. */
+  postern?: Compass;
   guards?: number; villagers?: number;
   /** Is somewhere else next week: no track leads there, as one leads to every other place where people live. Its blurb says so. */
   roving?: true;

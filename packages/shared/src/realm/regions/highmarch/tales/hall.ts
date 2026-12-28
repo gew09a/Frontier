@@ -17,11 +17,11 @@ export const HALL: Readonly<Record<string, TaleDraft>> = {
   },
   nine_cows: {
     level: 20, name: 'Nine Cows', giver: 'morrit', after: ['whole_song'],
-    text: 'Nine cows, in the night! The Tolm have got them on the Home Grass, with their ears painted blue.\n\nBring me six. Leave the calves. Don\'t hit a man who\'s sat down.',
+    text: 'Nine cows, in the night! The Tolm have got them on the Home Grass, with their ears painted blue.\n\nBring me five. Leave the calves. Don\'t hit a man who\'s sat down.',
     calls: 'And shout "VARRICK!" From the belt! They\'ve to know who to be furious with!',
     wait: '"VARRICK!" From down here. From the belt.',
-    done: 'Six! They\'ll fetch them back on Thursday, and we\'ll have them home by the Monday.\n\nThere\'s a red one who\'s been over that hill forty times. She goes by herself now. She does the gate with her nose.',
-    goals: [use('stolen_cow', 6, 'Cows led home', 'home_grass'), kill(['tolm_raider', 'tolm_slinger'], 6, 'Tolm raiders knocked flat', 'home_grass')], pay: { gear: ['chest', 'legs'] },
+    done: 'Five! They\'ll fetch them back on Thursday, and we\'ll have them home by the Monday.\n\nThere\'s a red one who\'s been over that hill forty times. She goes by herself now. She does the gate with her nose.',
+    goals: [use('stolen_cow', 5, 'Cows led home', 'home_grass'), kill(['tolm_raider', 'tolm_slinger'], 6, 'Tolm raiders knocked flat', 'home_grass')], pay: { gear: ['chest', 'legs'] },
   },
   half_ear: {
     level: 20, name: 'Three Ways to Lose an Ear', giver: 'stig', after: ['whole_song'],

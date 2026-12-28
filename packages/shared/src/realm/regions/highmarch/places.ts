@@ -8,7 +8,7 @@ import type { AreaDraft, CampDraft, HubDraft, NamedDraft, PatrolDraft, RegionDra
  */
 export const HUBS: Readonly<Record<string, HubDraft>> = {
   stanmoor: {
-    name: 'Stanmoor', blurb: 'The hall of the Varrick. Mind the step, somebody famous fell down it. Ask anybody who.', kind: 'town', at: by('town'), wall: 'palisade', guards: 6, villagers: 9,
+    name: 'Stanmoor', blurb: 'The hall of the Varrick. Mind the step, somebody famous fell down it. Ask anybody who.', kind: 'town', at: by('town'), wall: 'palisade', postern: 's', guards: 6, villagers: 9,
     build: ['well', 'notice_board', 'market*2', 'banner', 'mead_hall', 'inn', 'store', 'smithy', 'armory', 'storehouse', 'longhouse*3', 'cottage*8', 'carved_post*4', 'barn*2', 'haystack*3', 'field*2'],
   },
   ledders_bar: { name: 'Ledder\'s Bar', blurb: 'One pole across one road. A silver to go through, or a good excuse.', kind: 'village', at: by('camp#3', { want: ['road', 'flat'], within: 130 }), build: ['notice_board', 'banner', 'watchtower', 'townhouse*2', 'store', 'cottage*3', 'cart*2', 'crates*2'], guards: 3, villagers: 4 },
@@ -61,7 +61,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   upper_grazings: {
     name: 'The Upper Grazings', blurb: 'The best grazing in the Highmarch, according to the Tolm. The same nine cows agree.', levels: [22, 23], at: by('camp#4', { want: 'flat', within: 60 }), r: 180, heart: 'nine_names', every: 38,
-    packs: [{ who: ['varrick_raider', 'varrick_raider'], share: 3 }, { who: ['varrick_raider', 'varrick_seer'], share: 3 }, { who: ['shaggy_bull'], share: 1 }, { who: ['hill_bear'], share: 2 }, { who: ['roof_crow', 'roof_crow'], share: 5 }],
+    packs: [{ who: ['varrick_raider', 'varrick_raider'], share: 3 }, { who: ['varrick_raider', 'varrick_seer'], share: 3 }, { who: ['shaggy_bull'], share: 1 }, { who: ['hill_bear'], share: 4 }, { who: ['roof_crow', 'roof_crow'], share: 4 }],
     grounds: ['drove_road', 'shearing', 'sheepfold*2', 'wind_cross', 'den'],
   },
   clatter_falls: {
@@ -147,7 +147,7 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'tips', look: 'dig', n: 3, who: ['gallery_kin', 'gallery_fuse'], things: { pit_prop: 1 } },
   { area: 'tips', look: 'warrens', n: 2, who: ['gallery_kin', 'gallery_fuse'], things: { pit_prop: 1 } },
   { area: 'upper_grazings', look: 'fold', n: 4, who: ['varrick_raider', 'varrick_seer'], things: { painted_cow: 2 }, apart: 70 },
-  { area: 'upper_grazings', look: 'nest', n: 2, who: ['hill_bear'] },
+  { area: 'upper_grazings', look: 'nest', n: 4, who: ['hill_bear'] },
   { area: 'upper_grazings', look: 'nest', n: 3, who: ['roof_crow', 'roof_crow'] },
   { area: 'cairn_camp', look: 'horde', n: 3, who: ['hothead', 'red_seer'], things: { edge_rack: 2 } },
   { area: 'gale_scarp', look: [['rubble', 0, 0], ['rubble', 2.6, 1, 2], ['log_pile', -3, 1.4], ['campfire', 0.6, 3.4]], n: 3, who: ['march_ogre'], things: { thrown_rock: 1 } },

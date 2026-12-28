@@ -78,7 +78,7 @@ const STONES = 5, LIFT_M = 1.9, LAYS_M = 4.6, ROW = 1.15;
 /** Where they lie: along the wall and before it. */
 const LIE: readonly (readonly [number, number])[] = [[-11, 7], [9, 10], [-3, 14], [13, 3], [-15, 12]];
 /** From the Ring one walks to the wall with a sheet for the mason's marks: half way there, where nobody has built anything. Nobody ever came to the end of the wall that looks at Stanmoor. */
-const wall = once((): Line => { const from = hall('ring'), to = place('march_wall'); return openGround('highmarch', { x: from.x + (to.x - from.x) * 0.52, z: from.z + (to.z - from.z) * 0.52 }, to, (g) => [g.mid, onGround(g, 0, -3.3), ...LIE.map(([a, b]) => onGround(g, a, b))], 60); });
+const wall = once((): Line => { const from = hall('ring'), to = place('march_wall'); return openGround('highmarch', { x: from.x + (to.x - from.x) * 0.52, z: from.z + (to.z - from.z) * 0.52 }, to, (g) => [g.mid, onGround(g, 0, -3.3), ...LIE.map(([a, b]) => onGround(g, a, b)), onGround(g, -6, 6), onGround(g, 6, 6)], 110, 2.2); });
 const SAYS = ['That one is good.', 'That one goes there. No. There.', 'I know that one. It was here on Monday.', 'You have it the wrong way round. So has everybody.', 'There. Now they can lean on it.'] as const;
 
 export const YARD: Piece = {
@@ -118,7 +118,7 @@ export const YARD: Piece = {
 
 const ROCKS = 8, FALLS_MS = 2500, NEXT_MS = 3300, HIGH = 26, UNDER_M = 2.3;
 /** Among the rocks one is sent to turn over: up there one hears every word. */
-const yard = once((): Line => openGround('highmarch', place('gale_scarp'), hall('galehold'), (g) => [g.mid, ...[-11, -5, 5, 11].flatMap((a) => [-8, 0, 8].map((b) => onGround(g, a, b)))], 90));
+const yard = once((): Line => openGround('highmarch', place('gale_scarp'), hall('galehold'), (g) => [g.mid, ...[-11, -5, 5, 11].flatMap((a) => [-8, 0, 8].map((b) => onGround(g, a, b)))], 90, 1.6));
 /** What is sung, and what comes back. */
 const WRONG: readonly (readonly [string, string])[] = [
   ['"And FORTY sat them down to dine"', 'There were thirty-eight.'], ['"The bull was BIGGER than a barn"', 'It was not a big bull.'], ['"A hundred spears"', 'Eleven. One was a rake.'], ['"The falls ran RED"', 'It was jam.'],
@@ -141,7 +141,7 @@ export const THIRD_VERSE: Piece = {
       lift(zone, e, floor + HIGH * (1 - k * k)); zone.grid.update(e);
       if (k < 1) continue;
       run.part.set(e.id, `lies:${n}`); run.done++;
-      if (crew.some((p) => gap(p.move, e.move) < UNDER_M)) { hits++; run.part.set(-2, String(hits)); if (hits < 3) calls(zone, 'highmarch:uhl' as PersonId, 'Sorry. That was not for you.'); } else calls(zone, 'highmarch:uhl' as PersonId, WRONG[Number(n)]![1]);
+      if (crew.some((p) => gap(p.move, e.move) < UNDER_M)) { hits++; run.part.set(-2, String(hits)); if (hits < 3) says(zone, e, 'Sorry. That was not for you.'); } else says(zone, e, WRONG[Number(n)]![1]);
     }
     const next_ = all.find((e) => what(run, e).startsWith('falls:')); run.aim = next_ ? { x: next_.move.x, z: next_.move.z } : null;
     if (run.step === 0 && age > 3800) next(zone, run, 'Something is coming down for every word that is wrong. Do not stand where the arrow points');

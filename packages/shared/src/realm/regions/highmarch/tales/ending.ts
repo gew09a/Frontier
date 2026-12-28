@@ -1,4 +1,4 @@
-import { see } from '../../../author.ts';
+import { explore, see } from '../../../author.ts';
 import type { TaleDraft } from '../../../draft.ts';
 
 /**
@@ -11,7 +11,7 @@ import type { TaleDraft } from '../../../draft.ts';
  */
 export const ENDING: Readonly<Record<string, TaleDraft>> = {
   hundredth: {
-    page: 2, level: 21, name: 'Where It Stops', giver: 'hedda', ender: 'barto', after: ['whole_song', 'nine_cows'], minLevel: 20, weight: 0.4,
+    page: 2, level: 21, name: 'Where It Stops', giver: 'hedda', ender: 'barto', after: ['whole_song', 'nine_cows'], minLevel: 20, weight: 0.6,
     text: 'Throat, loft, bear. And now you want to know which, love? Nobody\'s ever wanted to know which.\n\nThere\'s ninety-nine verses, and then it just stops. Ask them who make it. The Ledders, down the south road, at the Bar.',
     calls: 'Don\'t let him measure you! You\'ll be in verse sixty by Friday!',
     wait: 'South, to where there\'s a pole across the road. Barto Ledder. Don\'t let him measure you.',
@@ -20,7 +20,7 @@ export const ENDING: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Ask Barto Ledder how it ends')],
   },
   ask_the_dead: {
-    page: 3, level: 22, name: 'Somebody Who Died of It', giver: 'lisbet', ender: 'tobber', after: ['hundredth', 'two_sixty_fours'], minLevel: 20, weight: 0.4,
+    page: 3, level: 22, name: 'Somebody Who Died of It', giver: 'lisbet', ender: 'tobber', after: ['hundredth', 'two_sixty_fours'], minLevel: 20, weight: 0.6,
     text: 'Dad\'s ruled you a sheet. He ruled one for a goose, once.\n\nIf I wanted to know how it ended, I\'d ask somebody who died of it. There\'s one up at the Cairns who talks. Verse twenty-two. He\'ll be lying down.',
     calls: 'Don\'t hum on the way! You\'ll have the whole row up!',
     wait: 'North, by the Cairns. Look for one with a fire, lying down. Don\'t hum.',
@@ -28,7 +28,7 @@ export const ENDING: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Ask the fourth man at the Cairns')],
   },
   other_half: {
-    page: 5, level: 22, name: 'The Half With the Ribbon', giver: 'bodil', ender: 'ulla', after: ['umpire'], minLevel: 21, weight: 0.4,
+    page: 5, level: 22, name: 'The Half With the Ribbon', giver: 'bodil', ender: 'ulla', after: ['umpire', 'higher_wall'], minLevel: 21, weight: 0.6,
     text: 'You\'ve only heard the one side sing it. That\'s half a song, and it\'s the half with the shouting.\n\nMorrit and Ulla held the bride\'s train between them, at four and three. Take your sheet to Ulla Tolm, at Galehold, north-east.',
     calls: 'Don\'t tell her what Morrit said! I\'ve only the one whistle!',
     wait: 'North-east, and hold on to something. Don\'t tell her what Morrit said. I\'ve only the one whistle.',
@@ -36,15 +36,15 @@ export const ENDING: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Ask Ulla Tolm for the other half')],
   },
   what_they_bought: {
-    page: 7, level: 24, name: 'Salt, One Bag', giver: 'uhl', ender: 'agna', after: ['was_there'], minLevel: 22, weight: 0.4,
-    text: 'I was at the top, and they were at the bottom. There is a part that I did not see.\n\nThe people in the hole write down what they sell. They are good at it. Ask Agna Skarn what was sold that night, south.',
+    page: 7, level: 24, name: 'Salt, One Bag', giver: 'uhl', ender: 'agna', after: ['was_there'], minLevel: 22, weight: 0.6,
+    text: 'I was at the top, and they were at the bottom. There is a part that I did not see.\n\nThe people in the hole write down what they sell. They are good at it. Go south, by the falls. There is still a table. Then ask Agna Skarn what was sold that night.',
     calls: 'There were forty steps down. There are thirty-nine. One has gone.',
     wait: 'It is Craghollow. It is south, past the falls, and past a wheel that turns by itself.',
     done: 'Seventy-two years. Here. "Lamp, one. Blanket, one. Salt, one bag. Paid." And under it, "Two, going up. One bull, ditto."\n\nUp. And nobody\'s ever written them down again. That\'s a line left open. I can\'t have that in a book.',
-    goals: [see('Ask Agna Skarn for the old book')],
+    goals: [explore('clatter_falls', 'By the falls, past the table', { r: 34 }), see('Ask Agna Skarn for the old book')],
   },
   quorum: {
-    page: 9, level: 25, name: 'Neither to Bring a Singer', giver: 'lisbet', ender: 'bodil', after: ['four_lines'], minLevel: 23, weight: 0.4,
+    page: 9, level: 25, name: 'Neither to Bring a Singer', giver: 'lisbet', ender: 'bodil', after: ['four_lines'], minLevel: 23, weight: 0.6,
     text: 'I can\'t sell that, and I don\'t want to. I can\'t say it, either. I\'m a Ledder. When I say something people feel for their purses.\n\nThere\'s one person both halls listen to, and she\'s got a whistle. Take it to Bodil.',
     calls: 'It\'s by Stanmoor! If you see Perrock, don\'t laugh at him!',
     wait: 'North, at the Ring. If you see Perrock on the way, don\'t laugh at him.',

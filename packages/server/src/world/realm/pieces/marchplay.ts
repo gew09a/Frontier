@@ -16,7 +16,7 @@ const along = (g: Ground, p: P): { s: number; aside: number } => { const x = p.x
 
 /** Six men, and between the third and the fourth of them room for one who had long arms. */
 const STAND = [-11.2, -7.9, -4.6, 4.6, 7.9, 11.2] as const, BUCKETS = 8, ROW_MS = 1700, EVERY_MS = 2600, HELD_OUT_MS = 7000, FLIES_MS = 900, TAKE_M = 2.1, GIVE_M = 2.4, UP = 0.78;
-const row = once((): Ground => openGround('highmarch', between(hall('craghollow'), place('tips'), 0.4), hall('craghollow'), (g) => [-14, -9, -5, 0, 5, 9, 14].flatMap((s) => [-1.5, 2.5].map((a) => onGround(g, s, a))), 110));
+const row = once((): Ground => openGround('highmarch', between(hall('craghollow'), place('tips'), 0.62), hall('craghollow'), (g) => [-14, -9, -5, 0, 5, 9, 14].flatMap((s) => [-1.5, 2.5, 6].map((a) => onGround(g, s, a))), 150, 2.2));
 const TA = ['Ta.', 'You\'re quick. He never moved his feet.', 'He just turned round. Like a gate.', 'We could close up. We\'ve all seen that we could.', 'Nobody\'s said it.', 'So we throw it over. We\'ve got it down to a drop.', 'Mostly it\'s my boots.', 'That\'s the lot. He\'d have said "Ta".'] as const;
 
 export const LONG_ARMS: Piece = {
@@ -62,7 +62,7 @@ export const LONG_ARMS: Piece = {
 // ── Before the Ring: one goat, two gates ────────────────────────────────────────
 
 const GATE_S = 15, POST = 2.6, WIDE = 9.5, SHY_M = 6.5, KNOWS_M = 6, FAST = 5.4, GOALS = 3, REST_MS = 2600;
-const field = once((): Ground => openGround('highmarch', between(hall('stanmoor'), hall('ring'), 0.86), hall('ring'), (g) => [-17, -11, -5, 0, 5, 11, 17].flatMap((s) => [-8, -3, 3, 8].map((a) => onGround(g, s, a))), 110));
+const field = once((): Ground => openGround('highmarch', between(hall('stanmoor'), hall('ring'), 0.86), hall('ring'), (g) => [-17, -11, -5, 0, 5, 11, 17].flatMap((s) => [-8, -3, 3, 8].map((a) => onGround(g, s, a))), 150, 2));
 /** Whoever stands behind the gate it went in by, and what the other one makes of it. */
 const IN = [['It\'s IN! Nobody touched it! It WANTED to!', 'That was the wind!'], ['That\'s ours! It\'s the goat\'s own free will!', 'It SLIPPED!'], ['And in! And home! And DRY!', 'He\'s fed it! It smells of bun!']] as const;
 

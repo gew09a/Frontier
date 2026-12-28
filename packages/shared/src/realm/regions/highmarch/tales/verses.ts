@@ -4,20 +4,20 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Ledder's Bar, where the verses come from: what one costs, and what it costs not to have one. Levels 21 to 25. */
 export const VERSES: Readonly<Record<string, TaleDraft>> = {
   two_sixty_fours: {
-    level: 21, name: 'Two Sixty-Fours', giver: 'barto', after: ['hundredth'], minLevel: 20,
-    text: 'Barto Ledder, Verses Made to Measure! One cow for a mention, two for a deed, and I throw in the weather.\n\nSomebody left a window open at the old Tower, and the sixties have gone over the hill. Catch me seven?',
+    level: 21, name: 'Two Sixty-Fours', giver: 'barto', after: ['hundredth'], minLevel: 20, weight: 1.2,
+    text: 'Barto Ledder, Verses Made to Measure! One cow for a mention, two for a deed, and I throw in the weather.\n\nSomebody left a window open at the old Tower, and the sixties have gone over the hill. Catch me five?',
     calls: 'Corners only! And don\'t read them! They\'re not dry!',
     wait: 'Corners only, please. And if you catch yourself humming, bite on something.',
     done: 'You\'ve read them. Your lips are moving! Then you\'ll have noticed there are two sixty-fours. In Stanmoor\'s the villain limps, in Galehold\'s he squints.\n\nIt isn\'t lying, my dear friend. You wouldn\'t sell a man somebody else\'s trousers.',
-    goals: [use('song_sheet', 7, 'Sheets caught, not read', 'tollgate_tower')], pay: { gear: ['ring', 'back'] },
+    goals: [use('song_sheet', 5, 'Sheets caught, not read', 'tollgate_tower')], pay: { gear: ['ring', 'back'] },
   },
   good_excuse: {
-    level: 22, name: 'Omitted, No Funds', giver: 'lisbet', after: ['two_sixty_fours'], minLevel: 20,
-    text: 'You can pay to be in the song. And then the Chorus come round with a verse that isn\'t very nice, and you can pay not to be.\n\nThey carry them, up at the Tower. Get me six.',
+    level: 21, name: 'Omitted, No Funds', giver: 'lisbet', after: ['two_sixty_fours'], minLevel: 20,
+    text: 'You can pay to be in the song. And then the Chorus come round with a verse that isn\'t very nice, and you can pay not to be.\n\nThey carry them, up at the Tower. Get me five.',
     calls: 'If they start to hum in thirds, hit the one on the left!',
     wait: 'If they start to hum in thirds, hit the one on the left.',
     done: '"Ran from a dog, verse thirty-eight." That\'s the man who does our roof. And this one\'s only a name, with a line through it. "Skarn, Tam. Held a door. Omitted, no funds."\n\nI don\'t want to hold this pole any more.',
-    goals: [collect(['chorus_man', 'prompter'], 6, 'Verses, unpaid', 'tollgate_tower', 0.8)], pay: { gear: ['neck', 'legs'] },
+    goals: [collect(['chorus_man', 'prompter'], 5, 'Verses, unpaid', 'tollgate_tower', 0.8)], pay: { gear: ['neck', 'legs'] },
   },
   refrain: {
     level: 23, name: 'Everything Twice', giver: 'lisbet', after: ['good_excuse', 'what_they_bought'], minLevel: 23, hard: true, weight: 1.6,

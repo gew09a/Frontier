@@ -24,7 +24,7 @@ export const THIRD: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('fort_headcount', 'Fort Headcount taken')], pay: { gear: ['weapon', 'chest', 'offhand'], rarity: 'rare' },
   },
   borrowed_fire: {
-    level: 21, name: 'That\'s Not Our Beacon', giver: 'hask', after: ['umpire'], minLevel: 19, weight: 1.2,
+    level: 21, name: 'That\'s Not Our Beacon', giver: 'hask', after: ['umpire', 'other_half'], minLevel: 19, weight: 1.2,
     text: 'There\'s a beacon on the west road, at Marchgate. I was over the wall in my shirt! It was four men and a basket. "All\'s well." Every hour!\n\nA beacon\'s a promise. Tell them that. Then put it out.',
     calls: 'Say it to their faces first! And then do THAT!',
     wait: 'Say it to their faces first! What you\'re going to do! And then do THAT!',
@@ -32,7 +32,7 @@ export const THIRD: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('marchgate_beacon', 'The Marchgate Beacon put out')], pay: { gear: ['wrists', 'head', 'back'] },
   },
   cold_ear: {
-    level: 21, name: 'It Was Me That Sneezed', giver: 'tobber', after: ['fourth_man'], minLevel: 19, weight: 1.2,
+    level: 21, name: 'It Was Me That Sneezed', giver: 'tobber', after: ['fourth_man', 'umpire'], minLevel: 19, weight: 1.2,
     text: 'They\'ve a post on that hill behind me, the Cold Ear. They lie with an ear to the ground.\n\nAnd I\'m in the ground. I sneezed on Wednesday, and they dug up Alf. Clear them off?',
     calls: 'Tread heavy! Give them something to listen to!',
     wait: 'Tread heavy, when you go. It\'ll give them something to listen to.',

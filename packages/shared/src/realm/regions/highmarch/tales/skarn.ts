@@ -5,11 +5,11 @@ import type { TaleDraft } from '../../../draft.ts';
 export const SKARN: Readonly<Record<string, TaleDraft>> = {
   not_in_the_song: {
     level: 24, name: 'It\'s Got No Tune', giver: 'agna', after: ['what_they_bought'], minLevel: 22,
-    text: 'There\'s a verse in that song for a goose. We dug all the iron in it, and we\'ve not got a line.\n\nSix props have gone soft, under the Tips, and the burrowkin steal the good ones. Set six.',
+    text: 'There\'s a verse in that song for a goose. We dug all the iron in it, and we\'ve not got a line.\n\nSix props have gone soft, under the Tips, and the burrowkin steal the good ones. Set five.',
     calls: 'If it says "tock", it\'s not done! If it says nothing, walk backwards!',
     wait: 'If it says "tock", it\'s not done. If it says nothing, walk backwards.',
     done: 'Rings. Rings. That one\'s sulking, but it\'ll do its job.\n\nThat\'s forty people home for their supper on Friday. Somebody\'ll say, "Stew." And the roof stayed up. You see? It\'s got no tune, has it.',
-    goals: [use('pit_prop', 6, 'Props set', 'tips'), kill(['gallery_kin', 'gallery_fuse'], 7, 'Burrowkin sent home', 'tips')], pay: { gear: ['head', 'shoulders'] },
+    goals: [use('pit_prop', 5, 'Props set', 'tips'), kill(['gallery_kin', 'gallery_fuse'], 6, 'Burrowkin sent home', 'tips')], pay: { gear: ['head', 'shoulders'] },
   },
   two_cows: {
     level: 24, name: 'Could It Be a Dragon', giver: 'jonna', after: ['not_in_the_song'], minLevel: 22, weight: 0.8,
@@ -21,11 +21,11 @@ export const SKARN: Readonly<Record<string, TaleDraft>> = {
   },
   three_and_three: {
     level: 24, name: 'Three, and Three', giver: 'agna', after: ['what_they_bought'], minLevel: 22,
-    text: 'There\'s knocking from Number Nine. We sealed it eleven weeks ago, with Tam in it. Three, and three. That\'s "here".\n\nThere\'s old pipes on the Tips. Listen at five, and tell me what I\'m hearing.',
+    text: 'There\'s knocking from Number Nine. We sealed it eleven weeks ago, with Tam in it. Three, and three. That\'s "here".\n\nThere\'s old pipes on the Tips. Listen at four, and tell me what I\'m hearing.',
     calls: 'Count between them! It\'s what it does in between!',
     wait: 'Count between them. That\'s the thing to listen for. What it does in between.',
     done: 'Always the same gap? For an hour? Then it isn\'t a man. A man\'d stop and swear. It\'s the pump, gone on by itself.\n\nSo Nine\'s dry. So we can go in and get him. Give me a minute, I\'m going to shout at somebody.',
-    goals: [use('speaking_pipe', 5, 'Pipes listened at', 'tips')], pay: { gear: ['wrists', 'neck'] },
+    goals: [use('speaking_pipe', 4, 'Pipes listened at', 'tips')], pay: { gear: ['wrists', 'neck'] },
   },
   held_door: {
     level: 24, name: 'The Same Door', giver: 'agna', ender: 'jonna', after: ['three_and_three', 'two_cows'], weight: 1.4, minLevel: 23,

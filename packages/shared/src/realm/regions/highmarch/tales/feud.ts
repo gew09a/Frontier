@@ -5,10 +5,10 @@ import type { TaleDraft } from '../../../draft.ts';
 export const FEUD: Readonly<Record<string, TaleDraft>> = {
   umpire: {
     page: 4, level: 22, name: 'The Goat Is Still Disputed', giver: 'morrit', ender: 'bodil', after: ['nine_cows', 'ask_the_dead'], minLevel: 20, weight: 0.5,
-    text: 'You\'ve knocked a Tolm over, so you\'ll have to go in the book!\n\nThe umpire\'s at the Ring, north, by the bridge. Tell her six cows and a shout.',
+    text: 'You\'ve knocked a Tolm over, so you\'ll have to go in the book!\n\nThe umpire\'s at the Ring, north, by the bridge. Tell her five cows and a shout.',
     calls: 'And that the goat is still disputed! She\'ll close her eyes for a bit!',
     wait: 'North, over the lake. Take her something to eat. She\'s paid by both of us, so she\'s hardly paid.',
-    done: 'Six cows, one shout. I\'ll allow it. Bodil, umpire. Nobody under sixteen, nobody on the day of a funeral, and no edges.\n\nThat stone, standing by itself? There\'s thirty-one names on that. I don\'t give points for those.',
+    done: 'Five cows, one shout. I\'ll allow it. Bodil, umpire. Nobody under sixteen, nobody on the day of a funeral, and no edges.\n\nThat stone, standing by itself? There\'s thirty-one names on that. I don\'t give points for those.',
     goals: [see('Report to the umpire at the Ring')],
   },
   wet_loaf: {
@@ -29,19 +29,19 @@ export const FEUD: Readonly<Record<string, TaleDraft>> = {
   },
   same_nine_cows: {
     level: 23, name: 'The Same Nine Cows', giver: 'ulla', after: ['other_half'], minLevel: 21,
-    text: 'The Varrick have had nine of my cows, off the Upper Grazings! The red one\'s Duchess.\n\nBring me six. Leave the calves. The green on their ears comes off with spit.',
+    text: 'The Varrick have had nine of my cows, off the Upper Grazings! The red one\'s Duchess.\n\nBring me five. Leave the calves. The green on their ears comes off with spit.',
     calls: 'And shout "TOLM"! It\'s a short name, you\'ve got to lean on it!',
     wait: 'And shout "TOLM". It\'s a short name, you\'ve got to lean on it.',
-    done: 'Six! Fat as bishops. Duchess was at the gate before I\'d got my boots on. She\'d let herself in.\n\nI\'ll deny this, but when they\'ve got her, over there, I ask people how she\'s looking.',
-    goals: [use('painted_cow', 6, 'Cows led home, again', 'upper_grazings'), kill(['varrick_raider', 'varrick_seer'], 6, 'Varrick raiders knocked flat', 'upper_grazings')], pay: { gear: ['chest', 'waist'] },
+    done: 'Five! Fat as bishops. Duchess was at the gate before I\'d got my boots on. She\'d let herself in.\n\nI\'ll deny this, but when they\'ve got her, over there, I ask people how she\'s looking.',
+    goals: [use('painted_cow', 5, 'Cows led home, again', 'upper_grazings'), kill(['varrick_raider', 'varrick_seer'], 6, 'Varrick raiders knocked flat', 'upper_grazings')], pay: { gear: ['chest', 'waist'] },
   },
   higher_wall: {
     level: 22, name: 'Improper Masonry', giver: 'bodil', after: ['umpire'],
-    text: 'There\'s a wall south of here, along the lake. Every night they pull a bit down, and every morning it\'s a yard higher.\n\nThe new stones have marks on. Copy me six, I want to know who to fine.',
+    text: 'There\'s a wall south of here, along the lake. Every night they pull a bit down, and every morning it\'s a yard higher.\n\nThe new stones have marks on. Copy me five, I want to know who to fine.',
     calls: 'Mind who\'s behind it! They call that "keeping an eye on it"!',
     wait: 'There\'s always somebody lying behind it, from one side or the other. They call that "keeping an eye on it".',
     done: 'Pictures. Two little men, fighting. The same two with a wall between. And here they\'ve got their backs against it, having their dinner.\n\nThat\'s no boundary. That\'s a neighbour who\'s had enough of the noise. But look at the size of the chisel.',
-    goals: [use('wall_stone', 6, 'Mason\'s marks copied', 'march_wall')], pay: { gear: ['wrists', 'feet'] },
+    goals: [use('wall_stone', 5, 'Mason\'s marks copied', 'march_wall')], pay: { gear: ['wrists', 'feet'] },
   },
   no_edges: {
     level: 25, name: 'No Edges', giver: 'bodil', after: ['quorum'], minLevel: 23,
