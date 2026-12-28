@@ -1,7 +1,7 @@
 import { DUNGEONS, rect, strip, wind, type DungeonDef } from '../src/index.ts';
 
 /** Nothing in it: only a ground to stand on. */
-export const none: DungeonDef = { ...DUNGEONS.drowned_abbey, gates: [], pools: [], props: [], fixtures: [], packs: [], traps: [], bosses: [], rules: [], marks: {}, turns: [], pans: [], checkpoints: [{ id: 'in', name: '', x: 0, z: -50, yaw: 0 }] };
+export const none: DungeonDef = { ...DUNGEONS.drowned_abbey, gates: [], pools: [], props: [], fixtures: [], packs: [], traps: [], bosses: [], rules: [], marks: {}, turns: [], pans: [], folk: [], checkpoints: [{ id: 'in', name: '', x: 0, z: -50, yaw: 0 }] };
 const room = (id: string): DungeonDef['rooms'][number] => ({ id, name: id, storey: 0, top: 12, roof: 'open', style: 'church' });
 const VALLEY = [[-40, -60], [35, -60], [44, 0], [38, 55], [-20, 62], [-44, 20]] as const, TERRACE = [[-60, -30], [-18, -30], [-16, 10], [-24, 30], [-60, 30]] as const;
 /** A made-up place for tests: a valley that falls from north to south, a terrace in it with a ramp, a street, a stack of rock, a house, a walk over the street, a stair round a tower, and a causeway through a mere. */

@@ -163,7 +163,11 @@ interface Core {
   covers(x: number, z: number): boolean;
   /** As if its floor went on over the edge it is nearest to. */
   goesOn(x: number, z: number): number;
+  /** The room there, or that of the edge one has just gone over. */
+  roomBy(x: number, z: number): RoomDef | null;
 }
+/** So much one floor may be above the other where they meet. */
+const MEETS_M = 2.5;
 const NONE: Piece[] = [];
 /** From this number on it is land that fills a square metre, and before it a floor. */
 const WHOLE_LAND = 1 << 20;
@@ -252,6 +256,14 @@ function coreOf(def: Pick<DungeonDef, 'floors' | 'lands'>, id: string, sheet: nu
       if (best) return heightIn(best, x, z);
       for (const l of lands) if (x > l.minX && z > l.minZ && x < l.minX + (l.cols - 1) * l.cell && z < l.minZ + (l.rows - 1) * l.cell) return l.height(x, z);
       return -Infinity;
+    },
+    roomBy(x, z) {
+      find(x, z); if (piece) return rooms.get((piece as Piece).def.room)!;
+      const over = (l: Land): RoomDef => l.rooms[l.room[cornerOf(l, x, z)]!]!; if (land) return over(land);
+      let best: Piece | null = null, d = -1.5; for (const p of near(x, z)) { const k = depthIn(p, x, z); if (k > d) { d = k; best = p; } }
+      if (best) return rooms.get(best.def.room)!;
+      for (const l of lands) if (x > l.minX && z > l.minZ && x < l.minX + (l.cols - 1) * l.cell && z < l.minZ + (l.rows - 1) * l.cell) return over(l);
+      return null;
     },
   };
 }
@@ -395,6 +407,16 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'lifts' |
   const holds = (s: readonly Pt[], x: number, z: number): boolean => { let side = 0; for (let i = 0; i < 4; i++) { const [ax, az] = s[i]!, [bx, bz] = s[(i + 1) % 4]!, c = (bx - ax) * (z - az) - (bz - az) * (x - ax); if (Math.abs(c) < 1e-7) continue; if (side === 0) side = c > 0 ? 1 : -1; else if (c > 0 !== side > 0) return false; } return true; };
   /** The tier that begins here, on whose first steps one is. */
   const lapAt = (i: number, x: number, z: number): Core | null => { const k = squareOf(x, z); if (k < 0 || !(begins[k]! & (1 << i))) return null; const l = laps[i]!.get(k); if (l) for (const q of l) if (holds(q.shape, x, z) && q.to.inside(x, z)) return q.to; return null; };
+  const roofless = (r: RoomDef | null): boolean => !r || r.roof === 'open' || r.roof === 'water' || r.roof === 'broken';
+  /**
+   * May one who is on (or has just gone over the edge of) tier `i` come down on this floor of tier `k`? What has a roof is not fallen into from outside: from under the sky
+   * one gets in where the floors meet, out of a room over its own railing as long as that is below the vault, and into a passage, which has rock all round it, only by its ends.
+   */
+  const lets = (i: number, k: number, x: number, z: number, y: number, o: number): boolean => {
+    const to = cores[k]!.roomBy(x, z); if (roofless(to)) return true;
+    const e = cores[i]?.goesOn(x, z) ?? -Infinity; if (Math.abs(e - o) <= MEETS_M) return true;
+    return e !== -Infinity && y >= e - 1.5 && to!.roof !== 'barrel' && !roofless(cores[i]!.roomBy(x, z)) && e <= to!.top;
+  };
   const heightOn = (i: number, x: number, z: number): number => {
     const c = cores[i]!;
     if (!many) { const y = c.height(x, z); return y === -Infinity ? low : y; }
@@ -403,7 +425,7 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'lifts' |
     if (y !== -Infinity) return y;
     // Over its edge: whatever is there, for whoever goes that way.
     const edge = c.goesOn(x, z) + REACH_M, bits = bitsAt(x, z); let best = low;
-    for (let k = 0; k < cores.length; k++) if (k !== i && bits & (1 << k)) { const h = cores[k]!.height(x, z); if (h <= edge && h > best) best = h; }
+    for (let k = 0; k < cores.length; k++) if (k !== i && bits & (1 << k)) { const h = cores[k]!.height(x, z); if (h <= edge && h > best && lets(i, k, x, z, edge, h)) best = h; }
     return best;
   };
   const shift = (wx: number, z: number, y: number): number => {
@@ -413,7 +435,12 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'lifts' |
     const c = cores[i]; let best = i, h = c && c.inside(x, z) ? c.height(x, z) : -Infinity;
     if (h > y + REACH_M) h = -Infinity;
     const mine = h !== -Infinity;
-    for (let k = 0; k < cores.length; k++) if (k !== i && bits & (1 << k)) { const o = cores[k]!.height(x, z); if (o !== -Infinity && o <= y + REACH_M && o > h + (mine && best === i ? REACH_M : 0)) { h = o; best = k; } }
+    // In a passage there is nothing overhead but its vault, whatever goes on above that.
+    if (mine && c!.roomBy(x, z)!.roof === 'barrel') return 0;
+    let shut = false;
+    for (let k = 0; k < cores.length; k++) if (k !== i && bits & (1 << k)) { const o = cores[k]!.height(x, z); if (o === -Infinity || o > y + REACH_M || o <= h + (mine && best === i ? REACH_M : 0)) continue; if (!mine && !lets(i, k, x, z, y, o)) { shut = true; continue; } h = o; best = k; }
+    // Past a roof: he stays with the edge he has gone over, or it would be forgotten that he is outside.
+    if (h === -Infinity && shut) return 0;
     // Nothing under him anywhere: he falls past the ground, wherever he came from.
     if (h === -Infinity) best = 0;
     return best === i ? 0 : onSheet(x, cores[best]!.sheet) - wx;
