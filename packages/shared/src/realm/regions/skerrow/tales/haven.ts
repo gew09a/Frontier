@@ -60,7 +60,7 @@ export const HAVEN: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('constant_heart', 1, 'The Constant Heart boarded', 'wrack_line')], pay: { gear: ['weapon', 'offhand'], rarity: 'rare' },
   },
   calendar: {
-    level: 18, name: 'Subject to Weather', giver: 'lyle', after: ['over_the_water'], minLevel: 17,
+    level: 18, name: 'Subject to Weather', giver: 'lyle', after: ['over_the_water'], minLevel: 17, weight: 1.2,
     text: 'They all go down on a first Thursday. It isn\'t the tides.\n\nThat crew on the beach has a timetable, in pieces, in their inside pockets. Would you get me five? I\'ve the fair copy, and I do like to compare.',
     calls: 'Inside pockets! One can hear them singing from here! It\'s rather good!',
     wait: 'Inside pockets. On a still evening one can hear them singing from here. It\'s rather good.',

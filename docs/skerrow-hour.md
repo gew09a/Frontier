@@ -36,19 +36,23 @@
 
 ## Measured
 
-The scripted player (tests/bots/valeHour.ts, `--land=skerrow --until=22`), three classes, three seeds, 27 December. Seven of the nine come out of the Sallowfen at 16, one at 18, one at 19.
+The scripted player (tests/bots/valeHour.ts, `--land=skerrow --until=22`), three classes, three seeds, 27 December, on the land that is online today. Seven of the nine come out of the Sallowfen at 16, one at 18, one at 19; nine more begin at 20.
 
 | | warrior | mage | ranger | wanted |
 |---|---|---|---|---|
 | begins at | 18 · 16 · 16 | 16 · 16 · 19 | 16 · 16 · 16 | |
-| minutes to 22 | 86 · 126 · 120 | 114 · 131 · 69 | 110 · 115 · 115 | from 18: 85, from 16: 125 |
-| level 18, 19, 20, 21 in minutes, all nine | 21.4, 21.4, 23.4, 25.3 | | | 21, 21, 22, 22 |
-| deaths, one in so many minutes | 29 · 42 · 60 | 16 · 15 · 69 | 110 · 29 · 38 | 12 |
-| things nobody ordered | 15 · 18 · 17 | 16 · 17 · 10 | 18 · 17 · 17 | one in ten minutes |
-| longest without one, minutes | 11 · 12 · 13 | 16 · 17 · 13 | 11 · 15 · 14 | 10 |
-| reading, % | 12 · 11 · 12 | 13 · 12 · 17 | 15 · 14 · 15 | under 12 |
+| minutes to 22 | 90 · 115 · 115 | 133 · 109 · 64 | 119 · 105 · 128 | from 18: 85, from 16: 125 |
+| level 18, 19, 20, 21 in minutes, all nine | 22.4, 18.6, 24.4, 24.3 | | | 21, 21, 22, 22 |
+| deaths, one in so many minutes | 90 · 38 · 57 | 13 · 22 · 16 | 59 · 52 · 21 | 12 |
+| things nobody ordered | 13 · 18 · 17 | 15 · 17 · 10 | 15 · 16 · 17 | one in ten minutes |
+| longest without one, minutes | 21 · 12 · 20 | 31 · 10 · 10 | 27 · 17 · 13 | 10 |
+| offers two levels below or above him | 0 · 0 · 0 | 0 · 0 · 1 | 0 · 0 · 0 | 0 |
+| fullest log, of 20 | 16 · 14 · 8 | 10 · 12 · 9 | 11 · 13 · 13 | never full |
+| reading, % | 11 · 12 · 11 | 10 · 15 · 13 | 11 · 14 · 11 | under 12 |
 
-All nine reach the last tide. **What does not pass:** level 21 is three minutes too long; reading is above its mark for mages and rangers, who fight more quickly and so read a larger share; there is one stretch of eleven to seventeen minutes without anybody in every evening; and from the Cape to Cold Skerry it is more than two minutes on foot with nothing near.
+From 20 on, all nine are 22 after 54 to 60 minutes (44 wanted), with 0 to 2 deaths and 7 to 8 % reading.
+
+**What does not pass:** reading is 13 to 15 % in three of nine evenings. Whoever comes at 20 needs 35 minutes for that level instead of 22, because the first pages are for 17 to 19 (since then the lamps on the Dimming are his to light from the first tide on; not measured). And the walks to Father Crake and to Cold Skerry take two to four minutes with nothing near, and in seven of nine evenings he is more than ten minutes without anybody once. That is the land: on the one that comes next, the same walkers needed 55 to 93 seconds at the longest and met somebody after 16 minutes at the latest.
 
 ## Who comes up on the way
 
