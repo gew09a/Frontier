@@ -52,7 +52,7 @@ The scripted player (tests/bots/valeHour.ts, `--land=skerrow --until=22`), three
 
 From 20 on, all nine are 22 after 54 to 60 minutes (44 wanted), with 0 to 2 deaths and 7 to 8 % reading.
 
-**What does not pass:** reading is above its mark in three of nine evenings. Whoever comes at 20 needs 35 minutes for that level instead of 22, because the first pages are for 17 to 19 (since then the lamps on the Dimming are his to light from the first tide on; not measured). And the walks to Father Crake and to Cold Skerry take two to four minutes with nothing near, in five of nine evenings more than ten without anybody. That is the land: on the one that comes next, the same walkers needed 55 to 93 seconds at the longest and met somebody after 16 minutes at the latest.
+**What does not pass:** reading is 13 to 15 % in three of nine evenings. Whoever comes at 20 needs 35 minutes for that level instead of 22, because the first pages are for 17 to 19 (since then the lamps on the Dimming are his to light from the first tide on; not measured). And the walks to Father Crake and to Cold Skerry take two to four minutes with nothing near, and in seven of nine evenings he is more than ten minutes without anybody once. That is the land: on the one that comes next, the same walkers needed 55 to 93 seconds at the longest and met somebody after 16 minutes at the latest.
 
 ## Who comes up on the way
 
