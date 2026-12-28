@@ -68,7 +68,7 @@ One stroke every **90 seconds**; forty-one of them are an hour and a minute, as 
 
 ## The ways
 
-**Careful 1490 m, 28 of 53 packs, five bosses at most, 40 to 50 minutes. Deadly 890 m, 12 packs, three bosses, 15 to 20 minutes for people who know it.** They mix as one likes; there are four forks, and at each a party has something to argue about.
+**Careful 1480 m, 28 of 53 packs, five bosses at most, 40 to 50 minutes. Deadly 840 m, 12 packs, three bosses, 15 to 20 minutes for people who know it.** They mix as one likes; there are four forks, and at each a party has something to argue about.
 
 1. **Town, or wine?** There is a second way into the abbey, tight and dark, under the mere: the **Vintners' Way**, from the Vine Gate through **Tunnock's** cellar, up his kitchen stair and out of the fireplace into the abbey's supper, from behind. How one gets in from this side has to be found out (keeper's notes).
    *Left out:* the town, Gudgeon, the causeway, six to nine packs. *The price:* what Gudgeon has; no checkpoint before the crossing; Tunnock is two levels above whoever comes from the terraces and nobody goes round him; and in the last fight the river brings her children with it: at every High Water one of her fry, two for five people.
@@ -171,7 +171,14 @@ Floors: Hythe 47 x 53 round a basin of 32 x 34 (36 and 24 now), library 28 x 32 
 
 **Where it could bore,** and what stands against it: the way back along the terraces (three of four times one jumps instead; the fallen wall in the west shows another way down); the Day Stair (15 m over the water with the whole valley on one's left, and the pages one hears before one sees them); the north side of the lake (that is where the flames end).
 
+## By ear, and what goes on by itself
+
+Shut one's eyes and one still knows where one is (client `audio/abbeyValley.ts`, sounds in `audio/recipes/abbey.ts`, words in `RoomDef.sound`). The river lies over everything that has no roof. The Fall and the choir are heard from First Sight on, 190 m away, and grow with every room; in the nave both halves of the choir sing the same bar. **At the stroke everybody is quiet, not only the enemies:** talk behind the shutters, the shears, the Press and the choir stop for nine seconds, and what is left is water. Four seconds before it a rope runs. Out in the valley one hears the bell through the hill, in the church and below it as it is. Whoever falls takes his noise along: Tunnock the Press, Averil the choir; the Great Sluice makes the Fall a trickle and the bell brighter. In the lodge there are still gulls and surf from the other side of the door. Boots know boards, mud and wet.
+These sounds are rendered when somebody comes here, and for nobody else (`late` in the sound bank).
+
+What moves without anybody meaning it (client `looks/abbeyLife.ts`, `world/keel.ts`): a lighter rows from bank to bank overhead every 74 seconds, seen and heard at the same moment by everybody; one chimney in three smokes; snails on the terraces; and at nine upper windows somebody stands and looks down, and steps back when one comes nearer than eight metres or when it rings.
+
 ## What it costs
 
-38 600 m² of ground without the houses, 53 packs with 164 heads for one and 260 for five, of whom most stand further than 60 m from anybody and sleep. One sheet of sky and no roof over the valley. Library, church, cellar, Rows and pit are places of their own that see out only where a hole is. The town: six house shapes in four washes, windows are paint, far ones 150 triangles. The dead in the sky are shadows in it, 150 real ones over the middle. On Potato no nets of light, no mirror in the mere, far shapes earlier.
+43 200 m² of ground without the houses, 53 packs with 164 heads for one and 260 for five, of whom most stand further than 60 m from anybody and sleep. One sheet of sky and no roof over the valley. Library, church, cellar, Rows and pit are places of their own that see out only where a hole is. The town: six house shapes in four washes, windows are paint, far ones 150 triangles. The dead in the sky are shadows in it, 150 real ones over the middle. On Potato no nets of light, no mirror in the mere, far shapes earlier.
 **New for the engine:** a beat with Stillness and doors, a pack that sleeps until it, a pack that is sent to a mark and comes back (candles), a ride on one's back (the boat), doors that let in and not out, waking where the others are. For the drawing side: a river sky that shivers and grows light, a Fall with two states, pages that snow.

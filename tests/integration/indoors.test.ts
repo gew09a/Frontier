@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DUNGEONS, SANDBOX, copyMoveState, createMoveState, dungeonZone, groundOf, mulberry32, stepMovement, PLAYER_RADIUS, PLAYER_SPEED, type MoveCommand, type WireDungeon } from '@frontier/shared';
+import { DUNGEONS, SANDBOX, copyMoveState, createMoveState, dungeonZone, groundOf, mulberry32, placed, stepMovement, PLAYER_RADIUS, PLAYER_SPEED, type MoveCommand, type WireDungeon } from '@frontier/shared';
 import { createDungeonCollision } from '../../packages/client/src/game/party/dungeonCollision.ts';
 import { createWorld, movePlayer, spawnPlayer, tickWorld, zoneOf } from '../../packages/server/src/sim/world.ts';
 
@@ -15,7 +15,7 @@ describe('indoors both sides walk alike', () => {
       for (const g of def.gates) if (rnd() < 0.3) life.setGate(g.id, rnd() < 0.5);
       const state: Pick<WireDungeon, 'open'> = { open: [...life.open] };
       here.apply(state as WireDungeon);
-      const f = def.floors[Math.floor(rnd() * def.floors.length)]!, [ax, az] = f.shape[0]!, [bx, bz] = f.shape[2]!, t = 0.2 + rnd() * 0.6, x = ax + (bx - ax) * t, z = az + (bz - az) * t;
+      const f = def.floors[Math.floor(rnd() * def.floors.length)]!, [ax, az] = f.shape[0]!, [bx, bz] = f.shape[2]!, t = 0.2 + rnd() * 0.6, x = placed(def, { x: ax + (bx - ax) * t, ...(f.tier ? { tier: f.tier } : {}) }), z = az + (bz - az) * t;
       if (!ground.inside(x, z)) continue;
       const a = createMoveState(x, z, 0, there), b = createMoveState(x, z, 0, here.world);
       expect(copyMoveState(b, createMoveState(0, 0, 0, there))).toMatchObject({ x: a.x, z: a.z, y: a.y });
@@ -27,7 +27,8 @@ describe('indoors both sides walk alike', () => {
         steps++;
         if (a.x !== b.x || a.y !== b.y || a.z !== b.z) throw new Error(`apart after ${i} steps from ${x.toFixed(1)}, ${z.toFixed(1)}: ${a.x},${a.y},${a.z} and ${b.x},${b.y},${b.z}`);
       }
-      expect(ground.inside(a.x, a.z)).toBe(true);
+      // Where the plan ends in water that gives everybody back, both may have gone in, and both to the same place.
+      expect(ground.inside(a.x, a.z) || (def.deeps?.some((d) => !d.shapes && a.y < d.y) ?? false), `${a.x}, ${a.z}`).toBe(true);
     }
     expect(steps).toBeGreaterThan(8000);
   });

@@ -2,13 +2,14 @@ import { DUNGEONS, groundOf, isWet, onSheet, poolLevel, trapNow, type WireDungeo
 import type { GameContext } from '../contracts.ts';
 import { outOfDoors } from './ambience.ts';
 import type { SoundName } from './bank.ts';
+import { VALLEY_ROOMS, createValley } from './abbeyValley.ts';
 import type { Mixer, Playing } from './mixer.ts';
 
 /**
  * A dungeon by ear: what each room sounds like, doors and water when they move, the drone while a boss
  * is fighting, and warnings one hears before one looks. Which room sounds how is in its data (RoomDef.sound).
  */
-export interface Hall { /** Footsteps: am I in water here? */ wades(x: number, z: number): boolean; update(dt: number): void; dispose(): void }
+export interface Hall { /** Footsteps: am I in water here? */ wades(x: number, z: number): boolean; /** What a boot meets where the floors are not all stone. Null: whatever the ground says. */ step(x: number, z: number, sheet: number): SoundName | null; update(dt: number): void; dispose(): void }
 
 type Bed = 'hall_air' | 'rain_in' | 'water_in' | 'dread';
 const BEDS: readonly Bed[] = ['hall_air', 'rain_in', 'water_in', 'dread'];
@@ -24,6 +25,7 @@ const CALL_S = [5, 15] as const, TRAP_M = 22;
 
 export function createHall(ctx: GameContext, mix: Mixer, random: () => number = Math.random): Hall {
   const { state, bus } = ctx, level: Record<Bed, number> = { hall_air: 0, rain_in: 0, water_in: 0, dread: 0 }, playing: Partial<Record<Bed, Playing | null>> = {}, spot = { x: 0, y: 0, z: 0 }, hissed = new Map<string, number>(), alarmed = new Set<number>();
+  const valley = createValley(mix, random);
   let wait = 4;
   const at = (x: number, z: number, up = 1.5): typeof spot => { spot.x = x; spot.y = ctx.groundHeight(x, z) + up; spot.z = z; return spot; };
 
@@ -61,6 +63,7 @@ export function createHall(ctx: GameContext, mix: Mixer, random: () => number = 
   };
 
   return {
+    step: (x, z, sheet) => (state.dungeon?.id === 'drowned_abbey' ? valley.step(x, z, sheet) : null),
     wades(x, z) {
       const d = state.dungeon;
       if (!d) return false;
@@ -70,7 +73,7 @@ export function createHall(ctx: GameContext, mix: Mixer, random: () => number = 
     },
     update(dt) {
       const d = state.dungeon, me = state.me;
-      const room = d && me ? ROOMS[groundOf(d.id).roomAt(onSheet(me.x, me.sheet), me.z)?.sound ?? 'drip'] ?? ROOMS.drip! : me?.sheet && outOfDoors(me.x, me.z) > CAVE_FROM_M ? CAVE : null, fight = d !== null && Object.values(d.bosses).includes('fight');
+      const own = d?.id === 'drowned_abbey' ? VALLEY_ROOMS : null, word = d && me ? groundOf(d.id).roomAt(onSheet(me.x, me.sheet), me.z)?.sound ?? 'drip' : 'drip', room = d && me ? own?.[word] ?? ROOMS[word] ?? ROOMS.drip! : me?.sheet && outOfDoors(me.x, me.z) > CAVE_FROM_M ? CAVE : null, fight = d !== null && Object.values(d.bosses).includes('fight');
       for (const n of BEDS) {
         const want = !room ? 0 : n === 'dread' ? (fight ? 1 : 0) : (room.beds[n] ?? 0) * (fight ? 0.6 : 1);
         level[n] += (want - level[n]) * Math.min(1, dt * (n === 'dread' && fight ? 1.6 : 0.8));
@@ -78,6 +81,7 @@ export function createHall(ctx: GameContext, mix: Mixer, random: () => number = 
         if (level[n] < 0.02) { if (v) { v.stop(1.2); playing[n] = null; } continue; }
         if (!v || v.done) playing[n] = mix.play(n, { start: level[n] }); else v.set(level[n], 1);
       }
+      valley.update(dt, d, me, fight, state.serverNow());
       if (!me || !room) return;
       if (d) traps(d, me.x, me.z);
       if (d) for (const p of DUNGEONS[d.id].pools) { const w = d.pools[p.id]; if (w?.alarm && !alarmed.has(w.alarm[1])) { alarmed.add(w.alarm[1]); mix.play(p.look === 'flour' ? 'flame_breath' : 'water_rush', { gain: 0.9, prio: 5 }); } }
@@ -87,6 +91,6 @@ export function createHall(ctx: GameContext, mix: Mixer, random: () => number = 
       const a = random() * Math.PI * 2, far = 7 + 14 * random();
       mix.play(room.calls[Math.floor(random() * room.calls.length)]!, { at: at(me.x + Math.sin(a) * far, me.z + Math.cos(a) * far, 3), prio: 1, gain: 0.5 + 0.4 * random() });
     },
-    dispose() { for (const off of offs) off(); for (const n of BEDS) playing[n]?.stop(0.05); },
+    dispose() { valley.dispose(); for (const off of offs) off(); for (const n of BEDS) playing[n]?.stop(0.05); },
   };
 }

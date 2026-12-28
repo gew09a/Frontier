@@ -196,6 +196,6 @@ export function playThrough(written: DungeonDef): { done: Set<string>; rooms: Se
 }
 
 /** Metres on foot from one place to another with these gates open, for tests and tools. */
-export function walkingDistance(def: DungeonDef, open: ReadonlySet<string>, ax: number, az: number, bx: number, bz: number): number {
-  return wayLength(navField(buildNav(dungeonWorld(def, open), groundFor(def).inside), bx, bz, 500), ax, az);
+export function walkingDistance(def: DungeonDef, open: ReadonlySet<string>, ax: number, az: number, bx: number, bz: number, most = 500): number {
+  return wayLength(navField(buildNav(dungeonWorld(def, open), groundFor(def).inside), bx, bz, most), ax, az);
 }

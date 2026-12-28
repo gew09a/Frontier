@@ -27,7 +27,7 @@ const amber: Paint = { c: '#ffb14e', glow: 0.8, v: 0.05, top: 0 };
 
 // ── Penny Street: six houses in four washes, each a little out of true ──
 const WASH = ['#9a8a6e', '#86795f', '#a08d78', '#7d7768'];
-const HOUSES: Readonly<Record<string, (v: number) => HouseSpec>> = {
+export const HOUSE_SPECS: Readonly<Record<string, (v: number) => HouseSpec>> = {
   a: (v) => ({ w: 8.2, d: 5.6, wall: 5.6, rise: 3.2, floor: 2.9, jetty: 0.3, gableFront: false, footing: 0.9, shutter: null, plaster: WASH[v]!, roof: { kind: 'slate', color: slate[v]!, over: 0.4, ends: 0.3 }, doorX: -2.2, windows: [[0.4, 1.9], [2.7, 1.9], [-2.6, 4.4], [0, 4.4], [2.6, 4.4]], side: [[0, 4.4]], chimney: [2.9, -1, 9.8] }),
   b: (v) => ({ w: 6.2, d: 5.4, wall: 7.9, rise: 3, floor: 2.9, jetty: 0.36, gableFront: false, footing: 0.8, shutter: null, plaster: WASH[(v + 1) % 4]!, roof: { kind: 'slate', color: slate[(v + 2) % 4]!, over: 0.36, ends: 0.3 }, doorX: 1.6, windows: [[-1.1, 1.9], [-1.7, 4.3], [1.4, 4.3], [-1.7, 6.8], [1.4, 6.8]], side: [[0.6, 4.3], [-0.6, 6.8]], chimney: [-2, 0.6, 11.6] }),
   c: (v) => ({ w: 5, d: 6.1, wall: 8.6, rise: 4, floor: 3, jetty: 0.42, gableFront: true, footing: 0.8, shutter: null, plaster: WASH[(v + 2) % 4]!, roof: { kind: 'slate', color: slate[(v + 1) % 4]!, over: 0.36, ends: 0.4 }, doorX: -1.1, windows: [[1.1, 1.9], [-1, 4.5], [1.1, 4.5], [0, 7.2], [0, 9.8]], side: [[1.4, 4.5], [-1.2, 7.2]], chimney: [1.5, -1.8, 13] }),
@@ -58,8 +58,8 @@ function lean(o: HouseSpec): Prop {
   if (!o.noDoor) { const dx = o.doorX ?? 0, dw = o.doorW ?? 1.3, dh = o.doorH ?? 2.45; for (const [x, w, h, y] of [[dx - dw / 2 - 0.07, 0.15, dh + 0.1, 0], [dx + dw / 2 + 0.07, 0.15, dh + 0.1, 0], [dx, dw + 0.3, 0.16, dh + 0.02]] as const) wood.push(xf(block(w, h, 0.22, { y0: 0, bev: 0 }), { p: [x, y, D / 2 + 0.07] })); out.push(part(join(...[0.7, dh - 0.55].map((y) => xf(block(dw * 0.8, 0.07, 0.04, { bev: 0 }), { p: [dx - dw * 0.08, y, D / 2 + 0.1] })), xf(block(0.05, 0.12, 0.08, { bev: 0 }), { p: [dx + dw * 0.33, dh * 0.45, D / 2 + 0.12] })), iron), part(xf(block(dw + 0.5, 0.22, 0.5, { y0: -0.05, bev: 0.03 }), { p: [dx, 0, D / 2 + 0.3] }), field)); }
   out.push(part(join(...wood), timber)); return out;
 }
-const town = (k: keyof typeof HOUSES): Piece => ({ variants: 4, bake: true, hide: 400, lod: 46,
-  build: (v) => sunk(BUILDS ? house(HOUSES[k]!(v), 0) : lean(HOUSES[k]!(v)), v, 2.6), plain: (v) => sunk(house(HOUSES[k]!(v), 1), v, 2.6) });
+const town = (k: keyof typeof HOUSE_SPECS): Piece => ({ variants: 4, bake: true, hide: 400, lod: 46,
+  build: (v) => sunk(BUILDS ? house(HOUSE_SPECS[k]!(v), 0) : lean(HOUSE_SPECS[k]!(v)), v, 2.6), plain: (v) => sunk(house(HOUSE_SPECS[k]!(v), 1), v, 2.6) });
 
 // ── The vines ──
 /** Four metres of dry wall, as high as a terrace, and what has begun to belly out of it. */
