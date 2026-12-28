@@ -6,7 +6,7 @@ import type { WireSquad } from './horn.ts';
 import { stillStand, whyInside } from './rules.ts';
 import type { War } from './state.ts';
 import { idsOf } from './theatre.ts';
-import type { ConvoyKind, FrontPlan, Good, Growth, LandId, NodeId, NodeState, Phase, PlotKind } from './types.ts';
+import type { ConvoyKind, FrontPlan, Good, Growth, LandId, LandMode, NodeId, NodeState, Phase, PlotKind } from './types.ts';
 
 /** The war on the wire. What a node looks like is laid out from this on both sides (`seenOf`), so that they bump into the same walls: numbers are rounded here and nowhere else. */
 export interface WireNode {
@@ -21,7 +21,7 @@ export interface WireNode {
 }
 export interface WireConvoy { id: number; kind: ConvoyKind; ours: boolean; from: NodeId; via: readonly NodeId[]; /** Metres along the present way, and m/s; 0: they stand. */ at: number; mps: number; men: number; /** Somebody has come out of the bushes. */ beset?: true; /** Theirs: they come to fight. */ hostile?: true; hurt?: number }
 /** A land as a whole. */
-export interface WireLand { id: LandId; /** 0 to 100. */ alert: number; /** Its main place is ours. */ won?: true }
+export interface WireLand { id: LandId; mode: LandMode; /** 0 to 100. */ alert: number; /** Its main place is ours. */ won?: true }
 export type FrontServerMsg =
   /** `full`: every node of every land, when somebody comes in; then those that have changed. The lands are always all of them. */
   | { t: 'front'; full: boolean; nodes: WireNode[]; lands: WireLand[] }
@@ -49,7 +49,7 @@ export function wireNode(plan: FrontPlan, w: War, id: NodeId): WireNode {
     ...(yard >= 0 ? { yard } : {}),
   };
 }
-export const wireLands = (w: War): WireLand[] => Object.entries(w.lands).map(([id, l]) => ({ id, alert: Math.round(l.alert), ...(l.wonAt !== null ? { won: true as const } : {}) }));
+export const wireLands = (w: War): WireLand[] => Object.entries(w.lands).map(([id, l]) => ({ id, mode: l.mode, alert: Math.round(l.alert), ...(l.wonAt !== null ? { won: true as const } : {}) }));
 /** The same without what only counts down: whoever compares two of them wants to know whether anything has happened. */
 export const gist = (n: WireNode): string => JSON.stringify({ ...n, fight: n.fight && { ...n.fight, next: 0 }, load: n.load && { ...n.load, ms: 0 } });
 export const wireConvoys = (w: War): WireConvoy[] => w.convoys.map((c) => ({

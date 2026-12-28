@@ -17,7 +17,7 @@ export interface FrontWar {
   /** Without orders, until nobody sees them go. */ stragglers: Set<number>;
   /** Who marches with whom, by the player's entity id, and when each may blow the horn again. */ squads: Map<number, Squad>; hornAt: Map<number, number>;
   /** Whoever works at something goes on by himself until he moves: what he has just finished, by the player's entity id. */ busy: Map<number, number>;
-  toldConvoys: string;
+  toldConvoys: string; toldLands: string;
   /** Zone time at which somebody last did something for a node or a wagon, by entity id: they get something for it. */
   hands: Map<string, Map<number, number>>;
   /** Nodes to be laid out before anybody gets there, and when the next one is. */ ahead: NodeId[]; aheadAt: number;
