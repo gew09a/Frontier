@@ -103,7 +103,7 @@ export function* runnerSteps(f: giants.Form, skin: Skin, grade: 'near' | 'far' |
   const r = f.runner; if (!r) return; const fine = grade === 'near', close = grade !== 'far', light = lampLight(lamps), { x: X, z: Z } = f.giant, line: Line[] = [], step = fine ? 1.9 : 6; let s = 0;
   for (let a = r.from - 0.05; a < r.to + 0.10; a += step / giants.runnerOut(r, a)) { const o = giants.runnerOut(r, a); line.push({ x: X + Math.sin(a) * o, y: giants.runnerHigh(r, a), z: Z + Math.cos(a) * o, a, s }); s += step; }
   // Where it runs out on the shelf its sides go under the floor there.
-  const s0 = r.shelf, top = (x: number, z: number): number => { const y = giants.runnerTop(f, x, z), d = Math.hypot(x - s0.x, z - s0.z) / s0.r; return d < 0.88 ? Math.min(y, giants.shelfTop(f, x, z, false) - 0.12) : y; };
+  const s0 = r.shelf, top = (x: number, z: number): number => { const y = giants.runnerTop(f, x, z), d = Math.hypot(x - s0.x, z - s0.z) / s0.r; return d < 1 && y > -1e9 ? mix(y, Math.min(y, giants.shelfTop(f, x, z, false) - 0.12), smooth(1, 0.88, d)) : y; };
   vine(line, boards, fine, 1, light, top); yield 0.1;
   const up = upperOf(f), over: Line[] = []; s = 0; for (let i = 0; i < up.length; i += fine ? 1 : 3) { const u = up[i]!, l = over[over.length - 1]; if (l) s += Math.hypot(u.x - l.x, u.y - l.y, u.z - l.z); over.push({ ...u, s }); }
   vine(over, skin, fine, 1, light, null); yield 0.2;
