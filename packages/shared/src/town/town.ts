@@ -66,7 +66,7 @@ export function* townSteps(asked: TownInput, given: TownLand, look: { culture: C
   // ── Round it, and at the gates ──
   const mid: Pt = market ?? o, boxes: Rect[] = plots.map(boxOfPlot), open = market ? hypot(market.hx, market.hz) : 8, gates: Door[] = []; let rim: readonly Pt[] | null = null, r = plots.reduce((m, p) => Math.max(m, ...p.quad.map((q) => far(q, o))), open + 4);
   if (o.wall && plots.length > 0) {
-    const wall = yield* encloseSteps(o.wall, mid, boxes, here.map((s) => ({ points: s.line.points as Pt[], half: s.half + s.more, inner: s.kind !== 'main' })), open, luck('wall'));
+    const wall = yield* encloseSteps(o.wall, mid, boxes, here.map((s) => ({ points: s.line.points as Pt[], half: s.half + s.more, inner: s.kind !== 'main' })).concat(o.postern === undefined ? [] : [{ points: Array.from({ length: Math.ceil(r * 0.7) }, (_, i): Pt => ({ x: mid.x + sin(o.postern!) * (open + 6 + i * 2), z: mid.z + cos(o.postern!) * (open + 6 + i * 2) })), half: 1.4, inner: false }]), open, luck('wall'));
     yield;
     const roads = here.filter((s) => s.kind === 'main').map((s) => s.line);
     for (const q of wall.pieces) { const w = base.places ? { ...q, kind: gateAt(q.kind, q, roads, o.stage) } : q; g.structures.push(w); g.block({ x: w.x, z: w.z, yaw: w.yaw, ...halvesOf(w.kind, w.s) }); } gates.push(...wall.gates); rim = wall.line; r = Math.max(r, ...wall.line.map((p) => far(p, o)));

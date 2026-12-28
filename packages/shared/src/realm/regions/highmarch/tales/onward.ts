@@ -28,7 +28,7 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Pay Agna Skarn at Craghollow')], pay: { goods: { potion: 2 } },
   },
   all_the_hats: {
-    level: 24, name: 'They Come Up With Hats On', giver: 'bastian', ender: 'rolf', after: ['not_in_the_song'], minLevel: 23, weight: 0.4,
+    level: 24, name: 'They Come Up With Hats On', giver: 'bastian', ender: 'rolf', after: ['two_cows'], minLevel: 23, weight: 0.4,
     text: 'The ponies won\'t go near the Shaft Head. They stand there and look up.\n\nThere\'s Rolf up top. He\'s sent me a note. "Has anybody down there got a hat." That\'s all it says. Go up and see what he means.',
     calls: 'Hold on to your hat!',
     wait: 'Northeast, at the top of the shaft. Keep a hand on your hat, if the ponies are right.',
