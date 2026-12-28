@@ -10,7 +10,7 @@ import { UNAVAILABLE } from '../http/errors.ts';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { describeFault, type Fault } from '../sim/faults.ts';
 import { abandonPlayer, hasUnfinished, reclaimPlayer } from '../sim/reclaim.ts';
-import { despawnPlayer, partWith, spawnCharacter, spawnPlayer, uniqueName, zoneOf, type World } from '../sim/world.ts';
+import { despawnPlayer, makeReady, partWith, spawnCharacter, spawnPlayer, uniqueName, zoneOf, type World } from '../sim/world.ts';
 import { forgetParty, isMuted } from '../world/party/parties.ts';
 import type { Zone } from '../sim/zone.ts';
 import { wholeWorld } from '../world/living.ts';
@@ -297,6 +297,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
       await p.saver.settled(id);
       const saved = await p.characters.open(who.accountId, id);
       if (!saved) return kick(s, 'not_found', 'That character does not exist.');
+      await makeReady(world, saved.state.zone, saved.state.at);
       if (s.closed) return;
       if (closing) return kick(s, 'unavailable', UNAVAILABLE);
       const { zone, player } = spawnCharacter(world, saved);
