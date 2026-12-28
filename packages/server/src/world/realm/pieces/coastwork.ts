@@ -1,4 +1,4 @@
-import { PLACES, contSlope, depthAt, resolveCollisions, siteById, taleCoins, taleXp, waterAt, type Goods, type PlaceId } from '@frontier/shared';
+import { FOOTPRINTS, PLACES, contSlope, depthAt, planOf, resolveCollisions, roundOf, siteById, taleCoins, taleXp, waterAt, type Goods, type PlaceId } from '@frontier/shared';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { calls, crewOf, extra, extrasOf, lift, next, says, stepTo, type Piece, type Run } from '../../vale/pieces.ts';
@@ -23,14 +23,20 @@ const TICK_S = 0.1;
 const ROPES = 5, GUSTS = 9, GUST_MS = 4300, HOLDS_MS = 700, SLIPS_MS = 5600, FOOT_M = 1.9, ENOUGH = 6;
 /** Which rope comes off its peg next: never the one beside the last. */
 const TURN = [2, 0, 3, 1, 4, 2, 0, 4, 1] as const;
-/** A flat piece beside the way down to the boats, and which way the row of pegs runs. */
+/** A flat piece beside the way down to the boats where nobody has built anything, and which way the row of pegs runs. */
 const yard = once((): { mid: P; dx: number; dz: number } => {
-  const a = squareOf('skerrow', 'haven'), b = squareOf('skerrow', 'hard'), all = [120, 105, 135, 90, 150].flatMap((s) => {
+  const a = squareOf('skerrow', 'haven'), b = squareOf('skerrow', 'hard'), all = [120, 105, 135, 90, 150, 75, 165, 60, 180].flatMap((s) => {
     const m = wayFrom('skerrow', a, b, s), n = wayFrom('skerrow', a, b, s + 6), d = gap(m, n) || 1, dx = (n.x - m.x) / d, dz = (n.z - m.z) / d;
-    return [9, -9, 13, -13].map((k) => ({ mid: { x: m.x - dz * k, z: m.z + dx * k }, dx, dz }));
+    return [9, -9, 13, -13, 18, -18, 24, -24].map((k) => ({ mid: { x: m.x - dz * k, z: m.z + dx * k }, dx, dz }));
   });
-  const rough = (y: { mid: P; dx: number; dz: number }): number => Math.max(...Array.from({ length: ROPES }, (_, i) => { const p = peg(y, i); return waterAt(p.x, p.z) ? 9 : contSlope(p.x, p.z); }));
-  return all.sort((x, y) => rough(x) - rough(y))[0]!;
+  // From one rope to the next one runs: a house on the way is as bad as a house on the peg.
+  const built = planOf('skerrow')!.structures.filter((s) => FOOTPRINTS[s.kind].k !== 'none');
+  const rough = (y: { mid: P; dx: number; dz: number }): number => {
+    const near = built.filter((s) => gap(s, y.mid) < 40); let worst = 0;
+    for (let i = 0; i <= ROPES - 1; i += 0.25) { const p = peg(y, i); worst = Math.max(worst, waterAt(p.x, p.z) ? 9 : contSlope(p.x, p.z)); if (near.some((s) => gap(s, p) < roundOf(s) + 1.2)) worst += 2; }
+    return worst;
+  };
+  return all.map((y) => ({ y, r: rough(y) })).sort((x, y) => x.r - y.r)[0]!.y;
 });
 const peg = (y: { mid: P; dx: number; dz: number }, i: number): P => ({ x: y.mid.x + y.dx * (i - (ROPES - 1) / 2) * 5.2, z: y.mid.z + y.dz * (i - (ROPES - 1) / 2) * 5.2 });
 
@@ -43,10 +49,10 @@ export const FRESH: Piece = {
     const s = free(zone, { x: y.mid.x - y.dz * 5, z: y.mid.z + y.dx * 5 }); extra(zone, run, 'folk_farmwife', 'Mrs Cable, Under Her Roof', s.x, s.z, Math.atan2(y.dz, -y.dx), 'cable');
   },
   tick(zone, run) {
-    const age = zone.now - run.stepAt, y = yard(), all = extrasOf(zone, run), wife = all.find((e) => what(run, e) === 'cable'), ropes = all.filter((e) => what(run, e).includes(':')), crew = crewOf(zone, run), sent = Number(run.part.get(-1) ?? 0);
+    const age = zone.now - run.stepAt, all = extrasOf(zone, run), wife = all.find((e) => what(run, e) === 'cable'), ropes = all.filter((e) => what(run, e).includes(':')), crew = crewOf(zone, run), sent = Number(run.part.get(-1) ?? 0);
     for (const e of ropes) {
       const [w, n, since, held] = what(run, e).split(':') as [string, string, string?, string?]; if (w !== 'loose') continue;
-      const p = peg(y, Number(n)), on = crew.some((c) => gap(c.move, p) < FOOT_M), h = Number(held) + (on ? TICK_S * 1000 : 0), t = zone.now - Number(since);
+      const on = crew.some((c) => gap(c.move, e.move) < FOOT_M), h = Number(held) + (on ? TICK_S * 1000 : 0), t = zone.now - Number(since);
       if (h >= HOLDS_MS) { run.done++; run.part.set(e.id, `tight:${n}`); lift(zone, e, zone.collision.height(e.move.x, e.move.z)); continue; }
       if (t > SLIPS_MS) { run.part.set(e.id, `tight:${n}`); lift(zone, e, zone.collision.height(e.move.x, e.move.z)); if (wife) says(zone, wife, 'There goes a slate! That was a good slate!'); continue; }
       // It is up off its peg, and lashing about.
@@ -56,7 +62,7 @@ export const FRESH: Piece = {
     if (run.step === 0 && age > 3200) { if (wife) says(zone, wife, 'It\'s only breathing in! Get a foot on a rope!'); next(zone, run, 'A rope that comes off its peg wants a foot on it, quickly'); }
     else if (run.step === 1) {
       if (sent < GUSTS && age > sent * GUST_MS) { const e = ropes.find((q) => what(run, q) === `tight:${TURN[sent]}`); if (e) run.part.set(e.id, `loose:${TURN[sent]}:${zone.now}:0`); run.part.set(-1, String(sent + 1)); if (sent === 4 && wife) says(zone, wife, 'Lean on it! It\'ll get bored! They always get bored!'); }
-      const first = loose[0]; run.aim = first ? peg(y, Number(what(run, first).split(':')[1])) : null;
+      const first = loose[0]; run.aim = first ? { x: first.move.x, z: first.move.z } : null;
       if (sent === GUSTS && !loose.length && age > GUSTS * GUST_MS) { if (wife) says(zone, wife, run.done >= ENOUGH ? 'There. It\'s gone to bother somebody else. You\'ll have tea.' : 'That\'s my chimney. That\'s my chimney, going to sea.'); next(zone, run, run.done >= ENOUGH ? 'It is only a wind again' : 'Something large has gone over the harbour, turning'); }
     } else if (run.step === 2 && age > 4200) return run.done >= ENOUGH ? 'good' : 'bad';
     return zone.now - run.began > 80_000 ? 'bad' : null;
