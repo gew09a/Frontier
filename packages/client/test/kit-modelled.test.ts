@@ -1,5 +1,5 @@
 // @ts-expect-error node types are not part of the client build
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { KIT_LAYER, MODELS, joiner } from '../src/render/materials/kitPage.ts';
 import { surfaceId } from '../src/render/materials/surfaces.ts';
@@ -12,6 +12,10 @@ const tris = (n: { mesh: number }): number => j.accessors[j.meshes[n.mesh]!.prim
 
 describe('the carved parts', () => {
   it('stay under a download of two megabytes', () => { expect(file.subarray(0, 4).toString()).toBe('glTF'); expect(file.length).toBeLessThan(2 * 1024 * 1024); });
+  it('are all there: nobody asks for a part that has not been carved', () => {
+    const dir = new URL('../src/render/env/kit/', import.meta.url), have = new Set(j.nodes.map((n) => n.name.replace(/(\.far|\.mid)$/, '').replace(/_\d+$/, ''))), files = readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith('.ts'));
+    for (const f of files) { const s = readFileSync(new URL(f, dir), 'utf8'); for (const m of [...s.matchAll(/\.lay\(([^{]*)\{/g)]) for (const [, name] of m[1]!.matchAll(/'(\w+)'/g)) expect(have.has(name!), `${name} in ${f}`).toBe(true); for (const [, name] of s.matchAll(/what: 'part', name: '(\w+)'/g)) expect(have.has(name!), `${name} in ${f}`).toBe(true); }
+  });
   it('are light, and lighter from afar', () => { for (const n of j.nodes) { const far = n.name.endsWith('.far'); expect(tris(n), n.name).toBeLessThanOrEqual(far ? 24 : /^(figure|founder|arm|dragon|horse|turned|pot|cloth)_/.test(n.name) ? 560 : 90); if (!far && !n.name.endsWith('.mid')) { expect(j.nodes.some((o) => o.name === `${n.name}.far`), n.name).toBe(true); expect(n.extras?.size.length, n.name).toBe(3); expect(n.extras?.mean.every((v) => v > 0 && v < 1), n.name).toBe(true); } } });
   it('are there only for whoever asks for them, in a layer nobody else has', () => { expect(MODELS).toBe(false); expect(joiner.carved).toBeNull(); expect(KIT_LAYER).toBeGreaterThan(surfaceId('mud')); });
   it('are laid where a block lay: a shape remembers through turning, bending and joining what it was', () => {
