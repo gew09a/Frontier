@@ -278,6 +278,9 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       favour(id);
       if (state.selfId !== null) channel.press(state.selfId, WORLD_ABILITIES.mount_up.id, RIDE.climbMs, use);
     },
+    horn() { d.flush(); send({ t: 'front', do: 'horn' }); },
+    give(npc, id, n) { send({ t: 'front', do: 'give', npc, id, n }); },
+    spare(npc, uid) { send({ t: 'front', do: 'spare', npc, uid }); },
     ride() {
       const { me, inv } = state; if (!me || !inv || me.state === 'dead' || !HORSES) return;
       const mine = STEEDS.filter((s) => inv.goods[s.good]), it = mine.find((s) => s.good === favourite()) ?? mine.at(-1);

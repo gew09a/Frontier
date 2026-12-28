@@ -1,5 +1,5 @@
 import { CELL_M, resolveCollisions, type EnemyId } from '@frontier/shared';
-import { foeFor, captainOf, layout, layoutBuilt, layoutKey, levelOf, muster, nodeOf, seenOf, type FrontFoe, type NodeId } from '@frontier/shared/frontline';
+import { WAR, foeFor, captainOf, layout, layoutBuilt, layoutKey, levelOf, muster, nextPlot, nodeOf, seenOf, type FrontFoe, type NodeId } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { createNpc } from '../../../sim/entities.ts';
 import { stir, type CellFigure, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
@@ -16,7 +16,7 @@ export const frontSpawn = (s: object | null | undefined): FrontSpawn | null => (
 /** Laid out when somebody comes this near to its edge: some milliseconds each. */
 const SEEN_M = 250;
 /** Whoever belongs to the captain comes back by himself while he lives; an outer camp fills up by the rules. */
-const GUARD_BACK_MS = 9 * 60_000, NEVER_MS = 24 * 3_600_000;
+const GUARD_BACK_MS = 9 * 60_000, FOLK_BACK_MS = 40 * 60_000, NEVER_MS = 24 * 3_600_000;
 
 /** Brings one node in line with what the rules say of it: walls first, then who lives there. At most one new place is laid out in a tick. */
 export function tendSite(f: FrontWar, s: Site, mayLay: boolean): boolean {
@@ -29,7 +29,7 @@ export function tendSite(f: FrontWar, s: Site, mayLay: boolean): boolean {
   }
   if (s.layout === null) return laid;
   roster(f, s);
-  const life = `${s.built}|${s.wire.gar}|${s.wire.cap}|${s.wire.tier}|${s.roster.map((c) => c.map(Number).join('')).join('.')}`;
+  const life = `${s.built}|${s.wire.gar}|${s.wire.cap}|${s.wire.tier}|${s.wire.rdy ?? 0}|${s.roster.map((c) => c.map(Number).join('')).join('.')}`;
   if (life !== s.life) { s.life = life; sorted.delete(s); stir(zone, d.x, d.z, reachOf(d.r)); }
   return laid;
 }
@@ -60,14 +60,16 @@ function sort(f: FrontWar, s: Site): Sorted {
   const known = sorted.get(s);
   if (known) return known;
   const out: Sorted = { spawns: new Map(), figures: new Map() }, l = s.layout!, d = nodeOf(f.plan, s.id), { tier } = s.wire, level = levelOf(f.plan, s.id, tier);
-  const foe = (key: string, camp: number | 'captain', man: number, role: Parameters<typeof foeFor>[0], x: number, z: number, roam: number, pair = 0): void => {
+  const foe = (key: string, camp: number | 'captain', man: number, role: Parameters<typeof foeFor>[0], x: number, z: number, roam: number, pair = 0, more: Partial<CellSpawn> = {}): void => {
     const captain = role === 'captain';
-    into(out.spawns, x, z, { key, front: s.id, camp_: camp, man, enemy: (captain ? captainOf(s.id) : foeFor(role, level, luckOf(`${d.seed}${key}`))) as EnemyId, x, z, level: captain ? level + 1 : level, roam, respawnMs: camp === 'captain' && !captain ? GUARD_BACK_MS : NEVER_MS, ...({ camp: pair }), ...(captain ? { captain: true as const } : {}) });
+    into(out.spawns, x, z, { key, front: s.id, camp_: camp, man, enemy: (captain ? captainOf(d) : foeFor(role, level, luckOf(`${d.seed}${key}`))) as EnemyId, x, z, level: captain ? level + 1 : level, roam, respawnMs: role === 'folk' || role === 'dog' ? FOLK_BACK_MS : camp === 'captain' && !captain ? GUARD_BACK_MS : NEVER_MS, ...more, ...({ camp: pair }), ...(captain ? { captain: true as const } : {}) });
   };
   const byCamp = new Map<number, FrontFoe[]>();
   for (const q of l.foes) {
     if (q.camp !== 'captain') { const m = byCamp.get(q.camp); if (m) m.push(q); else byCamp.set(q.camp, [q]); continue; }
     // The first two nodes are for one person: whoever commands there has no better men about him until the land is awake.
+    // The place itself: who lives there and who has marched in, by how awake it is (places/).
+    if (q.steps) { const ready = s.wire.rdy ?? 0; if (s.wire.phase === 'enemy' && ready >= q.steps[0] && ready <= q.steps[1]) foe(q.key, 'captain', 0, q.role, q.x, q.z, q.roam, 1000 + (q.pair ?? 0), { ...(q.mild ? { mild: true } : {}), ...(q.habit ? { habit: q.habit } : {}), ...(q.route ? { route: q.route } : {}) }); continue; }
     if (q.from > tier || (d.ring === 1 && tier < 2 && q.key.startsWith('guard.'))) continue;
     if (q.role === 'captain' ? s.wire.cap === 'out' : s.wire.phase === 'enemy') foe(q.key, 'captain', 0, q.role, q.x, q.z, q.roam);
   }
@@ -94,8 +96,11 @@ function sort(f: FrontWar, s: Site): Sorted {
   l.posts.slice(0, s.wire.gar).forEach((q, i) => figure(`post.${q.key}`, q.x, q.z, q.yaw, nameOfPerson(d.seed, `post.${q.key}`), SOLDIERS[i % SOLDIERS.length]!, { job: 'soldier', node: s.id, key: q.key }, (e) => { f.soldiers.set(e.id, freshSoldier({ post: { x: e.move.x, z: e.move.z, yaw: q.yaw }, route: q.route ?? null, node: s.id, convoy: null })); }));
   // What one can do something with: the banner of whoever has it, the stores, the shrine. A thing of the layout stands there already; this is only what F finds.
   for (const q of l.things) if (q.kind === 'banner' || q.kind === 'stores' || q.kind === 'shrine' || q.kind === 'board') thing(q.key, q.kind, q.x, q.z, q.yaw);
+  // Where somebody could lend a hand: the plot they are at, and the barracks, for whoever has gear to spare.
+  const mine = s.wire.phase === 'front' || s.wire.phase === 'pacified', next = mine ? nextPlot(s.wire.plots) : null;
+  for (const p of d.plots) if (p.kind === next || (p.kind === 'barracks' && mine && s.wire.plots.barracks === 1)) { const out = Math.min(p.d, 8) / 2 + 0.8; thing(`plot.${p.kind}.${p.kind === next ? 'raw' : 'done'}`, p.kind === next ? 'plot' : 'barracks', p.x + Math.sin(p.yaw) * out, p.z + Math.cos(p.yaw) * out, p.yaw); }
   if (s.wire.phase === 'contested' && !s.wire.keeping && !s.wire.fight?.planted) thing('banner', 'banner', d.banner.x, d.banner.z, d.banner.yaw);
-  function thing(key: string, job: 'banner' | 'stores' | 'shrine' | 'board', x: number, z: number, yaw: number): void {
+  function thing(key: string, job: keyof typeof NAMES, x: number, z: number, yaw: number): void {
     into(out.figures, x, z, { key: `${s.id}/${key}/${s.wire.phase}`, make: (zone) => { const e = createNpc(zone.nextId(), 'thing', NAMES[job](d.name), null, x, z, yaw, zone.collision, { body: 'find' }); e.kind = 'object'; e.wire.k = 'object'; return giveRole(e, { job, node: s.id, key }); } });
   }
   sorted.set(s, out);
@@ -107,7 +112,7 @@ const CALM_BACK_MS = 4 * 60_000;
 /** Which way from the fire each pair is, seen from the mouth of the camp. */
 const PAIRS = [0, 0, 2.2, -2.2, 1.2, -1.2, Math.PI] as const;
 const SOLDIERS = ['folk_corporal', 'folk_warden', 'guard', 'folk_warden', 'folk_sergeant', 'guard'] as const;
-const NAMES: Readonly<Record<'banner' | 'stores' | 'shrine' | 'board', (node: string) => string>> = { banner: (n) => `Banner of ${n}`, stores: (n) => `Stores of ${n}`, shrine: () => 'Shrine of the Crossing', board: () => 'War Board' };
+const NAMES: Readonly<Record<'banner' | 'stores' | 'shrine' | 'board' | 'plot' | 'barracks', (node: string) => string>> = { plot: () => 'Building Ground', barracks: (n) => `Barracks of ${n}`, banner: (n) => `Banner of ${n}`, stores: (n) => `Stores of ${n}`, shrine: () => 'Shrine of the Crossing', board: () => 'War Board' };
 
 export const frontLife = (f: FrontWar): LifeSource => ({
   id: 'front',

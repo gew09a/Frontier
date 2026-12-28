@@ -1,5 +1,5 @@
 /**
- * How much gear is worth in the second world (docs/FRONTLINE-GEAR.md). A leaf: imports nothing, because the oldest tables of the game ask it.
+ * How much gear is worth in the second world (on top of docs/gear.md). A leaf: imports nothing, because the oldest tables of the game ask it.
  *
  * There are no levels there. Everybody has the body of somebody of today's level 12, and what he wears lifts him to what is level 19 today, and no
  * further. So a thing's item level is its STRENGTH, 12 to 19, and says everything: what it holds goes by that number alone, whatever its colour.

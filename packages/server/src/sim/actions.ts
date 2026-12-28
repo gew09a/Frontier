@@ -3,6 +3,7 @@ import { skin } from '../world/crafts/gather.ts';
 import { craftAction } from '../world/crafts/make.ts';
 import { chooseAtFind } from '../world/finds/meet.ts';
 import { takeWay } from '../world/aldermark/ways.ts';
+import { frontAsk } from '../world/frontline/settle.ts';
 import { interact } from '../world/interact.ts';
 import { questAction } from '../world/questGiver.ts';
 import { consumeGood } from '../world/purse.ts';
@@ -23,7 +24,7 @@ import type { PendingAction } from './control.ts';
 import type { PlayerEntity } from './entities.ts';
 import type { Zone } from './zone.ts';
 
-const HANDS: ReadonlySet<PendingAction['msg']['t']> = new Set(['cast', 'auto', 'interact', 'useGood', 'fly', 'loot', 'tool', 'skin', 'craft'] as const);
+const HANDS: ReadonlySet<PendingAction['msg']['t']> = new Set(['cast', 'auto', 'interact', 'useGood', 'fly', 'loot', 'tool', 'skin', 'craft', 'front'] as const);
 /** Everything a player can do besides walking, executed in the order it was sent. */
 export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingAction): void {
   noteAction(p, msg, at);
@@ -58,6 +59,7 @@ export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingActio
     case 'useGood': consumeGood(zone, p, msg.id, at); break;
     case 'talents': learnTalents(zone, p, msg.talents); break;
     case 'respec': respec(zone, p); break;
+    case 'front': frontAsk(zone, p, msg); break;
     case 'bar': setBar(p, msg.bar); break;
   }
 }

@@ -21,6 +21,7 @@ export function onTheWay(deeds: number): { have: number; need: number } | null {
 
 /** What things are worth, for whoever had a part in them. War says when. */
 export const DEEDS = {
+  /** A beast is supper and a hide, not a deed; an old one is a story. */ wild: 2, old: 60,
   kill: 8, elite: 30, champion: 90, boss: 250,
   camp: 80, captain: 200, banner: 300, wagon: 150, raid: 100, load: 6, plot: 40,
 } as const;
