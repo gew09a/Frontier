@@ -1,4 +1,5 @@
 import { AT_HOME, CLOSE_M, AURAS, GCD_MS, INPUT_RATE, SLIDE_CAST_MS, SPELL_QUEUE_MS, empowering, hasted, needsAgreement, resolveAbility, type Ability, type AbilityDef, type CastFailReason } from '@frontier/shared';
+import { strikeWithArms } from '../../world/frontline/gear/arms.ts';
 import { finishWork } from '../../world/interact.ts';
 import { getOff } from '../../world/riding.ts';
 import type { CastIntent } from '../control.ts';
@@ -161,6 +162,7 @@ function release(zone: Zone, p: PlayerEntity, def: Ability, target: number | nul
   if (def.cooldownMs > 0) p.self.cds = { ...p.self.cds, [def.id]: round1(at + def.cooldownMs) };
   if (def.effects.some((e) => e.t === 'damage' || e.t === 'taunt' || e.t === 'interrupt' || e.t === 'field' || (e.t === 'aura' && def.target === 'enemy') || (e.t === 'pet' && e.order === 'strike'))) dropPeacefulAuras(zone, p);
   fireAbility(zone, p, def, target);
+  if (def.anyone) strikeWithArms(zone, p, def);
 }
 
 /** Attacking someone means you are fighting them: no second button needed for auto-attack. */

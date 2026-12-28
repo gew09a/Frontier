@@ -1,3 +1,4 @@
+import type { AbilityDef } from '@frontier/shared';
 import { ARMS, armsIn, armsOf, type ArmsDef, type ArmsId } from '@frontier/shared/frontline';
 import { applyAura, refreshAuras, removeAuras } from '../../../sim/combat/auras.ts';
 import { recalcStats } from '../../../sim/combat/progression.ts';
@@ -40,17 +41,18 @@ export function takeUp(zone: Zone, p: PlayerEntity, e: NpcEntity): void {
   applyAura(zone, p, ARMS[there.id].aura, snapshotAttacker(p), zone.now);
 }
 
+/** He has just struck with it, or let go of it. */
+export function strikeWithArms(zone: Zone, p: PlayerEntity, def: Pick<AbilityDef, 'id' | 'impactDelayMs'>): void {
+  const held = armsHeld(p);
+  if (!held) return;
+  if (def.id === held.letGo) removeAuras(zone, p, (a) => a.def.id === held.aura);
+  else fieldOf(zone).falling.push({ p, aura: held.aura, at: zone.now + def.impactDelayMs });
+}
+
 /** Every tick, after everybody has acted: blows that have landed, hands that hold something else than a moment ago, and what has lain there long enough. */
 export function runArms(zone: Zone): void {
   const f = fields.get(zone);
   if (!f) return;
-  for (const { ev } of zone.events) {
-    if (ev.e !== 'fire' || ev.abil === null) continue;
-    const p = zone.players.get(ev.src), held = p && armsHeld(p);
-    if (!p || !held) continue;
-    if (ev.abil === held.letGo) removeAuras(zone, p, (a) => a.def.id === held.aura);
-    else if (p.activeAuras.some((a) => a.def.id === held.aura && a.def.empowers?.of.includes(ev.abil!))) f.falling.push({ p, aura: held.aura, at: ev.hitAt });
-  }
   if (f.falling.length > 0) f.falling = f.falling.filter((b) => {
     if (b.at > zone.now) return true;
     const a = b.p.activeAuras.find((x) => x.def.id === b.aura);
