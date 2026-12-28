@@ -1,4 +1,5 @@
 import { ABILITIES, RANK_NAMES, ranksOf } from '@frontier/shared';
+import { KITS, KNACKS } from '@frontier/shared/frontline';
 import { animate, div, shownOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { describe, myView } from '../logic/abilityText.ts';
@@ -39,22 +40,23 @@ export function createFeats(ui: Ui, top: HTMLElement): Part {
 
   const show = (now: number): void => {
     // A whole book at once (a talent tree, the tools of whoever builds this) is one piece of news.
-    const many = queue.length > 2 ? queue.splice(0) : null, next = many ? many.at(-1)! : queue.shift()!, def = ABILITIES[next.abil];
+    const many = queue.length > 2 ? queue.splice(0) : null, next = many ? many.at(-1)! : queue.shift()!, knack = KNACKS[next.abil], def = ABILITIES[knack ? KITS[knack.kit].pair[1] : next.abil];
     if (!def) return;
     const better = !many && next.rank > 1;
-    now_ = { ...next, since: now, until: now + (better || many ? RANK_MS : MOST_MS), done: false };
+    now_ = { ...next, since: now, until: now + (better || many || knack ? RANK_MS : MOST_MS), done: false };
     foot = '';
     plate.el.classList.remove('is-done');
-    plate.art.className = `feat__art ${iconClass('ab', next.abil)}`;
-    plate.tag.textContent = many ? `${many.length} new abilities` : better ? 'You have got better at it' : 'New ability';
-    plate.name.textContent = many ? 'More than one can count' : better && ranksOf(def) > 1 ? `${def.name} ${RANK_NAMES[next.rank]}` : def.name;
-    plate.text.textContent = many ? 'They wait in your book of abilities.' : describe(def, myView(state));
+    plate.art.className = `feat__art ${iconClass('ab', def.id)}`;
+    plate.tag.textContent = many ? `${many.length} new abilities` : knack ? `You know it now: ${KITS[knack.kit].name}` : better ? 'You have got better at it' : 'New ability';
+    plate.name.textContent = many ? 'More than one can count' : knack ? knack.name : better && ranksOf(def) > 1 ? `${def.name} ${RANK_NAMES[next.rank]}` : def.name;
+    plate.text.textContent = many ? 'They wait in your book of abilities.' : knack ? knack.text : describe(def, myView(state));
     shown(true);
     animate(plate.el, ui.calm ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, translate: '0 -26px', scale: 0.94 }, { opacity: 1, translate: '0 4px', scale: 1.01, offset: 0.7 }, { opacity: 1, translate: '0 0', scale: 1 }], 300, 'ease-out');
     if (!ui.calm) animate(plate.art, [{ filter: 'brightness(2.4)' }, { filter: 'none' }], 900);
   };
   /** What to do with it, as things stand. */
   const advice = (): string => {
+    if (KNACKS[now_!.abil]) return 'It stays with you, whichever one you hold';
     const key = keyOfEntry(state.bar, now_!.abil, ui.key), me = state.me!;
     if (now_!.rank > 1) return key ? `Still on {${key}}` : `Press {${ui.key('spellbook')}} to find it`;
     if (!key) return `Press {${ui.key('spellbook')}} and drag it onto your bar`;

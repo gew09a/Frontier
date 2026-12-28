@@ -82,7 +82,7 @@ export function installGameDebug(game: Game): GameDebug {
     },
     get world() { const w = state.world; return w ? { day: w.day, nodes: Object.fromEntries(w.nodes) } : null; },
     get bar() { return state.bar; },
-    get talents() { return state.build?.talents ?? {}; },
+    get talents() { return state.self?.talents ?? {}; },
     get quests() { return state.quests; },
     get vale() { return { log: state.tales.log, done: [...state.tales.done], known: state.self?.known ?? {}, seen: [...state.seen], area: state.area }; },
     get bank() { return state.bank?.items.map((i) => i.uid) ?? null; },

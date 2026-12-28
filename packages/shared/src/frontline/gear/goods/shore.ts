@@ -1,0 +1,33 @@
+import type { LandGoods } from './types.ts';
+
+/** What the Far Shore gives. Ids are saved with people's stores: never rename one. */
+export const SHORE_GOODS: LandGoods = {
+  land: 'shore', countries: ['f_strand', 'f_longgrass', 'f_bellows', 'f_underbough', 'f_shoulder', 'f_seat'],
+  best: 'On their captains and warlords, on beasts nobody comes home from, and a little of it round the High Seat',
+  rows: {
+    metal: [
+      ['strand_iron', 'Strand Iron', 'Strand', 'f_strand', 'hp', ['iron', 'rust', 'soot'], 'Heavy, honest, and full of sand.', 'It lies in the cliff in lumps, and the sea has started on it already. We were quicker.'],
+      ['bellows_iron', 'Bellows Iron', 'Bellows', 'f_bellows', 'power', ['blackiron', 'soot', 'iron'], 'It has been hot before, and remembers how.', 'The ground there does half the smith\'s work. The other half is getting it past the people who live on it.'],
+      ['gate_iron', 'Gate Iron', 'Gatewrought', 'f_shoulder', 'guard', ['steel', 'blackiron', 'iron'], 'Nothing has gone through it yet.', 'Out of the rock their gates are hung in. One understands why they did not bother with locks.'],
+      ['seat_iron', 'Seat Iron', 'High Seat', 'f_seat', 'crit', ['crimson', 'gold', 'blackiron'], 'It rings when nobody touches it.', 'Eight people in this whole land were allowed to wear it. We are not asking.'],
+    ],
+    timber: [
+      ['wreck_oak', 'Wreck Oak', 'Wreck Oak', 'f_strand', 'hp', ['walnut', 'iron', 'rust'], 'It has been through worse.', 'Somebody\'s ship, long before ours. Whoever it was did not get further than the beach.'],
+      ['bough_wood', 'Boughwood', 'Boughwood', 'f_underbough', 'power', ['walnut', 'bronze', 'verdigris'], 'One branch, and six people to carry it.', 'What a tree of that size calls a twig. It came down in the night and nobody slept after that.'],
+      ['gale_pine', 'Gale Pine', 'Gale Pine', 'f_shoulder', 'haste', ['steel', 'bronze', 'walnut'], 'It would rather be moving.', 'It grows in the wind up there, bent double. Cut it, and it straightens. Stand back.'],
+      ['oath_ash', 'Oath Ash', 'Oath Ash', 'f_seat', 'crit', ['crimson', 'gold', 'silver'], 'They swear by it. Now so do we.', 'From the grove where their lords are made. Every trunk has a name cut into it, and we cannot read any of them.'],
+    ],
+    fibre: [
+      ['red_flax', 'Red Flax', 'Flaxen', 'f_longgrass', 'hp', ['russet', 'wine', 'undyed'], 'Rough, warm, and the wrong colour.', 'The red in the grass. It washes out after a week, if you get a week.'],
+      ['bark_cotton', 'Bark Cotton', 'Barkspun', 'f_underbough', 'spirit', ['forest', 'teal', 'moss'], 'Soft as moss, because it is.', 'It hangs off the great trees in sheets. They wrap their children in it. It is very good.'],
+      ['lantern_silk', 'Lantern Silk', 'Lanternspun', 'f_shoulder', 'haste', ['midnight', 'teal', 'silver'], 'Holds a little light, even folded.', 'Something spins it across the tarn at night. We have only ever found the silk.'],
+      ['banner_thread', 'Banner Thread', 'Bannerspun', 'f_seat', 'crit', ['crimson', 'gold', 'midnight'], 'It was a warlord\'s colours. It still thinks so.', 'Unpicked, one thread at a time, from something they would have died for. Most of them did.'],
+    ],
+    hide: [
+      ['grass_hide', 'Long Grass Hide', 'Grasshide', null, 'hp', ['walnut', 'russet', 'dun'], 'Better than a blanket.', 'From something that lived in the high grass until it met us.'],
+      ['hound_hide', 'War Hound Hide', 'Houndhide', null, 'haste', ['soot', 'walnut', 'slate'], 'Tight, and it still wants to run.', 'They breed them for the march. It has the marks of a harness on it.'],
+      ['shoulder_hide', 'Shoulder Hide', 'Shoulderhide', null, 'guard', ['slate', 'soot', 'bronze'], 'Wind does not get through. Little else does.', 'What lives up there has a coat for a reason.'],
+      ['horned_hide', 'Horned Hide', 'Hornhide', null, 'crit', ['wine', 'bronze', 'gold'], 'Nobody was meant to have this.', 'Off one of the old ones. There are scars in it from people who were here before us.'],
+    ],
+  },
+};

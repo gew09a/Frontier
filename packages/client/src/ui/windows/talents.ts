@@ -166,7 +166,7 @@ export function createTalentWindow(ui: Ui): Part {
   ui.on('local:trainer', () => { dirty = true; });
   return {
     update() {
-      const c = state.classId, now = state.build?.talents ?? NO_TALENTS, lvl = schooling(state);
+      const c = state.classId, now = state.self?.talents ?? NO_TALENTS, lvl = schooling(state);
       if (!c) return;
       if (now !== learned) {
         // Learned what was laid out, or forgotten: start from there again.

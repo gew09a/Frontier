@@ -54,7 +54,7 @@ export function createMenu(ui: Ui, openMap: () => void, openTown: () => void): P
       const b = state.build, lvl = schooling(state);
       if (!b || (b === seen && lvl === level)) return;
       seen = b; level = lvl;
-      points = Math.max(0, pointsLeft(lvl, b.talents));
+      points = Math.max(0, pointsLeft(lvl, state.self?.talents ?? b.talents));
       lessons = state.zone === 'briarvale' || state.zone === 'continent' ? bookPages(b.classId, b.known, lvl)[0]!.lines.filter((l) => l.ready).length : 0;
       forPoints.text(String(points)); forPoints.shown(points > 0);
       forLessons.text(String(lessons)); forLessons.shown(lessons > 0);
