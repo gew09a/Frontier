@@ -3,6 +3,7 @@ import { KNOWN_CHARACTERS } from '../render/characters/index.ts';
 import { createLightRig } from '../render/env/lights.ts';
 import { createFinish } from '../render/finish.ts';
 import { applyRendererGrade, bePainted, loadSurfaces } from '../render/materials/index.ts';
+import { MODELS } from '../render/materials/kitPage.ts';
 import { scaleOf, simulate, spawnUnit } from './simulate.ts';
 
 /**
@@ -44,6 +45,8 @@ renderer.info.autoReset = false;
 // &thrift: the shaders of a machine without a graphics card.
 if (q.has('thrift')) bePainted();
 if (!q.has('plain')) await loadSurfaces();
+// &models=1: houses and what stands about them out of carved parts (render/env/kit/modelled).
+if (MODELS) await (await import('../render/env/kit/modelled/index.ts')).parts();
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(24, innerWidth / innerHeight, 0.1, 600);

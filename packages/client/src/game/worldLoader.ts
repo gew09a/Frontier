@@ -1,3 +1,4 @@
+import { MODELS } from '../render/materials/kitPage.ts';
 import { DUNGEON_IDS, HOLDS, ZONES, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { CreateModule, EnvironmentView } from '../contracts.ts';
 import { createEnvironment } from '../render/env/index.ts';
@@ -81,7 +82,7 @@ const LOADED = 0.12, BUILT = 0.85;
 /** Big sceneries have a download of their own. The Proving Field is always there: it is behind the login form. */
 const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => Steps<EnvironmentView>>>>> = {
   frontier: async () => (await import('../render/env/frontier/index.ts')).frontierSteps,
-  briarvale: async () => (await import('../render/env/vale/index.ts')).valeSteps,
+  briarvale: async () => { if (MODELS) await (await import('../render/env/kit/modelled/index.ts')).parts(); return (await import('../render/env/vale/index.ts')).valeSteps; },
   ...Object.fromEntries(DUNGEON_IDS.map((id) => [id, async () => (await import('../render/env/dungeon/index.ts')).dungeonSteps])),
   continent: async () => {
     const [land, towns, war] = await Promise.all([import('../render/env/continent/index.ts'), import('../render/env/settlements/source.ts'), import('../render/env/continent/war/feed.ts')]);

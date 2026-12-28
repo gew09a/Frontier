@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PLAIN_NAME } from '../../graphics.ts';
+import { MODELS } from '../../materials/kitPage.ts';
 import { PAINTED } from '../../materials/look.ts';
 import { WAY_NAME } from '../../materials/way.ts';
 import type { Steps } from '../../../steps.ts';
@@ -47,7 +48,14 @@ interface Order { o: ToFoundry; done: (g: THREE.BufferGeometry) => void; sent: b
 /** Its name says for which of the worlds it casts: it cannot see how the page was opened. */
 const hire = (): Worker => new Worker(new URL('./helpers.worker.ts', import.meta.url), { type: 'module', name: PAINTED ? `foundry${WAY_NAME}${PLAIN_NAME}` : 'foundry classic' });
 
+/** With `?models=1` whatever there are carved parts for is put together from them, here and not by the helper, and all else as ever. */
 export function createFoundry(helper: (() => Worker) | null = typeof Worker === 'undefined' ? null : hire): Foundry {
+  const f = foundryOf(helper); if (!MODELS) return f;
+  const { cast } = f, joiner = import('../kit/modelled/index.ts').then(async (m) => { await m.parts(); return m; }); joiner.catch((e: unknown) => { console.warn('the carved parts are missing:', e); });
+  let under = 0;
+  return { get under() { return f.under + under; }, work: f.work, dispose: f.dispose, cast(kind, v, d, done) { under++; const old = (): void => { under--; cast(kind, v, d, done); }; joiner.then((m) => { const g = m.carved(kind, v, d); if (g) { under--; done(g); } else old(); }, old).catch((e: unknown) => { console.warn(`${kind} cannot be put together`, e); }); } };
+}
+function foundryOf(helper: (() => Worker) | null): Foundry {
   const orders = new Map<number, Order>(); let next = 1, out = 0, worker: Worker | null = null, job: { q: Order; steps: Steps<THREE.BufferGeometry> } | null = null;
   const feed = (): void => { if (worker) for (const q of orders.values()) { if (out >= AHEAD) return; if (!q.sent) { q.sent = true; out++; worker.postMessage(q.o); } } };
   /** It has died: what it had is done here. */

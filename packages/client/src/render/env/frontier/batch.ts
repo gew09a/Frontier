@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { finish, type Steps } from '../../../steps.ts';
 import { PLAIN } from '../../graphics.ts';
 import { structureDepthMaterial, toonBatchMaterial } from '../../materials/index.ts';
+import { joiner } from '../../materials/kitPage.ts';
 import { KIT, type KitId, type Plume } from '../kit/structures.ts';
 import { drawn } from '../kit/plain.ts';
 import { propGeometry, propGeometrySliced } from '../kit/prop.ts';
@@ -82,10 +83,10 @@ export function* kitSteps(ids: readonly KitId[]): Steps<ReadonlyMap<string, Mode
       const key = `${id}:${v}`;
       let m = models.get(key);
       if (!m) {
-        const near = propGeometry(drawn(id, v, 0));
+        const near = joiner.carved?.(id, v, 0) ?? propGeometry(drawn(id, v, 0));
         // A big model takes a few milliseconds each way: stop for breath in between.
         yield (i + (v + 0.5) / e.variants) / ids.length;
-        const far = propGeometry(e.build(v, 1));
+        const far = joiner.carved?.(id, v, 1) ?? propGeometry(e.build(v, 1));
         // Potato takes many a far shape for near as well (kit/plain.ts): once in the batch is enough.
         m = { near: PLAIN && near.index!.count === far.index!.count ? far : near, far, plume: e.plume?.(v) ?? null };
         models.set(key, m);
