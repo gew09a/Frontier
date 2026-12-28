@@ -70,7 +70,7 @@ def wood(q, b, seed, edge=0.014, adze=0.0, chips=1.0, crook=0.012, deep=1.0, tap
     if taper: k = 1 - taper * (q[:, 0] / L * 0.5 + 0.5); p[:, 1] *= k; p[:, 2] *= k
     return p, dict(wide=wide, fine=fine, hair=hair, split=split, knot=knot, ends=ends)
 
-def paint_wood(q, p, n, cv, m, seed, base='#6b5442', grey='#8d8375', dark='#2c211a', red='#7a553a'):
+def paint_wood(q, p, n, cv, m, seed, base='#745c48', grey='#968b7c', dark='#3a2c22', red='#81603f'):
     b = rgb(base); c = np.repeat(b[None], len(q), 0)
     c = mix(c, rgb(red), 0.5 * st(-0.1, 0.8, noise(S(q, 0.7, 3, 3), seed + 21))); c = mix(c, rgb(grey), 0.62 * st(-0.25, 0.75, m['wide'] + 0.5 * noise(S(q, 1.3, 5, 5), seed + 22)))
     c = c * (1 + 0.30 * m['wide'] + 0.24 * m['fine'] + 0.10 * m['hair'])[:, None]
@@ -193,3 +193,151 @@ def pane(q, b, seed):
     cell = np.stack([np.floor(a), np.floor(c), np.zeros_like(a)], 1); t1, t2, t3 = (noise(cell * 0.73 + 0.37, seed + i) for i in (0, 1, 2)); u, v = (a % 1 - 0.5) * s, (c % 1 - 0.5) * s; p = q.copy(); p[:, 2] = 0.010 * lead + 0.012 * rim + (1 - lead) * (0.12 * (t1 * u + t2 * v) + 0.003 * noise(q * 18, seed + 5)); return p, dict(lead=lead, t=t3, t1=t1)
 def paint_pane(q, p, n, cv, m, seed):
     g = np.repeat(rgb('#d8c79a')[None], len(q), 0) * (1 + 0.42 * m['t'] + 0.16 * noise(q * 14, seed + 6))[:, None]; g = mix(g, rgb('#9fb08a'), 0.5 * st(0.1, 0.5, m['t1'])); g = g * (1 - 0.40 * np.clip(np.hypot(q[:, 0] / 0.31, q[:, 1] / 0.39) - 0.45, 0, 1))[:, None]; return mix(g, rgb('#26211d') * (1 + 0.4 * noise(q * 40, seed + 7))[:, None], m['lead'])
+
+# ── cut stone ───────────────────────────────────────────────────────────────────────
+def ashlar(q, b, seed, boss=0.018):
+    """Squared with hammer and chisel: chipped along its edges, now and then a corner gone, its face left rougher than its margin."""
+    r = np.random.default_rng(seed); p = rounded(q, b, (0.016 * (1 + 0.9 * noise(q * 6, seed + 8))).clip(0.004, None)).astype(F); face = np.zeros(len(q), np.int32); m = np.abs(q) / b
+    for i in range(3 + seed % 3):
+        n = np.sign(r.normal(0, 1, 3)) * r.uniform(0.35, 1, 3); n /= np.linalg.norm(n); o = p @ n.astype(F) - (np.abs(n) @ b) * r.uniform(0.86, 0.96) - 0.012 * noise(q * 14, seed + 60 + i); k = o > 0; p[k] -= o[k, None] * n.astype(F); face[k] = i + 1
+    for _ in range(int(16 * (b[0] + b[1]) * 2)):
+        ax = r.integers(3); s = r.choice([-1, 1], 3).astype(float); c = s * b; c[ax] = r.uniform(-1, 1) * b[ax]; R = r.uniform(0.02, 0.075); d = s.copy(); d[ax] = 0; scoop(p, (c + d / np.linalg.norm(d) * R * r.uniform(0.55, 0.9)).astype(F), R)
+    n = np.zeros_like(q); top = m.argmax(1); n[np.arange(len(q)), top] = np.sign(q[np.arange(len(q)), top]); edge = np.min(np.where(np.eye(3, dtype=bool)[top], 9, (1 - m) * b), 1); rough = st(0.028, 0.055, edge)
+    big = fbm(p * 5, seed + 3, 2); mid = noise(p * 20, seed + 4); fine = noise(p * 80, seed + 5); pits = 0.6 * st(0.60, 0.85, noise(p * 21, seed + 6)); tool = np.abs(noise(S(np.stack([p[:, 0] + p[:, 1] * 0.8, p[:, 1] - p[:, 0] * 0.8, p[:, 2]], 1), 9, 58, 9), seed + 7))
+    p += n * (0.004 * big + 0.0014 * mid + 0.0006 * fine - 0.003 * pits - 0.0024 * tool * (1 - rough) + rough * (boss * (0.55 + 0.6 * big) + 0.006 * mid))[:, None]; return p, dict(face=face, big=big, mid=mid, fine=fine, pits=pits, rough=rough, tool=tool)
+def paint_ashlar(q, p, n, cv, m, seed, base='#8f8779'):
+    r = np.random.default_rng(seed + 77); b = rgb(base) * r.uniform(0.90, 1.10); c = np.repeat(b[None], len(q), 0).astype(F); c = c * (1 + 0.16 * m['big'] + 0.03 * m['mid'] + 0.012 * m['fine'] - 0.07 * m['tool'] * (1 - m['rough']) + 0.06 * (m['face'] > 0))[:, None]
+    c = mix(c, rgb('#a1917a'), 0.42 * st(0.05, 0.7, noise(p * 2.6, seed + 31))); c = mix(c, rgb('#666c6e'), 0.42 * st(0.1, 0.7, noise(p * 2.2, seed + 32))); c = mix(c, rgb('#5c6140'), 0.32 * st(0.15, 0.6, noise(p * 5, seed + 33) + 0.4 * n[:, 1] - 0.3)); c = mix(c, rgb('#bdb8a4'), 0.40 * st(0.42, 0.72, noise(p * 4.5, seed + 34)))
+    c = c * (1 - 0.25 * m['pits'])[:, None]; return worn(c, cv, 1.0, '#d2c8b1')
+def slate(q, b, seed):
+    """Split, not sawn: it flakes in steps, and its lower end has been trimmed by eye."""
+    r = np.random.default_rng(seed); u = q[:, 0] / b[0] * 0.5 + 0.5; w = q[:, 2] / b[2]; p = rounded(q, b, 0.004).astype(F); lay = noise(S(q, 4, 0, 6), seed + 1) + 0.4 * noise(S(q, 13, 0, 17), seed + 2); step = np.floor(lay * 4) / 4; top = q[:, 1] > 0
+    p[:, 1] += top * (0.010 * step + 0.0015 * noise(q * 40, seed + 3)) + 0.012 * u ** 3 * r.uniform(0.2, 1); end = 0.026 * noise(S(q, 0, 0, 7) + seed, seed + 4) + 0.014 * noise(S(q, 0, 0, 26), seed + 5); k = st(0.55, 1.0, np.abs(w)) * r.uniform(0.02, 0.09); p[:, 0] += u ** 3 * (end - k); p[:, 2] *= 1 + 0.04 * noise(S(q, 6, 0, 0), seed + 6)
+    lip = np.abs(lay * 4 - np.round(lay * 4)); return p, dict(u=u, step=step, lip=st(0.10, 0.02, lip) * top, fine=noise(S(q, 9, 9, 60), seed + 7))
+def paint_slate(q, p, n, cv, m, seed):
+    r = np.random.default_rng(seed + 5); c = np.repeat((rgb('#747b80') * r.uniform(0.86, 1.14))[None], len(q), 0); c = c * (1 + 0.20 * m['step'] + 0.08 * m['fine'])[:, None]; c = mix(c, rgb('#8b7a66'), 0.34 * st(0.1, 0.7, noise(p * 5, seed + 11))); c = mix(c, rgb('#565c62'), 0.4 * st(0.1, 0.7, noise(p * 4, seed + 12)))
+    c = mix(c, rgb('#b9bba9'), 0.6 * st(0.45, 0.62, noise(p * 11, seed + 13))); c = mix(c, rgb('#646a45'), 0.40 * st(0.2, 0.7, noise(p * 6, seed + 14))); c = mix(c, rgb('#c3c5c0'), 0.35 * m['lip']); c = c * (0.62 + 0.38 * st(0.28, 0.6, m['u']))[:, None]; return worn(mix(c, rgb('#c9cbc4'), 0.4 * st(0.93, 1.0, m['u'])), cv, 0.7, '#d0d2cc')
+
+def plait(x, y, long, half, strands=3, w=0.30):
+    """Bands that go over and under each other, as wide as `half` lets them. Height 0..1 of the band on top, and which it is."""
+    best = np.zeros(len(x), F); who = np.zeros(len(x), int); t = x / long * 2 * np.pi
+    for s in range(strands):
+        a = t + s * 2 * np.pi / strands; yy = np.sin(a) * half * 0.66; slope = np.cos(a) * half * 0.66 * 2 * np.pi / long; d = np.abs(y - yy) / np.sqrt(1 + slope ** 2) / (half * w); h = np.sqrt(np.clip(1 - d * d, 0, 1)); over = 0.62 + 0.38 * np.sin(2 * a + 0.6); h = h * (0.55 + 0.45 * over) * (d < 1); k = h > best; best[k] = h[k]; who[k] = s + 1
+    return best, who
+def frieze(q, b, seed, wooden=False):
+    """A carved band: a plait of three between two rims. It goes on where the next one begins."""
+    r = 0.012; p = rounded(q, b, r).astype(F); front = q[:, 2] > b[2] * 0.98; h, who = plait(q[:, 0] + 0.02 * noise(q * 3, seed), q[:, 1], b[0] / 2, b[1] * 0.80); rim = st(0.80, 0.86, np.abs(q[:, 1]) / b[1]); deep = 0.045 if not wooden else 0.030
+    groove = np.abs(((h * 3.0) % 1) - 0.5) * 2; lift = np.maximum(np.where(h > 0, 0.25 + 0.75 * h, 0), rim); p[:, 2] += front * (deep * (lift - 1) - 0.003 * (h > 0) * (rim < 0.5) * st(0.75, 1.0, groove))
+    w = grain(q, seed) if wooden else (noise(q * 7, seed + 1), noise(q * 30, seed + 2), noise(q * 90, seed + 3), 0.6 * st(0.6, 0.85, noise(q * 16, seed + 4)), 0 * q[:, 0]); p += np.sign(q) * ((np.abs(q) / b > 0.98) * ((0.0016 * w[0] + 0.0012 * w[1] - 0.004 * w[3])[:, None])).astype(F)
+    for _ in range(16): g = np.random.default_rng(seed + _); c = np.array([g.uniform(-1, 1) * b[0], g.choice([-1, 1]) * b[1], b[2]]); R = g.uniform(0.02, 0.05); scoop(p, (c * np.array([1, 1 + R * 0.7 / b[1], 1 + R * 0.7 / b[2]])).astype(F), R)
+    return p, dict(front=front, lift=lift, wide=w[0], fine=w[1], hair=w[2], split=w[3] * (0.6 if wooden else 1), knot=w[4], ends=np.abs(q[:, 0]) > b[0] * 0.995, big=w[0], mid=w[1], pits=w[3], face=0 * who, rough=0 * w[0], tool=0 * w[0])
+def paint_frieze(q, p, n, cv, m, seed, wooden=False):
+    c = paint_wood(q, p, n, cv, m, seed, base='#7a5f46', grey='#8f8270') if wooden else paint_ashlar(q, p, n, cv, m, seed); return c * np.where(m['front'], 0.42 + 0.58 * st(0.0, 0.55, m['lift']), 1)[:, None]
+
+def corbel(q, b, seed):
+    """A bracket: x out from the wall, y up. Its underside rolls in to a scroll."""
+    x = q[:, 0] / b[0] * 0.5 + 0.5; t = q[:, 1] / b[1] * 0.5 + 0.5; p = rounded(q, b, 0.012).astype(F); low = 0.80 * x ** 1.5 * (1 - 0.35 * np.sin(np.pi * x) ** 2) - 0.10 * st(0.72, 0.95, x); p[:, 1] = b[1] - (1 - t) * 2 * b[1] * (1 - low); side = np.abs(q[:, 2]) / b[2]; under = t < 0.02
+    vein = np.cos(np.pi * 3 * q[:, 2] / b[2]); p[:, 1] -= under * 0.016 * vein; p[:, 2] *= 1 - 0.10 * x + 0.05 * st(0.85, 1, x); cx, cy = b[0] * 0.70, b[1] * 0.42; d = np.hypot(p[:, 0] - cx, p[:, 1] - cy); a = np.arctan2(p[:, 1] - cy, p[:, 0] - cx); curl = np.cos(a * 1.0 + d * 95) * st(0.16, 0.12, d); flat = side > 0.98; p[:, 2] += np.sign(q[:, 2]) * flat * 0.009 * curl
+    big, mid, fine = noise(p * 7, seed), noise(p * 28, seed + 1), noise(p * 85, seed + 2); p += unit(p) * (0.003 * big + 0.0014 * mid)[:, None]; return p, dict(big=big, mid=mid, fine=fine, pits=0.6 * st(0.6, 0.85, noise(p * 21, seed + 4)), face=np.zeros(len(q), int), rough=0 * big, tool=0 * big, k=np.where(flat, curl, np.where(under, vein, 0.4)))
+def paint_corbel(q, p, n, cv, m, seed): return paint_ashlar(q, p, n, cv, m, seed) * (0.72 + 0.28 * st(-0.7, 0.5, m['k']))[:, None]
+
+def turnedround(q, b, prof, seed, square=None):
+    """Turned on x: `prof` says how thick it is from 0 to 1. `square`: how much of a square is left, along it."""
+    a = np.arctan2(q[:, 1], q[:, 2]); k = np.maximum(np.abs(q[:, 1]) / b[1], np.abs(q[:, 2]) / b[2]); u = q[:, 0] / b[0] * 0.5 + 0.5; r = b[1] * prof(u, a)
+    if square is not None: s = square(u); sq = 1 / np.maximum(np.abs(np.sin(a)), np.abs(np.cos(a))); r = r * (1 - s + s * np.minimum(sq, 1.36))
+    r = r * k; return np.stack([q[:, 0], np.sin(a) * r, np.cos(a) * r], 1).astype(F), u, a, k
+def drum(q, b, seed):
+    p, u, a, k = turnedround(q, b, lambda u, a: 1 - 0.05 * (np.abs(u * 2 - 1) > 0.94) - 0.0 * a, seed); r = np.random.default_rng(seed); n = np.stack([0 * a, np.sin(a), np.cos(a)], 1) * (k > 0.99)[:, None]
+    for _ in range(16): t = r.uniform(0, 6.28); c = np.array([r.choice([-1, 1]) * b[0], np.sin(t) * b[1], np.cos(t) * b[1]]); R = r.uniform(0.03, 0.10); scoop(p, (c * (1 + R * 0.5 / b[1])).astype(F), R)
+    big, mid, fine, pits = fbm(p * 5, seed), noise(p * 24, seed + 1), noise(p * 80, seed + 2), 0.6 * st(0.6, 0.85, noise(p * 19, seed + 3)); tool = np.abs(noise(np.stack([p[:, 0] * 8, a * 14, 0 * a], 1), seed + 5)); p += n * (0.006 * big + 0.0015 * mid - 0.003 * pits - 0.002 * tool)[:, None]; return p.astype(F), dict(big=big, mid=mid, fine=fine, pits=pits, face=np.zeros(len(q), int), rough=0 * big, tool=tool)
+def capital(q, b, seed):
+    """x up: round below, square above, with two rows of leaves that curl outwards."""
+    leaf = lambda u, a: np.maximum(np.cos(a * 4) * st(0.12, 0.42, u) * (1 - st(0.44, 0.50, u)), np.cos(a * 4 + np.pi) * st(0.42, 0.72, u) * (1 - st(0.74, 0.80, u))).clip(0, 1)
+    p, u, a, k = turnedround(q, b, lambda u, a: 0.66 + 0.05 * (u < 0.09) + 0.20 * st(0.1, 0.82, u) ** 1.6 + 0.12 * leaf(u, a) * (0.5 + st(0.2, 0.75, u)), seed, lambda u: st(0.62, 0.84, u)); l = leaf(u, a); vein = np.abs(np.sin(a * 16)); p[:, 1:] *= (1 - 0.018 * (vein < 0.35) * (l > 0.1) * (k > 0.99))[:, None]
+    big, mid, fine = noise(p * 6, seed), noise(p * 26, seed + 1), noise(p * 80, seed + 2); p += unit(p) * (0.004 * big + 0.0014 * mid)[:, None]; return p.astype(F), dict(big=big, mid=mid, fine=fine, pits=0.6 * st(0.6, 0.85, noise(p * 21, seed + 4)), face=np.zeros(len(q), int), rough=0 * big, tool=0 * big, k=np.maximum(l, st(0.80, 0.84, u) + (u < 0.1)))
+def stele(q, b, seed):
+    """An upright slab, round at the head: a wheel of spirals, and rows of signs nobody reads any more. x across, y up."""
+    p = rounded(q, b, (0.022 * (1 + 0.8 * noise(q * 5, seed))).clip(0.006, None)).astype(F); x = q[:, 0] / b[0]; y = q[:, 1] / b[1]; head = b[1] * 0.30 * (1 - np.sqrt(np.clip(1 - 0.96 * x * x, 0, 1))); p[:, 1] -= head * st(0.0, 1.0, y); front = np.abs(q[:, 2]) > b[2] * 0.98
+    r = np.random.default_rng(seed); cy = b[1] * 0.56; d = np.hypot(p[:, 0], p[:, 1] - cy); a = np.arctan2(p[:, 1] - cy, p[:, 0]); R = b[0] * 0.68; wheel = (np.cos(a * 3 + np.sin(d / R * np.pi) * 5.0) > 0.25) * st(R * 0.93, R * 0.86, d) * st(R * 0.16, R * 0.24, d); ring = st(0.016, 0.008, np.abs(d - R)); cut = np.maximum(wheel * 0.9, ring)
+    for row in range(5):
+        y0 = b[1] * (0.02 - row * 0.21); xs = -b[0] * 0.72
+        while xs < b[0] * 0.72:
+            w = r.uniform(0.05, 0.085)
+            for _ in range(r.integers(1, 4)): ax, ay, bx, by = xs + r.choice([0, w * 0.5, w]), y0 + r.choice([-0.045, 0, 0.045]), xs + r.choice([0, w * 0.5, w]), y0 + r.choice([-0.045, 0.045]); L2 = (bx - ax) ** 2 + (by - ay) ** 2 + 1e-9; t = np.clip(((p[:, 0] - ax) * (bx - ax) + (p[:, 1] - ay) * (by - ay)) / L2, 0, 1); cut = np.maximum(cut, st(0.011, 0.004, np.hypot(p[:, 0] - ax - t * (bx - ax), p[:, 1] - ay - t * (by - ay))))
+            xs += w + 0.035
+    cut = cut * front * st(-0.75, -0.2, 0.5 - noise(p * 3, seed + 9)); big, mid, fine, pits = fbm(p * 4, seed + 1), noise(p * 24, seed + 2), noise(p * 80, seed + 3), 0.7 * st(0.55, 0.85, noise(p * 14, seed + 4)); p[:, 2] += np.sign(q[:, 2]) * front * (0.008 * big + 0.002 * mid - 0.004 * pits - 0.014 * cut)
+    for _ in range(18): c = np.array([r.choice([-1, 1]) * b[0], r.uniform(-1, 0.6) * b[1], r.choice([-1, 1]) * b[2]]); k = r.uniform(0.03, 0.08); scoop(p, (c * np.array([1 + k * 0.6 / b[0], 1, 1 + k * 0.6 / b[2]])).astype(F), k)
+    return p.astype(F), dict(big=big, mid=mid, fine=fine, pits=pits, face=np.zeros(len(q), int), rough=0 * big, tool=0 * big, cut=cut)
+def paint_stele(q, p, n, cv, m, seed): c = paint_ashlar(q, p, n, cv, m, seed, base='#868276') * (1 - 0.50 * m['cut'])[:, None]; return mix(c, rgb('#5a6040'), 0.45 * st(0.1, 0.8, noise(p * 3.4, seed + 40) - 0.5 * p[:, 1]))
+
+# ── more wood, straw and iron ───────────────────────────────────────────────────────
+def pole(q, b, seed):
+    """A young tree without its bark: round, a little bent, with the stumps of its twigs."""
+    a = np.arctan2(q[:, 1], q[:, 2]); k = np.maximum(np.abs(q[:, 1]) / b[1], np.abs(q[:, 2]) / b[2]); w = np.stack([q[:, 0], np.sin(a) * b[1], np.cos(a) * b[1]], 1); wide, fine, hair, split = noise(S(w, 0.9, 11, 11), seed + 1), noise(S(w, 2, 38, 38), seed + 2), noise(S(w, 5, 110, 110), seed + 3), (1 - st(0, 0.08, np.abs(noise(S(w, 0.5, 9, 9), seed + 5)))) * st(0.1, 0.4, noise(S(w, 0.8, 3, 3), seed + 6)); knot = np.zeros(len(q), F); r = np.random.default_rng(seed)
+    for _ in range(int(b[0] * 5)): t = r.uniform(-3, 3); x0 = r.uniform(-0.9, 0.9) * b[0]; d = np.hypot((q[:, 0] - x0) / 1.5, (np.mod(a - t + np.pi, 2 * np.pi) - np.pi) * b[1]); knot = np.maximum(knot, np.exp(-(d / 0.020) ** 2))
+    R = b[1] * k * (1 + 0.04 * noise(S(q, 1.7, 0, 0), seed + 7)) + (k > 0.99) * (0.004 * wide + 0.0018 * fine - 0.008 * split + 0.012 * knot); p = np.stack([q[:, 0], np.sin(a) * R, np.cos(a) * R], 1); p[:, 1] += 0.012 * noise(S(q, 0.8, 0, 0) + 3.3, seed + 11); p[:, 2] += 0.012 * noise(S(q, 0.8, 0, 0) + 9.1, seed + 12); return p.astype(F), dict(wide=wide, fine=fine, hair=hair, split=split, knot=knot, ends=np.abs(q[:, 0]) > b[0] * 0.995)
+def straw(q, b, seed):
+    """A mat of long straw, thickest in its middle and frayed out to nothing: laid over each other they are one coat."""
+    r = np.random.default_rng(seed); u = q[:, 0] / b[0] * 0.5 + 0.5; w = q[:, 2] / b[2]; top = q[:, 1] > 0; lie = q[:, 2] * (1 + 0.10 * (u - 0.5)) + 0.030 * noise(S(q, 1.6, 0, 2.2), seed + 1); c = np.stack([q[:, 0], 0 * u, lie * 30], 1); tuft = noise(S(c, 0.8, 0, 0.30), seed + 2); stalk = noise(S(c, 0.9, 0, 1.9), seed + 3); hair = noise(S(c, 1.6, 0, 4.4), seed + 4); gap = 1 - st(0, 0.13, np.abs(noise(S(c, 0.7, 0, 0.9), seed + 5)))
+    ends = 0.10 * noise(np.stack([0 * u, 0 * u, lie * 11], 1), seed + 6) + 0.09 * noise(np.stack([0 * u, 0 * u, lie * 52], 1), seed + 7); p = q.copy(); thick = (0.35 + 0.65 * st(0, 0.45, u)) * (1 - 0.80 * st(0.62, 1.0, u - ends * 0.8)) * (1 - 0.25 * np.abs(w) ** 3); p[:, 1] = -b[1] + (q[:, 1] + b[1]) * thick; p[:, 1] += top * (0.010 * tuft + 0.0050 * np.abs(stalk) + 0.0024 * hair - 0.004 * gap) * (0.4 + 0.6 * thick)
+    p[:, 0] += ends * st(0.7, 1.0, u) - 0.05 * np.abs(w) ** 3 * u; return p.astype(F), dict(tuft=tuft, straw=stalk, hair=hair, gap=gap, u=u, e=ends)
+def paint_straw(q, p, n, cv, m, seed):
+    r = np.random.default_rng(seed + 5); c = np.repeat((rgb('#a8905f') * r.uniform(0.95, 1.05))[None], len(q), 0); c = mix(c, rgb('#ccb67f'), 0.62 * st(0.0, 0.6, m['straw'])); c = mix(c, rgb('#77633c'), 0.58 * st(0.05, 0.6, -m['straw'])); c = mix(c, rgb('#8b8468'), 0.42 * st(-0.2, 0.7, m['tuft'])); c = c * (1 + 0.30 * m['hair'])[:, None]; c = mix(c, rgb('#3a2e1d'), 0.50 * m['gap'])
+    c = c * (0.94 + 0.06 * st(0.25, 0.6, m['u']))[:, None]; c = mix(c, rgb('#d8c690'), 0.12 * st(0.80, 0.98, m['u'] - m['e'] * 0.6) * st(-0.3, 0.4, m['hair'])); return mix(c, rgb('#666a45'), 0.20 * st(0.3, 0.62, noise(p * 4, seed + 51)))
+def wattle(q, b, seed):
+    """Hazel rods woven round stakes."""
+    rows = 11; y = q[:, 1] / b[1] * 0.5 + 0.5; r = np.random.default_rng(seed); k = y * rows + 0.18 * noise(S(q, 1.3, 0, 0) + np.floor(y * rows)[:, None] * 5.1, seed + 1); i = np.clip(np.floor(k), 0, rows - 1).astype(int); f = (k - i - 0.5) * 2; rod = np.sqrt(np.clip(1 - f * f, 0, 1)); s = q[:, 0] / 0.29 * np.pi; way = np.sin(s + np.pi * i); front = np.sign(q[:, 2]); stake = np.sqrt(np.clip(1 - ((np.mod(q[:, 0] + 0.145, 0.29) - 0.145) / 0.024) ** 2, 0, 1))
+    z = np.maximum(0.030 * way * front + 0.020 * rod, (stake > 0) * (0.020 * stake - 0.004)); hair = noise(np.stack([q[:, 0] * 4, k * 9, i * 3.3], 1), seed + 2); p = q.copy(); p[:, 2] = np.where(np.abs(q[:, 2]) > b[2] * 0.98, front * (z + 0.002 * hair), q[:, 2]); p[:, 0] += (np.abs(q[:, 0]) > b[0] * 0.99) * r.uniform(-0.05, 0.04, rows)[i]; return p.astype(F), dict(i=i, rod=rod, hair=hair, z=z, shade=r.uniform(0.72, 1.25, rows)[i], bark=r.uniform(0, 1, rows)[i])
+def paint_wattle(q, p, n, cv, m, seed): c = mix(np.repeat(rgb('#7d6549')[None], len(q), 0), rgb('#5a4a3c'), st(0.35, 0.6, m['bark'])) * m['shade'][:, None]; c = mix(c, rgb('#9a9080'), 0.4 * st(0, 0.6, noise(S(p, 1.5, 9, 9), seed + 9))); c = c * (1 + 0.25 * m['hair'])[:, None]; return worn(c * (0.34 + 0.66 * st(-0.012, 0.040, m['z']))[:, None], cv, 0.6, '#b8a78c')
+def plate(q, b, seed):
+    """Sheet iron, beaten flat more or less, with a border and rivets."""
+    p = rounded(q, b, 0.004).astype(F); x, y = np.abs(q[:, 0]) / b[0], np.abs(q[:, 1]) / b[1]; front = q[:, 2] > 0; e = np.minimum((1 - x) * b[0], (1 - y) * b[1]); rim = st(0.085, 0.078, e); h = 0.007 * rim + 0.007 * noise(q * 5, seed) + 0.004 * noise(q * 13, seed + 1); s = 0.13
+    for t, o, bt, bo in ((q[:, 0], q[:, 1], b[0], b[1]), (q[:, 1], q[:, 0], b[1], b[0])): d = np.hypot(np.mod(t + s / 2, s) - s / 2, np.abs(o) - (bo - 0.042)); h = np.maximum(h, h + 0.013 * np.sqrt(np.clip(1 - (d / 0.018) ** 2, 0, 1)))
+    p[:, 2] += front * h; return p.astype(F), {}
+def spike(q, b, seed):
+    """Forged to a point along x."""
+    u = q[:, 0] / b[0] * 0.5 + 0.5; k = (1 - u) ** 0.85 * 0.96 + 0.04; p = rounded(q, b, 0.012).astype(F); p[:, 1] *= k; p[:, 2] *= k; n = unit(np.stack([0 * u, p[:, 1], p[:, 2]], 1)); p += n * (0.006 * noise(S(q, 11, 7, 7), seed) + 0.0015 * noise(q * 50, seed + 1))[:, None]; p[:, 1] += 0.02 * noise(S(q, 1.5, 0, 0), seed + 3) * u; return p.astype(F), {}
+
+# ── sheets that go round: masonry, field stones, a shingled and a thatched roof ─────
+def _ring(q, LB): a = q[:, 0] / LB * 2 * np.pi; R = LB / 2 / np.pi; return np.stack([np.cos(a) * R, q[:, 1], np.sin(a) * R], 1).astype(F)
+def _cells(q, LB, rows, high, wide, r):
+    """Rows of pieces of uneven width: which one a point lies in, and how far it is from its middle and its edges."""
+    y = np.clip(q[:, 1] / high * rows, -0.49, rows - 0.51 + 1); j = np.floor(np.mod(y, rows)).astype(int); x = np.mod(q[:, 0], LB); idx = np.zeros(len(q), int); mid = np.zeros(len(q), F); hw = np.zeros(len(q), F); base = 0
+    for k in range(rows):
+        w = r.uniform(*wide, int(LB / np.mean(wide))); w = w / w.sum() * LB; e = np.concatenate([[0], np.cumsum(w)]); s = r.uniform(0, LB); on = j == k; t = np.mod(x[on] - s, LB); i = np.clip(np.searchsorted(e, t, 'right') - 1, 0, len(w) - 1); idx[on] = base + i; mid[on] = t - (e[i] + e[i + 1]) / 2; hw[on] = w[i] / 2; base += len(w)
+    return j, y - np.floor(y), idx, mid, hw, base
+def masonry(q, LB, seed, high=2.4, rows=6):
+    r = np.random.default_rng(seed); g = _ring(q, LB); wob = 0.012 * noise(g * 2.2, seed + 1); j, t, idx, dx, hw, n = _cells(q + np.stack([0 * wob, wob, 0 * wob], 1), LB, rows, high, (0.50, 1.05), r); hh = high / rows / 2; dy = (t - 0.5) * 2 * hh; e = np.minimum(hw - np.abs(dx), hh - np.abs(dy)) - 0.006 + 0.010 * noise(g * 15, seed + 2) + 0.006 * noise(g * 40, seed + 3); corner = np.hypot(np.maximum(0, np.abs(dx) - hw + 0.05), np.maximum(0, np.abs(dy) - hh + 0.05)); e = e - 0.35 * corner * r.uniform(0, 1, n)[idx]
+    big, mid, fine = fbm(g * 6 + idx[:, None] * 1.7, seed + 4), noise(g * 24, seed + 5), noise(g * 75, seed + 6); pits = 0.6 * st(0.58, 0.82, noise(g * 19, seed + 7)); out = r.uniform(-0.014, 0.022, n)[idx]; tilt = r.normal(0, 0.035, n)[idx] * dx + r.normal(0, 0.05, n)[idx] * dy; k = st(0.0, 0.026, e); h = -0.050 * (1 - k) + k * (out + tilt + 0.010 * st(0.03, 0.09, e) * (0.6 + big) + 0.004 * mid - 0.004 * pits + 0.0012 * fine) + (1 - k) * 0.006 * noise(g * 34, seed + 8)
+    p = q.copy(); p[:, 2] = h; return p, dict(g=g, k=k, big=big, mid=mid, fine=fine, pits=pits, tone=r.normal(1, 0.10, n)[idx], hue=r.uniform(-1, 1, n)[idx], y=q[:, 1])
+def rubblework(q, LB, seed, high=2.4):
+    from scipy.spatial import cKDTree
+    r = np.random.default_rng(seed); g = _ring(q, LB); sx, sy = 0.40, 0.27; nx, ny = round(LB / sx), 10; X, Y = np.meshgrid(np.arange(nx), np.arange(-1, ny + 1), indexing='ij'); P = np.stack([(X + 0.5 * (Y % 2) + r.uniform(-0.34, 0.34, X.shape)) * LB / nx, (Y + 0.5 + r.uniform(-0.30, 0.30, X.shape)) * high / ny], -1).reshape(-1, 2); n = len(P); all_ = np.concatenate([P + [o, 0] for o in (-LB, 0, LB)]); sc = np.array([0.72, 1.0]); w = q[:, :2] + 0.020 * np.stack([noise(g * 7, seed + 1), noise(g * 7, seed + 2)], 1); d, i = cKDTree(all_ * sc).query(w * sc, k=2); idx = i[:, 0] % n; sep = np.linalg.norm((all_[i[:, 0]] - all_[i[:, 1]]) * sc, axis=1); e = (d[:, 1] ** 2 - d[:, 0] ** 2) / 2 / np.maximum(sep, 1e-3) + 0.006 * noise(g * 28, seed + 3)
+    big, mid, fine = fbm(g * 6 + idx[:, None] * 1.3, seed + 4), noise(g * 24, seed + 5), noise(g * 75, seed + 6); pits = 0.6 * st(0.58, 0.82, noise(g * 19, seed + 7)); k = st(0.004, 0.032, e); h = -0.060 * (1 - k) + k * (r.uniform(-0.016, 0.030, n)[idx] + 0.030 * st(0.01, 0.11, e) + 0.012 * big + 0.003 * mid - 0.003 * pits); p = q.copy(); p[:, 2] = h; return p.astype(F), dict(g=g, k=k.astype(F), big=big, mid=mid, fine=fine, pits=pits, tone=r.normal(1, 0.13, n)[idx], hue=r.uniform(-1, 1, n)[idx], y=q[:, 1])
+def paint_masonry(q, p, n, cv, m, seed, base='#8c8475'):
+    g = m['g']; c = np.repeat(rgb(base)[None], len(q), 0) * m['tone'][:, None]; c = mix(c, rgb('#a08f72'), 0.5 * st(0.2, 1, m['hue'])); c = mix(c, rgb('#6c7375'), 0.5 * st(0.2, 1, -m['hue'])); c = c * (1 + 0.16 * m['big'] + 0.03 * m['mid'] + 0.012 * m['fine'] - 0.15 * m['pits'])[:, None]; c = mix(c, rgb('#b9b4a0'), 0.35 * st(0.45, 0.7, noise(g * 5, seed + 34))); c = mix(c, rgb('#5c6140'), 0.30 * st(0.15, 0.6, noise(g * 2.2, seed + 33)))
+    c = c * (1 - 0.22 * st(0.05, 0.6, noise(g * np.array([5, 0.5, 5], F), seed + 35)))[:, None]; return worn(mix(rgb('#4a4336') * (1 + 0.3 * m['mid'][:, None]), c, m['k']), cv, 0.9, '#cfc5ae')
+def shingled(q, LB, seed, high=2.76, rows=8):
+    """A roof from far off, y up its slope."""
+    r = np.random.default_rng(seed); g = _ring(q, LB); wob = 0.020 * noise(g * 3, seed + 1) + 0.016 * noise(g * 12, seed + 2); j, t, idx, dx, hw, n = _cells(q + np.stack([0 * wob, wob, 0 * wob], 1), LB, rows, high, (0.24, 0.44), r); u = 1 - t; k = st(0, 0.018, hw - np.abs(dx)); h = 0.055 * u * k + r.uniform(-0.006, 0.012, n)[idx] * k + 0.003 * noise(g * 30, seed + 3); p = q.copy(); p[:, 2] = h; return p.astype(F), dict(g=g, u=u, k=k, tone=r.uniform(0.74, 1.24, n)[idx], hue=r.uniform(-1, 1, n)[idx], fine=noise(np.stack([q[:, 0] * 60, q[:, 1] * 3, 0 * u], 1), seed + 4))
+def paint_shingled(q, p, n, cv, m, seed): c = np.repeat(rgb('#7f786d')[None], len(q), 0) * m['tone'][:, None]; c = mix(c, rgb('#8d7a63'), 0.4 * st(0, 1, m['hue'])); c = c * (1 + 0.16 * m['fine'])[:, None]; c = mix(c, rgb('#5f6440'), 0.35 * st(0.1, 0.6, noise(m['g'] * 2.5, seed + 9))); c = c * (0.50 + 0.50 * st(0.0, 0.30, m['u']))[:, None]; c = mix(c, rgb('#c4bdac'), 0.4 * st(0.90, 0.98, m['u'])); return mix(rgb('#241f1a')[None], c, m['k'])
+def thatchwork(q, LB, seed, high=2.4):
+    g = _ring(q, LB); c = np.stack([q[:, 0] * 30, q[:, 1] * 1.4, 0 * q[:, 0]], 1); wrap = lambda s, k: np.where(q[:, 0] > LB - 0.6, 0, 0) + noise(np.stack([g[:, 0] * k, q[:, 1] * 1.4, g[:, 2] * k], 1), s); tuft, stalk, hair = wrap(seed, 9), wrap(seed + 1, 34), wrap(seed + 2, 80); row = np.mod(q[:, 1] / 0.4 + 0.30 * wrap(seed + 3, 3) + 0.16 * wrap(seed + 4, 20), 1); h = 0.020 * tuft + 0.010 * stalk + 0.004 * hair + 0.020 * (1 - row); p = q.copy(); p[:, 2] = h; return p.astype(F), dict(g=g, tuft=tuft, straw=stalk, hair=hair, row=row)
+def paint_thatchwork(q, p, n, cv, m, seed): c = np.repeat(rgb('#a28b5b')[None], len(q), 0); c = mix(c, rgb('#c8b27c'), 0.6 * st(0, 0.6, m['straw'])); c = mix(c, rgb('#70603b'), 0.6 * st(0.05, 0.6, -m['straw'])); c = mix(c, rgb('#857f66'), 0.4 * st(-0.2, 0.7, m['tuft'])); c = c * (1 + 0.25 * m['hair'])[:, None]; c = c * (0.76 + 0.24 * st(1.0, 0.80, m['row']))[:, None]; return mix(c, rgb('#666a45'), 0.22 * st(0.2, 0.6, noise(m['g'] * 2, seed + 9)))
+
+# ── figures ─────────────────────────────────────────────────────────────────────────
+def figure(q, b, seed):
+    """One in a hood and a long robe, both hands on the pommel of a sword. x across, y up; a front and a back that meet at the sides."""
+    v = q[:, 1] / b[1] * 0.5 + 0.5; u = q[:, 0] / b[0]; s = np.sign(q[:, 2]); s[s == 0] = 1; at = lambda t: np.interp(v, *zip(*t)).astype(F)
+    w = at([(0, .47), (.03, .46), (.25, .36), (.45, .31), (.55, .29), (.66, .35), (.75, .385), (.795, .30), (.825, .165), (.86, .175), (.90, .19), (.95, .165), (.98, .10), (1, .02)]); d = at([(0, .36), (.25, .30), (.45, .25), (.55, .22), (.68, .25), (.76, .22), (.81, .16), (.86, .19), (.91, .215), (.96, .17), (1, .02)])
+    x = u * w; k = np.sqrt(np.clip(1 - np.abs(u) ** 2.3, 0, 1)); z = d * k; y = v * 2 * b[1]; H = 2 * b[1]; front = s > 0
+    def seg(ax, ay, bx, by, r): L2 = (bx - ax) ** 2 + (by - ay) ** 2; t = np.clip(((np.abs(x) - ax) * (bx - ax) + (y - ay) * (by - ay)) / L2, 0, 1); return np.sqrt(np.clip(1 - (np.hypot(np.abs(x) - ax - t * (bx - ax), y - ay - t * (by - ay)) / r) ** 2, 0, 1))
+    fold = np.cos(u * 13 + 2.2 * noise(np.stack([u * 2, v * 3, 0 * u], 1), seed) + s) * st(0.62, 0.10, v) * 0.028; cape = np.cos(u * 8 + 1.5 * noise(np.stack([u * 2, v * 2.5, 0 * u], 1), seed + 1)) * 0.030 * st(0.80, 0.3, v)
+    arm = np.maximum(seg(.33, .735 * H, .345, .60 * H, .085), seg(.345, .60 * H, .06, .565 * H, .075)); hand = seg(.0, .565 * H, .065, .565 * H, .060); blade = st(.036, .026, np.abs(x)) * st(.03, .05, v) * st(.525, .515, v); guard = st(.020, .012, np.abs(v - .515)) * st(.19, .17, np.abs(x)); belt = st(.016, .010, np.abs(v - .585)); hole = st(.105, .06, np.hypot(x, (y - .888 * H) * .80)); brim = np.exp(-((np.hypot(x, (y - .888 * H) * .80) - .125) / .022) ** 2); hem = st(.022, .014, np.abs(v - .035))
+    rel = np.where(front, fold + .10 * arm + .07 * hand * (arm < .99) + .045 * blade + .055 * guard + .012 * belt - .13 * hole + .020 * brim, cape + .02 * st(.03, 0, np.abs(np.abs(u) - .5)) * 0) + .012 * hem; big, mid, fine = fbm(np.stack([x, y, z * s], 1) * 5, seed + 2), noise(np.stack([x, y, z * s], 1) * 24, seed + 3), noise(np.stack([x, y, z * s], 1) * 80, seed + 4); pits = .7 * st(.55, .85, noise(np.stack([x, y, z * s], 1) * 14, seed + 5)); z = z + (rel + .006 * big + .002 * mid - .004 * pits) * np.maximum(k, .25)
+    p = np.stack([x * (1 + .03 * noise(np.stack([0 * v, v * 7, s], 1), seed + 6)), y - b[1], s * np.maximum(z, .004)], 1).astype(F); return p, dict(big=big, mid=mid, fine=fine, pits=pits, face=np.zeros(len(q), int), rough=0 * big, tool=0 * big, deep=np.where(front, hole + .5 * (1 - np.maximum(arm, hand)) * st(.10, .04, np.abs(x)) * 0 + .35 * st(-.4, -1, np.cos(u * 13)) * st(.6, .2, v), .35 * st(-.4, -1, np.cos(u * 8)) * st(.8, .3, v)))
+def paint_figure(q, p, n, cv, m, seed): c = paint_ashlar(q, p, n, cv, m, seed, base='#8d877a') * (1 - .72 * np.clip(m['deep'], 0, 1))[:, None]; c = c * (1 - .30 * st(.0, .5, noise(p * np.array([9, .8, 9], F), seed + 41)))[:, None]; return mix(c, rgb('#5c6342'), .45 * st(.1, .7, noise(p * 3, seed + 40) - .35 * p[:, 1] / np.abs(p[:, 1]).max()))
+def wing(q, b, seed):
+    """A folded wing: x out from the shoulder, y up."""
+    u = q[:, 0] / b[0] * .5 + .5; v = q[:, 1] / b[1] * .5 + .5; s = np.sign(q[:, 2]); hi = .62 + .36 * np.sin(u * 2.6 + .35) - .75 * np.clip(u - .72, 0, 1) ** 1.3; lo = .42 - .42 * np.sin(np.clip(u * 2.2, 0, 1.57)) + 1.25 * np.clip(u - .55, 0, 1) ** 2; y = (lo + (hi - lo) * v) * 2 * b[1] - b[1]; x = q[:, 0]; row = np.where(v > .72, 0, np.where(v > .42, 1, 2)); f = np.abs(np.mod(u * [7, 9, 8][0] * (1 + row * .18) + row * .5, 1) - .5) * 2; lap = np.where(v > .72, st(1, .72, v) * .3 + .7, np.where(v > .42, st(.72, .42, v) * .5 + .3, st(.42, 0, v) * .4)); h = .030 * (1 - .45 * v) + .012 * lap + .010 * np.sqrt(np.clip(1 - f ** 4, 0, 1))
+    big, mid, fine = fbm(q * 5, seed), noise(q * 22, seed + 1), noise(q * 80, seed + 2); p = np.stack([x, y, s * (h + .003 * big + .0015 * mid)], 1).astype(F); return p, dict(big=big, mid=mid, fine=fine, pits=.5 * st(.6, .85, noise(q * 15, seed + 4)), face=np.zeros(len(q), int), rough=0 * big, tool=0 * big, k=1 - 1.6 * st(.82, 1, f))

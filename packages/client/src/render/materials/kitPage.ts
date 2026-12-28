@@ -28,5 +28,5 @@ vec3 kitBend( vec3 n ) {
 }
 ` : '';
 export const KIT_WEAR = MODELS ? /* glsl */`if ( vTexN.w > ${(KIT_LAYER - 0.5).toFixed(1)} ) {
-  vec3 bump = texture( uKitBump, vTex.xy ).rgb; diffuseColor.rgb *= texture( uKitPaint, vTex.xy ).rgb; kitBump = vec3( bump.xy * 2.0 - 1.0, 1.0 ); sGloss = 0.10 * bump.z;
+  vec2 bump = texture( uKitBump, vTex.xy ).rg; vec3 page = texture( uKitPaint, vTex.xy ).rgb; diffuseColor.rgb *= page; kitBump = vec3( bump * 2.0 - 1.0, 1.0 ); sGloss = 0.16 * page.g;
 } else ` : '';

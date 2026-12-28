@@ -21,7 +21,22 @@ export interface Poly {
   uv?: number[];
   /** What is laid in courses: where the whole of it looks. Without it every facet lies by itself, and the courses of a bent roof do not meet. */
   lie?: V3;
+  /** What it was before it was turned, bent and joined to others; only while `making.on`. */
+  made?: Made[];
 }
+/**
+ * A block, a post, a stone, as it was meant. Whoever puts models together out of carved parts (kit/modelled) lays one where it lay: `at` leads from
+ * its own space, in the middle of it, to where it has ended up, and `from`..`to` are the triangles it has become.
+ */
+export interface Made {
+  as: 'block' | 'loft' | 'tube' | 'rock' | 'prism' | 'cask' | 'told' | 'gone'; size: V3; from: number; to: number; at: (x: number, y: number, z: number) => V3;
+  rings?: readonly Ring[]; n?: number; cut?: boolean; line?: readonly V3[]; thick?: readonly number[]; flat?: number; /** Of a prism: its outline, y and z, pushed along x. */ outline?: readonly (readonly [number, number])[]; /** What somebody was told (carpentry.ts). */ told?: number;
+}
+export const making = { on: false };
+const same = (x: number, y: number, z: number): V3 => [x, y, z];
+/** Say what a shape is. Costs nothing unless somebody asks. */
+export function known(a: Poly, m: Omit<Made, 'from' | 'to' | 'at'> & { at?: Made['at'] }): Poly { if (making.on) a.made = [{ ...m, at: m.at ?? same, from: 0, to: a.f.length / 3 }]; return a; }
+const carried = (a: Poly, o: Poly, fn: Made['at']): Poly => { if (a.made) o.made = a.made.map((m) => ({ ...m, at: (x, y, z) => { const v = m.at(x, y, z); return fn(v[0], v[1], v[2]); } })); return o; };
 /** The same skin over other points. */
 const like = (a: Poly, p: number[], f = a.f.slice()): Poly => { const o: Poly = { p, f, g: a.g.slice(), crease: a.crease, uv: a.uv }; if (a.h) o.h = a.h.slice(); if (a.k) o.k = a.k.slice(); if (a.lie) o.lie = a.lie; return o; };
 
@@ -54,7 +69,7 @@ export function xf(a: Poly, t: Xform): Poly {
   if (s[0] * s[1] * s[2] < 0) for (let i = 0; i < f.length; i += 3) { const k = f[i + 1]!; f[i + 1] = f[i + 2]!; f[i + 2] = k; }
   const o = like(a, p, f);
   if (a.lie) o.lie = norm(rotate([a.lie[0] * Math.sign(s[0]), a.lie[1] * Math.sign(s[1]), a.lie[2] * Math.sign(s[2])], r));
-  return o;
+  return a.made ? carried(a, o, (x, y, z) => { x *= s[0]; y *= s[1]; z *= s[2]; return m ? [m[0]! * x + m[1]! * y + m[2]! * z + q[0], m[3]! * x + m[4]! * y + m[5]! * z + q[1], m[6]! * x + m[7]! * y + m[8]! * z + q[2]] : [x + q[0], y + q[1], z + q[2]]; }) : o;
 }
 
 export const mirrorX = (a: Poly): Poly => xf(a, { s: [-1, 1, 1] });
@@ -62,7 +77,7 @@ export const mirrorX = (a: Poly): Poly => xf(a, { s: [-1, 1, 1] });
 export function warp(a: Poly, fn: (x: number, y: number, z: number) => V3): Poly {
   const p: number[] = [];
   for (let i = 0; i < a.p.length; i += 3) p.push(...fn(a.p[i]!, a.p[i + 1]!, a.p[i + 2]!));
-  return like(a, p);
+  return carried(a, like(a, p), fn);
 }
 
 /** Cards join cards; what is not a card may not be among them. */
@@ -73,6 +88,7 @@ export function join(...list: Poly[]): Poly {
   if (list[0]?.lie && list.every((a) => a.lie && Math.hypot(a.lie[0] - list[0]!.lie![0], a.lie[1] - list[0]!.lie![1], a.lie[2] - list[0]!.lie![2]) < 0.05)) out.lie = list[0].lie;
   if (mixed) out.k = []; else if (first !== undefined) out.crease = first;
   let base = 0, gBase = 0, hBase = 0;
+  if (making.on) { let n = 0; out.made = []; for (const a of list) { for (const m of a.made ?? []) out.made.push({ ...m, from: m.from + n, to: m.to + n }); n += a.f.length / 3; } }
   for (const a of list) {
     for (const v of a.p) out.p.push(v);
     for (const i of a.f) out.f.push(i + base);
@@ -171,7 +187,7 @@ export function loft(rings: readonly Ring[], o: LoftOpts = {}): Poly {
   };
   if (bot) cap(0, false);
   if (top) cap(stack.length - 1, true);
-  return out;
+  return making.on ? known(out, { as: 'loft', size: NONE, rings, n: n0, cut: o.cut === true || rings.some((k) => (k.sq ?? 0) > 0.6) }) : out;
 }
 
 function openLoft(src: readonly Ring[], n0: number, arc: readonly [number, number], thick: number): Poly {
@@ -211,6 +227,7 @@ function openLoft(src: readonly Ring[], n0: number, arc: readonly [number, numbe
 export function block(w: number, h: number, d: number, o: { bev?: number; tx?: number; tz?: number; y0?: number; sx?: number; sz?: number; n?: number } = {}): Poly {
   const b = o.bev ?? 0, y0 = o.y0 ?? -h / 2;
   const tx = o.tx ?? 1, tz = o.tz ?? 1;
+  if (making.on) { making.on = false; const a = block(w, h, d, o); making.on = true; return known(a, { as: 'block', size: [w, h, d], at: (x, y, z) => { const t = y / h + 0.5; return [x * (1 + (tx - 1) * t) + (o.sx ?? 0) * t, y0 + t * h, z * (1 + (tz - 1) * t) + (o.sz ?? 0) * t]; } }); }
   if (isFine() && o.bev !== 0 && o.n !== 8) {
     const least = Math.min(w * Math.min(1, tx), Math.abs(h), d * Math.min(1, tz)), worn = Math.min(least * 0.42, Math.max(b, wear(least)));
     if (worn > 0.004 && h > 0 && least < 0.13 && tx === 1 && tz === 1 && !o.sx && !o.sz) return wornBar(w, h, d, worn, y0, b > 0);
@@ -268,7 +285,7 @@ export function tube(line: readonly V3[], thick: readonly number[], n0 = 5, flat
   for (let k = 1; k + 1 < n; k++) { out.f.push(0, k, k + 1); out.g.push(end); out.h?.push(g); }
   g++;
   if ((radii[m - 1] ?? 0) > 1e-4) { const t = (m - 1) * n; for (let k = 1; k + 1 < n; k++) { out.f.push(t, t + k + 1, t + k); out.g.push(end + 1); out.h?.push(g); } }
-  return out;
+  return making.on ? known(out, { as: 'tube', size: NONE, line, thick, flat }) : out;
 }
 
 /** Concentric dome over an outline in the XY plane, facing +z: shields, buckles, lids. Outline is counter-clockwise from the front. */
@@ -332,7 +349,7 @@ export function rock(rand: () => number, r: number, o: { detail?: number; squash
   // Broken stone has edges, whoever has worn them.
   if (GROWS && cuts.length > 1 && !onBody()) out.crease = 26;
   for (let i = 0; i < out.p.length; i += 3) { out.p[i] = out.p[i]! * r * sq[0]; out.p[i + 1] = out.p[i + 1]! * r * sq[1]; out.p[i + 2] = out.p[i + 2]! * r * sq[2]; }
-  return out;
+  return making.on ? known(out, { as: 'rock', size: [2 * r * sq[0], 2 * r * sq[1], 2 * r * sq[2]] }) : out;
 }
 
 /** Leaning crystal/obsidian splinter standing on y=0. */

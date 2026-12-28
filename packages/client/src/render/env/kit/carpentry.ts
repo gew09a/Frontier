@@ -1,6 +1,6 @@
 import { mulberry32 } from '@frontier/shared';
 import { PAL } from './palette.ts';
-import { block, cloth, clothRow, isFine, join, loft, tube, warp, xf, type Facet, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
+import { block, cloth, clothRow, isFine, join, known, loft, making, tube, warp, xf, type Facet, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
 import { part, type Prop } from './prop.ts';
 import { BUILDS } from '../../materials/way.ts';
 import * as craft from './ways/craft.ts';
@@ -31,7 +31,7 @@ export function extrude(profile: readonly (readonly [number, number])[], x0: num
   let g = 0;
   for (let i = 0; i < n; i++) { const j = (i + 1) % n; out.f.push(i, j, n + j, i, n + j, n + i); out.g.push(g, g); g++; }
   for (let i = 1; i + 1 < n; i++) { out.f.push(0, i + 1, i); out.g.push(g); out.f.push(n, n + i, n + i + 1); out.g.push(g + 1); }
-  return out;
+  return making.on ? known(out, { as: 'prism', size: [x1 - x0, 0, 0], outline: profile.map(([z, y]) => [y, z] as const), at: (x, y, z) => [x + (x0 + x1) / 2, y, z] }) : out;
 }
 
 export interface RoofSpec {
@@ -86,8 +86,13 @@ function thatched(o: Lie, s: number, top: number): Poly {
 }
 const unit = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
+/** While somebody else puts things together out of carved parts (kit/modelled), he is told here what is wanted, and what he gives back is only the place where it goes. */
+export type Told = { what: 'house'; o: HouseSpec } | { what: 'roof'; o: RoofSpec } | { what: 'door'; w: number; h: number; open: boolean } | { what: 'window'; w: number; h: number; shutter: string | null } | { what: 'chimney'; h: number; w: number };
+export const carver: { told: ((t: Told, p?: V3, yaw?: number) => Prop) | null } = { told: null };
+
 /** Gable roof. It sags, its eaves wander, and here and there it has been mended with whatever was at hand. */
 export function gableRoof(r: RoofSpec, d: Detail): Prop {
+  if (carver.told) return carver.told({ what: 'roof', o: r });
   if (BUILDS) return craft.gableRoof(r, d);
   const thatch = r.kind === 'thatch', over = r.over ?? 0.45, ends = r.ends ?? 0.4, th = thatch ? 0.42 : 0.2;
   const D = r.span / 2 + over, slope = r.rise / (r.span / 2), low = r.eave - over * slope, x1 = r.len / 2 + ends, full = r.rise + over * slope, top = low + full + th;
@@ -150,6 +155,7 @@ export const gableEnd = (len: number, span: number, eave: number, rise: number):
 
 /** Order matters to openDoor: frame, leaf, iron, step. */
 export function door(w: number, h: number, p: V3, yaw = 0, arch = false): Prop {
+  if (carver.told) { const q = carver.told({ what: 'door', w, h, open: false }, p, yaw), none = part({ p: [], f: [], g: [] }, { c: '#000000' }); return [...q, none, none, none]; }
   if (BUILDS) return craft.door(w, h, p, yaw, arch);
   const t = { p, r: [0, yaw, 0] as V3 }, n = Math.max(4, Math.round(w / 0.27)), b = w / n;
   // Boards next to each other, no two of them quite as long, on two straps with a ring to pull.
@@ -168,6 +174,7 @@ export function door(w: number, h: number, p: V3, yaw = 0, arch = false): Prop {
  * only a line of it between the boards. Which is which depends on where in the wall it sits.
  */
 export function windowAt(w: number, h: number, p: V3, yaw: number, d: Detail, shutter: string | null = PAL.teal): Prop {
+  if (carver.told) return carver.told({ what: 'window', w, h, shutter }, p, yaw);
   if (BUILDS) return craft.windowAt(w, h, p, yaw, d, shutter);
   const t = { p, r: [0, yaw, 0] as V3 }, shut = shutter !== null && Math.sin(p[0] * 12.9898 + p[1] * 37.719 + p[2] * 78.233 + yaw) > 0.1;
   if (d) return [shut ? part(xf(join(...[-1, 1].map((s) => xf(block(w * 0.47, h * 1.04, 0.09), { p: [s * w * 0.255, 0, 0.05], r: [0, 0, s * 0.012] }))), t), { c: shutter!, v: 0.05 }) : part(xf(block(w * 1.1, h * 1.05, 0.12), t), lit)];
@@ -192,6 +199,7 @@ export function hollow(w: number, dd: number, y0: number, y1: number, th: number
 }
 /** A door that stands open: the frame, the step, and the leaf against the wall. */
 export function openDoor(w: number, h: number, p: V3): Prop {
+  if (carver.told) return carver.told({ what: 'door', w, h, open: true }, p);
   if (BUILDS) return craft.openDoor(w, h, p);
   const [frame, leaf, bands, step] = door(w, h, [0, 0, 0]), swing = { r: [0, -2.25, 0] as V3, p: [p[0] - w / 2 - 0.02, p[1], p[2] + 0.06] as V3 };
   return [part(xf(frame!.poly, { p }), frame!.paint), ...[leaf!, bands!].map((q) => part(xf(xf(q.poly, { p: [w / 2, 0, 0] }), swing), q.paint)), part(xf(step!.poly, { p }), step!.paint)];
@@ -199,6 +207,7 @@ export function openDoor(w: number, h: number, p: V3): Prop {
 
 /** Staves bent over a fire: `r` at its ends, `belly` in its middle. The lid lies a finger deep in it. Wood and hoops. */
 export function cask(h: number, r: number, belly: number, d: Detail): { wood: Poly; hoops: Poly } {
+  if (making.on) { making.on = false; const c = cask(h, r, belly, d); making.on = true; return { wood: known(c.wood, { as: 'cask', size: [h, r, belly] }), hoops: known(c.hoops, { as: 'gone', size: [h, r, belly] }) }; }
   const at = (t: number): number => r + (belly - r) * (1 - (t * 2 - 1) ** 2), n = d ? 7 : 16;
   if (d) return { wood: loft([0, 0.5, 1].map((t) => ({ y: h * t, r: at(t) })), { n }), hoops: join() };
   const rows = [0, 0.14, 0.32, 0.5, 0.68, 0.86, 1].map((t) => ({ y: h * t, r: at(t) })), hoop = (t: number, w: number): Poly => loft([{ y: h * t - 0.001, r: at(t) * 0.99 }, { y: h * t, r: at(t) + 0.013 }, { y: h * t + w, r: at(t + w / h) + 0.013 }, { y: h * t + w + 0.001, r: at(t + w / h) * 0.99 }], { n, cut: true, capTop: false, capBot: false });
@@ -207,6 +216,7 @@ export function cask(h: number, r: number, belly: number, d: Detail): { wood: Po
 
 /** Drawn in on the way up, two courses standing out at the head of it, and a pot on top. */
 export function chimney(p: V3, h: number, w = 0.62): Prop {
+  if (carver.told) return carver.told({ what: 'chimney', h, w }, p);
   if (BUILDS) return craft.chimney(p, h, w);
   const k = w * 0.86, out: Prop = [part(xf(join(block(w, h, w, { y0: 0, tx: 0.86, tz: 0.86 }), block(k * 1.16, 0.13, k * 1.16, { bev: 0.03, y0: h - 0.17 }), block(k * 1.36, 0.14, k * 1.36, { bev: 0.04, y0: h - 0.03 })), { p }), stone(h))];
   if (isFine()) out.push(part(xf(loft([{ y: 0, r: k * 0.3 }, { y: 0.05, r: k * 0.33 }, { y: 0.26, r: k * 0.25 }, { y: 0.32, r: k * 0.31 }, { y: 0.34, r: k * 0.24 }, { y: 0.2, r: k * 0.18 }], { n: 9, capBot: false }), { p: [p[0], p[1] + h + 0.1, p[2]] }), { c: '#6d4736', v: 0.08, top: 0.12, fade: [p[1] + h + 0.42, p[1] + h + 0.2, 0.5], surf: 'plaster' }));
@@ -246,10 +256,8 @@ function plinth(w: number, dd: number, foot: number, gap: readonly [number, numb
 }
 
 /** Timber-framed building, door on +z, body inside w x d. */
-/** While somebody else puts the house together out of carved parts (kit/modelled), he is told here what it is to be like. */
-export const carver: { told: ((o: HouseSpec, d: Detail) => Prop) | null } = { told: null };
 export function house(o: HouseSpec, d: Detail): Prop {
-  if (carver.told) return carver.told(o, d);
+  if (carver.told) return carver.told({ what: 'house', o });
   if (BUILDS) return craft.house(o, d);
   const out: Prop = [], foot = o.footing ?? 0.55, plaster = o.plaster ?? PLASTER, jet = o.jetty ?? 0, floor = o.floor ?? o.wall;
   const W = o.w - 0.3, D = o.d - 0.3;
