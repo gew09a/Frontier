@@ -41,14 +41,14 @@ def at(a, x, z):
 NODES = [
     ('threshold', -1330, 330, 10, 80, [(0, 0, 44), (-34, -14, 44), (6, 40, 34)]), ('gullstair', -1035, -190, 47, -60, [(0, 0, 40), (26, -30, 40), (-30, 14, 34)]), ('redmeadow', -800, 365, 25, -90, [(0, 0, 42), (34, 16, 40), (-8, -34, 32)]),
     ('bellows', -470, -425, 63, 180, [(0, 0, 40), (22, 34, 38), (-32, 18, 36)]), ('underbough', -195, 590, 45, -20, [(0, 0, 42), (22, 32, 40), (-34, 14, 32)]), ('longbridge', -310, 95, 23.5, 200, [(0, 0, 40), (-34, -16, 42), (-10, 32, 32)]),
-    ('windgate', 150, -385, 126, 230, [(0, 0, 40), (32, -14, 40), (4, 34, 34)]), ('coldlantern', 275, 242, 101, -70, [(0, 0, 40), (30, 26, 40), (22, -26, 34)]), ('highseat', 735, -130, 172, -90, [(0, 0, 46), (44, 4, 58), (20, -44, 44), (24, 48, 44)]),
+    ('windgate', 150, -385, 126, 230, [(0, 0, 40), (32, -14, 40), (4, 34, 34)]), ('coldlantern', 275, 242, 96, -70, [(0, 0, 40), (30, 26, 40), (22, -26, 34)]), ('highseat', 735, -130, 172, -90, [(0, 0, 46), (44, 4, 58), (20, -44, 44), (24, 48, 44)]),
 ]
 PLACE = {n[0]: n for n in NODES}
 LINKS = [('threshold', 'gullstair'), ('threshold', 'redmeadow'), ('gullstair', 'redmeadow'), ('gullstair', 'bellows'), ('redmeadow', 'underbough'), ('redmeadow', 'longbridge'),
          ('bellows', 'longbridge'), ('bellows', 'windgate'), ('underbough', 'longbridge'), ('underbough', 'coldlantern'), ('longbridge', 'coldlantern'),
          ('windgate', 'coldlantern'), ('windgate', 'highseat'), ('coldlantern', 'highseat')]
 # Where a road has to pass, or it would borrow another one's way.
-VIA = {('gullstair', 'redmeadow'): [(-930, 60)], ('longbridge', 'coldlantern'): [(-214, 140), (40, 180)], ('underbough', 'longbridge'): [(-120, 330), (-214, 140)], ('underbough', 'coldlantern'): [(70, 455)], ('bellows', 'windgate'): [(66, -405)], ('windgate', 'coldlantern'): [(128, -20)]}
+VIA = {('coldlantern', 'highseat'): [(440, 190), (552, 138)], ('gullstair', 'redmeadow'): [(-930, 60)], ('longbridge', 'coldlantern'): [(-214, 140), (40, 180)], ('underbough', 'longbridge'): [(-120, 330), (-214, 140)], ('underbough', 'coldlantern'): [(70, 455)], ('bellows', 'windgate'): [(66, -405)], ('windgate', 'coldlantern'): [(128, -20)]}
 PAVED = {('windgate', 'highseat'), ('coldlantern', 'highseat'), ('windgate', 'coldlantern')}
 
 COAST = [(-1690, -1150), (-1650, -760), (-1770, -470), (-1650, -190), (-1690, 30), (-1560, 170), (-1455, 300), (-1440, 440), (-1520, 590), (-1450, 800), (-1190, 900), (-960, 985), (-740, 960), (-600, 1010),
@@ -56,34 +56,37 @@ COAST = [(-1690, -1150), (-1650, -760), (-1770, -470), (-1650, -190), (-1690, 30
 
 # Height of the ground people walk on, besides the nodes themselves.
 GROUND = [(-1470, 420, 2), (-1500, 60, 14), (-1560, -480, 64), (-1330, -80, 34), (-1250, -560, 70), (-1220, 640, 14), (-1000, 800, 26), (-1010, 120, 30), (-760, 60, 34), (-820, 620, 21), (-700, 930, 4), (-560, 640, 13),
-          (-430, 420, 17), (-640, -330, 62), (-800, -330, 58), (-380, -160, 44), (-560, -620, 78), (-60, 60, 37), (90, -120, 82), (-160, -470, 98), (-380, 930, 40), (0, 850, 52), (120, 560, 74), (60, 230, 60),
-          (440, -240, 134), (470, 40, 121), (360, 700, 88), (500, -330, 146), (520, 140, 132), (930, -160, 176), (860, 180, 160), (840, -480, 184), (740, 480, 128), (185, 262, 91), (165, 170, 84), (110, 262, 78), (390, 255, 109), (230, 420, 93), (640, 130, 143)]
+          (-430, 420, 17), (-640, -330, 62), (-800, -330, 58), (-380, -160, 44), (-560, -620, 78), (-60, 60, 37), (90, -120, 82), (-160, -470, 98), (-380, 930, 40), (0, 850, 52), (120, 560, 74), (60, 230, 57), (-60, 160, 40),
+          (440, -240, 134), (470, 40, 121), (360, 700, 88), (500, -330, 146), (520, 140, 124), (930, -160, 176), (860, 180, 160), (840, -480, 184), (740, 480, 128), (195, 240, 85), (165, 170, 78), (110, 240, 70), (395, 240, 103), (455, 185, 113), (230, 420, 87), (640, 130, 143)]
 
 # Between the nodes: where beasts have their dens, where something old lies buried, where the sky may tear. x, z, metres of room.
 WILDS = {'den_grass': (-600, 230, 17), 'den_shoulder': (430, 640, 17), 'ruin': (-20, 330, 22), 'cache': (-250, -560, 10), 'rift_strand': (-1170, 560, 13), 'rift_grass': (-560, 520, 13), 'rift_bough': (-330, 830, 13)}
 
-# Rock that stands between them. line, half its width, how high over the ground beside it, how steep its walls are, how torn its outline.
+# Hollows without a way out, as frontline_feet.py finds them on the game's own ground: x, z, metres.
+HOLLOWS = [(60, 925, 60), (45, 985, 40), (113, 950, 40), (126, 897, 18), (842, 332, 30), (-774, -104, 26), (-186, -111, 14), (594, -186, 12), (610, -31, 10), (605, -169, 10), (-474, -819, 40), (-397, -787, 14)]
+
+# Rock that stands between them: ridges, each with a foot in the mountains, in the sea or in the next one. Points (x, z, half its width, how high its crest
+# stands over the ground beside it), how steep its walls are, how torn its outline.
 MASSES = [
-    ([(-900, -900), (-880, -640), (-850, -470)], 95, 74, 2.2, 26),
-    ([(-760, -190), (-690, -60), (-650, 90), (-690, 200)], 70, 52, 2.4, 24),
-    ([(-1180, -330), (-1240, -250)], 34, 24, 2.4, 14),
-    ([(-1010, -20), (-1090, 40)], 34, 20, 2.0, 14),
-    ([(-690, -800), (-380, -700), (-230, -640)], 90, 96, 2.3, 28),
-    ([(-250, -330), (-190, -230), (-150, -110)], 62, 62, 2.6, 24),
-    ([(-20, -700), (60, -620)], 80, 90, 2.6, 24),
-    ([(292, -130), (352, -30), (322, 62)], 78, 92, 2.6, 28),
-    ([(560, -900), (590, -620), (580, -470)], 88, 120, 2.6, 30),
-    ([(530, -200), (570, -90), (540, 20)], 66, 118, 2.8, 26),
-    ([(560, 270), (540, 430), (600, 640), (550, 900)], 82, 104, 2.6, 30),
-    ([(-20, 700), (80, 760), (90, 880)], 52, 34, 2.4, 20),
-    ([(-520, 800), (-430, 860)], 40, 30, 2.4, 16),
-    ([(-1130, 640), (-1060, 600)], 34, 22, 2.2, 14),
-    ([(820, 330), (980, 330)], 52, 46, 2.6, 22),
-    ([(960, -420), (1040, -330)], 48, 64, 2.8, 20),
-    ([(-1480, -230), (-1420, -170)], 30, 26, 2.4, 14),
+    ([(-930, -1000, 110, 110), (-900, -800, 96, 88), (-880, -640, 84, 92), (-850, -480, 58, 62), (-832, -405, 20, 30)], 2.3, 24),
+    ([(-806, -222, 18, 22), (-762, -150, 54, 52), (-690, -60, 60, 66), (-648, 70, 56, 58), (-690, 212, 24, 30)], 2.4, 22),
+    ([(-1700, -470, 50, 40), (-1500, -400, 32, 34), (-1330, -345, 30, 34), (-1215, -290, 18, 18)], 2.4, 16),
+    ([(-1010, -34, 14, 12), (-1085, 36, 32, 26), (-1122, 104, 14, 12)], 2.2, 13),
+    ([(-1200, 930, 40, 26), (-1130, 770, 32, 34), (-1088, 660, 24, 26), (-1010, 592, 10, 10)], 2.4, 15),
+    ([(-760, -1000, 110, 120), (-640, -790, 84, 104), (-390, -700, 76, 96), (-240, -650, 48, 72), (-175, -640, 18, 30)], 2.4, 26),
+    ([(-280, -385, 16, 24), (-243, -315, 54, 66), (-190, -220, 54, 78), (-148, -118, 36, 50), (-150, -58, 12, 16)], 2.6, 22),
+    ([(-70, -1000, 90, 110), (-24, -800, 72, 104), (52, -660, 52, 92), (98, -585, 18, 40)], 2.6, 22),
+    ([(285, -212, 16, 34), (296, -130, 56, 92), (352, -34, 68, 122), (326, 58, 54, 94), (332, 112, 16, 34)], 2.6, 24),
+    ([(560, -1000, 110, 140), (592, -800, 84, 132), (590, -620, 76, 134), (574, -500, 54, 112), (558, -430, 18, 50)], 2.6, 26),
+    ([(520, -222, 18, 50), (538, -150, 56, 122), (570, -84, 60, 142), (545, 10, 50, 112), (540, 66, 14, 40)], 2.8, 22),
+    ([(566, 212, 16, 46), (556, 290, 62, 104), (540, 430, 72, 120), (600, 640, 78, 128), (560, 880, 74, 96), (560, 1010, 60, 60)], 2.6, 26),
+    ([(-14, 688, 12, 14), (66, 742, 38, 36), (96, 870, 40, 46), (58, 1020, 50, 46)], 2.4, 18),
+    ([(-548, 768, 10, 12), (-470, 830, 30, 30), (-404, 930, 30, 36), (-380, 1080, 40, 36)], 2.4, 15),
+    ([(790, 330, 14, 26), (880, 336, 42, 50), (1000, 320, 52, 62), (1130, 300, 60, 66)], 2.6, 20),
+    ([(925, -442, 16, 34), (990, -400, 42, 70), (1064, -330, 46, 80), (1190, -290, 50, 60)], 2.8, 20),
 ]
-# The land goes on to the north, and nobody goes there.
-NORTH = [(-1900, -1240), (-1300, -1120), (-700, -1160), (-100, -1100), (420, -1190), (900, -1240), (1300, -1500)]
+# The land goes on to the north, and nobody goes there: the mountains begin three hundred metres this side of the line.
+NORTH = [(-1900, -1060), (-1300, -960), (-1000, -950), (-700, -1100), (-300, -1090), (50, -1070), (420, -970), (700, -940), (1000, -910), (1300, -1100)]
 
 # name, points (x, z), level at the head and at the mouth (None: the sea), half its width there and here
 RIVERS = [
@@ -108,6 +111,21 @@ def away(line, shake=()):
         t = np.clip(((X - ax) * dx + (Z - az) * dz) / (dx * dx + dz * dz), 0, 1)
         best = np.minimum(best, np.hypot(X - ax - t * dx, Z - az - t * dz))
     return best.astype(np.float32)
+
+
+def ridge_of(line, shake):
+    """Metres to a line of rock, and what the line says there: half its width and how high it is. At its ends it runs out."""
+    X, Z = xs, zs
+    for much, wave, seed in shake:
+        X, Z = warp(X, Z, SEED + seed, much, wave, 3)
+    p, best, half, high = np.array(line, float), np.full(xs.shape, 1e9, np.float32), np.zeros(xs.shape, np.float32), np.zeros(xs.shape, np.float32)
+    for a, b in zip(p[:-1], p[1:]):
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        t = np.clip(((X - a[0]) * dx + (Z - a[1]) * dz) / (dx * dx + dz * dz), 0, 1)
+        d, hw, hg = np.hypot(X - a[0] - t * dx, Z - a[1] - t * dz), a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t
+        k = d - hw < best - half
+        best, half, high = [np.where(k, u, v).astype(np.float32) for u, v in ((d, best), (hw, half), (hg, high))]
+    return best, half, high
 
 
 def lobed(x, z, lobes, seed):
@@ -174,6 +192,16 @@ def filled(h, rise, wet, inland):
     far = cv2.distanceTransform((~wet).astype(np.uint8), cv2.DIST_L2, 5) * CELL
     k = smooth(1.2, 3.2, full - h) * smooth(24, 44, far) * smooth(45, 20, rise) * smooth(12, 30, inland)
     return (h + (blur(full, 5, CELL) - h) * k).astype(np.float32)
+
+
+def no_traps(h):
+    """Hollows behind a crest and clefts into which one falls and never gets out again: raised to the lower of their rims."""
+    for x, z, r in HOLLOWS:
+        k = int(np.ceil(r / CELL)) * 2 + 1
+        c, q = np.s_[int((z - w.z0 - 3 * r) / CELL):int((z - w.z0 + 3 * r) / CELL), int((x - w.x0 - 3 * r) / CELL):int((x - w.x0 + 3 * r) / CELL)], cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+        full = blur(cv2.erode(cv2.dilate(h[c], q), q), 5, CELL)
+        h[c] += np.maximum(full - h[c], 0) * smooth(1.6 * r, r, np.hypot(xs[c] - x, zs[c] - z))
+    return h
 
 
 def shore():
@@ -310,13 +338,14 @@ def make():
     g = ground()
     # Rock between the places, each piece torn in its own way.
     rise, wallish = np.zeros_like(g), np.zeros_like(g)
-    for k, (line, half, high, steep, rag) in enumerate(MASSES):
-        d = away(line, ((rag, 170, 100 + 9 * k), (0.5 * rag, 60, 103 + 9 * k), (0.22 * rag, 23, 106 + 9 * k)))
-        tall = high * (1 + 0.34 * w.noise(200 + k, 120, 3) + 0.12 * w.noise(230 + k, 40, 2))
-        wide = high / steep
-        r = tall * smooth(half + 0.5 * wide, half - 0.5 * wide, d) + 0.16 * high * smooth(half - 0.4 * wide, 0, d)
+    for k, (line, steep, rag) in enumerate(MASSES):
+        d, half, high = ridge_of(line, ((rag, 170, 100 + 9 * k), (0.5 * rag, 60, 103 + 9 * k), (0.22 * rag, 23, 106 + 9 * k)))
+        crest = 1 + 0.42 * w.noise(200 + k, 110, 3) + 0.16 * w.noise(230 + k, 38, 2)
+        wide = 0.62 * high / steep
+        # Six tenths of it are the wall, the rest leans back to a crest that goes up and down.
+        r = 0.62 * high * (0.75 + 0.25 * crest) * smooth(half + 0.5 * wide, half - 0.5 * wide, d) + 0.46 * high * crest * np.clip(1 - d / np.maximum(half, 1), 0, 1) ** 0.8
         foot = 0.05 * high * smooth(half + 1.7 * wide + 30, half + 0.4 * wide, d)
-        rise = np.maximum(rise, r + foot)
+        rise = np.maximum(rise, np.maximum(r, 0) + foot)
     north = away(NORTH + [(2600, -1900)], ((60, 420, 60), (24, 140, 61)))
     line = np.interp(xs, *zip(*NORTH)) + 60 * 1.6 * w.noise(62, 420, 3)
     n = np.where(zs < line, north, -north) + 300
@@ -354,6 +383,7 @@ def make():
     h, _low, stands = M.crisp(w, h.astype(np.float32), hold, calm)
     h = M.crumbs(h, hold)
     h = filled(h, rise, wet, inland)
+    h = no_traps(h)
     # Roads look for their own way through all this.
     d_wet, extra = np.full(h.shape, 1e3, np.float32), np.zeros(h.shape, np.float32)
     for r in rivers:
@@ -386,7 +416,7 @@ def make():
             y = float(np.median(h[d < 0]))
             h = h + (y - h) * smooth(16, 1, d) * smooth(2, 9, d_road)
     # Beyond the wall of mountains in the north there is no strand: they stand in the sea.
-    h = h + (np.minimum(h, -6) - h) * smooth(-1000, -1050, zs) * smooth(75, 55, inland)
+    h = h + (np.minimum(h, -6) - h) * smooth(250, 310, n) * smooth(75, 55, inland)
     return dict(h=h.astype(np.float32), inland=inland, calm=calm, rivers=rivers, roads=roads, ways=ways, outside=outside, wet=wet, stands=stands, top=top, rise=rise, north=n)
 
 
@@ -502,7 +532,7 @@ def places(m):
         ahead = (gx - cx) * front[0] + (gz - cz) * front[1]
         middle = np.hypot(gx - cx, gz - cz)
         dice = fbm(gx, gz, SEED + 500 + q, 30, 2)
-        built, out = [], {}
+        built, out = ([round_(x - 62, z - 18, 16)] if id_ == 'threshold' else []), {}
 
         def put(what, cost, clear, face):
             for i in np.argsort(cost):
@@ -562,7 +592,7 @@ def main():
     for k in range(off):
         H5[off - 1 - k, off:off + N] = np.maximum(edge - 1.2 * k + 0 * edge, -34)
     big = lambda q, fill, dtype=np.uint8: (lambda A: (A.__setitem__(np.s_[256:256 + 513, 256:256 + 513], q[::2, ::2]), A)[1])(np.full((1025, 1025), fill, dtype))
-    sea = (m['inland'] < np.where(zs < -1000, 95, 45)) & (h < 1.6)
+    sea = (m['inland'] < np.where(m['north'] > 230, 95, 45)) & (h < 1.6)
     maps = dict(crag=big(crag, 0), biomeA=big(a, BIOMES.index('beach')), biomeB=big(b, BIOMES.index('beach')), biomeW=big(wa, 255), region=big(np.where(m['inland'] > -30, who, 0), 0), lake=big(np.where(sea, 255, 0), 255), calm=big(np.clip(235 * m['calm'], 0, 255), 0))
     maps['lake'][:256, 256:769] = np.where(H5[:512:2, 512:1537:2] < 1, 255, 0)
     for k in ('biomeA', 'biomeB'):
