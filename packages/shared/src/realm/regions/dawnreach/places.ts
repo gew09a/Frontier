@@ -75,7 +75,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   // ── Round the city ──
   customs_house: {
-    name: 'The Old Customs House', blurb: 'Every barge and cart for the war was weighed here. The scales have rusted at nothing.', levels: [21, 22], at: by('dawnreach_landmark_2', 'w', 140, { want: 'flat', within: 60 }), r: 160, heart: 'one_side_is_down',
+    name: 'The Old Customs House', blurb: 'Every barge and cart for the war was weighed here. The scales have rusted at nothing.', levels: [21, 22], at: by('dawnreach_landmark_2', 's', 180, { want: ['shore', 'flat'], within: 55 }), r: 160, heart: 'one_side_is_down',
     packs: [{ who: ['paper_runner', 'paper_runner'], share: 3 }, { who: ['paper_runner'], share: 2 }, { who: ['press_hand'], share: 2 }], every: 38,
     grounds: ['boats', 'convoy', 'meal_yard', 'robbers', 'breakers'],
   },
@@ -111,7 +111,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['deer_park*3', 'windfall', 'den', 'wood_yard', 'pannage'],
   },
   beacon: {
-    name: 'Beacon Hill', blurb: 'To be lit if the line breaks. One can see it from the whole city, or could, before the poplars.', levels: [22, 23], at: by('dawnreach_landmark_4', 's', 190, { want: 'high', within: 90 }), r: 170, heart: 'before_the_poplars',
+    name: 'Beacon Hill', blurb: 'To be lit if the line breaks. One can see it from the whole city, or could, before the poplars.', levels: [22, 23], at: by('dawnreach_ruin_3', 'se', 235, { want: 'high', within: 100 }), r: 170, heart: 'before_the_poplars',
     packs: [{ who: ['usher', 'reader'], share: 2 }, { who: ['chase_bear'], share: 1 }, { who: ['chase_stag'], share: 2 }, { who: ['usher', 'lamp_bearer', 'lamp_bearer'], share: 2 }], every: 43,
     grounds: ['beacon*2', 'dew_pond', 'sheepfold', 'battle', 'wall_run', 'lynchets'],
   },
@@ -126,7 +126,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['field_hospital*2', 'chapel_ruin', 'burial*2', 'physic_garden', 'paupers'],
   },
   last_mile: {
-    name: 'The Last Mile', blurb: 'After this the road goes in under the dark. People have been known to stop here and count their fingers.', levels: [23, 24], at: by('dawnreach_ruin_3', 'w', 390, { want: 'flat', within: 80 }), r: 180, heart: 'count_your_fingers',
+    name: 'The Last Mile', blurb: 'After this the road goes in under the dark. People have been known to stop here and count their fingers.', levels: [23, 24], at: by('waystone#4'), r: 180, heart: 'count_your_fingers',
     packs: [{ who: ['man_in_the_road'], share: 3 }, { who: ['dusk_cat', 'dusk_cat'], share: 3 }, { who: ['footsore', 'footsore'], share: 3 }], every: 42,
     grounds: ['travellers*2', 'burnt_hamlet', 'gallows_row', 'paupers', 'battle', 'dead_wood'],
   },
