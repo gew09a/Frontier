@@ -22,7 +22,7 @@ describe('life in the valley', () => {
       expect(look(4, 60_000), 'nobody looks one in the eye').toBe(false); spots.push(`${f.position.x.toFixed(1)},${f.position.z.toFixed(1)},${f.position.y.toFixed(1)} yaw ${((Math.atan2(-nx, -nz) * 180) / Math.PI).toFixed(0)} from ${(f.position.x + nx * 13).toFixed(1)},${(f.position.z + nz * 13).toFixed(1)}`);
     }
     expect(seen).toBe(faces.length);
-    const snails: string[] = []; for (let x = -80; x < 10; x += 15) { eye.set(x, 25, 105); life.update(0.1, 5000, null, eye); for (let i = 0; i < 25; i++) life.update(0.1, 5000, null, eye); for (const m of life.object.children) if (m instanceof THREE.Mesh && !(m instanceof THREE.InstancedMesh) && m.visible && !faces.includes(m)) { expect(m.position.y - ground.height(m.position.x, m.position.z)).toBeLessThan(0.02); snails.push(`${m.position.x.toFixed(1)},${m.position.z.toFixed(1)}`); } }
+    const snails: string[] = []; for (let x = -80; x < 10; x += 15) { eye.set(x, 25, 105); life.update(0.1, 5000, null, eye); for (let i = 0; i < 25; i++) life.update(0.1, 5000, null, eye); for (const m of life.object.children) if (m instanceof THREE.Mesh && m.scale.x > 1.1 && m.visible && !faces.includes(m)) { expect(m.position.y - ground.height(m.position.x, m.position.z)).toBeLessThan(0.02); snails.push(`${m.position.x.toFixed(1)},${m.position.z.toFixed(1)}`); } }
     expect(snails.length).toBeGreaterThan(20); console.log(spots.join(' | ')); console.log(snails.slice(0, 40).join(' '));
     life.dispose();
   });

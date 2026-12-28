@@ -197,7 +197,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     const slim = calm && (over || !fighting && e.hp >= e.maxHp && dist > 9);
     p.over(calm && over);
     // In a throng a full bar says nothing.
-    const bare = e.kind === 'npc' || e.kind === 'object' || dead || (friends.crowded && e.kind === 'player' && !isTarget && !isHover && e.hp >= e.maxHp && !casting && !inParty(e.id));
+    const meek = e.kind === 'enemy' && !e.hostile, bare = meek || e.kind === 'npc' || e.kind === 'object' || dead || (friends.crowded && e.kind === 'player' && !isTarget && !isHover && e.hp >= e.maxHp && !casting && !inParty(e.id));
     p.slim(slim);
     p.bare(bare);
     p.isSmall = slim || bare;
@@ -213,7 +213,8 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     p.trade(who && !sign ? tradeOf(p, e) : '');
     p.want(!dead && e.hostile && tracking.wants(e));
     // Names of bystanders would bury a town; the ones worth talking to are marked.
-    const mute = e.kind === 'npc' && !isTarget && !isHover && (e.def === 'elder' ? dist > 26 : who ? dist > 15 : e.meta.use === 'talk' || ANYBODY.has(e.name) ? e.id !== state.interactId : dist > 24) || e.kind === 'object' && dist > 14;
+    // And whoever is nobody's enemy need not say who he is.
+    const mute = meek && !dead && !isTarget && !isHover || e.kind === 'npc' && !isTarget && !isHover && (e.def === 'elder' ? dist > 26 : who ? dist > 15 : e.meta.use === 'talk' || ANYBODY.has(e.name) ? e.id !== state.interactId : dist > 24) || e.kind === 'object' && dist > 14;
     p.mute(mute);
     if (!who && typeof e.meta.find === 'string') p.title(!mute && typeof e.meta.title === 'string' ? e.meta.title : ''); else p.title(who && !mute && !dead ? (typeof e.meta.title === 'string' ? e.meta.title : who.title) : '');
     // Whoever is saying something stays right above his own head; the others make way for him.
