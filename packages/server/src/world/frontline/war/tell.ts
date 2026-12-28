@@ -17,7 +17,7 @@ export function tellNews(f: FrontWar): void {
   f.toldConvoys = text; f.sendAt = f.zone.now + EVERY_MS;
   f.tell({ t: 'convoys', list });
 }
-const NEAR_M = 190;
+const NEAR_M = 70;
 export function sayNews(f: FrontWar, news: readonly News[]): void {
   for (const n of news) {
     const s = say(f.plan, n);

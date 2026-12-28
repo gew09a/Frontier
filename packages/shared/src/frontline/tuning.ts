@@ -14,7 +14,7 @@ export const WAR = {
   captain: { outFor: 20 * MIN, plantWithin: 10 * MIN },
   /** Three waves in about four minutes. The next one comes when the last has fallen, or after `every`. */
   waves: {
-    n: [0, 3, 3, 4, 5], men: [[0, 0, 0], [2, 3, 3], [3, 3, 4], [3, 4, 4, 5], [4, 4, 5, 5, 6]], perPerson: 0.35, perTier: 0.2, most: 36,
+    n: [0, 3, 3, 4, 5], men: [[0, 0, 0], [2, 2, 3], [3, 3, 4], [3, 4, 4, 5], [4, 4, 5, 5, 6]], perPerson: 0.35, perTier: 0.2, most: 36,
     first: 15 * S, every: 85 * S, breath: 12 * S, last: 2 * MIN,
   },
   /** The banner: seconds until it is down with three of them at it and nobody of ours, and until it stands firm again. */
