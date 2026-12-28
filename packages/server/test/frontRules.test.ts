@@ -77,8 +77,8 @@ describe('a week of it', () => {
     for (const seed of [1, 2, 3]) {
       const g = play(people, hours, 7, seed), won = g.war.wonAt, evening = (d: number): number => g.ours[Math.min(g.ours.length - 1, d * 24 + 23)]!, played = won === null ? Infinity : Math.floor(won / HOUR / 24) * (hours[1] - hours[0]) + ((won / HOUR) % 24) - hours[0];
       expect(evening(0)).toBeGreaterThanOrEqual(3); expect(evening(6)).toBeGreaterThanOrEqual(least); expect(evening(6)).toBeLessThanOrEqual(most);
-      // One alone does not win a war, six need two evenings, twenty most of one. And something comes for them on the way.
-      expect(played).toBeGreaterThan(people === 1 ? 1000 : people === 6 ? 3 : 2); expect(said(g, 'marching').length + said(g, 'ambush').length + said(g, 'bannerDown').length).toBeGreaterThan(1);
+      // One alone does not win a war, six need two or three evenings, twenty at least two. And something comes for them on the way.
+      expect(played).toBeGreaterThan(people === 1 ? 1000 : hours[1] - hours[0]); expect(won === null ? 0 : won / HOUR / 24).toBeLessThan(people === 1 ? 1 : 4); expect(said(g, 'marching').length + said(g, 'ambush').length + said(g, 'bannerDown').length).toBeGreaterThan(1);
       // Nothing is lost at night.
       for (const n of said(g, 'lost')) { const c = (n.at / HOUR) % 24; expect(c >= hours[0] && c <= hours[1] + 0.01).toBe(true); }
     }
