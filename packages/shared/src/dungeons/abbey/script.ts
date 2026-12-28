@@ -150,7 +150,7 @@ export const RULES: readonly Rule[] = [
   { on: 'use:great_bar', do: [{ t: 'gate', id: 'great_door', open: true }, { t: 'banner', text: 'The great door is open: gate, court and church are one way now' }] },
   { on: 'use:spit', do: [{ t: 'gate', id: 'hearth', open: true }] }, { on: 'use:candlestick', do: [{ t: 'gate', id: 'reliquary', open: true }] }, { on: 'use:hatch_bar', do: [{ t: 'gate', id: 'vintner_hatch', open: true }] },
   // The beam sinks, and pulls it up on its chain; then the beam comes up again.
-  { on: 'use:screw', do: [{ t: 'gate', id: 'vintner_hatch', open: true }, { t: 'wait', ms: 100_000 }, { t: 'if', not: 'enter:casks', do: [{ t: 'gate', id: 'vintner_hatch', open: false }] }] },
+  { on: 'use:screw', do: [{ t: 'gate', id: 'vintner_hatch', open: true }, { t: 'wait', ms: 100_000 }, { t: 'if', not: 'enter:casks', do: [{ t: 'if', not: 'use:hatch_bar', do: [{ t: 'gate', id: 'vintner_hatch', open: false }] }] }] },
   // Who has once been down there does not have to go looking for it again.
   { on: 'enter:casks', do: [{ t: 'gate', id: 'vintner_hatch', open: true }] },
   // From the bed of the lake nobody gets up again. So from here on one wakes up on this side of it.
