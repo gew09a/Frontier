@@ -1,7 +1,7 @@
 import { atan2, cos, hypot, sin, sq } from '../../exact.ts';
 import { CELL_M } from '../../continent/api.ts';
 import type { Collider } from '../../world.ts';
-import { along, aroundFrom, barkOut, ease, formOf, runnerHigh, runnerOut, RUNNER_HALF, type Form, type Knot } from './form.ts';
+import { along, aroundFrom, barkOut, between, ease, formOf, runnerHigh, runnerOut, RUNNER_HALF, type Form, type Knot } from './form.ts';
 import { giantOf, niecesOf, STANDING } from './list.ts';
 
 export * from './list.ts';
@@ -119,9 +119,15 @@ export function* giantWays(): Iterable<{ x: number; z: number; r: number; grade:
 
 /** Nobody lies in wait between her legs, or on the way up. */
 export const underGiant = (x: number, z: number, more = 0): boolean => standing.some((f) => sq(x - f.giant.x) + sq(z - f.giant.z) < sq(78 + more));
+/** So far down the valley nothing is as high as the eye of whoever stands at the rim of the shelf: that is what the way up is for. */
+const VIEW_M = 360, VIEW_HALF = 0.34;
+function inView(f: Form, x: number, z: number, h: number): boolean {
+  const s = f.runner!.shelf, dx = x - s.x, dz = z - s.z, d = hypot(dx, dz); if (d < 16 || d > VIEW_M || Math.abs(between(s.view, atan2(dx, dz))) > VIEW_HALF) return false;
+  return ground(x, z) + 1.8 * h > s.y + 2 - 0.07 * d;
+}
 /** What grows makes way for her: high trees all round, so that one sees her stand, and everything where she herself is. */
 export function clearOfGiants<T extends { x: number; z: number; r?: number; h?: number }>(list: readonly T[], cx: number, cz: number): readonly T[] {
-  const x = (cx + 0.5) * CELL_M, z = (cz + 0.5) * CELL_M, near = standing.filter((f) => sq(x - f.giant.x) + sq(z - f.giant.z) < sq(REACH + 60)); if (near.length === 0) return list;
+  const x = (cx + 0.5) * CELL_M, z = (cz + 0.5) * CELL_M, near = standing.filter((f) => sq(x - f.giant.x) + sq(z - f.giant.z) < sq(f.runner ? VIEW_M + 90 : REACH + 60)); if (near.length === 0) return list;
   const cells: Collider[] = []; for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) cells.push(...giantColliders(cx + i, cz + k));
-  return list.filter((t) => { const h = t.h ?? 0, r = t.r ?? 0; for (const f of near) { const d = hypot(t.x - f.giant.x, t.z - f.giant.z); if (d < 31 || (h > 7 && d < 74) || (h > 13 && d < REACH)) return false; if (d < 80 && giantFloor(t.x, t.z) > -1e9) return false; } return !cells.some((c) => c.k === 'circle' && sq(c.x - t.x) + sq(c.z - t.z) < sq(c.r + r + 0.6)); });
+  return list.filter((t) => { const h = t.h ?? 0, r = t.r ?? 0; for (const f of near) { const d = hypot(t.x - f.giant.x, t.z - f.giant.z); if (d < 31 || (h > 7 && d < 74) || (h > 13 && d < REACH)) return false; if (d < 80 && giantFloor(t.x, t.z) > -1e9) return false; if (h > 5 && f.runner && inView(f, t.x, t.z, h)) return false; } return !cells.some((c) => c.k === 'circle' && sq(c.x - t.x) + sq(c.z - t.z) < sq(c.r + r + 0.6)); });
 }

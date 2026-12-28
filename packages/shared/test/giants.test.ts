@@ -22,7 +22,7 @@ describe('the giants of Jadewater', () => {
     for (const g of giants.GIANTS) { if (!g.high) continue; const o = giants.formOf(g, contHeight); expect(o.strands.length).toBeGreaterThanOrEqual(8); for (const s of o.strands) { expect(s.closes).toBeLessThan(s.leaves); for (const k of s.knots) { expect(Number.isFinite(k.x + k.y + k.z + k.r), g.id).toBe(true); expect(k.y - o.y).toBeLessThan(g.high * 1.06); } } }
   });
   it('one walks up to the shelf, and nobody who only walks falls off it', () => {
-    const s = start(), { shelf } = f.runner!; upTo(s); expect(run(s, shelf.x, shelf.z)).toBeLessThan(1); expect(s.y).toBeCloseTo(shelf.y, 1);
+    const s = start(), { shelf } = f.runner!; upTo(s); expect(run(s, shelf.x + Math.sin(shelf.view) * 8, shelf.z + Math.cos(shelf.view) * 8)).toBeLessThan(1); expect(s.y).toBeCloseTo(shelf.y, 1);
     for (let i = 0; i < 12; i++) { const q = { ...s }, a = (i / 12) * Math.PI * 2; run(q, shelf.x + Math.sin(a) * 70, shelf.z + Math.cos(a) * 70, 500); expect(q.y, `out at ${i * 30} degrees`).toBeGreaterThan(f.runner!.low - 2); }
   });
   it('nor off the road, on either side: where rock lies against it one may step over on to that', () => {
