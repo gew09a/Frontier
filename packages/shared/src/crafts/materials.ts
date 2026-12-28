@@ -1,4 +1,6 @@
 import type { GoodDef } from '../data/goods.ts';
+import { FRONT_MATERIALS } from '../frontline/gear/materials.ts';
+import { AT_HOME } from '../which.ts';
 import { FAR_MATERIALS } from './materialsFar.ts';
 import type { Family, MaterialDef } from './types.ts';
 
@@ -7,7 +9,7 @@ import type { Family, MaterialDef } from './types.ts';
  * about them. Ids are saved with every purse and every made thing: never rename or remove one.
  */
 const material = (id: string, name: string, family: Family, word: string, m: Omit<MaterialDef, 'id' | 'name' | 'family' | 'word'>): MaterialDef => ({ id, name, family, word, ...m });
-const list: readonly MaterialDef[] = [
+const ours: readonly MaterialDef[] = [
   // ── Briarvale: what a poor country has ──
   material('bloom', 'Red Bloom', 'metal', 'Bloom', { region: 'briarvale', ilvl: 4, needs: 1, palettes: ['rust', 'russet', 'walnut', 'iron'], lean: 'hp', good: 'Soft, and it gives before it breaks.', desc: 'Bog iron. It grows in the banks of the Lark like a scab, and it bends before it breaks.' }),
   material('lark_ash', 'Lark Ash', 'timber', 'Ash', { region: 'briarvale', ilvl: 4, needs: 1, palettes: ['walnut', 'dun', 'russet'], lean: 'haste', good: 'Light in the hand.', desc: 'Fallen ash from the low woods. Every spade in the vale has a handle of it, and lately every spade has been busy.' }),
@@ -24,6 +26,8 @@ const list: readonly MaterialDef[] = [
   material('heavy_hide', 'Heavy Hide', 'hide', 'Heavy Hide', { region: null, ilvl: 12, needs: 9, palettes: ['walnut', 'moss', 'soot', 'russet'], lean: 'guard', good: 'Teeth stop in it.', desc: 'It takes two to turn it over, and a good knife to argue with it.' }),
   ...FAR_MATERIALS,
 ];
+/** The second world has a list of its own. */
+const list = AT_HOME ? ours : FRONT_MATERIALS;
 export const MATERIALS: Readonly<Record<string, MaterialDef>> = Object.fromEntries(list.map((m) => [m.id, m]));
 export const MATERIAL_LIST = list;
 export const materialOf = (id: string): MaterialDef | undefined => (Object.hasOwn(MATERIALS, id) ? MATERIALS[id] : undefined);

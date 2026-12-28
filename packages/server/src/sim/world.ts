@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { AT_HOME, CLASSES, MAX_LEVEL, NODES, applyXp, isOverHead, isUnder, layTownsAt, mulberry32, nodeAt, resolveCollisions, starterGear, townsToLay, trueX, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { craftsOfRank } from '../world/frontline/gear/hand.ts';
+import { wearOnLeaving } from '../world/frontline/gear/wear.ts';
 import type { LoadedCharacter } from '../db/state.ts';
 import { guardArrival } from './combat/arrival.ts';
 import { recalcStats } from './combat/progression.ts';
@@ -219,6 +221,7 @@ export function leaveCopy(world: World, p: PlayerEntity): boolean {
 export function partWith(world: World, p: PlayerEntity): void {
   const zone = zoneOf(world, p);
   if (zone.dungeon) { rememberPlace(world, zone, p); zone.dungeon.left(p); }
+  if (zone.front) wearOnLeaving(p);
   leaveWorldParty(world, p);
 }
 
@@ -302,7 +305,7 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   p.skills = state.skills;
   p.ways = state.ways;
   p.finds = state.finds;
-  p.crafts = state.crafts;
+  p.crafts = AT_HOME ? state.crafts : craftsOfRank(state.crafts, p.self.xp);
   if (state.front) { p.front = state.front; p.self.xp = state.front.deeds; }
   // Checked with the rules of today when it was read (see db/talents.ts).
   p.talents = state.talents;

@@ -1,0 +1,36 @@
+import { emptyGear, GEAR_SLOTS, type GearSlot, type ItemInstance, type WornGear } from '../../items/types.ts';
+import { isCrude } from './crude.ts';
+
+/**
+ * Gear wears out, and is made again: that is why iron is worth a road. Only fighting wears it, twelve hours of it; the camp's
+ * crude kit never. It never comes apart in a fight, says so long before, and gives a third of its stuff back.
+ */
+export const LASTS_MS = 12 * 3_600_000;
+/** What is left of it, 1 to 0. `worn`: milliseconds of fighting it has seen. */
+export const leftOf = (i: Pick<ItemInstance, 'worn' | 'rarity' | 'ilvl' | 'made'>): number => (isCrude(i) ? 1 : Math.max(0, 1 - (i.worn ?? 0) / LASTS_MS));
+/** Below these somebody is told. */
+export const WARN_AT = [0.25, 0.1] as const;
+/** Of its stuff, what comes back when it goes. */
+export const GIVES_BACK = 1 / 3;
+
+export interface Worn { gear: WornGear; /** Fallen below a line somebody ought to know about. */ warn: readonly { item: ItemInstance; at: number }[]; /** Come apart. */ gone: readonly { place: GearSlot; item: ItemInstance }[] }
+/** So much more fighting. `whole`: no fight is on, and what has nothing left in it may come apart now. */
+export function wearDown(gear: WornGear, ms: number, whole: boolean): Worn {
+  const next = { ...emptyGear(), ...gear }, warn: { item: ItemInstance; at: number }[] = [], gone: { place: GearSlot; item: ItemInstance }[] = [];
+  for (const place of GEAR_SLOTS) {
+    const i = next[place];
+    if (!i || isCrude(i)) continue;
+    const item = ms > 0 ? { ...i, worn: Math.min(LASTS_MS, Math.round((i.worn ?? 0) + ms)) } : i, was = leftOf(i), is = leftOf(item);
+    next[place] = item;
+    if (is <= 0 && whole) { next[place] = null; gone.push({ place, item }); continue; }
+    const at = [...WARN_AT].reverse().find((w) => is <= w && was > w);
+    if (at !== undefined) warn.push({ item, at });
+  }
+  return { gear: next, warn, gone };
+}
+/** "Holds for another 7 hours of fighting". */
+export function holdsFor(i: ItemInstance): string {
+  if (isCrude(i)) return 'Never wears out. There is not enough of it';
+  const h = (leftOf(i) * LASTS_MS) / 3_600_000;
+  return h <= 0 ? 'Comes apart when the fight is over' : h < 1 ? `Holds for another ${Math.max(1, Math.round(h * 60))} minutes of fighting` : `Holds for another ${h < 2 ? 'hour' : `${Math.floor(h)} hours`} of fighting`;
+}

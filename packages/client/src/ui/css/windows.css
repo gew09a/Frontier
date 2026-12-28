@@ -136,3 +136,7 @@
 .hud .keys__cap.is-asking { opacity: 1; background: linear-gradient(var(--brass-hi) 0 45%, var(--brass-mid) 45%); outline: 3px solid var(--on-parch); outline-offset: 1px; }
 .keys__fold { margin-top: 10px; } .keys__fold summary { cursor: pointer; font-weight: 700; margin-bottom: 4px; }
 .hud .keys__back { margin-top: 10px; }
+/* The second world: how much is left of a worn thing. */
+.cell__wear { position: absolute; left: 4px; right: 4px; bottom: 3px; height: 4px; border-radius: 2px; background: rgb(20 14 10 / 0.75); overflow: hidden; pointer-events: none; }
+.cell__wear > div { height: 100%; background: #d9b04a; }
+.cell__wear.is-low > div { background: #d8432e; }

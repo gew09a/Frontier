@@ -6,8 +6,11 @@ import { MAKES, STYLES, bandOf, familiesOf, lookKey } from '../items/looks.ts';
 import { PROFILES, makerOf, profilesFor, sharesFor, type Profile, type ProfileId, type Shares } from '../items/profiles.ts';
 import type { ItemBase, ItemInstance, ItemStats, Rarity } from '../items/types.ts';
 import type { ClassId } from '../data/types.ts';
+import { FRONT_STEP, rarityAt } from '../frontline/gear/materials.ts';
+import { TOP_STRENGTH } from '../frontline/gear/scale.ts';
+import { AT_HOME } from '../which.ts';
 import { MATERIAL_LIST, materialOf } from './materials.ts';
-import { knowsPattern, patternOf } from './patterns.ts';
+import { PATTERN_LIST, knowsPattern, patternOf } from './patterns.ts';
 import { handIn } from './trades.ts';
 import type { CraftState, Family, MaterialDef, PatternDef } from './types.ts';
 
@@ -20,11 +23,13 @@ export const MADE_RARITY: Rarity = 'rare';
 /** This much of the points goes where the material wants it. */
 export const LEAN = 0.1;
 /** So many steps of the hand above what a material needs give one item level more, twice. */
-const STEP = 3, MORE = 2;
+const STEP = AT_HOME ? 3 : FRONT_STEP, MORE = AT_HOME ? 2 : 1;
 
-export const levelOf = (m: MaterialDef, hand: number): number => m.ilvl + Math.max(0, Math.min(MORE, Math.floor((hand - m.needs) / STEP)));
+export const levelOf = (m: MaterialDef, hand: number): number => Math.min(AT_HOME ? Infinity : TOP_STRENGTH, m.ilvl + Math.max(0, Math.min(MORE, Math.floor((hand - m.needs) / STEP))));
+/** The second world shows by its colour how good a made thing is. */
+const rarityOf = (ilvl: number): Rarity => (AT_HOME ? MADE_RARITY : rarityAt(ilvl));
 /** At which hand the next one comes, or null. */
-export const nextLevelAt = (m: MaterialDef, hand: number): number | null => { const n = Math.floor((hand - m.needs) / STEP); return hand < m.needs || n >= MORE ? null : m.needs + (n + 1) * STEP; };
+export const nextLevelAt = (m: MaterialDef, hand: number): number | null => { const n = Math.floor((hand - m.needs) / STEP); return hand < m.needs || n >= MORE || levelOf(m, 99) === levelOf(m, hand) ? null : m.needs + (n + 1) * STEP; };
 
 /** What a pattern can be cut to. For a class: only what is any use to it. */
 export const cutsFor = (p: PatternDef, c: ClassId | null = null): readonly Profile[] => profilesFor(ITEM_BASES[p.base]!, c);
@@ -59,7 +64,7 @@ function statsFor(base: ItemBase, ilvl: number, shares: Shares, quality: number)
 export function madeItem(p: PatternDef, m: MaterialDef, cut: ProfileId, hand: number, by: string, uid = 'made'): ItemInstance {
   const base = ITEM_BASES[p.base]!, profile = PROFILES[cut], ilvl = levelOf(m, hand);
   return {
-    uid, base: p.base, name: `${m.word} ${p.name ?? base.name} ${profile.suffix}`, slot: base.slot, rarity: MADE_RARITY, ilvl, req: levelNeeded(ilvl, MADE_RARITY),
+    uid, base: p.base, name: `${m.word} ${p.name ?? base.name} ${profile.suffix}`, slot: base.slot, rarity: rarityOf(ilvl), ilvl, req: levelNeeded(ilvl, MADE_RARITY),
     stats: statsFor(base, ilvl, leaning(sharesFor(profile, makerOf(base)), m.lean), p.quality ?? 1), look: lookOf(base, m, ilvl), bind: 'equip', made: { by, of: m.id, cut },
   };
 }
@@ -67,7 +72,8 @@ export function madeItem(p: PatternDef, m: MaterialDef, cut: ProfileId, hand: nu
 // ── What it takes ───────────────────────────────────────────────────────────────
 
 /** Coal, thread, and the use of the place, in copper. */
-export const workshopFee = (i: Pick<ItemInstance, 'ilvl' | 'rarity' | 'slot'>): number => Math.max(1, Math.round(itemWorth({ ilvl: i.ilvl, rarity: i.rarity, slot: i.slot }) * 0.1));
+/** In the second world the camp takes none. */
+export const workshopFee = (i: Pick<ItemInstance, 'ilvl' | 'rarity' | 'slot'>): number => (!AT_HOME ? 0 : Math.max(1, Math.round(itemWorth({ ilvl: i.ilvl, rarity: i.rarity, slot: i.slot }) * 0.1)));
 
 /** Which materials of a family are as high as this one: for what holds a thing together, any of its own height or above will do. */
 const sidesOf = (family: Family, m: MaterialDef): MaterialDef[] => MATERIAL_LIST.filter((x) => x.family === family && x.needs >= m.needs).sort((a, b) => a.needs - b.needs);
@@ -101,3 +107,14 @@ export function craftProblem(o: { pattern: string; of: string; cut: string; craf
   return o.room < 1 ? 'full' : null;
 }
 export const madeKey = (p: PatternDef, m: MaterialDef): string => `${p.id}/${m.id}`;
+
+/** What a thing of the second world gives back when it has come apart: a third of what it would take, of the best of it whole pieces, at least one. */
+export function scrapsOf(i: ItemInstance): Record<string, number> {
+  const p = PATTERN_LIST.find((x) => x.base === i.base && (!i.made || materialOf(i.made.of)?.family === x.bill[0]![0])), out: Record<string, number> = {};
+  if (!p) return out;
+  for (const [n, [family, need]] of p.bill.entries()) {
+    const own = n === 0 && i.made ? materialOf(i.made.of) : undefined, m = own ?? MATERIAL_LIST.filter((x) => x.family === family && x.ilvl <= i.ilvl).at(-1), back = n === 0 ? Math.max(1, Math.round(need / 3)) : Math.floor(need / 3);
+    if (m && back > 0) out[m.id] = (out[m.id] ?? 0) + back;
+  }
+  return out;
+}
