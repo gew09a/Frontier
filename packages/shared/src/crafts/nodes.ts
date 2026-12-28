@@ -3,6 +3,7 @@ import { hashString } from '../rng.ts';
 import { MATERIALS } from './materials.ts';
 import { NODE_SPOTS } from './spots.ts';
 import type { Family, MaterialDef } from './types.ts';
+import { isHere } from '../which.ts';
 
 /** Where materials are taken: a vein, a trunk the wind has thrown, a bed of nettles. Laid by scripts/crafts/lay.ts; an id is for good. */
 export type NodeRow = readonly [n: number, x: number, z: number, yaw: number];
@@ -29,7 +30,7 @@ export const nodeName = (n: CraftNode): string => TITLE[n.material.id] ?? n.mate
 /** On the key prompt: what one does, and to what. */
 export const nodeVerb = (n: CraftNode): string => `${GATHER[n.material.family].verb} ${n.material.name}`;
 
-const list: CraftNode[] = Object.entries(NODE_SPOTS).flatMap(([country, by]) => Object.entries(by).flatMap(([m, rows]) => (MATERIALS[m] ? rows.map(([n, x, z, yaw]): CraftNode => {
+const list: CraftNode[] = Object.entries(NODE_SPOTS).filter(([country]) => isHere(country)).flatMap(([country, by]) => Object.entries(by).flatMap(([m, rows]) => (MATERIALS[m] ? rows.map(([n, x, z, yaw]): CraftNode => {
   const id = `${country}:${m}_${n}`, seed = hashString(id);
   return { id, material: MATERIALS[m]!, country: country as NodeCountry, zone: country === 'briarvale' ? 'briarvale' : 'continent', x, z, yaw, size: 0.85 + (seed % 36) / 100, seed };
 }) : [])));

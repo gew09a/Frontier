@@ -20,6 +20,8 @@ export interface ApiOptions extends FeedbackOptions {
   frames: boolean;
   trustProxy: boolean;
   rateLimitScale: number;
+  /** The worlds that can be reached through this server, its own first. */
+  worlds: readonly string[];
   /** Zone new characters start in. */
   startZone: ZoneId;
   /** False while the server is stopping. */
@@ -30,7 +32,7 @@ export interface ApiOptions extends FeedbackOptions {
 
 /** Accounts and characters over HTTP. What happens in the world itself goes over the socket. */
 export function addApiRoutes(router: Router, o: ApiOptions): void {
-  router.add('GET', '/api/config', ({ res }) => sendJson(res, 200, { ephemeral: o.persistence === null, dev: o.devCommands, startZone: o.startZone, ...(o.frames ? { frames: true } : {}) }));
+  router.add('GET', '/api/config', ({ res }) => sendJson(res, 200, { ephemeral: o.persistence === null, dev: o.devCommands, startZone: o.startZone, worlds: o.worlds, ...(o.frames ? { frames: true } : {}) }));
 
   const limits = {
     register: createRateLimiter({ perMinute: 2, burst: 10 }, o.rateLimitScale),

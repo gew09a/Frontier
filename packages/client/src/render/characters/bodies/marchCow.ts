@@ -16,7 +16,7 @@ const PLAN: BeastPlan = {
   fore: { x: 0.19, z: 0.42, a: 0.3, b: 0.33, c: 0.17, ball: 0.07, lean: 0.06 },
 };
 /** `coat`: its hair above and below. `ears`: left and right, in the colour of whoever had it last. */
-function cow(coat: string, under: string, ears: readonly [string, string]): CharacterDefinition {
+export function cow(coat: string, under: string, ears: readonly [string, string]): CharacterDefinition {
   return {
     rig: planSpec(PLAN, [
       { name: 'jaw', parent: 'head', pos: onHead(HEAD, H, 0, -0.07, 0.08), drive: { k: 'jaw' } },

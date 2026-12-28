@@ -2,6 +2,7 @@ import { ENEMIES, THINGS, type ThingId } from '@frontier/shared';
 import type { CharacterDesc, CreateCharacter } from '../../contracts.ts';
 import { frontOver } from '../env/kit/fronts/index.ts';
 import { DOOR } from './bodies/fixtures.ts';
+import { harnessed, TEAM } from '../frontline/team.ts';
 import { definitionFor } from './registry.ts';
 import { createCharacterView, type FrontierCharacter } from './view.ts';
 
@@ -17,5 +18,6 @@ export const createCharacter = ((desc: CharacterDesc): FrontierCharacter => {
   const view = createCharacterView(definitionFor(look?.body ?? desc.def, desc.kind), desc, desc.tint ?? look?.tint);
   // A whole building goes with it.
   if (desc.def.startsWith(DOOR)) { const front = frontOver(desc.def.slice(DOOR.length)), there = view.setThere; view.object.add(front); view.setThere = (share) => { there.call(view, share); front.visible = share > 0.02; }; }
+  if (desc.def.startsWith(TEAM)) return harnessed(view, desc, createCharacter);
   return view;
 }) satisfies CreateCharacter;

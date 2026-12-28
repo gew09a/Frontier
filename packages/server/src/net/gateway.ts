@@ -36,6 +36,8 @@ import { createRateLimiter } from './rateLimit.ts';
 import { SOCKET_MAX_PAYLOAD, clientAddress, createValidator, type Validator } from './validate.ts';
 
 export interface GatewayOptions {
+  /** Sockets under this address are for the world next door (http/neighbour.ts). */
+  notOurs?: string | null;
   devCommands: boolean;
   /** See dev/own.ts. */
   devCharacters: readonly string[];
@@ -150,6 +152,7 @@ export function createGateway(http: HttpServer, world: World, opts: GatewayOptio
   };
 
   const onUpgrade = (req: IncomingMessage, socket: Duplex, head: Buffer): void => {
+    if (opts.notOurs && req.url?.startsWith(opts.notOurs)) return;
     // Node takes its own handler off when it hands the socket over. Without one, a reset at the wrong moment would end the process.
     socket.on('error', () => socket.destroy());
     const address = clientAddress(req, opts.trustProxy), no = refusal((req.url ?? '').split('?')[0], address);

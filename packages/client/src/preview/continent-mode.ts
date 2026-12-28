@@ -12,6 +12,7 @@ import { updateSeeThrough } from '../render/seeThrough.ts';
 import type { EnvModeContext } from './env-mode.ts';
 import { placeCity } from './city-mode.ts';
 import { placeHold } from './hold-look.ts';
+import { placeFront } from './front-look.ts';
 import { PRACTICE_LAND, PRACTICE_SPOTS } from './practice-land.ts';
 import type { FinesseLevel } from '../render/env/continent/detail.ts';
 import { aroundUniforms } from '../render/materials/contact.ts';
@@ -23,6 +24,7 @@ import { simulate, spawnUnit } from './simulate.ts';
  *   ?mode=continent&x=&z=[&at=<region or site>][&yaw=deg][&d=8][&h=3.3][&pitch=-9][&t=0.5][&fov=58][&hero=warrior|0][&fronts=silkfall,…: the door of a dungeon at its site, built or not][&foes=wolf,…[&off=8,16,25][&alike=1]][&land=practice][&alone=1][&detail=112][&slow=1][&low=1][&level=0..3][&rain=1,1,1]
  * &city=<x>,<z>,<stage>: a settlement, and the view relative to its square; see city-mode.ts
  * &hold=<kind>[,free|host[,strength]]: a hold of the Host's at &at or &x=&z=, and the view relative to it; see hold-look.ts
+ * &node=n0,front,1: a node of the second world (with &world=frontline), and the view relative to its banner; see front-look.ts
  * &sheet=1: down in the cave that lies there.
  * `h` is metres over the ground, `t` the hour (0.5 noon). Asking for another view of the same page does not build anything twice.
  */
@@ -33,7 +35,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   await Promise.all([loadGrounds(), loadGiants()]);
   // &stage=<n>[,most]: Wethercross as it would be at another stage (with &alone=1, or the worker shows the other one).
   if (q.has('stage')) { const [a, b = 7] = q.get('stage')!.split(',').map(Number) as [number, number?]; showStage(q.get('hub') ?? 'hollowdown:wethercross', a as 5, b as 7); }
-  let city = placeCity(q), shown = q.get('city'), hold = placeHold(q);
+  let city = placeCity(q), shown = q.get('city'), hold = placeFront(q) ?? placeHold(q);
   const hurry = (): number => 60, t0 = performance.now(), zone = { ...ZONES.continent, spawn: spot(q) };
   const env = await runSteps(practice || q.has('alone') ? continentSteps(zone, { land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter }) : continentSteps(zone), hurry, () => {}), created = Math.round(performance.now() - t0);
   scene.add(env.object);
@@ -51,7 +53,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   }
   const look = async (s: URLSearchParams): Promise<object> => {
     if ((s.get('look') ?? '') in STYLES) setStyle(s.get('look') as Look);
-    hold = placeHold(s);
+    hold = placeFront(s) ?? placeHold(s);
     if (s.get('city') !== shown) { city = placeCity(s); shown = s.get('city'); }
     const num = (k: string, d: number) => Number(s.get(k) ?? d), { x, z, yaw } = spot(s), d = num('d', 7.5), h = num('h', 3.3), pitch = (num('pitch', -9) * Math.PI) / 180, sheet = num('sheet', 0), cave = sheet > 0 ? underlandOf('continent', contHeight)?.caveAt(onSheet(x, sheet), z) : null, high = (px: number, pz: number): number => (cave ? caveFloor(cave.sheet, px, pz) : Math.max(contHeight(px, pz), giants.giantFloor(px, pz))), y = high(x, z), dx = Math.sin(yaw), dz = Math.cos(yaw);
     dayClock.fixed = num('t', 0.42);

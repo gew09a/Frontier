@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { performance } from 'node:perf_hooks';
-import { BRIARVALE, CONTINENT, FRONTIER, SANDBOX, collisionForZone, forgetBroughtPlans, landInstalled, type DevHealth, type ZoneDef } from '@frontier/shared';
+import { AT_HOME, BRIARVALE, CONTINENT, WORLD, FRONTIER, SANDBOX, collisionForZone, forgetBroughtPlans, landInstalled, type DevHealth, type ZoneDef } from '@frontier/shared';
 import { addAdminRoutes } from './admin/api.ts';
 import { createWorldControl } from './admin/control.ts';
 import { DM_DEFAULTS, MAX_SOCKETS_PER_ADDRESS, assertRunnable, usableAdminToken, type DmConfig, type ServerConfig } from './config.ts';
@@ -10,6 +10,7 @@ import { pendingMigrations } from './db/migrate.ts';
 import { takeWorld } from './db/ownership.ts';
 import { openPersistence, upToDate } from './db/persistence.ts';
 import { rehearse } from './db/rehearsal.ts';
+import { makeSchema } from './db/worldSchema.ts';
 import { createDungeonMaster } from './dm/dungeonMaster.ts';
 import { createMockProvider } from './dm/mock.ts';
 import { createOpenAiProvider } from './dm/openai.ts';
@@ -17,16 +18,19 @@ import { addApiRoutes } from './http/api.ts';
 import { addFrameLog } from './http/frameLog.ts';
 import { ApiError, RENEWING, UNAVAILABLE } from './http/errors.ts';
 import { waitingRoom } from './http/renewal.ts';
+import { besideUs, type Neighbour } from './http/neighbour.ts';
 import { createRouter, sendError, sendJson } from './http/router.ts';
 import { serveStatic } from './http/static.ts';
 import { WHOLE_WORLD, verdict, watchSlowness } from './net/slowness.ts';
 import { createGateway } from './net/gateway.ts';
+import { clientAddress } from './net/validate.ts';
 import { createLoop, type LoopStats } from './sim/loop.ts';
 import { saveAll } from './world/living.ts';
 import { openDelves } from './world/instances/entrances.ts';
 import { forgetCharacter, saveTowns } from './world/settlements/towns.ts';
 import { layAhead } from './world/war/life.ts';
 import { saveWar } from './world/war/war.ts';
+import { leaveFront } from './world/frontline/settle.ts';
 import { KEEP_PLACE_MS, partiesNow, resumeParties } from './world/party/parties.ts';
 import { surveyRealm } from './world/realm/settle.ts';
 import { whereabouts } from './world/whereabouts.ts';
@@ -38,6 +42,8 @@ import { tidyUp } from './tidy.ts';
 
 export interface StartOptions extends Partial<Omit<ServerConfig, 'dm'>> {
   dm?: Partial<DmConfig>;
+  /** The second world, if it runs beside this one: players reach it through us. */
+  neighbour?: Neighbour | null;
   /** Defaults to all of them. Tests pass their own layouts. */
   zones?: readonly ZoneDef[];
   /** Fixes all simulation randomness. */
@@ -94,13 +100,14 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     port: opts.port ?? 0, host: opts.host ?? '127.0.0.1', production,
     startZone: opts.startZone ?? null, ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production, waitForWorld: opts.waitForWorld ?? production, builtAt: opts.builtAt ?? 0,
     dbDownLimitMs: opts.dbDownLimitMs ?? 60_000, trustProxy: opts.trustProxy ?? false, rateLimitScale: opts.rateLimitScale ?? 1, maxSocketsPerAddress: opts.maxSocketsPerAddress ?? MAX_SOCKETS_PER_ADDRESS, devCommands: opts.devCommands ?? !production, devCharacters: opts.devCharacters ?? [],
-    simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, townRaids: opts.townRaids ?? false, frameLog: opts.frameLog ?? null, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null, dm: { ...DM_DEFAULTS, ...opts.dm },
+    simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, townRaids: opts.townRaids ?? false, secondWorld: opts.secondWorld ?? false, frameLog: opts.frameLog ?? null, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null, dm: { ...DM_DEFAULTS, ...opts.dm },
   };
   assertRunnable(config);
   const log = opts.log ?? ((line: string) => console.log(`[server] ${line}`));
   const startedAt = performance.now();
   const waits = !config.ephemeral && config.waitForWorld, url = config.databaseUrl;
   // First of all: without a place to save there is no server. And nobody is asked to stop for one that could not take over.
+  if (!config.ephemeral) await makeSchema(url!);
   if (!config.ephemeral) await (config.autoMigrate ? pendingMigrations(url!) : upToDate(url!));
 
   // Two servers may be on their way at once; until this one has the world, all it can say is that it is waiting.
@@ -121,22 +128,24 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     // Prefixing (not resolving against a base) keeps "//evil" a path instead of turning it into a host.
     const url = req.url?.startsWith('/') ? URL.parse(`http://localhost${req.url}`) : null;
     if (!url) throw new ApiError('invalid', 'That address makes no sense.');
+    if (nextDoor && await nextDoor(req, res, url)) return;
     await (inside ? inside(req, res, url) : room(req, res, url.pathname));
   };
+  const nextDoor = opts.neighbour && besideUs(http, opts.neighbour, (req) => clientAddress(req, config.trustProxy));
   const listen = (): Promise<void> => new Promise<void>((resolve, reject) => {
     http.once('error', reject);
     http.listen(config.port, config.host, () => { http.off('error', reject); resolve(); });
   });
 
-  const zones = opts.zones ?? [SANDBOX, FRONTIER, BRIARVALE, CONTINENT];
+  const zones = opts.zones ?? (AT_HOME ? [SANDBOX, FRONTIER, BRIARVALE, CONTINENT] : [CONTINENT]);
   // Everything on the continent hangs on the ground, so that comes first. And before the world is asked for: that much less do players wait.
   const onLand = zones.some((z) => z.id === 'continent');
   if (onLand && !landInstalled()) installRealLand();
   // Without anybody saying so: the frontier for real characters, the training ground where nothing is saved.
-  const start = config.startZone ?? (!config.ephemeral && zones.includes(FRONTIER) ? 'frontier' : undefined);
+  const start = !AT_HOME && !opts.zones ? 'continent' : config.startZone ?? (!config.ephemeral && zones.includes(FRONTIER) ? 'frontier' : undefined);
   if (waits) {
     // What takes seconds and is the same in every world of these zones: laid out before anybody is asked to stop for it. It is remembered.
-    if (onLand) { surveyRealm(); forgetBroughtPlans(); }
+    if (onLand && AT_HOME) { surveyRealm(); forgetBroughtPlans(); }
     for (const z of zones) collisionForZone(z);
     // And whether this one can play that world at all. If not, it ends here, the platform never hears that it is well, and the old one goes on.
     const now = await rehearse(url!, log);
@@ -177,12 +186,13 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     throw new ApiError('not_found', 'There is nothing here.');
   };
 
-  const gateway = createGateway(http, world, { ...config, persistence, log, lingerMs: opts.lingerMs, friendGraceMs: opts.friendGraceMs, health: () => deskHealth() });
+  const gateway = createGateway(http, world, { ...config, notOurs: opts.neighbour ? `/${opts.neighbour.world}/` : null, persistence, log, lingerMs: opts.lingerMs, friendGraceMs: opts.friendGraceMs, health: () => deskHealth() });
   const { everyDays, openAiKey: key, openAiModel: model, openAiBaseUrl: baseUrl } = config.dm;
   // It works beside the simulation and can only propose: what it wants waits until an administrator approves it.
   const dm = persistence && world.living ? createDungeonMaster({ world: world.living, persistence, providers: [createOpenAiProvider({ key, model, baseUrl }), createMockProvider()], everyDays, log }) : null;
   addApiRoutes(router, {
     persistence, devCommands: config.devCommands, devCharacters: config.devCharacters, frames: config.frameLog !== null, trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale,
+    worlds: opts.neighbour ? [WORLD.id, opts.neighbour.world] : [WORLD.id],
     startZone: world.startZone.def.id, accepting: () => closing === undefined,
     whereabouts: (id) => whereabouts(world, id),
     // Without the name every other line begins with: these begin with a mark of their own, and no other line does.
@@ -270,6 +280,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     if (towns) saveTowns(towns, true);
     const war = world.zones.get('continent')?.war;
     if (war) saveWar(war, true);
+    for (const z of world.zones.values()) leaveFront(z);
     // Beside the saver, and never in its way: a database in trouble has more important things to store.
     await Promise.race([persistence?.parties.keep(partiesNow(world), KEEP_PLACE_MS).catch((err: unknown) => log(`parties not kept: ${reason(err)}`)), new Promise((r) => { setTimeout(r, PARTIES_MS).unref(); })]);
     const unsaved = await persistence?.close(DRAIN_MS) ?? [];

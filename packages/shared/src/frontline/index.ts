@@ -6,3 +6,7 @@ export * from './alert.ts';
 export * from './news.ts';
 export * from './rules.ts';
 export { roll } from './dice.ts';
+export * from './kinds.ts';
+export * from './layouts/index.ts';
+export * from './world.ts';
+export * from './install.ts';
