@@ -1,5 +1,5 @@
 import { clamp } from './dice.ts';
-import { fieldOf, type Box3, type Field, type Solid } from './field.ts';
+import { fieldOf, inUnits, UNIT, type Box3, type Field, type Solid } from './field.ts';
 import { archHeight } from './gothic.ts';
 import type { FrontPlan, HallPlan } from './hall.ts';
 
@@ -44,13 +44,13 @@ export function withSolids(f: Field, list: readonly { solid: Solid; box: Box3 }[
   for (const { solid, box: b } of list) {
     const lo = (v: number, from: number): number => Math.max(0, Math.floor((v - most - from) / f.cell)), hi = (v: number, from: number, n: number): number => Math.min(n - 1, Math.ceil((v + most - from) / f.cell));
     for (let k = lo(b.z0, f.box.z0), k1 = hi(b.z1, f.box.z0, f.nz); k <= k1; k++) { const z = f.box.z0 + k * f.cell, dz = Math.max(b.z0 - z, 0, z - b.z1); for (let j = lo(b.y0, f.box.y0), j1 = hi(b.y1, f.box.y0, f.ny); j <= j1; j++) { const y = f.box.y0 + j * f.cell, dy = Math.max(b.y0 - y, 0, y - b.y1); for (let i = lo(b.x0, f.box.x0), i1 = hi(b.x1, f.box.x0, f.nx); i <= i1; i++) {
-      const c = (k * f.ny + j) * f.nx + i, was = d[c]!; if (was <= 0) continue;
+      const c = (k * f.ny + j) * f.nx + i, was = d[c]! / UNIT; if (was <= 0) continue;
       const x = f.box.x0 + i * f.cell, dx = Math.max(b.x0 - x, 0, x - b.x1), off = Math.sqrt(dx * dx + dy * dy + dz * dz); if (off >= was) continue;
       // From outside its box: no nearer than that, and that will do.
-      const v = off > 0.5 ? off : solid(x, y, z); if (v < was) d[c] = v;
+      const v = off > 0.5 ? off : solid(x, y, z); if (v < was) d[c] = inUnits(v);
     } } }
   }
   // Nobody takes a step longer than this: further out nothing has been written down of what stands there.
-  if (list.length) for (let c = 0; c < d.length; c++) if (d[c]! > most) d[c] = most;
+  if (list.length) for (let c = 0; c < d.length; c++) if (d[c]! > most * UNIT) d[c] = most * UNIT;
   return fieldOf(f.box, f.cell, f.nx, f.ny, f.nz, d);
 }

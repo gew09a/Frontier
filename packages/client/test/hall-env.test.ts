@@ -2,11 +2,13 @@ import { createLiveLamps } from '../src/render/env/dungeon/live.ts';
 import { createLightRig } from '../src/render/env/lights.ts';
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { DUNGEONS, DUNGEON_IDS, collisionForZone, dungeonZone, groundOf, type WireDungeon } from '@frontier/shared';
+import { DUNGEONS, DUNGEON_IDS, collisionForZone, dungeonZone, groundOf, onSheet, type WireDungeon } from '@frontier/shared';
+import { touches } from '../src/render/closed.ts';
 import { createDungeon } from '../src/render/env/dungeon/index.ts';
 import { roofOver, roofsOf } from '../src/render/env/dungeon/roofs.ts';
 import { sightSteps } from '../src/render/env/dungeon/sight.ts';
 import { boxOf } from '../src/render/env/dungeon/flat.ts';
+import { surfaceUniforms, viewFocus, worldUniforms } from '../src/render/materials/index.ts';
 import { LOOKS } from '../src/render/env/dungeon/looks/index.ts';
 import { QuickBatch } from '../src/render/env/quickBatch.ts';
 
@@ -36,6 +38,7 @@ describe.each(DUNGEON_IDS)('the building of %s', (id) => {
 
   it.runIf(LOOKS[id])('can be put up as a world without a graphics card, stays inside its budget, and leaves the lens air wherever one stands', () => {
     const env = createDungeon(dungeonZone(def)), start = def.checkpoints[0]!, focus = new THREE.Vector3(start.x, g.height(start.x, start.z), start.z), camera = new THREE.PerspectiveCamera();
+    (env.object.userData as { whole(): void }).whole();
     const stone = env.object.getObjectByName('stone') as QuickBatch; expect(stone).toBeInstanceOf(QuickBatch);
     // All that is great lies in one mesh: three million triangles of it, near and far dress together, is as much as a weak machine can keep.
     const pos = stone.geometry.getAttribute('position').array, idx = stone.geometry.index!.count / 3; expect(idx).toBeGreaterThan(200_000); expect(idx).toBeLessThan(4_000_000);
@@ -48,6 +51,8 @@ describe.each(DUNGEON_IDS)('the building of %s', (id) => {
     const air = { lo: 0, hi: 0 }, tight = new Map<string, string>(), world = collisionForZone(dungeonZone(def));
     for (const t of g.tiers) for (const f of t.pieces) { const b = boxOf(f.shape); for (const u of [0.25, 0.5, 0.75]) for (const v of [0.25, 0.5, 0.75]) {
       const x = b.x0 + (b.x1 - b.x0) * u, z = b.z0 + (b.z1 - b.z0) * v, at = t.at(x, z); if (!at || ![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5], [0.4, 0.4], [-0.4, 0.4], [0.4, -0.4], [-0.4, -0.4]].every(([a, c]) => t.inside(x + a!, z + c!))) continue;
+      // Nobody stands in a pier or a shelf.
+      const sx = onSheet(x, t.sheet); if (world.query(sx, z, 0.45).some((c) => touches(c, sx, z, 0.45))) continue;
       focus.set(x, at.y, z); env.update(0, 3, focus); env.closed!(x, z)!.air!(world, x, z, 0.3, air);
       if (air.hi - at.y < 2.3) tight.set(`${t.id}/${at.room.id}`, `${(air.hi - at.y).toFixed(1)} at ${x.toFixed(1)}, ${z.toFixed(1)}`);
     } }
@@ -102,3 +107,9 @@ describe('whoever stands in the light', () => {
     expect(stand(9, 0.05).rest).toBeGreaterThan(0.45); expect(stand(9, 2.4).rest).toBeLessThan(0.75); expect(stand(9, 2.4).rest).toBeGreaterThan(stand(9, 0.8).rest);
   });
 });
+
+it.each(DUNGEON_IDS)('%s, built ahead and thrown away again, leaves the picture of whoever is outside as it is', (id) => {
+  const shared = () => JSON.stringify([worldUniforms.uHaze.value, worldUniforms.uHazeSun.value, worldUniforms.uFogNorth.value, worldUniforms.uWind.value, surfaceUniforms.uWet.value, viewFocus.on]);
+  worldUniforms.uHaze.value.set(0.1, 0.2, 0.3, 0.4); surfaceUniforms.uWet.value = 0.77; viewFocus.on = true; const was = shared();
+  createDungeon(dungeonZone(DUNGEONS[id])).dispose(); expect(shared()).toBe(was); worldUniforms.uHaze.value.set(0, 0, 0, 0); surfaceUniforms.uWet.value = 0.6; viewFocus.on = false;
+}, 120_000);

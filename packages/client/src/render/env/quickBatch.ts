@@ -54,7 +54,13 @@ const ROUGH_BAND = 4;
 /** Of every thing with two shapes: which they are, up to where each is seen, when it came, since when something else can stand in for it further out; then which it shows (1 the full one), since when, and when it was last in the picture. */
 const HAS = 9;
 
+/** While water shows the place upside down: everything in its plain dress, and nothing small. Whoever draws such a picture says so for that long. */
+export const upsideDown = { on: false, /** What has a smaller radius is left out, metres. */ least: 1.6, /** And what is not there at all from where one stands is there as well: for the one look from the side of a light that stands still. */ all: false };
 export class QuickBatch extends THREE.BatchedMesh {
+  /** Deep inside, where no window and no door looks out, nothing further off than this is drawn: walls stand before it. Whoever knows the place says so for every picture. */
+  ends = Infinity;
+  /** Things change into their plain dress so many times further off than they say: less on a weak machine, more on a strong one. */
+  nearer = 1;
   /** Middle and radius of every thing, in the frame of the batch. A radius of -1: not to be drawn. */
   private balls: Float64Array;
   private state = 0;
@@ -203,7 +209,7 @@ export class QuickBatch extends THREE.BatchedMesh {
     v.from.set(P);
     const before = v.now; v.state = this.state; v.x = sight.x; v.y = sight.y; v.z = sight.z; v.now = sight.now;
     const { _instanceInfo: things, _geometryInfo: shapes } = this.inner, b = this.balls, { starts, counts } = v, ids = v.ids.image.data as unknown as Uint32Array, m = this.inner._matricesTexture.image.data as unknown as Float32Array, bytes = this.geometry.getIndex()?.array.BYTES_PER_ELEMENT ?? 1;
-    const ranges = this.ranges, shadow = v.use === 'shadow' && viewFocus.on, own = v.use !== 'shadow', { x: sx, y: sy, z: sz, now, covered } = sight;
+    const ranges = this.ranges, shadow = v.use === 'shadow' && viewFocus.on, own = v.use !== 'shadow', flat = upsideDown.on, ends = flat && upsideDown.all ? Infinity : this.ends, nearer = this.nearer, { x: sx, y: sy, z: sz, now, covered } = sight;
     let n = 0, front = 0, nearest = Infinity;
     if (depths.length < starts.length) { depths = new Uint8Array(starts.length); oldStarts = new Int32Array(starts.length); oldCounts = new Int32Array(starts.length); oldIds = new Uint32Array(starts.length); }
     heads.fill(0);
@@ -223,20 +229,22 @@ export class QuickBatch extends THREE.BatchedMesh {
     };
     next: for (let i = 0, l = things.length, o = 0; i < l; i++, o += 4) {
       const r = b[o + 3]!;
-      if (r < 0) continue;
+      if (r < 0 || (flat && !upsideDown.all && r < upsideDown.least)) continue;
       const q = i * HAS, full = ranges[q]!; let d = 0;
       if (full >= 0) {
         // Most of what there is stands too far off: that is the quickest question.
         const p = i * 16, tx = m[p + 12]! - sx, ty = m[p + 13]! - sy, tz = m[p + 14]! - sz, hide = ranges[q + 3]!; d = tx * tx + ty * ty + tz * tz;
-        if (hide < 0 || (d >= hide * hide && now - ranges[q + 5]! >= COMES_S)) continue;
+        if (hide < 0 || (d >= hide * hide && !(flat && upsideDown.all) && now - ranges[q + 5]! >= COMES_S)) continue;
       }
       const x = b[o]!, y = b[o + 1]!, z = b[o + 2]!;
+      if (ends < Infinity) { const ex = x - sx, ey = y - sy, ez = z - sz; if (ex * ex + ey * ey + ez * ez > (ends + r) ** 2) continue; }
       for (let k = 0; k < 24; k += 4) if (P[k]! * x + P[k + 1]! * y + P[k + 2]! * z + P[k + 3]! < -r) continue next;
       // The last plane is the one before the eye.
       front = P[20]! * x + P[21]! * y + P[22]! * z + P[23]! - r;
       let shape = things[i]!.geometryIndex;
+      if (flat && full >= 0) { put(ranges[q + 1]!, i, 0); continue; }
       if (full >= 0) {
-        const plain = ranges[q + 1]!, lod = ranges[q + 2]!, hide = ranges[q + 3]!, card = ranges[q + 5]!, go = card === -Infinity ? goAway(hide) : toCard(hide), way = giveWay(lod); d = Math.sqrt(d);
+        const plain = ranges[q + 1]!, lod = ranges[q + 2]! * nearer, hide = ranges[q + 3]!, card = ranges[q + 5]!, go = card === -Infinity ? goAway(hide) : toCard(hide), way = giveWay(lod); d = Math.sqrt(d);
         const here = Math.min(1, card === -Infinity ? (hide - d) / go : partOf(modelShare(d, hide, card === Infinity ? -1 : now - card)), (now - ranges[q + 4]!) / COMES_S);
         // How much of it is the full shape: it turns where the distance says so and takes its time over it. What has not been in the picture just now has nobody to hide it from.
         let part = 1; const to = Math.min(lod, hide - go);

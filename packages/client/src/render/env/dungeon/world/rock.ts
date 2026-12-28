@@ -20,7 +20,7 @@ export interface RockKind {
 }
 export const ROCKS = {
   /** Limestone of a valley: thick beds, ledges one could sleep on, corners like cupboards. */
-  lime: { plane: [9, 7], rough: 1.5, lean: 0.2, joints: [0.35, 1.45], strict: 0.75, beds: { thick: [1.6, 5.2], deep: 1.7, dip: [0.07, -0.05] }, chip: [2.6, 0.42, 0.24] },
+  lime: { plane: [13, 10], rough: 1.8, lean: 0.17, joints: [0.35, 1.45], strict: 0.75, beds: { thick: [2.4, 7], deep: 1.8, dip: [0.07, -0.05] }, chip: [4.4, 0.32, 0.15] },
   /** A cavern: heavier, more hangs over, roof in plates. */
   vault: { plane: [11, 8], rough: 2.0, lean: 0.3, joints: [0.2, 1.3, 2.3], strict: 0.6, beds: { thick: [2.2, 6.5], deep: 1.5, dip: [-0.10, 0.06] }, chip: [3.0, 0.5, 0.28] },
   /** Slate: thin beds standing on edge, everything a blade. */

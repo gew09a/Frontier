@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { upsideDown } from '../../quickBatch.ts';
 import { HAZE_GLSL, worldUniforms } from '../../../materials/index.ts';
 import type { LightAt } from '../light.ts';
 import { LAMPS, lampUniforms } from '../material.ts';
@@ -52,7 +53,9 @@ void main() {
   #include <colorspace_fragment>
   if ( uHaze.x > 0.0 ) gl_FragColor.rgb = mix( gl_FragColor.rgb, hazeColour( uFog, way ), hazeOf( way, cameraPosition.y ) );
 }`;
-export interface Mere { readonly mesh: THREE.Mesh; update(fog: THREE.Color): void; dispose(): void }
+/** What is to be seen in the water carries this layer; lights as well, or every material would have to be made a second time. */
+export const IN_WATER = 5;
+export interface Mere { readonly mesh: THREE.Mesh; /** From here one sees none of the water: spare the second picture. */ blind: boolean; update(fog: THREE.Color): void; dispose(): void }
 /** `mirror`: how large the upside-down picture is, as a share of the real one; 0 for none. */
 export function createMere(land: Land, y: number, light: LightAt, mirror: number, inside: (x: number, z: number) => boolean, cell = 3): Mere {
   const pos: number[] = [], lit: number[] = [], deep: number[] = [], idx: number[] = [], cols = Math.ceil(((land.cols - 1) * land.cell) / cell), rows = Math.ceil(((land.rows - 1) * land.cell) / cell), at = new Int32Array((cols + 1) * (rows + 1)).fill(-1), l = new Float32Array(3);
@@ -62,11 +65,14 @@ export function createMere(land: Land, y: number, light: LightAt, mirror: number
   const u = { uTime: worldUniforms.uTime, uHaze: worldUniforms.uHaze, uHazeSun: worldUniforms.uHazeSun, uHazeDir: worldUniforms.uHazeDir, ...keyUniforms, ...lampUniforms, uMirror: { value: null as THREE.Texture | null }, uMirrorAt: { value: new THREE.Matrix4() }, uMirrored: { value: 0 }, uDeep: { value: new THREE.Color('#0d2024') }, uFog: { value: new THREE.Color() } };
   const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, uniforms: u }), mesh = new THREE.Mesh(geo, mat);
   mesh.position.y = y; mesh.renderOrder = 2; mesh.name = 'mere';
+  // Where there is water at all, in squares: without one of them in the picture nothing has to be mirrored.
+  const squares = new Map<number, THREE.Box3>(), there = new THREE.Frustum(), both = new THREE.Matrix4(), corner3 = new THREE.Vector3(); for (let k = 0; k < pos.length; k += 3) { const id = Math.floor(pos[k]! / 36) * 4096 + Math.floor(pos[k + 2]! / 36); let b = squares.get(id); if (!b) squares.set(id, (b = new THREE.Box3())); b.expandByPoint(corner3.set(pos[k]!, y, pos[k + 2]!)); }
   let target: THREE.WebGLRenderTarget | null = null, busy = false;
-  const cam = new THREE.PerspectiveCamera(), size = new THREE.Vector2(), look = new THREE.Vector3(), eye = new THREE.Vector3(), plane = new THREE.Plane(), clip = new THREE.Vector4(), q = new THREE.Vector4();
+  const cam = new THREE.PerspectiveCamera(); cam.layers.set(IN_WATER); const size = new THREE.Vector2(), look = new THREE.Vector3(), eye = new THREE.Vector3(), plane = new THREE.Plane(), clip = new THREE.Vector4(), q = new THREE.Vector4();
   if (mirror > 0) mesh.onBeforeRender = (gl, scene, camera) => {
     if (busy || !(camera as THREE.PerspectiveCamera).isPerspectiveCamera) return;
-    camera.getWorldPosition(eye); if (eye.y < y) return;
+    camera.getWorldPosition(eye); if (view.blind || eye.y < y) { u.uMirrored.value = 0; return; }
+    there.setFromProjectionMatrix(both.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); let any = false; for (const b of squares.values()) if (there.intersectsBox(b)) { any = true; break; } if (!any) return;
     gl.getDrawingBufferSize(size); const w = Math.max(64, Math.round(size.x * mirror)), h = Math.max(64, Math.round(size.y * mirror));
     // As on the screen, or the air in it would have other colours.
     if (!target) { target = new THREE.WebGLRenderTarget(w, h); target.texture.colorSpace = THREE.SRGBColorSpace; (target as unknown as { isXRRenderTarget: boolean }).isXRRenderTarget = true; } else if (target.width !== w || target.height !== h) target.setSize(w, h);
@@ -77,9 +83,10 @@ export function createMere(land: Land, y: number, light: LightAt, mirror: number
     // Nothing under the water gets into it.
     plane.set(new THREE.Vector3(0, 1, 0), -y + 0.03).applyMatrix4(cam.matrixWorldInverse); clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant); const p = cam.projectionMatrix.elements;
     q.set((Math.sign(clip.x) + p[8]!) / p[0]!, (Math.sign(clip.y) + p[9]!) / p[5]!, -1, (1 + p[10]!) / p[14]!); clip.multiplyScalar(2 / clip.dot(q)); p[2] = clip.x; p[6] = clip.y; p[10] = clip.z + 1; p[14] = clip.w; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-    const was = gl.getRenderTarget(), shadows = gl.shadowMap.autoUpdate; busy = true; mesh.visible = false; gl.shadowMap.autoUpdate = false;
-    try { gl.setRenderTarget(target); gl.clear(); gl.render(scene, cam); } finally { gl.setRenderTarget(was); gl.shadowMap.autoUpdate = shadows; mesh.visible = true; busy = false; }
+    const was = gl.getRenderTarget(), shadows = gl.shadowMap.autoUpdate; busy = true; mesh.visible = false; gl.shadowMap.autoUpdate = false; upsideDown.on = true;
+    try { gl.setRenderTarget(target); gl.clear(); gl.render(scene, cam); } finally { gl.setRenderTarget(was); gl.shadowMap.autoUpdate = shadows; mesh.visible = true; busy = false; upsideDown.on = false; }
     u.uMirror.value = target.texture; u.uMirrored.value = 1;
   };
-  return { mesh, update(fog) { u.uFog.value.copy(fog).convertLinearToSRGB(); }, dispose() { geo.dispose(); mat.dispose(); target?.dispose(); } };
+  const view: Mere = { mesh, blind: false, update(fog) { u.uFog.value.copy(fog).convertLinearToSRGB(); }, dispose() { geo.dispose(); mat.dispose(); target?.dispose(); } };
+  return view;
 }
