@@ -150,7 +150,8 @@ function tooSteep(s: MoveState, world: CollisionWorld, climb: number, ledge: num
   const to = carry(world, x, z);
   if (to > footing && (s.grounded || to > s.y) && to > ledge) {
     if (world.cliff !== undefined && !afloat && isLand(world, x, z, to) && wallAt(world, x, z, to, false)) return WALL;
-    if (to - footing > climb * Math.hypot(x - s.x, z - s.z) + 1e-4) return STEP;
+    // In a building of some size one steps up onto a floor as onto a crate. Land has no such steps, or one would get up a cliff by them.
+    if (to - footing > climb * Math.hypot(x - s.x, z - s.z) + 1e-4 && !(world.floors !== undefined && s.grounded && to - footing <= STEP_UP && !isLand(world, x, z, to))) return STEP;
   }
   footing = to; onWater = afloat;
   return FREE;
@@ -320,7 +321,13 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
   let over = s.on;
   for (let i = 0; i < hops; i++) {
     const dx = (s.vx * dt + pushX) / hops, dz = (s.vz * dt + pushZ) / hops;
-    if (climb !== undefined) { over = step(s, dx, dz, world, climb, wet > HAULS ? level + LEDGE : -Infinity, radius, hold) || over; continue; }
+    if (climb !== undefined) {
+      over = step(s, dx, dz, world, climb, wet > HAULS ? level + LEDGE : -Infinity, radius, hold) || over;
+      // Onto a bridge, off its end, over its side: which floor carries him follows from where his feet are.
+      const off = world.floors === undefined ? 0 : world.floors.shift(s.x, s.z, s.grounded ? footing : s.y);
+      if (off !== 0) { s.x += off; footing = carry(world, s.x, s.z); onWater = afloat; }
+      continue;
+    }
     const p = resolveCollisions(world, s.x + dx, s.z + dz, radius, -Infinity, hold);
     s.x = p.x;
     s.z = p.z;
@@ -397,7 +404,7 @@ export function getsUp(world: CollisionWorld, ax: number, az: number, bx: number
   const l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l * 4)); let y = world.height(ax, az);
   for (let i = 1; i <= n; i++) {
     const x = ax + ((bx - ax) * i) / n, z = az + ((bz - az) * i) / n, to = world.height(x, z);
-    if (to > y && ((world.climb !== undefined && to - y > (world.climb * l) / n + 0.02) || (world.cliff !== undefined && isLand(world, x, z, to) && wallAt(world, x, z, to, false, ease)))) return false;
+    if (to > y && ((world.climb !== undefined && to - y > (world.climb * l) / n + 0.02 && !(world.floors !== undefined && to - y <= STEP_UP && !isLand(world, x, z, to))) || (world.cliff !== undefined && isLand(world, x, z, to) && wallAt(world, x, z, to, false, ease)))) return false;
     y = to;
   }
   return true;

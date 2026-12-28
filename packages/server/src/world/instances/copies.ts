@@ -1,4 +1,4 @@
-import { DOORSTEP_M, DUNGEONS, ZONES, isDungeon, mulberry32, siteById, type DungeonId, type ZoneId } from '@frontier/shared';
+import { DOORSTEP_M, DUNGEONS, ZONES, playedOf, isDungeon, mulberry32, siteById, type DungeonId, type ZoneId } from '@frontier/shared';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import type { World } from '../../sim/world.ts';
 import { createZone, type Zone } from '../../sim/zone.ts';
@@ -56,7 +56,7 @@ function makeCopy(w: World, dungeon: DungeonId, party: Party | null, owner: stri
     dropCopy(w, idle);
   }
   const n = ++w.copies.made, key = `${dungeon}#${n}`, zone = createZone(ZONES[dungeon], mulberry32((w.seed + n * 104729) >>> 0), w.startZone.nextId, w.now, key);
-  zone.dungeon = createLife(zone, DUNGEONS[dungeon]);
+  zone.dungeon = createLife(zone, playedOf(DUNGEONS[dungeon]));
   zone.safe = [];
   const copy: Copy = { key, dungeon, zone, party, owner, emptySince: w.now, places: new Map(), strangers: new Map() };
   w.copies.all.set(key, copy);
