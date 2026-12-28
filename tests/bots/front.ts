@@ -45,7 +45,9 @@ function readyFor(f: FrontWar, d: NodeDef): void {
   f.war.lands[landOf(d.id)]!.alert = mineBy.filter((n) => landOf(n.id) === landOf(d.id)).length * 5 + d.ring * 3;
 }
 
-export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolean; every?: number; longestMin?: number; fast?: number; /** Stop at this phase. */ until?: string; onTick?: (a: Arena, f: FrontWar) => void } = {}): Taken {
+/** What an errand may use: feet, and the war. */
+export interface Errand { a: Arena; f: FrontWar; lead: SimPlayer; go(s: SimPlayer, to: { x: number; z: number }): void; byRoad(s: SimPlayer, to: NodeId, off: number): boolean; mark(t: string): void }
+export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolean; every?: number; longestMin?: number; fast?: number; /** Stop at this phase. */ until?: string; onTick?: (a: Arena, f: FrontWar) => void; /** What the first of them does while nobody is after him, before anything the war wants of him. True: that is what he is doing now. */ errand?: (by: Errand) => boolean; /** Done; left out: when the node is ours. */ done?: () => boolean } = {}): Taken {
   if (AT_HOME) throw new Error('WORLD=frontline, or there is nothing to take');
   const a = createArena(CONTINENT, seed, { start: 'continent' }), { zone } = a, f = warIn(zone)!, d = nodeNamed(f.plan.nodes, name), id = d.id, from0 = a.now, marks: string[] = [], n = (): (typeof f.war.nodes)[NodeId] => f.war.nodes[id];
   readyFor(f, d);
@@ -148,7 +150,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
     if (a.log.length > 4000) a.log.splice(0, a.log.length - 1500);
     if (n().phase !== phase) { phase = n().phase; mark(phase); }
     if (n().captain !== cap) { cap = n().captain; if (cap === 'out') mark(`captain out${n().camps.some((c) => c.men > 0) ? '' : ', camps down'}`); }
-    if (n().phase === (o.until ?? 'front') || n().phase === 'front' || n().phase === 'pacified') return true;
+    if (o.done ? o.done() : n().phase === (o.until ?? 'front') || n().phase === 'front' || n().phase === 'pacified') return true;
     if (o.trace && a.now - said > (o.every ?? 15_000)) { said = a.now; const c = n().contest, l = n().loading; if (process.env.WHERE) console.log(`     ${team.map((s) => `${s.p.classId[0]} ${s.p.move.x.toFixed(0)},${s.p.move.z.toFixed(0)},${s.p.move.y.toFixed(0)}`).join('  ')} prey ${prey ? `${prey.def.id} ${prey.state} ${prey.move.x.toFixed(0)},${prey.move.z.toFixed(0)},${prey.move.y.toFixed(0)}` : '-'} resting ${resting}`); console.log(`     ${angry().map((e) => `${e.def.id.slice(6)} ${Math.round((100 * e.hp) / e.stats.maxHp)}%`).join(',')} | ${team.map((s) => `${s.p.classId[0]}${Math.round((100 * s.p.hp) / s.p.stats.maxHp)}`).join(' ')} at ${Math.round(team[0]!.p.move.x)},${Math.round(team[0]!.p.move.z)}, ${Math.round(between(team[0]!.p.move, d))} m off; camps ${n().camps.map((q) => q.men).join('/')} troops ${Math.round(f.war.budget[id] ?? 0)} captain ${n().captain}${c ? ` wave ${c.wave} left ${c.left} banner ${c.hold.toFixed(2)}` : ''}${l ? ` load ${l.done.toFixed(2)} from ${l.from}` : ''}${f.war.convoys.length ? ` road ${f.war.convoys.map((q) => `${q.kind}@${Math.round(q.at)}${q.halted ? '!' : ''}`).join(' ')}` : ''} foes ${f.foes.size}`); }
     for (const c of f.war.convoys) if (c.kind === 'pioneers') { const w = f.carts.get(c.id)?.wagons[0], e = w === undefined ? undefined : zone.npcs.get(w); if (e) { if (last) wagonM += between(e.move, last); last = { x: e.move.x, z: e.move.z }; if (team.some((s) => between(s.p.move, e.move) < 25)) besideS += 0.05; } }
     for (const e of zone.enemies.values()) if (e.state === 'dead' && !slain.has(e.id) && team.some((s) => e.credit.has(s.p.id))) { slain.add(e.id); kills++; }
@@ -173,6 +175,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
       return false;
     }
     if (resting) { const least = n().contest?.planted ? 0.55 : 0.92; if (who.some((s) => s.p.hp < s.p.stats.maxHp * least || (s.p.classId === 'mage' && s.p.self.res < s.p.self.mres * (n().contest?.planted ? 0.4 : 0.8)))) return false; resting = false; prey = null; }
+    if (!n().contest?.planted && o.errand?.({ a, f, lead, go, byRoad, mark })) { follow(lead); return false; }
     const attack = (men: EnemyEntity[]): boolean => {
       if (!prey || prey.state === 'dead' || !men.includes(prey)) prey = men.sort((x, y) => between(x.move, lead.p.move) - between(y.move, lead.p.move))[0] ?? null;
       if (!prey) return false;

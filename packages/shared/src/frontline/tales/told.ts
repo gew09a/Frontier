@@ -10,7 +10,7 @@ import { layout } from '../layouts/index.ts';
 import { nextPlot } from '../lend.ts';
 import { seenOf } from '../wire.ts';
 import type { WarGoal } from './terms.ts';
-import { isThere } from './people.ts';
+import { homeOfPerson, isThere } from './people.ts';
 import { hasYard, isHeld, standOf, type FrontNow } from './view.ts';
 
 /** What the war has to do with quests: when one is told, what the land itself has already done of it, and when it is over. Pure: it is told how things stand. */
@@ -50,7 +50,8 @@ export function shownBy(g: War, v: FrontNow): number {
 export function isOver(t: TaleDef, ready: boolean, v: FrontNow, c: ClassId): boolean {
   const f = t.front;
   if (!f) return false;
-  if (ready) return !isThere(enderOf(t, c), v);
+  // Whoever is still sitting on the wagon has not gone: he will get down in a moment.
+  if (ready) { const who = enderOf(t, c), home = homeOfPerson(who); return !isThere(who, v) && !(home && standOf(v.nodes[home]) === 'taken'); }
   if (f.keep !== undefined && !f.keep.includes(standOf(v.nodes[f.node]))) return true;
   return beyond(t, v);
 }
