@@ -115,21 +115,29 @@ function step(g: NavGrid, p: NavPage, world: CollisionWorld, inside: Inside, dro
     if (!free[k]) continue;
     let bits = 0;
     for (let d = 0; d < 8; d++) if (passable(k, i, j, d)) bits |= 1 << d; else if (world.floors) {
-      const to = across(g, world, k, minX + i + 0.5 + DIRS[d]![0], minZ + j + 0.5 + DIRS[d]![1], drops, climb);
+      const to = across(g, world, k, minX + i + 0.5, minZ + j + 0.5, d, drops, climb);
       if (to >= 0) { file(g.over, k, to); file(g.back, to, k); }
     }
     links[k] = bits;
   }
 }
 /** The cell of another page somebody is on who has gone from this one to there; -1: he has not changed over, or cannot get there. */
-function across(g: NavGrid, world: CollisionWorld, k: number, x: number, z: number, drops: boolean, climb: number): number {
-  const h = world.height(x, z), off = world.floors!.shift(x, z, h); if (off === 0) return -1;
+function across(g: NavGrid, world: CollisionWorld, k: number, x0: number, z0: number, d: number, drops: boolean, climb: number): number {
+  const [dx, dz] = DIRS[d]!, x = x0 + dx, z = z0 + dz, h = world.height(x, z), { shift } = world.floors!; let off = shift(x, z, h);
+  // Over an edge: he lands on the highest floor under his feet, whatever his own tier has down there, and gets there only where no wall stands at the edge.
+  if (drops && h < g.y[k]! - FACE_M) { off = shift(x, z, g.y[k]!); if (off !== 0 && !open(world, x0, z0, dx, dz)) return -1; }
+  if (off === 0) return -1;
   const rise = h - g.y[k]!; if (rise > climb * 1.42 + 0.3 || (!drops && rise < -climb * 1.42 - 0.3)) return -1;
   const q = pageAt(g, x + off); if (!q) return -1;
   const i = Math.floor(x + off - onSheet(q.minX, q.sheet)), j = Math.floor(z - q.minZ); if (i < 0 || j < 0 || i >= q.cols || j >= q.rows) return -1;
   const to = q.from + j * q.cols + i; return g.free[to] ? to : -1;
 }
 
+/** One step from there with nothing to climb over: no parapet, no rail. */
+function open(world: CollisionWorld, x0: number, z0: number, dx: number, dz: number): boolean {
+  for (let t = 0.25; t <= 1; t += 0.25) { const x = x0 + dx * t, z = z0 + dz * t, q = resolveCollisions(world, x, z, 0.3); if (Math.abs(q.x - x) > 0.02 || Math.abs(q.z - z) > 0.02) return false; }
+  return true;
+}
 const pageAt = (g: NavGrid, x: number): NavPage | undefined => { if (g.pages.length === 1) return g.pages[0]; const s = sheetOf(x); return g.pages.find((p) => p.sheet === s); };
 const pageOf = (g: NavGrid, k: number): NavPage => { for (let i = g.pages.length - 1; i > 0; i--) if (k >= g.pages[i]!.from) return g.pages[i]!; return g.pages[0]!; };
 const leftOf = (p: NavPage): number => (p.sheet === 0 ? p.minX : onSheet(p.minX, p.sheet));

@@ -171,6 +171,8 @@ export function playThrough(written: DungeonDef): { done: Set<string>; rooms: Se
   const happens = (e: string): void => { if (done.has(e)) return; done.add(e); order.push(e); };
   const has = (e: string | undefined): boolean => !e || e.split('+').every((x) => done.has(x));
   const fired = new Set<Rule>();
+  /** Where a rope, a hatch or a basket has set him down: from there he goes on as from the door. */
+  const landed = new Set<string>();
   // The middle, or somewhere near a corner: another floor may lie on the middle.
   const spots = (shape: readonly Pt[], tier?: string): Pt[] => { const cx = shape.reduce((s, p) => s + p[0], 0) / shape.length, cz = shape.reduce((s, p) => s + p[1], 0) / shape.length; return [[cx, cz] as Pt, ...shape.map(([px, pz]): Pt => [px + (cx - px) * 0.12, pz + (cz - pz) * 0.12])].map(([x, z]): Pt => [placed(def, { x, ...(tier ? { tier } : {}) }), z]); };
   const places = [...def.floors.map((f) => ({ room: f.room, at: spots(f.shape, f.tier) })), ...(def.lands ?? []).flatMap((l) => [{ room: l.room, at: spots(l.outline, l.tier) }, ...(l.places ?? []).map((p) => ({ room: p.room, at: spots(p.shape, l.tier) }))])];
@@ -178,15 +180,16 @@ export function playThrough(written: DungeonDef): { done: Set<string>; rooms: Se
     again = false;
     const world = dungeonWorld(def, open), nav = buildNav(world, g.inside, 0.62, true), from = cellAt(nav, start.x, start.z), before = done.size;
     // From where one starts to everywhere: the field runs toward a goal, so the links are asked the other way round by going out from the start.
-    const reach = floodNav(nav, from), can = (x: number, z: number, r: number): boolean => cellsRound(nav, x, z, r).some((k) => reach[k] && Math.abs(nav.y[k]! - g.height(x, z)) < 2);
+    const reach = floodNav(nav, from); for (const m of landed) floodNav(nav, cellAt(nav, def.marks[m]!.x, def.marks[m]!.z)).forEach((v, k) => { if (v) reach[k] = 1; });
+    const can = (x: number, z: number, r: number): boolean => cellsRound(nav, x, z, r).some((k) => reach[k] && Math.abs(nav.y[k]! - g.height(x, z)) < 2);
     for (const f of places) {
       if (rooms.has(f.room) || !f.at.some(([x, z]) => g.roomAt(x, z)?.id === f.room && can(x, z, 1))) continue;
       rooms.add(f.room); happens(`enter:${f.room}`);
     }
     for (const p of def.packs) if (has(p.waits) && can(p.x, p.z, 1)) happens(`pack:${p.id}:down`);
-    for (const f of def.fixtures) if (has(f.waits) && has(f.needs) && can(f.x, f.z, 2)) happens(`use:${f.id}`);
+    for (const f of def.fixtures) if (has(f.waits) && has(f.needs) && can(f.x, f.z, 2)) { happens(`use:${f.id}`); if (f.leads && def.marks[f.leads] && !landed.has(f.leads)) { landed.add(f.leads); again = true; } }
     for (const b of def.bosses) if (has(b.waits) && can(b.x, b.z, 1)) happens(`boss:${b.id}:down`);
-    for (const r of def.rules) if (!fired.has(r) && has(r.on)) { fired.add(r); again = true; for (const a of r.do) { if (a.t === 'gate') { if (a.open) open.add(a.id); else open.delete(a.id); } else if (a.t === 'water') happens(`pool:${a.pool}:${a.level}`); } }
+    for (const r of def.rules) if (!fired.has(r) && has(r.on)) { fired.add(r); again = true; for (const a of r.do) { if (a.t === 'gate') { if (a.open) open.add(a.id); else open.delete(a.id); } else if (a.t === 'water') happens(`pool:${a.pool}:${a.level}`); else if (a.t === 'word') happens(a.word); } }
     if (done.size > before) again = true;
   }
   return { done, rooms, order };
