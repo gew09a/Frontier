@@ -39,7 +39,7 @@ export const LEDGE: readonly Pt[] = [[90, 84], [90, 108], [74, 112], [60, 108], 
 export const FOOT: readonly Pt[] = [[-62, 72], [-60, 58], [-70, 46], [-84, 42], [-104, 46], [-106, 60], [-88, 62], [-72, 68]];
 export const QUAY: readonly Pt[] = [[44, 3], [37.5, 2], [25, 8], [12, 4], [-2, 10], [-15, 6], [-30, 13], [-43, 8], [-55, 15], [-69, 12], [-86, 27]];
 /** The iron hatch behind the toll: a stair that goes down into the ground, under a small roof of its own. */
-export const HATCH: readonly Pt[] = [[-92.4, 45.5], [-87.4, 45.5], [-87.4, 52.4], [-92.4, 52.4]];
+export const HATCH: readonly Pt[] = [[-93.3, 44.6], [-86.5, 44.6], [-86.5, 52.4], [-93.3, 52.4]];
 const ramp = (line: readonly Knot3[], wide = 4.4): LandForm => ({ k: 'way', line, wide, bank: 0.9, paving: 'trodden' });
 
 /** From First Sight down to the quay. */

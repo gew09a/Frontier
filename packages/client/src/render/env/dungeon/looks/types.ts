@@ -58,6 +58,8 @@ export interface Look {
   blind?: readonly string[];
   /** Where a piece of this look is let into a wall, a window for instance: there the wall is left open. In the world's metres; `half` its width, and where it begins, where its arch springs and how high that is. */
   openings?: readonly { x: number; z: number; half: number; sill: number; spring: number; rise: number }[];
+  /** Walls under the open sky that end at a given height round some place, because a roof of this look lies on them. */
+  capped?: readonly { x: number; z: number; r: number; top: number }[];
   /** Ways through the rock with walls and a vault of their own: no rock shows in them. */
   lined?: readonly string[];
   /** Rooms whose walls and roofs are not made from the plan, because a piece or a work stands there. */

@@ -14,7 +14,7 @@ import { depthOf, on, sheet, type Sheet } from './sheet.ts';
  */
 type Tier = DungeonGround['tiers'][number];
 const L: Lay = { r: 0, g: 0, b: 0, surf: 'stone' };
-export interface RoomsPlan { stone: Stone; /** Rooms with something right before their walls: no windows. */ blind?: ReadonlySet<string>; /** Is there open air at a place behind a wall. */ outside: (x: number, y: number, z: number) => boolean; roomOf: (id: string) => RoomDef; tiers: readonly Tier[]; /** Left open for something that is let into the wall. */ openings?: Look['openings']; /** Left to somebody else. */ bare: ReadonlySet<string>; seed: number }
+export interface RoomsPlan { stone: Stone; /** Rooms with something right before their walls: no windows. */ blind?: ReadonlySet<string>; /** Is there open air at a place behind a wall. */ outside: (x: number, y: number, z: number) => boolean; roomOf: (id: string) => RoomDef; tiers: readonly Tier[]; /** Left open for something that is let into the wall. */ openings?: Look['openings']; capped?: Look['capped']; /** Left to somebody else. */ bare: ReadonlySet<string>; seed: number }
 /** The floor at its two ends, asked a hand's breadth inside the room: right in a corner there may be none, and then it would reach down into the deep. */
 export function footed(t: Tier): Tier['walls'][number][] {
   return t.walls.map((w) => {
@@ -55,7 +55,7 @@ export function houseWalls(m: Mason, t: Tier, p: RoomsPlan): void {
   for (const w of footed(t)) {
     if (w.kind !== 'wall' || p.bare.has(w.room)) continue;
     const long = Math.hypot(w.bx - w.ax, w.bz - w.az), room = p.roomOf(w.room), indoors = room.roof !== 'water' && room.roof !== 'open'; if (long < 0.05) continue;
-    const right = ((w.bx - w.ax) * w.nz - (w.bz - w.az) * w.nx) > 0, ox = right ? w.ax : w.bx, oz = right ? w.az : w.bz, ya = right ? w.ya : w.yb, yb = right ? w.yb : w.ya, floor = Math.max(ya, yb), top = wallTop(w, room, p.seed), high = top - floor, cx = (w.ax + w.bx) / 2, cz = (w.az + w.bz) / 2, open = p.outside(cx - w.nx * 2.6, floor, cz - w.nz * 2.6), key = Math.round(cx * 7), key2 = Math.round(cz * 7);
+    const right = ((w.bx - w.ax) * w.nz - (w.bz - w.az) * w.nx) > 0, ox = right ? w.ax : w.bx, oz = right ? w.az : w.bz, ya = right ? w.ya : w.yb, yb = right ? w.yb : w.ya, floor = Math.max(ya, yb), cx = (w.ax + w.bx) / 2, cz = (w.az + w.bz) / 2, cap = indoors ? undefined : p.capped?.find((q) => Math.hypot(q.x - cx, q.z - cz) < q.r), top = Math.min(wallTop(w, room, p.seed), cap?.top ?? Infinity), high = top - floor, open = p.outside(cx - w.nx * 2.6, floor, cz - w.nz * 2.6), key = Math.round(cx * 7), key2 = Math.round(cz * 7);
     if (high < 0.6) continue;
     m.at(ox, 0, oz, Math.atan2(w.nx, w.nz), () => {
       const n = indoors && open && !p.blind?.has(w.room) && long > 2.6 && high > 3.4 ? Math.max(1, Math.round(long / 4.4)) : 0, gap = long / Math.max(1, n), tall = high > 14, list: Opening[] = [];

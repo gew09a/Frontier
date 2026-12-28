@@ -47,7 +47,7 @@ export const ABBEY_LOOK: Look = {
   // When she has fallen nobody sings any more, and the gold goes out of the church, one window after the other.
   goesOut: { boss: 'precentor', at: [-24, -88], r: 50, over: 11.2, within: 40 },
   pages: { boss: 'scrivener', x: -10, z: -10, wide: 90, deep: 110, low: 2, high: 50, many: 420, size: 0.34, hue: '#e9e2cc' },
-  blind: ['slype', 'light'], lined: ['kitchen_stair', 'vintners'], openings: [{ x: 102.75, z: 130.2, half: 0.85, sill: 50, spring: 51.3, rise: 1.47 }],
+  blind: ['slype', 'light'], lined: ['kitchen_stair', 'vintners'], capped: [{ x: -89.9, z: 48.5, r: 5, top: 11.9 }], openings: [{ x: 102.75, z: 130.2, half: 0.85, sill: 50, spring: 51.3, rise: 1.47 }],
   bare: ['washing', 'dorter', 'refectory', 'kitchen', 'library', 'gatehouse', 'nave', 'crossing', 'choir', 'door', 'gallery', 'screen', 'pit', 'loft'],
   life: createAbbeyLife,
   breath: [
@@ -74,5 +74,5 @@ export const ABBEY_LOOK: Look = {
     ...([[-35, -134], [-33.0, -144.5], [-36.0, -162.6], [-38.5, -174.3], [-33.8, -190.5], [-18.7, -198.1], [-2.2, -200.3], [11.2, -199.1], [25.6, -197.0], [38, -204]] as const).map(([x, z]) => ({ x, z, up: 1.9, hue: CANDLE, k: 2.6, reach: 17, flame: 0.9 })),
     { x: 42, z: -186, at: 8, hue: RIVER, k: 2, reach: 38 }, { x: 44, z: -172, at: -5, hue: TEAL, k: 0.5, reach: 24 },
   ],
-  great: [...OUTSIDE_AT, ...TERRACES_AT, { kind: 'abbey_rood', x: -0.1, z: -88, y: 9 }, { kind: 'abbey_redline', x: 0, z: 0, y: 0 }, { kind: 'abbey_harbourrope', x: 0, z: 0, y: 0 }, { kind: 'abbey_hatchroof', x: -89.9, z: 48.95, y: 8 }, { kind: 'abbey_pit', x: 0, z: 0, y: 0 }, { kind: 'abbey_rosefall', x: 10.2, z: -90.6, y: -9.6, yaw: 1.85 }, { kind: 'abbey_tun', x: -79.2, z: -2, y: -10, yaw: Math.PI }, { kind: 'abbey_lodge_top', x: 84, z: 131, y: 54 }, { kind: 'abbey_stair_vault', x: 0, z: 0, y: 0 }, { kind: 'abbey_vault_kitchen', x: 0, z: 0, y: 0 }, { kind: 'abbey_vault_toll', x: 0, z: 0, y: 0 }, { kind: 'abbey_arcade', x: 0, z: 0, y: 0 }, { kind: 'abbey_stair_window', x: 102.75, z: 130.2, y: 49.3, yaw: -Math.PI / 2 }],
+  great: [...OUTSIDE_AT, ...TERRACES_AT, { kind: 'abbey_rood', x: -0.1, z: -88, y: 9 }, { kind: 'abbey_redline', x: 0, z: 0, y: 0 }, { kind: 'abbey_harbourrope', x: 0, z: 0, y: 0 }, { kind: 'abbey_hatchroof', x: -89.9, z: 48.5, y: 8 }, { kind: 'abbey_pit', x: 0, z: 0, y: 0 }, { kind: 'abbey_rosefall', x: 10.2, z: -90.6, y: -9.6, yaw: 1.85 }, { kind: 'abbey_tun', x: -79.2, z: -2, y: -10, yaw: Math.PI }, { kind: 'abbey_lodge_top', x: 84, z: 131, y: 54 }, { kind: 'abbey_stair_vault', x: 0, z: 0, y: 0 }, { kind: 'abbey_vault_kitchen', x: 0, z: 0, y: 0 }, { kind: 'abbey_vault_toll', x: 0, z: 0, y: 0 }, { kind: 'abbey_arcade', x: 0, z: 0, y: 0 }, { kind: 'abbey_stair_window', x: 102.75, z: 130.2, y: 49.3, yaw: -Math.PI / 2 }],
 };
