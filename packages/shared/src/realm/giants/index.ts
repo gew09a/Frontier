@@ -2,7 +2,7 @@ import { atan2, cos, hypot, sin, sq } from '../../exact.ts';
 import { CELL_M } from '../../continent/api.ts';
 import type { Collider } from '../../world.ts';
 import { along, aroundFrom, barkOut, between, ease, formOf, runnerHigh, runnerOut, RUNNER_HALF, type Form, type Knot } from './form.ts';
-import { giantOf, niecesOf, STANDING } from './list.ts';
+import { giantOf, niecesOf, STANDING, type Giant } from './list.ts';
 
 export * from './list.ts';
 export * from './form.ts';
@@ -182,9 +182,9 @@ export function collidersOf(f: Form): Collider[] {
 }
 
 /** Once the land is there, and before anybody asks for a cell. */
-export function openGiants(height: (x: number, z: number) => number, plans: readonly { readonly structures: readonly { readonly x: number; readonly z: number }[] }[] = []): void {
-  ground = height; standing = STANDING.map((id) => formOf(giantOf(id), height)); company = new Map(standing.map((f) => [f, niecesOf(f.giant).map((g) => formOf(g, height))])); by.clear();
-  stairs = STANDING.flatMap((id) => (STAIRS[id] ? [stairOf(id, STAIRS[id]!)] : []));
+export function openGiants(height: (x: number, z: number) => number, plans: readonly { readonly structures: readonly { readonly x: number; readonly z: number }[] }[] = [], who: readonly Giant[] = STANDING.map(giantOf), nieces: (g: Giant) => readonly Giant[] = niecesOf): void {
+  ground = height; standing = who.map((g) => formOf(g, height)); company = new Map(standing.map((f) => [f, nieces(f.giant).map((g) => formOf(g, height))])); by.clear();
+  stairs = who.map((g) => g.id).flatMap((id) => (STAIRS[id] ? [stairOf(id, STAIRS[id]!)] : []));
   // The plans were laid before she stood there: a few stumps and a dead tree make way.
   for (const p of plans) { const l = p.structures as { x: number; z: number }[], left = l.filter((s) => !standing.some((f) => { const d = hypot(s.x - f.giant.x, s.z - f.giant.z); return d < 34 || (d < 80 && [0, 1, 2, 3].some((q) => giantFloor(s.x + 2 * sin(q * 1.571), s.z + 2 * cos(q * 1.571)) > -1e9)); })); if (left.length < l.length) l.splice(0, l.length, ...left); }
   for (const f of [...standing, ...[...company.values()].flat()]) for (const c of collidersOf(f)) { const k = keyOf(Math.floor(c.x / CELL_M), Math.floor(c.z / CELL_M)), l = by.get(k); if (l) l.push(c); else by.set(k, [c]); }
