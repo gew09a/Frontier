@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DUNGEONS, groundOf, mulberry32, type RoomDef } from '@frontier/shared';
-import { VALLEY_ROOMS, createValley, valleyBeds, type Around } from '../src/audio/abbeyValley.ts';
+import { VALLEY_ROOMS, createValley, valleyBeds, workHere, type Around } from '../src/audio/abbeyValley.ts';
 import { BANK, renderTake, soundDef, type SoundName } from '../src/audio/bank.ts';
 import { measure } from '../src/audio/dsp.ts';
 import type { Mixer } from '../src/audio/mixer.ts';
@@ -34,6 +34,10 @@ describe('the valley by ear', () => {
     const d = { id: def.id, bosses: {}, used: [], open: [], clocks: { bell: { from: 0 } }, pools: {} } as never, me = { x: 0, y: 32, z: 126, sheet: 0 };
     for (let now = 0; now < 180_000; now += 100) v.update(0.1, d, me, false, now);
     expect(played.filter((n) => n === 'bell_under')).toHaveLength(2); expect(played.filter((n) => n === 'rope_run')).toHaveLength(2); expect(played).toContain('snip'); expect(played).not.toContain('knock');
+  });
+  it('nobody works in a smithy', () => {
+    const at = (id: string, doing: string) => { const p = def.packs.find((q) => q.id === id)!; return workHere(doing, p.x, p.z, p.tier ? 2 : 0)?.name; };
+    expect([at('pruners', 'chop'), at('carters', 'hammer'), at('knockers', 'hammer'), at('lead_men', 'hammer')]).toEqual(['snip', 'axe', 'knock', 'anvil']); expect(workHere('talk', 0, 0, 0)).toBeNull();
   });
   it('is never as loud as a blow, wherever one stands', () => {
     const loud = new Map<string, number>(), of = (n: string): number => { let v = loud.get(n); if (v === undefined) loud.set(n, v = 10 ** (measure(renderTake(n as SoundName, 0)).loudDb / 20)); return v; }, hit = of('hit_flesh');

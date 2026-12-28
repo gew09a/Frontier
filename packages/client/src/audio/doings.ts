@@ -4,6 +4,7 @@ import { wallNow } from '../wallClock.ts';
 import type { SoundName } from './bank.ts';
 import type { Mixer, Playing } from './mixer.ts';
 import { barkOf } from './table.ts';
+import { workHere } from './abbeyValley.ts';
 
 /**
  * What everybody is busy with, by ear: the smith, the axe, wolves a wood away. Whoever is in view says himself when the
@@ -32,6 +33,7 @@ export function songAt(zone: string | null, x: number, z: number, wallMs: number
 export interface DoingSounds { update(dt: number): void; dispose(): void }
 export function createDoingSounds(ctx: GameContext, mix: Mixer, wall: () => number = wallNow): DoingSounds {
   const { state, bus } = ctx, due = new Map<number, { doing: Doing; at: number }>(), spot = { x: 0, y: 0, z: 0 };
+  const lately = new Map<string, number>();
   let clock = 0, look = 0, song: Playing | null = null;
 
   const sound = (e: ClientEntity, doing: Doing): void => {
@@ -41,6 +43,8 @@ export function createDoingSounds(ctx: GameContext, mix: Mixer, wall: () => numb
     const name = doing === 'chop' && enemy && kindOfBody(enemy) === 'digger' ? STONE : w.sound ?? (enemy ? barkOf(e.def) : null);
     if (!name) return;
     spot.x = e.x; spot.y = e.y + 1; spot.z = e.z;
+    const own = state.zone === 'drowned_abbey' ? workHere(doing, e.x, e.z, e.sheet ?? 0) : null;
+    if (own) { if (clock - (lately.get(own.name) ?? -9) < own.gap) return; lately.set(own.name, clock); mix.play(own.name, { at: spot, gain: own.gain, rate: own.rate, prio: 0 }); return; }
     mix.play(name, { at: spot, gain: w.gain, prio: 0 });
   };
   const busy = (e: ClientEntity): Doing | null => { const d = e.state === 'idle' && e.speed < 0.3 ? (e.meta.doing as Doing | undefined) ?? null : null; return d && WORK[d] ? d : null; };

@@ -25,7 +25,7 @@ const BEDS: readonly Bed[] = ['river_over', 'fall_near', 'fall_far', 'choir_near
 export const VALLEY_ROOMS: Readonly<Record<string, { beds: Readonly<Partial<Record<'hall_air' | 'rain_in' | 'water_in', number>>>; calls: readonly SoundName[] }>> = {
   steps: { beds: { hall_air: 0.6 }, calls: ['drip', 'drip', 'creak'] }, river: { beds: { hall_air: 0.15 }, calls: ['drip', 'creak', 'shutter'] }, heights: { beds: {}, calls: ['creak', 'drip', 'creak'] }, vines: { beds: {}, calls: ['snip', 'snip', 'creak', 'snip', 'drip'] },
   town: { beds: { water_in: 0.35 }, calls: ['knock', 'shutter', 'shop_bell', 'creak', 'shutter'] }, water: { beds: { water_in: 1, hall_air: 0.25 }, calls: ['drip', 'creak', 'drip'] }, mere: { beds: { water_in: 0.55 }, calls: ['creak', 'drip'] },
-  paper: { beds: { hall_air: 0.5 }, calls: ['page_stir', 'whisper', 'page_stir', 'page_stir'] },
+  sewing: { beds: { hall_air: 0.35, water_in: 0.2 }, calls: ['stitch', 'stitch', 'creak', 'stitch'] }, paper: { beds: { hall_air: 0.5 }, calls: ['page_stir', 'whisper', 'page_stir', 'page_stir'] },
 };
 const BELL = DUNGEONS.drowned_abbey.marks.bell!, NAVE = { x: -20, z: -88 }, PRESS = { x: -31, z: 103 }, TABLE = { x: 0.4, z: -44 }, MORE_CALLS = 0.55;
 /** In the church itself, or with a hole in it. */
@@ -49,6 +49,16 @@ export function valleyBeds(a: Around, out: Record<Bed, number>): Record<Bed, num
   let fire = Infinity; for (const f of a.fires) fire = Math.min(fire, Math.hypot(f.x - a.x, f.z - a.z)); out.hearth = 0.9 * share(fire, 1.5, 11) ** 1.5;
   out.surf = 0.3 * share(Math.hypot(a.x - a.out.x, a.z - a.out.z), 1, 13);
   return out;
+}
+
+/** Whoever is at work here is not at work in a smithy: shears on the terraces, a mallet at the cart, a fist on a door, lead in the court, stone on the boards. `gap`: no more than one of them in so many seconds, however many there are. */
+export function workHere(doing: string, x: number, z: number, sheet: number): { name: SoundName; rate: number; gain: number; gap: number } | null {
+  if (doing !== 'chop' && doing !== 'hammer') return null;
+  const g = groundOf('drowned_abbey'), room = g.roomAt(onSheet(x, sheet), z), where = room?.district ?? '';
+  if (where === 'vines') return doing === 'chop' ? { name: 'snip', rate: 1, gain: 0.9, gap: 0.5 } : { name: 'axe', rate: 0.86, gain: 0.55, gap: 0.8 };
+  if (where === 'town' && room?.id !== 'low_street') return { name: 'knock', rate: 1, gain: 0.9, gap: 2.2 };
+  if (room?.id === 'boards') return { name: 'pick', rate: 0.9, gain: 0.8, gap: 0.7 };
+  return { name: 'anvil', rate: 0.62, gain: 0.5, gap: 0.8 };
 }
 
 export interface Valley { /** What a boot meets here. */ step(x: number, z: number, sheet: number): SoundName; update(dt: number, d: WireDungeon | null, me: { x: number; y: number; z: number; sheet?: number } | null, fight: boolean, now: number): void; dispose(): void }
