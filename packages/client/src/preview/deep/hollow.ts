@@ -88,9 +88,9 @@ export function hollow(o: { cell: number; mirror: number; key: number }): Place 
     water: { y: WATER, inside: (x, z) => inPoly(OUTLINE, x, z) > -3, mirror: o.mirror },
     solids: [{ solid: placed(hallSolid(NAVE), CHURCH.x, CHURCH.y, CHURCH.z - 4), box: { x0: -18, x1: 10, y0: 4, y1: 36, z0: -98, z1: -46 } }, { solid: placed(frontSolid(FRONT), CHURCH.x, CHURCH.y, CHURCH.z), box: { x0: -22, x1: 14, y0: 4, y1: 52, z0: -54, z1: -40 } }],
     built: [
-      { name: 'front', paint: wet, make: (m) => at(m, () => front(m, FRONT)) },
-      { name: 'nave', paint: dry, make: (m) => inner(m, () => { hall(m, NAVE); chancel(m, NAVE); fallenBay(m, NAVE, NAVE.fallen[0]!, 3); }) },
-      { name: 'flanks', paint: wet, make: (m) => inner(m, () => { flank(m, NAVE, 1, 0, 2); flank(m, NAVE, -1, 0, 2); steep(m, NAVE, 0, 2); }) },
+      { name: 'front', paint: wet, lod: 60, make: (m) => at(m, () => front(m, FRONT)) },
+      { name: 'nave', paint: dry, lod: 60, make: (m) => inner(m, () => { hall(m, NAVE); chancel(m, NAVE); fallenBay(m, NAVE, NAVE.fallen[0]!, 3); }) },
+      { name: 'flanks', paint: wet, lod: 60, make: (m) => inner(m, () => { flank(m, NAVE, 1, 0, 2); flank(m, NAVE, -1, 0, 2); steep(m, NAVE, 0, 2); }) },
       { name: 'stair', paint: wet, make: (m) => { pave(m, steps, 2.7, over, { stone: STONES.ash, keep: 0.86, slab: 1.25, seed: 3 }); parapet(m, steps, 3.0, over, STONES.ash, 7, 1.05, 0.6); } },
       { name: 'court', paint: wet, make: (m) => { pave(m, [[-4, -13.5], [-4, -24], [-4, -33], [-4, -41.5]], (s) => (s > 24 ? 6.5 : 4.2 + s * 0.14), over, { stone: STONES.ash, keep: 0.8, slab: 1.5, seed: 9 }); pave(m, [[20, -27], [10, -26], [0, -26]], 2.6, over, { stone: STONES.ash, keep: 0.72, slab: 1.3, seed: 5 }); } },
       { name: 'floor', paint: dry, make: (m) => pave(m, [[-4, -45], [-4, -60], [-4, -75], [-4, -93]], 6.2, over, { stone: STONES.ash, keep: 0.93, slab: 1.6, seed: 12 }) },

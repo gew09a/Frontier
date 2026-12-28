@@ -53,7 +53,7 @@ const poleLamp = (): Prop => [part(join(tube([[0, 0.1, 0], [0.02, 1.2, 0], [0, 2
 const basket = (): Prop => [part(xf(loft([{ y: 0, r: 0.15 }, { y: 0.26, r: 0.22 }, { y: 0.28, r: 0.235 }, { y: 0.26, r: 0.19 }, { y: 0.08, r: 0.14 }], { n: 9 }), { p: [0, 0.72, 0] }), { c: (f) => (f.g % 2 ? '#7a6744' : '#66563a'), v: 0.1, top: 0.12, surf: 'cloth' })];
 
 /** The gutter from the Press: over the wall, along the terrace, over the next, across the yard and down behind the Vine Gate. In the world's metres. */
-const COURSE: readonly (readonly [number, number])[] = [[-44.4, 98.9], [-45, 97.4], [-45.6, 94.8], [-43.4, 91], [-41.8, 87.4], [-41.6, 84.4], [-46, 80.6], [-54, 77], [-62.4, 73], [-63.6, 70.6], [-65, 67.4], [-69.4, 61.6], [-77, 57], [-84.4, 54.6], [-87, 51.8]];
+export const COURSE: readonly (readonly [number, number])[] = [[-44.4, 98.9], [-45, 97.4], [-45.6, 94.8], [-43.4, 91], [-41.8, 87.4], [-41.6, 84.4], [-46, 80.6], [-54, 77], [-62.4, 73], [-63.6, 70.6], [-65, 67.4], [-69.4, 61.6], [-77, 57], [-84.4, 54.6], [-87, 51.8]];
 function gutter(): Prop {
   const g = groundOf('drowned_abbey').tiers[0]!, pts: { x: number; y: number; z: number; nx: number; nz: number }[] = [], W = 0.34, stones: Poly[] = [], red: Poly[] = [], soaked: Poly[] = [], bright: Poly[] = [], q = dice(77);
   for (let i = 0; i + 1 < COURSE.length; i++) { const [ax, az] = COURSE[i]!, [bx, bz] = COURSE[i + 1]!, l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 0.8)); for (let k = 0; k < n; k++) { const t = k / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; pts.push({ x, z, y: g.inside(x, z) ? g.height(x, z) : NaN, nx: -(bz - az) / l, nz: (bx - ax) / l }); } }

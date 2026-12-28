@@ -112,13 +112,13 @@ export function houseVaults(m: Mason, t: Tier, like: Sheet, rooms: readonly Room
 }
 /** Roofs. `deep`: metres to the walls, over the rooms this is about. */
 export function houseRoofs(m: Mason, deep: Sheet, roomAt: (x: number, z: number) => RoomDef, seed: number, bare: ReadonlySet<string>, seen: (x: number, z: number) => boolean): void {
-  const e = 1, eave = 1.3, steep = 1.15, y = (r: RoomDef, d: number): number => r.top + (d + eave) * steep * (d < 4 ? 1 : 1 - (d - 4) * 0.035) - eave * steep + 0.1;
-  for (let j = 0; j < deep.rows - 1; j++) for (let i = 0; i < deep.cols - 1; i++) {
-    const x = deep.x0 + i * e, z = deep.z0 + j * e, d = on(deep, x + 0.5, z + 0.5); if (d < -eave - 0.4 || !seen(x, z)) continue;
-    const r = roomAt(x + 0.5, z + 0.5); if (bare.has(r.id) || (r.roof !== 'timber' && r.roof !== 'vault' && r.roof !== 'barrel') || dice(i >> 1, j >> 1, seed, 3) > 0.985) continue;
-    const at = (dx: number, dz: number, down = 0): V3 => { const q = Math.max(-eave, on(deep, x + dx, z + dz)); return [x + dx, y(r, q) - down, z + dz]; }, A = at(0, 0), B = at(1, 0), C = at(1, 1), D = at(0, 1), l = mixLay('#4c5458', '#343b40', dice(i, j, seed), 0.8 + 0.3 * dice(i, j, seed, 2), 'slate', L);
+  const e = m.plain ? 2 : 1, eave = 1.3, steep = 1.15, y = (r: RoomDef, d: number): number => r.top + (d + eave) * steep * (d < 4 ? 1 : 1 - (d - 4) * 0.035) - eave * steep + 0.1;
+  for (let j = 0; j * e < deep.rows - 1; j++) for (let i = 0; i * e < deep.cols - 1; i++) {
+    const x = deep.x0 + i * e, z = deep.z0 + j * e, d = on(deep, x + e / 2, z + e / 2); if (d < -eave - 0.4 || !seen(x, z)) continue;
+    const r = roomAt(x + e / 2, z + e / 2); if (bare.has(r.id) || (r.roof !== 'timber' && r.roof !== 'vault' && r.roof !== 'barrel') || dice(i >> 1, j >> 1, seed, 3) > 0.985) continue;
+    const at = (dx: number, dz: number, down = 0): V3 => { const q = Math.max(-eave, on(deep, x + dx, z + dz)); return [x + dx, y(r, q) - down, z + dz]; }, A = at(0, 0), B = at(e, 0), C = at(e, e), D = at(0, e), l = mixLay('#4c5458', '#343b40', dice(i, j, seed), 0.8 + 0.3 * dice(i, j, seed, 2), 'slate', L);
     // Cut so that hips and ridges run along the cut.
     if (Math.abs(A[1] - C[1]) < Math.abs(B[1] - D[1])) { m.facet(A, D, C, l); m.facet(A, C, B, l); } else { m.facet(A, D, B, l); m.facet(D, C, B, l); }
-    m.quad(at(0, 0, 0.35), at(1, 0, 0.35), at(1, 1, 0.35), at(0, 1, 0.35), mixLay('#4b3a2b', '#2e241b', dice(i, 5, seed), 0.75, 'timber', L), { pane: 9, plain: true });
+    m.quad(at(0, 0, 0.35), at(e, 0, 0.35), at(e, e, 0.35), at(0, e, 0.35), mixLay('#4b3a2b', '#2e241b', dice(i, 5, seed), 0.75, 'timber', L), { pane: 9, plain: true });
   }
 }

@@ -12,7 +12,8 @@ export interface Box3 { x0: number; y0: number; z0: number; x1: number; y1: numb
 
 export interface Field {
   readonly box: Box3; readonly cell: number; readonly nx: number; readonly ny: number; readonly nz: number;
-  readonly d: Float32Array;
+  /** In UNITs of a metre: a whole valley of them has to fit into the memory of a small machine. */
+  readonly d: Int16Array;
   /** Metres to stone, between the points. Outside of the sheet there is stone. */
   at(x: number, y: number, z: number): number;
   /** 1 if nothing at all stands between two places, 0 if something does, less than 1 where the light only just gets past: the smaller `sharp`, the softer. */
@@ -21,11 +22,14 @@ export interface Field {
   reach(x: number, y: number, z: number, dx: number, dy: number, dz: number, most: number): number;
 }
 
+/** So many steps to a metre; 63 m are as far as it counts. */
+export const UNIT = 512;
+export const inUnits = (v: number): number => Math.round((v > 63 ? 63 : v < -63 ? -63 : v) * UNIT);
 /** Coarse points first; only blocks with stone near by are looked at more closely. */
 const BLOCK = 6;
 
 export function* fieldSteps(solid: Solid, box: Box3, cell: number): Steps<Field> {
-  const nx = Math.ceil((box.x1 - box.x0) / cell / BLOCK) * BLOCK + 1, ny = Math.ceil((box.y1 - box.y0) / cell / BLOCK) * BLOCK + 1, nz = Math.ceil((box.z1 - box.z0) / cell / BLOCK) * BLOCK + 1, d = new Float32Array(nx * ny * nz);
+  const nx = Math.ceil((box.x1 - box.x0) / cell / BLOCK) * BLOCK + 1, ny = Math.ceil((box.y1 - box.y0) / cell / BLOCK) * BLOCK + 1, nz = Math.ceil((box.z1 - box.z0) / cell / BLOCK) * BLOCK + 1, d = new Int16Array(nx * ny * nz);
   const bx = (nx - 1) / BLOCK, by = (ny - 1) / BLOCK, bz = (nz - 1) / BLOCK, cx = bx + 1, cy = by + 1, coarse = new Float32Array(cx * cy * (bz + 1)), wide = cell * BLOCK, near = wide * 0.9;
   for (let k = 0; k <= bz; k++) { for (let j = 0; j <= by; j++) for (let i = 0; i <= bx; i++) coarse[(k * cy + j) * cx + i] = solid(box.x0 + i * wide, box.y0 + j * wide, box.z0 + k * wide); if (k % 4 === 3) yield (k / bz) * 0.12; }
   let work = 0;
@@ -38,8 +42,8 @@ export function* fieldSteps(solid: Solid, box: Box3, cell: number): Steps<Field>
       const w = q / BLOCK, v = p / BLOCK, row = ((k * BLOCK + q) * ny + j * BLOCK + p) * nx + i * BLOCK, y = box.y0 + (j * BLOCK + p) * cell, z = box.z0 + (k * BLOCK + q) * cell;
       if (far) {
         const l = (a * (1 - v) + e * v) * (1 - w) + (a1 * (1 - v) + e1 * v) * w, r = (b * (1 - v) + f * v) * (1 - w) + (b1 * (1 - v) + f1 * v) * w;
-        for (let o = 0; o <= li; o++) d[row + o] = l + ((r - l) * o) / BLOCK;
-      } else for (let o = 0; o <= li; o++) d[row + o] = solid(box.x0 + (i * BLOCK + o) * cell, y, z);
+        for (let o = 0; o <= li; o++) d[row + o] = inUnits(l + ((r - l) * o) / BLOCK);
+      } else for (let o = 0; o <= li; o++) d[row + o] = inUnits(solid(box.x0 + (i * BLOCK + o) * cell, y, z));
     }
     work += far ? 1 : 12;
     if (work > 160) { work = 0; yield 0.12 + 0.88 * ((k * by + j) / (bz * by)); }
@@ -47,14 +51,14 @@ export function* fieldSteps(solid: Solid, box: Box3, cell: number): Steps<Field>
   return fieldOf(box, cell, nx, ny, nz, d);
 }
 
-export function fieldOf(box: Box3, cell: number, nx: number, ny: number, nz: number, d: Float32Array): Field {
+export function fieldOf(box: Box3, cell: number, nx: number, ny: number, nz: number, d: Int16Array): Field {
   const one = 1 / cell, layer = nx * ny;
   const at = (x: number, y: number, z: number): number => {
     const u = (x - box.x0) * one, v = (y - box.y0) * one, w = (z - box.z0) * one;
     if (u < 0 || v < 0 || w < 0 || u >= nx - 1 || v >= ny - 1 || w >= nz - 1) return -1;
     const i = u | 0, j = v | 0, k = w | 0, p = u - i, q = v - j, r = w - k, c = (k * ny + j) * nx + i, e = c + nx, f = c + layer, g = f + nx;
     const a = d[c]! + (d[c + 1]! - d[c]!) * p, b = d[e]! + (d[e + 1]! - d[e]!) * p, h = d[f]! + (d[f + 1]! - d[f]!) * p, o = d[g]! + (d[g + 1]! - d[g]!) * p, s = a + (b - a) * q;
-    return s + (h + (o - h) * q - s) * r;
+    return (s + (h + (o - h) * q - s) * r) / UNIT;
   };
   return {
     box, cell, nx, ny, nz, d, at,
