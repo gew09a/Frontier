@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { giants, REGION_IDS, ZONES, caveFloor, contHeight, onSheet, underlandOf, contSites, installLand, liftAt, showStage, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
+import { AT_HOME, giants, REGION_IDS, ZONES, caveFloor, contHeight, onSheet, underlandOf, contSites, installLand, liftAt, showStage, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
 import { ensureLand } from '../net/land.ts';
 import { runSteps } from '../steps.ts';
 import { smokeEye } from '../render/env/frontier/puffs.ts';
@@ -33,6 +33,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   if (practice) installLand(PRACTICE_LAND); else await ensureLand();
   const fetched = Math.round(performance.now() - tf);
   await Promise.all([loadGrounds(), loadGiants()]);
+  if (!AT_HOME) (await import('../render/frontline/standing.ts')).showStanding();
   // &stage=<n>[,most]: Wethercross as it would be at another stage (with &alone=1, or the worker shows the other one).
   if (q.has('stage')) { const [a, b = 7] = q.get('stage')!.split(',').map(Number) as [number, number?]; showStage(q.get('hub') ?? 'hollowdown:wethercross', a as 5, b as 7); }
   let city = placeCity(q), shown = q.get('city'), hold = placeFront(q) ?? placeHold(q);

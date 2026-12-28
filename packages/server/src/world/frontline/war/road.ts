@@ -130,3 +130,11 @@ export function fightsOnTheRoad(f: FrontWar): { wagons: Record<number, { foes: n
   }
   return { wagons, held };
 }
+/** Parties of theirs whose first men stand before the banner they have come for: on foot they may be quicker than the rules reckon. */
+export function atTheBanner(f: FrontWar): number[] {
+  return f.war.convoys.filter((c) => {
+    const cart = c.ours || !c.hostile ? undefined : f.carts.get(c.id); if (!cart) return false;
+    const b = nodeOf(f.plan, c.via.at(-1)!).banner;
+    return living(f, cart).some((e) => Math.hypot(e.move.x - b.x, e.move.z - b.z) < 26);
+  }).map((c) => c.id);
+}

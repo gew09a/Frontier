@@ -48,7 +48,7 @@ export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
       for (const c of f?.convoys ?? []) {
         there.add(c.id);
         let el = parties.get(c.id);
-        if (!el) { parties.set(c.id, el = div(`land__mark land__party land__convoy ${c.ours ? 'is-ours' : 'is-theirs'} ${iconClass('mk', c.ours ? 'travel' : 'march')}`, pins)); el.title = convoyName(c); }
+        if (!el) { parties.set(c.id, el = div(`land__mark land__party land__convoy ${c.ours ? 'is-ours' : 'is-theirs'} ${iconClass('mk', c.ours ? 'wagon' : 'march')}`, pins)); el.title = convoyName(c); }
         const p = convoyAt(f!, c, now), x = toX(p.x), y = toY(p.z);
         el.hidden = !inside(x, y); el.classList.toggle('is-beset', c.beset === true); el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
       }
@@ -65,7 +65,7 @@ export function drawFront(ui: Ui, into: HTMLElement, look: (x: number, z: number
   const fill = div('war__fill', div('war__held', into)); fill.style.width = `${f.alert}%`;
   div('war__word', into, `They are ${['hardly awake', 'awake', 'on the march', 'coming with everything'][tierOf(f.alert)]!}. ${TIER_WORDS[tierOf(f.alert)]}, for now.`);
   const row = (cls: string, art: string, head: string, sub: string, x: number, z: number): void => { const b = h('button', `mp__row land__row ${cls}`, into, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${art}`, b); const t = div('', b); div('mp__name', t, head); div('mp__sub', t, sub); b.addEventListener('click', () => { look(x, z); }); };
-  for (const c of [...f.convoys].sort((a, b) => Number(a.kind === 'supply') - Number(b.kind === 'supply'))) if (c.ours || c.hostile) { const p = convoyAt(f, c, now); row(`war__row ${c.ours ? 'is-free' : 'war__march'}`, iconClass('mk', c.ours ? 'travel' : 'march'), convoyName(c), convoyLine(f, c, now), p.x, p.z); }
+  for (const c of [...f.convoys].sort((a, b) => Number(a.kind === 'supply') - Number(b.kind === 'supply'))) if (c.ours || c.hostile) { const p = convoyAt(f, c, now); row(`war__row ${c.ours ? 'is-free' : 'war__march'}`, iconClass('mk', c.ours ? 'wagon' : 'march'), convoyName(c), convoyLine(f, c, now), p.x, p.z); }
   h('h3', 'mp__h', into, { text: 'The land' });
   for (const id of NODE_IDS) { const n = f.nodes.get(id), d = FRONT_PLAN.nodes.find((q) => q.id === id)!; if (n) row(`war__row ${isOurs(n) ? 'is-free' : ''}`, icon(id, isOurs(n), n.phase === 'staging', !!n.fight), d.name, `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. ${boardOf(f, n, now).line}`, d.x, d.z); }
 }

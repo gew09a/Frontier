@@ -23,14 +23,16 @@ function solo(id: NodeId, cls: ClassId, seed: number): string {
   const a = createArena(CONTINENT, seed, { start: 'continent' }), { zone } = a, f = warIn(zone)!, d = nodeOf(f.plan, id), s = a.join(cls), { p } = s, from = a.now, marks: string[] = [], n = (): (typeof f.war.nodes)[NodeId] => f.war.nodes[id];
   const mark = (t: string): void => { const line = `${((a.now - from) / 60_000).toFixed(1)} ${t}`; marks.push(line); if (process.env.TRACE) console.log(`  ${line}`); };
   const dist = (e: { move: { x: number; z: number } }): number => Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z), angry = (): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.threat.entries.has(p.id));
-  let way: readonly { x: number; z: number }[] = [], step = 0, wayFor = 0, resting = false, deaths = 0, lowest = 1, using = 0, stuck = { x: 0, z: 0, at: 0 }, phase = '', said = 0, prey: EnemyEntity | null = null, seen = 0, seenId = -1, kills = 0, metWagon = 0, wagonM = 0, lastWagon: { x: number; z: number } | null = null;
+  let aside = 0, turn = 0, way: readonly { x: number; z: number }[] = [], step = 0, wayFor = 0, resting = false, deaths = 0, lowest = 1, using = 0, stuck = { x: 0, z: 0, at: 0 }, phase = '', said = 0, prey: EnemyEntity | null = null, seen = 0, seenId = -1, kills = 0, metWagon = 0, wagonM = 0, lastWagon: { x: number; z: number } | null = null;
   const go = (to: { x: number; z: number }): void => {
     const goal = way.at(-1);
     if (way.length === 0 || a.now - wayFor > 6000 || (goal && Math.hypot(goal.x - to.x, goal.z - to.z) > 3)) { const l = Math.hypot(to.x - p.move.x, to.z - p.move.z), k = Math.min(1, 45 / l), near = { x: p.move.x + (to.x - p.move.x) * k, z: p.move.z + (to.z - p.move.z) * k }, found = searchWay(zone.collision, { x: p.move.x, z: p.move.z }, near).advance(300); way = found && found.length > 1 ? found : [{ x: p.move.x, z: p.move.z }, near]; step = 1; wayFor = a.now; }
     while (step < way.length - 1 && Math.hypot(way[step]!.x - p.move.x, way[step]!.z - p.move.z) < 1.2) step++;
     if (step === way.length - 1 && Math.hypot(way[step]!.x - p.move.x, way[step]!.z - p.move.z) < 1.5) way = [];
+    // Wedged between two things: a few steps some other way, as anybody would.
+    if (a.now < aside) { s.walkTo(p.move.x + Math.sin(turn) * 5, p.move.z + Math.cos(turn) * 5); return; }
     const q = way[step] ?? to; s.walkTo(q.x, q.z); s.input.yaw = Math.atan2(q.x - p.move.x, q.z - p.move.z);
-    if (a.now - stuck.at > 1500) { if (Math.hypot(stuck.x - p.move.x, stuck.z - p.move.z) < 0.5) { way = []; s.input.jump = true; } stuck = { x: p.move.x, z: p.move.z, at: a.now }; }
+    if (a.now - stuck.at > 1500) { if (Math.hypot(stuck.x - p.move.x, stuck.z - p.move.z) < 0.5) { way = []; s.input.jump = true; aside = a.now + 900; turn += 2.4; } stuck = { x: p.move.x, z: p.move.z, at: a.now }; }
   };
   /** Along the roads: the points of the way, one after the other. */
   let road: { x: number; z: number }[] | null = null;

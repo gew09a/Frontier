@@ -63,7 +63,7 @@ GROUND = [(-1470, 420, 2), (-1500, 60, 14), (-1560, -480, 64), (-1330, -80, 34),
 WILDS = {'den_grass': (-600, 230, 17), 'den_shoulder': (430, 640, 17), 'ruin': (-20, 330, 22), 'cache': (-250, -560, 10), 'rift_strand': (-1170, 560, 13), 'rift_grass': (-560, 520, 13), 'rift_bough': (-330, 830, 13)}
 
 # What one knows a node by from the next one: metres it takes up on the ground, how far from where the roads meet, and which way from there (0 south, 90 east; None: wherever it stands highest).
-MARKS = {'gullstair': (8, 60, 110, 165), 'redmeadow': (9, 66, 120, None), 'bellows': (9, 62, 120, 50), 'underbough': (30, 110, 170, 10), 'longbridge': (7, 52, 100, 70), 'windgate': (13, 66, 125, 150), 'coldlantern': (8, 60, 120, 40), 'highseat': (17, 78, 118, 90)}
+MARKS = {'gullstair': (8, 60, 110, 165), 'redmeadow': (14, 66, 120, None), 'bellows': (9, 62, 120, 50), 'underbough': (30, 110, 170, 10), 'longbridge': (7, 52, 100, 70), 'windgate': (13, 66, 125, 150), 'coldlantern': (8, 60, 120, 40), 'highseat': (17, 78, 118, 90)}
 
 # Hollows without a way out, as frontline_feet.py finds them on the game's own ground: x, z, metres.
 HOLLOWS = [(60, 925, 60), (45, 985, 40), (113, 950, 40), (126, 897, 18), (842, 332, 30), (-774, -104, 26), (-186, -111, 14), (594, -186, 12), (610, -31, 10), (605, -169, 10), (-474, -819, 40), (-397, -787, 14)]
@@ -87,6 +87,16 @@ MASSES = [
     ([(-548, 768, 10, 12), (-470, 830, 30, 30), (-404, 930, 30, 36), (-380, 1080, 40, 36)], 2.4, 15),
     ([(790, 330, 14, 26), (880, 336, 42, 50), (1000, 320, 52, 62), (1130, 300, 60, 66)], 2.6, 20),
     ([(925, -442, 16, 34), (990, -400, 42, 70), (1064, -330, 46, 80), (1190, -290, 50, 60)], 2.8, 20),
+]
+# Steps in the land: behind such a line it lies higher, in front of it there is a wall, and at both ends it dies out. The high ground is on the left of whoever
+# goes along it. Where a road comes up there is a gap between two of them.
+EDGES = [
+    dict(pts=[(-1610, 60), (-1480, 100), (-1370, 72), (-1272, 96)], high=17, ends=(60, 34), back=190),
+    dict(pts=[(-1196, 76), (-1130, 118), (-1060, 150)], high=13, ends=(30, 60), back=150),
+    dict(pts=[(-1590, -190), (-1420, -118), (-1270, -146), (-1178, -108)], high=15, ends=(60, 34), back=170),
+    dict(pts=[(-985, 170), (-1000, 250), (-972, 334)], high=14, ends=(50, 26), back=170),
+    dict(pts=[(-986, 424), (-1008, 520), (-960, 630), (-880, 720), (-780, 760)], high=15, ends=(26, 80), back=200),
+    dict(pts=[(-640, 560), (-560, 470), (-470, 330), (-440, 240)], high=11, ends=(60, 50), back=170),
 ]
 # The land goes on to the north, and nobody goes there: the mountains begin three hundred metres this side of the line.
 NORTH = [(-1900, -1060), (-1300, -960), (-1000, -950), (-700, -1100), (-300, -1090), (50, -1070), (420, -970), (700, -940), (1000, -910), (1300, -1100)]
@@ -361,6 +371,8 @@ def make():
     reach = np.where(top < 9, 80, 9 + top / 2.1)
     lip = 3 + 9 * smooth(-0.3, 0.3, w.noise(21, 130, 2))
     h = under + (top - under) * smooth(lip, lip + reach, inland)
+    for k, e in enumerate(EDGES):
+        h = Dr.edge(w, h, dict(e, gather=0, rag=10, wild=10, sink=0.3, hang=2.5), 20 + k)
     # Nodes: level, and nobody sees where it stops.
     calm = np.zeros_like(h)
     for q, (_id, x, z, y, _yaw, lobes) in enumerate(NODES):
