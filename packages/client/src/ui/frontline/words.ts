@@ -1,11 +1,11 @@
-import { FRONT_PLAN, INSIDE, TIER_WORDS, leftToGo, linkBetween, nodeOf, whereIs, type NodeId, type PlotKind, type WireConvoy, type WireNode } from '@frontier/shared/frontline';
+import { FRONT_PLAN, INSIDE, TIER_WORDS, isSeat, leftToGo, linkBetween, nodeOf, whereIs, type NodeId, type PlotKind, type WireConvoy, type WireNode } from '@frontier/shared/frontline';
 import type { FrontView, NodeNow } from '../../contracts.ts';
 
 /** The war for the Far Shore in the words of the HUD. */
 export const nodeName = (id: NodeId): string => nodeOf(FRONT_PLAN, id).name;
 export const isOurs = (n: Pick<WireNode, 'phase' | 'keeping'>): boolean => n.phase === 'front' || n.phase === 'pacified' || n.keeping === true;
-const clock = (ms: number): string => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-const PLOT: Readonly<Record<PlotKind, string>> = { palisade: 'palisade', barracks: 'barracks', workshop: 'workshop', shrine: 'shrine', board: 'war board' };
+export const clock = (ms: number): string => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+export const PLOT: Readonly<Record<PlotKind, string>> = { palisade: 'palisade', barracks: 'barracks', workshop: 'workshop', shrine: 'shrine', board: 'war board' };
 const many = (n: number, one: string, more: string): string => `${n} ${n === 1 ? one : more}`;
 export const PHASE_WORDS = { enemy: 'Theirs', contested: 'Fought over', staging: 'Waiting for wagons', front: 'Ours, at the front', pacified: 'Ours, at peace' } as const;
 
@@ -42,7 +42,7 @@ export function boardOf(f: FrontView, n: NodeNow, now: number): Board {
   if (n.phase === 'enemy') {
     if (n.cap === 'out') return { line: 'Their captain has come out. Bring him down', bar: 1, hot: true };
     const men = n.camps.reduce((a, b) => a + b, 0), left = n.camps.filter((m) => m > 0).length, all = n.full * n.camps.length;
-    const more = n.stand ? `. ${n.stand} have to fall before ${n.id === 'n8' ? 'their lord' : 'their captain'} shows himself` : '';
+    const more = n.stand ? `. ${n.stand} have to fall before ${isSeat(nodeOf(FRONT_PLAN, n.id)) ? 'their lord' : 'their captain'} shows himself` : '';
     return { line: left ? `${TIER_WORDS[n.tier]}. ${many(left, 'camp', 'camps')} still ${left === 1 ? 'stands' : 'stand'}, ${many(men, 'man', 'men')}${more}` : INSIDE[n.inside ?? 'men'], bar: all && men < all ? 1 - men / all : null, hot: all > 0 && men < all };
   }
   // Whoever stands in this yard could do something about it.

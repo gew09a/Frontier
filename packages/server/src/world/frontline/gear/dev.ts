@@ -1,21 +1,35 @@
 import { LASTS_MS, MASTER_MS, deedsFor, isCrude, kitKnown, titleOf, TOP_RANK } from '@frontier/shared/frontline';
-import type { GearDevCommand } from '@frontier/shared';
+import { ENEMIES, THINGS, type GearDevCommand, type ThingId } from '@frontier/shared';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { setDeeds } from '../../../sim/combat/progression.ts';
-import type { PlayerEntity } from '../../../sim/entities.ts';
-import type { Zone } from '../../../sim/zone.ts';
+import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
+import { addEntity, removeEntity, type Zone } from '../../../sim/zone.ts';
+import { setOut } from '../../../sim/zone.ts';
 import { layArms } from './arms.ts';
+import { openChorus } from './chorus.ts';
 import { dressForTheWar } from './kit.ts';
 import { setMastery } from './mastery.ts';
 import { writeWear } from './wear.ts';
+import { oldOnesNow } from './wild.ts';
 
-/** `/rank 5`, `/kit`, `/arms`, `/wear 20`, `/mastery 100`. */
+/** Something to break, a circle in front of it, and so many of ours who speak along. */
+function tryChorus(zone: Zone, p: PlayerEntity, helpers: number): string {
+  const { x, z, yaw } = p.move, at = (ahead: number, aside: number) => ({ x: x + Math.sin(yaw) * ahead + Math.cos(yaw) * aside, z: z + Math.cos(yaw) * ahead - Math.sin(yaw) * aside });
+  const w = at(17, 0), c = at(3, 0), ward = createNpc(zone.nextId(), 'thing', 'Hung Ward', null, w.x, w.z, yaw + Math.PI, zone.collision, { thing: THINGS['hung_ward' as string as ThingId] });
+  addEntity(zone, ward);
+  const ours = Array.from({ length: helpers }, (_, i) => { const q = at(3.6, i % 2 ? -2.4 - i * 0.6 : 2.4 + i * 0.6), e = createNpc(zone.nextId(), 'person', 'Speaker', null, q.x, q.z, yaw, zone.collision, { body: 'folk_monk' }); addEntity(zone, e); return e; });
+  openChorus(zone, { ...c, yaw, aim: ward.id, helpers: () => ours.map((e) => e.id), broken: () => { removeEntity(zone, ward.id); for (const e of ours) removeEntity(zone, e.id); } });
+  return `Something to break, and ${helpers} who will speak along.`;
+}
+/** `/rank 5`, `/kit`, `/arms`, `/wear 20`, `/mastery 100`, `/chorus 2`, `/old 1` to 6. */
 export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand, { k: 'front' }>): string {
   if (!zone.front) return 'Only in the second world.';
   switch (c.do) {
     case 'rank': { const n = Math.max(1, Math.min(TOP_RANK, c.n ?? 1)); setDeeds(zone, p, deedsFor(n)); return `Rank ${n}: ${titleOf(n)}.`; }
     case 'kit': dressForTheWar(p); sendInventory(p); return 'The camp had one left.';
     case 'arms': layArms(zone, 'brutes_maul', p.move.x + Math.sin(p.move.yaw) * 2, p.move.z + Math.cos(p.move.yaw) * 2, p.move.yaw); return 'Somebody big has just lost it.';
+    case 'old': { const l = oldOnesNow(zone), o = l[Math.max(0, (c.n ?? 1) - 1) % Math.max(1, l.length)]; if (!o) return 'There is none.'; setOut(zone, { player: p, to: zone.def.id, at: { x: o.x + 24, z: o.z, yaw: -Math.PI / 2 } }); return `${ENEMIES[o.enemy].name}, ${o.level}: 24 m from here.`; }
+    case 'chorus': return tryChorus(zone, p, Math.min(4, c.n ?? 1));
     case 'mastery': return setMastery(zone, p, kitKnown(p.classId, p.build.known), (c.n ?? 100) / 100, MASTER_MS);
     case 'wear': {
       const left = Math.max(0, Math.min(100, c.n ?? 11)), gear = Object.fromEntries(Object.entries(p.inv.gear).map(([k, i]) => [k, i && !isCrude(i) ? { ...i, worn: Math.round(LASTS_MS * (1 - left / 100)) } : i])) as typeof p.inv.gear;

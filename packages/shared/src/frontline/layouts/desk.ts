@@ -5,6 +5,7 @@ import { beyondBox, sizeOf, touch, type Box } from '../../realm/boxes.ts';
 import { depthAt, unevenness } from '../../realm/ground.ts';
 import { hashString, mulberry32 } from '../../rng.ts';
 import { inside } from '../../war/layoutGround.ts';
+import { placeOf, type Ready } from '../places/types.ts';
 import type { NodeDef, PlotKind, Spot } from '../types.ts';
 import type { FrontFoe, FrontPerson, FrontPost, FrontThing } from './types.ts';
 
@@ -17,6 +18,7 @@ export interface View {
   /** Of a plot: 0 nothing, 1 a heap of timber, 2 a frame, 3 the house. */ readonly plots: Readonly<Record<PlotKind, 0 | 1 | 2 | 3>>;
   /** Eighths of the wall that stand. */ readonly wall: number; readonly fallen: ReadonlySet<number>; readonly dead: boolean;
   /** Quarters loaded, or null. */ readonly load: number | null;
+  /** While it is theirs: how awake (places/types.ts). */ readonly ready: Ready;
 }
 /** False: not there. A kind: this stands there instead, on the same ground. */
 export type When = (v: View) => boolean | StructureKind;
@@ -46,10 +48,10 @@ export const spot = (p: Pt, yaw = 0): Spot => ({ x: p.x, z: p.z, yaw });
 const cm = (v: number): number => Math.round(v * 100) / 100, GOLDEN = 2.399963;
 
 export function desk(node: NodeDef, name: string): Desk {
-  let cur = mulberry32(hashString(`${node.id}:${name}`)); const rng = (): number => cur(), boxes: Box[] = [];
+  let cur = mulberry32(hashString(`${node.seed}:${name}`)); const rng = (): number => cur(), boxes: Box[] = [];
   const self: Desk = {
     node, rng, boxes, items: [], things: [], people: [], posts: [], foes: [], clears: [], yards: [],
-    part(p) { cur = mulberry32(hashString(`${node.id}:${name}:${p}`)); },
+    part(p) { cur = mulberry32(hashString(`${node.seed}:${name}:${p}`)); },
     dice: (a, b) => a + (b - a) * rng(),
     keep(x, z, hx, hz = hx, yaw = 0) { boxes.push({ x, z, hx, hz, yaw }); },
     set(kind, at, yaw, when, s = 1) { const it: Structure = { kind, x: cm(at.x), z: cm(at.z), yaw, s, seed: Math.floor(rng() * 1e9) }; self.items.push({ it, when }); return it; },
@@ -78,12 +80,13 @@ export interface Crossing extends Spot { /** Which edge it is in, and how far al
 export interface Ring { readonly line: readonly Pt[]; readonly gates: readonly Crossing[]; readonly pieces: readonly (Spot & { s: number; /** 0 to 1: the nearer to a gate, the earlier it is built. */ rank: number })[]; readonly mid: Pt }
 /** A gate looks down its road and not along with its wall, as far as it can be turned in it: else a wagon that comes at a slant takes a post with it. */
 function facingRoad(p: Pt, wall: number): number { let best = wall, least = Infinity; for (let k = -8; k <= 8; k++) { const a = wall + k * 0.1, q = [4, 7].reduce((m, d) => m + Math.max(-1.6, contRoadDistance(p.x + sin(a) * d, p.z + cos(a) * d)) + Math.max(-1.6, contRoadDistance(p.x - sin(a) * d, p.z - cos(a) * d)), 0) + Math.abs(k) * 0.02; if (q < least) { least = q; best = a; } } return best; }
-/** Behind the chair of whoever has the stronghold: there his keep stands, and the wall goes round it. */
+export const isTown = (n: NodeDef): boolean => placeOf(n) === 'town';
+/** Behind the chair of whoever has the main settlement: there his keep stands, and the wall goes round it. */
 export const keepAt = (n: NodeDef): Spot => { const p = by(n.captain, 0, -21); return { ...p, yaw: n.captain.yaw }; };
 /** Round everything that has a fixed place, a few steps outside of it, with a gate where a road comes through. `half`: of a piece; `gate`: of the gate. */
 export function ringOf(n: NodeDef, half = 2.5, gate = 3.7): Ring {
   const pts: Pt[] = [], add = (o: Pt & { yaw?: number }, hx: number, hz: number): void => { for (const a of [-1, 1]) for (const b of [-1, 1]) pts.push(by(o, a * (hx + 4.5), b * (hz + 4.5))); };
-  add(n.yard, 12, 8); add(n.banner, 9, 9); add({ ...by(n.captain, 0, -2), yaw: n.captain.yaw }, 8, 9); if (n.ring === 4) add(keepAt(n), 8, 8); for (const p of n.plots) add(p, p.w / 2, p.d / 2);
+  add(n.yard, 12, 8); add(n.banner, 9, 9); add({ ...by(n.captain, 0, -2), yaw: n.captain.yaw }, 8, 9); if (isTown(n)) add(keepAt(n), 8, 8); for (const p of n.plots) add(p, p.w / 2, p.d / 2);
   const mid = { x: pts.reduce((s, p) => s + p.x, 0) / pts.length, z: pts.reduce((s, p) => s + p.z, 0) / pts.length };
   // What of it lies in water, or far down a slope, comes in.
   const h0 = contHeight(n.banner.x, n.banner.z), safe = pts.map((p) => { let k = 1; while (k > 0.45 && (depthAt(mid.x + (p.x - mid.x) * k, mid.z + (p.z - mid.z) * k) > 0.2 || Math.abs(contHeight(mid.x + (p.x - mid.x) * k, mid.z + (p.z - mid.z) * k) - h0) > 7)) k -= 0.06; return { x: mid.x + (p.x - mid.x) * k, z: mid.z + (p.z - mid.z) * k }; }).sort((a, b) => a.x - b.x || a.z - b.z);

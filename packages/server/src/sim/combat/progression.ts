@@ -1,5 +1,5 @@
 import { AT_HOME, CLASSES, MAX_LEVEL, applyXp, gearStats, playerStats, talentMods, xpForKill, xpToNext } from '@frontier/shared';
-import { DEEDS, rankOf, strengthOf } from '@frontier/shared/frontline';
+import { DEEDS, isOldOne, isWild, rankOf, strengthOf } from '@frontier/shared/frontline';
 import { shownStats, type EnemyEntity, type PlayerEntity } from '../entities.ts';
 import { setCrafts } from '../../world/crafts/state.ts';
 import { craftsOfRank } from '../../world/frontline/gear/hand.ts';
@@ -70,6 +70,6 @@ export function grantKillXp(zone: Zone, e: EnemyEntity, earners: readonly Player
   const lore = earners.length > 0 ? boonsAt(zone, e.move.x, e.move.z).xp : 1;
   for (const p of earners) {
     const rested = p.activeAuras.reduce((k, a) => k * (a.def.xpMult ?? 1), 1);
-    grantXp(zone, p, Math.round((AT_HOME ? xpForKill(e.def.xp, e.level, p.level, earners.length) : DEEDS[e.def.rank === 'normal' ? 'kill' : e.def.rank]) * rested * lore), 'kill');
+    grantXp(zone, p, Math.round((AT_HOME ? xpForKill(e.def.xp, e.level, p.level, earners.length) : DEEDS[isOldOne(e.def.id) ? 'old' : isWild(e.def.id) ? 'wild' : e.def.rank === 'normal' ? 'kill' : e.def.rank]) * rested * lore), 'kill');
   }
 }

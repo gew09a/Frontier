@@ -11,7 +11,7 @@ import { atan2, cos, hypot, sin } from '../../exact.ts';
  * Who they are is written down land by land (shore/people.ts); here is only what holds for all of them.
  */
 /** Where a settler stands in a node of ours, whichever it is. */
-export type Corner = 'banner' | 'board' | 'workshop' | 'shrine' | 'yard' | /** In front of what is pinned up. */ 'notices';
+type Corner = 'banner' | 'board' | 'workshop' | 'shrine' | 'yard' | /** In front of what is pinned up. */ 'notices';
 export interface PersonRow {
   id: string; name: string; title: string; look: string; node: NodeId;
   /** A corner of the node, or a spot of his own; `shift`: so many metres to the right of it and ahead. */ at: Corner | Spot; shift?: readonly [right: number, ahead: number];
@@ -51,7 +51,7 @@ export function settleIn(rows: readonly PersonRow[]): PersonDef[] {
 }
 /** What a node is called where places are asked for by name (places.ts). */
 export const placeId = (node: NodeId, part = ''): string => `front:${node}${part}`;
-export const homeOf = (id: PersonId | string): NodeId | null => homes.get(id)?.node ?? null;
+export const homeOfPerson = (id: PersonId | string): NodeId | null => homes.get(id)?.node ?? null;
 /** He is still out there: nothing of ours stands in the place yet. */
 const isOut = (v: FrontNow, h: Home): boolean => { const n = v.nodes[h.node]; return h.out !== null && (n.phase === 'enemy' || (n.phase === 'contested' && !n.keeping)); };
 export function spotOf(id: string, v: FrontNow): Spot { const h = homes.get(id)!; return isOut(v, h) ? h.out! : h.in; }

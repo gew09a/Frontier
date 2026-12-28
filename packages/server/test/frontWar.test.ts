@@ -35,9 +35,9 @@ function game(): Game {
 
 describe('node 1, with flesh on it', () => {
   it('falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll', () => {
-    const g = game(), { f } = g, d = m.f.nodeOf(f.plan, 'n1'), n = () => f.war.nodes.n1, camp = d.camps[0]!;
+    const g = game(), { f } = g, d = m.f.nodeOf(f.plan, 'shore.1'), n = () => f.war.nodes['shore.1'], camp = d.camps[0]!;
     g.to(camp.x + 30, camp.z);
-    const men = (i: number) => g.alive().filter((e) => m.people.frontSpawn(e.slot?.spawn)?.front === 'n1' && m.people.frontSpawn(e.slot?.spawn)?.camp_ === i);
+    const men = (i: number) => g.alive().filter((e) => m.people.frontSpawn(e.slot?.spawn)?.front === 'shore.1' && m.people.frontSpawn(e.slot?.spawn)?.camp_ === i);
     expect(g.until(() => men(0).length === n().camps[0]!.men, 20_000)).toBe(true);
     for (const e of men(0)) g.slay(e);
     expect(n().camps[0]!.men).toBe(0); g.step(2000); expect(men(0)).toEqual([]);
@@ -47,11 +47,11 @@ describe('node 1, with flesh on it', () => {
     g.to(d.captain.x + 12, d.captain.z); const captain = () => g.alive().find((e) => m.people.frontSpawn(e.slot?.spawn)?.captain);
     expect(g.until(() => captain() !== undefined, 20_000)).toBe(true); expect(captain()!.name).toBe('Orsk'); g.slay(captain()!);
     expect(n().phase).toBe('contested');
-    g.to(d.banner.x + 1.4, d.banner.z); g.step(1500); expect(g.until(() => g.thing('banner', 'n1') !== undefined, 5000)).toBe(true);
-    m.inter.interact(g.zone, g.p, g.thing('banner', 'n1')!.id, g.zone.now); expect(g.p.casting?.def.id).toBe('use_front_banner');
+    g.to(d.banner.x + 1.4, d.banner.z); g.step(1500); expect(g.until(() => g.thing('banner', 'shore.1') !== undefined, 5000)).toBe(true);
+    m.inter.interact(g.zone, g.p, g.thing('banner', 'shore.1')!.id, g.zone.now); expect(g.p.casting?.def.id).toBe('use_front_banner');
     expect(g.until(() => n().contest?.planted === true, 8000)).toBe(true);
     expect(g.until(() => f.foes.size >= 2, 30_000), `${f.foes.size} foes, ${JSON.stringify(n())}`).toBe(true);
-    expect(g.until(() => [...f.soldiers.values()].filter((s) => s.node === 'n1').length === 3, 5000), `${n().garrison} by the rules, ${[...f.soldiers.values()].map((s) => `${s.node} ${Math.round(s.post.x)},${Math.round(s.post.z)}`).join(' ')}, posts ${f.sites.get('n1')!.layout!.posts.length}, wire ${JSON.stringify(f.sites.get('n1')!.wire)}, now ${JSON.stringify(n().contest)}`).toBe(true);
+    expect(g.until(() => [...f.soldiers.values()].filter((s) => s.node === 'shore.1').length === 3, 5000), `${n().garrison} by the rules, ${[...f.soldiers.values()].map((s) => `${s.node} ${Math.round(s.post.x)},${Math.round(s.post.z)}`).join(' ')}, posts ${f.sites.get('shore.1')!.layout!.posts.length}, wire ${JSON.stringify(f.sites.get('shore.1')!.wire)}, now ${JSON.stringify(n().contest)}`).toBe(true);
     // They walk here by themselves; whoever stands at the banner fells them.
     let felled = 0;
     expect(g.until(() => { for (const e of g.alive()) if (f.foes.has(e.id) && Math.hypot(e.move.x - d.banner.x, e.move.z - d.banner.z) < 12) { g.slay(e); felled++; } return n().phase === 'staging'; }, 300_000)).toBe(true);
@@ -71,27 +71,27 @@ describe('node 1, with flesh on it', () => {
   }, 240_000);
 
   it('at peace has wolves and thieves where the camps were, and no soldier of theirs', () => {
-    const g = game(), { f } = g, d = m.f.nodeOf(f.plan, 'n1');
-    m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'phase', to: 'front', id: 'n1' }); m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'phase', to: 'front', id: 'n2' }); m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'phase', to: 'pacified', id: 'n0' });
-    f.war.nodes.n1.phase = 'pacified'; f.war.nodes.n1.calmSince = -1e9;
-    for (const id of ['n3', 'n4', 'n5'] as const) m.run.act(f, { t: 'phase', node: id, to: 'front' });
+    const g = game(), { f } = g, d = m.f.nodeOf(f.plan, 'shore.1');
+    m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'phase', to: 'front', id: 'shore.1' }); m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'phase', to: 'front', id: 'shore.2' }); m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'phase', to: 'pacified', id: 'shore.0' });
+    f.war.nodes['shore.1'].phase = 'pacified'; f.war.nodes['shore.1'].calmSince = -1e9;
+    for (const id of ['shore.3', 'shore.4', 'shore.5'] as const) m.run.act(f, { t: 'phase', node: id, to: 'front' });
     g.to(d.camps[0]!.x + 20, d.camps[0]!.z); g.step(8000);
     const about = g.alive().filter((e) => Math.hypot(e.move.x - d.x, e.move.z - d.z) < d.r + 30);
-    expect(f.war.nodes.n1.phase).toBe('pacified'); expect(about.length).toBeGreaterThan(3); expect(about.filter((e) => e.def.id.startsWith('front:'))).toEqual([]);
-    const was = f.war.alert; g.slay(about[0]!); expect(f.war.alert).toBe(was);
+    expect(f.war.nodes['shore.1'].phase).toBe('pacified'); expect(about.length).toBeGreaterThan(3); expect(about.filter((e) => e.def.id.startsWith('front:'))).toEqual([]);
+    const was = f.war.lands.shore!.alert; g.slay(about[0]!); expect(f.war.lands.shore!.alert).toBe(was);
   }, 120_000);
 
   it('is fought over again as soon as the first of a warband stands before the banner', () => {
-    const g = game(), { f } = g, d = m.f.nodeOf(f.plan, 'n1');
-    m.run.act(f, { t: 'phase', node: 'n1', to: 'front' }); g.to(d.banner.x + 2, d.banner.z); g.step(4000);
-    m.run.act(f, { t: 'attack', to: 'n1', men: 5 });
+    const g = game(), { f } = g, d = m.f.nodeOf(f.plan, 'shore.1');
+    m.run.act(f, { t: 'phase', node: 'shore.1', to: 'front' }); g.to(d.banner.x + 2, d.banner.z); g.step(4000);
+    m.run.act(f, { t: 'attack', to: 'shore.1', men: 5 });
     // Almost there.
     const c = f.war.convoys.find((o) => o.hostile)!; c.at = c.length - 60;
-    expect(g.until(() => f.war.nodes.n1.contest?.why === 'keeping', 60_000)).toBe(true);
+    expect(g.until(() => f.war.nodes['shore.1'].contest?.why === 'keeping', 60_000)).toBe(true);
     expect(f.war.convoys.filter((o) => o.hostile)).toEqual([]); g.step(1500);
     const men = [...f.foes.values()].filter((r) => r.t === 'banner').length; expect(men).toBeGreaterThan(2); expect(men).toBeLessThanOrEqual(5);
-    expect(g.until(() => { for (const e of g.alive()) if (f.foes.has(e.id)) g.slay(e); return f.war.nodes.n1.phase === 'front'; }, 60_000)).toBe(true);
+    expect(g.until(() => { for (const e of g.alive()) if (f.foes.has(e.id)) g.slay(e); return f.war.nodes['shore.1'].phase === 'front'; }, 60_000)).toBe(true);
     // Nothing of ours has gone meanwhile.
-    expect(f.sites.get('n1')!.layout!.structures.some((q) => q.kind === 'tent')).toBe(true);
+    expect(f.sites.get('shore.1')!.layout!.structures.some((q) => q.kind === 'tent')).toBe(true);
   }, 120_000);
 });

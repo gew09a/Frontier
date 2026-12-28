@@ -1,5 +1,5 @@
 import { CELL_M, ENEMIES, TALES, contHeight, contRoadDistance, contSlope, waterAt, type EnemyId } from '@frontier/shared';
-import { FRONT_PLAN, levelAt, linkBetween, nodeOf, pointOn, tierAt, type NodeId } from '@frontier/shared/frontline';
+import { FRONT_PLAN, levelOf, linkBetween, pointOn, tierAt, type NodeId } from '@frontier/shared/frontline';
 import { stir, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { warIn } from '../war/state.ts';
@@ -38,7 +38,7 @@ export function seekThieves(zone: Zone): void {
     const t = TALES[id], b = t?.front?.board;
     if (!t || b?.work !== 'thief' || now.has(id)) continue;
     const g = t.goals[0]!, at = hideout(b.on, b.to!);
-    if (g.t === 'kill') now.set(id, had.get(id) ?? { key: id, enemy: g.enemies[0] as EnemyId, x: at.x, z: at.z, level: levelAt(Math.max(1, nodeOf(FRONT_PLAN, b.on).ring), tierAt(FRONT_PLAN, f.war, b.on)), roam: 4, respawnMs: BACK_MS });
+    if (g.t === 'kill') now.set(id, had.get(id) ?? { key: id, enemy: g.enemies[0] as EnemyId, x: at.x, z: at.z, level: levelOf(FRONT_PLAN, b.on, tierAt(FRONT_PLAN, f.war, b.on)), roam: 4, respawnMs: BACK_MS });
   }
   if (now.size === had.size && [...now.keys()].every((k) => had.has(k))) return;
   wanted.set(zone, now);

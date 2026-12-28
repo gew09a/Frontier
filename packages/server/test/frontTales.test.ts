@@ -36,7 +36,7 @@ function setStage(g: Game, t: TaleDef): void {
   const { node: id, open, board } = t.front!, nodes = g.f.plan.nodes, d = m.f.nodeOf(g.f.plan, id), want = board?.on ?? id;
   g.f.war.convoys = [];
   // Everything nearer to the portal is ours, and so is wherever whoever asks for it lives; peace takes the whole land.
-  const ours = new Set(nodes.filter((o) => o.ring > 0 && (open.includes('peace') && !open.includes('front') || o.ring < d.ring || o.id === want || o.id === m.f.homeOf(t.giver))).map((o) => o.id));
+  const ours = new Set(nodes.filter((o) => o.ring > 0 && (open.includes('peace') && !open.includes('front') || o.ring < d.ring || o.id === want || o.id === m.f.homeOfPerson(t.giver))).map((o) => o.id));
   if (open.includes('theirs')) ours.delete(id);
   for (const o of nodes) if (o.ring > 0 && !ours.has(o.id) && o.id !== id && g.f.war.nodes[o.id].phase !== 'enemy') m.run.act(g.f, { t: 'phase', node: o.id, to: 'enemy' });
   const stand = (n: NodeId) => m.f.standOf(m.f.wireNode(g.f.plan, g.f.war, n));

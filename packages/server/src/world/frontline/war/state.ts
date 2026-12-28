@@ -15,9 +15,12 @@ export interface FrontWar {
   soldiers: Map<number, Soldier>;
   carts: Map<number, Cart>;
   /** Without orders, until nobody sees them go. */ stragglers: Set<number>;
+  /** Who marches with whom, by the player's entity id, and when each may blow the horn again. */ squads: Map<number, Squad>; hornAt: Map<number, number>;
+  /** Whoever works at something goes on by himself until he moves: what he has just finished, by the player's entity id. */ busy: Map<number, number>;
   toldConvoys: string;
   /** Zone time at which somebody last did something for a node or a wagon, by entity id: they get something for it. */
   hands: Map<string, Map<number, number>>;
+  /** Nodes to be laid out before anybody gets there, and when the next one is. */ ahead: NodeId[]; aheadAt: number;
   /** What has happened and is not in the book yet. */ history: { node: NodeId | null; kind: string; text: string }[];
 }
 /** One node as it stands there. */
@@ -32,14 +35,22 @@ export interface Soldier {
   /** Where he belongs, and which way he looks there; those with a wagon walk beside it. */
   post: { x: number; z: number; yaw: number }; route: readonly { x: number; z: number }[] | null; leg: number; rest: number;
   node: NodeId | null; convoy: number | null; aside: number; behind: number;
+  /** Marches with this player, by entity id (horn.ts). */ squad: number | null;
+  /** So much better than the camp's own is what he wears: health and blows alike. */ strong: number;
   foe: number | null; lookAt: number; strikeAt: number; side: number;
   /** 0 to 1, and until when he lies there. */ hurt: number; downUntil: number;
+}
+/** Some of a garrison who march with somebody. */
+export interface Squad {
+  from: NodeId; of: number; men: Set<number>; until: number; home: boolean;
+  /** Where he has been, a few steps apart, the oldest first: they go where he went, and before that along the road. `gone`: so many have been dropped at the beginning. */ trail: { x: number; z: number }[]; gone: number;
+  /** He is down, or gone, since. */ aloneAt: number | null; told: string;
 }
 /** A convoy somebody can see. */
 export interface Cart { wagons: number[]; guards: number[]; men: Set<number>; /** Metres along the way as it is shown: smoother than the rules, which count in seconds. */ at: number }
 
 /** What somebody or something is there for, for F. */
-export type Role = { job: 'banner' | 'soldier' | 'folk' | 'stores' | 'wagon' | 'shrine' | 'board' | 'yard'; node: NodeId; key: string; convoy?: number };
+export type Role = { job: 'banner' | 'soldier' | 'folk' | 'stores' | 'wagon' | 'shrine' | 'board' | 'yard' | 'barracks' | 'plot'; node: NodeId; key: string; convoy?: number };
 const roles = new WeakMap<NpcEntity, Role>();
 export const roleOf = (e: NpcEntity): Role | undefined => roles.get(e);
 export const giveRole = (e: NpcEntity, r: Role): NpcEntity => { roles.set(e, r); return e; };

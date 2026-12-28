@@ -53,6 +53,21 @@ export const KIT_FX: Readonly<Record<string, AbilityFx>> = {
     impact: [star('brass', 1.5, 3.4, 190), sparks('steel', 14), rubble('dust', 5), { k: 'shake', amount: 0.14 }],
     impactGround: [shock('dust', 0.5, 2.2, 340)],
   },
+  // Many voices: each one's word goes over to it in a low arc, and the last one takes it out of the air.
+  use_speaking_circle: { cast: { anchor: 'muzzle', gather: { shape: 'shard', ramp: 'arcane', rate: [8, 14], r: 1.1, size: 0.06, long: 2.4, glow: 1, stage: [2.2, 0] }, focus: { ramp: 'arcane', r: [0.9, 0.5] } } },
+  chorus_word: {
+    release: [star('arcane', 0.35, 1.1, 130), { k: 'arc', style: 'ring', plane: 'wall', ramp: 'arcane', stage: [0, 2], ms: 240, r: [0.15, 0.7], width: [0.18, 0.05], hold: 0.3 }],
+    bolt: { head: 'prism', ramp: 'arcane', size: 0.3, spin: 2.4, streak: [3.4, 0.24], halo: 0.9, lob: 0.05, trail: { every: 0.9, spec: { shape: 'shard', n: 1, ramp: 'arcane', stage: [0, 2], glow: 0.9, life: [260, 480], size: [0.04, 0.08], long: 1.8, from: { k: 'ball', r: 0.08 }, out: [0.1, 0.8], up: [-0.2, 0.6] } } },
+  },
+  chorus_last: {
+    release: [
+      star('arcane', 3, 9, 420, { y: 1.4 }), { k: 'glyph', glyph: 'ring', ramp: 'arcane', stage: [0, 2.2], ms: 620, size: [2, 11], y: 1.4, hold: 0.2, alpha: 0.9 },
+      { k: 'burst', shape: 'chunk', n: 40, ramp: 'obsidian', stage: [0.4, 2.4], life: [900, 1700], size: [0.14, 0.42], from: { k: 'ball', r: 1.6 }, out: [4, 12], up: [4, 11], gravity: 18, bounce: 0.36, align: 'tumble', spin: [6, 18] },
+      { k: 'burst', shape: 'shard', n: 46, ramp: 'arcane', stage: [0, 2.6], glow: 1, life: [500, 1100], size: [0.08, 0.2], long: 2.6, from: { k: 'ball', r: 1.8 }, out: [5, 15], up: [1, 9], gravity: 7, drag: 1.2 },
+      { k: 'shake', amount: 0.7 },
+    ],
+    ground: [shock('arcane', 1, 9, 760, { width: 2.4 }), shock('dust', 0.8, 7, 900, { width: 2 }), { k: 'burst', shape: 'puff', n: 34, ramp: 'dust', stage: [0.8, 2.8], life: [700, 1400], size: [0.5, 1.2], curve: 'puff', from: { k: 'rim', r: 1.4, jitter: 0.5 }, out: [2.5, 9], up: [0.6, 3], drag: 2.4 }],
+  },
   // It goes up slowly, and there is no stopping it on the way down.
   maul_crush: {
     ground: [footing(10, 1.6)],

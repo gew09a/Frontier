@@ -1,5 +1,5 @@
 import { ENEMIES, OUT_OF_SIGHT_M, type EnemyId } from '@frontier/shared';
-import { foeFor, levelAt, linkBetween, muster, nodeOf, pointsFrom, tierAt, whereIs, type ConvoyWar } from '@frontier/shared/frontline';
+import { foeFor, levelOf, linkBetween, muster, nodeOf, pointsFrom, tierAt, whereIs, type ConvoyWar } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { createEnemy, createNpc, type EnemyEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity } from '../../../sim/zone.ts';
@@ -60,7 +60,7 @@ const living = (f: FrontWar, cart: Cart): EnemyEntity[] => { const out: EnemyEnt
 
 /** Out of the bushes on both sides, a little ahead. */
 function raider(f: FrontWar, c: ConvoyWar, cart: Cart, i: number, of: number): void {
-  const { zone, plan } = f, p = whereIs(plan, c, -9, spot), tier = tierAt(plan, f.war, c.ambush!.from), level = levelAt(Math.max(1, nodeOf(plan, c.to).ring), tier), side = i % 2 ? 1 : -1, off = 19 + (i % 3) * 2.5, along = (Math.floor(i / 2) - of / 4) * 3;
+  const { zone, plan } = f, p = whereIs(plan, c, -9, spot), tier = tierAt(plan, f.war, c.ambush!.from), level = levelOf(plan, c.to, tier), side = i % 2 ? 1 : -1, off = 19 + (i % 3) * 2.5, along = (Math.floor(i / 2) - of / 4) * 3;
   const x = p.x + Math.cos(p.yaw) * side * off + Math.sin(p.yaw) * along, z = p.z - Math.sin(p.yaw) * side * off + Math.cos(p.yaw) * along, id = foeFor(muster(tier, Math.max(2, Math.ceil(of)))[i % Math.max(2, Math.ceil(of))]!, level, luckOf(`${c.id}:${i}`)), here = whereIs(plan, c, 2, { x: 0, z: 0, yaw: 0 });
   const e = createEnemy(zone.nextId(), ENEMIES[id as EnemyId], level, x, z, Math.atan2(here.x - x, here.z - z), 0, null, zone.collision);
   e.march = { path: [{ x, z }, { x: here.x + (x - here.x) * 0.12, z: here.z + (z - here.z) * 0.12 }], next: 1, aside: 0, arrived: false, siege: `raid:${c.id}`, patrol: false, run: 5.2, gate: 0, yard: { x: here.x, z: here.z, from: 2.4, to: 7 }, prowlAt: 0 };
@@ -69,7 +69,7 @@ function raider(f: FrontWar, c: ConvoyWar, cart: Cart, i: number, of: number): v
 }
 /** A party on its way: two by two, along what is left of the road and in through the gate. */
 function marchers(f: FrontWar, c: ConvoyWar, cart: Cart, n: number): void {
-  const { zone, plan } = f, to = nodeOf(plan, c.via.at(-1)!), tier = tierAt(plan, f.war, c.from), level = levelAt(Math.max(1, to.ring), tier), kinds = muster(tier, n), way = pointsFrom(plan, c.way, c.from), here = whereIs(plan, c, 0, { x: 0, z: 0, yaw: 0 });
+  const { zone, plan } = f, to = nodeOf(plan, c.via.at(-1)!), tier = tierAt(plan, f.war, c.from), level = levelOf(plan, to.id, tier), kinds = muster(tier, n), way = pointsFrom(plan, c.way, c.from), here = whereIs(plan, c, 0, { x: 0, z: 0, yaw: 0 });
   let gone = 0, next = 1;
   while (next < way.length - 1 && gone + Math.hypot(way[next]![0] - way[next - 1]![0], way[next]![1] - way[next - 1]![1]) < c.at) { gone += Math.hypot(way[next]![0] - way[next - 1]![0], way[next]![1] - way[next - 1]![1]); next++; }
   const path = [{ x: here.x, z: here.z }, ...way.slice(next).map(([x, z]) => ({ x, z }))];

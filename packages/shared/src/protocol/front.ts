@@ -1,8 +1,13 @@
 import type { NodeId, Phase } from '../frontline/types.ts';
 
 export type { FrontServerMsg } from '../frontline/wire.ts';
+/** `horn`: blown, or with men at one's side they go home (frontline/horn.ts). The others at the yard master, the stores or the barracks of a place of ours: so many pieces of a material, or a piece of gear out of the bag for the soldiers. */
+export type FrontClientMsg =
+  | { t: 'front'; do: 'horn' }
+  | { t: 'front'; do: 'give'; npc: number; id: string; n: number }
+  | { t: 'front'; do: 'spare'; npc: number; uid: string };
 /** `/node`: about the one with this number or name, or the one I stand at. `/war`: the whole of it; `n`: how much, how fast, how many. */
 export type FrontDevCommand =
-  | { k: 'node'; do: 'list' | 'goto' | 'phase' | 'camps' | 'captain'; id?: string; to?: Phase }
+  | { k: 'node'; do: 'list' | 'goto' | 'phase' | 'camps' | 'captain' | 'wake'; id?: string; to?: Phase; /** `wake`: how awake, 0 to 3. */ n?: number }
   | { k: 'war'; do: 'alert' | 'fast' | 'reset' | 'raid' | 'attack' | 'goods'; id?: string; n?: number };
 export type { NodeId };

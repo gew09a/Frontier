@@ -6,6 +6,9 @@ import type { NodeDef, NodeId } from '../types.ts';
 import type { TaleDef, TaleGoal } from '../../realm/tale.ts';
 import { enderOf, goalCountOf } from '../../realm/tale.ts';
 import type { ClassId } from '../../data/types.ts';
+import { layout } from '../layouts/index.ts';
+import { nextPlot } from '../lend.ts';
+import { seenOf } from '../wire.ts';
 import type { WarGoal } from './terms.ts';
 import { isThere } from './people.ts';
 import { hasYard, isHeld, standOf, type FrontNow } from './view.ts';
@@ -57,6 +60,8 @@ function beyond(t: TaleDef, v: FrontNow): boolean {
   return t.goals.some((g) => (g.t === 'war' && g.act === 'raid' && beaten) || (gone && ((g.t === 'kill' && g.enemies.every(isTheirs)) || (g.t === 'collect' && g.from.every(isTheirs)))));
 }
 
+/** The stores of a node of ours as they stand there now: that is where F loads, and where things are handed in. */
+function storesOf(d: NodeDef, v: FrontNow): { x: number; z: number } { const { state, more } = seenOf(v.nodes[d.id]); return layout(d, state, more).things.find((q) => q.kind === 'stores') ?? d.yard; }
 /** Where one has to go for it, as things stand. Null: there is no such place just now. */
 export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }): { x: number; z: number; r: number } | null {
   const at = (p: { x: number; z: number }, r: number): { x: number; z: number; r: number } => ({ x: Math.round(p.x), z: Math.round(p.z), r }), far = (p: { x: number; z: number }): number => Math.hypot(p.x - from.x, p.z - from.z);
@@ -65,7 +70,7 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }):
     case 'camp': { const up = d!.camps.filter((_, i) => n!.camps[i]! > 0); const c = (up.length ? up : d!.camps).reduce((a, b) => (far(b) < far(a) ? b : a)); return at(c, 26); }
     case 'captain': return n!.cap === 'out' || !n!.camps.some((m) => m > 0) ? at(d!.captain, 14) : placeOfWar({ ...g, act: 'camp' }, v, from);
     case 'held': return standOf(n!) === 'theirs' ? placeOfWar({ ...g, act: 'captain' }, v, from) : at(d!.banner, 6);
-    case 'load': { const yard = n?.load?.from ?? null; return yard ? at(nodeDef(yard).yard, 9) : standOf(n!) === 'theirs' ? placeOfWar({ ...g, act: 'captain' }, v, from) : at(d!.banner, 8); }
+    case 'load': { const yard = n?.load?.from ?? null; return yard ? at(storesOf(nodeDef(yard), v), 4) : standOf(n!) === 'theirs' ? placeOfWar({ ...g, act: 'captain' }, v, from) : at(d!.banner, 8); }
     case 'walk': {
       const mine = v.convoys.filter((c) => c.ours && (!id || c.via.at(-1) === id));
       if (mine.length) { const near = mine.map((c) => whereIs(FRONT_PLAN, c)).reduce((a, b) => (far(b) < far(a) ? b : a)); return { x: Math.round(near.x / 4) * 4, z: Math.round(near.z / 4) * 4, r: 12 }; }
@@ -73,7 +78,8 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }):
       const yards = IDS.filter((o) => isHeld(v, o)).map((o) => nodeDef(o).yard); return at(yards.reduce((a, b) => (far(b) < far(a) ? b : a)), 14);
     }
     case 'raid': { const theirs = v.convoys.filter((c) => c.hostile || c.beset); if (!theirs.length) return null; const p = theirs.map((c) => whereIs(FRONT_PLAN, c)).reduce((a, b) => (far(b) < far(a) ? b : a)); return { x: Math.round(p.x / 4) * 4, z: Math.round(p.z / 4) * 4, r: 14 }; }
-    case 'plot': return at(d!.plots.find((p) => p.kind === g.plot) ?? d!, 9);
+    case 'plot': case 'build': return at(d!.plots.find((p) => p.kind === (g.plot ?? nextPlot(n!.plots))) ?? d!, 9);
+    case 'give': return at(storesOf(d!, v), 6);
     case 'ours': return at(d!.yard, 14);
     case 'made': { const all = [...NODES.flatMap((n) => (isHeld(v, n.id) ? benchSpot(n) ?? [] : [])), ...IDS.filter((o) => isHeld(v, o) && (v.nodes[o].plots.workshop ?? 0) >= 1).map((o) => nodeDef(o).plots.find((p) => p.kind === 'workshop')!)]; return at(all.reduce((a, b) => (far(b) < far(a) ? b : a)), 3); }
   }

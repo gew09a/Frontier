@@ -1,6 +1,6 @@
 # The second world: The Crossing
 
-A war for a land, node by node. The design is the owner's (his page of 28 December); this page says how it is built. Working title of the mode "The Crossing", of its land "The Far Shore"; in the code it is `frontline`.
+A war for a land, node by node. The design is the owner's (his page of 28 December); this page says how it is built. Working title of the mode "The Crossing", of its land "The Far Shore"; in the code it is `frontline`. There will be many lands. A land has an id (`shore`), a node is `<land>.<n>` for ever, and code never writes one down: it asks the plan.
 
 ## The frame, and why
 
@@ -13,7 +13,7 @@ Measured on 28 December (sources through tsx, no players): the Aldermark's serve
 | Which world this process, page or helper thread plays | `shared/src/which.ts` (`WORLD`, `AT_HOME`, `isHere`), said before the first module runs: by `WORLD=` on a server, by `index.html` for a page, by its name for a helper thread |
 | What it is called, its countries, where one arrives | `shared/src/frontline/world.ts` |
 | Its land | `shared/assets/frontline/land.{bin,json}`, the old format, made by `scripts/worldgen/frontline.py`; zone id `continent`, because the big land's code asks for that name |
-| Nodes, ways, spots | `shared/src/frontline/plan.ts` |
+| The lands: nodes, ways, what lies between | `shared/src/frontline/lands/`, a file for each; one plan of them all in `plan.ts`, questions to it in `theatre.ts` |
 | What stands there and never changes | `standing(id, make)` in `shared/src/frontline/install.ts` |
 | What runs on the server | `server/src/world/frontline/parts.ts`: a line for each part (`settle`, `run`, `arrived`, `leave`) |
 | Its light | `client/src/render/frontline/moods.ts` |
@@ -55,12 +55,12 @@ Rules that hold for all of them, and are tested (`server/test/frontTales.test.ts
 
 | Type | What happens |
 |---|---|
-| `/node list` | The nine nodes, n0 to n8, and how each one stands |
-| `/node goto n1` | Before that node; `n0` is the camp at the portal |
+| `/node list`, `/node list shore` | The nodes of the land one stands in, or of the one named, and how each one stands |
+| `/node goto 1`, `/node goto shore.1` | Before that node; a number alone means the land one stands in, `shore.0` is the camp at the portal |
 | `/node camps`, `/node captain` | Its outer camps fall; its captain comes out, or falls |
-| `/node phase front n1` | A node is at once `enemy`, `contested`, `staging`, `front` or `pacified` |
+| `/node phase front 1` | A node is at once `enemy`, `contested`, `staging`, `front` or `pacified` |
 | `/war fast 10` | The war's clock runs ten times as fast |
-| `/war alert 60`, `/war raid`, `/war attack 8 n1`, `/war goods 20`, `/war reset` | Alert of the land; raiders for a wagon; a warband; goods; all from the beginning |
+| `/war alert 60`, `/war raid`, `/war attack 8 shore.1`, `/war goods 20`, `/war reset` | Alert of the land one stands in; raiders for a wagon; a warband; goods; all from the beginning |
 | `/rank 5`, `/kit`, `/arms` | A rank; the crude kit once more; a weapon off the battlefield lies before one |
 | `/speed 3`, `/fly`, `/god on`, `/heal` | As in the old world |
 

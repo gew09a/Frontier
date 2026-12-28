@@ -21,17 +21,19 @@ export type { FrontFoe, FrontPerson, FrontPost, FrontThing, FrontThingKind, Layo
 const step = (v: number | undefined): 0 | 1 | 2 | 3 => (!v || v <= 0 ? 0 : v < 0.35 ? 1 : v < 1 ? 2 : 3);
 function viewOf(n: NodeDef, s: NodeState, more: LayoutMore): View {
   const ours_ = s.phase === 'staging' || s.phase === 'front' || s.phase === 'pacified', p = (k: PlotKind): number | undefined => s.plots[k], fallen = new Set(more.fallen ?? n.camps.map((_, i) => i).filter((i) => i < Math.floor(s.weak * n.camps.length + 1e-6)));
-  return { ours: ours_, growth: ours_ ? s.growth : 0, peace: s.phase === 'pacified', flag: ours_ || (s.phase === 'contested' && s.until !== null) ? 'us' : s.phase === 'enemy' ? 'them' : 'none', plots: { palisade: step(p('palisade')), barracks: step(p('barracks')), workshop: step(p('workshop')), shrine: step(p('shrine')), board: step(p('board')) }, wall: Math.floor(Math.max(0, Math.min(1, p('palisade') ?? 0)) * 8 + 1e-6), fallen, dead: s.captain === 'dead' || s.phase !== 'enemy', load: more.loading == null ? null : Math.floor(Math.max(0, Math.min(1, more.loading)) * 4 + 1e-6) };
+  return { ours: ours_, growth: ours_ ? s.growth : 0, peace: s.phase === 'pacified', flag: ours_ || (s.phase === 'contested' && s.until !== null) ? 'us' : s.phase === 'enemy' ? 'them' : 'none', plots: { palisade: step(p('palisade')), barracks: step(p('barracks')), workshop: step(p('workshop')), shrine: step(p('shrine')), board: step(p('board')) }, ready: ours_ && s.growth >= 1 ? 0 : s.ready ?? 0, wall: Math.floor(Math.max(0, Math.min(1, p('palisade') ?? 0)) * 8 + 1e-6), fallen, dead: s.captain === 'dead' || s.phase !== 'enemy', load: more.loading == null ? null : Math.floor(Math.max(0, Math.min(1, more.loading)) * 4 + 1e-6) };
 }
-const nameOf = (n: NodeDef, v: View): string => `${n.id}|${v.ours ? 1 : 0}${v.growth}${v.peace ? 1 : 0}${v.flag}|${Object.values(v.plots).join('')}|${v.wall}|${[...v.fallen].sort().join('.')}|${v.dead ? 1 : 0}|${v.load ?? '-'}`;
+const nameOf = (n: NodeDef, v: View): string => `${n.id}|${v.ours ? 1 : 0}${v.growth}${v.peace ? 1 : 0}${v.flag}|${Object.values(v.plots).join('')}|${v.wall}|${[...v.fallen].sort().join('.')}|${v.dead ? 1 : 0}|${v.load ?? '-'}|${v.ready}`;
 /** Another word when, and only when, something stands there that did not, or has gone. Cheap: ask it whenever the state changes. */
 export const layoutKey = (node: NodeDef, state: NodeState, more: LayoutMore = {}): string => nameOf(node, viewOf(node, state, more));
 
+/** Theirs first: what stood there before us is in the way of what we put up, not the other way round. */
+const desksOf = (n: NodeDef, ring: Ring): readonly Desk[] => { const t = theirs(n, ring); return [ours(n, ring, t.stands), t.desk]; };
 /** By the land that is installed: with another one everything is laid out anew. */
 let land: unknown = null; const plans = new Map<NodeDef, { ring: Ring; desks: readonly Desk[] }>(), made = new Map<string, NodeLayout>();
 function planOf(n: NodeDef): { ring: Ring; desks: readonly Desk[] } {
   if (land !== contSites()) { land = contSites(); plans.clear(); made.clear(); }
-  let p = plans.get(n); if (!p) { const ring = ringOf(n); plans.set(n, (p = { ring, desks: [ours(n, ring), theirs(n, ring)] })); } return p;
+  let p = plans.get(n); if (!p) { const ring = ringOf(n); plans.set(n, (p = { ring, desks: desksOf(n, ring) })); } return p;
 }
 /** The line of the wall and the gates in it, whether anything of it stands or not: where enemies come in, where soldiers look. */
 export const ringAt = (node: NodeDef): Ring => planOf(node).ring;

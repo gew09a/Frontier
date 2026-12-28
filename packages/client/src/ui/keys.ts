@@ -47,7 +47,7 @@ export function installKeys(ui: Ui, bindings: Bindings, { chat, death, dialogs, 
       case 'chat': chat.focus(); return true;
       case 'respawn': if (!death.open) return false; death.respawn(); return true;
       case 'map': map(); return true;
-      case 'town': if (!AT_HOME) return false; town(); return true;
+      case 'town': if (AT_HOME) town(); else ui.g.intents.horn(); return true;
       case 'stores': craft(); return true;
       case 'barter': if (!barter.open) return false; barter.press(); return true;
       case 'finds': if (!AT_HOME || state.zone !== 'continent') return false; ui.windows.toggle('finds'); return true;

@@ -4,7 +4,7 @@ import { FRONT_ENEMIES, captainOf } from '../foes.ts';
 import type { EnemyId } from '../../data/enemies.ts';
 import type { RewardSlot } from '../../items/index.ts';
 import type { TaleDef } from '../../realm/tale.ts';
-import type { FrontPlan, NodeDef, NodeId } from '../types.ts';
+import { numberOf, type FrontPlan, type NodeDef, type NodeId } from '../types.ts';
 import { linksOf } from '../paths.ts';
 import type { LandBook } from './book.ts';
 import { EVERYWHERE, LOOKOUTS, STEWARDS } from './common/chain.ts';
@@ -18,8 +18,6 @@ import { AT_FRONT, AT_PEACE, OURS, THEIRS, UNTIL_OURS, place, war, type Draft, t
  * and what comes out when the army has gone. One set of rules for every node of every land. What people say is the land's own (LandBook.words)
  * or, where nothing is written, what people say everywhere (common/chain.ts).
  */
-/** Its number in its land: `n3`, or `shore.3`. It stands in the ids of quests, which are saved, so it is the same whatever the ids of nodes are made of. */
-export const numberOf = (id: NodeId): string => /(\d+)$/.exec(id)![1]!;
 /** The place from which one comes to it as long as nothing else is ours: the nearest of those nearer to the portal. */
 export const before = (plan: FrontPlan, d: NodeDef): NodeDef => plan.nodes.find((n) => n.id === [...linksOf(plan, d.id)].sort((a, b) => ringOf(plan, a.to) - ringOf(plan, b.to) || a.length - b.length)[0]!.to)!;
 const ringOf = (plan: FrontPlan, id: NodeId): number => plan.nodes.find((n) => n.id === id)!.ring;
@@ -43,9 +41,9 @@ export const strengthAt = (ring: number): number => Math.min(18, 12 + ring + (ri
 
 export function chainOf(book: LandBook, plan: FrontPlan, d: NodeDef, people: readonly PersonRow[], pen: Pen): TaleDef[] {
   if (d.ring === 0) return [];
-  const no = numberOf(d.id), key = `${book.land}:${no}`, own = book.own?.[d.id] ?? [], from = before(plan, d), ring = d.ring, out: TaleDef[] = [];
+  const no = String(numberOf(d.id)), key = `${book.land}:${no}`, own = book.own?.[d.id] ?? [], from = before(plan, d), ring = d.ring, out: TaleDef[] = [];
   const scout = people.find((p) => p.node === d.id && p.scout)!.id, lead = people.find((p) => p.node === d.id && p.leads)!.id, sends = people.find((p) => p.node === from.id && p.leads)!.id;
-  const here = d.name.replace(/^The /, 'the '), captain = (FRONT_ENEMIES as Readonly<Record<string, { name: string } | undefined>>)[captainOf(d.id)]?.name.replace(/^The /, 'the ') ?? 'their captain';
+  const here = d.name.replace(/^The /, 'the '), captain = d.lord ? FRONT_ENEMIES[captainOf(d)]!.name.replace(/^The /, 'the ') : 'their captain';
   const say = (step: Step): Words => { const w = book.words?.[d.id]?.[step] ?? EVERYWHERE[step][(Number(no) + STEPS.indexOf(step)) % EVERYWHERE[step].length]!, o = { place: here, captain, n: NUMBER[d.camps.length] ?? String(d.camps.length) }; return Object.fromEntries(Object.entries(w).map(([k, v]) => [k, fill(v as string, o)])) as unknown as Words; };
   const add = (step: Step, q: Omit<Draft, keyof Words>): void => { if (!own.includes(step)) out.push(pen.quest(d.id, `${step}_${no}`, { ...say(step), ...q })); };
   const country = book.country[d.id], stuff = (step: number): string => frontMaterial(['metal', 'timber', 'fibre', 'hide'][Number(no) % 4] as 'metal', step, country).id, strength = strengthAt(ring);

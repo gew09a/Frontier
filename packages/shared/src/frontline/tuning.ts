@@ -53,18 +53,24 @@ export const WAR = {
     most: [0, 30, 48, 66, 130], perHour: 24, party: 10, low: 0.6, every: 9 * MIN,
     /** From the middle of the land on whoever commands a node stays behind his men while more than this share of them is left, and an empty camp is manned again after so long. */
     stand: [1, 1, 0.45, 0.35, 0.3], refill: [0, 0, 4 * MIN, 4 * MIN, 3 * MIN],
+    /** Once their main place is ours, whoever still sits somewhere in that land hears nothing any more, and half of them run in so long. */ runs: 2 * HOUR, /** Where the war has not come yet, all who are missing are back in so long. */ mends: 24 * HOUR,
     /** Numbers count for one or two people. For everybody more he has so much more to send, and one fallen man is worth so much less. */ perPerson: 0.25,
   },
   /** To take a node back: chance in a minute by tier for each front node, how many, and what each defender more makes of it. */
   attack: {
     perMinute: [0, 1 / 60, 1 / 36, 1 / 24], men: [0, 5, 9, 14], perPerson: 0.13, share: 0.5,
     /** A node just taken is left alone, by ring; and the whole land after an attack, longer when few are on. */
-    grace: [0, 40 * MIN, 20 * MIN, 12 * MIN, 0], rest: 9 * MIN, restAlone: 25 * MIN, restMany: 4 * MIN, atOnce: [1, 1, 2, 3],
+    grace: [0, 40 * MIN, 20 * MIN, 12 * MIN, 30 * MIN], rest: 9 * MIN, restAlone: 25 * MIN, restMany: 4 * MIN, atOnce: [1, 1, 2, 3],
     /** With nobody on they march up and wait so far off, two at most, one in so long; and they wait on so long after somebody has come back. */
     waitM: 120, waiting: 2, night: 3 * HOUR, welcome: 10 * MIN,
   },
   /** Fights nobody sees go by numbers: what one man takes from the other side in a second, and what walls are worth. */
   unseen: { perS: 1 / 90, palisade: 0.6, growth: 0.2, atHome: 1.15 },
+  // ── Lands ─────────────────────────────────────────────────────────────────────
+  lands: {
+    /** One without a front is reckoned once in so long. */ look: MIN,
+    /** Where nobody is there to see a wagon, goods wander toward the front as numbers: of what a place has more than `keep` of, one in so long. */ drift: 90 * S, keep: 20,
+  },
   // ── Alert ─────────────────────────────────────────────────────────────────────
   alert: {
     /** From which militia, warbands and an army come. */

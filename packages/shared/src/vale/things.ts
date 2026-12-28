@@ -17,6 +17,8 @@ export interface ThingDef {
   backMs: number;
   /** Its body in the character registry. Left out: the one named like the thing itself. */
   look?: string;
+  /** A blow does not end it: whoever does this means to go on. */
+  steady?: true;
 }
 const thing = (id: ValeThingId, name: string, verb: string, doing: string, ms = 1500, backMs = 25_000, look?: string): ThingDef => ({ id, name, verb, doing, ms, backMs, ...(look ? { look } : {}) });
 export const VALE_THINGS: Readonly<Record<ValeThingId, ThingDef>> = {

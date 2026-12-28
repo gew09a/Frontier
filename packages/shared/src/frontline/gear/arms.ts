@@ -1,5 +1,6 @@
 import type { EnemyDef } from '../../data/enemies.ts';
 import type { ThingDef, ThingId } from '../../vale/things.ts';
+import { isWild } from './wild.ts';
 import type { ArmsId } from './kits.ts';
 
 /**
@@ -17,4 +18,4 @@ export const armsIn = (auras: Iterable<{ readonly id: string }>): ArmsDef | null
 
 const HEAVY = new Set(['e_ground_slam', 'e_bone_cleave', 'e_heavy_blow', 'h_brand']);
 /** What somebody leaves behind when he falls: only whoever is big, hits hard and has hands. */
-export const armsOf = (d: Pick<EnemyDef, 'rank' | 'abilities'>): ArmsId | null => (d.rank !== 'normal' && d.abilities.some((a) => HEAVY.has(a)) ? 'brutes_maul' : null);
+export const armsOf = (d: Pick<EnemyDef, 'id' | 'rank' | 'abilities'>): ArmsId | null => (!isWild(d.id) && d.rank !== 'normal' && d.abilities.some((a) => HEAVY.has(a)) ? 'brutes_maul' : null);

@@ -3,7 +3,7 @@ import { linksOf } from '../paths.ts';
 import { newWar } from '../state.ts';
 import { WAR } from '../tuning.ts';
 import { wireNode, type WireConvoy, type WireNode } from '../wire.ts';
-import { NODE_IDS, type NodeId } from '../types.ts';
+import type { NodeId } from '../types.ts';
 import type { Stand } from './terms.ts';
 
 /**
@@ -14,7 +14,7 @@ import type { Stand } from './terms.ts';
 export interface FrontNow { readonly nodes: Readonly<Record<NodeId, WireNode>>; readonly convoys: readonly WireConvoy[]; /** Of the real clock: boards change with it. */ readonly hour: number }
 
 /** Until somebody has said something it is the first morning. */
-const dawn = (): FrontNow => { const w = newWar(FRONT_PLAN, 0, 1); return { nodes: Object.fromEntries(NODE_IDS.map((id) => [id, wireNode(FRONT_PLAN, w, id)])) as Record<NodeId, WireNode>, convoys: [], hour: hourNow() }; };
+const dawn = (): FrontNow => { const w = newWar(FRONT_PLAN, 0, 1); return { nodes: Object.fromEntries(FRONT_PLAN.nodes.map(({ id }) => [id, wireNode(FRONT_PLAN, w, id)])) as Record<NodeId, WireNode>, convoys: [], hour: hourNow() }; };
 const hourNow = (): number => Math.floor(Date.now() / 3_600_000);
 let now: FrontNow | null = null;
 export const frontNow = (): FrontNow => (now ??= dawn());
