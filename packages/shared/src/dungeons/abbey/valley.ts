@@ -62,7 +62,7 @@ export const SOUTH: LandDef = {
     ...TERRACE_Y.map((y, i): LandForm => ({ k: 'level', shape: terrace(i), y, bank: 0, paving: 'vineyard' })),
     ...TERRACE_Y.map((_, i): LandForm => ({ k: 'rough', amp: 0.09, wave: 5, shape: terrace(i), seed: 11 + i })),
     { k: 'level', shape: FOOT, y: 8, bank: 1.6, paving: 'cobble' },
-    { k: 'level', shape: LEDGE, y: 38, bank: 0, paving: 'pilgrims' },
+    { k: 'level', shape: LEDGE, y: 38, bank: 0, paving: 'cobble' },
     // From terrace to terrace, and in the west where the wall has come down of itself.
     ramp([[1, 123.5, 32], [-6, 120.6, 32], [-16, 113.5, 27.4], [-20, 113, 27.4]]), ramp([[-61, 111.5, 27.4], [-65.5, 106.5, 27.4], [-70, 96.5, 22.6]]), ramp([[-24, 100.5, 22.6], [-20, 98.5, 22.6], [-12.5, 89.5, 18]]), ramp([[-47, 90.5, 18], [-51.5, 87.6, 18], [-57, 78.5, 13.4]]), ramp([[-70, 73, 13.4], [-75, 69.5, 13.4], [-80.5, 60.5, 8]]),
     { k: 'way', line: [[-88, 116, 32], [-91.5, 112, 31], [-94, 105, 27.4], [-95, 100.5, 26], [-92, 94, 22.6]], wide: 5, bank: 3, paving: 'rubble' },

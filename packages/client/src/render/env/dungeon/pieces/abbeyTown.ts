@@ -33,10 +33,22 @@ function washing(_v: number, d: Detail): Prop {
   return [part(tube([[-L / 2, 0, 0], [-1.4, at(-1.4), 0], [0, at(0), 0], [1.4, at(1.4), 0], [L / 2, 0, 0]], [0.02], 3), { c: '#8a7c60', surf: 'cloth' }), part(join(...shirts), { c: (f) => ['#b7b2a0', '#a9a595', '#c1b79e'][f.g % 3]!, v: 0.05, top: 0.1, surf: 'cloth' })];
 }
 
+/** Here pilgrims took their hats off, and a good many never came back for them. 0: a rail with pegs. 1: some on the ground, with a stone on them against a wind that has not blown for two years. */
+function hats(v: number, d: Detail): Prop {
+  const q = dice(v * 31 + 7), felt: Poly[] = [], straw: Poly[] = [], wood: Poly[] = [], stones: Poly[] = [], n = d ? 7 : 13;
+  const hat = (p: V3, r: V3, k: number, wide: number): Poly => { const droop = 0.05 + q() * 0.05, ph = q() * 6; const h = loft([{ y: 0, r: 0.3 * wide }, { y: 0.014, r: 0.3 * wide }, { y: 0.02, r: 0.15 }, { y: 0.1, r: 0.145 }, { y: 0.17, rx: 0.11, rz: 0.13 }, { y: 0.175, rx: 0.02, rz: 0.03 }], { n }); return xf({ ...h, p: h.p.map((c, i, all) => { if (i % 3 !== 1) return c; const x = all[i - 1]!, z = all[i + 1]!, l = Math.hypot(x, z); return c - (l > 0.16 ? droop * ((l - 0.15) / 0.15) * (1 + 0.8 * Math.sin(Math.atan2(x, z) * 2 + ph)) : 0); }) }, { p, r, s: k }); };
+  if (v === 0) {
+    for (const x of [-1.5, 0.05, 1.5]) wood.push(xf(block(0.13, 1.5, 0.13, { y0: -0.2, bev: d ? 0 : 0.02 }), { p: [x, 0, 0], r: [0, 0, (q() - 0.5) * 0.09] })); wood.push(xf(block(3.5, 0.13, 0.08, { bev: d ? 0 : 0.015 }), { p: [0, 1.22, 0.03], r: [0, 0, 0.02] }));
+    for (let i = 0; i < 9; i++) { const x = -1.55 + i * 0.39; wood.push(xf(block(0.035, 0.035, 0.2, { bev: 0 }), { p: [x, 1.24, 0.14], r: [-0.2, 0, 0] })); if (i === 2 || i === 7) continue; (q() < 0.35 ? straw : felt).push(hat([x, 1.2, 0.16], [1.35 + q() * 0.2, (q() - 0.5) * 0.4, 0], 0.9 + q() * 0.25, 0.9 + q() * 0.3)); }
+    felt.push(hat([0.95, 0.02, 0.6], [0, 1, 0.05], 1, 1.1));
+  } else for (let i = 0; i < 6; i++) { const a = q() * 6, r = 0.25 + q() * 0.9, x = Math.sin(a) * r, z = Math.cos(a) * r * 0.8; (i % 3 === 1 ? straw : felt).push(hat([x, 0.03 + i * 0.004, z], [i === 4 ? 2.9 : 0, a, 0.06], 0.95 + q() * 0.2, 0.9 + q() * 0.35)); if (i < 3) stones.push(xf(block(0.13, 0.1, 0.16, { bev: 0.03 }), { p: [x, 0.23, z], r: [0, a, 0.1] })); }
+  return [...(wood.length ? [part(join(...wood), oak)] : []), part(join(...felt), { c: (f) => ['#4a3c33', '#5a4a3a', '#3c4240', '#64483a'][Math.floor(f.g / 11) % 4]!, v: 0.08, top: 0.16, surf: 'cloth' }), ...(straw.length ? [part(join(...straw), { c: '#9a8552', v: 0.12, top: 0.18, surf: 'cloth' })] : []), ...(stones.length ? [part(join(...stones), { c: '#8c8674', v: 0.06, top: 0.16, surf: 'stone' })] : [])];
+}
+
 /** The gutter from the Press: over the wall, along the terrace, over the next, across the yard and down behind the Vine Gate. In the world's metres. */
 const COURSE: readonly (readonly [number, number])[] = [[-44.4, 98.9], [-45, 97.4], [-45.6, 94.8], [-43.4, 91], [-41.8, 87.4], [-41.6, 84.4], [-46, 80.6], [-54, 77], [-62.4, 73], [-63.6, 70.6], [-65, 67.4], [-69.4, 61.6], [-77, 57], [-84.4, 54.6], [-87, 51.8]];
 function gutter(): Prop {
-  const g = groundOf('drowned_abbey').tiers[0]!, pts: { x: number; y: number; z: number; nx: number; nz: number }[] = [], W = 0.42, stones: Poly[] = [], red: Poly[] = [], q = dice(77);
+  const g = groundOf('drowned_abbey').tiers[0]!, pts: { x: number; y: number; z: number; nx: number; nz: number }[] = [], W = 0.34, stones: Poly[] = [], red: Poly[] = [], q = dice(77);
   for (let i = 0; i + 1 < COURSE.length; i++) { const [ax, az] = COURSE[i]!, [bx, bz] = COURSE[i + 1]!, l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 0.8)); for (let k = 0; k < n; k++) { const t = k / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; pts.push({ x, z, y: g.inside(x, z) ? g.height(x, z) : NaN, nx: -(bz - az) / l, nz: (bx - ax) / l }); } }
   let last = pts.find((p) => Number.isFinite(p.y))!.y; for (const p of pts) { if (!Number.isFinite(p.y) || p.y > last + 0.4) p.y = last; last = p.y; }
   for (let i = 0; i + 1 < pts.length; i++) {
@@ -46,10 +58,10 @@ function gutter(): Prop {
     red.push(skin(2, 1, (u, j) => at(j ? b : a, (u - 1) * W, 0.1), 60));
     if (i % 2 === 0) for (const s of [-1, 1]) if (q() > 0.07) stones.push(xf(block(1.5 + q() * 0.12, 0.3, 0.24, { y0: -0.12, bev: 0.03 }), { r: [0, Math.atan2(-(b.z - a.z), b.x - a.x) + (q() - 0.5) * 0.06, -Math.atan2(drop, 0.8) * -1 * 0], p: [(a.x + b.x) / 2 + a.nx * s * (W + 0.12), (a.y + b.y) / 2, (a.z + b.z) / 2 + a.nz * s * (W + 0.12)] }));
   }
-  return [part(join(...stones), { c: (f) => (f.g % 3 ? '#77715f' : '#8d8672'), v: 0.08, top: 0.16, surf: 'stone' }), part(join(...red), { c: (f) => (f.g % 3 ? '#8d1826' : '#a8232f'), glow: 0.16, v: 0.05, top: 0.1, surf: 'none' })];
+  return [part(join(...stones), { c: (f) => (f.g % 3 ? '#77715f' : '#8d8672'), v: 0.08, top: 0.16, surf: 'stone' }), part(join(...red), { c: (f) => (f.g % 3 ? '#6a1220' : '#7f1a26'), glow: 0.1, v: 0.05, top: 0.1, surf: 'none' })];
 }
 
 export const TOWN_PIECES: Readonly<Record<string, Piece>> = {
-  abbey_booth: { variants: 4, build: (v) => booth(v, 0), plain: (v) => booth(v, 1), bake: true, lod: 40, hide: 260 }, abbey_bowl: { variants: 3, build: (v) => bowl(v, 0), hide: 24 },
+  abbey_booth: { variants: 4, build: (v) => booth(v, 0), plain: (v) => booth(v, 1), bake: true, lod: 40, hide: 260 }, abbey_hats: { variants: 2, build: (v) => hats(v, 0), plain: (v) => hats(v, 1), bake: true, lod: 26, hide: 110 }, abbey_bowl: { variants: 3, build: (v) => bowl(v, 0), hide: 24 },
   abbey_washing: { build: (v) => washing(v, 0), plain: (v) => washing(v, 1), bake: true, lod: 40, hide: 200 }, abbey_redline: { build: gutter, bake: true, hide: 500 },
 };
