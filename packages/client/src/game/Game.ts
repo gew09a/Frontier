@@ -7,6 +7,7 @@ import { createInput } from '../input/Input.ts';
 import { ensureLand } from '../net/land.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
 import { createOrbitCamera } from '../render/camera.ts';
+import { lensWorld } from '../render/lensWorld.ts';
 import { createCharacter, hurryTailors } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
 import { createRenderer } from '../render/Renderer.ts';
@@ -102,7 +103,7 @@ export function createGame(o: GameOptions) {
     onWorld(world, yaw) {
       if (state.zoneDef) showZone(state.zoneDef);
       dressZone();
-      orbit.setWorld(world);
+      orbit.setWorld(lensWorld(world, () => prediction.state));
       orbit.snap(yaw);
       cover(env !== null);
       mountModules();

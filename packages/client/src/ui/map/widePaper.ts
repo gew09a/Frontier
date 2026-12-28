@@ -90,7 +90,10 @@ export function wideSheet(id: DungeonId, page: HallPage): HallSheet {
     const beside = (v: { ax: number; az: number; bx: number; bz: number; nx: number; nz: number }): boolean => { const q = t.at((v.ax + v.bx) / 2 + v.nx * 0.5, (v.az + v.bz) / 2 + v.nz * 0.5); return q !== null && page.rooms.has(q.room.id); };
     out += `<g stroke="${INK}" stroke-width="3.4" stroke-linecap="round">${t.walls.filter((v) => (v.kind === 'wall' || v.kind === 'rock') && beside(v)).map(line).join('')}</g><g stroke="${EARTH}" stroke-width="1.8">${t.walls.filter((v) => v.kind !== 'wall' && v.kind !== 'rock' && beside(v)).map(line).join('')}</g>`;
   }
+  // Water ends where the ground does, however roughly its pool is written.
+  out += `<clipPath id="ground">${here.map((f) => `<path d="${path(f.shape)}"/>`).join('')}${(def.lands ?? []).flatMap((l) => [...(page.rooms.has(l.room) ? [l.outline] : []), ...(l.places ?? []).filter((p) => page.rooms.has(p.room)).map((p) => p.shape)]).map((p) => `<path d="${path(p)}"/>`).join('')}</clipPath><g clip-path="url(#ground)">`;
   for (const q of def.pools) if (q.look !== 'film') for (const sh of q.shapes) { const c = sh.reduce((a, p) => [a[0]! + p[0] / sh.length, a[1]! + p[1] / sh.length], [0, 0]), at = (g.tiers.find((t) => named(t) === q.tier) ?? g.tiers[0]!).at(c[0]!, c[1]!); if (!at || page.rooms.has(at.room.id)) out += `<path d="${path(sh)}" fill="#3f7f8c" opacity=".3"/>`; }
+  out += '</g>';
   const image = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${out}</svg>`)}")`;
   const shapes = (room: string): readonly (readonly Pt[])[] => [...def.floors.filter((f) => f.room === room).map((f) => f.shape), ...(def.lands ?? []).flatMap((l) => (l.room === room ? [l.outline] : (l.places ?? []).filter((p) => p.room === room).map((p) => p.shape)))];
   // A place in a land, but not where another place in it has the name.

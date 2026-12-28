@@ -10,7 +10,8 @@ const Q = Math.PI / 2, HIGH = 'high';
 // ── First Sight ──
 put('abbey_cross', 56.4, 83.2, -0.5); put('candles', 55.6, 84.6, 0); put('candles', 57.6, 84.4, 0, { v: 1 }); put('bench', 58, 100, 0.2);
 put('abbey_hats', 58.4, 93.6, 3.0, { v: 0 }); put('abbey_hats', 62.6, 92.8, 3.2, { v: 0 }); put('abbey_hats', 55.4, 91.4, 0.4, { v: 1 }); put('abbey_hats', 60.4, 90.6, 2, { v: 1 });
-put('table', 81.4, 133.4, 0.1); put('candles', 81.8, 133.4, 0, { lift: 0.9 }); put('sign', 88.6, 129.4, -Q, { lift: 1.6 }); put('lamp', 95, 129.4, 0, { lift: 2 }); put('lamp', 103.6, 121, -Q, { lift: 2 });
+// The porter's lodge: forty keys, a fire, and his chair before it.
+put('hearth', 83, 126.9, 0.1); put('abbey_porter', 84.6, 129.2, 2.9); put('abbey_keys', 84.4, 135.3, Math.PI + 0.12, { lift: 1.7 }); put('table', 81.2, 133.4, 0.1); put('candles', 81.6, 133.4, 0, { lift: 0.9 }); put('candles', 88, 128, 0, { v: 1 }); put('sign', 88.6, 129.4, -Q, { lift: 1.6 }); put('lamp', 95, 129.4, 0, { lift: 2 }); put('lamp', 103.6, 121, -Q, { lift: 2 });
 
 // ── The Vines: rows between the dry walls ──
 /** Rows along the slope, with room between them to pick, to push a barrow, and to go. */
@@ -20,7 +21,7 @@ for (let i = 0; i < 5; i++) {
   const lo = wallLine(i), hi = wallLine(i + 1), at = (l: typeof lo, x: number): number => { for (let k = 0; k + 1 < l.length; k++) { const [ax, az] = l[k]!, [bx, bz] = l[k + 1]!; if ((x - ax) * (x - bx) <= 0) return az + ((bz - az) * (x - ax)) / (bx - ax || 1); } return l.at(-1)![1]; };
   for (const share of i === 0 ? [0.2, 0.44, 0.7] : [0.3, 0.68]) for (let x = 12; x > -98; x -= 5.2) { const z = at(hi, x) + (at(lo, x) - at(hi, x)) * share, z2 = at(hi, x - 4) + (at(lo, x - 4) - at(hi, x - 4)) * share; if (at(lo, x) - at(hi, x) < 6.5 && share > 0.5) continue; if (clear(x, z) && clear(x - 2.5, z) && clear(x + 2.5, z)) put('abbey_vines', x, z, Math.atan2(z2 - z, 4), { soft: true, v: Math.abs(Math.round(x * 3 + i * 7)) % 6 }); }
 }
-put('abbey_press', -40, 101.6, 0.04); put('barrel', -29.4, 103.4); put('barrel', -28.6, 102.6, 1); put('crate', -30.4, 104, 0.4); put('abbey_lamp', -50, 104.4, 0.3, { v: 1 }); put('abbey_lamp', -66, 98, 1.2); put('abbey_lamp', 6, 125, 2, { v: 2 }); put('abbey_lamp', -84, 55, 0.4); put('abbey_lamp', -70, 57, 2.6, { v: 1 });
+put('abbey_press', -40, 101.6, 0.04); put('abbey_scarecrow', -35.6, 125.8, 2.7); put('barrel', -29.4, 103.4); put('barrel', -28.6, 102.6, 1); put('crate', -30.4, 104, 0.4); put('abbey_lamp', -50, 104.4, 0.3, { v: 1 }); put('abbey_lamp', -66, 98, 1.2); put('abbey_lamp', 6, 125, 2, { v: 2 }); put('abbey_lamp', -84, 55, 0.4); put('abbey_lamp', -70, 57, 2.6, { v: 1 });
 
 // ── The town: wall to wall along three streets, none as wide as the next ──
 /** x, z, which of the six, yaw, wash. */
@@ -49,7 +50,7 @@ put('abbey_boat', 41.6, -1.6, 1.2, { v: 1, soft: true, lift: -1.35 }); put('abbe
 put('abbey_barrow', 34.6, 13, 0.6); put('abbey_barrow', 32.8, 11.6, 0.9, { v: 1 }); put('abbey_lamp', 51, 57, 0.8); put('abbey_lamp', 90, 19, 3.6, { v: 1 }); put('abbey_lamp', 49.6, 20.4, 1.4, { v: 2 }); put('abbey_lamp', 88.6, 58, 4, { v: 2 });
 
 // ── Over the mere ──
-put('abbey_halt', 64.4, -26.6, 0.1); put('candles', 63.6, -25.2, 0); put('abbey_lamp', 58.4, -17, 1); put('abbey_lamp', 40.4, -31.4, 2.2, { v: 1 });
+put('abbey_halt', 64.4, -26.6, 0.1); put('abbey_lasthat', 40.4, -22.2, 0.6); put('candles', 63.6, -25.2, 0); put('abbey_lamp', 58.4, -17, 1); put('abbey_lamp', 40.4, -31.4, 2.2, { v: 1 });
 // ── On the rock ──
 for (const [x, z, a, v] of [[37, -56, 0.4, 0], [39.6, -58.4, 0.7, 1], [35.4, -59.4, 0.2, 2], [33, -62, 1.2, 0]] as const) put('abbey_lead', x, z, a, { v });
 put('abbey_lamp', 18, -47.4, 0.5); put('abbey_lamp', 27.6, -64.6, 3.4, { v: 2 }); put('abbey_barrow', 14.6, -58.6, 0.1); put('abbey_barrow', 16.4, -60.6, 0.5, { v: 2 });
@@ -57,7 +58,7 @@ put('abbey_sewing', 0.4, -47.4, 0.06); put('abbey_sewing', -0.6, -55, 3.1); put(
 for (const [x, z] of [[-31, -45], [-26, -45.6], [-21, -46.4], [-14.8, -52], [-14, -58], [-20, -64], [-27, -65], [-33, -65.6], [-38, -60], [-38.4, -54], [-38, -48]] as const) put('arcade_pier', x, z);
 put('tree_dead', -26, -55, 0.4); put('statue_broken', -19.8, -56.8, 0.4);
 for (let k = 0; k < 6; k++) for (const s of [0, 1]) put('bench', -54 + s * 6.6 + (k % 2) * 0.3, -39 - k * 4.1, s ? -Q : Q, { v: s, soft: true });
-put('table', -80, -58.6, 0.1); put('table', -68.6, -57.6, 1.45); put('table', -76, -49, 1.7); put('table', -68, -45, 1.4); put('chandelier', -74, -53, 0, { lift: 6 }); put('hearth', -99, -58, Q);
+put('table', -80, -58.6, 0.1); put('abbey_nailed', -79.2, -58.5, 0, { lift: 0.88, soft: true }); put('table', -68.6, -57.6, 1.45); put('table', -76, -49, 1.7); put('table', -68, -45, 1.4); put('chandelier', -74, -53, 0, { lift: 6 }); put('hearth', -99, -58, Q);
 for (const [x, z, a] of [[-104.4, -98, Q], [-104, -106, Q], [-79.4, -112, -Q], [-96, -115, 0.4], [-85.6, -106.6, 0.3], [-97.6, -103.6, -0.4], [-92, -94.6, 0.1]] as const) put('bookcase', x, z, a);
 for (const [x, z, a, y] of [[-91, -92, 0.1, 6], [-90, -98, -0.16, 9.4], [-92, -104, 0.2, 7], [-91, -110, -0.08, 11], [-90, -95, 0.5, 13], [-92, -101, -0.5, 15.6], [-91, -107, 0.3, 14], [-88, -99, 1.4, 11.6], [-95, -105, 1.7, 8.4], [-91, -98, 0.7, 19], [-92, -106, -0.6, 18]] as const) put('abbey_pages', x, z, a, { soft: true, lift: y, s: 1.9 });
 put('lectern', -91, -112); put('candle_stand', -88, -111.6); put('candle_stand', -94, -111.6); put('chandelier', -91, -102, 0, { lift: 8, s: 1.6 }); for (const [x, z] of [[-98, -97], [-84, -97.6], [-99.6, -110], [-84, -112.4]] as const) { put('desk', x, z, 0.2); put('candles', x + 0.4, z, 0, { lift: 1.2, v: 2 }); }
@@ -65,12 +66,12 @@ for (let i = 0; i < 7; i++) for (const z of [-81.2, -93.8]) put('abbey_pier', -4
 // Coffins, forty of them, on trestles along the walls; the choir between.
 for (let k = 0; k < 7; k++) { if (k !== 1) put('stall', -42 + k * 5.4, -98.2 - (k > 2 ? 2.6 : 0), 0); put('stall', -42 + k * 5.4, -77 + (k > 2 ? 1.2 : 0), Math.PI); }
 put('font', -42.4, -88.4); put('lectern', -5.4, -88.6, -Q); put('chandelier', -14, -88, 0, { lift: 13, s: 1.9 }); put('chandelier', -32, -88, 0, { lift: 12, s: 1.8 }); for (const x of [-34.8, -20.2, -5.6]) { put('candle_stand', x, -94.6); put('candle_stand', x, -80.4); }
-put('bell', BELL.x, BELL.z); put('bell_frame', BELL.x, BELL.z, 0.35); put('altar', 61, -95.4, -Q); put('candle_stand', 60, -98); put('candle_stand', 60.4, -92.6); put('stall', 52, -102.4, 0); put('stall', 52, -85.6, Math.PI);
+put('bell', BELL.x, BELL.z); put('bell_frame', BELL.x, BELL.z, 0.35); put('abbey_seat', 28.6, -80.4, -2.4); put('altar', 61, -95.4, -Q); put('candle_stand', 60, -98); put('candle_stand', 60.4, -92.6); put('stall', 52, -102.4, 0); put('stall', 52, -85.6, Math.PI);
 put('sarcophagus', 82, -103, 0.4, { s: 0.8 }); put('plinth', 80, -98.6); put('candles', 78, -104.6, 0); put('candles', 83.6, -99.4, 0, { v: 1 });
 put('lamp', -51, -66.4, Q, { lift: 2.6, tier: HIGH }); put('candle_stand', -40, -69.4, 0, { tier: HIGH }); put('candle_stand', -14, -70, 0, { tier: HIGH });
 
 // ── Below ──
-for (const [x, z, a] of [[-102, -17.6, 0], [-86, -18.4, 0.1], [-102, 12.8, Math.PI], [-86, 13.8, Math.PI]] as const) put('barrel_rack', x, z, a); put('tun', -108.6, -7, Q); put('tun', -109.8, 4, Q); put('tun', -77.4, 4, -Q); for (const [x, z] of [[-98, -9], [-88, -9], [-98, 7], [-88, 7]] as const) put('low_pillar', x, z);
+for (const [x, z, a] of [[-102, -17.6, 0], [-86, -18.4, 0.1], [-102, 12.8, Math.PI], [-86, 13.8, Math.PI]] as const) put('barrel_rack', x, z, a); put('tun', -108.6, -7, Q); put('tun', -109.8, 4, Q); put('abbey_tun_front', -75.4, -1.4); for (const [x, z] of [[-98, -9], [-88, -9], [-98, 7], [-88, 7]] as const) put('low_pillar', x, z);
 // The Quiet Rows. Beds hewn from the floor, heads to the rock and heads to the lake, a broad walk between them; what holds the rock up stands on
 // the side of the water, and in each of these stones somebody keeps three candles. Where the lights end the beds are empty.
 const beside = (line: readonly (readonly [number, number])[], side: 1 | -1, inset: number, gap: number, put1: (x: number, z: number, yaw: number, k: number) => void): void => {
