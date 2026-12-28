@@ -30,7 +30,7 @@ def cut(h, water, roads, say):
     e = w.inside(rim)
     d, (top,), _s = (lambda q: (q[0], np.moveaxis(q[1], -1, 0), q[2]))(w.line(p))
     foot = 6.5 + 4.5 * w.noise(11, 26)
-    seawall = [*n['seawall'], (-4870, -2260), (-4560, -2260), (-4560, -1960), (-4860, -1960)]
+    seawall = [*(q[:2] for q in n['seawall']), (-4870, -2260), (-4560, -2260), (-4560, -1960), (-4860, -1960)]
     dry = w.inside(seawall) > 0
     x, z, r, y = n['dock']
     dock = np.hypot(w.xs - x, w.zs - z)
@@ -56,6 +56,9 @@ def cut(h, water, roads, say):
     disc = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
     whole = cv2.morphologyEx(((near > -0.5) | (e <= 0)).astype(np.uint8), cv2.MORPH_CLOSE, disc) > 0
     w.h = np.where((near > -0.5) | whole & (e > 0) & (near > -22), np.where(near > -0.5, level, np.maximum(w.h, level)), w.h)
+    # What keeps the sea out of the harbour, which lies seven metres lower: a sill of rock from cliff to cliff. What stands on it is the dungeon's.
+    d, (sill,), _s = (lambda q: (q[0], np.moveaxis(q[1], -1, 0), q[2]))(w.line(n['seawall']))
+    w.h = np.where((e > 0) & (d < 16), np.maximum(w.h, np.maximum(sill - 0.4, 0.8) + 0.8 * w.noise(20, 9) * (sill > 4) - 2.2 * np.maximum(d - 3.8, 0)), w.h)
     # The Bar, with rocks that show, and the stack before it.
     d, _v, s = w.line(n['bar']['line'])
     rocks = n['bar']['top'] + 3.4 * np.maximum(w.noise(14, 13, 2) + 0.05, 0)
@@ -90,4 +93,4 @@ def cut(h, water, roads, say):
     side = np.gradient(line, axis=0)
     side = np.c_[-side[:, 1], side[:, 0]] / np.hypot(side[:, 0], side[:, 1])[:, None] * 3
     cleft = np.r_[line + side, (line - side)[::-1]].round(1).tolist()
-    return w.back(h), water, dict(rim=[[q[:2] for q in rim], cleft], bare='seacliff', open=[(n['gully']['line'], 9), (n['crack']['line'], 11), ([[door['x'], door['z']]] * 2, door['r'] + 4)], view=None)
+    return w.back(h), water, dict(rim=[[q[:2] for q in rim], cleft], bare='seacliff', floor=('beach', 1.0), sea=[*(q[:2] for q in n['seawall']), n['rim'][-1][:2], (-4950, -2150), (-4950, -2034), n['rim'][0][:2]], open=[(n['gully']['line'], 9), (n['crack']['line'], 11), ([[door['x'], door['z']]] * 2, door['r'] + 4)], view=None)

@@ -138,7 +138,7 @@ def cut(h, water, roads, say):
     rivers.append(dict(x=x, z=z, level=np.minimum.accumulate(lv), half=half, kind='river', name='', head='spring', mouth='sink'))
     ring = lambda x, z, r: [[round(x + r * np.sin(a), 1), round(z + r * np.cos(a), 1)] for a in np.arange(10) * np.pi / 5]
     rim = [[[a, b] for a, b, _y in o['rim']] for o in n['rims']] + [ring(*o['shaft'][:3]) for o in n['roofs'] if o['shaft']]
-    return w.back(h), rivers, dict(rim=rim, bare='scree', open=[], view=n['view'])
+    return w.back(h), rivers, dict(rim=rim, bare='scree', open=[], view=dict(n['view'], kind='downs'))
 
 
 def foot_way(n):

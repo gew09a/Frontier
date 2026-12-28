@@ -132,6 +132,8 @@ const GROWTH_IN: Partial<Record<RegionId, Partial<Record<BiomeId, BiomeGrowth>>>
     seacliff: b(14, 0.55, 50, [['seapine', 0.2, 0.5, 0.85], ['crag', 0.3, 0.6, 1.3], ['seastack', 0.2, 0.7, 1.5], ['boulder', 0.3, 0.6, 1.5]]),
     beach: b(6, 0.5, 45, [['boulder', 0.55, 0.5, 1.3], ['log', 0.35, 0.6, 1.1], ['coral', 0.1, 0.7, 1.2]]),
   },
+  // Felled for resin, all the way down the valley: stumps, what was left lying, and thorns that have come since. Nothing one does not see over.
+  elderwood: { downs: b(16, 0.7, 45, [['stump', 0.62, 0.45, 0.9], ['log', 0.2, 0.6, 1], ['boulder', 0.12, 0.4, 0.8], ['hawthorn', 0.06, 0.4, 0.6]]) },
   // A clearing in the jungle is one: ferns and fallen trunks, and what stands behind it is seen.
   jadewater: { meadow: b(8, 0.6, 45, [['treefern', 0.36, 0.45, 0.75], ['boulder', 0.34, 0.5, 1.2], ['log', 0.3, 0.7, 1.1]]) },
 };
