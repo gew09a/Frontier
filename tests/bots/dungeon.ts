@@ -35,7 +35,7 @@ export const CLUMSY: Player = { dodge: true, interrupt: false, reactionMs: 600, 
 export const BLIND: Player = { dodge: false, interrupt: false, reactionMs: 600, slips: 1 };
 
 /** So long before it moves something that rolls or turns is to be seen (script.ts of the abbey). */
-const SHOWN_MS: Readonly<Record<string, number>> = { pages: 2200, procession: 2200, keg: 1300, toll: 1700 };
+const SHOWN_MS: Readonly<Record<string, number>> = { pages: 2200, leaves: 2600, procession: 2200, keg: 1300, toll: 1700 };
 /** What each of them made of themselves. Two go as each of them would go alone. From three on whoever goes first takes the blows, and the mage after him mends. */
 const SOLO_TREE: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
 const treeFor = (c: ClassId, place: number, crew: number): TreeId => (crew <= 2 ? SOLO_TREE[c] : place === 0 && c === 'warrior' ? 'bulwark' : c === 'mage' && place === 1 ? 'hearthkeeper' : SOLO_TREE[c]);
@@ -72,12 +72,11 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
   const fields = new Map<number, NavField>();
   // A wide one keeps its own ways up to date, and to work them out anew for every word that is said there would take all evening.
   const wide = isWide(def), gridNow = (): NavGrid => { if (wide) { if (stamp !== life.open.size) { stamp = life.open.size; nav = life.nav; fields.clear(); } return nav!; } if (stamp !== life.open.size + life.version * 100) { stamp = life.open.size + life.version * 100; nav = buildNav(a.zone.collision, ground.inside, 0.55, true); fields.clear(); } return nav!; };
+  const fieldTo = (x: number, z: number): NavField => { const cell = cellAt(gridNow(), x, z); let f = fields.get(cell); if (!f) { if (fields.size > 40) fields.clear(); fields.set(cell, f = navField(nav!, x, z, wide ? 2400 : 600)); } return f; };
   const toward = (s: SimPlayer, x: number, z: number, near: number): boolean => {
     const { move } = s.p;
     if (Math.hypot(trueDx(move.x, x), z - move.z) <= near && (!wide || Math.abs(a.zone.collision.height(x, z) - move.y) < 3)) { s.halt(); return true; }
-    const cell = cellAt(gridNow(), x, z);
-    let f = fields.get(cell);
-    if (!f) { if (fields.size > 40) fields.clear(); fields.set(cell, f = navField(nav!, x, z, wide ? 2400 : 600)); }
+    const f = fieldTo(x, z);
     const w = wayPoint(f, move.x, move.z);
     if (w) s.walkTo(w.x, w.z); else s.walkTo(xFor(move.x, x), z);
     if (s.input.mx || s.input.mz) s.input.yaw = Math.atan2(s.input.mx, s.input.mz);
@@ -138,7 +137,7 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
     };
     dangers.set(p.id, danger);
     // Among turning arms one goes round with them, half-way between two.
-    const arms = danger.hazards.filter((h) => h.def.shape.k === 'arm' && a.now < h.end);
+    const arms = danger.hazards.filter((h) => h.def.shape.k === 'arm' && h.def.shape.len > 10 && a.now < h.end);
     if (arms.length && danger.warnings.length === 0) {
       const h = arms[0]!, turn = (h.yaw2 - h.yaw) / (h.end - h.start), yaw = h.yaw + turn * (Math.max(a.now, h.start) + 350 - h.start), step = Math.PI / arms.length, mine = Math.atan2(x - h.x, z - h.z), k = Math.round((mine - yaw - step) / (2 * step)), an = yaw + step + k * 2 * step, r = Math.max(4.5, Math.min(8.5, Math.hypot(x - h.x, z - h.z)));
       const at = [r, 6, 5, 7.5, 4, 9].map((q) => ({ x: h.x + Math.sin(an) * q, z: h.z + Math.cos(an) * q })).find((q) => ground.inside(q.x, q.z) && isClear(a.zone.collision, q.x, q.z, 0.5));
@@ -198,20 +197,30 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
   const t0 = a.now, limit = (o.maxMinutes ?? 90) * 60_000;
   let deaths = 0;
   const goals = (o.route ?? ROUTES[id]).filter((g) => o.optional || o.only || !g.startsWith('?')).map((g) => g.replace('?', '')).filter((g) => (o.only ? o.only.includes(g) : !life.done.has(g.startsWith('use') ? g : `${g}:down`))), met = new Set<string>();
+  /** The places of a drawn line, and whether one gets from here to there on foot (asked an elbow to every side: at the joint of two storeys a square may be nobody's). */
+  const knot = (i: number): { x: number; z: number; id: null } | null => { const g = /^go:([^,]+),([^,:]+)(?:,([^:]+))?/.exec(goals[i] ?? ''); return g && { x: onSheet(Number(g[1]), g[3] ? sheetOfTier(def, g[3]) : 0), z: Number(g[2]), id: null }; };
+  const gets = (at: { x: number; z: number }): boolean => { const f = fieldTo(at.x, at.z), m = leader.p.move; return [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]].some(([dx, dz]) => wayLength(f, m.x + dx!, m.z + dz!) < Infinity); };
   for (const [nth, goal] of goals.entries()) {
     const [kind, name, ...more] = goal.split(':') as ['pack' | 'boss' | 'use' | 'go' | 'wait' | 'until' | 'past', string, ...string[]], leg: Leg = { goal, seconds: 0, low: 1, deaths: 0, tries: 1 }, from = a.now;
     const place2 = kind === 'go' ? name.split(',') : null, there0 = place2 && { x: onSheet(Number(place2[0]), place2[2] ? sheetOfTier(def, place2[2]) : 0), z: Number(place2[1]), id: null }, off = (x: number, z: number): number => Math.hypot(trueDx(leader.p.move.x, x), z - leader.p.move.z);
+    const shutGate = (): boolean => kind === 'go' && more.length === 2 && !life.open.has(more[0]!) && !behind(more[0]!);
+    /** On the far side of a gate one is once he is nearer to where he wants to go than the gate is. */
+    function behind(id: string): boolean { const q = def.gates.find((d) => d.id === id)!; return off(there0!.x, there0!.z) < Math.hypot(trueDx(q.x, there0!.x), q.z - there0!.z) - 1 && leader.p.move.y < a.zone.collision.height(q.tier ? onSheet(q.x, sheetOfTier(def, q.tier)) : q.x, q.z) + 1; }
     const passed = (): boolean => { const e = [...life.packs.get(name)?.alive ?? []].map((i) => a.zone.enemies.get(i)).find((x) => x && x.state !== 'dead'); return !e || off(e.move.x, e.move.z) > Number(more[0] ?? 20); };
     // What is only waited for is over when it has been; what has happened is remembered by the place.
     const waits = kind === 'go' || kind === 'wait' || kind === 'until' || kind === 'past', over = (): boolean => (kind === 'go' ? off(there0!.x, there0!.z) < 2.5 && Math.abs(a.zone.collision.height(there0!.x, there0!.z) - leader.p.move.y) < 3 : kind === 'wait' ? a.now - from >= Number(name) : kind === 'until' ? isPhase(def, life.clocks, `${name}:${more[0]}` as ClockPhase, a.now) : passed());
     const done = (): boolean => waits ? met.has(`${nth}`) || (over() && !!met.add(`${nth}`)) : life.done.has(kind === 'use' ? goal : `${goal}:down`);
     const spot = (): { x: number; z: number; id: number | null } => {
+      // The gate in the way has fallen shut again, and he is still before it: back to what opens it.
+      if (there0 && more.length === 2 && !life.open.has(more[0]!) && !behind(more[0]!)) { const f = def.fixtures.find((x) => x.id === more[1])!; return { x: f.x, z: f.z, id: life.fixtures.get(f.id)?.id ?? null }; }
       if (there0) return there0; if (waits) return { x: leader.p.move.x, z: leader.p.move.z, id: null };
       if (kind === 'use') { const f = def.fixtures.find((x) => x.id === name)!; return { x: f.x, z: f.z, id: life.fixtures.get(name)?.id ?? null }; }
       const ids = kind === 'boss' ? [life.bosses.get(name)!.entity ?? -1] : [...life.packs.get(name)?.alive ?? []], e = ids.map((i) => a.zone.enemies.get(i)).find((x) => x && x.state !== 'dead'), d = kind === 'boss' ? def.bosses.find((b) => b.id === name)! : def.packs.find((b) => b.id === name)!;
       return e ? { x: e.move.x, z: e.move.z, id: e.id } : { x: d.x, z: d.z, id: null };
     };
-    let resting = false, usedAt = -Infinity, wait = 0;
+    let resting = false, usedAt = -Infinity, wait = 0, via = -1;
+    // Whoever has not got anywhere for four seconds steps aside for one, as anybody does at the notch of a wall.
+    const been = { x: Infinity, z: Infinity, at: 0, aside: 0, turn: 0 };
     a.run(limit, () => {
       o.onTick?.(a);
       if (a.now - t0 > limit) return true;
@@ -232,12 +241,22 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       const weakest = Math.min(...team.map((s) => (s.p.state === 'dead' ? 1 : Math.min(s.p.hp / s.p.stats.maxHp, s.p.classId === 'warrior' ? 1 : 0.35 + s.p.self.res / s.p.self.mres))));
       if (weakest < (o.hurry ? 0.35 : 0.7)) resting = true; else if (weakest > (o.hurry ? 0.6 : 0.95)) resting = false;
       if (resting) { for (const s of team) if (!evade(s)) s.halt(); return; }
-      const to = spot(), ranged = leader.p.classId !== 'warrior', reach = kind === 'use' ? 2 : waits ? 1.5 : ranged ? 20 : 2.4;
+      // Something in between is shut and opens again by itself, or one has to jump: back onto the line one has come by, and along it.
+      let to = spot();
+      if (wide && !gets(to)) {
+        if (via < 0) for (let i = nth - 1; i >= 0 && via < 0; i--) { const at = knot(i); if (at && gets(at)) via = i; }
+        const at = via < 0 || via >= nth ? null : knot(via);
+        if (at) { to = at; if (off(at.x, at.z) < 2.5) { via++; while (via < nth && !knot(via)) via++; } }
+      } else via = -1;
+      const ranged = leader.p.classId !== 'warrior', reach = via >= 0 ? 1.5 : kind === 'use' || shutGate() ? 2 : waits ? 1.5 : ranged ? 20 : 2.4;
       const seen = !lineOfSightBlocked(a.zone.collision, leader.p.move.x, leader.p.move.z, to.x, to.z);
       if (evade(leader)) return;
+      const me = leader.p.move; if (Math.hypot(me.x - been.x, me.z - been.z) > 1 || leader.p.casting || (to.id !== null && off(to.x, to.z) < 24)) { been.x = me.x; been.z = me.z; been.at = a.now; }
+      if (a.now - been.at > 4000) { been.at = a.now; been.aside = a.now + 1000; been.turn += 2.4; }
+      if (a.now < been.aside) { leader.walkTo(me.x + Math.sin(been.turn) * 4, me.z + Math.cos(been.turn) * 4); return; }
       const there = toward(leader, to.x, to.z, seen ? reach : 0.8);
       team.slice(1).forEach((s, i) => { if (!evade(s)) toward(s, leader.p.move.x + Math.sin(i * 2.4) * 2, leader.p.move.z + Math.cos(i * 2.4) * 2, 3.4); });
-      if (there && kind === 'use' && to.id !== null && a.now - usedAt > 1500 && !leader.p.casting) { usedAt = a.now; leader.do({ t: 'interact', id: to.id }); }
+      if (there && (kind === 'use' || shutGate()) && to.id !== null && a.now - usedAt > 1500 && !leader.p.casting) { usedAt = a.now; leader.do({ t: 'interact', id: to.id }); }
       if (there && kind !== 'use' && !waits && seen && to.id !== null) { leader.face(to.id); leader.attack(to.id); }
       return;
     });

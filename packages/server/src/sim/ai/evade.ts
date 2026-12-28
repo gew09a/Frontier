@@ -41,7 +41,8 @@ export const evadeState: AiState = {
     const { ai, move, home } = e;
     const dist = Math.hypot(trueDx(move.x, home.x), home.z - move.z) + (sheetOf(move.x) === sheetOf(home.x) ? 0 : HOME_DIST);
     if (dist < HOME_DIST || zone.now >= ai.until) {
-      if (dist >= HOME_DIST) { move.x = home.x; move.z = home.z; }
+      // Set down there, and known to be there: whoever is looked for where he was sleeps for good.
+      if (dist >= HOME_DIST) { move.x = home.x; move.z = home.z; move.y = zone.collision.height(home.x, home.z); zone.grid.update(e); }
       recover(e);
       return 'idle';
     }

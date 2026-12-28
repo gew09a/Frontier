@@ -38,12 +38,22 @@ void main() {
   gl_FragColor = vec4( mix( uHue, uEdge, max( top, rim * 0.6 ) ), clamp( a * uK, 0.0, 0.92 ) );
 }`;
 
+/** Water that comes out of a pipe under a river: threads that hold together for a metre and are rags after three. */
+const JET_FRAG = /* glsl */`
+varying vec2 vUv; varying vec3 vN; varying vec3 vEye;
+uniform float uTime, uK; uniform vec3 uHue, uEdge;
+void main() {
+  float d = vUv.y, a = vUv.x * 6.2832, s = 0.5 + 0.5 * sin( a * 7.0 + 0.9 * sin( d * 9.0 - uTime * 21.0 ) ), t = 0.5 + 0.5 * sin( a * 4.0 + d * 13.0 - uTime * 31.0 + 1.3 * sin( a * 3.0 + uTime * 5.0 ) ), n = s * 0.55 + t * 0.45, need = mix( 0.12, 0.74, d * d );
+  float there = smoothstep( need, need + 0.24, n ) * smoothstep( 0.0, 0.03, d ) * ( 1.0 - 0.6 * smoothstep( 0.7, 1.0, d ) );
+  gl_FragColor = vec4( mix( uHue, uEdge, 0.25 + 0.75 * smoothstep( need + 0.1, 1.0, n ) ), clamp( there * uK * 0.8, 0.0, 0.88 ) );
+}`;
+
 export function createHazards(ctx: GameContext, stage: Stage): Hazards {
   const group = new THREE.Group(), tracks: Track[] = [], jets = new Map<string, { slot: number; mesh: THREE.Mesh }>(), geos: THREE.BufferGeometry[] = [], mats: THREE.Material[] = [], uTime = { value: 0 }, pose: HazardPose = { x: 0, z: 0, yaw: 0, r: 0 };
   group.name = 'hazards';
   ctx.scene.add(group);
   const keep = <T extends THREE.BufferGeometry>(g: T): T => { geos.push(g); return g; };
-  const glow = (hue: string, edge: string, wave: number, streak: number): THREE.ShaderMaterial => { const m = new THREE.ShaderMaterial({ vertexShader: GLOW_VERT, fragmentShader: GLOW_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime, uK: { value: 1 }, uWave: { value: wave }, uStreak: { value: streak }, uHue: { value: new THREE.Color(hue).convertLinearToSRGB() }, uEdge: { value: new THREE.Color(edge).convertLinearToSRGB() } } }); mats.push(m); return m; };
+  const glow = (hue: string, edge: string, wave: number, streak: number, frag = GLOW_FRAG): THREE.ShaderMaterial => { const m = new THREE.ShaderMaterial({ vertexShader: GLOW_VERT, fragmentShader: frag, transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime, uK: { value: 1 }, uWave: { value: wave }, uStreak: { value: streak }, uHue: { value: new THREE.Color(hue).convertLinearToSRGB() }, uEdge: { value: new THREE.Color(edge).convertLinearToSRGB() } } }); mats.push(m); return m; };
   const solid = (c: string): THREE.MeshToonMaterial => { const m = new THREE.MeshToonMaterial({ color: c }); mats.push(m); return m; };
   const setK = (m: THREE.Material, k: number): void => { (m as THREE.ShaderMaterial).uniforms.uK!.value = k; };
 
@@ -122,7 +132,7 @@ export function createHazards(ctx: GameContext, stage: Stage): Hazards {
   };
   const trapMesh = (t: TrapDef): THREE.Mesh => {
     const len = t.shape.k === 'line' ? t.shape.len : 'r' in t.shape ? t.shape.r : 3, w = t.shape.k === 'line' ? t.shape.width : 2, fire = t.kind === 'flame';
-    const g = keep(new THREE.CylinderGeometry(w * 0.52, w * 0.2, len, 14, 1, true).rotateX(Math.PI / 2).translate(0, 0, len / 2)), mesh = new THREE.Mesh(g, glow(fire ? '#c2481a' : '#3f8a90', fire ? '#ffd58a' : '#e8fffb', 0.6, 46));
+    const g = keep(new THREE.CylinderGeometry(w * 0.52, w * 0.2, len, 14, 1, true).rotateX(Math.PI / 2).translate(0, 0, len / 2)), mesh = new THREE.Mesh(g, glow(fire ? '#c2481a' : '#3f8a90', fire ? '#ffd58a' : '#e8fffb', 0.6, 46, fire ? GLOW_FRAG : JET_FRAG));
     mesh.position.set(t.x, ctx.groundHeight(t.x + Math.sin(t.yaw) * 0.6, t.z + Math.cos(t.yaw) * 0.6) + 0.95, t.z); mesh.rotation.y = t.yaw; mesh.frustumCulled = false;
     return mesh;
   };

@@ -12,7 +12,7 @@ const sleep = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, 
 
 const id = 'drowned_abbey', def = DUNGEONS[id];
 async function walk(b: Bot, x: number, z: number, near = 0.8, limitMs = 25_000): Promise<void> {
-  const nav = buildNav(b.world, groundOf(id).inside, 0.5, true), field = navField(nav, x, z, 700), t0 = performance.now();
+  const nav = buildNav(b.world, groundOf(id).inside, 0.5, true), field = navField(nav, x, z, 2400), t0 = performance.now();
   while (Math.hypot(b.predicted.x - x, b.predicted.z - z) > near) {
     if (performance.now() - t0 > limitMs) throw new Error(`never got to ${x}, ${z}: still at ${b.predicted.x.toFixed(1)}, ${b.predicted.z.toFixed(1)}`);
     const w = wayPoint(field, b.predicted.x, b.predicted.z) ?? { x, z }, dx = w.x - b.predicted.x, dz = w.z - b.predicted.z, l = Math.hypot(dx, dz) || 1;
@@ -42,13 +42,17 @@ describe('a party in a dungeon', () => {
     // Nobody bothers them on this walk: it is about corners, stairs and doorways.
     for (const p of copies[0]!.players.values()) p.god = true;
     a.resetStats();
-    await walk(a, 14, 62); await walk(a, 21.5, 50); await walk(a, 38.6, 30);
+    // Out of the lodge, round the four corners of the Fourteen Steps and down to where the valley opens.
+    const steps = groundOf(id).height(a.predicted.x, a.predicted.z);
+    await walk(a, 102.8, 118); await walk(a, 97.6, 109.4); await walk(a, 80, 100.8); await walk(a, 60, 86);
+    expect(groundOf(id).roomAt(a.predicted.x, a.predicted.z)?.id).toBe('sight');
+    expect(steps - a.predicted.y).toBeGreaterThan(10);
     const s = a.reconcileStats();
     expect(s.max).toBeLessThan(0.02);
     expect(a.violations).toEqual([]);
     expect(a.predicted.y).toBeCloseTo(groundOf(id).height(a.predicted.x, a.predicted.z), 1);
-    // Out by the porch: before the door there is none on this server, so back to where the coach was.
-    await walk(b, def.fixtures.find((f) => f.id === 'exit')!.x, 67.6, 1);
+    // Out by the lodge: before the door there is none on this server, so back to where the coach was.
+    { const out = def.fixtures.find((f) => f.id === 'exit')!; await walk(b, out.x + Math.sin(out.yaw) * 1.4, out.z + Math.cos(out.yaw) * 1.4, 1); }
     b.send({ t: 'interact', id: [...b.entities.values()].find((e) => e.d === 'fixture_exit')!.id });
     await b.waitFor('daylight', () => last(b, 'zone')?.zone === 'sandbox', 4000);
     await a.waitFor('to hear of it', () => last(a, 'party')?.party?.members.find((m) => m.name === 'Bert')?.here === false);

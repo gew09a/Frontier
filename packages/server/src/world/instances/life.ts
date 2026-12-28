@@ -261,7 +261,7 @@ function wireOf(life: DungeonLife, p: PlayerEntity): WireDungeon {
 export function chooseBed(life: DungeonLife): void {
   const { zone, def } = life; if (!zone.sleeps || life.reached.size < 2) return;
   const beds = def.checkpoints.filter((c) => life.reached.has(c.id)), votes = new Map<CheckpointDef, number>();
-  for (const p of zone.players.values()) if (p.state !== 'dead') { const near = beds.reduce((a, b) => (off(p, b) < off(p, a) ? b : a)); votes.set(near, (votes.get(near) ?? 0) + 1); }
+  for (const p of zone.players.values()) if (p.state !== 'dead') { const room = groundFor(def).roomAt(p.move.x, p.move.z)?.id, near = beds.find((c) => room !== undefined && c.serves?.includes(room)) ?? beds.reduce((a, b) => (off(p, b) < off(p, a) ? b : a)); votes.set(near, (votes.get(near) ?? 0) + 1); }
   let best: CheckpointDef | null = null; for (const c of beds) if ((votes.get(c) ?? 0) >= Math.max(1, best ? votes.get(best)! : 0)) best = c;
   // Nobody is left: where they were last.
   if (best && best !== life.wakes) { life.wakes = best; life.version++; }

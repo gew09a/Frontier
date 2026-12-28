@@ -7,6 +7,7 @@ import { nobody } from '../src/sim/combat/model.ts';
 import { recalcStats, setLevel } from '../src/sim/combat/progression.ts';
 import { stopCasting } from '../src/sim/combat/stopCasting.ts';
 import { addThreatTo } from '../src/sim/combat/threat.ts';
+import { evadeState } from '../src/sim/ai/evade.ts';
 import { enqueueCommands } from '../src/sim/control.ts';
 import type { EnemyEntity, PlayerEntity } from '../src/sim/entities.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
@@ -225,5 +226,28 @@ describe('floors that go up and down, and air that carries', () => {
   it('wind carries whoever jumps, and nobody who walks', () => {
     const wind = { id: 'gust', shapes: [[[60, -80], [90, -80], [90, -40], [60, -40]]] as const, blows: { x: 5, z: 0 } }, far = (jump: 0 | 1, winds: DungeonDef['winds']): number => { const p = enter({ winds: winds! }); put(p, 64, -44); run(100); let seq = p.control.ackSeq; run(700, () => { enqueueCommands(p.control, [1, 2, 3].map((i) => [++seq, 1, 0, 0, i === 1 ? jump : 0] as const), world.now); }); return p.move.x - 64; };
     expect(far(0, [wind])).toBeCloseTo(far(0, []), 1); expect(far(1, [wind]) - far(1, [])).toBeGreaterThan(2);
+  });
+});
+
+describe('deep water', () => {
+  it('gives back whoever falls into it, and is walked through once it has run off', () => {
+    const lake = [[123, -57], [129, -57], [129, -63], [123, -63]] as const, p = enter({ deeps: [{ id: 'lake', shapes: [lake], y: 900, hurt: 0.06, until: 'dry' }] }), at = (): number => Math.round(p.move.x);
+    put(p, 126, -60); run(1500); expect(at()).toBe(110);
+    life.done.add('dry'); put(p, 126, -60); run(1500); expect(at()).toBe(126);
+  });
+});
+
+describe('waking up', () => {
+  it('is at the nearest bed, unless another one is there for the room somebody is in', () => {
+    const near = { id: 'near', name: 'Near', x: 110, z: -60, yaw: 0 }, far = { id: 'far', name: 'Far', x: 0, z: -30, yaw: 0 }, wakes = (serves: string[]): number => { const p = enter({ checkpoints: [near, { ...far, serves }] }); life.reached.add('near'); life.reached.add('far'); put(p, 112, -60); run(1200); return life.checkpoint.x; };
+    expect(wakes([])).toBe(110); expect(wakes(DEF.rooms.map((r) => r.id))).toBe(0);
+  });
+});
+
+describe('whoever finds no way home', () => {
+  it('is set down there, and is there for whoever looks for him', () => {
+    enter({ packs: [pack('lost', 0, -30)] }); const e = of('lost')[0]!, here = (x: number, z: number): boolean => zone.grid.query(x, z, 4, []).some((q) => q.id === e.id);
+    e.move.x = 100; e.move.z = -60; zone.grid.update(e); expect(here(0, -30)).toBe(false);
+    evadeState.enter!(zone, e); e.ai.until = zone.now; evadeState.tick(zone, e); expect([e.move.x, e.move.z]).toEqual([e.home.x, e.home.z]); expect(here(e.home.x, e.home.z)).toBe(true);
   });
 });

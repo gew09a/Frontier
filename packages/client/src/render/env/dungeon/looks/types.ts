@@ -1,3 +1,5 @@
+import type { DungeonGround } from '@frontier/shared';
+import type { Life } from './abbeyLife.ts';
 import type { BreathPlan } from '../world/breath.ts';
 import type { FallPlan } from '../world/fall.ts';
 import type { Box3, Solid, V3 } from '../world/field.ts';
@@ -52,8 +54,11 @@ export interface Look {
   /** What drifts over all of it once somebody has fallen. */
   pages?: PagesPlan & { boss: string };
   /** Rooms whose walls and roofs are not made from the plan, because a piece or a work stands there. */
+  /** Rooms whose walls get no windows: something else stands right before them. */
+  blind?: readonly string[];
   bare?: readonly string[];
   /** Steam, smoke, embers, drops: whatever goes up or comes down by itself. All of it is one call. */ breath?: readonly BreathPlan[];
+  /** Whatever else goes on there by itself. */ life?: (g: DungeonGround) => Life;
   lamps: readonly LampLook[];
   great?: readonly GreatLook[];
 }

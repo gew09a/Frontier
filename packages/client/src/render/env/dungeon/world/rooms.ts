@@ -13,7 +13,7 @@ import { depthOf, on, sheet, type Sheet } from './sheet.ts';
  */
 type Tier = DungeonGround['tiers'][number];
 const L: Lay = { r: 0, g: 0, b: 0, surf: 'stone' };
-export interface RoomsPlan { stone: Stone; /** Is there open air at a place behind a wall. */ outside: (x: number, y: number, z: number) => boolean; roomOf: (id: string) => RoomDef; tiers: readonly Tier[]; /** Left to somebody else. */ bare: ReadonlySet<string>; seed: number }
+export interface RoomsPlan { stone: Stone; /** Rooms with something right before their walls: no windows. */ blind?: ReadonlySet<string>; /** Is there open air at a place behind a wall. */ outside: (x: number, y: number, z: number) => boolean; roomOf: (id: string) => RoomDef; tiers: readonly Tier[]; /** Left to somebody else. */ bare: ReadonlySet<string>; seed: number }
 /** The floor at its two ends, asked a hand's breadth inside the room: right in a corner there may be none, and then it would reach down into the deep. */
 export function footed(t: Tier): Tier['walls'][number][] {
   return t.walls.map((w) => {
@@ -57,7 +57,7 @@ export function houseWalls(m: Mason, t: Tier, p: RoomsPlan): void {
     const right = ((w.bx - w.ax) * w.nz - (w.bz - w.az) * w.nx) > 0, ox = right ? w.ax : w.bx, oz = right ? w.az : w.bz, ya = right ? w.ya : w.yb, yb = right ? w.yb : w.ya, floor = Math.max(ya, yb), top = wallTop(w, room, p.seed), high = top - floor, cx = (w.ax + w.bx) / 2, cz = (w.az + w.bz) / 2, open = p.outside(cx - w.nx * 2.6, floor, cz - w.nz * 2.6), key = Math.round(cx * 7), key2 = Math.round(cz * 7);
     if (high < 0.6) continue;
     m.at(ox, 0, oz, Math.atan2(w.nx, w.nz), () => {
-      const n = indoors && open && long > 2.6 && high > 3.4 ? Math.max(1, Math.round(long / 4.4)) : 0, gap = long / Math.max(1, n), tall = high > 14, list: Opening[] = [];
+      const n = indoors && open && !p.blind?.has(w.room) && long > 2.6 && high > 3.4 ? Math.max(1, Math.round(long / 4.4)) : 0, gap = long / Math.max(1, n), tall = high > 14, list: Opening[] = [];
       for (let i = 0; i < n; i++) { if (dice(key, key2, i, p.seed) > 0.86) continue; const half = Math.min(gap * 0.24, tall ? 1.15 : 0.8); list.push({ x: (i + 0.5) * gap, half, sill: floor + high * (tall ? 0.18 : 0.34), spring: floor + high * 0.66, rise: half * 1.5 }); }
       const y0 = Math.min(ya, yb) - 0.4, thick = open ? 0.9 : wallDeep(p.tiers, w);
       pierced(m, 0, long, y0, top, list, thick, s, { n: 5, splay: Math.min(0.15, thick * 0.2) });
@@ -84,20 +84,26 @@ export function houseWalls(m: Mason, t: Tier, p: RoomsPlan): void {
     m.at(right ? l.ax : l.bx, 0, right ? l.az : l.bz, Math.atan2(l.nx, l.nz), () => { m.quad([0, l.from, 0], [long, l.from, 0], [long, top, 0], [0, top, 0], ashlar(s, l.ax, l.from), { plain: true }); m.quad([long, l.from, -0.9], [0, l.from, -0.9], [0, top, -0.9], [long, top, -0.9], ashlar(s, l.ax, l.top), { plain: true }); m.quad([0, l.from, -0.9], [long, l.from, -0.9], [long, l.from, 0], [0, l.from, 0], trimmed(s, 0.6)); dressed(m, { x: long / 2, half: long / 2 - 0.05, sill: l.from - 1, spring: l.from - 0.1, rise: 0.4 }, s, { rolls: 1, r: 0.14, n: 4 }); });
   }
 }
+/** The vault over a room, on the part of the plan it lies in: how high it hangs at a place. Null where it has none, or climbs. */
+export interface Vault { readonly y: (x: number, z: number) => number; readonly like: Sheet; readonly mask: Uint8Array; readonly d: Sheet; readonly hi: number }
+export function vaultOver(t: Tier, r: RoomDef): Vault | null {
+  if (r.roof !== 'vault' && r.roof !== 'barrel') return null;
+  let bx0 = Infinity, bx1 = -Infinity, bz0 = Infinity, bz1 = -Infinity; for (const p of t.pieces) if (p.room === r.id) for (const [x, z] of p.shape) { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); bz0 = Math.min(bz0, z); bz1 = Math.max(bz1, z); } if (bx1 < bx0) return null;
+  const like = sheet(Math.floor(bx0) - 4, Math.floor(bz0) - 4, Math.ceil(bx1) + 4, Math.ceil(bz1) + 4, 1), mask = new Uint8Array(like.v.length); let lo = Infinity, hi = -Infinity, any = 0;
+  for (let k = 0; k < mask.length; k++) { const a = t.at(like.x0 + (k % like.cols) * like.cell, like.z0 + Math.floor(k / like.cols) * like.cell); if (a?.room.id !== r.id) continue; mask[k] = 1; any++; lo = Math.min(lo, a.y); hi = Math.max(hi, a.y); }
+  if (!any || hi - lo > 3.5) return null;
+  const d = depthOf(like, mask); let wide = 0; for (const v of d.v) wide = Math.max(wide, v);
+  const rise = Math.min((r.top - hi) * 0.5, wide * 1.05, 5), run = Math.max(0.6, Math.min(wide, rise * 1.5));
+  return { like, mask, d, hi, y: (x, z) => { const q = clamp(on(d, x, z) / run); return r.top - rise + rise * Math.sqrt(1 - (1 - q) ** 2); } };
+}
 /**
  * What one sees when one looks up in a masonry room: a vault that rises from its walls whatever outline it has, with ribs across.
  * Where the way climbs through several storeys there is rock overhead instead.
  */
 export function houseVaults(m: Mason, t: Tier, rooms: readonly RoomDef[], bare: ReadonlySet<string>, s: Stone, seed: number): void {
   for (const r of rooms) {
-    if ((r.roof !== 'vault' && r.roof !== 'barrel') || bare.has(r.id)) continue;
-    // Only the part of the plan it lies in.
-    let bx0 = Infinity, bx1 = -Infinity, bz0 = Infinity, bz1 = -Infinity; for (const p of t.pieces) if (p.room === r.id) for (const [x, z] of p.shape) { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); bz0 = Math.min(bz0, z); bz1 = Math.max(bz1, z); } if (bx1 < bx0) continue;
-    const like = sheet(Math.floor(bx0) - 4, Math.floor(bz0) - 4, Math.ceil(bx1) + 4, Math.ceil(bz1) + 4, 1), mask = new Uint8Array(like.v.length); let lo = Infinity, hi = -Infinity, any = 0;
-    for (let k = 0; k < mask.length; k++) { const a = t.at(like.x0 + (k % like.cols) * like.cell, like.z0 + Math.floor(k / like.cols) * like.cell); if (a?.room.id !== r.id) continue; mask[k] = 1; any++; lo = Math.min(lo, a.y); hi = Math.max(hi, a.y); }
-    if (!any || hi - lo > 3.5) continue;
-    const d = depthOf(like, mask); let wide = 0; for (const v of d.v) wide = Math.max(wide, v);
-    const rise = Math.min((r.top - hi) * 0.5, wide * 1.05, 5), run = Math.max(0.6, Math.min(wide, rise * 1.5)), y = (x: number, z: number): number => { const q = clamp(on(d, x, z) / run); return r.top - rise + rise * Math.sqrt(1 - (1 - q) ** 2); }, e = m.plain ? 2 : 1;
+    const over = bare.has(r.id) ? null : vaultOver(t, r); if (!over) continue;
+    const { like, mask, d, hi, y } = over, e = m.plain ? 2 : 1;
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let k = 0; k < mask.length; k++) if (mask[k]) { const x = like.x0 + (k % like.cols) * like.cell, z = like.z0 + Math.floor(k / like.cols) * like.cell; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     for (let x = x0 - 2; x < x1 + 2; x += e) for (let z = z0 - 2; z < z1 + 2; z += e) {
       if (Math.max(on(d, x, z), on(d, x + e, z), on(d, x, z + e), on(d, x + e, z + e)) < -0.4) continue;

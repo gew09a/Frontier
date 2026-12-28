@@ -407,7 +407,7 @@ describe('private copies', () => {
     const a = join('Ann');
     movePlayer(world, a, 'drowned_abbey');
     run(100);
-    const zone = zoneOf(world, a), walker = [...zone.enemies.values()].find((e) => e.march)!;
+    const zone = zoneOf(world, a), walker = zone.enemies.get([...zone.dungeon!.packs.get('carriers')!.alive][0]!)!;
     leaveCopy(world, a);
     run(15_000);
     const { x, z } = walker.move;
@@ -415,7 +415,8 @@ describe('private copies', () => {
     expect(walker.move).toMatchObject({ x, z });
     movePlayer(world, a, 'drowned_abbey');
     expect(zoneOf(world, a)).toBe(zone);
-    run(3000);
+    // They stand about for a moment at either end of their round.
+    run(9000);
     expect(Math.hypot(walker.move.x - x, walker.move.z - z)).toBeGreaterThan(1);
   });
 });

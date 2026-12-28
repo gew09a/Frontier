@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { DUNGEONS, ENEMIES, ENEMY_ABILITIES, mistakeScale, type ClassId, type DungeonId } from '@frontier/shared';
 import { FLAWLESS, PERSON, runDungeonBots, type Player } from '../../../tests/bots/dungeon.ts';
+import { BEFORE } from '../../../tests/bots/routes.ts';
 
 /** docs/danger.md, on a small scale: half of those who play like people fall to a boss, and hardly any of those who make no mistakes. The big tables are made with a hundred of each. */
 const CLASSES: readonly ClassId[] = ['warrior', 'mage', 'ranger'];
-/** The room one comes from. */
-const FROM: Readonly<Record<string, string>> = { gudgeon: 'parlour', scrivener: 'day_stair', precentor: 'crossing', cellarer: 'cellar_stair', abbot: 'tombs' };
+/** Each boss of the abbey, and the room one comes from. */
+const FROM = BEFORE.drowned_abbey;
 
 /** For each size, whoever is likely to go together. */
 const PARTIES: readonly (readonly ClassId[])[] = [['warrior', 'ranger'], ['warrior', 'mage', 'ranger'], ['warrior', 'mage', 'mage', 'ranger'], ['warrior', 'mage', 'mage', 'ranger', 'ranger']];

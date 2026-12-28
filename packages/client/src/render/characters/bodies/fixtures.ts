@@ -90,4 +90,7 @@ const exit: CharacterDefinition = {
 /** Whom one asks to be let in. There is nobody: the building round him is drawn by env/kit/fronts/, and he is a pebble under the sill. */
 const doorway: CharacterDefinition = { ...still(), height: 6, radius: 2.2, rim: '#cfe9f2', build(b) { b.part('root', block(0.05, 0.05, 0.05, { y0: -0.4 }), stone); } };
 
-export const FIXTURE_BODIES: Readonly<Record<string, CharacterDefinition>> = { fixture_lever: lever, fixture_wheel: wheel, fixture_chest: chest, fixture_book: book, fixture_bell: bell, fixture_shrine: shrine, fixture_exit: exit, ...Object.fromEntries([...new Set([...DUNGEON_IDS, ...Object.keys(FRONTS_DRAWN)])].map((id) => [`${DOOR}${id}`, doorway])) };
+/** Whatever stands there anyway: a step, a candle, a boat. What one takes hold of is a pebble under it. */
+const thing: CharacterDefinition = { ...still(), height: 0.9, radius: 0.5, build(b) { b.part('root', block(0.04, 0.04, 0.04, { y0: -0.3 }), stone); } };
+
+export const FIXTURE_BODIES: Readonly<Record<string, CharacterDefinition>> = { fixture_thing: thing, fixture_lever: lever, fixture_wheel: wheel, fixture_chest: chest, fixture_book: book, fixture_bell: bell, fixture_shrine: shrine, fixture_exit: exit, ...Object.fromEntries([...new Set([...DUNGEON_IDS, ...Object.keys(FRONTS_DRAWN)])].map((id) => [`${DOOR}${id}`, doorway])) };

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BRIARVALE, DUNGEONS, PLAYER_SPEED, VALE_STRUCTURES, buildNav, collisionForZone, createMoveState, dungeonZone, groundOf, navField, onFloor, roomOf as roomIn, stepMovement, valeHeight, wayPoint, type CollisionWorld, type Structure } from '@frontier/shared';
+import { BRIARVALE, DUNGEONS, type DungeonId, PLAYER_SPEED, VALE_STRUCTURES, buildNav, collisionForZone, createMoveState, dungeonZone, groundOf, navField, onFloor, roomOf as roomIn, stepMovement, valeHeight, wayPoint, type CollisionWorld, type Structure } from '@frontier/shared';
 import type { ClientSettings, Closed } from '../src/contracts.ts';
 import type { OrbitCamera } from '../src/render/camera.ts';
 import { CANDLEPIT, closedHome, inMine, roundPit } from '../src/render/env/closed.ts';
@@ -65,8 +65,9 @@ export const CAVES: readonly Space[] = [
 ];
 
 // ── What there is already ───────────────────────────────────────────────────────
-export function abbey(): Space {
-  const def = DUNGEONS.drowned_abbey, g = groundOf('drowned_abbey'), world = collisionForZone(dungeonZone(def)), roofs = roofsOf(def), nav = buildNav(world, g.inside), way: { x: number; z: number }[] = [];
+/** A dungeon that is a suite of rooms, walked through from end to end. (One that is a world has a lens of its own: hall-env.test.ts.) */
+export function suite(id: DungeonId = 'stormglass_light'): Space {
+  const def = DUNGEONS[id], g = groundOf(id), world = collisionForZone(dungeonZone(def)), roofs = roofsOf(def), nav = buildNav(world, g.inside), way: { x: number; z: number }[] = [];
   let at = { x: def.checkpoints[0]!.x, z: def.checkpoints[0]!.z };
   // Through every room, the nearest one next.
   const left = def.rooms.map((r) => { const f = def.floors.filter((q) => q.room === r.id); const s = f[f.length >> 1]!.shape; return { x: s.reduce((n, p) => n + p[0], 0) / s.length, z: s.reduce((n, p) => n + p[1], 0) / s.length }; });
@@ -77,8 +78,8 @@ export function abbey(): Space {
     const f = navField(nav, to!.x, to!.z, 900);
     for (let i = 0; i < 400; i++) { const p = wayPoint(f, at.x, at.z, 5); if (!p) break; at = { x: p.x, z: p.z }; way.push(at); }
   }
-  const inside = hallRoom(def, 'drowned_abbey', roofs);
-  return { name: 'abbey', world, closed: () => inside, way };
+  const inside = hallRoom(def, id, roofs);
+  return { name: id, world, closed: () => inside, way };
 }
 /** In at the door, round the room and out again, in one house of each kind. */
 /** `only`: that one. */

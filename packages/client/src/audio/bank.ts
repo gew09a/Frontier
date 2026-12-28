@@ -1,3 +1,4 @@
+import { ABBEY_BANK } from './abbeyValley.ts';
 import { BEAST_BANK } from './beasts.ts';
 import { MONSTER_BANK } from './bestiary.ts';
 import { finish, seamless, track, type Track } from './dsp.ts';
@@ -32,6 +33,8 @@ export interface SoundDef {
   loop?: number;
   /** Distance in metres at which it has lost half its level. */
   reach?: number;
+  /** Only heard in one place: rendered when it is first asked for there, and not for everybody at the start. */
+  late?: boolean;
 }
 
 const def = (make: SoundDef['make'], len: number, peak: number, prio: number, o: Partial<SoundDef> = {}): SoundDef => ({ make, len, peak, prio, takes: 3, ...o });
@@ -109,7 +112,7 @@ export const BANK = {
   wind: def(W.windLoop, 9, -30, 1, { takes: 1, loop: 1.2, bus: 'ambience' }), volcano: def(W.volcanoLoop, 11, -25, 1, { takes: 1, loop: 1.5, bus: 'ambience' }),
   ...BEAST_BANK,
   ...MONSTER_BANK,
-  ...WEATHER_BANK,
+  ...ABBEY_BANK, ...WEATHER_BANK,
 } as const satisfies Record<string, SoundDef>;
 
 export type SoundName = keyof typeof BANK;

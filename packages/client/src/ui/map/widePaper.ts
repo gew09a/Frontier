@@ -75,7 +75,7 @@ export function wideSheet(id: DungeonId, page: HallPage): HallSheet {
   const tone = (f: FloorPiece): string => { const [a, b, c] = toneAt(((f.y + (f.rise ?? f.y)) / 2 - e.low) / span); return `rgb(${[a, b, c].map((v) => Math.round(Math.min(255, v * 1.08 + 6))).join()})`; }, here = def.floors.filter((f) => page.rooms.has(f.room)), named = (t: Tier): string | undefined => (t.sheet === 0 ? undefined : t.id);
   let out = `<rect width="100%" height="100%" fill="${DARK}"/>`;
   const land = shade(g, page, e); if (land) out += `<image href="${land}" width="${w}" height="${h}"/>`; else for (const l of def.lands ?? []) if (page.rooms.has(l.room)) out += `<path d="${path(l.outline)}" fill="#c4b48a"/>`;
-  for (const d of def.deeps ?? []) for (const sh of d.shapes ?? []) out += `<path d="${path(sh)}" fill="#20404a" opacity=".55"/>`;
+  for (const d of def.deeps ?? []) if (d.look) for (const sh of d.shapes ?? []) out += `<path d="${path(sh)}" fill="#20404a" opacity=".55"/>`;
   for (const p of g.wild) { const a = to(p.x, p.z); if (p.r > 0 && a.x > 0 && a.y > 0 && a.x < w && a.y < h) out += `<circle cx="${p1(a.x)}" cy="${p1(a.y)}" r="4" fill="#5d6a46" opacity=".7"/>`; }
   // The ground first, and whatever goes over it after that, with a dark rim so that one sees that it does.
   for (const t of g.tiers) {
