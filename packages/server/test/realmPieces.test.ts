@@ -294,7 +294,7 @@ describe.each([['Hollowdown', 'hollowdown', [...ROADSIDE, ...RIVERSIDE, ...DOWNS
       expect(late, `${m.id}: did not get there`).toBeLessThanOrEqual(1);
     }
   }, 480_000);
-  it('leave alone whoever is not meant', () => { for (const l of [5, 24]) for (const m of SIDE) { const o = out(m.id, l); o.a.run(3000); expect(o.run(), `${m.id} at ${l}`).toBeUndefined(); } }, 240_000);
+  it('leave alone whoever is not meant', () => { for (const l of meantAt > 24 ? [16, 40] : [5, 24]) for (const m of SIDE) { const o = out(m.id, l); o.a.run(3000); expect(o.run(), `${m.id} at ${l}`).toBeUndefined(); } }, 240_000);
 });
 
 describe('over a real connection', () => {
