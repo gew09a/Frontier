@@ -94,14 +94,14 @@ vLeaf = aLeaf;
   float t = uTime * 0.42 + transformed.x * 0.035 + transformed.z * 0.028, q = uTime * 1.1 + transformed.x * 0.21 + transformed.y * 0.17;
   transformed += ( vec3( uWind.x, 0.0, uWind.y ) * sin( t ) * 0.9 + vec3( 0.25, 0.35, - 0.2 ) * sin( q ) * 0.45 ) * uWind.z;
 }`);
-    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D uLeaves;\nvarying vec4 vLeaf;\nvoid main() {')
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D uLeaves;\nvarying vec4 vLeaf;\nfloat leafLit = 0.0;\nvoid main() {')
       .replace('#include <color_fragment>', /* glsl */`#include <color_fragment>
 {
   vec2 px = fwidth( vLeaf.xy ) * vec2( 1024.0, 512.0 ); float lod = max( 0.0, log2( max( max( px.x, px.y ), 1.0 ) ) - 0.9 );
   vec2 k = textureLod( uLeaves, vLeaf.xy, min( lod, 6.0 ) ).rg;
   // Far away the holes between the leaves close, or a crown would dissolve into dots.
   if ( k.g < mix( 0.50, 0.30, clamp( lod / 4.0, 0.0, 1.0 ) ) ) discard;
-  diffuseColor.rgb *= 0.40 + 1.22 * k.r;
+  diffuseColor.rgb *= 0.40 + 1.22 * k.r; leafLit = k.r;
 }`)
       .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;')
       .replace('#include <opaque_fragment>', /* glsl */`
@@ -111,6 +111,7 @@ vLeaf = aLeaf;
   outgoingLight += diffuseColor.rgb * vec3( 1.30, 1.42, 0.42 ) * directionalLights[ 0 ].color * vLeaf.w * ( 0.10 + 0.85 * under + 0.95 * into * into );
 }
 #endif
+${PLAIN ? 'outgoingLight = max( outgoingLight, mix( vec3( 0.050, 0.092, 0.026 ), vec3( 0.150, 0.250, 0.055 ), leafLit * ( 0.45 + 0.55 * vLeaf.w ) ) * ( 1.0 - 0.86 * uDark ) ); // Few lights are lit for weak machines, and none from below.' : ''}
 #include <opaque_fragment>`);
     // The leaves are what keeps the light off; how much of it gets to each of them they know themselves.
     s.fragmentShader = FAR_OFF(s.fragmentShader).replace('if ( uGiant.w > 0.0 )', 'if ( false )');
