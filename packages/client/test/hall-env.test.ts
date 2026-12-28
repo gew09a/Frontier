@@ -8,6 +8,7 @@ import { createDungeon } from '../src/render/env/dungeon/index.ts';
 import { roofOver, roofsOf } from '../src/render/env/dungeon/roofs.ts';
 import { sightSteps } from '../src/render/env/dungeon/sight.ts';
 import { boxOf } from '../src/render/env/dungeon/flat.ts';
+import { surfaceUniforms, viewFocus, worldUniforms } from '../src/render/materials/index.ts';
 import { LOOKS } from '../src/render/env/dungeon/looks/index.ts';
 import { QuickBatch } from '../src/render/env/quickBatch.ts';
 
@@ -106,3 +107,9 @@ describe('whoever stands in the light', () => {
     expect(stand(9, 0.05).rest).toBeGreaterThan(0.45); expect(stand(9, 2.4).rest).toBeLessThan(0.75); expect(stand(9, 2.4).rest).toBeGreaterThan(stand(9, 0.8).rest);
   });
 });
+
+it.each(DUNGEON_IDS)('%s, built ahead and thrown away again, leaves the picture of whoever is outside as it is', (id) => {
+  const shared = () => JSON.stringify([worldUniforms.uHaze.value, worldUniforms.uHazeSun.value, worldUniforms.uFogNorth.value, worldUniforms.uWind.value, surfaceUniforms.uWet.value, viewFocus.on]);
+  worldUniforms.uHaze.value.set(0.1, 0.2, 0.3, 0.4); surfaceUniforms.uWet.value = 0.77; viewFocus.on = true; const was = shared();
+  createDungeon(dungeonZone(DUNGEONS[id])).dispose(); expect(shared()).toBe(was); worldUniforms.uHaze.value.set(0, 0, 0, 0); surfaceUniforms.uWet.value = 0.6; viewFocus.on = false;
+}, 120_000);

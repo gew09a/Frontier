@@ -52,7 +52,7 @@ export interface Inside { name: string; at: V3; r: number; /** From so many metr
 /** A model in its place, and what stands for it further off than `lod` metres from the eye; nothing of it beyond `hide`. */
 export interface Shape3 { name?: string; geo: THREE.BufferGeometry; plain?: THREE.BufferGeometry; lod?: number; hide?: number }
 export interface Part { readonly name: string; readonly at: V3; readonly r: number; /** Triangles near and far, and from where on. */ readonly full: number; readonly plain: number | null; readonly lod: number; readonly hide: number }
-export interface PlaceView { readonly object: THREE.Group; /** With the great light in it: for people, water and small things. */ readonly light: LightAt; /** Rock and masonry; and the rock alone, for whoever knows the walls better. */ readonly field: Field; readonly bare: Field; readonly fog: THREE.Color; readonly counts: Record<string, number>; /** What it is put together from: to be weighed (docs/dungeon-looks.md, What it costs). */ readonly parts: readonly Part[]; /** From here one sees nothing of the great water. */ blind(yes: boolean): void; /** Without what costs most and says least: the light one sees in the air. */ spare(yes: boolean): void; /** Goes on furnishing for so many milliseconds; what somebody at this place could see is there afterwards in any case. */ tend(x: number, z: number, ms: number): void; /** `air`: how it is where one stands, if that is not everywhere the same. */ update(time: number, eye: THREE.Vector3, air?: Haze): void; readonly falls: readonly FallView[]; dispose(): void }
+export interface PlaceView { readonly object: THREE.Group; /** With the great light in it: for people, water and small things. */ readonly light: LightAt; /** Rock and masonry; and the rock alone, for whoever knows the walls better. */ readonly field: Field; readonly bare: Field; readonly fog: THREE.Color; readonly counts: Record<string, number>; /** What it is put together from: to be weighed (docs/dungeon-looks.md, What it costs). */ readonly parts: readonly Part[]; /** From here one sees nothing of the great water. */ blind(yes: boolean): void; /** So far one sees at the most, and so many times further off than usual things change into their plain dress. */ see(ends: number, nearer: number): void; /** Without what costs most and says least: the light one sees in the air. */ spare(yes: boolean): void; /** Goes on furnishing for so many milliseconds; what somebody at this place could see is there afterwards in any case. */ tend(x: number, z: number, ms: number): void; /** `air`: how it is where one stands, if that is not everywhere the same. */ update(time: number, eye: THREE.Vector3, air?: Haze): void; readonly falls: readonly FallView[]; /** Nobody is here any more: what the whole picture shares belongs to the next place. */ leave(): void; dispose(): void }
 export interface Haze { hue: THREE.Color; thick: number; low: number; thins: number; top: number }
 
 const CHUNK = 28;
@@ -170,12 +170,12 @@ export function* placeSteps(p: Place): Steps<PlaceView> {
     first.frustumCulled = false; first.renderOrder = -1000; first.name = 'first look'; first.onBeforeRender = (gl) => { key.draw(gl); first.visible = false; }; object.add(first);
   }
   for (const o of [...batches, river?.object, ...falls.map((f) => f.object)]) o?.traverse((q) => q.layers.enable(IN_WATER));
-  hang = (b) => { batches.push(b); b.layers.enable(IN_WATER); object.add(b); };
+  let limit: [number, number] = [Infinity, 1];
+  hang = (b) => { batches.push(b); [b.ends, b.nearer] = limit; b.layers.enable(IN_WATER); object.add(b); };
   let busy: { job: Inside; steps: Steps<void> } | null = null;
   const h = p.haze, glow = h.glow ? new THREE.Color().setStyle(h.glow.hue, THREE.LinearSRGBColorSpace) : null;
-  stoneUniforms.uBeds.value.set(p.rock.kind.beds.dip[0], p.rock.kind.beds.dip[1], 1, 0.85);
   return {
-    object, light: whole, field, bare, fog, counts, parts, falls, blind(yes) { if (mere) mere.blind = yes; }, spare(yes) { if (shaft) shaft.mesh.visible = !yes; },
+    object, light: whole, field, bare, fog, counts, parts, falls, blind(yes) { if (mere) mere.blind = yes; }, see(ends, nearer) { limit = [ends, nearer]; for (const b of batches) { b.ends = ends; b.nearer = nearer; } }, spare(yes) { if (shaft) shaft.mesh.visible = !yes; },
     tend(x, z, ms) {
       if (busy && off(busy.job, x, z) < 5) { finish(busy.steps); busy = null; }
       if (!rooms.length && !busy) return;
@@ -191,9 +191,10 @@ export function* placeSteps(p: Place): Steps<PlaceView> {
       worldUniforms.uTime.value = time;
       worldUniforms.uHaze.value.set(air?.thick ?? h.thick, air?.low ?? h.low, air?.thins ?? h.thins, air?.top ?? h.top);
       if (glow) { worldUniforms.uHazeSun.value.set(glow.r, glow.g, glow.b, h.glow!.much); worldUniforms.uHazeDir.value.set(...h.glow!.dir).normalize(); } else worldUniforms.uHazeSun.value.w = 0;
-      stoneUniforms.uNets.value.x = p.nets ?? 0;
-      shaft?.look(eye); mere?.update(fog); river?.update(fog); for (const f of falls) f.update(fog);
+      stoneUniforms.uNets.value.x = p.nets ?? 0; stoneUniforms.uBeds.value.set(p.rock.kind.beds.dip[0], p.rock.kind.beds.dip[1], 1, 0.85);
+      key?.keep(); shaft?.look(eye); mere?.update(fog); river?.update(fog); for (const f of falls) f.update(fog);
     },
-    dispose() { worldUniforms.uHaze.value.set(0, 0, 0, 0); worldUniforms.uHazeSun.value.w = 0; key?.dispose(); shaft?.dispose(); mere?.dispose(); river?.dispose(); for (const f of falls) f.dispose(); stoneUniforms.uNets.value.x = 0; for (const b of batches) b.dispose(); object.removeFromParent(); },
+    leave() { worldUniforms.uHaze.value.set(0, 0, 0, 0); worldUniforms.uHazeSun.value.w = 0; stoneUniforms.uNets.value.x = 0; },
+    dispose() { key?.dispose(); shaft?.dispose(); mere?.dispose(); river?.dispose(); for (const f of falls) f.dispose(); for (const b of batches) b.dispose(); object.removeFromParent(); },
   };
 }

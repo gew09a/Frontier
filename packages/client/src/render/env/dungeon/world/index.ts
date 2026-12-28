@@ -6,7 +6,6 @@ import { PLAIN } from '../../../graphics.ts';
 import { surfaceUniforms, viewFocus, worldUniforms } from '../../../materials/index.ts';
 import { expected } from '../../continent/detail.ts';
 import { createLightRig } from '../../lights.ts';
-import { sightEnds } from '../../quickBatch.ts';
 import { lookFrom } from '../../sight.ts';
 import { createAir } from '../air.ts';
 import { createFolk } from '../folk.ts';
@@ -55,7 +54,10 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
   const lens = closedIn(place.bare, g, (r) => def.rooms.find((q) => q.id === r)!, look.rock.seed, feet, (x, z) => (plan.place.water?.inside(x, z) && feet.y > plan.place.water.y - 1 ? plan.place.water.y : -999));
   /** Had he fallen already when one came in? Then it is all over; else one watches it. */
   let seenDown: boolean | null = null;
-  let weak = false; const bear = (level: number): void => { weak = level < 2; sightEnds.near = PLAIN ? 1 : [0.5, 0.75, 1, 1.5][level]!; place.spare(level < 1); }; bear(expected.level);
+  let weak = false, nearer = 1; const bear = (level: number): void => { weak = level < 2; nearer = PLAIN ? 1 : [0.5, 0.75, 1, 1.5][level]!; place.spare(level < 1); }; bear(expected.level);
+  // What all sceneries share is touched only while somebody stands in this one: it may be built, and thrown away again, behind the back of somebody who is outside.
+  const leave = (): void => { if (!begun) return; begun = false; viewFocus.on = false; stoneUniforms.uOut.value.w = 0; wet.value = 0.6; riverUniforms.uToll.value = 1e6; riverUniforms.uDuck.value = riverUniforms.uStill.value = 0; place.leave(); };
+  object.addEventListener('removed', leave);
   let begun = false, state: WireDungeon | null = null, clock: () => number = () => 0, lastX = Infinity, lastZ = Infinity;
   return {
     object, mood, sun: rig.sun,
@@ -70,7 +72,7 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
       worldUniforms.uWind.value.z = 0.25; worldUniforms.uFogLift.value = 0; worldUniforms.uFogNorth.value.w = 0; wet.value = 1; viewFocus.on = true; viewFocus.x = x; viewFocus.z = z;
       now.hue.lerp(h.hue, k); now.thick += (h.thick - now.thick) * k; now.low += (h.low - now.low) * k; now.thins += (h.thins - now.thins) * k; now.top += (h.top - now.top) * k;
       mood.fog.copy(now.hue); mood.sky.copy(now.hue); mood.fogNear = 16; mood.fogFar = 1.5 / Math.max(0.002, now.thick);
-      place.tend(x, z, 3); sightEnds.at = plan.sees(x, y, z); place.blind(weak || !plan.outdoors(eye.x, eye.y, eye.z)); place.update(timeSec, eye, now);
+      place.tend(x, z, 3); place.see(plan.sees(x, y, z), nearer); place.blind(weak || !plan.outdoors(eye.x, eye.y, eye.z)); place.update(timeSec, eye, now);
       // What the whole place does at once follows from the server's clock and from who has fallen: nobody has to be told.
       const down = (boss: string | undefined): boolean => boss !== undefined && state?.bosses[boss as never] === 'down', ease1 = (v: number, to: number, s: number): number => v + (to - v) * (1 - Math.exp(-dt / s)), toll = look.sky?.toll;
       if (toll) { const c = toll.clock && def.clocks?.find((q) => q.id === toll.clock!.id), w = c && state?.clocks?.[c.id], every = (down(toll.then?.boss) ? toll.then!.every : toll.every) * 1000, still = down(look.sky?.still), since = still || w?.stands !== undefined ? 1e6 : c && w ? sinceIn(c, toll.clock!.phase, clock() - w.from) : (((clock() - (state?.startedAt ?? 0)) % every) + every) % every / 1000; riverUniforms.uToll.value = since; riverUniforms.uTollAt.value.set(toll.at[0], toll.at[1], 0, 60); riverUniforms.uDuck.value = still ? 0 : Math.min(1, since / 0.12) * Math.exp(-Math.max(0, since - 0.5) * 1.6); riverUniforms.uStill.value = ease1(riverUniforms.uStill.value, still ? 1 : 0, 5); }
@@ -81,6 +83,6 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
       folk?.update(dt, clock(), state, eye);
       gates.update(dt); turns.update(dt, clock()); water.update(dt, clock(), mood.fog, mood.fogNear, mood.fogFar); live.update(dt, timeSec, x, y, z, def.rooms[0]!.id, rooms); air.update(x, y, z, mood.fog, mood.fogNear, mood.fogFar, bell?.id ?? ''); rig.follow(focus);
     },
-    dispose() { viewFocus.on = false; stoneUniforms.uOut.value.w = 0; sightEnds.at = Infinity; sightEnds.near = 1; wet.value = 0.6; object.removeFromParent(); pages?.dispose(); breath?.dispose(); folk?.dispose(); riverUniforms.uToll.value = 1e6; riverUniforms.uDuck.value = riverUniforms.uStill.value = 0; place.dispose(); things.dispose(); gates.dispose(); water.dispose(); turns.dispose(); air.dispose(); live.dispose(); rig.dispose(); },
+    dispose() { if (begun) leave(); object.removeFromParent(); pages?.dispose(); breath?.dispose(); folk?.dispose(); place.dispose(); things.dispose(); gates.dispose(); water.dispose(); turns.dispose(); air.dispose(); live.dispose(); rig.dispose(); },
   };
 }
