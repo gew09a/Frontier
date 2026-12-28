@@ -19,6 +19,7 @@ import figures as G
 import fire as Y
 import fords as W
 import forms as M
+import holes as O
 import ice as I2
 import meadow as E
 import places as P
@@ -63,7 +64,8 @@ FOOT = dict(open=0.74, thick=(26, 78), crest=30, hang=(1.7, 3.0), space=320, big
 RANGES = {'stormcrown': 1.0, 'wyrmspine': 1.0, 'highmarch': 0.55, 'skerrow': 0.35}
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
-STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('hollowdown',), ('sallowfen',), ('elderwood',), ('the gap at Highanvil',), ('amberveldt',), ('jadewater',), ('sunscar',), ('frostmere',), ('gloamwood',), ('palewaste',), ('three passes in Stormcrown',), ('the plate above Fourwinds',), ('two passes in the ice wall',), ('steps under the arrow',), ('heath and open ground',), ('dawnreach',), ('a shelf at Old Reedwick',)]
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('hollowdown',), ('sallowfen',), ('elderwood',), ('the gap at Highanvil',), ('amberveldt',), ('jadewater',), ('sunscar',), ('frostmere',), ('gloamwood',), ('palewaste',), ('three passes in Stormcrown',), ('the plate above Fourwinds',), ('two passes in the ice wall',), ('steps under the arrow',), ('heath and open ground',), ('dawnreach',), ('a shelf at Old Reedwick',),
+          ('the harbour in the cliffs',)]
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
@@ -861,6 +863,10 @@ DRAWN = {'hollowdown': downs.land, 'sallowfen': fens.land, 'elderwood': woods.la
 FLOORS = {'a shelf at Old Reedwick': [('sallowfen', -3036, 4492, 58, 38, 0, 0.45)]}
 
 
+# Valleys and coves cut into finished countries for a dungeon that lies in them, as large outside as inside (holes.py).
+HOLES = {'the harbour in the cliffs': 'wreckers_deep'}
+
+
 def anew(done, say, grows, base):
     """Stage by stage. $WORLDGEN_STAGE=2 takes the first stage from the cache, $WORLDGEN_LAST=2 stops after the second.
     `grows` says what grows on a land, `base` what grew on it before."""
@@ -877,6 +883,14 @@ def anew(done, say, grows, base):
             say('stage', k, *on)
             for country, *what in FLOORS[on[0]]:
                 out = drawn.shelf(out, Window(out['people']['region'], (country,), ()), *what)
+            with open(path, 'wb') as f:
+                pickle.dump(out, f, protocol=4)
+        elif on[0] in HOLES:
+            say('stage', k, *on)
+            was = out['people']['h']
+            out, about = O.cut(out, HOLES[on[0]], say)
+            fresh = grows(dict(done, **{q: out[q] for q in ('people', 'water', 'shape')}, sculpt=dict(out, new=out.get('all', out['new']))))['maps']
+            out['maps'] = O.maps(out, about, was, fresh, out.get('maps') or base)
             with open(path, 'wb') as f:
                 pickle.dump(out, f, protocol=4)
         elif on[0] in FACES:
@@ -935,7 +949,7 @@ def anew(done, say, grows, base):
                 out['water'] = dict(out['water'], rivers=[dict(r, no=i) for i, r in enumerate(out['water']['rivers'])])
             with open(path, 'wb') as f:
                 pickle.dump(out, f, protocol=4)
-        made += tuple(r for r in on if r not in GAPS and r not in FACES and r not in FLOORS)
+        made += tuple(r for r in on if r not in GAPS and r not in FACES and r not in FLOORS and r not in HOLES)
     # The first stages stay as they are in the cache; what follows is done to all of them together.
     return out if 'maps' in out else levelled(out, made, say)
 
