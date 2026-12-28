@@ -30,6 +30,8 @@ export interface LifeSource {
   owns?(x: number, z: number): boolean;
   /** Stronger: somebody lives here now, and no other source puts anything hostile on this ground. */
   home?(x: number, z: number): boolean;
+  /** Trouble: it asks nobody whose home that is. */
+  anywhere?: true;
   /** For caves (shared/caves/under.ts). The others are asked about the land only: below it they would find the same country once more, and put wolves into the rock. */
   below?: boolean;
 }
@@ -213,7 +215,7 @@ function refresh(zone: Zone, life: RegionLife, c: LiveCell): void {
     // One source with a mistake in it must not leave the country empty.
     try {
       const has = s.cell(c.cx, c.cz, zone);
-      for (const e of has?.spawns ?? []) if ((s !== life.wild || !life.sources.some((o) => o.owns?.(e.x, e.z))) && !life.sources.some((o) => o !== s && o.home?.(e.x, e.z))) spawns.set(`${s.id}/${c.cx},${c.cz}/${e.key}`, e);
+      for (const e of has?.spawns ?? []) if ((s !== life.wild || !life.sources.some((o) => o.owns?.(e.x, e.z))) && (s.anywhere || !life.sources.some((o) => o !== s && o.home?.(e.x, e.z)))) spawns.set(`${s.id}/${c.cx},${c.cz}/${e.key}`, e);
       for (const f of has?.figures ?? []) figures.set(`${s.id}/${c.cx},${c.cz}/${f.key}`, f);
     } catch (err) { zone.faults.push({ what: `life of ${s.id} in cell ${c.cx}, ${c.cz}`, e: null, err }); }
   }

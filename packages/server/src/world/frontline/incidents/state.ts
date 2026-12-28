@@ -12,6 +12,7 @@ export interface TroubleHere {
 export interface Live {
   /** Who has had a hand in it, by entity id, and when last. */ hands: Map<number, number>;
   /** People there now; who has come out while they were at it, and when the next do. */ people: number; pressed: Set<number>; pressAt: number;
+  /** What stands there and has been hit: how much of it was left, and when that was. */ hit: Map<number, { hp: number; at: number }>;
   /** What stands there, as text: when it changes the cells round it are asked again. */ life: string;
 }
 const all = new WeakMap<Zone, TroubleHere>();

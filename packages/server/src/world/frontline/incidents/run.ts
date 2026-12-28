@@ -22,7 +22,7 @@ import { ON_TROUBLE, setTrouble, troubleIn, type Live, type TroubleHere } from '
  * and hear who is there; what comes out of it becomes posts, creatures and company for whoever is near, and deeds for the war.
  */
 const STEP_MS = 1000, /** Whoever had a hand in it so long ago has gone on to something else. */ LATELY_MS = 12 * 60_000;
-const freshLive = (): Live => ({ hands: new Map(), people: 0, pressed: new Set(), pressAt: 0, life: '' });
+const freshLive = (): Live => ({ hands: new Map(), people: 0, pressed: new Set(), pressAt: 0, hit: new Map(), life: '' });
 export const liveOf = (h: TroubleHere, id: number): Live => { let l = h.live.get(id); if (!l) h.live.set(id, l = freshLive()); return l; };
 
 /** Something somebody has done, or ordered. */

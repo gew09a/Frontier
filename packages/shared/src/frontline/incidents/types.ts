@@ -12,7 +12,7 @@ export interface StageDef {
   /** On the map and on the board over the place, and what is to be done there. */ name: string; todo: string;
   /** What has to go: each by itself. Metres right of the middle and ahead of it, and which way it looks. */ parts: { who: Who; at: readonly (readonly [x: number, z: number, yaw: number])[] };
   /** Who is about, in groups that fight together, and so far from the middle. */ guards: readonly (readonly Who[])[]; far: number;
-  /** Who comes while somebody is at it: so many for one person, at most so many at once, and how often. Everybody more is worth `perPerson` of it again. */ press: { who: readonly Who[]; men: number; most: number; every: number } | null;
+  /** Who comes while somebody is at it: so many for one person, at most so many at once, and how often. Everybody more is worth `perPerson` of it again. */ press: { who: readonly Who[]; men: number; most: number; every: number; /** They go on coming between one part and the next: no breath before it is over. */ on?: true } | null;
   /** Comes out when only so many parts are left, and has to fall as well. */ keeper: { who: Who; left: number } | null;
   does: { harm: Harm; n: number; every: number } | null;
   /** Left alone for so long it is the next stage; or, if there is none, it is over by itself. Null: it stays. */ until: number | null;

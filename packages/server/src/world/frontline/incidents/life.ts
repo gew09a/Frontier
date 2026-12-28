@@ -27,6 +27,6 @@ export const troubleLife = (h: TroubleHere): LifeSource => {
   return {
     id: 'trouble',
     cell(cx, cz) { const spawns = h.q.list.flatMap((t) => of(t).filter((q) => cell(q.x) === cx && cell(q.z) === cz)); return spawns.length ? { spawns } : null; },
-    owns: near, home: near,
+    owns: near, home: near, anywhere: true,
   };
 };

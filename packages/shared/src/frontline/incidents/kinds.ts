@@ -11,11 +11,11 @@ export const TROUBLES: Readonly<Record<TroubleKind, TroubleDef>> = {
     kind: 'rift', where: 'rift', when: ['front', 'pacified'], share: 3, rest: 2 * HOUR, face: 'front:door_holder',
     stages: [
       { name: 'A Tear in the Air', todo: 'Break the posts that hold it open', parts: { who: 'front:tear_post', at: [[10.4, 1.2, 1.46], [0.4, -10.6, 3.1], [-10.4, -0.8, -1.65]] }, guards: [['front:husk', 'front:husk'], ['front:husk', 'front:left_behind']], far: 19,
-        press: { who: ['front:husk', 'front:ash_flock', 'front:left_behind'], men: 2, most: 3, every: 32 * S }, keeper: null, does: null, until: HOUR, pays: { deeds: 160, best: 2, other: 0, stuff: 6 } },
+        press: { who: ['front:husk', 'front:ash_flock', 'front:left_behind'], men: 2, most: 3, every: 36 * S }, keeper: null, does: null, until: HOUR, pays: { deeds: 160, best: 2, other: 0, stuff: 6 } },
       { name: 'A Wide Tear', todo: 'Break the posts, and whoever minds', parts: { who: 'front:tear_post', at: [[10.4, 1.2, 1.46], [0.4, -10.6, 3.1], [-10.4, -0.8, -1.65]] }, guards: [['front:husk', 'front:husk'], ['front:husk', 'front:left_behind'], ['front:husk', 'front:ash_flock', 'front:ash_flock']], far: 21,
         press: { who: ['front:husk', 'front:left_behind', 'front:husk', 'front:ash_flock'], men: 2, most: 4, every: 28 * S }, keeper: { who: 'front:lamp_eater', left: 1 }, does: { harm: 'haunt', n: 1, every: 12 * MIN }, until: 35 * MIN, pays: { deeds: 280, best: 3, other: 1, stuff: 8 } },
       { name: 'An Open Door', todo: 'Break the posts and bring down whoever holds the door', friends: true, parts: { who: 'front:tear_post', at: [[10.4, 1.2, 1.46], [0.4, -10.6, 3.1], [-10.4, -0.8, -1.65]] }, guards: [['front:husk', 'front:husk'], ['front:husk', 'front:left_behind'], ['front:husk', 'front:husk'], ['front:lamp_eater']], far: 23,
-        press: { who: ['front:husk', 'front:husk', 'front:left_behind', 'front:ash_flock'], men: 3, most: 5, every: 26 * S }, keeper: { who: 'front:door_holder', left: 1 }, does: { harm: 'breach', n: 5, every: 30 * MIN }, until: null, pays: { deeds: 450, best: 5, other: 3, stuff: 12 } },
+        press: { who: ['front:husk', 'front:husk', 'front:left_behind', 'front:ash_flock'], men: 2, most: 4, every: 28 * S, on: true }, keeper: { who: 'front:door_holder', left: 1 }, does: { harm: 'breach', n: 5, every: 30 * MIN }, until: null, pays: { deeds: 450, best: 5, other: 3, stuff: 12 } },
     ],
   },
   // The old one of the country comes home to its den and does not eat alone.
@@ -44,5 +44,7 @@ export const TROUBLE_PACE = {
   /** So many places of ours besides the one at the portal, before anything of this begins. */ nodes: 1,
 } as const;
 export const stageNow = (t: { kind: TroubleKind; stage: number }): (typeof TROUBLES)[TroubleKind]['stages'][number] => { const s = TROUBLES[t.kind].stages; return s[Math.min(t.stage, s.length - 1)]!; };
-/** So much more of everything for so many people. */
+/** So much thicker is a post for so many people. */
+export const thickFor = (people: number): number => 1 + (Math.max(1, Math.min(TROUBLE_PACE.mostPeople, people)) - 1) * 0.8;
+/** So many more come for so many people. */
 export const crowdOf = (people: number): number => 1 + (Math.max(1, Math.min(TROUBLE_PACE.mostPeople, people)) - 1) * TROUBLE_PACE.perPerson;
