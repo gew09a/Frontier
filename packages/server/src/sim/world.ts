@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { CLASSES, MAX_LEVEL, NODES, applyXp, isOverHead, isUnder, layTownsAt, mulberry32, nodeAt, resolveCollisions, starterGear, townsToLay, trueX, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { AT_HOME, CLASSES, MAX_LEVEL, NODES, applyXp, isOverHead, isUnder, layTownsAt, mulberry32, nodeAt, resolveCollisions, starterGear, townsToLay, trueX, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { LoadedCharacter } from '../db/state.ts';
 import { guardArrival } from './combat/arrival.ts';
 import { recalcStats } from './combat/progression.ts';
@@ -20,6 +20,8 @@ import { createParties, leaveWorldParty, rejoinParty, tendParties, whoIs, type P
 import { settleTowns } from '../world/settlements/run.ts';
 import { townAt } from '../world/settlements/towns.ts';
 import { settleWar } from '../world/war/run.ts';
+import { settleFront } from '../world/frontline/settle.ts';
+import { beginOnTheShore } from '../world/frontline/begin.ts';
 import { openCaves } from '../world/caves.ts';
 import { moveIn, surveyRealm } from '../world/realm/settle.ts';
 import { settleVale } from '../world/vale/folk.ts';
@@ -79,7 +81,8 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
   if (vale) { settleVale(vale); settleCrafts(vale); }
   const land = zones.get('continent');
   // The hubs say where their waystones stand before these are put up, and move in afterwards. Settlements come last: they keep clear of all of them.
-  if (land) {
+  if (land && !AT_HOME) settleFront(land, { store: o.store, snapshot: o.snapshot });
+  else if (land) {
     surveyRealm();
     // Every town is laid out once. Better now, while nobody is there, than in the tick in which somebody comes over the hill.
     // A few milliseconds at a time: those who are there already have ticks to be kept.
@@ -102,8 +105,8 @@ export function createWorld(defs: readonly ZoneDef[], seed: number, now: number,
     if (land.towns) townAt(land.towns, land.def.spawn.x, land.def.spawn.z);
   }
   // Whoever starts on the training ground stays there: the bare sandbox is exactly that.
-  if (startZone !== sandbox) { addStones(zones); linkAldermark(zones); }
-  addEntrances(zones);
+  if (AT_HOME && startZone !== sandbox) { addStones(zones); linkAldermark(zones); }
+  if (AT_HOME) addEntrances(zones);
   return { zones, copies: createCopies(), parties: createParties(), seed, tick: 0, now, startZone, living };
 }
 
@@ -230,6 +233,7 @@ export function spawnPlayer(zone: Zone, name: string, classId: ClassId): PlayerE
   const p = createPlayer(zone.nextId(), name, classId, 1, at.x, at.z, at.yaw, zone.collision);
   p.lastInputAt = zone.now;
   if (zone.vale) { beginInVale(p); dressForTheRoad(p); }
+  if (zone.front) beginOnTheShore(zone, p);
   addEntity(zone, p);
   return p;
 }
@@ -299,11 +303,13 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   p.ways = state.ways;
   p.finds = state.finds;
   p.crafts = state.crafts;
+  if (state.front) p.front = state.front;
   // Checked with the rules of today when it was read (see db/talents.ts).
   p.talents = state.talents;
   if (state.bar) { p.self.bar = state.bar; p.barSaved = true; }
   // The very first time, for those who begin in Briarvale.
   if (zone.vale && state.at === null && state.skills === null) { beginInVale(p); dressForTheRoad(p); } else refreshBuild(p);
+  if (zone.front && state.at === null) beginOnTheShore(zone, p);
   p.hound = p.build.known.call_hound !== undefined;
   if (world.living) dropStaleQuests(world.living, p);
   recalcStats(p);

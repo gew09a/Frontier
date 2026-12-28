@@ -1,7 +1,8 @@
 import { hypot } from '../exact.ts';
 import type { RegionId } from '../continent/api.ts';
 import type { HoldDef, HoldId, HoldKind } from './types.ts';
-import { isHere } from '../which.ts';
+import { AT_HOME } from '../which.ts';
+import { FRONT_HOLDS } from '../frontline/holds.ts';
 
 /**
  * Every hold of the Host on the Aldermark. The spots were found by scripts/war/place.ts (sites of the land, roads,
@@ -213,7 +214,7 @@ const ALL: readonly Row[] = [
   hold('riven', 'camp', 'shifting_tents', 'Shifting Tents', 3364, -648, -2.22, 26, 50, 'fort_plumbline'),
 ];
 
-const ROWS = ALL.filter((r) => isHere(r.region));
+const ROWS: readonly Row[] = AT_HOME ? ALL : FRONT_HOLDS;
 export const HOLDS: readonly HoldDef[] = ROWS.map(({ from: _, ...h }) => ({ ...h, feeds: ROWS.filter((r) => r.from === h.id).map((r) => r.id) }));
 const byId = new Map(HOLDS.map((h) => [h.id, h])), from = new Map(ROWS.map((r) => [r.id, r.from]));
 export const holdDef = (id: HoldId): HoldDef | undefined => byId.get(id);

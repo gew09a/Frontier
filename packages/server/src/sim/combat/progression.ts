@@ -22,7 +22,7 @@ export const setXpRate = (p: PlayerEntity, factor: number): void => { rates.set(
 export const xpRateOf = (p: PlayerEntity): number => rates.get(p) ?? 1;
 
 export function grantXp(zone: Zone, p: PlayerEntity, amt: number, reason: 'kill' | 'quest' | 'objective' | 'discovery'): void {
-  if (amt <= 0 || p.level >= MAX_LEVEL) return;
+  if (amt <= 0 || p.level >= MAX_LEVEL || zone.front) return;
   amt = Math.round(amt * (rates.get(p) ?? 1));
   emitAt(zone, { e: 'xp', amt, reason }, p.move.x, p.move.z, p.id);
   const next = applyXp(p.level, p.self.xp, amt);

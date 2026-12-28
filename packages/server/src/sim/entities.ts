@@ -1,5 +1,5 @@
 import {
-  CARRY_SPEED, CLASSES, FLYING, ON_FOOT, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, emptyGear, enemyStats, playerStats, plainBuild, untaughtKnown, talentMods, visibleGear, xpToNext, NO_TALENTS, defaultBar,
+  AT_HOME, CARRY_SPEED, CLASSES, FLYING, ON_FOOT, PLAYER_RADIUS, PLAYER_SPEED, createMoveState, createThreatTable, emptyGear, enemyStats, playerStats, plainBuild, untaughtKnown, talentMods, visibleGear, xpToNext, NO_TALENTS, defaultBar,
   type AuraMods, type Doing, type ClassId, type CollisionWorld, type CombatStats, type EnemyDef, type EntityFull, type EntityKind, type EntityState, type FindDef, type FixtureDef, type InteractableId, type InventoryState, type MobAffix,
   type PlaceId, type Build, type ItemInstance, type Talents, type Known, type MoveState, type PersonDef, type ThingDef, type NodeId, type SceneryId, type SelfState, type ServerMsg, type ThreatTable, type WireAura, type WireCast, type WornGear, type ZoneId, RIDE, isSteed,
 } from '@frontier/shared';
@@ -9,6 +9,7 @@ import { createPlayerControl, type PlayerControl } from './control.ts';
 import { EMPTY_QUESTS, type QuestLogState } from '../world/types.ts';
 import { NO_CRAFTS, type CraftNode, type CraftState, type Station } from '@frontier/shared/crafts';
 import { NO_FINDS, type FindLog } from '../world/finds/log.ts';
+import { NOBODY_YET, type FrontPerson } from '../world/frontline/types.ts';
 import type { OwnTools } from '../dev/desk.ts';
 import type { TownRole } from '../world/settlements/people.ts';
 import type { HoldRole } from '../world/war/types.ts';
@@ -96,6 +97,8 @@ export interface PlayerEntity extends EntityBase {
   /** What a trainer has taught them; null for those who never met one (see world/vale/training.ts). Replaced, never mutated. */
   skills: Known | null;
   /** Points put into talents (see world/talents.ts). Replaced, never mutated. */
+  /** Second world only: deeds and what he has woken. Null everywhere else. Replaced as a whole, never changed. */
+  front: FrontPerson | null;
   talents: Talents;
   /** Class, abilities and talents in one: what resolveAbility asks for. Made anew whenever any of them changes. */
   build: Build;
@@ -276,7 +279,7 @@ export function createPlayer(id: number, name: string, classId: ClassId, level: 
       stats: shownStats(stats), threat: 0, queued: null, known, talents: NO_TALENTS, bar: defaultBar(known), pet: null,
     },
     inv: { bag: [], gear: emptyGear(), total: {}, coins: 0, goods: {} },
-    bank: [], bankOpen: null, tales: NO_TALES, finds: NO_FINDS, crafts: NO_CRAFTS, skills: null, talents: NO_TALENTS, build: plainBuild(classId, known), barSaved: false, hound: false, procReady: new Map(), seen: [], shop: null, trainerOpen: null, meal: 0,
+    bank: [], bankOpen: null, tales: NO_TALES, finds: NO_FINDS, crafts: NO_CRAFTS, front: AT_HOME ? null : NOBODY_YET, skills: null, talents: NO_TALENTS, build: plainBuild(classId, known), barSaved: false, hound: false, procReady: new Map(), seen: [], shop: null, trainerOpen: null, meal: 0,
     zoneId: 'sandbox', zoneKey: 'sandbox', outside: null, party: null, quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, mount: null, haste: 1, ways: [], god: false, aboard: false, own: null, control: createPlayerControl(), outbox: [], viewReset: false,
   };
 }

@@ -5,6 +5,7 @@ import { div, h } from '../../ui/dom.ts';
 import { installIcons } from '../../ui/icons/index.ts';
 import { hudScale } from '../../ui/prefs.ts';
 import type { Problem } from './text.ts';
+import { createWorldChoice } from '../worlds.ts';
 
 /** One state of the panel in front of the world: log in, choose a character... */
 export interface Screen {
@@ -32,6 +33,7 @@ export function createShell(root: HTMLElement): Shell {
   const el = div('hud acct', root);
   const side = div('acct__side', el);
   h('h1', 'acct__logo', side, { text: 'Frontier' });
+  createWorldChoice(side);
   const panel = h('section', 'win acct__panel', side);
   const head = div('win__head', panel);
   const title = h('h2', 'win__title', head);

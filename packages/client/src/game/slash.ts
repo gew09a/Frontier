@@ -1,4 +1,5 @@
-import type { DevCommand } from '@frontier/shared';
+import { AT_HOME, type DevCommand } from '@frontier/shared';
+import { FRONT_PLAN } from '@frontier/shared/frontline';
 import type { Look } from '../render/materials/look.ts';
 import { GEAR_HELP, readGearSlash } from './gearSlash.ts';
 import { lookCalled, worldCalled } from './looks.ts';
@@ -38,8 +39,18 @@ export function readSlash(line: string): Slash | null {
     case 'god': return { t: 'dev', cmd: { k: 'god', on: rest !== 'off' } };
     case 'town': return readTown(words);
     case 'hold': return readHold(words);
+    case 'node': return AT_HOME ? bad('There are nodes only in The Crossing.') : readNode(words);
     default: return readGearSlash(name.toLowerCase(), words) ?? bad(`There is no /${name}. /help lists what there is.`);
   }
+}
+
+/** `/node list`, `/node goto n3`, `/node goto bellows`: before the gate of a node of the second world. */
+function readNode(words: readonly string[]): Slash {
+  const all = FRONT_PLAN.nodes, want = words.slice(1).join(' ').toLowerCase().replace(/^the /, '');
+  if (words[0]?.toLowerCase() !== 'goto') return { t: 'say', text: all.map((n) => `${n.id} ${n.name}`).join(', ') };
+  const n = all.find((o) => o.id === want || o.id === `n${want}`) ?? all.find((o) => o.name.toLowerCase().replace(/^the /, '').startsWith(want));
+  if (!want || !n) return bad('Which one? /node goto n0 to n8, or a name');
+  return { t: 'dev', cmd: n.ring === 0 ? { k: 'goto', to: n.name } : { k: 'hold', do: 'goto', id: n.id } };
 }
 
 const TOWN_DEEDS = ['found', 'claim', 'finish', 'remove', 'raid', 'goto', 'stage', 'activity', 'treasury', 'days', 'standing'] as const;

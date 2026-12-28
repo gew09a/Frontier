@@ -1,0 +1,9 @@
+.worlds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
+.worlds[hidden] { display: none; }
+.worlds .worlds__one { position: relative; padding: 12px 14px 11px; border: 1px solid #5b4a33; border-radius: 4px; background: linear-gradient(#2a2430ee, #1a1620ee); color: #cdbfa6; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 2px 8px #0008; }
+.worlds .worlds__one--frontline { background: linear-gradient(#33211fee, #1b1214ee); }
+.worlds .worlds__one:hover, .worlds .worlds__one:focus-visible { border-color: #d79f45; color: #f2e6cf; outline: none; }
+.worlds .worlds__one.is-on { border-color: #e2b25c; box-shadow: 0 0 0 1px #e2b25c, 0 2px 12px #000a; color: #f6ecd8; cursor: default; }
+.worlds .worlds__name { font-size: 18px; font-weight: 600; letter-spacing: 0.02em; }
+.worlds .worlds__line { margin-top: 3px; font-size: 12.5px; line-height: 1.35; opacity: 0.86; }
+.worlds.is-going { opacity: 0.6; pointer-events: none; }

@@ -32,4 +32,4 @@ const OF: Readonly<Record<RegionId, CultureId>> = {
   hollowdown: 'vale', sallowfen: 'marsh', elderwood: 'vale', skerrow: 'coast', dawnreach: 'vale', highmarch: 'highland', amberveldt: 'steppe', jadewater: 'jungle',
   sunscar: 'desert', frostmere: 'north', gloamwood: 'gloom', palewaste: 'north', cinderlands: 'ash', stormcrown: 'highland', wyrmspine: 'ash', riven: 'ash',
 };
-export const cultureOf = (r: RegionId): Culture => CULTURES[OF[r]];
+export const cultureOf = (r: RegionId): Culture => CULTURES[OF[r] ?? 'steppe'];

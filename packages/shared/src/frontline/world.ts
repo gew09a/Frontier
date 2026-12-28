@@ -31,5 +31,5 @@ export const FRONT_COUNTRIES: readonly RegionDef[] = [
 ];
 
 export const FRONTLINE: WorldDef = {
-  id: 'frontline', name: 'The Crossing', blurb: 'Our world is lost. This one is taken. Begins at the portal.', land: 'The Far Shore', start: ['threshold'], countries: FRONT_COUNTRIES,
+  id: 'frontline', name: 'The Crossing', blurb: 'Our world is lost. This one is taken. Begins at the portal.', land: 'The Far Shore', start: ['n0', 'threshold'], countries: FRONT_COUNTRIES,
 };

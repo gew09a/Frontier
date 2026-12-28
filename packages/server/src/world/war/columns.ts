@@ -41,7 +41,7 @@ const BEAT_M = 2600, LEAST_M = 420, SAMPLE_M = 24, SQUARE_M = 48;
 const CROSSING_M = 144;
 const OFF_STONE_M = 75, OFF_HUB_M = 45, OFF_PERSON_M = 38;
 function quietPlaces(): { x: number; z: number; r: number }[] {
-  return [...waystoneSites().map((s) => ({ ...waystoneAt(s), r: OFF_STONE_M })), ...BOOKS.flatMap((b) => planOf(b.id)!.safe.map((s) => ({ x: s.x, z: s.z, r: s.r + (s.town ? OFF_HUB_M : OFF_PERSON_M) })))];
+  return [...waystoneSites().map((s) => ({ ...waystoneAt(s), r: OFF_STONE_M })), ...BOOKS.flatMap((b) => (planOf(b.id)?.safe ?? []).map((s) => ({ x: s.x, z: s.z, r: s.r + (s.town ? OFF_HUB_M : OFF_PERSON_M) })))];
 }
 /** What is left of a way where nobody minds, in pieces of a beat at most. */
 function beats(w: Way, quiet: readonly { x: number; z: number; r: number }[], from = 0): Way[] {
