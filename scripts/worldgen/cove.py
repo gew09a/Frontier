@@ -8,7 +8,7 @@ from native import fbm
 from relief import SEED, smooth
 
 
-def cut(h, water, roads, say):
+def cut(h, water, roads, say, _still=None):
     n = numbers('wreckers_deep')
     # Its maker's points are up to seventy metres apart; between them the edge bends in and out by some metres.
     p = dense(n['rim'], closed=False)

@@ -108,7 +108,7 @@ def weathered(w, opening, room=4):
 def cut(out, name, say):
     """The land with that hole in it: heights, waters and sites. The maps are made by the stage (sculpt.py)."""
     p, n = out['people'], numbers(name)
-    h, rivers, about = importlib.import_module(n['module']).cut(p['h'], out['water']['rivers'], p['roads'], say)
+    h, rivers, about = importlib.import_module(n['module']).cut(p['h'], out['water']['rivers'], p['roads'], say, (out['water']['lakes'], out['maps']['lake']))
     door, sites = n['door'], []
     for q in p['sites']:
         if q['id'] == name:
@@ -121,7 +121,7 @@ def cut(out, name, say):
         sites.append(q)
     moved = np.abs(h - p['h']).max(), int((np.abs(h - p['h']) > 0.01).sum())
     say(f'  {name}: {moved[1]} cells, at most {moved[0]:.0f} m')
-    return dict(out, people=dict(p, h=h, sites=sites), water=dict(out['water'], rivers=rivers)), about
+    return dict(out, people=dict(p, h=h, sites=sites), water=dict(out['water'], rivers=rivers, lakes=[*out['water']['lakes'], *about.get('lakes', [])])), about
 
 
 def maps(out, about, was, fresh, base):
@@ -150,6 +150,12 @@ def maps(out, about, was, fresh, base):
         a = np.zeros((n, n), np.uint8)
         cv2.fillPoly(a, [np.round((np.array(about['sea']) + HALF) / (2 * HALF / (n - 1)) * 16).astype(np.int32)], 1, shift=4)
         now['lake'][(a > 0) & (low < 0.3)] = 255
+    if 'still' in about:
+        # Which standing water a cell has: -1 what it had, 0 none, 255 the sea.
+        r, c, ids = about['still']
+        whole = np.full((2 * n - 1, 2 * n - 1), -1, np.int16)
+        whole[r, c] = ids
+        now['lake'] = np.where(whole[::2, ::2] >= 0, whole[::2, ::2], now['lake']).astype(np.uint8)
     for line, half in about['open']:
         for (x0, z0, *_), (x1, z1, *_) in zip(line, line[1:]):
             t = np.clip(((xs - x0) * (x1 - x0) + (zs - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2 + 1e-9), 0, 1)

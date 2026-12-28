@@ -8,7 +8,7 @@ from holes import CELL, Part, dense, numbers, raised, weathered
 from relief import smooth
 
 
-def cut(h, water, roads, say):
+def cut(h, water, roads, say, _still=None):
     n = numbers('silkfall')
     every = [q for o in n['rims'] for q in o['rim']]
     w = Part(h, [q[:2] for q in every] + [q[:2] for q in n['fall']['river']])
