@@ -39,11 +39,12 @@ export function layFloors(m: Mason, t: Tier, which: (room: string) => boolean): 
   const list = t.pieces, own = ownParts(list);
   for (const [i, p] of list.entries()) {
     if (!which(p.room)) continue;
-    const kind = pavingOf(p.paving), up = climb(p, t), middle = [p.shape.reduce((s, q) => s + q[0], 0) / p.shape.length, p.shape.reduce((s, q) => s + q[1], 0) / p.shape.length] as const,
-      // Right on the outline there may be no floor any more, only the deep: asked a finger's breadth inside.
+    const kind = pavingOf(p.paving), up = climb(p, t), middle: [number, number] = [0, 0],
+      // Right on the outline there may be no floor any more, only the deep: asked a finger's breadth inside this very part (the middle of the whole piece may lie in a hole).
       h = (x: number, z: number): number => { const dx = middle[0] - x, dz = middle[1] - z, l = Math.hypot(dx, dz) || 1, e = Math.min(1, 0.03 / l), s = t.at(x + dx * e, z + dz * e) ?? t.at(x + dx * e * 5, z + dz * e * 5); return s ? s.y : p.y; }, thick = t.sheet > 0 ? 0.55 : 0;
     const e = p.shape[0]!, f = p.shape[1]!, el = Math.hypot(f[0] - e[0], f[1] - e[1]) || 1, ux = up ? up.ux : (f[0] - e[0]) / el, uz = up ? up.uz : (f[1] - e[1]) / el;
     for (const part of own[i]!) {
+      middle[0] = part.reduce((s, q) => s + q[0], 0) / part.length; middle[1] = part.reduce((s, q) => s + q[1], 0) / part.length;
       // From afar a floor is one plane in the colour of its slabs.
       if (m.plain && !up) { flat(m, part, (x, z) => h(x, z), mixLay(kind.c[0], kind.c[1], 0.5, 0.97, kind.surf, L)); if (thick) flat(m, part, (x, z) => h(x, z) - thick, mixLay('#5b4630', '#3f3022', 0.5, 0.7, 'timber', L), false); continue; }
       if (up) {

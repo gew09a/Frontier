@@ -127,12 +127,9 @@ export function* thingsOf(p: Place, light: LightAt, counts: Counts): Steps<Laid[
   return out;
 }
 
-/** Somebody who does part of it elsewhere (crew.ts). Null: he has not managed, do it here. */
-export interface Crew { fields(): Steps<Fields | null>; laid(what: 'grown' | 'built' | 'things', counts: Counts): Steps<Laid[] | null>; dismiss(): void }
-
-export function* placeSteps(p: Place, crew: Crew | null = null): Steps<PlaceView> {
-  const { land } = p, counts: Counts = {}, parts: Part[] = [], batches: QuickBatch[] = [], one = new THREE.Matrix4(); let quarry: Quarry | null = null;
-  const f = (crew && (yield* from(0, 0.3, crew.fields()))) ?? (yield* from(0, 0.4, fieldsOf(p, (quarry = quarryOf(p))))), { bare, field } = f, { whole, light } = lightsOf(p, f);
+export function* placeSteps(p: Place): Steps<PlaceView> {
+  const { land } = p, counts: Counts = {}, parts: Part[] = [], batches: QuickBatch[] = [], one = new THREE.Matrix4(), quarry = quarryOf(p);
+  const f = yield* from(0, 0.4, fieldsOf(p, quarry)), { bare, field } = f, { whole, light } = lightsOf(p, f);
   let out: Laid[] = [];
   /**
    * What has been laid so far goes into a batch of its own, and is forgotten one by one while it does. One batch for everything would be a call less, but then every
@@ -148,9 +145,9 @@ export function* placeSteps(p: Place, crew: Crew | null = null): Steps<PlaceView
     }
     batch.complete(); batches.push(batch);
   };
-  out = (crew && (yield* from(0.4, 0.7, crew.laid('grown', counts)))) ?? (yield* from(0.4, 0.75, grownOf(p, quarry ?? quarryOf(p), f, light, counts))); pour(); yield 0.75;
-  out = (crew && (yield* from(0.75, 0.85, crew.laid('built', counts)))) ?? (yield* from(0.75, 0.9, builtOf(p, light, counts))); pour(); yield 0.9;
-  out = (crew && (yield* from(0.9, 0.95, crew.laid('things', counts)))) ?? (yield* from(0.9, 0.95, thingsOf(p, light, counts))); pour(); crew?.dismiss();
+  out = yield* from(0.4, 0.75, grownOf(p, quarry, f, light, counts)); pour(); yield 0.75;
+  out = yield* from(0.75, 0.9, builtOf(p, light, counts)); pour(); yield 0.9;
+  out = yield* from(0.9, 0.95, thingsOf(p, light, counts)); pour();
   yield 0.98;
   const object = new THREE.Group(), fog = new THREE.Color(p.haze.hue), key = p.key && !PLAIN ? createKey(p.key, batches, p.key.size) : null, sh = PLAIN ? undefined : p.key?.shaft, shaft = sh ? createShaft(sh.from, sh.to, sh.radius, sh.hue, sh.steps, sh.thick) : null;
   const mere = p.water ? createMere(land, p.water.y, light, p.water.mirror, p.water.inside) : null;

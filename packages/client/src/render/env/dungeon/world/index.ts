@@ -8,18 +8,18 @@ import { createLightRig } from '../../lights.ts';
 import { lookFrom } from '../../sight.ts';
 import { createAir } from '../air.ts';
 import { createGates } from '../gates.ts';
+import { lampsOf } from '../light.ts';
 import { createLiveLamps } from '../live.ts';
 import type { DistrictLook, Look } from '../looks/types.ts';
 import { thingSteps } from '../things.ts';
 import { createTurns } from '../turns.ts';
 import { createHallWater } from '../water.ts';
 import { createBreath } from './breath.ts';
-import { hireCrew, planFor } from './crew.ts';
 import { closedIn } from './lens.ts';
 import { IN_WATER } from './mere.ts';
 import { createPages } from './pages.ts';
 import { riverUniforms } from './river.ts';
-import { isGreat } from './ofGround.ts';
+import { isGreat, planOf } from './ofGround.ts';
 import { placeSteps, type Haze } from './place.ts';
 
 function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> { for (;;) { const s = steps.next(); if (s.done) return s.value; yield a + (b - a) * s.value; } }
@@ -30,11 +30,11 @@ const sinceIn = (c: ClockDef, phase: string, t: number): number => { const whole
  * A dungeon that is a world (docs/DUNGEON_WORLDS.md): rock, sky, water and light come from its look, what one stands on and what happens from the
  * shared data, doors, small things, water that rises and flames from the same hands as in every other dungeon.
  */
-export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, look: Look, /** Whoever runs these steps lets the browser breathe between them, so others may work meanwhile. */ helped: boolean): Steps<EnvironmentView> {
-  const crew = helped ? hireCrew(id, () => plan) : null; yield 0.01;
-  const plan = planFor(id);
+export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, look: Look): Steps<EnvironmentView> {
+  yield 0.01;
+  const plan = planOf(def, g, look, { cell: PLAIN ? 2.5 : look.rock.cell, mirror: PLAIN ? 0 : 1, key: PLAIN ? 1024 : 4096 }, lampsOf(def, id));
   yield 0.05;
-  const place = yield* from(0.05, 0.88, placeSteps(plan.place, crew)), light = place.light, lamps = plan.lamps, rooms: ReadonlySet<string> = new Set(['', ...def.rooms.map((r) => r.id)]);
+  const place = yield* from(0.05, 0.88, placeSteps(plan.place)), light = place.light, lamps = plan.lamps, rooms: ReadonlySet<string> = new Set(['', ...def.rooms.map((r) => r.id)]);
   const small: DungeonDef = { ...def, props: def.props.filter((q) => !isGreat(q.kind)) }, things = yield* from(0.88, 0.97, thingSteps(small, g, [], light));
   const gates = createGates(def, g, light), water = createHallWater(def, g, light), turns = createTurns(def, g, light);
   yield 0.99;

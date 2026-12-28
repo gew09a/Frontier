@@ -45,7 +45,7 @@ export const ABBEY_LOOK: Look = {
   bare: ['washing', 'dorter', 'refectory', 'kitchen', 'library', 'gatehouse', 'nave', 'crossing', 'choir', 'door', 'gallery', 'screen'],
   breath: [
     // The wine is warm: nobody has let it stand for sixty years.
-    { kind: 'steam', line: COURSE, up: 0.2, each: 1.7, high: 1.7, hue: '#a98482', much: 0.2, wide: 0.35 },
+    { kind: 'steam', line: COURSE, up: 0.2, each: 1.1, high: 2.1, hue: '#b8958f', much: 0.34, wide: 0.4 },
     // What comes through the roof of the Rows, and over the lake.
     { kind: 'drops', line: [[-34, -150], [-37, -182], [-16, -203], [24, -200], [30, -170], [4, -160]], at: 7, each: 9, high: 12, hue: '#9fc4bc', much: 0.55, wide: 6 },
   ],

@@ -36,10 +36,10 @@ function* from<T>(a: number, b: number, steps: Steps<T>): Steps<T> { for (;;) { 
  * Any dungeon, drawn from the same data the server plays (shared/src/dungeons). Nothing in here knows
  * the abbey: rooms bring a style, furniture brings its shape, and light comes from whatever shines.
  */
-export function* dungeonSteps(zone: ZoneDef, /** Run by runSteps (steps.ts), not all at once: others may help. */ helped = true): Steps<EnvironmentView> {
+export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
   if (!isDungeon(zone.id)) throw new Error(`${zone.id} is not a dungeon`);
   const id: DungeonId = zone.id, def: DungeonDef = DUNGEONS[id], g = groundOf(id);
-  if (LOOKS[id]) return yield* worldSteps(def, id, g, LOOKS[id], helped);
+  if (LOOKS[id]) return yield* worldSteps(def, id, g, LOOKS[id]);
   const object = new THREE.Group();
   object.name = `env:${id}`;
   yield 0.02;
@@ -138,4 +138,4 @@ function through(g: ReturnType<typeof groundOf>, eye: THREE.Vector3, x: number, 
   for (let i = 1; i < n; i++) if (!g.inside(x + ((eye.x - x) * i) / n, z + ((eye.z - z) * i) / n)) return false;
   return true;
 }
-export const createDungeon = (zone: ZoneDef): EnvironmentView => finish(dungeonSteps(zone, false));
+export const createDungeon = (zone: ZoneDef): EnvironmentView => finish(dungeonSteps(zone));

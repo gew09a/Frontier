@@ -16,7 +16,7 @@ export interface BreathPlan {
   /** As one sees it on the screen, and how thick, 0..1. */ hue: string; much: number;
   /** Metres to both sides of the line. */ wide?: number;
 }
-const KINDS = { steam: { from: 0.22, to: 0.75, tall: 1, slow: 5.5, soft: 1, drift: 0.55 }, smoke: { from: 0.3, to: 1.9, tall: 1, slow: 9, soft: 1, drift: 1.6 }, embers: { from: 0.035, to: 0.012, tall: 1.4, slow: 3.6, soft: 0.2, drift: 0.7 }, drops: { from: 0.012, to: 0.012, tall: 16, slow: 1.15, soft: 0.3, drift: 0 } } as const;
+const KINDS = { steam: { from: 0.3, to: 1.15, tall: 1, slow: 5.5, soft: 1, drift: 0.55 }, smoke: { from: 0.3, to: 1.9, tall: 1, slow: 9, soft: 1, drift: 1.6 }, embers: { from: 0.035, to: 0.012, tall: 1.4, slow: 3.6, soft: 0.2, drift: 0.7 }, drops: { from: 0.012, to: 0.012, tall: 16, slow: 1.15, soft: 0.3, drift: 0 } } as const;
 const VERT = /* glsl */`
 attribute vec4 aAt, aWay, aHue, aKind;
 varying vec2 vUv; varying vec4 vHue; varying vec3 vAt; varying float vSoft;

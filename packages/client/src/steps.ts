@@ -1,13 +1,12 @@
 /**
  * Long work in small pieces. A builder is a generator that yields how far it has come (0..1);
- * whoever runs it decides how long to keep the browser waiting between two pictures. NaN: there is nothing to do here until a helper has
- * answered; only somebody who lets the browser breathe (runSteps) may run such a one.
+ * whoever runs it decides how long to keep the browser waiting between two pictures.
  */
 export type Steps<T> = Generator<number, T, void>;
 
 /** All at once, for previews, tests and emergencies. */
 export function finish<T>(steps: Steps<T>): T {
-  for (;;) { const s = steps.next(); if (s.done) return s.value; if (Number.isNaN(s.value)) throw new Error('waits for a helper who cannot answer as long as nobody lets him'); }
+  for (;;) { const s = steps.next(); if (s.done) return s.value; }
 }
 
 /** Let the browser draw and handle input. A message, not a timer: timers slow to one a second in a hidden tab. */
@@ -45,8 +44,6 @@ export async function runSteps<T>(steps: Steps<T>, budgetMs: () => number, onPro
     do {
       const s = steps.next();
       if (s.done) { onProgress(1); return s.value; }
-      // Not in a circle: whoever is waited for may need this very hand.
-      if (Number.isNaN(s.value)) { await new Promise<void>((r) => { setTimeout(r, 4); }); break; }
       onProgress(s.value);
     } while (performance.now() < stop);
     await breathe();
