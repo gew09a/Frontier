@@ -32,7 +32,7 @@ const floor = (r: string, shape: readonly Pt[], y: number, more: Partial<FloorPi
 export const BELL = FALL;
 /** The mooring stone in the middle of the harbour. */
 export const STONE = { x: 70.5, z: 38.5 } as const;
-export const QUAY_Y = -0.6, MUD_Y = -1.35, ROCK_Y = 5, NAVE_Y = 9, UPPER_Y = 18, PIT_Y = -9, BED_Y = -14, TOMBS_Y = -11, CELLAR_Y = -10;
+export const QUAY_Y = -0.6, MUD_Y = -0.98, ROCK_Y = 5, NAVE_Y = 9, UPPER_Y = 18, PIT_Y = -9, BED_Y = -14, TOMBS_Y = -11, CELLAR_Y = -10;
 const HIGH = 'high', UNDER = 'under', HAT = 'hat', BOARDS = 'boards', LIGHT = 'scaffold', ROOFS = 'roofs';
 
 const HYTHE: readonly Pt[] = [[47.5, 15], [62, 11], [89, 13], [95, 24], [93, 55], [85, 64], [62, 65], [48.5, 60]];
@@ -75,6 +75,8 @@ export const FLOORS: readonly FloorPiece[] = [
   floor('basin', [[65, 19.6], [71.5, 19.4], [72.4, 38], [66, 38.4]], -0.1, { steps: 1.3, base: MUD_Y, paving: 'quay' }), floor('basin', [[66, 38], [72.4, 37.6], [76, 57.4], [69.4, 57.6]], -0.1, { steps: 1.3, base: MUD_Y, paving: 'quay' }),
   floor('basin', [[52.8, 35.2], [70, 35.6], [70, 41.8], [52.8, 41.6]], -0.1, { steps: 1.3, base: MUD_Y, paving: 'quay' }), floor('basin', [[70, 35.6], [87.2, 32.8], [87.4, 39.4], [70, 41.8]], -0.1, { steps: 1.3, base: MUD_Y, paving: 'quay' }),
   floor('basin', [[66, 34], [73.6, 33], [76, 40.4], [70.6, 44.4], [65.2, 41.6]], 0, { steps: 1.4, base: MUD_Y, paving: 'quay' }),
+  // Blocks somebody once moored the barges to, one in each quarter: just enough to stand on when she draws the water.
+  ...([[61.2, 30.6], [77.6, 29.8], [61.4, 47.4], [79.6, 45.2]] as const).map(([x, z], i) => floor('basin', ngon(x, z, 2.4, 7, 0.3 + i * 0.4), -0.1, { steps: 1.3, base: MUD_Y, paving: 'quay' })),
   // ── Over the mere ──
   ...grown('halt', [[72, -20], [66, -14], [60, -16], [57, -24], [63, -31], [71, -28]], 1.2, { edge: 'kerb', paving: 'pilgrims' }),
   ...band(CAUSEWAY, 8.5, { room: 'causeway', edge: 'open', paving: 'pilgrims' }),
