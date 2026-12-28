@@ -24,6 +24,8 @@ export interface CharacterSave {
   tales: TaleChanges;
   /** Waiting rewards that this state already contains. */
   claims: readonly string[];
+  /** How long he has been played, all in all. Not what has been added: a save that is repeated must not count twice. Left out: as it is. */
+  playedMs?: number;
 }
 
 /** Ends a transaction in which somebody was found to be gone. */
@@ -61,12 +63,12 @@ export async function writeCircle(sql: Sql, { saves, trades }: SaveCircle): Prom
 }
 
 /** The row itself, and out with what is no longer there. */
-async function takeRow(sql: Sql, { id, lease, version, state, items }: CharacterSave): Promise<boolean> {
+async function takeRow(sql: Sql, { id, lease, version, state, items, playedMs }: CharacterSave): Promise<boolean> {
   const row = await sql(
-    `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, coins = $12, goods = $13, skills = $14, seen = $15, talents = $16, action_bar = $17, ways = $18, finds = $19, crafts = $20, last_played_at = now()
+    `update characters set save_version = $3, level = $4, xp = $5, zone = $6, x = $7, z = $8, yaw = $9, hp = $10, resource = $11, coins = $12, goods = $13, skills = $14, seen = $15, talents = $16, action_bar = $17, ways = $18, finds = $19, crafts = $20, played_ms = coalesce($21, played_ms), last_played_at = now()
      where id = $1 and lease = $2 and save_version < $3 and deleted_at is null`,
     [id, lease, version, state.level, state.xp, state.zone, state.at?.x ?? null, state.at?.z ?? null, state.at?.yaw ?? null, state.hp, state.resource, state.inv.coins, JSON.stringify(state.inv.goods), state.skills === null ? null : JSON.stringify(state.skills), [...state.seen],
-      JSON.stringify(state.talents), state.bar === null ? null : JSON.stringify(state.bar), [...state.ways], JSON.stringify(state.finds), JSON.stringify(state.crafts)],
+      JSON.stringify(state.talents), state.bar === null ? null : JSON.stringify(state.bar), [...state.ways], JSON.stringify(state.finds), JSON.stringify(state.crafts), playedMs ?? null],
   );
   if (row.count !== 1) return false;
   if (items.remove === 'all') await sql('delete from character_items where character_id = $1', [id]);
@@ -137,7 +139,7 @@ const summary = (r: SummaryRow): CharacterSummary => ({
 interface CharacterRow {
   name: string; class_id: ClassId; level: number; xp: number; zone: string; x: number | null; z: number | null; yaw: number | null;
   hp: number | null; resource: number | null; save_version: string;
-  coins: number; goods: unknown; skills: unknown; seen: string[]; talents: unknown; action_bar: unknown; ways: string[]; finds: unknown; crafts: unknown; away_ms: number | null;
+  coins: number; goods: unknown; skills: unknown; seen: string[]; talents: unknown; action_bar: unknown; ways: string[]; finds: unknown; crafts: unknown; away_ms: number | null; played_ms: number;
 }
 
 export function createCharacterStore(db: Database, log: (line: string) => void = () => {}): CharacterStore {
@@ -181,7 +183,7 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
         const found = await sql<CharacterRow>(
           `with before as (select id, extract(epoch from now() - last_played_at) * 1000 as away_ms from characters where id = $1 for update)
            update characters c set lease = $3, last_played_at = now() from before where c.id = before.id and account_id = $2 and deleted_at is null
-           returning name, class_id, level, xp, zone, x, z, yaw, hp, resource, save_version, coins, goods, skills, seen, talents, action_bar, ways, finds, crafts, away_ms::float8 as away_ms`,
+           returning name, class_id, level, xp, zone, x, z, yaw, hp, resource, save_version, coins, goods, skills, seen, talents, action_bar, ways, finds, crafts, away_ms::float8 as away_ms, played_ms::float8 as played_ms`,
           [id, accountId, lease],
         );
         const c = found.rows[0];
@@ -197,7 +199,7 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
         const chosen = talentsFrom(c.talents, c.class_id, c.level);
         if (chosen.problem) log(`talents of ${c.name} (${id}) forgotten: ${chosen.problem}`);
         return {
-          id, name: c.name, classId: c.class_id, lease, version: Number(c.save_version), rewards: rewards.good, gaps: hasGaps(items.good), forgot: chosen.problem !== null, awayMs: c.away_ms,
+          id, name: c.name, classId: c.class_id, lease, version: Number(c.save_version), rewards: rewards.good, gaps: hasGaps(items.good), forgot: chosen.problem !== null, awayMs: c.away_ms, playedMs: c.played_ms,
           state: {
             level: c.level, xp: c.xp, zone: c.zone, at: c.x === null ? null : { x: c.x, z: c.z!, yaw: c.yaw! },
             hp: c.hp, resource: c.resource, bank: own.bank, inv: { ...own.inv, coins: coinsFrom(c.coins), goods: goodsFrom(c.goods) },

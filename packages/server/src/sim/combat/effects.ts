@@ -35,7 +35,7 @@ export function impactDelay(src: Entity, target: Entity | null, def: { projectil
 
 /** Cone, line and self areas are decided when the button goes off: what was in front of you gets hit. */
 function areaTargets(zone: Zone, src: Entity, def: AbilityDef, target: Entity | null): Entity[] {
-  const { x, z, yaw } = src.move, y = heightOf(src);
+  const { x, z, yaw } = src.move, y = heightOf(zone, src);
   const foe = (src.kind === 'player') === (def.allies === true) ? 'player' : 'enemy';
   switch (def.area.k) {
     case 'line': {
@@ -67,7 +67,7 @@ export function fireAbility(zone: Zone, src: Entity, def: AbilityDef, targetId: 
   }
   const target = targetId === null ? null : zone.entities.get(targetId) ?? null;
   const hitAt = zone.now + impactDelay(src, target, def);
-  const ground = def.area.k === 'aroundTarget' && target ? { x: target.move.x, z: target.move.z, ...(heightOf(target) === undefined ? {} : { y: target.move.y }), r: def.area.r, max: def.area.maxTargets, ...(def.allies ? { allies: true } : {}) } : null;
+  const ground = def.area.k === 'aroundTarget' && target ? { x: target.move.x, z: target.move.z, ...(heightOf(zone, target) === undefined ? {} : { y: target.move.y }), r: def.area.r, max: def.area.maxTargets, ...(def.allies ? { allies: true } : {}) } : null;
   emitFire(zone, src, def.id, targetId, hitAt, ground?.x, ground?.z);
   runSelfEffects(zone, src, by, def, target);
   const targets = def.area.k === 'single' ? (target ? [target.id] : []) : areaTargets(zone, src, def, target).map((e) => e.id);
@@ -100,7 +100,7 @@ export function runSelfEffects(zone: Zone, src: Entity, by: Attacker, def: { id:
 /** What only players and their talents do, as far as it happens to themselves. */
 function ownBusiness(zone: Zone, p: PlayerEntity, by: Attacker, abil: string, f: Effect, target: Entity | null): void {
   switch (f.t) {
-    case 'field': placeField(zone, by, f.field, abil, (target ?? p).move.x, (target ?? p).move.z, heightOf(target ?? p)); break;
+    case 'field': placeField(zone, by, f.field, abil, (target ?? p).move.x, (target ?? p).move.z, heightOf(zone, target ?? p)); break;
     case 'recover': giveHealth(zone, by, p, f.share * p.stats.maxHp, abil, 'hot'); break;
     case 'cooldown': sooner(p, f.of, f.ms ?? Infinity, zone.now); break;
     case 'calm': calmDown(zone, p.id, f.share); break;
@@ -222,7 +222,7 @@ function splash(zone: Zone, by: Attacker, payload: Payload, dst: Entity, amount:
   if (amount < 1) return;
   // Already rolled, and already what this attacker does: only what the others are made of still counts.
   const plain: Attacker = { ...by, power: 0, crit: 0, done: 1, skill: 1, echo: true };
-  for (const e of inCircle(zone, dst.kind, dst.move.x, dst.move.z, r, max + 1, heightOf(dst))) if (e !== dst) damage(zone, plain, e, { base: amount, coeff: 0, school: payload.school, abil: payload.abil, kind: 'direct' });
+  for (const e of inCircle(zone, dst.kind, dst.move.x, dst.move.z, r, max + 1, heightOf(zone, dst))) if (e !== dst) damage(zone, plain, e, { base: amount, coeff: 0, school: payload.school, abil: payload.abil, kind: 'direct' });
 }
 
 /** Whoever has lost the largest share of their health near this player, themselves included. */

@@ -23,6 +23,7 @@ export function settleTowns(zone: Zone, o: { store?: WorldStore | undefined; sna
   const tell = (msg: ServerMsg): void => { if (living) living.announcements.push(msg); else for (const p of zone.players.values()) p.outbox.push(msg); };
   const w = createTowns(zone, {
     snapshot: snapshot?.settlements ? { ...snapshot.settlements, clockMs: snapshot.clockMs } : null, clock: living ? () => living.clockMs : null, raids: o.raids, everybody: o.zones ? () => everybodyIn(o.zones!()) : null,
+    log: (line) => console.log(`[server] ${line}`),
     ...(store?.saveTowns ? { save: (change, characters) => store.saveTowns!(change, characters) } : {}),
     // A line for everybody. What it looks like for those who are there, their own client knows from the news about the place.
     cry: (text) => tell({ t: 'chat', from: 'Town Crier', text, ch: 'crier' }),
