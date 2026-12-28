@@ -36,7 +36,7 @@ export interface Form {
 interface Own { legs: readonly number[]; runner?: { from: number; to: number; up: number; shelf: { at: number; out: number; r: number } } }
 const OWN: Readonly<Record<string, Own>> = {
   // Two great gates: to the north-east, where one comes over the pass, and to the south-west, down into the country.
-  first: { legs: [28, 62, 92, 114, 168, 205, 245, 282, 352], runner: { from: 136, to: 268, up: 28, shelf: { at: 279, out: 46, r: 23 } } },
+  first: { legs: [28, 62, 92, 114, 168, 205, 245, 282, 352], runner: { from: 135, to: 252, up: 26.5, shelf: { at: 279, out: 46, r: 23 } } },
 };
 const RAD = Math.PI / 180, TURN = Math.PI * 2;
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -79,10 +79,10 @@ export function formOf(giant: Giant, ground: (x: number, z: number) => number): 
     const rest = order[i]!, leave = (0.40 + 0.31 * rest) * high, ring = (y: number): number => mix(19.6, 9.5, ease(0.15, 0.72, y / high)), stout = (y: number): number => mix(10.2, 5.6, ease(0.2, 0.74, y / high)), turn = (y: number): number => place + turns * ((y - 57) / 200);
     for (let y = 88; y < leave - 18 * v; y += 34) put(turn(y), ring(y), y, stout(y));
     put(turn(leave), ring(leave), leave, stout(leave)); const leaves = knots.length - 1;
-    // And out. The lower ones reach far and hang a little, the upper ones go up.
-    const reach = mix(1.06, 0.5, rest) * v / k * (0.92 + rng() * 0.16), rise = mix(0.82, 1.34, rest) * v, a = turn(leave), sway = (rng() - 0.5) * 0.7, r0 = stout(leave), y1 = leave;
+    // And out. The lower ones reach furthest and sink again at their ends, the upper ones go up: so she has a broad hem and a round top.
+    const reach = mix(1.30, 0.60, rest) * v / k * (0.9 + rng() * 0.2), rise = mix(0.80, 1.24, rest) * v, sinks = mix(15, 0, rest) * v, a = turn(leave), sway = (rng() - 0.5) * 0.7, r0 = stout(leave), y1 = leave;
     put(a + 0.02, ring(leave) + 9 * reach, y1 + 17 * rise, r0 * 0.84); put(a + sway * 0.25, ring(leave) + 30 * reach, y1 + 35 * rise, r0 * 0.62); put(a + sway * 0.55, ring(leave) + 58 * reach, y1 + 49 * rise, r0 * 0.44);
-    put(a + sway * 0.8, ring(leave) + 87 * reach, y1 + 58 * rise, r0 * 0.28); put(a + sway, ring(leave) + 112 * reach, y1 + 61 * rise, r0 * 0.09);
+    put(a + sway * 0.8, ring(leave) + 87 * reach, y1 + 57 * rise - sinks * 0.4, r0 * 0.28); put(a + sway, ring(leave) + 112 * reach, y1 + 60 * rise - sinks, r0 * 0.09);
     return { foot, place, knots, closes, leaves };
   });
   let runner: Runner | null = null;

@@ -26,7 +26,7 @@ def waves(u, v, nu, nv, seed, n=5):
 
 
 def plates(u, v, nu, nv, seed, squash=1.0, loose=0.86):
-    """Distance to the seam between a cell and its neighbour, and a number for each cell."""
+    """Distance to the seam between a cell and its neighbour, and a number for each cell. `nv` has to be even: every other row stands half a cell aside."""
     r = np.random.default_rng(seed)
     ju, jv, tone = r.uniform(0, loose, (nv, nu)), r.uniform(0, loose, (nv, nu)), r.uniform(0, 1, (nv, nu))
     x, y = u * nu, v * nv
@@ -50,7 +50,7 @@ def bark():
     u, v = (u + 0.5) / w, (v + 0.5) / h
     uu = u + 0.030 * waves(u, v, 2, 3, 1) + 0.012 * waves(u, v, 5, 7, 2)
     vv = v + 0.020 * waves(u, v, 3, 2, 3)
-    big, who = plates(uu, vv, 7, 5, 11, 0.42)
+    big, who = plates(uu, vv, 7, 6, 11, 0.40)
     small, whos = plates(uu + 0.01 * waves(u, v, 9, 9, 4), vv, 17, 22, 12, 0.6)
     groove = step(0.015, 0.34, big)
     crack = step(0.0, 0.17, small)
@@ -85,12 +85,12 @@ def spray(hangs):
     d, c = Image.new('L', (n, n), 96), Image.new('L', (n, n), 0)
     dd, dc = ImageDraw.Draw(d), ImageDraw.Draw(c)
     tufts = []
-    for k in range(150):
+    for k in range(420):
         # Spread evenly, as leaves are that all want light, with a ragged rim.
-        t = (k + 0.5) / 150
+        t = (k + 0.5) / 420
         r, a = 0.415 * np.sqrt(t) * rng.uniform(0.86, 1.10), k * 2.39996 + rng.normal(0, 0.25)
         x, y = 0.5 + r * np.cos(a) * (0.60 if hangs else 1.0), 0.5 + r * np.sin(a)
-        if t > 0.62 and rng.uniform() < 0.30:
+        if t > 0.58 and rng.uniform() < 0.36:
             continue
         tufts.append((x, y, r))
     order = rng.uniform(0, 0.16, len(tufts))
@@ -98,10 +98,10 @@ def spray(hangs):
     for q, (x, y, r) in enumerate(tufts):
         near = q / len(tufts)
         out = np.arctan2(y - 0.40, x - 0.5) if not hangs else np.pi / 2 + (x - 0.5) * 1.6
-        for i in range(8):
+        for i in range(7):
             a = out + rng.normal(0, 0.9 if not hangs else 0.42)
-            long = n * rng.uniform(0.040, 0.060)
-            leaf(dd, dc, x * n + rng.normal(0, 13), y * n + rng.normal(0, 13), a, long, long * 0.27, 84 + 84 * near + rng.uniform(-24, 28) - 60 * (y - 0.5))
+            long = n * rng.uniform(0.024, 0.036)
+            leaf(dd, dc, x * n + rng.normal(0, 9), y * n + rng.normal(0, 9), a, long, long * 0.27, 84 + 84 * near + rng.uniform(-24, 28) - 60 * (y - 0.5))
     # What stands alone and is smaller than a leaf far away only flickers: the cover goes over softly at its edge.
     return d.resize((512, 512), Image.LANCZOS), c.resize((512, 512), Image.LANCZOS)
 

@@ -46,8 +46,8 @@ void main() {
   return {
     object,
     update(strength, eye, sun, colour) {
-      const d = Math.hypot(eye.x - f.giant.x, eye.z - f.giant.z), k = strength * (1 - Math.min(1, Math.max(0, (d - 420) / 260))) * Math.min(1, Math.max(0, (sun.y - 0.12) * 5)); object.visible = k > 0.02; if (!object.visible) return;
-      uniforms.uStrength.value = k * 0.30; uniforms.uSlope.value.set(sun.x, sun.z).divideScalar(Math.max(0.5, sun.y)); uniforms.uColour.value.copy(colour);
+      const d = Math.hypot(eye.x - f.giant.x, eye.z - f.giant.z), k = strength * (1 - Math.min(1, Math.max(0, (d - 130) / 150))) * Math.min(1, Math.max(0, (sun.y - 0.12) * 5)); object.visible = k > 0.02; if (!object.visible) return;
+      uniforms.uStrength.value = k * 0.15; uniforms.uSlope.value.set(sun.x, sun.z).divideScalar(Math.max(0.5, sun.y)); uniforms.uColour.value.copy(colour);
     },
     dispose() { object.removeFromParent(); g.dispose(); m.dispose(); },
   };

@@ -5,6 +5,7 @@ import { PLAIN } from '../../graphics.ts';
 import { giantShade, worldUniforms } from '../../materials/index.ts';
 import { createFarLamps, createFlat, createShafts, flatShape, flatUniforms, gapsOf, type Shafts } from './air.ts';
 import { boughSkin, crownOf, FOLIAGE, leafSteps } from './crown.ts';
+import { createLife, type Life } from './life.ts';
 import { barkMaterial, leafMaterial } from './material.ts';
 import { lampLight, lampsOf, runnerSteps } from './runner.ts';
 import { createSkin } from './skin.ts';
@@ -23,29 +24,29 @@ export interface GiantsView {
   work(until: number): boolean;
   /** Something nearer than so many metres is missing. */
   wants(within: number): boolean;
-  update(eye: THREE.Vector3, sun: THREE.Vector3, light: { colour: THREE.Color; strength: number }, air: THREE.Color): void;
+  update(eye: THREE.Vector3, sun: THREE.Vector3, light: { colour: THREE.Color; strength: number; day: number }, air: THREE.Color): void;
   dispose(): void;
 }
 /** Metres up to which she is whole, and how much earlier that is made; and up to which she is drawn at all: beyond that hills and haze have her. */
 const WHOLE_M = 470, EARLY_M = 260, SEEN_M = 5200, GAPS = 6;
-interface One { form: giants.Form; near: THREE.Group; far: THREE.Group; making: { steps: Steps<void>; what: 'near' | 'far' } | null; has: { near: boolean; far: boolean }; extra: THREE.Group; shafts: Shafts | null; gaps: { x: number; z: number; r: number }[]; d: number }
+interface One { form: giants.Form; near: THREE.Group; far: THREE.Group; making: { steps: Steps<void>; what: 'near' | 'far' } | null; has: { near: boolean; far: boolean }; extra: THREE.Group; shafts: Shafts | null; life: Life | null; gaps: { x: number; z: number; r: number }[]; d: number }
 
 export function createGiants(ground: (x: number, z: number) => number): GiantsView {
   const object = new THREE.Group(), drop: (() => void)[] = []; object.name = 'giants';
-  const all: One[] = giants.giantForms().map((form) => { const near = new THREE.Group(), far = new THREE.Group(), extra = new THREE.Group(); near.visible = far.visible = extra.visible = false; object.add(near, far, extra); return { form, near, far, extra, making: null, has: { near: false, far: false }, shafts: null, gaps: [], d: Infinity }; });
+  const all: One[] = giants.giantForms().map((form) => { const near = new THREE.Group(), far = new THREE.Group(), extra = new THREE.Group(); near.visible = far.visible = extra.visible = false; object.add(near, far, extra); return { form, near, far, extra, making: null, has: { near: false, far: false }, shafts: null, life: null, gaps: [], d: Infinity }; });
   const mesh = (g: THREE.BufferGeometry, m: THREE.Material, to: THREE.Group, name: string): void => { const o = new THREE.Mesh(g, m); o.name = name; o.receiveShadow = true; o.matrixAutoUpdate = false; to.add(o); drop.push(() => g.dispose()); };
   function* make(o: One, what: 'near' | 'far'): Steps<void> {
     const f = o.form, crown = crownOf(f), lamps = lampsOf(f), whole = what === 'near' && !PLAIN, skin = createSkin();
     yield* trunkSteps(f, skin, GRADES[PLAIN ? 'plain' : what], ground, lampLight(lamps));
     boughSkin(crown.boughs, skin, whole ? 6 : 3); yield 0.6;
-    yield* runnerSteps(f, skin, what === 'near', lamps); yield 0.8;
+    yield* runnerSteps(f, skin, PLAIN ? 'plain' : what, lamps); yield 0.8;
     mesh(skin.build(), barkMaterial(), o[what], `giant-bark-${what}`); yield 0.85;
     // Where one sees 150 m her crown is out of sight.
     if (!PLAIN && crown.heaps.length) mesh(yield* leafSteps(f, crown.heaps, FOLIAGE[what]), leafMaterial(), o[what], `giant-leaves-${what}`);
     if (!o.extra.children.length) {
       o.gaps = gapsOf(f, crown.heaps, GAPS); const far = createFarLamps(lamps, worldUniforms.uDark); o.extra.add(far.object); drop.push(far.dispose);
       if (PLAIN) { const flat = createFlat(flatShape(f, crown.heaps)); o.extra.add(flat.object); drop.push(flat.dispose); }
-      else { o.shafts = createShafts(f, o.gaps, ground); o.extra.add(o.shafts.object); drop.push(o.shafts.dispose); }
+      else { o.shafts = createShafts(f, o.gaps, ground); o.life = createLife(f); o.extra.add(o.shafts.object, o.life.object); drop.push(o.shafts.dispose, o.life.dispose); }
     }
     o.has[what] = true;
   }
@@ -54,7 +55,8 @@ export function createGiants(ground: (x: number, z: number) => number): GiantsVi
     object,
     look(eye) { for (const o of all) { o.d = Math.hypot(eye.x - o.form.giant.x, eye.z - o.form.giant.z); if (!o.making) { const what = next(o); if (what) o.making = { steps: make(o, what), what }; } } },
     work(until) {
-      for (const o of all) while (o.making) { if (performance.now() > until) return true; if (o.making.steps.next().done) { o.making = null; const what = next(o); if (what) o.making = { steps: make(o, what), what }; } }
+      // One piece at least, however late it is: whoever waits for all of it asks with no time to spare.
+      for (const o of all) while (o.making) { if (o.making.steps.next().done) { o.making = null; const what = next(o); if (what) o.making = { steps: make(o, what), what }; } if (performance.now() > until) return o.making !== null; }
       return false;
     },
     wants: (within) => all.some((o) => o.making !== null && o.d < Math.max(within, SEEN_M)),
@@ -62,7 +64,7 @@ export function createGiants(ground: (x: number, z: number) => number): GiantsVi
       let nearest: One | null = null;
       for (const o of all) {
         const d = (o.d = Math.hypot(eye.x - o.form.giant.x, eye.z - o.form.giant.z)), seen = d < SEEN_M, near = seen && o.has.near && (PLAIN ? d < 460 : d < WHOLE_M || !o.has.far);
-        o.near.visible = near; o.far.visible = seen && !near && o.has.far; o.extra.visible = seen; o.shafts?.update(light.strength, eye, sun, light.colour); if (!nearest || d < nearest.d) nearest = o;
+        o.near.visible = near; o.far.visible = seen && !near && o.has.far; o.extra.visible = seen; o.shafts?.update(light.strength, eye, sun, light.colour); if (seen) o.life?.update(light.day, light.colour, air, d); if (!nearest || d < nearest.d) nearest = o;
       }
       const high = nearest ? nearest.form.giant.high : 0, k = nearest && nearest.d < high * 0.42 + 900 ? 1 : 0;
       giantShade.uGiant.value.set(nearest?.form.giant.x ?? 0, nearest?.form.giant.z ?? 0, high * 0.42, k);

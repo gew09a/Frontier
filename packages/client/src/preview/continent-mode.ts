@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { REGION_IDS, ZONES, caveFloor, contHeight, onSheet, underlandOf, contSites, installLand, liftAt, showStage, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
+import { giants, REGION_IDS, ZONES, caveFloor, contHeight, onSheet, underlandOf, contSites, installLand, liftAt, showStage, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
 import { ensureLand } from '../net/land.ts';
 import { runSteps } from '../steps.ts';
 import { smokeEye } from '../render/env/frontier/puffs.ts';
@@ -53,7 +53,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     if ((s.get('look') ?? '') in STYLES) setStyle(s.get('look') as Look);
     hold = placeHold(s);
     if (s.get('city') !== shown) { city = placeCity(s); shown = s.get('city'); }
-    const num = (k: string, d: number) => Number(s.get(k) ?? d), { x, z, yaw } = spot(s), d = num('d', 7.5), h = num('h', 3.3), pitch = (num('pitch', -9) * Math.PI) / 180, sheet = num('sheet', 0), cave = sheet > 0 ? underlandOf('continent', contHeight)?.caveAt(onSheet(x, sheet), z) : null, high = (px: number, pz: number): number => (cave ? caveFloor(cave.sheet, px, pz) : contHeight(px, pz)), y = high(x, z), dx = Math.sin(yaw), dz = Math.cos(yaw);
+    const num = (k: string, d: number) => Number(s.get(k) ?? d), { x, z, yaw } = spot(s), d = num('d', 7.5), h = num('h', 3.3), pitch = (num('pitch', -9) * Math.PI) / 180, sheet = num('sheet', 0), cave = sheet > 0 ? underlandOf('continent', contHeight)?.caveAt(onSheet(x, sheet), z) : null, high = (px: number, pz: number): number => (cave ? caveFloor(cave.sheet, px, pz) : Math.max(contHeight(px, pz), giants.giantFloor(px, pz))), y = high(x, z), dx = Math.sin(yaw), dz = Math.cos(yaw);
     dayClock.fixed = num('t', 0.42);
     // The sky stays open in pictures unless one asks: how far it has closed, how hard it falls, how wet the ground is.
     holdWeather((s.get('rain') ?? '0,0,0').split(',').map(Number) as [number, number, number]);

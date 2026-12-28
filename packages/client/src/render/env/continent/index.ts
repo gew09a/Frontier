@@ -208,7 +208,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       const ground = Math.max(0, land.height(focus.x, focus.z));
       air.update(dt, focus, eye, ground);
       far.update(eye, air.hour.day);
-      giants?.update(eye, lightUniforms.uSunDir.value, { colour: air.sun.color, strength: air.hour.strength * (1 - air.mix.now.cover * 0.6) }, air.mood.fog);
+      giants?.update(eye, lightUniforms.uSunDir.value, { colour: air.sun.color, strength: air.hour.strength * (1 - air.mix.now.cover * 0.6), day: air.hour.day }, air.mood.fog);
       if (!PLAIN) weather.update(eye, air.mix.now, ground, air.hour.strength * (1 - air.mix.now.cover * 0.5));
       if (!PLAIN) clouds.update(eye, air.cloud, air.under, air.mood.fog);
       if (!PLAIN) skyline.update(dt, clouds.over, eye, air.cloud, air.under, air.mood.fog);

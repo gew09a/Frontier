@@ -20,9 +20,9 @@ const RIM = 0.55;
 export function shelfTop(f: Form, x: number, z: number): number {
   const r = f.runner!, s = r.shelf, d = hypot(x - s.x, z - s.z) / s.r; if (d > 1) return -Infinity;
   if (d <= 0.86) return s.y;
-  // Where the road comes in there is no rim, or one would stumble over it.
+  // Where the road comes in there is no rim, and the shelf dips under it, or one would stumble there.
   const a = aroundFrom(f, x, z, r.from - 0.4), side = Math.abs(hypot(x - f.giant.x, z - f.giant.z) - runnerOut(r, a)), mouth = a < r.to + 0.25 ? 1 - ease(RUNNER_HALF + 0.2, RUNNER_HALF + 3, side) : 0;
-  return s.y + RIM * sq((d - 0.86) / 0.14) * (1 - mouth);
+  return s.y + sq((d - 0.86) / 0.14) * (RIM * (1 - mouth) - 0.4 * mouth);
 }
 /** The back of the vine: hollow in the middle by two hundred years of wheels, and rounding off at the sides. Minus infinity beside it. */
 export function runnerTop(f: Form, x: number, z: number): number {
