@@ -97,6 +97,8 @@ export interface PlayerAbilityDef extends AbilityDef {
   slot: number;
   /** Comes from a talent, never from a trainer. */
   talent?: boolean;
+  /** Not a matter of class: it belongs to something anybody can hold. */
+  anyone?: boolean;
 }
 
 export interface EnemyAbilityDef extends AbilityDef {
@@ -130,6 +132,8 @@ export interface AuraDef {
   damageDoneMult?: number;
   threatMult?: number;
   stun?: boolean;
+  /** Comes with all its stacks at once. */
+  whole?: boolean;
   /** Of physical damage only, on top of damageTakenMult. */
   physicalTakenMult?: number;
   /** Auto-attacks come this much faster. */

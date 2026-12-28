@@ -1,4 +1,4 @@
-import { KITS, KIT_OF_ABILITY, KIT_SWAPS } from '@frontier/shared/frontline';
+import { KITS, KIT_OF_ABILITY } from '@frontier/shared/frontline';
 import { schooling } from '../logic/schooling.ts';
 import { AT_HOME, ABILITIES, RANK_NAMES, TALENTS, ranksOf, type Ability, type PlayerAbilityDef } from '@frontier/shared';
 import { selfKeyOfEntry } from '../logic/barKeys.ts';
@@ -29,9 +29,9 @@ export function abilityTip(into: HTMLElement, ui: Ui, id: string, hint = '', vie
   }
   const by = (def as Partial<Ability>).by ?? [];
   if (by.length > 0) tipText(into, `Shaped by ${by.map((t) => TALENTS[t]?.name ?? t).join(', ')}`, 'is-gold');
-  const kit = KIT_OF_ABILITY[id];
-  if (kit) tipText(into, `Only with a ${KITS[kit].name.toLowerCase()} in your hands`, 'is-gold');
-  if (rank === 0 && !base.talent && !AT_HOME) tipText(into, kit || known[KIT_SWAPS[id] ?? ''] ? 'Your other weapon does this' : `Comes with rank ${base.levelReq}`, 'is-dim');
+  const kit = AT_HOME ? undefined : KIT_OF_ABILITY[id];
+  if (kit) tipText(into, `${KITS[kit].name}: belongs to what you hold`, 'is-gold');
+  if (rank === 0 && !base.talent && !AT_HOME) { if (!kit) tipText(into, `Comes with rank ${base.levelReq}`, 'is-dim'); }
   else if (rank === 0 && !base.talent) {
     const lesson = slotLesson(base.classId, known, id, level);
     tipText(into, lesson?.t === 'now' ? 'Your trainer can teach you this now' : `Learn from your trainer at level ${lesson?.level ?? base.levelReq}`, lesson?.t === 'now' ? 'is-gold' : 'is-warn');

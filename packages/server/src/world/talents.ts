@@ -2,7 +2,7 @@ import {
   AT_HOME, NO_TALENTS, barAfter, barFrom, buildProblem, coinText, fillTree, knownWith, onlyAdds, plainBuild, pointsSpent, respecCost, sameBar, talentPoints, treeOf, untaughtKnown,
   type BarEntry, type Known, type Talents, type TreeId,
 } from '@frontier/shared';
-import { knownAt, kitFor, rankOf, swapsBetween, KIT_OF_ABILITY, type KitId } from '@frontier/shared/frontline';
+import { armsIn, kitFor, kitKnown, knownAt, rankOf, swapsBetween } from '@frontier/shared/frontline';
 import { removeAuras } from '../sim/combat/auras.ts';
 import { callHound, dismissHound } from '../sim/combat/companions.ts';
 import { sendInventory } from '../sim/combat/loot.ts';
@@ -17,13 +17,12 @@ import { personInReach } from './vale/reach.ts';
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 
 /** What somebody was taught. Null skills: never met a trainer, so everything of their level comes by itself. */
-export const taughtTo = (p: PlayerEntity): Known => (AT_HOME ? p.skills ?? untaughtKnown(p.classId, p.level) : knownAt(p.classId, rankOf(p.self.xp), kitFor(p.classId, p.inv.gear)));
+export const taughtTo = (p: PlayerEntity): Known => (AT_HOME ? p.skills ?? untaughtKnown(p.classId, p.level) : knownAt(p.classId, rankOf(p.self.xp), armsIn(p.activeAuras.map((a) => a.def))?.id ?? kitFor(p.classId, p.inv.gear)));
 /** What lessons and talents go by: the level, or in the second world the rank, which comes of deeds and not of gear. */
 export const schoolingOf = (p: PlayerEntity): number => (AT_HOME ? p.level : rankOf(p.self.xp));
 /** Hands have changed: the other weapon's abilities lie where this one's lay. */
 function changeHands(p: PlayerEntity, before: Known, known: Known): void {
-  const kitIn = (k: Known): KitId | undefined => Object.keys(k).map((id) => KIT_OF_ABILITY[id]).find((id) => id !== undefined);
-  const plain = kitFor(p.classId, { mainhand: null, offhand: null }), swaps = swapsBetween(kitIn(before) ?? plain, kitIn(known) ?? plain);
+  const swaps = swapsBetween(kitKnown(p.classId, before), kitKnown(p.classId, known));
   if (p.self.bar.some((e) => e !== null && Object.hasOwn(swaps, e))) p.self.bar = p.self.bar.map((e) => (e !== null && Object.hasOwn(swaps, e) ? swaps[e]! : e));
 }
 

@@ -42,7 +42,7 @@ export function applyAura(zone: Zone, e: Entity, id: string, by: Attacker, at: n
     old.stacks = def.empowers?.spent ? def.maxStacks : Math.min(def.maxStacks, old.stacks + 1);
   } else {
     // What is used up piece by piece begins whole.
-    e.activeAuras.push({ def, by, stacks: def.empowers?.spent ? def.maxStacks : 1, end, nextTick: at + every, left });
+    e.activeAuras.push({ def, by, stacks: def.empowers?.spent || def.whole ? def.maxStacks : 1, end, nextTick: at + every, left });
     emitAura(zone, e, id, by.id, true);
   }
   refreshAuras(e);

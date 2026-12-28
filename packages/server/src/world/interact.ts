@@ -11,6 +11,7 @@ import { askStone } from './aldermark/ways.ts';
 import { townMeta, townTalk } from './settlements/counter.ts';
 import { climbOn } from './riding.ts';
 import { finishHold, gossip, holdMeta, useHold } from './war/hands.ts';
+import { isArms, takeUp } from './frontline/gear/arms.ts';
 import type { QuestEntry } from './types.ts';
 import { finishGather, finishSkin, gatherAt } from './crafts/gather.ts';
 import { finishCraft, openWorkshop } from './crafts/make.ts';
@@ -56,7 +57,7 @@ export function interact(zone: Zone, p: PlayerEntity, id: number, at: number): v
     case 'storehouse_chest': return deliver(zone, p, e);
     case 'waystone': return travel(zone, p, e);
     case 'person': return talkTo(zone, p, e);
-    case 'thing': return workOn(zone, p, e, at);
+    case 'thing': return isArms(zone, e) ? takeUp(zone, p, e) : workOn(zone, p, e, at);
     case 'find': return meetFind(zone, p, e, at);
     case 'node': return gatherAt(zone, p, e, at);
     case 'station': return openWorkshop(p, e, e.craft!.station!.trade);
@@ -183,7 +184,7 @@ function metaFor(zone: Zone, p: PlayerEntity, e: NpcEntity): Meta {
     case 'waystone': return e.to ? intern('travel', 0, null, { prompt: e.to.prompt }) : e.way !== null ? WAYSTONE : NOTHING;
     // Somebody for the occasion, whom nobody has written anything for: one can look at them.
     case 'person': { const d = e.person; if (!d) return NOTHING; return intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, services: servicesOf(zone, p, d).join(), ...(d.board ? { prompt: 'Read what is posted' } : {}) }); }
-    case 'thing': return canWorkOn(p, e) ? intern('work', e.thing!.ms, null, { prompt: e.thing!.verb }) : NOTHING;
+    case 'thing': if (isArms(zone, e)) return intern('work', 0, null, { prompt: e.thing!.verb }); return canWorkOn(p, e) ? intern('work', e.thing!.ms, null, { prompt: e.thing!.verb }) : NOTHING;
     case 'find': return findMeta(zone, p, e);
     case 'node': case 'station': return craftMeta(p, e);
     case 'fixture': return zone.dungeon?.meta(p, e) ?? NOTHING;

@@ -7,36 +7,46 @@ import { LEARNED_AT, SKILL_RANK } from './ranks.ts';
  * The weapon in somebody's hands decides two of his abilities. The first of a class is how it has always fought; the other
  * one takes two buttons away and gives two others, in the same places on the bar.
  */
-export type KitId = 'shield' | 'greataxe' | 'ember' | 'orb' | 'longbow' | 'knives';
-export interface KitDef { id: KitId; classId: ClassId; name: string; /** One line for whoever is choosing. */ blurb: string; /** What is held for it. The first class kit is for everything else. */ weapons: readonly WeaponType[]; /** This one instead of that one. */ swaps: Readonly<Record<string, string>> }
+export type KitId = 'shield' | 'greataxe' | 'ember' | 'orb' | 'longbow' | 'knives' | ArmsId;
+/** Weapons that belong to nobody: taken up from the battlefield, used up, gone (arms.ts). */
+export type ArmsId = 'brutes_maul';
+type Pair = readonly [string, string];
+export interface KitDef {
+  id: KitId; name: string; /** One line for whoever is choosing. */ blurb: string;
+  /** Null: whoever has it in his hands. */ classId: ClassId | null;
+  /** What is held for it. The first one of a class is for everything else. */ weapons: readonly WeaponType[];
+  /** The two abilities it brings. They lie in the places of whatever two were there before. */ pair: Pair;
+}
 export const KITS: Readonly<Record<KitId, KitDef>> = {
-  shield: { id: 'shield', classId: 'warrior', name: 'Sword and Shield', blurb: 'Hold the line. Bash whoever is casting, slam whoever is not looking.', weapons: ['shield'], swaps: {} },
-  greataxe: { id: 'greataxe', classId: 'warrior', name: 'Great Axe', blurb: 'Haul them out of their ranks and fell them where they stand.', weapons: ['greataxe', 'maul', 'greatsword'], swaps: { shield_bash: 'hook_and_haul', shield_slam: 'fell' } },
-  ember: { id: 'ember', classId: 'mage', name: 'Ember Staff', blurb: 'Stand still and burn it all down.', weapons: ['staff'], swaps: {} },
-  orb: { id: 'orb', classId: 'mage', name: 'Frost Orb', blurb: 'Never stand still, and let them wade.', weapons: ['orb'], swaps: {} },
-  longbow: { id: 'longbow', classId: 'ranger', name: 'Longbow', blurb: 'From far away, and only once if you can help it.', weapons: ['bow'], swaps: {} },
-  knives: { id: 'knives', classId: 'ranger', name: 'Two Knives', blurb: 'Close enough to hear them breathe.', weapons: ['offblade'], swaps: {} },
+  shield: { id: 'shield', classId: 'warrior', name: 'Sword and Shield', blurb: 'Hold the line. Bash whoever is casting, slam whoever is not looking.', weapons: ['shield'], pair: ['shield_bash', 'shield_slam'] },
+  greataxe: { id: 'greataxe', classId: 'warrior', name: 'Great Axe', blurb: 'Haul them out of their ranks and fell them where they stand.', weapons: ['greataxe', 'maul', 'greatsword'], pair: ['hook_and_haul', 'fell'] },
+  ember: { id: 'ember', classId: 'mage', name: 'Ember Staff', blurb: 'Stand still and burn it all down.', weapons: ['staff'], pair: ['firebolt', 'meteor'] },
+  orb: { id: 'orb', classId: 'mage', name: 'Frost Orb', blurb: 'Never stand still, and let them wade.', weapons: ['orb'], pair: ['firebolt', 'meteor'] },
+  longbow: { id: 'longbow', classId: 'ranger', name: 'Longbow', blurb: 'From far away, and only once if you can help it.', weapons: ['bow'], pair: ['quick_shot', 'aimed_shot'] },
+  knives: { id: 'knives', classId: 'ranger', name: 'Two Knives', blurb: 'Close enough to hear them breathe.', weapons: ['offblade'], pair: ['quick_shot', 'aimed_shot'] },
+  brutes_maul: { id: 'brutes_maul', classId: null, name: 'Brute\'s Maul', blurb: 'It was never made for somebody your size.', weapons: [], pair: ['maul_crush', 'maul_hurl'] },
 };
 const PLAIN: Readonly<Record<ClassId, KitId>> = { warrior: 'shield', mage: 'ember', ranger: 'longbow' };
 const OTHER: Readonly<Record<ClassId, KitId>> = { warrior: 'greataxe', mage: 'orb', ranger: 'knives' };
+export const plainKit = (c: ClassId): KitId => PLAIN[c];
 
 /** By what is in the hands: the other way of the class as soon as something of its kind is held. */
 export function kitFor(c: ClassId, hands: { mainhand: Pick<ItemInstance, 'base'> | null; offhand: Pick<ItemInstance, 'base'> | null }): KitId {
-  const other = KITS[OTHER[c]], held = [hands.mainhand?.base, hands.offhand?.base];
-  return other.weapons.some((w) => held.includes(w)) && Object.keys(other.swaps).length > 0 ? other.id : PLAIN[c];
+  const held = [hands.mainhand?.base, hands.offhand?.base];
+  return KITS[OTHER[c]].weapons.some((w) => held.includes(w)) ? OTHER[c] : PLAIN[c];
 }
 
-/** What somebody of this rank can do with this weapon. */
+/** What somebody of this rank can do with this in his hands. */
 export function knownAt(c: ClassId, rank: number, kit: KitId = PLAIN[c]): Known {
-  const { swaps } = KITS[kit];
-  return Object.fromEntries(Object.entries(LEARNED_AT[c]).filter(([, r]) => r <= rank).map(([id]) => [swaps[id] ?? id, SKILL_RANK]));
+  const mine = KITS[PLAIN[c]].pair, now = KITS[kit].pair;
+  return Object.fromEntries(Object.entries(LEARNED_AT[c]).filter(([, r]) => r <= rank).map(([id]) => { const i = mine.indexOf(id); return [i < 0 ? id : now[i]!, SKILL_RANK]; }));
 }
-/** What takes the place of what, when hands change: for the bar. */
+/** What takes the place of what on the bar, when hands change. */
 export function swapsBetween(from: KitId, to: KitId): Readonly<Record<string, string>> {
-  const back = Object.fromEntries(Object.entries(KITS[from].swaps).map(([a, b]) => [b, a])), out: Record<string, string> = {};
-  for (const id of new Set([...Object.keys(back), ...Object.keys(KITS[to].swaps)])) { const plain = back[id] ?? id, next = KITS[to].swaps[plain] ?? plain; if (next !== id) out[id] = next; }
-  return out;
+  const a = KITS[from].pair, b = KITS[to].pair;
+  return Object.fromEntries(a.map((id, i) => [id, b[i]!] as const).filter(([x, y]) => x !== y));
 }
-export const KIT_OF_ABILITY: Readonly<Record<string, KitId>> = Object.fromEntries(Object.values(KITS).flatMap((k) => Object.values(k.swaps).map((id) => [id, k.id])));
-/** Every ability that gives way to another one when hands change. */
-export const KIT_SWAPS: Readonly<Record<string, string>> = Object.assign({}, ...Object.values(KITS).map((k) => k.swaps));
+/** Which kit somebody has, by what he knows. */
+export const kitKnown = (c: ClassId, known: Known): KitId => (Object.values(KITS).find((k) => (k.classId === c || k.classId === null) && known[k.pair[0]] !== undefined && known[k.pair[1]] !== undefined && k.id !== PLAIN[c])?.id ?? PLAIN[c]);
+/** For tooltips: whose this ability is, if it comes from what one holds. */
+export const KIT_OF_ABILITY: Readonly<Record<string, KitId>> = Object.fromEntries(Object.values(KITS).reverse().flatMap((k) => k.pair.map((id) => [id, k.id])));

@@ -17,7 +17,7 @@ export type DevRights = 'none' | 'own' | 'all';
 type Reach = 'self' | 'desk' | 'world' | /** The world, and all the same for the owner as well. */ 'both';
 /** All kinds, so that a new command has to say it here. */
 const REACH: Readonly<Record<DevCommand['k'], Reach>> = {
-  level: 'self', ready: 'self', page: 'self', xp: 'self', learnAll: 'self', respec: 'self', talentTree: 'self', giveItem: 'self', giveSet: 'self', giveGood: 'self', coins: 'self', craft: 'self',
+  level: 'self', ready: 'self', page: 'self', xp: 'self', learnAll: 'self', respec: 'self', talentTree: 'self', front: 'self', giveItem: 'self', giveSet: 'self', giveGood: 'self', coins: 'self', craft: 'self',
   heal: 'self', god: 'self', speed: 'self', fly: 'self', goto: 'self', teleport: 'self', dungeon: 'self', dungeonAt: 'self', tale: 'self', quest: 'self', find: 'self', finds: 'self',
   self: 'desk', people: 'desk', person: 'desk', mute: 'desk', unwatch: 'desk', toPoint: 'desk',
   untale: 'desk', spawn: 'desk', remove: 'desk', resetDungeon: 'desk', sky: 'desk', announce: 'desk', health: 'desk', letters: 'desk', accounts: 'desk', kill: 'both',

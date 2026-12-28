@@ -27,7 +27,7 @@ import type { AbilityDef, ClassId, PlayerAbilityDef } from './types.ts';
 function listed(all: readonly PlayerAbilityDef[]): readonly PlayerAbilityDef[] { return AT_HOME ? all : [...schooled(all), ...KIT_ABILITIES]; }
 export const ABILITIES: Readonly<Record<string, PlayerAbilityDef>> = Object.fromEntries(listed([...WARRIOR, ...MAGE, ...RANGER]).map((a) => [a.id, a]));
 
-const of = (c: ClassId): PlayerAbilityDef[] => Object.values(ABILITIES).filter((a) => a.classId === c);
+const of = (c: ClassId): PlayerAbilityDef[] => Object.values(ABILITIES).filter((a) => a.classId === c && !a.anyone);
 const byClass: Readonly<Record<ClassId, PlayerAbilityDef[]>> = { warrior: of('warrior'), mage: of('mage'), ranger: of('ranger') };
 for (const list of Object.values(byClass)) list.sort((a, b) => a.slot - b.slot);
 /** In the order of the book. Those that come from talents last. */

@@ -31,7 +31,7 @@ export interface AbilitySound {
 export const ABILITY_SOUNDS: Readonly<Record<string, AbilitySound>> = {
   ...HOST_SOUNDS,
   // Weapons of the second world.
-  hook_and_haul: { swing: 'swing_huge', contact: 'deflect', material: true }, fell: { release: 'swing_heavy', swing: 'swing_huge', contact: 'slam', material: true },
+  hook_and_haul: { swing: 'swing_huge', contact: 'deflect', material: true }, maul_crush: { release: 'swing_heavy', swing: 'swing_huge', contact: 'slam', material: true }, maul_hurl: { release: 'swing_huge', hit: 'boulder_hit' }, fell: { release: 'swing_heavy', swing: 'swing_huge', contact: 'slam', material: true },
   ...ABBEY_SOUNDS,
   ...MILL_SOUNDS,
   ...GALE_SOUNDS,
@@ -165,6 +165,7 @@ export const wingOf = (def: string): SoundName | null => bodyOf(def).wing ?? nul
 
 /** What is heard when an aura comes or goes, beyond the ability that brought it. */
 export const AURA_SOUNDS: Readonly<Record<string, { on?: SoundName; off?: SoundName }>> = {
+  arms_brutes_maul: { on: 'crate', off: 'boulder_hit' },
   defensive_stance: { on: 'stance' }, glass_ward: { off: 'ward_break' }, hearthward: { off: 'ward_break' }, stillness: { off: 'ice_shatter' }, lulled: { on: 'lullaby' },
 };
 /** What lies on the ground: when it is put there, and when it ends. */

@@ -20,6 +20,7 @@ import { createHazards } from './hazards.ts';
 import { createMatter } from './matter.ts';
 import { createPlace, heft } from './place.ts';
 import { surfaceAt } from './surface.ts';
+import { KIT_MOMENTS } from './data/skills/kits.ts';
 import { AURA_MOMENTS } from './data/skills/auras.ts';
 import { createFields } from './fields.ts';
 import { createStrikes } from './strikes.ts';
@@ -230,7 +231,7 @@ export const createVfx: CreateModule = (ctx) => {
       if (!p) return;
       const seq = ev.aura === 'defensive_stance' ? (ev.on ? W.STANCE_UP : W.STANCE_DOWN) : !ev.on ? undefined
         : ev.aura === 'champion_enrage' ? W.ENRAGE_UP : undefined;
-      const moment = AURA_MOMENTS[ev.aura], own = ev.on ? moment?.on : moment?.off;
+      const moment = AURA_MOMENTS[ev.aura] ?? KIT_MOMENTS[ev.aura], own = ev.on ? moment?.on : moment?.off;
       if (own) { p.frame = stage.frames.acquire(ev.dst, 'feet'); stage.play(own, p); return; }
       if (!seq) return;
       p.frame = ev.aura === 'defensive_stance' ? stage.frames.acquire(ev.dst, 'feet') : 0;
