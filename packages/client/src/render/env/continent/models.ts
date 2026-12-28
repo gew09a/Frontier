@@ -79,7 +79,8 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
   };
   const stand = (b: Batch, t: Thing): void => {
     const mesh = b.mesh!;
-    if (mesh.instanceCount >= b.room) { b.room = Math.ceil(b.room * 1.7) + 16; mesh.setInstanceCount(b.room); }
+    // The batch itself says how much room it has: while its successor is put together, `b.room` may already be that one's.
+    if (mesh.instanceCount >= mesh.maxInstanceCount) { b.room = Math.ceil(mesh.maxInstanceCount * 1.7) + 16; mesh.setInstanceCount(b.room); }
     t.near = b.near[t.variant]!; t.far = b.far[t.variant]!; t.mesh = mesh;
     t.id = mesh.addInstance(t.far);
     mesh.setColorAt(t.id, C.setScalar(t.shade)); mesh.visible = true;
