@@ -27,7 +27,7 @@ export const ABBEY_LOOK: Look = {
     dark: { above: [0.13, 0.16, 0.22], beside: [0.10, 0.125, 0.18], below: [0.08, 0.10, 0.14], haze: '#1c2533', thick: 0.008 },
     bell: { above: [0.30, 0.38, 0.38], beside: [0.13, 0.20, 0.21], below: [0.09, 0.19, 0.20], haze: '#1f3639', thick: 0.008 },
   },
-  rock: { kind: ROCKS.lime, paint: ROCK_PAINTS.lime, seed: 7, cell: 1.25 },
+  rock: { kind: ROCKS.lime, paint: ROCK_PAINTS.lime, seed: 7, cell: 1.5 },
   hollows: [{ shape: VALLEY, floor: -12, top: 62 }],
   stands: { falls: 2.4, bed: -8 },
   flat: [{ x: 45.8, z: 72.8, r: 2.5 }],

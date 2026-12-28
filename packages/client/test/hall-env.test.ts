@@ -37,6 +37,7 @@ describe.each(DUNGEON_IDS)('the building of %s', (id) => {
 
   it.runIf(LOOKS[id])('can be put up as a world without a graphics card, stays inside its budget, and leaves the lens air wherever one stands', () => {
     const env = createDungeon(dungeonZone(def)), start = def.checkpoints[0]!, focus = new THREE.Vector3(start.x, g.height(start.x, start.z), start.z), camera = new THREE.PerspectiveCamera();
+    (env.object.userData as { whole(): void }).whole();
     const stone = env.object.getObjectByName('stone') as QuickBatch; expect(stone).toBeInstanceOf(QuickBatch);
     // All that is great lies in one mesh: three million triangles of it, near and far dress together, is as much as a weak machine can keep.
     const pos = stone.geometry.getAttribute('position').array, idx = stone.geometry.index!.count / 3; expect(idx).toBeGreaterThan(200_000); expect(idx).toBeLessThan(4_000_000);

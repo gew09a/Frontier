@@ -5,6 +5,7 @@ import type { Steps } from '../../../../steps.ts';
 import { PLAIN } from '../../../graphics.ts';
 import { surfaceUniforms, viewFocus, worldUniforms } from '../../../materials/index.ts';
 import { createLightRig } from '../../lights.ts';
+import { sightEnds } from '../../quickBatch.ts';
 import { lookFrom } from '../../sight.ts';
 import { createAir } from '../air.ts';
 import { createFolk } from '../folk.ts';
@@ -40,7 +41,7 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
   const gates = createGates(def, g, light), water = createHallWater(def, g, light), turns = createTurns(def, g, light);
   yield 0.99;
   const object = new THREE.Group(), rig = createLightRig(18), live = createLiveLamps(lamps, light, rig), air = createAir({ props: [], rooms: def.rooms, floors: [] }, g, [], lamps);
-  object.name = `env:${id}`; object.userData.parts = place.parts; object.userData.counts = place.counts; object.add(place.object, things.mesh, gates.object, water.object, turns.object, air.object, rig.group, live.object);
+  object.name = `env:${id}`; object.userData.parts = place.parts; object.userData.counts = place.counts; object.userData.whole = () => { for (const r of plan.place.inside ?? []) place.tend(r.at[0], r.at[2], 0); }; object.add(place.object, things.mesh, gates.object, water.object, turns.object, air.object, rig.group, live.object);
   const pages = look.pages && !PLAIN ? createPages(look.pages) : null; if (pages) object.add(pages.mesh);
   const folk = createFolk(def, g); if (folk) object.add(folk.object);
   const breath = look.breath ? createBreath(look.breath, (x, z) => { const y = g.height(x, z); return Number.isFinite(y) ? y : 0; }) : null; if (breath) object.add(breath.mesh);
@@ -59,11 +60,11 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
     update(dt, timeSec, focus, camera) {
       const { x, y, z } = focus, k = begun ? 1 - Math.exp(-dt * 0.9) : 1, h = want(x, y, z); begun = true; feet.y = y;
       if (camera) { eye.copy(camera.position); lookFrom(eye, dt); things.eye(eye); }
-      if (Math.hypot(x - lastX, z - lastZ) > 3) { lastX = x; lastZ = z; things.refresh(x, z, rooms); }
+      if (Math.hypot(x - lastX, z - lastZ) > 3) { lastX = x; lastZ = z; const near = plan.seenFrom(x, z); things.refresh(x, z, near); water.refresh(near); gates.refresh(near); turns.refresh(near); air.refresh(near); }
       worldUniforms.uWind.value.z = 0.25; worldUniforms.uFogLift.value = 0; worldUniforms.uFogNorth.value.w = 0; wet.value = 1; viewFocus.on = true; viewFocus.x = x; viewFocus.z = z;
       now.hue.lerp(h.hue, k); now.thick += (h.thick - now.thick) * k; now.low += (h.low - now.low) * k; now.thins += (h.thins - now.thins) * k; now.top += (h.top - now.top) * k;
       mood.fog.copy(now.hue); mood.sky.copy(now.hue); mood.fogNear = 16; mood.fogFar = 1.5 / Math.max(0.002, now.thick);
-      place.blind(!plan.outdoors(eye.x, eye.y, eye.z)); place.update(timeSec, eye, now);
+      place.tend(x, z, 3); sightEnds.at = plan.sees(x, y, z); place.blind(!plan.outdoors(eye.x, eye.y, eye.z)); place.update(timeSec, eye, now);
       // What the whole place does at once follows from the server's clock and from who has fallen: nobody has to be told.
       const down = (boss: string | undefined): boolean => boss !== undefined && state?.bosses[boss as never] === 'down', ease1 = (v: number, to: number, s: number): number => v + (to - v) * (1 - Math.exp(-dt / s)), toll = look.sky?.toll;
       if (toll) { const c = toll.clock && def.clocks?.find((q) => q.id === toll.clock!.id), w = c && state?.clocks?.[c.id], every = (down(toll.then?.boss) ? toll.then!.every : toll.every) * 1000, still = down(look.sky?.still), since = still || w?.stands !== undefined ? 1e6 : c && w ? sinceIn(c, toll.clock!.phase, clock() - w.from) : (((clock() - (state?.startedAt ?? 0)) % every) + every) % every / 1000; riverUniforms.uToll.value = since; riverUniforms.uTollAt.value.set(toll.at[0], toll.at[1], 0, 60); riverUniforms.uDuck.value = still ? 0 : Math.min(1, since / 0.12) * Math.exp(-Math.max(0, since - 0.5) * 1.6); riverUniforms.uStill.value = ease1(riverUniforms.uStill.value, still ? 1 : 0, 5); }
@@ -73,6 +74,6 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
       folk?.update(dt, clock(), state, eye);
       gates.update(dt); turns.update(dt, clock()); water.update(dt, clock(), mood.fog, mood.fogNear, mood.fogFar); live.update(dt, timeSec, x, y, z, def.rooms[0]!.id, rooms); air.update(x, y, z, mood.fog, mood.fogNear, mood.fogFar, bell?.id ?? ''); rig.follow(focus);
     },
-    dispose() { viewFocus.on = false; wet.value = 0.6; object.removeFromParent(); pages?.dispose(); breath?.dispose(); folk?.dispose(); riverUniforms.uToll.value = 1e6; riverUniforms.uDuck.value = riverUniforms.uStill.value = 0; place.dispose(); things.dispose(); gates.dispose(); water.dispose(); turns.dispose(); air.dispose(); live.dispose(); rig.dispose(); },
+    dispose() { viewFocus.on = false; sightEnds.at = Infinity; wet.value = 0.6; object.removeFromParent(); pages?.dispose(); breath?.dispose(); folk?.dispose(); riverUniforms.uToll.value = 1e6; riverUniforms.uDuck.value = riverUniforms.uStill.value = 0; place.dispose(); things.dispose(); gates.dispose(); water.dispose(); turns.dispose(); air.dispose(); live.dispose(); rig.dispose(); },
   };
 }
