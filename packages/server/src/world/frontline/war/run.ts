@@ -7,6 +7,7 @@ import { setSafe } from '../../../sim/safe.ts';
 import type { SpawnSlot, Zone } from '../../../sim/zone.ts';
 import type { FrontContext, FrontPart } from '../settle.ts';
 import { tendBanner } from './banner.ts';
+import { tendBells } from './bell.ts';
 import { tendBarracks } from './barracks.ts';
 import { askedOf, finishFrontWork, frontThingMeta, goOnWorking, useFrontThing, wakeAt } from './hands.ts';
 import { squadsHome, tellSquad, tendSquads } from './horn.ts';
@@ -62,6 +63,7 @@ export function runWarOfTheShore(zone: Zone): void {
     f.stepAt = zone.now + STEP_MS;
     step(f, ms * f.fast);
   }
+  tendBells(f, dt);
   let laid = false;
   for (const s of f.sites.values()) if (inReach(f, s)) laid = tendSite(f, s, !laid) || laid;
   if (!laid && f.ahead.length && zone.now >= f.aheadAt) { f.aheadAt = zone.now + AHEAD_MS; layOne(f, f.ahead.shift()!); }
