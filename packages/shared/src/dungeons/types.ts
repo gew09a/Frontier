@@ -93,6 +93,8 @@ export interface DeepDef {
   ms?: number;
   /** Share of full health. */
   hurt: number;
+  /** Only until this has happened (`pool:lake:low`): then one walks about where it was. */
+  until?: string;
   /** For drawing. */
   look?: string;
 }
@@ -191,7 +193,7 @@ export interface PropDef extends OnTier { kind: string; x: number; z: number; ya
 
 // ── What one can use ────────────────────────────────────────────────────────────
 
-export type FixtureKind = 'lever' | 'wheel' | 'chest' | 'book' | 'bell' | 'shrine' | 'exit';
+export type FixtureKind = 'lever' | 'wheel' | 'chest' | 'book' | 'bell' | 'shrine' | 'exit' | /** No body of its own: whatever stands there anyway is what one takes hold of. */ 'thing';
 export interface FixtureDef extends OnTier {
   id: string;
   kind: FixtureKind;
@@ -271,7 +273,7 @@ export interface HidingDef { /** Kinds of furniture. */ by: readonly string[]; m
 /** Somebody who is nobody's enemy and has something to do. He is only drawn: the browser works out from the time where he is. */
 export interface FolkDef extends OnTier {
   id: string;
-  /** What he looks like: an enemy's body, or one of the townspeople's. */
+  /** What he looks like: an enemy's body, or one of the townspeople's. 'none': nobody, only what there is `with` him. */
   look: string;
   room: string;
   x: number; z: number; yaw?: number;
@@ -280,6 +282,10 @@ export interface FolkDef extends OnTier {
   round?: RoundDef;
   /** Comes when this has happened, and goes when that has. */
   waits?: string; until?: string;
+  /** Smaller or taller than his kind, and a wash over it. */
+  size?: number; tint?: readonly [colour: string, much: number];
+  /** What he pushes or carries: a kind of furniture, so many metres before him, to his left and over the ground. It is seen from further off than he is. */
+  with?: { kind: string; ahead?: number; side?: number; up?: number; v?: number; /** It is a light, so high over the ground: one sees its glow from the other end of the valley. */ light?: number };
 }
 
 // ── Who lives there ─────────────────────────────────────────────────────────────
@@ -521,7 +527,7 @@ export interface DungeonLoot {
   goods?: readonly (readonly [string, number])[];
 }
 
-export interface CheckpointDef extends OnTier { id: string; name: string; x: number; z: number; yaw: number }
+export interface CheckpointDef extends OnTier { id: string; name: string; x: number; z: number; yaw: number; /** Whoever is in one of these rooms wakes up here, however near another one lies as the crow flies. */ serves?: readonly string[] }
 
 export interface DungeonDef {
   id: DungeonId;

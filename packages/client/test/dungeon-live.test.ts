@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { DUNGEONS, gateColliderOf, trueX } from '@frontier/shared';
+import { DUNGEONS, gateColliderOf, onSheet, sheetOfTier, trueX } from '@frontier/shared';
 import { join, startServer, type Player, type TestServer } from './headless.ts';
 
 /** The real client without a screen, in a dungeon of a real server. */
@@ -13,7 +13,7 @@ describe('in a dungeon', () => {
     const p = me = await join(server, 'warrior'), id = 'drowned_abbey', def = DUNGEONS[id];
     p.dev({ k: 'dungeon', id });
     await p.until('the dungeon', () => p.core.state.zone === id && p.core.state.dungeon !== null);
-    const last = def.rooms.at(-1)!.id, shut = (): string[] => def.gates.filter((g) => { const c = gateColliderOf(id, g.id); return p.core.session.world!.query(g.x, g.z, 1).includes(c); }).map((g) => g.id).sort();
+    const last = def.rooms.at(-1)!.id, shut = (): string[] => def.gates.filter((g) => { const c = gateColliderOf(id, g.id); return p.core.session.world!.query(g.tier ? onSheet(g.x, sheetOfTier(def, g.tier)) : g.x, g.z, 1).includes(c); }).map((g) => g.id).sort();
     const said = (): string[] => def.gates.filter((g) => !p.core.state.dungeon!.open.includes(g.id)).map((g) => g.id).sort(), before = said();
     expect(shut()).toEqual(before); expect(before.length).toBeGreaterThan(0);
     p.dev({ k: 'dungeonAt', room: last, clear: true });

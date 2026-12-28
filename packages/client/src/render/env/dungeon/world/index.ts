@@ -8,6 +8,7 @@ import { expected } from '../../continent/detail.ts';
 import { createLightRig } from '../../lights.ts';
 import { lookFrom } from '../../sight.ts';
 import { createAir } from '../air.ts';
+import { createFolk } from '../folk.ts';
 import { createGates } from '../gates.ts';
 import { lampsOf } from '../light.ts';
 import { createLiveLamps } from '../live.ts';
@@ -43,14 +44,15 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
   const object = new THREE.Group(), rig = createLightRig(18), live = createLiveLamps(lamps, light, rig), air = createAir({ props: [], rooms: def.rooms, floors: [] }, g, [], lamps);
   object.name = `env:${id}`; object.userData.parts = place.parts; object.userData.counts = place.counts; object.userData.whole = () => { for (const r of plan.place.inside ?? []) place.tend(r.at[0], r.at[2], 0); }; object.add(place.object, things.mesh, gates.object, water.object, turns.object, air.object, rig.group, live.object);
   const pages = look.pages && !PLAIN ? createPages(look.pages) : null; if (pages) object.add(pages.mesh);
-
+  const folk = createFolk(def, g); if (folk) object.add(folk.object);
   const breath = look.breath ? createBreath(look.breath, (x, z) => { const y = g.height(x, z); return Number.isFinite(y) ? y : 0; }) : null; if (breath) object.add(breath.mesh);
   object.traverse((o) => { if ((o as THREE.Light).isLight) o.layers.enable(IN_WATER); });
   water.refresh(rooms); gates.refresh(rooms); turns.refresh(rooms); air.refresh(rooms);
 
   const haze = (d: DistrictLook): Haze => ({ hue: new THREE.Color(d.haze), thick: d.thick, low: d.mist?.thick ?? 0, thins: d.mist?.thins ?? 0.1, top: d.mist?.top ?? 0 }), known = new Map<DistrictLook, Haze>(), want = (x: number, y: number, z: number): Haze => { const d = plan.districtAt(x, z, y); let h = known.get(d); if (!h) known.set(d, (h = haze(d))); return h; };
-  const now: Haze = haze(Object.values(look.districts)[0]!), mood: EnvironmentView['mood'] = { sky: now.hue.clone(), fog: now.hue.clone(), fogNear: 24, fogFar: 400, exposure: 1 }, eye = new THREE.Vector3(), feet = { y: 0 }, wet = surfaceUniforms.uWet, bell = def.bosses.find((b) => b.last);
-  const lens = closedIn(place.bare, g, (r) => def.rooms.find((q) => q.id === r)!, look.rock.seed, feet, (x, z) => (plan.place.water?.inside(x, z) && feet.y > plan.place.water.y - 1 ? plan.place.water.y : -999));
+  const now: Haze = haze(Object.values(look.districts)[0]!), mood: EnvironmentView['mood'] = { sky: now.hue.clone(), fog: now.hue.clone(), fogNear: 24, fogFar: 400, exposure: 1 }, eye = new THREE.Vector3(), feet: { y: number; housed?: boolean; room?: string; sheet?: number } = { y: 0 }, wet = surfaceUniforms.uWet, bell = def.bosses.find((b) => b.last);
+  const lens = closedIn(place.bare, g, (r) => def.rooms.find((q) => q.id === r)!, look.rock.seed, feet, (x, z) => (plan.place.water?.inside(x, z) && feet.y > plan.place.water.y - 1 && !feet.housed ? plan.place.water.y : -999), new Set(look.bare ?? []));
+  const HOUSED = new Set(['vault', 'barrel', 'timber']), housedAt = (x: number, y: number, z: number): boolean => { for (const t of g.tiers) { const s = t.at(x, z); if (s && Math.abs(s.y - y) < 1.2) { feet.room = s.room.id; feet.sheet = t.sheet; return HOUSED.has(s.room.roof); } } return false; };
   /** Had he fallen already when one came in? Then it is all over; else one watches it. */
   let seenDown: boolean | null = null;
   let weak = false, nearer = 1; const bear = (level: number): void => { weak = level < 2; nearer = PLAIN ? 1 : [0.5, 0.75, 1, 1.5][level]!; place.spare(level < 1); }; bear(expected.level);
@@ -65,7 +67,7 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
     sees: () => true,
     setDungeon(next, time) { gates.set(next ? next.open : def.gates.filter((d) => d.open).map((d) => d.id), !state || !next); water.set(next?.pools ?? {}); turns.set(next?.turning); state = next; clock = time; },
     update(dt, timeSec, focus, camera) {
-      const { x, y, z } = focus, k = begun ? 1 - Math.exp(-dt * 0.9) : 1, h = want(x, y, z); begun = true; feet.y = y;
+      const { x, y, z } = focus, k = begun ? 1 - Math.exp(-dt * 0.9) : 1, h = want(x, y, z); begun = true; feet.y = y; feet.housed = housedAt(x, y, z);
       if (camera) { eye.copy(camera.position); lookFrom(eye, dt); things.eye(eye); }
       if (Math.hypot(x - lastX, z - lastZ) > 3) { lastX = x; lastZ = z; const near = plan.seenFrom(x, z); things.refresh(x, z, near); water.refresh(near); gates.refresh(near); turns.refresh(near); air.refresh(near); }
       worldUniforms.uWind.value.z = 0.25; worldUniforms.uFogLift.value = 0; worldUniforms.uFogNorth.value.w = 0; wet.value = 1; viewFocus.on = true; viewFocus.x = x; viewFocus.z = z;
@@ -79,9 +81,9 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
       breath?.update(place.fog);
       if (pages) { pages.much = ease1(pages.much, down(look.pages!.boss) ? 1 : 0, 12); pages.update(place.fog); }
       for (const [i, f] of place.falls.entries()) { const p = look.falls?.[i]?.pool, level = p ? water.level(p.id) : null; if (p && level !== null) f.full += (Math.max(0, Math.min(1, (level - p.choked) / (p.full - p.choked))) - f.full) * Math.min(1, dt * 0.8); }
-     
+      folk?.update(dt, clock(), state, eye);
       gates.update(dt); turns.update(dt, clock()); water.update(dt, clock(), mood.fog, mood.fogNear, mood.fogFar); live.update(dt, timeSec, x, y, z, def.rooms[0]!.id, rooms); air.update(x, y, z, mood.fog, mood.fogNear, mood.fogFar, bell?.id ?? ''); rig.follow(focus);
     },
-    dispose() { if (begun) leave(); object.removeFromParent(); pages?.dispose(); breath?.dispose(); place.dispose(); things.dispose(); gates.dispose(); water.dispose(); turns.dispose(); air.dispose(); live.dispose(); rig.dispose(); },
+    dispose() { if (begun) leave(); object.removeFromParent(); pages?.dispose(); breath?.dispose(); folk?.dispose(); place.dispose(); things.dispose(); gates.dispose(); water.dispose(); turns.dispose(); air.dispose(); live.dispose(); rig.dispose(); },
   };
 }

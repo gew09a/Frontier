@@ -212,18 +212,22 @@ export function front(m: Mason, p: FrontPlan): void {
   for (const e of [-1, 1] as const) tower(m, e * (mid + p.tower / 2), 0.9, p.tower, D + 5, p.up[e < 0 ? 0 : 1], s, seed + e * 3, [0, second + 0.2, y3 + 0.2, p.body + 0.6]);
 }
 /** A square tower with its front at `z`: buttresses at the corners, a floor at each of `floors`, and a head that is whole, or broken, or lost in what is above it. */
-export function tower(m: Mason, x: number, z: number, w: number, deep: number, up: number, s: Stone, seed: number, floors: readonly number[]): void {
+export interface TowerWays { /** Ways through it: in which side (0 looks at +z, 1 at +x, 2 at -x, 3 back), how far from its middle for whoever stands before it. */ doors: readonly (Opening & { side: number })[]; /** From this height on one storey of it is open to all four sides. */ airy?: number }
+export function tower(m: Mason, x: number, z: number, w: number, deep: number, up: number, s: Stone, seed: number, floors: readonly number[], ways?: TowerWays): void {
   const r = rolls(seed + 400), h = w / 2, whole = up > 0, top = Math.abs(up), mid = z - deep / 2;
   const list = [...floors.filter((y) => y < top - 3)]; while (list.at(-1)! + 9 < top) list.push(list.at(-1)! + 8); list.push(top);
   const ragged = (lx: number, side: number): number => (whole ? top : top - 4.5 * swell(lx / 1.7 + side * 9, 1, 2, seed) - Math.floor(dice(Math.round(lx), side, seed) * 3) * 0.7);
   for (const [side, cx, cz, yaw, half] of [[0, x, z, 0, h], [1, x + h, mid, Math.PI / 2, deep / 2], [2, x - h, mid, -Math.PI / 2, deep / 2], [3, x, z - deep, Math.PI, h]] as const) m.at(cx, 0, cz, yaw, () => {
     for (let i = 0; i + 1 < list.length; i++) {
       const y0 = list[i]!, y1 = list[i + 1]!, last = i + 2 === list.length, tall = y1 - y0, open: Opening[] = [], b = half - 1.2;
-      if (i === 0 && side === 0) open.push({ x: 0, half: w * 0.2, sill: 0, spring: 3.6, rise: w * 0.28 }); else if (tall > 5) { const o = Math.min(0.62, b * 0.24); for (const lx of last ? [-b * 0.42, b * 0.42] : [0]) open.push({ x: lx, half: last ? b * 0.27 : o, sill: y0 + tall * 0.2, spring: y0 + tall * (last ? 0.5 : 0.62), rise: (last ? b * 0.27 : o) * 1.6 }); }
-      pierced(m, -half, half, y0, last ? (lx) => Math.max(y0 + 0.1, ragged(lx, side)) : y1, last && !whole ? open.filter((o) => ragged(o.x, side) > o.spring + o.rise + 0.8) : open, 0.9, s, { n: 5, back: last });
-      for (const o of open) { if (last && !whole && ragged(o.x, side) <= o.spring + o.rise + 0.8) continue; dressed(m, o, s, { rolls: i === 0 ? 2 : 1, hood: true, r: 0.14, n: 6, foot: i > 0 }); if (i > 0 && !last) window(m, o, -0.6, s, r() > 0.45 ? PANES.warm! : PANES.dead!, seed + i * 3 + side, { lights: 1 }); else if (last) for (let k = 0; k < 7; k++) { const y = o.sill + 0.3 + k * ((o.spring - o.sill) / 7); if (r() > 0.15) m.beam([o.x - o.half, y, -0.4], [o.x + o.half, y - 0.12 + 0.24 * r(), -0.4], 0.5, 0.09, timber(r())); } }
+      const through = ways?.doors.filter((o) => o.side === side && o.sill >= y0 && o.sill < y1) ?? [], airy = ways?.airy === y0, clear = (lx: number, by: number): boolean => !airy && through.every((o) => Math.abs(o.x - lx) > o.half + by);
+      if (airy) open.push({ x: 0, half: half - 2.2, sill: y0 + 1.4, spring: y0 + 4.7, rise: 2.5 });
+      else if (i === 0 && side === 0 && !ways) open.push({ x: 0, half: w * 0.2, sill: 0, spring: 3.6, rise: w * 0.28 }); else if (tall > 5) { const o = Math.min(0.62, b * 0.24); for (const lx of last ? [-b * 0.42, b * 0.42] : [0]) if (clear(lx, o + 0.5)) open.push({ x: lx, half: last ? b * 0.27 : o, sill: y0 + tall * 0.2, spring: y0 + tall * (last ? 0.5 : 0.62), rise: (last ? b * 0.27 : o) * 1.6 }); }
+      open.push(...through); open.sort((p, q) => p.x - q.x);
+      pierced(m, -half, half, y0, last ? (lx) => Math.max(y0 + 0.1, ragged(lx, side)) : y1, last && !whole ? open.filter((o) => ragged(o.x, side) > o.spring + o.rise + 0.8) : open, 0.9, s, { n: 5, back: last || airy });
+      for (const o of open) { if (last && !whole && ragged(o.x, side) <= o.spring + o.rise + 0.8) continue; dressed(m, o, s, { rolls: i === 0 ? 2 : 1, hood: true, r: 0.14, n: 6, foot: i > 0 && !through.includes(o as never) }); if (airy || through.includes(o as never)) continue; if (i > 0 && !last) window(m, o, -0.6, s, r() > 0.45 ? PANES.warm! : PANES.dead!, seed + i * 3 + side, { lights: 1 }); else if (last) for (let k = 0; k < 7; k++) { const y = o.sill + 0.3 + k * ((o.spring - o.sill) / 7); if (r() > 0.15) m.beam([o.x - o.half, y, -0.4], [o.x + o.half, y - 0.12 + 0.24 * r(), -0.4], 0.5, 0.09, timber(r())); } }
       // Blind arches on the plain stretches.
-      if (!last && i > 0 && tall > 5 && half > 3) for (const lx of [-b * 0.68, b * 0.68]) niche(m, lx, y0 + tall * 0.22, tall * 0.55, Math.min(0.7, b * 0.2), s, seed + i * 7 + Math.round(lx * 3), 0.35);
+      if (!last && i > 0 && tall > 5 && half > 3) for (const lx of [-b * 0.68, b * 0.68]) if (clear(lx, 1)) niche(m, lx, y0 + tall * 0.22, tall * 0.55, Math.min(0.7, b * 0.2), s, seed + i * 7 + Math.round(lx * 3), 0.35);
       if (!last) course(m, -half - 0.1, half + 0.1, y1 - 0.28, s, 0.55, 0.42);
     }
     // Two buttresses at each corner, thinner with every floor.

@@ -139,6 +139,8 @@ if (mode === 'unit') {
   (await import('./lookout-mode.ts')).lookoutScene({ q, scene, camera, renderer });
 } else if (mode === 'hall') {
   (await import('./hall-mode.ts')).hallScene({ q, scene, camera, renderer });
+} else if (mode === 'abbey') {
+  (await import('./abbey-mode.ts')).abbeyScene({ q, scene, camera, renderer });
 } else if (mode === 'deep') {
   await (await import('./deep-mode.ts')).deepScene({ q, scene, camera, renderer });
 } else if (mode === 'cave') {

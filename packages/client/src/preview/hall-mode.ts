@@ -7,6 +7,7 @@ import { createDungeon } from '../render/env/dungeon/index.ts';
 import { clearLens, updateSeeThrough } from '../render/seeThrough.ts';
 import { outlineMaterial, toonCharacterMaterial } from '../render/materials/index.ts';
 import type { EnvModeContext } from './env-mode.ts';
+import { riverUniforms } from '../render/env/dungeon/world/river.ts';
 import { simulate, spawnUnit } from './simulate.ts';
 
 /**
@@ -38,6 +39,7 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
   const look = (s: URLSearchParams): object => {
     const num = (k: string, d: number) => Number(s.get(k) ?? d), v = (s.get('at')?.startsWith('v:') ? VALLEY[s.get('at')!.slice(2)] : VIEWS[s.get('at') ?? 'nave']) ?? VIEWS.nave!;
     const x = num('x', v[0]), z = num('z', v[1]), yaw = (num('yaw', v[2]) * Math.PI) / 180, d = num('d', v[3] ?? 6.4), h = num('h', v[4] ?? 3.1), pitch = (num('pitch', v[5] ?? -10) * Math.PI) / 180, tier = g.tiers.find((t) => t.id === (s.get('tier') ?? (s.get('at') === 'v:gallery' ? 'high' : ''))) ?? g, y = tier.inside(x, z) ? tier.height(x, z) : 0, dx = Math.sin(yaw), dz = Math.cos(yaw);
+    if (s.has('dead')) riverUniforms.uShade.value = s.get('dead') === 'shadows' ? 1 : 0;
     camera.fov = num('fov', 58); camera.near = 0.1; camera.far = 900;
     const cx = x - dx * d, cz = z - dz * d;
     camera.position.set(cx, y + h, cz);
@@ -49,7 +51,11 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
     if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
     if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => { const px = x + dx * [6, 11, 17][i % 3]! + dz * (i % 3 - 1) * 3, pz = z + dz * [6, 11, 17][i % 3]! - dx * (i % 3 - 1) * 3; if (g.inside(px, pz)) put(u, px, pz, yaw + Math.PI); });
     focus.set(x, y, z);
-    for (let t = 0; t < 7; t += 0.1) env.update(0.1, (clock += 0.1), focus, camera);
+    // &since=50: as it is fifty seconds after somebody has come in (20, away from the first stroke of a bell), with everybody who goes by the time where he is then. &down=a,b: with these bosses fallen. &pools=crypt:low: with that water run off. &level=0: as a slow machine is given it.
+    let ms = num('since', 20) * 1000 - 7000; const fallen = Object.fromEntries((s.get('down') ?? '').split(',').filter(Boolean).map((b) => [b, 'down' as const]));
+    if (s.has('since') || s.has('down')) env.setDungeon?.({ id, size: 1, startedAt: 0, endedAt: null, open: def.gates.filter((d) => d.open).map((d) => d.id), used: [], bosses: fallen, checkpoint: def.checkpoints[0]!.id, pools: Object.fromEntries((s.get('pools') ?? '').split(',').filter(Boolean).map((q) => { const [id2, level] = q.split(':') as [string, string], y = def.pools.find((e) => e.id === id2)!.levels[level]!; return [id2, { from: y, to: y, start: 0, end: 0, level }]; })) }, () => ms); else env.setDungeon?.(null, () => ms);
+    env.setDetail?.(num('level', 3) as never);
+    for (let t = 0; t < 7; t += 0.1) { ms += 100; env.update(0.1, (clock += 0.1), focus, camera); }
     // Never from within the rock: it stops where there is no more air.
     const air = env.closed?.(x, z)?.air, gap = { lo: 0, hi: 0 };
     if (air && !s.has('orbit') && h < 20) for (let b = 0; b <= d; b += 0.2) { air({} as CollisionWorld, x - dx * b, z - dz * b, 0.25, gap); if (gap.lo > gap.hi) { const back = Math.max(0.6, b - 0.3); camera.position.set(x - dx * back, y + h, z - dz * back); break; } camera.position.y = Math.max(gap.lo, Math.min(gap.hi, y + h)); }
@@ -71,7 +77,7 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
     if (s.has('lens')) { const [lx, ly, lz] = s.get('lens')!.split(',').map(Number); camera.position.set(lx!, ly!, lz!); camera.lookAt(x, y + 1.3, z); camera.updateMatrixWorld(); env.update(0.1, (clock += 0.1), focus, camera); updateSeeThrough(camera, x, y, z, 1, [], !s.has('was'), 0); cast.visible = true; }
     const t1 = performance.now();
     for (let i = 0; i < 60; i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
-    return { createMs: created, updateMs: +((performance.now() - t1) / 60).toFixed(3) };
+    return { ...(s.has('marks') ? { marks: env.object.userData.counts } : {}), createMs: created, updateMs: +((performance.now() - t1) / 60).toFixed(3) };
   };
   const again = (query: string): object => {
     const extra = look(new URLSearchParams(query));

@@ -8,7 +8,7 @@ import type { Lamp, LightAt } from '../light.ts';
 import { bakeLight } from './bake.ts';
 import { cells, centred, coarse } from './cells.ts';
 import { swell } from './dice.ts';
-import { contourSteps, piecesOf } from './contour.ts';
+import { contourSteps, piecesOf, withoutLumps } from './contour.ts';
 import { createFall, type FallPlan, type FallView } from './fall.ts';
 import { fieldSteps, type Box3, type Field, type Solid, type V3 } from './field.ts';
 import { createKey, type Key } from './key.ts';
@@ -97,7 +97,7 @@ export function lightsOf(p: Place, { field }: Fields): { whole: LightAt; light: 
 export function* grownOf(p: Place, quarry: Quarry, { bare }: Fields, light: LightAt, counts: Counts): Steps<Laid[]> {
   const { land } = p, { solid, cols, rows, part } = quarry, out: Laid[] = [], c = new Float32Array(4), l = new Float32Array(3), stone = surfaceId('redrock'); counts.rock = counts.ground = 0;
   const skin = yield* from(0, 0.4, contourSteps(bare, solid, (x, y, z) => (y < p.rock.floor || (landWalk(land, x, z) > 0.8 && y < landHeight(land, x, z) + 0.04 && !p.rock.passes?.(x, y, z)) || p.rock.hidden?.(x, y, z) ? -1 : part(x, z))));
-  const pieces = yield* from(0.4, 0.5, piecesOf(skin, cols * rows, 27));
+  const pieces = yield* from(0.4, 0.5, piecesOf(withoutLumps(skin), cols * rows, 27));
   /** Corners that have grown: rock (1) or ground (0.5). `own` paints one and may say how the ground is mixed there. */
   const grown = (w: { pos: number[]; nor: number[]; idx: number[] }, flag: number, surf: number, own: (x: number, y: number, z: number, nx: number, ny: number, nz: number, k: number) => void, edge: Int16Array | null): THREE.BufferGeometry => {
     const n = w.pos.length / 3, paint = new Uint8Array(n * 4), lit = new Uint8Array(n * 4), fx = new Float32Array(n * 3), texN = new Int8Array(n * 4);

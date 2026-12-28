@@ -59,7 +59,8 @@ export function createGates(def: DungeonDef, g: DungeonGround, light: LightAt): 
   const object = new THREE.Group(), gates: Gate[] = [], frames: { mesh: THREE.Mesh; room: string }[] = [], m = new THREE.Matrix4(), own: THREE.BufferGeometry[] = [];
   object.name = 'gates';
   for (const d of def.gates) {
-    const room = g.roomAt(d.x, d.z)?.id ?? def.rooms[0]!.id, where: Where = { style: styleOf(def.rooms.find((r) => r.id === room)!.style), tall: d.h, s: 1 }, y = g.height(d.x, d.z);
+    // It stands on its own storey: read off the ground floor, a door on a bridge would hang under the valley, and what one runs into would be nothing one sees.
+    const tier = d.tier ? g.tiers.find((t) => t.id === d.tier) : undefined, room = (tier ? tier.at(d.x, d.z)?.room.id : undefined) ?? g.roomAt(d.x, d.z)?.id ?? def.rooms[0]!.id, where: Where = { style: styleOf(def.rooms.find((r) => r.id === room)!.style), tall: d.h, s: 1 }, y = (tier ?? g).height(d.x, d.z);
     const make = (prop: Prop, off: V3 = [0, 0, 0]): THREE.Mesh => {
       const s = Math.sin(d.yaw), c = Math.cos(d.yaw), mesh = new THREE.Mesh(undefined, thingMaterial()); mesh.name = `gate:${d.kind}`;
       mesh.position.set(d.x + off[0] * c + off[2] * s, y + off[1], d.z - off[0] * s + off[2] * c); mesh.rotation.y = d.yaw;
