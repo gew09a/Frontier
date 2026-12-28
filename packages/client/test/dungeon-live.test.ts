@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { afterEach, describe, expect, it } from 'vitest';
 import { DUNGEONS, gateColliderOf, trueX } from '@frontier/shared';
 import { join, startServer, type Player, type TestServer } from './headless.ts';
 
