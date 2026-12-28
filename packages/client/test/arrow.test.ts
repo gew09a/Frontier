@@ -89,6 +89,30 @@ describe('the corner of the screen, for whoever comes back', () => {
   });
 });
 
+describe('a line that drops and comes back', () => {
+  const kept = new Map<string, string>(), work = Object.values(TALES).filter((t) => t.region === 'hollowdown' && !t.page).slice(0, 4).map((t) => t.id), log = { ...free, log: work.map((id) => ({ id, status: 'active' as const, parts: [0, 0, 0], goals: [{ x: ilse.x + 60, z: ilse.z, r: 4 }] })) } as unknown as TaleLog;
+  it('leaves in the corner what stood there, and what he had taken down stays down: on the same page, and on the next one', () => {
+    kept.clear(); vi.stubGlobal('window', { localStorage: { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); } } });
+    let clock = 1000; const now = vi.spyOn(performance, 'now').mockImplementation(() => (clock += 1)), heard = new Map<string, () => void>(), una = { name: 'Una', level: 11, mode: FLYING, x: ilse.x, z: ilse.z };
+    const state = { connected: true, quests: { log: [] }, tales: log, zone: 'continent', me: una as unknown, entities: new Map() } as Record<string, unknown>, ui = { g: { state }, on: (e: string, f: () => void) => { heard.set(e, f); } } as unknown as Parameters<typeof createTracking>[0];
+    /** The same steps as in game/Session.ts, with a picture between any two of them. */
+    const drops = (t: ReturnType<typeof createTracking>): void => {
+      const picture = (): void => { clock += 50; void t.pinned; void t.followed; t.update(); };
+      state.connected = false; picture();
+      state.quests = { log: [] }; state.tales = { log: [], done: new Set() }; picture();
+      state.connected = true; state.me = null; heard.get('local:zone')!(); picture();
+      state.me = { ...una }; picture(); state.quests = { log: [] }; heard.get('local:quests')!(); picture(); state.tales = { ...log }; heard.get('local:tales')!(); picture();
+    };
+    try {
+      const t = createTracking(ui); clock += 60_000; t.pin(work[1]!, false); const other = t.tasks.find((x) => x.id !== t.followed!.id && x.id !== work[1])!.id; t.follow(other);
+      const stood = [...t.pinned].sort(); expect(stood.length).toBeGreaterThanOrEqual(3); expect(stood).not.toContain(work[1]);
+      drops(t); expect([...t.pinned].sort(), 'on the same page').toEqual(stood); expect(t.followed?.id, 'and the arrow goes where it went').toBe(other);
+      clock += 60_000; drops(t); clock += 60_000; void t.pinned; expect([...t.pinned].sort(), 'and a second time').toEqual(stood); expect(t.followed?.id).toBe(other);
+      expect([...createTracking(ui).pinned].sort(), 'on the next page').toEqual(stood);
+    } finally { now.mockRestore(); vi.unstubAllGlobals(); }
+  });
+});
+
 describe('a move to another zone', () => {
   let server: TestServer; beforeAll(async () => { server = await startServer(40); }, 90_000); afterAll(() => server.close());
   it('is over when it is told: whoever asks then where I am hears of the new place', async () => {
