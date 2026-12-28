@@ -16,7 +16,7 @@ function tryChorus(zone: Zone, p: PlayerEntity, helpers: number): string {
   const w = at(17, 0), c = at(3, 0), ward = createNpc(zone.nextId(), 'thing', 'Hung Ward', null, w.x, w.z, yaw + Math.PI, zone.collision, { thing: THINGS['hung_ward' as string as ThingId] });
   addEntity(zone, ward);
   const ours = Array.from({ length: helpers }, (_, i) => { const q = at(3.6, i % 2 ? -2.4 - i * 0.6 : 2.4 + i * 0.6), e = createNpc(zone.nextId(), 'person', 'Speaker', null, q.x, q.z, yaw, zone.collision, { body: 'folk_monk' }); addEntity(zone, e); return e; });
-  openChorus(zone, { ...c, yaw, aim: ward.id, helpers: () => ours, broken: () => { removeEntity(zone, ward.id); for (const e of ours) removeEntity(zone, e.id); } });
+  openChorus(zone, { ...c, yaw, aim: ward.id, helpers: () => ours.map((e) => e.id), broken: () => { removeEntity(zone, ward.id); for (const e of ours) removeEntity(zone, e.id); } });
   return `Something to break, and ${helpers} who will speak along.`;
 }
 /** `/rank 5`, `/kit`, `/arms`, `/wear 20`, `/mastery 100`, `/chorus 2`. */

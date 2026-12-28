@@ -6,7 +6,7 @@ afterAll(() => { if (before === undefined) delete process.env.WORLD; else proces
 
 import { CRAFT_NODES, OPEN_TRADES, materialOf, patternOf } from '@frontier/shared/crafts';
 import { ENEMIES, REGION_IDS, WORLD, playerStats, resolveAbility, resolveField, type ClassId, type EnemyDef } from '@frontier/shared';
-import { FAMILY_OF, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, frontMaterial, kitFor, knownAt, materialsOf, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
+import { FAMILY_OF, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, frontMaterial, kitFor, knownAt, materialsOf, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
 import { layArms, runArms, takeUp } from '../src/world/frontline/gear/arms.ts';
@@ -14,7 +14,8 @@ import { captureState, belongingsFrom, diffItems } from '../src/db/state.ts';
 import { itemProblem } from '../src/db/rows.ts';
 import { craftAction, finishCraft } from '../src/world/crafts/make.ts';
 import { runWear, wearOnLeaving, writeWear } from '../src/world/frontline/gear/wear.ts';
-import { castersOf, chorusProgress, openChorus, runChorus } from '../src/world/frontline/gear/chorus.ts';
+import { takeSpare } from '../src/world/frontline/gear/spare.ts';
+import { castersOf, closeChorus, chorusProgress, openChorus, runChorus } from '../src/world/frontline/gear/chorus.ts';
 import { interact, interactMeta } from '../src/world/interact.ts';
 import { setMastery } from '../src/world/frontline/gear/mastery.ts';
 import { frontSpoils } from '../src/world/frontline/gear/spoils.ts';
@@ -209,7 +210,7 @@ describe('the spell of many voices', () => {
     const a = createArena(emptyField([]), 9), broken: number[][] = [], ward = createNpc(a.zone.nextId(), 'thing', 'Ward', null, 0, 20, 0, a.zone.collision, { body: 'hung_ward' });
     addEntity(a.zone, ward);
     const ours = Array.from({ length: helpers }, (_, i) => { const e = createNpc(a.zone.nextId(), 'person', 'Speaker', null, 2 + i, 1, 0, a.zone.collision, { body: 'folk_monk' }); addEntity(a.zone, e); return e; });
-    const id = openChorus(a.zone, { x: 0, z: 0, yaw: 0, aim: ward.id, helpers: () => ours, broken: (v) => broken.push(v.map((p) => p.id)) });
+    const id = openChorus(a.zone, { x: 0, z: 0, yaw: 0, aim: ward.id, helpers: () => ours.map((e) => e.id), broken: (v) => broken.push(v.map((p) => p.id)) });
     const step = (ms: number, until: () => boolean = () => false): number => { const from = a.now; a.run(ms, () => { runChorus(a.zone, 50); return until(); }); return a.now - from; };
     return { a, id, ours, broken, step, ward, join: (p: Parameters<typeof interact>[1]) => interact(a.zone, p, id, a.now), at: () => chorusProgress(a.zone, id) };
   };
@@ -229,12 +230,14 @@ describe('the spell of many voices', () => {
     const t = scene(1), s = t.a.join('ranger', 0, 2);
     t.step(3000); expect(t.at()).toBe(0);
     t.join(s.p); t.step(8000);
-    const far = t.at(); expect(far).toBeGreaterThan(0.2); expect(castersOf(t.a.zone, t.id).length).toBe(2);
+    const far = t.at(); expect(far).toBeGreaterThan(0.2); expect(castersOf(t.a.zone, t.id)).toEqual([s.p.id, t.ours[0]!.id]);
     s.p.hp -= s.p.stats.maxHp * 0.1; t.step(1000); expect(s.p.casting).not.toBeNull();
     s.p.hp -= s.p.stats.maxHp * 0.4; t.step(200); expect(s.p.casting).toBeNull();
     t.step(1500); expect(t.at()).toBeLessThan(far); expect(t.at()).toBeGreaterThan(0);
-    expect(interactMeta(t.a.zone, s.p, t.a.zone.npcs.get(t.id)!).prompt).toMatch(/1 speaks already/);
+    expect(interactMeta(t.a.zone, s.p, t.a.zone.npcs.get(t.id)!).prompt).toBe('Begin the word');
     t.step(20_000); expect(t.at()).toBe(0); expect(t.broken).toEqual([]);
+    // The place has changed hands: it is simply over.
+    t.join(s.p); t.step(1000); closeChorus(t.a.zone, t.id); t.step(200); expect(s.p.casting).toBeNull(); expect(t.a.zone.npcs.has(t.id)).toBe(false); expect(t.broken).toEqual([]);
   });
 });
 
@@ -286,6 +289,30 @@ describe('making', () => {
     expect(stuff / 400).toBeGreaterThan(0.5); expect(stuff / 400).toBeLessThan(1);
     expect(gear / 400).toBeGreaterThan(0.02); expect(gear / 400).toBeLessThan(0.09);
     expect(frontSpoils({ ...e, def: { ...e.def, rank: 'champion', body: 'champion' } } as typeof e, s.p, a.zone.rng).goods.banner_thread).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('spare gear', () => {
+  it('goes onto the soldiers, makes them better, and is worn out there', () => {
+    const { a, s } = fighter('warrior');
+    giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 17, rarity: 'epic' });
+    const suit = Object.values(s.p.inv.gear).filter((i) => i !== null), all = suit.reduce((m, i) => lay(m, i), NO_ARMOURY);
+    // A whole outfit is one man for as long as it would have lasted its owner.
+    expect(all.fine).toBeGreaterThan(11); expect(all.fine).toBeLessThan(12.1); expect(NO_ARMOURY).toEqual({});
+    expect(dressed(all, 3)).toEqual(['fine', 'fine', 'fine']); expect(dressed(NO_ARMOURY, 2)).toEqual(['crude', 'crude']);
+    expect(betterIn('peerless')).toBeCloseTo(1.45); expect(betterIn('crude')).toBe(1);
+    let left = all, h = 0; while (dressed(left, 3)[0] !== 'crude' && h < 99) { left = used(left, 3, 3_600_000); h++; }
+    expect(h).toBe(4); expect(armouryText(left, 3)).toMatch(/what the camp had/);
+    const chest = suit.find((i) => i.slot === 'chest')!; expect(hoursIn({ ...chest, worn: LASTS_MS / 2 })).toBeCloseTo(hoursIn(chest) / 2);
+  });
+  it('comes out of the bag, once, and never off his back or the camp\'s own', () => {
+    const { a, s } = fighter('mage'), crude = s.p.inv.bag[0]!;
+    expect(takeSpare(s.p, crude.uid)).toEqual({ why: 'They have that themselves. All of them.' });
+    giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 15, rarity: 'rare' }); giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 13, rarity: 'uncommon' });
+    const worn = s.p.inv.gear.chest!, it = s.p.inv.bag.find((i) => i.ilvl === 15)!;
+    expect(takeSpare(s.p, worn.uid).why).toBe('That is not in your bag.');
+    expect(takeSpare(s.p, it.uid)).toEqual({ item: it }); expect(takeSpare(s.p, it.uid).why).toBeDefined();
+    expect(s.p.inv.bag.some((i) => i.uid === it.uid)).toBe(false);
   });
 });
 

@@ -3,7 +3,7 @@ import { CHORUS, barOf, speak, voicesText } from '@frontier/shared/frontline';
 import { stopCasting } from '../../../sim/combat/stopCasting.ts';
 import { emitFire } from '../../../sim/combat/effects.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
-import { createNpc, type Entity, type NpcEntity, type PlayerEntity } from '../../../sim/entities.ts';
+import { createNpc, type NpcEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { addEntity, emitAt, removeEntity, type Zone } from '../../../sim/zone.ts';
 
 /**
@@ -13,8 +13,8 @@ import { addEntity, emitAt, removeEntity, type Zone } from '../../../sim/zone.ts
  */
 export interface ChorusPlace {
   x: number; z: number; yaw: number;
-  /** What the words go to: a gate, a ward. Gone: there is nothing more to break, and the circle goes too. */ aim: number;
-  /** Who of ours speaks along, at this moment. They only have to stand there. */ helpers?(): readonly NpcEntity[];
+  /** What the words go to, by entity id: a gate, a ward. Gone: there is nothing more to break, and the circle goes too. */ aim: number;
+  /** Who of ours speaks along at this moment, by entity id. They only have to stand there; whoever is dead or gone is left out. */ helpers?(): readonly number[];
   /** It is done. `voices`: every player who has had a share in it, also whoever has fallen since. */ broken(voices: readonly PlayerEntity[]): void;
 }
 interface Chorus extends ChorusPlace {
@@ -35,6 +35,7 @@ export function openChorus(zone: Zone, o: ChorusPlace): number {
   all(zone).set(e.id, { ...o, id: e.id, progress: 0, voices: 0, beatAt: 0, share: new Map(), speaking: [], helping: [] });
   return e.id;
 }
+/** Before its time: the place has changed hands, nobody needs it any more. Nothing is broken, and nobody is told that it was. */
 export function closeChorus(zone: Zone, id: number): void {
   const c = all(zone).get(id);
   if (!c) return;
@@ -44,8 +45,8 @@ export function closeChorus(zone: Zone, id: number): void {
   removeEntity(zone, id);
 }
 export const isChorus = (zone: Zone, e: NpcEntity): boolean => open.get(zone)?.has(e.id) === true;
-/** Everybody who is speaking there now, ours and helpers: whom the foes should not leave alone. */
-export function castersOf(zone: Zone, id: number): readonly Entity[] { const c = open.get(zone)?.get(id); return c ? [...c.speaking, ...c.helping] : []; }
+/** Everybody who is speaking there now, players and helpers, by entity id: whom the foes should not leave alone. */
+export function castersOf(zone: Zone, id: number): readonly number[] { const c = open.get(zone)?.get(id); return c ? [...c.speaking, ...c.helping].map((e) => e.id) : []; }
 export const chorusProgress = (zone: Zone, id: number): number => open.get(zone)?.get(id)?.progress ?? 0;
 export const chorusVerb = (zone: Zone, e: NpcEntity): string => voicesText(all(zone).get(e.id)?.voices ?? 0);
 
@@ -56,7 +57,7 @@ export function joinChorus(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number
   if (p.control.moving) { emitAt(zone, { e: 'castStop', src: p.id, abil: DEF.id, reason: 'moved' }, p.move.x, p.move.z, p.id); return; }
   startWork(zone, p, DEF, e.id, at);
   c.share.set(p, { ms: c.share.get(p)?.ms ?? 0, hp: p.hp });
-  if (c.voices + 1 < CHORUS.least) p.outbox.push({ t: 'notice', kind: 'info', text: 'One voice alone does nothing. Somebody has to join in.' });
+  if (c.voices + 1 + (c.helpers?.().length ?? 0) < CHORUS.least) p.outbox.push({ t: 'notice', kind: 'info', text: 'One voice alone does nothing. Somebody has to join in.' });
 }
 /** The bar of everybody who is at it, whenever somebody has come or gone. */
 function showBars(zone: Zone, c: Chorus): void {
@@ -80,14 +81,14 @@ export function runChorus(zone: Zone, dt: number): void {
       if (s.hp - p.hp > p.stats.maxHp * CHORUS.loses) { stopCasting(zone, p, 'interrupted'); p.outbox.push({ t: 'notice', kind: 'error', text: 'They have beaten the word out of you.' }); continue; }
       speaking.push(p);
     }
-    const helping = (c.helpers?.() ?? []).filter((e) => e.state !== 'dead'), voices = speaking.length + helping.length;
+    // Nobody of ours begins it for us: helpers fill in where somebody has begun, and stop when nobody is left.
+    const helping = speaking.length > 0 ? (c.helpers?.() ?? []).flatMap((id) => { const e = zone.npcs.get(id); return e && e.state !== 'dead' ? [e] : []; }) : [], voices = speaking.length + helping.length;
     for (const e of c.helping) if (!helping.includes(e)) e.cast = null;
     const other = speaking.length !== c.speaking.length || speaking.some((p, i) => p !== c.speaking[i]) || helping.length !== c.helping.length;
     c.speaking = speaking; c.helping = helping; c.voices = voices;
-    // Nobody of ours begins it for us: helpers fill in where somebody has begun.
-    c.progress = speak(c.progress, speaking.length > 0 ? voices : 0, dt);
+    c.progress = speak(c.progress, voices, dt);
     if (other) showBars(zone, c);
-    if (speaking.length > 0 && voices >= CHORUS.least && zone.now >= c.beatAt) {
+    if (voices >= CHORUS.least && zone.now >= c.beatAt) {
       c.beatAt = zone.now + CHORUS.beatMs;
       for (const e of [...speaking, ...helping]) emitFire(zone, e, 'chorus_word', c.aim, zone.now + CHORUS.flightMs);
     }

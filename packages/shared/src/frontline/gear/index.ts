@@ -12,3 +12,4 @@ export * from './materials.ts';
 export * from './bench.ts';
 export * from './mastery.ts';
 export * from './chorus.ts';
+export * from './armoury.ts';
