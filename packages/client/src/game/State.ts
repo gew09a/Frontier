@@ -4,7 +4,7 @@ import {
   AFAR_EVERY_TICKS, AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
   ON_FOOT, TICK_MS, type Doing, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityAfar, type EntityDelta, type EntityFull, type PoseAfar, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireBarter, type WirePerson, type WireMateTale, type WireVitals, type FindState, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
-import type { BankView, ClientEntity, ClientState, DeskView, FriendsView, PredictedCast, QuestView, SceneView, ShopView, TaleView, TownsView, WarView, WorldView } from '../contracts.ts';
+import type { BankView, ClientEntity, ClientState, DeskView, FriendsView, PredictedCast, QuestView, SceneView, ShopView, TaleView, TownsView, FrontView, WarView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { townRadius } from './townGround.ts';
 import { EntityTrack } from '../net/Interpolation.ts';
@@ -133,6 +133,7 @@ export class GameState implements ClientState {
   crafts: CraftState = NO_CRAFTS;
   towns: TownsView = NO_TOWNS;
   war: WarView = PEACE;
+  front: FrontView | null = null;
   town: string | null = null;
   shop: ShopView | null = null;
   trainer: number | null = null;
@@ -241,6 +242,7 @@ export class GameState implements ClientState {
     this.finds = new Map();
     this.towns = NO_TOWNS;
     this.war = PEACE;
+    this.front = null;
     this.town = null;
     this.shop = null;
     this.trainer = null;
@@ -288,6 +290,11 @@ export class GameState implements ClientState {
     return null;
   }
 
+  setFront(m: Extract<ServerMsg, { t: 'front' | 'convoys' }>, now: number): void {
+    const was = this.front;
+    if (m.t === 'convoys') { if (was) this.front = { ...was, convoys: m.list, convoysAt: now }; return; }
+    this.front = { nodes: new Map([...(m.full || !was ? [] : was.nodes), ...m.nodes.map((n) => [n.id, { ...n, at: now }] as const)]), alert: m.alert, won: m.won === true, convoys: was?.convoys ?? [], convoysAt: was?.convoysAt ?? now };
+  }
   setWar(m: Extract<ServerMsg, { t: 'war' }>, now: number): { id: string; from: 'host' | 'free'; to: 'host' | 'free' }[] {
     const holds = new Map(m.full ? PEACE.holds : this.war.holds), changes: { id: string; from: 'host' | 'free'; to: 'host' | 'free' }[] = [];
     for (const h of m.holds) { const old = this.war.holds.get(h.id); if (!old) continue; changes.push({ id: h.id, from: old.owner, to: h.owner }); holds.set(h.id, { ...h, at: now }); }

@@ -1,4 +1,4 @@
-import { FRONT_PLAN, NODE_IDS, advance, deed, newWar, wireNode, gist, type Deed, type FrontPlan, type News, type NodeId, type War } from '@frontier/shared/frontline';
+import { FRONT_PLAN, NODE_IDS, advance, deed, newWar, say, wireNode, gist, type Deed, type FrontPlan, type News, type NodeId, type War } from '@frontier/shared/frontline';
 import { isActive } from '../../../sim/activity.ts';
 import { grantXp } from '../../../sim/combat/progression.ts';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -12,6 +12,7 @@ import { frontLife, frontSpawn, tendSite } from './people.ts';
 import { fightsOnTheRoad, rollOn, tendRoad, tendStragglers } from './road.ts';
 import { runSoldiers } from './soldiers.ts';
 import { lendHand, setWar, warIn, type FrontWar, type Site } from './state.ts';
+import { changeOf, warFrom } from './save.ts';
 import { sayNews, tellAll, tellNews } from './tell.ts';
 
 /**
@@ -23,7 +24,7 @@ const STEP_MS = 1000, SAVE_MS = 5000;
 export function beginWar(zone: Zone, o: { plan: FrontPlan; war?: War | null; tell: FrontWar['tell']; save?: FrontWar['save'] }): FrontWar {
   const war = o.war ?? newWar(o.plan, 0, zone.tick + 1), sites = new Map<NodeId, Site>();
   for (const id of NODE_IDS) { const wire = wireNode(o.plan, war, id); sites.set(id, { id, wire, gist: gist(wire), layout: null, built: '', roster: [], life: '' }); }
-  const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), toldConvoys: '[]', hands: new Map() };
+  const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), toldConvoys: '[]', hands: new Map(), history: [] };
   setWar(zone, f);
   const home = o.plan.nodes[0]!;
   setSafe(zone, null, { node: null, x: home.x, z: home.z, r: home.r * 0.8, town: true });
@@ -41,7 +42,7 @@ function take(f: FrontWar, war: War, news: readonly News[]): void {
   f.war = war;
   if (!news.length) return;
   sayNews(f, news);
-  for (const n of news) reward(f, n);
+  for (const n of news) { reward(f, n); const line = f.save ? say(f.plan, n) : null; if (line && line.loud !== 'near') f.history.push({ node: 'node' in n ? n.node : null, kind: n.t, text: line.text }); }
   f.saveAt = Math.min(f.saveAt, f.zone.now + 500);
 }
 
@@ -114,7 +115,11 @@ function reward(f: FrontWar, n: News): void {
 
 export const warOfTheShore: FrontPart = {
   id: 'war',
-  settle(zone, o: FrontContext) { beginWar(zone, { plan: FRONT_PLAN, tell: o.tell }); },
+  settle(zone, o: FrontContext) {
+    const saved = o.snapshot?.front, war = saved ? warFrom(FRONT_PLAN, saved) : null;
+    let was = war;
+    const f = beginWar(zone, { plan: FRONT_PLAN, war, tell: o.tell, save: o.store?.saveFront ? (w) => { o.store!.saveFront!(changeOf(w, was, f.history.splice(0))); was = w; } : null });
+  },
   run: runWarOfTheShore,
   arrived(zone, p) { const f = warIn(zone); if (f) tellAll(f, p); },
   leave(zone) { const f = warIn(zone); f?.save?.(f.war); },

@@ -1,5 +1,5 @@
 import { hideOf } from '@frontier/shared/crafts';
-import { ENEMIES, fitsAlways, sheetOf, trueX, byStone, countryOf, FLYING, isMeant, leavesHome, MAX_ACTIVE_TALES, roomTaken, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
+import { AT_HOME, ENEMIES, fitsAlways, sheetOf, trueX, byStone, countryOf, FLYING, isMeant, leavesHome, MAX_ACTIVE_TALES, roomTaken, nodeAt, PEOPLE, regionAt, TALES, waystoneAt, zoneOfTale, type EnemyId, type Site, type TaleDef, type WireQuest, type WireTale } from '@frontier/shared';
 import type { ClientEntity } from '../contracts.ts';
 import { preyDistance } from './logic/prey.ts';
 import { goalOf, type Goal } from './logic/quests.ts';
@@ -105,7 +105,7 @@ export function createTracking(ui: Ui): Tracking {
   /** Who the arrow goes to when nobody has asked me for anything I could do: the next page of the thread, then whoever has something for me, and at the end of Briarvale the coach. */
   const whoNext = (mine: readonly Task[]): TaleDef | null => {
     const me = state.me, vale = zone === 'briarvale', c = state.classId ?? 'warrior';
-    if (!me || (!vale && zone !== 'continent')) return null;
+    if (!me || !AT_HOME || (!vale && zone !== 'continent')) return null;
     // The first one of all is Alda, whoever happens to stand half a step nearer.
     if (vale && tales.done.size === 0 && tales.log.length === 0) return TALES['tale:welcome']!;
     const country = vale ? null : regionAt(me.x, me.z), page = vale || country ? openPage(tales, level, country) : null;

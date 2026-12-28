@@ -1,4 +1,4 @@
-import type { DevCommand } from '@frontier/shared';
+import { AT_HOME, type DevCommand } from '@frontier/shared';
 import type { Look } from '../render/materials/look.ts';
 import { GEAR_HELP, readGearSlash } from './gearSlash.ts';
 import { lookCalled, worldCalled } from './looks.ts';
@@ -38,8 +38,7 @@ export function readSlash(line: string): Slash | null {
     case 'god': return { t: 'dev', cmd: { k: 'god', on: rest !== 'off' } };
     case 'town': return readTown(words);
     case 'hold': return readHold(words);
-    case 'node': return readNode(words);
-    case 'war': return readFront(words);
+    case 'node': case 'war': return AT_HOME ? bad('There is such a war only in The Crossing.') : name.toLowerCase() === 'node' ? readNode(words) : readFront(words);
     default: return readGearSlash(name.toLowerCase(), words) ?? bad(`There is no /${name}. /help lists what there is.`);
   }
 }

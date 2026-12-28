@@ -5,6 +5,7 @@ import type { ContributionRecord, HistoryRecord, ModifierRecord, RewardRecord, S
 import type { SettlementState } from '@frontier/shared/settlements';
 import type { DeedRecord, FolkRecord } from '../world/settlements/types.ts';
 import type { HoldRecord, MarchRecord } from '../world/war/types.ts';
+import type { FrontChange } from '../world/frontline/types.ts';
 import { DatabaseUnavailable, reason, type Database } from './database.ts';
 import type { DecisionRecord } from './directives.ts';
 import type { Saver } from './saver.ts';
@@ -89,16 +90,20 @@ interface Pending {
   holds: Map<string, HoldRecord>;
   /** All of them, or undefined: nothing has changed there. */
   marches: readonly MarchRecord[] | undefined;
+  /** The second world's war. Undefined: nothing has changed there. */
+  front: FrontChange | undefined;
 }
 const nothing = (clock: Pick<Pending, 'day' | 'clockMs' | 'dayMs'>): Pending => ({
   day: clock.day, clockMs: clock.clockMs, dayMs: clock.dayMs, nodes: new Map(), sieges: new Map(), siegeQuests: new Map(), contributions: new Map(), modifiers: undefined, rewards: new Map(), history: new Map(), audits: new Map(), decisions: new Map(),
-  towns: new Map(), gone: new Set(), deeds: new Map(), folk: new Map(), holds: new Map(), marches: undefined,
+  towns: new Map(), gone: new Set(), deeds: new Map(), folk: new Map(), holds: new Map(), marches: undefined, front: undefined,
 });
 const newest = <K, V>(older: Map<K, V>, newer: Map<K, V>): Map<K, V> => new Map([...older, ...newer]);
 const merge = (older: Pending, newer: Pending): Pending => ({
   day: newer.day, clockMs: newer.clockMs, dayMs: newer.dayMs, nodes: newest(older.nodes, newer.nodes), sieges: newest(older.sieges, newer.sieges), siegeQuests: newest(older.siegeQuests, newer.siegeQuests),
   contributions: newest(older.contributions, newer.contributions), modifiers: newer.modifiers ?? older.modifiers, rewards: newest(older.rewards, newer.rewards), history: newest(older.history, newer.history), audits: newest(older.audits, newer.audits),
   decisions: newest(older.decisions, newer.decisions), towns: newest(older.towns, newer.towns), gone: new Set([...older.gone, ...newer.gone]), deeds: newest(older.deeds, newer.deeds), folk: newest(older.folk, newer.folk), holds: newest(older.holds, newer.holds), marches: newer.marches ?? older.marches,
+  // Both hands full: the newest of every node, the newest list of the road, and all that has happened.
+  front: older.front && newer.front ? { ...older.front, ...newer.front, nodes: { ...older.front.nodes, ...newer.front.nodes }, history: [...older.front.history ?? [], ...newer.front.history ?? []], ...(newer.front.convoys ?? older.front.convoys ? { convoys: newer.front.convoys ?? older.front.convoys! } : {}) } : newer.front ?? older.front,
 });
 
 export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs = FLUSH_COUNTERS_MS }: WorldSaverOptions): WorldSaver {
@@ -196,6 +201,7 @@ export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs 
         lease, version: ++version, day: change.day, clockMs: change.clockMs, dayMs: change.dayMs, nodes: [...change.nodes.values()], sieges: [...change.sieges.values()], siegeQuests: [...change.siegeQuests.values()],
         contributions: [...change.contributions.values()], modifiers: change.modifiers, rewards: [...change.rewards.values()], history: [...change.history.values()], audits: [...change.audits.values()],
         decisions: [...change.decisions.values()], settlements: { gone: [...change.gone], towns: [...change.towns.values()].filter((s) => !change.gone.has(s.id)), deeds: [...change.deeds.values()].filter((d) => !change.gone.has(d.town)), folk: [...change.folk.values()] }, war: { holds: [...change.holds.values()], ...(change.marches ? { marches: change.marches } : {}) },
+        ...(change.front ? { front: change.front } : {}),
         online: [...saver.players].length, characters: claim.saves, circles: claim.circles,
       });
       if (!r.world) {
@@ -311,6 +317,14 @@ export function createWorldSaver({ db, rows, saver, world, log, flushCountersMs 
       now.marches = change.marches;
       captured++;
       pending = pending ? merge(pending, now) : now;
+    },
+    saveFront(change, characters = []) {
+      if (lost) return;
+      const now = nothing(clock);
+      now.front = change;
+      captured++;
+      pending = pending ? merge(pending, now) : now;
+      if (characters.length > 0) saver.link(characters);
     },
     attach({ audit, decision }) {
       if (lost) return;
