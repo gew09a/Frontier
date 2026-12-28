@@ -45,7 +45,7 @@ export { wear };
 /** The ground has given way under one corner; the door still opens. */
 const settle = (x: number, y: number, z: number): [number, number, number] => { const k = Math.min(1, Math.max(0, (y - 0.4) / 2.6)); return [x + 0.075 * k * (y - 0.4) * 0.5, y - 0.10 * k * (0.5 + x / 5.4) - 0.05 * k * (z > 0 ? 0 : -z / 3), z + 0.02 * k * y]; };
 export function carved(kind: KitId, v: number, d: 0 | 1): THREE.BufferGeometry | null {
-  if (WILD.has(kind) || /_rooms?$|_in$/.test(kind)) return null;
+  if (WILD.has(kind)) return null;
   const room = /_rooms?$|_in$|_work$/.test(kind), h = new Heap(d === 1, v * 131 + kind.length * 17 + 5), thing = THINGS[kind]; if (thing) { thing(h, v); return h.build(); }
   const told: Told[] = []; let share: number;
   making.on = true; carver.all = told; carver.told = (t, p = [0, 0, 0], yaw = 0) => { told.push(t); return [part(known({ p: [], f: [], g: [] }, { as: 'told', size: [1, 1, 1], told: told.length - 1, at: (x, y, z) => { const q = rotate([x, y, z], [0, yaw, 0]); return [q[0] + p[0], q[1] + p[1], q[2] + p[2]]; } }), { c: '#000000' })]; };
