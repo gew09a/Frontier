@@ -1,7 +1,7 @@
 import { hashString, isSteed, regionAt } from '@frontier/shared';
 import {
   aThing,
-  DAY_MS, advanceWorks, awayFrom, credit, decay, fitBuildings, foundingSites, handsOf, nameFor, neighboursOf, newSettlement, peopleBuild, seatAt, settleAccounts, setStage, stageDef, stageName, surveyCountry,
+  DAY_MS, advanceWorks, awayFrom, credit, decay, fitBuildings, foundingSites, handsOf, isPlanned, layOf, nameFor, neighboursOf, newSettlement, peopleBuild, seatAt, settleAccounts, setStage, stageDef, stageName, surveyCountry,
   townNameLook, worthOf, BUILDINGS, WORK_PER_POINT_MS, ABSENT_DAYS, WARN_ABSENT_DAYS, SHUT_DAYS, TRACKS, isOpen,
   type ActivityKind, type Seat, type SettlementState, type Stage,
 } from '@frontier/shared/settlements';
@@ -273,7 +273,8 @@ export function takeChanges(w: Towns, all = false): TownChange {
   // Nothing worth a row has happened where nobody has been.
   if (all) for (const t of w.all.values()) if (t.s.xp > 0 || t.s.stage > 0) w.dirty.add(t.s.id);
   const change: TownChange = {
-    towns: [...w.dirty].flatMap((id) => { const t = w.all.get(id); return t ? [{ ...t.s }] : []; }), gone: [...w.gone],
+    // With every save goes where the lots lie, of what has been built with nobody near as well (raise.ts).
+    towns: [...w.dirty].flatMap((id) => { const t = w.all.get(id); if (!t) return []; if (t.fitted && t.s.built.length + t.s.works.length > 0 && isPlanned(t.s)) t.s.lay = layOf(t.s); return [{ ...t.s }]; }), gone: [...w.gone],
     deeds: [...w.dirtyDeeds.values()].filter((d) => !d.characterId.startsWith('~')).map((d: DeedRecord) => ({ ...d })), folk: [...w.dirtyFolk].flatMap((id) => { const f = w.folk.get(id); return f && !id.startsWith('~') ? [f] : []; }),
   };
   for (const id of w.gone) w.all.delete(id);

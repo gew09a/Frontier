@@ -23,6 +23,8 @@ export interface Tidying {
 }
 /** What is drawn reaches a hand farther than the table of sizes says, and the check looks at what is drawn (inRoads). */
 const SPARE = 0.15;
+/** And what has boughs over a rider's head reaches farther still. */
+const BOUGHS: Readonly<Record<string, number>> = { fallen_oak: 0.6 };
 /** What comes in pieces: a piece that crosses a road is left out, because that is where one goes through. */
 const ROWS = /wall|fence|hedge$|_rail|barricade|stakes|red_thread|web_veil|hurdle/;
 /** Metres anything steps aside at the most, and how deep two outlines may run into each other: they are drawn round, and seldom full to their corners. */
@@ -61,7 +63,7 @@ export function tidy(list: readonly Structure[], o: Tidying): Structure[] {
   /** How far it reaches into the room of a road, and which way out. */
   const inWay = (p: Plate): { deep: number; x: number; z: number } | null => {
     const { s } = p; if (THROUGH.test(s.kind) || PART_OF.test(s.kind)) return null;
-    const need = (isHouse(s.kind) ? HOUSE_M : VERGE) + SPARE; if (o.road(p.cx, p.cz) > p.r + need) return null;
+    const need = (isHouse(s.kind) ? HOUSE_M : VERGE) + SPARE + (BOUGHS[s.kind] ?? 0) * s.s; if (o.road(p.cx, p.cz) > p.r + need) return null;
     let least = Infinity, px = p.cx, pz = p.cz; const nx = Math.max(2, Math.ceil(p.hx * 3)), nz = Math.max(2, Math.ceil(p.hz * 3)), at = (u: number, v: number): void => { const x = p.cx + u * p.c + v * p.n, z = p.cz - u * p.n + v * p.c, d = o.road(x, z); if (d < least) { least = d; px = x; pz = z; } };
     for (let i = 0; i <= nx; i++) { const u = (i / nx) * 2 - 1; at(u * p.hx, -p.hz); at(u * p.hx, p.hz); } for (let i = 1; i < nz; i++) { const v = (i / nz) * 2 - 1; at(-p.hx, v * p.hz); at(p.hx, v * p.hz); } at(0, 0);
     if (least >= need) return null;
