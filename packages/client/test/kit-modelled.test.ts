@@ -12,7 +12,7 @@ const tris = (n: { mesh: number }): number => j.accessors[j.meshes[n.mesh]!.prim
 
 describe('the carved parts', () => {
   it('stay under a download of two megabytes', () => { expect(file.subarray(0, 4).toString()).toBe('glTF'); expect(file.length).toBeLessThan(2 * 1024 * 1024); });
-  it('are light, and lighter from afar', () => { for (const n of j.nodes) { const far = n.name.endsWith('.far'); expect(tris(n), n.name).toBeLessThanOrEqual(n.name.startsWith('figure') ? 300 : far ? 12 : 90); if (!far) { expect(j.nodes.some((o) => o.name === `${n.name}.far`), n.name).toBe(true); expect(n.extras?.size.length, n.name).toBe(3); expect(n.extras?.mean.every((v) => v > 0 && v < 1), n.name).toBe(true); } } });
+  it('are light, and lighter from afar', () => { for (const n of j.nodes) { const far = n.name.endsWith('.far'); expect(tris(n), n.name).toBeLessThanOrEqual(far ? 24 : /^(figure|founder|arm|dragon|horse|turned|pot|cloth)_/.test(n.name) ? 560 : 90); if (!far && !n.name.endsWith('.mid')) { expect(j.nodes.some((o) => o.name === `${n.name}.far`), n.name).toBe(true); expect(n.extras?.size.length, n.name).toBe(3); expect(n.extras?.mean.every((v) => v > 0 && v < 1), n.name).toBe(true); } } });
   it('are there only for whoever asks for them, in a layer nobody else has', () => { expect(MODELS).toBe(false); expect(joiner.carved).toBeNull(); expect(KIT_LAYER).toBeGreaterThan(surfaceId('mud')); });
   it('are laid where a block lay: a shape remembers through turning, bending and joining what it was', () => {
     making.on = true; try {

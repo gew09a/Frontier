@@ -82,7 +82,12 @@ const LOADED = 0.12, BUILT = 0.85;
 /** Big sceneries have a download of their own. The Proving Field is always there: it is behind the login form. */
 const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => Steps<EnvironmentView>>>>> = {
   frontier: async () => (await import('../render/env/frontier/index.ts')).frontierSteps,
-  briarvale: async () => { if (MODELS) await (await import('../render/env/kit/modelled/index.ts')).parts(); return (await import('../render/env/vale/index.ts')).valeSteps; },
+  briarvale: async () => {
+    const [vale, cast, batch] = await Promise.all([import('../render/env/vale/index.ts'), MODELS ? import('../render/env/continent/foundry.ts') : null, import('../render/env/frontier/batch.ts')]);
+    // Its houses are carved: half of them by a helper, while the loading screen shows.
+    if (cast) batch.lent.foundry = cast.createFoundry();
+    return vale.valeSteps;
+  },
   ...Object.fromEntries(DUNGEON_IDS.map((id) => [id, async () => (await import('../render/env/dungeon/index.ts')).dungeonSteps])),
   continent: async () => {
     const [land, towns, war] = await Promise.all([import('../render/env/continent/index.ts'), import('../render/env/settlements/source.ts'), import('../render/env/continent/war/feed.ts')]);

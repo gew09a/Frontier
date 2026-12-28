@@ -3,7 +3,7 @@ import type { Heap } from './heap.ts';
 import { course, DEEP, IRON, PLANK, roof, STONE, timber, turn, WOOD } from './house.ts';
 
 /** What stands about a house, out of the same parts and as large as it always was: whoever plays bumps into the same things. */
-const { PI, sin, cos } = Math;
+const { PI, sin, cos, max, min, round } = Math;
 type At = (x: number, y: number, z: number) => V3;
 const posed = (p: V3, r: V3 = [0, 0, 0]): At => (x, y, z) => { const v = rotate([x, y, z], r); return [v[0] + p[0], v[1] + p[1], v[2] + p[2]]; };
 const SACK = '#7d6a4a', STRAW = '#86713e';
@@ -79,7 +79,32 @@ export function well(h: Heap): void {
 export function statue(h: Heap, v: number): void {
   const step = (y: number, hi: number, w: number, n: number): void => { const k = h.far ? 1 : n; for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) if (i === 0 || j === 0 || i === k - 1 || j === k - 1) h.lay('block', { to: [w / k - 0.012, hi, w / k - 0.012], p: [(i + 0.5) * w / k - w / 2, y + hi / 2, (j + 0.5) * w / k - w / 2], r: [0, h.dice(-0.012, 0.012), 0], c: '#847c6e', k: h.dice(0.88, 1.12) }); };
   step(-0.5, 0.80, 2.4, 3); step(0.30, 0.34, 1.9, 2); h.lay('block', { to: [1.44, 0.92, 1.44], p: [0, 1.08, 0], c: '#8a8274' }); for (let s = 0; s < 4; s++) h.lay('frieze', { to: [1.56, 0.26, 0.14], p: [...turn((s * PI) / 2)(0, 1.42, 0.74)], r: [0, (s * PI) / 2, 0], c: '#8d8577' }); step(1.54, 0.22, 1.78, 2);
-  h.lay('plate', { to: [0.84, 0.44, null], p: [0, 1.0, 0.735], c: '#8d6d3a' }); h.lay('figure', { to: [1.12, 3.0, 0.74], p: [0, 3.24, 0], c: v ? '#83735a' : '#6d7d74', k: 1.1 });
+  h.lay('plate', { to: [0.84, 0.44, null], p: [0, 1.0, 0.735], c: '#8d6d3a' }); if (v) { h.lay('figure', { to: [1.12, 3.0, 0.74], p: [0, 3.24, 0], c: '#83735a', k: 1.1 }); return; }
+  // He holds up a light, for whoever comes home late.
+  const c = '#6d7d74', k = 1.12, hand: V3 = [-0.62, 5.02, 0.30], sh: V3 = [-0.36, 3.92, 0.02]; h.lay('founder', { to: [1.14, 2.95, 0.76], p: [0, 3.22, 0], c, k });
+  h.lay('arm', { to: [1.34, 0.32, 0.32], c, k, by: (x, y, z) => { const t = x / 1.34 + 0.5, m: V3 = [sh[0] + (hand[0] - sh[0]) * t - 0.16 * sin(t * PI), sh[1] + (hand[1] - sh[1]) * t, sh[2] + (hand[2] - sh[2]) * t * t]; return [m[0] - y * 0.97, m[1] - y * 0.24, m[2] + z]; } }); h.lay('iron', { to: [0.34, 0.03, 0.045], c: '#38332f', p: [hand[0], hand[1] + 0.02, hand[2] + 0.02], r: [0, 0, PI / 2] }); lantern(h, [hand[0], hand[1] + 0.30, hand[2] + 0.02], 1.05);
+}
+/** An arch of wedges, `half` metres to either side, from `spring` up to `crown`; over it the wall goes on to `top`. */
+export function arch(h: Heap, o: { half: number; spring: number; crown: number; top: number; deep: number; thick?: number; c: string; ruin?: boolean }): void {
+  const { half: a, spring, crown, top, deep, c } = o, th = o.thick ?? 0.56, rise = crown - spring, R = (a * a + rise * rise) / (2 * rise), cy = crown - R, phi = Math.asin(min(1, a / R)), n = 2 * round((phi * R) / 0.52) + 1, out = (x: number): number => cy + Math.sqrt(max(0, (R + th - 0.06) ** 2 - x * x));
+  for (let i = 0; i < n; i++) { const mid = -phi + ((i + 0.5) * 2 * phi) / n, wide = (2 * phi) / n, key = i === (n - 1) / 2, t = th * (key ? 1.28 : i % 2 ? 1.0 : 0.88), slip = o.ruin ? h.dice(-0.05, 0.02) : 0; h.lay('block', { to: [wide * R, t, deep + (key ? 0.22 : 0.10) + h.dice(-0.02, 0.03)], c, k: h.dice(1.0, 1.24), by: (x, y, z) => { const q = mid + (x / R) * 0.985, r = R + t / 2 + y + slip; return [sin(q) * r, cy + cos(q) * r, z]; } }); }
+  // What it rests on, and what is between it and the wall above.
+  for (const s of [-1, 1]) h.lay('block', { to: [0.56, 0.30, deep + 0.14], c, k: 1.2, p: [s * (a + 0.08), spring - 0.13, 0] });
+  if (h.far) { for (const s of [-1, 1]) h.sheet('masonry', -a, a, spring - 0.1, top, c, (x, y, z) => [x * s, y, s * (deep / 2 + z)], { foot: out, step: 0.5, k: 1.1 }); return; }
+  for (const s of [-1, 1]) for (let x = a + 0.1; x > 0.3;) { const w = h.dice(0.42, 0.7), x0 = x - w, m = x - w / 2; x = x0; for (let y = out(x0); y < top - 0.05;) { const q = min(top - y, h.dice(0.34, 0.5)), from = y; y += q; if (y < out(m) + 0.05) continue; h.lay('block', { to: [w - 0.012, q - 0.012, deep], c, k: h.dice(0.94, 1.18), by: (p, r, d) => { const X = m + p; return [s * X, max(out(max(0, X)) + 0.005, from + q / 2 + r), d * (1 + 0.01 * sin(X * 9))]; } }); } }
+}
+/** Brackets in a row along x under a coping, looking out along `side` z. */
+export function brackets(h: Heap, x0: number, x1: number, y: number, z: number, side: number, c: string, luck = 0): void {
+  const n = max(2, round((x1 - x0) / 0.72)); for (let i = 0; i < n; i++) { if (h.r() < luck || (h.far && i % 2)) continue; const x = x0 + ((i + 0.5) * (x1 - x0)) / n; h.lay('corbel', { to: [0.40, 0.42, 0.26], c, k: h.dice(1.0, 1.2), by: (a, b, d) => [x + d, y + b, side * (z + a)] }); }
+  // What they carry.
+  const m = max(1, round((x1 - x0) / 0.9)); for (let i = 0; i < m; i++) { if (h.r() < luck * 0.7) continue; const l = (x1 - x0) / m, x = x0 + (i + 0.5) * l; h.lay('block', { to: [l - 0.012, 0.20, 0.42], c, k: h.dice(1.05, 1.22), by: (a, b, d) => [x + a, y + 0.30 + b, side * (z + 0.02 + d)] }); }
+}
+/** What has fallen lies where it fell: close to the foot, where nobody walks. */
+export function fallen(h: Heap, n: number, at: (t: number, off: number) => V3, c: string): void { for (let i = 0; i < n; i++) { const k = h.dice(0.2, 0.46), p = at(h.r(), h.dice(0, 0.32)); h.lay(h.r() < 0.6 ? 'block' : 'stone', { to: [k * 1.25, k * 0.85, k], c, k: h.dice(0.95, 1.2), p: [p[0], p[1] + k * 0.26, p[2]], r: [h.dice(-0.5, 0.5), h.dice(0, 6), h.dice(-0.5, 0.5)] }); } }
+/** A breach, and what somebody has put into it in a hurry. */
+export function stopgap(h: Heap, x: number, w: number, y0: number, y1: number): void {
+  const c = '#5d4b3b', n = 7; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n - 0.5, a = h.dice(-0.10, 0.10), top = y1 - Math.abs(t) * 0.5 + h.dice(-0.45, 0.35); timber(h, [x + t * w, y0 + 2.1 * t * t, h.dice(-0.15, 0.15)], [x + t * w + a, top, h.dice(-0.2, 0.2)], h.dice(0.17, 0.25), { part: 'beam', c }); }
+  if (!h.far) { for (const [y, r] of [[y1 - 0.75, 0.10], [y1 - 1.35, -0.07]] as const) timber(h, [x - w * 0.62, y - r * w * 0.5, 0.30], [x + w * 0.62, y + r * w * 0.5, 0.32], 0.17, { part: 'beam', c }); timber(h, [x - w * 0.5, y0 + 0.5, 0.95], [x - w * 0.1, y1 - 0.8, 0.34], 0.16, { part: 'beam', c }); for (let i = 0; i < 3; i++) h.lay('plank', { to: [h.dice(1.2, 1.9), 0.24, 0.05], c: '#6d5a46', p: [x + h.dice(-0.3, 0.3), y1 - 0.45 - i * 0.55, -0.30], r: [0, 0, h.dice(-0.35, 0.35)] }); }
 }
 /** A tall stone from before anybody's time, in a ring of flat ones. What shines on it stays as it was. */
 export function waystone(h: Heap): void {

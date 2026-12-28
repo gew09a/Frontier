@@ -29,8 +29,8 @@ export interface Poly {
  * its own space, in the middle of it, to where it has ended up, and `from`..`to` are the triangles it has become.
  */
 export interface Made {
-  as: 'block' | 'loft' | 'tube' | 'rock' | 'prism' | 'cask' | 'told' | 'gone'; size: V3; from: number; to: number; at: (x: number, y: number, z: number) => V3;
-  rings?: readonly Ring[]; n?: number; cut?: boolean; line?: readonly V3[]; thick?: readonly number[]; flat?: number; /** Of a prism: its outline, y and z, pushed along x. */ outline?: readonly (readonly [number, number])[]; /** What somebody was told (carpentry.ts). */ told?: number;
+  as: 'block' | 'loft' | 'tube' | 'rock' | 'prism' | 'cask' | 'shell' | 'told' | 'gone'; size: V3; from: number; to: number; at: (x: number, y: number, z: number) => V3;
+  rings?: readonly Ring[]; n?: number; cut?: boolean; line?: readonly V3[]; thick?: readonly number[]; flat?: number; /** Of a prism: its outline, y and z, pushed along x. */ outline?: readonly (readonly [number, number])[]; /** What somebody was told (carpentry.ts). */ told?: number; /** Of what is left of a round wall: radius, thickness, how far it draws in per metre; from where to where; how high it still stands there. */ wall?: { r: number; thick: number; lean: number; y0: number; from: number; to: number; top: (a: number) => number };
 }
 export const making = { on: false };
 const same = (x: number, y: number, z: number): V3 => [x, y, z];
