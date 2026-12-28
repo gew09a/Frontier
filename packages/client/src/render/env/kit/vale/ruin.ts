@@ -1,7 +1,7 @@
 import { BUILDS } from '../../../materials/way.ts';
 import { standing } from '../ways/craft.ts';
 import { RED_STAIR, mulberry32 } from '@frontier/shared';
-import { block, card, cloth, dome, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
+import { known, block, card, cloth, dome, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { crownTeeth, extrude, iron, merlons, plank, stone, timber, type Detail, hollow } from '../carpentry.ts';
 import { vine } from '../curve.ts';
 import { PAL } from '../palette.ts';
@@ -53,7 +53,7 @@ function shell(R: number, thick: number, y0: number, a0: number, a1: number, n: 
   const quad = (a: number, b: number, c: number, e: number) => { f.push(a, b, c, a, c, e); g.push(id, id); id++; };
   for (let i = 0; i < n; i++) { const a = i * 4, b = a + 4; quad(a, b, b + 1, a + 1); quad(a + 1, b + 1, b + 2, a + 2); quad(a + 2, b + 2, b + 3, a + 3); }
   quad(0, 1, 2, 3); const e = n * 4; quad(e, e + 3, e + 2, e + 1);
-  return { p, f, g };
+  return known({ p, f, g }, { as: 'shell', size: [R, R, R], wall: { r: R, thick, lean, y0, from: a0, to: a1, top } });
 }
 
 /** The tower Rusk holds: half of it still stands, the other half is what one climbs over to get in. */

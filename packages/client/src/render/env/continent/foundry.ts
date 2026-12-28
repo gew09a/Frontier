@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PLAIN_NAME } from '../../graphics.ts';
-import { MODELS_ABROAD } from '../../materials/kitPage.ts';
+import { joiner, MODELS, MODELS_NAME } from '../../materials/kitPage.ts';
+import type { RawPage } from '../kit/modelled/glb.ts';
 import { PAINTED } from '../../materials/look.ts';
 import { WAY_NAME } from '../../materials/way.ts';
 import type { Steps } from '../../../steps.ts';
@@ -14,7 +15,7 @@ import type { KitId } from '../kit/structures.ts';
  */
 export type Cast = { a: Record<string, { v: Float32Array | Uint8Array | Int8Array; n: number; /** Whole numbers that stand for 0 to 1. */ one?: true }>; i: Uint16Array | Uint32Array };
 export type ToFoundry = { n: number; kind: KitId; v: number; d: 0 | 1 };
-export type FromFoundry = { n: number; c: Cast } | { n: number; error: string };
+export type FromFoundry = { n: number; c: Cast } | { n: number; error: string } | /** Once, where parts are carved (kit/modelled): the page they wear, read and packed over there. */ { page: [RawPage, RawPage] | null };
 export interface Foundry {
   /** Order a shape. The answer comes some pictures later, or at once in `work` where nobody helps. */
   cast(kind: KitId, v: number, d: 0 | 1, done: (g: THREE.BufferGeometry) => void): void;
@@ -29,6 +30,7 @@ const SLICE = 160;
 const AHEAD = 6;
 
 export function* shape(kind: KitId, v: number, d: 0 | 1): Steps<THREE.BufferGeometry> {
+  const cut = joiner.carved?.(kind, v, d); if (cut) return cut;
   const prop = drawn(kind, v, d);
   yield 0;
   const slice = propGeometrySliced(prop, SLICE);
@@ -46,23 +48,23 @@ export const goodsOf = (c: Cast): ArrayBuffer[] => [...Object.values(c.a).map((b
 
 interface Order { o: ToFoundry; done: (g: THREE.BufferGeometry) => void; sent: boolean }
 /** Its name says for which of the worlds it casts: it cannot see how the page was opened. */
-const hire = (): Worker => new Worker(new URL('./helpers.worker.ts', import.meta.url), { type: 'module', name: PAINTED ? `foundry${WAY_NAME}${PLAIN_NAME}` : 'foundry classic' });
+const hire = (carving: boolean): Worker => new Worker(new URL('./helpers.worker.ts', import.meta.url), { type: 'module', name: PAINTED ? `foundry${WAY_NAME}${PLAIN_NAME}${carving ? MODELS_NAME : ''}` : `foundry classic${carving ? MODELS_NAME : ''}` });
 
-/** With `?models=all` whatever there are carved parts for is put together from them, here and not by the helper, and all else as ever. */
-export function createFoundry(helper: (() => Worker) | null = typeof Worker === 'undefined' ? null : hire): Foundry {
-  const f = foundryOf(helper); if (!MODELS_ABROAD) return f;
-  const { cast } = f, joiner = import('../kit/modelled/index.ts').then(async (m) => { await m.parts(); return m; }); joiner.catch((e: unknown) => { console.warn('the carved parts are missing:', e); });
-  let under = 0;
-  return { get under() { return f.under + under; }, work: f.work, dispose: f.dispose, cast(kind, v, d, done) { under++; const old = (): void => { under--; cast(kind, v, d, done); }; joiner.then((m) => { const g = m.carved(kind, v, d); if (g) { under--; done(g); } else old(); }, old).catch((e: unknown) => { console.warn(`${kind} cannot be put together`, e); }); } };
-}
-function foundryOf(helper: (() => Worker) | null): Foundry {
+/**
+ * Carved parts (kit/modelled) are put together by the helper as well, and it reads and packs their page. This side fetches their shapes, too, for when
+ * somebody is waiting and it has to lend a hand; until they are here it does not begin on anything, or a street would stand there in two styles.
+ */
+export function createFoundry(helper: ((carving: boolean) => Worker) | null = typeof Worker === 'undefined' ? null : hire, carving = MODELS): Foundry {
+  let ready = !carving;
   const orders = new Map<number, Order>(); let next = 1, out = 0, worker: Worker | null = null, job: { q: Order; steps: Steps<THREE.BufferGeometry> } | null = null;
   const feed = (): void => { if (worker) for (const q of orders.values()) { if (out >= AHEAD) return; if (!q.sent) { q.sent = true; out++; worker.postMessage(q.o); } } };
+  const kit = (): Promise<typeof import('../kit/modelled/index.ts')> => import('../kit/modelled/index.ts'), dress = async (raw: [RawPage, RawPage] | null): Promise<void> => { try { await (await kit()).wear(raw ?? undefined); } catch (e) { console.warn('the page of the carved parts is missing:', e); } };
+  if (carving) void kit().then((m) => m.shapes()).catch((e: unknown) => { console.warn('the carved parts are missing:', e); }).finally(() => { ready = true; if (!worker) void dress(null); });
   /** It has died: what it had is done here. */
-  const quit = (why: unknown): void => { if (!worker) return; console.warn('models are cast without help from now on:', why); worker.terminate(); worker = null; out = 0; for (const q of orders.values()) if (q !== job?.q) q.sent = false; };
+  const quit = (why: unknown): void => { if (!worker) return; console.warn('models are cast without help from now on:', why); worker.terminate(); worker = null; out = 0; if (carving && ready) void dress(null); for (const q of orders.values()) if (q !== job?.q) q.sent = false; };
   if (helper) try {
-    worker = helper();
-    worker.onmessage = (e: MessageEvent<FromFoundry>) => { const m = e.data; if ('error' in m) { quit(m.error); return; } out--; const q = orders.get(m.n); orders.delete(m.n); feed(); q?.done(unpack(m.c)); };
+    worker = helper(carving);
+    worker.onmessage = (e: MessageEvent<FromFoundry>) => { const m = e.data; if ('page' in m) { void dress(m.page); return; } if ('error' in m) { quit(m.error); return; } out--; const q = orders.get(m.n); orders.delete(m.n); feed(); q?.done(unpack(m.c)); };
     worker.onerror = (e) => { quit(e.message); };
   } catch (err) { worker = null; console.warn('models are cast without help:', err); }
   return {
@@ -70,6 +72,7 @@ function foundryOf(helper: (() => Worker) | null): Foundry {
     cast(kind, v, d, done) { orders.set(next, { o: { n: next, kind, v, d }, done, sent: false }); next++; feed(); },
     work(until, waiting) {
       if (worker && !waiting && !job) return false;
+      if (!ready) return orders.size > 0;
       for (;;) {
         if (!job) { let q: Order | undefined; for (const o of orders.values()) if (!o.sent) { q = o; break; } if (!q) return false; q.sent = true; job = { q, steps: shape(q.o.kind, q.o.v, q.o.d) }; }
         const s = job.steps.next();

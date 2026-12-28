@@ -52,7 +52,16 @@ export function roof(h: Heap, r: Roofed): void {
       if (!h.far) for (const s0 of [0.42, 0.66]) for (let i = 0; i < cols; i++) { const l = (X * 2 - 0.2) / cols, x0 = -X + 0.1 + (i + 0.5) * l; h.lay('rail', { to: [l + 0.05, 0.045 * f, 0.045 * f], c: PLANK, by: (a, b, d) => m(s0 * f + d + 0.03 * sin(a * 3 + i), x0 + a, 0.375 * f + b) }); }
     } else {
       const big = min(1.65, max(1, Math.sqrt((L * X * 2) / 34))), e = 0.345 * k * f * big, n = ceil(L / e), tile = r.kind === 'slate' ? 'slate' : 'shingle';
-      for (let i = n; i >= 1; i--) for (let x = -X + 0.02 - h.dice(0, 0.2) * k * f; x < X - 0.03;) {
+      // Rows in one piece, and single ones at the eaves, where one sees their edge against the sky, and wherever one has slipped.
+      const deep = 0.62 * k * f * big, high = (tile === 'slate' ? 0.05 : 0.062) * f, row = `${tile}row`, laid = (part: string, s0: number, x0: number, w1: number, tone: number, lift: number, skew: number): void => { h.lay(part, { to: [deep, high, w1], c: r.color, k: tone, by: (a, b, d) => m(max(0.01, s0 - deep / 2 + a), x0 + d + skew * a, (0.045 + lift) * f + b + (a / deep) * 0.072 * f) }); };
+      for (let i = n - 1; i >= 1; i--) {
+        // The lowest rows are what one looks at from the street: every slate by itself.
+        if (i >= n - 2 || i === 1) { for (let x = -X + 0.02 - h.dice(0, 0.2) * f; x < X - 0.03;) { const w = h.dice(0.27, 0.43) * f * big, a0 = max(x, -X - 0.03), b0 = min(x + w, X + 0.03); x += w + 0.008; if (b0 - a0 < 0.09 * f || h.r() < 0.012) continue; const slid = h.r() < 0.06 ? h.dice(0.05, 0.13) : 0; laid(tile, i * e + h.dice(-0.022, 0.03) * f + slid, (a0 + b0) / 2, b0 - a0, h.dice(0.74, 1.24), h.dice(0, 0.02) + slid * 0.12, h.dice(-0.035, 0.035) + slid * 0.6); } continue; }
+        const w = (X * 2 + 0.06), q = max(1, round(w / (2.1 * f * big) + h.dice(-0.4, 0.4))); let x = -X - 0.03; const cuts = Array.from({ length: q }, () => h.dice(0.85, 1.15)), all = cuts.reduce((a, b) => a + b, 0);
+        for (const c of cuts) { const l = (c / all) * w, x0 = x + l / 2, s0 = i * e + h.dice(-0.018, 0.022) * f, lift = h.dice(0, 0.012), turned = h.r() < 0.5 ? -1 : 1; x += l; h.lay(row, { to: [l + 0.004, high * 1.05, deep], c: r.color, k: h.dice(0.92, 1.12), by: (a, b, d) => m(max(0.01, s0 - deep / 2 + d), x0 + turned * a, (0.045 + lift) * f + b + (d / deep) * 0.072 * f) }); }
+        for (let j = round(X * (0.3 + 0.7 * h.r())); j > 0; j--) { const slid = h.dice(0.03, 0.12); laid(tile, i * e + slid, h.dice(-X + 0.3, X - 0.3), h.dice(0.27, 0.42) * f * big, h.dice(0.78, 1.25), 0.022 + slid * 0.12, h.dice(-0.09, 0.09)); }
+      }
+      for (let i = n, x = -X + 0.02 - h.dice(0, 0.2) * k * f; x < X - 0.03;) {
         const w = h.dice(0.27, 0.43) * k * f * big, a0 = max(x, -X - 0.03), b0 = min(x + w, X + 0.03); x += w + 0.008; if (b0 - a0 < 0.09 * f) continue;
         const w1 = b0 - a0, x0 = (a0 + b0) / 2, slid = h.r() < 0.06 ? h.dice(0.05, 0.13) : 0, s0 = min(i * e, L + 0.05) + h.dice(-0.022, 0.03) * f + slid, skew = h.dice(-0.035, 0.035) + slid * 0.6, lift = h.dice(0, 0.02) + slid * 0.12; if (!h.far && h.r() < 0.012) continue;
         h.lay(tile, { to: [0.62 * k * f * big, (tile === 'slate' ? 0.05 : 0.062) * f, w1], c: r.color, k: h.dice(0.74, 1.24), by: (a, b, d) => m(max(0.01, s0 - 0.31 * k * f * big + a), x0 + d + skew * a, (0.045 + lift) * f + b + (a / (0.31 * k * f * big)) * 0.036 * f) });
