@@ -22,11 +22,11 @@ export const PINS: Readonly<Partial<Record<RegionId, Pins>>> = {
     sites: { sallowfen_camp_4: [-3072, 4352], sallowfen_gate_1: [-3072, 4736], sallowfen_landmark_4: [-1884, 3526], sallowfen_ruin_4: [-2944, 3968] },
   },
   elderwood: {
-    sites: { elderwood_camp_4: [-4107, 1025], elderwood_gate_1: [-4135, -270], elderwood_landmark_4: [-2863, 384], elderwood_ruin_4: [-4110, -663] },
+    sites: { elderwood_camp_4: [-4107, 1025], elderwood_gate_1: [-4135, -270], elderwood_landmark_4: [-2863, 390], elderwood_ruin_4: [-4110, -663] },
   },
   skerrow: {
     sites: { skerrow_bridge_1: [-4340, -2957], skerrow_camp_4: [-3614, -2325], skerrow_gate_1: [-4013, -3144], skerrow_landmark_4: [-4501, -2455], skerrow_ruin_4: [-3200, -2176] },
-    places: { blowhole: [-3209, -2186], deep_mouth: [-4555, -2119], goat_rigs: [-3346, -2071] },
+    places: { blowhole: [-3209, -2186], goat_rigs: [-3346, -2071] },
   },
   dawnreach: {
     sites: { dawnreach_camp_4: [-1174, -886], dawnreach_gate_1: [-2175, -672], dawnreach_harbour_1: [-896, -1152], dawnreach_landmark_4: [-1103, -1417], dawnreach_ruin_4: [-2473, -278] },
