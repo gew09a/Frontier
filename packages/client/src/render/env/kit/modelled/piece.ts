@@ -17,6 +17,7 @@ export interface Cut {
   /** Indoors: thin boards, cushions, no moss. */ room?: boolean;
   /** How much grows on its stones; 1 a town that looks after itself. */ moss?: number;
   /** So many corners that it is put together only for whoever comes near (dungeon/world/closeUp.ts); it needs a plain dress. */ heavy?: true; /** Then from so many metres on the plain one. */ lod?: number;
+  /** Nobody ever goes in or sees its walls from within: from afar it has none there. */ shut?: true;
   /** Up to so many metres every stone is laid by itself (5.6). */ reach?: number;
   /** It lies in the world's metres, not on a foot of its own. */ world?: boolean;
   /** The river stood in it: so many metres up it is dark and green (dungeon/world/settle.ts). */ tide?: number;
@@ -38,7 +39,7 @@ export function carvedPiece(make: () => Prop, v: number, far: boolean, o: Cut = 
   const g = h.build(o.world ? { weather: false } : {}), fx = g.getAttribute('aFx').array, col = g.getAttribute('color').array, tex = g.getAttribute('aTexN').array;
   // Panes that know day and night: down here somebody has a candle behind each of them, and there is no day. From afar a window is a warm spot and nothing else.
   for (let i = 0, k = 0; i < fx.length; i += 3, k += 4) if (fx[i]! > 1.5) { const [r, a, b] = far ? [1, 0.45, 0.085] : [1, 0.54, 0.19], q = 0.86 + 0.14 * Math.sin(k * 0.0007 + v); fx[i] = 1; col[i] = r * q; col[i + 1] = a * q; col[i + 2] = b * q; if (far) tex[k + 3] = 0; }
-  if (far && o.heavy) thinned(g); return g;
+  if (far && o.shut) thinned(g); return g;
 }
 /** From afar nobody sees the backs of timbers that lie on a wall, nor their ends: half of every one of them. */
 function thinned(g: THREE.BufferGeometry): void {
