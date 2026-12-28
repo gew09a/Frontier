@@ -53,7 +53,7 @@ describe('two worlds', () => {
 
   it('is not there unless somebody asks for it', async () => {
     const s = await ready(spawnServer({ START_ZONE: 'sandbox', REQUIRE_PERSISTENCE: '' }, ['--ephemeral']));
-    expect(await (await fetch(`${s.http}/api/config`)).json()).toMatchObject({ worlds: ['aldermark'] });
+    expect(await (await fetch(`${s.http}/api/config`)).json()).not.toHaveProperty('worlds');
     expect((await next(s.http, '/api/config')).status).toBe(404);
   }, 120_000);
 });
