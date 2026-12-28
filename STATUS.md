@@ -311,8 +311,9 @@ Measured on one machine without a graphics card, processor slowed down six times
 - **The server** has less to do in a step (hubs and holds are asked twice a second, strongholds are laid out before the first player comes), and the report `[slow]` says what a long step was made of.
 - **For the owner alone:** Accounts, the last page of the desk (F10): every account with its characters, when it was last here, how long it has played, who is on now. No hashes, no tokens, no addresses (migration 022).
 - **Towns keep their buildings when the land is worked over:** every building goes along to the nearest free lot of its size, once, and the save says where each lot lay.
+- **Mended on the way:** whoever was released at a checkpoint in a dungeon found opened doors shut again; whoever came back to a town after an update made everybody stand still for half a second.
 - **Under the hood, nothing to be seen yet:** land, floors one over another, edges, falls and ropes for dungeons (`docs/dungeon-ground.md`), and what a dungeon has to be from now on (`docs/DUNGEON_WORLDS.md`).
-- **Known:** `landSense`, `landStands` and `landWays` name some places in the fen, Skerrow and the Elderwood where the land is still the old one; these countries are laid on new land next.
+- **Known:** two things that touch or have sunk by half a metre (`landSense`), in countries that are laid on new land next. Everything else in the complete run and all browser specs are green.
 
 **A second Claude may help (2026-12-26, evening).** `CLAUDE.md` sends whoever comes to the right page: `GUEST.md` for somebody who builds one closed piece in a private repository of its own (a dungeon first), `HANDOFF.md` for whoever goes on with the whole. `scripts/guest/check.mjs` sends back every change outside the piece, here and on GitHub (`.github/workflows/guest.yml`, on pull requests against `source`; it only reads). The dungeon bots play other dungeons too (`--hall=<id>`). Nothing in the game itself has changed.
 
