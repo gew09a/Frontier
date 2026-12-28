@@ -35,7 +35,7 @@ export function hall(m: Mason, p: HallPlan): void {
   for (let i = 0; i <= p.bays; i++) for (const side of [-1, 1]) {
     const z = -i * bay, x = side * half, end = i === 0 || i === p.bays;
     // Every fourth or so was made by somebody else: plain, eight-sided.
-    pier(m, x, z, 0, arcade * 0.57, PIER, s, { shafts: 8, plain: !end && dice(i, side, p.seed, 1) > 0.78 });
+    m.loose = !end; pier(m, x, z, 0, arcade * 0.57, PIER, s, { shafts: 8, plain: !end && dice(i, side, p.seed, 1) > 0.78 }); m.loose = false;
     // The outer wall has half a pier for each of them.
     pier(m, side * (half + Math.min(wide(i, side), wide(i - 1, side))) - side * 0.1, z, 0, low * 0.6, 0.62, s, { shafts: 6 });
   }

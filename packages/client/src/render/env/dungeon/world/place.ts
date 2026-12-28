@@ -75,7 +75,9 @@ export function* placeSteps(p: Place): Steps<PlaceView> {
   const still = bakeLight(field, p.lamps, p.air), key0 = p.key, kl = key0 ? Math.hypot(...key0.dir) : 1, kx = key0 ? -key0.dir[0] / kl : 0, ky = key0 ? -key0.dir[1] / kl : 1, kz = key0 ? -key0.dir[2] / kl : 0;
   /** With the great light in it, softly: for whatever cannot ask for its real shadow, and for all of it on a machine that has none. */
   const whole: LightAt = key0 ? (x, y, z, nx, ny, nz, room, o) => { still(x, y, z, nx, ny, nz, room, o); const face = nx * kx + ny * ky + nz * kz; if (face <= 0.02) return; const t = Math.min(KEY_FAR, (box.y1 - 1.5 - y) / Math.max(0.05, ky)); if (t < 0) return; const past = field.clear(x + nx * 0.4, y + ny * 0.4, z + nz * 0.4, x + kx * t, y + ky * t, z + kz * t, 7); o[0]! += key0.hue[0] * face * past; o[1]! += key0.hue[1] * face * past; o[2]! += key0.hue[2] * face * past; } : still;
-  const light = PLAIN ? whole : still, out: Laid[] = [], counts: Record<string, number> = { rock: 0, ground: 0, built: 0, things: 0 }, c = new Float32Array(4), l = new Float32Array(3), stone = surfaceId('redrock');
+  /** Without shadows, shafts and glints nothing tells a dark wall from a dark floor: there it never gets as dark. */
+  const clear: LightAt = (x, y, z, nx, ny, nz, room, o) => { whole(x, y, z, nx, ny, nz, room, o); const up = 0.05 + 0.03 * ny; for (let i = 0; i < 3; i++) o[i] = o[i]! * 1.08 + up * (i === 2 ? 1.15 : 1); };
+  const light = PLAIN ? clear : still, out: Laid[] = [], counts: Record<string, number> = { rock: 0, ground: 0, built: 0, things: 0 }, c = new Float32Array(4), l = new Float32Array(3), stone = surfaceId('redrock');
   /** Corners that have grown: rock (1) or ground (0.5). `own` paints one and may say how the ground is mixed there. */
   const grown = (w: { pos: number[]; nor: number[]; idx: number[] }, flag: number, surf: number, own: (x: number, y: number, z: number, nx: number, ny: number, nz: number, k: number) => void, edge: Int16Array | null): THREE.BufferGeometry => {
     const n = w.pos.length / 3, paint = new Uint8Array(n * 4), lit = new Uint8Array(n * 4), fx = new Float32Array(n * 3), texN = new Int8Array(n * 4);

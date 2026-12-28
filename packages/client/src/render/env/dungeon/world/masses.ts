@@ -44,7 +44,8 @@ export function layFloors(m: Mason, def: DungeonDef, t: Tier): void {
     const e = p.shape[0]!, f = p.shape[1]!, el = Math.hypot(f[0] - e[0], f[1] - e[1]) || 1, ux = up ? up.ux : (f[0] - e[0]) / el, uz = up ? up.uz : (f[1] - e[1]) / el;
     for (const part of own[i]!) {
       if (up) {
-        // Steps, their middles on the slope.
+        // Steps, their middles on the slope; and what they lie on, or one would see through the joints into the deep.
+        flat(m, part, (x, z) => h(x, z) - 0.16 - Math.abs(up.by) * 0.3, mixLay('#5a5040', '#454336', 0.5, 0.7, 'earth', L));
         const at = part.map(([x, z]) => x * ux + z * uz), lo = Math.min(...at), hi = Math.max(...at), run = Math.max(0.34, Math.min(0.95, 0.19 / Math.abs(up.by)));
         for (let a = Math.floor(lo / run) * run; a < hi; a += run) {
           const s = cut(cut(part, ux * a, uz * a, -ux, -uz), ux * (a + run), uz * (a + run), ux, uz); if (s.length < 3) continue;

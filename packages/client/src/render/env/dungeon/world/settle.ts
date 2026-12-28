@@ -4,7 +4,7 @@ import type { LightAt } from '../light.ts';
 import type { Piece, Where } from '../pieces/common.ts';
 import { PIECES } from '../pieces/index.ts';
 import { styleOf } from '../styles.ts';
-import { pack, skinOf, type Grime } from './mason.ts';
+import { pack, skinOf, type Grime, LOOSE } from './mason.ts';
 import type { Shape3 } from './place.ts';
 
 /** Furniture, lamps, great pieces: a model of its own, brought to its place, with the light of that place on it, ready for the batch of the stone. */
@@ -18,7 +18,7 @@ export function settled(geo: THREE.BufferGeometry, m: THREE.Matrix4, light: Ligh
     P.fromBufferAttribute(pos, i).applyMatrix4(m); N.fromBufferAttribute(nor, i).applyMatrix3(way).normalize(); P.toArray(p, i * 3); N.toArray(q, i * 3);
     const glow = fx0.getX(i); c[0] = col.getX(i); c[1] = col.getY(i); c[2] = col.getZ(i); c[3] = 0;
     if (glow < 0.3) { grime?.(P.x, P.y, P.z, N.x, N.y, N.z, c); light(P.x, P.y, P.z, N.x, N.y, N.z, '', l); } else l[0] = l[1] = l[2] = 1;
-    pack(paint, lit, i, c, l, 0);
+    pack(paint, lit, i, c, l, LOOSE);
     fx[i * 3] = glow; fx[i * 3 + 1] = fx0.getY(i); fx[i * 3 + 2] = fx0.getZ(i);
     for (let k = 0; k < 3; k++) tex[i * 3 + k] = tex0.getComponent(i, k) * s;
     for (let k = 0; k < 4; k++) { texN[i * 4 + k] = texN0.getComponent(i, k); if (edge0) edge[i * 4 + k] = edge0.getComponent(i, k) * (k > 1 ? s : 1); }

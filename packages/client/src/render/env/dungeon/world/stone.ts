@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { PLAIN } from '../../../graphics.ts';
 import { createWorldMaterial } from '../../../materials/index.ts';
+import { SHARE_GLSL } from '../../../materials/share.ts';
 import { LATE } from '../../../order.ts';
+import { seeThroughUniforms } from '../../../seeThrough.ts';
 import { LAMPS, lampUniforms } from '../material.ts';
 import { KEY_GLSL, keyUniforms } from './key.ts';
 import { LIT_MOST } from './mason.ts';
@@ -112,13 +114,20 @@ ${PLAIN ? '' : /* glsl */`
   outgoingLight = diffuseColor.rgb * max( lit + extra * ( 1.0 - 0.8 * uDuck ), lit * 0.5 ) + glint * 0.34;
 }
 `;
+/** A pier between the lens and whoever it follows opens a little round him, and what hangs right before the lens goes. Walls and rock never: the lens stays on this side of them. */
+const APART = /* glsl */`if ( uSeeThrough.w > 0.0 && vLit.a > 0.1 && vLit.a < 0.3 ) {
+  float part = vViewPosition.z / max( - uSeeThrough.z, 0.1 ), high = - dot( vViewPosition, uSeeUp.xyz ) - uSeeUp.w, gone = smoothstep( 1.3, 0.7, vViewPosition.z );
+  if ( part < 0.95 ) gone = max( gone, smoothstep( 0.95, 0.84, part ) * smoothstep( 1.35, 0.9, length( - vViewPosition.xy - uSeeThrough.xy * part ) / max( part, 0.02 ) ) * smoothstep( 0.15, 0.5, high ) );
+  if ( gone * uSeeThrough.w > fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) ) ) discard;
+}
+`;
 let stone: THREE.MeshToonMaterial | null = null;
 export function stoneMaterial(): THREE.MeshToonMaterial {
   return (stone ??= createWorldMaterial({ key: 'deep-stone', pall: false, late: LATE.ground, patch: (s) => {
-    Object.assign(s.uniforms, lampUniforms, stoneUniforms, keyUniforms, { uDuck: riverUniforms.uDuck });
-    s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec4 aLit;\nvarying vec3 vHallAt;\nvarying vec4 vLit;\nvarying float vUp;\nvoid main() {').replace('#include <project_vertex>', `${VERT}\n#include <project_vertex>`);
+    Object.assign(s.uniforms, lampUniforms, stoneUniforms, keyUniforms, { uDuck: riverUniforms.uDuck, uSeeThrough: seeThroughUniforms.uSeeThrough, uSeeUp: seeThroughUniforms.uSeeUp });
+    s.vertexShader = s.vertexShader.replace('void main() {', '#define SHARED\nvarying float vShare;\nattribute vec4 aLit;\nvarying vec3 vHallAt;\nvarying vec4 vLit;\nvarying float vUp;\nvoid main() {').replace('#include <project_vertex>', `${VERT}\n#include <project_vertex>`);
     const cut = s.fragmentShader.replace(/vec3 outgoingLight = [^;]+;/, LIT);
     if (cut === s.fragmentShader) throw new Error('three.js has changed: the stone material does not find its place');
-    s.fragmentShader = `#define GLOW_SHAPED\n${cut.replace('void main() {', `${PARS}\nvoid main() {`)}`;
+    s.fragmentShader = `#define GLOW_SHAPED\nvarying float vShare;\n${cut.replace('void main() {', `${PARS}\nuniform vec4 uSeeThrough;\nuniform vec4 uSeeUp;\nvoid main() {\n${SHARE_GLSL}\n${APART}`)}`;
   } }));
 }
