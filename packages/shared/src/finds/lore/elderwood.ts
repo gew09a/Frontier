@@ -71,7 +71,7 @@ export const ELDERWOOD_FINDS = lore({
       }),
       text('The Fifth Night', {
         place: 'burning_ground', thing: 'f_dice',
-        text: 'The stool has one leg, so that whoever goes to sleep on it falls off. Whoever sat here has not fallen off. He has sat through the first night, the second, the third and the fourth, with his eyes open, and there is moss on his shoulders.\n\nOn the ground he has scratched what he told it to stay awake. It is mostly about a girl called Dorrit. It ends in the middle of a sentence.',
+        text: 'The stool has one leg, so that whoever goes to sleep on it falls off. Whoever sat here has not fallen off. He has sat through the first night, the second, the third and the fourth, with his eyes open, and there is moss on his shoulders.\n\nOn the ground he has scratched what he was telling it, so as to stay awake. It is mostly about a girl called Dorrit. It ends in the middle of a sentence.',
         choices: [
           may('Take the fifth night', '"Go on," says the clamp, about two in the morning, very low, the way a fire talks. You do not know how it went on. You make it up. She said yes, there was a boat, it had blue shutters. In the morning the charcoal is the best there has been in years, and he has gone home.', [coins(0.9), aura('rested')]),
           may('Wake him', 'You touch his sleeve. He does not move. The tapping does, that you had taken for the wood cooling.', [foes(['elderwood:deathwatch', 'elderwood:deathwatch'], [coins(0.9), gear('uncommon')], 'They had been keeping him company, in their way. "Is it done?" he says, and falls off the stool, and sleeps until Thursday.')], { note: 'There is a ticking' }),
@@ -93,7 +93,7 @@ export const ELDERWOOD_FINDS = lore({
         place: 'deep_fern', thing: 'bench',
         text: 'A slab for a table, with a cloth of moss that has been brushed. Two cups, two plates, and a dish with a leaf over it.\n\nAll the way here the ferns had something behind them. It went when you went, and stood when you stood, at about the length of an arm. On the farther side of the table a second place has been trodden down, and it is very large.',
         choices: [
-          may('Sit down, and say after you', 'The ferns opposite part, a little, and a chair that is not there creaks. You are passed the salt. Nobody speaks. It is trout, and it is very good. When you look up from it the other plate is clean as well, and you have a whole wood behind you for the rest of the day.', [heal, aura('might')]),
+          may('Sit down, and say "After you"', 'The ferns opposite part, a little, and a chair that is not there creaks. You are passed the salt. Nobody speaks. It is trout, and it is very good. When you look up from it the other plate is clean as well, and you have a whole wood behind you for the rest of the day.', [heal, aura('might')]),
           may('Look under the leaf', 'One does not look under the leaf before everybody is sitting. You were never told that, and it is being explained to you now.', [foes(['elderwood:moss_bear'], [coins(1), gear('uncommon')], 'It had got out the good cups, too. You wash them. It is the least that you can do.')], { note: 'It does smell of trout' }),
           may('Put something of yours in the dish', 'You leave it half of your bread and go. After sixty paces something is laid across the path in front of you, wet, still flapping, the way a cat would do it. Next to it lies what was inside of the last one.', [goods('stew', 2), coins(0.5)], { costs: { goods: { bread: 1 } } }),
         ],
@@ -105,7 +105,7 @@ export const ELDERWOOD_FINDS = lore({
         choices: [
           may('Rake for an hour', 'You get a patch clear, about as big as a tablecloth. Underneath there is a floor, tiles, blue and white, with a pattern that goes on under the leaves in every direction. Then it is covered again. You had very nearly seen what it was a picture of.', [coins(0.6), reveal(3, 900)]),
           may('Cut your name under Perkin\'s', '"Oh, thank goodness," says a small round man, and gets out of the heap, and shakes himself, and gives you his gloves, and is over the hill before you can ask until when.', [gear('uncommon', 'hands'), aura('might')]),
-          may('Look up', 'You look for the tree. You have a stiff neck by the time that you see it, and it is not one of the six, and it had been trying not to be noticed. So had all that lives in it.', [foes(['elderwood:lamp_moth', 'elderwood:lamp_moth'], [coins(1), gear('uncommon')], 'You have lost it again. You could swear that it was just there. In your hood is a leaf as long as your arm, and it is still warm.')], { note: 'It must come from somewhere' }),
+          may('Look up', 'You look for the tree. You have a stiff neck by the time that you see it, and it is none that you know, and it had been trying not to be noticed. So had all that lives in it.', [foes(['elderwood:lamp_moth', 'elderwood:lamp_moth'], [coins(1), gear('uncommon')], 'You have lost it again. You could swear that it was just there. In your hood is a leaf as long as your arm, and it is still warm.')], { note: 'It must come from somewhere' }),
         ],
         after: 'The rake leans on the heap. The patch you cleared is under there somewhere.',
       }),
@@ -143,7 +143,7 @@ export const ELDERWOOD_FINDS = lore({
         place: 'ivy_court', thing: 'f_carved',
         text: 'You had only meant to look round. But you have come in between the railings, and that is where the witness stands, and it has got very quiet.\n\nThe jury are twelve stones, and they had been leaning, and are not leaning now. Up on the bench there is nothing but roots and ivy. All the same somebody clears his throat, and it takes the whole of the hill to do it.',
         choices: [
-          may('Tell the truth', 'You say what you know. You say who signed, and for how many, and that everybody had been hungry, and that you have a coat with wooden buttons. It is not a long statement. "Thank you," says the ivy. Nobody has ever said it like that before.', [aura('might'), reveal(4, 1100)]),
+          may('Tell the truth', 'You say what you know. You say who signed, and for how many, and that everybody had been hungry, and that your own coat has wooden buttons. It is not a long statement. "Thank you," says the ivy. Nobody has ever said it like that before.', [aura('might'), reveal(4, 1100)]),
           may('Refuse to say anything', 'You are within your rights. Contempt is within theirs.', [foes(['elderwood:distrainer', 'elderwood:landlord'], [coins(1.1), gear('rare')], 'The last of them, before he goes out, writes down your name, and that you may go. He writes "for now" as well, but he has very small handwriting.')], { note: 'They have a bailiff' }),
           may('Speak for the other side', '"My lord," you say, "they ate that winter." It is out before you know it. One of the twelve falls over, slowly, on its face. There is a recess. When you come out from behind the arch a sack of something has been left on the step, for costs.', [coins(0.9), gear('uncommon', 'neck')]),
         ],
@@ -201,11 +201,11 @@ export const ELDERWOOD_FINDS = lore({
       }),
       text('It Is Just Over There', {
         place: 'sea_stones', thing: 'f_basin',
-        text: 'Seven mouths, and all of them open, and the tide goes in and out of them. "Come in," says the one in the middle, "sit down, we have such a view," and it does not mean you. It has been saying it to the sea, twice a day, since before there was anybody to overhear.\n\nThe sea has been getting nearer. It is an ell a year, they say. It is shy.',
+        text: 'Seven stones, each with a mouth, and all of them open, and one can hear the tide go in and out of them. "Come in," says the one in the middle, "sit down, we have such a view," and it does not mean you. It has been saying it to the sea, twice a day, since before there was anybody to overhear.\n\nThe sea has been getting nearer. It is an ell a year, they say. It is shy.',
         choices: [
           may('Answer for the sea', '"I should love to," you say, in as deep a voice as you have, "only I have not a thing to wear." There is a silence. Then all of the seven begin to talk at once, and you go away on tiptoe. You would not wish to be there when it comes out, but you have never heard anybody so happy.', [aura('blessed_long'), coins(0.3)]),
           may('Reach in', 'It is wet, and goes a long way back, and there are teeth, but they are shells. Behind the shells is all that people have ever put in there to be told their fortune. Somebody lives on the interest.', [foes(['elderwood:rain_toad', 'elderwood:hollow_bats'], [coins(1.3), gear('uncommon')], 'You leave it one copper, for your own fortune. "Yes," says the mouth, after a time, "but not the way you think."')], { note: 'It is a very old mouth' }),
-          may('Carry a cup of it down to the sea', 'It is farther than it looked. You pour it in at the edge, and feel that you have delivered a letter. When you turn round there is a bottle at your heels that had not been there, and in it is an answer, but it is in waves.', [reveal(5, 1300), gear('uncommon', 'neck')]),
+          may('Carry a cup from the mouth down to the sea', 'It is farther than it looked. You pour it in at the edge, and feel that you have delivered a letter. When you turn round there is a bottle at your heels that had not been there, and in it is an answer, but it is in waves.', [reveal(5, 1300), gear('uncommon', 'neck')]),
         ],
         after: '"Such a view," says the one in the middle. It has an oyster on its lip.',
       }),
@@ -231,13 +231,13 @@ export const ELDERWOOD_FINDS = lore({
       }),
       text('The Last But One', {
         place: 'dim_edge', thing: 'marsh_lantern',
-        text: 'The bench looks north. There is nothing there to look at, that is the point of it: the trees go on, but the daylight does not. Somebody has sat here often enough to wear the plank down. On the arm of it, one under the other, he has cut how many lamps he could still see. "Nine. Nine. Eight. Eight. Six."\n\nUnder the bench is a can. There is oil in it for one lamp.',
+        text: 'The bench looks north. There is nothing there to look at, that is the point of it: the trees go on, but the daylight does not. Somebody has sat here often enough to wear the plank down. On the arm of it, one under the other, he has cut how many lamps he could still see. "Nine. Nine. Eight. Eight. Six."\n\nSomebody has hung a cloth over the last of them. Under the bench is a can. There is oil in it for one lamp.',
         choices: [
           may('Light the nearest', 'It does not want to, and then it does. Seven. It makes a round place in the dark, not large, about the size of a kitchen. All the way back you have it behind you, and it is a surprising thing to have.', [aura('blessed_long'), coins(0.4)]),
-          may('Take the cloth off the last', 'It was not the lamp that somebody had wanted to spare the sight of. You see that now. It has been standing quite close, with its hands folded, waiting to be able to see you too.', [foes(['elderwood:thin_shade', 'elderwood:dusk_stalker'], [coins(1.3), gear('rare')], 'You put the cloth back. It is a kitchen cloth, with a blue border, and the name of somebody\'s house in Rootholm in the corner.')], { note: 'It is only a cloth' }),
+          may('Take the cloth off the last', 'Somebody had not wanted to look at it any more, and it was not the lamp. It has been standing quite close, with its hands folded, waiting to be able to see you too.', [foes(['elderwood:thin_shade', 'elderwood:dusk_stalker'], [coins(1.3), gear('rare')], 'You put the cloth back. It is a kitchen cloth, with a blue border, and the name of somebody\'s house in Rootholm in the corner.')], { note: 'It is only a cloth' }),
           may('Sit down for a while', 'You had meant to watch it. It is very restful. You count the lamps, and make it seven, and then somebody sits down beside you, to the left, and makes it seven as well, out of the corner of your eye. "Good," he says. "Two of us have got it, then." When you look round there is his coat.', [gear('uncommon', 'back'), aura('shaken')]),
         ],
-        after: '"Seven," it says, in your hand. Below that it says "Seven," and you have not been here since.',
+        after: '"Seven," it says on the arm of the bench, in your own hand. Below that it says "Seven" again, and you have not been here since.',
       }),
     ],
     wagon: [
@@ -290,7 +290,7 @@ export const ELDERWOOD_FINDS = lore({
       text: '"One of them looked at me," he says. "You will say that a tree cannot look. I would have said so too. I put down the axe, and I said, right, that is me." He has built a hut entirely out of what had already fallen down, and he tells you so twice.',
       who: { name: 'Bram Two-Strokes', title: 'He Only Got as Far as Two', look: 'folk_miner' },
       choices: [
-        may('Buy the axe money\'s worth', '"They gave us the best of everything," he says, "so that we would not think." It is indeed very good.', [gear('uncommon')], { costs: { coins: 0.65 } }),
+        may('Buy what he was paid in', '"They gave us the best of everything," he says, "so that we would not think." It is indeed very good.', [gear('uncommon')], { costs: { coins: 0.65 } }),
         may('Ask where the others are felling', 'He tells you where, and then, quickly, "But some of them have got children."', [reveal(4, 1300)]),
       ],
     })],

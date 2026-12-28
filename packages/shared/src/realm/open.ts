@@ -13,6 +13,7 @@ import { levelAt, luck, placeIn, settledIn, wayIn } from './cell.ts';
 import { LANE_CLEAR_M, laneDistance } from './lanes.ts';
 import { OFF_ROAD_M, baseOf } from './entry.ts';
 import { dry, fits, type Spot } from './ground.ts';
+import { toHold } from './held.ts';
 import { TOWN_QUIET_M, standOff, toRoad } from './quiet.ts';
 import { cellOf, planOf, type Place, type RealmSpawn, type RegionPlan } from './plan.ts';
 
@@ -141,7 +142,7 @@ function settle(n: Node, gx: number, gz: number): RealmSpawn[] {
   let roll = luck(gx, gz, 16) * from.reduce((s, p) => s + p.share, 0);
   const pack = from.find((p) => (roll -= p.share) <= 0) ?? from[0];
   if (!pack) return [];
-  const first = pack.who[0]!, calm = grazes(first), mild = beside || n.steep || calm || luck(gx, gz, 17) < 0.8 || fightNear(n) || toRoad(n.plan.lanes, n.x, n.z) < standOff(pack.who.slice(0, 3), at, pack.roam ?? 5);
+  const first = pack.who[0]!, calm = grazes(first), mild = beside || n.steep || calm || luck(gx, gz, 17) < 0.8 || fightNear(n) || Math.min(toRoad(n.plan.lanes, n.x, n.z), toHold(n.plan, n.x, n.z)) < standOff(pack.who.slice(0, 3), at, pack.roam ?? 5);
   // A herd of one kind, in which nobody minds the neighbour; everybody else stands alone (cell.ts).
   const who = calm && mild && !n.steep ? Array.from({ length: 1 + Math.floor(luck(gx, gz, 18) * 2.7) }, () => first) : mild ? [first] : oneOf(pack.who, luck(gx, gz, 21));
   const level = Math.max(at, ...who.map((id) => ENEMIES[id].level)), turn = luck(gx, gz, 19) * Math.PI * 2, wide = who.length === 1 ? 0 : mild ? 2.6 + who.length * 0.5 : 1.7 + who.length * 0.25;

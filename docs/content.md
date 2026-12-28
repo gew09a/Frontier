@@ -14,7 +14,7 @@ The model to copy is Hollowdown: `packages/shared/src/realm/regions/hollowdown/`
 3. Add your region to `packages/shared/src/realm/books.ts`: one import, one entry in `BOOKS`. That is the only line outside your folder you touch. (The test runs over all of `BOOKS`, so there is nothing to add there.)
 4. `npx tsx scripts/realm/check.ts <region> --draft` as often as you like; without `--draft` when you think you are done. Zero errors, and every hint read.
 5. Draw the map again, once as a whole and once for each hub: `map.ts <region> out.png <hub> 220`. Look at it hard.
-6. `npx tsx scripts/realm/bake.ts <region>` writes down where everything stands (`shared/assets/realm/<region>.json`; commit it). Again after every change to hubs, areas, camps, people, things or the land, not after changes to texts. A file that is out of date does no harm: the plan is then worked out at the start, which takes a second or two.
+6. `npx tsx scripts/realm/bake.ts <region>` writes down where everything stands (`shared/assets/realm/<region>.json`; commit it). Again after every change to hubs, areas, camps, people, things or the land, not after changes to texts. A file that is out of date does no harm: the plan is then worked out at the start, which takes a second or two. The same script writes `shared/assets/realm/spots/<region>.json`: where one is met on the ways (`server/src/world/realm/pieces/lay.ts`). That is seconds for each country at every start, and players wait through every start, so it has to be baked too; `--check` says whether it is.
 7. `npx vitest run packages/server/test/realm.test.ts -t <region>`: somebody plays it from the first quest to the last, with the messages a client sends, going where the arrow points. What it says is wrong would be wrong for a player.
 
 Everything heavy goes through `/tmp/bin/heavy`. The check takes about three seconds. It judges your region alone; a written neighbour's enemies count only where they stand too close to your people and to where the dead wake up.
@@ -332,6 +332,7 @@ export const SKERROW = region({
 | `open.ts` | the second layer of enemies: an even grid of 38 m over all ground, for every spot that has nobody within 21 m. Its camps are numbered from `OPEN_CAMPS` on |
 | `plan.ts` | a region put on the land, once, always the same |
 | `bake.ts` | the same written down; believed only while land and draft still say what they said then. `PLAN_VERSION` goes up when a layout rule changes, `GROUNDS_VERSION` when growing, grounds, tracks or landmarks do. The finds are part of the key: bake and `scripts/finds/lay.ts` take turns until neither changes anything, usually twice (the second run must change nothing, and no find may be lost), `scripts/war/ways.ts` |
+| `pieces/lay.ts` (server) | where one is met on the ways, clear of towns, of one another and of whoever bites, the open country with `wary`. Written down by `bake.ts` in `spots/`. The key knows the plan and the ways, not who lives in the open country: whoever changes `open.ts`, `cell.ts` or how `lay.ts` chooses raises `LAID_VERSION` |
 | `cell.ts` | `realmCell(cx, cz)`: structures, trees, people, things, spawns of 64 m |
 | `tables.ts` | `PEOPLE TALES PLACES THINGS` of Briarvale and all regions; `placeAt`, `talesOf` |
 | `tale.ts` | what a tale is, stages, when it is ready |

@@ -1,4 +1,4 @@
-import { ENEMIES, forPlayers, groundFor, type BossDef, type BossState } from '@frontier/shared';
+import { ENEMIES, forPlayers, groundFor, onSheet, placed, sheetOf, trueX, type BossDef, type BossState } from '@frontier/shared';
 import { steerToward } from '../../sim/ai/steering.ts';
 import { stopMoving } from '../../sim/ai/types.ts';
 import { applyAura } from '../../sim/combat/auras.ts';
@@ -9,6 +9,7 @@ import { emitAt, girth, removeEntity } from '../../sim/zone.ts';
 import { makeFoe } from './foes.ts';
 import { dropHazards } from './hazards.ts';
 import type { DungeonLife } from './life.ts';
+import { calmLifts } from './lifts.ts';
 import { happen, perform, turnFloor } from './script.ts';
 import { COMPANY_M, beginFight, noFight, type Fight } from './share.ts';
 import { letGo, runCarry, type Carry } from './carry.ts';
@@ -91,6 +92,7 @@ function clear(life: DungeonLife, run: BossRun): void {
   run.adds.clear();
   dropHazards(life, run);
   calmWaters(life, run);
+  calmLifts(life, run);
   for (const g of run.sealed ?? []) life.setGate(g, true);
   run.sealed = null;
   life.version++;
@@ -114,6 +116,16 @@ export function bossDown(life: DungeonLife, run: BossRun): void {
   happen(life, `boss:${run.def.id}:down`, run);
 }
 
+/** He has had enough, and takes along what he has. */
+export function bossAway(life: DungeonLife, run: BossRun): void {
+  if (run.state === 'down') return;
+  const gone = pairOf(life, run);
+  run.state = 'down'; clear(life, run);
+  for (const e of gone) removeEntity(life.zone, e.id);
+  run.entity = null;
+  happen(life, `boss:${run.def.id}:away`, run);
+}
+
 export function runBosses(life: DungeonLife): void {
   for (const run of life.bosses.values()) {
     if (run.state !== 'fight') continue;
@@ -127,6 +139,7 @@ function fight(life: DungeonLife, run: BossRun, e: EnemyEntity): void {
   if (run.sealed === null) seal(life, run);
   // Behind shut doors nobody gives up and nurses his wounds, however well somebody hides.
   else if (def.seals?.length && fighters(life, run).some((p) => life.within(e, p))) for (const x of pairOf(life, run)) x.ai.usefulAt = now;
+  letIn(life, run, e);
   // Whoever hits hard may skip a chapter. The last one that counts is the one that is played.
   const share = shareLeft(life, run, e);
   let phase = Math.max(0, run.phase);
@@ -165,22 +178,35 @@ export const isInside = (run: BossRun, life: DungeonLife, who: PlayerEntity | En
 
 /** The doors shut when everybody is in the room, the host included. Whoever dawdles is brought in. */
 function seal(life: DungeonLife, run: BossRun): void {
-  const { zone, def } = life, ground = groundFor(def), gates = run.def.seals ?? [];
+  const { zone } = life, gates = run.def.seals ?? [];
   const e = entityOf(life, run)!, fight = fighters(life, run), out = [...zone.players.values()].filter((p) => p.state !== 'dead' && !isInside(run, life, p) && (fight.includes(p) || Math.hypot(p.move.x - e.home.x, p.move.z - e.home.z) < COMPANY_M));
   if (out.length > 0 && zone.now - run.startedAt < SEAL_AFTER_MS) return;
-  if (out.length > 0) {
-    for (const p of out) {
-      // Just inside the nearest of the doors.
-      const g = gates.map((id) => def.gates.find((x) => x.id === id)!).sort((a, b) => Math.hypot(a.x - p.move.x, a.z - p.move.z) - Math.hypot(b.x - p.move.x, b.z - p.move.z))[0], dx = e.home.x - (g?.x ?? p.move.x), dz = e.home.z - (g?.z ?? p.move.z), d = Math.hypot(dx, dz) || 1;
-      let at = { x: e.home.x, z: e.home.z };
-      for (let s = 2; s < d; s += 1) { const x = (g?.x ?? p.move.x) + (dx / d) * s, z = (g?.z ?? p.move.z) + (dz / d) * s; if (run.arena.has(ground.roomAt(x, z)?.id ?? '')) { at = { x: x + (dx / d) * 1.2, z: z + (dz / d) * 1.2 }; break; } }
-      teleportPlayer(zone, p, at.x, at.z, Math.atan2(dx, dz));
-    }
-  }
+  for (const p of out) bringIn(life, run, p, e);
   // He has run out after somebody: with them back inside he turns round.
   if (!isInside(run, life, e)) return;
   run.sealed = gates.filter((g) => life.open.has(g));
   for (const g of run.sealed) life.setGate(g, false);
+}
+/** Just inside the nearest of the doors. */
+function bringIn(life: DungeonLife, run: BossRun, p: PlayerEntity, e: EnemyEntity): void {
+  const { zone, def } = life, ground = groundFor(def), px = trueX(p.move.x), sheet = sheetOf(e.home.x), hx = trueX(e.home.x);
+  const g = (run.def.seals ?? []).map((id) => def.gates.find((x) => x.id === id)!).sort((a, b) => Math.hypot(a.x - px, a.z - p.move.z) - Math.hypot(b.x - px, b.z - p.move.z))[0], fx = g?.x ?? px, fz = g?.z ?? p.move.z, dx = hx - fx, dz = e.home.z - fz, d = Math.hypot(dx, dz) || 1;
+  let at = { x: e.home.x, z: e.home.z };
+  for (let s = 2; s < d; s += 1) { const x = onSheet(fx + (dx / d) * s, sheet), z = fz + (dz / d) * s; if (run.arena.has(ground.roomAt(x, z)?.id ?? '') && life.free(x, z)) { at = { x: x + (dx / d) * 1.2, z: z + (dz / d) * 1.2 }; break; } }
+  teleportPlayer(zone, p, at.x, at.z, Math.atan2(dx, dz));
+}
+/** So near to a shut door, for so long, from outside. */
+const KNOCKS_M = 1.9, KNOCKS_MS = 700;
+const knocks = new WeakMap<PlayerEntity, number>();
+/** A door that has shut on a fight lets nobody out, but whoever comes too late, or back from the dead, need not watch it from outside. */
+function letIn(life: DungeonLife, run: BossRun, e: EnemyEntity): void {
+  const { zone, def } = life; if (!run.sealed?.length || !zone.sleeps || zone.tick % 4 !== 0) return;
+  for (const p of zone.players.values()) {
+    const at = p.state !== 'dead' && !isInside(run, life, p) && run.sealed.some((id) => { const g = def.gates.find((q) => q.id === id)!; return Math.hypot(g.x - trueX(p.move.x), g.z - p.move.z) < g.w / 2 + KNOCKS_M && Math.abs(p.move.y - zone.collision.height(placed(def, g), g.z)) < g.h; });
+    if (!at) { knocks.delete(p); continue; }
+    const since = knocks.get(p); if (since === undefined) { knocks.set(p, zone.now); continue; }
+    if (zone.now - since >= KNOCKS_MS) { knocks.delete(p); bringIn(life, run, p, e); }
+  }
 }
 
 /** While the script moves him he neither strikes nor picks targets. True: this tick is taken care of. */

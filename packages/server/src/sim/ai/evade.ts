@@ -31,7 +31,8 @@ export const evadeState: AiState = {
     e.state = 'evade';
     removeAuras(zone, e, (a) => !a.def.innate);
     e.ai.until = zone.now + EVADE_TIMEOUT_MS;
-    emitAt(zone, { e: 'evade', id: e.id }, e.move.x, e.move.z);
+    emitAt(zone, { e: 'evade', id: e.id, ...(e.ai.quits ? { why: e.ai.quits } : {}) }, e.move.x, e.move.z);
+    e.ai.quits = null;
     dismissSummons(zone, e);
   },
   tick(zone, e) {

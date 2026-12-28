@@ -35,7 +35,7 @@ export function wakeNeighbourhoods(zone: Zone): void {
     for (const e of around(zone, p.move.x, p.move.z, WAKE_RADIUS, near)) {
       if (e.kind !== 'enemy') continue;
       // Briarvale is as crowded as the continent, and saves in the same places: who knows how far off everybody is need not look for them, and far off nobody fidgets.
-      if (zone.vale && farOff(zone, e, p)) continue;
+      if ((zone.vale || zone.dungeon) && farOff(zone, e, p)) continue;
       e.awakeUntil = Math.max(e.awakeUntil, zone.now + STAY_AWAKE_MS);
     }
   }

@@ -1,3 +1,4 @@
+import { CALL_ABILITIES } from '../dungeons/calls.ts';
 import type { EnemyAbilityDef, School } from './types.ts';
 import { PIECES_BUILT, type DungeonEnemyId } from '../dungeons/list.ts';
 import { FIND_ENEMIES } from '../finds/beasts.ts';
@@ -105,7 +106,7 @@ const abilityList: EnemyAbilityDef[] = [
 
 export const ENEMY_ABILITIES: Readonly<Record<string, EnemyAbilityDef>> = Object.fromEntries([
   ...abilityList, ...VALE_ENEMY_ABILITIES, ...PIECES_BUILT.flatMap((d) => d.abilities), ...Object.entries(REALM_ABILITIES).map(([id, a]): EnemyAbilityDef => ({ ...a, id, desc: '' })), ...BOOKS.flatMap((b) => Object.values(b.abilities)),
-  ...HOST_ABILITIES,
+  ...HOST_ABILITIES, ...CALL_ABILITIES,
 ].map((a) => [a.id, a]));
 
 export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = {

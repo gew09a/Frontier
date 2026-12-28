@@ -12,7 +12,7 @@ export const RENT: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('lamp_moth', 6, 'Wings looked at for soot', 'greenfall', 0.6)], pay: { gear: ['ring', 'back'] },
   },
   one_of_each: {
-    level: 16, name: 'One of Everything', giver: 'linnet', after: ['notice'], weight: 1.2,
+    level: 16, name: 'One of Everything', giver: 'linnet', after: ['notice'], weight: 0.9,
     text: 'One boot. One glove. One hinge. It isn\'t spite, it\'s distraint! One takes goods against a debt.\n\nIt\'s laid out at the Rent Table, west. Read six of the lots, please.',
     calls: 'And don\'t tidy! They\'ll have a reason!',
     wait: 'A notch on the peg is a ring. Please don\'t tidy anything. They\'ll have a reason.',
@@ -32,7 +32,7 @@ export const RENT: Readonly<Record<string, TaleDraft>> = {
     text: 'The trees can\'t be witnesses, they are a party. But a stone is admissible. I looked it up.\n\nGo south to the Listening Stones, put your ear to three of them, and write down what they say.',
     calls: 'The one lying down mumbles! You will have to kneel!',
     wait: 'The one lying down mumbles. You will have to kneel.',
-    done: 'The sea, and a great many people breathing, and then "two hundred and eleven". All three of them?\n\nThat will be houses, up the north road. They stopped paying, and the other side sent one letter, and after that it simply stopped coming.',
+    done: 'The sea, and a great many people breathing, and then "two hundred and eleven". All three of them?\n\nThat will be houses, up the north road. They stopped paying, and the other side sent one letter, and after that there was nobody to write to.',
     goals: [
       { t: 'explore', area: 'speaking_stones', at: by('speaking_stones', 'n', 70), r: 16, label: 'The tall stone heard' }, { t: 'explore', area: 'speaking_stones', at: by('speaking_stones', 'e', 80), r: 16, label: 'The leaning stone heard' },
       { t: 'explore', area: 'speaking_stones', at: by('speaking_stones', 'sw', 75), r: 16, label: 'The stone lying down heard' },

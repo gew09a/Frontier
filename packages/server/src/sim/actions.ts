@@ -23,9 +23,12 @@ import type { PendingAction } from './control.ts';
 import type { PlayerEntity } from './entities.ts';
 import type { Zone } from './zone.ts';
 
+const HANDS: ReadonlySet<PendingAction['msg']['t']> = new Set(['cast', 'auto', 'interact', 'useGood', 'fly', 'loot', 'tool', 'skin', 'craft'] as const);
 /** Everything a player can do besides walking, executed in the order it was sent. */
 export function runAction(zone: Zone, p: PlayerEntity, { msg, at }: PendingAction): void {
   noteAction(p, msg, at);
+  // On a boat, a rope or a line one looks about, and has no hand free.
+  if (p.aboard && HANDS.has(msg.t)) return;
   switch (msg.t) {
     case 'cast': handleCast(zone, p, msg, at); break;
     case 'stopCast': handleStopCast(zone, p, at); break;
