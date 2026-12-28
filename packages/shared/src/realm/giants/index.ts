@@ -153,6 +153,8 @@ export const PORCH_HALF = 1.0;
 export const porchOf = (h: Hut): number => Math.max(0.62, 0.15 * h.high);
 /** Nobody goes over the edge who only walks. */
 const HOLDS_FROM = 1.3;
+/** Whoever jumps means it: the leaves give way to him, however late he jumps. */
+const HOLDS_M = 1.0;
 export function collidersOf(f: Form): Collider[] {
   const out: Collider[] = [], { x: X, z: Z } = f.giant, p: Knot = { x: 0, y: 0, z: 0, r: 0 }, put = (x: number, z: number, r: number, h: number, tag: string): void => { out.push({ k: 'circle', x, z, r, h, tag }); };
   // Legs and roots, where they are lower than somebody's head and higher than his knee.
@@ -166,7 +168,7 @@ export function collidersOf(f: Form): Collider[] {
     put(p.x, p.z, r, Math.max(2, Math.min(40, up + p.r)), 'giant');
   }
   const r = f.runner; if (!r) return out;
-  for (const s of parapetOf(f)) if (s.drop > HOLDS_FROM) put(s.x, s.z, 0.55, 1.5, 'giant_leaf');
+  for (const s of parapetOf(f)) if (s.drop > HOLDS_FROM) out.push({ k: 'circle', x: s.x, z: s.z, r: 0.55, h: 1.5, top: HOLDS_M, tag: 'giant_leaf' });
   for (const h of hutsOf(f)) {
     const at = (u: number, v: number, r: number): void => { const b = Math.min(1, Math.max(0, -u / h.long)), p = hutSpot(h, u, v + h.bend * b * b); put(p.x, p.z, r, 3, 'giant'); };
     // To the drip of the eaves, for they hang lower than a head; the corners of the front; what carries the porch.

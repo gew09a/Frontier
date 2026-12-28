@@ -35,7 +35,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
     text: 'There\'s a wood up the road, with a village in it, hedged. And a woman who minds it and talks to it. I like the sound of her.\n\nTake it there. Go carefully on the rungs, it\'s eleven down as well.',
     calls: 'Tell her it\'s from somebody who had a hedge!',
     wait: 'Up into the Elderwood, to Thornglade. Look for the hedge. The village is behind it.',
-    done: 'Keeper of the Hedge. The Hedge. A gate\'s only where there isn\'t any.\n\nBut it\'s come a long way, hasn\'t it. Prickle, let go. Prickle likes string.',
+    done: 'Keeper of the Hedge. The Hedge. A gate\'s only where there isn\'t any.\n\nI\'ll send it up to Oda, in Rootholm. She knows whom one asks. Prickle, let go. Prickle likes string.',
     cheers: 'It\'s not you, it\'s the string!',
     goals: [see('Ask the keeper of the hedge')], pay: { goods: { potion: 2 } },
   },

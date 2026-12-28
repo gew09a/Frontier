@@ -57,10 +57,10 @@ describe('down in a cave', () => {
 });
 
 describe('whoever is sent after beasts', () => {
-  const d = TALES['tale:palewaste:hatbox']!, camp = at('palewaste:hanneke'), place = { x: camp.x + 900, z: camp.z, r: 80 };
+  const d = TALES['tale:palewaste:labels']!, camp = at('palewaste:hanneke'), place = { x: camp.x + 900, z: camp.z, r: 80 };
   it('is not led to stronger ones on the way, and at the place itself to whatever counts', () => {
     const wolf = (id: number, level: number, x: number) => [id, { id, kind: 'enemy', def: 'palewaste:table_wolf', hostile: true, state: 'idle', level, x, z: camp.z, meta: {} }] as const;
-    const me = { name: 'Una', level: 38, mode: FLYING, x: camp.x, z: camp.z }, state = { quests: { log: [] }, tales: { ...free, log: [{ id: d.id, status: 'active', parts: d.goals.map(() => 0), goals: [place] }] }, zone: 'continent', me, ways: new Set(), entities: new Map([wolf(1, 40, camp.x + 45)]) } as Record<string, unknown>;
+    const me = { name: 'Una', level: 38, mode: FLYING, x: camp.x, z: camp.z }, state = { quests: { log: [] }, tales: { ...free, log: [{ id: d.id, status: 'active', parts: d.goals.map((_, i) => (i ? 0 : 6)), goals: d.goals.map(() => place) }] }, zone: 'continent', me, ways: new Set(), entities: new Map([wolf(1, 40, camp.x + 45)]) } as Record<string, unknown>;
     let clock = 1000; const now = vi.spyOn(performance, 'now').mockImplementation(() => (clock += 1000)), t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]), goes = (): number => Math.round(t.aim(t.tasks.find((x) => x.id === d.id)!).x - camp.x);
     try {
       expect(goes(), 'past those of 40 beside the camp').toBe(900);

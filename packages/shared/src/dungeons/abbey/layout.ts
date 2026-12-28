@@ -166,7 +166,7 @@ export const DEEPS: readonly DeepDef[] = [
 ];
 
 export const CHECKPOINTS: readonly CheckpointDef[] = [
-  { id: 'lodge', name: 'The Porter\'s Lodge', x: 83, z: 131, yaw: Q }, { id: 'hythe', name: 'The Hythe', x: 81.6, z: 18, yaw: Math.PI },
+  { id: 'lodge', name: 'The Porter\'s Lodge', x: 86.4, z: 131.6, yaw: Q }, { id: 'hythe', name: 'The Hythe', x: 81.6, z: 18, yaw: Math.PI },
   { id: 'crossing', name: 'The Night Stair', x: 40.4, z: -78, yaw: Math.PI }, { id: 'rows', name: 'The Quiet Rows', x: -36, z: -137, yaw: Math.PI }, { id: 'conduit', name: 'The Conduit', x: 66.4, z: -164.4, yaw: 0, serves: ['lake', 'conduit', 'tombs', 'undercroft', 'pit'] },
 ];
 export const SHEETS: DungeonDef['sheets'] = [

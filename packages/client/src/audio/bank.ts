@@ -1,4 +1,4 @@
-import { ABBEY_BANK } from './abbeyValley.ts';
+import { ABBEY_BANK } from './abbeyBank.ts';
 import { BEAST_BANK } from './beasts.ts';
 import { MONSTER_BANK } from './bestiary.ts';
 import { finish, seamless, track, type Track } from './dsp.ts';

@@ -246,7 +246,10 @@ function plinth(w: number, dd: number, foot: number, gap: readonly [number, numb
 }
 
 /** Timber-framed building, door on +z, body inside w x d. */
+/** While somebody else puts the house together out of carved parts (kit/modelled), he is told here what it is to be like. */
+export const carver: { told: ((o: HouseSpec, d: Detail) => Prop) | null } = { told: null };
 export function house(o: HouseSpec, d: Detail): Prop {
+  if (carver.told) return carver.told(o, d);
   if (BUILDS) return craft.house(o, d);
   const out: Prop = [], foot = o.footing ?? 0.55, plaster = o.plaster ?? PLASTER, jet = o.jetty ?? 0, floor = o.floor ?? o.wall;
   const W = o.w - 0.3, D = o.d - 0.3;

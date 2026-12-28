@@ -21,7 +21,7 @@ export interface DeadRows { x: number; z: number; rows: number; turn: number; ne
 export const riverUniforms = {
   /** Seconds since the last stroke. */ uToll: { value: 1e6 },
   /** Where it was struck (x, z), and how fast it runs out from there, metres a second. */ uTollAt: { value: new THREE.Vector4(0, 0, 0, 60) },
-  /** 1: not a ripple left, and lighter by a third. */ uStill: { value: 0 },
+  /** 1: not a ripple left, and lighter by a third. */ uStill: { value: 0 }, /** 0 to 1: how many of those who stand in it have turned over and lie down, one after the other. */ uLie: { value: 0 },
   /** 1: whatever shines in windows has ducked. Whoever glows may read it. */ uDuck: { value: 0 },
   /** 1: of those who hang in it one sees a shadow each, and no shape. */ uShade: { value: 0 },
   /** When it goes away (evening.ts): which way, and how far its edge has come; how many of them have let go of their plate, seconds since the first of them went up, and how much day comes through. */
@@ -74,7 +74,7 @@ attribute vec4 aAt;
 varying vec2 vUv;
 varying vec3 vAt;
 varying float vSeed;
-uniform float uTime, uTall, uRising, uEdge;
+uniform float uTime, uTall, uRising, uEdge, uLie;
 uniform vec2 uWay;
 ${NOISE2}
 void main() {
@@ -83,6 +83,9 @@ void main() {
   float gone = max( 0.0, uRising - 15.0 * fract( aAt.w * 7.31 ) ); at.y += gone * gone * 0.42; if ( gone > 11.0 || dot( at.xz, uWay ) < uEdge ) { gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 ); return; }
   // They lean the way the water goes, and all shiver at once.
   float sway = ( sin( uTime * 0.35 + at.x * 0.09 + at.z * 0.07 ) * 0.10 + sin( uTime * 0.8 + aAt.w * 40.0 ) * 0.03 ) * ( 1.0 - uStill ) + ringAt( at.xz ) * 0.3 * sin( uTime * 17.0 ), high = uTall * ( 0.86 + 0.28 * aAt.w ), down = ( uv.y - 1.0 ) * high;
+  // Once nobody rings any more each of them lies down, head first the way the water went, its feet and its plate last.
+  float lies = smoothstep( 0.0, 1.0, clamp( uLie * 3.2 - 2.2 * fract( aAt.w * 5.17 ), 0.0, 1.0 ) ), turn = 1.5 * lies, out2 = down * sin( turn ); vec2 along = normalize( vec2( 0.92 + 0.3 * sin( aAt.w * 31.0 ), 0.38 * cos( aAt.w * 17.0 ) ) );
+  side = normalize( mix( side, vec2( - along.y, along.x ) * ( dot( side, vec2( - along.y, along.x ) ) < 0.0 ? -1.0 : 1.0 ), lies ) ); at.xz += along * out2; at.y -= 0.7 * lies; down *= cos( turn );
   vec3 w = vec3( at.x + side.x * position.x * high * 0.21 + sway * down, at.y + down, at.z + side.y * position.x * high * 0.21 + sway * down * 0.4 ); vAt = w; gl_Position = projectionMatrix * viewMatrix * vec4( w, 1.0 );
 }`;
 const BODY_FRAG = /* glsl */`

@@ -44,7 +44,7 @@
 .foe__mark { flex: none; width: 19px; height: 19px; background: var(--skull) center / 100% 100% no-repeat; filter: brightness(.75); }
 .foe.is-fight { color: #ffb35c; } .foe.is-fight .foe__mark { filter: none; }
 .foe.is-down { color: #8f8577; text-decoration: line-through; text-decoration-thickness: 2px; } .foe.is-down .foe__mark { filter: grayscale(1) brightness(.5); }
-.foe__opt { margin-left: auto; font-size: max(11px, var(--least)); color: var(--bone-dim); }
+.foe__opt { margin-left: 0; white-space: nowrap; font-size: max(11px, var(--least)); color: var(--bone-dim); }
 .halls.is-over .halls__time { color: #ffd27a; }
 
 /* ── The dungeon's map ────────────────────────────────────────────────────── */

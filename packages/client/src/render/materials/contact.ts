@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { MODELS } from './kitPage.ts';
 import { PAINTED } from './look.ts';
 
 /**
@@ -75,7 +76,7 @@ if ( uSoil.z > 0.0 && vSoil.z < 1.1 && glowing < 0.3 ) {
   float ragged = texture( uSurfTint, vec3( ( vSoil.x + vSoil.y ) * 0.31, vSoil.z * 0.55 + ( vSoil.x - vSoil.y ) * 0.11, float( SURF_EARTH ) ) ).a - 0.5, seen = 1.0 - smoothstep( 34.0, 62.0, vViewPosition.z );
   // Splashed and grown over: thick at the foot, gone at the height of a knee. A floor one walks on has none of it.
   float stands = smoothstep( 0.25, 0.6, vSoil.w ), y = max( vSoil.z, 0.0 ), up = ( 1.0 - smoothstep( 0.03, 0.46, y + ragged * 0.34 ) ) * stands * seen;
-  diffuseColor.rgb = mix( diffuseColor.rgb, dirt * 0.60, up * 0.72 );
+  diffuseColor.rgb = mix( diffuseColor.rgb, dirt * 0.60, up * ${MODELS ? '( kitBump.z > 0.5 ? 0.34 : 0.72 )' : '0.72'} );
   diffuseColor.rgb *= 1.0 - seen * mix( 0.12, 1.0, stands ) * ( 0.34 * exp( - y * 11.0 ) + 0.16 * exp( - y * 2.6 ) );
 }
 `;

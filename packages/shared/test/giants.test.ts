@@ -25,6 +25,16 @@ describe('the giants of Jadewater', () => {
     const s = start(), { shelf } = f.runner!; upTo(s); expect(run(s, shelf.x + Math.sin(shelf.view) * 8, shelf.z + Math.cos(shelf.view) * 8)).toBeLessThan(1); expect(s.y).toBeCloseTo(shelf.y, 1);
     for (let i = 0; i < 12; i++) { const q = { ...s }, a = (i / 12) * Math.PI * 2; run(q, shelf.x + Math.sin(a) * 70, shelf.z + Math.cos(a) * 70, 500); expect(q.y, `out at ${i * 30} degrees`).toBeGreaterThan(f.runner!.low - 2); }
   });
+  it('and whoever jumps gets over the edge of the shelf, all round where nothing stands, and lands below', () => {
+    const f = giants.giantForms()[0]!, sh = f.runner!.shelf; let over = 0, held: number[] = [];
+    for (let q = 0; q < 24; q++) {
+      const a = sh.view + ((q - 11.5) / 24) * 1.9, sx = sh.x + Math.sin(a) * (sh.r - 6), sz = sh.z + Math.cos(a) * (sh.r - 6), s = createMoveState(sx, sz, 0, world); s.y = sh.y + 0.3; s.grounded = false;
+      for (let n = 0; n < 40; n++) stepMovement(s, { seq: n, mx: 0, mz: 0, yaw: 0, jump: false }, 7, world);
+      for (let n = 0; n < 200; n++) { const d = Math.hypot(s.x - sh.x, s.z - sh.z); stepMovement(s, { seq: n, mx: Math.sin(a), mz: Math.cos(a), yaw: 0, jump: d > sh.r - 2.6 && s.grounded }, 7, world); if (s.grounded && s.y < sh.y - 3) break; }
+      if (s.y < sh.y - 3) over++; else held.push(q);
+    }
+    expect(over, `held at ${held.join(' ')}`).toBeGreaterThanOrEqual(22);
+  });
   it('one gets to every door on the shelf by the way that is worn, and through no wall', () => {
     const s = start(), { shelf } = f.runner!, ways = giants.shelfWays(f), huts = giants.hutsOf(f); upTo(s); expect(huts.length).toBe(5); const doors = new Set<giants.Hut>();
     for (const w of ways) { const q = { ...s }; for (const p of [ways[0]![2]!, ...(w === ways[0] || Math.hypot(w[0]!.x - ways[0]![2]!.x, w[0]!.z - ways[0]![2]!.z) < 6 ? [] : ways[0]!.slice(3, 5)), ...w.slice(1)]) expect(run(q, p.x, p.z), `${Math.round(p.x - shelf.x)}/${Math.round(p.z - shelf.z)}`).toBeLessThan(1); for (const h of huts) if (Math.hypot(h.x - q.x, h.z - q.z) < 3) doors.add(h); expect(Math.abs(q.y - shelf.y)).toBeLessThan(0.35); }

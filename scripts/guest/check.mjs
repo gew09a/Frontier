@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 export const OWN = (id) => [
   `packages/shared/src/dungeons/${id}/`, `packages/shared/src/items/uniques/${id}.ts`,
   `packages/client/src/ui/icons/${id}.ts`, `packages/client/src/audio/${id}.ts`, `packages/client/src/render/vfx/data/${id}.ts`,
-  `packages/client/src/render/env/dungeon/pieces/${id}.ts`,
+  `packages/client/src/render/env/dungeon/pieces/${id}.ts`, `packages/client/src/render/env/dungeon/looks/${id}.ts`, `packages/client/src/render/env/dungeon/looks/${id}/`,
   `packages/shared/test/${id}.test.ts`, `packages/server/test/${id}.test.ts`, `packages/client/test/${id}.test.ts`,
   `docs/guests/${id}.md`, `docs/guests/${id}/`,
 ];
@@ -17,7 +17,7 @@ export const LISTS = [
   'packages/shared/src/dungeons/list.ts', 'packages/shared/src/dungeons/index.ts', 'packages/shared/src/dungeons/fixtures.ts', 'packages/shared/src/zones.ts',
   'packages/shared/src/data/auras.ts', 'packages/shared/src/data/enemies.ts', 'packages/shared/src/items/uniques.ts',
   'packages/client/src/ui/icons/index.ts', 'packages/client/src/audio/table.ts', 'packages/client/src/render/vfx/data/index.ts',
-  'packages/client/src/render/env/dungeon/styles.ts', 'packages/client/src/render/env/dungeon/pieces/index.ts', 'tests/bots/routes.ts',
+  'packages/client/src/render/env/dungeon/styles.ts', 'packages/client/src/render/env/dungeon/pieces/index.ts', 'packages/client/src/render/env/dungeon/looks/index.ts', 'tests/bots/routes.ts',
 ];
 const MOST_LIST_LINES = 25, MOST_LINES = 6000, MOST_FILE = 200_000;
 const TAKEN = new Set(['abbey', 'vale', 'index', 'make', 'far', 'realm', 'host']);

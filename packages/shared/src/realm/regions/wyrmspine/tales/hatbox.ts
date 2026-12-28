@@ -8,7 +8,7 @@ export const HATBOX: Readonly<Record<string, TaleDraft>> = {
     text: 'Finders keepers. Unless it\'s somebody\'s. That\'s the whole rule, Magda made it, because of the boots.\n\nSo is it somebody\'s? You don\'t know who the next one is? Then you\'ve got to ask at Ribgate. Gerda Latchet asks everybody whose they are, and she won\'t let you through till you know. I was there an hour once. Go by the Rope-Walk, only it\'s got carrion judges in it, and they\'re finders keepers without the unless.',
     wait: 'The Rope-Walk, then Ribgate. Go through the middle. And think of an answer.',
     done: 'Whose are you? Not you. The box.\n\nIt doesn\'t say? Then who\'s it for? "The next one." The next what?\n\nD\'you know what I say, all day long? I say "Next!" That\'s all I say. And there\'s always been one, I never thought about it. If I said it, and I looked up, and there wasn\'t anybody. And I said it again. For twenty-six years. Go on, go through. Next! Oh, thank goodness.',
-    goals: [kill(['carrion_judge', 'quill_cat'], 8, 'Finders, with no unless', 'rope_walk'), see('Be asked whose it is')], pay: { gear: ['waist', 'feet'] },
+    goals: [kill(['carrion_judge', 'quill_cat'], 8, 'Finders, with no unless', 'rope_walk'), see('Ask Gerda Latchet at Ribgate')], pay: { gear: ['waist', 'feet'] },
   },
   hatbox_verse: {
     level: 47, name: 'The Fourth Verse', giver: 'gerda', ender: 'lull', after: ['hatbox'],

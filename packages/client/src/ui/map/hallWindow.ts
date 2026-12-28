@@ -70,10 +70,11 @@ export function createHallMap(ui: Ui, mount: HTMLElement): Part {
       if (!d || !me) { ui.windows.toggle('halls', false); return; }
       if (stale) { stale = false; draw(); }
       const s = plan(), at = s.to(me.x, me.z);
-      place(at.x * k, at.y * k);
+      // On another page than the one I am on there is no arrow.
+      place(at.x * k, at.y * k); arrow.style.visibility = at.x < 0 || at.y < 0 || at.x > s.w || at.y > s.h ? 'hidden' : '';
       const deg = Math.round(((Math.PI - me.yaw) * 60) / Math.PI) * 3;
       if (deg !== turn) { turn = deg; arrow.style.rotate = `${deg}deg`; }
-      mates.update(d.id, (x, z) => { const p = s.to(x, z); return { x: p.x * k, y: p.y * k }; });
+      mates.update(d.id, (x, z) => { const p = s.to(x, z); return p.x < 0 || p.y < 0 || p.x > s.w || p.y > s.h ? { x: -1e4, y: -1e4 } : { x: p.x * k, y: p.y * k }; });
       pointed.update(d.id, now);
     },
   };
