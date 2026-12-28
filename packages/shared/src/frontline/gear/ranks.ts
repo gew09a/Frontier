@@ -34,8 +34,8 @@ export const LEARNED_AT: Readonly<Record<ClassId, Readonly<Record<string, number
   mage: { firebolt: 1, meteor: 1, frost_nova: 1, blink: 1, arcane_blast: 2, hush: 3, rime_lance: 4, glass_ward: 5, ember_brand: 6, clear_mind: 7, hoarfrost: 8, lull: 10 },
   ranger: { quick_shot: 1, aimed_shot: 1, poison_arrow: 1, disengage: 1, volley: 2, pinning_shot: 3, rattling_shot: 4, mark_prey: 5, jaw_trap: 6, field_dressing: 8, smoke_pot: 10 },
 };
-/** Everything is done as well as somebody of level 12 to 15 does it today; practice makes nobody hit harder. */
-export const SKILL_RANK = 3;
+/** Everything is done as well as somebody of level 15 to 19 does it today, from the first day; practice makes nobody hit harder. It makes up for the talents a newcomer has not got yet. */
+export const SKILL_RANK = 4;
 
 /** One point a rank up to 10, then one at these. Fifteen in all, as many as at level 19 today. */
 const LATE_POINTS = [11, 12, 14, 16, 18, 20];
