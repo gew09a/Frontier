@@ -64,7 +64,7 @@ export function holesScene({ q, scene, camera, renderer }: EnvModeContext): void
 
   // Everywhere one can stand.
   const spots: { x: number; y: number; z: number; tier: string; room: string }[] = [];
-  for (const tier of g.tiers) { const b = tier.bounds; for (let x = b.minX + 0.4; x < b.maxX; x += STEP) for (let z = b.minZ + 0.4; z < b.maxZ; z += STEP) { if (!tier.inside(x, z)) continue; const sx = placed(def, { x, ...(tier.id ? { tier: tier.id } : {}) }), p = resolveCollisions(walls.world, sx, z, 0.42), nx = x + (p.x - sx), nz = p.z; if (Math.hypot(p.x - sx, p.z - z) > 1.2 || !tier.inside(nx, nz)) continue; spots.push({ x: nx, y: tier.height(nx, nz), z: nz, tier: tier.id ?? '', room: tier.at(nx, nz)?.room.id ?? '' }); } }
+  for (const tier of g.tiers) { const b = tier.bounds; for (let x = b.minX + 0.4; x < b.maxX; x += STEP) for (let z = b.minZ + 0.4; z < b.maxZ; z += STEP) { if (!tier.inside(x, z)) continue; const sx = placed(def, { x, ...(tier.id ? { tier: tier.id } : {}) }), p = resolveCollisions(walls.world, sx, z, 0.42), nx = x + (p.x - sx), nz = p.z; if (Math.hypot(p.x - sx, p.z - z) > 1.2 || !tier.inside(nx, nz) || Math.max(Math.abs(tier.height(nx + 0.4, nz) - tier.height(nx - 0.4, nz)), Math.abs(tier.height(nx, nz + 0.4) - tier.height(nx, nz - 0.4))) > 1.3) continue; spots.push({ x: nx, y: tier.height(nx, nz), z: nz, tier: tier.id ?? '', room: tier.at(nx, nz)?.room.id ?? '' }); } }
   const buried = new Set(def.rooms.filter((r) => r.storey < 1 && ['vault', 'barrel', 'timber', 'rock'].includes(r.roof)).map((r) => r.id)), focus = new THREE.Vector3(), way = new THREE.Vector3(), axis = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] as const;
   const extra = (list: readonly { x: number; y: number; z: number; room: string }[]): void => { for (const s of list) spots.push({ ...s, tier: 'top' }); };
 
@@ -105,5 +105,7 @@ export function holesScene({ q, scene, camera, renderer }: EnvModeContext): void
     }
     return { next: i, of: spots.length, views, holes: [...found.values()] };
   };
-  Object.assign(window, { __holes: look, __extra: extra, __loud: () => { renderer.setRenderTarget(null); renderer.render(scene, camera); } });
+  /** Only from these rooms: to look at one again that has been mended. */
+  const only = (rooms: readonly string[]): void => { const stay = spots.filter((s) => rooms.includes(s.room)); spots.length = 0; spots.push(...stay); };
+  Object.assign(window, { __holes: look, __extra: extra, __only: only, __loud: () => { renderer.setRenderTarget(null); renderer.render(scene, camera); } });
 }

@@ -1,5 +1,5 @@
 // Finds holes in a dungeon: node src/preview/holes.mjs <port> <dungeon> <share> <of> <out.json> [level] [spots.json]
-// Several machines take a share each (share 0 of 20, 1 of 20, …); holes-list.mjs lays their finds together.
+// ROOMS=a,b looks only from these. Several machines take a share each (share 0 of 20, 1 of 20, …); holes-list.mjs lays their finds together.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
@@ -12,6 +12,7 @@ page.setDefaultTimeout(600_000);
 await page.goto(`http://127.0.0.1:${port}/preview.html?mode=holes&hall=${hall}&level=${level}${level === '0' ? '&graphics=potato' : ''}`, { timeout: 240_000 });
 await page.waitForFunction('typeof window.__holes === "function"', null, { timeout: 600_000 });
 if (more) await page.evaluate((l) => window.__extra(l), JSON.parse(readFileSync(more, 'utf8')));
+if (process.env.ROOMS) await page.evaluate((l) => window.__only(l), process.env.ROOMS.split(','));
 const all = []; let next = Number(share), views = 0; const t0 = Date.now(), until = t0 + Number(process.env.MINUTES ?? 22) * 60_000;
 for (;;) {
   const r = await page.evaluate(([i, by]) => window.__holes(i, by, 40_000), [next, Number(of)]); all.push(...r.holes); views += r.views; next = r.next;

@@ -19,6 +19,8 @@ function terraceWall(i: number, plain = false): Prop {
     const [ax, az] = line[k]!, [bx, bz] = line[k + 1]!, l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / (plain ? STEP * 3.4 : STEP))), nx = (bz - az) / l, nz = -(bx - ax) / l, s = nz > 0 ? -1 : 1;
     for (let j = 0; j < n + (k + 2 === line.length ? 1 : 0); j++) { const t = j / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; at.push({ x, z, nx: nx * s, nz: nz * s, hi: h(x - nx * s * NEAR, z - nz * s * NEAR), lo: h(x + nx * s * NEAR, z + nz * s * NEAR) }); }
   }
+  // At its ends the ground falls away to somewhere else altogether: that is not the terrace, and no wall reaches down there.
+  for (const key of ['hi', 'lo'] as const) { const all = at.map((p) => p[key]).filter(Number.isFinite).sort((a, b) => a - b), usual = all[all.length >> 1] ?? 0; for (const p of at) if (Math.abs(p[key] - usual) > 6.5) p[key] = NaN; }
   // Where the ground says nothing the last word holds; and no height jumps, for a wall was laid by eye along a string.
   for (const key of ['hi', 'lo'] as const) { let last = at.find((p) => Number.isFinite(p[key]))?.[key] ?? 0; for (const p of at) { if (Number.isFinite(p[key])) last = p[key]; p[key] = last; } for (let turn = 0; turn < 3; turn++) { const was = at.map((p) => p[key]); at.forEach((p, k) => { p[key] = (was[Math.max(0, k - 1)]! + was[k]! * 2 + was[Math.min(at.length - 1, k + 1)]!) / 4; }); } }
   for (let turn = 0; turn < 2; turn++) { const was = at.map((p) => [p.nx, p.nz] as const); at.forEach((p, k) => { const a = was[Math.max(0, k - 1)]!, b = was[Math.min(at.length - 1, k + 1)]!, x = a[0] + was[k]![0] + b[0], z = a[1] + was[k]![1] + b[1], l = Math.hypot(x, z) || 1; p.nx = x / l; p.nz = z / l; }); }
@@ -34,7 +36,12 @@ function terraceWall(i: number, plain = false): Prop {
     if (!plain && whole > 0.95 && tall > 3 && k % 37 === 11) for (let r = 0; r < 7; r++) { const d = r / 7, e = at[Math.min(at.length - 1, k + r)]!; stones.push(xf(block(0.62, 0.16, 0.95, { bev: 0.03 }), { r: [0, Math.atan2(e.nx, e.nz), 0], p: [e.x + e.nx * (0.95 - 0.5 * d), e.lo + 0.45 + d * (tall - 0.4), e.z + e.nz * (0.95 - 0.5 * d)] })); }
   });
   for (let k = 0; k + 1 < at.length; k++) for (let r = 0; r + 1 < across; r++) { const a = k * across + r, b = a + across; f.push(a, a + 1, b + 1, a, b + 1, b); const id = Math.floor(k / 1.5) * 9 + r; gr.push(id, id); }
-  for (const [k, turn] of [[0, 1], [at.length - 1, 0]] as const) for (let r = 1; r + 1 < across; r++) { const a = k * across; if (turn) f.push(a, a + r + 1, a + r); else f.push(a, a + r, a + r + 1); gr.push(r); }
+  // Its two ends: the stones across it, and behind them the earth it holds, for some metres, for the rock begins only there.
+  for (const [k, turn] of [[0, 1], [at.length - 1, 0]] as const) {
+    const a = k * across, c = at[k]!, round = Array.from({ length: across - 1 }, (_, r) => a + r + 1), foot = p[(a + across - 1) * 3 + 1]!, top = p[a * 3 + 1]!;
+    for (const [out, y] of [[-7, foot], [-7, top]] as const) { round.push(p.length / 3); p.push(c.x + c.nx * out, y, c.z + c.nz * out); }
+    for (let r = 0; r + 1 < round.length; r++) { if (turn) f.push(a, round[r + 1]!, round[r]!); else f.push(a, round[r]!, round[r + 1]!); gr.push(r); }
+  }
   return [part({ p, f, g: gr, crease: 38 }, face), ...(stones.length ? [part(join(...stones), cope)] : [])];
 }
 /** What has come down from First Sight lies round the foot of its rock as high as a house; nobody walks on it, but one looks at it from below. */
