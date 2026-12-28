@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { contRoadDistance, contRoads, installLand } from '@frontier/shared';
-import { layout, layoutBuilt, layoutKey, type NodeDef, type NodeState, type PlotKind } from '@frontier/shared/frontline';
+import { contRoadDistance, contRoads, installLand, waterAt } from '@frontier/shared';
+import { FRONT_PLAN, layout, layoutBuilt, layoutKey, ringAt, type NodeDef, type NodeState, type PlotKind } from '@frontier/shared/frontline';
 import { readLand } from '../src/world/land.ts';
 
 /** The made-up land every test has knows no roads, so this one stands on the real one, halfway along its first. */
@@ -25,5 +25,12 @@ describe('what stands at a node', () => {
     expect(one.size).toBeGreaterThan(2); for (const p of one) expect(two.has(p)).toBe(true);
   });
   it('keeps the road free of walls', () => { for (const s of states) for (const q of layout(n, s).structures) if (/palisade$|wall$/.test(q.kind)) expect(contRoadDistance(q.x, q.z), `${q.kind} at ${q.x},${q.z}`).toBeGreaterThan(0.5); });
+  it('has walls round everybody at every real node, with no way in but gates, roads and water', () => {
+    const inside = (l: readonly { x: number; z: number }[], x: number, z: number): boolean => { let odd = false; for (let i = 0, k = l.length - 1; i < l.length; k = i++) { const a = l[i]!, b = l[k]!; if (a.z > z !== b.z > z && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) odd = !odd; } return odd; };
+    for (const q of FRONT_PLAN.nodes) {
+      const r = ringAt(q); expect(r.gates.length, q.id).toBeGreaterThan(0); for (const p of [q.banner, q.captain, q.yard, ...q.plots]) expect(inside(r.line, p.x, p.z), `${q.id} ${p.x},${p.z}`).toBe(true);
+      r.line.forEach((a, i) => { const b = r.line[(i + 1) % r.line.length]!, L = Math.hypot(b.x - a.x, b.z - a.z); let run = 0; for (let t = 0; t < L; t += 0.25) { const x = a.x + ((b.x - a.x) * t) / L, z = a.z + ((b.z - a.z) * t) / L, shut = contRoadDistance(x, z) < 1 || (waterAt(x, z)?.depth ?? 0) > 0.8 || r.pieces.some((p) => Math.hypot(p.x - x, p.z - z) < 2.55 * p.s) || r.gates.some((g) => Math.hypot(g.x - x, g.z - z) < 3.9); run = shut ? 0 : run + 0.25; expect(run, `${q.id}: a hole at ${x.toFixed(0)},${z.toFixed(0)}`).toBeLessThan(2.6); } });
+    }
+  });
   it('says another word only when something changes', () => { expect(layoutKey(n, state({ phase: 'front', growth: 1, garrison: 9, alert: 40 }))).toBe(layoutKey(n, states[4]!)); expect(layoutKey(n, states[4]!, { loading: 0.5 })).not.toBe(layoutKey(n, states[4]!)); });
 });
