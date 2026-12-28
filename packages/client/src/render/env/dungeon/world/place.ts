@@ -14,7 +14,7 @@ import { fieldSteps, type Box3, type Field, type Solid, type V3 } from './field.
 import { createKey, type Key } from './key.ts';
 import { groundSteps, landHeight, landWalk, type Land } from './land.ts';
 import { Mason, pack, skinOf, type Grime } from './mason.ts';
-import { createMere } from './mere.ts';
+import { createMere, IN_WATER } from './mere.ts';
 import { layerOf, type GroundPaint } from './paint.ts';
 import { createRiver, type RiverSky } from './river.ts';
 import { broken, type RockKind } from './rock.ts';
@@ -35,7 +35,7 @@ export interface Place {
   water?: { y: number; inside: (x: number, z: number) => boolean; mirror: number };
   /** What is built, for the light; and the building of it, piece by piece: each piece is shown or left out as a whole. */
   solids: readonly { solid: Solid; box: Box3 }[];
-  built: readonly { name: string; paint?: Grime; make: (m: Mason) => void; /** From so many metres on in a plain dress. */ lod?: number }[];
+  built: readonly { name: string; paint?: Grime; make: (m: Mason) => void; /** From so many metres on in a plain dress; from so many on not at all. */ lod?: number; hide?: number; /** On a weak machine as well as it is, close by: what one walks on. */ fine?: boolean }[];
   /** Things with a shape of their own, in the world's place already. */
   things?: (light: LightAt) => Steps<Shape3[]>;
   lamps: readonly Lamp[];
@@ -47,14 +47,17 @@ export interface Place {
   haze: { hue: string; thick: number; low: number; thins: number; top: number; glow?: { dir: V3; hue: string; much: number } };
 }
 /** A model in its place, and what stands for it further off than `lod` metres from the eye; nothing of it beyond `hide`. */
-export interface Shape3 { geo: THREE.BufferGeometry; plain?: THREE.BufferGeometry; lod?: number; hide?: number }
-export interface PlaceView { readonly object: THREE.Group; /** With the great light in it: for people, water and small things. */ readonly light: LightAt; /** Rock and masonry; and the rock alone, for whoever knows the walls better. */ readonly field: Field; readonly bare: Field; readonly fog: THREE.Color; readonly counts: Record<string, number>; /** `air`: how it is where one stands, if that is not everywhere the same. */ update(time: number, eye: THREE.Vector3, air?: Haze): void; readonly falls: readonly FallView[]; dispose(): void }
+export interface Shape3 { name?: string; geo: THREE.BufferGeometry; plain?: THREE.BufferGeometry; lod?: number; hide?: number }
+export interface Part { readonly name: string; readonly at: V3; readonly r: number; /** Triangles near and far, and from where on. */ readonly full: number; readonly plain: number | null; readonly lod: number; readonly hide: number }
+export interface PlaceView { readonly object: THREE.Group; /** With the great light in it: for people, water and small things. */ readonly light: LightAt; /** Rock and masonry; and the rock alone, for whoever knows the walls better. */ readonly field: Field; readonly bare: Field; readonly fog: THREE.Color; readonly counts: Record<string, number>; /** What it is put together from: to be weighed (docs/dungeon-looks.md, What it costs). */ readonly parts: readonly Part[]; /** From here one sees nothing of the great water. */ blind(yes: boolean): void; /** `air`: how it is where one stands, if that is not everywhere the same. */ update(time: number, eye: THREE.Vector3, air?: Haze): void; readonly falls: readonly FallView[]; dispose(): void }
 export interface Haze { hue: THREE.Color; thick: number; low: number; thins: number; top: number }
 
 const CHUNK = 28;
 /** Rock from so many metres on is made of corners so far apart, by the size of its own cells. */
-const ROCK_LOD = PLAIN ? 55 : 84, ROCK_COARSE = 2.4;
-interface Laid { geo: THREE.BufferGeometry; plain?: THREE.BufferGeometry; at: V3; lod?: number; hide?: number }
+const ROCK_LOD = PLAIN ? 40 : 70, ROCK_COARSE = 2.8;
+/** The same for grown ground. */
+const GROUND_LOD = PLAIN ? 34 : 60, GROUND_COARSE = 2.6;
+interface Laid { name: string; geo: THREE.BufferGeometry; plain?: THREE.BufferGeometry; at: V3; lod?: number; hide?: number }
 /** So far towards the great light one asks whether something is in its way. */
 const KEY_FAR = 60;
 /** A cliff is looked at from further off than a wall: the picture of its beds is laid larger. They tilt, and are thick here and thin there: no two cliffs are of one piece. */
@@ -84,23 +87,24 @@ export function* placeSteps(p: Place): Steps<PlaceView> {
     for (let k = 0; k < n; k++) { const q = k * 3, x = w.pos[q]!, y = w.pos[q + 1]!, z = w.pos[q + 2]!, nx = w.nor[q]!, ny = w.nor[q + 1]!, nz = w.nor[q + 2]!; own(x, y, z, nx, ny, nz, k); light(x, y, z, nx, ny, nz, '', l); pack(paint, lit, k, c, l, flag); fx[q + 2] = 1; texN[k * 4] = Math.round(nx * 127); texN[k * 4 + 1] = Math.round(ny * 127); texN[k * 4 + 2] = Math.round(nz * 127); texN[k * 4 + 3] = surf; }
     return skinOf(Float32Array.from(w.pos), w.nor, paint, lit, fx, texN, edge, w.idx, flag === 1 ? bedded(w.pos) : undefined);
   };
-  for (const [i, w] of pieces.entries()) { if (!w.idx.length) continue; const rock = grown(w, 1, stone, (x, y, z, nx, ny, nz) => p.rock.paint(x, y, z, nx, ny, nz, c), null), far = coarse(rock, p.cell * ROCK_COARSE), mid = centred(rock); counts.rock! += w.idx.length / 3; counts.rockFar = (counts.rockFar ?? 0) + far.index!.count / 3; out.push({ ...mid, plain: centred(far, mid.at).geo, lod: ROCK_LOD }); yield 0.62 + 0.14 * (i / pieces.length); }
+  for (const [i, w] of pieces.entries()) { if (!w.idx.length) continue; const rock = grown(w, 1, stone, (x, y, z, nx, ny, nz) => p.rock.paint(x, y, z, nx, ny, nz, c), null), far = coarse(rock, p.cell * ROCK_COARSE), mid = centred(rock); counts.rock! += w.idx.length / 3; counts.rockFar = (counts.rockFar ?? 0) + far.index!.count / 3; out.push({ name: 'rock', ...mid, plain: centred(far, mid.at).geo, lod: ROCK_LOD }); yield 0.62 + 0.14 * (i / pieces.length); }
   if (p.ground) {
     const own = p.ground, b = layerOf(own.b);
-    for (const w of yield* from(0.76, 0.78, groundSteps(land, CHUNK, part, cols * rows, (x, z) => landWalk(land, x, z) > -1.4))) { if (!w.idx.length) continue; const edge = new Int16Array((w.pos.length / 3) * 4); out.push(centred(grown(w, 0.5, surfaceId(own.a), (x, y, z, _nx, ny, _nz, k) => { edge[k * 4] = b * 1000; edge[k * 4 + 1] = Math.round(own.at(x, y, z, ny, c) * 1000); }, edge))); counts.ground! += w.idx.length / 3; }
+    for (const w of yield* from(0.76, 0.78, groundSteps(land, CHUNK, part, cols * rows, (x, z) => landWalk(land, x, z) > -1.4))) { if (!w.idx.length) continue; const edge = new Int16Array((w.pos.length / 3) * 4); out.push({ name: 'ground', ...centred(grown(w, 0.5, surfaceId(own.a), (x, y, z, _nx, ny, _nz, k) => { edge[k * 4] = b * 1000; edge[k * 4 + 1] = Math.round(own.at(x, y, z, ny, c) * 1000); }, edge)) }); counts.ground! += w.idx.length / 3; }
   }
-  if (p.laid) for (const q of yield* from(0.76, 0.8, p.laid(light))) { counts.ground! += q.index!.count / 3; out.push(centred(q)); }
+  if (p.laid) for (const q of yield* from(0.76, 0.8, p.laid(light))) { counts.ground! += q.index!.count / 3; const far = coarse(q, GROUND_COARSE), mid = centred(q); counts.groundFar = (counts.groundFar ?? 0) + far.index!.count / 3; out.push({ name: 'ground', ...mid, plain: centred(far, mid.at).geo, lod: GROUND_LOD }); }
   yield 0.8;
   for (const [i, q] of p.built.entries()) {
-    const m = new Mason(PLAIN); q.make(m); const g = m.build(light, q.paint); if (!g) continue; counts.built! += m.triangles;
-    let plain: THREE.BufferGeometry | null = null; if (q.lod && !PLAIN && m.triangles > 1500) { const f = new Mason(true); q.make(f); plain = f.build(light, q.paint); counts.plain = (counts.plain ?? 0) + f.triangles; }
-    for (const e of cells(g, plain)) out.push({ ...e, ...(e.plain ? { lod: q.lod! } : {}) });
+    const m = new Mason(PLAIN && !q.fine); q.make(m); const g = m.build(light, q.paint); if (!g) continue; counts.built! += m.triangles;
+    let plain: THREE.BufferGeometry | null = null; if (q.lod && !m.plain && m.triangles > 1500) { const f = new Mason(true); q.make(f); plain = f.build(light, q.paint); counts.plain = (counts.plain ?? 0) + f.triangles; }
+    for (const e of cells(g, plain)) out.push({ name: q.name, ...e, ...(e.plain ? { lod: q.lod! * (PLAIN ? 0.5 : 1) } : {}), ...(q.hide ? { hide: q.hide } : {}) });
     yield 0.8 + 0.14 * ((i + 1) / p.built.length);
   }
-  for (const q of p.things ? yield* from(0.94, 0.96, p.things(light)) : []) { counts.things! += q.geo.index!.count / 3; const mid = centred(q.geo); out.push({ ...mid, ...(q.plain ? { plain: centred(q.plain, mid.at).geo, lod: q.lod ?? 60 } : {}), ...(q.hide ? { hide: q.hide } : {}) }); }
+  for (const q of p.things ? yield* from(0.94, 0.96, p.things(light)) : []) { counts.things! += q.geo.index!.count / 3; const mid = centred(q.geo); out.push({ name: q.name ?? 'thing', ...mid, ...(q.plain ? { plain: centred(q.plain, mid.at).geo, lod: (q.lod ?? 60) * (PLAIN ? 0.55 : 1) } : {}), ...(q.hide ? { hide: q.hide } : {}) }); }
   yield 0.95;
   const all = out.flatMap((q) => (q.plain ? [q.geo, q.plain] : [q.geo])), batch = new QuickBatch(out.length, all.reduce((s, g) => s + g.getAttribute('position').count, 0), all.reduce((s, g) => s + g.index!.count, 0), stoneMaterial()), one = new THREE.Matrix4();
   batch.name = 'stone'; batch.receiveShadow = true; counts.pieces = out.length; counts.corners = all.reduce((s, g) => s + g.getAttribute('position').count, 0);
+  const parts: Part[] = out.map((q) => ({ name: q.name, at: q.at, r: q.geo.boundingSphere!.radius, full: q.geo.index!.count / 3, plain: q.plain ? q.plain.index!.count / 3 : null, lod: q.lod ?? Infinity, hide: q.hide ?? Infinity }));
   for (const q of out) { const full = batch.addGeometry(q.geo), id = batch.addInstance(full); batch.setMatrixAt(id, one.makeTranslation(...q.at)); if (q.plain || q.hide) batch.setRange(id, full, q.plain ? batch.addGeometry(q.plain) : full, q.plain ? q.lod ?? 60 : 1e6, q.hide ?? 1e6); q.geo.dispose(); q.plain?.dispose(); }
   yield 0.98;
   const object = new THREE.Group(), fog = new THREE.Color(p.haze.hue), key = p.key && !PLAIN ? createKey(p.key, [batch], p.key.size) : null, sh = PLAIN ? undefined : p.key?.shaft, shaft = sh ? createShaft(sh.from, sh.to, sh.radius, sh.hue, sh.steps, sh.thick) : null;
@@ -114,10 +118,11 @@ export function* placeSteps(p: Place): Steps<PlaceView> {
     const first = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
     first.frustumCulled = false; first.renderOrder = -1000; first.name = 'first look'; first.onBeforeRender = (gl) => { key.draw(gl); first.visible = false; }; object.add(first);
   }
+  for (const o of [batch, river?.object, ...falls.map((f) => f.object)]) o?.traverse((q) => q.layers.enable(IN_WATER));
   const h = p.haze, glow = h.glow ? new THREE.Color().setStyle(h.glow.hue, THREE.LinearSRGBColorSpace) : null;
   stoneUniforms.uBeds.value.set(p.rock.kind.beds.dip[0], p.rock.kind.beds.dip[1], 1, 0.85);
   return {
-    object, light: whole, field, bare, fog, counts, falls,
+    object, light: whole, field, bare, fog, counts, parts, falls, blind(yes) { if (mere) mere.blind = yes; },
     update(time, eye, air) {
       if (air) fog.copy(air.hue);
       worldUniforms.uTime.value = time;

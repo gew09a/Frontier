@@ -51,12 +51,13 @@ export function cells(full: THREE.BufferGeometry, plain: THREE.BufferGeometry | 
  * that no gap opens towards a neighbour that is still shown in full.
  */
 export function coarse(g: THREE.BufferGeometry, size: number): THREE.BufferGeometry {
-  const pos = g.getAttribute('position').array, nor = g.getAttribute('normal').array, idx = g.index!.array, n = pos.length / 3, same = new Map<string, number>(), first = new Int32Array(n);
+  const pos = g.getAttribute('position').array, nor = g.getAttribute('normal').array, idx = g.index!.array, n = pos.length / 3, same = new Map<number, number>(), first = new Int32Array(n);
+  let x0 = Infinity, y0 = Infinity, z0 = Infinity; for (let i = 0; i < pos.length; i += 3) { if (pos[i]! < x0) x0 = pos[i]!; if (pos[i + 1]! < y0) y0 = pos[i + 1]!; if (pos[i + 2]! < z0) z0 = pos[i + 2]!; }
   // Corners in one place with different normals are one corner here.
-  for (let i = 0; i < n; i++) { const k = `${Math.round(pos[i * 3]! * 200)},${Math.round(pos[i * 3 + 1]! * 200)},${Math.round(pos[i * 3 + 2]! * 200)}`, had = same.get(k); if (had === undefined) { same.set(k, i); first[i] = i; } else first[i] = had; }
+  for (let i = 0; i < n; i++) { const k = (Math.round((pos[i * 3]! - x0) * 200) * 65536 + Math.round((pos[i * 3 + 1]! - y0) * 200)) * 65536 + Math.round((pos[i * 3 + 2]! - z0) * 200), had = same.get(k); if (had === undefined) { same.set(k, i); first[i] = i; } else first[i] = had; }
   const sides = new Map<number, number>(); for (let i = 0; i < idx.length; i += 3) for (let e = 0; e < 3; e++) { const a = first[idx[i + e]!]!, b = first[idx[i + ((e + 1) % 3)]!]!, k = a < b ? a * n + b : b * n + a; sides.set(k, (sides.get(k) ?? 0) + 1); }
   const rim = new Uint8Array(n); for (const [k, c] of sides) if (c === 1) { rim[k % n] = 1; rim[Math.floor(k / n)] = 1; }
-  const boss = new Map<string, number>(), to = new Int32Array(n); for (let i = 0; i < n; i++) { const f = first[i]!; if (rim[f]) { to[i] = f; continue; } const p = f * 3, k = `${Math.floor(pos[p]! / size)},${Math.floor(pos[p + 1]! / size)},${Math.floor(pos[p + 2]! / size)}`, had = boss.get(k); if (had === undefined) { boss.set(k, f); to[i] = f; } else to[i] = had; }
+  const boss = new Map<number, number>(), to = new Int32Array(n); for (let i = 0; i < n; i++) { const f = first[i]!; if (rim[f]) { to[i] = f; continue; } const p = f * 3, k = (Math.floor((pos[p]! - x0) / size) * 1024 + Math.floor((pos[p + 1]! - y0) / size)) * 1024 + Math.floor((pos[p + 2]! - z0) / size), had = boss.get(k); if (had === undefined) { boss.set(k, f); to[i] = f; } else to[i] = had; }
   const list: number[] = [], flat: number[] = [], extra: number[] = [];
   for (let i = 0; i < idx.length; i += 3) {
     const a = to[idx[i]!]!, b = to[idx[i + 1]!]!, c = to[idx[i + 2]!]!; if (a === b || b === c || a === c) continue;

@@ -27,7 +27,7 @@ export interface LampLook { x: number; z: number; /** Over the ground there; or 
 export interface GreatLook { kind: string; x: number; z: number; /** Height of its foot; the ground there if left out. */ y?: number; yaw?: number; s?: number; v?: number }
 
 /** Something built by hand for this one place, with the mason's tools (world/mason.ts, gothic.ts, hall.ts); and what of it keeps off light, roughly. */
-export interface Work { name: string; /** What the wet has done to it: much, or little. */ paint: 'wet' | 'dry'; make: (m: Mason) => void; /** From so many metres on it is made a second time, by a mason who leaves the small things out (70). */ lod?: number; solids?: readonly { solid: Solid; box: Box3 }[] }
+export interface Work { name: string; /** What the wet has done to it: much, or little. */ paint: 'wet' | 'dry'; make: (m: Mason) => void; /** From so many metres on it is made a second time, by a mason who leaves the small things out (70). */ lod?: number; /** From so many on it is not there at all: for what stands inside and nobody sees from outside. */ hide?: number; solids?: readonly { solid: Solid; box: Box3 }[] }
 
 export interface Look {
   /** Light and air by the word in RoomDef.district. The first one holds for whoever has none. */
@@ -39,7 +39,7 @@ export interface Look {
   stands: { falls: number; bed: number };
   mere?: { y: number; /** 0..1: how much of the picture is spent on what stands upside down in it. */ mirror: number };
   sky?: Omit<RiverSky, 'dead'> & { dead?: Omit<DeadRows, 'inside'>; /** How strongly nets of light wander over the ground. */ nets: number;
-    /** It shivers from this place every so many seconds, and oftener once somebody has fallen. Everybody inside sees it at the same moment. */ toll?: { at: readonly [x: number, z: number]; every: number; then?: { boss: string; every: number } };
+    /** It shivers from this place every so many seconds, and oftener once somebody has fallen. Everybody inside sees it at the same moment. */ toll?: { at: readonly [x: number, z: number]; /** With a clock of the data it goes out whenever this phase begins (docs/dungeon-ground.md, `clocks`), and `every` counts only as long as nobody has wound that clock. */ clock?: { id: string; phase: string }; every: number; then?: { boss: string; every: number } };
     /** Whose end lays it still. */ still?: string };
   falls?: readonly (FallPlan & { /** All of it while this pool stands as high as `full`, a few threads at `choked`. */ pool?: { id: string; full: number; choked: number } })[];
   /** The one light with edges. */

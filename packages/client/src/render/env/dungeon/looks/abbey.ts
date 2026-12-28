@@ -31,7 +31,7 @@ export const ABBEY_LOOK: Look = {
   stands: { falls: 2.4, bed: -8 },
   mere: { y: -2, mirror: 0.5 },
   sky: {
-    y: 56, x0: -170, z0: -190, x1: 160, z1: 190, current: [[70, 150], [58, 88], [20, 50], [4, 4], [22, -88]], broad: 39, drain: [22, -88], deep: '#0f1d20', bright: '#5c8f87', net: '#8cbcb0', nets: 0.55, toll: { at: [22, -88], every: 90, then: { boss: 'precentor', every: 45 } }, still: 'abbot',
+    y: 56, x0: -170, z0: -190, x1: 160, z1: 190, current: [[70, 150], [58, 88], [20, 50], [4, 4], [22, -88]], broad: 39, drain: [22, -88], deep: '#0f1d20', bright: '#5c8f87', net: '#8cbcb0', nets: 0.55, toll: { at: [22, -88], clock: { id: 'bell', phase: 'still' }, every: 90, then: { boss: 'precentor', every: 45 } }, still: 'abbot',
     dead: { x: 1, z: -34, rows: 10, turn: 0.135, near: 12, far: 172, gap: 4.4, tall: 3.1, taken: 0.86 },
   },
   falls: [{ x: 22, z: -88, top: 56, foot: -9, r: 3.1, pale: '#dcefe9', dark: '#6f9694', glow: '#2f8f8a', reach: 40, pool: { id: 'bell', full: 7.9, choked: -8.78 } }],
