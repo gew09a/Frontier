@@ -8,7 +8,7 @@ import type { Prop } from '../prop.ts';
 
 /** The carved parts, and how a thing is put together from them: laid, bent, joined, and at last shaded where its parts lie close to each other. */
 interface Shape { pos: Float32Array; nor: Float32Array; uv: Float32Array; idx: ArrayLike<number> }
-interface Part { near: Shape; far: Shape; size: V3; mean: V3 }
+interface Part { near: Shape; far: Shape; /** For where it lies straight: it needs no points in between. */ mid: Shape | null; size: V3; mean: V3 }
 export type Map3 = (x: number, y: number, z: number) => V3;
 interface Sheet { long: number; high: number; v0: number; v1: number; mean: V3 }
 /** What goes round: a plastered wall, masonry, field stones, and roofs as they look from far off. */
@@ -23,7 +23,7 @@ export const parts = (): Promise<Glb> => { loading ??= load(); loading.catch(() 
 export const wear = (raw?: readonly [RawPage, RawPage]): Promise<void> => (worn ??= (async () => { const [a, b] = raw ?? (await (await parts()).pages()); kitUniforms.uKitPaint.value = textureOf(a, true); kitUniforms.uKitBump.value = textureOf(b, false); })());
 async function load(): Promise<Glb> {
   const f = await readGlb(new URL('./kit.glb', import.meta.url).href), by = new Map(f.nodes.map((n) => [n.name, n]));
-  for (const [n, m] of by) if (!n.endsWith('.far')) all.set(n, { near: m, far: by.get(`${n}.far`) ?? m, size: m.extras.size as V3, mean: m.extras.mean as V3 });
+  for (const [n, m] of by) if (!/\.(far|mid)$/.test(n)) all.set(n, { near: m, far: by.get(`${n}.far`) ?? m, mid: by.get(`${n}.mid`) ?? null, size: m.extras.size as V3, mean: m.extras.mean as V3 });
   sheets = f.extras.sheets as typeof sheets; return f;
 }
 export const sizeOf = (name: string): V3 => all.get(name)!.size;
@@ -42,6 +42,9 @@ function boxOf(s: Shape): readonly [number, number, number, number, number, numb
 /** Numbers in one piece that grows: a castle has a million of them, and as a list they would keep the dustman busy. */
 class Row { a = new Float32Array(3072); n = 0; put(x: number, y: number, z: number): void { if (this.n + 3 > this.a.length) { const b = new Float32Array(this.a.length * 2); b.set(this.a); this.a = b; } const { a, n } = this; a[n] = x; a[n + 1] = y; a[n + 2] = z; this.n = n + 3; } }
 
+/** Does it lie as straight as it was carved, give or take half a finger? */
+function straight(s: Shape, f: Map3): boolean { const [cx, cy, cz, hx, hy, hz] = boxOf(s), a = f(cx - hx, cy, cz), b = f(cx + hx, cy, cz), slack = 0.010 + hx * 0.006; return [-0.5, 0, 0.5].every((t) => { const m = f(cx + t * hx, cy, cz); return [0, 1, 2].every((i) => Math.abs(m[i]! - a[i]! - (b[i]! - a[i]!) * (t / 2 + 0.5)) < slack); }) && [hy, hz].every((_, k) => { const p = f(cx, cy + (k ? 0 : hy), cz + (k ? hz : 0)), q = f(cx - hx, cy + (k ? 0 : hy), cz + (k ? hz : 0)), r = f(cx + hx, cy + (k ? 0 : hy), cz + (k ? hz : 0)); return [0, 1, 2].every((i) => Math.abs(p[i]! - (q[i]! + r[i]!) / 2) < slack); }); }
+
 export class Heap {
   private readonly pos = new Row(); private readonly nor = new Row(); private readonly col = new Row(); private readonly fx = new Row(); private readonly tex = new Row(); private readonly stony: number[] = []; private readonly layer: number[] = []; private readonly idx: number[] = [];
   readonly r: () => number;
@@ -53,7 +56,7 @@ export class Heap {
   lay(name: string, o: Lay = {}): void {
     const l = looksOf(name), n = l[(o.look ?? Math.floor(this.r() * 97)) % l.length]!, q = all.get(n)!, s = this.far ? q.far : q.near, stony = STONY.test(name), warm = stony && !o.calm ? 1 + (this.r() - 0.5) * 0.13 : 1, k = [0, 1, 2].map((i) => { const t = o.to?.[i]; return t == null ? 1 : t / q.size[i]!; }) as [number, number, number], t = tone(o.c ?? '#808080'), light = (o.k ?? 1) * (1 + (this.r() - 0.5) * (o.calm ? 0.05 : 0.16)), r = o.r ?? [0, 0, 0], p = o.p ?? [0, 0, 0];
     const f: Map3 = (x, y, z) => { let v: V3 = [x * k[0], y * k[1], z * k[2]]; if (o.bend) v = o.bend(...v); if (o.by) v = o.by(...v); else { const w = rotate(v, r); v = [w[0] + p[0], w[1] + p[1], w[2] + p[2]]; } if (this.frame) v = this.frame(...v); if (this.over) v = this.over(...v); return this.home ? this.home(...v) : v; };
-    this.take(s, f, o.c ? [t.r / q.mean[0] * light * warm, t.g / q.mean[1] * light, t.b / q.mean[2] * light / warm] : [light, light, light], o.glow ?? 0, stony);
+    this.take(!this.far && q.mid && straight(q.mid, f) ? q.mid : s, f, o.c ? [t.r / q.mean[0] * light * warm, t.g / q.mean[1] * light, t.b / q.mean[2] * light / warm] : [light, light, light], o.glow ?? 0, stony);
   }
   private take(s: Shape, f: Map3, c: V3, glow: number, stony = false): void {
     const base = this.pos.n / 3, n = s.pos.length / 3, E = 0.004; let turned = 0;

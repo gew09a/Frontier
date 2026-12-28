@@ -133,7 +133,7 @@ export function house(h: Heap, o: HouseSpec): void {
     const long = q.front || q.yaw === PI ? o.w : o.d, out = q.out + 0.15, m = turn(q.yaw), free = q.front && open ? gap : null; h.frame = m;
     for (const [a, b] of free ? [[-long / 2, free[0]], [free[1], long / 2]] as const : [[-long / 2, long / 2]] as const) h.lay('slab', { to: [b - a - 0.12, foot + DEEP - 0.06, 0.26], p: [(a + b) / 2, (foot - DEEP) / 2 - 0.02, out - 0.2], c: '#3b352c' });
     if (h.far) { h.sheet('rubble', -long / 2, long / 2, -DEEP, foot, STONE, (x, y, z) => [x, y, out + z]); continue; }
-    const rows = max(1, round(foot / 0.29)), rh = foot / rows; for (let i = -1; i < rows; i++) course(h, -long / 2 + (i % 2 ? 0.02 : -0.05), long / 2 - 0.1, i * rh, rh, 0.34, (x, y, z) => [x, y, out - 0.15 + z], q.front ? gap : null);
+    const rows = max(1, round(foot / 0.29)), rh = foot / rows; h.sheet('rubble', -long / 2, long / 2, -DEEP, 0.02, STONE, (x, y, z) => [x, y, out + 0.02 + z]); for (let i = 0; i < rows; i++) course(h, -long / 2 + (i % 2 ? 0.02 : -0.05), long / 2 - 0.1, i * rh, rh, 0.34, (x, y, z) => [x, y, out - 0.15 + z], q.front ? gap : null);
   }
   for (const q of sides) for (const up of two ? [false, true] : [false]) {
     const len = up ? q.len2 : q.len, out = up ? q.out2 : q.out, y0 = up ? floor : foot, y1 = up ? o.wall : floor, t = 0.24, door = q.front && !up && gap ? gap : null, holes = q.holes.filter(([, y]) => (y > floor) === up); h.frame = turn(q.yaw, [sin(q.yaw) * out, 0, cos(q.yaw) * out]);
