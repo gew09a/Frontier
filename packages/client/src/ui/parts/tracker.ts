@@ -145,7 +145,7 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
         }
         const g = tracking.aim(task), here = Math.hypot(g.x - me.x, g.z - me.z) <= g.r, lead = here ? null : tracking.lead(task);
         r.here(here);
-        if (slow || fresh) r.far(here ? (g.r < 20 && !task.ready && (task.kind === 'tale' || task.q.def.objective.t === 'kill') ? 'Right here' : 'You are here') : metres(lead!.away));
+        if (slow || fresh) r.far(here ? r.by ? 'Use the waystone' : (g.r < 20 && !task.ready && (task.kind === 'tale' || task.q.def.objective.t === 'kill') ? 'Right here' : 'You are here') : metres(lead!.away));
         // Two-degree steps: finer than anyone can see on a 22 px arrow.
         const deg = lead ? Math.round(((bearing(lead.x - me.x, lead.z - me.z) - heading) * 90) / Math.PI) * 2 : r.turn;
         if (lead && deg !== r.turn) { r.turn = deg; r.arrow.style.rotate = `${deg}deg`; }

@@ -202,6 +202,9 @@ export type CastFailReason =
 export type CastStopReason = 'interrupted' | 'moved' | 'cancelled' | 'dead' | 'invalid' | 'stunned';
 
 /** Discrete things that happened this tick, in order. */
+/** Its enemy stands on safe ground; it has run too far from its place; or there is no way for it to get to him. */
+export type EvadeWhy = 'safe' | 'far' | 'way';
+
 export type GameEvent =
   | { e: 'dmg'; src: number; dst: number; abil: string | null; amt: number; crit: boolean; school: School; kind: 'direct' | 'dot' | 'auto'; /** Hit for zero because of immunity/evade. */ immune?: boolean; /** Part of the blow that a ward swallowed; `amt` is what was left. */ absorbed?: number; /** Caught on a shield, or stepped out of. */ how?: 'block' | 'dodge' }
   | { e: 'heal'; src: number; dst: number; abil: string | null; amt: number; over: number; crit: boolean; kind: 'direct' | 'hot' }
@@ -213,7 +216,8 @@ export type GameEvent =
   | { e: 'teleStop'; id: number }
   | { e: 'aura'; dst: number; src: number; aura: string; on: boolean }
   | { e: 'aggro'; id: number; target: number }
-  | { e: 'evade'; id: number }
+  /** It gives the fight up and goes home. `why`, if whoever fought it could wonder. */
+  | { e: 'evade'; id: number; why?: EvadeWhy }
   | { e: 'death'; id: number; by: number | null }
   | { e: 'respawn'; id: number }
   | { e: 'level'; id: number; lvl: number }
