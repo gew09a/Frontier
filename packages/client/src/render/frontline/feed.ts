@@ -1,6 +1,8 @@
-import { CELL_M, cellKey, cellOf, type Structure } from '@frontier/shared';
+import { CELL_M, cellKey, cellOf, levelSeat, contHeight, type Structure } from '@frontier/shared';
 import { layout, layoutKey, type FrontPlan, type LayoutMore, type NodeDef, type NodeId, type NodeLayout, type NodeState } from '@frontier/shared/frontline';
 import { structureFeed } from '../env/continent/feed.ts';
+import { marvels } from '../env/continent/marvels.ts';
+import { createPortal } from './portal.ts';
 
 /**
  * The nodes of the second world, for the picture. Whoever keeps the war's state says what each node is like; this lays out what somebody can
@@ -20,6 +22,7 @@ export function showFront(plan: FrontPlan, stateOf: (id: NodeId) => NodeView | n
     clears: (cx, cz) => { const x = (cx + 0.5) * CELL_M, z = (cz + 0.5) * CELL_M; return near.get(cellKey(cx, cz))?.flatMap((n) => of(n)?.scatterCleared.filter((c) => Math.abs(c.x - x) < CELL_M / 2 + c.r && Math.abs(c.z - z) < CELL_M / 2 + c.r) ?? []) ?? []; },
     yards: () => plan.nodes.flatMap((n) => of(n)?.yards ?? []),
   });
+  marvels.add(createPortal(plan.portal, levelSeat({ kind: 'front_portal', ...plan.portal, s: 1 }, contHeight).y));
   const look = (n: NodeDef): void => { const s = stateOf(n.id), key = s ? layoutKey(n, s.state, s.more) : undefined; if (shown.get(n.id) === key) return; if (key === undefined) shown.delete(n.id); structureFeed.invalidateAround(n.x, n.z, reach(n)); };
-  return { changed(id) { for (const n of plan.nodes) if (id === undefined || n.id === id) look(n); }, dispose() { structureFeed.remove('front'); } };
+  return { changed(id) { for (const n of plan.nodes) if (id === undefined || n.id === id) look(n); }, dispose() { structureFeed.remove('front'); marvels.remove('portal'); } };
 }
