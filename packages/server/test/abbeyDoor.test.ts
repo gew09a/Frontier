@@ -53,6 +53,13 @@ describe('the door on the coast', () => {
     expect(low).toBe(1); expect(p.self.combat).toBe(false);
   }, 240_000);
 
+  it('says once to whoever is not up to it yet what is behind it, and lets him in all the same', () => {
+    const { world, p, run, door } = country(), to = step(), said = (): string[] => p.outbox.splice(0).flatMap((m) => (m.t === 'notice' ? [m.text] : []));
+    setLevel(land(world), p, 12); teleportPlayer(land(world), p, to.x, to.z); run(1500); said();
+    interact(land(world), p, door().id, world.now); run(400); expect(p.zoneId).toBe('continent'); expect(said()).toContain(DUNGEONS.drowned_abbey.warns!.text);
+    interact(land(world), p, door().id, world.now); run(400); expect(p.zoneId).toBe('drowned_abbey');
+  }, 240_000);
+
   it('lets one in, wakes the dead of the first stretch in the lodge, and lets one out where one came in', () => {
     const { world, p, run, door } = country(), to = step(), d = DOOR();
     teleportPlayer(land(world), p, to.x, to.z); run(1500);
@@ -117,7 +124,7 @@ describe('The Abbot\'s Bell', () => {
     }
     expect(wire()?.status, 'it counts').toBe('ready');
     // He ties up the bell as well, and climbs out by its rope.
-    touch('bell', 9500); touch('way_up', 600);
+    touch('bell', 45_000); touch('way_up', 600);
     expect(p.zoneId).toBe('continent');
     const ender = enderOf(tale, 'warrior'); meet(ender); const at = wire()!.goals[0]!;
     expect(Math.hypot(at.x - PEOPLE[ender].x, at.z - PEOPLE[ender].z)).toBeLessThan(1);

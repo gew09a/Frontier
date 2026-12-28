@@ -20,9 +20,12 @@ function leaf(w: number, h: number, great: boolean): Prop {
   const ring = [-1, 1].map((s) => tube(Array.from({ length: 9 }, (_, i): V3 => { const a = (i / 8) * Math.PI * 2; return [w - 0.34 + Math.sin(a) * 0.12 * k, h * 0.42 + Math.cos(a) * 0.12 * k, s * 0.13]; }), Array.from({ length: 9 }, () => 0.02 * k), 5));
   return [part(join(...boards(w, h, 0)), great ? oakDark : oak), part(join(...straps, ...studs, ...ring), rust)];
 }
-function grid(w: number, h: number, spikes: boolean): Prop {
+/** Between two of the irons that lie across, and where the lowest lies. */
+const IRONS_M = 0.7, LOWEST_M = 0.4, ironsOf = (h: number): number => Math.round(h / IRONS_M);
+/** The upright bars, and what lies across them, the lowest first. Two things, because a gate that goes up goes into the wall over it, or into nothing where there is none: see `move`. */
+function grid(w: number, h: number, spikes: boolean): [Prop, Prop] {
   const n = Math.max(3, Math.round(w / 0.42)), bars = Array.from({ length: n + 1 }, (_, i) => xf(loft([{ y: spikes ? -0.12 : 0, r: spikes ? 0.004 : 0.04 }, { y: 0.12, r: 0.045 }, { y: h, r: 0.045 }], { n: 6 }), { p: [-w / 2 + (i * w) / n, 0, 0] }));
-  return [part(join(...bars, ...Array.from({ length: Math.round(h / 0.7) }, (_, i) => xf(block(w, 0.08, 0.1), { p: [0, 0.4 + i * 0.7, 0] }))), rust)];
+  return [[part(join(...bars), rust)], [part(join(...Array.from({ length: ironsOf(h) }, (_, i) => xf(block(w, 0.08, 0.1), { p: [0, LOWEST_M + i * IRONS_M, 0] }))), rust)]];
 }
 
 function leavesOf(g: GateDef, where: Where, make: (prop: Prop, off?: V3) => THREE.Mesh): Leaf[] {
@@ -34,7 +37,12 @@ function leavesOf(g: GateDef, where: Where, make: (prop: Prop, off?: V3) => THRE
         return { mesh, move: (o, m) => { m.rotation.y = base + s * o * 1.62; } };
       });
     }
-    case 'portcullis': case 'bars': { const mesh = make(grid(g.w, g.h, g.kind === 'portcullis')), y = mesh.position.y; return [{ mesh, move: (o, m) => { m.position.y = y + o * (g.h + 0.2); m.visible = o < 0.985; } }]; }
+    case 'portcullis': case 'bars': {
+      // Nothing of it is ever seen above its lintel: the bars grow shorter, and one iron after the other is gone.
+      const [bars, irons] = grid(g.w, g.h, g.kind === 'portcullis').map((q) => make(q)) as [THREE.Mesh, THREE.Mesh], y = bars.position.y, n = ironsOf(g.h), lift = (o: number): number => o * (g.h + 0.2);
+      return [{ mesh: bars, move: (o, m) => { m.position.y = y + lift(o); m.scale.y = Math.max(0.01, 1 - lift(o) / g.h); m.visible = o < 0.985; } },
+        { mesh: irons, move: (o, m) => { const q = m.geometry, all = q.index?.count ?? q.getAttribute('position').count, left = Math.max(0, Math.min(n, Math.ceil((g.h - LOWEST_M - lift(o)) / IRONS_M))); m.position.y = y + lift(o); q.setDrawRange(0, (all / n) * left); m.visible = o < 0.985 && left > 0; } }];
+    }
     case 'secret': {
       // Looks like the wall it stands in, or like the back of a fireplace. It sinks into the floor.
       const st = cutStone(where), blocks: Poly[] = [], q = dice(5);
