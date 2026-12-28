@@ -293,10 +293,10 @@ function arrive(s: Step, c: ConvoyWar, id: NodeId): void {
   const { w, now, plan } = s, n = w.nodes[id];
   gone(w, c);
   if (c.ours) {
-    if (c.kind === 'pioneers') { if (n.phase === 'staging' && n.loading?.convoy === c.id) { n.loading.unpackAt = now + WAR.unpack; n.until = n.loading.unpackAt; stirUp(plan, w, id, WAR.alert.wagon, now); s.news.push({ t: 'arrived', node: id }); } return; }
+    if (c.kind === 'pioneers') { if (n.phase === 'staging' && n.loading?.convoy === c.id) { n.loading.unpackAt = now + WAR.unpack; n.until = n.loading.unpackAt; stirUp(plan, w, id, WAR.alert.wagon, now); s.news.push({ t: 'arrived', node: id, convoy: c.id }); } return; }
     if (!isOurs(n)) return;
     for (const [g, v] of Object.entries(c.load) as [Good, number][]) n.goods[g] = Math.min(WAR.goods.most * 1.5, (n.goods[g] ?? 0) + v);
-    s.news.push({ t: 'supplied', node: id, from: c.from });
+    s.news.push({ t: 'supplied', node: id, from: c.from, convoy: c.id });
     return;
   }
   if (!c.hostile || !isOurs(n)) { const at = n.phase === 'enemy' ? id : c.from; w.budget[at] = Math.min(WAR.troops.most[ringOf(s, at)]!, (w.budget[at] ?? 0) + c.count / (c.hostile ? force(w) : 1)); return; }
