@@ -3,6 +3,7 @@
 One man's drawing and nothing else: where the coast runs, what stands between the nodes, how high each of them lies, where the river
 goes. Metres on the map, x to the east, z to the south. The tools are those of the old land (drawn.py, forms.py, roads.py); nothing here
 touches it. Half a minute. Writes packages/shared/assets/frontline/land.* and packages/shared/src/frontline/laid.ts."""
+import itertools
 import json
 import os
 import sys
@@ -36,16 +37,18 @@ def at(a, x, z):
 
 # ---------------------------------------------------------------- the drawing
 
-# id, x, z, height, metres of level ground round it, which way its gate looks (0 south, 90 east)
+# id, x, z where its roads meet, height, which way its gate looks (0 south, 90 east), and the level ground: lobes (dx, dz, radius) that run into each other, so that no place is a circle
 NODES = [
-    ('threshold', -1330, 330, 10, 62, 80), ('gullstair', -1050, -200, 47, 46, -60), ('redmeadow', -850, 345, 25, 50, -90),
-    ('bellows', -470, -430, 63, 50, 180), ('underbough', -225, 600, 45, 48, -60), ('longbridge', -300, 85, 23.5, 48, 200),
-    ('windgate', 165, -400, 128, 46, 230), ('coldlantern', 330, 255, 104, 48, -70), ('highseat', 830, -165, 172, 74, -90),
+    ('threshold', -1330, 330, 10, 80, [(0, 0, 44), (-34, -14, 44), (6, 40, 34)]), ('gullstair', -1035, -190, 47, -60, [(0, 0, 40), (26, -30, 40), (-30, 14, 34)]), ('redmeadow', -800, 365, 25, -90, [(0, 0, 42), (34, 16, 40), (-8, -34, 32)]),
+    ('bellows', -470, -425, 63, 180, [(0, 0, 40), (22, 34, 38), (-32, 18, 36)]), ('underbough', -195, 590, 45, -20, [(0, 0, 42), (22, 32, 40), (-34, 14, 32)]), ('longbridge', -310, 95, 23.5, 200, [(0, 0, 40), (-34, -16, 42), (-10, 32, 32)]),
+    ('windgate', 150, -385, 126, 230, [(0, 0, 40), (32, -14, 40), (4, 34, 34)]), ('coldlantern', 275, 242, 101, -70, [(0, 0, 40), (30, 26, 40), (22, -26, 34)]), ('highseat', 735, -130, 172, -90, [(0, 0, 46), (44, 4, 58), (20, -44, 44), (24, 48, 44)]),
 ]
 PLACE = {n[0]: n for n in NODES}
 LINKS = [('threshold', 'gullstair'), ('threshold', 'redmeadow'), ('gullstair', 'redmeadow'), ('gullstair', 'bellows'), ('redmeadow', 'underbough'), ('redmeadow', 'longbridge'),
-         ('bellows', 'longbridge'), ('bellows', 'windgate'), ('underbough', 'longbridge'), ('underbough', 'coldlantern'), ('longbridge', 'windgate'), ('longbridge', 'coldlantern'),
+         ('bellows', 'longbridge'), ('bellows', 'windgate'), ('underbough', 'longbridge'), ('underbough', 'coldlantern'), ('longbridge', 'coldlantern'),
          ('windgate', 'coldlantern'), ('windgate', 'highseat'), ('coldlantern', 'highseat')]
+# Where a road has to pass, or it would borrow another one's way.
+VIA = {('gullstair', 'redmeadow'): [(-930, 60)], ('longbridge', 'coldlantern'): [(-214, 140), (40, 180)], ('underbough', 'longbridge'): [(-120, 330), (-214, 140)], ('underbough', 'coldlantern'): [(70, 455)], ('bellows', 'windgate'): [(66, -405)], ('windgate', 'coldlantern'): [(128, -20)]}
 PAVED = {('windgate', 'highseat'), ('coldlantern', 'highseat'), ('windgate', 'coldlantern')}
 
 COAST = [(-1690, -1150), (-1650, -760), (-1770, -470), (-1650, -190), (-1690, 30), (-1560, 170), (-1455, 300), (-1440, 440), (-1520, 590), (-1450, 800), (-1190, 900), (-960, 985), (-740, 960), (-600, 1010),
@@ -54,7 +57,10 @@ COAST = [(-1690, -1150), (-1650, -760), (-1770, -470), (-1650, -190), (-1690, 30
 # Height of the ground people walk on, besides the nodes themselves.
 GROUND = [(-1470, 420, 2), (-1500, 60, 14), (-1560, -480, 64), (-1330, -80, 34), (-1250, -560, 70), (-1220, 640, 14), (-1000, 800, 26), (-1010, 120, 30), (-760, 60, 34), (-820, 620, 21), (-700, 930, 4), (-560, 640, 13),
           (-430, 420, 17), (-640, -330, 62), (-800, -330, 58), (-380, -160, 44), (-560, -620, 78), (-60, 60, 37), (90, -120, 82), (-160, -470, 98), (-380, 930, 40), (0, 850, 52), (120, 560, 74), (60, 230, 60),
-          (440, -240, 134), (470, 40, 121), (360, 700, 88), (590, -330, 150), (610, 140, 134), (1000, -160, 176), (900, 180, 160), (840, -480, 184), (740, 480, 128)]
+          (440, -240, 134), (470, 40, 121), (360, 700, 88), (500, -330, 146), (520, 140, 132), (930, -160, 176), (860, 180, 160), (840, -480, 184), (740, 480, 128), (185, 262, 91), (165, 170, 84), (110, 262, 78), (390, 255, 109), (230, 420, 93), (640, 130, 143)]
+
+# Between the nodes: where beasts have their dens, where something old lies buried, where the sky may tear. x, z, metres of room.
+WILDS = {'den_grass': (-600, 230, 17), 'den_shoulder': (430, 640, 17), 'ruin': (-20, 330, 22), 'cache': (-250, -560, 10), 'rift_strand': (-1170, 560, 13), 'rift_grass': (-560, 520, 13), 'rift_bough': (-330, 830, 13)}
 
 # Rock that stands between them. line, half its width, how high over the ground beside it, how steep its walls are, how torn its outline.
 MASSES = [
@@ -65,11 +71,10 @@ MASSES = [
     ([(-690, -800), (-380, -700), (-230, -640)], 90, 96, 2.3, 28),
     ([(-250, -330), (-190, -230), (-150, -110)], 62, 62, 2.6, 24),
     ([(-20, -700), (60, -620)], 80, 90, 2.6, 24),
-    ([(270, -120), (330, -20), (300, 80)], 84, 92, 2.6, 28),
+    ([(292, -130), (352, -30), (322, 62)], 78, 92, 2.6, 28),
     ([(560, -900), (590, -620), (580, -470)], 88, 120, 2.6, 30),
-    ([(610, -190), (650, -80), (620, 20)], 72, 118, 2.8, 26),
-    ([(590, 270), (560, 430), (620, 640), (560, 900)], 86, 104, 2.6, 30),
-    ([(110, 380), (170, 440)], 44, 40, 2.4, 18),
+    ([(530, -200), (570, -90), (540, 20)], 66, 118, 2.8, 26),
+    ([(560, 270), (540, 430), (600, 640), (550, 900)], 82, 104, 2.6, 30),
     ([(-20, 700), (80, 760), (90, 880)], 52, 34, 2.4, 20),
     ([(-520, 800), (-430, 860)], 40, 30, 2.4, 16),
     ([(-1130, 640), (-1060, 600)], 34, 22, 2.2, 14),
@@ -103,6 +108,72 @@ def away(line, shake=()):
         t = np.clip(((X - ax) * dx + (Z - az) * dz) / (dx * dx + dz * dz), 0, 1)
         best = np.minimum(best, np.hypot(X - ax - t * dx, Z - az - t * dz))
     return best.astype(np.float32)
+
+
+def lobed(x, z, lobes, seed):
+    """Metres outside a place made of lobes that run into each other; below nought within."""
+    X, Z = warp(xs, zs, SEED + seed, 9, 50, 3)
+    out = np.full(xs.shape, 1e9, np.float32)
+    for dx, dz, r in lobes:
+        d = np.hypot(X - x - dx, Z - z - dz) - r
+        k = np.clip(0.5 + 0.5 * (out - d) / 16, 0, 1)
+        out = (out + (d - out) * k - 16 * k * (1 - k)).astype(np.float32)
+    return out
+
+
+def outer(h, inland, calm, wet):
+    """Outer camps, two or three to a node, on the ways its neighbours come by; and the places of the wild. Chosen on the land as it lies, then made level."""
+    gz, gx = np.gradient(blur(h, 6, CELL), CELL)
+    steep = blur(np.hypot(gx, gz).astype(np.float32), 14, CELL)
+    dry = cv2.distanceTransform((~(wet | (inland < 14))).astype(np.uint8), cv2.DIST_L2, 5) * CELL
+    # All one can walk to: rock stands in it as islands.
+    _n, lab = cv2.connectedComponents(((steep < 0.5) & (inland > 4)).astype(np.uint8), connectivity=4)
+    here = lab == lab[int((NODES[0][2] - w.z0) / CELL), int((NODES[0][1] - w.x0) / CELL)]
+    spots, taken = {}, [(n[1] + dx, n[2] + dz, r + 24) for n in NODES for dx, dz, r in n[5]]
+
+    def pick(want, room, lo=0, hi=1e9, of=None, far=70):
+        ok = here & (dry > room + 8) & (np.hypot(xs - want[0], zs - want[1]) < far)
+        if of is not None:
+            d = np.hypot(xs - of[0], zs - of[1])
+            ok &= (d > lo) & (d < hi)
+        for bx, bz, br in taken:
+            ok &= np.hypot(xs - bx, zs - bz) > br + room
+        r, c = np.nonzero(ok)
+        if not len(r) and far < 250:
+            return pick(want, room, lo - 8, hi + 25, of, far * 1.5)
+        assert len(r), (want, room)
+        i = int(np.argmin(steep[r, c] * 260 + np.hypot(xs[r, c] - want[0], zs[r, c] - want[1])))
+        got = float(xs[r[i], c[i]]), float(zs[r[i], c[i]])
+        taken.append((*got, room + 14))
+        return got
+
+    for q, (id_, x, z, _y, _yaw, _l) in enumerate(NODES[1:]):
+        near = [(b if a == id_ else a) for a, b in LINKS if id_ in (a, b)]
+        many, out = (2 if id_ in ('gullstair', 'redmeadow') else 3), []
+        for k in range(many):
+            n = PLACE[near[k % len(near)]]
+            a = np.arctan2(n[1] - x, n[2] - z) + (0.3 if (q + k) % 2 else -0.3)
+            out.append(pick((x + 150 * np.sin(a), z + 150 * np.cos(a)), 14, 112, 190, (x, z)))
+        spots[id_] = out
+    for id_, (x, z, room) in WILDS.items():
+        spots[id_] = [pick((x, z), room, far=90)]
+    for q, (id_, l) in enumerate(spots.items()):
+        for k, (x, z) in enumerate(l):
+            r = WILDS[id_][2] if id_ in WILDS else 14
+            d = lobed(x, z, [(0, 0, r), (0.6 * r * np.sin(q + 2.1 * k), 0.6 * r * np.cos(q + 2.1 * k), 0.7 * r)], 700 + 11 * q + k)
+            y = float(np.mean(h[d < 0]))
+            h = h + (y - h) * smooth(24, 1, d)
+            calm = np.maximum(calm, 0.9 * smooth(3, -5, d))
+    return h, calm, spots
+
+
+def filled(h, rise, wet, inland):
+    """No ditch at the foot of a wall: whoever fell into one would never get out."""
+    disc = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))
+    full = cv2.erode(cv2.dilate(h, disc), disc)
+    far = cv2.distanceTransform((~wet).astype(np.uint8), cv2.DIST_L2, 5) * CELL
+    k = smooth(1.2, 3.2, full - h) * smooth(24, 44, far) * smooth(45, 20, rise) * smooth(12, 30, inland)
+    return (h + (blur(full, 5, CELL) - h) * k).astype(np.float32)
 
 
 def shore():
@@ -150,37 +221,85 @@ def valley(h, r):
     return h
 
 
-def lines_of(paths, rivers, h):
-    out = []
-    for (a, b), c in paths:
+def lay(h, extra, rivers):
+    """The roads, one after the other: where one meets another it goes on in it, to the metre. So a way between two nodes is a chain of pieces, and each piece lies in the land once."""
+    lines, ways, used = [], [], np.zeros(h.shape, np.uint8)
+    cell = lambda x, z: (int(round((x - w.x0) / CELL)), int(round((z - w.z0) / CELL)))
+    for a, b in sorted(LINKS, key=lambda l: l not in PAVED):
+        shut = extra.copy()
+        for o in NODES:
+            if o[0] not in (a, b):
+                shut[lobed(o[1], o[2], o[5], 0) < 12] = 1e7
+        stops, c = [PLACE[a][1:3], *VIA.get((a, b), []), PLACE[b][1:3]], []
+        for p, q in zip(stops[:-1], stops[1:]):
+            way = road(h, shut, used, CELL, cell(*p), cell(*q), 0.13, 1.2)
+            assert way is not None, (a, b)
+            c += [tuple(v) for v in way[1 if c else 0:]]
+        # Round a point it had to pass it does not go there and back.
+        k = 0
+        while k < len(c):
+            last = len(c) - 1 - c[::-1].index(c[k])
+            c[k:last] = []
+            k += 1
+        c = np.array(c)
+        used[c[:, 1], c[:, 0]] = 1
         x, z = c[:, 0] * CELL + w.x0, c[:, 1] * CELL + w.z0
-        x, z = H.resample([x.astype(float), z.astype(float)], 8)
-        for e in (5.0, 3.6, 2.4):
-            X, Z = H.ease(x, e), H.ease(z, e)
-            X[[0, -1]], Z[[0, -1]] = x[[0, -1]], z[[0, -1]]
-            if np.abs(np.diff(at(h, X, Z))).max() < 3.2:
-                break
-        x, z = H.resample([X, Z], 6)
-        s = H.along(x, z)
-        lv, half, flag = H.ease(at(h, x, z).astype(float), 5), np.full(len(x), 2.9 if (a, b) in PAVED else 2.4), np.zeros(len(x), np.uint8)
-        half = half * (1 + 0.16 * fbm(s, np.full(len(s), len(out) * 9.1), SEED + 60, 60, 2))
-        fixed = np.zeros(len(x), bool)
-        for e, n in ((0, a), (-1, b)):
-            lv[e], fixed[e] = PLACE[n][3], True
-        for c in sorted(Dr.Road.crossings(dict(x=x, z=z), rivers), key=lambda c: c['half']):
-            t = s[c['i']] + c['t'] * (s[min(c['i'] + 1, len(s) - 1)] - s[c['i']])
-            if c['half'] > 3.4:
-                reach, deck, f = c['half'] + 8, c['level'] + 2.3 + 0.05 * c['half'], 2
-            else:
-                reach, deck, f = c['half'] + 2.5, c['level'] - 0.17, 1
-            k = np.abs(s - t) <= max(reach, 5)
-            lv[k], flag[k], fixed[k] = deck, f, True
-            c['road'] = len(out)
-            c['deck'] = deck
-            c['reach'] = reach
-            CROSS.append(c)
-        out.append(dict(x=x, z=z, level=Dr.Road.limit(lv, s, 0.2, fixed, 300), half=half, flag=flag, paved=(a, b) in PAVED, dug=True, ends=(a, b), long=float(s[-1])))
-    return out
+        x, z = H.resample([x.astype(float), z.astype(float)], 5)
+        # Which of its points lie on a road that is there.
+        cat = lambda k: np.concatenate([l[k] for l in lines]) if lines else np.zeros(0)
+        px, pz, pl = cat('x'), cat('z'), cat('level')
+        near = np.array([int(np.argmin(np.hypot(px - u, pz - v))) if len(px) else -1 for u, v in zip(x, z)])
+        flat = np.array([len(px) > 0 and np.hypot(px[n] - u, pz[n] - v) < 9 for n, u, v in zip(near, x, z)])
+        runs = lambda: [list(v) for _k, v in itertools.groupby(range(len(x)), key=lambda i: flat[i])]
+        for r in runs()[1:-1]:
+            if len(r) < 7:
+                flat[r] = not flat[r[0]]
+        chain, all_ = [], runs()
+        for q, r in enumerate(all_):
+            if flat[r[0]]:
+                chain += [(px[k], pz[k]) for k in dict.fromkeys(near[r])]
+                continue
+            X, Z, lo, hi = x[r], z[r], near[r[0] - 1] if q else -1, near[r[-1] + 1] if q < len(all_) - 1 else -1
+            if q:
+                X, Z = np.r_[px[lo], X], np.r_[pz[lo], Z]
+            if q < len(all_) - 1:
+                X, Z = np.r_[X, px[hi]], np.r_[Z, pz[hi]]
+            l = line_of(X, Z, pl[lo] if q else PLACE[a][3], pl[hi] if q < len(all_) - 1 else PLACE[b][3], rivers, h, len(lines), (a, b) in PAVED)
+            lines.append(l)
+            chain += list(zip(l['x'], l['z']))
+        cx, cz = np.array(chain, float).T
+        keep = np.r_[True, np.hypot(np.diff(cx), np.diff(cz)) > 0.5]
+        cx, cz = H.resample([cx[keep], cz[keep]], 6)
+        X, Z = H.ease(cx, 1.2), H.ease(cz, 1.2)
+        X[[0, -1]], Z[[0, -1]] = cx[[0, -1]], cz[[0, -1]]
+        ways.append(dict(x=X, z=Z, ends=(a, b), long=float(H.along(X, Z)[-1]), paved=(a, b) in PAVED))
+    ways.sort(key=lambda q: LINKS.index(q['ends']))
+    return lines, ways
+
+
+def line_of(x, z, y0, y1, rivers, h, no, paved):
+    x, z = H.resample([x.astype(float), z.astype(float)], 8)
+    for e in (5.0, 3.6, 2.4):
+        X, Z = H.ease(x, e), H.ease(z, e)
+        X[[0, -1]], Z[[0, -1]] = x[[0, -1]], z[[0, -1]]
+        if np.abs(np.diff(at(h, X, Z))).max() < 3.2:
+            break
+    x, z = H.resample([X, Z], 6)
+    s = H.along(x, z)
+    lv, half, flag = H.ease(at(h, x, z).astype(float), 5), np.full(len(x), 2.9 if paved else 2.4), np.zeros(len(x), np.uint8)
+    half = half * (1 + 0.16 * fbm(s, np.full(len(s), no * 9.1), SEED + 60, 60, 2))
+    fixed = np.zeros(len(x), bool)
+    lv[0], lv[-1], fixed[0], fixed[-1] = y0, y1, True, True
+    for c in sorted(Dr.Road.crossings(dict(x=x, z=z), rivers), key=lambda c: c['half']):
+        t = s[c['i']] + c['t'] * (s[min(c['i'] + 1, len(s) - 1)] - s[c['i']])
+        if c['half'] > 3.4:
+            reach, deck, f = c['half'] + 8, c['level'] + 2.3 + 0.05 * c['half'], 2
+        else:
+            reach, deck, f = c['half'] + 2.5, c['level'] - 0.17, 1
+        k = np.abs(s - t) <= max(reach, 5)
+        lv[k], flag[k], fixed[k] = deck, f, True
+        CROSS.append(dict(c, road=no, deck=deck, reach=reach))
+    return dict(x=x, z=z, level=Dr.Road.limit(lv, s, 0.2, fixed, 300), half=half, flag=flag, paved=paved, dug=True)
 
 
 CROSS = []
@@ -212,12 +331,11 @@ def make():
     h = under + (top - under) * smooth(lip, lip + reach, inland)
     # Nodes: level, and nobody sees where it stops.
     calm = np.zeros_like(h)
-    for q, (_id, x, z, y, r, _yaw) in enumerate(NODES):
-        X, Z = warp(xs, zs, SEED + 300 + q, 13, 60, 3)
-        d = np.hypot((X - x), (Z - z))
-        k = smooth(r + 46, r, d)
-        h = h + (y + 0.5 * w.noise(320 + q, 60, 2) - h) * k
-        calm = np.maximum(calm, smooth(r + 8, r - 14, d))
+    for q, (_id, x, z, y, _yaw, lobes) in enumerate(NODES):
+        d = lobed(x, z, lobes, 300 + q)
+        k = smooth(80 if q else 46, 2, d)
+        h = h + (y + 0.4 * w.noise(320 + q, 60, 2) - h) * k
+        calm = np.maximum(calm, smooth(4, -8, d))
     rivers = [river(r, k) for k, r in enumerate(RIVERS)]
     # What flows into another ends where it meets it, at its height.
     for r in rivers[1:]:
@@ -231,9 +349,11 @@ def make():
     for r in rivers:
         win, d, _s, (hf,) = Dr.lie(w, r['x'], r['z'], [r['half']], 60)
         wet[win] |= d < hf + 7
+    h, calm, outside = outer(h, inland, calm, wet)
     hold = wet | (calm > 0.5) | (inland < 4)
     h, _low, stands = M.crisp(w, h.astype(np.float32), hold, calm)
     h = M.crumbs(h, hold)
+    h = filled(h, rise, wet, inland)
     # Roads look for their own way through all this.
     d_wet, extra = np.full(h.shape, 1e3, np.float32), np.zeros(h.shape, np.float32)
     for r in rivers:
@@ -243,19 +363,10 @@ def make():
     gz, gx = np.gradient(h, CELL)
     extra += 6 * smooth(0.5, 1.0, cv2.dilate(np.hypot(gx, gz).astype(np.float32), np.ones((5, 5))))
     extra = np.where(extra > 1e6, 1e7, np.maximum(extra + 0.35 * w.noise(50, 120, 2), 0)).astype(np.float32)
-    used, paths = np.zeros(h.shape, np.uint8), []
-    cell = lambda n: (int(round((PLACE[n][1] - w.x0) / CELL)), int(round((PLACE[n][2] - w.z0) / CELL)))
-    for a, b in LINKS:
-        # Not through somebody else's yard.
-        shut = extra.copy()
-        for o in NODES:
-            if o[0] not in (a, b):
-                shut[np.hypot(xs - o[1], zs - o[2]) < o[4] + 20] = 1e7
-        way = road(h, shut, used, CELL, cell(a), cell(b), 0.13, 0.75)
-        assert way is not None, (a, b)
-        paths.append(((a, b), way))
-        used[way[:, 1], way[:, 0]] = 1
-    roads = lines_of(paths, rivers, h)
+    for l in outside.values():
+        for x, z in l:
+            extra += 30 * smooth(32, 22, np.hypot(xs - x, zs - z))
+    roads, ways = lay(h, extra, rivers)
     for r in roads:
         win, d, _s, (lv, hf) = Dr.lie(w, r['x'], r['z'], [r['level'], r['half']], 60)
         k = 1 - smooth(hf + 2, hf + 13 + 1.2 * np.abs(h[win] - lv).clip(0, 14), d)
@@ -264,7 +375,19 @@ def make():
             if roads[c['road']] is r:
                 over |= np.hypot(xs[win] - c['x'], zs[win] - c['z']) < c['half'] + 5
         h[win] = np.where(over | wet[win] & (d > hf + 3), h[win], h[win] + (lv - h[win]) * k)
-    return dict(h=h.astype(np.float32), inland=inland, calm=calm, rivers=rivers, roads=roads, wet=wet, stands=stands, top=top, rise=rise, north=n)
+    # The outer camps once more, now that the rock and the roads are there.
+    d_road = np.full(h.shape, 1e3, np.float32)
+    for r in roads:
+        win, d, _s, (hf,) = Dr.lie(w, r['x'], r['z'], [r['half']], 60)
+        d_road[win] = np.minimum(d_road[win], np.where(d > 59, 1e3, d - hf))
+    for id_, l in outside.items():
+        for x, z in l:
+            d = np.hypot(xs - x, zs - z) - (WILDS[id_][2] if id_ in WILDS else 14)
+            y = float(np.median(h[d < 0]))
+            h = h + (y - h) * smooth(16, 1, d) * smooth(2, 9, d_road)
+    # Beyond the wall of mountains in the north there is no strand: they stand in the sea.
+    h = h + (np.minimum(h, -6) - h) * smooth(-1000, -1050, zs) * smooth(75, 55, inland)
+    return dict(h=h.astype(np.float32), inland=inland, calm=calm, rivers=rivers, roads=roads, ways=ways, outside=outside, wet=wet, stands=stands, top=top, rise=rise, north=n)
 
 
 # ---------------------------------------------------------------- what grows, whose country
@@ -338,71 +461,97 @@ def grown(m):
 
 # ---------------------------------------------------------------- what stands where at a node
 
-def places(m, steep):
-    """Banner, captain, camps, yard and plots: level, dry, off the road, and never in each other's way."""
-    h, laid = m['h'], {}
-    d_road = np.full(h.shape, 1e3, np.float32)
-    for r in m['roads']:
-        win, d, _s, (hf,) = Dr.lie(w, r['x'], r['z'], [r['half']], 60)
-        d_road[win] = np.minimum(d_road[win], np.where(d > 59, 1e3, d - hf))
-    rough = cv2.dilate(h, np.ones((5, 5))) - cv2.erode(h, np.ones((5, 5)))
-    dry = cv2.distanceTransform((~(m['wet'] | (m['inland'] < 12))).astype(np.uint8), cv2.DIST_L2, 5) * CELL
-    busy = []
+# What is built at a node: metres along the front and deep. Rounds are free ground: the banner's, and the captain's camp.
+SIZES = dict(yard=(24, 16), palisade=(16, 6), barracks=(14, 10), workshop=(12, 10), shrine=(9, 9), board=(6, 5))
+ROUNDS = dict(banner=12.0, captain=11.0)
+KINDS = ('barracks', 'workshop', 'palisade', 'shrine', 'board')
 
-    def find(x0, z0, lo, hi, room, off, want, seed, more=lambda x, z: 0.0, rough_most=2.6, reach=None):
-        d = np.hypot(xs - x0, zs - z0)
-        ok = (d >= lo) & (d <= hi) & (d_road > off) & (rough < rough_most) & (dry > room + 3)
-        if reach is not None:
-            ok &= reach
-        for bx, bz, br in busy:
-            ok &= np.hypot(xs - bx, zs - bz) > br + room
-        r, c = np.nonzero(ok)
-        if not len(r):
-            return None
-        X, Z = xs[r, c], zs[r, c]
-        cost = rough[r, c] * 2.0 + np.array([more(a, b) for a, b in zip(X, Z)]) + 1.5 * (1 + fbm(X, Z, SEED + 500 + seed, 40, 2))
-        if want is not None:
-            cost = cost + 0.09 * np.hypot(X - want[0], Z - want[1])
-        i = int(np.argmin(cost))
-        busy.append((float(X[i]), float(Z[i]), room))
-        return round(float(X[i]), 1), round(float(Z[i]), 1)
 
-    look = lambda p, q: round(float(np.arctan2(q[0] - p[0], q[1] - p[1])), 2)
-    from native import reach as walk
-    start = PLACE['threshold']
-    feet = walk(h, (m['inland'] < 2), CELL, (int((start[1] - w.x0) / CELL), int((start[2] - w.z0) / CELL)), 0.7) > 0
-    for i, (id_, x, z, y, r, yaw) in enumerate(NODES):
-        busy.append((x, z, 9))
-        front = (x + 24 * np.sin(np.radians(yaw)), z + 24 * np.cos(np.radians(yaw)))
-        back = (x - 26 * np.sin(np.radians(yaw)), z - 26 * np.cos(np.radians(yaw)))
-        cap = find(x, z, 20, r + 6, 9, 4, back, i, rough_most=1.8) or back
-        yard = find(x, z, 16, r + 14, 9, 1.5, front, 20 + i, rough_most=1.8)
-        plots = []
-        for p in range(5):
-            a = np.radians(yaw) + (p - 2) * 1.05 + 0.5
-            q = find(x, z, 17, r + 16, 7.5, 2, (x + 34 * np.sin(a), z + 34 * np.cos(a)), 40 + 7 * i + p, rough_most=2.2)
-            plots.append(q)
-        assert yard and all(plots), (id_, yard, plots)
+def outline(x, z, yaw, wide, deep, more=0.0):
+    """Corners of a thing that looks along `yaw`: its front lies that way."""
+    f, r = np.array([np.sin(yaw), np.cos(yaw)]), np.array([np.cos(yaw), -np.sin(yaw)])
+    a, b = wide / 2 + more, deep / 2 + more
+    return np.array([np.array([x, z]) + u * a * r + v * b * f for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))], np.float32)
+
+
+def round_(x, z, r):
+    t = np.arange(12) * np.pi / 6
+    return np.stack([x + r * np.sin(t), z + r * np.cos(t)], 1).astype(np.float32)
+
+
+def places(m):
+    """Banner, captain, yard and plots: on level dry ground, off the road, and never in each other's way. The yard lies with its long side to the road."""
+    laid = {}
+    rx, rz, rh = [np.concatenate([r[k] for r in m['roads']]) for k in ('x', 'z', 'half')]
+    # A point every metre and a half is near enough.
+    fine = [H.resample([r['x'], r['z'], r['half']], 1.5) for r in m['roads']]
+    rx, rz, rh = [np.concatenate([f[k] for f in fine]) for k in range(3)]
+    wetness = cv2.distanceTransform((~(m['wet'] | (m['inland'] < 8))).astype(np.uint8), cv2.DIST_L2, 5) * CELL
+    for q, (id_, x, z, y, yaw, lobes) in enumerate(NODES):
+        near = np.hypot(rx - x, rz - z) < 150
+        X, Z, R = rx[near], rz[near], rh[near]
+        road = lambda px, pz: (np.hypot(X[None] - np.atleast_1d(px)[:, None], Z[None] - np.atleast_1d(pz)[:, None]) - R[None]).min(1)
+        nearest = lambda px, pz: int(np.argmin(np.hypot(X - px, Z - pz)))
+        within = -lobed(x, z, lobes, 300 + q)
+        cx, cz = np.mean([l[0] for l in lobes]) + x, np.mean([l[1] for l in lobes]) + z
+        g = np.arange(-78, 79, 3.0)
+        gx, gz = [v.ravel() for v in np.meshgrid(g + cx, g + cz)]
+        good = (at(within, gx, gz) > 3) & (at(wetness, gx, gz) > 14)
+        gx, gz = gx[good], gz[good]
+        away_, front = road(gx, gz), np.array([np.sin(np.radians(yaw)), np.cos(np.radians(yaw))])
+        ahead = (gx - cx) * front[0] + (gz - cz) * front[1]
+        middle = np.hypot(gx - cx, gz - cz)
+        dice = fbm(gx, gz, SEED + 500 + q, 30, 2)
+        built, out = [], {}
+
+        def put(what, cost, clear, face):
+            for i in np.argsort(cost):
+                if clear and away_[i] < clear:
+                    continue
+                px, pz = float(gx[i]), float(gz[i])
+                if what in ROUNDS:
+                    poly_, big, a = round_(px, pz, ROUNDS[what]), round_(px, pz, ROUNDS[what] + 1.5), np.arctan2(face[0] - px, face[1] - pz)
+                else:
+                    if what == 'yard':
+                        k = nearest(px, pz)
+                        a = np.arctan2(X[k] - px, Z[k] - pz)
+                    elif what == 'palisade':
+                        a = np.radians(yaw)
+                    else:
+                        a = np.arctan2(face[0] - px, face[1] - pz)
+                    poly_, big = outline(px, pz, a, *SIZES[what]), outline(px, pz, a, *SIZES[what], 1.5)
+                e = np.concatenate([np.linspace(big[k], big[(k + 1) % len(big)], 8, endpoint=False) for k in range(len(big))])
+                y_ = at(m['h'], np.r_[e[:, 0], 0.5 * (e[:, 0] + px)], np.r_[e[:, 1], 0.5 * (e[:, 1] + pz)])
+                if road(e[:, 0], e[:, 1]).min() < 0.4 or at(within, e[:, 0], e[:, 1]).min() < -1 or np.ptp(y_) > 1.1:
+                    continue
+                if any(cv2.intersectConvexConvex(big, o)[0] > 0 for o in built):
+                    continue
+                built.append(big)
+                out[what] = (round(px, 1), round(pz, 1), round(float(a), 2))
+                return
+            raise AssertionError((id_, what))
+
+        put('yard', np.abs(away_ - 9.5) * 2 + 0.25 * np.hypot(gx - x, gz - z) + 3 * dice, 8.5, None)
+        put('banner', middle + 4 * dice, 12.5, (x, z))
+        put('captain', 0.6 * ahead + 0.25 * middle + 4 * dice, 12, (x, z))
+        b = out['banner'][:2]
+        put('palisade', -0.8 * ahead + np.abs(away_ - 9) + 2 * dice, 6, None)
+        for k, what in enumerate(('barracks', 'workshop', 'shrine', 'board')):
+            put(what, 0.4 * np.abs(np.hypot(gx - b[0], gz - b[1]) - 27) + 0.35 * np.hypot(gx - x, gz - z) + 7 * fbm(gx, gz, SEED + 520 + 9 * q + k, 34, 2), 4, b)
         camps = []
-        if i:
-            ways = [q for q in m['roads'] if id_ in q['ends']]
-            for q in range(3):
-                # Along the roads that lead here, a stone's throw off them, so that one passes them on the way.
-                l = ways[q % len(ways)]
-                s = H.along(l['x'], l['z'])
-                t = 125 + 14 * q if l['ends'][0] == id_ else s[-1] - 125 - 14 * q
-                px, pz = np.interp(t, s, l['x']), np.interp(t, s, l['z'])
-                c = find(x, z, r + 42, 215, 15, 9, (px, pz), 90 + 5 * i + q, rough_most=3.0, reach=feet)
-                if c:
-                    camps.append(c)
-        laid[id_] = dict(x=x, z=z, y=y, r=r, yaw=round(float(np.radians(yaw)), 2), captain=(*cap, look(cap, (x, z))), yard=(*yard, look(yard, (x, z))), plots=[(*p, look(p, (x, z))) for p in plots], camps=[(*c, look(c, (x, z))) for c in camps])
-    return laid, feet, d_road, find
+        for k, (px, pz) in enumerate(m['outside'].get(id_, [])):
+            camps.append((round(px, 1), round(pz, 1), round(float(np.arctan2(X[nearest(px, pz)] - px, Z[nearest(px, pz)] - pz)), 2), 14))
+        reach = max([np.hypot(px - x, pz - z) + 14 for px, pz, *_ in camps] + [np.hypot(dx, dz) + r for dx, dz, r in lobes])
+        laid[id_] = dict(x=x, z=z, y=y, r=round(float(reach)), yaw=round(float(np.radians(yaw)), 2), banner=out['banner'], captain=out['captain'], yard=out['yard'], plots=[(k, *out[k], *SIZES[k]) for k in KINDS], camps=camps)
+    return laid
 
 
 def main():
     m = make()
     who, a, b, wa, crag, steep = grown(m)
-    laid, feet, d_road, find = places(m, steep)
+    laid = places(m)
+    from native import reach as walk
+    feet = walk(m['h'], m['inland'] < 2, CELL, (int((NODES[0][1] - w.x0) / CELL), int((NODES[0][2] - w.z0) / CELL)), 0.7) > 0
     H5, off = np.full((2049, 2049), -34.0, np.float32), 512
     # Far off the sea floor is everywhere the same; round the window it runs out to it.
     out = np.minimum.reduce([xs - w.x0, -w.x0 - xs, zs - w.z0, -w.z0 - zs])
@@ -413,7 +562,7 @@ def main():
     for k in range(off):
         H5[off - 1 - k, off:off + N] = np.maximum(edge - 1.2 * k + 0 * edge, -34)
     big = lambda q, fill, dtype=np.uint8: (lambda A: (A.__setitem__(np.s_[256:256 + 513, 256:256 + 513], q[::2, ::2]), A)[1])(np.full((1025, 1025), fill, dtype))
-    sea = (m['inland'] < 45) & (h < 1.6)
+    sea = (m['inland'] < np.where(zs < -1000, 95, 45)) & (h < 1.6)
     maps = dict(crag=big(crag, 0), biomeA=big(a, BIOMES.index('beach')), biomeB=big(b, BIOMES.index('beach')), biomeW=big(wa, 255), region=big(np.where(m['inland'] > -30, who, 0), 0), lake=big(np.where(sea, 255, 0), 255), calm=big(np.clip(235 * m['calm'], 0, 255), 0))
     maps['lake'][:256, 256:769] = np.where(H5[:512:2, 512:1537:2] < 1, 255, 0)
     for k in ('biomeA', 'biomeB'):
@@ -421,50 +570,49 @@ def main():
     sites = []
     region = lambda x, z: COUNTRIES[int(who[int(round((z - w.z0) / CELL)), int(round((x - w.x0) / CELL))]) - 1]
     names = json.load(open(os.path.join(HERE, 'frontline.names.json')))
-    for id_, x, z, y, r, yaw in NODES:
-        sites.append(dict(id=id_, kind='founding', region=region(x, z), x=x, z=z, yaw=round(float(np.radians(yaw)), 3), r=r - 8, name=names[id_]))
+    for id_, x, z, y, yaw, lobes in NODES:
+        # Nothing grows on the level ground of a node.
+        cx, cz = np.mean([l[0] for l in lobes]) + x, np.mean([l[1] for l in lobes]) + z
+        sites.append(dict(id=id_, kind='founding', region=region(x, z), x=round(float(cx), 1), z=round(float(cz), 1), yaw=round(float(np.radians(yaw)), 3), r=round(float(max(np.hypot(l[0] + x - cx, l[1] + z - cz) + l[2] for l in lobes))), name=names[id_]))
     for c in CROSS:
         if c['half'] > 3.4:
             sites.append(dict(id=f'f_bridge_{len(sites)}', kind='bridge', region=region(c['x'], c['z']), x=round(c['x'], 1), z=round(c['z'], 1), yaw=round(c['yaw'], 3), r=round(c['reach'], 1), level=round(c['deck'], 2)))
     pack.OUT = os.path.join(OUT, 'assets', 'frontline')
     pack.write(H5, maps, m['rivers'], m['roads'], sites, [], dict(biomes=BIOMES, regions=COUNTRIES))
-    ways = [dict(a=r['ends'][0], b=r['ends'][1], long=round(r['long']), paved=r['paved'], points=[(round(float(x), 1), round(float(z), 1)) for x, z in zip(r['x'][::2], r['z'][::2])] + [(round(float(r['x'][-1]), 1), round(float(r['z'][-1]), 1))]) for r in m['roads']]
-    spots = extras(m, feet, d_road, find, region)
-    write_ts(laid, ways, spots)
+    write_ts(laid, m)
     np.savez_compressed(os.path.join(os.environ.get('WORLDGEN_CACHE', '/tmp/worldgen-cache'), 'frontline.npz'), h=h, who=who, a=a, steep=steep, inland=m['inland'], feet=feet)
-    for r in m['roads']:
-        s = np.abs(np.diff(r['level'])) / np.maximum(np.diff(H.along(r['x'], r['z'])), 0.1)
-        print(f"  {r['ends'][0]:>12} - {r['ends'][1]:<12} {r['long']:5.0f} m, steepest {s.max():.2f}")
+    for r in m['ways']:
+        lv = at(m['h'], r['x'], r['z'])
+        s = np.abs(np.diff(lv)) / np.maximum(np.diff(H.along(r['x'], r['z'])), 0.1)
+        print(f"  {r['ends'][0]:>12} - {r['ends'][1]:<12} {r['long']:5.0f} m, steepest {s.max():.2f}, {'ALL REACHED' if at(feet.astype(np.float32), r['x'], r['z']).min() > 0.2 else 'NOT ALL REACHED'}")
+    for id_, l in m['outside'].items():
+        for x, z in l:
+            if at(feet.astype(np.float32), x, z) < 0.9:
+                print('  NOT REACHED:', id_, x, z)
     land = m['inland'] > 8
     walk_ = land & feet
     print(f"  land {land.sum() * 25 / 1e6:.2f} km2, reached on foot {walk_.sum() * 25 / 1e6:.2f} km2; between walkable and wall (0.6 to 1.2): {100 * ((steep > 0.6) & (steep < 1.2) & land & (zs > -900)).sum() / (land & (zs > -900)).sum():.1f} %")
     if '--pictures' in sys.argv:
-        picture(m, laid, spots)
+        picture(m, laid)
 
 
-def extras(m, feet, d_road, find, region):
-    """Dens, the cache behind its climb, the ruin that sleeps: away from every road."""
-    out = {}
-    for id_, x, z, off in (('den_grass', -640, 210, 34), ('den_shoulder', 430, 760, 30), ('ruin', -60, 330, 26)):
-        p = find(x, z, 0, 190, 16, off, (x, z), 200 + len(out), rough_most=3.4, reach=feet)
-        assert p, id_
-        out[id_] = p
-    return out
-
-
-def write_ts(laid, ways, spots):
+def write_ts(laid, m):
+    """packages/shared/src/frontline/laid.ts: what plan.ts gives names to."""
     j = lambda v: json.dumps(v, separators=(', ', ': ')).replace('"', "'")
     head = "/** Made by scripts/worldgen/frontline.py together with the land: do not edit. Metres on the map; the third number of a spot is which way it looks. */\n"
-    rows = [f"  {k}: {{ x: {v['x']}, z: {v['z']}, y: {v['y']}, r: {v['r']}, yaw: {v['yaw']}, captain: {j(v['captain'])}, yard: {j(v['yard'])}, plots: {j(v['plots'])}, camps: {j(v['camps'])} }}," for k, v in laid.items()]
-    rows2 = [f"  {{ a: '{q['a']}', b: '{q['b']}', long: {q['long']}, paved: {'true' if q['paved'] else 'false'}, points: {json.dumps(q['points'], separators=(',', ':'))} }}," for q in ways]
-    text = (head + "type Spot = readonly [x: number, z: number, yaw: number];\nexport interface Laid { x: number; z: number; y: number; r: number; yaw: number; captain: Spot; yard: Spot; plots: readonly Spot[]; camps: readonly Spot[] }\n"
-            + "export const LAID = {\n" + "\n".join(rows) + "\n} satisfies Record<string, Laid>;\n\n"
+    rows = [f"  {k}: {{ x: {v['x']}, z: {v['z']}, y: {v['y']}, r: {v['r']}, yaw: {v['yaw']}, banner: {j(v['banner'])}, captain: {j(v['captain'])}, yard: {j(v['yard'])},\n    plots: {j(v['plots'])}, camps: {j(v['camps'])} }}," for k, v in laid.items()]
+    pts = lambda q: [(round(float(x), 1), round(float(z), 1)) for x, z in zip(q['x'], q['z'])]
+    rows2 = [f"  {{ a: '{q['ends'][0]}', b: '{q['ends'][1]}', long: {round(q['long'])}, paved: {'true' if q['paved'] else 'false'}, points: {json.dumps(pts(q), separators=(',', ':'))} }}," for q in m['ways']]
+    spots = {k: (*[round(v, 1) for v in m['outside'][k][0]], WILDS[k][2]) for k in WILDS}
+    text = (head + "import type { PlotKind } from './types.ts';\n\ntype Spot = readonly [x: number, z: number, yaw: number];\nexport interface Laid { x: number; z: number; y: number; r: number; yaw: number; banner: Spot; captain: Spot; yard: Spot; plots: readonly (readonly [kind: PlotKind, x: number, z: number, yaw: number, w: number, d: number])[]; camps: readonly (readonly [x: number, z: number, yaw: number, r: number])[] }\n"
+            + "export const LAID = {\n" + "\n".join(rows) + "\n} as const satisfies Record<string, Laid>;\n\n"
             + "export interface LaidWay { a: keyof typeof LAID; b: keyof typeof LAID; long: number; paved: boolean; points: readonly (readonly [x: number, z: number])[] }\nexport const LAID_WAYS: readonly LaidWay[] = [\n" + "\n".join(rows2) + "\n];\n\n"
-            + "export const LAID_SPOTS = { " + ", ".join(f"{k}: [{p[0]}, {p[1]}]" for k, p in spots.items()) + " } as const satisfies Record<string, readonly [x: number, z: number]>;\n")
-    open(os.path.join(OUT, 'src', 'frontline', 'laid.ts'), 'w').write(text)
+            + "/** Middle, and metres of level ground round it. */\nexport const LAID_SPOTS = { " + ", ".join(f"{k}: [{p[0]}, {p[1]}, {p[2]}]" for k, p in spots.items()) + " } as const satisfies Record<string, readonly [x: number, z: number, r: number]>;\n")
+    with open(os.path.join(OUT, 'src', 'frontline', 'laid.ts'), 'w') as f:
+        f.write(text)
 
 
-def picture(m, laid, spots):
+def picture(m, laid):
     from atlas import COLOUR
     npz = np.load(os.path.join(os.environ.get('WORLDGEN_CACHE', '/tmp/worldgen-cache'), 'frontline.npz'))
     h, a = npz['h'], npz['a']
@@ -486,7 +634,7 @@ def picture(m, laid, spots):
     names = json.load(open(os.path.join(HERE, 'frontline.names.json')))
     for k, v in laid.items():
         for p in v['plots']:
-            cv2.circle(im, q(p[0], p[1]), 3, (240, 240, 240), -1, cv2.LINE_AA)
+            cv2.circle(im, q(p[1], p[2]), 3, (240, 240, 240), -1, cv2.LINE_AA)
         for p in v['camps']:
             cv2.circle(im, q(p[0], p[1]), 5, (30, 30, 200), -1, cv2.LINE_AA)
         cv2.circle(im, q(v['yard'][0], v['yard'][1]), 4, (60, 200, 240), -1, cv2.LINE_AA)
@@ -494,8 +642,8 @@ def picture(m, laid, spots):
         x, y = q(v['x'], v['z'])
         for col, t in (((0, 0, 0), 4), ((255, 255, 255), 1)):
             cv2.putText(im, f"{list(laid).index(k)} {names[k]}", (x - 50, y - 14), cv2.FONT_HERSHEY_SIMPLEX, .6, col, t, cv2.LINE_AA)
-    for k, p in spots.items():
-        cv2.putText(im, k, q(*p), cv2.FONT_HERSHEY_SIMPLEX, .45, (0, 220, 255), 1, cv2.LINE_AA)
+    for k in WILDS:
+        cv2.putText(im, k, q(*m['outside'][k][0]), cv2.FONT_HERSHEY_SIMPLEX, .45, (0, 220, 255), 1, cv2.LINE_AA)
     cv2.putText(im, '500 m', (20, im.shape[0] - 24), cv2.FONT_HERSHEY_SIMPLEX, .6, (255, 255, 255), 1, cv2.LINE_AA)
     cv2.line(im, (20, im.shape[0] - 14), (260, im.shape[0] - 14), (255, 255, 255), 2)
     to = os.environ.get('WORLDGEN_PICTURES', '/tmp/w-logs/portal')
