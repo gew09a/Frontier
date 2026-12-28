@@ -14,17 +14,17 @@ const AIR = '#42575d';
 export const ABBEY_LOOK: Look = {
   districts: {
     vines: { above: [0.62, 0.72, 0.68], beside: [0.32, 0.38, 0.39], below: [0.20, 0.22, 0.21], haze: AIR, thick: 0.0026, mist: { thick: 0.006, top: 0, thins: 0.11 } },
-    steps: { above: [0.20, 0.19, 0.17], beside: [0.17, 0.16, 0.145], below: [0.13, 0.12, 0.11], haze: '#2b2a26', thick: 0.012 },
+    steps: { above: [0.25, 0.21, 0.16], beside: [0.21, 0.18, 0.14], below: [0.16, 0.14, 0.11], haze: '#2b2a26', thick: 0.010 },
     town: { above: [0.50, 0.58, 0.55], beside: [0.27, 0.30, 0.30], below: [0.20, 0.19, 0.17], haze: AIR, thick: 0.0028, mist: { thick: 0.008, top: 0, thins: 0.13 } },
     mere: { above: [0.52, 0.62, 0.62], beside: [0.28, 0.34, 0.37], below: [0.16, 0.20, 0.22], haze: AIR, thick: 0.0026, mist: { thick: 0.012, top: -1, thins: 0.16 } },
     abbey: { above: [0.54, 0.62, 0.60], beside: [0.30, 0.34, 0.35], below: [0.20, 0.21, 0.21], haze: AIR, thick: 0.0026, mist: { thick: 0.006, top: 1, thins: 0.12 } },
     library: { above: [0.42, 0.38, 0.29], beside: [0.31, 0.28, 0.22], below: [0.24, 0.21, 0.16], haze: '#4a4334', thick: 0.006 },
     church: { above: [0.30, 0.34, 0.38], beside: [0.21, 0.24, 0.27], below: [0.16, 0.17, 0.18], haze: '#36444d', thick: 0.0065 },
     fall: { above: [0.46, 0.58, 0.58], beside: [0.28, 0.37, 0.38], below: [0.20, 0.30, 0.30], haze: '#4a6468', thick: 0.006 },
-    cellar: { above: [0.22, 0.17, 0.14], beside: [0.17, 0.13, 0.11], below: [0.13, 0.10, 0.08], haze: '#2a201a', thick: 0.012 },
+    cellar: { above: [0.34, 0.26, 0.20], beside: [0.27, 0.21, 0.16], below: [0.20, 0.15, 0.12], haze: '#32251c', thick: 0.008 },
     rows: { above: [0.21, 0.25, 0.33], beside: [0.17, 0.20, 0.27], below: [0.13, 0.15, 0.20], haze: '#26313f', thick: 0.0055 },
     dark: { above: [0.13, 0.16, 0.22], beside: [0.10, 0.125, 0.18], below: [0.08, 0.10, 0.14], haze: '#1c2533', thick: 0.008 },
-    bell: { above: [0.24, 0.40, 0.40], beside: [0.17, 0.31, 0.31], below: [0.15, 0.30, 0.30], haze: '#2c4a4c', thick: 0.010 },
+    bell: { above: [0.30, 0.38, 0.38], beside: [0.13, 0.20, 0.21], below: [0.09, 0.19, 0.20], haze: '#1f3639', thick: 0.008 },
   },
   rock: { kind: ROCKS.lime, paint: ROCK_PAINTS.lime, seed: 7, cell: 1.25 },
   hollows: [{ shape: VALLEY, floor: -12, top: 62 }],
@@ -43,15 +43,20 @@ export const ABBEY_LOOK: Look = {
   bare: ['washing', 'dorter', 'refectory', 'kitchen', 'library', 'gatehouse', 'nave', 'crossing', 'choir', 'door', 'gallery', 'screen'],
   lamps: [
     // What the Fall does to everything round it, and what the river lets down along its current.
-    { x: 22, z: -88, at: 5, hue: TEAL, k: 3.2, reach: 46 }, { x: 22, z: -88, at: 26, hue: RIVER, k: 2.2, reach: 70 }, { x: 40, z: 60, at: 48, hue: RIVER, k: 1.4, reach: 70 }, { x: 8, z: 0, at: 46, hue: RIVER, k: 1.5, reach: 80 },
+    { x: 22, z: -88, at: -6, hue: TEAL, k: 1.9, reach: 26 }, { x: 22, z: -88, at: 10, hue: TEAL, k: 2.2, reach: 40 }, { x: 22, z: -88, at: 26, hue: RIVER, k: 2.2, reach: 70 }, { x: 40, z: 60, at: 48, hue: RIVER, k: 1.4, reach: 70 }, { x: 8, z: 0, at: 46, hue: RIVER, k: 1.5, reach: 80 },
     ...([[-22, 40], [-2, 45], [5, 28], [-46, 41], [-66, 44], [30, 38], [-30, 55], [10, 60], [-55, 60], [-14, 17], [-42, 21], [22, 12], [36, 60], [-80, 50]] as const).map(([x, z]) => ({ x, z, up: 2.6, hue: AMBER, k: 1.7, reach: 15, flame: 0.9 })),
     ...([[80, 8], [73, -17], [56, -21], [38, -30], [66, -16]] as const).map(([x, z]) => ({ x, z, up: 2.4, hue: AMBER, k: 1.9, reach: 15, flame: 1.1 })),
     ...([[-34.8, -94.6], [-34.8, -80.4], [-20.2, -94.6], [-20.2, -80.4], [-5.6, -94.6], [-5.6, -80.4], [50, -92], [60, -98]] as const).map(([x, z]) => ({ x, z, up: 2.2, hue: CANDLE, k: 1.6, reach: 14, flame: 0.7 })),
+    // The way in: a fire, tallow in the corners of the steps, and at the second corner the river behind a pane.
+    { x: 83, z: 128, up: 1, hue: AMBER, k: 2.6, reach: 10, flame: 1 }, { x: 81.6, z: 133.2, up: 1.3, hue: CANDLE, k: 1.3, reach: 8, flame: 0.6 }, { x: 101.2, z: 130.2, up: 1.9, hue: TEAL, k: 2.4, reach: 12 },
+    ...([[94, 129.8], [102.6, 122], [100, 113.6], [92, 107.6], [84, 103.6]] as const).map(([x, z]) => ({ x, z, up: 0.6, hue: CANDLE, k: 1.1, reach: 8, flame: 0.6 })),
+    // The Great Cellar: a candle at every pillar, and somebody has left a lamp on in the tun.
+    ...([[-98, -7.2], [-88, -7.2], [-98, 5.2], [-88, 5.2], [-104, -14], [-82, 11]] as const).map(([x, z]) => ({ x, z, up: 2.1, hue: CANDLE, k: 2.1, reach: 15, flame: 0.8 })), { x: -76, z: -1.4, up: 3, hue: AMBER, k: 3, reach: 14, flame: 1 },
     // In the Washing House one lamp hangs over the work; everything else there is the river, through the small door.
     { x: 0.4, z: -47.4, up: 2.7, hue: CANDLE, k: 2.6, reach: 11, flame: 0.7 }, { x: 1, z: -31.4, at: 8, hue: [0.72, 1, 0.92], k: 2.4, reach: 18 }, { x: 0.7, z: -41.4, up: 1.5, hue: [0.72, 1, 0.92], k: 2.2, reach: 10 },
     // Three candles in each stone of the Quiet Rows, none where the beds are empty; and what comes down on Orla through the rock.
     ...([[-35, -134], [-33.0, -144.5], [-36.0, -162.6], [-38.5, -174.3], [-33.8, -190.5], [-18.7, -198.1], [-2.2, -200.3], [11.2, -199.1], [25.6, -197.0], [38, -204]] as const).map(([x, z]) => ({ x, z, up: 1.9, hue: CANDLE, k: 2.6, reach: 17, flame: 0.9 })),
     { x: 42, z: -186, at: 8, hue: RIVER, k: 2, reach: 38 }, { x: 44, z: -172, at: -5, hue: TEAL, k: 0.5, reach: 24 },
   ],
-  great: [...OUTSIDE_AT, ...TERRACES_AT, { kind: 'abbey_rood', x: -0.1, z: -88, y: 9 }, { kind: 'abbey_redline', x: 0, z: 0, y: 0 }],
+  great: [...OUTSIDE_AT, ...TERRACES_AT, { kind: 'abbey_rood', x: -0.1, z: -88, y: 9 }, { kind: 'abbey_redline', x: 0, z: 0, y: 0 }, { kind: 'abbey_lodge_top', x: 84, z: 131, y: 54 }, { kind: 'abbey_stair_vault', x: 0, z: 0, y: 0 }, { kind: 'abbey_stair_window', x: 102.75, z: 130.2, y: 49.3, yaw: -Math.PI / 2 }],
 };
