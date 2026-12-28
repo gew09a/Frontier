@@ -7,7 +7,7 @@
 4. `/page <1 to 14> dawnreach` goes to any of them, with everything before it done and you of the right level. Your quests of Dawnreach are set back for it, nothing else.
 5. The best four: `/page 2` (the roll is read to four thousand straw men, and somebody answers), `/page 6` ("Nobody has ever sent one back"), `/page 11` (you walk with Tom to where one sees his mother's lamp, and read it to him), `/page 12` (the roll, read to the end).
 6. `/event bag`, `dress`, `level`, `wicks`, `knock`: five things one can lend a hand with. The post has burst in the wind; a lady is looking at the garrison through a glass; a pot has to go to nobody in the willows without spilling; somebody very polite is putting out the lamps; and somebody knocks at a door, and everybody says that it is the wind.
-7. Whoever has been on his own for five or six minutes is looked for by one of seventeen people: `/event aloud`, `noon`, `left`, `clara`, `poplars`, `chin`, `spade`, `sweeps` are some of them. Stand still, or walk on. Before this there was nobody in the whole country.
+7. Whoever has been on his own for five or six minutes is looked for by one of twenty-two people: `/event aloud`, `noon`, `left`, `clara`, `poplars`, `chin`, `spade`, `sweeps` are some of them, and from 22 on `coat`, `gazette`, `sizes`, `kettle`, `twice`. Stand still, or walk on. Before this there was nobody in the whole country.
 8. Thirteen of the seventeen quests one meets on the first pass were there before and only have a line more. Three are new, and one new man, who is dead.
 9. The last page goes to the gate of Haysend, in the Amberveldt, where they shout such things out loud. And there is another war in the Highmarch, Jonquil says.
 10. What is not new yet: the land. It is being shaped anew, and the places are looked at and dressed after that.
@@ -56,7 +56,7 @@ Nine evenings each time, from level 19 on, on foot: warrior, mage and ranger, th
 | offered two levels below him | 0 | 3 to 9 | 1 to 3 |
 
 **What does not pass:**
-- **Every evening has one stretch of 11 to 24 minutes without anybody.** Ten were wanted.
+- **Every evening has one stretch of 11 to 24 minutes without anybody.** Ten were wanted. It lies at the end, where he has met nearly everybody; five more people have been added for that since, which has not been measured.
 - **Reading is 12 to 13 % in most evenings,** a little over the 12. The offers are as long as those of the other countries now, but there is much to say goodbye to here.
 - **One of nine did not bring Tom to the stone:** he fell on the way, and the scripted player did not find his way back to Tom. That was the script's fault and is mended, but not played again.
 - One evening of the first round broke off (the scripted player stood still) and is left out of its lines on events, reading and offers.
