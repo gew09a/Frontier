@@ -5,6 +5,7 @@ import { createFrameMeter } from '../debug/frameLog.ts';
 import { isHud, isMate, storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
 import { ensureLand } from '../net/land.ts';
+import { socketPath } from './worlds.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
 import { createOrbitCamera } from '../render/camera.ts';
 import { lensWorld } from '../render/lensWorld.ts';
@@ -89,7 +90,7 @@ export function createGame(o: GameOptions) {
   const groundHeight = (x: number, z: number) => zone.height(onSheet(x, state.me?.sheet), z);
 
   const core = createCore({
-    url: defaultSocketUrl(import.meta.env.MODE !== 'production' && o.params.lag ? '/ws-lag' : '/ws'),
+    url: defaultSocketUrl(import.meta.env.MODE !== 'production' && o.params.lag ? '/ws-lag' : socketPath()),
     zone, camera: orbit,
     input: {
       get forward() { return input.forward; },

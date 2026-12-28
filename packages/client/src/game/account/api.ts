@@ -1,7 +1,8 @@
+import { apiPath } from '../worlds.ts';
 import { CLASS_IDS, type ClassId, type FeedbackRequest, type FrameReport, type ZoneId } from '@frontier/shared';
 
 /** HTTP side of the game: accounts and characters. Everything in the world itself goes over the socket. */
-export interface ServerInfo { ephemeral: boolean; dev: boolean; /** Where new characters begin. */ startZone: ZoneId; /** It wants to be told how smoothly we run; see debug/frameLog.ts. */ frames?: boolean }
+export interface ServerInfo { ephemeral: boolean; dev: boolean; /** Where new characters begin. */ startZone: ZoneId; /** It wants to be told how smoothly we run; see debug/frameLog.ts. */ frames?: boolean; /** The worlds that can be reached through this server. */ worlds?: string[] }
 export interface Account { id: string; username: string }
 export interface Character { id: string; name: string; classId: ClassId; level: number; zone: ZoneId; createdAt: string; lastPlayedAt: string | null; /** Slot → look. */ gear: Readonly<Record<string, string>> }
 export interface Roster { characters: Character[]; max: number }
@@ -49,7 +50,7 @@ export function createAccountApi(send: Fetch = (url, init) => fetch(url, init)):
     if (body !== undefined) headers['content-type'] = 'application/json';
     let res: Response;
     try {
-      res = await send(path, { method, headers, signal: AbortSignal.timeout(TIMEOUT_MS), ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+      res = await send(apiPath(path), { method, headers, signal: AbortSignal.timeout(TIMEOUT_MS), ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
     } catch (err) {
       throw new ApiError('unavailable', err instanceof Error ? err.message : 'no answer');
     }

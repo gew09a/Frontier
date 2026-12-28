@@ -11,6 +11,9 @@ const frozen = process.env.CLIENT_NO_HMR === '1';
 const proxy = {
   '/ws-lag': { target: `ws://127.0.0.1:${lagPort}`, ws: true, rewrite: () => '/ws' },
   '/ws': { target: `ws://127.0.0.1:${serverPort}`, ws: true },
+  // The second world: a server behind the first one (server neighbour.ts).
+  '/frontline/ws': { target: `ws://127.0.0.1:${serverPort}`, ws: true },
+  '/frontline/api': { target: `http://127.0.0.1:${serverPort}` },
   '/api': { target: `http://127.0.0.1:${serverPort}` },
 };
 const port = Number(process.env.CLIENT_PORT ?? 5173);

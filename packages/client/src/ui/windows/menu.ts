@@ -1,3 +1,4 @@
+import { AT_HOME } from '@frontier/shared';
 import { schooling } from '../logic/schooling.ts';
 import { div, h, keepFocusOut, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
@@ -46,7 +47,7 @@ export function createMenu(ui: Ui, openMap: () => void, openTown: () => void): P
   return {
     update() {
       const { state } = ui.g;
-      town(state.zone === 'continent'); finds(state.zone === 'continent');
+      town(AT_HOME && state.zone === 'continent'); finds(AT_HOME && state.zone === 'continent');
       map(state.world !== null || state.zone === 'briarvale' || state.zone === 'continent');
       const waiting = state.friends?.asks.length ?? 0;
       if (waiting !== asks) { asks = waiting; forAsks.text(String(asks)); forAsks.shown(asks > 0); }

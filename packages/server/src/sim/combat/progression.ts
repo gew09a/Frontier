@@ -42,6 +42,7 @@ function addDeeds(zone: Zone, p: PlayerEntity, amt: number, reason: 'kill' | 'qu
 export function setDeeds(zone: Zone, p: PlayerEntity, deeds: number): void {
   const was = rankOf(p.self.xp), before = p.build.known;
   p.self.xp = deeds;
+  p.front = { ...p.front ?? { mastery: {} }, deeds };
   const rank = rankOf(deeds);
   if (rank === was) return;
   refreshBuild(p);

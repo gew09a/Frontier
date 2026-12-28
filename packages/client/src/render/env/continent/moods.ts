@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { PAINTED } from '../../materials/look.ts';
-import { REGION_IDS, biomeAt, placeIn, planOf, regionAt, type BiomeId, type RegionId, type WeatherKind } from '@frontier/shared';
+import { WORLD, REGION_IDS, biomeAt, placeIn, planOf, regionAt, type BiomeId, type RegionId, type WeatherKind } from '@frontier/shared';
 import { HEAVY } from '../showers.ts';
+import { FRONT_MOODS } from '../../frontline/moods.ts';
 
 /**
  * The light of every country, as it is at noon. What the hour does to it is worked out in day.ts.
@@ -79,7 +80,9 @@ const BOLD_MOODS: Readonly<Partial<Record<RegionId, Partial<Mood>>>> = {
   wyrmspine: { keep: 0.84, tint: '#f4ede6', haze: '#cdb29c', mid: '#aeb0b8', sun: '#ffdcb2', sunI: 3.9 },
   riven: { keep: 0.92, tint: '#f0e6f7', haze: '#9680b6', mid: '#7a6cac' },
 };
-export const MOODS: Readonly<Record<RegionId | 'sea', Mood>> = PAINTED ? Object.fromEntries(Object.entries(PLAIN_MOODS).map(([id, v]) => [id, { ...v, ...BOLD_MOODS[id as RegionId] }])) as unknown as typeof PLAIN_MOODS : PLAIN_MOODS;
+const OURS: Readonly<Record<RegionId | 'sea', Mood>> = PAINTED ? Object.fromEntries(Object.entries(PLAIN_MOODS).map(([id, v]) => [id, { ...v, ...BOLD_MOODS[id as RegionId] }])) as unknown as typeof PLAIN_MOODS : PLAIN_MOODS;
+/** With those of the other world, where that is played. */
+export const MOODS: typeof OURS = WORLD.countries ? { ...OURS, ...Object.fromEntries(Object.entries(FRONT_MOODS).map(([id, v]) => [id, m(v)])) } : OURS;
 
 /** A place that has a light of its own within its country: `region:area`. The rest it has from the country. */
 const down = (over: Partial<Mood>): Mood => ({ ...MOODS.hollowdown, ...over }), fen = (over: Partial<Mood>): Mood => ({ ...MOODS.sallowfen, ...over });

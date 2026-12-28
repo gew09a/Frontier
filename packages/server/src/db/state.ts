@@ -4,6 +4,7 @@ import type { QuestLogState, RewardRecord } from '../world/types.ts';
 import type { CraftState, Made } from '@frontier/shared/crafts';
 import type { FindLog } from '../world/finds/log.ts';
 import type { TaleLog } from '../world/vale/tales.ts';
+import type { FrontPerson } from '../world/frontline/types.ts';
 
 /** What survives a restart, as plain data. Everything else about a player starts fresh. */
 export interface CharacterState {
@@ -36,6 +37,8 @@ export interface CharacterState {
   bar: ActionBar | null;
   /** Rewards from the time away that have been paid since entering the world. Replaced as a whole. */
   claimed: readonly string[];
+  /** Second world only: deeds and what he has woken (world/frontline/types.ts). Shared and replaced as a whole. */
+  front?: FrontPerson | null;
 }
 
 /** Earned while offline, and not collected yet. */
@@ -66,13 +69,13 @@ export function captureState(p: PlayerEntity): CharacterState {
     // A place inside a private copy means nothing once the copy is gone: stored is the doorstep.
     level: p.level, xp: Math.round(p.self.xp), zone: p.outside?.zone ?? p.zoneId,
     at: p.outside ? { x: p.outside.x, z: p.outside.z, yaw: p.outside.yaw } : { x: p.move.x, z: p.move.z, yaw: Math.atan2(Math.sin(p.move.yaw), Math.cos(p.move.yaw)) },
-    hp: p.state !== 'dead' ? p.hp : p.outside ? Math.ceil(p.stats.maxHp * 0.4) : 0, resource: p.self.res, inv: p.inv, bank: p.bank, quests: p.quests, tales: p.tales, skills: p.skills, seen: p.seen, ways: p.ways, finds: p.finds, crafts: p.crafts, talents: p.talents, bar: p.barSaved ? p.self.bar : null, claimed: p.claimedRewards,
+    hp: p.state !== 'dead' ? p.hp : p.outside ? Math.ceil(p.stats.maxHp * 0.4) : 0, resource: p.self.res, inv: p.inv, bank: p.bank, quests: p.quests, tales: p.tales, skills: p.skills, seen: p.seen, ways: p.ways, finds: p.finds, crafts: p.crafts, talents: p.talents, bar: p.barSaved ? p.self.bar : null, claimed: p.claimedRewards, ...(p.front ? { front: p.front } : {}),
   };
 }
 
 /** Anything worth a periodic save. Standing still and full costs nothing. */
 export function hasChanged(a: CharacterState, b: CharacterState): boolean {
-  return a.level !== b.level || a.inv !== b.inv || a.bank !== b.bank || a.quests !== b.quests || a.tales !== b.tales || a.skills !== b.skills || a.seen !== b.seen || a.ways !== b.ways || a.finds !== b.finds || a.crafts !== b.crafts || a.talents !== b.talents || a.bar !== b.bar || a.claimed !== b.claimed || a.xp !== b.xp || a.zone !== b.zone || (a.hp === 0) !== (b.hp === 0)
+  return a.level !== b.level || a.front !== b.front || a.inv !== b.inv || a.bank !== b.bank || a.quests !== b.quests || a.tales !== b.tales || a.skills !== b.skills || a.seen !== b.seen || a.ways !== b.ways || a.finds !== b.finds || a.crafts !== b.crafts || a.talents !== b.talents || a.bar !== b.bar || a.claimed !== b.claimed || a.xp !== b.xp || a.zone !== b.zone || (a.hp === 0) !== (b.hp === 0)
     || Math.abs((a.hp ?? 0) - (b.hp ?? 0)) >= 1 || Math.abs((a.resource ?? 0) - (b.resource ?? 0)) >= 1
     || !a.at || !b.at || Math.hypot(a.at.x - b.at.x, a.at.z - b.at.z) > 0.01 || Math.abs(a.at.yaw - b.at.yaw) > 0.01;
 }

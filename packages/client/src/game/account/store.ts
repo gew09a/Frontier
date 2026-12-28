@@ -1,3 +1,4 @@
+import { worldKey } from '../worlds.ts';
 /** Who is logged in on this browser. Never the password: only the token the server can revoke. */
 export interface SavedSession { token: string; username: string }
 
@@ -11,7 +12,7 @@ export interface SessionStore {
   rememberCharacter(id: string): void;
 }
 
-const SESSION_KEY = 'frontier.session', CHARACTER_KEY = 'frontier.character';
+const SESSION_KEY = 'frontier.session', CHARACTER_KEY = worldKey('frontier.character');
 
 type Shelf = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 

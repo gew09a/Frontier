@@ -1,0 +1,44 @@
+import { AT_HOME, WORLD, WORLDS, isWorldId, type WorldId } from '@frontier/shared';
+import { div, h } from '../ui/dom.ts';
+import { reload } from './looks.ts';
+import './worlds.css';
+
+/**
+ * The game's two worlds, as the page knows them. Which one this page is has been settled before its first module ran
+ * (index.html): most of a world's data is laid out while modules are loaded, so the other one is a page loaded anew.
+ * Remembered twice: by the tab, which comes back to where it was after a reload, and by the browser, for the next visit.
+ */
+const KEY = 'frontier.game';
+/** Where the server of this world answers: the first one's own address, or behind it (server http/neighbour.ts). */
+const DOOR = AT_HOME ? '' : `/${WORLD.id}`;
+export const apiPath = (path: string): string => DOOR + path;
+export const socketPath = (path = '/ws'): string => DOOR + path;
+/** What belongs to one world only is remembered under a name of its own. The Aldermark's are what they always were. */
+export const worldKey = (key: string): string => (AT_HOME ? key : `${key}.${WORLD.id}`);
+
+export function goTo(id: WorldId): void {
+  if (id === WORLD.id) return;
+  for (const shelf of [() => localStorage, () => sessionStorage]) try { shelf().setItem(KEY, id); } catch { /* then the address says it */ }
+  const url = new URL(location.href); url.searchParams.delete('world');
+  // Where nothing can be kept, only the address is left to tell the next page.
+  try { if (sessionStorage.getItem(KEY) !== id) url.searchParams.set('world', id); } catch { url.searchParams.set('world', id); }
+  history.replaceState(null, '', url);
+  reload();
+}
+
+/** Whether there is a second world behind this server. Asked of the first one, also from a page of the second. */
+let there: Promise<boolean> | null = null;
+export const hasSecond = (): Promise<boolean> => (there ??= fetch('/api/config', { cache: 'no-store', signal: AbortSignal.timeout(8000) }).then(async (r) => r.ok && ((await r.json()) as { worlds?: unknown[] }).worlds?.some((w) => w !== 'aldermark' && isWorldId(w)) === true).catch(() => { there = null; return !AT_HOME; }));
+
+const LINE: Readonly<Record<WorldId, string>> = { aldermark: WORLDS.aldermark.blurb, frontline: WORLDS.frontline.blurb };
+/** Two clear choices, for the top of the start screen. Nothing at all where there is only one world. */
+export function createWorldChoice(parent: Element): HTMLElement {
+  const el = div('worlds', parent); el.setAttribute('role', 'radiogroup'); el.setAttribute('aria-label', 'Which world'); el.hidden = true;
+  for (const id of Object.keys(WORLDS) as WorldId[]) {
+    const on = id === WORLD.id, b = h('button', `worlds__one worlds__one--${id} ${on ? 'is-on' : ''}`, el, { type: 'button', role: 'radio', 'aria-checked': String(on) });
+    div('worlds__name', b, WORLDS[id].name); div('worlds__line', b, LINE[id]);
+    b.addEventListener('click', () => { if (on) return; el.classList.add('is-going'); b.classList.add('is-on'); goTo(id); });
+  }
+  void hasSecond().then((yes) => { el.hidden = !yes; });
+  return el;
+}

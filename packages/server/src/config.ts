@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
-import { ZONES, type ZoneId } from '@frontier/shared';
+import { AT_HOME, ZONES, type ZoneId } from '@frontier/shared';
 import { nameKey } from '@frontier/shared/validation';
+import { worldUrl } from './db/worldSchema.ts';
 
 /** Put in by scripts/bundle.mjs. */
 declare const __BUILT_AT__: number | undefined;
@@ -47,6 +48,8 @@ export interface ServerConfig {
   adminToken: string | null;
   /** The dungeon master. */
   dm: DmConfig;
+  /** Start the second world beside this one (neighbour.ts). Off unless somebody asks for it: it wants a quarter of a gigabyte more. */
+  secondWorld: boolean;
   /** Where a client in development writes down once a minute how smoothly it ran. Null: nowhere, and nobody is asked. */
   frameLog: string | null;
   /** Built client to serve, or null (Vite serves it in dev). */
@@ -140,7 +143,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
     production,
     ephemeral,
     startZone: zone(env, 'START_ZONE', 'briarvale'),
-    databaseUrl: ephemeral ? null : env.DATABASE_URL || null,
+    databaseUrl: ephemeral ? null : worldUrl(env.DATABASE_URL),
     autoMigrate: flag(env, 'AUTO_MIGRATE', !production),
     builtAt: typeof __BUILT_AT__ === 'number' ? __BUILT_AT__ : 0,
     waitForWorld: flag(env, 'WAIT_FOR_WORLD', production),
@@ -161,6 +164,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
       everyDays: days(env, 'DM_EVERY_DAYS', production ? 7 : DM_DEFAULTS.everyDays),
       openAiKey: env.OPENAI_API_KEY?.trim() || null, openAiModel: env.OPENAI_MODEL || DM_DEFAULTS.openAiModel, openAiBaseUrl: apiAddress(env, 'OPENAI_BASE_URL', DM_DEFAULTS.openAiBaseUrl),
     },
+    secondWorld: AT_HOME && flag(env, 'SECOND_WORLD', false),
     frameLog: flag(env, 'DEV_COMMANDS', !production) ? fileURLToPath(new URL('../../../perf.log', import.meta.url)) : null,
     staticDir: production ? fileURLToPath(new URL('../../client/dist', import.meta.url)) : null,
   };

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { helperName } from '@frontier/shared';
 import { PLAIN_NAME } from '../../graphics.ts';
 import { joiner, MODELS, MODELS_NAME } from '../../materials/kitPage.ts';
 import type { RawPage } from '../kit/modelled/glb.ts';
@@ -51,7 +52,7 @@ export const goodsOf = (c: Cast): ArrayBuffer[] => [...Object.values(c.a).map((b
 
 interface Order { o: ToFoundry; done: (g: THREE.BufferGeometry) => void; sent: boolean }
 /** Its name says for which of the worlds it casts: it cannot see how the page was opened. */
-const hire = (carving: boolean): Worker => new Worker(new URL('./helpers.worker.ts', import.meta.url), { type: 'module', name: PAINTED ? `foundry${WAY_NAME}${PLAIN_NAME}${carving ? MODELS_NAME : ''}` : `foundry classic${carving ? MODELS_NAME : ''}` });
+const hire = (carving: boolean): Worker => new Worker(new URL('./helpers.worker.ts', import.meta.url), { type: 'module', name: helperName(PAINTED ? `foundry${WAY_NAME}${PLAIN_NAME}${carving ? MODELS_NAME : ''}` : `foundry classic${carving ? MODELS_NAME : ''}`) });
 
 /**
  * Carved parts (kit/modelled) are put together by the helper as well, and it reads and packs their page. This side fetches their shapes, too, for when

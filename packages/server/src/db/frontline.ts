@@ -1,0 +1,49 @@
+import { z } from 'zod';
+import { NODE_IDS, type Convoy, type NodeId, type NodeState, type WarState } from '@frontier/shared/frontline';
+import type { FrontChange, FrontPerson, FrontSaved } from '../world/frontline/types.ts';
+import type { Sql } from './database.ts';
+import { quarantine, sift } from './rows.ts';
+
+/** The second world's war as rows (migrations/frontline). What the war itself makes of a state is its own business; here only its shape is checked. */
+const num = z.number().finite(), goods = z.record(z.string().max(32), num), share = z.record(z.string().max(32), num);
+const nodeState = z.object({
+  phase: z.enum(['enemy', 'contested', 'staging', 'front', 'pacified']), since: num, until: num.nullable(), weak: num, captain: z.enum(['hidden', 'out', 'dead']), alert: num, garrison: num, growth: z.number().int().min(0).max(3), goods, plots: share,
+}).loose();
+const nodeId = z.enum(NODE_IDS as unknown as [NodeId, ...NodeId[]]);
+const convoy = z.object({ id: z.number().int(), kind: z.enum(['pioneers', 'supply', 'raiders', 'warband', 'siege']), from: nodeId, to: nodeId, via: z.array(nodeId).max(9), at: num, mps: num, count: num, load: goods, halted: z.boolean() }).loose();
+const why = (r: { success: boolean; error?: z.ZodError }): string | null => (r.success ? null : (r.error?.issues[0]?.message ?? 'not valid').slice(0, 300));
+
+/** Null: nothing has been saved yet, the war begins. */
+export async function readFront(sql: Sql, log: (line: string) => void): Promise<FrontSaved | null> {
+  const land = (await sql<{ alert: number; budget: WarState['budget']; now: number; next: number; more: Record<string, unknown> }>('select alert, budget, now, next, more from front_land')).rows[0];
+  if (!land) return null;
+  const nodes = sift((await sql<{ id: NodeId; state: unknown }>('select id, state from front_nodes order by id')).rows, (r) => why(nodeState.safeParse(r.state)));
+  await quarantine(sql, 'front_nodes', nodes.bad.map((b) => ({ key: b.row.id, problem: b.problem })), null, log);
+  const convoys = sift((await sql<{ id: number; state: unknown }>('select id, state from front_convoys order by id')).rows, (r) => why(convoy.safeParse(r.state)));
+  await quarantine(sql, 'front_convoys', convoys.bad.map((b) => ({ key: String(b.row.id), problem: b.problem })), null, log);
+  return { nodes: Object.fromEntries(nodes.good.map((r) => [r.id, r.state as NodeState])), convoys: convoys.good.map((r) => r.state as Convoy), alert: land.alert, budget: land.budget, now: land.now, next: land.next, more: land.more };
+}
+
+/** Runs inside the transaction that also stores the world. */
+export async function writeFront(sql: Sql, c: FrontChange): Promise<void> {
+  const nodes = Object.entries(c.nodes ?? {}).map(([id, state]) => ({ id, state }));
+  if (nodes.length > 0) await sql('insert into front_nodes (id, state) select id, state from jsonb_to_recordset($1::jsonb) as n(id text, state jsonb) on conflict (id) do update set state = excluded.state, updated_at = now()', [JSON.stringify(nodes)]);
+  if (c.convoys) {
+    await sql('delete from front_convoys where not (id = any($1::integer[]))', [c.convoys.map((v) => v.id)]);
+    if (c.convoys.length > 0) await sql('insert into front_convoys (id, state) select id, state from jsonb_to_recordset($1::jsonb) as v(id integer, state jsonb) on conflict (id) do update set state = excluded.state', [JSON.stringify(c.convoys.map((state) => ({ id: state.id, state })))]);
+  }
+  await sql(
+    `insert into front_land (alert, budget, now, next, more) values ($1, $2, $3, $4, $5)
+     on conflict (id) do update set alert = excluded.alert, budget = excluded.budget, now = excluded.now, next = excluded.next, more = excluded.more`, [c.alert, JSON.stringify(c.budget), c.now, c.next, JSON.stringify(c.more ?? {})]);
+  if (c.history?.length) await sql('insert into front_history (node, kind, text) select node, kind, text from jsonb_to_recordset($1::jsonb) as h(node text, kind text, text text)', [JSON.stringify(c.history)]);
+}
+
+/** What a character is in this war: deeds and what he has woken. Read and written with him, in his own transaction. */
+const mastery = z.record(z.string().max(80), num);
+export async function readFrontPerson(sql: Sql, characterId: string): Promise<FrontPerson> {
+  const r = (await sql<{ deeds: number; mastery: unknown }>('select deeds, mastery from front_people where character_id = $1', [characterId])).rows[0], m = mastery.safeParse(r?.mastery ?? {});
+  return { deeds: r?.deeds ?? 0, mastery: m.success ? m.data : {} };
+}
+export async function writeFrontPerson(sql: Sql, characterId: string, p: FrontPerson): Promise<void> {
+  await sql('insert into front_people (character_id, deeds, mastery) values ($1, $2, $3) on conflict (character_id) do update set deeds = excluded.deeds, mastery = excluded.mastery', [characterId, p.deeds, JSON.stringify(p.mastery)]);
+}

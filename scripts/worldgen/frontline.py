@@ -422,7 +422,7 @@ def main():
     region = lambda x, z: COUNTRIES[int(who[int(round((z - w.z0) / CELL)), int(round((x - w.x0) / CELL))]) - 1]
     names = json.load(open(os.path.join(HERE, 'frontline.names.json')))
     for id_, x, z, y, r, yaw in NODES:
-        sites.append(dict(id=id_, kind='founding', region=region(x, z), x=x, z=z, yaw=round(float(np.radians(yaw)), 3), r=r - 8, name=names[id_]))
+        sites.append(dict(id=id_, kind='camp', region=region(x, z), x=x, z=z, yaw=round(float(np.radians(yaw)), 3), r=r - 8, name=names[id_]))
     for c in CROSS:
         if c['half'] > 3.4:
             sites.append(dict(id=f'f_bridge_{len(sites)}', kind='bridge', region=region(c['x'], c['z']), x=round(c['x'], 1), z=round(c['z'], 1), yaw=round(c['yaw'], 3), r=round(c['reach'], 1), level=round(c['deck'], 2)))

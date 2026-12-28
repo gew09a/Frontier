@@ -7,6 +7,10 @@
     <title>Frontier</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 28 7v8c0 8-5 13-12 15C9 28 4 23 4 15V7z' fill='%231d1827' stroke='%23d79f45' stroke-width='2.500'/%3E%3C/svg%3E" />
     <script>
+      // Which of the game's two worlds this page is (game/worlds.ts): said before the first module runs, because most of a world is laid out by then.
+      try { frontierWorld = new URLSearchParams(location.search).get('world') || sessionStorage.getItem('frontier.game') || localStorage.getItem('frontier.game') || undefined; } catch (e) { /* a browser that keeps nothing: the old one */ }
+    </script>
+    <script>
       // A part of the page that does not arrive, because the server is just being replaced: without it there is no game, and nobody else is there yet to try again.
       addEventListener('error', function (e) {
         if (!e.target || !/^(SCRIPT|LINK)$/.test(e.target.tagName) || window.again) return;
