@@ -74,6 +74,8 @@ export function hutsOf(f: Form): Hut[] {
   ];
   built.set(f, l); return l;
 }
+/** A table with three seats, beside the place where one sees furthest. */
+export function tableSpot(f: Form): { x: number; y: number; z: number } | null { const s = f.runner?.shelf; if (!s) return null; const a = s.view + 0.62; return { x: s.x + sin(a) * 16.8, y: s.y, z: s.z + cos(a) * 16.8 }; }
 /** Nobody goes over the edge who only walks. */
 const HOLDS_FROM = 1.3;
 export function collidersOf(f: Form): Collider[] {
@@ -90,7 +92,8 @@ export function collidersOf(f: Form): Collider[] {
   }
   const r = f.runner; if (!r) return out;
   for (const s of parapetOf(f)) if (s.drop > HOLDS_FROM) put(s.x, s.z, 0.55, 1.5, 'giant_leaf');
-  for (const h of hutsOf(f)) put(h.x, h.z, h.r + 0.1, 3, 'giant');
+  for (const h of hutsOf(f)) put(h.x, h.z, h.r * 1.08 + 0.1, 3, 'giant');
+  { const t = tableSpot(f)!; put(t.x, t.z, 0.7, 0.8, 'giant_leaf'); }
   // Her bark beside the road, at the height of whoever walks there.
   for (let a = r.from; a < r.to + 0.45; a += 0.028) { const y = a > r.to ? r.shelf.y : runnerHigh(r, a), o = Math.max(barkOut(f, a, y + 0.6), barkOut(f, a, y + 2.2)), x = X + sin(a) * (o - 0.95), z = Z + cos(a) * (o - 0.95); if (o > 20 && giantFloor(X + sin(a) * o, Z + cos(a) * o) > -1e9) put(x, z, 1.0, 9, 'giant'); }
   return out;

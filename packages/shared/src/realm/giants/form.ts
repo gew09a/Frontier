@@ -39,7 +39,7 @@ interface Own { legs: readonly number[]; /** Which way the boughs go, and how hi
 const OWN: Readonly<Record<string, Own>> = {
   // Two great gates: to the north-east, where one comes over the pass, and to the south-west, down into the country.
   // No bough towards the pass: from there one sees all of her, and the road going up.
-  first: { legs: [28, 62, 92, 114, 168, 205, 245, 282, 352], arms: [[8, 80], [36, 64], [64, 82], [92, 70], [208, 100], [226, 102], [242, 60], [262, 102], [277, 62], [293, 103], [308, 58], [323, 76], [338, 60], [353, 78]], runner: { from: 135, to: 252, up: 26.5, shelf: { at: 279, out: 46, r: 23, view: 316 } } },
+  first: { legs: [28, 62, 92, 114, 168, 205, 245, 282, 352], arms: [[8, 80], [36, 64], [64, 82], [92, 70], [208, 100], [226, 102], [242, 60], [262, 102], [277, 62], [293, 103], [303, 60], [323, 77], [338, 60], [353, 78]], runner: { from: 135, to: 252, up: 26.5, shelf: { at: 279, out: 46, r: 23, view: 316 } } },
 };
 const RAD = Math.PI / 180, TURN = Math.PI * 2;
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;

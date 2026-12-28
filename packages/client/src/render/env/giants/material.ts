@@ -52,9 +52,10 @@ outgoingLight += diffuseColor.rgb * vec3( 1.0, 0.56, 0.22 ) * vBark.w * uDark * 
  * She stands in weather of her own: a little more air lies between two of her parts than between other things, or an oak at a stone's throw and she at half a mile would look the same.
  */
 const FAR_OFF = (glsl: string): string => PLAIN ? glsl.replace('void main() {', 'uniform vec3 uFlat;\nvoid main() {').replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', 'gl_FragColor.rgb = mix( gl_FragColor.rgb, uFlat, fogFactor );') : glsl.replace('hazeOf( hazeWay, cameraPosition.y ) )', '1.0 - ( 1.0 - hazeOf( hazeWay, cameraPosition.y ) ) * ( 0.50 + 0.50 * exp( - max( 0.0, length( hazeWay ) - 70.0 ) / 430.0 ) ) )');
-let bark: THREE.MeshToonMaterial | null = null, leaves: THREE.MeshToonMaterial | null = null;
-export function barkMaterial(): THREE.MeshToonMaterial {
-  return (bark ??= createWorldMaterial({ key: 'giant-bark', seeThrough: true, fogBase: 0.3, patch: (s) => {
+let leaves: THREE.MeshToonMaterial | null = null; const barks: (THREE.MeshToonMaterial | undefined)[] = [];
+/** `walked`: what one stands on stays whole; all else opens up between the lens and the player. */
+export function barkMaterial(walked = false): THREE.MeshToonMaterial {
+  return (barks[walked ? 1 : 0] ??= createWorldMaterial({ key: walked ? 'giant-boards' : 'giant-bark', ...(walked ? {} : { seeThrough: true }), fogBase: 0.3, patch: (s) => {
     Object.assign(s.uniforms, giantUniforms, flatUniforms);
     s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec4 aBark;\nvarying vec4 vBark;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBark = aBark;');
     s.fragmentShader = s.fragmentShader.replace('void main() {', `${BARK_PARS}\nvoid main() {`).replace('#include <alphatest_fragment>', `${BARK_PAINT}\n#include <alphatest_fragment>`)

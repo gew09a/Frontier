@@ -83,7 +83,7 @@ function lamp(skin: Skin, l: Lamp, light: (x: number, y: number, z: number) => n
 /** So much further than one can walk on it the shelf goes: a lip of pale flesh, so that from below one sees what it is, and her roots hang where the ground under it ends for whoever comes by. */
 const LIP_M = 3.1;
 function shelf(f: giants.Form, skin: Skin, fine: boolean, light: (x: number, y: number, z: number) => number): void {
-  const s = f.runner!.shelf, bark = layerOf('bark'), moss = layerOf('moss'), A = fine ? 72 : 24, R = s.r + LIP_M, rings = fine ? [0, 0.08, 0.16, 0.24, 0.32, 0.40, 0.48, 0.56, 0.64, 0.72, 0.79, 0.865, 0.90, 0.95, 0.985] : [0, 0.5, 0.865, 0.985], rows: number[][] = [];
+  const s = f.runner!.shelf, bark = layerOf('bark'), moss = layerOf('turf'), A = fine ? 72 : 24, R = s.r + LIP_M, rings = fine ? [0, 0.08, 0.16, 0.24, 0.32, 0.40, 0.48, 0.56, 0.64, 0.72, 0.79, 0.865, 0.90, 0.95, 0.985] : [0, 0.5, 0.865, 0.985], rows: number[][] = [];
   const edge = (a: number): number => 1 + 0.030 * Math.sin(a * 5 + 1) + 0.018 * Math.sin(a * 11), lie = (a: number, t: number): readonly [number, number, number] => { const r = R * t * (t > 0.9 ? edge(a) : 1), x = s.x + Math.sin(a) * r, z = s.z + Math.cos(a) * r, i = Math.min(r, s.r * 0.998), y = Math.max(s.y - 0.4, giants.shelfTop(f, s.x + Math.sin(a) * i, s.z + Math.cos(a) * i)); return [x, r > s.r ? y - 0.10 * (r - s.r) ** 2 : y, z]; };
   // Where the road comes in there is no lip.
   const road = f.runner!, way = Math.atan2(f.giant.x + Math.sin(road.to - 0.05) * giants.runnerOut(road, road.to) - s.x, f.giant.z + Math.cos(road.to - 0.05) * giants.runnerOut(road, road.to) - s.z), open = (a: number): number => 1 - smooth(0.45, 0.22, Math.abs(giants.between(a, way)));
@@ -107,7 +107,7 @@ function rim(f: giants.Form, skin: Skin, fine: boolean, light: (x: number, y: nu
 /** Shelves of the same kind, from as broad as a table to as broad as a house, two or three over each other: where there is one there are others. Nobody gets up to them. */
 function brackets(f: giants.Form, skin: Skin, fine: boolean, light: (x: number, y: number, z: number) => number): void {
   const flesh = layerOf('bone'), k0 = f.giant.thick / 57, r = f.runner, A = fine ? 16 : 7;
-  for (let n = 0; n < 11; n++) {
+  for (let n = 0; n < 11; n += fine ? 1 : 2) {
     const a = n * 2.399 + 0.6 * dice(n * 3.1), y = f.y + mix(33, 150, ((n * 0.618 + 0.13) % 1)); if (r && y < r.high + 14 && a % TAU > r.from - 0.3 && a % TAU < r.shelf.turn + 0.7) continue;
     const out = giants.barkOut(f, a, y) - 2.2 * k0, first = mix(5, 11.5, dice(n * 7.7) ** 1.5) * k0; if (out < 12) continue;
     for (let m = 0; m < 2 + Math.floor(dice(n * 5) * 2); m++) {
@@ -118,14 +118,15 @@ function brackets(f: giants.Form, skin: Skin, fine: boolean, light: (x: number, 
   }
 }
 
-/** All of it: as one sees it who walks there, as from the valley, and for weak machines, where only what one needs to know is there: where the edge is. */
-export function* runnerSteps(f: giants.Form, skin: Skin, grade: 'near' | 'far' | 'plain', lamps: readonly Lamp[], green: Skin): Steps<void> {
+/** All of it: as one sees it who walks there, as from the valley, and for weak machines, where only what one needs to know is there: where the edge is.
+ * `green`: for what is seen from both sides; `boards`: for what one walks on, which never opens up before the lens as a trunk does. */
+export function* runnerSteps(f: giants.Form, skin: Skin, grade: 'near' | 'far' | 'plain', lamps: readonly Lamp[], green: Skin, boards: Skin = skin): Steps<void> {
   const r = f.runner; if (!r) return; const fine = grade === 'near', close = grade !== 'far', light = lampLight(lamps), { x: X, z: Z } = f.giant, line: Line[] = [], step = fine ? 1.9 : 6; let s = 0;
   for (let a = r.from - 0.05; a < r.to + 0.10; a += step / giants.runnerOut(r, a)) { const o = giants.runnerOut(r, a); line.push({ x: X + Math.sin(a) * o, y: giants.runnerHigh(r, a), z: Z + Math.cos(a) * o, a, s }); s += step; }
-  vine(line, skin, fine, 1, light, (x, z) => giants.runnerTop(f, x, z)); yield 0.1;
+  vine(line, boards, fine, 1, light, (x, z) => giants.runnerTop(f, x, z)); yield 0.1;
   const up = upperOf(f), over: Line[] = []; s = 0; for (let i = 0; i < up.length; i += fine ? 1 : 3) { const u = up[i]!, l = over[over.length - 1]; if (l) s += Math.hypot(u.x - l.x, u.y - l.y, u.z - l.z); over.push({ ...u, s }); }
   vine(over, skin, fine, 1, light, null); yield 0.2;
-  shelf(f, skin, fine, light); if (close) rim(f, skin, fine, light); brackets(f, skin, fine, light); yield 0.3;
+  shelf(f, boards, fine, light); if (close) rim(f, skin, fine, light); brackets(f, skin, fine, light); yield 0.3;
   const edge = giants.parapetOf(f); let k = 0;
   for (const q of edge) {
     k++; const ox = Math.sin(q.out), oz = Math.cos(q.out);
@@ -150,5 +151,5 @@ export function* runnerSteps(f: giants.Form, skin: Skin, grade: 'near' | 'far' |
   yield 0.9;
   if (close) for (const l of lamps) if (fine || l.y < r.high + 5) lamp(skin, l, light);
   if (close) giants.hutsOf(f).forEach((h, i) => house(skin, green, h, i, fine, light));
-  if (fine) tableOf(skin, r.shelf.x + Math.sin(r.shelf.view) * 17.5, r.shelf.y, r.shelf.z + Math.cos(r.shelf.view) * 17.5, light);
+  if (fine) { const t = giants.tableSpot(f)!; tableOf(skin, t.x, t.y, t.z, light); }
 }

@@ -16,7 +16,7 @@ import { GRADES, trunkSteps } from './trunk.ts';
 export { loadGiants } from './material.ts';
 
 /** For whoever gets shaders ready before they are needed. */
-export const giantMaterials = (): THREE.Material[] => (giants.giantForms().length ? [barkMaterial(), ...(PLAIN ? [] : [leafMaterial(), floraMaterial()])] : []);
+export const giantMaterials = (): THREE.Material[] => (giants.giantForms().length ? [barkMaterial(), barkMaterial(true), leafMaterial(), floraMaterial()] : []);
 
 /**
  * The giants that stand, drawn. Each of them is there twice: as one sees her who stands at her foot, and with a tenth of that from the road on. Nothing of it is made before somebody is
@@ -47,15 +47,14 @@ export function createGiants(ground: (x: number, z: number) => number): GiantsVi
   const mesh = (g: THREE.BufferGeometry, m: THREE.Material, to: THREE.Group, name: string): void => { const o = new THREE.Mesh(g, m); o.name = name; o.receiveShadow = true; o.matrixAutoUpdate = false; to.add(o); drop.push(() => g.dispose()); };
   let close: 'near' | 'lean' = PLAIN || rules().detail === 0 ? 'lean' : 'near';
   function* make(o: One, what: Made): Steps<void> {
-    const f = o.form, company = giants.companyOf(f), roof = roofOf(f, company, GAPS), lamps = lampsOf(f, ground), skin = createSkin(), green = createSkin(), light = lampLight(lamps);
+    const f = o.form, company = giants.companyOf(f), roof = roofOf(f, company, GAPS), lamps = lampsOf(f, ground), skin = createSkin(), green = createSkin(), boards = what === 'far' ? skin : createSkin(), light = lampLight(lamps);
     yield* trunkSteps(f, skin, GRADES[PLAIN ? 'plain' : what], ground, light);
     for (const c of company) yield* trunkSteps(c, skin, GRADES[PLAIN ? 'plain' : what], ground, () => 0);
-    for (const b of roof.boughs) { boughSkin(b.list, skin, what === 'near' ? 6 : 3, b.of.giant.season); yield 0.6; }
-    yield* runnerSteps(f, skin, what === 'lean' ? 'plain' : what, lamps, green); yield 0.75;
+    if (!PLAIN) for (const b of roof.boughs) { boughSkin(b.list, skin, what === 'near' ? 6 : 3, b.of.giant.season); yield 0.6; }
+    yield* runnerSteps(f, skin, what === 'lean' ? 'plain' : what, lamps, green, boards); yield 0.75;
     if (what !== 'far' && !PLAIN) yield* floraSteps(f, green, roof.gaps, what === 'lean' ? 0.45 : 1, ground, light); yield 0.8;
-    mesh(yield* skin.build(), barkMaterial(), o.groups[what], `giant-bark-${what}`); if (green.faces) mesh(yield* green.build(), floraMaterial(), o.groups[what], `giant-flora-${what}`); yield 0.85;
-    // Where one sees 150 m her crown is out of sight.
-    if (!PLAIN && roof.heaps.length) mesh(yield* leafSteps(f, roof.heaps, roof.gaps, FOLIAGE[what]), leafMaterial(), o.groups[what], `giant-leaves-${what}`);
+    mesh(yield* skin.build(), barkMaterial(), o.groups[what], `giant-bark-${what}`); if (boards !== skin && boards.faces) mesh(yield* boards.build(), barkMaterial(true), o.groups[what], `giant-boards-${what}`); if (green.faces) mesh(yield* green.build(), floraMaterial(), o.groups[what], `giant-flora-${what}`); yield 0.85;
+    const heaps = PLAIN ? roof.heaps.filter((h) => h.roof) : roof.heaps; if (heaps.length) mesh(yield* leafSteps(f, heaps, roof.gaps, FOLIAGE[PLAIN ? 'plain' : what]), leafMaterial(), o.groups[what], `giant-leaves-${what}`);
     if (!o.extra.children.length) {
       o.gaps = roof.gaps; if (lamps.length) { const far = createFarLamps(lamps, worldUniforms.uDark); o.extra.add(far.object); drop.push(far.dispose); }
       if (PLAIN) { const flat = createFlat(flatShape(f, company, roof.heaps)); o.extra.add(flat.object); drop.push(flat.dispose); }

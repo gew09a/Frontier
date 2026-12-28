@@ -78,7 +78,9 @@ export function boughSkin(boughs: readonly Bough[], skin: Skin, round: number, s
 }
 
 export interface Foliage { /** Share of the tufts for a heap of the roof, and how many at least. */ roof: number; least: number; /** Tufts to a heap of middling size, cards to a tuft, how large a card is for its tuft and a tuft for its heap. */ puffs: number; cards: number; size: number; tuft: number; /** Shoots that hang from her. */ hanging: boolean }
-export const FOLIAGE: Readonly<Record<'near' | 'lean' | 'far', Foliage>> = { near: { roof: 0.52, least: 4, puffs: 13, cards: 10, size: 0.56, tuft: 1.06, hanging: true }, lean: { roof: 0.5, least: 3, puffs: 8, cards: 6, size: 0.76, tuft: 1.15, hanging: true }, far: { roof: 0.3, least: 2, puffs: 9, cards: 5, size: 0.78, tuft: 1.12, hanging: false } };
+export const FOLIAGE: Readonly<Record<'near' | 'lean' | 'far' | 'plain', Foliage>> = { near: { roof: 0.52, least: 4, puffs: 13, cards: 10, size: 0.56, tuft: 1.06, hanging: true }, lean: { roof: 0.5, least: 3, puffs: 8, cards: 6, size: 0.76, tuft: 1.15, hanging: true }, far: { roof: 0.3, least: 2, puffs: 9, cards: 5, size: 0.78, tuft: 1.12, hanging: false },
+  // Where one sees 150 m: only what hangs over one's head, in large pieces.
+  plain: { roof: 0.3, least: 2, puffs: 9, cards: 3, size: 1.0, tuft: 1.25, hanging: false } };
 
 /** A heap of the roof is flat, and one sees it from below: fewer do. */
 const tufts = (h: Heap, o: Foliage): number => Math.max(o.least, Math.round(o.puffs * (h.roof ? o.roof : 1) * (h.r / 20) ** 2));
@@ -111,7 +113,7 @@ export function* leafSteps(f: giants.Form, heaps: readonly Heap[], gaps: readonl
         card(x, y, z, half, vx, vy, vz, dice(k * 4.9) * TAU, px, py - ph * 0.3, pz, pr, ph, (px - h.x) / h.r, (py - h.y) / h.h, (pz - h.z) / h.r, tint, h.roof ? mix(0.30, 1, h.open) * mix(0.35, 1, lit) * mix(0.6, 1, dice(q * 5.7 + h.id)) : mix(0.22, 1, h.open) * mix(0.4, 1, up), 0);
       }
     }
-    if (h.id % 6 === 0) yield h.id / heaps.length;
+    if (h.id % 3 === 0) yield h.id / heaps.length;
   }
   for (const v of vines) for (let i = 0; i < v.n; i++) { const t = (i + 0.5) / v.n, a = dice(v.id * 3 + i) * TAU, half = mix(4.6, 1.8, t) * v.r; card(v.x + Math.sin(t * 5 + v.id) * 1.4, v.y - t * v.long, v.z + Math.cos(t * 4 + v.id) * 1.4, half, Math.sin(a), 0.12, Math.cos(a), 0, v.x, v.y - t * v.long, v.z, 6, 6, 0, 0, 0, lerp3(low, body, 0.5 + 0.5 * dice(i + v.id * 7), mix(0.7, 1, t)), 0.8, 1, 1.5); }
   yield 1;
