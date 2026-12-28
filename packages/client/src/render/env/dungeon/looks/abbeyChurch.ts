@@ -99,6 +99,8 @@ const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: num
 export const CHURCH: readonly Work[] = [
   { name: 'nave', paint: 'dry', hide: 150, make: (m) => nave(m, () => hall(m, NAVE)), solids: [{ solid: placed(hallSolid(NAVE), AT.x, FLOOR, AT.z, -Math.PI / 2), box: box(-48, 8, -105, 0, 42, -72) }] },
   { name: 'nave outside', paint: 'wet', make: (m) => nave(m, () => { flank(m, SOUTH, 1, 0, 6); flank(m, NAVE, -1, 0, 6); steep(m, NAVE, 0, 6, 11); }) },
+  // What the front stands before: without it one sees the yard between the shafts beside the door.
+  { name: 'behind the front', paint: 'dry', make: (m) => { for (const [z, long] of [[-78.4, 6.5], [-91.1, 7.1]] as const) m.at(-47.9, 0, z, Math.PI / 2, () => pierced(m, 0, long, FLOOR - 0.5, FLOOR + 15, [], 0.4, STONES.sand, { n: 3 })); } },
   { name: 'west front', paint: 'wet', make: (m) => m.at(-48.7, FLOOR, AT.z - 0.4, -Math.PI / 2, () => front(m, WEST)), solids: [{ solid: placed(frontSolid(WEST), -48.7, FLOOR, AT.z - 0.4, -Math.PI / 2), box: box(-54, 6, -104, -42, 49, -71) }] },
   { name: 'crossing', paint: 'wet', make: (m) => m.at(0, FLOOR, 0, 0, () => crossing(m)) },
   { name: 'choir', paint: 'dry', make: (m) => m.at(0, FLOOR + 0.9, 0, 0, () => choir(m)) },
