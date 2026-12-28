@@ -1,4 +1,4 @@
-import { DUNGEONS, DUNGEON_IDS, dungeonZone, mulberry32, rollItem, shown, type ClassId, type ItemInstance, type Offer, type WireBarter, type WireDungeon, type ZoneId } from '@frontier/shared';
+import { DUNGEONS, DUNGEON_IDS, dungeonZone, groundOf, mulberry32, rollItem, shown, type ClassId, type ItemInstance, type Offer, type WireBarter, type WireDungeon, type ZoneId } from '@frontier/shared';
 import type { PartyMemberView } from '../../game/party/partyState.ts';
 import type { Fake } from './fake.ts';
 import { LAND_SCENES } from './landScenes.ts';
@@ -77,6 +77,13 @@ export const PARTY_SCENES: Record<string, Scene> = {
   /** A boss with a name, a cast on him, frames on the left. */
   hallboss: { ash: 2, freeze: 1100, run(f) { f.player('warrior', 12); inside(f, 0, 14, { bosses: { gudgeon: 'down', scrivener: 'down', precentor: 'fight', cellarer: 'up', abbot: 'up' } }); crew(f); const b = f.enemy('precentor', 1, -5); b.state = 'combat'; b.target = f.state.me.id; b.hp = Math.round(b.maxHp * 0.62); f.target(b); f.aura(b, 'harmony', 0, 0, b.id); f.cast(b, 'e_hymn', 0.4); } },
   hallmap: { freeze: 1200, run(f, at, open) { f.player('warrior', 12); inside(f, 4, -20, { bosses: { gudgeon: 'down', scrivener: 'down', precentor: 'up', cellarer: 'down', abbot: 'up' } }); crew(f); at(150, () => open('KeyM')); } },
+  /** The plan of a wide dungeon after somebody has been everywhere: &id=drowned_abbey &room=<where I stand> &skip=<rooms nobody has seen>. */
+  widemap: { freeze: 19_000, run(f, at, open) {
+    const q = new URLSearchParams(location.search), wid = (q.get('id') ?? id) as typeof id, d = DUNGEONS[wid], g = groundOf(wid), skip = new Set((q.get('skip') ?? '').split(',')), first = d.checkpoints[0]!; f.player('warrior', 12); inside(f, first.x, first.z);
+    const { state } = f as unknown as { state: Record<string, unknown> }; state.zone = wid; state.zoneDef = dungeonZone(d); f.state.dungeon = { ...f.state.dungeon!, id: wid, checkpoint: first.id, bosses: Object.fromEntries(d.bosses.map((b) => [b.id, 'up'])) } as WireDungeon; f.bus.emit({ e: 'local:dungeon', was: null });
+    const spots = d.rooms.filter((r) => !skip.has(r.id)).flatMap((r) => { for (const t of g.tiers) { const { minX, maxX, minZ, maxZ } = t.bounds; for (let i = 0; i < 9000; i++) { const x = minX + ((i * 0.7548777) % 1) * (maxX - minX), z = minZ + ((i * 0.5698403) % 1) * (maxZ - minZ); if (t.at(x, z)?.room.id === r.id) return [{ id: r.id, x, z, sheet: t.sheet }]; } } return []; });
+    const go = (p: { x: number; z: number; sheet: number }): void => { f.stand(p.x, p.z); f.state.me!.sheet = p.sheet; }; spots.forEach((p, i) => at(300 + i * 300, () => go(p))); at(600 + spots.length * 300, () => { go(spots.find((p) => p.id === q.get('room')) ?? spots[0]!); open('KeyM'); });
+  } },
   halldone: { freeze: 1500, run(f, at) { f.player('warrior', 13); inside(f, 0, -16); crew(f); at(200, () => { const was = f.state.dungeon!; f.state.dungeon = { ...was, endedAt: f.state.serverNow(), bosses: Object.fromEntries(Object.keys(was.bosses).map((b) => [b, 'down'])) } as WireDungeon; f.bus.emit({ e: 'local:dungeon', was }); }); } },
   deal: { freeze: 2600, run(f, at) { f.player('warrior', 12); at(100, () => deal(f, { full: true })); at(500, () => { pick('d1', 'd3'); pickGood('potion', 3); pickGood('thin_hide', 2); }); } },
   dealswap: { freeze: 1900, run(f, at) {
