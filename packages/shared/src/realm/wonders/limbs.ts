@@ -5,12 +5,12 @@ import type { WonderStructureKind } from './kinds.ts';
  */
 export const LIMBS: Readonly<Partial<Record<WonderStructureKind, readonly (readonly [right: number, before: number, r: number])[]>>> = {
   // skerrow
-  moved_house: [[0, 4.8, 3.6], [1.6, 6, 2.4], [-1.6, 5.6, 2.8]],
+  moved_house: [[-3, 5.6, 1], [3, 5.6, 1], [0, 4, 1.6]],
   moored_smack: [[-6.8, -6.8, 0.8], [-6.4, -1.2, 0.8], [-6.4, 2, 0.8], [-6.4, 5.2, 0.8], [6, -6, 0.8], [6, 0, 0.8], [6, 3.2, 0.8]],
   cape_light: [[0, 3.2, 3.6]], odd_grave: [[0, 2, 0.8]], egg_stack: [[-8.3, 0.9, 1.4], [3.7, -2.8, 2.3], [7.4, 1.4, 1.8]], first_box: [[5.3, 1.4, 1.4]], tipped_pot: [[1.1, -7.8, 1.1]], cliff_door: [[-3.6, -2.4, 3.6], [4.4, -2.4, 3.6], [-0.4, -2.4, 3.2], [-7.2, -4, 1.2], [6, -3.2, 2.4]],
   needle_stack: [[-3.2, 1.6, 1.6], [3.2, 2, 1.6], [1.2, -2.8, 1.6]], blow_organ: [[-0.4, 0.8, 2.4]], tied_boat: [[-0.4, -2.8, 1.2]],
   // dawnreach
-  great_wagon: [[0, 6, 1.3]],
+  great_wagon: [[0, 5.8, 1.3], [0, 7.6, 1]],
   nameless_lugger: [[0, -6.8, 2], [4.8, -1.6, 0.8], [4.4, 0.4, 0.8]],
   barge_scale: [[-6, -0.4, 2.4], [-6, 0.8, 2.4]], rain_throne: [[-0.6, 2.8, 4.5]], poplar_beacon: [[2, 0.4, 2.4]],
   // highmarch
