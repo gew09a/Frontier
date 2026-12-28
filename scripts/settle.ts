@@ -85,6 +85,8 @@ for (let i = 0; ; i++) {
 }
 left.push(...lost);
 if (!steady) left.push('six rounds, and something still moves: somebody pushes somebody else to and fro');
+// It asks who lives in the open country, so every plan has to be down; and it moves nothing else.
+await step('who is met on the ways', 'realm/bake.ts', []);
 if (!args.includes('--no-ways')) await step('ways of the Host', 'war/ways.ts', []);
 
 console.log(`Looking at it (${clock()})`);

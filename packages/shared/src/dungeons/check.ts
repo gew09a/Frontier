@@ -2,12 +2,13 @@ import { ENEMIES, ENEMY_ABILITIES } from '../data/enemies.ts';
 import { AURAS } from '../data/auras.ts';
 import { GOODS } from '../data/goods.ts';
 import { UNIQUES } from '../items/uniques.ts';
+import { trueDx } from '../caves/under.ts';
 import { createCollisionWorld, resolveCollisions, type CollisionWorld } from '../world.ts';
 import { gateColliderFor, groundFor, placed, playedOf, rulesOf } from './index.ts';
 import { buildNav, cellAt, cellsRound, floodNav, navField, wayLength } from './nav.ts';
 import { membersFor, postOf, wonBy } from './packs.ts';
 import { DUNGEON_MAX_PLAYERS } from './scaling.ts';
-import type { Act, DungeonDef, Pt, Rule } from './types.ts';
+import type { Act, ClockPhase, DungeonDef, Pt, Rule } from './types.ts';
 
 /**
  * Proof-reading for whoever writes a dungeon: everything has a place, everything can be reached, and it
@@ -23,7 +24,7 @@ const TURNS_MOST = 3.2;
 
 export const startsOpen = (def: DungeonDef): string[] => def.gates.filter((g) => g.open).map((g) => g.id);
 
-function* actsOf(list: readonly Act[]): Generator<Act> { for (const a of list) { yield a; if (a.t === 'oneOf') for (const b of a.acts) yield* actsOf(b); if (a.t === 'weigh' && a.even) yield* actsOf(a.even); } }
+function* actsOf(list: readonly Act[]): Generator<Act> { for (const a of list) { yield a; if (a.t === 'oneOf') for (const b of a.acts) yield* actsOf(b); if (a.t === 'weigh' && a.even) yield* actsOf(a.even); if (a.t === 'if') { yield* actsOf(a.do); if (a.else) yield* actsOf(a.else); } } }
 function* everyAct(def: DungeonDef): Generator<Act> {
   for (const r of def.rules) yield* actsOf(r.do);
   for (const b of def.bosses) for (const p of b.phases) { if (p.enter) yield* actsOf(p.enter); for (const e of p.every ?? []) yield* actsOf(e.do); }
@@ -35,6 +36,23 @@ export function checkDungeon(written: DungeonDef): string[] {
   const ids = (what: string, list: readonly { id: string }[]): Set<string> => { const s = new Set<string>(); for (const { id } of list) { if (s.has(id)) say(`two ${what} are called ${id}`); s.add(id); } return s; };
   const rooms = ids('rooms', def.rooms), gates = ids('gates', def.gates), packs = ids('packs', def.packs), fixtures = ids('fixtures', def.fixtures), bosses = ids('bosses', def.bosses), hazards = ids('hazards', def.hazards), points = ids('checkpoints', def.checkpoints);
   const pools = new Map(def.pools.map((p) => [p.id, p]));
+  // ── What the place goes by ──
+  const clocks = new Map((def.clocks ?? []).map((c) => [c.id, c])), phases = [...clocks.values()].flatMap((c) => c.phases.map((p) => `${c.id}:${p.id}`)), districts = new Set(def.rooms.flatMap((r) => (r.district ? [r.district] : [])));
+  ids('clocks', def.clocks ?? []); ids('senses', def.senses ?? []); ids('lines', def.lines ?? []); ids('lifts', def.lifts ?? []);
+  const phase = (w: ClockPhase, by: string): void => { if (!phases.includes(w)) say(`${by} goes by ${w}, and no clock has it`); };
+  for (const c of clocks.values()) { ids(`phases of clock ${c.id}`, c.phases); if (c.phases.length < 2 || c.phases.some((p) => p.ms < 500)) say(`clock ${c.id} needs two phases or more, half a second long at the least`); }
+  for (const s of def.senses ?? []) {
+    for (const p of s.packs ?? []) if (!packs.has(p)) say(`sense ${s.id}: unknown pack ${p}`); for (const r of s.rooms ?? []) if (!rooms.has(r)) say(`sense ${s.id}: unknown room ${r}`); for (const d of s.districts ?? []) if (!districts.has(d)) say(`sense ${s.id}: no room is in district ${d}`);
+    if (s.during) phase(s.during, `sense ${s.id}`); if (s.near && !packs.has(s.near.pack)) say(`sense ${s.id}: unknown pack ${s.near.pack}`);
+  }
+  for (const t of def.traps) if (t.during) phase(t.during, `trap ${t.id}`);
+  for (const l of def.lifts ?? []) {
+    if (!rooms.has(l.room)) say(`lift ${l.id} is in unknown room ${l.room}`); if (!(l.start in l.levels)) say(`lift ${l.id} starts at ${l.start}, which it has not got`);
+    if (l.by) { const c = clocks.get(l.by.clock); if (!c) say(`lift ${l.id} goes by unknown clock ${l.by.clock}`); for (const [p, to] of Object.entries(l.by.at)) { if (c && !c.phases.some((q) => q.id === p)) say(`lift ${l.id}: clock ${c.id} has no ${p}`); if (!(to in l.levels)) say(`lift ${l.id} goes to unknown ${to}`); } }
+    for (const k of l.loose ?? []) if (!(k in l.levels)) say(`lift ${l.id} is loose at unknown ${k}`); if (l.rise && l.shape.length !== 4) say(`lift ${l.id} leans, and has not four corners`);
+    for (const [at, list] of Object.entries(l.gates ?? {})) { if (!(at in l.levels)) say(`lift ${l.id}: gates at unknown ${at}`); for (const g of list) if (!gates.has(g)) say(`lift ${l.id}: unknown gate ${g}`); }
+  }
+  for (const h of def.hiding?.by ?? []) if (!def.props.some((p) => p.kind === h)) say(`nobody can hide beside a ${h}: there is none`);
 
   // ── Places ──
   const whole = dungeonWorld(def, new Set(gates));
@@ -50,6 +68,14 @@ export function checkDungeon(written: DungeonDef): string[] {
     for (let n = 1; n <= DUNGEON_MAX_PLAYERS; n++) membersFor(p, n).forEach((m, i, all) => { const at = postOf(p, i, all); stands(`${m.enemy} of pack ${p.id} for ${n}`, at.x, at.z, ENEMIES[m.enemy]?.radius); });
     for (const [x, z] of p.path ?? []) stands(`the path of ${p.id}`, x, z);
     for (const l of p.linked ?? []) if (!packs.has(l)) say(`pack ${p.id} is linked to unknown ${l}`);
+    if (p.calls) { for (const l of p.calls.packs) if (!packs.has(l)) say(`pack ${p.id} calls unknown ${l}`); const a = ENEMY_ABILITIES[p.calls.abil]; if (!a) say(`pack ${p.id} calls with unknown ${p.calls.abil}`); else if (!a.interruptible) say(`pack ${p.id}: nobody can break off ${p.calls.abil}`); if ((p.calls.by ?? 0) >= p.members.length) say(`pack ${p.id}: nobody is there to call`); }
+    if (typeof p.sleeps === 'string') phase(p.sleeps, `pack ${p.id}`);
+    if (p.round) {
+      const { line, stops = [], halts } = p.round; if (line.length < 2) { say(`the round of ${p.id} goes nowhere`); continue; }
+      line.forEach(([x, z], i) => stands(`corner ${i} of the round of ${p.id}`, x, z));
+      if (halts) phase(halts, `the round of ${p.id}`); for (const s of stops) { if (!line[s.at]) say(`the round of ${p.id} stops at corner ${s.at}, which it has not got`); if (s.until) phase(s.until, `the round of ${p.id}`); if (s.until && s.until === halts) say(`the round of ${p.id} waits at ${s.at} for the very time at which it stands still`); }
+      if (Math.hypot(trueDx(line[0]![0], p.x), line[0]![1] - p.z) > 6) say(`pack ${p.id} does not stand where its round begins`);
+    }
   }
   for (const b of def.bosses) {
     if (!rooms.has(b.room)) say(`boss ${b.id} is in unknown room ${b.room}`);
@@ -64,6 +90,7 @@ export function checkDungeon(written: DungeonDef): string[] {
   }
   for (const [id, l] of Object.entries(def.loot)) { for (const u of l.named ?? []) if (!Object.hasOwn(UNIQUES, u)) say(`loot ${id}: unknown thing ${u}`); for (const [g] of l.goods ?? []) if (!Object.hasOwn(GOODS, g)) say(`loot ${id}: unknown good ${g}`); }
   for (const f of def.fixtures) { if (!g.inside(f.x, f.z)) say(`fixture ${f.id} is outside of the building`); if (f.loot && !Object.hasOwn(def.loot, f.loot)) say(`fixture ${f.id}: unknown loot ${f.loot}`); if (f.kind === 'chest' && !wonBy(f)) say(`chest ${f.id} belongs to no fight: it has to need or wait for one`); if (f.aura && !Object.hasOwn(AURAS, f.aura)) say(`fixture ${f.id}: unknown aura ${f.aura}`); }
+  for (const f of def.fixtures) { if (f.leads && !Object.hasOwn(def.marks, f.leads)) say(`fixture ${f.id} leads to unknown mark ${f.leads}`); if (f.rides) { const end = f.rides.line.at(-1)!, to = f.leads ? def.marks[f.leads] : undefined; if (!to) say(`fixture ${f.id} carries people nowhere: it needs \`leads\``); else if (Math.hypot(trueDx(to.x, end[0]), to.z - end[1]) > 2.5) say(`fixture ${f.id} carries people somewhere else than it leads to`); if (f.rides.line.length < 2 || f.rides.seconds <= 0) say(`the way of ${f.id} is none`); } }
   // A floor nobody can walk against is no floor.
   for (const t of def.turns ?? []) { if (!(t.from < t.to)) say(`turning floor ${t.id} has no width`); if (t.mps <= 0 || t.mps > TURNS_MOST) say(`turning floor ${t.id} runs at ${t.mps} m/s, and ${TURNS_MOST} is the most`); for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, r = (t.from + t.to) / 2; if (!g.inside(t.x + Math.sin(a) * r, t.z + Math.cos(a) * r)) { say(`turning floor ${t.id} runs through a wall`); break; } } }
   for (const p of def.pans ?? []) { if (!g.inside(p.x, p.z)) say(`pan ${p.id} is outside of the building`); if (p.r === undefined && (p.hx === undefined || p.hz === undefined)) say(`pan ${p.id} has no size`); }
@@ -83,13 +110,23 @@ export function checkDungeon(written: DungeonDef): string[] {
     case 'checkpoint': if (!points.has(a.id)) say(`unknown checkpoint ${a.id}`); break;
     case 'pack': if (!packs.has(a.id)) say(`unknown pack ${a.id}`); break;
     case 'turn': if (!def.turns?.some((t) => t.id === a.floor)) say(`unknown turning floor ${a.floor}`); break;
+    case 'clock': { const c = clocks.get(a.id); if (!c) say(`unknown clock ${a.id}`); else if (a.to && !c.phases.some((p) => p.id === a.to)) say(`clock ${a.id} has no ${a.to}`); break; }
+    case 'senses': if (!def.senses?.some((s) => s.id === a.id)) say(`unknown sense ${a.id}`); break;
+    case 'send': if (!packs.has(a.pack)) say(`unknown pack ${a.pack}`); mark(a.to, 'send'); break;
+    case 'rouse': for (const p of a.packs) if (!packs.has(p)) say(`unknown pack ${p}`); break;
+    case 'lift': case 'cord': { const l = def.lifts?.find((q) => q.id === a.lift); if (!l) say(`unknown lift ${a.lift}`); else for (const to of a.t === 'lift' ? [a.to] : [a.here, a.there]) if (!(to in l.levels)) say(`lift ${a.lift} has no ${to}`); break; }
     case 'load': if (!def.pans?.some((p) => p.id === a.pan)) say(`unknown pan ${a.pan}`); break;
     case 'weigh': for (const p of a.pans) if (!def.pans?.some((q) => q.id === p)) say(`unknown pan ${p}`); for (const x of [a.abil, a.lands]) if (!Object.hasOwn(ENEMY_ABILITIES, x)) say(`unknown ability ${x}`); if (Object.hasOwn(ENEMY_ABILITIES, a.lands) && !ENEMY_ABILITIES[a.lands]!.telegraph) say(`${a.lands} lands on a pan and nobody is warned`); break;
     default:
   }
   const events = new Set([...def.bosses.flatMap((b) => ['start', 'reset', 'down'].map((k) => `boss:${b.id}:${k}`)), ...def.fixtures.map((f) => `use:${f.id}`), ...def.packs.map((p) => `pack:${p.id}:down`), ...def.rooms.map((r) => `enter:${r.id}`), ...def.pools.flatMap((p) => Object.keys(p.levels).map((l) => `pool:${p.id}:${l}`))]);
+  // Those that come again and again are never remembered.
+  const again = new Set([...phases.map((p) => `clock:${p}`), ...(def.lines ?? []).map((l) => `line:${l.id}`), ...def.packs.flatMap((p) => (p.round?.stops ?? []).flatMap((s) => (s.word ? [`round:${p.id}:${s.word}`] : []))), ...def.fixtures.filter((f) => f.rides).map((f) => `ride:${f.id}`), ...(def.lifts ?? []).flatMap((l) => Object.keys(l.levels).map((k) => `lift:${l.id}:${k}`))]);
+  for (const a of everyAct(def)) if (a.t === 'word') events.add(a.word); else if (a.t === 'away') for (const b of def.bosses) if ([...b.phases].some((p) => [...actsOf(p.enter ?? []), ...(p.every ?? []).flatMap((e) => [...actsOf(e.do)])].includes(a))) events.add(`boss:${b.id}:away`);
+  for (const a of everyAct(def)) if (a.t === 'if') for (const w of `${a.has ?? ''}+${a.not ?? ''}`.split('+')) if (w && !events.has(w)) say(again.has(w) || /:(start|reset)$/.test(w) ? `an act asks whether ${w} has happened, and that is never remembered` : `an act asks for ${w}, which never happens`);
+  const rule = (e: string): void => { for (const one of e.split('+')) if (!again.has(one)) event(one, 'a rule'); };
   const event = (e: string | undefined, by: string): void => { for (const one of e?.split('+') ?? []) if (!events.has(one) && !one.startsWith('adds:')) say(`${by} waits for ${one}, which never happens`); };
-  for (const r of def.rules) event(r.on, 'a rule');
+  for (const r of def.rules) rule(r.on);
   for (const f of def.fixtures) { event(f.needs, f.id); event(f.waits, f.id); }
   for (const p of def.packs) event(p.waits, p.id);
   for (const b of def.bosses) event(b.waits, b.id);

@@ -1,4 +1,5 @@
 import type { EnemyId } from '../data/enemies.ts';
+import type { Doing } from '../data/pastimes.ts';
 import type { TelegraphShape, School } from '../data/types.ts';
 import type { DungeonId } from './index.ts';
 import type { SpoilsKind } from './spoils.ts';
@@ -40,10 +41,16 @@ export interface LandDef extends OnTier {
   room: string;
   /** In order, as many corners as it takes; it may bend in. */
   outline: readonly Pt[];
-  /** Metres between two corners of the grid. Left out: 1. */
+  /** Metres between two corners of the grid. Left out: 1, and 2 for a piece of the country, whose own grid that is. */
   cell?: 0.5 | 1 | 2;
   /** What it is before anything is done to it. */
   y: number;
+  /**
+   * A piece of the country as it lies there: x and z are the country's own numbers, and so is the height, to the point (`y` is added to it: 0).
+   * What one sees from the road outside and what one walks on inside is one thing. `forms` work on it as on any other land.
+   * `grows`: its trees and rocks stand there too, but not under floors and not in `cleared`.
+   */
+  country?: { grows?: boolean; cleared?: readonly (readonly Pt[])[] };
   /** One after the other, as with a spade: the later one works on what the earlier ones have left. */
   forms: readonly LandForm[];
   /** Parts of it that are other rooms: the later one wins. */
@@ -149,6 +156,33 @@ export interface PoolDef extends OnTier {
 /** A ring of floor that can turn, and takes along whoever stands on it. It does no harm: it makes the next thing on the floor harder to leave. */
 export interface TurnDef extends OnTier { id: string; x: number; z: number; /** From this far out to that. What lies inside stands still. */ from: number; to: number; /** At its outer edge, m/s. A little below walking pace: up to 3.2. */ mps: number; /** How it looks: see TURNS in the client's env/dungeon/turns.ts. */ look?: string }
 
+/** A piece of floor that goes up and down: a hoist, a raft on a swell, the tip of a bough. It is a tier of its own: one steps onto it where it lies level with something. Enemies do not take it. */
+export interface LiftDef {
+  id: string; room: string;
+  /** Convex. */
+  shape: readonly Pt[];
+  /** Named heights. */
+  levels: Readonly<Record<string, number>>;
+  start: string;
+  /** Four corners: it leans, so much higher along the side opposite the first (corners 2 and 3). */
+  rise?: number;
+  /** At these levels it carries nobody: a sail that has gone slack, a trapdoor. While it goes there it sinks under those who stand on it, and that is all the warning they get besides what one sees. */
+  loose?: readonly string[];
+  /** Share of a life it costs to fall through it then, instead of what the height would cost. */
+  costs?: number;
+  /** From one level to another. */
+  seconds: number;
+  /** Goes by itself: to this level when a clock comes into that phase. Without it acts send it. */
+  by?: { clock: string; at: Readonly<Record<string, string>> };
+  /** Gates that stand open only while it stands at that level. */
+  gates?: Readonly<Record<string, readonly string[]>>;
+  paving?: string; look?: string;
+}
+/** Air that comes up out of the floor. Up: whoever steps in is taken along at so many m/s. Down (negative): whoever falls through it falls no faster than that, and it costs nothing to land. Between these two heights. */
+export interface VentDef { id: string; x: number; z: number; r: number; from: number; to: number; mps: number; during?: ClockPhase; look?: string }
+/** Wind across a place: carries whoever is in the air, m/s. On his feet nobody feels it. */
+export interface WindDef { id: string; shapes: readonly (readonly Pt[])[]; blows: { readonly x: number; readonly z: number }; during?: ClockPhase }
+
 /** A part of the floor on which people are counted: `r` round it, or a rectangle along its yaw. */
 export interface PanDef extends OnTier { id: string; x: number; z: number; r?: number; hx?: number; hz?: number; yaw?: number }
 
@@ -181,21 +215,122 @@ export interface FixtureDef extends OnTier {
   aura?: string;
   /** Brings whoever uses it to this mark: a rope, a ladder, a crane. */
   leads?: string;
+  /** And this is the way there, so many seconds of it: he hangs, sits or lies, and looks about. Nobody strikes him meanwhile, and he strikes nobody. Its last knot is where `leads` is. */
+  rides?: RideDef;
+}
+/** x, z and height of whoever is on it. */
+export interface RideDef {
+  line: readonly Knot3[]; seconds: number;
+  /** Casts off so many ms after somebody has got on, and takes along whoever stands within 4 m then. Left out: at once, with him alone. */
+  boards?: number;
+  /** Metres between two who are on it together. */
+  apart?: number;
+  /** For drawing: what they are on. */
+  look?: string;
+}
+
+// ── What the whole place goes by ────────────────────────────────────────────────
+
+/** A bell, a wheel, a swell: phases in turn, for as long as the copy lasts. Worked out from the time alone, by both sides, so nobody is told anything until an act turns it. */
+export interface ClockDef {
+  id: string;
+  phases: readonly { id: string; ms: number }[];
+  /** How far into its round it is when the copy is made, ms. */
+  at?: number;
+  /** Stands there until an act starts it. */
+  stopped?: boolean;
+  /** For drawing and sound. */
+  look?: string;
+}
+/** A clock and one of its phases: 'bell:still'. */
+export type ClockPhase = `${string}:${string}`;
+
+/** A hand on how well those who live here notice things. All hands that are on somebody at the same time are multiplied. */
+export interface SenseDef {
+  id: string;
+  /** Whose. Left out: everybody's. */
+  packs?: readonly string[]; rooms?: readonly string[]; districts?: readonly string[];
+  /** Times as far as they see otherwise. */
+  see?: number;
+  /** Below a half they answer no call. */
+  hear?: number;
+  /** Times as fast on their rounds. 0: they stand. */
+  pace?: number;
+  /** On while a clock is in this phase. Without it an act turns it. */
+  during?: ClockPhase;
+  /** On for so long after this pack has come within so many metres of them, on its round. */
+  near?: { pack: string; m: number; ms: number };
+}
+
+/** A line on the floor. Whoever steps over it says `line:<id>`, each time; whoever jumps over it does not. */
+export interface LineDef extends OnTier { id: string; from: Pt; to: Pt; /** Lies there until this has happened. */ until?: string; look?: string }
+
+/** Whoever has kept still for `ms` within `m` metres of one of these, and is in no fight, is not noticed. */
+export interface HidingDef { /** Kinds of furniture. */ by: readonly string[]; m: number; ms: number }
+
+/** Somebody who is nobody's enemy and has something to do. He is only drawn: the browser works out from the time where he is. */
+export interface FolkDef extends OnTier {
+  id: string;
+  /** What he looks like: an enemy's body, or one of the townspeople's. */
+  look: string;
+  room: string;
+  x: number; z: number; yaw?: number;
+  doing?: Doing;
+  /** Only stops with `ms`. */
+  round?: RoundDef;
+  /** Comes when this has happened, and goes when that has. */
+  waits?: string; until?: string;
 }
 
 // ── Who lives there ─────────────────────────────────────────────────────────────
 
-export interface PackMember { enemy: EnemyId; dx: number; dz: number; level?: number; /** Only there when at least this many players are. */ from?: number }
+export interface PackMember { enemy: EnemyId; dx: number; dz: number; level?: number; /** Only there when at least this many players are. */ from?: number; /** What he is at, when it is not what the others are at. */ doing?: Doing; /** Which way he looks, when it is not where the pack does. */ yaw?: number }
+/** A round one can watch from the other end of the valley and learn: over slopes, stairs and bridges, a thousand metres if need be. Only what is written here holds them up, and a fight. */
+export interface RoundDef {
+  /** Corners. In between they go straight where they can, and round things where they cannot. The third says on which tier it lies, when it is not the one the pack is on ('ground' is one, too). */
+  line: readonly (readonly [x: number, z: number, tier?: string])[];
+  /** From the last corner on to the first one, instead of back the way they came. */
+  ring?: boolean;
+  /** So many metres along it they are when somebody comes in: two on the same round, at opposite ends. */
+  at?: number;
+  /** m/s. Left out: 1.7. */
+  pace?: number;
+  /** One behind the other, so many metres apart. Left out: beside each other as `members` has them. */
+  file?: number;
+  /** Where they stand still: at this corner, for so long, or until a clock is in this phase. `word`: `round:<pack>:<word>` happens when they get there, each time. */
+  stops?: readonly { at: number; ms?: number; until?: ClockPhase; word?: string; doing?: Doing }[];
+  /** They stand still while a clock is in this phase. */
+  halts?: ClockPhase;
+}
+/** One of them calls for help as soon as they fight: a cast over his head like any other. Broken off, or he is dead before it is out: nobody comes. */
+export interface CallDef {
+  packs: readonly string[];
+  /** What he casts: 'e_shout', 'e_whistle', 'e_horn', 'e_ring_alarm' (dungeons/calls.ts) or one of one's own. */
+  abil: string;
+  /** Who: his place in `members`. Left out: the first one. */
+  by?: number;
+  /** So long after they have noticed somebody. Left out: at once. */
+  afterMs?: number;
+}
 export interface PackDef extends OnTier {
   id: string;
   room: string;
   x: number; z: number; yaw?: number;
   /** Touch one, fight all. */
   members: readonly PackMember[];
-  /** Walks back and forth along these points, together. */
+  /** Walks back and forth along these points, together. For a wide place: `round`. */
   path?: readonly Pt[];
+  round?: RoundDef;
   /** Other packs that come running with it. */
   linked?: readonly string[];
+  /** And those one can keep from coming. */
+  calls?: CallDef;
+  /** What they are at while nobody disturbs them. */
+  doing?: Doing;
+  /** How far off they notice somebody, metres. Left out: as their kind does. */
+  sight?: number;
+  /** Notices nobody who does not walk into it, and answers no call: always, or while a clock is in this phase. */
+  sleeps?: boolean | ClockPhase;
   /** Not there before this has happened. */
   waits?: string;
   /** Strolls about this far from its place. */
@@ -213,6 +348,8 @@ export interface TrapDef extends OnTier {
   hurt: number;
   /** Quiet from this event on. */
   until?: string;
+  /** Goes off only while a clock is in this phase. */
+  during?: ClockPhase;
 }
 
 // ── What happens ────────────────────────────────────────────────────────────────
@@ -290,11 +427,30 @@ export type Act =
   | { t: 'weigh'; pans: readonly string[]; abil: string; lands: string; even?: readonly Act[] }
   /** So many heads more on a pan until it has been weighed: a sack, a stone. */
   | { t: 'load'; pan: string; n: number }
-  | { t: 'wait'; ms: number };
+  | { t: 'wait'; ms: number }
+  /** Sets a clock to the beginning of a phase, starts it or stops it. */
+  | { t: 'clock'; id: string; to?: string; run?: boolean }
+  /** Sends a lift to one of its levels. */
+  | { t: 'lift'; lift: string; to: string; seconds?: number }
+  /** A cord beside a lift: it comes to `here` if it is elsewhere, and otherwise waits so long for whoever gets in and goes to `there`. While it goes nobody is listening. */
+  | { t: 'cord'; lift: string; here: string; there: string; boards: number }
+  /** Puts a hand on their senses, for so long, or takes it off again. */
+  | { t: 'senses'; id: string; on: boolean; ms?: number }
+  /** A pack goes to a mark, stays there for so long and goes back to what it was at. If it is fighting, or gone, nothing happens. */
+  | { t: 'send'; pack: string; to: string; ms: number }
+  /** Everybody of these packs comes for whoever is nearest to them, however far off. */
+  | { t: 'rouse'; packs: readonly string[] }
+  /** Only if all of `has` has happened, and nothing of `not`. How the place remembers what has been left out. */
+  | { t: 'if'; has?: string; not?: string; do: readonly Act[]; else?: readonly Act[] }
+  /** Says a word of one's own, for other rules, for whatever `waits`, and for `if`. */
+  | { t: 'word'; word: string }
+  /** The boss has had enough and goes: he is gone, his doors open, and `boss:<id>:away` happens instead of `down`. */
+  | { t: 'away' };
 
 /**
  * `on`: `boss:<id>:start|reset|down`, `use:<fixture>`, `pack:<id>:down`, `pool:<id>:<level>` (it has got there),
  * `enter:<room>`, `adds:<enemy>:down` (the last of those called up has fallen), or a word of one's own. Several, separated by `+`: when all of them have happened.
+ * Each time anew: `clock:<clock>:<phase>` when it begins, `line:<line>`, `round:<pack>:<word>`, `ride:<fixture>` when it has got there, `lift:<lift>:<level>`. With a `+`: each time, once the others have happened.
  */
 export interface Rule { on: string; do: readonly Act[] }
 
@@ -332,7 +488,7 @@ export interface BossDef extends OnTier {
   last?: boolean;
   /** Rooms the fight may spread over, when it is not just the one. */
   arena?: readonly string[];
-  /** Gates that shut when everybody is in, and open again after. */
+  /** Gates that shut when everybody is in, and open again after. In a wide place whoever comes against one from outside is let in to the others. */
   seals?: readonly string[];
   phases: readonly PhaseDef[];
   /** Rests longer or shorter between two abilities than others do against so many: a factor on paceScale. Some have more for everybody at once, others only for one. */
@@ -393,8 +549,16 @@ export interface DungeonDef {
   pools: readonly PoolDef[];
   props: readonly PropDef[];
   turns?: readonly TurnDef[];
+  lifts?: readonly LiftDef[];
+  vents?: readonly VentDef[];
+  winds?: readonly WindDef[];
   pans?: readonly PanDef[];
   fixtures: readonly FixtureDef[];
+  clocks?: readonly ClockDef[];
+  senses?: readonly SenseDef[];
+  lines?: readonly LineDef[];
+  hiding?: HidingDef;
+  folk?: readonly FolkDef[];
   packs: readonly PackDef[];
   traps: readonly TrapDef[];
   bosses: readonly BossDef[];

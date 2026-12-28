@@ -52,7 +52,7 @@ const j2 = (rng: Rng): number => (rng() - 0.5) * 36;
 /** How far the wood keeps away from a heart. */
 const OPEN_M = 11;
 /** Where a town may be founded one day it grows this far, and further along its roads: what a place is known for stands outside, with its middle and with all of its things. */
-const TOWN_M = 190, OUTSKIRTS_M = 180;
+const TOWN_M = 190, OUTSKIRTS_M = 165;
 interface Laid extends Spot { name: GroundName | HeartName; /** Where one comes in. */ gates: Spot[]; done: boolean }
 type Standing = { kind: StructureKind; x: number; z: number; yaw: number; s: number; r: number }[];
 type Frame = (right: number, before: number) => Spot & { yaw: number };

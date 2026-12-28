@@ -94,6 +94,8 @@ export function createTracking(ui: Ui): Tracking {
   let quests = state.quests, tales = state.tales, zone = state.zone, level = state.me?.level ?? 1;
   let tasks: readonly Task[] = [], elsewhere: readonly Task[] = [], followed: Task | null = null, begun = false;
   let known = new Set<string>();
+  /** Where the arrow went when the line dropped, and whose arrow it was. */
+  let wish: { who: string; id: string } | null = null;
   const gaveUp = new Set<string>();
 
   /** Over my head, or meant for two while I am alone: it can wait, and no arrow goes there by itself. */
@@ -147,12 +149,18 @@ export function createTracking(ui: Ui): Tracking {
     if (fresh && begun) id = !joined || (fresh.kind === 'tale' && (fresh.d.page || isErrand(fresh.d) || isLater(fresh))) ? near() : first(fresh);
     for (const x of tasks) if (!known.has(x.id)) gaveUp.delete(x.id);
     // Just done, and whoever waits for it is a long way off: first what there is to do here, or one runs home and comes straight back up.
+    // Without a line, or before I stand in the world, the log is empty because nobody tells me anything, not because there is nothing in it.
+    const told = who !== '' && state.connected !== false;
+    if (!told && pinsOf && id) wish = { who: pinsOf, id };
+    if (told && wish) { if (wish.who !== who || joined) wish = null; else if (tasks.some((x) => x.id === wish!.id)) { id = wish.id; wish = null; } }
     const mine = tasks.find((x) => x.id === id);
     if (mine?.ready && followed?.id === mine.id && !followed.ready && farTo(mine) > HOME_M) { const other = tasks.find((x) => x.id === near()); if (other && farTo(other) < farTo(mine) / 2) id = other.id; }
     if (!mine) id = near();
     followed = tasks.find((x) => x.id === id) ?? null;
     // Whoever is next stands in no log, so nobody can have taken him down: after an update he is there again, whatever was pinned before.
     const asks = new Set<string>(tasks.filter((x) => x.kind === 'tale' && x.asks).map((x) => x.id)), ids = [...all.map((x) => x.id), ...asks];
+    // So nothing is taken down now and nothing kept: what was pinned is read again as soon as I am back.
+    if (!told) { pinsOf = ''; pinned = []; known = new Set(ids); begun = true; return; }
     if (who !== pinsOf) { pinsOf = who; saved = loadPins(store, who); pinned = []; known = new Set(); since = performance.now(); }
     // The log comes in pieces after joining, and none of that is new: it goes back to where it was.
     if (performance.now() - since < BASELINE_MS) pinned = settlePins(pinned, ids, ids.filter((x) => !known.has(x) && (asks.has(x) || (saved ? saved.includes(x) : pinned.length < MOST_TRACKED))), id).slice(0, MOST_TRACKED);
@@ -234,9 +242,9 @@ export function createTracking(ui: Ui): Tracking {
     by: (task) => way(goalFrom(state.me ?? NOWHERE, goalNow(task)))?.to ?? null,
     wants(e) { for (let i = 0; i < tasks.length; i++) if (counts(tasks[i]!, e)) return true; return false; },
     get pinned() { fresh(); return pinned; },
-    pin(which, on) { pinned = on ? pin(pinned, which, id) : unpin(pinned, which); savePins(store, pinsOf, pinned); },
+    pin(which, on) { pinned = on ? pin(pinned, which, id) : unpin(pinned, which); if (pinsOf) savePins(store, pinsOf, pinned); },
     // Whatever the arrow follows belongs in the corner as well.
-    follow(next) { id = next; followed = tasks.find((x) => x.id === id) ?? followed; if (followed?.id === next && !pinned.includes(next)) { pinned = pin(pinned, next, next); savePins(store, pinsOf, pinned); } },
+    follow(next) { id = next; followed = tasks.find((x) => x.id === id) ?? followed; if (followed?.id === next && !pinned.includes(next)) { pinned = pin(pinned, next, next); if (pinsOf) savePins(store, pinsOf, pinned); } },
     giveUp(which) { gaveUp.add(which); ui.g.intents.quest('abandon', which); },
     gaveUp,
   };

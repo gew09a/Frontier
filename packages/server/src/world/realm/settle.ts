@@ -14,6 +14,7 @@ import { runScenes } from './scenes.ts';
 import { stableWay } from '../aldermark/ways.ts';
 import { runWayside } from '../wayside/index.ts';
 import { runPieces } from '../vale/pieces.ts';
+import { layPieces } from './pieces/index.ts';
 
 /** Fills the regions of the continent with the people, things and enemies their books speak of, cell by cell, and keeps them going. */
 
@@ -51,6 +52,7 @@ export function moveIn(zone: Zone): void {
   // One list, replaced as a whole: see sim/safe.ts.
   zone.safe = [...zone.safe, ...BOOKS.flatMap((b) => planOf(b.id)!.safe.map((s): SafeCircle => ({ node: null, x: s.x, z: s.z, r: s.r, town: s.town })))];
   addLife(zone, REALM);
+  layPieces();
 }
 /** Before that: the waystones have to know where the hubs want them. */
 export const surveyRealm = settleRealm;
