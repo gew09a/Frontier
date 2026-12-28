@@ -255,7 +255,7 @@ function beginHour(a: Arena, classId: ClassId, minutes: number, log: (t: string)
       if (p.hp < p.stats.maxHp * 0.38 && (p.inv.goods.potion ?? 0) > 0 && a.now % 1000 < 50) s.do({ t: 'useGood', id: 'potion' });
       const at = foe;
       // Somebody behind a wall or up on a rock, whom nobody has touched for a quarter of a minute, is left alone. It comes before anything that tries again.
-      if (a.now - (tried.get(at) ?? tried.set(at, a.now).get(at)!) > 15_000 && at.hp >= at.stats.maxHp && at.target !== p.id) { never.add(at); log(`${clock(now())}  nobody gets at ${at.def.name} at ${at.move.x.toFixed(0)}, ${at.move.z.toFixed(0)}`); foe = null; if (attackers().length === 0) break; continue; }
+      if (a.now - (tried.get(at) ?? tried.set(at, a.now).get(at)!) > 15_000 && at.hp >= at.stats.maxHp && at.target !== p.id) { never.add(at); /* And he lowers his weapon: whoever goes on shooting at somebody who does not mind it never comes to rest. */ s.do({ t: 'auto', on: false }); s.do({ t: 'target', id: null }); log(`${clock(now())}  nobody gets at ${at.def.name} at ${at.move.x.toFixed(0)}, ${at.move.z.toFixed(0)}`); foe = null; if (attackers().length === 0) break; continue; }
       if (far(at) > REACH[classId] && !p.casting) { yield* approach(at, REACH[classId] - 1); if ((p.state as string) !== 'dead' && far(at) > REACH[classId] + 6) { foe = null; if (attackers().length === 0) break; } yield 'fight'; continue; }
       // A tree between us, or the edge of a pit: nobody shoots at what they cannot see.
       if (classId !== 'warrior' && !p.casting && lineOfSightBlocked(zone.collision, p.move.x, p.move.z, at.move.x, at.move.z)) {
@@ -596,7 +596,7 @@ function beginHour(a: Arena, classId: ClassId, minutes: number, log: (t: string)
       case 'collect': yield* hunt(g.from); return;
       case 'use': yield* work(g.thing); return;
       case 'defend': yield* work(g.thing, stand); return;
-      case 'escort': { const e = person(g.who); if (!e) return; if (e.spd > 0) { yield* stand(); return; } yield* go(e.move, 2.4); s.do({ t: 'interact', id: e.id }); yield* stands(CLICK_MS, 'buttons'); s.do({ t: 'service', npc: e.id, what: 'lead' }); yield* wait(500, 'idle'); yield* stand(); return; }
+      case 'escort': { /* From afar nobody stands there yet: first to where he lives, as the arrow leads. */ if (!person(g.who)) { yield* go(PEOPLE[g.who], 12); for (let n = 0; n < 40 && !person(g.who); n++) yield* wait(200, 'idle'); } const e = person(g.who); if (!e) return; if (e.spd > 0) { yield* stand(); return; } yield* go(e.move, 2.4); s.do({ t: 'interact', id: e.id }); yield* stands(CLICK_MS, 'buttons'); s.do({ t: 'service', npc: e.id, what: 'lead' }); yield* wait(500, 'idle'); yield* stand(); return; }
       case 'find': yield* discoverIt(g.id); return;
       case 'useOn': yield* hunt(g.enemies, g); return;
       case 'hold': yield* storm(g.id, open, at); return;
