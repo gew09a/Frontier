@@ -38,7 +38,8 @@ export function* sightSteps(def: DungeonDef, g: DungeonGround): Generator<number
   let done = 0;
   for (let i = 0; i < rooms.length; i++) for (let k = i + 1; k < rooms.length; k++) {
     const a = rooms[i]!, b = rooms[k]!, A = pts.get(a.id)!, B = pts.get(b.id)!;
-    let seen = out.get(a.id)!.has(b.id), left = 420;
+    // A room that lies wholly over another has no floor of its own on the plan: it is seen from wherever one gets to it, and by nobody through a wall.
+    let seen = out.get(a.id)!.has(b.id), left = A.length && B.length ? 420 : 0;
     for (let n = 0; !seen && left > 0; n++, left--) { const p = A[(n * 17) % A.length]!, q = B[(n * 29 + ((n / 13) | 0)) % B.length]!; seen = clear(p, q) || clear(q, p); }
     if (seen) { out.get(a.id)!.add(b.id); out.get(b.id)!.add(a.id); }
     if (++done % 6 === 0) yield done / total;

@@ -6,11 +6,14 @@ import { DUNGEONS, DUNGEON_IDS, collisionForZone, dungeonZone, groundOf, type Wi
 import { createDungeon } from '../src/render/env/dungeon/index.ts';
 import { roofOver, roofsOf } from '../src/render/env/dungeon/roofs.ts';
 import { sightSteps } from '../src/render/env/dungeon/sight.ts';
+import { boxOf } from '../src/render/env/dungeon/flat.ts';
+import { LOOKS } from '../src/render/env/dungeon/looks/index.ts';
+import { QuickBatch } from '../src/render/env/quickBatch.ts';
 
 describe.each(DUNGEON_IDS)('the building of %s', (id) => {
   const def = DUNGEONS[id], g = groundOf(id);
 
-  it('leaves room over everybody\'s head, stairs included', () => {
+  it.runIf(!LOOKS[id])('leaves room over everybody\'s head, stairs included', () => {
     const roofs = roofsOf(def);
     for (const f of def.floors) {
       const [ax, az] = f.shape[0]!, [bx, bz] = f.shape[2]!;
@@ -31,7 +34,28 @@ describe.each(DUNGEON_IDS)('the building of %s', (id) => {
     for (const r of def.rooms) { expect(sees.get(r.id)!.has(r.id)).toBe(true); for (const o of sees.get(r.id)!) expect(sees.get(o)!.has(r.id), `${o} and ${r.id}`).toBe(true); }
   });
 
-  it('can be put up without a graphics card, stays inside its budget, and follows doors and water', () => {
+  it.runIf(LOOKS[id])('can be put up as a world without a graphics card, stays inside its budget, and leaves the lens air wherever one stands', () => {
+    const env = createDungeon(dungeonZone(def)), start = def.checkpoints[0]!, focus = new THREE.Vector3(start.x, g.height(start.x, start.z), start.z), camera = new THREE.PerspectiveCamera();
+    const stone = env.object.getObjectByName('stone') as QuickBatch; expect(stone).toBeInstanceOf(QuickBatch);
+    // All that is great lies in one mesh: three million triangles of it, near and far dress together, is as much as a weak machine can keep.
+    const pos = stone.geometry.getAttribute('position').array, idx = stone.geometry.index!.count / 3; expect(idx).toBeGreaterThan(200_000); expect(idx).toBeLessThan(4_000_000);
+    let lost = 0; for (const v of pos) if (!Number.isFinite(v)) lost++; expect(lost).toBe(0);
+    const pools: WireDungeon['pools'] = Object.fromEntries(def.pools.map((p) => { const y = p.levels[p.start]!; return [p.id, { from: y, to: y - 1, start: 1000, end: 2000 }]; }));
+    let now = 0; env.setDungeon!({ id, size: 1, startedAt: 0, endedAt: null, open: def.gates.map((q) => q.id), used: [], bosses: {}, checkpoint: start.id, pools }, () => now);
+    camera.position.copy(focus).y += 3; for (now = 0; now < 2500; now += 50) env.update(0.05, now / 1000, focus, camera);
+    for (const p of def.pools) { const m = env.object.getObjectByName(`water:${p.id}`); if (m) expect(m.position.y).toBeCloseTo(p.levels[p.start]! - 1, 3); }
+    // Over every floor, one above the other too, there is room for somebody and for the lens over his shoulder: asked of the rock itself.
+    const air = { lo: 0, hi: 0 }, tight = new Map<string, string>(), world = collisionForZone(dungeonZone(def));
+    for (const t of g.tiers) for (const f of t.pieces) { const b = boxOf(f.shape); for (const u of [0.25, 0.5, 0.75]) for (const v of [0.25, 0.5, 0.75]) {
+      const x = b.x0 + (b.x1 - b.x0) * u, z = b.z0 + (b.z1 - b.z0) * v, at = t.at(x, z); if (!at || ![[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5], [0.4, 0.4], [-0.4, 0.4], [0.4, -0.4], [-0.4, -0.4]].every(([a, c]) => t.inside(x + a!, z + c!))) continue;
+      focus.set(x, at.y, z); env.update(0, 3, focus); env.closed!(x, z)!.air!(world, x, z, 0.3, air);
+      if (air.hi - at.y < 2.3) tight.set(`${t.id}/${at.room.id}`, `${(air.hi - at.y).toFixed(1)} at ${x.toFixed(1)}, ${z.toFixed(1)}`);
+    } }
+    expect(Object.fromEntries(tight)).toEqual({});
+    env.dispose(); expect(env.object.parent).toBeNull();
+  }, 120_000);
+
+  it.runIf(!LOOKS[id])('can be put up without a graphics card, stays inside its budget, and follows doors and water', () => {
     const env = createDungeon(dungeonZone(def)), focus = new THREE.Vector3(def.checkpoints[0]!.x, 0, def.checkpoints[0]!.z);
     let stone = 0;
     env.object.traverse((o) => {
