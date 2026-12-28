@@ -36,7 +36,7 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('beacon', 'The top of Beacon Hill', { at: by('beacon', { want: 'high', within: 50 }), r: 28 }), see('Speak with whoever keeps it')], pay: { gear: ['trinket', 'head'] },
   },
   light_it: {
-    level: 23, name: 'From Ten Till Five', giver: 'dole', ender: 'nayle', after: ['dark_beacon', 'walls'], weight: 1.4,
+    level: 23, name: 'From Ten Till Five', giver: 'dole', ender: 'nayle', after: ['dark_beacon', 'true_roll'], weight: 1.4,
     text: 'Then I\'ll light it again. Three years I\'ve turned that heap so it wouldn\'t rot.\n\nYou put the torch in, and keep them off until it\'s caught. There\'s some up here now who\'ll not like it.',
     calls: 'In low, at the back! It wants a minute to believe you!',
     wait: 'Get it in low, at the back. It wants a minute to believe you.',

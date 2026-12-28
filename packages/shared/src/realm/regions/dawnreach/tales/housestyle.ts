@@ -32,7 +32,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('riverhand_toll', 'The Riverhand Toll lifted')], pay: { gear: ['wrists', 'neck', 'offhand'] },
   },
   east_count: {
-    level: 22, name: 'Counted Coming In', giver: 'addicott', after: ['bayonets'], weight: 1.3,
+    level: 23, name: 'Counted Coming In', giver: 'addicott', after: ['bayonets'], weight: 1.3,
     text: '"Name and business." Thirty years I\'ve said it. Now there\'s another gate, five hundred yards out, the Eastern Count. They look at people\'s thumbs.\n\nI had a child hold hers out to me yesterday. I need that gate gone.',
     calls: 'They\'ll ask you! Say, "Mind your own!" I miss it!',
     wait: 'They\'ll ask you. Say, "Mind your own." It\'s what people always used to say to me. I miss it.',
@@ -40,7 +40,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('eastern_count', 'The Eastern Count taken down')], pay: { gear: ['head', 'back', 'ring'] },
   },
   bayonets: {
-    level: 22, name: 'Never Breaks Any', giver: 'tamm', after: ['the_answer'], weight: 1.6, hard: true,
+    level: 23, name: 'Never Breaks Any', giver: 'tamm', after: ['last_letter'], weight: 1.6, hard: true,
     text: 'Four thousand bayonets I made, and never a complaint. And there\'s a man on the wall at Barrel Fort, out along the river, and he\'s got one of mine.\n\nI\'ve been arming them. I\'d like my bayonets back.',
     calls: 'You can\'t miss them! They\'re the good ones!',
     wait: 'You can\'t miss them. They\'re the good ones.',
@@ -48,7 +48,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('barrel_fort', 'Barrel Fort taken')], pay: { gear: ['weapon', 'offhand', 'chest'], rarity: 'rare' },
   },
   hayrick: {
-    level: 22, name: 'It\'s Only a Hayrick', giver: 'purl', after: ['vat_nine', 'the_answer'], weight: 1.2,
+    level: 23, name: 'It\'s Only a Hayrick', giver: 'purl', after: ['vat_nine', 'last_letter'], weight: 1.2,
     text: 'There\'s soot on my sheets. "It\'s only a hayrick, Mrs Purl. You must have been mistaken."\n\nIt\'s on the north road, with a man on top of it, and it catches fire of an evening. I\'m not mistaken.',
     calls: 'Mind your cuffs! Straw ash gets into the weave!',
     wait: 'Mind your cuffs. Straw ash gets into the weave, and then you\'ve got it for life.',
@@ -56,7 +56,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('hayrick_beacon', 'The Hayrick Beacon put out')], pay: { gear: ['chest', 'wrists', 'trinket'] },
   },
   rest: {
-    level: 23, name: 'He Likes to Be Rested', giver: 'ruth', after: ['walls'], weight: 1.3,
+    level: 23, name: 'He Likes to Be Rested', giver: 'ruth', after: ['last_letter'], weight: 1.3,
     text: 'They\'ve got everything in the Quartermaster\'s Rest that Aldercote\'s lost. Every ham. Our door keys. Forty clocks, and he has them all stopped.\n\nI\'ve put a loose nail in all eleven horses. It\'s a good day for it.',
     calls: 'It\'s always a quarter to four, in there! Did Sander wave? Never mind!',
     wait: 'It\'s a quarter to four. It\'s always a quarter to four, in there.',

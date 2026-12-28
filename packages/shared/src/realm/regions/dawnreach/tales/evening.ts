@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The Evening Society, which meets at the old priory and never discusses it. Levels 20 to 24. */
 export const EVENING: Readonly<Record<string, TaleDraft>> = {
   mislaid: {
-    level: 22, name: 'A Small Forgetfulness', giver: 'lisle', ender: 'abney', after: ['the_list', 'the_answer'], weight: 0.9,
+    level: 23, name: 'A Small Forgetfulness', giver: 'lisle', ender: 'abney', after: ['the_list', 'last_letter'], weight: 0.9,
     text: 'My husband has mislaid our son. He asked me at breakfast whose room that was. He was perfectly cheerful.\n\nThe footmen on the Terraces carry black cards. Bring five, and speak to my cook. I find I can\'t.',
     calls: 'One would so much rather it weren\'t known I\'d had them hit!',
     wait: 'Black cards. The footmen are other people\'s. One would so much rather it weren\'t known I\'d had them hit.',
@@ -12,7 +12,7 @@ export const EVENING: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('footman', 5, 'Black cards', 'terraces', 0.55), see('Speak with Mrs. Abney')], pay: { gear: ['ring', 'wrists'] },
   },
   three_nights: {
-    level: 22, name: 'Tuesdays, Thursdays, Saturdays', giver: 'abney', ender: 'noll', after: ['the_list', 'the_answer'],
+    level: 23, name: 'Tuesdays, Thursdays, Saturdays', giver: 'abney', ender: 'noll', after: ['the_list', 'last_letter'],
     text: 'He goes out of an evening with a lamp, the master, and comes home happy, and there\'s less of him.\n\nIt\'s the old priory, west. They come out without the light. Go in, and read three of the tags. Then ask Noll Ember.',
     calls: 'Don\'t let them give you anything to eat! I know the caterer!',
     wait: 'Don\'t let them give you anything to eat. That\'s not superstition. It\'s only that I know the caterer.',
@@ -20,7 +20,7 @@ export const EVENING: Readonly<Record<string, TaleDraft>> = {
     goals: [[explore('cloister', 'The garth of the old priory', { at: by('cloister', 'se', 55, { want: 'flat', within: 40 }), r: 30 })], [use('dead_lamp', 3, 'Tags read', 'cloister'), see('Take the tags to Noll Ember')]], pay: { gear: ['neck', 'trinket'] },
   },
   tapers: {
-    level: 22, name: 'Good Evening', giver: 'noll', after: ['three_nights', 'the_answer'],
+    level: 23, name: 'Good Evening', giver: 'noll', after: ['three_nights', 'last_letter'],
     text: 'They go about up there in a line, and no light in their lamps. One used to have the hat shop.\n\nHere\'s my taper. When you\'ve got one quiet enough to stand still, light it. Seven.',
     calls: 'Say good evening first! You light it, and somebody goes "oh"!',
     wait: 'Touch it to the wick and hold it there. Don\'t rush it. Say good evening first.',
@@ -28,7 +28,7 @@ export const EVENING: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Noll\'s Taper', 'Lighting the lamp', 'weak', 'lamp_bearer', 7, 'Lamps lit again', 'cloister')], pay: { gear: ['chest', 'head'] },
   },
   vail: {
-    level: 22, name: 'Any Objections', giver: 'addicott', after: ['tapers', 'the_answer'], hard: true, weight: 1.6,
+    level: 23, name: 'Any Objections', giver: 'addicott', after: ['tapers', 'last_letter'], hard: true, weight: 1.6,
     text: 'I told Alderman Vail that people are being emptied up at that priory. He asked if there was anything I\'d be glad to be rid of myself.\n\nMy constables asked me what it costs. So it\'s you.',
     calls: 'When he starts to speak, stop him! I got as far as the door handle!',
     wait: 'When he starts to speak, stop him. I mean it. I got as far as the door handle.',
@@ -36,7 +36,7 @@ export const EVENING: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('vail', 1, 'Alderman Vail slain', 'cloister')], pay: { gear: ['weapon', 'shoulders', 'neck'], rarity: 'rare' },
   },
   sunken: {
-    level: 23, name: 'One With Something Nice In It', giver: 'kezia', after: ['walls'],
+    level: 23, name: 'One With Something Nice In It', giver: 'kezia', after: ['last_letter'],
     text: 'There\'s a man brings the dead lamps up here in a cart, and splosh. If you light one while it\'s wet, you can see what\'s in it!\n\nI\'ve got a cramp. Would you do six? Along the edge.',
     calls: 'If your hand goes numb and somebody\'s holding it, let go!',
     wait: 'If your hand goes numb, that\'s normal. If it goes numb and somebody\'s holding it, let go.',

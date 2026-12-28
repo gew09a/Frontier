@@ -12,7 +12,7 @@ export const PROMISES: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Report to Captain Addicott')],
   },
   change: {
-    level: 22, name: 'Payable Upon Victory', giver: 'brack', ender: 'groat', after: ['the_list', 'the_answer'],
+    level: 23, name: 'Payable Upon Victory', giver: 'brack', ender: 'groat', after: ['the_list', 'last_letter'],
     text: '"The Countinghouse promises to pay the bearer one silver, upon victory." Now some wretch is making his own!\n\nThey\'re run in from the old Customs House, by lads with satchels. Get me six, and take them to Winifred Groat.',
     calls: 'Look for the satchel! And then the knife, I suppose!',
     wait: 'Out by the river bridge and down the bank. The satchel is the thing to look at. And then the knife, I suppose.',
@@ -20,7 +20,7 @@ export const PROMISES: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('paper_runner', 6, 'Forged Promises', 'customs_house', 0.55), see('Take them to Winifred Groat')], pay: { gear: ['wrists', 'trinket'] },
   },
   nothing_to_declare: {
-    level: 21, name: 'Nothing to Declare', giver: 'skeat', after: ['change'],
+    level: 22, name: 'Nothing to Declare', giver: 'skeat', after: ['change'],
     text: 'I am the last officer of His Majesty\'s Customs. The forgers moved into my house on a Thursday. We are closed Thursdays.\n\nMy ledgers are inside. Five would do. There is a column that isn\'t added up.',
     calls: 'Brown, with red corners! If one is propping up a table, take that one first!',
     wait: 'Brown, with red corners. If one is propping up a table, take that one first.',
@@ -36,7 +36,7 @@ export const PROMISES: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('farthing', 1, 'Gentleman Farthing stopped', 'customs_house')], pay: { gear: ['offhand', 'ring', 'weapon'], rarity: 'rare' },
   },
   writs: {
-    level: 22, name: 'Served in Person', giver: 'crabbe', after: ['nothing_to_declare', 'the_answer'],
+    level: 23, name: 'Served in Person', giver: 'crabbe', after: ['nothing_to_declare', 'last_letter'],
     text: 'An army that has bought nothing, and a War Fund that has spent a great deal. I should like the two to meet.\n\nThese are writs, for five houses on the Terraces. By hand. You may be rude to the footmen.',
     calls: 'In at the door, and say "served"! It\'s the only part I enjoy!',
     wait: 'North-east, up behind the city. In at the door, and say "served". You have to say it. It\'s the only part I enjoy.',
@@ -44,7 +44,7 @@ export const PROMISES: Readonly<Record<string, TaleDraft>> = {
     goals: [use('front_door', 5, 'Writs served', 'terraces'), kill(['footman'], 6, 'Footmen put aside', 'terraces')], pay: { gear: ['shoulders', 'chest'] },
   },
   east_road: {
-    level: 22, name: 'Salt Uphill', giver: 'coulter', after: ['the_list', 'the_answer'], weight: 0.7,
+    level: 23, name: 'Salt Uphill', giver: 'coulter', after: ['the_list', 'last_letter'], weight: 0.7,
     text: 'My coach ought to go east, into the Highmarch. The driver says the hounds sat down in the road, like people at a play.\n\nWalk it for me. If you get there, my horses will.',
     calls: 'They\'ll look at your teeth and count you! It\'s only how they say hello!',
     wait: 'East gate, and keep the river on your right. Don\'t mind the box hedge with the eyes. It\'s a swan.',
@@ -60,7 +60,7 @@ export const PROMISES: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('slow_meadows', 'The first town of the Amberveldt', { at: by('amberveldt_town'), r: 80 })], pay: { gear: ['back', 'feet'] },
   },
   his_receipt: {
-    level: 22, name: 'Value for Money', giver: 'brack', after: ['farthing', 'three_nights', 'the_answer'],
+    level: 23, name: 'Value for Money', giver: 'brack', after: ['farthing', 'three_nights', 'last_letter'],
     text: 'I found a receipt. "One lamp, put out, in full. Forty gold." From the old cloister. And it\'s my signature!\n\nThe ushers carry the good ones. Get me three, and I\'ll see which is mine.',
     calls: 'Number seven hundred and three! It\'s sure to be something silly!',
     wait: 'Seven hundred and three. It\'s sure to be something silly. A birthday, or a mistress.',

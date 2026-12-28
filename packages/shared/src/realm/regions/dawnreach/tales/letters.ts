@@ -28,7 +28,7 @@ export const LETTERS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('postmistress', 1, 'The Postmistress slain', 'letter_elm')], pay: { gear: ['trinket', 'weapon'], rarity: 'rare' },
   },
   same_hand: {
-    level: 22, name: 'Comparison of Hands', giver: 'crabbe', after: ['spelled', 'the_answer'],
+    level: 23, name: 'Comparison of Hands', giver: 'crabbe', after: ['spelled', 'last_letter'],
     text: 'This court has received a complaint. "Please look into the letters." The writer has gone over the word "please" twice.\n\nAsk Mrs. Dunstan in the Drip and Dame Isaura at the keep to lend me one each.',
     calls: 'You will not say what I suspect! And you\'ll remember that I haven\'t said it!',
     wait: 'Two specimens, from two households who have never met. I shall know in a minute.',
@@ -36,7 +36,7 @@ export const LETTERS: Readonly<Record<string, TaleDraft>> = {
     goals: [ask('merrial', 'Ask Merrial Dunstan', 'You can borrow Tuesday\'s. I\'d want it back. He says he\'s got a good place by the stove.\n\nHe never felt the cold, my Rob. It was me that did.'), ask('isaura', 'Ask Dame Isaura Flint', 'Take the top one. He was a pupil. He has thanked me for a lesson, in very good order, with a semicolon.\n\nI never taught that boy a semicolon. I hit him with a stick. I thought that it was the war had done it.')], pay: { gear: ['ring', 'neck'] },
   },
   whose_shirt: {
-    level: 21, name: 'Linen Rag, Best White', giver: 'purl', after: ['same_hand'],
+    level: 22, name: 'Linen Rag, Best White', giver: 'purl', after: ['same_hand'],
     text: 'You want to know where a letter comes from, start with the paper. It\'s rag, my love. And this is lovely stuff. Army issue.\n\nCut me six bales. There\'s spiders. And look at the collars.',
     calls: 'Mind the vats! They used to only bubble!',
     wait: 'Mind the vats. They used to only bubble.',
