@@ -12,11 +12,11 @@ import type { P } from './road.ts';
 const between = (a: P, b: P, k: number): P => ({ x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k });
 const along = (g: Ground, p: P): { s: number; aside: number } => { const x = p.x - g.mid.x, z = p.z - g.mid.z; return { s: x * g.dx + z * g.dz, aside: z * g.dx - x * g.dz }; };
 
-// ── Between Craghollow and the Tips: water, in buckets ──────────────────────────
+// ── Between the Shaft Head and Craghollow: water, in buckets ──────────────────────────
 
 /** Six men, and between the third and the fourth of them room for one who had long arms. */
 const STAND = [-11.2, -7.9, -4.6, 4.6, 7.9, 11.2] as const, BUCKETS = 8, ROW_MS = 1700, EVERY_MS = 2600, HELD_OUT_MS = 7000, FLIES_MS = 900, TAKE_M = 2.1, GIVE_M = 2.4, UP = 0.78;
-const row = once((): Ground => openGround('highmarch', between(hall('craghollow'), place('tips'), 0.62), hall('craghollow'), (g) => [-14, -9, -5, 0, 5, 9, 14].flatMap((s) => [-1.5, 2.5, 6].map((a) => onGround(g, s, a))), 150, 2.2));
+const row = once((): Ground => openGround('highmarch', between(place('shaft_head'), hall('craghollow'), 0.69), hall('craghollow'), (g) => [-14, -9, -5, 0, 5, 9, 14].flatMap((s) => [-1.5, 2.5, 6].map((a) => onGround(g, s, a))), 90, 1.8));
 const TA = ['Ta.', 'You\'re quick. He never moved his feet.', 'He just turned round. Like a gate.', 'We could close up. We\'ve all seen that we could.', 'Nobody\'s said it.', 'So we throw it over. We\'ve got it down to a drop.', 'Mostly it\'s my boots.', 'That\'s the lot. He\'d have said "Ta".'] as const;
 
 export const LONG_ARMS: Piece = {

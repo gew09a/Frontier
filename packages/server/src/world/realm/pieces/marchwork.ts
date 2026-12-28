@@ -77,8 +77,8 @@ export const DUCHESS: Piece = {
 const STONES = 5, LIFT_M = 1.9, LAYS_M = 4.6, ROW = 1.15;
 /** Where they lie: along the wall and before it. */
 const LIE: readonly (readonly [number, number])[] = [[-11, 7], [9, 10], [-3, 14], [13, 3], [-15, 12]];
-/** From the Ring one walks to the wall with a sheet for the mason's marks: half way there, where nobody has built anything. Nobody ever came to the end of the wall that looks at Stanmoor. */
-const wall = once((): Line => { const from = hall('ring'), to = place('march_wall'); return openGround('highmarch', { x: from.x + (to.x - from.x) * 0.52, z: from.z + (to.z - from.z) * 0.52 }, to, (g) => [g.mid, onGround(g, 0, -3.3), ...LIE.map(([a, b]) => onGround(g, a, b)), onGround(g, -6, 6), onGround(g, 6, 6)], 110, 2.2); });
+/** From the Ring one walks to the wall with a sheet for the mason's marks: just before it, where nobody has built anything. Nobody ever came to the end of the wall that looks at Stanmoor. */
+const wall = once((): Line => { const from = hall('ring'), to = place('march_wall'); return openGround('highmarch', { x: from.x + (to.x - from.x) * 0.82, z: from.z + (to.z - from.z) * 0.82 }, to, (g) => [g.mid, onGround(g, 0, -3.3), ...LIE.map(([a, b]) => onGround(g, a, b)), onGround(g, -6, 6), onGround(g, 6, 6)], 80, 1.8); });
 const SAYS = ['That one is good.', 'That one goes there. No. There.', 'I know that one. It was here on Monday.', 'You have it the wrong way round. So has everybody.', 'There. Now they can lean on it.'] as const;
 
 export const YARD: Piece = {
