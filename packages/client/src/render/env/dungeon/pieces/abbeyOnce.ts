@@ -74,6 +74,18 @@ function greatTun(_v: number, d: Detail): Prop {
   out.push(part(join(xf(loft([{ y: 0, r: 0.07 }, { y: 0.02, r: 0.19 }, { y: 0.035, r: 0.2 }], { n: 11 }), { p: [2.55, y0 + 0.86, 0.35] }), xf(loft([{ y: 0, r: 0.05 }, { y: 0.14, r: 0.055 }], { n: 8 }), { p: [2.8, y0 + 0.86, 0.08] })), { c: '#a9a08c', v: 0.04, top: 0.16, surf: 'plaster' }), part(xf(block(0.08, 0.26, 0.08, { bev: 0 }), { p: [2.25, y0 + 0.98, 0.6] }), wax), part(xf(block(0.05, 0.13, 0.05, { bev: 0, tx: 0.2, tz: 0.2 }), { p: [2.25, y0 + 1.17, 0.6] }), flame)); return out;
 }
 
+/** Casks in a frame, four side by side and three high. */
+function stack(v: number, d: Detail): Prop {
+  const q = dice(v + 820), wood: Poly[] = [], hoops: Poly[] = [], heads: Poly[] = [], frame: Poly[] = [], R = 0.52, n = d ? 6 : 10;
+  for (let y = 0; y < 3; y++) for (let i = 0; i < 4; i++) {
+    if (v === 1 && y === 2 && i === 3) continue; const x = -1.62 + i * 1.08, cy = 0.56 + y * 1.08, lie = (p: Poly): Poly => xf(p, { r: [Q, 0, 0], p: [x, cy, 0] });
+    wood.push(lie(loft([{ y: -1.1, r: R * 0.82 }, { y: -0.55, r: R }, { y: 0, r: R * 0.84 }, { y: 0.55, r: R }, { y: 1.1, r: R * 0.82 }], { n }))); heads.push(xf(loft([{ y: 0, r: R * 0.76 }, { y: 0.01, r: 0.02 }], { n }), { r: [Q, 0, q() * 3], p: [x, cy, 1.09] })); if (d) continue;
+    for (const h of [1.02, 0.76, 0.34]) hoops.push(lie(tube(Array.from({ length: n + 1 }, (_, k): V3 => { const a = (k / n) * TAU, r = R * (h > 0.9 ? 0.85 : 0.97); return [Math.sin(a) * r, h, Math.cos(a) * r]; }), [0.022], 3))); if (q() > 0.6) heads.push(xf(block(0.05, 0.14, 0.05, { bev: 0 }), { p: [x + 0.1, cy - 0.24, 1.16] }));
+  }
+  for (const x of [-2.16, -1.08, 0, 1.08, 2.16]) for (const z of [-0.9, 0.95]) frame.push(xf(block(0.1, 3.45, 0.12, { y0: -0.05, bev: 0 }), { p: [x, 0, z] })); for (let y = 0; y < 4; y++) for (const z of [-0.9, 0.95]) frame.push(xf(block(4.5, 0.1, 0.12, { bev: 0 }), { p: [0, 0.03 + y * 1.08, z] }));
+  return [part(join(...wood), { c: (f) => ['#6b4e33', '#5a4029', '#775a3c'][f.g % 3]!, v: 0.1, top: 0.14, surf: 'timber' }), part(join(...heads), { c: (f) => (f.g % 4 ? '#6f5438' : '#806244'), v: 0.12, top: 0.1, surf: 'timber' }), ...(hoops.length ? [part(join(...hoops), iron)] : []), part(join(...frame), dark)];
+}
+
 // ── Once each ──
 /** A scarecrow. The coat is better than anybody's in the valley, and whoever comes by greets it. */
 function scarecrow(_v: number, d: Detail): Prop {
@@ -91,5 +103,5 @@ const lastHat = (_v: number, d: Detail): Prop => [part(join(loft([{ y: -0.3, r: 
 const two = (build: (v: number, d: Detail) => Prop, more: Partial<Piece> = {}): Piece => ({ build: (v) => build(v, 0), plain: (v) => build(v, 1), bake: true, lod: 40, hide: 200, ...more });
 export const ONCE_PIECES: Readonly<Record<string, Piece>> = {
   abbey_lodge_top: two(lodgeTop, { hide: 60 }), abbey_keys: two(keys, { hide: 50, lod: 20 }), abbey_porter: two(porterChair, { hide: 50, lod: 20 }), abbey_stair_vault: two(stairVault, { hide: 90 }), abbey_stair_window: two(stairWindow, { hide: 90 }),
-  abbey_tun: two(greatTun, { hide: 120 }), abbey_scarecrow: two(scarecrow), abbey_seat: two(abbotChair), abbey_nailed: { build: nailedPlate, bake: true, hide: 40 }, abbey_lasthat: two(lastHat),
+  abbey_tun: two(greatTun, { hide: 120 }), abbey_stack: { variants: 3, build: (v) => stack(v, 0), plain: (v) => stack(v, 1), bake: false, lod: 16, hide: 70 }, abbey_scarecrow: two(scarecrow), abbey_seat: two(abbotChair), abbey_nailed: { build: nailedPlate, bake: true, hide: 40 }, abbey_lasthat: two(lastHat),
 };

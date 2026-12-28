@@ -59,12 +59,12 @@ export const ABBEY_LOOK: Look = {
     { x: 83, z: 128, up: 1, hue: AMBER, k: 2.6, reach: 10, flame: 1 }, { x: 81.6, z: 133.2, up: 1.3, hue: CANDLE, k: 1.3, reach: 8, flame: 0.6 }, { x: 101.2, z: 130.2, up: 1.9, hue: TEAL, k: 2.4, reach: 12 },
     ...([[94, 129.8], [102.6, 122], [100, 113.6], [92, 107.6], [84, 103.6]] as const).map(([x, z]) => ({ x, z, up: 0.6, hue: CANDLE, k: 1.1, reach: 8, flame: 0.6 })),
     // The Great Cellar: a candle at every pillar, and somebody has left a lamp on in the tun.
-    ...([[-98, -7.2], [-88, -7.2], [-98, 5.2], [-88, 5.2], [-104, -14], [-82, 11]] as const).map(([x, z]) => ({ x, z, up: 2.1, hue: CANDLE, k: 2.1, reach: 15, flame: 0.8 })), { x: -76, z: -1.4, up: 3, hue: AMBER, k: 3, reach: 14, flame: 1 },
+    ...([[-96.6, -5.6], [-88, -5.6], [-96.6, 1.6], [-88, 1.6], [-94, -19], [-91, 14.6], [-109, -4], [-77, -10]] as const).map(([x, z]) => ({ x, z, up: 2.1, hue: CANDLE, k: 2.1, reach: 15, flame: 0.8 })), { x: -82.6, z: -2, up: 3, hue: AMBER, k: 3, reach: 14, flame: 1 },
     // In the Washing House one lamp hangs over the work; everything else there is the river, through the small door.
     { x: 0.4, z: -47.4, up: 2.7, hue: CANDLE, k: 2.6, reach: 11, flame: 0.7 }, { x: 1, z: -31.4, at: 8, hue: [0.72, 1, 0.92], k: 2.4, reach: 18 }, { x: 0.7, z: -41.4, up: 1.5, hue: [0.72, 1, 0.92], k: 2.2, reach: 10 },
     // Three candles in each stone of the Quiet Rows, none where the beds are empty; and what comes down on Orla through the rock.
     ...([[-35, -134], [-33.0, -144.5], [-36.0, -162.6], [-38.5, -174.3], [-33.8, -190.5], [-18.7, -198.1], [-2.2, -200.3], [11.2, -199.1], [25.6, -197.0], [38, -204]] as const).map(([x, z]) => ({ x, z, up: 1.9, hue: CANDLE, k: 2.6, reach: 17, flame: 0.9 })),
     { x: 42, z: -186, at: 8, hue: RIVER, k: 2, reach: 38 }, { x: 44, z: -172, at: -5, hue: TEAL, k: 0.5, reach: 24 },
   ],
-  great: [...OUTSIDE_AT, ...TERRACES_AT, { kind: 'abbey_rood', x: -0.1, z: -88, y: 9 }, { kind: 'abbey_redline', x: 0, z: 0, y: 0 }, { kind: 'abbey_pit', x: 0, z: 0, y: 0 }, { kind: 'abbey_rosefall', x: 10.2, z: -90.6, y: -9.6, yaw: 1.85 }, { kind: 'abbey_tun', x: -72.4, z: -1.4, y: -10, yaw: Math.PI }, { kind: 'abbey_lodge_top', x: 84, z: 131, y: 54 }, { kind: 'abbey_stair_vault', x: 0, z: 0, y: 0 }, { kind: 'abbey_stair_window', x: 102.75, z: 130.2, y: 49.3, yaw: -Math.PI / 2 }],
+  great: [...OUTSIDE_AT, ...TERRACES_AT, { kind: 'abbey_rood', x: -0.1, z: -88, y: 9 }, { kind: 'abbey_redline', x: 0, z: 0, y: 0 }, { kind: 'abbey_pit', x: 0, z: 0, y: 0 }, { kind: 'abbey_rosefall', x: 10.2, z: -90.6, y: -9.6, yaw: 1.85 }, { kind: 'abbey_tun', x: -79.2, z: -2, y: -10, yaw: Math.PI }, { kind: 'abbey_lodge_top', x: 84, z: 131, y: 54 }, { kind: 'abbey_stair_vault', x: 0, z: 0, y: 0 }, { kind: 'abbey_stair_window', x: 102.75, z: 130.2, y: 49.3, yaw: -Math.PI / 2 }],
 };

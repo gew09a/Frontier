@@ -21,7 +21,7 @@ export const ROOMS: readonly RoomDef[] = [
   room('forecourt', 'The Great Door', 1, 15, 'water', 'open', 'abbey', 'river'), room('day_stair', 'The Day Stair', 1, RIVER_M, 'water', 'open', 'abbey', 'river'), room('library', 'The Drying Library', 2, 44, 'timber', 'library', 'library', 'paper'), room('night_bridge', 'The Night Bridge', 2, RIVER_M, 'water', 'open', 'abbey', 'river'),
   room('light', 'Orla\'s Light', 2, 25, 'vault', 'church', 'abbey', 'hall'), room('gallery', 'The Gallery', 2, 27.6, 'vault', 'church', 'church', 'hall'), room('scaffold', 'The Outside of the Light', 2, RIVER_M, 'water', 'open', 'abbey', 'river'),
   room('nave', 'The Nave', 1, 37, 'vault', 'church', 'church', 'hall'), room('screen', 'The Rood Screen', 1, 15.6, 'barrel', 'church', 'church', 'hall'), room('door', 'The Great Door', 1, 17, 'barrel', 'church', 'church', 'hall'), room('crossing', 'The Crossing', 1, 40, 'broken', 'church', 'fall', 'fall'), room('choir', 'The Choir', 1, 29, 'vault', 'church', 'fall', 'fall'), room('reliquary', 'Orla\'s Shoes', 1, 14.6, 'rock', 'chapel', 'church', 'chapel'),
-  room('kitchen_stair', 'The Kitchen Stair', 0, 10, 'barrel', 'crypt', 'cellar', 'drip'), room('cellar', 'The Great Cellar', 0, -1.4, 'vault', 'cellar', 'cellar', 'water'), room('vintners', 'The Vintners\' Way', 0, 8, 'barrel', 'crypt', 'cellar', 'drip'),
+  room('kitchen_stair', 'The Kitchen Stair', 0, 10, 'barrel', 'crypt', 'cellar', 'drip'), room('cellar', 'The Great Cellar', 0, -1.4, 'vault', 'cellar', 'cellar', 'water'), room('casks', 'Between the Casks', 0, -1.4, 'vault', 'cellar', 'cellar', 'water'), room('vintners', 'The Vintners\' Way', 0, 8, 'barrel', 'crypt', 'cellar', 'drip'),
   room('crypt_stair', 'The Crypt Stair', 0, 13, 'rock', 'crypt', 'rows', 'drip'), room('rows', 'The Quiet Rows', 0, 12, 'rock', 'tombs', 'rows', 'crypt'), room('empty_rows', 'The Empty Rows', 0, 12, 'rock', 'tombs', 'dark', 'crypt'), room('lake', 'Orla\'s Water', 0, 12, 'rock', 'tombs', 'rows', 'crypt'), room('boards', 'The Masons\' Boards', 0, 12, 'rock', 'tombs', 'dark', 'crypt'),
   room('conduit', 'The Conduit', 0, -6.6, 'barrel', 'crypt', 'rows', 'water'), room('tombs', 'The Abbots\' Rest', 0, -2, 'vault', 'tombs', 'rows', 'crypt'), room('undercroft', 'The Undercroft', 0, -4, 'barrel', 'undercroft', 'bell', 'bell'), room('pit', 'The Drowned Bell', 0, 9, 'open', 'undercroft', 'bell', 'bell'),
 ];
@@ -50,6 +50,9 @@ const WASHING: readonly Pt[] = [[-9, -41], [9, -37], [10.2, -54], [7, -60], [-7,
 /** The five lines of dry wall in the Vines. */
 export const ABBEY_WALLS: readonly (readonly Pt[])[] = [1, 2, 3, 4, 5].map(wallLine);
 export const ABBEY_OUTLINES = { WASHING, DORTER, REFECTORY, KITCHEN, LIBRARY, CLOISTER, GARTH, HYTHE } as const;
+
+/** Where Brother Tunnock keeps what is good: a floor walled in by casks, in the middle of a hall three times as large. */
+const CASK_FLOOR: readonly Pt[] = [[-105.3, -15.3], [-80.7, -15.3], [-80.7, 11.3], [-105.3, 11.3]];
 
 export const LANDS: readonly LandDef[] = [
   SOUTH,
@@ -98,7 +101,9 @@ export const FLOORS: readonly FloorPiece[] = [
   floor('choir', [[42.2, -101], [42.2, -84], [46.6, -84], [46.6, -101]], NAVE_Y, falling([43.6, -92], [46.4, -92], 9.9)), ...grown('choir', [[46.4, -103], [58, -106], [67, -103], [69, -93], [62, -87], [46.4, -83]], 9.9, { paving: 'church' }),
   floor('reliquary', strip(66.6, -98.6, 76, -101, 2.8), 9.9), ...grown('reliquary', [[74, -106], [82, -108], [86, -101], [81, -95], [74, -97]], 9.9, { edge: 'rock' }),
   // ── Below ──
-  ...band([[-96, -54, 6], [-97.4, -48.6, 6], [-99, -38, 0], [-94, -22.4, -10]], 4, { room: 'kitchen_stair', tier: UNDER }), ...grown('cellar', [[-110, -23], [-100, -27], [-84, -24], [-75, -14], [-73, 7], [-80, 17], [-92, 21], [-106, 16], [-113, 0]], CELLAR_Y, { paving: 'cobble' }),
+  ...band([[-96, -54, 6], [-97.4, -48.6, 6], [-99, -38, 0], [-94, -22.4, -10]], 4, { room: 'kitchen_stair', tier: UNDER }), ...grown('cellar', CASK_FLOOR, CELLAR_Y, { paving: 'cobble' }),
+  // Round it, behind the casks, one can walk all the way.
+  ...([[[-111, -15.3], [-110, -23], [-100, -27], [-84, -24], [-76.2, -15.3]], [[-80.7, -15.3], [-76.2, -15.3], [-75, -14], [-73, 7], [-76, 11.3], [-80.7, 11.3]], [[-76, 11.3], [-80, 17], [-92, 21], [-106, 16], [-108.1, 11.3]], [[-111, -15.3], [-105.3, -15.3], [-105.3, 11.3], [-108.1, 11.3], [-113, 0]]] as const).flatMap((o) => grown('casks', o, CELLAR_Y, { paving: 'cobble' })),
   ...band([[-91, 18.4, -10], [-86, 30, -4.6], [-91.4, 41, 1.4], [-89.9, 51, 7.7], [-89.9, 53.4, 8]], 4.4, { room: 'vintners', tier: UNDER }),
   ...band([[-35, -96.6, 9], [-35.4, -101, 9], [-37, -111, 5.6], [-31, -120, 3], [-33, -130.4, 0], [-33, -133.4, 0]], 5, { room: 'crypt_stair', edge: 'rock' }),
   // Terraces of the dead round a lake. The lights end where the abbey stopped burying.
@@ -118,7 +123,7 @@ const deepAlong = (id: string, s: readonly Pt[], sides: readonly number[], tier?
 const Q = Math.PI / 2;
 export const GATES: readonly GateDef[] = [
   { id: 'hythe_gate', kind: 'portcullis', x: 46, z: 36, yaw: Q, w: 6, h: 5, open: true }, { id: 'causeway_gate', kind: 'bars', x: 81.2, z: 11.6, yaw: 0.2, w: 8.5, h: 5 },
-  { id: 'vintner_hatch', kind: 'bars', x: -89.9, z: 50.4, yaw: 0, w: 4.4, h: 3, tier: UNDER }, { id: 'cellar_gate', kind: 'portcullis', x: -95.2, z: -26, yaw: -0.3, w: 4, h: 4.2, open: true, tier: UNDER }, { id: 'cellar_low', kind: 'portcullis', x: -89.4, z: 22, yaw: 0.4, w: 4.4, h: 4.2, open: true, tier: UNDER }, { id: 'hearth', kind: 'secret', x: -97.2, z: -49.6, yaw: 0.25, w: 4, h: 3.4, tier: UNDER },
+  { id: 'vintner_hatch', kind: 'bars', x: -89.9, z: 50.4, yaw: 0, w: 4.4, h: 3, tier: UNDER }, { id: 'cellar_gate', kind: 'portcullis', x: -94, z: -15.3, yaw: 0, w: 5, h: 3.4, open: true }, { id: 'cellar_low', kind: 'portcullis', x: -91, z: 11.3, yaw: 0, w: 5, h: 3.4, open: true }, { id: 'hearth', kind: 'secret', x: -97.2, z: -49.6, yaw: 0.25, w: 4, h: 3.4, tier: UNDER },
   { id: 'great_door', kind: 'great_door', x: -47.8, z: -88, yaw: Q, w: 6.4, h: 7.6 }, { id: 'library_door', kind: 'door', x: -105.6, z: -89.6, yaw: 0.2, w: 5.5, h: 4.4, open: true }, { id: 'night_door', kind: 'door', x: -76.6, z: -93.7, yaw: Q + 0.6, w: 4.4, h: 4, tier: HIGH },
   { id: 'rood_middle', kind: 'portcullis', x: -0.1, z: -88.6, yaw: Q, w: 6, h: 5.6, open: true }, { id: 'rood_north', kind: 'portcullis', x: -0.1, z: -98.6, yaw: Q, w: 3.4, h: 5, open: true }, { id: 'rood_south', kind: 'portcullis', x: -0.1, z: -79, yaw: Q, w: 3.4, h: 5, open: true },
   { id: 'crypt_gate', kind: 'bars', x: -35.8, z: -103.4, yaw: 0.1, w: 5, h: 4 }, { id: 'reliquary', kind: 'secret', x: 71.4, z: -99.8, yaw: Q - 0.24, w: 2.8, h: 3.4 }, { id: 'sluice', kind: 'great_door', x: 41.4, z: -124, yaw: -0.7, w: 6.5, h: 5, tier: UNDER },
@@ -145,10 +150,10 @@ export const CHECKPOINTS: readonly CheckpointDef[] = [
 ];
 export const SHEETS: DungeonDef['sheets'] = [
   { id: 'valley', name: 'The Valley', rooms: ['lodge', 'steps', 'sight', 'hatwalk', 'vines', 'vine_gate', 'town', 'market', 'low_street', 'sump', 'hythe', 'basin', 'causeway', 'halt', 'gatehouse', 'court', 'washing', 'slip', 'entry', 'cloister', 'garth', 'dorter', 'refectory', 'kitchen', 'slype', 'forecourt', 'door', 'nave', 'screen', 'crossing', 'choir', 'reliquary', 'day_stair'] },
-  { id: 'above', name: 'Over the Choir', rooms: ['library', 'night_bridge', 'light', 'gallery', 'scaffold'] }, { id: 'below', name: 'Below', rooms: ['kitchen_stair', 'cellar', 'vintners', 'crypt_stair', 'rows', 'empty_rows', 'lake', 'boards', 'conduit', 'tombs', 'undercroft', 'pit'] },
+  { id: 'above', name: 'Over the Choir', rooms: ['library', 'night_bridge', 'light', 'gallery', 'scaffold'] }, { id: 'below', name: 'Below', rooms: ['kitchen_stair', 'casks', 'cellar', 'vintners', 'crypt_stair', 'rows', 'empty_rows', 'lake', 'boards', 'conduit', 'tombs', 'undercroft', 'pit'] },
 ];
 export const STRETCHES: DungeonDef['stretches'] = [
-  { id: 'town', name: 'Down to the Harbour', rooms: ['lodge', 'steps', 'sight', 'hatwalk', 'vines', 'vine_gate', 'town', 'market', 'low_street', 'sump', 'hythe', 'basin', 'vintners', 'cellar'] },
+  { id: 'town', name: 'Down to the Harbour', rooms: ['lodge', 'steps', 'sight', 'hatwalk', 'vines', 'vine_gate', 'town', 'market', 'low_street', 'sump', 'hythe', 'basin', 'vintners', 'casks', 'cellar'] },
   { id: 'church', name: 'Up to the Choir', rooms: ['causeway', 'halt', 'gatehouse', 'court', 'washing', 'slip', 'entry', 'cloister', 'garth', 'dorter', 'refectory', 'kitchen', 'kitchen_stair', 'slype', 'forecourt', 'day_stair', 'library', 'night_bridge', 'light', 'scaffold', 'gallery', 'door', 'nave', 'screen', 'crossing', 'choir', 'reliquary'] },
   { id: 'bell', name: 'Down to the Bell', rooms: ['crypt_stair', 'rows', 'empty_rows', 'lake', 'boards', 'conduit', 'tombs', 'undercroft', 'pit'] },
 ];
@@ -163,7 +168,7 @@ export const MARKS: DungeonDef['marks'] = {
   ...Object.fromEntries([-96.6, -93, -89.4, -85.8, -82.2, -78.6].flatMap((z, i) => [[`lane_${i + 1}`, { x: -4, z, yaw: -Q }], [`end_${i + 1}`, { x: -45, z, yaw: -Q }]])),
   stall_1: { x: -36, z: -95.8 }, stall_2: { x: -36, z: -78.8 }, stall_3: { x: -16, z: -99 }, stall_4: { x: -16, z: -77.6 }, stall_5: { x: -40, z: -88 }, pulpit: { x: -7, z: -88, yaw: -Q },
   // The cellar: racks to run into, and the slope the barrels come down.
-  rack_1: { x: -102, z: -16.4 }, rack_2: { x: -86, z: -17 }, rack_3: { x: -102, z: 11.6 }, rack_4: { x: -86, z: 12.6 }, roll_1: { x: -109, z: -11 }, roll_2: { x: -110.6, z: -3.6 }, roll_3: { x: -110.6, z: 1.6 }, roll_4: { x: -108, z: 7.4 }, stop_1: { x: -79.6, z: -11 }, stop_2: { x: -76.4, z: -3.6 }, stop_3: { x: -76, z: 1.6 }, stop_4: { x: -77, z: 7.4 },
+  rack_1: { x: -99, z: -11 }, rack_2: { x: -87, z: -11 }, rack_3: { x: -99, z: 7 }, rack_4: { x: -87, z: 7 }, roll_1: { x: -102.5, z: -9 }, roll_2: { x: -102.5, z: -5 }, roll_3: { x: -102.5, z: 1 }, roll_4: { x: -102.5, z: 5 }, stop_1: { x: -83.5, z: -9 }, stop_2: { x: -83.5, z: -5 }, stop_3: { x: -83.5, z: 1 }, stop_4: { x: -83.5, z: 5 },
   // Under the bell.
   bell: { x: BELL.x, z: BELL.z, yaw: 0 }, stone_ne: { x: BELL.x + 6, z: BELL.z - 6 }, stone_nw: { x: BELL.x - 6, z: BELL.z - 6 }, stone_se: { x: BELL.x + 6, z: BELL.z + 6 }, stone_sw: { x: BELL.x - 6, z: BELL.z + 6 },
   pit_n: { x: 22, z: -98 }, pit_e: { x: 32.4, z: -88 }, pit_s: { x: 22, z: -78.4 }, pit_w: { x: 12.6, z: -88 },
