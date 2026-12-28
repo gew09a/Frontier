@@ -49,7 +49,7 @@ export function clutter(s: Sheet, kinds: readonly StructureKind[], n: number, R:
 /** Nobody has left a tree standing in front of the gate. Stumps say that there were some. */
 export function approach(s: Sheet, right: number, ahead: number, length: number, half: number): void {
   for (let d = 4; d <= length; d += 9) for (const k of d > length * 0.6 ? [0] : [-1, 0, 1]) s.clears.push({ ...s.p.spot(right + k * half * 0.7, ahead + d), r: half * 0.62 });
-  for (let i = 0; i < 4; i++) { const q = s.p.spot(right + (i % 2 ? 1 : -1) * (half * 0.6 + s.rng() * half * 0.3), ahead + 14 + i * (length - 18) / 4); if (s.rng() < 0.8) s.p.set('felled', q.x, q.z, s.rng() * 6, 1, false); }
+  for (let i = 0; i < 4; i++) { const q = s.p.spot(right + (i % 2 ? 1 : -1) * (half * 0.6 + s.rng() * half * 0.3), ahead + 14 + i * (length - 18) / 4); if (s.rng() < 0.8) { const yaw = s.rng() * 6; /* not with its crown in a pond */ if (![-3, 0, 3].some((u) => depthAt(q.x + u, q.z) > 0.2 || depthAt(q.x, q.z + u) > 0.2)) s.p.set('felled', q.x, q.z, yaw, 1, false); } }
 }
 /** Soldiers walk the wall road: there and back along these spots on paper. */
 export const wayOf = (s: Sheet, list: readonly (readonly [number, number])[]): Spot[] => list.map(([r, a]) => s.p.stand(r, a, 4)).filter((q): q is Spot => q !== null);

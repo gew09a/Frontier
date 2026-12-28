@@ -43,7 +43,7 @@ const DEFS: Readonly<Record<string, CharacterDefinition>> = {
   /** Finds: what one sees is a building of the land; this is only there to be pressed F on. */
   find: moonpetal,
   supply_crate: supplyCrate, storehouse_chest: storehouseChest, siege_engine: siegeEngine, war_standard: warStandard, war_tent: campTent, ember_brazier: campBrazier, waystone: travelStone, war_fire: warFire, war_wagon: warWagon,
-  ...BEASTS, ...FIXTURE_BODIES, ...REALM_THINGS, ...CARRIED, ...COAST_THINGS, ...FEN_THINGS, ...DAWN_THINGS,
+  ...BEASTS, ...FIXTURE_BODIES, ...REALM_THINGS, ...FEN_THINGS, ...DAWN_THINGS, ...CARRIED, ...COAST_THINGS,
 };
 export const KNOWN_CHARACTERS: readonly string[] = Object.keys(DEFS);
 

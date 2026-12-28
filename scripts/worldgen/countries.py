@@ -119,6 +119,11 @@ def biomes(lie, s, wet, warm, d_water, lava, rocky, pan, element):
     w['heath'] = plain * bell(warm, 2, 15, 2) * bell(wet, .28, .70, .07) * (0.12 + 0.85 * smooth(.15, 1.0, hill + 0.35 * smooth(50, 170, h)) + 0.6 * s['skerrow'] + 0.3 * s['hollowdown'] * smooth(.3, 1, top))
     w['marsh'] = plain * smooth(3, 6, warm) * (smooth(.62, .8, wet) * smooth(.3, .65, s['sallowfen']) * bell(h, -99, 9, 3) * 2.4 + smooth(.70, .92, wet) * smooth(.42, .7, damp) * flat * bell(n3, 0.02, 9, .15) * (1 - s['sallowfen']) * 1.3 + smooth(.35, .6, damp) * flat * bell(n3, 0.1, 9, .15) * (0.9 * s['frostmere'] + 1.4 * s['jadewater']))
     w['mangrove'] = smooth(.6, .8, wet) * smooth(13, 16, warm) * bell(coast, -40, 300, 80) * bell(h, -99, 3.4, 1.2) * (s['sallowfen'] + s['jadewater']) * (2.4 + 1.6 * n1)
+    # In the fen mangroves stand in clumps before the open sea, with gaps the water comes in by, and not as a belt one never sees over.
+    # (Only inside her own border: who makes a neighbour anew gets the same as before.)
+    within = (lie.region == REGIONS.index('sallowfen') + 1).astype(np.float32)
+    fen = smooth(.35, .65, s['sallowfen']) * within
+    w['mangrove'] = w['mangrove'] * (1 - fen * (1 - smooth(.05, .35, 0.42 + 0.9 * n1 + 0.5 * n2 - np.maximum(coast, 0) / 330)))
     # High and cold.
     w['alpine'] = plain * bell(warm, 0.5, 9, 1.3) * smooth(.34, .48, wet) * smooth(95, 170, h) * (0.9 + 0.7 * n1 + 0.5 * flat) * (1 + 0.9 * s['highmarch'])
     w['conifer'] = plain * bell(warm, 1.5, 9.5, 1.4) * smooth(.36, .5, wet) * (0.85 + 0.5 * shade - 0.6 * n1 - 0.35 * np.maximum(top, 0)) * smooth(.02, .2, s['highmarch'] + s['frostmere'] + s['skerrow'] + s['stormcrown'] + s['gloamwood'] + 0.4 * s['elderwood'] + 0.5 * smooth(110, 200, h))
@@ -146,10 +151,42 @@ def biomes(lie, s, wet, warm, d_water, lava, rocky, pan, element):
     wood = smooth(.55, 1.0, 1.0 * lie.river + 0.75 * damp + 0.9 * n1 - 0.55 * top)
     w['broadleaf'] = w['broadleaf'] * (1 - sheep * (1 - 0.05 - 0.8 * wood))
     w['downs'] = w['downs'] * (1 + 0.7 * sheep * (1 - wood)) + sheep * plain * 2.6 * smooth(.55, .85, slope)
+    # The rim over the fen is too high for reed and too wet for the woods of the climate: chalk again, grass before the old shore, and groves away from it.
+    rim = within * plain * smooth(8, 12, h)
+    wall = smooth(.01, .07, blur(smooth(.3, .55, slope), 55, lie.cell))
+    w['broadleaf'] = w['broadleaf'] * (1 - rim) + 1.6 * rim * (1 - wall) * smooth(.10, .40, n1)
+    w['downs'] = w['downs'] + rim * (0.6 + 2.6 * smooth(.3, .55, slope))
     w['heath'] = w['heath'] * (1 - 0.55 * sheep)
     # Before an edge and behind it lies grass, but for the woods along a river: an edge is there to be seen.
     beside = sheep * smooth(.02, .16, blur(smooth(.5, .85, slope), 42, lie.cell)) * (1 - smooth(.35, .75, lie.river))
     w['broadleaf'], w['meadow'], w['downs'] = w['broadleaf'] * (1 - 0.95 * beside), w['meadow'] * (1 - 0.7 * beside), w['downs'] + 0.8 * plain * beside
+    # Dawnreach feeds the capital: her valley is ploughed and mown as far as one sees. Woods stand along the brooks, on shaded slopes, at the edge of the Elderwood and more of them towards the north.
+    fed = smooth(.30, .60, s['dawnreach']) * (lie.region == REGIONS.index('dawnreach') + 1)
+    grove = smooth(.22, .62, 0.55 * damp + 0.55 * shade + 1.0 * n1 + 0.35 * smooth(-900, -1900, lie.zs) + 0.5 * s['elderwood'] - 0.35 * np.maximum(top, 0))
+    w['broadleaf'] = w['broadleaf'] * (1 - fed * (1 - 0.04 - 0.85 * grove))
+    w['meadow'] = w['meadow'] + 0.55 * fed * plain * (1 - grove) * (1 - smooth(.5, .9, slope)) * (1 - 0.85 * smooth(-700, -1500, lie.zs))
+    # Skerrow is a coast: heather, bog and bare rock. Woods stand where the wind does not get to, behind Gannet Haven, by the chapels and round the edge of the High Ling.
+    coastal = (lie.region == REGIONS.index('skerrow') + 1).astype(np.float32)
+    if coastal.any():
+        far = lambda x, z: np.hypot(lie.xs - x, lie.zs - z)
+        lee = smooth(.62, 1.05, 0.85 * damp + 0.55 * shade + 0.35 * lie.river + 0.8 * n1 - 0.8 * top) * smooth(70, 200, coast)
+        haven = np.exp(-(far(-3320, -2520) / 170) ** 2) * smooth(.08, .25, slope)
+        ling = np.exp(-((far(-4013, -3244) - 250) / 45) ** 2) * smooth(.05, .35, n1)
+        chapels = np.max([np.exp(-((far(x, z) - 75) / 28) ** 2) for x, z in ((-3500, -3490), (-3505, -3265))], 0) * smooth(-.15, .15, n2)
+        # What lies open to the sea by name stays open, and so do the ways one looks to the wreck of the Charlotte.
+        clear = np.zeros_like(h)
+        for line, wide in SEAWARD:
+            clear = np.maximum(clear, 1 - smooth(0.85 * wide, 1.7 * wide, along(line, lie.xs, lie.zs) + min(wide, 50) * (0.9 * n1 + 0.7 * n2)))
+        wood = np.clip(np.maximum.reduce([0.9 * lee, 0.9 * haven, 0.6 * ling, 0.85 * chapels]), 0, 1) * (1 - clear)
+        for name in ('conifer', 'taiga', 'broadleaf'):
+            w[name] = w[name] * (1 - coastal * (1 - wood))
+        bare = coastal * (1 - wood)
+        w['heath'] = w['heath'] + bare * (0.75 + 0.45 * n2) * (1 - 0.7 * smooth(.6, 1.0, slope)) * (1 - 0.6 * clear)
+        w['tundra'] = w['tundra'] * (1 - 0.35 * bare) + bare * (0.85 * smooth(.25, 1.0, top + 0.35 * n1) * smooth(35, 110, h) + 0.7 * clear * smooth(6, 14, h))
+        w['marsh'] = w['marsh'] + bare * 2.4 * flat * smooth(.30, .62, damp + 0.30 * n1) * smooth(8, 20, h) * (1 - clear)
+        strand = bare * 2.2 * clear * (1 - smooth(6, 14, h))
+    else:
+        strand = 0
     # Warm and dry.
     w['steppe'] = plain * smooth(5, 9, warm) * bell(wet, .16, .40, .045) * (1.15 - 0.3 * n1) * (0.05 + 0.95 * dry_land)
     w['savanna'] = plain * smooth(8, 11, warm) * bell(wet, .24, .60, .05) * (0.95 + 0.8 * n1 + 0.9 * damp) * smooth(.02, .25, s['amberveldt'] + s['jadewater'] + s['sunscar'])
@@ -197,10 +234,25 @@ def biomes(lie, s, wet, warm, d_water, lava, rocky, pan, element):
         w[name] = w[name] + mine
     w['rift'] = r * (2.4 * (1 - inner) + 0.7)
     w['beach'] = bell(coast, -70, 34 + 16 * n1, 12) * bell(h, -99, 4.2, 1.4) * (1 - smooth(.3, .5, slope)) * 6 * (1 - 0.7 * s['palewaste']) * (1 - 0.6 * s['sallowfen'])
+    w['beach'] = w['beach'] + strand
     w['seacliff'] = bell(coast, -40, 90 + 60 * n1, 40) * np.maximum(smooth(.45, .8, slope), 0.55 * s['skerrow'] * smooth(6, 20, h)) * 4 * plain * (1 - 0.9 * sheep)
     stack = np.stack([np.maximum(w[b], 0) for b in BIOMES]).astype(np.float32) + 1e-6
     stack = np.stack([cv2.GaussianBlur(v, (0, 0), 1.3) for v in stack]) ** 1.4
     return stack / stack.sum(0)
+
+
+# Skerrow's open strands (the Glass Sands, Wreckers' Beach, the Wrack Line, the Egg Ledges) and the three places from which one looks to the Charlotte: along which line, how wide.
+SEAWARD = [([(-4115, -1935), (-4115, -1936)], 95), ([(-3701, -2962), (-3701, -2963)], 95), ([(-3770, -2669), (-3770, -2670)], 95), ([(-4000, -2400), (-4000, -2401)], 95),
+           ([(-3618, -2646), (-4082, -2778)], 26), ([(-3605, -2891), (-4082, -2778)], 26), ([(-4210, -2950), (-4082, -2778)], 26)]
+
+
+def along(line, xs, zs):
+    """Metres to a line of points."""
+    d = np.full(xs.shape, 1e9, np.float32)
+    for (x0, z0), (x1, z1) in zip(line, line[1:]):
+        t = np.clip(((xs - x0) * (x1 - x0) + (zs - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2), 0, 1)
+        d = np.minimum(d, np.hypot(xs - x0 - t * (x1 - x0), zs - z0 - t * (z1 - z0)))
+    return d
 
 
 def top_two(stack):
@@ -217,15 +269,18 @@ LOOKS = [
     ([(-120, -2370), (-80, -2480), (-60, -2590)], 48), ([(-1200, -2640), (-1090, -2670), (-1010, -2700)], 40),
     # The Blind Water from above, the Unlit Tree by itself (from its track, and over the water from the western shore), the door of the Abbey.
     ([(-2590, -2560), (-2500, -2550), (-2420, -2560)], 52), ([(-1985, -2470), (-2020, -2580)], 62), ([(-2104, -2446), (-2076, -2506), (-2030, -2564)], 26), ([(-2196, -2596), (-2110, -2588), (-2030, -2580)], 42), ([(-2380, -2800), (-2310, -2890)], 44)]
+# The same for a country that is finished: the last hundred metres of the way in, and round the middle. Jadewater's falls, the Sunken Courts, the Temple Yard.
+LATE = [([(752, 3045), (790, 2998), (824, 2948), (858, 2892), (905, 2825)], 34), ([(868, 2862), (868, 2863)], 55), ([(400, 3440), (345, 3420), (290, 3400)], 32), ([(290, 3400), (290, 3401)], 58),
+        ([(944, 3699), (888, 3722), (866, 3756), (870, 3790)], 32), ([(870, 3790), (870, 3791)], 58)]
 OPEN = {'jungle': 'meadow', 'mangrove': 'beach', 'oldgrowth': 'meadow', 'broadleaf': 'meadow', 'conifer': 'heath', 'taiga': 'tundra', 'gloam': 'blight'}
 
 
-def opened(maps, half):
+def opened(maps, half, looks=None):
     """The woods step back from those lines, with a ragged edge."""
     n = maps['biomeA'].shape[0]
     xs, zs = np.meshgrid(np.linspace(-half, half, n, dtype=np.float32), np.linspace(-half, half, n, dtype=np.float32))
     free = np.zeros((n, n), bool)
-    for line, wide in LOOKS:
+    for line, wide in LOOKS if looks is None else looks:
         d = np.full((n, n), 1e9, np.float32)
         for (x0, z0), (x1, z1) in zip(line, line[1:]):
             t = np.clip(((xs - x0) * (x1 - x0) + (zs - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2), 0, 1)

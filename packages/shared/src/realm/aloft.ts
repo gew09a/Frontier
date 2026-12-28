@@ -1,5 +1,5 @@
 import type { RegionId } from '../continent/api.ts';
-import { contSlope, regionAt, theLand } from '../continent/index.ts';
+import { contSlope, regionAt, rimAt, theLand } from '../continent/index.ts';
 import { GRID, nodeOf } from './cell.ts';
 import { onFoot } from './foot.ts';
 import { dry, surveyOf } from './ground.ts';
@@ -30,7 +30,8 @@ export function feetIn(region: RegionId): Feet | null {
   for (let k = 0; k < rows; k++) for (let i = 0; i < n; i++) {
     const mx = (x + i + 0.5) * FOOT, mz = (z + k + 0.5) * FOOT; let quarters = 0;
     for (const dx of [-1, 1]) for (const dz of [-1, 1]) if (f.reach(mx + dx, mz + dz, 0)) quarters++;
-    if (quarters >= 3 !== on) { runs.push(long); long = 0; on = !on; }
+    // Within the rim of a dungeon under the open sky lives nobody but the dungeon.
+    if ((quarters >= 3 && !rimAt(mx, mz)) !== on) { runs.push(long); long = 0; on = !on; }
     long++;
   }
   if (on) runs.push(long);

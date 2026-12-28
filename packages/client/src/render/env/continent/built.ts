@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CELL_M, FOOTPRINTS, PIERS, STANDS, gateSeat, leanAt, leanOf, levelSeat, reachOf, regionAt, waterAt, type Stand, type StructureKind } from '@frontier/shared';
+import { CELL_M, WONDER_KINDS, type WonderKind, FOOTPRINTS, PIERS, STANDS, gateSeat, leanAt, leanOf, levelSeat, reachOf, regionAt, waterAt, type Stand, type StructureKind } from '@frontier/shared';
 import { TOWN_FOOTPRINTS } from '@frontier/shared/town';
 import { smoothstep } from '../noise.ts';
 import { KIT, structureScale, type KitId } from '../kit/structures.ts';
@@ -9,7 +9,7 @@ import { styleOf } from '../kit/city/culture.ts';
 import type { HomesView } from './homes.ts';
 import { lieOfThing, type Lie } from '../lie.ts';
 import { hasTurned, waitsFor } from '../sight.ts';
-import { SMALL_WONDERS, isWonder, wholeTo } from '../kit/wonders/index.ts';
+import { SMALL_WONDERS, isWonder, seenTo, wholeTo } from '../kit/wonders/index.ts';
 import { shines } from './lamps.ts';
 import type { Models, Thing } from './models.ts';
 
@@ -95,7 +95,7 @@ export function seatOfBuilt(b: Built, height: (x: number, z: number) => number):
   // A lantern on its crook is no thing of any plan: a pole, and upright.
   if (!(kind in STANDS) && b.y === undefined) return { y: height(b.x, b.z) + (b.lift ?? 0), right: 0, front: 0, foot: 0 };
   if (b.y !== undefined) return { y: b.y, right: b.lean ?? 0, front: b.tilt ?? 0, foot: 0, ...(how === 'lies' ? { stiff: true } : {}) };
-  const lift = b.lift ?? 0, up = AFLOAT[kind];
+  const lift = b.lift ?? 0, up = AFLOAT[kind] ?? (isWonder(kind) ? (WONDER_KINDS[kind] as WonderKind).float : undefined);
   if (up !== undefined) { const r = reachOf(kind); let level = -Infinity; for (const v of [0, r[3] * 0.8, r[2] * 0.8]) { const w = waterAt(b.x + Math.sin(b.yaw) * v, b.z + Math.cos(b.yaw) * v); if (w) level = Math.max(level, w.level); } if (level > height(b.x, b.z) - 1.2 && level > -Infinity) return { y: level + up + lift, right: 0, front: 0, foot: 0 }; }
   const small = lieOfThing(height, kind, b.x, b.z, b.s);
   if (small) { const c = Math.cos(b.yaw), n = Math.sin(b.yaw); return { y: small.y + lift, right: small.gx * c - small.gz * n, front: small.gx * n + small.gz * c, foot: 0, lie: small }; }
@@ -123,7 +123,7 @@ export function createBuiltView(models: Models, height: (x: number, z: number) =
   const put = (b: Built): Thing => {
     const kind = (b.look ?? b.kind) as KitId, { h } = sizeOfBuilt(b);
     structureScale(b, scale);
-    const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [28, TINY_M] : SMALL.has(b.kind) ? [40, SMALL_M] : [IN_ROWS.get(b.kind) ?? wholeTo(b.kind) ?? (HEAVY.has(b.kind) ? 44 : 70), h > 8 ? BIG_M : PLAIN_M];
+    const [lod, hide] = FLAGS.has(b.kind) ? [70, FLAG_M] : TINY.has(b.kind) ? [28, TINY_M] : SMALL.has(b.kind) ? [40, SMALL_M] : [IN_ROWS.get(b.kind) ?? wholeTo(b.kind) ?? (HEAVY.has(b.kind) ? 44 : 70), seenTo(b.kind, b.s) ?? (h > 8 ? BIG_M : PLAIN_M)];
     const own = homes?.put(b, lod, hide);
     if (own) { stand(own); return own; }
     const seat = seatOfBuilt(b, height), t = models.add(kind, b.seed % KIT[kind].variants, b.x, seat.y, b.z, b.yaw, scale.x, scale.y, scale.z, lod, hide, 1, seat.lie ?? null);

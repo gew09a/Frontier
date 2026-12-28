@@ -330,13 +330,14 @@ const FAR_BODY = /* glsl */`
 }
 `;
 
-/** World height comes back out of view space, so it is right for plain, instanced and batched meshes alike. */
+/** World height comes back out of view space, so it is right for plain, instanced and batched meshes alike. Below zero: what the haze of the continent does not take of it (Paint.clear). */
 const FOG_VERT = /* glsl */`
 #include <fog_vertex>
 vFogLift = uFogLift * max( FOG_BASE, smoothstep( 6.0, 42.0, cameraPosition.y + dot( viewMatrix[1].xyz, mvPosition.xyz ) ) );
+if ( aFx.z > 4.0 && uFogLift == 0.0 ) vFogLift = 5.0 - aFx.z;
 vFogNorth = smoothstep( 0.05, 0.95, -dot( viewMatrix[2].xyz, normalize( mvPosition.xyz ) ) );
 `;
-const PLAIN_FOG = THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor *= 1.0 - vFogLift * 0.62 * exp( -vFogDepth / 900.0 );\n\tgl_FragColor.rgb = mix(')
+const PLAIN_FOG = THREE.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix(', 'fogFactor *= 1.0 - max( vFogLift, 0.0 ) * 0.62 * exp( -vFogDepth / 900.0 );\n\tgl_FragColor.rgb = mix(')
   .replace('fogColor,', 'mix( fogColor, uFogNorth.rgb, uFogNorth.a * vFogNorth ),');
 
 /** Haze lies in the valleys and thins out upwards; what is far fades into the colour of the horizon, and towards the sun into its light. */
@@ -413,7 +414,7 @@ const FOG_FRAG = PLAIN ? PLAIN_AIR : `#ifdef USE_FOG
 if ( uHaze.x > 0.0 ) {
   vec3 hazeWay = - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz;
   if ( uSunk.w > 0.0 ) gl_FragColor.rgb = underWater( gl_FragColor.rgb, hazeWay + cameraPosition, clamp( ( vec4( normal, 0.0 ) * viewMatrix ).y * 0.8 + 0.35, 0.0, 1.0 ) );
-  gl_FragColor.rgb = mix( gl_FragColor.rgb, hazeColour( fogColor, hazeWay ), hazeOf( hazeWay, cameraPosition.y ) );
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, hazeColour( fogColor, hazeWay ), hazeOf( hazeWay, cameraPosition.y ) * ( 1.0 + min( vFogLift, 0.0 ) ) );
 } else {
 ${PLAIN_FOG}
 }
@@ -632,7 +633,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
       .replace('void main() {', `${defines}${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
       .replace('#include <batching_vertex>', SLOPE)
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nspin( objectNormal, 0.0 );\n${SLOPE_NORMAL}`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGlow = aFx.x;\n#ifdef SURFACED\nvTex = aTex; vTexN = aTexN; vEarth = aFx.z - 1.0;\n${PAINTED && !PLAIN ? 'vEdge = aEdge * 0.001;' : ''}\n#endif\n${SLOPE_BODY}\n${SWAY_BODY}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvGlow = aFx.x;\n#ifdef SURFACED\nvTex = aTex; vTexN = aTexN; vEarth = aFx.z > 4.0 ? 0.0 : aFx.z - 1.0;\n${PAINTED && !PLAIN ? 'vEdge = aEdge * 0.001;' : ''}\n#endif\n${SLOPE_BODY}\n${SWAY_BODY}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = patchRamp(s.fragmentShader, true)

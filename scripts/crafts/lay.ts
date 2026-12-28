@@ -4,7 +4,7 @@
  * run must change nothing. `--fresh` begins from nothing: never after a release.
  */
 import { writeFileSync } from 'node:fs';
-import { AREAS, BRIARVALE, TOWN, VALE_BOUNDS, VALE_CLIMB, VALE_PEOPLE, VALE_SPAWN, VALE_STRUCTURES, areaAt, brookAt, collisionForZone, contHeight, contRoadDistance, contSlope, biomeAt, hashString, HOLDS, lakeAt, planOf, regionAt, townDistance, valeGround, valeHeight, valeRoadDistance, valeSlope, valeSpawns, valeThings, waterAt, wildLevelAt, findsNear, type RegionId } from '../../packages/shared/src/index.ts';
+import { AREAS, BRIARVALE, TOWN, VALE_BOUNDS, VALE_CLIMB, VALE_PEOPLE, VALE_SPAWN, VALE_STRUCTURES, areaAt, brookAt, collisionForZone, contHeight, contRoadDistance, contSlope, biomeAt, hashString, HOLDS, lakeAt, planOf, regionAt, rimAt, townDistance, valeGround, valeHeight, valeRoadDistance, valeSlope, valeSpawns, valeThings, waterAt, wildLevelAt, findsNear, type RegionId } from '../../packages/shared/src/index.ts';
 import { FAR_MATERIALS } from '../../packages/shared/src/crafts/materialsFar.ts';
 import { NODE_SPOTS } from '../../packages/shared/src/crafts/spots.ts';
 import type { NodeRow } from '../../packages/shared/src/crafts/nodes.ts';
@@ -47,7 +47,7 @@ function vale(): Country {
 }
 
 function region(id: RegionId): Country {
-  const plan = planOf(id)!, reach = reachOf(id, []).any, hold = HOLDS.filter((h) => h.region === id), G = 24, near = new Map<string, { x: number; z: number; r: number; hedge: boolean }[]>();
+  const plan = planOf(id)!, afoot = reachOf(id, []).any, reach = (x: number, z: number, within: number): boolean => !rimAt(x, z) && afoot(x, z, within), hold = HOLDS.filter((h) => h.region === id), G = 24, near = new Map<string, { x: number; z: number; r: number; hedge: boolean }[]>();
   let minX = 5120, maxX = -5120, minZ = 5120, maxZ = -5120;
   for (let x = -5080; x < 5080; x += 40) for (let z = -5080; z < 5080; z += 40) if (regionAt(x, z) === id) { minX = Math.min(minX, x - 40); maxX = Math.max(maxX, x + 40); minZ = Math.min(minZ, z - 40); maxZ = Math.max(maxZ, z + 40); }
   const put = (x: number, z: number, r: number, hedge: boolean): void => { const k = `${Math.floor(x / G)},${Math.floor(z / G)}`, l = near.get(k); if (l) l.push({ x, z, r, hedge }); else near.set(k, [{ x, z, r, hedge }]); };

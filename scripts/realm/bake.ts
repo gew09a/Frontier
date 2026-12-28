@@ -2,7 +2,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { deflateSync, inflateSync } from 'node:zlib';
 import { BOOKS, bookOf, forBrowser, freshPlan, packPlan, planKey, settleRealm, written } from '@frontier/shared';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
-import '../../packages/server/src/world/realm/pieces/index.ts';
+// By the server's own door: whoever enters by the list of the realm's events meets meeting.ts before it is ready.
+import '../../packages/server/src/world/vale/pieces.ts';
 import { lays } from '../../packages/server/src/world/realm/pieces/lay.ts';
 
 /**

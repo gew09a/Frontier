@@ -56,8 +56,9 @@ describe('a town that was saved on another land', () => {
     const all = takeChanges(a.w, true).towns.filter((t) => ids.includes(t.id)).map((t) => JSON.parse(JSON.stringify({ ...t, keeps: undefined })) as SettlementState), b = run({ towns: all, written: Object.fromEntries(ids.map((id) => [id, LATER])) });
     for (const id of ids) { expect(b.w.all.get(id)!.s.built).toEqual(a.w.all.get(id)!.s.built); expect(b.w.all.get(id)!.s.works.map((q) => q.lot)).toEqual(a.w.all.get(id)!.s.works.map((q) => q.lot)); } expect(b.said).toEqual([]);
   }, 300_000);
-  it('that was already the one of today, stays as it is', () => {
-    const t = town('sunscar_founding_2'), a = run({ towns: [t], written: { [t.id]: LATER } }); expect(nearest(t, a.w.all.get(t.id)!.s, '78691067d')).toBeLessThan(20); expect(a.said).toHaveLength(1);
+  // Every country has been made anew since, so a save of that land moves too: to the nearest lots.
+  it('that was saved after the first countries were made anew, moves by the same rule', () => {
+    const t = town('sunscar_founding_2'), a = run({ towns: [t], written: { [t.id]: LATER } }); nearest(t, a.w.all.get(t.id)!.s, '78691067d'); expect(a.said).toHaveLength(1);
   }, 200_000);
   it('founded by charter, keeps the lots of its names, for nobody knows where they lay', () => {
     const site = foundingSites().find((s) => s.id === 'sunscar_founding_2')!, t: SettlementState = { ...town('sunscar_founding_2'), id: 'c_test', origin: 'charter', x: site.x, z: site.z }, a = run({ towns: [t], written: { c_test: EARLIER } });

@@ -1,5 +1,5 @@
 import type { HomeScatterKind, ScatterKind } from '../frontier/layout.ts';
-import type { BiomeId } from './api.ts';
+import type { BiomeId, RegionId } from './api.ts';
 
 /**
  * What grows and lies about on the continent: how thick it is where one bumps into it, how tall, how
@@ -121,3 +121,18 @@ export const BIOME_GROWTH: Readonly<Record<BiomeId, BiomeGrowth>> = {
   badlands: b(9, 0.86, 60, [['hoodoo', 0.3, 0.6, 1.6], ['mesarock', 0.24, 0.6, 1.4], ['petrified', 0.18, 0.7, 1.3], ['dragonrib', 0.1, 0.6, 1.2], ['vertebra', 0.1, 0.8, 1.5], ['burnttree', 0.08, 0.6, 0.9]], [['dragon', 0.5]]),
   rift: b(19, 0.8, 46, [['riftrock', 0.32, 0.7, 1.5], ['crystal', 0.36, 0.6, 1.7], ['petrified', 0.08, 0.7, 1.2], ['fulgurite', 0.1, 0.8, 1.6], ['basalt', 0.14, 0.7, 1.3]], [['rampart', 0.2]]),
 };
+
+/** Where a country's ground carries something else than the same ground does elsewhere. */
+const GROWTH_IN: Partial<Record<RegionId, Partial<Record<BiomeId, BiomeGrowth>>>> = {
+  // A coast where nothing straight grows: thorns and pines the wind has bent, one at a time, rock, and old stumps the peat gives back. Something every few steps, and nothing one cannot see over.
+  skerrow: {
+    heath: b(24, 0.5, 45, [['hawthorn', 0.24, 0.5, 0.95], ['boulder', 0.32, 0.5, 1.4], ['tor', 0.12, 0.55, 1.15], ['seapine', 0.07, 0.45, 0.75], ['stump', 0.08, 0.35, 0.6], ['crag', 0.09, 0.4, 0.8], ['rowan', 0.04, 0.55, 0.8], ['menhir', 0.04, 0.6, 1]], [['stonering', 0.2], ['avenue', 0.08]]),
+    tundra: b(16, 0.45, 45, [['boulder', 0.44, 0.5, 1.5], ['crag', 0.24, 0.5, 1], ['tundrabirch', 0.2, 0.5, 0.9], ['tor', 0.12, 0.5, 0.9]], [['stonering', 0.05]]),
+    marsh: b(14, 0.5, 40, [['stump', 0.34, 0.35, 0.7], ['log', 0.22, 0.6, 1], ['boulder', 0.18, 0.5, 1], ['hawthorn', 0.1, 0.5, 0.8], ['tundrabirch', 0.08, 0.6, 1], ['snag', 0.08, 0.35, 0.55]]),
+    seacliff: b(14, 0.55, 50, [['seapine', 0.2, 0.5, 0.85], ['crag', 0.3, 0.6, 1.3], ['seastack', 0.2, 0.7, 1.5], ['boulder', 0.3, 0.6, 1.5]]),
+    beach: b(6, 0.5, 45, [['boulder', 0.55, 0.5, 1.3], ['log', 0.35, 0.6, 1.1], ['coral', 0.1, 0.7, 1.2]]),
+  },
+  // A clearing in the jungle is one: ferns and fallen trunks, and what stands behind it is seen.
+  jadewater: { meadow: b(8, 0.6, 45, [['treefern', 0.36, 0.45, 0.75], ['boulder', 0.34, 0.5, 1.2], ['log', 0.3, 0.7, 1.1]]) },
+};
+export const growthOf = (biome: BiomeId, region: RegionId | null | undefined): BiomeGrowth => (region ? GROWTH_IN[region]?.[biome] : undefined) ?? BIOME_GROWTH[biome];

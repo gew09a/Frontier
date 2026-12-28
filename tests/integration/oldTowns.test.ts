@@ -88,8 +88,6 @@ if (r.stage >= 5) for (const [kind, title] of [['inn', 'Innkeeper'], ['smithy', 
         for (const l of plan.lots) if (l.kind === size && l.from <= o.stage && !taken.has(l.name)) expect(away(mine), `${o.name}: ${b.kind}`).toBeLessThanOrEqual(away(l) + 1.5);
         taken.add(to.lot); far = Math.max(far, away(mine)); expect(k.state.lay![to.lot]).toEqual([Math.round(mine.x), Math.round(mine.z)]);
       });
-      // What was saved on the land there is now has not gone anywhere.
-      if (land === '78691067d') { expect(far).toBeLessThan(20); expect(k.state.built).toEqual(o.state.built); }
     }
     expect(now.get('hollowdown_founding')!.state.built.every((b) => isLotName(b.lot))).toBe(true);
     const again = await start(db, ENV); await until('the towns to be looked at once more', () => sleep(20_000).then(() => true), 60_000); const then = await read();

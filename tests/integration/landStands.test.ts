@@ -39,6 +39,8 @@ describe('how things stand', () => {
     const wrong: string[] = []; let all = 0, high = 0;
     for (const d of land) {
       const { b } = d, w = BASE[b.kind], id = (b.look ?? b.kind) as KitId, look = b.seed % KIT[id].variants; if (!w || how(b.kind) !== 'level' || !hasBase(b.kind) || b.y !== undefined) continue;
+      // She floats: what lies under her is the bed of the sea.
+      if (b.kind === 'charlotte') continue;
       const kx = FOOTPRINTS[b.kind].k === 'gate' ? 1 : d.sx, c = Math.cos(d.yaw), n = Math.sin(d.yaw), wide = Math.max((w[1] - w[0]) * kx, (w[3] - w[2]) * d.sz) > 7; let shows = -9, hangs = -9; all++;
       const under = feetFor(id, look); if (under.length && !reaches(id, look)) wrong.push(`${at(d)}: ${id} has no base`);
       for (const f of under) for (const [x, z] of f.ring) { const u = x * kx, v = z * d.sz, g = contHeight(d.x + u * c + v * n, d.z - u * n + v * c); shows = Math.max(shows, d.y + Math.max(0, f.y) - g); hangs = Math.max(hangs, d.y - DEEP_M - g); }

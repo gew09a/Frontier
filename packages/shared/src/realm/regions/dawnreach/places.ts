@@ -33,106 +33,106 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
 export const AREAS: Readonly<Record<string, AreaDraft>> = {
   // ── West: corn, and what stands in it ──
   muster_fields: {
-    name: 'The Muster Fields', blurb: 'Four thousand men in good order. They have not eaten since they were put up.', levels: [19, 20], at: by('fairlode', 'e', 300, { want: 'flat', within: 70 }), r: 190,
+    name: 'The Muster Fields', blurb: 'Four thousand men in good order. They have not eaten since they were put up.', levels: [19, 20], at: by('fairlode', 'e', 300, { want: 'flat', within: 70 }), r: 190, heart: 'four_thousand_men',
     packs: [{ who: ['straw_recruit', 'straw_recruit'], share: 3 }, { who: ['straw_recruit', 'straw_slinger'], share: 3 }, { who: ['straw_recruit'], share: 2 }, { who: ['straw_corporal'], share: 1, levels: [19, 19] }], every: 37,
     grounds: ['parade*3', 'travellers*2', 'battle', 'fields*2', 'toll'],
   },
   burnt_farms: {
-    name: 'The Burnt Farms', blurb: 'Five chimneys and no houses. It was a very orderly fire.', levels: [19, 20], at: by('fairlode', 's', 440, { want: 'flat', within: 90 }), r: 185,
+    name: 'The Burnt Farms', blurb: 'Five chimneys and no houses. It was a very orderly fire.', levels: [19, 20], at: by('fairlode', 's', 440, { want: 'flat', within: 90 }), r: 185, heart: 'orderly_fire',
     packs: [{ who: ['forager'], share: 2 }, { who: ['forager', 'forager_bow'], share: 2 }, { who: ['hop_boar'], share: 2 }, { who: ['letter_crow', 'letter_crow'], share: 2 }], every: 40,
     grounds: ['burnt_farm*5', 'fields*2', 'hedge_lane', 'battle'],
   },
   letter_elm: {
-    name: 'The Letter Elm', blurb: 'Where one nails a letter if one cannot pay the post. Something reads them.', levels: [19, 20], at: by('fairlode', 'nw', 430, { want: ['high', 'offroad'], within: 90 }), r: 180,
+    name: 'The Letter Elm', blurb: 'Where one nails a letter if one cannot pay the post. Something reads them.', levels: [19, 20], at: by('fairlode', 'nw', 430, { want: ['high', 'offroad'], within: 90 }), r: 180, heart: 'letters_for_the_ninth',
     packs: [{ who: ['letter_crow', 'letter_crow'], share: 4 }, { who: ['letter_crow'], share: 2 }, { who: ['kennel_hound'], share: 2 }, { who: ['hop_boar'], share: 1 }], every: 40,
     grounds: ['letter_tree', 'hamlet', 'hedge_lane', 'fields*2', 'travellers', 'pinfold'],
   },
   crown_hill: {
-    name: 'Crown Hill', blurb: 'Every king was crowned up here, in the rain, by tradition. The last one had a cold.', levels: [20, 21], at: by('dawnreach_landmark_3'), r: 170,
+    name: 'Crown Hill', blurb: 'Every king was crowned up here, in the rain, by tradition. The last one had a cold.', levels: [20, 21], at: by('dawnreach_landmark_3'), r: 170, heart: 'rain_by_tradition',
     packs: [{ who: ['kennel_hound', 'kennel_hound'], share: 3 }, { who: ['hop_boar'], share: 2 }, { who: ['chase_stag'], share: 2, levels: [21, 21] }], every: 44,
     grounds: ['stone_row*2', 'mason_yard', 'chapel_ruin', 'cairns', 'wall_run'],
   },
   promised_acres: {
-    name: 'The Promised Acres', blurb: 'One acre for every man of the Ninth, on his return. All staked, all named, all thistles.', levels: [20, 21], at: by('fairlode', 'n', 540, { want: 'flat', within: 90 }), r: 195,
+    name: 'The Promised Acres', blurb: 'One acre for every man of the Ninth, on his return. All staked, all named, all thistles.', levels: [20, 21], at: by('fairlode', 'n', 540, { want: 'flat', within: 90 }), r: 195, heart: 'one_has_been_dug',
     packs: [{ who: ['straw_settler'], share: 4 }, { who: ['straw_settler', 'straw_settler'], share: 2 }, { who: ['hop_boar'], share: 1, levels: [20, 20] }, { who: ['letter_crow', 'letter_crow'], share: 2 }], every: 41,
     grounds: ['fields*4', 'farm', 'allotments*2', 'lynchets', 'burnt_farm'],
   },
   // ── South: hops, mills, and men who went home ──
   hop_gardens: {
-    name: 'The Hop Gardens', blurb: 'Poles and wire, and green rooms between them. Pick what you like, somebody has already.', levels: [20, 21], at: between('long_quern', 'dawnhold', 0.45, { aside: 130, want: 'flat', within: 80 }), r: 200,
+    name: 'The Hop Gardens', blurb: 'Poles and wire, and green rooms between them. Pick what you like, somebody has already.', levels: [20, 21], at: between('long_quern', 'dawnhold', 0.45, { aside: 130, want: 'flat', within: 80 }), r: 200, heart: 'breakfast_is_laid',
     packs: [{ who: ['forager', 'forager_bow'], share: 3 }, { who: ['forager'], share: 3 }, { who: ['hop_boar'], share: 3 }], every: 38,
     grounds: ['hop_garden*4', 'farm', 'rick_yard', 'fields', 'bee_garth'],
   },
   long_leave: {
-    name: 'The Long Leave', blurb: 'Forty men and one kettle, in the willows by the river. They get up when a stick breaks.', levels: [20, 21], at: by('dawnreach_camp_2'), r: 145,
+    name: 'The Long Leave', blurb: 'Forty men and one kettle, in the willows by the river. They get up when a stick breaks.', levels: [20, 21], at: by('dawnreach_camp_2'), r: 145, heart: 'one_kettle',
     packs: [{ who: ['provost_man'], share: 3 }, { who: ['provost_man', 'forager_bow'], share: 2 }, { who: ['meadow_toad'], share: 2, want: 'shore', levels: [20, 20] }], every: 42,
     grounds: ['robbers', 'boats', 'drovers_halt', 'withies', 'burnt_farm'],
   },
   keep_fields: {
-    name: 'The Glacis', blurb: 'Cut flat for a clear shot, by the book. The stones along the path are whitewashed weekly.', levels: [21, 23], at: by('deserters_keep'), r: 215,
+    name: 'The Glacis', blurb: 'Cut flat for a clear shot, by the book. The stones along the path are whitewashed weekly.', levels: [21, 23], at: by('deserters_keep'), r: 215, heart: 'every_stone_but_one',
     packs: [{ who: ['ninth_foot', 'ninth_foot'], share: 3 }, { who: ['ninth_foot', 'ninth_bow'], share: 3 }, { who: ['ninth_provost'], share: 1 }], every: 40,
     grounds: ['parade*3', 'battle*2', 'wall_run*2', 'travellers*2', 'fields'],
   },
   // ── Round the city ──
   customs_house: {
-    name: 'The Old Customs House', blurb: 'Every barge and cart for the war was weighed here. The scales have rusted at nothing.', levels: [21, 22], at: by('dawnreach_landmark_2', 'w', 140, { want: 'flat', within: 60 }), r: 160,
+    name: 'The Old Customs House', blurb: 'Every barge and cart for the war was weighed here. The scales have rusted at nothing.', levels: [21, 22], at: by('dawnreach_landmark_2', 's', 180, { want: ['shore', 'flat'], within: 55 }), r: 160, heart: 'one_side_is_down',
     packs: [{ who: ['paper_runner', 'paper_runner'], share: 3 }, { who: ['paper_runner'], share: 2 }, { who: ['press_hand'], share: 2 }], every: 38,
     grounds: ['boats', 'convoy', 'meal_yard', 'robbers', 'breakers'],
   },
   slow_meadows: {
-    name: 'The Slow Meadows', blurb: 'Under water since they shut the sluices. The cows were told in writing.', levels: [21, 22], at: by('dawnhold', 'se', 560, { want: ['low', 'flat'], within: 140 }), r: 205,
+    name: 'The Slow Meadows', blurb: 'Under water since they shut the sluices. The cows were told in writing.', levels: [21, 22], at: by('dawnhold', 'se', 560, { want: ['low', 'flat'], within: 140 }), r: 205, heart: 'told_in_writing',
     packs: [{ who: ['meadow_toad'], share: 3 }, { who: ['meadow_toad', 'meadow_toad'], share: 2 }, { who: ['standing_water'], share: 2 }, { who: ['sluice_jaw'], share: 2 }], every: 41,
     grounds: ['drowned_meadow*3', 'burnt_farm', 'hamlet', 'grange', 'mill'],
   },
   terraces: {
-    name: 'The Long Terraces', blurb: 'Where money goes for the air. The hedges are cut to look like swans, and the men like men.', levels: [21, 22], at: by('dawnhold', 'ne', 560, { want: 'flat', within: 90 }), r: 190,
+    name: 'The Long Terraces', blurb: 'Where money goes for the air. The hedges are cut to look like swans, and the men like men.', levels: [21, 22], at: by('dawnhold', 'ne', 560, { want: 'flat', within: 90 }), r: 190, heart: 'eight_of_them_box',
     packs: [{ who: ['footman'], share: 3 }, { who: ['footman', 'footman'], share: 2 }, { who: ['kennel_hound', 'kennel_hound'], share: 2 }, { who: ['footman', 'kennel_hound'], share: 2 }], every: 41,
     grounds: ['clipped_garden*3', 'hedge_lane', 'physic_garden', 'fields'],
   },
   bleachfields: {
-    name: 'The Bleachfields', blurb: 'Acres of wet cloth, pegged out in rows. Mostly shirts. Nobody has asked for them back.', levels: [21, 22], at: by('dawnhold', 'nw', 400, { want: ['shore', 'flat'], within: 110 }), r: 175,
+    name: 'The Bleachfields', blurb: 'Acres of wet cloth, pegged out in rows. Mostly shirts. Nobody has asked for them back.', levels: [21, 22], at: by('dawnhold', 'nw', 400, { want: ['shore', 'flat'], within: 110 }), r: 175, heart: 'the_one_stain',
     packs: [{ who: ['vat_slough'], share: 3 }, { who: ['tenter_spider', 'tenter_spider'], share: 3 }, { who: ['tenter_spider'], share: 1 }, { who: ['paper_runner'], share: 1, levels: [20, 20] }], every: 39,
     grounds: ['bleaching*4', 'mill', 'hamlet', 'ropewalk'],
   },
   cloister: {
-    name: 'The Evening Cloister', blurb: 'A ruin by day. Three nights a week there are carriages, and no lamps on them.', levels: [21, 22], at: by('undercroft'), r: 185,
+    name: 'The Evening Cloister', blurb: 'A ruin by day. Three nights a week there are carriages, and no lamps on them.', levels: [21, 22], at: by('undercroft'), r: 185, heart: 'no_lamps_on_them',
     packs: [{ who: ['lamp_bearer', 'lamp_bearer', 'lamp_bearer'], share: 3 }, { who: ['lamp_bearer', 'lamp_bearer', 'usher'], share: 3 }, { who: ['usher', 'reader'], share: 3 }], every: 41,
     grounds: ['chapel_ruin*2', 'physic_garden', 'clipped_garden', 'burial', 'fields'],
   },
   // ── North ──
   landings: {
-    name: 'The Night Landings', blurb: 'No name on the boats, no lamp at the stern, and the very best manners if one asks.', levels: [21, 22], at: by('dawnhold', 'n', 530, { want: ['shore', 'flat'], within: 110 }), r: 165,
+    name: 'The Night Landings', blurb: 'No name on the boats, no lamp at the stern, and the very best manners if one asks.', levels: [21, 22], at: by('dawnhold', 'n', 530, { want: ['shore', 'flat'], within: 110 }), r: 165, heart: 'very_best_manners',
     packs: [{ who: ['night_bargee'], share: 3 }, { who: ['night_bargee', 'barge_gunner'], share: 3 }, { who: ['kennel_hound', 'kennel_hound'], share: 1 }], every: 40,
     grounds: ['boats*2', 'wreck_line', 'breakers', 'ropewalk', 'robbers'],
   },
   the_chase: {
-    name: 'The Crown Chase', blurb: 'The King\'s own deer. He has not come for four years, and they have begun to take it personally.', levels: [21, 22], at: by('dawnreach_camp_4', 'e', 230), r: 200,
+    name: 'The Crown Chase', blurb: 'The King\'s own deer. He has not come for four years, and they have begun to take it personally.', levels: [21, 22], at: by('dawnreach_camp_4', 'e', 230), r: 200, heart: 'the_appointment',
     packs: [{ who: ['chase_stag'], share: 3 }, { who: ['kennel_hound', 'kennel_hound', 'kennel_hound'], share: 3 }, { who: ['chase_bear'], share: 1 }, { who: ['kennel_hound', 'kennel_hound'], share: 2 }], every: 43,
     grounds: ['deer_park*3', 'windfall', 'den', 'wood_yard', 'pannage'],
   },
   beacon: {
-    name: 'Beacon Hill', blurb: 'To be lit if the line breaks. One can see it from the whole city, or could, before the poplars.', levels: [22, 23], at: by('dawnreach_landmark_4', 's', 190, { want: 'high', within: 90 }), r: 170,
+    name: 'Beacon Hill', blurb: 'To be lit if the line breaks. One can see it from the whole city, or could, before the poplars.', levels: [22, 23], at: by('dawnreach_ruin_3', 'se', 235, { want: 'high', within: 100 }), r: 170, heart: 'before_the_poplars',
     packs: [{ who: ['usher', 'reader'], share: 2 }, { who: ['chase_bear'], share: 1 }, { who: ['chase_stag'], share: 2 }, { who: ['usher', 'lamp_bearer', 'lamp_bearer'], share: 2 }], every: 43,
     grounds: ['beacon*2', 'dew_pond', 'sheepfold', 'battle', 'wall_run', 'lynchets'],
   },
   lampwater: {
-    name: 'Lampwater', blurb: 'They throw them in when they are done with them. On a still night the lake gives a little light back.', levels: [22, 23], at: by('dawnreach_gate_1', 'ne', 170, { want: ['shore', 'flat'], within: 130 }), r: 190,
+    name: 'Lampwater', blurb: 'They throw them in when they are done with them. On a still night the lake gives a little light back.', levels: [22, 23], at: by('dawnreach_gate_1', 'ne', 170, { want: ['shore', 'flat'], within: 130 }), r: 190, heart: 'a_little_light_back',
     packs: [{ who: ['put_out'], share: 3 }, { who: ['wick_wraith'], share: 3, want: 'shore' }, { who: ['put_out', 'put_out'], share: 1 }, { who: ['lamp_bearer', 'lamp_bearer', 'usher'], share: 1, levels: [22, 22] }], every: 41,
     grounds: ['lamp_shore*2', 'boats', 'paupers', 'chapel_ruin', 'dead_wood'],
   },
   saint_orrins: {
-    name: 'Saint Orrin\'s', blurb: 'A priory hospital. The beds are gone, the patients keep coming, and all of them ask the way south.', levels: [23, 24], at: by('dawnreach_ruin_3'), r: 195,
+    name: 'Saint Orrin\'s', blurb: 'A priory hospital. The beds are gone, the patients keep coming, and all of them ask the way south.', levels: [23, 24], at: by('dawnreach_ruin_3'), r: 195, heart: 'the_way_south',
     packs: [{ who: ['footsore', 'footsore'], share: 4 }, { who: ['footsore', 'still_aiming'], share: 3 }, { who: ['dead_captain'], share: 1 }], every: 39,
     grounds: ['field_hospital*2', 'chapel_ruin', 'burial*2', 'physic_garden', 'paupers'],
   },
   last_mile: {
-    name: 'The Last Mile', blurb: 'After this the road goes in under the dark. People have been known to stop here and count their fingers.', levels: [23, 24], at: by('dawnreach_ruin_3', 'w', 390, { want: 'flat', within: 80 }), r: 180,
+    name: 'The Last Mile', blurb: 'After this the road goes in under the dark. People have been known to stop here and count their fingers.', levels: [23, 24], at: by('waystone#4'), r: 180, heart: 'count_your_fingers',
     packs: [{ who: ['man_in_the_road'], share: 3 }, { who: ['dusk_cat', 'dusk_cat'], share: 3 }, { who: ['footsore', 'footsore'], share: 3 }], every: 42,
     grounds: ['travellers*2', 'burnt_hamlet', 'gallows_row', 'paupers', 'battle', 'dead_wood'],
   },
   // Nobody is sent here. The last forty carts, where they were told to wait.
   last_convoy: {
-    name: 'The Last Convoy', blurb: 'Forty carts in a row, brakes on. Somebody has kept the axles greased.', levels: [23, 24], at: by('dawnreach_founding_2', 's', 330, { want: 'flat', within: 110 }), r: 180,
+    name: 'The Last Convoy', blurb: 'Forty carts in a row, brakes on. Somebody has kept the axles greased.', levels: [23, 24], at: by('dawnreach_founding_2', 's', 330, { want: 'flat', within: 110 }), r: 180, heart: 'sign_here',
     packs: [{ who: ['footsore', 'footsore'], share: 3 }, { who: ['still_aiming', 'footsore'], share: 2 }, { who: ['chase_bear'], share: 1, levels: [23, 23] }], every: 43,
     grounds: ['convoy*3', 'battle*2', 'paupers', 'burnt_farm'],
   },

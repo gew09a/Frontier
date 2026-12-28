@@ -70,7 +70,7 @@ const COFFIN = told({
   stands: 'She is sitting down on it',
   stays: [['I\'m not supposed to sit on them. But who\'s to mind?', 3200], ['I got in one, once, for a dare. You can hear the sea in it. Like a shell.', 3800], ['They\'re all for tall men. How do they know that they\'re tall?', 3600], ['Well. This won\'t get anybody buried.', 2800]],
   end: { good: 'She has given you half of her cheese. It has sawdust on it.', bad: 'The sledge squeaks for a long way.' }, share: 0.3, coins: 8, goods: { stew: 1, bread: 1 },
-}, beside('skerrow_ruin_3', -96, 308));
+}, beside('skerrow_ruin_3', -73, 315));
 
 // ── From the Cape over the Ling ─────────────────────────────────────────
 
@@ -83,7 +83,7 @@ const PLAGUE = told({
   stands: 'He would like to know how one spells it',
   stays: [['Does it want a second E? I had a bet on.', 3000], ['It was "Flooding" at first. But then it was a dry summer.', 3200], ['Eleven years I\'ve kept people off with that. You\'re the first who\'s walked past it with a basket.', 4200], ['Is it eggs? Tell them that I found you. No. Tell them you didn\'t see me.', 3600]],
   end: { good: 'You have not seen anybody, and he has given you something for it.', bad: 'The sign says "PLAGUEE".' }, share: 0.3, coins: 24, goods: { potion: 1 },
-}, beside('waystone_47', 346, 101));
+}, beside('waystone_47', 361, 112));
 
 /** Two more of them, on the way down to the water. Under the boat it is dark, and they do not agree about the way. */
 const LEGS = told({
@@ -130,7 +130,7 @@ const PICNIC = told({
   stands: 'She has put the chair down for you, and stays standing herself',
   stays: [['You sit. You look as if you were going to do something.', 3200], ['We never do, you know. We say, "Oh, look." And somebody\'s got a flask.', 3800], ['My sister said to me, last time: "What if one of us shouted?"', 3600], ['And we all looked at our shoes. Is somebody going to shout? I should like to be there.', 4200]],
   end: { good: 'She is walking faster than she was, and has left the chair where it is.', bad: 'She has a good place, and somebody is passing round the biscuits.' }, share: 0.3, coins: 10, goods: { stew: 2 },
-}, beside('waystone_46', -235, -204));
+}, beside('waystone_46', -207, -243));
 
 /** After it, on the way down: nobody on this coast has ever seen one come in. */
 const BOOT = told({
@@ -141,7 +141,7 @@ const BOOT = told({
   stands: 'She has to hold on to you',
   stays: [['He used to say, "That\'s her," and turn over and go to sleep. Every night. For nine years.', 4000], ['And I\'d be lying there, thinking: that great lamp, in people\'s bedrooms.', 3600], ['It\'s in all the bedrooms! They\'ve all got their lamps lit, all down the hill! Nobody\'s in bed!', 4200], ['I\'m going to go and stand on that quay in my nightgown.', 3200]],
   end: { good: 'All down the hill there are lamps in the windows, and they are going out into the street.', bad: 'All down the hill there are lamps in the windows.' }, share: 0.3, coins: 20, goods: { stew: 1 },
-}, beside('skerrow_ruin_3', -106, 21));
+}, beside('skerrow_ruin_3', -104, 27));
 
 /** It is Thursday night, he has it on a list, and there is nothing for him to do. */
 const DAWN = told({
@@ -222,7 +222,7 @@ const FLAGS = told({
   stands: 'She is holding out one of the tea towels to you',
   stays: [['Stand there. Arm out. No, the other out.', 2800], ['I asked at school for "Go away". He said that we don\'t do that one till spring.', 3800], ['So I did "Good morning. Good morning. GOOD MORNING." Very cross.', 3600], ['They took their hats off.', 2600]],
   end: { good: 'Out there eleven people are saying good morning. She says it back, very cross.', bad: 'She has got it right. It is a beautiful good morning.' }, share: 0.3, coins: 6, goods: { bread: 2 },
-}, beside('waystone_46', -44, -23));
+}, beside('waystone_46', -33, -27));
 
 /** There were six of them. It is always the same tune. */
 const DRUM = told({

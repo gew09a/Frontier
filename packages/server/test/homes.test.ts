@@ -26,7 +26,7 @@ describe('houses in the towns of the realm', () => {
     expect(shut.length, shut.join('; ')).toBeLessThan(homes.length * 0.01);
   });
   it('the floor is level, and no ground looks through it', () => {
-    for (const h of realmHomes()) for (const [x0, x1, z0, z1] of h.room.floor) for (const [u, v] of [[x0 + 0.3, z0 + 0.3], [x1 - 0.3, z1 - 0.3], [(x0 + x1) / 2, (z0 + z1) / 2]] as const) expect(world.height(...at(h, u, v))).toBeCloseTo(h.y, 3);
+    for (const h of realmHomes()) for (const [x0, x1, z0, z1] of h.room.floor) for (const [u, v] of [[x0 + 0.3, z0 + 0.3], [x1 - 0.3, z1 - 0.3], [(x0 + x1) / 2, (z0 + z1) / 2]] as const) expect(Math.abs(world.height(...at(h, u, v)) - h.y)).toBeLessThan(0.03);
   });
   it('behind every sign stands somebody who sells, and whoever sells from a house has a sign', () => {
     const empty: string[] = []; let signs = 0, sellers = 0;

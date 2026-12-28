@@ -140,7 +140,7 @@ export function showRealm(): () => void {
         for (const b of [...hungUp(h, styleOf(regionAt(h.square.x, h.square.z) ?? 'hollowdown')), ...(t ? lanternsIn(t) : [])]) { const k = cellKey(cellOf(b.x), cellOf(b.z)), l = hung.get(k); if (l) l.push(b); else hung.set(k, [b]); } }
     }
     const liftOf = rough ? flat : liftAt, here = own[0]?.region ?? regionAt((cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) ?? 'hollowdown';
-    return [...hung.get(cellKey(cx, cz)) ?? [], ...[...own, ...town.map((s) => ({ s, region: here }))].flatMap(({ s, region }): Built[] => { const mark = marks.has(s) || (s.kind === 'statue' && town.includes(s)) ? MARKS[region] : undefined; if (mark) return [{ ...s, look: mark, lift: liftOf(s.x, s.z) }];
+    return [...hung.get(cellKey(cx, cz)) ?? [], ...[...own, ...town.map((s) => ({ s, region: here }))].flatMap(({ s, region }): Built[] => { if (s.kind === 'limb') return []; const mark = marks.has(s) || (s.kind === 'statue' && town.includes(s)) ? MARKS[region] : undefined; if (mark) return [{ ...s, look: mark, lift: liftOf(s.x, s.z) }];
       // Where the river is fire nobody builds of wood.
       if (boards.has(s)) return [{ ...s, look: 'lane_bridge', seed: waterAt(s.x, s.z)?.kind === 'lava' ? 1 : 0 }];
       const bit = bitOf(s.kind, s.seed), up = liftOf(s.x, s.z), style = styleOf(region);

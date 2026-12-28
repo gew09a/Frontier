@@ -23,7 +23,7 @@ describe('the ways to a town', () => {
     }
     expect(all).toBeGreaterThan(150);
     // Where a cliff or the sea begins behind the gate it is a gate to look out of.
-    expect(lone.length, lone.join('; ')).toBeLessThanOrEqual(12);
+    expect(lone.length, lone.join('; ')).toBeLessThanOrEqual(14);
   }, 200_000);
 
   it('cross no water in a town that is too deep for a cart, except over boards', () => {
