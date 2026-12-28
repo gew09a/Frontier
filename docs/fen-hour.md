@@ -2,7 +2,7 @@
 
 ## Five minutes, for whoever wants to look himself
 1. `/page 1 sallowfen` in the chat puts you on the bridge at Reedwick, level 12, before Nib Lantern, who counts. F: "The light in the south, night 1 of 14" stands over what she says.
-2. After dark a light goes up in the south, stays up for as long as it takes to say one thing, and goes down. Look over the roofs to the south at night: every minute and a half, and for everybody at the same moment.
+2. After dark a light goes up in the south, stays up for as long as it takes to say one thing, and goes down. Go to the edge of the village at night and look south, over the wood: every minute and a half it is up for a quarter of a minute, and for everybody at the same moment. Between the houses, or with a tree before one's nose, one does not see it; a few steps to the side are enough.
 3. Each of them has another word for it: a barge, a robber's lamp, a moth, marsh gas, the shine on a window or a dead man with a candle. Each time you go and look, where that one lives, and each time it goes up again.
 4. `/page <1 to 14> sallowfen` goes to any of them, with everything before it done and you of the right level. Your quests of the Sallowfen are set back for it, nothing else.
 5. The best four: `/page 6` (Bella's good sheet on a pole, out on the Give, held up until somebody looks), `/page 7` (the man who thought that it was his window), `/page 10` (what the light has been asking for these ninety years), `/page 13` (you light the tower, and hold the door).

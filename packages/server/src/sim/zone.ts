@@ -1,4 +1,4 @@
-import { collisionForZone, hasWings, isUnder, type CollisionWorld, type Underland, type LandCollision, type EnemySpawn, type GameEvent, type MutableCollisionWorld, type NodeSpawn, type Rng, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { collisionForZone, hasWings, isUnder, onSheet, sheetOf, trueX, type CollisionWorld, type Underland, type LandCollision, type EnemySpawn, type GameEvent, type MutableCollisionWorld, type NodeSpawn, type Rng, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { Fault } from './faults.ts';
 import { createEntityGrid, type EntityGrid } from './grid.ts';
 import type { Field, Impact, Telegraph } from './combat/model.ts';
@@ -142,7 +142,7 @@ export function createZone(def: ZoneDef, rng: Rng, nextId: () => number, now: nu
   const collision = collisionForZone(def), entities = new Map<number, Entity>(), enemies = new Map<number, EnemyEntity>(), big = def.makeCollision !== undefined;
   return {
     // Indoors nobody scrambles anywhere: enemies take the stairs like everybody else.
-    key, def, collision, scramble: def.storey !== undefined ? collision : { ...collision, climb: Infinity }, wings: withoutWalls(collision), entities, players: new Map(), enemies, npcs: new Map(), awake: big ? new Map() : enemies, lively: big ? new Map() : entities,
+    key, def, collision, scramble: def.storey !== undefined || def.floors ? collision : { ...collision, climb: Infinity }, wings: withoutWalls(collision), entities, players: new Map(), enemies, npcs: new Map(), awake: big ? new Map() : enemies, lively: big ? new Map() : entities,
     grid: createEntityGrid(def.makeCollision ? LAND_GRID : undefined), roster: null, slots: def.spawns.map((spawn) => createSlot(spawn)), events: [], impacts: [], telegraphs: [], fields: [], companions: new Set(),
     safe: [{ node: null, x: def.spawn.x, z: def.spawn.z, r: SPAWN_SAFE_RADIUS, town: false }], living: null, vale: null, dungeon: null, realm: null, finds: null, life: null, towns: null, war: null, land: def.makeCollision ? collision as LandCollision : null, underland: def.underland?.() ?? null, coach: null, delves: false, sleeps: false, departures: [], faults: [], broken: new Set(),
     rng, nextId, tick: 0, now, lateMs: 0,
@@ -155,8 +155,17 @@ export const walks = (zone: Zone, x: number): CollisionWorld => (isUnder(x) ? zo
 /** Indoors the ways are found for a slim body (shared/dungeons/nav.ts), and whoever is wider would hang at the first pillar. So they brush against things. */
 const DOORWAY_R = 0.5;
 /** The ground as this one goes over it: with wings over everything, and in a cave everybody by its passages. */
-export const terrain = (zone: Zone, e: EnemyEntity): CollisionWorld => (isUnder(e.move.x) ? zone.collision : zone.def.storey === undefined && hasWings(e.def) ? zone.wings : zone.scramble);
+export const terrain = (zone: Zone, e: EnemyEntity): CollisionWorld => (zone.dungeon !== null || isUnder(e.move.x) ? zone.collision : zone.def.storey === undefined && hasWings(e.def) ? zone.wings : zone.scramble);
 export const girth = (zone: Zone, e: Entity): number => (zone.dungeon && e.radius > DOORWAY_R ? DOORWAY_R : e.radius);
+
+const over: Entity[] = [];
+/** Everybody within `r` on the map, on whichever floor of a dungeon he is. Whoever asks for a distance next asks `distance`: that one knows of heights. */
+export function around(zone: Zone, x: number, z: number, r: number, out: Entity[]): Entity[] {
+  zone.grid.query(x, z, r, out);
+  const sheets = zone.collision.floors?.sheets;
+  if (sheets && sheets.length > 1) { const mine = sheetOf(x), there = trueX(x); for (const s of sheets) if (s !== mine) for (const e of zone.grid.query(onSheet(there, s), z, r, over)) out.push(e); }
+  return out;
+}
 
 export function addEntity(zone: Zone, e: Entity): void {
   zone.roster = null;

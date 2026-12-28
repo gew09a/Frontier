@@ -19,6 +19,7 @@ const FAR_M = 2700, NEAR_M = 110, DAY_S = 2880, RISES = 0.045, ROOM = LIGHTS.red
 const VERT = /* glsl */`
 #define HIDES_M 40.0
 attribute vec2 aGlow; // strength, size
+uniform float uPx;    // screen height in units of 720
 varying float vA;
 void main() {
   vec4 mv = viewMatrix * vec4( position, 1.0 );
@@ -28,15 +29,17 @@ void main() {
   // and nearly everybody in the fen: it was to be seen from one spot in a hundred.
   vec4 q = projectionMatrix * vec4( mv.xyz * min( 1.0, HIDES_M / max( 1.0, d ) ), 1.0 );
   gl_Position.z = q.z / q.w * gl_Position.w;
-  gl_PointSize = clamp( aGlow.y * projectionMatrix[1][1] * 420.0 / max( 1.0, d ), 20.0, 56.0 );
+  // As large as a coin in the hand, glow and all, on whatever screen: at a kilometre the lamp itself would be less than a star.
+  gl_PointSize = aGlow.y * 12.0 * uPx * clamp( 800.0 / max( 1.0, d ), 0.75, 1.5 );
   vA = aGlow.x;
 }`;
 const FRAG = /* glsl */`
 varying float vA;
 void main() {
-  float r = length( gl_PointCoord - 0.5 ) * 2.0, a = pow( max( 0.0, 1.0 - r ), 2.4 ) * 0.5 + ( 1.0 - smoothstep( 0.10, 0.34, r ) ) * 0.75;
+  // A flame, the ring of light round it in the wet air, and the last of it a long way out.
+  float r = length( gl_PointCoord - 0.5 ) * 2.0, o = max( 0.0, 1.0 - r ), core = 1.0 - smoothstep( 0.05, 0.13, r ), a = core * 0.95 + pow( o, 5.0 ) * 0.85 + o * o * 0.16;
   if ( a * vA < 0.004 ) discard;
-  gl_FragColor = vec4( vec3( 1.0, 0.72, 0.36 ) * ( 0.85 + 0.5 * ( 1.0 - smoothstep( 0.0, 0.3, r ) ) ), a * vA );
+  gl_FragColor = vec4( mix( vec3( 1.0, 0.34, 0.07 ), vec3( 1.0, 0.72, 0.36 ), core ) * 1.25, a * vA );
   #include <colorspace_fragment>
 }`;
 const smooth = (a: number, b: number, x: number): number => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
@@ -46,8 +49,9 @@ export const heldUp = (l: Pick<FarLight, 'up' | 'hold'>, t: number): number => s
 export function createFarLight(): { readonly object: THREE.Points; update(eye: { readonly x: number; readonly z: number }, day: number): void; dispose(): void } {
   const pos = new Float32Array(ROOM * 3), glow = new Float32Array(ROOM * 2), g = new THREE.BufferGeometry(), a = new THREE.BufferAttribute(pos, 3), b = new THREE.BufferAttribute(glow, 2);
   g.setAttribute('position', a); g.setAttribute('aGlow', b); g.setDrawRange(0, 0);
-  const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), object = new THREE.Points(g, m);
+  const m = new THREE.ShaderMaterial({ uniforms: { uPx: { value: 1 } }, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), object = new THREE.Points(g, m);
   object.frustumCulled = false; object.renderOrder = 6; object.visible = false; object.name = 'far-light';
+  const screen = new THREE.Vector2(); object.onBeforeRender = (r) => { m.uniforms.uPx!.value = r.getDrawingBufferSize(screen).y / 720; };
   const spots = new Map<string, { x: number; y: number; z: number }>(), spot = (id: string) => { let s = spots.get(id); if (!s) { const o = siteById(id); spots.set(id, s = o ? { x: o.x, y: Math.max(0, contHeight(o.x, o.z)), z: o.z } : { x: 0, y: -1e4, z: 0 }); } return s; };
   return {
     object,
