@@ -1,4 +1,4 @@
-import { ABILITIES, PLAYER_RADIUS, insideShape, resolveAbility, type Ability, type GameEvent } from '@frontier/shared';
+import { ABILITIES, PLAYER_RADIUS, insideShape, resolveAbility, trueDx, type Ability, type GameEvent } from '@frontier/shared';
 import { isClear } from '../../packages/server/src/sim/ai/steering.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import type { Arena, SimPlayer } from './arena.ts';
@@ -72,14 +72,14 @@ export function ready(a: Arena, s: SimPlayer, abil: string): boolean {
 }
 /** Press once per opening: when nothing is queued and the GCD or cast is nearly over. */
 export const open = (a: Arena, s: SimPlayer): boolean => !s.p.queued && Math.max(s.p.self.gcdEnd, s.p.casting?.end ?? 0) <= a.now + 300;
-export const gap = (s: SimPlayer, e: EnemyEntity): number => Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z) - e.radius;
+export const gap = (s: SimPlayer, e: EnemyEntity): number => Math.hypot(trueDx(s.p.move.x, e.move.x), e.move.z - s.p.move.z) - e.radius;
 
 /** Backing away works only while the enemy is still inside its leash. */
 const ROOM_M = 17;
-const fromHome = (s: SimPlayer, e: EnemyEntity): number => Math.hypot(s.p.move.x - e.home.x, s.p.move.z - e.home.z);
+const fromHome = (s: SimPlayer, e: EnemyEntity): number => Math.hypot(trueDx(e.home.x, s.p.move.x), s.p.move.z - e.home.z);
 
 function backOff(s: SimPlayer, e: EnemyEntity): void {
-  const dx = s.p.move.x - e.move.x, dz = s.p.move.z - e.move.z, d = Math.hypot(dx, dz) || 1;
+  const dx = trueDx(e.move.x, s.p.move.x), dz = s.p.move.z - e.move.z, d = Math.hypot(dx, dz) || 1;
   s.walkTo(s.p.move.x + (dx / d) * 4, s.p.move.z + (dz / d) * 4);
 }
 
@@ -87,7 +87,7 @@ function backOff(s: SimPlayer, e: EnemyEntity): void {
 const COMFORT_M = 19;
 export function closeIn(a: Arena, s: SimPlayer, e: EnemyEntity, skill: Skill): boolean {
   if (s.p.casting || gap(s, e) < COMFORT_M) return false;
-  const d = Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z) || 1;
+  const d = Math.hypot(trueDx(s.p.move.x, e.move.x), e.move.z - s.p.move.z) || 1;
   const x = s.p.move.x + ((e.move.x - s.p.move.x) / d) * 2, z = s.p.move.z + ((e.move.z - s.p.move.z) / d) * 2;
   if (skill.dodge && dangers(a, skill).some((t) => threatens(t, x, z))) return false;
   s.walkTo(e.move.x, e.move.z);

@@ -1,9 +1,11 @@
 import { mulberry32 } from '@frontier/shared';
 import { block, cloth, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
-import { house, iron, moved, plank, timber, type Detail, type HouseSpec } from '../../kit/carpentry.ts';
+import { gableRoof, house, iron, moved, plank, timber, type Detail, type HouseSpec } from '../../kit/carpentry.ts';
 import { part, type Prop } from '../../kit/prop.ts';
+import { BUILDS } from '../../../materials/way.ts';
 import { ONCE_PIECES } from './abbeyOnce.ts';
 import { OUTSIDE_PIECES } from './abbeyOutside.ts';
+import { PIT_PIECES } from './abbeyPit.ts';
 import { SEWING_PIECES } from './abbeySewing.ts';
 import { STONE_PIECES } from './abbeyStone.ts';
 import { TERRACE_PIECES } from './abbeyTerraces.ts';
@@ -36,8 +38,27 @@ const HOUSES: Readonly<Record<string, (v: number) => HouseSpec>> = {
 /** Light in the town is candle light through old glass, and it is the only warm thing in the valley. One attic behind Tallow Lane knows better. */
 const home: Paint = { c: (f) => ['#ffb650', '#ffc467', '#ff9f3c'][f.g % 3]!, glow: 1, v: 0.06, top: 0, surf: 'none' };
 const sunk = (prop: Prop, v: number, high: number): Prop => { const lean = (v % 2 ? 1 : -1) * (0.012 + 0.006 * v); return prop.map((q) => ({ poly: warp(q.poly, (x, y, z) => [x + y * lean + Math.max(0, y - 5) * lean * 1.6, y, z + y * lean * 0.5]), paint: q.paint.glow ? home : q.paint.surf === 'slate' ? q.paint : { ...q.paint, fade: [-0.2, high, 0.42] as const } })); };
+/**
+ * A house of this town from close by. The kit's own costs up to 4600 triangles, most of it in the frames of windows; forty-five stand here wall to wall. So:
+ * the walls and timbers it has from afar, the real roof course by course, and every window with a frame cut from one board.
+ */
+function lean(o: HouseSpec): Prop {
+  const far = house(o, 1), jet = o.jetty ?? 0, floor = o.floor ?? o.wall, W = o.w - 0.3, D = o.d - 0.3, W2 = W + jet * 1.2, D2 = D + jet * 2, len = o.gableFront ? D2 : W2, span = o.gableFront ? W2 : D2, turn = (q: Prop): Prop => (o.gableFront ? moved(q, { r: [0, Q, 0] }) : q);
+  const roof = { len, span, eave: o.wall, rise: o.rise, ...o.roof }, first = 3 + (jet > 0 || floor < o.wall ? 1 : 0), many = gableRoof(roof, 1).length, wood: Poly[] = [], out: Prop = [...far.slice(0, first), ...turn(gableRoof(roof, 0)), ...far.slice(first + many)];
+  const frame = (x: number, y: number, z: number, yaw: number, w: number, h: number): void => {
+    const p: number[] = [], f: number[] = [], g: number[] = [], bar = (x0: number, y0: number, x1: number, y1: number, d: number): void => { const n = p.length / 3; p.push(x0, y0, d, x1, y0, d, x1, y1, d, x0, y1, d); f.push(n, n + 1, n + 2, n, n + 2, n + 3); g.push(1, 1); }, a = w / 2, b = h / 2, t = 0.085;
+    bar(-a - t, b, a + t, b + t, 0.1); bar(-a - t, -b, -a, b, 0.1); bar(a, -b, a + t, b, 0.1); bar(-0.028, -b, 0.028, b, 0.085); bar(-a, -0.028, a, 0.028, 0.085);
+    wood.push(xf({ p, f, g }, { p: [x, y, z], r: [0, yaw, 0] }), xf(xf(block(w + 0.4, 0.1, 0.22, { bev: 0 }), { p: [0, -b - 0.05, 0.06] }), { p: [x, y, z], r: [0, yaw, 0] }));
+  };
+  for (const [x, y] of o.windows) frame(x, y, (y > floor ? D2 : D) / 2 + 0.03, 0, 0.72, 0.82);
+  for (const [z, y] of o.side ?? []) for (const s of [-1, 1]) frame(s * ((y > floor ? W2 : W) / 2 + 0.03), y, z, s * Q, 0.7, 0.8);
+  const above = o.windows.filter(([, y]) => y > floor && y < o.wall); for (const [x, y] of o.rear ?? (above.length ? above : [[-o.w * 0.22, 1.9] as const])) frame(-x, y, -(y > floor ? D2 : D) / 2 - 0.03, Math.PI, 0.66, 0.76);
+  // A door of four boards, with a step before it.
+  if (!o.noDoor) { const dx = o.doorX ?? 0, dw = o.doorW ?? 1.3, dh = o.doorH ?? 2.45; for (const [x, w, h, y] of [[dx - dw / 2 - 0.07, 0.15, dh + 0.1, 0], [dx + dw / 2 + 0.07, 0.15, dh + 0.1, 0], [dx, dw + 0.3, 0.16, dh + 0.02]] as const) wood.push(xf(block(w, h, 0.22, { y0: 0, bev: 0 }), { p: [x, y, D / 2 + 0.07] })); out.push(part(join(...[0.7, dh - 0.55].map((y) => xf(block(dw * 0.8, 0.07, 0.04, { bev: 0 }), { p: [dx - dw * 0.08, y, D / 2 + 0.1] })), xf(block(0.05, 0.12, 0.08, { bev: 0 }), { p: [dx + dw * 0.33, dh * 0.45, D / 2 + 0.12] })), iron), part(xf(block(dw + 0.5, 0.22, 0.5, { y0: -0.05, bev: 0.03 }), { p: [dx, 0, D / 2 + 0.3] }), field)); }
+  out.push(part(join(...wood), timber)); return out;
+}
 const town = (k: keyof typeof HOUSES): Piece => ({ variants: 4, bake: true, hide: 400, lod: 46,
-  build: (v) => sunk(house(HOUSES[k]!(v), 0), v, 2.6), plain: (v) => sunk(house(HOUSES[k]!(v), 1), v, 2.6) });
+  build: (v) => sunk(BUILDS ? house(HOUSES[k]!(v), 0) : lean(HOUSES[k]!(v)), v, 2.6), plain: (v) => sunk(house(HOUSES[k]!(v), 1), v, 2.6) });
 
 // ── The vines ──
 /** Four metres of dry wall, as high as a terrace, and what has begun to belly out of it. */
@@ -172,7 +193,7 @@ function hands(v: number, d: Detail): Prop {
 
 const two = (make: (v: number, d: Detail) => Prop, more: Partial<Piece> = {}): Piece => ({ build: (v) => make(v, 0), plain: (v) => make(v, 1), bake: true, hide: 400, ...more });
 export const ABBEY_PIECES: Readonly<Record<string, Piece>> = {
-  ...OUTSIDE_PIECES, ...TERRACE_PIECES, ...STONE_PIECES, ...TOWN_PIECES, ...SEWING_PIECES, ...ONCE_PIECES,
+  ...OUTSIDE_PIECES, ...TERRACE_PIECES, ...STONE_PIECES, ...TOWN_PIECES, ...SEWING_PIECES, ...ONCE_PIECES, ...PIT_PIECES,
   abbey_house_a: town('a'), abbey_house_b: town('b'), abbey_house_c: town('c'), abbey_house_d: town('d'), abbey_house_e: town('e'), abbey_house_f: town('f'),
   abbey_drywall: two(drywall, { variants: 5, bake: false, lod: 38 }), abbey_vines: two(vines, { variants: 6, bake: false, lod: 30, hide: 210 }), abbey_press: two(press, { lod: 70 }), abbey_crane: two(crane, { lod: 80 }), abbey_shroud: two(shroud, { variants: 3, bake: false, lod: 25 }),
   abbey_cross: two(wayCross, { hide: 120 }), abbey_boat: two(boat, { variants: 2, lod: 45, hide: 220 }), abbey_barrow: two(barrow, { variants: 3, lod: 40, hide: 160 }), abbey_lamp: two(lamp, { variants: 3, bake: false, lod: 34, hide: 260 }), abbey_halt: two(halt, { lod: 60, hide: 260 }), abbey_lead: two(lead, { variants: 3, bake: false, lod: 25, hide: 90 }),

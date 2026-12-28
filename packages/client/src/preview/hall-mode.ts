@@ -7,6 +7,7 @@ import { createDungeon } from '../render/env/dungeon/index.ts';
 import { clearLens, updateSeeThrough } from '../render/seeThrough.ts';
 import { outlineMaterial, toonCharacterMaterial } from '../render/materials/index.ts';
 import type { EnvModeContext } from './env-mode.ts';
+import { riverUniforms } from '../render/env/dungeon/world/river.ts';
 import { simulate, spawnUnit } from './simulate.ts';
 
 /**
@@ -38,6 +39,7 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
   const look = (s: URLSearchParams): object => {
     const num = (k: string, d: number) => Number(s.get(k) ?? d), v = (s.get('at')?.startsWith('v:') ? VALLEY[s.get('at')!.slice(2)] : VIEWS[s.get('at') ?? 'nave']) ?? VIEWS.nave!;
     const x = num('x', v[0]), z = num('z', v[1]), yaw = (num('yaw', v[2]) * Math.PI) / 180, d = num('d', v[3] ?? 6.4), h = num('h', v[4] ?? 3.1), pitch = (num('pitch', v[5] ?? -10) * Math.PI) / 180, tier = g.tiers.find((t) => t.id === (s.get('tier') ?? (s.get('at') === 'v:gallery' ? 'high' : ''))) ?? g, y = tier.inside(x, z) ? tier.height(x, z) : 0, dx = Math.sin(yaw), dz = Math.cos(yaw);
+    if (s.has('dead')) riverUniforms.uShade.value = s.get('dead') === 'shadows' ? 1 : 0;
     camera.fov = num('fov', 58); camera.near = 0.1; camera.far = 900;
     const cx = x - dx * d, cz = z - dz * d;
     camera.position.set(cx, y + h, cz);

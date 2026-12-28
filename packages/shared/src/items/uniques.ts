@@ -11,12 +11,13 @@ import { NAMED_SUITS, NAMED_UNIQUES } from './uniques/named_items.ts';
 import type { SetDef, UniqueDef } from './uniques/make.ts';
 import { DOWN_UNIQUES } from './uniques/down.ts';
 import { SKERROW_UNIQUES } from './uniques/skerrow.ts';
+import { THREAD_UNIQUES } from './uniques/threads.ts';
 import { VALE_SUITS, VALE_UNIQUES } from './uniques/vale.ts';
 
 /** Things made by hand. To add some: a file in uniques/, and a line here. An id is saved with the item, so it is for good. */
 export type { SetBonus, SetDef, UniqueDef } from './uniques/make.ts';
 const suits = [...VALE_SUITS, ...ABBEY_SUITS, ...FAR_SUITS, ...MILL_SUITS, ...GALE_SUITS, ...NAMED_SUITS];
-export const UNIQUES: Readonly<Record<string, UniqueDef>> = Object.fromEntries([...suits.flatMap((s) => s.items), ...VALE_UNIQUES, ...DOWN_UNIQUES, ...SKERROW_UNIQUES, ...ABBEY_UNIQUES, ...FAR_UNIQUES, ...MILL_UNIQUES, ...GALE_UNIQUES, ...NAMED_UNIQUES].map((u) => [u.id, u]));
+export const UNIQUES: Readonly<Record<string, UniqueDef>> = Object.fromEntries([...suits.flatMap((s) => s.items), ...VALE_UNIQUES, ...DOWN_UNIQUES, ...SKERROW_UNIQUES, ...THREAD_UNIQUES, ...ABBEY_UNIQUES, ...FAR_UNIQUES, ...MILL_UNIQUES, ...GALE_UNIQUES, ...NAMED_UNIQUES].map((u) => [u.id, u]));
 export const UNIQUE_IDS: readonly string[] = Object.keys(UNIQUES);
 export const SETS: Readonly<Record<string, SetDef>> = Object.fromEntries(suits.map((s) => [s.set.id, s.set]));
 

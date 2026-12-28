@@ -133,12 +133,12 @@ function hold(zone: Zone, s: Scene, crew: readonly PlayerEntity[]): boolean {
   if (s.foes.size === 0 && s.waves === s.goal.waves.length) return succeed(zone, s);
   let due = s.nextAt;
   if (s.foes.size > 0) s.quietAt = null;
-  else if (s.waves > 0) {
+  else {
     s.quietAt ??= zone.now;
-    // It stays quiet until one of them is on their feet again, and no longer than that takes with a piece of bread.
-    const hurt = crew.length > 0 && crew.every((p) => p.hp < p.stats.maxHp * HURT);
-    due = Math.min(due, s.quietAt + (hurt ? REST_MS : BREATH_MS));
-    if (hurt && !s.rests) { s.rests = true; tell(zone, s, 'It has gone quiet. Sit down for a moment'); }
+    // It stays quiet until one of them is on their feet again, and no longer than that takes with a piece of bread. The first ones wait as well: one had a fight on the way here.
+    const hurt = crew.length > 0 && crew.every((p) => p.hp < p.stats.maxHp * HURT), first = s.waves === 0;
+    due = first ? (hurt ? s.quietAt + REST_MS : due) : Math.min(due, s.quietAt + (hurt ? REST_MS : BREATH_MS));
+    if (hurt && !s.rests) { s.rests = true; tell(zone, s, first ? 'Not yet. Sit down for a moment' : 'It has gone quiet. Sit down for a moment'); }
   }
   if (crew.length > 0 && zone.now >= due && s.waves < s.goal.waves.length) { sendWave(zone, s, crew); tell(zone, s, s.goal.waves.length > 1 ? `Wave ${s.waves} of ${s.goal.waves.length}` : 'Hold your ground'); }
   return false;

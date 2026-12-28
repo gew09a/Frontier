@@ -24,7 +24,7 @@ export const LESSONS: Readonly<Record<string, TaleDraft>> = {
     text: 'You\'ve killed things because you could hit them. Fine. Now our way.\n\nThe Leaffall. The bear\'s bath, the stag\'s bed, the tall stones. Don\'t shoot. You ask, in your head, whoever lives there. And you wait.',
     calls: 'It\'s nearly always no. That\'s what I\'m sending you for.',
     wait: 'Lower. Your elbows are talking.',
-    done: 'No. Yes. And no, and. Ah. There was one yes.\n\nThat\'s the old stag. He\'s very tired and he asks everybody. Eleven rings I\'ve known him, and I always make out I haven\'t understood. Have this. It\'s cut from one he shed.',
+    done: 'No. Yes. And no, and. Ah. There was one yes.\n\nThat\'s the old stag. He\'s very tired, and he says yes to everybody. Eleven rings I\'ve known him, and I always make out I haven\'t understood. Have this. It\'s cut from one he shed.',
     goals: [{ t: 'explore', area: 'greenfall', at: by('greenfall', 's', 95), r: 18, label: 'The bear\'s bath' }, { t: 'explore', area: 'greenfall', at: by('greenfall', 'w', 100), r: 18, label: 'The stag\'s bed' }, { t: 'explore', area: 'greenfall', at: by('greenfall', 'e', 70), r: 18, label: 'The tall stones' }], pay: { gear: ['weapon', 'offhand'], ilvl: 18 },
   },
 };

@@ -75,6 +75,12 @@ export function creditTales(zone: Zone, p: PlayerEntity, e: EnemyEntity): void {
   }
 }
 
+/**
+ * What is used up when somebody has done it counts for his friends near by as well, as a kill does (party/credit.ts), or two would need twice as
+ * much of it as one. But nobody decides for another: where one of several is enough, everybody has his own say.
+ */
+export const isShared = (g: TaleGoal): boolean => (g.t === 'use' || g.t === 'useOn') && g.or === undefined && g.mark === undefined;
+
 /** The tale and goal this thing is for, if the player needs one more of it. */
 export function taleForThing(p: PlayerEntity, thing: ThingId): { tale: TaleDef; i: number; defend: boolean } | null {
   for (const { tale, i, goal } of openGoals(p, 'use')) if (goal.thing === thing) return { tale, i, defend: false };

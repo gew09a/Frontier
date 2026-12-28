@@ -1,7 +1,8 @@
 import { pathToFileURL } from 'node:url';
 import {
   ABILITIES, DUNGEONS, LESSONS, SANDBOX, buildNav, cellAt, fullSet, groundOf, inConvex, insideShape, lineOfSightBlocked, mulberry32, navField, startingKnown, treeOf, wayLength, wayPoint,
-  type ClassId, type DungeonId, type NavField, type NavGrid, type TreeId,
+  isPhase, isWide, onSheet, sheetOfTier, trueDx, xFor,
+  type ClassId, type ClockPhase, type DungeonId, type NavField, type NavGrid, type TreeId,
 } from '@frontier/shared';
 import { setLevel, recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import { getMoveSpeed, type EnemyEntity } from '../../packages/server/src/sim/entities.ts';
@@ -56,7 +57,7 @@ export function dress(a: Arena, s: SimPlayer, level: number, rarity: 'common' | 
 export interface Leg { goal: string; seconds: number; /** Lowest share of health anybody alive was at. */ low: number; deaths: number; tries: number }
 export interface Run { legs: Leg[]; minutes: number; deaths: number; finished: boolean; arena: Arena; life: DungeonLife }
 
-export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { seed?: number; optional?: boolean; from?: string; only?: readonly string[]; /** Nobody there but the bosses, and the packs in `only`. */ quiet?: boolean; /** Stop at the first death of everybody. */ once?: boolean; maxMinutes?: number; onTick?: (a: Arena) => void } = {}): Run {
+export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { seed?: number; optional?: boolean; from?: string; only?: readonly string[]; /** Nobody there but the bosses, and the packs in `only`. */ quiet?: boolean; /** Stop at the first death of everybody. */ once?: boolean; /** Another way through than the usual one: see routes.ts. */ route?: readonly string[]; /** Nobody sits down before he is really hurt. */ hurry?: boolean; maxMinutes?: number; onTick?: (a: Arena) => void } = {}): Run {
   const seed = o.seed ?? 1, a = createArena({ ...SANDBOX, spawns: [] }, seed), rng = mulberry32(seed * 77 + 5), def = DUNGEONS[id], ground = groundOf(id);
   const team = crew.classes.map((c, i) => { const s = a.join(c); dress(a, s, crew.level, crew.rarity ?? 'uncommon', seed * 10 + i, crew.trees?.[i] ?? treeFor(c, i, crew.classes.length)); return s; });
   for (const s of team.slice(1)) { partyCommand(a.world, team[0]!.p, { k: 'invite', id: s.p.id }); partyCommand(a.world, s.p, { k: 'accept' }); }
@@ -69,15 +70,16 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
 
   let nav: NavGrid | null = null, stamp = -1;
   const fields = new Map<number, NavField>();
-  const gridNow = (): NavGrid => { if (stamp !== life.open.size + life.version * 100) { stamp = life.open.size + life.version * 100; nav = buildNav(a.zone.collision, ground.inside, 0.55, true); fields.clear(); } return nav!; };
+  // A wide one keeps its own ways up to date, and to work them out anew for every word that is said there would take all evening.
+  const wide = isWide(def), gridNow = (): NavGrid => { if (wide) { if (stamp !== life.open.size) { stamp = life.open.size; nav = life.nav; fields.clear(); } return nav!; } if (stamp !== life.open.size + life.version * 100) { stamp = life.open.size + life.version * 100; nav = buildNav(a.zone.collision, ground.inside, 0.55, true); fields.clear(); } return nav!; };
   const toward = (s: SimPlayer, x: number, z: number, near: number): boolean => {
     const { move } = s.p;
-    if (Math.hypot(x - move.x, z - move.z) <= near) { s.halt(); return true; }
+    if (Math.hypot(trueDx(move.x, x), z - move.z) <= near && (!wide || Math.abs(a.zone.collision.height(x, z) - move.y) < 3)) { s.halt(); return true; }
     const cell = cellAt(gridNow(), x, z);
     let f = fields.get(cell);
     if (!f) { if (fields.size > 40) fields.clear(); fields.set(cell, f = navField(nav!, x, z, 600)); }
     const w = wayPoint(f, move.x, move.z);
-    if (w) s.walkTo(w.x, w.z); else s.walkTo(x, z);
+    if (w) s.walkTo(w.x, w.z); else s.walkTo(xFor(move.x, x), z);
     if (s.input.mx || s.input.mz) s.input.yaw = Math.atan2(s.input.mx, s.input.mz);
     return false;
   };
@@ -91,7 +93,7 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
   const outOfCorner = (s: SimPlayer): boolean => {
     const { p } = s, boss = [...life.bosses.values()].find((b) => b.state === 'fight');
     const big = boss && a.zone.enemies.get(boss.entity ?? -1);
-    if (!boss || !big || p.classId === 'warrior' || p.casting || Math.hypot(big.move.x - p.move.x, big.move.z - p.move.z) > 9) return false;
+    if (!boss || !big || p.classId === 'warrior' || p.casting || Math.hypot(trueDx(p.move.x, big.move.x), big.move.z - p.move.z) > 9) return false;
     if (!cornered.has(p.id) && a.now % 500 === 0 && ways({ collision: a.zone.collision, inside: ground.inside }, p.move.x, p.move.z, 4) < 0.45) cornered.set(p.id, a.now + 1500);
     if ((cornered.get(p.id) ?? 0) < a.now || ways({ collision: a.zone.collision, inside: ground.inside }, p.move.x, p.move.z, 4) > 0.6) { cornered.delete(p.id); return false; }
     toward(s, boss.def.x, boss.def.z, 3);
@@ -164,12 +166,12 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       if (p.state === 'dead') return;
       if (p.hp < p.stats.maxHp * 0.42 && (p.inv.goods.potion ?? 0) > 0) s.do({ t: 'useGood', id: 'potion' });
       if (evade(s)) return;
-      const near = [...smallFirst].sort((x, y) => Number(isBoss(x)) - Number(isBoss(y)) || Math.hypot(x.move.x - p.move.x, x.move.z - p.move.z) - Math.hypot(y.move.x - p.move.x, y.move.z - p.move.z));
+      const near = [...smallFirst].sort((x, y) => Number(isBoss(x)) - Number(isBoss(y)) || Math.hypot(trueDx(p.move.x, x.move.x), x.move.z - p.move.z) - Math.hypot(trueDx(p.move.x, y.move.x), y.move.z - p.move.z));
       // Alone: whatever sings or casts first, then the nearest. In a crew: together.
       // A great spell of the host's goes before everything, for whoever has something against it.
       const speaks = team.length === 1 && skill.interrupt ? all.find((e) => isBoss(e) && e.casting?.def.interruptible && ready(a, s, INTERRUPT[p.classId]) && !slips(p.id, `hush${e.casting.start}`)) : undefined;
       const target = speaks ?? (team.length === 1 ? near[0]! : i === 0 && p.classId === 'warrior' ? all.find((e) => e.target !== p.id && !isBoss(e)) ?? all.find(isBoss) ?? near[0]! : smallFirst[0]!);
-      const blocked = lineOfSightBlocked(a.zone.collision, p.move.x, p.move.z, target.move.x, target.move.z), far = Math.hypot(target.move.x - p.move.x, target.move.z - p.move.z);
+      const blocked = lineOfSightBlocked(a.zone.collision, p.move.x, p.move.z, target.move.x, target.move.z), far = Math.hypot(trueDx(p.move.x, target.move.x), target.move.z - p.move.z);
       // A big spell nobody can stop: a pillar can.
       if (!speaks && target.casting?.def.interruptible && target.casting.target === p.id && target.casting.def.castMs >= 2800 && p.classId !== 'warrior' && skill.interrupt && !slips(p.id, `cast${target.casting.start}`) && hide(s, target)) return;
       if ((blocked || far > 24) && !p.casting) { toward(s, target.move.x, target.move.z, p.classId === 'warrior' ? 2.2 : 5); s.face(target.id); return; }
@@ -195,11 +197,16 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
   const legs: Leg[] = [];
   const t0 = a.now, limit = (o.maxMinutes ?? 90) * 60_000;
   let deaths = 0;
-  const goals = ROUTES[id].filter((g) => o.optional || o.only || !g.startsWith('?')).map((g) => g.replace('?', '')).filter((g) => (o.only ? o.only.includes(g) : !life.done.has(g.startsWith('use') ? g : `${g}:down`)));
-  for (const goal of goals) {
-    const [kind, name] = goal.split(':') as ['pack' | 'boss' | 'use', string], leg: Leg = { goal, seconds: 0, low: 1, deaths: 0, tries: 1 }, from = a.now;
-    const done = (): boolean => life.done.has(kind === 'use' ? goal : `${goal}:down`);
+  const goals = (o.route ?? ROUTES[id]).filter((g) => o.optional || o.only || !g.startsWith('?')).map((g) => g.replace('?', '')).filter((g) => (o.only ? o.only.includes(g) : !life.done.has(g.startsWith('use') ? g : `${g}:down`))), met = new Set<string>();
+  for (const [nth, goal] of goals.entries()) {
+    const [kind, name, ...more] = goal.split(':') as ['pack' | 'boss' | 'use' | 'go' | 'wait' | 'until' | 'past', string, ...string[]], leg: Leg = { goal, seconds: 0, low: 1, deaths: 0, tries: 1 }, from = a.now;
+    const place2 = kind === 'go' ? name.split(',') : null, there0 = place2 && { x: onSheet(Number(place2[0]), place2[2] ? sheetOfTier(def, place2[2]) : 0), z: Number(place2[1]), id: null }, off = (x: number, z: number): number => Math.hypot(trueDx(leader.p.move.x, x), z - leader.p.move.z);
+    const passed = (): boolean => { const e = [...life.packs.get(name)?.alive ?? []].map((i) => a.zone.enemies.get(i)).find((x) => x && x.state !== 'dead'); return !e || off(e.move.x, e.move.z) > Number(more[0] ?? 20); };
+    // What is only waited for is over when it has been; what has happened is remembered by the place.
+    const waits = kind === 'go' || kind === 'wait' || kind === 'until' || kind === 'past', over = (): boolean => (kind === 'go' ? off(there0!.x, there0!.z) < 2.5 && Math.abs(a.zone.collision.height(there0!.x, there0!.z) - leader.p.move.y) < 3 : kind === 'wait' ? a.now - from >= Number(name) : kind === 'until' ? isPhase(def, life.clocks, `${name}:${more[0]}` as ClockPhase, a.now) : passed());
+    const done = (): boolean => waits ? met.has(`${nth}`) || (over() && !!met.add(`${nth}`)) : life.done.has(kind === 'use' ? goal : `${goal}:down`);
     const spot = (): { x: number; z: number; id: number | null } => {
+      if (there0) return there0; if (waits) return { x: leader.p.move.x, z: leader.p.move.z, id: null };
       if (kind === 'use') { const f = def.fixtures.find((x) => x.id === name)!; return { x: f.x, z: f.z, id: life.fixtures.get(name)?.id ?? null }; }
       const ids = kind === 'boss' ? [life.bosses.get(name)!.entity ?? -1] : [...life.packs.get(name)?.alive ?? []], e = ids.map((i) => a.zone.enemies.get(i)).find((x) => x && x.state !== 'dead'), d = kind === 'boss' ? def.bosses.find((b) => b.id === name)! : def.packs.find((b) => b.id === name)!;
       return e ? { x: e.move.x, z: e.move.z, id: e.id } : { x: d.x, z: d.z, id: null };
@@ -223,22 +230,22 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       for (const s of team) if (s.p.self.auto) s.do({ t: 'auto', on: false });
       if (done()) return true;
       const weakest = Math.min(...team.map((s) => (s.p.state === 'dead' ? 1 : Math.min(s.p.hp / s.p.stats.maxHp, s.p.classId === 'warrior' ? 1 : 0.35 + s.p.self.res / s.p.self.mres))));
-      if (weakest < 0.7) resting = true; else if (weakest > 0.95) resting = false;
+      if (weakest < (o.hurry ? 0.35 : 0.7)) resting = true; else if (weakest > (o.hurry ? 0.6 : 0.95)) resting = false;
       if (resting) { for (const s of team) if (!evade(s)) s.halt(); return; }
-      const to = spot(), ranged = leader.p.classId !== 'warrior', reach = kind === 'use' ? 2 : ranged ? 20 : 2.4;
+      const to = spot(), ranged = leader.p.classId !== 'warrior', reach = kind === 'use' ? 2 : waits ? 1.5 : ranged ? 20 : 2.4;
       const seen = !lineOfSightBlocked(a.zone.collision, leader.p.move.x, leader.p.move.z, to.x, to.z);
       if (evade(leader)) return;
       const there = toward(leader, to.x, to.z, seen ? reach : 0.8);
       team.slice(1).forEach((s, i) => { if (!evade(s)) toward(s, leader.p.move.x + Math.sin(i * 2.4) * 2, leader.p.move.z + Math.cos(i * 2.4) * 2, 3.4); });
       if (there && kind === 'use' && to.id !== null && a.now - usedAt > 1500 && !leader.p.casting) { usedAt = a.now; leader.do({ t: 'interact', id: to.id }); }
-      if (there && kind !== 'use' && seen && to.id !== null) { leader.face(to.id); leader.attack(to.id); }
+      if (there && kind !== 'use' && !waits && seen && to.id !== null) { leader.face(to.id); leader.attack(to.id); }
       return;
     });
     leg.seconds = (a.now - from) / 1000;
     legs.push(leg);
     if (a.now - t0 > limit) break;
   }
-  return { legs, minutes: (a.now - t0) / 60_000, deaths, finished: goals.every((g) => life.done.has(g.startsWith('use') ? g : `${g}:down`)), arena: a, life };
+  return { legs, minutes: (a.now - t0) / 60_000, deaths, finished: goals.every((g, i) => met.has(`${i}`) || life.done.has(g.startsWith('use') ? g : `${g}:down`)), arena: a, life };
 }
 
 function place(a: Arena, s: SimPlayer, x: number, z: number): void { const m = s.p.move; m.x = x; m.z = z; m.y = a.zone.collision.height(x, z); a.zone.grid.update(s.p); }
