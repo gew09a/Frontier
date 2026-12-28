@@ -1,10 +1,10 @@
-import { PLACES, taleXp, type PlaceId } from '@frontier/shared';
+import { taleXp } from '@frontier/shared';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import { far, keepUp, leaves, look, meeting as told, on, speak, type Meeting, type P } from '../../vale/meeting.ts';
 import { says, type Piece } from '../../vale/pieces.ts';
 import { DEEPWOOD } from './deepwood.ts';
-import { across, carries, passing } from './passing.ts';
-import { squareOf, wayFrom } from './road.ts';
+import { carries, passing } from './passing.ts';
+import { spotOf } from './woodways.ts';
 
 /**
  * Who one meets between the villages of the Elderwood, told like those of Hollowdown (roadside.ts). It is a wood in which
@@ -13,7 +13,6 @@ import { squareOf, wayFrom } from './road.ts';
 const meeting = (d: Omit<Meeting, 'at' | 'r'>, at: () => P): Piece => told({ ...d, get at() { return at(); }, r: 70 } as Meeting, (level) => taleXp(Math.min(level, 20)));
 const here = (p: PlayerEntity): boolean => p.level >= 13 && p.level <= 23;
 const did = (p: PlayerEntity, ...ids: readonly string[]): boolean => ids.some((id) => p.tales.done.includes(`tale:elderwood:${id}`) || p.tales.active.some((t) => t.id === `tale:elderwood:${id}`));
-const wood = (hub: string): P => squareOf('elderwood', hub);
 
 // ── From Five Nights down to the Burning Ground ─────────────────────────────────
 
@@ -35,7 +34,7 @@ const LETTER: Piece = meeting({
   },
   end: { good: 'You have been written to. It has rained there, too.', bad: 'Behind you somebody is calling a name into the wood, and waiting.' },
   share: 0.3, coins: 20, goods: { stew: 1 },
-}, () => across(wood('five_nights'), PLACES['elderwood:burning_ground' as PlaceId], 152));
+}, () => spotOf('letter'));
 
 // ── From Thornglade over to the Ringed Acre ─────────────────────────────────────
 
@@ -57,7 +56,7 @@ const LINEN: Piece = meeting({
   },
   end: { good: 'You have a salve, and you have looked up into the branches twice.', bad: 'He feels much better, and is saying so to a tree.' },
   share: 0.3, coins: 6, goods: { potion: 2 },
-}, () => { const a = wood('thornglade'), b = PLACES['elderwood:ringed_acre' as PlaceId], k = 175 / Math.hypot(b.x - a.x, b.z - a.z); return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k }; });
+}, () => spotOf('linen'));
 
 /** The Company is polite. It would like to have that in writing. */
 const TICK: Piece = meeting({
@@ -77,7 +76,7 @@ const TICK: Piece = meeting({
   },
   end: { good: 'In the opinion of those asked, it was hardly.', bad: 'In the opinion of those asked, it was not at all.' },
   share: 0.3, coins: 34,
-}, () => { const a = wood('thornglade'), b = PLACES['elderwood:windfalls' as PlaceId]; return wayFrom('elderwood', a, { x: b.x, z: b.z }, 170); });
+}, () => spotOf('tick'));
 
 // ── From Thornglade to Five Nights ──────────────────────────────────────────────
 
@@ -100,7 +99,7 @@ const ARREARS: Piece = meeting({
   },
   end: { good: 'You are one button short. You have a receipt for it, and change.', bad: 'There is another twig in your hood. This one has a number on it.' },
   share: 0.35, coins: 9,
-}, () => wayFrom('elderwood', wood('thornglade'), wood('five_nights'), 215));
+}, () => spotOf('arrears'));
 
 // ── From Five Nights on ─────────────────────────────────────────────────────────
 
@@ -122,7 +121,7 @@ const DOOR: Piece = meeting({
   },
   end: { good: 'You have been inside. It was nice. There was a draught.', bad: 'Behind you somebody is knocking, and nobody is in.' },
   share: 0.3, coins: 14, goods: { stew: 1 },
-}, () => wayFrom('elderwood', wood('five_nights'), wood('rootholm'), 350));
+}, () => spotOf('door'));
 
 /** The Host has been told to hold the wood. Nobody has told the wood. */
 const BLINK: Piece = meeting({
@@ -142,7 +141,7 @@ const BLINK: Piece = meeting({
   },
   end: { good: 'He has blinked twice. That has to last him until tomorrow.', bad: 'There are a great many trees.' },
   share: 0.35, coins: 12, goods: { might: 1 },
-}, () => { const { x, z } = PLACES['elderwood:greenfall' as PlaceId]; return { x: x - 86, z: z - 190 }; });
+}, () => spotOf('blink'));
 
 // ── From Rootholm out to the Leaffall ───────────────────────────────────────────
 
@@ -164,11 +163,11 @@ const BEECH: Piece = meeting({
   },
   end: { good: 'Somewhere in the Named Wood there is a small tree with your name on it.', bad: 'He has put you down for a birch.' },
   share: 0.3, coins: 10, goods: { potion: 1 },
-}, () => { const a = wood('rootholm'), b = PLACES['elderwood:greenfall' as PlaceId], k = 200 / Math.hypot(b.x - a.x, b.z - a.z); return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k }; });
+}, () => spotOf('beech'));
 
 // ── The second half: round the Rent Table, over to the harbour, and out to the stones ───────────────────────
 
-const later = passing((p) => p.level >= 16 && p.level <= 23, 20), at = (id: string): P => { const { x, z } = PLACES[`elderwood:${id}` as PlaceId]; return { x, z }; };
+const later = passing((p) => p.level >= 16 && p.level <= 23, 20);
 
 /** The landlords are quite fair: one can have a thing back if one leaves a thing. */
 const SPOON: Piece = later({
@@ -179,7 +178,7 @@ const SPOON: Piece = later({
   stays: [['That\'s a nail. It\'s a good nail. Lay it down there, and don\'t look while you do it.', 4200], ['Did it count? Did you hear it count?', 3000], ['That\'s mine! It\'s got my teeth in it. I was two.', 3400], ['You have this. I took it off somebody who won\'t want it back.', 3400]],
   end: { good: 'There is a nail on the Rent Table, between two spoons. Somebody has straightened it.', bad: 'Behind you somebody is counting under her breath, and stops at three.' },
   share: 0.3, coins: 14, goods: { potion: 1 },
-}, () => across(at('rent_table'), at('heart_ground'), 75));
+}, () => spotOf('spoon'));
 
 /** In the Named Wood there is a disc of tin on every tree. */
 const HAMMER: Piece = later({
@@ -190,7 +189,7 @@ const HAMMER: Piece = later({
   stays: [['"Corm. Was Loud." Is that all of it? Well. He was.', 3600], ['That\'s four. This one\'s got nothing on it yet. He\'s only coughing.', 3800], ['You can have the nail that\'s over. It\'s lucky. Nobody\'s used it.', 3600]],
   end: { good: 'You have read out four names, and somebody has knocked them in.', bad: 'From the wood comes a hammer, four times, and a small voice that says "Sorry".' },
   share: 0.3, coins: 5, goods: { might: 1 },
-}, () => across(at('rent_table'), at('moss_gate'), 215));
+}, () => spotOf('hammer'));
 
 /** The Company pays by the barrel. It does not say what is to be in it. */
 const BARREL: Piece = later({
@@ -201,7 +200,7 @@ const BARREL: Piece = later({
   stays: [['Put one on it. Only the one. There.', 3000], ['That\'s two men. That\'s double, that is.', 3000], ['What\'s the name? No, don\'t. I\'ll put Smith. We\'re all Smith.', 3800]],
   end: { good: 'The Fairlight Company has paid you for half of an empty barrel.', bad: 'Somewhere a hollow barrel is going downhill, and somebody after it.' },
   share: 0.3, coins: 44,
-}, () => across(at('mossmouth'), at('spill'), 150));
+}, () => spotOf('barrel'));
 
 /** The lamp moths drink whatever shines. */
 const DULL: Piece = later({
@@ -212,7 +211,7 @@ const DULL: Piece = later({
   stays: [['Keep still. It likes the buckle.', 3000], ['Think of something grey.', 3400], ['There. It\'s gone up. You were very dull. I\'m obliged to you.', 3800]],
   end: { good: 'You have been so dull that something went away again.', bad: 'He is feeling his way home. The sun is shining.' },
   share: 0.3, coins: 12, goods: { stew: 1 },
-}, () => wayFrom('elderwood', wood('rootholm'), wood('last_sill'), 390));
+}, () => spotOf('dull'));
 
 // ── Two whom one meets anywhere, from the first tree that has got up again ──────────────────────
 
@@ -227,7 +226,7 @@ const AXE: Piece = early({
   stays: [['You feel that? Like a dog that\'s heard something.', 3200], ['It\'s never hurt me. It only looks at my leg.', 3000], ['No, I\'ll go along with it. You have my dinner. It doesn\'t stop for dinner.', 3800]],
   end: { good: 'You have held an axe that would sooner have been a tree.', bad: 'Behind you somebody says "All right, all right," and is led away between the trees.' },
   share: 0.3, coins: 11, goods: { stew: 1 },
-}, () => wayFrom('elderwood', wood('thornglade'), wood('rootholm'), 330));
+}, () => spotOf('axe'));
 
 /** They do not do it while one looks at them. She has had her hands over her eyes. */
 const HIDE: Piece = early({
@@ -238,6 +237,6 @@ const HIDE: Piece = early({
   stays: [['The new one\'s got his scarf on. He\'ll have lent it.', 3400], ['I\'ve said come out, you\'ve won. It did lean a bit.', 3400], ['You have his apple. I was keeping it for him, but it\'s going soft.', 3600]],
   end: { good: 'There are ten trees. One of them has a scarf on, tied with some care.', bad: 'Behind you somebody small has got as far as sixty.' },
   share: 0.3, coins: 3, goods: { stew: 1 },
-}, () => wayFrom('elderwood', wood('five_nights'), wood('rootholm'), 120));
+}, () => spotOf('hide'));
 
 export const WOODSIDE: readonly Piece[] = [LETTER, LINEN, TICK, ARREARS, DOOR, BLINK, BEECH, AXE, HIDE, SPOON, HAMMER, BARREL, DULL, ...DEEPWOOD];

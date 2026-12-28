@@ -1,18 +1,14 @@
-import { PEOPLE, PLACES, type PersonId, type PlaceId } from '@frontier/shared';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { Piece } from '../../vale/pieces.ts';
-import { across, passing } from './passing.ts';
-import { squareOf, wayFrom, type P } from './road.ts';
+import { passing } from './passing.ts';
+import { spotOf } from './woodways.ts';
 
 /**
  * The second half of the Elderwood, from the river on: whom one meets where the thread leads (docs/elder-hour.md). By now one has seen what the
  * Company does, and those who come up on the way have all had something to do with it, or with those who are owed.
  */
-const later = passing((p) => p.level >= 16 && p.level <= 23, 20), at = (id: string): P => { const { x, z } = PLACES[`elderwood:${id}` as PlaceId]; return { x, z }; };
+const later = passing((p) => p.level >= 16 && p.level <= 23, 20);
 const did = (p: PlayerEntity, ...ids: readonly string[]): boolean => ids.some((id) => p.tales.done.includes(`tale:elderwood:${id}`) || p.tales.active.some((t) => t.id === `tale:elderwood:${id}`));
-const wood = (hub: string): P => squareOf('elderwood', hub), by = (who: string): P => { const { x, z } = PEOPLE[`elderwood:${who}` as PersonId]; return { x, z }; };
-/** Beside the straight line: people go round the hill and not over it. */
-const off = (p: P, x: number, z: number): P => ({ x: p.x + x, z: p.z + z });
 
 /** On the way home from the Rows: somebody has to make a noise when they saw. */
 const COUGH: Piece = later({
@@ -23,7 +19,7 @@ const COUGH: Piece = later({
   stays: [['There. You didn\'t hear a thing, did you?', 3000], ['Four hundred and some, since harvest. It used to be put on.', 3800], ['Have a pastille. They send them by the crate. It\'s good work, if you\'ve the chest for it.', 4000]],
   end: { good: 'You have heard nothing, and been given something for your throat.', bad: 'Behind you somebody is coughing. It no longer sounds like work.' },
   share: 0.3, coins: 18, goods: { potion: 1 },
-}, () => across(by('wenna'), wood('rootholm'), 320));
+}, () => spotOf('cough'));
 
 /** What they sell by the pint is every summer a tree has ever stood in. */
 const JAR: Piece = later({
@@ -34,7 +30,7 @@ const JAR: Piece = later({
   stays: [['That\'s before I was born, that is. It was hot.', 3200], ['Gran says that I\'m to put it back in the tree. But it isn\'t there, the tree.', 3800], ['You\'ve a drop on your thumb. No, keep it. I\'ve got till half past five.', 3800]],
   end: { good: 'You have stood in the sun for a moment. It was a Tuesday.', bad: 'Something bright is running away between the trees.' },
   share: 0.3, coins: 8, goods: { might: 1 },
-}, () => off(across(wood('rootholm'), at('ivy_court'), 476), 0, -112));
+}, () => spotOf('jar'));
 
 /** The Listening Stones do answer. They take their time over it. */
 const ECHO: Piece = later({
@@ -45,7 +41,7 @@ const ECHO: Piece = later({
   stays: [['No. There\'s nothing in there. That\'s restful, that is.', 3400], ['Three what? He never had three of anything. He had the one boot, latterly.', 4000], ['I\'ll ask it something easy next. You have this. I\'d brought it for the waiting.', 3800]],
   end: { good: 'You have been listened to, and found empty.', bad: 'Behind you a woman is asking a stone what it means by that.' },
   share: 0.3, coins: 10, goods: { stew: 1 },
-}, () => off(at('ivy_court'), -160, -14));
+}, () => spotOf('echo'));
 
 /** The Trees against the Host. It has to be heard by twelve. */
 const JURY: Piece = later({
@@ -56,7 +52,7 @@ const JURY: Piece = later({
   stays: [['They haven\'t moved since Monday. I don\'t like to be the first.', 3400], ['I was for letting them off, to get home. Then somebody showed me the stumps.', 4000], ['No. I\'ll stand. You have my sandwiches. It doesn\'t seem right, to chew.', 3600]],
   end: { good: 'You have a juror\'s sandwiches. He has stepped back into the row.', bad: 'There are twelve of them, standing there. One is wearing a hat.' },
   share: 0.3, coins: 12, goods: { stew: 1 },
-}, () => across(at('ivy_court'), by('cade'), 312));
+}, () => spotOf('jury'));
 
 /** The spiders take whoever is hurt. They do not have visiting. */
 const BEETROOT: Piece = later({
@@ -67,7 +63,7 @@ const BEETROOT: Piece = later({
   stays: [['Ohh. Like that? No. That\'s toothache.', 3200], ['They came as far as the reeds, last night. They smelled at me, and they went away again.', 4000], ['She always said that I couldn\'t fool a hen. Here. I\'d brought it for her, and it won\'t keep.', 4000]],
   end: { good: 'He will have to knock, like everybody else.', bad: 'Behind you somebody is groaning, and trying it again a little lower.' },
   share: 0.3, coins: 10, goods: { stew: 1 },
-}, () => wayFrom('elderwood', wood('last_sill'), wood('rootholm'), 380));
+}, () => spotOf('beetroot'));
 
 /** North of the last window one goes on a line, if one goes at all. */
 const ROPE: Piece = later({
@@ -78,7 +74,7 @@ const ROPE: Piece = later({
   stays: [['Is that it pulling? I\'m here. I\'m standing beside you.', 3600], ['Once. That was once. Don\'t pull.', 3200], ['We\'ll let him have it. It was a good rope. You take this, I\'d brought it to trade with.', 4000]],
   end: { good: 'Somebody out there has hold of a very good rope.', bad: 'Behind you a rope is running out over the needles, and nobody is holding it.' },
   share: 0.35, coins: 26, goods: { potion: 1 },
-}, () => across(wood('last_sill'), at('dim_edge'), 175));
+}, () => spotOf('rope'));
 
 /** He used to saw. He did nine a day. */
 const SORRY: Piece = later({
@@ -89,7 +85,7 @@ const SORRY: Piece = later({
   stays: [['You needn\'t say anything. One just stands, till it goes quiet.', 3600], ['I remember this one. There was a nest in it. I told the foreman that it was empty.', 4000], ['That\'s the wage from that week. I\'ve never known what to buy with it.', 3600]],
   end: { good: 'Four hundred and seven. One of them you did together.', bad: 'Behind you somebody says sorry, and waits a moment, and puts his cap back on.' },
   share: 0.35, coins: 46,
-}, () => across(at('weeping_rows'), at('stumps'), 590));
+}, () => spotOf('sorry'));
 
 /** Counsel says that it can be done late. So they have begun. */
 const PLEASE: Piece = later({
@@ -100,7 +96,7 @@ const PLEASE: Piece = later({
   stays: [['Is that a yes? Or is it autumn?', 3000], ['My father never asked. He\'d eleven children, and not a straight floor in the house.', 4200], ['I\'ll wait. You have my dinner. It doesn\'t seem right, to eat in front of it.', 3800]],
   end: { good: 'It was a yes, or it was autumn.', bad: 'Behind you somebody says "please" to a tree.' },
   share: 0.3, coins: 11, goods: { stew: 1 },
-}, () => wayFrom('elderwood', wood('rootholm'), wood('last_sill'), 190));
+}, () => spotOf('please'));
 
 /** What they burn at the gates of Dawnreach used to stand here. Now and then somebody notices. */
 const HUMS: Piece = later({
@@ -111,7 +107,7 @@ const HUMS: Piece = later({
   stays: [['No. It doesn\'t know you. It flickered at the bridge, back there.', 3600], ['One feels such a fool. One goes up to a door, and says, "Is it here?"', 3800], ['You have the oil. I shan\'t fill it again. I\'d like it to go out at home.', 3800]],
   end: { good: 'The lamp did not know you. It was very polite about it.', bad: 'Behind you a light is going from tree to tree.' },
   share: 0.3, coins: 40, goods: { potion: 1 },
-}, () => wayFrom('elderwood', wood('mossmouth'), wood('rootholm'), 300));
+}, () => spotOf('it_hums'));
 
 /** They like to have things ready. */
 const BASKET: Piece = later({
@@ -122,6 +118,6 @@ const BASKET: Piece = later({
   stays: [['There\'s nothing the matter with me. Is there? Look. Not a scratch.', 3600], ['They\'re only being careful. They like to have things ready.', 3400], ['You take it. It\'s clean. I\'ve boiled it three times, and one can still read it.', 3800]],
   end: { good: 'You have a very clean bandage. One can still read it.', bad: 'Behind you somebody is saying that there is nothing the matter with her.' },
   share: 0.3, coins: 9, goods: { potion: 2 },
-}, () => across(at('silk_water'), wood('last_sill'), 170));
+}, () => spotOf('name_sewn_in'));
 
 export const DEEPWOOD: readonly Piece[] = [COUGH, JAR, ECHO, JURY, PLEASE, HUMS, BASKET, BEETROOT, ROPE, SORRY];
