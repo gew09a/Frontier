@@ -362,6 +362,7 @@ export function createGame(o: GameOptions) {
       watchProps();
       env?.setSheet?.(at.sheet ?? 0);
       orbit.update(dt, at.x, at.y, at.z);
+      const heard = env?.said?.(); if (heard) bus.emit({ e: 'local:notice', text: heard, kind: 'heard' });
       updateSeeThrough(camera, at.x, at.y, at.z, 1, orbit.blockers, orbit.closed, orbit.faded);
       // Looking up from the ground pulls the camera into the body; first person beats seeing teeth.
       if (me.view) me.view.object.visible = !watched && (orbit.closed ? orbit.faded < 0.98 : orbit.distance > FIRST_PERSON_M);

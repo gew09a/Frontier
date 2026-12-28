@@ -73,7 +73,7 @@ const MONK: RigSpec = {
 };
 const office = staffAnims(MONK);
 /** Still keeps the hours. The bell has no tongue; it is heard all the same. */
-export const drownedMonk: CharacterDefinition = {
+const monk = (armed: boolean): CharacterDefinition => ({
   rig: MONK, height: 2.0, radius: 0.6, headScale: 1.08, rim: '#c8f0dc', rimStrength: 0.9, muzzle: { bone: 'bell', at: [0, -0.2, 0] }, glows: ['glowS', 'glowL'], castTint: LAMP,
   anim: { ...withPosture(MONK, office, { hipY: -0.04, spRx: 0.18, chRx: 0.12, hdRx: 0.06, hdRz: 0.12 }, { spRx: 0.2, chRx: 0.12, hdRx: -0.08 }, { stride: 0.86, lift: 0.6, bob: 0.06, sway: 2.0, lean: 0.2 }), idle: { breath: 0.6, rate: 1.0, sway: 1.8 }, flinch: 1 },
   build(b) {
@@ -99,12 +99,16 @@ export const drownedMonk: CharacterDefinition = {
       b.part(`fore${n}`, limb(0.31, 0.05, 0.04), skin); clawHand(b, s, n, 0.115, 1.0, skin, nail);
       b.part(`leg${n}`, limb(0.38, 0.1, 0.08), wet); b.part(`shin${n}`, limb(0.36, 0.075, 0.058), skin); bareFoot(b, n, 0.13, 0.24, 0.062, skin, nail); castGlow(b, `glow${n}`, 0.08, [0, -0.08, 0.05]);
     });
-    // Crozier of bog oak with the little sacring bell hung in its crook.
-    b.part('handR', toGrip(tube([[0, -0.85, 0], [0.01, -0.2, 0], [0, 0.5, 0], [0.01, 0.95, 0], [0.07, 1.2, 0], [0.02, 1.36, 0], [-0.09, 1.33, 0], [-0.11, 1.22, 0]], [0.022, 0.028, 0.028, 0.03, 0.03, 0.028, 0.024, 0.014], 6)), { c: '#4a3a2c', v: 0.14, top: 0.2 });
-    b.part('handR', toGrip(join(...[0.62, 0.72, 0.9].map((y) => loft([{ y: y - 0.018, r: 0.04 }, { y: y + 0.018, r: 0.04 }], { n: 7 })))), { c: '#7e8a6a', v: 0.12, top: 0.28 });
-    b.part('bell', join(tube([[0, 0.15, 0], [0, 0.02, 0]], [0.008, 0.008], 4), loft([{ y: -0.17, r: 0.1 }, { y: -0.14, r: 0.088 }, { y: -0.05, r: 0.062 }, { y: 0.01, r: 0.048 }, { y: 0.035, r: 0.016 }], { n: 9 })), { c: (f) => (f.g % 5 === 0 ? '#6d8f7c' : '#9a8550'), v: 0.12, top: 0.28 });
-    b.part('bell', loft([{ y: -0.21, r: 0.03 }, { y: -0.16, r: 0.05 }], { n: 6 }), { c: LAMP, glow: 0.9, v: 0, line: 0 });
-    b.part('handR', xf(horn([[0.03, 0, 1.2], [0.07, 0.03, 1.28], [0.05, 0.08, 1.35]], 0.014, 4), {}), WEED);
+    if (armed) {
+      // Crozier of bog oak with the little sacring bell hung in its crook.
+      b.part('handR', toGrip(tube([[0, -0.85, 0], [0.01, -0.2, 0], [0, 0.5, 0], [0.01, 0.95, 0], [0.07, 1.2, 0], [0.02, 1.36, 0], [-0.09, 1.33, 0], [-0.11, 1.22, 0]], [0.022, 0.028, 0.028, 0.03, 0.03, 0.028, 0.024, 0.014], 6)), { c: '#4a3a2c', v: 0.14, top: 0.2 });
+      b.part('handR', toGrip(join(...[0.62, 0.72, 0.9].map((y) => loft([{ y: y - 0.018, r: 0.04 }, { y: y + 0.018, r: 0.04 }], { n: 7 })))), { c: '#7e8a6a', v: 0.12, top: 0.28 });
+      b.part('bell', join(tube([[0, 0.15, 0], [0, 0.02, 0]], [0.008, 0.008], 4), loft([{ y: -0.17, r: 0.1 }, { y: -0.14, r: 0.088 }, { y: -0.05, r: 0.062 }, { y: 0.01, r: 0.048 }, { y: 0.035, r: 0.016 }], { n: 9 })), { c: (f) => (f.g % 5 === 0 ? '#6d8f7c' : '#9a8550'), v: 0.12, top: 0.28 });
+      b.part('bell', loft([{ y: -0.21, r: 0.03 }, { y: -0.16, r: 0.05 }], { n: 6 }), { c: LAMP, glow: 0.9, v: 0, line: 0 });
+      b.part('handR', xf(horn([[0.03, 0, 1.2], [0.07, 0.03, 1.28], [0.05, 0.08, 1.35]], 0.014, 4), {}), WEED);
+    }
     castGlow(b, 'glowS', 0.13, [0, -0.15, 0]);
   },
-};
+});
+/** And one who has put it down. */
+export const drownedMonk = monk(true), drownedMonkAtRest = monk(false);

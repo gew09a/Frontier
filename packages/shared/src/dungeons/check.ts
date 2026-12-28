@@ -2,7 +2,7 @@ import { ENEMIES, ENEMY_ABILITIES } from '../data/enemies.ts';
 import { AURAS } from '../data/auras.ts';
 import { GOODS } from '../data/goods.ts';
 import { UNIQUES } from '../items/uniques.ts';
-import { trueDx } from '../caves/under.ts';
+import { trueDx, trueX } from '../caves/under.ts';
 import { createCollisionWorld, resolveCollisions, type CollisionWorld } from '../world.ts';
 import { gateColliderFor, groundFor, placed, playedOf, rulesOf } from './index.ts';
 import { buildNav, cellAt, cellsRound, floodNav, navField, wayLength } from './nav.ts';
@@ -41,7 +41,7 @@ export function checkDungeon(written: DungeonDef): string[] {
   const clocks = new Map((def.clocks ?? []).map((c) => [c.id, c])), phases = [...clocks.values()].flatMap((c) => c.phases.map((p) => `${c.id}:${p.id}`)), districts = new Set(def.rooms.flatMap((r) => (r.district ? [r.district] : [])));
   ids('clocks', def.clocks ?? []); ids('senses', def.senses ?? []); ids('lines', def.lines ?? []); ids('lifts', def.lifts ?? []);
   const phase = (w: ClockPhase, by: string): void => { if (!phases.includes(w)) say(`${by} goes by ${w}, and no clock has it`); };
-  for (const c of clocks.values()) { ids(`phases of clock ${c.id}`, c.phases); if (c.phases.length < 2 || c.phases.some((p) => p.ms < 500)) say(`clock ${c.id} needs two phases or more, half a second long at the least`); }
+  for (const c of clocks.values()) { /* A name may come again later in the round (set to it, the first one begins), but not twice running: nobody would notice. */ c.phases.forEach((p, i) => { if (c.phases[(i + 1) % c.phases.length]!.id === p.id) say(`two phases of clock ${c.id} that follow each other are called ${p.id}`); }); if (c.phases.length < 2 || c.phases.some((p) => p.ms < 500)) say(`clock ${c.id} needs two phases or more, half a second long at the least`); }
   for (const s of def.senses ?? []) {
     for (const p of s.packs ?? []) if (!packs.has(p)) say(`sense ${s.id}: unknown pack ${p}`); for (const r of s.rooms ?? []) if (!rooms.has(r)) say(`sense ${s.id}: unknown room ${r}`); for (const d of s.districts ?? []) if (!districts.has(d)) say(`sense ${s.id}: no room is in district ${d}`);
     if (s.during) phase(s.during, `sense ${s.id}`); if (s.near && !packs.has(s.near.pack)) say(`sense ${s.id}: unknown pack ${s.near.pack}`);
@@ -56,8 +56,9 @@ export function checkDungeon(written: DungeonDef): string[] {
     for (const [at, list] of Object.entries(l.gates ?? {})) { if (!(at in l.levels)) say(`lift ${l.id}: gates at unknown ${at}`); for (const g of list) if (!gates.has(g)) say(`lift ${l.id}: unknown gate ${g}`); }
   }
   for (const f of def.folk ?? []) {
-    if (!rooms.has(f.room)) say(`${f.id} is in unknown room ${f.room}`); if (!g.inside(f.x, f.z)) say(`${f.id} is outside of the building`);
-    f.round?.line.forEach(([x, z], i) => { if (!g.inside(x, z)) say(`corner ${i} of the round of ${f.id} is outside of the building`); }); if (f.round?.halts || f.round?.stops?.some((s) => s.until || s.word)) say(`${f.id} is only drawn: he waits for no clock and says no word`);
+    if (f.y !== undefined) { if (!rooms.has(f.room)) say(`${f.id} is in unknown room ${f.room}`); continue; }
+    if (!rooms.has(f.room)) say(`${f.id} is in unknown room ${f.room}`); /* On his own floor, or on the ground floor on the way to it. */ const stood = (x: number, z: number): boolean => g.inside(x, z) || g.inside(trueX(x), z); if (!stood(f.x, f.z)) say(`${f.id} is outside of the building`);
+    f.round?.line.forEach(([x, z], i) => { if (!stood(x, z)) say(`corner ${i} of the round of ${f.id} is outside of the building`); }); if (f.round?.halts || f.round?.stops?.some((s) => s.until || s.word)) say(`${f.id} is only drawn: he waits for no clock and says no word`);
   }
   for (const h of def.hiding?.by ?? []) if (!def.props.some((p) => p.kind === h)) say(`nobody can hide beside a ${h}: there is none`);
 
@@ -95,7 +96,7 @@ export function checkDungeon(written: DungeonDef): string[] {
     if (b.twin) { if (!Object.hasOwn(ENEMIES, b.twin.enemy)) say(`boss ${b.id}: unknown enemy ${b.twin.enemy}`); else stands(`the other one of ${b.id}`, b.twin.x, b.twin.z, ENEMIES[b.twin.enemy].radius); }
     if (b.carries) { const { abil, aura } = b.carries; if (!Object.hasOwn(AURAS, aura)) say(`boss ${b.id}: unknown aura ${aura}`); if (!Object.hasOwn(ENEMY_ABILITIES, abil)) say(`boss ${b.id}: unknown ability ${abil}`); else if (ENEMY_ABILITIES[abil]!.castMs < 2500 || !ENEMY_ABILITIES[abil]!.interruptible) say(`boss ${b.id} carries people off with ${abil}: whoever is alone has to be able to break it, and to have the time`); }
   }
-  for (const [id, l] of Object.entries(def.loot)) { for (const u of l.named ?? []) if (!Object.hasOwn(UNIQUES, u)) say(`loot ${id}: unknown thing ${u}`); for (const [g] of l.goods ?? []) if (!Object.hasOwn(GOODS, g)) say(`loot ${id}: unknown good ${g}`); }
+  for (const [id, l] of Object.entries(def.loot)) { for (const u of [...l.named ?? [], ...l.sure ?? []]) if (!Object.hasOwn(UNIQUES, u)) say(`loot ${id}: unknown thing ${u}`); for (const [g] of l.goods ?? []) if (!Object.hasOwn(GOODS, g)) say(`loot ${id}: unknown good ${g}`); }
   for (const f of def.fixtures) { if (!g.inside(f.x, f.z)) say(`fixture ${f.id} is outside of the building`); if (f.loot && !Object.hasOwn(def.loot, f.loot)) say(`fixture ${f.id}: unknown loot ${f.loot}`); if (f.kind === 'chest' && !wonBy(f)) say(`chest ${f.id} belongs to no fight: it has to need or wait for one`); if (f.aura && !Object.hasOwn(AURAS, f.aura)) say(`fixture ${f.id}: unknown aura ${f.aura}`); }
   for (const f of def.fixtures) { if (f.leads && !Object.hasOwn(def.marks, f.leads)) say(`fixture ${f.id} leads to unknown mark ${f.leads}`); if (f.rides) { const end = f.rides.line.at(-1)!, to = f.leads ? def.marks[f.leads] : undefined; if (!to) say(`fixture ${f.id} carries people nowhere: it needs \`leads\``); else if (Math.hypot(trueDx(to.x, end[0]), to.z - end[1]) > 2.5) say(`fixture ${f.id} carries people somewhere else than it leads to`); if (f.rides.line.length < 2 || f.rides.seconds <= 0) say(`the way of ${f.id} is none`); } }
   // A floor nobody can walk against is no floor.
@@ -120,7 +121,12 @@ export function checkDungeon(written: DungeonDef): string[] {
     case 'clock': { const c = clocks.get(a.id); if (!c) say(`unknown clock ${a.id}`); else if (a.to && !c.phases.some((p) => p.id === a.to)) say(`clock ${a.id} has no ${a.to}`); break; }
     case 'senses': if (!def.senses?.some((s) => s.id === a.id)) say(`unknown sense ${a.id}`); break;
     case 'send': if (!packs.has(a.pack)) say(`unknown pack ${a.pack}`); mark(a.to, 'send'); break;
-    case 'rouse': for (const p of a.packs) if (!packs.has(p)) say(`unknown pack ${p}`); break;
+    case 'rouse': for (const p of a.packs) if (!packs.has(p) && !bosses.has(p)) say(`unknown pack ${p}`); break;
+    case 'face': for (const p of a.packs) if (!packs.has(p)) say(`unknown pack ${p}`); mark(a.mark, 'face'); break;
+    case 'say': if (a.by && !packs.has(a.by) && !bosses.has(a.by)) say(`nobody called ${a.by} can say anything`); break;
+    case 'voice': mark(a.at, 'voice'); if (a.by && !bosses.has(a.by)) say(`unknown boss ${a.by}`); break;
+    case 'peace': if (!bosses.has(a.boss)) say(`unknown boss ${a.boss}`); break;
+    case 'gone': case 'follow': if (!packs.has(a.pack)) say(`unknown pack ${a.pack}`); break;
     case 'lift': case 'cord': { const l = def.lifts?.find((q) => q.id === a.lift); if (!l) say(`unknown lift ${a.lift}`); else for (const to of a.t === 'lift' ? [a.to] : [a.here, a.there]) if (!(to in l.levels)) say(`lift ${a.lift} has no ${to}`); break; }
     case 'load': if (!def.pans?.some((p) => p.id === a.pan)) say(`unknown pan ${a.pan}`); break;
     case 'weigh': for (const p of a.pans) if (!def.pans?.some((q) => q.id === p)) say(`unknown pan ${p}`); for (const x of [a.abil, a.lands]) if (!Object.hasOwn(ENEMY_ABILITIES, x)) say(`unknown ability ${x}`); if (Object.hasOwn(ENEMY_ABILITIES, a.lands) && !ENEMY_ABILITIES[a.lands]!.telegraph) say(`${a.lands} lands on a pan and nobody is warned`); break;
@@ -129,6 +135,7 @@ export function checkDungeon(written: DungeonDef): string[] {
   const events = new Set([...def.bosses.flatMap((b) => ['start', 'reset', 'down'].map((k) => `boss:${b.id}:${k}`)), ...def.fixtures.map((f) => `use:${f.id}`), ...def.packs.map((p) => `pack:${p.id}:down`), ...def.rooms.map((r) => `enter:${r.id}`), ...def.pools.flatMap((p) => Object.keys(p.levels).map((l) => `pool:${p.id}:${l}`))]);
   // Those that come again and again are never remembered.
   const again = new Set([...phases.map((p) => `clock:${p}`), ...(def.lines ?? []).map((l) => `line:${l.id}`), ...def.packs.flatMap((p) => (p.round?.stops ?? []).flatMap((s) => (s.word ? [`round:${p.id}:${s.word}`] : []))), ...def.fixtures.filter((f) => f.rides).map((f) => `ride:${f.id}`), ...(def.lifts ?? []).flatMap((l) => Object.keys(l.levels).map((k) => `lift:${l.id}:${k}`))]);
+  for (const b of def.bosses) if ([...everyAct(def)].some((a) => a.t === 'peace' && a.boss === b.id)) events.add(`boss:${b.id}:peace`); for (const a of everyAct(def)) if (a.t === 'gone') events.add(`gone:${a.pack}`); if (def.leaves) events.add('been'); if (def.guise) again.add('guise:off'); for (const b of def.besides ?? []) again.add(`beside:${b.id}`);
   for (const a of everyAct(def)) if (a.t === 'word') events.add(a.word); else if (a.t === 'away') for (const b of def.bosses) if ([...b.phases].some((p) => [...actsOf(p.enter ?? []), ...(p.every ?? []).flatMap((e) => [...actsOf(e.do)])].includes(a))) events.add(`boss:${b.id}:away`);
   for (const a of everyAct(def)) if (a.t === 'if') for (const w of `${a.has ?? ''}+${a.not ?? ''}`.split('+')) if (w && !events.has(w)) say(again.has(w) || /:(start|reset)$/.test(w) ? `an act asks whether ${w} has happened, and that is never remembered` : `an act asks for ${w}, which never happens`);
   const rule = (e: string): void => { for (const one of e.split('+')) if (!again.has(one)) event(one, 'a rule'); };
@@ -137,7 +144,10 @@ export function checkDungeon(written: DungeonDef): string[] {
   for (const d of def.deeps ?? []) { once(d.from, `deep ${d.id}`); once(d.until, `deep ${d.id}`); }
   for (const w of def.winds ?? []) once(w.until, `wind ${w.id}`);
   for (const r of def.rules) rule(r.on);
-  for (const f of def.fixtures) { event(f.needs, f.id); event(f.waits, f.id); }
+  for (const f of def.fixtures) { event(f.needs, f.id); event(f.waits, f.id); event(f.until, f.id); event(f.mine, f.id); if (f.during) phase(f.during, `fixture ${f.id}`); if (f.wears && !Object.hasOwn(AURAS, f.wears)) say(`fixture ${f.id}: unknown aura ${f.wears}`); }
+  if (def.leaves) event(def.leaves.on, 'what stays'); if (def.guise) { if (!Object.hasOwn(AURAS, def.guise.aura)) say(`unknown aura ${def.guise.aura}`); phase(def.guise.still, 'the guise'); }
+  for (const b of def.besides ?? []) { if (!packs.has(b.pack)) say(`beside ${b.id}: unknown pack ${b.pack}`); if (b.during) phase(b.during, `beside ${b.id}`); if (b.wears && !Object.hasOwn(AURAS, b.wears)) say(`beside ${b.id}: unknown aura ${b.wears}`); }
+  for (const f of def.folk ?? []) if (f.clock && !clocks.has(f.clock)) say(`${f.id} goes by unknown clock ${f.clock}`);
   for (const p of def.packs) event(p.waits, p.id);
   for (const b of def.bosses) event(b.waits, b.id);
   for (const s of lowPlaces(def)) say(s);
@@ -174,8 +184,10 @@ function meetsBeside(here: Tier, other: Tier, x: number, z: number): boolean { c
 export function playThrough(written: DungeonDef): { done: Set<string>; rooms: Set<string>; order: string[] } {
   const def = playedOf(written), g = groundFor(def), open = new Set(startsOpen(def)), done = new Set<string>(), rooms = new Set<string>(), order: string[] = [], start = def.checkpoints[0]!;
   const happens = (e: string): void => { if (done.has(e)) return; done.add(e); order.push(e); };
-  const has = (e: string | undefined): boolean => !e || e.split('+').every((x) => done.has(x));
+  const has = (e: string | undefined): boolean => !e || e.split('+').every((x) => done.has(x) || (late && /^(clock|line|round|ride|lift|beside|guise):/.test(x)));
   const fired = new Set<Rule>();
+  /** First what follows from what one does. Only then what comes by the hour, or when somebody walks by: nobody is to need that to get on. */
+  let late = false;
   /** Where a rope, a hatch or a basket has set him down: from there he goes on as from the door. */
   const landed = new Set<string>();
   // The middle, or somewhere near a corner: another floor may lie on the middle.
@@ -194,8 +206,13 @@ export function playThrough(written: DungeonDef): { done: Set<string>; rooms: Se
     for (const p of def.packs) if (has(p.waits) && can(p.x, p.z, 1)) happens(`pack:${p.id}:down`);
     for (const f of def.fixtures) if (has(f.waits) && has(f.needs) && can(f.x, f.z, 2)) { happens(`use:${f.id}`); if (f.leads && def.marks[f.leads] && !landed.has(f.leads)) { landed.add(f.leads); again = true; } }
     for (const b of def.bosses) if (has(b.waits) && can(b.x, b.z, 1)) happens(`boss:${b.id}:down`);
-    for (const r of def.rules) if (!fired.has(r) && has(r.on)) { fired.add(r); again = true; for (const a of r.do) { if (a.t === 'gate') { if (a.open) open.add(a.id); else open.delete(a.id); } else if (a.t === 'water') happens(`pool:${a.pool}:${a.level}`); else if (a.t === 'word') happens(a.word); } }
+    for (const r of def.rules) if (!fired.has(r) && has(r.on)) { fired.add(r); again = true; for (const a of r.do) { if (a.t === 'gate') { if (a.open) open.add(a.id); else open.delete(a.id); } else if (a.t === 'water') happens(`pool:${a.pool}:${a.level}`); }
+      // What a rule says or sends away under a condition comes sooner or later as well.
+      for (const a of actsOf(r.do)) if (a.t === 'word') happens(a.word); else if (a.t === 'gone') happens(`gone:${a.pack}`); else if (a.t === 'peace') { happens(`boss:${a.boss}:peace`); happens(`boss:${a.boss}:down`); } }
+    // Whoever has been here before comes in as well.
+    if (written.leaves) happens('been');
     if (done.size > before) again = true;
+    if (!again && !late) late = again = true;
   }
   return { done, rooms, order };
 }

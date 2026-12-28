@@ -73,6 +73,7 @@ export function folkAt(f: FolkDef, since: number, out: FolkNow): FolkNow {
   out.x = f.x; out.z = f.z; out.yaw = f.yaw ?? 0; out.walks = false; out.doing = f.doing ?? null; if (!f.round) return out;
   let t = folkTracks.get(f); if (!t) folkTracks.set(f, t = layTrack(f.round));
   if (t.whole <= 0) return out;
+  if (f.clock) return once(f, t, since, out);
   const pace = f.round.pace ?? STROLL, whole = (t.whole / pace) * 1000 + t.stops.reduce((s, q) => s + (q.stop.ms ?? 0), 0), start = ((f.round.at ?? 0) / pace) * 1000;
   let left = (((since + start) % whole) + whole) % whole, u = 0;
   for (const { u: at, stop } of t.stops) {
@@ -81,6 +82,16 @@ export function folkAt(f: FolkDef, since: number, out: FolkNow): FolkNow {
     left -= ms;
   }
   onTrack(t, u + (left / 1000) * pace, out); out.walks = true; out.doing = null; return out;
+}
+/** From the first corner to the last, and there he stays. */
+function once(f: FolkDef, t: Track, since: number, out: FolkNow): FolkNow {
+  const pace = f.round!.pace ?? STROLL; let left = Math.max(0, since), u = 0, doing = f.doing ?? null;
+  for (const { u: at, stop } of t.stops) {
+    if (at > t.length) break; const go = ((at - u) / pace) * 1000; if (left < go) break;
+    left -= go; u = at; const ms = stop.ms ?? 0; if (left < ms) { onTrack(t, at, out); out.walks = false; out.doing = stop.doing ?? f.doing ?? null; return out; }
+    left -= ms; if (at === t.length) doing = stop.doing ?? doing;
+  }
+  const s = u + (left / 1000) * pace, there = s >= t.length; onTrack(t, Math.min(s, t.length), out); out.walks = !there; out.doing = there ? doing : null; if (there && f.yaw !== undefined) out.yaw = f.yaw; return out;
 }
 /** Is he there at all, by what has happened? */
 export const folkIsThere = (f: FolkDef, has: (event: string) => boolean): boolean => (!f.waits || f.waits.split('+').every(has)) && !(f.until && f.until.split('+').every(has));

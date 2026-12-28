@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { AFFIX_LOOK, FOE, GONE_STEPS, INK_M } from '../materials/toon.ts';
+import { AFFIX_LOOK, FOE, GONE_STEPS, INK_M, ghostCharacterMaterial } from '../materials/toon.ts';
 import type { Doing, MobAffix } from '@frontier/shared';
 import { ENEMIES, hashString, PLAYER_RADIUS, type EnemyId, type School } from '@frontier/shared';
 import type { AnchorName, CharacterAction, CharacterDesc, CharacterView } from '../../contracts.ts';
@@ -19,6 +19,8 @@ export interface FrontierCharacter extends CharacterView {
   setStunned(on: boolean): void;
   /** What it is busy with while nobody disturbs it: grazing, sleeping, chopping wood. */
   setDoing(doing: Doing | null): void;
+  /** Pale, and one sees through him: he wants nothing from anybody. */
+  setGhost(on: boolean): void;
   /** Act so that the contact pose lands in `contactIn` seconds; `raised` = a cast already wound it up. See Animator. */
   strike(action: CharacterAction, contactIn: number, raised?: boolean): void;
   retime(contactIn: number): void;
@@ -111,6 +113,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
   const bounds = new THREE.Sphere(new THREE.Vector3(0, def.height * 0.55, 0), Math.max(def.height * 1.5, (def.reach ?? 0) * 1.6));
   mesh.boundingSphere = bounds; ink.boundingSphere = bounds;
 
+  let ghost = false;
   const anim = createAnimator(rig, inst, def.anim, scale, seed);
   // Whoever can be fought says so to the shaders: see FOE in toon.ts.
   const fx = inst.fx, rim = tone(def.rim), rimBase = def.rimStrength ?? 0.7, foe = desc.kind === 'enemy' ? FOE : 0;
@@ -195,6 +198,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
     setDead(on, instant = false) { anim.dead(on, instant); if (on) { casting = false; flash *= 0.5; } if (instant) view.update(0, motionIn); },
     setStunned(on) { anim.stun(on); },
     setDoing(doing) { anim.busy(doing); },
+    setGhost(on) { mesh.material = on ? ghostCharacterMaterial() : toonCharacterMaterial(); ghost = on; ink.visible = !on; mesh.renderOrder = on ? 4 : 0; mesh.castShadow = !on; },
     vanish(seconds) { gone = seconds; model.visible = false; },
     flash(strength = 1) { flash = Math.max(flash, Math.min(1, strength)); },
     setAffix(next, on = false) {
@@ -234,7 +238,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
         const at = object.parent?.position, d = Math.sqrt((object.position.x + (at?.x ?? 0) - viewFocus.x) ** 2 + (object.position.z + (at?.z ?? 0) - viewFocus.z) ** 2) - def.height * scale;
         // An enemy keeps its line much longer: in front of bright grass it is what one sees of him.
         ink.visible = (PLAIN ? highlight > 0.02 || highlightTarget > 0 || (foe > 0 && d < PLAIN_INK_M) : d < (foe ? INK_M.foe : INK_M.folk)) && mesh.visible;
-        mesh.castShadow = d < viewFocus.shade && missing < GONE_STEPS / 2;
+        mesh.castShadow = !ghost && d < viewFocus.shade && missing < GONE_STEPS / 2;
         if (clothes) { const g = d < (mesh.geometry === clothes.near ? FINE_M + 2 : FINE_M) ? clothes.near : clothes.far; if (mesh.geometry !== g) mesh.geometry = ink.geometry = g; }
       }
       flash = Math.max(0, flash - dt * 9 * (0.35 + flash));

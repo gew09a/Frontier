@@ -1,4 +1,4 @@
-import { DUNGEONS, clockAt, groundOf, onSheet, type RoomDef, type WireDungeon } from '@frontier/shared';
+import { DUNGEONS, clockAt, groundOf, onSheet, phaseStart, type ClockDef, type RoomDef, type WireDungeon } from '@frontier/shared';
 import type { SoundName } from './bank.ts';
 import type { Mixer, Playing } from './mixer.ts';
 import { keelOver } from '../render/env/dungeon/world/keel.ts';
@@ -53,9 +53,11 @@ export function workHere(doing: string, x: number, z: number, sheet: number): { 
 
 export interface Valley { /** What a boot meets here. */ step(x: number, z: number, sheet: number): SoundName; update(dt: number, d: WireDungeon | null, me: { x: number; y: number; z: number; sheet?: number } | null, fight: boolean, now: number): void; dispose(): void }
 export function createValley(mix: Mixer, random: () => number = Math.random): Valley {
-  const level = Object.fromEntries(BEDS.map((b) => [b, 0])) as Record<Bed, number>, want = { ...level }, playing: Partial<Record<Bed, Playing | null>> = {}, def = DUNGEONS.drowned_abbey, clock = def.clocks![0]!;
-  let phase = '', roped = false, gull = 3, more = 6, rows = -1;
+  const level = Object.fromEntries(BEDS.map((b) => [b, 0])) as Record<Bed, number>, want = { ...level }, playing: Partial<Record<Bed, Playing | null>> = {}, def = DUNGEONS.drowned_abbey, clock = def.clocks![0]!, [chant, song, after] = ['chant', 'song', 'after'].map((id) => def.clocks!.find((c) => c.id === id)!) as [ClockDef, ClockDef, ClockDef], STANDS = { from: 0, stands: 0 };
+  let sung = 'before', later = 'before', plate = 0, phase = '', roped = false, gull = 3, more = 6, rows = -1;
   const fires = def.props.flatMap((p) => (/hearth|brazier|stove|fire/.test(p.kind) ? [{ x: p.x, z: p.z }] : [])), door = def.fixtures.find((f) => f.kind === 'exit')!, out = { x: door.x, z: door.z }, down = new Set<string>();
+  /** Everybody hears the same bar: so many seconds into the song they are. */
+  const sangSo = (d: WireDungeon, now: number): number => { const w = d.clocks?.chant; if (!w) return 0; const at = clockAt(chant, w, now); return (phaseStart(chant, at.phase) + at.since) / 1000; };
   const hush = (): void => { for (const b of BEDS) { playing[b]?.stop(0.8); playing[b] = null; level[b] = 0; } phase = ''; };
   return {
     step(x, z, sheet) { const q = groundOf(def.id).tiers.find((s) => s.sheet === sheet)?.at(x, z), p = q?.paving; return (p && DRY[p as keyof typeof DRY]) || (!p && q?.room.style === 'house' ? 'step_wood' : 'step_stone'); },
@@ -74,18 +76,27 @@ export function createValley(mix: Mixer, random: () => number = Math.random): Va
       }
       if (c.phase !== 'toll') roped = false; else if (!roped && c.left < 4000 && !over) { roped = true; mix.play('rope_run', { gain: 0.25 + 0.75 * share(toBell, 15, 150) }); }
       phase = c.phase;
+      // Its last line by itself, as often as it is begun; and once, perhaps, all of it. Meanwhile nobody sings anything else.
+      const s = clockAt(song, d.clocks?.song ?? STANDS, now), toNave = Math.hypot(me.x - NAVE.x, me.z - NAVE.z), inNave = share(toNave, 22, 90) * (CHURCH.has(room.id) ? 1 : 0.35);
+      if (s.phase !== sung) { sung = s.phase; if (inNave > 0.05 && s.since < 1500) { if (sung === 'verse') mix.play('choir_line', { gain: inNave, from: s.since / 1000 }); else if (sung === 'whole') mix.play('choir_whole', { gain: inNave, from: s.since / 1000 }); } }
+      // And what comes when the bell is not rung any more, but struck.
+      const e = clockAt(after, d.clocks?.after ?? STANDS, now), hour = later; later = e.phase; const evening = later === 'evening' ? 1 : later === 'part' ? e.since / (e.since + e.left) : 0, open = room.roof === 'water' || room.roof === 'open';
+      if (hour === 'before' && later === 'stroke' && e.since < 3000) { mix.play('toll', { gain: 0.95 * share(toBell, 12, 70) * (room.storey === 0 ? 1 : 0.4), rate: 1.12, prio: 5 }); mix.play('bell_under', { gain: 0.7 + 0.3 * share(toBell, 40, 190), rate: 1.19 }); }
+      if (later === 'hail' && open) { plate -= dt; if (plate < 0) { plate = 0.12 + 0.5 * random() * random(); const a = random() * Math.PI * 2, far = 6 + 34 * random(); mix.play('plate_drop', { at: { x: me.x + Math.sin(a) * far, y: me.y - 3, z: me.z + Math.cos(a) * far }, rate: 0.85 + 0.4 * random() }); } }
+      if (evening > 0.4 && open) { plate -= dt; if (plate < 0) { plate = 1.5 + 5 * random(); const a = random() * Math.PI * 2; mix.play(random() < 0.75 ? 'swallow' : 'songbird', { at: { x: me.x + Math.sin(a) * 14, y: me.y + 9, z: me.z + Math.cos(a) * 14 }, gain: evening }); } }
       const still = c.phase === 'still' && !over;
       valleyBeds({ x: me.x, y: me.y, z: me.z, room, still: still || over, down, choked: d.open.includes('sluice'), fires, out }, want);
+      if (sung !== 'before') want.choir_near = want.choir_far = 0; if (evening > 0) { want.river_over *= 1 - evening; want.fall_near *= 1 - evening; want.fall_far *= 1 - evening; want.wet_wind *= 1 - 0.7 * evening; }
       for (const b of BEDS) {
         const to = want[b] * (fight && b !== 'fall_near' && b !== 'choir_near' ? 0.55 : 1);
         level[b] += (to - level[b]) * Math.min(1, dt * (still ? 3 : 0.9));
         const v = playing[b]; if (level[b] < 0.02) { if (v && b !== 'choir_far' && b !== 'choir_near') { v.stop(1); playing[b] = null; } else v?.set(0, 1); continue; }
         // Both halves of the choir sing the same bar at the same time.
-        if (b.startsWith('choir') && (!v || v.done)) { for (const o of ['choir_near', 'choir_far'] as const) { playing[o]?.stop(0.1); playing[o] = mix.play(o, { start: o === b ? level[b] : 0, prio: 3 }); } continue; }
+        if (b.startsWith('choir') && (!v || v.done)) { for (const o of ['choir_near', 'choir_far'] as const) { playing[o]?.stop(0.1); playing[o] = mix.play(o, { start: o === b ? level[b] : 0, prio: 3, from: sangSo(d, now) }); } continue; }
         if (!v || v.done) playing[b] = mix.play(b, { start: level[b] }); else v.set(level[b], 1);
       }
       // Somebody rows across, up there. One sees his keel and hears his oars.
-      const k = keelOver(now); if (k && k.round !== rows && k.t > 0.12) { rows = k.round; if (room.roof === 'water' && k.t < 0.5 && !fight) mix.play('keel', { at: { x: k.x, y: me.y + 9, z: k.z }, gain: 1.2 }); }
+      const k = later === 'part' || later === 'evening' ? null : keelOver(now); if (k && k.round !== rows && k.t > 0.12) { rows = k.round; if (room.roof === 'water' && k.t < 0.5 && !fight) mix.play('keel', { at: { x: k.x, y: me.y + 9, z: k.z }, gain: 1.2 }); }
       if (still || fight) return;
       gull -= dt; if (gull < 0) { gull = 6 + 9 * random(); const near = share(Math.hypot(me.x - out.x, me.z - out.z), 2, 16); if (near > 0.05) mix.play('gull_far', { at: { x: out.x - 9, y: me.y + 4, z: out.z }, gain: 0.9 * near }); }
       // A town is busier than a crypt: here something is to be heard oftener than hall.ts asks for.

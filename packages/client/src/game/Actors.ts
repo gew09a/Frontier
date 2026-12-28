@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ABILITIES, AURAS, DIVING, DUNGEONS, ENEMY_ABILITIES, FLYING, SWIMMING, WORLD_ABILITIES, hashString, isDoing, type AbilityDef, type MobAffix, type School } from '@frontier/shared';
+import { ABILITIES, AURAS, DIVING, DUNGEONS, ENEMIES, ENEMY_ABILITIES, FLYING, SWIMMING, WORLD_ABILITIES, hashString, isDoing, isDungeon, rideOf, type AbilityDef, type EnemyId, type MobAffix, type School } from '@frontier/shared';
 import type { CharacterDesc, EventBus } from '../contracts.ts';
 import { cover } from '../render/characters/covers.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
@@ -64,6 +64,8 @@ export interface ActorsDeps {
 
 export function createActors(d: ActorsDeps): Actors {
   const { scene, state, bus } = d;
+  /** Those who lie in a boat as if they were dead. */
+  const lying = new Set<number>(), ghosts = new Set<number>();
   const motion = { speed: 0, moveAngle: 0, grounded: true, vy: 0, flying: false, swim: 0 };
   const castPose: { school: School; kind: string } = { school: 'physical', kind: '' };
   const frozen = new Map<number, number>();
@@ -172,7 +174,12 @@ export function createActors(d: ActorsDeps): Actors {
     let knees = false;
     for (const a of e.auras) { if (AURAS[a.id]?.stun) stunned = true; if (a.id === 'on_his_knees') knees = true; }
     if (stunned !== e.shownStun) { e.shownStun = stunned; v.setStunned(stunned); }
-    const doing = knees ? 'sit' : e.state === 'idle' && isDoing(e.meta.doing) ? e.meta.doing : null;
+    const ride = state.dungeon?.riders?.[e.id], pose = ride && state.zone && isDungeon(state.zone) ? rideOf(DUNGEONS[state.zone], ride.fixture)?.pose ?? null : null;
+    // Whoever has made his peace is not to look like one who has not.
+    const pale = e.kind === 'enemy' && !e.hostile && (ENEMIES[e.def as EnemyId]?.aggroRadius ?? 0) > 0; if (pale !== ghosts.has(e.id)) { if (pale) ghosts.add(e.id); else ghosts.delete(e.id); v.setGhost(pale); }
+    // Flat on his back, and not a word: as the others lie there.
+    if ((pose === 'lies') !== lying.has(e.id)) { if (pose === 'lies') lying.add(e.id); else lying.delete(e.id); if (e.state !== 'dead') v.setDead(pose === 'lies'); }
+    const doing = (pose === 'lies' ? null : pose) ?? (knees ? 'sit' : e.state === 'idle' && isDoing(e.meta.doing) ? e.meta.doing : null);
     if (doing !== e.shownDoing) { e.shownDoing = doing; v.setDoing(doing); }
     const carrying = e.isSelf ? state.quests.carrying !== null : e.meta.carrying === true;
     if (carrying !== e.shownCarry) { e.shownCarry = carrying; v.setCarrying?.(carrying); }
@@ -243,9 +250,9 @@ export function createActors(d: ActorsDeps): Actors {
     arrive(e, v, dt, covered);
     const pose = animDt === 0 ? 0 : poseStep(e, v, animDt, meX, meZ);
     if (pose === 0 && animDt > 0) return;
-    motion.speed = e.speed;
-    motion.moveAngle = e.speed > 0.2 ? angleDelta(e.yaw, Math.atan2(e.vx, e.vz)) : 0;
-    motion.grounded = e.grounded;
+    const rides = state.dungeon?.riders?.[e.id] !== undefined; motion.speed = rides ? 0 : e.speed;
+    motion.moveAngle = !rides && e.speed > 0.2 ? angleDelta(e.yaw, Math.atan2(e.vx, e.vz)) : 0;
+    motion.grounded = e.grounded || rides;
     motion.vy = e.vy;
     motion.flying = e.mode === FLYING && !e.grounded;
     motion.swim = e.mode === SWIMMING ? 1 : e.mode === DIVING ? 2 : 0;

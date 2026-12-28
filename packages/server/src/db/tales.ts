@@ -1,4 +1,4 @@
-import { GOODS, LESSONS, MAX_COINS, PLACE_IDS, STARTING_ABILITIES, TALES, goalCountOf, type PlaceId, type ClassId, type Goods, type Known } from '@frontier/shared';
+import { DUNGEON_MARKS, GOODS, LESSONS, MAX_COINS, PLACE_IDS, STARTING_ABILITIES, TALES, goalCountOf, type PlaceId, type ClassId, type Goods, type Known } from '@frontier/shared';
 import type { FindLog } from '../world/finds/log.ts';
 import type { TaleLog } from '../world/vale/tales.ts';
 
@@ -30,7 +30,7 @@ export function taleLogFrom(rows: readonly TaleRow[]): TaleLog {
   for (const r of rows) {
     // What somebody decided is a row of its own beside the quest, and goes when the quest no longer asks.
     const [id, mark] = r.tale_id.split('#') as [string, string?], def = Object.hasOwn(TALES, id) ? TALES[id] : undefined;
-    if (!def || (mark !== undefined && (r.status !== 'done' || !def.goals.some((g) => g.mark === mark)))) continue;
+    if (!def || (mark !== undefined && (r.status !== 'done' || !def.goals.some((g) => g.mark === mark) && !DUNGEON_MARKS.has(r.tale_id)))) continue;
     if (r.status === 'done') { done.push(r.tale_id); continue; }
     if (r.status === 'resting') { const at = new Date(r.again_at ?? 0).getTime(); if (at > Date.now()) resting[r.tale_id] = at; continue; }
     const parts = r.parts ?? [], fits = parts.length === def.goals.length && parts.every((n) => Number.isInteger(n) && n >= 0);

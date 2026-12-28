@@ -19,6 +19,7 @@ export interface HallPlan {
   fallen: readonly { x: number; z: number; r: number; walls?: number }[];
   /** Another width of the aisle in single bays: left, right. */ aisles?: readonly (readonly [number, number])[];
   /** On one side somebody walks along behind the outer wall, high up, and looks in: over this height it is open, up to that. */ loft?: { side: -1 | 1; sill: number; top: number };
+  /** Ways through the outer wall, where a window would be: on which side, in which bay, how far from the middle of it (as one looks at it from inside). */ doors?: readonly { side: -1 | 1; bay: number; x: number; half: number; spring: number; rise: number }[];
   /** Bays (from, to) of which one sees the outside too, on the left and on the right. */
   bare?: { left: readonly [number, number]; right: readonly [number, number] };
 }
@@ -79,6 +80,7 @@ export function hall(m: Mason, p: HallPlan): void {
       const x0 = side > 0 ? half : -half - aisle, x1 = side > 0 ? half + aisle : -half; vault(m, { ...bayAt(x0, x1, low * 0.6, low * 0.4), ribs: 0.24 }, s);
       m.at(side * (half + aisle), 0, mz, side > 0 ? -Math.PI / 2 : Math.PI / 2, () => {
         const loft = p.loft?.side === side ? p.loft : null, o: Opening = loft ? { x: 0, half: bay * 0.38, sill: loft.sill, spring: loft.sill + (loft.top - loft.sill) * 0.5, rise: bay * 0.38 * 1.1 } : { x: 0, half: bay * 0.2, sill: 2.6, spring: low * 0.58, rise: bay * 0.2 * 1.5 }, bricked = dice(i, side, p.seed, 14) > 0.74, wall = (lx: number): number => vaultHeight({ x0: -bay / 2, x1: bay / 2, z0: -1, z1: 1, spring: low * 0.6, rise: low * 0.4 }, lx, 1) + 0.12;
+        const way = p.doors?.find((d) => d.side === side && d.bay === i); if (way) { const q: Opening = { x: way.x, half: way.half, sill: 0, spring: way.spring, rise: way.rise }; pierced(m, -bay / 2, bay / 2, 0, wall, [q], 1.1, s, { n: 7, back: true }); dressed(m, q, s, { rolls: 2, hood: true, n: 7 }); for (const [a, b] of [[-bay / 2, way.x - way.half - 0.3], [way.x + way.half + 0.3, bay / 2]] as const) if (b - a > 0.2) m.box(a, 0, 0, b, 0.55, 0.5, trimmed(s, 0.6), 'kb'); return; }
         pierced(m, -bay / 2, bay / 2, 0, wall, bricked && !loft ? [] : [o], 1.1, s, { n: 6, splay: loft ? 0 : 0.3, back: loft !== null });
         if (loft) { dressed(m, o, s, { rolls: 2, hood: true, n: 7 }); for (const e of [-0.32, 0, 0.32]) niche(m, e * bay, 1.6, loft.sill - 3, bay * 0.11, s, p.seed * 3 + i * 5 + Math.round(e * 4), 0.45); course(m, -bay / 2, bay / 2, loft.sill - 0.5, s, 0.5, 0.4); } else if (!bricked) { dressed(m, o, s, { rolls: 1, hood: true, n: 6, foot: true }); window(m, o, -0.8, s, p.low, p.seed * 17 + i * 5 + side * 3, { lights: 2 }); }
         m.box(-bay / 2, 0, 0, bay / 2, 0.55, 0.5, trimmed(s, 0.6), 'kb');
@@ -107,10 +109,11 @@ export function flank(m: Mason, p: HallPlan, side: -1 | 1, from: number, to: num
     const aisle = wide(i), x = side * (half + aisle + 1.1);
     m.at(x, 0, -(i + 0.5) * bay, side > 0 ? Math.PI / 2 : -Math.PI / 2, () => {
       const o: Opening = { x: 0, half: bay * 0.2, sill: 2.6, spring: (arcade - 0.9) * 0.58, rise: bay * 0.2 * 1.5 };
-      const behind = p.loft?.side === side;
+      const behind = p.loft?.side === side, way = p.doors?.find((d) => d.side === side && d.bay === i);
+      if (way) { o.x = -way.x; o.half = way.half; o.sill = 0; o.spring = way.spring; o.rise = way.rise; }
       // Where somebody walks along behind it, it has an inside.
-      pierced(m, -bay / 2, bay / 2, -6, low, [o], 0.6, s, { n: 6, back: behind }); if (behind) m.at(0, 0, -0.6, Math.PI, () => dressed(m, o, s, { rolls: 1, n: 6, foot: true })); dressed(m, o, s, { rolls: 1, hood: true, n: 6, foot: true }); window(m, o, -0.45, s, PANES.warm!, p.seed * 17 + i * 5 + side * 3, { lights: 2 });
-      m.box(-bay / 2, -6, 0, bay / 2, 0.7, 0.35, trimmed(s, 0.7), 'kb'); course(m, -bay / 2, bay / 2, low - 0.4, s, 0.5, 0.35);
+      pierced(m, -bay / 2, bay / 2, -6, low, [o], 0.6, s, { n: 6, back: behind }); if (behind) m.at(0, 0, -0.6, Math.PI, () => dressed(m, o, s, { rolls: 1, n: 6, foot: true })); dressed(m, o, s, { rolls: 1, hood: true, n: 6, foot: !way }); if (!way) window(m, o, -0.45, s, PANES.warm!, p.seed * 17 + i * 5 + side * 3, { lights: 2 });
+      if (way) for (const [a, b, y] of [[-bay / 2, o.x - o.half - 0.3, 0.7], [o.x + o.half + 0.3, bay / 2, 0.7], [-bay / 2, bay / 2, -0.06]] as const) m.box(a, -6, 0, b, y, 0.35, trimmed(s, 0.7), 'kb'); else m.box(-bay / 2, -6, 0, bay / 2, 0.7, 0.35, trimmed(s, 0.7), 'kb'); course(m, -bay / 2, bay / 2, low - 0.4, s, 0.5, 0.35);
       // The lean roof, in courses, some slates gone.
       const deep = aisle + 0.4, rise = Math.max(2.9, aisle * 0.3), n = m.plain ? 1 : 5; for (let k = 0; k < n; k++) for (let e = 0; e < 5; e++) { if (dice(i * 9 + e, k, p.seed, side + 20) > 0.93) continue; const a = -bay / 2 + (bay * e) / 5, b = a + bay / 5, y0 = low + (rise * k) / n, y1 = low + (rise * (k + 1)) / n + 0.08, z0 = 0.25 - (deep * k) / n, z1 = 0.25 - (deep * (k + 1)) / n; m.quad([a, y0, z0], [b, y0, z0], [b, y1, z1], [a, y1, z1], mixLay(SLATE[0], SLATE[1], dice(i * 9 + e, k, 4), 0.9, 'slate', L)); }
     });

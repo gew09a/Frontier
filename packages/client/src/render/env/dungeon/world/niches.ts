@@ -2,7 +2,7 @@ import type { DungeonGround } from '@frontier/shared';
 import type { Lamp } from '../light.ts';
 import { mixLay, type Lay } from '../mesh.ts';
 import { dice } from './dice.ts';
-import { course, dressed, pierced, trimmed, type Opening, type Stone } from './gothic.ts';
+import { ashlar, course, dressed, pierced, trimmed, type Opening, type Stone } from './gothic.ts';
 import type { Mason } from './mason.ts';
 
 /**
@@ -19,6 +19,8 @@ export function nichesOf(g: DungeonGround, walls: readonly NicheWall[]): Niches 
   for (const q of walls) for (const t of g.tiers) for (const w of t.walls) {
     if (!q.rooms.includes(w.room)) continue;
     const long = Math.hypot(w.bx - w.ax, w.bz - w.az), n = Math.floor(long / WIDE); if (n < 1) continue;
+    // A shore, with the same cavern going on behind it and further down: there is no rock there to cut them into.
+    const mx = (w.ax + w.bx) / 2, mz = (w.az + w.bz) / 2, foot = Math.min(w.ya, w.yb); if ([3, 5, 7, 9].some((d) => g.tiers.some((o) => { const a = o.at(mx - w.nx * d, mz - w.nz * d); return a !== null && a.room.roof === 'rock' && a.y < foot - 3; }))) continue;
     const right = (w.bx - w.ax) * w.nz - (w.bz - w.az) * w.nx > 0, ox = right ? w.ax : w.bx, oz = right ? w.az : w.bz, yaw = Math.atan2(w.nx, w.nz), ux = w.nz, uz = -w.nx, gap = long / n, tall = q.rows * q.high + 1.1, key = Math.round(ox * 5), key2 = Math.round(oz * 5), low = Math.min(w.ya, w.yb);
     const list: { o: Opening; r: number; i: number; taken: boolean; lit: boolean }[] = [];
     for (let i = 0; i < n; i++) for (let r = 0; r < q.rows; r++) {
@@ -31,6 +33,10 @@ export function nichesOf(g: DungeonGround, walls: readonly NicheWall[]): Niches 
       const s = q.stone, top = (x: number): number => low + tall + 0.7 * (dice(Math.round((x + key) / 1.3), key2, 6) - 0.5);
       // Row by row: each is a wall of its own, its openings over those of the row below.
       for (let r = 0; r < q.rows; r++) { const y0 = r ? low + 0.59 + r * q.high : low - 0.6; pierced(m, 0, long, y0, r + 1 === q.rows ? top : low + 0.59 + (r + 1) * q.high, list.filter((e) => e.r === r).map((e) => e.o), 0.95, s, { n: 3 }); if (r) course(m, 0, long, y0 - 0.06, s, 0.14, 0.09); }
+      // Its back: a stair or another room may lie behind it.
+      for (let k = 0, k1 = Math.max(1, Math.round(long / 4)); k < k1; k++) for (let y = low - 0.6; y < low + tall - 0.4; y += 3.2) { const x0 = (k / k1) * long, x1 = ((k + 1) / k1) * long, y1 = Math.min(y + 3.2, low + tall - 0.35); m.quad([x1, y, -0.95], [x0, y, -0.95], [x0, y1, -0.95], [x1, y1, -0.95], ashlar(s, x0 + key, y, 0.85)); }
+      // Its two ends, where one walks round it.
+      { const y0 = low - 0.6, y1 = low + tall - 0.35, l = ashlar(s, key, key2, 0.9); m.quad([0, y0, -0.95], [0, y0, 0], [0, y1, 0], [0, y1, -0.95], l); m.quad([long, y0, 0], [long, y0, -0.95], [long, y1, -0.95], [long, y1, 0], l); }
       for (const e of list) {
         const { x, half, sill } = e.o, dark = mixLay(s.dark, '#171a1c', 0.7, 0.5, 'mud', L); m.quad([x - half, sill, -0.94], [x + half, sill, -0.94], [x + half, sill + q.high * 0.7, -0.94], [x - half, sill + q.high * 0.7, -0.94], dark, { plain: true });
         if (e.r === 1 || dice(key, e.i, e.r, 7) > 0.7) dressed(m, e.o, s, { rolls: 1, r: 0.07, n: 3 });

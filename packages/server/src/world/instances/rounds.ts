@@ -9,6 +9,7 @@ import { emitAt, type Zone } from '../../sim/zone.ts';
 import type { PackRun } from './foes.ts';
 import type { DungeonLife } from './life.ts';
 import { isCalm } from './pulse.ts';
+import { whoIs } from '../party/parties.ts';
 import { happen } from './script.ts';
 
 /**
@@ -91,7 +92,9 @@ const mod = (v: number, m: number): number => ((v % m) + m) % m;
 export function runRounds(life: DungeonLife): void {
   const { zone } = life;
   for (const run of life.packs.values()) {
-    const w = run.errand ?? run.walk; if (!w) continue;
+    if (run.follows !== null) { runAfter(life, run); continue; }
+    if (run.up > 0) { for (const e of livingOf(zone, run)) { e.led = true; e.move.y = zone.collision.height(e.move.x, e.move.z) + run.up; e.move.vy = 0; e.move.grounded = true; } continue; }
+    const w = run.errand ?? run.walk; if (!w || (life.truce && !run.def.friend)) continue;
     const all = livingOf(zone, run); if (all.length === 0) continue;
     // One of them has something else to do: the others are with him, and nobody goes on without them.
     if (!w.leaves && !all.every(isCalm)) { run.walking = false; run.stands = null; for (const e of all) e.led = false; continue; }
@@ -123,13 +126,34 @@ function go(life: DungeonLife, run: PackRun, w: Walk, step: number): void {
 }
 
 const at: OnTrack = { x: 0, z: 0, yaw: 0 };
+/** Whoever has somebody beside him moves over a little. */
+const MAKES_ROOM = 1.7;
+/** For so long they look there and nowhere else. */
+export function facePacks(life: DungeonLife, ids: readonly string[], to: { x: number; z: number }, ms: number): void {
+  for (const id of ids) { const run = life.packs.get(id); if (run) for (const e of livingOf(life.zone, run)) if (isCalm(e) && !run.heed.asleep) { e.ai.lookYaw = Math.atan2(trueDx(e.move.x, to.x), to.z - e.move.z); e.ai.nextLookAt = life.zone.now + ms; } }
+}
+/** So near he stays, so fast he runs, and from so far off he takes a way of his own that nobody has seen. */
+const HEEL_M = 2.4, HEEL_MPS = 6.4, LOST_M = 34;
+export function followOf(life: DungeonLife, id: string, who: string | undefined): void { const run = life.packs.get(id); if (run) { run.follows = who === undefined ? null : life.doers.get(who) ?? null; run.walk = run.errand = null; run.up = 0; for (const e of livingOf(life.zone, run)) { e.led = false; e.move.y = life.zone.collision.height(e.move.x, e.move.z); } } }
+function runAfter(life: DungeonLife, run: PackRun): void {
+  const { zone } = life, p = [...zone.players.values()].find((q) => whoIs(q) === run.follows); run.walking = false; run.stands = null; if (!p || p.state === 'dead' || p.aboard) { for (const e of livingOf(zone, run)) e.spd = 0; return; }
+  for (const e of livingOf(zone, run)) {
+    const v = e.move, d = Math.hypot(trueDx(v.x, p.move.x), p.move.z - v.z); e.led = true; e.ai.wishPace = 0; e.spd = 0;
+    if (d > LOST_M || Math.abs(v.y - p.move.y) > 9) { const x = p.move.x - Math.sin(p.move.yaw) * HEEL_M, z = p.move.z - Math.cos(p.move.yaw) * HEEL_M; if (!p.move.grounded || !life.free(x, z)) continue; v.x = x; v.z = z; v.y = zone.collision.height(x, z); e.home.x = x; e.home.z = z; continue; }
+    if (d < HEEL_M) continue;
+    // Not on top of him, and round whatever is in the way.
+    const to = life.way(e, p.move.x, p.move.z) ?? p.move, dx = trueDx(v.x, to.x), dz = to.z - v.z, l = Math.hypot(dx, dz) || 1, step = Math.min(l, HEEL_MPS * Math.min(1, (d - HEEL_M) / 2 + 0.25) * DT);
+    let x = onSheet(trueX(v.x) + (dx / l) * step, sheetOf(v.x)); const z = v.z + (dz / l) * step; if (zone.collision.floors) x += zone.collision.floors.shift(x, z, v.y);
+    const y = zone.collision.height(x, z); if (!Number.isFinite(y)) continue; v.x = x; v.z = z; v.y = y; v.vx = v.vz = v.vy = 0; v.grounded = true; e.spd = step / DT; run.walking = true; v.yaw = Math.atan2(dx, dz); e.ai.lookYaw = v.yaw; e.home.x = x; e.home.z = z;
+  }
+}
 /** Everybody a step nearer to where he belongs. `most`: no further than this at once. */
 function seat(life: DungeonLife, run: PackRun, all: readonly EnemyEntity[], w: Walk, most: number, k: number): void {
   const { zone } = life, { floors } = zone.collision, who = membersFor(run.def, run.size), ids = [...run.alive];
   for (const e of all) {
     const i = ids.indexOf(e.id), m = who[run.places.get(e.id) ?? i] ?? who[0]!;
     if (w.home) { const p = postOf(run.def, run.places.get(e.id) ?? 0, who); at.x = p.x; at.z = p.z; at.yaw = m.yaw ?? p.yaw; }
-    else if (w.file !== undefined) onTrack(w.track, w.u - i * w.file, at);
+    else if (w.file !== undefined) { const by = i > 0 && i === ids.length - 1 ? run.def.round?.last : undefined; onTrack(w.track, w.u - i * w.file - (by?.behind ?? 0), at, by ? by.aside * (run.room ? MAKES_ROOM : 1) : 0); if (by && !life.free(at.x, at.z)) onTrack(w.track, w.u - i * w.file - by.behind, at); }
     else { onTrack(w.track, w.u + m.dz, at, m.dx); if (m.dx !== 0 && !life.free(at.x, at.z)) { onTrack(w.track, w.u + m.dz, at, m.dx / 2); if (!life.free(at.x, at.z)) onTrack(w.track, w.u + m.dz, at); } }
     const v = e.move, dx = trueDx(v.x, at.x), dz = at.z - v.z, d = Math.hypot(dx, dz), f = d > most ? most / d : 1;
     let x = f === 1 ? at.x : onSheet(trueX(v.x) + dx * f, sheetOf(v.x)); const z = v.z + dz * f;

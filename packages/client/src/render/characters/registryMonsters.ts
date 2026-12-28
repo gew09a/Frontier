@@ -27,6 +27,7 @@ import { hyena, quillmane } from './bodies/wilds/hyena.ts';
 import { mammoth } from './bodies/wilds/mammoth.ts';
 import { giantApe, mirejaw } from './bodies/wilds/mire.ts';
 import { ooze } from './bodies/wilds/ooze.ts';
+import { goat } from './bodies/wilds/goat.ts';
 import { ram } from './bodies/wilds/ram.ts';
 import { beetle, scorpion, scorpionGiant } from './bodies/wilds/scorpions.ts';
 import { sandWorm, serpentGiant } from './bodies/wilds/serpents.ts';
@@ -55,7 +56,7 @@ const BODIES: Readonly<Record<string, CharacterDefinition>> = {
   // The Host
   host_levy: hostLevy, host_pike: hostPike, host_firepot: hostFirepot, host_ganger: hostGanger, the_potter: thePotter,
   // Beasts
-  stag, elder_stag: elderStag, ram, snow_wolf: snowWolf,
+  stag, elder_stag: elderStag, goat, ram, snow_wolf: snowWolf,
   crab_giant: crabGiant, boat_crab: boatCrab, frog_giant: frogGiant, ooze, hyena, quillmane, mirejaw, giant_ape: giantApe, serpent_giant: serpentGiant, sand_worm: sandWorm, scorpion, scorpion_giant: scorpionGiant, beetle, mammoth,
   // Harmless
   critter_hare: critterHare, critter_hare_snow: critterHareSnow, critter_fox: critterFox, critter_fox_sand: critterFoxSand, critter_fox_snow: critterFoxSnow, critter_lizard: critterLizard, critter_newt: critterNewt, critter_iguana: critterIguana, critter_crab: critterCrab, critter_gull: critterGull, critter_crow: critterCrow, critter_finch: critterFinch,

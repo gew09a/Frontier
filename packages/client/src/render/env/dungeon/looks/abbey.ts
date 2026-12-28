@@ -9,7 +9,7 @@ import { ROCKS } from '../world/rock.ts';
 import type { Look, Outline, Rgb } from './types.ts';
 
 /** The Drowned Abbey: a valley between cliffs, with a river for a sky. Green is only in the river's own light; stone is pale and rather warm, the town brown and amber, the air grey and blue. */
-const VALLEY: Outline = [[38, 136], [20, 138], [2, 136], [-20, 132], [-38, 136], [-60, 134], [-80, 129], [-97, 121], [-109, 110], [-114, 96], [-108, 84], [-113, 71], [-108, 58], [-103, 49], [-107, 36], [-104, 22], [-113, 10], [-117, -16], [-111, -32], [-114, -50], [-110, -66], [-116, -82], [-113, -102], [-106, -116], [-107, -130], [-92, -131], [-70, -124], [-50, -130], [-24, -124], [-8, -127], [14, -120], [36, -123], [52, -116], [67, -114], [71, -98], [66, -82], [68, -66], [66, -52], [74, -42], [86, -26], [97, -16], [100, 12], [106, 28], [102, 44], [104, 60], [95, 72], [86, 78], [83, 90], [84, 102], [74, 107], [62, 104], [57, 112], [56, 121], [50, 130]];
+const VALLEY: Outline = [[38, 136], [20, 138], [2, 136], [-20, 132], [-38, 136], [-60, 134], [-80, 129], [-97, 121], [-109, 110], [-114, 96], [-108, 84], [-113, 71], [-108, 58], [-103, 49], [-98, 43], [-86, 42], [-86.4, 27], [-69, 11.4], [-64, 3], [-67, -14], [-78, -24], [-111, -32], [-114, -50], [-110, -66], [-116, -82], [-113, -102], [-106, -116], [-107, -130], [-92, -131], [-70, -124], [-50, -130], [-24, -124], [-8, -127], [14, -120], [36, -123], [52, -116], [67, -114], [71, -98], [66, -82], [68, -66], [66, -52], [74, -42], [86, -26], [97, -16], [100, 12], [106, 28], [102, 44], [104, 60], [95, 72], [86, 78], [83, 90], [84, 102], [74, 107], [62, 104], [57, 112], [56, 121], [50, 130]];
 const AMBER: Rgb = [1, 0.56, 0.2], CANDLE: Rgb = [1, 0.64, 0.3], TEAL: Rgb = [0.3, 0.95, 0.9], RIVER: Rgb = [0.62, 0.86, 0.76];
 const AIR = '#42575d';
 
@@ -35,6 +35,8 @@ export const ABBEY_LOOK: Look = {
   mere: { y: -2, mirror: 0.5 },
   sky: {
     y: 56, x0: -170, z0: -190, x1: 160, z1: 190, current: [[70, 150], [58, 88], [20, 50], [4, 4], [22, -88]], broad: 39, drain: [22, -88], deep: '#0f1d20', bright: '#5c8f87', net: '#8cbcb0', nets: 0.55, toll: { at: [22, -88], clock: { id: 'bell', phase: 'still' }, every: 90, then: { boss: 'precentor', every: 45 } }, still: 'abbot',
+    // From the west over the town to the old bed, east of everything.
+    opens: { clock: 'after', seams: 'seams', hail: 'hail', rise: 'rise', part: 'part', evening: 'evening', way: [1, 0.22], from: -200, to: 210, over: [-104, -128, 98, 128], zenith: '#3f5f86', mid: '#9fb0b4', low: '#e2c39a', sun: '#f6a35c', air: '#a99a86', key: [1.25, 0.98, 0.72] },
     dead: { x: 1, z: -34, rows: 10, turn: 0.135, near: 12, far: 172, gap: 4.4, tall: 3.1, taken: 0.86, /** The one word that decides what children see up there: 'wrapped' or 'shadows'. */ as: 'wrapped' },
   },
   falls: [{ x: 22, z: -88, top: 56, foot: -9, r: 3.1, pale: '#dcefe9', dark: '#6f9694', glow: '#2f8f8a', reach: 40, pool: { id: 'bell', full: 7.9, choked: -8.78 } }],
@@ -45,7 +47,7 @@ export const ABBEY_LOOK: Look = {
   // When she has fallen nobody sings any more, and the gold goes out of the church, one window after the other.
   goesOut: { boss: 'precentor', at: [-24, -88], r: 50, over: 11.2, within: 40 },
   pages: { boss: 'scrivener', x: -10, z: -10, wide: 90, deep: 110, low: 2, high: 50, many: 420, size: 0.34, hue: '#e9e2cc' },
-  blind: ['slype', 'light'],
+  blind: ['slype', 'light'], lined: ['kitchen_stair', 'vintners'], capped: [{ x: -89.9, z: 48.5, r: 5, top: 11.9 }], openings: [{ x: 102.75, z: 130.2, half: 0.85, sill: 50, spring: 51.3, rise: 1.47 }],
   bare: ['washing', 'dorter', 'refectory', 'kitchen', 'library', 'gatehouse', 'nave', 'crossing', 'choir', 'door', 'gallery', 'screen', 'pit', 'loft'],
   life: createAbbeyLife,
   breath: [
@@ -72,5 +74,5 @@ export const ABBEY_LOOK: Look = {
     ...([[-35, -134], [-33.0, -144.5], [-36.0, -162.6], [-38.5, -174.3], [-33.8, -190.5], [-18.7, -198.1], [-2.2, -200.3], [11.2, -199.1], [25.6, -197.0], [38, -204]] as const).map(([x, z]) => ({ x, z, up: 1.9, hue: CANDLE, k: 2.6, reach: 17, flame: 0.9 })),
     { x: 42, z: -186, at: 8, hue: RIVER, k: 2, reach: 38 }, { x: 44, z: -172, at: -5, hue: TEAL, k: 0.5, reach: 24 },
   ],
-  great: [...OUTSIDE_AT, ...TERRACES_AT, { kind: 'abbey_rood', x: -0.1, z: -88, y: 9 }, { kind: 'abbey_redline', x: 0, z: 0, y: 0 }, { kind: 'abbey_pit', x: 0, z: 0, y: 0 }, { kind: 'abbey_rosefall', x: 10.2, z: -90.6, y: -9.6, yaw: 1.85 }, { kind: 'abbey_tun', x: -79.2, z: -2, y: -10, yaw: Math.PI }, { kind: 'abbey_lodge_top', x: 84, z: 131, y: 54 }, { kind: 'abbey_stair_vault', x: 0, z: 0, y: 0 }, { kind: 'abbey_vault_kitchen', x: 0, z: 0, y: 0 }, { kind: 'abbey_vault_toll', x: 0, z: 0, y: 0 }, { kind: 'abbey_arcade', x: 0, z: 0, y: 0 }, { kind: 'abbey_stair_window', x: 102.75, z: 130.2, y: 49.3, yaw: -Math.PI / 2 }],
+  great: [...OUTSIDE_AT, ...TERRACES_AT, { kind: 'abbey_rood', x: -0.1, z: -88, y: 9 }, { kind: 'abbey_redline', x: 0, z: 0, y: 0 }, { kind: 'abbey_harbourrope', x: 0, z: 0, y: 0 }, { kind: 'abbey_hatchroof', x: -89.9, z: 48.5, y: 8 }, { kind: 'abbey_pit', x: 0, z: 0, y: 0 }, { kind: 'abbey_rosefall', x: 10.2, z: -90.6, y: -9.6, yaw: 1.85 }, { kind: 'abbey_tun', x: -79.2, z: -2, y: -10, yaw: Math.PI }, { kind: 'abbey_lodge_top', x: 84, z: 131, y: 54 }, { kind: 'abbey_stair_vault', x: 0, z: 0, y: 0 }, { kind: 'abbey_vault_kitchen', x: 0, z: 0, y: 0 }, { kind: 'abbey_vault_toll', x: 0, z: 0, y: 0 }, { kind: 'abbey_arcade', x: 0, z: 0, y: 0 }, { kind: 'abbey_stair_window', x: 102.75, z: 130.2, y: 49.3, yaw: -Math.PI / 2 }],
 };

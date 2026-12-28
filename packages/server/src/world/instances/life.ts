@@ -11,6 +11,7 @@ import { finishFixture, metaOfFixture, placeFixtures, useFixture } from './fixtu
 import { forgetFallen, placePacks, pullPack, remeasure, someoneDied, someoneGaveUp, type PackRun } from './foes.ts';
 import type { LiveHazard } from './hazards.ts';
 import { startLifts, type LiftRun } from './lifts.ts';
+import { remembers, undress } from './guise.ts';
 import { lootOf } from './loot.ts';
 import { createClocks } from './pulse.ts';
 import { getsOff } from './rides.ts';
@@ -36,6 +37,7 @@ import { kneel } from './twins.ts';
  *   share.ts     for how many a fight is measured, and who has earned what
  *   twins.ts     two who must fall together
  *   carry.ts     being taken hold of and carried off
+ *   guise.ts     being taken for somebody else, standing beside somebody, what stays in the memory
  *   fixtures.ts  levers, chests, pages, the way out
  *   run.ts       all of it, once a tick
  */
@@ -74,8 +76,16 @@ export interface DungeonLife {
   readonly clocks: Record<string, WireClock>; readonly phases: Map<string, string>;
   /** Hands on their senses that an act has put there, and until when; and those left by somebody who went by (`<sense>:<pack>`). */
   readonly hands: Map<string, number>; readonly passed: Map<string, number>;
-  /** Players nobody notices, because they keep still beside something. */
+  /** Players nobody notices, because they keep still beside something, or are taken for somebody else. */
   readonly hidden: Set<number>;
+  /** Those who are taken for somebody else, or were a moment ago: until when (Infinity: they still are). */
+  readonly guised: Map<number, number>;
+  /** Who did something first (`use:<fixture>`, `been`), by whoIs. */
+  readonly doers: Map<string, string>;
+  /** Nobody fights any more but the last one. */
+  truce: boolean;
+  /** Packs that have been taken away, and do not come again. */
+  readonly gone: Set<string>;
   calling: Calling[];
   /** Winds that have died down for good. */
   readonly quiet: readonly string[];
@@ -166,7 +176,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
   for (const p of def.pools) { const y = p.levels[p.start]!; pools[p.id] = { from: y, to: y, start: 0, end: 0, level: p.start, told: true }; }
 
   const life: DungeonLife = {
-    zone, def, pools, turning: {}, loads: new Map(), weighing: [], open: new Set(def.gates.filter((g) => g.open).map((g) => g.id)), used: new Set(), emptied: new Map(), bosses: new Map(), packs: new Map(), fixtures: new Map(), done: new Set(), pending: [], hazards: [], clocks: createClocks(def, zone.now), phases: new Map(), hands: new Map(), passed: new Map(), hidden: new Set(), calling: [], riders: new Map(), lifts: startLifts(def.lifts), nav, reached: new Set([def.checkpoints[0]!.id]), wakes: null, rooms: new Set(),
+    zone, def, pools, turning: {}, loads: new Map(), weighing: [], open: new Set(def.gates.filter((g) => g.open).map((g) => g.id)), used: new Set(), emptied: new Map(), bosses: new Map(), packs: new Map(), fixtures: new Map(), done: new Set(), pending: [], hazards: [], clocks: createClocks(def, zone.now), phases: new Map(), hands: new Map(), passed: new Map(), hidden: new Set(), guised: new Map(), doers: new Map(), truce: false, gone: new Set(), calling: [], riders: new Map(), lifts: startLifts(def.lifts), nav, reached: new Set([def.checkpoints[0]!.id]), wakes: null, rooms: new Set(),
     point: def.checkpoints[0]!, before: new Map(), size: 1, startedAt: zone.now, endedAt: null, version: 1,
     castScale: (e) => interruptibleCastScale(e.measuredFor || life.size),
     pace(e) { const n = e.measuredFor || life.size, own = e.post?.boss ? life.bosses.get(e.post.boss)?.def.pace : undefined; return paceScale(n, e.def.rank) * (own === undefined ? 1 : forPlayers(own, n)); },
@@ -191,7 +201,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     },
     holdsOn(e) { const run = life.bosses.get(e.post?.boss ?? (e.post?.twin ? e.post.of : undefined) ?? ''); return !!run && kneel(life, run, e); },
     risen: (p) => forgetFallen(life, p),
-    command: (e) => { const run = e.post?.pack ? life.packs.get(e.post.pack) : undefined; return run ? (run.walk ?? run.errand) !== null && e.ai.state === 'idle' : commandBoss(life, e); },
+    command: (e) => { const run = e.post?.pack ? life.packs.get(e.post.pack) : undefined; return run ? (run.up > 0 || (run.follows ?? run.walk ?? run.errand) !== null) && e.ai.state === 'idle' : commandBoss(life, e); },
     pulled: (e, id) => pullPack(life, e, id),
     died: (e, earners) => someoneDied(life, e, earners),
     gaveUp: (e) => someoneGaveUp(life, e),
@@ -207,8 +217,8 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
       const p = resolveCollisions(zone.collision, x, z, 0.45);
       return Math.hypot(p.x - x, p.z - z) < 0.6 && ![...life.bosses.values()].some((b) => b.state === 'fight' && b.arena.has(ground.roomAt(x, z)?.id ?? ''));
     },
-    entered(p) { told.delete(p); remeasure(life); },
-    left(p) { told.delete(p); getsOff(life, p); life.hidden.delete(p.id); p.outbox.push({ t: 'dungeon', state: null }); remeasure(life, p); },
+    entered(p) { told.delete(p); remeasure(life); if (def.leaves && remembers(p, def.leaves.mark)) { if (!life.doers.has('been')) life.doers.set('been', whoIs(p)); happen(life, 'been'); } },
+    left(p) { told.delete(p); getsOff(life, p); undress(life, p); life.hidden.delete(p.id); p.outbox.push({ t: 'dungeon', state: null }); remeasure(life, p); },
     forget(p) { told.delete(p); },
     show(p) { p.outbox.push({ t: 'dungeon', state: wireOf(life, p) }); },
     inRoom(room, clear) {
@@ -290,6 +300,8 @@ function roomSpot(def: DungeonDef, room: string): { x: number; z: number; yaw: n
 function clearBefore(life: DungeonLife, at: { x: number; z: number }): void {
   const ground = groundFor(life.def), start = life.def.checkpoints[0]!, within = (): boolean => wayLength(navField(buildNav(life.zone.collision, ground.inside, 0.5, true), at.x, at.z, 2400), start.x, start.z) < Infinity;
   const use = (f: FixtureDef): void => { life.used.add(f.id); happen(life, `use:${f.id}`); runPending(life); for (const id in life.pools) { const p = life.pools[id]!; if (!p.told) { p.start = p.end = 0; p.from = p.to; p.told = true; happen(life, `pool:${id}:${p.level}`); runPending(life); } } };
+  // A lever with somebody standing guard over it is on the way to the first of them: else he and all after him would have to fall for a gate that only waits for a hand.
+  for (const f of life.def.fixtures) if (isSwitch(f) && f.needs?.startsWith('pack:') && !within()) { life.done.add(f.needs); use(f); }
   for (const b of life.def.bosses.filter((x) => !x.optional && !x.last)) {
     if (within()) break;
     const run = life.bosses.get(b.id)!, e = run.entity === null ? undefined : life.zone.enemies.get(run.entity);

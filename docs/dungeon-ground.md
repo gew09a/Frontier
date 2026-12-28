@@ -271,10 +271,24 @@ are, wounds and all, nobody can touch them on the way there, and they go back to
 your own. A `line` on the floor says `line:<id>` when somebody steps over it, and not when he jumps. A boss can have enough: `{ t: 'away' }`, and `boss:<id>:away` happens instead of `down`.
 
 **People who are nobody's enemies.** `folk`: a body, a place, what he is at, a round with stops. Nobody can speak to him or strike him; he is drawn, and the drawing side asks `folkAt(f, now - state.startedAt, out)` where he is, so he costs the server
-nothing and everybody sees him in the same place. `waits` and `until`: when he comes and goes. He goes from corner to corner in a straight line.
+nothing and everybody sees him in the same place. `waits` and `until`: when he comes and goes. He goes from corner to corner in a straight line. `clock`: his time begins when that (stopped) clock is started, he goes his way once and stays at its end: that is how a last scene is played.
 
 **Being carried.** A fixture with `rides` (and `leads`): a boat, a basket, a line across a ward. `line` is x, z and height of whoever is on it; `boards: 2500` waits so long and takes along whoever stands within 4 m.
-One looks about, has no hand free, and nobody strikes. The drawing side: `state.riders[entity]` with `rideOf`, `onRide`.
+One looks about, has no hand free, and nobody strikes. The drawing side: `state.riders[entity]` with `rideOf`, `onRide`. `pose`: how he is on it, one of the pastimes, or `lies`.
+
+**Whoever does not want to fight any more.** `{ t: 'peace', boss }`: he counts as down, with everything that waits for it, and stays where he is; `boss:<id>:peace` happens first, so that other rules can tell the two apart. `{ t: 'truce' }`: from now on no pack is
+anybody's enemy; they sit down where they are, and what needs one of them to fall is free. Of the bosses only the last one still looks for a fight; the others leave one alone. `friend: true` on a pack: nobody's enemy from the beginning. It has a round like any other.
+`{ t: 'follow', pack, who: 'use:whistle' }`: runs after whoever did that first; without `who` it stays. `{ t: 'gone', pack, unseen: true }`: is not there any more, but never before anybody's eyes; then `gone:<pack>` happens.
+
+**Being taken for one of them.** `guise: { aura, still: 'bell:still', graceMs, off }`: whoever has that effect is noticed by nobody for as long as he does not jump, cast or fight, and stands while the clock is in that phase. Then he loses it, and has `graceMs` before anybody understands.
+The effect itself is an ordinary one: its `speedMult` makes him walk. `besides: [{ id, pack, m, during?, wears? }]`: somebody has come within so many metres of the last one of a calm pack: `beside:<id>`, once each time he comes. `last: { aside, behind }` on a round with `file`: the last one walks by himself.
+
+**What one can take hold of, and when.** On a fixture: `during: 'song:rest'` (nobody is even asked outside of that phase), `wears` (only with this effect; everybody else reads `else`), `lone` (not while somebody inside has its effect already), `until` (gone once that has happened),
+`mine: 'use:horn'` (what lies there is for whoever did that first). `loot` works on a `thing` as well as on a chest, and `sure: [id]` in a loot table gives exactly that. A clock may have the same phase several times in a round: three tries are three `rest`s.
+
+**Said by nobody one sees.** `{ t: 'voice', text, at: mark, m, by? }`: whoever is within so many metres reads it in the middle of the picture; `by`: not while that boss is fighting. `{ t: 'say', text, by: 'watch', last: true }`: somebody of a calm pack says it. `{ t: 'face', packs, mark, ms }`: they turn their heads.
+
+**What stays.** `leaves: { on: 'use:bell', mark: 'tale:<region>:<quest>#<word>' }`: whoever was inside then remembers it for good. People outside may have words for him (`after: { '<quest>#<word>': [...] }`), and `been` happens when he comes in again.
 
 **Floors that go up and down.** A hoist, a raft on a swell, the tip of a bough: a tier of its own. One steps onto it where it lies level with something, and whoever stands where it comes up or down stands on it; nobody is ever crushed. Enemies do not take it.
 

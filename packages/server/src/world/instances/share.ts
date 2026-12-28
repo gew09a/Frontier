@@ -84,6 +84,7 @@ export function shareOf(fight: Fight, p: PlayerEntity, before?: ReadonlyMap<stri
 export const shareOfFoe = (life: DungeonLife, e: EnemyEntity, p: PlayerEntity): number | null => { const f = fightOf(life, e); return f && f.size > 0 ? shareOf(f, p, e.post?.pack ? life.before : undefined) : life.size; };
 /** A chest belongs to the fight it stands behind. Where that was never fought (dev commands clear rooms), to whoever is there. */
 export function shareOfChest(life: DungeonLife, f: FixtureDef, p: PlayerEntity): number | null {
+  if (f.mine) return life.doers.get(f.mine) === whoIs(p) ? life.size : null;
   const by = wonBy(f), fight = by && (by.kind === 'boss' ? life.bosses : life.packs).get(by.id)?.fight;
   return fight && fight.size > 0 ? shareOf(fight, p) : life.size;
 }

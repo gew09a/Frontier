@@ -61,7 +61,7 @@ export function runSenses(life: DungeonLife): void {
       const e = zone.enemies.get(id); if (!e || e.state === 'dead') continue;
       e.notice = h.asleep ? e.radius + TOUCH_M : p.sight === undefined && h.see === 1 ? null : (p.sight ?? e.def.aggroRadius) * h.see;
       if (!isCalm(e)) { calm = false; continue; }
-      const doing = h.asleep ? 'sleep' : run.stands?.doing ?? (run.walking ? null : run.does.get(id) ?? p.doing ?? null);
+      const doing = life.truce && !p.friend ? (p.sleeps ? 'sleep' : 'sit') : h.asleep ? 'sleep' : run.stands?.doing ?? (run.walking ? null : run.does.get(id) ?? p.doing ?? null);
       // Whoever is at something does not look about.
       if (e.ai.doing !== doing) { e.ai.doing = doing; e.ai.nextLookAt = doing ? Infinity : zone.now + 600; }
     }

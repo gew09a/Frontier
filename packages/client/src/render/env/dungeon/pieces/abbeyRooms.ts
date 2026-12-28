@@ -40,6 +40,16 @@ function cot(v: number, d: Detail): Prop {
   const n = d ? 3 : 7, m = d ? 3 : 9; out.push(part(skin(n, m, (i, j) => { const u = i / n - 0.5, t = j / m; return [u * (0.92 + 0.14 * Math.sin(t * 5 + v)) + (v ? 0.12 * t : 0), Math.abs(u) > 0.42 ? 0.2 + 0.1 * Math.sin(j) : 0.43 + 0.05 * Math.sin(i * 1.9 + j * 0.8 + v * 2) + 0.05 * q(), -0.9 + t * 1.86]; }, 60, true), sodden));
   if (!d) out.push(part(xf(loft([{ y: 0.005, rx: 0.9, rz: 0.7 }, { y: 0.012, rx: 0.8, rz: 0.6 }], { n: 13 }), { p: [0.3, 0, 0.5] }), { c: '#1d2726', v: 0, top: 0.5, surf: 'none' })); return out;
 }
+/** Along the desk of a stall: seven candles, burned down and lit again so often that they stand in what has run off them. 1: the first of them is as long as it was, and its wick is white. */
+function stallLights(v: number, d: Detail): Prop {
+  const q = dice(v + 941), tall: Poly[] = [], run: Poly[] = [], fire: Poly[] = [], n = d ? 5 : 8;
+  for (let i = 0; i < 7; i++) { const x = -1.68 + i * 0.56, whole = v === 1 && i === 0, h = whole ? 0.46 : 0.05 + 0.13 * q(), z = 0.36; tall.push(xf(loft([{ y: 0, r: 0.034 }, { y: h, r: 0.031 }], { n }), { p: [x, 2.72, z] })); if (whole) { tall.push(xf(block(0.012, 0.05, 0.012, { y0: 0, bev: 0 }), { p: [x, 2.72 + h, z] })); continue; } run.push(xf(loft([{ y: 0, rx: 0.12 + 0.05 * q(), rz: 0.09 }, { y: 0.02, r: 0.07 }, { y: 0.05, r: 0.036 }], { n }), { p: [x, 2.71, z], r: [0, q() * 3, 0] })); if (!d) run.push(xf(block(0.05 + 0.03 * q(), 0.16 + 0.24 * q(), 0.03, { bev: 0, tx: 0.4 }), { p: [x + 0.03, 2.62, z + 0.09] })); fire.push(xf(loft([{ y: 0, r: 0.006 }, { y: 0.03, r: 0.018 }, { y: 0.09, r: 0.002 }], { n: 6 }), { p: [x, 2.73 + h, z] })); }
+  return [part(join(...tall), wax), part(join(...run), wax), part(join(...fire), flame)];
+}
+/** A dish on a foot, with a rim, for whatever people have on them. */
+const plateOnFoot = (_v: number, d: Detail): Prop => { const q = dice(951), n = d ? 7 : 14; return [part(join(xf(loft([{ y: 0, r: 0.2 }, { y: 0.05, r: 0.17 }, { y: 0.1, r: 0.05 }, { y: 0.78, r: 0.045 }, { y: 0.84, r: 0.12 }, { y: 0.86, r: 0.29 }, { y: 0.93, r: 0.32 }, { y: 0.93, r: 0.295 }, { y: 0.885, r: 0.26 }], { n }), {})), copper), part(join(...Array.from({ length: d ? 5 : 17 }, () => { const a = q() * TAU, r = 0.2 * Math.sqrt(q()); return xf(loft([{ y: 0, r: 0.035 }, { y: 0.012, r: 0.035 }], { n: 7 }), { p: [Math.sin(a) * r, 0.89 + 0.02 * q(), Math.cos(a) * r], r: [0.2 * q(), 0, 0.3 * q()] }); })), { c: (f) => (f.g % 3 ? '#8a6a44' : '#a98350'), v: 0.08, top: 0.2, surf: 'metal' })]; };
+/** Two spars and rungs, lashed. The last two are dry. */
+const lastLadder = (_v: number, d: Detail): Prop => { const H = 9.2, wood: Poly[] = [], rope: Poly[] = []; for (const s of [-1, 1]) wood.push(xf(tube([[s * 0.27, 0, 0], [s * 0.255, H * 0.5, 0.05], [s * 0.23, H, 0.02]], [0.05, 0.045, 0.036], d ? 4 : 6), {})); for (let i = 1; i * 0.36 < H - 0.2; i++) { wood.push(xf(tube([[-0.31, i * 0.36, 0.03], [0.31, i * 0.36 + 0.02, 0.03]], [0.024], d ? 3 : 5), {})); if (!d && i % 2) for (const s of [-1, 1]) rope.push(xf(block(0.12, 0.07, 0.13, { bev: 0.02 }), { p: [s * 0.265, i * 0.36, 0.03] })); } return [part(join(...wood), oak), ...(rope.length ? [part(join(...rope), linen)] : [])]; };
 /** On two trestles. A stone on the lid of every one of them, in case. */
 function coffin(v: number, d: Detail): Prop {
   const q = dice(v + 920), box: readonly (readonly [number, number])[] = [[-0.2, -1], [0.2, -1], [0.34, -0.35], [0.24, 1], [-0.24, 1], [-0.34, -0.35]], p: number[] = [], f: number[] = [], g: number[] = [], y0 = 0.62, h = 0.46;
@@ -104,5 +114,6 @@ function tally(v: number, _d: Detail): Prop {
 const two = (build: (v: number, d: Detail) => Prop, more: Partial<Piece> = {}): Piece => ({ build: (v) => build(v, 0), plain: (v) => build(v, 1), bake: true, lod: 26, hide: 90, ...more });
 export const ROOM_PIECES: Readonly<Record<string, Piece>> = {
   abbey_longtable: two(longTable, { variants: 3 }), abbey_cot: two(cot, { variants: 3, bake: false, lod: 16, hide: 60 }), abbey_coffin: two(coffin, { variants: 3, bake: false, lod: 18, hide: 80 }), abbey_pots: two(pots), abbey_cauldron: two(cauldron), abbey_lavabo: two(lavabo),
+  abbey_stalllights: two(stallLights, { variants: 2, lod: 22, hide: 90 }), abbey_plate: two(plateOnFoot, { lod: 22, hide: 70 }), abbey_ladder: two(lastLadder, { lod: 40, hide: 160 }),
   abbey_twelfth: two(twelfth, { lod: 34 }), abbey_arcade: two(arcade, { lod: 60, hide: 260 }), abbey_tally: { variants: 3, build: (v) => tally(v, 0), bake: true, hide: 40 },
 };

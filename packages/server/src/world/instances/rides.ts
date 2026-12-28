@@ -16,6 +16,8 @@ export function board(life: DungeonLife, p: PlayerEntity, f: FixtureDef): void {
 const sit = (life: DungeonLife, p: PlayerEntity, w: WireRide): void => { life.riders.set(p.id, w); p.aboard = true; life.version++; };
 export const getsOff = (life: DungeonLife, p: PlayerEntity): void => { if (life.riders.delete(p.id)) life.version++; p.aboard = false; };
 const at: OnRide = { x: 0, y: 0, z: 0, yaw: 0 };
+/** Beside him who has got on, or where he got on: the boat may lie further down than the quay is wide. */
+const beside = (q: PlayerEntity, x: number, z: number, y: number): boolean => Math.hypot(trueDx(x, q.move.x), q.move.z - z) < COMPANY_M && Math.abs(q.move.y - y) < COMPANY_M;
 export function runRides(life: DungeonLife): void {
   if (life.riders.size === 0) return;
   const { zone, def } = life;
@@ -24,7 +26,7 @@ export function runRides(life: DungeonLife): void {
     if (!p) { life.riders.delete(id); life.version++; continue; }
     if (p.state === 'dead') { getsOff(life, p); continue; }
     if (w.seat === 0 && r.boards && zone.now >= w.from && zone.now - w.from < 50) {
-      let seat = 0; for (const q of zone.players.values()) if (q !== p && q.state !== 'dead' && !life.riders.has(q.id) && Math.hypot(trueDx(p.move.x, q.move.x), q.move.z - p.move.z) < COMPANY_M && Math.abs(q.move.y - p.move.y) < COMPANY_M) sit(life, q, { ...w, seat: ++seat });
+      let seat = 0; for (const q of zone.players.values()) if (q !== p && q.state !== 'dead' && !life.riders.has(q.id) && (beside(q, p.move.x, p.move.z, p.move.y) || beside(q, f.x, f.z, zone.collision.height(f.x, f.z)))) sit(life, q, { ...w, seat: ++seat });
     }
     if (rideOver(r, w, zone.now)) { getsOff(life, p); lead(life, p, f); happen(life, `ride:${f.id}`, null, true); continue; }
     seatOn(life, p, r, w);

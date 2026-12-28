@@ -9,7 +9,7 @@ export const isAlive = (e: Entity | undefined | null): e is Entity => !!e && e.s
 
 /** No PvP in v1: only the other side can ever be hurt, and townsfolk by nobody. */
 export function isHostile(a: { kind: Entity['kind'] }, b: Entity): boolean {
-  if (b.kind === 'enemy') return a.kind !== 'enemy';
+  if (b.kind === 'enemy') return a.kind !== 'enemy' && !b.friend;
   return b.kind === 'player' && a.kind === 'enemy';
 }
 

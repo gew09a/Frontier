@@ -8,6 +8,7 @@ import type { NicheWall } from '../world/niches.ts';
 import type { PagesPlan } from '../world/pages.ts';
 import type { RockPaint } from '../world/paint.ts';
 import type { DeadRows, RiverSky } from '../world/river.ts';
+import type { SkyOpens } from '../world/evening.ts';
 import type { RockKind } from '../world/rock.ts';
 
 /**
@@ -44,7 +45,7 @@ export interface Look {
   mere?: { y: number; /** 0..1: how much of the picture is spent on what stands upside down in it. */ mirror: number };
   sky?: Omit<RiverSky, 'dead'> & { dead?: Omit<DeadRows, 'inside'>; /** How strongly nets of light wander over the ground. */ nets: number;
     /** It shivers from this place every so many seconds, and oftener once somebody has fallen. Everybody inside sees it at the same moment. */ toll?: { at: readonly [x: number, z: number]; /** With a clock of the data it goes out whenever this phase begins (docs/dungeon-ground.md, `clocks`), and `every` counts only as long as nobody has wound that clock. */ clock?: { id: string; phase: string }; every: number; then?: { boss: string; every: number } };
-    /** Whose end lays it still. */ still?: string };
+    /** Whose end lays it still. */ still?: string; /** And how it goes away altogether, when a clock of the data is started. */ opens?: SkyOpens };
   falls?: readonly (FallPlan & { /** All of it while this pool stands as high as `full`, a few threads at `choked`. */ pool?: { id: string; full: number; choked: number } })[];
   /** The one light with edges. */
   key?: { dir: V3; hue: Rgb; mid: V3; half: number };
@@ -53,9 +54,15 @@ export interface Look {
   /** Windows that go out one by one once somebody has fallen: round this place, those over this height, in so many seconds. */ goesOut?: { boss: string; at: readonly [x: number, z: number]; r: number; over: number; within: number };
   /** What drifts over all of it once somebody has fallen. */
   pages?: PagesPlan & { boss: string };
-  /** Rooms whose walls and roofs are not made from the plan, because a piece or a work stands there. */
   /** Rooms whose walls get no windows: something else stands right before them. */
   blind?: readonly string[];
+  /** Where a piece of this look is let into a wall, a window for instance: there the wall is left open. In the world's metres; `half` its width, and where it begins, where its arch springs and how high that is. */
+  openings?: readonly { x: number; z: number; half: number; sill: number; spring: number; rise: number }[];
+  /** Walls under the open sky that end at a given height round some place, because a roof of this look lies on them. */
+  capped?: readonly { x: number; z: number; r: number; top: number }[];
+  /** Ways through the rock with walls and a vault of their own: no rock shows in them. */
+  lined?: readonly string[];
+  /** Rooms whose walls and roofs are not made from the plan, because a piece or a work stands there. */
   bare?: readonly string[];
   /** Steam, smoke, embers, drops: whatever goes up or comes down by itself. All of it is one call. */ breath?: readonly BreathPlan[];
   /** Whatever else goes on there by itself. */ life?: (g: DungeonGround) => Life;

@@ -26,12 +26,15 @@ export { countryIsThere } from './country.ts';
 export { SOLID, solidOf } from './fixtures.ts';
 export { FRONTS, frontOf, type Front, type FrontWall } from './fronts.ts';
 export { ABBEY_ABILITIES, type AbbeyEnemyId } from './abbey/people.ts';
+export { ROPE_POSTS } from './abbey/dress.ts';
 export { ABBEY_OUTLINES, ABBEY_WALLS, ARCADE } from './abbey/layout.ts';
 export { MILL_ABILITIES } from './sunken_mill/people.ts';
 export { GALE_ABILITIES } from './stormglass_light/people.ts';
 
 export { DUNGEON_IDS, isDungeon, type DungeonEnemyId, type DungeonId } from './list.ts';
 /** What there is stands in list.ts, one line each. */
+/** What somebody can remember of a dungeon he has been in (DungeonDef.leaves). */
+export const DUNGEON_MARKS: ReadonlySet<string> = new Set(DUNGEON_IDS.flatMap((id) => { const { leaves } = BUILT[id].def as DungeonDef; return leaves ? [leaves.mark] : []; }));
 export const DUNGEONS = Object.fromEntries(DUNGEON_IDS.map((id) => [id, BUILT[id].def])) as Readonly<Record<DungeonId, DungeonDef>>;
 
 /** The one somebody of this level is best sent to: made for him, and of several the one he has just grown into. Where none is, the nearest. */
