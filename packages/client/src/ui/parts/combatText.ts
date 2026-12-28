@@ -1,7 +1,7 @@
 import type { School } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { div } from '../dom.ts';
-import { FCT_LIFE, fctPose, LaneBook, MERGE_MS, nullWord, type FctPose, type FctStyle, type Side } from '../logic/fct.ts';
+import { FCT_LIFE, fctPose, LaneBook, MERGE_MS, nullWord, QUITS, type FctPose, type FctStyle, type Side } from '../logic/fct.ts';
 import { amount } from '../logic/format.ts';
 import type { Part, Ui } from '../ui.ts';
 
@@ -82,11 +82,14 @@ export function createCombatText(ui: Ui): Part {
     return false;
   };
 
+  /** Whom I struck last, or who struck me. */
+  let fought = -1;
   ui.on('dmg', (ev) => {
     const me = state.me?.id;
     // What the hound does is mine as well, only quieter.
     const hound = state.entities.get(ev.src)?.meta.owner === me && me !== undefined, mine = ev.src === me || hound, onMe = ev.dst === me;
     if (!mine && !onMe) return;
+    fought = mine ? ev.dst : ev.src;
     if (ev.how === 'dodge') { spawn(ev.dst, onMe ? 'Dodged' : 'Missed', 'word', onMe ? -1 : 1, '', `dodge:${ev.dst}`); return; }
     if (ev.absorbed && ev.amt <= 0) {
       const key = `ward:${ev.dst}`;
@@ -132,7 +135,11 @@ export function createCombatText(ui: Ui): Part {
     const e = state.entities.get(ev.src);
     if (e?.hostile) spawn(ev.src, 'Interrupted!', ev.by === state.me?.id ? 'wordbig' : 'word', 1, '');
   });
-  ui.on('evade', (ev) => { if (state.targetId === ev.id) spawn(ev.id, 'Evade', 'word', 1, ''); });
+  ui.on('evade', (ev) => {
+    if (state.targetId === ev.id) spawn(ev.id, 'Evade', 'word', 1, '');
+    // Whoever has just been fighting it is told why; whoever only looks on is not.
+    if (ev.why && fought === ev.id) { fought = -1; ui.g.bus.emit({ e: 'local:notice', text: QUITS[ev.why], kind: 'error' }); }
+  });
 
   return {
     update(_dt, now) {
