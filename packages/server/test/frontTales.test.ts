@@ -33,12 +33,19 @@ function game(cls: 'warrior' | 'mage' | 'ranger' = 'warrior'): Game {
 const node = (g: Game, id: NodeId, what: 'camps' | 'captain' | 'phase', to?: string): void => { m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: what, id, ...(to ? { to } : {}) } as never); g.step(1200); };
 /** Whatever stands between the war and this quest is done by somebody else. */
 function setStage(g: Game, t: TaleDef): void {
-  const { node: id, open } = t.front!, d = m.f.nodeOf(g.f.plan, id);
-  for (const o of g.f.plan.nodes) if (o.ring > 0 && o.ring < d.ring) node(g, o.id, 'phase', 'front');
-  if (d.ring === 0) return;
-  const s = m.f.standOf(m.f.wireNode(g.f.plan, g.f.war, id));
-  if (open.includes(s)) return;
-  node(g, id, 'phase', open.includes('theirs') ? 'enemy' : open.includes('taken') ? 'staging' : open.includes('front') ? 'front' : 'pacified');
+  const { node: id, open, board } = t.front!, nodes = g.f.plan.nodes, d = m.f.nodeOf(g.f.plan, id), want = board?.on ?? id;
+  g.f.war.convoys = [];
+  // Everything nearer to the portal is ours, and so is wherever whoever asks for it lives; peace takes the whole land.
+  const ours = new Set(nodes.filter((o) => o.ring > 0 && (open.includes('peace') && !open.includes('front') || o.ring < d.ring || o.id === want || o.id === m.f.homeOf(t.giver))).map((o) => o.id));
+  if (open.includes('theirs')) ours.delete(id);
+  for (const o of nodes) if (o.ring > 0 && !ours.has(o.id) && o.id !== id && g.f.war.nodes[o.id].phase !== 'enemy') m.run.act(g.f, { t: 'phase', node: o.id, to: 'enemy' });
+  const stand = (n: NodeId) => m.f.standOf(m.f.wireNode(g.f.plan, g.f.war, n));
+  for (const o of ours) { if (stand(o) !== 'front' && stand(o) !== 'peace') node(g, o, 'phase', 'front'); g.f.war.nodes[o].growth = 2; }
+  if (d.ring > 0 && !open.includes(stand(id))) node(g, id, 'phase', open.includes('theirs') ? 'enemy' : open.includes('taken') ? 'staging' : open.includes('front') ? 'front' : 'pacified');
+  if (open.includes('peace') && !open.includes('front')) { const n = g.f.war.nodes[id]; n.phase = 'pacified'; n.calmSince = -1e9; }
+  if (board) { const n = g.f.war.nodes[want]; n.plots = { ...n.plots, board: 1 }; }
+  if (board?.work === 'raid') m.run.act(g.f, { t: 'attack', to: id, men: 5 });
+  g.step(1500);
 }
 function meet(g: Game, who: string): void {
   const d = m.s.PEOPLE[who as keyof typeof m.s.PEOPLE]!;
@@ -65,11 +72,11 @@ function reach(g: Game, t: TaleDef, goal: TaleGoal, i: number): void {
       break;
     }
     case 'war': {
-      const id = goal.node!, helped = () => { m.st.lendHand(g.f, id, [g.p]); };
+      const id = goal.node ?? t.front!.node, helped = () => { m.st.lendHand(g.f, id, [g.p]); };
       if (goal.act === 'made') { for (const fn of m.made.ON_MADE) fn(g.zone, g.p); break; }
       if (goal.act === 'load') { for (let n = 0; n < goal.count; n++) for (const fn of m.run.ON_DEED) fn(g.zone, g.p, 'load', g.f.war.nodes[id].loading?.from ?? null); break; }
       helped();
-      if (goal.act === 'camp') node(g, id, 'camps'); else if (goal.act === 'captain') node(g, id, 'captain'); else if (goal.act === 'held') node(g, id, 'phase', 'staging'); else if (goal.act === 'walk' || goal.act === 'ours') node(g, id, 'phase', 'front'); else if (goal.act === 'plot') { g.f.war.nodes[id].plots[goal.plot!] = 1; g.step(2000); } else for (const fn of m.run.ON_DEED) fn(g.zone, g.p, 'beaten', null);
+      if (goal.act === 'camp') { if (goal.fresh) for (const fn of m.run.ON_DEED) fn(g.zone, g.p, 'camp', id); else node(g, id, 'camps'); } else if (goal.act === 'captain') node(g, id, 'captain'); else if (goal.act === 'held') node(g, id, 'phase', 'staging'); else if (goal.act === 'walk' && !goal.node) for (const fn of m.run.ON_DEED) fn(g.zone, g.p, 'escort', id); else if (goal.act === 'walk' || goal.act === 'ours') node(g, id, 'phase', 'front'); else if (goal.act === 'plot') { g.f.war.nodes[id].plots[goal.plot!] = 1; g.step(2000); } else for (const fn of m.run.ON_DEED) fn(g.zone, g.p, 'beaten', null);
       break;
     }
     default: throw new Error(`nobody knows how to do "${goal.t}" here`);
@@ -88,9 +95,48 @@ function play(g: Game, t: TaleDef): void {
   meet(g, end);
   const deeds = g.p.front!.deeds;
   m.talk.taleAction(g.zone, g.p, 'turnin', t.id); g.step(200);
-  expect(g.p.tales.done, `${t.id} cannot be handed in`).toContain(t.id);
+  if (t.repeat) expect(g.p.tales.resting?.[t.id], `${t.id} cannot be handed in`).toBeDefined(); else expect(g.p.tales.done, `${t.id} cannot be handed in`).toContain(t.id);
   expect(g.p.front!.deeds).toBeGreaterThan(deeds);
 }
+
+describe('every quest there is', () => {
+  it('says what it wants, short enough to be read', () => {
+    const words = (t: string) => t.split(/\s+/).length, bad: string[] = [];
+    for (const t of m.f.FRONT_TALES) {
+      const say = (ok: boolean, what: string) => { if (!ok) bad.push(`${t.id}: ${what}`); };
+      say(words(t.text) <= 48, `text ${words(t.text)} words`); say(words(t.done) <= 46, `done ${words(t.done)} words`); say(t.wait.length <= 170, `wait ${t.wait.length}`); say(t.name.length <= 34, `name ${t.name.length}`);
+      for (const c of [t.calls, t.cheers]) if (c) say(c.length >= 9 && c.length <= 94, `call ${c.length}`);
+      for (const c of [t.text, t.wait, t.done, t.calls ?? '', t.cheers ?? '', t.name, ...t.goals.map((g) => g.label)]) say(!/[{}\u2013\u2014\u2018\u2019\u201c\u201d]|\.\.\.|\blevel\b/i.test(c), `"${c}"`);
+      for (const a of [...t.after, ...(t.front!.not ?? [])]) say(m.s.TALES[a] !== undefined, `after ${a}`);
+      say(m.s.PEOPLE[t.giver] !== undefined && m.s.PEOPLE[m.s.enderOf(t, 'mage')] !== undefined, 'somebody who is not there');
+    }
+    for (const p of m.f.FRONT_PEOPLE) for (const a of [...(p.after ?? []).map((q) => q.tale), ...(p.seen?.by ?? []), ...(p.seen?.not ?? [])]) if (!m.s.TALES[a]) bad.push(`${p.id}: ${a}`);
+    expect(bad).toEqual([]);
+    expect(new Set(m.f.FRONT_TALES.map((t) => t.id)).size).toBe(m.f.FRONT_TALES.length);
+  });
+
+  it('can be had, done and handed in, as written and as made for every node', () => {
+    const all = m.f.FRONT_TALES.filter((t) => t.page === undefined && !t.front!.board), left: string[] = [];
+    let g = game();
+    m.tales.setTale(g.p, 'tale:shore:first', 'done');
+    for (const t of all) { for (const a of t.after) m.tales.setTale(g.p, a, 'done'); try { play(g, t); } catch (e) { left.push(`${t.id}: ${(e as Error).message.split('\n')[0]}`); g = game(); m.tales.setTale(g.p, 'tale:shore:first', 'done'); } }
+    expect(left).toEqual([]);
+  }, 900_000);
+
+  it('hangs on no board that cannot be done, and what hangs there can', () => {
+    const all = m.f.FRONT_TALES.filter((t) => t.front!.board), left: string[] = []; let g = game(), done = 0;
+    for (const t of all) {
+      try {
+        setStage(g, t);
+        // Three of them at a time, and other ones every hour: this one is not among them just now.
+        if (!m.f.isOpen(t, m.f.frontNow())) continue;
+        play(g, t); done++; g.p.tales = { ...g.p.tales, resting: {} };
+      } catch (e) { left.push(`${t.id}: ${(e as Error).message.split('\n')[0]}`); g = game(); }
+    }
+    expect(left).toEqual([]);
+    expect(done, 'work that hung there').toBeGreaterThan(all.length * 0.3);
+  }, 900_000);
+});
 
 describe('the first forty minutes', () => {
   it('six pages lead from the portal to the first tents, one after the other', () => {
@@ -108,6 +154,7 @@ describe('the first forty minutes', () => {
     const g = game(), pages = m.f.FRONT_TALES.filter((t) => t.page !== undefined);
     node(g, pages[5]!.front!.node, 'phase', 'front');
     play(g, pages[0]!); play(g, pages[1]!);
+    node(g, pages[5]!.front!.node, 'phase', 'front');
     const done = (id: string) => g.p.tales.done.includes(id);
     expect(pages.filter((q) => !done(q.id) && m.s.isNext(q, done, 12, done))).toEqual([]);
   }, 120_000);

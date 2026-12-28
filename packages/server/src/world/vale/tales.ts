@@ -296,7 +296,7 @@ function placeOfGoal(t: TaleDef, g: TaleGoal): Place | null {
 const OF_THEM_M = 12, OUTSIDE_M = 110;
 function nextOfThem(zone: Zone, p: PlayerEntity, t: TaleDef, g: TaleGoal, at: Place): Place | null {
   const foes: readonly EnemyId[] | null = g.t === 'collect' ? g.from : g.t === 'kill' || g.t === 'useOn' ? g.enemies : null;
-  if (!foes || !zone.vale || at.r < 20 || Math.hypot(p.move.x - at.x, p.move.z - at.z) > at.r + OF_THEM_M) return null;
+  if (!foes || (!zone.vale && !zone.front) || at.r < 20 || Math.hypot(p.move.x - at.x, p.move.z - at.z) > at.r + OF_THEM_M) return null;
   let best: EnemyEntity | null = null, least = Infinity;
   for (const e of zone.enemies.values()) {
     if (e.state === 'dead' || !foes.includes(e.def.id) || !isMeant(t, e.def.id, e.level)) continue;

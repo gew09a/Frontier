@@ -11,22 +11,24 @@ import { atan2, cos, hypot, sin } from '../../exact.ts';
  * Who they are is written down land by land (shore/people.ts); here is only what holds for all of them.
  */
 /** Where a settler stands in a node of ours, whichever it is. */
-export type Corner = 'banner' | 'board' | 'workshop' | 'shrine' | 'yard';
+export type Corner = 'banner' | 'board' | 'workshop' | 'shrine' | 'yard' | /** In front of what is pinned up. */ 'notices';
 export interface PersonRow {
   id: string; name: string; title: string; look: string; node: NodeId;
-  /** A corner of the node, or a spot of his own. */ at: Corner | Spot;
+  /** A corner of the node, or a spot of his own; `shift`: so many metres to the right of it and ahead. */ at: Corner | Spot; shift?: readonly [right: number, ahead: number];
   /** He was there before it was ours. */ scout?: true;
+  /** He has the say there. */ leads?: true;
   board?: true;
+  /** Only for some (PersonDef.seen). */ seen?: PersonDef['seen'];
   lines: readonly string[]; after?: PersonDef['after'];
 }
-interface Home { node: NodeId; in: Spot; out: Spot | null }
+interface Home { node: NodeId; in: Spot; out: Spot | null; board: boolean }
 const homes = new Map<string, Home>();
 const nodeDef = (id: NodeId): NodeDef => FRONT_PLAN.nodes.find((n) => n.id === id)!;
 
 /** `right` and `ahead` of a spot, in metres, for somebody who looks the way it does. */
 const by = (o: Spot, right: number, ahead: number): Spot => { const c = cos(o.yaw), s = sin(o.yaw); return { x: o.x + c * right + s * ahead, z: o.z - s * right + c * ahead, yaw: o.yaw }; };
 const plot = (d: NodeDef, kind: string): Spot => d.plots.find((p) => p.kind === kind) ?? d.banner;
-const CORNERS: Readonly<Record<Corner, (d: NodeDef) => Spot>> = { banner: (d) => by(d.banner, -3.4, 3.6), board: (d) => by(plot(d, 'board'), 2.6, 4.6), workshop: (d) => by(plot(d, 'workshop'), 2.8, 7), shrine: (d) => by(plot(d, 'shrine'), -3, 5), yard: (d) => by(d.yard, -13, 3) };
+const CORNERS: Readonly<Record<Corner, (d: NodeDef) => Spot>> = { banner: (d) => by(d.banner, -3.4, 3.6), board: (d) => by(plot(d, 'board'), 2.6, 4.6), workshop: (d) => by(plot(d, 'workshop'), 2.8, 7), shrine: (d) => by(plot(d, 'shrine'), -3, 5), yard: (d) => by(d.yard, -13, 3), notices: (d) => by(plot(d, 'board'), 0, 2.6) };
 
 /** Beside the road by which we come, out of sight of the nearest camp. */
 const FAR_M = 78, OUTSIDE_M = 110, ASIDE_M = 5;
@@ -40,9 +42,10 @@ export function lookout(id: NodeId): Spot {
 
 /** The book of everybody (realm/tables.ts) asks where somebody is; that hangs on how the land stands. */
 export function settleIn(rows: readonly PersonRow[]): PersonDef[] {
-  return rows.map(({ node, at, scout, ...r }) => {
+  return rows.map(({ node, at, shift, scout, leads: _leads, ...r }) => {
     const d = nodeDef(node), spot = (): Spot => spotOf(r.id, frontNow());
-    homes.set(r.id, { node, in: typeof at === 'string' ? CORNERS[at](d) : at, out: scout ? lookout(node) : null });
+    const inside = typeof at === 'string' ? CORNERS[at](d) : at;
+    homes.set(r.id, { node, in: shift ? by(inside, shift[0], shift[1]) : inside, out: scout ? lookout(node) : null, board: r.board ?? false });
     return Object.defineProperties({ ...r, area: placeId(node) } as unknown as PersonDef, { x: { get: () => spot().x, enumerable: true }, z: { get: () => spot().z, enumerable: true }, yaw: { get: () => spot().yaw, enumerable: true } });
   });
 }
@@ -56,5 +59,7 @@ export function spotOf(id: string, v: FrontNow): Spot { const h = homes.get(id)!
 export function isThere(id: string, v: FrontNow): boolean {
   const h = homes.get(id);
   if (!h) return false;
+  // A board hangs where one has been built.
+  if (h.board) return isHeld(v, h.node) && (v.nodes[h.node].plots.board ?? 0) >= 1;
   return isHeld(v, h.node) || (h.out !== null && (v.nodes[h.node].phase === 'staging' || isNear(v, h.node)));
 }

@@ -3,9 +3,10 @@ import { CAMP_FOLK, FRONT_PEOPLE, FRONT_PLAN, frontNow, isOver, isThere, nodeOf,
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
 import { addLife, stir, type CellFigure } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
+import { intern } from '../../interact.ts';
 import { ON_MADE } from '../../crafts/make.ts';
 import { onActivity } from '../../realm/activity.ts';
-import { advance, findTale, isReady, openGoals, payTale } from '../../vale/tales.ts';
+import { advance, creditPlaces, findTale, isReady, openGoals, payTale, taleMark } from '../../vale/tales.ts';
 import type { FrontPart } from '../settle.ts';
 import { ON_DEED, act, type FrontDeed } from '../war/run.ts';
 import { warIn } from '../war/state.ts';
@@ -26,7 +27,7 @@ const cell = (v: number): number => Math.floor(v / CELL_M);
 const whereOf = (id: string): string => { const v = frontNow(); if (!isThere(id, v)) return ''; const s = spotOf(id, v); return `${Math.round(s.x)},${Math.round(s.z)}`; };
 function people(cx: number, cz: number): { figures: CellFigure[] } | null {
   const v = frontNow(), figures = NEWCOMERS.filter((d) => isThere(d.id, v) && cell(d.x) === cx && cell(d.z) === cz).map((d): CellFigure => ({
-    key: `${d.id}@${whereOf(d.id)}`, make: (z) => { const s = spotOf(d.id, frontNow()), at = d.board ? s : resolveCollisions(z.collision, s.x, s.z, 0.4); return createNpc(z.nextId(), 'person', d.name, null, at.x, at.z, s.yaw, z.collision, { person: PEOPLE[d.id] }); },
+    key: `${d.id}@${whereOf(d.id)}`, make: (z) => { const s = spotOf(d.id, frontNow()), at = d.board ? s : resolveCollisions(z.collision, s.x, s.z, 0.4); return createNpc(z.nextId(), 'person', d.name, null, at.x, at.z, s.yaw, z.collision, { person: PEOPLE[d.id], ...(d.board ? { body: 'find' } : {}) }); },
   }));
   return figures.length ? { figures } : null;
 }
@@ -79,12 +80,18 @@ export const talesOfTheShore: FrontPart = {
     look(zone);
     addLife(zone, { id: 'front people', cell: people });
   },
+  // What one sees there is built (layouts/ours.ts); this is only something to press F on.
+  meta(_zone, p, e) { const d = e.person; return d?.board ? hangs(intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, prompt: 'Read what is posted' })) : null; },
   run(zone) {
     const t = told.get(zone);
     if (!t || zone.now < t.at) return;
     t.at = zone.now + LOOK_MS;
     look(zone); tendPeople(zone, t);
-    for (const p of zone.players.values()) if (p.tales.active.length) settleTales(zone, p);
+    for (const p of zone.players.values()) if (p.tales.active.length) { if (p.state !== 'dead') creditPlaces(p); settleTales(zone, p); }
   },
 };
+type Meta = Record<string, string | number | boolean | null>;
+const ghosts = new WeakMap<Meta, Meta>();
+/** The same object for the same answer, because snapshots compare by reference. */
+const hangs = (m: Meta): Meta => { let g = ghosts.get(m); if (!g) ghosts.set(m, g = { ...m, ghost: true }); return g; };
 function look(zone: Zone): void { const f = warIn(zone); if (f) tellFront([...f.sites.values()].map((s) => s.wire), wireConvoys(f.war)); }

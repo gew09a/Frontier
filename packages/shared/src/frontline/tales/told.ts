@@ -1,5 +1,5 @@
 import { benchSpot } from '../gear/bench.ts';
-import { WORK_FOR } from './board.ts';
+import { isPosted } from './work.ts';
 import { FRONT_PLAN } from '../plan.ts';
 import { whereIs } from '../paths.ts';
 import type { NodeDef, NodeId } from '../types.ts';
@@ -8,28 +8,29 @@ import { enderOf, goalCountOf } from '../../realm/tale.ts';
 import type { ClassId } from '../../data/types.ts';
 import type { WarGoal } from './terms.ts';
 import { isThere } from './people.ts';
-import { isHeld, standOf, type FrontNow } from './view.ts';
+import { hasYard, isHeld, standOf, type FrontNow } from './view.ts';
 
 /** What the war has to do with quests: when one is told, what the land itself has already done of it, and when it is over. Pure: it is told how things stand. */
 type Is = (id: string) => boolean;
 type War = TaleGoal & WarGoal;
+const isTheirs = (id: string): boolean => id.startsWith('front:');
 const NODES = FRONT_PLAN.nodes, IDS: readonly NodeId[] = NODES.map((n) => n.id), nodeDef = (id: NodeId): NodeDef => NODES.find((n) => n.id === id)!;
 
+const stands = (t: TaleDef, v: FrontNow): boolean => t.front!.open.includes(standOf(v.nodes[t.front!.node]));
 /** It could be told right now, as far as the war goes: the node stands as it should, and whoever has it is there. */
 export function isOpen(t: TaleDef, v: FrontNow): boolean {
-  const f = t.front!;
-  return f.open.includes(standOf(v.nodes[f.node])) && isThere(t.giver, v) && (f.board === undefined || (WORK_FOR[f.board]?.(f.node, v) ?? false));
+  return stands(t, v) && isThere(t.giver, v) && !(t.front!.yard && !hasYard(v, t.front!.node)) && !beyond(t, v) && (t.front!.board === undefined || isPosted(t, v, (o) => stands(o, v)));
 }
 /** Its turn has come. What came before it is behind him, or the war has gone on without it: nobody is asked to break a camp in the middle of our tents. */
 export function isTold(t: TaleDef, v: FrontNow, find: (id: string) => TaleDef | undefined, done: Is, has: Is): boolean {
   const behind = (id: string): boolean => { const a = find(id); return !a || done(id) || (!has(id) && !isOpen(a, v) && a.after.every(behind)); };
-  return isOpen(t, v) && t.after.every(behind);
+  return isOpen(t, v) && !(t.front!.not?.some((id) => done(id) || has(id)) ?? false) && t.after.every(behind);
 }
 
 /** How much of this goal is done because the land is as it is, by whoever's hand. */
 export function shownBy(g: War, v: FrontNow): number {
   const all = goalCountOf(g), n = g.node ? v.nodes[g.node] : null;
-  if (!n) return 0;
+  if (!n || g.fresh) return 0;
   const s = standOf(n);
   switch (g.act) {
     case 'camp': return s === 'theirs' ? Math.min(all, n.camps.filter((m) => m <= 0).length) : all;
@@ -46,7 +47,13 @@ export function isOver(t: TaleDef, ready: boolean, v: FrontNow, c: ClassId): boo
   const f = t.front;
   if (!f) return false;
   if (ready) return !isThere(enderOf(t, c), v);
-  return f.keep !== undefined && !f.keep.includes(standOf(v.nodes[f.node]));
+  if (f.keep !== undefined && !f.keep.includes(standOf(v.nodes[f.node]))) return true;
+  return beyond(t, v);
+}
+/** It is about them, and nobody of theirs is left in any land, or on any road. */
+function beyond(t: TaleDef, v: FrontNow): boolean {
+  const gone = !IDS.some((id) => !isHeld(v, id)), beaten = !v.convoys.some((o) => o.hostile || o.beset);
+  return t.goals.some((g) => (g.t === 'war' && g.act === 'raid' && beaten) || (gone && ((g.t === 'kill' && g.enemies.every(isTheirs)) || (g.t === 'collect' && g.from.every(isTheirs)))));
 }
 
 /** Where one has to go for it, as things stand. Null: there is no such place just now. */

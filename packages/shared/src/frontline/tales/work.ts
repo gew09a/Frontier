@@ -1,0 +1,77 @@
+import { FAMILY_OF, frontMaterial } from '../gear/materials.ts';
+import { hashString } from '../../rng.ts';
+import type { TaleDef } from '../../realm/tale.ts';
+import type { EnemyId } from '../../data/enemies.ts';
+import { linksOf } from '../paths.ts';
+import type { FrontPlan, Good, NodeDef, NodeId } from '../types.ts';
+import type { LandBook } from './book.ts';
+import { STRAYS, numberOf } from './chain.ts';
+import { NOTICES } from './common/notices.ts';
+import { oneOf } from './common/names.ts';
+import type { PersonRow } from './people.ts';
+import { isHeld, type FrontNow } from './view.ts';
+import { NUMBER, fill } from './words.ts';
+import { AT_FRONT, AT_PEACE, OURS, THEIRS, VHAR, place, war, type Draft, type Pen } from './write.ts';
+
+/**
+ * The war board: work out of templates, for the state things are in. Every board has all the work there could ever be on it; what hangs there
+ * is what there is a reason for just now (`REASON`), and of that only so much, another choice every hour. Nothing is hung up that cannot be done,
+ * and what the war has made impossible is paid and taken down (told.ts). A new kind of work is a template, a reason, and a few words.
+ */
+export type Work = 'thin' | 'fire' | 'load' | 'walk' | 'raid' | 'stuff' | 'hunt';
+export interface BoardTerms { work: Work; /** Where it hangs. */ on: NodeId }
+
+const REASON: Readonly<Record<Work, (t: TaleDef, on: NodeId, v: FrontNow) => boolean>> = {
+  thin: (t, _on, v) => v.nodes[t.front!.node].camps.some((m) => m > 0),
+  fire: (t, _on, v) => v.nodes[t.front!.node].camps.some((m) => m > 0),
+  load: (t, on, v) => { const l = v.nodes[t.front!.node].load; return l !== undefined && l.from === on && l.convoy === null && l.done < 0.7; },
+  walk: (_t, _on, v) => Object.keys(v.nodes).filter((id) => isHeld(v, id as NodeId)).length > 1,
+  raid: (t, _on, v) => v.convoys.some((c) => c.hostile && c.via.at(-1) === t.front!.node),
+  stuff: (t, on, v) => { const n = v.nodes[on], good = t.front!.takes!.good; return (n.goods[good] ?? 0) < 12 || Object.values(n.plots).some((p) => p < 1); },
+  hunt: () => true,
+};
+/** What cannot wait hangs there as long as it lasts, and does not take the place of anything else. */
+const AT_ONCE: ReadonlySet<Work> = new Set<Work>(['load', 'raid']);
+const MOST = 3;
+
+const boards = new Map<string, TaleDef[]>();
+let hung: { v: FrontNow | null; ids: Map<string, ReadonlySet<string>> } = { v: null, ids: new Map() };
+/** `standsOpen`: whether the node is as it has to be (told.ts). */
+export function isPosted(t: TaleDef, v: FrontNow, standsOpen: (t: TaleDef) => boolean): boolean {
+  if (hung.v !== v) hung = { v, ids: new Map() };
+  let ids = hung.ids.get(t.giver);
+  if (!ids) {
+    const all = (boards.get(t.giver) ?? []).filter((o) => standsOpen(o) && REASON[o.front!.board!.work](o, o.front!.board!.on, v)), now = all.filter((o) => AT_ONCE.has(o.front!.board!.work));
+    const rest = all.filter((o) => !now.includes(o)).sort((a, b) => hashString(`${v.hour} ${a.id}`) - hashString(`${v.hour} ${b.id}`)), kinds = new Set<Work>(), first: TaleDef[] = [];
+    // One of a kind before two of any.
+    for (const o of rest) if (!kinds.has(o.front!.board!.work)) { kinds.add(o.front!.board!.work); first.push(o); }
+    hung.ids.set(t.giver, ids = new Set([...now, ...[...first, ...rest.filter((o) => !first.includes(o))].slice(0, MOST)].map((o) => o.id)));
+  }
+  return ids.has(t.id);
+}
+
+export const boardId = (book: Pick<LandBook, 'land'>, node: NodeId): string => `${book.land}:board${numberOf(node)}`;
+export const boardsOf = (book: LandBook, nodes: readonly NodeDef[]): PersonRow[] => nodes.map((d) => ({ id: boardId(book, d.id), name: 'War Board', title: `What ${d.name.replace(/^The /, 'the ')} needs just now`, look: 'quest_board', node: d.id, at: 'notices', board: true, lines: ['Nothing hangs here just now that has not been done. Somebody has drawn a goat.'] }));
+
+const STUFF: readonly { good: Good; word: string }[] = [{ good: 'timber', word: 'wood' }, { good: 'iron', word: 'iron' }, { good: 'hides', word: 'hide' }, { good: 'grain', word: 'fibre' }];
+const REPEAT_MIN = 55;
+/** Everything that could ever hang on the board of this node. */
+export function workOf(book: LandBook, plan: FrontPlan, d: NodeDef, pen: Pen): TaleDef[] {
+  const on = d.id, no = numberOf(on), giver = boardId(book, on), out: TaleDef[] = [], the = (n: NodeDef): string => n.name.replace(/^The /, 'the '), nodeAt = (id: NodeId): NodeDef => plan.nodes.find((n) => n.id === id)!;
+  const hang = (work: Work, at: NodeDef, tail: string, q: Pick<Draft, 'open' | 'goals'> & Partial<Draft>, o: Readonly<Record<string, string>> = {}): void => {
+    const id = `${work}_${no}${tail}`, w = oneOf(NOTICES[work], `${book.land} ${id}`), say = (s: string): string => fill(s, { place: the(at), here: the(d), ...o }), mine = frontMaterial((['timber', 'metal', 'fibre', 'hide'] as const)[hashString(id) % 4]!, Math.min(2, Math.max(0, at.ring - 1)), book.country[on]);
+    out.push(pen.quest(at.id, id, { name: w.name, text: say(w.text), wait: say(w.wait), done: say(w.done), giver, deeds: 40 + 12 * at.ring, goods: { [mine.id]: 3, potion: 1 }, repeat: REPEAT_MIN, board: { work, on }, ...q }));
+  };
+  for (const l of linksOf(plan, on)) {
+    const b = nodeAt(l.to), tail = `_${numberOf(b.id)}`; if (b.ring === 0) continue;
+    hang('thin', b, tail, { open: THEIRS, keep: THEIRS, goals: [{ t: 'kill', enemies: VHAR as readonly EnemyId[], count: 8, label: `Vhar before ${the(b)}`, area: place(b.id, '_camp0') }] });
+    hang('fire', b, tail, { open: THEIRS, keep: THEIRS, deeds: 60 + 20 * b.ring, goals: [{ ...war('camp', b.id, `Break a camp before ${the(b)}`), fresh: true } as Draft['goals'][number]] });
+    hang('load', b, tail, { open: ['taken'], goals: [war('load', b.id, `Load the wagons for ${the(b)}`, 5)] });
+  }
+  hang('walk', d, '', { open: OURS, keep: OURS, deeds: 90, goals: [{ t: 'war', act: 'walk', count: 1, label: 'See a wagon safely to where it is going', area: place(on, '_yard') }] });
+  if (d.ring > 0) hang('raid', d, '', { open: AT_FRONT, keep: OURS, deeds: 90 + 20 * d.ring, goals: [{ t: 'war', act: 'raid', count: 1, label: `Stop them on the road to ${the(d)}`, area: place(on) }] });
+  for (const s of STUFF) { const of = [0, 1, 2].map((k) => frontMaterial(FAMILY_OF[s.good], k, book.country[on]).id), n = 6; hang('stuff', d, `_${s.good}`, { open: OURS, keep: OURS, takes: { of, n, good: s.good }, goals: [{ t: 'gather', of, count: n, label: `${s.word[0]!.toUpperCase()}${s.word.slice(1)} for the stores of ${the(d)}`, area: place(on) }] }, { stuff: s.word, n: NUMBER[n]! }); }
+  if (d.camps.length) hang('hunt', d, '', { open: AT_PEACE, keep: AT_PEACE, goals: [{ t: 'kill', enemies: STRAYS, count: 6, label: `Whatever prowls round ${the(d)}`, area: place(on, '_camp0') }] });
+  boards.set(giver, out);
+  return out;
+}
