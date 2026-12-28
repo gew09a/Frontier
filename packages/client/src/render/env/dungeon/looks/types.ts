@@ -48,6 +48,7 @@ export interface Look {
   key?: { dir: V3; hue: Rgb; mid: V3; half: number };
   works?: readonly Work[];
   niches?: readonly NicheWall[];
+  /** Windows that go out one by one once somebody has fallen: round this place, those over this height, in so many seconds. */ goesOut?: { boss: string; at: readonly [x: number, z: number]; r: number; over: number; within: number };
   /** What drifts over all of it once somebody has fallen. */
   pages?: PagesPlan & { boss: string };
   /** Rooms whose walls and roofs are not made from the plan, because a piece or a work stands there. */

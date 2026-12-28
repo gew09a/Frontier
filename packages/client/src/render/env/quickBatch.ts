@@ -57,7 +57,7 @@ const HAS = 9;
 /** While water shows the place upside down: everything in its plain dress, and nothing small. Whoever draws such a picture says so for that long. */
 export const upsideDown = { on: false, /** What has a smaller radius is left out, metres. */ least: 1.6, /** And what is not there at all from where one stands is there as well: for the one look from the side of a light that stands still. */ all: false };
 /** Deep inside, where no window and no door looks out, nothing further off than this is drawn: walls stand before it. Whoever knows the place says so for every picture. */
-export const sightEnds = { at: Infinity };
+export const sightEnds = { at: Infinity, /** Things change into their plain dress so many times further off than they say: less on a weak machine, more on a strong one. */ near: 1 };
 export class QuickBatch extends THREE.BatchedMesh {
   /** Middle and radius of every thing, in the frame of the batch. A radius of -1: not to be drawn. */
   private balls: Float64Array;
@@ -242,7 +242,7 @@ export class QuickBatch extends THREE.BatchedMesh {
       let shape = things[i]!.geometryIndex;
       if (flat && full >= 0) { put(ranges[q + 1]!, i, 0); continue; }
       if (full >= 0) {
-        const plain = ranges[q + 1]!, lod = ranges[q + 2]!, hide = ranges[q + 3]!, card = ranges[q + 5]!, go = card === -Infinity ? goAway(hide) : toCard(hide), way = giveWay(lod); d = Math.sqrt(d);
+        const plain = ranges[q + 1]!, lod = ranges[q + 2]! * sightEnds.near, hide = ranges[q + 3]!, card = ranges[q + 5]!, go = card === -Infinity ? goAway(hide) : toCard(hide), way = giveWay(lod); d = Math.sqrt(d);
         const here = Math.min(1, card === -Infinity ? (hide - d) / go : partOf(modelShare(d, hide, card === Infinity ? -1 : now - card)), (now - ranges[q + 4]!) / COMES_S);
         // How much of it is the full shape: it turns where the distance says so and takes its time over it. What has not been in the picture just now has nobody to hide it from.
         let part = 1; const to = Math.min(lod, hide - go);
