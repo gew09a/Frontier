@@ -1,5 +1,6 @@
 import { tierAt, type Tier } from './alert.ts';
 import type { LayoutMore } from './layouts/index.ts';
+import { stillStand, whyInside } from './rules.ts';
 import type { War } from './state.ts';
 import { NODE_IDS, type ConvoyKind, type FrontPlan, type Good, type Growth, type NodeId, type NodeState, type Phase, type PlotKind } from './types.ts';
 
@@ -7,6 +8,7 @@ import { NODE_IDS, type ConvoyKind, type FrontPlan, type Good, type Growth, type
 export interface WireNode {
   id: NodeId; phase: Phase; cap: 'hidden' | 'out' | 'dead';
   /** Of theirs in each outer camp, and how many there are when it is whole. */ camps: readonly number[]; full: number;
+  /** Why whoever commands there would not come out although his camps were down, and how many would still have to fall. */ inside?: 'fed' | 'rams' | 'men'; stand?: number;
   tier: Tier; gar: number; gro: Growth; goods: Partial<Record<Good, number>>; plots: Partial<Record<PlotKind, number>>;
   /** Ours, and somebody has come for it. */ keeping?: true;
   /** Round the banner: which wave, how many of theirs are left, how firm it stands (in twentieths), and ms until the next wave. */ fight?: { planted: boolean; wave: number; of: number; men: number; hold: number; next: number };
@@ -26,9 +28,10 @@ const part = (v: number): number => Math.floor(v * 50 + 1e-6) / 50;
 const whole = <K extends string>(m: Partial<Record<K, number>>, f: (v: number) => number): Partial<Record<K, number>> => Object.fromEntries(Object.entries(m).flatMap(([k, v]) => { const n = f(v as number); return n > 0 ? [[k, n]] : []; })) as Partial<Record<K, number>>;
 
 export function wireNode(plan: FrontPlan, w: War, id: NodeId): WireNode {
-  const n = w.nodes[id], c = n.contest, l = n.loading, yard = Math.max(-1, ...NODE_IDS.map((o) => { const q = w.nodes[o].loading; return q && q.from === id && q.convoy === null ? part(q.done) : -1; }));
+  const n = w.nodes[id], c = n.contest, l = n.loading, inside = n.phase === 'enemy' && n.captain === 'hidden' ? whyInside(plan, w, id) : null, stand = inside ? stillStand(plan, w, id) : 0, yard = Math.max(-1, ...NODE_IDS.map((o) => { const q = w.nodes[o].loading; return q && q.from === id && q.convoy === null ? part(q.done) : -1; }));
   return {
     id, phase: n.phase, cap: n.captain, camps: n.camps.map((q) => Math.ceil(q.men)), full: n.camps[0]?.full ?? 0, tier: tierAt(plan, w, id), gar: Math.ceil(n.garrison - 1e-6), gro: n.growth, goods: whole(n.goods, Math.floor), plots: whole(n.plots, part),
+    ...(inside ? { inside } : {}), ...(stand > 0 ? { stand } : {}),
     ...(c?.why === 'keeping' ? { keeping: true as const } : {}),
     ...(c ? { fight: { planted: c.planted, wave: c.wave, of: c.of, men: Math.ceil(c.left), hold: at(c.hold, 0.05), next: Math.max(0, Math.round(c.nextAt - w.now)) } } : {}),
     ...(l ? { load: { from: l.from, done: part(l.done), ms: n.until === null ? 0 : Math.max(0, Math.round(n.until - w.now)), convoy: l.convoy } } : {}),

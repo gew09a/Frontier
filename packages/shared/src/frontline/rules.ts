@@ -53,30 +53,40 @@ function tend(s: Step, id: NodeId): void {
 const ringOf = (s: { plan: FrontPlan }, id: NodeId): number => nodeOf(s.plan, id).ring;
 const weigh = (n: NodeWar): void => { const full = n.camps.reduce((m, c) => m + c.full, 0); n.weak = full ? 1 - n.camps.reduce((m, c) => m + c.men, 0) / full : 1; };
 
+/** How many of his men one of his numbers stands for: he fights more people with more, and never with harder ones. */
+const force = (w: War): number => 1 + Math.max(0, w.online - 2) * WAR.troops.perPerson;
+/** Those who have to fall before whoever commands there shows himself; 0: he would come. */
+export function stillStand(plan: FrontPlan, w: War, id: NodeId): number { const ring = nodeOf(plan, id).ring; return Math.max(0, Math.ceil(((w.budget[id] ?? 0) - WAR.troops.most[ring]! * WAR.troops.stand[ring]!) * force(w) - 1e-6)); }
 /** While nobody bothers them they come back, as long as there is anybody left who could. */
 function theirs(s: Step, id: NodeId, n: NodeWar): void {
   const { w, now, dt } = s, ring = ringOf(s, id), people = s.a.near?.[id] ?? 0, have = w.budget[id] ?? 0;
   if (ring === 4) w.budget[id] = Math.min(WAR.troops.most[4], have + (WAR.troops.perHour * dt) / 3_600_000);
-  const quiet = now - n.stirredAt > WAR.camp.rallyAfter, full = Math.round(campMen(ring, tierAt(s.plan, w, id), people) * fedBy(s.plan, w, id));
-  if (ring === 4) callOut(s, id, n);
-  const keep = ring === 4 && have > WAR.keep.last;
+  // People go in groups: half of those who are on are thought to come here.
+  const quiet = now - n.stirredAt > WAR.camp.rallyAfter, full = Math.round(campMen(ring, tierAt(s.plan, w, id), 1 + (Math.max(1, w.online) - 1) / 2) * fedBy(s.plan, w, id));
+  callOut(s, id, n);
+  const stands = n.captain === 'hidden' && ring >= 2 && stillStand(s.plan, w, id) > 0;
   for (const c of n.camps) {
-    // How many it is meant to have follows who is about, but never under somebody's eyes.
+    // How many it is meant to have changes, but never under somebody's eyes.
     if (c.men === c.full && people === 0) c.men = c.full = full;
-    if (c.men >= c.full || now - c.hitAt < (c.men === 0 ? (keep ? WAR.keep.refill : WAR.camp.fallenFor) : WAR.camp.rallyAfter)) continue;
-    if (n.camps.reduce((m, o) => m + o.men, 0) + 1 > have) continue;
-    // In the stronghold the next ones stand ready behind the wall.
-    if (keep && c.men === 0) c.men = c.full; else c.men++;
+    if (c.men >= c.full || now - c.hitAt < (c.men === 0 ? (stands ? WAR.troops.refill[ring]! : WAR.camp.fallenFor) : WAR.camp.rallyAfter)) continue;
+    if (n.camps.reduce((m, o) => m + o.men, 0) + 1 > have * force(w)) continue;
+    // Deeper in the land the next ones stand ready.
+    if (stands && c.men === 0) c.men = Math.min(c.full, Math.max(2, Math.floor(have * force(w)))); else c.men++;
     c.hitAt = now - (WAR.camp.rallyAfter - WAR.camp.rallyEach);
   }
   weigh(n);
   if (n.captain === 'out' && ((n.until !== null && now >= n.until) || (quiet && n.weak < 0.6 && people === 0))) { n.captain = 'hidden'; n.until = null; for (const c of n.camps) c.men = Math.max(c.men, Math.ceil(c.full / 2)); weigh(n); s.news.push({ t: 'rallied', node: id }); }
 }
-const lastDoors = (plan: FrontPlan, w: War, id: NodeId): number => linksOf(plan, id).filter((l) => !isOurs(w.nodes[l.to])).length;
-const fedBy = (plan: FrontPlan, w: War, id: NodeId): number => (nodeOf(plan, id).ring === 4 ? 1 + lastDoors(plan, w, id) * WAR.keep.fed : 1);
-/** All camps down: whoever commands there shows himself. In the stronghold only when nothing comes up any road to him any more. */
+const doors = (plan: FrontPlan, id: NodeId): NodeId[] => linksOf(plan, id).map((l) => l.to);
+const fedBy = (plan: FrontPlan, w: War, id: NodeId): number => (nodeOf(plan, id).ring === 4 ? 1 + doors(plan, id).filter((o) => !isOurs(w.nodes[o])).length * WAR.keep.fed : 1);
+/** Why he stays inside although his camps are down; null: he comes. */
+export function whyInside(plan: FrontPlan, w: War, id: NodeId): 'fed' | 'rams' | 'men' | null {
+  if (nodeOf(plan, id).ring === 4) { if (doors(plan, id).some((o) => !isOurs(w.nodes[o]))) return 'fed'; if (doors(plan, id).some((o) => (w.nodes[o].plots.workshop ?? 0) < 1)) return 'rams'; }
+  return stillStand(plan, w, id) > 0 ? 'men' : null;
+}
+/** All camps down: whoever commands there shows himself. */
 function callOut(s: Step, id: NodeId, n: NodeWar): void {
-  if (n.captain !== 'hidden' || n.camps.some((c) => c.men > 0) || (ringOf(s, id) === 4 && (lastDoors(s.plan, s.w, id) > 0 || (s.w.budget[id] ?? 0) > WAR.keep.last))) return;
+  if (n.captain !== 'hidden' || n.camps.some((c) => c.men > 0) || whyInside(s.plan, s.w, id) !== null) return;
   n.captain = 'out'; n.until = s.now + WAR.captain.outFor;
   s.news.push({ t: 'captainOut', node: id });
 }
@@ -91,10 +101,10 @@ function backToThem(s: Step, id: NodeId, strong: number): void {
 /** Troops of the neighbours who still belong to them, for as many as are wanted. What comes here is missing there. */
 function draw(s: { plan: FrontPlan; w: War }, id: NodeId, want: number): { men: number; from: NodeId[] } {
   const from = linksOf(s.plan, id).map((l) => l.to).filter((o) => s.w.nodes[o].phase === 'enemy' && (s.w.budget[o] ?? 0) >= 1).sort((a, b) => (s.w.budget[b] ?? 0) - (s.w.budget[a] ?? 0)).slice(0, 2);
-  let men = 0;
-  for (const o of from) { const take = Math.min(Math.ceil((want - men) / (o === from[0] ? from.length : 1)), Math.floor(s.w.budget[o]!)); s.w.budget[o]! -= take; men += take; }
+  const f = force(s.w); let men = 0;
+  for (const o of from) { const take = Math.min((want - men) / f / (o === from[0] ? from.length : 1), s.w.budget[o]!); s.w.budget[o]! -= take; men += take * f; }
   // A few always come out of the hills: a banner nobody shakes at would be no deed.
-  return { men: Math.max(2, men), from };
+  return { men: Math.max(2, Math.round(men)), from };
 }
 function waveMen(s: Step, id: NodeId, k: number): number {
   const list = WAR.waves.men[ringOf(s, id)]!, people = Math.max(1, s.a.near?.[id] ?? 1);
@@ -139,7 +149,7 @@ function lose(s: Step, id: NodeId, n: NodeWar): void {
   backToThem(s, id, 0.7);
   for (const k of Object.keys(n.plots) as PlotKind[]) n.plots[k] = Math.round(n.plots[k]! * 50) / 100;
   for (const g of Object.keys(n.goods) as Good[]) n.goods[g] = Math.floor(n.goods[g]! / 2);
-  w.budget[id] = Math.min(WAR.troops.most[ringOf(s, id)]!, left + 8);
+  w.budget[id] = Math.min(WAR.troops.most[ringOf(s, id)]!, left / force(w) + 8);
   w.restUntil = Math.max(w.restUntil, now + 2 * restFor(w));
   // They have what they wanted, and grow easy for a while.
   w.alert *= 0.8; n.alert *= 0.6;
@@ -242,8 +252,8 @@ function layAmbush(s: Step, c: ConvoyWar, luck: number): void {
   if (!near.length || w.online === 0) return;
   const alert = Math.max(w.alert, w.nodes[to].alert) / 100, p = (WAR.ambush.least + (WAR.ambush.most - WAR.ambush.least) * alert) * luck;
   if (roll(w) >= p) return;
-  const from = near[Math.floor(roll(w) * near.length)]!, men = Math.min(w.budget[from]! - 1, Math.round(WAR.ambush.men[tierAt(plan, w, from)] * (1 + Math.min(6, w.online - 1) * WAR.ambush.perPerson)));
-  w.budget[from]! -= men;
+  const from = near[Math.floor(roll(w) * near.length)]!, men = Math.min(Math.floor((w.budget[from]! - 1) * force(w)), Math.round(WAR.ambush.men[tierAt(plan, w, from)] * (1 + Math.min(6, w.online - 1) * WAR.ambush.perPerson)));
+  w.budget[from]! -= men / force(w);
   c.ambush = { at: c.length * between(w, WAR.ambush.from, WAR.ambush.to), men, from, out: false };
 }
 const what = (c: ConvoyWar): 'pioneers' | 'supply' => (c.kind === 'pioneers' ? 'pioneers' : 'supply');
@@ -289,7 +299,7 @@ function arrive(s: Step, c: ConvoyWar, id: NodeId): void {
     s.news.push({ t: 'supplied', node: id, from: c.from });
     return;
   }
-  if (!c.hostile || !isOurs(n)) { const at = n.phase === 'enemy' ? id : c.from; w.budget[at] = Math.min(WAR.troops.most[ringOf(s, at)]!, (w.budget[at] ?? 0) + c.count); return; }
+  if (!c.hostile || !isOurs(n)) { const at = n.phase === 'enemy' ? id : c.from; w.budget[at] = Math.min(WAR.troops.most[ringOf(s, at)]!, (w.budget[at] ?? 0) + c.count / (c.hostile ? force(w) : 1)); return; }
   const party = Math.round(c.count);
   Object.assign(n, { phase: 'contested', since: now, until: null, contest: { why: 'keeping', planted: true, wave: 1, of: 1, left: party, nextAt: now + WAR.waves.every, hold: 1, from: [c.from] } } satisfies Partial<NodeWar>);
   s.news.push({ t: 'planted', node: id, why: 'keeping' });
@@ -330,7 +340,7 @@ function attack(s: Step): void {
     if (!from) continue;
     const tier = tierNow(from);
     if (roll(w) >= WAR.attack.perMinute[tier] * (night ? 0.5 : 1)) continue;
-    const people = Math.max(1, w.online), men = Math.min(Math.floor(w.budget[from]! * WAR.attack.share), Math.round(WAR.attack.men[tier] * (0.75 + Math.min(12, people) * WAR.attack.perPerson)));
+    const people = Math.max(1, w.online), men = Math.min(Math.floor(w.budget[from]! * WAR.attack.share * force(w)), Math.round(WAR.attack.men[tier] * (0.75 + Math.min(12, people) * WAR.attack.perPerson)));
     if (men < 3) continue;
     launch(s, from, to, men);
     return;
@@ -338,7 +348,7 @@ function attack(s: Step): void {
 }
 function launch(s: Step, from: NodeId, to: NodeId, men: number): void {
   const { w, now } = s;
-  w.budget[from]! -= men;
+  w.budget[from] = Math.max(0, w.budget[from]! - men / force(w));
   const c = send(s, { kind: men >= 14 ? 'siege' : 'warband', ours: false, from, via: [to], count: men, guard: 0, load: {}, hostile: true });
   w.restUntil = now + (w.online === 0 ? WAR.attack.night : restFor(w));
   s.news.push({ t: 'marching', from, to, men, convoy: c.id });
@@ -356,12 +366,13 @@ export type Deed =
   /** By hand of whoever tries it out, or of the game master. */
   | { t: 'phase'; node: NodeId; to: NodeWar['phase'] } | { t: 'attack'; to: NodeId; men?: number } | { t: 'alert'; n: number } | { t: 'raid'; convoy?: number };
 
+export const INSIDE = { fed: 'He sits behind his walls as long as a road still feeds him.', rams: 'His gate wants rams. Both places before it need a workshop.', men: 'He still has men to send. They will be here in a moment.' } as const;
 /** Why nobody can plant a banner there; null: go on. */
 export function whyNotPlant(plan: FrontPlan, w: War, id: NodeId): string | null {
   const n = w.nodes[id];
   if (isOurs(n) || n.phase === 'staging') return 'Our banner stands here already.';
   if (n.contest?.planted) return 'It stands. Hold it.';
-  if (n.phase !== 'contested') return n.captain === 'out' ? 'Not while their captain is on his feet.' : n.camps.some((c) => c.men > 0) ? 'Not while their camps stand.' : 'He sits behind his walls as long as a road still feeds him and he has men to send.';
+  if (n.phase !== 'contested') return n.captain === 'out' ? 'Not while their captain is on his feet.' : n.camps.some((c) => c.men > 0) ? 'Not while their camps stand.' : INSIDE[whyInside(plan, w, id) ?? 'men'];
   if (!yardFor(plan, w, id)) return linksOf(plan, id).some((l) => isOurs(w.nodes[l.to])) ? 'Wagons this far out come from a place with walls. Build up the one behind us first.' : 'No wagon would ever get here. Take a place next to one of ours first.';
   return null;
 }
@@ -374,7 +385,7 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
       stirUp(plan, w, d.node, WAR.alert.man, now);
       if (n.phase !== 'enemy' || !c || c.men === 0) break;
       c.men = Math.max(0, c.men - (d.worth ?? 1)); c.hitAt = now;
-      w.budget[d.node] = Math.max(0, (w.budget[d.node] ?? 0) - (d.worth ?? 1));
+      w.budget[d.node] = Math.max(0, (w.budget[d.node] ?? 0) - (d.worth ?? 1) / force(w));
       weigh(n);
       if (c.men > 0) break;
       stirUp(plan, w, d.node, WAR.alert.camp, now);
@@ -418,21 +429,21 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
     case 'alert': w.alert = Math.max(0, Math.min(100, d.n)); for (const id of NODE_IDS) w.nodes[id].alert = Math.min(w.nodes[id].alert, w.alert); break;
     case 'attack': { const from = linksOf(plan, d.to).map((l) => l.to).filter((o) => w.nodes[o].phase === 'enemy').sort((x, y) => (w.budget[y] ?? 0) - (w.budget[x] ?? 0))[0]; if (from && isOurs(w.nodes[d.to])) { const men = d.men ?? 6; w.budget[from] = Math.max(men, w.budget[from] ?? 0); launch(s, from, d.to, men); } break; }
     case 'raid': { const c = d.convoy === undefined ? w.convoys.find((o) => o.ours && !o.ambush) : w.convoys.find((o) => o.id === d.convoy); if (c?.ours) c.ambush = { at: Math.min(c.length - 20, c.at + 25), men: 3, from: c.via[0]!, out: false }; break; }
-    case 'phase': force(s, d.node, d.to); break;
+    case 'phase': setPhase(s, d.node, d.to); break;
   }
   return { war: w, news };
 }
 /** Whoever lends a hand in a yard: `WAR.loading.goods` of it, and only a third of the waiting is left. */
 function hurry(s: Step, yard: NodeId, much: number): void {
   for (const id of NODE_IDS) {
-    const l = s.w.nodes[id].loading;
+    const l = s.w.nodes[id].loading, least = WAR.loading.least[ringOf(s, id)]!;
     if (!l || l.from !== yard || l.convoy !== null) continue;
     const counts = Math.min(much, Math.max(0, WAR.loading.goods - l.given));
-    l.given += much; l.done = Math.min(1, l.done + (counts / WAR.loading.goods) * (1 - WAR.loading.least));
+    l.given += much; l.done = Math.min(1, l.done + (counts / WAR.loading.goods) * (1 - least));
   }
 }
 /** Whatever it was: from now on it is this. */
-function force(s: Step, id: NodeId, to: NodeWar['phase']): void {
+function setPhase(s: Step, id: NodeId, to: NodeWar['phase']): void {
   const { w, now } = s, n = w.nodes[id];
   w.convoys = w.convoys.filter((c) => c.via.at(-1) !== id || (c.ours && c.kind !== 'pioneers'));
   n.loading = null; n.contest = null;
