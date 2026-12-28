@@ -1,9 +1,10 @@
 import { createUnderland, digCave, onSheet, type CaveDef, type CaveSpot, type CaveZone, type Underland } from './index.ts';
 import { UNDERFOLD } from './underfold.ts';
+import { AT_HOME } from '../which.ts';
 export { HEART, POOL } from './underfold.ts';
 
 /** Every cave there is. A new one is a line here (docs/CAVES.md). */
-export const CAVES: readonly CaveDef[] = [UNDERFOLD];
+export const CAVES: readonly CaveDef[] = AT_HOME ? [UNDERFOLD] : [];
 
 const dug = new Map<CaveZone, Underland | null>();
 /** What lies under a land, worked out when somebody first asks. Null: nothing. */

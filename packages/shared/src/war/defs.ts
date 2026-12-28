@@ -1,6 +1,7 @@
 import { hypot } from '../exact.ts';
 import type { RegionId } from '../continent/api.ts';
 import type { HoldDef, HoldId, HoldKind } from './types.ts';
+import { isHere } from '../which.ts';
 
 /**
  * Every hold of the Host on the Aldermark. The spots were found by scripts/war/place.ts (sites of the land, roads,
@@ -11,7 +12,7 @@ interface Row extends Omit<HoldDef, 'feeds'> { from: HoldId | null }
 /** `from`: the hold that sends it bread, boots and orders. */
 const hold = (region: RegionId, kind: HoldKind, id: HoldId, name: string, x: number, z: number, yaw: number, r: number, level: number, from: HoldId | null, more: Pick<HoldDef, 'trade' | 'site'> = {}): Row => ({ id, region, kind, name, x, z, yaw, r, level, from, ...more });
 
-const ROWS: readonly Row[] = [
+const ALL: readonly Row[] = [
   // hollowdown
   hold('hollowdown', 'camp', 'sodden_row', 'Sodden Row', -3630, 3000, -0.18, 26, 10, 'fort_ledger', { site: 'hollowdown_founding' }),
   hold('hollowdown', 'camp', 'rams_loss', 'Ram\'s Loss', -2800, 2520, -1.2, 26, 10, 'fort_ledger', { site: 'hollowdown_founding_2' }),
@@ -212,6 +213,7 @@ const ROWS: readonly Row[] = [
   hold('riven', 'camp', 'shifting_tents', 'Shifting Tents', 3364, -648, -2.22, 26, 50, 'fort_plumbline'),
 ];
 
+const ROWS = ALL.filter((r) => isHere(r.region));
 export const HOLDS: readonly HoldDef[] = ROWS.map(({ from: _, ...h }) => ({ ...h, feeds: ROWS.filter((r) => r.from === h.id).map((r) => r.id) }));
 const byId = new Map(HOLDS.map((h) => [h.id, h])), from = new Map(ROWS.map((r) => [r.id, r.from]));
 export const holdDef = (id: HoldId): HoldDef | undefined => byId.get(id);

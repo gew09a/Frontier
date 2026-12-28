@@ -2,6 +2,7 @@ import { WALL, createCollisionWorld, type Bounds, type Collider, type CollisionW
 import type { EnemyId } from './data/enemies.ts';
 import type { Doing } from './data/pastimes.ts';
 import { wallIn } from './continent/walls.ts';
+import { WORLD } from './which.ts';
 import { CONTINENT_BOUNDS, CONTINENT_CLIMB, contHeight, createLandCollision, siteById, waterAt } from './continent/index.ts';
 import { NODES } from './data/nodes.ts';
 import { FRONTIER_BOUNDS, frontierHeight } from './frontier/terrain.ts';
@@ -141,10 +142,10 @@ export const BRIARVALE: ZoneDef = {
 /** The Aldermark. Far too big to list: what stands and lives there is worked out per cell when somebody comes near. */
 export const CONTINENT: ZoneDef = {
   id: 'continent',
-  name: 'The Aldermark',
+  name: WORLD.land,
   bounds: CONTINENT_BOUNDS,
   colliders: [],
-  get spawn() { const s = siteById('briarvale_gate') ?? siteById('hollowdown_town')!; return { x: s.x, z: s.z, yaw: s.yaw }; },
+  get spawn() { const s = WORLD.start.map(siteById).find((q) => q)!; return { x: s.x, z: s.z, yaw: s.yaw }; },
   spawns: [],
   height: (x, z) => landBelow()?.height(x, z) ?? contHeight(x, z),
   underland: landBelow,

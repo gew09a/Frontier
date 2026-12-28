@@ -1,3 +1,4 @@
+export * from './which.ts';
 export * from './constants.ts';
 export * from './rng.ts';
 export * from './world.ts';
