@@ -22,6 +22,8 @@ export interface Foundry {
   /** Do some of it here, if nobody helps or somebody is waiting. True while there is more to do here. */
   work(until: number, waiting: boolean): boolean;
   readonly under: number;
+  /** Its shapes are carved, and heavy. */
+  readonly carving: boolean;
   dispose(): void;
 }
 /** Triangles made in one go. */
@@ -68,7 +70,7 @@ export function createFoundry(helper: ((carving: boolean) => Worker) | null = ty
     worker.onerror = (e) => { quit(e.message); };
   } catch (err) { worker = null; console.warn('models are cast without help:', err); }
   return {
-    get under() { return orders.size; },
+    get under() { return orders.size; }, carving,
     cast(kind, v, d, done) { orders.set(next, { o: { n: next, kind, v, d }, done, sent: false }); next++; feed(); },
     work(until, waiting) {
       if (worker && !waiting && !job) return false;

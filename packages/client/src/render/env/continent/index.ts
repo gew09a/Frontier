@@ -87,7 +87,7 @@ const HASTE_MS = 26, HASTE_MOST = 400;
 
 /** The land that is drawn, and what grows on it. Left out: the one that is installed, with a worker's help. */
 export interface ContinentSource { land: Land; trees(cx: number, cz: number): readonly ScatterProp[]; /** Who does the heavy work. Left out: this side does all of it. */ labour?: Labour; /** Who casts the models. Left out: this side. */ foundry?: Foundry }
-const installed = (): ContinentSource => ({ land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter, labour: landLabour(), foundry: createFoundry(undefined, false) });
+const installed = (): ContinentSource => ({ land: theLand(), trees: (cx, cz) => cellGround(cx, cz).scatter, labour: landLabour(), foundry: createFoundry() });
 
 export function* continentSteps(zone: ZoneDef, source: ContinentSource = installed()): Steps<ContinentEnvironment> {
   const object = new THREE.Group(), { land } = source, last = new THREE.Vector3(1e9, 0, 0);
