@@ -1,5 +1,6 @@
-import type { DungeonGround, RoomDef } from '@frontier/shared';
+import { onSheet, type DungeonGround, type RoomDef } from '@frontier/shared';
 import type { Closed } from '../../../../contracts.ts';
+import { SOLID_INSIDE, touches } from '../../../closed.ts';
 import type { Field } from './field.ts';
 import { footed, lintelTop, wallDeep, wallTop } from './rooms.ts';
 
@@ -20,9 +21,9 @@ export function closedIn(f: Field, g: DungeonGround, roomOf: (id: string) => Roo
     for (let i = Math.floor((Math.min(w.ax, w.bx) - e) / CELL); i <= Math.floor((Math.max(w.ax, w.bx) + e) / CELL); i++) for (let j = Math.floor((Math.min(w.az, w.bz) - e) / CELL); j <= Math.floor((Math.max(w.az, w.bz) + e) / CELL); j++) { const k = i * 8192 + j, list = grid.get(k); if (list) list.push(s); else grid.set(k, [s]); }
   };
   for (const t of g.tiers) { for (const w of footed(t)) if (w.kind === 'wall') put(w, Math.min(w.ya, w.yb) - 0.5, wallTop(w, roomOf(w.room), seed), wallDeep(g.tiers, w)); for (const l of t.lintels) put(l, l.from, lintelTop(l, roomOf(l.room)), 0.9); }
-  return { leans: 0.35, air(_world, x, z, thick, out) {
-    const eye = at.y + 1.7, keep = thick + 0.35; let floor = -999, over = Infinity, room: RoomDef | null = null;
-    for (const t of g.tiers) { const s = t.at(x, z); if (!s) continue; if (s.y > at.y + 1.2) over = Math.min(over, s.y); else if (s.y > floor) { floor = s.y; room = s.room; } }
+  return { leans: 0.35, air(world, x, z, thick, out) {
+    const eye = at.y + 1.7, keep = thick + 0.35; let floor = -999, over = Infinity, sheet = 0, room: RoomDef | null = null;
+    for (const t of g.tiers) { const s = t.at(x, z); if (!s) continue; if (s.y > at.y + 1.2) over = Math.min(over, s.y); else if (s.y > floor) { floor = s.y; room = s.room; sheet = t.sheet; } }
     let lo: number, hi: number, y = eye;
     if (room && eye - floor < 5) {
       lo = floor + thick; y = Math.max(eye, floor + HEAD);
@@ -43,6 +44,14 @@ export function closedIn(f: Field, g: DungeonGround, roomOf: (id: string) => Roo
       const t = dx * s.ux + dz * s.uz; if (t < -0.05 || t > s.long + 0.05 || s.hi < lo || s.lo > hi) continue;
       // Over it or under it, on whichever side of it the eye is; before it there is nothing.
       if (eye > s.hi + thick) lo = Math.max(lo, s.hi + thick); else if (eye < s.lo - thick) hi = Math.min(hi, s.lo - thick); else { out.lo = 1; out.hi = 0; return; }
+    }
+    // Houses and whatever else is as broad as one: they stand on the ground as things, and only the ground of the game knows them. What is slender opens instead (stone.ts).
+    const sx = onSheet(x, sheet);
+    if (world.query) for (const c of world.query(sx, z, thick)) {
+      const door = c.tag !== undefined && c.tag !== 'wall' && SOLID_INSIDE.test(c.tag);
+      if (c.tag === 'wall' || c.h < 2.6 || (!door && (c.k === 'circle' ? c.r < 1.9 : Math.max(c.hx, c.hz) < 2)) || !touches(c, sx, z, thick)) continue;
+      const foot = c.y ?? g.height(x, z), top = foot + c.h;
+      if (eye > top + thick) lo = Math.max(lo, top + thick); else if (eye > foot - 0.5) { out.lo = 1; out.hi = 0; return; }
     }
     out.lo = Math.max(lo, water(x, z) + thick); out.hi = hi;
   } };
