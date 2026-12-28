@@ -32,7 +32,9 @@ const HOUSES: Readonly<Record<string, (v: number) => HouseSpec>> = {
   f: (v) => ({ w: 8.2, d: 5.2, wall: 9.6, rise: 3, floor: 3, jetty: 0.34, gableFront: false, footing: 0.8, shutter: null, plaster: WASH[(v + 2) % 4]!, roof: { kind: 'slate', color: slate[(v + 1) % 4]!, over: 0.36, ends: 0.3 }, doorX: -2.6, windows: [[0, 1.9], [2.6, 1.9], [-2.6, 4.5], [0.2, 4.5], [2.7, 4.5], [-2.5, 7.8], [1.3, 7.8]], side: [[0, 4.5], [0, 7.8]], chimney: [2.7, -0.8, 13.4] }),
 };
 /** Where the water has stood: everything below it goes dark and green. And old houses lean. */
-const sunk = (prop: Prop, v: number, high: number): Prop => { const lean = (v % 2 ? 1 : -1) * (0.012 + 0.006 * v); return prop.map((q) => ({ poly: warp(q.poly, (x, y, z) => [x + y * lean + Math.max(0, y - 5) * lean * 1.6, y, z + y * lean * 0.5]), paint: q.paint.glow || q.paint.surf === 'slate' ? q.paint : { ...q.paint, fade: [-0.2, high, 0.42] as const } })); };
+/** Light in the town is candle light through old glass, and it is the only warm thing in the valley. One attic behind Tallow Lane knows better. */
+const home: Paint = { c: (f) => ['#ffb650', '#ffc467', '#ff9f3c'][f.g % 3]!, glow: 1, v: 0.06, top: 0, surf: 'none' };
+const sunk = (prop: Prop, v: number, high: number): Prop => { const lean = (v % 2 ? 1 : -1) * (0.012 + 0.006 * v); return prop.map((q) => ({ poly: warp(q.poly, (x, y, z) => [x + y * lean + Math.max(0, y - 5) * lean * 1.6, y, z + y * lean * 0.5]), paint: q.paint.glow ? home : q.paint.surf === 'slate' ? q.paint : { ...q.paint, fade: [-0.2, high, 0.42] as const } })); };
 const town = (k: keyof typeof HOUSES): Piece => ({ variants: 4, bake: true, hide: 400, lod: 46,
   build: (v) => sunk(house(HOUSES[k]!(v), 0), v, 2.6), plain: (v) => sunk(house(HOUSES[k]!(v), 1), v, 2.6) });
 

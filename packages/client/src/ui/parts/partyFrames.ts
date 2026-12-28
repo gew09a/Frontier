@@ -3,6 +3,8 @@ import type { ActionId } from '../../input/bindings.ts';
 import type { PartyMemberView } from '../../game/party/partyState.ts';
 import { div, flagOf, h, keepFocusOut, numberOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
+import { headingOf } from '../logic/compass.ts';
+import { mateWord } from '../logic/mates.ts';
 import type { Part, Ui } from '../ui.ts';
 import { createAuraBar } from './auras.ts';
 import { createGauge } from './gauge.ts';
@@ -16,7 +18,7 @@ const matters = (a: WireAura): boolean => { const d = AURAS[a.id]; return !!d &&
 
 /** The others in my party. Mine is the big frame at the bottom. A click targets, a right click asks what else. */
 export function createPartyFrames(ui: Ui): Part {
-  const { state, intents, bus } = ui.g;
+  const { state, intents, bus, camera } = ui.g;
   const el = div('party', ui.layers.dock);
   const rows = Array.from({ length: PARTY_MAX - 1 }, (_, i) => {
     const b = h('button', 'pm', el, { type: 'button', tabindex: '-1' });
@@ -37,7 +39,7 @@ export function createPartyFrames(ui: Ui): Part {
   return {
     update(dt, now, srv) {
       const list = state.party?.members, me = state.me;
-      const slow = now >= next;
+      const slow = now >= next, heading = slow && list ? headingOf(camera.matrixWorld.elements) : 0;
       if (slow) {
         next = now + 150;
         hunted = new Set();
@@ -63,7 +65,7 @@ export function createPartyFrames(ui: Ui): Part {
         r.dead(dead); r.away(m.id === null); r.far(m.id !== null && dist > REACH_M);
         r.target(m.id !== null && state.targetId === m.id);
         r.aimed(m.id !== null && hunted.has(m.id));
-        r.word(m.id === null ? 'away' : dead ? 'dead' : !m.here ? 'elsewhere' : !e ? 'far off' : '');
+        if (slow) r.word(mateWord({ ...m, dead }, me, heading, !!e));
         if (slow) harm[i] = e ? e.auras.filter(matters) : [];
         r.auras.update(harm[i] ?? NONE, srv);
       }

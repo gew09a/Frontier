@@ -9,15 +9,15 @@ import type { Look, Outline, Rgb } from './types.ts';
 /** The Drowned Abbey: a valley between cliffs, with a river for a sky. Green is only in the river's own light; stone is pale and rather warm, the town brown and amber, the air grey and blue. */
 const VALLEY: Outline = [[38, 136], [20, 138], [2, 136], [-20, 132], [-38, 136], [-60, 134], [-80, 129], [-97, 121], [-109, 110], [-114, 96], [-108, 84], [-113, 71], [-108, 58], [-103, 49], [-107, 36], [-104, 22], [-113, 10], [-117, -16], [-111, -32], [-114, -50], [-110, -66], [-116, -82], [-113, -102], [-106, -116], [-107, -130], [-92, -131], [-70, -124], [-50, -130], [-24, -124], [-8, -127], [14, -120], [36, -123], [52, -116], [67, -114], [71, -98], [66, -82], [68, -66], [66, -52], [74, -42], [86, -26], [97, -16], [100, 12], [106, 28], [102, 44], [104, 60], [95, 72], [86, 78], [83, 90], [84, 102], [74, 107], [62, 104], [57, 112], [56, 121], [50, 130]];
 const AMBER: Rgb = [1, 0.56, 0.2], CANDLE: Rgb = [1, 0.64, 0.3], TEAL: Rgb = [0.3, 0.95, 0.9], RIVER: Rgb = [0.62, 0.86, 0.76];
-const AIR = '#50616a';
+const AIR = '#42575d';
 
 export const ABBEY_LOOK: Look = {
   districts: {
-    vines: { above: [0.62, 0.72, 0.68], beside: [0.32, 0.38, 0.39], below: [0.20, 0.22, 0.21], haze: AIR, thick: 0.0034, mist: { thick: 0.006, top: 0, thins: 0.11 } },
+    vines: { above: [0.62, 0.72, 0.68], beside: [0.32, 0.38, 0.39], below: [0.20, 0.22, 0.21], haze: AIR, thick: 0.0026, mist: { thick: 0.006, top: 0, thins: 0.11 } },
     steps: { above: [0.20, 0.19, 0.17], beside: [0.17, 0.16, 0.145], below: [0.13, 0.12, 0.11], haze: '#2b2a26', thick: 0.012 },
-    town: { above: [0.50, 0.58, 0.55], beside: [0.27, 0.30, 0.30], below: [0.20, 0.19, 0.17], haze: AIR, thick: 0.0038, mist: { thick: 0.008, top: 0, thins: 0.13 } },
-    mere: { above: [0.52, 0.62, 0.62], beside: [0.28, 0.34, 0.37], below: [0.16, 0.20, 0.22], haze: AIR, thick: 0.0034, mist: { thick: 0.012, top: -1, thins: 0.16 } },
-    abbey: { above: [0.54, 0.62, 0.60], beside: [0.30, 0.34, 0.35], below: [0.20, 0.21, 0.21], haze: AIR, thick: 0.0036, mist: { thick: 0.006, top: 1, thins: 0.12 } },
+    town: { above: [0.50, 0.58, 0.55], beside: [0.27, 0.30, 0.30], below: [0.20, 0.19, 0.17], haze: AIR, thick: 0.0028, mist: { thick: 0.008, top: 0, thins: 0.13 } },
+    mere: { above: [0.52, 0.62, 0.62], beside: [0.28, 0.34, 0.37], below: [0.16, 0.20, 0.22], haze: AIR, thick: 0.0026, mist: { thick: 0.012, top: -1, thins: 0.16 } },
+    abbey: { above: [0.54, 0.62, 0.60], beside: [0.30, 0.34, 0.35], below: [0.20, 0.21, 0.21], haze: AIR, thick: 0.0026, mist: { thick: 0.006, top: 1, thins: 0.12 } },
     library: { above: [0.42, 0.38, 0.29], beside: [0.31, 0.28, 0.22], below: [0.24, 0.21, 0.16], haze: '#4a4334', thick: 0.006 },
     church: { above: [0.30, 0.34, 0.38], beside: [0.21, 0.24, 0.27], below: [0.16, 0.17, 0.18], haze: '#36444d', thick: 0.0065 },
     fall: { above: [0.46, 0.58, 0.58], beside: [0.28, 0.37, 0.38], below: [0.20, 0.30, 0.30], haze: '#4a6468', thick: 0.006 },
@@ -35,7 +35,7 @@ export const ABBEY_LOOK: Look = {
     dead: { x: 1, z: -34, rows: 10, turn: 0.135, near: 12, far: 172, gap: 4.4, tall: 3.1, taken: 0.86 },
   },
   falls: [{ x: 22, z: -88, top: 56, foot: -9, r: 3.1, pale: '#dcefe9', dark: '#6f9694', glow: '#2f8f8a', reach: 40, pool: { id: 'bell', full: 7.9, choked: -8.78 } }],
-  key: { dir: [0.34, -1, -0.42], hue: [1.15, 1.32, 1.20], mid: [-6, 0, 2], half: 158 },
+  key: { dir: [0.34, -1, -0.42], hue: [1.6, 1.78, 1.56], mid: [-6, 0, 2], half: 158 },
   works: CHURCH,
   // Every niche had a flame until there was nobody left to light one: along the south side they go out, one by one.
   niches: [{ rooms: ['rows', 'empty_rows'], rows: 4, high: 1.18, stone: STONES.blue, lit: (x, z) => (z > -150 && x > -24 ? 0 : z < -200 ? Math.max(0, Math.min(0.94, (6 - x) / 9)) : 0.94), taken: (x, z) => (z > -150 && x > -24 ? 0.12 : 0.95) }],
@@ -47,7 +47,8 @@ export const ABBEY_LOOK: Look = {
     ...([[-22, 40], [-2, 45], [5, 28], [-46, 41], [-66, 44], [30, 38], [-30, 55], [10, 60], [-55, 60], [-14, 17], [-42, 21], [22, 12], [36, 60], [-80, 50]] as const).map(([x, z]) => ({ x, z, up: 2.6, hue: AMBER, k: 1.7, reach: 15, flame: 0.9 })),
     ...([[80, 8], [73, -17], [56, -21], [38, -30], [66, -16]] as const).map(([x, z]) => ({ x, z, up: 2.4, hue: AMBER, k: 1.9, reach: 15, flame: 1.1 })),
     ...([[-34.8, -94.6], [-34.8, -80.4], [-20.2, -94.6], [-20.2, -80.4], [-5.6, -94.6], [-5.6, -80.4], [50, -92], [60, -98]] as const).map(([x, z]) => ({ x, z, up: 2.2, hue: CANDLE, k: 1.6, reach: 14, flame: 0.7 })),
-    ...([[-2, -47, 1.8], [1.6, -47.4, 1.8], [0, -55, 1.8], [6.6, -56.4, 1.4], [-7.4, -50, 2.8]] as const).map(([x, z, up]) => ({ x, z, up, hue: CANDLE, k: 1.8, reach: 13, flame: 0.7 })),
+    // In the Washing House one lamp hangs over the work; everything else there is the river, through the small door.
+    { x: 0.4, z: -47.4, up: 2.7, hue: CANDLE, k: 2.6, reach: 11, flame: 0.7 }, { x: 1, z: -31.4, at: 8, hue: [0.72, 1, 0.92], k: 2.4, reach: 18 }, { x: 0.7, z: -41.4, up: 1.5, hue: [0.72, 1, 0.92], k: 2.2, reach: 10 },
     // Three candles in each stone of the Quiet Rows, none where the beds are empty; and what comes down on Orla through the rock.
     ...([[-35, -134], [-33.0, -144.5], [-36.0, -162.6], [-38.5, -174.3], [-33.8, -190.5], [-18.7, -198.1], [-2.2, -200.3], [11.2, -199.1], [25.6, -197.0], [38, -204]] as const).map(([x, z]) => ({ x, z, up: 1.9, hue: CANDLE, k: 2.6, reach: 17, flame: 0.9 })),
     { x: 42, z: -186, at: 8, hue: RIVER, k: 2, reach: 38 }, { x: 44, z: -172, at: -5, hue: TEAL, k: 0.5, reach: 24 },

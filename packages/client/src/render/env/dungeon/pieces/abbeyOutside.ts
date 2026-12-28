@@ -15,7 +15,7 @@ interface Shell {
   at: Pt; outline: readonly Pt[];
   /** Heights over the foot of the piece: where the wall begins, its eaves, how much the roof rises. */
   from: number; eaves: number; rise: number;
-  windows?: { sill: number; w: number; h: number; every: number; lit: number }; buttress?: number;
+  windows?: { /** Seen from within only where this says so; elsewhere somebody has nailed boards over them. */ within?: (x: number, z: number) => boolean; sill: number; w: number; h: number; every: number; lit: number }; buttress?: number;
   /** Doorways: place in the world, width, height to where the arch springs, and how high its sill is. */
   doors?: readonly (readonly [x: number, z: number, w: number, spring: number, sill?: number])[];
   /** It has slid: radians about the x axis, about the line z = `hinge`. */
@@ -66,7 +66,7 @@ function beneath(s: readonly Pt[], eaves: number, rise: number, d: Detail, seed:
 }
 
 function shell(o: Shell, d: Detail): Prop {
-  const s = pushed(o.outline, 1).map(([x, z]): Pt => [x - o.at[0], z - o.at[1]]), n = s.length, walls: Poly[] = [], cut: Poly[] = [], panes: Poly[] = [], blind: Poly[] = [], within: Poly[] = [], q = dice(o.seed), T = 0.45;
+  const s = pushed(o.outline, 1).map(([x, z]): Pt => [x - o.at[0], z - o.at[1]]), n = s.length, walls: Poly[] = [], cut: Poly[] = [], panes: Poly[] = [], blind: Poly[] = [], within: Poly[] = [], boarded: Poly[] = [], q = dice(o.seed), T = 0.45;
   for (let i = 0; i < n; i++) {
     const [ax, az] = s[i]!, [bx, bz] = s[(i + 1) % n]!, len = Math.hypot(bx - ax, bz - az), nx = (bz - az) / len, nz = -(bx - ax) / len, yaw = Math.atan2(nx, nz), mx = (ax + bx) / 2, mz = (az + bz) / 2, put = (w: Poly): Poly => xf(w, { r: [0, yaw, 0], p: [mx, 0, mz] });
     // x runs along the wall, z out of it.
@@ -78,13 +78,13 @@ function shell(o: Shell, d: Detail): Prop {
     for (const e of doors) { if (e.sill > o.from + 1) walls.push(put(wall(e.u - e.w / 2, e.u + e.w / 2, 1, () => o.from, () => e.sill, -T, T))); if (!d) for (const r of [0, 1]) cut.push(...archStones(e.w + r * 0.6, e.sill + e.spring, T + 0.1 - r * 0.06, 0.3, 0.5, 7).map((c) => put(xf(c, { p: [e.u, 0, 0] }))), ...[-1, 1].map((k) => put(xf(loft([{ y: e.sill - 0.2, r: 0.26 }, { y: e.sill + 0.3, r: 0.19 }, { y: e.sill + e.spring - 0.25, r: 0.18 }, { y: e.sill + e.spring, r: 0.28 }], { n: 7 }), { p: [e.u + k * (e.w / 2 + 0.14 + r * 0.3), 0, T + 0.12 - r * 0.06] })))); }
     const w = o.windows;
     if (w && len > w.every * 0.9) { const m = Math.max(1, Math.floor((len - 1.6) / w.every)); for (let k = 0; k < m; k++) { const x = (k - (m - 1) / 2) * w.every; if (doors.some((e) => Math.abs(e.u - x) < e.w / 2 + w.w / 2 + 0.4 && e.sill + e.spring + apex(e.w) > w.sill)) continue; const spring = w.sill + w.h, lit = q() < w.lit; (lit ? panes : blind).push(put(wall(x - w.w / 2, x + w.w / 2, d ? 2 : 6, () => w.sill, (u) => spring + pointed(w.w, u - x), T - 0.1, T + 0.03)));
-      within.push(put(wall(x - w.w / 2, x + w.w / 2, d ? 2 : 6, () => w.sill, (u) => spring + pointed(w.w, u - x), -T - 0.03, -T + 0.1)));
+      (!w.within || w.within(mx + o.at[0], mz + o.at[1]) ? within : boarded).push(put(wall(x - w.w / 2, x + w.w / 2, d ? 2 : 6, () => w.sill, (u) => spring + pointed(w.w, u - x), -T - 0.03, -T + 0.1)));
       if (d) continue; cut.push(...archStones(w.w, spring, T + 0.06, 0.2, 0.24, 5).map((c) => put(xf(c, { p: [x, 0, 0] }))), ...[-1, 1].map((e) => put(xf(block(0.2, w.h, 0.24, { y0: w.sill }), { p: [x + e * (w.w / 2 + 0.1), 0, T + 0.06] }))), put(xf(block(w.w + 0.7, 0.2, 0.42), { p: [x, w.sill - 0.1, T + 0.12] })), put(xf(block(0.09, w.h + apex(w.w) * 0.9, 0.12, { y0: w.sill, bev: 0 }), { p: [x, 0, T + 0.04] }))); } }
     if (o.buttress && len > 5) { const m = Math.max(1, Math.round(len / o.buttress)), h = o.eaves - o.from; for (let k = 0; k <= m; k++) { const x = -len / 2 + (len * k) / m; if (doors.some((e) => Math.abs(e.u - x) < e.w / 2 + 0.7)) continue; walls.push(put(xf(block(0.9, h * 0.52, 1.5, { y0: o.from, bev: d ? 0 : 0.05 }), { p: [x, 0, T + 0.5] })), put(xf(block(0.8, h * 0.36, 0.95, { y0: o.from + h * 0.5, tz: 0.5, bev: d ? 0 : 0.05 }), { p: [x, 0, T + 0.25] }))); } }
     if (!d) cut.push(put(xf(block(len + 0.5, 0.26, 0.5), { p: [0, o.eaves - 0.1, T + 0.05] })), put(xf(block(len + 0.4, 0.3, 0.4, { bev: 0.04 }), { p: [0, o.from + 1.7, T + 0.04] })));
   }
   const out: Prop = [part(join(...walls), stoneOf(o.from, o.seed % 5)), part(hipped(s, o.eaves, o.rise, d, o.seed), { c: (f) => { const c = o.roof ?? '#475057'; return f.g % 9 === 0 ? '#566066' : f.g % 7 === 0 ? '#3b4348' : c; }, v: 0.08, top: 0.08, surf: 'slate' })];
-  if (cut.length) out.push(part(join(...cut), trim)); if (panes.length) out.push(part(join(...panes), glass)); if (blind.length) out.push(part(join(...blind), dark)); if (within.length) out.push(part(join(...within), river)); out.push(...beneath(s, o.eaves, o.rise, d, o.seed));
+  if (cut.length) out.push(part(join(...cut), trim)); if (panes.length) out.push(part(join(...panes), glass)); if (blind.length) out.push(part(join(...blind), dark)); if (within.length) out.push(part(join(...within), river)); if (boarded.length) out.push(part(join(...boarded), { c: (f) => (f.g % 3 ? '#3f3428' : '#4f4232'), v: 0.12, top: 0.05, surf: 'timber' })); out.push(...beneath(s, o.eaves, o.rise, d, o.seed));
   if (!d) { const [a, b] = ridge(s, 4); out.push(part(tube([[a[0], o.eaves + o.rise, a[1]], [(a[0] + b[0]) / 2, o.eaves + o.rise - 0.33, (a[1] + b[1]) / 2], [b[0], o.eaves + o.rise, b[1]]], [0.16], 5), { c: '#5b666c', v: 0.06, surf: 'metal' })); }
   if (!o.slid) return out;
   const { lean, hinge } = o.slid, c = Math.cos(lean), e = Math.sin(lean), h = hinge - o.at[1]; return out.map((k) => part(warp(k.poly, (x, y, z) => (z < h ? [x, y, z] : [x, y * c - (z - h) * e, h + (z - h) * c + y * e])), k.paint));
@@ -92,7 +92,7 @@ function shell(o: Shell, d: Detail): Prop {
 
 const SHELLS: Readonly<Record<string, Shell>> = {
   // The small lit door in its south wall is the one the lines in the sky begin over.
-  abbey_out_washing: { at: [1, -49], outline: WASHING, from: -2.4, eaves: 6.4, rise: 5.4, windows: { sill: 2.6, w: 1.1, h: 1.7, every: 4.4, lit: 0.8 }, buttress: 5.6, doors: [[0.8, -37.6, 2.4, 1.7], [10.6, -52, 3, 2.4], [-8.6, -51, 3, 2.4]], roof: '#4a5258', seed: 21 },
+  abbey_out_washing: { at: [1, -49], outline: WASHING, from: -2.4, eaves: 6.4, rise: 5.4, windows: { within: (x) => x > 8.6, sill: 2.6, w: 1.1, h: 1.7, every: 4.4, lit: 0.8 }, buttress: 5.6, doors: [[0.8, -38, 3.6, 2.2], [10.6, -52, 3, 2.4], [-8.6, -51, 3, 2.4]], roof: '#4a5258', seed: 21 },
   abbey_out_dorter: { at: [-51, -49], outline: DORTER, from: -6, eaves: 4.4, rise: 4, windows: { sill: 1.4, w: 0.8, h: 1.1, every: 3.2, lit: 0.35 }, doors: [[-44.6, -52.4, 2.6, 2]], roof: '#434c50', seed: 32 },
   abbey_out_refectory: { at: [-73, -49], outline: REFECTORY, from: -7, eaves: 8.4, rise: 6.4, windows: { sill: 2.4, w: 1.5, h: 3.6, every: 5, lit: 0.85 }, buttress: 5.4, doors: [[-88, -58, 2.8, 2.2], [-60, -65.4, 2.6, 2.2]], slid: { lean: 0.13, hinge: -54 }, roof: '#4d5559', seed: 43 },
   abbey_out_kitchen: { at: [-95.4, -56.6], outline: KITCHEN, from: -4, eaves: 6.6, rise: 5.6, windows: { sill: 2.2, w: 0.9, h: 1.2, every: 4, lit: 0.5 }, doors: [[-90, -58, 2.8, 2.2], [-97.4, -50, 2.6, 2]], roof: '#474d50', seed: 54 },

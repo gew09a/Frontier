@@ -56,7 +56,7 @@ function crossing(m: Mason): void {
   // What still holds on to its pier.
   const c: V3 = [22, 17, -87.6]; stump(m, [2.6, 17, -94.4], c, 13, 0.62, 1); stump(m, [2.6, 17, -80.6], c, 13, 0.44, 2); stump(m, [42, 13, -94.6], c, 13, 0.36, 3); stump(m, [2.6, 17, -94.4], [2.6, 17, -80.6], 9, 0.3, 4); stump(m, [2.6, 17, -80.6], [22, 17, -70], 11, 0.3, 5);
   // The south arm is what the river took: a stub with half its rose, and then a wall one looks over.
-  m.at(1.2, 0, -73, Math.atan2(-0.38, 0.925), () => {
+  m.at(1.2, 0, -67.9, 0, () => {
     const R = 6.2, cx = 9.4, cy = 16.5, W = 26, back = (v: V3): V3 => [v[0], v[1], -1.4];
     const ray = (a: number, i: number, far: boolean): V3 => { const co = Math.cos(a), si = Math.sin(a), q = far ? Math.min(cx / Math.max(1e-6, -co), si > 0 ? (27.5 - 4 * dice(i, 1, 4) - cy) / Math.max(1e-6, si) : cy / Math.max(1e-6, -si)) : R * 1.07; return [cx + co * q, cy + si * q, 0]; };
     for (let i = 0; i < W; i++) { const a0 = Math.PI * (0.5 + i / W), a1 = Math.PI * (0.5 + (i + 1) / W), n0 = ray(a0, i, false), n1 = ray(a1, i, false), f0 = ray(a0, i, true), f1 = ray(a1, i, true); m.quad(n0, f0, f1, n1, ashlar(s, i, 3), { plain: true }); m.quad(back(n1), back(f1), back(f0), back(n0), ashlar(s, i, 5), { plain: true }); m.quad(n1, back(n1), back(n0), n0, trimmed(s, 0.6)); }

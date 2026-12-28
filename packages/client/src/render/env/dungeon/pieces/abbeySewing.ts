@@ -43,5 +43,19 @@ function ready(_v: number, d: Detail): Prop {
   const bodies: Poly[] = [], plates: Poly[] = []; for (const [i, [x, y, a]] of ([[-0.8, 0.2, 0.04], [-0.05, 0.2, -0.05], [0.72, 0.2, 0.03], [-0.4, 0.55, -0.08], [0.35, 0.56, 0.1]] as const).entries()) { bodies.push(xf(lying(y, false, d ? 5 : 9), { r: [0, a, 0], p: [x, 0, 0.02 * i] })); plates.push(xf(block(0.38, 0.045, 0.26, { bev: 0 }), { p: [x + a, y, 1.08], r: [Math.PI / 2 - 0.1, 0, 0] })); }
   return [part(join(...bodies), sail), part(join(...plates), lead)];
 }
+/** Sailcloth on a line from beam to beam, wet since the river came. 0: two sheets. 1: three, one torn. */
+function sheets(v: number, d: Detail): Prop {
+  const q = dice(v + 600), n = v ? 3 : 2, W = 2.3, out: Poly[] = [], H = 4.9, L = n * (W + 0.25);
+  for (let i = 0; i < n; i++) { const x0 = -L / 2 + i * (W + 0.25) + 0.12, long = 3 + q() * 0.9, torn = v === 1 && i === 1, c = d ? 3 : 9, r = d ? 2 : 7, ph = q() * 6; const at = (dz: number) => (a: number, k: number): V3 => { const u = a / c, t = k / r, sag = 0.12 * Math.sin(u * Math.PI), hem = torn ? 0.9 * Math.max(0, Math.sin(u * 9 + 1)) * u : 0.06 * Math.sin(u * 7 + ph); return [x0 + u * W * (1 - 0.05 * t), H - sag - t * (long - hem), 0.1 * Math.sin(u * 10 + ph) * (0.35 + t) + 0.14 * t * Math.sin(ph) + dz]; }; out.push(skin(c, r, at(0.008), 60), skin(c, r, at(-0.008), 60, true)); }
+  return [part(join(...out), { c: (f) => (f.y < 2.4 ? '#8d8875' : f.g % 5 ? '#b2ac97' : '#a49e8a'), v: 0.05, top: 0.05, surf: 'cloth' }), part(tube([[-L / 2 - 0.4, H + 0.08, 0], [0, H - 0.1, 0], [L / 2 + 0.4, H + 0.08, 0]], [0.022], 3), hemp)];
+}
+/** What they had on their feet. Nobody goes into the river in shoes; somebody has set them out by size. */
+function boots(v: number, d: Detail): Prop {
+  const q = dice(v + 640), out: Poly[] = [], rows = 3, cols = d ? 6 : 13;
+  for (let r = 0; r < rows; r++) for (let i = 0; i < cols; i++) { if (q() < 0.06) continue; const k = 1.12 - (i / cols) * 0.55, x = -1.7 + (i / cols) * 3.5 + (q() - 0.5) * 0.03, z = r * 0.42 + (q() - 0.5) * 0.05; for (const s of d ? [0] : [-0.055, 0.055]) out.push(xf(loft([{ y: 0, rx: 0.048, rz: 0.14, z: 0.04 }, { y: 0.05, rx: 0.045, rz: 0.12, z: 0.03 }, { y: 0.09, rx: 0.042, rz: 0.06, z: -0.03 }, { y: 0.2 + 0.06 * q(), rx: 0.045, rz: 0.05, z: -0.04 }], { n: 5 }), { p: [x + s * k, 0, z], s: k * 1.15, r: [0, (q() - 0.5) * 0.2, 0] })); }
+  return [part(join(...out), { c: (f) => ['#4a3a2e', '#3a322c', '#5c4735', '#2f2c2a'][Math.floor(f.g / 23) % 4]!, v: 0.1, top: 0.2, surf: 'cloth' })];
+}
+/** The one lamp: on a chain from the ridge, low enough to see a needle by. */
+const workLamp = (_v: number, d: Detail): Prop => [part(join(tube([[0, 7.6, 0], [0, 2.95, 0]], [0.018], 3), xf(loft([{ y: 2.62, r: 0.36 }, { y: 2.66, r: 0.35 }, { y: 2.86, r: 0.1 }, { y: 2.96, r: 0.05 }], { n: d ? 6 : 12 }), {}), ...(d ? [] : [0, 1, 2].map((i) => { const a = (i / 3) * TAU; return tube([[Math.sin(a) * 0.3, 2.64, Math.cos(a) * 0.3], [Math.sin(a) * 0.12, 2.36, Math.cos(a) * 0.12]], [0.012], 3); })), xf(loft([{ y: 2.3, r: 0.1 }, { y: 2.38, r: 0.14 }], { n: 8 }), {})), { c: '#5a5148', v: 0.08, top: 0.22, surf: 'metal' }), part(xf(loft([{ y: 2.4, r: 0.05 }, { y: 2.47, r: 0.065 }, { y: 2.6, r: 0.01 }], { n: 6 }), {}), flame)];
 const two = (make: (v: number, d: Detail) => Prop, more: Partial<Piece>): Piece => ({ build: (v) => make(v, 0), plain: (v) => make(v, 1), bake: true, lod: 34, hide: 140, ...more });
-export const SEWING_PIECES: Readonly<Record<string, Piece>> = { abbey_sewing: two(sewing, {}), abbey_board: two(board, { variants: 2 }), abbey_ready: two(ready, {}) };
+export const SEWING_PIECES: Readonly<Record<string, Piece>> = { abbey_sewing: two(sewing, {}), abbey_board: two(board, { variants: 2 }), abbey_ready: two(ready, {}), abbey_sheets: two(sheets, { variants: 2 }), abbey_boots: two(boots, { variants: 2, lod: 20 }), abbey_worklamp: two(workLamp, {}) };

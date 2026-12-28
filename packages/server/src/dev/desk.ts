@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { ENEMIES, isDungeon, isUnder, removeThreat, trueX, type DevHealth, type DevLetter, type DevPerson, type EnemyId, type OwnSwitch, type OwnerDevCommand, type ServerMsg } from '@frontier/shared';
+import { ENEMIES, isDungeon, isUnder, removeThreat, trueX, type AccountQuestion, type DevHealth, type DevLetter, type DevPerson, type EnemyId, type OwnSwitch, type OwnerDevCommand, type ServerMsg } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { setXpRate, xpRateOf } from '../sim/combat/progression.ts';
 import { sureGround } from '../sim/footing.ts';
@@ -16,6 +16,8 @@ import { spoken } from '../net/spoken.ts';
 import { forgetTale } from '../world/vale/tales.ts';
 import { Called, removeFoe, renewDungeon } from './foes.ts';
 import { restore } from './restore.ts';
+import type { Roll } from '../db/roll.ts';
+import { callRoll } from './accounts.ts';
 import { giveSkyBack, holdWeather, setHour, skyHeld, skyMsg } from './sky.ts';
 
 /**
@@ -35,6 +37,8 @@ export interface OwnTools extends Record<OwnSwitch, boolean> {
   before: { god: boolean; unnoticed: boolean; unseen: boolean } | null;
   /** What his client was last told. */
   told: string;
+  /** A question about the accounts is with the database, and the one that comes after it: never two at once, and only the newest counts. */
+  asking: boolean; next: AccountQuestion | null;
 }
 /** One connection that is in the world. `owner`: may sit at the desk. */
 export interface Seat { player: PlayerEntity; account: string | null; owner: boolean; since: number; rttMs: number }
@@ -62,6 +66,8 @@ export interface DeskOptions {
   health(): DevHealth | null;
   /** What players have written since then, newest first. Null: nothing is kept here. */
   letters: ((since: Date) => Promise<DevLetter[]>) | null;
+  /** Every account there is. Null: nothing is kept here. */
+  roll: Roll | null;
   log(line: string): void;
 }
 
@@ -73,7 +79,7 @@ const BEHIND_M = 1.8;
 /** So far off, to begin with, somebody is put who is stuck. */
 const ASIDE_M = 7;
 
-const freshTools = (): OwnTools => ({ oneBlow: false, unnoticed: false, unseen: false, people: true, watching: null, eye: null, before: null, told: '' });
+const freshTools = (): OwnTools => ({ oneBlow: false, unnoticed: false, unseen: false, people: true, watching: null, eye: null, before: null, told: '', asking: false, next: null });
 /** Whose eyes he looks through: his own, mostly. */
 export const eyesOf = (p: PlayerEntity): PlayerEntity => p.own?.watching ?? p;
 
@@ -84,7 +90,7 @@ function calm(zone: Zone, p: PlayerEntity): void {
   p.engaged = false;
 }
 
-export function createDesk({ world, seats, kick, toAll, health, letters, log }: DeskOptions): Desk {
+export function createDesk({ world, seats, kick, toAll, health, letters, roll, log }: DeskOptions): Desk {
   const called = new Called();
   const EVERYBODY = 'Everybody feels that.';
   /** By account, or by character where there are none: until when somebody may not write. In memory, so it ends with the server at the latest. */
@@ -171,6 +177,17 @@ export function createDesk({ world, seats, kick, toAll, health, letters, log }: 
     return all.sort((a, b) => (a.name < b.name ? -1 : 1));
   };
 
+  /** He looks at the accounts. The game does not wait for it, and he may have gone, or no longer be the one, by the time it is there. */
+  const look = async (p: PlayerEntity, own: OwnTools, first: AccountQuestion, rows: Roll): Promise<void> => {
+    own.asking = true;
+    for (let to: AccountQuestion | null = first; to && p.own === own; to = own.next) {
+      own.next = null;
+      const list = await callRoll(world, rows, to, [...seats()], p).catch((err: unknown) => { log(`desk: accounts: ${err instanceof Error ? err.message : String(err)}`); return null; });
+      if (p.own === own && [...seats()].some((s) => s.owner && s.player === p)) p.outbox.push({ t: 'devAccounts', to, list });
+    }
+    own.asking = false;
+  };
+
   const clean = (p: PlayerEntity): void => {
     if (p.own?.before) p.god = p.own.before.god;
     p.own = null;
@@ -236,6 +253,12 @@ export function createDesk({ world, seats, kick, toAll, health, letters, log }: 
         if (!letters) return say(p, 'Nothing is kept on this server.', 'error');
         // He may have gone, or no longer be the one, by the time the database answers.
         letters(new Date(Date.now() - cmd.days * 86_400_000)).then((list) => { if (p.own === own) p.outbox.push({ t: 'devLetters', letters: list }); }, (err: unknown) => { log(`desk: ${err instanceof Error ? err.message : String(err)}`); if (p.own === own) say(p, 'The letters could not be fetched just now.', 'error'); });
+        return;
+      }
+      if (cmd.k === 'accounts') {
+        if (!roll) return say(p, 'Nothing is kept on this server.', 'error');
+        const to = { q: cmd.q, sort: cmd.sort, filter: cmd.filter, page: cmd.page };
+        if (own.asking) own.next = to; else void look(p, own, to, roll);
         return;
       }
       const s = seatOf(cmd.id), o = s?.player;

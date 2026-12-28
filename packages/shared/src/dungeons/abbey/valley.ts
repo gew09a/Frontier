@@ -34,7 +34,8 @@ export const STREETS: Readonly<Record<'penny' | 'tallow' | 'low' | 'needle' | 'd
 export const MARKET: readonly Pt[] = [[-22, 30], [-9, 26], [4, 27], [6, 37], [-3, 46], [-17, 47], [-24, 40]];
 const street = (k: keyof typeof STREETS, bank: number, paving: string): LandForm => ({ k: 'way', ...STREETS[k], bank, paving });
 
-export const LEDGE: readonly Pt[] = [[90, 84], [90, 108], [74, 112], [60, 108], [56, 103], [47, 97], [45, 90], [49, 84], [55, 81], [57, 77], [70, 78]];
+/** First Sight: a nose of rock, eleven metres wide where it begins and three where it ends, and 38 m of air on both sides of it. */
+export const LEDGE: readonly Pt[] = [[90, 84], [90, 108], [74, 112], [60, 108], [56, 103], [47, 97], [45.8, 91.4], [48.6, 87], [47.2, 80], [44.4, 73.6], [47, 71.6], [51.8, 77], [58, 80.4], [70, 78]];
 export const FOOT: readonly Pt[] = [[-62, 72], [-60, 58], [-70, 46], [-84, 42], [-104, 46], [-106, 60], [-88, 62], [-72, 68]];
 const QUAY: readonly Pt[] = [[44, 3], [37.5, 2], [25, 8], [12, 4], [-2, 10], [-15, 6], [-30, 13], [-43, 8], [-55, 15], [-69, 12], [-86, 27]];
 /** The iron hatch behind the toll: a hole in the ground, and a stair under it. */
@@ -46,7 +47,7 @@ export const SOUTH: LandDef = {
   room: 'town', y: 2.2, paving: 'silt', edge: 'rock',
   outline: [
     ...QUAY, [-86, 43], [-98, 43], [-103, 49], [-108, 58], [-113, 71], [-108, 84], [-114, 96], [-109, 110], [-97, 121], [-80, 129], [-60, 134], [-38, 136], [-20, 132], [2, 136], [20, 138], [38, 136],
-    [50, 130], [56, 121], [57, 112], [62, 104], [74, 107], [84, 102], [83, 90], [77, 86], [66, 81], [57, 79], [50, 82], [44.5, 78], [44.5, 60], [44.5, 40],
+    [50, 130], [56, 121], [57, 112], [62, 104], [74, 107], [84, 102], [83, 90], [77, 86], [66, 81], [58, 80], [52.2, 76.4], [47.4, 70.8], [44.5, 70], [44.5, 60], [44.5, 40],
   ],
   // The quay is open to the water; so is the end of every terrace to the gap under First Sight, but that is land as well.
   sides: Object.fromEntries(QUAY.slice(0, -1).map((_, i) => [i, 'open' as const])),
@@ -62,7 +63,7 @@ export const SOUTH: LandDef = {
     ...TERRACE_Y.map((y, i): LandForm => ({ k: 'level', shape: terrace(i), y, bank: 0, paving: 'vineyard' })),
     ...TERRACE_Y.map((_, i): LandForm => ({ k: 'rough', amp: 0.09, wave: 5, shape: terrace(i), seed: 11 + i })),
     { k: 'level', shape: FOOT, y: 8, bank: 1.6, paving: 'cobble' },
-    { k: 'level', shape: LEDGE, y: 38, bank: 0, paving: 'pilgrims' },
+    { k: 'level', shape: LEDGE, y: 38, bank: 0, paving: 'cobble' },
     // From terrace to terrace, and in the west where the wall has come down of itself.
     ramp([[1, 123.5, 32], [-6, 120.6, 32], [-16, 113.5, 27.4], [-20, 113, 27.4]]), ramp([[-61, 111.5, 27.4], [-65.5, 106.5, 27.4], [-70, 96.5, 22.6]]), ramp([[-24, 100.5, 22.6], [-20, 98.5, 22.6], [-12.5, 89.5, 18]]), ramp([[-47, 90.5, 18], [-51.5, 87.6, 18], [-57, 78.5, 13.4]]), ramp([[-70, 73, 13.4], [-75, 69.5, 13.4], [-80.5, 60.5, 8]]),
     { k: 'way', line: [[-88, 116, 32], [-91.5, 112, 31], [-94, 105, 27.4], [-95, 100.5, 26], [-92, 94, 22.6]], wide: 5, bank: 3, paving: 'rubble' },
