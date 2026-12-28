@@ -42,7 +42,7 @@ export const ABBEY_LOOK: Look = {
   // Every niche had a flame until there was nobody left to light one: along the south side they go out, one by one.
   niches: [{ rooms: ['rows', 'empty_rows'], rows: 4, high: 1.18, stone: STONES.blue, lit: (x, z) => (z > -150 && x > -24 ? 0 : z < -200 ? Math.max(0, Math.min(0.94, (6 - x) / 9)) : 0.94), taken: (x, z) => (z > -150 && x > -24 ? 0.12 : 0.95) }],
   pages: { boss: 'scrivener', x: -10, z: -10, wide: 90, deep: 110, low: 2, high: 50, many: 420, size: 0.34, hue: '#e9e2cc' },
-  bare: ['washing', 'dorter', 'refectory', 'kitchen', 'library', 'gatehouse', 'nave', 'crossing', 'choir', 'door', 'gallery', 'screen'],
+  bare: ['washing', 'dorter', 'refectory', 'kitchen', 'library', 'gatehouse', 'nave', 'crossing', 'choir', 'door', 'gallery', 'screen', 'pit'],
   breath: [
     // The wine is warm: nobody has let it stand for sixty years.
     { kind: 'steam', line: COURSE, up: 0.2, each: 1.7, high: 1.7, hue: '#a98482', much: 0.2, wide: 0.35 },
@@ -66,5 +66,5 @@ export const ABBEY_LOOK: Look = {
     ...([[-35, -134], [-33.0, -144.5], [-36.0, -162.6], [-38.5, -174.3], [-33.8, -190.5], [-18.7, -198.1], [-2.2, -200.3], [11.2, -199.1], [25.6, -197.0], [38, -204]] as const).map(([x, z]) => ({ x, z, up: 1.9, hue: CANDLE, k: 2.6, reach: 17, flame: 0.9 })),
     { x: 42, z: -186, at: 8, hue: RIVER, k: 2, reach: 38 }, { x: 44, z: -172, at: -5, hue: TEAL, k: 0.5, reach: 24 },
   ],
-  great: [...OUTSIDE_AT, ...TERRACES_AT, { kind: 'abbey_rood', x: -0.1, z: -88, y: 9 }, { kind: 'abbey_redline', x: 0, z: 0, y: 0 }, { kind: 'abbey_tun', x: -72.4, z: -1.4, y: -10, yaw: Math.PI }, { kind: 'abbey_lodge_top', x: 84, z: 131, y: 54 }, { kind: 'abbey_stair_vault', x: 0, z: 0, y: 0 }, { kind: 'abbey_stair_window', x: 102.75, z: 130.2, y: 49.3, yaw: -Math.PI / 2 }],
+  great: [...OUTSIDE_AT, ...TERRACES_AT, { kind: 'abbey_rood', x: -0.1, z: -88, y: 9 }, { kind: 'abbey_redline', x: 0, z: 0, y: 0 }, { kind: 'abbey_pit', x: 0, z: 0, y: 0 }, { kind: 'abbey_rosefall', x: 10.2, z: -90.6, y: -9.6, yaw: 1.85 }, { kind: 'abbey_tun', x: -72.4, z: -1.4, y: -10, yaw: Math.PI }, { kind: 'abbey_lodge_top', x: 84, z: 131, y: 54 }, { kind: 'abbey_stair_vault', x: 0, z: 0, y: 0 }, { kind: 'abbey_stair_window', x: 102.75, z: 130.2, y: 49.3, yaw: -Math.PI / 2 }],
 };
