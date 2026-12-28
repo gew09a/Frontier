@@ -58,8 +58,8 @@ export function mendNav(g: NavGrid, world: CollisionWorld, inside: Inside, x: nu
   look(g, p, world, inside, r, drops, cut(i - w, p.cols - 1), cut(j - w, p.rows - 1), cut(i + w, p.cols - 1), cut(j + w, p.rows - 1));
   step(g, p, world, inside, drops, cut(i - w - 1, p.cols - 1), cut(j - w - 1, p.rows - 1), cut(i + w + 1, p.cols - 1), cut(j + w + 1, p.rows - 1));
 }
-/** One of one's own, to mend as one likes. */
-export const copyNav = (g: NavGrid): NavGrid => ({ ...g, links: g.links.slice(), free: g.free.slice(), y: g.y.slice(), over: new Map([...g.over].map(([k, l]) => [k, [...l]])), back: new Map([...g.back].map(([k, l]) => [k, [...l]])) });
+/** One of one's own, to mend as one likes. The heights are everybody's: a door changes who gets through, and never how high the ground lies. */
+export const copyNav = (g: NavGrid): NavGrid => ({ ...g, links: g.links.slice(), free: g.free.slice(), over: new Map([...g.over].map(([k, l]) => [k, [...l]])), back: new Map([...g.back].map(([k, l]) => [k, [...l]])) });
 
 /** Where somebody can stand, in cells i0 to i1 and j0 to j1 of a page. */
 function look(g: NavGrid, p: NavPage, world: CollisionWorld, inside: Inside, r: number, drops: boolean, i0: number, j0: number, i1: number, j1: number): void {
