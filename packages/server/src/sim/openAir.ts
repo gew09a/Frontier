@@ -11,7 +11,7 @@ const BEFORE = 2.2;
  */
 export function openAir(zone: Zone, x: number, z: number, r: number): { x: number; z: number } {
   // `resolveCollisions` answers with one and the same object every time; whoever asks here may keep what he gets.
-  const at = { ...resolveCollisions(zone.collision, x, z, r) }, h = zone.realm ? insideHouse(at.x, at.z) : null;
+  const at = { ...resolveCollisions(zone.collision, x, z, r) }, h = zone.realm && !zone.vale ? insideHouse(at.x, at.z) : null;
   if (!h) return at;
   // Between a post and a market stall one is pushed from one to the other: only where he comes to rest he stands.
   const rest = (x: number, z: number): { x: number; z: number } | null => { let p = { ...resolveCollisions(zone.collision, x, z, r) }; for (let i = 0; i < 4; i++) { const q = resolveCollisions(zone.collision, p.x, p.z, r); if (Math.hypot(q.x - p.x, q.z - p.z) < 0.02) return p; p = { ...q }; } return null; };
