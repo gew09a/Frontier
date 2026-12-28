@@ -42,6 +42,31 @@ export const toll = (t: Track): void => {
   t.tone({ dur: 1.2, f: glide(62, 44, 0.3), amp: (x) => 0.8 * perc(0.003, 0.9)(x) });
   t.noise({ dur: 2.6, f: 390, q: 16, amp: (x) => 0.2 * perc(0.02, 2.2)(x) });
 };
+/** An ox horn, blown by somebody in a hurry: he catches the low note, throws it up a fifth and holds it until his breath gives out. As long as it takes to stop him. */
+export const hornCall = (t: Track): void => {
+  const d = 2.5, UP = 0.42, OUT = 2.05, f = (x: number): number => 146.8 * (1 + 0.498 * Math.max(0, Math.min(1, (x - UP) / 0.07))) * (1 + 0.005 * Math.sin(x * 33) * Math.min(1, x)) * (1 - 0.14 * Math.max(0, (x - OUT) / (d - OUT)) ** 2);
+  const a = (x: number): number => Math.min(1, x / 0.06) * (1 - 0.45 * Math.exp(-(((x - UP) / 0.05) ** 2))) * (x < UP ? 0.7 : 0.85 + 0.15 * Math.min(1, (x - UP) / 0.8)) * (x > OUT ? Math.max(0, 1 - (x - OUT) / (d - OUT)) ** 1.3 : 1);
+  // The harder he blows, the more brass there is in it.
+  t.tone({ dur: d, f, amp: (x) => 0.75 * a(x), fm: { ratio: 1, depth: (x) => 0.25 + 0.85 * a(x) } });
+  t.voice({ dur: d, f, amp: (x) => 0.8 * a(x), formants: [[440, 3, 1], [930, 4, 0.75], [1850, 5, 0.3]], rough: 0.3, breath: 0.1 });
+  t.noise({ dur: 0.09, f: 700, q: 1.2, amp: (x) => 0.35 * perc(0.004, 0.05)(x) });
+  t.drive(1.35);
+};
+/** A bell on a rope that somebody tears at with both hands: no count and no peal, only haste. */
+export const alarmBell = (t: Track): void => {
+  for (let i = 0, at = 0; at < 2.55; i++, at += t.vary(i % 2 ? 0.23 : 0.29, 0.12)) {
+    t.modes(plate(t, i % 2 ? 592 : 587, 1.1, BELL, 0.72), { at, amp: (i % 2 ? 0.55 : 0.8) * t.vary(1, 0.1), attack: 0.002 });
+    t.noise({ at, dur: 0.03, f: 2300, q: 1.1, amp: (x) => 0.45 * perc(0.0005, 0.014)(x) });
+  }
+  t.filter('hp', 260); t.drive(1.3);
+};
+/** A man who calls the others: a short one to be heard at all, and a long one from the bottom of his chest. */
+export const manCalls = (t: Track): void => {
+  t.voice({ dur: 0.26, f: glide(172, 214, 0.16), amp: bell(0.26, 0.3, 0.8), formants: [[560, 5, 1], [1720, 7, 0.6], [2550, 8, 0.3]], rough: 0.45, breath: 0.2 });
+  const d = 1.12, f = t.vary(196, 0.04);
+  t.voice({ at: 0.36, dur: d, f: (x) => f * (1 + 0.3 * Math.min(1, x / 0.14) - 0.34 * Math.max(0, (x - 0.7) / (d - 0.7)) ** 1.5) * (1 + 0.01 * Math.sin(x * 36)), amp: (x) => 1.1 * Math.min(1, x / 0.05) * (x > 0.62 ? Math.max(0, 1 - (x - 0.62) / (d - 0.62)) ** 1.3 : 1), formants: [[610, 5, 1], [1010, 6, 0.8], [2500, 7, 0.3]], rough: 0.5, breath: 0.22 });
+  t.drive(1.8);
+};
 /** A portcullis coming down, or being let up: chain, then weight. */
 export const gateIron = (t: Track): void => {
   for (let i = 0; i < 12; i++) { const at = 0.045 * i + 0.012 * t.rng(), f = 900 + 700 * t.rng(); t.modes([{ f, decay: 0.05, amp: 1 }, { f: f * 1.63, decay: 0.04, amp: 0.6 }, { f: f * 2.4, decay: 0.03, amp: 0.3 }], { at, amp: 0.32 }); }
