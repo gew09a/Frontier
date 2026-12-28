@@ -16,6 +16,8 @@ const PACE = 2.4;
 const APPEAR_M = OUT_OF_SIGHT_M, VANISH_M = OUT_OF_SIGHT_M + 40;
 /** So long there is nobody on a road whose patrol has been beaten. */
 const RELIEF_MS = 22 * 60_000;
+/** So far along their road from where they came into sight somebody may still walk into them. */
+const MET_M = 200;
 const REST_MS = 40_000;
 const FILE_M = 1.25, ROW_M = 2.3;
 
@@ -169,10 +171,11 @@ function arrive(w: War, c: Column): boolean {
 /** How dangerous they are where they are: a column from the Kiln does not walk through sheep country at level fifty. */
 function levelOf(c: Column): number {
   if (c.party) return c.party.to.def.level;
-  const region = regionAt(c.x, c.z), way = holdDef(c.to)!;
+  const region = regionAt(c.x, c.z), way = holdDef(c.to)!, own = region === way.region ? (way.kind === 'stronghold' ? way.level - 2 : way.level) : (region && nearestOf(region, c.x, c.z)?.level) ?? way.level;
   // Nor does a patrol of a stronghold's walk at eighteen past people who are sent out there at fourteen: at most one more than the strongest around here.
-  if (region === way.region) return Math.min(way.kind === 'stronghold' ? way.level - 2 : way.level, (levelsNear(c.x, c.z)?.[1] ?? way.level) + 1);
-  return (region && nearestOf(region, c.x, c.z)?.level) ?? way.level;
+  // Around here is as far as they can be met: they keep their level over a border, and whoever walks in the easier country beyond it has not asked for them.
+  let most = Infinity; for (let s = Math.max(0, c.s - MET_M); s <= Math.min(c.way.length, c.s + MET_M); s += SAMPLE_M) { pointAt(c.way, s, 0, spot); most = Math.min(most, levelsNear(spot.x, spot.z)?.[1] ?? Infinity); }
+  return Math.min(own, most + 1);
 }
 /** The way as they walk it, and which point of it comes next. Patrols keep all of it, to turn round at its ends; a party has only what is left, and goes on through the gate to the fire. */
 function ahead(c: Column): { path: { x: number; z: number }[]; next: number } {

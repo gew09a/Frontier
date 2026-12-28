@@ -176,6 +176,21 @@ describe('the Host', () => {
     expect(seen).toBeGreaterThan(0);
   }, 120_000);
 
+  it('nor does anybody on the road bring the strength of his own country over the border', () => {
+    const g = game(), most = (q: { x: number; z: number }): number => (levelsNear(q.x, q.z)?.[1] ?? 99) + 1; let seen = 0;
+    for (const c of g.w.columns.filter((q) => !q.party && holdDef(q.to)!.level > 40)) {
+      // On the far side, a stone's throw from where people half as strong are sent about.
+      let s = 0, on: { x: number; z: number } | null = null;
+      for (let t = 120; t < c.way.length - 120 && !on; t += 12) { const here = { ...pointAt(c.way, t) }; for (const d of [-96, 96]) { const q = { ...pointAt(c.way, t + d) }; if (regionAt(here.x, here.z) === holdDef(c.to)!.region && regionAt(q.x, q.z) !== holdDef(c.to)!.region && most(q) < most(here) - 10) { on = q; s = t; } } }
+      if (!on || seen > 1) continue;
+      const at = { ...pointAt(c.way, s) }; Object.assign(c, { s, x: at.x, z: at.z, i: at.i, restUntil: 0 });
+      const p = g.join(`Bor${seen}`, { x: on.x, z: on.z }); settled(p);
+      if (!until(g, () => c.real !== null, 400)) continue;
+      expect(Math.max(...[...c.real!.ids].map((id) => g.zone.enemies.get(id)!.level)), c.id).toBeLessThanOrEqual(most(on)); seen++;
+    }
+    expect(seen).toBeGreaterThan(0);
+  }, 120_000);
+
   it('starves where its supply is cut, and recovers where it is not', () => {
     const g = game(), cut = g.w.holds.get('thistle_levy')!, fed = g.w.holds.get('stinking_vats')!;
     fed.s = { ...fed.s, strength: 0 };
