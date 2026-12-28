@@ -1,5 +1,6 @@
 import type { DungeonGround, RoomDef } from '@frontier/shared';
 import { mixLay, type Lay } from '../mesh.ts';
+import { boardLintel, boardWall } from './boards.ts';
 import { clamp, dice } from './dice.ts';
 import type { V3 } from './field.ts';
 import { arch, ashlar, course, dressed, PANES, pierced, STONES, trimmed, window, type Opening, type Stone } from './gothic.ts';
@@ -13,7 +14,7 @@ import { depthOf, on, sheet, type Sheet } from './sheet.ts';
  */
 type Tier = DungeonGround['tiers'][number];
 const L: Lay = { r: 0, g: 0, b: 0, surf: 'stone' };
-export interface RoomsPlan { stone: Stone; /** Rooms with something right before their walls: no windows. */ blind?: ReadonlySet<string>; /** Is there open air at a place behind a wall. */ outside: (x: number, y: number, z: number) => boolean; roomOf: (id: string) => RoomDef; tiers: readonly Tier[]; /** Left to somebody else. */ bare: ReadonlySet<string>; seed: number }
+export interface RoomsPlan { stone: Stone; /** Rooms with something right before their walls: no windows. */ blind?: ReadonlySet<string>; /** Is there open air at a place behind a wall. */ outside: (x: number, y: number, z: number) => boolean; roomOf: (id: string) => RoomDef; tiers: readonly Tier[]; /** Left to somebody else. */ bare: ReadonlySet<string>; /** Rooms with walls of boards; all others have theirs of stone. */ timber?: ReadonlySet<string>; seed: number }
 /** The floor at its two ends, asked a hand's breadth inside the room: right in a corner there may be none, and then it would reach down into the deep. */
 export function footed(t: Tier): Tier['walls'][number][] {
   return t.walls.map((w) => {
@@ -56,6 +57,7 @@ export function houseWalls(m: Mason, t: Tier, p: RoomsPlan): void {
     const long = Math.hypot(w.bx - w.ax, w.bz - w.az), room = p.roomOf(w.room), indoors = room.roof !== 'water' && room.roof !== 'open'; if (long < 0.05) continue;
     const right = ((w.bx - w.ax) * w.nz - (w.bz - w.az) * w.nx) > 0, ox = right ? w.ax : w.bx, oz = right ? w.az : w.bz, ya = right ? w.ya : w.yb, yb = right ? w.yb : w.ya, floor = Math.max(ya, yb), top = wallTop(w, room, p.seed), high = top - floor, cx = (w.ax + w.bx) / 2, cz = (w.az + w.bz) / 2, open = p.outside(cx - w.nx * 2.6, floor, cz - w.nz * 2.6), key = Math.round(cx * 7), key2 = Math.round(cz * 7);
     if (high < 0.6) continue;
+    if (p.timber?.has(w.room)) { m.at(ox, 0, oz, Math.atan2(w.nx, w.nz), () => boardWall(m, { long, y0: Math.min(ya, yb) - 0.4, floor, top, thick: open ? 0.5 : Math.min(0.5, wallDeep(p.tiers, w)), open, windows: indoors && !p.blind?.has(w.room), seed: key * 31 + key2 })); continue; }
     m.at(ox, 0, oz, Math.atan2(w.nx, w.nz), () => {
       const n = indoors && open && !p.blind?.has(w.room) && long > 2.6 && high > 3.4 ? Math.max(1, Math.round(long / 4.4)) : 0, gap = long / Math.max(1, n), tall = high > 14, list: Opening[] = [];
       for (let i = 0; i < n; i++) { if (dice(key, key2, i, p.seed) > 0.86) continue; const half = Math.min(gap * 0.24, tall ? 1.15 : 0.8); list.push({ x: (i + 0.5) * gap, half, sill: floor + high * (tall ? 0.18 : 0.34), spring: floor + high * 0.66, rise: half * 1.5 }); }
@@ -81,6 +83,7 @@ export function houseWalls(m: Mason, t: Tier, p: RoomsPlan): void {
   // Over a way through into something lower the wall goes on.
   for (const l of t.lintels) {
     if (p.bare.has(l.room)) continue; const long = Math.hypot(l.bx - l.ax, l.bz - l.az), right = ((l.bx - l.ax) * l.nz - (l.bz - l.az) * l.nx) > 0, top = lintelTop(l, p.roomOf(l.room)); if (long < 0.1 || top - l.from < 0.3) continue;
+    if (p.timber?.has(l.room)) { m.at(right ? l.ax : l.bx, 0, right ? l.az : l.bz, Math.atan2(l.nx, l.nz), () => boardLintel(m, long, l.from, top, 0.5, Math.round(l.ax * 7) * 31 + Math.round(l.az * 7))); continue; }
     m.at(right ? l.ax : l.bx, 0, right ? l.az : l.bz, Math.atan2(l.nx, l.nz), () => { m.quad([0, l.from, 0], [long, l.from, 0], [long, top, 0], [0, top, 0], ashlar(s, l.ax, l.from), { plain: true }); m.quad([long, l.from, -0.9], [0, l.from, -0.9], [0, top, -0.9], [long, top, -0.9], ashlar(s, l.ax, l.top), { plain: true }); m.quad([0, l.from, -0.9], [long, l.from, -0.9], [long, l.from, 0], [0, l.from, 0], trimmed(s, 0.6)); dressed(m, { x: long / 2, half: long / 2 - 0.05, sill: l.from - 1, spring: l.from - 0.1, rise: 0.4 }, s, { rolls: 1, r: 0.14, n: 4 }); });
   }
 }
