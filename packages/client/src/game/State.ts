@@ -376,7 +376,7 @@ export class GameState implements ClientState {
       id: full.id, kind: full.k, def: full.d, name: full.n, level: full.lvl,
       x: trueX(full.x), y: 0, z: full.z, sheet: sheetOf(full.x), yaw: full.yaw, speed: 0, vx: 0, vz: 0, grounded: full.h <= 0.01, mode: ON_FOOT, mount: null,
       hp: full.hp, maxHp: full.mhp, state: full.st, target: full.tgt, cast: full.cast, auras: full.auras,
-      lootable: full.loot ?? false, hide: full.hide ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy',
+      lootable: full.loot ?? false, hide: full.hide ?? false, meta: full.meta ?? {}, isSelf, hostile: full.k === 'enemy' && full.meta?.friend !== true,
       net: { ...full }, view: null, seatedOn: null, unseen: false,
       track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : isSmall(full.d) ? SMALL_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, spent: false, shownCarry: false, shownDoing: null, shownGear: undefined, footfalls: 0, poseDebt: 0,
       strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0, isAfar: false, lag: 0, beat: TICK_MS, there: 0, moved: true, placed: false,
@@ -423,7 +423,7 @@ export class GameState implements ClientState {
     if (w.n !== undefined) e.name = w.n;
     if (w.lvl !== undefined) e.level = w.lvl;
     if (w.st !== undefined) e.state = w.st;
-    if (w.meta !== undefined) e.meta = w.meta;
+    if (w.meta !== undefined) { e.meta = w.meta; if (e.kind === 'enemy') e.hostile = w.meta.friend !== true; }
   }
 
   /**
@@ -459,6 +459,6 @@ export class GameState implements ClientState {
     if (d.auras !== undefined) e.auras = d.auras;
     if (d.loot !== undefined) e.lootable = d.loot;
     if (d.hide !== undefined) e.hide = d.hide;
-    if (d.meta !== undefined) e.meta = d.meta;
+    if (d.meta !== undefined) { e.meta = d.meta; if (e.kind === 'enemy') e.hostile = d.meta.friend !== true; }
   }
 }

@@ -106,6 +106,7 @@ export const ABBEY_AURAS: readonly AuraDef[] = [
   { id: 'overdue', name: 'Out of Patience', desc: 'Damage dealt increased by 120%.', school: 'shadow', harmful: false, durationMs: 0, maxStacks: 1, damageDoneMult: 2.2 },
   { id: 'wading', name: 'Wading', desc: 'The water is up to your waist. Movement slowed by 18%.', school: 'frost', harmful: true, durationMs: 0, maxStacks: 1, speedMult: 0.82 },
   { id: 'dry_feet', name: 'Orla\'s Dry Feet', desc: 'Damage taken reduced by 8%. The saint has a soft spot for people who look behind things.', school: 'holy', harmful: false, durationMs: 1_800_000, maxStacks: 1, damageTakenMult: 0.92 },
+  { id: 'in_his_place', name: 'In His Place', desc: 'They take you for one of their own: walk as they walk, and stand when it rings. Do not jump, do not fight, do not cast.', school: 'holy', harmful: false, durationMs: 0, maxStacks: 1, speedMult: 0.42, endsInCombat: true },
 ];
 
 /** They stay where they are: nobody runs further than this, and nobody comes back from the dead twice. */

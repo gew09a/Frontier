@@ -4,6 +4,7 @@ import { runBosses } from './bosses.ts';
 import { runCalls } from './calls.ts';
 import { catchUp } from './foes.ts';
 import { runFalls } from './falls.ts';
+import { runBesides, runGuise } from './guise.ts';
 import { runHazards } from './hazards.ts';
 import { chooseBed, tellDungeon } from './life.ts';
 import { runClocks, runHiding, runLines, runSenses } from './pulse.ts';
@@ -31,6 +32,8 @@ export function runDungeon(zone: Zone): void {
   runCalls(life);
   runRounds(life);
   runHiding(life);
+  runGuise(life);
+  runBesides(life);
   if (zone.tick % 10 === 0) {
     const ground = groundFor(life.def);
     for (const p of zone.players.values()) { const room = ground.roomAt(p.move.x, p.move.z); if (room && !life.rooms.has(room.id)) { life.rooms.add(room.id); happen(life, `enter:${room.id}`); } }

@@ -1,11 +1,12 @@
-import { ENEMIES, clampPlayers, removeThreat, dungeonScale, enemyStats, groundFor, membersFor, postOf, resolveCollisions, type Doing, type EnemyId, type PackDef } from '@frontier/shared';
+import { ENEMIES, clampPlayers, trueDx, removeThreat, dungeonScale, enemyStats, groundFor, membersFor, postOf, resolveCollisions, type Doing, type EnemyId, type PackDef } from '@frontier/shared';
 import { stopMoving, requestState } from '../../sim/ai/types.ts';
 import { removeAuras } from '../../sim/combat/auras.ts';
 import { endField } from '../../sim/combat/fields.ts';
+import { canSee } from '../../sim/combat/rules.ts';
 import { joinFight } from '../../sim/combat/threat.ts';
 import { createEnemy, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addEntity, removeEntity } from '../../sim/zone.ts';
-import { bossDown, resetBoss, startBoss, type BossRun } from './bosses.ts';
+import { atPeace, bossDown, resetBoss, startBoss, type BossRun } from './bosses.ts';
 import { startCall } from './calls.ts';
 import type { DungeonLife } from './life.ts';
 import { WIDE_AWAKE, type Heed } from './pulse.ts';
@@ -19,7 +20,8 @@ import { ENEMY_ABILITIES } from '@frontier/shared';
 export interface PackRun { def: PackDef; fight: Fight; alive: Set<number>; /** Somebody has laid hands on it: its members no longer come and go with the number of players. */ touched: boolean; /** Measured for. */ size: number;
   /** Which of those who are there for so many each of them is, and what he is at when it is not what the others are at. */ places: Map<number, number>; does: Map<number, Doing>;
   heed: Heed; /** On its round; sent somewhere, and then on with that. */ walk: Walk | null; errand: Walk | null; /** Going, or standing for a while where it stands. */ walking: boolean; stands: Walk | null;
-  /** Has called for help in this fight; has been called. */ called: boolean; come: boolean }
+  /** Has called for help in this fight; has been called. */ called: boolean; come: boolean;
+  /** Runs after him (whoIs). */ follows: string | null; /** Somebody walks beside its last one, who makes room for him. */ room: boolean; /** So far over the floor. */ up: number }
 
 /** Brings an enemy into line with the number of players, at the same share of health. */
 export function measure(life: DungeonLife, e: EnemyEntity, size = life.size): void {
@@ -41,10 +43,22 @@ export function makeFoe(life: DungeonLife, id: EnemyId, level: number, x: number
 export function placePacks(life: DungeonLife): void { for (const p of life.def.packs) if (!p.waits) placePack(life, p); }
 
 export function placePack(life: DungeonLife, def: PackDef): void {
-  if (life.packs.has(def.id)) return;
-  const run: PackRun = { def, fight: noFight(), alive: new Set(), touched: false, size: 0, places: new Map(), does: new Map(), heed: WIDE_AWAKE, walk: roundOf(life, def), errand: null, walking: false, stands: null, called: false, come: false };
+  if (life.packs.has(def.id) || life.gone.has(def.id)) return;
+  const run: PackRun = { def, fight: noFight(), alive: new Set(), touched: false, size: 0, places: new Map(), does: new Map(), heed: WIDE_AWAKE, walk: roundOf(life, def), errand: null, walking: false, stands: null, called: false, come: false, follows: null, room: false, up: def.up ?? 0 };
   life.packs.set(def.id, run);
   man(life, run);
+}
+export function dropPack(life: DungeonLife, id: string, unseen = false): void {
+  if (life.gone.has(id)) return; const { zone } = life, run = life.packs.get(id);
+  if (unseen && run) for (const k of run.alive) { const e = zone.enemies.get(k); if (e) for (const p of zone.players.values()) if (Math.hypot(trueDx(e.move.x, p.move.x), p.move.z - e.move.z) < SEEN_M && canSee(zone, e, p)) return; }
+  life.gone.add(id); if (run) for (const e of run.alive) removeEntity(zone, e); life.packs.delete(id); happen(life, `gone:${id}`);
+}
+/** From so far off nobody notices that somebody is not there any more. */
+const SEEN_M = 70;
+/** Nobody in the place is anybody's enemy any more. */
+export function makeTruce(life: DungeonLife): void {
+  life.truce = true; for (const run of life.packs.values()) for (const id of run.alive) { const e = life.zone.enemies.get(id); if (e && e.state !== 'dead') atPeace(life, e); }
+  for (const b of life.bosses.values()) if (!b.def.last && b.state !== 'fight') { const e = b.entity === null ? undefined : life.zone.enemies.get(b.entity); if (e) e.mild = true; }
 }
 
 /** Everybody who should be in it for this many players, and nobody else. */
@@ -57,6 +71,7 @@ function man(life: DungeonLife, run: PackRun): void {
   membersFor(def, life.size).forEach((m, i, all) => {
     const { x, z, yaw, aside } = postOf(def, i, all);
     const e = makeFoe(life, m.enemy, m.level ?? ENEMIES[m.enemy].level, x, z, m.yaw ?? yaw, path || run.walk ? 0 : def.roam ?? 0, { pack: def.id });
+    if (def.friend || life.truce) atPeace(life, e);
     run.places.set(e.id, i); if (m.doing) run.does.set(e.id, m.doing);
     if (path) e.march = { path, next: 1, aside, arrived: false, siege: `pack:${def.id}`, patrol: true, gate: 0, yard: null, prowlAt: 0 };
     run.alive.add(e.id);

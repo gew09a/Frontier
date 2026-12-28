@@ -1,4 +1,4 @@
-import { ENEMIES, forPlayers, groundFor, onSheet, placed, sheetOf, trueX, type BossDef, type BossState } from '@frontier/shared';
+import { ENEMIES, removeThreat, forPlayers, groundFor, onSheet, placed, sheetOf, trueX, type BossDef, type BossState } from '@frontier/shared';
 import { steerToward } from '../../sim/ai/steering.ts';
 import { stopMoving } from '../../sim/ai/types.ts';
 import { applyAura } from '../../sim/combat/auras.ts';
@@ -114,6 +114,16 @@ export function bossDown(life: DungeonLife, run: BossRun): void {
   if (run.def.last) life.endedAt = life.zone.now;
   happen(life, `boss:${run.def.id}:down`, run);
 }
+
+/** He is not beaten, and does not want to any more. Everything that waits for his fall has been waiting for this. */
+export function makePeace(life: DungeonLife, id: string): void {
+  const run = life.bosses.get(id); if (!run || run.state === 'down') return;
+  const all = pairOf(life, run); run.state = 'down'; clear(life, run); for (const e of all) atPeace(life, e);
+  if (run.def.last) life.endedAt = life.zone.now;
+  happen(life, `boss:${id}:peace`, run); happen(life, `boss:${id}:down`, run);
+}
+/** Whoever he was fighting has got away, and whoever comes has nothing to fear. */
+export function atPeace(life: DungeonLife, e: EnemyEntity): void { e.friend = e.mild = true; for (const id of [...e.threat.entries.keys()]) removeThreat(e.threat, id); }
 
 /** He has had enough, and takes along what he has. */
 export function bossAway(life: DungeonLife, run: BossRun): void {

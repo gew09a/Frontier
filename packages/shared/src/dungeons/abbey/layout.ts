@@ -184,6 +184,7 @@ export const MARKS: DungeonDef['marks'] = {
   sight: { x: 58, z: 88, yaw: Math.PI }, harbour: { x: 62, z: 60, yaw: Math.PI },
   // The harbour: where her little ones come out of the mud.
   spawn_nw: { x: 59, z: 27 }, spawn_ne: { x: 80, z: 27 }, spawn_sw: { x: 61, z: 52 }, spawn_se: { x: 80.4, z: 51 },
+  light_top: { x: -56, z: -67.4, yaw: 0, tier: LIGHT }, last_stall: { x: -42.1, z: -93.1, yaw: 0 }, dorter: { x: -51, z: -45 }, counting: { x: 35, z: -111 },
   // The library. The arms turn about the lectern's hall, opposite each other.
   arm_0: { x: -91, z: -102.4, yaw: Q }, arm_1: { x: -91, z: -102.4, yaw: -Q }, lectern: { x: -91, z: -109.6, yaw: 0 }, desk_w: { x: -99, z: -100 }, desk_e: { x: -83, z: -101 }, desk_s: { x: -91, z: -92 }, desk_n: { x: -99, z: -112.6 },
   // The nave: out of the spray they come, two by two, and go the length of it, in six lanes.

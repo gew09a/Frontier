@@ -15,6 +15,7 @@ export const ABBEY_AURAS_ICONS: Readonly<Record<string, string>> = {
   turning_pages: ground('#4a3a7a', '#7a68b0', '#2a1f4b') + inked(p(CREAM, 'M12 10L40 5L46 44L18 50z') + p('#cbbf98', 'M24 18L52 20L48 58L20 56z')) + line('#6b5a8a', 3, 'M29 29L46 30M28 37L45 38M27 45L40 46'),
   overdue: ground('#5a1626', '#9c2f42', '#310a14') + inked(p(CREAM, 'M14 5H50V13C50 22 41 27 37 32C41 37 50 42 50 51V59H14V51C14 42 23 37 27 32C23 27 14 22 14 13z') + p('#c23b4a', 'M20 57C22 47 28 45 32 40C36 45 42 47 44 57zM22 12H42C41 19 35 23 32 27C29 23 23 19 22 12z')),
   wading: ground('#1f5a63', '#48949c', '#113840') + inked(p('#8a5f3c', 'M22 4H40V30L54 39C58 43 56 48 50 48H22z')) + wave(PALE, 40, 6) + wave('#8fd6d0', 54, 5),
+  in_his_place: ground('#4a4436', '#857a5e', '#2a261d') + inked(p('#6b5f49', 'M32 5C43 5 48 14 48 24C54 32 57 46 57 60H7C7 46 10 32 16 24C16 14 21 5 32 5z') + p('#17140f', 'M32 13C38 13 41 18 41 25C41 33 37 38 32 38C27 38 23 33 23 25C23 18 26 13 32 13z')) + line(CREAM, 3, 'M20 46H44'),
   dry_feet: ground('#7c6a35', '#c0a85c', '#4d411d') + inked(p('#8a5f3c', 'M10 22C10 16 18 14 21 20L26 36C32 40 35 44 33 48C31 51 12 51 9 48z') + p('#a87a4e', 'M34 18C34 12 42 10 45 16L50 32C56 36 60 40 58 44C56 47 37 47 34 44z')) + star('#fffce2', 50, 10, 5, 7, 3),
 };
 

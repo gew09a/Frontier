@@ -73,7 +73,8 @@ export const SPOILS_BY_SIZE: Readonly<Record<SpoilsKind, readonly SpoilsRow[]>> 
 const isPrize = (id: string): boolean => RARITIES.indexOf(UNIQUES[id]!.rarity) > RARITIES.indexOf('rare');
 
 /** The table so many people roll on, each for himself. */
-export function spoilsTable(l: Pick<DungeonLoot, 'kind' | 'named'>, size: number): LootTable {
+export function spoilsTable(l: Pick<DungeonLoot, 'kind' | 'named' | 'sure'>, size: number): LootTable {
+  if (l.sure) return [{ chance: 1, named: l.sure }];
   const r = SPOILS_BY_SIZE[l.kind][clampPlayers(size) - 1]!, ids = l.named ?? [], plain = ids.filter((id) => !isPrize(id)), prizes = ids.filter(isPrize), out: LootRoll[] = [];
   if (r.prize > 0 && prizes.length > 0) out.push({ chance: r.prize, named: prizes });
   if (r.named > 0 && plain.length > 0) out.push({ chance: r.named, named: plain });

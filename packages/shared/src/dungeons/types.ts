@@ -205,7 +205,7 @@ export interface FixtureDef extends OnTier {
   ms: number;
   /** Does nothing until this has happened (see Rule.on), and says so. */
   needs?: string; else?: string;
-  /** Chests: which of this dungeon's loot, for everyone by themselves. It belongs to whoever won the fight it `needs` or `waits` for. */
+  /** Chests, and whatever else one finds something in: which of this dungeon's loot, for everyone by themselves. It belongs to whoever won the fight it `needs` or `waits` for. */
   loot?: string;
   /** Books and shrines: what is read. */
   text?: string;
@@ -213,8 +213,18 @@ export interface FixtureDef extends OnTier {
   again?: boolean;
   /** Not there before this has happened. */
   waits?: string;
+  /** And gone once that has. */
+  until?: string;
+  /** Can be taken hold of only while a clock is in this phase, and only then is anybody asked. */
+  during?: ClockPhase;
   /** Effect it leaves on whoever uses it. */
   aura?: string;
+  /** Not while somebody inside has that effect already: there is only one of it. */
+  lone?: boolean;
+  /** Only for whoever has this effect; everybody else reads `else`. */
+  wears?: string;
+  /** Chests: belongs to whoever did this first (`use:<fixture>`), and to nobody else. */
+  mine?: string;
   /** Brings whoever uses it to this mark: a rope, a ladder, a crane. */
   leads?: string;
   /** And this is the way there, so many seconds of it: he hangs, sits or lies, and looks about. Nobody strikes him meanwhile, and he strikes nobody. Its last knot is where `leads` is. */
@@ -236,6 +246,7 @@ export interface RideDef {
 /** A bell, a wheel, a swell: phases in turn, for as long as the copy lasts. Worked out from the time alone, by both sides, so nobody is told anything until an act turns it. */
 export interface ClockDef {
   id: string;
+  /** A name may come more than once in a round; an act that sets the clock to it means the first. */
   phases: readonly { id: string; ms: number }[];
   /** How far into its round it is when the copy is made, ms. */
   at?: number;
@@ -282,6 +293,8 @@ export interface FolkDef extends OnTier {
   round?: RoundDef;
   /** Comes when this has happened, and goes when that has. */
   waits?: string; until?: string;
+  /** His time runs by this clock from the moment it was started, and he goes his way once and stays where it ends. Left out: from when somebody came in, for ever. */
+  clock?: string;
   /** Smaller or taller than his kind, and a wash over it. */
   size?: number; tint?: readonly [colour: string, much: number];
   /** What he pushes or carries: a kind of furniture, so many metres before him, to his left and over the ground. It is seen from further off than he is. */
@@ -303,6 +316,8 @@ export interface RoundDef {
   pace?: number;
   /** One behind the other, so many metres apart. Left out: beside each other as `members` has them. */
   file?: number;
+  /** The last of them walks by himself: so far to the side, so far behind. */
+  last?: { aside: number; behind: number };
   /** Where they stand still: at this corner, for so long, or until a clock is in this phase. `word`: `round:<pack>:<word>` happens when they get there, each time. */
   stops?: readonly { at: number; ms?: number; until?: ClockPhase; word?: string; doing?: Doing }[];
   /** They stand still while a clock is in this phase. */
@@ -341,6 +356,10 @@ export interface PackDef extends OnTier {
   waits?: string;
   /** Strolls about this far from its place. */
   roam?: number;
+  /** Nobody's enemy: starts nothing, and nobody can hurt it. */
+  friend?: boolean;
+  /** Lies so many metres over the floor, on a bed or a table, until it is told to follow somebody or to stay (`follow`). */
+  up?: number;
 }
 
 export interface TrapDef extends OnTier {
@@ -402,8 +421,10 @@ export type Act =
    * cast ends it stands at `to`, and whoever has wet feet then gets the effects. After that it goes `back`.
    */
   | { t: 'flood'; pool: string; abil: string; warn: string; to: string; back: string; backSeconds: number }
-  /** Whoever is talking: the boss, in fights. */
-  | { t: 'say'; text: string }
+  /** Whoever is talking: the boss, in fights. Or `by`: a boss whom nobody disturbs, the first of a pack, or its last one. */
+  | { t: 'say'; text: string; by?: string; last?: boolean }
+  /** Heard by whoever is within so many metres of a mark, and nobody is to be seen who says it. */
+  | { t: 'voice'; text: string; at: string; m: number }
   /** In big letters, for everybody inside. */
   | { t: 'banner'; text: string }
   | { t: 'checkpoint'; id: string }
@@ -418,7 +439,7 @@ export type Act =
   /** One of these at random. For patterns that must not be learnt by heart. */
   | { t: 'oneOf'; acts: readonly (readonly Act[])[] }
   | { t: 'aura'; aura: string; on: 'boss' | 'players' }
-  | { t: 'unaura'; aura: string }
+  | { t: 'unaura'; aura: string; /** From everybody inside, and not from the boss. */ on?: 'players' }
   /** The boss walks to a mark and stays there for a while, or until told otherwise. */
   | { t: 'go'; mark: string; ms: number }
   /** For adds and packs: everybody of this kind, gone. */
@@ -444,8 +465,18 @@ export type Act =
   | { t: 'senses'; id: string; on: boolean; ms?: number }
   /** A pack goes to a mark, stays there for so long and goes back to what it was at. If it is fighting, or gone, nothing happens. */
   | { t: 'send'; pack: string; to: string; ms: number }
-  /** Everybody of these packs comes for whoever is nearest to them, however far off. */
+  /** Everybody of these packs, or a boss by his id, comes for whoever is nearest to them, however far off. */
   | { t: 'rouse'; packs: readonly string[] }
+  /** They turn their heads to a mark for so long, whoever of them has nothing better to do. */
+  | { t: 'face'; packs: readonly string[]; mark: string; ms: number }
+  /** He is not beaten and does not want to fight any more: he counts as down, with all that follows from it, and stays where he is. `boss:<id>:peace` happens first. */
+  | { t: 'peace'; boss: string }
+  /** From now on no pack in the place is anybody's enemy. Of the bosses only the last one still looks for a fight. */
+  | { t: 'truce' }
+  /** This pack is not there any more, and `gone:<pack>` happens. `unseen`: not while anybody sees it; then nothing happens. */
+  | { t: 'gone'; pack: string; unseen?: boolean }
+  /** Runs after whoever did this first (`use:<fixture>`), or whoever remembers the place (`been`), wherever he goes. Without `who` it stays where it is. */
+  | { t: 'follow'; pack: string; who?: string }
   /** Only if all of `has` has happened, and nothing of `not`. How the place remembers what has been left out. */
   | { t: 'if'; has?: string; not?: string; do: readonly Act[]; else?: readonly Act[] }
   /** Says a word of one's own, for other rules, for whatever `waits`, and for `if`. */
@@ -456,7 +487,8 @@ export type Act =
 /**
  * `on`: `boss:<id>:start|reset|down`, `use:<fixture>`, `pack:<id>:down`, `pool:<id>:<level>` (it has got there),
  * `enter:<room>`, `adds:<enemy>:down` (the last of those called up has fallen), or a word of one's own. Several, separated by `+`: when all of them have happened.
- * Each time anew: `clock:<clock>:<phase>` when it begins, `line:<line>`, `round:<pack>:<word>`, `ride:<fixture>` when it has got there, `lift:<lift>:<level>`. With a `+`: each time, once the others have happened.
+ * `boss:<id>:peace`, and `been` when somebody comes in who remembers the place (DungeonDef.leaves).
+ * Each time anew: `beside:<id>`, `guise:off` when somebody has lost his disguise, `clock:<clock>:<phase>` when it begins, `line:<line>`, `round:<pack>:<word>`, `ride:<fixture>` when it has got there, `lift:<lift>:<level>`. With a `+`: each time, once the others have happened.
  */
 export interface Rule { on: string; do: readonly Act[] }
 
@@ -525,7 +557,14 @@ export interface DungeonLoot {
   level: number;
   coins: readonly [number, number];
   goods?: readonly (readonly [string, number])[];
+  /** One of these, always, and nothing by chance. */
+  sure?: readonly string[];
 }
+
+/** Whoever has this effect is taken for one of them, for as long as he behaves like one: he does not jump, cast, draw or run, and stands while a clock is in this phase. Then he loses it, and for so long after that nobody has quite understood yet. */
+export interface GuiseDef { aura: string; still: ClockPhase; graceMs: number; /** Said to him when it is gone. */ off: string }
+/** Somebody has come within so many metres of the last one of a pack that minds its own business. Says `beside:<id>`, once for each time he comes. */
+export interface BesideDef { id: string; pack: string; m: number; /** Only of whoever has this effect; or only while a clock is in this phase. */ wears?: string; during?: ClockPhase }
 
 export interface CheckpointDef extends OnTier { id: string; name: string; x: number; z: number; yaw: number; /** Whoever is in one of these rooms wakes up here, however near another one lies as the crow flies. */ serves?: readonly string[] }
 
@@ -564,6 +603,10 @@ export interface DungeonDef {
   senses?: readonly SenseDef[];
   lines?: readonly LineDef[];
   hiding?: HidingDef;
+  guise?: GuiseDef;
+  besides?: readonly BesideDef[];
+  /** Everybody who was inside when this happened remembers it for good, as a mark beside a quest (`tale:<region>:<quest>#<word>`): people outside may speak of it, and `been` happens when he comes in again. */
+  leaves?: { on: string; mark: string };
   folk?: readonly FolkDef[];
   packs: readonly PackDef[];
   traps: readonly TrapDef[];
