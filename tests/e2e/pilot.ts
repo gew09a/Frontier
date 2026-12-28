@@ -133,6 +133,11 @@ export function delve(d: GameDebug, o: { optional?: boolean; /** Along these goa
   /** Everything here is where it truly is; ways, walls and dangers are asked for on the sheet its floor lies on, as the feet are counted. */
   const on = (q: XZ): number => onSheet(q.x, q.sheet ?? 0), spotOf = (q: { x: number; z: number; tier?: string }): XZ => ({ x: q.x, z: q.z, sheet: q.tier ? sheetOfTier(def, q.tier) : 0 });
   const goals = (o.route ?? ROUTES[id]).filter((g) => o.optional || !g.startsWith('?')).map((g) => g.replace('?', ''));
+  // A name nobody has here is said at once, and not found out by standing about.
+  for (const g of goals) {
+    const [k, n] = g.split(':') as [string, string], known: Readonly<Record<string, readonly { id: string }[] | undefined>> = { pack: def.packs, past: def.packs, boss: def.bosses, use: def.fixtures, until: def.clocks ?? [] };
+    if (!['go', 'wait'].includes(k) && !known[k]?.some((q) => q.id === n)) throw new Error(`${id} has no ${g}`);
+  }
   let world: CollisionWorld | null = null, nav: NavGrid | null = null, stamp = '', fields = new Map<number, NavField>(), at = 0, reached = 0, usedAt = 0, since = performance.now();
   const ways = (): NavGrid => {
     const open = [...d.dungeon!.open].sort().join();
