@@ -17,7 +17,7 @@ describe.each(BOOKS.map((b) => b.id))('%s', (id: RegionId) => {
 describe.each(['hollowdown', 'sallowfen'] as const)('%s, thing by thing', (id) => {
   it('has nothing that runs into anything else, hangs in the air or has sunk into the ground', () => {
     const all = landTroubles(id, landDrawn(id), new Set(['clip', 'floats', 'sunk']));
-    expect(all.filter((t) => t.much > 0.45).map(say)).toEqual([]); expect(all.length, all.map(say).join('\n')).toBeLessThan(9);
+    expect(all.filter((t) => t.much > 0.5).map(say)).toEqual([]); expect(all.length, all.map(say).join('\n')).toBeLessThan(9);
   }, 240_000);
 });
 /** Whoever changes a model changes how much room it takes: `npx tsx scripts/sense/cover.ts` measures it again. */

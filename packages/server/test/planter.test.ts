@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CONTINENT, layTownsAt, planOf, CELL_M, cellGround, cellIsKnown, forgetCells, orderCell, settleRealm, siteById } from '@frontier/shared';
 import { CROWD, startPlanter } from '../src/world/aldermark/planter.ts';
-import { createWorld, spawnPlayer, tickWorld } from '../src/sim/world.ts';
+import { createWorld, makeReady, spawnPlayer, tickWorld } from '../src/sim/world.ts';
 import { setOut } from '../src/sim/zone.ts';
 import { installRealLand } from '../src/world/land.ts';
 
@@ -61,4 +61,18 @@ describe('a town nobody has been to since the server started', () => {
     // Not in the very first one, and never for longer than anybody would believe in.
     expect(n).toBeGreaterThan(2); expect(n).toBeLessThan(165); expect(ready()).toBe(true);
   }, 60_000);
+
+  it('is laid out before somebody comes in who was there when the server went down, and meanwhile the others play on', async () => {
+    installRealLand();
+    const w = createWorld([CONTINENT], 5, 0, { start: 'continent' }), towns = (['skerrow', 'stormcrown'] as const).map((id) => [...planOf(id)!.places.values()].find((q) => (q.hub?.r ?? 0) > 60)!.hub!.square), ready = (at: { x: number; z: number }): boolean => layTownsAt(at.x, at.z, 60, () => true);
+    expect(towns.map(ready)).toEqual([false, false]);
+    // Two at once, and one who has never been anywhere. The rest of the server gets its turn between any two pieces.
+    let turns = 0; const beat = setInterval(() => { turns++; }, 1);
+    try { await Promise.all([...towns.map((at) => makeReady(w, 'continent', at, 50_000)), makeReady(w, 'continent', null), makeReady(w, 'briarvale', towns[0]!)]); } finally { clearInterval(beat); }
+    expect(towns.map(ready)).toEqual([true, true]); expect(turns).toBeGreaterThan(5);
+    // Nobody stands at the door for ever: then it is as it was, and the rest is laid out in one go.
+    const from = performance.now(); await makeReady(w, 'continent', [...planOf('riven')!.places.values()].find((q) => (q.hub?.r ?? 0) > 60)!.hub!.square, 100); expect(performance.now() - from).toBeLessThan(5000);
+    // And something wrong with one town shuts the door on nobody, neither on him nor on whoever comes next.
+    await makeReady(w, 'continent', { get x(): number { throw new Error('no such town'); }, z: 0 }); await makeReady(w, 'continent', towns[0]!);
+  }, 90_000);
 });

@@ -145,6 +145,29 @@ function isPrepared(world: World, d: Departure, stop: number): boolean {
   return (layTownsAt(at.x, at.z, ARRIVAL_M, () => performance.now() >= stop) || waited > TOWN_MS) && trees;
 }
 
+/** Longest anybody waits for that at the door, before he has come in: by then it is laid out in one go. */
+const AT_DOOR_MS = 3000;
+const atDoor = new WeakMap<World, Promise<void>>();
+/**
+ * Somebody will come in there in a moment. After an update no town has been laid out yet and everybody is back at once: without
+ * this each of them would make all the others stand still for as long as his takes. One after the other, or ten who come together
+ * would take ten pieces out of the same tick.
+ */
+export function makeReady(world: World, zone: string, at: { x: number; z: number } | null, most = AT_DOOR_MS): Promise<void> {
+  const until = performance.now() + most;
+  if (!at || !world.zones.get(zone as ZoneId)?.land) return Promise.resolve();
+  const mine = (atDoor.get(world) ?? Promise.resolve()).then(async () => {
+    for (;;) {
+      const now = performance.now(), stop = now + LAY_MS;
+      if (now >= until || layTownsAt(trueX(at.x), at.z, ARRIVAL_M, () => performance.now() >= stop)) return;
+      await new Promise((r) => { setTimeout(r, LAY_MS); });
+    }
+    // Whatever is wrong with one town keeps nobody out, neither him nor those who come after him.
+  }).catch(() => undefined);
+  atDoor.set(world, mine);
+  return mine;
+}
+
 export const zoneOf = (world: World, p: PlayerEntity): Zone => world.zones.get(p.zoneKey)!;
 
 /** Take a player to another zone (or another place in this one). Only between ticks: see Zone.departures. */
