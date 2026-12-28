@@ -398,7 +398,7 @@ const UNDER_GIANT = /* glsl */`
 if ( uGiant.w > 0.0 ) {
   vec2 through = underGiant( cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz ); reflectedLight.directDiffuse *= through.x;
   // Nor does colour fade there as it does out in the haze: green is green under leaves, and violet violet.
-  float below = 1.0 - smoothstep( 0.72, 1.0, through.y ); vec3 left = reflectedLight.indirectDiffuse * mix( vec3( 1.0 ), vec3( 0.93, 1.06, 0.84 ), below ) * through.y; reflectedLight.indirectDiffuse = max( vec3( 0.0 ), mix( vec3( dot( left, vec3( 0.30, 0.56, 0.14 ) ) ), left, 1.0 + 0.55 * below ) );
+  float below = 1.0 - smoothstep( 0.72, 1.0, through.y ); vec3 left = reflectedLight.indirectDiffuse * mix( vec3( 1.0 ), vec3( 0.93, 1.06, 0.84 ), below ) * through.y; reflectedLight.indirectDiffuse = max( vec3( 0.0 ), mix( vec3( dot( left, vec3( 0.30, 0.56, 0.14 ) ) ), left, 1.0 + 0.32 * below ) );
 }
 `;
 const SHADE = PLAIN ? UNDER_GIANT : /* glsl */`${UNDER_GIANT}

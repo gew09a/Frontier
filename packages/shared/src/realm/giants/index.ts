@@ -62,9 +62,9 @@ export function parapetOf(f: Form): Stalk[] {
   }
   return out;
 }
-/** Five houses: three that have grown out of her side, and two on the shelf's own edge. Towards the west nothing stands: that is where one looks out. */
+/** Five houses: three that have grown out of her side, and two on the shelf's own edge. Down the valley nothing stands: that is where one looks out. */
 export interface Hut { x: number; y: number; z: number; r: number; /** Which way its door looks. */ door: number; leans: boolean }
-const LEANING: readonly (readonly [degrees: number, r: number])[] = [[264.5, 2.5], [281, 3.3], [298, 2.9]], FREE: readonly (readonly [out: number, side: number, r: number])[] = [[7.5, -14, 2.0], [4, 16.2, 2.4]];
+const LEANING: readonly (readonly [degrees: number, r: number])[] = [[264.5, 2.5], [281, 3.3], [298, 2.9]], FREE: readonly (readonly [out: number, side: number, r: number])[] = [[5, -15.2, 2.0], [14.6, -5.5, 2.4]];
 const built = new WeakMap<Form, Hut[]>();
 export function hutsOf(f: Form): Hut[] {
   const s = f.runner?.shelf; if (!s) return []; const known = built.get(f); if (known) return known; const u = sin(s.turn), v = cos(s.turn);

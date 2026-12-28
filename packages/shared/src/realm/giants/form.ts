@@ -19,7 +19,7 @@ export interface Strand {
   /** Which of them is the first in the closed trunk, and which the last before it leaves as a limb. */
   readonly closes: number; readonly leaves: number;
 }
-export interface Shelf { readonly x: number; readonly z: number; readonly y: number; /** Half as broad as it is. */ readonly r: number; readonly turn: number }
+export interface Shelf { /** Which way one looks out: there nothing stands, and the rim is low. */ readonly view: number; readonly x: number; readonly z: number; readonly y: number; /** Half as broad as it is. */ readonly r: number; readonly turn: number }
 export interface Runner {
   /** From this direction to that, and how high it lies at both ends, over the sea. */
   readonly from: number; readonly to: number; readonly low: number; readonly high: number;
@@ -35,11 +35,11 @@ export interface Form {
   readonly runner: Runner | null;
 }
 /** What the rule cannot know: how her legs stand where a way goes through, and where a road goes up. Degrees. */
-interface Own { legs: readonly number[]; /** Which way the boughs go, and how high over the ground they leave her. */ arms?: readonly (readonly [number, number])[]; runner?: { from: number; to: number; up: number; shelf: { at: number; out: number; r: number } } }
+interface Own { legs: readonly number[]; /** Which way the boughs go, and how high over the ground they leave her. */ arms?: readonly (readonly [number, number])[]; runner?: { from: number; to: number; up: number; shelf: { at: number; out: number; r: number; view: number } } }
 const OWN: Readonly<Record<string, Own>> = {
   // Two great gates: to the north-east, where one comes over the pass, and to the south-west, down into the country.
   // No bough towards the pass: from there one sees all of her, and the road going up.
-  first: { legs: [28, 62, 92, 114, 168, 205, 245, 282, 352], arms: [[8, 80], [36, 64], [64, 82], [92, 68], [199, 80], [219, 62], [240, 86], [262, 64], [277, 85], [293, 60], [308, 80], [323, 57], [338, 74], [353, 58]], runner: { from: 135, to: 252, up: 26.5, shelf: { at: 279, out: 46, r: 23 } } },
+  first: { legs: [28, 62, 92, 114, 168, 205, 245, 282, 352], arms: [[8, 80], [36, 64], [64, 82], [92, 70], [199, 98], [219, 102], [240, 60], [262, 102], [277, 62], [293, 103], [308, 58], [323, 76], [338, 60], [353, 78]], runner: { from: 135, to: 252, up: 26.5, shelf: { at: 279, out: 46, r: 23, view: 316 } } },
 };
 const RAD = Math.PI / 180, TURN = Math.PI * 2;
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -91,7 +91,7 @@ export function formOf(giant: Giant, ground: (x: number, z: number) => number): 
   let runner: Runner | null = null;
   if (own_ && road) {
     const a = own_.shelf.at * RAD, out = own_.shelf.out * k, up = y0 + own_.up, first = 39.6 * k;
-    runner = { ...road, low: ground(giant.x + sin(road.from) * first, giant.z + cos(road.from) * first) - 1.4, high: up, shelf: { x: giant.x + sin(a) * out, z: giant.z + cos(a) * out, y: up, r: own_.shelf.r * k, turn: a } };
+    runner = { ...road, low: ground(giant.x + sin(road.from) * first, giant.z + cos(road.from) * first) - 1.4, high: up, shelf: { view: own_.shelf.view * RAD, x: giant.x + sin(a) * out, z: giant.z + cos(a) * out, y: up, r: own_.shelf.r * k, turn: a } };
   }
   const arms = (own?.arms ?? []).map(([d, up], i): Strand => {
     const a = d * RAD, sway = (rng() - 0.5) * 0.5, long = 0.92 + rng() * 0.22, sag = 10 + rng() * 12, knots: Knot[] = [];
