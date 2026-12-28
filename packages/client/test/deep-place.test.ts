@@ -4,6 +4,8 @@ import { hollow, LAND } from '../src/preview/deep/hollow.ts';
 import { QuickBatch } from '../src/render/env/quickBatch.ts';
 import { landHeight, landWalk } from '../src/render/env/dungeon/world/land.ts';
 import { placeSteps } from '../src/render/env/dungeon/world/place.ts';
+import { hireCrew, packed, unpacked } from '../src/render/env/dungeon/world/crew.ts';
+import type { Laid } from '../src/render/env/dungeon/world/place.ts';
 import { finish } from '../src/steps.ts';
 
 // The tools of docs/dungeon-looks.md on a place of their own, so that they are held even while no dungeon uses them.
@@ -23,4 +25,20 @@ describe('a great place', () => {
     expect(view.bare.at(83, 20, 0)).toBeLessThan(0);
   });
   it('goes away again', () => { const scene = new THREE.Scene(); scene.add(view.object); view.dispose(); expect(view.object.parent).toBeNull(); });
+});
+
+describe('helpers who build it', () => {
+  const box = (at: [number, number, number], lod?: number): Laid => { const g = new THREE.BoxGeometry(1, 2, 3), q = g.clone().scale(2, 1, 1); return { name: `box ${at[0]}`, geo: g, at, ...(lod ? { plain: q, lod } : {}) }; };
+  it('send every shape as it was', () => {
+    const was = [box([1, 2, 3]), box([4, 5, 6], 60)], want = was.map((q) => [Array.from(q.geo.getAttribute('position').array), Array.from(q.geo.index!.array), q.plain ? Array.from(q.plain.getAttribute('position').array) : null, q.at, q.lod]);
+    const got = unpacked(structuredClone(packed(was)));
+    expect(got.map((q) => [Array.from(q.geo.getAttribute('position').array), Array.from(q.geo.index!.array), q.plain ? Array.from(q.plain.getAttribute('position').array) : null, q.at, q.lod])).toEqual(want);
+  });
+  it('are done without, should one of them fall ill', () => {
+    let sick: { onmessage: ((e: MessageEvent) => void) | null } | null = null; const quiet = console.warn; console.warn = () => {};
+    const crew = hireCrew('drowned_abbey', () => { throw new Error('nobody should ask'); }, () => (sick ??= { onmessage: null, postMessage() {}, terminate() {} } as never) as unknown as Worker)!, steps = crew.fields();
+    expect(steps.next().value).toBeNaN(); sick!.onmessage!({ data: { k: 'error', why: 'ill' } } as MessageEvent); const s = steps.next(); console.warn = quiet;
+    expect(s).toEqual({ done: true, value: null }); expect(crew.laid('built', {}).next()).toEqual({ done: true, value: null });
+  });
+  it('are not waited for by somebody who does not let them answer', () => { expect(() => finish((function* () { yield NaN; return 1; })())).toThrow(/helper/); });
 });

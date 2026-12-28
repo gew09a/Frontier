@@ -3,7 +3,8 @@ import { DUNGEONS, dungeonZone, groundOf, type CollisionWorld, type DungeonId } 
 import { createDungeonCollision } from '../game/party/dungeonCollision.ts';
 import { createOrbitCamera } from '../render/camera.ts';
 import { createOrbitBefore } from '../../test/was/asBefore.ts';
-import { createDungeon } from '../render/env/dungeon/index.ts';
+import { createDungeon, dungeonSteps } from '../render/env/dungeon/index.ts';
+import { runSteps } from '../steps.ts';
 import { clearLens, updateSeeThrough } from '../render/seeThrough.ts';
 import { outlineMaterial, toonCharacterMaterial } from '../render/materials/index.ts';
 import type { EnvModeContext } from './env-mode.ts';
@@ -12,6 +13,7 @@ import { simulate, spawnUnit } from './simulate.ts';
 /**
  * Dungeon previews, seen as in the game: somebody stands there, the camera hangs behind.
  *   ?mode=hall&at=nave|crossing|...[&x=&z=][&tier=under][&yaw=deg][&d=7][&h=3][&pitch=-9][&hero=mage|0][&foes=a,b][&state=...]
+ *   &alone: built in one go without helpers, as the tests do.
  * Asking for another view does not build anything again (see shoot.mjs).
  */
 /** The same for the abbey's valley: `&at=v:sight`. */
@@ -26,8 +28,8 @@ const VIEWS: Record<string, readonly [number, number, number, number?, number?, 
   over: [0, 0, 180, 40, 60, -50], top: [30, 0, 180, 4, 130, -88],
 };
 
-export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void {
-  const id = (q.get('hall') ?? 'drowned_abbey') as DungeonId, def = DUNGEONS[id], g = groundOf(id), t0 = performance.now(), env = createDungeon(dungeonZone(def)), created = Math.round(performance.now() - t0);
+export async function hallScene({ q, scene, camera, renderer }: EnvModeContext): Promise<void> {
+  const id = (q.get('hall') ?? 'drowned_abbey') as DungeonId, def = DUNGEONS[id], g = groundOf(id), t0 = performance.now(), env = q.has('alone') ? createDungeon(dungeonZone(def)) : await runSteps(dungeonSteps(dungeonZone(def)), () => 60, () => {}), created = Math.round(performance.now() - t0);
   scene.add(env.object);
   // As the game does it: a body right before the lens goes.
   clearLens(toonCharacterMaterial()); clearLens(outlineMaterial());

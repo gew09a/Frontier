@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { upsideDown } from '../../quickBatch.ts';
 import type { V3 } from './field.ts';
 
 /**
@@ -44,8 +45,9 @@ export function createKey(k: Key, still: readonly THREE.Mesh[], size: number): K
       done = true;
       const was = gl.getRenderTarget(), shadows = gl.shadowMap.autoUpdate, reset = gl.info.autoReset, clear = gl.autoClear;
       gl.shadowMap.autoUpdate = false; gl.info.autoReset = false; gl.autoClear = false;
-      gl.setRenderTarget(target); gl.clear(true, true, false);
+      gl.setRenderTarget(target); gl.clear(true, true, false); upsideDown.on = upsideDown.all = true;
       for (const m of still) { const own = m.material; m.material = dark; try { gl.render(m, cam); } finally { m.material = own; } }
+      upsideDown.on = upsideDown.all = false;
       gl.setRenderTarget(was); gl.shadowMap.autoUpdate = shadows; gl.info.autoReset = reset; gl.autoClear = clear;
       keyUniforms.uKeyMap.value = depth;
       keyUniforms.uKeyAt.value.makeScale(0.5, 0.5, 0.5).setPosition(0.5, 0.5, 0.5 - bias).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);

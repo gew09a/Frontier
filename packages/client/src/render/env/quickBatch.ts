@@ -55,7 +55,7 @@ const ROUGH_BAND = 4;
 const HAS = 9;
 
 /** While water shows the place upside down: everything in its plain dress, and nothing small. Whoever draws such a picture says so for that long. */
-export const upsideDown = { on: false, /** What has a smaller radius is left out, metres. */ least: 1.6 };
+export const upsideDown = { on: false, /** What has a smaller radius is left out, metres. */ least: 1.6, /** And what is not there at all from where one stands is there as well: for the one look from the side of a light that stands still. */ all: false };
 export class QuickBatch extends THREE.BatchedMesh {
   /** Middle and radius of every thing, in the frame of the batch. A radius of -1: not to be drawn. */
   private balls: Float64Array;
@@ -225,12 +225,12 @@ export class QuickBatch extends THREE.BatchedMesh {
     };
     next: for (let i = 0, l = things.length, o = 0; i < l; i++, o += 4) {
       const r = b[o + 3]!;
-      if (r < 0 || (flat && r < upsideDown.least)) continue;
+      if (r < 0 || (flat && !upsideDown.all && r < upsideDown.least)) continue;
       const q = i * HAS, full = ranges[q]!; let d = 0;
       if (full >= 0) {
         // Most of what there is stands too far off: that is the quickest question.
         const p = i * 16, tx = m[p + 12]! - sx, ty = m[p + 13]! - sy, tz = m[p + 14]! - sz, hide = ranges[q + 3]!; d = tx * tx + ty * ty + tz * tz;
-        if (hide < 0 || (d >= hide * hide && now - ranges[q + 5]! >= COMES_S)) continue;
+        if (hide < 0 || (d >= hide * hide && !(flat && upsideDown.all) && now - ranges[q + 5]! >= COMES_S)) continue;
       }
       const x = b[o]!, y = b[o + 1]!, z = b[o + 2]!;
       for (let k = 0; k < 24; k += 4) if (P[k]! * x + P[k + 1]! * y + P[k + 2]! * z + P[k + 3]! < -r) continue next;
