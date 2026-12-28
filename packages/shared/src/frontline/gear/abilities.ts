@@ -1,4 +1,5 @@
-import { MELEE } from '../../data/abilities/kit.ts';
+import { MELEE, SHOT, SPELL } from '../../data/abilities/kit.ts';
+import type { FieldDef } from '../../data/fields.ts';
 import type { AuraDef, PlayerAbilityDef } from '../../data/types.ts';
 import { LEARNED_AT } from './ranks.ts';
 
@@ -6,18 +7,48 @@ import { LEARNED_AT } from './ranks.ts';
 export const KIT_ABILITIES: readonly PlayerAbilityDef[] = [
   // ── Great axe: a long haft, a beard to hook with, and all of one's weight ──
   {
-    ...MELEE, id: 'hook_and_haul', name: 'Hook and Haul', classId: 'warrior', slot: 3, levelReq: 1,
+    ...MELEE, id: 'hook_and_haul', name: 'Hook and Haul', classId: 'warrior', slot: 3, levelReq: 1, standsFor: 'shield_bash',
     desc: 'Catch an enemy up to {range} m away with the beard of the axe and haul it in front of your feet. Ends whatever it was casting, deals {dmg} damage, and leaves it stumbling for {sec} sec. Builds {gain} Rage.',
     range: 13, cooldownMs: 14_000, gcd: false, impactDelayMs: 170,
     effects: [{ t: 'interrupt', lockoutMs: 3000 }, { t: 'haul', distance: 12, seconds: 0.42, hop: 0.7 }, { t: 'damage', base: 4, coeff: 0.4, threat: 1.5 }, { t: 'aura', aura: 'hauled', on: 'target' }, { t: 'resource', amount: 10 }],
     fx: { cast: 'swing', tier: 'medium' },
   },
   {
-    ...MELEE, id: 'fell', name: 'Fell', classId: 'warrior', slot: 4, levelReq: 1,
+    ...MELEE, id: 'fell', name: 'Fell', classId: 'warrior', slot: 4, levelReq: 1, standsFor: 'shield_slam',
     desc: 'All the way back, all the way down, as if it were a tree. {dmg} damage to everything in the way of the blade, 6 m deep, and it goes to the ground for {sec} sec.',
     area: { k: 'line', r: 6, width: 2.6, maxTargets: 6 }, range: 4, cost: 15, cooldownMs: 9000, impactDelayMs: 520,
     effects: [{ t: 'damage', base: 9, coeff: 1.35, threat: 1.5 }, { t: 'aura', aura: 'felled', on: 'target' }],
     fx: { cast: 'slam', tier: 'large' },
+  },
+  // ── Frost orb: it does the standing still, so that he need not ──
+  {
+    ...SPELL, id: 'cold_needles', name: 'Cold Needles', classId: 'mage', slot: 1, levelReq: 1, standsFor: 'firebolt',
+    desc: '{n} needles off the rim of the orb, {dmg} damage each. Whoever they stick in wades for {sec} sec. No need to stand still for it.',
+    school: 'frost', cost: 9, projectileSpeed: 36, repeat: { times: 3, everyMs: 130 },
+    effects: [{ t: 'damage', base: 2, coeff: 0.255 }, { t: 'aura', aura: 'chilled', on: 'target' }],
+    fx: { cast: 'throw', tier: 'small' },
+  },
+  {
+    ...SPELL, id: 'slow_moon', name: 'The Slow Moon', classId: 'mage', slot: 6, levelReq: 1, standsFor: 'meteor',
+    desc: 'Let go of the cold in the orb. It hangs over the target for {sec} sec and bites everything within {r} m, {dmg} damage at a time. Then it falls, and whoever is under it does not move.',
+    school: 'frost', cooldownMs: 16_000, cost: 30,
+    effects: [{ t: 'field', field: 'slow_moon' }],
+    fx: { cast: 'throw', tier: 'large' },
+  },
+  // ── Heavy crossbow: stand, crank, and nothing stays where it was ──
+  {
+    ...SHOT, id: 'crank_bolt', name: 'Crank and Loose', classId: 'ranger', slot: 1, levelReq: 1, standsFor: 'quick_shot',
+    desc: 'Wind it, and let it go: {dmg} damage, and the target is pushed back a step. Builds {gain} Focus.',
+    range: 23, castMs: 900, projectileSpeed: 70,
+    effects: [{ t: 'damage', base: 7, coeff: 0.78 }, { t: 'haul', distance: -1.8, seconds: 0.16, hop: 0.7 }, { t: 'resource', amount: 32 }],
+    fx: { cast: 'shoot', tier: 'medium' },
+  },
+  {
+    ...SHOT, id: 'through_the_lot', name: 'Through the Lot', classId: 'ranger', slot: 2, levelReq: 1, standsFor: 'aimed_shot',
+    desc: 'A bolt as thick as a thumb. It does not care how many of them there are: {dmg} damage to everything on a line of {r} m, and all of them go back with it.',
+    area: { k: 'line', r: 23, width: 2.4, maxTargets: 8 }, range: 23, castMs: 1300, cost: 55, projectileSpeed: 0, impactDelayMs: 130,
+    effects: [{ t: 'damage', base: 12, coeff: 1.7 }, { t: 'haul', distance: -4, seconds: 0.26, hop: 1.8 }],
+    fx: { cast: 'shoot', tier: 'large' },
   },
   // ── A brute's maul: a boulder on a tree. Nobody of our size would have made it, and for a while nobody is asked ──
   {
@@ -40,7 +71,12 @@ export const KIT_AURAS: readonly AuraDef[] = [
   // As long as it lasts it is in the hands; every blow takes one off (server/src/world/frontline/gear/arms.ts), and at none it comes apart.
   { harmful: false, maxStacks: 8, school: 'physical', id: 'arms_brutes_maul', name: 'Brute\'s Maul', desc: 'So many blows are left in it. Letting go of it is one, and the last.', durationMs: 0, innate: true, whole: true, empowers: { of: ['maul_crush'], spent: false } },
   { ...foe, id: 'hauled', name: 'Off Balance', desc: 'Stumbling.', durationMs: 900, stun: true },
+  { ...foe, school: 'frost', id: 'moonstruck', name: 'Moonstruck', desc: 'Frozen to the spot.', durationMs: 1400, stun: true },
   { ...foe, id: 'felled', name: 'Felled', desc: 'On the ground.', durationMs: 1200, stun: true },
+];
+
+export const KIT_FIELDS: readonly FieldDef[] = [
+  { id: 'slow_moon', name: 'The Slow Moon', school: 'frost', r: 6, ms: 6000, everyMs: 750, max: 8, for: 'foes', effects: [{ t: 'damage', base: 2.2, coeff: 0.23 }, { t: 'aura', aura: 'chilled', on: 'target' }], finale: [{ t: 'damage', base: 7, coeff: 0.8 }, { t: 'aura', aura: 'moonstruck', on: 'target' }] },
 ];
 
 /** The abilities of the old world as they are here: learned by rank, and asked for by no level. */

@@ -7,7 +7,7 @@ import { heldHaft, hammer, eye } from './hafted.ts';
 import { held, wings } from './blades.ts';
 import { band, bow, handle, limbs, pair } from './bows.ts';
 import { bowstring, nocked } from './classic.ts';
-import { blade, blaze_, cord_, edged, gold_, grip, guard, iron_, letters, light_, oak, pommel, right, ring, shaft, strip, wire, wood_, wrap_ } from './forms.ts';
+import { blade, blaze_, cord_, edged, gold_, grip, guard, iron_, letters, light_, oak, pommel, right, ring, shaft, steel_, strip, wire, wood_, wrap_ } from './forms.ts';
 import { afloat, book, face, off, root, staff } from './magic.ts';
 import { board, onShield, shield, tower } from './shields.ts';
 
@@ -32,6 +32,27 @@ export const NAMED: Readonly<Record<string, Piece>> = {
   }),
   bow_redsash: bow((b) => { limbs(b, (s) => [[0, -0.02, s * 0.08], [0, -0.055, s * 0.32], [0, 0.0, s * 0.6], [0, 0.13, s * 0.84], [0, 0.18, s * 0.98], [0, 0.13, s * 1.07]], [0.037, 0.042, 0.036, 0.027, 0.02, 0.006], { c: '#a4683a', v: 0.08 }); handle(b, 0.046, hide_('#4a2f22')); b.part('handL', join(pair((s) => band(s * 0.14, -0.022, 0.049, 0.03)), pair((s) => band(s * 0.95, 0.165, 0.026, 0.03))), trim_('#d9a648')); const red = cloth_('#a32632', { v: 0.09 }); b.part('handL', join(...[-0.2, -0.235, -0.27].map((z) => band(z, -0.043, 0.052, 0.03))), red); b.part('handL', join(xf(loft([{ y: -0.4, rx: 0.05, rz: 0.008, tx: 0.7 }, { y: -0.2, rx: 0.045, rz: 0.01 }, { y: 0, rx: 0.022, rz: 0.016 }], { n: 4 }), { p: [0.02, -0.06, -0.24], r: [1.35, 0.3, 0] }), xf(loft([{ y: -0.3, rx: 0.042, rz: 0.008, tx: -0.7 }, { y: 0, rx: 0.02, rz: 0.014 }], { n: 4 }), { p: [-0.02, -0.06, -0.24], r: [1.1, -0.4, 0] })), red); bowstring(b, [0.17, 0.98], b.pal.pale); nocked(b, '#a4683a', b.pal.metal, b.pal.pale, '#a32632'); }),
   // A powder keg on a pole. Do not let it burn down.
+  // Held like a bow, lying on its side: a stock along the way the bolt goes, limbs across it, a stirrup to put one's boot in.
+  crossbow_crude: bow((b) => {
+    b.part('handL', join(xf(block(0.07, 0.86, 0.075, { bev: 0.012 }), { p: [0, 0.08, 0] }), xf(block(0.06, 0.2, 0.13, { bev: 0.02 }), { p: [0, 0.5, -0.03], r: [0.12, 0, 0] })), { ...wood_(b.pal), v: 0.16 });
+    for (const s of [-1, 1]) b.part('handL', tube([[s * 0.03, -0.27, 0.02], [s * 0.24, -0.26, 0.02], [s * 0.42, -0.17, 0.02], [s * 0.5, -0.07, 0.02]], [0.03, 0.03, 0.022, 0.01], 5, 0.6), iron_(b.pal));
+    b.part('handL', join(tube([[-0.5, -0.07, 0.02], [0, 0.1, 0.05], [0.5, -0.07, 0.02]], [0.007, 0.007, 0.007], 4), xf(ring(0, 0.05, 0.05), { p: [0, -0.25, 0.01] }), xf(ring(0, 0.048, 0.04), { p: [0, 0.02, 0] })), cord_(b.pal));
+    b.part('handL', tube([[0, -0.44, 0.052], [0, 0.1, 0.052]], [0.013, 0.013], 5), iron_(b.pal));
+  }),
+  crossbow_fine: bow((b) => {
+    b.part('handL', join(xf(block(0.066, 0.92, 0.08, { bev: 0.018 }), { p: [0, 0.08, 0] }), xf(block(0.056, 0.24, 0.16, { bev: 0.03 }), { p: [0, 0.54, -0.04], r: [0.16, 0, 0] })), wood_(b.pal));
+    for (const s of [-1, 1]) b.part('handL', tube([[s * 0.03, -0.31, 0.02], [s * 0.2, -0.34, 0.02], [s * 0.42, -0.25, 0.02], [s * 0.57, -0.08, 0.02], [s * 0.58, -0.02, 0.02]], [0.036, 0.038, 0.032, 0.022, 0.01], 6, 0.6), steel_(b.pal));
+    b.part('handL', join(tube([[-0.57, -0.06, 0.02], [0, 0.13, 0.055], [0.57, -0.06, 0.02]], [0.007, 0.007, 0.007], 4)), cord_(b.pal));
+    b.part('handL', join(xf(block(0.082, 0.16, 0.1, { bev: 0.016 }), { p: [0, -0.28, 0.005] }), xf(block(0.08, 0.08, 0.094, { bev: 0.012 }), { p: [0, 0.14, 0.003] }), tube([[-0.05, -0.36, 0.01], [-0.06, -0.48, 0.01], [0, -0.52, 0.01], [0.06, -0.48, 0.01], [0.05, -0.36, 0.01]], [0.012, 0.012, 0.012, 0.012, 0.012], 5), tube([[0.045, 0.2, 0], [0.12, 0.2, 0], [0.12, 0.32, 0.02]], [0.013, 0.013, 0.016], 5)), iron_(b.pal));
+    b.part('handL', join(tube([[0, -0.5, 0.058], [0, 0.12, 0.058]], [0.014, 0.014], 5), xf(spike(0.09, 0.024, 0, 4), { p: [0, -0.5, 0.058], r: [0, 0, Math.PI] })), steel_(b.pal));
+  }),
+  crossbow_ornate: bow((b) => {
+    b.part('handL', join(xf(block(0.07, 0.96, 0.085, { bev: 0.02 }), { p: [0, 0.08, 0] }), xf(block(0.06, 0.28, 0.18, { bev: 0.034 }), { p: [0, 0.56, -0.05], r: [0.18, 0, 0] })), { ...wood_(b.pal), c: mix(oak(b.pal), b.pal.dark, 0.45) });
+    for (const s of [-1, 1]) { b.part('handL', tube([[s * 0.03, -0.32, 0.02], [s * 0.22, -0.4, 0.02], [s * 0.45, -0.31, 0.02], [s * 0.62, -0.1, 0.02], [s * 0.64, 0.0, 0.02], [s * 0.58, 0.05, 0.02]], [0.042, 0.045, 0.036, 0.026, 0.018, 0.006], 6, 0.6), steel_(b.pal)); b.part('handL', xf(spike(0.16, 0.022, 0, 4), { p: [s * 0.45, -0.33, 0.02], r: [0, 0, Math.PI + s * 0.5] }), gold_(b.pal)); }
+    b.part('handL', tube([[-0.62, -0.05, 0.02], [0, 0.14, 0.06], [0.62, -0.05, 0.02]], [0.008, 0.008, 0.008], 4), cord_(b.pal));
+    b.part('handL', join(xf(block(0.09, 0.2, 0.108, { bev: 0.018 }), { p: [0, -0.28, 0.005] }), xf(block(0.088, 0.06, 0.1, { bev: 0.012 }), { p: [0, 0.06, 0.003] }), xf(block(0.088, 0.06, 0.1, { bev: 0.012 }), { p: [0, 0.3, 0.003] }), tube([[-0.05, -0.38, 0.01], [-0.07, -0.51, 0.01], [0, -0.57, 0.01], [0.07, -0.51, 0.01], [0.05, -0.38, 0.01]], [0.014, 0.014, 0.014, 0.014, 0.014], 5)), gold_(b.pal));
+    b.part('handL', join(tube([[0, -0.54, 0.062], [0, 0.13, 0.062]], [0.015, 0.015], 5), xf(spike(0.1, 0.028, 0, 4), { p: [0, -0.54, 0.062], r: [0, 0, Math.PI] })), steel_(b.pal));
+  }),
   // Off the battlefield: half as big again as anybody would make it for himself.
   maul_brute: heldHaft(1.7, (b) => {
     right(b, tube([[0.01, -0.62, 0], [-0.015, 0, 0.01], [0.02, 0.6, -0.01], [0, 1.72, 0]], [0.042, 0.047, 0.052, 0.062], 7), { ...wood_(b.pal), v: 0.18, top: 0.12 });

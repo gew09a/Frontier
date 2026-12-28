@@ -1,3 +1,5 @@
+import { KIT_FIELDS } from '../frontline/gear/abilities.ts';
+import { AT_HOME } from '../which.ts';
 import type { Effect, School } from './types.ts';
 
 /** Something players leave on the ground: it works on whoever stands in it, for as long as it lasts. */
@@ -26,4 +28,4 @@ const list: readonly FieldDef[] = [
   { id: 'jaw_trap', name: 'Jaw Trap', school: 'physical', r: 2.2, ms: 45_000, everyMs: 100, max: 1, for: 'foes', trap: { armMs: 700 }, effects: [{ t: 'damage', base: 9, coeff: 1 }, { t: 'aura', aura: 'jawed', on: 'target' }] },
   { id: 'thornbed', name: 'Thornbed', school: 'nature', r: 5, ms: 8000, everyMs: 1000, max: 10, for: 'foes', effects: [{ t: 'damage', base: 2.5, coeff: 0.16 }, { t: 'aura', aura: 'thorned', on: 'target' }] },
 ];
-export const FIELDS: Readonly<Record<string, FieldDef>> = Object.fromEntries(list.map((f) => [f.id, f]));
+export const FIELDS: Readonly<Record<string, FieldDef>> = Object.fromEntries([...list, ...(AT_HOME ? [] : KIT_FIELDS)].map((f) => [f.id, f]));

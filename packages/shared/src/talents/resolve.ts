@@ -32,7 +32,8 @@ export const needsAgreement = (e: Empowerment): boolean => e.cast !== undefined 
 /** Which of the auras somebody wears have something to give to this ability. */
 export function empowering(abil: string, auras: Iterable<string>): readonly string[] {
   let out: string[] | null = null;
-  for (const id of auras) if (AURAS[id]?.empowers?.of.includes(abil)) (out ??= []).push(id);
+  const like = Object.hasOwn(ABILITIES, abil) ? ABILITIES[abil]!.standsFor : undefined;
+  for (const id of auras) if (AURAS[id]?.empowers?.of.some((o) => o === abil || o === like)) (out ??= []).push(id);
   return out ? out.sort() : NONE;
 }
 
@@ -49,8 +50,9 @@ function sharper(f: Effect, vs: AbilityShape['vs'] | undefined): Effect {
   return { ...f, vs: out };
 }
 
+const shapeOf = (def: PlayerAbilityDef, build: Build): AbilityShape | undefined => { const { abilities } = talentMods(build.talents); return abilities.get(def.id) ?? (def.standsFor ? abilities.get(def.standsFor) : undefined); };
 function work(def: PlayerAbilityDef, build: Build, using: readonly string[]): Ability {
-  const { mods, also, vs, by } = talentMods(build.talents).abilities.get(def.id) ?? PLAIN;
+  const { mods, also, vs, by } = shapeOf(def, build) ?? PLAIN;
   const rank = build.known[def.id] ?? 1;
   let castMs = def.castMs > 0 ? Math.max(FASTEST_CAST_MS, def.castMs + mods.castMs) : 0, cooldownMs = Math.max(0, def.cooldownMs + mods.cooldownMs), cost = def.cost * (1 + mods.cost), might = mods.might, crit = mods.crit;
   for (const id of using) {

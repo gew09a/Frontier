@@ -31,6 +31,7 @@ export interface AbilitySound {
 export const ABILITY_SOUNDS: Readonly<Record<string, AbilitySound>> = {
   ...HOST_SOUNDS,
   // Weapons of the second world.
+  cold_needles: { release: 'arcane_release', hit: 'ice_hit' }, slow_moon: { release: 'arcane_release', hit: 'ice_hit' }, crank_bolt: { castOnce: 'bow_draw', release: 'bow_heavy', hit: 'arrow_heavy', material: true }, through_the_lot: { castOnce: 'bow_draw', swing: 'through_shot', hit: 'arrow_heavy', material: true },
   hook_and_haul: { swing: 'swing_huge', contact: 'deflect', material: true }, maul_crush: { release: 'swing_heavy', swing: 'swing_huge', contact: 'slam', material: true }, maul_hurl: { release: 'swing_huge', hit: 'boulder_hit' }, fell: { release: 'swing_heavy', swing: 'swing_huge', contact: 'slam', material: true },
   ...ABBEY_SOUNDS,
   ...MILL_SOUNDS,
@@ -171,6 +172,7 @@ export const AURA_SOUNDS: Readonly<Record<string, { on?: SoundName; off?: SoundN
 };
 /** What lies on the ground: when it is put there, and when it ends. */
 export const FIELD_SOUNDS: Readonly<Record<string, { on: SoundName; off?: SoundName; loop?: SoundName }>> = {
+  ...(AT_HOME ? {} : { slow_moon: { on: 'star_open', off: 'ice_shatter' } as const }),
   hoarfrost: { on: 'frost_fall', off: 'ice_shatter' }, pyre: { on: 'meteor_hit', loop: 'fire_cast' }, hollow_star: { on: 'star_open', off: 'star_close' },
   last_lantern: { on: 'hot_tick', loop: 'heal_cast' }, jaw_trap: { on: 'trap_set' }, thornbed: { on: 'grow' },
 };

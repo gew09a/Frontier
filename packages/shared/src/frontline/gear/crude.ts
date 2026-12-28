@@ -26,7 +26,7 @@ const SUIT: Readonly<Record<ClassId, { armor: ArmorClass; style: string; palette
 const ARMS: Readonly<Record<ClassId, readonly (readonly Row[])[]>> = {
   warrior: [[['sword', 'Crude Sword', 'sword_crude', 'iron'], ['shield', 'Crate Lid', 'shield_crude', 'walnut']], [['greataxe', 'Crude Great Axe', 'greataxe_crude', 'iron']]],
   mage: [[['staff', 'Crude Staff', 'staff_crude', 'walnut']], [['wand', 'Crude Wand', 'wand_crude', 'walnut'], ['orb', 'Bottle Glass Orb', 'orb_crude', 'iron']]],
-  ranger: [[['bow', 'Crude Bow', 'bow_crude', 'walnut'], ['quiver', 'Sack of Arrows', 'quiver_crude', 'walnut']]],
+  ranger: [[['bow', 'Crude Bow', 'bow_crude', 'walnut'], ['quiver', 'Sack of Arrows', 'quiver_crude', 'walnut']], [['crossbow', 'Door Bolt and Spring', 'crossbow_crude', 'iron']]],
 };
 function crude(c: ClassId, [base, name, style, palette]: Row, uid: string): ItemInstance {
   const b = ITEM_BASES[base]!;

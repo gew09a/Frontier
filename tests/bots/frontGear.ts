@@ -13,7 +13,7 @@ import { sample } from './realmBalance.ts';
  *   npx tsx tests/bots/frontGear.ts                     today: levels 12, 15 and 19 in ordinary clothes of their level
  *   WORLD=frontline npx tsx tests/bots/frontGear.ts     over there: crude, plain, good and the best, at rank 1 and at rank 12
  */
-interface Dressed { name: string; level: number; rank?: number; two?: boolean }
+interface Dressed { name: string; level: number; rank?: number; two?: boolean; /** Held in the main hand, or in the other one: decides the kit. */ main?: string; off?: string }
 const averages = new Map<string, WornGear>();
 /** The average of many outfits as they are found: see `dress` in balance.ts. */
 function average(c: ClassId, ilvl: number, two = false): WornGear {
@@ -31,6 +31,11 @@ function wear(p: PlayerEntity, d: Dressed): void {
   p.skills = taughtBy(p.classId, d.level);
   if (AT_HOME) { p.inv = { ...p.inv, gear: { ...average(p.classId, d.level) } }; p.talents = fillTree(TREES[p.classId][0]!, talentPoints(d.level)); return; }
   p.inv = { ...p.inv, gear: d.level === 12 && !d.two ? crudeKit(p.classId, () => 'x').gear : { ...average(p.classId, d.level, d.two) } };
+  const g = { ...p.inv.gear } as Record<string, { base: string } | null>;
+  if (d.main) g.mainhand = { ...p.inv.gear.mainhand!, base: d.main, slot: 'mainhand', stats: g.mainhand && !d.off ? p.inv.gear.mainhand!.stats : p.inv.gear.mainhand!.stats } as never;
+  if (d.off) g.offhand = { ...p.inv.gear.mainhand!, base: d.off, slot: 'offhand', stats: {} } as never;
+  else if (p.classId === 'mage') { g.mainhand = { ...p.inv.gear.mainhand!, base: 'staff', slot: 'twohand' } as never; g.offhand = null; } else if (p.classId === 'ranger' && !d.main) g.mainhand = { ...p.inv.gear.mainhand!, base: 'bow' } as never;
+  p.inv = { ...p.inv, gear: g as never };
   p.self.xp = deedsFor(d.rank ?? 1);
   p.talents = fillTree(TREES[p.classId][0]!, talentPoints(d.rank ?? 1));
   refreshBuild(p); recalcStats(p); p.hp = p.stats.maxHp;
@@ -58,11 +63,15 @@ const TODAY: Dressed[] = [{ name: 'level 12', level: 12 }, { name: 'level 15', l
 const THERE: Dressed[] = [{ name: 'crude, rank 1', level: 12, rank: 1 }, { name: 'crude, rank 5', level: 12, rank: 5 }, { name: 'plain, rank 5', level: 14, rank: 5 }, { name: 'good, rank 10', level: 16, rank: 10 }, { name: 'best, rank 20', level: 19, rank: 20 }];
 const AXE: Dressed[] = [{ name: 'axe 12, rank 1', level: 12, rank: 1, two: true }, { name: 'axe 16, rank 10', level: 16, rank: 10, two: true }, { name: 'axe 19, rank 20', level: 19, rank: 20, two: true }];
 
+const OTHER: Partial<Record<ClassId, Dressed[]>> = {
+  mage: [{ name: 'orb 12, rank 1', level: 12, rank: 1, main: 'wand', off: 'orb' }, { name: 'orb 16, rank 10', level: 16, rank: 10, main: 'wand', off: 'orb' }, { name: 'orb 19, rank 20', level: 19, rank: 20, main: 'wand', off: 'orb' }],
+  ranger: [{ name: 'xbow 12, rank 1', level: 12, rank: 1, main: 'crossbow' }, { name: 'xbow 16, rank 10', level: 16, rank: 10, main: 'crossbow' }, { name: 'xbow 19, rank 20', level: 19, rank: 20, main: 'crossbow' }],
+};
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const kinds = (process.argv[2] ?? 'fighter,caster').split(','), show = (f: Fight): string => (f.wins === 0 ? `dies  ${f.die.toFixed(0)}s` : `${f.kill.toFixed(1)}s ${Math.round(f.left * 100)}% (${f.die.toFixed(0)}s)${f.wins < 1 ? ` w${Math.round(f.wins * 100)}` : ''}`).padEnd(20);
   console.log(AT_HOME ? 'Today' : 'The second world', '\nseconds to kill, health left, (seconds he would last standing there)\n');
   for (const c of CLASS_IDS) {
-    const all = AT_HOME ? TODAY : [...THERE, ...(c === 'warrior' ? AXE : [])];
+    const all = AT_HOME ? TODAY : [...THERE, ...(c === 'warrior' ? AXE : []), ...OTHER[c] ?? []];
     let base: { hp: number; power: number } | null = null;
     for (const d of all) {
       const a = createArena(emptyField([]), 1), s = a.join(c, 0, 5);

@@ -223,6 +223,13 @@ export function applyEffects(zone: Zone, by: Attacker, payload: Payload, dst: En
 function haul(zone: Zone, by: Attacker, dst: Entity, f: { distance: number; seconds: number; hop: number }): void {
   const src = zone.entities.get(by.id);
   if (!src || isImmune(dst) || (dst.kind === 'enemy' && (dst.def.speed === 0 || dst.def.rank === 'champion' || dst.def.rank === 'boss'))) return;
+  if (f.distance < 0) {
+    // Thrown back, straight away from whoever did it. Walls stop it as they stop any leap.
+    const x = dst.move.x - xFor(dst.move.x, src.move.x), z = dst.move.z - src.move.z, far = Math.hypot(x, z) || 1;
+    startDash(dst.move, x / far, z / far, -f.distance, f.seconds, f.hop, 0);
+    emitAt(zone, { e: 'dash', id: dst.id }, dst.move.x, dst.move.z);
+    return;
+  }
   const c = chargeAt(dst.move, src.move, src.radius + dst.radius, f);
   if (c.distance < 0.5) return;
   startDash(dst.move, c.dx, c.dz, c.distance, c.seconds, f.hop, c.rise);

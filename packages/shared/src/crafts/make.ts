@@ -2,7 +2,7 @@ import type { Goods } from '../data/goods.ts';
 import { ITEM_BASES } from '../items/bases.ts';
 import { ARMOR_WORTH, PER_POINT, itemPoints, itemWorth, levelNeeded, statPoints } from '../items/budget.ts';
 import { statsOf } from '../items/generate.ts';
-import { MAKES, STYLES, bandOf, familiesOf, lookKey } from '../items/looks.ts';
+import { bandOf, weaponStyle, familiesOf, lookKey } from '../items/looks.ts';
 import { PROFILES, makerOf, profilesFor, sharesFor, type Profile, type ProfileId, type Shares } from '../items/profiles.ts';
 import type { ItemBase, ItemInstance, ItemStats, Rarity } from '../items/types.ts';
 import type { ClassId } from '../data/types.ts';
@@ -43,7 +43,7 @@ function leaning(shares: Shares, to: MaterialDef['lean']): Shares {
 function lookOf(b: ItemBase, m: MaterialDef, ilvl: number): string {
   // Nobody sees a ring on anybody. Its look is only for its picture, and that is in the colours of what it is made of.
   if (isSmall(b.slot)) return lookKey(b.slot, 'jewel', m.palettes[0]!);
-  const band = bandOf(ilvl), style = b.weapon ? STYLES[`${b.weapon}_${MAKES[band]}`]! : familiesOf(b.armor ?? 'cloak')[band]!;
+  const band = bandOf(ilvl), style = b.weapon ? weaponStyle(b, band) : familiesOf(b.armor ?? 'cloak')[band]!;
   return lookKey(b.slot, style.id, m.palettes.find((p) => style.palettes.includes(p)) ?? style.palettes[0]!);
 }
 
