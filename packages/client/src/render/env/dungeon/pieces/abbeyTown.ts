@@ -47,6 +47,11 @@ function hats(v: number, d: Detail): Prop {
 
 /** Just before the face of the wall that falls between two points, at a share of its height: it leans out towards its foot. */
 const c0 = (a: { x: number; z: number }, b: { x: number; z: number }, t: number): readonly [number, number] => { const l = Math.hypot(b.x - a.x, b.z - a.z) || 1, k = 0.5 * l + 0.3 + 0.64 * t; return [a.x + ((b.x - a.x) / l) * k, a.z + ((b.z - a.z) / l) * k]; };
+/** A lantern on a pole, for whoever walks beside a barrow. Its light is what one sees of him from across the valley. */
+const poleLamp = (): Prop => [part(join(tube([[0, 0.1, 0], [0.02, 1.2, 0], [0, 2.35, 0.02], [0, 2.5, 0.2], [0, 2.42, 0.34]], [0.026, 0.026, 0.022, 0.02, 0.016], 5), xf(block(0.24, 0.05, 0.24, { bev: 0 }), { p: [0, 2.34, 0.34] }), xf(block(0.2, 0.04, 0.2, { bev: 0 }), { p: [0, 1.98, 0.34] })), oak), part(xf(block(0.17, 0.32, 0.17, { bev: 0, tx: 0.86, tz: 0.86 }), { p: [0, 2.16, 0.34] }), lamp)];
+/** For grapes, once. */
+const basket = (): Prop => [part(xf(loft([{ y: 0, r: 0.15 }, { y: 0.26, r: 0.22 }, { y: 0.28, r: 0.235 }, { y: 0.26, r: 0.19 }, { y: 0.08, r: 0.14 }], { n: 9 }), { p: [0, 0.72, 0] }), { c: (f) => (f.g % 2 ? '#7a6744' : '#66563a'), v: 0.1, top: 0.12, surf: 'cloth' })];
+
 /** The gutter from the Press: over the wall, along the terrace, over the next, across the yard and down behind the Vine Gate. In the world's metres. */
 const COURSE: readonly (readonly [number, number])[] = [[-44.4, 98.9], [-45, 97.4], [-45.6, 94.8], [-43.4, 91], [-41.8, 87.4], [-41.6, 84.4], [-46, 80.6], [-54, 77], [-62.4, 73], [-63.6, 70.6], [-65, 67.4], [-69.4, 61.6], [-77, 57], [-84.4, 54.6], [-87, 51.8]];
 function gutter(): Prop {
@@ -65,5 +70,5 @@ function gutter(): Prop {
 
 export const TOWN_PIECES: Readonly<Record<string, Piece>> = {
   abbey_booth: { variants: 4, build: (v) => booth(v, 0), plain: (v) => booth(v, 1), bake: true, lod: 40, hide: 260 }, abbey_hats: { variants: 2, build: (v) => hats(v, 0), plain: (v) => hats(v, 1), bake: true, lod: 26, hide: 110 }, abbey_bowl: { variants: 3, build: (v) => bowl(v, 0), hide: 24 },
-  abbey_washing: { build: (v) => washing(v, 0), plain: (v) => washing(v, 1), bake: true, lod: 40, hide: 200 }, abbey_redline: { build: gutter, bake: true, hide: 500 },
+  abbey_polelamp: { build: poleLamp }, abbey_basket: { build: basket }, abbey_washing: { build: (v) => washing(v, 0), plain: (v) => washing(v, 1), bake: true, lod: 40, hide: 200 }, abbey_redline: { build: gutter, bake: true, hide: 500 },
 };

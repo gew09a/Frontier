@@ -280,6 +280,8 @@ export interface FolkDef extends OnTier {
   round?: RoundDef;
   /** Comes when this has happened, and goes when that has. */
   waits?: string; until?: string;
+  /** What he pushes or carries: a kind of furniture, so many metres before him, to his left and over the ground. It is seen from further off than he is. */
+  with?: { kind: string; ahead?: number; side?: number; up?: number; v?: number };
 }
 
 // ── Who lives there ─────────────────────────────────────────────────────────────

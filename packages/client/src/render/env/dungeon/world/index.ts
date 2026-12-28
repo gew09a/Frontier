@@ -7,6 +7,7 @@ import { surfaceUniforms, viewFocus, worldUniforms } from '../../../materials/in
 import { createLightRig } from '../../lights.ts';
 import { lookFrom } from '../../sight.ts';
 import { createAir } from '../air.ts';
+import { createFolk } from '../folk.ts';
 import { createGates } from '../gates.ts';
 import { lampsOf } from '../light.ts';
 import { createLiveLamps } from '../live.ts';
@@ -37,6 +38,7 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
   const object = new THREE.Group(), rig = createLightRig(18), live = createLiveLamps(lamps, light, rig), air = createAir({ props: [], rooms: def.rooms, floors: [] }, g, [], lamps);
   object.name = `env:${id}`; object.add(place.object, things.mesh, gates.object, water.object, turns.object, air.object, rig.group, live.object);
   const pages = look.pages && !PLAIN ? createPages(look.pages) : null; if (pages) object.add(pages.mesh);
+  const folk = createFolk(def, g); if (folk) object.add(folk.object);
   water.refresh(rooms); gates.refresh(rooms); turns.refresh(rooms); air.refresh(rooms);
 
   const haze = (d: DistrictLook): Haze => ({ hue: new THREE.Color(d.haze), thick: d.thick, low: d.mist?.thick ?? 0, thins: d.mist?.thins ?? 0.1, top: d.mist?.top ?? 0 }), known = new Map<DistrictLook, Haze>(), want = (x: number, y: number, z: number): Haze => { const d = plan.districtAt(x, z, y); let h = known.get(d); if (!h) known.set(d, (h = haze(d))); return h; };
@@ -61,8 +63,9 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
       if (toll) { const every = (down(toll.then?.boss) ? toll.then!.every : toll.every) * 1000, still = down(look.sky?.still), since = still ? 1e6 : (((clock() - (state?.startedAt ?? 0)) % every) + every) % every / 1000; riverUniforms.uToll.value = since; riverUniforms.uTollAt.value.set(toll.at[0], toll.at[1], 0, 60); riverUniforms.uDuck.value = still ? 0 : Math.min(1, since / 0.12) * Math.exp(-Math.max(0, since - 0.5) * 1.6); riverUniforms.uStill.value = ease1(riverUniforms.uStill.value, still ? 1 : 0, 5); }
       if (pages) { pages.much = ease1(pages.much, down(look.pages!.boss) ? 1 : 0, 12); pages.update(place.fog); }
       for (const [i, f] of place.falls.entries()) { const p = look.falls?.[i]?.pool, level = p ? water.level(p.id) : null; if (p && level !== null) f.full += (Math.max(0, Math.min(1, (level - p.choked) / (p.full - p.choked))) - f.full) * Math.min(1, dt * 0.8); }
+      folk?.update(dt, clock(), state, eye);
       gates.update(dt); turns.update(dt, clock()); water.update(dt, clock(), mood.fog, mood.fogNear, mood.fogFar); live.update(dt, timeSec, x, y, z, def.rooms[0]!.id, rooms); air.update(x, y, z, mood.fog, mood.fogNear, mood.fogFar, bell?.id ?? ''); rig.follow(focus);
     },
-    dispose() { viewFocus.on = false; wet.value = 0.6; object.removeFromParent(); pages?.dispose(); riverUniforms.uToll.value = 1e6; riverUniforms.uDuck.value = riverUniforms.uStill.value = 0; place.dispose(); things.dispose(); gates.dispose(); water.dispose(); turns.dispose(); air.dispose(); live.dispose(); rig.dispose(); },
+    dispose() { viewFocus.on = false; wet.value = 0.6; object.removeFromParent(); pages?.dispose(); folk?.dispose(); riverUniforms.uToll.value = 1e6; riverUniforms.uDuck.value = riverUniforms.uStill.value = 0; place.dispose(); things.dispose(); gates.dispose(); water.dispose(); turns.dispose(); air.dispose(); live.dispose(); rig.dispose(); },
   };
 }

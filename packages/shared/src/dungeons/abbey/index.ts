@@ -1,14 +1,15 @@
 import type { DungeonPiece } from '../list.ts';
 import type { DungeonDef } from '../types.ts';
 import { PROPS } from './dress.ts';
+import { FOLK } from './folk.ts';
 import { CHECKPOINTS, DEEPS, FLOORS, GATES, LANDS, MARKS, POOLS, ROOMS, SHEETS, STRETCHES } from './layout.ts';
 import { ABBEY_ABILITIES, ABBEY_AURAS, ABBEY_ENEMIES } from './people.ts';
-import { BOSSES, FIXTURES, HAZARDS, LOOT, PACKS, RULES, TRAPS } from './script.ts';
+import { BOSSES, CLOCKS, FIXTURES, HAZARDS, LOOT, PACKS, RULES, SENSES, TRAPS } from './script.ts';
 
 export const DROWNED_ABBEY: DungeonDef = {
   id: 'drowned_abbey', name: 'The Drowned Abbey', levels: [10, 14], site: 'drowned_abbey',
   blurb: 'The river moved. The Abbot did not.',
   ending: 'The bell hangs still',
-  rooms: ROOMS, lands: LANDS, floors: FLOORS, deeps: DEEPS, sheets: SHEETS, stretches: STRETCHES, gates: GATES, pools: POOLS, props: PROPS, fixtures: FIXTURES, packs: PACKS, traps: TRAPS, bosses: BOSSES, hazards: HAZARDS, rules: RULES, marks: MARKS, checkpoints: CHECKPOINTS, loot: LOOT,
+  rooms: ROOMS, lands: LANDS, floors: FLOORS, deeps: DEEPS, sheets: SHEETS, stretches: STRETCHES, gates: GATES, pools: POOLS, props: PROPS, clocks: CLOCKS, senses: SENSES, folk: FOLK, fixtures: FIXTURES, packs: PACKS, traps: TRAPS, bosses: BOSSES, hazards: HAZARDS, rules: RULES, marks: MARKS, checkpoints: CHECKPOINTS, loot: LOOT,
 };
 export const ABBEY = { def: DROWNED_ABBEY, enemies: ABBEY_ENEMIES, abilities: ABBEY_ABILITIES, auras: ABBEY_AURAS } satisfies DungeonPiece;
