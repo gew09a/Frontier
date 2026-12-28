@@ -219,6 +219,8 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       return e ? { x: e.move.x, z: e.move.z, id: e.id } : { x: d.x, z: d.z, id: null };
     };
     let resting = false, usedAt = -Infinity, wait = 0, via = -1;
+    // Whoever has not got anywhere for four seconds steps aside for one, as anybody does at the notch of a wall.
+    const been = { x: Infinity, z: Infinity, at: 0, aside: 0, turn: 0 };
     a.run(limit, () => {
       o.onTick?.(a);
       if (a.now - t0 > limit) return true;
@@ -249,6 +251,9 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
       const ranged = leader.p.classId !== 'warrior', reach = via >= 0 ? 1.5 : kind === 'use' || shutGate() ? 2 : waits ? 1.5 : ranged ? 20 : 2.4;
       const seen = !lineOfSightBlocked(a.zone.collision, leader.p.move.x, leader.p.move.z, to.x, to.z);
       if (evade(leader)) return;
+      const me = leader.p.move; if (Math.hypot(me.x - been.x, me.z - been.z) > 1 || leader.p.casting || (to.id !== null && off(to.x, to.z) < 24)) { been.x = me.x; been.z = me.z; been.at = a.now; }
+      if (a.now - been.at > 4000) { been.at = a.now; been.aside = a.now + 1000; been.turn += 2.4; }
+      if (a.now < been.aside) { leader.walkTo(me.x + Math.sin(been.turn) * 4, me.z + Math.cos(been.turn) * 4); return; }
       const there = toward(leader, to.x, to.z, seen ? reach : 0.8);
       team.slice(1).forEach((s, i) => { if (!evade(s)) toward(s, leader.p.move.x + Math.sin(i * 2.4) * 2, leader.p.move.z + Math.cos(i * 2.4) * 2, 3.4); });
       if (there && (kind === 'use' || shutGate()) && to.id !== null && a.now - usedAt > 1500 && !leader.p.casting) { usedAt = a.now; leader.do({ t: 'interact', id: to.id }); }
