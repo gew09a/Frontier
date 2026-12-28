@@ -88,16 +88,19 @@ def wreckers_deep(h, water, roads, say):
     n = numbers('wreckers_deep')
     # Its maker's points are up to seventy metres apart; between them the edge bends in and out by some metres.
     p = dense(n['rim'], closed=False)
-    s = np.r_[0, np.cumsum(np.hypot(*np.diff(p[:, :2], axis=0).T))]
+    s, line = np.r_[0, np.cumsum(np.hypot(*np.diff(p[:, :2], axis=0).T))], p[:, :2].copy()
     side = np.c_[-np.gradient(p[:, 1]), np.gradient(p[:, 0])] / np.hypot(np.gradient(p[:, 0]), np.gradient(p[:, 1]))[:, None]
     corner = np.array([q[:2] for q in n['crack']['line']])
     calm = np.minimum(1, np.minimum(s, s[-1] - s) / 40) * smooth(8, 34, np.min(np.hypot(p[:, :1] - corner[:, 0], p[:, 1:2] - corner[:, 1]), 1))
     p[:, :2] += side * (calm * (7.5 * fbm(s, s * 0 + 8.7, SEED + 1521, 62, 2) + 3 * fbm(s, s * 0 + 1.3, SEED + 1522, 19, 2)))[:, None]
-    p[:, 2] += 2.6 * fbm(s, s * 0 + 3.1, SEED + 1520, 34, 2) * np.minimum(1, np.minimum(s, s[-1] - s) / 30)
-    rim = p[::4].round(1).tolist()
-    w = Part(h, [q[:2] for q in rim] + [n['stack'][:2], n['gully']['line'][0][:2], FOUND['skerrow_founding_2'][:2]])
+    w = Part(h, p[:, :2].tolist() + [n['stack'][:2], n['gully']['line'][0][:2], FOUND['skerrow_founding_2'][:2]])
     was = w.h.copy()
-    # The heights wanted along the cliff; at both ends it comes down to the water.
+    # The heights wanted along the cliff; at both ends it comes down to the water. Between his points the land keeps its own form: what is carried
+    # on from one to the next is by how much it changes, or on the flank of the hill the edge would stand up in spikes.
+    q = np.array(n['rim'])
+    k = np.array([int(np.argmin(np.hypot(line[:, 0] - x, line[:, 1] - z))) for x, z, _y in q])
+    p[:, 2] = w.at(p[:, 0], p[:, 1]) + np.interp(s, s[k], q[:, 2] - w.at(q[:, 0], q[:, 1])) + 1.2 * fbm(s, s * 0 + 3.1, SEED + 1520, 34, 2) * np.minimum(1, np.minimum(s, s[-1] - s) / 30)
+    rim = p[::4].round(1).tolist()
     raised(w, p, None, 62, np.where(was > 0, 1.0, np.exp(-w.line(rim)[0] / 9)), True)
     # The bite: the floor of the harbour, the foot of the cliff four to nine metres further in, out in the west the bed of the sea.
     e = w.inside(rim)
@@ -167,13 +170,12 @@ def wreckers_deep(h, water, roads, say):
 
 # Which way a door looks: away from what lies behind it.
 FACES = {'wreckers_deep': 1.73}
-ALL = {'wreckers_deep': wreckers_deep}
 
 
 def cut(out, name, say):
     """The land with that hole in it: heights, waters and sites. The maps are made by the stage (sculpt.py)."""
     p = out['people']
-    h, rivers, about = ALL[name](p['h'], out['water']['rivers'], p['roads'], say)
+    h, rivers, about = dict(wreckers_deep=wreckers_deep)[name](p['h'], out['water']['rivers'], p['roads'], say)
     door, sites = numbers(name)['door'], []
     for q in p['sites']:
         if q['id'] == name:
