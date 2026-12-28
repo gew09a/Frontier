@@ -10,6 +10,7 @@ import { REALM_PIECES } from '../src/world/realm/pieces/index.ts';
 import { DOWNSIDE } from '../src/world/realm/pieces/downside.ts';
 import { RIVERSIDE } from '../src/world/realm/pieces/riverside.ts';
 import { ROADSIDE } from '../src/world/realm/pieces/roadside.ts';
+import { AMBERSIDE } from '../src/world/realm/pieces/amberside.ts';
 import { FENSIDE } from '../src/world/realm/pieces/fenside.ts';
 import { WOODSIDE } from '../src/world/realm/pieces/woodside.ts';
 import { postAt, ramOf } from '../src/world/realm/pieces/tuesday.ts';
@@ -237,10 +238,32 @@ const SALLOWFEN_SAYS: Record<string, readonly [stays: string, goes: string]> = {
   'piece:bucket': ['Mum said, if anybody helps, they\'re to have this.', 'Then I\'ll do it by MYSELF!'],
   'piece:small': ['I\'ll keep them shut a bit longer. It might not have noticed.', 'Don\'t make a WIND!'],
 };
+const AMBERVELDT_SAYS: Record<string, readonly [stays: string, goes: string]> = {
+  'piece:anythingwarm': ['And that\'s for the inconvenience. Everybody gets it. It\'s only ever been the cow.', 'You\'re SMOKING! No! That\'s DUST! Carry on!'],
+  'piece:bythestone': ['I pay a deposit on anything over five. If you go up in the spring, you\'ll come to me first?', 'THREE, from the back! It\'s how you WALK!'],
+  'piece:coldcandles': ['You keep that. I\'ve had it nineteen years, and it\'s not gone down at all.', 'You\'ll be SORRY when it\'s dark! Everybody\'s sorry THEN!'],
+  'piece:itsasleep': ['You\'ve got a nice face when it\'s lit. Here, that\'s my dinner. I couldn\'t eat it now.', 'It\'s only a POTATO! It\'s a hot POTATO!'],
+  'piece:afteryou': ['Well, it\'s been a pleasure. I got to the front, didn\'t I? You\'re what it was. Here.', 'You\'ve moved UP! Wait! I\'m COMING!'],
+  'piece:fourtwelve': ['Thank you. She says that you\'ve warm hands. That\'s for you, it\'s from my pocket.', 'You\'re not even IN it! You\'ve no NUMBER!'],
+  'piece:hersister': ['I\'ve knitted it something. It won\'t get it, it\'s never the same arm. You have it.', 'And they\'ve all got the same HAT!'],
+  'piece:heavypockets': ['I\'ll go and ask. I\'ll stand at the back, and I\'ll ask. You have that, it was for the drink after.', 'Don\'t tell them you SAW me! They\'d only wait!'],
+  'piece:aftergoat': ['I can\'t send the pay home from here. You take that. When I\'m at the front I\'ll not want for anything.', 'If they ask at the CAMP, I\'m still taking it!'],
+  'piece:gravy': ['He says that\'s for you. It was his. He\'s only had the one side of it.', 'He says it\'s the LEFT one!'],
+  'piece:lostaperson': ['(He straightens up. Far off somebody is whistling, two notes, over and over.)', '(He stamps, once.)'],
+  'piece:notanymore': ['I had this for the office. I never found out what it opens. You try.', 'You needn\'t stand ASIDE! I only do it from HABIT!'],
+  'piece:seenthelake': ['I\'ve brought too much for the two of us. Take that. She\'d only say that I hadn\'t offered.', 'That was somebody in a HURRY, Mother! You\'d not have liked them!'],
+  'piece:sincedrywell': ['Hungry! That\'s all it is! Take that, with my compliments. I feel ten years younger.', 'It\'s the WALK, isn\'t it! You can SAY!'],
+  'piece:youhadapie': ['There. Now I can think of something else. That was in the grass beside it.', 'It will be with ME! Whenever you LIKE!'],
+  'piece:ahatwentby': ['No, it isn\'t yours. It only fits. Take the band, it\'s come off. Whoever it is won\'t mind.', 'You\'ve got a HEAD like it! That\'s all I\'m SAYING!'],
+  'piece:understoodit': ['Oh, my sides, and I have four. If you should meet him, tell him that it was good. And give him that. No, keep it, he will be dead.', 'It is not a DOOR! It is a JAR!'],
+  'piece:thelark': ['You may give them that. No. A little one. You see? He is the rude one. Now you have some, too.', 'She has said something about your BOOTS!'],
+  'piece:hedoesntknow': ['That\'s lovely. You\'ve spelt him wrong, but he\'ll like that. Have some of the icing, it\'s cold.', 'You\'ve not SEEN me! And it isn\'t BUNTING!'],
+  'piece:somethinghot': ['You\'re a good soul. Have my cold ham, I\'ve gone off it. I\'ve gone off it since this morning.', 'Which way was it to HAYSEND? It can\'t wait! It gets COLD!'],
+};
 /** What one has to have heard of already for some of them. */
 const HEARD = ['by_your_leave', 'fallen_twice', 'black_and_poor', 'to_rootholm', 'one_legged', 'bridge_graft', 'notice'].map((x) => `tale:elderwood:${x}` as TaleId);
 
-describe.each([['Hollowdown', 'hollowdown', [...ROADSIDE, ...RIVERSIDE, ...DOWNSIDE], HOLLOWDOWN_SAYS, 11, []], ['the Elderwood', 'elderwood', WOODSIDE, ELDERWOOD_SAYS, 16, HEARD], ['the Sallowfen', 'sallowfen', FENSIDE, SALLOWFEN_SAYS, 17, []]] as const)('those one meets on the ways of %s', (_name, region, SIDE, LAST, meantAt, heard) => {
+describe.each([['Hollowdown', 'hollowdown', [...ROADSIDE, ...RIVERSIDE, ...DOWNSIDE], HOLLOWDOWN_SAYS, 11, []], ['the Elderwood', 'elderwood', WOODSIDE, ELDERWOOD_SAYS, 16, HEARD], ['the Sallowfen', 'sallowfen', FENSIDE, SALLOWFEN_SAYS, 17, []], ['the Amberveldt', 'amberveldt', AMBERSIDE, AMBERVELDT_SAYS, 31, []]] as const)('those one meets on the ways of %s', (_name, region, SIDE, LAST, meantAt, heard) => {
   function out(id: string, level: number = meantAt): { a: Arena; s: SimPlayer; at: { x: number; z: number }; said: () => string[]; end: () => Scene | undefined; run: () => Run | undefined } {
     const piece = SIDE.find((m) => m.id === id)!, a = createArena(CONTINENT, 5, { start: 'continent' }), s = a.join('warrior'), lines: string[] = [];
     s.p.god = true; s.p.level = level; s.p.tales = { active: [], done: [...heard] }; teleportPlayer(a.zone, s.p, piece.at.x, piece.at.z);
