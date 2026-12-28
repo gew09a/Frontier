@@ -62,6 +62,9 @@ GROUND = [(-1470, 420, 2), (-1500, 60, 14), (-1560, -480, 64), (-1330, -80, 34),
 # Between the nodes: where beasts have their dens, where something old lies buried, where the sky may tear. x, z, metres of room.
 WILDS = {'den_grass': (-600, 230, 17), 'den_shoulder': (430, 640, 17), 'ruin': (-20, 330, 22), 'cache': (-250, -560, 10), 'rift_strand': (-1170, 560, 13), 'rift_grass': (-560, 520, 13), 'rift_bough': (-330, 830, 13)}
 
+# What one knows a node by from the next one: metres it takes up on the ground, how far from where the roads meet, and which way from there (0 south, 90 east; None: wherever it stands highest).
+MARKS = {'gullstair': (8, 60, 110, 165), 'redmeadow': (9, 66, 120, None), 'bellows': (9, 62, 120, 50), 'underbough': (30, 110, 170, 10), 'longbridge': (7, 52, 100, 70), 'windgate': (13, 66, 125, 150), 'coldlantern': (8, 60, 120, 40), 'highseat': (17, 78, 118, 90)}
+
 # Hollows without a way out, as frontline_feet.py finds them on the game's own ground: x, z, metres.
 HOLLOWS = [(60, 925, 60), (45, 985, 40), (113, 950, 40), (126, 897, 18), (842, 332, 30), (-774, -104, 26), (-186, -111, 14), (594, -186, 12), (610, -31, 10), (605, -169, 10), (-474, -819, 40), (-397, -787, 14)]
 
@@ -415,9 +418,29 @@ def make():
             d = np.hypot(xs - x, zs - z) - (WILDS[id_][2] if id_ in WILDS else 14)
             y = float(np.median(h[d < 0]))
             h = h + (y - h) * smooth(16, 1, d) * smooth(2, 9, d_road)
+    marks = {}
+    rough = cv2.dilate(h, np.ones((5, 5))) - cv2.erode(h, np.ones((5, 5)))
+    dry = cv2.distanceTransform((~(wet | (inland < 10))).astype(np.uint8), cv2.DIST_L2, 5) * CELL
+    for id_, (room, lo, hi, way) in MARKS.items():
+        x, z = PLACE[id_][1:3]
+        d = np.hypot(xs - x, zs - z)
+        ok = (d > lo) & (d < hi) & (d_road > room + 3) & (dry > room) & (cv2.dilate(rough, np.ones((2 * int(room / 10) + 1,) * 2)) < 5)
+        for q, l in outside.items():
+            for cx, cz in l:
+                ok &= np.hypot(xs - cx, zs - cz) > room + (WILDS[q][2] if q in WILDS else 14) + 5
+        cost = -0.5 * h + 3 * rough
+        if way is not None:
+            cost = cost + 14 * np.abs(np.angle(np.exp(1j * (np.arctan2(xs - x, zs - z) - np.radians(way)))))
+        cost = np.where(ok, cost, 1e9)
+        r, c = np.unravel_index(int(np.argmin(cost)), cost.shape)
+        assert cost[r, c] < 1e8, id_
+        mx, mz = float(xs[r, c]), float(zs[r, c])
+        k = np.hypot(xs - mx, zs - mz) - room
+        h = h + (float(np.median(h[k < 0])) - h) * smooth(14, 0, k) * smooth(1, 6, d_road)
+        marks[id_] = (mx, mz, round(float(np.arctan2(x - mx, z - mz)), 2))
     # Beyond the wall of mountains in the north there is no strand: they stand in the sea.
     h = h + (np.minimum(h, -6) - h) * smooth(250, 310, n) * smooth(75, 55, inland)
-    return dict(h=h.astype(np.float32), inland=inland, calm=calm, rivers=rivers, roads=roads, ways=ways, outside=outside, wet=wet, stands=stands, top=top, rise=rise, north=n)
+    return dict(h=h.astype(np.float32), inland=inland, calm=calm, rivers=rivers, roads=roads, ways=ways, outside=outside, marks=marks, wet=wet, stands=stands, top=top, rise=rise, north=n)
 
 
 # ---------------------------------------------------------------- what grows, whose country
@@ -532,7 +555,7 @@ def places(m):
         ahead = (gx - cx) * front[0] + (gz - cz) * front[1]
         middle = np.hypot(gx - cx, gz - cz)
         dice = fbm(gx, gz, SEED + 500 + q, 30, 2)
-        built, out = ([round_(x - 62, z - 18, 16)] if id_ == 'threshold' else []), {}
+        built, out = [round_(x - 62, z - 18, 16) if id_ == 'threshold' else round_(*m['marks'][id_][:2], MARKS[id_][0])], {}
 
         def put(what, cost, clear, face):
             for i in np.argsort(cost):
@@ -572,7 +595,9 @@ def places(m):
         for k, (px, pz) in enumerate(m['outside'].get(id_, [])):
             camps.append((round(px, 1), round(pz, 1), round(float(np.arctan2(X[nearest(px, pz)] - px, Z[nearest(px, pz)] - pz)), 2), 14))
         reach = max([np.hypot(px - x, pz - z) + 14 for px, pz, *_ in camps] + [np.hypot(dx, dz) + r for dx, dz, r in lobes])
-        laid[id_] = dict(x=x, z=z, y=y, r=round(float(reach)), yaw=round(float(np.radians(yaw)), 2), banner=out['banner'], captain=out['captain'], yard=out['yard'], plots=[(k, *out[k], *SIZES[k]) for k in KINDS], camps=camps)
+        mark = m['marks'].get(id_, (x - 62, z - 18, 1.4))
+        reach = max(reach, np.hypot(mark[0] - x, mark[1] - z) + MARKS.get(id_, (16,))[0])
+        laid[id_] = dict(x=x, z=z, y=y, mark=mark, r=round(float(reach)), yaw=round(float(np.radians(yaw)), 2), banner=out['banner'], captain=out['captain'], yard=out['yard'], plots=[(k, *out[k], *SIZES[k]) for k in KINDS], camps=camps)
     return laid
 
 
@@ -630,11 +655,11 @@ def write_ts(laid, m):
     """packages/shared/src/frontline/laid.ts: what plan.ts gives names to."""
     j = lambda v: json.dumps(v, separators=(', ', ': ')).replace('"', "'")
     head = "/** Made by scripts/worldgen/frontline.py together with the land: do not edit. Metres on the map; the third number of a spot is which way it looks. */\n"
-    rows = [f"  {k}: {{ x: {v['x']}, z: {v['z']}, y: {v['y']}, r: {v['r']}, yaw: {v['yaw']}, banner: {j(v['banner'])}, captain: {j(v['captain'])}, yard: {j(v['yard'])},\n    plots: {j(v['plots'])}, camps: {j(v['camps'])} }}," for k, v in laid.items()]
+    rows = [f"  {k}: {{ x: {v['x']}, z: {v['z']}, y: {v['y']}, r: {v['r']}, yaw: {v['yaw']}, mark: {j(v['mark'])}, banner: {j(v['banner'])}, captain: {j(v['captain'])}, yard: {j(v['yard'])},\n    plots: {j(v['plots'])}, camps: {j(v['camps'])} }}," for k, v in laid.items()]
     pts = lambda q: [(round(float(x), 1), round(float(z), 1)) for x, z in zip(q['x'], q['z'])]
     rows2 = [f"  {{ a: '{q['ends'][0]}', b: '{q['ends'][1]}', long: {round(q['long'])}, paved: {'true' if q['paved'] else 'false'}, points: {json.dumps(pts(q), separators=(',', ':'))} }}," for q in m['ways']]
     spots = {k: (*[round(v, 1) for v in m['outside'][k][0]], WILDS[k][2]) for k in WILDS}
-    text = (head + "import type { PlotKind } from './types.ts';\n\ntype Spot = readonly [x: number, z: number, yaw: number];\nexport interface Laid { x: number; z: number; y: number; r: number; yaw: number; banner: Spot; captain: Spot; yard: Spot; plots: readonly (readonly [kind: PlotKind, x: number, z: number, yaw: number, w: number, d: number])[]; camps: readonly (readonly [x: number, z: number, yaw: number, r: number])[] }\n"
+    text = (head + "import type { PlotKind } from './types.ts';\n\ntype Spot = readonly [x: number, z: number, yaw: number];\nexport interface Laid { x: number; z: number; y: number; r: number; yaw: number; mark: Spot; banner: Spot; captain: Spot; yard: Spot; plots: readonly (readonly [kind: PlotKind, x: number, z: number, yaw: number, w: number, d: number])[]; camps: readonly (readonly [x: number, z: number, yaw: number, r: number])[] }\n"
             + "export const LAID = {\n" + "\n".join(rows) + "\n} as const satisfies Record<string, Laid>;\n\n"
             + "export interface LaidWay { a: keyof typeof LAID; b: keyof typeof LAID; long: number; paved: boolean; points: readonly (readonly [x: number, z: number])[] }\nexport const LAID_WAYS: readonly LaidWay[] = [\n" + "\n".join(rows2) + "\n];\n\n"
             + "/** Middle, and metres of level ground round it. */\nexport const LAID_SPOTS = { " + ", ".join(f"{k}: [{p[0]}, {p[1]}, {p[2]}]" for k, p in spots.items()) + " } as const satisfies Record<string, readonly [x: number, z: number, r: number]>;\n")
