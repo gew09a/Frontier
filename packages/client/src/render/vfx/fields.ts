@@ -65,6 +65,14 @@ export function createFields(ctx: GameContext, stage: Stage, rng: Rng): FieldMar
       stage.solids.put('crystal', x, y + h * up, z, q, 0.3 * up, 0.3 * up, 0.5 * up, RAMP_ID.gold, 0.3, 1);
       stage.solids.put('flame', x, y + (h + 0.12) * up, z, q, 0.24 * flick * up, 0.24 * flick * up, 0.5 * flick * up, RAMP_ID.fire, 0.2, 1);
       stage.glyphs.put(Glyph.halo, x, y + (h + 0.2) * up, z, 3.4 * flick * up, 3.4 * flick * up, 0, RAMP_ID.gold, 0.8, 0, 0.55, 0.8, ev.id);
+    } else if (f.fx.body === 'moon') {
+      // It comes down a hand's breadth a second, and nobody hears it.
+      const gone = clamp01((ctx.state.serverNow() - ev.start) / 6000), h = 3.9 - 1.5 * gone, k = up * 1.5;
+      q.setFromAxisAngle(dir.set(0.2, 1, 0.1).normalize(), time * 0.35);
+      stage.solids.put('puff', x, y + h, z, q, k, k, k, RAMP_ID.frost, 0.9, 0.35);
+      stage.glyphs.put(Glyph.halo, x, y + h, z, 5.6 * k * 0.8, 5.6 * k * 0.8, 0, RAMP_ID.frost, 0.7, 0, 0.6, 0.8, ev.id);
+      q.setFromEuler(tilt.set(0.5, time * 0.6, 0.25)); stage.arcs.put(x, y + h, z, q, 1.75 * k * 0.7, 0.12, 0, Math.PI * 2, RAMP_ID.frost, 0.5, 0.1, 0, ArcStyle.ring, 1);
+      for (let i = 0; i < 4; i++) { const t = time * 1.4 + i * 1.571; dir.set(Math.cos(t), -0.5, -Math.sin(t)).normalize(); q.setFromUnitVectors(FWD, dir); stage.solids.put('crystal', x + Math.sin(t) * 1.7 * up, y + h - 0.35, z + Math.cos(t) * 1.7 * up, q, 0.12 * up, 0.12 * up, 0.5 * up, RAMP_ID.frost, 0.3, 0.4); }
     } else if (f.fx.body === 'star') {
       const h = 3, k = up * (1 + 0.05 * Math.sin(time * 17));
       q.setFromAxisAngle(dir.set(0.3, 1, 0.1).normalize(), time * 1.7);
