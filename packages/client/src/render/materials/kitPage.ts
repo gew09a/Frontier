@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { PLAIN } from '../graphics.ts';
+import { PAINTED } from './look.ts';
 import { BLOOM_LAYER } from './surfaces.ts';
 
 /**
  * Carved parts (env/kit/modelled, made by scripts/models/make.py) wear one page of their own: paint, and the bumps of the fine model. They lie in the
  * same batches as everything else and take its light, its weather and its air; a vertex says with its layer that `aTex` is a place on that page.
- * Not on Potato, and not with `?models=0` in the address: then no shader has a letter more than before, and nothing is loaded.
+ * Not on Potato, not in the old look (`look=classic`: there everything stays as it was), and not with `?models=0` in the address: then no shader has a letter more than before, and nothing is loaded.
  */
-export const MODELS = !PLAIN && typeof document !== 'undefined' && typeof location !== 'undefined' && new URLSearchParams(location.search).get('models') !== '0';
+export const MODELS = !PLAIN && PAINTED && typeof document !== 'undefined' && typeof location !== 'undefined' && new URLSearchParams(location.search).get('models') !== '0';
 /** Said to a helper thread with its name: it cannot see the address. */
 export const MODELS_NAME = MODELS ? ' carved' : '';
 /** Who puts them together, once they have been loaded: null for whatever there are none for. */

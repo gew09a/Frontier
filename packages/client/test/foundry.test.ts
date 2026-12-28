@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type * as THREE from 'three';
 import { createFoundry, pack, shape, type FromFoundry, type ToFoundry } from '../src/render/env/continent/foundry.ts';
+import { joiner } from '../src/render/materials/kitPage.ts';
 import { finish } from '../src/steps.ts';
 
 /** A helper that keeps its orders until the test lets it work. */
@@ -23,6 +24,10 @@ describe('the foundry', () => {
     const h = helper(), f = createFoundry(() => h.w as unknown as Worker); let n = 0; for (let i = 0; i < 20; i++) f.cast('bench', 0, 1, () => { n++; });
     expect(h.box.length).toBeGreaterThan(1); expect(h.box.length).toBeLessThan(10); expect(f.work(Infinity, false)).toBe(false); expect(n).toBe(0);
     f.work(Infinity, true); expect(n).toBeGreaterThan(5); h.work(99); expect(n).toBe(20); f.dispose();
+  });
+  it('casts carved shapes only where the land is carved, whoever else has loaded them', () => {
+    const plain = finish(shape('bench', 0, 0)), stone = finish(shape('well', 0, 1)), was = joiner.carved; joiner.carved = () => stone;
+    try { const got: THREE.BufferGeometry[] = [], f = createFoundry(null, false); f.cast('bench', 0, 0, (g) => got.push(g)); while (f.work(Infinity, true)) { /* all of it */ } same(got[0]!, plain); expect(finish(shape('bench', 0, 0, true))).toBe(stone); f.dispose(); } finally { joiner.carved = was; }
   });
   it('goes on here when the helper dies, and without one', () => {
     const quiet = vi.spyOn(console, 'warn').mockImplementation(() => {}), h = helper(), f = createFoundry(() => h.w as unknown as Worker); let n = 0; for (let i = 0; i < 4; i++) f.cast('bench', 0, 1, () => { n++; });

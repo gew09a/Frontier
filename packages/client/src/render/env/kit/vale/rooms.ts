@@ -1,5 +1,5 @@
 import { mulberry32 } from '@frontier/shared';
-import { block, cloth, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
+import { block, cloth, join, loft, making, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { iron, lit, plank, stone, timber, type Detail } from '../carpentry.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
@@ -29,6 +29,7 @@ export const box = (x: number, y: number, z: number, w: number, h: number, d: nu
 
 /** A floor of planks laid side by side. */
 export function floor(x0: number, x1: number, z0: number, z1: number, y = 0.07): Poly {
+  if (making.on) return quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]);
   const n = Math.max(1, Math.round((z1 - z0) / 0.42)), out: Poly[] = [];
   for (let i = 0; i < n; i++) { const a = z0 + ((z1 - z0) * i) / n, b = z0 + ((z1 - z0) * (i + 1)) / n - 0.012, u = y + (i % 3) * 0.004; out.push(quad([x0, u, b], [x1, u, b], [x1, u, a], [x0, u, a])); }
   return join(quad([x0, y - 0.03, z1], [x1, y - 0.03, z1], [x1, y - 0.03, z0], [x0, y - 0.03, z0]), ...out);

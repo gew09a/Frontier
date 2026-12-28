@@ -20,7 +20,13 @@ export interface Style {
   timber: readonly [light: string, dark: string];
   /** What teal and crimson become. */
   cloth?: readonly [string, string];
+  /** Which country it is. */
+  id?: string;
 }
+/** What a roof is laid with there: in place of thatch, and in place of tiles. Carved parts only (kit/modelled). */
+export const ROOFING: Readonly<Record<string, readonly [thatch: string, tiles: string]>> = {
+  down: ['straw', 'shingle'], wood: ['turf', 'turf'], crown: ['straw', 'slate'], ice: ['turf', 'slate'], storm: ['copper', 'copper'], drake: ['scale', 'scale'], rift: ['slate', 'slate'], marsh: ['straw', 'straw'], coast: ['slate', 'slate'], highland: ['turf', 'slate'], steppe: ['straw', 'felt'], jungle: ['straw', 'straw'], desert: ['clay', 'clay'], north: ['turf', 'shingle'], gloom: ['slate', 'slate'], ash: ['slate', 'copper'],
+};
 const s = (wall: Style['wall'], wallSurf: Surface, thatch: Style['thatch'], thatchSurf: Surface, roof: Style['roof'], roofSurf: Surface, stone: Style['stone'], timber: Style['timber'], cloth?: Style['cloth']): Style => ({ wall, wallSurf, thatch, thatchSurf, roof, roofSurf, stone, timber, ...(cloth ? { cloth } : {}) });
 
 /** Countries that share their carpenters with a neighbour, and still would never be taken for each other. */
@@ -60,8 +66,8 @@ const ROOFS: Readonly<Record<string, 0 | 1 | 2>> = { '#33474b': 0, '#3e4146': 0,
 const STONES: Readonly<Record<string, 0 | 1>> = { [PAL.stone]: 0, [PAL.stoneShade]: 1, '#80786a': 0, '#615a4e': 1, '#857c6b': 0, '#645c50': 1, '#877e6d': 0, '#655e51': 1, '#7b7363': 0, '#5b554a': 1, '#746c5c': 0, '#565046': 1, '#807767': 0, '#7d7566': 0, '#5e574c': 1, '#7a7364': 0, '#5d574c': 1, '#7d7666': 0, '#5c564b': 1, '#8a8272': 0, '#6c6558': 1, '#857d6d': 0, '#665f53': 1, '#544e45': 1, '#5a544a': 1, '#6d6658': 0, '#776f61': 0, '#777062': 0, '#524e50': 1, '#6f6a66': 0, '#7f786a': 0, '#686153': 1, '#8b8373': 0, '#787060': 1, '#8b8475': 0, '#7f7869': 0, '#696253': 1, '#6f685b': 0 };
 const WOODS: Readonly<Record<string, 0 | 1>> = { [PAL.wood]: 0, [PAL.woodDark]: 1, '#7e6546': 0, '#5a4c3c': 0, '#8a7354': 0, '#7d6748': 0, '#48372a': 1, '#4a3d30': 1, '#30241e': 1, '#3d3027': 1, '#47362b': 1, '#4e4433': 1, '#503e30': 1, '#544029': 1 };
 
-export function restyle(prop: Prop, st: Style): Prop {
-  const swap = (hex: string): string => {
+/** What a colour of the kit becomes there. */
+export const dyed = (st: Style) => (hex: string): string => {
     const w = WALLS[hex], r = ROOFS[hex], q = STONES[hex], t = WOODS[hex];
     if (w !== undefined) return st.wall[w];
     if (hex === THATCH || hex === '#8a7446') return st.thatch[0];
@@ -72,9 +78,11 @@ export function restyle(prop: Prop, st: Style): Prop {
     if (st.cloth) { if (hex === PAL.teal || hex === PAL.tealDark) return st.cloth[0]; if (hex === PAL.crimson || hex === PAL.crimsonDark) return st.cloth[1]; }
     return hex;
   };
+export function restyle(prop: Prop, st: Style): Prop {
+  const swap = dyed(st), roofs = ROOFING[st.id ?? ''];
   return prop.map(({ poly, paint }) => {
-    const { c, surf } = paint, next: Paint = { ...paint, c: typeof c === 'string' ? swap(c) : (f) => swap(c(f)) };
-    if (surf === 'plaster') next.surf = st.wallSurf; else if (surf === 'thatch') next.surf = st.thatchSurf; else if (surf === 'slate') next.surf = st.roofSurf;
+    const { c, surf } = paint, next: Paint = { ...paint, people: st, c: typeof c === 'string' ? swap(c) : (f) => swap(c(f)) };
+    if (surf === 'plaster') next.surf = st.wallSurf; else if (surf === 'thatch') { next.surf = st.thatchSurf; next.laid = roofs?.[0]; } else if (surf === 'slate') { next.surf = st.roofSurf; next.laid = roofs?.[1]; }
     return part(poly, next);
   });
 }

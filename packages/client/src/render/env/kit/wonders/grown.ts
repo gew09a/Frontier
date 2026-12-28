@@ -13,7 +13,7 @@ function painted(paint: Paint, k: number): Paint {
     ...(sway ? { sway: (x: number, y: number, z: number): number => { const a = sway(x / k, y / k, z / k); return a < -0.5 && a > -100 ? a * k : a; } } : {}), ...(typeof foot === 'function' ? { foot: (x: number, y: number, z: number): number => foot(x / k, y / k, z / k) } : {}),
   };
 }
-const larger = (prop: Prop, k: number): Prop => prop.map((q) => ({ poly: { ...q.poly, p: q.poly.p.map((v) => v * k) }, paint: painted(q.paint, k) }));
+const larger = (prop: Prop, k: number): Prop => prop.map((q) => ({ poly: { ...q.poly, p: q.poly.p.map((v) => v * k), ...(q.poly.made ? { made: q.poly.made.map((m) => ({ ...m, at: (x: number, y: number, z: number): V3 => { const v = m.at(x, y, z); return [v[0] * k, v[1] * k, v[2] * k]; } })) } : {}) }, paint: painted(q.paint, k) }));
 
 /**
  * One facet has one normal, the mean of its triangles. Cloth that is drawn from both sides, or a hull whose two flanks go by one number, has none
