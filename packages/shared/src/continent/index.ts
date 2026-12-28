@@ -37,15 +37,19 @@ export const contRoadDistance = (x: number, z: number): number => (isUnder(x) ? 
 export const contRoads = (): readonly RoadLine[] => land.roads;
 export const contSites = (): readonly Site[] => land.sites;
 export const siteById = (id: string): Site | undefined => land.sites.find((s) => s.id === id);
+interface Rim { site: Site; line: readonly (readonly [number, number])[]; x0: number; z0: number; x1: number; z1: number }
+let rims: { of: Land; list: Rim[] } | null = null;
+const rimsNow = (): Rim[] => (rims?.of === land ? rims : (rims = { of: land, list: land.sites.flatMap((site) => (site.rim ?? []).map((line) => { const x = line.map((p) => p[0]), z = line.map((p) => p[1]); return { site, line, x0: Math.min(...x), z0: Math.min(...z), x1: Math.max(...x), z1: Math.max(...z) }; })) })).list;
 /** The dungeon under the open sky within whose rim a place lies. Nobody builds, camps or grows anything there but the dungeon itself. */
 export function rimAt(x: number, z: number): Site | null {
-  for (const s of land.sites) for (const rim of s.rim ?? []) {
-    let within = false; for (let i = 0, j = rim.length - 1; i < rim.length; j = i++) { const [ax, az] = rim[i]!, [bx, bz] = rim[j]!; if (az > z !== bz > z && x < ax + ((z - az) * (bx - ax)) / (bz - az)) within = !within; }
-    if (within) return s;
+  for (const { site, line, x0, z0, x1, z1 } of rimsNow()) {
+    if (x < x0 || x > x1 || z < z0 || z > z1) continue;
+    let within = false; for (let i = 0, j = line.length - 1; i < line.length; j = i++) { const [ax, az] = line[i]!, [bx, bz] = line[j]!; if (az > z !== bz > z && x < ax + ((z - az) * (bx - ax)) / (bz - az)) within = !within; }
+    if (within) return site;
   }
   return null;
 }
-export const cellScatter = (cx: number, cz: number): readonly ScatterProp[] => land.scatter(cx, cz);
+export const cellScatter = (cx: number, cz: number): readonly ScatterProp[] => (rimsNow().length ? land.scatter(cx, cz).filter((t) => !rimAt(t.x, t.z)) : land.scatter(cx, cz));
 export const newBiomeMix = (): BiomeMix => ({ a: 'meadow', b: 'meadow', c: 'meadow', wa: 1, wb: 0, wc: 0 });
 
 /** How steep it is, as rise over run. */

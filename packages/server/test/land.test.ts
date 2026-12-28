@@ -1,4 +1,4 @@
-import { REGION_IDS, contSlope, installLand, rimAt, type RegionId } from '@frontier/shared';
+import { CELL_M, REGION_IDS, cellScatter, contSlope, installLand, rimAt, type RegionId } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { checkLand } from '../../shared/test/checkLand.ts';
 import { readLand } from '../src/world/land.ts';
@@ -128,6 +128,13 @@ describe('the real Aldermark', () => {
     }
     for (const id of ['briarvale_gate', 'hollowdown_town', 'drowned_abbey', 'dawnhold']) expect(land.sites.some((s) => s.id === id), id).toBe(true);
     expect(of('founding').length).toBeGreaterThanOrEqual(34);
+  });
+
+  it('grows nothing where a dungeon lies under the open sky', () => {
+    installLand(land);
+    for (const s of land.sites) for (const rim of s.rim ?? []) { const x = rim.map((p) => p[0]), z = rim.map((p) => p[1]);
+      for (let cx = Math.floor(Math.min(...x) / CELL_M); cx <= Math.max(...x) / CELL_M; cx++) for (let cz = Math.floor(Math.min(...z) / CELL_M); cz <= Math.max(...z) / CELL_M; cz++) expect(cellScatter(cx, cz).filter((t) => rimAt(t.x, t.z))).toEqual([]);
+    }
   });
 
   it('builds on level ground', () => {

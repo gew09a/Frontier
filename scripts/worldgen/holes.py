@@ -89,6 +89,22 @@ def raised(w, rim, least, room, spare, down=False):
     return near
 
 
+def weathered(w, opening, room=4):
+    """The game rounds the ground between two points of the map by a curve that swings past a jump: a wall of eighty metres in one step gets a bulge of
+    seven along its edge and a trench as deep at its foot. So the edge is worn down a little, and some of it lies at the foot. Only beside the opening."""
+    near = cv2.dilate(opening.astype(np.uint8), np.ones((2 * room + 1, 2 * room + 1), np.uint8)) > 0
+    for _i in range(3):
+        low, high = np.zeros(w.h.shape), np.zeros(w.h.shape)
+        for i, j in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            on, back = np.roll(w.h, (-i, -j), (0, 1)), np.roll(w.h, (i, j), (0, 1))
+            fall, before = w.h - on, back - w.h
+            low = np.maximum(low, np.where((fall > 9) & (before > -4), 0.15 * fall - before, 0))
+            high = np.maximum(high, np.where((fall < -9) & (before < 4), -0.15 * fall + before, 0))
+        # In the middle of a wall there is neither edge nor foot.
+        w.h = w.h + near * (np.where(low > 0, 0, high) - np.where(high > 0, 0, low))
+    return w.h
+
+
 def cut(out, name, say):
     """The land with that hole in it: heights, waters and sites. The maps are made by the stage (sculpt.py)."""
     p, n = out['people'], numbers(name)
