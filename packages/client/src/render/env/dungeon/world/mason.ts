@@ -25,6 +25,8 @@ export class Mason {
   private readonly surf = new Pile(bytes(1 << 12), bytes); private readonly glow = new Pile(floats(1 << 12), floats);
   private readonly edge = new Pile(shorts(4 << 12), shorts); private readonly idx = new Pile(words(6 << 12), words);
   private f: Frame = { x: 0, y: 0, z: 0, c: 1, s: 0 };
+  /** In a plain dress: shapes and large planes, for whoever is far away or has a weak machine. The grammar (gothic.ts) leaves out what nobody sees then. */
+  constructor(readonly plain = false) {}
   /** Wind response of what is laid now: cloth and ropes. */
   sway = 0;
   private readonly swing = new Pile(floats(1 << 12), floats);
@@ -57,7 +59,7 @@ export class Mason {
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.sqrt(nx * nx + ny * ny + nz * nz);
     if (l < 1e-7) return;
     nx /= l; ny /= l; nz /= l;
-    const w = Math.max(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), Math.hypot(c[0] - d[0], c[1] - d[1], c[2] - d[2])), h = Math.max(Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]), Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2])), pane = o.pane ?? PANE, m = Math.max(1, Math.ceil(w / pane - 0.2)), n = Math.max(1, Math.ceil(h / pane - 0.2)), k = o.k, glow = o.glow ?? 0;
+    const w = Math.max(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), Math.hypot(c[0] - d[0], c[1] - d[1], c[2] - d[2])), h = Math.max(Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]), Math.hypot(c[0] - b[0], c[1] - b[1], c[2] - b[2])), pane = this.plain ? 7 : o.pane ?? PANE, m = Math.max(1, Math.ceil(w / pane - 0.2)), n = Math.max(1, Math.ceil(h / pane - 0.2)), k = o.k, glow = o.glow ?? 0;
     const hw = o.plain || glow >= 0.3 ? 0 : Math.min(32000, Math.round(w * 500)), hh = o.plain || glow >= 0.3 ? 0 : Math.min(32000, Math.round(h * 500)), base = this.pos.n / 3;
     for (let j = 0; j <= n; j++) for (let i = 0; i <= m; i++) {
       const u = i / m, v = j / n, p = (1 - u) * (1 - v), q = u * (1 - v), r = u * v, s = (1 - u) * v;

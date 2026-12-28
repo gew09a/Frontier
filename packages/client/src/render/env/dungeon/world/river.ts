@@ -88,13 +88,13 @@ void main() {
 }`;
 const seen = (hex: string): THREE.Color => new THREE.Color().setStyle(hex, THREE.LinearSRGBColorSpace);
 export interface RiverView { readonly object: THREE.Group; readonly bodies: number; update(fog: THREE.Color): void; dispose(): void }
-export function createRiver(o: RiverSky): RiverView {
+export function createRiver(o: RiverSky & { /** Not over the rock: a room in it may lie higher than the river does. */ over?: (x: number, z: number) => boolean }): RiverView {
   const CELL = 6, cols = Math.ceil((o.x1 - o.x0) / CELL), rows = Math.ceil((o.z1 - o.z0) / CELL), n0 = (cols + 1) * (rows + 1), pos = new Float32Array(n0 * 3), run = new Float32Array(n0), idx: number[] = [], object = new THREE.Group();
   for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
     const k = j * (cols + 1) + i, x = o.x0 + i * CELL, z = o.z0 + j * CELL; let best = Infinity;
     for (let q = 0; q + 1 < o.current.length; q++) { const [ax, az] = o.current[q]!, [bx, bz] = o.current[q + 1]!, dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t)); }
     pos[k * 3] = x; pos[k * 3 + 1] = o.y; pos[k * 3 + 2] = z; run[k] = best;
-    if (i < cols && j < rows) idx.push(k, k + 1, k + cols + 1, k + 1, k + cols + 2, k + cols + 1);
+    if (i < cols && j < rows && (!o.over || [0, 1, 2, 3].some((c) => o.over!(x + (c & 1) * CELL, z + (c >> 1) * CELL)))) idx.push(k, k + 1, k + cols + 1, k + 1, k + cols + 2, k + cols + 1);
   }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aRun', new THREE.BufferAttribute(run, 1)); geo.setIndex(idx); geo.computeBoundingSphere();
   const fog = { value: new THREE.Color() }, shared = { uTime: worldUniforms.uTime, uHaze: worldUniforms.uHaze, uHazeSun: worldUniforms.uHazeSun, uHazeDir: worldUniforms.uHazeDir, uFog: fog, ...riverUniforms };

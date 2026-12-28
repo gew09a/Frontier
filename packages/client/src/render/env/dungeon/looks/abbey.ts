@@ -1,6 +1,7 @@
 import { OUTSIDE_AT } from '../pieces/abbeyOutside.ts';
 import { TERRACES_AT } from '../pieces/abbeyTerraces.ts';
 import { CHURCH } from './abbeyChurch.ts';
+import { STONES } from '../world/gothic.ts';
 import { ROCK_PAINTS } from '../world/paint.ts';
 import { ROCKS } from '../world/rock.ts';
 import type { Look, Outline, Rgb } from './types.ts';
@@ -30,12 +31,15 @@ export const ABBEY_LOOK: Look = {
   stands: { falls: 2.4, bed: -8 },
   mere: { y: -2, mirror: 0.5 },
   sky: {
-    y: 56, x0: -170, z0: -190, x1: 160, z1: 190, current: [[70, 150], [58, 88], [20, 50], [4, 4], [22, -88]], broad: 39, drain: [22, -88], deep: '#0f1d20', bright: '#5c8f87', net: '#8cbcb0', nets: 0.55,
+    y: 56, x0: -170, z0: -190, x1: 160, z1: 190, current: [[70, 150], [58, 88], [20, 50], [4, 4], [22, -88]], broad: 39, drain: [22, -88], deep: '#0f1d20', bright: '#5c8f87', net: '#8cbcb0', nets: 0.55, toll: { at: [22, -88], every: 90, then: { boss: 'precentor', every: 45 } }, still: 'abbot',
     dead: { x: 1, z: -34, rows: 10, turn: 0.135, near: 12, far: 172, gap: 4.4, tall: 3.1, taken: 0.86 },
   },
   falls: [{ x: 22, z: -88, top: 56, foot: -9, r: 3.1, pale: '#dcefe9', dark: '#6f9694', glow: '#2f8f8a', reach: 40, pool: { id: 'bell', full: 7.9, choked: -8.78 } }],
   key: { dir: [0.34, -1, -0.42], hue: [1.15, 1.32, 1.20], mid: [-6, 0, 2], half: 158 },
   works: CHURCH,
+  // Every niche had a flame until there was nobody left to light one: along the south side they go out, one by one.
+  niches: [{ rooms: ['rows', 'empty_rows'], rows: 4, high: 1.18, stone: STONES.blue, lit: (x, z) => (z > -150 && x > -24 ? 0 : z < -200 ? Math.max(0, Math.min(0.94, (6 - x) / 9)) : 0.94), taken: (x, z) => (z > -150 && x > -24 ? 0.12 : 0.95) }],
+  pages: { boss: 'scrivener', x: -10, z: -10, wide: 90, deep: 110, low: 2, high: 50, many: 420, size: 0.34, hue: '#e9e2cc' },
   bare: ['washing', 'dorter', 'refectory', 'kitchen', 'library', 'gatehouse', 'nave', 'crossing', 'choir', 'door', 'gallery', 'screen'],
   lamps: [
     // What the Fall does to everything round it, and what the river lets down along its current.

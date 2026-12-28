@@ -7,6 +7,7 @@ import { dice } from './dice.ts';
 import type { V3 } from './field.ts';
 import { ashlar, trimmed, type Stone } from './gothic.ts';
 import type { Mason } from './mason.ts';
+import { footed } from './rooms.ts';
 
 /** Floors, sides and walls as the shared data has them: what somebody has built with a straight edge. */
 type Tier = DungeonGround['tiers'][number];
@@ -37,7 +38,9 @@ function flat(m: Mason, s: Shape, h: (x: number, z: number) => number, lay: Lay,
 export function layFloors(m: Mason, def: DungeonDef, t: Tier): void {
   const list = t.pieces, own = ownParts(list);
   for (const [i, p] of list.entries()) {
-    const kind = pavingOf(p.paving), up = climb(p, t), h = (x: number, z: number): number => { const y = t.height(x, z); return Number.isFinite(y) ? y : p.y; }, thick = t.sheet > 0 ? 0.55 : 0;
+    const kind = pavingOf(p.paving), up = climb(p, t), middle = [p.shape.reduce((s, q) => s + q[0], 0) / p.shape.length, p.shape.reduce((s, q) => s + q[1], 0) / p.shape.length] as const,
+      // Right on the outline there may be no floor any more, only the deep: asked a finger's breadth inside.
+      h = (x: number, z: number): number => { const dx = middle[0] - x, dz = middle[1] - z, l = Math.hypot(dx, dz) || 1, e = Math.min(1, 0.03 / l), s = t.at(x + dx * e, z + dz * e) ?? t.at(x + dx * e * 5, z + dz * e * 5); return s ? s.y : p.y; }, thick = t.sheet > 0 ? 0.55 : 0;
     const e = p.shape[0]!, f = p.shape[1]!, el = Math.hypot(f[0] - e[0], f[1] - e[1]) || 1, ux = up ? up.ux : (f[0] - e[0]) / el, uz = up ? up.uz : (f[1] - e[1]) / el;
     for (const part of own[i]!) {
       if (up) {
@@ -52,7 +55,7 @@ export function layFloors(m: Mason, def: DungeonDef, t: Tier): void {
       } else if (kind.slab === 0) { const b = boxOf(part); for (let x = Math.floor(b.x0 / 1.5) * 1.5; x < b.x1; x += 1.5) for (let z = Math.floor(b.z0 / 1.5) * 1.5; z < b.z1; z += 1.5) { const s = overlap(part, [[x, z], [x + 1.5, z], [x + 1.5, z + 1.5], [x, z + 1.5]]); if (s.length > 2) flat(m, s, (a, c) => h(a, c) + 0.01, mixLay(kind.c[0], kind.c[1], 0.5, 1, kind.surf, L)); } }
       else {
         const wide = kind.slab, long = kind.surf === 'timber' ? 3.4 : wide * 1.15, vx = -uz, vz = ux, a = part.map(([x, z]) => x * ux + z * uz), c = part.map(([x, z]) => x * vx + z * vz), a0 = Math.min(...a), a1 = Math.max(...a), c0 = Math.min(...c), c1 = Math.max(...c);
-        flat(m, part, (x, z) => h(x, z) - 0.05, mixLay('#3c3528', '#2f342c', 0.5, 0.8, 'earth', L));
+        flat(m, part, (x, z) => h(x, z) - 0.05, mixLay('#5a5040', '#454336', 0.5, 0.9, 'earth', L));
         for (let r = Math.floor(a0 / wide); r * wide < a1; r++) { const shift = kind.surf === 'timber' ? dice(r, 3, i) * long : r % 2 ? long / 2 : 0; for (let q = Math.floor((c0 - shift) / long); q * long + shift < c1; q++) {
           const d = dice(r, q, i, 4); if (d > kind.keep) continue;
           const g = 0.022, u0 = r * wide + g, u1 = (r + 1) * wide - g, w0 = q * long + shift + g, w1 = (q + 1) * long + shift - g, s = overlap(part, [[ux * u0 + vx * w0, uz * u0 + vz * w0], [ux * u1 + vx * w0, uz * u1 + vz * w0], [ux * u1 + vx * w1, uz * u1 + vz * w1], [ux * u0 + vx * w1, uz * u0 + vz * w1]]);
@@ -77,7 +80,7 @@ export function layLedges(m: Mason, t: Tier, s: Stone): void {
 }
 /** What stands along the outline and one looks over. Walls are in rooms.ts. */
 export function layWalls(m: Mason, t: Tier, s: Stone): void {
-  for (const w of t.walls) {
+  for (const w of footed(t)) {
     if (w.kind !== 'parapet' && w.kind !== 'kerb') continue;
     const len = Math.hypot(w.bx - w.ax, w.bz - w.az); if (len < 0.05) continue;
     const dx = (w.bx - w.ax) / len, dz = (w.bz - w.az) / len, right = dx * w.nz - dz * w.nx > 0, thick = w.kind === 'parapet' ? 0.42 : 0.6, tall = w.kind === 'parapet' ? 1.1 : 0.5;
