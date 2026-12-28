@@ -50,4 +50,4 @@ Strength comes from gear, not from experience: everybody stands at level 12 and 
 
 ## Not there
 
-Tales, finds, towns, holds, waystones and traders of the Aldermark. Its enemies, items and trades are there, as material. The portal is a stand-in of black stone until it has a form of its own.
+Tales, finds, towns, holds, waystones and traders of the Aldermark. Its enemies, items and trades are there, as material.

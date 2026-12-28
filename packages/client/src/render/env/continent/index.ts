@@ -43,6 +43,7 @@ import { lavaSteps } from './lava.ts';
 import { createRivers } from './rivers.ts';
 import { createTerrain, type Terrain } from './terrain.ts';
 import { createSkyline } from './war/skyline.ts';
+import { marvels } from './marvels.ts';
 import { createSmalls } from './smalls.ts';
 import { createSlices } from './slices.ts';
 import { createStreets } from './streets.ts';
@@ -120,7 +121,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   // All that is up there, to be left out by whoever is in a cave and sees no mouth. The light is not part of it.
   const above = new THREE.Group(); above.name = 'above';
   object.add(above, air.object, caves.object, sunk.object);
-  above.add(terrain.object, rivers.object, falls.object, lava.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, weather.object, clouds.object, lamps.object, far.object, signs.object, skyline.object);
+  above.add(terrain.object, rivers.object, falls.object, lava.object, bridges.object, cover.object, models.object, woods.object, puffs.mesh, weather.object, clouds.object, lamps.object, far.object, signs.object, skyline.object, marvels.object);
   // Drifting smoke, falling rain, clouds one looks down on and what stands on the horizon: nobody on a very weak machine sees any of it.
   if (PLAIN) for (const o of [puffs.mesh, weather.object, clouds.object, skyline.object]) above.remove(o);
   if (streets) above.add(streets.object);

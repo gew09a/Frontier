@@ -2,7 +2,9 @@ import type { Built } from '../continent/collision.ts';
 import { CELL_M } from '../continent/api.ts';
 import { cellScatter, contHeight, contSites, setCellSource } from '../continent/index.ts';
 import { structureColliders, type Structure } from '../frontier/layout.ts';
+import { clearOfGiants, giantColliders, openGiants } from '../realm/giants/index.ts';
 import { restOf } from '../sense/lean.ts';
+import { FRONT_GIANTS, frontNieces } from './giants.ts';
 
 /**
  * What stands on the Far Shore and never changes while the game runs: the camp's fixed things, ruins, what lies by the
@@ -36,9 +38,9 @@ let done: unknown = null;
 /** Once the land is there, before anybody sets foot on it: on the server, in the page and in every helper thread. */
 export function settleFrontline(): void {
   if (done === contSites()) return;
-  done = contSites(); sorted = null;
+  done = contSites(); sorted = null; openGiants(contHeight, [], FRONT_GIANTS, frontNieces);
   setCellSource((cx, cz) => {
-    const trees = cellScatter(cx, cz), { structures, clears } = frontCell(cx, cz);
-    return { scatter: clears.length ? trees.filter((t) => !clears.some((c) => (c.x - t.x) ** 2 + (c.z - t.z) ** 2 < (c.r + t.r) ** 2)) : trees, colliders: structureColliders(structures, restOf(contHeight)) };
+    const trees = clearOfGiants(cellScatter(cx, cz), cx, cz), { structures, clears } = frontCell(cx, cz), walls = structureColliders(structures, restOf(contHeight)), legs = giantColliders(cx, cz);
+    return { scatter: clears.length ? trees.filter((t) => !clears.some((c) => (c.x - t.x) ** 2 + (c.z - t.z) ** 2 < (c.r + t.r) ** 2)) : trees, colliders: legs.length ? [...walls, ...legs] : walls };
   });
 }
