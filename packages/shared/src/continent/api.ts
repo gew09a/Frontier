@@ -54,6 +54,8 @@ export interface Site {
   name?: string;
   /** Bridges: how high the deck lies. The ground itself is raised to it, one strip as wide as the road. */
   level?: number;
+  /** Dungeons under the open sky: outlines [x, z] of the piece of country they lie in. On foot one gets in by the door alone; there is rock or sea on every other side. */
+  rim?: readonly (readonly (readonly [number, number])[])[];
 }
 /** `y`, where given: how high the road runs there; the ground is cut and banked to meet it. `half`, where given: half its width there; wider where people meet, narrower between rocks. */
 export interface RoadLine { /** Half the width of the trodden ground. */ half: number; paved: boolean; points: readonly { x: number; z: number; y?: number; half?: number }[] }

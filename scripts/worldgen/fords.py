@@ -15,8 +15,8 @@ NAMED = {'four passes in Skerrow': [(-3360, -2645, 26), (-3429, -2647, 16)], 'th
 
 # Made before the rule about the dips beside a ford; they stay as they are.
 BEFORE = ('four passes in Skerrow', 'the gap at Highanvil', 'amberveldt', 'jadewater')
-# Made before fords were mended in a drawn country at all; its brooks and bridges have been looked at as they are.
-AS_DRAWN = ('hollowdown',)
+# Made before fords were mended in a drawn country at all; their brooks and bridges have been looked at as they are.
+AS_DRAWN = ('hollowdown', 'sallowfen', 'elderwood')
 
 
 def nearest(line, x, z):
