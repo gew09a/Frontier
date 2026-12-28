@@ -14,7 +14,8 @@ import { callAfter } from './calls.ts';
 import { runningPieces, startPiece } from './pieces.ts';
 import { SUPPER } from './pieces/supper.ts';
 import { doForty } from './forty.ts';
-import { abandonTale, acceptTale, advance, answersTo, creditTalk, findTale, finishTale, hasHisSay, hasMark, isThereFor, openGoals, sayTo, taleForThing, talesAt } from './tales.ts';
+import { friendsAt } from '../party/credit.ts';
+import { abandonTale, acceptTale, advance, answersTo, creditTalk, findTale, finishTale, hasHisSay, hasMark, isShared, isThereFor, openGoals, sayTo, taleForThing, talesAt } from './tales.ts';
 import { openWorkshop } from '../crafts/make.ts';
 import { closeShop, openShop } from './trade.ts';
 
@@ -130,6 +131,11 @@ export function finishThing(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean 
   e.state = 'dead';
   e.backAt = zone.now + e.thing!.backMs;
   // Some things are only the beginning.
-  if (f.defend) { e.backAt = Infinity; beginDefence(zone, p, f.tale, f.i, e); if (e.thing!.id === 'supper_pot' && !runningPieces(zone).some((r) => r.piece.id === SUPPER.id)) startPiece(zone, SUPPER); } else { advance(p, f.tale.id, f.i); if (e.thing!.id === 'damp_bracken' && hasMark(p, 'tale:signal#forty') && !openGoals(p, 'use').some((o) => o.tale.id === 'tale:signal')) doForty(zone); }
+  if (f.defend) { e.backAt = Infinity; beginDefence(zone, p, f.tale, f.i, e); if (e.thing!.id === 'supper_pot' && !runningPieces(zone).some((r) => r.piece.id === SUPPER.id)) startPiece(zone, SUPPER); } else {
+    advance(p, f.tale.id, f.i);
+    const all = [p];
+    for (const o of friendsAt(p, e.move.x, e.move.z)) { const g = taleForThing(o, e.thing!.id); if (g && isShared(g.tale.goals[g.i]!)) { advance(o, g.tale.id, g.i); all.push(o); } }
+    if (e.thing!.id === 'damp_bracken' && all.some((o) => hasMark(o, 'tale:signal#forty') && !openGoals(o, 'use').some((q) => q.tale.id === 'tale:signal'))) doForty(zone);
+  }
   return true;
 }

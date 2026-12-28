@@ -13,9 +13,9 @@ export const EXACT: Readonly<Record<string, TaleDraft>> = {
   },
   was_there: {
     page: 6, level: 23, name: 'Somebody Who Was There', giver: 'pim', ender: 'uhl', after: ['third_verse', 'other_half'], weight: 0.6, minLevel: 21,
-    text: 'If he knows how many dogs there were, he was there! Nobody\'s left who was there.\n\nOne of them sits by himself, at the near end of the Scarp, with a small neat pile. Ask him? I\'m terrified.',
+    text: 'If he knows how many dogs there were, he was there! Nobody\'s left who was there.\n\nOne of them sits by himself, south-east, at the near end of the Scarp, with a small neat pile. Ask him? I\'m terrified.',
     calls: 'Don\'t say "about"! Don\'t say "roughly"!',
-    wait: 'Don\'t say "about". Don\'t say "roughly". I said "roughly" to one of them once, out of a window.',
+    wait: 'South-east, where the Scarp begins. Don\'t say "about". Don\'t say "roughly". I said "roughly" to one of them once, out of a window.',
     done: 'You have come from the inn. You stopped twice. It was the left boot.\n\nI am Uhl. I was there. There were thirty-eight people at the table. They sing "forty". I have told them. It is a small rock, for "forty".',
     goals: [see('Speak with whoever was there')],
   },

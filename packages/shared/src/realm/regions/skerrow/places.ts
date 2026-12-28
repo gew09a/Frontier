@@ -18,8 +18,8 @@ export const HUBS: Readonly<Record<string, HubDraft>> = {
 
 export const AREAS: Readonly<Record<string, AreaDraft>> = {
   wrack_line: {
-    name: 'The Wrack Line', blurb: 'What the sea did not want either.', levels: [16, 17], at: by('skerrow_town_harbour', 'w', 190, { want: ['shore', 'flat'], within: 80 }), r: 150, heart: 'wall_with_the_glass',
-    packs: [{ who: ['wrack_crab'], share: 4 }, { who: ['crabling', 'crabling', 'crabling'], share: 3 }, { who: ['conger'], share: 2, levels: [17, 17], want: 'shore' }, { who: ['bonxie'], share: 1 }], every: 38,
+    name: 'The Wrack Line', blurb: 'What the sea did not want either.', levels: [17, 18], at: by('skerrow_town_harbour', 'w', 190, { want: ['shore', 'flat'], within: 80 }), r: 150, heart: 'wall_with_the_glass',
+    packs: [{ who: ['wrack_crab'], share: 4 }, { who: ['crabling', 'crabling', 'crabling'], share: 3 }, { who: ['conger'], share: 2, levels: [18, 18], want: 'shore' }, { who: ['bonxie'], share: 1 }], every: 38,
     grounds: ['wreck_line*2', 'boats*2', 'burnt_hamlet', 'wall_run'],
   },
   goat_rigs: {
@@ -28,23 +28,23 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['sheepfold*3', 'wall_run*3', 'fields*2', 'farm', 'hamlet'],
   },
   gull_camp: {
-    name: 'The Egg Ledges', blurb: 'White as a church and louder. Mind what is coming down.', levels: [16, 18], at: by('skerrow_camp_2'), r: 160, heart: 'full_house',
+    name: 'The Egg Ledges', blurb: 'White as a church and louder. Mind what is coming down.', levels: [17, 18], at: by('skerrow_camp_2'), r: 160, heart: 'full_house',
     packs: [{ who: ['bonxie', 'bonxie'], share: 3 }, { who: ['bonxie'], share: 3 }, { who: ['sea_goat'], share: 2 }], every: 39,
     grounds: ['tor*3', 'cairns', 'boats', 'wall_run', 'burnt_hamlet'],
   },
   widowhouse: {
-    name: 'The Old Widowhouse', blurb: 'The first Box was kept here, when there was still something the matter with everybody.', levels: [17, 18], at: by('skerrow_ruin_2'), r: 150, heart: 'first_box',
+    name: 'The Old Widowhouse', blurb: 'The first Box was kept here, when people here still took it hard.', levels: [18, 19], at: by('skerrow_ruin_2'), r: 150, heart: 'first_box',
     packs: [{ who: ['keener'], share: 2, levels: [18, 18] }, { who: ['ballast'], share: 3, levels: [18, 18] }, { who: ['sea_goat'], share: 2 }], every: 42,
     grounds: ['chapel_ruin', 'burial', 'burnt_farm', 'wall_run', 'paupers'],
   },
   wreckers_beach: {
-    name: 'Wreckers\' Beach', blurb: 'Lamps, hooks, ropes, and a very large kettle.', levels: [17, 18], at: by('skerrow_camp_1', 's', 130, { want: ['shore', 'flat'], within: 90 }), r: 155, heart: 'very_large_kettle',
+    name: 'Wreckers\' Beach', blurb: 'Lamps, hooks, ropes, and a very large kettle.', levels: [18, 19], at: by('skerrow_camp_1', 's', 130, { want: ['shore', 'flat'], within: 90 }), r: 155, heart: 'very_large_kettle',
     packs: [{ who: ['pennant_hand'], share: 3 }, { who: ['pennant_hand', 'pennant_gunner'], share: 3 }, { who: ['pennant_lampman'], share: 2 }, { who: ['wrack_crab'], share: 1 }], every: 38,
     grounds: ['robbers*2', 'wreck_line*2', 'boats', 'beacon', 'toll'],
   },
   tarpot: {
-    name: 'Tarpot Cove', blurb: 'They boil it here for the hulls. Some of it got away.', levels: [17, 19], at: by('skerrow_camp_3'), r: 155, heart: 'one_got_away',
-    packs: [{ who: ['pennant_hand', 'pennant_lampman'], share: 3 }, { who: ['pennant_gunner'], share: 2 }, { who: ['tarling'], share: 4, levels: [18, 19] }], every: 39,
+    name: 'Tarpot Cove', blurb: 'They boil it here for the hulls. Some of it got away.', levels: [19, 20], at: by('skerrow_camp_3'), r: 155, heart: 'one_got_away',
+    packs: [{ who: ['pennant_hand', 'pennant_lampman'], share: 3 }, { who: ['pennant_gunner'], share: 2 }, { who: ['tarling'], share: 4, levels: [19, 20] }], every: 39,
     grounds: ['boats*2', 'charcoal*2', 'wood_yard', 'wreck_line'],
   },
   bone_yard: {
@@ -53,17 +53,17 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['wreck_line*4', 'boats', 'robbers', 'den'],
   },
   salt_chapel: {
-    name: 'The Salt Chapel', blurb: 'Four hundred graves, well kept, with fresh flowers. It would take one man to carry any of them.', levels: [18, 19], at: by('skerrow_ruin_3'), r: 165, heart: 'fresh_flowers',
+    name: 'The Salt Chapel', blurb: 'Four hundred graves, well kept, with fresh flowers. One man could carry any of the coffins.', levels: [19, 20], at: by('skerrow_ruin_3'), r: 165, heart: 'fresh_flowers',
     packs: [{ who: ['empty'], share: 2 }, { who: ['ballast'], share: 2 }, { who: ['ballast', 'ballast'], share: 2 }, { who: ['keener'], share: 3 }, { who: ['empty', 'keener'], share: 3 }], every: 38,
     grounds: ['chapel_ruin', 'burial*3', 'paupers*2', 'wall_run'],
   },
   deep_mouth: {
-    name: 'The Crack', blurb: 'The cliff has a door in it, and the door has a draught, and the draught smells of tar.', levels: [18, 20], at: by('wreckers_deep', 'w', 40), r: 170, heart: 'drying_day',
-    packs: [{ who: ['pennant_hand', 'pennant_hand'], share: 2 }, { who: ['pennant_hand', 'pennant_gunner'], share: 3 }, { who: ['pennant_bosun'], share: 2, levels: [19, 20] }, { who: ['tarling'], share: 3, levels: [18, 19] }, { who: ['cave_bats'], share: 1 }], every: 38,
+    name: 'The Crack', blurb: 'The cliff has a door in it, and the door has a draught, and the draught smells of tar.', levels: [19, 20], at: by('wreckers_deep', 'w', 40), r: 170, heart: 'drying_day',
+    packs: [{ who: ['pennant_hand', 'pennant_hand'], share: 2 }, { who: ['pennant_hand', 'pennant_gunner'], share: 3 }, { who: ['pennant_bosun'], share: 2, levels: [19, 20] }, { who: ['tarling'], share: 3, levels: [19, 20] }, { who: ['cave_bats'], share: 1 }], every: 38,
     grounds: ['tor*2', 'diggings', 'cairns', 'wreck_line', 'den'],
   },
   needles: {
-    name: 'The Needles', blurb: 'Six stacks and a sound like the market, if everybody at the market were calling for you.', levels: [18, 20], at: by('skerrow_landmark_1'), r: 155, heart: 'empty_market',
+    name: 'The Needles', blurb: 'Six stacks and a sound like the market, if everybody at the market were calling for you.', levels: [19, 20], at: by('skerrow_landmark_1'), r: 155, heart: 'empty_market',
     packs: [{ who: ['harpy', 'harpy'], share: 3 }, { who: ['harpy', 'harpy_caller'], share: 3 }, { who: ['harpy_caller'], share: 2 }], every: 40,
     grounds: ['tor*3', 'cairns*2', 'den', 'beacon'],
   },
@@ -121,12 +121,12 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'widowhouse', look: 'ruin', n: 2, who: ['ballast'], levels: [18, 18] },
   { area: 'wreckers_beach', look: 'bandits', n: 3, who: ['pennant_hand', 'pennant_hand', 'pennant_gunner'], things: { dry_blanket: 1 } },
   { area: 'wreckers_beach', look: [['lamp_post', 0, 0], ['rowboat', -3, 1, 0.8], ['rowboat', -5.4, 1.6, 0.9], ['crates', 2.6, 0.6], ['barrels', 3.4, -1.6]], n: 4, who: ['pennant_lampman', 'pennant_hand'], things: { dry_blanket: 1 }, at: by('wreckers_beach', { want: 'shore' }) },
-  { area: 'tarpot', look: [['ember_brazier', 0, 0], ['barrels', 2.4, 0.6], ['barrels', -2.2, 1], ['log_pile', 0, -3.4], ['scaffold', 4.6, -2, 0.5]], n: 5, who: ['pennant_lampman', 'tarling'], levels: [18, 19], things: { oil_keg: 1 } },
+  { area: 'tarpot', look: [['ember_brazier', 0, 0], ['barrels', 2.4, 0.6], ['barrels', -2.2, 1], ['log_pile', 0, -3.4], ['scaffold', 4.6, -2, 0.5]], n: 5, who: ['pennant_lampman', 'tarling'], levels: [19, 20], things: { oil_keg: 1 } },
   { area: 'tarpot', look: 'tents', n: 2, who: ['pennant_hand', 'pennant_gunner'], things: { oil_keg: 1 } },
   { area: 'bone_yard', look: 'wreck', n: 5, who: ['empty'], things: { folded_things: 1 } },
   // Figureheads, set upright in a row, looking out. Somebody still paints them.
   { area: 'bone_yard', look: [['angel_statue', -6, 0], ['angel_statue', -3, 0.6], ['angel_statue', 0, 0.8], ['angel_statue', 3, 0.6], ['angel_statue', 6, 0]] },
-  { area: 'salt_chapel', look: [...graves, ['chapel', 0, -13, 0]], who: ['empty', 'keener'], levels: [18, 19], at: by('salt_chapel', { want: 'flat' }) },
+  { area: 'salt_chapel', look: [...graves, ['chapel', 0, -13, 0]], who: ['empty', 'keener'], levels: [19, 20], at: by('salt_chapel', { want: 'flat' }) },
   { area: 'salt_chapel', look: graves, n: 4, who: ['empty', 'ballast'], things: { light_grave: 2 } },
   { area: 'deep_mouth', look: [['mine_entrance', 0, -5], ['ore_cart', 3, 0, 0.4], ['lamp_post', -3, -1], ['log_pile', -5, 2, 0.8]], who: ['pennant_bosun', 'pennant_gunner'], levels: [20, 20], at: by('wreckers_deep') },
   { area: 'deep_mouth', look: [['ember_brazier', 0, 0], ['barrels', 2.4, 0.6], ['barrels', -2.2, 1], ['log_pile', 0, -3.4]], n: 5, who: ['pennant_lampman', 'tarling'], levels: [18, 19], things: { tar_barrel: 1 } },
@@ -149,10 +149,10 @@ export const CAMPS: readonly CampDraft[] = [
 ];
 
 export const NAMED: readonly NamedDraft[] = [
-  { enemy: 'constant_heart', level: 17, area: 'wrack_line', look: 'wreck', at: by('wrack_line', { want: 'shore', within: 140 }) },
-  { enemy: 'mr_lusk', level: 18, area: 'wreckers_beach', look: 'watch', guards: ['pennant_hand'] },
-  { enemy: 'late_thole', level: 19, area: 'salt_chapel', look: 'barrow', at: by('salt_chapel', 'e', 60, { want: 'flat', within: 70 }) },
-  { enemy: 'mother_tongue', level: 19, area: 'needles', look: 'nest', at: by('needles') },
+  { enemy: 'constant_heart', level: 18, area: 'wrack_line', look: 'wreck', at: by('wrack_line', { want: 'shore', within: 140 }) },
+  { enemy: 'mr_lusk', level: 19, area: 'wreckers_beach', look: 'watch', guards: ['pennant_hand'] },
+  { enemy: 'late_thole', level: 20, area: 'salt_chapel', look: 'barrow', at: by('salt_chapel', 'e', 60, { want: 'flat', within: 70 }) },
+  { enemy: 'mother_tongue', level: 20, area: 'needles', look: 'nest', at: by('needles') },
   { enemy: 'uncle_hawser', level: 20, area: 'high_ling', look: [['rowboat', -4, 0, 1, 1.4], ['rowboat', 4, 1, 2, 1.4], ['log_pile', 0, -4], ['cart', 2, 5, 0.6]], at: by('high_ling', { want: 'flat', within: 120 }) },
   { enemy: 'chief_mourner', level: 21, area: 'drowned_stair', look: 'shrine', at: by('drowned_stair') },
   { enemy: 'man_next_door', level: 21, area: 'blowhole', look: [['ruin_house', 0, -4], ['lamp_post', 3, 1], ['fence', -3, 2]], at: by('blowhole') },
@@ -165,7 +165,7 @@ export const NAMED: readonly NamedDraft[] = [
 
 export const PATROLS: readonly PatrolDraft[] = [
   { who: ['pennant_hand', 'pennant_gunner'], level: 18, from: 'wreckers_beach', to: 'needles' },
-  { who: ['empty', 'empty'], level: 18, from: 'salt_chapel', to: 'cape' },
+  { who: ['empty', 'empty'], level: 19, from: 'salt_chapel', to: 'cape' },
   { who: ['pennant_bosun', 'pennant_hand'], level: 19, from: 'deep_mouth', to: 'widowhouse' },
   { who: ['ling_wolf', 'ling_wolf', 'ling_wolf'], level: 20, from: 'high_ling', to: 'needles' },
   { who: ['pallbearer', 'empty', 'empty'], level: 20, from: 'drowned_stair', to: 'high_ling' },

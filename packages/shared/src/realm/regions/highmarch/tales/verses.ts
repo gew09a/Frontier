@@ -29,9 +29,9 @@ export const VERSES: Readonly<Record<string, TaleDraft>> = {
   },
   four_lines: {
     page: 8, level: 25, name: 'Did Not Sell', giver: 'lisbet', after: ['what_they_bought', 'held_door'], minLevel: 23,
-    text: 'It says "going up"? The first Ledder was at that wedding. He\'ll have written it down as well, we can\'t help ourselves.\n\nThere\'s chests at the Tower with what never sold. Turn some out. I\'ll bet you it\'s short.',
+    text: 'It says "going up"? The first Ledder was at that wedding. He\'ll have written it down as well, we can\'t help ourselves.\n\nThere\'s chests at the Tower, north-west, with what never sold. Turn some out. I\'ll bet you it\'s short.',
     calls: 'If it\'s got a goose in it, that\'s a different one!',
-    wait: 'If it\'s got a goose in it, that\'s a different one.',
+    wait: 'North-west, at the Tower. If it\'s got a goose in it, that\'s a different one.',
     done: '"They went up by the back of the falls, hand in hand, with the bull on a string. They\'d had about enough of the rest of us. There was a good deal of food left over."\n\nAnd on the back, "True. Not commercial."',
     goals: [use('stock_chest', 5, 'Chests turned out', 'tollgate_tower')], pay: { gear: ['trinket', 'ring'] },
   },

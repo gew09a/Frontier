@@ -11,6 +11,7 @@ import { runCalls } from '../vale/calls.ts';
 import { folkIn, runHubs } from './day.ts';
 import { runLeavers } from './leavers.ts';
 import { runScenes } from './scenes.ts';
+import { stableWay } from '../aldermark/ways.ts';
 import { runWayside } from '../wayside/index.ts';
 import { runPieces } from '../vale/pieces.ts';
 import { layPieces } from './pieces/index.ts';
@@ -42,11 +43,6 @@ const REALM: LifeSource = {
 };
 function spawnOf(s: RealmSpawn, i: number): CellSpawn {
   return { key: `${s.camp} ${s.enemy} ${i}`, enemy: s.enemy, x: s.x, z: s.z, roam: s.roam, level: s.level, ...(s.mild ? { mild: true } : {}), ...(s.respawnMs ? { respawnMs: s.respawnMs } : {}), ...(s.route ? { route: s.route } : {}), ...(s.haunts ? { haunts: s.haunts } : {}) };
-}
-/** Coaches go wherever the stones go. The hub's own place is the one it does not offer. */
-function stableWay(area: PlaceId): string {
-  const region = PLACES[area].region, name = area.slice(area.indexOf(':') + 1), hub = region ? planOf(region)?.book.draft.hubs[name] : undefined, stones = region ? planOf(region)!.stones : {};
-  return hub && Object.hasOwn(stones, hub.at.by) ? hub.at.by : area;
 }
 
 /** After the continent has been set up: everybody moves in, and enemies are told where they are not wanted. */
