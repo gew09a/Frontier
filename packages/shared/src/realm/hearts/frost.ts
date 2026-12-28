@@ -20,7 +20,7 @@ export const FROST = {
   ] },
   /** The Neck. A post with a boat made fast to it. The boat hangs. That is where the water was, in April. */
   since_april: { open: 32, seat: [[0, -7.6, 5.6]], spot: [3.4, -1], want: ['shore', 'flat'], crew: [[-13, 4], [13, 5], [6.5, 19]], gates: [[0, 30]], worn: [[0, -1, 4.6], ...way(5, 30)], pieces: (r) => [
-    ...both((s) => [['rowboat', s * 9, -7, s * 0.5, 1.2], ['net_rack', s * 8, 3, s * 0.3], ['duckboard', s * 5, -1, s * 0.6]]), ['f_ribs', -15, -11, 0.5, 1.6], ['dock', 13, -13, 0.4], ['hide_hut', -15, 10, 1.4], ['campfire', -9, 11], ['barricade', 6, 15, -0.3], ['barricade', -6, 16, 0.4], ['tithe_desk', 7, 9, -0.7], ['weapon_rack', 10, 11, -0.6], ...some('driftwood', [[-10, -14], [16, -4]], r), ['notice_board', 8.6, 23, -0.2],
+    ...both((s) => [['rowboat', s * 9, -7, s * 0.5, 1.2], ['net_rack', s * 8, 3, s * 0.3], ['duckboard', s * 5, -1, s * 0.6]]), ['f_ribs', -15, -11, 0.5, 1.6], ['duckboard', 13, -13, 0.4], ['hide_hut', -15, 10, 1.4], ['campfire', -9, 11], ['barricade', 6, 15, -0.3], ['barricade', -6, 16, 0.4], ['tithe_desk', 7, 9, -0.7], ['weapon_rack', 10, 11, -0.6], ...some('driftwood', [[-10, -14], [16, -4]], r), ['notice_board', 8.6, 23, -0.2],
   ] },
   /** The Roofless Shore. One piece of the ceiling is still up, on its pillar, with the lamp of Netmakers' Corner in it. */
   the_last_ceiling: { open: 32, seat: [[0, -10, 8.4]], spot: [4.6, 0], want: ['shore', 'flat'], crew: [[-15.5, 6.5], [14.5, 8], [-6.5, 20]], gates: [[0, 31]], worn: [[0, 0, 5], ...way(6, 31, 3)], pieces: (r) => [

@@ -137,5 +137,5 @@ export function wallRound(p: Paper, w: WallLook, line: readonly Spot[], back = f
 }
 /** Groves cut down round a hold: only where there was something to cut. */
 export function fell(p: Paper, from: number, to: number, n: number, clears: { x: number; z: number; r: number }[]): void {
-  for (let i = 0; i < n; i++) { const a = p.rng() * Math.PI * 2, d = from + (to - from) * p.rng(), q = p.spot(sin(a) * d, cos(a) * d); if (!WOODED.has(biomeAt(q.x, q.z)) || depthAt(q.x, q.z) > 0.2 || contRoadDistance(q.x, q.z) < 5) continue; p.set('felled', q.x, q.z, p.rng() * 6, 0.9 + p.rng() * 0.3, false); clears.push({ x: q.x, z: q.z, r: 7.5 }); }
+  for (let i = 0; i < n; i++) { const a = p.rng() * Math.PI * 2, d = from + (to - from) * p.rng(), q = p.spot(sin(a) * d, cos(a) * d); if (!WOODED.has(biomeAt(q.x, q.z)) || [-3, 0, 3].some((u) => depthAt(q.x + u, q.z) > 0.2 || depthAt(q.x, q.z + u) > 0.2) || contRoadDistance(q.x, q.z) < 5) continue; p.set('felled', q.x, q.z, p.rng() * 6, 0.9 + p.rng() * 0.3, false); clears.push({ x: q.x, z: q.z, r: 7.5 }); }
 }

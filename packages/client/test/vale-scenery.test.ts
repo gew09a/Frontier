@@ -32,6 +32,8 @@ function reach(g: THREE.BufferGeometry, from = 0.25, to = 1.5): { x: number; z: 
 describe('the building kit', () => {
   it('has a near and a far model for everything that can stand anywhere', () => {
     for (const k of [...STRUCTURES, ...SCATTER]) {
+      // Only something to run into (realm/wonders/limbs.ts).
+      if (k === 'limb') continue;
       const e = KIT[k];
       expect(e, k).toBeDefined();
       for (let v = 0; v < e.variants; v++) {
@@ -51,6 +53,7 @@ describe('the building kit', () => {
     // Shafts, ropes, awnings, branches, roots and what lies about: one walks through, over or under them. The body itself is what stops one.
     const TRAILING: ReadonlySet<StructureKind> = new Set(['unlit_tree', 'boring_bar', 'great_stump', 'barrel_stack', 'heart_oak', 'oak_tower', 'named_tree', 'long_table', 'bramble', 'dug_pit', 'fallen_oak', 'tithe_scale', 'tithe_desk', 'drawn_clamp', 'pay_wagon', 'cage_wagon', 'cut_face', 'stone_sled', 'web_veil', 'silk_shroud', 'ferry_post', 'hull_house', 'sash_mast', 'grave_light', 'war_table', 'drying_sail', 'topiary', 'ogre_table', 'hay_cover', 'harvest_wagon', 'mill_wheel', 'reed_bittern', 'sunk_coach', 'root_plate', 'sunk_house', 'lantern_tree', 'great_bell', 'sluice']);
     for (const k of VALE_ONLY) {
+      if (k === 'limb') continue;
       const f = FOOTPRINTS[k], loose = TRAILING.has(k) ? 12 : 0;
       // The continent's places are measured in places.test.ts, where their rubble is.
       if (f.k === 'none' || f.k === 'gate' || k in PLACE_FOOTPRINTS || k in HOST_FOOTPRINTS || k in FIND_FOOTPRINTS || k === 'crane' || k === 'silk_tree') continue; // A crane's jib is four metres up; a silk tree's threads are pegged out all round it.

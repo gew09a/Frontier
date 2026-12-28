@@ -20,7 +20,7 @@ describe.each(COUNTRIES)('what each place in $id is known for', ({ plan, all }) 
     // Also not two of it, because an ordinary ground happens to have the name of a middle.
     expect(plan.hearts.map((h) => h.area).sort()).toEqual([...new Set(plan.hearts.map((h) => h.area))].sort());
     expect(all.map((w) => w.area).sort()).toEqual(plan.hearts.map((h) => h.area).filter((a) => !BARE.has(a)).sort());
-    for (const w of all) for (const p of w.pieces) {
+    for (const w of all) for (const p of w.pieces.filter((q) => q.kind !== 'limb')) {
       expect(townPieces(Math.floor(p.x / CELL), Math.floor(p.z / CELL)), `${w.area}: ${p.kind}`).toContainEqual(p);
       expect(dry(p.x, p.z), `${w.area}: ${p.kind} stands in the water`).toBe(true);
     }

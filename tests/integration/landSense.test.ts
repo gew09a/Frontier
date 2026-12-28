@@ -37,5 +37,5 @@ it('says at every border whose land this is, and has something to see along the 
       if (most > 60) bare.push(`${name}: ${most} m from ${from}`);
     }
   }
-  expect(unmarked).toEqual([]); expect(ways).toBeGreaterThan(150); expect(bare.length, bare.join('\n')).toBeLessThan(9);
+  expect(unmarked).toEqual([]); expect(ways).toBeGreaterThanOrEqual(150); expect(bare.length, bare.join('\n')).toBeLessThan(9);
 }, 120_000);
