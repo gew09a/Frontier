@@ -100,6 +100,9 @@ for (const r of which) { const c = await run('realm/check.ts', r); left.push(...
 { const c = await run('finds/cover.ts', ...which); left.push(...c.out.split('\n').filter((l) => l.startsWith('LEFT')).map((l) => l.slice(5))); }
 { const c = await run('settle/towns.ts', ...which); left.push(...c.out.split('\n').filter((l) => l.startsWith('LEFT')).map((l) => l.slice(5))); }
 
+// And nothing stands in a road, a door or the water: what stands is what is drawn, so this asks the pictures and not the plans.
+{ const c = await run('sense/land.ts', '--list', ...which, 'road', 'house', 'gate', 'dry', 'deck', 'posts', 'wet'); left.push(...c.out.split('\n').filter((l) => /^\w+ (road|house|gate|dry|deck|posts|wet) /.test(l)).map((l) => l.replace(/\s+/g, ' '))); }
+
 const list: string[] = [`Settled: ${all ? 'all countries' : which.join(', ')}. What stands elsewhere than in ${since}:`];
 for (const b of BOOKS) { const l = tell(b.id, since); if (l.length) list.push(`${b.def.name}`, ...l.map((x) => `  ${x}`)); }
 list.push(left.length ? 'What found no place, or is still wrong:' : 'Nothing is without a place.', ...left.map((l) => `  ${l}`));

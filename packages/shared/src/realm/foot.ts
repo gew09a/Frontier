@@ -1,5 +1,5 @@
 import { hypot } from '../exact.ts';
-import { contHeight, contRoadDistance, theLand, WATER_KINDS } from '../continent/index.ts';
+import { contHeight, contRoadDistance, rimAt, theLand, WATER_KINDS } from '../continent/index.ts';
 import { CONTINENT_CLIMB, type RegionId } from '../continent/api.ts';
 import { WALLED } from '../continent/walls.ts';
 import { siteNamed, surveyOf, type Spot } from './ground.ts';
@@ -89,4 +89,4 @@ export const ruled = (region: RegionId): boolean => (SHAPED.includes(region) || 
 /** Metres round a spot that is shunned (pins.ts). */
 const SHUN_M = 9;
 /** Where a country is laid out by the rule, only what can be reached that way is ground for anything; elsewhere nobody asks yet. */
-export const afootIn = (region: RegionId): ((x: number, z: number) => boolean) => { if (!SHAPED.includes(region) || !theLand().sampleGrid) return () => true; const f = onFoot(region), not = SHUNNED[region] ?? []; return (x, z) => f.reach(x, z, 1.5) && !not.some((s) => hypot(s[0] - x, s[1] - z) < SHUN_M); };
+export const afootIn = (region: RegionId): ((x: number, z: number) => boolean) => { if (!SHAPED.includes(region) || !theLand().sampleGrid) return () => true; const f = onFoot(region), not = SHUNNED[region] ?? []; return (x, z) => f.reach(x, z, 1.5) && !not.some((s) => hypot(s[0] - x, s[1] - z) < SHUN_M) && !rimAt(x, z); };

@@ -1,4 +1,4 @@
-import { BOOKS, HOLDS, LOOSE, WADE, cellGround, contRoadDistance, contSites, contSlope, depthAt, edgeAt, heartOf, misfitOf, onFoot, outOf, piecesAt, planOf, regionAt, roundOf, ruled, sitesOf, standOf, walkFrom, waterAt, type FindDef, type RegionId, type Site, type SpotRow } from '@frontier/shared';
+import { BOOKS, HOLDS, LOOSE, WADE, cellGround, contRoadDistance, contSites, contSlope, depthAt, edgeAt, heartOf, misfitOf, onFoot, outOf, piecesAt, planOf, regionAt, rimAt, roundOf, ruled, sitesOf, standOf, walkFrom, waterAt, type FindDef, type RegionId, type Site, type SpotRow } from '@frontier/shared';
 
 /** What reasons.ts asks of a country, for whoever lays out finds: which ground counts, and what is there already. */
 export interface Round { x: number; z: number; r: number }
@@ -50,6 +50,7 @@ export function faultOf(f: FindDef, reach: Reach): string | null {
   if (f.kind === 'fishing' && depthAt(f.x + Math.sin(f.yaw) * 2.9, f.z + Math.cos(f.yaw) * 2.9) < 0.15) return 'the float lies on dry land';
   // A notice may hang at the very edge; everything else would lie under the wheels.
   if (f.kind !== 'raft' && contRoadDistance(f.x, f.z) < (f.kind === 'notice' ? 0 : 0.6)) return 'lies in the road';
+  if (rimAt(f.x, f.z)) return 'lies within the rim of a dungeon';
   if (f.kind !== 'raft' && !reach(f.x, f.z, 4)) return 'nobody can walk there';
   // What is left of a house has no water in its rooms.
   if (f.kind !== 'raft') for (const s of piecesAt(f)) if (/house|barn|hut/.test(s.kind)) { const r = roundOf(s); if ([0, 1, 2, 3, 4, 5, 6, 7].some((i) => depthAt(s.x + Math.sin(i * 0.785) * r, s.z + Math.cos(i * 0.785) * r) > 0.4)) return `a ${s.kind} of it stands in the water`; }

@@ -53,7 +53,7 @@ const ROWS: readonly Row[] = [
   hold('elderwood', 'works', 'barkstrip', 'Barkstrip', -2743, -1088, -1.73, 34, 18, 'sawpit_fort', { trade: 'timber' }),
   // skerrow
   hold('skerrow', 'camp', 'torn_net_camp', 'Torn Net Camp', -3470, -1970, 0.85, 26, 17, 'fort_barnacle', { site: 'skerrow_founding_1' }),
-  hold('skerrow', 'camp', 'windbreak', 'Windbreak', -4790, -1990, -0.7, 26, 19, 'cordage_fort', { site: 'skerrow_founding_2' }),
+  hold('skerrow', 'camp', 'windbreak', 'Windbreak', -4806, -1914, -0.7, 26, 19, 'cordage_fort', { site: 'skerrow_founding_2' }),
   hold('skerrow', 'toll', 'herring_gate', 'The Herring Gate', -3985, -3033, -2.71, 20, 20, 'cordage_fort'),
   hold('skerrow', 'stronghold', 'saltjaw', 'Saltjaw', -3478, -1642, -0.74, 62, 22, 'kiln'),
   hold('skerrow', 'fort', 'fort_barnacle', 'Fort Barnacle', -3084, -1976, -1.6, 40, 18, 'saltjaw'),
