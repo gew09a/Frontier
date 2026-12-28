@@ -134,7 +134,11 @@ export const RULES: readonly Rule[] = [
   { on: 'use:great_bar', do: [{ t: 'gate', id: 'great_door', open: true }, { t: 'banner', text: 'The great door is open: gate, court and church are one way now' }] },
   { on: 'use:spit', do: [{ t: 'gate', id: 'hearth', open: true }] }, { on: 'use:candlestick', do: [{ t: 'gate', id: 'reliquary', open: true }] }, { on: 'use:hatch_bar', do: [{ t: 'gate', id: 'vintner_hatch', open: true }] },
   // The beam sinks, and pulls it up on its chain; then the beam comes up again.
-  { on: 'use:screw', do: [{ t: 'gate', id: 'vintner_hatch', open: true }, { t: 'wait', ms: 60_000 }, { t: 'gate', id: 'vintner_hatch', open: false }] },
+  { on: 'use:screw', do: [{ t: 'gate', id: 'vintner_hatch', open: true }, { t: 'wait', ms: 60_000 }, { t: 'if', not: 'enter:cellar', do: [{ t: 'gate', id: 'vintner_hatch', open: false }] }] },
+  // Who has once been down there does not have to go looking for it again.
+  { on: 'enter:cellar', do: [{ t: 'gate', id: 'vintner_hatch', open: true }] },
+  // From the bed of the lake nobody gets up again. So from here on one wakes up on this side of it.
+  { on: 'enter:conduit', do: [{ t: 'checkpoint', id: 'conduit' }] },
   { on: 'boss:cellarer:down', do: [{ t: 'gate', id: 'vintner_hatch', open: true }, { t: 'gate', id: 'hearth', open: true }] },
   { on: 'use:wheel_crypt', do: [{ t: 'water', pool: 'crypt', level: 'low', seconds: 9 }, { t: 'banner', text: 'The saint\'s water is falling' }] },
   { on: 'pool:crypt:low', do: LAKE_WATER.map((id) => ({ t: 'gate' as const, id, open: true })) },

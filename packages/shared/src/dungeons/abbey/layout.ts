@@ -141,7 +141,7 @@ export const DEEPS: readonly DeepDef[] = [{ id: 'mere', y: MERE_M - 0.6, hurt: 0
 
 export const CHECKPOINTS: readonly CheckpointDef[] = [
   { id: 'lodge', name: 'The Porter\'s Lodge', x: 83, z: 131, yaw: Q }, { id: 'hythe', name: 'The Hythe', x: 81.6, z: 18, yaw: Math.PI },
-  { id: 'crossing', name: 'The Night Stair', x: 40.4, z: -78, yaw: Math.PI }, { id: 'rows', name: 'The Quiet Rows', x: -36, z: -137, yaw: Math.PI },
+  { id: 'crossing', name: 'The Night Stair', x: 40.4, z: -78, yaw: Math.PI }, { id: 'rows', name: 'The Quiet Rows', x: -36, z: -137, yaw: Math.PI }, { id: 'conduit', name: 'The Conduit', x: 66.4, z: -164.4, yaw: 0 },
 ];
 export const SHEETS: DungeonDef['sheets'] = [
   { id: 'valley', name: 'The Valley', rooms: ['lodge', 'steps', 'sight', 'hatwalk', 'vines', 'vine_gate', 'town', 'market', 'low_street', 'sump', 'hythe', 'basin', 'causeway', 'halt', 'gatehouse', 'court', 'washing', 'slip', 'entry', 'cloister', 'garth', 'dorter', 'refectory', 'kitchen', 'slype', 'forecourt', 'door', 'nave', 'screen', 'crossing', 'choir', 'reliquary', 'day_stair'] },
