@@ -12,7 +12,7 @@ interface Side { ax: number; az: number; ux: number; uz: number; nx: number; nz:
  * the same numbers that made the rock say how far it is. They are too coarse for a wall, though: over a floor the plan has the word (where somebody
  * can stand there is room for his head), and walls and arches are asked for themselves. Always from the height of whoever is looked at.
  */
-export function closedIn(f: Field, g: DungeonGround, roomOf: (id: string) => RoomDef, seed: number, at: { y: number }, water: number): Closed {
+export function closedIn(f: Field, g: DungeonGround, roomOf: (id: string) => RoomDef, seed: number, at: { y: number }, water: (x: number, z: number) => number): Closed {
   const grid = new Map<number, Side[]>(), key = (x: number, z: number): number => Math.floor(x / CELL) * 8192 + Math.floor(z / CELL);
   const put = (w: { ax: number; az: number; bx: number; bz: number; nx: number; nz: number }, lo: number, hi: number, deep: number): void => {
     const long = Math.hypot(w.bx - w.ax, w.bz - w.az); if (long < 0.05 || hi - lo < 0.3) return;
@@ -44,6 +44,6 @@ export function closedIn(f: Field, g: DungeonGround, roomOf: (id: string) => Roo
       // Over it or under it, on whichever side of it the eye is; before it there is nothing.
       if (eye > s.hi + thick) lo = Math.max(lo, s.hi + thick); else if (eye < s.lo - thick) hi = Math.min(hi, s.lo - thick); else { out.lo = 1; out.hi = 0; return; }
     }
-    out.lo = Math.max(lo, water + thick); out.hi = hi;
+    out.lo = Math.max(lo, water(x, z) + thick); out.hi = hi;
   } };
 }
