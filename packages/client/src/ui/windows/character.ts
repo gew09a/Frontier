@@ -1,5 +1,5 @@
 import { callOf } from '../logic/schooling.ts';
-import { armorMitigation, CLASSES, CLASS_ROLES, GEAR_SLOTS, STAT_CAP, hashString, isRating, placesOf, swapPlaces, visibleGear, wearProblem, type GearRole, type GearSlot, type StatId } from '@frontier/shared';
+import { AT_HOME, armorMitigation, CLASSES, CLASS_ROLES, GEAR_SLOTS, STAT_CAP, hashString, isRating, placesOf, swapPlaces, visibleGear, wearProblem, type GearRole, type GearSlot, type StatId } from '@frontier/shared';
 import type { Portrait } from '../../render/portrait.ts';
 import { div, h, keepFocusOut, textOf, type Writer } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
@@ -26,8 +26,8 @@ export function createCharacterWindow(ui: Ui, drag: Drag): Part {
   div('', wish, 'I look for');
   const roles = div('stats__roles', wish);
   const ilvl = div('who__ilvl', who), ilvlText = textOf(div('who__ilvln', ilvl));
-  div('', ilvl, 'item level');
-  ui.tips.attach(ilvl, (into) => { tipTitle(into, 'Average item level'); tipText(into, 'Over all sixteen places. An empty one counts as nothing.'); return true; }, 'right');
+  div('', ilvl, AT_HOME ? 'item level' : 'strength');
+  ui.tips.attach(ilvl, (into) => { tipTitle(into, AT_HOME ? 'Average item level' : 'Strength of your gear'); tipText(into, AT_HOME ? 'Over all sixteen places. An empty one counts as nothing.' : 'It is all the strength you have: 12 is what the camp hands out, 19 the best there is. Ranks add none.'); return true; }, 'right');
 
   // ── The figure, with everything it wears around it ──
   const main = div('sheet', win.body), doll = div('doll', main);

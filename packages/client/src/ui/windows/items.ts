@@ -1,4 +1,4 @@
-import { GRADE_NAMES, gradeOf } from '@frontier/shared/frontline';
+import { GRADE_NAMES, WARN_AT, gradeOf, holdsFor, leftOf } from '@frontier/shared/frontline';
 import { AT_HOME, emptyGear, itemWorth, RARITY, wearProblem, type GearSlot, type ItemInstance } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass, itemIcon } from '../icons/index.ts';
@@ -49,6 +49,7 @@ export function itemTip(into: HTMLElement, ui: Ui, item: ItemInstance, worn: boo
     for (const b of set.bonuses) div(b.on ? 'is-up' : 'is-dim', box, `With ${b.pieces}: ${b.text}`);
   }
   if (item.made) tipText(into, `Made by ${item.made.by}`, 'tip__maker');
+  if (!AT_HOME) tipText(into, holdsFor(item), leftOf(item) <= WARN_AT[0] ? 'is-warn' : 'is-dim');
   if (item.bound) tipText(into, 'Yours alone', 'is-dim'); else if (item.bind === 'equip') tipText(into, 'Becomes yours alone when you wear it', 'is-dim');
   if (item.req > 1) tipText(into, `Needs level ${item.req}`, why === 'level' ? 'is-warn' : 'is-dim');
   if (why === 'class') tipText(into, 'Your class cannot use this', 'is-warn');
@@ -80,6 +81,9 @@ export function createItemCell(ui: Ui, parent: Element, place: GearSlot | null, 
   const art = div('cell__art ic', el);
   const mark = div('cell__mark ic', el);
   mark.hidden = true;
+  // The second world: how much is left of it, once that is worth knowing.
+  const wear = AT_HOME ? null : div('cell__wear', el), left = wear && div('', wear);
+  if (wear) wear.hidden = true;
   let item: ItemInstance | null = null;
   ui.tips.attach(el, (into) => {
     delete into.dataset.rarity;
@@ -98,6 +102,8 @@ export function createItemCell(ui: Ui, parent: Element, place: GearSlot | null, 
       el.classList.toggle('has-item', !!next);
       art.className = next ? `cell__art ${itemIcon(next)}` : 'cell__art ic';
       if (next) { el.dataset.rarity = next.rarity; el.setAttribute('aria-label', next.name); } else { delete el.dataset.rarity; el.setAttribute('aria-label', label); }
+      const k = next && wear ? leftOf(next) : 1;
+      if (wear && left) { wear.hidden = k > 0.5; wear.classList.toggle('is-low', k <= WARN_AT[0]); left.style.width = `${Math.max(4, Math.round(k * 100))}%`; }
       const v = next && !place ? verdictFor(ui, next) : 'even';
       el.classList.toggle('is-foreign', v === 'no');
       mark.hidden = v !== 'better';

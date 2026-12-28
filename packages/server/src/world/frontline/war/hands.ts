@@ -1,5 +1,6 @@
 import { WORLD_ABILITIES, type InteractMeta } from '@frontier/shared';
-import { isOurs, whyNotPlant } from '@frontier/shared/frontline';
+import { DEEDS, isOurs, whyNotPlant } from '@frontier/shared/frontline';
+import { grantXp } from '../../../sim/combat/progression.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { emitAt, type Zone } from '../../../sim/zone.ts';
@@ -34,6 +35,7 @@ export function finishFrontWork(zone: Zone, p: PlayerEntity, e: NpcEntity): bool
   if (!loadsHere(f, r.node)) return false;
   lendHand(f, `yard:${r.node}`, [p]);
   act(f, { t: 'load', node: r.node, n: 1 });
+  grantXp(zone, p, DEEDS.load, 'objective');
   return true;
 }
 type Meta = Record<string, string | number | boolean | null>;

@@ -1,5 +1,5 @@
 import { HOST_SOUNDS } from './host.ts';
-import { ENEMIES, THINGS, type AbilityDef, type School, type ThingId } from '@frontier/shared';
+import { AT_HOME, ENEMIES, THINGS, type AbilityDef, type School, type ThingId } from '@frontier/shared';
 import { ABBEY_SOUNDS } from './abbey.ts';
 import { MILL_SOUNDS } from './sunken_mill.ts';
 import { GALE_SOUNDS } from './stormglass_light.ts';
@@ -165,7 +165,8 @@ export const wingOf = (def: string): SoundName | null => bodyOf(def).wing ?? nul
 
 /** What is heard when an aura comes or goes, beyond the ability that brought it. */
 export const AURA_SOUNDS: Readonly<Record<string, { on?: SoundName; off?: SoundName }>> = {
-  arms_brutes_maul: { on: 'crate', off: 'boulder_hit' },
+  // Off the battlefields of the second world, and nowhere else.
+  ...(AT_HOME ? {} : { arms_brutes_maul: { on: 'crate', off: 'boulder_hit' } as const }),
   defensive_stance: { on: 'stance' }, glass_ward: { off: 'ward_break' }, hearthward: { off: 'ward_break' }, stillness: { off: 'ice_shatter' }, lulled: { on: 'lullaby' },
 };
 /** What lies on the ground: when it is put there, and when it ends. */

@@ -1,5 +1,6 @@
+import { KITS, KIT_OF_ABILITY, kitKnown } from '@frontier/shared/frontline';
 import { STEP_WORD } from './schooling.ts';
-import { ALL_TREES, TREES, abilitiesForClass, type ClassId, type Known, type PlayerAbilityDef, type TreeDef } from '@frontier/shared';
+import { AT_HOME, ALL_TREES, TREES, abilitiesForClass, type ClassId, type Known, type PlayerAbilityDef, type TreeDef } from '@frontier/shared';
 import { slotLesson } from './lessons.ts';
 
 /** The spellbook, page by page: what trainers teach, then what comes from each tree. */
@@ -19,6 +20,8 @@ export function bookPages(c: ClassId, known: Known, level: number): BookPage[] {
     const rank = known[def.id] ?? 0;
     if (rank > 0) return { def, rank, missing: '', ready: false };
     if (def.talent) return { def, rank, missing: 'A talent', ready: false };
+    // The second world: what my other weapon does, and what a rank will bring. Nobody has to be asked for it.
+    if (!AT_HOME) return { def, rank, missing: KIT_OF_ABILITY[def.id] ? `With ${KITS[KIT_OF_ABILITY[def.id]!].name}` : `Rank ${def.levelReq}`, ready: false };
     const l = slotLesson(c, known, def.id, level);
     return l?.t === 'now' ? { def, rank, missing: 'Your trainer has it', ready: true } : { def, rank, missing: `${STEP_WORD} ${l?.level ?? def.levelReq}`, ready: false };
   };
@@ -26,7 +29,7 @@ export function bookPages(c: ClassId, known: Known, level: number): BookPage[] {
   // What I have in its usual order, then what is still to come by level.
   own.sort((a, b) => Number(b.rank > 0) - Number(a.rank > 0) || (a.rank > 0 ? a.def.slot - b.def.slot : a.def.levelReq - b.def.levelReq || a.def.slot - b.def.slot));
   return [
-    { id: 'taught', title: 'What you were taught', note: 'Trainers sell better ranks of these as you grow', tree: null, lines: own },
+    { id: 'taught', title: 'What you were taught', note: AT_HOME ? 'Trainers sell better ranks of these as you grow' : `Ranks bring more of them. Two belong to what you hold: ${KITS[kitKnown(c, known)].name}`, tree: null, lines: own },
     ...TREES[c].map((tree) => ({ id: tree.id, title: tree.name, note: 'From talents. They grow with you', tree, lines: all.filter((a) => a.talent && homeOf(a.id)?.tree.id === tree.id).map(line) })),
   ];
 }

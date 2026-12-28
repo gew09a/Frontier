@@ -45,6 +45,8 @@ export function boardOf(f: FrontView, n: NodeNow, now: number): Board {
     const more = n.stand ? `. ${n.stand} have to fall before ${n.id === 'n8' ? 'their lord' : 'their captain'} shows himself` : '';
     return { line: left ? `${TIER_WORDS[n.tier]}. ${many(left, 'camp', 'camps')} still ${left === 1 ? 'stands' : 'stand'}, ${many(men, 'man', 'men')}${more}` : INSIDE[n.inside ?? 'men'], bar: all && men < all ? 1 - men / all : null, hot: all > 0 && men < all };
   }
+  // Whoever stands in this yard could do something about it.
+  if (n.yard !== undefined) { const to = [...f.nodes.values()].find((q) => q.load?.from === n.id && q.load.convoy === null); if (to) return { line: `Wagons for ${nodeName(to.id)}: ${clock(to.load!.ms - (now - to.at))}. Lend a hand at the stores`, bar: n.yard, hot: true }; }
   const next = (['board', 'shrine', 'palisade', 'barracks', 'workshop'] as const).find((k) => (n.plots[k] ?? 0) < 1);
   return { line: `${n.phase === 'pacified' ? 'At peace' : 'The front is next door'}. ${many(n.gar, 'soldier', 'soldiers')}${next ? `, building a ${PLOT[next]}` : ''}`, bar: next ? n.plots[next] ?? 0 : null, hot: false };
 }
