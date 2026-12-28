@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ABILITIES, AURAS, DIVING, ENEMY_ABILITIES, FLYING, SWIMMING, WORLD_ABILITIES, hashString, isDoing, type AbilityDef, type MobAffix, type School } from '@frontier/shared';
+import { ABILITIES, AURAS, DIVING, DUNGEONS, ENEMY_ABILITIES, FLYING, SWIMMING, WORLD_ABILITIES, hashString, isDoing, isDungeon, rideOf, type AbilityDef, type MobAffix, type School } from '@frontier/shared';
 import type { CharacterDesc, EventBus } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { mountUp, type Mounted } from '../render/characters/mounted.ts';
@@ -169,7 +169,8 @@ export function createActors(d: ActorsDeps): Actors {
     let knees = false;
     for (const a of e.auras) { if (AURAS[a.id]?.stun) stunned = true; if (a.id === 'on_his_knees') knees = true; }
     if (stunned !== e.shownStun) { e.shownStun = stunned; v.setStunned(stunned); }
-    const doing = knees ? 'sit' : e.state === 'idle' && isDoing(e.meta.doing) ? e.meta.doing : null;
+    const ride = state.dungeon?.riders?.[e.id], pose = ride && state.zone && isDungeon(state.zone) ? rideOf(DUNGEONS[state.zone], ride.fixture)?.pose ?? null : null;
+    const doing = pose ?? (knees ? 'sit' : e.state === 'idle' && isDoing(e.meta.doing) ? e.meta.doing : null);
     if (doing !== e.shownDoing) { e.shownDoing = doing; v.setDoing(doing); }
     const carrying = e.isSelf ? state.quests.carrying !== null : e.meta.carrying === true;
     if (carrying !== e.shownCarry) { e.shownCarry = carrying; v.setCarrying?.(carrying); }
@@ -240,7 +241,7 @@ export function createActors(d: ActorsDeps): Actors {
     if (pose === 0 && animDt > 0) return;
     motion.speed = e.speed;
     motion.moveAngle = e.speed > 0.2 ? angleDelta(e.yaw, Math.atan2(e.vx, e.vz)) : 0;
-    motion.grounded = e.grounded;
+    motion.grounded = e.grounded || state.dungeon?.riders?.[e.id] !== undefined;
     motion.vy = e.vy;
     motion.flying = e.mode === FLYING && !e.grounded;
     motion.swim = e.mode === SWIMMING ? 1 : e.mode === DIVING ? 2 : 0;

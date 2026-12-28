@@ -72,19 +72,22 @@ export function createAbbeyLife(g: DungeonGround): Life {
   const lay = (by: number): void => { laid = by; let j = 0; for (let n = 0; n < chain.count; n++) { const s = whole - n * LINK_M - by; while (j + 1 < pts.length && along[pts.length - 2 - j]! > s) j++; const a = pts[Math.max(0, pts.length - 2 - j)]!, b = pts[Math.max(1, pts.length - 1 - j)]!, a0 = along[Math.max(0, pts.length - 2 - j)]!, l = along[Math.max(1, pts.length - 1 - j)]! - a0 || 1, t = Math.max(0, Math.min(1, (s - a0) / l)); way.set(b.x - a.x, b.y - a.y, b.z - a.z).normalize(); q4.setFromUnitVectors(AXIS, way); roll.setFromAxisAngle(AXIS, n % 2 ? 1.35 : 0.12); q4.multiply(roll); m4.compose(v3.set(a.x + (b.x - a.x) * t + a.nx * 0.12, a.y + (b.y - a.y) * t + 0.135, a.z + (b.z - a.z) * t + a.nz * 0.12), q4, one); chain.setMatrixAt(n, m4); } chain.instanceMatrix.needsUpdate = true; };
   if (chain.count) lay(0);
   // A hand for whoever reaches up from the last ladder, and hands under whoever lets them hold him.
-  const at = { style: styleOf('church'), tall: 6, s: 1 }, reach = new THREE.Mesh(geo(arm()), mat), under = Array.from({ length: 3 }, (_, i) => { const m = new THREE.Mesh(geo(ABBEY_PIECES.abbey_hands!.build(i, at)), mat); m.visible = false; object.add(m); return m; }), sits: OnRide = { x: 0, y: 0, z: 0, yaw: 0 }; reach.visible = false; object.add(reach);
+  const at = { style: styleOf('church'), tall: 6, s: 1 }, reach = new THREE.Mesh(geo(arm()), mat), /** One of the barrows' boats lies at the quay beside the Crane, unless somebody lies in it. */ barge = new THREE.Mesh(geo(ABBEY_PIECES.abbey_boat!.build(1, at)), mat), QUAYSIDE = { x: 41.6, y: -1.95, z: -1.6, yaw: 1.2 }, under = Array.from({ length: 3 }, (_, i) => { const m = new THREE.Mesh(geo(ABBEY_PIECES.abbey_hands!.build(i, at)), mat); m.visible = false; object.add(m); return m; }), sits: OnRide = { x: 0, y: 0, z: 0, yaw: 0 }; reach.visible = false; object.add(reach); barge.receiveShadow = true; object.add(barge);
   let turn = 0;
   return {
     object,
     update(dt, now, state, eye) {
       const after = state?.clocks?.after, gone = after !== undefined && after.stands === undefined && now - after.from > 95_000, k = gone ? null : keelOver(now); boat.visible = k !== null;
       if (chain.count) { const to = state?.open.includes('vintner_hatch') ? PULLS_M : 0; pulled += Math.max(-PULL_MPS * dt, Math.min(PULL_MPS * dt, to - pulled)); if (Math.abs(pulled - laid) > 0.004) lay(pulled); }
-      reach.visible = false; for (const m of under) m.visible = false; let held = 0;
+      reach.visible = false; for (const m of under) m.visible = false; let held = 0, rowed = false;
       for (const id in state?.riders) {
-        const w = state.riders[id as never]!, r = rideOf(def, w.fixture), t = (now - w.from) / 1000; if (!r || (r.look !== 'ladder' && r.look !== 'hands')) continue; onRide(r, w, now, sits);
+        const w = state.riders[id as never]!, r = rideOf(def, w.fixture), t = (now - w.from) / 1000; if (!r || !['ladder', 'hands', 'boat'].includes(r.look ?? '')) continue; onRide(r, w, now, sits);
+        // It carries them as far as the foot of the slide; from there on a rope has them.
+        if (r.look === 'boat') { if (w.seat === 0 && sits.y < -1.3) { rowed = true; barge.position.set(sits.x + Math.sin(sits.yaw) * 0.9, QUAYSIDE.y + 0.03 * Math.sin(now / 700), sits.z + Math.cos(sits.yaw) * 0.9); barge.rotation.y = sits.yaw; } continue; }
         if (r.look === 'ladder') { const u = Math.max(0, Math.min(1, (t - r.seconds * 0.3) / 1.4)) * Math.max(0, Math.min(1, (r.seconds * 0.68 - t) / 0.8)); if (u > 0) { reach.visible = true; reach.position.set(sits.x + 0.28, SURFACE_M + 0.75 - 0.35 * u, sits.z + 0.2); reach.rotation.set(0.12 * Math.sin(now / 420), 0.4, 0.1 * Math.sin(now / 610)); } }
         else { const m = under[held++ % under.length]!; m.visible = true; m.position.set(sits.x, sits.y - 5.1, sits.z); m.rotation.y = now / 9000 + held; }
       }
+      if (!rowed) { barge.position.set(QUAYSIDE.x, QUAYSIDE.y + 0.03 * Math.sin(now / 700), QUAYSIDE.z); barge.rotation.y = QUAYSIDE.yaw; } barge.visible = Math.hypot(barge.position.x - eye.x, barge.position.z - eye.z) < 160;
       if (k) {
         boat.position.set(k.x, SURFACE_M, k.z); boat.rotation.y = k.yaw; wakeMat.uniforms.uTime!.value = (now / 1000) % 1000; wakeMat.uniforms.uK!.value = 0.34 * Math.min(1, k.t * 8, (1 - k.t) * 8);
         const a = k.stroke * Math.PI * 2; for (const m of oars) { const s = m.userData.s as number; m.rotation.y = s * (Math.PI / 2 + 0.55 * Math.sin(a)); m.rotation.x = 0.22 + 0.16 * Math.max(0, Math.cos(a)); }

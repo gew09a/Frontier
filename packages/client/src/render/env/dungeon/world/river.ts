@@ -64,8 +64,9 @@ void main() {
   c += uNet * net * mix( 1.0, 0.45, uStill ) * ( 0.07 + 0.10 * day + 0.83 * band ) * ( 0.6 + 0.4 * smoothstep( 0.02, 0.4, up ) );
   // Where it all goes down it is thin as glass.
   float d = distance( p, uDrain.xy ); c += uNet * uDrain.w * ( 1.2 * exp( - d * d / 420.0 ) + 0.35 * exp( - d / 40.0 ) * net );
-  float ring = ringAt( p ); c += uNet * ring * 0.62; c *= 1.0 + 0.34 * uStill; c = mix( c, c * 1.35 + vec3( 0.30, 0.27, 0.18 ) * ( 0.35 + 0.65 * day ) * ( 0.5 + net ), uSun );
-  c += vec3( 0.78, 0.84, 0.80 ) * exp( - beyond / 3.4 ) + uNet * 0.6 * exp( - beyond / 16.0 );
+  float ring = ringAt( p ); c += uNet * ring * 0.62; c *= 1.0 + 0.34 * uStill; c = mix( c, c * 0.92 + vec3( 0.24, 0.22, 0.15 ) * ( 0.35 + 0.65 * day ) * ( 0.5 + 0.7 * net ), uSun );
+  c = c / ( 1.0 + uSun * 0.42 * max( max( c.r, c.g ), c.b ) );
+  c = mix( c, vec3( 0.86, 0.92, 0.88 ), 0.85 * exp( - beyond / 2.6 ) ) + uNet * 0.22 * exp( - beyond / 11.0 );
   gl_FragColor = vec4( mix( c, hazeColour( uFog, way ), hazeOf( way, cameraPosition.y ) * 0.62 ), 1.0 );
 }`;
 const BODY_VERT = /* glsl */`

@@ -79,7 +79,7 @@ function doAct(life: DungeonLife, act: Act, by: BossRun | null): boolean {
     case 'water': turnWater(life, act.pool, act.level, act.seconds); return true;
     case 'flood': return !boss || (boss.casting === null && !boss.mods.stunned && startFlood(life, by!, boss, act));
     case 'say': { const e = act.by ? speaker(life, act.by, act.last === true) : boss; if (e) emitAt(zone, { e: 'say', id: e.id, text: act.text }, e.move.x, e.move.z); return true; }
-    case 'voice': { const m = def.marks[act.at]!; for (const p of zone.players.values()) if (Math.hypot(trueX(p.move.x) - trueX(m.x), p.move.z - m.z) <= act.m) p.outbox.push({ t: 'notice', text: act.text, kind: 'info' }); return true; }
+    case 'voice': { const m = def.marks[act.at]!; for (const p of zone.players.values()) if (Math.hypot(trueX(p.move.x) - trueX(m.x), p.move.z - m.z) <= act.m) p.outbox.push({ t: 'notice', text: act.text, kind: 'heard' }); return true; }
     case 'banner': tellAll(life, act.text, 'zone'); return true;
     case 'checkpoint': {
       const c = def.checkpoints.find((x) => x.id === act.id)!;

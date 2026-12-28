@@ -237,8 +237,8 @@ export interface RideDef {
   boards?: number;
   /** Metres between two who are on it together. */
   apart?: number;
-  /** For drawing: what they are on. */
-  look?: string;
+  /** For drawing: what they are on, and how they are on it. */
+  look?: string; pose?: Doing;
 }
 
 // ── What the whole place goes by ────────────────────────────────────────────────

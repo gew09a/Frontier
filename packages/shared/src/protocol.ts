@@ -410,7 +410,7 @@ export type ServerMsg =
   | BarterServerMsg
   | WarServerMsg
   | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' | 'party' }
-  | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
+  | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' | /** Somebody or something says it whom one does not see. */ 'heard' }
   | { t: 'error'; code: string; message: string }
   | ContentServerMsg
   | FindServerMsg | CraftServerMsg
