@@ -22,5 +22,11 @@ describe('in a dungeon', () => {
     p.dev({ k: 'teleport', x: trueX(at.x) + 1, z: at.z });
     await p.until('the jump', () => p.core.session.world !== was); await p.run(300);
     expect(shut()).toEqual(said());
-  }, 40_000);
+    // And as it happens to everybody: dead, and released.
+    const then = p.core.session.world, { world } = server as unknown as { world: { zones: Map<string, { def: { id: string }; players: Map<number, unknown> }> } }, z = [...world.zones.values()].find((q) => q.def.id === id)!;
+    const { die } = await import(/* @vite-ignore */ new URL('../../server/src/sim/combat/death.ts', import.meta.url).href) as { die(zone: unknown, who: unknown, by: null): void };
+    die(z, [...z.players.values()][0], null); await p.until('death', () => p.core.state.me!.state === 'dead');
+    p.core.session.send({ t: 'respawn' }); await p.until('the release', () => p.core.state.me!.state !== 'dead' && p.core.session.world !== then); await p.run(300);
+    expect(shut()).toEqual(said()); expect(said().length).toBeLessThan(before.length);
+  }, 60_000);
 });
