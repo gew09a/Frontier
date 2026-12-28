@@ -1,0 +1,65 @@
+import { FRESH_DICE } from './dice.ts';
+import { linksOf } from './paths.ts';
+import { WAR } from './tuning.ts';
+import { NODE_IDS, type Convoy, type FrontPlan, type NodeDef, type NodeId, type NodeState, type WarState } from './types.ts';
+
+/** What the rules keep in mind on top of what everybody shares (types.ts). All of it is plain JSON and is saved as it is. */
+export interface CampState { /** Heads left, and how many there are when it is whole. */ men: number; full: number; /** Last time one of them fell. */ hitAt: number }
+/** A banner is fought over: ours that has just been planted (`taking`), or ours that they come for (`keeping`). */
+export interface Contest {
+  why: 'taking' | 'keeping'; planted: boolean;
+  /** Which wave it is, from 1; 0 before the first. How many there are, how many are left of all that have come, and when the next comes. */
+  wave: number; of: number; left: number; nextAt: number;
+  /** 1: the banner stands firm. 0: it is down. */ hold: number;
+  /** Where they come from. */ from: readonly NodeId[];
+}
+/** Wagons being loaded for a node, at the nearest one of ours. */
+export interface Loading { from: NodeId; /** 0 to 1. */ done: number; ms: number; /** Goods people have handed in. */ given: number; /** On their way or unpacking. */ convoy: number | null; unpackAt: number | null }
+export interface NodeWar extends NodeState {
+  camps: CampState[]; contest: Contest | null; loading: Loading | null;
+  /** Since when it has been ours, or theirs; last time anything happened there. */ ownSince: number; stirredAt: number;
+  /** Next wagon with its good. */ supplyAt: number;
+  /** Since when no enemy has been next door; null: one is. */ calmSince: number | null;
+}
+export interface Ambush { /** Metres along the present way. */ at: number; men: number; from: NodeId; /** They have come out. */ out: boolean }
+export interface ConvoyWar extends Convoy {
+  ours: boolean; /** The way it is on, by its place in the plan, and how long that is. */ way: number; length: number;
+  guard: number; ambush: Ambush | null; /** 1: the wagon is lost. */ hurt: number;
+  /** Theirs: whether they come to fight, or only to their own people. */ hostile: boolean;
+}
+export interface War extends WarState {
+  nodes: Record<NodeId, NodeWar>; convoys: ConvoyWar[];
+  dice: number; ids: number;
+  /** Attacks rest until then; how many have been on, and since when. */ restUntil: number; online: number; onlineSince: number;
+  wonAt: number | null;
+}
+
+/** Everybody who stands on it calls it ours. While wagons are loaded for it, it is nobody's yet. */
+export const isOurs = (s: Pick<NodeWar, 'phase' | 'contest'>): boolean => s.phase === 'front' || s.phase === 'pacified' || (s.phase === 'contested' && s.contest?.why === 'keeping');
+export const nodeOf = (plan: FrontPlan, id: NodeId): NodeDef => plan.nodes.find((n) => n.id === id)!;
+
+export const campMen = (ring: number, tier: number, people: number): number => Math.min(WAR.camp.most, Math.round((WAR.camp.men[ring]! + tier) * (1 + Math.max(0, people - 2) * WAR.camp.perPerson)));
+
+/** The first morning: the portal is ours, everything else is theirs, and nobody there knows yet what has landed. */
+export function newWar(plan: FrontPlan, now: number, seed = 1): War {
+  const nodes = {} as Record<NodeId, NodeWar>, budget: War['budget'] = {};
+  for (const id of NODE_IDS) {
+    const d = nodeOf(plan, id), ours = d.ring === 0;
+    nodes[id] = {
+      phase: ours ? 'front' : 'enemy', since: now, until: null, weak: 0, captain: 'hidden', alert: 0, garrison: ours ? WAR.garrison.portal : 0, growth: ours ? 1 : 0, goods: ours ? { [d.good]: 20, timber: 15 } : {},
+      plots: ours ? { board: 1, shrine: 1 } : {}, camps: d.camps.map(() => ({ men: campMen(d.ring, 0, 1), full: campMen(d.ring, 0, 1), hitAt: now - WAR.camp.fallenFor })),
+      contest: null, loading: null, ownSince: now, stirredAt: now, supplyAt: now + WAR.supply.least, calmSince: null,
+    };
+    if (!ours) budget[id] = WAR.troops.most[d.ring]!;
+  }
+  // The plan has to be a whole one, or nobody ever gets anywhere.
+  for (const id of NODE_IDS) if (linksOf(plan, id).length === 0) throw new Error(`no way leads to ${id}`);
+  return { nodes, convoys: [], alert: 0, budget, now, next: now + 60_000, dice: FRESH_DICE ^ seed, ids: 1, restUntil: now + WAR.attack.grace[1], online: 0, onlineSince: now, wonAt: null };
+}
+
+/** A copy that may be written to: rules never touch what they are given. */
+export function copyWar(w: War): War {
+  const nodes = {} as Record<NodeId, NodeWar>;
+  for (const id of NODE_IDS) { const n = w.nodes[id]; nodes[id] = { ...n, goods: { ...n.goods }, plots: { ...n.plots }, camps: n.camps.map((c) => ({ ...c })), contest: n.contest && { ...n.contest }, loading: n.loading && { ...n.loading } }; }
+  return { ...w, nodes, convoys: w.convoys.map((c) => ({ ...c, load: { ...c.load }, ambush: c.ambush && { ...c.ambush } })), budget: { ...w.budget } };
+}

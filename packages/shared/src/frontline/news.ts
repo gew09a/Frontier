@@ -1,0 +1,47 @@
+import { nodeOf } from './state.ts';
+import type { FrontPlan, NodeId, PlotKind } from './types.ts';
+
+/** What has happened, for whoever has to act on it or say it. */
+export type News =
+  | { t: 'campFell'; node: NodeId; camp: number } | { t: 'captainOut'; node: NodeId } | { t: 'captainDead'; node: NodeId } | { t: 'rallied'; node: NodeId }
+  | { t: 'planted'; node: NodeId; why: 'taking' | 'keeping' } | { t: 'wave'; node: NodeId; wave: number; of: number; men: number; from: readonly NodeId[] }
+  | { t: 'bannerDown'; node: NodeId } | { t: 'held'; node: NodeId; why: 'taking' | 'keeping' }
+  | { t: 'loading'; node: NodeId; from: NodeId; ms: number } | { t: 'rolling'; node: NodeId; from: NodeId; convoy: number } | { t: 'arrived'; node: NodeId } | { t: 'front'; node: NodeId; fresh: boolean } | { t: 'pacified'; node: NodeId }
+  | { t: 'ambush'; convoy: number; from: NodeId; to: NodeId; men: number; what: 'pioneers' | 'supply' } | { t: 'saved'; convoy: number; what: 'pioneers' | 'supply' } | { t: 'wagonLost'; convoy: number; what: 'pioneers' | 'supply'; to: NodeId } | { t: 'supplied'; node: NodeId; from: NodeId }
+  | { t: 'marching'; from: NodeId; to: NodeId; men: number; convoy: number } | { t: 'waiting'; to: NodeId; men: number } | { t: 'beaten'; to: NodeId; convoy: number } | { t: 'lost'; node: NodeId } | { t: 'built'; node: NodeId; plot: PlotKind } | { t: 'grown'; node: NodeId; growth: number }
+  | { t: 'won' };
+
+/** How loud it is: for everybody in a big line, for everybody as a notice, or only for those who are there. */
+export type Loud = 'all' | 'land' | 'near';
+const PLOT: Readonly<Record<PlotKind, string>> = { palisade: 'a palisade', barracks: 'barracks', workshop: 'a workshop', shrine: 'a shrine', board: 'a war board' };
+
+/** One line each. Null: nobody needs to be told. `place`: where those have to be who only hear it nearby. */
+export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?: true; place?: NodeId } | null {
+  const name = (id: NodeId): string => nodeOf(plan, id).name;
+  switch (n.t) {
+    case 'campFell': return { text: `One camp less before ${name(n.node)}.`, loud: 'near', place: n.node };
+    case 'captainOut': return { text: `Their captain has come out at ${name(n.node)}.`, loud: 'near', place: n.node };
+    case 'captainDead': return { text: `The captain of ${name(n.node)} is dead. Plant the banner before they find another.`, loud: 'near', place: n.node };
+    case 'rallied': return { text: `${name(n.node)} has a new captain.`, loud: 'near', place: n.node };
+    case 'planted': return n.why === 'taking' ? { text: `Our banner stands at ${name(n.node)}. Hold it.`, loud: 'land', place: n.node } : { text: `They are at the gates of ${name(n.node)}. Hold the banner.`, loud: 'all', bad: true, place: n.node };
+    case 'wave': return { text: n.wave === n.of ? `The last of them. ${n.men}, on the road from ${n.from.map(name).join(' and ') || 'the hills'}.` : `${n.men} more on the road from ${n.from.map(name).join(' and ') || 'the hills'}.`, loud: 'near', bad: true, place: n.node };
+    case 'bannerDown': return { text: `The banner is down. ${name(n.node)} is theirs, and they have paid for it.`, loud: 'land', bad: true, place: n.node };
+    case 'held': return n.why === 'taking' ? { text: `${name(n.node)} has held. Now it needs people.`, loud: 'all', place: n.node } : { text: `${name(n.node)} has held.`, loud: 'all', place: n.node };
+    case 'loading': return { text: `At ${name(n.from)} they are loading wagons for ${name(n.node)}. Lend a hand and it goes faster.`, loud: 'land', place: n.from };
+    case 'rolling': return { text: `The wagons for ${name(n.node)} have left ${name(n.from)}. Somebody should walk with them.`, loud: 'all', place: n.from };
+    case 'arrived': return { text: `The wagons are at ${name(n.node)}. They are unpacking.`, loud: 'land', place: n.node };
+    case 'front': return n.fresh ? { text: `${name(n.node)} is ours. The first tents are up.`, loud: 'all', place: n.node } : { text: `The enemy is next door to ${name(n.node)} again.`, loud: 'land', bad: true, place: n.node };
+    case 'pacified': return { text: `The war has moved on from ${name(n.node)}. What is left there now bites, steals or haunts.`, loud: 'land', place: n.node };
+    case 'ambush': return { text: `They have come out of the bushes at the ${n.what === 'pioneers' ? 'pioneers' : 'wagon'} between ${name(n.from)} and ${name(n.to)}.`, loud: 'land', bad: true };
+    case 'saved': return { text: n.what === 'pioneers' ? 'The pioneers roll on.' : 'The wagon rolls on.', loud: 'land' };
+    case 'wagonLost': return { text: n.what === 'pioneers' ? `The wagons for ${name(n.to)} are lost. They are loading again.` : `The wagon for ${name(n.to)} is lost, and what was on it.`, loud: 'land', bad: true };
+    case 'marching': return { text: `${n.men} of them have left ${name(n.from)} for ${name(n.to)}.`, loud: 'all', bad: true };
+    case 'waiting': return { text: `${n.men} of them have lit their fires within sight of ${name(n.to)}.`, loud: 'land', bad: true, place: n.to };
+    case 'beaten': return { text: `Those who were on their way to ${name(n.to)} will not get there.`, loud: 'land' };
+    case 'lost': return { text: `${name(n.node)} is lost.`, loud: 'all', bad: true, place: n.node };
+    case 'built': return { text: `${name(n.node)} has ${PLOT[n.plot]}.`, loud: 'near', place: n.node };
+    case 'grown': return { text: n.growth >= 3 ? `${name(n.node)} is built of stone now.` : `${name(n.node)} has walls.`, loud: 'land', place: n.node };
+    case 'won': return { text: 'Their last banner is down. This land is ours.', loud: 'all' };
+    case 'supplied': return null;
+  }
+}
