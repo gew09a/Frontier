@@ -22,7 +22,7 @@ export const ABBEY_LOOK: Look = {
     church: { above: [0.30, 0.34, 0.38], beside: [0.21, 0.24, 0.27], below: [0.16, 0.17, 0.18], haze: '#36444d', thick: 0.0065 },
     fall: { above: [0.46, 0.58, 0.58], beside: [0.28, 0.37, 0.38], below: [0.20, 0.30, 0.30], haze: '#4a6468', thick: 0.006 },
     cellar: { above: [0.22, 0.17, 0.14], beside: [0.17, 0.13, 0.11], below: [0.13, 0.10, 0.08], haze: '#2a201a', thick: 0.012 },
-    rows: { above: [0.15, 0.19, 0.27], beside: [0.12, 0.15, 0.22], below: [0.10, 0.12, 0.17], haze: '#222c3c', thick: 0.007 },
+    rows: { above: [0.21, 0.25, 0.33], beside: [0.17, 0.20, 0.27], below: [0.13, 0.15, 0.20], haze: '#26313f', thick: 0.0055 },
     dark: { above: [0.13, 0.16, 0.22], beside: [0.10, 0.125, 0.18], below: [0.08, 0.10, 0.14], haze: '#1c2533', thick: 0.008 },
     bell: { above: [0.24, 0.40, 0.40], beside: [0.17, 0.31, 0.31], below: [0.15, 0.30, 0.30], haze: '#2c4a4c', thick: 0.010 },
   },
@@ -47,9 +47,10 @@ export const ABBEY_LOOK: Look = {
     ...([[-22, 40], [-2, 45], [5, 28], [-46, 41], [-66, 44], [30, 38], [-30, 55], [10, 60], [-55, 60], [-14, 17], [-42, 21], [22, 12], [36, 60], [-80, 50]] as const).map(([x, z]) => ({ x, z, up: 2.6, hue: AMBER, k: 1.7, reach: 15, flame: 0.9 })),
     ...([[80, 8], [73, -17], [56, -21], [38, -30], [66, -16]] as const).map(([x, z]) => ({ x, z, up: 2.4, hue: AMBER, k: 1.9, reach: 15, flame: 1.1 })),
     ...([[-34.8, -94.6], [-34.8, -80.4], [-20.2, -94.6], [-20.2, -80.4], [-5.6, -94.6], [-5.6, -80.4], [50, -92], [60, -98]] as const).map(([x, z]) => ({ x, z, up: 2.2, hue: CANDLE, k: 1.6, reach: 14, flame: 0.7 })),
+    ...([[-2, -47, 1.8], [1.6, -47.4, 1.8], [0, -55, 1.8], [6.6, -56.4, 1.4], [-7.4, -50, 2.8]] as const).map(([x, z, up]) => ({ x, z, up, hue: CANDLE, k: 1.8, reach: 13, flame: 0.7 })),
     // Three candles in each stone of the Quiet Rows, none where the beds are empty; and what comes down on Orla through the rock.
-    ...([[-35, -134], [-33.0, -144.5], [-36.0, -162.6], [-38.5, -174.3], [-33.8, -190.5], [-18.7, -198.1], [-2.2, -200.3], [11.2, -199.1], [25.6, -197.0], [38, -204]] as const).map(([x, z]) => ({ x, z, up: 1.9, hue: CANDLE, k: 1.7, reach: 15, flame: 0.8 })),
-    { x: 46, z: -176, at: 9, hue: RIVER, k: 3, reach: 40 }, { x: 44, z: -180, at: -4, hue: TEAL, k: 1.1, reach: 26 },
+    ...([[-35, -134], [-33.0, -144.5], [-36.0, -162.6], [-38.5, -174.3], [-33.8, -190.5], [-18.7, -198.1], [-2.2, -200.3], [11.2, -199.1], [25.6, -197.0], [38, -204]] as const).map(([x, z]) => ({ x, z, up: 1.9, hue: CANDLE, k: 2.6, reach: 17, flame: 0.9 })),
+    { x: 42, z: -186, at: 8, hue: RIVER, k: 2, reach: 38 }, { x: 44, z: -172, at: -5, hue: TEAL, k: 0.5, reach: 24 },
   ],
   great: [...OUTSIDE_AT, ...TERRACES_AT, { kind: 'abbey_rood', x: -0.1, z: -88, y: 9 }, { kind: 'abbey_redline', x: 0, z: 0, y: 0 }],
 };

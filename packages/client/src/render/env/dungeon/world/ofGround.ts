@@ -155,7 +155,7 @@ function* landSkins(g: DungeonGround, all: Land, hollow: (x: number, z: number) 
         const green = (own.slab === 0 && own.surf !== 'cobble' ? 0.5 : 0.28) * step(0.48, 0.74, swells(x / 4, 3, z / 4, 15)); for (let i = 0; i < 3; i++) c[i] = mix(c[i]!, moss[i]!, green);
         const w = step(1.8, 0, yy - water); if (w > 0) { for (let i = 0; i < 3; i++) c[i] = mix(c[i]!, slime[i]!, 0.75 * w); c[3] = Math.max(c[3]!, w); }
         light(x, yy, z, nx, ny, nz, '', l); pack(paint, lit, k, c, l, 0.5); fx[e + 2] = 1; texN[k * 4] = Math.round(nx * 127); texN[k * 4 + 1] = Math.round(ny * 127); texN[k * 4 + 2] = Math.round(nz * 127);
-        const sa = wall ? 'brick' : pavingOf(pavings[p.a[k]!]).surf, sb = wall ? 'brick' : pavingOf(pavings[p.b[k]!]).surf; texN[k * 4 + 3] = surfaceId(sa); edge[k * 4] = (surfaceId(sb) - 1) * 1000; edge[k * 4 + 1] = p.w[k]! * 1000;
+        const sa = wall ? 'redrock' : pavingOf(pavings[p.a[k]!]).surf, sb = wall ? 'redrock' : pavingOf(pavings[p.b[k]!]).surf; texN[k * 4 + 3] = surfaceId(sa); edge[k * 4] = (surfaceId(sb) - 1) * 1000; edge[k * 4 + 1] = p.w[k]! * 1000;
       }
       out.push(skinOf(Float32Array.from(p.pos), p.nor, paint, lit, fx, texN, edge, p.idx)); yield 1;
     }
