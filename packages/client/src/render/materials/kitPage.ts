@@ -12,7 +12,7 @@ export const MODELS = !PLAIN && PAINTED && typeof document !== 'undefined' && ty
 /** Said to a helper thread with its name: it cannot see the address. */
 export const MODELS_NAME = MODELS ? ' carved' : '';
 /** Who puts them together, once they have been loaded: null for whatever there are none for. */
-export const joiner: { carved: ((kind: string, v: number, d: 0 | 1) => THREE.BufferGeometry | null) | null } = { carved: null };
+export const joiner: { carved: ((kind: string, v: number, d: 0 | 1) => THREE.BufferGeometry | null) | null; /** The same for whatever a dungeon builds by its own hands. */ piece: typeof import('../env/kit/modelled/piece.ts').carvedPiece | null; /** An empty one, for a mason who lays his own stones (dungeon/world/mason.ts). */ heap: ((far: boolean, seed: number) => import('../env/kit/modelled/heap.ts').Heap) | null } = { carved: null, piece: null, heap: null };
 export const KIT_LAYER = BLOOM_LAYER + 1;
 const one = (r: number, g: number, b: number): THREE.DataTexture => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; };
 export const kitUniforms: Record<'uKitPaint' | 'uKitBump', { value: THREE.Texture }> = { uKitPaint: { value: one(128, 128, 128) }, uKitBump: { value: one(128, 128, 255) } };

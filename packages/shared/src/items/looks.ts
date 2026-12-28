@@ -191,7 +191,7 @@ const plainWeapons = (Object.keys(WEAPONS) as WeaponType[]).flatMap((t) => MAKES
 
 const NAMED_WEAPONS: readonly StyleDef[] = [
   // Off the battlefield (frontline/gear/arms.ts)
-  ...MAKES.map((m, i) => special(`crossbow_${m}`, 'bow', i === 0 ? 'bow_crude' : `crossbow_${MAKES[i - 1]}`, i as Band, ['A sawn-off beam, a cart spring and a door bolt.', 'A plain stock, a steel bow, a stirrup for the boot.', 'A bound stock, broad limbs, a crank at the side.', 'Engraved side plates, limbs of horn and steel.', 'Runes along the groove. It is never quite still.', 'A siege engine for one, and it glows where the bolt lies.'][i]!, MAKE_COLOURS[i]!)),
+  ...MAKES.map((m, i) => special(`crossbow_${m}`, 'bow', `bow_${m}`, i as Band, ['A sawn-off beam, a cart spring and a door bolt.', 'A plain stock, a steel bow, a stirrup for the boot.', 'A bound stock, broad limbs, a crank at the side.', 'Engraved side plates, limbs of horn and steel.', 'Runes along the groove. It is never quite still.', 'A siege engine for one, and it glows where the bolt lies.'][i]!, MAKE_COLOURS[i]!)),
   special('maul_brute', 'maul', 'maul_crude', 1, 'A boulder on a young tree, held on with chain. It was made for somebody twice as big.', ['iron']),
   // Briarvale
   special('greatsword_hollow', 'greatsword', 'greatsword_fine', 2, 'The Hollow King\'s own: a green-black blade with a hole where the heart of it was.', ['verdigris']),

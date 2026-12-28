@@ -34,7 +34,7 @@ export interface Opening { x: number; half: number; /** Where it begins, where i
 /**
  * A wall in the plane z = 0 that looks towards +z, with openings in it. `deep`: how thick it is; its back is drawn too if `back`. `top` may slope.
  */
-export function pierced(m: Mason, x0: number, x1: number, y0: number, top: number | ((x: number) => number), open: readonly Opening[], deep: number, s: Stone, o: { back?: boolean; n?: number; splay?: number; jambs?: Stone } = {}): void {
+export function pierced(m: Mason, x0: number, x1: number, y0: number, top: number | ((x: number) => number), open: readonly Opening[], deep: number, s: Stone, o: { back?: boolean; n?: number; splay?: number; jambs?: Stone; /** Where its upper edge is not an end but a break: what is left of its courses stands up there. */ torn?: (x: number) => boolean } = {}): void {
   const up = typeof top === 'number' ? (): number => top : top, n = m.plain ? Math.min(3, o.n ?? 7) : o.n ?? 7, list = [...open].sort((a, b) => a.x - b.x), splay = o.splay ?? 0;
   const face = (z: number, front: boolean, wider: number): void => {
     const put = (a: V3, b: V3, c: V3, d: V3): void => { const lay = ashlar(s, (a[0] + b[0]) / 2 + z, (a[1] + c[1]) / 2); if (front) m.quad(a, b, c, d, lay, { plain: true }); else m.quad(b, a, d, c, lay, { plain: true }); };
@@ -50,6 +50,11 @@ export function pierced(m: Mason, x0: number, x1: number, y0: number, top: numbe
     }
   };
   face(0, true, 0); if (o.back) face(-deep, false, splay);
+  // Where it broke off, stones still stand in their courses, some half out, and the core of the wall shows between its two faces.
+  if (o.torn && m.parts) for (let x = x0 + 0.2, i = 0; x < x1 - 0.2; i++) {
+    const w = 0.45 + 0.5 * chance(i * 1.7, x0 + y0), mid = x + w / 2; x += w; if (!o.torn(mid)) continue; const y = Math.min(up(mid - w * 0.3), up(mid + w * 0.3)); if (y < y0 + 0.4) continue;
+    for (const [row, share] of [[-1, 0.5], [0, 0.94], [1, 0.42]] as const) for (const face2 of deep > 0.8 ? [0, 1] : [0]) { const q = (k: number): number => dice(Math.round(mid * 4) + row * 31, k, Math.round(y0 * 3 + x0), face2 + 7); if (q(1) > share) continue; const thick = Math.min(deep * 0.55, 0.62 + 0.3 * q(2)), out2 = row < 0 ? 0.07 + 0.10 * q(3) : (q(3) - 0.5) * 0.14, high = 0.36 + 0.12 * q(4), z = face2 ? -deep + thick / 2 - out2 : -thick / 2 + out2, yaw = (q(5) - 0.5) * (row > 0 ? 0.7 : 0.10), roll = (q(6) - 0.5) * (row > 0 ? 0.4 : 0.07), cy = Math.cos(yaw), sy = Math.sin(yaw); m.part('block', [w * (0.9 + 0.2 * q(7)), high, thick], (u, v, e) => [mid + u * cy + e * sy, y + row * 0.38 + 0.02 + v + u * roll, z - u * sy + e * cy], ashlar(s, mid, y + row), 1.05); }
+  }
   // What one sees in the thickness of the wall.
   const j = o.jambs ?? s;
   for (const q of list) {
@@ -72,7 +77,7 @@ export function dressed(m: Mason, q: Opening, s: Stone, o: { rolls?: number; hoo
   // From afar a doorway is one pale band.
   if (m.plain) { if (count < 2 && !o.hood) return; const h = q.half + r, a = arch(h, q.rise * (h / q.half), 3).map(([x, y]): V3 => [q.x + x, q.spring + y, z]), w = r * (1 + count); m.draw(o.foot ? [[q.x + h, q.sill, z], ...a, [q.x - h, q.sill, z]] : a, OUT, [[0.06, 0], [0.12, w]], trimmed(s, 0.2)); return; }
   const ring = (half: number): V3[] => { const k = half / q.half, a = arch(half, q.rise * k, n).map(([x, y]): V3 => [q.x + x, q.spring + y, z]); return o.foot ? [[q.x + half, q.sill, z], ...a, [q.x - half, q.sill, z]] : a; };
-  for (let i = 0; i < count; i++) m.draw(ring(q.half + r * (1.05 + i * 2.15)), OUT, roll(r), trimmed(s, chance(i, q.x) * 0.8), { smooth: true });
+  for (let i = 0; i < count; i++) m.draw(ring(q.half + r * (1.05 + i * 2.15)), OUT, roll(r, m.parts && r < 0.17 ? 4 : 6), trimmed(s, chance(i, q.x) * 0.8), { smooth: true });
   if (o.hood) m.draw(ring(q.half + r * (2.2 * count + 0.4)), OUT, HOOD.map(([a, b]) => [a * (r / 0.12), b * (r / 0.12)] as const), trimmed(s, 0.1));
 }
 /** A course of stone along a wall. */
@@ -96,6 +101,8 @@ export function pier(m: Mason, x: number, z: number, y0: number, y1: number, r: 
     m.round(px, pz, [[thin * big * 1.7, y0 + foot], [thin * big * 1.5, y0 + foot + 0.16], [thin * big, y0 + foot + 0.24], [thin * big, y1 - cap], [thin * big * 1.25, y1 - cap + 0.06], [thin * big * 1.9, y1 - cap * 0.35]], 6, l);
     if (y1 - y0 > 9) m.round(px, pz, [[thin * big, y0 + (y1 - y0) * 0.52], [thin * big * 1.6, y0 + (y1 - y0) * 0.52 + 0.08], [thin * big * 1.6, y0 + (y1 - y0) * 0.52 + 0.2], [thin * big, y0 + (y1 - y0) * 0.52 + 0.3]], 6, trimmed(s, 0.9));
   }
+  // Leaves round its head, one row under the other.
+  if (m.parts && !o.plain) for (const [row, count, low, tall] of [[0, Math.round(r * 9) + 3, 0.02, 0.62], [1, Math.round(r * 9) + 3, 0.36, 0.54]] as const) for (let i = 0; i < count; i++) { const t = (i + row * 0.5) / count; if (from !== 0 || to !== 1) { const u = t - Math.floor(t - from); if (u < from || u > to) continue; } const a = t * Math.PI * 2 + 0.1 * (chance(i, x + row) - 0.5), sa = Math.sin(a), ca = Math.cos(a), high = cap * tall, wide = ((Math.PI * 2 * r * 1.1) / count) * 1.25, d = cap * 0.50, bell = (f: number): number => r * (f < 0.2 ? 0.98 + 0.35 * f : f < 0.7 ? 1.05 + 0.74 * (f - 0.2) : 1.42 + 0.2 * (f - 0.7)); if (chance(i * 3.3, z + row) > 0.94) continue; m.shape('leaf', i + row, [wide, high, d], (u, v, w) => { const at = bell(low + (high / 2 + v) / cap) + d * 0.36; return [x + (at + w) * sa + u * ca, y1 - cap + cap * low + high / 2 + v, z + (at + w) * ca - u * sa]; }, trimmed(s, chance(i, z) * 0.6)); }
   m.round(x, z, [[r * 0.98, y1 - cap], [r * 1.05, y1 - cap * 0.8], [r * 1.42, y1 - cap * 0.3], [r * 1.48, y1 - cap * 0.3], [r * 1.48, y1]], 8, trimmed(s, 0.2), { ...all, flat: true });
 }
 
@@ -112,10 +119,11 @@ export function window(m: Mason, q: Opening, z: number, s: Stone, g: Glass, seed
   if (m.plain) { const g2 = g.glow > 0 ? 1 : 0, top = q.spring + q.rise, line = arch(q.half, q.rise, 3); for (const [y0, y1, k] of [[q.sill, (q.sill + q.spring) / 2, 0], [(q.sill + q.spring) / 2, q.spring, 1]] as const) for (const e of [-1, 0]) { if (dice(seed, k, e, 5) > g.left + 0.15) continue; const a = q.x + e * q.half, b = a + q.half, lay = mixLay(g.hue[(seed + k + (e ? 0 : 2)) % g.hue.length]!, g.hue[0]!, 0.4, 0.8, 'none', L); for (const f of [0, 1]) if (f) m.quad([b, y0, z - 0.03], [a, y0, z - 0.03], [a, y1, z - 0.03], [b, y1, z - 0.03], lay, { glow: g.glow, plain: true }); else m.quad([a, y0, z], [b, y0, z], [b, y1, z], [a, y1, z], lay, { glow: g.glow, plain: true }); }
     void top; if (g2) for (let i = 0; i + 1 < line.length; i++) { const lay = mixLay(g.hue[1]!, g.hue[0]!, 0.5, 0.75, 'none', L), p = line[i]!, r = line[i + 1]!; m.facet([q.x + p[0], q.spring + p[1], z], [q.x + r[0], q.spring + r[1], z], [q.x, q.spring, z], lay, [1, 1, 1], g.glow); m.facet([q.x + r[0], q.spring + r[1], z - 0.03], [q.x + p[0], q.spring + p[1], z - 0.03], [q.x, q.spring, z - 0.03], lay, [1, 1, 1], g.glow); } return; }
   const tall = q.spring - q.sill, lights = o.lights ?? Math.max(2, Math.round((q.half * 2) / 1.5)), w = (q.half * 2) / lights, bar = o.bar ?? 0.14 + q.half * 0.018, inner = w / 2, head = Math.min(tall * 0.94, tall - inner * 0.4), r = rolls(seed), stands = (): boolean => r() < 0.55 + 0.45 * g.left;
-  const zb = z - bar, zf = z + bar;
+  // Carved bars have a nose to either side.
+  const BAR: [number, number][] = [[-bar, -bar * 0.16], [-bar * 0.35, -bar * 0.52], [bar * 0.35, -bar * 0.52], [bar, -bar * 0.16], [bar, bar * 0.16], [bar * 0.35, bar * 0.52], [-bar * 0.35, bar * 0.52], [-bar, bar * 0.16], [-bar, -bar * 0.16]], mullion = (x: number, y0: number, y1: number, t: Lay, skip: string): void => { if (m.parts) m.draw([[x, y0, z], [x, y1, z]], OUT, BAR.map(([a, b]) => [a, b] as const), t); else m.box(x - bar / 2, y0, z - bar, x + bar / 2, y1, z + bar, t, skip); };
   // Upright bars, some broken off: the stump stays below, and a tooth above.
-  for (let i = 1; i < lights; i++) { const x = q.x - q.half + i * w, whole = stands(), t = trimmed(s, r()); if (whole) m.box(x - bar / 2, q.sill, zb, x + bar / 2, q.spring, zf, t, 'bt'); else { m.box(x - bar / 2, q.sill, zb, x + bar / 2, q.sill + tall * (0.12 + 0.3 * r()), zf, t, 'b'); m.box(x - bar / 2, q.spring - tall * 0.12 * r(), zb, x + bar / 2, q.spring, zf, t, 't'); } }
-  for (let i = 0; i < lights; i++) { const x = q.x - q.half + (i + 0.5) * w; if (stands()) m.draw(arch(inner - bar * 0.1, inner * 1.3, 5).map(([a, b]): V3 => [x + a, q.sill + head + b, z]), OUT, [[-bar, 0], [bar, 0], [bar, bar * 0.9], [-bar, bar * 0.9], [-bar, 0]], trimmed(s, r())); }
+  for (let i = 1; i < lights; i++) { const x = q.x - q.half + i * w, whole = stands(), t = trimmed(s, r()); if (whole) mullion(x, q.sill, q.spring, t, 'bt'); else { mullion(x, q.sill, q.sill + tall * (0.12 + 0.3 * r()), t, 'b'); mullion(x, q.spring - tall * 0.12 * r(), q.spring, t, 't'); } }
+  for (let i = 0; i < lights; i++) { const x = q.x - q.half + (i + 0.5) * w; if (stands()) m.draw(arch(inner - bar * 0.1, inner * 1.3, 5).map(([a, b]): V3 => [x + a, q.sill + head + b, z]), OUT, m.parts ? [[-bar, bar * 0.3], [-bar * 0.4, 0], [bar * 0.4, 0], [bar, bar * 0.3], [bar, bar * 0.7], [bar * 0.4, bar], [-bar * 0.4, bar], [-bar, bar * 0.7], [-bar, bar * 0.3]] : [[-bar, 0], [bar, 0], [bar, bar * 0.9], [-bar, bar * 0.9], [-bar, 0]], trimmed(s, r())); }
   // The ring in its head, and a smaller one on each side where there is room.
   const top = q.spring + q.rise, low = q.sill + head + inner * 1.3, R = Math.max(0.3, Math.min(q.half * 0.52, (top - low) * 0.46)), cy = Math.min(top - R * 1.35, low + R * 1.12), ring = (x: number, y: number, rr: number, leaves: number): void => {
     const n = 14; m.draw(Array.from({ length: n + 1 }, (_, i): V3 => { const a = (i / n) * Math.PI * 2; return [x + Math.cos(a) * rr, y + Math.sin(a) * rr, z]; }), OUT, [[-bar, -bar * 0.5], [bar, -bar * 0.5], [bar, bar * 0.5], [-bar, bar * 0.5], [-bar, -bar * 0.5]], trimmed(s, 0.4), { shut: true });
@@ -126,6 +134,16 @@ export function window(m: Mason, q: Opening, z: number, s: Stone, g: Glass, seed
   // Glass in quarries, each its own colour, whole patches of it gone.
   const pane = Math.max(0.42, Math.min(0.9, q.half * 0.3)), cols = Math.ceil((q.half * 2) / pane), rows = Math.ceil((top - q.sill) / (pane * 1.25)), dx = (q.half * 2) / cols, dy = (top - q.sill) / rows, high = (x: number): number => q.spring + archHeight(q.half, q.rise, x - q.x) - 0.03;
   const gone = (i: number, j: number): boolean => { const a = dice(Math.floor(i / 2.5), Math.floor(j / 3), seed, 5); return a > g.left || dice(i, j, seed, 6) > 0.72 + 0.28 * g.left; };
+  if (m.parts) {
+    // Carved: no two panes are of one size, and lead runs between them.
+    const node = (i: number, j: number): [number, number] => { const e = i === 0 || i === cols ? 0 : 1, f = j === 0 ? 0 : 1, x = q.x - q.half + (i + e * 0.34 * (dice(i, j, seed, 21) - 0.5)) * dx; return [x, Math.min(high(x), q.sill + (j + f * 0.30 * (dice(i, j, seed, 22) - 0.5)) * dy)]; }, lead = mixLay('#23282a', '#15181a', dice(seed, 1, 2), 1, 'metal', { ...L }), wire = (a: [number, number], b: [number, number]): void => { const ux = b[0] - a[0], uy = b[1] - a[1], l = Math.hypot(ux, uy); if (l < 0.04) return; const w = 0.017 / l, nx = -uy * w, ny = ux * w; for (const f of [1, -1]) { const zz = f > 0 ? z + 0.012 : z - 0.052; const A: V3 = [a[0] - nx * f, a[1] - ny * f, zz], B: V3 = [b[0] - nx * f, b[1] - ny * f, zz], C: V3 = [b[0] + nx * f, b[1] + ny * f, zz], D: V3 = [a[0] + nx * f, a[1] + ny * f, zz]; m.quad(A, B, C, D, lead, { plain: true, pane: 9 }); } };
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      if (gone(i, j)) continue; const a = node(i, j), b = node(i + 1, j), c = node(i + 1, j + 1), d = node(i, j + 1); if (Math.max(c[1] - b[1], d[1] - a[1]) < 0.05) continue; const t = dice(i, j, seed, 7), kk = (n: number): number => 0.62 + 0.5 * dice(i + n, j, seed, 23), lay = mixLay(g.hue[Math.floor(t * g.hue.length)]!, g.hue[0]!, 0.35, 0.78 + 0.45 * dice(i, j, seed, 8), 'none', L), k = g.glow || 0, one: [number, number, number, number] = [kk(1), kk(2), kk(3), kk(4)];
+      m.quad([...a, z], [...b, z], [...c, z], [...d, z], lay, { glow: k, plain: true, pane: 9, k: one }); m.quad([b[0], b[1], z - 0.04], [a[0], a[1], z - 0.04], [d[0], d[1], z - 0.04], [c[0], c[1], z - 0.04], lay, { glow: k, plain: true, pane: 9, k: [one[1], one[0], one[3], one[2]] });
+      wire(a, b); wire(a, d); if (i + 1 === cols || gone(i + 1, j)) wire(b, c); if (j + 1 === rows || gone(i, j + 1)) wire(d, c);
+    }
+    return;
+  }
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     if (gone(i, j)) continue;
     const a = q.x - q.half + i * dx, b = a + dx, y = q.sill + j * dy, ha = high(a), hb = high(b), t = dice(i, j, seed, 7), lay = mixLay(g.hue[Math.floor(t * g.hue.length)]!, g.hue[0]!, 0.35, 0.72 + 0.4 * dice(i, j, seed, 8), 'none', L);

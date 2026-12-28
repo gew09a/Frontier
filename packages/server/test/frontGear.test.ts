@@ -107,6 +107,32 @@ describe('the great axe', () => {
   });
 });
 
+describe('orb and crossbow', () => {
+  const arm = (c: ClassId, base: string, far: number) => { const f = fighter(c, 0, far); gearAction(f.a.zone, f.s.p, { t: 'equip', uid: f.s.p.inv.bag.find((i) => i.base === base)!.uid }); f.e.stats = { ...f.e.stats, maxHp: 1e6 }; f.e.hp = 1e6; f.s.p.god = true; setDeeds(f.a.zone, f.s.p, deedsFor(10)); f.a.run(100); return f; };
+  it('the orb throws while its mage walks, and its moon falls on those who stay', () => {
+    const { a, s, e } = arm('mage', 'orb', 12), at = s.p.move.x;
+    expect(kitFor('mage', s.p.inv.gear)).toBe('orb');
+    expect(s.p.self.bar).toContain('cold_needles'); expect(s.p.self.bar).toContain('slow_moon'); expect(s.p.self.bar).not.toContain('firebolt');
+    s.face(e.id); const req = s.cast('cold_needles', e.id);
+    a.run(1200, () => { s.walkTo(8, 12); return false; });
+    expect(s.result(req)).toBeNull(); expect(Math.abs(s.p.move.x - at)).toBeGreaterThan(1);
+    expect(a.events('dmg').filter((x) => x.abil === 'cold_needles').length).toBe(3);
+    s.halt(); a.run(1500); s.face(e.id); s.cast('slow_moon', e.id);
+    let fell = false; a.run(9000, () => { s.p.self.res = 100; fell ||= e.activeAuras.some((x) => x.def.id === 'moonstruck'); return fell; });
+    expect(fell).toBe(true);
+  });
+  it('the crossbow sends them back, and is made, worn and saved like any other', () => {
+    const { a, s, e } = arm('ranger', 'crossbow', 9), gap = (): number => Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z);
+    expect(s.p.self.bar).toContain('crank_bolt'); expect(s.p.self.bar).toContain('through_the_lot');
+    s.halt(); a.run(1500, () => gap() < 6); s.face(e.id); s.p.self.res = 100;
+    const was = gap(), req = s.cast('through_the_lot', e.id);
+    let far = 0; a.run(2600, () => { if (a.events('dmg').some((x) => x.abil === 'through_the_lot')) far = Math.max(far, gap()); return false; });
+    expect(s.result(req)).toBeNull(); expect(far).toBeGreaterThan(Math.min(was, 3) + 1.5);
+    const row = diffItems(null, captureState(s.p)).put.find((r) => JSON.stringify(r).includes('"crossbow"'))!;
+    expect(itemProblem(row)).toBeNull();
+  });
+});
+
 describe('a brute\'s maul', () => {
   it('lies where he fell; anybody may take it up; the eighth blow breaks it', () => {
     for (const c of CLASSES3) {

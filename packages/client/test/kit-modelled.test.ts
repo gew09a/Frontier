@@ -17,8 +17,12 @@ describe('the carved parts', () => {
     const dir = new URL('../src/render/env/kit/', import.meta.url), have = new Set(j.nodes.map((n) => n.name.replace(/(\.far|\.mid)$/, '').replace(/_\d+$/, ''))), files = readdirSync(dir, { recursive: true }).map(String).filter((f: string) => f.endsWith('.ts'));
     for (const f of files) { const s = readFileSync(new URL(f, dir), 'utf8'); for (const m of [...s.matchAll(/\.lay\(([^{]*)\{/g)]) for (const [, name] of m[1]!.matchAll(/(?<!=== )'(\w+)'/g)) expect(have.has(name!), `${name} in ${f}`).toBe(true); for (const [, name] of s.matchAll(/what: 'part', name: '(\w+)'/g)) expect(have.has(name!), `${name} in ${f}`).toBe(true); }
   });
+  it('are asked for by their names in the dungeons as well', () => {
+    const dir = new URL('../src/render/env/dungeon/', import.meta.url), have = new Set(j.nodes.map((n) => n.name.replace(/(\.far|\.mid)$/, '').replace(/_\d+$/, '')));
+    for (const f of readdirSync(dir, { recursive: true }).map(String).filter((q: string) => q.endsWith('.ts'))) for (const m of readFileSync(new URL(f, dir), 'utf8').matchAll(/\bh\.lay\(([^{]*)\{/g)) for (const [, name] of m[1]!.matchAll(/(?<!=== )'(\w+)'/g)) expect(have.has(name!), `${name} in ${f}`).toBe(true);
+  });
   it('are light, and lighter from afar', () => { for (const n of j.nodes) { const far = n.name.endsWith('.far'); expect(tris(n), n.name).toBeLessThanOrEqual(far ? 24 : /^(figure|founder|arm|dragon|horse|turned|pot|cloth)_/.test(n.name) ? 560 : 90); if (!far && !n.name.endsWith('.mid')) { expect(j.nodes.some((o) => o.name === `${n.name}.far`), n.name).toBe(true); expect(n.extras?.size.length, n.name).toBe(3); expect(n.extras?.mean.every((v) => v > 0 && v < 1), n.name).toBe(true); } } });
-  it('are there only for whoever asks for them, in a layer nobody else has', () => { expect(MODELS).toBe(false); expect(joiner.carved).toBeNull(); expect(KIT_LAYER).toBeGreaterThan(surfaceId('mud')); });
+  it('are there only for whoever asks for them, in a layer nobody else has', () => { expect(MODELS).toBe(false); expect(joiner.carved).toBeNull(); expect(joiner.piece).toBeNull(); expect(joiner.heap).toBeNull(); expect(KIT_LAYER).toBeGreaterThan(surfaceId('mud')); });
   it('are laid where a block lay: a shape remembers through turning, bending and joining what it was', () => {
     making.on = true; try {
       const a = xf(block(2, 1, 0.5, { y0: 0, tx: 0.5 }), { p: [3, 0, 0], r: [0, 0.4, 0], s: 2 }), b = join(loft([{ y: 0, r: 1 }, { y: 2, r: 1 }], { n: 8 }), warp(a, (x, y, z) => [x, y + 1, z])), m = b.made!;
