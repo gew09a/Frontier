@@ -13,7 +13,7 @@ A dungeon with a look is drawn as a world. One without is drawn as before, by th
 1. A file `packages/client/src/render/env/dungeon/looks/<id>.ts` that exports a `Look` (types.ts beside it), and one line in `looks/index.ts`.
 2. Three things make a picture already: `districts` with one entry, `rock`, `hollows`.
 3. Look at it: `preview.html?mode=hall&hall=<id>&x=&z=&yaw=` (yaw 180 looks north). `&tier=` for another level, `&orbit=1` for the game's own camera, `&graphics=potato`.
-   Judge a place only through `&orbit=1`: a free lens hangs where no player's ever will.
+   Judge a place only through `&orbit=1`: a free lens hangs where no player's ever will. `&down=a,b` shows it with these bosses fallen, `&level=0` as a slow machine is given it.
 
 Paint the first sight before anything else, and paint it as three to five depths one can count, each with air before it: what one stands on, what is just below, the middle, the
 place one is going to, the wall of the world. The place one is going to is the lightest and the warmest.
@@ -33,6 +33,7 @@ place one is going to, the wall of the world. The place one is going to is the l
 | `lamps` | hundreds if you like: they are painted on the stone and cost nothing afterwards. `flame` trembles and has a halo |
 | `works` | what is built by hand for this one place (below) |
 | `breath` | steam, smoke, embers, drops: along a line or in a point, so many to a metre, so high. All of it one call |
+| `goesOut` | windows that go out one after the other once somebody has fallen: round which place, over which height, in how many seconds |
 | `flat` | places at an edge where only slabs lie, because one is meant to step up and look down |
 | `niches`, `pages` | walls of niches with a flame for each; sheets that drift over all of it once somebody has fallen |
 | `great` | pieces out of `pieces/` where no prop of the data stands |
@@ -74,14 +75,13 @@ with every version; a dungeon keeps its own on its page.
 
 | | High: calls, triangles | Potato: calls, triangles |
 |---|---|---|
-| the first sight over all of it, mirror included | 63, 0.48 million | 56, 0.21 million |
-| the causeway | 58, 0.38 million | 51, 0.15 million |
-| the torn crossing | 47, 0.61 million | 40, 0.20 million |
-| the burial cavern | 37, 0.19 million | 37, 0.13 million |
-| built, released game, four cores of a rented machine | 5.6 s | 2.7 s |
-| script memory while it is being built, at the most; and after | 216 MB, 176 MB | not measured |
+| the first sight over all of it, mirror included | 73, 0.36 million | 56, 0.16 million |
+| the causeway | 73, 0.38 million | 55, 0.18 million |
+| the torn crossing | 80, 0.50 million | 66, 0.18 million |
+| built, four cores of a rented machine | 4.2 to 5.2 s | 3.1 s |
+| script memory while it is being built, at the most; and after | 207 MB, 161 MB | not measured |
 
-What holds for every dungeon: under 0.7 million on High from everywhere, under 0.15 million on Potato (**not reached yet from high places**), built in 3 s (**not reached**). The very first
+What holds for every dungeon: under 0.7 million on High from everywhere, about 0.15 million on Potato (0.20 from the worst place of the Abbey). The very first
 picture draws the shadows of the one great light as well and costs more, once.
 
 To weigh a place without a browser: `env.object.userData.parts` has every piece with its name, its middle, its triangles near and far and from where on it changes. Weigh before you
@@ -91,6 +91,10 @@ leave something out: in the Abbey a third of what was drawn from the first ledge
 - The mirror in the mere draws the scene a second time. `mirror: 0` where the water does not lie in the picture's middle.
 - `cell` counts by its third power in the time to build and by its square in triangles: 1 instead of 1.25 costs twice the time.
 - Lamps cost time once (building), never pictures.
+- Rooms with a roof are furnished later, 3 ms for each picture and the nearest first (`place.tend`), and always before one can see into them.
+- **Nobody waits at the door.** Whoever comes within 120 m of one, on foot or mounted, has the dungeon built behind it on his way: 6 ms for each picture, only while pictures are in time, never in a
+  fight, not on Potato and not where graphics and game share little memory. If he stays more than 250 m away for a minute it is given back (`game/doorAhead.ts`). So a scenery may touch nothing
+  that all sceneries share before its first `update`, and has to put it back when it is taken out; hall-env.test.ts asks every dungeon for that.
 - What stands in a room with a roof is not drawn from further off than the room is wide, by itself. A work says so with `hide`, a piece too.
 - Tried and dropped: helpers that build beside the page. In a released build they needed longer than one alone, because each had to wake up and work the place out for itself.
 

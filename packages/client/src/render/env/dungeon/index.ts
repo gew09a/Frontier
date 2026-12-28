@@ -123,7 +123,8 @@ export function* dungeonSteps(zone: ZoneDef): Steps<EnvironmentView> {
       rig.follow(focus);
     },
     dispose() {
-      viewFocus.on = false; wet.value = 0.6;
+      // It may have been built ahead and never seen: then the picture outside is none of its business.
+      if (begun) { viewFocus.on = false; wet.value = 0.6; }
       object.removeFromParent();
       for (const s of shells) for (const m of s.parts) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
       things.dispose(); gates.dispose(); turns.dispose(); water.dispose(); air.dispose(); live.dispose(); rig.dispose();

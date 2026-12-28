@@ -92,7 +92,7 @@ function choir(m: Mason): void {
 }
 const box = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): Box3 => ({ x0, y0, z0, x1, y1, z1 });
 export const CHURCH: readonly Work[] = [
-  { name: 'nave', paint: 'dry', make: (m) => nave(m, () => hall(m, NAVE)), solids: [{ solid: placed(hallSolid(NAVE), AT.x, FLOOR, AT.z, -Math.PI / 2), box: box(-48, 8, -105, 0, 42, -72) }] },
+  { name: 'nave', paint: 'dry', hide: 150, make: (m) => nave(m, () => hall(m, NAVE)), solids: [{ solid: placed(hallSolid(NAVE), AT.x, FLOOR, AT.z, -Math.PI / 2), box: box(-48, 8, -105, 0, 42, -72) }] },
   { name: 'nave outside', paint: 'wet', make: (m) => nave(m, () => { flank(m, SOUTH, 1, 0, 6); flank(m, NAVE, -1, 0, 6); steep(m, NAVE, 0, 6, 11); }) },
   { name: 'west front', paint: 'wet', make: (m) => m.at(-48.7, FLOOR, AT.z - 0.4, -Math.PI / 2, () => front(m, WEST)), solids: [{ solid: placed(frontSolid(WEST), -48.7, FLOOR, AT.z - 0.4, -Math.PI / 2), box: box(-54, 6, -104, -42, 49, -71) }] },
   { name: 'crossing', paint: 'wet', make: (m) => m.at(0, FLOOR, 0, 0, () => crossing(m)) },

@@ -27,7 +27,7 @@ export const ABBEY_LOOK: Look = {
     dark: { above: [0.13, 0.16, 0.22], beside: [0.10, 0.125, 0.18], below: [0.08, 0.10, 0.14], haze: '#1c2533', thick: 0.008 },
     bell: { above: [0.30, 0.38, 0.38], beside: [0.13, 0.20, 0.21], below: [0.09, 0.19, 0.20], haze: '#1f3639', thick: 0.008 },
   },
-  rock: { kind: ROCKS.lime, paint: ROCK_PAINTS.lime, seed: 7, cell: 1.25 },
+  rock: { kind: ROCKS.lime, paint: ROCK_PAINTS.lime, seed: 7, cell: 1.5 },
   hollows: [{ shape: VALLEY, floor: -12, top: 62 }],
   stands: { falls: 2.4, bed: -8 },
   flat: [{ x: 45.8, z: 72.8, r: 2.5 }],
@@ -41,6 +41,8 @@ export const ABBEY_LOOK: Look = {
   works: CHURCH,
   // Every niche had a flame until there was nobody left to light one: along the south side they go out, one by one.
   niches: [{ rooms: ['rows', 'empty_rows'], rows: 4, high: 1.18, stone: STONES.blue, lit: (x, z) => (z > -150 && x > -24 ? 0 : z < -200 ? Math.max(0, Math.min(0.94, (6 - x) / 9)) : 0.94), taken: (x, z) => (z > -150 && x > -24 ? 0.12 : 0.95) }],
+  // When she has fallen nobody sings any more, and the gold goes out of the church, one window after the other.
+  goesOut: { boss: 'precentor', at: [-24, -88], r: 50, over: 11.2, within: 40 },
   pages: { boss: 'scrivener', x: -10, z: -10, wide: 90, deep: 110, low: 2, high: 50, many: 420, size: 0.34, hue: '#e9e2cc' },
   bare: ['washing', 'dorter', 'refectory', 'kitchen', 'library', 'gatehouse', 'nave', 'crossing', 'choir', 'door', 'gallery', 'screen', 'pit', 'loft'],
   breath: [
