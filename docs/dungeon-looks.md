@@ -27,11 +27,13 @@ place one is going to, the wall of the world. The place one is going to is the l
 | `hollows` | air no floor tells of: the valley, a shaft, the space round a tower. An outline, from where to where; `lean`: how far its walls come forward and draw back |
 | `stands` | how steeply ground falls away beside what one stands on, and how deep the water is |
 | `mere` | one great sheet of water, and how much of the picture is spent on what stands upside down in it |
-| `sky` | a sky of water: colours, its current, nets of light on the ground, what hangs in it, a shiver that goes out from one place on the server's clock (`toll`), and whose end lays it still (`still`) |
+| `sky` | a sky of water: colours, its current, nets of light on the ground, what hangs in it, a shiver that goes out from one place (`toll`: with a clock of the data, or every so many seconds), and whose end lays it still (`still`) |
 | `falls` | water that comes down, from the sky or a rim; bound to a pool of the data it runs full or in a few threads |
 | `key` | the one light with edges: where from, how bright. Its shadows are made once, when one comes in |
 | `lamps` | hundreds if you like: they are painted on the stone and cost nothing afterwards. `flame` trembles and has a halo |
 | `works` | what is built by hand for this one place (below) |
+| `breath` | steam, smoke, embers, drops: along a line or in a point, so many to a metre, so high. All of it one call |
+| `flat` | places at an edge where only slabs lie, because one is meant to step up and look down |
 | `niches`, `pages` | walls of niches with a flame for each; sheets that drift over all of it once somebody has fallen |
 | `great` | pieces out of `pieces/` where no prop of the data stands |
 | `bare` | rooms whose walls and roofs are not made from the plan, because a work or a piece stands there |
@@ -67,23 +69,30 @@ the same batch as the rock, with the light of the place on its corners. Without,
 
 ## What it costs
 
-1280 x 720, the renderer's own numbers, for the Abbey's valley (290 x 340 m) on 27 December, through the game's camera. They move with every version; a dungeon keeps its own on its page.
+1280 x 720, the renderer's own numbers, for the Abbey's valley (290 x 340 m) on 27 December, in the preview, through the game's camera, on machines without a graphics card. They move
+with every version; a dungeon keeps its own on its page.
 
 | | High: calls, triangles | Potato: calls, triangles |
 |---|---|---|
-| the first sight over all of it | 87, 0.83 million | 56, 0.36 million |
-| a court under the church | 68, 0.67 million | 43, 0.23 million |
-| the burial cavern | 22, 0.08 million | 22, 0.05 million |
-| built on a machine with four cores | 4 to 7 s | 2 to 3 s |
-| in memory while it is being built, and after | 380 MB, 190 MB | about half |
+| the first sight over all of it, mirror included | 63, 0.48 million | 56, 0.21 million |
+| the causeway | 58, 0.38 million | 51, 0.15 million |
+| the torn crossing | 47, 0.61 million | 40, 0.20 million |
+| the burial cavern | 37, 0.19 million | 37, 0.13 million |
+| built, released game, four cores of a rented machine | 5.6 s | 2.7 s |
+| script memory while it is being built, at the most; and after | 216 MB, 176 MB | not measured |
 
-**That is still too much.** The aim is 0.7 million and 3 s on High, 0.15 million on Potato, and a peak a weak machine survives. The very first picture draws the shadows of the one great
-light as well and costs once more as much.
+What holds for every dungeon: under 0.7 million on High from everywhere, under 0.15 million on Potato (**not reached yet from high places**), built in 3 s (**not reached**). The very first
+picture draws the shadows of the one great light as well and costs more, once.
+
+To weigh a place without a browser: `env.object.userData.parts` has every piece with its name, its middle, its triangles near and far and from where on it changes. Weigh before you
+leave something out: in the Abbey a third of what was drawn from the first ledge stood in cellars.
 
 - Rock, ground, masonry and pieces are one batch cut into cells of about 26 m: what is behind one is not drawn, what is far is drawn plain.
 - The mirror in the mere draws the scene a second time. `mirror: 0` where the water does not lie in the picture's middle.
 - `cell` counts by its third power in the time to build and by its square in triangles: 1 instead of 1.25 costs twice the time.
 - Lamps cost time once (building), never pictures.
+- What stands in a room with a roof is not drawn from further off than the room is wide, by itself. A work says so with `hide`, a piece too.
+- Tried and dropped: helpers that build beside the page. In a released build they needed longer than one alone, because each had to wake up and work the place out for itself.
 
 ## What holds it
 
@@ -93,4 +102,5 @@ the lens air over every floor and on every level. If it says `room: -9.0 at x, z
 Words that turned out to matter:
 - Ground asked right on its outline answers with the deep below it. Ask a hand's breadth inside (`footed` in rooms.ts, `t.at` instead of `t.height`).
 - Nothing great may lie round 0/0/0 of its own shape if it stands somewhere else: the batch measures distance from the middle of a thing. `cells.ts` sees to it for everything in a look.
+- Rock stands back behind rooms with walls, and none of its skin lies in one: it is only exact to half a metre.
 - A wall that stands closer than a metre before the next room is only as thick as there is room for it.
