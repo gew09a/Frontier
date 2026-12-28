@@ -24,6 +24,13 @@ describe('the war for the Far Shore', () => {
     await until('them to march', () => one.node('n1')!.phase === 'front' && one.roads().includes('warband'));
     await until('it to be written down', async () => (await sql(db, "select state ->> 'phase' as phase from frontline.front_nodes where id = 'n1'"))[0]?.phase === 'front' && (await sql(db, 'select id from frontline.front_convoys')).length === 1, 30_000);
     expect((await sql(db, "select text from frontline.front_history where kind = 'front'")).length).toBe(1);
+    // Somebody has been asked for something, and has said yes.
+    const log = (m: readonly { t: string }[]): string => JSON.stringify((m.filter((o) => o.t === 'tales').at(-1) as { log?: { id: string }[] } | undefined)?.log?.map((o) => o.id) ?? []);
+    one.bot.send({ t: 'dev', cmd: { k: 'teleport', x: -1359.6, z: 356.6 } });
+    const merrow = () => [...one.bot.entities.values()].find((e) => e.meta?.who === 'front:captain');
+    await until('Captain Merrow to be there', () => merrow() !== undefined && Math.hypot(one.bot.me.x + 1359.6, one.bot.me.z - 356.6) < 2, 30_000);
+    one.bot.send({ t: 'interact', id: merrow()!.id }); one.bot.send({ t: 'quest', action: 'accept', questId: 'tale:shore:muster' });
+    await until('the quest to be in the log', () => log(one.bot.messages).includes('tale:shore:muster'));
     await one.bot.close();
     a.process.kill('SIGTERM'); expect((await a.exited).code).toBe(0);
     const b = await ready(spawnServer({ DATABASE_URL: db, ...both }));
@@ -31,6 +38,7 @@ describe('the war for the Far Shore', () => {
     const two = await join(b.http);
     await until('the nine of them again', () => two.known() === 9);
     expect(two.node('n1')).toMatchObject({ phase: 'front', gro: 1 }); expect(two.roads()).toContain('warband');
+    await until('the quest to be there still', () => log(two.bot.messages).includes('tale:shore:muster'));
     expect((await sql(db, "select count(*)::int as n from frontline.quarantine"))[0]!.n).toBe(0);
   }, 240_000);
 });

@@ -51,7 +51,7 @@ export function isPosted(t: TaleDef, v: FrontNow, standsOpen: (t: TaleDef) => bo
 }
 
 export const boardId = (book: Pick<LandBook, 'land'>, node: NodeId): string => `${book.land}:board${numberOf(node)}`;
-export const boardsOf = (book: LandBook, nodes: readonly NodeDef[]): PersonRow[] => nodes.map((d) => ({ id: boardId(book, d.id), name: 'War Board', title: `What ${d.name.replace(/^The /, 'the ')} needs just now`, look: 'quest_board', node: d.id, at: 'notices', board: true, lines: ['Nothing hangs here just now that has not been done. Somebody has drawn a goat.'] }));
+export const boardsOf = (book: LandBook, nodes: readonly NodeDef[]): PersonRow[] => nodes.map((d) => ({ id: boardId(book, d.id), name: 'War Board', title: `What ${d.name.replace(/^The /, 'the ')} needs just now`, look: 'quest_board', node: d.id, at: 'notices', board: true, lines: ['Several hands, all of them in a hurry. Somebody has drawn a goat.'] }));
 
 const STUFF: readonly { good: Good; word: string }[] = [{ good: 'timber', word: 'wood' }, { good: 'iron', word: 'iron' }, { good: 'hides', word: 'hide' }, { good: 'grain', word: 'fibre' }];
 const REPEAT_MIN = 55;
