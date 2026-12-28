@@ -38,6 +38,12 @@ describe('falling', () => {
     leap(p); const cost = 1 - p.hp / p.stats.maxHp; expect(cost).toBeGreaterThan(0.1); expect(cost).toBeLessThan(0.35);
     p.hp = 2; leap(p); expect(p.state).not.toBe('dead');
   });
+  it('over the open side of a stair one falls, and is not set down', () => {
+    // Half way up, seven metres over the floor, straight out.
+    const p = dry(), stair = sheetOfTier(DEF, 'stair'), a = 0.45 * Math.PI * 2, out = [Math.sin(a), Math.cos(a)] as const; put(p, onSheet(75 + out[0] * 6, stair), -60 + out[1] * 6); run(100); const high = p.move.y; expect(high).toBeGreaterThan(5);
+    let air = 0, most = 0, y = high, seq = p.control.ackSeq; run(1800, () => { enqueueCommands(p.control, [1, 2, 3].map(() => [++seq, out[0], out[1], 0, 0] as const), world.now); if (!p.move.grounded) air++; most = Math.max(most, y - p.move.y); y = p.move.y; });
+    expect(p.move.y).toBe(0); expect(sheetOf(p.move.x)).toBe(0); expect(air).toBeGreaterThan(8); expect(most).toBeLessThan(1.6);
+  });
   it('off the causeway one goes under, and stands on it again a second later', () => {
     const p = dry(); put(p, 110, -60); run(500); goes(p, 0, 1, 700); let deepest = p.move.y;
     for (let t = 0; t < 40; t++) { run(50); deepest = Math.min(deepest, p.move.y); }
