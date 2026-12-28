@@ -9,6 +9,7 @@ import { bestTarget, createTabCycle, type TabCandidate, type TabView } from '../
 import type { Prediction } from '../net/Prediction.ts';
 import { CastPredictor } from './CastPredictor.ts';
 import { reachTo, useOf } from './interaction.ts';
+import { levelIn } from './reach.ts';
 import { WorldChannel } from './WorldChannel.ts';
 import type { EventDirector } from './combat/EventDirector.ts';
 import type { ImpactClock } from './combat/ImpactClock.ts';
@@ -80,7 +81,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     if (!me || !t) return 'noTarget';
     if (def.target === 'enemy' ? !t.hostile || t.state === 'dead' : t.hostile || t.state === 'dead') return 'badTarget';
     if (t === me) return null;
-    if (distanceTo(t) > def.range) return 'range';
+    if (distanceTo(t) > def.range || !levelIn(state.zoneDef, def.range, me, t)) return 'range';
     const world = d.world();
     const deep = me.mode === DIVING || t.mode === DIVING;
     return world && lineOfSightBlocked(world, onSheet(me.x, me.sheet), me.z, onSheet(t.x, t.sheet), t.z, deep ? me.y : undefined, deep ? t.y : undefined) ? 'los' : null;

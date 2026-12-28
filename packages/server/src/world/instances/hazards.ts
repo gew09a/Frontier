@@ -1,8 +1,8 @@
-import { forPlayers, hazardPose, hazardTouches, insideShape, pathOf, startDash, trapNow, trueDx, xFor, type HazardDef, type HazardPath, type HazardPose, type HazardRun, type TrapDef } from '@frontier/shared';
+import { LEVEL_M, forPlayers, hazardPose, hazardTouches, insideShape, pathOf, startDash, trapNow, trueDx, xFor, type HazardDef, type HazardPath, type HazardPose, type HazardRun, type TrapDef } from '@frontier/shared';
 import { applyAura } from '../../sim/combat/auras.ts';
 import { damage } from '../../sim/combat/damage.ts';
 import { nobody, type Attacker } from '../../sim/combat/model.ts';
-import { LEVEL_M, snapshotAttacker } from '../../sim/combat/rules.ts';
+import { snapshotAttacker } from '../../sim/combat/rules.ts';
 import { round2, type EnemyEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { emitAt } from '../../sim/zone.ts';
 import type { BossRun } from './bosses.ts';

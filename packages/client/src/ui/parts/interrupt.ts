@@ -28,7 +28,7 @@ export function createInterruptWatch(ui: Ui): InterruptWatch {
       }
       const me = state.me;
       const ready = !!def && !!me && me.state !== 'dead' && !!state.self?.known[def.id] && state.cooldownEnd(def.id) <= srv;
-      far = ready && outOfRange(def!, me!, state.target);
+      far = ready && outOfRange(def!, me!, state.target, state.zoneDef);
       key = ready ? keyOfEntry(state.bar, def!.id, ui.key) : '';
     },
   };
