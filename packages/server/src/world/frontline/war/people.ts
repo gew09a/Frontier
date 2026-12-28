@@ -1,5 +1,5 @@
 import { CELL_M, resolveCollisions, type EnemyId } from '@frontier/shared';
-import { WAR, foeFor, captainOf, layout, layoutBuilt, layoutKey, levelAt, muster, nodeOf, seenOf, type FrontFoe, type NodeId } from '@frontier/shared/frontline';
+import { foeFor, captainOf, layout, layoutBuilt, layoutKey, levelOf, muster, nodeOf, seenOf, type FrontFoe, type NodeId } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { createNpc } from '../../../sim/entities.ts';
 import { stir, type CellFigure, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
@@ -59,10 +59,10 @@ const into = <T>(m: Map<number, T[]>, x: number, z: number, v: T): void => { con
 function sort(f: FrontWar, s: Site): Sorted {
   const known = sorted.get(s);
   if (known) return known;
-  const out: Sorted = { spawns: new Map(), figures: new Map() }, l = s.layout!, d = nodeOf(f.plan, s.id), { tier } = s.wire, level = levelAt(d.ring, tier);
+  const out: Sorted = { spawns: new Map(), figures: new Map() }, l = s.layout!, d = nodeOf(f.plan, s.id), { tier } = s.wire, level = levelOf(f.plan, s.id, tier);
   const foe = (key: string, camp: number | 'captain', man: number, role: Parameters<typeof foeFor>[0], x: number, z: number, roam: number, pair = 0, more: Partial<CellSpawn> = {}): void => {
     const captain = role === 'captain';
-    into(out.spawns, x, z, { key, front: s.id, camp_: camp, man, enemy: (captain ? captainOf(d) : foeFor(role, level, luckOf(`${s.id}${key}`))) as EnemyId, x, z, level: captain ? level + 1 : level, roam, respawnMs: role === 'folk' || role === 'dog' ? FOLK_BACK_MS : camp === 'captain' && !captain ? GUARD_BACK_MS : NEVER_MS, ...more, ...({ camp: pair }), ...(captain ? { captain: true as const } : {}) });
+    into(out.spawns, x, z, { key, front: s.id, camp_: camp, man, enemy: (captain ? captainOf(d) : foeFor(role, level, luckOf(`${d.seed}${key}`))) as EnemyId, x, z, level: captain ? level + 1 : level, roam, respawnMs: role === 'folk' || role === 'dog' ? FOLK_BACK_MS : camp === 'captain' && !captain ? GUARD_BACK_MS : NEVER_MS, ...more, ...({ camp: pair }), ...(captain ? { captain: true as const } : {}) });
   };
   const byCamp = new Map<number, FrontFoe[]>();
   for (const q of l.foes) {
@@ -85,15 +85,15 @@ function sort(f: FrontWar, s: Site): Sorted {
 
   // Where their camps were, others move in as soon as the army has gone: what bites, what steals, and in the old stones what will not lie still.
   if (s.wire.phase === 'pacified') d.camps.forEach((c, i) => {
-    const kind = AFTER[(i + Math.floor(luckOf(s.id) * AFTER.length)) % AFTER.length]!;
-    kind.forEach((enemy, k) => { const a = k * 2.399963 + i, r = 4 + k * 3.4, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r; into(out.spawns, x, z, { key: `calm${i}.${k}`, front: s.id, camp_: 'captain', man: 0, enemy, x, z, level: WAR.level[d.ring]! + (d.ring === 0 ? 0 : k % 2), roam: 7, respawnMs: CALM_BACK_MS, ...({ camp: i * 100 + (k >> 1) + 1 }) }); });
+    const kind = AFTER[(i + Math.floor(luckOf(d.seed) * AFTER.length)) % AFTER.length]!;
+    kind.forEach((enemy, k) => { const a = k * 2.399963 + i, r = 4 + k * 3.4, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r; into(out.spawns, x, z, { key: `calm${i}.${k}`, front: s.id, camp_: 'captain', man: 0, enemy, x, z, level: levelOf(f.plan, s.id, 0) + (d.ring === 0 ? 0 : k % 2), roam: 7, respawnMs: CALM_BACK_MS, ...({ camp: i * 100 + (k >> 1) + 1 }) }); });
   });
 
   const figure = (key: string, x: number, z: number, yaw: number, name: string, body: string, role: Role, more: (e: ReturnType<typeof createNpc>) => void = () => {}): void => into(out.figures, x, z, {
     key: `${s.id}/${key}`, make: (zone) => { const at = resolveCollisions(zone.collision, x, z, 0.4), e = createNpc(zone.nextId(), role.job === 'soldier' ? 'guard' : 'person', name, null, at.x, at.z, yaw, zone.collision, { body }); more(e); return giveRole(e, role); },
   });
-  for (const q of l.people) figure(q.key, q.x, q.z, q.yaw, nameOfPerson(s.id, q.key), q.look, { job: q.key === 'yardmaster' ? 'yard' : 'folk', node: s.id, key: q.key }, (e) => { if (q.doing !== 'stand' && q.doing !== 'lie' && q.doing !== 'carry' && q.doing !== 'guard') e.doing = q.doing; });
-  l.posts.slice(0, s.wire.gar).forEach((q, i) => figure(`post.${q.key}`, q.x, q.z, q.yaw, nameOfPerson(s.id, `post.${q.key}`), SOLDIERS[i % SOLDIERS.length]!, { job: 'soldier', node: s.id, key: q.key }, (e) => { f.soldiers.set(e.id, freshSoldier({ post: { x: e.move.x, z: e.move.z, yaw: q.yaw }, route: q.route ?? null, node: s.id, convoy: null })); }));
+  for (const q of l.people) figure(q.key, q.x, q.z, q.yaw, nameOfPerson(d.seed, q.key), q.look, { job: q.key === 'yardmaster' ? 'yard' : 'folk', node: s.id, key: q.key }, (e) => { if (q.doing !== 'stand' && q.doing !== 'lie' && q.doing !== 'carry' && q.doing !== 'guard') e.doing = q.doing; });
+  l.posts.slice(0, s.wire.gar).forEach((q, i) => figure(`post.${q.key}`, q.x, q.z, q.yaw, nameOfPerson(d.seed, `post.${q.key}`), SOLDIERS[i % SOLDIERS.length]!, { job: 'soldier', node: s.id, key: q.key }, (e) => { f.soldiers.set(e.id, freshSoldier({ post: { x: e.move.x, z: e.move.z, yaw: q.yaw }, route: q.route ?? null, node: s.id, convoy: null })); }));
   // What one can do something with: the banner of whoever has it, the stores, the shrine. A thing of the layout stands there already; this is only what F finds.
   for (const q of l.things) if (q.kind === 'banner' || q.kind === 'stores' || q.kind === 'shrine' || q.kind === 'board') thing(q.key, q.kind, q.x, q.z, q.yaw);
   if (s.wire.phase === 'contested' && !s.wire.keeping && !s.wire.fight?.planted) thing('banner', 'banner', d.banner.x, d.banner.z, d.banner.yaw);

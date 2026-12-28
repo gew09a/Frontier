@@ -1,11 +1,11 @@
-import { FRONT_PLAN, frontCell } from '@frontier/shared/frontline';
+import { FRONT_HOME, FRONT_PLAN, frontCell } from '@frontier/shared/frontline';
 import { structureFeed } from '../env/continent/feed.ts';
 import { marvels } from '../env/continent/marvels.ts';
 import { createAloft } from './aloft.ts';
 
 /** What stands on the Far Shore for good (shared/frontline/install.ts), for the picture; its walls and clearings come with the land. */
 export function showStanding(): void {
-  const home = FRONT_PLAN.nodes[0]!.banner, yards = [{ x: home.x, z: home.z, r: 20, grade: 0.46 }, { x: FRONT_PLAN.portal.x, z: FRONT_PLAN.portal.z, r: 12, grade: 0.5 }];
+  const home = FRONT_HOME.banner, yards = [{ x: home.x, z: home.z, r: 20, grade: 0.46 }, { x: FRONT_PLAN.portal.x, z: FRONT_PLAN.portal.z, r: 12, grade: 0.5 }];
   structureFeed.add({ id: 'front standing', structures: (cx, cz) => frontCell(cx, cz).structures, clears: (cx, cz) => frontCell(cx, cz).clears, yards: () => yards });
   marvels.add(createAloft());
 }

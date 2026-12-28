@@ -3,7 +3,8 @@ import type { LayoutMore } from './layouts/index.ts';
 import type { Ready } from './places/types.ts';
 import { stillStand, whyInside } from './rules.ts';
 import type { War } from './state.ts';
-import { NODE_IDS, type ConvoyKind, type FrontPlan, type Good, type Growth, type NodeId, type NodeState, type Phase, type PlotKind } from './types.ts';
+import { idsOf } from './theatre.ts';
+import type { ConvoyKind, FrontPlan, Good, Growth, LandId, NodeId, NodeState, Phase, PlotKind } from './types.ts';
 
 /** The war on the wire. What a node looks like is laid out from this on both sides (`seenOf`), so that they bump into the same walls: numbers are rounded here and nowhere else. */
 export interface WireNode {
@@ -17,9 +18,11 @@ export interface WireNode {
   /** In its own yard something is loaded for somebody else, so far. */ yard?: number;
 }
 export interface WireConvoy { id: number; kind: ConvoyKind; ours: boolean; from: NodeId; via: readonly NodeId[]; /** Metres along the present way, and m/s; 0: they stand. */ at: number; mps: number; men: number; /** Somebody has come out of the bushes. */ beset?: true; /** Theirs: they come to fight. */ hostile?: true; hurt?: number }
+/** A land as a whole. */
+export interface WireLand { id: LandId; /** 0 to 100. */ alert: number; /** Its main place is ours. */ won?: true }
 export type FrontServerMsg =
-  /** `full`: all nine, when somebody comes in; then those that have changed. */
-  | { t: 'front'; full: boolean; nodes: WireNode[]; alert: number; won?: true }
+  /** `full`: every node of every land, when somebody comes in; then those that have changed. The lands are always all of them. */
+  | { t: 'front'; full: boolean; nodes: WireNode[]; lands: WireLand[] }
   /** Always all of them. */
   | { t: 'convoys'; list: WireConvoy[] };
 
@@ -29,7 +32,7 @@ const part = (v: number): number => Math.floor(v * 50 + 1e-6) / 50;
 const whole = <K extends string>(m: Partial<Record<K, number>>, f: (v: number) => number): Partial<Record<K, number>> => Object.fromEntries(Object.entries(m).flatMap(([k, v]) => { const n = f(v as number); return n > 0 ? [[k, n]] : []; })) as Partial<Record<K, number>>;
 
 export function wireNode(plan: FrontPlan, w: War, id: NodeId): WireNode {
-  const n = w.nodes[id], c = n.contest, l = n.loading, inside = n.phase === 'enemy' && n.captain === 'hidden' ? whyInside(plan, w, id) : null, stand = inside ? stillStand(plan, w, id) : 0, yard = Math.max(-1, ...NODE_IDS.map((o) => { const q = w.nodes[o].loading; return q && q.from === id && q.convoy === null ? part(q.done) : -1; }));
+  const n = w.nodes[id], c = n.contest, l = n.loading, inside = n.phase === 'enemy' && n.captain === 'hidden' ? whyInside(plan, w, id) : null, stand = inside ? stillStand(plan, w, id) : 0, yard = Math.max(-1, ...idsOf(plan).map((o) => { const q = w.nodes[o].loading; return q && q.from === id && q.convoy === null ? part(q.done) : -1; }));
   return {
     id, phase: n.phase, cap: n.captain, camps: n.camps.map((q) => Math.ceil(q.men)), full: n.camps[0]?.full ?? 0, tier: tierAt(plan, w, id), ...(n.ready ? { rdy: n.ready } : {}), gar: Math.ceil(n.garrison - 1e-6), gro: n.growth, goods: whole(n.goods, Math.floor), plots: whole(n.plots, part),
     ...(inside ? { inside } : {}), ...(stand > 0 ? { stand } : {}),
@@ -39,6 +42,7 @@ export function wireNode(plan: FrontPlan, w: War, id: NodeId): WireNode {
     ...(yard >= 0 ? { yard } : {}),
   };
 }
+export const wireLands = (w: War): WireLand[] => Object.entries(w.lands).map(([id, l]) => ({ id, alert: Math.round(l.alert), ...(l.wonAt !== null ? { won: true as const } : {}) }));
 /** The same without what only counts down: whoever compares two of them wants to know whether anything has happened. */
 export const gist = (n: WireNode): string => JSON.stringify({ ...n, fight: n.fight && { ...n.fight, next: 0 }, load: n.load && { ...n.load, ms: 0 } });
 export const wireConvoys = (w: War): WireConvoy[] => w.convoys.map((c) => ({

@@ -4,18 +4,14 @@ import type { Structure, StructureKind } from '../frontier/layout.ts';
 import { FOOTPRINTS } from '../frontier/layout.ts';
 import { hashString } from '../rng.ts';
 import { standing } from './install.ts';
-import { FRONT_NODES, FRONT_WAYS, FRONT_WILDS } from './plan.ts';
-import type { NodeId } from './types.ts';
+import { FRONT_NODES, FRONT_PLAN, FRONT_WAYS, FRONT_WILDS } from './plan.ts';
+import { nodeOf } from './theatre.ts';
+import type { WaysideDef } from './types.ts';
 
 /**
- * What lies between the nodes. Halfway along every road stands one thing from before the war that one remembers the road by, and off the roads the
+ * What lies between the nodes. Halfway along every road stands one thing from before the war that one remembers the road by (which one: lands/), and off the roads the
  * places of the wild look like what they are: a den, a ruin, a hoard, ground on which the sky has torn before. All of it is out of the kit.
  */
-type Way = readonly [a: NodeId, b: NodeId, kind: StructureKind, s?: number];
-const BY_ROAD: readonly Way[] = [
-  ['n0', 'n1', 'wreck_prow', 1.5], ['n0', 'n2', 'tusk_pair'], ['n1', 'n2', 'colossus_feet'], ['n1', 'n3', 'obelisk', 1.2], ['n2', 'n4', 'threaded_rock'], ['n2', 'n5', 'antler_seat'], ['n3', 'n5', 'horn_arch'],
-  ['n3', 'n6', 'hammer_rock'], ['n4', 'n5', 'seated_giant'], ['n4', 'n7', 'moss_chair'], ['n5', 'n7', 'verse_cairn'], ['n6', 'n7', 'helmet_nest'], ['n6', 'n8', 'hung_stones'], ['n7', 'n8', 'wall_throne'],
-];
 const reachOf = (kind: StructureKind, s = 1): number => { const f = FOOTPRINTS[kind]; return f.k === 'circle' ? f.r * s : f.k === 'box' || f.k === 'gate' ? hypot(f.hx, f.hz) : 4; };
 /** Dry, off the road, on ground that is level enough for it, and in nobody's camp. Null: not here. */
 function uneven(x: number, z: number, r: number): number | null {
@@ -25,17 +21,17 @@ function uneven(x: number, z: number, r: number): number | null {
   let lo = Infinity, hi = -Infinity; for (let i = 0; i < 12; i++) { const px = x + sin(i * 0.5236) * (r + 1), pz = z + cos(i * 0.5236) * (r + 1); if (waterAt(px, pz)) return null; const h = contHeight(px, pz); if (h < lo) lo = h; if (h > hi) hi = h; }
   return hi - lo;
 }
-function byRoad([a, b, kind, s = 1]: Way): Structure | null {
-  const p = FRONT_WAYS.find((w) => w.a === a && w.b === b)!.points, r = reachOf(kind, s); let best: Structure | null = null, least = 3.2;
+function byRoad({ a, b, kind: what, s = 1 }: WaysideDef): Structure | null {
+  const kind = what as StructureKind, p = FRONT_WAYS.find((w) => w.a === a && w.b === b)!.points, r = reachOf(kind, s); let best: Structure | null = null, least = 3.2;
   for (let i = Math.round(p.length * 0.3); i < p.length * 0.72; i++) for (const side of [-1, 1]) for (const off of [r + 7, r + 12, r + 18, r + 25]) {
     const q = p[i]!, n = p[i + 1]!, l = hypot(n[0] - q[0], n[1] - q[1]) || 1, x = q[0] + ((n[1] - q[1]) / l) * off * side, z = q[1] - ((n[0] - q[0]) / l) * off * side, u = uneven(x, z, r); if (u === null) continue;
     // Halfway is best, level ground is worth a detour, and near the road one sees it whole.
-    const cost = u + 0.02 * off + 2.4 * Math.abs(i / p.length - 0.5); if (cost < least) { least = cost; best = { kind, x, z, yaw: atan2(q[0] - x, q[1] - z), s, seed: hashString(`wayside ${a} ${b}`) }; }
+    const cost = u + 0.02 * off + 2.4 * Math.abs(i / p.length - 0.5); if (cost < least) { least = cost; best = { kind, x, z, yaw: atan2(q[0] - x, q[1] - z), s, seed: hashString(`wayside ${nodeOf(FRONT_PLAN, a).seed} ${nodeOf(FRONT_PLAN, b).seed}`) }; }
   }
   return best;
 }
 standing('wayside', () => {
-  const structures = BY_ROAD.flatMap((w) => byRoad(w) ?? []);
+  const structures = FRONT_PLAN.lands.flatMap((l) => l.wayside).flatMap((w) => byRoad(w) ?? []);
   return { structures, clears: structures.map((q) => ({ x: q.x, z: q.z, r: reachOf(q.kind, q.s) + 5 })) };
 });
 

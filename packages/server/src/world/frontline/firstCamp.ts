@@ -1,5 +1,5 @@
 import { CELL_M } from '@frontier/shared';
-import { CAMP_FOLK, FRONT_PLAN } from '@frontier/shared/frontline';
+import { CAMP_FOLK, FRONT_HOME, FRONT_PLAN } from '@frontier/shared/frontline';
 import { createNpc } from '../../sim/entities.ts';
 import { addLife } from '../../sim/regions.ts';
 import type { FrontPart } from './settle.ts';
@@ -10,7 +10,7 @@ const PEACE_M = 75;
 export const firstCamp: FrontPart = {
   id: 'first camp',
   settle(zone) {
-    const home = FRONT_PLAN.nodes[0]!;
+    const home = FRONT_HOME;
     zone.safe = [{ node: null, x: home.banner.x, z: home.banner.z, r: PEACE_M, town: true }, { node: null, x: FRONT_PLAN.portal.x, z: FRONT_PLAN.portal.z, r: 30, town: true }];
     addLife(zone, {
       id: 'first camp',

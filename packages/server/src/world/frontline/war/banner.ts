@@ -1,5 +1,5 @@
 import { ENEMIES, type EnemyId } from '@frontier/shared';
-import { foeFor, levelAt, linkBetween, muster, nodeOf, pointOn, tierAt, type NodeId } from '@frontier/shared/frontline';
+import { foeFor, levelOf, linkBetween, muster, nodeOf, pointOn, tierAt, type NodeId } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { createEnemy, type EnemyEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity } from '../../../sim/zone.ts';
@@ -29,7 +29,7 @@ export function tendBanner(f: FrontWar, id: NodeId): { foes: number; friends: nu
   return { foes, friends };
 }
 function send(f: FrontWar, id: NodeId, i: number, of: number, from: readonly NodeId[]): void {
-  const { zone, plan } = f, d = nodeOf(plan, id), side = from[i % Math.max(1, from.length)], l = side ? linkBetween(plan, side, id) : null, tier = tierAt(plan, f.war, id), level = levelAt(Math.max(1, d.ring), tier);
+  const { zone, plan } = f, d = nodeOf(plan, id), side = from[i % Math.max(1, from.length)], l = side ? linkBetween(plan, side, id) : null, tier = tierAt(plan, f.war, id), level = levelOf(plan, id, tier);
   const way: { x: number; z: number }[] = [];
   if (l) for (let m = FROM_M; m > 8; m -= 12) { const p = pointOn(plan, l.way, side!, l.length - m); way.push({ x: p.x, z: p.z }); }
   else { const a = d.captain.yaw + Math.PI + (i % 3) * 0.4; way.push({ x: d.x + Math.sin(a) * FROM_M, z: d.z + Math.cos(a) * FROM_M }); }

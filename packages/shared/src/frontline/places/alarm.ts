@@ -1,6 +1,7 @@
 import type { News } from '../news.ts';
 import { linksOf, route } from '../paths.ts';
-import { isOurs, nodeOf, type NodeWar, type War } from '../state.ts';
+import { isOurs, type NodeWar, type War } from '../state.ts';
+import { depthOf, nodeOf } from '../theatre.ts';
 import { WAR } from '../tuning.ts';
 import type { FrontPlan, NodeId } from '../types.ts';
 
@@ -39,7 +40,7 @@ export function rouse(s: Rousing, id: NodeId, n: NodeWar): void {
     : n.ready === 2 && w.online > 0 && now - n.readyAt >= ROUSE.besiegedAfter[ring]! && linksOf(plan, id).some((l) => nodeOf(plan, l.to).ring > 0 && isOurs(w.nodes[l.to]) && w.nodes[l.to].growth >= 2);
   if (!want) return;
   const theirs = (o: NodeId): boolean => w.nodes[o].phase === 'enemy', men = ROUSE.party[ring]!, spare = (o: NodeId): number => (w.budget[o] ?? 0) - WAR.troops.most[nodeOf(plan, o).ring]! * ROUSE.keeps;
-  const from = plan.nodes.filter((o) => o.id !== id && o.ring >= Math.max(2, ring) && theirs(o.id) && spare(o.id) >= men).map((o) => ({ id: o.id, ring: o.ring, way: route(plan, o.id, id, theirs) })).filter((q) => q.way).sort((a, b) => a.way!.length - b.way!.length || b.ring - a.ring)[0];
+  const deep = depthOf(plan, id), from = plan.nodes.filter((o) => { const d = depthOf(plan, o.id); return o.id !== id && (d > deep || (d === deep && ring >= 2)) && theirs(o.id) && spare(o.id) >= men; }).map((o) => ({ id: o.id, deep: depthOf(plan, o.id), way: route(plan, o.id, id, theirs) })).filter((q) => q.way).sort((a, b) => a.way!.length - b.way!.length || b.deep - a.deep)[0];
   // Nobody to send: they stay as awake as they are.
   if (!from) { n.readyAt = now - (n.ready === 1 ? ROUSE.heldAfter : ROUSE.besiegedAfter)[ring]! + ROUSE.again; return; }
   w.budget[from.id]! -= men; n.column = s.march(from.id, from.way!, men);

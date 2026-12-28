@@ -46,6 +46,8 @@ edge, paving by its name (world/masses.ts, `PAVINGS`), parapets and kerbs, walls
 **A sky that goes away.** `sky.opens` names a stopped clock of the data and its phases, the last of them a very long one. When an act starts it, what hangs in the river lets go of its lead (it hails), goes up, the water draws back to one side like a curtain, and behind it is an evening with
 its own light and air, and swallows. All of it follows from the clock (`world/evening.ts`, `hourOf`): everybody sees the same, whoever comes later finds the evening. In the preview: `&after=90`, so many seconds after it was started.
 
+**Out of carved parts:** all of this is laid with the parts of the kit where there are any (docs/models.md, Dungeons). Look at a place once with `&models=0` and once on Potato: there it has to stand without them.
+
 ## Building by hand
 
 A work gets a mason (`world/mason.ts`): `at` (a frame of its own), `quad`, `box`, `beam`, `round`, `draw` (a profile along a line), `facet`, `fallen` (a stone that lies as it fell).

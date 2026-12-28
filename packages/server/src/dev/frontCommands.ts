@@ -1,4 +1,4 @@
-import { NODE_IDS, READY_WORDS, TIER_WORDS, etaOf, newWar, nodeOf, tierOf, type NodeId } from '@frontier/shared/frontline';
+import { READY_WORDS, TIER_WORDS, etaOf, homeOf, isNode, landDef, landOf, newWar, nodeId, nodeOf, roadsTo, tierOf, type LandDef, type NodeId } from '@frontier/shared/frontline';
 import type { FrontDevCommand } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
@@ -10,11 +10,17 @@ import { lendHand, warIn, type FrontWar } from '../world/frontline/war/state.ts'
 type Answer = { ok: boolean; text: string };
 const no = (text: string): Answer => ({ ok: false, text }), yes = (text: string): Answer => ({ ok: true, text });
 
+const plain = (s: string): string => s.toLowerCase().replace(/['’]/g, '').replace(/[_-]+/g, ' ').replace(/^the /, '').trim();
+const nearest = (f: FrontWar, p: PlayerEntity): NodeId => [...f.plan.nodes].sort((a, b) => Math.hypot(a.x - p.move.x, a.z - p.move.z) - Math.hypot(b.x - p.move.x, b.z - p.move.z))[0]!.id;
+/** The one I stand at; `3` or `n3`: of the land I stand in; `shore.3`; or by its name, wherever it is. */
 function which(f: FrontWar, p: PlayerEntity, id: string | undefined): NodeId | null {
-  if (id === undefined) return [...f.plan.nodes].sort((a, b) => Math.hypot(a.x - p.move.x, a.z - p.move.z) - Math.hypot(b.x - p.move.x, b.z - p.move.z))[0]!.id;
-  const plain = (s: string): string => s.toLowerCase().replace(/['’]/g, '').replace(/[_-]+/g, ' ').replace(/^the /, '').trim(), key = plain(id);
-  return NODE_IDS.find((n) => n === key || n === `n${key}`) ?? f.plan.nodes.find((n) => plain(n.name) === key)?.id ?? f.plan.nodes.find((n) => plain(n.name).includes(key))?.id ?? null;
+  const here = nearest(f, p);
+  if (id === undefined) return here;
+  const key = plain(id), n = /^n?(\d{1,2})$/.exec(key), by = n ? nodeId(landOf(here), Number(n[1])) : id.toLowerCase();
+  return isNode(f.plan, by) ? by : f.plan.nodes.find((o) => plain(o.name) === key)?.id ?? f.plan.nodes.find((o) => plain(o.name).includes(key))?.id ?? null;
 }
+/** The land I stand in, or the one named. */
+const whichLand = (f: FrontWar, p: PlayerEntity, id: string | undefined): LandDef => f.plan.lands.find((l) => id !== undefined && (l.id === id.toLowerCase() || plain(l.name) === plain(id))) ?? landDef(f.plan, landOf(nearest(f, p)));
 const minutes = (ms: number): string => (ms < 90_000 ? `${Math.round(ms / 1000)} s` : `${Math.round(ms / 60_000)} min`);
 function describe(f: FrontWar, id: NodeId): string {
   const n = f.war.nodes[id], c = n.contest, l = n.loading;
@@ -25,14 +31,17 @@ export function runFrontCommand(world: World, p: PlayerEntity, cmd: FrontDevComm
   const zone = zoneOf(world, p), f = warIn(zone);
   if (!f) return no('There is no such war here. It is in the other world: The Crossing.');
   if (cmd.k === 'node') {
-    if (cmd.do === 'list') return yes(`Alert ${Math.round(f.war.alert)} (${TIER_WORDS[tierOf(f.war.alert)]}). ${NODE_IDS.map((id) => describe(f, id)).join('. ')}${f.war.convoys.length ? `. On the road: ${f.war.convoys.map((c) => `${c.kind} from ${nodeOf(f.plan, c.from).name} to ${nodeOf(f.plan, c.to).name}, ${minutes(etaOf(f.plan, c) * 1000)}`).join('; ')}` : ''}`);
+    if (cmd.do === 'list') {
+      const l = whichLand(f, p, cmd.id), alert = f.war.lands[l.id]!.alert, on = f.war.convoys.map((c) => `${c.kind} from ${nodeOf(f.plan, c.from).name} to ${nodeOf(f.plan, c.to).name}, ${minutes(etaOf(f.plan, c) * 1000)}`), more = f.plan.lands.filter((o) => o !== l);
+      return yes(`${l.name} (${l.id}), alert ${Math.round(alert)}: ${TIER_WORDS[tierOf(alert)]}. ${l.nodes.map((n) => describe(f, n.id)).join('. ')}${on.length ? `. On the road: ${on.join('; ')}` : ''}${more.length ? `. Other lands: ${more.map((o) => o.id).join(', ')}` : ''}`);
+    }
     const id = which(f, p, cmd.id);
-    if (!id) return no('There is no such node: a number from 0 to 8, or its name.');
+    if (!id) return no('There is no such node: its number in this land, <land>.<number>, or its name.');
     const d = nodeOf(f.plan, id), n = f.war.nodes[id];
     switch (cmd.do) {
       case 'goto': {
         // Down the road by which one comes, with a view of it. At one of ours: in the yard.
-        const way = f.plan.ways.find((w) => (w.a === id || w.b === id) && (w.a < id || w.b < id)) ?? f.plan.ways.find((w) => w.a === id || w.b === id)!, pts = way.a === id ? way.points : [...way.points].reverse(), out = n.phase === 'enemy' ? 95 : 16, at = pts.find(([x, z]) => Math.hypot(x - d.x, z - d.z) > out) ?? pts.at(-1)!;
+        const home = homeOf(f.plan).id, way = f.plan.ways.filter((w) => w.a === id || w.b === id).map((w) => ({ w, far: roadsTo(f.plan, w.a === id ? w.b : w.a, (o) => o === home) })).sort((a, b) => a.far - b.far)[0]!.w, pts = way.a === id ? way.points : [...way.points].reverse(), out = n.phase === 'enemy' ? 95 : 16, at = pts.find(([x, z]) => Math.hypot(x - d.x, z - d.z) > out) ?? pts.at(-1)!;
         setOut(zone, { player: p, to: zone.def.id, at: { x: at[0], z: at[1], yaw: Math.atan2(d.x - at[0], d.z - at[1]) } });
         return yes(describe(f, id));
       }
@@ -44,7 +53,7 @@ export function runFrontCommand(world: World, p: PlayerEntity, cmd: FrontDevComm
     return yes(describe(f, id));
   }
   switch (cmd.do) {
-    case 'alert': act(f, { t: 'alert', n: Math.min(100, cmd.n ?? 50) }); return yes(`Alert ${Math.round(f.war.alert)}: ${TIER_WORDS[tierOf(f.war.alert)]}.`);
+    case 'alert': { const l = whichLand(f, p, cmd.id); act(f, { t: 'alert', n: Math.min(100, cmd.n ?? 50), land: l.id }); const n = f.war.lands[l.id]!.alert; return yes(`${l.name}, alert ${Math.round(n)}: ${TIER_WORDS[tierOf(n)]}.`); }
     case 'fast': f.fast = Math.max(1, Math.min(60, cmd.n ?? 10)); return yes(f.fast === 1 ? 'The war takes its time again.' : `The war runs ${f.fast} times as fast, and so do the wagons. /war fast 1 and it is as it was.`);
     case 'reset': f.war = { ...newWar(f.plan, f.war.now, zone.tick), ids: f.war.ids }; f.fast = 1; return yes('The first morning again.');
     case 'raid': { const c = f.war.convoys.find((o) => o.ours && !o.ambush); if (!c) return no('No wagon is on the road.'); act(f, { t: 'raid', convoy: c.id }); return yes(`They are waiting for the ${c.kind === 'pioneers' ? 'pioneers' : 'wagon'} to ${nodeOf(f.plan, c.to).name}, twenty-five metres on.`); }

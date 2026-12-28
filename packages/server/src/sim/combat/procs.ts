@@ -12,7 +12,7 @@ import { snapshotAttacker } from './rules.ts';
 export interface TriggerContext { abil: string | null; school?: School; target: Entity | null; /** Of healing: how much. */ amount?: number }
 
 export function trigger(zone: Zone, p: PlayerEntity, on: Trigger, ctx: TriggerContext): void {
-  const { procs } = talentMods(p.talents);
+  const { procs } = talentMods(p.build.talents);
   if (procs.length === 0 || p.state === 'dead') return;
   for (const proc of procs) {
     if (proc.on !== on || (proc.of && !(ctx.abil !== null && proc.of.includes(ctx.abil))) || (proc.schools && !(ctx.school && proc.schools.includes(ctx.school)))) continue;

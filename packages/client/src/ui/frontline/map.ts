@@ -1,5 +1,5 @@
 import { CONTINENT_BOUNDS as B } from '@frontier/shared';
-import { FRONT_PLAN, NODE_IDS, TIER_WORDS, tierOf, type NodeId } from '@frontier/shared/frontline';
+import { FRONT_PLAN, TIER_WORDS, isSeat, nodeOf, tierOf, type NodeId } from '@frontier/shared/frontline';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import type { Ui } from '../ui.ts';
@@ -9,7 +9,7 @@ import { PHASE_WORDS, boardOf, convoyAt, convoyLine, convoyName, isOurs, nodeNam
 export interface FrontLayer { refresh(now: number): void; place(toX: (x: number) => number, toY: (z: number) => number, k: number, inside: (x: number, y: number) => boolean): void }
 const NS = 'http://www.w3.org/2000/svg';
 const SIZE: readonly number[] = [30, 24, 25, 26, 34];
-const icon = (id: NodeId, ours: boolean, staging: boolean, fight: boolean): string => iconClass('mk', fight ? 'march' : ours ? 'free_fort' : staging ? 'grow' : id === 'n8' ? 'host_stronghold' : 'host_fort');
+const icon = (id: NodeId, ours: boolean, staging: boolean, fight: boolean): string => iconClass('mk', fight ? 'march' : ours ? 'free_fort' : staging ? 'grow' : isSeat(nodeOf(FRONT_PLAN, id)) ? 'host_stronghold' : 'host_fort');
 
 export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pins: HTMLElement, tell: (id: NodeId | null) => void): FrontLayer {
   const { state } = ui.g, svg = document.createElementNS(NS, 'svg');
@@ -57,21 +57,28 @@ export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
   };
 }
 
-/** Beside the map: how awake they are, everybody on the road, and all nine with what is going on there. */
+/** Beside the map: everybody on the road, then land after land how awake they are and how each node stands. */
 export function drawFront(ui: Ui, into: HTMLElement, look: (x: number, z: number) => void): void {
   const f = ui.g.state.front, now = performance.now();
   if (!f) return;
-  h('h3', 'mp__h', into, { text: f.won ? 'The land is ours' : 'The war' });
-  const fill = div('war__fill', div('war__held', into)); fill.style.width = `${f.alert}%`;
-  div('war__word', into, `They are ${['hardly awake', 'awake', 'on the march', 'coming with everything'][tierOf(f.alert)]!}. ${TIER_WORDS[tierOf(f.alert)]}, for now.`);
   const row = (cls: string, art: string, head: string, sub: string, x: number, z: number): void => { const b = h('button', `mp__row land__row ${cls}`, into, { type: 'button' }); keepFocusOut(b); div(`mp__icon ${art}`, b); const t = div('', b); div('mp__name', t, head); div('mp__sub', t, sub); b.addEventListener('click', () => { look(x, z); }); };
-  for (const c of [...f.convoys].sort((a, b) => Number(a.kind === 'supply') - Number(b.kind === 'supply'))) if (c.ours || c.hostile) { const p = convoyAt(f, c, now); row(`war__row ${c.ours ? 'is-free' : 'war__march'}`, iconClass('mk', c.ours ? 'wagon' : 'march'), convoyName(c), convoyLine(f, c, now), p.x, p.z); }
-  h('h3', 'mp__h', into, { text: 'The land' });
-  for (const id of NODE_IDS) { const n = f.nodes.get(id), d = FRONT_PLAN.nodes.find((q) => q.id === id)!; if (n) row(`war__row ${isOurs(n) ? 'is-free' : ''}`, icon(id, isOurs(n), n.phase === 'staging', !!n.fight), d.name, `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. ${boardOf(f, n, now).line}`, d.x, d.z); }
+  const parties = [...f.convoys].filter((c) => c.ours || c.hostile).sort((a, b) => Number(a.kind === 'supply') - Number(b.kind === 'supply'));
+  if (parties.length) h('h3', 'mp__h', into, { text: 'On the road' });
+  for (const c of parties) { const p = convoyAt(f, c, now); row(`war__row ${c.ours ? 'is-free' : 'war__march'}`, iconClass('mk', c.ours ? 'wagon' : 'march'), convoyName(c), convoyLine(f, c, now), p.x, p.z); }
+  for (const l of FRONT_PLAN.lands) {
+    const s = f.lands.find((o) => o.id === l.id); if (!s) continue;
+    h('h3', 'mp__h', into, { text: l.name });
+    if (s.won) div('war__word', into, 'This land is ours.');
+    else {
+      const fill = div('war__fill', div('war__held', into)); fill.style.width = `${s.alert}%`;
+      div('war__word', into, `They are ${['hardly awake', 'awake', 'on the march', 'coming with everything'][tierOf(s.alert)]!}. ${TIER_WORDS[tierOf(s.alert)]}, for now.`);
+    }
+    for (const d of l.nodes) { const n = f.nodes.get(d.id); if (n) row(`war__row ${isOurs(n) ? 'is-free' : ''}`, icon(d.id, isOurs(n), n.phase === 'staging', !!n.fight), d.name, `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. ${boardOf(f, n, now).line}`, d.x, d.z); }
+  }
 }
 /** One node, under the pointer. */
 export function drawNode(ui: Ui, id: NodeId, title: HTMLElement, band: HTMLElement, blurb: HTMLElement, list: HTMLElement): void {
-  const f = ui.g.state.front, n = f?.nodes.get(id), d = FRONT_PLAN.nodes.find((q) => q.id === id)!;
+  const f = ui.g.state.front, n = f?.nodes.get(id), d = nodeOf(FRONT_PLAN, id);
   title.textContent = nodeName(id); band.className = 'land__band'; blurb.textContent = d.blurb; list.replaceChildren();
   if (!f || !n) return;
   band.textContent = `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. Gives ${d.good}`;

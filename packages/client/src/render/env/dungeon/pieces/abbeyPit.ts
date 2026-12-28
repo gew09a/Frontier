@@ -1,7 +1,8 @@
 import { block, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { skin, type Detail } from '../../kit/carpentry.ts';
 import { part, type Prop } from '../../kit/prop.ts';
-import { dice, TAU, type Piece } from './common.ts';
+import { joiner } from '../../../materials/kitPage.ts';
+import { dice, HEWN, TAU, type Piece } from './common.ts';
 
 /**
  * The pit the bell has made. It fell through the crossing, through the vault under it and through the floor of that, and what one stands between now is
@@ -66,6 +67,11 @@ function pit(_v: number, d: Detail): Prop {
   }
   // The bed runs on under the foot of the masonry, for its courses stand back from the edge of the floor here and there. Not where the way in is: that has a floor.
   for (const [i, e] of sides.entries()) { if (i === 2) continue; for (let u = 0; u < e.long; u += 3) { const u1 = Math.min(e.long, u + 3), n = p.length / 3, c4 = [e.at(u, -9.08, -0.6), e.at(u1, -9.08, -0.6), e.at(u1, -9.08, 1.9), e.at(u, -9.08, 1.9)]; for (const c of c4) p.push(...c); const up = (c4[1]![0] - c4[0]![0]) * (c4[2]![2] - c4[0]![2]) - (c4[1]![2] - c4[0]![2]) * (c4[2]![0] - c4[0]![0]) < 0; if (up) f.push(n, n + 1, n + 2, n, n + 2, n + 3); else f.push(n, n + 2, n + 1, n, n + 3, n + 2); g.push(i, i); } }
+  // Between the courses and behind them there are slits. The rough stones along the rim hid them; carved ones do so less well, so the dark goes on behind it all: a wall further back than the deepest bay, and a lid under the floor.
+  if (!d && joiner.piece) for (const [i, e] of sides.entries()) {
+    const low = i === 2 ? -3.3 : LOW - 0.4, sheet = (a: V3, b: V3, c: V3, h: V3): void => { dark.push({ p: [...a, ...b, ...c, ...h], f: [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2], g: [1, 1, 1, 1] }); };
+    sheet(e.at(-2, low, 3.4), e.at(e.long + 2, low, 3.4), e.at(e.long + 2, HIGH - 0.12, 3.4), e.at(-2, HIGH - 0.12, 3.4)); sheet(e.at(-0.4, HIGH - 0.12, 1.3), e.at(e.long + 0.4, HIGH - 0.12, 1.3), e.at(e.long + 2, HIGH - 0.12, 3.4), e.at(-2, HIGH - 0.12, 3.4));
+  }
   const out: Prop = [part({ p, f, g, crease: 15 }, wet), part(join(...dark), core), part(join(...cut), trim)]; if (d) return out;
   // At its foot lies what did not go through.
   out.push(part(join(...Array.from({ length: 46 }, (): Poly => { const s = sides[Math.floor(q() * sides.length)]!, u = q() * s.long, b = BAYS[0]!; if (s === sides[b.side] && Math.abs(u - b.u) < b.half + 0.8) return { p: [], f: [], g: [] }; const c = s.at(u, 0, -0.25 - q() * 0.9), k = 0.22 + q() * 0.5; return xf(q() > 0.5 ? block(k * 2, k * 1.1, k * 1.4, { bev: 0.05 }) : rock(q, k, { cuts: 6 }), { p: [c[0], LOW + 0.3 + k * 0.3, c[2]], r: [q() * 0.9, q() * 6, q() * 0.7] }); })), wet)); return out;
@@ -77,4 +83,6 @@ function fallenRose(_v: number, d: Detail): Prop {
   const out: Prop = [part(join(...bars), trim)]; if (d) return out; const glass: Poly[] = []; for (let i = 0; i < 5; i++) { if (q() < 0.35) continue; const a0 = 0.36 + i * 0.4, a1 = a0 + 0.32; glass.push(skin(2, 2, (u, j) => { const a = a0 + ((a1 - a0) * u) / 2, r = R * (0.66 + (0.26 * j) / 2); return [Math.cos(a) * r, Math.sin(a) * r, 0.01]; }, 60), skin(2, 2, (u, j) => { const a = a0 + ((a1 - a0) * u) / 2, r = R * (0.66 + (0.26 * j) / 2); return [Math.cos(a) * r, Math.sin(a) * r, -0.01]; }, 60, true)); }
   if (glass.length) out.push(part(join(...glass), { c: (f) => ['#8a4a22', '#a5642a', '#6d3a24'][f.g % 3]!, glow: 0.12, v: 0.08, top: 0, surf: 'none' })); void TAU; return out;
 }
-export const PIT_PIECES: Readonly<Record<string, Piece>> = { abbey_pit: { build: (v) => pit(v, 0), plain: (v) => pit(v, 1), bake: true, lod: 70, hide: 220 }, abbey_rosefall: { build: (v) => fallenRose(v, 0), plain: (v) => fallenRose(v, 1), bake: true, lod: 50, hide: 160 } };
+/** Carved, its walls are courses of masonry and what was trimmed is hewn stone; else as it is painted above. */
+const cutOut = (prop: Prop): Prop => (joiner.piece ? prop.map((q) => ({ poly: q.poly, paint: q.paint === wet ? { ...wet, surf: 'brick' } : q.paint === trim ? { ...trim, surf: HEWN } : q.paint })) : prop);
+export const PIT_PIECES: Readonly<Record<string, Piece>> = { abbey_pit: { build: (v) => cutOut(pit(v, 0)), plain: (v) => cutOut(pit(v, 1)), bake: true, lod: 70, hide: 220, cut: { world: true } }, abbey_rosefall: { build: (v) => fallenRose(v, 0), plain: (v) => fallenRose(v, 1), bake: true, lod: 50, hide: 160, cut: { moss: 0.8 } } };

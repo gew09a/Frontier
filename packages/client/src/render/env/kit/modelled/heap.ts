@@ -48,7 +48,7 @@ function straight(s: Shape, f: Map3): boolean { const [cx, cy, cz, hx, hy, hz] =
 export class Heap {
   private readonly pos = new Row(); private readonly nor = new Row(); private readonly col = new Row(); private readonly fx = new Row(); private readonly tex = new Row(); private readonly stony: number[] = []; private readonly layer: number[] = []; private readonly idx: number[] = [];
   readonly r: () => number;
-  /** How much grows on its stones. */ moss = 1;
+  /** How much grows on its stones. */ moss = 1; /** Up to so many metres single stones are laid; higher up a wall is a sheet. */ reach = 5.6;
   /** A little light of its own, for whatever is laid from now on: indoors the sun does not come. */ ember = 0; /** Only what looks this way is laid: a wall one looks through from behind. */ front: V3 | null = null;
   /** Laid over everything that is put down from now on: the sag of a roof, the lean of a wall. */
   over: Map3 | null = null; /** Turns and shifts what a builder lays, before `over`. */ frame: Map3 | null = null; /** Where the whole of it stands in something larger. */ home: Map3 | null = null;
@@ -151,14 +151,16 @@ export class Heap {
   }
   /** Triangles so far. */
   get tris(): number { return this.idx.length / 3; }
-  build(): THREE.BufferGeometry {
-    const n = this.pos.n / 3, shade = this.shade(), g = new THREE.BufferGeometry(), whole = (r: Row): Float32Array => r.a.slice(0, r.n), P = this.pos.a, M = this.nor.a, col = whole(this.col), tint = this.col.a, fx = this.fx.a, texN = new Int8Array(n * 4), edge = new Int16Array(n * 4);
+  /** `shade`: dark where parts lie close; not worth its time where all of it is walls. `weather`: moss and splashes, by the height over its own foot: not for what lies in the world's metres. */
+  build(o: { shade?: boolean; weather?: boolean } = {}): THREE.BufferGeometry {
+    const n = this.pos.n / 3, shade = o.shade === false ? new Float32Array(n).fill(0.93) : this.shade(), g = new THREE.BufferGeometry(), whole = (r: Row): Float32Array => r.a.slice(0, r.n), P = this.pos.a, M = this.nor.a, col = whole(this.col), tint = this.col.a, fx = this.fx.a, texN = new Int8Array(n * 4), edge = new Int16Array(n * 4);
     let shut: { g: THREE.BufferGeometry; from: number } | null = null; let nth = -1;
     for (let i = 0; i < n; i++) {
       const l = this.layer[i]!;
       if (l < 0) { if (-l - 1 !== nth) { nth = -l - 1; shut = this.loose[nth]!; } for (let c = 0; c < 4; c++) { texN[i * 4 + c] = shut!.g.getAttribute('aTexN').getComponent(i - shut!.from, c); edge[i * 4 + c] = shut!.g.getAttribute('aEdge')?.getComponent(i - shut!.from, c) ?? 0; } continue; }
       for (let c = 0; c < 3; c++) { texN[i * 4 + c] = M[i * 3 + c]! * 127; if (fx[i * 3]! === 0) col[i * 3 + c]! *= shade[i]! * 1.12; } texN[i * 4 + 3] = l;
       // Splashed and trodden up to the knee.
+      if (o.weather === false) continue;
       if (this.stony[i]) {
         // Moss at the foot and wherever rain stays, and dark runs down from every edge.
         const px = P[i * 3]!, py = P[i * 3 + 1]!, pz = P[i * 3 + 2]!, ny = M[i * 3 + 1]!, s0 = Math.sin(px * 1.7 + pz * 2.3 + Math.sin(py * 1.1) * 1.3) * Math.sin(pz * 1.9 - px * 0.9 + py * 0.7), pale = Math.min(1, (tint[i * 3 + 1]! + tint[i * 3]!) * 0.9), wet = Math.min(1, Math.max(0, 0.75 * this.moss - py / (1.2 * this.moss) + 0.7 * s0) * 0.55 + Math.max(0, ny - 0.55) * Math.max(0, s0 + 0.25) * 0.9 + (this.moss - 1) * Math.max(0, 0.45 + 0.6 * s0) * 0.4) * pale, run = Math.max(0, Math.sin(px * 4.7 + Math.sin(pz * 5.3)) * Math.sin(pz * 3.9 + px * 2.1) - 0.15) * (1 - Math.abs(ny)) * 0.30;

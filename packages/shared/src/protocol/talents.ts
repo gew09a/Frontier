@@ -21,6 +21,8 @@ export type TalentDevCommand =
 export interface TalentSelf {
   talents: Talents;
   bar: ActionBar;
+  /** The second world: how long somebody has fought with each kind of weapon (frontline/gear/mastery.ts). */
+  mastery?: Readonly<Record<string, number>>;
   /** Entity id of the companion, while there is one. */
   pet: number | null;
 }

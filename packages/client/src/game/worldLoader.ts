@@ -99,7 +99,7 @@ const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => 
     if (cast) batch.lent.foundry = cast.createFoundry();
     return vale.valeSteps;
   },
-  ...Object.fromEntries(DUNGEON_IDS.map((id) => [id, async () => (await import('../render/env/dungeon/index.ts')).dungeonSteps])),
+  ...Object.fromEntries(DUNGEON_IDS.map((id) => [id, async () => { const [hall] = await Promise.all([import('../render/env/dungeon/index.ts'), MODELS ? import('../render/env/dungeon/carved.ts').then((c) => c.loadCarved()) : null]); return hall.dungeonSteps; }])),
   continent: async () => {
     const [land, towns, war] = await Promise.all([import('../render/env/continent/index.ts'), import('../render/env/settlements/source.ts'), import('../render/env/continent/war/feed.ts')]);
     if (!AT_HOME) {

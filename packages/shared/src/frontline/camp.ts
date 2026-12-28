@@ -1,11 +1,11 @@
 import type { PersonDef } from '../vale/people.ts';
 import { standing } from './install.ts';
-import { FRONT_PLAN } from './plan.ts';
+import { FRONT_HOME, FRONT_PLAN } from './plan.ts';
 
 /**
  * The portal, and those before it who have a name. The camp itself is a node like the others (layouts/).
  */
-const { portal: P } = FRONT_PLAN, home = FRONT_PLAN.nodes[0]!;
+const { portal: P } = FRONT_PLAN, home = FRONT_HOME;
 const c = Math.cos(home.banner.yaw), s = Math.sin(home.banner.yaw);
 const at = (x: number, z: number): { x: number; z: number } => ({ x: home.banner.x + x * c + z * s, z: home.banner.z - x * s + z * c });
 // The portal itself hangs in the layout of the first node (layouts/ours.ts) and is drawn by render/frontline/portal.ts. Here is only that nothing grows there.
