@@ -20,7 +20,7 @@ export function createSight(state: ClientState): (e: ClientEntity) => boolean {
     if (e.isSelf || e.state === 'combat' || e.id === state.targetId) return true;
     const now = performance.now(), was = known.get(e.id), me = state.me;
     if (!me || (was && now - was.at < ASK_EVERY_MS)) return was?.seen ?? true;
-    if (hall && (!walls || zone !== hall.id)) { zone = hall.id; walls = createDungeonCollision(ZONES[hall.id as DungeonId]); of = null; known.clear(); }
+    if (hall && (!walls || zone !== hall.id)) { zone = hall.id; walls = createDungeonCollision(ZONES[hall.id as DungeonId], () => state.serverNow()); of = null; known.clear(); }
     if (hall && of !== hall) { of = hall; walls!.apply(of); }
     const seen = !lineOfSightBlocked(hall ? walls!.world : landCollision(), onSheet(me.x, me.sheet), me.z, onSheet(e.x, e.sheet), e.z);
     if (known.size > 300) known.clear();
