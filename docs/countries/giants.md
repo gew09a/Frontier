@@ -1,6 +1,6 @@
 # Jadewater, the wood that is getting up
 
-Levels 26 to 32. A page and a plan: nothing of it is built. What a place has to be: [DUNGEON_WORLDS.md](../DUNGEON_WORLDS.md), for a country as well. The country's story as it stands: `realm/regions/jadewater/NOTES.md`; the thread through it: `docs/jade-hour.md`. All measures are taken from a drawing on the real land, not from the game.
+Levels 26 to 32. A page and a plan: nothing of it is built. What a place has to be: [DUNGEON_WORLDS.md](../DUNGEON_WORLDS.md), for a country as well. What would be built first, and what after it: [giants-steps.md](giants-steps.md). The country's story as it stands: `realm/regions/jadewater/NOTES.md`; the thread through it: `docs/jade-hour.md`. All measures are taken from a drawing on the real land, not from the game.
 
 ![The plan](giants.jpg)
 
