@@ -3,6 +3,7 @@ import { upsideDown } from '../../quickBatch.ts';
 import { HAZE_GLSL, worldUniforms } from '../../../materials/index.ts';
 import type { LightAt } from '../light.ts';
 import { LAMPS, lampUniforms } from '../material.ts';
+import { PLAIN } from '../../../graphics.ts';
 import { KEY_GLSL, keyUniforms } from './key.ts';
 import { landHeight, type Land } from './land.ts';
 
@@ -26,7 +27,7 @@ uniform float uTime, uMirrored;
 uniform sampler2D uMirror;
 uniform vec3 uDeep, uFog;
 uniform vec4 uLampAt[${LAMPS}], uLampHue[${LAMPS}];
-${KEY_GLSL}
+${PLAIN ? 'uniform vec3 uKeyHue;\nfloat keyAt( vec3 p ) { return 0.8; }' : KEY_GLSL}
 ${HAZE_GLSL}
 vec2 slope( vec2 p, float t ) {
   vec2 s = vec2( 0.0 );
@@ -53,6 +54,7 @@ void main() {
   #include <colorspace_fragment>
   if ( uHaze.x > 0.0 ) gl_FragColor.rgb = mix( gl_FragColor.rgb, hazeColour( uFog, way ), hazeOf( way, cameraPosition.y ) );
 }`;
+/** Without shadows (Potato) nothing may ask for their map: a card that is given no map for it draws no water at all, and says so only in its log. */
 /** What is to be seen in the water carries this layer; lights as well, or every material would have to be made a second time. */
 export const IN_WATER = 5;
 export interface Mere { readonly mesh: THREE.Mesh; /** From here one sees none of the water: spare the second picture. */ blind: boolean; update(fog: THREE.Color): void; dispose(): void }
