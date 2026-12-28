@@ -1,7 +1,10 @@
 import { mulberry32 } from '@frontier/shared';
 import { join, loft, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
-import { part, type Prop } from '../../kit/prop.ts';
+import type * as THREE from 'three';
+import { joiner } from '../../../materials/kitPage.ts';
+import { part, propGeometry, type Prop } from '../../kit/prop.ts';
 import { PAL } from '../../kit/palette.ts';
+import type { Cut } from '../../kit/modelled/piece.ts';
 import type { Style } from '../styles.ts';
 
 /** What a piece of furniture is told about where it stands. */
@@ -22,11 +25,22 @@ export interface Piece {
   /** The same thing in a plain dress, for whoever sees it from further off than `lod` metres (60 if nothing is said): its outline and its large planes, nothing thinner than 25 cm. */
   plain?(v: number, at: Where): Prop;
   lod?: number;
+  /** How it is put together out of carved parts, where they are to be had (kit/modelled/piece.ts); false: never. Left out: as every block of it says. */
+  cut?: Cut | false;
 }
 
+/** A piece as it goes into a batch: out of carved parts where there are any, else as its blocks say. */
+export function shapeOf(p: Piece, v: number, at: Where, far: boolean): THREE.BufferGeometry {
+  const make = (): Prop => (far && p.plain ? p.plain : p.build)(v, at); return (p.cut !== false && joiner.piece?.(make, v, far, p.cut)) || propGeometry(make());
+}
+
+/** Paint for what has grown there and nobody has laid: where rock is carved, it is the same rock as round it (world/crag.ts). */
+export const living = (p: Paint): Paint => (joiner.piece ? { ...p, surf: 'redrock' } : p);
 export const TAU = Math.PI * 2;
 export const dice = (n: number): (() => number) => mulberry32(n * 7919 + 13);
-export const cutStone = (at: Where, dark = 0): Paint => ({ c: (f) => (f.g % 4 === 0 ? at.style.wall.c[1] : dark ? at.style.wall.c[1] : at.style.trim), v: 0.05, top: 0.12, surf: at.style.wall.surf === 'plaster' ? 'stone' : at.style.wall.surf });
+/** What a chisel made a figure, a font or a tomb of, where there is a picture of hewn stone (world/stone.ts). */
+export const HEWN = 'mud';
+export const cutStone = (at: Where, dark = 0): Paint => ({ c: (f) => (f.g % 4 === 0 ? at.style.wall.c[1] : dark ? at.style.wall.c[1] : at.style.trim), v: 0.05, top: 0.12, surf: joiner.heap ? HEWN : at.style.wall.surf === 'plaster' ? 'stone' : at.style.wall.surf });
 export const oak: Paint = { c: '#54402f', v: 0.09, top: 0.14, surf: 'timber' };
 export const oakDark: Paint = { c: '#3a2b21', v: 0.08, top: 0.14, surf: 'timber' };
 export const rust: Paint = { c: '#4a3d35', v: 0.08, top: 0.18, surf: 'metal' };
