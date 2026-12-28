@@ -1,4 +1,5 @@
-import { GCD_MS, type PlayerAbilityDef } from '@frontier/shared';
+import { GCD_MS, type PlayerAbilityDef, type ZoneDef } from '@frontier/shared';
+import { between, levelIn } from '../../game/reach.ts';
 import type { ClientEntity } from '../../contracts.ts';
 import { enemyDef } from './levels.ts';
 
@@ -27,13 +28,13 @@ const clamp = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 const PLAYER_BODY = 0.45;
 /** Same distance the cast check uses: my centre to the target's edge. */
-export const edgeDistance = (me: ClientEntity, t: ClientEntity): number =>
-  Math.min(Math.hypot(t.x - me.x, t.z - me.z), Math.hypot(t.net.x - me.x, t.net.z - me.z)) - (enemyDef(t)?.radius ?? PLAYER_BODY);
+export const edgeDistance = (me: ClientEntity, t: ClientEntity): number => between(me, t) - (enemyDef(t)?.radius ?? PLAYER_BODY);
 
 /** Out of range for the current target. Abilities that need no such target are never "out of range". */
-export function outOfRange(def: Pick<PlayerAbilityDef, 'target' | 'range'>, me: ClientEntity, t: ClientEntity | null): boolean {
+export function outOfRange(def: Pick<PlayerAbilityDef, 'target' | 'range'>, me: ClientEntity, t: ClientEntity | null, zone: Pick<ZoneDef, 'floors'> | null = null): boolean {
   if (!t || t.state === 'dead') return false;
-  if (def.target === 'enemy') return t.hostile && edgeDistance(me, t) > def.range;
-  if (def.target === 'ally') return !t.hostile && t.kind === 'player' && t !== me && edgeDistance(me, t) > def.range;
+  const far = (): boolean => edgeDistance(me, t) > def.range || !levelIn(zone, def.range, me, t);
+  if (def.target === 'enemy') return t.hostile && far();
+  if (def.target === 'ally') return !t.hostile && t.kind === 'player' && t !== me && far();
   return false;
 }

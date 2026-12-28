@@ -28,7 +28,7 @@ export function settled(geo: THREE.BufferGeometry, m: THREE.Matrix4, light: Ligh
 const shapes = new Map<string, THREE.BufferGeometry>();
 /** One of the pieces in `pieces/`, where it stands; with its plain dress, if it has one. */
 export function dressedUp(q: Stand, light: LightAt, style = 'church', tall = 6): Shape3 {
-  const p = PIECES[q.kind]!, geo = stood(q, light, style, tall); return { geo, ...(p.plain ? { plain: stood(q, light, style, tall, true), lod: p.lod ?? 60 } : {}), ...(p.hide ? { hide: p.hide } : {}) };
+  const p = PIECES[q.kind]!, geo = stood(q, light, style, tall); return { name: `piece ${q.kind}`, geo, ...(p.plain ? { plain: stood(q, light, style, tall, true), lod: p.lod ?? 60 } : {}), ...(p.hide ? { hide: p.hide } : {}) };
 }
 export function stood(q: Stand, light: LightAt, style = 'church', tall = 6, plain = false): THREE.BufferGeometry {
   const piece: Piece | undefined = PIECES[q.kind]; if (!piece) throw new Error(`there is no piece called ${q.kind}`);

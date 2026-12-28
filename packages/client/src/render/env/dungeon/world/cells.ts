@@ -8,7 +8,7 @@ import type { V3 } from './field.ts';
 export interface Piece { geo: THREE.BufferGeometry; at: V3 }
 
 /** Those corners and triangles of `g` that `list` names (three to a triangle), round their own middle. */
-function taken(g: THREE.BufferGeometry, list: readonly number[], at: V3): THREE.BufferGeometry {
+function taken(g: THREE.BufferGeometry, list: ArrayLike<number>, at: V3): THREE.BufferGeometry {
   const n = g.getAttribute('position').count, to = new Int32Array(n).fill(-1), from: number[] = [], idx = new Uint32Array(list.length);
   for (let i = 0; i < list.length; i++) { const v = list[i]!; if (to[v]! < 0) { to[v] = from.length; from.push(v); } idx[i] = to[v]!; }
   const out = new THREE.BufferGeometry();
@@ -22,9 +22,13 @@ function taken(g: THREE.BufferGeometry, list: readonly number[], at: V3): THREE.
   return out;
 }
 const middleOf = (g: THREE.BufferGeometry): V3 => { if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox!; return [(b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.min.z + b.max.z) / 2]; };
-const every = (g: THREE.BufferGeometry): number[] => Array.from(g.index!.array);
 /** The whole of it round its middle. */
-export function centred(geo: THREE.BufferGeometry, at: V3 = middleOf(geo)): Piece { const out = taken(geo, every(geo), at); geo.dispose(); return { geo: out, at }; }
+export function centred(geo: THREE.BufferGeometry, at: V3 = middleOf(geo)): Piece {
+  // Moved where it lies: the numbers are its own. Only where its picture lies in the world may be the same list, and that has to stay as it is.
+  const pos = geo.getAttribute('position') as THREE.BufferAttribute, p = pos.array; if (geo.getAttribute('aTex') === pos) geo.setAttribute('aTex', new THREE.BufferAttribute(p.slice(), 3));
+  for (let i = 0; i < p.length; i += 3) { p[i] = p[i]! - at[0]; p[i + 1] = p[i + 1]! - at[1]; p[i + 2] = p[i + 2]! - at[2]; }
+  geo.computeBoundingBox(); geo.computeBoundingSphere(); return { geo, at };
+}
 
 /** `full` and what stands for it from afar, cut along the same lines. What is only in one of the two goes with the nearest cell that has both. */
 export function cells(full: THREE.BufferGeometry, plain: THREE.BufferGeometry | null, size = 26): { geo: THREE.BufferGeometry; plain?: THREE.BufferGeometry; at: V3 }[] {
@@ -51,18 +55,19 @@ export function cells(full: THREE.BufferGeometry, plain: THREE.BufferGeometry | 
  * that no gap opens towards a neighbour that is still shown in full.
  */
 export function coarse(g: THREE.BufferGeometry, size: number): THREE.BufferGeometry {
-  const pos = g.getAttribute('position').array, nor = g.getAttribute('normal').array, idx = g.index!.array, n = pos.length / 3, same = new Map<string, number>(), first = new Int32Array(n);
+  const pos = g.getAttribute('position').array, nor = g.getAttribute('normal').array, idx = g.index!.array, n = pos.length / 3, same = new Map<number, number>(), first = new Int32Array(n);
+  let x0 = Infinity, y0 = Infinity, z0 = Infinity; for (let i = 0; i < pos.length; i += 3) { if (pos[i]! < x0) x0 = pos[i]!; if (pos[i + 1]! < y0) y0 = pos[i + 1]!; if (pos[i + 2]! < z0) z0 = pos[i + 2]!; }
   // Corners in one place with different normals are one corner here.
-  for (let i = 0; i < n; i++) { const k = `${Math.round(pos[i * 3]! * 200)},${Math.round(pos[i * 3 + 1]! * 200)},${Math.round(pos[i * 3 + 2]! * 200)}`, had = same.get(k); if (had === undefined) { same.set(k, i); first[i] = i; } else first[i] = had; }
+  for (let i = 0; i < n; i++) { const k = (Math.round((pos[i * 3]! - x0) * 200) * 65536 + Math.round((pos[i * 3 + 1]! - y0) * 200)) * 65536 + Math.round((pos[i * 3 + 2]! - z0) * 200), had = same.get(k); if (had === undefined) { same.set(k, i); first[i] = i; } else first[i] = had; }
   const sides = new Map<number, number>(); for (let i = 0; i < idx.length; i += 3) for (let e = 0; e < 3; e++) { const a = first[idx[i + e]!]!, b = first[idx[i + ((e + 1) % 3)]!]!, k = a < b ? a * n + b : b * n + a; sides.set(k, (sides.get(k) ?? 0) + 1); }
   const rim = new Uint8Array(n); for (const [k, c] of sides) if (c === 1) { rim[k % n] = 1; rim[Math.floor(k / n)] = 1; }
-  const boss = new Map<string, number>(), to = new Int32Array(n); for (let i = 0; i < n; i++) { const f = first[i]!; if (rim[f]) { to[i] = f; continue; } const p = f * 3, k = `${Math.floor(pos[p]! / size)},${Math.floor(pos[p + 1]! / size)},${Math.floor(pos[p + 2]! / size)}`, had = boss.get(k); if (had === undefined) { boss.set(k, f); to[i] = f; } else to[i] = had; }
+  const boss = new Map<number, number>(), to = new Int32Array(n); for (let i = 0; i < n; i++) { const f = first[i]!; if (rim[f]) { to[i] = f; continue; } const p = f * 3, k = (Math.floor((pos[p]! - x0) / size) * 1024 + Math.floor((pos[p + 1]! - y0) / size)) * 1024 + Math.floor((pos[p + 2]! - z0) / size), had = boss.get(k); if (had === undefined) { boss.set(k, f); to[i] = f; } else to[i] = had; }
   const list: number[] = [], flat: number[] = [], extra: number[] = [];
   for (let i = 0; i < idx.length; i += 3) {
     const a = to[idx[i]!]!, b = to[idx[i + 1]!]!, c = to[idx[i + 2]!]!; if (a === b || b === c || a === c) continue;
     const A = a * 3, B = b * 3, C = c * 3, ux = pos[B]! - pos[A]!, uy = pos[B + 1]! - pos[A + 1]!, uz = pos[B + 2]! - pos[A + 2]!, vx = pos[C]! - pos[A]!, vy = pos[C + 1]! - pos[A + 1]!, vz = pos[C + 2]! - pos[A + 2]!, x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z); if (l < 1e-5) continue;
     // Where the old normal still tells the truth the corner is shared; else it gets the plane's own.
-    for (const v of [a, b, c]) { const w = v * 3, s = 127; if ((nor[v * 4]! * x + nor[v * 4 + 1]! * y + nor[v * 4 + 2]! * z) / (s * l) > 0.86) list.push(v); else { list.push(n + extra.length); extra.push(v); flat.push(x / l, y / l, z / l); } void w; }
+    for (const v of [a, b, c]) { const w = v * 3, s = 127; if ((nor[v * 4]! * x + nor[v * 4 + 1]! * y + nor[v * 4 + 2]! * z) / (s * l) > 0.5) list.push(v); else { list.push(n + extra.length); extra.push(v); flat.push(x / l, y / l, z / l); } void w; }
   }
   const all = n + extra.length, wide = new THREE.BufferGeometry();
   for (const [name, a] of Object.entries(g.attributes) as [string, THREE.BufferAttribute][]) {

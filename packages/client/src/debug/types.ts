@@ -10,6 +10,8 @@ export interface DebugEntity {
   hostile: boolean; hasView: boolean; lootable: boolean;
   auras: string[];
   meta: Record<string, string | number | boolean | null>;
+  /** On which floor, where one lies over another (0: the lowest). */
+  sheet: number;
   /** Metres from the player. */
   distance: number;
 }
@@ -41,8 +43,9 @@ export interface GameDebug {
     auras: string[]; combat: boolean; auto: boolean; xp: number; stats: { power: number; armor: number; crit: number } | null;
     /** Node whose influence the player stands in. */
     node: NodeId | null;
+    sheet: number;
     /** Position the server last confirmed. */
-    server: { x: number; z: number };
+    server: { x: number; y: number; z: number; sheet: number };
   } | null;
   readonly target: DebugEntity | null;
   readonly inventory: InventoryState | null;

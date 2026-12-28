@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { PLAYER_SPEED, apart, band, buildNav, collisionForZone, copyNav, createMoveState, dungeonZone, groundFor, lineOfSightBlocked, mendNav, mulberry32, navField, onSheet, sheetOf, sheetOfTier, stepMovement, trueX, wayLength, wayPoint, type FloorPiece, type MoveState, type NavField } from '../src/index.ts';
+import { PLAYER_SPEED, apart, band, buildNav, collisionForZone, copyNav, createMoveState, dungeonZone, groundFor, lineOfSightBlocked, mendNav, mulberry32, navField, onSheet, sheetOf, sheetOfTier, stepMovement, trueX, wayLength, wayPoint, type DungeonDef, type FloorPiece, type MoveState, type NavField } from '../src/index.ts';
+import { playThrough } from '../src/dungeons/check.ts';
+import { placeOf } from '../src/dungeons/nav.ts';
 import { DEF } from './valley.ts';
 
 const ground = groundFor(DEF), world = collisionForZone(dungeonZone(DEF)), at = (x: number, z: number, tier?: string): MoveState => createMoveState(tier ? onSheet(x, sheetOfTier(DEF, tier)) : x, z, 0, world);
@@ -106,6 +108,22 @@ describe('ways', () => {
     mendNav(mine, shut, ground.inside, 0, -40, 11); const anew = buildNav(shut, ground.inside);
     expect(mine.links).toEqual(anew.links); expect(mine.free).toEqual(anew.free); expect(nav.links).not.toEqual(anew.links);
     mendNav(mine, world, ground.inside, 0, -40, 11); expect(mine.links).toEqual(nav.links);
+  });
+});
+
+describe('jumps down, for whoever may', () => {
+  /** A plank, right under its end a platform, and the land another metre and a half lower. */
+  const over = (edge: 'open' | 'parapet', tier?: string): DungeonDef => ({ ...DEF, floors: [...DEF.floors, { room: 'valley', shape: [[-2, -44], [2, -44], [2, -38], [-2, -38]], y: 11, edge, ...(tier ? { tier } : {}) }, { room: 'valley', tier: 'loft', shape: [[-3, -38.5], [3, -38.5], [3, -32], [-3, -32]], y: 7.5, edge: 'open' }] });
+  const links = (def: DungeonDef, jumps: boolean): number[] => { const g = groundFor(def), nav = buildNav(collisionForZone(dungeonZone(def)), g.inside, 0.55, jumps); return [...nav.over].flatMap(([k, to]) => { const p = placeOf(nav, k); return Math.abs(trueX(p.x)) < 2 && nav.y[k] === 11 && Math.abs(p.z + 41) < 3 ? to.map((q) => nav.y[q]!) : []; }); };
+  it.each([['of the ground', undefined], ['of its own', 'plank']] as const)('from the end of a floor %s one lands on the highest one under it, and nobody gets there who does not jump', (_, tier) => {
+    const l = links(over('open', tier), true); expect(l).toContain(7.5); expect(links(over('open', tier), false)).toEqual([]);
+  });
+  it('and not over a parapet', () => { expect(links(over('parapet', 'plank'), true)).toEqual([]); });
+  it('the proof-reader knows the way over a rope, and what a rule has said', () => {
+    const def: DungeonDef = { ...over('parapet'), marks: { ...DEF.marks, up: { x: 0, z: -34, tier: 'loft' } }, rules: [...DEF.rules, { on: 'use:bowl', do: [{ t: 'word', word: 'pennies' }] }], fixtures: [...DEF.fixtures,
+      { id: 'bowl', kind: 'lever', name: 'Bowl', x: 0, z: -20, yaw: 0, verb: '', ms: 0 }, { id: 'rope', kind: 'lever', name: 'Rope', x: 6, z: -30, yaw: 0, verb: '', ms: 0, needs: 'pennies', leads: 'up' }, { id: 'up_there', kind: 'chest', name: 'Chest', x: 0, z: -33.5, tier: 'loft', yaw: 0, verb: '', ms: 0 }] };
+    const all = playThrough(def).done; for (const e of ['pennies', 'use:rope', 'use:up_there']) expect(all, e).toContain(e);
+    const mute = playThrough({ ...def, rules: DEF.rules }).done; expect(mute).toContain('use:bowl'); expect(mute).not.toContain('use:rope'); expect(mute).not.toContain('use:up_there');
   });
 });
 

@@ -18,6 +18,8 @@ export const stoneUniforms = {
   uBeds: { value: new THREE.Vector4(0.07, -0.05, 1, 0.8) },
   /** Light nets that wander over whatever looks up (under a sky of water): how strong, how fast. */
   uNets: { value: new THREE.Vector4(0, 1, 0, 0) },
+  /** Windows that go out: round which place (x, z), how far round it, how many of them have (0..1); and only those higher than this. */
+  uOut: { value: new THREE.Vector4() }, uOutOver: { value: 0 },
 };
 const VERT = /* glsl */`
 {
@@ -40,6 +42,9 @@ uniform vec4 uLampHue[${LAMPS}];
 uniform vec4 uBeds;
 uniform vec4 uNets;
 uniform float uDuck;
+uniform vec4 uOut;
+uniform float uTime;
+uniform float uOutOver;
 ${PLAIN ? '' : KEY_GLSL}
 `;
 /** What the corners are too far apart for: beds and runs on rock, joints, chips and lime on what has been hewn, the edge between two grounds. */
@@ -77,6 +82,11 @@ const ROCK = PLAIN ? '' : /* glsl */`
 const LIT = /* glsl */`
 // Windows and flames duck when the bell strikes.
 if ( vGlow >= 0.3 ) diffuseColor.rgb *= 1.0 - 0.72 * uDuck;
+// A window that has gone out for good: every one has its own turn, and flutters before it goes.
+if ( vGlow >= 0.3 && uOut.w > 0.0 && vHallAt.y > uOutOver && distance( vHallAt.xz, uOut.xy ) < uOut.z ) {
+  vec3 pane = floor( vHallAt / vec3( 3.65, 7.0, 3.65 ) + 0.5 ); float turn = fract( sin( dot( pane, vec3( 12.99, 45.16, 78.23 ) ) ) * 4375.85 ) * 0.94, late = smoothstep( turn, turn + 0.03, uOut.w );
+  diffuseColor.rgb *= mix( 1.0, 0.075, late * ( 1.0 - 0.6 * ( 1.0 - late ) * step( 0.5, fract( uTime * 7.0 + turn * 9.0 ) ) ) );
+}
 ${ROCK}
 vec3 outgoingLight;
 {

@@ -23,7 +23,7 @@ export const spotOf = lay('hollowdown', [
   way('knock', person('perkin'), town('wethercross'), 0.55),
   way('twenty', person('tully'), place('gallows_rise'), 0.8),
   way('hedge', person('tully'), place('nine_aunts'), 0.5),
-  way('flour', place('millrace'), town('staithe'), 0.2),
+  way('flour', place('millrace'), town('staithe'), 0.55),
   way('pew', town('staithe'), person('wilmot'), 0.4),
   way('pairs', town('staithe'), place('osiers'), 0.95),
   way('third', person('wilmot'), place('barge_graves'), 0.6),

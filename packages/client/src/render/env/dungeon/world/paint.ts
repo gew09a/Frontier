@@ -16,7 +16,7 @@ export interface RockPaint {
 }
 export const ROCK_PAINTS = {
   hollow: { pale: '#928c7b', dark: '#66655e', band: '#97805f', deep: '#23302d', top: '#59603a', tops: 0.55, tide: 2.6 },
-  lime: { pale: '#c0b9a3', dark: '#908c7c', band: '#b39c74', deep: '#33413a', top: '#64723f', tops: 0.7, tide: 4.5 },
+  lime: { pale: '#aca693', dark: '#7e7b6e', band: '#b39c74', deep: '#33413a', top: '#64723f', tops: 0.7, tide: 4.5 },
 } as const satisfies Record<string, RockPaint>;
 type Rgb = readonly [number, number, number];
 const known = new Map<string, Rgb>();
@@ -27,14 +27,16 @@ const to = (c: Float32Array, q: Rgb, t: number): void => { c[0] = mix(c[0]!, q[0
 export function rockPaint(p: RockPaint, water: number, seed: number): Grime {
   const pale = linear(p.pale), dark = linear(p.dark), band = linear(p.band), deep = linear(p.deep), top = linear(p.top, 'moss');
   return (x, y, z, nx, ny, nz, c) => {
-    const wall = 1 - Math.abs(ny), t = clamp(0.5 + (swells(x / 15, y / 9, z / 15, seed) - 0.5) * 2.1), k = 0.84 + 0.32 * dice(Math.round(nx * 3) + Math.round(x / 7), Math.round(y / 6), Math.round(nz * 3) + Math.round(z / 7), seed);
+    const wall = 1 - Math.abs(ny), t = clamp(0.5 + (swells(x / 15, y / 9, z / 15, seed) - 0.5) * 2.1), k = 0.92 + 0.16 * dice(Math.round(nx * 3) + Math.round(x / 7), Math.round(y / 6), Math.round(nz * 3) + Math.round(z / 7), seed);
     c[0] = mix(pale[0], dark[0], t) * k; c[1] = mix(pale[1], dark[1], t) * k; c[2] = mix(pale[2], dark[2], t) * k; c[3] = 0;
     // Another stone in some of the beds.
     const lie = y + 0.07 * x - 0.05 * z + 1.6 * swell(x / 17, 0.5, z / 17, seed + 21), b = swell(lie / 3.4, 3, 1, seed + 5);
     to(c, band, 0.7 * step(0.62, 0.74, b) * wall);
+    // Where water has run down it for as long as it stands.
+    const run = step(0.58, 0.8, swells(x / 2.3, y / 26, z / 2.3, seed + 13)) * step(0.35, 0.8, wall); to(c, deep, 0.55 * run); c[3] = 0.7 * run;
     to(c, top, p.tops * step(0.45, 0.85, ny) * step(0.35, 0.65, swells(x / 5, y / 5, z / 5, seed + 9)));
     const over = y - water, line = p.tide * (0.6 + 0.8 * swell(x / 6, 0.5, z / 6, seed + 3));
-    if (over < line) { const s = step(1, 0.25, Math.max(0, over) / line); to(c, deep, 0.82 * s); c[3] = s * 0.8; }
+    if (over < line) { const s = step(1, 0.25, Math.max(0, over) / line); to(c, deep, 0.82 * s); c[3] = Math.max(c[3]!, s * 0.8); }
   };
 }
 /** What years in the wet have done to masonry: black at the foot, streaks under every course, green on what looks up. `floor`: where it stands. */

@@ -9,6 +9,8 @@ import { squareOf, type P } from './road.ts';
  * one. None of them says it. One can stand still, and then they very nearly do. They go about, and look for whoever is on his own.
  */
 const here = (p: PlayerEntity): boolean => p.level >= 18 && p.level <= 25;
+/** They are met last: by then he knows what everybody knows. */
+const late = (p: PlayerEntity): boolean => here(p) && p.level >= 22;
 const town = (hub: string): P => squareOf('dawnreach', hub);
 const place = (id: string): P => { const { x, z } = PLACES[`dawnreach:${id}` as PlaceId]; return { x, z }; };
 const meeting = passing(here, 24);
@@ -183,4 +185,56 @@ const EXCELLENT: Piece = meeting({
   end: { good: 'She has rubbed it all out, and has written "NOT BAD", very large. That she can spell.', bad: 'Some way on there is a tree with "EXELENT" on it, and then one with "EXCELENT".' }, share: 0.3, coins: 14,
 }, () => across(town('long_quern'), place('letter_elm'), 450));
 
-export const DAWNSIDE: readonly Piece[] = [ALOUD, NOON, ONION, LEFT, NINE, CLARA, TRACE, GOOSE, TREES, HEEL, CHIN, QUEUE, DRUM, MEDAL, SPADE, SWEEPS, EXCELLENT];
+// ── Towards the end, for whoever has met the others ──────────────────────────────
+
+/** His Sunday coat. It ought not to hang all the time. */
+const COAT: Piece = meeting({
+  roams: true, id: 'coat', title: 'It Likes the Air', body: 'folk_farmwife', name: 'A Woman With a Coat on Her Arm', comes: 'A woman is walking along the road, arm in arm with a man\'s coat', meant: late,
+  opens: [['Mind his sleeve. Thank you.', 2400], ['It\'s his Sunday one. I take it out when it\'s dry. It likes the air.', 3600], ['We only go as far as the milestone.', 2600]],
+  goes: 'He\'d have lifted his HAT to you!', left: 'She has turned its collar up against the wind.',
+  stands: 'She has put the other sleeve through your arm',
+  stays: [['You don\'t mind? He always had the outside. For the carts.', 3400], ['There. That\'s how it used to be, only louder.', 3200], ['I found a toffee in the pocket, at Easter. I put it back. He\'ll want it.', 4000], ['That\'s far enough. He\'s not got his boots on.', 3000]],
+  end: { good: 'They have turned round at the milestone. From behind one would say that they had been married for years.', bad: 'She is telling it who that was.' }, share: 0.3, coins: 13,
+}, () => across(town('aldercote'), town('dawnhold'), 115));
+
+/** They set the whole spring at once, to save on the type. */
+const GAZETTE: Piece = meeting({
+  roams: true, id: 'gazette', title: 'All the Way to March', body: 'folk_child', name: 'A Girl With Too Many Papers', comes: 'A girl with a stack of papers up to her chin is feeling for the road with one foot', meant: late,
+  opens: [['Paper! Do you want tomorrow\'s?', 2600], ['I\'ve got them up to March. They print them all at once now. It\'s the same type, they only change the day.', 4600], ['Don\'t tell. It\'s meant to be news.', 2600]],
+  goes: 'The line HOLDS! On Tuesday as WELL!', left: 'She has dropped the second week of February.',
+  stands: 'She is looking one out for you with her teeth',
+  stays: [['That\'s Thursday. It\'s sunny, and it holds. Friday it rains, and it holds.', 3800], ['There\'s one with nothing on. The ninth of March. It\'s only got the date.', 3800], ['I asked the man. He said, somebody has to stop somewhere.', 3400], ['You have that one. I don\'t like carrying it.', 2800]],
+  end: { good: 'You have a newspaper from next month. There is a great deal of room in it.', bad: 'In the ditch it is the twelfth of February, and the line holds.' }, share: 0.3, coins: 16,
+}, () => across(town('dawnhold'), town('fairlode'), 110));
+
+/** Four thousand, the same as last time. */
+const SIZES: Piece = meeting({
+  roams: true, id: 'sizes', title: 'The Same Sizes Again', body: 'folk_peddler', name: 'A Man With a Tape Round His Neck', comes: 'A man with a tape round his neck is coming towards you, and one can see him guessing your shoulders', meant: late,
+  opens: [['Forty. No, don\'t breathe in. Forty-one.', 2800], ['They\'ve ordered again. Four thousand tunics, the same sizes as last time.', 3600], ['I said, wouldn\'t one want to ask them? They might have grown.', 3400]],
+  goes: 'I\'ll put you down as a FORTY!', left: 'He has written it on his cuff.',
+  stands: 'He has put the tape round you before you could say anything',
+  stays: [['Arms up. We\'ve a good many forties. They\'ve not been collected.', 3600], ['They were very civil, at the Countinghouse. They said, just do the same again.', 3800], ['So I\'ve done them. And I\'ve sewn the pockets shut. I thought, then at least nobody has to go through them.', 4800], ['You\'ve a good back. Go home with it.', 3000]],
+  end: { good: 'He has rolled up his tape. On his cuff there is a forty-one, with a line through it.', bad: 'Behind you somebody is measuring a gatepost, to calm himself.' }, share: 0.3, coins: 24,
+}, () => across(town('dawnhold'), place('muster_fields'), 405));
+
+/** It is to be tonight, and he has not found the first word yet. */
+const KETTLE: Piece = meeting({
+  roams: true, id: 'kettle', title: 'I Have Put the Kettle On', body: 'folk_carter', name: 'A Man Talking to a Hedge', comes: 'A man is standing before a hedge with his cap in his hands, and is telling it something', meant: late,
+  opens: [['No. No, she\'d know from that.', 2600], ['I\'m going to say it to my wife. Tonight. That he isn\'t coming.', 3600], ['Would you be her? You needn\'t do anything. She\'d only be sitting.', 3600]],
+  goes: 'You\'re right! It\'ll keep till tomorrow!', left: 'He has put his cap on, and taken it off again.',
+  stands: 'He has turned round to you, and cannot find anywhere to put the cap',
+  stays: [['"Margery." No. I never call her Margery. She\'d scream.', 3600], ['"I\'ve been thinking." No. She\'d scream at that as well.', 3400], ['"I\'ve put the kettle on."', 3000], ['That\'s it. That\'s all of it, isn\'t it? She\'ll look at me, and I shan\'t have to say the rest.', 4600]],
+  end: { good: 'He is walking home, quickly, so as not to lose it. He is saying it under his breath, about the kettle.', bad: 'The hedge has heard it eleven times now. It is taking it well.' }, share: 0.35, coins: 15, goods: { stew: 1 },
+}, () => across(town('fairlode'), town('dawnhold'), 265));
+
+/** One long is, the line holds. Everybody sets his watch by it. */
+const TWICE: Piece = meeting({
+  roams: true, id: 'twice', title: 'Nobody Looked Up', body: 'folk_monk', name: 'A Bell-Ringer, Very Pale', comes: 'A man with a bell-rope still wound round his hand is coming towards you, looking behind him', meant: late,
+  opens: [['Did you hear it? At noon? I rang it wrong.', 3000], ['One long, that\'s "The line holds." I gave them three short. That\'s the other one.', 4000], ['I\'ve wanted to for three years.', 2600]],
+  goes: 'THREE short! And nobody looked UP!', left: 'He is winding the rope round the other hand.',
+  stands: 'He is holding out the hand with the rope, to show you how it shakes',
+  stays: [['I thought there\'d be running. I\'d packed a bag.', 3200], ['They put their watches right. By me. One lady said that it was nicer than the usual.', 4200], ['So either they don\'t know what it means. Or they do.', 3800], ['I\'ll do it again tomorrow. Slower.', 3000]],
+  end: { good: 'He is going back. At noon tomorrow somebody will ring the truth over Dawnhold, a little slower, and everybody will put his watch right by it.', bad: 'He has a packed bag, and nobody is after him.' }, share: 0.35, coins: 21,
+}, () => across(town('dawnhold'), place('bleachfields'), 130));
+
+export const DAWNSIDE: readonly Piece[] = [ALOUD, NOON, ONION, LEFT, NINE, CLARA, TRACE, GOOSE, TREES, HEEL, CHIN, QUEUE, DRUM, MEDAL, SPADE, SWEEPS, EXCELLENT, COAT, GAZETTE, SIZES, KETTLE, TWICE];

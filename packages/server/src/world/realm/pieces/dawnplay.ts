@@ -1,6 +1,6 @@
 import { PLACES, type PlaceId } from '@frontier/shared';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
-import { calls, crewOf, extra, extrasOf, next, says, stepTo, type Piece } from '../../vale/pieces.ts';
+import { calls, crewOf, extra, extrasOf, lift, next, says, stepTo, type Piece } from '../../vale/pieces.ts';
 import { dist, face, freeNear, leave, meantFor, nearestOf, payTo } from './hands.ts';
 import { across } from './passing.ts';
 import { squareOf, type P } from './road.ts';
@@ -39,6 +39,8 @@ const BAG: Piece = {
       for (const e of lying) {
         if (people.some((p) => dist(p.move, e.move) < 1.8)) { says(zone, people[0] ? boy : e, `${LINES[run.done % LINES.length]!}${run.done === 4 ? ' They all say that.' : ''}`); run.done++; leave(zone, run, e); continue; }
         if (gust) { const a = wind + Math.sin(e.id * 1.7 + age / 1900) * 0.7; stepTo(zone, e, { x: e.move.x + Math.sin(a) * 4, z: e.move.z + Math.cos(a) * 4 }, 3.6 + (e.id % 3) * 0.5); } else e.spd = 0;
+        // While they go they go through the air, one higher and one lower; and then they hang in the grass again.
+        lift(zone, e, zone.collision.height(e.move.x, e.move.z) + (gust ? Math.sin(Math.min(1, (age % 5200 - 3600) / 1600) * Math.PI) * (0.5 + (e.id % 3) * 0.35) : 0));
         if (dist(e.move, m) > LOST_M) { run.part.set(-3, String(Number(run.part.get(-3) ?? 0) + 1)); leave(zone, run, e); }
       }
       const p = people[0]; run.aim = null;

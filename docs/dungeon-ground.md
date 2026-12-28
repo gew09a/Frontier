@@ -104,6 +104,9 @@ and room for finer work), and feet go the same way inside and outside. `grows`: 
 be more than about 600 m wide. Water of the country is not taken over: write `pools`, or a `deeps` for the sea. `forms` that change the ground also change what one sees from the road, so the drawing of the open world has to
 know them: keep them to what the country's makers put there as well, or to what cannot be seen from outside.
 
+**Before anything is built:** `npx tsx scripts/dungeon-cutout.ts <outline.json> [picture.png]` looks at an outline (`[[x, z], ...]`): how large and how high it is, how much of it one can walk on, what stands there, and side by side
+what keeps people out: rock nobody gets up, deep water, a drop, a road, or nothing. Where it says OPEN the country has to do something about it first (docs/DUNGEON_WORLDS.md, "Where it lies"); a wall of our own is no answer.
+
 The land has to be there before anybody asks for such a ground. The server has it from the start; the browser fetches it on the way in, if it has not yet been on the continent.
 
 ## Floors
@@ -261,6 +264,9 @@ Act `{ t: 'send', pack, to: mark, ms }`: they go there, stay, and go back to wha
 **What has been left out.** `{ t: 'if', has: 'pack:ringers:down', not: 'use:candle_3', do, else }`, also in the phases of a boss: that is how the last one knows who is still on duty. `{ t: 'word', word }` says a word of
 your own. A `line` on the floor says `line:<id>` when somebody steps over it, and not when he jumps. A boss can have enough: `{ t: 'away' }`, and `boss:<id>:away` happens instead of `down`.
 
+**People who are nobody's enemies.** `folk`: a body, a place, what he is at, a round with stops. Nobody can speak to him or strike him; he is drawn, and the drawing side asks `folkAt(f, now - state.startedAt, out)` where he is, so he costs the server
+nothing and everybody sees him in the same place. `waits` and `until`: when he comes and goes. He goes from corner to corner in a straight line.
+
 **Being carried.** A fixture with `rides` (and `leads`): a boat, a basket, a line across a ward. `line` is x, z and height of whoever is on it; `boards: 2500` waits so long and takes along whoever stands within 4 m.
 One looks about, has no hand free, and nobody strikes. The drawing side: `state.riders[entity]` with `rideOf`, `onRide`.
 
@@ -283,7 +289,7 @@ rules: [{ on: 'use:winch_3', do: [{ t: 'lift', lift: 'sail_3', to: 'tight' }, { 
 
 **Doors and beds,** without being asked: a door that shuts on a fight lets in whoever stands before it for a moment, and whoever dies wakes up at that checkpoint already reached which is nearest to most of the living.
 
-**Far off** (more than 62 m, up to 150): whoever stands under an open sky (`roof: 'open'`) is told of five times a second at most and in short: where, what kind, what he is at. Under a roof he is told of from 62 m on. Nobody further
+**Far off** (more than 62 m, up to 150): whoever stands under an open sky, under a river, or with more than 15 m of air over him (`roof: 'open'` or `'water'`, or `top`) is told of five times a second at most and in short: where, what kind, what he is at. In a house he is told of from 62 m on. Nobody further
 than 52 m from every player fidgets or thinks; rounds and clocks go on.
 
 ## What the drawing side reads
@@ -352,14 +358,17 @@ the way through each, packs, how many of them can be gone round, and where 30 m 
 | Tiers for everybody else: who sees, notices, reaches and strikes whom, and the ways of enemies over stairs and bridges | stands, tested (`server/test/wideDungeon.test.ts`) |
 | Falls and deeps, `leads` | stands, tested |
 | Speed, for a valley of 43 000 m2 with six tiers and 34 gates: ground 0.3 s, ways 0.35 s, both once per start of the server; a height 0.3 µs; the way to somebody 25 m off 0.4 ms | measured in processor time |
-| Seen in the real client: roofs, camera, map, the distance shown on a target across tiers | **not yet** |
-| Clocks, senses, rounds, calls, words, lines, hiding, rides, doors that let in, beds near the living | stands, tested on the server (`server/test/widePulse.test.ts`); **not yet seen in the real client** |
+| Seen in the real client, in the abbey's valley: steps, town, mere, bridges over streets, tiers over tiers, the camera between two floors, the map | walked from the door to the undercroft without one correction of the feet, on plain graphics. **Not seen:** the distance shown on a target across tiers |
+| Clocks, senses, rounds, calls, words, lines, hiding, rides, doors that let in, beds near the living | stands, tested on the server (`server/test/widePulse.test.ts`); in the real client only the line and the clock have been seen |
 | Many people in one place: the abbey's valley with 256 heads in 52 packs, ten rounds, five players in five corners: 0.4 to 0.9 ms a tick, 17 to 26 kB a second for each player | measured in processor time |
-| Floors that go up and down by a cord or a clock (`lifts`), air that lifts or lets one down slowly (`vents`), wind that carries whoever jumps (`winds`) | stands, tested on the server |
+| Floors that go up and down by a cord or a clock (`lifts`), air that lifts or lets one down slowly (`vents`), wind that carries whoever jumps (`winds`) | stands, tested; hoist, raft and sail seen in the real client, but nothing draws them yet |
 | Land cut out of the country (`country`) | stands, tested against the real country (`server/test/countryDungeon.test.ts`) |
 | The proof-reader knows clocks, senses, rounds, calls, lines, lifts, rides | stands, tested (`shared/test/widePulse.test.ts`) |
-| People who are nobody's enemies (`folk`) | in work |
-| Map by `sheets`, stretches, the measure, the proof-reader for all of it | after it |
+| People who are nobody's enemies (`folk`): where they are | stands, tested; nobody draws them yet |
+| Map by `sheets` (a page for each part), a veil that opens room by room, checkpoints by stretch | stands, tested (`client/test/wide-map.test.ts`), seen in the game |
+| What a machine can say about DUNGEON_WORLDS.md: `npx tsx scripts/dungeon-measure.ts <id>` | stands |
+| A look at a piece of the country before it is cut out: `npx tsx scripts/dungeon-cutout.ts <outline.json>` | stands |
+| Stopping after a stretch and going on another evening | not built |
 
 **Steps onto a floor.** Whoever walks against a floor whose side stands no more than 0.45 m above the land steps up onto it: a doorstep, a quay, a pavement need no ramp. For enemies the same.
 
