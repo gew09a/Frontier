@@ -1,8 +1,8 @@
-import { trueDx, LOSES_INTEREST_MS, aggroReach, contRoadDistance, isQuiet, leashOf, selectTarget } from '@frontier/shared';
+import { trueDx, LOSES_INTEREST_MS, aggroReach, contRoadDistance, isQuiet, leashOf, selectTarget, type EvadeWhy } from '@frontier/shared';
 import { addThreatTo } from '../combat/threat.ts';
 import { canSee, distance, edgeDistance, livingPlayer } from '../combat/rules.ts';
 import { isAloft, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
-import { inTown } from '../safe.ts';
+import { inTown, nearbySafe } from '../safe.ts';
 import { around, emitAt, type Zone } from '../zone.ts';
 import { atWallsEnd } from './wayRound.ts';
 
@@ -59,11 +59,14 @@ export function lookForPrey(zone: Zone, e: EnemyEntity): void {
   if (best) addThreatTo(zone, e, best.id, 1);
 }
 
+const quit = (e: EnemyEntity, why: EvadeWhy): null => { e.ai.quits = why; return null; };
+
 /**
  * Who to fight this tick, or null when the fight is over: everyone dead or gone, too far from
- * home, or nobody reachable.
+ * home, or nobody reachable. Why, if there still was somebody, is left in `ai.quits`.
  */
 export function currentFoe(zone: Zone, e: EnemyEntity): PlayerEntity | null {
+  e.ai.quits = null;
   const id = selectTarget(
     e.threat, zone.now,
     (pid) => { const p = livingPlayer(zone, pid); return p !== null && !isAloft(p) && !p.own?.unnoticed && !p.aboard && (zone.dungeon?.within(e, p) ?? true); },
@@ -71,13 +74,13 @@ export function currentFoe(zone: Zone, e: EnemyEntity): PlayerEntity | null {
   );
   if (id === null) return null;
   const out = Math.hypot(trueDx(e.home.x, e.move.x), e.move.z - e.home.z);
-  if (zone.dungeon) { if (out > e.def.leashRadius + e.far) return null; } else {
+  if (zone.dungeon) { if (out > e.def.leashRadius + e.far) return quit(e, 'far'); } else {
     const { soft, hard } = leashOf(e.def);
-    if (out > hard || (out > soft && zone.now - Math.max(e.ai.provokedAt, e.ai.usefulAt) > LOSES_INTEREST_MS)) return null;
+    if (out > hard || (out > soft && zone.now - Math.max(e.ai.provokedAt, e.ai.usefulAt) > LOSES_INTEREST_MS)) return quit(e, 'far');
   }
   const foe = zone.players.get(id)!;
   const patience = inTown(zone, foe.move.x, foe.move.z) ? GIVE_UP_AT_TOWN_MS : atWallsEnd(zone, e) ? GIVE_UP_AT_WALL_MS : GIVE_UP_MS;
-  if (e.summoner === null && zone.now - e.ai.usefulAt > patience) return null;
+  if (e.summoner === null && zone.now - e.ai.usefulAt > patience) return quit(e, nearbySafe(zone, foe.move.x, foe.move.z, 0) ? 'safe' : out > leashOf(e.def).soft ? 'far' : 'way');
   if (e.target !== id) {
     e.target = id;
     emitAt(zone, { e: 'aggro', id: e.id, target: id }, e.move.x, e.move.z);
