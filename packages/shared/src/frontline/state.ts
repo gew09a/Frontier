@@ -1,4 +1,5 @@
 import { FRESH_DICE } from './dice.ts';
+import type { Armoury } from './gear/armoury.ts';
 import { linksOf } from './paths.ts';
 import { WAR } from './tuning.ts';
 import { nodeOf } from './theatre.ts';
@@ -20,6 +21,7 @@ export interface NodeWar extends NodeState {
   camps: CampState[]; contest: Contest | null; loading: Loading | null;
   /** Since when it has been ours, or theirs; last time anything happened there. */ ownSince: number; stirredAt: number;
   /** Next wagon with its good. */ supplyAt: number;
+  /** Spare gear people have handed in for its soldiers (gear/armoury.ts); left out: none. */ armoury?: Armoury;
   /** Since when no enemy has been next door; null: one is. */ calmSince: number | null;
 }
 export interface Ambush { /** Metres along the present way. */ at: number; men: number; from: NodeId; /** They have come out. */ out: boolean }

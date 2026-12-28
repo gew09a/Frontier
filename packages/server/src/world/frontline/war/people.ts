@@ -1,5 +1,5 @@
 import { CELL_M, resolveCollisions, type EnemyId } from '@frontier/shared';
-import { WAR, foeFor, captainOf, layout, layoutBuilt, layoutKey, levelAt, muster, nodeOf, seenOf, type FrontFoe, type NodeId } from '@frontier/shared/frontline';
+import { WAR, foeFor, captainOf, layout, layoutBuilt, layoutKey, levelAt, muster, nextPlot, nodeOf, seenOf, type FrontFoe, type NodeId } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { createNpc } from '../../../sim/entities.ts';
 import { stir, type CellFigure, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
@@ -94,8 +94,11 @@ function sort(f: FrontWar, s: Site): Sorted {
   l.posts.slice(0, s.wire.gar).forEach((q, i) => figure(`post.${q.key}`, q.x, q.z, q.yaw, nameOfPerson(d.seed, `post.${q.key}`), SOLDIERS[i % SOLDIERS.length]!, { job: 'soldier', node: s.id, key: q.key }, (e) => { f.soldiers.set(e.id, freshSoldier({ post: { x: e.move.x, z: e.move.z, yaw: q.yaw }, route: q.route ?? null, node: s.id, convoy: null })); }));
   // What one can do something with: the banner of whoever has it, the stores, the shrine. A thing of the layout stands there already; this is only what F finds.
   for (const q of l.things) if (q.kind === 'banner' || q.kind === 'stores' || q.kind === 'shrine' || q.kind === 'board') thing(q.key, q.kind, q.x, q.z, q.yaw);
+  // Where somebody could lend a hand: the plot they are at, and the barracks, for whoever has gear to spare.
+  const mine = s.wire.phase === 'front' || s.wire.phase === 'pacified', next = mine ? nextPlot(s.wire.plots) : null;
+  for (const p of d.plots) if (p.kind === next || (p.kind === 'barracks' && mine && s.wire.plots.barracks === 1)) { const out = Math.min(p.d, 8) / 2 + 0.8; thing(`plot.${p.kind}.${p.kind === next ? 'raw' : 'done'}`, p.kind === next ? 'plot' : 'barracks', p.x + Math.sin(p.yaw) * out, p.z + Math.cos(p.yaw) * out, p.yaw); }
   if (s.wire.phase === 'contested' && !s.wire.keeping && !s.wire.fight?.planted) thing('banner', 'banner', d.banner.x, d.banner.z, d.banner.yaw);
-  function thing(key: string, job: 'banner' | 'stores' | 'shrine' | 'board', x: number, z: number, yaw: number): void {
+  function thing(key: string, job: keyof typeof NAMES, x: number, z: number, yaw: number): void {
     into(out.figures, x, z, { key: `${s.id}/${key}/${s.wire.phase}`, make: (zone) => { const e = createNpc(zone.nextId(), 'thing', NAMES[job](d.name), null, x, z, yaw, zone.collision, { body: 'find' }); e.kind = 'object'; e.wire.k = 'object'; return giveRole(e, { job, node: s.id, key }); } });
   }
   sorted.set(s, out);
@@ -107,7 +110,7 @@ const CALM_BACK_MS = 4 * 60_000;
 /** Which way from the fire each pair is, seen from the mouth of the camp. */
 const PAIRS = [0, 0, 2.2, -2.2, 1.2, -1.2, Math.PI] as const;
 const SOLDIERS = ['folk_corporal', 'folk_warden', 'guard', 'folk_warden', 'folk_sergeant', 'guard'] as const;
-const NAMES: Readonly<Record<'banner' | 'stores' | 'shrine' | 'board', (node: string) => string>> = { banner: (n) => `Banner of ${n}`, stores: (n) => `Stores of ${n}`, shrine: () => 'Shrine of the Crossing', board: () => 'War Board' };
+const NAMES: Readonly<Record<'banner' | 'stores' | 'shrine' | 'board' | 'plot' | 'barracks', (node: string) => string>> = { plot: () => 'Building Ground', barracks: (n) => `Barracks of ${n}`, banner: (n) => `Banner of ${n}`, stores: (n) => `Stores of ${n}`, shrine: () => 'Shrine of the Crossing', board: () => 'War Board' };
 
 export const frontLife = (f: FrontWar): LifeSource => ({
   id: 'front',

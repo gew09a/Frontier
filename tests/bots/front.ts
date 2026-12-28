@@ -4,6 +4,7 @@ import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
 import { frontSpawn } from '../../packages/server/src/world/frontline/war/people.ts';
+import { askedOf } from '../../packages/server/src/world/frontline/war/hands.ts';
 import { act } from '../../packages/server/src/world/frontline/war/run.ts';
 import { roleOf, warIn, type FrontWar } from '../../packages/server/src/world/frontline/war/state.ts';
 import { interact } from '../../packages/server/src/world/interact.ts';
@@ -18,8 +19,8 @@ import { GOOD, INTERRUPT, answers, dodge, gap, mine, open, ready } from './rotat
  * People who take a node on the real Far Shore, one of them or a party that keeps together: camp after camp, captain, banner, waves, a hand with
  * the loading, the walk beside the wagons. Everything the war does meanwhile happens to them. Used by frontSolo.ts and by tests.
  */
-export interface Crew { classes: readonly ClassId[]; /** Of what they wear, 12 to 19, and their rank; left out: what people have by then. */ strength?: number; rank?: number }
-export interface Taken { ours: boolean; minutes: number; deaths: number; /** Times when nobody was left standing. */ wipes: number; /** Lowest share of health of whoever was alive. */ lowest: number; kills: number; wagonM: number; besideS: number; marks: string[]; f: FrontWar; arena: Arena }
+export interface Crew { classes: readonly ClassId[]; /** How many of them blow the horn; left out: whoever is alone, and the first of two. */ horns?: number; /** Of what they wear, 12 to 19, and their rank; left out: what people have by then. */ strength?: number; rank?: number }
+export interface Taken { ours: boolean; minutes: number; deaths: number; /** Times when nobody was left standing. */ wipes: number; /** Lowest share of health of whoever was alive. */ lowest: number; kills: number; /** Soldiers who came for the horn. */ called: number; wagonM: number; besideS: number; marks: string[]; f: FrontWar; arena: Arena }
 /** What people wear and what they have done by the time they get to that ring. */
 const DRESSED: readonly (readonly [strength: number, rank: number])[] = [[12, 1], [12, 1], [14, 6], [16, 10], [17.5, 13]];
 const SOLO: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
@@ -127,10 +128,20 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
   };
 
   // ── The whole of them ───────────────────────────────────────────────────────
-  let deaths = 0, wipes = 0, lowest = 1, kills = 0, phase = '', resting = false, prey: EnemyEntity | null = null, said = 0, wagonM = 0, besideS = 0, last: { x: number; z: number } | null = null, slain = new Set<number>(), cap = '', nearly = 0;
+  let deaths = 0, wipes = 0, lowest = 1, kills = 0, phase = '', resting = false, prey: EnemyEntity | null = null, said = 0, wagonM = 0, besideS = 0, last: { x: number; z: number } | null = null, slain = new Set<number>(), cap = '', nearly = 0, called = 0;
   /** Together, and not on top of each other: whoever goes first is followed at a few steps. */
   const follow = (lead: SimPlayer, near = 4): void => { up().filter((s) => s !== lead).forEach((s, i) => { const at = { x: lead.p.move.x + Math.sin(i * 2.4) * 2.4, z: lead.p.move.z + Math.cos(i * 2.4) * 2.4 }; if (between(s.p.move, lead.p.move) > 60 && byRoad(s, id, 60)) return; if (between(s.p.move, at) > near) go(s, at); else s.halt(); }); };
   const together = (): boolean => { const l = up()[0]; return !!l && up().every((s) => between(s.p.move, l.p.move) < 26); };
+  const horns = crew.horns ?? (team.length <= 2 ? 1 : 0);
+  /** Before a fight they call for help, and whoever has fallen for them is not left lying. True: busy with that. */
+  const callAndHelp = (who: readonly SimPlayer[]): boolean => {
+    for (const s of who.slice(0, horns)) if (!f.squads.has(s.p.id) && (f.hornAt.get(s.p.id) ?? 0) <= a.now && between(s.p.move, d) < d.r + 260) { askedOf(zone, s.p, { t: 'front', do: 'horn' }); const q = f.squads.get(s.p.id); if (q) { called += q.of; mark(`${q.of} from ${nodeOf(f.plan, q.from).name}`); } }
+    const s = who[0]!, down = [...f.soldiers.keys()].map((id) => zone.npcs.get(id)!).filter((e) => e?.state === 'dead' && f.soldiers.get(e.id)!.squad !== null && between(e.move, s.p.move) < 40).sort((x, y) => between(x.move, s.p.move) - between(y.move, s.p.move))[0];
+    if (!down) return false;
+    const q = feet.get(s)!;
+    if (between(down.move, s.p.move) > 2.6) go(s, down.move); else { s.halt(); if (!s.p.casting && a.now - q.using > 700) { q.using = a.now; interact(zone, s.p, down.id, a.now); } }
+    return true;
+  };
   a.run(4000);
   a.run((o.longestMin ?? 75) * 60_000, () => {
     o.onTick?.(a, f);
@@ -171,6 +182,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
       return true;
     };
     const alive = [...zone.enemies.values()].filter((e) => e.state !== 'dead');
+    if (n().phase !== 'staging' && callAndHelp(who)) return false;
     if (n().phase === 'enemy') {
       const men = alive.filter((e) => { const q = frontSpawn(e.slot?.spawn); return q?.front === id && (n().captain === 'out' ? q.captain : q.camp_ !== 'captain'); });
       if (between(lead.p.move, d) < d.r + 40 && attack(men)) return false;
@@ -192,6 +204,6 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
     for (const s of who) if (!byRoad(s, l.from, y.r) && !use(s, 'stores', l.from)) go(s, y.yard);
     return false;
   });
-  return { ours: n().phase !== 'enemy' && (n().phase === (o.until ?? 'front') || n().phase === 'front' || n().phase === 'pacified'), minutes: (a.now - from0) / 60_000, deaths, wipes, lowest, kills, wagonM, besideS, marks, f, arena: a };
+  return { ours: n().phase !== 'enemy' && (n().phase === (o.until ?? 'front') || n().phase === 'front' || n().phase === 'pacified'), minutes: (a.now - from0) / 60_000, deaths, wipes, lowest, kills, called, wagonM, besideS, marks, f, arena: a };
 }
-export const line = (name: string, crew: Crew, seed: number, t: Taken): string => `${name} ${crew.classes.map((c) => c[0]).join('')} seed ${seed}: ${t.ours ? 'OURS' : 'NOT TAKEN'} after ${t.minutes.toFixed(1)} min, ${t.deaths} deaths, ${t.wipes} wipes, lowest ${Math.round(t.lowest * 100)}%, ${t.kills} fell, wagon seen rolling ${Math.round(t.wagonM)} m, ${Math.round(t.besideS)} s beside it`;
+export const line = (name: string, crew: Crew, seed: number, t: Taken): string => `${name} ${crew.classes.map((c) => c[0]).join('')} seed ${seed}: ${t.ours ? 'OURS' : 'NOT TAKEN'} after ${t.minutes.toFixed(1)} min, ${t.deaths} deaths, ${t.wipes} wipes, lowest ${Math.round(t.lowest * 100)}%, ${t.kills} fell, ${t.called} called, wagon seen rolling ${Math.round(t.wagonM)} m, ${Math.round(t.besideS)} s beside it`;

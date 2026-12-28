@@ -1,30 +1,44 @@
 import { TICK_MS, resolveCollisions } from '@frontier/shared';
+import { holdUp, isHeld } from '../../../sim/ai/scuffle.ts';
 import { steerToward } from '../../../sim/ai/steering.ts';
 import { emitFire, launch } from '../../../sim/combat/effects.ts';
 import type { Payload } from '../../../sim/combat/model.ts';
 import { snapshotAttacker } from '../../../sim/combat/rules.ts';
 import type { EnemyEntity, Entity, NpcEntity } from '../../../sim/entities.ts';
-import type { Zone } from '../../../sim/zone.ts';
+import { removeEntity, type Zone } from '../../../sim/zone.ts';
+import { marchAlong } from './horn.ts';
 import type { FrontWar, Soldier } from './state.ts';
 
 /**
  * Soldiers of the crossing. They stand their post, or walk beside a wagon, go for whoever fights near them and come back. Each is worth
- * about a third of a careful player, and never more: they hold somebody up until one is there, and do not win a war alone.
+ * about a third of a careful player, and never more. Whoever of the many he gets to has his hands full with him (sim/ai/scuffle.ts), until one
+ * of the two is down: they hold somebody up until a player is there, and do not win a war alone.
  */
 const SEES_M = 17, REACH_M = 2.3, RUN = 4.9, WALK = 1.5, STRIKE_MS = 1600, LOOK_MS = 300;
 /** Share of a foe's full health in one blow, by his rank. */
 const SHARE: Readonly<Record<EnemyEntity['def']['rank'], number>> = { normal: 0.055, elite: 0.022, champion: 0.006, boss: 0.002 };
 /** A foe who has nobody better to hit takes this much of a soldier in a second; on the ground he stays so long. */
 const HURT_PER_S = 0.045, MEND_PER_S = 0.05, DOWN_MS = 35_000;
+/** One he has got to stays with him for so long. Whoever marches with somebody and falls lies there for so long, and then he is dead. */
+const HOLDS_MS = 20_000, LOST_MS = 60_000;
+/** Whoever marches along fights whoever fights his man, this far from him. */
+const HELPS_M = 27;
 const near: Entity[] = [];
 
-export const freshSoldier = (o: Pick<Soldier, 'post' | 'node' | 'convoy'> & Partial<Soldier>): Soldier => ({ route: null, leg: 0, rest: 0, aside: 0, behind: 0, foe: null, lookAt: 0, strikeAt: 0, side: 0, hurt: 0, downUntil: 0, ...o });
+export const freshSoldier = (o: Pick<Soldier, 'post' | 'node' | 'convoy'> & Partial<Soldier>): Soldier => ({ squad: null, strong: 1, route: null, leg: 0, rest: 0, aside: 0, behind: 0, foe: null, lookAt: 0, strikeAt: 0, side: 0, hurt: 0, downUntil: 0, ...o });
 
 /** Whoever is fighting, or has come to: nobody runs out to wake a camp. */
 const isFoe = (f: FrontWar, e: Entity): e is EnemyEntity => e.kind === 'enemy' && e.state !== 'dead' && e.state !== 'evade' && !e.friend && (f.foes.has(e.id) || e.threat.entries.size > 0);
+/** Where he belongs at the moment: his post, or the one he marches with. */
+const placeOf = (f: FrontWar, s: Soldier): { x: number; z: number; r: number } => { const p = s.squad === null ? undefined : f.zone.players.get(s.squad); return p ? { x: p.move.x, z: p.move.z, r: HELPS_M } : { x: s.post.x, z: s.post.z, r: SEES_M + 6 }; };
 function foeFor(f: FrontWar, e: NpcEntity, s: Soldier): EnemyEntity | null {
   let best: EnemyEntity | null = null, d = Infinity;
-  for (const o of f.zone.grid.query(e.move.x, e.move.z, SEES_M, near)) if (isFoe(f, o)) { const q = Math.hypot(o.move.x - e.move.x, o.move.z - e.move.z) + (o.id % 5) * 0.4, from = Math.hypot(o.move.x - s.post.x, o.move.z - s.post.z); if (q < d && from < SEES_M + 6) { d = q; best = o; } }
+  const at = placeOf(f, s);
+  for (const o of f.zone.grid.query(e.move.x, e.move.z, s.squad === null ? SEES_M : HELPS_M, near)) if (isFoe(f, o)) {
+    // Rather one whom nobody has yet.
+    const q = Math.hypot(o.move.x - e.move.x, o.move.z - e.move.z) + (o.id % 5) * 0.4 + (isHeld(o) && o.duel!.by !== e.id ? 7 : 0), from = Math.hypot(o.move.x - at.x, o.move.z - at.z);
+    if (q < d && from < at.r) { d = q; best = o; }
+  }
   return best;
 }
 /** A step towards somewhere, round what stands in the way. Returns how far it still is. */
@@ -41,32 +55,39 @@ export function walk(zone: Zone, e: NpcEntity, s: { side: number }, x: number, z
 }
 const turn = (e: NpcEntity, yaw: number, most: number): void => { const t = Math.atan2(Math.sin(yaw - e.move.yaw), Math.cos(yaw - e.move.yaw)); e.move.yaw += Math.max(-most, Math.min(most, t)); };
 
+/** Somebody has helped him up. */
+export function getUp(f: FrontWar, e: NpcEntity): boolean { const s = f.soldiers.get(e.id); if (!s || e.state !== 'dead') return false; e.state = 'idle'; s.hurt = 0.35; s.downUntil = 0; return true; }
 /** Every tick. `fallen`: told when one goes down. */
 export function runSoldiers(f: FrontWar, fallen: (s: Soldier) => void): void {
   const { zone } = f;
   for (const [id, s] of f.soldiers) {
     const e = zone.npcs.get(id);
     if (!e) { f.soldiers.delete(id); continue; }
-    if (e.state === 'dead') { if (zone.now >= s.downUntil) { e.state = 'idle'; s.hurt = 0.3; } continue; }
+    if (e.state === 'dead') {
+      if (zone.now < s.downUntil) continue;
+      if (s.squad !== null) { f.soldiers.delete(id); removeEntity(zone, id); } else { e.state = 'idle'; s.hurt = 0.3; }
+      continue;
+    }
     if (zone.now >= s.lookAt) {
       s.lookAt = zone.now + LOOK_MS;
       const was = s.foe !== null ? zone.enemies.get(s.foe) : undefined;
-      if (!was || !isFoe(f, was) || Math.hypot(was.move.x - s.post.x, was.move.z - s.post.z) > SEES_M + 8) s.foe = foeFor(f, e, s)?.id ?? null;
+      const at = placeOf(f, s);
+      if (!was || !isFoe(f, was) || Math.hypot(was.move.x - at.x, was.move.z - at.z) > at.r + 2 || (isHeld(was) && was.duel!.by !== id)) s.foe = foeFor(f, e, s)?.id ?? null;
       beaten(f, e, s, fallen);
     }
     const foe = s.foe === null ? undefined : zone.enemies.get(s.foe);
     e.target = foe?.id ?? null;
     if (foe && foe.state !== 'dead') { fight(zone, e, s, foe); continue; }
     if (e.state === 'combat') e.state = 'idle';
-    home(zone, e, s);
+    if (s.squad !== null) marchAlong(f, e, s); else home(zone, e, s);
   }
 }
 function beaten(f: FrontWar, e: NpcEntity, s: Soldier, fallen: (s: Soldier) => void): void {
   let n = 0;
-  for (const o of f.zone.grid.query(e.move.x, e.move.z, 3.4, near)) if (isFoe(f, o) && o.threat.entries.size === 0 && !o.mods.stunned) n += o.def.rank === 'normal' ? 1 : 2;
-  s.hurt = n > 0 ? s.hurt + HURT_PER_S * n * (LOOK_MS / 1000) : Math.max(0, s.hurt - MEND_PER_S * (LOOK_MS / 1000));
+  for (const o of f.zone.grid.query(e.move.x, e.move.z, 3.4, near)) if (isFoe(f, o) && !o.mods.stunned && (isHeld(o) ? o.duel!.by === e.id : o.threat.entries.size === 0)) n += o.def.rank === 'normal' ? 1 : 2;
+  s.hurt = n > 0 ? s.hurt + (HURT_PER_S * n * (LOOK_MS / 1000)) / s.strong : Math.max(0, s.hurt - MEND_PER_S * (LOOK_MS / 1000));
   if (s.hurt < 1) return;
-  e.state = 'dead'; e.spd = 0; s.downUntil = f.zone.now + DOWN_MS; s.foe = null;
+  e.state = 'dead'; e.spd = 0; s.downUntil = f.zone.now + (s.squad === null ? DOWN_MS : LOST_MS); s.foe = null;
   fallen(s);
 }
 function fight(zone: Zone, e: NpcEntity, s: Soldier, foe: EnemyEntity): void {
@@ -75,11 +96,12 @@ function fight(zone: Zone, e: NpcEntity, s: Soldier, foe: EnemyEntity): void {
   // Round him, not all from the same side.
   if (d > reach) { const a = (e.id % 7) * 0.9, k = Math.min(1.3, d * 0.2); walk(zone, e, s, foe.move.x + Math.sin(a) * k, foe.move.z + Math.cos(a) * k, RUN, 0.4); return; }
   e.spd = 0; turn(e, Math.atan2(foe.move.x - e.move.x, foe.move.z - e.move.z), 0.5);
+  holdUp(zone, foe, e, HOLDS_MS);
   if (zone.now < s.strikeAt) return;
   s.strikeAt = zone.now + STRIKE_MS * (0.9 + zone.rng() * 0.3);
   const hitAt = zone.now + 260;
   emitFire(zone, e, null, foe.id, hitAt);
-  const payload: Payload = { abil: null, school: 'physical', effects: [{ t: 'damage', base: foe.stats.maxHp * SHARE[foe.def.rank], coeff: 0 }], kind: 'auto' };
+  const payload: Payload = { abil: null, school: 'physical', effects: [{ t: 'damage', base: foe.stats.maxHp * SHARE[foe.def.rank] * s.strong, coeff: 0 }], kind: 'auto' };
   launch(zone, { at: hitAt, by: { ...snapshotAttacker(e), level: foe.level, crit: 0, threat: 0 }, payload, targets: [foe.id], zone: null });
 }
 function home(zone: Zone, e: NpcEntity, s: Soldier): void {

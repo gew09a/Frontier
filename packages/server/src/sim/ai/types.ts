@@ -11,7 +11,7 @@ import type { Zone } from '../zone.ts';
  *   idle ⇄ march → alert
  *                    any of these → evade → idle
  */
-export type AiStateId = 'idle' | 'roam' | 'march' | 'alert' | 'chase' | 'attack' | 'cast' | 'evade' | /** After another animal, or away from one (see hunt.ts). */ 'hunt' | 'flee' | /** Has had enough, for the moment (see nerve.ts). */ 'break';
+export type AiStateId = 'idle' | 'roam' | 'march' | 'alert' | 'chase' | 'attack' | 'cast' | 'evade' | /** After another animal, or away from one (see hunt.ts). */ 'hunt' | 'flee' | /** Has had enough, for the moment (see nerve.ts). */ 'break' | /** Somebody who is no player holds him up (see scuffle.ts). */ 'scuffle';
 
 export interface EnemyAi {
   state: AiStateId;
