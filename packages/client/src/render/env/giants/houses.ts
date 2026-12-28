@@ -80,10 +80,11 @@ export function house(skin: Skin, green: Skin, h: giants.Hut, k: number, fine: b
   };
   const big = 0.52 + 0.065 * W, face = (v: number, y: number): Frame => (a, b, o) => at(swell(v) + 0.10 + o, v + a, y + b), sill = 1.92 * big;
   opening(face(0, sill), big, sill, 0, DOOR);
-  // A light over the door where the gable is high enough; one beside it where the wall is broad enough; one under the eaves on the side one comes along.
-  const high = sill + big * 1.36 + 0.42; if (under(0) > high + 0.55) opening(face(0.12 * tilt, high), 0.27, 0, LIT, GLASS); if (W > 2) opening(face(-tilt * (W - 0.52), 1.30), 0.25, 0, LIT, GLASS);
+  // Under the eaves, on the side one comes along.
   if (rim || k === 2) { const q = k === 3 ? 1 : -1; for (const u of k === 4 ? [-1.9, -4.0] : [-1.7]) opening((a, b, o) => at(u - a * q, q * (W * narrow(u) + 0.06 + o), 0.98 + 0.05 * u * (rim ? 1 : 0) + b), 0.23, 0, LIT, GLASS); }
   const pu = giants.porchOf(h), pv = giants.PORCH_HALF, post = (q: number): number => Math.min(2.5, roof(pu * 0.8, pv / E, q) - 0.12);
+  // A light over the beam of the porch, in the point of the gable; one beside the door where the wall is broad enough.
+  const high = Math.max(sill + big * 1.36 + 0.42, Math.min(post(1), post(-1)) + 0.62); if (under(0) > high + 0.40) opening(face(0.10 * tilt, high), 0.27, 0, LIT, GLASS); if (W > 2) opening(face(-tilt * (W - 0.52), 1.30), 0.25, 0, LIT, GLASS);
   for (const q of k === 2 ? [1] : [-1, 1]) {
     // Turned like a rope, with three collars.
     const y = post(q), collar = (t: number): number => [0.09, 0.545, 0.91].reduce((m, c) => m + 0.055 * Math.max(0, 1 - Math.abs(t - c) / 0.06), 0); s.tube(Array.from({ length: fine ? 12 : 3 }, (_, i): P3 => at(pu, q * pv, mix(-0.3, y, i / (fine ? 11 : 2)))), (t, w) => (0.155 - 0.045 * t) * (1 + (fine ? 0.24 * Math.cos(w * 2 - t * 15 * q) : 0)) + (fine ? collar(t) : 0), fine ? 6 : 4, (t, w) => (collar(t) > 0.02 ? lerp3(POST, POST_PALE, 0.7) : lerp3(POST_DEEP, POST_PALE, 0.18 + 0.52 * (0.5 + 0.5 * Math.cos(w * 2 - t * 15 * q)))), { surf: timber });

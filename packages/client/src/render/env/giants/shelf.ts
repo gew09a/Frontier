@@ -9,7 +9,7 @@ import { cardOf, clamp01, dice, layerOf, lerp3, mix, patches, smooth, tone, type
  * again, where it has sunk ferns stand and leaves lie; and from the road to the doors goes a way that has been worn down to the wood.
  */
 const TAU = Math.PI * 2;
-const BARK = tone('#8b7862'), BARK_DEEP = tone('#4b3e37'), BARK_GREY = tone('#8f8a80'), WOOD = tone('#9c8262'), WOOD_DEEP = tone('#6f5a43'), MOSS_DEEP = tone('#2d3f26'), MOSS = tone('#4c5f34'), MOSS_PALE = tone('#7d8450'), WET = tone('#2c2720'), TORN = tone('#957d5e'), TORN_DEEP = tone('#4f3d30');
+const BARK = tone('#8b7862'), BARK_DEEP = tone('#4b3e37'), BARK_GREY = tone('#8f8a80'), WOOD = tone('#9c8262'), WOOD_DEEP = tone('#6f5a43'), MOSS_DEEP = tone('#2d3f26'), MOSS = tone('#526b35'), MOSS_PALE = tone('#838c50'), WET = tone('#2c2720'), TORN = tone('#957d5e'), TORN_DEEP = tone('#4f3d30');
 /** So much further than one can walk on it the shelf goes. */
 const LIP_M = 3.1, FLAT = 0.86;
 
@@ -61,7 +61,7 @@ function torn(l: Lie, skin: Skin, fine: boolean, light: Light): void {
   const { s, way } = l, sh = shapeOn(skin, light, 1), room = TAU - 0.86, each = fine ? 1.5 : 4.0, n = Math.round((room * s.r) / each), M = fine ? 3 : 2;
   for (let i = 0; i < n; i++) {
     const mid = way + 0.43 + ((i + 0.5 + 0.25 * (dice(i * 3.3) - 0.5)) / n) * room, west = smooth(1.05, 0.55, Math.abs(giants.between(mid, s.view))), hx = s.x + Math.sin(mid) * s.r, hz = s.z + Math.cos(mid) * s.r, home = 1 - smooth(1.5, 5.5, toHuts(l, hx, hz)), her = l.bark(hx, hz); if (her < -0.5) continue;
-    const high = mix(0.95 + 2.1 * dice(i * 5.1) ** 2 + (0.6 + 1.3 * dice(i * 6.3)) * home, 0.52 + 0.42 * dice(i * 7.7) ** 2, west) * Math.min(1, 0.3 + i / 6, 0.3 + (n - 1 - i) / 6), half = (each * (0.62 + 0.22 * dice(i * 9.1))) / s.r, foot = s.r + 0.10 + 0.35 * dice(i * 11), lean = (0.10 + 0.30 * dice(i * 13)) * high, thick = 0.26 + 0.16 * dice(i * 15), skew = (dice(i * 17) - 0.5) * 0.35, peak = dice(i * 19), own = 0.82 + 0.34 * dice(i * 21);
+    const high = mix(1.25 + 2.2 * dice(i * 5.1) ** 2 + (0.6 + 1.3 * dice(i * 6.3)) * home, 0.95 + 0.65 * dice(i * 7.7) ** 1.5, west) * Math.min(1, 0.3 + i / 6, 0.3 + (n - 1 - i) / 6), half = (each * (0.62 + 0.22 * dice(i * 9.1))) / s.r, foot = s.r + 0.10 + 0.35 * dice(i * 11), lean = (0.10 + 0.30 * dice(i * 13)) * high, thick = 0.26 + 0.16 * dice(i * 15), skew = (dice(i * 17) - 0.5) * 0.35, peak = dice(i * 19), own = 0.82 + 0.34 * dice(i * 21);
     const cols = Array.from({ length: M + 1 }, (_, q) => {
       // Split along the grain: every slab is high on one side and runs out on the other, with a splinter between.
       const t = q / M, a = mid + (t * 2 - 1) * half, up = high * mix(TEAR[peak > 0.5 ? q : M - q]! * (0.88 + 0.24 * dice(i * 23 + q)), 0.45 + 0.55 * dice(i * 25 + q), west), bow = 0.22 * (1 - (2 * t - 1) ** 2), P = (r: number, y: number): P3 => { const w = a + (skew * Math.max(0, y)) / s.r, x = s.x + Math.sin(w) * r, z = s.z + Math.cos(w) * r; return [x, s.y + y, z]; }, u = t * each, moss = smooth(0.3, 0.7, patches(i * 0.7 + t, 4));
@@ -85,7 +85,7 @@ const LITTER = ['#6e4a2a', '#80552a', '#553a25', '#74402a', '#86692f', '#5e5030'
 export function* shelfFlora(f: giants.Form, green: Skin, share: number, light: Light): Steps<void> {
   const l = lieOf(f), { s } = l, floor = (x: number, z: number): number => giants.shelfTop(f, x, z), hollows = giants.shelfHollows(f), desk = giants.tableSpot(f)!, sight = (x: number, z: number): number => Math.abs(giants.between(Math.atan2(x - s.x, z - s.z), s.view));
   const free = (x: number, z: number, way: number, hut = 0.35): boolean => { const r = Math.hypot(x - s.x, z - s.z); return r < s.r - 0.4 && giants.runnerTop(f, x, z) < -1e9 && giants.toShelfWay(f, x, z) > way && toHuts(l, x, z) > hut && l.bark(x, z) > 0.1 && Math.hypot(x - desk.x, z - desk.z) > 2; };
-  hollows.forEach((h, k) => { for (let i = 0; i < Math.round(3.4 * h.r * share); i++) { const a = i * 2.4 + k, o = h.r * 0.95 * Math.sqrt(dice(i * 3 + k * 7)), x = h.x + Math.sin(a) * o, z = h.z + Math.cos(a) * o; if (free(x, z, 0.8)) fern(green, x, floor(x, z) - 0.06, z, mix(1.75, 0.85, o / h.r) * (0.85 + 0.3 * dice(i + k * 3)), i * 5 + k * 31, light, SHADE); } });
+  hollows.forEach((h, k) => { for (let i = 0; i < Math.round(4.6 * h.r * share); i++) { const a = i * 2.4 + k, o = h.r * 0.95 * Math.sqrt(dice(i * 3 + k * 7)), x = h.x + Math.sin(a) * o, z = h.z + Math.cos(a) * o; if (free(x, z, 0.8)) fern(green, x, floor(x, z) - 0.06, z, mix(1.30, 0.70, o / h.r) * (0.85 + 0.3 * dice(i + k * 3)), i * 5 + k * 31, light, SHADE); } });
   for (let i = 0; i < 74 * share; i++) { const a = dice(i * 3.3) * TAU, o = s.r * mix(0.83, 0.965, dice(i * 5.7)), x = s.x + Math.sin(a) * o, z = s.z + Math.cos(a) * o; if (sight(x, z) > 0.6 && free(x, z, 1.2)) fern(green, x, floor(x, z) - 0.06, z, 0.6 + 0.7 * dice(i * 13), i + 900, light, SHADE); }
   yield 0;
   const bells = cardOf('bells'), clover = cardOf('clover'), litter = cardOf('litter');
