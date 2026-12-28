@@ -139,6 +139,7 @@
 .offers__foot { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .offers__foot .btn--big { flex: 1; }
 .offers__say { flex: 1; color: var(--on-parch-dim); }
+.offers__foot:has(> .is-line) { flex-wrap: wrap; } .offers__say.is-line { flex: 1 0 100%; color: #8c2f1b; font-weight: 700; }
 .hud .btn:disabled { filter: saturate(.25) brightness(.86); opacity: .72; cursor: default; translate: none; }
 .offers__none { padding: 6px 0; }
 /* Enter belongs to the conversation now. */

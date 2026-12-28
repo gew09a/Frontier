@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { ABILITIES, AURAS, DIVING, ENEMY_ABILITIES, FLYING, SWIMMING, WORLD_ABILITIES, hashString, isDoing, type AbilityDef, type MobAffix, type School } from '@frontier/shared';
+import { ABILITIES, AURAS, DIVING, DUNGEONS, ENEMY_ABILITIES, FLYING, SWIMMING, WORLD_ABILITIES, hashString, isDoing, type AbilityDef, type MobAffix, type School } from '@frontier/shared';
 import type { CharacterDesc, EventBus } from '../contracts.ts';
+import { cover } from '../render/characters/covers.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
 import { mountUp, type Mounted } from '../render/characters/mounted.ts';
 import { BEATS } from '../render/characters/clips/pastimes.ts';
@@ -22,6 +23,8 @@ const REACH_M = 20;
 const WINGBEAT_RANGE = 45;
 /** A shove is over in a blink; longer and it reads as the server moving the body. */
 const KNOCK_HALF_LIFE_S = 0.055;
+/** Slower than this somebody stands still. */
+const STILL_MPS = 0.3;
 /** The longest step the springs of an animation take in one go. */
 const MAX_POSE_S = 0.15;
 
@@ -235,6 +238,8 @@ export function createActors(d: ActorsDeps): Actors {
     applyState(e, v, serverNow);
     // Close by the effects see to that.
     if (e.isAfar) v.setAffix?.((e.meta.affix as MobAffix | undefined) ?? null);
+    // Nobody notices him, and everybody may see why. With his first step it slides off, before the server has said so.
+    const place = state.dungeon; cover(v, place?.covered?.includes(e.id) && e.speed < STILL_MPS ? DUNGEONS[place.id].hiding?.look ?? null : null, dt, e.there < 1);
     arrive(e, v, dt, covered);
     const pose = animDt === 0 ? 0 : poseStep(e, v, animDt, meX, meZ);
     if (pose === 0 && animDt > 0) return;

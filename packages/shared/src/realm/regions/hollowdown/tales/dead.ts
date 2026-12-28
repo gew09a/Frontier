@@ -40,7 +40,7 @@ export const DEAD: Readonly<Record<string, TaleDraft>> = {
     page: 7, level: 13, name: 'Lethera: The Barge Graves', giver: 'wilmot', ender: 'trow', after: ['sethera'], weight: 0.4,
     text: 'There\'s a bargeman sat at the bend, with nothing to sit on. Enoch Trow. If anybody knows what weighs what, he does.\n\nShow him the stick. Tell him, thin people, four men to a coffin. See what he says.',
     calls: 'Don\'t ask him about the lamps! He\'ll tell you about the lamps!',
-    wait: 'West, until you see masts. He\'s the one who isn\'t looking at them.',
+    wait: 'East, until you see masts. He\'s the one who isn\'t looking at them.',
     done: 'Eleven barges, on the one bend. You cut it. I\'ve not had the hand, since.\n\nThin people, and four men. I\'ll tell you what weighs like that. I\'d forty hundredweight of it aboard, and nobody would tell me what it was for.',
     goals: [see('Ask Enoch Trow what is so heavy')],
   },

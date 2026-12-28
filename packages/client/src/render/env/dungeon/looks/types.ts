@@ -59,6 +59,7 @@ export interface Look {
   bare?: readonly string[];
   /** Steam, smoke, embers, drops: whatever goes up or comes down by itself. All of it is one call. */ breath?: readonly BreathPlan[];
   /** Whatever else goes on there by itself. */ life?: (g: DungeonGround) => Life;
+  /** What the walls of a room are made of, by its id; stone if nothing is said. */ walls?: Readonly<Record<string, 'stone' | 'timber'>>;
   lamps: readonly LampLook[];
   great?: readonly GreatLook[];
 }

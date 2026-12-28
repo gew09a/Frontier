@@ -95,6 +95,10 @@ export interface DeepDef {
   hurt: number;
   /** Only until this has happened (`pool:lake:low`): then one walks about where it was. */
   until?: string;
+  /** Only from this on: a sea that has come in. */
+  from?: string;
+  /** Only while a clock is in this phase: a swell. */
+  during?: ClockPhase;
   /** For drawing. */
   look?: string;
 }
@@ -183,7 +187,7 @@ export interface LiftDef {
 /** Air that comes up out of the floor. Up: whoever steps in is taken along at so many m/s. Down (negative): whoever falls through it falls no faster than that, and it costs nothing to land. Between these two heights. */
 export interface VentDef { id: string; x: number; z: number; r: number; from: number; to: number; mps: number; during?: ClockPhase; look?: string }
 /** Wind across a place: carries whoever is in the air, m/s. On his feet nobody feels it. */
-export interface WindDef { id: string; shapes: readonly (readonly Pt[])[]; blows: { readonly x: number; readonly z: number }; during?: ClockPhase }
+export interface WindDef { id: string; shapes: readonly (readonly Pt[])[]; blows: { readonly x: number; readonly z: number }; during?: ClockPhase; /** Quiet from this event on. */ until?: string }
 
 /** A part of the floor on which people are counted: `r` round it, or a rectangle along its yaw. */
 export interface PanDef extends OnTier { id: string; x: number; z: number; r?: number; hx?: number; hz?: number; yaw?: number }
@@ -268,7 +272,7 @@ export interface SenseDef {
 export interface LineDef extends OnTier { id: string; from: Pt; to: Pt; /** Lies there until this has happened. */ until?: string; look?: string }
 
 /** Whoever has kept still for `ms` within `m` metres of one of these, and is in no fight, is not noticed. */
-export interface HidingDef { /** Kinds of furniture. */ by: readonly string[]; m: number; ms: number }
+export interface HidingDef { /** Kinds of furniture. */ by: readonly string[]; m: number; ms: number; /** What everybody sees lying over him meanwhile. Left out: nothing, and only he himself is told. */ look?: 'sheet' }
 
 /** Somebody who is nobody's enemy and has something to do. He is only drawn: the browser works out from the time where he is. */
 export interface FolkDef extends OnTier {
@@ -297,6 +301,8 @@ export interface RoundDef {
   line: readonly (readonly [x: number, z: number, tier?: string])[];
   /** From the last corner on to the first one, instead of back the way they came. */
   ring?: boolean;
+  /** Their way is looked up as if every gate stood open: they have the keys, and go through one that is shut. Left out: round it, where there is a way round. */
+  gates?: 'open';
   /** So many metres along it they are when somebody comes in: two on the same round, at opposite ends. */
   at?: number;
   /** m/s. Left out: 1.7. */
@@ -442,8 +448,8 @@ export type Act =
   | { t: 'cord'; lift: string; here: string; there: string; boards: number }
   /** Puts a hand on their senses, for so long, or takes it off again. */
   | { t: 'senses'; id: string; on: boolean; ms?: number }
-  /** A pack goes to a mark, stays there for so long and goes back to what it was at. If it is fighting, or gone, nothing happens. */
-  | { t: 'send'; pack: string; to: string; ms: number }
+  /** A pack goes to a mark, stays there for so long and goes back to what it was at. If it is fighting, or gone, nothing happens. `breaks`: it leaves a fight for it, unhealed, and until it is there nobody can touch it. */
+  | { t: 'send'; pack: string; to: string; ms: number; breaks?: true }
   /** Everybody of these packs comes for whoever is nearest to them, however far off. */
   | { t: 'rouse'; packs: readonly string[] }
   /** Only if all of `has` has happened, and nothing of `not`. How the place remembers what has been left out. */

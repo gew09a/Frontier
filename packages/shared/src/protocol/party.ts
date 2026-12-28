@@ -82,8 +82,12 @@ export interface WireDungeon {
   lifts?: Record<string, WireLift>;
   /** Who is being carried where, by entity id. */
   riders?: Record<number, WireRide>;
+  /** Winds that have died down for good (WindDef.until). */
+  quiet?: string[];
   /** Nobody notices this player for as long as he keeps still. */
   hidden?: true;
+  /** Everybody of whom that holds, by entity id, where it can be seen of him (HidingDef.look). */
+  covered?: number[];
   /** Levers thrown, and chests this player has emptied. */
   used: string[];
   bosses: Record<string, BossState>;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { DUNGEONS, SANDBOX, type DungeonId } from '@frontier/shared';
+import { DUNGEONS, SANDBOX, playedOf, type DungeonId } from '@frontier/shared';
 import { die, respawn } from '../src/sim/combat/death.ts';
 import { recalcStats, setLevel } from '../src/sim/combat/progression.ts';
 import { createWorld, movePlayer, spawnPlayer, tickWorld, zoneOf, type World } from '../src/sim/world.ts';
@@ -17,7 +17,7 @@ const QUIET_MS = 25_000;
 
 describe('where one gets up again', () => {
   for (const id of Object.keys(DUNGEONS) as DungeonId[]) it.each([1, 3, 5])(`${id}: nobody comes, however long %i of us stand there`, (n) => {
-    const def = DUNGEONS[id], came: string[] = [];
+    const def = playedOf(DUNGEONS[id]), came: string[] = [];
     for (const c of def.checkpoints) {
       const w = world = createWorld([{ ...SANDBOX, spawns: [] }], 3, 1000), run = (ms: number, each?: () => void): void => { for (let t = 0; t < ms; t += 50) { tickWorld(w, w.now + 50); each?.(); } };
       // Of the lowest level it is meant for: one is seen from furthest away then.
