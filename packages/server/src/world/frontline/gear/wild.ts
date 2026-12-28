@@ -1,0 +1,72 @@
+import { CELL_M, contRoadDistance, hashString, mulberry32, regionAt, wildGround, wildLevel, type EnemyId, type RegionId } from '@frontier/shared';
+import { FRONT_PLAN, OLD_ONES, TOP_STRENGTH, herdAt, spanOf } from '@frontier/shared/frontline';
+import { addLife, stir, type CellSpawn } from '../../../sim/regions.ts';
+import type { Zone } from '../../../sim/zone.ts';
+
+/**
+ * The beasts of every land (shared/src/frontline/gear/beasts.ts), brought into the cells like everybody else who lives there. They keep away
+ * from what is built and fought over; whatever starts something keeps away from the road as well.
+ */
+const KEEP = { node: 45, camp: 34, portal: 60, road: 26 } as const;
+const BACK_MS = 6 * 60_000, LOOK_MS = 5000;
+interface Lair { x: number; z: number; level: number }
+interface Old { enemy: EnemyId; country: string; span: number; lair: Lair | null }
+const olds = new WeakMap<Zone, { lookAt: number; all: Old[] }>();
+
+const far = (x: number, z: number, o: { x: number; z: number; r?: number }, by: number): boolean => Math.hypot(o.x - x, o.z - z) > (o.r ?? 0) + by;
+const free = (x: number, z: number): boolean => wildGround(x, z) && far(x, z, FRONT_PLAN.portal, KEEP.portal) && FRONT_PLAN.nodes.every((n) => far(x, z, n, KEEP.node) && n.camps.every((c) => far(x, z, c, KEEP.camp)));
+
+/** Metres to the nearest way of the war, however far. (contRoadDistance knows only what lies close to a road.) */
+const toWay = (x: number, z: number): number => {
+  let d = Infinity;
+  for (const w of FRONT_PLAN.ways) for (let i = 1; i < w.points.length; i++) {
+    const [ax, az] = w.points[i - 1]!, [bx, bz] = w.points[i]!, ux = bx - ax, uz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * ux + (z - az) * uz) / Math.max(1e-6, ux * ux + uz * uz)));
+    d = Math.min(d, Math.hypot(ax + ux * t - x, az + uz * t - z));
+  }
+  return d;
+};
+/** Where it is in this stretch of time: level, quiet, and a walk from the next way. Tried out beside the ways of its country until one is right, so a dozen lands cost no more than one. */
+function lairFor(id: string, country: string, span: number): Lair | null {
+  const rng = mulberry32(hashString(`${id} ${span}`)), beside = besides(country);
+  for (let k = 0; k < 240 && beside.length > 0; k++) {
+    const [px, pz] = beside[Math.floor(rng() * beside.length)]!, a = rng() * 6.28, d = 70 + rng() * 150, x = px + Math.sin(a) * d, z = pz + Math.cos(a) * d, here = regionAt(x, z);
+    if (here !== country || toWay(x, z) < 60 || !free(x, z)) continue;
+    return { x: Math.round(x), z: Math.round(z), level: Math.min(TOP_STRENGTH, wildLevel(x, z, here) + 1) };
+  }
+  return null;
+}
+const ways = new Map<string, (readonly [number, number])[]>();
+function besides(country: string): readonly (readonly [number, number])[] {
+  if (ways.size === 0) for (const w of FRONT_PLAN.ways) for (const p of w.points) { const c = regionAt(p[0], p[1]); if (c !== null) { const l = ways.get(c); if (l) l.push(p); else ways.set(c, [p]); } }
+  return ways.get(country) ?? [];
+}
+export function settleWild(zone: Zone): void {
+  if (!zone.life) return;
+  const span = spanOf(Date.now()), all: Old[] = OLD_ONES.map((o) => ({ enemy: o.enemy, country: o.in, span, lair: lairFor(o.enemy, o.in, span) }));
+  olds.set(zone, { lookAt: 0, all });
+  addLife(zone, { id: 'front-wild', cell(cx, cz) {
+    const spawns: CellSpawn[] = [], herd = herdAt(cx, cz, CELL_M, regionAt);
+    herd?.at.forEach((p, i) => {
+      const country: RegionId | null = regionAt(p.x, p.z);
+      if (country !== null && free(p.x, p.z) && (herd.mild || contRoadDistance(p.x, p.z) > KEEP.road)) spawns.push({ key: `herd.${i}`, enemy: herd.enemy, x: p.x, z: p.z, roam: herd.mild ? 9 : 6, level: wildLevel(p.x, p.z, country), respawnMs: BACK_MS, ...(herd.mild ? { mild: true } : {}) });
+    });
+    // The key says which lair: killed there, it is not back there before it has been somewhere else.
+    for (const o of all) { const l = o.lair; if (l && Math.floor(l.x / CELL_M) === cx && Math.floor(l.z / CELL_M) === cz) spawns.push({ key: `${o.enemy}.${o.span}`, enemy: o.enemy, x: l.x, z: l.z, roam: 12, level: l.level, respawnMs: 24 * 3_600_000 }); }
+    return spawns.length > 0 ? { spawns } : null;
+  } });
+}
+/** Now and then: has one of the old ones moved on? Whoever is fighting it is not left standing there: a cell only lets go of what is quiet. */
+export function runWild(zone: Zone): void {
+  const w = olds.get(zone);
+  if (!w || zone.now < w.lookAt) return;
+  w.lookAt = zone.now + LOOK_MS;
+  const span = spanOf(Date.now());
+  for (const o of w.all) {
+    if (o.span === span) continue;
+    const was = o.lair;
+    o.span = span; o.lair = lairFor(o.enemy, o.country, span);
+    for (const l of [was, o.lair]) if (l) stir(zone, l.x, l.z, 1);
+  }
+}
+/** Dev: where it is now. */
+export const oldOnesNow = (zone: Zone): { enemy: EnemyId; x: number; z: number; level: number }[] => (olds.get(zone)?.all ?? []).flatMap((o) => { const l = o.lair; return l ? [{ enemy: o.enemy, ...l }] : []; });

@@ -13,3 +13,5 @@ export * from './bench.ts';
 export * from './mastery.ts';
 export * from './chorus.ts';
 export * from './armoury.ts';
+export * from './beasts.ts';
+export * from './wild.ts';

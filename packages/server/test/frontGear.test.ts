@@ -4,9 +4,9 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 const before = vi.hoisted(() => { const was = process.env.WORLD; process.env.WORLD = 'frontline'; return was; });
 afterAll(() => { if (before === undefined) delete process.env.WORLD; else process.env.WORLD = before; });
 
-import { CRAFT_NODES, OPEN_TRADES, materialOf, patternOf } from '@frontier/shared/crafts';
-import { ENEMIES, REGION_IDS, WORLD, playerStats, resolveAbility, resolveField, type ClassId, type EnemyDef } from '@frontier/shared';
-import { FAMILY_OF, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, frontMaterial, kitFor, knownAt, materialsOf, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
+import { CRAFT_NODES, OPEN_TRADES, hideOf, materialOf, patternOf } from '@frontier/shared/crafts';
+import { ENEMIES, REGION_IDS, WORLD, playerStats, regionAt, resolveAbility, resolveField, wildGround, type ClassId, type EnemyDef } from '@frontier/shared';
+import { FAMILY_OF, FRONT_HERDS, LAIR_MS, OLD_ONES, spanOf, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, frontMaterial, kitFor, knownAt, materialsOf, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
 import { layArms, runArms, takeUp } from '../src/world/frontline/gear/arms.ts';
@@ -14,6 +14,9 @@ import { captureState, belongingsFrom, diffItems } from '../src/db/state.ts';
 import { itemProblem } from '../src/db/rows.ts';
 import { craftAction, finishCraft } from '../src/world/crafts/make.ts';
 import { runWear, wearOnLeaving, writeWear } from '../src/world/frontline/gear/wear.ts';
+import { installRealLand } from '../src/world/land.ts';
+import { armsOf } from '@frontier/shared/frontline';
+import { oldOnesNow, settleWild } from '../src/world/frontline/gear/wild.ts';
 import { takeSpare } from '../src/world/frontline/gear/spare.ts';
 import { castersOf, closeChorus, chorusProgress, openChorus, runChorus } from '../src/world/frontline/gear/chorus.ts';
 import { interact, interactMeta } from '../src/world/interact.ts';
@@ -24,7 +27,7 @@ import { addEntity } from '../src/sim/zone.ts';
 import { giveSet } from '../src/dev/gearCommands.ts';
 import { dressForTheWar } from '../src/world/frontline/gear/kit.ts';
 import { gearAction } from '../src/sim/combat/gear.ts';
-import { grantXp, recalcStats, setDeeds } from '../src/sim/combat/progression.ts';
+import { grantKillXp, grantXp, recalcStats, setDeeds } from '../src/sim/combat/progression.ts';
 
 const CLASSES3: readonly ClassId[] = ['warrior', 'mage', 'ranger'];
 const field = (kind = 'brute', level = 15, x = 0, z = 0) => {
@@ -341,5 +344,24 @@ describe('wear', () => {
     for (const row of put) expect(itemProblem(row)).toBeNull();
     expect(back.chest).toEqual(s.p.inv.gear.chest); expect(back.chest!.worn).toBe(3_600_000); expect(back.chest!.made!.by).toBe('Somebody');
     expect(back.legs).toEqual(s.p.inv.gear.legs); expect(back.legs!.made).toBeUndefined();
+  });
+});
+
+describe('beasts', () => {
+  it('stand in every land as its list says, wear its hides, and are no deed of war', () => {
+    for (const b of [...FRONT_HERDS, ...OLD_ONES]) { const d = ENEMIES[b.enemy]; expect(d, b.enemy).toBeDefined(); expect(hideOf(d, 15), b.enemy).not.toBeNull(); expect(armsOf(d), b.enemy).toBeNull(); }
+    for (const g of LAND_GOODS) for (const c of g.countries) { expect(g.beasts.some((b) => b.in.includes(c)), c).toBe(true); expect(g.old.filter((o) => o.in === c).length, c).toBe(1); }
+    expect(hideOf(ENEMIES[FRONT_HERDS[0]!.enemy], 12, 'f_strand')).toMatchObject({ id: 'grass_hide' });
+    expect(hideOf(ENEMIES[OLD_ONES[0]!.enemy], 14, 'f_strand')).toEqual({ id: 'horned_hide', n: 4 });
+    const { a, s, e } = fighter('ranger'), wild = { ...e, def: ENEMIES[FRONT_HERDS[0]!.enemy] } as typeof e;
+    for (let i = 0; i < 50; i++) expect(frontSpoils(wild, s.p, a.zone.rng)).toEqual({ items: [], goods: {} });
+    grantKillXp(a.zone, wild, [s.p]); expect(s.p.front!.deeds).toBe(2);
+  });
+  it('and the old ones each have a place where one can stand, away from the ways, for a while', () => {
+    const zone = { life: { sources: [], cells: new Map(), hooks: [] }, now: 0 } as never;
+    installRealLand(); settleWild(zone);
+    const now = oldOnesNow(zone); expect(now.length).toBe(OLD_ONES.length);
+    for (const o of now) { expect(wildGround(o.x, o.z), o.enemy).toBe(true); expect(regionAt(o.x, o.z)).toBe(OLD_ONES.find((r) => r.enemy === o.enemy)!.in); expect(o.level).toBeLessThanOrEqual(19); for (const n of FRONT_PLAN.nodes) expect(Math.hypot(n.x - o.x, n.z - o.z), o.enemy).toBeGreaterThan(n.r); }
+    expect(spanOf(LAIR_MS - 1)).toBe(0); expect(spanOf(LAIR_MS)).toBe(1);
   });
 });

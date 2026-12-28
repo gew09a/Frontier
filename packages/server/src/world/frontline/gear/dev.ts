@@ -1,14 +1,16 @@
 import { LASTS_MS, MASTER_MS, deedsFor, isCrude, kitKnown, titleOf, TOP_RANK } from '@frontier/shared/frontline';
-import { THINGS, type GearDevCommand, type ThingId } from '@frontier/shared';
+import { ENEMIES, THINGS, type GearDevCommand, type ThingId } from '@frontier/shared';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { setDeeds } from '../../../sim/combat/progression.ts';
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity, type Zone } from '../../../sim/zone.ts';
+import { setOut } from '../../../sim/zone.ts';
 import { layArms } from './arms.ts';
 import { openChorus } from './chorus.ts';
 import { dressForTheWar } from './kit.ts';
 import { setMastery } from './mastery.ts';
 import { writeWear } from './wear.ts';
+import { oldOnesNow } from './wild.ts';
 
 /** Something to break, a circle in front of it, and so many of ours who speak along. */
 function tryChorus(zone: Zone, p: PlayerEntity, helpers: number): string {
@@ -19,13 +21,14 @@ function tryChorus(zone: Zone, p: PlayerEntity, helpers: number): string {
   openChorus(zone, { ...c, yaw, aim: ward.id, helpers: () => ours.map((e) => e.id), broken: () => { removeEntity(zone, ward.id); for (const e of ours) removeEntity(zone, e.id); } });
   return `Something to break, and ${helpers} who will speak along.`;
 }
-/** `/rank 5`, `/kit`, `/arms`, `/wear 20`, `/mastery 100`, `/chorus 2`. */
+/** `/rank 5`, `/kit`, `/arms`, `/wear 20`, `/mastery 100`, `/chorus 2`, `/old 1` to 6. */
 export function frontGear(zone: Zone, p: PlayerEntity, c: Extract<GearDevCommand, { k: 'front' }>): string {
   if (!zone.front) return 'Only in the second world.';
   switch (c.do) {
     case 'rank': { const n = Math.max(1, Math.min(TOP_RANK, c.n ?? 1)); setDeeds(zone, p, deedsFor(n)); return `Rank ${n}: ${titleOf(n)}.`; }
     case 'kit': dressForTheWar(p); sendInventory(p); return 'The camp had one left.';
     case 'arms': layArms(zone, 'brutes_maul', p.move.x + Math.sin(p.move.yaw) * 2, p.move.z + Math.cos(p.move.yaw) * 2, p.move.yaw); return 'Somebody big has just lost it.';
+    case 'old': { const l = oldOnesNow(zone), o = l[Math.max(0, (c.n ?? 1) - 1) % Math.max(1, l.length)]; if (!o) return 'There is none.'; setOut(zone, { player: p, to: zone.def.id, at: { x: o.x + 24, z: o.z, yaw: -Math.PI / 2 } }); return `${ENEMIES[o.enemy].name}, ${o.level}: 24 m from here.`; }
     case 'chorus': return tryChorus(zone, p, Math.min(4, c.n ?? 1));
     case 'mastery': return setMastery(zone, p, kitKnown(p.classId, p.build.known), (c.n ?? 100) / 100, MASTER_MS);
     case 'wear': {
