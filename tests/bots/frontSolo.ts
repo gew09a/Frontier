@@ -1,5 +1,5 @@
 import { CONTINENT, type ClassId } from '@frontier/shared';
-import { nodeOf, whereIs, type NodeId } from '@frontier/shared/frontline';
+import { homeOf, nodeOf, whereIs, type NodeId } from '@frontier/shared/frontline';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
 import { interact } from '../../packages/server/src/world/interact.ts';
@@ -16,11 +16,11 @@ import { GOOD, PLAY } from './rotations.ts';
  * captain, banner, three waves, a hand with the loading, and the walk beside the wagons.
  *   WORLD=frontline npx tsx tests/bots/frontSolo.ts [node n1] [classes warrior] [seeds 1]      TRACE=1 tells it step by step
  */
-const [node = 'n1', classes = 'warrior', seeds = '1'] = process.argv.slice(2);
+const [node = 'shore.1', classes = 'warrior', seeds = '1'] = process.argv.slice(2);
 installRealLand();
 const LONGEST_MS = 60 * 60_000;
 function solo(id: NodeId, cls: ClassId, seed: number): string {
-  const a = createArena(CONTINENT, seed, { start: 'continent' }), { zone } = a, f = warIn(zone)!, d = nodeOf(f.plan, id), s = a.join(cls), { p } = s, from = a.now, marks: string[] = [], n = (): (typeof f.war.nodes)[NodeId] => f.war.nodes[id];
+  const a = createArena(CONTINENT, seed, { start: 'continent' }), { zone } = a, f = warIn(zone)!, d = nodeOf(f.plan, id), home = homeOf(f.plan), s = a.join(cls), { p } = s, from = a.now, marks: string[] = [], n = (): (typeof f.war.nodes)[NodeId] => f.war.nodes[id];
   const mark = (t: string): void => { const line = `${((a.now - from) / 60_000).toFixed(1)} ${t}`; marks.push(line); if (process.env.TRACE) console.log(`  ${line}`); };
   const dist = (e: { move: { x: number; z: number } }): number => Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z), angry = (): EnemyEntity[] => [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.threat.entries.has(p.id));
   let aside = 0, turn = 0, way: readonly { x: number; z: number }[] = [], step = 0, wayFor = 0, resting = false, deaths = 0, lowest = 1, using = 0, stuck = { x: 0, z: 0, at: 0 }, phase = '', said = 0, prey: EnemyEntity | null = null, seen = 0, seenId = -1, kills = 0, metWagon = 0, wagonM = 0, lastWagon: { x: number; z: number } | null = null;
@@ -37,7 +37,7 @@ function solo(id: NodeId, cls: ClassId, seed: number): string {
   /** Along the roads: the points of the way, one after the other. */
   let road: { x: number; z: number }[] | null = null;
   const byRoad = (yes: boolean): boolean => {
-    if (road === null) { const w = f.plan.ways.find((q) => (q.a === 'n0' && q.b === id) || (q.b === 'n0' && q.a === id)); road = w ? (w.a === 'n0' ? w.points : [...w.points].reverse()).map(([x, z]) => ({ x, z })) : []; }
+    if (road === null) { const w = f.plan.ways.find((q) => (q.a === home.id && q.b === id) || (q.b === home.id && q.a === id)); road = w ? (w.a === home.id ? w.points : [...w.points].reverse()).map(([x, z]) => ({ x, z })) : []; }
     if (!yes) return false;
     for (let i = Math.min(4, road.length - 1); i >= 0; i--) if (Math.hypot(road[i]!.x - p.move.x, road[i]!.z - p.move.z) < 4) { road.splice(0, i + 1); break; }
     if (!road.length || Math.hypot(d.x - p.move.x, d.z - p.move.z) < 170) return false;
@@ -57,7 +57,7 @@ function solo(id: NodeId, cls: ClassId, seed: number): string {
     if (n().phase === 'front') return true;
     if (process.env.TRACE && a.now - said > Number(process.env.EVERY ?? 15_000)) { said = a.now; console.log(`     ${angry().map((e) => `${e.def.id.slice(6)} ${Math.round((100 * e.hp) / e.stats.maxHp)}% ${Math.round(dist(e))}m`).join(',')} hp ${Math.round((100 * p.hp) / p.stats.maxHp)}% at ${Math.round(p.move.x)},${Math.round(p.move.z)}, ${Math.round(Math.hypot(p.move.x - d.x, p.move.z - d.z))} m off; camps ${n().camps.map((c) => c.men).join('/')} captain ${n().captain} ${n().contest ? `wave ${n().contest!.wave} left ${n().contest!.left} banner ${n().contest!.hold.toFixed(2)}` : ''} ${n().loading ? `load ${n().loading!.done.toFixed(2)} from ${n().loading!.from}` : ''} wagons ${f.war.convoys.map((c) => `${c.kind}@${Math.round(c.at)}${c.halted ? '!' : ''}`).join(' ')} foes ${f.foes.size} soldiers ${f.soldiers.size} angry ${angry().length}`); }
     for (const c of f.war.convoys) if (c.kind === 'pioneers') { const w = f.carts.get(c.id)?.wagons[0], e = w === undefined ? undefined : zone.npcs.get(w); if (e) { if (lastWagon) wagonM += Math.hypot(e.move.x - lastWagon.x, e.move.z - lastWagon.z); lastWagon = { x: e.move.x, z: e.move.z }; if (dist(e) < 25) metWagon += 50; } }
-    if (p.state === 'dead') { if (++deaths > 4) return true; mark('dead'); p.state = 'idle'; p.hp = p.stats.maxHp; teleportPlayer(zone, p, f.plan.nodes[0]!.banner.x + 6, f.plan.nodes[0]!.banner.z + 6); road = null; way = []; prey = null; return false; }
+    if (p.state === 'dead') { if (++deaths > 4) return true; mark('dead'); p.state = 'idle'; p.hp = p.stats.maxHp; teleportPlayer(zone, p, home.banner.x + 6, home.banner.z + 6); road = null; way = []; prey = null; return false; }
     lowest = Math.min(lowest, p.hp / p.stats.maxHp);
     const on = angry();
     if (on.length) { resting = true; way = []; const foe = angry().sort((x, y) => dist(x) - dist(y) + (x.hp - y.hp) * 0.002)[0]!; if (cls !== 'mage') { PLAY[cls](a, s, { target: () => foe }, GOOD); return false; } s.halt(); playGreedy(a, s, foe, on.filter((e) => Math.hypot(e.move.x - foe.move.x, e.move.z - foe.move.z) < 5).length, EVERYDAY); return false; }

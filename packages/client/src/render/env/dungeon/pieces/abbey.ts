@@ -3,6 +3,7 @@ import { block, cloth, join, loft, rock, tube, warp, xf, type Paint, type Poly, 
 import { gableRoof, house, iron, moved, plank, timber, type Detail, type HouseSpec } from '../../kit/carpentry.ts';
 import { part, type Prop } from '../../kit/prop.ts';
 import { BUILDS } from '../../../materials/way.ts';
+import { drownedHouse } from './carving.ts';
 import { ONCE_PIECES } from './abbeyOnce.ts';
 import { OUTSIDE_PIECES } from './abbeyOutside.ts';
 import { PIT_PIECES } from './abbeyPit.ts';
@@ -58,7 +59,7 @@ function lean(o: HouseSpec): Prop {
   if (!o.noDoor) { const dx = o.doorX ?? 0, dw = o.doorW ?? 1.3, dh = o.doorH ?? 2.45; for (const [x, w, h, y] of [[dx - dw / 2 - 0.07, 0.15, dh + 0.1, 0], [dx + dw / 2 + 0.07, 0.15, dh + 0.1, 0], [dx, dw + 0.3, 0.16, dh + 0.02]] as const) wood.push(xf(block(w, h, 0.22, { y0: 0, bev: 0 }), { p: [x, y, D / 2 + 0.07] })); out.push(part(join(...[0.7, dh - 0.55].map((y) => xf(block(dw * 0.8, 0.07, 0.04, { bev: 0 }), { p: [dx - dw * 0.08, y, D / 2 + 0.1] })), xf(block(0.05, 0.12, 0.08, { bev: 0 }), { p: [dx + dw * 0.33, dh * 0.45, D / 2 + 0.12] })), iron), part(xf(block(dw + 0.5, 0.22, 0.5, { y0: -0.05, bev: 0.03 }), { p: [dx, 0, D / 2 + 0.3] }), field)); }
   out.push(part(join(...wood), timber)); return out;
 }
-const town = (k: keyof typeof HOUSE_SPECS): Piece => ({ variants: 4, bake: true, hide: 400, lod: 46,
+const town = (k: keyof typeof HOUSE_SPECS): Piece => ({ variants: 4, bake: true, hide: 400, lod: 46, cut: { heavy: true, shut: true, lod: 13, tide: 3.4, moss: 1.3, also: (h, v, far) => drownedHouse(HOUSE_SPECS[k]!(v))(h, v, far) },
   build: (v) => sunk(BUILDS ? house(HOUSE_SPECS[k]!(v), 0) : lean(HOUSE_SPECS[k]!(v)), v, 2.6), plain: (v) => sunk(house(HOUSE_SPECS[k]!(v), 1), v, 2.6) });
 
 // ── The vines ──
@@ -207,8 +208,8 @@ const two = (make: (v: number, d: Detail) => Prop, more: Partial<Piece> = {}): P
 export const ABBEY_PIECES: Readonly<Record<string, Piece>> = {
   ...OUTSIDE_PIECES, ...TERRACE_PIECES, ...STONE_PIECES, ...TOWN_PIECES, ...SEWING_PIECES, ...ONCE_PIECES, ...PIT_PIECES, ...ROOM_PIECES,
   abbey_house_a: town('a'), abbey_house_b: town('b'), abbey_house_c: town('c'), abbey_house_d: town('d'), abbey_house_e: town('e'), abbey_house_f: town('f'),
-  abbey_drywall: two(drywall, { variants: 5, bake: false, lod: 38 }), abbey_vines: two(vines, { variants: 6, bake: false, lod: 30, hide: 210 }), abbey_press: two(press, { lod: 70 }), abbey_crane: two(crane, { lod: 80 }), abbey_shroud: two(shroud, { variants: 3, bake: false, lod: 25 }),
-  abbey_cross: two(wayCross, { hide: 120 }), abbey_boat: two(boat, { variants: 2, lod: 45, hide: 220 }), abbey_barrow: two(barrow, { variants: 3, lod: 40, hide: 160 }), abbey_lamp: two(lamp, { variants: 3, bake: false, lod: 34, hide: 260 }), abbey_halt: two(halt, { lod: 60, hide: 260 }), abbey_lead: two(lead, { variants: 3, bake: false, lod: 25, hide: 90 }),
+  abbey_drywall: two(drywall, { variants: 5, bake: false, lod: 38 }), abbey_vines: two(vines, { variants: 6, bake: false, lod: 30, hide: 210 }), abbey_press: two(press, { lod: 70, cut: { heavy: true, tide: 2 } }), abbey_crane: two(crane, { lod: 80, cut: { heavy: true, tide: 3 } }), abbey_shroud: two(shroud, { variants: 3, bake: false, lod: 25 }),
+  abbey_cross: two(wayCross, { hide: 120, cut: { hewn: true } }), abbey_boat: two(boat, { variants: 2, lod: 45, hide: 220 }), abbey_barrow: two(barrow, { variants: 3, lod: 40, hide: 160 }), abbey_lamp: two(lamp, { variants: 3, bake: false, lod: 34, hide: 260 }), abbey_halt: two(halt, { lod: 60, hide: 260, cut: { hewn: true } }), abbey_lead: two(lead, { variants: 3, bake: false, lod: 25, hide: 90 }),
   abbey_pages: two(pages, { variants: 5, bake: false, lod: 24, hide: 90 }), abbey_hands: two(hands, { variants: 5, bake: false, lod: 40, hide: 160 }),
 };
 void wet; void linen; void plank; void timber; void mulberry32; void rock;

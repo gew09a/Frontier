@@ -46,10 +46,10 @@ export const spot = (p: Pt, yaw = 0): Spot => ({ x: p.x, z: p.z, yaw });
 const cm = (v: number): number => Math.round(v * 100) / 100, GOLDEN = 2.399963;
 
 export function desk(node: NodeDef, name: string): Desk {
-  let cur = mulberry32(hashString(`${node.id}:${name}`)); const rng = (): number => cur(), boxes: Box[] = [];
+  let cur = mulberry32(hashString(`${node.seed}:${name}`)); const rng = (): number => cur(), boxes: Box[] = [];
   const self: Desk = {
     node, rng, boxes, items: [], things: [], people: [], posts: [], foes: [], clears: [], yards: [],
-    part(p) { cur = mulberry32(hashString(`${node.id}:${name}:${p}`)); },
+    part(p) { cur = mulberry32(hashString(`${node.seed}:${name}:${p}`)); },
     dice: (a, b) => a + (b - a) * rng(),
     keep(x, z, hx, hz = hx, yaw = 0) { boxes.push({ x, z, hx, hz, yaw }); },
     set(kind, at, yaw, when, s = 1) { const it: Structure = { kind, x: cm(at.x), z: cm(at.z), yaw, s, seed: Math.floor(rng() * 1e9) }; self.items.push({ it, when }); return it; },

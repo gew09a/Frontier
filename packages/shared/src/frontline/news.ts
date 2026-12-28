@@ -1,5 +1,5 @@
-import { nodeOf } from './state.ts';
-import type { FrontPlan, NodeId, PlotKind } from './types.ts';
+import { landDef, nodeOf } from './theatre.ts';
+import type { FrontPlan, LandId, NodeId, PlotKind } from './types.ts';
 
 /** What has happened, for whoever has to act on it or say it. */
 export type News =
@@ -9,7 +9,7 @@ export type News =
   | { t: 'loading'; node: NodeId; from: NodeId; ms: number } | { t: 'rolling'; node: NodeId; from: NodeId; convoy: number } | { t: 'arrived'; node: NodeId; convoy: number } | { t: 'front'; node: NodeId; fresh: boolean } | { t: 'pacified'; node: NodeId }
   | { t: 'ambush'; convoy: number; from: NodeId; to: NodeId; men: number; what: 'pioneers' | 'supply' } | { t: 'saved'; convoy: number; what: 'pioneers' | 'supply' } | { t: 'wagonLost'; convoy: number; what: 'pioneers' | 'supply'; to: NodeId } | { t: 'supplied'; node: NodeId; from: NodeId; convoy: number }
   | { t: 'marching'; from: NodeId; to: NodeId; men: number; convoy: number } | { t: 'waiting'; to: NodeId; men: number } | { t: 'beaten'; to: NodeId; convoy: number } | { t: 'lost'; node: NodeId } | { t: 'built'; node: NodeId; plot: PlotKind } | { t: 'grown'; node: NodeId; growth: number }
-  | { t: 'won' };
+  | { t: 'won'; land: LandId };
 
 /** How loud it is: for everybody in a big line, for everybody as a notice, or only for those who are there. */
 export type Loud = 'all' | 'land' | 'near';
@@ -41,7 +41,7 @@ export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?:
     case 'lost': return { text: `${name(n.node)} is lost.`, loud: 'all', bad: true, place: n.node };
     case 'built': return { text: `${name(n.node)} has ${PLOT[n.plot]}.`, loud: 'near', place: n.node };
     case 'grown': return { text: n.growth >= 3 ? `${name(n.node)} is built of stone now.` : `${name(n.node)} has walls.`, loud: 'land', place: n.node };
-    case 'won': return { text: 'Their last banner is down. This land is ours.', loud: 'all' };
+    case 'won': return { text: `${landDef(plan, n.land).name} is ours.`, loud: 'all' };
     case 'supplied': return null;
   }
 }

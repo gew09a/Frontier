@@ -5,6 +5,7 @@ import { known, making, rotate, xf } from '../../../materials/geo/index.ts';
 import { part } from '../prop.ts';
 import { KIT, type KitId } from '../structures.ts';
 import { joiner } from '../../../materials/kitPage.ts';
+import { carvedPiece } from './piece.ts';
 import { carve, type Age, type Solid } from './carve.ts';
 import type { RawPage } from './glb.ts';
 import { Heap, parts as load, wear } from './heap.ts';
@@ -37,7 +38,7 @@ function also(h: Heap, kind: string, v: number, d: 0 | 1): void {
 /** Not made by anybody's hands: it grew, or it lay there. */
 const WILD: ReadonlySet<string> = new Set([...GROWTH_KINDS, 'tree', 'pine', 'deadtree', 'boulder', 'obsidian', 'bush', 'oak', 'beech', 'fir', 'snag', 'birch', 'willow', 'webtree', 'cliff', 'bramble', 'hedge', 'high_hedge', 'topiary', 'fallen_oak', 'ivy', 'flower_bed', 'field', 'crop_row', 'grain', 'lavender', 'stook', 'bones', 'bone_pile', 'cocoon', 'web_wall', 'web_veil', 'web_gate', 'silk_shroud', 'silk_tree', 'thorn_wall', 'thorn_arch', 'leaf_drift', 'tall_fern', 'candle_cluster', 'campfire', 'ringed_trunk', 'named_tree', 'gold_tree', 'great_stump', 'moth_tree', 'root_plate', 'driftwood', 'cut_face', 'peat_bank', 'reed_stand']);
 /** The shapes, once; from then on whoever makes models asks here first. */
-export const shapes = async (): Promise<void> => { await load(); joiner.carved = (k, v, d) => carved(k as KitId, v, d); };
+export const shapes = async (): Promise<void> => { await load(); joiner.carved = (k, v, d) => carved(k as KitId, v, d); joiner.piece = carvedPiece; joiner.heap = (far, seed) => new Heap(far, seed); };
 /** Shapes and page: for whoever has no helper. */
 export const parts = async (): Promise<void> => { await shapes(); await wear(); };
 /** The page as it can be handed over. */

@@ -295,7 +295,7 @@ export class GameState implements ClientState {
   setFront(m: Extract<ServerMsg, { t: 'front' | 'convoys' }>, now: number): void {
     const was = this.front;
     if (m.t === 'convoys') { if (was) this.front = { ...was, convoys: m.list, convoysAt: now }; return; }
-    this.front = { nodes: new Map([...(m.full || !was ? [] : was.nodes), ...m.nodes.map((n) => [n.id, { ...n, at: now }] as const)]), alert: m.alert, won: m.won === true, convoys: was?.convoys ?? [], convoysAt: was?.convoysAt ?? now };
+    this.front = { nodes: new Map([...(m.full || !was ? [] : was.nodes), ...m.nodes.map((n) => [n.id, { ...n, at: now }] as const)]), lands: m.lands, convoys: was?.convoys ?? [], convoysAt: was?.convoysAt ?? now };
   }
   setWar(m: Extract<ServerMsg, { t: 'war' }>, now: number): { id: string; from: 'host' | 'free'; to: 'host' | 'free' }[] {
     const holds = new Map(m.full ? PEACE.holds : this.war.holds), changes: { id: string; from: 'host' | 'free'; to: 'host' | 'free' }[] = [];

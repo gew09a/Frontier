@@ -1,5 +1,6 @@
 import { atan2, cos, hypot, sin } from '../exact.ts';
-import { NODE_IDS, type Convoy, type FrontPlan, type NodeId } from './types.ts';
+import { nodeOf } from './theatre.ts';
+import type { Convoy, FrontPlan, NodeId } from './types.ts';
 
 /** Ways as whoever marches needs them: how long, who is next to whom, and where one is after so many metres. */
 export interface Link { to: NodeId; way: number; length: number }
@@ -8,7 +9,7 @@ const nets = new WeakMap<FrontPlan, Net>();
 function netOf(plan: FrontPlan): Net {
   let net = nets.get(plan);
   if (net) return net;
-  const links = Object.fromEntries(NODE_IDS.map((id) => [id, [] as Link[]])) as Record<NodeId, Link[]>, cum: number[][] = [];
+  const links = Object.fromEntries(plan.nodes.map((n) => [n.id, [] as Link[]])) as Record<NodeId, Link[]>, cum: number[][] = [];
   plan.ways.forEach((w, i) => {
     const c = [0];
     for (let k = 1; k < w.points.length; k++) c.push(c[k - 1]! + hypot(w.points[k]![0] - w.points[k - 1]![0], w.points[k]![1] - w.points[k - 1]![1]));
@@ -63,7 +64,7 @@ export const pointsFrom = (plan: FrontPlan, way: number, from: NodeId): readonly
 /** Where a convoy is; `behind`: so many metres further back, for the second wagon and the rearguard. */
 export function whereIs(plan: FrontPlan, c: Pick<Convoy, 'from' | 'via' | 'at'>, behind = 0, out = { x: 0, z: 0, yaw: 0 }): { x: number; z: number; yaw: number } {
   const l = c.via[0] ? linkBetween(plan, c.from, c.via[0]) : null;
-  if (!l) { const n = plan.nodes.find((q) => q.id === c.from)!; out.x = n.yard.x; out.z = n.yard.z; out.yaw = n.yard.yaw; return out; }
+  if (!l) { const n = nodeOf(plan, c.from); out.x = n.yard.x; out.z = n.yard.z; out.yaw = n.yard.yaw; return out; }
   const s = c.at - behind;
   pointOn(plan, l.way, c.from, Math.max(0, s), out);
   // Whoever comes last has not left the yard yet.
