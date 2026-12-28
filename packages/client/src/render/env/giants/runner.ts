@@ -18,10 +18,10 @@ export function upperOf(f: giants.Form): Upper[] {
   for (let i = 0; i <= N; i++) { const t = i / N, a = from + t * turns, y = r.high + 13 + t * 96, bark = Math.max(giants.barkOut(f, a, y - 2), giants.barkOut(f, a - 0.12, y), giants.barkOut(f, a + 0.12, y)); o = mix(o, Math.max(bark, 27) + 1.6, i < 6 ? 0.25 : 0.4); out.push({ x: f.giant.x + Math.sin(a) * o, y: y + Math.sin(t * 9) * 1.2, z: f.giant.z + Math.cos(a) * o, a }); }
   return out;
 }
-export function lampsOf(f: giants.Form): Lamp[] {
+export function lampsOf(f: giants.Form, ground: (x: number, z: number) => number): Lamp[] {
   const r = f.runner; if (!r) return []; const out: Lamp[] = [], { x: X, z: Z } = f.giant;
   const put = (x: number, y: number, z: number, a: number, s = 1): void => { out.push({ x: x - Math.sin(a) * 1.1 * s, y: y + 3.0 * s, z: z - Math.cos(a) * 1.1 * s, r: 9, fx: x, fy: y, fz: z, a }); };
-  for (let a = r.from + 0.10, k = 0; a < r.to - 0.05; a += 13.5 / giants.runnerOut(r, a), k++) { const o = giants.runnerOut(r, a) + giants.RUNNER_HALF + 0.5; put(X + Math.sin(a) * o, giants.runnerHigh(r, a) - 0.4, Z + Math.cos(a) * o, a); }
+  for (let a = r.from + 0.10, k = 0; a < r.to - 0.05; a += 13.5 / giants.runnerOut(r, a), k++) { const o = giants.runnerOut(r, a) + giants.RUNNER_HALF + 0.5; { const x = X + Math.sin(a) * o, z = Z + Math.cos(a) * o; put(x, Math.max(giants.runnerHigh(r, a) - 0.4, ground(x, z), ground(x - Math.sin(a) * 1.2, z - Math.cos(a) * 1.2)), z, a); } }
   for (const q of [-1.15, -0.35, 0.45, 1.25]) { const a = r.shelf.turn + q, o = r.shelf.r - 0.7; put(r.shelf.x + Math.sin(a) * o, r.shelf.y + 0.5, r.shelf.z + Math.cos(a) * o, a); }
   const up = upperOf(f); for (let i = 3; i < up.length; i += 5) { const u = up[i]!; put(u.x + Math.sin(u.a) * 4.1, u.y - 0.4, u.z + Math.cos(u.a) * 4.1, u.a, 1.15); }
   return out;

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { giants } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { clamp01, dice, layerOf, lerp3, mix, smooth, tone, type Skin, type Tone } from './skin.ts';
-import { ringsOf } from './trunk.ts';
+import { hideOf, ringsOf } from './trunk.ts';
 
 /** The crown: boughs that leave the limbs, and at the end of each a heap of leaves as large as a hill. */
 export interface Heap { x: number; y: number; z: number; /** Half as broad and half as high as it is. */ r: number; h: number; /** How much of the light from above gets to it: 1 with nothing over it. */ open: number; id: number }
@@ -17,15 +17,16 @@ export interface Bough { points: { x: number; y: number; z: number; r: number }[
 /** Where the boughs go and the heaps lie, the same for near and far. */
 export function crownOf(f: giants.Form): { heaps: Heap[]; boughs: Bough[] } {
   const heaps: Heap[] = [], boughs: Bough[] = [], v = f.giant.high / 320, { x: X, z: Z } = f.giant; let id = 0;
-  if (f.giant.season === 'bare') return { heaps, boughs };
-  const heap = (x: number, y: number, z: number, r: number): void => { id++; heaps.push({ x, y, z, r: r * v * (0.88 + 0.26 * dice(id * 3.3)), h: r * v * (0.46 + 0.14 * dice(id * 5.9)), open: 1, id }); };
+  /** Without leaves one sees every twig, so there have to be some: three to a bough, and three to each of those. */
+  const bare = f.giant.season === 'bare', twigs = (b: Bough, deep: number, n: number): void => { const [a, m, c] = b.points as [Bough['points'][0], Bough['points'][0], Bough['points'][0]]; for (let i = 0; i < 4; i++) { const t = 0.35 + 0.17 * i, u = 1 - t, k = n * 7 + i * 3 + deep * 31, long = Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z) * (0.62 - 0.09 * i), dx = c.x - a.x, dz = c.z - a.z, l = Math.hypot(dx, dz) || 1, w = (i % 2 ? 1 : -1) * (0.6 + 0.5 * dice(k)), ex = (dx * Math.cos(w) + dz * Math.sin(w)) / l, ez = (dz * Math.cos(w) - dx * Math.sin(w)) / l, up = 0.25 + 0.75 * dice(k * 3), o = { x: u * u * a.x + 2 * u * t * m.x + t * t * c.x, y: u * u * a.y + 2 * u * t * m.y + t * t * c.y, z: u * u * a.z + 2 * u * t * m.z + t * t * c.z, r: Math.max(0.12, a.r * u * 0.7) }, q: Bough = { points: [o, { x: o.x + ex * long * 0.5, y: o.y + up * long * 0.22, z: o.z + ez * long * 0.5, r: o.r * 0.55 }, { x: o.x + ex * long, y: o.y + up * long * 0.7, z: o.z + ez * long, r: 0.05 }] }; boughs.push(q); if (deep) twigs(q, deep - 1, k); } };
+  const heap = (x: number, y: number, z: number, r: number): void => { if (bare) return; id++; heaps.push({ x, y, z, r: r * v * (0.88 + 0.26 * dice(id * 3.3)), h: r * v * (0.46 + 0.14 * dice(id * 5.9)), open: 1, id }); };
   f.strands.forEach((s, n) => {
     const rings = ringsOf(f, s, s.leaves + 0.4, s.knots.length - 1, 4), l = rings.length - 1, tip = rings[l]!, out = Math.hypot(tip.x - X, tip.z - Z), far = Math.min(1, out / (110 * v));
     heap(tip.x, tip.y + 3, tip.z, 20);
     for (let b = 0; b < 8; b++) {
       const m = mix(0.24, 0.92, (b + 0.5 * dice(n * 7 + b)) / 7.5), q = rings[Math.round(m * l)]!, side = b % 2 ? 1 : -1, turn = side * mix(1.15, 0.6, m) * (0.8 + 0.4 * dice(n * 3 + b * 5)), c = Math.cos(turn), d = Math.sin(turn), lx = q.tx, lz = q.tz, w = Math.hypot(lx, lz) || 1, dx = (lx * c + lz * d) / w, dz = (lz * c - lx * d) / w, long = mix(44, 27, m) * v * (0.8 + 0.45 * dice(n + b * 9)) * mix(0.75, 1, far), rise = mix(0.30, 0.62, dice(n * 5 + b * 2)) * long;
       const ex = q.x + dx * long, ey = q.y + rise, ez = q.z + dz * long, r = Math.min(q.r * 0.62, 2.6 * v);
-      boughs.push({ points: [{ x: q.x, y: q.y, z: q.z, r }, { x: q.x + dx * long * 0.45, y: q.y + rise * 0.28, z: q.z + dz * long * 0.45, r: r * 0.66 }, { x: ex, y: ey, z: ez, r: r * 0.2 }] });
+      boughs.push({ points: [{ x: q.x, y: q.y, z: q.z, r }, { x: q.x + dx * long * 0.45, y: q.y + rise * 0.28, z: q.z + dz * long * 0.45, r: r * 0.66 }, { x: ex, y: ey, z: ez, r: r * 0.2 }] }); if (bare) twigs(boughs[boughs.length - 1]!, 1, n * 20 + b);
       heap(ex, ey + 2, ez, mix(24, 16, m) * (0.72 + 0.5 * dice(n * 13 + b * 7)));
       if (b % 3 === 1) heap(q.x + dx * long * 0.4, q.y + rise * 0.5 + 12 * v, q.z + dz * long * 0.4, 17);
     }
@@ -37,16 +38,18 @@ export function crownOf(f: giants.Form): { heaps: Heap[]; boughs: Bough[] } {
 }
 
 /** The boughs belong to the wood of the trunk. */
-export function boughSkin(boughs: readonly Bough[], skin: Skin, round: number): void {
-  const layer = layerOf('bark');
+export function boughSkin(boughs: readonly Bough[], skin: Skin, round: number, season: giants.Season): void {
+  const layer = layerOf('bark'), { ridge, wet } = hideOf(season), pale = season === 'bare';
   for (const { points: [a, b, c] } of boughs) {
-    const rows: number[][] = [], N = round > 5 ? 5 : 2;
+    // From afar a twig is thinner than a point of the picture, and only flickers.
+    if (round < 4 && a!.r < 0.34) continue;
+    const rows: number[][] = [], N = round > 5 && a!.r > 0.8 ? 5 : 2, corners = a!.r > 0.8 ? round : 3;
     for (let j = 0; j <= N; j++) {
       const t = j / N, u = 1 - t, x = u * u * a!.x + 2 * u * t * b!.x + t * t * c!.x, y = u * u * a!.y + 2 * u * t * b!.y + t * t * c!.y, z = u * u * a!.z + 2 * u * t * b!.z + t * t * c!.z, r = u * u * a!.r + 2 * u * t * b!.r + t * t * c!.r, tx = c!.x - a!.x, ty = c!.y - a!.y, tz = c!.z - a!.z, l = Math.hypot(tx, ty, tz) || 1, h = Math.hypot(tx, tz) || 1, sx = tz / h, sz = -tx / h, ux = -sz * ty / l, uy = (sz * tx - sx * tz) / l, uz = sx * ty / l, row: number[] = [], k0 = uy < 0 ? -1 : 1;
-      for (let i = 0; i <= round; i++) { const w = ((i % round) / round) * TAU, p = Math.cos(w), q = Math.sin(w) * k0; row.push(skin.corner(x + (sx * p + ux * q) * r, y + uy * q * r, z + (sz * p + uz * q) * r, lerp3(WOOD_LOW, WOOD_UP, 0.5 + 0.5 * uy * q), (i / round) * 3, t * l * 0.5, (i / round), t * l / 14, 0.4, layer)); }
-      skin.seam(row[0]!, row[round]!); rows.push(row);
+      for (let i = 0; i <= corners; i++) { const w = ((i % corners) / corners) * TAU, p = Math.cos(w), q = Math.sin(w) * k0; row.push(skin.corner(x + (sx * p + ux * q) * r, y + uy * q * r, z + (sz * p + uz * q) * r, lerp3(pale ? wet : WOOD_LOW, pale ? ridge : WOOD_UP, 0.5 + 0.5 * uy * q), (i / corners) * 3, t * l * 0.5, (i / corners), t * l / 14, 0.4, layer)); }
+      skin.seam(row[0]!, row[corners]!); rows.push(row);
     }
-    for (let j = 1; j < rows.length; j++) for (let i = 0; i < round; i++) skin.square(rows[j - 1]![i]!, rows[j - 1]![i + 1]!, rows[j]![i + 1]!, rows[j]![i]!);
+    for (let j = 1; j < rows.length; j++) for (let i = 0; i < corners; i++) skin.square(rows[j - 1]![i]!, rows[j - 1]![i + 1]!, rows[j]![i + 1]!, rows[j]![i]!);
   }
 }
 

@@ -87,4 +87,4 @@ const ROWS: readonly Row[] = [
 export const GIANTS: readonly Giant[] = ROWS.map(([id, name, x, z, thick, high, season, lean = [0, 0]]) => ({ id, name, x, z, thick, high, season, lean }));
 export const giantOf = (id: string): Giant => GIANTS.find((g) => g.id === id)!;
 /** Those that have been built. Whoever comes next adds a word here. */
-export const STANDING: readonly string[] = ['first'];
+export const STANDING: readonly string[] = ['first', 'sea'];

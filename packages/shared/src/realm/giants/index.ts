@@ -101,7 +101,7 @@ export const giantColliders = (cx: number, cz: number): readonly Collider[] => b
 
 /** Where people have always gone: over the pass, in at one gate, up the road or through and out at the other. For whoever paints the ground and lets grass grow. */
 const WAYS: Readonly<Record<string, readonly (readonly (readonly [number, number])[])[]>> = {
-  first: [[[1034, 2078], [1014, 2116], [987, 2148], [962, 2178], [945, 2204], [926, 2230], [908, 2250], [884, 2275], [856, 2312], [818, 2352], [776, 2392]], [[945, 2204], [934, 2215], [928, 2213]]],
+  first: [[[1094, 2006], [1064, 2020], [1040, 2035], [1034, 2078], [1014, 2116], [987, 2148], [962, 2178], [945, 2204], [926, 2230], [908, 2250], [884, 2275], [856, 2312], [818, 2352], [776, 2392]], [[945, 2204], [934, 2215], [928, 2213]]],
 };
 export function* giantWays(): Iterable<{ x: number; z: number; r: number; grade: number }> {
   for (const f of standing) for (const line of WAYS[f.giant.id] ?? []) for (let i = 1; i < line.length; i++) {
