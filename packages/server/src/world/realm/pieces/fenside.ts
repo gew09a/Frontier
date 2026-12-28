@@ -87,7 +87,7 @@ const EARS: Piece = meeting({
   stays: [['No.', 2800], ['No, well. You looked, though. Most people look at me.', 3800], ['That\'s eleven now who\'d know him if he came by. That\'s nearly a street.', 4400]],
   end: { good: 'You would know him now. The ears are very bad.', bad: 'Behind you somebody is asking the next one.' },
   share: 0.35, coins: 3, goods: { stew: 1 },
-}, () => wayFrom('sallowfen', fen('waiting'), fen('reedwick'), 235));
+}, () => across(fen('waiting'), fen('reedwick'), 240));
 
 // ── From Hurry Bend to the Posts ────────────────────────────────────────────────
 
@@ -162,7 +162,7 @@ const HAM: Piece = meeting({
   stays: [['It\'s a good one. It\'s got cloves in.', 3000], ['We had one for my sister. I was seven. I had two slices.', 4200], ['I\'ve never told anybody that.', 3200]],
   end: { good: 'She has picked it up again, and turned round. You cannot see from here whether she is taking it home.', bad: 'She has got as far as the first rung, and is standing there with it.' },
   share: 0.35, coins: 4,
-}, () => across(place('posts'), fen('ladders'), 330));
+}, () => across(place('posts'), fen('ladders'), 220));
 
 // ── From the Stilts to the Mouths ───────────────────────────────────────────────
 
@@ -220,7 +220,7 @@ const COW: Piece = meeting({
   stands: 'He has put his ear to the rope',
   stays: [['There. You can feel her chewing.', 3000], ['The wife says I should cut it. She says, that\'s eleven weeks.', 3600], ['And every evening I give it a bit of a tug, and it gives a bit of a tug back.', 4000], ['You have the milk money. I shan\'t say what for.', 3000]],
   end: { good: 'The rope has moved. He says that this is what he has been telling everybody.', bad: 'Behind you he is letting out another yard.' }, share: 0.3, coins: 20,
-}, () => across(place('stringtown'), place('give'), 105));
+}, () => across(place('stringtown'), place('give'), 50));
 
 /** He took ten over, and was careful about it. */
 const COUNTS: Piece = meeting({
@@ -262,7 +262,7 @@ const TILLTEA: Piece = meeting({
   stands: 'He has put his arms flat again, and is looking straight ahead',
   stays: [['You can lean on me. People do.', 2800], ['He never said much. It was mostly "Hm." It\'s easy, being the one next to him.', 4200], ['Hm.', 2200], ['See? You can have half my apple. A post doesn\'t eat.', 3400]],
   end: { good: 'There are two at the end of the row, a tall one and a short one. The short one is eating an apple.', bad: 'Behind you something is hopping, and saying good morning to itself.' }, share: 0.3, coins: 1, goods: { stew: 1 },
-}, () => across(place('posts'), place('standing_wood'), 170));
+}, () => across(place('posts'), fen('reedwick'), 180));
 
 /** Eleven rungs up, and a saw. */
 const SAW: Piece = meeting({
@@ -272,7 +272,7 @@ const SAW: Piece = meeting({
   stands: 'He is showing you with his hand how high it is now',
   stays: [['It\'s nearly there. One more off the back.', 3000], ['The wife\'s ever so patient. She says, she can reach the ducks now.', 3800], ['She did ask what I\'d do when the water comes up. I said, one thing at a time.', 4200], ['Have that. It\'s off the good leg.', 2800]],
   end: { good: 'Behind you somebody is sawing. Then nobody is, and there is a splash, and a voice says that now it is level.', bad: 'Behind you somebody is sawing.' }, share: 0.3, coins: 12, goods: { bark: 1 },
-}, () => across(place('posts'), fen('ladders'), 620));
+}, () => across(fen('ladders'), place('standing_wood'), 140));
 
 /** Whoever goes to sea from the Stilts is promised to her first. It is one afternoon, and most come home. */
 const PLEASURE: Piece = meeting({
@@ -292,7 +292,7 @@ const WORDS: Piece = meeting({
   stands: 'He is going through the tray for something in your size',
   stays: [['"Tell her it was quick." No. That\'s been a lot of trouble, that one.', 4000], ['Here. "It was deeper than it looked." I sell more of that than of all the others.', 4200], ['Keep it somewhere dry. No charge. They send me people, after.', 3600]],
   end: { good: 'There is a slip of paper in your pocket. You have caught yourself saying it over.', bad: 'Behind you somebody is trying out "Oh", in several ways.' }, share: 0.35, coins: 3, goods: { potion: 1 },
-}, () => across(place('millpool'), place('swallow'), 300));
+}, () => across(place('swallow'), place('hundred_mouths'), 130));
 
 /** She has it from her mother, who was paid in eggs. */
 const FAINTING: Piece = meeting({
@@ -302,7 +302,7 @@ const FAINTING: Piece = meeting({
   stands: 'She is waiting, with the handkerchief ready',
   stays: [['A dog? What sort of a dog?', 2600], ['Oh, that\'s good. And he waited? At the gate? How long did he wait?', 4000], ['Oh, no. Oh, don\'t. What did you call him?', 3400], ['Take the threepence. TAKE it. Oh, the poor thing!', 3200]],
   end: { good: 'One can hear her for a long way. It is very good work, and she has forgotten to stop.', bad: 'Behind you somebody is crying. One can tell that it is only for threepence.' }, share: 0.3, coins: 3, goods: { potion: 1 },
-}, () => across(fen('waiting'), place('posts'), 650));
+}, () => across(fen('waiting'), place('posts'), 380));
 
 /** The first Reedwick, from above. */
 const STEEPLE: Piece = meeting({
