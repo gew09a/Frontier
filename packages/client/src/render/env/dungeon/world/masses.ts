@@ -1,3 +1,4 @@
+import { hasCrag } from './crag.ts';
 import { type DungeonGround, type FloorPiece, type Pt } from '@frontier/shared';
 import type { Surface } from '../../../materials/surfaces.ts';
 import { boxOf, cut, overlap, type Shape } from '../flat.ts';
@@ -17,7 +18,9 @@ export const PAVINGS: Readonly<Record<string, Paving>> = {
   rubble: { surf: 'scree', c: ['#8a8371', '#6a665a'], slab: 0, keep: 1 }, cobble: { surf: 'cobble', c: ['#857c69', '#65604f'], slab: 0, keep: 1 }, pit: { surf: 'mud', c: ['#3e4542', '#2c3331'], slab: 0, keep: 1 },
   boards: { surf: 'timber', c: ['#7a6246', '#55442f'], slab: 0.46, keep: 0.98 }, quay: { surf: 'mud', c: ['#827b6b', '#5f5b50'], slab: 1.5, keep: 0.97 }, pilgrims: { surf: 'mud', c: ['#a09680', '#78705f'], slab: 1.35, keep: 0.95 }, flags: { surf: 'mud', c: ['#938a76', '#6c6657'], slab: 1.1, keep: 0.96 }, church: { surf: 'mud', c: ['#9a9282', '#716c60'], slab: 1.4, keep: 0.985 }, gutter: { surf: 'mud', c: ['#6e6c60', '#4d4d45'], slab: 0.9, keep: 1 }, plinth: { surf: 'mud', c: ['#7d8179', '#5f645e'], slab: 1.5, keep: 1 },
 };
-export const pavingOf = (id: string | null | undefined): Paving => PAVINGS[id ?? 'flags'] ?? PAVINGS.flags!;
+const given = (id: string | null | undefined): Paving => PAVINGS[id ?? 'flags'] ?? PAVINGS.flags!;
+/** Silt is no hewn stone, though both have the same picture as long as nothing is carved (stone.ts). */
+export const pavingOf: typeof given = (...a) => { const p = given(...a); return hasCrag() && p.surf === 'mud' && p.slab === 0 ? { ...p, surf: 'earth' } : p; };
 const L: Lay = { r: 0, g: 0, b: 0, surf: 'stone' };
 
 /** Which way a piece climbs, if it does: a step that way, and metres up for each along. */

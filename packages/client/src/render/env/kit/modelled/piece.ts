@@ -12,6 +12,7 @@ import { Heap, type Map3 } from './heap.ts';
 export interface Cut {
   /** What the years have done to it; nobody in a dungeon has looked after anything. */ age?: Age;
   /** It grew, or a chisel made a figure of it: no stones laid on stones. */ whole?: boolean;
+  /** What is painted as stone was cut by a chisel and is no wall: no courses are laid, it gets the picture of hewn stone (dungeon/world/stone.ts). */ hewn?: true;
   /** Bone-coloured things are dressed stone. */ dressed?: boolean;
   /** Indoors: thin boards, cushions, no moss. */ room?: boolean;
   /** How much grows on its stones; 1 a town that looks after itself. */ moss?: number;
@@ -29,6 +30,7 @@ export function carvedPiece(make: () => Prop, v: number, far: boolean, o: Cut = 
   carver.told = (t, p = [0, 0, 0], yaw = 0) => { told.push(t); return [part(known({ p: [], f: [], g: [] }, { as: 'told', size: [1, 1, 1], told: told.length - 1, at: (x, y, z) => { const q = rotate([x, y, z], [0, yaw, 0]); return [q[0] + p[0], q[1] + p[1], q[2] + p[2]]; } }), { c: '#000000' })]; };
   try {
     let prop = make(); if (o.over) { const over = o.over; prop = prop.map((q) => ({ poly: warp(q.poly, over) as Poly, paint: q.paint })); }
+    if (o.hewn) prop = prop.map((q) => (q.paint.surf === 'stone' ? { poly: q.poly, paint: { ...q.paint, surf: 'mud' as const } } : q));
     making.on = false; carver.told = null; h.moss = o.moss ?? 1.15; if (o.reach !== undefined) h.reach = o.reach; share = carve(h, prop, told, false, o.age ?? 'sunk', o.skip, { whole: o.whole ?? false, dressed: o.dressed ?? false, room: o.room ?? false });
     if (o.also) { o.also(h, v, far); share = 1; }
   } finally { making.on = false; carver.told = null; carver.all = had; }

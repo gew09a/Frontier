@@ -1,7 +1,8 @@
 import { block, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { skin, type Detail } from '../../kit/carpentry.ts';
 import { part, type Prop } from '../../kit/prop.ts';
-import { dice, TAU, type Piece } from './common.ts';
+import { joiner } from '../../../materials/kitPage.ts';
+import { dice, HEWN, TAU, type Piece } from './common.ts';
 
 /**
  * The pit the bell has made. It fell through the crossing, through the vault under it and through the floor of that, and what one stands between now is
@@ -77,4 +78,6 @@ function fallenRose(_v: number, d: Detail): Prop {
   const out: Prop = [part(join(...bars), trim)]; if (d) return out; const glass: Poly[] = []; for (let i = 0; i < 5; i++) { if (q() < 0.35) continue; const a0 = 0.36 + i * 0.4, a1 = a0 + 0.32; glass.push(skin(2, 2, (u, j) => { const a = a0 + ((a1 - a0) * u) / 2, r = R * (0.66 + (0.26 * j) / 2); return [Math.cos(a) * r, Math.sin(a) * r, 0.01]; }, 60), skin(2, 2, (u, j) => { const a = a0 + ((a1 - a0) * u) / 2, r = R * (0.66 + (0.26 * j) / 2); return [Math.cos(a) * r, Math.sin(a) * r, -0.01]; }, 60, true)); }
   if (glass.length) out.push(part(join(...glass), { c: (f) => ['#8a4a22', '#a5642a', '#6d3a24'][f.g % 3]!, glow: 0.12, v: 0.08, top: 0, surf: 'none' })); void TAU; return out;
 }
-export const PIT_PIECES: Readonly<Record<string, Piece>> = { abbey_pit: { build: (v) => pit(v, 0), plain: (v) => pit(v, 1), bake: true, lod: 70, hide: 220, cut: { world: true } }, abbey_rosefall: { build: (v) => fallenRose(v, 0), plain: (v) => fallenRose(v, 1), bake: true, lod: 50, hide: 160, cut: { moss: 0.8 } } };
+/** Carved, its walls are courses of masonry and what was trimmed is hewn stone; else as it is painted above. */
+const cutOut = (prop: Prop): Prop => (joiner.piece ? prop.map((q) => ({ poly: q.poly, paint: q.paint === wet ? { ...wet, surf: 'brick' } : q.paint === trim ? { ...trim, surf: HEWN } : q.paint })) : prop);
+export const PIT_PIECES: Readonly<Record<string, Piece>> = { abbey_pit: { build: (v) => cutOut(pit(v, 0)), plain: (v) => cutOut(pit(v, 1)), bake: true, lod: 70, hide: 220, cut: { world: true } }, abbey_rosefall: { build: (v) => fallenRose(v, 0), plain: (v) => fallenRose(v, 1), bake: true, lod: 50, hide: 160, cut: { moss: 0.8 } } };

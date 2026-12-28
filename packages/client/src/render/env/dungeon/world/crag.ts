@@ -13,7 +13,7 @@ import { pack, skinOf, type Grime } from './mason.ts';
  */
 interface Shape { pos: Float32Array; nor: Float32Array; /** How much sky it sees; how far it stands out from what is beside it (0.5 not at all). */ uv: Float32Array; idx: ArrayLike<number> }
 interface Lump { near: Shape; far: Shape; size: V3 }
-type Kind = 'ledge' | 'crag' | 'block' | 'worn';
+type Kind = 'ledge' | 'crag' | 'block' | 'worn' | 'leaf';
 let lumps: Record<Kind, Lump[]> | null = null, loading: Promise<void> | null = null;
 const LAYERS = 3, blank = (r: number, g: number, b: number): THREE.DataArrayTexture => { const t = new THREE.DataArrayTexture(new Uint8Array(Array.from({ length: LAYERS }, () => [r, g, b, 255]).flat()), 1, 1, LAYERS); t.needsUpdate = true; return t; };
 export const cragUniforms: Record<'uCragPaint' | 'uCragBump', { value: THREE.Texture }> & { uCrag: { value: THREE.Vector4 } } = { uCragPaint: { value: blank(188, 188, 188) }, uCragBump: { value: blank(128, 128, 255) }, /** x: the pictures are here; y: height of the water. */ uCrag: { value: new THREE.Vector4(0, -999, 0, 0) } };
@@ -26,11 +26,13 @@ function layered(raw: RawPage, colour: boolean): THREE.Texture {
 }
 /** Shapes, and with `pictures` what they are painted with; once. */
 export const loadCrag = (pictures = true): Promise<void> => (loading ??= (async () => {
-  const f = await readGlb(new URL('./rock.glb', import.meta.url).href), by = new Map(f.nodes.map((n) => [n.name, n])), out: Record<Kind, Lump[]> = { ledge: [], crag: [], block: [], worn: [] };
+  const f = await readGlb(new URL('./rock.glb', import.meta.url).href), by = new Map(f.nodes.map((n) => [n.name, n])), out: Record<Kind, Lump[]> = { ledge: [], crag: [], block: [], worn: [], leaf: [] };
   for (const [n, m] of by) if (!n.endsWith('.far')) out[n.replace(/_\d+$/, '') as Kind].push({ near: m, far: by.get(`${n}.far`)!, size: m.extras.size as V3 });
   if (pictures) { const [a, b] = await f.pages(); cragUniforms.uCragPaint.value = layered(a, true); cragUniforms.uCragBump.value = layered(b, false); cragUniforms.uCrag.value.x = 1; }
   lumps = out;
 })().catch((e: unknown) => { loading = null; throw e; }));
+/** One of its shapes by itself, for a mason. */
+export const lumpOf = (kind: Kind, i: number): Lump | null => { const l = lumps?.[kind]; return l?.length ? l[((i % l.length) + l.length) % l.length]! : null; };
 export const hasCrag = (): boolean => lumps !== null;
 
 export interface Loose { x: number; y: number; z: number; hx: number; hy: number; hz: number; rx: number; ry: number; rz: number }
@@ -111,6 +113,12 @@ void cragRow( vec2 q, float wide, float share, inout vec3 paint, inout vec2 bump
   paint += share * textureGrad( uCragPaint, at, dx, dy ).rgb; bump += share * ( textureGrad( uCragBump, at, dx, dy ).rg * 2.0 - 1.0 );
 }
 void cragWorn( vec2 q, float share, inout vec3 paint, inout vec2 bump ) { vec3 at = vec3( q.x / 6.0, - q.y / 6.0, 1.0 ); paint += share * texture( uCragPaint, at ).rgb; bump += share * ( texture( uCragBump, at ).rg * 2.0 - 1.0 ); }
+/** Stone somebody has hewn, from three sides. */
+vec3 hewnAt( vec3 p, inout vec3 n ) {
+  vec3 w = pow( abs( n ), vec3( 6.0 ) ); w /= w.x + w.y + w.z; vec3 paint = vec3( 0.0 ), bend = vec3( 0.0 ); float all = 0.0;
+  for ( int i = 0; i < 3; i ++ ) { float part = i == 0 ? w.x : i == 1 ? w.y : w.z; if ( part < 0.06 ) continue; vec3 at = vec3( ( i == 0 ? p.zy : i == 1 ? p.xz : p.xy ) / 2.3, 2.0 ); vec2 b = texture( uCragBump, at ).rg * 2.0 - 1.0; all += part; paint += part * texture( uCragPaint, at ).rgb; bend += part * ( i == 0 ? vec3( 0.0, - b.y, b.x ) : i == 1 ? vec3( b.x, 0.0, - b.y ) : vec3( b.x, - b.y, 0.0 ) ); }
+  n = normalize( n + 0.8 * bend ); return paint * 2.0 / all;
+}
 /** Paint (1: as it was given) and the normal of the world: from three sides, near by in its true size and from afar three times as large. */
 vec3 cragAt( vec3 p, float lie, inout vec3 n ) {
   vec3 w = pow( abs( n ), vec3( 5.0 ) ); w /= w.x + w.y + w.z; float away = smoothstep( 30.0, 95.0, length( vViewPosition ) ), over = p.y - uCrag.y + 1.6 * sunkNoise( p.xz * 0.21 ), smoothed = smoothstep( 5.0, 0.6, over ) * smoothstep( -5.5, -3.0, over ); vec3 paint = vec3( 0.0 ), bend = vec3( 0.0 );

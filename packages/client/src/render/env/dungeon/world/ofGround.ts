@@ -1,5 +1,6 @@
 import type { DungeonDef, DungeonGround, RoomDef, PropDef } from '@frontier/shared';
 import type * as THREE from 'three';
+import { joiner } from '../../../materials/kitPage.ts';
 import { surfaceId } from '../../../materials/surfaces.ts';
 import type { Steps } from '../../../../steps.ts';
 import type { Lamp, LightAt } from '../light.ts';
@@ -117,7 +118,7 @@ export function planOf(def: DungeonDef, g: DungeonGround, look: Look, o: { cell:
   }
   const held = new Set(g.tiers.flatMap((t) => def.props.filter((q) => { const a = (q.tier ?? g.tiers[0]!.id) === t.id ? t.at(q.x, q.z) : null; return a !== null && shut(a.room.id); })));
   for (const w of look.niches ?? []) for (const t of g.tiers) { const b = w.rooms.map((r) => spanOf(t, r)).filter((e) => e !== null), one = b[0]; if (!one) continue; const far = Math.max(...b.map((e) => Math.hypot(e.x - one.x, e.z - one.z) + e.wide / 2)); inside.push({ name: `niches ${w.rooms[0]}`, at: [one.x, 0, one.z], r: far, far: 150, built: [{ name: 'niches', paint: dry, make: nichesOf(g, [w]).make, lod: 60, hide: 150 }] }); }
-  for (const w of look.works ?? []) built.push({ name: w.name, paint: w.paint === 'wet' ? wet : dry, make: w.make, lod: w.lod ?? 70, ...(w.hide ? { hide: w.hide } : {}) });
+  for (const w of look.works ?? []) built.push({ name: w.name, paint: w.paint === 'wet' ? wet : dry, make: w.make, /** Out of carved stones it has three times the corners. */ lod: (w.lod ?? 70) * (joiner.heap ? 0.6 : 1), ...(w.hide ? { hide: w.hide } : {}) });
   // How far it is on foot from everywhere inside to where one has a sky over him: beyond a few bends nothing of it is to be seen.
   const way = new Float32Array(n).fill(Infinity); { let ring: number[] = []; for (let k = 0; k < n; k++) if (mask[k] && !rock[k] && !stone[k]) { way[k] = 0; ring.push(k); } for (let d = 1; ring.length; d++) { const next: number[] = []; for (const k of ring) for (const e of [k - 1, k + 1, k - base.cols, k + base.cols]) if (mask[e] && way[e] === Infinity) { way[e] = d; next.push(e); } ring = next; } }
   // From a small room one looks out into the large one next door: what counts is the widest of those it opens into.

@@ -113,6 +113,10 @@ def carve(half, seed, planes, beds=(), wear=6, rough=.02, scoops=0, tris=(170, 3
         y = p[:, 1] / half[1] + .10 * p[:, 0] / half[0] + .04 * np.sin(p[:, 0] * 2.1 + seed); j = np.searchsorted(np.array(beds), y); out = rng.uniform(-.13, .10, len(beds) + 1)[j]; lie = np.min(np.abs(y[:, None] - np.array(beds)), 1) * half[1]; s_ = np.clip(1 + out - .10 * np.exp(-(lie / .07) ** 2), .6, 1.2); p[:, 0] *= 1 + (s_ - 1) * .5; p[:, 2] = np.where(p[:, 2] > 0, p[:, 2] * s_, p[:, 2])
     for _ in range(scoops): c = d[rng.integers(len(d))] * half; R = rng.uniform(.35, .7) * half.min(); e = np.linalg.norm(p - c * .98, axis=1) / R; p -= d * (np.maximum(0, 1 - e ** 2) * R * .34)[:, None]
     waves = sum(np.sin(p @ rng.normal(0, w, 3) + rng.uniform(0, 6)) * a for w, a in ((1.1, 1), (1.9, .7), (3.4, .45), (6, .3), (6, .3), (11, .18))); p += d * (waves * rough * half.min())[:, None]
+    return light(p, Q, wear, tris, rng)
+def light(p, Q, wear, tris, rng):
+    """Edges worn, then a light version for near by and one for afar, with the light of the fine one."""
+    import bpy, bmesh
     me = bpy.data.meshes.new('rock'); me.from_pydata(p.tolist(), [], Q.tolist()); ob = bpy.data.objects.new('rock', me); bpy.context.scene.collection.objects.link(ob); bm = bmesh.new(); bm.from_mesh(me)
     for _ in range(wear): bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); me.update(); H = np.array([v.co for v in me.vertices]); HN = np.array([v.normal for v in me.vertices]); tree = cKDTree(H); from mathutils.bvhtree import BVHTree; bvh = BVHTree.FromPolygons(H.tolist(), Q.tolist()); out = []
@@ -133,6 +137,12 @@ def carve(half, seed, planes, beds=(), wear=6, rough=.02, scoops=0, tris=(170, 3
             idx.append(tri)
         out.append((np.array(pos), np.array(nor), np.array(uv), np.array(idx))); bpy.data.objects.remove(o2)
     bpy.data.objects.remove(ob); return out
+def leaf(seed, tris=(44, 12)):
+    """A leaf of a capital: it climbs, spreads and rolls over at the tip. One wide, one high, one deep; its back is the pier."""
+    rng = np.random.default_rng(seed); nu, nv = 28, 72; u, v = np.meshgrid(np.linspace(-1, 1, nu + 1), np.linspace(0, 1, nv + 1), indexing='ij'); climb = np.minimum(v / .62, 1); a = np.maximum(0, (v - .62) / .38) * 3.9; R = .19 * (1 - .45 * np.maximum(0, (v - .62) / .38)); cy = -.5 + .80 * climb + np.where(v > .62, np.sin(a) * R, 0); cz = -.42 + .20 * climb ** 2 + np.where(v > .62, .19 - np.cos(a) * R, 0); ty, tz = np.gradient(cy, axis=1), np.gradient(cz, axis=1); l = np.hypot(ty, tz) + 1e-9; ny, nz = -tz / l, ty / l
+    wide = .13 + .34 * np.sin(np.pi * np.clip(v, 0, 1) ** .85) ** .8 * (1 - .35 * np.maximum(0, v - .62) / .38); lobe = 1 + .22 * np.abs(np.sin(v * np.pi * 4.3 + rng.uniform(-.3, .3))) * (v < .8); x = u * wide * lobe; bulge = .10 * (1 - u ** 2) + .05 * np.exp(-(u / .16) ** 2) - .035 * np.exp(-((np.abs(u) - .52) / .12) ** 2) + .02 * np.cos(u * 9 + v * 16); thick = .055 * (1 - np.abs(u) ** 3) + .01
+    front = np.stack([x, cy + ny * bulge, cz + nz * bulge], -1).reshape(-1, 3); back = np.stack([x, cy + ny * (bulge * .25 - thick), cz + nz * (bulge * .25 - thick)], -1).reshape(-1, 3); k = np.arange((nu + 1) * (nv + 1)).reshape(nu + 1, nv + 1); q = np.stack([k[:-1, :-1], k[1:, :-1], k[1:, 1:], k[:-1, 1:]], -1).reshape(-1, 4); o = len(front); rim = [*k[:-1, 0], *k[-1, :-1], *k[::-1, -1][:-1], *k[0, ::-1][:-1]]; side = [(b, a_, a_ + o, b + o) for a_, b in zip(rim, rim[1:] + rim[:1])]
+    return light(np.concatenate([front, back]), np.concatenate([q, q[:, ::-1] + o, np.array(side)]), 2, tris, rng)
 def pieces():
     import bpy; bpy.ops.wm.read_factory_settings(use_empty=True); rng = np.random.default_rng(3); out = []; r = lambda a, b: float(rng.uniform(a, b))
     for i in range(3):  # a bed that stands out of the wall: flat above, washed out below, broken off in front
@@ -147,6 +157,7 @@ def pieces():
         pl += [(0, 1, 0, .95), (0, -1, 0, .95), (1, 0, 0, 1), (-1, 0, 0, 1), (0, 0, 1, 1), (0, 0, -1, 1)]; out.append((f'block_{i}', (1.0, .78, .86), carve((1.0, .78, .86), 31 + i, pl, wear=5, rough=.03, tris=(84, 18))))
     for i in range(3):  # what the water has had for long
         pl = [(*(lambda m: m / np.linalg.norm(m))(rng.normal(0, 1, 3)), r(.8, 1)) for _ in range(22)] + [(0, 1, 0, 1), (0, -1, 0, 1), (1, 0, 0, 1), (-1, 0, 0, 1), (0, 0, 1, 1), (0, 0, -1, 1)]; out.append((f'worn_{i}', (1.3, .72, 1.05), carve((1.3, .72, 1.05), 41 + i, pl, wear=46, rough=.05, scoops=5, tris=(100, 22))))
+    for i in range(2): out.append((f'leaf_{i}', (.5, .5, .5), leaf(51 + i)))
     return out
 def write(P, B, shapes):
     blob = bytearray(); views, accs, meshes, nodes = [], [], [], []

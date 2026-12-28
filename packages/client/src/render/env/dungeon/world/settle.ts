@@ -43,7 +43,7 @@ export function* settling(geo: THREE.BufferGeometry, m: THREE.Matrix4, light: Li
   const pos = geo.getAttribute('position'), nor = geo.getAttribute('normal'), col = geo.getAttribute('color'), fx0 = geo.getAttribute('aFx'), tex0 = geo.getAttribute('aTex'), texN0 = geo.getAttribute('aTexN'), edge0 = geo.getAttribute('aEdge'), n = pos.count;
   const p = new Float32Array(n * 3), q = new Float32Array(n * 3), paint = new Uint8Array(n * 4), lit = new Uint8Array(n * 4), fx = new Float32Array(n * 3), tex = new Float32Array(n * 3), texN = new Int8Array(n * 4), edge = new Int16Array(n * 4), way = new THREE.Matrix3().getNormalMatrix(m), c = new Float32Array(4), l = new Float32Array(3), s = m.getMaxScaleOnAxis();
   // Living rock wears the pictures of the rock (crag.ts), whoever stands it there.
-  const rock = hasCrag() ? surfaceId('redrock') : -1;
+  const rock = hasCrag() ? surfaceId('redrock') : -1, mud = surfaceId('mud');
   for (let i = 0; i < n; i++) {
     if (i % 900 === 899) yield i / n;
     P.fromBufferAttribute(pos, i).applyMatrix4(m); N.fromBufferAttribute(nor, i).applyMatrix3(way).normalize(); P.toArray(p, i * 3); N.toArray(q, i * 3);
@@ -52,10 +52,10 @@ export function* settling(geo: THREE.BufferGeometry, m: THREE.Matrix4, light: Li
       const kit = texN0.getComponent(i, 3) === KIT_LAYER, k = kit ? MEAN : 1; if (grime) { c[0]! *= k; c[1]! *= k; c[2]! *= k; grime(P.x, P.y, P.z, N.x, N.y, N.z, c); c[0]! /= k; c[1]! /= k; c[2]! /= k; }
       light(P.x, P.y, P.z, N.x, N.y, N.z, '', l); evened(c, l);
     } else { const k = Math.max(1, c[0]!, c[1]!, c[2]!); for (let q = 0; q < 3; q++) c[q]! /= k; l[0] = l[1] = l[2] = 1; }
-    const grown = rock > 0 && texN0.getComponent(i, 3) === rock; pack(paint, lit, i, c, l, grown ? CRAG : flag);
+    const own = texN0.getComponent(i, 3), grown = rock > 0 && own === rock, hewn = rock > 0 && own === mud; pack(paint, lit, i, c, l, grown ? CRAG : flag);
     fx[i * 3] = glow; fx[i * 3 + 1] = fx0.getY(i); fx[i * 3 + 2] = fx0.getZ(i);
     for (let k = 0; k < 3; k++) tex[i * 3 + k] = tex0.getComponent(i, k) * s;
-    for (let k = 0; k < 4; k++) { texN[i * 4 + k] = grown && k === 3 ? 0 : texN0.getComponent(i, k); if (edge0) edge[i * 4 + k] = edge0.getComponent(i, k) * (k > 1 ? s : 1); }
+    for (let k = 0; k < 4; k++) { texN[i * 4 + k] = grown && k === 3 ? 0 : (grown || hewn) && k < 3 ? Math.round(q[i * 3 + k]! * 127) : texN0.getComponent(i, k); if (edge0) edge[i * 4 + k] = edge0.getComponent(i, k) * (k > 1 ? s : 1); }
   }
   return skinOf(p, q, paint, lit, fx, texN, edge, geo.index!.array, tex);
 }

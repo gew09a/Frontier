@@ -209,7 +209,7 @@ export const ABBEY_PIECES: Readonly<Record<string, Piece>> = {
   ...OUTSIDE_PIECES, ...TERRACE_PIECES, ...STONE_PIECES, ...TOWN_PIECES, ...SEWING_PIECES, ...ONCE_PIECES, ...PIT_PIECES, ...ROOM_PIECES,
   abbey_house_a: town('a'), abbey_house_b: town('b'), abbey_house_c: town('c'), abbey_house_d: town('d'), abbey_house_e: town('e'), abbey_house_f: town('f'),
   abbey_drywall: two(drywall, { variants: 5, bake: false, lod: 38 }), abbey_vines: two(vines, { variants: 6, bake: false, lod: 30, hide: 210 }), abbey_press: two(press, { lod: 70, cut: { heavy: true, tide: 2 } }), abbey_crane: two(crane, { lod: 80, cut: { heavy: true, tide: 3 } }), abbey_shroud: two(shroud, { variants: 3, bake: false, lod: 25 }),
-  abbey_cross: two(wayCross, { hide: 120 }), abbey_boat: two(boat, { variants: 2, lod: 45, hide: 220 }), abbey_barrow: two(barrow, { variants: 3, lod: 40, hide: 160 }), abbey_lamp: two(lamp, { variants: 3, bake: false, lod: 34, hide: 260 }), abbey_halt: two(halt, { lod: 60, hide: 260 }), abbey_lead: two(lead, { variants: 3, bake: false, lod: 25, hide: 90 }),
+  abbey_cross: two(wayCross, { hide: 120, cut: { hewn: true } }), abbey_boat: two(boat, { variants: 2, lod: 45, hide: 220 }), abbey_barrow: two(barrow, { variants: 3, lod: 40, hide: 160 }), abbey_lamp: two(lamp, { variants: 3, bake: false, lod: 34, hide: 260 }), abbey_halt: two(halt, { lod: 60, hide: 260, cut: { hewn: true } }), abbey_lead: two(lead, { variants: 3, bake: false, lod: 25, hide: 90 }),
   abbey_pages: two(pages, { variants: 5, bake: false, lod: 24, hide: 90 }), abbey_hands: two(hands, { variants: 5, bake: false, lod: 40, hide: 160 }),
 };
 void wet; void linen; void plank; void timber; void mulberry32; void rock;

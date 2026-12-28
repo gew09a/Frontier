@@ -6,7 +6,7 @@ import { LATE } from '../../../order.ts';
 import { seeThroughUniforms } from '../../../seeThrough.ts';
 import { LAMPS, lampUniforms } from '../material.ts';
 import { CRAG_PARS, cragUniforms } from './crag.ts';
-import { MODELS } from '../../../materials/kitPage.ts';
+import { KIT_LAYER, MODELS } from '../../../materials/kitPage.ts';
 import { KEY_GLSL, keyUniforms } from './key.ts';
 import { LIT_MOST } from './mason.ts';
 import { riverUniforms } from './river.ts';
@@ -78,10 +78,10 @@ const ROCK = PLAIN ? '' : /* glsl */`
     Surf g = surfFlat( int( vEdge.x + 0.5 ), p.xz, 1.0 ); float much = smoothstep( 0.38, 0.62, vEdge.y + ( sunkNoise( p.xz * 1.9 ) - 0.5 ) * 0.55 + ( g.h - 0.5 ) * 0.3 );
     diffuseColor.rgb = mix( diffuseColor.rgb, vColor.rgb * g.tint * g.open, much ) * mix( 1.0, 0.72, vColor.a ); sGloss = mix( sGloss, 0.9, vColor.a );
   } else if ( vGlow < 0.3 ) {
-    int l = int( vTexN.w - 0.5 ); float near = smoothstep( 46.0, 18.0, length( vViewPosition ) ), hewn = l == SURF_MUD ? 1.0 : 0.0, laid = l == SURF_BRICK ? 1.0 : hewn;
+${MODELS ? `    // In this light a joint that is painted black is a line drawn with ink.\n    if ( vTexN.w > ${(KIT_LAYER - 0.5).toFixed(1)} ) diffuseColor.rgb = max( diffuseColor.rgb, vColor.rgb * vec3( 0.075, 0.072, 0.064 ) );\n` : ''}    int l = int( vTexN.w - 0.5 ); float near = smoothstep( 46.0, 18.0, length( vViewPosition ) ), hewn = l == SURF_MUD ? 1.0 : 0.0, laid = l == SURF_BRICK ? 1.0 : hewn;
     // Hewn stone lies in drums and blocks, and is chipped where somebody has knocked against it.
     float course = p.y * 1.08 + 0.02 * sunkNoise( vec2( along * 3.0, p.y ) ), seam = smoothstep( 0.0, 0.030, abs( fract( course ) - 0.5 ) ), block = sunkHash( vec2( floor( course + 0.5 ), floor( along * 0.7 ) ) );
-    diffuseColor.rgb *= mix( 1.0, mix( 0.48, 1.0, seam ) * mix( 0.86, 1.10, block ), hewn * flank * mix( 0.35, 1.0, near ) );
+${MODELS ? `    if ( hewn > 0.5 && uCrag.x > 0.5 ) { vec3 n = face3, c = hewnAt( p, n ); diffuseColor.rgb = vColor.rgb * mix( vec3( 1.0 ), c, 0.35 + 0.65 * near ); normal = normalize( ( viewMatrix * vec4( n, 0.0 ) ).xyz ); cragged = 0.6 * near; }\n` : ''}    diffuseColor.rgb *= mix( 1.0, mix( 0.48, 1.0, seam ) * mix( 0.86, 1.10, block ), hewn * flank * mix( 0.35, 1.0, near ) );
     float chip = smoothstep( 0.80, 0.88, sunkNoise( vec2( along * 5.3, p.y * 4.7 ) + p.xz * 2.1 ) * 0.62 + 0.38 * sunkNoise( vec2( along, p.y ) * 13.0 ) ); diffuseColor.rgb *= 1.0 - 0.34 * chip * near * laid;
     float streak = smoothstep( 0.52, 0.85, sunkNoise( vec2( along * 3.1, p.y * 0.22 ) ) ), wet = vColor.a * mix( 1.0, 0.35 + 0.9 * streak, flank );
     diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.52, 0.56, 0.56 ), clamp( wet, 0.0, 1.0 ) * 0.7 ); sGloss = mix( sGloss, 1.0, clamp( wet, 0.0, 1.0 ) );

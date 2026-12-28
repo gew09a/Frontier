@@ -41,17 +41,17 @@ function crossing(m: Mason): void {
   // Where the nave ends: a great arch with its two small ones, and over it nothing any more.
   m.at(1.4, 0, -87.5, Math.PI / 2, () => {
     const mid: Opening = { x: 0, half: 6, sill: 0, spring: 17, rise: 11 }, open = [mid, { x: 10.8, half: 3.2, sill: 0, spring: 9, rise: 4.6 }, { x: -9.4, half: 2.4, sill: 0, spring: 9, rise: 3.6 }];
-    pierced(m, -13.2, 15.4, 0, ragged(39, 27, 2, -13, 3), open, 2.3, s, { back: true, n: 12 }); for (const o of open) dressed(m, o, s, { rolls: o === mid ? 4 : 2, hood: true, r: o === mid ? 0.2 : 0.14, n: 12 });
+    pierced(m, -13.2, 15.4, 0, ragged(39, 27, 2, -13, 3), open, 2.3, s, { torn: () => true, back: true, n: 12 }); for (const o of open) dressed(m, o, s, { rolls: o === mid ? 4 : 2, hood: true, r: o === mid ? 0.2 : 0.14, n: 12 });
     m.at(0, 0, -2.3, Math.PI, () => { for (const o of open) dressed(m, { ...o, x: -o.x }, s, { rolls: 2, hood: true, r: 0.16, n: 12 }); }); course(m, -13, 15.2, 16.6, s, 0.5, 0.4);
   });
   for (const [x, z, h] of [[2.6, -94.4, 17], [2.6, -80.6, 17], [42, -94.6, 13], [42.4, -80, 9]] as const) pier(m, x, z, 0, h, 1.9, s, { shafts: 12 });
   // The wall to the choir, higher in the north than in the south.
-  m.at(43.6, 0.9, -92.4, -Math.PI / 2, () => { const o: Opening = { x: 0.2, half: 7.6, sill: 0, spring: 11, rise: 10 }; pierced(m, -18.6, 20, -1, ragged(30, 6.5, -8, 19, 8), [o], 1.8, s, { back: true, n: 12 }); dressed(m, o, s, { rolls: 3, hood: true, r: 0.18, n: 12 }); });
+  m.at(43.6, 0.9, -92.4, -Math.PI / 2, () => { const o: Opening = { x: 0.2, half: 7.6, sill: 0, spring: 11, rise: 10 }; pierced(m, -18.6, 20, -1, ragged(30, 6.5, -8, 19, 8), [o], 1.8, s, { torn: () => true, back: true, n: 12 }); dressed(m, o, s, { rolls: 3, hood: true, r: 0.18, n: 12 }); });
   // The north arm still has its windows, and half its vault.
   for (const [ax, az, bx, bz, k] of [[1.2, -110, 22, -113, 0], [22, -113, 41, -110.6, 1]] as const) {
     const l = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / l, nz = (bx - ax) / l;
     for (const out of [false, true]) m.at(out ? bx - nx * 1.1 : ax, 0, out ? bz - nz * 1.1 : az, Math.atan2(nx, nz) + (out ? Math.PI : 0), () => {
-      const list = [0.18, 0.5, 0.82].map((t): Opening => ({ x: l * t, half: 1.7, sill: 4.4, spring: 17, rise: 3.6 })); pierced(m, 0, l, out ? -13 : 0, out ? ragged(31, 25, l, 0, 5 + k) : ragged(31, 25, 0, l, 5 + k), list, out ? 0.4 : 1.1, s, { n: 8 });
+      const list = [0.18, 0.5, 0.82].map((t): Opening => ({ x: l * t, half: 1.7, sill: 4.4, spring: 17, rise: 3.6 })); pierced(m, 0, l, out ? -13 : 0, out ? ragged(31, 25, l, 0, 5 + k) : ragged(31, 25, 0, l, 5 + k), list, out ? 0.4 : 1.1, s, { torn: () => true, n: 8 });
       for (const o of list) { dressed(m, o, s, { rolls: 2, hood: true, r: 0.16, n: 8, foot: true }); if (!out) window(m, o, -0.7, s, { ...PANES.cold!, left: 0.45 }, 60 + k * 7 + Math.round(o.x), { lights: 2 }); }
       course(m, 0, l, 3.4, s, 0.45, 0.35); course(m, 0, l, 21.6, s, 0.5, 0.4); if (out) for (const t of [0, 0.34, 0.66, 1]) { m.box(l * t - 0.7, -13, 0, l * t + 0.7, 19, 1.9, ashlar(s, t, k), 'bk'); m.quad([l * t - 0.8, 19, 2], [l * t + 0.8, 19, 2], [l * t + 0.8, 21.5, 0], [l * t - 0.8, 21.5, 0], trimmed(s, 0.4)); }
     });
