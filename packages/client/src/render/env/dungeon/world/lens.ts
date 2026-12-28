@@ -5,7 +5,7 @@ import type { Field } from './field.ts';
 import { footed, lintelTop, vaultOver, wallDeep, wallTop, type Vault } from './rooms.ts';
 
 /** So thick is a wall behind its face, and so far from it a grid of them is asked. */
-const WALL = 1, CELL = 4, HEAD = 2.5, BESIDE = [[1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]] as const;
+const WALL = 1, CELL = 4, HEAD = 2.5, BESIDE = [[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5]] as const, MASONRY: ReadonlySet<string> = new Set(['vault', 'barrel', 'timber']);
 interface Side { ax: number; az: number; ux: number; uz: number; nx: number; nz: number; long: number; /** How thick. */ deep: number; /** What it covers, from below to above. */ lo: number; hi: number }
 
 /**
@@ -13,7 +13,7 @@ interface Side { ax: number; az: number; ux: number; uz: number; nx: number; nz:
  * the same numbers that made the rock say how far it is. They are too coarse for a wall, though: over a floor the plan has the word (where somebody
  * can stand there is room for his head), and walls and arches are asked for themselves. Always from the height of whoever is looked at.
  */
-export function closedIn(f: Field, g: DungeonGround, roomOf: (id: string) => RoomDef, seed: number, at: { y: number; /** He stands in a room of masonry or timber. */ housed?: boolean }, water: (x: number, z: number) => number, bare: ReadonlySet<string> = new Set()): Closed {
+export function closedIn(f: Field, g: DungeonGround, roomOf: (id: string) => RoomDef, seed: number, at: { y: number; /** He stands in a room of masonry or timber: which one, and on which storey. */ housed?: boolean; room?: string; sheet?: number }, water: (x: number, z: number) => number, bare: ReadonlySet<string> = new Set()): Closed {
   const grid = new Map<number, Side[]>(), key = (x: number, z: number): number => Math.floor(x / CELL) * 8192 + Math.floor(z / CELL);
   const put = (w: { ax: number; az: number; bx: number; bz: number; nx: number; nz: number }, lo: number, hi: number, deep: number): void => {
     const long = Math.hypot(w.bx - w.ax, w.bz - w.az); if (long < 0.05 || hi - lo < 0.3) return;
@@ -26,18 +26,20 @@ export function closedIn(f: Field, g: DungeonGround, roomOf: (id: string) => Roo
   const climbs = new Set([...range].filter(([id, [a, b]]) => b - a > 3.5 && (roomOf(id).roof === 'barrel' || roomOf(id).roof === 'vault')).map(([id]) => id));
   const vaults = new Map<string, Vault>(); for (const t of g.tiers) for (const id of new Set(t.pieces.map((p) => p.room))) { const v = bare.has(id) ? null : vaultOver(t, roomOf(id)); if (v) vaults.set(`${t.sheet}/${id}`, v); }
   /** Is there a step in the ground right here, as high as a wall? */
-  const steps = (x: number, z: number): boolean => { let lo = Infinity, hi = -Infinity; for (const [dx, dz] of BESIDE) { const s = g.tiers[0]!.at(x + dx, z + dz); if (s) { lo = Math.min(lo, s.y); hi = Math.max(hi, s.y); } } return hi - lo > 1.7 && hi > at.y + 1.5; };
+  const steps = (x: number, z: number): boolean => { let lo = Infinity, hi = -Infinity; for (const [dx, dz] of BESIDE) { let y = g.tiers[0]!.at(x + dx, z + dz)?.y; if (y === undefined) continue; if (y > at.y + 1.2) for (const t of g.tiers) { const s = t.sheet > 0 ? t.at(x + dx, z + dz) : null; if (s && Math.abs(s.y - at.y) < 1.2) y = s.y; } lo = Math.min(lo, y); hi = Math.max(hi, y); } return hi - lo > 1.7 && hi > at.y + 1.5; };
   return { leans: 0.35, air(world, x, z, thick, out) {
     const eye = at.y + 1.7, keep = thick + 0.35; let floor = -999, over = Infinity, sheet = 0, room: RoomDef | null = null, earth = -999;
-    for (const t of g.tiers) { const s = t.at(x, z); if (!s) continue; if (s.y > at.y + 1.2) { if (t.sheet === 0) earth = s.y; else over = Math.min(over, s.y); } else if (s.y > floor) { floor = s.y; room = s.room; sheet = t.sheet; } }
+    for (const t of g.tiers) { const s = t.at(x, z); if (!s) continue; /* The stair he is climbing goes on being a floor. */ const mine = at.housed && t.sheet === at.sheet && s.room.id === at.room && s.y < at.y + 4; if (s.y > at.y + 1.2 && !mine) { if (t.sheet === 0) earth = s.y; else over = Math.min(over, s.y); } else if (s.y > floor) { floor = s.y; room = s.room; sheet = t.sheet; } }
     // A dry wall stands out from the bank it holds by as much as somebody's shoulders.
     if (sheet === 0 && (earth > -999 || (room && (room.roof === 'water' || room.roof === 'open'))) && steps(x, z)) { out.lo = 1; out.hi = 0; return; }
     // Higher ground with nothing below it is ground all the way down: over the edge of a bank the lens goes, into the terrace behind a wall it does not.
+    // Where one floor ends and the next begins there may be a hand's breadth that is nobody's.
+    if (!room && (earth > -999 || at.housed)) seam: for (const [dx, dz] of BESIDE) for (const t of g.tiers) { const s = t.at(x + dx, z + dz); if (s && MASONRY.has(s.room.roof) && s.y <= at.y + 1.2 && s.y > at.y - 4) { floor = s.y; room = s.room; sheet = t.sheet; break seam; } }
     if (earth > -999) { if (room) over = Math.min(over, earth); else if (earth > at.y + 3.2) { out.lo = 1; out.hi = 0; return; } else floor = earth; }
     let lo: number, hi: number, y = eye;
     if (room && eye - floor < 5) {
       lo = floor + thick; y = Math.max(eye, floor + HEAD);
-      if (room.roof === 'open' || room.roof === 'water') hi = eye + 24; else { hi = Math.max((climbs.has(room.id) ? Math.min(room.top, floor + 4.1) : room.top) - thick, floor + HEAD); const v = vaults.get(`${sheet}/${room.id}`); if (v) hi = Math.max(floor + 2.1, Math.min(hi, v.y(x, z) - thick)); }
+      if (room.roof === 'open' || room.roof === 'water') hi = eye + 24; else { hi = Math.max((climbs.has(room.id) ? Math.min(room.top, floor + 5.9) : room.top) - thick, floor + HEAD); const v = vaults.get(`${sheet}/${room.id}`); if (v) hi = Math.max(floor + 2.1, Math.min(hi, v.y(x, z) - thick)); }
       // Rock may hang lower than the plan says, but never as low as somebody's head.
       let up = y; for (let n = 0; n < 14 && up < hi; n++) { const d = f.at(x, up, z); if (d < keep) break; up += Math.max(0.35, d - keep); } hi = Math.min(hi, Math.max(up, floor + HEAD));
     } else {

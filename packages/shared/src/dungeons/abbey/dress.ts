@@ -57,7 +57,7 @@ put('abbey_halt', 64.4, -26.6, 0.1); put('abbey_lasthat', 40.4, -22.2, 0.6); put
 // ── On the rock ──
 for (const [x, z, a, v] of [[37, -56, 0.4, 0], [39.6, -58.4, 0.7, 1], [35.4, -59.4, 0.2, 2], [33, -62, 1.2, 0]] as const) put('abbey_lead', x, z, a, { v });
 put('abbey_lamp', 18, -47.4, 0.5); put('abbey_lamp', 27.6, -64.6, 3.4, { v: 2 }); put('abbey_barrow', 14.6, -58.6, 0.1); put('abbey_barrow', 16.4, -60.6, 0.5, { v: 2 });
-put('abbey_sewing', 0.4, -47.4, 0.06); put('abbey_sewing', -0.6, -55, 3.1); put('abbey_board', 3.6, -40.8, -0.55); put('abbey_ready', -4.6, -42.8, 0.2); put('abbey_ready', 8, -51.6, 1.5); put('abbey_lead', -6.6, -46.6, 1.5); put('abbey_barrow', 5.6, -44, 0.3, { v: 1 }); put('abbey_worklamp', 0.4, -47.4); put('abbey_sheets', -4.4, -47, 1.45, { v: 0 }); put('abbey_sheets', 8.2, -57, 1.2, { v: 1 }); put('abbey_sheets', 3.6, -56.4, 0.2, { v: 0 }); put('abbey_boots', -6.8, -54.6, 1.5); put('abbey_boots', -3.6, -57.2, 0.08, { v: 1 });
+put('abbey_sewing', 0.4, -47.4, 0.06); put('abbey_sewing', -0.6, -55, 3.1); put('abbey_board', 3.6, -40.8, -0.55); put('abbey_ready', -4.6, -42.8, 0.2); put('abbey_ready', 6.9, -40.6, 0.1); put('abbey_lead', -6.6, -46.6, 1.5); put('abbey_barrow', 5.6, -44, 0.3, { v: 1 }); put('abbey_worklamp', 0.4, -47.4); put('abbey_sheets', -4.4, -47, 1.45, { v: 0 }); put('abbey_sheets', 8.2, -57, 1.2, { v: 1 }); put('abbey_sheets', 3.6, -56.4, 0.2, { v: 0 }); put('abbey_boots', -6.8, -54.6, 1.5); put('abbey_boots', -3.6, -57.2, 0.08, { v: 1 });
 for (const [x, z] of ARCADE) put('arcade_pier', x, z, 0, { s: 0.8 });
 put('tree_dead', -26, -55, 0.4); put('statue_broken', -19.8, -56.8, 0.4);
 // The dorter: beds along both walls.

@@ -91,7 +91,7 @@ const kegs = (lanes: readonly number[]): HazardRun[] => lanes.map((i, k) => ({ h
 const arms = (n: number, turns: number, seconds: number): HazardRun[] => Array.from({ length: n }, (_, i) => ({ hazard: 'pages', at: `arm_${i}`, turns, seconds, warnMs: 2200 }));
 const UNDERTOW = { t: 'flood', pool: 'hythe', abil: 'e_undertow', warn: 'drawn', to: 'surge', back: 'high', backSeconds: 1.6 } as const;
 /** With the river come her children, if nobody has seen to her. */
-const HERS = { t: 'if', not: 'boss:gudgeon:down', do: [{ t: 'summon', enemy: 'gudgeon_fry', count: [1, 2, 3], at: ['pit_n', 'pit_e', 'pit_s', 'pit_w'] }] } as const;
+const HERS = { t: 'if', not: 'boss:gudgeon:down', do: [{ t: 'summon', enemy: 'gudgeon_fry', count: [1, 1, 2], at: ['pit_n', 'pit_e', 'pit_s', 'pit_w'] }] } as const;
 /** And his pages go round the bell, once, if he still has his list. They do not reach the wall of the pit: here nobody stands still at a lectern meanwhile. */
 const LEAVES: HazardRun[] = [0, 1].map((i) => ({ hazard: 'leaves', at: `leaf_${i}`, turns: 1, seconds: 13, warnMs: 2600 }));
 const HIGH_WATER = { t: 'flood', pool: 'bell', abil: 'e_high_water', warn: 'flood', to: 'flood', back: 'low', backSeconds: 3 } as const;
