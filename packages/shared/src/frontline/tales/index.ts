@@ -1,4 +1,5 @@
 import type { TaleDef } from '../../realm/tale.ts';
+import { landAt } from '../theatre.ts';
 import { landOf, type NodeId } from '../types.ts';
 import type { PersonDef } from '../../vale/people.ts';
 import type { LandBook } from './book.ts';
@@ -15,7 +16,7 @@ const WRITTEN: readonly LandBook[] = [SHORE_BOOK];
 export const LAND_BOOKS: readonly LandBook[] = FRONT_PLAN.lands.map((l) => WRITTEN.find((b) => b.land === l.id) ?? { land: l.id, thread: l.name, country: {}, people: [], tales: () => [] });
 
 const ANY: Readonly<Partial<Record<NodeId, string>>> = Object.assign({}, ...LAND_BOOKS.map((b) => b.country));
-export const countryOfNode = (id: NodeId): string => ANY[id] ?? Object.values(ANY)[0]!;
+export const countryOfNode = (id: NodeId): string => ANY[id] ?? landAt(FRONT_PLAN, id).countries[0]!.id;
 const laid = LAND_BOOKS.map((b) => { const nodes = FRONT_PLAN.nodes.filter((n) => landOf(n.id) === b.land); return { b, nodes, people: [...b.people, ...castOf(b, nodes), ...boardsOf(b, nodes)] }; });
 /** Of all lands: whoever sends one on may live in the one before. */
 const everybody = laid.flatMap((o) => o.people);

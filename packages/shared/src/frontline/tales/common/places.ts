@@ -58,5 +58,11 @@ export const BY_KIND: Readonly<Partial<Record<PlaceKind, NodeWords>>> = {
       wait: 'All {n} of them, outside the walls. Inside comes later.',
       done: 'That\'s the skin off. I can hear them putting furniture against the gate.',
     },
+    captain: {
+      name: 'Everybody Who Is Left', calls: 'All of you at once! Not one after the other!',
+      text: 'Everybody who\'s left to fight for this land is behind that wall, and {captain} is telling them that it\'ll hold.\n\nBring down {captain}. After that there\'s nobody here who could ask for any of it back.',
+      wait: 'Inside, where the shouting is. Don\'t go alone, whatever you\'ve been told about yourself.',
+      done: 'That\'s it, then. I keep looking over my shoulder, and there\'s only our own lot.\n\nI asked them what comes next. They say there\'s always another road.',
+    },
   },
 };

@@ -36,7 +36,7 @@ function setStage(g: Game, t: TaleDef): void {
   const { node: id, open, board } = t.front!, nodes = g.f.plan.nodes, d = m.f.nodeOf(g.f.plan, id), want = board?.on ?? id;
   g.f.war.convoys = [];
   // Everything nearer to the portal is ours, and so is wherever whoever asks for it lives; peace takes the whole land.
-  const ours = new Set(nodes.filter((o) => o.ring > 0 && (open.includes('peace') && !open.includes('front') || o.ring < d.ring || o.id === want || o.id === board?.to || (board?.work === 'walk' && m.f.linksOf(g.f.plan, want).some((l) => l.to === o.id)) || o.id === m.f.homeOfPerson(t.giver))).map((o) => o.id));
+  const ours = new Set(nodes.filter((o) => o.ring > 0 && (open.includes('peace') && !open.includes('front') || m.f.depthOf(g.f.plan, o.id) < m.f.depthOf(g.f.plan, id) || o.id === want || o.id === board?.to || (board?.work === 'walk' && m.f.linksOf(g.f.plan, want).some((l) => l.to === o.id)) || o.id === m.f.homeOfPerson(t.giver))).map((o) => o.id));
   if (open.includes('theirs')) ours.delete(id);
   for (const o of nodes) if (o.ring > 0 && !ours.has(o.id) && o.id !== id && g.f.war.nodes[o.id].phase !== 'enemy') m.run.act(g.f, { t: 'phase', node: o.id, to: 'enemy' });
   const stand = (n: NodeId) => m.f.standOf(m.f.wireNode(g.f.plan, g.f.war, n));
@@ -62,7 +62,7 @@ function reach(g: Game, t: TaleDef, goal: TaleGoal, i: number): void {
   g.step(1200);
   const at = g.wire(t.id)?.goals.find((o) => o.g === i);
   if (goal.t !== 'use') expect(at, `${t.id}: the arrow has nowhere to go for "${goal.label}"`).toBeDefined();
-  if (at) expect(Math.abs(at.x) < 1600 && Math.abs(at.z) < 1100 && (at.x !== 0 || at.z !== 0), `${t.id}: ${JSON.stringify(at)}`).toBe(true);
+  if (at) expect(g.f.plan.nodes.some((n) => Math.hypot(n.x - at.x, n.z - at.z) < 700), `${t.id}: ${JSON.stringify(at)}`).toBe(true);
   switch (goal.t) {
     case 'talk': meet(g, goal.who!); break;
     case 'gather': for (let n = 0; n < 40 && open(); n++) m.gather.gain(g.zone, g.p, goal.of[0]!, 1, 'node', g.p.move); break;
