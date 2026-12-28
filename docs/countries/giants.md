@@ -233,7 +233,7 @@ The thread of the brass tag stays, hand by hand, with its people and words (`doc
 | 11, new | 30 | the last step, the bough, Overmorrow | 200 m | somebody puts down a cup. Soon lets down the plank. Eleven minutes among people holding their breath |
 | 12, new | 30 | the Long Moorings | 200 m | the Settled are cutting chains. Every ship that hangs askew was somebody's way home |
 | 13 | 31 | the Loud House | below | the bell was cast at the foot of the Deaf Aunt. She is the only one who sleeps. Tenth of Bells |
-| 14, new | 31 | the Rail, the Cup | 230 and 160 m | who asked, that night, and who sat down. Already, at his sluice, over the edge of the falls |
+| 14, new | 31 | the Rail, the Cup | both 160 m | who asked, that night, and who sat down. Already, at his sluice, over the edge of the falls |
 | 15 | 31 | the Temple Yard, and up | 0 to 140 m | First of Bells on the topmost roof |
 | 16 | 31 | nine hundred steps, down | 168 to 0 | it stops. The road, the rail, the broom. Then Verdance, dry |
 | after | 32 | the Top of the Rain, the Copper, the Two, October, the Nine Gutters, the Leaning House, the Last Wet Stone | both | for whoever stays: the coat, the king's half of the stone, Small Otho's question ("Is there a top to it?") |
