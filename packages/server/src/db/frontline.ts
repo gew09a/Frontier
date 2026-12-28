@@ -25,7 +25,8 @@ export async function readFront(sql: Sql, log: (line: string) => void): Promise<
   await quarantine(sql, 'front_convoys', convoys.bad.map((b) => ({ key: String(b.row.id), problem: b.problem })), null, log);
   const lands = sift((await sql<{ id: string; state: unknown }>('select id, state from front_lands order by id')).rows, (r) => why(landState.safeParse(r.state)));
   await quarantine(sql, 'front_lands', lands.bad.map((b) => ({ key: b.row.id, problem: b.problem })), null, log);
-  return { lands: Object.fromEntries(lands.good.map((r) => [r.id, r.state as LandState])), nodes: Object.fromEntries(nodes.good.map((r) => [r.id, r.state as NodeState])), convoys: convoys.good.map((r) => r.state as Convoy), budget: land.budget, now: land.now, next: land.next, more: land.more };
+  const trouble = (await sql<{ state: unknown }>('select state from front_trouble')).rows[0]?.state;
+  return { ...(trouble ? { trouble } : {}), lands: Object.fromEntries(lands.good.map((r) => [r.id, r.state as LandState])), nodes: Object.fromEntries(nodes.good.map((r) => [r.id, r.state as NodeState])), convoys: convoys.good.map((r) => r.state as Convoy), budget: land.budget, now: land.now, next: land.next, more: land.more };
 }
 
 /** Runs inside the transaction that also stores the world. */
@@ -40,6 +41,7 @@ export async function writeFront(sql: Sql, c: FrontChange): Promise<void> {
     `insert into front_land (budget, now, next, more) values ($1, $2, $3, $4)
      on conflict (id) do update set budget = excluded.budget, now = excluded.now, next = excluded.next, more = excluded.more`, [JSON.stringify(c.budget), c.now, c.next, JSON.stringify(c.more ?? {})]);
   await sql('insert into front_lands (id, state) select id, state from jsonb_to_recordset($1::jsonb) as l(id text, state jsonb) on conflict (id) do update set state = excluded.state', [JSON.stringify(Object.entries(c.lands).map(([id, state]) => ({ id, state })))]);
+  if (c.trouble) await sql('insert into front_trouble (state) values ($1) on conflict (id) do update set state = excluded.state', [JSON.stringify(c.trouble)]);
   if (c.history?.length) await sql('insert into front_history (node, kind, text) select node, kind, text from jsonb_to_recordset($1::jsonb) as h(node text, kind text, text text)', [JSON.stringify(c.history)]);
 }
 

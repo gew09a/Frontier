@@ -24,3 +24,4 @@ export * from './gear/index.ts';
 export * from './places/types.ts';
 export * from './places/alarm.ts';
 export { PLACES } from './places/kinds.ts';
+export * from './incidents/index.ts';

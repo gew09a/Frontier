@@ -1,5 +1,5 @@
 import { sheetOf, trueX } from '@frontier/shared';
-import { withKnack } from '@frontier/shared/frontline';
+import { withKnack, type WireTrouble } from '@frontier/shared/frontline';
 import { NO_CRAFTS, type CraftState } from '@frontier/shared/crafts';
 import {
   AFAR_EVERY_TICKS, AT_HOME, AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
@@ -136,6 +136,7 @@ export class GameState implements ClientState {
   war: WarView = PEACE;
   front: FrontView | null = null;
   squad: SquadView = { squad: null, again: 0, at: 0 };
+  trouble: readonly WireTrouble[] = [];
   town: string | null = null;
   shop: ShopView | null = null;
   trainer: number | null = null;
@@ -245,7 +246,7 @@ export class GameState implements ClientState {
     this.finds = new Map();
     this.towns = NO_TOWNS;
     this.war = PEACE;
-    this.front = null;
+    this.front = null; this.trouble = [];
     this.town = null;
     this.shop = null;
     this.trainer = null;

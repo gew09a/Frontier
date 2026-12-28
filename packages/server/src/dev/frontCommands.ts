@@ -1,5 +1,5 @@
 import { READY_WORDS, TIER_WORDS, etaOf, homeOf, isNode, landDef, landOf, newWar, nodeId, nodeOf, roadsTo, tierOf, type LandDef, type NodeId } from '@frontier/shared/frontline';
-import type { FrontDevCommand } from '@frontier/shared';
+import type { FrontDevCommand as AnyFrontCommand } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { setOut } from '../sim/zone.ts';
@@ -7,6 +7,7 @@ import { act } from '../world/frontline/war/run.ts';
 import { lendHand, warIn, type FrontWar } from '../world/frontline/war/state.ts';
 
 /** `/node …` and `/war …`: every step of the war without the walk and the wait. The caller has checked that dev commands are enabled. */
+type FrontDevCommand = Exclude<AnyFrontCommand, { k: 'trouble' }>;
 type Answer = { ok: boolean; text: string };
 const no = (text: string): Answer => ({ ok: false, text }), yes = (text: string): Answer => ({ ok: true, text });
 

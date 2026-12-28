@@ -12,6 +12,7 @@ import type { showHolds, WarFeed } from '../render/env/continent/war/feed.ts';
 import { holdGround } from './holdGround.ts';
 import { FRONT_PLAN } from '@frontier/shared/frontline';
 import { frontGround } from './frontGround.ts';
+import { troubleGround } from './troubleGround.ts';
 import type { FrontFeed, showFront } from '../render/frontline/feed.ts';
 import { townGround } from './townGround.ts';
 
@@ -103,9 +104,10 @@ const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => 
   continent: async () => {
     const [land, towns, war] = await Promise.all([import('../render/env/continent/index.ts'), import('../render/env/settlements/source.ts'), import('../render/env/continent/war/feed.ts')]);
     if (!AT_HOME) {
-      const [standing, nodes] = await Promise.all([import('../render/frontline/standing.ts'), import('../render/frontline/feed.ts')]);
+      const [standing, nodes, rifts] = await Promise.all([import('../render/frontline/standing.ts'), import('../render/frontline/feed.ts'), import('../render/frontline/rifts.ts')]);
       standing.showStanding();
       showNodes(nodes.showFront);
+      troubleGround.watch(rifts.showRifts);
     }
     showTowns(towns.createSettlementScenery());
     showWar(war.showHolds);

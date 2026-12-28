@@ -1,15 +1,16 @@
-import type { Convoy, NodeId, NodeState, WarState } from '@frontier/shared/frontline';
+import type { Convoy, NodeId, NodeState, Troubles, WarState } from '@frontier/shared/frontline';
 
 /** What the second world's war hands to the database: the nodes that have changed, everybody on the road (left out: nothing has changed there), and every land as a whole. `more`: whatever the war wants to remember besides, small. */
 export interface FrontChange extends Pick<WarState, 'lands' | 'budget' | 'now' | 'next'> {
   nodes?: Partial<Record<NodeId, NodeState>>;
   convoys?: readonly Convoy[];
   more?: Record<string, unknown>;
+  /** Trouble behind the lines (incidents/); left out: as it was. */ trouble?: Troubles;
   /** Only ever added to: what people can read the next day. */
   history?: readonly { node: NodeId | null; kind: string; text: string }[];
 }
 /** What was there when the server last ran. A node or a land that is missing had never changed, could not be read, or did not exist yet. */
-export interface FrontSaved extends Pick<WarState, 'budget' | 'now' | 'next' | 'convoys'> { lands: Partial<WarState['lands']>; nodes: Partial<Record<NodeId, NodeState>>; more: Record<string, unknown> }
+export interface FrontSaved extends Pick<WarState, 'budget' | 'now' | 'next' | 'convoys'> { lands: Partial<WarState['lands']>; nodes: Partial<Record<NodeId, NodeState>>; more: Record<string, unknown>; /** As it was written: whoever reads it checks it. */ trouble?: unknown }
 
 /** Of a character, in this world only. Replaced as a whole, never changed: that is how the saver sees that there is something to save. */
 export interface FrontPerson { readonly deeds: number; /** By the id of an effect or a kind of weapon: how far he has come. */ readonly mastery: Readonly<Record<string, number>> }
