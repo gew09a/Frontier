@@ -24,6 +24,8 @@ export function lampsOf(f: giants.Form, ground: (x: number, z: number) => number
   const put = (x: number, y: number, z: number, a: number, s = 1): void => { out.push({ x: x - Math.sin(a) * 1.1 * s, y: y + 3.0 * s, z: z - Math.cos(a) * 1.1 * s, r: 9, fx: x, fy: y, fz: z, a }); };
   for (let a = r.from + 0.10, k = 0; a < r.to - 0.05; a += 13.5 / giants.runnerOut(r, a), k++) { const o = giants.runnerOut(r, a) + giants.RUNNER_HALF + 0.5; { const x = X + Math.sin(a) * o, z = Z + Math.cos(a) * o; put(x, Math.max(giants.runnerHigh(r, a) - 0.4, ground(x, z), ground(x - Math.sin(a) * 1.2, z - Math.cos(a) * 1.2)), z, a); } }
   for (const q of [-0.95, 0.85]) { const a = r.shelf.turn + q, o = r.shelf.r - 0.7; put(r.shelf.x + Math.sin(a) * o, r.shelf.y + 0.5, r.shelf.z + Math.cos(a) * o, a); }
+  // At every other turn of the root that comes down the rock, on the side of the valley: in the dark they show the way to her.
+  for (const q of giants.stairsOf(f)) q.p.forEach((p, i, l) => { if (i % 2 === 0 || i === l.length - 1) return; const b = l[i + 1]!, m = Math.hypot(b.x - p.x, b.z - p.z), sx = (b.z - p.z) / m, sz = -(b.x - p.x) / m, side = ground(p.x + sx * 4, p.z + sz * 4) < ground(p.x - sx * 4, p.z - sz * 4) ? 1 : -1; put(p.x + sx * side * 2.7, p.y - 0.3, p.z + sz * side * 2.7, Math.atan2(sx * side, sz * side)); });
   for (const h of giants.hutsOf(f)) { const a = h.door + 0.42, o = h.r * 1.12 + 0.55, x = h.x + Math.sin(a) * o, z = h.z + Math.cos(a) * o; out.push({ x, y: h.y + 2.35, z, r: 6, hung: 1.2 + h.r * 0.2, fx: x, fy: h.y, fz: z, a }); }
   const up = upperOf(f); for (let i = 3; i < up.length; i += 3) { const u = up[i]!; put(u.x + Math.sin(u.a) * 5.3, u.y - 0.4, u.z + Math.cos(u.a) * 5.3, u.a, 1.5); }
   return out;
@@ -53,7 +55,7 @@ function vine(line: readonly Line[], skin: Skin, fine: boolean, stout: number, l
 }
 
 /** A root that hangs, five corners round. */
-function hang(skin: Skin, x: number, y: number, z: number, down: number, r: number, k: number, light: (x: number, y: number, z: number) => number, knots = 5, free = false): void {
+export function hang(skin: Skin, x: number, y: number, z: number, down: number, r: number, k: number, light: (x: number, y: number, z: number) => number, knots = 5, free = false): void {
   const bark = layerOf('bark'), rows: number[][] = [], N = 5, c0 = lerp3(ROOT, VINE, 0.55 * dice(k * 3.3) ** 2, 0.55 + 0.65 * dice(k * 5.1));
   for (let j = 0; j <= knots; j++) {
     const t = j / knots, sway = 0.3 + 0.9 * dice(k * 17), wx = Math.sin(t * 6 + k) * sway * Math.sin(t * Math.PI), wz = Math.cos(t * 5 + k * 2) * sway * Math.sin(t * Math.PI), rr = free ? r * (1.15 - t) : r * (1.35 - 0.75 * Math.sin(Math.min(1, t * 1.15) * Math.PI * 0.8) + (r > 0.6 ? 1.5 : 0.8) * smooth(0.72, 1, t)), row: number[] = [], py = y - down * t, px = x + wx, pz = z + wz, l = light(px, py, pz) * 0.8;

@@ -36,4 +36,9 @@ describe('the giants of Jadewater', () => {
     const { x, z } = f.giant, s = createMoveState(x + 58, z - 62, 0, world); expect(run(s, x + 4, z - 2, 1500)).toBeLessThan(1); expect(run(s, x - 34, z + 58, 1500)).toBeLessThan(1);
     for (const c of giants.collidersOf(f)) { expect(c.k === 'circle' && c.r > 0 && c.r < 16 && Number.isFinite(c.x + c.z)).toBe(true); expect(Math.hypot(c.x - x, c.z - z)).toBeGreaterThan(20); }
   });
+  it('the trodden way from the stone can be walked, down to her and up again', () => {
+    const way = [...giants.giantWays()], end = way.findIndex((p, i) => i > 0 && Math.hypot(p.x - way[i - 1]!.x, p.z - way[i - 1]!.z) > 8), line = way.slice(0, end), first = line[0]!, last = line[line.length - 1]!;
+    expect(Math.hypot(first.x - 1101, first.z - 2003)).toBeLessThan(3); expect(Math.hypot(last.x - 776, last.z - 2392)).toBeLessThan(5);
+    for (const [name, l] of [['down', line], ['up', [...line].reverse()]] as const) { const s = createMoveState(l[0]!.x, l[0]!.z, 0, world); for (const p of l) expect(run(s, p.x, p.z, 200), `${name}, ${Math.round(p.x)}/${Math.round(p.z)}`).toBeLessThan(1); }
+  });
 });

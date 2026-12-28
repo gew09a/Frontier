@@ -10,6 +10,7 @@ import { floraSteps } from './flora.ts';
 import { createLife, type Life } from './life.ts';
 import { barkMaterial, floraMaterial, leafMaterial } from './material.ts';
 import { lampLight, lampsOf, runnerSteps } from './runner.ts';
+import { stairs } from './stairs.ts';
 import { createSkin, smooth } from './skin.ts';
 import { GRADES, trunkSteps } from './trunk.ts';
 
@@ -51,7 +52,7 @@ export function createGiants(ground: (x: number, z: number) => number): GiantsVi
     yield* trunkSteps(f, skin, GRADES[PLAIN ? 'plain' : what], ground, light);
     for (const c of company) yield* trunkSteps(c, skin, GRADES[PLAIN ? 'plain' : what], ground, () => 0);
     if (!PLAIN) for (const b of roof.boughs) { boughSkin(b.list, skin, what === 'near' ? 6 : 3, b.of.giant.season); yield 0.6; }
-    yield* runnerSteps(f, skin, what === 'lean' ? 'plain' : what, lamps, green, boards); yield 0.75;
+    yield* runnerSteps(f, skin, what === 'lean' ? 'plain' : what, lamps, green, boards); if (what !== 'far') stairs(f, skin, boards, green, what === 'near', ground, light); yield 0.75;
     if (what !== 'far' && !PLAIN) yield* floraSteps(f, green, roof.gaps, what === 'lean' ? 0.45 : 1, ground, light); yield 0.8;
     mesh(yield* skin.build(), barkMaterial(), o.groups[what], `giant-bark-${what}`); if (boards !== skin && boards.faces) mesh(yield* boards.build(), barkMaterial(true), o.groups[what], `giant-boards-${what}`); if (green.faces) mesh(yield* green.build(), floraMaterial(), o.groups[what], `giant-flora-${what}`); yield 0.85;
     const heaps = PLAIN ? roof.heaps.filter((h) => h.roof) : roof.heaps; if (heaps.length) mesh(yield* leafSteps(f, heaps, roof.gaps, FOLIAGE[PLAIN ? 'plain' : what]), leafMaterial(), o.groups[what], `giant-leaves-${what}`);

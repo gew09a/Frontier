@@ -1,4 +1,4 @@
-import { CONTINENT_BOUNDS, DOORSTEP_M, PLAYER_SPEED, dungeonDoors, REGIONS, REGION_IDS, contSites, regionAt, siteName, waterAt, waystoneSites, type RegionId, type Site } from '@frontier/shared';
+import { CONTINENT_BOUNDS, DOORSTEP_M, PLAYER_SPEED, dungeonDoors, giants, REGIONS, REGION_IDS, contSites, regionAt, siteName, waterAt, waystoneSites, type RegionId, type Site } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { setOut } from '../sim/zone.ts';
@@ -32,6 +32,13 @@ function placeIn(region: RegionId): Place | null {
   return best ? { ...placeOf(best), name: `${REGIONS[region].name}, ${siteName(best)}` } : heartOf(region);
 }
 
+/** Where one sees the whole of a giant from, by her id: the pass above the First One, the shore before the Aunt. */
+const BEFORE_GIANT: Readonly<Record<string, readonly [number, number]>> = { first: [966, 2174], sea: [-959, 2668] };
+const giantCalled = (fits: (s: string) => boolean): Place | null => {
+  for (const { giant: g } of giants.giantForms()) { const at = BEFORE_GIANT[g.id]; if (at && fits(g.name)) return { name: g.name, x: at[0], z: at[1], yaw: Math.atan2(g.x - at[0], g.z - at[1]) }; }
+  return null;
+};
+
 /** What somebody means who types this: an id first, then a name, then part of either. */
 export function findPlace(text: string): Place | null {
   const plain = (s: string): string => s.toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim(), want = plain(text), sites = contSites();
@@ -42,6 +49,8 @@ export function findPlace(text: string): Place | null {
     if (region) return placeIn(region);
     const named = sites.find((s) => fits(siteName(s)));
     if (named) return placeOf(named);
+    const giant = giantCalled(fits);
+    if (giant) return giant;
   }
   return null;
 }

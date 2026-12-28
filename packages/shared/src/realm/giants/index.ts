@@ -32,6 +32,34 @@ export function runnerTop(f: Form, x: number, z: number): number {
   const side = hypot(x - f.giant.x, z - f.giant.z) - runnerOut(r, a), d = Math.abs(side); if (d > RUNNER_HALF + 0.9) return -Infinity;
   return runnerHigh(r, a) + (d < 3.6 ? 0.012 * sq(d) - 0.12 : 0.0355 - sq(d - 3.6) * 0.16);
 }
+/**
+ * Two bands of rock lie between the stone and her, and nobody would get up them again. A root of hers winds down there, broad as a cart, with steps on its back. At every turn: where,
+ * and how high over the side the hill is on; below 0, how deep in the ground: there it comes out. The land decided this line: nowhere steeper than 4 in 5, and never far off the rock.
+ */
+const STAIRS: Readonly<Record<string, readonly (readonly [x: number, z: number, over: number])[]>> = {
+  first: [[1053, 2105, -0.6], [1048.5, 2103.5, 0], [1036.5, 2099, 0.8], [1030.5, 2087, 0.8], [1023, 2078, 0.8], [1014, 2069, 0.8], [1006.5, 2058.5, 0.8], [1000.5, 2046.5, 0], [991.5, 2045, 0], [986.5, 2054.5, -0.05], [985.5, 2057, -0.7]],
+};
+export const STAIR_HALF = 1.9;
+export interface Stair { of: string; p: readonly { readonly x: number; readonly y: number; readonly z: number }[]; x0: number; x1: number; z0: number; z1: number }
+let stairs: readonly Stair[] = [];
+export const stairsOf = (f: Form): Stair[] => stairs.filter((q) => q.of === f.giant.id);
+function stairOf(of: string, line: readonly (readonly [number, number, number])[]): Stair {
+  const p = line.map(([x, z, over]) => { let y = ground(x, z); if (over < 0) return { x, z, y: y + over }; for (let q = 0; q < 12; q++) y = Math.max(y, ground(x + sin(q * 0.5236) * STAIR_HALF, z + cos(q * 0.5236) * STAIR_HALF)); return { x, z, y: y + 0.05 + over }; });
+  const xs = p.map((q) => q.x), zs = p.map((q) => q.z); return { of, p, x0: Math.min(...xs) - 3, x1: Math.max(...xs) + 3, z0: Math.min(...zs) - 3, z1: Math.max(...zs) + 3 };
+}
+/** At every turn it is level for a pace each way. */
+const LEVEL_M = 1.1;
+export const stairHigh = (a: { y: number }, b: { y: number }, s: number, long: number): number => { const l = Math.min(LEVEL_M, long * 0.2); return a.y + (b.y - a.y) * Math.min(1, Math.max(0, (s - l) / (long - 2 * l))); };
+/** How high one stands there; minus infinity beside it. Where two runs meet, the nearer one counts for more: so there is no edge between them. */
+export function stairTop(q: Stair, x: number, z: number): number {
+  if (x < q.x0 || x > q.x1 || z < q.z0 || z > q.z1) return -Infinity;
+  let sum = 0, all = 0, near = Infinity;
+  for (let i = 1; i < q.p.length; i++) {
+    const a = q.p[i - 1]!, b = q.p[i]!, l = hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / l, uz = (b.z - a.z) / l, s = Math.min(l, Math.max(0, (x - a.x) * ux + (z - a.z) * uz)), d = hypot(x - a.x - ux * s, z - a.z - uz * s); if (d > STAIR_HALF + 0.6) continue;
+    near = Math.min(near, d); const w = sq(1 - d / (STAIR_HALF + 0.6)) + 1e-6; sum += w * stairHigh(a, b, s, l); all += w;
+  }
+  return near > STAIR_HALF + 0.2 ? -Infinity : sum / all;
+}
 /** So far from her middle nothing of this reaches. */
 const REACH = 112;
 export function giantFloor(x: number, z: number): number {
@@ -40,6 +68,7 @@ export function giantFloor(x: number, z: number): number {
     const f = standing[i]!, dx = x - f.giant.x, dz = z - f.giant.z; if (!f.runner || dx > 80 || dx < -80 || dz > 80 || dz < -80) continue;
     y = Math.max(y, runnerTop(f, x, z), shelfTop(f, x, z));
   }
+  for (let i = 0; i < stairs.length; i++) y = Math.max(y, stairTop(stairs[i]!, x, z));
   return y;
 }
 
@@ -102,6 +131,7 @@ export function collidersOf(f: Form): Collider[] {
 /** Once the land is there, and before anybody asks for a cell. */
 export function openGiants(height: (x: number, z: number) => number, plans: readonly { readonly structures: readonly { readonly x: number; readonly z: number }[] }[] = []): void {
   ground = height; standing = STANDING.map((id) => formOf(giantOf(id), height)); company = new Map(standing.map((f) => [f, niecesOf(f.giant).map((g) => formOf(g, height))])); by.clear();
+  stairs = STANDING.flatMap((id) => (STAIRS[id] ? [stairOf(id, STAIRS[id]!)] : []));
   // The plans were laid before she stood there: a few stumps and a dead tree make way.
   for (const p of plans) { const l = p.structures as { x: number; z: number }[], left = l.filter((s) => !standing.some((f) => { const d = hypot(s.x - f.giant.x, s.z - f.giant.z); return d < 34 || (d < 80 && [0, 1, 2, 3].some((q) => giantFloor(s.x + 2 * sin(q * 1.571), s.z + 2 * cos(q * 1.571)) > -1e9)); })); if (left.length < l.length) l.splice(0, l.length, ...left); }
   for (const f of [...standing, ...[...company.values()].flat()]) for (const c of collidersOf(f)) { const k = keyOf(Math.floor(c.x / CELL_M), Math.floor(c.z / CELL_M)), l = by.get(k); if (l) l.push(c); else by.set(k, [c]); }
@@ -111,12 +141,14 @@ export const giantColliders = (cx: number, cz: number): readonly Collider[] => b
 
 /** Where people have always gone: over the pass, in at one gate, up the road or through and out at the other. For whoever paints the ground and lets grass grow. */
 const WAYS: Readonly<Record<string, readonly (readonly (readonly [number, number])[])[]>> = {
-  first: [[[1094, 2006], [1064, 2020], [1040, 2035], [1034, 2078], [1014, 2116], [987, 2148], [962, 2178], [945, 2204], [926, 2230], [908, 2250], [884, 2275], [856, 2312], [818, 2352], [776, 2392]], [[945, 2204], [934, 2215], [928, 2213]]],
+  // From the stone round the crag to the Rim, down the root, over the pass, and out into the valley.
+  first: [[[1101, 2003], [1097.5, 1980], [1087.5, 1980], [1060, 2005], [1052, 2022], [1044, 2036], [1048, 2066], ...STAIRS.first!.map(([x, z]) => [x, z] as const), [984, 2060], [983.6, 2062], [981.5, 2064.5], [980.3, 2067], [979.5, 2073], [978, 2099], [981, 2118], [972, 2145],
+    [962, 2178], [945, 2204], [926, 2230], [908, 2250], [870, 2284], [842, 2312], [814, 2340], [786, 2376], [776, 2392]], [[945, 2204], [934, 2215], [928, 2213]]],
 };
 export function* giantWays(): Iterable<{ x: number; z: number; r: number; grade: number }> {
   for (const f of standing) for (const line of WAYS[f.giant.id] ?? []) for (let i = 1; i < line.length; i++) {
     const [ax, az] = line[i - 1]!, [bx, bz] = line[i]!, l = hypot(bx - ax, bz - az), n = Math.ceil(l / 2.3);
-    for (let k = 0; k < n; k++) { const t = k / n, w = 1.5 * sin((i * 13 + t * l) * 0.16); yield { x: ax + (bx - ax) * t + ((bz - az) / l) * w, z: az + (bz - az) * t - ((bx - ax) / l) * w, r: 1.75 + 0.45 * sin(k * 2.1 + i), grade: 0.34 }; }
+    for (let k = 0; k < n; k++) { const t = k / n, w = 0.4 * sin((i * 13 + t * l) * 0.16); yield { x: ax + (bx - ax) * t + ((bz - az) / l) * w, z: az + (bz - az) * t - ((bx - ax) / l) * w, r: 1.75 + 0.45 * sin(k * 2.1 + i), grade: 0.34 }; }
   }
 }
 
@@ -128,9 +160,10 @@ function inView(f: Form, x: number, z: number, h: number): boolean {
   const s = f.runner!.shelf, dx = x - s.x, dz = z - s.z, d = hypot(dx, dz); if (d < 16 || d > VIEW_M || Math.abs(between(s.view, atan2(dx, dz))) > VIEW_HALF) return false;
   return ground(x, z) + 1.8 * h > s.y + 2 - 0.07 * d;
 }
-/** What grows makes way for her: high trees all round, so that one sees her stand, and everything where she herself is. */
+/** What grows makes way for her: high trees all round, so that one sees her stand, everything where she herself is, and whatever one would run into on the trodden way. */
 export function clearOfGiants<T extends { x: number; z: number; r?: number; h?: number }>(list: readonly T[], cx: number, cz: number): readonly T[] {
   const x = (cx + 0.5) * CELL_M, z = (cz + 0.5) * CELL_M, near = standing.filter((f) => sq(x - f.giant.x) + sq(z - f.giant.z) < sq(f.runner ? VIEW_M + 90 : REACH + 60)); if (near.length === 0) return list;
   const cells: Collider[] = []; for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) cells.push(...giantColliders(cx + i, cz + k));
-  return list.filter((t) => { const h = t.h ?? 0, r = t.r ?? 0; for (const f of near) { const d = hypot(t.x - f.giant.x, t.z - f.giant.z); if (d < 31 || (h > 7 && d < 74) || (h > 13 && d < REACH)) return false; if (d < 80 && giantFloor(t.x, t.z) > -1e9) return false; if (h > 5 && f.runner && inView(f, t.x, t.z, h)) return false; } return !cells.some((c) => c.k === 'circle' && sq(c.x - t.x) + sq(c.z - t.z) < sq(c.r + r + 0.6)); });
+  const way = [...giantWays()].filter((p) => Math.abs(p.x - x) < CELL_M && Math.abs(p.z - z) < CELL_M);
+  return list.filter((t) => { const h = t.h ?? 0, r = t.r ?? 0; if (way.some((p) => sq(t.x - p.x) + sq(t.z - p.z) < sq(p.r + r))) return false; for (const f of near) { const d = hypot(t.x - f.giant.x, t.z - f.giant.z); if (d < 31 || (h > 7 && d < 74) || (h > 13 && d < REACH)) return false; if (d < 80 && giantFloor(t.x, t.z) > -1e9) return false; if (h > 5 && f.runner && inView(f, t.x, t.z, h)) return false; } return !cells.some((c) => c.k === 'circle' && sq(c.x - t.x) + sq(c.z - t.z) < sq(c.r + r + 0.6)); });
 }
