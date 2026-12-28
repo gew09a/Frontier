@@ -26,6 +26,8 @@ export interface TownInput {
   /** What has to stand here, the most important first: 'inn', 'townhouse*4', and what comes later with the stage at which it comes: 'smithy@4'; and with a question mark what is usual but may be missing: 'chapel?'. */
   wanted: readonly string[];
   wall: 'palisade' | 'stone_wall' | 'fence' | 'hedge' | null;
+  /** One gate more than there are roads, in this direction from the market: where everybody comes home. */
+  postern?: number;
   /** Houses of the country, if they are others than ours: tents of felt, huts on stilts. As often as somebody has asked for them. */
   homes?: readonly StructureKind[];
   /** What lies outside: corn in strips, meadows for the cattle, or nothing at all. Corn if nobody says. */

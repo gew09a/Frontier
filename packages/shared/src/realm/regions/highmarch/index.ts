@@ -3,6 +3,7 @@ import { ABILITIES, ENEMIES } from './enemies.ts';
 import { PEOPLE } from './people.ts';
 import { AREAS, CAMPS, ENTRY, HUBS, NAMED, PATROLS, WILD } from './places.ts';
 import { CAIRNS } from './tales/cairns.ts';
+import { ENDING } from './tales/ending.ts';
 import { EXACT } from './tales/exact.ts';
 import { FEUD } from './tales/feud.ts';
 import { HALL } from './tales/hall.ts';
@@ -24,5 +25,6 @@ import { GOODS, SPOILS, THINGS, VENDORS } from './things.ts';
  */
 export const HIGHMARCH = region({
   id: 'highmarch', hubs: HUBS, areas: AREAS, entry: ENTRY, wild: WILD, camps: CAMPS, named: NAMED, patrols: PATROLS, people: PEOPLE, things: THINGS, enemies: ENEMIES, abilities: ABILITIES, goods: GOODS, spoils: SPOILS, vendors: VENDORS,
-  tales: { ...HALL, ...FEUD, ...VERSES, ...SKARN, ...CAIRNS, ...EXACT, ...PASS, ...SO, ...LESSONS, ...THIRD, ...OUT, ...HATBOX, ...ONWARD }, tasks: TASKS,
+  thread: 'How did it really go? Ending {n} of {of}',
+  tales: { ...ENDING, ...HALL, ...FEUD, ...VERSES, ...SKARN, ...CAIRNS, ...EXACT, ...PASS, ...SO, ...LESSONS, ...THIRD, ...OUT, ...HATBOX, ...ONWARD }, tasks: TASKS,
 });

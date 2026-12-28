@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The hall at Stanmoor: a song, nine cows, an ear, and how a boast gets made. Levels 20 and 21. */
 export const HALL: Readonly<Record<string, TaleDraft>> = {
   whole_song: {
-    level: 20, name: 'Sit! Are You Sitting?', giver: 'morrit', weight: 0.6,
+    page: 1, level: 20, name: 'Sit! Are You Sitting?', giver: 'morrit', weight: 0.6,
     text: 'Sit! Seventy-two years ago my brother Hanno was to marry Talla Tolm, at Clatter Falls. In the night they\'re gone, both of them, and we\'ve been at war ever since!\n\nAsk round the yard how it ended.',
     calls: 'Hedda at the inn! Stig, what\'s left of him! And Perrock, for your ribs!',
     wait: 'Hedda at the inn. Stig, what\'s left of him. And Perrock, if you\'d like to hurt your ribs.',
@@ -17,11 +17,11 @@ export const HALL: Readonly<Record<string, TaleDraft>> = {
   },
   nine_cows: {
     level: 20, name: 'Nine Cows', giver: 'morrit', after: ['whole_song'],
-    text: 'Nine cows, in the night! The Tolm have got them on the Home Grass, with their ears painted blue.\n\nBring me six. Leave the calves. Don\'t hit a man who\'s sat down.',
+    text: 'Nine cows, in the night! The Tolm have got them on the Home Grass, with their ears painted blue.\n\nBring me five. Leave the calves. Don\'t hit a man who\'s sat down.',
     calls: 'And shout "VARRICK!" From the belt! They\'ve to know who to be furious with!',
     wait: '"VARRICK!" From down here. From the belt.',
-    done: 'Six! They\'ll fetch them back on Thursday, and we\'ll have them home by the Monday.\n\nThere\'s a red one who\'s been over that hill forty times. She goes by herself now. She does the gate with her nose.',
-    goals: [use('stolen_cow', 6, 'Cows led home', 'home_grass'), kill(['tolm_raider', 'tolm_slinger'], 6, 'Tolm raiders knocked flat', 'home_grass')], pay: { gear: ['chest', 'legs'] },
+    done: 'Five! They\'ll fetch them back on Thursday, and we\'ll have them home by the Monday.\n\nThere\'s a red one who\'s been over that hill forty times. She goes by herself now. She does the gate with her nose.',
+    goals: [use('stolen_cow', 5, 'Cows led home', 'home_grass'), kill(['tolm_raider', 'tolm_slinger'], 6, 'Tolm raiders knocked flat', 'home_grass')], pay: { gear: ['chest', 'legs'] },
   },
   half_ear: {
     level: 20, name: 'Three Ways to Lose an Ear', giver: 'stig', after: ['whole_song'],
@@ -32,7 +32,7 @@ export const HALL: Readonly<Record<string, TaleDraft>> = {
     goals: [use('broch_nook', 5, 'Nooks felt about in', 'broken_broch')], pay: { gear: ['head', 'ring'] },
   },
   said_on_a_table: {
-    level: 21, name: 'Said on a Table', giver: 'hedda', after: ['whole_song'], hard: true, weight: 1.6,
+    level: 21, name: 'Said on a Table', giver: 'hedda', after: ['hold_broch'], minLevel: 20, hard: true, weight: 1.6,
     text: 'A man in my cellar said on that table that he\'d pull Old Argument\'s beard. That\'s a ram! And on a table, it\'s owed.\n\nGo up to the Home Grass and have the argument for him?',
     calls: 'It comes at you in a straight line! It\'s never seen the need for another!',
     wait: 'He\'s asked for a blanket now. He\'s asked if there\'s a back way to Dawnhold.',

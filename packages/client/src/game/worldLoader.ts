@@ -109,7 +109,8 @@ export function createWorldLoader(d: WorldLoaderDeps, from: Sources = SOURCES): 
   const load = async (id: ZoneId, w: Work, progress: (v: number) => void): Promise<void> => {
     const [steps, m] = await Promise.all([from.scenery[id]?.(), from.modules(), from.surfaces()]);
     modules = m.MODULES;
-    if (!steps || environments.has(id)) { progress(1); return; }
+    // Nothing to build (the Proving Field), or built already: it is ready all the same, or whoever goes there is asked to wait for ever.
+    if (!steps || environments.has(id)) { w.ready = true; progress(1); return; }
     progress(LOADED);
     const work = steps(ZONES[id]); let drawn = false, env: EnvironmentView;
     /** Quietly: one short slice for each picture, and none while there is something better to do. */

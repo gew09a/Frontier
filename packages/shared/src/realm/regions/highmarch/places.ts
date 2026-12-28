@@ -8,7 +8,7 @@ import type { AreaDraft, CampDraft, HubDraft, NamedDraft, PatrolDraft, RegionDra
  */
 export const HUBS: Readonly<Record<string, HubDraft>> = {
   stanmoor: {
-    name: 'Stanmoor', blurb: 'The hall of the Varrick. Mind the step, somebody famous fell down it. Ask anybody who.', kind: 'town', at: by('town'), wall: 'palisade', guards: 6, villagers: 9,
+    name: 'Stanmoor', blurb: 'The hall of the Varrick. Mind the step, somebody famous fell down it. Ask anybody who.', kind: 'town', at: by('town'), wall: 'palisade', postern: 's', guards: 6, villagers: 9,
     build: ['well', 'notice_board', 'market*2', 'banner', 'mead_hall', 'inn', 'store', 'smithy', 'armory', 'storehouse', 'longhouse*3', 'cottage*8', 'carved_post*4', 'barn*2', 'haystack*3', 'field*2'],
   },
   ledders_bar: { name: 'Ledder\'s Bar', blurb: 'One pole across one road. A silver to go through, or a good excuse.', kind: 'village', at: by('camp#3', { want: ['road', 'flat'], within: 130 }), build: ['notice_board', 'banner', 'watchtower', 'townhouse*2', 'store', 'cottage*3', 'cart*2', 'crates*2'], guards: 3, villagers: 4 },
@@ -40,7 +40,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['verse_stones*2', 'broch', 'toll', 'robbers', 'mason_yard'],
   },
   march_wall: {
-    name: 'The Old March Wall', blurb: 'Both clans knock it down at night. Every morning it is a yard higher.', levels: [21, 22], at: by('ruin#2', { want: 'flat', within: 50 }), r: 170, heart: 'a_yard_higher', long: 1.7, every: 39,
+    name: 'The Old March Wall', blurb: 'Both clans knock it down at night. Every morning it is a yard higher.', levels: [22, 23], at: by('ruin#2', { want: 'flat', within: 50 }), r: 170, heart: 'a_yard_higher', long: 1.7, every: 39,
     packs: [{ who: ['tolm_raider', 'tolm_slinger'], share: 2 }, { who: ['varrick_raider', 'varrick_seer'], share: 2 }, { who: ['royal_stag'], share: 2 }, { who: ['shaggy_bull'], share: 2 }],
     grounds: ['wall_run*5', 'battle*2', 'clan_camp', 'burnt_hamlet'],
   },
@@ -50,18 +50,18 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['cairns*4', 'stone_row*2', 'burial', 'posts'],
   },
   summer_grass: {
-    name: 'The Summer Grass', blurb: 'Up to the knee, and full of flowers nobody will admit to having noticed.', levels: [22, 23], at: by('founding#3', 'sw', 100, { want: 'flat', within: 70 }), r: 185, heart: 'nobody_noticed', every: 42,
+    name: 'The Summer Grass', blurb: 'Up to the knee, and full of flowers nobody will admit to having noticed.', levels: [23, 24], at: by('founding#3', 'sw', 100, { want: 'flat', within: 70 }), r: 185, heart: 'nobody_noticed', every: 42,
     packs: [{ who: ['shaggy_bull'], share: 3 }, { who: ['royal_stag', 'royal_stag'], share: 2 }, { who: ['hill_bear'], share: 3 }, { who: ['scree_wolf', 'scree_wolf', 'scree_wolf'], share: 2 }],
     grounds: ['summer_huts*2', 'dew_pond', 'sheepfold', 'clan_camp', 'wind_cross'],
   },
   tips: {
-    name: 'The Tips', blurb: 'Everything that was not iron, for two hundred years, in heaps. The oldest ones have trees on.', levels: [22, 24], at: by('craghollow', 's', 340, { want: 'flat', within: 80 }), r: 180, heart: 'two_hundred_years', every: 37,
+    name: 'The Tips', blurb: 'Everything that was not iron, for two hundred years, in heaps. The oldest ones have trees on.', levels: [24, 25], at: by('craghollow', 's', 340, { want: 'flat', within: 80 }), r: 180, heart: 'two_hundred_years', every: 37,
     packs: [{ who: ['gallery_kin', 'gallery_kin'], share: 4 }, { who: ['gallery_kin', 'gallery_fuse'], share: 3 }, { who: ['pit_beetle', 'pit_beetle'], share: 2 }, { who: ['walking_spoil'], share: 2, levels: [24, 24] }],
     grounds: ['spoil_tips*3', 'diggings*2', 'burnt_hamlet', 'charcoal'],
   },
   upper_grazings: {
     name: 'The Upper Grazings', blurb: 'The best grazing in the Highmarch, according to the Tolm. The same nine cows agree.', levels: [22, 23], at: by('camp#4', { want: 'flat', within: 60 }), r: 180, heart: 'nine_names', every: 38,
-    packs: [{ who: ['varrick_raider', 'varrick_raider'], share: 3 }, { who: ['varrick_raider', 'varrick_seer'], share: 3 }, { who: ['shaggy_bull'], share: 1 }, { who: ['hill_bear'], share: 4 }],
+    packs: [{ who: ['varrick_raider', 'varrick_raider'], share: 3 }, { who: ['varrick_raider', 'varrick_seer'], share: 3 }, { who: ['shaggy_bull'], share: 1 }, { who: ['hill_bear'], share: 4 }, { who: ['roof_crow', 'roof_crow'], share: 4 }],
     grounds: ['drove_road', 'shearing', 'sheepfold*2', 'wind_cross', 'den'],
   },
   clatter_falls: {
@@ -70,13 +70,13 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['cairns*2', 'tor', 'drovers_halt', 'sheep_wash', 'stone_row'],
   },
   cairn_camp: {
-    name: 'The Red Camp', blurb: 'Green and blue in one camp, at last. They have painted their faces and sharpened everything.', levels: [23, 24], at: by('camp#2', { want: 'flat', within: 50 }), r: 150, heart: 'sharpened_everything', every: 37,
+    name: 'The Red Camp', blurb: 'Green and blue in one camp, at last. They have painted their faces and sharpened everything.', levels: [24, 25], at: by('camp#2', { want: 'flat', within: 50 }), r: 150, heart: 'sharpened_everything', every: 37,
     packs: [{ who: ['hothead', 'hothead'], share: 3 }, { who: ['hothead', 'red_seer'], share: 3 }, { who: ['hothead'], share: 1 }],
     grounds: ['war_camp*2', 'clan_camp', 'cairns', 'battle'],
   },
   gale_scarp: {
     name: 'The Gale Scarp', blurb: 'From up here one can hear every word they sing down in Galehold. That is the trouble.', levels: [23, 24], at: by('galehold', 'se', 390, { want: 'flat', within: 80 }), r: 175, heart: 'front_row', every: 40,
-    packs: [{ who: ['march_ogre'], share: 3 }, { who: ['fledgling', 'fledgling'], share: 3 }, { who: ['crag_harpy'], share: 2 }, { who: ['royal_stag'], share: 1 }],
+    packs: [{ who: ['march_ogre'], share: 2 }, { who: ['fledgling', 'fledgling'], share: 5 }, { who: ['crag_harpy'], share: 2 }, { who: ['royal_stag'], share: 1 }],
     grounds: ['tor*3', 'beacon', 'wind_cross', 'cairns'],
   },
   shaft_head: {
@@ -115,7 +115,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['wind_cross*2', 'sheepfold', 'summer_huts', 'den', 'burnt_farm'],
   },
   ogre_ground: {
-    name: 'The Outer Wall', blurb: 'A cliff, a quarter of a mile of it, with everything on it that ever happened here. It is not flattering.', levels: [25, 26], at: by('ogre_halls'), r: 175, heart: 'this_morning', every: 42,
+    name: 'The Outer Wall', blurb: 'A cliff, a quarter of a mile of it, with everything on it that ever happened here. It is not flattering.', levels: [25, 26], at: by('ogre_halls'), r: 112, heart: 'this_morning', every: 42,
     packs: [{ who: ['ogre_mason'], share: 3 }, { who: ['march_ogre'], share: 2 }, { who: ['ogre_drummer'], share: 2 }, { who: ['ogre_mason', 'ogre_drummer'], share: 1 }],
     grounds: ['tor*3', 'war_camp', 'battle*2', 'wall_run', 'den'],
   },
@@ -139,16 +139,17 @@ export const CAMPS: readonly CampDraft[] = [
   { area: 'home_grass', look: 'stones', n: 1 },
   { area: 'broken_broch', look: [['broken_tower', 0, 0], ['rubble', 6, 1.4], ['ruin_wall', -6.4, 2, 0.6]], n: 1, at: by('ruin#1', { want: 'flat', within: 30 }), things: { broch_nook: 2 } },
   { area: 'broken_broch', look: 'ruin', n: 3, who: ['scree_wolf', 'scree_wolf'], things: { broch_nook: 1 } },
-  { area: 'tollgate_tower', look: 'bandits', n: 3, who: ['chorus_man', 'chorus_man', 'prompter'], things: { song_sheet: 1, stock_chest: 1 } },
+  { area: 'tollgate_tower', look: 'bandits', n: 3, who: ['chorus_man', 'prompter'], things: { song_sheet: 1, stock_chest: 1 } },
   { area: 'tollgate_tower', look: [['round_tower', 0, 0], ['crates', 4.4, 1], ['cart', -4.6, 1.6, 0.7]], n: 1, things: { stock_chest: 2 }, at: by('ruin#3', { want: 'flat', within: 40 }) },
   { area: 'march_wall', look: [['stone_wall', -5, 0], ['stone_wall', 0, 0], ['stone_wall', 5, 0.3], ['rubble', 7.6, 2]], n: 4, who: ['varrick_raider', 'varrick_seer'], things: { wall_stone: 1 } },
-  { area: 'seven_cairns', look: 'stones', n: 4, who: ['sung_dead', 'sung_dead', 'sung_archer'], things: { cairn_stone: 1 }, apart: 60 },
+  { area: 'seven_cairns', look: 'stones', n: 4, who: ['sung_dead', 'sung_archer'], things: { cairn_stone: 1 }, apart: 60 },
   { area: 'summer_grass', look: 'fire', n: 2 },
-  { area: 'tips', look: 'dig', n: 3, who: ['gallery_kin', 'gallery_kin', 'gallery_fuse'], things: { pit_prop: 1 } },
+  { area: 'tips', look: 'dig', n: 3, who: ['gallery_kin', 'gallery_fuse'], things: { pit_prop: 1 } },
   { area: 'tips', look: 'warrens', n: 2, who: ['gallery_kin', 'gallery_fuse'], things: { pit_prop: 1 } },
   { area: 'upper_grazings', look: 'fold', n: 4, who: ['varrick_raider', 'varrick_seer'], things: { painted_cow: 2 }, apart: 70 },
-  { area: 'upper_grazings', look: 'nest', n: 3, who: ['hill_bear'] },
-  { area: 'cairn_camp', look: 'horde', n: 3, who: ['hothead', 'hothead', 'red_seer'], things: { edge_rack: 2 } },
+  { area: 'upper_grazings', look: 'nest', n: 4, who: ['hill_bear'] },
+  { area: 'upper_grazings', look: 'nest', n: 3, who: ['roof_crow', 'roof_crow'] },
+  { area: 'cairn_camp', look: 'horde', n: 3, who: ['hothead', 'red_seer'], things: { edge_rack: 2 } },
   { area: 'gale_scarp', look: [['rubble', 0, 0], ['rubble', 2.6, 1, 2], ['log_pile', -3, 1.4], ['campfire', 0.6, 3.4]], n: 3, who: ['march_ogre'], things: { thrown_rock: 1 } },
   { area: 'shaft_head', look: 'dig', n: 3, who: ['walking_spoil', 'pit_bats'] },
   { area: 'giants_chair', look: 'stones', n: 1 },

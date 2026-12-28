@@ -49,6 +49,8 @@ export function createSkin(): Skin {
 
 // ── Colours, as numbers in the light's own measure ──
 export type Tone = readonly [number, number, number];
+/** How much light of the lamps falls on a place. */
+export type Light = (x: number, y: number, z: number) => number;
 export const tone = (hex: string): Tone => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
 export const lerp3 = (a: Tone, b: Tone, t: number, k = 1): [number, number, number] => [(a[0] + (b[0] - a[0]) * t) * k, (a[1] + (b[1] - a[1]) * t) * k, (a[2] + (b[2] - a[2]) * t) * k];
 export const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);

@@ -8,7 +8,7 @@ import { hold } from '../../host.ts';
  */
 export const THIRD: Readonly<Record<string, TaleDraft>> = {
   third_column: {
-    level: 22, name: 'A Third Column', giver: 'bodil', after: ['umpire'], minLevel: 20, weight: 0.8,
+    level: 25, name: 'A Third Column', giver: 'bodil', after: ['quorum'], minLevel: 23, weight: 0.8,
     text: 'These grey ones broke all my rules on a Tuesday, before dinner. I blew the whistle. They looked at the whistle.\n\nSo I\'ve ruled a third column. I want both chiefs\' thumbs to it. They\'ll not like the "we".',
     calls: 'Morrit first, then Ulla! The other way round, neither of them\'ll sign!',
     wait: 'Morrit first. Then Ulla. If you do it the other way round, neither of them\'ll sign.',
@@ -16,7 +16,7 @@ export const THIRD: Readonly<Record<string, TaleDraft>> = {
     goals: [[ask('morrit', 'Morrit\'s thumb', 'Against WHO? Them? I\'ve been against them since breakfast! Give it here! Where\'s Ulla going to put hers? Below? BELOW mine? Ha! Where do I press?'), ask('ulla', 'Ulla\'s thumb', 'She\'s signed. I can see that she\'s signed, she\'s gone through the paper. And I\'m to go underneath. I\'m not upset. There. I\'ve done it a bit bigger.')], [see('Back to the Umpire')]], pay: { goods: { stew: 3, potion: 3 } },
   },
   headcount: {
-    level: 22, name: 'Stand Still, I\'m Counting', giver: 'morrit', after: ['third_column'], minLevel: 20, weight: 1.6, hard: true,
+    level: 22, name: 'Stand Still, I\'m Counting', giver: 'morrit', after: ['umpire'], minLevel: 20, weight: 1.6, hard: true,
     text: 'They\'ve put a fort on my doorstep! Fort Headcount! "Would everybody stand still, please." And we did! I was number nineteen. I\'m the chief!\n\nI\'ve said on the table that it\'s coming down.',
     calls: 'Bring me the board! I want to see who was number ONE!',
     wait: 'Bring me the board! With the numbers on! I want to see who was number ONE!',
@@ -24,7 +24,7 @@ export const THIRD: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('fort_headcount', 'Fort Headcount taken')], pay: { gear: ['weapon', 'chest', 'offhand'], rarity: 'rare' },
   },
   borrowed_fire: {
-    level: 21, name: 'That\'s Not Our Beacon', giver: 'hask', after: ['umpire'], minLevel: 19, weight: 1.2,
+    level: 21, name: 'That\'s Not Our Beacon', giver: 'hask', after: ['umpire', 'other_half'], minLevel: 19, weight: 1.2,
     text: 'There\'s a beacon on the west road, at Marchgate. I was over the wall in my shirt! It was four men and a basket. "All\'s well." Every hour!\n\nA beacon\'s a promise. Tell them that. Then put it out.',
     calls: 'Say it to their faces first! And then do THAT!',
     wait: 'Say it to their faces first! What you\'re going to do! And then do THAT!',
@@ -32,7 +32,7 @@ export const THIRD: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('marchgate_beacon', 'The Marchgate Beacon put out')], pay: { gear: ['wrists', 'head', 'back'] },
   },
   cold_ear: {
-    level: 21, name: 'It Was Me That Sneezed', giver: 'tobber', after: ['fourth_man'], minLevel: 19, weight: 1.2,
+    level: 21, name: 'It Was Me That Sneezed', giver: 'tobber', after: ['fourth_man', 'umpire'], minLevel: 19, weight: 1.2,
     text: 'They\'ve a post on that hill behind me, the Cold Ear. They lie with an ear to the ground.\n\nAnd I\'m in the ground. I sneezed on Wednesday, and they dug up Alf. Clear them off?',
     calls: 'Tread heavy! Give them something to listen to!',
     wait: 'Tread heavy, when you go. It\'ll give them something to listen to.',
@@ -40,7 +40,7 @@ export const THIRD: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('cold_ear', 'The Cold Ear cleared')], pay: { gear: ['feet', 'waist', 'ring'] },
   },
   saplings: {
-    level: 22, name: 'Next Year\'s Props', giver: 'agna', minLevel: 20, weight: 1.3,
+    level: 23, name: 'Next Year\'s Props', giver: 'agna', after: ['what_they_bought'], minLevel: 21, weight: 1.3,
     text: 'Props come from Norrin\'s Wood. Forty years old. We cut six a month, and we plant twelve. The Host\'s got a yard there, cutting the ones we planted. For burning.\n\nI need it stopped.',
     calls: 'Count what\'s still standing! Not what\'s down!',
     wait: 'Count what\'s still standing. Not what\'s down. What\'s standing.',
@@ -48,7 +48,7 @@ export const THIRD: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('sapling_yard', 'The Sapling Yard shut')], pay: { gear: ['hands', 'legs', 'shoulders'] },
   },
   friendly: {
-    level: 23, name: 'He Used My Smile', giver: 'lisbet', minLevel: 21, weight: 1.2,
+    level: 23, name: 'He Used My Smile', giver: 'lisbet', after: ['good_excuse'], minLevel: 21, weight: 1.2,
     text: 'They\'ve put a bar on the drovers\' road. The man says, "Welcome, friend! Shall we say a cow?" Somebody\'s taught them our patter.\n\nI never knew what it looked like from the front. Lift it, would you?',
     calls: 'Don\'t smile back! That\'s how it starts!',
     wait: 'Don\'t smile back. That\'s how it starts.',
@@ -64,7 +64,7 @@ export const THIRD: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('bogside_fort', 'Bogside Fort taken')], pay: { gear: ['chest', 'weapon', 'trinket'], rarity: 'rare' },
   },
   picket: {
-    level: 23, name: 'Nobody Goes Home', giver: 'jonna', minLevel: 21, weight: 1.2,
+    level: 23, name: 'Nobody Goes Home', giver: 'jonna', after: ['what_they_bought'], minLevel: 21, weight: 1.2,
     text: 'South end of the valley, the Lower Picket. They stop anybody who\'s leaving. It\'s not a toll. You can\'t pay.\n\nMy sister\'s girl was off to be married. She\'s been sat in my kitchen for a fortnight.',
     calls: 'She\'s still got it on! It wants a wash!',
     wait: 'She\'s still got the dress on. She says that if she takes it off it\'s bad luck. It wants a wash.',
@@ -72,7 +72,7 @@ export const THIRD: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('lower_picket', 'The Lower Picket broken up')], pay: { gear: ['feet', 'back', 'ring'] },
   },
   long_drop: {
-    level: 25, name: 'It Went Through the Chapel', giver: 'rolf', minLevel: 23, weight: 1.4,
+    level: 25, name: 'It Went Through the Chapel', giver: 'rolf', after: ['held_door'], minLevel: 23, weight: 1.4,
     text: 'They\'ve got a slide for timber, the Long Slide. At the bottom there used to be a chapel. You\'d touch the step, before you went down the mine.\n\nThere wasn\'t anybody in it. I\'d only just left. Stop it.',
     calls: 'Cross it quickly! If you hear it, it\'s too late!',
     wait: 'Cross it quickly. Don\'t look up. If you hear it, it\'s too late, so there\'s no use in listening.',

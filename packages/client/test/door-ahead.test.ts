@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import type { ZoneId } from '@frontier/shared';
+import { SANDBOX, type ZoneId } from '@frontier/shared';
 import type { EnvironmentView } from '../src/contracts.ts';
 import { GONE_MS, NEAR_M, canBuildAhead, createDoorAhead, type Walker } from '../src/game/doorAhead.ts';
 import { createWorldLoader, type Sources } from '../src/game/worldLoader.ts';
@@ -42,6 +42,9 @@ describe('a place that is built ahead', () => {
   };
   const zone = (id: ZoneId) => ({ id }) as never, until = (what: () => boolean) => vi.waitFor(() => { if (!what()) throw new Error('not yet'); }, { timeout: 8000, interval: 5 });
 
+  it('a place with nothing to build is there at once, and after one has waited for it as well', async () => {
+    const { loader } = make(); expect(loader.environment(SANDBOX)).not.toBeNull(); await loader.ready(SANDBOX.id, () => {}); expect(loader.environment(SANDBOX)).not.toBeNull();
+  });
   it('is there when he comes, and is built once', async () => {
     const { loader, seen } = make(); loader.ahead(MILL); await until(() => seen.built === 1);
     // The card has not heard of it yet: that would be felt out here.
