@@ -1,5 +1,5 @@
 import { CELL_M, resolveCollisions, type EnemyId } from '@frontier/shared';
-import { WAR, foeFor, captainOf, layout, layoutBuilt, layoutKey, levelOf, muster, nextPlot, nodeOf, seenOf, type FrontFoe, type NodeId } from '@frontier/shared/frontline';
+import { WAR, foeFor, captainOf, layout, layoutBuilt, layoutKey, levelOf, muster, nextPlot, nodeOf, seenOf, type FrontFoe, type NodeLayout, type NodeId } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { createNpc } from '../../../sim/entities.ts';
 import { stir, type CellFigure, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
@@ -75,7 +75,7 @@ function sort(f: FrontWar, s: Site): Sorted {
   }
   // In twos, and out of earshot of each other: two watch the way in, two sit by the fire, the others are about. One careful player takes a camp pair by pair.
   if (s.wire.phase === 'enemy') s.roster.forEach((men, i) => {
-    const at = byCamp.get(i) ?? [], c = d.camps[i]!, kinds = muster(tier, men.length, false), r = Math.max(10, c.r);
+    const at = byCamp.get(i) ?? [], c = d.camps[i] ?? partAt(l, i); if (!c) return; const kinds = muster(tier, men.length, false), r = Math.max(10, c.r);
     men.forEach((alive, k) => {
       if (!alive) return;
       const pair = k >> 1, side = k % 2 ? 1.4 : -1.4, a = c.yaw + PAIRS[pair % PAIRS.length]!, out = pair === 1 ? 2.4 : r * (1.18 + 0.12 * Math.floor(pair / PAIRS.length)), x = c.x + Math.sin(a) * out + Math.cos(a) * side, z = c.z + Math.cos(a) * out - Math.sin(a) * side;
@@ -114,6 +114,9 @@ const CALM_BACK_MS = 4 * 60_000;
 const PAIRS = [0, 0, 2.2, -2.2, 1.2, -1.2, Math.PI] as const;
 const SOLDIERS = ['folk_corporal', 'folk_warden', 'guard', 'folk_warden', 'folk_sergeant', 'guard'] as const;
 const NAMES: Readonly<Record<'banner' | 'stores' | 'shrine' | 'board' | 'plot' | 'barracks', (node: string) => string>> = { plot: () => 'Building Ground', barracks: (n) => `Barracks of ${n}`, banner: (n) => `Banner of ${n}`, stores: (n) => `Stores of ${n}`, shrine: () => 'Shrine of the Crossing', board: () => 'War Board' };
+
+/** The middle of a part of their war camp: it is no camp of the plan, so its fire says where it is. */
+const partAt = (l: NodeLayout, i: number): { x: number; z: number; yaw: number; r: number } | null => { const q = l.things.find((o) => o.key === `camp.${i}`); return q ? { x: q.x, z: q.z, yaw: q.yaw, r: 11 } : null; };
 
 export const frontLife = (f: FrontWar): LifeSource => ({
   id: 'front',

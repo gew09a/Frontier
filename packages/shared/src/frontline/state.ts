@@ -1,6 +1,7 @@
 import { FRESH_DICE } from './dice.ts';
 import type { Armoury } from './gear/armoury.ts';
 import { linksOf } from './paths.ts';
+import type { Answer } from './places/answer.ts';
 import type { Ready } from './places/types.ts';
 import { homeOf } from './theatre.ts';
 import { WAR } from './tuning.ts';
@@ -19,7 +20,7 @@ export interface Contest {
 /** Wagons being loaded for a node, at the nearest one of ours. */
 export interface Loading { from: NodeId; /** 0 to 1. */ done: number; ms: number; /** Goods people have handed in. */ given: number; /** On their way or unpacking. */ convoy: number | null; unpackAt: number | null }
 export interface NodeWar extends NodeState {
-  ready: Ready; /** Since when it is as awake as that; the party that marches there to wake it further. */ readyAt: number; column: number | null;
+  ready: Ready; /** Since when it is as awake as that; the party that marches there to wake it further. */ readyAt: number; column: number | null; /** Of a land's main place: what they send against us (places/answer.ts); null: nothing yet. */ answer: Answer | null;
   camps: CampState[]; contest: Contest | null; loading: Loading | null;
   /** Since when it has been ours, or theirs; last time anything happened there. */ ownSince: number; stirredAt: number;
   /** Next wagon with its good. */ supplyAt: number;
@@ -54,7 +55,7 @@ export function newWar(plan: FrontPlan, now: number, seed = 1): War {
     nodes[id] = {
       phase: ours ? 'front' : 'enemy', since: now, until: null, weak: 0, captain: 'hidden', alert: 0, garrison: ours ? WAR.garrison.portal : 0, growth: ours ? 1 : 0, goods: ours ? { [d.good]: 20, timber: 15 } : {},
       plots: ours ? { board: 1, shrine: 1 } : {}, camps: d.camps.map(() => ({ men: campMen(d.ring, 0, 1), full: campMen(d.ring, 0, 1), hitAt: now - WAR.camp.fallenFor })),
-      ready: 0, readyAt: now, column: null, contest: null, loading: null, ownSince: now, stirredAt: now, supplyAt: now + WAR.supply.least, calmSince: null,
+      ready: 0, readyAt: now, column: null, answer: null, contest: null, loading: null, ownSince: now, stirredAt: now, supplyAt: now + WAR.supply.least, calmSince: null,
     };
     if (!ours) budget[id] = WAR.troops.most[d.ring]!;
   }
@@ -68,6 +69,6 @@ export function newWar(plan: FrontPlan, now: number, seed = 1): War {
 /** A copy that may be written to: rules never touch what they are given. */
 export function copyWar(w: War): War {
   const nodes = {} as Record<NodeId, NodeWar>;
-  for (const id of Object.keys(w.nodes) as NodeId[]) { const n = w.nodes[id]; nodes[id] = { ...n, goods: { ...n.goods }, plots: { ...n.plots }, camps: n.camps.map((c) => ({ ...c })), contest: n.contest && { ...n.contest }, loading: n.loading && { ...n.loading } }; }
+  for (const id of Object.keys(w.nodes) as NodeId[]) { const n = w.nodes[id]; nodes[id] = { ...n, goods: { ...n.goods }, plots: { ...n.plots }, camps: n.camps.map((c) => ({ ...c })), contest: n.contest && { ...n.contest }, answer: n.answer && { ...n.answer }, loading: n.loading && { ...n.loading } }; }
   return { ...w, nodes, lands: Object.fromEntries(Object.entries(w.lands).map(([id, l]) => [id, { ...l }])), convoys: w.convoys.map((c) => ({ ...c, load: { ...c.load }, ambush: c.ambush && { ...c.ambush } })), budget: { ...w.budget } };
 }
