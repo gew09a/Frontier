@@ -34,24 +34,29 @@ export const fallFar = (t: Track): void => {
 };
 
 /** What the house sings: Dorian, on D, slow, a step at a time. Notes and beats; null: they breathe. */
-const LINE: readonly (readonly [note: number | null, beats: number])[] = [
+type Sung = readonly (readonly [note: number | null, beats: number])[];
+const LINE: Sung = [
   [0, 2], [0, 1], [3, 1], [5, 2], [3, 1], [2, 1], [0, 2], [null, 1],
   [3, 1], [5, 1], [7, 2], [5, 1], [3, 1], [5, 1], [3, 1], [2, 2], [null, 1],
   [0, 1], [2, 1], [3, 2], [null, 2], [0, 1], [-2, 1], [0, 3], [null, 1],
 ];
 const BEAT = 0.86;
+/** The last line by itself; and how it goes on when nobody leaves anything out. */
+const LAST: Sung = LINE.slice(-8), ONE: Sung = [[5, 1], [3, 1]], ON: Sung = [[0, 1], [-2, 1], [0, 2], [null, 1], [3, 1], [5, 1], [7, 2], [9, 1], [10, 2], [9, 1], [7, 2], [null, 0.5], [5, 1], [3, 1], [2, 1], [0, 4]];
+const beats = (l: Sung): number => l.reduce((n, [, b]) => n + b, 0);
+export const LAST_S = beats(LAST) * BEAT + 1.2, WHOLE_S = (beats(ONE) + beats(ON)) * BEAT + 2.4;
 export const CHANT_S = LINE.reduce((n, [, b]) => n + b, 0) * BEAT;
 /** Six old men and one old woman in unison, as nearly as they still can. */
-function chant(t: Track, soft: boolean): void {
-  const singers = soft ? 3 : 5;
+function chant(t: Track, soft: boolean, line: Sung = LINE, from = 0, alone = false): void {
+  const singers = alone ? 1 : soft ? 3 : 5;
   for (let s = 0; s < singers; s++) {
-    const high = s === singers - 1, base = 146.83 * (high ? 2 : 1), late = 0.05 * t.rng(), off = 1 + 0.009 * (t.rng() - 0.5), wob = 4.4 + t.rng(), ph = t.rng() * TAU, a = high ? 0.35 : 0.55 + 0.3 * t.rng();
+    const high = alone || s === singers - 1, base = 146.83 * (high ? 2 : 1), late = 0.05 * t.rng(), off = 1 + 0.009 * (t.rng() - 0.5), wob = 4.4 + t.rng(), ph = t.rng() * TAU, a = alone ? 0.8 : high ? 0.35 : 0.55 + 0.3 * t.rng();
     const form = high ? [[620, 6, 1], [1080, 7, 0.5], [2700, 8, 0.2]] as const : [[430 + 60 * t.rng(), 5, 1], [820 + 90 * t.rng(), 6, 0.6], [2350, 8, 0.16]] as const;
     // One breath from rest to rest: the voice slides from note to note and is never set down in between.
-    let at = 0; for (let i = 0; i < LINE.length;) {
-      if (LINE[i]![0] === null) { at += LINE[i]![1] * BEAT; i++; continue; }
+    let at = from; for (let i = 0; i < line.length;) {
+      if (line[i]![0] === null) { at += line[i]![1] * BEAT; i++; continue; }
       const notes: { from: number; f: number }[] = []; let len = 0;
-      for (; i < LINE.length && LINE[i]![0] !== null; i++) { notes.push({ from: len, f: base * 2 ** (LINE[i]![0]! / 12) * off }); len += LINE[i]![1] * BEAT; }
+      for (; i < line.length && line[i]![0] !== null; i++) { notes.push({ from: len, f: base * 2 ** (line[i]![0]! / 12) * off }); len += line[i]![1] * BEAT; }
       const f = (x: number): number => { let k = notes.length - 1; while (k > 0 && notes[k]!.from > x) k--; const n = notes[k]!, was = notes[k - 1]?.f ?? n.f * 0.97, g = Math.min(1, (x - n.from) / 0.11); return (was + (n.f - was) * g) * (1 + 0.0045 * Math.sin(x * TAU * wob + ph)); };
       t.voice({ at: Math.max(0, at + late), dur: len + 0.1, f, formants: form, rough: 0.12, breath: 0.1, amp: (x) => a * Math.min(1, x / 0.22) * (x > len - 0.35 ? Math.max(0, (len + 0.1 - x) / 0.45) ** 1.4 : 1) * (0.86 + 0.14 * Math.sin(x * 1.7 + ph)) });
       at += len;
@@ -63,6 +68,15 @@ export const choirNear = (t: Track): void => {
   // The church gives everything back, a little later and a little darker.
   const dry = t.data.slice(), n = dry.length; for (const [s, k] of [[0.071, 0.34], [0.127, 0.3], [0.233, 0.26], [0.391, 0.2], [0.61, 0.14], [0.97, 0.09]] as const) { const m = Math.round(s * 44_100); let low = 0; for (let i = 0; i < n; i++) { low += (dry[(i - m + n) % n]! - low) * 0.28; t.data[i] = t.data[i]! + low * k; } }
 };
+/** The church, for something that is sung once and has an end. */
+const inChurch = (t: Track): void => { const dry = t.data.slice(), n = dry.length; for (const [s, k] of [[0.071, 0.34], [0.127, 0.3], [0.233, 0.26], [0.391, 0.2], [0.61, 0.15], [0.97, 0.11]] as const) { const m = Math.round(s * 44_100); let low = 0; for (let i = m; i < n; i++) { low += (dry[i - m]! - low) * 0.28; t.data[i] = t.data[i]! + low * k; } } };
+export const choirLine = (t: Track): void => { chant(t, false, LAST); inChurch(t); };
+/** One voice, dry and young, for two beats; then all of them, and to the end. */
+export const choirWhole = (t: Track): void => { chant(t, false, ONE, 0, true); chant(t, false, ON, beats(ONE) * BEAT); inChurch(t); };
+/** A plate of lead, from very high, into water or on to wet stone. */
+export const plateDrop = (t: Track): void => { t.modes(plate(t, 210 + 90 * t.rng(), 0.35, BELL, 0.4), { amp: 0.5, attack: 0.002 }); t.tone({ dur: 0.3, f: glide(150, 52, 0.16), amp: (x) => 0.9 * perc(0.004, 0.2)(x) }); t.noise({ at: 0.02, dur: 0.7, f: glide(1500, 420, 0.4), q: 0.7, amp: (x) => 0.55 * perc(0.02, 0.38)(x) }); };
+/** Swallows: a string of thin notes, gone before one has looked up. */
+export const swallow = (t: Track): void => { const n = 4 + Math.floor(3 * t.rng()); for (let i = 0; i < n; i++) { const f = 3900 + 1500 * t.rng(); t.tone({ at: i * 0.085 + 0.02 * t.rng(), dur: 0.07, f: glide(f, f * (0.72 + 0.4 * t.rng()), 0.05), amp: (x) => 0.4 * perc(0.008, 0.045)(x) }); } };
 /** Through two walls and a great deal of air: only that somebody sings, and that it does not stop. */
 export const choirFar = (t: Track): void => {
   chant(t, true);

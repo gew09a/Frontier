@@ -35,6 +35,8 @@ export const ABBEY_LOOK: Look = {
   mere: { y: -2, mirror: 0.5 },
   sky: {
     y: 56, x0: -170, z0: -190, x1: 160, z1: 190, current: [[70, 150], [58, 88], [20, 50], [4, 4], [22, -88]], broad: 39, drain: [22, -88], deep: '#0f1d20', bright: '#5c8f87', net: '#8cbcb0', nets: 0.55, toll: { at: [22, -88], clock: { id: 'bell', phase: 'still' }, every: 90, then: { boss: 'precentor', every: 45 } }, still: 'abbot',
+    // From the west over the town to the old bed, east of everything.
+    opens: { clock: 'after', seams: 'seams', hail: 'hail', rise: 'rise', part: 'part', evening: 'evening', way: [1, 0.22], from: -200, to: 210, over: [-104, -128, 98, 128], zenith: '#3f5f86', mid: '#9fb0b4', low: '#e2c39a', sun: '#f6a35c', air: '#a99a86', key: [1.25, 0.98, 0.72] },
     dead: { x: 1, z: -34, rows: 10, turn: 0.135, near: 12, far: 172, gap: 4.4, tall: 3.1, taken: 0.86, /** The one word that decides what children see up there: 'wrapped' or 'shadows'. */ as: 'wrapped' },
   },
   falls: [{ x: 22, z: -88, top: 56, foot: -9, r: 3.1, pale: '#dcefe9', dark: '#6f9694', glow: '#2f8f8a', reach: 40, pool: { id: 'bell', full: 7.9, choked: -8.78 } }],

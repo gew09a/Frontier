@@ -23,7 +23,7 @@ export function createFolk(def: DungeonDef, g: DungeonGround): Folk | null {
     const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.visible = false; object.add(m); return m;
   };
   const all = def.folk.map((f, i): One => ({ f, now: { x: f.x, z: f.z, yaw: f.yaw ?? 0, walks: false, doing: null } as FolkNow, y: 0, d: Infinity, there: false, view: null, doing: null, left: 0, thing: f.with ? thingOf(f.with.kind, (f.with.v ?? i) % (PIECES[f.with.kind]?.variants ?? 1)) : null, yaw: f.yaw ?? 0, begun: false }));
-  const tierOf = (f: FolkDef): DungeonGround['tiers'][number] => g.tiers.find((t) => t.id === f.tier) ?? g.tiers[0]!, order = all.filter((o) => o.f.look !== 'none');
+  const tierOf = (f: FolkDef): DungeonGround['tiers'][number] => g.tiers.find((t) => t.id === f.tier) ?? g.tiers[0]!, /** On his own floor, or on the way to it. */ heightOf = (f: FolkDef, x: number, z: number): number => { const y = tierOf(f).height(x, z); return Number.isFinite(y) && tierOf(f).inside(x, z) ? y : g.tiers[0]!.height(x, z); }, order = all.filter((o) => o.f.look !== 'none');
   const strip = (o: One): void => { if (!o.view) return; object.remove(o.view.object); o.view.dispose(); o.view = null; o.doing = null; };
   // A lamp is a point of light long before it is a lamp.
   const lights = all.filter((o) => o.f.with?.light), glow = new THREE.BufferGeometry(), spots = new Float32Array(Math.max(1, lights.length) * 3), halo = new THREE.Points(glow, new THREE.ShaderMaterial({
@@ -39,7 +39,7 @@ export function createFolk(def: DungeonDef, g: DungeonGround): Folk | null {
     update(dt, serverNow, state, eye) {
       const since = serverNow - (state?.startedAt ?? 0), has = (e: string): boolean => (e.startsWith('boss:') ? state?.bosses[e.split(':')[1] as never] === 'down' : e.startsWith('use:') ? state?.used.includes(e.slice(4)) === true : false);
       for (const o of all) {
-        o.there = folkIsThere(o.f, has); folkAt(o.f, since, o.now); const y = tierOf(o.f).height(o.now.x, o.now.z); if (Number.isFinite(y)) o.y = o.begun ? o.y + (y - o.y) * Math.min(1, dt * 9) : y;
+        o.there = folkIsThere(o.f, has); const own = o.f.clock ? state?.clocks?.[o.f.clock] : undefined; folkAt(o.f, o.f.clock ? (own && own.stands === undefined ? serverNow - own.from : 0) : since, o.now); const y = heightOf(o.f, o.now.x, o.now.z); if (Number.isFinite(y)) o.y = o.begun ? o.y + (y - o.y) * Math.min(1, dt * 9) : y;
         // Round a corner people turn, they do not snap.
         const d = o.now.yaw - o.yaw; o.yaw += Math.atan2(Math.sin(d), Math.cos(d)) * (o.begun ? Math.min(1, dt * 4.5) : 1); o.begun = true;
         o.d = Math.hypot(o.now.x - eye.x, o.y - eye.y, o.now.z - eye.z); if (!o.thing) continue;

@@ -8,6 +8,7 @@ import type { NicheWall } from '../world/niches.ts';
 import type { PagesPlan } from '../world/pages.ts';
 import type { RockPaint } from '../world/paint.ts';
 import type { DeadRows, RiverSky } from '../world/river.ts';
+import type { SkyOpens } from '../world/evening.ts';
 import type { RockKind } from '../world/rock.ts';
 
 /**
@@ -44,7 +45,7 @@ export interface Look {
   mere?: { y: number; /** 0..1: how much of the picture is spent on what stands upside down in it. */ mirror: number };
   sky?: Omit<RiverSky, 'dead'> & { dead?: Omit<DeadRows, 'inside'>; /** How strongly nets of light wander over the ground. */ nets: number;
     /** It shivers from this place every so many seconds, and oftener once somebody has fallen. Everybody inside sees it at the same moment. */ toll?: { at: readonly [x: number, z: number]; /** With a clock of the data it goes out whenever this phase begins (docs/dungeon-ground.md, `clocks`), and `every` counts only as long as nobody has wound that clock. */ clock?: { id: string; phase: string }; every: number; then?: { boss: string; every: number } };
-    /** Whose end lays it still. */ still?: string };
+    /** Whose end lays it still. */ still?: string; /** And how it goes away altogether, when a clock of the data is started. */ opens?: SkyOpens };
   falls?: readonly (FallPlan & { /** All of it while this pool stands as high as `full`, a few threads at `choked`. */ pool?: { id: string; full: number; choked: number } })[];
   /** The one light with edges. */
   key?: { dir: V3; hue: Rgb; mid: V3; half: number };

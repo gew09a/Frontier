@@ -1,12 +1,14 @@
 import * as THREE from 'three';
-import { DUNGEONS, clockAt, mulberry32, type DungeonGround, type WireDungeon } from '@frontier/shared';
+import { DUNGEONS, clockAt, mulberry32, onRide, rideOf, type DungeonGround, type OnRide, type WireDungeon } from '@frontier/shared';
 import { createWorldMaterial } from '../../../materials/index.ts';
 import { PLAIN } from '../../../graphics.ts';
-import { block, join, loft, xf, type Poly } from '../../../materials/geo/index.ts';
+import { block, join, loft, tube, xf, type Poly } from '../../../materials/geo/index.ts';
 import { part, propGeometry, type Prop } from '../../kit/prop.ts';
 import type { BreathPlan } from '../world/breath.ts';
 import { keelOver } from '../world/keel.ts';
-import { HOUSE_SPECS } from '../pieces/abbey.ts';
+import { ABBEY_PIECES, HOUSE_SPECS } from '../pieces/abbey.ts';
+import { courseOf } from '../pieces/abbeyTown.ts';
+import { styleOf } from '../styles.ts';
 
 /**
  * What goes on in the valley without anybody meaning it: somebody rows over it, chimneys smoke because fires that nobody feeds have never been told to go out,
@@ -29,6 +31,12 @@ const snail = (): Prop => [
   part(join(xf(loft([{ y: -0.035, r: 0.02 }, { y: -0.018, r: 0.062 }, { y: 0.018, r: 0.062 }, { y: 0.04, r: 0.018 }], { n: 9 }), { p: [0, 0.072, -0.01], r: [0, 0, Math.PI / 2] }), xf(loft([{ y: -0.045, r: 0.012 }, { y: -0.022, r: 0.036 }, { y: 0.022, r: 0.036 }, { y: 0.05, r: 0.01 }], { n: 8 }), { p: [0.006, 0.078, -0.004], r: [0, 0, Math.PI / 2] })), { c: (f) => (f.g % 3 === 0 ? '#5a4a36' : '#8d7a58'), v: 0.08, top: 0.12, surf: 'plaster' }),
   part(join(xf(loft([{ y: -0.1, rx: 0.006, rz: 0.005 }, { y: -0.04, rx: 0.03, rz: 0.014 }, { y: 0.05, rx: 0.026, rz: 0.016 }, { y: 0.105, rx: 0.014, rz: 0.014 }], { n: 8 }), { p: [0, 0.013, 0.015], r: [Math.PI / 2, 0, 0] }), ...[-1, 1].map((s) => xf(block(0.005, 0.045, 0.005, { y0: 0, bev: 0 }), { p: [s * 0.012, 0.02, 0.112], r: [0.5, 0, s * -0.3] }))), { c: '#6f6f58', v: 0.06, top: 0.1 }),
 ];
+/** Iron that has lain in wine: one link lies, the next one stands. */
+const link = (): Prop => [part(join(...[-1, 1].map((s) => xf(block(0.03, 0.036, 0.2, { bev: 0 }), { p: [s * 0.045, 0, 0] })), ...[-1, 1].map((s) => xf(block(0.12, 0.036, 0.03, { bev: 0 }), { p: [0, 0, s * 0.1] }))), { c: (f) => (f.g % 2 ? '#3d3331' : '#574640'), v: 0.12, top: 0.35, surf: 'metal' })];
+/** An arm out of the river, from the elbow, palm down. */
+const arm = (): Prop => [part(join(tube([[0, 0.5, 0], [0.03, -0.25, 0.02], [0, -0.92, 0]], [0.085, 0.07, 0.045], 8), xf(block(0.13, 0.17, 0.05, { bev: 0.02 }), { p: [0, -1.02, 0] }), ...[0, 1, 2, 3].map((k) => tube([[-0.05 + k * 0.034, -1.09, 0], [-0.056 + k * 0.038, -1.18, 0.012], [-0.056 + k * 0.038, -1.24 - (k === 1 || k === 2 ? 0.03 : 0), 0.045]], [0.017, 0.015, 0.009], 5)), tube([[0.06, -0.97, 0], [0.11, -1.05, 0.02], [0.115, -1.12, 0.045]], [0.02, 0.017, 0.01], 5)), { c: (f) => (f.g % 6 === 0 ? '#8d927f' : '#a6a992'), v: 0.05, top: 0.1, surf: 'stone' })];
+/** Metres between two links; how far the beam pulls them, and how fast. */
+const LINK_M = 0.21, PULLS_M = 3.4, PULL_MPS = 1.15;
 const FACE_VERT = 'varying vec2 vUv; void main() { vUv = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }';
 /** Against the light of his own room: a head, shoulders, and one hand flat on the pane. */
 const FACE_FRAG = /* glsl */`varying vec2 vUv; uniform float uThere, uLean;
@@ -58,11 +66,25 @@ export function createAbbeyLife(g: DungeonGround): Life {
   // Those who look out: upper windows on the street, one house in five.
   const pane = new THREE.PlaneGeometry(0.7, 0.8); geos.push(pane);
   const faces = houses.flatMap((h, i) => { const w = h.spec.windows.filter(([, y]) => y > (h.spec.floor ?? 3) && y < h.spec.wall); if (i % 5 !== 2 || !w.length) return []; const [x, y] = w[i % w.length]!, D = (h.spec.d - 0.3 + (h.spec.jetty ?? 0) * 2) / 2, [px, pz] = from(h, x, D + 0.075), m = new THREE.ShaderMaterial({ vertexShader: FACE_VERT, fragmentShader: FACE_FRAG, transparent: true, depthWrite: false, uniforms: { uThere: { value: 0 }, uLean: { value: 0 } } }), mesh = new THREE.Mesh(pane, m); shaders.push(m); const y0 = ground.height(h.x, h.z); mesh.position.set(px, (Number.isFinite(y0) ? y0 : 0) + y, pz); mesh.rotation.y = h.yaw; mesh.visible = false; object.add(mesh); return [{ mesh, m, i, nx: Math.sin(h.yaw), nz: Math.cos(h.yaw), there: 0 }]; });
+  // The chain from the beam of the Press to the hatch: it lies in the gutter, and runs when somebody turns the screw.
+  const pts = courseOf(), along = [0]; for (let i = 1; i < pts.length; i++) along.push(along[i - 1]! + Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.y - pts[i - 1]!.y, pts[i]!.z - pts[i - 1]!.z));
+  const whole = along.at(-1)!, chain = new THREE.InstancedMesh(geo(link()), mat, PLAIN ? 0 : Math.floor((whole - PULLS_M) / LINK_M)), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), roll = new THREE.Quaternion(), v3 = new THREE.Vector3(), way = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), AXIS = new THREE.Vector3(0, 0, 1); let pulled = 0, laid = -1; chain.frustumCulled = false; chain.name = 'chain'; if (chain.count) object.add(chain);
+  const lay = (by: number): void => { laid = by; let j = 0; for (let n = 0; n < chain.count; n++) { const s = whole - n * LINK_M - by; while (j + 1 < pts.length && along[pts.length - 2 - j]! > s) j++; const a = pts[Math.max(0, pts.length - 2 - j)]!, b = pts[Math.max(1, pts.length - 1 - j)]!, a0 = along[Math.max(0, pts.length - 2 - j)]!, l = along[Math.max(1, pts.length - 1 - j)]! - a0 || 1, t = Math.max(0, Math.min(1, (s - a0) / l)); way.set(b.x - a.x, b.y - a.y, b.z - a.z).normalize(); q4.setFromUnitVectors(AXIS, way); roll.setFromAxisAngle(AXIS, n % 2 ? 1.35 : 0.12); q4.multiply(roll); m4.compose(v3.set(a.x + (b.x - a.x) * t + a.nx * 0.12, a.y + (b.y - a.y) * t + 0.135, a.z + (b.z - a.z) * t + a.nz * 0.12), q4, one); chain.setMatrixAt(n, m4); } chain.instanceMatrix.needsUpdate = true; };
+  if (chain.count) lay(0);
+  // A hand for whoever reaches up from the last ladder, and hands under whoever lets them hold him.
+  const at = { style: styleOf('church'), tall: 6, s: 1 }, reach = new THREE.Mesh(geo(arm()), mat), under = Array.from({ length: 3 }, (_, i) => { const m = new THREE.Mesh(geo(ABBEY_PIECES.abbey_hands!.build(i, at)), mat); m.visible = false; object.add(m); return m; }), sits: OnRide = { x: 0, y: 0, z: 0, yaw: 0 }; reach.visible = false; object.add(reach);
   let turn = 0;
   return {
     object,
     update(dt, now, state, eye) {
-      const k = keelOver(now); boat.visible = k !== null;
+      const after = state?.clocks?.after, gone = after !== undefined && after.stands === undefined && now - after.from > 95_000, k = gone ? null : keelOver(now); boat.visible = k !== null;
+      if (chain.count) { const to = state?.open.includes('vintner_hatch') ? PULLS_M : 0; pulled += Math.max(-PULL_MPS * dt, Math.min(PULL_MPS * dt, to - pulled)); if (Math.abs(pulled - laid) > 0.004) lay(pulled); }
+      reach.visible = false; for (const m of under) m.visible = false; let held = 0;
+      for (const id in state?.riders) {
+        const w = state.riders[id as never]!, r = rideOf(def, w.fixture), t = (now - w.from) / 1000; if (!r || (r.look !== 'ladder' && r.look !== 'hands')) continue; onRide(r, w, now, sits);
+        if (r.look === 'ladder') { const u = Math.max(0, Math.min(1, (t - r.seconds * 0.3) / 1.4)) * Math.max(0, Math.min(1, (r.seconds * 0.68 - t) / 0.8)); if (u > 0) { reach.visible = true; reach.position.set(sits.x + 0.28, SURFACE_M + 0.75 - 0.35 * u, sits.z + 0.2); reach.rotation.set(0.12 * Math.sin(now / 420), 0.4, 0.1 * Math.sin(now / 610)); } }
+        else { const m = under[held++ % under.length]!; m.visible = true; m.position.set(sits.x, sits.y - 5.1, sits.z); m.rotation.y = now / 9000 + held; }
+      }
       if (k) {
         boat.position.set(k.x, SURFACE_M, k.z); boat.rotation.y = k.yaw; wakeMat.uniforms.uTime!.value = (now / 1000) % 1000; wakeMat.uniforms.uK!.value = 0.34 * Math.min(1, k.t * 8, (1 - k.t) * 8);
         const a = k.stroke * Math.PI * 2; for (const m of oars) { const s = m.userData.s as number; m.rotation.y = s * (Math.PI / 2 + 0.55 * Math.sin(a)); m.rotation.x = 0.22 + 0.16 * Math.max(0, Math.cos(a)); }

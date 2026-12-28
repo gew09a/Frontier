@@ -58,10 +58,15 @@ const basket = (): Prop => [part(xf(loft([{ y: 0, r: 0.15 }, { y: 0.26, r: 0.22 
 
 /** The gutter from the Press: over the wall, along the terrace, over the next, across the yard and down behind the Vine Gate. In the world's metres. */
 export const COURSE: readonly (readonly [number, number])[] = [[-44.4, 98.9], [-45, 97.4], [-45.6, 94.8], [-43.4, 91], [-41.8, 87.4], [-41.6, 84.4], [-46, 80.6], [-54, 77], [-62.4, 73], [-63.6, 70.6], [-65, 67.4], [-69.4, 61.6], [-77, 57], [-84.4, 54.6], [-87, 51.8]];
-function gutter(): Prop {
-  const g = groundOf('drowned_abbey').tiers[0]!, pts: { x: number; y: number; z: number; nx: number; nz: number }[] = [], W = 0.34, stones: Poly[] = [], red: Poly[] = [], soaked: Poly[] = [], bright: Poly[] = [], q = dice(77);
+/** Every step of its way, from the Press to where it goes into the ground. */
+export function courseOf(): { x: number; y: number; z: number; nx: number; nz: number }[] {
+  const g = groundOf('drowned_abbey').tiers[0]!, pts: { x: number; y: number; z: number; nx: number; nz: number }[] = [];
   for (let i = 0; i + 1 < COURSE.length; i++) { const [ax, az] = COURSE[i]!, [bx, bz] = COURSE[i + 1]!, l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 0.8)); for (let k = 0; k < n; k++) { const t = k / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; pts.push({ x, z, y: g.inside(x, z) ? g.height(x, z) : NaN, nx: -(bz - az) / l, nz: (bx - ax) / l }); } }
   let last = pts.find((p) => Number.isFinite(p.y))!.y; for (const p of pts) { if (!Number.isFinite(p.y) || p.y > last + 0.4) p.y = last; last = p.y; }
+  return pts;
+}
+function gutter(): Prop {
+  const pts = courseOf(), W = 0.34, stones: Poly[] = [], red: Poly[] = [], soaked: Poly[] = [], bright: Poly[] = [], q = dice(77);
   for (let i = 0; i + 1 < pts.length; i++) {
     const a = pts[i]!, b = pts[i + 1]!, drop = a.y - b.y, at = (p: typeof a, s: number, up: number): V3 => [p.x + p.nx * s, p.y + up, p.z + p.nz * s];
     // Over a wall it goes a step out and then straight down.

@@ -2,7 +2,7 @@ import { ENEMIES, ENEMY_ABILITIES } from '../data/enemies.ts';
 import { AURAS } from '../data/auras.ts';
 import { GOODS } from '../data/goods.ts';
 import { UNIQUES } from '../items/uniques.ts';
-import { trueDx } from '../caves/under.ts';
+import { trueDx, trueX } from '../caves/under.ts';
 import { createCollisionWorld, resolveCollisions, type CollisionWorld } from '../world.ts';
 import { gateColliderFor, groundFor, placed, playedOf, rulesOf } from './index.ts';
 import { buildNav, cellAt, cellsRound, floodNav, navField, wayLength } from './nav.ts';
@@ -54,8 +54,8 @@ export function checkDungeon(written: DungeonDef): string[] {
     for (const [at, list] of Object.entries(l.gates ?? {})) { if (!(at in l.levels)) say(`lift ${l.id}: gates at unknown ${at}`); for (const g of list) if (!gates.has(g)) say(`lift ${l.id}: unknown gate ${g}`); }
   }
   for (const f of def.folk ?? []) {
-    if (!rooms.has(f.room)) say(`${f.id} is in unknown room ${f.room}`); if (!g.inside(f.x, f.z)) say(`${f.id} is outside of the building`);
-    f.round?.line.forEach(([x, z], i) => { if (!g.inside(x, z)) say(`corner ${i} of the round of ${f.id} is outside of the building`); }); if (f.round?.halts || f.round?.stops?.some((s) => s.until || s.word)) say(`${f.id} is only drawn: he waits for no clock and says no word`);
+    if (!rooms.has(f.room)) say(`${f.id} is in unknown room ${f.room}`); /* On his own floor, or on the ground floor on the way to it. */ const stood = (x: number, z: number): boolean => g.inside(x, z) || g.inside(trueX(x), z); if (!stood(f.x, f.z)) say(`${f.id} is outside of the building`);
+    f.round?.line.forEach(([x, z], i) => { if (!stood(x, z)) say(`corner ${i} of the round of ${f.id} is outside of the building`); }); if (f.round?.halts || f.round?.stops?.some((s) => s.until || s.word)) say(`${f.id} is only drawn: he waits for no clock and says no word`);
   }
   for (const h of def.hiding?.by ?? []) if (!def.props.some((p) => p.kind === h)) say(`nobody can hide beside a ${h}: there is none`);
 

@@ -51,4 +51,13 @@ for (const [i, [x, z, yaw]] of ([[-27.6, -188.4, 0.7], [2, -198.2, 0.2], [29, -1
 // Lights that nobody carries: along the dark row, from the hour somebody has seen to Hanna Tye.
 [[-16, -132.6], [-8, -133.2], [0, -133.8], [7, -135.6], [14, -137.6], [21, -139.6], [27, -142.6], [33, -145.6], [39, -148.6], [44, -151.6], [-14, -143], [-2, -144.6], [10, -147], [22, -151], [32, -156.4], [40, -160.4]].forEach(([x, z], i) => out.push({ id: `flame_${i}`, look: 'none', room: 'empty_rows', x: x!, z: z!, waits: 'use:hanna', with: { kind: 'abbey_handcandle', up: -0.5, light: 0.85 } }));
 
+// ── When all of them are there: a row on its way up from the bell, two by two, and one who has the place beside him free. ──
+const ROW: readonly Pt[] = [[31.4, -99.8], [35.2, -110.6], [38.2, -120], [43, -126]], LATE = 34_000;
+for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { if (i === 0 && s === 1) continue; const s0 = i * 1.9, line = piece(ROW, s0, Math.min(long(ROW) - 0.2, s0 + 15.5), s * 0.85); out.push({ id: `row_${i}_${s}`, look: (i + s) % 2 ? 'drowned_brother' : 'drowned_novice', room: 'undercroft', tier: 'under', x: line[0]![0], z: line[0]![1], yaw: 2.82, doing: 'watch', size: [1, 0.96, 1.05, 0.9, 1.02, 0.98][i]!, tint: WASH[(i + (s > 0 ? 2 : 0)) % 5]!, waits: 'use:bell_again', clock: 'after', round: { line, pace: 1, stops: [{ at: 0, ms: LATE }] } }); }
+// He gets up, goes past everybody, and takes it.
+const HIS: readonly Pt[] = [[26, -80.6], [26.4, -87], [28.6, -94], ...piece(ROW, 0, 15.5, 0.85)];
+out.push({ id: 'the_last', look: 'drowned_monk', room: 'undercroft', tier: 'under', x: 26, z: -80.6, yaw: 2.82, doing: 'watch', size: 1.5, tint: ['#8a9a78', 0.15], waits: 'use:bell_again', clock: 'after', round: { line: HIS, pace: 1, stops: [{ at: 0, ms: 4000 }, { at: 3, ms: Math.max(1000, LATE - 4000 - Math.round(long(HIS.slice(0, 4)) * 1000)), doing: 'watch' }] } });
+// Outside of all of it, where one sees all of it: somebody in dry clothes.
+out.push({ id: 'novice', look: 'folk_monk', room: 'sight', x: 54.4, z: 88.6, yaw: Math.PI * 0.86, doing: 'watch', waits: 'use:bell_again' });
+
 export const FOLK: readonly FolkDef[] = out;

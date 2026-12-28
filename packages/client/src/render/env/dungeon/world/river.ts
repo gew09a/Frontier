@@ -24,6 +24,8 @@ export const riverUniforms = {
   /** 1: not a ripple left, and lighter by a third. */ uStill: { value: 0 },
   /** 1: whatever shines in windows has ducked. Whoever glows may read it. */ uDuck: { value: 0 },
   /** 1: of those who hang in it one sees a shadow each, and no shape. */ uShade: { value: 0 },
+  /** When it goes away (evening.ts): which way, and how far its edge has come; how many of them have let go of their plate, seconds since the first of them went up, and how much day comes through. */
+  uWay: { value: new THREE.Vector2(1, 0) }, uEdge: { value: -1e6 }, uLead: { value: 0 }, uRising: { value: -1 }, uSun: { value: 0 },
 };
 export const NOISE2 = /* glsl */`
 float rHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * 0.1031 ); q += dot( q, q.yzx + 33.33 ); return fract( ( q.x + q.y ) * q.z ); }
@@ -41,9 +43,13 @@ varying float vRun;
 uniform float uTime, uBroad;
 uniform vec3 uDeep, uBright, uNet, uFog;
 uniform vec4 uDrain;
+uniform vec2 uWay;
+uniform float uEdge, uSun;
 ${NOISE2}
 ${HAZE_GLSL}
 void main() {
+  // It draws back like a curtain: its edge hangs in folds, and is white with what it carries.
+  float beyond = dot( vAt.xz, uWay ) - uEdge + 26.0 * ( rNoise( vAt.xz * 0.045 + uTime * 0.05 ) - 0.5 ) + 7.0 * ( rNoise( vAt.xz * 0.21 - uTime * 0.12 ) - 0.5 ); if ( beyond < 0.0 ) discard;
   float live = 1.0 - uStill, t = uTime * live; vec2 p = vAt.xz; vec3 way = vAt - cameraPosition; float far = length( way ), up = way.y / far;
   // Nothing in it runs straight: every pattern is drawn on water that has been stirred.
   vec2 q = p + 9.0 * vec2( rFold( p * 0.035 + t * 0.012 ), rFold( p * 0.035 + 9.0 - t * 0.010 ) );
@@ -58,7 +64,8 @@ void main() {
   c += uNet * net * mix( 1.0, 0.45, uStill ) * ( 0.07 + 0.10 * day + 0.83 * band ) * ( 0.6 + 0.4 * smoothstep( 0.02, 0.4, up ) );
   // Where it all goes down it is thin as glass.
   float d = distance( p, uDrain.xy ); c += uNet * uDrain.w * ( 1.2 * exp( - d * d / 420.0 ) + 0.35 * exp( - d / 40.0 ) * net );
-  float ring = ringAt( p ); c += uNet * ring * 0.62; c *= 1.0 + 0.34 * uStill;
+  float ring = ringAt( p ); c += uNet * ring * 0.62; c *= 1.0 + 0.34 * uStill; c = mix( c, c * 1.35 + vec3( 0.30, 0.27, 0.18 ) * ( 0.35 + 0.65 * day ) * ( 0.5 + net ), uSun );
+  c += vec3( 0.78, 0.84, 0.80 ) * exp( - beyond / 3.4 ) + uNet * 0.6 * exp( - beyond / 16.0 );
   gl_FragColor = vec4( mix( c, hazeColour( uFog, way ), hazeOf( way, cameraPosition.y ) * 0.62 ), 1.0 );
 }`;
 const BODY_VERT = /* glsl */`
@@ -66,10 +73,13 @@ attribute vec4 aAt;
 varying vec2 vUv;
 varying vec3 vAt;
 varying float vSeed;
-uniform float uTime, uTall;
+uniform float uTime, uTall, uRising, uEdge;
+uniform vec2 uWay;
 ${NOISE2}
 void main() {
   vUv = uv; vSeed = aAt.w; vec3 at = aAt.xyz; vec2 side = normalize( vec2( viewMatrix[0][0], viewMatrix[2][0] ) );
+  // Without their lead they are light: one after the other they go up, slowly at first.
+  float gone = max( 0.0, uRising - 15.0 * fract( aAt.w * 7.31 ) ); at.y += gone * gone * 0.42; if ( gone > 11.0 || dot( at.xz, uWay ) < uEdge ) { gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 ); return; }
   // They lean the way the water goes, and all shiver at once.
   float sway = ( sin( uTime * 0.35 + at.x * 0.09 + at.z * 0.07 ) * 0.10 + sin( uTime * 0.8 + aAt.w * 40.0 ) * 0.03 ) * ( 1.0 - uStill ) + ringAt( at.xz ) * 0.3 * sin( uTime * 17.0 ), high = uTall * ( 0.86 + 0.28 * aAt.w ), down = ( uv.y - 1.0 ) * high;
   vec3 w = vec3( at.x + side.x * position.x * high * 0.21 + sway * down, at.y + down, at.z + side.y * position.x * high * 0.21 + sway * down * 0.4 ); vAt = w; gl_Position = projectionMatrix * viewMatrix * vec4( w, 1.0 );
@@ -79,15 +89,16 @@ varying vec2 vUv;
 varying vec3 vAt;
 varying float vSeed;
 uniform vec3 uFog, uCloth, uPlate;
-uniform float uShade;
+uniform float uShade, uLead, uSun;
 ${HAZE_GLSL}
 void main() {
   // Shoulders, a rope round the waist, the feet together, and under them the plate.
-  float x = abs( vUv.x - 0.5 ) * 2.0, y = vUv.y, wide = mix( 0.30, 0.84, smoothstep( 0.12, 0.66, y ) ) * mix( 1.0, 0.40, smoothstep( 0.70, 0.84, y ) ) * ( 1.0 - 0.26 * exp( - pow( ( y - 0.44 ) * 24.0, 2.0 ) ) ), head = length( vec2( x, ( y - 0.875 ) * 4.4 ) ), body = step( x, wide ) * step( 0.11, y ) * step( y, 0.88 ) + step( head, 0.40 ), plate = step( x, 0.46 ) * step( 0.02, y ) * step( y, 0.105 );
+  float x = abs( vUv.x - 0.5 ) * 2.0, y = vUv.y, wide = mix( 0.30, 0.84, smoothstep( 0.12, 0.66, y ) ) * mix( 1.0, 0.40, smoothstep( 0.70, 0.84, y ) ) * ( 1.0 - 0.26 * exp( - pow( ( y - 0.44 ) * 24.0, 2.0 ) ) ), head = length( vec2( x, ( y - 0.875 ) * 4.4 ) ), body = step( x, wide ) * step( 0.11, y ) * step( y, 0.88 ) + step( head, 0.40 ), plate = step( x, 0.46 ) * step( 0.02, y ) * step( y, 0.105 ) * step( uLead, fract( vSeed * 3.17 ) + 0.001 );
   // Or no shape at all: something long that is darker than the water, and a small pale thing at its lower end.
   float soft = ( 1.0 - smoothstep( 0.35, 1.0, length( vec2( x * 1.5, ( y - 0.52 ) * 2.1 ) ) ) ) * 0.86, seen = mix( step( 0.5, body + plate ), max( soft, plate * 0.7 ), uShade );
   if ( seen < 0.02 ) discard;
   vec3 way = vAt - cameraPosition, c = mix( uCloth * ( 0.5 + 0.7 * ( 1.0 - x ) * y ) * ( 0.8 + 0.4 * vSeed ), uPlate, plate * ( 1.0 - min( body, 1.0 ) ) );
+  c = mix( c, vec3( 0.86, 0.84, 0.76 ) * ( 0.45 + 0.65 * ( 1.0 - x ) ), uSun * 0.85 * min( body, 1.0 ) );
   gl_FragColor = vec4( mix( c, hazeColour( uFog, way ), hazeOf( way, cameraPosition.y ) * 0.75 ), seen );
 }`;
 const seen = (hex: string): THREE.Color => new THREE.Color().setStyle(hex, THREE.LinearSRGBColorSpace);
