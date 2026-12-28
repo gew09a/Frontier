@@ -13,7 +13,7 @@ import { ROUTES } from '../bots/routes.ts';
  * door to the last boss, `hike` across the open land to somewhere. Started by play.mjs (`pilot:35`,
  * `hike:drowned_abbey`), progress in `window.__PILOT__`.
  */
-export interface Leg { goal: string; seconds: number; low: number; deaths: number }
+export interface Leg { goal: string; seconds: number; low: number; deaths: number; /** What took his health, and how often somebody has put him right. */ hurt?: Record<string, number>; helps?: number }
 export interface Flight { goal: string; legs: Leg[]; deaths: number; done: boolean; note: string; stop(): void }
 declare global { interface Window { __PILOT__?: Flight } }
 
@@ -41,7 +41,7 @@ interface Ground {
 }
 
 /** Fights whatever comes, gets out of what is drawn on the ground, drinks when it is hurt, rests, rises again. True: busy. */
-function createFighter(d: GameDebug, g: Ground, log: { deaths(): void; note(t: string): void; health(share: number): void }): () => boolean {
+function createFighter(d: GameDebug, g: Ground, log: { deaths(): void; note(t: string): void; health(share: number): void; hurt?(by: string, amount: number): void; /** Not a test of how hard it is, only of whether everything goes: before he falls he is whole again. */ help?(): void }): () => boolean {
   const cls = d.player!.classId as ClassId, melee = cls === 'warrior', teles = new Map<number, Tele>(), hazards = new Map<number, Haz>();
   let seen = d.events.length ? d.events.at(-1)!.at : 0, resting = false, dead = false, potionAt = -1e9, pressedAt = 0, jumpAt = 0;
   const head = (dx: number, dz: number): void => { const l = Math.hypot(dx, dz) || 1; d.setMove(dx / l, dz / l); };
@@ -50,6 +50,7 @@ function createFighter(d: GameDebug, g: Ground, log: { deaths(): void; note(t: s
     for (const { at: t, ev } of d.events) {
       if (t <= seen) continue;
       seen = t;
+      if (ev.e === 'dmg' && ev.dst === d.player?.id && ev.amt > 0) log.hurt?.(ev.abil ?? 'blows', ev.amt / d.player.maxHp);
       if (ev.e === 'tele') teles.set(ev.id, ev); else if (ev.e === 'teleStop') teles.delete(ev.id); else if (ev.e === 'haz') hazards.set(ev.id, ev); else if (ev.e === 'hazStop') hazards.delete(ev.id);
     }
     const now = d.serverNow;
@@ -91,6 +92,7 @@ function createFighter(d: GameDebug, g: Ground, log: { deaths(): void; note(t: s
     listen();
     if (p.state === 'dead') { if (!dead) { dead = true; log.deaths(); setTimeout(() => { d.respawn(); }, 1500); setTimeout(() => { dead = false; }, 4000); } d.setMove(0, 0); return true; }
     log.health(p.hp / p.maxHp);
+    if (log.help && p.hp < p.maxHp * 0.4) log.help();
     const all = d.entities.filter((e) => e.kind === 'enemy' && e.hostile && e.state !== 'dead' && e.hp > 0), foes = all.filter((e) => e.state === 'combat' && (e.target === p.id || (e.distance < 16 && isBoss(e.def))));
     // The choir fights nobody, and has to be silenced all the same.
     if (foes.some((e) => isBoss(e.def))) foes.push(...all.filter((e) => e.def === 'chorister' && !foes.includes(e)));
@@ -126,7 +128,7 @@ function begin(d: GameDebug, first: string, step: (f: Flight, next: (goal: strin
   return flight;
 }
 
-export function delve(d: GameDebug, o: { optional?: boolean; /** Along these goals, and not the way the dungeon has written down for itself. */ route?: readonly string[] } = {}): Flight {
+export function delve(d: GameDebug, o: { optional?: boolean; /** Along these goals, and not the way the dungeon has written down for itself. */ route?: readonly string[]; /** Whole again before he falls. */ help?: boolean } = {}): Flight {
   const id = d.zone as DungeonId;
   if (!isDungeon(id)) throw new Error('not in a dungeon');
   const def = DUNGEONS[id], wide = isWide(def), ground = groundOf(id), melee = d.player!.classId === 'warrior';
@@ -168,13 +170,13 @@ export function delve(d: GameDebug, o: { optional?: boolean; /** Along these goa
       const e = escape(perils, x, p.z, true); return e.to ? { ...e, to: { x: trueX(e.to.x), z: e.to.z } } : e;
     },
   };
-  let fighter: (() => boolean) | null = null;
+  let fighter: (() => boolean) | null = null, helpedAt = -1e9;
   return begin(d, goals[0]!, (flight, next, leg) => {
     if (!d.dungeon) return;
     ways();
     // On a line or in a boat there is nothing to do but to look about.
     if (d.dungeon.riders?.[d.player!.id]) { d.setMove(0, 0); flight.note = 'carried'; return; }
-    fighter ??= createFighter(d, place, { deaths() { flight.deaths++; leg().deaths++; }, note(t) { flight.note = t; }, health(s) { leg().low = Math.min(leg().low, s); } });
+    fighter ??= createFighter(d, place, { deaths() { flight.deaths++; leg().deaths++; }, note(t) { flight.note = t; }, health(s) { leg().low = Math.min(leg().low, s); }, hurt(by, n) { const l = leg(); (l.hurt ??= {})[by] = Math.round(((l.hurt[by] ?? 0) + n) * 100) / 100; }, ...(o.help ? { help() { if (performance.now() - helpedAt < 1200) return; helpedAt = performance.now(); leg().helps = (leg().helps ?? 0) + 1; d.dev({ k: 'heal' }); } } : {}) });
     if (fighter()) return;
     const p = d.player!, g = d.dungeon, [kind, name, more] = flight.goal.split(':') as ['pack' | 'boss' | 'use' | 'go' | 'wait' | 'until' | 'past', string, string?], done = (): void => { at++; reached = 0; since = performance.now(); next(goals[at] ?? null); };
     if (kind === 'boss' ? g.bosses[name] === 'down' : kind === 'use' && g.used.includes(name)) { done(); return; }
