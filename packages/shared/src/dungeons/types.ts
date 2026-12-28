@@ -164,6 +164,12 @@ export interface LiftDef {
   /** Named heights. */
   levels: Readonly<Record<string, number>>;
   start: string;
+  /** Four corners: it leans, so much higher along the side opposite the first (corners 2 and 3). */
+  rise?: number;
+  /** At these levels it carries nobody: a sail that has gone slack, a trapdoor. While it goes there it sinks under those who stand on it, and that is all the warning they get besides what one sees. */
+  loose?: readonly string[];
+  /** Share of a life it costs to fall through it then, instead of what the height would cost. */
+  costs?: number;
   /** From one level to another. */
   seconds: number;
   /** Goes by itself: to this level when a clock comes into that phase. Without it acts send it. */

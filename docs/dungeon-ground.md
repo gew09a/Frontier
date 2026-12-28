@@ -271,7 +271,15 @@ lifts: [{ id: 'hoist', room: 'shaft', shape: […], levels: { down: 0, up: 24 },
 lifts: [{ id: 'bough', room: 'crown', shape: […], levels: { low: 31, level: 36 }, start: 'low', seconds: 2, by: { clock: 'wind', at: { gust: 'level', lull: 'low' } } }],
 ```
 
-`vents`: air out of the floor, up with so many m/s, or (below 0) one falls no faster than that and lands softly. `winds`: carries whoever is in the air. The drawing side: `liftHeight(def, lift, state, now)`.
+**Floors that let go.** A sail over a street, a trapdoor, ice: a lift that is `loose` at one of its levels. It sinks there under those who stand on it (that is the warning), and then carries nobody. `costs`: what it takes to fall
+through it, instead of what the height would take. `rise`: it leans.
+
+```ts
+lifts: [{ id: 'sail_3', room: 'street', shape: […four corners…], levels: { tight: 9, slack: 7.8 }, start: 'slack', loose: ['slack'], seconds: 1.5, rise: 1.2, costs: 0.04 }],
+rules: [{ on: 'use:winch_3', do: [{ t: 'lift', lift: 'sail_3', to: 'tight' }, { t: 'wait', ms: 45_000 }, { t: 'lift', lift: 'sail_3', to: 'slack' }] }],      // the winch: `again: true`
+```
+
+`vents`: air out of the floor, up with so many m/s, or (below 0) one falls no faster than that and lands softly. `winds`: carries whoever is in the air. The drawing side: `liftHeight(def, lift, state, now)`, and `liftHolds(…)`: does it carry anybody.
 
 **Doors and beds,** without being asked: a door that shuts on a fight lets in whoever stands before it for a moment, and whoever dies wakes up at that checkpoint already reached which is nearest to most of the living.
 

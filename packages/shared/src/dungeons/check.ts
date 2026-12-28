@@ -49,6 +49,7 @@ export function checkDungeon(written: DungeonDef): string[] {
   for (const l of def.lifts ?? []) {
     if (!rooms.has(l.room)) say(`lift ${l.id} is in unknown room ${l.room}`); if (!(l.start in l.levels)) say(`lift ${l.id} starts at ${l.start}, which it has not got`);
     if (l.by) { const c = clocks.get(l.by.clock); if (!c) say(`lift ${l.id} goes by unknown clock ${l.by.clock}`); for (const [p, to] of Object.entries(l.by.at)) { if (c && !c.phases.some((q) => q.id === p)) say(`lift ${l.id}: clock ${c.id} has no ${p}`); if (!(to in l.levels)) say(`lift ${l.id} goes to unknown ${to}`); } }
+    for (const k of l.loose ?? []) if (!(k in l.levels)) say(`lift ${l.id} is loose at unknown ${k}`); if (l.rise && l.shape.length !== 4) say(`lift ${l.id} leans, and has not four corners`);
     for (const [at, list] of Object.entries(l.gates ?? {})) { if (!(at in l.levels)) say(`lift ${l.id}: gates at unknown ${at}`); for (const g of list) if (!gates.has(g)) say(`lift ${l.id}: unknown gate ${g}`); }
   }
   for (const h of def.hiding?.by ?? []) if (!def.props.some((p) => p.kind === h)) say(`nobody can hide beside a ${h}: there is none`);

@@ -25,6 +25,17 @@ export function liftHeight(def: Pick<DungeonDef, 'clocks'>, l: LiftDef, s: LiftS
 /** A step late it may still be a hair short of where it stops. */
 const SETTLES_MS = 200;
 export function liftMoves(def: Pick<DungeonDef, 'clocks'>, l: LiftDef, s: LiftState, now: number): boolean { const w = stateOf(def, l, s, now); return w !== null && w.from !== w.to && now > w.start && now < w.end + SETTLES_MS; }
+/** Does it carry anybody at the moment? Not at a loose level, once it has got there. */
+export function liftHolds(def: Pick<DungeonDef, 'clocks'>, l: LiftDef, s: LiftState, now: number): boolean {
+  if (!l.loose?.length) return true;
+  const w = stateOf(def, l, s, now), at = w ? w.to : l.levels[l.start]!; return !(l.loose.some((k) => l.levels[k] === at) && (!w || now >= w.end));
+}
+/** And how much higher or lower it is here than its level says. */
+function lean(l: LiftDef, x: number, z: number): number {
+  if (!l.rise || l.shape.length < 4) return 0;
+  const [a, b, c, d] = l.shape as unknown as readonly [readonly [number, number], readonly [number, number], readonly [number, number], readonly [number, number]], mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, dx = (c[0] + d[0]) / 2 - mx, dz = (c[1] + d[1]) / 2 - mz;
+  return l.rise * Math.max(0, Math.min(1, ((x - mx) * dx + (z - mz) * dz) / (dx * dx + dz * dz)));
+}
 /** The middle of it: where one stands best. True x. */
 export const liftMiddle = (l: LiftDef): { x: number; z: number } => ({ x: l.shape.reduce((s, p) => s + p[0], 0) / l.shape.length, z: l.shape.reduce((s, p) => s + p[1], 0) / l.shape.length });
 /** Its place in the game: behind the last of the tiers. */
@@ -40,22 +51,22 @@ export function fitLifts(world: { -readonly [K in keyof CollisionWorld]: Collisi
   if (winds.length > 0) world.winds = (x, z) => { const tx = trueX(x); for (const w of winds) if (w.shapes.some((s) => inConvex(s, tx, z)) && (!w.during || isPhase(def, state().clocks ?? {}, w.during, now()))) return w.blows; return null; };
   if (lifts.length === 0) return;
   const { floors: fixed, height } = world; if (!fixed) throw new Error(`${def.id}: lifts need a wide place`);
-  const first = liftSheet(def, 0), n = fixed.sheets.length, yOf = (l: LiftDef): number => liftHeight(def, l, state(), now()), of = (wx: number): number => { const i = sheetOf(wx) - first; return i >= 0 && i < lifts.length ? i : -1; };
+  const first = liftSheet(def, 0), n = fixed.sheets.length, yAt = (l: LiftDef, x: number, z: number): number => (inConvex(l.shape, x, z) && liftHolds(def, l, state(), now()) ? liftHeight(def, l, state(), now()) + lean(l, x, z) : -Infinity), of = (wx: number): number => { const i = sheetOf(wx) - first; return i >= 0 && i < lifts.length ? i : -1; };
   /** Which of the fixed floors is under his feet, from wherever he comes. */
   const below = (wx: number, z: number, y: number): number => { const x = of(wx) < 0 ? wx : trueX(wx); return x + fixed.shift(x, z, y); };
-  world.height = (wx, z) => { const i = of(wx); if (i < 0) return height(wx, z); const l = lifts[i]!, y = yOf(l); return inConvex(l.shape, trueX(wx), z) ? y : height(below(wx, z, y), z); };
+  world.height = (wx, z) => { const i = of(wx); if (i < 0) return height(wx, z); const l = lifts[i]!, y = yAt(l, trueX(wx), z); return y > -Infinity ? y : height(below(wx, z, liftHeight(def, l, state(), now())), z); };
   const floors: Floors = {
     sheets: [...fixed.sheets, ...lifts.map((_, i) => first + i)],
     bounds: [...fixed.bounds, ...lifts.map((l) => ({ minX: Math.min(...l.shape.map((p) => p[0])), maxX: Math.max(...l.shape.map((p) => p[0])), minZ: Math.min(...l.shape.map((p) => p[1])), maxZ: Math.max(...l.shape.map((p) => p[1])) }))],
     near(x, z) { let bits = fixed.near(x, z); lifts.forEach((l, i) => { if (inConvex(l.shape, x, z)) bits |= 1 << (n + i); }); return bits; },
-    height: (k, x, z) => (k < n ? fixed.height(k, x, z) : inConvex(lifts[k - n]!.shape, x, z) ? yOf(lifts[k - n]!) : -Infinity),
+    height: (k, x, z) => (k < n ? fixed.height(k, x, z) : yAt(lifts[k - n]!, x, z)),
     shift(wx, z, y) {
       const x = trueX(wx); let best = -1, h = -Infinity;
-      lifts.forEach((l, i) => { if (!inConvex(l.shape, x, z)) return; const q = yOf(l); if (q <= y + REACH_M && q > h) { h = q; best = i; } });
+      lifts.forEach((l, i) => { const q = yAt(l, x, z); if (q <= y + REACH_M && q > h) { h = q; best = i; } });
       const at = below(wx, z, y), q = height(at, z);
       return (best >= 0 && (q > y + REACH_M || h >= q - LEVEL) ? onSheet(x, first + best) : at) - wx;
     },
   };
   world.floors = floors;
-  world.rides = (wx) => { const i = of(wx); return i >= 0 && liftMoves(def, lifts[i]!, state(), now()); };
+  world.rides = (wx) => { const i = of(wx); return i >= 0 && liftHolds(def, lifts[i]!, state(), now()) && liftMoves(def, lifts[i]!, state(), now()); };
 }

@@ -1,4 +1,4 @@
-import { groundFor, inConvex, trueDx, type DungeonDef, type FixtureDef } from '@frontier/shared';
+import { groundFor, inConvex, liftHolds, liftSheet, sheetOf, trueDx, type DungeonDef, type FixtureDef } from '@frontier/shared';
 import { damage } from '../../sim/combat/damage.ts';
 import { nobody } from '../../sim/combat/model.ts';
 import type { EnemyEntity, PlayerEntity } from '../../sim/entities.ts';
@@ -16,7 +16,7 @@ const ROUND = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, 
 
 /** Nobody falls or runs so far in one tick. */
 const MOVED_M = 9;
-interface Footing { x: number; y: number; z: number; /** The highest he has been since he left the ground; null: he stands. */ top: number | null; firm: { x: number; z: number; yaw: number }; /** When he is brought back, and out of which. */ sunk: { at: number; id: string } | null }
+interface Footing { x: number; y: number; z: number; /** The highest he has been since he left the ground; null: he stands. */ top: number | null; /** The lift he stood on last, and what it costs to fall through it. */ sheet: number; price: number | null; firm: { x: number; z: number; yaw: number }; /** When he is brought back, and out of which. */ sunk: { at: number; id: string } | null }
 const feet = new WeakMap<PlayerEntity, Footing>();
 
 function isFirm(life: DungeonLife, x: number, z: number): boolean {
@@ -30,11 +30,16 @@ function hurt(life: DungeonLife, p: PlayerEntity, share: number, abil: string): 
   damage(life.zone, nobody(p.level), p, { base: amount, coeff: 0, sure: true, school: 'physical', abil, kind: 'direct' });
 }
 
+/** Has what he stood on let go of him? Then it costs what is written there. */
+function priceOf(life: DungeonLife, sheet: number): number | null {
+  const { lifts } = life.def, l = lifts?.[sheet - liftSheet(life.def, 0)]; return l?.costs !== undefined && !liftHolds(life.def, l, life, life.zone.now) ? l.costs : null;
+}
+
 export function runFalls(life: DungeonLife): void {
   if (!life.zone.collision.floors) return;
   const { zone, def } = life, falls = def.falls ?? FALLS;
   for (const p of zone.players.values()) {
-    const m = p.move; let f = feet.get(p); if (!f) feet.set(p, f = { x: m.x, y: m.y, z: m.z, top: null, firm: { x: m.x, z: m.z, yaw: m.yaw }, sunk: null });
+    const m = p.move; let f = feet.get(p); if (!f) feet.set(p, f = { x: m.x, y: m.y, z: m.z, top: null, sheet: 0, price: null, firm: { x: m.x, z: m.z, yaw: m.yaw }, sunk: null });
     // Set down somewhere else since: that was no fall.
     const leapt = Math.abs(trueDx(m.x, f.x)) + Math.abs(m.y - f.y) + Math.abs(m.z - f.z) > MOVED_M; f.x = m.x; f.y = m.y; f.z = m.z;
     if (p.state === 'dead' || leapt || p.aboard) { f.top = null; f.sunk = null; continue; }
@@ -48,8 +53,9 @@ export function runFalls(life: DungeonLife): void {
     const d = def.deeps?.length ? deepAt(life, m.x, m.y, m.z) : undefined;
     if (d) { f.sunk = { at: zone.now + (d.ms ?? BACK_MS), id: d.id }; continue; }
     if (!m.grounded && zone.collision.vents?.(m.x, m.y, m.z)) { f.top = m.y; continue; }
-    if (!m.grounded) { f.top = Math.max(f.top ?? m.y, m.y); continue; }
-    if (f.top !== null) { const down = f.top - m.y - falls.free; f.top = null; if (down > 0) hurt(life, p, Math.min(falls.most, down * falls.per), 'fall'); }
+    if (!m.grounded) { if (f.top === null) f.price = priceOf(life, f.sheet); f.top = Math.max(f.top ?? m.y, m.y); continue; }
+    f.sheet = sheetOf(m.x);
+    if (f.top !== null) { const down = f.top - m.y - falls.free; f.top = null; if (f.price !== null) hurt(life, p, f.price, 'fall'); else if (down > 0) hurt(life, p, Math.min(falls.most, down * falls.per), 'fall'); }
     if (zone.tick % 4 === p.id % 4 && m.dashT <= 0 && !m.on && isFirm(life, m.x, m.z)) f.firm = { x: m.x, z: m.z, yaw: m.yaw };
   }
   if (!def.deeps?.length || zone.tick % 10 !== 0) return;

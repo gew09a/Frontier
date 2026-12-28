@@ -203,6 +203,15 @@ describe('floors that go up and down, and air that carries', () => {
     fitLifts(here, life.def, () => { const m = p.outbox.findLast((q) => q.t === 'dungeon'); return m?.t === 'dungeon' && m.state ? m.state : {}; }, () => world.now);
     run(12_000, () => { expect(here.height(onSheet(-16, sheet()), -20)).toBe(zone.collision.height(onSheet(-16, sheet()), -20)); });
   });
+  it('a sail over a street carries for as long as it is tight, and costs what is written when it lets go', () => {
+    // Between the terrace and the foot of it, six metres up over the lower valley: hauled in by hand, slack after five seconds.
+    const SAIL = { id: 'sail', room: 'valley', shape: [[-18, 0], [-18, -6], [-6, -6], [-6, 0]] as const, levels: { tight: 11, slack: 9.8 }, start: 'slack', loose: ['slack'], seconds: 1, rise: 1.2, costs: 0.05 };
+    const p = enter({ lifts: [SAIL], rules: [{ on: 'winch', do: [{ t: 'lift', lift: 'sail', to: 'tight' }, { t: 'wait', ms: 5000 }, { t: 'lift', lift: 'sail', to: 'slack' }] }] });
+    p.god = false; put(p, -20, -3); goes(p, 0, 0, 200); expect(p.move.y).toBeCloseTo(11, 1); happenNow('winch'); goes(p, 0, 0, 1200); goes(p, 1, 0, 1300); expect(sheetOf(p.move.x)).toBe(sheet());
+    expect(trueX(p.move.x)).toBeGreaterThan(-15); expect(p.move.y).toBeGreaterThan(11.2); goes(p, 0, 0, 2000); expect(p.move.grounded).toBe(true); expect(p.hp).toBe(p.stats.maxHp);
+    const y = p.move.y; let sank = 0; for (let i = 0; i < 60 && p.move.grounded; i++) { goes(p, 0, 0, 50); if (p.move.grounded) sank = y - p.move.y; } expect(sank).toBeGreaterThan(0.6); goes(p, 0, 0, 2000); expect(sheetOf(p.move.x)).toBe(0); expect(p.move.grounded).toBe(true); expect(p.move.y).toBeLessThan(4);
+    expect(1 - p.hp / p.stats.maxHp).toBeCloseTo(0.05, 1); const hp = p.hp; put(p, -20, -3); goes(p, 1, 0, 1500); expect(sheetOf(p.move.x)).toBe(0); expect(p.move.y).toBeLessThan(5); expect(p.hp).toBeGreaterThan(hp * 0.8);
+  });
   it('air out of the floor takes one up, slow air lets one down, and it costs nothing', () => {
     const p = enter({ vents: [{ id: 'flue', x: 5, z: -30, r: 2, from: -10, to: 14, mps: 7 }, { id: 'well', x: 76, z: -45, r: 6, from: 0, to: 30, mps: -5 }] }), top = sheetOfTier(DEF, 'top'); put(p, 5, -30); goes(p, 0, 0, 3000); expect(p.move.y).toBeGreaterThan(12);
     put(p, onSheet(77, top), -51.2); run(100); expect(p.move.y).toBe(14); p.move.y += 1; p.move.grounded = false; let fastest = 0, y = p.move.y; goes(p, 0.4, 0.92, 900); y = p.move.y; for (let i = 0; i < 70; i++) { goes(p, 0, 0, 50); fastest = Math.max(fastest, (y - p.move.y) / 0.05); y = p.move.y; }

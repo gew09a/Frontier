@@ -1,6 +1,7 @@
 import { AIR_ACCEL, AIR_DECEL, FALL_GRAVITY, GRAVITY, GROUND_ACCEL, GROUND_DECEL, INPUT_DT, JUMP_EARLY, JUMP_GRAVITY, JUMP_LATE, JUMP_SPEED, PLAYER_RADIUS, STEP_AIR, STEP_UP } from './constants.ts';
 import { goesUnder, stepDive } from './diving.ts';
 import { stepFlight } from './flight.ts';
+import { trueDx } from './caves/under.ts';
 import { TOUCH, resolveCollisions, standOn, wentOver, type Beneath, type CollisionWorld, type Under } from './world.ts';
 
 /** How somebody gets about. Swimming follows from the water one is in, diving from going under there (see diving.ts); flying is begun and ended (see flight.ts). */
@@ -347,7 +348,7 @@ export function stepMovement(s: MoveState, cmd: MoveCommand, speed: number, worl
   if (s.grounded) {
     const down = s.y - ground;
     // Off a thing one steps down as far as one steps up. Off a cliff one falls, and so one does off a thing.
-    if (s.on ? down > STEP_UP : climb !== undefined && !rides && down > (slides ? SHEER : climb * DROP) * Math.hypot(s.x - wasX, s.z - wasZ) + 0.02) {
+    if (s.on ? down > STEP_UP : climb !== undefined && !rides && down > (slides ? SHEER : climb * DROP) * Math.hypot(trueDx(wasX, s.x), s.z - wasZ) + 0.02) {
       const v = Math.hypot(s.vx, s.vz) || 1;
       s.late = s.on || sureFooted(world, wasX - (s.vx / v) * BEHIND, wasZ - (s.vz / v) * BEHIND) ? JUMP_LATE : 0;
       s.grounded = false; s.vy = 0;
