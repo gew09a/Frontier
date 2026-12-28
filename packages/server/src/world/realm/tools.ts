@@ -4,7 +4,8 @@ import { canLoot, lootCorpse } from '../../sim/combat/loot.ts';
 import { edgeDistance, livingEnemy } from '../../sim/combat/rules.ts';
 import type { PlayerEntity } from '../../sim/entities.ts';
 import type { Zone } from '../../sim/zone.ts';
-import { advance, openGoals } from '../vale/tales.ts';
+import { friendsAt } from '../party/credit.ts';
+import { advance, isShared, openGoals } from '../vale/tales.ts';
 import { sendsHome } from './leavers.ts';
 
 /** What a quest has given somebody to use on an enemy: salt on a body, a name read to somebody who is nearly done walking. */
@@ -35,6 +36,11 @@ export function useTool(zone: Zone, p: PlayerEntity, tale: string, target: numbe
   }
   last.set(p, zone.now);
   advance(p, tale, i);
+  // Whoever lies there has been seen to for all of them, and whoever gives up does so only once.
+  if (isShared(goal)) for (const o of friendsAt(p, e.move.x, e.move.z)) {
+    if (used.get(e)?.has(o.id) || !openGoals(o, 'useOn').some((q) => q.tale.id === tale && q.i === i)) continue;
+    advance(o, tale, i); if (goal.when === 'dead') used.get(e)!.add(o.id);
+  }
   // Whoever has been marked, bottled or called by their name gives up.
   if (goal.when !== 'weak') return;
   die(zone, e, p.id);
