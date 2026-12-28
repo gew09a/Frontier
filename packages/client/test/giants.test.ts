@@ -27,7 +27,7 @@ describe('a giant, drawn', () => {
   it('weighs what she may, near and far, and every corner of her is somewhere', () => {
     for (const f of giants.giantForms()) for (const grade of ['near', 'lean', 'far', 'plain'] as const) {
       const s = wood(f, grade), g = finish(s.build()), { heaps, gaps } = roofOf(f, giants.companyOf(f), 6), leaves = !heaps.length ? null : finish(leafSteps(f, grade === 'plain' ? heaps.filter((h) => h.roof) : heaps, gaps, FOLIAGE[grade]));
-      expect(s.faces + greens + (leaves ? leaves.index!.count / 3 : 0), `${f.giant.id} ${grade}`).toBeLessThan(MAY[grade]); if (process.env.WEIGH) console.log(f.giant.id, grade, s.faces, greens, leaves ? leaves.index!.count / 3 : 0);
+      expect(s.faces + greens + (leaves ? leaves.index!.count / 3 : 0), `${f.giant.id} ${grade}`).toBeLessThan(MAY[grade]);
       for (const q of leaves ? [g, leaves] : [g]) for (const name of ['position', 'normal', 'color']) expect((q.attributes[name]!.array as Float32Array).every(Number.isFinite), `${f.giant.id} ${grade} ${name}`).toBe(true);
       expect(g.boundingSphere!.radius).toBeLessThan(f.giant.high);
     }
