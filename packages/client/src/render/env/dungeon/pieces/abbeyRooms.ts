@@ -4,7 +4,7 @@ import { archStones } from '../../kit/places/masonry.ts';
 import { part, type Prop } from '../../kit/prop.ts';
 import { dice, TAU, type Piece } from './common.ts';
 
-/** What the house is furnished with: tables that have slid, forty beds and one, forty coffins, eleven tombs and one. */
+/** What the house is furnished with: tables that have slid, beds, coffins, a kitchen, a tomb people leave pennies on. */
 const Q = Math.PI / 2;
 const oak: Paint = { c: (f) => (f.g % 5 === 0 ? '#6a5640' : f.g % 3 ? '#4a3c2d' : '#564531'), v: 0.09, top: 0.2, surf: 'timber' }, wetOak: Paint = { c: (f) => (f.g % 4 === 0 ? '#4c4338' : '#393429'), v: 0.09, top: 0.24, surf: 'timber' };
 const linen: Paint = { c: (f) => (f.g % 6 === 0 ? '#9c9784' : '#b5af9b'), v: 0.05, top: 0.14, surf: 'cloth' }, sodden: Paint = { c: (f) => (f.g % 4 === 0 ? '#66685a' : '#7b7b6a'), v: 0.08, top: 0.2, surf: 'cloth' };
