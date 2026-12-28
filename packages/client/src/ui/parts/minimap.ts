@@ -1,6 +1,6 @@
 import { nodesNear } from '@frontier/shared/crafts';
 import { craftStore } from '../../game/craftStore.ts';
-import { NODE_IDS, NODES, PEOPLE, isDungeon, teaches, type PersonId } from '@frontier/shared';
+import { groundOf, onSheet, NODE_IDS, NODES, PEOPLE, isDungeon, teaches, type PersonId } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { div, flagOf, h, keepFocusOut, placeOf, shownOf } from '../dom.ts';
 import { iconClass, shopIcon } from '../icons/index.ts';
@@ -10,6 +10,7 @@ import { spotOfPerson, strangers } from '../map/crowd.ts';
 import { createLiveSheet, type LiveSheet } from '../map/land/sheet.ts';
 import { mapPaper } from '../map/paper.ts';
 import { HALL_K, hallSheet } from '../map/hallPaper.ts';
+import { hallPages, pageWith } from '../map/widePaper.ts';
 import { createMarks, pointOut } from '../map/marks.ts';
 import { toVale, VALE_H, VALE_W } from '../map/valeGeometry.ts';
 import { valePaper } from '../map/valePaper.ts';
@@ -40,7 +41,7 @@ const SHEETS: Readonly<Record<string, Sheet>> = {
 const SVG = 'http://www.w3.org/2000/svg';
 /** One line twice: ink below, and lighter dots on it. */
 function drawnOn(layer: HTMLElement): SVGPathElement[] { const at = document.createElementNS(SVG, 'svg'); at.setAttribute('class', 'mini__way'); layer.append(at); return ['is-ink', 'is-dots'].map((c) => { const e = document.createElementNS(SVG, 'path'); e.setAttribute('class', c); at.append(e); return e; }); }
-const sheetOf = (zone: string): Sheet | null => { if (!isDungeon(zone)) return SHEETS[zone] ?? null; const s = hallSheet(zone); return { paper: () => s.image, w: s.w, h: s.h, k: 0.62, per: HALL_K, to: s.to }; };
+const sheetOf = (zone: string, room?: string): Sheet | null => { if (!isDungeon(zone)) return SHEETS[zone] ?? null; const s = hallSheet(zone, room); return { paper: () => s.image, w: s.w, h: s.h, k: 0.62, per: HALL_K, to: s.to }; };
 
 /**
  * The round map in the corner, north up. One picture of the whole country slides under a hole; marks
@@ -69,10 +70,13 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
   /** The continent has no paper of its own; a piece of it is painted wherever I am. */
   const continent = (): Sheet => { const live = createLiveSheet(); return { paper: () => 'none', w: live.size, h: live.size, to: (x, z) => ({ x: x - live.at.x, y: z - live.at.z }), live }; };
   let sheet: Sheet | null = null, ground: Sheet | null = null, zone = '', nextLand = 0, nextDots = 0, turn = NaN, icon = 'goal', K = OPEN_K;
+  /** In a wide dungeon: the page of the plan I am on. */
+  const pageNow = (): string => { const me = state.me; if (!me || !isDungeon(zone) || hallPages(zone).length < 2) return ''; const r = groundOf(zone).roomAt(onSheet(me.x, me.sheet), me.z)?.id; return r === undefined ? page : pageWith(zone, r).id; };
+  let page = '';
   const enter = (z: string) => {
-    zone = z;
+    zone = z; page = pageNow();
     ground?.live?.canvas.remove();
-    sheet = sheetOf(z) ?? (z === 'continent' ? (ground ??= continent()) : null);
+    sheet = sheetOf(z, isDungeon(z) ? [...hallPages(z).find((p) => p.id === page)?.rooms ?? []][0] : undefined) ?? (z === 'continent' ? (ground ??= continent()) : null);
     shown(sheet !== null);
     if (!sheet) return;
     K = sheet.k ?? OPEN_K;
@@ -188,7 +192,7 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
     update(_dt, now) {
       const me = state.me;
       if (!me) return;
-      if ((state.zone ?? '') !== zone) enter(state.zone ?? '');
+      if ((state.zone ?? '') !== zone || (now >= nextDots && pageNow() !== page)) enter(state.zone ?? '');
       if (!sheet) return;
       if (now >= nextLand) {
         nextLand = now + LAND_MS;

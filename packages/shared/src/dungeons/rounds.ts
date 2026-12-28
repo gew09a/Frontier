@@ -1,6 +1,7 @@
 import { onSheet, sheetOf, trueDx, trueX } from '../caves/under.ts';
 import { NOWHERE, cellAt, growField, startField, straightWay, wayPoint, type NavGrid } from './nav.ts';
-import type { Pt, RoundDef } from './types.ts';
+import type { Doing } from '../data/pastimes.ts';
+import type { FolkDef, Pt, RoundDef } from './types.ts';
 
 /**
  * The way of a round, worked out once: where somebody is follows from how far he has gone. Nobody on it has to find his way, get past
@@ -57,3 +58,29 @@ export function onTrack(t: Track, u: number, out: OnTrack, aside = 0): OnTrack {
   out.x = onSheet(trueX(p[0]) + dx * f + nz * aside, sheetOf((f < 0.5 ? p : q)[0])); out.z = p[1] + dz * f - nx * aside; out.yaw = Math.atan2(nx, nz);
   return out;
 }
+
+// ── Those who are only there to be looked at ──
+
+export interface FolkNow extends OnTrack { /** Goes, or stands and does this. */ walks: boolean; doing: Doing | null }
+const folkTracks = new WeakMap<FolkDef, Track>();
+/** m/s of somebody who has all day. */
+const STROLL = 1.2;
+/**
+ * Where somebody who is nobody's enemy is at this moment, and what he is at. Nobody tells: it follows from the time since the copy was made,
+ * so everybody sees him in the same place, and he costs the server nothing. Corner to corner in a straight line. `out` is overwritten.
+ */
+export function folkAt(f: FolkDef, since: number, out: FolkNow): FolkNow {
+  out.x = f.x; out.z = f.z; out.yaw = f.yaw ?? 0; out.walks = false; out.doing = f.doing ?? null; if (!f.round) return out;
+  let t = folkTracks.get(f); if (!t) folkTracks.set(f, t = layTrack(f.round));
+  if (t.whole <= 0) return out;
+  const pace = f.round.pace ?? STROLL, whole = (t.whole / pace) * 1000 + t.stops.reduce((s, q) => s + (q.stop.ms ?? 0), 0), start = ((f.round.at ?? 0) / pace) * 1000;
+  let left = (((since + start) % whole) + whole) % whole, u = 0;
+  for (const { u: at, stop } of t.stops) {
+    const go = ((at - u) / pace) * 1000; if (left < go) break;
+    left -= go; u = at; const ms = stop.ms ?? 0; if (left < ms) { onTrack(t, at, out); out.walks = false; out.doing = stop.doing ?? f.doing ?? null; return out; }
+    left -= ms;
+  }
+  onTrack(t, u + (left / 1000) * pace, out); out.walks = true; out.doing = null; return out;
+}
+/** Is he there at all, by what has happened? */
+export const folkIsThere = (f: FolkDef, has: (event: string) => boolean): boolean => (!f.waits || f.waits.split('+').every(has)) && !(f.until && f.until.split('+').every(has));

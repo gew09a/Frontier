@@ -30,8 +30,8 @@ export interface BossRun {
   adds: Set<number>;
   arena: ReadonlySet<string>;
   startedAt: number;
-  /** Gates that stood open and are shut for the fight; null until it is sealed. */
-  sealed: string[] | null;
+  /** Gates that are held shut for the fight; null until it is sealed. And how each of them is to stand when it is over: as it stood, or as somebody has asked for in the meantime. */
+  sealed: string[] | null; wanted: Map<string, boolean>;
   enraged: boolean;
   going: { x: number; z: number; yaw: number | null; until: number } | null;
   twin: TwinRun;
@@ -45,7 +45,7 @@ const SEAL_AFTER_MS = 5000;
 
 export function createBosses(life: DungeonLife): void {
   for (const def of life.def.bosses) {
-    const run: BossRun = { def, fight: noFight(), state: 'up', entity: null, attempt: 0, phase: 0, again: [], adds: new Set(), arena: new Set(def.arena ?? [def.room]), startedAt: 0, sealed: null, enraged: false, going: null, twin: { id: null, knees: null }, carry: null, charging: false };
+    const run: BossRun = { def, fight: noFight(), state: 'up', entity: null, attempt: 0, phase: 0, again: [], adds: new Set(), arena: new Set(def.arena ?? [def.room]), startedAt: 0, sealed: null, wanted: new Map(), enraged: false, going: null, twin: { id: null, knees: null }, carry: null, charging: false };
     life.bosses.set(def.id, run);
     if (!def.waits) placeBoss(life, run);
   }
@@ -93,8 +93,7 @@ function clear(life: DungeonLife, run: BossRun): void {
   dropHazards(life, run);
   calmWaters(life, run);
   calmLifts(life, run);
-  for (const g of run.sealed ?? []) life.setGate(g, true);
-  run.sealed = null;
+  const held = run.sealed ?? []; run.sealed = null; for (const g of held) life.setGate(g, run.wanted.get(g) ?? true);
   life.version++;
 }
 
@@ -184,7 +183,7 @@ function seal(life: DungeonLife, run: BossRun): void {
   for (const p of out) bringIn(life, run, p, e);
   // He has run out after somebody: with them back inside he turns round.
   if (!isInside(run, life, e)) return;
-  run.sealed = gates.filter((g) => life.open.has(g));
+  run.wanted = new Map(gates.map((g) => [g, life.open.has(g)])); run.sealed = [...gates];
   for (const g of run.sealed) life.setGate(g, false);
 }
 /** Just inside the nearest of the doors. */
@@ -194,6 +193,11 @@ function bringIn(life: DungeonLife, run: BossRun, p: PlayerEntity, e: EnemyEntit
   let at = { x: e.home.x, z: e.home.z };
   for (let s = 2; s < d; s += 1) { const x = onSheet(fx + (dx / d) * s, sheet), z = fz + (dz / d) * s; if (run.arena.has(ground.roomAt(x, z)?.id ?? '') && life.free(x, z)) { at = { x: x + (dx / d) * 1.2, z: z + (dz / d) * 1.2 }; break; } }
   teleportPlayer(zone, p, at.x, at.z, Math.atan2(dx, dz));
+}
+/** A rule or a lift wants a gate open or shut. While a fight holds it, it only leaves word. */
+export function askGate(life: DungeonLife, id: string, open: boolean): void {
+  for (const run of life.bosses.values()) if (run.sealed?.includes(id)) { run.wanted.set(id, open); return; }
+  life.setGate(id, open);
 }
 /** So near to a shut door, for so long, from outside. */
 const KNOCKS_M = 1.9, KNOCKS_MS = 700;

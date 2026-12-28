@@ -180,7 +180,7 @@ export function createHotbar(ui: Ui, bar: HTMLElement, interrupt: InterruptWatch
     if (s.wasCooling && !sweep.cooling && known) animate(s.ring, ui.calm ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'scale(.86)' }, { opacity: 0, transform: 'scale(1.42)' }], 420);
     s.wasCooling = sweep.cooling;
     s.poor(known && (def.cost > self.res || (def.needsPet === true && self.pet === null)));
-    s.far(known && outOfRange(def, me, state.target));
+    s.far(known && outOfRange(def, me, state.target, state.zoneDef));
     s.queued(state.queued === id);
     s.on(s.toggles !== null && hasAura(me.auras, s.toggles));
     s.boon(def.using.length > 0 && !sweep.cooling);

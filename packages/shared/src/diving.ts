@@ -51,6 +51,13 @@ export function apart(a: Placed, b: Placed): number {
   return Math.hypot(dx, b.y - a.y, dz);
 }
 
+/** Where height counts a blow reaches so far up and down: a stair, a kerb, somebody in the air, and nobody on the gallery over it. */
+export const LEVEL_M = 3;
+/** What reaches no further than this is a blow, and no shot. */
+export const CLOSE_M = 6;
+/** Whether something of that range gets there as far as height goes. `counts`: is this a place where floors lie one over the other. */
+export const levelWith = (counts: boolean, range: number, ay: number, by: number): boolean => !counts || range > CLOSE_M || Math.abs(ay - by) <= LEVEL_M;
+
 const beneath = (world: CollisionWorld): Beneath => world.under ?? (world as Beneath);
 /** Set by `ceiling`: there are boards overhead, and no way up. */
 let covered = false;

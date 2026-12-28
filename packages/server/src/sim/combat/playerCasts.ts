@@ -1,4 +1,4 @@
-import { AURAS, GCD_MS, INPUT_RATE, SLIDE_CAST_MS, SPELL_QUEUE_MS, empowering, hasted, needsAgreement, resolveAbility, type Ability, type AbilityDef, type CastFailReason } from '@frontier/shared';
+import { CLOSE_M, AURAS, GCD_MS, INPUT_RATE, SLIDE_CAST_MS, SPELL_QUEUE_MS, empowering, hasted, needsAgreement, resolveAbility, type Ability, type AbilityDef, type CastFailReason } from '@frontier/shared';
 import { finishWork } from '../../world/interact.ts';
 import { getOff } from '../../world/riding.ts';
 import type { CastIntent } from '../control.ts';
@@ -9,7 +9,7 @@ import { dropPeacefulAuras, spendAuras } from './auras.ts';
 import { houndOf } from './companions.ts';
 import { fireAbility } from './effects.ts';
 import { gainResource } from './resources.ts';
-import { onLevel, CLOSE_M, hadInSight, inPlayerRange, livingEnemy, livingPlayer } from './rules.ts';
+import { onLevel, hadInSight, inPlayerRange, livingEnemy, livingPlayer } from './rules.ts';
 import { settleSwing, stopCasting } from './stopCasting.ts';
 
 /**

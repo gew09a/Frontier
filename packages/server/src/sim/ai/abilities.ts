@@ -1,6 +1,6 @@
-import { xFor, ENEMY_ABILITIES, INTERP_DELAY_MS, type EnemyAbilityDef } from '@frontier/shared';
+import { CLOSE_M, xFor, ENEMY_ABILITIES, INTERP_DELAY_MS, type EnemyAbilityDef } from '@frontier/shared';
 import { emitFire, fireAbility, leapAt, runSelfEffects } from '../combat/effects.ts';
-import { onLevel, CLOSE_M, canSee, edgeDistance, livingPlayer, snapshotAttacker } from '../combat/rules.ts';
+import { onLevel, canSee, edgeDistance, livingPlayer, snapshotAttacker } from '../combat/rules.ts';
 import { stopCasting } from '../combat/stopCasting.ts';
 import { commitTelegraphs, startTelegraphs } from '../combat/telegraphs.ts';
 import { round2, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';

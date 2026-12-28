@@ -135,6 +135,8 @@ export interface DungeonLife {
   dispose(): void;
 }
 
+/** So much air over somebody, and he stands in a space one sees across from end to end, whatever its roof is made of. */
+const GREAT_M = 15;
 /** Enemies of one dungeon chase a handful of players at most: this many fields are kept, for as long as the doors stay as they are. */
 const FIELDS = 16, REACH_M = 120;
 /** The ways of each dungeon as it is when somebody comes in: worked out once, however many copies there are. */
@@ -195,7 +197,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     use: (p, e, at) => useFixture(life, p, e, at),
     finished: (p, e) => finishFixture(life, p, e),
     meta: (p, e) => metaOfFixture(life, p, e),
-    outside: (e) => zone.sleeps && ground.roomAt(e.move.x, e.move.z)?.roof === 'open',
+    outside(e) { const r = zone.sleeps ? ground.roomAt(e.move.x, e.move.z) : null; return r !== null && (r.roof === 'open' || r.roof === 'water' || r.top - e.move.y > GREAT_M); },
     free: (x, z) => isFree(nav, x, z),
     stands(x, z) {
       if (!ground.inside(x, z)) return false;
@@ -283,7 +285,7 @@ function roomSpot(def: DungeonDef, room: string): { x: number; z: number; yaw: n
 
 /** Dev: whatever bars the way to this room is dealt with, bosses in the order they are written, each with the levers that come after it. */
 function clearBefore(life: DungeonLife, at: { x: number; z: number }): void {
-  const ground = groundFor(life.def), start = life.def.checkpoints[0]!, within = (): boolean => wayLength(navField(buildNav(life.zone.collision, ground.inside, 0.5, true), at.x, at.z, 600), start.x, start.z) < Infinity;
+  const ground = groundFor(life.def), start = life.def.checkpoints[0]!, within = (): boolean => wayLength(navField(buildNav(life.zone.collision, ground.inside, 0.5, true), at.x, at.z, 2400), start.x, start.z) < Infinity;
   const use = (f: FixtureDef): void => { life.used.add(f.id); happen(life, `use:${f.id}`); runPending(life); for (const id in life.pools) { const p = life.pools[id]!; if (!p.told) { p.start = p.end = 0; p.from = p.to; p.told = true; happen(life, `pool:${id}:${p.level}`); runPending(life); } } };
   for (const b of life.def.bosses.filter((x) => !x.optional && !x.last)) {
     if (within()) break;

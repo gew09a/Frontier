@@ -74,7 +74,7 @@ export interface Session {
   readonly world: CollisionWorld | null;
   readonly connection: Connection;
   /** Position in the last authoritative state, for debugging. */
-  readonly confirmed: { x: number; z: number };
+  readonly confirmed: { x: number; y: number; z: number; /** On which floor, where one lies over another. */ sheet: number };
 }
 
 const PING_MS = 1000;
@@ -94,7 +94,7 @@ export function createSession(d: SessionDeps): Session {
   /** Of the dungeon I am in. A new one for every visit, and for every jump inside. */
   let halls: DungeonCollision | null = null;
   let sceneSent = false;
-  const confirmed = { x: 0, z: 0 };
+  const confirmed = { x: 0, y: 0, z: 0, sheet: 0 };
   let nextPing = 0;
   let pings = 0;
 
@@ -232,7 +232,7 @@ export function createSession(d: SessionDeps): Session {
       if (m.self.bar) bus.emit({ e: 'local:bar' });
     }
     prediction.reconcile(m.move);
-    confirmed.x = trueX(m.move.x); confirmed.z = m.move.z;
+    confirmed.x = trueX(m.move.x); confirmed.y = m.move.y; confirmed.z = m.move.z; confirmed.sheet = sheetOf(m.move.x);
     if (m.ev) {
       for (const ev of m.ev) {
         // Things happen where they truly are, for whoever draws and plays them.

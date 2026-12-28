@@ -6,6 +6,7 @@ import { trueDx } from '../caves/under.ts';
 import { createCollisionWorld, resolveCollisions, type CollisionWorld } from '../world.ts';
 import { gateColliderFor, groundFor, placed, playedOf, rulesOf } from './index.ts';
 import { buildNav, cellAt, cellsRound, floodNav, navField, wayLength } from './nav.ts';
+import type { Tier } from './ground.ts';
 import { membersFor, postOf, wonBy } from './packs.ts';
 import { DUNGEON_MAX_PLAYERS } from './scaling.ts';
 import type { Act, ClockPhase, DungeonDef, Pt, Rule } from './types.ts';
@@ -51,6 +52,10 @@ export function checkDungeon(written: DungeonDef): string[] {
     if (l.by) { const c = clocks.get(l.by.clock); if (!c) say(`lift ${l.id} goes by unknown clock ${l.by.clock}`); for (const [p, to] of Object.entries(l.by.at)) { if (c && !c.phases.some((q) => q.id === p)) say(`lift ${l.id}: clock ${c.id} has no ${p}`); if (!(to in l.levels)) say(`lift ${l.id} goes to unknown ${to}`); } }
     for (const k of l.loose ?? []) if (!(k in l.levels)) say(`lift ${l.id} is loose at unknown ${k}`); if (l.rise && l.shape.length !== 4) say(`lift ${l.id} leans, and has not four corners`);
     for (const [at, list] of Object.entries(l.gates ?? {})) { if (!(at in l.levels)) say(`lift ${l.id}: gates at unknown ${at}`); for (const g of list) if (!gates.has(g)) say(`lift ${l.id}: unknown gate ${g}`); }
+  }
+  for (const f of def.folk ?? []) {
+    if (!rooms.has(f.room)) say(`${f.id} is in unknown room ${f.room}`); if (!g.inside(f.x, f.z)) say(`${f.id} is outside of the building`);
+    f.round?.line.forEach(([x, z], i) => { if (!g.inside(x, z)) say(`corner ${i} of the round of ${f.id} is outside of the building`); }); if (f.round?.halts || f.round?.stops?.some((s) => s.until || s.word)) say(`${f.id} is only drawn: he waits for no clock and says no word`);
   }
   for (const h of def.hiding?.by ?? []) if (!def.props.some((p) => p.kind === h)) say(`nobody can hide beside a ${h}: there is none`);
 
@@ -130,6 +135,7 @@ export function checkDungeon(written: DungeonDef): string[] {
   for (const f of def.fixtures) { event(f.needs, f.id); event(f.waits, f.id); }
   for (const p of def.packs) event(p.waits, p.id);
   for (const b of def.bosses) event(b.waits, b.id);
+  for (const s of lowPlaces(def)) say(s);
   if (bad.length > 0) return bad;
 
   // ── Can it be played? ──
@@ -141,12 +147,32 @@ export function checkDungeon(written: DungeonDef): string[] {
   return bad;
 }
 
+/** Under a floor one needs room for a head and an eye behind it. Where two floors meet it is lower, but only for the last few steps. */
+const HEADROOM_M = 3, MEETS_M = 6;
+function lowPlaces(def: DungeonDef): string[] {
+  const { tiers } = groundFor(def); if (tiers.length < 2) return [];
+  const low = new Map<string, { n: number; x: number; z: number; gap: number }>();
+  tiers.forEach((a, i) => tiers.forEach((b, j) => {
+    if (j <= i) return;
+    const x0 = Math.floor(Math.max(a.bounds.minX, b.bounds.minX)), x1 = Math.min(a.bounds.maxX, b.bounds.maxX), z0 = Math.floor(Math.max(a.bounds.minZ, b.bounds.minZ)), z1 = Math.min(a.bounds.maxZ, b.bounds.maxZ), tight: [number, number, number][] = [], meet: [number, number][] = [];
+    for (let x = x0 + 0.5; x < x1; x++) for (let z = z0 + 0.5; z < z1; z++) { if (!a.inside(x, z) || !b.inside(x, z)) continue; const gap = Math.abs(a.height(x, z) - b.height(x, z)); if (gap < 0.7) meet.push([x, z]); else if (gap < HEADROOM_M) tight.push([x, z, gap]); }
+    // Where a floor begins on the line at which another ends, they share no square metre: the ground beside the line counts as well.
+    const joined = (x: number, z: number): boolean => { for (let r = 1; r <= MEETS_M; r++) for (let k = 0; k < 12; k++) { const px = x + Math.sin(k * 0.5236) * r, pz = z + Math.cos(k * 0.5236) * r, ia = a.inside(px, pz), ib = b.inside(px, pz); if (ia !== ib && Math.abs((ia ? a : b).height(px, pz) - (ia ? b : a).height(x, z)) < 1.2 + r * 0.9 && meetsBeside(ia ? a : b, ia ? b : a, px, pz)) return true; } return meet.some(([mx, mz]) => Math.hypot(mx - x, mz - z) < MEETS_M); };
+    for (const [x, z, gap] of tight) { if (joined(x, z)) continue; const key = `${a.id} and ${b.id}`, l = low.get(key); if (!l) low.set(key, { n: 1, x, z, gap }); else { l.n++; if (gap < l.gap) Object.assign(l, { x, z, gap }); } }
+  }));
+  return [...low].filter(([, l]) => l.n > 3).map(([key, l]) => `${key} lie ${l.gap.toFixed(1)} m over one another at ${l.x.toFixed(0)}, ${l.z.toFixed(0)} (${l.n} m2 lower than ${HEADROOM_M} m)`);
+}
+/** Is there ground of the other one within a step and a half, level with this? */
+function meetsBeside(here: Tier, other: Tier, x: number, z: number): boolean { const y = here.height(x, z); for (let k = 0; k < 8; k++) { const px = x + Math.sin(k * 0.7854) * 1.4, pz = z + Math.cos(k * 0.7854) * 1.4; if (other.inside(px, pz) && Math.abs(other.height(px, pz) - y) < 1.5) return true; } return false; }
+
 /** Everything that can be got at from the entrance is done, whatever that opens is opened, and so on until nothing new happens. */
 export function playThrough(written: DungeonDef): { done: Set<string>; rooms: Set<string>; order: string[] } {
   const def = playedOf(written), g = groundFor(def), open = new Set(startsOpen(def)), done = new Set<string>(), rooms = new Set<string>(), order: string[] = [], start = def.checkpoints[0]!;
   const happens = (e: string): void => { if (done.has(e)) return; done.add(e); order.push(e); };
   const has = (e: string | undefined): boolean => !e || e.split('+').every((x) => done.has(x));
   const fired = new Set<Rule>();
+  /** Where a rope, a hatch or a basket has set him down: from there he goes on as from the door. */
+  const landed = new Set<string>();
   // The middle, or somewhere near a corner: another floor may lie on the middle.
   const spots = (shape: readonly Pt[], tier?: string): Pt[] => { const cx = shape.reduce((s, p) => s + p[0], 0) / shape.length, cz = shape.reduce((s, p) => s + p[1], 0) / shape.length; return [[cx, cz] as Pt, ...shape.map(([px, pz]): Pt => [px + (cx - px) * 0.12, pz + (cz - pz) * 0.12])].map(([x, z]): Pt => [placed(def, { x, ...(tier ? { tier } : {}) }), z]); };
   const places = [...def.floors.map((f) => ({ room: f.room, at: spots(f.shape, f.tier) })), ...(def.lands ?? []).flatMap((l) => [{ room: l.room, at: spots(l.outline, l.tier) }, ...(l.places ?? []).map((p) => ({ room: p.room, at: spots(p.shape, l.tier) }))])];
@@ -154,15 +180,16 @@ export function playThrough(written: DungeonDef): { done: Set<string>; rooms: Se
     again = false;
     const world = dungeonWorld(def, open), nav = buildNav(world, g.inside, 0.62, true), from = cellAt(nav, start.x, start.z), before = done.size;
     // From where one starts to everywhere: the field runs toward a goal, so the links are asked the other way round by going out from the start.
-    const reach = floodNav(nav, from), can = (x: number, z: number, r: number): boolean => cellsRound(nav, x, z, r).some((k) => reach[k] && Math.abs(nav.y[k]! - g.height(x, z)) < 2);
+    const reach = floodNav(nav, from); for (const m of landed) floodNav(nav, cellAt(nav, def.marks[m]!.x, def.marks[m]!.z)).forEach((v, k) => { if (v) reach[k] = 1; });
+    const can = (x: number, z: number, r: number): boolean => cellsRound(nav, x, z, r).some((k) => reach[k] && Math.abs(nav.y[k]! - g.height(x, z)) < 2);
     for (const f of places) {
       if (rooms.has(f.room) || !f.at.some(([x, z]) => g.roomAt(x, z)?.id === f.room && can(x, z, 1))) continue;
       rooms.add(f.room); happens(`enter:${f.room}`);
     }
     for (const p of def.packs) if (has(p.waits) && can(p.x, p.z, 1)) happens(`pack:${p.id}:down`);
-    for (const f of def.fixtures) if (has(f.waits) && has(f.needs) && can(f.x, f.z, 2)) happens(`use:${f.id}`);
+    for (const f of def.fixtures) if (has(f.waits) && has(f.needs) && can(f.x, f.z, 2)) { happens(`use:${f.id}`); if (f.leads && def.marks[f.leads] && !landed.has(f.leads)) { landed.add(f.leads); again = true; } }
     for (const b of def.bosses) if (has(b.waits) && can(b.x, b.z, 1)) happens(`boss:${b.id}:down`);
-    for (const r of def.rules) if (!fired.has(r) && has(r.on)) { fired.add(r); again = true; for (const a of r.do) { if (a.t === 'gate') { if (a.open) open.add(a.id); else open.delete(a.id); } else if (a.t === 'water') happens(`pool:${a.pool}:${a.level}`); } }
+    for (const r of def.rules) if (!fired.has(r) && has(r.on)) { fired.add(r); again = true; for (const a of r.do) { if (a.t === 'gate') { if (a.open) open.add(a.id); else open.delete(a.id); } else if (a.t === 'water') happens(`pool:${a.pool}:${a.level}`); else if (a.t === 'word') happens(a.word); } }
     if (done.size > before) again = true;
   }
   return { done, rooms, order };

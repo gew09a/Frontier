@@ -52,13 +52,13 @@ for (const step of steps) {
     else if (k === 'eval') console.log(JSON.stringify(await run(v)));
     else if (k === 'until') await page.waitForFunction(`((d) => (${v}))(window.__GAME_DEBUG__)`, null, { timeout: 120_000 });
     else if (k === 'pilot' || k === 'hike') {
-      // pilot:minutes : somebody plays the dungeon one stands in, to its end, with a picture of every boss. hike:site : on foot across the land to it.
-      const minutes = k === 'hike' ? 25 : Number(v || 30), t0 = Date.now(), pictured = new Set();
-      await page.evaluate(async ([at, what, arg]) => { const m = await import(/* @vite-ignore */ at), d = window.__GAME_DEBUG__; if (what === 'hike') m.hike(d, arg); else m.delve(d); }, [`/@fs${new URL('./pilot.ts', import.meta.url).pathname}`, k, v]);
+      // pilot:minutes : somebody plays the dungeon one stands in, to its end, with a picture of every boss. pilot:minutes;goal;goal : along these (tests/bots/routes.ts), with a picture at each. hike:site : on foot across the land to it.
+      const [mins, ...line] = k === 'pilot' ? v.split(';') : [], minutes = k === 'hike' ? 25 : Number(mins || 30), t0 = Date.now(), pictured = new Set();
+      await page.evaluate(async ([at, what, arg, line]) => { const m = await import(/* @vite-ignore */ at), d = window.__GAME_DEBUG__; if (what === 'hike') m.hike(d, arg); else m.delve(d, line.length ? { route: line } : {}); }, [`/@fs${new URL('./pilot.ts', import.meta.url).pathname}`, k, v, line]);
       for (let last = '';;) {
         await page.waitForTimeout(4000);
         const f = await page.evaluate(() => { const q = window.__PILOT__, d = window.__GAME_DEBUG__, p = d.player; return { goal: q.goal, done: q.done, deaths: q.deaths, note: q.note, legs: q.legs, hp: p ? Math.round((p.hp / p.maxHp) * 100) : 0, at: p ? [Math.round(p.x), Math.round(p.z)] : null, fps: Math.round(d.fps * 10) / 10, fight: Object.entries(d.dungeon?.bosses ?? {}).find(([, s]) => s === 'fight')?.[0] }; });
-        if (f.goal !== last) { last = f.goal; const l = f.legs.at(-1); if (l) console.log(`  ${l.goal.padEnd(18)} ${String(l.seconds).padStart(4)} s  low ${Math.round(l.low * 100)} %${l.deaths ? `  ${l.deaths} deaths` : ''}`); }
+        if (f.goal !== last) { last = f.goal; const l = f.legs.at(-1); if (l) console.log(`  ${l.goal.padEnd(18)} ${String(l.seconds).padStart(4)} s  low ${Math.round(l.low * 100)} %${l.deaths ? `  ${l.deaths} deaths` : ''}`); if (l && line.length) await picture(`line_${f.legs.length}`); }
         if (process.env.V) console.log(`    ${((Date.now() - t0) / 1000).toFixed(0)} s ${f.goal} ${f.note} hp ${f.hp} at ${f.at} fps ${f.fps}`);
         if (f.fight && !pictured.has(f.fight)) { pictured.add(f.fight); await page.waitForTimeout(9000); await picture(`pilot_${f.fight}`); }
         if (f.done || Date.now() - t0 > minutes * 60_000) { console.log(f.done ? `THROUGH after ${((Date.now() - t0) / 60_000).toFixed(1)} min, ${f.deaths} deaths` : `not through: ${f.goal}, ${f.note}`); break; }

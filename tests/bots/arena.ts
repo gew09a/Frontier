@@ -1,6 +1,6 @@
 import {
   INPUT_RATE, SANDBOX, TICK_MS,
-  type CastFailReason, type ClassId, type DungeonId, type EnemyId, type EnemySpawn, type GameEvent, type ServerMsg, type WireCommand, type ZoneDef,
+  type CastFailReason, type ClassId, type DungeonId, type EnemyId, type EnemySpawn, type GameEvent, type ServerMsg, type WireCommand, type ZoneDef, trueDx,
 } from '@frontier/shared';
 import { enqueueCommands, queueAction, type ActionIntent } from '../../packages/server/src/sim/control.ts';
 import type { EnemyEntity, PlayerEntity } from '../../packages/server/src/sim/entities.ts';
@@ -86,7 +86,7 @@ export function createArena(zoneDef: ZoneDef, seed = 1, options: WorldOptions = 
         if (e) input.yaw = Math.atan2(e.move.x - p.move.x, e.move.z - p.move.z);
       },
       walkTo(tx, tz) {
-        const dx = tx - p.move.x, dz = tz - p.move.z, d = Math.hypot(dx, dz);
+        const dx = trueDx(p.move.x, tx), dz = tz - p.move.z, d = Math.hypot(dx, dz);
         if (d < 0.1) { sim.halt(); return d; }
         input.mx = dx / d; input.mz = dz / d;
         return d;

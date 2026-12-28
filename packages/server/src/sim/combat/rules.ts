@@ -1,4 +1,4 @@
-import { MOUTH_REACH, UNDER_M, joined, sheetOf, theMouths, trueDx, trueX, CLASSES, DIVING, INTERP_DELAY_MS, RANGE_TOLERANCE, SWIM_DEPTH, WEAK_BELOW, apart, lineOfSightBlocked, talentMods, type TargetState } from '@frontier/shared';
+import { MOUTH_REACH, UNDER_M, joined, sheetOf, theMouths, trueDx, trueX, CLASSES, DIVING, INTERP_DELAY_MS, LEVEL_M, RANGE_TOLERANCE, SWIM_DEPTH, WEAK_BELOW, apart, lineOfSightBlocked, talentMods, type TargetState } from '@frontier/shared';
 import { isAloft, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
 import { around, type Zone } from '../zone.ts';
 import { PLAIN_ATTACKER, type Attacker } from './model.ts';
@@ -26,10 +26,6 @@ export const livingEnemy = (zone: Zone, id: number | null): EnemyEntity | null =
 export const distance = (a: Entity, b: Entity): number => apart(a.move, b.move);
 /** How high the middle of a circle lies that comes from this one or lands on it: only whoever is under water has a height of his own, and everybody in a place where height counts. */
 export const heightOf = (zone: Zone, e: Entity): number | undefined => (e.move.mode === DIVING || zone.collision.floors ? e.move.y : undefined);
-/** Where height counts a blow reaches so far up and down: a stair, a kerb, somebody in the air, and nobody on the gallery over it. */
-export const LEVEL_M = 3;
-/** What reaches no further than this is a blow, and no shot. */
-export const CLOSE_M = 6;
 export const onLevel = (zone: Zone, a: { move: { y: number } }, b: { move: { y: number } }): boolean => !zone.collision.floors || Math.abs(a.move.y - b.move.y) <= LEVEL_M;
 /** Range is measured to the target's edge, so big enemies are not harder to reach. */
 export const edgeDistance = (from: Entity, to: Entity): number => distance(from, to) - to.radius;

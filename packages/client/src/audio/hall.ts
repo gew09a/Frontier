@@ -1,4 +1,4 @@
-import { DUNGEONS, groundOf, isWet, poolLevel, trapNow, type WireDungeon } from '@frontier/shared';
+import { DUNGEONS, groundOf, isWet, onSheet, poolLevel, trapNow, type WireDungeon } from '@frontier/shared';
 import type { GameContext } from '../contracts.ts';
 import { outOfDoors } from './ambience.ts';
 import type { SoundName } from './bank.ts';
@@ -70,7 +70,7 @@ export function createHall(ctx: GameContext, mix: Mixer, random: () => number = 
     },
     update(dt) {
       const d = state.dungeon, me = state.me;
-      const room = d && me ? ROOMS[groundOf(d.id).roomAt(me.x, me.z)?.sound ?? 'drip'] ?? ROOMS.drip! : me?.sheet && outOfDoors(me.x, me.z) > CAVE_FROM_M ? CAVE : null, fight = d !== null && Object.values(d.bosses).includes('fight');
+      const room = d && me ? ROOMS[groundOf(d.id).roomAt(onSheet(me.x, me.sheet), me.z)?.sound ?? 'drip'] ?? ROOMS.drip! : me?.sheet && outOfDoors(me.x, me.z) > CAVE_FROM_M ? CAVE : null, fight = d !== null && Object.values(d.bosses).includes('fight');
       for (const n of BEDS) {
         const want = !room ? 0 : n === 'dread' ? (fight ? 1 : 0) : (room.beds[n] ?? 0) * (fight ? 0.6 : 1);
         level[n] += (want - level[n]) * Math.min(1, dt * (n === 'dread' && fight ? 1.6 : 0.8));

@@ -1,5 +1,5 @@
 import { inConvex, liftHeight, liftMoves, sheetOf, liftSheet, trueX, type Act, type LiftDef, type WireLift } from '@frontier/shared';
-import type { BossRun } from './bosses.ts';
+import { askGate, type BossRun } from './bosses.ts';
 import type { DungeonLife } from './life.ts';
 import { happen, perform } from './script.ts';
 
@@ -16,7 +16,7 @@ export function sendLift(life: DungeonLife, id: string, level: string, seconds?:
   leavesFrom(life, def, l.level, level); life.version++;
 }
 /** What is open here and there stays open: it only goes a hand's breadth. */
-function leavesFrom(life: DungeonLife, def: LiftDef, was: string, to: string): void { const stay = def.gates?.[to] ?? [], had = def.gates?.[was] ?? []; for (const g of gatesOf(def)) if (!(stay.includes(g) && had.includes(g))) life.setGate(g, false); }
+function leavesFrom(life: DungeonLife, def: LiftDef, was: string, to: string): void { const stay = def.gates?.[to] ?? [], had = def.gates?.[was] ?? []; for (const g of gatesOf(def)) if (!(stay.includes(g) && had.includes(g))) askGate(life, g, false); }
 
 /** Somebody pulls the cord: it comes, or it goes with whoever gets in. While it goes nobody is listening. */
 export function pullCord(life: DungeonLife, act: Extract<Act, { t: 'cord' }>): void {
@@ -40,7 +40,7 @@ export function runLifts(life: DungeonLife): void {
     }
     if (liftMoves(life.def, def, life, zone.now)) { const y = liftHeight(life.def, def, life, zone.now); for (const e of zone.enemies.values()) if (e.move.grounded && sheetOf(e.move.x) === sheet && inConvex(def.shape, trueX(e.move.x), e.move.z)) e.move.y = y; }
     if (l.told || zone.now < l.end) return;
-    l.told = true; for (const g of def.gates?.[l.level] ?? []) life.setGate(g, true);
+    l.told = true; for (const g of def.gates?.[l.level] ?? []) askGate(life, g, true);
     happen(life, `lift:${def.id}:${l.level}`);
   });
 }
