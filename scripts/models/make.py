@@ -42,10 +42,8 @@ part('frieze_0', (2.0, .34, .16), f.frieze, f.paint_frieze, (4, 1, 1), .006, fac
 part('fret_0', (1.6, .26, .06), lambda q, b, s: f.frieze(q, b, s, True), lambda *a: f.paint_frieze(*a, True), (4, 1, 1), .005, faces='YZy', caps='Xx', seed=142)
 part('corbel_0', (.52, .50, .26), f.corbel, f.paint_corbel, (4, 1, 2), .006, faces='YZyz', caps='X', seed=143, dens=.8)
 part('drum_0', (.60, .80, .80), f.drum, AS, (1, 3, 3), .008, caps='X', seed=144, hard='round', dens=.62)
-part('figure_0', (.96, 2.70, .60), f.figure, f.paint_figure, (6, 12, 1), .009, faces='Zz', caps='', hard=False, seed=147, dens=.62)
 part('founder_0', (.98, 2.70, .60), f.founder, f.paint_figure, (8, 16, 1), .008, faces='YZz', caps='', hard=False, seed=149, dens=.70)
 part('arm_0', (.95, .24, .24), f.arm, f.paint_corbel, (12, 2, 2), .006, caps='X', hard=False, seed=150, dens=.7)
-part('wing_0', (1.10, 1.30, .08), f.wing, f.paint_corbel, (4, 3, 1), .008, faces='Zz', caps='', seed=148, dens=.55)
 part('capital_0', (.52, .90, .90), f.capital, f.paint_corbel, (5, 2, 2), .008, caps='X', seed=145, hard=False, dens=.62)
 part('stele_0', (.80, 1.50, .20), f.stele, f.paint_stele, (4, 3, 1), .007, faces='Z', caps='', seed=146, dens=.9)
 part('steleback_0', (.80, 1.50, .20), f.stele, f.paint_stele, (4, 3, 1), .009, faces='Yyz', caps='Xx', seed=146, dens=.5)
@@ -196,7 +194,16 @@ def brush(a, r):
             if best is None: best, out = v.copy(), m_.copy()
             else: k_ = v < best; best[k_] = v[k_]; out[k_] = m_[k_]
     return out
-occ = nd.gaussian_filter(occ, .8); shade = .42 + .58 * np.clip(occ, 0, 1) ** 1.25; col = col * shade[..., None]; r = max(1, round(2 * PAGE / 2048)); soft = brush(col, r); col = soft * .78 + col * .22; col = np.clip(col + .55 * (col - np.stack([nd.gaussian_filter(col[..., c], 2.2) for c in range(3)], -1)), .004, 1)
+occ = nd.gaussian_filter(occ, .8); shade = .42 + .58 * np.clip(occ, 0, 1) ** 1.25; col = col * shade[..., None]; r = max(1, round(2 * PAGE / 2048))
+# Cloth, skins and hewn stone are quiet: brush strokes as large as a hand would make a soldier's coat of them.
+QUIET = {'sack': .62, 'cushion': .35, 'cloth': .35, 'hide': .45, 'founder': .4, 'arm': .4, 'block': .35, 'stone': .25, 'slab': .3}
+still = np.zeros(col.shape[:2], F)
+for P in parts:
+    k_ = QUIET.get(P['name'].rsplit('_', 1)[0])
+    if k_:
+        for (i_, _), (x, y, w, h) in at.items():
+            if i_ == P['i']: still[max(0, int(y) - 3):int(y + h) + 3, max(0, int(x) - 3):int(x + w) + 3] = k_
+low = np.stack([nd.gaussian_filter(col[..., c], 11, mode=wrap) for c in range(3)], -1); col = col + (low - col) * still[..., None]; soft = brush(col, r); col = soft * .78 + col * .22; col = np.clip(col + .55 * (col - np.stack([nd.gaussian_filter(col[..., c], 2.2) for c in range(3)], -1)), .004, 1)
 nv = nrm * 2 - 1; nv[..., :2] = np.stack([nd.gaussian_filter(nv[..., c], .6) for c in range(2)], -1) * 1.15; nv[..., 2] = np.maximum(nv[..., 2], .25); nv = f.unit(nv)
 page = (np.clip(col, 0, 1) * 255 + .5).astype(np.uint8); page2 = (np.clip(np.dstack([nv[..., 0] * .5 + .5, nv[..., 1] * .5 + .5, occ]), 0, 1) * 255 + .5).astype(np.uint8)
 lin = lambda s: np.where(s <= .04045, s / 12.92, ((s + .055) / 1.055) ** 2.4)

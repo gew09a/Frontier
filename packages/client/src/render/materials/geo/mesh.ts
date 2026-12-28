@@ -38,6 +38,10 @@ export interface Paint {
   foot?: number | ((x: number, y: number, z: number) => number);
   /** World only: the share of the haze that does not reach it, up to 0.9, for what a country is known by from afar. Goes wholly along with the ground then. */
   clear?: number;
+  /** What of the kit's carved parts it is to be laid with, where its colour and surface do not say enough (kit/modelled). */
+  laid?: string;
+  /** Whose it is (kit/city/culture.ts), for what somebody was only told. */
+  people?: unknown;
   /** World only: degrees up to which neighbouring facets are shaded as one surface. 0: every facet by itself. */
   crease?: number;
 }

@@ -20,6 +20,7 @@ import { createGraphicsChoice, offerPotato } from './game/graphicsChoice.ts';
 import { anew, reload, wayBack, WORLD_NAME } from './game/looks.ts';
 import { createRenewal, scriptOf } from './game/renewal.ts';
 import { PLAIN } from './render/graphics.ts';
+import { MODELS } from './render/materials/kitPage.ts';
 import type { JoinRequest } from './game/Session.ts';
 import { readParams } from './game/params.ts';
 import { loadSettings } from './game/settings.ts';
@@ -109,7 +110,7 @@ window.addEventListener('vite:preloadError', () => renewal.look());
 setInterval(() => arrival.check(performance.now()), 1000);
 overlay = createDebugOverlay(uiRoot, installGameDebug(game));
 devBar = createDevBar(uiRoot, game);
-watchGraphics(uiRoot, game.renderer, PLAIN ? () => anew(entered) : undefined);
+watchGraphics(uiRoot, game.renderer, PLAIN || MODELS ? () => anew(entered) : undefined);
 const advice = adviseGraphics(uiRoot, game.renderer.software);
 
 function leave(): void {
