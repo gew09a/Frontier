@@ -1,0 +1,9 @@
+/** What somebody says about one step of the way from their place to ours. `{place}`, `{captain}` and `{n}` (camps, as a word) are filled in. */
+export interface Words { name: string; text: string; wait: string; done: string; calls?: string; cheers?: string }
+/** The steps every node goes through, in their order (chain.ts). */
+export type Step = 'go' | 'camps' | 'captain' | 'wagon' | 'build' | 'after';
+export type NodeWords = Partial<Record<Step, Words>>;
+/** What everybody says who has nothing of his own to say: several to a step, and each has to be true of any place there is. */
+export type WordPool = Readonly<Record<Step, readonly Words[]>>;
+export const NUMBER = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'] as const;
+export const fill = (s: string, o: Readonly<Record<string, string>>): string => s.replace(/\{(\w+)\}/g, (all, k: string) => o[k] ?? all).replace(/(^|[.!?]\s+)([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());

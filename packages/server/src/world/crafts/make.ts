@@ -76,6 +76,8 @@ export function craftAction(zone: Zone, p: PlayerEntity, msg: Msg, at: number): 
   if (!begin(zone, p, WORLD_ABILITIES[`use_craft_${trade}`], place.id, at)) wishes.delete(p);
 }
 
+/** Whoever wants to hear that somebody has made something for himself. */
+export const ON_MADE: ((zone: Zone, p: PlayerEntity) => void)[] = [];
 /** The last blow. Stuff, coins and the finished thing change hands in this one tick, or nothing does. */
 export function finishCraft(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean {
   const w = wishes.get(p), trade = tradeFor(e, w);
@@ -91,6 +93,7 @@ export function finishCraft(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean 
   if (order) advance(p, order.id, order.i); else taxSale(zone, e.id, p, fee);
   emitAt(zone, { e: 'crafted', item, trade, first: l.first, points: l.points, hand: l.hand, up: l.up, ...(order ? { tale: order.id } : {}) }, p.move.x, p.move.z, p.id);
   sendInventory(p);
+  if (!order) for (const tell of ON_MADE) tell(zone, p);
   p.saveNow = true;
   return true;
 }

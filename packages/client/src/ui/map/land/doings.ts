@@ -1,4 +1,4 @@
-import { trueX, contSites, CONTINENT_BOUNDS as B, edgeAt, PEOPLE, placeAt, PLACE_IDS, PLACES, planOf, type PersonId, type PlaceId, type RegionId } from '@frontier/shared';
+import { AT_HOME, trueX, contSites, CONTINENT_BOUNDS as B, edgeAt, PEOPLE, placeAt, PLACE_IDS, PLACES, planOf, type PersonId, type PlaceId, type RegionId } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../../dom.ts';
 import { iconClass } from '../../icons/index.ts';
 import { consider } from '../../logic/levels.ts';
@@ -25,7 +25,7 @@ export interface Doings {
 type TaleTask = Extract<Task, { kind: 'tale' }>;
 interface Pin { el: HTMLElement; x: number; z: number; from: number; to: number }
 
-const HERE = PLACE_IDS.filter((id) => PLACES[id].zone === 'continent');
+const HERE = AT_HOME ? PLACE_IDS.filter((id) => PLACES[id].zone === 'continent') : [];
 /** From how close one sees the names of areas, single people instead of one mark for all of a town, and those who are only there to trade. */
 const NAMES = 0.15, SINGLY = 0.4, TRADES = 0.46;
 

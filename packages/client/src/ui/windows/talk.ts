@@ -1,10 +1,9 @@
 import { DUNGEONS, GOODS, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, TALES, dungeonFor, endOf, pageLine, taleGifts, worthOf, type ItemInstance, type PersonDef, type PersonId, type Service, type TaleAnswer, type TaleDef, type TaleOffer } from '@frontier/shared';
-import { CAMP_FOLK } from '@frontier/shared/frontline';
 import { div, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { lessonRows } from '../logic/lessons.ts';
 import { junkOf } from '../logic/money.ts';
-import { countText, isErrand, openLine, taleStatus, type TaleStatus } from '../logic/tales.ts';
+import { countText, gainWords, isErrand, openLine, taleStatus, type TaleStatus } from '../logic/tales.ts';
 import { waitText } from '../logic/quests.ts';
 import { canAct, BAG_FULL, favourite, firstPage, goOn, handInWords, hasHall, paragraphs, SERVICE_TEXT, talkRows, type TalkRow } from '../logic/talk.ts';
 import { coinRow } from '../parts/coins.ts';
@@ -141,8 +140,8 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
 
     const pay = div('offers__pay', keep);
     div('offers__label', pay, 'Reward');
-    div('offers__coin', pay, `+${d.rewards.xp} experience`);
-    coinRow(pay, d.rewards.coins, 'offers__coin');
+    div('offers__coin', pay, gainWords(d.rewards.xp));
+    if (d.rewards.coins) coinRow(pay, d.rewards.coins, 'offers__coin');
     const offered = taleGifts(d, c), goods = Object.entries(d.rewards.goods ?? {});
     if (giftOf !== d.id) { giftOf = d.id; gift = bestOf(offered); }
     if (offered.length || goods.length) {
@@ -245,8 +244,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     // An answer to something I said before I closed the window: do not open it again.
     if (!again && performance.now() < quietUntil && ev.npc === lastNpc) return;
     npc = lastNpc = ev.npc; offers = ev.tales; services = ev.services; answers = ev.answers ?? []; logIsNewer = false;
-    // The people of the second world are not among PEOPLE, which is the Aldermark.
-    const p: { name: string; title: string } = PEOPLE[ev.who] ?? CAMP_FOLK.find((d) => d.id === ev.who) ?? { name: state.entities.get(ev.npc)?.name ?? 'Somebody', title: '' };
+    const p: { name: string; title: string } = PEOPLE[ev.who] ?? { name: state.entities.get(ev.npc)?.name ?? 'Somebody', title: '' };
     win.setTitle(p.name);
     title(p.title);
     says.replaceChildren(...paragraphs(ev.text).map((t) => div('', null, t)));

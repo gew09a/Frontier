@@ -114,6 +114,7 @@ export function play(region: RegionId | 'briarvale', classId: ClassId, name = 'U
       });
       case 'talk': { if (g.who) { /* Two may be waiting to be asked, and the arrow shows the nearer one. */ go(PEOPLE[g.who].x + 0.9, PEOPLE[g.who].z + 0.9); for (let t = 0; t < 40 && !person(g.who); t++) run(250); const e = person(g.who); if (!e) return `goal ${i + 1}: ${g.who} is not there`; say({ t: 'interact', id: e.id }); if (g.say) say({ t: 'answer', npc: e.id, tale: id, goal: i }); } return open() ? `goal ${i + 1}: they had nothing to say` : null; }
       case 'enter': go(at.x, at.z); run(1200); return open() ? `goal ${i + 1}: standing in the middle of it does not count` : null;
+      case 'war': return `goal ${i + 1}: that belongs to the second world`;
       case 'hold': { const w = zone.war; if (!w) return `goal ${i + 1}: there is no war here`; freeHold(w, g.id, null); run(1200); return open() ? `goal ${i + 1}: ${g.id} is free, and it does not count` : null; }
       // Two hills may be open at once: whoever is asked to see both goes to both.
       case 'explore': for (const to of wire(id)!.goals) { if (!open()) break; go(to.x, to.z); run(800); } return open() ? `goal ${i + 1}: standing right where the arrow points does not count` : null;

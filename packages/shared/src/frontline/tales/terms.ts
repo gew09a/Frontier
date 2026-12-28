@@ -1,0 +1,36 @@
+import type { Good, NodeId, PlotKind } from '../types.ts';
+import type { BoardTerms } from './work.ts';
+
+/** What a quest of the second world says besides what every quest says (realm/tale.ts). Types only: the old world's files read this too. */
+
+/** How a node stands, as far as quests go: theirs, no longer theirs and not yet ours (a banner, wagons), ours at the front, ours at peace. */
+export type Stand = 'theirs' | 'taken' | 'front' | 'peace';
+/**
+ * What one does in the war. The rules of the war report it (server world/frontline/tales), and what the land itself shows counts as well:
+ * a camp that somebody else has broken is broken.
+ */
+export type WarAct =
+  /** An outer camp falls, the captain falls, the banner has held. */ 'camp' | 'captain' | 'held'
+  /** A hand with the loading, a wagon walked home, raiders or a warband beaten. */ | 'load' | 'walk' | 'raid'
+  /** The first tents stand; that building stands. */ | 'ours' | 'plot'
+  /** Something made at a bench, and kept. */ | 'made'
+  /** By hand at a building ground there; something brought for its stores or its soldiers. */ | 'build' | 'give';
+export interface WarGoal { t: 'war'; act: WarAct; /** Only what happens from now on: what others have done before is no help. */ fresh?: true; /** There. Left out: wherever. */ node?: NodeId; plot?: PlotKind }
+
+export interface FrontTerms {
+  /** Whose fortunes open and close it. */
+  node: NodeId;
+  /** It is told while the node stands like this. */
+  open: readonly Stand[];
+  /** Whoever has it keeps it while the node stands like this. When that ends it is paid, done or not. Left out: always. */
+  keep?: readonly Stand[];
+  /** Told only when wagons could set out for it: far out they come from a place with walls. */ yard?: true;
+  /** Not told any more once he has, or has done, one of these. */
+  not?: readonly string[];
+  /** Pieces of a material that are handed over with it, and what the stores of the node get for them. */
+  takes?: { of: readonly string[]; n: number; good: Good };
+  /** Hangs on a war board, when there is a reason to: which kind of work it is, and where (work.ts). */
+  board?: BoardTerms;
+  /** Nobody is led there by the arrow, but whoever comes by is asked. */
+  aside?: true;
+}

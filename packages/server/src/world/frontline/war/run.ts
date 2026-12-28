@@ -121,7 +121,7 @@ function reward(f: FrontWar, n: News): void {
     case 'held': return give(n.node, 'held', n.node, 2);
     case 'saved': return give(`convoy:${n.convoy}`, 'beaten', null, 1);
     // Whoever has walked beside it to the end.
-    case 'arrived': case 'supplied': give(`convoy:${n.convoy}`, 'escort', null, 1); f.hands.delete(`convoy:${n.convoy}`); return;
+    case 'arrived': case 'supplied': give(`convoy:${n.convoy}`, 'escort', n.node, 1); f.hands.delete(`convoy:${n.convoy}`); return;
     case 'beaten': return give(`convoy:${n.convoy}`, 'beaten', null, 1);
     case 'front': if (n.fresh) { give(n.node, 'front', n.node, 2); f.hands.delete(n.node); } return;
     default: return;

@@ -8,6 +8,7 @@ import { aldermarkGround, valeGround } from './logic/route/grounds.ts';
 import { goalFrom, leadBelow } from './logic/route/below.ts';
 import { createGuide, type Guide, type Lead } from './logic/route/guide.ts';
 import { loadPins, MOST_TRACKED, pin, savePins, settlePins, unpin } from './logic/tracked.ts';
+import { nextOnTheShore } from './frontline/next.ts';
 import type { Ui } from './ui.ts';
 
 /** This close there is no need for an arrow. */
@@ -105,7 +106,8 @@ export function createTracking(ui: Ui): Tracking {
   /** Who the arrow goes to when nobody has asked me for anything I could do: the next page of the thread, then whoever has something for me, and at the end of Briarvale the coach. */
   const whoNext = (mine: readonly Task[]): TaleDef | null => {
     const me = state.me, vale = zone === 'briarvale', c = state.classId ?? 'warrior';
-    if (!me || !AT_HOME || (!vale && zone !== 'continent')) return null;
+    if (!me || (!vale && zone !== 'continent')) return null;
+    if (!AT_HOME) return nextOnTheShore(tales, c, me.x, me.z);
     // The first one of all is Alda, whoever happens to stand half a step nearer.
     if (vale && tales.done.size === 0 && tales.log.length === 0) return TALES['tale:welcome']!;
     const country = vale ? null : regionAt(me.x, me.z), page = vale || country ? openPage(tales, level, country) : null;
@@ -180,6 +182,8 @@ export function createTracking(ui: Ui): Tracking {
   settle();
   ui.on('local:quests', settle);
   ui.on('local:tales', settle);
+  // Who has something for me hangs on how the war goes.
+  ui.on('local:front', (ev) => { if (ev.nodes) settle(); });
   ui.on('local:zone', () => { prey.clear(); settle(); });
 
   /** Who the arrow points at, per task. Up close it stays on them until they are down, or it would swing about in every camp. */
