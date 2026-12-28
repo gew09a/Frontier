@@ -141,13 +141,27 @@ def maps(out, about, was, fresh, base):
         cv2.fillPoly(a, [px], 1, shift=4)
         within |= a > 0
     now['biomeA'][within], now['biomeB'][within], now['biomeW'][within] = C.BIOMES.index(about['bare']), C.BIOMES.index(about['bare']), 255
+    # The floor of a harbour below the sea is sand; and the sea, which is a map of its own, goes as far as it does now.
+    low = out['people']['h'][::2, ::2][:n, :n]
+    if 'floor' in about:
+        sand, most = C.BIOMES.index(about['floor'][0]), about['floor'][1]
+        now['biomeA'][within & (low < most)] = now['biomeB'][within & (low < most)] = sand
+    if 'sea' in about:
+        a = np.zeros((n, n), np.uint8)
+        cv2.fillPoly(a, [np.round((np.array(about['sea']) + HALF) / (2 * HALF / (n - 1)) * 16).astype(np.int32)], 1, shift=4)
+        now['lake'][(a > 0) & (low < 0.3)] = 255
     for line, half in about['open']:
         for (x0, z0, *_), (x1, z1, *_) in zip(line, line[1:]):
             t = np.clip(((xs - x0) * (x1 - x0) + (zs - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2 + 1e-9), 0, 1)
             quiet |= np.hypot(xs - x0 - t * (x1 - x0), zs - z0 - t * (z1 - z0)) < half
     now['calm'][within | quiet] = 255
     if about['view']:
-        (a, b, c), (h0, h1, _h2) = about['view']['line'], about['view']['half']
-        middle = [a[i] + (b[i] - a[i]) * 0.4 for i in (0, 1)]
-        now = C.opened(now, HALF, [([a, middle], h0 / 1.2), ([middle, b], h1 / 1.3), ([b, c], h1 / 1.3)])
+        # Felled from here to there: a way to look along, wider further out, and ragged.
+        d, half = np.full((n, n), 1e9), np.zeros((n, n))
+        for (x0, z0), (x1, z1), a, b in zip(about['view']['line'], about['view']['line'][1:], about['view']['half'], about['view']['half'][1:]):
+            t = np.clip(((xs - x0) * (x1 - x0) + (zs - z0) * (z1 - z0)) / ((x1 - x0) ** 2 + (z1 - z0) ** 2), 0, 1)
+            e = np.hypot(xs - x0 - t * (x1 - x0), zs - z0 - t * (z1 - z0))
+            half, d = np.where(e < d, a + (b - a) * np.minimum(1, 3 * t), half), np.minimum(d, e)
+        free = (d < half + 7 + 12 * fbm(xs.astype(np.float32), zs.astype(np.float32), SEED + 1540, 40, 2)) & ~within
+        now['biomeA'][free], now['biomeB'][free], now['biomeW'][free] = C.BIOMES.index(about['view']['kind']), C.BIOMES.index(about['view']['kind']), 255
     return now
