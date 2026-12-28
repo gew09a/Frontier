@@ -1,5 +1,5 @@
 import { MODELS } from '../render/materials/kitPage.ts';
-import { DUNGEON_IDS, HOLDS, ZONES, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { AT_HOME, DUNGEON_IDS, HOLDS, ZONES, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { CreateModule, EnvironmentView } from '../contracts.ts';
 import { createEnvironment } from '../render/env/index.ts';
 import { structureFeed } from '../render/env/continent/feed.ts';
@@ -91,6 +91,7 @@ const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => 
   ...Object.fromEntries(DUNGEON_IDS.map((id) => [id, async () => (await import('../render/env/dungeon/index.ts')).dungeonSteps])),
   continent: async () => {
     const [land, towns, war] = await Promise.all([import('../render/env/continent/index.ts'), import('../render/env/settlements/source.ts'), import('../render/env/continent/war/feed.ts')]);
+    if (!AT_HOME) (await import('../render/frontline/standing.ts')).showStanding();
     showTowns(towns.createSettlementScenery());
     showWar(war.showHolds);
     findStore.watch((known, resting) => { for (const r of resting) land.findBook.hush(r.id, r.ms); land.findBook.set(known); });

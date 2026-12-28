@@ -1,3 +1,4 @@
+import { AT_HOME } from '@frontier/shared';
 import { HUD_ACTIONS, isHud, isTold, type Bindings, type HudId } from '../input/bindings.ts';
 import type { Ui } from './ui.ts';
 import type { Chat } from './parts/chat.ts';
@@ -46,10 +47,10 @@ export function installKeys(ui: Ui, bindings: Bindings, { chat, death, dialogs, 
       case 'chat': chat.focus(); return true;
       case 'respawn': if (!death.open) return false; death.respawn(); return true;
       case 'map': map(); return true;
-      case 'town': town(); return true;
+      case 'town': if (!AT_HOME) return false; town(); return true;
       case 'stores': craft(); return true;
       case 'barter': if (!barter.open) return false; barter.press(); return true;
-      case 'finds': if (state.zone !== 'continent') return false; ui.windows.toggle('finds'); return true;
+      case 'finds': if (!AT_HOME || state.zone !== 'continent') return false; ui.windows.toggle('finds'); return true;
       default: ui.windows.toggle(id); return true;
     }
   };

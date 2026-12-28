@@ -303,6 +303,7 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   p.ways = state.ways;
   p.finds = state.finds;
   p.crafts = state.crafts;
+  if (state.front) p.front = state.front;
   // Checked with the rules of today when it was read (see db/talents.ts).
   p.talents = state.talents;
   if (state.bar) { p.self.bar = state.bar; p.barSaved = true; }
