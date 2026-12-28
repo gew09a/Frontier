@@ -314,6 +314,13 @@ Measured on one machine without a graphics card, processor slowed down six times
 - **Under the hood, nothing to be seen yet:** land, floors one over another, edges, falls and ropes for dungeons (`docs/dungeon-ground.md`), and what a dungeon has to be from now on (`docs/DUNGEON_WORLDS.md`).
 - **Known:** `landSense`, `landStands` and `landWays` name some places in the fen, Skerrow and the Elderwood where the land is still the old one; these countries are laid on new land next.
 
+**All countries on their new land, the first giant, two more threads (M12, round ten), 2026-12-28, morning.**
+- **All sixteen countries** lie on the new land now, and every place in them has one large thing of its own to be known by. Nothing is out of reach; saves with towns go along (the whole chain of old versions has been tried).
+- **The Highmarch (20 to 26) and the Amberveldt (24 to 30)** have their thread, work beside every page, events, and people who come up to whoever is alone. The Highmarch takes 24 minutes a level and not 33.
+- **The First One,** the first giant tree of Jadewater, stands whole at the pass from the Highmarch: 60 m thick, a road for carts round her, a shelf with five empty houses. Another, bare and silver, stands in the sea. `/goto the first one`, `/goto aunt in the sea`. The wood of sixty is a plan (`docs/countries/giants.md`) and waits for the owner's word.
+- **Dungeons are built ahead** while somebody walks up to their door, on machines that have the room for it, so that one does not stand before a bar. Whoever steps in or out has a step before the door on which nobody lies in wait.
+- **Known:** nothing of the giants has been seen on a real graphics card; the dearest spot is the top of the root stair on High (3.5 million triangles).
+
 **A second Claude may help (2026-12-26, evening).** `CLAUDE.md` sends whoever comes to the right page: `GUEST.md` for somebody who builds one closed piece in a private repository of its own (a dungeon first), `HANDOFF.md` for whoever goes on with the whole. `scripts/guest/check.mjs` sends back every change outside the piece, here and on GitHub (`.github/workflows/guest.yml`, on pull requests against `source`; it only reads). The dungeon bots play other dungeons too (`--hall=<id>`). Nothing in the game itself has changed.
 
 Known gaps in it:
