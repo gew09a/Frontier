@@ -91,6 +91,8 @@ export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earn
   }
   if (!s || e.summoner !== null) return;
   lendHand(f, s.front, earners);
+  // Wolves are nobody's soldiers.
+  if (f.war.nodes[s.front].phase === 'pacified') return;
   if (s.captain) act(f, { t: 'captain', node: s.front });
   else if (s.camp_ !== 'captain') { const list = f.sites.get(s.front)!.roster[s.camp_]; if (list) list[s.man] = false; act(f, { t: 'camp', node: s.front, camp: s.camp_ }); }
 }

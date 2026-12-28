@@ -1,0 +1,83 @@
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import type { EnemyEntity, NpcEntity, PlayerEntity } from '../src/sim/entities.ts';
+import type { World } from '../src/sim/world.ts';
+import type { Zone } from '../src/sim/zone.ts';
+import type { FrontWar } from '../src/world/frontline/war/state.ts';
+
+/** The war with flesh on it, on the real Far Shore. The world has to be named before the first module of the game is loaded. */
+vi.hoisted(() => { process.env.WORLD = 'frontline'; });
+const load = async () => ({
+  s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), death: await import('../src/sim/combat/death.ts'),
+  inter: await import('../src/world/interact.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), people: await import('../src/world/frontline/war/people.ts'), dev: await import('../src/dev/frontCommands.ts'),
+});
+let m: Awaited<ReturnType<typeof load>>;
+beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
+
+interface Game {
+  world: World; zone: Zone; f: FrontWar; p: PlayerEntity;
+  step(ms: number): void; until(ok: () => boolean, ms: number): boolean; to(x: number, z: number): void; alive(): EnemyEntity[]; slay(e: EnemyEntity): void; thing(job: string, node: string): NpcEntity | undefined;
+}
+function game(): Game {
+  const world = m.world.createWorld([m.s.CONTINENT], 3, 0, { start: 'continent' }), zone = world.startZone, f = m.st.warIn(zone)!, p = m.world.spawnPlayer(zone, 'Orla', 'warrior');
+  p.god = true;
+  let now = 0;
+  const g: Game = {
+    world, zone, f, p,
+    step(ms: number) { for (let t = 0; t < ms; t += 50) { p.lastInputAt = now; m.world.tickWorld(world, now += 50); for (const q of zone.faults.splice(0)) throw new Error(q.what, { cause: q.err }); } },
+    until(ok: () => boolean, ms: number) { for (let t = 0; t < ms; t += 250) { if (ok()) return true; g.step(250); } return ok(); },
+    to(x: number, z: number) { m.tele.teleportPlayer(zone, p, x, z); },
+    alive: () => [...zone.enemies.values()].filter((e) => e.state !== 'dead'),
+    slay(e) { e.credit.add(p.id); m.death.die(zone, e, p.id); },
+    thing: (job: string, node: string) => [...zone.npcs.values()].find((e) => { const r = m.st.roleOf(e); return r?.job === job && r.node === node; }),
+  };
+  return g;
+}
+
+describe('node 1, with flesh on it', () => {
+  it('falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll', () => {
+    const g = game(), { f } = g, d = m.f.nodeOf(f.plan, 'n1'), n = () => f.war.nodes.n1, camp = d.camps[0]!;
+    g.to(camp.x + 30, camp.z);
+    const men = (i: number) => g.alive().filter((e) => m.people.frontSpawn(e.slot?.spawn)?.front === 'n1' && m.people.frontSpawn(e.slot?.spawn)?.camp_ === i);
+    expect(g.until(() => men(0).length === n().camps[0]!.men, 20_000)).toBe(true);
+    for (const e of men(0)) g.slay(e);
+    expect(n().camps[0]!.men).toBe(0); g.step(2000); expect(men(0)).toEqual([]);
+    g.to(d.camps[1]!.x, d.camps[1]!.z + 25); expect(g.until(() => men(1).length > 0, 20_000)).toBe(true);
+    for (const e of men(1)) g.slay(e);
+    expect(n().captain).toBe('out');
+    g.to(d.captain.x + 12, d.captain.z); const captain = () => g.alive().find((e) => m.people.frontSpawn(e.slot?.spawn)?.captain);
+    expect(g.until(() => captain() !== undefined, 20_000)).toBe(true); expect(captain()!.name).toBe('Orsk'); g.slay(captain()!);
+    expect(n().phase).toBe('contested');
+    g.to(d.banner.x + 1.4, d.banner.z); g.step(1500); expect(g.until(() => g.thing('banner', 'n1') !== undefined, 5000)).toBe(true);
+    m.inter.interact(g.zone, g.p, g.thing('banner', 'n1')!.id, g.zone.now); expect(g.p.casting?.def.id).toBe('use_front_banner');
+    expect(g.until(() => n().contest?.planted === true, 8000)).toBe(true);
+    expect(g.until(() => f.foes.size >= 2, 30_000), `${f.foes.size} foes, ${JSON.stringify(n())}`).toBe(true);
+    expect(g.until(() => [...f.soldiers.values()].filter((s) => s.node === 'n1').length === 3, 5000), `${n().garrison} by the rules, ${[...f.soldiers.values()].map((s) => `${s.node} ${Math.round(s.post.x)},${Math.round(s.post.z)}`).join(' ')}, posts ${f.sites.get('n1')!.layout!.posts.length}, wire ${JSON.stringify(f.sites.get('n1')!.wire)}, now ${JSON.stringify(n().contest)}`).toBe(true);
+    // They walk here by themselves; whoever stands at the banner fells them.
+    let felled = 0;
+    expect(g.until(() => { for (const e of g.alive()) if (f.foes.has(e.id) && Math.hypot(e.move.x - d.banner.x, e.move.z - d.banner.z) < 12) { g.slay(e); felled++; } return n().phase === 'staging'; }, 300_000)).toBe(true);
+    expect(felled).toBeGreaterThan(3);
+    const home = f.plan.nodes[0]!; g.to(home.yard.x + 6, home.yard.z);
+    expect(g.until(() => f.war.convoys.some((c) => c.kind === 'pioneers'), 330_000)).toBe(true);
+    const c = () => f.war.convoys.find((o) => o.kind === 'pioneers')!, wagon = () => { const id = f.carts.get(c().id)?.wagons[0]; return id === undefined ? undefined : g.zone.npcs.get(id); };
+    expect(g.until(() => wagon() !== undefined, 10_000)).toBe(true);
+    const from = { x: wagon()!.move.x, z: wagon()!.move.z }; g.step(15_000);
+    const went = Math.hypot(wagon()!.move.x - from.x, wagon()!.move.z - from.z), at = m.f.whereIs(f.plan, c());
+    expect(went).toBeGreaterThan(22); expect(went).toBeLessThan(45); expect(Math.hypot(wagon()!.move.x - at.x, wagon()!.move.z - at.z)).toBeLessThan(6); expect(wagon()!.spd).toBeGreaterThan(1);
+    // A raid: they come out, and it stands.
+    m.run.act(f, { t: 'raid', convoy: c().id }); expect(g.until(() => c().ambush?.out === true, 20_000)).toBe(true); g.step(1500);
+    expect([...f.foes.values()].filter((r) => r.t === 'raid')).toHaveLength(3); expect(wagon()!.spd).toBe(0);
+    for (const [id, r] of [...f.foes]) if (r.t === 'raid') g.slay(g.zone.enemies.get(id)!);
+    g.step(3000); expect(wagon()!.spd).toBeGreaterThan(1);
+  }, 240_000);
+
+  it('at peace has wolves and thieves where the camps were, and no soldier of theirs', () => {
+    const g = game(), { f } = g, d = m.f.nodeOf(f.plan, 'n1');
+    m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'phase', to: 'front', id: 'n1' }); m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'phase', to: 'front', id: 'n2' }); m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'phase', to: 'pacified', id: 'n0' });
+    f.war.nodes.n1.phase = 'pacified'; f.war.nodes.n1.calmSince = -1e9;
+    for (const id of ['n3', 'n4', 'n5'] as const) m.run.act(f, { t: 'phase', node: id, to: 'front' });
+    g.to(d.camps[0]!.x + 20, d.camps[0]!.z); g.step(8000);
+    const about = g.alive().filter((e) => Math.hypot(e.move.x - d.x, e.move.z - d.z) < d.r + 30);
+    expect(f.war.nodes.n1.phase).toBe('pacified'); expect(about.length).toBeGreaterThan(3); expect(about.filter((e) => e.def.id.startsWith('front:'))).toEqual([]);
+    const was = f.war.alert; g.slay(about[0]!); expect(f.war.alert).toBe(was);
+  }, 120_000);
+});
