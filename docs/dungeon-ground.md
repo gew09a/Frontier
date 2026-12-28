@@ -104,6 +104,9 @@ and room for finer work), and feet go the same way inside and outside. `grows`: 
 be more than about 600 m wide. Water of the country is not taken over: write `pools`, or a `deeps` for the sea. `forms` that change the ground also change what one sees from the road, so the drawing of the open world has to
 know them: keep them to what the country's makers put there as well, or to what cannot be seen from outside.
 
+**Before anything is built:** `npx tsx scripts/dungeon-cutout.ts <outline.json> [picture.png]` looks at an outline (`[[x, z], ...]`): how large and how high it is, how much of it one can walk on, what stands there, and side by side
+what keeps people out: rock nobody gets up, deep water, a drop, a road, or nothing. Where it says OPEN the country has to do something about it first (docs/DUNGEON_WORLDS.md, "Where it lies"); a wall of our own is no answer.
+
 The land has to be there before anybody asks for such a ground. The server has it from the start; the browser fetches it on the way in, if it has not yet been on the continent.
 
 ## Floors
