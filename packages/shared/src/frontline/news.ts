@@ -6,8 +6,8 @@ export type News =
   | { t: 'campFell'; node: NodeId; camp: number } | { t: 'captainOut'; node: NodeId } | { t: 'captainDead'; node: NodeId } | { t: 'rallied'; node: NodeId }
   | { t: 'planted'; node: NodeId; why: 'taking' | 'keeping' } | { t: 'wave'; node: NodeId; wave: number; of: number; men: number; from: readonly NodeId[] }
   | { t: 'bannerDown'; node: NodeId } | { t: 'held'; node: NodeId; why: 'taking' | 'keeping' }
-  | { t: 'loading'; node: NodeId; from: NodeId; ms: number } | { t: 'rolling'; node: NodeId; from: NodeId; convoy: number } | { t: 'arrived'; node: NodeId } | { t: 'front'; node: NodeId; fresh: boolean } | { t: 'pacified'; node: NodeId }
-  | { t: 'ambush'; convoy: number; from: NodeId; to: NodeId; men: number; what: 'pioneers' | 'supply' } | { t: 'saved'; convoy: number; what: 'pioneers' | 'supply' } | { t: 'wagonLost'; convoy: number; what: 'pioneers' | 'supply'; to: NodeId } | { t: 'supplied'; node: NodeId; from: NodeId }
+  | { t: 'loading'; node: NodeId; from: NodeId; ms: number } | { t: 'rolling'; node: NodeId; from: NodeId; convoy: number } | { t: 'arrived'; node: NodeId; convoy: number } | { t: 'front'; node: NodeId; fresh: boolean } | { t: 'pacified'; node: NodeId }
+  | { t: 'ambush'; convoy: number; from: NodeId; to: NodeId; men: number; what: 'pioneers' | 'supply' } | { t: 'saved'; convoy: number; what: 'pioneers' | 'supply' } | { t: 'wagonLost'; convoy: number; what: 'pioneers' | 'supply'; to: NodeId } | { t: 'supplied'; node: NodeId; from: NodeId; convoy: number }
   | { t: 'marching'; from: NodeId; to: NodeId; men: number; convoy: number } | { t: 'waiting'; to: NodeId; men: number } | { t: 'beaten'; to: NodeId; convoy: number } | { t: 'lost'; node: NodeId } | { t: 'built'; node: NodeId; plot: PlotKind } | { t: 'grown'; node: NodeId; growth: number }
   | { t: 'won' };
 
