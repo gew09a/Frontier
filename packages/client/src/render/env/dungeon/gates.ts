@@ -84,7 +84,7 @@ export function createGates(def: DungeonDef, g: DungeonGround, light: LightAt): 
       for (const q of gates) {
         if (q.open === q.want) continue;
         // What is held up by a chain falls; everything else has to be moved.
-        const falls = q.want === 0 && (q.def.kind === 'portcullis' || q.def.kind === 'bars'), v = falls ? 2.8 : q.def.kind === 'great_door' ? 0.45 : 0.8;
+        const falls = q.want === 0 && (q.def.kind === 'portcullis' || q.def.kind === 'bars'), v = falls ? 2.8 : q.def.kind === 'secret' || q.def.kind === 'door' ? 0.8 : 0.45;
         q.open = q.want > q.open ? Math.min(1, q.open + dt * v) : Math.max(0, q.open - dt * v);
         const e = falls ? 1 - (1 - q.open) ** 2 : q.open * q.open * (3 - 2 * q.open);
         for (const l of q.leaves) l.move(e, l.mesh);

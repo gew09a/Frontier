@@ -107,7 +107,7 @@ export function checkDungeon(written: DungeonDef): string[] {
   // ── Words that have to mean something ──
   const mark = (m: string, by: string): void => { if (!Object.hasOwn(def.marks, m)) say(`${by}: unknown mark ${m}`); };
   for (const a of everyAct(def)) switch (a.t) {
-    case 'gate': if (!gates.has(a.id)) say(`unknown gate ${a.id}`); break;
+    case 'gate': if (!gates.has(a.id)) say(`unknown gate ${a.id}`); if (a.spares && !def.packs.some((p) => p.id === a.spares)) say(`unknown pack ${a.spares}`); break;
     case 'water': if (!pools.get(a.pool) || !(a.level in pools.get(a.pool)!.levels)) say(`unknown water ${a.pool}/${a.level}`); break;
     case 'flood': for (const l of [a.warn, a.to, a.back]) if (!pools.get(a.pool) || !(l in pools.get(a.pool)!.levels)) say(`unknown water ${a.pool}/${l}`); if (!Object.hasOwn(ENEMY_ABILITIES, a.abil)) say(`unknown ability ${a.abil}`); break;
     case 'summon': if (!Object.hasOwn(ENEMIES, a.enemy)) say(`unknown enemy ${a.enemy}`); a.at.forEach((m) => mark(m, 'summon')); break;

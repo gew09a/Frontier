@@ -67,7 +67,7 @@ export const CLOCKS: DungeonDef['clocks'] = [{ id: 'bell', phases: [{ id: 'go', 
   { id: 'after', stopped: true, phases: [{ id: 'before', ms: 1000 }, { id: 'stroke', ms: 7000 }, { id: 'seams', ms: 12_000 }, { id: 'hail', ms: 46_000 }, { id: 'rise', ms: 28_000 }, { id: 'part', ms: 32_000 }, { id: 'evening', ms: 36_000_000 }] },
 ];
 const RISE = ['sitters', 'sleepers', 'lain_west', 'lain_east'], WET = ['fallen_wall', 'wade_west', 'wade_east', 'garth', 'mud'];
-export const SENSES: DungeonDef['senses'] = [{ id: 'stillness', packs: PACKS.filter((p) => !p.friend).map((p) => p.id).filter((id) => !RISE.includes(id) && !WET.includes(id)), see: 0.22, hear: 0, pace: 0, during: 'bell:still' }, { id: 'at_rest', packs: ['lain_west', 'lain_east'], see: 0, hear: 0 }, { id: 'they_sing', packs: ['at_the_door'], see: 0, hear: 0, pace: 0 }];
+export const SENSES: DungeonDef['senses'] = [{ id: 'stillness', packs: PACKS.filter((p) => !p.friend).map((p) => p.id).filter((id) => !RISE.includes(id) && !WET.includes(id)), see: 0.22, hear: 0, pace: 0, during: 'bell:still' }, { id: 'at_rest', packs: ['lain_west', 'lain_east'], see: 0, hear: 0 }, { id: 'they_sing', packs: ['at_the_door', 'aisle_south', 'aisle_north'], see: 0, hear: 0, pace: 0 }];
 
 const CANDLES = [[-33.2, -144.2], [-36.3, -162.7], [-38.8, -174.2], [-34.0, -190.8]] as const;
 const STALL = { x: -42.1, z: -93.1 } as const;
@@ -75,7 +75,7 @@ const scratch = (id: string, x: number, z: number, waits: string): FixtureDef =>
 export const FIXTURES: readonly FixtureDef[] = [
   scratch('vines', -89, 117.5, 'goat_out'), scratch('lane', 15.6, 63, 'gone:goat_vines'), scratch('halt', 60, -19.4, 'gone:goat_lane'), { id: 'scratch_bed', kind: 'thing', name: 'A Goat, Asleep', x: DRY_BED.x - 0.6, z: DRY_BED.z, yaw: W, verb: 'Scratch it behind the ear', ms: 1200, waits: 'goat_in' },
   { id: 'dry_bed', kind: 'thing', name: 'The Dry Bed', x: DRY_BED.x - 0.6, z: DRY_BED.z, yaw: W, verb: 'Put on the habit under the blanket', ms: 2200, again: true, waits: 'use:scratch_bed', until: 'boss:precentor:down', aura: 'in_his_place', lone: true, else: 'There is one habit here, and somebody is wearing it.' },
-  { id: 'last_stall', kind: 'thing', name: 'The Last Stall', x: STALL.x, z: STALL.z, yaw: S, verb: 'Stand in it', ms: 900, again: true, during: 'song:before', wears: 'in_his_place', else: 'All the candles in here have burned down and been lit again, many times. This one has never been lit.' },
+  { id: 'last_stall', kind: 'thing', name: 'The Last Stall', x: STALL.x, z: STALL.z, yaw: S, verb: 'Stand in it', ms: 900, again: true, until: 'boss:precentor:down', during: 'song:before', wears: 'in_his_place', else: 'All the candles in here have burned down and been lit again, many times. This one has never been lit.' },
   { id: 'rest', kind: 'thing', name: 'The Rest', x: STALL.x, z: STALL.z, yaw: S, verb: 'Sing', ms: 0, during: 'song:rest', wears: 'in_his_place' },
   { id: 'plate', kind: 'thing', name: 'The Collection Plate', x: -8.4, z: -84.6, yaw: W, verb: 'Take what is in it', ms: 1600, loot: 'precentor', waits: 'boss:precentor:peace' }, { id: 'page', kind: 'thing', name: 'A Page of Music', x: STALL.x, z: STALL.z, yaw: S, verb: 'Take the page', ms: 900, loot: 'page', mine: 'use:rest', waits: 'boss:precentor:peace' },
   { id: 'bell_again', kind: 'thing', name: 'The Drowned Bell', x: BELL.x + 3, z: BELL.z, yaw: E, verb: 'Strike it once more', ms: 3000, waits: 'boss:abbot:down+boss:precentor:peace', until: 'use:bell' },
@@ -90,7 +90,7 @@ export const FIXTURES: readonly FixtureDef[] = [
   { id: 'loft_rope', kind: 'thing', name: 'The Hoist', x: 11.2, z: 67, yaw: N, verb: 'Let yourself down into the lane', ms: 900, again: true, leads: 'tallow', tier: 'roofs' }, { id: 'chest_loft', kind: 'chest', name: 'The Chandler\'s Till', x: 12.4, z: 72.8, yaw: W, verb: 'Open the till', ms: 1600, loot: 'chest', tier: 'roofs', needs: 'pack:chandler:down', else: 'Downstairs somebody is still counting candles.' },
   ...([1, 2, 3, 4] as const).map((k): FixtureDef => ({ id: `candle_${k}`, kind: 'thing', name: 'Three Candles', x: CANDLES[k - 1]![0], z: CANDLES[k - 1]![1], yaw: 0, verb: 'Snuff the candles', ms: 700, again: true })),
   { id: 'barrow_boat', kind: 'thing', name: 'The Barrow Boat', x: 43, z: 4, yaw: 0.6, verb: 'Lie down among them', ms: 1400, again: true, leads: 'table', rides: { line: [[43.4, -1.4, -1.5], [30, -9, -1.5], [14, -20, -1.5], [2.4, -25.6, -1.5], [1.6, -27.4, -1.2], [1, -34, 5.2], [0.8, -40, 5.9], [0.4, -45.2, 5]], seconds: 30, boards: 2500, apart: 0.8, look: 'boat', pose: 'lies' } },
-  { id: 'exit', kind: 'exit', name: 'The Way Out', x: 80.4, z: 130.4, yaw: E, verb: 'Leave the abbey', ms: 0, again: true }, { id: 'way_up', kind: 'exit', name: 'The Bell Rope', x: 22, z: -96.6, yaw: S, verb: 'Climb the rope and leave', ms: 0, again: true, waits: 'boss:abbot:down' },
+  { id: 'exit', kind: 'exit', name: 'The Way Out', x: 80.4, z: 130.4, yaw: E, verb: 'Leave the abbey', ms: 0, again: true }, { id: 'way_up', kind: 'exit', name: 'The Bell Rope', x: 22, z: -96.6, yaw: S, verb: 'Climb the rope and leave', ms: 0, again: true, waits: 'rope' },
   // Nobody gets to a boat without having paid: the harbour is opened from the toll-house, at the other end of the town.
   { id: 'windlass', kind: 'wheel', name: 'The Toll-House Windlass', x: -72.4, z: 60.6, yaw: N, verb: 'Haul up the harbour gate', ms: 2400, needs: 'pack:toll:down', else: 'Toll first. They have not finished counting.' }, { id: 'book_harbour', kind: 'book', name: 'Notice at the Harbour Gate', x: 44, z: 40.4, yaw: W, verb: 'Read the notice', ms: 0, again: true, text: 'Harbour shut. It is opened from the toll-house at the Vine Gate, for those who have been through the Vine Gate. Follow the rope.' },
   { id: 'screw', kind: 'wheel', name: 'The Screw', x: -33.4, z: 100, yaw: W, verb: 'Turn the screw', ms: 2600, again: true }, { id: 'hatch_bar', kind: 'lever', name: 'The Bar', x: -91.6, z: 42.4, yaw: 0.4, verb: 'Lift the bar', ms: 1600, tier: 'under' },
@@ -101,6 +101,7 @@ export const FIXTURES: readonly FixtureDef[] = [
   { id: 'chest_reliquary', kind: 'chest', name: 'Saint Orla\'s Travelling Box', x: 82.4, z: -99.6, yaw: W, verb: 'Open the box', ms: 1600, loot: 'reliquary', needs: 'pack:choir_guard:down', else: 'Not with the choir still on its feet behind you.' }, { id: 'shrine', kind: 'shrine', name: 'Saint Orla\'s Shoes', x: 79.4, z: -99.4, yaw: N, verb: 'Touch the shoes', ms: 1200, aura: 'dry_feet', again: true, text: 'A pair of plain shoes on a stone. They are dry. Everything else in this place is not.' },
   { id: 'chest_tombs', kind: 'chest', name: 'Grave Goods', x: 56, z: -145, yaw: S, verb: 'Open the chest', ms: 1600, loot: 'chest', needs: 'pack:polishers:down', else: 'Not while its owners are looking.' }, { id: 'chest_cellar', kind: 'chest', name: 'The Good Cupboard', x: -110, z: 6, yaw: E, verb: 'Open the cupboard', ms: 1600, loot: 'chest', needs: 'boss:cellarer:down', else: 'The Cellarer has the key, and is not done with it.' },
   { id: 'book_porter', kind: 'book', name: 'Porter\'s Slate', x: 86.6, z: 133.6, yaw: W, verb: 'Read the slate', ms: 0, again: true, text: 'Guests tonight: none. Guests yesterday: none. Water at the third step. Told the Abbot. He said the bell will hold it. Water at the fourth step.' },
+  { id: 'book_hatch', kind: 'book', name: 'Chalk on the Hatch', x: -85.9, z: 54.4, yaw: 0.3, verb: 'Read the chalk', ms: 0, again: true, text: 'Short way to the church. No beds on it. Whoever drops down there is carried back to the lodge, and that is the long way.' },
   { id: 'book_tally', kind: 'book', name: 'The Tally', x: -61.4, z: 126.4, yaw: E, verb: 'Read the tally', ms: 0, again: true, text: 'Picked: nothing. Yesterday: nothing. A good year.' }, { id: 'book_toll', kind: 'book', name: 'Toll Board', x: -70, z: 58.6, yaw: W, verb: 'Read the board', ms: 0, again: true, text: 'Toll, one penny. The dead, one penny.' }, { id: 'book_crane', kind: 'book', name: 'Notice on the Crane', x: 42.4, z: 11, yaw: W, verb: 'Read the notice', ms: 0, again: true, text: 'Not more than forty hundredweight. Below it, by another hand: he was quite a small man.' },
   { id: 'book_cook', kind: 'book', name: 'Kitchen Book', x: -60.6, z: -55.6, yaw: W, verb: 'Read the kitchen book', ms: 0, again: true, text: 'If Brother Tunnock asks where the good barrels went, nobody knows. If Tunnock is asleep, turn the spit the wrong way and mind your head.' },
   { id: 'book_names', kind: 'book', name: 'The Book of Names', x: -91, z: -113.2, yaw: S, verb: 'Read the last page', ms: 0, again: true, text: 'Forty-one lines in a good hand. The last of them is a blot: the ink has not taken. Then somebody has written the same forty-one again, and again, each time a little less like names, and each time with that blot at the end. The Abbot\'s is not among them.', needs: 'boss:scrivener:down', else: 'The ink is still wet. So is he.' },
@@ -186,7 +187,7 @@ export const LEAVES_US: DungeonDef['leaves'] = { on: 'use:bell_again', mark: 'ta
 export const RULES: readonly Rule[] = [
   // While one of them sings she is hard to hurt.
   { on: 'adds:chorister:down', do: [{ t: 'unaura', aura: 'harmony' }, { t: 'say', text: 'Who told you to stop?' }] },
-  // Whoever of the choir's procession is in the church when she begins stands still and sings. Nobody draws two fights from one door.
+  // Whoever of the choir is in the church when she begins stands still and sings, in the aisles as well: whoever wants them as well has to strike them. Nobody draws two fights from one door.
   { on: 'boss:precentor:start', do: [{ t: 'senses', id: 'they_sing', on: true }] }, { on: 'boss:precentor:reset', do: [{ t: 'wait', ms: 6000 }, { t: 'senses', id: 'they_sing', on: false }] },
   // The harbour lets go of the town, for good.
   { on: 'boss:gudgeon:down', do: [{ t: 'gate', id: 'causeway_gate', open: true }, { t: 'gate', id: 'gatehouse_gate', open: true }, { t: 'checkpoint', id: 'hythe' }, { t: 'water', pool: 'hythe', level: 'low', seconds: 14 }, { t: 'water', pool: 'low_street', level: 'low', seconds: 14 }, { t: 'banner', text: 'The bars at the causeway have come loose' }] },
@@ -197,8 +198,8 @@ export const RULES: readonly Rule[] = [
   { on: 'use:spit', do: [{ t: 'gate', id: 'hearth', open: true }] }, { on: 'use:candlestick', do: [{ t: 'gate', id: 'reliquary', open: true }] }, { on: 'use:hatch_bar', do: [{ t: 'gate', id: 'vintner_hatch', open: true }] },
   // The beam sinks, and pulls it up on its chain; then the beam comes up again.
   { on: 'use:screw', do: [{ t: 'gate', id: 'vintner_hatch', open: true }, { t: 'wait', ms: 100_000 }, { t: 'if', not: 'enter:casks', do: [{ t: 'if', not: 'use:hatch_bar', do: [{ t: 'gate', id: 'vintner_hatch', open: false }] }] }] },
-  // Who has once been down there does not have to go looking for it again.
-  { on: 'enter:casks', do: [{ t: 'gate', id: 'vintner_hatch', open: true }] },
+  // Who has once been down there does not have to go looking for it again. And whoever has come past the harbour hears what that costs.
+  { on: 'enter:casks', do: [{ t: 'gate', id: 'vintner_hatch', open: true }, { t: 'if', not: 'boss:gudgeon:down', do: [{ t: 'wait', ms: 2500 }, { t: 'banner', text: 'No beds on the short way. Whoever drops down here is carried back to the lodge.' }] }] },
   // From the bed of the lake nobody gets up again. So from here on one wakes up on this side of it.
   { on: 'enter:conduit', do: [{ t: 'checkpoint', id: 'conduit' }] },
   { on: 'boss:cellarer:down', do: [{ t: 'gate', id: 'vintner_hatch', open: true }, { t: 'gate', id: 'hearth', open: true }] },
@@ -212,14 +213,17 @@ export const RULES: readonly Rule[] = [
   ...([1, 2, 3, 4] as const).map((k): Rule => ({ on: `use:candle_${k}`, do: [{ t: 'send', pack: 'lamplighters', to: `candle_${k}`, ms: 16_000 }] })),
   // Whoever lets himself be carried in lies on their table when he gets there.
   { on: 'ride:barrow_boat', do: [{ t: 'rouse', packs: ['sewers'] }, { t: 'banner', text: 'This one is not finished.' }] },
-  // After every stroke the great door stands open for as long as it takes a choir to go through. Lifted from within, the bar ends that.
-  { on: 'clock:bell:go', do: [{ t: 'if', not: 'use:great_bar', do: [{ t: 'gate', id: 'great_door', open: true }] }] }, { on: 'clock:bell:toll', do: [{ t: 'if', not: 'use:great_bar+boss:precentor:peace', do: [{ t: 'gate', id: 'great_door', open: false }] }] },
+  // After every stroke the great door stands open for as long as it takes a choir to go through. Lifted from within, the bar ends that; and where nobody is left who goes through, nobody shuts it.
+  // It does not fall shut between people and what they fight: half of a party would stand outside and watch.
+  { on: 'clock:bell:go', do: [{ t: 'if', not: 'use:great_bar', do: [{ t: 'gate', id: 'great_door', open: true }] }] }, { on: 'clock:bell:toll', do: [{ t: 'if', not: 'use:great_bar+boss:precentor:peace+pack:at_the_door:down', do: [{ t: 'gate', id: 'great_door', open: false, spares: 'at_the_door' }] }] },
   // Out of the water it strikes nearly twice as often. From here on it is he who is in a hurry.
   { on: 'clock:bell:toll', do: [{ t: 'if', has: 'use:wheel_bell', not: 'boss:abbot:down+counted', do: [{ t: 'wait', ms: 28_000 }, { t: 'if', not: 'boss:abbot:down+counted', do: [{ t: 'clock', id: 'bell', to: 'still' }] }] }] },
   // It is over. It stands still, and nobody gets up any more.
   { on: 'boss:abbot:down', do: [{ t: 'clock', id: 'bell', to: 'still', run: false }] },
   // Down there one sees nothing of it, so somebody has to say where to look.
-  { on: 'use:bell', do: [{ t: 'banner', text: 'Nothing rings any more. Go up and look overhead: one after the other they are lying down.' }] },
+  { on: 'use:bell', do: [{ t: 'banner', text: 'Nothing rings any more. Go up and look overhead: one after the other they are lying down.' }, { t: 'wait', ms: 45_000 }, { t: 'word', word: 'rope' }] },
+  // And the rope comes down when that has been seen, not before: whoever climbs it is out. Whoever leaves the bell alone gets it as well, a little later.
+  { on: 'boss:abbot:down', do: [{ t: 'wait', ms: 100_000 }, { t: 'word', word: 'rope' }] }, { on: 'rope', do: [{ t: 'banner', text: 'The bell rope has come down. It leads out.' }] },
   { on: 'pool:bell:low', do: [...PIT_WATER.map((id) => ({ t: 'gate' as const, id, open: true })), { t: 'gate', id: 'sluice', open: true }, { t: 'banner', text: 'The bell has come up for air' }] },
   { on: 'use:twelfth_pennies', do: [{ t: 'word', word: 'pennies' }, { t: 'banner', text: 'Two pennies off the twelfth tomb. There are some thousands left.' }] },
   { on: 'use:last_ladder', do: [{ t: 'wait', ms: 5600 }, { t: 'voice', at: 'light_top', m: 14, text: 'Something takes your hand, holds it for a moment, and lets go.' }] },

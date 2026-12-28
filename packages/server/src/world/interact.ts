@@ -1,5 +1,5 @@
 import { isThereFor } from './vale/tales.ts';
-import { WORLD_ABILITIES, type AbilityDef, type InteractMeta } from '@frontier/shared';
+import { DUNGEONS, WORLD_ABILITIES, isDungeon, type AbilityDef, type InteractMeta } from '@frontier/shared';
 import { startWork } from '../sim/combat/playerCasts.ts';
 import type { NpcEntity, PlayerEntity } from '../sim/entities.ts';
 import { emitAt, setOut, type Zone } from '../sim/zone.ts';
@@ -137,7 +137,14 @@ function deliver(zone: Zone, p: PlayerEntity, chest: NpcEntity): void {
 function travel(zone: Zone, p: PlayerEntity, stone: NpcEntity): void {
   if (p.self.combat) return refuse(p, 'The waystone stays silent while you are fighting.');
   if (stone.way !== null) return askStone(p, stone);
-  if (stone.to) setOut(zone, { player: p, to: stone.to.zone, at: stone.to.at });
+  if (stone.to && !warned(p, stone.to.zone)) setOut(zone, { player: p, to: stone.to.zone, at: stone.to.at });
+}
+/** Whom a door has told what is behind it. */
+const told = new WeakMap<PlayerEntity, Set<string>>();
+function warned(p: PlayerEntity, to: string): boolean {
+  const w = isDungeon(to) ? DUNGEONS[to].warns : undefined; if (!w || p.level >= w.below) return false;
+  let all = told.get(p); if (!all) told.set(p, all = new Set()); if (all.has(to)) return false;
+  all.add(to); p.outbox.push({ t: 'notice', text: w.text, kind: 'info' }); return true;
 }
 
 // ── What this viewer sees ───────────────────────────────────────────────────────
