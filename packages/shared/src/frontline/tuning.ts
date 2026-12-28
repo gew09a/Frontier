@@ -6,7 +6,7 @@ export const WAR = {
   // ── Taking a node ─────────────────────────────────────────────────────────────
   camp: {
     /** Men of an outer camp for one or two people, by ring; one more for every tier, and so much of it again for everybody beyond the second. */
-    men: [0, 4, 6, 8, 10], perPerson: 0.22, most: 36,
+    men: [0, 4, 6, 8, 10], perPerson: 0.13, most: 36,
     /** Nobody has touched it for so long: they come back, one in so long. A camp that has fallen stays empty longer, so that one player can clear three. */
     rallyAfter: 8 * MIN, rallyEach: 90 * S, fallenFor: 25 * MIN,
   },
@@ -14,7 +14,7 @@ export const WAR = {
   captain: { outFor: 20 * MIN, plantWithin: 10 * MIN },
   /** Three waves in about four minutes. The next one comes when the last has fallen, or after `every`. */
   waves: {
-    n: [0, 3, 3, 4, 5], men: [[0, 0, 0], [2, 2, 3], [3, 3, 4], [3, 4, 4, 5], [4, 4, 5, 5, 6]], perPerson: 0.35, perTier: 0.2, most: 36,
+    n: [0, 3, 3, 4, 5], men: [[0, 0, 0], [2, 2, 3], [3, 3, 4], [3, 4, 4, 5], [4, 4, 5, 5, 6]], perPerson: 0.27, perTier: 0.2, most: 36,
     first: 15 * S, every: 85 * S, breath: 12 * S, last: 2 * MIN,
   },
   /** The banner: seconds until it is down with three of them at it and nobody of ours, and until it stands firm again. */
@@ -54,7 +54,7 @@ export const WAR = {
     /** From the middle of the land on whoever commands a node stays behind his men while more than this share of them is left, and an empty camp is manned again after so long. */
     stand: [1, 1, 0.45, 0.35, 0.3], refill: [0, 0, 4 * MIN, 4 * MIN, 3 * MIN],
     /** Once their main place is ours, whoever still sits somewhere in that land hears nothing any more, and half of them run in so long. */ runs: 2 * HOUR, /** Where the war has not come yet, all who are missing are back in so long. */ mends: 24 * HOUR,
-    /** Numbers count for one or two people. For everybody more he has so much more to send, and one fallen man is worth so much less. */ perPerson: 0.25,
+    /** Numbers count for one or two people. For everybody more he has so much more to send, and one fallen man is worth so much less. */ perPerson: 0.13,
   },
   /** To take a node back: chance in a minute by tier for each front node, how many, and what each defender more makes of it. */
   attack: {

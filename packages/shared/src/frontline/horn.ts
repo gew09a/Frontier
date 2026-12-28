@@ -8,8 +8,8 @@ import type { FrontPlan, NodeId, Phase } from './types.ts';
  */
 export const HORN = {
   /** Metres it carries. */ hears: 1100,
-  /** Fewer than `least` do not go, more than `most` nobody can look after; so many stay behind, and more at the portal. */ least: 2, most: 4, stay: 1, home: 4,
-  /** So long they march along, and so long until he may blow again, counted from the last time. */ forMs: 15 * 60_000, againMs: 3 * 60_000,
+  /** Fewer than `least` do not go, more than `most` nobody can look after; so many stay behind, and more at the portal. */ least: 2, most: 3, stay: 1, home: 4,
+  /** So long they march along, and so long until he may blow again, counted from the last time: for a while he is alone again. */ forMs: 10 * 60_000, againMs: 13 * 60_000,
   /** m/s: at his side, behind him, and when he has left them far behind. */ pace: 5.4, hurry: 7.6,
 } as const;
 /** What it takes to know of a node; what goes over the wire has it, and so has the war. */
