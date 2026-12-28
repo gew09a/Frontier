@@ -25,6 +25,14 @@ describe('the giants of Jadewater', () => {
     const s = start(), { shelf } = f.runner!; upTo(s); expect(run(s, shelf.x + Math.sin(shelf.view) * 8, shelf.z + Math.cos(shelf.view) * 8)).toBeLessThan(1); expect(s.y).toBeCloseTo(shelf.y, 1);
     for (let i = 0; i < 12; i++) { const q = { ...s }, a = (i / 12) * Math.PI * 2; run(q, shelf.x + Math.sin(a) * 70, shelf.z + Math.cos(a) * 70, 500); expect(q.y, `out at ${i * 30} degrees`).toBeGreaterThan(f.runner!.low - 2); }
   });
+  it('one gets to every door on the shelf by the way that is worn, and through no wall', () => {
+    const s = start(), { shelf } = f.runner!, ways = giants.shelfWays(f), huts = giants.hutsOf(f); upTo(s); expect(huts.length).toBe(5); const doors = new Set<giants.Hut>();
+    for (const w of ways) { const q = { ...s }; for (const p of [ways[0]![2]!, ...(w === ways[0] || Math.hypot(w[0]!.x - ways[0]![2]!.x, w[0]!.z - ways[0]![2]!.z) < 6 ? [] : ways[0]!.slice(3, 5)), ...w.slice(1)]) expect(run(q, p.x, p.z), `${Math.round(p.x - shelf.x)}/${Math.round(p.z - shelf.z)}`).toBeLessThan(1); for (const h of huts) if (Math.hypot(h.x - q.x, h.z - q.z) < 3) doors.add(h); expect(Math.abs(q.y - shelf.y)).toBeLessThan(0.35); }
+    expect(doors.size).toBe(5);
+    // From before each door, straight at the house and on: nobody gets in, or into her.
+    for (const h of huts) for (const v of [-1, -0.5, 0, 0.5, 1]) { const a = giants.hutSpot(h, 3, v * h.wide), b = giants.hutSpot(h, -h.long, v * h.wide), q = createMoveState(a.x, a.z, 0, world); run(q, b.x, b.z, 200); expect(giants.toHut(h, q.x, q.z), `${Math.round(h.x)} ${v}`).toBeGreaterThan(-0.05); }
+    for (let d = 262; d < 303; d += 2) { const a = (d * Math.PI) / 180, q = createMoveState(f.giant.x + Math.sin(a) * 50, f.giant.z + Math.cos(a) * 50, 0, world); run(q, f.giant.x, f.giant.z, 300); const out = Math.hypot(q.x - f.giant.x, q.z - f.giant.z); expect(out, `at ${d} degrees`).toBeGreaterThan(giants.barkOut(f, Math.atan2(q.x - f.giant.x, q.z - f.giant.z), shelf.y + 1) - 0.8); }
+  });
   it('nor off the road, on either side: where rock lies against it one may step over on to that', () => {
     for (const to of [3.0, 3.25, 3.5, 3.75, 4.0, 4.2, 4.35]) for (const side of [1, -1]) {
       const s = start(); upTo(s, to); const a = Math.atan2(s.x - f.giant.x, s.z - f.giant.z), x = s.x + Math.sin(a) * side * 30, z = s.z + Math.cos(a) * side * 30; let from = s.y, worst = 0;
