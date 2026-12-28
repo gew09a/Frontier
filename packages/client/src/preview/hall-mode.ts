@@ -51,8 +51,10 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
     if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
     if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => { const px = x + dx * [6, 11, 17][i % 3]! + dz * (i % 3 - 1) * 3, pz = z + dz * [6, 11, 17][i % 3]! - dx * (i % 3 - 1) * 3; if (g.inside(px, pz)) put(u, px, pz, yaw + Math.PI); });
     focus.set(x, y, z);
-    // &since=50: as it is fifty seconds after somebody has come in, with everybody who goes by the time where he is then.
-    let ms = num('since', 0) * 1000 - 7000; if (s.has('since')) { env.setDungeon?.({ id, size: 1, startedAt: 0, endedAt: null, open: def.gates.filter((d) => d.open).map((d) => d.id), used: [], bosses: {}, checkpoint: def.checkpoints[0]!.id, pools: {} }, () => ms); }
+    // &since=50: as it is fifty seconds after somebody has come in, with everybody who goes by the time where he is then. &down=a,b: with these bosses fallen. &level=0: as a slow machine is given it.
+    let ms = num('since', 0) * 1000 - 7000; const fallen = Object.fromEntries((s.get('down') ?? '').split(',').filter(Boolean).map((b) => [b, 'down' as const]));
+    if (s.has('since') || s.has('down')) env.setDungeon?.({ id, size: 1, startedAt: 0, endedAt: null, open: def.gates.filter((d) => d.open).map((d) => d.id), used: [], bosses: fallen, checkpoint: def.checkpoints[0]!.id, pools: {} }, () => ms); else env.setDungeon?.(null, () => ms);
+    env.setDetail?.(num('level', 3) as never);
     for (let t = 0; t < 7; t += 0.1) { ms += 100; env.update(0.1, (clock += 0.1), focus, camera); }
     // Never from within the rock: it stops where there is no more air.
     const air = env.closed?.(x, z)?.air, gap = { lo: 0, hi: 0 };
