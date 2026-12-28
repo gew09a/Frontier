@@ -70,15 +70,17 @@ describe('ranks', () => {
 
 describe('the great axe', () => {
   it('takes two buttons away and lays two others in their places', () => {
-    const { a, s } = fighter('warrior'), at = s.p.self.bar.indexOf('shield_bash'), axe = s.p.inv.bag.find((i) => i.base === 'greataxe')!;
+    const { a, s } = fighter('warrior'), once = (): void => { const on = s.p.self.bar.filter((e) => e !== null); expect(new Set(on).size).toBe(on.length); }, at = s.p.self.bar.indexOf('shield_bash'), axe = s.p.inv.bag.find((i) => i.base === 'greataxe')!;
     expect(at).toBeGreaterThanOrEqual(0);
     gearAction(a.zone, s.p, { t: 'equip', uid: axe.uid });
     expect(kitFor('warrior', s.p.inv.gear)).toBe('greataxe');
-    expect(s.p.build.known).toMatchObject({ hook_and_haul: 3, fell: 3 });
+    expect(s.p.build.known).toMatchObject({ hook_and_haul: 4, fell: 4 });
     expect(s.p.build.known.shield_bash).toBeUndefined();
     expect(s.p.self.bar[at]).toBe('hook_and_haul');
+    once();
     gearAction(a.zone, s.p, { t: 'equip', uid: s.p.inv.bag.find((i) => i.base === 'sword')!.uid });
     expect(s.p.self.bar[at]).toBe('shield_bash');
+    once();
   });
   it('hauls a caster in front of his feet, and what he was casting is over', () => {
     const foe = sample('caster', 12);
