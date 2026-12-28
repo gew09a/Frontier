@@ -1,10 +1,10 @@
 import type { Structure } from '../../frontier/layout.ts';
 import { standing } from '../install.ts';
-import { FRONT_PLAN } from '../plan.ts';
+import { FRONT_HOME } from '../plan.ts';
 import type { Spot } from '../types.ts';
 
 /** The camp's field bench, beside the smith without a smithy: a chopping block for an anvil, a rack of tools, coal in sacks, a grindstone. */
-const home = FRONT_PLAN.nodes[0]!, c = Math.cos(home.banner.yaw), s = Math.sin(home.banner.yaw);
+const home = FRONT_HOME, c = Math.cos(home.banner.yaw), s = Math.sin(home.banner.yaw);
 const at = (x: number, z: number): { x: number; z: number } => ({ x: home.banner.x + x * c + z * s, z: home.banner.z - x * s + z * c });
 const MID = [14.2, 2.4] as const;
 export const benchSpot = (): Spot => ({ ...at(MID[0], MID[1]), yaw: home.banner.yaw - 1.2 });

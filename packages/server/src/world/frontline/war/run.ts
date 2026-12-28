@@ -1,4 +1,4 @@
-import { DEEDS, FRONT_PLAN, NODE_IDS, advance, deed, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type Deed, type FrontPlan, type News, type NodeId, type War } from '@frontier/shared/frontline';
+import { DEEDS, FRONT_PLAN, advance, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type Deed, type FrontPlan, type News, type NodeId, type War } from '@frontier/shared/frontline';
 import { isActive } from '../../../sim/activity.ts';
 import { grantXp } from '../../../sim/combat/progression.ts';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -23,10 +23,10 @@ const STEP_MS = 1000, SAVE_MS = 5000;
 
 export function beginWar(zone: Zone, o: { plan: FrontPlan; war?: War | null; tell: FrontWar['tell']; save?: FrontWar['save'] }): FrontWar {
   const war = o.war ?? newWar(o.plan, 0, zone.tick + 1), sites = new Map<NodeId, Site>();
-  for (const id of NODE_IDS) { const wire = wireNode(o.plan, war, id); sites.set(id, { id, wire, gist: gist(wire), layout: null, built: '', roster: [], life: '' }); }
+  for (const id of idsOf(o.plan)) { const wire = wireNode(o.plan, war, id); sites.set(id, { id, wire, gist: gist(wire), layout: null, built: '', roster: [], life: '' }); }
   const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), toldConvoys: '[]', hands: new Map(), history: [] };
   setWar(zone, f);
-  const home = o.plan.nodes[0]!;
+  const home = homeOf(o.plan);
   setSafe(zone, null, { node: null, x: home.x, z: home.z, r: home.r * 0.8, town: true });
   addLife(zone, frontLife(f));
   return f;
@@ -69,7 +69,7 @@ function step(f: FrontWar, ms: number): void {
   const { zone, plan } = f, near: Partial<Record<NodeId, number>> = {}, acted: Partial<Record<NodeId, { foes: number; friends: number }>> = {};
   let online = 0;
   for (const p of zone.players.values()) { if (!isActive(zone, p)) continue; online++; for (const d of plan.nodes) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < d.r + THERE_M) near[d.id] = (near[d.id] ?? 0) + 1; }
-  for (const id of NODE_IDS) { const a = tendBanner(f, id); if (a) acted[id] = a; }
+  for (const id of idsOf(plan)) { const a = tendBanner(f, id); if (a) acted[id] = a; }
   for (const id of atTheBanner(f)) act(f, { t: 'there', convoy: id });
   const { wagons, held } = fightsOnTheRoad(f), r = advance(plan, f.war, { now: f.war.now + ms, online, near, acted, wagons, held });
   take(f, r.war, r.news);
@@ -121,7 +121,7 @@ function reward(f: FrontWar, n: News): void {
   }
 }
 
-/** Laying a node out for the first time takes a tenth of a second and more. The server does it for all nine while nobody is there yet; what follows is remembered. */
+/** Laying a node out for the first time takes a tenth of a second and more. The server does it for all of them while nobody is there yet; what follows is remembered. */
 function layAhead(f: FrontWar): void { for (const s of f.sites.values()) { const { state, more } = seenOf(s.wire); layout(nodeOf(f.plan, s.id), state, more); } }
 
 export const warOfTheShore: FrontPart = {

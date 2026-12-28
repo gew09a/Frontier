@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { installLand } from '@frontier/shared';
 import { FRONT_NODES, FRONT_PLAN, FRONT_WAYS, FRONT_WILDS, frontCell } from '@frontier/shared/frontline';
-import { NODE_IDS, type Spot } from '@frontier/shared/frontline';
+import { landOf, nodeId, numberOf, type Spot } from '@frontier/shared/frontline';
 import { readLand } from '../src/world/land.ts';
 
 const land = readLand(new URL('../../shared/assets/frontline/', import.meta.url));
@@ -29,8 +29,9 @@ const X0 = -1900, Z0 = -1300, N = 1700, M = 1300, seen = new Uint8Array(N * M);
 const reached = (x: number, z: number): boolean => seen[Math.round((x - X0) / 2) + N * Math.round((z - Z0) / 2)] === 1;
 
 describe('the Far Shore', () => {
-  it('has nine nodes in their order, and none hangs on one road alone', () => {
-    expect(FRONT_NODES.map((n) => n.id)).toEqual(NODE_IDS);
+  it('has its nodes in their order, land after land, and none hangs on one road alone', () => {
+    for (const l of FRONT_PLAN.lands) expect(l.nodes.map((n) => n.id)).toEqual(l.nodes.map((_, i) => nodeId(l.id, i)));
+    for (const n of FRONT_NODES) expect(nodeId(landOf(n.id), numberOf(n.id))).toBe(n.id);
     for (const n of FRONT_NODES) expect(FRONT_WAYS.filter((w) => w.a === n.id || w.b === n.id).length, n.id).toBeGreaterThanOrEqual(2);
   });
   it('has ways one walks in five to nine minutes with a wagon, from hub to hub and never steep', () => {
