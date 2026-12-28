@@ -175,7 +175,7 @@ export const BOSSES: readonly BossDef[] = [
 /** The song stops, and whoever stood in the stall is himself again. */
 const HUSH: readonly Act[] = [{ t: 'clock', id: 'song', to: 'before', run: false }, { t: 'unaura', aura: 'in_his_place', on: 'players' }];
 /** He gets to forty, and begins again. Until somebody disturbs him. */
-const COUNTS = (text: string): Act => ({ t: 'if', has: 'enter:undercroft', not: 'boss:abbot:down+counted', do: [{ t: 'voice', at: 'counting', m: 34, text }] });
+const COUNTS = (text: string): Act => ({ t: 'if', has: 'enter:undercroft', not: 'boss:abbot:down+counted', do: [{ t: 'voice', at: 'counting', m: 34, text, by: 'abbot' }] });
 /** Whoever goes in a habit goes as they do; and who stands beside the last one in a row is noticed by him. */
 export const GUISE: DungeonDef['guise'] = { aura: 'in_his_place', still: 'bell:still', graceMs: 4000, off: 'The habit slips from your shoulders.' };
 export const BESIDES: DungeonDef['besides'] = [{ id: 'last', pack: 'at_the_door', m: 2.6 }, { id: 'last_mere', pack: 'procession', m: 2.4 }];

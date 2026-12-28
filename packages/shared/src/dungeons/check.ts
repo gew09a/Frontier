@@ -121,7 +121,7 @@ export function checkDungeon(written: DungeonDef): string[] {
     case 'rouse': for (const p of a.packs) if (!packs.has(p) && !bosses.has(p)) say(`unknown pack ${p}`); break;
     case 'face': for (const p of a.packs) if (!packs.has(p)) say(`unknown pack ${p}`); mark(a.mark, 'face'); break;
     case 'say': if (a.by && !packs.has(a.by) && !bosses.has(a.by)) say(`nobody called ${a.by} can say anything`); break;
-    case 'voice': mark(a.at, 'voice'); break;
+    case 'voice': mark(a.at, 'voice'); if (a.by && !bosses.has(a.by)) say(`unknown boss ${a.by}`); break;
     case 'peace': if (!bosses.has(a.boss)) say(`unknown boss ${a.boss}`); break;
     case 'gone': case 'follow': if (!packs.has(a.pack)) say(`unknown pack ${a.pack}`); break;
     case 'lift': case 'cord': { const l = def.lifts?.find((q) => q.id === a.lift); if (!l) say(`unknown lift ${a.lift}`); else for (const to of a.t === 'lift' ? [a.to] : [a.here, a.there]) if (!(to in l.levels)) say(`lift ${a.lift} has no ${to}`); break; }

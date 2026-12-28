@@ -424,7 +424,7 @@ export type Act =
   /** Whoever is talking: the boss, in fights. Or `by`: a boss whom nobody disturbs, the first of a pack, or its last one. */
   | { t: 'say'; text: string; by?: string; last?: boolean }
   /** Heard by whoever is within so many metres of a mark, and nobody is to be seen who says it. */
-  | { t: 'voice'; text: string; at: string; m: number }
+  | { t: 'voice'; text: string; at: string; m: number; /** It is this boss's, and in a fight he has other things to say. */ by?: string }
   /** In big letters, for everybody inside. */
   | { t: 'banner'; text: string }
   | { t: 'checkpoint'; id: string }
