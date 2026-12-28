@@ -1,6 +1,6 @@
 # Models: houses and things out of carved parts
 
-A trial, behind a switch: `?models=1` in the address, or in the preview page (`?mode=vale&models=1&…`). Without it no shader, no model and no download is different.
+The owner has seen it and said yes (28 December: "MASSIVELY better"). Briarvale is built this way for everybody but Potato; `?models=0` in the address shows the old kind, `?models=all` the new one on the big land too, where it still waits for a helper thread.
 
 ## What there is
 

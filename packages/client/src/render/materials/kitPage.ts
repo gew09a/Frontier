@@ -5,9 +5,11 @@ import { BLOOM_LAYER } from './surfaces.ts';
 /**
  * Carved parts (env/kit/modelled, made by scripts/models/make.py) wear one page of their own: paint, and the bumps of the fine model. They lie in the
  * same batches as everything else and take its light, its weather and its air; a vertex says with its layer that `aTex` is a place on that page.
- * Only with `?models=1` in the address. Without it no shader has a letter more than before, and nothing is loaded.
+ * Not on Potato, and not with `?models=0` in the address: then no shader has a letter more than before, and nothing is loaded.
  */
-export const MODELS = !PLAIN && typeof document !== 'undefined' && typeof location !== 'undefined' && new URLSearchParams(location.search).get('models') === '1';
+export const MODELS = !PLAIN && typeof document !== 'undefined' && typeof location !== 'undefined' && new URLSearchParams(location.search).get('models') !== '0';
+/** On the big land as well: only with `?models=all`, until a helper puts the houses together there. */
+export const MODELS_ABROAD = MODELS && new URLSearchParams(location.search).get('models') === 'all';
 /** Who puts them together, once they have been loaded: null for whatever there are none for. */
 export const joiner: { carved: ((kind: string, v: number, d: 0 | 1) => THREE.BufferGeometry | null) | null } = { carved: null };
 export const KIT_LAYER = BLOOM_LAYER + 1;
