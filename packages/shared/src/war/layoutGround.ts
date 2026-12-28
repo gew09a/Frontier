@@ -56,7 +56,7 @@ export function paper(at: Site2D, rng: Rng): Paper {
         if (!o.road && contRoadDistance(x, z) < Math.min(f.hx, f.hz) + 1.2) continue;
         if (!flat && (boxes.some((q) => touch(q, b, o.gap ?? 1.35)) || (!o.road && lanes.some((q) => touch(q, b, 0.2))))) continue;
         // Whoever lives in it has to get out of it: the bank before the door may not be higher than a step, if there is anywhere it is not; and if there is not, it looks another way.
-        if (door) { const up = contHeight(x + sin(yaw) * door * k, z + cos(yaw) * door * k) - levelSeat({ kind, x, z, yaw, s: k }, contHeight).y; if (up > STEP_M) { if (up < least) { least = up; next = { x, z, yaw }; } continue; } }
+        if (door) { const floor = levelSeat({ kind, x, z, yaw, s: k }, contHeight).y, up = Math.max(...[[0, door], [0, f.hz + 0.4], [-1.2, f.hz + 0.4], [1.2, f.hz + 0.4]].map(([u, v]) => contHeight(x + cos(yaw) * u! + sin(yaw) * v!, z - sin(yaw) * u! + cos(yaw) * v!) - floor)); if (up > STEP_M) { if (up < least) { least = up; next = { x, z, yaw }; } continue; } }
         return set(kind, x, z, yaw, k, !flat);
       }
       if (next) return set(kind, next.x, next.z, next.yaw, k, !flat);
