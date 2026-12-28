@@ -1,21 +1,28 @@
-import { onSheet } from '../caves/under.ts';
+import { TIER_SHEET, onSheet } from '../caves/under.ts';
 import { WALL, type Collider } from '../world.ts';
 import type { ZoneDef } from '../zones.ts';
 import { solidOf } from './fixtures.ts';
 import { buildGround, gateCollider, placed, sheetOfTier, type DungeonGround } from './ground.ts';
+import { liftSheet } from './lifts.ts';
 import { BUILT, DUNGEON_IDS, isDungeon, type DungeonId } from './list.ts';
 import { DUNGEON_MAX_PLAYERS } from './scaling.ts';
-import type { DungeonDef, PoolDef, Pt } from './types.ts';
+import type { DungeonDef, PoolDef, Pt, RoundDef } from './types.ts';
 
 export * from './types.ts';
 export * from './scaling.ts';
 export { LEFT_OF_WAY, RIGHT_OF_WAY, WALL_M, band, buildGround, gateCollider, ngon, placed, rect, sheetOfTier, strip, wind, type DropSeg, type DungeonGround, type LedgeSeg, type LintelSeg, type Spot as DungeonSpot, type Tier, type WallSeg } from './ground.ts';
 export type { Land as DungeonLand } from './land.ts';
+export { areaOf as areaWithin, depthOf as placeWithin } from './land.ts';
 export * from './nav.ts';
 export * from './hazards.ts';
 export * from './packs.ts';
 export * from './spoils.ts';
 export * from './turns.ts';
+export * from './clocks.ts';
+export * from './rounds.ts';
+export * from './rides.ts';
+export * from './lifts.ts';
+export { countryIsThere } from './country.ts';
 export { SOLID, solidOf } from './fixtures.ts';
 export { FRONTS, frontOf, type Front, type FrontWall } from './fronts.ts';
 export { ABBEY_ABILITIES, type AbbeyEnemyId } from './abbey/people.ts';
@@ -64,10 +71,12 @@ export function playedOf(def: DungeonDef): DungeonDef {
   let q = asPlayed.get(def); if (q) return q;
   const by = (tier: string | undefined): number => (tier ? onSheet(0, sheetOfTier(def, tier)) : 0), at = <T extends { x: number; tier?: string }>(o: T): T => (o.tier ? { ...o, x: o.x + by(o.tier) } : o);
   const all = <T extends { x: number; tier?: string }>(l: readonly T[]): T[] => l.map(at), line = (l: readonly Pt[], tier?: string): Pt[] => l.map(([x, z]) => [x + by(tier), z]);
+  const round = <T extends { round?: RoundDef; tier?: string }>(o: T): T => (o.round ? { ...o, round: { ...o.round, line: o.round.line.map(([x, z, t]): Pt => [x + by(t ?? o.tier), z]) } } : o);
   q = {
-    ...def, fixtures: all(def.fixtures), checkpoints: all(def.checkpoints), traps: all(def.traps), marks: Object.fromEntries(Object.entries(def.marks).map(([k, m]) => [k, at(m)])),
-    packs: def.packs.map((p) => ({ ...at(p), ...(p.path ? { path: line(p.path, p.tier) } : {}) })), bosses: def.bosses.map((b) => ({ ...at(b), ...(b.twin ? { twin: { ...b.twin, x: b.twin.x + by(b.tier) } } : {}) })),
+    ...def, fixtures: all(def.fixtures).map((f) => (f.rides && f.tier ? { ...f, rides: { ...f.rides, line: f.rides.line.map(([x, z, y]) => [x + by(f.tier), z, y] as const) } } : f)), checkpoints: all(def.checkpoints), traps: all(def.traps), marks: Object.fromEntries(Object.entries(def.marks).map(([k, m]) => [k, at(m)])),
+    packs: def.packs.map((p) => ({ ...round(at(p)), ...(p.path ? { path: line(p.path, p.tier) } : {}) })), bosses: def.bosses.map((b) => ({ ...at(b), ...(b.twin ? { twin: { ...b.twin, x: b.twin.x + by(b.tier) } } : {}) })),
     pools: def.pools.map((p) => (p.tier ? { ...p, shapes: p.shapes.map((h) => line(h, p.tier)) } : p)), ...(def.turns ? { turns: all(def.turns) } : {}), ...(def.pans ? { pans: all(def.pans) } : {}),
+    ...(def.lines ? { lines: def.lines.map((l) => ({ ...l, from: line([l.from], l.tier)[0]!, to: line([l.to], l.tier)[0]! })) } : {}), ...(def.folk ? { folk: def.folk.map((f) => round(at(f))) } : {}),
   };
   asPlayed.set(def, q); asPlayed.set(q, q); grounds.set(q, groundFor(def));
   return q;
@@ -80,13 +89,15 @@ export const DUNGEON_STOREY = 3.6;
 
 /** Is it a place with land in it, or one floor over another? There sight and reach go by height, not by storeys. */
 export const isWide = (def: Pick<DungeonDef, 'lands' | 'floors'>): boolean => (def.lands?.length ?? 0) > 0 || def.floors.some((f) => f.tier);
+/** Is it a piece of the country? Then that has to be there before anybody asks for its ground. */
+export const isOfCountry = (def: Pick<DungeonDef, 'lands'>): boolean => def.lands?.some((l) => l.country) === true;
 /** What the ground of one asks of a collision world beyond its height. */
 export function rulesOf(def: DungeonDef): Pick<ZoneDef, 'climb' | 'storey' | 'cliff' | 'under' | 'floors' | 'deep'> {
   if (!isWide(def)) return { climb: DUNGEON_CLIMB, storey: DUNGEON_STOREY };
   const ground = (): DungeonGround => groundFor(def);
   return {
     climb: DUNGEON_CLIMB, cliff: WALL, under: { height: (x, z) => ground().soil(x, z), water: () => null }, get floors() { return ground().floors; },
-    get deep() { const { tiers, bounds: b } = ground(), first = tiers[1]?.sheet; return first === undefined ? undefined : { minX: onSheet(b.minX, first), maxX: onSheet(b.maxX, tiers.at(-1)!.sheet), minZ: b.minZ, maxZ: b.maxZ }; },
+    get deep() { const { tiers, bounds: b } = ground(), lifts = def.lifts?.length ?? 0; return tiers.length + lifts < 2 ? undefined : { minX: onSheet(b.minX, TIER_SHEET), maxX: onSheet(b.maxX, liftSheet(def, lifts - 1)), minZ: b.minZ, maxZ: b.maxZ }; },
   };
 }
 /** A dungeon as a zone. The colliders are those of everything that never moves; the gates come on top (see gatesShut). */

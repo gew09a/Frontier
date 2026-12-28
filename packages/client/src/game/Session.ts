@@ -1,3 +1,4 @@
+import { farLights } from '../render/env/continent/farLight.ts';
 import {
   AFAR_EVERY_TICKS, TICK_MS, WORLD_ABILITIES, collisionForZone, isDungeon, isUnder, sheetOf, trueX,
   type AfarNews, type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type NodeId, type SceneId, type ServerMsg, type SnapMsg, type WireNode, type ZoneDef, type ZoneId,
@@ -128,7 +129,7 @@ export function createSession(d: SessionDeps): Session {
   };
 
   const collisionOf = (zone: ZoneDef): CollisionWorld => {
-    halls = isDungeon(zone.id) ? createDungeonCollision(zone, () => state.serverNow()) : null;
+    halls = isDungeon(zone.id) ? createDungeonCollision(zone, () => state.serverNow(), () => state.selfId) : null;
     return halls ? halls.world : zone.id === 'frontier' ? (nodeCollision ??= createNodeCollision()).world : zone.id === 'continent' ? landCollision() : zone.id === 'briarvale' ? valeCollision() : collisionForZone(zone);
   };
 
@@ -270,6 +271,7 @@ export function createSession(d: SessionDeps): Session {
       case 'talk': bus.emit({ e: 'local:talk', npc: m.npc, who: m.who, text: m.text, ...(m.said ? { said: true as const } : {}), tales: m.tales, services: m.services, ...(m.answers ? { answers: m.answers } : {}) }); break;
       case 'tales':
         state.tales = { log: m.log.map((t) => ({ ...t, goals: t.goals.map((g) => (isUnder(g.x) ? { ...g, x: trueX(g.x), under: sheetOf(g.x) } : g)) })), done: new Set(m.done), ...(m.resting ? { resting: Object.fromEntries(Object.entries(m.resting).map(([id, s]) => [id, performance.now() + s * 1000])) } : {}) };
+        farLights.done = state.tales.done;
         bus.emit({ e: 'local:tales' });
         break;
       case 'scene': {
@@ -294,8 +296,9 @@ export function createSession(d: SessionDeps): Session {
       case 'shop': state.shop = m.vendor ? { npc: m.npc, vendor: m.vendor, buyback: m.buyback, rate: m.rate ?? 1 } : null; bus.emit({ e: 'local:shop' }); break;
       case 'trainer': state.trainer = m.open ? m.npc : null; bus.emit({ e: 'local:trainer' }); break;
       case 'sieges': state.sieges = m.sieges; state.modifiers = m.modifiers; bus.emit({ e: 'local:sieges' }); break;
-      case 'party': state.party = partyView(m.party, state.party, state.vitals); bus.emit({ e: 'local:party' }); break;
+      case 'party': state.party = partyView(m.party, state.party, state.vitals); if (!m.party) state.mateTales = []; bus.emit({ e: 'local:party' }); break;
       case 'partyVitals': state.vitals = m.v; applyVitals(state.party, m); break;
+      case 'partyTales': state.mateTales = m.tales; break;
       case 'partyPing': state.pings = pinged(state.pings, { who: m.who, x: m.x, z: m.z, at: performance.now() }); bus.emit({ e: 'local:partyPing' }); break;
       case 'partyInvite': state.invite = m.from === null ? null : { from: m.from, until: m.until }; bus.emit({ e: 'local:invite' }); break;
       case 'barterAsk': state.barterAsk = m.from === null ? null : { from: m.from, until: m.until }; bus.emit({ e: 'local:barterAsk' }); break;
@@ -305,6 +308,7 @@ export function createSession(d: SessionDeps): Session {
       case 'friendWord': bus.emit({ e: 'local:friendWord', ok: m.ok, text: m.text }); break;
       case 'sky': setWall(m.wall); decreeWeather(m.weather); bus.emit({ e: 'local:sky', held: m.held }); break;
       case 'devHealth': bus.emit({ e: 'local:devHealth', health: m.health }); break;
+      case 'devAccounts': bus.emit({ e: 'local:devAccounts', to: m.to, list: m.list }); break;
       case 'devLetters': bus.emit({ e: 'local:devLetters', letters: m.letters }); break;
       case 'devSelf': state.desk = { self: m, people: state.desk?.people ?? [] }; bus.emit({ e: 'local:desk' }); break;
       case 'devPeople': if (state.desk) { state.desk = { ...state.desk, people: m.people }; bus.emit({ e: 'local:deskPeople' }); } break;

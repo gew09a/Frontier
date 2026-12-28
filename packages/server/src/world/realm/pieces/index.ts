@@ -1,5 +1,8 @@
 import type { Piece } from '../../vale/pieces.ts';
+import { COASTSIDE } from './coastside.ts';
+import { COASTWORK } from './coastwork.ts';
 import { DROVE } from './drove.ts';
+import { FENPLAY } from './fenplay.ts';
 import { FENSIDE } from './fenside.ts';
 import { FOURTH } from './fourth.ts';
 import { GOOSE } from './goose.ts';
@@ -11,4 +14,4 @@ import { WOODSIDE } from './woodside.ts';
 import { WOODWORK } from './woodwork.ts';
 
 /** What happens to everybody who is there, out on the big land. Told and paid like the ones in the vale (vale/pieces.ts). */
-export const REALM_PIECES: readonly Piece[] = [FOURTH, GOOSE, HUE, DROVE, TUESDAY, ...ROADSIDE, ...RIVERSIDE, ...WOODSIDE, ...WOODWORK, ...FENSIDE];
+export const REALM_PIECES: readonly Piece[] = [FOURTH, GOOSE, HUE, DROVE, TUESDAY, ...ROADSIDE, ...RIVERSIDE, ...WOODSIDE, ...FENSIDE, ...COASTSIDE, ...COASTWORK, ...WOODWORK, ...FENPLAY];

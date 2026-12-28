@@ -90,6 +90,22 @@ lands: [{
 }],
 ```
 
+### A piece of the country
+
+A dungeon under the open sky lies somewhere, and one sees it from the road. Then its land is the country's own:
+
+```ts
+lands: [{ room: 'cove', outline: COVE, y: 0, country: { grows: true, cleared: [YARD] }, forms: [ /* what has been done to it since */ ] }],
+```
+
+`x` and `z` are the country's own numbers then, everywhere in the dungeon: outline, floors, packs, marks, all of it. The heights are the country's to less than a hair (its own grid of 2 m; `cell: 1` has the same ground
+and room for finer work), and feet go the same way inside and outside. `grows`: its trees and rocks stand there too, and are walked round, but not under floors and not in `cleared`; the drawing side finds them in
+`DungeonGround.wild`. Beyond the outline `contHeight(x, z)` goes on as ever: hills, towns and towers stand where they stand. More than one land with `country` may lie side by side; the box round the outline should not
+be more than about 600 m wide. Water of the country is not taken over: write `pools`, or a `deeps` for the sea. `forms` that change the ground also change what one sees from the road, so the drawing of the open world has to
+know them: keep them to what the country's makers put there as well, or to what cannot be seen from outside.
+
+The land has to be there before anybody asks for such a ground. The server has it from the start; the browser fetches it on the way in, if it has not yet been on the continent.
+
 ## Floors
 
 As before, and three things more:
@@ -200,6 +216,79 @@ interface RoomDef { … /** Which district it belongs to: a word of the drawing 
 
 `RoomDef.roof` knows `'rock'` and `'water'` beside the old ones and `'open'`. `RoomDef.top` is how high 'wall' edges go; what is above it is the drawing side's.
 
+## What goes on there
+
+Everything here is data. The types say the rest (`types.ts`); what is tested stands in `server/test/widePulse.test.ts`.
+
+**A clock** is what a whole place goes by: a bell, a wheel, a swell. Both sides work it out from the time, so a stroke is heard, seen and felt in the same moment.
+
+```ts
+clocks: [{ id: 'bell', phases: [{ id: 'toll', ms: 81_000 }, { id: 'still', ms: 9_000 }] }],
+rules: [
+  { on: 'clock:bell:still', do: [{ t: 'gate', id: 'ward_4', open: true }, { t: 'water', pool: 'garth', level: 'low', seconds: 6 }] },
+  { on: 'clock:bell:toll', do: [{ t: 'gate', id: 'ward_4', open: false }] },
+  { on: 'use:rope', do: [{ t: 'clock', id: 'bell', to: 'still', run: false }] },   // it stands still for good
+],
+```
+
+The drawing side: `clockAt(def, state.clocks[id], now)` gives phase, how long it has lasted and how long it will. `isPhase(def, state.clocks, 'bell:still', now)`.
+
+**Senses.** `sight` on a pack: how far they notice somebody, metres. `senses` are hands on all that: whose (packs, rooms, districts), how much (`see`, `hear`, `pace`), and when
+(`during` a phase, `near` somebody who has gone by, or turned by the act `senses`). All that lie on somebody at once are multiplied.
+
+```ts
+senses: [
+  { id: 'deafened', districts: ['rock'], see: 0.6, hear: 0, during: 'bell:toll' },
+  { id: 'sent_to_sleep', districts: ['ward'], see: 0.5, hear: 0, near: { pack: 'the_round', m: 8, ms: 45_000 } },
+],
+packs: [{ id: 'dormitory', sleeps: 'bell:toll', doing: 'sit', sight: 9, … }],         // asleep but for the stroke; `sleeps: true`: until somebody walks into them
+hiding: { by: ['bed', 'bundle'], m: 3, ms: 2000 },                                   // whoever keeps still there is not noticed
+```
+
+**Rounds.** `round` instead of `path`: over slopes, stairs and bridges, a thousand metres if need be. Where they are follows from how far they have gone, so they cost nothing, go on
+where nobody is, are seen from the other end of the valley, and are the same every time.
+
+```ts
+round: { line: [[-34, -12], [-14, -6, 'walk'], [22, -6, 'walk'], [33, -4, 'ground']], pace: 1.7, file: 1.6, halts: 'bell:still',
+  stops: [{ at: 1, ms: 4000, doing: 'watch' }, { at: 3, until: 'bell:toll', word: 'at_the_gate' }] },     // round:<pack>:at_the_gate
+```
+
+Act `{ t: 'send', pack, to: mark, ms }`: they go there, stay, and go back to what they were at.
+
+**Calls for help.** `linked` come at once, as before. `calls: { packs, abil: 'e_horn', by: 2, afterMs: 1500 }`: one of them has to get a cast out first (`e_whistle` 1.3 s, `e_shout` 1.6, `e_horn` 2.6,
+`e_ring_alarm` 3.2; or one of your own). Broken off, or he is dead, and nobody comes. They come from any distance. Who sleeps or hears less than half does not come. Act `{ t: 'rouse', packs }`: they come anyhow.
+
+**What has been left out.** `{ t: 'if', has: 'pack:ringers:down', not: 'use:candle_3', do, else }`, also in the phases of a boss: that is how the last one knows who is still on duty. `{ t: 'word', word }` says a word of
+your own. A `line` on the floor says `line:<id>` when somebody steps over it, and not when he jumps. A boss can have enough: `{ t: 'away' }`, and `boss:<id>:away` happens instead of `down`.
+
+**People who are nobody's enemies.** `folk`: a body, a place, what he is at, a round with stops. Nobody can speak to him or strike him; he is drawn, and the drawing side asks `folkAt(f, now - state.startedAt, out)` where he is, so he costs the server
+nothing and everybody sees him in the same place. `waits` and `until`: when he comes and goes. He goes from corner to corner in a straight line.
+
+**Being carried.** A fixture with `rides` (and `leads`): a boat, a basket, a line across a ward. `line` is x, z and height of whoever is on it; `boards: 2500` waits so long and takes along whoever stands within 4 m.
+One looks about, has no hand free, and nobody strikes. The drawing side: `state.riders[entity]` with `rideOf`, `onRide`.
+
+**Floors that go up and down.** A hoist, a raft on a swell, the tip of a bough: a tier of its own. One steps onto it where it lies level with something, and whoever stands where it comes up or down stands on it; nobody is ever crushed. Enemies do not take it.
+
+```ts
+lifts: [{ id: 'hoist', room: 'shaft', shape: […], levels: { down: 0, up: 24 }, start: 'down', seconds: 9, gates: { up: ['landing'] } }],     // a cord: { t: 'cord', lift: 'hoist', here: 'down', there: 'up', boards: 2500 }
+lifts: [{ id: 'bough', room: 'crown', shape: […], levels: { low: 31, level: 36 }, start: 'low', seconds: 2, by: { clock: 'wind', at: { gust: 'level', lull: 'low' } } }],
+```
+
+**Floors that let go.** A sail over a street, a trapdoor, ice: a lift that is `loose` at one of its levels. It sinks there under those who stand on it (that is the warning), and then carries nobody. `costs`: what it takes to fall
+through it, instead of what the height would take. `rise`: it leans.
+
+```ts
+lifts: [{ id: 'sail_3', room: 'street', shape: […four corners…], levels: { tight: 9, slack: 7.8 }, start: 'slack', loose: ['slack'], seconds: 1.5, rise: 1.2, costs: 0.04 }],
+rules: [{ on: 'use:winch_3', do: [{ t: 'lift', lift: 'sail_3', to: 'tight' }, { t: 'wait', ms: 45_000 }, { t: 'lift', lift: 'sail_3', to: 'slack' }] }],      // the winch: `again: true`
+```
+
+`vents`: air out of the floor, up with so many m/s, or (below 0) one falls no faster than that and lands softly. `winds`: carries whoever is in the air. The drawing side: `liftHeight(def, lift, state, now)`, and `liftHolds(…)`: does it carry anybody.
+
+**Doors and beds,** without being asked: a door that shuts on a fight lets in whoever stands before it for a moment, and whoever dies wakes up at that checkpoint already reached which is nearest to most of the living.
+
+**Far off** (more than 62 m, up to 150): whoever stands under an open sky (`roof: 'open'`) is told of five times a second at most and in short: where, what kind, what he is at. Under a roof he is told of from 62 m on. Nobody further
+than 52 m from every player fidgets or thinks; rounds and clocks go on.
+
 ## What the drawing side reads
 
 `groundOf(id)` gives it, worked out once (true places everywhere in a `Tier`):
@@ -261,10 +350,21 @@ the way through each, packs, how many of them can be gone round, and where 30 m 
 
 | | |
 |---|---|
-| Types, this page | stands |
 | Land, edges, floors with `rise`, `band`, `wind`, `Tier` and `Land` for the drawing side | stands, tested (`shared/test/dungeonGround.test.ts`) |
 | Tiers for feet: walking over, falling off, landing on, on both sides alike | stands, tested |
-| Tiers for everything else: sight, blows, ways of enemies, props and people of a tier on the server | next |
-| Falls and deeps, `leads` | after it |
-| Size: ways, sleep, snapshots | after it |
+| Tiers for everybody else: who sees, notices, reaches and strikes whom, and the ways of enemies over stairs and bridges | stands, tested (`server/test/wideDungeon.test.ts`) |
+| Falls and deeps, `leads` | stands, tested |
+| Speed, for a valley of 43 000 m2 with six tiers and 34 gates: ground 0.3 s, ways 0.35 s, both once per start of the server; a height 0.3 µs; the way to somebody 25 m off 0.4 ms | measured in processor time |
+| Seen in the real client: roofs, camera, map, the distance shown on a target across tiers | **not yet** |
+| Clocks, senses, rounds, calls, words, lines, hiding, rides, doors that let in, beds near the living | stands, tested on the server (`server/test/widePulse.test.ts`); **not yet seen in the real client** |
+| Many people in one place: the abbey's valley with 256 heads in 52 packs, ten rounds, five players in five corners: 0.4 to 0.9 ms a tick, 17 to 26 kB a second for each player | measured in processor time |
+| Floors that go up and down by a cord or a clock (`lifts`), air that lifts or lets one down slowly (`vents`), wind that carries whoever jumps (`winds`) | stands, tested on the server |
+| Land cut out of the country (`country`) | stands, tested against the real country (`server/test/countryDungeon.test.ts`) |
+| The proof-reader knows clocks, senses, rounds, calls, lines, lifts, rides | stands, tested (`shared/test/widePulse.test.ts`) |
+| People who are nobody's enemies (`folk`): where they are | stands, tested; nobody draws them yet |
 | Map by `sheets`, stretches, the measure, the proof-reader for all of it | after it |
+
+**Steps onto a floor.** Whoever walks against a floor whose side stands no more than 0.45 m above the land steps up onto it: a doorstep, a quay, a pavement need no ramp. For enemies the same.
+
+**For whoever writes server code:** `playedOf(def)` is the dungeon as the server plays it. People, marks, traps, pools and checkpoints of a tier have the `x` of that tier's
+sheet there; floors, land, gates and furniture stay in their true places. `trueX`, `trueDx` and `around` are for everything that asks how far away somebody is.

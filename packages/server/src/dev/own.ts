@@ -20,7 +20,7 @@ const REACH: Readonly<Record<DevCommand['k'], Reach>> = {
   level: 'self', ready: 'self', page: 'self', xp: 'self', learnAll: 'self', respec: 'self', talentTree: 'self', giveItem: 'self', giveSet: 'self', giveGood: 'self', coins: 'self', craft: 'self',
   heal: 'self', god: 'self', speed: 'self', fly: 'self', goto: 'self', teleport: 'self', dungeon: 'self', dungeonAt: 'self', tale: 'self', quest: 'self', find: 'self', finds: 'self',
   self: 'desk', people: 'desk', person: 'desk', mute: 'desk', unwatch: 'desk', toPoint: 'desk',
-  untale: 'desk', spawn: 'desk', remove: 'desk', resetDungeon: 'desk', sky: 'desk', announce: 'desk', health: 'desk', letters: 'desk', kill: 'both',
+  untale: 'desk', spawn: 'desk', remove: 'desk', resetDungeon: 'desk', sky: 'desk', announce: 'desk', health: 'desk', letters: 'desk', accounts: 'desk', kill: 'both',
   scene: 'world', town: 'world', hold: 'world', event: 'world', resetZone: 'world', setNode: 'world', addNodeXp: 'world', advanceDays: 'world', siegeDeclare: 'world', siegeSet: 'world', siegeEnd: 'world', clock: 'world',
 };
 export const mayRun = (rights: DevRights, k: DevCommand['k']): boolean => (rights === 'own' ? REACH[k] !== 'world' : rights === 'all' && REACH[k] !== 'desk');
@@ -30,4 +30,4 @@ export const refusal = (rights: DevRights, k: DevCommand['k']): string | null =>
 /** `names`: as in DEV_CHARACTERS. `mine`: the characters of one account. */
 export const ownsOneOf = (names: readonly string[], mine: readonly { name: string }[]): boolean => mine.some((c) => names.includes(nameKey(c.name)));
 /** What a log says about it. Never what a player has written: these are ids and numbers. */
-export const describeDev = (cmd: DevCommand): string => (cmd.k === 'announce' ? `announce length=${cmd.text.length}` : Object.entries(cmd).map(([k, v]) => (k === 'k' ? String(v) : `${k}=${typeof v === 'object' ? JSON.stringify(v) : String(v)}`)).join(' ').slice(0, 160));
+export const describeDev = (cmd: DevCommand): string => (cmd.k === 'announce' ? `announce length=${cmd.text.length}` : cmd.k === 'accounts' ? `accounts page=${cmd.page} sort=${cmd.sort} filter=${cmd.filter} length=${cmd.q.length}` : Object.entries(cmd).map(([k, v]) => (k === 'k' ? String(v) : `${k}=${typeof v === 'object' ? JSON.stringify(v) : String(v)}`)).join(' ').slice(0, 160));
