@@ -94,11 +94,11 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
     const n = KIT[b.kind].variants, near: THREE.BufferGeometry[] = [], far: THREE.BufferGeometry[] = b.plain ?? [], which = b.plain ? [0] as const : foundry.carving && until_(b) > AHEAD_M ? [1] as const : [0, 1] as const; let left = n * which.length; casting.add(b);
     for (let v = 0; v < n; v++) for (const d of which) foundry.cast(b.kind, v, d, (g) => { (d ? far : near)[v] = g; if (--left === 0) { casting.delete(b); ready.push({ b, near, far }); } });
   };
-  /** Somebody comes nearer to what has only its far shape, or has left what has both. Not in every picture. */
-  let looked = 0;
-  const approach = (): void => {
-    if (!foundry.carving || ++looked % 12) return;
-    for (const b of batches.values()) { if (!b.mesh || casting.has(b) || !b.items.size || ready.some((r) => r.b === b)) continue; if (b.plain && until_(b) < AHEAD_M && casting.size < AT_ONCE) order(b); }
+  /** Somebody comes nearer to what has only its far shape. Not looked at in every picture, except while he still waits to be let in; `lacking`: so many he already sees too well. */
+  let looked = 0, lacking = 0;
+  const approach = (now: boolean): void => {
+    if (!foundry.carving || (++looked % 12 && !now)) return; lacking = 0;
+    for (const b of batches.values()) { if (!b.plain || !b.items.size) continue; const m = until_(b); if (m < 0) lacking++; if (m >= AHEAD_M || !b.mesh || casting.has(b) || casting.size >= AT_ONCE || ready.some((r) => r.b === b)) continue; order(b); }
   };
   /** How far off the nearest of a kind stands, as a share of how far it is seen: who is missed most is made first, and what he looks at before what lies behind him. */
   const missed = (b: Batch): number => { let best = Infinity; for (const t of b.items) { const d = waitsFor(t.x - sight.x, t.z - sight.z) / (Math.abs(t.hide) || 1); if (d < best) best = d; } return best; };
@@ -132,7 +132,7 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
   };
 
   return {
-    object, items, pose, stats, get waiting() { return job !== null || queue.length > 0 || casting.size > 0 || ready.length > 0; },
+    object, items, pose, stats, get waiting() { return job !== null || queue.length > 0 || casting.size > 0 || ready.length > 0 || lacking > 0; },
     add(kind, variant, x, y, z, yaw, sx, sy, sz, lod, hide, shade = 1, lie, leans, sort = kind === 'home_rooms' ? 'room' : hide < SMALL ? 'built' : 'large', card = -Infinity) {
       let b = batches.get(kind);
       if (!b) { b = { kind, mesh: null, near: [], far: [], room: 0, items: new Set(), used: clock, vertices: 0, plain: null }; batches.set(kind, b); queue.push(b); }
@@ -160,7 +160,7 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
       if (clock % 16 === 0) sweep();
     },
     work(until, waiting = false) {
-      approach();
+      approach(waiting);
       for (;;) {
         while (queue.length && casting.size < AT_ONCE) {
           let i = 0, best = Infinity; for (const [k, b] of queue.entries()) { const m = missed(b); if (m < best) { best = m; i = k; } }
