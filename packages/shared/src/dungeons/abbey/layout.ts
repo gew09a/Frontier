@@ -133,7 +133,7 @@ export const FLOORS: readonly FloorPiece[] = [
 const deepAlong = (id: string, s: readonly Pt[], sides: readonly number[], tier?: string): GateDef[] => sides.map((i): GateDef => { const [ax, az] = s[i]!, [bx, bz] = s[(i + 1) % s.length]!; return { id: `${id}_${i}`, kind: 'deep', x: (ax + bx) / 2, z: (az + bz) / 2, yaw: Math.atan2(bz - az, ax - bx), w: Math.hypot(bx - ax, bz - az) + 0.4, h: 1.2, ...(tier ? { tier } : {}) }; });
 const Q = Math.PI / 2;
 export const GATES: readonly GateDef[] = [
-  { id: 'hythe_gate', kind: 'portcullis', x: 46, z: 36, yaw: Q, w: 6, h: 5, open: true }, { id: 'causeway_gate', kind: 'bars', x: 81.2, z: 11.6, yaw: 0.2, w: 8.5, h: 5 },
+  { id: 'hythe_gate', kind: 'portcullis', x: 46, z: 36, yaw: Q, w: 6, h: 5 }, { id: 'causeway_gate', kind: 'bars', x: 81.2, z: 11.6, yaw: 0.2, w: 8.5, h: 5 },
   { id: 'vintner_hatch', kind: 'bars', x: -89.9, z: 50.4, yaw: 0, w: 4.4, h: 3, tier: UNDER }, { id: 'cellar_gate', kind: 'portcullis', x: -94, z: -15.3, yaw: 0, w: 5, h: 3.4, open: true }, { id: 'cellar_low', kind: 'portcullis', x: -91, z: 11.3, yaw: 0, w: 5, h: 3.4, open: true }, { id: 'hearth', kind: 'secret', x: -97.2, z: -49.6, yaw: 0.25, w: 4, h: 3.4, tier: UNDER },
   { id: 'great_door', kind: 'great_door', x: -47.8, z: -88, yaw: Q, w: 6.4, h: 7.6 }, { id: 'library_door', kind: 'door', x: -105.6, z: -89.6, yaw: 0.2, w: 5.5, h: 4.4, open: true }, { id: 'night_door', kind: 'door', x: -75, z: -94.7, yaw: Q - 0.124, w: 4.4, h: 4, tier: HIGH },
   { id: 'rood_middle', kind: 'portcullis', x: -0.1, z: -88.6, yaw: Q, w: 6, h: 5.6, open: true }, { id: 'rood_north', kind: 'portcullis', x: -0.1, z: -98.6, yaw: Q, w: 3.4, h: 5, open: true }, { id: 'rood_south', kind: 'portcullis', x: -0.1, z: -79, yaw: Q, w: 3.4, h: 5, open: true },

@@ -1,4 +1,4 @@
-import { groundOf } from '@frontier/shared';
+import { ROPE_POSTS, groundOf } from '@frontier/shared';
 import { block, cloth, join, loft, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { skin, type Detail } from '../../kit/carpentry.ts';
 import { part, type Prop } from '../../kit/prop.ts';
@@ -77,7 +77,16 @@ function gutter(): Prop {
   return [part(join(...stones), { c: (f) => (f.g % 3 ? '#77715f' : '#8d8672'), v: 0.08, top: 0.16, surf: 'stone' }), part(join(...soaked), { c: (f) => (f.g % 3 ? '#3a2526' : '#33211f'), v: 0.08, top: 0.02, surf: 'stone' }), part(join(...bright), { c: '#a83a44', glow: 0.12, v: 0.05, top: 0.1, surf: 'none' }), part(join(...red), { c: (f) => (f.g % 3 ? '#470c16' : '#5a121c'), glow: 0.03, v: 0.05, top: 0.1, surf: 'none' })];
 }
 
+/** A post with an iron eye at its top, stayed with two struts: the town has tied its washing to it for years. */
+const ropePost = (v: number, d: Detail): Prop => { const q = dice(v * 13 + 5), n = d ? 4 : 7; return [part(join(tube([[0, -0.3, 0], [0.03, 3, 0.02], [0, 6, 0]], [0.13, 0.11, 0.09], n), ...[-1, 1].map((s) => tube([[s * 0.62, -0.2, 0.05], [0.02, 1.5, 0]], [0.055, 0.045], d ? 3 : 5)), xf(block(0.5, 0.1, 0.12, { bev: 0.02 }), { p: [0, 5.82, 0], r: [0, q() * 0.6, 0] })), oak), part(join(xf(loft([{ y: -0.05, r: 0.13 }, { y: 0.05, r: 0.13 }], { n: d ? 5 : 9 }), { p: [0, 6.02, 0], r: [Math.PI / 2, 0, 0] })), tin)]; };
+/** The rope itself, from the windlass to the top of the harbour gate, as thick as a wrist, with a rag on it here and there so that nobody runs into it on horseback. */
+function harbourRope(): Prop {
+  const g = groundOf('drowned_abbey').tiers[0]!, at = (x: number, z: number, up: number): V3 => [x, g.height(x, z) + up, z], ends: V3[] = [at(-72.4, 60.6, 1.1), ...ROPE_POSTS.map(([x, z]) => at(x, z, 6.02)), at(45.6, 37.6, 5.4)], rope: Poly[] = [], rags: Poly[] = [], q = dice(88);
+  for (let i = 0; i + 1 < ends.length; i++) { const a = ends[i]!, b = ends[i + 1]!, l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = 7, sag = Math.min(0.9, l * 0.035), p = (t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; rope.push(tube(Array.from({ length: n + 1 }, (_, k) => p(k / n)), [0.035], 4)); for (const t of [0.3, 0.68]) if (q() > 0.25) { const [x, y, z] = p(t); rags.push(xf(cloth({ w0: 0.12, w1: 0.2, len: 0.5 + 0.3 * q(), cols: 2, rows: 2, pleat: 0.02 }), { p: [x, y - 0.02, z], r: [0, q() * 3, 0] })); } }
+  return [part(join(...rope), { c: (f) => (f.g % 2 ? '#8a7a58' : '#6f6148'), v: 0.1, top: 0.1, surf: 'cloth' }), part(join(...rags), { c: (f) => ['#9a4a38', '#b7a37c', '#8a3f35'][f.g % 3]!, v: 0.08, top: 0.1, surf: 'cloth', sway: (_x, y) => Math.max(0, -y) * 0.02 })];
+}
+
 export const TOWN_PIECES: Readonly<Record<string, Piece>> = {
   abbey_booth: { variants: 4, build: (v) => booth(v, 0), plain: (v) => booth(v, 1), bake: true, lod: 40, hide: 260 }, abbey_hats: { variants: 2, build: (v) => hats(v, 0), plain: (v) => hats(v, 1), bake: true, lod: 26, hide: 110 }, abbey_bowl: { variants: 3, build: (v) => bowl(v, 0), hide: 24 },
-  abbey_polelamp: { build: poleLamp }, abbey_basket: { build: basket }, abbey_bundle: { variants: 3, build: bundle }, abbey_handcandle: { build: handCandle }, abbey_washing: { build: (v) => washing(v, 0), plain: (v) => washing(v, 1), bake: true, lod: 40, hide: 200 }, abbey_redline: { build: gutter, bake: true, hide: 500 },
+  abbey_polelamp: { build: poleLamp }, abbey_basket: { build: basket }, abbey_bundle: { variants: 3, build: bundle }, abbey_handcandle: { build: handCandle }, abbey_washing: { build: (v) => washing(v, 0), plain: (v) => washing(v, 1), bake: true, lod: 40, hide: 200 }, abbey_redline: { build: gutter, bake: true, hide: 500 }, abbey_ropepost: { build: (v) => ropePost(v, 0), plain: (v) => ropePost(v, 1), bake: false, lod: 26, hide: 160 }, abbey_harbourrope: { build: harbourRope, bake: true, hide: 400 },
 };
