@@ -54,7 +54,7 @@ export function createFolk(def: DungeonDef, g: DungeonGround): Folk | null {
         if (!o.there || o.d > BODY_M + 8 || i >= MOST + 3) strip(o);
         if (!o.view) {
           if (dressed || !o.there || o.d > BODY_M || i >= MOST) continue; dressed = true; const enemy = Object.hasOwn(ENEMIES, o.f.look);
-          o.view = createCharacter({ kind: enemy ? 'enemy' : 'npc', def: o.f.look, seed: Math.round(o.f.x * 13 + o.f.z * 7), scale: enemy ? ENEMIES[o.f.look as EnemyId].scale ?? 1 : 1, level: 1 }); o.view.setCombat(false); object.add(o.view.object);
+          o.view = createCharacter({ kind: enemy ? 'enemy' : 'npc', def: o.f.look, seed: Math.round(o.f.x * 13 + o.f.z * 7), scale: (enemy ? ENEMIES[o.f.look as EnemyId].scale ?? 1 : 1) * (o.f.size ?? 1), level: 1, ...(o.f.tint ? { tint: o.f.tint } : {}) }); o.view.setCombat(false); object.add(o.view.object);
         }
         const v = o.view; o.left += dt; v.object.position.set(o.now.x, o.y, o.now.z); v.object.rotation.y = o.yaw;
         const doing = o.now.walks ? null : o.now.doing; if (doing !== o.doing) { o.doing = doing; v.setDoing(doing); }

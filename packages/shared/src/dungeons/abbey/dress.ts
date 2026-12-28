@@ -71,7 +71,7 @@ put('sarcophagus', 82, -103, 0.4, { s: 0.8 }); put('plinth', 80, -98.6); put('ca
 put('lamp', -51, -66.4, Q, { lift: 2.6, tier: HIGH }); put('candle_stand', -40, -69.4, 0, { tier: HIGH }); put('candle_stand', -14, -70, 0, { tier: HIGH });
 
 // ── Below ──
-for (const [x, z, a] of [[-102, -17.6, 0], [-86, -18.4, 0.1], [-102, 12.8, Math.PI], [-86, 13.8, Math.PI]] as const) put('barrel_rack', x, z, a); put('tun', -108.6, -7, Q); put('tun', -109.8, 4, Q); put('abbey_tun', -72.4, -1.4, Math.PI); for (const [x, z] of [[-98, -9], [-88, -9], [-98, 7], [-88, 7]] as const) put('low_pillar', x, z);
+for (const [x, z, a] of [[-102, -17.6, 0], [-86, -18.4, 0.1], [-102, 12.8, Math.PI], [-86, 13.8, Math.PI]] as const) put('barrel_rack', x, z, a); put('tun', -108.6, -7, Q); put('tun', -109.8, 4, Q); put('abbey_tun_front', -75.4, -1.4); for (const [x, z] of [[-98, -9], [-88, -9], [-98, 7], [-88, 7]] as const) put('low_pillar', x, z);
 // The Quiet Rows. Beds hewn from the floor, heads to the rock and heads to the lake, a broad walk between them; what holds the rock up stands on
 // the side of the water, and in each of these stones somebody keeps three candles. Where the lights end the beds are empty.
 const beside = (line: readonly (readonly [number, number])[], side: 1 | -1, inset: number, gap: number, put1: (x: number, z: number, yaw: number, k: number) => void): void => {

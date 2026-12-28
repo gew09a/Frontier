@@ -2,7 +2,7 @@ import { groundOf } from '@frontier/shared';
 import { block, cloth, join, loft, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
 import { skin, type Detail } from '../../kit/carpentry.ts';
 import { part, type Prop } from '../../kit/prop.ts';
-import { dice, type Piece } from './common.ts';
+import { dice, TAU, type Piece } from './common.ts';
 
 /** What people go on doing in the town and on the terraces: a market where nothing is sold, washing that never dries, and what runs out of the Press. */
 const oak: Paint = { c: (f) => (f.g % 4 === 0 ? '#5a4a38' : '#46392c'), v: 0.09, top: 0.18, surf: 'timber' }, tin: Paint = { c: (f) => (f.g % 3 ? '#77706a' : '#5f5a55'), v: 0.06, top: 0.25, surf: 'metal' }, copper: Paint = { c: (f) => (f.g % 3 ? '#a8713c' : '#7f5630'), v: 0.12, top: 0.3, surf: 'metal' };
@@ -49,6 +49,10 @@ function hats(v: number, d: Detail): Prop {
 const c0 = (a: { x: number; z: number }, b: { x: number; z: number }, t: number): readonly [number, number] => { const l = Math.hypot(b.x - a.x, b.z - a.z) || 1, k = 0.5 * l + 0.3 + 0.64 * t; return [a.x + ((b.x - a.x) / l) * k, a.z + ((b.z - a.z) / l) * k]; };
 /** A lantern on a pole, for whoever walks beside a barrow. Its light is what one sees of him from across the valley. */
 const poleLamp = (): Prop => [part(join(tube([[0, 0.1, 0], [0.02, 1.2, 0], [0, 2.35, 0.02], [0, 2.5, 0.2], [0, 2.42, 0.34]], [0.026, 0.026, 0.022, 0.02, 0.016], 5), xf(block(0.24, 0.05, 0.24, { bev: 0 }), { p: [0, 2.34, 0.34] }), xf(block(0.2, 0.04, 0.2, { bev: 0 }), { p: [0, 1.98, 0.34] })), oak), part(xf(block(0.17, 0.32, 0.17, { bev: 0, tx: 0.86, tz: 0.86 }), { p: [0, 2.16, 0.34] }), lamp)];
+/** What one takes along if there is not much time: a cloth with four corners. */
+const bundle = (v: number): Prop => [part(join(xf(loft([{ y: 0, rx: 0.13, rz: 0.12 }, { y: 0.1, rx: 0.23, rz: 0.2 }, { y: 0.24, rx: 0.21, rz: 0.19 }, { y: 0.34, rx: 0.07, rz: 0.07 }, { y: 0.4, r: 0.09 }, { y: 0.44, r: 0.02 }], { n: 9 }), {}), ...[0, 1, 2, 3].map((i) => xf(cloth({ w0: 0.05, w1: 0.02, len: 0.14, cols: 1, rows: 1 }), { p: [0, 0.42, 0], r: [0.9, (i * TAU) / 4 + 0.4, 0] }))), { c: ['#7d5b48', '#5f6b66', '#80745a'][v % 3]!, v: 0.09, top: 0.14, surf: 'cloth' })];
+/** A candle in a hand, with nothing to keep the wind from it; there is none. */
+const handCandle = (): Prop => [part(xf(block(0.045, 0.24, 0.045, { bev: 0 }), { p: [0, 1.12, 0] }), { c: '#d3c8a6', v: 0.03, surf: 'plaster' }), part(xf(block(0.035, 0.1, 0.035, { bev: 0, tx: 0.2, tz: 0.2 }), { p: [0, 1.29, 0] }), lamp)];
 /** For grapes, once. */
 const basket = (): Prop => [part(xf(loft([{ y: 0, r: 0.15 }, { y: 0.26, r: 0.22 }, { y: 0.28, r: 0.235 }, { y: 0.26, r: 0.19 }, { y: 0.08, r: 0.14 }], { n: 9 }), { p: [0, 0.72, 0] }), { c: (f) => (f.g % 2 ? '#7a6744' : '#66563a'), v: 0.1, top: 0.12, surf: 'cloth' })];
 
@@ -70,5 +74,5 @@ function gutter(): Prop {
 
 export const TOWN_PIECES: Readonly<Record<string, Piece>> = {
   abbey_booth: { variants: 4, build: (v) => booth(v, 0), plain: (v) => booth(v, 1), bake: true, lod: 40, hide: 260 }, abbey_hats: { variants: 2, build: (v) => hats(v, 0), plain: (v) => hats(v, 1), bake: true, lod: 26, hide: 110 }, abbey_bowl: { variants: 3, build: (v) => bowl(v, 0), hide: 24 },
-  abbey_polelamp: { build: poleLamp }, abbey_basket: { build: basket }, abbey_washing: { build: (v) => washing(v, 0), plain: (v) => washing(v, 1), bake: true, lod: 40, hide: 200 }, abbey_redline: { build: gutter, bake: true, hide: 500 },
+  abbey_polelamp: { build: poleLamp }, abbey_basket: { build: basket }, abbey_bundle: { variants: 3, build: bundle }, abbey_handcandle: { build: handCandle }, abbey_washing: { build: (v) => washing(v, 0), plain: (v) => washing(v, 1), bake: true, lod: 40, hide: 200 }, abbey_redline: { build: gutter, bake: true, hide: 500 },
 };
