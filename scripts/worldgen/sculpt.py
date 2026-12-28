@@ -64,8 +64,7 @@ FOOT = dict(open=0.74, thick=(26, 78), crest=30, hang=(1.7, 3.0), space=320, big
 RANGES = {'stormcrown': 1.0, 'wyrmspine': 1.0, 'highmarch': 0.55, 'skerrow': 0.35}
 # The countries that have had this done to them, one stage after the other: a stage finds the land as the one before has left it and
 # touches nothing of what is finished. Adding a line is all it takes.
-STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('hollowdown',), ('sallowfen',), ('elderwood',), ('the gap at Highanvil',), ('amberveldt',), ('jadewater',), ('sunscar',), ('frostmere',), ('gloamwood',), ('palewaste',), ('three passes in Stormcrown',), ('the plate above Fourwinds',), ('two passes in the ice wall',), ('steps under the arrow',), ('heath and open ground',), ('dawnreach',), ('a shelf at Old Reedwick',),
-          ('the harbour in the cliffs',)]
+STAGES = [('cinderlands', 'wyrmspine'), ('stormcrown',), ('riven',), ('skerrow',), ('highmarch',), ('four passes in Skerrow',), ('hollowdown',), ('sallowfen',), ('elderwood',), ('the gap at Highanvil',), ('amberveldt',), ('jadewater',), ('sunscar',), ('frostmere',), ('gloamwood',), ('palewaste',), ('three passes in Stormcrown',), ('the plate above Fourwinds',), ('two passes in the ice wall',), ('steps under the arrow',), ('heath and open ground',), ('dawnreach',), ('a shelf at Old Reedwick',)]
 # Harbours whose shore has gone: where the new one lies.
 LANDINGS = {'ember_quay_harbour': [(4372, -2572), (4290, -2590), (4200, -2540), (4115, -2530)]}
 # Places that stand over the others, and by how much.
@@ -863,8 +862,9 @@ DRAWN = {'hollowdown': downs.land, 'sallowfen': fens.land, 'elderwood': woods.la
 FLOORS = {'a shelf at Old Reedwick': [('sallowfen', -3036, 4492, 58, 38, 0, 0.45)]}
 
 
-# Valleys and coves cut into finished countries for a dungeon that lies in them, as large outside as inside (holes.py).
-HOLES = {'the harbour in the cliffs': 'wreckers_deep'}
+# Valleys and coves cut into finished countries for a dungeon that lies in them, as large outside as inside (holes.py): last of all.
+HOLES = O.stages()
+STAGES += [(k,) for k in HOLES]
 
 
 def anew(done, say, grows, base):
