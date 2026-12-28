@@ -150,7 +150,7 @@ export function delve(d: GameDebug, o: { optional?: boolean; /** Along these goa
     if (Math.hypot(to.x - p.x, to.z - p.z) <= near && (!wide || Math.abs(world!.height(x, to.z) - p.y) < 3)) { d.setMove(0, 0); return true; }
     const cell = cellAt(g, x, to.z);
     let f = fields.get(cell);
-    if (!f) { if (fields.size > 30) fields.clear(); fields.set(cell, f = navField(g, x, to.z, wide ? 1200 : 600)); }
+    if (!f) { if (fields.size > 30) fields.clear(); fields.set(cell, f = navField(g, x, to.z, wide ? 2400 : 600)); }
     const w = wayPoint(f, px, p.z, 5) ?? { x, z: to.z }, dx = trueDx(px, w.x), dz = w.z - p.z, l = Math.hypot(dx, dz) || 1;
     d.setMove(dx / l, dz / l);
     d.look(Math.atan2(dx, dz), 0.32);

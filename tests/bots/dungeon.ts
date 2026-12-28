@@ -77,7 +77,7 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
     if (Math.hypot(trueDx(move.x, x), z - move.z) <= near && (!wide || Math.abs(a.zone.collision.height(x, z) - move.y) < 3)) { s.halt(); return true; }
     const cell = cellAt(gridNow(), x, z);
     let f = fields.get(cell);
-    if (!f) { if (fields.size > 40) fields.clear(); fields.set(cell, f = navField(nav!, x, z, 600)); }
+    if (!f) { if (fields.size > 40) fields.clear(); fields.set(cell, f = navField(nav!, x, z, wide ? 2400 : 600)); }
     const w = wayPoint(f, move.x, move.z);
     if (w) s.walkTo(w.x, w.z); else s.walkTo(xFor(move.x, x), z);
     if (s.input.mx || s.input.mz) s.input.yaw = Math.atan2(s.input.mx, s.input.mz);
