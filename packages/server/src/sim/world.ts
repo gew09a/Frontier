@@ -221,7 +221,7 @@ export function leaveCopy(world: World, p: PlayerEntity): boolean {
 export function partWith(world: World, p: PlayerEntity): void {
   const zone = zoneOf(world, p);
   if (zone.dungeon) { rememberPlace(world, zone, p); zone.dungeon.left(p); }
-  if (zone.front) wearOnLeaving(p);
+  if (zone.front) wearOnLeaving(zone, p);
   leaveWorldParty(world, p);
 }
 

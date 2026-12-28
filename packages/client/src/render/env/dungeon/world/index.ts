@@ -16,6 +16,7 @@ import type { DistrictLook, Look } from '../looks/types.ts';
 import { thingSteps } from '../things.ts';
 import { createTurns } from '../turns.ts';
 import { createHallWater } from '../water.ts';
+import { hasCrag } from './crag.ts';
 import { createBreath } from './breath.ts';
 import { createEvening, hourOf, shutSky } from './evening.ts';
 import { keyUniforms } from './key.ts';
@@ -44,7 +45,7 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
   const gates = createGates(def, g, light), water = createHallWater(def, g, light), turns = createTurns(def, g, light);
   yield 0.99;
   const object = new THREE.Group(), rig = createLightRig(18), live = createLiveLamps(lamps, light, rig), air = createAir({ props: [], rooms: def.rooms, floors: [] }, g, [], lamps);
-  object.name = `env:${id}`; object.userData.parts = place.parts; object.userData.counts = place.counts; object.userData.whole = () => { for (const r of plan.place.inside ?? []) place.tend(r.at[0], r.at[2], 0); }; object.add(place.object, things.mesh, gates.object, water.object, turns.object, air.object, rig.group, live.object);
+  object.name = `env:${id}`; object.userData.parts = place.parts; object.userData.counts = place.counts; object.userData.whole = () => { for (const r of plan.place.inside ?? []) place.tend(r.at[0], r.at[2], 0); }; object.userData.close = () => place.whole(); Object.defineProperty(object.userData, 'closeBy', { get: () => place.close }); object.add(place.object, things.mesh, gates.object, water.object, turns.object, air.object, rig.group, live.object);
   const pages = look.pages && !PLAIN ? createPages(look.pages) : null; if (pages) object.add(pages.mesh);
   const folk = createFolk(def, g); if (folk) object.add(folk.object);
   const opens = look.sky?.opens, evening = opens ? createEvening(opens, look.sky!.y, (x, z) => { const y = g.height(x, z); return Number.isFinite(y) ? y : look.mere?.y ?? 0; }) : null; if (evening) object.add(evening.object);
@@ -59,7 +60,7 @@ export function* worldSteps(def: DungeonDef, id: DungeonId, g: DungeonGround, lo
   const HOUSED = new Set(['vault', 'barrel', 'timber']), housedAt = (x: number, y: number, z: number): boolean => { for (const t of g.tiers) { const s = t.at(x, z); if (s && Math.abs(s.y - y) < 1.2) { feet.room = s.room.id; feet.sheet = t.sheet; return HOUSED.has(s.room.roof); } } return false; };
   /** Had he fallen already when one came in? Then it is all over; else one watches it. */
   let seenDown: boolean | null = null;
-  let weak = false, nearer = 1; const bear = (level: number): void => { weak = level < 2; nearer = PLAIN ? 1 : [0.5, 0.75, 1, 1.5][level]!; place.spare(level < 1); }; bear(expected.level);
+  let weak = false, nearer = 1; const bear = (level: number): void => { weak = level < 2; nearer = PLAIN ? 1 : (hasCrag() ? [0.45, 0.6, 1, 1.5] : [0.5, 0.75, 1, 1.5])[level]!; place.spare(level < 1); }; bear(expected.level);
   // What all sceneries share is touched only while somebody stands in this one: it may be built, and thrown away again, behind the back of somebody who is outside.
   const leave = (): void => { if (!begun) return; begun = false; viewFocus.on = false; stoneUniforms.uOut.value.w = 0; wet.value = 0.6; riverUniforms.uToll.value = 1e6; riverUniforms.uDuck.value = riverUniforms.uStill.value = 0; shutSky(); place.leave(); };
   object.addEventListener('removed', leave);

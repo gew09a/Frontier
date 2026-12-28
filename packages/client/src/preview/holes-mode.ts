@@ -77,7 +77,10 @@ export function holesScene({ q, scene, camera, renderer }: EnvModeContext): void
         // Eight directions as one plays, four looking up, and two close behind him.
         const near = v >= 12, pitch = v < 8 ? 0.24 : near ? 0.5 : -0.22;
         orbit.yaw = v < 8 ? (v / 8) * Math.PI * 2 + (i % 4) * 0.19 : near ? (v - 12) * Math.PI + i : ((v - 8) / 4) * Math.PI * 2 + (i % 5) * 0.31; orbit.pitch = pitch; if (v === 0 || near) for (let k = 0; k < 6; k++) orbit.zoom(near ? -1 : 1); if (v === 0) for (let k = 0; k < 6; k++) orbit.zoom(k < 3 ? -1 : 0);
-        env.update(0.12, (t += 0.12), focus, camera); for (let k = 0; k < 7; k++) orbit.update(0.12, s.x, s.y, s.z); env.update(0.12, (t += 0.12), focus, camera); updateSeeThrough(camera, s.x, s.y, s.z, 0);
+        env.update(0.12, (t += 0.12), focus, camera);
+        // What is put together only for whoever comes near (world/closeUp.ts) has to stand there now, and in the finder's own paint.
+        if (v === 0 && env.object.userData.close) { (env.object.userData.close as () => void)(); dress(env.object, false, false); }
+        for (let k = 0; k < 7; k++) orbit.update(0.12, s.x, s.y, s.z); env.update(0.12, (t += 0.12), focus, camera); updateSeeThrough(camera, s.x, s.y, s.z, 0);
         for (const o of keep) o.visible = false; camera.updateMatrixWorld();
         ASK.hMe.value = Math.hypot(camera.position.x - s.x, camera.position.y - s.y - 1.4, camera.position.z - s.z); ASK.hFronts.value = 0;
         renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, camera); renderer.readRenderTargetPixels(target, 0, 0, W, H, px); views++;

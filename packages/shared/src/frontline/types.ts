@@ -1,9 +1,14 @@
 /**
- * The second world: a war for a land, node by node (docs/FRONTLINE.md). What its makers share. Data and pure functions only; nothing of the old world reads this.
- * Ids are for ever: `n0` is the portal and its camp, `n8` the stronghold, the names are data.
+ * The second world: a war for one land after the other, node by node (docs/FRONTLINE.md). What its makers share. Data and pure functions only; nothing of the old world reads this.
+ * Which lands and nodes there are is data (lands/). Code never names one: it asks the plan (theatre.ts).
  */
-export type NodeId = `n${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}`;
-export const NODE_IDS: readonly NodeId[] = ['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8'];
+export type LandId = string;
+/** `<land>.<n>`, for ever: it stands in saved games. The name one reads is data. */
+export type NodeId = `${string}.${number}`;
+export const nodeId = (land: LandId, n: number): NodeId => `${land}.${n}`;
+export const landOf = (id: NodeId): LandId => id.slice(0, id.lastIndexOf('.'));
+/** Its number within its land. */
+export const numberOf = (id: NodeId): number => Number(id.slice(id.lastIndexOf('.') + 1));
 export type Good = 'timber' | 'iron' | 'hides' | 'stone' | 'herbs' | 'grain' | 'salt' | 'horn';
 /** A spot on the ground, metres, and which way it looks (0 is south, as everywhere). */
 export interface Spot { x: number; z: number; yaw: number }
@@ -14,18 +19,29 @@ export interface PlotDef extends Spot { kind: PlotKind; w: number; d: number }
 export interface NodeDef {
   id: NodeId; name: string; /** One line that somebody says about it. */ blurb: string;
   /** Middle and reach: everything of the node lies within. */ x: number; z: number; r: number;
-  /** Roads from the portal: 0 the portal, 1 near, 2 middle, 3 far, 4 the stronghold. */ ring: 0 | 1 | 2 | 3 | 4;
+  /** What its layout and its people's names are drawn from: once it has been played, never another word. */ seed: string;
+  /** How deep in its land, from where we come into it: 1 near, 2 middle, 3 far, 4 the land's main place. 0 only where the portal stands. */ ring: 0 | 1 | 2 | 3 | 4;
   good: Good;
   banner: Spot; captain: Spot; /** Outer camps, each cleared by itself. */ camps: readonly (Spot & { r: number })[];
   /** Where wagons are loaded and unloaded: 24 by 16 m, level, beside the road. */ yard: Spot;
   plots: readonly PlotDef[];
   /** What one knows it by from the next node. */ landmark: Spot & { kind: string };
 }
-/** A road between two nodes, from yard to yard. Wagons follow it point by point. */
+/** A road between two nodes, from yard to yard. Wagons follow it point by point. Its ends may lie in two lands: then it is a gate. */
 export interface WayDef { a: NodeId; b: NodeId; points: readonly (readonly [x: number, z: number])[] }
 /** What lies between the nodes. */
 export interface WildDef extends Spot { id: string; kind: 'den' | 'cache' | 'ruin' | 'rift'; near: NodeId; r: number }
-export interface FrontPlan { nodes: readonly NodeDef[]; ways: readonly WayDef[]; wilds: readonly WildDef[]; /** Where whoever is new stands. */ start: Spot; portal: Spot }
+/** What stands by a road from before the war, halfway between two nodes. `kind`: of the building kit. */
+export interface WaysideDef { a: NodeId; b: NodeId; kind: string; s?: number }
+/** One land: a map and a list (lands/). */
+export interface LandDef {
+  id: LandId; name: string; /** One line that somebody says about it. */ blurb: string;
+  /** Whose land it is: what one calls them. */ people: string;
+  nodes: readonly NodeDef[]; /** Between its own nodes. */ ways: readonly WayDef[]; wilds: readonly WildDef[]; wayside: readonly WaysideDef[];
+  /** Ways out of it: `a` is a node of this land, `b` one of another. Told once, by the land that lies nearer to the portal. */ gates: readonly WayDef[];
+}
+/** The theatre: every land there is, in the order in which one comes to them, and all of their nodes, ways (with the gates) and wilds in one list each. Made by `theatre`. */
+export interface FrontPlan { lands: readonly LandDef[]; nodes: readonly NodeDef[]; ways: readonly WayDef[]; wilds: readonly WildDef[]; /** Where whoever is new stands. */ start: Spot; portal: Spot }
 
 export type Phase = 'enemy' | 'contested' | 'staging' | 'front' | 'pacified';
 /** Of friendly ground: tents, a palisade, stone. 0 where there is nothing yet. */
@@ -39,4 +55,6 @@ export interface NodeState {
 export type ConvoyKind = 'pioneers' | 'supply' | 'raiders' | 'warband' | 'siege';
 /** Whoever marches along ways: ours and theirs. */
 export interface Convoy { id: number; kind: ConvoyKind; from: NodeId; to: NodeId; /** Nodes still to come, the next first. */ via: readonly NodeId[]; /** Metres along the present way. */ at: number; mps: number; count: number; load: Partial<Record<Good, number>>; halted: boolean }
-export interface WarState { nodes: Record<NodeId, NodeState>; convoys: Convoy[]; alert: number; /** Troops left to the enemy, by node. */ budget: Partial<Record<NodeId, number>>; now: number; next: number }
+/** What concerns one land as a whole. */
+export interface LandState { /** 0 to 100: how much they have understood there. */ alert: number; /** Since when its main place is ours. */ wonAt: number | null }
+export interface WarState { nodes: Record<NodeId, NodeState>; lands: Record<LandId, LandState>; convoys: Convoy[]; /** Troops left to the enemy, by node. */ budget: Partial<Record<NodeId, number>>; now: number; next: number }

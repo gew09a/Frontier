@@ -1,4 +1,5 @@
 export * from './types.ts';
+export * from './theatre.ts';
 export * from './tuning.ts';
 export * from './paths.ts';
 export * from './state.ts';

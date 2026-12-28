@@ -56,15 +56,15 @@ const NODE_DEEDS = ['list', 'goto', 'phase', 'camps', 'captain'] as const, PHASE
 /** `/node goto 1`, `/node phase front 2`, `/node camps`: about the one named or numbered, or the one I stand at. */
 function readNode(words: readonly string[]): Slash {
   const what = NODE_DEEDS.find((d) => d === words[0]?.toLowerCase()), to = what === 'phase' ? PHASES.find((d) => d === words[1]?.toLowerCase()) : undefined;
-  if (!what || (what === 'phase' && !to)) return bad(`/node takes list, goto <node>, camps, captain, or phase ${PHASES.join('|')} <node>`);
-  const id = words.slice(to ? 2 : 1).join('_').replace(/['’]/g, '').replace(/[^A-Za-z0-9_:-]/g, '-').slice(0, 64);
+  if (!what || (what === 'phase' && !to)) return bad(`/node takes list [land], goto <node>, camps, captain, or phase ${PHASES.join('|')} <node>`);
+  const id = words.slice(to ? 2 : 1).join('_').replace(/['’]/g, '').replace(/[^A-Za-z0-9_:.-]/g, '-').slice(0, 64);
   return { t: 'dev', cmd: { k: 'node', do: what, ...(to ? { to } : {}), ...(id ? { id } : {}) } };
 }
 /** `/war alert 60`, `/war fast 10`, `/war raid`, `/war attack 8 Gull Stair`, `/war goods 20`, `/war reset`. */
 function readFront(words: readonly string[]): Slash {
   const what = WAR_DEEDS.find((d) => d === words[0]?.toLowerCase());
   if (!what) return bad('/war takes alert <0 to 100>, fast <1 to 60>, raid, attack <how many> <node>, goods <how many>, or reset');
-  const rest = words.slice(1), n = Number(rest[0]), counted = rest.length > 0 && Number.isFinite(n) && n >= 0 && n <= 1000, id = (counted ? rest.slice(1) : rest).join('_').replace(/['’]/g, '').replace(/[^A-Za-z0-9_:-]/g, '-').slice(0, 64);
+  const rest = words.slice(1), n = Number(rest[0]), counted = rest.length > 0 && Number.isFinite(n) && n >= 0 && n <= 1000, id = (counted ? rest.slice(1) : rest).join('_').replace(/['’]/g, '').replace(/[^A-Za-z0-9_:.-]/g, '-').slice(0, 64);
   return { t: 'dev', cmd: { k: 'war', do: what, ...(counted ? { n } : {}), ...(id ? { id } : {}) } };
 }
 

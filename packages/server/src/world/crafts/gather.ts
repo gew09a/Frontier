@@ -1,4 +1,4 @@
-import { WORLD_ABILITIES, type AbilityDef } from '@frontier/shared';
+import { regionAt, WORLD_ABILITIES, type AbilityDef } from '@frontier/shared';
 import { NODE_GIVES, NODE_REACH, REACH_SLACK, hideOf, isGrown, takeNode, type CraftNode } from '@frontier/shared/crafts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import { startWork } from '../../sim/combat/playerCasts.ts';
@@ -73,7 +73,7 @@ export function skin(zone: Zone, p: PlayerEntity, id: number, at: number): void 
   if (begin(zone, p, WORLD_ABILITIES.use_gather_hide, e.id, at)) e.corpseUntil = Math.max(e.corpseUntil, zone.now + BARE_MS * 2);
 }
 export function finishSkin(zone: Zone, p: PlayerEntity, e: EnemyEntity): boolean {
-  const hide = hideOf(e.def, e.level);
+  const hide = hideOf(e.def, e.level, zone.front ? regionAt(e.move.x, e.move.z) : null);
   if (!hide || !canSkin(e, p.id) || !near(p, e)) return false;
   e.hides!.delete(p.id);
   if (e.hides!.size === 0) { e.hides = null; if (!e.loot) e.corpseUntil = Math.min(e.corpseUntil, zone.now + BARE_MS); }

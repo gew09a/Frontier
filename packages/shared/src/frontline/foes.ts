@@ -22,15 +22,15 @@ const RANKS: Readonly<Record<string, EnemyDraft>> = {
   caller: { name: 'Warcaller', title: 'Louder Than He Is Tall', kind: 'fighter', rank: 'elite', level: 12, body: 'champion', scale: 1.05, tint: [RED, 0.3], abilities: ['e_sweeping_blade', 'e_rally'], hide: 'mail', carries: 'chief' },
 };
 /** One to a node. The first two are a fight for one careful player; from the middle of the land on one brings somebody. */
-const CAPTAINS: Readonly<Record<Exclude<NodeId, 'n0'>, EnemyDraft>> = {
-  n1: { name: 'Orsk', title: 'Has the Hides Counted', kind: 'fighter', rank: 'elite', level: 12, body: 'champion', scale: 1.15, tint: [HIDE, 0.4], abilities: ['e_sweeping_blade', 'h_whip'], hide: 'mail', carries: 'chief' },
-  n2: { name: 'Hekka Two Knives', title: 'It Is Three by Now', kind: 'fighter', rank: 'elite', level: 12, body: 'champion', scale: 1.1, tint: [RED, 0.45], abilities: ['e_sabre_rush', 'e_sweeping_blade'], hide: 'leather', carries: 'chief' },
-  n3: { name: 'Varruk', title: 'Never Learned to Let Go', kind: 'brute', rank: 'champion', level: 14, body: 'brute', scale: 1.5, tint: [SOOT, 0.5], abilities: ['e_ground_slam', 'e_cinderfall', 'e_heavy_blow'], school: 'fire', hide: 'mail', carries: 'chief' },
-  n4: { name: 'Old Sedge', title: 'The Trees Know Him', kind: 'caster', rank: 'champion', level: 14, body: 'cultist', scale: 1.4, tint: [BONE, 0.6], abilities: ['h_ember', 'h_open_door', 'h_shut_door'], school: 'nature', carries: 'chief' },
-  n5: { name: 'Ghent Toll', title: 'Nobody Has Ever Crossed for Nothing', kind: 'fighter', rank: 'champion', level: 14, body: 'champion', scale: 1.4, tint: [SOOT, 0.35], abilities: ['e_sweeping_blade', 'h_press', 'e_sweep_round'], hide: 'mail', carries: 'chief' },
-  n6: { name: 'Urda Halfwind', title: 'Holds the Upper Gate', kind: 'archer', rank: 'champion', level: 16, body: 'poacher', scale: 1.4, tint: [BONE, 0.4], abilities: ['h_quarrel', 'h_pot_rain', 'h_shut_door'], hide: 'leather', carries: 'chief' },
-  n7: { name: 'The Lampwright', title: 'Do Not Ask What Burns in It', kind: 'caster', rank: 'champion', level: 16, body: 'cultist', scale: 1.45, tint: [RED, 0.5], abilities: ['h_ember', 'e_cinderfall', 'h_open_door'], school: 'fire', carries: 'chief' },
-  n8: { name: 'Maugrim Vhar', title: 'First of the Eight', kind: 'fighter', rank: 'boss', level: 18, body: 'commander', scale: 1.7, tint: [RED, 0.35], abilities: ['e_sweeping_blade', 'e_sabre_rush', 'e_ground_slam', 'e_cinderfall', 'h_press'], hide: 'mail', tough: 0.9, fierce: 0.5, carries: 'chief' },
+const CAPTAINS: Readonly<Record<NodeId, EnemyDraft>> = {
+  'shore.1': { name: 'Orsk', title: 'Has the Hides Counted', kind: 'fighter', rank: 'elite', level: 12, body: 'champion', scale: 1.15, tint: [HIDE, 0.4], abilities: ['e_sweeping_blade', 'h_whip'], hide: 'mail', carries: 'chief' },
+  'shore.2': { name: 'Hekka Two Knives', title: 'It Is Three by Now', kind: 'fighter', rank: 'elite', level: 12, body: 'champion', scale: 1.1, tint: [RED, 0.45], abilities: ['e_sabre_rush', 'e_sweeping_blade'], hide: 'leather', carries: 'chief' },
+  'shore.3': { name: 'Varruk', title: 'Never Learned to Let Go', kind: 'brute', rank: 'champion', level: 14, body: 'brute', scale: 1.5, tint: [SOOT, 0.5], abilities: ['e_ground_slam', 'e_cinderfall', 'e_heavy_blow'], school: 'fire', hide: 'mail', carries: 'chief' },
+  'shore.4': { name: 'Old Sedge', title: 'The Trees Know Him', kind: 'caster', rank: 'champion', level: 14, body: 'cultist', scale: 1.4, tint: [BONE, 0.6], abilities: ['h_ember', 'h_open_door', 'h_shut_door'], school: 'nature', carries: 'chief' },
+  'shore.5': { name: 'Ghent Toll', title: 'Nobody Has Ever Crossed for Nothing', kind: 'fighter', rank: 'champion', level: 14, body: 'champion', scale: 1.4, tint: [SOOT, 0.35], abilities: ['e_sweeping_blade', 'h_press', 'e_sweep_round'], hide: 'mail', carries: 'chief' },
+  'shore.6': { name: 'Urda Halfwind', title: 'Holds the Upper Gate', kind: 'archer', rank: 'champion', level: 16, body: 'poacher', scale: 1.4, tint: [BONE, 0.4], abilities: ['h_quarrel', 'h_pot_rain', 'h_shut_door'], hide: 'leather', carries: 'chief' },
+  'shore.7': { name: 'The Lampwright', title: 'Do Not Ask What Burns in It', kind: 'caster', rank: 'champion', level: 16, body: 'cultist', scale: 1.45, tint: [RED, 0.5], abilities: ['h_ember', 'e_cinderfall', 'h_open_door'], school: 'fire', carries: 'chief' },
+  'shore.8': { name: 'Maugrim Vhar', title: 'First of the Eight', kind: 'fighter', rank: 'boss', level: 18, body: 'commander', scale: 1.7, tint: [RED, 0.35], abilities: ['e_sweeping_blade', 'e_sabre_rush', 'e_ground_slam', 'e_cinderfall', 'h_press'], hide: 'mail', tough: 0.9, fierce: 0.5, carries: 'chief' },
 };
 const drafts: Readonly<Record<string, EnemyDraft>> = { ...RANKS, ...CAPTAINS };
 /** They come in twos and threes, so each of them is two thirds of what walks about alone elsewhere (as with the Host, war/people.ts). */
@@ -39,7 +39,8 @@ export const FRONT_ENEMIES = Object.fromEntries(Object.entries(drafts).map(([k, 
   const s = SHARE[d.rank ?? 'normal'], e = enemyFrom('cinderlands', `front:${k}`, { ...d, tough: (d.tough ?? 1) * s.tough, fierce: (d.fierce ?? 1) * s.fierce });
   return [`front:${k}`, { ...e, xp: Math.max(1, Math.round(e.xp * s.xp)) }];
 })) as Readonly<Record<FrontFoeId, EnemyDef>>;
-export const captainOf = (id: NodeId): FrontFoeId => `front:${id}`;
+/** Where nobody has written one down a warcaller has the say. */
+export const captainOf = (id: NodeId): FrontFoeId => (Object.hasOwn(CAPTAINS, id) ? `front:${id}` : 'front:caller');
 
 /** What layouts and musters call them. `luck`: 0 to 1, the same man for the same place. */
 export type FoeRole = 'foot' | 'shot' | 'hound' | 'beast' | 'fire' | 'caster' | 'heavy' | 'lead' | 'captain';

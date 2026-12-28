@@ -1,12 +1,11 @@
 import * as THREE from 'three';
 import type { DungeonDef, DungeonGround, PropDef } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
-import { propGeometry } from '../kit/prop.ts';
 import { loosened } from '../../materials/geo/loose.ts';
 import type { LightAt } from './light.ts';
 import { QuickBatch } from '../quickBatch.ts';
 import { thingMaterial } from './material.ts';
-import type { Piece, Where } from './pieces/common.ts';
+import { shapeOf, type Piece, type Where } from './pieces/common.ts';
 import { PIECES } from './pieces/index.ts';
 import { roofOver, type Roof } from './roofs.ts';
 import { styleOf } from './styles.ts';
@@ -59,7 +58,7 @@ export function* thingSteps(def: DungeonDef, g: DungeonGround, roofs: readonly R
     if (!piece) continue;
     const { where, y, room } = placeOf(def, g, roofs, q), v = (q.v ?? i) % (piece.variants ?? 1), key = `${q.kind}:${v}:${piece.bake ? where.tall : 0}:${def.rooms.find((r) => r.id === room)!.style}`;
     let geo = shapes.get(key);
-    if (!geo) { geo = loosened(propGeometry(piece.build(v, where))); geo.computeBoundingSphere(); geo.computeBoundingBox(); shapes.set(key, geo); if (piece.plain) { const f = loosened(propGeometry(piece.plain(v, where))); f.computeBoundingSphere(); f.computeBoundingBox(); shapes.set(`${key}:plain`, f); } yield (i / def.props.length) * 0.5; }
+    if (!geo) { geo = loosened(shapeOf(piece, v, where, false)); geo.computeBoundingSphere(); geo.computeBoundingBox(); shapes.set(key, geo); if (piece.plain) { const f = loosened(shapeOf(piece, v, where, true)); f.computeBoundingSphere(); f.computeBoundingBox(); shapes.set(`${key}:plain`, f); } yield (i / def.props.length) * 0.5; }
     const far = shapes.get(`${key}:plain`) ?? null;
     const s = q.s ?? 1, m = new THREE.Matrix4().compose(P.set(q.x, y, q.z), Q.setFromAxisAngle(up, q.yaw ?? 0), S.set(s, s, s));
     if (piece.bake || !list.some((o) => o.key === key)) { verts += geo.getAttribute('position').count + (far?.getAttribute('position').count ?? 0); index += geo.index!.count + (far?.index!.count ?? 0); }

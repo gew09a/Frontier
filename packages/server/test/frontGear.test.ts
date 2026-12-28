@@ -5,15 +5,19 @@ const before = vi.hoisted(() => { const was = process.env.WORLD; process.env.WOR
 afterAll(() => { if (before === undefined) delete process.env.WORLD; else process.env.WORLD = before; });
 
 import { CRAFT_NODES, OPEN_TRADES, materialOf, patternOf } from '@frontier/shared/crafts';
-import { ENEMIES, REGION_IDS, WORLD, playerStats, type ClassId, type EnemyDef } from '@frontier/shared';
-import { FRONT_MATERIALS, LASTS_MS, STEP_RANKS, crudeKit, deedsFor, kitFor, knownAt, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
+import { ENEMIES, REGION_IDS, WORLD, playerStats, resolveAbility, resolveField, type ClassId, type EnemyDef } from '@frontier/shared';
+import { FAMILY_OF, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, frontMaterial, kitFor, knownAt, materialsOf, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
 import { layArms, runArms, takeUp } from '../src/world/frontline/gear/arms.ts';
 import { captureState, belongingsFrom, diffItems } from '../src/db/state.ts';
 import { itemProblem } from '../src/db/rows.ts';
 import { craftAction, finishCraft } from '../src/world/crafts/make.ts';
-import { writeWear } from '../src/world/frontline/gear/wear.ts';
+import { runWear, wearOnLeaving, writeWear } from '../src/world/frontline/gear/wear.ts';
+import { takeSpare } from '../src/world/frontline/gear/spare.ts';
+import { castersOf, closeChorus, chorusProgress, openChorus, runChorus } from '../src/world/frontline/gear/chorus.ts';
+import { interact, interactMeta } from '../src/world/interact.ts';
+import { setMastery } from '../src/world/frontline/gear/mastery.ts';
 import { frontSpoils } from '../src/world/frontline/gear/spoils.ts';
 import { createNpc } from '../src/sim/entities.ts';
 import { addEntity } from '../src/sim/zone.ts';
@@ -164,6 +168,79 @@ describe('a brute\'s maul', () => {
   });
 });
 
+describe('knowing a weapon', () => {
+  it('comes of fighting with it, stays with the person, and makes nobody stronger', () => {
+    const { a, s } = fighter('warrior'), hold = (base: string): void => { gearAction(a.zone, s.p, { t: 'equip', uid: s.p.inv.bag.find((i) => i.base === base)!.uid }); };
+    hold('greataxe');
+    const was = { ...s.p.stats };
+    // A minute and a bit is counted as what it is, for what was in the hands.
+    s.p.god = true; for (let t = 0; t < 1300; t++) { s.p.engaged = true; runWear(a.zone); a.run(50); }
+    wearOnLeaving(a.zone, s.p);
+    expect(s.p.front!.mastery.greataxe).toBeGreaterThan(55_000); expect(s.p.front!.mastery.shield).toBeUndefined();
+    setMastery(a.zone, s.p, 'greataxe', 0.99, MASTER_MS); expect(s.p.build.talents).toBe(s.p.talents);
+    setMastery(a.zone, s.p, 'greataxe', 1, MASTER_MS);
+    expect(s.p.build.talents.knack_greataxe).toBe(1); expect(s.p.talents.knack_greataxe).toBeUndefined(); expect(s.p.self.talents).toBe(s.p.talents);
+    a.run(50); expect(a.events('learned').some((x) => x.abil === 'knack_greataxe')).toBe(true);
+    expect(s.p.stats).toEqual(was);
+    hold('sword'); expect(s.p.build.talents.knack_greataxe).toBeUndefined();
+    hold('greataxe'); expect(s.p.build.talents.knack_greataxe).toBe(1);
+  });
+  it('gives the hook back for whoever dies by his hand', () => {
+    const { a, s, e } = fighter('warrior', 0, 3);
+    gearAction(a.zone, s.p, { t: 'equip', uid: s.p.inv.bag.find((i) => i.base === 'greataxe')!.uid });
+    setMastery(a.zone, s.p, 'greataxe', 1, MASTER_MS); s.p.god = true; a.run(1500);
+    s.face(e.id); s.cast('hook_and_haul', e.id); a.run(1600);
+    expect(s.p.self.cds.hook_and_haul ?? 0).toBeGreaterThan(a.now + 5000);
+    e.hp = 1; s.p.self.res = 100; s.face(e.id); s.cast('fell', e.id); a.run(1200);
+    expect(e.state).toBe('dead'); expect(s.p.self.cds.hook_and_haul ?? 0).toBeLessThanOrEqual(a.now);
+  });
+  it('reaches where it says it reaches', () => {
+    for (const [c, base, abil, far] of [['mage', 'orb', 'slow_moon', 0], ['ranger', 'bow', 'aimed_shot', 4]] as const) {
+      const { a, s } = fighter(c), before = resolveAbility(abil, s.p.build)?.range ?? 0;
+      const it = s.p.inv.bag.find((i) => i.base === base); if (it) gearAction(a.zone, s.p, { t: 'equip', uid: it.uid });
+      setMastery(a.zone, s.p, kitFor(c, s.p.inv.gear), 1, MASTER_MS);
+      expect(resolveAbility(abil, s.p.build)!.range).toBe((far ? before : resolveAbility(abil, s.p.build)!.range) + far);
+      if (abil === 'slow_moon') expect(resolveField('slow_moon', s.p.build, 'slow_moon').r).toBe(7.5);
+    }
+  });
+});
+
+describe('the spell of many voices', () => {
+  const scene = (helpers = 0) => {
+    const a = createArena(emptyField([]), 9), broken: number[][] = [], ward = createNpc(a.zone.nextId(), 'thing', 'Ward', null, 0, 20, 0, a.zone.collision, { body: 'hung_ward' });
+    addEntity(a.zone, ward);
+    const ours = Array.from({ length: helpers }, (_, i) => { const e = createNpc(a.zone.nextId(), 'person', 'Speaker', null, 2 + i, 1, 0, a.zone.collision, { body: 'folk_monk' }); addEntity(a.zone, e); return e; });
+    const id = openChorus(a.zone, { x: 0, z: 0, yaw: 0, aim: ward.id, helpers: () => ours.map((e) => e.id), broken: (v) => broken.push(v.map((p) => p.id)) });
+    const step = (ms: number, until: () => boolean = () => false): number => { const from = a.now; a.run(ms, () => { runChorus(a.zone, 50); return until(); }); return a.now - from; };
+    return { a, id, ours, broken, step, ward, join: (p: Parameters<typeof interact>[1]) => interact(a.zone, p, id, a.now), at: () => chorusProgress(a.zone, id) };
+  };
+  it('is nothing for one, takes two, and is faster with each up to five', () => {
+    const took: number[] = [];
+    for (const n of [1, 2, 3, 5]) {
+      const t = scene(), who = Array.from({ length: n }, (_, i) => t.a.join('mage', Math.sin(i * 1.3) * 2, Math.cos(i * 1.3) * 2));
+      t.step(100); for (const s of who) t.join(s.p);
+      took.push(t.step(40_000, () => t.broken.length > 0));
+      expect(t.broken.map((v) => v.length)).toEqual(n < 2 ? [] : [n]);
+      if (n === 1) { expect(t.at()).toBe(0); expect(who[0]!.p.casting?.def.id).toBe('use_speaking_circle'); } else expect(who.every((s) => s.p.casting === null)).toBe(true);
+    }
+    expect(took[1]).toBeGreaterThan(27_000); expect(took[1]).toBeLessThan(30_000);
+    expect(took[2]).toBeLessThan(took[1]!); expect(took[3]).toBeLessThan(13_500);
+  });
+  it('is one player and one of ours; fades when he goes; and a hard blow ends it, a light one does not', () => {
+    const t = scene(1), s = t.a.join('ranger', 0, 2);
+    t.step(3000); expect(t.at()).toBe(0);
+    t.join(s.p); t.step(8000);
+    const far = t.at(); expect(far).toBeGreaterThan(0.2); expect(castersOf(t.a.zone, t.id)).toEqual([s.p.id, t.ours[0]!.id]);
+    s.p.hp -= s.p.stats.maxHp * 0.1; t.step(1000); expect(s.p.casting).not.toBeNull();
+    s.p.hp -= s.p.stats.maxHp * 0.4; t.step(200); expect(s.p.casting).toBeNull();
+    t.step(1500); expect(t.at()).toBeLessThan(far); expect(t.at()).toBeGreaterThan(0);
+    expect(interactMeta(t.a.zone, s.p, t.a.zone.npcs.get(t.id)!).prompt).toBe('Begin the word');
+    t.step(20_000); expect(t.at()).toBe(0); expect(t.broken).toEqual([]);
+    // The place has changed hands: it is simply over.
+    t.join(s.p); t.step(1000); closeChorus(t.a.zone, t.id); t.step(200); expect(s.p.casting).toBeNull(); expect(t.a.zone.npcs.has(t.id)).toBe(false); expect(t.broken).toEqual([]);
+  });
+});
+
 describe('making', () => {
   const bench = (plain: boolean) => {
     const f = fighter('warrior', 0, 40), { a, s } = f, station = { id: 'front:test', zone: 'continent' as const, trade: 'smith' as const, name: 'Bench', verb: 'Work', x: s.p.move.x, z: s.p.move.z + 1, yaw: 0, ...(plain ? { plain: true as const } : {}) };
@@ -190,6 +267,21 @@ describe('making', () => {
   it('has something of every step lying in countries that are there', () => {
     for (const m of FRONT_MATERIALS) { expect(materialOf(m.id)).toBe(m); if (m.region) { expect(REGION_IDS).toContain(m.region); expect(CRAFT_NODES.filter((n) => n.material === m).length).toBeGreaterThan(m.needs === STEP_RANKS[3] ? 3 : 11); } }
   });
+  it('is a list for each land, and no land is stronger than another', () => {
+    const shore = LAND_GOODS[0]!, ids = LAND_GOODS.flatMap((g) => materialsOf(g).map((m) => m.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const g of LAND_GOODS) { expect(materialsOf(g).map((m) => [m.family, m.ilvl, m.needs])).toEqual(materialsOf(shore).map((m) => [m.family, m.ilvl, m.needs])); for (const m of materialsOf(g)) if (m.region) expect(g.countries).toContain(m.region); }
+    // Nobody has written down what lies in this one yet.
+    expect(frontMaterial('metal', 0, 'no_such_country').id).toBe('strand_iron');
+  });
+  it('comes off whoever holds a place by what the place lives on', () => {
+    const { a, s, e } = fighter('mage'), node = FRONT_PLAN.nodes.find((n) => FAMILY_OF[n.good] === 'timber')!, of = (front: string | null): number => {
+      let wood = 0;
+      for (let i = 0; i < 600; i++) { const slot = front ? { ...e.slot!, spawn: { ...e.slot!.spawn, front } } : e.slot; for (const [id, n] of Object.entries(frontSpoils({ ...e, slot, def: { ...e.def, rank: 'elite', body: 'skirmisher' } } as never, s.p, a.zone.rng).goods)) if (materialOf(id)!.family === 'timber') wood += n; }
+      return wood;
+    };
+    expect(of(node.id)).toBeGreaterThan(of(null) * 1.5);
+  });
   it('and their dead have stuff on them, their best people the best', () => {
     const { a, s, e } = fighter('mage');
     let stuff = 0, gear = 0;
@@ -197,6 +289,30 @@ describe('making', () => {
     expect(stuff / 400).toBeGreaterThan(0.5); expect(stuff / 400).toBeLessThan(1);
     expect(gear / 400).toBeGreaterThan(0.02); expect(gear / 400).toBeLessThan(0.09);
     expect(frontSpoils({ ...e, def: { ...e.def, rank: 'champion', body: 'champion' } } as typeof e, s.p, a.zone.rng).goods.banner_thread).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('spare gear', () => {
+  it('goes onto the soldiers, makes them better, and is worn out there', () => {
+    const { a, s } = fighter('warrior');
+    giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 17, rarity: 'epic' });
+    const suit = Object.values(s.p.inv.gear).filter((i) => i !== null), all = suit.reduce((m, i) => lay(m, i), NO_ARMOURY);
+    // A whole outfit is one man for as long as it would have lasted its owner.
+    expect(all.fine).toBeGreaterThan(11); expect(all.fine).toBeLessThan(12.1); expect(NO_ARMOURY).toEqual({});
+    expect(dressed(all, 3)).toEqual(['fine', 'fine', 'fine']); expect(dressed(NO_ARMOURY, 2)).toEqual(['crude', 'crude']);
+    expect(betterIn('peerless')).toBeCloseTo(1.45); expect(betterIn('crude')).toBe(1);
+    let left = all, h = 0; while (dressed(left, 3)[0] !== 'crude' && h < 99) { left = used(left, 3, 3_600_000); h++; }
+    expect(h).toBe(4); expect(armouryText(left, 3)).toMatch(/what the camp had/);
+    const chest = suit.find((i) => i.slot === 'chest')!; expect(hoursIn({ ...chest, worn: LASTS_MS / 2 })).toBeCloseTo(hoursIn(chest) / 2);
+  });
+  it('comes out of the bag, once, and never off his back or the camp\'s own', () => {
+    const { a, s } = fighter('mage'), crude = s.p.inv.bag[0]!;
+    expect(takeSpare(s.p, crude.uid)).toEqual({ why: 'They have that themselves. All of them.' });
+    giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 15, rarity: 'rare' }); giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 13, rarity: 'uncommon' });
+    const worn = s.p.inv.gear.chest!, it = s.p.inv.bag.find((i) => i.ilvl === 15)!;
+    expect(takeSpare(s.p, worn.uid).why).toBe('That is not in your bag.');
+    expect(takeSpare(s.p, it.uid)).toEqual({ item: it }); expect(takeSpare(s.p, it.uid).why).toBeDefined();
+    expect(s.p.inv.bag.some((i) => i.uid === it.uid)).toBe(false);
   });
 });
 

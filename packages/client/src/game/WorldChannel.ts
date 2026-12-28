@@ -54,7 +54,11 @@ export class WorldChannel {
   }
 
   onCastStart(abil: string, start: number, end: number): void {
-    if (this.cast?.abil === abil) this.cast.confirmed = true;
+    if (this.cast?.abil === abil) {
+      this.cast.confirmed = true;
+      // It takes as long as there are hands for it, and there are more or fewer of them now.
+      if (Math.abs(end - start - (this.cast.end - this.cast.start)) > 500) this.cast = { abil, start, end, confirmed: true };
+    }
     // Not something we asked for in this session (a reconnect, a script): show it as it is.
     else if (this.env.now() < end) this.cast = { abil, start, end, confirmed: true };
   }

@@ -1,5 +1,5 @@
 import { AT_HOME, CONTINENT, CONTINENT_CLIMB, TREES, fillTree, fullSet, mulberry32, resolveCollisions, talentPoints, taughtBy, treeOf, type ClassId, type TreeId } from '@frontier/shared';
-import { deedsFor, linksOf, nodeOf, pointsFrom, route, whereIs, type NodeDef, type NodeId } from '@frontier/shared/frontline';
+import { deedsFor, landOf, linksOf, nodeOf, pointsFrom, route, whereIs, type NodeDef, type NodeId } from '@frontier/shared/frontline';
 import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
@@ -32,23 +32,23 @@ function dress(s: SimPlayer, strength: number, rank: number, seed: number, tree:
   p.skills = taughtBy(p.classId, 12); p.talents = fillTree(TREES[p.classId].find((t) => t.id === tree)!, talentPoints(rank));
   refreshBuild(p); recalcStats(p); p.hp = p.stats.maxHp;
 }
-/** By its id, its number or its name. */
+/** By its id, its name, or its number in the first land. */
 export const nodeNamed = (nodes: readonly NodeDef[], name: string): NodeDef => nodes.find((n) => n.id === name || n.name.toLowerCase() === name.toLowerCase()) ?? nodes[Number(/\d+$/.exec(name)?.[0])] ?? (() => { throw new Error(`no node ${name}`); })();
 
 /** Everything nearer to the portal is ours already and has walls and a workshop, as it would when people get here. */
 function readyFor(f: FrontWar, d: NodeDef): void {
-  const mineBy = f.plan.nodes.filter((n) => n.ring > 0 && n.ring < d.ring);
+  const lands = f.plan.lands.map((l) => l.id), here = lands.indexOf(landOf(d.id)), mineBy = f.plan.nodes.filter((n) => n.ring > 0 && (lands.indexOf(landOf(n.id)) < here || (landOf(n.id) === landOf(d.id) && n.ring < d.ring)));
   for (const n of mineBy) act(f, { t: 'phase', node: n.id, to: 'front' });
   // Not all their wagons in the same minute.
   mineBy.forEach((n, i) => Object.assign(f.war.nodes[n.id], { growth: 2, garrison: 10, plots: { board: 1, shrine: 1, palisade: 1, barracks: 1, workshop: 1 }, goods: { ...f.war.nodes[n.id].goods, timber: 20, [n.good]: 25 }, supplyAt: f.war.now + (2 + i * 2.5) * 60_000 }));
-  f.war.alert = mineBy.length * 5 + d.ring * 3;
+  f.war.lands[landOf(d.id)]!.alert = mineBy.filter((n) => landOf(n.id) === landOf(d.id)).length * 5 + d.ring * 3;
 }
 
 export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolean; every?: number; longestMin?: number; fast?: number; /** Stop at this phase. */ until?: string; onTick?: (a: Arena, f: FrontWar) => void } = {}): Taken {
   if (AT_HOME) throw new Error('WORLD=frontline, or there is nothing to take');
   const a = createArena(CONTINENT, seed, { start: 'continent' }), { zone } = a, f = warIn(zone)!, d = nodeNamed(f.plan.nodes, name), id = d.id, from0 = a.now, marks: string[] = [], n = (): (typeof f.war.nodes)[NodeId] => f.war.nodes[id];
   readyFor(f, d);
-  const start = [...linksOf(f.plan, id)].filter((l) => nodeOf(f.plan, l.to).ring < d.ring).sort((x, y) => x.length - y.length)[0]!.to, home = nodeOf(f.plan, start), [strength, rank] = DRESSED[d.ring]!;
+  const start = [...linksOf(f.plan, id)].filter((l) => f.war.nodes[l.to].phase !== 'enemy').sort((x, y) => x.length - y.length)[0]!.to, home = nodeOf(f.plan, start), [strength, rank] = DRESSED[d.ring]!;
   const team = crew.classes.map((c, i) => { const s = a.join(c); if (d.ring > 1 || crew.strength || crew.rank || crew.classes.length > 2) dress(s, crew.strength ?? strength, crew.rank ?? rank, seed * 10 + i, treeFor(c, i, crew.classes)); if (d.ring > 1) teleportPlayer(zone, s.p, home.yard.x + 4 + (i % 3) * 2, home.yard.z + 4 + Math.floor(i / 3) * 2); return s; });
   for (const s of team.slice(1)) { partyCommand(a.world, team[0]!.p, { k: 'invite', id: s.p.id }); partyCommand(a.world, s.p, { k: 'accept' }); }
 
@@ -66,7 +66,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
     // The whole way at once, round cliffs as well. Never by the clock of this machine: the same run comes out the same.
     if (q.way.length === 0 || a.now - q.at > (l < 40 ? 6000 : 45_000) || (goal && between(goal, to) > Math.max(3, l * 0.15))) {
       const k = Math.min(1, 220 / Math.max(1, l)), near = { x: p.move.x + (to.x - p.move.x) * k, z: p.move.z + (to.z - p.move.z) * k }, here = { x: p.move.x, z: p.move.z };
-      const t0 = performance.now(); let found = searchWay(zone.collision, here, near).advance(60_000); if (process.env.SLOW && performance.now() - t0 > 150) console.log(`${((a.now - from0) / 60000).toFixed(2)} ${p.name} ${Math.round(performance.now() - t0)} ms ${here.x.toFixed(0)},${here.z.toFixed(0)} -> ${near.x.toFixed(0)},${near.z.toFixed(0)} ${found?.length} ${found && found[1] ? walkable(here, found[1]) : ''}`);
+      let found = searchWay(zone.collision, here, near).advance(60_000);
       // The search lets everybody out of the doorway he stands in, and takes a wall for one: then a few steps back first.
       if (found && found.length > 1 && !walkable(here, found[1]!)) for (const r of [5, 9]) { const out = Array.from({ length: 12 }, (_, i) => ({ x: here.x + Math.sin(i * 0.5236) * r, z: here.z + Math.cos(i * 0.5236) * r })).filter((o) => walkable(here, o)).map((o) => searchWay(zone.collision, o, near).advance(60_000)!).filter((w) => w.length > 1 && walkable(w[0]!, w[1]!)).sort((v, w) => v.length - w.length)[0]; if (out) { found = [here, ...out]; break; } }
       q.way = found && found.length > 1 ? found : [here, near]; q.step = 1; q.at = a.now;
