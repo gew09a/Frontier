@@ -74,8 +74,8 @@ const PIECE_TICKS = 2;
 const PIECES: readonly Piece[] = [STAMPEDE, KETTLE, COUNT, STACK_FIRE, LANTERNS, SERVICE, SUPPER, CLIMB, OFF_DUTY, ...MEETINGS];
 /** The vale has its own, and so has the big land (realm/pieces). */
 const piecesOf = (zone: Zone): readonly Piece[] => (zone.vale ? PIECES : zone.realm ? REALM_PIECES : []);
-/** For whoever wants to see one now: `/event stampede`. */
-export const pieceNamed = (name: string, zone?: Zone): Piece | undefined => (zone ? piecesOf(zone) : PIECES).find((p) => p.id === `piece:${name}`);
+/** For whoever wants to see one now: `/event stampede`. The line it is typed in knows no underscores. */
+export const pieceNamed = (name: string, zone?: Zone): Piece | undefined => (zone ? piecesOf(zone) : PIECES).find((p) => p.id.slice(6).replace(/_/g, '') === name.replace(/_/g, ''));
 export const PIECE_NAMES: readonly string[] = PIECES.map((p) => p.id.slice(6));
 /** Between any two, for one and the same player: one wants to breathe. And whoever has seen it gets this share of what it pays. */
 const REST_MS = 90_000, AGAIN = 0.35;

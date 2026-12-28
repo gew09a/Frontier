@@ -61,7 +61,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
   },
   upper_grazings: {
     name: 'The Upper Grazings', blurb: 'The best grazing in the Highmarch, according to the Tolm. The same nine cows agree.', levels: [22, 23], at: by('camp#4', { want: 'flat', within: 60 }), r: 180, heart: 'nine_names', every: 38,
-    packs: [{ who: ['varrick_raider', 'varrick_raider'], share: 3 }, { who: ['varrick_raider', 'varrick_seer'], share: 3 }, { who: ['shaggy_bull'], share: 1 }, { who: ['hill_bear'], share: 2 }, { who: ['roof_crow'], share: 3 }],
+    packs: [{ who: ['varrick_raider', 'varrick_raider'], share: 3 }, { who: ['varrick_raider', 'varrick_seer'], share: 3 }, { who: ['shaggy_bull'], share: 1 }, { who: ['hill_bear'], share: 2 }, { who: ['roof_crow', 'roof_crow'], share: 5 }],
     grounds: ['drove_road', 'shearing', 'sheepfold*2', 'wind_cross', 'den'],
   },
   clatter_falls: {
@@ -115,7 +115,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['wind_cross*2', 'sheepfold', 'summer_huts', 'den', 'burnt_farm'],
   },
   ogre_ground: {
-    name: 'The Outer Wall', blurb: 'A cliff, a quarter of a mile of it, with everything on it that ever happened here. It is not flattering.', levels: [25, 26], at: by('ogre_halls'), r: 175, heart: 'this_morning', every: 42,
+    name: 'The Outer Wall', blurb: 'A cliff, a quarter of a mile of it, with everything on it that ever happened here. It is not flattering.', levels: [25, 26], at: by('ogre_halls'), r: 140, heart: 'this_morning', every: 42,
     packs: [{ who: ['ogre_mason'], share: 3 }, { who: ['march_ogre'], share: 2 }, { who: ['ogre_drummer'], share: 2 }, { who: ['ogre_mason', 'ogre_drummer'], share: 1 }],
     grounds: ['tor*3', 'war_camp', 'battle*2', 'wall_run', 'den'],
   },

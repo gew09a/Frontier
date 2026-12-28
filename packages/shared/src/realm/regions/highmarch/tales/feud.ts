@@ -25,7 +25,7 @@ export const FEUD: Readonly<Record<string, TaleDraft>> = {
     calls: '"And you ought to have somebody with you!" What are you smiling at?',
     wait: 'Long ones. If they\'re short he\'ll think that I don\'t mean it.',
     done: '"You ought to have somebody with you." Was she angry? Was it the kind where she goes red just here?\n\nAnd seven! You send one, in a dead fish, that\'s the custom. I\'ll need to sit down. I\'m going to need a much bigger insult.',
-    goals: [collect('roof_crow', 7, 'Long black feathers', 'upper_grazings', 0.6)], pay: { gear: ['back', 'hands'] },
+    goals: [collect('roof_crow', 7, 'Long black feathers', 'upper_grazings', 0.85)], pay: { gear: ['back', 'hands'] },
   },
   same_nine_cows: {
     level: 23, name: 'The Same Nine Cows', giver: 'ulla', after: ['other_half'], minLevel: 21,

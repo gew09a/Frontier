@@ -21,6 +21,8 @@ const spot = lay('highmarch', ([
   ['one_short', hall('stanmoor'), hall('ring'), 0.25], ['little_shelf', hall('stanmoor'), at('march_wall'), 0.7], ['like_a_boot', at('march_wall'), hall('ring'), 0.5], ['washing', hall('ring'), hall('galehold'), 0.5],
   ['pebble', hall('galehold'), uhl, 0.5], ['at_four', uhl, at('clatter_falls'), 0.35], ['am_i_late', at('upper_grazings'), at('clatter_falls'), 0.75], ['bucket', at('clatter_falls'), at('shaft_head'), 0.5],
   ['forty_one', at('shaft_head'), hall('craghollow'), 0.5],
+  ['lovely_quiet', hall('galehold'), at('gale_scarp'), 0.45], ['blue_left', hall('ring'), at('cairn_camp'), 0.5], ['good_tune', hall('ring'), at('ogre_ground'), 0.6], ['my_loft', at('clatter_falls'), hall('stanmoor'), 0.6],
+  ['clean_spade', at('cairn_camp'), hall('galehold'), 0.5], ['folding_chair', at('shaft_head'), at('giants_chair'), 0.5], ['two_leads', hall('craghollow'), at('tips'), 0.5], ['off_a_stool', at('tips'), hall('ledders_bar'), 0.5],
 ] as const).map(([id, from, to, k]) => ({ id, from, to, k, r: 70 })), () => MARCHWORK, true);
 
 // ── South of Stanmoor, where the song comes from ────────────────────────────────
@@ -194,4 +196,94 @@ const BEAR: Piece = home({
   share: 0.3, coins: 12, goods: { stew: 1 },
 }, () => spot('the_bear'));
 
-export const MARCHSIDE: readonly Piece[] = [ROPE, FORTY, PLUM, CHRISTENING, EXCUSE, SHELF, SHEET, PEBBLE, BOOT, AT_FOUR, FORTY_ONE, BUCKET, CLOUDS, LATE, BEAR];
+// ── Whoever is still out when the others have gone in ───────────────────────────
+
+/** A Varrick mother and a Tolm father. He has been in every fight there was. */
+const BLUE_LEFT: Piece = north({
+  roams: true, id: 'blue_left', title: 'Blue on the Left', body: 'folk_smith', name: 'A Man in Two Colours', comes: 'A man is coming towards you who is green on the one side and blue on the other. The line goes down his nose',
+  opens: [['Which are you? No, say it to THIS ear. The other one\'s a Tolm.', 3600], ['Mum\'s Varrick and Dad\'s Tolm. I\'ve been in every fight there was. Twice.', 3800], ['Somebody has to turn up for me. So I do.', 3000]],
+  goes: 'Don\'t walk on my LEFT! He\'ll think that you mean it!', left: 'He is having words with himself.',
+  stands: 'He has turned round once, so that you have seen both',
+  stays: [['I broke my own nose in the spring. They both cheered.', 3400], ['It comes off with spit. Then there\'s only me, and I don\'t know who\'s asking.', 4000], ['You have it. I\'m dining with both of them.', 3000]],
+  end: { good: 'You have been looked at from two sides, and neither had anything against you.', bad: 'Behind you somebody has hit somebody. It is the same one.' },
+  share: 0.3, coins: 24, goods: { stew: 1 },
+}, () => spot('blue_left'));
+
+/** Beneath the Scarp, where every word can be heard. */
+const QUIET: Piece = north({
+  roams: true, id: 'lovely_quiet', title: 'Lovely and Quiet', body: 'folk_farmwife', name: 'An Old Woman With a Basket', comes: 'An old woman with a basket has seen you, and waves, and is telling you something long before you can hear it',
+  opens: [['Sixty years I\'ve lived under that rock. It\'s lovely and quiet.', 3600], ['They come and stand up there, of an evening, with their mouths open. I think that they\'re yawning.', 4400], ['They look so happy when they\'re cross.', 2800]],
+  goes: 'What? No, I\'ve HAD my dinner!', left: 'She has nodded to you, and gone on telling it.',
+  stands: 'She is watching your mouth, to be polite',
+  stays: [['I went deaf at the wedding. They\'d a gun, for luck. I had just said, "Isn\'t it quiet."', 4200], ['Did it go well? Nobody\'s ever come and told me.', 3200], ['Oh, good. Have an egg, I\'ve boiled them. I can\'t hear when they\'re done.', 3600]],
+  end: { good: 'You have told her that it went well. She could see it.', bad: 'Behind you she is still telling you about the hens.' },
+  share: 0.3, coins: 12, goods: { stew: 1 },
+}, () => spot('lovely_quiet'));
+
+/** They will not sing it. It is a good tune. */
+const TUNE: Piece = home({
+  roams: true, id: 'good_tune', title: 'It Is Only the Words', body: 'ogre', name: 'Somebody Large, Humming', comes: 'The ground is humming. Then you see who it is', meant: (p) => p.level >= 23 && p.level <= 28 && did(p, 'was_there'),
+  opens: [['It is a good tune. It is only the words.', 3200], ['We have changed them. "There were thirty-eight, and two dogs. It was a Thursday."', 4200], ['It does not rhyme. It was not a Thursday that rhymes.', 3400]],
+  goes: 'You are not staying for the second verse. That is also true.', left: 'It is humming again. A stone has come down, in time.',
+  stands: 'It has begun once more from the beginning, for you',
+  stays: [['"The bride\'s shoe hurt. She said so." My aunt always cries at that.', 3800], ['We have never sung it to them. They would hear it, and there would be nothing left to throw.', 4400], ['You kept time with your foot. You did not know that. Here.', 3200]],
+  end: { good: 'You have kept time to something in which everything is true.', bad: 'The ground hums for a while yet. It was a Thursday.' },
+  share: 0.35, coins: 34, goods: { might: 1 },
+}, () => spot('good_tune'));
+
+/** A cheese loft in which nobody has died. */
+const LOFT: Piece = home({
+  roams: true, id: 'my_loft', title: 'Nobody Died in My Loft', body: 'folk_innkeeper', name: 'A Woman With a Cheese', comes: 'A woman with a cheese under her arm is coming towards you, and is already shaking her head',
+  opens: [['No. She didn\'t. Not in mine. It\'s for CHEESE.', 3200], ['They come up from the south, in black, with flowers. I\'ve had to put a bench in.', 4000], ['They each take a splinter home. I\'ve hardly a floor.', 3200]],
+  goes: 'And it\'s not where she SCRATCHED at the door! That was the CAT!', left: 'She has shifted the cheese to the other arm.',
+  stands: 'She has seen that you have no flowers with you',
+  stays: [['I used to tell them. They cried all the same, and then they were cross as well.', 3800], ['Now I say, "It was the third beam." It goes quicker.', 3400], ['Have a piece. It\'s been wept on more than the priest has, it\'s come up lovely.', 3800]],
+  end: { good: 'It is a very good cheese. Nobody died.', bad: 'Behind you somebody asks her, in a low voice, which beam.' },
+  share: 0.3, coins: 14, goods: { stew: 2 },
+}, () => spot('my_loft'));
+
+/** Seventy-two years of war, and he has had four. */
+const SPADE: Piece = home({
+  roams: true, id: 'clean_spade', title: 'A Clean Spade', body: 'folk_miner', name: 'A Man With a Clean Spade', comes: 'A man with a spade is coming towards you. He has looked you over, and seems to have hoped for something else',
+  opens: [['You\'re well, are you? Yes. They\'re all well.', 3000], ['Seventy-two years at war, and I\'ve buried four. And two of those were in bed.', 4000], ['There\'s ninety-one of them in the song. I\'ve got the ground ready.', 3600]],
+  goes: 'Mind the EDGE up there! No, don\'t. Suit yourself.', left: 'He has looked after you for a while, as one does with weather.',
+  stands: 'He is leaning on it. It shines',
+  stays: [['I go along to the battles. I only stand there. They get shy.', 3400], ['I\'ve put beans in. They do well, it\'s been turned over every spring since my grandad.', 4000], ['Here. That was in the third row. Nobody\'s under it, it\'s only where he dropped it, running.', 4200]],
+  end: { good: 'You are well. He has had to put up with that before.', bad: 'Behind you somebody is whistling, and digging up a bean.' },
+  share: 0.35, coins: 44,
+}, () => spot('clean_spade'));
+
+/** The Host means to come when the clans are tired. */
+const CHAIR: Piece = home({
+  roams: true, id: 'folding_chair', title: 'When They Have Finished', body: 'folk_corporal', name: 'A Man With a Folding Chair', comes: 'A man in the coat of the Host is coming towards you. He has a folding chair with him, and no weapon that you can see',
+  opens: [['Don\'t get up. I\'m only watching.', 2800], ['We\'re to march in when these two have worn each other out. I\'m to say when.', 4000], ['It\'s my third summer. There\'s not one of them so much as limps.', 3600]],
+  goes: 'If you\'re going to FALL, do it where I can see!', left: 'He has sat down, and written a number.',
+  stands: 'He has unfolded the chair for you',
+  stays: [['I send them a number, Fridays. I put what I had for dinner.', 3600], ['I know the song by now. I cried at the ford. It isn\'t even MY ford.', 3800], ['You have the ration. She brings me soup, the one from Galehold. She thinks that I\'m the audience.', 4400]],
+  end: { good: 'You have sat in the front row of a war.', bad: 'Behind you a pencil says that somebody has left the field, unhurt.' },
+  share: 0.3, coins: 20, goods: { potion: 1 },
+}, () => spot('folding_chair'));
+
+/** Two of those who were there barked. */
+const LEADS: Piece = home({
+  roams: true, id: 'two_leads', title: 'And Not a Dog Was Heard', body: 'folk_trapper', name: 'A Man With Two Leads', comes: 'A man is coming towards you behind two leads. The leads have got here first, and there is nobody on them',
+  opens: [['Were you humming? Somebody was humming. They\'ve GONE.', 3200], ['There were two dogs at that wedding. Mine are off those. It\'s in the family.', 3800], ['"And not a dog was heard to bark." They go for whoever sings it.', 3800]],
+  goes: 'If they come to you, say that they BARKED! That\'s all they want!', left: 'He is whistling, but nothing that has words.',
+  stands: 'Far off somebody has stopped singing, in the middle of a word',
+  stays: [['That\'ll be them.', 2200], ['Nineteen men they\'ve had down off that verse. Never the skin, only the trousers.', 3800], ['Have this. It\'s theirs. They never touch it when they\'ve had cloth.', 3400]],
+  end: { good: 'Two dogs have been heard. You are a witness.', bad: 'A long way behind you somebody is up a tree, and says that they barked.' },
+  share: 0.3, coins: 16, goods: { stew: 1 },
+}, () => spot('two_leads'));
+
+/** By dark there has to be a verse. */
+const STOOL: Piece = home({
+  roams: true, id: 'off_a_stool', title: 'He Fell off a Stool', body: 'folk_scholar', name: 'A Ledder, One Line Short', comes: 'A young man is coming towards you with a pencil in his mouth, and beats time on his own leg',
+  opens: [['I\'ve to have him dead by six. Somebody\'s uncle.', 3000], ['He fell off a stool. She wants it with a spear, and I\'ve got as far as the stool.', 3800], ['"And then he fell from off the..." You see? It\'s sat there. Look at it.', 3600]],
+  goes: 'It rhymes with FOOL! I can\'t give a widow FOOL!', left: 'He has crossed it out. Now it is a chair.',
+  stands: 'He is looking at you as if you might rhyme',
+  stays: [['"He ruled." From the stool, he RULED! Oh, that\'s good. That\'s nearly true.', 3800], ['He did, too. He\'d the whole kitchen shouting. She told me that, and I didn\'t write it down.', 4200], ['Half of it\'s yours. Don\'t tell Dad that there was a half.', 3400]],
+  end: { good: 'Somebody\'s uncle has ruled, from a stool.', bad: 'Behind you somebody says "drool", and then for a long time nothing.' },
+  share: 0.3, coins: 38,
+}, () => spot('off_a_stool'));
+
+export const MARCHSIDE: readonly Piece[] = [ROPE, FORTY, PLUM, CHRISTENING, EXCUSE, SHELF, SHEET, PEBBLE, BOOT, AT_FOUR, FORTY_ONE, BUCKET, CLOUDS, LATE, BEAR, BLUE_LEFT, QUIET, TUNE, LOFT, SPADE, CHAIR, LEADS, STOOL];

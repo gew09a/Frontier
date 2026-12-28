@@ -29,7 +29,7 @@ function play(o: Out, act?: (r: Run) => void): string | undefined { for (let i =
 describe('what happens by itself in the Highmarch', () => {
   it('has its own ground, dry, and apart from everything else that happens', () => {
     for (const m of [...MARCHWORK, ...MARCHSIDE]) { expect(waterAt(m.at.x, m.at.z), m.id).toBeNull(); for (const q of REALM_PIECES) if (q !== m && MARCHWORK.some((w) => w === m || w === q)) expect(Math.hypot(q.at.x - m.at.x, q.at.z - m.at.z), `${m.id} and ${q.id}`).toBeGreaterThan(m.r + q.r * 0.5); }
-    expect(MARCHWORK.length).toBe(3); expect(MARCHSIDE.length).toBe(15);
+    expect(MARCHWORK.length).toBe(3); expect(MARCHSIDE.length).toBe(23);
   });
   it.each([['duchess', 21], ['yard', 22]] as const)('%s: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind', (id, level) => {
     for (const helps of [true, false]) {
