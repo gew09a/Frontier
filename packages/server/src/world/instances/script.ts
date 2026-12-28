@@ -1,19 +1,20 @@
-import { ENEMY_ABILITIES, countForPlayers, turnShare, type Act, type EnemyAbilityDef, type PanDef } from '@frontier/shared';
+import { ENEMY_ABILITIES, countForPlayers, trueX, turnShare, type Act, type EnemyAbilityDef, type PanDef } from '@frontier/shared';
 import { requestState } from '../../sim/ai/types.ts';
 import { applyAura, removeAuras } from '../../sim/combat/auras.ts';
 import { snapshotAttacker } from '../../sim/combat/rules.ts';
 import { warnAt } from '../../sim/combat/telegraphs.ts';
 import { round2, type EnemyEntity } from '../../sim/entities.ts';
 import { emitAt, removeEntity } from '../../sim/zone.ts';
-import { askGate, bossAway, entityOf, fighters, placeBoss, type BossRun } from './bosses.ts';
+import { askGate, bossAway, entityOf, fighters, makePeace, placeBoss, type BossRun } from './bosses.ts';
 import { rousePacks } from './calls.ts';
-import { callUp, placePack } from './foes.ts';
-import { placeFixture } from './fixtures.ts';
+import { callUp, dropPack, makeTruce, placePack } from './foes.ts';
+import { placeFixture, takeFixture } from './fixtures.ts';
+import { remember } from './guise.ts';
 import { startHazards } from './hazards.ts';
 import type { DungeonLife } from './life.ts';
 import { pullCord, sendLift } from './lifts.ts';
-import { turnClock } from './pulse.ts';
-import { sendPack } from './rounds.ts';
+import { isCalm, turnClock } from './pulse.ts';
+import { facePacks, followOf, livingOf, sendPack } from './rounds.ts';
 import { startFlood, turnWater } from './waters.ts';
 
 /** What follows from what: events set rules off, rules are lists of acts, and a list may wait in the middle. */
@@ -27,18 +28,20 @@ export interface Pending {
 }
 
 /** These come again, with every attempt, every stroke, every step over them. Everything else happens once. */
-const AGAIN = /^(adds:|clock:|line:|round:|ride:|lift:|boss:[^:]+:(start|reset)$)/;
+const AGAIN = /^(adds:|beside:|guise:|clock:|line:|round:|ride:|lift:|boss:[^:]+:(start|reset)$)/;
 
 /** `again`: something one may do as often as one likes, a sack one can always push on once more. The rules hear of it each time, everybody else only once. */
 export function happen(life: DungeonLife, event: string, by: BossRun | null = null, again = false): void {
   const news = AGAIN.test(event) || !life.done.has(event);
   if (!news && !again) return;
   if (!AGAIN.test(event)) life.done.add(event);
+  if (news && life.def.winds?.some((w) => w.until === event)) life.version++;
   const met = (on: string | undefined): boolean => { const all = on?.split('+') ?? []; return all.includes(event) && all.every((e) => e === event || life.done.has(e)); };
   for (const r of life.def.rules) if (met(r.on)) perform(life, r.do, by);
   if (!news) return;
   for (const p of life.def.packs) if (met(p.waits)) placePack(life, p);
-  for (const f of life.def.fixtures) if (met(f.waits)) placeFixture(life, f);
+  for (const f of life.def.fixtures) { if (met(f.waits)) placeFixture(life, f); if (f.until === event) takeFixture(life, f.id); }
+  if (life.def.leaves?.on === event) for (const p of life.zone.players.values()) remember(p, life.def.leaves.mark);
   for (const b of life.def.bosses) if (met(b.waits)) placeBoss(life, life.bosses.get(b.id)!);
   for (const fn of dungeonListeners) fn(life, event);
 }
@@ -76,7 +79,8 @@ function doAct(life: DungeonLife, act: Act, by: BossRun | null): boolean {
     case 'gate': askGate(life, act.id, act.open); return true;
     case 'water': turnWater(life, act.pool, act.level, act.seconds); return true;
     case 'flood': return !boss || (boss.casting === null && !boss.mods.stunned && startFlood(life, by!, boss, act));
-    case 'say': if (boss) emitAt(zone, { e: 'say', id: boss.id, text: act.text }, boss.move.x, boss.move.z); return true;
+    case 'say': { const e = act.by ? speaker(life, act.by, act.last === true) : boss; if (e) emitAt(zone, { e: 'say', id: e.id, text: act.text }, e.move.x, e.move.z); return true; }
+    case 'voice': { if (act.by && life.bosses.get(act.by)!.state !== 'up') return true; const m = def.marks[act.at]!; for (const p of zone.players.values()) if (Math.hypot(trueX(p.move.x) - trueX(m.x), p.move.z - m.z) <= act.m) p.outbox.push({ t: 'notice', text: act.text, kind: 'heard' }); return true; }
     case 'banner': tellAll(life, act.text, 'zone'); return true;
     case 'checkpoint': {
       const c = def.checkpoints.find((x) => x.id === act.id)!;
@@ -103,7 +107,7 @@ function doAct(life: DungeonLife, act: Act, by: BossRun | null): boolean {
       for (const e of act.on === 'boss' ? [boss] : fighters(life, by)) applyAura(zone, e, act.aura, snapshotAttacker(boss), zone.now);
       return true;
     }
-    case 'unaura': if (boss) removeAuras(zone, boss, (a) => a.def.id === act.aura); return true;
+    case 'unaura': if (act.on === 'players') { for (const p of zone.players.values()) removeAuras(zone, p, (a) => a.def.id === act.aura); return true; } if (boss) removeAuras(zone, boss, (a) => a.def.id === act.aura); return true;
     case 'go': if (by) { const m = def.marks[act.mark]!; by.going = { x: m.x, z: m.z, yaw: m.yaw ?? null, until: zone.now + act.ms }; } return true;
     case 'dismiss': for (const e of [...zone.enemies.values()]) if (e.def.id === act.enemy && e.state !== 'dead') removeEntity(zone, e.id); return true;
     case 'turn': turnFloor(life, act.floor, act.speed, act.seconds); return true;
@@ -114,12 +118,23 @@ function doAct(life: DungeonLife, act: Act, by: BossRun | null): boolean {
     case 'cord': pullCord(life, act); return true;
     case 'clock': turnClock(life, act); return true;
     case 'senses': if (act.on) life.hands.set(act.id, zone.now + (act.ms ?? Infinity)); else life.hands.delete(act.id); return true;
-    case 'send': sendPack(life, act.pack, act.to, act.ms); return true;
+    case 'send': sendPack(life, act.pack, act.to, act.ms, act.breaks); return true;
     case 'rouse': rousePacks(life, act.packs); return true;
+    case 'face': facePacks(life, act.packs, def.marks[act.mark]!, act.ms); return true;
+    case 'peace': makePeace(life, act.boss); return true;
+    case 'truce': makeTruce(life); return true;
+    case 'gone': dropPack(life, act.pack, act.unseen === true); return true;
+    case 'follow': followOf(life, act.pack, act.who); return true;
     case 'if': { const been = (e: string): boolean => life.done.has(e), yes = (act.has?.split('+').every(been) ?? true) && !act.not?.split('+').some(been), next = yes ? act.do : act.else; if (next) perform(life, next, by); return true; }
     case 'word': happen(life, act.word, by); return true;
     case 'away': if (by) bossAway(life, by); return true;
   }
+}
+
+/** A boss nobody disturbs, or one of a pack that minds its own business. */
+function speaker(life: DungeonLife, id: string, last: boolean): EnemyEntity | undefined {
+  const run = life.bosses.get(id); if (run) return run.state === 'fight' || run.entity === null ? undefined : life.zone.enemies.get(run.entity);
+  const pack = life.packs.get(id), all = pack ? livingOf(life.zone, pack) : []; return all.every(isCalm) ? (last ? all.at(-1) : all[0]) : undefined;
 }
 
 export function turnFloor(life: DungeonLife, id: string, speed: number, seconds: number): void {

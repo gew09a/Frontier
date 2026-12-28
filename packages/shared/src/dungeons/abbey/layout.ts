@@ -101,7 +101,7 @@ export const FLOORS: readonly FloorPiece[] = [
   // Over the choir's heads, and at the end nothing.
   // Past the foot of the west tower it is narrow; then it widens, and on the left hand lies the nave.
   ...band([[-50.4, -69, 18], [-47.8, -69.3, 18], [-44.8, -70.5, 18]], 2.8, { room: 'gallery', tier: HIGH }), floor('gallery', [[-45.6, -72], [-45.6, -69.1], [-38.4, -69.1], [-38.4, -72]], UPPER_Y, { tier: HIGH }),
-  floor('gallery', [[-38.4, -75.1], [-38.4, -69.1], [-23.9, -69.1], [-23.9, -75.1]], UPPER_Y, { tier: HIGH, sides: { 3: 'parapet' } }), floor('gallery', [[-23.9, -73.9], [-23.9, -69.1], [-2, -69.3], [-2, -73.9]], UPPER_Y, { tier: HIGH, sides: { 3: 'parapet' } }), floor('gallery', [[-2, -73.9], [-2, -69.3], [10, -69.5], [10, -73.9]], UPPER_Y, { tier: HIGH, edge: 'open' }),
+  floor('gallery', [[-38.4, -75.1], [-38.4, -69.1], [-23.9, -69.1], [-23.9, -75.1]], UPPER_Y, { tier: HIGH, sides: { 3: 'parapet' } }), floor('gallery', [[-23.9, -73.9], [-23.9, -69.1], [-2, -69.3], [-2, -73.9]], UPPER_Y, { tier: HIGH, sides: { 3: 'parapet' } }), floor('gallery', [[-2, -73.9], [-2, -69.3], [10, -69.5], [10, -73.9]], UPPER_Y, { tier: HIGH, edge: 'open', sides: { 1: 'wall' } }),
   floor('door', strip(-50.6, -88, -44.6, -88, 6.4), NAVE_Y), ...grown('nave', [[-46.6, -97.2], [-46.2, -78.9], [-38.5, -78.9], [-38.5, -76.1], [-23.9, -76.1], [-23.9, -74.8], [-1.6, -74.8], [-1.4, -102.2], [-23.9, -102.2], [-23.9, -98.9], [-38.5, -98.9], [-38.5, -97.2]], NAVE_Y, { paving: 'church' }),
   floor('screen', strip(-3, -88.6, 2.6, -88.6, 6), NAVE_Y), floor('screen', strip(-3, -98.6, 2.6, -98.6, 3.4), NAVE_Y), floor('screen', strip(-3, -79, 2.6, -79, 3.4), NAVE_Y),
   ...grown('crossing', [[1.2, -110], [22, -113], [41, -110.6], [44, -90], [43, -71.6], [30, -69.4], [10, -69.4], [1.2, -73]], NAVE_Y, { paving: 'church', sides: { 5: 'parapet', 6: 'parapet' } }),
@@ -133,8 +133,8 @@ export const FLOORS: readonly FloorPiece[] = [
 const deepAlong = (id: string, s: readonly Pt[], sides: readonly number[], tier?: string): GateDef[] => sides.map((i): GateDef => { const [ax, az] = s[i]!, [bx, bz] = s[(i + 1) % s.length]!; return { id: `${id}_${i}`, kind: 'deep', x: (ax + bx) / 2, z: (az + bz) / 2, yaw: Math.atan2(bz - az, ax - bx), w: Math.hypot(bx - ax, bz - az) + 0.4, h: 1.2, ...(tier ? { tier } : {}) }; });
 const Q = Math.PI / 2;
 export const GATES: readonly GateDef[] = [
-  { id: 'hythe_gate', kind: 'portcullis', x: 46, z: 36, yaw: Q, w: 6, h: 5, open: true }, { id: 'causeway_gate', kind: 'bars', x: 81.2, z: 11.6, yaw: 0.2, w: 8.5, h: 5 },
-  { id: 'vintner_hatch', kind: 'bars', x: -89.9, z: 50.4, yaw: 0, w: 4.4, h: 3, tier: UNDER }, { id: 'cellar_gate', kind: 'portcullis', x: -94, z: -15.3, yaw: 0, w: 5, h: 3.4, open: true }, { id: 'cellar_low', kind: 'portcullis', x: -91, z: 11.3, yaw: 0, w: 5, h: 3.4, open: true }, { id: 'hearth', kind: 'secret', x: -97.2, z: -49.6, yaw: 0.25, w: 4, h: 3.4, tier: UNDER },
+  { id: 'hythe_gate', kind: 'portcullis', x: 46, z: 36, yaw: Q, w: 6, h: 5 }, { id: 'causeway_gate', kind: 'bars', x: 81.2, z: 11.6, yaw: 0.2, w: 8.5, h: 5 }, { id: 'gatehouse_gate', kind: 'portcullis', x: 31.4, z: -38.9, yaw: 0.588, w: 6, h: 5 },
+  { id: 'vintner_hatch', kind: 'bars', x: -89.9, z: 50.4, yaw: 0, w: 4.4, h: 3, tier: UNDER }, { id: 'cellar_gate', kind: 'portcullis', x: -94, z: -15.3, yaw: 0, w: 5, h: 3.4, open: true }, { id: 'cellar_low', kind: 'portcullis', x: -91, z: 11.3, yaw: 0, w: 5, h: 3.4, open: true }, { id: 'hearth', kind: 'secret', x: -97.7, z: -46.6, yaw: 0.15, w: 4.2, h: 3.4, tier: UNDER },
   { id: 'great_door', kind: 'great_door', x: -47.8, z: -88, yaw: Q, w: 6.4, h: 7.6 }, { id: 'library_door', kind: 'door', x: -105.6, z: -89.6, yaw: 0.2, w: 5.5, h: 4.4, open: true }, { id: 'night_door', kind: 'door', x: -75, z: -94.7, yaw: Q - 0.124, w: 4.4, h: 4, tier: HIGH },
   { id: 'rood_middle', kind: 'portcullis', x: -0.1, z: -88.6, yaw: Q, w: 6, h: 5.6, open: true }, { id: 'rood_north', kind: 'portcullis', x: -0.1, z: -98.6, yaw: Q, w: 3.4, h: 5, open: true }, { id: 'rood_south', kind: 'portcullis', x: -0.1, z: -79, yaw: Q, w: 3.4, h: 5, open: true },
   { id: 'crypt_gate', kind: 'bars', x: -35.8, z: -103.4, yaw: 0.1, w: 5, h: 4 }, { id: 'reliquary', kind: 'secret', x: 71.4, z: -99.8, yaw: Q - 0.24, w: 2.8, h: 3.4 }, { id: 'sluice', kind: 'great_door', x: 41.4, z: -124, yaw: -0.7, w: 6.5, h: 5, tier: UNDER },
@@ -166,7 +166,7 @@ export const DEEPS: readonly DeepDef[] = [
 ];
 
 export const CHECKPOINTS: readonly CheckpointDef[] = [
-  { id: 'lodge', name: 'The Porter\'s Lodge', x: 83, z: 131, yaw: Q }, { id: 'hythe', name: 'The Hythe', x: 81.6, z: 18, yaw: Math.PI },
+  { id: 'lodge', name: 'The Porter\'s Lodge', x: 86.4, z: 131.6, yaw: Q }, { id: 'hythe', name: 'The Hythe', x: 81.6, z: 18, yaw: Math.PI },
   { id: 'crossing', name: 'The Night Stair', x: 40.4, z: -78, yaw: Math.PI }, { id: 'rows', name: 'The Quiet Rows', x: -36, z: -137, yaw: Math.PI }, { id: 'conduit', name: 'The Conduit', x: 66.4, z: -164.4, yaw: 0, serves: ['lake', 'conduit', 'tombs', 'undercroft', 'pit'] },
 ];
 export const SHEETS: DungeonDef['sheets'] = [
@@ -184,6 +184,7 @@ export const MARKS: DungeonDef['marks'] = {
   sight: { x: 58, z: 88, yaw: Math.PI }, harbour: { x: 62, z: 60, yaw: Math.PI },
   // The harbour: where her little ones come out of the mud.
   spawn_nw: { x: 59, z: 27 }, spawn_ne: { x: 80, z: 27 }, spawn_sw: { x: 61, z: 52 }, spawn_se: { x: 80.4, z: 51 },
+  light_top: { x: -56, z: -67.4, yaw: 0, tier: LIGHT }, last_stall: { x: -42.1, z: -93.1, yaw: 0 }, dorter: { x: -51, z: -45 }, counting: { x: 35, z: -111 },
   // The library. The arms turn about the lectern's hall, opposite each other.
   arm_0: { x: -91, z: -102.4, yaw: Q }, arm_1: { x: -91, z: -102.4, yaw: -Q }, lectern: { x: -91, z: -109.6, yaw: 0 }, desk_w: { x: -99, z: -100 }, desk_e: { x: -83, z: -101 }, desk_s: { x: -91, z: -92 }, desk_n: { x: -99, z: -112.6 },
   // The nave: out of the spray they come, two by two, and go the length of it, in six lanes.

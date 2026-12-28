@@ -1,6 +1,7 @@
-import { NODES, STAGES, type NodeId, type QuestOffer } from '@frontier/shared';
+import { INVENTORY_SIZE, NODES, STAGES, type NodeId, type QuestOffer } from '@frontier/shared';
 import { div } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
+import { BAG_FULL } from '../logic/talk.ts';
 import { firstOffer, progressText, rewards, statusNow, task, waitText, type OfferStatus } from '../logic/quests.ts';
 import { standing } from '../logic/world.ts';
 import { DAY_DONE, isCapped, isDayDone, points, pushOf, toneOf, verdict } from '../logic/siege.ts';
@@ -38,6 +39,7 @@ export function createOffersWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   };
 
   const wait = (o: QuestOffer) => waitText((o.waitSec ?? 0) - (performance.now() - got) / 1000);
+  const noRoom = (o: QuestOffer): boolean => !!o.def.rewards.item && (state.inv?.bag.length ?? 0) >= INVENTORY_SIZE;
   const mineOf = (o: QuestOffer) => state.quests.log.find((q) => q.def.id === o.def.id);
 
   const draw = () => {
@@ -51,7 +53,7 @@ export function createOffersWindow(ui: Ui, tracking: Tracking): Part & Dialog {
       r.note(s === 'level' ? `Level ${o.def.minLevel}` : s === 'cooldown' ? (o.waitSec ? wait(o) : 'Later') : s === 'active' && mine ? progressText(mine) : s === 'ready' ? 'Done' : '');
     });
     const o = offers[chosen], mine = o && mineOf(o);
-    const says = o ? [o.def.id, st[chosen], waiting !== null, mine ? progressText(mine) : '', state.quests.log.length, o.waitSec ? wait(o) : ''].join('|') : 'none';
+    const says = o ? [o.def.id, st[chosen], waiting !== null, mine ? progressText(mine) : '', state.quests.log.length, o.waitSec ? wait(o) : '', st[chosen] === 'ready' && noRoom(o)].join('|') : 'none';
     if (says !== shownPage) { shownPage = says; drawPage(st); }
   };
 
@@ -87,8 +89,7 @@ export function createOffersWindow(ui: Ui, tracking: Tracking): Part & Dialog {
 
     const { button, say } = pageFoot(page, waiting !== null);
     if (s === 'available') button('Accept', 'btn--big', 'Enter', () => send('accept', o.def.id));
-    else if (s === 'ready') button('Hand it in', 'btn--big', 'Enter', () => send('turnin', o.def.id));
-    else if (s === 'active') { say(mine && progressText(mine) ? `Under way: ${progressText(mine)}.` : 'Under way.'); button('Give up', 'btn--plain', '', () => send('abandon', o.def.id)); } else if (s === 'level') say(`You need to be level ${o.def.minLevel}.`);
+    else if (s === 'ready') { if (noRoom(o)) say(BAG_FULL).classList.add('is-line'); button('Hand it in', 'btn--big', 'Enter', () => send('turnin', o.def.id)); } else if (s === 'active') { say(mine && progressText(mine) ? `Under way: ${progressText(mine)}.` : 'Under way.'); button('Give up', 'btn--plain', '', () => send('abandon', o.def.id)); } else if (s === 'level') say(`You need to be level ${o.def.minLevel}.`);
     else if (s === 'full') say(`You already carry ${state.quests.log.length} quests. Finish or give up one first.`);
     else say(o.waitSec ? `Needed again ${wait(o)}.` : 'Done for now.');
   };

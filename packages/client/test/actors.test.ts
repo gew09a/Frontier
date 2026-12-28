@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import type { EntityFull } from '@frontier/shared';
+import { DUNGEONS, type EntityFull, type HidingDef } from '@frontier/shared';
 import { createActors } from '../src/game/Actors.ts';
 import { createEventBus } from '../src/game/EventBus.ts';
 import { GameState } from '../src/game/State.ts';
@@ -75,6 +75,19 @@ describe('whoever is in a room of a dungeon that cannot be seen from here', () =
     expect(shown()).toEqual([true, true, false]);
     reach = 30; actors.update(DT); expect(shown()).toEqual([true, true, true]);
     reach = 3; actors.update(DT); expect(shown()).toEqual([true, false, false]);
+  });
+});
+
+describe('whoever is hidden in a dungeon that lays something over him', () => {
+  it('lies under it for everybody, and it slides off with his first step', () => {
+    const { actors, state } = stage([{ id: 2, z: -5 }, { id: 3, z: -8 }]), def = DUNGEONS.drowned_abbey as { hiding?: HidingDef }, over = (id: number) => state.entities.get(id)!.view!.object.children.filter((o) => o.name === 'cover:sheet'), look = (n: number) => { for (let i = 0; i < n; i++) actors.update(DT); };
+    const told = (covered?: number[]): void => { state.dungeon = { id: 'drowned_abbey', size: 3, startedAt: 0, endedAt: null, open: [], pools: {}, used: [], bosses: {}, checkpoint: '', ...(covered ? { covered } : {}) }; };
+    def.hiding = { by: ['abbey_bed'], m: 3, ms: 2000, look: 'sheet' };
+    try {
+      told(); look(60); expect([1, 2, 3].map((id) => over(id).length)).toEqual([0, 0, 0]);
+      told([2]); look(2); const low = over(2)[0]!.scale.y; look(60); expect(over(2)[0]!.scale.y).toBeGreaterThan(low); expect([1, 2, 3].map((id) => over(id).length)).toEqual([0, 1, 0]);
+      state.entities.get(2)!.speed = 4; look(30); expect(over(2)).toHaveLength(0);
+    } finally { delete def.hiding; }
   });
 });
 

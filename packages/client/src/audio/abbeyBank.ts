@@ -12,5 +12,6 @@ export const ABBEY_BANK = {
   murmur: bed(R.murmur, 14, -31, 1.2), press_run: bed(R.pressRun, 10, -23, 0.8),
   bell_under: { ...call(R.bellUnder, 7, -13, 60, 1), prio: 5 }, rope_run: { ...call(R.ropeRun, 3.9, -24, 60, 1), prio: 3 }, keel: call(R.keel, 7.2, -20, 34, 2), snip: call(R.snip, 0.16, -25, 22, 4), knock: call(R.knock, 1.3, -20, 26, 2), shutter: call(R.shutter, 1.2, -24, 24, 2), shop_bell: call(R.shopBell, 1.1, -30, 24, 1),
   page_stir: call(R.pageStir, 1.3, -27, 16, 3), slide_under: { ...call(R.slideUnder, 3.6, -17, 22, 1), prio: 4 },
+  choir_line: { ...call(R.choirLine, R.LAST_S, -21, 60, 1), prio: 5 }, choir_whole: { ...call(R.choirWhole, R.WHOLE_S, -19, 60, 1), prio: 5 }, plate_drop: call(R.plateDrop, 0.8, -19, 34, 3), swallow: call(R.swallow, 0.75, -31, 40, 3),
   step_wood: { make: R.stepWood, len: 0.16, peak: -23, prio: 0, takes: 6, reach: 7 },
 } as const satisfies Record<string, SoundDef>;

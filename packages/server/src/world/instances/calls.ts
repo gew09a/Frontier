@@ -45,8 +45,8 @@ export function come(life: DungeonLife, id: string, playerId: number, anyhow = f
 }
 export function rousePacks(life: DungeonLife, ids: readonly string[]): void {
   for (const id of ids) {
-    const e = life.packs.get(id) && livingOf(life.zone, life.packs.get(id)!)[0]; if (!e) continue;
+    const lord = life.bosses.get(id), e = lord ? (lord.state === 'up' && lord.entity !== null ? life.zone.enemies.get(lord.entity) : undefined) : life.packs.get(id) && livingOf(life.zone, life.packs.get(id)!)[0]; if (!e) continue;
     let best: PlayerEntity | null = null, near = Infinity; for (const p of life.zone.players.values()) { const d = Math.hypot(trueDx(e.move.x, p.move.x), p.move.z - e.move.z); if (p.state !== 'dead' && d < near) { best = p; near = d; } }
-    if (best) come(life, id, best.id, true);
+    if (best) { if (lord) addThreatTo(life.zone, e, best.id, 1); else come(life, id, best.id, true); }
   }
 }

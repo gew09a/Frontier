@@ -94,7 +94,7 @@ const SHELLS: Readonly<Record<string, Shell>> = {
   // The small lit door in its south wall is the one the lines in the sky begin over.
   abbey_out_washing: { at: [1, -49], outline: WASHING, from: -2.4, eaves: 6.4, rise: 5.4, windows: { within: (x) => x > 8.6, sill: 2.6, w: 1.1, h: 1.7, every: 4.4, lit: 0.8 }, buttress: 5.6, doors: [[0.8, -38, 3.6, 2.2], [10.6, -52, 3, 2.4], [-8.6, -51, 3, 2.4]], roof: '#4a5258', seed: 21 },
   abbey_out_dorter: { at: [-51, -49], outline: DORTER, from: -6, eaves: 4.4, rise: 4, windows: { sill: 1.4, w: 0.8, h: 1.1, every: 3.2, lit: 0.35 }, doors: [[-44.6, -52.4, 2.6, 2]], roof: '#434c50', seed: 32 },
-  abbey_out_refectory: { at: [-73, -49], outline: REFECTORY, from: -7, eaves: 8.4, rise: 6.4, windows: { sill: 2.4, w: 1.5, h: 3.6, every: 5, lit: 0.85 }, buttress: 5.4, doors: [[-88, -58, 2.8, 2.2], [-60, -65.4, 2.6, 2.2]], slid: { lean: 0.13, hinge: -54 }, roof: '#4d5559', seed: 43 },
+  abbey_out_refectory: { at: [-73, -49], outline: REFECTORY, from: -7, eaves: 8.4, rise: 6.4, windows: { sill: 2.4, w: 1.5, h: 3.6, every: 5, lit: 0.85 }, buttress: 5.4, doors: [[-88, -58, 2.8, 2.2], [-64.9, -64.5, 2.9, 2.3]], slid: { lean: 0.13, hinge: -54 }, roof: '#4d5559', seed: 43 },
   abbey_out_kitchen: { at: [-95.4, -56.6], outline: KITCHEN, from: -4, eaves: 6.6, rise: 5.6, windows: { sill: 2.2, w: 0.9, h: 1.2, every: 4, lit: 0.5 }, doors: [[-90, -58, 2.8, 2.2], [-97.4, -50, 2.6, 2]], roof: '#474d50', seed: 54 },
   abbey_out_library: { at: [-92, -104], outline: LIBRARY, from: -14, eaves: 25, rise: 9.5, windows: { sill: 4, w: 1.7, h: 15.4, every: 4.4, lit: 0.95 }, buttress: 6.4, doors: [[-104.6, -90, 4.6, 2.6], [-76.8, -94.4, 3.6, 2.6]], roof: '#454e54', seed: 65 },
 };

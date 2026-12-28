@@ -229,6 +229,8 @@ describe('a place to hold and somebody to walk with', () => {
     g.say({ t: 'service', npc: e.id, what: 'lead' });
     const walker = g.person(goal.who)!;
     expect(walker.id).not.toBe(e.id);
+    // They look for their way first, so many milliseconds of real time in every tick: on a busy machine that takes longer, and nobody has taken a step yet.
+    const { walker: w } = g.zone.realm!.scenes[0]!; for (let i = 0; i < 600 && w!.search; i++) g.run(50); expect(w!.search).toBeNull();
     g.run(6000);
     const gone = Math.hypot(walker.move.x - home.x, walker.move.z - home.z);
     expect(gone).toBeGreaterThan(4);

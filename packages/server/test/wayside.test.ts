@@ -99,9 +99,11 @@ describe('things by the wayside', () => {
     const paid = s.p.inv.coins; if (folkOf(a.zone, h).length) expect(a.events('say').slice(said).some((e) => def.says.helped.some((t) => e.text === t.replaceAll('$', s.p.name)))).toBe(true);
     // They go their way, and once nobody is near they are gone.
     const stood = folkOf(a.zone, h).map((e) => ({ x: e.move.x, z: e.move.z })); a.run(14_000);
+    for (const id of h.beasts) expect(a.zone.npcs.get(id)?.spd ?? 1, 'the beasts go on, too').toBeGreaterThan(0);
+    // Some first look round for a while.
+    a.run(4000);
     folkOf(a.zone, h).forEach((e, i) => expect(Math.hypot(e.move.x - stood[i]!.x, e.move.z - stood[i]!.z), e.name).toBeGreaterThan(6));
     // Whoever was led away goes back the way he came, not on along it.
-    for (const id of h.beasts) expect(a.zone.npcs.get(id)?.spd ?? 1, 'the beasts go on, too').toBeGreaterThan(0);
     if (def.plot === 'drive') { const m = folkOf(a.zone, h)[0]!; expect((m.move.x - stood[0]!.x) * Math.sin(spot.yaw) + (m.move.z - stood[0]!.z) * Math.cos(spot.yaw)).toBeLessThan(0); }
     expect(s.p.inv.coins).toBe(paid);
     leave(a, s, spot); a.run(9000); expect(happenings(a.zone)).toHaveLength(0);

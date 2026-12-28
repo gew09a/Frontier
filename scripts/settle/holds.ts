@@ -4,11 +4,13 @@ import { BOOKS, HOLDS, REGIONS, SHAPED, SPOTS, WALL, contHeight, contRoadDistanc
 import { installRealLand } from '../../packages/server/src/world/land.ts';
 import { troubles } from '../host/troubles.ts';
 import { layGrid, spread, type Field, type Grid } from '../war/grid.ts';
+import { HIGHER, tooStrong } from './threads.ts';
 
 /**
  * Second step of scripts/settle.ts: every hold of the Host that no longer stands well goes to the nearest spot that carries it, with its name,
  * its level and whoever feeds it. One on a founding site goes where the site is. Rewrites its line in packages/shared/src/war/defs.ts.
- * Asked is what packages/server/test/warDefs.test.ts asks, and in a country with its new shape that one gets to the door and the captain on foot.
+ * Asked is what packages/server/test/warDefs.test.ts asks, that no page of a thread leads past one that is much too strong for it (threads.ts), and in a
+ * country with its new shape that one gets to the door and the captain on foot.
  */
 installRealLand();
 const FILE = fileURLToPath(new URL('../../packages/shared/src/war/defs.ts', import.meta.url)), named = process.argv.slice(2).filter((a) => !a.startsWith('-')), hyp = Math.hypot;
@@ -38,6 +40,8 @@ function watches(h: HoldDef, p: At): string | null {
   if (h.kind === 'toll' || h.kind === 'kiln' || BY_THE_ROAD.has(h.id)) return null;
   forgetLayouts(); return holdLayout({ ...h, ...p }, 'host', 3).spawns.some((s) => nearest(lanes, s.x, s.z) < standOff([s.enemy], s.level, s.roam)) ? 'its soldiers see whoever is on the road' : null;
 }
+/** The arrow of a page leads past its soldiers, and they are far too strong for whoever is on it. */
+function waylays(h: HoldDef, p: At): string | null { const l = tooStrong({ ...h, ...p }); return l && `is of level ${h.level}, and page ${l.page} of the ${l.region} (${l.level}) leads past it, more than ${HIGHER} below`; }
 /** Nobody gets in on foot, or not to whoever commands it. */
 function shut(h: HoldDef, p: At, old = false): string | null {
   // Where only feet are held to the rule, whoever stands there has been looked at by tests/integration/reach.test.ts.
@@ -57,18 +61,18 @@ const toRoad = (x: number, z: number): number | null => { let d = 400, yaw: numb
 const round = (y: number): number => Math.round(Math.atan2(Math.sin(y), Math.cos(y)) * 100) / 100, turns = (h: HoldDef, x: number, z: number): number[] => { const r = toRoad(x, z); return [h.yaw, ...(r === null ? [] : [round(r)]), ...[0.8, -0.8, 1.6, -1.6, 2.4, -2.4, 3.14].map((d) => round(h.yaw + d))]; };
 function find(h: HoldDef): At | null {
   const home = h.site ? sites.find((s) => s.id === h.site) ?? h : h;
-  if (h.site) { for (const yaw of turns(h, home.x, home.z)) { const p = { x: home.x, z: home.z, yaw }; if (!simple(h, p) && !shut(h, p) && !watches(h, p)) return p; } return null; }
+  if (h.site) { for (const yaw of turns(h, home.x, home.z)) { const p = { x: home.x, z: home.z, yaw }; if (!simple(h, p) && !shut(h, p) && !watches(h, p) && !waylays(h, p)) return p; } return null; }
   if (h.kind === 'toll') {
     // Bars a road: along it, or along the next one.
     const near = roads.filter((p) => hyp(p.x - h.x, p.z - h.z) < 1200).sort((a, b) => hyp(a.x - h.x, a.z - h.z) - hyp(b.x - h.x, b.z - h.z));
-    for (const less of [0, 0.15]) for (const p of near) { const yaw = round(Math.cos(p.yaw - h.yaw) >= 0 ? p.yaw : p.yaw + Math.PI), q = { x: Math.round(p.x), z: Math.round(p.z), yaw }, g = ground(q.x, q.z, h.r); if (g.good < 0.7 - less || g.rise > RISE.toll || simple(h, q, 8) || others(h, q.x, q.z) || shut(h, q)) continue; return q; }
+    for (const less of [0, 0.15]) for (const p of near) { const yaw = round(Math.cos(p.yaw - h.yaw) >= 0 ? p.yaw : p.yaw + Math.PI), q = { x: Math.round(p.x), z: Math.round(p.z), yaw }, g = ground(q.x, q.z, h.r); if (g.good < 0.7 - less || g.rise > RISE.toll || simple(h, q, 8) || others(h, q.x, q.z) || shut(h, q) || waylays(h, q)) continue; return q; }
     return null;
   }
   // Near by, and where no find has to make room for it; then near by all the same, and then further off.
   for (const [less, most, alone] of [[0, 300, true], [0, 900, false], [0.1, 900, false], [0.2, 900, false]] as const) for (let d = 0; d <= most; d += 10) for (let i = 0, n = Math.max(1, Math.round((d * 6.283) / 14)); i < n; i++) {
     const a = (i / n) * 6.283, x = Math.round(h.x + Math.sin(a) * d), z = Math.round(h.z + Math.cos(a) * d), g = ground(x, z, h.r);
     if (g.good < (h.kind === 'stronghold' ? 0.74 : 0.86) - less || g.rise > RISE[h.kind] * (1 + less) || contRoadDistance(x, z) < Math.min(36, h.r + 3) || (h.r > 36 && roads.some((p) => hyp(p.x - x, p.z - z) < h.r + 6)) || simple(h, { x, z, yaw: h.yaw }, 8) || others(h, x, z) || (alone && (SPOTS[h.region] ?? []).some((f) => hyp(f[2] - x, f[3] - z) < h.r + 59))) continue;
-    for (const yaw of turns(h, x, z).slice(0, 2)) if (!shut(h, { x, z, yaw }) && !watches(h, { x, z, yaw }) && marched(h, { x, z, yaw })) return { x, z, yaw };
+    for (const yaw of turns(h, x, z).slice(0, 2)) if (!shut(h, { x, z, yaw }) && !watches(h, { x, z, yaw }) && !waylays(h, { x, z, yaw }) && marched(h, { x, z, yaw })) return { x, z, yaw };
   }
   return null;
 }
@@ -82,7 +86,7 @@ function marched(h: HoldDef, p: At): boolean {
 let text = readFileSync(FILE, 'utf8'), moved = 0, left = 0;
 for (const h of HOLDS) {
   if (named.length && !named.includes(h.region)) continue;
-  const home = h.site ? sites.find((s) => s.id === h.site) : null, gone = home && hyp(home.x - h.x, home.z - h.z) > 1 ? 'its founding site has moved' : null, why = gone ?? simple(h, h) ?? shut(h, h, true) ?? watches(h, h);
+  const home = h.site ? sites.find((s) => s.id === h.site) : null, gone = home && hyp(home.x - h.x, home.z - h.z) > 1 ? 'its founding site has moved' : null, why = gone ?? simple(h, h) ?? shut(h, h, true) ?? watches(h, h) ?? waylays(h, h);
   if (!why) continue;
   const to = h.kind === 'kiln' ? null : find(h);
   if (!to) { left++; console.log(`LEFT ${h.region}: ${h.id} ${why}, and there is no place for it${h.kind === 'kiln' ? ' but its valley' : ''}`); continue; }

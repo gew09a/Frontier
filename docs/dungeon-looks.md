@@ -37,10 +37,14 @@ place one is going to, the wall of the world. The place one is going to is the l
 | `flat` | places at an edge where only slabs lie, because one is meant to step up and look down |
 | `niches`, `pages` | walls of niches with a flame for each; sheets that drift over all of it once somebody has fallen |
 | `great` | pieces out of `pieces/` where no prop of the data stands |
+| `walls` | what the walls of a room are made of, by its id: `'stone'` (if nothing is said) or `'timber'`, boards between posts with low hatches where there is air behind them (world/boards.ts) |
 | `bare` | rooms whose walls and roofs are not made from the plan, because a work or a piece stands there |
 
 **Without a word from you** come, out of the ground: rock round every way, caverns for rooms with `roof: 'rock'`, cliffs where the land drops more than 6.5 m, stones along their
 edge, paving by its name (world/masses.ts, `PAVINGS`), parapets and kerbs, walls with windows where there is air behind them, roofs, doorways, tunnels with rock round them.
+
+**A sky that goes away.** `sky.opens` names a stopped clock of the data and its phases, the last of them a very long one. When an act starts it, what hangs in the river lets go of its lead (it hails), goes up, the water draws back to one side like a curtain, and behind it is an evening with
+its own light and air, and swallows. All of it follows from the clock (`world/evening.ts`, `hourOf`): everybody sees the same, whoever comes later finds the evening. In the preview: `&after=90`, so many seconds after it was started.
 
 ## Building by hand
 

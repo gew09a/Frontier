@@ -20,6 +20,16 @@ export function landWalk(l: Land, x: number, z: number): number {
   const i = u | 0, j = v | 0, p = u - i, q = v - j, k = j * l.cols + i, a = l.walk[k]! + (l.walk[k + 1]! - l.walk[k]!) * p, c = l.walk[k + l.cols]! + (l.walk[k + l.cols + 1]! - l.walk[k + l.cols]!) * p;
   return a + (c - a) * q;
 }
+/**
+ * Does the ground cover what is there? Its own skin just under it, yes. Not what lies deeper: that is the side of a cliff which has been set back under its edge,
+ * and one looks at it from below. Nor anything near an edge, where a cliff begins.
+ */
+export function buried(l: Land, x: number, y: number, z: number): boolean {
+  if (landWalk(l, x, z) <= 0.8) return false; const h = landHeight(l, x, z); if (y >= h + 0.04 || y < h - 2.4) return false;
+  // The edge of a cliff is a line one could step over with the first ring alone.
+  for (const r of [0.6, 1.2, 1.9, 2.6]) for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; if (landWalk(l, x + Math.sin(a) * r, z + Math.cos(a) * r) <= 0) return false; }
+  return true;
+}
 /** How steep it is there, metres up for each along. */
 export function landSlope(l: Land, x: number, z: number, e = 1): number { return Math.hypot(landHeight(l, x + e, z) - landHeight(l, x - e, z), landHeight(l, x, z + e) - landHeight(l, x, z - e)) / (2 * e); }
 

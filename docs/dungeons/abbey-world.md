@@ -129,7 +129,7 @@ About fifteen more places than the bots play now: they play both lines and each 
 None on the map, none announced, a fair hint for each. For whoever looks:
 
 1. **The window that is white.** All the town is amber, but one attic behind Tallow Lane has daylight in it, and one sees it from the terraces. From the lowest wall one can jump on the roofs. The Chandler's Loft, the only dry room in town: a thousand candles nobody came to fetch, and a chest.
-2. **Orla's Light.** Where the Night Bridge goes through the tower a board is missing in the wall. Outside hangs an old scaffold, once round the tower, +18 to +52, right under the river. The widest view there is. *Do not touch the river*, says the wall. Whoever does: something takes his hand, holds it for a moment, and lets go. (Dry Feet, for half an hour.)
+2. **Orla's Light.** Where the Night Bridge goes through the tower a board is missing in the wall. Outside hangs an old scaffold, once round the tower, +18 to +52, right under the river. The widest view there is. *Do not touch the river*, says a board, and a ladder leads up to it. Whoever does: something takes his hand, holds it for a moment, and lets go. (Dry Feet, for half an hour.)
 3. **The fifteenth step.** Everybody in the country says fourteen. Whoever counts finds one more, and it is loose. Under it lie the savings of a porter: two pennies.
 
 There are more, of two further depths. They stand in the keeper's notes and not on this page, because this page travels with the code.
@@ -175,6 +175,8 @@ Floors: Hythe 47 x 53 round a basin of 32 x 34 (36 and 24 now), library 28 x 32 
 
 Shut one's eyes and one still knows where one is (client `audio/abbeyValley.ts`, sounds in `audio/recipes/abbey.ts`, words in `RoomDef.sound`). The river lies over everything that has no roof. The Fall and the choir are heard from First Sight on, 190 m away, and grow with every room; in the nave both halves of the choir sing the same bar. **At the stroke everybody is quiet, not only the enemies:** talk behind the shutters, the shears, the Press and the choir stop for nine seconds, and what is left is water. Four seconds before it a rope runs. Out in the valley one hears the bell through the hill, in the church and below it as it is. Whoever falls takes his noise along: Tunnock the Press, Averil the choir; the Great Sluice makes the Fall a trickle and the bell brighter. In the lodge there are still gulls and surf from the other side of the door. Boots know boards, mud and wet.
 These sounds are rendered when somebody comes here, and for nobody else (`late` in the sound bank).
+
+Everybody hears the same bar of the choir at the same moment (the clock `chant`), and those in the nave have a habit of looking up together.
 
 What moves without anybody meaning it (client `looks/abbeyLife.ts`, `world/keel.ts`): a lighter rows from bank to bank overhead every 74 seconds, seen and heard at the same moment by everybody; one chimney in three smokes; snails on the terraces; and at nine upper windows somebody stands and looks down, and steps back when one comes nearer than eight metres or when it rings.
 

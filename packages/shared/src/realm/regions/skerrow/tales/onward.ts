@@ -21,7 +21,7 @@ export const ONWARD: Readonly<Record<string, TaleDraft>> = {
   },
   wont_take_it_off: {
     level: 21, name: 'He Cries Into His Hat', giver: 'joan', ender: 'jonty', after: ['what_time'], minLevel: 18, weight: 0.4,
-    text: 'There\'s one of the Pennant drinks here, Jonty. He takes his hat off, cries in it, and puts it back on.\n\nHe\'s not been since Thursday. He sleeps at the Deep Mouth. Say that his slate\'s clear. It isn\'t, but say it.',
+    text: 'There\'s one of the Pennant drinks here, Jonty. He takes his hat off, cries in it, and puts it back on.\n\nHe\'s not been in since last Thursday. He sleeps at the Deep Mouth. Say that his slate\'s clear. It isn\'t, but say it.',
     calls: 'Tell him it\'s all paid up!',
     wait: 'West, at the big hole in the cliff. Don\'t wear anything black, he\'ll run.',
     done: 'She never said that. I owe her for eleven!\n\nYou see, that\'s what does it. If people would only be horrible. I could go on for years if people were horrible.',

@@ -197,13 +197,15 @@ interface DeepDef {
   back?: 'edge' | string;  ms?: number;
   /** Share of full health. */
   hurt: number;
+  /** Only until this has happened; only from this on (a sea that has come in); only while a clock is in this phase (a swell). */
+  until?: string;  from?: string;  during?: 'clock:phase';
   /** For drawing: 'mere', 'dark', 'cloud', 'fire'. */
   look?: string;
 }
 ```
 
-Somebody who falls off a causeway into the mere goes under, and stands on the causeway again a second later, wet and poorer by `hurt`. Nobody swims in a
-dungeon and nobody is ever stuck. A **drop into the next stretch** is an open edge with ground below it and no way up: write a `gate` or a rope for the way back.
+Somebody who falls off a causeway into the mere goes under, and stands on the causeway again a second later, wet and poorer by `hurt`. Where a deep comes in later or only at
+times nobody counts as standing firmly: he is brought back to where he walked in. Nobody swims in a dungeon and nobody is ever stuck. A **drop into the next stretch** is an open edge with ground below it and no way up: write a `gate` or a rope for the way back.
 
 ## Ways back, stretches, the map
 
@@ -217,7 +219,7 @@ sheets?: readonly { id: string; name: string; rooms: readonly string[] }[];
 interface RoomDef { … /** Which district it belongs to: a word of the drawing side for light, air and sound beyond `style`. */ district?: string }
 ```
 
-`RoomDef.roof` knows `'rock'` and `'water'` beside the old ones and `'open'`. `RoomDef.top` is how high 'wall' edges go; what is above it is the drawing side's.
+`RoomDef.roof` knows `'rock'` and `'water'` beside the old ones and `'open'`. `'open'` over a laid floor is a yard: the rock stands back behind its walls. Over land it is open country, and the rock comes up to its edge. `RoomDef.top` is how high 'wall' edges go; what is above it is the drawing side's.
 
 ## What goes on there
 
@@ -245,7 +247,7 @@ senses: [
   { id: 'sent_to_sleep', districts: ['ward'], see: 0.5, hear: 0, near: { pack: 'the_round', m: 8, ms: 45_000 } },
 ],
 packs: [{ id: 'dormitory', sleeps: 'bell:toll', doing: 'sit', sight: 9, … }],         // asleep but for the stroke; `sleeps: true`: until somebody walks into them
-hiding: { by: ['bed', 'bundle'], m: 3, ms: 2000 },                                   // whoever keeps still there is not noticed
+hiding: { by: ['bed', 'bundle'], m: 3, ms: 2000 },                                   // whoever keeps still there is not noticed; `look: 'sheet'`: and everybody sees a sheet lie over him
 ```
 
 **Rounds.** `round` instead of `path`: over slopes, stairs and bridges, a thousand metres if need be. Where they are follows from how far they have gone, so they cost nothing, go on
@@ -256,7 +258,11 @@ round: { line: [[-34, -12], [-14, -6, 'walk'], [22, -6, 'walk'], [33, -4, 'groun
   stops: [{ at: 1, ms: 4000, doing: 'watch' }, { at: 3, until: 'bell:toll', word: 'at_the_gate' }] },     // round:<pack>:at_the_gate
 ```
 
-Act `{ t: 'send', pack, to: mark, ms }`: they go there, stay, and go back to what they were at.
+`gates: 'open'` on a round: its way is looked up as if every gate stood open. They have the keys: they go through one that is shut, and do not walk round half the place because of it. Without it they go round, and where
+there is no way round straight through.
+
+Act `{ t: 'send', pack, to: mark, ms }`: they go there, stay, and go back to what they were at. In a fight they do not listen, unless it says `breaks: true`: then they leave it as they
+are, wounds and all, nobody can touch them on the way there, and they go back to where they stood before the fight. For packs only: a host has `away`.
 
 **Calls for help.** `linked` come at once, as before. `calls: { packs, abil: 'e_horn', by: 2, afterMs: 1500 }`: one of them has to get a cast out first (`e_whistle` 1.3 s, `e_shout` 1.6, `e_horn` 2.6,
 `e_ring_alarm` 3.2; or one of your own). Broken off, or he is dead, and nobody comes. They come from any distance. Who sleeps or hears less than half does not come. Act `{ t: 'rouse', packs }`: they come anyhow.
@@ -265,10 +271,24 @@ Act `{ t: 'send', pack, to: mark, ms }`: they go there, stay, and go back to wha
 your own. A `line` on the floor says `line:<id>` when somebody steps over it, and not when he jumps. A boss can have enough: `{ t: 'away' }`, and `boss:<id>:away` happens instead of `down`.
 
 **People who are nobody's enemies.** `folk`: a body, a place, what he is at, a round with stops. Nobody can speak to him or strike him; he is drawn, and the drawing side asks `folkAt(f, now - state.startedAt, out)` where he is, so he costs the server
-nothing and everybody sees him in the same place. `waits` and `until`: when he comes and goes. He goes from corner to corner in a straight line.
+nothing and everybody sees him in the same place. `waits` and `until`: when he comes and goes. He goes from corner to corner in a straight line. `clock`: his time begins when that (stopped) clock is started, he goes his way once and stays at its end: that is how a last scene is played.
 
 **Being carried.** A fixture with `rides` (and `leads`): a boat, a basket, a line across a ward. `line` is x, z and height of whoever is on it; `boards: 2500` waits so long and takes along whoever stands within 4 m.
-One looks about, has no hand free, and nobody strikes. The drawing side: `state.riders[entity]` with `rideOf`, `onRide`.
+One looks about, has no hand free, and nobody strikes. The drawing side: `state.riders[entity]` with `rideOf`, `onRide`. `pose`: how he is on it, one of the pastimes, or `lies`.
+
+**Whoever does not want to fight any more.** `{ t: 'peace', boss }`: he counts as down, with everything that waits for it, and stays where he is; `boss:<id>:peace` happens first, so that other rules can tell the two apart. `{ t: 'truce' }`: from now on no pack is
+anybody's enemy; they sit down where they are, and what needs one of them to fall is free. Of the bosses only the last one still looks for a fight; the others leave one alone. `friend: true` on a pack: nobody's enemy from the beginning. It has a round like any other.
+`{ t: 'follow', pack, who: 'use:whistle' }`: runs after whoever did that first; without `who` it stays. `{ t: 'gone', pack, unseen: true }`: is not there any more, but never before anybody's eyes; then `gone:<pack>` happens.
+
+**Being taken for one of them.** `guise: { aura, still: 'bell:still', graceMs, off }`: whoever has that effect is noticed by nobody for as long as he does not jump, cast or fight, and stands while the clock is in that phase. Then he loses it, and has `graceMs` before anybody understands.
+The effect itself is an ordinary one: its `speedMult` makes him walk. `besides: [{ id, pack, m, during?, wears? }]`: somebody has come within so many metres of the last one of a calm pack: `beside:<id>`, once each time he comes. `last: { aside, behind }` on a round with `file`: the last one walks by himself.
+
+**What one can take hold of, and when.** On a fixture: `during: 'song:rest'` (nobody is even asked outside of that phase), `wears` (only with this effect; everybody else reads `else`), `lone` (not while somebody inside has its effect already), `until` (gone once that has happened),
+`mine: 'use:horn'` (what lies there is for whoever did that first). `loot` works on a `thing` as well as on a chest, and `sure: [id]` in a loot table gives exactly that. A clock may have the same phase several times in a round: three tries are three `rest`s.
+
+**Said by nobody one sees.** `{ t: 'voice', text, at: mark, m, by? }`: whoever is within so many metres reads it in the middle of the picture; `by`: not while that boss is fighting. `{ t: 'say', text, by: 'watch', last: true }`: somebody of a calm pack says it. `{ t: 'face', packs, mark, ms }`: they turn their heads.
+
+**What stays.** `leaves: { on: 'use:bell', mark: 'tale:<region>:<quest>#<word>' }`: whoever was inside then remembers it for good. People outside may have words for him (`after: { '<quest>#<word>': [...] }`), and `been` happens when he comes in again.
 
 **Floors that go up and down.** A hoist, a raft on a swell, the tip of a bough: a tier of its own. One steps onto it where it lies level with something, and whoever stands where it comes up or down stands on it; nobody is ever crushed. Enemies do not take it.
 
@@ -285,7 +305,7 @@ lifts: [{ id: 'sail_3', room: 'street', shape: […four corners…], levels: { t
 rules: [{ on: 'use:winch_3', do: [{ t: 'lift', lift: 'sail_3', to: 'tight' }, { t: 'wait', ms: 45_000 }, { t: 'lift', lift: 'sail_3', to: 'slack' }] }],      // the winch: `again: true`
 ```
 
-`vents`: air out of the floor, up with so many m/s, or (below 0) one falls no faster than that and lands softly. `winds`: carries whoever is in the air. The drawing side: `liftHeight(def, lift, state, now)`, and `liftHolds(…)`: does it carry anybody.
+`vents`: air out of the floor, up with so many m/s, or (below 0) one falls no faster than that and lands softly. `winds`: carries whoever is in the air, `during` a phase, `until` something has happened. The drawing side: `liftHeight(def, lift, state, now)`, and `liftHolds(…)`: does it carry anybody.
 
 **Doors and beds,** without being asked: a door that shuts on a fight lets in whoever stands before it for a moment, and whoever dies wakes up at that checkpoint already reached which is nearest to most of the living.
 

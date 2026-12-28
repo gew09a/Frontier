@@ -357,7 +357,7 @@ export type ClientEvent =
   | { e: 'local:workshop'; npc: number; trade: TradeId }
   /** Somebody's work has landed a blow: the nth of three. `node`: on what lies there to be taken. */
   | { e: 'local:beat'; id: number; abil: string; n: number; x: number; y: number; z: number; node?: string }
-  | { e: 'local:notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' }
+  | { e: 'local:notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' | 'heard' }
   | { e: 'local:chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' | 'party' };
 
 export type ClientEventOf<E extends ClientEvent['e']> = Extract<ClientEvent, { e: E }>;
@@ -442,6 +442,8 @@ export interface EnvironmentView {
   setSieges?(sieges: readonly WireSiege[]): void;
   /** Dungeons: doors, water and bosses as they are now. `now` is the server's clock. */
   setDungeon?(state: WireDungeon | null, now: () => number): void;
+  /** What somebody who is only drawn has just said to himself beside me, once. */
+  said?(): string | null;
   /** Under a roof, in a cave: what is round somebody who stands there, for the camera. Null: the open sky. The same room is the same object every time. */
   closed?(x: number, z: number): Closed | null;
   /** Dungeons: can somebody at this place be seen at all from the room one is in? Left out: always. */
