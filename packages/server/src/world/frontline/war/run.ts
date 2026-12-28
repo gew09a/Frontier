@@ -1,4 +1,4 @@
-import { DEEDS, FRONT_PLAN, NODE_IDS, advance, deed, newWar, say, wireNode, gist, type Deed, type FrontPlan, type News, type NodeId, type War } from '@frontier/shared/frontline';
+import { DEEDS, FRONT_PLAN, NODE_IDS, advance, deed, layout, newWar, nodeOf, say, seenOf, wireNode, gist, type Deed, type FrontPlan, type News, type NodeId, type War } from '@frontier/shared/frontline';
 import { isActive } from '../../../sim/activity.ts';
 import { grantXp } from '../../../sim/combat/progression.ts';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -64,7 +64,7 @@ export function runWarOfTheShore(zone: Zone): void {
   if (zone.now >= f.saveAt) { f.saveAt = zone.now + SAVE_MS; f.save?.(f.war); }
 }
 /** Whoever is within this much of a node's edge counts as being there. */
-const THERE_M = 45;
+const THERE_M = 20;
 function step(f: FrontWar, ms: number): void {
   const { zone, plan } = f, near: Partial<Record<NodeId, number>> = {}, acted: Partial<Record<NodeId, { foes: number; friends: number }>> = {};
   let online = 0;
@@ -115,12 +115,16 @@ function reward(f: FrontWar, n: News): void {
   }
 }
 
+/** Laying a node out for the first time takes a tenth of a second and more. The server does it for all nine while nobody is there yet; what follows is remembered. */
+function layAhead(f: FrontWar): void { for (const s of f.sites.values()) { const { state, more } = seenOf(s.wire); layout(nodeOf(f.plan, s.id), state, more); } }
+
 export const warOfTheShore: FrontPart = {
   id: 'war',
   settle(zone, o: FrontContext) {
     const saved = o.snapshot?.front, war = saved ? warFrom(FRONT_PLAN, saved) : null;
     let was = war;
     const f = beginWar(zone, { plan: FRONT_PLAN, war, tell: o.tell, save: o.store?.saveFront ? (w) => { o.store!.saveFront!(changeOf(w, was, f.history.splice(0))); was = w; } : null });
+    layAhead(f);
   },
   run: runWarOfTheShore,
   arrived(zone, p) { const f = warIn(zone); if (f) tellAll(f, p); },
