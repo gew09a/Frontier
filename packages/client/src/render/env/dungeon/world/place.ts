@@ -135,7 +135,7 @@ export function* thingsOf(p: Place, light: LightAt, counts: Counts): Steps<Laid[
   const out: Laid[] = []; counts.things = 0;
   for (const q of p.things ? yield* p.things(light) : []) {
     // A wall along a whole terrace is near in one place and far in another.
-    if (q.plain && !q.near && q.geo.boundingSphere!.radius > 20) { counts.things! += q.geo.index!.count / 3; for (const e of cells(q.geo, q.plain)) out.push({ name: q.name ?? 'thing', ...e, lod: (q.lod ?? 60) * (PLAIN ? 0.55 : 1), ...(q.hide ? { hide: q.hide } : {}) }); continue; }
+    if (MODELS && q.plain && !q.near && q.geo.boundingSphere!.radius > 20) { counts.things! += q.geo.index!.count / 3; for (const e of cells(q.geo, q.plain)) out.push({ name: q.name ?? 'thing', ...e, lod: (q.lod ?? 60) * (PLAIN ? 0.55 : 1), ...(q.hide ? { hide: q.hide } : {}) }); continue; }
     counts.things! += q.geo.index!.count / 3; const mid = centred(q.geo), r = mid.geo.boundingSphere!.radius, /** What is small and has no far dress is soon only a few points of the picture. */ hide = q.hide ?? (!q.plain && r < 2.6 ? Math.max(60, r * 42) : undefined); out.push({ name: q.name ?? 'thing', ...mid, ...(q.plain ? { plain: centred(q.plain, mid.at).geo, lod: (q.lod ?? 60) * (PLAIN ? 0.55 : 1) } : {}), ...(q.near ? { near: q.near, lod: q.lod ?? 60 } : {}), ...(hide ? { hide } : {}) }); }
   return out;
 }
