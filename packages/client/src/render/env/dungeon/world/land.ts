@@ -26,7 +26,8 @@ export function landWalk(l: Land, x: number, z: number): number {
  */
 export function buried(l: Land, x: number, y: number, z: number): boolean {
   if (landWalk(l, x, z) <= 0.8) return false; const h = landHeight(l, x, z); if (y >= h + 0.04 || y < h - 2.4) return false;
-  for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; if (landWalk(l, x + Math.sin(a) * 2.6, z + Math.cos(a) * 2.6) <= 0) return false; }
+  // The edge of a cliff is a line one could step over with the first ring alone.
+  for (const r of [0.6, 1.2, 1.9, 2.6]) for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; if (landWalk(l, x + Math.sin(a) * r, z + Math.cos(a) * r) <= 0) return false; }
   return true;
 }
 /** How steep it is there, metres up for each along. */
