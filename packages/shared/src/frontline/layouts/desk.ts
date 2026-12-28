@@ -76,6 +76,8 @@ export function desk(node: NodeDef, name: string): Desk {
 // ── The line of a wall ──────────────────────────────────────────────────────────
 export interface Crossing extends Spot { /** Which edge it is in, and how far along. */ edge: number; t: number }
 export interface Ring { readonly line: readonly Pt[]; readonly gates: readonly Crossing[]; readonly pieces: readonly (Spot & { s: number; /** 0 to 1: the nearer to a gate, the earlier it is built. */ rank: number })[]; readonly mid: Pt }
+/** A gate looks down its road and not along with its wall, as far as it can be turned in it: else a wagon that comes at a slant takes a post with it. */
+function facingRoad(p: Pt, wall: number): number { let best = wall, least = Infinity; for (let k = -8; k <= 8; k++) { const a = wall + k * 0.1, q = [4, 7].reduce((m, d) => m + Math.max(-1.6, contRoadDistance(p.x + sin(a) * d, p.z + cos(a) * d)) + Math.max(-1.6, contRoadDistance(p.x - sin(a) * d, p.z - cos(a) * d)), 0) + Math.abs(k) * 0.02; if (q < least) { least = q; best = a; } } return best; }
 /** Behind the chair of whoever has the stronghold: there his keep stands, and the wall goes round it. */
 export const keepAt = (n: NodeDef): Spot => { const p = by(n.captain, 0, -21); return { ...p, yaw: n.captain.yaw }; };
 /** Round everything that has a fixed place, a few steps outside of it, with a gate where a road comes through. `half`: of a piece; `gate`: of the gate. */
@@ -89,18 +91,26 @@ export function ringOf(n: NodeDef, half = 2.5, gate = 3.7): Ring {
   let line = [...half_(safe), ...half_([...safe].reverse())];
   // Corners close together become one.
   for (let i = 0; i < line.length && line.length > 4;) { const a = line[i]!, b = line[(i + 1) % line.length]!; if (far(a, b) < 13) { const m = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; line = line.filter((_, k) => k !== (i + 1) % line.length).map((p) => (p === a ? m : p)); i = 0; } else i++; }
+  // A road that comes at a slant lies along the wall for a while: there the wall stands in its verge, and one goes through the gate. Only where a road has no gate of its own does it stay open.
   const gates: Crossing[] = [], pieces: (Spot & { s: number; rank: number })[] = [];
   line.forEach((a, edge) => {
     const b = line[(edge + 1) % line.length]!, L = far(a, b), dx = (b.x - a.x) / L, dz = (b.z - a.z) / L; let nx = dz, nz = -dx; if (nx * ((a.x + b.x) / 2 - mid.x) + nz * ((a.z + b.z) / 2 - mid.z) < 0) { nx = -nx; nz = -nz; }
     const yaw = atan2(nx, nz), on: [number, number][] = [];
-    for (let t = 0; t <= L; t += 0.5) if (contRoadDistance(a.x + dx * t, a.z + dz * t) < 0.5) { const l = on[on.length - 1]; if (l && t - l[1] < 1.5) l[1] = t; else on.push([t, t]); }
-    const wanted = on.map(([p, q]) => Math.max(gate, Math.min(L - gate, (p + q) / 2))).filter((t, i, l) => i === 0 || t - l[i - 1]! > gate * 2 + 1);
+    const deep: number[] = []; for (let t = 0; t <= L; t += 0.5) { const r = contRoadDistance(a.x + dx * t, a.z + dz * t); if (r >= 0.5) continue; const l = on[on.length - 1]; if (l && t - l[1] < 1.5) { l[1] = t; if (r < deep[on.length - 1]!) { deep[on.length - 1] = r; l[0] = t; } } else { on.push([t, t]); deep.push(r); } }
+    const wanted = on.map(([p]) => Math.max(gate, Math.min(L - gate, p))).filter((t, i, l) => i === 0 || t - l[i - 1]! > gate * 2 + 1);
     // Two gates side by side are one too many; and where there is none after all the wall goes on.
-    const doors = wanted.filter((t) => { const p = { x: a.x + dx * t, z: a.z + dz * t }; if (gates.some((g) => far(g, p) < gate * 2 + 1)) return false; gates.push({ ...p, yaw, edge, t }); return true; });
+    const doors = wanted.filter((t) => { const p = { x: a.x + dx * t, z: a.z + dz * t }; if (gates.some((g) => far(g, p) < gate * 2 + 1)) return false; gates.push({ ...p, yaw: facingRoad(p, yaw), edge, t }); return true; });
     let from = 0; for (const to of [...doors.map((t) => [t - gate + 0.15, t + gate - 0.15] as const), [L, L] as const]) {
-      const l = to[0] - from; if (l > 0.8) { const m = Math.max(1, Math.round(l / (half * 1.94))), step = l / m; for (let i = 0; i < m; i++) { const t = from + step * (i + 0.5), x = a.x + dx * t, z = a.z + dz * t; if (depthAt(x, z) > 0.9) continue; if (contRoadDistance(x, z) >= 0.9) { pieces.push({ x, z, yaw, s: Math.max(0.55, Math.min(1.15, (step * 1.03) / (half * 2))), rank: 0 }); continue; } for (const e of [-0.25, 0.25]) { const X = x + dx * step * e, Z = z + dz * step * e; if (contRoadDistance(X, Z) >= 0.55) pieces.push({ x: X, z: Z, yaw, s: 0.55, rank: 0 }); } } } from = to[1];
+      const l = to[0] - from; if (l > 0.8) { const m = Math.max(1, Math.round(l / (half * 1.94))), step = l / m; for (let i = 0; i < m; i++) { const t = from + step * (i + 0.5), x = a.x + dx * t, z = a.z + dz * t; if (depthAt(x, z) > 0.9) continue; if (contRoadDistance(x, z) >= 0.9 || gates.some((g) => far(g, { x, z }) < gate + 11)) { pieces.push({ x, z, yaw, s: Math.max(0.55, Math.min(1.15, (step * 1.03) / (half * 2))), rank: 0 }); continue; } for (const e of [-0.25, 0.25]) { const X = x + dx * step * e, Z = z + dz * step * e; if (contRoadDistance(X, Z) >= 0.55) pieces.push({ x: X, z: Z, yaw, s: 0.55, rank: 0 }); } } } from = to[1];
     }
   });
+  // Beside a gate the wall ends where the wheels go: a length that reaches into the road is cut to what stands clear of it, or left out.
+  for (let i = pieces.length - 1; i >= 0; i--) {
+    const q = pieces[i]!, g = gates.find((o) => far(o, q) < gate + 9); if (!g) continue;
+    const middle = contRoadDistance(g.x, g.z), N = 12, H = half * q.s, at = (k: number): Pt => by(q, -H + (2 * H * k) / N, 0), free = Array.from({ length: N + 1 }, (_, k) => [-0.7, 0, 0.7].every((o) => { const p = by({ ...at(k), yaw: q.yaw }, 0, o); return contRoadDistance(p.x, p.z) - middle >= 1.35 || contRoadDistance(p.x, p.z) > 0.2; }));
+    if (free.every(Boolean)) continue; let best = [0, -1] as [number, number], from = -1; free.forEach((f, k) => { if (f && from < 0) from = k; if ((!f || k === N) && from >= 0) { const to = f ? k : k - 1; if (to - from > best[1] - best[0]) best = [from, to]; from = -1; } });
+    const long = (2 * H * (best[1] - best[0])) / N; if (long < 1.1) { pieces.splice(i, 1); continue; } const m = at((best[0] + best[1]) / 2); pieces[i] = { ...q, x: m.x, z: m.z, s: long / (2 * half) };
+  }
   const order = pieces.map((p, i) => ({ i, d: gates.length ? Math.min(...gates.map((g) => far(g, p))) : i })).sort((a, b) => a.d - b.d); order.forEach((o, k) => { pieces[o.i]!.rank = k / order.length; });
   return { line, gates, pieces, mid };
 }
