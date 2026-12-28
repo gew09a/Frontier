@@ -178,6 +178,9 @@ export function delve(d: GameDebug, o: { optional?: boolean; /** Along these goa
     if (fighter()) return;
     const p = d.player!, g = d.dungeon, [kind, name, more] = flight.goal.split(':') as ['pack' | 'boss' | 'use' | 'go' | 'wait' | 'until' | 'past', string, string?], done = (): void => { at++; reached = 0; since = performance.now(); next(goals[at] ?? null); };
     if (kind === 'boss' ? g.bosses[name] === 'down' : kind === 'use' && g.used.includes(name)) { done(); return; }
+    // Behind a gate that something opens for a while: whoever comes too late goes back and does it again.
+    const opener = kind === 'go' && more && !g.open.includes(more) ? def.fixtures.find((q) => q.id === flight.goal.split(':')[3]) : undefined;
+    if (opener) { flight.note = `${more} is shut`; const there = toward(spotOf(opener), 1.9), e = d.entities.find((q) => q.meta.fixture === opener.id); if (there && e && performance.now() - usedAt > opener.ms + 2500) { usedAt = performance.now(); d.interact(e.id); } return; }
     if (kind === 'go') { const [x, z, tier] = name.split(','); flight.note = 'walking'; if (toward(spotOf({ x: Number(x), z: Number(z), ...(tier ? { tier } : {}) }), 1.8)) done(); return; }
     if (kind === 'wait' || kind === 'until') { flight.note = 'waiting'; d.setMove(0, 0); if (kind === 'wait' ? performance.now() - since > Number(name) : isPhase(def, g.clocks ?? {}, `${name}:${more}` as ClockPhase, d.serverNow)) done(); return; }
     const pack = def.packs.find((q) => q.id === name), lair = def.bosses.find((b) => b.id === name), members = new Set<string>(kind === 'boss' ? [lair!.enemy] : (pack?.members ?? []).map((m) => m.enemy));
