@@ -24,7 +24,7 @@ export const PACKS: readonly PackDef[] = [
   // In the alleys under the eaves. They see far, and come when somebody whistles.
   pack('eaves_west', 'town', 11, -27.6, 49.4, S, 'l l l3', { doing: 'watch', sight: 14 }), pack('eaves_east', 'town', 11, 23.4, 23.6, W, 'l l l3', { doing: 'watch', sight: 14 }),
   pack('wade_west', 'low_street', 11, -36, 19.6, E, 'l l l l5'), pack('wade_east', 'low_street', 11, 5, 14.4, E, 'l l l l3 l5'), pack('knockers', 'town', 11, -53, 57.8, E, 'b c n b3 n5', { round: { line: [[-53, 57.8], [-43, 62], [-30, 58.4], [-15, 62]], pace: 1.6, stops: [{ at: 0, ms: 3500, doing: 'hammer' }, { at: 1, ms: 3500, doing: 'hammer' }, { at: 2, ms: 3500, doing: 'hammer' }, { at: 3, ms: 3500, doing: 'hammer' }] }, sight: 10 }), pack('chandler', 'town', 11, 25, 60.2, W, 'v c b n3 v5', { doing: 'warm', sight: 9 }),
-  pack('harbour_watch', 'town', 11, 34.4, 36.6, W, 'b c b b3 c5', { doing: 'watch', sight: 10 }), pack('crane_gang', 'low_street', 11, 30.6, 7.4, E, 'b b n n b3 b5', { doing: 'hammer', sight: 9 }),
+  pack('harbour_watch', 'town', 11, 34.4, 36.6, W, 'b c b b3 c5', { doing: 'watch', sight: 10 }), pack('crane_gang', 'low_street', 11, 30.8, 11, E, 'b b n n b3 b5', { doing: 'hammer', sight: 9 }),
   // ── Over the mere ──
   pack('procession', 'causeway', 11, 80.6, 6, N, 'b c n b n c3 b5', { round: { line: [[80.6, 6], [79, -1], [73, -17], [64, -21], [54, -20], [44, -23], [37, -30.6], [34, -35]], pace: 2.3, file: 2.4, stops: [{ at: 0, until: 'bell:go' }, { at: 7, until: 'bell:go' }], halts: 'bell:still' }, sight: 9 }), pack('halt', 'halt', 11, 67.4, -26.6, E, 'v c b3', { doing: 'sit', sight: 8 }),
   // ── The rock ──
