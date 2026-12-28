@@ -358,14 +358,17 @@ the way through each, packs, how many of them can be gone round, and where 30 m 
 | Tiers for everybody else: who sees, notices, reaches and strikes whom, and the ways of enemies over stairs and bridges | stands, tested (`server/test/wideDungeon.test.ts`) |
 | Falls and deeps, `leads` | stands, tested |
 | Speed, for a valley of 43 000 m2 with six tiers and 34 gates: ground 0.3 s, ways 0.35 s, both once per start of the server; a height 0.3 µs; the way to somebody 25 m off 0.4 ms | measured in processor time |
-| Seen in the real client: roofs, camera, map, the distance shown on a target across tiers | **not yet** |
-| Clocks, senses, rounds, calls, words, lines, hiding, rides, doors that let in, beds near the living | stands, tested on the server (`server/test/widePulse.test.ts`); **not yet seen in the real client** |
+| Seen in the real client, in the abbey's valley: steps, town, mere, bridges over streets, tiers over tiers, the camera between two floors, the map | walked from the door to the undercroft without one correction of the feet, on plain graphics. **Not seen:** the distance shown on a target across tiers |
+| Clocks, senses, rounds, calls, words, lines, hiding, rides, doors that let in, beds near the living | stands, tested on the server (`server/test/widePulse.test.ts`); in the real client only the line and the clock have been seen |
 | Many people in one place: the abbey's valley with 256 heads in 52 packs, ten rounds, five players in five corners: 0.4 to 0.9 ms a tick, 17 to 26 kB a second for each player | measured in processor time |
-| Floors that go up and down by a cord or a clock (`lifts`), air that lifts or lets one down slowly (`vents`), wind that carries whoever jumps (`winds`) | stands, tested on the server |
+| Floors that go up and down by a cord or a clock (`lifts`), air that lifts or lets one down slowly (`vents`), wind that carries whoever jumps (`winds`) | stands, tested; hoist and raft seen in the real client, but nothing draws them yet |
 | Land cut out of the country (`country`) | stands, tested against the real country (`server/test/countryDungeon.test.ts`) |
 | The proof-reader knows clocks, senses, rounds, calls, lines, lifts, rides | stands, tested (`shared/test/widePulse.test.ts`) |
 | People who are nobody's enemies (`folk`): where they are | stands, tested; nobody draws them yet |
-| Map by `sheets`, stretches, the measure, the proof-reader for all of it | after it |
+| Map by `sheets` (a page for each part), a veil that opens room by room, checkpoints by stretch | stands, tested (`client/test/wide-map.test.ts`), seen in the game |
+| What a machine can say about DUNGEON_WORLDS.md: `npx tsx scripts/dungeon-measure.ts <id>` | stands |
+| A look at a piece of the country before it is cut out: `npx tsx scripts/dungeon-cutout.ts <outline.json>` | stands |
+| Stopping after a stretch and going on another evening | not built |
 
 **Steps onto a floor.** Whoever walks against a floor whose side stands no more than 0.45 m above the land steps up onto it: a doorstep, a quay, a pavement need no ramp. For enemies the same.
 
