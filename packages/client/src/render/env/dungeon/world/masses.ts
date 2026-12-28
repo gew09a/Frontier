@@ -73,9 +73,10 @@ export function layFloors(m: Mason, t: Tier, which: (room: string) => boolean): 
   }
 }
 /** Where one floor ends over another: courses of stone, each a little out of line. */
-export function layLedges(m: Mason, t: Tier, s: Stone): void {
+/** `made`: somebody has built by hand what one would see there. */
+export function layLedges(m: Mason, t: Tier, s: Stone, made: (x: number, z: number) => boolean = () => false): void {
   for (const l of [...t.ledges, ...(t.sheet > 0 ? t.drops : [])]) {
-    const len = Math.hypot(l.bx - l.ax, l.bz - l.az); if (len < 0.05) continue;
+    const len = Math.hypot(l.bx - l.ax, l.bz - l.az); if (len < 0.05 || made((l.ax + l.bx) / 2 + l.nx * 0.6, (l.az + l.bz) / 2 + l.nz * 0.6)) continue;
     const lift = t.sheet > 0, loA = lift ? l.hiA - 0.55 : l.loA - 0.4, loB = lift ? l.hiB - 0.55 : l.loB - 0.4;
     // The normal looks to the lower side; whoever stands there has a on his … whichever hand: turned so that the face looks at him.
     const flip = (l.bx - l.ax) * l.nz - (l.bz - l.az) * l.nx > 0, A: V3 = [l.ax, l.hiA, l.az], B: V3 = [l.bx, l.hiB, l.bz], a: V3 = [l.ax, loA, l.az], b: V3 = [l.bx, loB, l.bz], lay = lift ? mixLay('#5b4630', '#3f3022', dice(Math.round(l.ax * 3), Math.round(l.az * 3), 1), 0.8, 'timber', L) : ashlar(s, l.ax + l.az, l.hiA, 0.92);

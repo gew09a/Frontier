@@ -85,7 +85,7 @@ void main() {
   // Shoulders, a rope round the waist, the feet together, and under them the plate.
   float x = abs( vUv.x - 0.5 ) * 2.0, y = vUv.y, wide = mix( 0.30, 0.84, smoothstep( 0.12, 0.66, y ) ) * mix( 1.0, 0.40, smoothstep( 0.70, 0.84, y ) ) * ( 1.0 - 0.26 * exp( - pow( ( y - 0.44 ) * 24.0, 2.0 ) ) ), head = length( vec2( x, ( y - 0.875 ) * 4.4 ) ), body = step( x, wide ) * step( 0.11, y ) * step( y, 0.88 ) + step( head, 0.40 ), plate = step( x, 0.46 ) * step( 0.02, y ) * step( y, 0.105 );
   // Or no shape at all: something long that is darker than the water, and a small pale thing at its lower end.
-  float soft = ( 1.0 - smoothstep( 0.15, 1.0, length( vec2( x * 1.7, ( y - 0.52 ) * 2.15 ) ) ) ) * 0.62, seen = mix( step( 0.5, body + plate ), max( soft, plate * 0.7 ), uShade );
+  float soft = ( 1.0 - smoothstep( 0.35, 1.0, length( vec2( x * 1.5, ( y - 0.52 ) * 2.1 ) ) ) ) * 0.86, seen = mix( step( 0.5, body + plate ), max( soft, plate * 0.7 ), uShade );
   if ( seen < 0.02 ) discard;
   vec3 way = vAt - cameraPosition, c = mix( uCloth * ( 0.5 + 0.7 * ( 1.0 - x ) * y ) * ( 0.8 + 0.4 * vSeed ), uPlate, plate * ( 1.0 - min( body, 1.0 ) ) );
   gl_FragColor = vec4( mix( c, hazeColour( uFog, way ), hazeOf( way, cameraPosition.y ) * 0.75 ), seen );
