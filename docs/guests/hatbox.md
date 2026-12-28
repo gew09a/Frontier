@@ -6,7 +6,7 @@ Two threads, both only in `tales/hatbox.ts` and `tales/onward.ts` of each countr
 
 "To the Keeper of the Gate, at the end of the road. By hand." It has been a doorstep in Hollowdown for 26 years, because a coach may not take it. In every country:
 
-- `hatbox` can be taken up by somebody who has not carried it anywhere else. Where its giver also has the country's first quest (eight countries), that one comes before it, so that the box leads nobody past the first door.
+- `hatbox` can be taken up by somebody who has not carried it anywhere else. Where its giver also has the country's first quest (seven countries), that one comes before it, so that the box leads nobody past the first door. In the Elderwood Oda has it, after the page that ends with her; Bettany only sends it up.
 - Two or three quests go from hub to hub in the order of their levels. Each country has a gate, and somebody who hopes that the box is for them.
 - One of them is hard, with a rare reward.
 - `hatbox_on` goes over the border, to whoever has the next country's `hatbox`.

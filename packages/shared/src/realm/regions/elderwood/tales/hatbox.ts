@@ -4,16 +4,16 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The box nobody has signed for (hollowdown/tales/hatbox.ts), among people who knock first. */
 export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   hatbox: {
-    level: 16, name: 'Until Somebody Says Yes', giver: 'bettany', ender: 'oda', after: ['by_your_leave'], minLevel: 15,
-    text: 'It\'s for "the Keeper of the Gate", by hand. There\'s Moss Gate, out by itself, no wall to it. Stand in the middle, ask, and wait until somebody says yes.\n\nMind the bark strippers. They\'ll have that box for its lid.',
-    calls: 'Wipe your feet! Both sides!',
-    wait: 'Moss Gate, in the middle. If nobody says yes, ask the Reeve in Rootholm. She knows whom one asks.',
+    level: 16, name: 'Until Somebody Says Yes', giver: 'oda', after: ['to_rootholm'], minLevel: 15,
+    text: 'Bettany sent this up. "The Keeper of the Gate, by hand." There\'s Moss Gate, out by itself, no wall to it. Stand in the middle, ask, and wait until somebody says yes.\n\nMind the bark strippers. They\'ll have that box for its lid.',
+    calls: 'You ask, and then you wait! In that order!',
+    wait: 'West, at Moss Gate, in the middle. If nobody says yes, come and tell me.',
     done: 'Nobody said yes? No. Nobody has in three hundred and six rings. It\'s only manners to go on asking.\n\nMay I? There. I knocked, and something in there rolled over. It\'s expecting somebody.',
     cheers: 'Knock on it now and then! It must be dull in there!',
-    goals: [explore('moss_gate', 'The middle of Moss Gate', { r: 30 }), kill(['bark_stripper', 'ringer', 'windfall'], 6, 'Strippers and windfalls', 'moss_gate'), see('Ask the Reeve of Rootholm')], pay: { gear: ['hands', 'head'] },
+    goals: [explore('moss_gate', 'The middle of Moss Gate', { r: 30 }), kill(['bark_stripper', 'ringer', 'windfall'], 6, 'Strippers and windfalls', 'moss_gate')], pay: { gear: ['hands', 'head'] },
   },
   hatbox_string: {
-    level: 17, name: 'String Is Rent', giver: 'oda', ender: 'serle', after: ['hatbox'],
+    level: 17, name: 'String Is Rent', giver: 'oda', ender: 'serle', after: ['hatbox'], minLevel: 17,
     text: 'Oh dear. While we were talking, somebody has had your string. String is thread, you see, and thread is rent.\n\nIt\'ll be at Ivy Court by now, entered in evidence. Ask Matthias Serle if they may. He\'ll say that it depends.',
     calls: 'Hold the lid on until then!',
     wait: 'Ivy Court, and they won\'t give it back for asking. Then Counsel, by the fire on the north side.',

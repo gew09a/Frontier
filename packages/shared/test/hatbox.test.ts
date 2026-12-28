@@ -35,8 +35,8 @@ describe('the box nobody has signed for', () => {
   it.each(carried)('%s: anybody can take it up there, it goes from hub to hub, and over the border', (r) => {
     const mine = box.filter((t) => t.region === r), first = mine.filter((t) => !t.after.some((a) => box.some((b) => b.id === a)));
     expect(first.map((t) => t.id)).toEqual([`tale:${r}:hatbox`]);
-    // Whoever has the box and also the country's first quest gives that one first: nobody is to be led past the first door.
-    for (const a of first[0]!.after) { expect(TALES[a]!.giver, a).toBe(first[0]!.giver); expect(TALES[a]!.after, a).toEqual([]); }
+    // What comes before it brings one to whoever has the box: the country's first quest, or the page that ends there. Nobody is to be led past an open door.
+    for (const a of first[0]!.after) expect([TALES[a]!.giver, TALES[a]!.ender], a).toContain(first[0]!.giver);
     // One after the other, and nobody has to have carried it in another country. Only the very last one also wants one to have met its Keeper.
     for (const t of mine) { expect(t.after.length, t.id).toBeLessThan(t.id === 'tale:riven:hatbox_relief' ? 3 : 2); for (const a of t.after) expect(TALES[a]!.region, t.id).toBe(r); }
     expect(new Set(mine.flatMap((t) => [PEOPLE[t.giver].area, ...seen(t).map((w) => PEOPLE[w as PersonId].area)]).filter((a) => regionOf(a) === r)).size).toBeGreaterThan(2);
