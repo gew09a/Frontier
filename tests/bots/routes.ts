@@ -7,11 +7,13 @@ import type { DungeonId } from '../../packages/shared/src/index.ts';
  */
 export const ROUTES: Readonly<Record<DungeonId, readonly string[]>> = {
   stormglass_light: ['pack:doormat', 'pack:washing_day', 'pack:open_window', 'pack:top_shelf', 'boss:little_nan', 'pack:two_pints', 'pack:half_a_pint', 'boss:long_wednesday', 'pack:at_table', '?boss:gale_cut', 'pack:one_dozen', 'pack:to_be_called_for', 'pack:five_seconds', 'pack:spare_lenses', 'boss:hollis', 'boss:rowan_night'],
+  // Careful: the terraces one after the other, behind the houses, over the causeway, the long way round to the choir, along the lights.
   drowned_abbey: [
-    'pack:parlour_1', 'pack:parlour_2', 'pack:walk_south', 'pack:walk_round', 'pack:walk_east', '?pack:supper_1', '?pack:supper_2', '?pack:high_table', '?use:spit', '?pack:cellar_rats', '?boss:cellarer', 'boss:gudgeon',
-    'pack:stair_top', 'pack:copyists', 'pack:rubricators', 'boss:scrivener',
-    'pack:rim_east', 'pack:rim_south', '?pack:choir_guard', 'pack:aisle_west', 'pack:aisle_east', 'boss:precentor', 'use:great_bar',
-    'pack:ossuary_1', 'pack:ossuary_2', 'pack:wheel_guard', 'use:wheel_crypt', 'pack:rest_walk', 'pack:rest_west', 'pack:rest_guard', 'use:wheel_bell', 'boss:abbot',
+    'go:102.8,118', 'go:60,86', 'go:51,104,hat', 'go:24,127.5', 'pack:pickers', 'pack:carriers', 'go:-17,113.4', 'go:-58,111.4', 'go:-70,97', 'pack:press_gang', 'pack:carters', 'go:-20,98.5', 'go:-12.8,90', 'go:-46,90', 'go:-57,78.6', 'go:-75,69.5', 'pack:toll',
+    'go:-68,59', 'pack:knockers', 'go:-2,58', 'pack:chandler', 'go:40.8,53', 'pack:harbour_watch', '?boss:cellarer', 'boss:gudgeon',
+    'go:80.6,8', 'pack:procession', 'pack:halt', 'go:36.6,-31', 'pack:porters', 'go:12,-51.8', 'pack:sewers', 'pack:walk', 'go:-41.4,-67.8', 'go:-68,-78', 'pack:stair_walkers', 'go:-105.6,-88.6', 'pack:hangers_west', 'pack:hangers_east', 'boss:scrivener',
+    'go:-70,-89,high', 'pack:watchers', 'go:8,-71.8,high', 'go:39.6,-73.4', 'pack:rim_east', '?pack:choir_guard', 'pack:rim_north', 'go:5,-88.6', 'pack:aisle_north', 'pack:aisle_south', 'boss:precentor', 'use:great_bar',
+    'go:-37,-111', 'pack:lamplighters', 'pack:snuffers', 'pack:kneeling', 'pack:sluice_watch', 'use:wheel_crypt', 'go:45,-176', 'go:66.4,-145', 'pack:rest_walk', 'pack:polishers', 'pack:rest_guard', 'use:wheel_bell', 'boss:abbot',
   ],
   sunken_mill: [
     'pack:tally_door', 'pack:tally_desks', 'boss:weigher', 'pack:store_carry', 'pack:store_rope', 'pack:store_bins', 'boss:hoistman', 'pack:bolters', 'pack:dresser', 'boss:old_grist',
@@ -19,9 +21,19 @@ export const ROUTES: Readonly<Record<DungeonId, readonly string[]>> = {
   ],
 };
 
+/** The other line, for those who know the place and want it over with: shorter, and nothing on it is small. */
+export const GREEDY: Readonly<Partial<Record<DungeonId, readonly string[]>>> = {
+  // Straight down over the walls, through the hatch, the cellar and the fireplace, in with the choir at the stroke, along the dark.
+  drowned_abbey: [
+    'go:102.8,118', 'go:60,86', 'go:51,104,hat', 'go:24,127.5', 'go:4,114', 'go:0,100', 'pack:press_gang', 'pack:carters', 'use:screw', 'go:-54,92', 'go:-62,80', 'go:-80.4,60.4', 'go:-89.9,50.8', 'go:-91,19.4,under', 'boss:cellarer', 'go:-97.4,-48.6',
+    'pack:high_table', 'pack:supper', 'go:-55,-69.6', 'pack:at_the_door', 'until:bell:go', 'go:-40,-88', 'boss:precentor', 'go:-37,-111', 'go:-22,-136', 'go:22,-144', 'go:50.4,-160.8,boards', 'go:57.8,-181,boards', 'pack:sluice_watch', 'use:wheel_crypt',
+    'go:45,-176', 'go:66.4,-145', 'pack:rest_walk', 'pack:rest_guard', 'use:wheel_bell', 'boss:abbot',
+  ],
+};
+
 /** Every boss, and the room one waits in before the fight. Only these are played by `bosses`. */
 export const BEFORE: Readonly<Record<DungeonId, Readonly<Record<string, string>>>> = {
   stormglass_light: { little_nan: 'nan_stair', long_wednesday: 'wednesday_way', gale_cut: 'bottle_way', hollis: 'lamp_stair', rowan_night: 'gallery_stair' },
-  drowned_abbey: { gudgeon: 'parlour', scrivener: 'day_stair', precentor: 'crossing', cellarer: 'cellar_stair', abbot: 'tombs' },
+  drowned_abbey: { gudgeon: 'market', scrivener: 'day_stair', precentor: 'crossing', cellarer: 'kitchen_stair', abbot: 'tombs' },
   sunken_mill: { weigher: 'loft_way', hoistman: 'shaft_way', old_grist: 'meal_way', wheelbound: 'pit_way', miller: 'eye' },
 };

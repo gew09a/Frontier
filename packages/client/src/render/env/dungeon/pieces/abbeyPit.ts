@@ -12,8 +12,8 @@ const CORNERS: readonly (readonly [number, number])[] = [[9, -84], [13, -98], [2
 const noise = (a: number, b: number, c: number): number => { const s = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return s - Math.floor(s); };
 const smooth = (u: number, v: number, s: number): number => { const a = Math.floor(u), b = Math.floor(v), f = u - a, g = v - b, x = f * f * (3 - 2 * f), y = g * g * (3 - 2 * g); return (noise(a, b, s) * (1 - x) + noise(a + 1, b, s) * x) * (1 - y) + (noise(a, b + 1, s) * (1 - x) + noise(a + 1, b + 1, s) * x) * y; };
 // Two years under water: slime at the bottom, a pale line where it stood, clean stone above.
-const wet: Paint = { c: (f) => { const q = f.g % 5; return f.y > STOOD - 0.5 ? (q ? '#8b8472' : '#9a927e') : f.y > STOOD - 1.3 ? '#a3a18c' : f.y < -6.4 ? (q % 2 ? '#3a463c' : '#434f42') : q === 0 ? '#5d665a' : q === 1 ? '#6b6e60' : q === 2 ? '#525c51' : '#626759'; }, v: 0.08, top: 0.12, surf: 'brick' };
-const core: Paint = { c: (f) => (f.g % 2 ? '#2b302c' : '#23282a'), v: 0.1, top: 0, surf: 'stone' }, trim: Paint = { c: (f) => (f.y > STOOD - 0.4 ? '#aaa28d' : f.g % 3 ? '#7b7e6f' : '#6c7062'), v: 0.06, top: 0.16, surf: 'stone' };
+const wet: Paint = { c: (f) => { const q = f.g % 5; return f.y > STOOD - 0.5 ? (q ? '#8b8472' : '#9a927e') : f.y > STOOD - 1.3 ? '#a3a18c' : f.y < -6.4 ? (q % 2 ? '#3a463c' : '#434f42') : q === 0 ? '#5d665a' : q === 1 ? '#6b6e60' : q === 2 ? '#525c51' : '#626759'; }, v: 0.08, top: 0.12, surf: 'stone' };
+const core: Paint = { c: (f) => (f.g % 2 ? '#3a4039' : '#31373a'), v: 0.14, top: 0, surf: 'scree' }, trim: Paint = { c: (f) => (f.y > STOOD - 0.4 ? '#aaa28d' : f.g % 3 ? '#7b7e6f' : '#6c7062'), v: 0.06, top: 0.16, surf: 'stone' };
 
 interface Side { at(u: number, y: number, out: number): V3; long: number; yaw: number }
 const sides: readonly Side[] = CORNERS.map(([ax, az], i): Side => {
