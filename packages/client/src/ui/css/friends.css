@@ -20,7 +20,7 @@
 .friend + .friend { border-top: 1.5px solid rgb(74 52 34 / .22); }
 .friend__art { position: relative; width: 34px; height: 38px; }
 .friend__class { width: 32px; height: 32px; margin: 0 auto; }
-.friend__level { position: absolute; left: 50%; bottom: 0; translate: -50% 0; min-width: 20px; padding: 0 3px; font: 700 11px/13px var(--sans); text-align: center; color: #fff; background: #7d5129; border: 1.5px solid var(--ink); }
+.friend__level { position: absolute; left: 50%; bottom: 0; translate: -50% 0; min-width: 20px; padding: 0 3px; font: 700 max(11px, var(--least))/13px var(--sans); text-align: center; color: #fff; background: #7d5129; border: 1.5px solid var(--ink); }
 .friend__text { min-width: 0; }
 .friend__top { display: flex; align-items: baseline; gap: 7px; }
 .friend__name { flex: none; max-width: 100%; font: 700 16px/1.25 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

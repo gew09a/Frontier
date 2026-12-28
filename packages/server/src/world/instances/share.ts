@@ -1,4 +1,4 @@
-import { DUNGEON_MAX_PLAYERS, NOBODY_HOLDS, NOBODY_MENDS, clampPlayers, groundOf, roleOf, wonBy, type FixtureDef } from '@frontier/shared';
+import { DUNGEON_MAX_PLAYERS, NOBODY_HOLDS, NOBODY_MENDS, clampPlayers, groundFor, roleOf, wonBy, type FixtureDef } from '@frontier/shared';
 import type { EnemyEntity, PlayerEntity } from '../../sim/entities.ts';
 import { isAbandoned } from '../../sim/reclaim.ts';
 import { whoIs } from '../party/parties.ts';
@@ -41,7 +41,7 @@ const withoutWhom = (who: readonly PlayerEntity[]): number => { const roles = ne
 
 /** Somebody has laid hands on it, or it on them. */
 export function beginFight(life: DungeonLife, fight: Fight, at: { x: number; z: number }, arena: ReadonlySet<string> | null, foes: Iterable<EnemyEntity>): void {
-  const ground = groundOf(life.def.id), who = [...life.zone.players.values()].filter((p) => p.state !== 'dead' && !isAbandoned(p) && (isNear(p, at) || arena?.has(ground.roomAt(p.move.x, p.move.z)?.id ?? '')));
+  const ground = groundFor(life.def), who = [...life.zone.players.values()].filter((p) => p.state !== 'dead' && !isAbandoned(p) && (isNear(p, at) || arena?.has(ground.roomAt(p.move.x, p.move.z)?.id ?? '')));
   Object.assign(fight, { size: clampPlayers(who.length), since: life.zone.now, without: withoutWhom(who), crew: new Set(who.map(whoIs)), work: new Map() });
   fight.cap = fight.size;
   for (const e of foes) measure(life, e, fight.size);

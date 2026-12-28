@@ -1,7 +1,7 @@
 import { hashString, isSteed, regionAt } from '@frontier/shared';
 import {
   aThing,
-  DAY_MS, advanceWorks, awayFrom, credit, decay, fitBuildings, foundingSites, handsOf, nameFor, neighboursOf, newSettlement, peopleBuild, seatAt, settleAccounts, setStage, stageDef, stageName, surveyCountry,
+  DAY_MS, advanceWorks, awayFrom, credit, decay, fitBuildings, foundingSites, handsOf, isPlanned, layOf, nameFor, neighboursOf, newSettlement, peopleBuild, seatAt, settleAccounts, setStage, stageDef, stageName, surveyCountry,
   townNameLook, worthOf, BUILDINGS, WORK_PER_POINT_MS, ABSENT_DAYS, WARN_ABSENT_DAYS, SHUT_DAYS, TRACKS, isOpen,
   type ActivityKind, type Seat, type SettlementState, type Stage,
 } from '@frontier/shared/settlements';
@@ -16,19 +16,19 @@ import { EMPTY_FOLK, type DeedRecord, type FolkRecord, type Town, type TownChang
  * The settlements of the continent. One rule keeps them honest: whatever changes one marks it (`touch`), and only
  * `runTowns` turns that into walls, people, news and rows in the database. The rules themselves are in shared.
  */
-const blank = (s: SettlementState): Town => ({ s, deeds: new Map(), layout: null, builtKey: '', folkKey: '', safe: null, told: '', heldAt: -Infinity, raid: null });
+const blank = (s: SettlementState, written?: number): Town => ({ s, deeds: new Map(), layout: null, builtKey: '', folkKey: '', safe: null, told: '', heldAt: -Infinity, raid: null, fitted: false, written });
 const seatOf = (s: SettlementState): Seat => ({ id: s.id, x: s.x, z: s.z, stage: s.stage, ...(isOpen(s, 'spire') ? { far: true } : {}) });
 
-export interface TownsOptions { snapshot?: TownSnapshot | null; clock?: (() => number) | null; save?: Towns['save']; cry?: Towns['cry']; raids?: boolean; everybody?: Towns['everybody'] }
+export interface TownsOptions { snapshot?: TownSnapshot | null; clock?: (() => number) | null; save?: Towns['save']; log?: Towns['log']; cry?: Towns['cry']; raids?: boolean; everybody?: Towns['everybody'] }
 export function createTowns(zone: Zone, o: TownsOptions = {}): Towns {
   const w: Towns = {
-    zone, all: new Map(), folk: new Map(), country: null, seats: new Map(), clockMs: o.snapshot?.clockMs ?? 0, clock: o.clock ?? null, save: o.save ?? (() => {}), cry: o.cry ?? (() => {}), raids: o.raids ?? false, everybody: o.everybody ?? null, trodden: { day: -1, by: new Map() },
+    zone, all: new Map(), folk: new Map(), country: null, seats: new Map(), clockMs: o.snapshot?.clockMs ?? 0, clock: o.clock ?? null, save: o.save ?? (() => {}), log: o.log ?? (() => {}), cry: o.cry ?? (() => {}), raids: o.raids ?? false, everybody: o.everybody ?? null, trodden: { day: -1, by: new Map() },
     dirty: new Set(), gone: new Set(), dirtyDeeds: new Map(), dirtyFolk: new Set(), linked: new Set(), saveSoon: false, tellSoon: true,
     lastAt: zone.now, stepAt: 0, tellAt: 0, saveAt: 0, raidAt: zone.now + 60_000, readers: new Map(),
   };
   // A founding site goes where the land has it now: the land may have been worked over since. What stood there is fitted in when it is laid out.
   const sites = new Map(foundingSites().map((s) => [s.id, s]));
-  for (const s of o.snapshot?.towns ?? []) { const at = s.origin === 'site' ? sites.get(s.id) : undefined; w.all.set(s.id, blank({ ...s, ...(at ? { x: at.x, z: at.z, yaw: at.yaw, region: at.region } : {}) })); }
+  for (const s of o.snapshot?.towns ?? []) { const at = s.origin === 'site' ? sites.get(s.id) : undefined; w.all.set(s.id, blank({ ...s, ...(at ? { x: at.x, z: at.z, yaw: at.yaw, region: at.region } : {}) }, o.snapshot?.written?.[s.id])); }
   for (const d of o.snapshot?.deeds ?? []) w.all.get(d.town)?.deeds.set(d.characterId, { ...d });
   for (const f of o.snapshot?.folk ?? []) w.folk.set(f.characterId, { ...f, home: f.home !== null && w.all.has(f.home) ? f.home : null });
   // Where the land suggests a place, something can begin: nothing is there yet, but what is done around it counts.
@@ -273,7 +273,8 @@ export function takeChanges(w: Towns, all = false): TownChange {
   // Nothing worth a row has happened where nobody has been.
   if (all) for (const t of w.all.values()) if (t.s.xp > 0 || t.s.stage > 0) w.dirty.add(t.s.id);
   const change: TownChange = {
-    towns: [...w.dirty].flatMap((id) => { const t = w.all.get(id); return t ? [{ ...t.s }] : []; }), gone: [...w.gone],
+    // With every save goes where the lots lie, of what has been built with nobody near as well (raise.ts).
+    towns: [...w.dirty].flatMap((id) => { const t = w.all.get(id); if (!t) return []; if (t.fitted && t.s.built.length + t.s.works.length > 0 && isPlanned(t.s)) t.s.lay = layOf(t.s); return [{ ...t.s }]; }), gone: [...w.gone],
     deeds: [...w.dirtyDeeds.values()].filter((d) => !d.characterId.startsWith('~')).map((d: DeedRecord) => ({ ...d })), folk: [...w.dirtyFolk].flatMap((id) => { const f = w.folk.get(id); return f && !id.startsWith('~') ? [f] : []; }),
   };
   for (const id of w.gone) w.all.delete(id);

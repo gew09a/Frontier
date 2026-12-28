@@ -1,4 +1,4 @@
-import { BOOKS, HOLDS, LOOSE, WADE, cellGround, contRoadDistance, contSites, contSlope, depthAt, edgeAt, heartOf, misfitOf, onFoot, outOf, piecesAt, planOf, regionAt, ruled, sitesOf, standOf, walkFrom, waterAt, type FindDef, type RegionId, type Site, type SpotRow } from '@frontier/shared';
+import { BOOKS, HOLDS, LOOSE, WADE, cellGround, contRoadDistance, contSites, contSlope, depthAt, edgeAt, heartOf, misfitOf, onFoot, outOf, piecesAt, planOf, regionAt, roundOf, ruled, sitesOf, standOf, walkFrom, waterAt, type FindDef, type RegionId, type Site, type SpotRow } from '@frontier/shared';
 
 /** What reasons.ts asks of a country, for whoever lays out finds: which ground counts, and what is there already. */
 export interface Round { x: number; z: number; r: number }
@@ -51,6 +51,8 @@ export function faultOf(f: FindDef, reach: Reach): string | null {
   // A notice may hang at the very edge; everything else would lie under the wheels.
   if (f.kind !== 'raft' && contRoadDistance(f.x, f.z) < (f.kind === 'notice' ? 0 : 0.6)) return 'lies in the road';
   if (f.kind !== 'raft' && !reach(f.x, f.z, 4)) return 'nobody can walk there';
+  // What is left of a house has no water in its rooms.
+  if (f.kind !== 'raft') for (const s of piecesAt(f)) if (/house|barn|hut/.test(s.kind)) { const r = roundOf(s); if ([0, 1, 2, 3, 4, 5, 6, 7].some((i) => depthAt(s.x + Math.sin(i * 0.785) * r, s.z + Math.cos(i * 0.785) * r) > 0.4)) return `a ${s.kind} of it stands in the water`; }
   if (f.kind !== 'raft' && slope > 0.8) return `a slope of ${slope.toFixed(2)}`;
   for (const h of HOLDS) if (Math.hypot(h.x - f.x, h.z - f.z) < h.r + 59) return `beside ${h.id}`;
   for (const b of BOOKS) { const p = planOf(b.id)!;

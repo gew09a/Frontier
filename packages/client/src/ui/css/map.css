@@ -35,7 +35,7 @@
 .spot__label { position: absolute; left: 50%; top: calc(100% + 8px); translate: -50% 0; text-align: center; white-space: nowrap; pointer-events: none; }
 .spot__label.is-beside { left: calc(100% + 12px); top: 50%; translate: 0 -50%; text-align: left; }
 .spot__name { font: 700 16px/1.05 var(--serif); color: #180c05; -webkit-text-stroke: 4px #dccfa9; paint-order: stroke fill; }
-.spot__kind { font: 700 12px/1.15 var(--sans); color: #38241a; -webkit-text-stroke: 3.5px #dccfa9; paint-order: stroke fill; }
+.spot__kind { font: 700 max(12px, var(--least))/1.15 var(--sans); color: #38241a; -webkit-text-stroke: 3.5px #dccfa9; paint-order: stroke fill; }
 .spot[data-side=theirs] .spot__name { color: #8a1424; } .spot[data-side=theirs] .spot__kind { color: #8a1424; }
 
 .pin { width: 22px; height: 22px; }

@@ -83,6 +83,10 @@ export interface GameDebug {
   frames(): Pick<FrameReport, 'seconds' | 'frames' | 'median' | 'worst' | 'longest' | 'hitchIn' | 'hitchPart' | 'own' | 'peak' | 'gpu'> | null;
   readonly fps: number;
   readonly frameMs: number;
+  /** The graphics card's own time for a picture; 0 where the browser does not say. */
+  readonly cardMs: number;
+  /** Points of the picture. */
+  readonly size: readonly [width: number, height: number];
   readonly cpu: DebugCpu;
   /** How many built things stand within r metres of the player and are drawn. Only in the big land; elsewhere 0. */
   stands(r: number): number;

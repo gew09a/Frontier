@@ -20,8 +20,8 @@ export const STILTS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('low_step', 6, 'Baskets set down', 'millpool')], pay: { gear: ['back', 'wrists'], goods: { eel_pie: 2 } },
   },
   short_reed: {
-    page: 9, level: 16, name: 'You Can Feel the Short One', giver: 'mercy', after: ['no_post'], weight: 0.8,
-    text: 'It goes up when she wants another pair of hands, my duck. So then there\'s a draw. Whoever pulls the short reed goes to sea. It\'s only luck.\n\nI\'ve some cut and standing on the path to the shore. Go and pull four, and show me.',
+    page: 9, level: 16, name: 'You Can Feel the Short One', giver: 'mercy', after: ['no_post'], weight: 0.9,
+    text: 'It goes up when she wants another pair of hands, my duck. So then there\'s a draw. Whoever pulls the short reed goes to sea. It\'s only luck.\n\nI\'ve some standing on the path to the shore. Go and pull four, and show me.',
     calls: 'Any one you like! That\'s what I always say to them!',
     wait: 'Any you like. That\'s what I always say to them. Any one you like.',
     done: 'All four short. You can feel it in your hand, you see. I always could.\n\nOne year I felt it going to my own Rosie, and I turned my wrist. So Prudence Halfdoor drew it. She\'d a boy of nine.',
@@ -45,7 +45,7 @@ export const STILTS: Readonly<Record<string, TaleDraft>> = {
   },
   nineteenth: {
     page: 12, level: 18, name: 'Eighteen I Can Cut', giver: 'hal', after: ['tobias'], hard: true, weight: 2,
-    text: 'She can\'t hold it, so nobody holds it. Right. That\'s a different job.\n\nThere\'s nineteen big hurdles in the Mouths. Eighteen I can cut, if you do the ropes first.\n\nThe last one\'s got arms. It put me in the water. There\'s a light in its chest. I\'d go for that.',
+    text: 'So nobody holds it. Right. That\'s a different job.\n\nThere\'s nineteen big hurdles in the Mouths. Eighteen I can cut, if you do the ropes first. The last one\'s got arms, and a light in its chest. I\'d go for that.',
     calls: 'Six ropes, then him! And just come back!',
     wait: 'Ropes first. Six. Then him.',
     done: 'That\'s water moving. Hear it? I\'m thirty-four, and I\'ve never heard it move.\n\nIt\'s stopping again. The old one, under the mound, has only gone and shifted her grip. It moved, though. I\'m going to tell Wenna it moved.',

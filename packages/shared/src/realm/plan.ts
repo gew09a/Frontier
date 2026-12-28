@@ -2,6 +2,9 @@ import { atan2, cos, hypot, sin, sq } from '../exact.ts';
 import { CELL_M, type RegionId, type Site } from '../continent/api.ts';
 import { contRoadDistance, contSlope, landInstalled, regionAt, theLand } from '../continent/index.ts';
 import { ENEMIES, type EnemyId } from '../data/enemies.ts';
+import { roundOf } from '../sense/clear.ts';
+import { HOLDS } from '../war/defs.ts';
+import { holdLayout } from '../war/layouts.ts';
 import type { ScatterKind, Structure } from '../frontier/layout.ts';
 import { addAll } from '../lists.ts';
 import { hashString, mulberry32, type Rng } from '../rng.ts';
@@ -219,8 +222,9 @@ function settle(book: RegionContent): RegionPlan {
   const spans: Span[] = [], lanes = (draft.lanes ?? []).flatMap(({ from, to }): Spot[][] => {
     const out = (name: string, far: Spot): Spot[] => { const h = places.get(`${region}:${name}`)?.hub; if (!h) return []; const l = h.gates.map((g) => ({ x: g.x + sin(g.yaw) * 4, z: g.z + cos(g.yaw) * 4 })); if (l.length) return l; const d = hypot(far.x - h.square.x, far.z - h.square.z) || 1; return [{ x: h.square.x + ((far.x - h.square.x) / d) * h.r, z: h.square.z + ((far.z - h.square.z) / d) * h.r }]; };
     const a = places.get(`${region}:${from}`)?.hub?.square, ends = to === 'road' && a ? roadEnds(a, 900) : [], b = ends[0] ?? places.get(`${region}:${to}`)?.hub?.square, free = (x: number, z: number): boolean => regionAt(x, z) === region && safe.every((s) => !s.town || hypot(s.x - x, s.z - z) > s.r + 1 || s.through?.(x, z));
-    // Round somebody's corn, if there is a way round.
-    const own = tilledIn([...places.values()].flatMap((p) => (p.hub ? [p.hub] : []))), round = (x: number, z: number): boolean => free(x, z) && !own(x, z, 4);
+    // Round somebody's corn, if there is a way round, and round what the Host has felled and burnt about its holds.
+    const theirs = a && b ? HOLDS.filter((h) => h.x > Math.min(a.x, b.x) - 400 && h.x < Math.max(a.x, b.x) + 400 && h.z > Math.min(a.z, b.z) - 400 && h.z < Math.max(a.z, b.z) + 400).flatMap((h) => holdLayout(h, 'host', 3).structures).map((s) => ({ x: s.x, z: s.z, r: roundOf(s) + 2.9 })) : [];
+    const own = tilledIn([...places.values()].flatMap((p) => (p.hub ? [p.hub] : []))), round = (x: number, z: number): boolean => free(x, z) && !own(x, z, 4) && !theirs.some((s) => hypot(s.x - x, s.z - z) < s.r);
     const best = a && b ? out(from, b).flatMap((p) => (ends.length ? ends : out(to, a)).flatMap((q) => { const l = laneBetween(p, q, round) ?? laneBetween(p, q, free), w = l && bridged(l); return w ? [w] : []; })).sort((p, q) => p.lane.length + p.spans.length * 25 - q.lane.length - q.spans.length * 25)[0] : undefined;
     if (!best) { complain(`lanes: no way on foot from "${from}" to "${to}"`); return []; }
     addAll(spans, best.spans);

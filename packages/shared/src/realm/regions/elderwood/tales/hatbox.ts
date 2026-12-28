@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The box nobody has signed for (hollowdown/tales/hatbox.ts), among people who knock first. */
 export const HATBOX: Readonly<Record<string, TaleDraft>> = {
   hatbox: {
-    level: 16, name: 'Until Somebody Says Yes', giver: 'bettany', ender: 'oda', minLevel: 15,
+    level: 16, name: 'Until Somebody Says Yes', giver: 'bettany', ender: 'oda', after: ['by_your_leave'], minLevel: 15,
     text: 'It\'s for "the Keeper of the Gate", by hand. There\'s Moss Gate, out by itself, no wall to it. Stand in the middle, ask, and wait until somebody says yes.\n\nMind the bark strippers. They\'ll have that box for its lid.',
     calls: 'Wipe your feet! Both sides!',
     wait: 'Moss Gate, in the middle. If nobody says yes, ask the Reeve in Rootholm. She knows whom one asks.',

@@ -13,7 +13,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
   },
   arrivals: {
     page: 1, level: 12, name: 'Number Eleven', giver: 'nib', ender: 'idony', weight: 0.4,
-    text: 'You\'re number eleven. Did you see it, coming down? After dark, in the south. It goes up, and it stays for as long as it takes to say one thing, and it goes down.\n\nThey all tell me there\'s nothing there. You ask the Reeve, in the big house. If she asks did you come down or did you walk, say walk.',
+    text: 'You\'re number eleven. Did you see it, coming down? In the south, after dark. It goes up, stays as long as it takes to say one thing, and goes down.\n\nThey tell me there\'s nothing there. You ask the Reeve, in the big house.',
     calls: 'If you came down you\'d belong to me! And I share a room!',
     wait: 'Big house. "Walked." Practise it on the way.',
     done: 'Walked. Good. Then I needn\'t find you a shelf.\n\nWe\'ve one law. What comes to rest belongs to whoever finds it. Do try not to come to rest.\n\nAnd there is no light in the south. I have told Nib.',
@@ -53,7 +53,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
   },
   letters: {
     level: 12, name: 'It\'s Bound to Be Blackmail', giver: 'nan', ender: 'wilkin', after: ['riding_lights'],
-    text: 'They helped my ferry on Tuesday. I\'ve sat here since, and watched what they carry off, and there\'s chests go by with the post-house seal on. What does a robber want with letters?\n\nI say blackmail. Break four open, and take the paper to the clerk in Reedwick.',
+    text: 'They helped my ferry on Tuesday. Since then I\'ve watched what they carry off, and there\'s chests with the post-house seal on. What does a robber want with letters?\n\nBlackmail, I say. Break four open, and take the paper to the clerk in Reedwick.',
     calls: 'Tell him blackmail! I\'ve nobody here to have a bet with!',
     wait: 'Chests, with corners. I\'ve got tuppence on it, only there\'s nobody to take it.',
     done: 'These are all for us. This one\'s asking after a cradle. This is a man who\'s lost a cart and a brother, and he\'d come down for either.\n\nThey have been asking. I always say nobody\'s asked. I say it to Bernard.',
@@ -61,7 +61,7 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
   },
   pike: {
     level: 14, name: 'The Same Day', giver: 'nan', ender: 'idony', hard: true, weight: 1.6, after: ['riding_lights'],
-    text: 'Pike Hurry, he\'s called. He had my rope in his hand before I\'d said good morning. "No sense in both of us waiting," he says.\n\nHe\'s up at the watch post. He keeps a book of what he sells, and who to. When you\'ve done with him, I\'d show that to the Reeve.',
+    text: 'Pike Hurry. He had my rope in his hand before I\'d said good morning. "No sense in both of us waiting," he says.\n\nHe\'s up at the watch post. He keeps a book of who he sells to. I\'d show that to the Reeve.',
     calls: 'He never waits his turn! You\'ll have to interrupt him!',
     wait: 'At the watch post. He\'ll be at you before you\'ve finished your sentence.',
     done: 'You\'ve looked in his book. I can see that you have.\n\n"One loom, of P. Hurry." We paid him sixpence in the shilling, and I never asked how it had come to rest. One doesn\'t, if one can add.',
@@ -77,10 +77,10 @@ export const KEEP: Readonly<Record<string, TaleDraft>> = {
   },
   folly: {
     level: 15, name: 'The Wrong Window', giver: 'caleb', after: ['wave_back'],
-    text: 'You\'ll have noticed. It\'s a lighthouse, and the window doesn\'t face the sea.\n\nThe first Reeve stood up there for thirty years. I\'d like to know what at. His papers are all about here, under the stones, only the marsh lights don\'t like me bending down.',
+    text: 'It\'s a lighthouse, and the window doesn\'t face the sea.\n\nThe first Reeve stood up there for thirty years. I\'d like to know what at. His papers are all about here, under the stones, only the marsh lights don\'t like me bending down.',
     calls: 'Six pages would do! Stand where the window was, and you\'ll see how he stood!',
     wait: 'Under the stones. If a piece comes off, that\'s only the wind. I\'ve spoken to it.',
-    done: '"Light. Light. Light." Every night for thirty years. And then, "Light out."\n\nSo he was looking at somebody else\'s. Down there, on that green rise where nobody goes. "She has put it out herself, I think, so that I should go to bed."\n\nOh, dear. I\'ve been cleaning a bedroom window.',
+    done: '"Light. Light. Light." Every night for thirty years. And then, "Light out."\n\nHe was looking at somebody else\'s. Down there. "She has put it out herself, I think, so that I should go to bed."\n\nOh, dear. I\'ve been cleaning a bedroom window.',
     goals: [explore('folly', 'Where the window was', { at: by('sallowfen_ruin_3'), r: 20 }), use('folly_page', 6, 'Pages found', 'folly')], pay: { gear: ['head', 'shoulders'] },
   },
   bull: {

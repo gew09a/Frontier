@@ -159,6 +159,10 @@ test.describe.serial('M3 accounts and characters', () => {
     // Back and Reload lie where a hand slips on some keyboards: nobody has to pick anybody afterwards.
     await page.reload();
     await inWorld(page);
+    // Twice in a row, the second time while he is still on his way: that is most of the time on a slow machine.
+    await page.goto('about:blank');
+    await page.goBack();
+    await page.waitForFunction(() => sessionStorage.getItem('frontier.back') === null, null, { timeout: 60_000, polling: 50 });
     await page.goto('about:blank');
     await page.goBack();
     await inWorld(page);

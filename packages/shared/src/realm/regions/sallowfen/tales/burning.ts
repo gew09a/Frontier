@@ -8,10 +8,10 @@ import type { TaleDraft } from '../../../draft.ts';
 export const BURNING: Readonly<Record<string, TaleDraft>> = {
   double: {
     level: 15, name: 'He Paid Double', giver: 'dorcas', ender: 'ansel', after: ['faces', 'no_post'], weight: 1.2,
-    text: 'There\'s a buyer in a grey coat who pays double for my peat, and never turns one over. Everybody turns them over.\n\nHe\'s a camp out east, on the duckboards. Stop the carts, and get Ansel Oar to look. He lives hard by, and he\'d know them.',
+    text: 'There\'s a buyer in a grey coat who pays double for my peat, and never turns one over. Everybody turns them over.\n\nHe\'s a camp out east, on the duckboards. Stop the carts, and get Ansel Oar to look. He\'d know them.',
     calls: 'Don\'t you turn any over! You\'d not know what you were looking at! Well, you would!',
     wait: 'Don\'t you turn any over.',
-    done: 'Three. In the first cart. One of them has plaits.\n\nIt goes north, all of it, to a fire that they never let out. I\'ll put these back tonight. I\'ve still got her post.\n\nYou needn\'t tell Dorcas about the plaits. I\'ll do that. She\'ll want to come and see where.',
+    done: 'Three. In the first cart. One of them has plaits.\n\nIt goes north, to a fire that they never let out. I\'ll put these back tonight. I\'ve still got her post.\n\nYou needn\'t tell Dorcas about the plaits. I\'ll do that. She\'ll want to see where.',
     goals: [hold('duckboard_camp', 'The carts at Duckboard stopped')], pay: { gear: ['chest', 'hands', 'legs'] },
   },
   left_out: {

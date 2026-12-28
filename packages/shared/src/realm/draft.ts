@@ -217,6 +217,8 @@ export interface TaleDraft {
    * What is two levels below him he is not asked to do: whoever comes at fourteen begins on the page for fourteen. Only the first and the last page never grow old.
    */
   page?: number;
+  /** Finished, it opens the stables of another place (`'highmarch:stanmoor'`): coaches go there from any stable from then on, though one has never been. For the last page of a thread. */
+  opens?: string;
   /** What is to be done. A list of lists: one stage after the other. */
   goals: readonly GoalDraft[] | readonly (readonly GoalDraft[])[];
   pay?: PayDraft;

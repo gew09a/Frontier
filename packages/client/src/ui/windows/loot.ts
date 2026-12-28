@@ -82,7 +82,8 @@ export function createLoot(ui: Ui, toaster: Toaster): Part {
       const at = (was = whereIs(item.uid, state.inv, was));
       const v = verdictFor(ui, item);
       wear.disabled = false;
-      wear.className = `btn ${v === 'better' ? '' : 'btn--plain'}`;
+      // No large button under a step back: it reads like advice.
+      wear.className = `btn ${v === 'better' ? '' : v === 'worse' ? 'btn--quiet' : 'btn--plain'}`;
       if (at === 'gone') end.replaceChildren(div('loot__worn is-gone', null, 'Gone'));
       else if (at === 'worn') end.replaceChildren(div('loot__worn', null, 'Worn'));
       else end.replaceChildren(...(v === 'no' ? [] : [wear]));

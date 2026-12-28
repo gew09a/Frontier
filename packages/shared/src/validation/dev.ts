@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { UNDER_M } from '../caves/under.ts';
-import { MUTE_MAX_MIN } from '../protocol/dev.ts';
+import { ACCOUNT_FILTERS, ACCOUNT_SORTS, MUTE_MAX_MIN } from '../protocol/dev.ts';
 import { MAX_LEVEL } from '../constants.ts';
 import { ZONES, type ZoneId } from '../zones.ts';
 
@@ -21,4 +21,5 @@ export const ownerDevSchemas = [
   z.strictObject({ k: z.literal('announce'), text: z.string().trim().min(1).max(200) }),
   z.strictObject({ k: z.literal('health') }),
   z.strictObject({ k: z.literal('letters'), days: z.number().int().min(1).max(30) }),
+  z.strictObject({ k: z.literal('accounts'), q: z.string().max(40), sort: z.enum(ACCOUNT_SORTS), filter: z.enum(ACCOUNT_FILTERS), page: z.number().int().min(0).max(10_000), again: z.literal(true).optional() }),
 ] as const;
