@@ -5,15 +5,16 @@ const before = vi.hoisted(() => { const was = process.env.WORLD; process.env.WOR
 afterAll(() => { if (before === undefined) delete process.env.WORLD; else process.env.WORLD = before; });
 
 import { CRAFT_NODES, OPEN_TRADES, materialOf, patternOf } from '@frontier/shared/crafts';
-import { ENEMIES, REGION_IDS, WORLD, playerStats, type ClassId, type EnemyDef } from '@frontier/shared';
-import { FRONT_MATERIALS, LASTS_MS, STEP_RANKS, crudeKit, deedsFor, kitFor, knownAt, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
+import { ENEMIES, REGION_IDS, WORLD, playerStats, resolveAbility, resolveField, type ClassId, type EnemyDef } from '@frontier/shared';
+import { FRONT_MATERIALS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, kitFor, knownAt, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
 import { layArms, runArms, takeUp } from '../src/world/frontline/gear/arms.ts';
 import { captureState, belongingsFrom, diffItems } from '../src/db/state.ts';
 import { itemProblem } from '../src/db/rows.ts';
 import { craftAction, finishCraft } from '../src/world/crafts/make.ts';
-import { writeWear } from '../src/world/frontline/gear/wear.ts';
+import { runWear, wearOnLeaving, writeWear } from '../src/world/frontline/gear/wear.ts';
+import { setMastery } from '../src/world/frontline/gear/mastery.ts';
 import { frontSpoils } from '../src/world/frontline/gear/spoils.ts';
 import { createNpc } from '../src/sim/entities.ts';
 import { addEntity } from '../src/sim/zone.ts';
@@ -118,13 +119,13 @@ describe('orb and crossbow', () => {
     expect(s.result(req)).toBeNull(); expect(Math.abs(s.p.move.x - at)).toBeGreaterThan(1);
     expect(a.events('dmg').filter((x) => x.abil === 'cold_needles').length).toBe(3);
     s.halt(); a.run(1500); s.face(e.id); s.cast('slow_moon', e.id);
-    let fell = false; a.run(9000, () => { s.p.res = 100; fell ||= e.activeAuras.some((x) => x.def.id === 'moonstruck'); return fell; });
+    let fell = false; a.run(9000, () => { s.p.self.res = 100; fell ||= e.activeAuras.some((x) => x.def.id === 'moonstruck'); return fell; });
     expect(fell).toBe(true);
   });
   it('the crossbow sends them back, and is made, worn and saved like any other', () => {
     const { a, s, e } = arm('ranger', 'crossbow', 9), gap = (): number => Math.hypot(e.move.x - s.p.move.x, e.move.z - s.p.move.z);
     expect(s.p.self.bar).toContain('crank_bolt'); expect(s.p.self.bar).toContain('through_the_lot');
-    s.halt(); a.run(1500, () => gap() < 6); s.face(e.id); s.p.res = 100;
+    s.halt(); a.run(1500, () => gap() < 6); s.face(e.id); s.p.self.res = 100;
     const was = gap(), req = s.cast('through_the_lot', e.id);
     let far = 0; a.run(2600, () => { if (a.events('dmg').some((x) => x.abil === 'through_the_lot')) far = Math.max(far, gap()); return false; });
     expect(s.result(req)).toBeNull(); expect(far).toBeGreaterThan(Math.min(was, 3) + 1.5);
@@ -161,6 +162,43 @@ describe('a brute\'s maul', () => {
     expect(s.p.build.known.maul_hurl).toBeUndefined();
     recalcStats(s.p);
     expect(s.p.build.known.firebolt).toBeDefined();
+  });
+});
+
+describe('knowing a weapon', () => {
+  it('comes of fighting with it, stays with the person, and makes nobody stronger', () => {
+    const { a, s } = fighter('warrior'), hold = (base: string): void => { gearAction(a.zone, s.p, { t: 'equip', uid: s.p.inv.bag.find((i) => i.base === base)!.uid }); };
+    hold('greataxe');
+    const was = { ...s.p.stats };
+    // A minute and a bit is counted as what it is, for what was in the hands.
+    s.p.god = true; for (let t = 0; t < 1300; t++) { s.p.engaged = true; runWear(a.zone); a.run(50); }
+    wearOnLeaving(a.zone, s.p);
+    expect(s.p.front!.mastery.greataxe).toBeGreaterThan(55_000); expect(s.p.front!.mastery.shield).toBeUndefined();
+    setMastery(a.zone, s.p, 'greataxe', 0.99, MASTER_MS); expect(s.p.build.talents).toBe(s.p.talents);
+    setMastery(a.zone, s.p, 'greataxe', 1, MASTER_MS);
+    expect(s.p.build.talents.knack_greataxe).toBe(1); expect(s.p.talents.knack_greataxe).toBeUndefined(); expect(s.p.self.talents).toBe(s.p.talents);
+    a.run(50); expect(a.events('learned').some((x) => x.abil === 'knack_greataxe')).toBe(true);
+    expect(s.p.stats).toEqual(was);
+    hold('sword'); expect(s.p.build.talents.knack_greataxe).toBeUndefined();
+    hold('greataxe'); expect(s.p.build.talents.knack_greataxe).toBe(1);
+  });
+  it('gives the hook back for whoever dies by his hand', () => {
+    const { a, s, e } = fighter('warrior', 0, 3);
+    gearAction(a.zone, s.p, { t: 'equip', uid: s.p.inv.bag.find((i) => i.base === 'greataxe')!.uid });
+    setMastery(a.zone, s.p, 'greataxe', 1, MASTER_MS); s.p.god = true; a.run(1500);
+    s.face(e.id); s.cast('hook_and_haul', e.id); a.run(1600);
+    expect(s.p.self.cds.hook_and_haul ?? 0).toBeGreaterThan(a.now + 5000);
+    e.hp = 1; s.p.self.res = 100; s.face(e.id); s.cast('fell', e.id); a.run(1200);
+    expect(e.state).toBe('dead'); expect(s.p.self.cds.hook_and_haul ?? 0).toBeLessThanOrEqual(a.now);
+  });
+  it('reaches where it says it reaches', () => {
+    for (const [c, base, abil, far] of [['mage', 'orb', 'slow_moon', 0], ['ranger', 'bow', 'aimed_shot', 4]] as const) {
+      const { a, s } = fighter(c), before = resolveAbility(abil, s.p.build)?.range ?? 0;
+      const it = s.p.inv.bag.find((i) => i.base === base); if (it) gearAction(a.zone, s.p, { t: 'equip', uid: it.uid });
+      setMastery(a.zone, s.p, kitFor(c, s.p.inv.gear), 1, MASTER_MS);
+      expect(resolveAbility(abil, s.p.build)!.range).toBe((far ? before : resolveAbility(abil, s.p.build)!.range) + far);
+      if (abil === 'slow_moon') expect(resolveField('slow_moon', s.p.build, 'slow_moon').r).toBe(7.5);
+    }
   });
 });
 

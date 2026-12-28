@@ -9,3 +9,4 @@ export * from './arms.ts';
 export * from './wear.ts';
 export * from './materials.ts';
 export * from './bench.ts';
+export * from './mastery.ts';
