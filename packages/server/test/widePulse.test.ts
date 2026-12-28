@@ -92,7 +92,7 @@ describe('rounds', () => {
     put(p, 74, -46); let told = 0, bytes = 0, there = false; const ids = new Set<number>();
     run(20_000, () => { const s = buildSnapshot(view, zone, p), m = JSON.parse(s) as { enter?: { id: number }[]; afar?: { enter?: { id: number }[]; at?: number[][]; rare?: number[][] } }; bytes += s.length; for (const q of [...m.afar?.enter ?? [], ...m.enter ?? []]) ids.add(q.id); there ||= m.afar?.enter?.some((q) => q.id === e.id) ?? false; told += [...m.afar?.at ?? [], ...m.afar?.rare ?? []].filter((q) => q[0] === e.id).length; });
     expect(there).toBe(true); expect(told).toBeGreaterThan(20); expect(told).toBeLessThan(110); expect(bytes / 20).toBeLessThan(6000);
-    // Whoever is under a roof is told of only from nearby.
+    // Whoever is in a house is told of only from nearby.
     expect(Math.hypot(74 - 24, -46 + 34)).toBeLessThan(62); put(p, 110, -60); const far = createView(); buildSnapshot(far, zone, p); for (let i = 0; i < 5; i++) { run(50); buildSnapshot(far, zone, p); } expect(far.afar.has(of('cellar')[0]!.id)).toBe(false); expect(far.afar.has(e.id)).toBe(true);
   });
   it('stands where it is to stand, waits for the stroke, and says when it is there', () => {

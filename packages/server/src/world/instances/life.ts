@@ -135,6 +135,8 @@ export interface DungeonLife {
   dispose(): void;
 }
 
+/** So much air over somebody, and he stands in a space one sees across from end to end, whatever its roof is made of. */
+const GREAT_M = 15;
 /** Enemies of one dungeon chase a handful of players at most: this many fields are kept, for as long as the doors stay as they are. */
 const FIELDS = 16, REACH_M = 120;
 /** The ways of each dungeon as it is when somebody comes in: worked out once, however many copies there are. */
@@ -195,7 +197,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     use: (p, e, at) => useFixture(life, p, e, at),
     finished: (p, e) => finishFixture(life, p, e),
     meta: (p, e) => metaOfFixture(life, p, e),
-    outside: (e) => zone.sleeps && ground.roomAt(e.move.x, e.move.z)?.roof === 'open',
+    outside(e) { const r = zone.sleeps ? ground.roomAt(e.move.x, e.move.z) : null; return r !== null && (r.roof === 'open' || r.roof === 'water' || r.top - e.move.y > GREAT_M); },
     free: (x, z) => isFree(nav, x, z),
     stands(x, z) {
       if (!ground.inside(x, z)) return false;
