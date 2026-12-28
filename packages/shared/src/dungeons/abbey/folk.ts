@@ -23,7 +23,7 @@ for (let i = 0; i < PAIRS; i++) for (const side of [-0.95, 0.95]) {
   out.push({ id: `bearer_${i}_${side < 0 ? 'l' : 'r'}`, look: i % 2 ? 'drowned_novice' : 'drowned_brother', room: 'causeway', x: line[0]![0], z: line[0]![1], doing: 'sway',
     // `at` is metres, and metres are time: they have waited so long already when somebody comes in.
     round: { line, pace: PACE, at: (WAIT - FIRST_GO_S) * PACE, stops: [{ at: 0, ms: Math.round(WAIT * 1000) }, { at: line.length - 1, ms: Math.round(WAIT * 1000) }] },
-    with: barrow ? { kind: 'abbey_barrow', ahead: 1.25, v: side < 0 ? 0 : 1 } : { kind: 'abbey_polelamp', ahead: 0.36, side: 0.24 } });
+    with: barrow ? { kind: 'abbey_barrow', ahead: 1.25, v: side < 0 ? 0 : 1 } : { kind: 'abbey_polelamp', ahead: 0.36, side: 0.24, light: 2.16 } });
 }
 
 // ── The Vines: along the rows, picking what is not there; seen in profile from First Sight. ──
@@ -36,7 +36,7 @@ for (const [i, [a, b, c]] of ([[0, 3, 6], [2, 5, 1], [4, 7, 2], [6, 1, 4], [3, 0
   out.push({ id: `buyer_${i}`, look: ['drowned_novice', 'drowned_brother', 'drowned_cantor'][i % 3]!, room: 'market', x: BOOTHS[a]![0], z: BOOTHS[a]![1], doing: 'talk', round: { line: [BOOTHS[a]!, BOOTHS[b]!, BOOTHS[c]!], ring: true, pace: 1, at: i * 17, stops: [0, 1, 2].map((at) => ({ at, ms: 8000 + 1300 * ((i * 2 + at) % 5), doing: i % 2 ? 'talk' as const : 'sway' as const })) } });
 for (const [i, [x, z]] of ([[-51.8, 47.4], [-51.9, 48.8], [-52.6, 50.2]] as const).entries()) out.push({ id: `bread_${i}`, look: 'drowned_novice', room: 'town', x, z, yaw: Math.PI + 0.1 * i, doing: 'sway' });
 for (const [i, [x, z, x2, z2]] of ([[-68, 43.4, -40, 41.6], [16, 34, 40, 35.4], [-22, 60.6, 8, 61.6], [30, 62, 40.6, 46]] as const).entries())
-  out.push({ id: `stroller_${i}`, look: i % 2 ? 'drowned_brother' : 'drowned_novice', room: 'town', x, z, round: { line: [[x, z], [x2, z2]], pace: 0.9, at: i * 9, stops: [{ at: 0, ms: 6000, doing: 'watch' }, { at: 1, ms: 6000, doing: 'watch' }] }, with: { kind: 'abbey_polelamp', ahead: 0.36, side: 0.24 } });
+  out.push({ id: `stroller_${i}`, look: i % 2 ? 'drowned_brother' : 'drowned_novice', room: 'town', x, z, round: { line: [[x, z], [x2, z2]], pace: 0.9, at: i * 9, stops: [{ at: 0, ms: 6000, doing: 'watch' }, { at: 1, ms: 6000, doing: 'watch' }] }, with: { kind: 'abbey_polelamp', ahead: 0.36, side: 0.24, light: 2.16 } });
 
 // ── The Quiet Rows: three who kneel by the water and have forgotten what for. ──
 for (const [i, [x, z, yaw]] of ([[-27.6, -188.4, 0.7], [2, -198.2, 0.2], [29, -194.2, 0.5]] as const).entries()) out.push({ id: `mourner_${i}`, look: 'drowned_novice', room: 'rows', x, z, yaw, doing: 'sit' });

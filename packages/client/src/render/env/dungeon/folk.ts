@@ -25,6 +25,13 @@ export function createFolk(def: DungeonDef, g: DungeonGround): Folk | null {
   const all = def.folk.map((f, i): One => ({ f, now: { x: f.x, z: f.z, yaw: f.yaw ?? 0, walks: false, doing: null } as FolkNow, y: 0, d: Infinity, there: false, view: null, doing: null, left: 0, thing: f.with ? thingOf(f.with.kind, (f.with.v ?? i) % (PIECES[f.with.kind]?.variants ?? 1)) : null, yaw: f.yaw ?? 0, begun: false }));
   const tierOf = (f: FolkDef): DungeonGround['tiers'][number] => g.tiers.find((t) => t.id === f.tier) ?? g.tiers[0]!, order = [...all];
   const strip = (o: One): void => { if (!o.view) return; object.remove(o.view.object); o.view.dispose(); o.view = null; o.doing = null; };
+  // A lamp is a point of light long before it is a lamp.
+  const lights = all.filter((o) => o.f.with?.light), glow = new THREE.BufferGeometry(), spots = new Float32Array(Math.max(1, lights.length) * 3), halo = new THREE.Points(glow, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uHigh: { value: 1 } },
+    vertexShader: 'uniform float uHigh; varying float vFar; void main() { vec4 p = modelViewMatrix * vec4( position, 1.0 ); gl_Position = projectionMatrix * p; float d = -p.z; vFar = clamp( ( 240.0 - d ) / 60.0, 0.0, 1.0 ) * ( 0.35 + 0.65 * smoothstep( 6.0, 40.0, d ) ); gl_PointSize = max( 5.0, 1.5 * projectionMatrix[1][1] * uHigh / d ); }',
+    fragmentShader: 'varying float vFar; void main() { float r = length( gl_PointCoord - 0.5 ) * 2.0; float a = pow( max( 0.0, 1.0 - r ), 2.4 ); gl_FragColor = vec4( vec3( 1.0, 0.62, 0.26 ) * a * vFar, 1.0 ); }' }));
+  glow.setAttribute('position', new THREE.BufferAttribute(spots, 3)); halo.frustumCulled = false; halo.visible = lights.length > 0; halo.renderOrder = 3;
+  halo.onBeforeRender = (r): void => { (halo.material.uniforms.uHigh as { value: number }).value = r.getRenderTarget()?.height ?? r.domElement.height; }; object.add(halo);
   let turn = 0;
 
   return {
@@ -39,6 +46,8 @@ export function createFolk(def: DungeonDef, g: DungeonGround): Folk | null {
         const w = o.f.with!, s = Math.sin(o.yaw), c = Math.cos(o.yaw), a = w.ahead ?? 0, b = w.side ?? 0; o.thing.visible = o.there && o.d < THING_M;
         o.thing.position.set(o.now.x + s * a + c * b, o.y + (w.up ?? 0) + (o.now.walks ? 0.025 * Math.sin(serverNow / 180 + o.f.x) : 0), o.now.z + c * a - s * b); o.thing.rotation.y = o.yaw;
       }
+      for (const [i, o] of lights.entries()) { const p = o.thing!.position, s = Math.sin(o.yaw), c = Math.cos(o.yaw); spots[i * 3] = p.x + s * 0.34; spots[i * 3 + 1] = o.there ? p.y + o.f.with!.light! : -999; spots[i * 3 + 2] = p.z + c * 0.34; }
+      if (lights.length) glow.getAttribute('position').needsUpdate = true;
       // The nearest have a body: one more in each picture, so that nobody waits for a crowd to get dressed.
       order.sort((a, b) => (a.there ? a.d : 1e9) - (b.there ? b.d : 1e9)); let dressed = false; turn++;
       for (const [i, o] of order.entries()) {
@@ -53,6 +62,6 @@ export function createFolk(def: DungeonDef, g: DungeonGround): Folk | null {
         if (o.d < CALM_M || (turn + i) % 3 === 0) { v.update(Math.min(0.2, o.left), { speed: o.now.walks ? o.f.round?.pace ?? 1.2 : 0, moveAngle: 0, grounded: true, vy: 0 }); o.left = 0; }
       }
     },
-    dispose() { for (const o of all) strip(o); for (const q of geos.values()) q.dispose(); mat.dispose(); object.removeFromParent(); },
+    dispose() { for (const o of all) strip(o); for (const q of geos.values()) q.dispose(); mat.dispose(); glow.dispose(); halo.material.dispose(); object.removeFromParent(); },
   };
 }

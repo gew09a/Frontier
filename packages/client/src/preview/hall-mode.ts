@@ -50,8 +50,8 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
     if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => { const px = x + dx * [6, 11, 17][i % 3]! + dz * (i % 3 - 1) * 3, pz = z + dz * [6, 11, 17][i % 3]! - dx * (i % 3 - 1) * 3; if (g.inside(px, pz)) put(u, px, pz, yaw + Math.PI); });
     focus.set(x, y, z);
     // &since=50: as it is fifty seconds after somebody has come in, with everybody who goes by the time where he is then.
-    if (s.has('since')) { let ms = num('since', 0) * 1000 - 7000; env.setDungeon?.({ id, size: 1, startedAt: 0, endedAt: null, open: def.gates.filter((d) => d.open).map((d) => d.id), used: [], bosses: {}, checkpoint: def.checkpoints[0]!.id, pools: {} }, () => (ms += 40)); }
-    for (let t = 0; t < 7; t += 0.1) env.update(0.1, (clock += 0.1), focus, camera);
+    let ms = num('since', 0) * 1000 - 7000; if (s.has('since')) { env.setDungeon?.({ id, size: 1, startedAt: 0, endedAt: null, open: def.gates.filter((d) => d.open).map((d) => d.id), used: [], bosses: {}, checkpoint: def.checkpoints[0]!.id, pools: {} }, () => ms); }
+    for (let t = 0; t < 7; t += 0.1) { ms += 100; env.update(0.1, (clock += 0.1), focus, camera); }
     // Never from within the rock: it stops where there is no more air.
     const air = env.closed?.(x, z)?.air, gap = { lo: 0, hi: 0 };
     if (air && !s.has('orbit') && h < 20) for (let b = 0; b <= d; b += 0.2) { air({} as CollisionWorld, x - dx * b, z - dz * b, 0.25, gap); if (gap.lo > gap.hi) { const back = Math.max(0.6, b - 0.3); camera.position.set(x - dx * back, y + h, z - dz * back); break; } camera.position.y = Math.max(gap.lo, Math.min(gap.hi, y + h)); }

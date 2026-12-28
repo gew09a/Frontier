@@ -281,7 +281,7 @@ export interface FolkDef extends OnTier {
   /** Comes when this has happened, and goes when that has. */
   waits?: string; until?: string;
   /** What he pushes or carries: a kind of furniture, so many metres before him, to his left and over the ground. It is seen from further off than he is. */
-  with?: { kind: string; ahead?: number; side?: number; up?: number; v?: number };
+  with?: { kind: string; ahead?: number; side?: number; up?: number; v?: number; /** It is a light, so high over the ground: one sees its glow from the other end of the valley. */ light?: number };
 }
 
 // ── Who lives there ─────────────────────────────────────────────────────────────
