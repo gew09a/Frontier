@@ -12,7 +12,7 @@ export const CLIFFS: Readonly<Record<string, TaleDraft>> = {
     goals: [use('bonxie_nest', 5, 'Eggs, one from each', 'gull_camp'), explore('gull_camp', 'The top, and a look north', { at: by('gull_camp', { want: 'high' }), r: 26 })], pay: { gear: ['head', 'feet'] },
   },
   mast: {
-    level: 21, name: 'Forty Foot, Straight', giver: 'una', after: ['date_on_it'], minLevel: 18, weight: 0.9,
+    level: 21, name: 'Forty Foot, Straight', giver: 'una', after: ['lit'], minLevel: 20, weight: 0.9,
     text: 'I want a mast. Forty foot, straight. I can\'t tell you what it\'s for. I get it in my thumbs.\n\nGo south, to the town under the great trees, and tell them Una Cleat pays in rope.',
     calls: 'Don\'t let them sell you one with a face on!',
     wait: 'Straight. If you have to squint to make it straight, it isn\'t.',
@@ -44,7 +44,7 @@ export const CLIFFS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('mother_tongue', 1, 'Mother Tongue silenced', 'needles')], pay: { gear: ['weapon', 'trinket'], rarity: 'rare' },
   },
   borrowed: {
-    level: 20, name: 'Obliged for a Light', giver: 'petra', after: ['date_on_it'], minLevel: 19,
+    level: 21, name: 'Obliged for a Light', giver: 'petra', after: ['lit'], minLevel: 20,
     text: 'The lamps I sold up on the Dimming have all gone out. Then a tall fellow asked me for a light. And he took it. I don\'t mean the match.\n\nLight six again for me.',
     calls: 'If you\'re asked, say that you\'ve only just got it going!',
     wait: 'Up past the last wall, on the east side. If it\'s noon and you can\'t see your feet, you\'re there.',
