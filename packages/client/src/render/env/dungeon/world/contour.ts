@@ -88,6 +88,24 @@ export function* contourSteps(f: Field, solid: Solid, /** Which piece of the wor
 }
 
 /** One piece of skin with its own corners: what folds more sharply than `fold` gets an edge. */
+/**
+ * Rock breaks along planes, and beside a steep drop such a plane can cut a lump out of the air above it, or a bubble out of the stone behind it. What hangs
+ * together with nothing and is closed all round is one or the other: gone, up to so many faces. Whatever has an open end was cut there and belongs to something.
+ */
+export function withoutLumps(s: Skin, most = 700): Skin {
+  const { quads, part } = s, faces = part.length, up = new Uint32Array(s.pos.length / 3).map((_, i) => i), find = (a: number): number => { while (up[a] !== a) { up[a] = up[up[a]!]!; a = up[a]!; } return a; };
+  for (let q = 0; q < faces; q++) for (let i = 1; i < 4; i++) { const a = find(quads[q * 4]!), b = find(quads[q * 4 + i]!); if (a !== b) up[b] = a; }
+  const size = new Map<number, number>(); for (let q = 0; q < faces; q++) { const r = find(quads[q * 4]!); size.set(r, (size.get(r) ?? 0) + 1); }
+  const small = new Set([...size].filter(([, n]) => n <= most).map(([r]) => r)); if (!small.size) return s;
+  const edges = new Map<string, number>(), open = new Set<number>();
+  for (let q = 0; q < faces; q++) { if (!small.has(find(quads[q * 4]!))) continue; for (let i = 0; i < 4; i++) { const a = quads[q * 4 + i]!, b = quads[q * 4 + ((i + 1) & 3)]!; if (a === b) continue; const k = a < b ? `${a},${b}` : `${b},${a}`; edges.set(k, (edges.get(k) ?? 0) + 1); } }
+  for (const [k, n] of edges) if (n % 2) open.add(find(Number(k.slice(0, k.indexOf(',')))));
+  const keep: number[] = []; for (let q = 0; q < faces; q++) { const r = find(quads[q * 4]!); if (!small.has(r) || open.has(r)) keep.push(q); }
+  if (keep.length === faces) return s;
+  const Q = quads.slice(0, keep.length * 4), P = part.slice(0, keep.length); keep.forEach((q, n) => { for (let i = 0; i < 4; i++) Q[n * 4 + i] = quads[q * 4 + i]!; P[n] = part[q]!; });
+  return { ...s, quads: Q, part: P };
+}
+
 export interface Piece3 { pos: number[]; nor: number[]; idx: number[] }
 export function* piecesOf(s: Skin, count: number, fold = 32): Steps<Piece3[]> {
   const { pos, quads, part } = s, faces = part.length, cos = Math.cos((fold * Math.PI) / 180), fn = new Float32Array(faces * 3), verts = pos.length / 3;
