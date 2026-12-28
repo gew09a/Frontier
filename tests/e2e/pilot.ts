@@ -47,8 +47,10 @@ function createFighter(d: GameDebug, g: Ground, log: { deaths(): void; note(t: s
   const head = (dx: number, dz: number): void => { const l = Math.hypot(dx, dz) || 1; d.setMove(dx / l, dz / l); };
 
   const listen = (): void => {
+    // What came with one message has one time: all of it is heard, or a warning is lost behind a blow.
+    const before = seen;
     for (const { at: t, ev } of d.events) {
-      if (t <= seen) continue;
+      if (t <= before) continue;
       seen = t;
       if (ev.e === 'dmg' && ev.dst === d.player?.id && ev.amt > 0) log.hurt?.(ev.abil ?? 'blows', ev.amt / d.player.maxHp);
       if (ev.e === 'tele') teles.set(ev.id, ev); else if (ev.e === 'teleStop') teles.delete(ev.id); else if (ev.e === 'haz') hazards.set(ev.id, ev); else if (ev.e === 'hazStop') hazards.delete(ev.id);
