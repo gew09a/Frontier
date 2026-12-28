@@ -41,10 +41,16 @@ export interface LandDef extends OnTier {
   room: string;
   /** In order, as many corners as it takes; it may bend in. */
   outline: readonly Pt[];
-  /** Metres between two corners of the grid. Left out: 1. */
+  /** Metres between two corners of the grid. Left out: 1, and 2 for a piece of the country, whose own grid that is. */
   cell?: 0.5 | 1 | 2;
   /** What it is before anything is done to it. */
   y: number;
+  /**
+   * A piece of the country as it lies there: x and z are the country's own numbers, and so is the height, to the point (`y` is added to it: 0).
+   * What one sees from the road outside and what one walks on inside is one thing. `forms` work on it as on any other land.
+   * `grows`: its trees and rocks stand there too, but not under floors and not in `cleared`.
+   */
+  country?: { grows?: boolean; cleared?: readonly (readonly Pt[])[] };
   /** One after the other, as with a spade: the later one works on what the earlier ones have left. */
   forms: readonly LandForm[];
   /** Parts of it that are other rooms: the later one wins. */

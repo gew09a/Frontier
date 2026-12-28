@@ -90,6 +90,22 @@ lands: [{
 }],
 ```
 
+### A piece of the country
+
+A dungeon under the open sky lies somewhere, and one sees it from the road. Then its land is the country's own:
+
+```ts
+lands: [{ room: 'cove', outline: COVE, y: 0, country: { grows: true, cleared: [YARD] }, forms: [ /* what has been done to it since */ ] }],
+```
+
+`x` and `z` are the country's own numbers then, everywhere in the dungeon: outline, floors, packs, marks, all of it. The heights are the country's to less than a hair (its own grid of 2 m; `cell: 1` has the same ground
+and room for finer work), and feet go the same way inside and outside. `grows`: its trees and rocks stand there too, and are walked round, but not under floors and not in `cleared`; the drawing side finds them in
+`DungeonGround.wild`. Beyond the outline `contHeight(x, z)` goes on as ever: hills, towns and towers stand where they stand. More than one land with `country` may lie side by side; the box round the outline should not
+be more than about 600 m wide. Water of the country is not taken over: write `pools`, or a `deeps` for the sea. `forms` that change the ground also change what one sees from the road, so the drawing of the open world has to
+know them: keep them to what the country's makers put there as well, or to what cannot be seen from outside.
+
+The land has to be there before anybody asks for such a ground. The server has it from the start; the browser fetches it on the way in, if it has not yet been on the continent.
+
 ## Floors
 
 As before, and three things more:
@@ -248,6 +264,15 @@ your own. A `line` on the floor says `line:<id>` when somebody steps over it, an
 **Being carried.** A fixture with `rides` (and `leads`): a boat, a basket, a line across a ward. `line` is x, z and height of whoever is on it; `boards: 2500` waits so long and takes along whoever stands within 4 m.
 One looks about, has no hand free, and nobody strikes. The drawing side: `state.riders[entity]` with `rideOf`, `onRide`.
 
+**Floors that go up and down.** A hoist, a raft on a swell, the tip of a bough: a tier of its own. One steps onto it where it lies level with something, and whoever stands where it comes up or down stands on it; nobody is ever crushed. Enemies do not take it.
+
+```ts
+lifts: [{ id: 'hoist', room: 'shaft', shape: […], levels: { down: 0, up: 24 }, start: 'down', seconds: 9, gates: { up: ['landing'] } }],     // a cord: { t: 'cord', lift: 'hoist', here: 'down', there: 'up', boards: 2500 }
+lifts: [{ id: 'bough', room: 'crown', shape: […], levels: { low: 31, level: 36 }, start: 'low', seconds: 2, by: { clock: 'wind', at: { gust: 'level', lull: 'low' } } }],
+```
+
+`vents`: air out of the floor, up with so many m/s, or (below 0) one falls no faster than that and lands softly. `winds`: carries whoever is in the air. The drawing side: `liftHeight(def, lift, state, now)`.
+
 **Doors and beds,** without being asked: a door that shuts on a fight lets in whoever stands before it for a moment, and whoever dies wakes up at that checkpoint already reached which is nearest to most of the living.
 
 **Far off** (more than 62 m, up to 150): whoever stands under an open sky (`roof: 'open'`) is told of five times a second at most and in short: where, what kind, what he is at. Under a roof he is told of from 62 m on. Nobody further
@@ -322,7 +347,10 @@ the way through each, packs, how many of them can be gone round, and where 30 m 
 | Seen in the real client: roofs, camera, map, the distance shown on a target across tiers | **not yet** |
 | Clocks, senses, rounds, calls, words, lines, hiding, rides, doors that let in, beds near the living | stands, tested on the server (`server/test/widePulse.test.ts`); **not yet seen in the real client** |
 | Many people in one place: the abbey's valley with 256 heads in 52 packs, ten rounds, five players in five corners: 0.4 to 0.9 ms a tick, 17 to 26 kB a second for each player | measured in processor time |
-| Floors that go up and down, wind that carries, people who are nobody's enemies (`folk`) | in work |
+| Floors that go up and down by a cord or a clock (`lifts`), air that lifts or lets one down slowly (`vents`), wind that carries whoever jumps (`winds`) | stands, tested on the server |
+| Land cut out of the country (`country`) | stands, tested against the real country (`server/test/countryDungeon.test.ts`) |
+| The proof-reader knows clocks, senses, rounds, calls, lines, lifts, rides | stands, tested (`shared/test/widePulse.test.ts`) |
+| People who are nobody's enemies (`folk`) | in work |
 | Map by `sheets`, stretches, the measure, the proof-reader for all of it | after it |
 
 **Steps onto a floor.** Whoever walks against a floor whose side stands no more than 0.45 m above the land steps up onto it: a doorstep, a quay, a pavement need no ramp. For enemies the same.

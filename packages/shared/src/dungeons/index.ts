@@ -21,6 +21,7 @@ export * from './clocks.ts';
 export * from './rounds.ts';
 export * from './rides.ts';
 export * from './lifts.ts';
+export { countryIsThere } from './country.ts';
 export { SOLID, solidOf } from './fixtures.ts';
 export { FRONTS, frontOf, type Front, type FrontWall } from './fronts.ts';
 export { ABBEY_ABILITIES, type AbbeyEnemyId } from './abbey/people.ts';
@@ -86,6 +87,8 @@ export const DUNGEON_STOREY = 3.6;
 
 /** Is it a place with land in it, or one floor over another? There sight and reach go by height, not by storeys. */
 export const isWide = (def: Pick<DungeonDef, 'lands' | 'floors'>): boolean => (def.lands?.length ?? 0) > 0 || def.floors.some((f) => f.tier);
+/** Is it a piece of the country? Then that has to be there before anybody asks for its ground. */
+export const isOfCountry = (def: Pick<DungeonDef, 'lands'>): boolean => def.lands?.some((l) => l.country) === true;
 /** What the ground of one asks of a collision world beyond its height. */
 export function rulesOf(def: DungeonDef): Pick<ZoneDef, 'climb' | 'storey' | 'cliff' | 'under' | 'floors' | 'deep'> {
   if (!isWide(def)) return { climb: DUNGEON_CLIMB, storey: DUNGEON_STOREY };
