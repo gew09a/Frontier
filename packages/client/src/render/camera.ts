@@ -27,6 +27,9 @@ const GIANT_BACK = 1.5;
 const GIANT_UP = 0.5;
 const ZOOM_STEP = 1.1;
 const MIN_PITCH = -0.35;
+/** Under something as high as a mountain one may lean one's head right back (env/giants): so much of 45 degrees more. */
+export const overhead = { tall: 0 };
+const LEANS_BACK = 0.8, lowest = (): number => MIN_PITCH - LEANS_BACK * overhead.tall;
 const MAX_PITCH = 1.35;
 const RADIANS_PER_PX = 0.0034;
 const KEY_TURN_RATE = 2.6;
@@ -308,7 +311,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     }
   };
 
-  const minPitch = (): number => (airTarget > 0 || surface !== null ? AIR_MIN_PITCH : MIN_PITCH), maxPitch = (): number => (airTarget > 0 || surface !== null ? AIR_MAX_PITCH : MAX_PITCH);
+  const minPitch = (): number => (airTarget > 0 || surface !== null ? AIR_MIN_PITCH : lowest()), maxPitch = (): number => (airTarget > 0 || surface !== null ? AIR_MAX_PITCH : MAX_PITCH);
 
   const self: OrbitCamera = {
     yaw: 0,
@@ -352,7 +355,7 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
       // Back on the ground the neck finds its way back by itself.
       sunk += ((surface === null ? 0 : 1) - sunk) * damp(0.14, dt);
       if (sunk < 1e-3 && surface === null) sunk = 0;
-      if (airTarget === 0 && surface === null) self.pitch += (Math.max(MIN_PITCH, Math.min(MAX_PITCH, self.pitch)) - self.pitch) * damp(0.12, dt);
+      if (airTarget === 0 && surface === null) self.pitch += (Math.max(lowest(), Math.min(MAX_PITCH, self.pitch)) - self.pitch) * damp(0.12, dt);
       // Only somebody under a roof has to stay close.
       const round = world !== null && ask !== null && air === 0 ? ask(x, z) : null, under = round?.firm ? null : round, inside = under?.air ? under : null, ceiling = under?.ceiling ?? null;
       housed = ceiling !== null;

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PLAIN } from '../../graphics.ts';
+import { flatUniforms } from './air.ts';
 import { createWorldMaterial } from '../../materials/index.ts';
 
 /**
@@ -49,11 +50,11 @@ outgoingLight += diffuseColor.rgb * vec3( 1.0, 0.56, 0.22 ) * vBark.w * uDark * 
 /**
  * She stands in weather of her own: a little more air lies between two of her parts than between other things, or an oak at a stone's throw and she at half a mile would look the same.
  */
-const FAR_OFF = (glsl: string): string => glsl.replace('hazeOf( hazeWay, cameraPosition.y ) )', '1.0 - ( 1.0 - hazeOf( hazeWay, cameraPosition.y ) ) * ( 0.50 + 0.50 * exp( - max( 0.0, length( hazeWay ) - 70.0 ) / 430.0 ) ) )');
+const FAR_OFF = (glsl: string): string => PLAIN ? glsl.replace('void main() {', 'uniform vec3 uFlat;\nvoid main() {').replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', 'gl_FragColor.rgb = mix( gl_FragColor.rgb, uFlat, fogFactor );') : glsl.replace('hazeOf( hazeWay, cameraPosition.y ) )', '1.0 - ( 1.0 - hazeOf( hazeWay, cameraPosition.y ) ) * ( 0.50 + 0.50 * exp( - max( 0.0, length( hazeWay ) - 70.0 ) / 430.0 ) ) )');
 let bark: THREE.MeshToonMaterial | null = null, leaves: THREE.MeshToonMaterial | null = null;
 export function barkMaterial(): THREE.MeshToonMaterial {
   return (bark ??= createWorldMaterial({ key: 'giant-bark', seeThrough: true, fogBase: 0.3, patch: (s) => {
-    Object.assign(s.uniforms, giantUniforms);
+    Object.assign(s.uniforms, giantUniforms, flatUniforms);
     s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec4 aBark;\nvarying vec4 vBark;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBark = aBark;');
     s.fragmentShader = s.fragmentShader.replace('void main() {', `${BARK_PARS}\nvoid main() {`).replace('#include <alphatest_fragment>', `${BARK_PAINT}\n#include <alphatest_fragment>`)
       .replace('#include <opaque_fragment>', `${LAMPLIGHT}\n#include <opaque_fragment>`).replace(/normal = surfBend\([^;]*;/, (m) => `${m}\n${BARK_BEND}`);

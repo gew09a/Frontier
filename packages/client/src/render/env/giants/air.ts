@@ -78,8 +78,8 @@ void main() { float r = length( gl_PointCoord - 0.5 ) * 2.0, o = max( 0.0, 1.0 -
  */
 export const flatUniforms = { uFlat: { value: new THREE.Color() } };
 export function createFlat(shape: THREE.BufferGeometry): { readonly object: THREE.Mesh; dispose(): void } {
-  const m = new THREE.ShaderMaterial({ name: 'giant-flat', uniforms: flatUniforms, depthTest: false, depthWrite: false, fog: false, side: THREE.DoubleSide, vertexShader: 'void main() { gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); gl_Position.z = 0.9999 * gl_Position.w; }', fragmentShader: 'uniform vec3 uFlat;\nvoid main() { gl_FragColor = vec4( uFlat, 1.0 );\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
-  const object = new THREE.Mesh(shape, m); object.name = 'giant-flat'; object.frustumCulled = false; object.renderOrder = -50;
+  const m = new THREE.ShaderMaterial({ name: 'giant-flat', uniforms: flatUniforms, depthWrite: false, fog: false, side: THREE.DoubleSide, vertexShader: 'void main() { gl_Position = projectionMatrix * viewMatrix * vec4( position, 1.0 ); gl_Position.z = 0.9999 * gl_Position.w; }', fragmentShader: 'uniform vec3 uFlat;\nvoid main() { gl_FragColor = vec4( uFlat, 1.0 ); }' });
+  const object = new THREE.Mesh(shape, m); object.name = 'giant-flat'; object.frustumCulled = false; object.renderOrder = 11; // Right after the sky, which is painted last of all that is not to be looked through.
   return { object, dispose() { object.removeFromParent(); shape.dispose(); m.dispose(); } };
 }
 /** Her outline: strands and boughs as bands that are seen from every side, heaps as ragged discs in three planes. A few hundred triangles. */

@@ -7,10 +7,11 @@ import { clamp01, dice, layerOf, lerp3, mix, patches, smooth, tone, type Skin, t
  * and close again, with grooves between them as deep as a man is high; and between two strands a fold one could hide a house in. Darkness lies where light would not get to.
  */
 const TAU = Math.PI * 2;
-/** How finely it is made: near by, from the road, and for machines that see 150 m. */
+/** How finely it is made: near by, the same for a modest laptop, from the road, and for machines that see 150 m. */
 export interface Grade { /** Corners round a strand at its foot, in the trunk (the same), and as a limb. */ round: readonly [number, number, number]; /** Metres from ring to ring there. */ step: readonly [number, number, number]; ribs: number; /** Younger roots that run over the old ones. */ braids: boolean }
-export const GRADES: Readonly<Record<'near' | 'far' | 'plain', Grade>> = {
-  near: { round: [40, 40, 13], step: [2.7, 5.6, 8], ribs: 1, braids: true }, far: { round: [14, 14, 6], step: [6, 14, 18], ribs: 0.55, braids: false }, plain: { round: [12, 12, 5], step: [6, 14, 24], ribs: 0.55, braids: false },
+export const GRADES: Readonly<Record<'near' | 'lean' | 'far' | 'plain', Grade>> = {
+  near: { round: [40, 40, 13], step: [2.7, 5.6, 8], ribs: 1, braids: true }, lean: { round: [26, 26, 8], step: [4.2, 9, 14], ribs: 0.9, braids: false },
+  far: { round: [14, 14, 6], step: [6, 14, 18], ribs: 0.55, braids: false }, plain: { round: [12, 12, 5], step: [6, 14, 24], ribs: 0.55, braids: false },
 };
 const RIDGE = tone('#cdbfae'), BODY = tone('#9a8a7c'), DEEP = tone('#4b414c'), MOSS = tone('#6f9436'), MOSS_DARK = tone('#3f6a2c'), PALE = tone('#c3c6ae'), WET = tone('#5b5560');
 
@@ -62,14 +63,14 @@ export function* trunkSteps(f: giants.Form, skin: Skin, g: Grade, ground: (x: nu
           c3 = lerp3(c3, lerp3(MOSS_DARK, MOSS, h), moss * 0.86, warm * mix(0.40, 1, fold) * hall * mix(1, 0.86, foot) * mix(0.70, 1, smooth(-0.1, 0.55, h)) * mix(1, 0.8, smooth(high * 0.5, high * 0.9, above)));
           row.push(skin.corner(x, y, z, c3, on * (part === 2 ? 12 : 27), s * 0.5, on * (part === 2 ? 3 : 6), s / 19, thin * (1 - moss * 0.45), layer, above < 170 && fold > 0.2 ? light(x, y, z) * 0.9 : 0)); hid.push(within);
         }
-        rows.push(row); inside.push(hid);
+        skin.seam(row[0]!, row[round]!); rows.push(row); inside.push(hid);
       }
       for (let j = 1; j < rows.length; j++) for (let i = 0; i < round; i++) { if (inside[j - 1]![i] && inside[j - 1]![i + 1] && inside[j]![i] && inside[j]![i + 1]) continue; skin.square(rows[j - 1]![i]!, rows[j - 1]![i + 1]!, rows[j]![i + 1]!, rows[j]![i]!); }
       yield (id - 1) / f.strands.length;
     }
     if (g.braids) yield* braids(f, st, id, skin);
   }
-  if (g.braids) { vault(f, skin); yield 1; }
+  if (g !== GRADES.far) { vault(f, skin); yield 1; }
 }
 
 /** Younger roots that came down over the old ones, thick as a house is high, and grew into them. */
@@ -80,7 +81,7 @@ function* braids(f: giants.Form, st: giants.Strand, id: number, skin: Skin): Ste
     rings.forEach((q, j) => {
       const m = j / (rings.length - 1), w = mix(a0, a1, m) + 0.22 * Math.sin(q.s * 0.09 + id * 3 + b), c = Math.cos(w), d = Math.sin(w), nx = q.ox * c + q.bx * d, ny = q.oy * c + q.by * d, nz = q.oz * c + q.bz * d, r = Math.min(1.7, q.r * thick) * Math.min(1, 0.2 + 5 * m, 0.12 + 4 * (1 - m)) * (1 + 0.16 * Math.sin(q.s * 0.35 + b)), sx = q.ty * nz - q.tz * ny, sy = q.tz * nx - q.tx * nz, sz = q.tx * ny - q.ty * nx, row: number[] = [];
       for (let i = 0; i <= N; i++) { const v = (i % N) / N * TAU, e = Math.cos(v), k = Math.sin(v), lift = q.r * 1.0 + r * 0.25, px = q.x + nx * (lift + e * r) + sx * k * r, py = q.y + ny * (lift + e * r) + sy * k * r, pz = q.z + nz * (lift + e * r) + sz * k * r, up = ny * e + sy * k, moss = clamp01(smooth(0, 0.7, up) * 0.8 + 0.5 * patches(q.s * 0.2, id + b) * (1 - smooth(40, 120, py - f.y))), shade = mix(0.45, 1, smooth(-0.5, 0.35, e)); row.push(skin.corner(px, py, pz, lerp3(lerp3(BODY, RIDGE, 0.35 + 0.4 * e), lerp3(MOSS_DARK, MOSS, 0.6), moss * 0.8, shade), (i / N) * 4.5, q.s * 0.5, (i / N) * 1, q.s / 12, 0.5, layer)); }
-      rows.push(row);
+      skin.seam(row[0]!, row[N]!); rows.push(row);
     });
     for (let j = 1; j < rows.length; j++) for (let i = 0; i < N; i++) skin.square(rows[j - 1]![i]!, rows[j - 1]![i + 1]!, rows[j]![i + 1]!, rows[j]![i]!);
   }

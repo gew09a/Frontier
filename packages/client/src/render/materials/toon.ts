@@ -395,7 +395,7 @@ vec2 underGiant( vec3 p ) {
 `;
 /** What does not get down through leaves comes down green. */
 const UNDER_GIANT = /* glsl */`
-if ( uGiant.w > 0.0 ) { vec2 through = underGiant( cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz ); reflectedLight.directDiffuse *= through.x; reflectedLight.indirectDiffuse *= mix( vec3( 0.82, 1.06, 0.74 ), vec3( 1.0 ), smoothstep( 0.6, 1.0, through.y ) ) * through.y; }
+if ( uGiant.w > 0.0 ) { vec2 through = underGiant( cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz ); reflectedLight.directDiffuse *= through.x; reflectedLight.indirectDiffuse *= mix( vec3( 0.87, 1.03, 0.82 ), vec3( 1.0 ), smoothstep( 0.6, 1.0, through.y ) ) * through.y; }
 `;
 const SHADE = PLAIN ? UNDER_GIANT : /* glsl */`${UNDER_GIANT}
 if ( uShade.x > 0.0 ) reflectedLight.directDiffuse *= underClouds( ( cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz ).xz );

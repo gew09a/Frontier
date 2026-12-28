@@ -90,12 +90,25 @@ export function collidersOf(f: Form): Collider[] {
 }
 
 /** Once the land is there, and before anybody asks for a cell. */
-export function openGiants(height: (x: number, z: number) => number): void {
+export function openGiants(height: (x: number, z: number) => number, plans: readonly { readonly structures: readonly { readonly x: number; readonly z: number }[] }[] = []): void {
   ground = height; standing = STANDING.map((id) => formOf(giantOf(id), height)); by.clear();
+  // The plans were laid before she stood there: a few stumps and a dead tree make way.
+  for (const p of plans) { const l = p.structures as { x: number; z: number }[], left = l.filter((s) => !standing.some((f) => { const d = hypot(s.x - f.giant.x, s.z - f.giant.z); return d < 34 || (d < 80 && [0, 1, 2, 3].some((q) => giantFloor(s.x + 2 * sin(q * 1.571), s.z + 2 * cos(q * 1.571)) > -1e9)); })); if (left.length < l.length) l.splice(0, l.length, ...left); }
   for (const f of standing) for (const c of collidersOf(f)) { const k = keyOf(Math.floor(c.x / CELL_M), Math.floor(c.z / CELL_M)), l = by.get(k); if (l) l.push(c); else by.set(k, [c]); }
 }
 const NONE: readonly Collider[] = [];
 export const giantColliders = (cx: number, cz: number): readonly Collider[] => by.get(keyOf(cx, cz)) ?? NONE;
+
+/** Where people have always gone: over the pass, in at one gate, up the road or through and out at the other. For whoever paints the ground and lets grass grow. */
+const WAYS: Readonly<Record<string, readonly (readonly (readonly [number, number])[])[]>> = {
+  first: [[[1034, 2078], [1014, 2116], [987, 2148], [962, 2178], [945, 2204], [926, 2230], [908, 2250], [884, 2275], [856, 2312], [818, 2352], [776, 2392]], [[945, 2204], [934, 2215], [928, 2213]]],
+};
+export function* giantWays(): Iterable<{ x: number; z: number; r: number; grade: number }> {
+  for (const f of standing) for (const line of WAYS[f.giant.id] ?? []) for (let i = 1; i < line.length; i++) {
+    const [ax, az] = line[i - 1]!, [bx, bz] = line[i]!, l = hypot(bx - ax, bz - az), n = Math.ceil(l / 2.3);
+    for (let k = 0; k < n; k++) { const t = k / n, w = 1.5 * sin((i * 13 + t * l) * 0.16); yield { x: ax + (bx - ax) * t + ((bz - az) / l) * w, z: az + (bz - az) * t - ((bx - ax) / l) * w, r: 1.75 + 0.45 * sin(k * 2.1 + i), grade: 0.34 }; }
+  }
+}
 
 /** Nobody lies in wait between her legs, or on the way up. */
 export const underGiant = (x: number, z: number, more = 0): boolean => standing.some((f) => sq(x - f.giant.x) + sq(z - f.giant.z) < sq(78 + more));

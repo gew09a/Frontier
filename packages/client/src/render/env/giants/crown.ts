@@ -44,14 +44,14 @@ export function boughSkin(boughs: readonly Bough[], skin: Skin, round: number): 
     for (let j = 0; j <= N; j++) {
       const t = j / N, u = 1 - t, x = u * u * a!.x + 2 * u * t * b!.x + t * t * c!.x, y = u * u * a!.y + 2 * u * t * b!.y + t * t * c!.y, z = u * u * a!.z + 2 * u * t * b!.z + t * t * c!.z, r = u * u * a!.r + 2 * u * t * b!.r + t * t * c!.r, tx = c!.x - a!.x, ty = c!.y - a!.y, tz = c!.z - a!.z, l = Math.hypot(tx, ty, tz) || 1, h = Math.hypot(tx, tz) || 1, sx = tz / h, sz = -tx / h, ux = -sz * ty / l, uy = (sz * tx - sx * tz) / l, uz = sx * ty / l, row: number[] = [], k0 = uy < 0 ? -1 : 1;
       for (let i = 0; i <= round; i++) { const w = ((i % round) / round) * TAU, p = Math.cos(w), q = Math.sin(w) * k0; row.push(skin.corner(x + (sx * p + ux * q) * r, y + uy * q * r, z + (sz * p + uz * q) * r, lerp3(WOOD_LOW, WOOD_UP, 0.5 + 0.5 * uy * q), (i / round) * 3, t * l * 0.5, (i / round), t * l / 14, 0.4, layer)); }
-      rows.push(row);
+      skin.seam(row[0]!, row[round]!); rows.push(row);
     }
     for (let j = 1; j < rows.length; j++) for (let i = 0; i < round; i++) skin.square(rows[j - 1]![i]!, rows[j - 1]![i + 1]!, rows[j]![i + 1]!, rows[j]![i]!);
   }
 }
 
 export interface Foliage { /** Tufts to a heap of middling size, cards to a tuft, how large a card is for its tuft and a tuft for its heap. */ puffs: number; cards: number; size: number; tuft: number; /** Shoots that hang from her. */ hanging: boolean }
-export const FOLIAGE: Readonly<Record<'near' | 'far', Foliage>> = { near: { puffs: 13, cards: 9, size: 0.62, tuft: 1, hanging: true }, far: { puffs: 10, cards: 6, size: 0.70, tuft: 1.05, hanging: false } };
+export const FOLIAGE: Readonly<Record<'near' | 'lean' | 'far', Foliage>> = { near: { puffs: 13, cards: 13, size: 0.50, tuft: 1.04, hanging: true }, lean: { puffs: 10, cards: 7, size: 0.68, tuft: 1.05, hanging: true }, far: { puffs: 10, cards: 7, size: 0.64, tuft: 1.05, hanging: false } };
 
 export function* leafSteps(f: giants.Form, heaps: readonly Heap[], o: Foliage): Steps<THREE.BufferGeometry> {
   const vines = o.hanging ? hangings(f, heaps) : [], most = heaps.reduce((n, h) => n + Math.max(4, Math.round(o.puffs * (h.r / 20) ** 2)) * o.cards, 0) + vines.reduce((n, v) => n + v.n, 0), pos = new Float32Array(most * 12), nor = new Int8Array(most * 16), col = new Float32Array(most * 12), leaf = new Float32Array(most * 16), idx = new Uint32Array(most * 6), [low, body, light] = PAINT[f.giant.season]; let n = 0;

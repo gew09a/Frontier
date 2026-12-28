@@ -36,7 +36,7 @@ export function settleRealm(): void {
   const plans = BOOKS.map((b) => planOf(b.id)!);
   raiseSites(plans.flatMap((p) => p.sites));
   openWonders(plans);
-  openGiants(contHeight);
+  openGiants(contHeight, plans);
   openHomes(plans);
   openTownscapes();
   for (const p of plans) for (const [site, at] of Object.entries(p.stones)) {
