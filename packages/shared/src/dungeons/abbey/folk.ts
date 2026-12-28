@@ -56,7 +56,7 @@ const ROW: readonly Pt[] = [[31.4, -99.8], [35.2, -110.6], [38.2, -120], [43, -1
 for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { if (i === 0 && s === 1) continue; const s0 = i * 1.9, line = piece(ROW, s0, Math.min(long(ROW) - 0.2, s0 + 15.5), s * 0.85); out.push({ id: `row_${i}_${s}`, look: (i + s) % 2 ? 'drowned_brother' : 'drowned_novice', room: 'undercroft', tier: 'under', x: line[0]![0], z: line[0]![1], yaw: 2.82, doing: 'watch', size: [1, 0.96, 1.05, 0.9, 1.02, 0.98][i]!, tint: WASH[(i + (s > 0 ? 2 : 0)) % 5]!, waits: 'use:bell_again', clock: 'after', round: { line, pace: 1, stops: [{ at: 0, ms: LATE }] } }); }
 // He gets up, goes past everybody, and takes it.
 const HIS: readonly Pt[] = [[26, -80.6], [26.4, -87], [28.6, -94], ...piece(ROW, 0, 15.5, 0.85)];
-out.push({ id: 'the_last', look: 'drowned_monk', room: 'undercroft', tier: 'under', x: 26, z: -80.6, yaw: 2.82, doing: 'watch', size: 1.5, tint: ['#8a9a78', 0.15], waits: 'use:bell_again', clock: 'after', round: { line: HIS, pace: 1, stops: [{ at: 0, ms: 4000 }, { at: 3, ms: Math.max(1000, LATE - 4000 - Math.round(long(HIS.slice(0, 4)) * 1000)), doing: 'watch' }] } });
+out.push({ id: 'the_last', look: 'drowned_monk_at_rest', room: 'undercroft', tier: 'under', x: 26, z: -80.6, yaw: 2.82, doing: 'watch', size: 1.5, tint: ['#8a9a78', 0.15], waits: 'use:bell_again', clock: 'after', round: { line: HIS, pace: 1, stops: [{ at: 0, ms: 4000 }, { at: 3, ms: Math.max(1000, LATE - 4000 - Math.round(long(HIS.slice(0, 4)) * 1000)), doing: 'watch' }] } });
 // Outside of all of it, where one sees all of it: somebody in dry clothes.
 out.push({ id: 'novice', look: 'folk_monk', room: 'sight', x: 54.4, z: 88.6, yaw: Math.PI * 0.86, doing: 'watch', waits: 'use:bell_again' });
 

@@ -53,7 +53,7 @@ uniform float uTime, uHail, uTop;
 void main() {
   vUv = uv * 2.0 - 1.0; float round_ = 4.0 + 5.0 * aDice.y, t = fract( uTime / round_ + aDice.x ) * round_, high = uTop - aAt.y, falls = sqrt( high / 7.5 ), on = step( aDice.z, uHail );
   vKind = aAt.w; vec3 at = aAt.xyz, side = vec3( viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0] );
-  if ( aAt.w < 0.5 ) { float k = t / falls; on *= step( k, 1.0 ); at.y = uTop - high * k * k; vK = k; float far = distance( at, cameraPosition ), long = 0.12 + 1.9 * k; at += side * position.x * max( 0.055, far * 0.0013 ) + vec3( 0.0, position.y * long * ( 1.0 + far * 0.006 ), 0.0 ); }
+  if ( aAt.w < 0.5 ) { float k = t / falls; on *= step( k, 1.0 ); at.y = uTop - high * k * k; vK = k; float far = distance( at, cameraPosition ), len = 0.12 + 1.9 * k; at += side * position.x * max( 0.055, far * 0.0013 ) + vec3( 0.0, position.y * len * ( 1.0 + far * 0.006 ), 0.0 ); }
   else { float k = ( t - falls ) / 0.7; on *= step( 0.0, k ) * step( k, 1.0 ); vK = k; float r = 0.35 + 2.1 * k; at += vec3( position.x * r, 0.06, position.y * r ); }
   gl_Position = on > 0.5 ? projectionMatrix * viewMatrix * vec4( at, 1.0 ) : vec4( 2.0, 2.0, 2.0, 1.0 );
 }`;

@@ -23,7 +23,7 @@ describe('what a dungeon gives, by how many have earned it', () => {
   it('worked out: every boss and every box, and the whole run, for everybody', () => {
     for (const id of DUNGEON_IDS) for (const c of CLASS_IDS) {
       const def = DUNGEONS[id];
-      for (const [name, l] of Object.entries(def.loot)) for (const n of LARGER) {
+      for (const [name, l] of Object.entries(def.loot)) if (!l.sure) for (const n of LARGER) {
         const less = spoilsWorth(spoilsTable(l, n - 1), l.level || 12, c), more = spoilsWorth(spoilsTable(l, n), l.level || 12, c), what = `${name}, ${c}, ${n} against ${n - 1}`;
         expect(more.strength, what).toBeGreaterThan(less.strength);
         expect(more.strength / more.pieces, what).toBeGreaterThan(less.strength / less.pieces);

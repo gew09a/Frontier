@@ -119,13 +119,13 @@ export function spoilsWorth(table: LootTable, level: number, classId: ClassId): 
   return out;
 }
 
-/** Everything one of so many gets out of a dungeon from door to door: every pack, every boss, every box. */
+/** Everything one of so many gets out of a dungeon from door to door: every pack, every boss, every box. What lies there instead of what a boss has, or for a single one of them, is not counted. */
 export function spoilsOfRun(def: DungeonDef, size: number, classId: ClassId): SpoilsWorth {
   const out = noSpoils();
   for (const p of def.packs) for (const m of membersFor(p, size)) {
     const e = ENEMIES[m.enemy], own = def.loot[e.loot];
     addSpoils(out, spoilsWorth(own ? spoilsTable(own, size) : LOOT_TABLES[e.loot]!, m.level ?? e.level, classId));
   }
-  for (const id of [...def.bosses.map((b) => b.loot), ...def.fixtures.flatMap((f) => (f.loot ? [f.loot] : []))]) addSpoils(out, spoilsWorth(spoilsTable(def.loot[id]!, size), def.loot[id]!.level, classId));
+  for (const id of [...def.bosses.map((b) => b.loot), ...def.fixtures.flatMap((f) => (f.loot && !f.mine && !def.bosses.some((b) => b.loot === f.loot) ? [f.loot] : []))]) addSpoils(out, spoilsWorth(spoilsTable(def.loot[id]!, size), def.loot[id]!.level, classId));
   return out;
 }

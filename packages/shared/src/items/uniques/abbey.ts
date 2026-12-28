@@ -32,7 +32,7 @@ export const ABBEY_UNIQUES = [
   unique('inkwell', 'Inkwell on a Chain', 'amulet', 'rare', 14, 'hail', 'The chain is so that nobody walks off with it.'),
   unique('orla_token', 'Pilgrim\'s Token of Saint Orla', 'charm', 'rare', 14, 'lantern', 'Good for one crossing. It does not say in which direction.'),
   unique('orla_shoes', 'Orla\'s Second-Best Shoes', 'ring', 'epic', 14, 'westwind', 'A pair of very small silver shoes on a band. The best ones are at the bottom of the ford, with her.'),
-  unique('the_rest', 'The Rest', 'charm', 'epic', 16, 'bellrope', 'A page of music. One bar of it is empty, and in the margin somebody has drawn a goat.'),
+  unique('the_rest', 'The Rest', 'charm', 'rare', 16, 'bellrope', 'A page of music. One bar of it is empty, and in the margin somebody has drawn a goat.'),
   unique('compline', 'Compline', 'mace', 'epic', 16, 'anvil', 'The tongue of the great bell. It has one word left.', 'mace_bell/verdigris'),
   unique('drowned_shepherd', 'The Drowned Shepherd', 'staff', 'epic', 16, 'lantern', 'The lamp in the crook went out last. After everything else.', 'staff_crozier/tide'),
   unique('tidewrack', 'Tidewrack', 'bow', 'epic', 16, 'westwind', 'Hums before a storm, and will not be talked out of it.', 'bow_driftwood/bone'),
