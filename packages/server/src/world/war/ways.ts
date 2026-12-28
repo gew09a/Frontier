@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { chainUp, holdDef, type HoldId } from '@frontier/shared';
+import { AT_HOME, chainUp, holdDef, type HoldId } from '@frontier/shared';
+import { frontHoldWays } from '@frontier/shared/frontline';
 import type { Way } from './types.ts';
 
 /** The ways the Host marches, baked by scripts/war/ways.ts: from every hold to those it feeds, door to door. */
@@ -16,7 +17,7 @@ export function measure(pts: readonly { x: number; z: number }[]): Way {
 export function supplyWay(id: HoldId): Way | null {
   const known = measured.get(id);
   if (known) return known;
-  baked ??= JSON.parse(readFileSync(fileURLToPath(FILE), 'utf8')) as Record<string, number[]>;
+  baked ??= !AT_HOME ? frontHoldWays() : JSON.parse(readFileSync(fileURLToPath(FILE), 'utf8')) as Record<string, number[]>;
   const flat = baked[id];
   if (!flat) return null;
   const way = measure(Array.from({ length: flat.length / 2 }, (_, i) => ({ x: flat[i * 2]!, z: flat[i * 2 + 1]! })));

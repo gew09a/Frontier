@@ -9,6 +9,8 @@ import { earningsProblem, itemProblem, quarantine, questProblem, sift } from './
 import { actionBarFrom, talentsFrom } from './talents.ts';
 import { coinsFrom, findsFrom, goodsFrom, seenFrom, skillsFrom, taleLogFrom, waysFrom, type TaleChanges, type TaleRow } from './tales.ts';
 import { writeTrades, type NewTrade } from './trades.ts';
+import { readFrontPerson, writeFrontPerson } from './frontline.ts';
+import { WORLD_SCHEMA } from './worldSchema.ts';
 import { belongingsFrom, hasGaps, type CharacterState, type ItemChanges, type ItemRow, type LoadedCharacter, type WaitingReward } from './state.ts';
 
 /** A character as the selection screen sees it. */
@@ -76,7 +78,8 @@ async function takeRow(sql: Sql, { id, lease, version, state, items, playedMs }:
   return true;
 }
 
-async function putRest(sql: Sql, { id, items, quests, tales, claims }: CharacterSave): Promise<void> {
+async function putRest(sql: Sql, { id, state, items, quests, tales, claims }: CharacterSave): Promise<void> {
+  if (state.front) await writeFrontPerson(sql, id, state.front);
   if (items.put.length > 0) {
     await sql(
       `insert into character_items (character_id, uid, base, name, slot, rarity, ilvl, req, stats, look, bind, bound, unique_id, made, location, bag_pos, gear_place)
@@ -204,14 +207,14 @@ export function createCharacterStore(db: Database, log: (line: string) => void =
             level: c.level, xp: c.xp, zone: c.zone, at: c.x === null ? null : { x: c.x, z: c.z!, yaw: c.yaw! },
             hp: c.hp, resource: c.resource, bank: own.bank, inv: { ...own.inv, coins: coinsFrom(c.coins), goods: goodsFrom(c.goods) },
             quests: questLogFrom(quests.good), tales: taleLogFrom(tales), skills: skillsFrom(c.skills, c.class_id), seen: seenFrom(c.seen), ways: waysFrom(c.ways), finds: findsFrom(c.finds), crafts: craftsFrom(c.crafts),
-            talents: chosen.talents, bar: actionBarFrom(c.action_bar, c.class_id), claimed: [],
+            talents: chosen.talents, bar: actionBarFrom(c.action_bar, c.class_id), claimed: [], ...(WORLD_SCHEMA ? { front: await readFrontPerson(sql, id) } : {}),
           },
         };
       });
     },
 
     // The usual save is a single statement, and that is a transaction by itself.
-    save: (save) => (isEmpty(save.items) && isEmpty(save.quests) && isEmpty(save.tales) && save.claims.length === 0 ? writeCharacter(db.query, save) : db.tx((sql) => writeCharacter(sql, save))),
+    save: (save) => (!save.state.front && isEmpty(save.items) && isEmpty(save.quests) && isEmpty(save.tales) && save.claims.length === 0 ? writeCharacter(db.query, save) : db.tx((sql) => writeCharacter(sql, save))),
 
     async saveCircle(circle) {
       try {
