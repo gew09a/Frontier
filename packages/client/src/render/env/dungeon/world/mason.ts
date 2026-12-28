@@ -30,6 +30,9 @@ export class Mason {
   /** Wind response of what is laid now: cloth and ropes. */
   sway = 0;
   private readonly swing = new Pile(floats(1 << 12), floats);
+  /** What stands by itself in a space (a pier, a column) opens where it would hide somebody from the lens; walls never do, the lens stays before them. */
+  loose = false;
+  private readonly alone = new Pile(bytes(1 << 12), bytes);
 
   get triangles(): number { return this.idx.n / 3; }
   get corners(): number { return this.pos.n / 3; }
@@ -47,7 +50,7 @@ export class Mason {
     N[at] = nx * f.c + nz * f.s; N[at + 1] = ny; N[at + 2] = -nx * f.s + nz * f.c;
     C[at] = lay.r * k; C[at + 1] = lay.g * k; C[at + 2] = lay.b * k;
     this.pos.n += 3; this.nor.n += 3; this.col.n += 3;
-    this.surf.room(1)[i] = surfaceId(lay.surf); this.surf.n++; this.glow.room(1)[i] = glow; this.glow.n++; this.swing.room(1)[i] = this.sway; this.swing.n++;
+    this.surf.room(1)[i] = surfaceId(lay.surf); this.surf.n++; this.glow.room(1)[i] = glow; this.glow.n++; this.swing.room(1)[i] = this.sway; this.swing.n++; this.alone.room(1)[i] = this.loose ? 1 : 0; this.alone.n++;
     E[i * 4] = e0; E[i * 4 + 1] = e1; E[i * 4 + 2] = e2; E[i * 4 + 3] = e3; this.edge.n += 4;
     return i;
   }
@@ -144,7 +147,7 @@ export class Mason {
       c[0] = this.col.a[q]!; c[1] = this.col.a[q + 1]!; c[2] = this.col.a[q + 2]!; c[3] = 0;
       if (grime && !shines) grime(x, y, z, nx, ny, nz, c);
       if (light && !shines) light(x, y, z, nx, ny, nz, '', l); else l[0] = l[1] = l[2] = 1;
-      pack(paint, lit, i, c, l, 0);
+      pack(paint, lit, i, c, l, this.alone.a[i] ? LOOSE : 0);
     }
     return skinOf(pos, nor, paint, lit, fx, texN, this.edge.a.slice(0, n * 4), this.idx.a.slice(0, this.idx.n));
   }
@@ -155,6 +158,8 @@ export type Grime = (x: number, y: number, z: number, nx: number, ny: number, nz
 /** Light goes up to this; more than that nobody could tell from white. */
 export const LIT_MOST = 4;
 /** Paint and light of one corner as eight bytes, both as their square roots, or what is dark would come in steps. `grown`: 1 for rock, which gets beds and streaks from the shader. */
+/** What the fourth part of the light says of a corner: 1 grown rock, 0.5 ground, this a thing that stands free, 0 all other masonry. */
+export const LOOSE = 0.2;
 export function pack(paint: Uint8Array, lit: Uint8Array, i: number, c: ArrayLike<number>, l: ArrayLike<number>, grown: number): void {
   const root = (v: number): number => (v <= 0 ? 0 : v >= 1 ? 255 : Math.round(Math.sqrt(v) * 255)), q = i * 4;
   paint[q] = root(c[0]!); paint[q + 1] = root(c[1]!); paint[q + 2] = root(c[2]!); paint[q + 3] = Math.round(Math.max(0, Math.min(1, c[3]!)) * 255);

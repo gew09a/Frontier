@@ -1,10 +1,11 @@
 import type { DungeonGround, RoomDef } from '@frontier/shared';
 import { mixLay, type Lay } from '../mesh.ts';
-import { dice } from './dice.ts';
+import { clamp, dice } from './dice.ts';
 import type { V3 } from './field.ts';
-import { ashlar, course, dressed, PANES, pierced, trimmed, window, type Opening, type Stone } from './gothic.ts';
+import { arch, ashlar, course, dressed, PANES, pierced, STONES, trimmed, window, type Opening, type Stone } from './gothic.ts';
+import { niche } from './hall.ts';
 import type { Mason } from './mason.ts';
-import { on, type Sheet } from './sheet.ts';
+import { depthOf, on, type Sheet } from './sheet.ts';
 
 /**
  * Houses out of the plan alone: every wall of the data with an inside and an outside, windows where there is air behind it, a passage where one goes
@@ -28,6 +29,23 @@ export const wallDeep = (tiers: readonly Tier[], w: Tier['walls'][number]): numb
   for (const k of [0.15, 0.5, 0.85]) { const x = w.ax + (w.bx - w.ax) * k, z = w.az + (w.bz - w.az) * k; for (let d = 0.1; d < deep; d += 0.1) if (tiers.some((t) => { const s = t.at(x - w.nx * d, z - w.nz * d); return s !== null && Math.abs(s.y - y) < 4; })) { deep = d - 0.04; break; } }
   return deep;
 };
+/** What four hundred years have done to a wall: a door that was walled up in another stone, a patch, holes where the scaffold stood, a tie of iron, somebody in a niche. In the frame of the wall; `free`: nothing else is at this place. */
+function lived(m: Mason, long: number, floor: number, high: number, s: Stone, seed: number, free: (x: number, half: number) => boolean): void {
+  const n = Math.floor(long / 6.5), others = [STONES.ash, STONES.blue, STONES.sand].filter((o) => o !== s); if (n < 1 || high < 3.2) return;
+  for (let i = 0; i < n; i++) {
+    const d = (a: number): number => dice(i, a, seed, 71), x = ((i + 0.3 + 0.4 * d(1)) * long) / n, o = others[Math.floor(d(2) * others.length)]!, what = d(3);
+    if (what < 0.24 && free(x, 1.3)) {
+      const half = 0.75 + 0.35 * d(4), q: Opening = { x, half, sill: floor, spring: floor + 1.7 + 0.4 * d(5), rise: half * 1.25 }, line = arch(half, q.rise, 5); dressed(m, q, s, { rolls: 1, hood: d(6) > 0.5, r: 0.12, n: 5, foot: true });
+      for (let k = 0; k + 1 < line.length; k++) { const [ax, ay] = line[k + 1]!, [bx, by] = line[k]!; m.quad([x + ax, floor, 0.03], [x + bx, floor, 0.03], [x + bx, q.spring + by, 0.03], [x + ax, q.spring + ay, 0.03], ashlar(o, x + k, seed, 0.9), { plain: true }); }
+    } else if (what < 0.5 && !m.plain && free(x, 1.6)) {
+      // A patch: a few courses of whatever stone there was, none as long as the next.
+      const y0 = floor + (high - 1.8) * d(4), rows = 3 + Math.floor(3 * d(5)); for (let k = 0; k < rows; k++) { const w = 0.6 + 1.1 * dice(i, k, seed, 72), at = x + 0.7 * (dice(i, k, seed, 73) - 0.5); m.quad([at - w, y0 + k * 0.36, 0.022], [at + w, y0 + k * 0.36, 0.022], [at + w, y0 + k * 0.36 + 0.36, 0.022], [at - w, y0 + k * 0.36 + 0.36, 0.022], ashlar(o, x + k * 3, seed, 0.95), { plain: true }); }
+    } else if (what < 0.64 && high > 3.8 && free(x, 0.8)) niche(m, x, floor + 1.5, Math.min(2.1, high * 0.42), 0.46, s, seed + i, 0.45);
+    else if (what < 0.78 && !m.plain && high > 4.4 && free(x, 0.7)) { const y = floor + high * 0.7, iron = mixLay('#2c2a29', '#4a3022', d(4), 0.9, 'metal', L); m.beam([x - 0.42, y - 0.42, 0.06], [x + 0.42, y + 0.42, 0.06], 0.11, 0.07, iron); m.beam([x - 0.42, y + 0.42, 0.06], [x + 0.42, y - 0.42, 0.06], 0.11, 0.07, iron); m.box(x - 0.1, y - 0.1, 0, x + 0.1, y + 0.1, 0.13, iron, 'b'); }
+  }
+  // Holes of the scaffold, a man's height apart: nobody ever filled them in.
+  if (!m.plain && long > 7 && high > 4 && dice(seed, 7, 9) > 0.4) { const dark = mixLay('#1c1a18', '#141312', 0.5, 0.5, 'mud', L), gap = 2.1 + 0.5 * dice(seed, 8, 9); for (let y = floor + 2.4; y < floor + high - 0.8; y += 1.9) for (let x = gap * 0.6; x < long - 0.4; x += gap) if (dice(Math.round(x * 5), Math.round(y * 5), seed, 74) > 0.3 && free(x, 0.2)) m.quad([x - 0.1, y, 0.012], [x + 0.1, y, 0.012], [x + 0.1, y + 0.2, 0.012], [x - 0.1, y + 0.2, 0.012], dark, { plain: true }); }
+}
 export const lintelTop = (l: Tier['lintels'][number], room: RoomDef): number => (room.roof === 'water' || room.roof === 'open' ? Math.min(l.top, l.from + 1.6) : l.top);
 export function houseWalls(m: Mason, t: Tier, p: RoomsPlan): void {
   const s = p.stone;
@@ -43,6 +61,11 @@ export function houseWalls(m: Mason, t: Tier, p: RoomsPlan): void {
       pierced(m, 0, long, y0, top, list, thick, s, { n: 5, splay: Math.min(0.15, thick * 0.2) });
       for (const [i, q] of list.entries()) { dressed(m, q, s, { rolls: 1, hood: tall, r: 0.11, n: 5, foot: true }); window(m, q, -0.6, s, dice(key, i, key2, 4) > 0.3 ? PANES.warm! : PANES.dead!, key + i, { lights: tall ? 2 : 1 }); }
       if (long > 1.4 && high > 3) { course(m, 0, long, floor + Math.min(1.1, high * 0.2), s, 0.24, 0.12); if (high > 6) course(m, 0, long, floor + high * 0.78, s, 0.34, 0.2); }
+      lived(m, long, floor, high, s, key * 31 + key2, (x, half) => x > half && x < long - half && list.every((q) => Math.abs(q.x - x) > q.half + half + 0.3));
+      if (!indoors && !m.plain && long > 0.8) {
+        // Under the sky it wears a coping, and where a stone of that has gone the wet gets in.
+        const n = Math.max(1, Math.round(long / 1.15)); for (let i = 0; i < n; i++) { const q = dice(key + i, key2, 5); if (q > 0.9) continue; const a = (i / n) * long, b = ((i + 1) / n) * long, tip = 0.05 * q; m.box(a + 0.012, top - 0.05, -thick - 0.1, b - 0.012, top + 0.17 + tip, 0.1, trimmed(s, q), 'b'); }
+      }
       if (!open) { m.quad([0, top, 0], [long, top, 0], [long, top, -thick], [0, top, -thick], trimmed(s, 0.5)); return; }
       // From outside: down to whatever it stands on, a foot, a course under the eaves, a buttress now and then.
       m.at(long, 0, -thick, Math.PI, () => {
@@ -57,6 +80,34 @@ export function houseWalls(m: Mason, t: Tier, p: RoomsPlan): void {
   for (const l of t.lintels) {
     if (p.bare.has(l.room)) continue; const long = Math.hypot(l.bx - l.ax, l.bz - l.az), right = ((l.bx - l.ax) * l.nz - (l.bz - l.az) * l.nx) > 0, top = lintelTop(l, p.roomOf(l.room)); if (long < 0.1 || top - l.from < 0.3) continue;
     m.at(right ? l.ax : l.bx, 0, right ? l.az : l.bz, Math.atan2(l.nx, l.nz), () => { m.quad([0, l.from, 0], [long, l.from, 0], [long, top, 0], [0, top, 0], ashlar(s, l.ax, l.from), { plain: true }); m.quad([long, l.from, -0.9], [0, l.from, -0.9], [0, top, -0.9], [long, top, -0.9], ashlar(s, l.ax, l.top), { plain: true }); m.quad([0, l.from, -0.9], [long, l.from, -0.9], [long, l.from, 0], [0, l.from, 0], trimmed(s, 0.6)); dressed(m, { x: long / 2, half: long / 2 - 0.05, sill: l.from - 1, spring: l.from - 0.1, rise: 0.4 }, s, { rolls: 1, r: 0.14, n: 4 }); });
+  }
+}
+/**
+ * What one sees when one looks up in a masonry room: a vault that rises from its walls whatever outline it has, with ribs across. `like`: a grid over all of the tier.
+ * Where the way climbs through several storeys there is rock overhead instead.
+ */
+export function houseVaults(m: Mason, t: Tier, like: Sheet, rooms: readonly RoomDef[], bare: ReadonlySet<string>, s: Stone, seed: number): void {
+  for (const r of rooms) {
+    if ((r.roof !== 'vault' && r.roof !== 'barrel') || bare.has(r.id)) continue;
+    const mask = new Uint8Array(like.v.length); let lo = Infinity, hi = -Infinity, any = 0;
+    for (let k = 0; k < mask.length; k++) { const a = t.at(like.x0 + (k % like.cols) * like.cell, like.z0 + Math.floor(k / like.cols) * like.cell); if (a?.room.id !== r.id) continue; mask[k] = 1; any++; lo = Math.min(lo, a.y); hi = Math.max(hi, a.y); }
+    if (!any || hi - lo > 3.5) continue;
+    const d = depthOf(like, mask); let wide = 0; for (const v of d.v) wide = Math.max(wide, v);
+    const rise = Math.min((r.top - hi) * 0.5, wide * 1.05, 5), run = Math.max(0.6, Math.min(wide, rise * 1.5)), y = (x: number, z: number): number => { const q = clamp(on(d, x, z) / run); return r.top - rise + rise * Math.sqrt(1 - (1 - q) ** 2); }, e = m.plain ? 2 : 1;
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let k = 0; k < mask.length; k++) if (mask[k]) { const x = like.x0 + (k % like.cols) * like.cell, z = like.z0 + Math.floor(k / like.cols) * like.cell; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    for (let x = x0 - 2; x < x1 + 2; x += e) for (let z = z0 - 2; z < z1 + 2; z += e) {
+      if (Math.max(on(d, x, z), on(d, x + e, z), on(d, x, z + e), on(d, x + e, z + e)) < -0.4) continue;
+      const A: V3 = [x, y(x, z), z], B: V3 = [x + e, y(x + e, z), z], C: V3 = [x + e, y(x + e, z + e), z + e], D: V3 = [x, y(x, z + e), z + e], l = ashlar(s, x, z, 0.92);
+      if (Math.abs(A[1] - C[1]) < Math.abs(B[1] - D[1])) { m.facet(A, B, C, l); m.facet(A, C, D, l); } else { m.facet(A, B, D, l); m.facet(B, C, D, l); }
+    }
+    // Ribs run the short way across and die into the walls.
+    const alongX = x1 - x0 > z1 - z0, a0 = alongX ? x0 : z0, a1 = alongX ? x1 : z1, b0 = alongX ? z0 : x0, b1 = alongX ? z1 : x1, n = Math.max(1, Math.round((a1 - a0) / 4.6)); if (r.top - hi < 3) continue;
+    for (let i = 0; i < n; i++) {
+      const a = a0 + ((i + 0.5) / n) * (a1 - a0), P = (b: number): V3 => (alongX ? [a, y(a, b) + 0.02, b] : [b, y(b, a) + 0.02, a]), D = (b: number): number => (alongX ? on(d, a, b) : on(d, b, a)); let line: V3[] = [];
+      const lay = (): void => { if (line.length > 2) m.draw(line, alongX ? [1, 0, 0] : [0, 0, -1], [[-0.24, 0.05], [-0.2, -0.3], [0.2, -0.3], [0.24, 0.05]], trimmed(s, dice(i, 3, seed))); line = []; };
+      for (let b = b0 - 1; b <= b1 + 1; b += m.plain ? 1.6 : 0.6) if (D(b) > -0.2) line.push(P(b)); else lay();
+      lay();
+    }
   }
 }
 /** Roofs. `deep`: metres to the walls, over the rooms this is about. */

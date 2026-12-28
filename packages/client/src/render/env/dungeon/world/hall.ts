@@ -35,7 +35,7 @@ export function hall(m: Mason, p: HallPlan): void {
   for (let i = 0; i <= p.bays; i++) for (const side of [-1, 1]) {
     const z = -i * bay, x = side * half, end = i === 0 || i === p.bays;
     // Every fourth or so was made by somebody else: plain, eight-sided.
-    pier(m, x, z, 0, arcade * 0.57, PIER, s, { shafts: 8, plain: !end && dice(i, side, p.seed, 1) > 0.78 });
+    m.loose = !end; pier(m, x, z, 0, arcade * 0.57, PIER, s, { shafts: 8, plain: !end && dice(i, side, p.seed, 1) > 0.78 }); m.loose = false;
     // The outer wall has half a pier for each of them.
     pier(m, side * (half + Math.min(wide(i, side), wide(i - 1, side))) - side * 0.1, z, 0, low * 0.6, 0.62, s, { shafts: 6 });
   }
@@ -107,7 +107,9 @@ export function flank(m: Mason, p: HallPlan, side: -1 | 1, from: number, to: num
     const aisle = wide(i), x = side * (half + aisle + 1.1);
     m.at(x, 0, -(i + 0.5) * bay, side > 0 ? Math.PI / 2 : -Math.PI / 2, () => {
       const o: Opening = { x: 0, half: bay * 0.2, sill: 2.6, spring: (arcade - 0.9) * 0.58, rise: bay * 0.2 * 1.5 };
-      pierced(m, -bay / 2, bay / 2, -6, low, [o], 0.6, s, { n: 6 }); dressed(m, o, s, { rolls: 1, hood: true, n: 6, foot: true }); window(m, o, -0.45, s, PANES.warm!, p.seed * 17 + i * 5 + side * 3, { lights: 2 });
+      const behind = p.loft?.side === side;
+      // Where somebody walks along behind it, it has an inside.
+      pierced(m, -bay / 2, bay / 2, -6, low, [o], 0.6, s, { n: 6, back: behind }); if (behind) m.at(0, 0, -0.6, Math.PI, () => dressed(m, o, s, { rolls: 1, n: 6, foot: true })); dressed(m, o, s, { rolls: 1, hood: true, n: 6, foot: true }); window(m, o, -0.45, s, PANES.warm!, p.seed * 17 + i * 5 + side * 3, { lights: 2 });
       m.box(-bay / 2, -6, 0, bay / 2, 0.7, 0.35, trimmed(s, 0.7), 'kb'); course(m, -bay / 2, bay / 2, low - 0.4, s, 0.5, 0.35);
       // The lean roof, in courses, some slates gone.
       const deep = aisle + 0.4, rise = Math.max(2.9, aisle * 0.3), n = m.plain ? 1 : 5; for (let k = 0; k < n; k++) for (let e = 0; e < 5; e++) { if (dice(i * 9 + e, k, p.seed, side + 20) > 0.93) continue; const a = -bay / 2 + (bay * e) / 5, b = a + bay / 5, y0 = low + (rise * k) / n, y1 = low + (rise * (k + 1)) / n + 0.08, z0 = 0.25 - (deep * k) / n, z1 = 0.25 - (deep * (k + 1)) / n; m.quad([a, y0, z0], [b, y0, z0], [b, y1, z1], [a, y1, z1], mixLay(SLATE[0], SLATE[1], dice(i * 9 + e, k, 4), 0.9, 'slate', L)); }
