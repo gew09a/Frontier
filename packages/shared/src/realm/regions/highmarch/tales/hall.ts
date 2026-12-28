@@ -32,7 +32,7 @@ export const HALL: Readonly<Record<string, TaleDraft>> = {
     goals: [use('broch_nook', 5, 'Nooks felt about in', 'broken_broch')], pay: { gear: ['head', 'ring'] },
   },
   said_on_a_table: {
-    level: 21, name: 'Said on a Table', giver: 'hedda', after: ['one_point'], minLevel: 20, hard: true, weight: 1.6,
+    level: 21, name: 'Said on a Table', giver: 'hedda', after: ['hold_broch'], minLevel: 20, hard: true, weight: 1.6,
     text: 'A man in my cellar said on that table that he\'d pull Old Argument\'s beard. That\'s a ram! And on a table, it\'s owed.\n\nGo up to the Home Grass and have the argument for him?',
     calls: 'It comes at you in a straight line! It\'s never seen the need for another!',
     wait: 'He\'s asked for a blanket now. He\'s asked if there\'s a back way to Dawnhold.',
