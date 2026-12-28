@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DUNGEONS } from '@frontier/shared';
+import { DUNGEONS, PLAYER_SPEED, createMoveState, groundFor, placed, playedOf, stepMovement } from '@frontier/shared';
+import { dungeonWorld } from '../../shared/src/dungeons/check.ts';
 import { tread, type Tread } from '../../../tests/bots/feet.ts';
 
 /**
@@ -12,6 +13,19 @@ const go = (open: readonly string[], o: Parameters<typeof tread>[1] = {}): Tread
 const rooms = (t: Tread): Set<string> => new Set(t.stands.map((s) => s.room));
 const none = (t: Tread, ...ids: string[]): void => { for (const id of ids) { const s = t.first(id); expect(s ? `${id}: ${t.way(s).slice(-8).map((q) => `${q.room} ${q.x.toFixed(0)},${q.z.toFixed(0)} ${q.how}`).join(' > ')}` : '').toBe(''); } };
 const HARBOUR = ['hythe_gate'], GUDGEON = [...HARBOUR, 'causeway_gate', 'gatehouse_gate'], SCRIVENER = [...GUDGEON, 'night_door', 'great_door'], PRECENTOR = [...SCRIVENER, 'crypt_gate'];
+
+/** Which rooms somebody ends in who goes from here into each of 48 directions for three seconds, and how deep he falls. */
+function walked(from: { x: number; z: number; tier?: string }): { rooms: Set<string>; low: number } {
+  const def = playedOf(DEF), g = groundFor(def), world = dungeonWorld(def, new Set(begin)), out = { rooms: new Set<string>(), low: Infinity };
+  for (let k = 0; k < 48; k++) { const a = (k / 48) * Math.PI * 2, s = createMoveState(placed(def, from), from.z, 0, world); for (let i = 0; i < 90; i++) { stepMovement(s, { seq: i, mx: Math.sin(a), mz: Math.cos(a), yaw: 0, jump: false }, PLAYER_SPEED, world); out.low = Math.min(out.low, s.y); } out.rooms.add(g.roomAt(s.x, s.z)?.id ?? 'nowhere'); }
+  return out;
+}
+
+describe('what players have found', () => {
+  it('nobody walks off the end of the street into the vintners\' way', () => { for (const at of [{ x: -85.6, z: 26.7 }, { x: -84, z: 30.2 }]) { const w = walked(at); expect([...w.rooms]).toEqual(['town']); expect(w.low).toBeGreaterThan(5); } });
+  it('nobody walks round the shut hearth', () => { expect([...walked({ x: -97.6, z: -44.4, tier: 'under' }).rooms]).toEqual(['kitchen_stair']); });
+  it('at the head of the stair in the crossing the wall is one', () => { const w = walked({ x: 9.5, z: -69.6, tier: 'high' }); expect(w.low).toBeGreaterThan(8.5); expect(w.rooms.has('nowhere')).toBe(false); });
+});
 
 describe('nobody walks past the whole of it', () => {
   it('from the lodge there is no way to the harbour but through the toll-house, and that lies behind the town or the vines', () => {
