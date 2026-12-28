@@ -1,4 +1,4 @@
-import { SWIM_DEPTH, VALE_RESPAWNS, contRoadDistance, contRoads, getsUp, insideHouse, isUnder, isWall, resolveCollisions, valeRoadDistance, type CollisionWorld } from '@frontier/shared';
+import { SWIM_DEPTH, VALE_RESPAWNS, contRoadDistance, contRoads, getsUp, insideHouse, isUnder, isWall, rimAt, resolveCollisions, valeRoadDistance, type CollisionWorld } from '@frontier/shared';
 import type { Zone } from './zone.ts';
 
 /**
@@ -9,6 +9,9 @@ import type { Zone } from './zone.ts';
  * The rule is that of the feet (movement.ts): up only where it is no wall, down anywhere. Whoever gets to a road is on his way home, for
  * every road is held to be passable and to lead to a town (tests/integration/reach.test.ts). In the wilds a road can be miles off: there it is
  * enough to get a good way off and to stand in the open then. The bottom of a crack is long as well, but nowhere open.
+ *
+ * A dungeon under the open sky is wide and open and has no way out but its door. Where one lies now somebody may have slept in a meadow:
+ * nobody is put within its rim, and no way counts that leads down into it.
  */
 interface At { x: number; z: number }
 
@@ -45,6 +48,7 @@ export function sureGround(zone: Zone, x: number, z: number): At | null {
   if (!isRugged(zone) || isUnder(x)) return { x, z };
   const world = zone.collision, feet = feetOf(world), toRoad = measure(zone, { x, z }), { bounds } = world;
   const deep = (px: number, pz: number): boolean => { const w = world.water?.(px, pz); return w != null && (w.level - SWIM_DEPTH > world.height(px, pz) || (w.kind === 'lava' && w.depth > LAVA_M)); };
+  const rim = zone.def.id === 'continent' ? (px: number, pz: number): boolean => rimAt(px, pz) !== null : (): boolean => false;
   const lava = (px: number, pz: number): boolean => { const w = world.water?.(px, pz); return w != null && w.kind === 'lava' && w.depth > LAVA_M; };
 
   // One grid for all that is tried, so that a hole is walked through once and not again from each of its corners.
@@ -56,7 +60,7 @@ export function sureGround(zone: Zone, x: number, z: number): At | null {
     const k = key(i, j); let v = shut.get(k);
     if (v === undefined) {
       const px = X(i), pz = Z(j);
-      v = px < bounds.minX || px > bounds.maxX || pz < bounds.minZ || pz > bounds.maxZ || lava(px, pz);
+      v = px < bounds.minX || px > bounds.maxX || pz < bounds.minZ || pz > bounds.maxZ || lava(px, pz) || rim(px, pz);
       if (!v && Math.hypot(px - x, pz - z) < THINGS_M) { const p = resolveCollisions(world, px, pz, BODY); v = Math.hypot(p.x - px, p.z - pz) > SHOVED; }
       shut.set(k, v);
     }
@@ -101,7 +105,7 @@ export function sureGround(zone: Zone, x: number, z: number): At | null {
     for (let q = 0; q < n && looked <= MOST; q++) {
       const a = (q / n) * 2 * Math.PI, wx = x + Math.sin(a) * r, wz = z + Math.cos(a) * r, free = { ...resolveCollisions(world, wx, wz, 0.5) };
       // Pushed further than a step: inside something.
-      if (Math.hypot(free.x - wx, free.z - wz) > 1.5 || isWall(world, free.x, free.z) || deep(free.x, free.z)) continue;
+      if (Math.hypot(free.x - wx, free.z - wz) > 1.5 || isWall(world, free.x, free.z) || deep(free.x, free.z) || rim(free.x, free.z)) continue;
       if (free.x < bounds.minX || free.x > bounds.maxX || free.z < bounds.minZ || free.z > bounds.maxZ) continue;
       // Whoever was indoors stays there: every house one gets into has a door. Nobody else is put into one.
       const house = zone.def.id === 'continent' && insideHouse(free.x, free.z) !== null;

@@ -56,8 +56,9 @@ describe('a town that was saved on another land', () => {
     const all = takeChanges(a.w, true).towns.filter((t) => ids.includes(t.id)).map((t) => JSON.parse(JSON.stringify({ ...t, keeps: undefined })) as SettlementState), b = run({ towns: all, written: Object.fromEntries(ids.map((id) => [id, LATER])) });
     for (const id of ids) { expect(b.w.all.get(id)!.s.built).toEqual(a.w.all.get(id)!.s.built); expect(b.w.all.get(id)!.s.works.map((q) => q.lot)).toEqual(a.w.all.get(id)!.s.works.map((q) => q.lot)); } expect(b.said).toEqual([]);
   }, 300_000);
-  it('that was already the one of today, stays as it is', () => {
-    const t = town('sunscar_founding_2'), a = run({ towns: [t], written: { [t.id]: LATER } }); expect(nearest(t, a.w.all.get(t.id)!.s, '78691067d')).toBeLessThan(20); expect(a.said).toHaveLength(1);
+  it('that was the one before this, goes by its lots there; and one that carries its own of today stays as it is', () => {
+    const t = town('sunscar_founding_2'), a = run({ towns: [t], written: { [t.id]: LATER } }); nearest(t, a.w.all.get(t.id)!.s, '78691067d'); expect(a.said).toHaveLength(1);
+    const own = { ...t, lay: layOf(seat(t)) }, b = run({ towns: [own], written: { [t.id]: LATER } }); expect(b.w.all.get(t.id)!.s.built).toEqual(t.built); expect(b.said).toEqual([]);
   }, 200_000);
   it('goes along when the ground itself has been moved, and not only its lots', () => {
     // Saved eighty metres away from where the land has its place today: the row still says the old spot, and its lots lay round that.

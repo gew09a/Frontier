@@ -66,7 +66,7 @@ if (r.stage >= 5) for (const [kind, title] of [['inn', 'Innkeeper'], ['smithy', 
   }, 500_000);
 
   /**
-   * One save of each kind: from before the towns grew by rule, from the land before the six countries were made anew, and from the land since. Nobody has to come by for it, it happens
+   * One save of each kind: from before the towns grew by rule, from the land before the six countries were made anew, and from the first one after that. Nobody has to come by for it, it happens
    * once, and whoever starts the server a second time finds everything where it was.
    */
   it('on whatever land they were saved, have every building next to where it stood, and that once', async () => {
@@ -80,16 +80,14 @@ if (r.stage >= 5) for (const [kind, title] of [['inn', 'Innkeeper'], ['smithy', 
     const s = await start(db, ENV); await until('every town to be written down with where its lots lie', async () => { const now = await read(); return rows.every((r) => now.get(r.id)?.state.lay); }, 120_000);
     const now = await read(), lines = s.child.output().split('\n').filter((l) => rows.some((r) => l.includes(`(${r.id}):`))); expect(lines, lines.join('\n')).toHaveLength(3); s.child.process.kill('SIGKILL'); await s.child.exited;
     for (const [id, land] of [['sunscar_founding_2', 'b61f596cd'], ['amberveldt_founding_3', '78691067d']] as const) {
-      const o = rows.find((r) => r.id === id)!, k = now.get(id)!, at = sites.get(id)!, plan = planOf({ id, x: at.x, z: at.z, yaw: at.yaw, origin: 'site', keeps: keepsNear(at.x, at.z) }), was = lotsOn(land, id)!, taken = new Set<string>(); let far = 0;
+      const o = rows.find((r) => r.id === id)!, k = now.get(id)!, at = sites.get(id)!, plan = planOf({ id, x: at.x, z: at.z, yaw: at.yaw, origin: 'site', keeps: keepsNear(at.x, at.z) }), was = lotsOn(land, id)!, taken = new Set<string>();
       expect(k).toMatchObject({ name: o.name, stage: o.stage, x: o.x, z: o.z }); expect(k.state.built.map((b) => b.kind)).toEqual(o.state.built.map((b) => b.kind)); expect(k.state.works.map((b) => b.kind)).toEqual(o.state.works.map((b) => b.kind)); expect(k.treasury).toBeGreaterThan(o.treasury * 0.99);
       [...o.state.built, ...o.state.works].forEach((b, i) => {
         const size = BUILDINGS[b.kind].lot, to = [...k.state.built, ...k.state.works][i]!; if (size === 'green' || size === 'ring') { expect(to.lot).toBe(size); return; }
         const from = was.get(b.lot)!, away = (l: { x: number; z: number }): number => Math.hypot(l.x - from.x, l.z - from.z), mine = plan.lots.find((l) => l.name === to.lot)!; expect(mine.kind).toBe(size);
         for (const l of plan.lots) if (l.kind === size && l.from <= o.stage && !taken.has(l.name)) expect(away(mine), `${o.name}: ${b.kind}`).toBeLessThanOrEqual(away(l) + 1.5);
-        taken.add(to.lot); far = Math.max(far, away(mine)); expect(k.state.lay![to.lot]).toEqual([Math.round(mine.x), Math.round(mine.z)]);
+        taken.add(to.lot); expect(k.state.lay![to.lot]).toEqual([Math.round(mine.x), Math.round(mine.z)]);
       });
-      // What was saved on the land there is now has not gone anywhere.
-      if (land === '78691067d') { expect(far).toBeLessThan(20); expect(k.state.built).toEqual(o.state.built); }
     }
     expect(now.get('hollowdown_founding')!.state.built.every((b) => isLotName(b.lot))).toBe(true);
     const again = await start(db, ENV); await until('the towns to be looked at once more', () => sleep(20_000).then(() => true), 60_000); const then = await read();

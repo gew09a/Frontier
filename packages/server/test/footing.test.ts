@@ -1,4 +1,4 @@
-import { BRIARVALE, CONTINENT, SANDBOX, contRoadDistance, createCollisionWorld, getsUp, insideHouse, isWall, mulberry32, planOf, regionAt, resolveCollisions, valeRoadDistance, waystoneAt, waystoneSites, type RegionId } from '@frontier/shared';
+import { BRIARVALE, CONTINENT, SANDBOX, contRoadDistance, contSites, createCollisionWorld, getsUp, insideHouse, isWall, mulberry32, planOf, regionAt, resolveCollisions, rimAt, valeRoadDistance, waystoneAt, waystoneSites, type RegionId } from '@frontier/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { sureGround } from '../src/sim/footing.ts';
 import { createZone, type Zone } from '../src/sim/zone.ts';
@@ -14,6 +14,11 @@ import { getsAway, holds, lava, swims } from './afoot.ts';
 let world: World;
 beforeAll(() => { installRealLand(); world = createWorld([SANDBOX, BRIARVALE, CONTINENT], 3, 0, { start: 'briarvale' }); }, 300_000);
 const zone = (id: string): Zone => world.zones.get(id)!;
+const saved = (over: Partial<LoadedCharacter['state']>, awayMs: number | null = 1000): LoadedCharacter => {
+  const p = createPlayer(1, 'Late', 'warrior', 20, 0, 0, 0, zone('briarvale').collision);
+  p.zoneId = 'continent';
+  return { id: `c${Math.random()}`, name: 'Late', classId: 'warrior', lease: 'x', version: 1, rewards: [], awayMs, state: { ...captureState(p), hp: 50, ...over } };
+};
 
 describe('a saved place', () => {
   it('on a wall, in a river, in lava or in something solid: the nearest ground one gets away from, in every country', () => {
@@ -47,6 +52,21 @@ describe('a saved place', () => {
     expect(moved.length, moved.join('\n')).toBeLessThan(n / 50);
   }, 300_000);
 
+  it('where a dungeon lies under the open sky now: never within its rim, wherever he slept, and at a stone where there is no ground near', () => {
+    const rng = mulberry32(13), z0 = zone('continent'), w = z0.collision, bad: string[] = []; let n = 0, stones = 0;
+    for (const s of contSites()) for (const rim of s.rim ?? []) {
+      const xs = rim.map((p) => p[0]), zs = rim.map((p) => p[1]), x0 = Math.min(...xs) - 20, x1 = Math.max(...xs) + 20, z1 = Math.min(...zs) - 20, z2 = Math.max(...zs) + 20;
+      for (let i = 0; i < 80; i++) {
+        const x = x0 + rng() * (x1 - x0), z = z1 + rng() * (z2 - z1), at = sureGround(z0, x, z), way = (): string => `${s.id} ${x.toFixed(1)},${z.toFixed(1)} -> ${at ? `${at.x.toFixed(1)},${at.z.toFixed(1)}` : 'a stone'}`; n++;
+        if (at && at.x === x && at.z === z && swims(w, x, z) && !rimAt(x, z)) continue;
+        if (at && (rimAt(at.x, at.z) || !holds(w, at.x, at.z) || !getsAway(w, contRoadDistance, at.x, at.z))) bad.push(way());
+        if (at) continue; stones++;
+        const { player } = spawnCharacter(world, saved({ zone: 'continent', at: { x, z, yaw: 1 } })); if (rimAt(player.move.x, player.move.z) || !holds(w, player.move.x, player.move.z)) bad.push(way());
+      }
+    }
+    expect(bad).toEqual([]); if (n) expect(stones).toBeGreaterThan(3);
+  }, 300_000);
+
   it('at the bottom of a pit or a long crack: up on the rim; in the middle of a great one: nowhere near', () => {
     // A meadow with a hole of ten metres across, and a crack 300 m long and eight wide that is closed at both ends.
     // Far from every road there is.
@@ -67,12 +87,6 @@ describe('a saved place', () => {
 });
 
 describe('a saved character', () => {
-  const saved = (over: Partial<LoadedCharacter['state']>, awayMs: number | null = 1000): LoadedCharacter => {
-    const p = createPlayer(1, 'Late', 'warrior', 20, 0, 0, 0, zone('briarvale').collision);
-    p.zoneId = 'continent';
-    return { id: `c${Math.random()}`, name: 'Late', classId: 'warrior', lease: 'x', version: 1, rewards: [], awayMs, state: { ...captureState(p), hp: 50, ...over } };
-  };
-
   it('comes back beside the river that is there now, alive, and on his own feet', () => {
     const w = zone('continent').collision, rng = mulberry32(5);
     let n = 0;

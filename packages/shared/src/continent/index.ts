@@ -22,7 +22,7 @@ export { createLand, GROUND_CELL, WATER_KINDS, type LandMeta, type LayerMeta, ty
 
 let land: Land = STUB_LAND;
 /** Puts the real land in place of the made-up one. Once per process, before anybody asks. */
-export function installLand(l: Land): void { land = l; forgetCells(); forgetUnderland(); }
+export function installLand(l: Land): void { land = l; rimmed = null; forgetCells(); forgetUnderland(); }
 /** The land itself, for bulk questions (`sampleGrid`, rivers, lakes). */
 export const theLand = (): Land => land;
 export const landInstalled = (): boolean => land !== STUB_LAND;
@@ -37,9 +37,11 @@ export const contRoadDistance = (x: number, z: number): number => (isUnder(x) ? 
 export const contRoads = (): readonly RoadLine[] => land.roads;
 export const contSites = (): readonly Site[] => land.sites;
 export const siteById = (id: string): Site | undefined => land.sites.find((s) => s.id === id);
+/** The few sites with a rim: a login asks for some thousand places. */
+let rimmed: readonly Site[] | null = null;
 /** The dungeon under the open sky within whose rim a place lies. Nobody builds, camps or grows anything there but the dungeon itself. */
 export function rimAt(x: number, z: number): Site | null {
-  for (const s of land.sites) for (const rim of s.rim ?? []) {
+  for (const s of rimmed ??= land.sites.filter((q) => q.rim)) for (const rim of s.rim!) {
     let within = false; for (let i = 0, j = rim.length - 1; i < rim.length; j = i++) { const [ax, az] = rim[i]!, [bx, bz] = rim[j]!; if (az > z !== bz > z && x < ax + ((z - az) * (bx - ax)) / (bz - az)) within = !within; }
     if (within) return s;
   }
