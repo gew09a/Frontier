@@ -1,7 +1,9 @@
 import { TIER_SHEET, onSheet, sheetOf, trueX } from '../caves/under.ts';
 import type { Bounds, Collider, Floors } from '../world.ts';
-import { areaOf, bakeLand, cornerOf, sidesOf, type Land } from './land.ts';
-import type { DungeonDef, EdgeKind, FloorPiece, GateDef, Knot3, Pt, RoomDef } from './types.ts';
+import { theCountry } from './country.ts';
+import { areaOf, bakeLand, cornerOf, sidesOf, within, type Land } from './land.ts';
+import type { ScatterProp } from '../frontier/layout.ts';
+import type { DungeonDef, EdgeKind, FloorPiece, GateDef, Knot3, LiftDef, Pt, RoomDef } from './types.ts';
 
 /**
  * From land and convex pieces of floor to a place: one height per place and tier, walls along the common outline, and
@@ -47,6 +49,8 @@ export interface Tier {
   at(x: number, z: number): Spot | null;
 }
 export interface DungeonGround {
+  /** Trees and rocks of the country that stand in it (LandDef.country). */
+  readonly wild: readonly ScatterProp[];
   /** The ground first. */
   readonly tiers: readonly Tier[];
   readonly bounds: Bounds;
@@ -86,7 +90,7 @@ const PARAPET_H = 1.1, PARAPET_M = 0.4, KERB_H = 0.55, KERB_M = 0.3, ROCK_H = 4;
 /** The tiers of a dungeon in the order they are first named. */
 export const tierNames = (def: Pick<DungeonDef, 'floors' | 'lands'>): string[] => [...new Set([...(def.lands ?? []), ...def.floors].flatMap((q) => (q.tier ? [q.tier] : [])))];
 export function sheetOfTier(def: Pick<DungeonDef, 'floors' | 'lands'>, tier: string | undefined): number {
-  if (!tier) return 0;
+  if (!tier || tier === 'ground') return 0;
   const i = tierNames(def).indexOf(tier); if (i < 0) throw new Error(`unknown tier ${tier}`);
   return TIER_SHEET + i;
 }
@@ -365,7 +369,7 @@ function linesOf(t: Core, all: readonly Core[], rooms: Rooms, low: number): Line
   return { walls, ledges, lintels, drops, joins };
 }
 
-export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'props' | 'lands' | 'deeps'>, solid: (kind: string) => { r?: number; hx?: number; hz?: number; h: number } | null): DungeonGround {
+export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'lifts' | 'props' | 'lands' | 'deeps'>, solid: (kind: string) => { r?: number; hx?: number; hz?: number; h: number } | null): DungeonGround {
   const rooms = new Map(def.rooms.map((r) => [r.id, r])), cores = ['', ...tierNames(def)].map((id, i) => coreOf(def, id, i ? TIER_SHEET + i - 1 : 0, rooms));
   let low = Math.min(...def.floors.map((f) => Math.min(f.y, f.ramp?.y ?? f.y, f.rise ?? f.y)), ...(def.deeps ?? []).map((d) => d.y));
   for (const c of cores) for (const l of c.lands) for (const v of l.y) if (v < low) low = v;
@@ -420,13 +424,23 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'props' |
     height: (x, z) => heightOn(i, x, z), inside: c.inside,
     at(x, z) { const p = c.pieceAt(x, z), l = p ? null : c.landAt(x, z), k = l ? cornerOf(l, x, z) : 0; return p ? { y: c.height(x, z), room: rooms.get(p.def.room)!, paving: p.def.paving ?? null, land: null } : l ? { y: l.height(x, z), room: l.rooms[l.room[k]!]!, paving: l.pavings[l.paving[k]!]!, land: l } : null; },
   }));
-  const on = (x: number): number => { if (!many) return 0; const s = sheetOf(x); return s === 0 ? 0 : s - TIER_SHEET + 1; };
-  const roomAt = (wx: number, z: number): RoomDef | null => { const i = on(wx), c = cores[i], x = i ? trueX(wx) : wx; if (!c) return null; const p = c.pieceAt(x, z); if (p) return rooms.get(p.def.room)!; const l = c.landAt(x, z); return l ? l.rooms[l.room[cornerOf(l, x, z)]!]! : null; };
+  const on = (x: number): number => { if (!many && !def.lifts?.length) return 0; const s = sheetOf(x); return s === 0 ? 0 : s - TIER_SHEET + 1; };
+  // Behind the last of the tiers: the lifts, wherever they are at the moment (lifts.ts).
+  const liftAt = (i: number, x: number, z: number): LiftDef | null => { const l = def.lifts?.[i - cores.length]; return l && within(l.shape, x, z) ? l : null; };
+  const roomAt = (wx: number, z: number): RoomDef | null => { const i = on(wx), c = cores[i], x = i ? trueX(wx) : wx; if (!c) { const l = liftAt(i, x, z); return l ? rooms.get(l.room)! : null; } const p = c.pieceAt(x, z); if (p) return rooms.get(p.def.room)!; const l = c.landAt(x, z); return l ? l.rooms[l.room[cornerOf(l, x, z)]!]! : null; };
+  // What grows in the country, where the dungeon is a piece of it and nobody has built on it.
+  const wild: ScatterProp[] = [], built: Collider[] = [];
+  for (const l of def.lands ?? []) if (l.country?.grows && !l.tier) {
+    const c = theCountry(`the land of ${l.room}`), box = l.outline.reduce((b, [x, z]) => [Math.min(b[0]!, x), Math.min(b[1]!, z), Math.max(b[2]!, x), Math.max(b[3]!, z)], [Infinity, Infinity, -Infinity, -Infinity]), all = c.stands(box[0]!, box[1]!, box[2]!, box[3]!), land = cores[0]!;
+    const here = (x: number, z: number, r: number): boolean => land.landAt(x, z)?.def === l && !l.country!.cleared?.some((s) => within(s, x, z)) && [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([dx, dz]) => land.pieceAt(x + dx!, z + dz!) === null);
+    for (const p of all.scatter) if (here(p.x, p.z, p.r)) wild.push(p);
+    for (const q of all.colliders) if (here(q.x, q.z, 0)) built.push(q);
+  }
   return {
-    tiers, bounds, walls: lines[0]!.walls, ledges: lines[0]!.ledges, lintels: lines[0]!.lintels, pieces: def.floors, roomAt,
+    wild, tiers, bounds, walls: lines[0]!.walls, ledges: lines[0]!.ledges, lintels: lines[0]!.lintels, pieces: def.floors, roomAt,
     floors: { sheets: cores.map((c) => c.sheet), bounds: cores.map((c) => c.bounds), shift, near: (x, z) => (many ? bitsAt(x, z) : 1), height: (n, x, z) => cores[n]!.height(x, z) },
     height: (x, z) => { const i = on(x); return i ? (cores[i] ? heightOn(i, trueX(x), z) : low) : heightOn(0, x, z); },
-    inside: (x, z) => { const i = on(x); return i ? cores[i]?.inside(trueX(x), z) ?? false : cores[0]!.inside(x, z); },
+    inside: (x, z) => { const i = on(x); return i ? cores[i]?.inside(trueX(x), z) ?? liftAt(i, trueX(x), z) !== null : cores[0]!.inside(x, z); },
     soil: (wx, z) => {
       const i = on(wx), c = cores[i], x = i ? trueX(wx) : wx; if (!c) return low;
       const l = c.landAt(x, z) ?? c.lands.find((q) => x > q.minX && z > q.minZ && x < q.minX + (q.cols - 1) * q.cell && z < q.minZ + (q.rows - 1) * q.cell);
@@ -438,7 +452,7 @@ export function buildGround(def: Pick<DungeonDef, 'floors' | 'rooms' | 'props' |
       if (!s) return [];
       const y = (q.lift ?? 0) + heightOn(on(x), q.x, q.z);
       return [s.r !== undefined ? { k: 'circle', y, x, z: q.z, r: s.r * k, h: s.h * k, tag: q.kind } : { k: 'box', y, x, z: q.z, hx: s.hx! * k, hz: s.hz! * k, yaw: q.yaw ?? 0, h: s.h * k, tag: q.kind }];
-    }), ...lines.flatMap((l, i) => l.walls.map((w) => { const c = wallCollider(w); return i ? { ...c, x: onSheet(c.x, cores[i]!.sheet) } : c; }))],
+    }), ...wild.filter((p) => p.r > 0).map((p): Collider => ({ k: 'circle', y: heightOn(0, p.x, p.z), x: p.x, z: p.z, r: p.r, h: p.h, tag: p.kind })), ...built.map((c) => ({ ...c, y: heightOn(0, c.x, c.z) })), ...lines.flatMap((l, i) => l.walls.map((w) => { const c = wallCollider(w); return i ? { ...c, x: onSheet(c.x, cores[i]!.sheet) } : c; }))],
   };
 }
 

@@ -9,6 +9,7 @@ import { intern } from '../interact.ts';
 import { whoIs } from '../party/parties.ts';
 import { changePurse } from '../purse.ts';
 import { lead } from './falls.ts';
+import { board } from './rides.ts';
 import type { DungeonLife } from './life.ts';
 import { chestOf } from './loot.ts';
 import { happen, tellAll } from './script.ts';
@@ -72,7 +73,7 @@ function act(life: DungeonLife, p: PlayerEntity, f: FixtureDef): void {
     life.used.add(f.id);
     if (life.zone.players.size > 1) tellAll(life, `${p.name}: ${f.name}.`);
   }
-  if (f.leads) lead(life, p, f);
+  if (f.rides) board(life, p, f); else if (f.leads) lead(life, p, f);
   if (f.aura) applyAura(zone, p, f.aura, snapshotAttacker(p), zone.now);
   life.version++;
   happen(life, `use:${f.id}`, null, f.again);

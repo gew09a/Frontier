@@ -1,4 +1,4 @@
-import { DUNGEONS, groundOf, isWet, poolLevel, trapPhase, type WireDungeon } from '@frontier/shared';
+import { DUNGEONS, groundOf, isWet, poolLevel, trapNow, type WireDungeon } from '@frontier/shared';
 import type { GameContext } from '../contracts.ts';
 import { outOfDoors } from './ambience.ts';
 import type { SoundName } from './bank.ts';
@@ -54,7 +54,7 @@ export function createHall(ctx: GameContext, mix: Mixer, random: () => number = 
     for (const t of DUNGEONS[d.id].traps) {
       if (Math.abs(t.x - x) + Math.abs(t.z - z) > TRAP_M || (t.until?.startsWith('use:') && d.used.includes(t.until.slice(4)))) continue;
       const since = now - d.startedAt, round = Math.floor((since - t.offsetMs) / t.everyMs);
-      if (hissed.get(t.id) === round || !trapPhase(t, since).on) continue;
+      if (hissed.get(t.id) === round || !trapNow(DUNGEONS[d.id], t, d, now).on) continue;
       hissed.set(t.id, round);
       mix.play('jet_hiss', { at: at(t.x, t.z), prio: 2 });
     }

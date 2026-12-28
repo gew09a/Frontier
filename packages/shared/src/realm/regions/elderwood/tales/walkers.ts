@@ -21,7 +21,7 @@ export const WALKERS: Readonly<Record<string, TaleDraft>> = {
   },
   home_soil: {
     level: 19, name: 'The Right Side of the Bed', giver: 'wenna', after: ['clay', 'asked_and_answered'], weight: 1.3,
-    text: 'Everybody thinks it\'s rage. They\'ve had their light let out, and they go toward anything that\'s got some. You.\n\nThis is dirt from home. When one\'s nearly beaten, get some on its roots. Four, up at the Stumps.',
+    text: 'Those oaks that walk. Everybody thinks it\'s rage. They\'ve had their light let out, and they go toward anything that\'s got some. You.\n\nThis is dirt from home. When one\'s nearly beaten, get some on its roots. Four, up at the Stumps.',
     calls: 'Not in the face! They\'ve got faces, sort of! Don\'t look for them!',
     wait: 'Not in the face. They\'ve got faces, sort of. Don\'t look for them.',
     done: 'I heard it from here. That long creak. Four times.\n\nThey won\'t live. But they\'ll come down in one piece, and by the second summer there\'ll be foxgloves in them. I\'ve got the seed for it somewhere. I\'ve had it years.',
@@ -29,7 +29,7 @@ export const WALKERS: Readonly<Record<string, TaleDraft>> = {
   },
   mother_of_rows: {
     level: 19, name: 'The First Tap', giver: 'wenna', after: ['home_soil'], hard: true, group: 2, weight: 1.8,
-    text: 'There\'s no dirt for her. Every tree in the Rows was seeded off her. They put the first tap in her.\n\nShe\'s got as far as the Stumps. I\'ve sat here all night trying to think of something else.',
+    text: 'There\'s no dirt for the Mother of the Rows. Every tree there was seeded off her. They put the first tap in her.\n\nShe\'s got as far as the Stumps. I\'ve sat here all night trying to think of something else.',
     calls: 'Mind her feet! I\'ll say thank you now, I\'ll not be nice about it after!',
     wait: 'She used to have an owl. If you see an owl, tell it.',
     done: 'Give me the tap. The first one, the brass. She dropped something when she fell? That\'s a seed. She\'d got a. She was holding on to a seed.\n\nGo away. No, come back. Here\'s a spade. You dig, I\'ll swear at it.',
@@ -37,9 +37,9 @@ export const WALKERS: Readonly<Record<string, TaleDraft>> = {
   },
   turn_it_off: {
     level: 19, name: 'Whistling', giver: 'wenna', after: ['clay', 'signed'], hard: true, group: 3, weight: 1.8,
-    text: 'Nobody goes near the Heart, it\'s manners, so nobody saw. They\'re in there pumping.\n\nThere\'s a man called Ames on the main valve, and he\'s put up rules about the stairs. I want it off. Bring two friends.',
-    calls: 'Lefty loosey! And stop him whistling, you can hear it through the bark!',
-    wait: 'Lefty loosey. If it\'s hot, use his sleeve.',
+    text: 'Nobody goes near the Heart, it\'s manners, so nobody saw. The Company\'s in there, pumping.\n\nThere\'s a man called Ames on the main valve, and he\'s put up rules about the stairs. I want that valve shut. Bring two friends.',
+    calls: 'Righty tighty! And stop him whistling, you can hear it through the bark!',
+    wait: 'Righty tighty. If it\'s hot, use his sleeve.',
     done: 'It\'s stopped. That thump. It\'d gone on so long I thought it was hers.\n\nThere\'s something else, though. Higher up. I\'d have said it was the wind. But the wind goes in and out. That\'s only going in.',
     goals: [kill('ames', 1, 'Head Tapper Ames slain', 'heart_ground', { inside: 'hollow_heart' })], pay: { gear: ['head', 'legs', 'weapon'], rarity: 'rare' },
   },

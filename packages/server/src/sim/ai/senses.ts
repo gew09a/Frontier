@@ -40,7 +40,7 @@ export function lookForPrey(zone: Zone, e: EnemyEntity): void {
   if (e.mild || zone.players.size === 0 || (zone.tick + e.id) % LOOK_EVERY_TICKS !== 0) return;
   // In a dungeon, and on the training ground, the packs stand as close together as their author meant them to be pulled.
   const asPlaced = zone.dungeon !== null || zone.def.closePacks === true;
-  const close = e.march?.yard ? Math.max(PLUNDER_AGGRO_M, e.def.aggroRadius) : e.def.aggroRadius, most = asPlaced ? close : Math.max(close, aggroReach(e.def, e.level, 1));
+  const close = e.march?.yard ? Math.max(PLUNDER_AGGRO_M, e.def.aggroRadius) : e.notice ?? e.def.aggroRadius, most = asPlaced ? close : Math.max(close, aggroReach(e.def, e.level, 1));
   if (e.nearest > most + NOBODY_NEAR_M) return;
   // On and beside a road (realm/quiet.ts) nobody looks for trouble who has not been sent: a patrol that crosses it looks ahead, and whoever has run after a boar as far as this has the boar in his head.
   if (zone.realm && !asPlaced && (!e.march || e.march.patrol) && !(e.slot && 'hold' in e.slot.spawn) && isQuiet(e.move.x, e.move.z)) return;
@@ -50,11 +50,11 @@ export function lookForPrey(zone: Zone, e: EnemyEntity): void {
   let best: PlayerEntity | null = null, bestD = Infinity;
   for (const o of around(zone, e.move.x, e.move.z, most, near)) {
     // Freshly risen players are left alone until they start something.
-    if (o.kind !== 'player' || o.state === 'dead' || o.mods.taken <= 0 || isAloft(o) || o.own?.unnoticed || inTown(zone, o.move.x, o.move.z)) continue;
+    if (o.kind !== 'player' || o.state === 'dead' || o.mods.taken <= 0 || isAloft(o) || o.own?.unnoticed || zone.dungeon?.hidden.has(o.id) || o.aboard || inTown(zone, o.move.x, o.move.z)) continue;
     if (garrison && contRoadDistance(o.move.x, o.move.z) < ON_ROAD_M) continue;
     const d = distance(e, o);
     if (!asPlaced && !e.march?.yard && d > Math.min(ear, aggroReach(e.def, e.level, o.level))) continue;
-    if (d < bestD && canSee(zone, e, o) && (d <= e.def.aggroRadius || !besidePerson(zone, o))) { best = o; bestD = d; }
+    if (d < bestD && canSee(zone, e, o) && (d <= close || !besidePerson(zone, o))) { best = o; bestD = d; }
   }
   if (best) addThreatTo(zone, e, best.id, 1);
 }
@@ -69,12 +69,12 @@ export function currentFoe(zone: Zone, e: EnemyEntity): PlayerEntity | null {
   e.ai.quits = null;
   const id = selectTarget(
     e.threat, zone.now,
-    (pid) => { const p = livingPlayer(zone, pid); return p !== null && !isAloft(p) && !p.own?.unnoticed && (zone.dungeon?.within(e, p) ?? true); },
+    (pid) => { const p = livingPlayer(zone, pid); return p !== null && !isAloft(p) && !p.own?.unnoticed && !p.aboard && (zone.dungeon?.within(e, p) ?? true); },
     (pid) => edgeDistance(e, zone.players.get(pid)!) <= MELEE_REACH,
   );
   if (id === null) return null;
   const out = Math.hypot(trueDx(e.home.x, e.move.x), e.move.z - e.home.z);
-  if (zone.dungeon) { if (out > e.def.leashRadius) return quit(e, 'far'); } else {
+  if (zone.dungeon) { if (out > e.def.leashRadius + e.far) return quit(e, 'far'); } else {
     const { soft, hard } = leashOf(e.def);
     if (out > hard || (out > soft && zone.now - Math.max(e.ai.provokedAt, e.ai.usefulAt) > LOSES_INTEREST_MS)) return quit(e, 'far');
   }
