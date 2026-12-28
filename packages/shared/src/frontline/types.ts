@@ -33,11 +33,14 @@ export interface WayDef { a: NodeId; b: NodeId; points: readonly (readonly [x: n
 export interface WildDef extends Spot { id: string; kind: 'den' | 'cache' | 'ruin' | 'rift'; near: NodeId; r: number }
 /** What stands by a road from before the war, halfway between two nodes. `kind`: of the building kit. */
 export interface WaysideDef { a: NodeId; b: NodeId; kind: string; s?: number }
+/** A piece of a land with a light, a ground and growth of its own. Its id stands in land.json and in people's stores: never use one again for something else. */
+export interface CountryDef { id: string; name: string; levels: readonly [number, number]; blurb: string }
 /** One land: a map and a list (lands/). */
 export interface LandDef {
   id: LandId; name: string; /** One line that somebody says about it. */ blurb: string;
   /** Whose land it is: what one calls them. */ people: string;
   /** Levels of theirs by ring; without it as in the first land. */ levels?: readonly [number, number, number, number, number]; /** How ready they are when nobody has woken them yet, as a tier of alert. */ least?: 0 | 1 | 2 | 3;
+  countries: readonly CountryDef[];
   nodes: readonly NodeDef[]; /** Between its own nodes. */ ways: readonly WayDef[]; wilds: readonly WildDef[]; wayside: readonly WaysideDef[];
   /** Ways out of it: `a` is a node of this land, `b` one of another. Told once, by the land that lies nearer to the portal. */ gates: readonly WayDef[];
 }

@@ -1,32 +1,33 @@
-import { LAID, LAID_SPOTS, LAID_WAYS } from '../laid.ts';
 import type { LandDef } from '../types.ts';
-import { laying } from './laying.ts';
+import { land } from './laying.ts';
 
-/** The Far Shore: where the portal stands. Nine nodes, and for each what it is called, what it gives and what one knows it by. */
-const { node, ways, wild, wayside } = laying('shore', LAID, (n) => `n${n}`);
-export const SHORE: LandDef = {
+/** The Far Shore: where the portal stands. */
+export const SHORE: LandDef = land({
   id: 'shore', name: 'The Far Shore', blurb: 'Somebody else\'s country, and we came through the wall of it.', people: 'the Vhar',
+  // Six countries on one piece of land, each with a light, a ground and growth of its own.
+  countries: [
+    { id: 'f_strand', name: 'The Black Strand', levels: [12, 13], blurb: 'Where we came ashore, if one can call a hole in the air a shore.' },
+    { id: 'f_longgrass', name: 'The Long Grass', levels: [12, 15], blurb: 'Grass to the shoulder, red in the evening. Something walks in it that is not the wind.' },
+    { id: 'f_bellows', name: 'The Bellows', levels: [14, 16], blurb: 'The ground breathes here, and they have built their forges on its breath.' },
+    { id: 'f_underbough', name: 'Underbough', levels: [14, 16], blurb: 'Trees one would have to walk around, if there were time to walk around them.' },
+    { id: 'f_shoulder', name: 'The Shoulder', levels: [16, 18], blurb: 'Two gates in one mountain. They hold both.' },
+    { id: 'f_seat', name: 'The High Seat', levels: [18, 19], blurb: 'Their warlords sit here, under a mountain that has forgotten how to fall.' },
+  ],
   nodes: [
-    node(0, 'threshold', { name: 'Threshold', blurb: 'There is a hole in the air here, and our whole world is on the wrong side of it.', ring: 0, good: 'salt', mark: 'portal' }),
-    node(1, 'gullstair', { name: 'Gull Stair', blurb: 'They watch the sea from up here. They were looking the wrong way.', ring: 1, good: 'stone', mark: 'great_horns' }),
-    node(2, 'redmeadow', { name: 'Red Meadow', blurb: 'It was red before we came. Nobody is going to believe that.', ring: 1, good: 'hides', mark: 'rib_pair' }),
-    node(3, 'bellows', { name: 'The Bellows', blurb: 'Fire comes out of the ground by itself, so they never had to learn to be careful with it.', ring: 2, good: 'iron', mark: 'stacked_hearths' }),
-    node(4, 'underbough', { name: 'Underbough', blurb: 'Six men went round one of the trees to see how thick it is. They were back for supper.', ring: 2, good: 'timber', mark: 'giant' }),
-    node(5, 'longbridge', { name: 'Longbridge', blurb: 'One bridge, and it is theirs. Whoever has it eats.', ring: 2, good: 'grain', mark: 'barge_scale' }),
-    node(6, 'windgate', { name: 'Windgate', blurb: 'The upper gate. The wind has been trying to get through it for longer than we have.', ring: 3, good: 'horn', mark: 'north_stones' }),
-    node(7, 'coldlantern', { name: 'Cold Lantern', blurb: 'There is a light in it at night. Nobody has ever seen one of them light it.', ring: 3, good: 'herbs', mark: 'cape_light' }),
-    node(8, 'highseat', { name: 'The High Seat', blurb: 'Eight warlords and one chair. That is how we knew they could be beaten.', ring: 4, good: 'iron', mark: 'stone_chair' }),
+    { name: 'Threshold', blurb: 'There is a hole in the air here, and our whole world is on the wrong side of it.', ring: 0, good: 'salt', mark: 'portal' },
+    { name: 'Gull Stair', blurb: 'They watch the sea from up here. They were looking the wrong way.', ring: 1, good: 'stone', mark: 'great_horns' },
+    { name: 'Red Meadow', blurb: 'It was red before we came. Nobody is going to believe that.', ring: 1, good: 'hides', mark: 'rib_pair' },
+    { name: 'The Bellows', blurb: 'Fire comes out of the ground by itself, so they never had to learn to be careful with it.', ring: 2, good: 'iron', mark: 'stacked_hearths' },
+    { name: 'Underbough', blurb: 'Six men went round one of the trees to see how thick it is. They were back for supper.', ring: 2, good: 'timber', mark: 'giant' },
+    { name: 'Longbridge', blurb: 'One bridge, and it is theirs. Whoever has it eats.', ring: 2, good: 'grain', mark: 'barge_scale' },
+    { name: 'Windgate', blurb: 'The upper gate. The wind has been trying to get through it for longer than we have.', ring: 3, good: 'horn', mark: 'north_stones' },
+    { name: 'Cold Lantern', blurb: 'There is a light in it at night. Nobody has ever seen one of them light it.', ring: 3, good: 'herbs', mark: 'cape_light' },
+    { name: 'The High Seat', blurb: 'Eight warlords and one chair. That is how we knew they could be beaten.', ring: 4, good: 'iron', mark: 'stone_chair' },
   ],
-  // In the order of their numbers.
-  ways: ways(['threshold', 'gullstair', 'redmeadow', 'bellows', 'underbough', 'longbridge', 'windgate', 'coldlantern', 'highseat'], LAID_WAYS),
-  wilds: [
-    wild('w_grass_den', 'den', 5, LAID_SPOTS.den_grass, 2.4), wild('w_shoulder_den', 'den', 7, LAID_SPOTS.den_shoulder, -1.2), wild('w_cache', 'cache', 3, LAID_SPOTS.cache, 0), wild('w_ruin', 'ruin', 4, LAID_SPOTS.ruin, 0.6),
-    wild('w_rift_strand', 'rift', 0, LAID_SPOTS.rift_strand, 0), wild('w_rift_grass', 'rift', 2, LAID_SPOTS.rift_grass, 0), wild('w_rift_bough', 'rift', 4, LAID_SPOTS.rift_bough, 0),
-  ],
-  // Halfway along every road stands one thing from before the war that one remembers the road by.
-  wayside: wayside([
+  wilds: [['den_grass', 'den', 5, 2.4], ['den_shoulder', 'den', 7, -1.2], ['cache', 'cache', 3], ['ruin', 'ruin', 4, 0.6], ['rift_strand', 'rift', 0], ['rift_grass', 'rift', 2], ['rift_bough', 'rift', 4]],
+  wayside: [
     [0, 1, 'wreck_prow', 1.5], [0, 2, 'tusk_pair'], [1, 2, 'colossus_feet'], [1, 3, 'obelisk', 1.2], [2, 4, 'threaded_rock'], [2, 5, 'antler_seat'], [3, 5, 'horn_arch'],
     [3, 6, 'hammer_rock'], [4, 5, 'seated_giant'], [4, 7, 'moss_chair'], [5, 7, 'verse_cairn'], [6, 7, 'helmet_nest'], [6, 8, 'hung_stones'], [7, 8, 'wall_throne'],
-  ]),
-  gates: [],
-};
+    [8, 'larder.0', 'broken_tower'],
+  ],
+}, (n) => `n${n}`);
