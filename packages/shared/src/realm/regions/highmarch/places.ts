@@ -50,7 +50,7 @@ export const AREAS: Readonly<Record<string, AreaDraft>> = {
     grounds: ['cairns*4', 'stone_row*2', 'burial', 'posts'],
   },
   summer_grass: {
-    name: 'The Summer Grass', blurb: 'Up to the knee, and full of flowers nobody will admit to having noticed.', levels: [22, 23], at: by('founding#3', 'sw', 110, { want: 'flat', within: 70 }), r: 185, every: 42,
+    name: 'The Summer Grass', blurb: 'Up to the knee, and full of flowers nobody will admit to having noticed.', levels: [22, 23], at: by('founding#3', 'sw', 100, { want: 'flat', within: 70 }), r: 185, every: 42,
     packs: [{ who: ['shaggy_bull'], share: 3 }, { who: ['royal_stag', 'royal_stag'], share: 2 }, { who: ['hill_bear'], share: 3 }, { who: ['scree_wolf', 'scree_wolf', 'scree_wolf'], share: 2 }],
     grounds: ['summer_huts*2', 'dew_pond', 'sheepfold', 'clan_camp', 'wind_cross'],
   },
