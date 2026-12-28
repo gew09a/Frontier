@@ -3,16 +3,16 @@ import type { GoodDraft, SpoilsDraft, ThingDraft, VendorDraft } from '../../draf
 
 export const THINGS: Readonly<Record<string, ThingDraft>> = {
   // ── The Haven ──
-  keg: { name: 'Stranded Keg', verb: 'Roll it out', doing: 'Rolling it out', look: 'powder_keg', area: 'wrack_line', n: 3, want: 'shore' },
-  roof_rope: { name: 'Roof Rope', verb: 'Haul it tight', doing: 'Hauling, with a foot on the wall', look: 'wolf_snare', area: 'haven', n: 9, at: by('haven', { within: 58 }), apart: 13, ms: 2200 },
-  green_glass: { name: 'Green Sea Glass', verb: 'Pick it up', doing: 'Holding it to the light', look: 'moonpetal', area: 'wrack_line', n: 9, want: 'shore', apart: 16 },
-  ballast_stone: { name: 'Round Stone', verb: 'Heft it', doing: 'Guessing at the weight', look: 'restless_grave', area: 'goat_rigs', n: 2, ms: 2000 },
-  scurvy_grass: { name: 'Scurvy Grass', verb: 'Pick it', doing: 'Picking the small leaves', look: 'moonpetal', area: 'gull_camp', n: 9, apart: 20 },
+  keg: { name: 'Stranded Keg', verb: 'Roll it out', doing: 'Rolling it out', look: 'powder_keg', area: 'wrack_line', n: 2, want: 'shore' },
+  roof_rope: { name: 'Roof Rope', verb: 'Haul it tight', doing: 'Hauling, with a foot on the wall', look: 'roof_rope', area: 'haven', n: 9, at: by('haven', { within: 58 }), apart: 13, ms: 2200 },
+  green_glass: { name: 'Green Sea Glass', verb: 'Pick it up', doing: 'Holding it to the light', look: 'sea_glass', area: 'wrack_line', n: 9, want: 'shore', apart: 16 },
+  ballast_stone: { name: 'Round Stone', verb: 'Heft it', doing: 'Guessing at the weight', look: 'round_stones', area: 'goat_rigs', n: 2, ms: 2000 },
+  scurvy_grass: { name: 'Scurvy Grass', verb: 'Pick it', doing: 'Picking the small leaves', look: 'scurvy_grass', area: 'gull_camp', n: 9, apart: 20 },
   // ── The cliffs ──
-  bonxie_nest: { name: 'Bonxie\'s Nest', verb: 'Take one egg', doing: 'Leaving two', look: 'egg_sac', area: 'gull_camp', n: 3 },
-  harpy_nest: { name: 'Harpy Nest', verb: 'Go through the lining', doing: 'Unpicking it', look: 'egg_sac', area: 'needles', n: 2, ms: 2400 },
+  bonxie_nest: { name: 'Bonxie\'s Nest', verb: 'Take one egg', doing: 'Leaving two', look: 'gull_nest', area: 'gull_camp', n: 3 },
+  harpy_nest: { name: 'Harpy Nest', verb: 'Go through the lining', doing: 'Unpicking it', look: 'letter_nest', area: 'needles', n: 2, ms: 2400 },
   // ── Thursday's wreck ──
-  dry_blanket: { name: 'Folded Blankets', verb: 'Look underneath', doing: 'Lifting the corner', look: 'supply_crate', area: 'wreckers_beach', n: 2 },
+  dry_blanket: { name: 'Folded Blankets', verb: 'Look underneath', doing: 'Lifting the corner', look: 'tarpaulin', area: 'wreckers_beach', n: 2 },
   tar_barrel: { name: 'Barrel of Best Tar', verb: 'Bung it and roll it', doing: 'Rolling it off', look: 'powder_keg', area: 'deep_mouth', n: 2, ms: 2200 },
   oil_keg: { name: 'Keg of Lamp Oil', verb: 'Shoulder it', doing: 'Getting under it', look: 'powder_keg', area: 'tarpot', n: 2, ms: 2000 },
   folded_things: { name: 'Sea Chest', verb: 'Lift the lid', doing: 'Looking, not touching', look: 'storehouse_chest', area: 'bone_yard', n: 3 },
@@ -20,11 +20,11 @@ export const THINGS: Readonly<Record<string, ThingDraft>> = {
   light_grave: { name: 'Well-Kept Grave', verb: 'Lift one end', doing: 'Lifting. It comes up easily', look: 'restless_grave', area: 'salt_chapel', n: 3, ms: 2600 },
   cold_lamp: { name: 'Lamp, Gone Out', verb: 'Light it again', doing: 'Shielding the match', look: 'ember_brazier', area: 'blowhole', n: 3, ms: 2200 },
   // ── Cold Skerry ──
-  kale: { name: 'Mr Thole\'s Kale', verb: 'Cover it over', doing: 'Tucking it in', look: 'seed_sack', area: 'drowned_stair', n: 9, at: by('skerrow_landmark_2', 'n', 30, { within: 55 }), apart: 8 },
+  kale: { name: 'Mr Thole\'s Kale', verb: 'Cover it over', doing: 'Tucking it in', look: 'kale_head', area: 'drowned_stair', n: 9, at: by('skerrow_landmark_2', 'n', 30, { within: 55 }), apart: 8 },
   // ── The lights ──
-  cape_lamp: { name: 'The Old Lamp', verb: 'Light it', doing: 'Trimming the wick', look: 'ember_brazier', area: 'cape', n: 1, at: by('skerrow_ruin_1', { within: 30 }), ms: 2600, back: 90 },
-  sky_glass: { name: 'Finger of Sky Glass', verb: 'Snap it off', doing: 'Working it loose', look: 'wolf_snare', area: 'glass_sands', n: 3 },
-  storm_bottle: { name: 'Stoppered Bottle', verb: 'Read the label', doing: 'Holding it well away', look: 'fishing_net', area: 'glass_sands', ms: 2000 },
+  cape_lamp: { name: 'The Old Lamp', verb: 'Light it', doing: 'Trimming the wick', look: 'old_lamp', area: 'cape', n: 1, at: by('skerrow_ruin_1', { within: 30 }), ms: 2600, back: 90 },
+  sky_glass: { name: 'Finger of Sky Glass', verb: 'Snap it off', doing: 'Working it loose', look: 'glass_finger', area: 'glass_sands', n: 3 },
+  storm_bottle: { name: 'Stoppered Bottle', verb: 'Read the label', doing: 'Holding it well away', look: 'weather_bottle', area: 'glass_sands', ms: 2000 },
 };
 
 export const GOODS: Readonly<Record<string, GoodDraft>> = {

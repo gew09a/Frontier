@@ -79,7 +79,7 @@ describe('two of a party, and what one of them does for a quest that both have',
   });
   it('decides nothing for the other, where one of several is enough', () => {
     // Nobody has written one with a thing yet: that is no reason to decide it for his friend on the day somebody does.
-    const lamp = { t: 'use', thing: 'fern_print', count: 1, label: 'The lamp lit', area: 'larkwell' } as Goal<'use'>;
+    const { or: _or, mark: _mark, ...lamp } = quest('use', isShared).g;
     expect([isShared(lamp), isShared({ ...lamp, or: 'lamp', mark: 'lit' }), isShared({ ...lamp, mark: 'lit' })]).toEqual([true, false, false]);
     for (const d of Object.values(TALES)) for (const g of d.goals) if (g.or !== undefined || g.mark !== undefined) expect(isShared(g), d.id).toBe(false);
   });
