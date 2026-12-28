@@ -39,7 +39,8 @@ export interface Models {
   dispose(): void;
 }
 
-interface Batch { kind: KitId; mesh: QuickBatch | null; near: number[]; far: number[]; room: number; items: Set<Thing>; /** When it was last needed, in refreshes. */ used: number; vertices: number }
+interface Batch { kind: KitId; mesh: QuickBatch | null; near: number[]; far: number[]; room: number; items: Set<Thing>; /** When it was last needed, in refreshes. */ used: number; vertices: number;
+  /** Its shapes for far off, as long as that is all there is of it: carved houses (kit/modelled) have thirty times the corners close by, and most stand where nobody ever sees them. */ plain: THREE.BufferGeometry[] | null }
 /** Batches nobody needs are kept until there are more than this many of them, or more vertices than that. */
 const IDLE = 10, MOST_VERTICES = 4_200_000;
 /** Whatever is gone from view this near is a small thing: a bench, a barrel, a string of flags. */
@@ -49,6 +50,8 @@ type Sort = 'built' | 'large' | 'tree' | 'strewn' | 'room';
 
 const M = new THREE.Matrix4(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), E = new THREE.Euler(0, 0, 0, 'YXZ'), C = new THREE.Color();
 
+/** So many metres before it is seen in full its full shape is ordered: at a gallop that is four seconds. */
+const AHEAD_M = 70;
 /** Kinds whose shapes are being cast at once: what is nearest comes first, so few enough that it still can. */
 const AT_ONCE = 5;
 
@@ -85,27 +88,39 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
   };
   /** Shapes on their way: the kinds they belong to, and those of which every shape has come. */
   const casting = new Set<Batch>(), ready: { b: Batch; near: THREE.BufferGeometry[]; far: THREE.BufferGeometry[] }[] = [];
+  /** How many metres it still is until the nearest of a kind has to be there in full. */
+  const until_ = (b: Batch): number => { let best = Infinity; for (const t of b.items) { const d = Math.hypot(t.x - sight.x, t.z - sight.z) - t.lod * shares[t.sort][0]; if (d < best) best = d; } return best; };
   const order = (b: Batch): void => {
-    const n = KIT[b.kind].variants, near: THREE.BufferGeometry[] = [], far: THREE.BufferGeometry[] = []; let left = n * 2; casting.add(b);
-    for (let v = 0; v < n; v++) for (const d of [0, 1] as const) foundry.cast(b.kind, v, d, (g) => { (d ? far : near)[v] = g; if (--left === 0) { casting.delete(b); ready.push({ b, near, far }); } });
+    const n = KIT[b.kind].variants, near: THREE.BufferGeometry[] = [], far: THREE.BufferGeometry[] = b.plain ?? [], which = b.plain ? [0] as const : foundry.carving && until_(b) > AHEAD_M ? [1] as const : [0, 1] as const; let left = n * which.length; casting.add(b);
+    for (let v = 0; v < n; v++) for (const d of which) foundry.cast(b.kind, v, d, (g) => { (d ? far : near)[v] = g; if (--left === 0) { casting.delete(b); ready.push({ b, near, far }); } });
+  };
+  /** Somebody comes nearer to what has only its far shape. Not looked at in every picture, except while he still waits to be let in; `lacking`: so many he already sees too well. */
+  let looked = 0, lacking = 0;
+  const approach = (now: boolean): void => {
+    if (!foundry.carving || (++looked % 12 && !now)) return; lacking = 0;
+    for (const b of batches.values()) { if (!b.plain || !b.items.size) continue; const m = until_(b); if (m < 0) lacking++; if (m >= AHEAD_M || !b.mesh || casting.has(b) || casting.size >= AT_ONCE || ready.some((r) => r.b === b)) continue; order(b); }
   };
   /** How far off the nearest of a kind stands, as a share of how far it is seen: who is missed most is made first, and what he looks at before what lies behind him. */
   const missed = (b: Batch): number => { let best = Infinity; for (const t of b.items) { const d = waitsFor(t.x - sight.x, t.z - sight.z) / (Math.abs(t.hide) || 1); if (d < best) best = d; } return best; };
   function* make(b: Batch, near: THREE.BufferGeometry[], far: THREE.BufferGeometry[]): Steps<void> {
-    const n = KIT[b.kind].variants; let verts = 0, idx = 0;
+    const n = KIT[b.kind].variants, only = near.length === 0, was = b.mesh; let verts = 0, idx = 0;
     for (const g of [...near, ...far]) { verts += g.getAttribute('position').count; idx += g.index!.count; }
-    b.room = Math.max(24, b.items.size + 16); b.vertices = verts;
+    b.room = Math.max(24, b.items.size + 16); const nears: number[] = [], fars: number[] = [];
     const mesh = new QuickBatch(b.room, verts, idx, toonBatchMaterial());
     mesh.name = `things-${b.kind}`; mesh.customDepthMaterial = structureDepthMaterial(); mesh.castShadow = mesh.receiveShadow = true;
     yield 0;
-    for (const g of near) { b.near.push(mesh.addGeometry(g)); g.dispose(); yield 0; }
-    for (const g of far) { b.far.push(mesh.addGeometry(g)); g.dispose(); yield 0; }
-    for (let v = 0; v < n; v++) mesh.rougher.set(b.near[v]!, b.far[v]!);
-    mesh.complete(); b.mesh = mesh; stats.vertices += verts; stats.kinds++;
+    for (const g of near) { nears.push(mesh.addGeometry(g)); g.dispose(); yield 0; }
+    for (const g of far) { fars.push(mesh.addGeometry(g)); if (!only) g.dispose(); yield 0; }
+    if (!only) for (let v = 0; v < n; v++) mesh.rougher.set(nears[v]!, fars[v]!);
+    // Carved, its corners weigh so much that they need not lie in both memories; until something new comes only the card has to know them.
+    mesh.complete(PLAIN || foundry.carving);
+    if (was) { was.removeFromParent(); was.dispose(); stats.vertices -= b.vertices; stats.kinds--; }
+    b.near = only ? fars : nears; b.far = fars; b.plain = only ? far : null; b.mesh = mesh; b.vertices = verts; stats.vertices += verts; stats.kinds++;
     // Drawn empty it would ask for a shader without the brightness of single things, and nobody ever needs that one again.
     mesh.visible = false;
     object.add(mesh);
-    for (const t of b.items) stand(b, t);
+    // Who has been standing there goes on standing there: nothing comes up a second time.
+    const hushed = quiet; if (was) quiet = true; for (const t of b.items) { t.mesh = null; stand(b, t); } quiet = hushed;
   }
   const drop = (b: Batch): void => { if (b.mesh) { b.mesh.removeFromParent(); b.mesh.dispose(); stats.vertices -= b.vertices; stats.kinds--; } batches.delete(b.kind); const i = queue.indexOf(b); if (i >= 0) queue.splice(i, 1); };
   /** Give up what has not been needed for longest. */
@@ -117,10 +132,10 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
   };
 
   return {
-    object, items, pose, stats, get waiting() { return job !== null || queue.length > 0 || casting.size > 0 || ready.length > 0; },
+    object, items, pose, stats, get waiting() { return job !== null || queue.length > 0 || casting.size > 0 || ready.length > 0 || lacking > 0; },
     add(kind, variant, x, y, z, yaw, sx, sy, sz, lod, hide, shade = 1, lie, leans, sort = kind === 'home_rooms' ? 'room' : hide < SMALL ? 'built' : 'large', card = -Infinity) {
       let b = batches.get(kind);
-      if (!b) { b = { kind, mesh: null, near: [], far: [], room: 0, items: new Set(), used: clock, vertices: 0 }; batches.set(kind, b); queue.push(b); }
+      if (!b) { b = { kind, mesh: null, near: [], far: [], room: 0, items: new Set(), used: clock, vertices: 0, plain: null }; batches.set(kind, b); queue.push(b); }
       const v = variant % KIT[kind].variants, t: Thing = { kind, variant: v, shade, lean: 0, tilt: 0, stiff: false, mesh: null, id: 0, near: 0, far: 0, x, y, z, yaw, sx, sy, sz, gx: lie?.gx ?? 0, gz: lie?.gz ?? 0, lx: leans?.[0] ?? 0, lz: leans?.[1] ?? 0, lod, hide, plume: KIT[kind].plume?.(v) ?? null, key: `${kind}:${v}`, harm: 0, quiet: false, sort, card, told: NaN, carded: NaN };
       b.items.add(t); items.add(t); stats.items = items.size;
       if (b.mesh) stand(b, t);
@@ -145,6 +160,7 @@ export function createModels(foundry: Foundry = createFoundry(null)): Models {
       if (clock % 16 === 0) sweep();
     },
     work(until, waiting = false) {
+      approach(waiting);
       for (;;) {
         while (queue.length && casting.size < AT_ONCE) {
           let i = 0, best = Infinity; for (const [k, b] of queue.entries()) { const m = missed(b); if (m < best) { best = m; i = k; } }

@@ -1,6 +1,6 @@
 import { mulberry32 } from '@frontier/shared';
 import { block, cloth, join, loft, rock, tube, xf, type Paint, type Poly, type V3 } from '../../../materials/geo/index.ts';
-import { brass, iron, lit, rope, timber, type Detail } from '../carpentry.ts';
+import { brass, carver, iron, lit, rope, timber, type Detail } from '../carpentry.ts';
 import { PAL } from '../palette.ts';
 import { part, type Prop } from '../prop.ts';
 import type { StyleId } from './culture.ts';
@@ -10,11 +10,18 @@ import type { StyleId } from './culture.ts';
  * knows from afar whose town it is: ropes and stones by the sea, rods in the storms, spines among the dragons, a bird of straw
  * where nothing happens. It is part of the house, so it costs no picture of its own.
  */
-interface Ridge { /** Whether it runs along x or along z. */ x: boolean; y: number; from: number; to: number; /** Off the middle, square to it. */ off: number; /** Half the span, and how high the eaves are. */ span: number; eave: number }
+interface Ridge { /** Whether it runs along x or along z. */ x: boolean; y: number; from: number; to: number; /** Off the middle, square to it. */ off: number; /** Half the span, and how high the eaves are. */ span: number; eave: number; /** How far it hangs in its middle. */ sag?: number }
 const ROOFED: ReadonlySet<string> = new Set(['thatch', 'slate', 'turf', 'metal']);
 
 /** The highest long and narrow thing made of roofing: turrets and porches do not count. */
 function ridgeOf(prop: Prop): Ridge | null {
+  // Whoever carves has been told how long and how high.
+  if (carver.told) {
+    let best: Ridge | null = null; for (const { poly } of prop) for (const m of poly.made ?? []) { const t = m.as === 'told' ? carver.all[m.told!] : undefined; if (!t || (t.what !== 'house' && t.what !== 'roof')) continue; const o = t.what === 'house' ? { jet: t.o.jetty ?? 0, eave: t.o.wall, rise: t.o.rise, over: t.o.roof.over ?? 0.45, ends: t.o.roof.ends ?? 0.4, w: t.o.w - 0.3, d: t.o.d - 0.3, front: t.o.gableFront === true, thick: t.o.roof.kind === 'thatch' ? 0.30 : 0.12 } : { jet: 0, eave: t.o.eave, rise: t.o.rise, over: t.o.over ?? 0.45, ends: t.o.ends ?? 0.4, w: t.o.len, d: t.o.span, front: false, thick: t.o.kind === 'thatch' ? 0.30 : 0.12 };
+      const W = o.w + o.jet * 1.2, D = o.d + o.jet * 2, half = (o.front ? D : W) / 2 + o.ends, S = (o.front ? W : D) / 2, y = o.eave + o.rise + o.thick - 0.10, low = o.eave - (o.over * o.rise) / S, at = (l: number, h: number, s: number): V3 => (o.front ? m.at(s, h, l) : m.at(l, h, s)), a = at(-half, y, 0), b = at(half, y, 0), e = at(0, low, S + o.over); if (half < 1.7 || (best && best.y >= a[1])) continue; const x = Math.abs(b[0] - a[0]) > Math.abs(b[2] - a[2]);
+      best = { x, y: a[1], from: Math.min(x ? a[0] : a[2], x ? b[0] : b[2]), to: Math.max(x ? a[0] : a[2], x ? b[0] : b[2]), off: x ? a[2] : a[0], span: S + o.over, eave: e[1], sag: 0.058 * (o.front ? D : W) }; }
+    return best;
+  }
   const p: V3[] = []; for (const { poly, paint } of prop) if (ROOFED.has(paint.surf ?? '')) for (let i = 0; i < poly.p.length; i += 3) p.push([poly.p[i]!, poly.p[i + 1]!, poly.p[i + 2]!]);
   const ys = [...new Set(p.map((v) => Math.round(v[1] * 20) / 20))].sort((a, b) => b - a);
   for (const y of ys) {
@@ -34,10 +41,12 @@ export function crest(style: StyleId, shell: Prop, v: number, d: Detail): Prop {
   const r = ridgeOf(shell); if (!r) return [];
   const { x: alongX, y, from, to, off, span, eave } = r, dice = mulberry32(v * 7 + Math.round(to * 10) + 3), mid = (from + to) / 2, half = (to - from) / 2;
   /** `t` along the ridge from its middle, `s` across it, `h` over it. */
-  const at = (t: number, s: number, h: number): V3 => (alongX ? [mid + t, y + h, off + s] : [off + s, y + h, mid + t]), down = (k: number, lift = 0.12): readonly [number, number] => [k * span, (eave - y) * k + lift];
+  const hang = (t: number, s: number): number => (r.sag ?? 0) * (1 - Math.min(1, (t / half) ** 2)) * (1 - 0.55 * Math.min(1, Math.abs(s) / span)), at = (t: number, s: number, h: number): V3 => (alongX ? [mid + t, y + h - hang(t, s), off + s] : [off + s, y + h - hang(t, s), mid + t]), down = (k: number, lift = 0.12): readonly [number, number] => [k * span, (eave - y) * k + lift];
   /** Something made to look along +x, put on an end of the ridge looking outwards. */
   const end = (poly: Poly, s: number, back = 0, h = 0): Poly => xf(poly, { r: [0, alongX ? (s > 0 ? 0 : Math.PI) : s > 0 ? -Math.PI / 2 : Math.PI / 2, 0], p: at(s * (half - back), 0, h) });
   const ends = (f: (s: number) => Poly): Poly => join(f(-1), f(1));
+  /** A carved head on either end, looking out. */
+  const beasts = (name: string, c: string, to: V3): Prop => [1, -1].flatMap((s) => carver.told!({ what: 'part', name, to, c }).map((q) => part(end(q.poly, s, 0.12, 0.42), q.paint)));
   switch (style) {
     case 'coast': {
       // Every roof has a rope over it, and every rope has its stones.
@@ -52,6 +61,7 @@ export function crest(style: StyleId, shell: Prop, v: number, d: Detail): Prop {
     case 'north': {
       // A beast's head at either end, to look the weather in the eye.
       const head = tube([[-0.35, 0, 0], [0.25, 0.3, 0], [0.55, 0.85, 0], [0.86, 1.02, 0], [1.12, 0.86, 0]], [0.15, 0.14, 0.12, 0.13, 0.05], d ? 4 : 6), jaw = join(head, ...(d ? [] : [tube([[0.78, 1.08, 0], [0.62, 1.32, 0], [0.4, 1.36, 0]], [0.05, 0.035, 0.008], 4), tube([[0.86, 0.94, 0], [1.05, 0.7, 0]], [0.06, 0.02], 4)]));
+      if (carver.told) return beasts('dragon', v % 2 ? '#8a3a32' : '#7d6044', [1.75, 0.52, 0.24]);
       return [part(ends((s) => end(jaw, s, 0.1)), { ...timber, c: v % 2 ? '#7a2f2a' : '#6a4d33' })];
     }
     case 'ice': {
@@ -73,6 +83,7 @@ export function crest(style: StyleId, shell: Prop, v: number, d: Detail): Prop {
     case 'steppe': {
       const pole = (s: number): Poly => tube([at(s * (half - 0.25), 0, -0.1), at(s * (half - 0.15), 0, 1.5)], [0.05, 0.035], 4), out: Prop = [part(join(pole(1), pole(-1)), timber)];
       for (const s of [-1, 1]) for (const [i, c] of (d ? ['#2f6470'] : ['#2f6470', '#b8863a', '#9a4a2c']).entries()) out.push(part(xf(cloth({ w0: 0.16, w1: 0.05, len: 1.5 - i * 0.25, cols: 1, rows: d ? 1 : 4, thick: 0.015 }), { p: at(s * (half - 0.15), 0.03, 1.45 - i * 0.14), r: [0.25 - i * 0.2, i * 0.7, -0.5 + i * 0.15] }), { c, v: 0.05, surf: 'cloth', sway: (_x, yy) => Math.max(0, y + 1.5 - yy) * 0.16 }));
+      if (carver.told) out.push(...beasts('horse', '#8a6238', [1.5, 0.52, 0.22]));
       return out;
     }
     case 'highland': {
@@ -93,6 +104,7 @@ export function crest(style: StyleId, shell: Prop, v: number, d: Detail): Prop {
       return [part(join(...hoods), iron), part(join(...glow), { c: '#ff7a2a', glow: 0.9, v: 0.1, surf: 'none' })];
     }
     case 'drake': {
+      if (carver.told) { const m = Math.max(4, Math.round(half * 1.7)); return Array.from({ length: m }, (_, i) => { const u = (i + 0.5) / m, l = 0.42 + Math.sin(u * Math.PI) * 0.62, t = (u - 0.5) * 2 * (half - 0.15); return carver.told!({ what: 'part', name: 'tusk', to: [l, 0.19, 0.17], c: '#cbbd9d' }).map((q) => part(xf(xf(q.poly, { r: [0, 0, 1.25], p: [0, l * 0.42, 0] }), { r: [0, alongX ? 0 : -Math.PI / 2, 0], p: at(t, 0, 0) }), q.paint)); }).flat(); }
       const n = d ? 5 : Math.max(6, Math.round(half * 2.6)); return [part(join(...Array.from({ length: n }, (_, i) => { const u = (i + 0.5) / n, h = 0.35 + Math.sin(u * Math.PI) * 0.5, w = half / n + 0.05; return xf(block(alongX ? w * 2 : 0.09, h, alongX ? 0.09 : w * 2, { y0: -0.05, tx: alongX ? 0.12 : 0.5, tz: alongX ? 0.5 : 0.12, ...(alongX ? { sx: -w * 0.7 } : { sz: -w * 0.7 }) }), { p: at((u - 0.5) * 2 * (half - 0.1), 0, 0.02) }); })), bone)];
     }
     case 'rift': {

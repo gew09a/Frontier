@@ -59,9 +59,10 @@ const turned = (s: Style, v: number): Style => { const on = <T>(q: readonly [T, 
 /** `base`: the kit as it was before, which knows how a cottage is built. */
 export function cityKit(base: Readonly<Partial<Record<StructureKind | OpenKitId, KitEntry>>>): Record<CityKitId, KitEntry> {
   const out: Record<string, KitEntry> = { ...HOME };
-  for (const [culture, style] of Object.entries(STYLES)) for (const kind of STYLED) {
+  for (const [culture, colours] of Object.entries(STYLES)) for (const kind of STYLED) {
+    const style: Style = { ...colours, id: culture };
     const own = culture === 'desert' ? MUD[kind] : culture === 'steppe' ? FELT[kind] : undefined, e = own ?? (HOME as Record<string, KitEntry>)[kind] ?? base[kind as StructureKind]!, crowned = CROWNED[kind], top = CROWN[culture as StyleId]; if (!own && crowned && top) { out[`${culture}.${kind}`] = { ...e, build: (v, d) => restyle(crowned(v, d, top), style) }; continue; }
-    out[`${culture}.${kind}`] = own ?? { ...e, build: (v, d) => { const plain = plainly(() => e.build(v, d)), own_ = turned(style, v); return ROOFS.has(kind) ? [...restyle(plain, own_), ...crest(culture as StyleId, plain, v, d)] : restyle(plain, own_); } };
+    out[`${culture}.${kind}`] = own ? { ...own, build: (v, d) => own.build(v, d).map((q) => ({ poly: q.poly, paint: { ...q.paint, people: style, ...(q.paint.surf === 'plaster' ? { laid: 'clay' } : q.paint.surf === 'cloth' && culture === 'steppe' ? { laid: 'felt' } : {}) } })) } : { ...e, build: (v, d) => { const plain = plainly(() => e.build(v, d)), own_ = turned(style, v); return ROOFS.has(kind) ? [...restyle(plain, own_), ...crest(culture as StyleId, plain, v, d)] : restyle(plain, own_); } };
   }
   return out as Record<CityKitId, KitEntry>;
 }

@@ -106,8 +106,8 @@ export class QuickBatch extends THREE.BatchedMesh {
    * No shape will be added any more. A very weak machine then keeps only the card's copy of them: what lies in its own memory besides is a hundred
    * megabytes that nobody reads again. (Should the card forget it all, the page is loaded once more, see watchGraphics.)
    */
-  complete(): void {
-    if (!PLAIN) return;
+  complete(thrifty = PLAIN): void {
+    if (!thrifty) return;
     // What is asked of the corners later is asked now.
     for (let g = 0; g < this.inner._geometryInfo.length; g++) this.getBoundingSphereAt(g, SPHERE);
     for (const a of [...Object.values(this.geometry.attributes), this.geometry.index!] as THREE.BufferAttribute[]) a.onUpload(() => { a.array = new (a.array.constructor as Float32ArrayConstructor)(0); });
