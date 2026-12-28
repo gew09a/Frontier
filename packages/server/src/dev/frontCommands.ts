@@ -1,4 +1,4 @@
-import { READY_WORDS, TIER_WORDS, etaOf, homeOf, isNode, landDef, landOf, newWar, nodeId, nodeOf, roadsTo, tierOf, type LandDef, type NodeId } from '@frontier/shared/frontline';
+import { READY_WORDS, TIER_WORDS, depthOf, etaOf, homeOf, isNode, isOurs, isSeat, landDef, landOf, newWar, nodeId, nodeOf, roadsTo, tierOf, type LandDef, type NodeId } from '@frontier/shared/frontline';
 import type { FrontDevCommand } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
@@ -55,6 +55,15 @@ export function runFrontCommand(world: World, p: PlayerEntity, cmd: FrontDevComm
   switch (cmd.do) {
     case 'alert': { const l = whichLand(f, p, cmd.id); act(f, { t: 'alert', n: Math.min(100, cmd.n ?? 50), land: l.id }); const n = f.war.lands[l.id]!.alert; return yes(`${l.name}, alert ${Math.round(n)}: ${TIER_WORDS[tierOf(n)]}.`); }
     case 'fast': f.fast = Math.max(1, Math.min(60, cmd.n ?? 10)); return yes(f.fast === 1 ? 'The war takes its time again.' : `The war runs ${f.fast} times as fast, and so do the wagons. /war fast 1 and it is as it was.`);
+    case 'before': {
+      const id = which(f, p, cmd.id); if (!id) return no('There is no such node.');
+      // As it would be when people get there: walls and a workshop, something in store, and every land behind it won.
+      const deep = depthOf(f.plan, id), behind = f.plan.nodes.filter((n) => n.ring > 0 && depthOf(f.plan, n.id) < deep);
+      for (const n of behind) if (!isOurs(f.war.nodes[n.id])) act(f, { t: 'phase', node: n.id, to: 'front' });
+      for (const n of behind) Object.assign(f.war.nodes[n.id], { growth: Math.max(2, f.war.nodes[n.id].growth), garrison: 10, plots: { board: 1, shrine: 1, palisade: 1, barracks: 1, workshop: 1 }, goods: { ...f.war.nodes[n.id].goods, timber: 25, [n.good]: 30 } });
+      for (const l of f.plan.lands) if (l.nodes.some((n) => isSeat(n) && depthOf(f.plan, n.id) < deep)) f.war.lands[l.id]!.wonAt ??= f.war.now;
+      return yes(`Everything before ${nodeOf(f.plan, id).name} is ours, ${behind.length} places. /node goto ${id}`);
+    }
     case 'reset': f.war = { ...newWar(f.plan, f.war.now, zone.tick), ids: f.war.ids }; f.fast = 1; return yes('The first morning again.');
     case 'raid': { const c = f.war.convoys.find((o) => o.ours && !o.ambush); if (!c) return no('No wagon is on the road.'); act(f, { t: 'raid', convoy: c.id }); return yes(`They are waiting for the ${c.kind === 'pioneers' ? 'pioneers' : 'wagon'} to ${nodeOf(f.plan, c.to).name}, twenty-five metres on.`); }
     case 'attack': { const id = which(f, p, cmd.id); if (!id) return no('There is no such node.'); const had = f.war.convoys.length; act(f, { t: 'attack', to: id, men: Math.max(1, Math.min(40, Math.round(cmd.n ?? 6))) }); return f.war.convoys.length > had ? yes(`They have set out for ${nodeOf(f.plan, id).name}.`) : no(`Nobody next to ${nodeOf(f.plan, id).name} could, or it is not ours.`); }

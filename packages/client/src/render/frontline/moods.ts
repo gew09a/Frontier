@@ -1,6 +1,6 @@
 import type { Mood } from '../env/continent/moods.ts';
 
-/** The light of the second world's lands, country by country, over the plain one of continent/moods.ts: low and amber, a haze that never quite lifts, and colder the higher one comes. */
+/** The light of the second world's lands, country by country, over the plain one of continent/moods.ts: low and amber, a haze that never quite lifts, and colder the higher one comes. A country without a line of its own has the plain one. */
 export const FRONT_MOODS: Readonly<Record<string, Partial<Mood>>> = {
   f_strand: { haze: '#c3bba9', mid: '#a3b0b4', high: '#56748f', cloud: '#e9dfcb', under: '#7f7f86', sun: '#ffdcae', sky: '#b9c1c8', soil: '#83795f', sunI: 3.4, hemiI: 2.6, cover: 0.62, sight: 3000, mist: 900, mistTop: 26, keep: 0.8, tint: '#ece5d8', motes: 0, wind: 1.4 },
   f_longgrass: { haze: '#d8bd90', mid: '#bdb7a0', high: '#6a86a0', cloud: '#f7e3c0', under: '#97887c', sun: '#ffcf8e', sky: '#c9c2b2', soil: '#a27c4a', sunI: 3.9, cover: 0.34, sight: 4200, mist: 1500, mistTop: 18, keep: 0.92, tint: '#f7e8d0', gold: 1.2, wind: 1.3, motes: 0.5 },
