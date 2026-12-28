@@ -24,16 +24,41 @@
 | 6 | Annis to Aubrey Thrip, Dawnhold | 21 | One Previous Owner, and what one's trainer wants |
 | 7 | Thrip, the old Customs House | 21 | |
 | 8 | Tobit Nayle to Ephraim Dole, Beacon Hill | 22 | |
-| 9 | Tobias Harle, Aldercote and the Last Mile | 23 | Aldercote Regrets, Feet |
+| 9 | Tobias Harle, Aldercote and the Last Mile | 23 | Aldercote Regrets, If Found, Return To, Feet |
 | 10 | Brother Lull, Saint Orrin's | 23 | |
 | 11 | Lull to Tom | 23 | Dismissed |
 | 12 | Thrip to Hester, the Muster Fields once more | 24 | Close Up There comes before it |
 | 13 | Hester to Thrip | 24 | |
 | 14 | Thrip to Lubin Tenter, at the gate of Haysend | 24 | |
 
-- **On the first pass there is the page, and one thing beside it.** The paper money, the boots, the sluices, the Evening Society and the camps of the Host open two pages later, for whoever comes by again. With all of it at once he was 24 at the sixth address.
+- **On the first pass there is the page, and one thing beside it.** The paper money, the boots, the sluices, the Evening Society and most of the camps of the Host wait until the last letter is written: the thread comes back to the city for that, and there they are. With all of it at once he was 24 at the sixth address.
 - **By Hand** and the errands of the second developer (tales/hatbox.ts, tales/onward.ts) go through the same doors and are his.
 
 ## Measured
 
-TABLE
+Nine evenings each time, from level 19 on, on foot: warrior, mage and ranger, three seeds each. What a level should take is in docs/LEVELS.md. "First" is the thread as it was on the morning of 27 December, with everything a place has to tell open at once; "now" is 53e22e496. How the country played before there was a thread has not been measured.
+
+| | wanted | first | **now** |
+|---|---|---|---|
+| **minutes a level, on average** | 21.9 | 22.1 | **23.0** |
+| 19 to 20 | 21.2 | 15.0 | 24.3 |
+| 20 to 21 | 21.5 | 30.3 | 19.5 |
+| 21 to 22 | 21.9 | 23.3 | 22.6 |
+| 22 to 23 | 22.2 | 20.2 | 26.8 |
+| 23 to 24 | 22.6 | 21.7 | 21.8 |
+| **how far he has come at 24** | the last letter | address 6 | **the last letter (13), eight of nine** |
+| things nobody ordered | 14 in 140 minutes | 12 to 14 in 101 to 128 | 18 to 20 in 140 |
+| longest without one, minutes | 10 | 15 to 24 | 11 to 24 |
+| deaths, one in so many minutes, at the worst | 12 | 47 | 20 |
+| fullest log | 20 | 14 | 12 |
+| reading, % | 12 | 11 to 14 | 10 to 13 |
+| offered two levels above him | 0 | 0 | 0 |
+| offered two levels below him | 0 | 3 to 9 | 1 to 3 |
+
+**What does not pass:**
+- **Every evening has one stretch of 11 to 24 minutes without anybody.** Ten were wanted.
+- **Reading is 12 to 13 % in most evenings,** a little over the 12. The offers are as long as those of the other countries now, but there is much to say goodbye to here.
+- **One of nine did not bring Tom to the stone:** he fell on the way, and the scripted player did not find his way back to Tom. That was the script's fault and is mended, but not played again.
+- One evening of the first round broke off (the scripted player stood still) and is left out of its lines on events, reading and offers.
+- **Address 14 lies over the border** and is not in these evenings.
+- He walks for 54 to 56 % of the time.

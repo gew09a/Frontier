@@ -596,7 +596,7 @@ function beginHour(a: Arena, classId: ClassId, minutes: number, log: (t: string)
       case 'collect': yield* hunt(g.from); return;
       case 'use': yield* work(g.thing); return;
       case 'defend': yield* work(g.thing, stand); return;
-      case 'escort': { const e = person(g.who); if (!e) return; if (e.spd > 0) { yield* stand(); return; } yield* go(e.move, 2.4); s.do({ t: 'interact', id: e.id }); yield* stands(CLICK_MS, 'buttons'); s.do({ t: 'service', npc: e.id, what: 'lead' }); yield* wait(500, 'idle'); yield* stand(); return; }
+      case 'escort': { /* From afar nobody stands there yet: first to where he lives, as the arrow leads. */ if (!person(g.who)) { yield* go(PEOPLE[g.who], 12); for (let n = 0; n < 40 && !person(g.who); n++) yield* wait(200, 'idle'); } const e = person(g.who); if (!e) return; if (e.spd > 0) { yield* stand(); return; } yield* go(e.move, 2.4); s.do({ t: 'interact', id: e.id }); yield* stands(CLICK_MS, 'buttons'); s.do({ t: 'service', npc: e.id, what: 'lead' }); yield* wait(500, 'idle'); yield* stand(); return; }
       case 'find': yield* discoverIt(g.id); return;
       case 'useOn': yield* hunt(g.enemies, g); return;
       case 'hold': yield* storm(g.id, open, at); return;
