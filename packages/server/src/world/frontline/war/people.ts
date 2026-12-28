@@ -95,7 +95,8 @@ function sort(f: FrontWar, s: Site): Sorted {
   for (const q of l.people) figure(q.key, q.x, q.z, q.yaw, nameOfPerson(d.seed, q.key), q.look, { job: q.key === 'yardmaster' ? 'yard' : 'folk', node: s.id, key: q.key }, (e) => { if (q.doing !== 'stand' && q.doing !== 'lie' && q.doing !== 'carry' && q.doing !== 'guard') e.doing = q.doing; });
   l.posts.slice(0, s.wire.gar).forEach((q, i) => figure(`post.${q.key}`, q.x, q.z, q.yaw, nameOfPerson(d.seed, `post.${q.key}`), SOLDIERS[i % SOLDIERS.length]!, { job: 'soldier', node: s.id, key: q.key }, (e) => { f.soldiers.set(e.id, freshSoldier({ post: { x: e.move.x, z: e.move.z, yaw: q.yaw }, route: q.route ?? null, node: s.id, convoy: null })); }));
   // What one can do something with: the banner of whoever has it, the stores, the shrine. A thing of the layout stands there already; this is only what F finds.
-  for (const q of l.things) if (q.kind === 'banner' || q.kind === 'stores' || q.kind === 'shrine' || q.kind === 'board') thing(q.key, q.kind, q.x, q.z, q.yaw);
+  // The board is somebody one reads (../tales/part.ts).
+  for (const q of l.things) if (q.kind === 'banner' || q.kind === 'stores' || q.kind === 'shrine') thing(q.key, q.kind, q.x, q.z, q.yaw);
   // Where somebody could lend a hand: the plot they are at, and the barracks, for whoever has gear to spare.
   const mine = s.wire.phase === 'front' || s.wire.phase === 'pacified', next = mine ? nextPlot(s.wire.plots) : null;
   for (const p of d.plots) if (p.kind === next || (p.kind === 'barracks' && mine && s.wire.plots.barracks === 1)) { const out = Math.min(p.d, 8) / 2 + 0.8; thing(`plot.${p.kind}.${p.kind === next ? 'raw' : 'done'}`, p.kind === next ? 'plot' : 'barracks', p.x + Math.sin(p.yaw) * out, p.z + Math.cos(p.yaw) * out, p.yaw); }

@@ -13,7 +13,7 @@ const meet = (a: Pt[], b: Pt[]): boolean => ![a, b].some((q) => q.some((p, i) =>
 const uneven = (s: Spot, w: number, d: number): number => { const h: number[] = []; for (let a = -1; a <= 1; a += 0.25) for (let b = -1; b <= 1; b += 0.25) h.push(land.height(s.x + Math.cos(s.yaw) * a * w / 2 + Math.sin(s.yaw) * b * d / 2, s.z - Math.sin(s.yaw) * a * w / 2 + Math.cos(s.yaw) * b * d / 2)); return Math.max(...h) - Math.min(...h); };
 
 /** Where somebody on foot gets to from the portal: squares of two metres, never up anything steeper than 0.84, never through deep water. */
-const X0 = -1900, Z0 = -1300, N = 1700, M = 1300, seen = new Uint8Array(N * M);
+const X0 = -1900, Z0 = -2560, N = 1750, M = 1930, seen = new Uint8Array(N * M);
 {
   const q = [Math.round((FRONT_PLAN.start.x - X0) / 2) + N * Math.round((FRONT_PLAN.start.z - Z0) / 2)], high = new Float32Array(N * M).fill(NaN), at = (i: number): number => (Number.isNaN(high[i]!) ? high[i] = land.height(X0 + 2 * (i % N), Z0 + 2 * Math.floor(i / N)) : high[i]!);
   seen[q[0]!] = 1;
@@ -39,7 +39,7 @@ describe('the Far Shore', () => {
     for (const w of FRONT_WAYS) {
       const a = FRONT_NODES.find((n) => n.id === w.a)!, b = FRONT_NODES.find((n) => n.id === w.b)!, p = w.points; let long = 0, steepest = 0;
       for (let i = 1; i < p.length; i++) { const d = Math.hypot(p[i]![0] - p[i - 1]![0], p[i]![1] - p[i - 1]![1]); long += d; steepest = Math.max(steepest, Math.abs(land.height(...p[i]!) - land.height(...p[i - 1]!)) / d); if (d > 9) bad.push(`${w.a}-${w.b} jumps ${d.toFixed(0)} m at ${p[i]!.join(' ')}`); }
-      if (long < 350 || long > 760) bad.push(`${w.a}-${w.b} is ${Math.round(long)} m long`);
+      if (long < 350 || long > 1100) bad.push(`${w.a}-${w.b} is ${Math.round(long)} m long`);
       if (steepest > 0.36) bad.push(`${w.a}-${w.b} climbs ${steepest.toFixed(2)}`);
       if (Math.hypot(p[0]![0] - a.x, p[0]![1] - a.z) > 8 || Math.hypot(p.at(-1)![0] - b.x, p.at(-1)![1] - b.z) > 8) bad.push(`${w.a}-${w.b} ends somewhere else`);
       const off = p.filter((q) => !reached(...q)); if (off.length) bad.push(`${w.a}-${w.b}: nobody gets to ${off[0]!.join(' ')}`);
@@ -66,13 +66,15 @@ describe('the Far Shore', () => {
     expect(bad).toEqual([]);
   });
   it('keeps what stands for good off the roads, and there is something by every road', () => {
-    installLand(land); const all = [], bad: string[] = []; for (let x = -32; x < 32; x++) for (let z = -24; z < 24; z++) all.push(...frontCell(x, z).structures);
+    installLand(land); const all = [], bad: string[] = []; for (let x = -32; x < 32; x++) for (let z = -42; z < 24; z++) all.push(...frontCell(x, z).structures);
     for (const q of all) if (land.road(q.x, q.z) < 1.5 || (land.water(q.x, q.z)?.depth ?? 0) > 0.1) bad.push(`${q.kind} at ${q.x.toFixed(0)} ${q.z.toFixed(0)}`);
     expect(bad).toEqual([]);
     for (const w of FRONT_WAYS) { const p = w.points.slice(Math.floor(w.points.length * 0.25), Math.ceil(w.points.length * 0.78)); expect(all.some((q) => p.some(([x, z]) => Math.hypot(q.x - x, q.z - z) < 48)), `${w.a}-${w.b}`).toBe(true); }
   });
   it('lets nobody out: neither over the mountains nor along the shore behind them', () => {
-    let north = 0; for (let c = 0; c < N; c++) if (seen[c + N * Math.round((-1120 - Z0) / 2)]) north++;
+    // But for the pass into the next land, which is a road like any other.
+    const pass = FRONT_WAYS.filter((w) => landOf(w.a) !== landOf(w.b)).flatMap((w) => w.points), inPass = (x: number, z: number): boolean => pass.some((q) => Math.hypot(q[0] - x, q[1] - z) < 130);
+    let north = 0; for (let c = 0; c < N; c++) if (seen[c + N * Math.round((-1100 - Z0) / 2)] && !inPass(X0 + 2 * c, -1100)) north++;
     expect(north).toBe(0);
   });
 });

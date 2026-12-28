@@ -24,7 +24,7 @@ const way = (a: NodeDef, b: NodeDef): WayDef => {
 const START = [{ x: 0, z: 930, yaw: Math.PI }, { x: 0, z: 950, yaw: Math.PI }] as const;
 const fields = (Object.entries(AT) as [NodeId, (typeof AT)[NodeId]][]).map(([id, at]) => node(id, at));
 const FIRST: LandDef = {
-  id: 'field', name: 'The Field', blurb: 'Somebody has mown it.', people: 'the neighbours', nodes: fields, ways: WAYS.map(([a, b]) => way(fields[numberOf(a)]!, fields[numberOf(b)]!)), wayside: [], gates: [],
+  id: 'field', name: 'The Field', blurb: 'Somebody has mown it.', people: 'the neighbours', countries: [], nodes: fields, ways: WAYS.map(([a, b]) => way(fields[numberOf(a)]!, fields[numberOf(b)]!)), wayside: [], gates: [],
   wilds: [{ id: 'den1', kind: 'den', near: 'field.4', x: 130, z: 260, yaw: 0, r: 14 }, { id: 'ruin', kind: 'ruin', near: 'field.1', x: -420, z: 640, yaw: 0, r: 16 }],
 };
 export const FIELD: FrontPlan = theatre([FIRST], ...START);
@@ -36,7 +36,7 @@ const SMALL: readonly (readonly [x: number, z: number, ring: NodeDef['ring'], go
 const PATHS = [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [1, 4], [3, 4]] as const;
 const small = (id: string, name: string, from: NodeDef, over: Pick<LandDef, 'levels' | 'least'>): LandDef => {
   const nodes = SMALL.map(([x, z, ring, good, n], i) => node(nodeId(id, i), [from.x + x, from.z + z, ring, good, `${n} of ${name}`]));
-  return { id, name, blurb: '', people: 'the neighbours', nodes, ways: PATHS.map(([a, b]) => way(nodes[a]!, nodes[b]!)), wilds: [], wayside: [], gates: [], ...over };
+  return { id, name, blurb: '', people: 'the neighbours', countries: [], nodes, ways: PATHS.map(([a, b]) => way(nodes[a]!, nodes[b]!)), wilds: [], wayside: [], gates: [], ...over };
 };
 const second = small('second', 'Second Field', fields.at(-1)!, { levels: [12, 16, 17, 18, 18], least: 1 }), third = small('third', 'Third Field', second.nodes.at(-1)!, { levels: [12, 17, 18, 18, 19], least: 1 });
 export const ROW: FrontPlan = theatre([{ ...FIRST, gates: [way(fields.at(-1)!, second.nodes[0]!)] }, { ...second, gates: [way(second.nodes.at(-1)!, third.nodes[0]!)] }, third], ...START);

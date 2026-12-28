@@ -1,4 +1,4 @@
-import { CELL_M } from '@frontier/shared';
+import { CELL_M, PEOPLE } from '@frontier/shared';
 import { CAMP_FOLK, FRONT_HOME, FRONT_PLAN } from '@frontier/shared/frontline';
 import { createNpc } from '../../sim/entities.ts';
 import { addLife } from '../../sim/regions.ts';
@@ -16,7 +16,7 @@ export const firstCamp: FrontPart = {
       id: 'first camp',
       cell: (cx, cz) => {
         const figures = CAMP_FOLK.filter((d) => Math.floor(d.x / CELL_M) === cx && Math.floor(d.z / CELL_M) === cz)
-          .map((d) => ({ key: d.id, make: (z: typeof zone) => createNpc(z.nextId(), 'person', d.name, null, d.x, d.z, d.yaw, z.collision, { person: d }) }));
+          .map((d) => ({ key: d.id, make: (z: typeof zone) => createNpc(z.nextId(), 'person', d.name, null, d.x, d.z, d.yaw, z.collision, { person: PEOPLE[d.id] }) }));
         return figures.length ? { figures } : null;
       },
     });

@@ -494,7 +494,7 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
       const c = w.convoys.find((o) => o.id === d.convoy);
       if (!c || c.ours) break;
       c.count = Math.max(0, c.count - 1); stirUp(plan, w, c.from, WAR.alert.man, now);
-      if (c.count < 0.5) { gone(w, c); if (c.hostile) { w.restUntil = Math.max(w.restUntil, now + restFor(w)); news.push({ t: 'beaten', to: c.via.at(-1)!, convoy: c.id }); } }
+      if (c.count < 0.5) { gone(w, c); if (c.hostile) { w.restUntil = Math.max(w.restUntil, now + restFor(w)); news.push({ t: 'beaten', to: c.via.at(-1)!, convoy: c.id }); } else news.push({ t: 'stopped', to: c.via.at(-1)!, convoy: c.id }); }
       break;
     }
     case 'there': { const c = w.convoys.find((o) => o.id === d.convoy); if (c && !c.ours && c.hostile && w.nodes[c.via.at(-1)!].phase !== 'contested') arrive(s, c, c.via.at(-1)!); break; }

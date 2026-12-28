@@ -1,5 +1,5 @@
 import { sheetOf, trueX } from '@frontier/shared';
-import { withKnack, type WireTrouble } from '@frontier/shared/frontline';
+import { tellFront, withKnack, type WireTrouble } from '@frontier/shared/frontline';
 import { NO_CRAFTS, type CraftState } from '@frontier/shared/crafts';
 import {
   AFAR_EVERY_TICKS, AT_HOME, AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
@@ -296,7 +296,8 @@ export class GameState implements ClientState {
 
   setFront(m: Extract<ServerMsg, { t: 'front' | 'convoys' }>, now: number): void {
     const was = this.front;
-    if (m.t === 'convoys') { if (was) this.front = { ...was, convoys: m.list, convoysAt: now }; return; }
+    if (m.t === 'convoys') { if (was) this.front = { ...was, convoys: m.list, convoysAt: now }; tellFront([], m.list); return; }
+    tellFront(m.nodes);
     this.front = { nodes: new Map([...(m.full || !was ? [] : was.nodes), ...m.nodes.map((n) => [n.id, { ...n, at: now }] as const)]), lands: m.lands, convoys: was?.convoys ?? [], convoysAt: was?.convoysAt ?? now };
   }
   setWar(m: Extract<ServerMsg, { t: 'war' }>, now: number): { id: string; from: 'host' | 'free'; to: 'host' | 'free' }[] {

@@ -13,7 +13,7 @@ import numpy as np
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 CACHE, PICTURES = os.environ.get('WORLDGEN_CACHE', '/tmp/worldgen-cache'), os.environ.get('WORLDGEN_PICTURES', '/tmp/w-logs/worldgen')
-N, X0, Z0, STEP = 1751, -1900, -1300, 2
+N, X0, Z0, STEP = 1901, -1900, -2560, 2
 SOURCE = '''#include <stdint.h>
 #include <stdlib.h>
 void go(const float *h, const uint8_t *shut, uint8_t *seen, int n, int from, float up, int back) {
@@ -51,7 +51,7 @@ def main():
         k, _lab, st, mid = cv2.connectedComponentsWithStats(what.astype(np.uint8), connectivity=8)
         return sorted([(int(st[i][4]) * STEP ** 2, int(mid[i][0] * STEP + X0), int(mid[i][1] * STEP + Z0)) for i in range(1, k) if st[i][4] * STEP ** 2 > least], reverse=True)[:20]
 
-    print(f'reached on foot {there.sum() * STEP ** 2 / 1e6:.2f} km2; no way out (m2, x, z): {spots(trap, 40)}; over the mountains: {int(there[int((-1120 - Z0) / STEP)].sum())}; holes in the sea: {spots(dry & (h < -0.3), 120)}')
+    print(f'reached on foot {there.sum() * STEP ** 2 / 1e6:.2f} km2; no way out (m2, x, z): {spots(trap, 40)}; over the mountains beside the pass: {int(there[int((-1100 - Z0) / STEP), :int((600 - X0) / STEP)].sum())}; holes in the sea: {spots(dry & (h < -0.3), 120)}')
     where = [float(a) for a in sys.argv[1:] if a != '--keep']
     if where:
         c, r = int((where[0] - X0) / STEP), int((where[1] - Z0) / STEP)
@@ -62,7 +62,7 @@ def main():
     im = np.where(there[..., None], np.array((90, 200, 110)), np.array((90, 110, 90))) * light
     im[trap], im[road < 0] = (40, 40, 255), (120, 170, 220)
     im[level > h] = im[level > h] / 2 + np.array((90, 50, 0))
-    cv2.imwrite(os.path.join(PICTURES, 'feet.png'), cv2.resize(im.clip(0, 255).astype(np.uint8)[:1250, :1600], None, fx=.95, fy=.95, interpolation=cv2.INTER_AREA))
+    cv2.imwrite(os.path.join(PICTURES, 'feet.png'), cv2.resize(im.clip(0, 255).astype(np.uint8)[:, :1750], None, fx=.7, fy=.7, interpolation=cv2.INTER_AREA))
 
 
 if __name__ == '__main__':
