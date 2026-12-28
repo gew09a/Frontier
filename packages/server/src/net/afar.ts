@@ -52,10 +52,10 @@ const outFrom = (zone: Zone, me: PlayerEntity): number => (zone.underland && isU
 
 /** `fresh`: not known yet. Whoever is known already stays a little longer. */
 export function inSightAfar(zone: Zone, me: PlayerEntity, e: Entity, fresh: boolean): boolean {
-  // Between walls there is no far away, and nobody is told who waits behind them.
-  if (zone.dungeon || e === me) return false;
-  const r = sightOf(e) + (fresh ? 0 : AFAR_SLACK_M), dx = trueDx(me.move.x, e.move.x), dz = e.move.z - me.move.z;
-  if (isUnder(me.move.x) !== isUnder(e.move.x) && (isUnder(e.move.x) || outFrom(zone, me) === 0)) return false;
+  // Between walls there is no far away, and nobody is told who waits behind them. Under an open sky there is.
+  if ((zone.dungeon && !zone.dungeon.outside(e)) || e === me) return false;
+  const r = (zone.dungeon ? Math.max(AFAR_M, sightOf(e)) : sightOf(e)) + (fresh ? 0 : AFAR_SLACK_M), dx = trueDx(me.move.x, e.move.x), dz = e.move.z - me.move.z;
+  if (zone.underland && isUnder(me.move.x) !== isUnder(e.move.x) && (isUnder(e.move.x) || outFrom(zone, me) === 0)) return false;
   return dx * dx + dz * dz <= r * r && !isHidden(me, e);
 }
 /** Somebody who is only there for others, or lies in the ground until one steps on him. */
@@ -71,7 +71,7 @@ const CROWD = 400;
  */
 export function newsFromAfar(view: AfarView, near: ReadonlyMap<number, unknown>, zone: Zone, me: PlayerEntity, keep: string, eye: PlayerEntity = me): string | null {
   const { tick } = zone, mine = (tick + me.id) % AFAR_EVERY_TICKS === 0;
-  if (!mine || zone.dungeon) return keep ? `{"keep":[${keep.slice(1)}]}` : null;
+  if (!mine || (zone.dungeon && !zone.sleeps)) return keep ? `{"keep":[${keep.slice(1)}]}` : null;
   const round = Math.floor((tick + me.id) / AFAR_EVERY_TICKS), rare2 = AFAR_RARE_M ** 2, { x: mx, z: mz } = eye.move, reach = AFAR_BIG_M + AFAR_SLACK_M;
   let enter = '', at = '', rare = '', upd = '', leave = '', met = 0;
   const out = outFrom(zone, eye), many = zone.life && zone.entities.size > CROWD;

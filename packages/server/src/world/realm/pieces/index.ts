@@ -1,5 +1,6 @@
 // First of all, whoever comes in by this door: these two files need each other, and the vale's has to be there before the first meeting is made.
 import '../../vale/pieces.ts';
+import { landInstalled } from '@frontier/shared';
 import type { Piece } from '../../vale/pieces.ts';
 import { COASTSIDE } from './coastside.ts';
 import { COASTWORK } from './coastwork.ts';
@@ -20,5 +21,5 @@ import { WOODWORK } from './woodwork.ts';
 /** What happens to everybody who is there, out on the big land. Told and paid like the ones in the vale (vale/pieces.ts). */
 export const REALM_PIECES: readonly Piece[] = [FOURTH, GOOSE, HUE, DROVE, TUESDAY, ...ROADSIDE, ...RIVERSIDE, ...WOODSIDE, ...FENSIDE, ...COASTSIDE, ...COASTWORK, ...WOODWORK, ...FENPLAY, ...MARCHSIDE, ...MARCHWORK];
 
-/** Where each of them happens is read from what scripts/realm/bake.ts has written down (lay.ts), or worked out if that no longer holds. Better while the world is set up than in the tick in which the first player comes. */
-export const layPieces = (): void => { for (const p of REALM_PIECES) void p.at; };
+/** Where each of them happens is read from what scripts/realm/bake.ts has written down (lay.ts), or worked out if that no longer holds. Better while the world is set up than in the tick in which the first player comes. On the made-up land of some tests there is no coast and no wood to ask for: there nobody is asked. */
+export const layPieces = (): void => { if (landInstalled()) for (const p of REALM_PIECES) void p.at; };

@@ -1,6 +1,8 @@
 import { ENEMIES, ENEMY_ABILITIES, SANDBOX, aggroReach, leashOf, type Collider, type EnemySpawn } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import type { EnemyEntity } from '../src/sim/entities.ts';
+import { die } from '../src/sim/combat/death.ts';
+import { setSafe } from '../src/sim/safe.ts';
 import { SPAWN_SAFE_RADIUS } from '../src/sim/zone.ts';
 import { createArena, emptyField, type Arena } from '../../../tests/bots/arena.ts';
 
@@ -231,7 +233,20 @@ describe('leash, evade, reset', () => {
     expect(e.state).toBe('idle');
     expect(e.hp).toBe(e.stats.maxHp);
     expect(Math.hypot(e.move.x, e.move.z)).toBeLessThan(1);
-    expect(a.events('evade')).toHaveLength(1);
+    expect(a.events('evade')).toMatchObject([{ id: e.id, why: 'far' }]);
+  });
+
+  it('says so when it turns back because its enemy shoots from safe ground, and says nothing when nobody is left', () => {
+    const a = createArena(emptyField([mob('skirmisher')]), 3), e = a.enemy('skirmisher'), r = a.join('ranger', 0, 18);
+    r.p.god = true; setSafe(a.zone, null, { node: null, x: 0, z: 24, r: 10, town: true });
+    r.attack(e.id); a.run(8000, () => e.state === 'evade');
+    expect(a.events('evade')).toMatchObject([{ id: e.id, why: 'safe' }]);
+    const b = createArena(emptyField([mob('skirmisher')]), 3), foe = b.enemy('skirmisher'), w = b.join('warrior', 0, 6);
+    w.attack(foe.id); b.run(1500); expect(foe.state).toBe('combat'); die(b.zone, w.p, foe.id); b.run(1000);
+    expect(b.events('evade')).toHaveLength(1); expect(b.events('evade')[0]!.why).toBeUndefined();
+    // Seven seconds without a way to him.
+    const c = createArena(emptyField([mob('skirmisher')]), 3), it = c.enemy('skirmisher'), m = c.join('ranger', 0, 9); m.p.god = true;
+    m.attack(it.id); c.run(1500); it.ai.usefulAt = c.now - 7000; c.run(50); expect(c.events('evade')).toMatchObject([{ why: 'way' }]);
   });
 
   it('resets when everyone it was fighting is dead or gone', () => {
