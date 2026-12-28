@@ -38,8 +38,8 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
   quest(STAIR, 'camps', {
     page: 4, name: 'They Go in Pairs', giver: 'shore:rook', after: ['rook'], open: THEIRS, deeds: 100, goods: { potion: 3 }, gear: { slot: 'hands', ilvl: 13, rarity: 'uncommon' },
     text: 'Two camps, four men each. They go in pairs, and no pair cares much what happens to the next.\n\nSo take them pair by pair and break both camps. Then whoever\'s in charge up there has to come out and look for himself.',
-    calls: 'The one with the stones first! He gets better at it!',
-    wait: 'Pair by pair. If four of them look at you, you\'ve gone too far in.',
+    calls: 'Blow the horn before you go in! Ours have been sitting about at the portal all day!',
+    wait: 'Horn first, then pair by pair. If four of them look at you, you\'ve gone too far in.',
     done: 'I had a stroke in my book for each of them. I\'ve crossed out all eight. That\'s the most I\'ve ever got done in a day.',
     goals: [war('camp', STAIR, 'Camps broken before Gull Stair', 2)],
   }),
