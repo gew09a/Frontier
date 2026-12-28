@@ -90,6 +90,8 @@ if (!sup.stopping) {
   sup.start('client', VITE, { cwd: join(root, 'packages', 'client'), env: { PORT: String(serverPort), CLIENT_PORT: String(clientPort), OPENAI_API_KEY: '', ADMIN_TOKEN: '' }, mute: VITE_NOISE });
   const slow = setTimeout(() => say('Still starting. The first time takes longest.'), 12_000);
   const up = (await Promise.all([sup.ready(`http://127.0.0.1:${serverPort}/api/health`), sup.ready(`http://127.0.0.1:${clientPort}/`)])).every(Boolean);
+  // The second world is up a few seconds after the first. Whoever chooses it earlier sees a page that keeps knocking.
+  if (up && secondWorld !== '0' && !(await sup.ready(`http://127.0.0.1:${serverPort}/frontline/api/config`, 45)) && !sup.stopping) say('The second world is not up yet. The first one can be played; the page of the second lets you in as soon as it is there.');
   clearTimeout(slow);
   if (!sup.stopping) {
     if (!up) { console.error(`[dev] did not come up within ${START_SECONDS} seconds. \`npm run doctor\` may know why.`); void sup.stop(1); }
