@@ -46,7 +46,7 @@ function facing(x: number, z: number, yaw: number): number {
   return (at[0] - x) * Math.sin(yaw) + (at[1] - z) * Math.cos(yaw) >= 0 ? yaw : yaw + Math.PI;
 }
 for (const [x, z, v] of [[-52, 41.6, 0], [-31, 43.4, 1], [-14, 33, 2], [2, 34.8, 0], [17.4, 34.6, 1], [37.6, 39.6, 2], [-50, 60.4, 1], [-22, 61.6, 2], [6, 60, 0], [27, 61.8, 1], [40.6, 46, 2], [-36, 20.4, 0], [-6, 15, 1], [21, 11.6, 2], [38.4, 14.6, 0], [-9, 41.6, 1]] as const) put('abbey_lamp', x, z, x * 1.7, { v });
-put('abbey_crane', 39.6, 7.6, 1.16);
+put('abbey_crane', 37, 8.2, 1.16);
 put('abbey_boat', 41.6, -1.6, 1.2, { v: 1, soft: true, lift: -1.35 }); put('abbey_boat', 58.6, 27.4, 0.4); put('abbey_boat', 80, 27, 2); put('abbey_boat', 60.4, 50.4, 1.2); put('abbey_boat', 80.8, 50, 0.3);
 put('abbey_barrow', 34.6, 13, 0.6); put('abbey_barrow', 32.8, 11.6, 0.9, { v: 1 }); put('abbey_lamp', 51, 57, 0.8); put('abbey_lamp', 90, 19, 3.6, { v: 1 }); put('abbey_lamp', 49.6, 20.4, 1.4, { v: 2 }); put('abbey_lamp', 88.6, 58, 4, { v: 2 });
 

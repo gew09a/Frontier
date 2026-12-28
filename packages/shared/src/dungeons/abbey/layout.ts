@@ -101,7 +101,7 @@ export const FLOORS: readonly FloorPiece[] = [
   floor('choir', [[42.2, -101], [42.2, -84], [46.6, -84], [46.6, -101]], NAVE_Y, falling([43.6, -92], [46.4, -92], 9.9)), ...grown('choir', [[46.4, -103], [58, -106], [67, -103], [69, -93], [62, -87], [46.4, -83]], 9.9, { paving: 'church' }),
   floor('reliquary', strip(66.6, -98.6, 76, -101, 2.8), 9.9), ...grown('reliquary', [[74, -106], [82, -108], [86, -101], [81, -95], [74, -97]], 9.9, { edge: 'rock' }),
   // Behind Tallow Lane, under a roof one gets to only over the lowest wall of the Vines: the one dry room in town.
-  floor('loft', [[8.9, 66.2], [13.5, 66.2], [13.5, 74.4], [8.9, 74.4]], 9.2, { tier: ROOFS, paving: 'boards' }), floor('loft', [[10.1, 74.4], [12.3, 74.4], [12.3, 76], [10.1, 76]], 9.2, { tier: ROOFS, edge: 'open', paving: 'boards' }),
+  floor('loft', [[8.9, 66.2], [13.5, 66.2], [13.5, 74.4], [8.9, 74.4]], 9.2, { tier: ROOFS, paving: 'boards' }), floor('loft', [[10.1, 74.4], [12.3, 74.4], [12.3, 77.6], [10.1, 77.6]], 9.2, { tier: ROOFS, edge: 'open', paving: 'boards' }), floor('vines', [[10.3, 76.8], [12.1, 76.8], [12.1, 79.6], [10.3, 79.6]], 13.4, { edge: 'open', paving: 'boards' }),
   // ── Below ──
   ...band([[-96, -54, 6], [-97.4, -48.6, 6], [-99, -38, 0], [-94, -22.4, -10]], 4, { room: 'kitchen_stair', tier: UNDER }), ...grown('cellar', CASK_FLOOR, CELLAR_Y, { paving: 'cobble' }),
   // Round it, behind the casks, one can walk all the way.
@@ -112,7 +112,7 @@ export const FLOORS: readonly FloorPiece[] = [
   ...grown('rows', [[-46, -132], [-24, -131], [-22, -141], [-33, -150], [-48, -148]], 0, { edge: 'rock' }), ...grown('rows', [[-48, -148], [-33, -150], [-31, -167], [-37, -183], [-51, -177], [-56, -162]], 0, { ...falling([-40, -149], [-44, -180], -3.6), edge: 'rock' }),
   ...grown('rows', [[-51, -177], [-37, -183], [-22, -193], [-4, -196], [-6, -210], [-28, -209], [-46, -197]], -3.6, { ...falling([-44, -180], [-5, -203], -6.6), edge: 'rock' }), ...grown('rows', [[-4, -196], [18, -194], [38, -190], [49, -196], [42, -208], [24, -214], [-6, -210]], -6.6, { ...falling([-5, -203], [24, -201], -7.4), edge: 'rock' }),
   ...grown('empty_rows', [[-24, -131], [2, -133], [23, -139], [20, -149], [0, -144], [-22, -141]], 0, { ...falling([-23, -136], [21.5, -144], -2.6), edge: 'rock' }), ...grown('empty_rows', [[23, -139], [40, -147], [53, -156], [46, -163], [34, -157], [20, -149]], -2.6, { ...falling([21.5, -144], [49.5, -159.5], -5), edge: 'rock' }),
-  ...band([[48, -158, -5], [50.6, -161, -5], [58, -170, -5.6], [58, -181, -6.6], [47, -193.4, -7.4], [45, -195.4, -7.4]], 2, { room: 'boards', tier: BOARDS, edge: 'open', paving: 'boards' }),
+  ...band([[48, -158, -5], [50.6, -161, -5], [58, -170, -5.6], [58, -181, -6.6], [47, -193.4, -7.4], [45, -195.4, -7.4]], 2.8, { room: 'boards', tier: BOARDS, edge: 'open', paving: 'boards' }),
   ...grown('lake', LAKE, BED_Y, { edge: 'rock', paving: 'silt' }),
   ...band([[58, -171, -14], [68, -163, -13.6], [64, -154, -12], [65.4, -149, -11], [67, -143, -11]], 4.6, { room: 'conduit' }), ...grown('tombs', [[47, -144], [60, -148], [76, -145], [80, -134], [73, -124], [58, -126], [46, -123], [41, -132]], TOMBS_Y, { paving: 'church' }),
   ...band([[46, -129, -11], [43.4, -126.4, -11], [38, -120, -9.6], [35, -110, -9], [30.6, -97.6, -9]], 6.5, { room: 'undercroft', tier: UNDER, paving: 'pit' }),
