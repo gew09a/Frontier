@@ -427,7 +427,7 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
     case 'load': hurry(s, d.node, d.n); break;
     case 'build': { const n = w.nodes[d.node]; if (isOurs(n)) build(s, d.node, n, d.ms); break; }
     case 'alert': w.alert = Math.max(0, Math.min(100, d.n)); for (const id of NODE_IDS) w.nodes[id].alert = Math.min(w.nodes[id].alert, w.alert); break;
-    case 'attack': { const from = linksOf(plan, d.to).map((l) => l.to).filter((o) => w.nodes[o].phase === 'enemy').sort((x, y) => (w.budget[y] ?? 0) - (w.budget[x] ?? 0))[0]; if (from && isOurs(w.nodes[d.to])) { const men = d.men ?? 6; w.budget[from] = Math.max(men, w.budget[from] ?? 0); launch(s, from, d.to, men); } break; }
+    case 'attack': { const from = linksOf(plan, d.to).map((l) => l.to).filter((o) => w.nodes[o].phase === 'enemy').sort((x, y) => (w.budget[y] ?? 0) - (w.budget[x] ?? 0))[0]; if (from && isOurs(w.nodes[d.to])) { const men = d.men ?? 6; w.budget[from] = Math.max(men, w.budget[from] ?? 0); launch(s, from, d.to, men); /* Ordered, so nobody waits outside until people have had their breakfast. */ w.onlineSince = Math.min(w.onlineSince, now - WAR.attack.welcome); } break; }
     case 'raid': { const c = d.convoy === undefined ? w.convoys.find((o) => o.ours && !o.ambush) : w.convoys.find((o) => o.id === d.convoy); if (c?.ours) c.ambush = { at: Math.min(c.length - 20, c.at + 25), men: 3, from: c.via[0]!, out: false }; break; }
     case 'phase': setPhase(s, d.node, d.to); break;
   }
