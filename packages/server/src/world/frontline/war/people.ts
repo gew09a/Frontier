@@ -33,7 +33,7 @@ export function tendSite(f: FrontWar, s: Site, mayLay: boolean): boolean {
   if (life !== s.life) { s.life = life; sorted.delete(s); stir(zone, d.x, d.z, reachOf(d.r)); }
   return laid;
 }
-const reachOf = (r: number): number => r * 2 + 90;
+const reachOf = (r: number): number => r + 60;
 
 /** So many of each camp are alive as the rules say. Who has fallen in a fight is known already; what has changed behind everybody's back is made up for here. */
 function roster(f: FrontWar, s: Site): void {
@@ -60,9 +60,9 @@ function sort(f: FrontWar, s: Site): Sorted {
   const known = sorted.get(s);
   if (known) return known;
   const out: Sorted = { spawns: new Map(), figures: new Map() }, l = s.layout!, d = nodeOf(f.plan, s.id), { tier } = s.wire, level = levelAt(d.ring, tier);
-  const foe = (key: string, camp: number | 'captain', man: number, role: Parameters<typeof foeFor>[0], x: number, z: number, roam: number): void => {
+  const foe = (key: string, camp: number | 'captain', man: number, role: Parameters<typeof foeFor>[0], x: number, z: number, roam: number, pair = 0): void => {
     const captain = role === 'captain';
-    into(out.spawns, x, z, { key, front: s.id, camp_: camp, man, enemy: (captain ? captainOf(s.id) : foeFor(role, level, luckOf(`${s.id}${key}`))) as EnemyId, x, z, level: captain ? level + 1 : level, roam, respawnMs: camp === 'captain' && !captain ? GUARD_BACK_MS : NEVER_MS, ...(captain ? { captain: true as const } : {}) });
+    into(out.spawns, x, z, { key, front: s.id, camp_: camp, man, enemy: (captain ? captainOf(s.id) : foeFor(role, level, luckOf(`${s.id}${key}`))) as EnemyId, x, z, level: captain ? level + 1 : level, roam, respawnMs: camp === 'captain' && !captain ? GUARD_BACK_MS : NEVER_MS, ...({ camp: pair }), ...(captain ? { captain: true as const } : {}) });
   };
   const byCamp = new Map<number, FrontFoe[]>();
   for (const q of l.foes) {
@@ -77,7 +77,7 @@ function sort(f: FrontWar, s: Site): Sorted {
     men.forEach((alive, k) => {
       if (!alive) return;
       const pair = k >> 1, side = k % 2 ? 1.4 : -1.4, a = c.yaw + PAIRS[pair % PAIRS.length]!, out = pair === 1 ? 2.4 : r * (1.18 + 0.12 * Math.floor(pair / PAIRS.length)), x = c.x + Math.sin(a) * out + Math.cos(a) * side, z = c.z + Math.cos(a) * out - Math.sin(a) * side;
-      foe(`c${i}.${k}`, i, k, k < 4 && at[k] && tier === 0 ? (k === 1 ? 'shot' : 'foot') : kinds[k]!, x, z, pair === 1 ? 1.5 : 2.5);
+      foe(`c${i}.${k}`, i, k, k < 4 && at[k] && tier === 0 ? (k === 1 ? 'shot' : 'foot') : kinds[k]!, x, z, pair === 1 ? 1.5 : 2.5, i * 100 + pair + 1);
     });
   });
 
