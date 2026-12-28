@@ -31,12 +31,9 @@ export class Heap {
   /** Laid over everything that is put down from now on: the sag of a roof, the lean of a wall. */
   over: Map3 | null = null; /** Turns and shifts what a builder lays, before `over`. */ frame: Map3 | null = null; /** Where the whole of it stands in something larger. */ home: Map3 | null = null;
   constructor(readonly far: boolean, seed: number) { this.r = mulberry32(seed); }
-  get triangles(): number { return this.idx.length / 3; }
-  /** Of what it is made: triangles by part. */
-  readonly of: Record<string, number> = {};
   dice(a: number, b: number): number { return a + (b - a) * this.r(); }
   lay(name: string, o: Lay = {}): void {
-    const l = looksOf(name); this.of[name] = (this.of[name] ?? 0) + (this.far ? all.get(l[0]!)!.far : all.get(l[0]!)!.near).idx.length / 3; const n = l[(o.look ?? Math.floor(this.r() * 97)) % l.length]!, q = all.get(n)!, s = this.far ? q.far : q.near, k = [0, 1, 2].map((i) => { const t = o.to?.[i]; return t == null ? 1 : t / q.size[i]!; }) as [number, number, number], t = tone(o.c ?? '#808080'), light = (o.k ?? 1) * (1 + (this.r() - 0.5) * (o.calm ? 0.05 : 0.16)), r = o.r ?? [0, 0, 0], p = o.p ?? [0, 0, 0];
+    const l = looksOf(name), n = l[(o.look ?? Math.floor(this.r() * 97)) % l.length]!, q = all.get(n)!, s = this.far ? q.far : q.near, k = [0, 1, 2].map((i) => { const t = o.to?.[i]; return t == null ? 1 : t / q.size[i]!; }) as [number, number, number], t = tone(o.c ?? '#808080'), light = (o.k ?? 1) * (1 + (this.r() - 0.5) * (o.calm ? 0.05 : 0.16)), r = o.r ?? [0, 0, 0], p = o.p ?? [0, 0, 0];
     const f: Map3 = (x, y, z) => { let v: V3 = [x * k[0], y * k[1], z * k[2]]; if (o.bend) v = o.bend(...v); if (o.by) v = o.by(...v); else { const w = rotate(v, r); v = [w[0] + p[0], w[1] + p[1], w[2] + p[2]]; } if (this.frame) v = this.frame(...v); if (this.over) v = this.over(...v); return this.home ? this.home(...v) : v; };
     this.take(s, f, o.c ? [t.r / q.mean[0] * light, t.g / q.mean[1] * light, t.b / q.mean[2] * light] : [light, light, light], o.glow ?? 0);
   }

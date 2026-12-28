@@ -1,3 +1,4 @@
+// @ts-expect-error node types are not part of the client build
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { KIT_LAYER, MODELS, joiner } from '../src/render/materials/kitPage.ts';
