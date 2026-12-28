@@ -20,7 +20,9 @@ export const PACKS: readonly PackDef[] = [
   pack('press_gang', 'vines', 11, -30.2, 99.6, W, 'b n n b n3 c5', { calls: { packs: ['carters'], abil: 'e_shout' }, doing: 'chop', sight: 9 }), pack('carters', 'vines', 10, -22.6, 103.6, W, 'b n n b3', { doing: 'hammer', sight: 8 }), pack('fallen_wall', 'vines', 10, -96, 89.6, E, 'l l l l3 b5'), pack('pruners', 'vines', 10, 2, 90, W, 'b n n b3 n5', { doing: 'chop', sight: 8 }), pack('sitters', 'vines', 11, -66, 84.6, S, 'n n b b3', { as: ROW, doing: 'sit', sight: 8, sleeps: 'bell:toll' }),
   pack('toll', 'vine_gate', 11, -74, 55, N, 'c b n b3 b5', { doing: 'watch', sight: 10 }),
   // ── The town ──
-  pack('queue', 'town', 11, -52, 40.6, S, 'n n n b n3 b5', { as: QUEUE, doing: 'sway', sight: 5 }), pack('lamp', 'town', 11, -30.6, 41.6, E, 'b c n b3 n5', { calls: { packs: ['cross'], abil: 'e_shout' }, doing: 'warm', sight: 9 }), pack('stall_dry', 'market', 11, -16.4, 34.2, S, 'c n n b3 c5', { doing: 'talk', sight: 10 }), pack('cross', 'market', 11, -8, 40, S, 'b n b n b3 c5', { calls: { packs: ['stall_dry', 'stall_scales'], abil: 'e_whistle' }, doing: 'talk', sight: 8 }), pack('stall_scales', 'market', 11, 1.6, 31, W, 'c b n n3 b5', { doing: 'talk', sight: 10 }),
+  pack('queue', 'town', 11, -52, 40.6, S, 'n n n b n3 b5', { as: QUEUE, doing: 'sway', sight: 5 }), pack('lamp', 'town', 11, -30.6, 41.6, E, 'b c n b3 n5', { calls: { packs: ['cross'], abil: 'e_shout' }, doing: 'warm', sight: 9 }), pack('stall_dry', 'market', 11, -16.4, 34.2, S, 'c n n b3 c5', { doing: 'talk', sight: 10 }), pack('cross', 'market', 11, -8, 40, S, 'b n b n b3 c5', { calls: { packs: ['stall_dry', 'stall_scales', 'eaves_west'], abil: 'e_whistle' }, doing: 'talk', sight: 8 }), pack('stall_scales', 'market', 11, 1.6, 31, W, 'c b n n3 b5', { calls: { packs: ['eaves_east'], abil: 'e_whistle' }, doing: 'talk', sight: 10 }),
+  // In the alleys under the eaves. They see far, and come when somebody whistles.
+  pack('eaves_west', 'town', 11, -27.6, 49.4, S, 'l l l3', { doing: 'watch', sight: 14 }), pack('eaves_east', 'town', 11, 23.4, 23.6, W, 'l l l3', { doing: 'watch', sight: 14 }),
   pack('wade_west', 'low_street', 11, -36, 19.6, E, 'l l l l5'), pack('wade_east', 'low_street', 11, 5, 14.4, E, 'l l l l3 l5'), pack('knockers', 'town', 11, -53, 57.8, E, 'b c n b3 n5', { round: { line: [[-53, 57.8], [-43, 62], [-30, 58.4], [-15, 62]], pace: 1.6, stops: [{ at: 0, ms: 3500, doing: 'hammer' }, { at: 1, ms: 3500, doing: 'hammer' }, { at: 2, ms: 3500, doing: 'hammer' }, { at: 3, ms: 3500, doing: 'hammer' }] }, sight: 10 }), pack('chandler', 'town', 11, 25, 60.2, W, 'v c b n3 v5', { doing: 'warm', sight: 9 }),
   pack('harbour_watch', 'town', 11, 34.4, 36.6, W, 'b c b b3 c5', { doing: 'watch', sight: 10 }), pack('crane_gang', 'low_street', 11, 33.8, 6.4, E, 'b b n n b3 b5', { doing: 'hammer', sight: 9 }),
   // ── Over the mere ──
@@ -34,7 +36,7 @@ export const PACKS: readonly PackDef[] = [
   pack('aisle_south', 'nave', 12, -30, -78.5, E, 't c t n2 t5 b3', { as: QUEUE, doing: 'sway', sight: 8 }), pack('aisle_north', 'nave', 12, -12, -96.6, W, 'b n n b t3 c5', { as: QUEUE, doing: 'sway', sight: 8 }),
   // ── The Quiet Rows ──
   pack('lamplighters', 'rows', 12, -40, -146, N, 'w n n3 b5', { round: { line: [[-40, -146], [-43, -160], [-43.6, -176]], pace: 1.5, stops: [{ at: 0, ms: 2600, doing: 'warm' }, { at: 1, ms: 2600, doing: 'warm' }, { at: 2, ms: 2600, doing: 'warm' }] }, sight: 8 }), pack('snuffers', 'rows', 12, -38, -190, E, 'v t v v3 t5', { round: { line: [[-38, -190], [-26, -200], [-10, -202.6]], pace: 1.5, stops: [{ at: 0, ms: 2600 }, { at: 1, ms: 2600 }, { at: 2, ms: 2600 }] }, sight: 9 }), pack('kneeling', 'rows', 12, 8, -203, S, 'c b c b3 c5', { as: ROW, doing: 'sit', sight: 10 }),
-  pack('lain_west', 'empty_rows', 12, 0, -138.2, S, 't t t t3 t5', { as: ROW, doing: 'sleep', sight: 3, sleeps: 'bell:toll' }), pack('lain_east', 'empty_rows', 12, 34, -149.6, S, 't t t t3 t5', { as: ROW, doing: 'sleep', sight: 3, sleeps: 'bell:toll' }), pack('sluice_watch', 'rows', 13, 38, -197.6, W, 'w t n t3 b5', { doing: 'watch', sight: 9 }), pack('mud', 'lake', 13, 10, -166, E, 'l l l l3 l5', { path: [[10, -166], [28, -175]] }),
+  pack('lain_west', 'empty_rows', 12, 0, -138.2, S, 't t t t3 t5', { as: ROW, doing: 'sleep', sight: 3, sleeps: 'bell:toll' }), pack('lain_east', 'empty_rows', 12, 34, -149.6, S, 't t t t3 t5', { as: ROW, doing: 'sleep', sight: 3, sleeps: 'bell:toll' }), pack('masons', 'boards', 13, 57.9, -174, S, 'b b b3', { as: QUEUE, tier: 'boards', doing: 'hammer', sight: 9 }), pack('sluice_watch', 'rows', 13, 38, -197.6, W, 'w t n t3 b5', { doing: 'watch', sight: 9 }), pack('mud', 'lake', 13, 10, -166, E, 'l l l l3 l5', { path: [[10, -166], [28, -175]] }),
   // ── The Abbots' Rest ──
   pack('rest_walk', 'tombs', 13, 73, -134, S, 't t c t3', { round: { line: [[72.4, -134], [67, -126.6], [55, -125.6]], pace: 1.5, stops: [{ at: 0, ms: 3000, doing: 'watch' }, { at: 2, ms: 3000, doing: 'watch' }] }, sight: 8 }), pack('polishers', 'tombs', 13, 56, -135.4, E, 'b v c t3 b5', { doing: 'sweep', sight: 10 }), pack('rest_guard', 'tombs', 13, 50.4, -131.6, S, 'w n v w4 c3', { doing: 'watch', sight: 8 }),
 ];
@@ -46,9 +48,16 @@ export const PACKS: readonly PackDef[] = [
  */
 export const CLOCKS: DungeonDef['clocks'] = [{ id: 'bell', phases: [{ id: 'go', ms: 12_000 }, { id: 'toll', ms: 69_000 }, { id: 'still', ms: 9000 }], at: 49_000, look: 'bell' }];
 const RISE = ['sitters', 'sleepers', 'lain_west', 'lain_east'], WET = ['fallen_wall', 'wade_west', 'wade_east', 'garth', 'mud'];
-export const SENSES: DungeonDef['senses'] = [{ id: 'stillness', packs: PACKS.map((p) => p.id).filter((id) => !RISE.includes(id) && !WET.includes(id)), see: 0.22, hear: 0, pace: 0, during: 'bell:still' }];
+export const SENSES: DungeonDef['senses'] = [{ id: 'stillness', packs: PACKS.map((p) => p.id).filter((id) => !RISE.includes(id) && !WET.includes(id)), see: 0.22, hear: 0, pace: 0, during: 'bell:still' }, { id: 'at_rest', packs: ['lain_west', 'lain_east'], see: 0, hear: 0 }];
 
+const CANDLES = [[-33.2, -144.2], [-36.3, -162.7], [-38.8, -174.2], [-34.0, -190.8]] as const;
 export const FIXTURES: readonly FixtureDef[] = [
+  // What nobody points out.
+  { id: 'loose_step', kind: 'thing', name: 'The Fifteenth Step', x: 83.8, z: 102.9, yaw: 0, verb: 'Lift the loose step', ms: 1800 }, { id: 'penny_bowl', kind: 'thing', name: 'A Bowl', x: -53.4, z: 46.4, yaw: 0, verb: 'Take two pennies', ms: 900 },
+  { id: 'hanna', kind: 'thing', name: 'Hanna Tye', x: -26.4, z: -134.4, yaw: 0, verb: 'Lay two pennies on her eyes', ms: 2600, needs: 'pennies', else: 'Everybody here has a penny on each eye. She has none. Under her hand is a slip: Hanna Tye, Midsummer, paid in full.' },
+  { id: 'loft_rope', kind: 'thing', name: 'The Hoist', x: 11.2, z: 67, yaw: N, verb: 'Let yourself down into the lane', ms: 900, again: true, leads: 'tallow', tier: 'roofs' }, { id: 'chest_loft', kind: 'chest', name: 'The Chandler\'s Till', x: 13, z: 72.8, yaw: W, verb: 'Open the till', ms: 1600, loot: 'chest', tier: 'roofs', needs: 'pack:chandler:down', else: 'Downstairs somebody is still counting candles.' },
+  ...([1, 2, 3, 4] as const).map((k): FixtureDef => ({ id: `candle_${k}`, kind: 'thing', name: 'Three Candles', x: CANDLES[k - 1]![0], z: CANDLES[k - 1]![1], yaw: 0, verb: 'Snuff the candles', ms: 700, again: true })),
+  { id: 'barrow_boat', kind: 'thing', name: 'The Barrow Boat', x: 41.2, z: 5, yaw: 0.6, verb: 'Lie down among them', ms: 1400, again: true, leads: 'table', rides: { line: [[43.4, -1.4, -1.5], [30, -9, -1.5], [14, -20, -1.5], [2.4, -25.6, -1.5], [1.6, -27.4, -1.2], [1, -34, 5.2], [0.8, -40, 5.9], [0.4, -45.2, 5]], seconds: 30, boards: 2500, apart: 0.8, look: 'boat' } },
   { id: 'exit', kind: 'exit', name: 'The Way Out', x: 80.4, z: 130.4, yaw: E, verb: 'Leave the abbey', ms: 0, again: true }, { id: 'way_up', kind: 'exit', name: 'The Bell Rope', x: 22, z: -96.6, yaw: S, verb: 'Climb the rope and leave', ms: 0, again: true, waits: 'boss:abbot:down' },
   { id: 'screw', kind: 'wheel', name: 'The Screw', x: -33.4, z: 100, yaw: W, verb: 'Turn the screw', ms: 2600, again: true }, { id: 'hatch_bar', kind: 'lever', name: 'The Bar', x: -91.6, z: 42.4, yaw: 0.4, verb: 'Lift the bar', ms: 1600, tier: 'under' },
   { id: 'basket_down', kind: 'lever', name: 'The Sick Basket', x: 60, z: 62.4, yaw: N, verb: 'Be hauled up', ms: 1200, again: true, needs: 'boss:gudgeon:down', else: 'For pilgrims who cannot manage the stairs. Not while she is in the harbour.', leads: 'sight' }, { id: 'basket_up', kind: 'lever', name: 'The Sick Basket', x: 60, z: 82.6, yaw: N, verb: 'Be let down', ms: 1200, again: true, needs: 'boss:gudgeon:down', else: 'There is something in the harbour.', leads: 'harbour' },
@@ -80,6 +89,10 @@ const row = (free: readonly number[], delayMs = 0): HazardRun[] => [1, 2, 3, 4, 
 const kegs = (lanes: readonly number[]): HazardRun[] => lanes.map((i, k) => ({ hazard: 'keg', at: `roll_${i}`, to: `stop_${i}`, seconds: [4.4, 3.8, 3.6], warnMs: 1300, delayMs: k * 350 }));
 const arms = (n: number, turns: number, seconds: number): HazardRun[] => Array.from({ length: n }, (_, i) => ({ hazard: 'pages', at: `arm_${i}`, turns, seconds, warnMs: 2200 }));
 const UNDERTOW = { t: 'flood', pool: 'hythe', abil: 'e_undertow', warn: 'drawn', to: 'surge', back: 'high', backSeconds: 1.6 } as const;
+/** With the river come her children, if nobody has seen to her. */
+const HERS = { t: 'if', not: 'boss:gudgeon:down', do: [{ t: 'summon', enemy: 'gudgeon_fry', count: [2, 3, 5], at: ['pit_n', 'pit_e', 'pit_s', 'pit_w'] }] } as const;
+/** And his pages go round the pit, once, if he still has his list. */
+const LEAVES: HazardRun[] = [0, 1].map((i) => ({ hazard: 'pages', at: `leaf_${i}`, turns: 1, seconds: 12, warnMs: 2200 }));
 const HIGH_WATER = { t: 'flood', pool: 'bell', abil: 'e_high_water', warn: 'flood', to: 'flood', back: 'low', backSeconds: 3 } as const;
 
 export const BOSSES: readonly BossDef[] = [
@@ -118,8 +131,8 @@ export const BOSSES: readonly BossDef[] = [
     id: 'abbot', enemy: 'abbot', room: 'pit', arena: ['pit', 'undercroft'], x: 22, z: -82, yaw: N, last: true, seals: ['sluice'], enrageMs: [600_000, 460_000, 420_000], loot: 'abbot', waits: 'pool:bell:low',
     phases: [
       { below: 1, every: [{ ms: [19_000, 17_000, 15_000], first: 10_000, do: [{ t: 'hazard', runs: [{ hazard: 'toll', at: 'bell', seconds: 2.9, warnMs: 1700 }] }] }] },
-      { below: 0.66, enter: [{ t: 'say', text: 'It held the river. It holds you. Rise.' }, { t: 'summon', enemy: 'bell_thrall', count: [1, 1, 2, 3, 3], at: ['pit_w', 'pit_e', 'pit_s', 'pit_n'] }], every: [{ ms: [34_000, 31_000, 28_000], first: 9000, do: [{ t: 'say', text: 'Higher.' }, HIGH_WATER] }, { ms: [34_000, 31_000, 28_000], first: 24_000, do: [{ t: 'hazard', runs: [{ hazard: 'toll', at: 'bell', seconds: 2.9, warnMs: 1700 }] }] }] },
-      { below: 0.33, enter: [{ t: 'say', text: 'Forty-one stayed. I counted. I rang, and they stayed!' }, { t: 'summon', enemy: 'drowned_novice', count: [1, 2, 4, 5, 5], at: ['pit_s', 'pit_e', 'pit_w', 'pit_n'] }], every: [{ ms: [20_000, 18_000, 16_000], first: 7000, do: [{ t: 'hazard', runs: [{ hazard: 'toll', at: 'bell', seconds: 2.9, warnMs: 1700 }, { hazard: 'toll', at: 'bell', seconds: 2.9, warnMs: 1700, delayMs: 1500 }] }] }, { ms: [40_000, 36_000, 32_000], first: 18_000, do: [HIGH_WATER] }] },
+      { below: 0.66, enter: [{ t: 'if', not: 'boss:scrivener:down', do: [{ t: 'say', text: 'You are not on my list. Let me look again.' }, { t: 'hazard', runs: LEAVES }] }, { t: 'say', text: 'It held the river. It holds you. Rise.' }, { t: 'summon', enemy: 'bell_thrall', count: [1, 1, 2, 3, 3], at: ['pit_w', 'pit_e', 'pit_s', 'pit_n'] }], every: [{ ms: [34_000, 31_000, 28_000], first: 9000, do: [{ t: 'say', text: 'Higher.' }, HIGH_WATER, HERS] }, { ms: [34_000, 31_000, 28_000], first: 24_000, do: [{ t: 'hazard', runs: [{ hazard: 'toll', at: 'bell', seconds: 2.9, warnMs: 1700 }] }] }] },
+      { below: 0.33, enter: [{ t: 'say', text: 'Forty-one stayed. I counted. I rang, and they stayed!' }, { t: 'summon', enemy: 'drowned_novice', count: [1, 2, 4, 5, 5], at: ['pit_s', 'pit_e', 'pit_w', 'pit_n'] }], every: [{ ms: [20_000, 18_000, 16_000], first: 7000, do: [{ t: 'hazard', runs: [{ hazard: 'toll', at: 'bell', seconds: 2.9, warnMs: 1700 }, { hazard: 'toll', at: 'bell', seconds: 2.9, warnMs: 1700, delayMs: 1500 }] }] }, { ms: [40_000, 36_000, 32_000], first: 18_000, do: [HIGH_WATER, HERS] }] },
     ],
   },
 ];
@@ -143,6 +156,13 @@ export const RULES: readonly Rule[] = [
   { on: 'use:wheel_crypt', do: [{ t: 'water', pool: 'crypt', level: 'low', seconds: 9 }, { t: 'banner', text: 'The saint\'s water is falling' }] },
   { on: 'pool:crypt:low', do: LAKE_WATER.map((id) => ({ t: 'gate' as const, id, open: true })) },
   { on: 'use:wheel_bell', do: [{ t: 'water', pool: 'bell', level: 'low', seconds: 11 }, { t: 'banner', text: 'Somewhere close, a great weight of water begins to move' }] },
+  // Two pennies are two pennies, wherever they come from.
+  { on: 'use:loose_step', do: [{ t: 'word', word: 'pennies' }, { t: 'banner', text: 'Under the fifteenth step: the savings of a porter. Two pennies.' }] }, { on: 'use:penny_bowl', do: [{ t: 'word', word: 'pennies' }, { t: 'banner', text: 'Two pennies. Nobody has come for them.' }] },
+  { on: 'use:hanna', do: [{ t: 'senses', id: 'at_rest', on: true }, { t: 'banner', text: 'She lies still. So do the others in that row.' }] },
+  // Whoever puts a light out here brings somebody who lights it again.
+  ...([1, 2, 3, 4] as const).map((k): Rule => ({ on: `use:candle_${k}`, do: [{ t: 'send', pack: 'lamplighters', to: `candle_${k}`, ms: 16_000 }] })),
+  // Whoever lets himself be carried in lies on their table when he gets there.
+  { on: 'ride:barrow_boat', do: [{ t: 'rouse', packs: ['sewers'] }, { t: 'banner', text: 'This one is not finished.' }] },
   // After every stroke the great door stands open for as long as it takes a choir to go through. Lifted from within, the bar ends that.
   { on: 'clock:bell:go', do: [{ t: 'if', not: 'use:great_bar', do: [{ t: 'gate', id: 'great_door', open: true }] }] }, { on: 'clock:bell:toll', do: [{ t: 'if', not: 'use:great_bar', do: [{ t: 'gate', id: 'great_door', open: false }] }] },
   // Out of the water it strikes nearly twice as often. From here on it is he who is in a hurry.

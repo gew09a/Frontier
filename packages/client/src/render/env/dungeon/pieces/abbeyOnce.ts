@@ -86,6 +86,26 @@ function stack(v: number, d: Detail): Prop {
   return [part(join(...wood), { c: (f) => ['#6b4e33', '#5a4029', '#775a3c'][f.g % 3]!, v: 0.1, top: 0.14, surf: 'timber' }), part(join(...heads), { c: (f) => (f.g % 4 ? '#6f5438' : '#806244'), v: 0.12, top: 0.1, surf: 'timber' }), ...(hoops.length ? [part(join(...hoops), iron)] : []), part(join(...frame), dark)];
 }
 
+// ── The Chandler's Loft ──
+/** A narrow house with a tall roof behind Tallow Lane. Its loft has a door over the drop, a hoist, and a window in which it is day. */
+function chandler(_v: number, d: Detail): Prop {
+  const w = 3.5, l = 4.5, y0 = 7.55, rise = 5.4, out: Prop = [], wood: Poly[] = [], q = dice(840), plaster: Paint = { c: '#8f836c', v: 0.05, top: 0.05, fade: [0, 2.6, 0.5], surf: 'plaster' };
+  out.push(part(block(w * 2, y0, l * 2, { y0: -1.5, bev: 0 }), plaster)); for (const x of [-w, w]) for (const z of [-l, l]) wood.push(xf(block(0.28, y0 + 0.1, 0.28, { y0: 0, bev: 0 }), { p: [x, 0, z] })); for (const y of [2.9, y0]) { for (const z of [-l, l]) wood.push(xf(block(w * 2 + 0.3, 0.22, 0.24, { bev: 0 }), { p: [0, y, z] })); for (const x of [-w, w]) wood.push(xf(block(0.24, 0.22, l * 2 + 0.3, { bev: 0 }), { p: [x, y, 0] })); }
+  // The gables: the one to the lane is shut, the one to the terraces has the loading door in it.
+  const slope = (x: number): number => y0 + rise * (1 - Math.abs(x) / w), n = d ? 6 : 16; out.push(part(xf(wall(-w, w, n, () => y0, slope, -0.12, 0.12), { p: [0, 0, -l] }), plaster), part(join(xf(wall(-w, -0.95, n, () => y0, slope, -0.12, 0.12), { p: [0, 0, l] }), xf(wall(0.95, w, n, () => y0, slope, -0.12, 0.12), { p: [0, 0, l] }), xf(wall(-0.95, 0.95, n, () => y0 + 2.2, slope, -0.12, 0.12), { p: [0, 0, l] })), plaster));
+  const roof = (s: number, up: number, flip: boolean): Poly => skin(d ? 1 : 8, d ? 1 : 9, (i, j) => { const t = j / (d ? 1 : 9), z = -l - 0.45 + ((l * 2 + 0.9) * i) / (d ? 1 : 8); return [s * (w + 0.35) * (1 - t), y0 - 0.5 + (rise + 0.55) * t + up + (d ? 0 : 0.03 * ((i + j) % 2)), z]; }, 20, flip);
+  out.push(part(join(roof(1, 0.18, false), roof(-1, 0.18, true)), { c: (f) => (f.g % 4 ? '#434a4f' : '#4d5254'), v: 0.09, top: 0.1, surf: 'slate' }), part(join(roof(1, 0, true), roof(-1, 0, false)), dark));
+  // Day in a window, over the door and over the lane. Nobody has explained it.
+  const day: Poly[] = []; for (const [z, s] of [[l, 1], [-l, -1]] as const) for (const e of [-1, 1]) day.push(xf(block(0.72, 0.95, 0.05, { bev: 0 }), { p: [0, y0 + 3.15, z + s * e * 0.13] })); out.push(part(join(...day), { c: '#eef4ee', glow: 1, v: 0, top: 0, surf: 'none' }));
+  for (const z of [l + 0.17, -l - 0.17]) wood.push(xf(block(0.05, 0.95, 0.05, { bev: 0 }), { p: [0, y0 + 3.15, z] }), xf(block(0.72, 0.05, 0.05, { bev: 0 }), { p: [0, y0 + 3.15, z] })); wood.push(xf(block(0.2, 0.22, 3, { bev: 0 }), { p: [0, y0 + 4.2, l + 0.9] }), xf(block(2.2, 0.12, 1.6, { bev: 0 }), { p: [0, y0 - 0.02, l + 0.75] })); for (const s of [-1, 1]) wood.push(xf(block(0.12, 1.7, 0.12, { bev: 0 }), { p: [s * 0.9, y0 - 0.7, l + 0.65], r: [-0.85, 0, 0] }));
+  for (const [x, z] of [[-1.8, -l], [1.9, -l], [-w, 1], [w, -1.4]] as const) for (const y of [1.7, 5]) { if (d && y < 3) continue; const side = Math.abs(x) === w; out.push(part(xf(block(0.72, 0.82, 0.06, { bev: 0 }), { p: [x + (side ? Math.sign(x) * 0.03 : 0), y, z - (side ? 0 : 0.03)], r: [0, side ? Q : 0, 0] }), { c: '#ffb650', glow: 1, v: 0.04, top: 0, surf: 'none' })); }
+  wood.push(xf(block(1.1, 2.1, 0.1, { y0: 0, bev: 0 }), { p: [0, 0, -l - 0.03] })); out.push(part(join(...wood), dark)); if (d) return out;
+  // A thousand candles nobody came to fetch: in bundles from every rafter, in crates, in rows on both sides.
+  const wicks: Poly[] = [], many: Poly[] = []; for (let i = 0; i < 9; i++) { const z = -l + 0.7 + i * 0.95; for (const x of [-1.15, 1.15, 0]) { const h = slope(Math.abs(x) + 0.35) - 0.3; for (let k = 0; k < 7; k++) many.push(xf(loft([{ y: 0, r: 0.012 }, { y: -0.05, r: 0.022 }, { y: -0.5 - q() * 0.12, r: 0.03 }, { y: -0.64, r: 0.028 }], { n: 5 }), { p: [x + (k - 3) * 0.075, h - 0.12 * (k % 2), z] })); wicks.push(xf(block(0.62, 0.035, 0.035, { bev: 0 }), { p: [x, h + 0.02, z] })); } }
+  for (const s of [-1, 1]) for (let r = 0; r < 2; r++) { wicks.push(xf(block(0.34, 0.05, 6.4, { bev: 0 }), { p: [s * (2.12 - r * 0.1), y0 + 0.5 + r * 0.55, -0.6] })); for (let k = 0; k < 26; k++) many.push(xf(block(0.05, 0.2 + q() * 0.12, 0.05, { y0: 0, bev: 0 }), { p: [s * (2.12 - r * 0.1) + (q() - 0.5) * 0.2, y0 + 0.52 + r * 0.55, -3.6 + k * 0.235] })); }
+  out.push(part(join(...many), wax), part(join(...wicks), oak)); return out;
+}
+
 // ── Once each ──
 /** A scarecrow. The coat is better than anybody's in the valley, and whoever comes by greets it. */
 function scarecrow(_v: number, d: Detail): Prop {
@@ -103,5 +123,5 @@ const lastHat = (_v: number, d: Detail): Prop => [part(join(loft([{ y: -0.3, r: 
 const two = (build: (v: number, d: Detail) => Prop, more: Partial<Piece> = {}): Piece => ({ build: (v) => build(v, 0), plain: (v) => build(v, 1), bake: true, lod: 40, hide: 200, ...more });
 export const ONCE_PIECES: Readonly<Record<string, Piece>> = {
   abbey_lodge_top: two(lodgeTop, { hide: 60 }), abbey_keys: two(keys, { hide: 50, lod: 20 }), abbey_porter: two(porterChair, { hide: 50, lod: 20 }), abbey_stair_vault: two(stairVault, { hide: 90 }), abbey_stair_window: two(stairWindow, { hide: 90 }),
-  abbey_tun: two(greatTun, { hide: 120 }), abbey_stack: { variants: 3, build: (v) => stack(v, 0), plain: (v) => stack(v, 1), bake: false, lod: 16, hide: 70 }, abbey_scarecrow: two(scarecrow), abbey_seat: two(abbotChair), abbey_nailed: { build: nailedPlate, bake: true, hide: 40 }, abbey_lasthat: two(lastHat),
+  abbey_tun: two(greatTun, { hide: 120 }), abbey_stack: { variants: 3, build: (v) => stack(v, 0), plain: (v) => stack(v, 1), bake: false, lod: 16, hide: 70 }, abbey_chandler: two(chandler, { lod: 34, hide: 400 }), abbey_scarecrow: two(scarecrow), abbey_seat: two(abbotChair), abbey_nailed: { build: nailedPlate, bake: true, hide: 40 }, abbey_lasthat: two(lastHat),
 };

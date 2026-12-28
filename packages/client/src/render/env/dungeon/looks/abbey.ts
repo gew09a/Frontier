@@ -42,7 +42,7 @@ export const ABBEY_LOOK: Look = {
   // Every niche had a flame until there was nobody left to light one: along the south side they go out, one by one.
   niches: [{ rooms: ['rows', 'empty_rows'], rows: 4, high: 1.18, stone: STONES.blue, lit: (x, z) => (z > -150 && x > -24 ? 0 : z < -200 ? Math.max(0, Math.min(0.94, (6 - x) / 9)) : 0.94), taken: (x, z) => (z > -150 && x > -24 ? 0.12 : 0.95) }],
   pages: { boss: 'scrivener', x: -10, z: -10, wide: 90, deep: 110, low: 2, high: 50, many: 420, size: 0.34, hue: '#e9e2cc' },
-  bare: ['washing', 'dorter', 'refectory', 'kitchen', 'library', 'gatehouse', 'nave', 'crossing', 'choir', 'door', 'gallery', 'screen', 'pit'],
+  bare: ['washing', 'dorter', 'refectory', 'kitchen', 'library', 'gatehouse', 'nave', 'crossing', 'choir', 'door', 'gallery', 'screen', 'pit', 'loft'],
   breath: [
     // The wine is warm: nobody has let it stand for sixty years.
     { kind: 'steam', line: COURSE, up: 0.2, each: 1.1, high: 2.1, hue: '#b8958f', much: 0.34, wide: 0.4 },

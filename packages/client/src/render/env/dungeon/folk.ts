@@ -23,7 +23,7 @@ export function createFolk(def: DungeonDef, g: DungeonGround): Folk | null {
     const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; m.visible = false; object.add(m); return m;
   };
   const all = def.folk.map((f, i): One => ({ f, now: { x: f.x, z: f.z, yaw: f.yaw ?? 0, walks: false, doing: null } as FolkNow, y: 0, d: Infinity, there: false, view: null, doing: null, left: 0, thing: f.with ? thingOf(f.with.kind, (f.with.v ?? i) % (PIECES[f.with.kind]?.variants ?? 1)) : null, yaw: f.yaw ?? 0, begun: false }));
-  const tierOf = (f: FolkDef): DungeonGround['tiers'][number] => g.tiers.find((t) => t.id === f.tier) ?? g.tiers[0]!, order = [...all];
+  const tierOf = (f: FolkDef): DungeonGround['tiers'][number] => g.tiers.find((t) => t.id === f.tier) ?? g.tiers[0]!, order = all.filter((o) => o.f.look !== 'none');
   const strip = (o: One): void => { if (!o.view) return; object.remove(o.view.object); o.view.dispose(); o.view = null; o.doing = null; };
   // A lamp is a point of light long before it is a lamp.
   const lights = all.filter((o) => o.f.with?.light), glow = new THREE.BufferGeometry(), spots = new Float32Array(Math.max(1, lights.length) * 3), halo = new THREE.Points(glow, new THREE.ShaderMaterial({
@@ -51,7 +51,7 @@ export function createFolk(def: DungeonDef, g: DungeonGround): Folk | null {
       // The nearest have a body: one more in each picture, so that nobody waits for a crowd to get dressed.
       order.sort((a, b) => (a.there ? a.d : 1e9) - (b.there ? b.d : 1e9)); let dressed = false; turn++;
       for (const [i, o] of order.entries()) {
-        if (!o.there || o.d > BODY_M + 8 || i >= MOST + 3) strip(o);
+        if (o.f.look === 'none') continue; if (!o.there || o.d > BODY_M + 8 || i >= MOST + 3) strip(o);
         if (!o.view) {
           if (dressed || !o.there || o.d > BODY_M || i >= MOST) continue; dressed = true; const enemy = Object.hasOwn(ENEMIES, o.f.look);
           o.view = createCharacter({ kind: enemy ? 'enemy' : 'npc', def: o.f.look, seed: Math.round(o.f.x * 13 + o.f.z * 7), scale: (enemy ? ENEMIES[o.f.look as EnemyId].scale ?? 1 : 1) * (o.f.size ?? 1), level: 1, ...(o.f.tint ? { tint: o.f.tint } : {}) }); o.view.setCombat(false); object.add(o.view.object);

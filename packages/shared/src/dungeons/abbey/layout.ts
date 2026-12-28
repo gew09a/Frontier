@@ -12,7 +12,7 @@ const room = (id: string, name: string, storey: number, top: number, roof: RoomD
 export const ROOMS: readonly RoomDef[] = [
   room('lodge', 'The Porter\'s Lodge', 1, 57.4, 'timber', 'house', 'steps', 'drip'), room('steps', 'The Fourteen Steps', 1, 58, 'rock', 'crypt', 'steps', 'drip'),
   room('sight', 'First Sight', 1, RIVER_M, 'water', 'open', 'vines', 'river'), room('hatwalk', 'The Hat Walk', 1, RIVER_M, 'water', 'open', 'vines', 'river'), room('vines', 'The Vines', 1, RIVER_M, 'water', 'open', 'vines', 'river'), room('vine_gate', 'The Vine Gate', 1, RIVER_M, 'water', 'open', 'vines', 'river'),
-  room('town', 'Penny Street', 1, RIVER_M, 'water', 'open', 'town', 'town'), room('market', 'The Market', 1, RIVER_M, 'water', 'open', 'town', 'town'), room('low_street', 'Low Street', 1, RIVER_M, 'water', 'open', 'town', 'water'), room('sump', 'Under First Sight', 1, RIVER_M, 'water', 'open', 'town', 'river'),
+  room('town', 'Penny Street', 1, RIVER_M, 'water', 'open', 'town', 'town'), room('market', 'The Market', 1, RIVER_M, 'water', 'open', 'town', 'town'), room('loft', 'The Chandler\'s Loft', 2, 15.4, 'timber', 'house', 'town', 'drip'), room('low_street', 'Low Street', 1, RIVER_M, 'water', 'open', 'town', 'water'), room('sump', 'Under First Sight', 1, RIVER_M, 'water', 'open', 'town', 'river'),
   room('hythe', 'The Hythe', 1, 6, 'water', 'open', 'town', 'water'), room('basin', 'The Hythe', 1, 6, 'water', 'open', 'town', 'water'),
   room('causeway', 'The Pilgrims\' Causeway', 1, RIVER_M, 'water', 'open', 'mere', 'mere'), room('halt', 'The Halt', 1, RIVER_M, 'water', 'open', 'mere', 'mere'),
   room('gatehouse', 'The Gatehouse', 1, 11.5, 'vault', 'church', 'abbey', 'hall'), room('court', 'The Almonry Court', 1, 11, 'water', 'open', 'abbey', 'river'), room('washing', 'The Washing House', 1, 12.4, 'timber', 'hall', 'abbey', 'drip'), room('slip', 'The Slip', 1, 8.6, 'open', 'open', 'mere', 'mere'), room('entry', 'The Entry', 1, 10.4, 'open', 'cloister', 'abbey', 'drip'),
@@ -33,7 +33,7 @@ export const BELL = FALL;
 /** The mooring stone in the middle of the harbour. */
 export const STONE = { x: 70.5, z: 38.5 } as const;
 export const QUAY_Y = -0.6, MUD_Y = -1.35, ROCK_Y = 5, NAVE_Y = 9, UPPER_Y = 18, PIT_Y = -9, BED_Y = -14, TOMBS_Y = -11, CELLAR_Y = -10;
-const HIGH = 'high', UNDER = 'under', HAT = 'hat', BOARDS = 'boards', LIGHT = 'scaffold';
+const HIGH = 'high', UNDER = 'under', HAT = 'hat', BOARDS = 'boards', LIGHT = 'scaffold', ROOFS = 'roofs';
 
 const HYTHE: readonly Pt[] = [[47.5, 15], [62, 11], [89, 13], [95, 24], [93, 55], [85, 64], [62, 65], [48.5, 60]];
 export const BASIN: readonly Pt[] = [[55, 23], [84, 21], [86, 38], [84, 55], [58, 56], [54, 40]];
@@ -100,6 +100,8 @@ export const FLOORS: readonly FloorPiece[] = [
   floor('pit', PIT, PIT_Y, { paving: 'pit' }),
   floor('choir', [[42.2, -101], [42.2, -84], [46.6, -84], [46.6, -101]], NAVE_Y, falling([43.6, -92], [46.4, -92], 9.9)), ...grown('choir', [[46.4, -103], [58, -106], [67, -103], [69, -93], [62, -87], [46.4, -83]], 9.9, { paving: 'church' }),
   floor('reliquary', strip(66.6, -98.6, 76, -101, 2.8), 9.9), ...grown('reliquary', [[74, -106], [82, -108], [86, -101], [81, -95], [74, -97]], 9.9, { edge: 'rock' }),
+  // Behind Tallow Lane, under a roof one gets to only over the lowest wall of the Vines: the one dry room in town.
+  floor('loft', [[8.9, 66.2], [13.5, 66.2], [13.5, 74.4], [8.9, 74.4]], 9.2, { tier: ROOFS, paving: 'boards' }), floor('loft', [[10.1, 74.4], [12.3, 74.4], [12.3, 76], [10.1, 76]], 9.2, { tier: ROOFS, edge: 'open', paving: 'boards' }),
   // ── Below ──
   ...band([[-96, -54, 6], [-97.4, -48.6, 6], [-99, -38, 0], [-94, -22.4, -10]], 4, { room: 'kitchen_stair', tier: UNDER }), ...grown('cellar', CASK_FLOOR, CELLAR_Y, { paving: 'cobble' }),
   // Round it, behind the casks, one can walk all the way.
@@ -149,17 +151,18 @@ export const CHECKPOINTS: readonly CheckpointDef[] = [
   { id: 'crossing', name: 'The Night Stair', x: 40.4, z: -78, yaw: Math.PI }, { id: 'rows', name: 'The Quiet Rows', x: -36, z: -137, yaw: Math.PI }, { id: 'conduit', name: 'The Conduit', x: 66.4, z: -164.4, yaw: 0 },
 ];
 export const SHEETS: DungeonDef['sheets'] = [
-  { id: 'valley', name: 'The Valley', rooms: ['lodge', 'steps', 'sight', 'hatwalk', 'vines', 'vine_gate', 'town', 'market', 'low_street', 'sump', 'hythe', 'basin', 'causeway', 'halt', 'gatehouse', 'court', 'washing', 'slip', 'entry', 'cloister', 'garth', 'dorter', 'refectory', 'kitchen', 'slype', 'forecourt', 'door', 'nave', 'screen', 'crossing', 'choir', 'reliquary', 'day_stair'] },
+  { id: 'valley', name: 'The Valley', rooms: ['lodge', 'steps', 'sight', 'hatwalk', 'vines', 'vine_gate', 'town', 'market', 'loft', 'low_street', 'sump', 'hythe', 'basin', 'causeway', 'halt', 'gatehouse', 'court', 'washing', 'slip', 'entry', 'cloister', 'garth', 'dorter', 'refectory', 'kitchen', 'slype', 'forecourt', 'door', 'nave', 'screen', 'crossing', 'choir', 'reliquary', 'day_stair'] },
   { id: 'above', name: 'Over the Choir', rooms: ['library', 'night_bridge', 'light', 'gallery', 'scaffold'] }, { id: 'below', name: 'Below', rooms: ['kitchen_stair', 'casks', 'cellar', 'vintners', 'crypt_stair', 'rows', 'empty_rows', 'lake', 'boards', 'conduit', 'tombs', 'undercroft', 'pit'] },
 ];
 export const STRETCHES: DungeonDef['stretches'] = [
-  { id: 'town', name: 'Down to the Harbour', rooms: ['lodge', 'steps', 'sight', 'hatwalk', 'vines', 'vine_gate', 'town', 'market', 'low_street', 'sump', 'hythe', 'basin', 'vintners', 'casks', 'cellar'] },
+  { id: 'town', name: 'Down to the Harbour', rooms: ['lodge', 'steps', 'sight', 'hatwalk', 'vines', 'vine_gate', 'town', 'market', 'loft', 'low_street', 'sump', 'hythe', 'basin', 'vintners', 'casks', 'cellar'] },
   { id: 'church', name: 'Up to the Choir', rooms: ['causeway', 'halt', 'gatehouse', 'court', 'washing', 'slip', 'entry', 'cloister', 'garth', 'dorter', 'refectory', 'kitchen', 'kitchen_stair', 'slype', 'forecourt', 'day_stair', 'library', 'night_bridge', 'light', 'scaffold', 'gallery', 'door', 'nave', 'screen', 'crossing', 'choir', 'reliquary'] },
   { id: 'bell', name: 'Down to the Bell', rooms: ['crypt_stair', 'rows', 'empty_rows', 'lake', 'boards', 'conduit', 'tombs', 'undercroft', 'pit'] },
 ];
 
 export const MARKS: DungeonDef['marks'] = {
-  sight: { x: 62, z: 86, yaw: Math.PI }, harbour: { x: 62, z: 60, yaw: Math.PI },
+  table: { x: 0.4, z: -45.2, yaw: 0 }, tallow: { x: 11.2, z: 62.6, yaw: Math.PI }, candle_1: { x: -33.2, z: -144.2 }, candle_2: { x: -36.3, z: -162.7 }, candle_3: { x: -38.8, z: -174.2 }, candle_4: { x: -34.0, z: -190.8 }, leaf_0: { x: BELL.x, z: BELL.z, yaw: Q }, leaf_1: { x: BELL.x, z: BELL.z, yaw: -Q },
+  sight: { x: 58, z: 88, yaw: Math.PI }, harbour: { x: 62, z: 60, yaw: Math.PI },
   // The harbour: where her little ones come out of the mud.
   spawn_nw: { x: 59, z: 27 }, spawn_ne: { x: 80, z: 27 }, spawn_sw: { x: 61, z: 52 }, spawn_se: { x: 80.4, z: 51 },
   // The library. The arms turn about the lectern's hall, opposite each other.

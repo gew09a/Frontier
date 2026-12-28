@@ -191,7 +191,7 @@ export interface PropDef extends OnTier { kind: string; x: number; z: number; ya
 
 // ── What one can use ────────────────────────────────────────────────────────────
 
-export type FixtureKind = 'lever' | 'wheel' | 'chest' | 'book' | 'bell' | 'shrine' | 'exit';
+export type FixtureKind = 'lever' | 'wheel' | 'chest' | 'book' | 'bell' | 'shrine' | 'exit' | /** No body of its own: whatever stands there anyway is what one takes hold of. */ 'thing';
 export interface FixtureDef extends OnTier {
   id: string;
   kind: FixtureKind;
@@ -271,7 +271,7 @@ export interface HidingDef { /** Kinds of furniture. */ by: readonly string[]; m
 /** Somebody who is nobody's enemy and has something to do. He is only drawn: the browser works out from the time where he is. */
 export interface FolkDef extends OnTier {
   id: string;
-  /** What he looks like: an enemy's body, or one of the townspeople's. */
+  /** What he looks like: an enemy's body, or one of the townspeople's. 'none': nobody, only what there is `with` him. */
   look: string;
   room: string;
   x: number; z: number; yaw?: number;

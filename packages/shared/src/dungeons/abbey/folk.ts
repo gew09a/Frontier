@@ -48,4 +48,7 @@ for (const [i, [x, z, x2, z2]] of ([[-68, 43.4, -40, 41.6], [16, 34, 40, 35.4], 
 // ── The Quiet Rows: three who kneel by the water and have forgotten what for. ──
 for (const [i, [x, z, yaw]] of ([[-27.6, -188.4, 0.7], [2, -198.2, 0.2], [29, -194.2, 0.5]] as const).entries()) out.push({ id: `mourner_${i}`, look: 'drowned_novice', room: 'rows', x, z, yaw, doing: 'sit' });
 
+// Lights that nobody carries: along the dark row, from the hour somebody has seen to Hanna Tye.
+[[-16, -132.6], [-8, -133.2], [0, -133.8], [7, -135.6], [14, -137.6], [21, -139.6], [27, -142.6], [33, -145.6], [39, -148.6], [44, -151.6], [-14, -143], [-2, -144.6], [10, -147], [22, -151], [32, -156.4], [40, -160.4]].forEach(([x, z], i) => out.push({ id: `flame_${i}`, look: 'none', room: 'empty_rows', x: x!, z: z!, waits: 'use:hanna', with: { kind: 'abbey_handcandle', up: -0.5, light: 0.85 } }));
+
 export const FOLK: readonly FolkDef[] = out;
