@@ -1,3 +1,4 @@
+import type { EvadeWhy } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 
 /**
@@ -66,5 +67,11 @@ export const FCT_LIFE: Readonly<Record<FctStyle, number>> = {
 /** Ticks arriving this close together become one number that counts up. */
 export const MERGE_MS = 550;
 
+/** Why somebody one was fighting turns round and is whole again. */
+export const QUITS: Readonly<Record<EvadeWhy, string>> = {
+  safe: 'You are on safe ground. Step outside to hunt',
+  far: 'It came too far from its place and has gone home',
+  way: 'It found no way to you and has gone home',
+};
 /** Damage words for a hit that did nothing. */
 export const nullWord = (dst: Pick<ClientEntity, 'state'> | undefined): string => (dst?.state === 'evade' ? 'Evade' : 'Immune');
