@@ -33,7 +33,7 @@ export interface Paper {
 }
 const GOLDEN = 2.399963;
 /** So far before the middle of it its door is trodden, and so much may the ground there be higher than its floor. */
-const DOORS: Partial<Record<StructureKind, number>> = { host_pavilion: 5.8 }, STEP_M = 0.28;
+const DOORS: Partial<Record<StructureKind, number>> = { host_pavilion: 5.8 }, STEP_M = 0.28, TURNS = [0, 0.5, -0.5, 1, -1, Math.PI / 2, -Math.PI / 2, Math.PI] as const;
 
 export function paper(at: Site2D, rng: Rng): Paper {
   const c = cos(at.yaw), s = sin(at.yaw), out: Structure[] = [], boxes: Box[] = [], lanes: Box[] = [];
@@ -47,19 +47,19 @@ export function paper(at: Site2D, rng: Rng): Paper {
   const self: Paper = {
     yard: null, at, rng, out, boxes, lanes, spot, set,
     put(kind, right, ahead, o = {}) {
-      const yaw = at.yaw + (o.yaw ?? 0), k = o.s ?? 1, f = sizeOf(kind, k), slack = (o.slack ?? 3.5) * (self.yard && !o.out ? 2.6 : 1), big = Math.max(f.hx, f.hz), base = spot(right, ahead), flat = FOOTPRINTS[kind].k === 'none', door = DOORS[kind]; let next: Spot | null = null, least = Infinity;
-      for (let i = 0, n = self.yard ? 80 : 34; i < n; i++) {
-        const d = slack * Math.sqrt(i / n), a = i * GOLDEN, x = base.x + sin(a) * d, z = base.z + cos(a) * d, b: Box = { x, z, yaw, ...f };
+      const straight = at.yaw + (o.yaw ?? 0), k = o.s ?? 1, f = sizeOf(kind, k), slack = (o.slack ?? 3.5) * (self.yard && !o.out ? 2.6 : 1), big = Math.max(f.hx, f.hz), base = spot(right, ahead), flat = FOOTPRINTS[kind].k === 'none', door = DOORS[kind]; let next: Site2D | null = null, least = Infinity;
+      for (const turn of door ? TURNS : [0]) for (let i = 0, n = self.yard ? 80 : 34; i < n; i++) {
+        const yaw = straight + turn, d = slack * Math.sqrt(i / n), a = i * GOLDEN, x = base.x + sin(a) * d, z = base.z + cos(a) * d, b: Box = { x, z, yaw, ...f };
         if (self.yard && inside(self.yard, x, z) === (o.out ?? false)) continue;
         if (depthAt(x, z) > 0.25 || (big > 1.5 && (depthAt(x + big * 0.8, z) > 0.5 || depthAt(x - big * 0.8, z) > 0.5 || depthAt(x, z + big * 0.8) > 0.5 || depthAt(x, z - big * 0.8) > 0.5))) continue;
         if (unevenness(x, z, Math.max(1.5, big)) > (o.steep ?? 1.1 + big * 0.42)) continue;
         if (!o.road && contRoadDistance(x, z) < Math.min(f.hx, f.hz) + 1.2) continue;
         if (!flat && (boxes.some((q) => touch(q, b, o.gap ?? 1.35)) || (!o.road && lanes.some((q) => touch(q, b, 0.2))))) continue;
-        // Whoever lives in it has to get out of it: the bank before the door may not be higher than a step, if there is anywhere it is not.
-        if (door) { const up = contHeight(x + sin(yaw) * door * k, z + cos(yaw) * door * k) - levelSeat({ kind, x, z, yaw, s: k }, contHeight).y; if (up > STEP_M) { if (up < least) { least = up; next = { x, z }; } continue; } }
+        // Whoever lives in it has to get out of it: the bank before the door may not be higher than a step, if there is anywhere it is not; and if there is not, it looks another way.
+        if (door) { const up = contHeight(x + sin(yaw) * door * k, z + cos(yaw) * door * k) - levelSeat({ kind, x, z, yaw, s: k }, contHeight).y; if (up > STEP_M) { if (up < least) { least = up; next = { x, z, yaw }; } continue; } }
         return set(kind, x, z, yaw, k, !flat);
       }
-      if (next) return set(kind, next.x, next.z, yaw, k, !flat);
+      if (next) return set(kind, next.x, next.z, next.yaw, k, !flat);
       rng();
       return null;
     },
