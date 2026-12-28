@@ -72,5 +72,7 @@ describe('a town nobody has been to since the server started', () => {
     expect(towns.map(ready)).toEqual([true, true]); expect(turns).toBeGreaterThan(5);
     // Nobody stands at the door for ever: then it is as it was, and the rest is laid out in one go.
     const from = performance.now(); await makeReady(w, 'continent', [...planOf('riven')!.places.values()].find((q) => (q.hub?.r ?? 0) > 60)!.hub!.square, 100); expect(performance.now() - from).toBeLessThan(5000);
+    // And something wrong with one town shuts the door on nobody, neither on him nor on whoever comes next.
+    await makeReady(w, 'continent', { get x(): number { throw new Error('no such town'); }, z: 0 }); await makeReady(w, 'continent', towns[0]!);
   }, 90_000);
 });

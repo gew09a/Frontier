@@ -162,7 +162,8 @@ export function makeReady(world: World, zone: string, at: { x: number; z: number
       if (now >= until || layTownsAt(trueX(at.x), at.z, ARRIVAL_M, () => performance.now() >= stop)) return;
       await new Promise((r) => { setTimeout(r, LAY_MS); });
     }
-  });
+    // Whatever is wrong with one town keeps nobody out, neither him nor those who come after him.
+  }).catch(() => undefined);
   atDoor.set(world, mine);
   return mine;
 }
