@@ -19,6 +19,7 @@ import type { FriendClientMsg, FriendServerMsg } from './protocol/friends.ts';
 import type { PartyClientMsg, PartyDevCommand, PartyServerMsg } from './protocol/party.ts';
 import type { CivicClientMsg, CivicDevCommand, CivicServerMsg } from './protocol/cities.ts';
 import type { WarDevCommand, WarServerMsg } from './protocol/war.ts';
+import type { FrontDevCommand, FrontServerMsg } from './protocol/front.ts';
 import type { OwnerDevCommand, OwnerServerMsg } from './protocol/dev.ts';
 import type { WorldClientMsg, WorldDevCommand, WorldServerMsg } from './protocol/worldserver.ts';
 import type { FindClientMsg, FindDevCommand, FindEvent, FindServerMsg } from './protocol/finds.ts';
@@ -83,6 +84,7 @@ export type DevCommand =
   | WorldDevCommand
   | CivicDevCommand
   | WarDevCommand
+  | FrontDevCommand
   | { k: 'scene'; id: SceneId }
   | { k: 'teleport'; x: number; z: number }
   | { k: 'level'; level: number }
@@ -409,6 +411,7 @@ export type ServerMsg =
   | FriendServerMsg
   | BarterServerMsg
   | WarServerMsg
+  | FrontServerMsg
   | { t: 'chat'; from: string; text: string; ch: 'say' | 'system' | 'crier' | 'party' }
   | { t: 'notice'; text: string; kind: 'info' | 'error' | 'zone' | 'quest' | 'siege' | /** Somebody or something says it whom one does not see. */ 'heard' }
   | { t: 'error'; code: string; message: string }

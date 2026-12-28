@@ -10,6 +10,9 @@ import { loadSurfaces } from '../render/materials/index.ts';
 import { createTurns, runSteps, type Steps } from '../steps.ts';
 import type { showHolds, WarFeed } from '../render/env/continent/war/feed.ts';
 import { holdGround } from './holdGround.ts';
+import { FRONT_PLAN } from '@frontier/shared/frontline';
+import { frontGround } from './frontGround.ts';
+import type { FrontFeed, showFront } from '../render/frontline/feed.ts';
 import { townGround } from './townGround.ts';
 
 /**
@@ -65,6 +68,14 @@ function showWar(show: typeof showHolds): void {
   holdGround.watch((id) => feed.changed(id));
 }
 
+/** And for the nodes of the Far Shore. */
+let nodes: FrontFeed | null = null;
+function showNodes(show: typeof showFront): void {
+  if (nodes) return;
+  const feed = nodes = show(FRONT_PLAN, frontGround.look);
+  frontGround.watch((id) => { feed.changed(id); });
+}
+
 /** Milliseconds of work between two pictures while a form is on screen; more where a picture takes long anyway. */
 const QUIET_MS = 6;
 const QUIET_SHARE = 0.3;
@@ -91,7 +102,11 @@ const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => 
   ...Object.fromEntries(DUNGEON_IDS.map((id) => [id, async () => (await import('../render/env/dungeon/index.ts')).dungeonSteps])),
   continent: async () => {
     const [land, towns, war] = await Promise.all([import('../render/env/continent/index.ts'), import('../render/env/settlements/source.ts'), import('../render/env/continent/war/feed.ts')]);
-    if (!AT_HOME) (await import('../render/frontline/standing.ts')).showStanding();
+    if (!AT_HOME) {
+      const [standing, nodes] = await Promise.all([import('../render/frontline/standing.ts'), import('../render/frontline/feed.ts')]);
+      standing.showStanding();
+      showNodes(nodes.showFront);
+    }
     showTowns(towns.createSettlementScenery());
     showWar(war.showHolds);
     findStore.watch((known, resting) => { for (const r of resting) land.findBook.hush(r.id, r.ms); land.findBook.set(known); });

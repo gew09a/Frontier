@@ -11,6 +11,7 @@ import { askStone } from './aldermark/ways.ts';
 import { townMeta, townTalk } from './settlements/counter.ts';
 import { climbOn } from './riding.ts';
 import { finishHold, gossip, holdMeta, useHold } from './war/hands.ts';
+import { frontFinish, frontMeta, frontUse } from './frontline/settle.ts';
 import type { QuestEntry } from './types.ts';
 import { finishGather, finishSkin, gatherAt } from './crafts/gather.ts';
 import { finishCraft, openWorkshop } from './crafts/make.ts';
@@ -46,6 +47,7 @@ export function interact(zone: Zone, p: PlayerEntity, id: number, at: number): v
   // Whoever is not there for me is not there to be asked either.
   if (e.person && !isThereFor(p, e.person)) return;
   if (!inReach(p, e)) return refuse(p, 'Too far away.');
+  if (zone.front && frontUse(zone, p, e, at)) return;
   if (e.town) return townTalk(zone, p, e);
   if (e.hold) return useHold(zone, p, e, at);
   const w = zone.living;
@@ -104,6 +106,7 @@ export function finishWork(zone: Zone, p: PlayerEntity, id: number): boolean {
   if (beast) return finishSkin(zone, p, beast);
   const e = zone.npcs.get(id);
   if (!e || !inReach(p, e)) return false;
+  if (zone.front) { const done = frontFinish(zone, p, e); if (done !== null) return done; }
   if (e.role === 'node') return finishGather(zone, p, e);
   if (e.role === 'station') return finishCraft(zone, p, e);
   if (e.hold) return finishHold(zone, p, e);
@@ -171,6 +174,7 @@ function busyWith(m: Meta, doing: string): Meta {
 
 export function interactMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Meta { const m = metaFor(zone, p, e); return e.doing ? busyWith(m, e.doing) : m; }
 function metaFor(zone: Zone, p: PlayerEntity, e: NpcEntity): Meta {
+  if (zone.front) { const m = frontMeta(zone, p, e); if (m) return m; }
   if (e.town) return townMeta(zone, p, e);
   if (e.hold) return holdMeta(zone, p, e);
   switch (e.role) {

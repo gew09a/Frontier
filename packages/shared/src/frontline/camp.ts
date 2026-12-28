@@ -1,31 +1,18 @@
 import type { PersonDef } from '../vale/people.ts';
-import type { Structure, StructureKind } from '../frontier/layout.ts';
-import { hashString } from '../rng.ts';
+import type { Structure } from '../frontier/layout.ts';
 import { standing } from './install.ts';
 import { FRONT_PLAN } from './plan.ts';
 
 /**
- * The camp before the portal, on the first morning, out of what the game has: tents in no order, fires, carts that have not
- * been unloaded, and the people who came through. A first one, to stand in; the layouts of nodes take its place.
+ * The portal, and those before it who have a name. The camp itself is a node like the others (layouts/).
  */
 const { portal: P } = FRONT_PLAN, home = FRONT_PLAN.nodes[0]!;
-/** [kind, right, forward, yaw, scale] from the middle of the camp, forward being where the road goes. */
-type Piece = readonly [kind: StructureKind, x: number, z: number, yaw?: number, s?: number];
-const PIECES: readonly Piece[] = [
-  ['campfire', -7, -3], ['campfire', 12, 8], ['campfire', -15, 15],
-  ['tent', -11, -8, 0.7], ['tent', -4, -9.5, 0], ['tent', -13, -1, 1.5], ['tent', 16.5, 4, -1.4], ['tent', 17, 11, -1.9], ['tent', 10, 14, 2.9], ['tent', -20, 12, 1.2], ['tent', -19.5, 19, 2], ['tent', -10, 20, 3], ['tent', 4, 23, 3.1], ['tent', 24, 0, -1.4],
-  ['cart', -2, 6, 1.1], ['cart', 6, -9, 0.3], ['cart', 21, 17, -0.8], ['pay_wagon', -25, 3, 1.5], ['cage_wagon', 25, -9, -0.6],
-  ['crates', 0, 9, 0.4], ['crates', 3, -6.5, 1.2], ['crates', -23, 7, 0.2], ['crates', 19, -6, 2], ['barrels', 2, 8.5, 0.8], ['barrels', -5, -12.5], ['barrels', 14, -5, 0.4], ['coal_sacks', 5.5, 7, 0.3],
-  ['log_pile', 9, 4, 0.2], ['log_pile', -17, 5, 1.7], ['weapon_rack', 13.5, 0.5, -1.2], ['pelt_rack', -8, 12, 0.3], ['watch_kettle', -8.6, -1.2, 0.5], ['war_table', 2, -1.5, 0.2], ['banner', 0, 2.5],
-  ['barricade', 24, 24, 0.7], ['barricade', 15, 28, 0.35], ['barricade', 5, 30, 0], ['barricade', -7, 29, -0.2], ['barricade', -18, 26, -0.6], ['barricade', 31, 14, 1.1], ['lamp_post', 3.4, 26, 0], ['lamp_post', -3.4, 18, 0], ['gravestone', -28, 20, 1.4], ['gravestone', -29, 22.4, 1.3], ['gravestone', -28.4, 24.8, 1.5],
-];
 const c = Math.cos(home.banner.yaw), s = Math.sin(home.banner.yaw);
 const at = (x: number, z: number): { x: number; z: number } => ({ x: home.banner.x + x * c + z * s, z: home.banner.z - x * s + z * c });
-const piece = ([kind, x, z, yaw = 0, size = 1]: Piece): Structure => ({ kind, ...at(x, z), yaw: home.banner.yaw + yaw, s: size, seed: hashString(`camp ${kind} ${x} ${z}`) });
 standing('portal camp', () => ({
   // The portal itself: until there is one of its own, a gate of black glass far too large for people.
-  structures: [...PIECES.map(piece), { kind: 'obsidian_gate', x: P.x, z: P.z, yaw: P.yaw, s: 1, seed: 11 }, ...[-1, 1].map((k): Structure => ({ kind: 'obsidian_tower', x: P.x + k * 7.5 * Math.cos(P.yaw), z: P.z - k * 7.5 * Math.sin(P.yaw), yaw: P.yaw, s: 1, seed: 12 + k }))],
-  clears: [{ x: home.banner.x, z: home.banner.z, r: 36 }, { x: P.x, z: P.z, r: 18 }],
+  structures: [{ kind: 'obsidian_gate', x: P.x, z: P.z, yaw: P.yaw, s: 1, seed: 11 }, ...[-1, 1].map((k): Structure => ({ kind: 'obsidian_tower', x: P.x + k * 7.5 * Math.cos(P.yaw), z: P.z - k * 7.5 * Math.sin(P.yaw), yaw: P.yaw, s: 1, seed: 12 + k }))],
+  clears: [{ x: P.x, z: P.z, r: 18 }],
 }));
 
 /** Who is there. Dry, tired, and building already. */
