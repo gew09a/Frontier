@@ -8,7 +8,9 @@ import type { LandBook } from './book.ts';
 import { STRAYS, numberOf } from './chain.ts';
 import { NOTICES } from './common/notices.ts';
 import { oneOf } from './common/names.ts';
+import { OUTLAWS } from './outlaws.ts';
 import type { PersonRow } from './people.ts';
+import { wayPart } from './places.ts';
 import { isHeld, type FrontNow } from './view.ts';
 import { NUMBER, fill } from './words.ts';
 import { AT_FRONT, AT_PEACE, OURS, THEIRS, VHAR, place, war, type Draft, type Pen } from './write.ts';
@@ -18,8 +20,8 @@ import { AT_FRONT, AT_PEACE, OURS, THEIRS, VHAR, place, war, type Draft, type Pe
  * is what there is a reason for just now (`REASON`), and of that only so much, another choice every hour. Nothing is hung up that cannot be done,
  * and what the war has made impossible is paid and taken down (told.ts). A new kind of work is a template, a reason, and a few words.
  */
-export type Work = 'thin' | 'fire' | 'load' | 'walk' | 'raid' | 'stuff' | 'hunt';
-export interface BoardTerms { work: Work; /** Where it hangs. */ on: NodeId }
+export type Work = 'thin' | 'fire' | 'load' | 'walk' | 'raid' | 'stuff' | 'hunt' | 'thief';
+export interface BoardTerms { work: Work; /** Where it hangs. */ on: NodeId; /** The other end of the road it is about. */ to?: NodeId }
 
 const REASON: Readonly<Record<Work, (t: TaleDef, on: NodeId, v: FrontNow) => boolean>> = {
   thin: (t, _on, v) => v.nodes[t.front!.node].camps.some((m) => m > 0),
@@ -29,6 +31,8 @@ const REASON: Readonly<Record<Work, (t: TaleDef, on: NodeId, v: FrontNow) => boo
   raid: (t, _on, v) => v.convoys.some((c) => c.hostile && c.via.at(-1) === t.front!.node),
   stuff: (t, on, v) => { const n = v.nodes[on], good = t.front!.takes!.good; return (n.goods[good] ?? 0) < 12 || Object.values(n.plots).some((p) => p < 1); },
   hunt: () => true,
+  // A road between two places of ours: whoever steals on it is one of our own.
+  thief: (t, _on, v) => isHeld(v, t.front!.board!.to!),
 };
 /** What cannot wait hangs there as long as it lasts, and does not take the place of anything else. */
 const AT_ONCE: ReadonlySet<Work> = new Set<Work>(['load', 'raid']);
@@ -68,6 +72,7 @@ export function workOf(book: LandBook, plan: FrontPlan, d: NodeDef, pen: Pen): T
     hang('fire', b, tail, { open: THEIRS, keep: THEIRS, deeds: 60 + 20 * b.ring, goals: [{ ...war('camp', b.id, `Break a camp before ${the(b)}`), fresh: true } as Draft['goals'][number]] });
     hang('load', b, tail, { open: ['taken'], goals: [war('load', b.id, `Load the wagons for ${the(b)}`, 5)] });
   }
+  for (const l of linksOf(plan, on)) { const b = nodeAt(l.to), who = OUTLAWS[(Number(no) + Number(numberOf(b.id))) % OUTLAWS.length]!; hang('thief', d, `_${numberOf(b.id)}`, { open: OURS, keep: OURS, deeds: 90, board: { work: 'thief', on, to: b.id }, goals: [{ t: 'kill', enemies: [who.id as EnemyId], count: 1, label: `Find ${who.name} on the road to ${the(b)}`, area: place(on, wayPart(b.id)) }] }, { place: the(b), thief: who.name }); }
   hang('walk', d, '', { open: OURS, keep: OURS, deeds: 90, goals: [{ t: 'war', act: 'walk', count: 1, label: 'See a wagon safely to where it is going', area: place(on, '_yard') }] });
   if (d.ring > 0) hang('raid', d, '', { open: AT_FRONT, keep: OURS, deeds: 90 + 20 * d.ring, goals: [{ t: 'war', act: 'raid', count: 1, label: `Stop them on the road to ${the(d)}`, area: place(on) }] });
   for (const s of STUFF) { const of = [0, 1, 2].map((k) => frontMaterial(FAMILY_OF[s.good], k, book.country[on]).id), n = 6; hang('stuff', d, `_${s.good}`, { open: OURS, keep: OURS, takes: { of, n, good: s.good }, goals: [{ t: 'gather', of, count: n, label: `${s.word[0]!.toUpperCase()}${s.word.slice(1)} for the stores of ${the(d)}`, area: place(on) }] }, { stuff: s.word, n: NUMBER[n]! }); }

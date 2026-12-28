@@ -13,7 +13,8 @@ import { hasYard, isHeld, standOf, type FrontNow } from './view.ts';
 /** What the war has to do with quests: when one is told, what the land itself has already done of it, and when it is over. Pure: it is told how things stand. */
 type Is = (id: string) => boolean;
 type War = TaleGoal & WarGoal;
-const isTheirs = (id: string): boolean => id.startsWith('front:');
+/** The Vhar, and not our own thieves. */
+const isTheirs = (id: string): boolean => id.startsWith('front:') && !id.startsWith('front:outlaw_');
 const NODES = FRONT_PLAN.nodes, IDS: readonly NodeId[] = NODES.map((n) => n.id), nodeDef = (id: NodeId): NodeDef => NODES.find((n) => n.id === id)!;
 
 const stands = (t: TaleDef, v: FrontNow): boolean => t.front!.open.includes(standOf(v.nodes[t.front!.node]));

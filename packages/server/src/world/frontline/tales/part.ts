@@ -8,6 +8,7 @@ import { ON_MADE } from '../../crafts/make.ts';
 import { onActivity } from '../../realm/activity.ts';
 import { advance, creditPlaces, findTale, isReady, openGoals, payTale, taleMark } from '../../vale/tales.ts';
 import type { FrontPart } from '../settle.ts';
+import { hideouts, seekThieves } from './thieves.ts';
 import { ON_DEED, act, type FrontDeed } from '../war/run.ts';
 import { warIn } from '../war/state.ts';
 
@@ -79,6 +80,7 @@ export const talesOfTheShore: FrontPart = {
     told.set(zone, { at: 0, who: new Map() });
     look(zone);
     addLife(zone, { id: 'front people', cell: people });
+    addLife(zone, hideouts(zone));
   },
   // What one sees there is built (layouts/ours.ts); this is only something to press F on.
   meta(_zone, p, e) { const d = e.person; return d?.board ? hangs(intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, prompt: 'Read what is posted' })) : null; },
@@ -86,7 +88,7 @@ export const talesOfTheShore: FrontPart = {
     const t = told.get(zone);
     if (!t || zone.now < t.at) return;
     t.at = zone.now + LOOK_MS;
-    look(zone); tendPeople(zone, t);
+    look(zone); tendPeople(zone, t); seekThieves(zone);
     for (const p of zone.players.values()) if (p.tales.active.length) { if (p.state !== 'dead') creditPlaces(p); settleTales(zone, p); }
   },
 };

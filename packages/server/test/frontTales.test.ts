@@ -137,6 +137,37 @@ describe('every quest there is', () => {
     expect(done, 'work that hung there').toBeGreaterThan(all.length * 0.3);
   }, 900_000);
 
+  it('in peace sends nobody after what does not live there, nor after more of it than there is', () => {
+    const g = game(), wrong: string[] = [];
+    for (const n of g.f.plan.nodes) if (n.ring > 0) m.run.act(g.f, { t: 'phase', node: n.id, to: 'front' });
+    for (const n of g.f.plan.nodes) { g.f.war.nodes[n.id].phase = 'pacified'; g.f.war.nodes[n.id].calmSince = -1e9; }
+    for (const t of m.f.FRONT_TALES) for (const q of t.goals) {
+      if (q.t !== 'kill' || !t.front!.open.includes('peace') || t.front!.board?.work === 'thief' || q.enemies.some((e) => e.startsWith('front:'))) continue;
+      const d = m.f.nodeOf(g.f.plan, t.front!.node), seen = new Set<number>(), here = m.s.PLACES[q.area]; if (!d.camps.length) continue;
+      for (const c of q.enemies.length > 3 ? d.camps : d.camps.filter((o) => Math.hypot(o.x - here.x, o.z - here.z) < 5)) { g.to(c.x + 14, c.z); g.step(6000); for (const e of g.zone.enemies.values()) if (e.state !== 'dead' && q.enemies.includes(e.def.id) && Math.hypot(e.home.x - c.x, e.home.z - c.z) < 40) seen.add(e.id); }
+      if (seen.size < q.count) wrong.push(`${t.id}: ${q.count} of ${q.enemies.join()}, and there are ${seen.size}`);
+    }
+    expect(wrong).toEqual([]);
+  }, 600_000);
+
+  it('puts the thief where the arrow goes, for as long as somebody is after him', () => {
+    const lost: string[] = [];
+    const g = game(); for (const n of g.f.plan.nodes) if (n.ring > 0) m.run.act(g.f, { t: 'phase', node: n.id, to: 'front' });
+    for (const n of g.f.plan.nodes) g.f.war.nodes[n.id].plots = { board: 1 };
+    for (const t of m.f.FRONT_TALES.filter((q) => q.front!.board?.work === 'thief')) {
+      const goal = t.goals[0]!, who = goal.t === 'kill' ? goal.enemies[0]! : '', him = () => [...g.zone.enemies.values()].find((e) => e.def.id === who && e.state !== 'dead'); g.p.tales = { ...g.p.tales, active: [] }; g.step(1200);
+      if (him()) lost.push(`${t.id}: there before anybody asked`);
+      m.tales.setTale(g.p, t.id, 'active'); g.step(1200); const at = g.wire(t.id)!.goals[0]!; g.to(at.x, at.z);
+      if (!g.until(() => him() !== undefined, 12_000)) { lost.push(`${t.id}: not there`); continue; }
+      g.step(1200); const now = g.wire(t.id)!.goals[0]!, e = him()!, near = g.zone.collision.height(e.home.x, e.home.z);
+      if (Math.hypot(now.x - e.home.x, now.z - e.home.z) > 3) lost.push(`${t.id}: the arrow goes to ${now.x}, ${now.z}, he is at ${Math.round(e.home.x)}, ${Math.round(e.home.z)}`);
+      if (m.s.contSlope(e.home.x, e.home.z, 3) > 0.5 || !Number.isFinite(near)) lost.push(`${t.id}: hangs on a slope of ${m.s.contSlope(e.home.x, e.home.z, 3).toFixed(2)}`);
+      e.credit.add(g.p.id); m.death.die(g.zone, e, g.p.id); g.step(200);
+      if (!m.tales.isReady(m.tales.findTale(g.p, t.id)!)) lost.push(`${t.id}: dead, and it does not count`);
+    }
+    expect(lost).toEqual([]);
+  }, 600_000);
+
   it('is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid', () => {
     const g = game(), stranded: string[] = [], ids = g.f.plan.nodes.filter((n) => n.ring > 0).map((n) => n.id);
     const all = (to: 'enemy' | 'front' | 'pacified') => { g.f.war.convoys = []; for (const id of ids) { m.run.act(g.f, { t: 'phase', node: id, to: to === 'enemy' ? 'enemy' : 'front' }); if (to === 'pacified') { g.f.war.nodes[id].phase = 'pacified'; g.f.war.nodes[id].calmSince = -1e9; } } g.step(1100); };

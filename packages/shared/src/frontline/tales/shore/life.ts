@@ -19,10 +19,10 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   quest(STAIR, 'eggs', {
     name: 'Shell and All', giver: 'shore:sparr', open: AT_PEACE, keep: AT_PEACE, deeds: 70, goods: { stew: 4 },
-    text: 'Boars. They\'ve moved into one of the old camps, and they climb down to the nests and eat them, shell and all. I\'ve nothing against a good appetite, I was married.\n\nSix fewer, and I can feed forty people.',
+    text: 'Boars. They\'ve moved into one of the old camps, and they climb down to the nests and eat them, shell and all. I\'ve nothing against a good appetite, I was married.\n\nFour fewer, and I can feed forty people.',
     wait: 'Where the camp was, below the road. You\'ll hear them. They eat the way he did.',
     done: 'Forty-one eggs today. I\'ve counted everybody twice, and there\'s one over.\n\nYou have it.',
-    goals: [{ t: 'kill', enemies: BOARS, count: 6, label: 'Boars at the nests', area: place(STAIR, '_camp0') }],
+    goals: [{ t: 'kill', enemies: BOARS, count: 4, label: 'Boars at the nests', area: place(STAIR, '_camp0') }],
   }),
   quest(STAIR, 'tents', {
     name: 'Nine Tents', giver: 'shore:marn', open: OURS, keep: OURS, deeds: 60, goods: { [frontMaterial('fibre', 0, COUNTRY[STAIR]).id]: 6 }, takes: { of: hides(STAIR), n: 6, good: 'hides' },
@@ -36,7 +36,7 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
     text: 'I opened a grave. I didn\'t mean to, it looked like good stone. Now they\'re up and about in the old camp, and they want to know who\'s in charge.\n\nThat\'s Marn. I\'d rather they didn\'t ask her.',
     wait: 'They\'re very old. They don\'t know that they\'ve lost. It\'s our lot who should tell them.',
     done: 'I\'ve put the stone back. The wrong way up, I think. But it\'s heavy, and that\'s the main thing about it.',
-    goals: [{ t: 'kill', enemies: DEAD, count: 6, label: 'Put them back to bed', area: place(STAIR, '_camp1') }],
+    goals: [{ t: 'kill', enemies: DEAD, count: 4, label: 'Put them back to bed', area: place(STAIR, '_camp1') }],
   }),
   // ── Red Meadow ──
   quest(MEADOW, 'knots', {
@@ -48,10 +48,10 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   quest(MEADOW, 'pockets', {
     name: 'From Home', giver: 'shore:orrin', open: AT_PEACE, keep: AT_PEACE, deeds: 80, goods: { [frontMaterial('hide', 0, COUNTRY[MEADOW]).id]: 6 },
-    text: 'There are thieves in the old camp by the road, and they\'re ours. Ours! They came through with everybody else, and had set up in business before I\'d found my boots.\n\nSix fewer. I\'d know them again. I\'d know my boots again, too.',
+    text: 'There are thieves in the old camp by the road, and they\'re ours. Ours! They came through with everybody else, and had set up in business before I\'d found my boots.\n\nFive fewer. I\'d know them again. I\'d know my boots again, too.',
     wait: 'They\'ll say they know your mother. They probably robbed her.',
     done: 'One of them still owed me for a calf. I\'ve let it go.\n\nHe\'s got no pockets left to owe it from.',
-    goals: [{ t: 'kill', enemies: THIEVES, count: 6, label: 'Thieves from home', area: place(MEADOW, '_camp0') }],
+    goals: [{ t: 'kill', enemies: THIEVES, count: 5, label: 'Thieves from home', area: place(MEADOW, '_camp0') }],
   }),
   quest(MEADOW, 'better_hide', {
     name: 'A Better Class of Hide', giver: 'shore:nessa', open: OURS, keep: OURS, deeds: 70, goods: { [frontMaterial('hide', 0, COUNTRY[MEADOW]).id]: 4, potion: 2 }, takes: { of: hides(MEADOW), n: 8, good: 'hides' },
@@ -73,7 +73,7 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
     text: 'There\'s a man in the old camp who\'s only bones. He waved at me. So I waved. Was that wrong?\n\nNow there are more of them, and they\'re all waving, and Corporal Vetch says he isn\'t writing that down.',
     wait: 'They\'re still doing it. I put my hands in my pockets so I don\'t start.',
     done: 'All of them? Even the one with the hat?\n\nHe was the first one. I think he only wanted to know if somebody was there.',
-    goals: [{ t: 'kill', enemies: DEAD, count: 6, label: 'Those who wave', area: place(BELLOWS, '_camp0') }],
+    goals: [{ t: 'kill', enemies: DEAD, count: 4, label: 'Those who wave', area: place(BELLOWS, '_camp0') }],
   }),
   quest(BELLOWS, 'ore', {
     name: 'Something That Was Never a Bucket', giver: 'shore:gudrun', open: OURS, keep: OURS, deeds: 90, goods: { [frontMaterial('timber', 1, COUNTRY[BELLOWS]).id]: 6 }, takes: { of: metal(BELLOWS), n: 10, good: 'iron' },
@@ -84,18 +84,18 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   quest(BELLOWS, 'warm', {
     name: 'They Come for the Warm', giver: 'shore:vetch', open: AT_PEACE, keep: AT_PEACE, deeds: 100, goods: { stew: 4 },
-    text: 'Wolves. They don\'t want us, they want the warm ground, and we\'re standing on it. Every morning I count the men, and every morning one of them\'s a wolf.\n\nSix fewer, so that it comes out even.',
+    text: 'Wolves. They don\'t want us, they want the warm ground, and we\'re standing on it. Every morning I count the men, and every morning one of them\'s a wolf.\n\nFour fewer, so that it comes out even.',
     wait: 'They lie down in a ring and look comfortable. It\'s very bad for discipline.',
     done: 'Eleven men, no wolves. I\'ve written it down, and I\'ve underlined it.',
-    goals: [{ t: 'kill', enemies: WOLVES, count: 6, label: 'Wolves on the warm ground', area: place(BELLOWS, '_camp1') }],
+    goals: [{ t: 'kill', enemies: WOLVES, count: 4, label: 'Wolves on the warm ground', area: place(BELLOWS, '_camp1') }],
   }),
   // ── Underbough ──
   quest(BOUGH, 'rooting', {
     name: 'I Did Warn It', giver: 'shore:bryony', open: AT_PEACE, keep: AT_PEACE, deeds: 100, goods: { [frontMaterial('timber', 1, COUNTRY[BOUGH]).id]: 6 },
-    text: 'I tell that tree every morning, one day somebody\'s going to get at your roots. And now somebody has. Boars. It thinks I arranged it.\n\nClear out six of them. And let it see you doing it.',
+    text: 'I tell that tree every morning, one day somebody\'s going to get at your roots. And now somebody has. Boars. It thinks I arranged it.\n\nClear out four of them. And let it see you doing it.',
     wait: 'Do it where the tree can see. It\'s stopped rustling at me.',
     done: 'There. It\'s put a leaf down in front of my door. I don\'t know whether that\'s a thank you or a bill.',
-    goals: [{ t: 'kill', enemies: BOARS, count: 6, label: 'Boars at the roots', area: place(BOUGH, '_camp0') }],
+    goals: [{ t: 'kill', enemies: BOARS, count: 4, label: 'Boars at the roots', area: place(BOUGH, '_camp0') }],
   }),
   quest(BOUGH, 'handles', {
     name: 'What Do You Hang a Saw On', giver: 'shore:wat', open: OURS, keep: OURS, deeds: 90, goods: { [frontMaterial('timber', 1, COUNTRY[BOUGH]).id]: 8 }, takes: { of: metal(BOUGH), n: 8, good: 'iron' },
@@ -106,25 +106,25 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   quest(BOUGH, 'quiet_ones', {
     name: 'Quiet, and Then on Your Back', giver: 'shore:sela', open: AT_PEACE, keep: AT_PEACE, deeds: 100, goods: { potion: 3 },
-    text: 'Wolves in the furthest camp. Good ones. They\'ve learnt to walk on the needles, and I\'ve had to learn to sleep sitting up.\n\nI\'ll take the ones that come to me. You go and take six of those that don\'t.',
+    text: 'Wolves in the furthest camp. Good ones. They\'ve learnt to walk on the needles, and I\'ve had to learn to sleep sitting up.\n\nI\'ll take the ones that come to me. You go and take four of those that don\'t.',
     wait: 'You won\'t hear them. That\'s how you know.',
     done: 'Nobody came last night. I lay awake waiting for it. I shall have to get used to people again.',
-    goals: [{ t: 'kill', enemies: WOLVES, count: 6, label: 'Wolves under the trees', area: place(BOUGH, '_camp2') }],
+    goals: [{ t: 'kill', enemies: WOLVES, count: 4, label: 'Wolves under the trees', area: place(BOUGH, '_camp2') }],
   }),
   // ── Longbridge ──
   quest(BRIDGE, 'seed', {
     name: 'Next Year Has a Snout', giver: 'shore:maud', open: AT_PEACE, keep: AT_PEACE, deeds: 100, goods: { stew: 5 },
-    text: 'We put the seed in on the first dry day. On the second dry day something came and took it out again, row by row, very tidy. Boars.\n\nSix of them. I\'ve got a sack left, and I\'m only going to be patient once.',
+    text: 'We put the seed in on the first dry day. On the second dry day something came and took it out again, row by row, very tidy. Boars.\n\nFour of them. I\'ve got a sack left, and I\'m only going to be patient once.',
     wait: 'Follow the furrows. They\'re straighter than my husband\'s were.',
     done: 'Good. I\'ve put it in again. Osric stands beside it at night with a lantern, and he\'s written its name down.',
-    goals: [{ t: 'kill', enemies: BOARS, count: 6, label: 'Boars in the seed', area: place(BRIDGE, '_camp2') }],
+    goals: [{ t: 'kill', enemies: BOARS, count: 4, label: 'Boars in the seed', area: place(BRIDGE, '_camp2') }],
   }),
   quest(BRIDGE, 'other_toll', {
     name: 'There Is Another Toll', giver: 'shore:osric', open: AT_PEACE, keep: AT_PEACE, deeds: 100, goods: { potion: 3 },
-    text: 'Somebody\'s collecting toll on my road. Before my bridge. I don\'t collect any toll, and I won\'t have somebody else not letting me not collect it.\n\nThieves, in the old camp. Six of them, and I\'ll put up a sign.',
+    text: 'Somebody\'s collecting toll on my road. Before my bridge. I don\'t collect any toll, and I won\'t have somebody else not letting me not collect it.\n\nThieves, in the old camp. Five of them, and I\'ll put up a sign.',
     wait: 'They gave the last man a receipt. It was rather well done. I\'ve kept it.',
     done: 'The sign says NO TOLL. Somebody stood in front of it all morning and then asked me how much that was.',
-    goals: [{ t: 'kill', enemies: THIEVES, count: 6, label: 'Whoever collects before the bridge', area: place(BRIDGE, '_camp1') }],
+    goals: [{ t: 'kill', enemies: THIEVES, count: 5, label: 'Whoever collects before the bridge', area: place(BRIDGE, '_camp1') }],
   }),
   // ── Somebody is keeping him a place: from the portal to the bridge, as far as the land is ours ──
   quest(STAIR, 'harbin', {
