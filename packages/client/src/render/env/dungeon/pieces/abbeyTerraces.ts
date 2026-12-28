@@ -2,7 +2,7 @@ import { ABBEY_WALLS, groundOf } from '@frontier/shared';
 import { block, join, xf, type Paint, type Poly } from '../../../materials/geo/index.ts';
 import { part, type Prop } from '../../kit/prop.ts';
 import { joiner } from '../../../materials/kitPage.ts';
-import { dice, type Piece } from './common.ts';
+import { dice, living, type Piece } from './common.ts';
 
 /**
  * The dry walls of the Vines, each in one piece along its whole line. The ground says how high the terrace above it lies and how deep the one below:
@@ -53,7 +53,7 @@ function scree(plain: boolean): Prop {
   const foot = (x: number, z: number): number | null => { const y = low(x, z); if (y === null) return null; let least = y; for (let a = 0; a < 8; a++) { const q = low(x + Math.sin(a * 0.7854) * 1.4, z + Math.cos(a * 0.7854) * 1.4); if (q !== null && q < least) least = q; } return y - least > 2 ? least : y; };
   for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) { const x = X0 + i * S, z = Z0 + j * S, here = foot(x, z), base = Math.max(-0.4, Math.min(5, 0.2 + ((z - 72) / 58) * 4.8)); p.push(x, here !== null ? here - 0.5 : base - 0.3 + depth(x, z) * 0.62 + 1.5 * (noise(i * 0.7, j * 1.3) - 0.5), z); }
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const a = j * (cols + 1) + i, b = a + cols + 1; f.push(a, b, a + 1, a + 1, b, b + 1); const id = Math.floor(noise(i, j) * 97); gr.push(id, id); }
-  return [part({ p, f, g: gr, crease: 4 }, { c: (q) => (q.g % 4 === 0 ? '#6a665a' : q.g % 3 ? '#7d7766' : '#8a8371'), v: 0.12, top: 0.16, surf: 'stone' })];
+  return [part({ p, f, g: gr, crease: joiner.piece ? 50 : 4 }, living({ c: (q) => (q.g % 4 === 0 ? '#6a665a' : q.g % 3 ? '#7d7766' : '#8a8371'), v: 0.12, top: 0.16, surf: 'stone' }))];
 }
 const piece = (i: number): Piece => ({ build: () => terraceWall(i), plain: () => terraceWall(i, true), bake: true, lod: 60, hide: 500, cut: { world: true, tide: 0 } });
 export const TERRACE_PIECES: Readonly<Record<string, Piece>> = Object.fromEntries([...ABBEY_WALLS.map((_, i): [string, Piece] => [`abbey_terrace_${i + 1}`, piece(i)]), ['abbey_scree', { build: () => scree(false), plain: () => scree(true), bake: true, lod: 60, hide: 400, cut: { world: true } }]]);

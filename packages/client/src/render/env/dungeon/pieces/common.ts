@@ -34,6 +34,8 @@ export function shapeOf(p: Piece, v: number, at: Where, far: boolean): THREE.Buf
   const make = (): Prop => (far && p.plain ? p.plain : p.build)(v, at); return (p.cut !== false && joiner.piece?.(make, v, far, p.cut)) || propGeometry(make());
 }
 
+/** Paint for what has grown there and nobody has laid: where rock is carved, it is the same rock as round it (world/crag.ts). */
+export const living = (p: Paint): Paint => (joiner.piece ? { ...p, surf: 'redrock' } : p);
 export const TAU = Math.PI * 2;
 export const dice = (n: number): (() => number) => mulberry32(n * 7919 + 13);
 export const cutStone = (at: Where, dark = 0): Paint => ({ c: (f) => (f.g % 4 === 0 ? at.style.wall.c[1] : dark ? at.style.wall.c[1] : at.style.trim), v: 0.05, top: 0.12, surf: at.style.wall.surf === 'plaster' ? 'stone' : at.style.wall.surf });

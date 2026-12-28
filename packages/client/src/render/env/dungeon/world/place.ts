@@ -6,6 +6,7 @@ import { surfaceId } from '../../../materials/surfaces.ts';
 import { QuickBatch } from '../../quickBatch.ts';
 import type { Lamp, LightAt } from '../light.ts';
 import { bakeLight } from './bake.ts';
+import { type Loose, builtOf as builtBy, cragSteps, cragUniforms, hasCrag } from './crag.ts';
 import { cells, centred, coarse } from './cells.ts';
 import { createCloseUps, nothing, type CloseUp } from './closeUp.ts';
 import { swell } from './dice.ts';
@@ -30,7 +31,7 @@ import { stoneMaterial, stoneUniforms } from './stone.ts';
 export interface Place {
   box: Box3; /** Metres between two points of the rock. */ cell: number;
   land: Land;
-  rock: { shape: Solid; /** Air that has to stay air: over every way, inside every building. */ free: Solid; kind: RockKind; seed: number; paint: Grime; /** Below this nobody ever looks. */ floor: number; /** Under the ground, but somebody goes along there. */ passes?: (x: number, y: number, z: number) => boolean; /** Behind somebody's wall. */ hidden?: (x: number, y: number, z: number) => boolean };
+  rock: { /** Stones at its edges, one by one. */ loose?: readonly Loose[]; shape: Solid; /** Air that has to stay air: over every way, inside every building. */ free: Solid; kind: RockKind; seed: number; paint: Grime; /** Below this nobody ever looks. */ floor: number; /** Under the ground, but somebody goes along there. */ passes?: (x: number, y: number, z: number) => boolean; /** Behind somebody's wall. */ hidden?: (x: number, y: number, z: number) => boolean };
   /** Grown ground in one paint; or, if somebody lays it himself, `laid`. */
   ground: GroundPaint | null; laid?: (light: LightAt) => Steps<THREE.BufferGeometry[]>;
   water?: { y: number; inside: (x: number, z: number) => boolean; mirror: number };
@@ -57,6 +58,8 @@ export interface PlaceView { readonly object: THREE.Group; /** With the great li
 export interface Haze { hue: THREE.Color; thick: number; low: number; thins: number; top: number }
 
 const CHUNK = 28;
+/** The great pieces on it from so many metres on in a plain dress. */
+const CRAG_LOD = 28;
 /** Rock from so many metres on is made of corners so far apart, by the size of its own cells. */
 const ROCK_LOD = PLAIN ? 40 : 70, ROCK_COARSE = 2.8;
 /** The same for grown ground. */
@@ -96,9 +99,11 @@ export function lightsOf(p: Place, { field }: Fields): { whole: LightAt; light: 
 }
 /** Everything that has grown: the skin of the rock and the ground. */
 export function* grownOf(p: Place, quarry: Quarry, { bare }: Fields, light: LightAt, counts: Counts): Steps<Laid[]> {
-  const { land } = p, { solid, cols, rows, part } = quarry, out: Laid[] = [], c = new Float32Array(4), l = new Float32Array(3), stone = surfaceId('redrock'); counts.rock = counts.ground = 0;
+  const { land } = p, { solid, cols, rows, part } = quarry, out: Laid[] = [], c = new Float32Array(4), l = new Float32Array(3), stone = hasCrag() ? 0 : surfaceId('redrock'); counts.rock = counts.ground = 0;
   const skin = yield* from(0, 0.4, contourSteps(bare, solid, (x, y, z) => (y < p.rock.floor || (buried(land, x, y, z) && !p.rock.passes?.(x, y, z)) || p.rock.hidden?.(x, y, z) ? -1 : part(x, z))));
-  const pieces = yield* from(0.4, 0.5, piecesOf(withoutLumps(skin), cols * rows, 27));
+  const whole = withoutLumps(skin), pieces = yield* from(0.4, 0.5, piecesOf(whole, cols * rows, hasCrag() ? 44 : 27));
+  // The great pieces go first: what covers the rest should be drawn before it.
+  if (hasCrag()) { cragUniforms.uCrag.value.y = p.water?.y ?? -999; let near = 0, far = 0; for (const q of yield* from(0.5, 0.52, cragSteps(whole, { part, parts: cols * rows, free: p.rock.free, built: builtBy(p.solids), ground: (x, z) => landHeight(land, x, z), away: (x, z) => Math.max(0, -landWalk(land, x, z)), loose: p.rock.loose ?? [], water: p.water?.y ?? -999, dip: p.rock.kind.beds.dip, seed: p.rock.seed, paint: p.rock.paint, light }))) if (q) { near += q.near.index!.count / 3; far += q.far.index!.count / 3; const mid = centred(q.near); out.push({ name: 'crag', ...mid, plain: centred(q.far, mid.at).geo, lod: CRAG_LOD }); } counts.crag = near; counts.cragFar = far; }
   /** Corners that have grown: rock (1) or ground (0.5). `own` paints one and may say how the ground is mixed there. */
   const grown = (w: { pos: number[]; nor: number[]; idx: number[] }, flag: number, surf: number, own: (x: number, y: number, z: number, nx: number, ny: number, nz: number, k: number) => void, edge: Int16Array | null): THREE.BufferGeometry => {
     const n = w.pos.length / 3, paint = new Uint8Array(n * 4), lit = new Uint8Array(n * 4), fx = new Float32Array(n * 3), texN = new Int8Array(n * 4);

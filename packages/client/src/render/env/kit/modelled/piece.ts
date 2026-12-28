@@ -29,7 +29,7 @@ export function carvedPiece(make: () => Prop, v: number, far: boolean, o: Cut = 
   carver.told = (t, p = [0, 0, 0], yaw = 0) => { told.push(t); return [part(known({ p: [], f: [], g: [] }, { as: 'told', size: [1, 1, 1], told: told.length - 1, at: (x, y, z) => { const q = rotate([x, y, z], [0, yaw, 0]); return [q[0] + p[0], q[1] + p[1], q[2] + p[2]]; } }), { c: '#000000' })]; };
   try {
     let prop = make(); if (o.over) { const over = o.over; prop = prop.map((q) => ({ poly: warp(q.poly, over) as Poly, paint: q.paint })); }
-    making.on = false; carver.told = null; h.moss = o.moss ?? 1.7; if (o.reach !== undefined) h.reach = o.reach; share = carve(h, prop, told, false, o.age ?? 'sunk', o.skip, { whole: o.whole ?? false, dressed: o.dressed ?? false, room: o.room ?? false });
+    making.on = false; carver.told = null; h.moss = o.moss ?? 1.15; if (o.reach !== undefined) h.reach = o.reach; share = carve(h, prop, told, false, o.age ?? 'sunk', o.skip, { whole: o.whole ?? false, dressed: o.dressed ?? false, room: o.room ?? false });
     if (o.also) { o.also(h, v, far); share = 1; }
   } finally { making.on = false; carver.told = null; carver.all = had; }
   if (share < 0.02) return null;

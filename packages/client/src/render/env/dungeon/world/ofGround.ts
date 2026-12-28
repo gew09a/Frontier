@@ -4,6 +4,8 @@ import { surfaceId } from '../../../materials/surfaces.ts';
 import type { Steps } from '../../../../steps.ts';
 import type { Lamp, LightAt } from '../light.ts';
 import type { DistrictLook, Look, Outline } from '../looks/types.ts';
+import type { Lay } from '../mesh.ts';
+import { hasCrag, type Loose } from './crag.ts';
 import { clamp, dice, mix, step, swell, swells } from './dice.ts';
 import type { Box3, Solid } from './field.ts';
 import { STONES, trimmed } from './gothic.ts';
@@ -96,12 +98,15 @@ export function planOf(def: DungeonDef, g: DungeonGround, look: Look, o: { cell:
   const shut = (id: string): boolean => { const r = rooms[index.get(id) ?? 0]!.roof; return r !== 'broken' && !OPEN.has(r); };
   const built: { name: string; paint?: typeof wet; make: (m: Mason) => void; lod?: number; hide?: number; fine?: boolean }[] = [];
   for (const t of g.tiers) built.push({ name: name(`floors ${t.id}`), paint: t.sheet ? dry : wet, make: (m) => layFloors(m, t, (r) => !shut(r)), lod: 60, fine: true }, { name: name(`sides ${t.id}`), paint: wet, make: (m) => { layLedges(m, t, STONES.sand, (x, z) => { const r = t.at(x, z)?.room.id; return r === 'pit' && bare.has(r); }); layWalls(m, t, STONES.sand); } }, { name: `walls ${t.id}`, paint: dry, make: (m) => houseWalls(m, t, { stone: STONES.sand, outside: (x, y, z) => !isUnder(t) && hollow(x, z) > 1 && !stone[nodeOf(x, z)] && on(floor, x, z) < y + 1.2, roomOf: (r) => rooms[index.get(r) ?? 0]!, bare, timber, blind: new Set(look.blind ?? []), openings: look.openings, capped: look.capped, tiers: g.tiers, seed: look.rock.seed }), lod: 90 });
-  built.push({ name: 'edges', paint: wet, make: (m) => {
+  const loose: Loose[] = [];
+  const edges = (plain: boolean, fallen: (x: number, y: number, z: number, hx: number, hy: number, hz: number, rx: number, ry: number, rz: number, lay: Lay) => void): void => {
     // The edge over a drop is never a line: stones lie on it, half over, and some have gone.
     for (let j = 1; j < base.rows - 1; j++) for (let i = 1; i < base.cols - 1; i++) { const k = j * base.cols + i; if (!cliff[k]) continue; const y = base.v[k]!, up = [k - 1, k + 1, k - base.cols, k + base.cols].some((e) => mask[e] && y - base.v[e]! > SHEER); if (!up) continue;
       // Most of them no larger than what one could lift, a third of them slabs that lie flat; now and then one that nobody has moved.
-      for (let q = 0; q < (m.plain ? 2 : 4); q++) { const r = (a: number): number => dice(i, j, q, a), size = r(1) > 0.94 ? 0.6 : 0.16 + 0.26 * r(1) ** 2, px = x0 + i, pz = z0 + j, bare3 = look.flat?.some((f) => Math.hypot(px - f.x, pz - f.z) < f.r) ?? false, slab = bare3 || r(11) < 0.36; if (r(2) > (bare3 ? 0.6 : 0.8)) continue; m.fallen(x0 + i + (r(3) - 0.5) * 1.3, y - (slab ? 0.02 : size * 0.4), z0 + j + (r(4) - 0.5) * 1.3, size * (slab ? 1.5 : 0.9 + 0.6 * r(5)), slab ? (bare3 ? 0.05 : 0.08) + 0.07 * r(5) : size * 0.8, size * (0.8 + 0.6 * r(6)), (r(7) - 0.5) * (slab ? 0.16 : 0.6), r(8) * 6.3, (r(9) - 0.5) * (slab ? 0.16 : 0.6), trimmed(STONES.sand, r(10))); } }
-  }, lod: 45 });
+      for (let q = 0; q < (plain ? 2 : 4); q++) { const r = (a: number): number => dice(i, j, q, a), size = r(1) > 0.94 ? 0.6 : 0.16 + 0.26 * r(1) ** 2, px = x0 + i, pz = z0 + j, bare3 = look.flat?.some((f) => Math.hypot(px - f.x, pz - f.z) < f.r) ?? false, slab = bare3 || r(11) < 0.36; if (r(2) > (bare3 ? 0.6 : 0.8)) continue; fallen(x0 + i + (r(3) - 0.5) * 1.3, y - (slab ? 0.02 : size * 0.4), z0 + j + (r(4) - 0.5) * 1.3, size * (slab ? 1.5 : 0.9 + 0.6 * r(5)), slab ? (bare3 ? 0.05 : 0.08) + 0.07 * r(5) : size * 0.8, size * (0.8 + 0.6 * r(6)), (r(7) - 0.5) * (slab ? 0.16 : 0.6), r(8) * 6.3, (r(9) - 0.5) * (slab ? 0.16 : 0.6), trimmed(STONES.sand, r(10))); } }
+  };
+  // Where the rock is carved these are pieces of it (crag.ts).
+  if (hasCrag()) edges(false, (x, y, z, hx, hy, hz, rx, ry, rz) => { loose.push({ x, y, z, hx, hy, hz, rx, ry, rz }); }); else built.push({ name: 'edges', paint: wet, make: (m) => edges(m.plain, (...a) => { m.fallen(...a); }), lod: 45 });
   built.push({ name: 'roofs', paint: dry, make: (m) => houseRoofs(m, inStone, roomNear, look.rock.seed, bare, (x, z) => hollow(x, z) > 0), lod: 70 });
   // The insides: each room with its floor, its vault and what stands in it.
   const propsAt = (list: readonly PropDef[]): Stand[] => list.map((q) => { const t = q.tier ? g.tiers.find((e) => e.id === q.tier) : undefined; return { kind: q.kind, x: q.x, z: q.z, y: (t ? t.height(q.x, q.z) : height(q.x, q.z)) + (q.lift ?? 0), yaw: q.yaw, s: q.s, v: q.v ?? def.props.indexOf(q) }; });
@@ -124,7 +129,7 @@ export function planOf(def: DungeonDef, g: DungeonGround, look: Look, o: { cell:
     outdoors, sees, seenFrom, lamps, districtAt: (x, z, y) => { if (y !== undefined) for (const t of g.tiers.slice(1)) { const a = t.at(x, z); if (a && Math.abs(a.y - y) < 1.5) return of(a.room); } return of(roomNear(x, z)); }, ceiling: (x, z) => (on(inStone, x, z) > 0 || on(inRock, x, z) > 0 ? roomNear(x, z).top : 999),
     place: {
       box, cell: o.cell, land,
-      rock: { shape, free, kind: look.rock.kind, seed: look.rock.seed, paint: rockPaint(look.rock.paint, water, look.rock.seed), floor: box.y0, hidden: (x, y, z) => { if (inLining(x, y, z)) return true; const v = on(inWalled, x, z); if (v > -1.35 && y > on(yard, x, z) - 0.4 && y < on(yardTop, x, z) + 0.8) return true; if (on(inOpen, x, z) > -6 && y >= look.stands.bed + 0.5) return false; return (y < look.stands.bed + 0.5 && on(inRock, x, z) < -9 && on(inStone, x, z) < -6 && inUnder(x, y, z, 3) < 0) || on(inStone, x, z) > -1.7 && y > on(floor, x, z) - 0.8 && y < roomNear(x, z).top + 1.2 && hollow(x, z) < 1 && on(inRock, x, z) < -4; }, passes: (x, y, z) => inUnder(x, y, z, 2.4) > -0.8 },
+      rock: { shape, free, loose, kind: look.rock.kind, seed: look.rock.seed, paint: rockPaint(look.rock.paint, water, look.rock.seed), floor: box.y0, hidden: (x, y, z) => { if (inLining(x, y, z)) return true; const v = on(inWalled, x, z); if (v > -1.35 && y > on(yard, x, z) - 0.4 && y < on(yardTop, x, z) + 0.8) return true; if (on(inOpen, x, z) > -6 && y >= look.stands.bed + 0.5) return false; return (y < look.stands.bed + 0.5 && on(inRock, x, z) < -9 && on(inStone, x, z) < -6 && inUnder(x, y, z, 3) < 0) || on(inStone, x, z) > -1.7 && y > on(floor, x, z) - 0.8 && y < roomNear(x, z).top + 1.2 && hollow(x, z) < 1 && on(inRock, x, z) < -4; }, passes: (x, y, z) => inUnder(x, y, z, 2.4) > -0.8 },
       ground: null, laid: (light) => landSkins(g, land, hollow, water, light),
       ...(look.mere ? { water: { y: look.mere.y, inside: (x: number, z: number) => hollow(x, z) > -4, mirror: Math.min(o.mirror, look.mere.mirror) } } : {}),
       solids: [...wallSolids(g, topOf), ...(look.works ?? []).flatMap((w) => w.solids ?? [])],
@@ -193,8 +198,8 @@ function* landSkins(g: DungeonGround, all: Land, hollow: (x: number, z: number) 
         c[0] = mix(c0[0], c1[0], t0) * m; c[1] = mix(c0[1], c1[1], t0) * m; c[2] = mix(c0[2], c1[2], t0) * m; c[3] = 0.3 * step(0.5, 0.8, swells(x / 7, 2, z / 7, 3));
         const green = (own.slab === 0 && own.surf !== 'cobble' ? 0.5 : 0.28) * step(0.48, 0.74, swells(x / 4, 3, z / 4, 15)); for (let i = 0; i < 3; i++) c[i] = mix(c[i]!, moss[i]!, green);
         const w = step(1.8, 0, yy - water); if (w > 0) { for (let i = 0; i < 3; i++) c[i] = mix(c[i]!, slime[i]!, 0.75 * w); c[3] = Math.max(c[3]!, w); }
-        light(x, yy, z, nx, ny, nz, '', l); pack(paint, lit, k, c, l, 0.5); fx[e + 2] = 1; texN[k * 4] = Math.round(nx * 127); texN[k * 4 + 1] = Math.round(ny * 127); texN[k * 4 + 2] = Math.round(nz * 127);
-        const sa = wall ? 'redrock' : pavingOf(pavings[p.a[k]!]).surf, sb = wall ? 'redrock' : pavingOf(pavings[p.b[k]!]).surf; texN[k * 4 + 3] = surfaceId(sa); edge[k * 4] = (surfaceId(sb) - 1) * 1000; edge[k * 4 + 1] = p.w[k]! * 1000;
+        light(x, yy, z, nx, ny, nz, '', l); pack(paint, lit, k, c, l, wall && hasCrag() ? 1 : 0.5); fx[e + 2] = 1; texN[k * 4] = Math.round(nx * 127); texN[k * 4 + 1] = Math.round(ny * 127); texN[k * 4 + 2] = Math.round(nz * 127);
+        const sa = wall ? 'redrock' : pavingOf(pavings[p.a[k]!]).surf, sb = wall ? 'redrock' : pavingOf(pavings[p.b[k]!]).surf; texN[k * 4 + 3] = wall && hasCrag() ? 0 : surfaceId(sa); edge[k * 4] = (surfaceId(sb) - 1) * 1000; edge[k * 4 + 1] = p.w[k]! * 1000;
       }
       out.push(skinOf(Float32Array.from(p.pos), p.nor, paint, lit, fx, texN, edge, p.idx)); yield 1;
     }

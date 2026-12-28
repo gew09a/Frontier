@@ -5,6 +5,8 @@ import { SHARE_GLSL } from '../../../materials/share.ts';
 import { LATE } from '../../../order.ts';
 import { seeThroughUniforms } from '../../../seeThrough.ts';
 import { LAMPS, lampUniforms } from '../material.ts';
+import { CRAG_PARS, cragUniforms } from './crag.ts';
+import { MODELS } from '../../../materials/kitPage.ts';
 import { KEY_GLSL, keyUniforms } from './key.ts';
 import { LIT_MOST } from './mason.ts';
 import { riverUniforms } from './river.ts';
@@ -47,13 +49,22 @@ uniform float uTime;
 uniform float uOutOver;
 ${PLAIN ? '' : KEY_GLSL}
 `;
+const CARVED_ROCK = MODELS ? /* glsl */`if ( vLit.a > 0.75 && uCrag.x > 0.5 ) {
+    float lie = p.y + uBeds.x * p.x + uBeds.y * p.z + 1.1 * sunkNoise( p.xz * 0.05 ); vec3 n = face3, c = cragAt( p, lie, n );
+    // Whole beds of it are paler or darker than the next.
+    float bed = lie * 0.16 + 0.8 * sunkNoise( vec2( lie * 0.13, 3.0 ) + p.xz * 0.012 ), f = fract( bed ), tone = mix( sunkHash( vec2( floor( bed ), 7.0 ) ), sunkHash( vec2( floor( bed ) + 1.0, 7.0 ) ), smoothstep( 0.86, 1.0, f ) );
+    diffuseColor.rgb = vColor.rgb * c * mix( 1.0, mix( 0.80, 1.18, tone ), flank * uBeds.z ); normal = normalize( ( viewMatrix * vec4( n, 0.0 ) ).xyz ); cragged = 1.0;
+    float wet = max( smoothstep( 0.60, 0.80, run ) * flank * uBeds.w, vColor.a );
+    diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.42, 0.40, 0.34 ) * c, 0.30 * smoothstep( 0.70, 0.86, beside ) * flank * uBeds.w * ( 1.0 - wet ) );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.46, 0.52, 0.53 ), wet * 0.9 ); sGloss = mix( 0.10, 0.55, wet );
+  } else ` : '';
 /** What the corners are too far apart for: beds and runs on rock, joints, chips and lime on what has been hewn, the edge between two grounds. */
 const ROCK = PLAIN ? '' : /* glsl */`
 {
   vec3 p = vHallAt, face3 = normalize( vTexN.xyz ); float along = abs( face3.x ) > abs( face3.z ) ? p.z : p.x, flank = 1.0 - smoothstep( 0.45, 0.85, abs( vUp ) );
   // Water finds the same ways down for four hundred years: narrow at the top, and it leaves lime beside itself.
   float way = along * 0.85 + 0.35 * sunkNoise( vec2( p.y * 0.5, along ) ), run = sunkNoise( vec2( way, p.y * 0.035 + 5.0 ) ), beside = sunkNoise( vec2( way * 1.3 + 11.0, p.y * 0.05 ) );
-  if ( vLit.a > 0.75 ) {
+  ${CARVED_ROCK}if ( vLit.a > 0.75 ) {
     // Whole beds of it are paler or darker than the next, and never at the same height on two cliffs.
     float lie = p.y + uBeds.x * p.x + uBeds.y * p.z + 9.0 * sunkNoise( p.xz * 0.013 ) + 0.9 * sunkNoise( p.xz * 0.12 ), n = lie * 0.31 + 0.7 * sunkNoise( vec2( lie * 0.23, 3.0 ) ), i = floor( n ), f = fract( n ), tone = sunkHash( vec2( i, 7.0 ) );
     diffuseColor.rgb *= mix( 1.0, mix( 0.72, 1.22, tone ), flank * uBeds.z ) * mix( 1.0, 0.62 + 0.38 * smoothstep( 0.0, 0.07, f ), flank * uBeds.z * smoothstep( 0.35, 0.6, sunkNoise( vec2( p.x + p.z, i * 5.0 ) * 0.11 ) ) );
@@ -87,11 +98,12 @@ if ( vGlow >= 0.3 && uOut.w > 0.0 && vHallAt.y > uOutOver && distance( vHallAt.x
   vec3 pane = floor( vHallAt / vec3( 3.65, 7.0, 3.65 ) + 0.5 ); float turn = fract( sin( dot( pane, vec3( 12.99, 45.16, 78.23 ) ) ) * 4375.85 ) * 0.94, late = smoothstep( turn, turn + 0.03, uOut.w );
   diffuseColor.rgb *= mix( 1.0, 0.075, late * ( 1.0 - 0.6 * ( 1.0 - late ) * step( 0.5, fract( uTime * 7.0 + turn * 9.0 ) ) ) );
 }
+float cragged = 0.0;
 ${ROCK}
 vec3 outgoingLight;
 {
   vec3 key = normalize( ( viewMatrix * vec4( 0.42, 0.78, 0.46, 0.0 ) ).xyz ), eye = normalize( vViewPosition ), glint = vec3( 0.0 ), extra = vec3( 0.0 ), lit = vLit.rgb;
-  float bump = dot( normal, key ) - dot( nonPerturbedNormal, key ), k = max( 1.0 + bump * 0.95, 0.12 ), gloss = sGloss * 0.9 + 0.05;
+  float bump = dot( normal, key ) - dot( nonPerturbedNormal, key ), k = max( 1.0 + bump * ( 0.95 + 0.55 * cragged ), 0.12 ), gloss = sGloss * 0.9 + 0.05;
   #if NUM_DIR_LIGHT_SHADOWS > 0
     k *= mix( 0.45, 1.0, receiveShadow ? getShadow( directionalShadowMap[ 0 ], directionalLightShadows[ 0 ].shadowMapSize, 1.0, directionalLightShadows[ 0 ].shadowBias, directionalLightShadows[ 0 ].shadowRadius, vDirectionalShadowCoord[ 0 ] ) : 1.0 );
   #endif
@@ -125,7 +137,7 @@ ${PLAIN ? '' : /* glsl */`
 }
 `;
 /** A pier between the lens and whoever it follows opens a little round him, and what hangs right before the lens goes. Walls and rock never: the lens stays on this side of them. */
-const APART = /* glsl */`if ( uSeeThrough.w > 0.0 && vLit.a > 0.1 && vLit.a < 0.3 ) {
+const APART = /* glsl */`if ( uSeeThrough.w > 0.0 && ( vLit.a > 0.1 && vLit.a < 0.3 || vLit.a > 0.8 && vLit.a < 0.95 ) ) {
   float part = vViewPosition.z / max( - uSeeThrough.z, 0.1 ), high = - dot( vViewPosition, uSeeUp.xyz ) - uSeeUp.w, gone = smoothstep( 1.3, 0.7, vViewPosition.z );
   if ( part < 0.95 ) gone = max( gone, smoothstep( 0.95, 0.84, part ) * smoothstep( 1.35, 0.9, length( - vViewPosition.xy - uSeeThrough.xy * part ) / max( part, 0.02 ) ) * smoothstep( 0.15, 0.5, high ) );
   if ( gone * uSeeThrough.w > fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) ) ) discard;
@@ -134,10 +146,10 @@ const APART = /* glsl */`if ( uSeeThrough.w > 0.0 && vLit.a > 0.1 && vLit.a < 0.
 let stone: THREE.MeshToonMaterial | null = null;
 export function stoneMaterial(): THREE.MeshToonMaterial {
   return (stone ??= createWorldMaterial({ key: 'deep-stone', pall: false, late: LATE.ground, patch: (s) => {
-    Object.assign(s.uniforms, lampUniforms, stoneUniforms, keyUniforms, { uDuck: riverUniforms.uDuck, uSeeThrough: seeThroughUniforms.uSeeThrough, uSeeUp: seeThroughUniforms.uSeeUp });
+    if (MODELS) Object.assign(s.uniforms, cragUniforms); Object.assign(s.uniforms, lampUniforms, stoneUniforms, keyUniforms, { uDuck: riverUniforms.uDuck, uSeeThrough: seeThroughUniforms.uSeeThrough, uSeeUp: seeThroughUniforms.uSeeUp });
     s.vertexShader = s.vertexShader.replace('void main() {', '#define SHARED\nvarying float vShare;\nattribute vec4 aLit;\nvarying vec3 vHallAt;\nvarying vec4 vLit;\nvarying float vUp;\nvoid main() {').replace('#include <project_vertex>', `${VERT}\n#include <project_vertex>`);
     const cut = s.fragmentShader.replace(/vec3 outgoingLight = [^;]+;/, LIT);
     if (cut === s.fragmentShader) throw new Error('three.js has changed: the stone material does not find its place');
-    s.fragmentShader = `#define GLOW_SHAPED\nvarying float vShare;\n${cut.replace('void main() {', `${PARS}\nuniform vec4 uSeeThrough;\nuniform vec4 uSeeUp;\nvoid main() {\n${SHARE_GLSL}\n${APART}`)}`;
+    s.fragmentShader = `#define GLOW_SHAPED\nvarying float vShare;\n${cut.replace('void main() {', `${PARS}\n${CRAG_PARS}\nuniform vec4 uSeeThrough;\nuniform vec4 uSeeUp;\nvoid main() {\n${SHARE_GLSL}\n${APART}`)}`;
   } }));
 }
