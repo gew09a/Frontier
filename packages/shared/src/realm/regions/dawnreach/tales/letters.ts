@@ -55,7 +55,7 @@ export const LETTERS: Readonly<Record<string, TaleDraft>> = {
     page: 14, level: 24, name: 'Not to Be Written Down', giver: 'thrip', ender: 'amberveldt:lubin', after: ['last_letter'], weight: 0.6,
     text: 'There\'s one that I can\'t do. "Wessel, Haysend, the Amberveldt." They sent it back. They say that down there one doesn\'t write that sort of thing. One goes, and says it.\n\nI\'ve never said anything to anybody. Would you?',
     calls: 'And if you\'d sooner have hills, Jonquil says there\'s another war, in the Highmarch!',
-    wait: 'South, till it\'s all hay. Tell the man at the gate.',
+    wait: 'East, till it\'s all hay. Tell the man at the gate.',
     done: 'Hob Wessel? Big ears? Owed me for a wooden leg.\n\nHOB WESSEL\'S DEAD! THREE YEARS AGO! NOBODY LIKED TO SAY!\n\nThere. That\'s how we do it here. They\'ll all shout back now. Have a cry yourself, if you want to. Hand your flint in first.',
     goals: [see('Say it at the gate of Haysend')], pay: { goods: { potion: 3, victory_pie: 2 } },
   },

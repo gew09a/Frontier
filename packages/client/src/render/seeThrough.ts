@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { KIT_LAYER, MODELS } from './materials/kitPage.ts';
 import { CARD_LAYER, surfaceId } from './materials/surfaces.ts';
 
 /**
@@ -98,7 +99,7 @@ if ( uSeeThrough.w > 0.0 ) {
     vec2 seeOff = - vViewPosition.xy - uSeeThrough.xy * seeShare;
     float seeWide = 1.0;
 #ifdef SURFACED
-    bool seeLeaf = vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)} || abs( vTexN.w - ${surfaceId('leaf').toFixed(1)} ) < 0.5;
+    bool seeLeaf = vTexN.w > ${(CARD_LAYER - 0.5).toFixed(1)}${MODELS ? ` && vTexN.w < ${(KIT_LAYER - 0.5).toFixed(1)}` : ''} || abs( vTexN.w - ${surfaceId('leaf').toFixed(1)} ) < 0.5;
     if ( seeLeaf || ( abs( vTexN.w - ${surfaceId('bark').toFixed(1)} ) < 0.5 && seeRise > ${f(BOUGHS)} ) ) {
       // Only leaves: bark that gave way as widely left a trunk sawn off at three metres. A trunk in the way goes as a whole (camera.ts).
       if ( seeLeaf ) seeWide = ${f(LEAVES)};

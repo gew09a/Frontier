@@ -1,7 +1,7 @@
 import { BUILDS } from '../../materials/way.ts';
 import { mulberry32 } from '@frontier/shared';
 import { PAL } from './palette.ts';
-import { block, cloth, dome, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
+import { block, cloth, dome, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3, known, making } from '../../materials/geo/index.ts';
 import { brass, chimney, door, gableEnd, gableRoof, house, iron, lit, moved, pennant, plank, PLASTER, PLASTER_WARM, rope, stone, THATCH, timber, windowAt, type Detail, hollow, openDoor } from './carpentry.ts';
 import { part, type Prop } from './prop.ts';
 import { sill } from './ways/craft.ts';
@@ -223,7 +223,7 @@ const extrudeZ = (profile: readonly (readonly [number, number])[], z0: number, z
   for (const z of [z0, z1]) for (const [x, y] of pts) out.p.push(x, y, z);
   for (let i = 0; i < n; i++) { const j = (i + 1) % n; out.f.push(i, j, n + j, i, n + j, n + i); out.g.push(i, i); }
   for (let i = 1; i + 1 < n; i++) { out.f.push(0, i + 1, i); out.g.push(n); out.f.push(n, n + i, n + i + 1); out.g.push(n + 1); }
-  return out;
+  return making.on ? known(out, { as: 'prism', size: [z1 - z0, 0, 0], outline: profile.map(([x, y]) => [y, x] as const), at: (x, y, z) => [z, y, x + (z0 + z1) / 2] }) : out;
 };
 
 export function statue(v: number, d: Detail): Prop {

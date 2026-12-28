@@ -3,6 +3,7 @@ import { stamp } from '../render/env/kit/index.ts';
 import { KIT, type KitId } from '../render/env/kit/structures.ts';
 import { createLightRig } from '../render/env/lights.ts';
 import { createFinish } from '../render/finish.ts';
+import { joiner } from '../render/materials/kitPage.ts';
 import { createMeshBuilder } from '../render/materials/geo/index.ts';
 import { toonBatchMaterial } from '../render/materials/index.ts';
 import { readPerson } from './wear-mode.ts';
@@ -38,7 +39,7 @@ export function closeScene(q: URLSearchParams, renderer: THREE.WebGLRenderer): v
     } else {
       const far = what.endsWith('+'), [kind, v] = (far ? what.slice(0, -1) : what).split(':'), mb = createMeshBuilder(false);
       stamp(mb, KIT[kind as KitId].build(Number(v ?? 0), far ? 1 : 0), { p: [0, 0, 0] });
-      const m = new THREE.Mesh(mb.build(false), toonBatchMaterial()); m.castShadow = m.receiveShadow = true; thing = m; n = mb.triangles;
+      const cut = joiner.carved?.(kind as KitId, Number(v ?? 0), far ? 1 : 0), m = new THREE.Mesh(cut ?? mb.build(false), toonBatchMaterial()); if (cut) n = cut.index!.count / 3; m.castShadow = m.receiveShadow = true; thing = m; n ||= mb.triangles;
       m.geometry.computeBoundingBox(); high = m.geometry.boundingBox!.max.y;
     }
     tris[what] = n; scene.add(thing);

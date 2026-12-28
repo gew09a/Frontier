@@ -25,7 +25,7 @@ export const EXACT: Readonly<Record<string, TaleDraft>> = {
     calls: 'The third place is behind the water. Nobody was looking there. I was.',
     wait: 'The falls are loud. This is not my opinion. It is a loud place.',
     done: 'Your sleeve is wet. So you saw the steps. He held out his hand. She did not take it, because she was carrying her shoes. Then she took it.\n\nThey were making a noise. I asked what it was. It was laughing.',
-    goals: [{ t: 'explore', area: 'clatter_falls', at: by('clatter_falls', { want: 'flat', within: 50 }), r: 22, label: 'Where the table stood' }, { t: 'explore', area: 'clatter_falls', at: by('clatter_falls', 's', 80), r: 20, label: 'Where it was red' }, { t: 'explore', area: 'clatter_falls', at: by('clatter_falls', 'ne', 95), r: 20, label: 'Where they went' }], pay: { gear: ['chest', 'neck'] },
+    goals: [{ t: 'explore', area: 'clatter_falls', at: by('clatter_falls', { want: 'flat', within: 50 }), r: 22, label: 'Where the table stood' }, { t: 'explore', area: 'clatter_falls', at: by('clatter_falls', 's', 80), r: 20, label: 'Where it was red' }, { t: 'explore', area: 'clatter_falls', at: by('clatter_falls', 'ne', 55, { want: 'shallows', within: 30 }), r: 14, label: 'Where they went' }], pay: { gear: ['chest', 'neck'] },
   },
   the_wall: {
     page: 10, level: 25, name: 'Not Shouting', giver: 'uhl', after: ['it_was_jam', 'quorum'], minLevel: 23,

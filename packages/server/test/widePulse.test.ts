@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { clockAt, collisionForZone, dungeonZone, fitLifts, liftSheet, layTrack, mulberry32, onRide, onSheet, onTrack, playedOf, rideOf, sheetOf, sheetOfTier, trueX, type DungeonDef, type PackDef, type Rule } from '@frontier/shared';
+import { clockAt, collisionForZone, dungeonZone, fitLifts, liftSheet, layTrack, mulberry32, onRide, onSheet, onTrack, playedOf, rideOf, sheetOf, sheetOfTier, trueX, type DungeonDef, type PackDef, type Rule, type WireDungeon } from '@frontier/shared';
 import { DEF } from '../../shared/test/valley.ts';
 import { buildSnapshot, createView } from '../src/net/snapshots.ts';
 import { damage } from '../src/sim/combat/damage.ts';
+import { die, respawn } from '../src/sim/combat/death.ts';
 import { nobody } from '../src/sim/combat/model.ts';
+import { applyAura } from '../src/sim/combat/auras.ts';
+import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import { recalcStats, setLevel } from '../src/sim/combat/progression.ts';
 import { stopCasting } from '../src/sim/combat/stopCasting.ts';
 import { addThreatTo } from '../src/sim/combat/threat.ts';
@@ -70,12 +73,28 @@ describe('eyes and ears', () => {
     expect(life.hidden.has(p.id)).toBe(true); run(2000); expect(e.threat.entries.size).toBe(0);
     goes(p, 0, 1, 600); expect(life.hidden.size).toBe(0); expect(e.threat.entries.size).toBeGreaterThan(0);
   });
+  it('what lies over him everybody is told of, and only where the place has something to lay over him', () => {
+    const told = (look?: 'sheet'): unknown[] => {
+      const p = enter({ props: [{ kind: 'crate', x: 5, z: -30 }], hiding: { by: ['crate'], m: 3, ms: 1000, ...(look ? { look } : {}) } }), other = spawnPlayer(zone, 'Bert', 'mage'); put(other, 110, -62); put(p, 6.5, -30);
+      const seen = (): unknown => { const m = other.outbox.findLast((q) => q.t === 'dungeon'); return m?.t === 'dungeon' ? [m.state?.covered?.map((id) => id === p.id), m.state?.hidden] : null; };
+      run(2000); expect(life.hidden.has(p.id)).toBe(true); const lies = seen(); goes(p, 1, 0, 600); expect(life.hidden.size).toBe(0); return [lies, seen()];
+    };
+    expect(told('sheet')).toEqual([[[true], undefined], [undefined, undefined]]); expect(told()).toEqual([[undefined, undefined], [undefined, undefined]]);
+  });
 });
 
 describe('rounds', () => {
   const walk = sheetOfTier(DEF, 'walk');
   // Over the terrace, along the walk above the street, to the house on the other side, and back.
   const LINE = [[-34, -12], [-14, -6, 'walk'], [22, -6, 'walk'], [33, -4, 'ground']] as const;
+  it('finds its way through a gate that is shut only for those who have the keys', () => {
+    const CAUSEWAY = DEF.floors.map((f) => (f.shape.some(([x]) => x === 130) ? { ...f, edge: 'wall' as const } : f)), way = (gates?: 'open'): { length: number; broken: boolean; shut: boolean } => {
+      enter({ floors: CAUSEWAY, gates: [{ id: 'bar', kind: 'door', x: 110, z: -60, yaw: Math.PI / 2, w: 4, h: 3 }], packs: [pack('watch', 100, -60, { round: { line: [[100, -60], [120, -60]], ...(gates ? { gates } : {}) } })] });
+      const { track } = life.packs.get('watch')!.walk!; return { length: track.length, broken: track.broken !== null, shut: !life.open.has('bar') };
+    };
+    expect(way()).toMatchObject({ broken: true, shut: true }); expect(way('open')).toMatchObject({ broken: false, shut: true }); expect(way('open').length).toBeCloseTo(20, 0);
+    const e = of('watch')[0]!; let most = 0; for (const p of zone.players.values()) put(p, 0, -30); run(14_000, () => { most = Math.max(most, e.move.x); }); expect(most).toBeGreaterThan(118);
+  });
   it('goes on where nobody is near, across floors, and is the same every time', () => {
     const p = enter({ packs: [pack('watch', -34, -12, { members: [0, 1, 2].map((i) => ({ enemy: 'drowned_brother' as const, dx: (i - 1) * 0.8, dz: -i })), round: { line: LINE, pace: 3 } })] }), all = of('watch');
     const track = layTrack({ line: LINE.map(([x, z, t]) => [t === 'walk' ? onSheet(x, walk) : x, z] as const) }, life.nav); expect(track.broken).toBeNull(); expect(track.length).toBeGreaterThan(66); expect(track.length).toBeLessThan(72);
@@ -116,6 +135,33 @@ describe('rounds', () => {
     enter({ packs: [pack('men', 0, -40, { yaw: 1, doing: 'sit' })], marks: { lamp: { x: 5, z: -15 } }, rules: [{ on: 'go', do: [{ t: 'send', pack: 'men', to: 'lamp', ms: 3000 }] }] }); const e = of('men')[0]!; run(300); expect(e.ai.doing).toBe('sit');
     happenNow('go'); run(5000); expect(e.ai.doing).toBeNull(); expect(e.move.z).toBeGreaterThan(-32); run(6000); expect(Math.hypot(e.move.x - 5, e.move.z + 15)).toBeLessThan(0.5);
     run(14_000); expect(Math.hypot(e.move.x, e.move.z + 40)).toBeLessThan(0.1); expect(e.move.yaw).toBeCloseTo(1, 1); expect(e.ai.doing).toBe('sit'); expect(life.packs.get('men')!.errand).toBeNull();
+  });
+  describe('sent for in the middle of a fight', () => {
+    const drum = (more: Partial<PackDef> = {}, breaks?: true): { p: PlayerEntity; all: EnemyEntity[] } => {
+      const p = enter({ packs: [pack('men', 0, -40, { members: [0, 1, 2].map((i) => ({ enemy: 'drowned_brother' as const, dx: i - 1, dz: 0 })), ...more })], marks: { ranks: { x: 5, z: -10 } }, rules: [{ on: 'go', do: [{ t: 'send', pack: 'men', to: 'ranks', ms: 6000, ...(breaks ? { breaks } : {}) }] }] }), all = of('men');
+      put(p, all[0]!.move.x, all[0]!.move.z - 6); run(2500); for (const e of all) { expect(e.state).toBe('combat'); damage(zone, snapshotAttacker(p), e, { base: 40, coeff: 0, sure: true, school: 'physical', abil: 'strike', kind: 'direct' }); }
+      return { p, all };
+    };
+    it('they do not listen, unless they are to break it off', () => {
+      const { all } = drum(); happenNow('go'); run(1000); expect(all.every((e) => e.state === 'combat')).toBe(true); expect(life.packs.get('men')!.errand).toBeNull();
+    });
+    it('they leave it with the wounds they have, nobody touches them on the way, and they are enemies again once they stand there', () => {
+      const { p, all } = drum({}, true), hurt = all.map((e) => e.hp); expect(hurt.every((h, i) => h < all[i]!.stats.maxHp)).toBe(true);
+      applyAura(zone, all[0]!, 'searing', snapshotAttacker(p), zone.now);
+      happenNow('go'); run(200); expect(all[0]!.auras.some((a) => a.id === 'searing')).toBe(false); for (const e of all) { expect(e.threat.entries.size).toBe(0); expect(e.casting).toBeNull(); addThreatTo(zone, e, p.id, 50); expect(e.state).toBe('evade'); }
+      // He runs beside them as far as half way, and none of them turns round.
+      run(5000, () => put(p, all[1]!.move.x + 1, all[1]!.move.z)); expect(all.every((e) => e.state === 'evade' && e.threat.entries.size === 0)).toBe(true); put(p, 110, -60);
+      run(9000); expect(all.every((e) => e.state === 'idle')).toBe(true); expect(all.map((e) => e.hp)).toEqual(hurt); expect(Math.hypot(all[1]!.move.x - 5, all[1]!.move.z + 10)).toBeLessThan(1.5);
+      put(p, all[1]!.move.x, all[1]!.move.z + 3); run(1500); expect(all.some((e) => e.state === 'combat')).toBe(true);
+    });
+    it('and go back to where they stood before it, not to where they fought', () => {
+      const { p, all } = drum({ yaw: 1, doing: 'sit' }, true); put(p, 0, -52); run(1500); const hurt = all.map((e) => e.hp); happenNow('go'); put(p, 110, -60);
+      run(45_000); expect(life.packs.get('men')!.errand).toBeNull(); all.forEach((e, i) => { expect(Math.hypot(e.move.z + 40, e.move.x)).toBeLessThan(1.2); expect(e.ai.doing).toBe('sit'); expect(e.hp).toBe(hurt[i]); });
+    });
+    it('called again on the way, or from a round, they still find back', () => {
+      const { p, all } = drum({ round: { line: [[0, -40], [0, 5]], pace: 2 } }, true); happenNow('go'); put(p, 110, -60); run(3000); happenNow('go'); run(40_000);
+      expect(life.packs.get('men')!.errand).toBeNull(); expect(all.every((e) => e.state === 'idle')).toBe(true); const z = all[1]!.move.z; run(3000); expect(Math.abs(all[1]!.move.z - z)).toBeGreaterThan(3);
+    });
   });
 });
 
@@ -227,6 +273,12 @@ describe('floors that go up and down, and air that carries', () => {
     const wind = { id: 'gust', shapes: [[[60, -80], [90, -80], [90, -40], [60, -40]]] as const, blows: { x: 5, z: 0 } }, far = (jump: 0 | 1, winds: DungeonDef['winds']): number => { const p = enter({ winds: winds! }); put(p, 64, -44); run(100); let seq = p.control.ackSeq; run(700, () => { enqueueCommands(p.control, [1, 2, 3].map((i) => [++seq, 1, 0, 0, i === 1 ? jump : 0] as const), world.now); }); return p.move.x - 64; };
     expect(far(0, [wind])).toBeCloseTo(far(0, []), 1); expect(far(1, [wind]) - far(1, [])).toBeGreaterThan(2);
   });
+  it('wind dies down for good once something has happened, on both sides at the same word', () => {
+    const wind = { id: 'gust', shapes: [[[60, -80], [90, -80], [90, -40], [60, -40]]] as const, blows: { x: 5, z: 0 }, until: 'hush' }, p = enter({ winds: [wind], rules: [{ on: 'go', do: [{ t: 'word', word: 'hush' }] }] });
+    const heard = (): WireDungeon => { const m = p.outbox.findLast((q) => q.t === 'dungeon'); if (m?.t !== 'dungeon' || !m.state) throw new Error('told nothing'); return m.state; }, theirs = { ...collisionForZone(dungeonZone(life.def)) }; fitLifts(theirs, life.def, heard, () => world.now);
+    const both = (): unknown[] => [zone.collision.winds!(70, -60), theirs.winds!(70, -60)]; expect(both()).toEqual([wind.blows, wind.blows]); expect(heard().quiet).toBeUndefined();
+    happenNow('go'); run(100); expect(both()).toEqual([null, null]); expect(heard().quiet).toEqual(['gust']);
+  });
 });
 
 describe('deep water', () => {
@@ -235,12 +287,23 @@ describe('deep water', () => {
     put(p, 126, -60); run(1500); expect(at()).toBe(110);
     life.done.add('dry'); put(p, 126, -60); run(1500); expect(at()).toBe(126);
   });
+  it('comes in when something has happened, and a swell only takes whoever stands there in its time', () => {
+    const lake = [[123, -57], [129, -57], [129, -63], [123, -63]] as const, deep = { id: 'lake', shapes: [lake], y: 900, hurt: 0.06 }, SWELL = { id: 'swell', phases: [{ id: 'low', ms: 6000 }, { id: 'high', ms: 4000 }] }; let p = enter({ deeps: [{ ...deep, from: 'tide' }] });
+    const at = (): number => Math.round(p.move.x); put(p, 126, -60); run(1500); expect(at()).toBe(126); life.done.add('tide'); run(1500); expect(at()).toBe(110);
+    p = enter({ clocks: [SWELL], deeps: [{ ...deep, during: 'swell:high' }] }); const hp = p.hp; p.god = false; put(p, 126, -60); const phase = (): string => clockAt(SWELL, life.clocks.swell!, world.now).phase;
+    run(3000); expect([phase(), at(), p.hp >= hp]).toEqual(['low', 126, true]); run(4500); expect(phase()).toBe('high'); expect(at()).toBe(110); expect(p.hp).toBeLessThan(hp);
+  });
 });
 
 describe('waking up', () => {
   it('is at the nearest bed, unless another one is there for the room somebody is in', () => {
     const near = { id: 'near', name: 'Near', x: 110, z: -60, yaw: 0 }, far = { id: 'far', name: 'Far', x: 0, z: -30, yaw: 0 }, wakes = (serves: string[]): number => { const p = enter({ checkpoints: [near, { ...far, serves }] }); life.reached.add('near'); life.reached.add('far'); put(p, 112, -60); run(1200); return life.checkpoint.x; };
     expect(wakes([])).toBe(110); expect(wakes(DEF.rooms.map((r) => r.id))).toBe(0);
+  });
+  it('is on the floor the bed stands on, and not under it', () => {
+    const p = enter({ checkpoints: [{ id: 'up', name: 'Up', x: 0, z: -6, yaw: 0, tier: 'walk' }] }), c = life.def.checkpoints[0]!, below = zone.collision.height(0, -6);
+    expect(c.x).toBe(onSheet(0, sheetOfTier(DEF, 'walk'))); expect(life.checkpoint).toMatchObject({ x: c.x, z: c.z }); p.god = false; die(zone, p, null); respawn(zone, p);
+    expect(sheetOf(p.move.x)).toBe(sheetOf(c.x)); expect(Math.hypot(p.move.x - c.x, p.move.z - c.z)).toBeLessThan(5); expect(p.move.y).toBeCloseTo(11, 1); expect(below).toBeLessThan(8);
   });
 });
 

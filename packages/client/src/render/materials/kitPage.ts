@@ -8,8 +8,8 @@ import { BLOOM_LAYER } from './surfaces.ts';
  * Not on Potato, and not with `?models=0` in the address: then no shader has a letter more than before, and nothing is loaded.
  */
 export const MODELS = !PLAIN && typeof document !== 'undefined' && typeof location !== 'undefined' && new URLSearchParams(location.search).get('models') !== '0';
-/** On the big land as well: only with `?models=all`, until a helper puts the houses together there. */
-export const MODELS_ABROAD = MODELS && new URLSearchParams(location.search).get('models') === 'all';
+/** Said to a helper thread with its name: it cannot see the address. */
+export const MODELS_NAME = MODELS ? ' carved' : '';
 /** Who puts them together, once they have been loaded: null for whatever there are none for. */
 export const joiner: { carved: ((kind: string, v: number, d: 0 | 1) => THREE.BufferGeometry | null) | null } = { carved: null };
 export const KIT_LAYER = BLOOM_LAYER + 1;
@@ -28,5 +28,5 @@ vec3 kitBend( vec3 n ) {
 }
 ` : '';
 export const KIT_WEAR = MODELS ? /* glsl */`if ( vTexN.w > ${(KIT_LAYER - 0.5).toFixed(1)} ) {
-  vec3 bump = texture( uKitBump, vTex.xy ).rgb; diffuseColor.rgb *= texture( uKitPaint, vTex.xy ).rgb; kitBump = vec3( bump.xy * 2.0 - 1.0, 1.0 ); sGloss = 0.10 * bump.z;
+  vec2 bump = texture( uKitBump, vTex.xy ).rg; vec3 page = texture( uKitPaint, vTex.xy ).rgb; diffuseColor.rgb *= page; kitBump = vec3( bump * 2.0 - 1.0, 1.0 ); sGloss = 0.16 * page.g;
 } else ` : '';

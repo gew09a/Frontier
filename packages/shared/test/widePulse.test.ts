@@ -18,6 +18,10 @@ describe('proof-reading what a place goes by', () => {
   it.each<[string, Partial<DungeonDef>, RegExp]>([
     ['a bridge one bumps one\'s head on', { floors: [...DEF.floors, { room: 'far', tier: 'beam', shape: [[62, -78], [88, -78], [88, -74], [62, -74]], y: 2.1 }] }, /lie 2\.1 m over one another/],
     ['a phase nobody has', { clocks: [BELL], packs: men({ sleeps: 'bell:night' }) }, /men goes by bell:night/],
+    ['a swell by a clock nobody has', { deeps: [{ id: 'sea', y: -2, hurt: 0.1, during: 'tide:high' }] }, /deep sea goes by tide:high/],
+    ['a sea that never comes in', { deeps: [{ id: 'sea', y: -2, hurt: 0.1, from: 'use:nothing' }] }, /deep sea goes by use:nothing, which never happens/],
+    ['a wind by a phase nobody has', { clocks: [BELL], winds: [{ id: 'gust', shapes: [], blows: { x: 1, z: 0 }, during: 'bell:night' }] }, /wind gust goes by bell:night/],
+    ['a wind that waits for a stroke nobody remembers', { clocks: [BELL], winds: [{ id: 'gust', shapes: [], blows: { x: 1, z: 0 }, until: 'clock:bell:still' }] }, /never remembered/],
     ['a round with a stop at no corner', { packs: men({ round: { line: [[0, -40], [0, -20]], stops: [{ at: 4, ms: 100 }] } }) }, /stops at corner 4/],
     ['a round through a rock', { packs: men({ round: { line: [[0, -40], [18, 24]] } }) }, /corner 1 of the round of men/],
     ['a call nobody answers', { packs: men({ calls: { packs: ['ghosts'], abil: 'e_shout' } }) }, /calls unknown ghosts/],

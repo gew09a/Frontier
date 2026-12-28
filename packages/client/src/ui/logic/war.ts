@@ -29,6 +29,8 @@ export function taskOf(d: HoldDef, h: HoldNow): string {
   const left = stillAbout(d.kind, h.held ?? 0);
   return h.down ? (left > 0 ? `The captain is down. ${left} more, then the fire` : 'The captain is down. Put out the fire') : left > 0 ? `Whoever commands it stands by the fire. ${left} more besides` : 'Bring down whoever commands it, then the fire';
 }
+/** The board over a hold the Host has. At a gate across a road, until somebody begins with it: whoever keeps to the road is let by, and nobody could know (sim/ai/senses.ts, ON_ROAD_M). */
+export const boardOf = (d: HoldDef, h: HoldNow): string => (h.owner === 'free' ? taskOf(d, h) : `${kindName(d)}, level ${d.level}. ${d.kind === 'toll' && !h.down && !h.held ? 'Stay on the road and they let you by' : taskOf(d, h)}`);
 export function supplyLine(w: WarView, d: HoldDef): string {
   const up = fedBy(d.id), own = ownerOf(w);
   if (!up) return 'Nobody supplies it. It supplies.';

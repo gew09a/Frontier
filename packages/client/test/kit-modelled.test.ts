@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { KIT_LAYER, MODELS, joiner } from '../src/render/materials/kitPage.ts';
 import { surfaceId } from '../src/render/materials/surfaces.ts';
+import { block, join, loft, making, rotate, warp, xf } from '../src/render/materials/geo/index.ts';
 
 /** The carved parts, as they lie in their file: small enough to load, light enough to stand in a street by the thousand. */
 const file = readFileSync(new URL('../src/render/env/kit/modelled/kit.glb', import.meta.url)), long = file.readUInt32LE(12);
@@ -10,7 +11,15 @@ const j = JSON.parse(file.subarray(20, 20 + long).toString('utf8')) as { nodes: 
 const tris = (n: { mesh: number }): number => j.accessors[j.meshes[n.mesh]!.primitives[0]!.indices]!.count / 3;
 
 describe('the carved parts', () => {
-  it('stay under a download of a megabyte and a quarter', () => { expect(file.subarray(0, 4).toString()).toBe('glTF'); expect(file.length).toBeLessThan(1.25 * 1024 * 1024); });
-  it('are light, and lighter from afar', () => { for (const n of j.nodes) { const far = n.name.endsWith('.far'); expect(tris(n), n.name).toBeLessThanOrEqual(far ? 12 : 90); if (!far) { expect(j.nodes.some((o) => o.name === `${n.name}.far`), n.name).toBe(true); expect(n.extras?.size.length, n.name).toBe(3); expect(n.extras?.mean.every((v) => v > 0 && v < 1), n.name).toBe(true); } } });
+  it('stay under a download of two megabytes', () => { expect(file.subarray(0, 4).toString()).toBe('glTF'); expect(file.length).toBeLessThan(2 * 1024 * 1024); });
+  it('are light, and lighter from afar', () => { for (const n of j.nodes) { const far = n.name.endsWith('.far'); expect(tris(n), n.name).toBeLessThanOrEqual(far ? 24 : /^(figure|founder|arm|dragon|horse|turned|pot|cloth)_/.test(n.name) ? 560 : 90); if (!far && !n.name.endsWith('.mid')) { expect(j.nodes.some((o) => o.name === `${n.name}.far`), n.name).toBe(true); expect(n.extras?.size.length, n.name).toBe(3); expect(n.extras?.mean.every((v) => v > 0 && v < 1), n.name).toBe(true); } } });
   it('are there only for whoever asks for them, in a layer nobody else has', () => { expect(MODELS).toBe(false); expect(joiner.carved).toBeNull(); expect(KIT_LAYER).toBeGreaterThan(surfaceId('mud')); });
+  it('are laid where a block lay: a shape remembers through turning, bending and joining what it was', () => {
+    making.on = true; try {
+      const a = xf(block(2, 1, 0.5, { y0: 0, tx: 0.5 }), { p: [3, 0, 0], r: [0, 0.4, 0], s: 2 }), b = join(loft([{ y: 0, r: 1 }, { y: 2, r: 1 }], { n: 8 }), warp(a, (x, y, z) => [x, y + 1, z])), m = b.made!;
+      expect(m.map((q) => q.as)).toEqual(['loft', 'block']); expect(m[1]!.from).toBe(m[0]!.to); expect(m[1]!.to).toBe(b.f.length / 3);
+      const top = m[1]!.at(1, 0.5, 0.25), q = rotate([1, 2, 0.5], [0, 0.4, 0]); [q[0] + 3, q[1] + 1, q[2]].forEach((v, i) => { expect(top[i]).toBeCloseTo(v, 5); });
+    } finally { making.on = false; }
+    expect(block(1, 1, 1).made).toBeUndefined();
+  });
 });

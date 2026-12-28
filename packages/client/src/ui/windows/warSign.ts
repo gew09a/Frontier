@@ -1,7 +1,7 @@
 import { holdOn, type HoldDef } from '@frontier/shared';
 import { animate, div, flagOf, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
-import { grownOver, holdIcon, kindName, taskOf } from '../logic/war.ts';
+import { boardOf, grownOver, holdIcon } from '../logic/war.ts';
 import type { Announcer } from '../parts/announce.ts';
 import { SIGN_PX } from '../parts/sign.ts';
 import type { TopStack } from '../parts/topStack.ts';
@@ -28,7 +28,7 @@ export function createWarSign(ui: Ui, parent: HTMLElement, stack: TopStack, anno
         key = k; on = true; until = Math.max(now, announcer.titleUntil) + FULL_MS;
         art.className = `sign__art ${iconClass('mk', holdIcon(at, v.owner))}`;
         name(at.name); free(v.owner === 'free');
-        line(v.owner === 'free' ? taskOf(at, v) : `${kindName(at)}, level ${at.level}. ${taskOf(at, v)}`);
+        line(boardOf(at, v));
         bar.hidden = v.owner === 'free' || (v.held ?? 0) === 0; fill.style.width = `${Math.round((v.held ?? 0) * 100)}%`;
         shown(true);
       }

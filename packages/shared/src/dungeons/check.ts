@@ -47,6 +47,8 @@ export function checkDungeon(written: DungeonDef): string[] {
     if (s.during) phase(s.during, `sense ${s.id}`); if (s.near && !packs.has(s.near.pack)) say(`sense ${s.id}: unknown pack ${s.near.pack}`);
   }
   for (const t of def.traps) if (t.during) phase(t.during, `trap ${t.id}`);
+  for (const d of def.deeps ?? []) if (d.during) phase(d.during, `deep ${d.id}`);
+  for (const w of def.winds ?? []) if (w.during) phase(w.during, `wind ${w.id}`);
   for (const l of def.lifts ?? []) {
     if (!rooms.has(l.room)) say(`lift ${l.id} is in unknown room ${l.room}`); if (!(l.start in l.levels)) say(`lift ${l.id} starts at ${l.start}, which it has not got`);
     if (l.by) { const c = clocks.get(l.by.clock); if (!c) say(`lift ${l.id} goes by unknown clock ${l.by.clock}`); for (const [p, to] of Object.entries(l.by.at)) { if (c && !c.phases.some((q) => q.id === p)) say(`lift ${l.id}: clock ${c.id} has no ${p}`); if (!(to in l.levels)) say(`lift ${l.id} goes to unknown ${to}`); } }
@@ -138,6 +140,9 @@ export function checkDungeon(written: DungeonDef): string[] {
   for (const a of everyAct(def)) if (a.t === 'if') for (const w of `${a.has ?? ''}+${a.not ?? ''}`.split('+')) if (w && !events.has(w)) say(again.has(w) || /:(start|reset)$/.test(w) ? `an act asks whether ${w} has happened, and that is never remembered` : `an act asks for ${w}, which never happens`);
   const rule = (e: string): void => { for (const one of e.split('+')) if (!again.has(one)) event(one, 'a rule'); };
   const event = (e: string | undefined, by: string): void => { for (const one of e?.split('+') ?? []) if (!events.has(one) && !one.startsWith('adds:')) say(`${by} waits for ${one}, which never happens`); };
+  const once = (e: string | undefined, by: string): void => { if (e && !events.has(e)) say(`${by} goes by ${e}, which ${again.has(e) ? 'is never remembered' : 'never happens'}`); };
+  for (const d of def.deeps ?? []) { once(d.from, `deep ${d.id}`); once(d.until, `deep ${d.id}`); }
+  for (const w of def.winds ?? []) once(w.until, `wind ${w.id}`);
   for (const r of def.rules) rule(r.on);
   for (const f of def.fixtures) { event(f.needs, f.id); event(f.waits, f.id); event(f.until, f.id); event(f.mine, f.id); if (f.during) phase(f.during, `fixture ${f.id}`); if (f.wears && !Object.hasOwn(AURAS, f.wears)) say(`fixture ${f.id}: unknown aura ${f.wears}`); }
   if (def.leaves) event(def.leaves.on, 'what stays'); if (def.guise) { if (!Object.hasOwn(AURAS, def.guise.aura)) say(`unknown aura ${def.guise.aura}`); phase(def.guise.still, 'the guise'); }

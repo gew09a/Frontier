@@ -148,7 +148,9 @@ export function createTracking(ui: Ui): Tracking {
     // An errand is carried along until one passes there: it does not turn the arrow round in the middle of the way.
     // Nor does anything that is a long way off, as long as there is something to do right here.
     const first = (x: Task): string => (farTo(x) <= LONG_M ? x.id : can.filter((o) => o !== x && farTo(o) <= HOME_M).sort((o, u) => farTo(o) - farTo(u))[0]?.id ?? x.id);
-    if (fresh && begun) id = !joined || (fresh.kind === 'tale' && (fresh.d.page || isErrand(fresh.d) || isLater(fresh))) ? near() : first(fresh);
+    // And on the continent the page keeps the arrow, whatever else is taken on beside it: the one it goes to, or the one that came in with this.
+    const story = can.find((x) => x.kind === 'tale' && !x.asks && x.d.page && x.d.region !== null && (x.id === id || !known.has(x.id)));
+    if (fresh && begun && joined && story && story !== fresh) id = story.id; else if (fresh && begun) id = !joined || (fresh.kind === 'tale' && (fresh.d.page || isErrand(fresh.d) || isLater(fresh))) ? near() : first(fresh);
     for (const x of tasks) if (!known.has(x.id)) gaveUp.delete(x.id);
     // Just done, and whoever waits for it is a long way off: first what there is to do here, or one runs home and comes straight back up.
     // Without a line, or before I stand in the world, the log is empty because nobody tells me anything, not because there is nothing in it.

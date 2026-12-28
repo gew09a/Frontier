@@ -87,6 +87,8 @@ export interface DungeonLife {
   /** Packs that have been taken away, and do not come again. */
   readonly gone: Set<string>;
   calling: Calling[];
+  /** Winds that have died down for good. */
+  readonly quiet: readonly string[];
   /** Floors that go up and down. */
   readonly lifts: Record<string, LiftRun>;
   /** Who is on a boat, a rope or a line, by id. */
@@ -182,6 +184,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     autoOf(e) { const a = e.def.auto, k = blowScale(e.measuredFor || life.size, e.without); if (k === 1) return a; const key = `${e.def.id}:${k}`; let s = softer.get(key); if (!s) softer.set(key, s = { ...a, base: a.base * k, coeff: a.coeff * k }); return s; },
     entrance: def.checkpoints[0]!,
     get checkpoint() { return life.wakes ?? life.point; },
+    get quiet() { return (def.winds ?? []).flatMap((w) => (w.until && life.done.has(w.until) ? [w.id] : [])); },
     way(e, x, z) {
       const from = cellAt(nav, e.move.x, e.move.z), to = cellAt(nav, x, z);
       const way = from < 0 || to < 0 || from === to || straightWay(nav, from, to) ? null : wayPoint(fieldTo(to, x, z, from), e.move.x, e.move.z);
@@ -264,7 +267,7 @@ function wireOf(life: DungeonLife, p: PlayerEntity): WireDungeon {
   for (const id in life.pools) { const { from, to, start, end } = life.pools[id]!; pools[id] = { from, to, start, end, ...(life.pools[id]!.alarm ? { alarm: life.pools[id]!.alarm } : {}) }; }
   // In a fight: what that is measured for.
   const going = [...life.bosses.values()].find((b) => b.state === 'fight');
-  return { id: life.def.id, size: going?.fight.size || life.size, startedAt: life.startedAt, endedAt: life.endedAt, open: [...life.open], pools, ...(Object.keys(life.turning).length > 0 ? { turning: life.turning } : {}), ...(life.def.clocks?.length ? { clocks: { ...life.clocks } } : {}), ...(life.def.lifts?.some((l) => !l.by) ? { lifts: Object.fromEntries(Object.entries(life.lifts).map(([id, { from, to, start, end }]) => [id, { from, to, start, end }])) } : {}), ...(life.riders.size > 0 ? { riders: Object.fromEntries(life.riders) } : {}), ...(life.hidden.has(p.id) ? { hidden: true } : {}), used: [...life.used, ...life.emptied.get(whoIs(p)) ?? []], bosses, checkpoint: (life.wakes ?? life.point).id };
+  return { id: life.def.id, size: going?.fight.size || life.size, startedAt: life.startedAt, endedAt: life.endedAt, open: [...life.open], pools, ...(Object.keys(life.turning).length > 0 ? { turning: life.turning } : {}), ...(life.def.clocks?.length ? { clocks: { ...life.clocks } } : {}), ...(life.def.lifts?.some((l) => !l.by) ? { lifts: Object.fromEntries(Object.entries(life.lifts).map(([id, { from, to, start, end }]) => [id, { from, to, start, end }])) } : {}), ...(life.riders.size > 0 ? { riders: Object.fromEntries(life.riders) } : {}), ...(life.quiet.length > 0 ? { quiet: [...life.quiet] } : {}), ...(life.hidden.has(p.id) ? { hidden: true } : {}), ...(life.def.hiding?.look && life.hidden.size > 0 ? { covered: [...life.hidden] } : {}), used: [...life.used, ...life.emptied.get(whoIs(p)) ?? []], bosses, checkpoint: (life.wakes ?? life.point).id };
 }
 
 /** Whoever has died a third of the way back is not to run it all when the others are far ahead, and not to wake up far ahead when they have gone back. */
