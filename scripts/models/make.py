@@ -204,6 +204,10 @@ for P in parts:
         for (i_, _), (x, y, w, h) in at.items():
             if i_ == P['i']: still[max(0, int(y) - 3):int(y + h) + 3, max(0, int(x) - 3):int(x + w) + 3] = k_
 low = np.stack([nd.gaussian_filter(col[..., c], 11, mode=wrap) for c in range(3)], -1); col = col + (low - col) * still[..., None]; soft = brush(col, r); col = soft * .78 + col * .22; col = np.clip(col + .55 * (col - np.stack([nd.gaussian_filter(col[..., c], 2.2) for c in range(3)], -1)), .004, 1)
+# Mortar on the sheets is shade, not ink: whole walls of it are looked at from afar, and there black lines are all one would see.
+for S_ in SHEETS:
+    if S_['name'] in ('masonry', 'rubble'):
+        a_ = slice(S_['y'], S_['y'] + S_['h']); b_ = col[a_]; m_ = np.stack([nd.gaussian_filter(b_[..., c], 30, mode=('nearest', 'wrap')) for c in range(3)], -1); w_ = np.clip((m_.sum(-1) * .72 - b_.sum(-1)) / np.maximum(m_.sum(-1), 1e-4) / .5, 0, 1)[..., None]; col[a_] = b_ + (m_ * .60 - b_) * w_ * .62
 nv = nrm * 2 - 1; nv[..., :2] = np.stack([nd.gaussian_filter(nv[..., c], .6) for c in range(2)], -1) * 1.15; nv[..., 2] = np.maximum(nv[..., 2], .25); nv = f.unit(nv)
 page = (np.clip(col, 0, 1) * 255 + .5).astype(np.uint8); page2 = (np.clip(np.dstack([nv[..., 0] * .5 + .5, nv[..., 1] * .5 + .5, occ]), 0, 1) * 255 + .5).astype(np.uint8)
 lin = lambda s: np.where(s <= .04045, s / 12.92, ((s + .055) / 1.055) ** 2.4)
