@@ -1,4 +1,4 @@
-import { hypot } from '../exact.ts';
+import { atan2, cos, hypot, sin } from '../exact.ts';
 import { NODE_IDS, type Convoy, type FrontPlan, type NodeId } from './types.ts';
 
 /** Ways as whoever marches needs them: how long, who is next to whom, and where one is after so many metres. */
@@ -55,7 +55,7 @@ export function pointOn(plan: FrontPlan, way: number, from: NodeId, at: number, 
   let i = 0;
   while (i < c.length - 2 && c[i + 1]! < s) i++;
   const a = w.points[i]!, b = w.points[i + 1]!, l = c[i + 1]! - c[i]! || 1, k = (s - c[i]!) / l, dx = b[0] - a[0], dz = b[1] - a[1];
-  out.x = a[0] + dx * k; out.z = a[1] + dz * k; out.yaw = forth ? Math.atan2(dx, dz) : Math.atan2(-dx, -dz);
+  out.x = a[0] + dx * k; out.z = a[1] + dz * k; out.yaw = forth ? atan2(dx, dz) : atan2(-dx, -dz);
   return out;
 }
 /** The points of a way as somebody walks it who comes from `from`. */
@@ -64,7 +64,11 @@ export const pointsFrom = (plan: FrontPlan, way: number, from: NodeId): readonly
 export function whereIs(plan: FrontPlan, c: Pick<Convoy, 'from' | 'via' | 'at'>, behind = 0, out = { x: 0, z: 0, yaw: 0 }): { x: number; z: number; yaw: number } {
   const l = c.via[0] ? linkBetween(plan, c.from, c.via[0]) : null;
   if (!l) { const n = plan.nodes.find((q) => q.id === c.from)!; out.x = n.yard.x; out.z = n.yard.z; out.yaw = n.yard.yaw; return out; }
-  return pointOn(plan, l.way, c.from, Math.max(0, c.at - behind), out);
+  const s = c.at - behind;
+  pointOn(plan, l.way, c.from, Math.max(0, s), out);
+  // Whoever comes last has not left the yard yet.
+  if (s < 0) { out.x += sin(out.yaw) * s; out.z += cos(out.yaw) * s; }
+  return out;
 }
 /** Metres still to go. */
 export function leftToGo(plan: FrontPlan, c: Pick<Convoy, 'from' | 'via' | 'at'>): number {

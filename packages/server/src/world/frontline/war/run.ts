@@ -1,0 +1,122 @@
+import { FRONT_PLAN, NODE_IDS, advance, deed, newWar, wireNode, gist, type Deed, type FrontPlan, type News, type NodeId, type War } from '@frontier/shared/frontline';
+import { isActive } from '../../../sim/activity.ts';
+import { grantXp } from '../../../sim/combat/progression.ts';
+import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
+import { addLife } from '../../../sim/regions.ts';
+import { setSafe } from '../../../sim/safe.ts';
+import type { SpawnSlot, Zone } from '../../../sim/zone.ts';
+import type { FrontContext, FrontPart } from '../settle.ts';
+import { tendBanner } from './banner.ts';
+import { finishFrontWork, frontThingMeta, useFrontThing, wakeAt } from './hands.ts';
+import { frontLife, frontSpawn, tendSite } from './people.ts';
+import { fightsOnTheRoad, rollOn, tendRoad, tendStragglers } from './road.ts';
+import { runSoldiers } from './soldiers.ts';
+import { lendHand, setWar, warIn, type FrontWar, type Site } from './state.ts';
+import { sayNews, tellAll, tellNews } from './tell.ts';
+
+/**
+ * The war as a part of the second world (settle.ts). Once a second the rules let time pass (shared/src/frontline/rules.ts) and are told what
+ * people and soldiers have really done; what comes out of it becomes walls, people, waves and wagons for whoever is near enough to see them.
+ */
+const STEP_MS = 1000, SAVE_MS = 5000;
+
+export function beginWar(zone: Zone, o: { plan: FrontPlan; war?: War | null; tell: FrontWar['tell']; save?: FrontWar['save'] }): FrontWar {
+  const war = o.war ?? newWar(o.plan, 0, zone.tick + 1), sites = new Map<NodeId, Site>();
+  for (const id of NODE_IDS) { const wire = wireNode(o.plan, war, id); sites.set(id, { id, wire, gist: gist(wire), layout: null, built: '', roster: [], life: '' }); }
+  const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), toldConvoys: '[]', hands: new Map() };
+  setWar(zone, f);
+  const home = o.plan.nodes[0]!;
+  setSafe(zone, null, { node: null, x: home.x, z: home.z, r: home.r * 0.8, town: true });
+  addLife(zone, frontLife(f));
+  return f;
+}
+
+/** Something somebody has done: the rules say what follows. */
+export function act(f: FrontWar, d: Deed): News[] {
+  const r = deed(f.plan, f.war, d);
+  take(f, r.war, r.news);
+  return r.news;
+}
+function take(f: FrontWar, war: War, news: readonly News[]): void {
+  f.war = war;
+  if (!news.length) return;
+  sayNews(f, news);
+  for (const n of news) reward(f, n);
+  f.saveAt = Math.min(f.saveAt, f.zone.now + 500);
+}
+
+/** Every tick. */
+export function runWarOfTheShore(zone: Zone): void {
+  const f = warIn(zone);
+  if (!f) return;
+  const dt = Math.max(0, zone.now - f.lastAt);
+  f.lastAt = zone.now;
+  rollOn(f, dt);
+  runSoldiers(f, (s) => { if (s.convoy !== null) act(f, { t: 'guard', convoy: s.convoy }); else if (s.node !== null && f.war.nodes[s.node].contest?.why === 'keeping') act(f, { t: 'soldier', node: s.node }); });
+  if (zone.now >= f.stepAt) {
+    const ms = f.stepAt === 0 ? STEP_MS : Math.min(5000, zone.now - f.stepAt + STEP_MS);
+    f.stepAt = zone.now + STEP_MS;
+    step(f, ms * f.fast);
+  }
+  let laid = false;
+  for (const s of f.sites.values()) laid = tendSite(f, s, !laid) || laid;
+  if (zone.now >= f.saveAt) { f.saveAt = zone.now + SAVE_MS; f.save?.(f.war); }
+}
+/** Whoever is within this much of a node's edge counts as being there. */
+const THERE_M = 45;
+function step(f: FrontWar, ms: number): void {
+  const { zone, plan } = f, near: Partial<Record<NodeId, number>> = {}, acted: Partial<Record<NodeId, { foes: number; friends: number }>> = {};
+  let online = 0;
+  for (const p of zone.players.values()) { if (!isActive(zone, p)) continue; online++; for (const d of plan.nodes) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < d.r + THERE_M) near[d.id] = (near[d.id] ?? 0) + 1; }
+  for (const id of NODE_IDS) { const a = tendBanner(f, id); if (a) acted[id] = a; }
+  const { wagons, held } = fightsOnTheRoad(f), r = advance(plan, f.war, { now: f.war.now + ms, online, near, acted, wagons, held });
+  take(f, r.war, r.news);
+  tendRoad(f); tendStragglers(f);
+  tellNews(f);
+}
+
+/** One of theirs has fallen. What it means depends on what he was there for. */
+export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: readonly PlayerEntity[]): void {
+  const f = warIn(zone);
+  if (!f) return;
+  const errand = f.foes.get(e.id), s = frontSpawn(slot?.spawn);
+  if (errand) {
+    f.foes.delete(e.id);
+    if (errand.t === 'banner') { lendHand(f, errand.node, earners); act(f, { t: 'foe', node: errand.node }); }
+    else if (errand.t === 'raid') { lendHand(f, `convoy:${errand.convoy}`, earners); act(f, { t: 'raider', convoy: errand.convoy }); }
+    else { lendHand(f, `convoy:${errand.convoy}`, earners); act(f, { t: 'marcher', convoy: errand.convoy }); }
+    return;
+  }
+  if (!s || e.summoner !== null) return;
+  lendHand(f, s.front, earners);
+  if (s.captain) act(f, { t: 'captain', node: s.front });
+  else if (s.camp_ !== 'captain') { const list = f.sites.get(s.front)!.roster[s.camp_]; if (list) list[s.man] = false; act(f, { t: 'camp', node: s.front, camp: s.camp_ }); }
+}
+
+/** Everybody who has done something for it lately gets something for what has come of it. gear and frame hang ranks on this. */
+export type FrontDeed = 'camp' | 'captain' | 'held' | 'escort' | 'front' | 'beaten';
+export const ON_DEED: ((zone: Zone, p: PlayerEntity, deed: FrontDeed, node: NodeId | null) => void)[] = [];
+const LATELY_MS = 12 * 60_000;
+function reward(f: FrontWar, n: News): void {
+  const give = (key: string, what: FrontDeed, node: NodeId | null, share: number): void => {
+    for (const [id, at] of f.hands.get(key) ?? []) { const p = f.zone.players.get(id); if (!p || f.zone.now - at > LATELY_MS) continue; if (share > 0) grantXp(f.zone, p, Math.round(share * 40 * p.level), 'objective'); for (const tell of ON_DEED) tell(f.zone, p, what, node); }
+  };
+  switch (n.t) {
+    case 'campFell': return give(n.node, 'camp', n.node, 0.5);
+    case 'captainDead': return give(n.node, 'captain', n.node, 1);
+    case 'held': return give(n.node, 'held', n.node, 2);
+    case 'saved': return give(`convoy:${n.convoy}`, 'escort', null, 1);
+    case 'beaten': return give(`convoy:${n.convoy}`, 'beaten', null, 1);
+    case 'front': if (n.fresh) { give(n.node, 'front', n.node, 2); f.hands.delete(n.node); } return;
+    default: return;
+  }
+}
+
+export const warOfTheShore: FrontPart = {
+  id: 'war',
+  settle(zone, o: FrontContext) { beginWar(zone, { plan: FRONT_PLAN, tell: o.tell }); },
+  run: runWarOfTheShore,
+  arrived(zone, p) { const f = warIn(zone); if (f) tellAll(f, p); },
+  leave(zone) { const f = warIn(zone); f?.save?.(f.war); },
+  use: useFrontThing, finish: finishFrontWork, meta: frontThingMeta, fell: foeFell, wake: wakeAt,
+};
