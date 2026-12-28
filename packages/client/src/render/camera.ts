@@ -3,6 +3,7 @@ import type { Collider, CollisionWorld } from '@frontier/shared';
 import type { ClientSettings, Closed } from '../contracts.ts';
 import { LENS_SPEED, SOLID_INSIDE, createClosedLens, sheetOf, touches, type Room } from './closed.ts';
 import { BLOCKERS, type Blocker } from './seeThrough.ts';
+import type { LensWorld } from './lensWorld.ts';
 
 const MIN_DISTANCE = 2.2;
 const MAX_DISTANCE = 17;
@@ -96,7 +97,7 @@ export interface OrbitCamera {
   keyTurn(turn: number, pitch: number, dt: number): void;
   /** Add trauma 0..1. Shake is trauma squared, so small hits stay small. */
   shake(amount: number): void;
-  setWorld(world: CollisionWorld | null): void;
+  setWorld(world: LensWorld | null): void;
   /** Who knows what is round a place: a room, a cave, or null for the open sky. Asked in every picture. */
   setClosed(ask: ((x: number, z: number) => Closed | null) | null): void;
   /** Things in the way that are not part of the world's collision (camp tents, engines). The array is read every frame. */
@@ -119,7 +120,7 @@ export interface OrbitCamera {
 const wobble = (t: number, seed: number) => (Math.sin(t * 31.7 + seed) + Math.sin(t * 47.3 + seed * 2.1) * 0.7 + Math.sin(t * 73.1 + seed * 0.7) * 0.4) / 2.1;
 
 export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: ClientSettings): OrbitCamera {
-  let world: CollisionWorld | null = null;
+  let world: LensWorld | null = null;
   let wanted = DEFAULT_DISTANCE;
   let zoomed = DEFAULT_DISTANCE;
   /** Actual distance this frame. */
@@ -161,7 +162,8 @@ export function createOrbitCamera(camera: THREE.PerspectiveCamera, settings: Cli
     const dx = -Math.sin(self.yaw) * Math.cos(pitch), dy = Math.sin(pitch), dz = -Math.cos(self.yaw) * Math.cos(pitch);
     const step = Math.max(PROBE_STEP, length / PROBES), land = surface !== null && world.under ? world.under : world;
     for (let d = step; d <= length; d += step) {
-      if (pivot.y + dy * d < land.height(pivot.x + dx * d, pivot.z + dz * d) + CLEARANCE) return Math.max(0.6, d - step);
+      const x = pivot.x + dx * d, y = pivot.y + dy * d, z = pivot.z + dz * d;
+      if (y < land.height(x, z) + CLEARANCE || (world.over && y > world.over(x, z) - CLEARANCE)) return Math.max(0.6, d - step);
     }
     return length;
   };
