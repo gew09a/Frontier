@@ -12,7 +12,7 @@ describe('life in the valley', () => {
     expect(on * 0.5).toBeGreaterThan(200); expect(on * 0.5).toBeLessThan(340);
   });
   it('faces are at windows over the street, and go when one comes near or the bell rings; snails keep to the ground', () => {
-    const life = createAbbeyLife(g), faces = life.object.children.filter((c) => c instanceof THREE.Mesh && (c.material as THREE.Material).type === 'ShaderMaterial') as THREE.Mesh[], eye = new THREE.Vector3();
+    const life = createAbbeyLife(g), faces = life.object.children.filter((c) => c instanceof THREE.Mesh && (c.material as THREE.Material).type === 'ShaderMaterial' && c.name !== 'brook') as THREE.Mesh[], eye = new THREE.Vector3();
     expect(faces.length).toBeGreaterThan(4); expect(CHIMNEYS.length).toBeGreaterThan(8);
     let seen = 0; const spots: string[] = [];
     for (const f of faces) {

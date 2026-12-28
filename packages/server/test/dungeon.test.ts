@@ -63,6 +63,8 @@ describe('from the lodge to the bell', () => {
     /** Between two strokes: right after one the great door stands open for the choir. */
     const shut = (): void => { for (let i = 0; i < 60 && l.open.has('great_door'); i++) run(500); };
     let to = ways();
+    // The harbour is wound open from the toll-house, at the other end of the town and below the vines.
+    expect(to(at('gudgeon')), 'the harbour is shut').toBe(false); l.done.add('pack:toll:down'); h.use(p, 'windlass'); run(1000); to = ways();
     expect(to(at('gudgeon'))).toBe(true); for (const id of ['scrivener', 'precentor', 'cellarer', 'abbot']) expect(to(at(id)), id).toBe(false);
     h.fell(p, 'gudgeon'); run(1000); shut(); to = ways();
     expect(to(at('scrivener'))).toBe(true); expect(to(at('precentor')), 'the great door and the night bridge are shut').toBe(false);
@@ -116,6 +118,7 @@ describe('from the lodge to the bell', () => {
 
   it('shuts the doors behind a fight, and opens them when it is lost', () => {
     const { p, l } = enter(1), def = ABBEY.bosses.find((b) => b.id === 'gudgeon')!;
+    h.empty(); l.done.add('pack:toll:down'); h.use(p, 'windlass'); run(500);
     expect(def.seals!.every((g) => l.open.has(g))).toBe(true);
     p.god = true;
     const e = h.boss('gudgeon'); h.put(p, e.move.x + 3, e.move.z + 3); h.strike(p, e, 50);
@@ -143,6 +146,8 @@ describe('what the building does', () => {
       if (best > 2.6) wrong.push(`${f.id}: nobody gets near it`);
       // What still waits for something says so, and whatever does not, gives: a chest is emptied, a lever is over.
       if (f.kind === 'exit' || f.kind === 'book' || f.leads) continue;
+      // Some do something only while something else goes on (abbeySong.test.ts).
+      if (f.during) continue;
       const shut = f.needs !== undefined && !l.done.has(f.needs); h.use(p, f.id);
       if (shut) { if (!said(p).includes(f.else ?? 'Nothing happens.')) wrong.push(`${f.id}: does not say what it waits for`); } else if (!l.used.has(f.id) && !l.emptied.get(whoIs(p))?.has(f.id) && !l.done.has(`use:${f.id}`) && !f.aura) wrong.push(`${f.id}: does nothing`);
     }
