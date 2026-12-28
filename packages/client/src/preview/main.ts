@@ -141,9 +141,9 @@ if (mode === 'unit') {
 } else if (mode === 'lookout') {
   (await import('./lookout-mode.ts')).lookoutScene({ q, scene, camera, renderer });
 } else if (mode === 'hall') {
-  (await import('./hall-mode.ts')).hallScene({ q, scene, camera, renderer });
+  await (await import('../render/env/dungeon/carved.ts')).loadCarved(); (await import('./hall-mode.ts')).hallScene({ q, scene, camera, renderer });
 } else if (mode === 'holes') {
-  (await import('./holes-mode.ts')).holesScene({ q, scene, camera, renderer });
+  await (await import('../render/env/dungeon/carved.ts')).loadCarved(); (await import('./holes-mode.ts')).holesScene({ q, scene, camera, renderer });
 } else if (mode === 'abbey') {
   (await import('./abbey-mode.ts')).abbeyScene({ q, scene, camera, renderer });
 } else if (mode === 'deep') {

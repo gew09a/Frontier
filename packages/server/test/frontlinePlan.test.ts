@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FRONT_NODES, FRONT_PLAN, FRONT_WAYS, FRONT_WILDS } from '@frontier/shared/frontline';
+import { installLand } from '@frontier/shared';
+import { FRONT_NODES, FRONT_PLAN, FRONT_WAYS, FRONT_WILDS, frontCell } from '@frontier/shared/frontline';
 import { NODE_IDS, type Spot } from '@frontier/shared/frontline';
 import { readLand } from '../src/world/land.ts';
 
@@ -62,6 +63,12 @@ describe('the Far Shore', () => {
     }
     for (const w of FRONT_WILDS) if (!reached(w.x, w.z)) bad.push(`${w.id}: nobody gets there`);
     expect(bad).toEqual([]);
+  });
+  it('keeps what stands for good off the roads, and there is something by every road', () => {
+    installLand(land); const all = [], bad: string[] = []; for (let x = -32; x < 32; x++) for (let z = -24; z < 24; z++) all.push(...frontCell(x, z).structures);
+    for (const q of all) if (land.road(q.x, q.z) < 1.5 || (land.water(q.x, q.z)?.depth ?? 0) > 0.1) bad.push(`${q.kind} at ${q.x.toFixed(0)} ${q.z.toFixed(0)}`);
+    expect(bad).toEqual([]);
+    for (const w of FRONT_WAYS) { const p = w.points.slice(Math.floor(w.points.length * 0.25), Math.ceil(w.points.length * 0.78)); expect(all.some((q) => p.some(([x, z]) => Math.hypot(q.x - x, q.z - z) < 48)), `${w.a}-${w.b}`).toBe(true); }
   });
   it('lets nobody out: neither over the mountains nor along the shore behind them', () => {
     let north = 0; for (let c = 0; c < N; c++) if (seen[c + N * Math.round((-1120 - Z0) / 2)]) north++;

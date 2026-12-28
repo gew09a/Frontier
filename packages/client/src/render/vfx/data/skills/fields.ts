@@ -23,7 +23,7 @@ export interface FieldFx {
   /** When its time is up. */
   close: Seq;
   /** A thing standing in it, drawn by fields.ts. */
-  body?: 'lantern' | 'star' | 'trap' | 'thorns' | 'ice';
+  body?: 'lantern' | 'star' | 'moon' | 'trap' | 'thorns' | 'ice';
 }
 
 export const FIELD_FX: Readonly<Record<string, FieldFx>> = {
@@ -37,7 +37,7 @@ export const FIELD_FX: Readonly<Record<string, FieldFx>> = {
     close: [{ k: 'burst', shape: 'shard', n: 34, ramp: 'frost', stage: [0, 2], glow: 0.35, life: [380, 700], size: [0.07, 0.16], long: 1.7, from: { k: 'disc', r: 4.4, y: 0.3 }, out: [0.5, 2], up: [1.6, 4], gravity: 15, bounce: 0.25, align: 'tumble', spin: [8, 16] }],
   },
   ...(AT_HOME ? {} : { slow_moon: {
-    ramp: 'frost', mark: { style: 'ice', stage: 0.9, p1: 0, alpha: 0.65 }, edge: { ramp: 'frost', stage: 0.2 }, body: 'star',
+    ramp: 'frost', mark: { style: 'ice', stage: 0.9, p1: 0, alpha: 0.65 }, edge: { ramp: 'frost', stage: 0.2 }, body: 'moon',
     stir: [
       { rate: 16, spec: { shape: 'shard', n: 1, ramp: 'frost', stage: [0, 1.6], glow: 0.9, life: [420, 620], size: [0.05, 0.1], long: 2.6, stretch: 0.3, from: { k: 'disc', r: 0.08, y: 2.9 }, out: [6, 10], up: [-6, -3], drag: 0.2 } },
       { rate: 5, spec: { shape: 'puff', n: 1, ramp: 'frost', stage: [0.4, 1.8], glow: 0.3, life: [700, 1200], size: [0.2, 0.45], curve: 'puff', from: { k: 'disc', r: 0.9, y: 0.1 }, out: [0.1, 0.5], up: [0.1, 0.4], drag: 1 } },

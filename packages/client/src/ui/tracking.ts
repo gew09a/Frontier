@@ -195,7 +195,7 @@ export function createTracking(ui: Ui): Tracking {
     if (!e) return false;
     if (e.kind === 'object') return task.things.has(e.def) && e.meta.use === 'work';
     if (!e.hostile || e.state === 'dead') return false;
-    return task.kind === 'quest' ? questWants(task.q, e) : (task.foes.has(e.def) && isMeant(task.d, e.def as EnemyId, e.level)) || (task.hides?.has(hideOf(ENEMIES[e.def as EnemyId], e.level)?.id ?? '') ?? false);
+    return task.kind === 'quest' ? questWants(task.q, e) : (task.foes.has(e.def) && isMeant(task.d, e.def as EnemyId, e.level)) || (task.hides?.has(hideOf(ENEMIES[e.def as EnemyId], e.level, AT_HOME ? null : regionAt(e.x, e.z))?.id ?? '') ?? false);
   };
   /** F asks a stone only from close by (game/interaction.ts). */
   const STONE_M = 2.4, stone: Goal = { x: 0, z: 0, r: STONE_M };

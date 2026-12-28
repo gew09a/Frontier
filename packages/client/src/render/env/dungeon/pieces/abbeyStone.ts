@@ -2,7 +2,7 @@ import { block, join, loft, rock, tube, warp, xf, type Paint, type Poly, type V3
 import { skin, type Detail } from '../../kit/carpentry.ts';
 import { archStones, pointed, visage, wall } from '../../kit/places/masonry.ts';
 import { part, type Prop } from '../../kit/prop.ts';
-import { dice, TAU, type Piece } from './common.ts';
+import { dice, living, TAU, type Piece } from './common.ts';
 
 /** What was carved here: Orla in her lake, the beds of the Quiet Rows and what holds the rock up over them, the screen before the choir. */
 const carved: Paint = { c: (f) => (f.y < 5.4 ? '#5d6553' : f.g % 11 === 0 ? '#a8a08c' : '#bab29d'), v: 0.03, top: 0.2, fade: [3, 11, 0.62], surf: 'plaster' };
@@ -49,9 +49,9 @@ const Q = Math.PI / 2;
 /** Rock that was left standing when everything round it was carried out. On one side somebody has begun to cut an arch. */
 function pillar(v: number, d: Detail): Prop {
   const q = dice(v + 90), ph = q() * 6, body = warp(loft([{ y: -1, rx: 2.1, rz: 1.9 }, { y: 0.5, rx: 1.65, rz: 1.5 }, { y: 2.2, rx: 1.3, rz: 1.2 }, { y: 4.2, rx: 1.35, rz: 1.25 }, { y: 6, rx: 1.9, rz: 1.75 }, { y: 7.6, rx: 3, rz: 2.8 }, { y: 9.4, rx: 4.6, rz: 4.3 }, { y: 14, rx: 5.4, rz: 5 }], { n: d ? 6 : 11, cut: true }), (x, y, z) => { const a = Math.atan2(x, z), k = 1 + 0.12 * Math.sin(a * 3 + y * 0.5 + ph) + 0.06 * Math.sin(a * 7 - y); return [x * k, y, z * k]; });
-  const out: Prop = [part(body, hewn)]; if (d) return out;
+  const out: Prop = [part(body, living(hewn))]; if (d) return out;
   out.push(part(join(...archStones(1, 2.3, 0, 0.16, 0.3, 5).map((p) => xf(p, { p: [0, 0, 1.62] })), xf(block(1.5, 0.14, 0.9, { bev: 0.03 }), { p: [0, 1.02, 1.6] })), { ...hewn, c: '#7b786b' }), part(xf(wall(-0.5, 0.5, 8, () => 1.1, (x) => 2.3 + pointed(1, x), -0.1, 0.02), { p: [0, 0, 1.6] }), { c: '#16191b', v: 0, top: 0, surf: 'none' }), part(join(...[-0.22, 0.05, 0.27].map((x, i) => xf(block(0.09, 0.16 + 0.1 * i, 0.09, { y0: 1.09, bev: 0 }), { p: [x, 0, 1.86] }))), wax), part(join(...[-0.22, 0.05, 0.27].map((x, i) => xf(block(0.075, 0.18, 0.075, { y0: 1.26 + 0.1 * i, bev: 0, tx: 0.2, tz: 0.2 }), { p: [x, 0, 1.86] }))), flame));
-  out.push(part(join(...Array.from({ length: 4 }, () => { const a = q() * TAU; return xf(rock(q, 0.3 + q() * 0.35, { cuts: 5 }), { p: [Math.sin(a) * 2, 0.05, Math.cos(a) * 1.9] }); })), hewn));
+  out.push(part(join(...Array.from({ length: 4 }, () => { const a = q() * TAU; return xf(rock(q, 0.3 + q() * 0.35, { cuts: 5 }), { p: [Math.sin(a) * 2, 0.05, Math.cos(a) * 1.9] }); })), living(hewn)));
   return out;
 }
 

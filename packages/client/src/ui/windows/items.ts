@@ -1,5 +1,5 @@
-import { GRADE_NAMES, WARN_AT, gradeOf, holdsFor, leftOf } from '@frontier/shared/frontline';
-import { AT_HOME, emptyGear, itemWorth, RARITY, wearProblem, type GearSlot, type ItemInstance } from '@frontier/shared';
+import { GRADE_NAMES, KITS, MASTER_MS, WARN_AT, gradeOf, holdsFor, isAwake, kitFor, knackOf, leftOf } from '@frontier/shared/frontline';
+import { AT_HOME, emptyGear, itemWorth, RARITY, wearProblem, type ClassId, type GearSlot, type ItemInstance } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass, itemIcon } from '../icons/index.ts';
 import { PLACE_NAMES, STAT_NAMES, STAT_ORDER, amounts, comparison, diffsOf, kindName, lineOf, otherPlace, setOf, signed, slotName, storyOf, verdictOf, type StatDiff, type Verdict } from '../logic/gear.ts';
@@ -22,6 +22,15 @@ export function drawDiff(el: HTMLElement, ui: Ui, item: ItemInstance): void {
   el.textContent = diffLine(ui, item) || 'Same as what you wear';
 }
 
+/** What a weapon has in it for whoever knows its kind, and how far I have come with it. */
+function knackLines(into: HTMLElement, item: ItemInstance, classId: ClassId, mastery: Readonly<Record<string, number>> | undefined): void {
+  // One hand or the other decides: the shield for a warrior, the orb for a mage. Whatever else is held has nothing of its own.
+  const as = { mainhand: item.slot === 'offhand' ? null : item, offhand: item.slot === 'offhand' ? item : null }, kit = kitFor(classId, as), k = knackOf(kit);
+  if (!k || !KITS[kit].weapons.includes(item.base)) return;
+  const awake = isAwake(mastery, kit), min = Math.floor((mastery?.[kit] ?? 0) / 60_000);
+  tipText(into, `${k.name}: ${k.text}`, awake ? 'is-gold' : 'is-dim');
+  if (!awake) tipText(into, `Wakes once you have fought with ${KITS[kit].name} for ${MASTER_MS / 3_600_000} hours, and stays with you. So far ${min >= 60 ? `${Math.floor(min / 60)} h ` : ''}${min % 60} min.`, 'is-dim');
+}
 /** Item tooltip: what it is, what it gives, and what would change if you put it on. `price`: what somebody asks for it; otherwise it says what they would pay. */
 export function itemTip(into: HTMLElement, ui: Ui, item: ItemInstance, worn: boolean, hint: string, price?: number): void {
   const { inv, classId } = ui.g.state, level = myLevel(ui), why = classId ? wearProblem(item, classId, level) : null;
@@ -48,6 +57,7 @@ export function itemTip(into: HTMLElement, ui: Ui, item: ItemInstance, worn: boo
     for (const p of set.pieces) div(p.worn ? 'is-worn' : 'is-dim', box, p.name);
     for (const b of set.bonuses) div(b.on ? 'is-up' : 'is-dim', box, `With ${b.pieces}: ${b.text}`);
   }
+  if (!AT_HOME && classId) knackLines(into, item, classId, ui.g.state.self?.mastery);
   if (item.made) tipText(into, `Made by ${item.made.by}`, 'tip__maker');
   if (!AT_HOME) tipText(into, holdsFor(item), leftOf(item) <= WARN_AT[0] ? 'is-warn' : 'is-dim');
   if (item.bound) tipText(into, 'Yours alone', 'is-dim'); else if (item.bind === 'equip') tipText(into, 'Becomes yours alone when you wear it', 'is-dim');

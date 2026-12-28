@@ -2,7 +2,7 @@ import {
   AT_HOME, NO_TALENTS, barAfter, barFrom, buildProblem, coinText, fillTree, knownWith, onlyAdds, plainBuild, pointsSpent, respecCost, sameBar, talentPoints, treeOf, untaughtKnown,
   type BarEntry, type Known, type Talents, type TreeId,
 } from '@frontier/shared';
-import { armsIn, kitFor, kitKnown, knownAt, rankOf, swapsBetween } from '@frontier/shared/frontline';
+import { armsIn, kitFor, kitKnown, knownAt, rankOf, swapsBetween, withKnack } from '@frontier/shared/frontline';
 import { removeAuras } from '../sim/combat/auras.ts';
 import { callHound, dismissHound } from '../sim/combat/companions.ts';
 import { sendInventory } from '../sim/combat/loot.ts';
@@ -32,9 +32,11 @@ export function refreshBuild(p: PlayerEntity): void {
   if (p.talents !== NO_TALENTS && buildProblem(p.classId, schoolingOf(p), p.talents)) p.talents = NO_TALENTS;
   const before = p.build.known, known = knownWith(taughtTo(p), schoolingOf(p), p.talents);
   if (!AT_HOME) changeHands(p, before, known);
-  p.build = plainBuild(p.classId, known, p.talents);
+  // A weapon somebody has come to know adds its own; it is no talent, so it is not among them.
+  p.build = plainBuild(p.classId, known, AT_HOME ? p.talents : withKnack(p.classId, known, p.talents, p.front?.mastery));
   p.self.known = known;
   p.self.talents = p.talents;
+  if (p.front) p.self.mastery = p.front.mastery;
   const bar = barAfter(p.self.bar, before, known);
   if (!sameBar(bar, p.self.bar)) p.self.bar = bar;
 }

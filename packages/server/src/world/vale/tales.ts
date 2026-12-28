@@ -1,4 +1,4 @@
-import {
+import { regionAt,
   ENEMIES, FINDS, fitsAlways, liesBelow, livesBelow, trueDx, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, roomTaken, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isBehind, isMeant, isNext, isPast, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonDef, type PersonId, type TaleAnswer, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
@@ -320,7 +320,7 @@ function growing(zone: Zone, p: PlayerEntity, g: Extract<TaleGoal, { t: 'gather'
   const { x, z } = p.move, d = (o: { x: number; z: number }): number => Math.hypot(o.x - x, o.z - z), now = Date.now();
   if (g.of.some((m) => m.endsWith('_hide'))) {
     let best: EnemyEntity | null = null;
-    for (const e of zone.enemies.values()) if (e.state !== 'dead' && d(e.home) < FLOCK_M && g.of.includes(hideOf(e.def, e.level)?.id ?? '') && (!best || d(e.home) < d(best.home))) best = e;
+    for (const e of zone.enemies.values()) if (e.state !== 'dead' && d(e.home) < FLOCK_M && g.of.includes(hideOf(e.def, e.level, zone.front ? regionAt(e.home.x, e.home.z) : null)?.id ?? '') && (!best || d(e.home) < d(best.home))) best = e;
     if (best) return [{ x: Math.round(best.home.x), z: Math.round(best.home.z), r: OF_THEM_M }];
   } else {
     const near = nodesNear(zone.def.id, x, z, WALK_M).filter((n) => g.of.includes(n.material.id) && isGrown(p.crafts, n.id, now)), all = near.length ? near : CRAFT_NODES.filter((n) => n.zone === zone.def.id && g.of.includes(n.material.id) && isGrown(p.crafts, n.id, now));

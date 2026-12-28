@@ -67,6 +67,6 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }):
     case 'raid': { const theirs = v.convoys.filter((c) => c.hostile || c.beset); if (!theirs.length) return null; const p = theirs.map((c) => whereIs(FRONT_PLAN, c)).reduce((a, b) => (far(b) < far(a) ? b : a)); return { x: Math.round(p.x / 4) * 4, z: Math.round(p.z / 4) * 4, r: 14 }; }
     case 'plot': return at(d!.plots.find((p) => p.kind === g.plot) ?? d!, 9);
     case 'ours': return at(d!.yard, 14);
-    case 'made': { const all = [benchSpot(), ...IDS.filter((o) => isHeld(v, o) && (v.nodes[o].plots.workshop ?? 0) >= 1).map((o) => nodeDef(o).plots.find((p) => p.kind === 'workshop')!)]; return at(all.reduce((a, b) => (far(b) < far(a) ? b : a)), 3); }
+    case 'made': { const all = [...NODES.flatMap((n) => (isHeld(v, n.id) ? benchSpot(n) ?? [] : [])), ...IDS.filter((o) => isHeld(v, o) && (v.nodes[o].plots.workshop ?? 0) >= 1).map((o) => nodeDef(o).plots.find((p) => p.kind === 'workshop')!)]; return at(all.reduce((a, b) => (far(b) < far(a) ? b : a)), 3); }
   }
 }

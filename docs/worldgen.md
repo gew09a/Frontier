@@ -55,6 +55,12 @@ The Aldermark is made offline by `scripts/worldgen/` and read by `packages/share
 - **A finished country stays as it is.** When a rule changes afterwards, the old one goes on for the countries made before (`BEFORE` in `fords.py`, `cut` in `beds.py`), and new entries in `COMBES` go to the end, because the place in the list is the dice.
 - `measure.py <tree> <country> --map <folder>` says how it plays (seconds from place to place, ways into each) and draws it; `rings.py` finds steps that a round brush has left.
 
+## The Far Shore
+The land of the second world is one drawing, `frontline.py` (run it in `scripts/worldgen`; a minute and a half). It uses the tools above and touches nothing of the Aldermark. It writes `shared/assets/frontline/land.*` and `shared/src/frontline/laid.ts`; what things are called and give is said in `plan.ts`.
+- The lists at the top are the drawing: `NODES` (lobes of level ground), `LINKS` and `VIA` (roads, and where they must pass), `MASSES` (ridges, each with a foot in the mountains, the sea or another ridge), `EDGES` (steps), `RIVERS`, `WILDS`, `MARKS`. Banner, captain, yard and plots look for their own place on a node's level ground.
+- After every change, in this order: `python3 frontline_feet.py` (what feet reach, where one gets in and never out; add such a hollow to `HOLLOWS`), `WORLD=frontline npx tsx scripts/frontline/lay-materials.ts`, `packages/server/test/frontlinePlan.test.ts`.
+- What stands for good is `landmarks.ts`, `wayside.ts` and `giants.ts` in `shared/src/frontline`; the mountain in the air is `client/src/render/frontline/aloft.ts` and has no walls, because nobody gets there.
+
 ## Moving something
 - Coast, crests, valleys, lakes, volcanoes, lagoons, delta arms, river names: `sketch.py`, in metres. Needs `grow`.
 - A country's own landforms: its paragraph in `shape.py`. Needs `shape`.
