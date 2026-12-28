@@ -1,6 +1,6 @@
 # Models: everything that is built, out of carved parts
 
-The owner has seen it and said yes (28 December: "MASSIVELY better"). Everything built is put together this way, in Briarvale and on the big land, for everybody but Potato; `?models=0` in the address shows the old kind. People, beasts, trees and the land itself are not made this way, dungeons not yet.
+The owner has seen it and said yes (28 December: "MASSIVELY better"). Everything built is put together this way, in Briarvale and on the big land, for everybody but Potato and the old look (`look=classic`); `?models=0` in the address shows the old kind. People, beasts, trees and the land itself are not made this way, dungeons not yet.
 
 ## What there is
 
@@ -25,6 +25,8 @@ The owner has seen it and said yes (28 December: "MASSIVELY better"). Everything
 4. Far away (`d === 1`) everything is sheets and a few large pieces.
 
 **Sizes never change:** what one bumps into fits what one sees. Nothing sticks out further than a foot can pass.
+
+What is painted on a wall, let into it or nailed to it (hands, glowing windows, bars, shields) comes out as far as its stones do: `marks()` finds it. A test (`kit-modelled.test.ts`) measures old against carved for a handful of kinds.
 
 **Exceptions** are words in `modelled/index.ts`: `WILD` (grown, left alone), `WHOLE` (giants, statues, rocks: no stones laid on stone; also every wonder), `AGE` (kept, ruined, sunk), `SIGNS` (upright stones somebody has written on), `also()` (arches, brackets, fallen stones that no block could have said).
 

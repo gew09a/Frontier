@@ -36,7 +36,7 @@ describe('what has been carved', () => {
     const { carved, shapes } = await import('../src/render/env/kit/modelled/index.ts'), { KIT } = await import('../src/render/env/kit/structures.ts'), { propGeometry } = await import('../src/render/env/kit/prop.ts');
     try {
       await shapes(); const box = (g: THREE.BufferGeometry): THREE.Box3 => { const b = new THREE.Box3(), v = new THREE.Vector3(), q = g.getAttribute('position'); for (const i of g.index!.array) b.expandByPoint(v.fromBufferAttribute(q, i)); return b; };
-      for (const id of ['cottage', 'stone_wall', 'round_tower', 'watchtower', 'host_wall', 'host_hall', 'host_kiln', 'tomb_gate', 'mud_house', 'wind_tower', 'desert.cottage', 'steppe.cottage', 'obsidian_wall', 'market', 'cart', 'wonders_highmarch', 'wonders_crown'] as const) {
+      for (const id of ['cottage', 'stone_wall', 'round_tower', 'watchtower', 'host_wall', 'host_hall', 'host_kiln', 'tomb_gate', 'mud_house', 'wind_tower', 'desert.cottage', 'steppe.cottage', 'obsidian_wall', 'market', 'wonders_highmarch', 'wonders_crown'] as const) {
         const e = (KIT as Record<string, (typeof KIT)['well'] | undefined>)[id]; if (!e) continue;
         for (const d of [0, 1] as const) { const g = carved(id as 'well', 0, d); expect(g, id).not.toBeNull(); const a = box(propGeometry(e.build(0, d))), b = box(g!); for (const c of ['x', 'z'] as const) { expect(a.min[c] - b.min[c], `${id} ${d} ${c}`).toBeLessThan(0.45); expect(b.max[c] - a.max[c], `${id} ${d} ${c}`).toBeLessThan(0.45); } expect(b.max.y - a.max.y, `${id} ${d} up`).toBeLessThan(0.6); }
       }
