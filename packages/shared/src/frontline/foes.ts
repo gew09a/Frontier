@@ -1,7 +1,7 @@
 import type { EnemyDef } from '../data/enemies.ts';
 import { enemyFrom } from '../realm/archetypes.ts';
 import type { EnemyDraft } from '../realm/draft.ts';
-import type { NodeId } from './types.ts';
+import type { NodeDef } from './types.ts';
 
 /**
  * The people whose land this is: the Vhar. Tall, many, and at war with somebody for as long as they can count; they were at it
@@ -20,17 +20,22 @@ const RANKS: Readonly<Record<string, EnemyDraft>> = {
   breaker: { name: 'Vhar Breaker', kind: 'brute', rank: 'elite', level: 12, body: 'brute', scale: 1.2, tint: [HIDE, 0.3], abilities: ['e_ground_slam'], hide: 'mail', carries: 'raider' },
   shield: { name: 'Oathshield', title: 'Eats Before the Others', kind: 'fighter', level: 15, body: 'skirmisher', scale: 1.2, tint: [SOOT, 0.45], abilities: ['h_shield_shove', 'e_sweeping_blade'], hide: 'mail', carries: 'raider' },
   caller: { name: 'Warcaller', title: 'Louder Than He Is Tall', kind: 'fighter', rank: 'elite', level: 12, body: 'champion', scale: 1.05, tint: [RED, 0.3], abilities: ['e_sweeping_blade', 'e_rally'], hide: 'mail', carries: 'chief' },
+  // Those who live here. Everybody has an axe behind the door, and most of them have used it: a neighbour is only an enemy who has not come yet.
+  hand: { name: 'Vhar Villager', kind: 'fighter', level: 12, body: 'cutthroat', scale: 1.05, tint: [HIDE, 0.5], abilities: ['e_lunge'], hide: 'bare', carries: 'raider', tough: 0.7, fierce: 0.75 },
+  elder: { name: 'Vhar Elder', title: 'Has Seen Three Wars and Won Two', kind: 'fighter', level: 12, body: 'poacher', scale: 1.02, tint: [BONE, 0.5], abilities: ['e_heavy_blow'], hide: 'bare', carries: 'raider', tough: 0.65, fierce: 0.75 },
+  militia: { name: 'Vhar Militia', kind: 'fighter', level: 12, body: 'cutthroat', scale: 1.08, tint: [RED, 0.35], abilities: ['e_lunge'], hide: 'leather', carries: 'raider', tough: 0.85, fierce: 0.85 },
+  dog: { name: 'Village Dog', title: 'Knows Everybody but You', kind: 'swift', level: 12, body: 'snow_wolf', scale: 0.74, tint: [HIDE, 0.6], abilities: [], carries: 'wolf', tough: 0.45, fierce: 0.6 },
 };
-/** One to a node. The first two are a fight for one careful player; from the middle of the land on one brings somebody. */
-const CAPTAINS: Readonly<Record<NodeId, EnemyDraft>> = {
-  'shore.1': { name: 'Orsk', title: 'Has the Hides Counted', kind: 'fighter', rank: 'elite', level: 12, body: 'champion', scale: 1.15, tint: [HIDE, 0.4], abilities: ['e_sweeping_blade', 'h_whip'], hide: 'mail', carries: 'chief' },
-  'shore.2': { name: 'Hekka Two Knives', title: 'It Is Three by Now', kind: 'fighter', rank: 'elite', level: 12, body: 'champion', scale: 1.1, tint: [RED, 0.45], abilities: ['e_sabre_rush', 'e_sweeping_blade'], hide: 'leather', carries: 'chief' },
-  'shore.3': { name: 'Varruk', title: 'Never Learned to Let Go', kind: 'brute', rank: 'champion', level: 14, body: 'brute', scale: 1.5, tint: [SOOT, 0.5], abilities: ['e_ground_slam', 'e_cinderfall', 'e_heavy_blow'], school: 'fire', hide: 'mail', carries: 'chief' },
-  'shore.4': { name: 'Old Sedge', title: 'The Trees Know Him', kind: 'caster', rank: 'champion', level: 14, body: 'cultist', scale: 1.4, tint: [BONE, 0.6], abilities: ['h_ember', 'h_open_door', 'h_shut_door'], school: 'nature', carries: 'chief' },
-  'shore.5': { name: 'Ghent Toll', title: 'Nobody Has Ever Crossed for Nothing', kind: 'fighter', rank: 'champion', level: 14, body: 'champion', scale: 1.4, tint: [SOOT, 0.35], abilities: ['e_sweeping_blade', 'h_press', 'e_sweep_round'], hide: 'mail', carries: 'chief' },
-  'shore.6': { name: 'Urda Halfwind', title: 'Holds the Upper Gate', kind: 'archer', rank: 'champion', level: 16, body: 'poacher', scale: 1.4, tint: [BONE, 0.4], abilities: ['h_quarrel', 'h_pot_rain', 'h_shut_door'], hide: 'leather', carries: 'chief' },
-  'shore.7': { name: 'The Lampwright', title: 'Do Not Ask What Burns in It', kind: 'caster', rank: 'champion', level: 16, body: 'cultist', scale: 1.45, tint: [RED, 0.5], abilities: ['h_ember', 'e_cinderfall', 'h_open_door'], school: 'fire', carries: 'chief' },
-  'shore.8': { name: 'Maugrim Vhar', title: 'First of the Eight', kind: 'fighter', rank: 'boss', level: 18, body: 'commander', scale: 1.7, tint: [RED, 0.35], abilities: ['e_sweeping_blade', 'e_sabre_rush', 'e_ground_slam', 'e_cinderfall', 'h_press'], hide: 'mail', tough: 0.9, fierce: 0.5, carries: 'chief' },
+/** Whoever commands somewhere: a node names him (`lord` in the plan). Elites are a fight for one careful player; for a champion one brings somebody. */
+const CAPTAINS: Readonly<Record<string, EnemyDraft>> = {
+  orsk: { name: 'Orsk', title: 'Has the Hides Counted', kind: 'fighter', rank: 'elite', level: 12, body: 'champion', scale: 1.15, tint: [HIDE, 0.4], abilities: ['e_sweeping_blade', 'h_whip'], hide: 'mail', carries: 'chief' },
+  hekka: { name: 'Hekka Two Knives', title: 'It Is Three by Now', kind: 'fighter', rank: 'elite', level: 12, body: 'champion', scale: 1.1, tint: [RED, 0.45], abilities: ['e_sabre_rush', 'e_sweeping_blade'], hide: 'leather', carries: 'chief' },
+  varruk: { name: 'Varruk', title: 'Never Learned to Let Go', kind: 'brute', rank: 'champion', level: 14, body: 'brute', scale: 1.5, tint: [SOOT, 0.5], abilities: ['e_ground_slam', 'e_cinderfall', 'e_heavy_blow'], school: 'fire', hide: 'mail', carries: 'chief' },
+  sedge: { name: 'Old Sedge', title: 'The Trees Know Him', kind: 'caster', rank: 'champion', level: 14, body: 'cultist', scale: 1.4, tint: [BONE, 0.6], abilities: ['h_ember', 'h_open_door', 'h_shut_door'], school: 'nature', carries: 'chief' },
+  ghent: { name: 'Ghent Toll', title: 'Nobody Has Ever Crossed for Nothing', kind: 'fighter', rank: 'champion', level: 14, body: 'champion', scale: 1.4, tint: [SOOT, 0.35], abilities: ['e_sweeping_blade', 'h_press', 'e_sweep_round'], hide: 'mail', carries: 'chief' },
+  urda: { name: 'Urda Halfwind', title: 'Holds the Upper Gate', kind: 'archer', rank: 'champion', level: 16, body: 'poacher', scale: 1.4, tint: [BONE, 0.4], abilities: ['h_quarrel', 'h_pot_rain', 'h_shut_door'], hide: 'leather', carries: 'chief' },
+  lampwright: { name: 'The Lampwright', title: 'Do Not Ask What Burns in It', kind: 'caster', rank: 'champion', level: 16, body: 'cultist', scale: 1.45, tint: [RED, 0.5], abilities: ['h_ember', 'e_cinderfall', 'h_open_door'], school: 'fire', carries: 'chief' },
+  maugrim: { name: 'Maugrim Vhar', title: 'First of the Eight', kind: 'fighter', rank: 'boss', level: 18, body: 'commander', scale: 1.7, tint: [RED, 0.35], abilities: ['e_sweeping_blade', 'e_sabre_rush', 'e_ground_slam', 'e_cinderfall', 'h_press'], hide: 'mail', tough: 0.9, fierce: 0.5, carries: 'chief' },
 };
 const drafts: Readonly<Record<string, EnemyDraft>> = { ...RANKS, ...CAPTAINS };
 /** They come in twos and threes, so each of them is two thirds of what walks about alone elsewhere (as with the Host, war/people.ts). */
@@ -39,14 +44,14 @@ export const FRONT_ENEMIES = Object.fromEntries(Object.entries(drafts).map(([k, 
   const s = SHARE[d.rank ?? 'normal'], e = enemyFrom('cinderlands', `front:${k}`, { ...d, tough: (d.tough ?? 1) * s.tough, fierce: (d.fierce ?? 1) * s.fierce });
   return [`front:${k}`, { ...e, xp: Math.max(1, Math.round(e.xp * s.xp)) }];
 })) as Readonly<Record<FrontFoeId, EnemyDef>>;
-/** Where nobody has written one down a warcaller has the say. */
-export const captainOf = (id: NodeId): FrontFoeId => (Object.hasOwn(CAPTAINS, id) ? `front:${id}` : 'front:caller');
+/** Where the plan names nobody, or somebody unknown, whoever shouts loudest commands. */
+export const captainOf = (n: Pick<NodeDef, 'lord'>): FrontFoeId => (n.lord !== undefined && Object.hasOwn(CAPTAINS, n.lord) ? `front:${n.lord}` : 'front:caller');
 
 /** What layouts and musters call them. `luck`: 0 to 1, the same man for the same place. */
-export type FoeRole = 'foot' | 'shot' | 'hound' | 'beast' | 'fire' | 'caster' | 'heavy' | 'lead' | 'captain';
+export type FoeRole = 'foot' | 'shot' | 'hound' | 'beast' | 'fire' | 'caster' | 'heavy' | 'lead' | 'captain' | 'folk' | 'levy' | 'dog';
 export function foeFor(role: FoeRole, level: number, luck: number): FrontFoeId {
   switch (role) {
-    case 'shot': return 'front:slinger'; case 'hound': case 'beast': return 'front:hound'; case 'fire': case 'caster': return 'front:singer'; case 'heavy': return 'front:breaker'; case 'lead': case 'captain': return 'front:caller';
+    case 'shot': return 'front:slinger'; case 'hound': case 'beast': return 'front:hound'; case 'fire': case 'caster': return 'front:singer'; case 'heavy': return 'front:breaker'; case 'lead': case 'captain': return 'front:caller'; case 'folk': return luck < 0.24 ? 'front:elder' : 'front:hand'; case 'levy': return 'front:militia'; case 'dog': return 'front:dog';
     default: return level >= 15 && luck < 0.45 ? 'front:shield' : luck < 0.7 ? 'front:spear' : 'front:axe';
   }
 }

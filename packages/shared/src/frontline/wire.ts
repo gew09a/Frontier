@@ -1,5 +1,6 @@
 import { tierAt, type Tier } from './alert.ts';
 import type { LayoutMore } from './layouts/index.ts';
+import type { Ready } from './places/types.ts';
 import { stillStand, whyInside } from './rules.ts';
 import type { War } from './state.ts';
 import { idsOf } from './theatre.ts';
@@ -10,7 +11,7 @@ export interface WireNode {
   id: NodeId; phase: Phase; cap: 'hidden' | 'out' | 'dead';
   /** Of theirs in each outer camp, and how many there are when it is whole. */ camps: readonly number[]; full: number;
   /** Why whoever commands there would not come out although his camps were down, and how many would still have to fall. */ inside?: 'fed' | 'rams' | 'men'; stand?: number;
-  tier: Tier; gar: number; gro: Growth; goods: Partial<Record<Good, number>>; plots: Partial<Record<PlotKind, number>>;
+  tier: Tier; /** While it is theirs: how awake (places/types.ts). */ rdy?: Ready; gar: number; gro: Growth; goods: Partial<Record<Good, number>>; plots: Partial<Record<PlotKind, number>>;
   /** Ours, and somebody has come for it. */ keeping?: true;
   /** Round the banner: which wave, how many of theirs are left, how firm it stands (in twentieths), and ms until the next wave. */ fight?: { planted: boolean; wave: number; of: number; men: number; hold: number; next: number };
   /** Wagons for it: where they are loaded, how far (in fiftieths), ms that will still take, and which convoy it is once they roll. */ load?: { from: NodeId; done: number; ms: number; convoy: number | null };
@@ -33,7 +34,7 @@ const whole = <K extends string>(m: Partial<Record<K, number>>, f: (v: number) =
 export function wireNode(plan: FrontPlan, w: War, id: NodeId): WireNode {
   const n = w.nodes[id], c = n.contest, l = n.loading, inside = n.phase === 'enemy' && n.captain === 'hidden' ? whyInside(plan, w, id) : null, stand = inside ? stillStand(plan, w, id) : 0, yard = Math.max(-1, ...idsOf(plan).map((o) => { const q = w.nodes[o].loading; return q && q.from === id && q.convoy === null ? part(q.done) : -1; }));
   return {
-    id, phase: n.phase, cap: n.captain, camps: n.camps.map((q) => Math.ceil(q.men)), full: n.camps[0]?.full ?? 0, tier: tierAt(plan, w, id), gar: Math.ceil(n.garrison - 1e-6), gro: n.growth, goods: whole(n.goods, Math.floor), plots: whole(n.plots, part),
+    id, phase: n.phase, cap: n.captain, camps: n.camps.map((q) => Math.ceil(q.men)), full: n.camps[0]?.full ?? 0, tier: tierAt(plan, w, id), ...(n.ready ? { rdy: n.ready } : {}), gar: Math.ceil(n.garrison - 1e-6), gro: n.growth, goods: whole(n.goods, Math.floor), plots: whole(n.plots, part),
     ...(inside ? { inside } : {}), ...(stand > 0 ? { stand } : {}),
     ...(c?.why === 'keeping' ? { keeping: true as const } : {}),
     ...(c ? { fight: { planted: c.planted, wave: c.wave, of: c.of, men: Math.ceil(c.left), hold: at(c.hold, 0.05), next: Math.max(0, Math.round(c.nextAt - w.now)) } } : {}),
@@ -53,7 +54,7 @@ export function seenOf(n: WireNode): { state: NodeState; more: LayoutMore } {
   const fallen = n.camps.flatMap((m, i) => (m <= 0 ? [i] : [])), men = n.camps.reduce((a, b) => a + b, 0);
   return {
     state: {
-      phase: n.keeping ? 'front' : n.phase, since: 0, until: n.fight?.planted ? 1 : null, weak: n.full ? Math.max(0, 1 - men / (n.full * Math.max(1, n.camps.length))) : 0, captain: n.cap, alert: n.tier * 25, garrison: n.gar, growth: n.gro, goods: n.goods, plots: n.plots,
+      phase: n.keeping ? 'front' : n.phase, since: 0, until: n.fight?.planted ? 1 : null, weak: n.full ? Math.max(0, 1 - men / (n.full * Math.max(1, n.camps.length))) : 0, captain: n.cap, alert: n.tier * 25, ready: n.rdy ?? 0, garrison: n.gar, growth: n.gro, goods: n.goods, plots: n.plots,
     },
     more: { fallen, loading: n.yard ?? null },
   };

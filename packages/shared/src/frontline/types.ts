@@ -2,6 +2,7 @@
  * The second world: a war for one land after the other, node by node (docs/FRONTLINE.md). What its makers share. Data and pure functions only; nothing of the old world reads this.
  * Which lands and nodes there are is data (lands/). Code never names one: it asks the plan (theatre.ts).
  */
+import type { PlaceKind, Ready } from './places/types.ts';
 export type LandId = string;
 /** `<land>.<n>`, for ever: it stands in saved games. The name one reads is data. */
 export type NodeId = `${string}.${number}`;
@@ -22,6 +23,7 @@ export interface NodeDef {
   /** What its layout and its people's names are drawn from: once it has been played, never another word. */ seed: string;
   /** How deep in its land, from where we come into it: 1 near, 2 middle, 3 far, 4 the land's main place. 0 only where the portal stands. */ ring: 0 | 1 | 2 | 3 | 4;
   good: Good;
+  /** What stood there before us (places/), and who commands there (foes.ts); left out: a village, or the town in the last ring, and somebody without a name. */ place?: PlaceKind; lord?: string;
   banner: Spot; captain: Spot; /** Outer camps, each cleared by itself. */ camps: readonly (Spot & { r: number })[];
   /** Where wagons are loaded and unloaded: 24 by 16 m, level, beside the road. */ yard: Spot;
   plots: readonly PlotDef[];
@@ -51,6 +53,7 @@ export interface NodeState {
   phase: Phase; /** World time in ms at which this phase began, and at which it ends by itself, if it does. */ since: number; until: number | null;
   /** 0 to 1: how much of the camps' strength is gone, while the enemy has it. */ weak: number; captain: 'hidden' | 'out' | 'dead';
   /** 0 to 100. */ alert: number; /** Soldiers of whoever has it. */ garrison: number;
+  /** While it is theirs: how awake it is (places/alarm.ts). Left out: asleep. */ ready?: Ready;
   growth: Growth; goods: Partial<Record<Good, number>>; /** 0 to 1 built. */ plots: Partial<Record<PlotKind, number>>;
 }
 export type ConvoyKind = 'pioneers' | 'supply' | 'raiders' | 'warband' | 'siege';

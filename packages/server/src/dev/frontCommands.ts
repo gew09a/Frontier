@@ -1,4 +1,4 @@
-import { TIER_WORDS, etaOf, homeOf, isNode, landDef, landOf, newWar, nodeId, nodeOf, roadsTo, tierOf, type LandDef, type NodeId } from '@frontier/shared/frontline';
+import { READY_WORDS, TIER_WORDS, etaOf, homeOf, isNode, landDef, landOf, newWar, nodeId, nodeOf, roadsTo, tierOf, type LandDef, type NodeId } from '@frontier/shared/frontline';
 import type { FrontDevCommand } from '@frontier/shared';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
@@ -24,7 +24,7 @@ const whichLand = (f: FrontWar, p: PlayerEntity, id: string | undefined): LandDe
 const minutes = (ms: number): string => (ms < 90_000 ? `${Math.round(ms / 1000)} s` : `${Math.round(ms / 60_000)} min`);
 function describe(f: FrontWar, id: NodeId): string {
   const n = f.war.nodes[id], c = n.contest, l = n.loading;
-  return `${nodeOf(f.plan, id).name} (${id}): ${n.phase}${n.phase === 'enemy' ? `, camps ${n.camps.map((q) => `${Math.ceil(q.men)}/${q.full}`).join(' ')}, captain ${n.captain}, troops ${Math.round(f.war.budget[id] ?? 0)}` : `, growth ${n.growth}, ${Math.ceil(n.garrison)} soldiers`}${c ? c.planted ? `, wave ${c.wave} of ${c.of}, ${Math.ceil(c.left)} of them left, banner ${Math.round(c.hold * 100)}%` : ', no banner yet' : ''}${l ? `, wagons ${l.convoy === null ? `loading ${Math.round(l.done * 100)}% at ${nodeOf(f.plan, l.from).name}` : l.unpackAt === null ? 'on the road' : 'unpacking'}` : ''}${n.until !== null && !c ? `, ${minutes(n.until - f.war.now)} to go` : ''}`;
+  return `${nodeOf(f.plan, id).name} (${id}): ${n.phase}${n.phase === 'enemy' ? `, camps ${n.camps.map((q) => `${Math.ceil(q.men)}/${q.full}`).join(' ')}, captain ${n.captain}, ${READY_WORDS[n.ready].toLowerCase()}, troops ${Math.round(f.war.budget[id] ?? 0)}` : `, growth ${n.growth}, ${Math.ceil(n.garrison)} soldiers`}${c ? c.planted ? `, wave ${c.wave} of ${c.of}, ${Math.ceil(c.left)} of them left, banner ${Math.round(c.hold * 100)}%` : ', no banner yet' : ''}${l ? `, wagons ${l.convoy === null ? `loading ${Math.round(l.done * 100)}% at ${nodeOf(f.plan, l.from).name}` : l.unpackAt === null ? 'on the road' : 'unpacking'}` : ''}${n.until !== null && !c ? `, ${minutes(n.until - f.war.now)} to go` : ''}`;
 }
 
 export function runFrontCommand(world: World, p: PlayerEntity, cmd: FrontDevCommand): Answer {
@@ -46,6 +46,7 @@ export function runFrontCommand(world: World, p: PlayerEntity, cmd: FrontDevComm
         return yes(describe(f, id));
       }
       case 'phase': act(f, { t: 'phase', node: id, to: cmd.to! }); break;
+      case 'wake': act(f, { t: 'wake', node: id, to: Math.max(0, Math.min(3, Math.round(cmd.n ?? 1))) as 0 | 1 | 2 | 3 }); return yes(`${d.name}: ${READY_WORDS[f.war.nodes[id].ready]}.`);
       case 'camps': n.camps.forEach((c, camp) => { act(f, { t: 'camp', node: id, camp, worth: Math.ceil(c.men) }); }); break;
       case 'captain': lendHand(f, id, [p]); n.camps.forEach((c, camp) => { if (c.men > 0) act(f, { t: 'camp', node: id, camp, worth: Math.ceil(c.men) }); }); act(f, { t: 'captain', node: id }); break;
     }

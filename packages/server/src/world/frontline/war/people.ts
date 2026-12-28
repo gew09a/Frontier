@@ -16,7 +16,7 @@ export const frontSpawn = (s: object | null | undefined): FrontSpawn | null => (
 /** Laid out when somebody comes this near to its edge: some milliseconds each. */
 const SEEN_M = 250;
 /** Whoever belongs to the captain comes back by himself while he lives; an outer camp fills up by the rules. */
-const GUARD_BACK_MS = 9 * 60_000, NEVER_MS = 24 * 3_600_000;
+const GUARD_BACK_MS = 9 * 60_000, FOLK_BACK_MS = 40 * 60_000, NEVER_MS = 24 * 3_600_000;
 
 /** Brings one node in line with what the rules say of it: walls first, then who lives there. At most one new place is laid out in a tick. */
 export function tendSite(f: FrontWar, s: Site, mayLay: boolean): boolean {
@@ -29,7 +29,7 @@ export function tendSite(f: FrontWar, s: Site, mayLay: boolean): boolean {
   }
   if (s.layout === null) return laid;
   roster(f, s);
-  const life = `${s.built}|${s.wire.gar}|${s.wire.cap}|${s.wire.tier}|${s.roster.map((c) => c.map(Number).join('')).join('.')}`;
+  const life = `${s.built}|${s.wire.gar}|${s.wire.cap}|${s.wire.tier}|${s.wire.rdy ?? 0}|${s.roster.map((c) => c.map(Number).join('')).join('.')}`;
   if (life !== s.life) { s.life = life; sorted.delete(s); stir(zone, d.x, d.z, reachOf(d.r)); }
   return laid;
 }
@@ -60,14 +60,16 @@ function sort(f: FrontWar, s: Site): Sorted {
   const known = sorted.get(s);
   if (known) return known;
   const out: Sorted = { spawns: new Map(), figures: new Map() }, l = s.layout!, d = nodeOf(f.plan, s.id), { tier } = s.wire, level = levelOf(f.plan, s.id, tier);
-  const foe = (key: string, camp: number | 'captain', man: number, role: Parameters<typeof foeFor>[0], x: number, z: number, roam: number, pair = 0): void => {
+  const foe = (key: string, camp: number | 'captain', man: number, role: Parameters<typeof foeFor>[0], x: number, z: number, roam: number, pair = 0, more: Partial<CellSpawn> = {}): void => {
     const captain = role === 'captain';
-    into(out.spawns, x, z, { key, front: s.id, camp_: camp, man, enemy: (captain ? captainOf(s.id) : foeFor(role, level, luckOf(`${d.seed}${key}`))) as EnemyId, x, z, level: captain ? level + 1 : level, roam, respawnMs: camp === 'captain' && !captain ? GUARD_BACK_MS : NEVER_MS, ...({ camp: pair }), ...(captain ? { captain: true as const } : {}) });
+    into(out.spawns, x, z, { key, front: s.id, camp_: camp, man, enemy: (captain ? captainOf(d) : foeFor(role, level, luckOf(`${d.seed}${key}`))) as EnemyId, x, z, level: captain ? level + 1 : level, roam, respawnMs: role === 'folk' || role === 'dog' ? FOLK_BACK_MS : camp === 'captain' && !captain ? GUARD_BACK_MS : NEVER_MS, ...more, ...({ camp: pair }), ...(captain ? { captain: true as const } : {}) });
   };
   const byCamp = new Map<number, FrontFoe[]>();
   for (const q of l.foes) {
     if (q.camp !== 'captain') { const m = byCamp.get(q.camp); if (m) m.push(q); else byCamp.set(q.camp, [q]); continue; }
     // The first two nodes are for one person: whoever commands there has no better men about him until the land is awake.
+    // The place itself: who lives there and who has marched in, by how awake it is (places/).
+    if (q.steps) { const ready = s.wire.rdy ?? 0; if (s.wire.phase === 'enemy' && ready >= q.steps[0] && ready <= q.steps[1]) foe(q.key, 'captain', 0, q.role, q.x, q.z, q.roam, 1000 + (q.pair ?? 0), { ...(q.mild ? { mild: true } : {}), ...(q.habit ? { habit: q.habit } : {}), ...(q.route ? { route: q.route } : {}) }); continue; }
     if (q.from > tier || (d.ring === 1 && tier < 2 && q.key.startsWith('guard.'))) continue;
     if (q.role === 'captain' ? s.wire.cap === 'out' : s.wire.phase === 'enemy') foe(q.key, 'captain', 0, q.role, q.x, q.z, q.roam);
   }

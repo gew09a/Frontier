@@ -2,7 +2,8 @@ import { atan2 } from '../../exact.ts';
 import type { StructureKind } from '../../frontier/layout.ts';
 import type { FrontPerson } from './types.ts';
 import type { Good, PlotDef } from '../types.ts';
-import { by, desk, far, keepAt, round, spot, type Desk, type Pt, type Ring, type View, type When } from './desk.ts';
+import type { Box } from '../../realm/boxes.ts';
+import { by, desk, far, isTown, keepAt, round, spot, type Desk, type Pt, type Ring, type View, type When } from './desk.ts';
 
 /** What the people of the crossing put up: on the first evening tents and whatever came through on the wagons, later a palisade and houses, at last stone. */
 const TAU = Math.PI * 2;
@@ -104,10 +105,11 @@ function yard(s: Desk): void {
   s.clears.push({ it: { x: y.x, z: y.z, r: 14 }, when: any }); for (const r of [-7, 0, 7]) s.yards.push({ it: { ...by(y, r, 0), r: 8, grade: 0.4 }, when: any });
 }
 
-export function ours(node: Desk['node'], ring: Ring): Desk {
+/** `stands`: houses of theirs we have moved into; ours goes round them. */
+export function ours(node: Desk['node'], ring: Ring, stands: readonly Box[] = []): Desk {
   const s = desk(node, 'ours'), first = node.ring === 0, b = node.banner, to = (o: Pt): Pt & { yaw: number } => ({ ...o, yaw: atan2(b.x - o.x, b.z - o.z) });
   s.keep(b.x, b.z, 7.5); s.keep(node.yard.x, node.yard.z, 12, 8.5, node.yard.yaw); for (const p of node.plots) s.keep(p.x, p.z, Math.max(p.w / 2, 4), Math.max(p.d / 2, 4), p.yaw); if (node.landmark.kind === 'portal') { s.keep(node.landmark.x, node.landmark.z, 12); const m = { x: (node.landmark.x + b.x) / 2, z: (node.landmark.z + b.z) / 2 }; s.keep(m.x, m.z, 3.2, far(node.landmark, b) / 2, atan2(b.x - node.landmark.x, b.z - node.landmark.z)); }
-  for (const g of ring.gates) s.keep(g.x, g.z, 5, 6, g.yaw); if (node.ring === 4) { const k = keepAt(node); s.keep(k.x, k.z, 9, 9, k.yaw); }
+  for (const g of ring.gates) s.keep(g.x, g.z, 5, 6, g.yaw); s.boxes.push(...stands); if (isTown(node)) { const k = keepAt(node); s.keep(k.x, k.z, 9, 9, k.yaw); }
   if (node.landmark.kind === 'portal') { const p = node.landmark, on: When = () => true; s.part('portal'); s.set('front_portal', p, p.yaw, on); s.things.push({ it: { key: 'portal', kind: 'portal', of: 'us', ...spot(by(p, 0, 5), p.yaw) }, when: on }); s.clears.push({ it: { x: p.x, z: p.z, r: 21 }, when: on }); s.yards.push({ it: { ...by(p, 0, 3), r: 11, grade: 0.42 }, when: on }); }
   s.part('banner'); s.set('banner', b, b.yaw, (v) => v.flag === 'us', 1.35).seed = 2; s.things.push({ it: { key: 'banner', kind: 'banner', of: 'us', ...b }, when: (v) => v.flag === 'us' }); s.yards.push({ it: { x: b.x, z: b.z, r: 9, grade: 0.38 }, when: () => true }); s.clears.push({ it: { x: b.x, z: b.z, r: 11 }, when: () => true });
   // Thrown up in the first hour, on the sides from which they will come: carts on their side, stakes.
