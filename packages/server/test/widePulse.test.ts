@@ -7,6 +7,7 @@ import { nobody } from '../src/sim/combat/model.ts';
 import { recalcStats, setLevel } from '../src/sim/combat/progression.ts';
 import { stopCasting } from '../src/sim/combat/stopCasting.ts';
 import { addThreatTo } from '../src/sim/combat/threat.ts';
+import { evadeState } from '../src/sim/ai/evade.ts';
 import { enqueueCommands } from '../src/sim/control.ts';
 import type { EnemyEntity, PlayerEntity } from '../src/sim/entities.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
@@ -240,5 +241,13 @@ describe('waking up', () => {
   it('is at the nearest bed, unless another one is there for the room somebody is in', () => {
     const near = { id: 'near', name: 'Near', x: 110, z: -60, yaw: 0 }, far = { id: 'far', name: 'Far', x: 0, z: -30, yaw: 0 }, wakes = (serves: string[]): number => { const p = enter({ checkpoints: [near, { ...far, serves }] }); life.reached.add('near'); life.reached.add('far'); put(p, 112, -60); run(1200); return life.checkpoint.x; };
     expect(wakes([])).toBe(110); expect(wakes(DEF.rooms.map((r) => r.id))).toBe(0);
+  });
+});
+
+describe('whoever finds no way home', () => {
+  it('is set down there, and is there for whoever looks for him', () => {
+    enter({ packs: [pack('lost', 0, -30)] }); const e = of('lost')[0]!, here = (x: number, z: number): boolean => zone.grid.query(x, z, 4, []).some((q) => q.id === e.id);
+    e.move.x = 100; e.move.z = -60; zone.grid.update(e); expect(here(0, -30)).toBe(false);
+    evadeState.enter!(zone, e); e.ai.until = zone.now; evadeState.tick(zone, e); expect([e.move.x, e.move.z]).toEqual([e.home.x, e.home.z]); expect(here(e.home.x, e.home.z)).toBe(true);
   });
 });

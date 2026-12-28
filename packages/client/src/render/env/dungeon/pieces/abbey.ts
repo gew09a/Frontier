@@ -107,6 +107,17 @@ function press(_v: number, d: Detail): Prop {
 function crane(_v: number, d: Detail): Prop {
   const n = d ? 8 : 20, out: Prop = [], arm: V3[] = [[0, 9.4, 1.2], [0, 14.4, 7.4], [0, 18.6, 13.4]];
   out.push(part(xf(block(7.2, 3, 7.2, { y0: -1.2, bev: 0.08 }), {}), { ...field, fade: [-1.2, 2, 0.45] }), part(xf(block(6.6, 6.4, 6.4, { y0: 1.8, tx: 0.94, tz: 0.94 }), {}), { c: (f) => (f.g % 3 ? '#54493b' : '#463d32'), v: 0.09, top: 0.12, fade: [1.8, 4.6, 0.6], surf: 'timber' }));
+  // Its frame, and on two sides a door nobody shuts, a hatch, and the light of whoever walks in the wheel.
+  if (!d) {
+    const X = 3.27, Z = 3.17, frame: Poly[] = [], dark: Poly[] = [], light: Poly[] = [];
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) frame.push(xf(block(0.34, 6.4, 0.34, { y0: 1.8, tx: 0.9, tz: 0.9 }), { p: [sx * X * 0.985, 0, sz * Z * 0.985] }));
+    for (const y of [1.95, 4.9, 8]) { const k = 1 - 0.06 * ((y - 1.8) / 6.4); for (const e of [-1, 1]) frame.push(xf(block(6.6 * k, 0.26, 0.2), { p: [0, y, e * Z * k + e * 0.04] }), xf(block(0.2, 0.26, 6.4 * k), { p: [e * X * k + e * 0.04, y, 0] })); }
+    for (const e of [-1, 1]) { frame.push(xf(block(0.18, 3.5, 0.14), { p: [e * 1.9, 3.4, -Z - 0.02], r: [0, 0, e * 0.42] }), xf(block(0.14, 3.5, 0.18), { p: [-X - 0.02, 3.4, e * 1.9], r: [e * -0.42, 0, 0] }), xf(block(0.18, 3.2, 0.14), { p: [e * 1.7, 6.4, -Z + 0.1], r: [0, 0, e * -0.4] }), xf(block(0.14, 3.2, 0.18), { p: [-X + 0.1, 6.4, e * 1.7], r: [e * 0.4, 0, 0] })); }
+    for (const [w, h, y, dx] of [[1.3, 2.5, 3.1, 0], [0.9, 0.9, 6.3, 0.2]] as const) { dark.push(xf(block(w, h, 0.05), { p: [dx, y, -Z - 0.02 + (y > 5 ? 0.14 : 0.03)] }), xf(block(0.05, h, w), { p: [-X - 0.02 + (y > 5 ? 0.14 : 0.03), y, dx] })); }
+    for (const e of [-1, 1]) for (const [w, h, y, dx] of [[1.3, 2.5, 3.1, 0], [0.9, 0.9, 6.3, 0.2]] as const) frame.push(xf(block(0.12, h + 0.2, 0.12), { p: [dx + e * (w / 2 + 0.05), y, -Z - 0.04 + (y > 5 ? 0.12 : 0)] }), xf(block(0.12, h + 0.2, 0.12), { p: [-X - 0.04 + (y > 5 ? 0.12 : 0), y, dx + e * (w / 2 + 0.05)] }));
+    light.push(xf(block(0.5, 0.62, 0.03), { p: [0.2, 6.3, -Z + 0.08] }), xf(block(0.03, 0.62, 0.5), { p: [-X + 0.08, 6.3, 0.2] }));
+    out.push(part(join(...frame), paleOak), part(join(...dark), { c: '#191613', v: 0.05, top: 0, surf: 'timber' }), part(join(...light), { c: '#e9a14c', glow: 0.8, v: 0, top: 0, surf: 'none' }));
+  }
   const roof = (s: number): Poly => xf(block(7.8, 0.26, 5), { p: [0, 10.1, s * 1.95], r: [s * 0.86, 0, 0] }); out.push(part(join(roof(1), roof(-1)), { c: '#39434a', v: 0.08, top: 0.12, surf: 'slate' }));
   for (const s of [-1, 1]) out.push(part(tube(arm.map(([x, y, z]): V3 => [x + s * (0.95 - z * 0.05), y, z]), [0.3, 0.26, 0.2], d ? 4 : 6), wetOak));
   out.push(part(join(...(d ? [0.5] : [0.15, 0.35, 0.55, 0.75, 0.95]).map((t) => xf(block(1.7 - t * 0.9, 0.18, 0.18), { p: [0, 9.4 + t * 9.2, 1.2 + t * 12.2] }))), wetOak), part(tube([[0, 11.6, -3.6], [0, 18.6, 13.2]], [0.07, 0.07], 3), hemp), part(tube([[0, 18.5, 13.5], [0, 8.2, 13.5]], [0.06, 0.06], 3), hemp));

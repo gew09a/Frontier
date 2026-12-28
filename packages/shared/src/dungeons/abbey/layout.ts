@@ -72,11 +72,11 @@ export const FLOORS: readonly FloorPiece[] = [
   // ── The Hythe ──
   floor('hythe', strip(42.6, 36, 50, 36, 6), QUAY_Y), floor('hythe', HYTHE, QUAY_Y, { paving: 'quay', edge: 'rock', sides: { 0: 'parapet', 1: 'parapet', 7: 'wall' } }),
   floor('basin', BASIN, MUD_Y, { steps: 1.2, paving: 'mud' }),
-  floor('basin', [[65, 19.6], [71.5, 19.4], [72.4, 38], [66, 38.4]], -0.1, { steps: 1.3, base: MUD_Y, paving: 'quay' }), floor('basin', [[66, 38], [72.4, 37.6], [76, 57.4], [69.4, 57.6]], -0.1, { steps: 1.3, base: MUD_Y, paving: 'quay' }),
-  floor('basin', [[52.8, 35.2], [70, 35.6], [70, 41.8], [52.8, 41.6]], -0.1, { steps: 1.3, base: MUD_Y, paving: 'quay' }), floor('basin', [[70, 35.6], [87.2, 32.8], [87.4, 39.4], [70, 41.8]], -0.1, { steps: 1.3, base: MUD_Y, paving: 'quay' }),
+  floor('basin', [[65, 19.6], [71.5, 19.4], [72.4, 38], [66, 38.4]], 0, { steps: 1.3, base: MUD_Y, paving: 'quay' }), floor('basin', [[66, 38], [72.4, 37.6], [76, 57.4], [69.4, 57.6]], 0, { steps: 1.3, base: MUD_Y, paving: 'quay' }),
+  floor('basin', [[52.8, 35.2], [70, 35.6], [70, 41.8], [52.8, 41.6]], 0, { steps: 1.3, base: MUD_Y, paving: 'quay' }), floor('basin', [[70, 35.6], [87.2, 32.8], [87.4, 39.4], [70, 41.8]], 0, { steps: 1.3, base: MUD_Y, paving: 'quay' }),
   floor('basin', [[66, 34], [73.6, 33], [76, 40.4], [70.6, 44.4], [65.2, 41.6]], 0, { steps: 1.4, base: MUD_Y, paving: 'quay' }),
   // Blocks somebody once moored the barges to, one in each quarter: just enough to stand on when she draws the water.
-  ...([[61.2, 30.6], [77.6, 29.8], [61.4, 47.4], [79.6, 45.2]] as const).map(([x, z], i) => floor('basin', ngon(x, z, 2.4, 7, 0.3 + i * 0.4), -0.1, { steps: 1.3, base: MUD_Y, paving: 'quay' })),
+  ...([[61.2, 30.6], [77.6, 29.8], [61.4, 47.4], [79.6, 45.2]] as const).map(([x, z], i) => floor('basin', ngon(x, z, 2.4, 7, 0.3 + i * 0.4), 0, { steps: 1.3, base: MUD_Y, paving: 'quay' })),
   // ── Over the mere ──
   ...grown('halt', [[72, -20], [66, -14], [60, -16], [57, -24], [63, -31], [71, -28]], 1.2, { edge: 'kerb', paving: 'pilgrims' }),
   ...band(CAUSEWAY, 8.5, { room: 'causeway', edge: 'open', paving: 'pilgrims' }),
@@ -95,7 +95,7 @@ export const FLOORS: readonly FloorPiece[] = [
   // Outside, round the edge of the rock, fifteen metres over the water at its end.
   ...band([[-71, -77, 9], [-76.8, -74.6, 9], [-88, -70, 12], [-101, -73, 14.3], [-107, -81, 16.6], [-105.6, -88.6, 18], [-104.6, -93, 18]], 5.5, { room: 'day_stair', paving: 'pilgrims', sides: { [RIGHT_OF_WAY]: 'rock', [LEFT_OF_WAY]: 'parapet' } }),
   ...grown('library', LIBRARY, UPPER_Y, { paving: 'boards' }),
-  ...band([[-79, -95.4, 18], [-70, -89, 18], [-62.5, -82, 18], [-55.4, -76, 18], [-54.2, -72.4, 18]], 4.2, { room: 'night_bridge', tier: HIGH, edge: 'parapet', paving: 'pilgrims' }), floor('light', [[-59.5, -73.2], [-48.8, -71.5], [-50.5, -60.8], [-61.2, -62.5]], UPPER_Y, { tier: HIGH }),
+  ...band([[-77.4, -95, 18], [-72.8, -94.43, 18], [-68.4, -88.4, 18], [-62.5, -82, 18], [-55.4, -76, 18], [-54.2, -72.4, 18]], 4.2, { room: 'night_bridge', tier: HIGH, edge: 'parapet', paving: 'pilgrims' }), floor('light', [[-59.5, -73.2], [-48.8, -71.5], [-50.5, -60.8], [-61.2, -62.5]], UPPER_Y, { tier: HIGH }),
   // What the last masons left hanging: once round the outside, up to under the river. Nobody has cleared it as safe.
   ...band([[-54, -62.4, 18], [-54.6, -58, 18.2], [-65.1, -59.6, 23.6], [-62.3, -77.1, 33.2], [-46, -73.3, 42], [-47.3, -65.4, 45.9], [-49.8, -65.8, 46]], 2.2, { room: 'scaffold', tier: LIGHT, edge: 'open', paving: 'boards' }), floor('scaffold', [[-59.5, -73.2], [-48.8, -71.5], [-50.5, -60.8], [-61.2, -62.5]], 46, { tier: LIGHT, edge: 'parapet' }),
   // Over the choir's heads, and at the end nothing.
@@ -135,7 +135,7 @@ const Q = Math.PI / 2;
 export const GATES: readonly GateDef[] = [
   { id: 'hythe_gate', kind: 'portcullis', x: 46, z: 36, yaw: Q, w: 6, h: 5, open: true }, { id: 'causeway_gate', kind: 'bars', x: 81.2, z: 11.6, yaw: 0.2, w: 8.5, h: 5 },
   { id: 'vintner_hatch', kind: 'bars', x: -89.9, z: 50.4, yaw: 0, w: 4.4, h: 3, tier: UNDER }, { id: 'cellar_gate', kind: 'portcullis', x: -94, z: -15.3, yaw: 0, w: 5, h: 3.4, open: true }, { id: 'cellar_low', kind: 'portcullis', x: -91, z: 11.3, yaw: 0, w: 5, h: 3.4, open: true }, { id: 'hearth', kind: 'secret', x: -97.2, z: -49.6, yaw: 0.25, w: 4, h: 3.4, tier: UNDER },
-  { id: 'great_door', kind: 'great_door', x: -47.8, z: -88, yaw: Q, w: 6.4, h: 7.6 }, { id: 'library_door', kind: 'door', x: -105.6, z: -89.6, yaw: 0.2, w: 5.5, h: 4.4, open: true }, { id: 'night_door', kind: 'door', x: -76.6, z: -93.7, yaw: Q + 0.6, w: 4.4, h: 4, tier: HIGH },
+  { id: 'great_door', kind: 'great_door', x: -47.8, z: -88, yaw: Q, w: 6.4, h: 7.6 }, { id: 'library_door', kind: 'door', x: -105.6, z: -89.6, yaw: 0.2, w: 5.5, h: 4.4, open: true }, { id: 'night_door', kind: 'door', x: -75, z: -94.7, yaw: Q - 0.124, w: 4.4, h: 4, tier: HIGH },
   { id: 'rood_middle', kind: 'portcullis', x: -0.1, z: -88.6, yaw: Q, w: 6, h: 5.6, open: true }, { id: 'rood_north', kind: 'portcullis', x: -0.1, z: -98.6, yaw: Q, w: 3.4, h: 5, open: true }, { id: 'rood_south', kind: 'portcullis', x: -0.1, z: -79, yaw: Q, w: 3.4, h: 5, open: true },
   { id: 'crypt_gate', kind: 'bars', x: -35.8, z: -103.4, yaw: 0.1, w: 5, h: 4 }, { id: 'reliquary', kind: 'secret', x: 71.4, z: -99.8, yaw: Q - 0.24, w: 2.8, h: 3.4 }, { id: 'sluice', kind: 'great_door', x: 41.4, z: -124, yaw: -0.7, w: 6.5, h: 5, tier: UNDER },
   // Nobody dives seventeen metres to a bell, and nobody into the saint's lake: all round, while they are full.

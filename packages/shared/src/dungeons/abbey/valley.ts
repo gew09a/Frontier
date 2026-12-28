@@ -57,7 +57,7 @@ export const SOUTH: LandDef = {
     // Low Street and the quay lie a storey deeper than the market.
     { k: 'level', shape: [[-50, 25], [-43, 23], [-29, 27], [-15, 20], [-1, 23], [12, 17], [25, 20], [46, 17], [46, -4], [-50, -4]], y: -0.75, bank: 9 },
     // Under First Sight: what has come down, and nobody has carried away.
-    { k: 'slope', shape: [[21, 80], [44, 74], [60, 74], [60, 134], [21, 134]], from: [40, 72], to: [40, 130], y: [0.2, 5], bank: 5, paving: 'rubble' },
+    { k: 'slope', shape: [[21, 80], [44, 74], [60, 74], [60, 134], [21, 134]], from: [40, 72], to: [40, 130], y: [0.2, 5], bank: 5, paving: 'silt' },
     { k: 'heap', x: 47, z: 119, r: 13, h: 7, paving: 'rubble' }, { k: 'heap', x: 34, z: 104, r: 8, h: 2.4, paving: 'rubble' },
     { k: 'rough', amp: 0.16, wave: 9, seed: 3 },
     ...TERRACE_Y.map((y, i): LandForm => ({ k: 'level', shape: terrace(i), y, bank: 0, paving: 'vineyard' })),
