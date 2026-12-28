@@ -9,9 +9,9 @@ import { hold } from '../../host.ts';
 export const COURT: Readonly<Record<string, TaleDraft>> = {
   served: {
     level: 17, name: 'Served by Hand', giver: 'serle', minLevel: 15, weight: 1.2,
-    text: 'In the matter of the Trees, against the Host. They said, "What is it, Grandad?" up at the High Stand, and lit the brazier with it.\n\nI find that I am rather angry. Would you serve it?',
-    calls: 'North-west! Say, "You have been served!" Out loud! I practise it!',
-    wait: 'North-west of here. Say, "You have been served." It has to be said out loud. I practise it.',
+    text: 'In the matter of the Trees, against the Host. I took them my notice, up at the High Stand. They said, "What is it, Grandad?" and lit the brazier with it.\n\nI find that I am rather angry. Would you serve it?',
+    calls: 'South-west! Say, "You have been served!" Out loud! I practise it!',
+    wait: 'South-west of here. Say, "You have been served." It has to be said out loud. I practise it.',
     done: 'And you said it? Aloud? How did it sound?\n\nMy father had this gown, and his father, and none of us has ever once been in a court. I shall need witnesses. One can only let it be known that somebody will write it down.',
     goals: [hold('high_stand', 'The High Stand served notice')], pay: { gear: ['wrists', 'head', 'back'] },
   },
@@ -25,7 +25,7 @@ export const COURT: Readonly<Record<string, TaleDraft>> = {
   },
   ground: {
     level: 17, name: 'I Saw Ground', giver: 'ines', minLevel: 15, weight: 1.2,
-    text: 'One day, when I was raking, I saw ground. It was brown. I\'ve thought about it all my life.\n\nWell, they\'ve got ground, at Rootpit, south-east. They dig up what\'s left of the trees. I never want to see it again.',
+    text: 'One day, when I was raking, I saw ground. It was brown. I\'ve thought about it all my life.\n\nWell, they\'ve got ground, at Rootpit, south-east. They dig up what\'s left of the trees. I\'d hoped to see some again, but not like that.',
     calls: 'Take a rake, if you like! No, I suppose you\'ve got your own thing!',
     wait: 'Take a rake, if you like. No, I suppose that you\'ve got your own thing.',
     done: 'It blew, last night, and this morning it was all covered. Oak, mostly.\n\nI thought, well, that wants raking. And then I thought, no. Let it lie. I had my breakfast sitting down. I\'ll be a witness. I\'ll say what colour it was.',
@@ -41,9 +41,9 @@ export const COURT: Readonly<Record<string, TaleDraft>> = {
   },
   full: {
     level: 18, name: 'That\'s Full', giver: 'odger', after: ['served'], minLevel: 16, weight: 1.5, hard: true,
-    text: 'Hear that? That\'s empty. Hear that? That\'s full.\n\nI was up at Fort Splinter, north-west, and I gave the wall a knock. It\'s whole trunks. It was full. Full. Full. Take it off them.',
+    text: 'Hear that? That\'s empty. Hear that? That\'s full.\n\nI was up at Fort Splinter, south-east, and I gave the wall a knock. It\'s whole trunks. It was full. Full. Full. Take it off them.',
     calls: 'When you get there, knock on it! Then you\'ll see!',
-    wait: 'North-west of the harbour. When you get there, knock on it. Then you\'ll see.',
+    wait: 'South-east of the harbour. When you get there, knock on it. Then you\'ll see.',
     done: 'I did the whole length of it with my knuckles. Some of them were empty by then. But there\'s eleven in the north corner, where it\'s wet, and they\'ve got feet down.\n\nI\'ll swear to it. It\'s the one thing that I do know.',
     goals: [hold('fort_splinter', 'Fort Splinter taken')], pay: { gear: ['weapon', 'chest', 'trinket'], rarity: 'rare' },
   },
@@ -65,7 +65,7 @@ export const COURT: Readonly<Record<string, TaleDraft>> = {
   },
   wrong_quiet: {
     level: 18, name: 'Quiet on the Wrong Side', giver: 'hild', after: ['served'], minLevel: 16, weight: 1.4,
-    text: 'Hold that wool. I listen south, of an evening. There\'s an owl who thinks he\'s funny.\n\nIt\'s gone quiet on that side. It\'s Barkstrip, over by the lake. They take the bark off. I\'ve dropped a stitch.',
+    text: 'Hold that wool. I listen east, of an evening. There\'s an owl who thinks he\'s funny.\n\nIt\'s gone quiet on that side. It\'s Barkstrip, over by the lake. They take the bark off. I\'ve dropped a stitch.',
     calls: 'They\'ll still have their leaves on! That\'s what I can\'t bear!',
     wait: 'They\'ll look all right, the trees. They\'ve still got their leaves on. That\'s what I can\'t bear.',
     done: 'Wenna\'s been, and she can save the ones they\'d only started. She went on for an hour about the others. I learned some words.\n\nI\'ve been listening. There\'s one creak. And there\'s that owl. He isn\'t funny. I laughed, though.',
@@ -76,7 +76,7 @@ export const COURT: Readonly<Record<string, TaleDraft>> = {
     text: 'The landlords laid something on my step, by size. Teeth. Off saws! They want it in the book as a part payment!\n\nIt\'s the Long Saw Yard. I think they\'re asking if anybody could collect the rest.',
     calls: 'Thursday\'s put his glove on! The one! I think he means to come with you!',
     wait: 'Thursday\'s put his glove on. The one. I think he means to come with you.',
-    done: 'They\'d got the big blade! It took thirty of them, underneath, like ants. I said, "I can\'t possibly write that this settles it."\n\nAnd Thursday patted the ground, where the door is. I\'ve got it in red ink. "Received."',
+    done: 'They\'d got the big blade! It took thirty of them, underneath, like ants. I said, "I can\'t possibly write that this settles it."\n\nAnd Thursday patted the ground by my door. I\'ve got it in red ink. "Received."',
     goals: [hold('long_saw_yard', 'Rent collected at Long Saw Yard')], pay: { gear: ['chest', 'legs', 'hands'] },
   },
   splinter: {
@@ -89,9 +89,9 @@ export const COURT: Readonly<Record<string, TaleDraft>> = {
   },
   in_time: {
     level: 19, name: 'In Time With Me', giver: 'osk', after: ['served'], minLevel: 17, weight: 1.2,
-    text: 'I sing while I work, and somebody knocked, on the beat. I thought, that\'s friendly! So I did all the verses.\n\nIt\'s axes. It\'s Axe Row, south of here, working to my song. Go and stop them. I want it back.',
+    text: 'I sing while I work, and somebody knocked, on the beat. I thought, that\'s friendly! So I did all the verses.\n\nIt\'s axes. It\'s Axe Row, north-west of here, working to my song. Go and stop them. I want it back.',
     calls: 'If you\'ve got to hum, hum something in three! It puts them off!',
-    wait: 'South of here. If you\'ve got to hum, hum something in three. It puts them off.',
+    wait: 'North-west of here. If you\'ve got to hum, hum something in three. It puts them off.',
     done: '"And it\'s one for the road." Hear that? Nobody.\n\nI\'ll never get through that one now without hearing them come in on it. Jorun\'s got one about a herring. It hasn\'t got any beat to it at all. It just goes on.',
     goals: [hold('axe_row', 'Axe Row broken up')], pay: { gear: ['feet', 'head', 'offhand'] },
   },

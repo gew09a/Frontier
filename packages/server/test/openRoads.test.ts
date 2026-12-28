@@ -23,6 +23,18 @@ describe('the roads of the continent', () => {
     // They have gone back, and not away: something to fight is still in sight of whoever travels.
     expect(angry, 'each of them alone (openAlone.test.ts)').toBeGreaterThan(2300);
   }, 300_000);
+  it('are not the only quiet spots: whatever somebody has to hold is left to those who come for it', () => {
+    const bad: string[] = []; let held = 0;
+    for (const b of BOOKS) {
+      const plan = planOf(b.id)!, ids = new Set(b.tales.flatMap((t) => t.goals.flatMap((g) => (g.t === 'defend' ? [g.thing] : []))));
+      for (const t of plan.things) if (ids.has(t.id)) {
+        // Camps of the author are numbered from one, and he has meant them.
+        held++; const x = Math.floor(t.x / CELL_M), z = Math.floor(t.z / CELL_M);
+        for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) for (const s of realmCell(x + i, z + k).spawns) if (!s.mild && !s.route && s.camp >= 100_000 && Math.hypot(s.x - t.x, s.z - t.z) < standOff([s.enemy], s.level, s.roam) - 4) bad.push(`${s.enemy} ${s.level}, ${Math.hypot(s.x - t.x, s.z - t.z).toFixed(0)} m from ${t.id}`);
+      }
+    }
+    expect(bad).toEqual([]); expect(held).toBeGreaterThan(10);
+  }, 200_000);
   it('see garrisons only where a hold stands on them', () => {
     const near = new Set(HOLDS.filter((h) => h.kind !== 'toll' && holdLayout(h, 'host', 3).spawns.some((s) => toRoad(lanes(), s.x, s.z) < standOff([s.enemy], s.level, s.roam))).map((h) => h.id));
     // They have a road going past their gate and let people pass who stay on it (sim/ai/senses.ts).
