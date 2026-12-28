@@ -8,8 +8,8 @@ const put = (kind: string, x: number, z: number, yaw = 0, more: Partial<PropDef>
 const Q = Math.PI / 2, HIGH = 'high';
 
 // ── First Sight ──
-put('abbey_cross', 60.6, 82, -0.5); put('candles', 59.6, 83.4, 0); put('candles', 61.4, 83.6, 0, { v: 1 }); put('bench', 58, 100, 0.2);
-put('abbey_hats', 55, 87, 0.9, { v: 0 }); put('abbey_hats', 57.8, 91.6, -1.2, { v: 0 }); put('abbey_hats', 48.2, 91.8, 0.4, { v: 1 }); put('abbey_hats', 54.2, 84.6, 2, { v: 1 }); put('abbey_hats', 62.4, 84.8, 1, { v: 1 });
+put('abbey_cross', 56.4, 83.2, -0.5); put('candles', 55.6, 84.6, 0); put('candles', 57.6, 84.4, 0, { v: 1 }); put('bench', 58, 100, 0.2);
+put('abbey_hats', 58.4, 93.6, 3.0, { v: 0 }); put('abbey_hats', 62.6, 92.8, 3.2, { v: 0 }); put('abbey_hats', 55.4, 91.4, 0.4, { v: 1 }); put('abbey_hats', 60.4, 90.6, 2, { v: 1 });
 put('table', 81.4, 133.4, 0.1); put('candles', 81.8, 133.4, 0, { lift: 0.9 }); put('sign', 88.6, 129.4, -Q, { lift: 1.6 }); put('lamp', 95, 129.4, 0, { lift: 2 }); put('lamp', 103.6, 121, -Q, { lift: 2 });
 
 // ── The Vines: rows between the dry walls ──
@@ -53,7 +53,7 @@ put('abbey_halt', 64.4, -26.6, 0.1); put('candles', 63.6, -25.2, 0); put('abbey_
 // ── On the rock ──
 for (const [x, z, a, v] of [[37, -56, 0.4, 0], [39.6, -58.4, 0.7, 1], [35.4, -59.4, 0.2, 2], [33, -62, 1.2, 0]] as const) put('abbey_lead', x, z, a, { v });
 put('abbey_lamp', 18, -47.4, 0.5); put('abbey_lamp', 27.6, -64.6, 3.4, { v: 2 }); put('abbey_barrow', 14.6, -58.6, 0.1); put('abbey_barrow', 16.4, -60.6, 0.5, { v: 2 });
-put('abbey_sewing', 0.4, -47.4, 0.06); put('abbey_sewing', -0.6, -55, 3.1); put('abbey_board', 3.6, -40.8, -0.55); put('abbey_ready', -4.6, -42.8, 0.2); put('abbey_ready', 7.2, -47.6, 1.4); put('abbey_lead', -6.6, -46.6, 1.5); put('abbey_barrow', 5.6, -44, 0.3, { v: 1 }); put('lamp', -7.6, -50, Q, { lift: 2.6 }); put('brazier', 6.6, -56.4);
+put('abbey_sewing', 0.4, -47.4, 0.06); put('abbey_sewing', -0.6, -55, 3.1); put('abbey_board', 3.6, -40.8, -0.55); put('abbey_ready', -4.6, -42.8, 0.2); put('abbey_ready', 7.2, -47.6, 1.4); put('abbey_lead', -6.6, -46.6, 1.5); put('abbey_barrow', 5.6, -44, 0.3, { v: 1 }); put('abbey_worklamp', 0.4, -47.4); put('abbey_sheets', -4.4, -47, 1.45, { v: 0 }); put('abbey_sheets', 5.4, -46.4, 1.62, { v: 1 }); put('abbey_sheets', 3.6, -56.4, 0.2, { v: 0 }); put('abbey_boots', -6.8, -54.6, 1.5); put('abbey_boots', -3.6, -57.2, 0.08, { v: 1 });
 for (const [x, z] of [[-31, -45], [-26, -45.6], [-21, -46.4], [-14.8, -52], [-14, -58], [-20, -64], [-27, -65], [-33, -65.6], [-38, -60], [-38.4, -54], [-38, -48]] as const) put('arcade_pier', x, z);
 put('tree_dead', -26, -55, 0.4); put('statue_broken', -19.8, -56.8, 0.4);
 for (let k = 0; k < 6; k++) for (const s of [0, 1]) put('bench', -54 + s * 6.6 + (k % 2) * 0.3, -39 - k * 4.1, s ? -Q : Q, { v: s, soft: true });

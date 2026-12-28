@@ -47,7 +47,8 @@ export const ABBEY_LOOK: Look = {
     ...([[-22, 40], [-2, 45], [5, 28], [-46, 41], [-66, 44], [30, 38], [-30, 55], [10, 60], [-55, 60], [-14, 17], [-42, 21], [22, 12], [36, 60], [-80, 50]] as const).map(([x, z]) => ({ x, z, up: 2.6, hue: AMBER, k: 1.7, reach: 15, flame: 0.9 })),
     ...([[80, 8], [73, -17], [56, -21], [38, -30], [66, -16]] as const).map(([x, z]) => ({ x, z, up: 2.4, hue: AMBER, k: 1.9, reach: 15, flame: 1.1 })),
     ...([[-34.8, -94.6], [-34.8, -80.4], [-20.2, -94.6], [-20.2, -80.4], [-5.6, -94.6], [-5.6, -80.4], [50, -92], [60, -98]] as const).map(([x, z]) => ({ x, z, up: 2.2, hue: CANDLE, k: 1.6, reach: 14, flame: 0.7 })),
-    ...([[-2, -47, 1.8], [1.6, -47.4, 1.8], [0, -55, 1.8], [6.6, -56.4, 1.4], [-7.4, -50, 2.8]] as const).map(([x, z, up]) => ({ x, z, up, hue: CANDLE, k: 1.8, reach: 13, flame: 0.7 })),
+    // In the Washing House one lamp hangs over the work; everything else there is the river, through the small door.
+    { x: 0.4, z: -47.4, up: 2.7, hue: CANDLE, k: 2.6, reach: 11, flame: 0.7 }, { x: 0.8, z: -35.2, up: 2.6, hue: [0.72, 1, 0.92], k: 5.5, reach: 17 }, { x: 0.7, z: -40.4, up: 1.6, hue: [0.72, 1, 0.92], k: 2.6, reach: 10 },
     // Three candles in each stone of the Quiet Rows, none where the beds are empty; and what comes down on Orla through the rock.
     ...([[-35, -134], [-33.0, -144.5], [-36.0, -162.6], [-38.5, -174.3], [-33.8, -190.5], [-18.7, -198.1], [-2.2, -200.3], [11.2, -199.1], [25.6, -197.0], [38, -204]] as const).map(([x, z]) => ({ x, z, up: 1.9, hue: CANDLE, k: 2.6, reach: 17, flame: 0.9 })),
     { x: 42, z: -186, at: 8, hue: RIVER, k: 2, reach: 38 }, { x: 44, z: -172, at: -5, hue: TEAL, k: 0.5, reach: 24 },

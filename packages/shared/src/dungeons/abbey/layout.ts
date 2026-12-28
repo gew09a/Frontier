@@ -75,7 +75,7 @@ export const FLOORS: readonly FloorPiece[] = [
   ...band([[33.6, -35.6, 4.3], [28.4, -43.4, 5], [23.6, -50.6, 5]], 6, { room: 'gatehouse', paving: 'pilgrims' }),
   // ── On the rock ──
   ...grown('washing', WASHING, ROCK_Y, { paving: 'flags' }), floor('washing', strip(6, -51, 14, -52, 4), ROCK_Y), ...band([[-6, -51, 5], [-8, -51, 5], [-11, -51.4, 6], [-13, -51.6, 6]], 4, { room: 'washing', paving: 'flags' }),
-  floor('slip', strip(0.4, -41, 1, -34, 2.8), ROCK_Y, { edge: 'wall', sides: { 1: 'open' } }), ...band([[1, -34.2, 5], [1.7, -26.6, -2.2]], 2, { room: 'slip', edge: 'open', paving: 'gutter' }),
+  floor('slip', strip(0.4, -41, 1, -34, 3.8), ROCK_Y, { edge: 'kerb', sides: { 1: 'open' } }), ...band([[1, -34.2, 5], [1.7, -26.6, -2.2]], 2, { room: 'slip', edge: 'open', paving: 'gutter' }),
   ...band([[13.6, -64.4, 5], [0, -65, 5.4], [-11.6, -62.4, 6]], 3.6, { room: 'entry', paving: 'flags' }),
   ...grown('cloister', CLOISTER, 6, { paving: 'flags' }), floor('garth', GARTH, 4.2, { steps: 2.2, paving: 'mud' }),
   ...band([[-38.6, -52, 6], [-41.8, -52.2, 6], [-46, -52.6, 8.4], [-48.4, -52.8, 8.4]], 3.4, { room: 'dorter' }), ...grown('dorter', DORTER, 8.4, { paving: 'boards' }),
