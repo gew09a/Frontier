@@ -42,7 +42,7 @@ export function createDepotWindow(ui: Ui): Part {
       dirty = false;
       const n = state.front?.nodes.get(node), next = n ? nextPlot(n.plots) : null, there = Object.entries(n?.goods ?? {});
       win.setTitle(nodeName(node));
-      needs(`${there.length ? `There ${there.length === 1 && there[0]![1] === 1 ? 'is' : 'are'} ${there.map(([g, v]) => `${v} ${g}`).join(', ')}.` : 'There is nothing left in it.'} ${n?.yard !== undefined ? 'Whatever you bring now, the wagons roll sooner.' : next ? `They are at the ${PLOT[next]}, and use it up as they build.` : 'It feeds the soldiers and goes out with the wagons.'}`);
+      needs(`${there.length ? `In it: ${there.map(([g, v]) => `${v} ${g}`).join(', ')}.` : 'There is nothing left in it.'} ${n?.yard !== undefined ? 'Whatever you bring now, the wagons roll sooner.' : next ? `They are at the ${PLOT[next]}, and use it up as they build.` : 'It feeds the soldiers and goes out with the wagons.'}`);
       const mats = Object.entries(inv.goods).filter(([id, v]) => v > 0 && MATERIALS[id] && goodFrom(MATERIALS[id]!) && GOODS[id]);
       mats.forEach(([id, v], i) => { const c = pile(i); c.set(GOODS[id]!, v); c.el.hidden = false; }); for (let i = mats.length; i < piles.length; i++) piles[i]!.el.hidden = true;
       noGoods(mats.length ? '' : 'You have nothing with you that they could use. Iron, wood, fibre and hides lie about in the country.');
