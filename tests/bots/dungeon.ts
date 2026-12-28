@@ -35,7 +35,7 @@ export const CLUMSY: Player = { dodge: true, interrupt: false, reactionMs: 600, 
 export const BLIND: Player = { dodge: false, interrupt: false, reactionMs: 600, slips: 1 };
 
 /** So long before it moves something that rolls or turns is to be seen (script.ts of the abbey). */
-const SHOWN_MS: Readonly<Record<string, number>> = { pages: 2200, procession: 2200, keg: 1300, toll: 1700 };
+const SHOWN_MS: Readonly<Record<string, number>> = { pages: 2200, leaves: 2600, procession: 2200, keg: 1300, toll: 1700 };
 /** What each of them made of themselves. Two go as each of them would go alone. From three on whoever goes first takes the blows, and the mage after him mends. */
 const SOLO_TREE: Readonly<Record<ClassId, TreeId>> = { warrior: 'red_harvest', mage: 'cinderwright', ranger: 'deadeye' };
 const treeFor = (c: ClassId, place: number, crew: number): TreeId => (crew <= 2 ? SOLO_TREE[c] : place === 0 && c === 'warrior' ? 'bulwark' : c === 'mage' && place === 1 ? 'hearthkeeper' : SOLO_TREE[c]);
@@ -137,7 +137,7 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
     };
     dangers.set(p.id, danger);
     // Among turning arms one goes round with them, half-way between two.
-    const arms = danger.hazards.filter((h) => h.def.shape.k === 'arm' && a.now < h.end);
+    const arms = danger.hazards.filter((h) => h.def.shape.k === 'arm' && h.def.shape.len > 10 && a.now < h.end);
     if (arms.length && danger.warnings.length === 0) {
       const h = arms[0]!, turn = (h.yaw2 - h.yaw) / (h.end - h.start), yaw = h.yaw + turn * (Math.max(a.now, h.start) + 350 - h.start), step = Math.PI / arms.length, mine = Math.atan2(x - h.x, z - h.z), k = Math.round((mine - yaw - step) / (2 * step)), an = yaw + step + k * 2 * step, r = Math.max(4.5, Math.min(8.5, Math.hypot(x - h.x, z - h.z)));
       const at = [r, 6, 5, 7.5, 4, 9].map((q) => ({ x: h.x + Math.sin(an) * q, z: h.z + Math.cos(an) * q })).find((q) => ground.inside(q.x, q.z) && isClear(a.zone.collision, q.x, q.z, 0.5));

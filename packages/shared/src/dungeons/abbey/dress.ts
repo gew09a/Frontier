@@ -77,7 +77,7 @@ put('sarcophagus', 82, -103, 0.4, { s: 0.8 }); put('plinth', 80, -98.6); put('ca
 put('lamp', -51, -66.4, Q, { lift: 2.6, tier: HIGH }); put('candle_stand', -36, -69.8, 0, { tier: HIGH }); put('candle_stand', -14, -70, 0, { tier: HIGH });
 
 // ── Below ──
-for (const [x, z, a] of [[-99, -11.8, 0], [-87, -11.8, 0], [-99, 7.8, Math.PI], [-87, 7.8, Math.PI]] as const) put('barrel_rack', x, z, a); for (const [x, z] of [[-96.6, -6.8], [-96.6, 2.8], [-88, -6.8], [-88, 2.8]] as const) put('low_pillar', x, z);
+for (const [x, z, a] of [[-102.8, -8, Q], [-102.8, 4, Q], [-83.2, -8, -Q], [-83.2, 4, -Q]] as const) put('barrel_rack', x, z, a); for (const [x, z] of [[-97.8, -5.6], [-88.2, -5.6], [-97.8, 3], [-88.2, 3]] as const) put('low_pillar', x, z);
 // Casks to the vault, on all four sides, with a gap for each door and one for the Great Tun.
 for (const [x, z, a] of [[-102.4, -15.4, 0], [-98.8, -15.4, 0], [-89.2, -15.4, 0], [-84.8, -15.4, 0], [-103.3, 11.4, Math.PI], [-99.4, 11.4, Math.PI], [-95.8, 11.4, Math.PI], [-86.2, 11.4, Math.PI], [-82.4, 11.4, Math.PI], ...[-12, -7.6, -3.2, 1.2, 5.6, 9.2].map((z) => [-105.4, z, Q] as const), ...[-12.2, -8, 4.1, 8.4].map((z) => [-80.6, z, -Q] as const)] as const) put('abbey_stack', x, z, a, { v: Math.abs(Math.round(x + z)) % 3 });
 put('abbey_tun_front', -82.2, -2); put('abbey_tun_back', -78.4, -2.2); for (const [x, z, a] of [[-107.4, -20, 0.5], [-84.4, -20.6, -0.6], [-78.4, 13.6, 2.4], [-104.6, 15, 2.8]] as const) put('barrel_rack', x, z, a); put('barrel', -92.6, 15.6); put('barrel', -97.6, -21.4, 1);

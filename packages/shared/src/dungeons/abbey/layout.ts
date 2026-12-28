@@ -183,8 +183,8 @@ export const MARKS: DungeonDef['marks'] = {
   // The nave: out of the spray they come, two by two, and go the length of it, in six lanes.
   ...Object.fromEntries([-96.6, -93, -89.4, -85.8, -82.2, -78.6].flatMap((z, i) => [[`lane_${i + 1}`, { x: -4, z, yaw: -Q }], [`end_${i + 1}`, { x: -45, z, yaw: -Q }]])),
   stall_1: { x: -36, z: -95.8 }, stall_2: { x: -36, z: -78.8 }, stall_3: { x: -16, z: -99 }, stall_4: { x: -16, z: -77.6 }, stall_5: { x: -40, z: -88 }, pulpit: { x: -7, z: -88, yaw: -Q },
-  // The cellar: racks to run into, and the slope the barrels come down.
-  rack_1: { x: -99, z: -11 }, rack_2: { x: -87, z: -11 }, rack_3: { x: -99, z: 7 }, rack_4: { x: -87, z: 7 }, roll_1: { x: -102.5, z: -9 }, roll_2: { x: -102.5, z: -5 }, roll_3: { x: -102.5, z: 1 }, roll_4: { x: -102.5, z: 5 }, stop_1: { x: -83.5, z: -9 }, stop_2: { x: -83.5, z: -5 }, stop_3: { x: -83.5, z: 1 }, stop_4: { x: -83.5, z: 5 },
+  // The cellar: racks to run into, and the slope the barrels come down: from the stair, past whoever has come by it.
+  rack_1: { x: -102, z: -8 }, rack_2: { x: -84, z: -8 }, rack_3: { x: -102, z: 4 }, rack_4: { x: -84, z: 4 }, ...Object.fromEntries([-100, -96, -90, -86].flatMap((x, i) => [[`roll_${i + 1}`, { x, z: -11.5 }], [`stop_${i + 1}`, { x, z: 7.5 }]])),
   // Under the bell.
   bell: { x: BELL.x, z: BELL.z, yaw: 0 }, stone_ne: { x: BELL.x + 6, z: BELL.z - 6 }, stone_nw: { x: BELL.x - 6, z: BELL.z - 6 }, stone_se: { x: BELL.x + 6, z: BELL.z + 6 }, stone_sw: { x: BELL.x - 6, z: BELL.z + 6 },
   pit_n: { x: 22, z: -98 }, pit_e: { x: 32.4, z: -88 }, pit_s: { x: 22, z: -78.4 }, pit_w: { x: 12.6, z: -88 },

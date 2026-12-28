@@ -80,6 +80,7 @@ export const TRAPS: readonly TrapDef[] = ([[66.4, -160.4, 0], [64.8, -156, 1500]
 
 export const HAZARDS: readonly HazardDef[] = [
   { id: 'pages', name: 'Loose Pages', school: 'arcane', shape: { k: 'arm', len: 16, thick: 1.3 }, hurt: 0.36, look: 'pages' },
+  { id: 'leaves', name: 'Loose Pages', school: 'arcane', shape: { k: 'arm', len: 7.5, thick: 1.3 }, hurt: 0.36, look: 'pages' },
   { id: 'procession', name: 'The Procession', school: 'frost', shape: { k: 'bar', w: 4, d: 1.5 }, hurt: 0.47, aura: 'dragged', look: 'tide' },
   { id: 'keg', name: 'Rolling Barrel', school: 'physical', shape: { k: 'disc', r: 1.15 }, hurt: 0.44, shove: 3, look: 'barrel' },
   { id: 'toll', name: 'The Toll', school: 'shadow', shape: { k: 'ring', from: 2.4, to: 13.5, thick: 0.9 }, hurt: 0.42, jump: true, look: 'toll' },
@@ -91,8 +92,8 @@ const arms = (n: number, turns: number, seconds: number): HazardRun[] => Array.f
 const UNDERTOW = { t: 'flood', pool: 'hythe', abil: 'e_undertow', warn: 'drawn', to: 'surge', back: 'high', backSeconds: 1.6 } as const;
 /** With the river come her children, if nobody has seen to her. */
 const HERS = { t: 'if', not: 'boss:gudgeon:down', do: [{ t: 'summon', enemy: 'gudgeon_fry', count: [1, 2, 3], at: ['pit_n', 'pit_e', 'pit_s', 'pit_w'] }] } as const;
-/** And his pages go round the pit, once, if he still has his list: one line of them, for here nobody stands still at a lectern meanwhile. */
-const LEAVES: HazardRun[] = [{ hazard: 'pages', at: 'leaf_0', turns: 1, seconds: 15, warnMs: 2600 }];
+/** And his pages go round the bell, once, if he still has his list. They do not reach the wall of the pit: here nobody stands still at a lectern meanwhile. */
+const LEAVES: HazardRun[] = [0, 1].map((i) => ({ hazard: 'leaves', at: `leaf_${i}`, turns: 1, seconds: 13, warnMs: 2600 }));
 const HIGH_WATER = { t: 'flood', pool: 'bell', abil: 'e_high_water', warn: 'flood', to: 'flood', back: 'low', backSeconds: 3 } as const;
 
 export const BOSSES: readonly BossDef[] = [
@@ -121,7 +122,7 @@ export const BOSSES: readonly BossDef[] = [
     ],
   },
   {
-    id: 'cellarer', enemy: 'cellarer', room: 'cellar', x: -90, z: -2, yaw: W, optional: true, seals: ['cellar_gate', 'cellar_low'], pace: [1, 1.2, 1.2], enrageMs: [480_000, 380_000, 340_000], loot: 'cellarer', crash: { abil: 'e_last_orders', at: ['rack_1', 'rack_2', 'rack_3', 'rack_4'], within: 3.6, aura: 'knocked_silly', say: 'Not the eighty-four!' },
+    id: 'cellarer', enemy: 'cellarer', room: 'cellar', x: -93, z: 1, yaw: N, optional: true, seals: ['cellar_gate', 'cellar_low'], pace: [1, 1.2, 1.2], enrageMs: [480_000, 380_000, 340_000], loot: 'cellarer', crash: { abil: 'e_last_orders', at: ['rack_1', 'rack_2', 'rack_3', 'rack_4'], within: 3.6, aura: 'knocked_silly', say: 'Not the eighty-four!' },
     phases: [
       { below: 1, every: [{ ms: [12_000, 15_000, 16_000], first: 7000, do: [{ t: 'say', text: 'Mind your backs!' }, { t: 'oneOf', acts: [[{ t: 'hazard', runs: kegs([1, 3]) }], [{ t: 'hazard', runs: kegs([2, 4]) }], [{ t: 'hazard', runs: kegs([1, 4]) }]] }] }] },
       { below: 0.5, enter: [{ t: 'say', text: 'Who let the draught in? I will have the lot of you bottled.' }], every: [{ ms: [10_000, 13_000, 14_000], first: 5000, do: [{ t: 'oneOf', acts: [[{ t: 'hazard', runs: kegs([1, 2, 4]) }], [{ t: 'hazard', runs: kegs([1, 3, 4]) }], [{ t: 'hazard', runs: kegs([2, 3]) }]] }] }] },
