@@ -47,6 +47,8 @@ export function runFalls(life: DungeonLife): void {
       if (zone.now < f.sunk.at) continue;
       const d = def.deeps!.find((q) => q.id === f!.sunk!.id)!, to = d.back && d.back !== 'edge' ? def.marks[d.back]! : f.firm;
       f.sunk = null; f.top = null;
+      // Out of it again by himself: somebody who only walked by the edge of it.
+      if (deepAt(life, m.x, m.y, m.z)?.id !== d.id) continue;
       teleportPlayer(zone, p, to.x, to.z, 'yaw' in to ? to.yaw ?? m.yaw : m.yaw); hurt(life, p, d.hurt, 'deep');
       continue;
     }

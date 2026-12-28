@@ -157,8 +157,9 @@ export const POOLS: readonly PoolDef[] = [
 /** Whoever steps off the causeway stands on it again, wet and poorer. */
 export const DEEPS: readonly DeepDef[] = [
   // Between the foot of First Sight and the last house, and between a gable and the wall behind it, there is no room for anybody: whoever comes down there from above stands where he jumped again.
-  ...([[36, [[46.2, 70.6], [46.7, 70.2], [61.2, 80.4], [61.3, 81.0], [58.8, 81.3], [56.2, 80.1], [50.3, 76.2]]], [11, [[-17.2, 70.7], [-16.4, 69.3], [-14.3, 71.6], [-14.7, 72.1], [-16.9, 71.7]]], [8, [[-65.8, 50.0], [-65.2, 49.7], [-62.9, 52.0], [-63.2, 52.3], [-63.9, 52.4]]], [1.6, [[-7.9, 25.3], [-7.6, 24.6], [-6.0, 24.6], [-5.6, 25.3], [-6.3, 26.1], [-7.6, 26.1]]],
-    [7, [[-76.1, 27.0], [-74.3, 24.8], [-73.9, 25.6], [-75.0, 27.2], [-75.7, 27.4]]], [9.4, [[6.8, 74.7], [7.9, 74.1], [8.5, 75.1], [7.4, 75.7]]], [22, [[-109.4, 85.6], [-108.4, 84.6], [-107.8, 85.2], [-108.9, 86.4]]]] as const).map(([y, shape], i): DeepDef => ({ id: `gap_${i + 1}`, y, shapes: [shape], hurt: 0 })),
+  ...([[36, [[46.3, 70.9], [46.6, 70.4], [47.4, 70.6], [61.0, 80.3], [61.0, 81.0], [58.2, 81.0], [55.9, 79.8], [51.1, 76.8]]], [11, [[-17.0, 70.9], [-16.6, 69.7], [-16.2, 69.7], [-14.8, 71.4], [-14.8, 72.0], [-15.4, 72.0], [-16.6, 71.7]]],
+    [8, [[-65.4, 50.2], [-64.8, 49.5], [-62.4, 50.3], [-62.2, 51.2], [-63.6, 52.1], [-64.6, 51.7]]], [1.6, [[-8.2, 24.8], [-7.2, 24.7], [-6.3, 24.5], [-5.6, 25.1], [-6.5, 25.9], [-7.4, 25.7]]], [7, [[-76.5, 27.2], [-74.9, 25.2], [-74.1, 25.6], [-75.2, 27.1], [-75.7, 27.2]]],
+    [9.4, [[7.2, 74.2], [9.1, 73.3], [9.3, 75.2], [8.0, 75.4], [7.2, 75.2]]], [22, [[-108.9, 86.3], [-109.0, 85.5], [-108.8, 85.1], [-108.2, 84.8]]]] as const).map(([y, shape], i): DeepDef => ({ id: `gap_${i + 1}`, y, shapes: [shape], hurt: 0, ms: 2500 })),
   { id: 'mere', y: MERE_M - 0.6, hurt: 0.06, look: 'mere' },
   // The same for the saint's lake and for the bell, as long as they are full: off the boards, or down from the gallery.
   { id: 'lake', shapes: [...grown('lake', LAKE, 0).map((p) => p.shape), [[56, -174], [72, -166], [69, -150], [61, -150]]], y: -9, hurt: 0.06, until: 'pool:crypt:low', look: 'mere' }, { id: 'pit', shapes: grown('pit', PIT, 0).map((p) => p.shape), y: 6, hurt: 0.06, until: 'pool:bell:low', look: 'mere' },
