@@ -103,7 +103,7 @@ export function house(skin: Skin, green: Skin, h: giants.Hut, k: number, fine: b
   for (let i = 0; i < 3; i++) { const u = -L * (0.15 + 0.28 * i), t = 0.25 + 0.5 * dice(k * 3 + i), p = lay(u, t, i % 2 ? 1 : -1, 0.06); fern(green, p[0], p[1], p[2], 0.45 + 0.35 * dice(k + i * 5), k * 11 + i, light, SHADE); }
   for (let i = 0; i < 6; i++) { const q = i % 2 ? 1 : -1, u = -0.5 - (i >> 1) * 1.6 - dice(k * 7 + i), p = at(u, q * (E * narrow(u) + 0.12), -0.05); fern(green, p[0], p[1], p[2], 0.55 + 0.5 * dice(k * 5 + i), k * 13 + i, light, SHADE); }
   // Beards of moss along the eaves.
-  for (const side of [-1, 1]) for (let i = 0; i < 4; i++) { const u = -0.2 - i * L * 0.2 - dice(k + i * 3 + side), w = 0.9 + 0.7 * dice(k * 3 + i), a = lay(u, 1.03, side, 0.02), b = lay(u - w, 1.03, side, 0.02); beard(green, a, b, 0.45 + 0.5 * dice(k * 2 + i + side), light); }
+  for (const side of [-1, 1]) for (let i = 0; i < 3; i++) { const u = -0.4 - i * L * 0.28 - dice(k + i * 3 + side), w = 0.7 + 0.6 * dice(k * 3 + i), a = lay(u, 1.03, side, 0.02), b = lay(u - w, 1.03, side, 0.02); beard(green, a, b, 0.35 + 0.45 * dice(k * 2 + i + side), light); }
 }
 /** Bark that has grown round a front as it does round a rail somebody nailed to it: up out of the floor on one side, over, and down on the other, in folds, dark inside. */
 function swallowed(s: Shape, at: (u: number, v: number, y: number) => P3, E: number, H: number, k: number, fine: boolean): void {
@@ -112,14 +112,14 @@ function swallowed(s: Shape, at: (u: number, v: number, y: number) => P3, E: num
   // Two flights of fungus where the wet runs down.
   if (fine) for (let i = 0; i < 7; i++) { const w = (i < 4 ? 0.17 + i * 0.045 : 0.80 + (i - 4) * 0.05) * Math.PI, q = 0.55 + 0.45 * dice(i * 7 + k), d = Math.sin(w) * (H + 0.25 + q * 0.85), p = at(-0.50 - 0.16 * d, -Math.cos(w) * (E + 0.15 + q), d), o = at(1, 0, 0), m = at(0, 0, 0); conk(s, p, Math.atan2(o[0] - m[0], o[2] - m[2]) + (i < 4 ? -0.35 : 0.35), 0.22 + 0.26 * dice(i * 3 + k), i + 40, 5); }
 }
-const HANG = tone('#33442a'), HANG_TIP = tone('#7c8a56');
+const HANG = tone('#27311f'), HANG_TIP = tone('#4a5636');
 function beard(green: Skin, a: P3, b: P3, long: number, light: Light): void {
   const card = cardOf('hanging'), l = light(a[0], a[1], a[2]), c = ([[a, 0, 0], [b, 1, 0], [b, 1, 1], [a, 0, 1]] as const).map(([p, u, v]) => { const i = green.corner(p[0], p[1] - v * long + 0.05, p[2], v ? HANG_TIP : HANG, u, 1 - v, 0, 0, 0, 0, l, 0, 0.05 * v); green.picture(i, card, null); return i; }); green.square(c[0]!, c[1]!, c[2]!, c[3]!);
 }
 
 const FERN = tone('#3f7434'), FERN_TIP = tone('#a9cf57');
 /** In the hall they stand in the sun; up here they are darker. */
-export const SHADE: readonly [Tone, Tone] = [tone('#264a2a'), tone('#7c9f45')];
+export const SHADE: readonly [Tone, Tone] = [tone('#24452a'), tone('#64843f')];
 /** Fronds that go up and over to all sides. */
 export function fern(green: Skin, x: number, y: number, z: number, long: number, k: number, light: Light, [foot, tip]: readonly [Tone, Tone] = [FERN, FERN_TIP]): void {
   const card = cardOf('frond'), n = 5 + Math.floor(dice(k) * 3), l = light(x, y + 0.4, z), own = 0.85 + 0.3 * dice(k * 3.3);
