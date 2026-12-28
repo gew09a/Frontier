@@ -29,6 +29,26 @@ Measured on 28 December (sources through tsx, no players): the Aldermark's serve
 
 **On the page** the choice stands at the top of the start screen (`client/src/game/worlds.ts`). Another world means the page is loaded anew. The tab remembers its world and comes back to it after a reload or an update; the browser remembers the last one for the next visit. `?world=frontline` in the address wins over both.
 
+## People and quests
+
+They run by the code of the Aldermark (`server/src/world/vale/tales.ts`, `realm/tale.ts`): the same windows, arrow, log and saving. What is different stands in `shared/src/frontline/tales/`, and the server's side of it in `server/src/world/frontline/tales/part.ts`.
+
+| | where |
+|---|---|
+| One land: who has a name there, what they want, in their words | a folder like `shore/`, one `LandBook`, a line in `index.ts`. The ids of its nodes stand in `shore/nodes.ts` and nowhere else |
+| From theirs to ours, for every node of every land | `chain.ts`: somebody sends one there, camps, captain and banner, wagons, a wall, and what comes out when the army has gone. Words of a node's own in the book (`words`), else those of `common/chain.ts`. Nobody written down: a lookout and a steward are made up |
+| War boards | `work.ts`: templates, and for each a reason why it hangs there just now (`REASON`); three at a time, others every hour. Words in `common/notices.ts` |
+| When a quest is told, what the land has done of it already, when it is over | `told.ts`, pure; it is handed how things stand (`view.ts`, the same on both sides of the wire) |
+
+Rules that hold for all of them, and are tested (`server/test/frontTales.test.ts` plays every one):
+- A scout lies before a node while it is theirs (`lookout`), and stands at its banner afterwards; settlers are there as long as it is ours. So whoever gives a quest is where the arrow says.
+- `open` says how the node has to stand for it to be told, `keep` for how long whoever has it keeps it. When the war ends that, or nobody is left to hear of it, it is paid in full and leaves the log.
+- What somebody else has done counts: a camp that lies in ashes is broken. `fresh: true` where it should not.
+- What came before a quest need not be done if the war has made it impossible: whoever comes late begins with the first two pages and goes on where the front is.
+- No levels in a text, no compass word without a look at the map, at most 48 words to a `text`.
+
+**A new land** needs a folder with `nodes.ts` and `index.ts` (land, thread, country of each node; people and tales may be empty), and it has a scout, a steward, six quests and a board at every node. The rest is writing.
+
 ## Trying it out
 
 `npm run dev:embedded`, choose The Crossing, make a character. In the chat (dev commands):
@@ -50,4 +70,4 @@ Strength comes from gear, not from experience: everybody stands at level 12 and 
 
 ## Not there
 
-Tales, finds, towns, holds, waystones and traders of the Aldermark. Its enemies, items and trades are there, as material.
+The tales, finds, towns, holds, waystones and traders of the Aldermark. Its enemies, items and trades are there, as material.

@@ -136,6 +136,21 @@ describe('every quest there is', () => {
     expect(left).toEqual([]);
     expect(done, 'work that hung there').toBeGreaterThan(all.length * 0.3);
   }, 900_000);
+
+  it('is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid', () => {
+    const g = game(), stranded: string[] = [], ids = g.f.plan.nodes.filter((n) => n.ring > 0).map((n) => n.id);
+    const all = (to: 'enemy' | 'front' | 'pacified') => { g.f.war.convoys = []; for (const id of ids) { m.run.act(g.f, { t: 'phase', node: id, to: to === 'enemy' ? 'enemy' : 'front' }); if (to === 'pacified') { g.f.war.nodes[id].phase = 'pacified'; g.f.war.nodes[id].calmSince = -1e9; } } g.step(1100); };
+    const byHand = (t: TaleDef) => { const mine = m.tales.findTale(g.p, t.id)!; return t.goals.some((q, i) => m.s.goalOpen(t, mine.parts, i) && q.t !== 'war' && !m.s.isLastWord(q)); };
+    for (const t of m.f.FRONT_TALES) {
+      const deeds = g.p.front!.deeds, has = () => m.tales.findTale(g.p, t.id);
+      g.p.tales = { done: [], active: [{ id: t.id, parts: t.goals.map(() => 0) }] };
+      const paid = (): boolean => { if (has()) return false; if (g.p.front!.deeds < deeds + t.rewards.xp) stranded.push(`${t.id}: gone, and not paid`); return true; };
+      const doable = (): boolean => { const v = m.f.frontNow(), mine = has()!; return m.tales.isReady(mine) ? m.f.isThere(m.s.enderOf(t, 'warrior'), v) : byHand(t) || t.goals.some((q, i) => q.t === 'war' && m.s.goalOpen(t, mine.parts, i) && m.f.placeOfWar(q, v, g.p.move) !== null); };
+      for (const to of ['enemy', 'front', 'pacified', 'enemy'] as const) { all(to); if (paid()) break; if (!doable()) { stranded.push(`${t.id}: with everything ${to}, ${JSON.stringify(has())}`); break; } }
+      g.p.inv = { ...g.p.inv, bag: [] };
+    }
+    expect(stranded).toEqual([]);
+  }, 900_000);
 });
 
 describe('the first forty minutes', () => {

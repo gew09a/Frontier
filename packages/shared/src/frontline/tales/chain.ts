@@ -35,6 +35,7 @@ export function castOf(book: LandBook, nodes: readonly NodeDef[]): PersonRow[] {
   return out;
 }
 
+const STEPS: readonly Step[] = ['go', 'camps', 'captain', 'wagon', 'build', 'after'];
 const SLOTS: readonly RewardSlot[] = ['chest', 'legs', 'head', 'shoulders', 'feet', 'back', 'waist', 'wrists'];
 /** What moves in when the army has gone, whatever it is. */
 export const STRAYS: readonly EnemyId[] = ['wolf', 'boar', 'bear', 'cutthroat', 'poacher', 'skeleton', 'wight'];
@@ -44,8 +45,8 @@ export function chainOf(book: LandBook, plan: FrontPlan, d: NodeDef, people: rea
   if (d.ring === 0) return [];
   const no = numberOf(d.id), key = `${book.land}:${no}`, own = book.own?.[d.id] ?? [], from = before(plan, d), ring = d.ring, out: TaleDef[] = [];
   const scout = people.find((p) => p.node === d.id && p.scout)!.id, lead = people.find((p) => p.node === d.id && p.leads)!.id, sends = people.find((p) => p.node === from.id && p.leads)!.id;
-  const here = d.name.replace(/^The /, 'the '), captain = (FRONT_ENEMIES as Readonly<Record<string, { name: string } | undefined>>)[captainOf(d.id)]?.name ?? 'their captain';
-  const say = (step: Step): Words => { const w = book.words?.[d.id]?.[step] ?? oneOf(EVERYWHERE[step], `${key} ${step}`), o = { place: here, captain, n: NUMBER[d.camps.length] ?? String(d.camps.length) }; return Object.fromEntries(Object.entries(w).map(([k, v]) => [k, fill(v as string, o)])) as unknown as Words; };
+  const here = d.name.replace(/^The /, 'the '), captain = (FRONT_ENEMIES as Readonly<Record<string, { name: string } | undefined>>)[captainOf(d.id)]?.name.replace(/^The /, 'the ') ?? 'their captain';
+  const say = (step: Step): Words => { const w = book.words?.[d.id]?.[step] ?? EVERYWHERE[step][(Number(no) + STEPS.indexOf(step)) % EVERYWHERE[step].length]!, o = { place: here, captain, n: NUMBER[d.camps.length] ?? String(d.camps.length) }; return Object.fromEntries(Object.entries(w).map(([k, v]) => [k, fill(v as string, o)])) as unknown as Words; };
   const add = (step: Step, q: Omit<Draft, keyof Words>): void => { if (!own.includes(step)) out.push(pen.quest(d.id, `${step}_${no}`, { ...say(step), ...q })); };
   const country = book.country[d.id], stuff = (step: number): string => frontMaterial(['metal', 'timber', 'fibre', 'hide'][Number(no) % 4] as 'metal', step, country).id, strength = strengthAt(ring);
   // Whoever has come here by himself is not sent here any more.
