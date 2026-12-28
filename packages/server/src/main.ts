@@ -82,7 +82,8 @@ function handleShutdown(close: () => Promise<string[] | null>, ephemeral: boolea
     }, (err: unknown) => { console.error('[server] shutdown failed:', err); process.exit(1); });
   };
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK'] as const) process.on(signal, () => shutdown(signal));
-  process.on('message', (m) => { if (m === 'shutdown') shutdown('asked to stop'); });
+  // The second world hears of one Ctrl+C twice, from the console and from the first world, which may be busy for a while in between: that is no impatience.
+  process.on('message', (m) => { if (m === 'shutdown' && (AT_HOME || since === 0)) shutdown('asked to stop'); });
   // The script that started us is gone, and with it the console that could stop us.
   if (process.send) process.on('disconnect', () => shutdown('parent process ended'));
   process.on('uncaughtException', (err) => { console.error('[server] crashed:', err); shutdown('internal error', 1); });

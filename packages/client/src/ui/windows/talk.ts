@@ -1,4 +1,5 @@
 import { DUNGEONS, GOODS, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, TALES, dungeonFor, endOf, pageLine, taleGifts, worthOf, type ItemInstance, type PersonDef, type PersonId, type Service, type TaleAnswer, type TaleDef, type TaleOffer } from '@frontier/shared';
+import { CAMP_FOLK } from '@frontier/shared/frontline';
 import { div, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { lessonRows } from '../logic/lessons.ts';
@@ -244,7 +245,8 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     // An answer to something I said before I closed the window: do not open it again.
     if (!again && performance.now() < quietUntil && ev.npc === lastNpc) return;
     npc = lastNpc = ev.npc; offers = ev.tales; services = ev.services; answers = ev.answers ?? []; logIsNewer = false;
-    const p = PEOPLE[ev.who];
+    // The people of the second world are not among PEOPLE, which is the Aldermark.
+    const p: { name: string; title: string } = PEOPLE[ev.who] ?? CAMP_FOLK.find((d) => d.id === ev.who) ?? { name: state.entities.get(ev.npc)?.name ?? 'Somebody', title: '' };
     win.setTitle(p.name);
     title(p.title);
     says.replaceChildren(...paragraphs(ev.text).map((t) => div('', null, t)));
