@@ -24,7 +24,7 @@ Then the mist moves, and there is no hill under the hill. There is air, and in i
 
 Whoever comes by the coast road from Hollowdown sees it the other way round: the palms of Low Palms, and over them, where weather ought to be, leaves.
 
-## The ground picture and the bough picture
+## Two pictures
 
 ![From the ground](giants-up.jpg)
 
@@ -32,7 +32,7 @@ Whoever comes by the coast road from Hollowdown sees it the other way round: the
 
 ![Half way up](giants-half.jpg)
 
-*Overmorrow from half way up, 200 m over the lake: road, steps, stages and ships, one above the other. Both are drawings on the real measures in true perspective (lens as in the game, 58 degrees, 6.4 m behind), not the game.*
+*Overmorrow from half way up: on a gangplank between a niece and the Eldest, 180 m over the lake. On the left the Long Runner, on the right the ships, above and below more of the town. Both are drawings on the real measures in true perspective (lens as in the game, 58 degrees, 6.4 m behind), not the game.*
 
 ## How it is built
 
