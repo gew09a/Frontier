@@ -1,7 +1,7 @@
 import { FRESH_DICE } from './dice.ts';
 import { linksOf } from './paths.ts';
+import { homeOf } from './theatre.ts';
 import { WAR } from './tuning.ts';
-import { nodeOf } from './theatre.ts';
 import { landOf, type Convoy, type FrontPlan, type LandId, type LandState, type NodeId, type NodeState, type WarState } from './types.ts';
 
 /** What the rules keep in mind on top of what everybody shares (types.ts). All of it is plain JSON and is saved as it is. */
@@ -56,7 +56,8 @@ export function newWar(plan: FrontPlan, now: number, seed = 1): War {
   }
   // The plan has to be a whole one, or nobody ever gets anywhere.
   for (const { id } of plan.nodes) if (linksOf(plan, id).length === 0) throw new Error(`no way leads to ${id}`);
-  const lands = Object.fromEntries(plan.lands.map((l): [LandId, LandState] => [l.id, { alert: 0, wonAt: null }]));
+  const lands = Object.fromEntries(plan.lands.map((l): [LandId, LandState] => [l.id, { alert: 0, wonAt: null, mode: 'far', since: now, tendedAt: now, columnAt: now }]));
+  lands[landOf(homeOf(plan).id)]!.mode = 'war';
   return { nodes, lands, convoys: [], budget, now, next: now + 60_000, dice: FRESH_DICE ^ seed, ids: 1, restUntil: now + WAR.attack.grace[1], online: 0, onlineSince: now };
 }
 

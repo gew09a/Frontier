@@ -1,5 +1,5 @@
 import { atan2, cos, hypot, sin } from '../exact.ts';
-import { nodeOf } from './theatre.ts';
+import { idsOf, nodeOf } from './theatre.ts';
 import type { Convoy, FrontPlan, NodeId } from './types.ts';
 
 /** Ways as whoever marches needs them: how long, who is next to whom, and where one is after so many metres. */
@@ -38,6 +38,13 @@ export function route(plan: FrontPlan, from: NodeId, to: NodeId, ok: (id: NodeId
   const out: NodeId[] = [];
   for (let id = to; id !== from; id = back.get(id)!) out.unshift(id);
   return out;
+}
+/** How many roads every node is from the nearest one for which `is` holds; one that is missing has none to go to. */
+export function roadsFrom(plan: FrontPlan, is: (id: NodeId) => boolean): Map<NodeId, number> {
+  const far = new Map<NodeId, number>(); for (const id of idsOf(plan)) if (is(id)) far.set(id, 0);
+  // A map is walked in the order in which things were put into it, with those that are put in on the way.
+  for (const [id, n] of far) for (const l of linksOf(plan, id)) if (!far.has(l.to)) far.set(l.to, n + 1);
+  return far;
 }
 /** Roads to the nearest node for which `is` holds; Infinity: there is none. */
 export function roadsTo(plan: FrontPlan, from: NodeId, is: (id: NodeId) => boolean): number {

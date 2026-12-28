@@ -18,6 +18,7 @@ export interface FrontWar {
   toldConvoys: string;
   /** Zone time at which somebody last did something for a node or a wagon, by entity id: they get something for it. */
   hands: Map<string, Map<number, number>>;
+  /** Nodes to be laid out before anybody gets there, and when the next one is. */ ahead: NodeId[]; aheadAt: number;
   /** What has happened and is not in the book yet. */ history: { node: NodeId | null; kind: string; text: string }[];
 }
 /** One node as it stands there. */

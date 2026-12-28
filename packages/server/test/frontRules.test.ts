@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { WAR, idsOf, whyNotPlant, type NodeId, type War } from '@frontier/shared/frontline';
+import { WAR, idsOf, isOurs, isSeat, landOf, whyInside, whyNotPlant, type LandDef, type NodeId, type War } from '@frontier/shared/frontline';
 import { HOUR, MIN, game, play, said, type Game } from './frontCrowd.ts';
-import { FIELD } from './frontField.ts';
+import { FIELD, ROW } from './frontField.ts';
 import { changeOf, warFrom } from '../src/world/frontline/war/save.ts';
 import { advance, deed } from '@frontier/shared/frontline';
 
@@ -105,4 +105,52 @@ describe('a week of it', () => {
       for (const n of said(g, 'lost')) { const c = (n.at / HOUR) % 24; expect(c >= hours[0] && c <= hours[1] + 0.01).toBe(true); }
     }
   }, 60_000);
+});
+
+describe('several lands in a row', () => {
+  const [first, second, third] = ROW.lands as [LandDef, LandDef, LandDef], all = (g: Game, l: LandDef, to: 'front' | 'pacified'): void => { for (const n of l.nodes) g.do({ t: 'phase', node: n.id, to }); }, seat = (l: LandDef): NodeId => l.nodes.find(isSeat)!.id, mode = (g: Game, l: LandDef): string => g.war.lands[l.id]!.mode;
+  it('one wakes up when we stand before it, and the one behind comes to rest', () => {
+    const g = game(1, ROW); g.pass(5000); expect([mode(g, first), mode(g, second), mode(g, third)]).toEqual(['war', 'far', 'far']);
+    all(g, first, 'front'); g.war.lands[first.id]!.wonAt = g.war.now; g.pass(MIN); expect([mode(g, first), mode(g, second), mode(g, third)]).toEqual(['war', 'war', 'far']); expect(g.war.lands[second.id]!.alert).toBeGreaterThan(0); expect(g.war.lands[third.id]!.alert).toBe(0);
+    // The front is where the two meet: the main place of the first is next to it, what lies further back is at peace after a while.
+    g.pass(4 * MIN); expect(g.war.nodes[seat(first)].phase).toBe('front'); expect(g.war.nodes[first.nodes[0]!.id].phase).toBe('pacified');
+    g.do({ t: 'phase', node: second.nodes[0]!.id, to: 'front' }); g.pass(5000); expect(mode(g, first)).toBe('rest'); g.pass(5 * MIN); expect(g.war.nodes[seat(first)].phase).toBe('pacified'); g.do({ t: 'phase', node: second.nodes[1]!.id, to: 'front' });
+    // And it is woken again by whoever breaks through.
+    g.do({ t: 'phase', node: second.nodes[0]!.id, to: 'enemy' }); g.pass(5000); expect(mode(g, first)).toBe('war'); expect(said(g, 'land').at(-1)).toMatchObject({ land: first.id, mode: 'war', was: 'rest' });
+    // Before a main place lie the places of its own land; what is behind its gate does not keep its lord inside.
+    expect(whyInside(ROW, g.war, seat(second))).toBe('fed'); const h = game(1, ROW); all(h, first, 'front'); h.do({ t: 'phase', node: seat(first), to: 'enemy' }); for (const n of first.nodes) h.war.nodes[n.id].plots.workshop = 1; expect(whyInside(ROW, h.war, seat(first))).toBe('men');
+  });
+  it('the next one feeds the main place of the one we fight in, by columns one can meet on the road', () => {
+    const g = game(2, ROW), at = seat(first), sum = (): number => second.nodes.reduce((m, n) => m + g.war.budget[n.id]!, 0), was = sum();
+    g.war.budget[at] = 40; g.pass(MIN, { online: 1 }); const c = g.war.convoys.find((o) => landOf(o.from) === second.id)!;
+    expect(c).toMatchObject({ ours: false, hostile: false, count: WAR.troops.party }); expect(c.via.at(-1)).toBe(at); expect(was - sum()).toBeCloseTo(WAR.troops.party, 0);
+    // Whoever cuts the road starves him: with the first place behind the gate ours nobody comes through any more.
+    g.do({ t: 'phase', node: second.nodes[0]!.id, to: 'front' }); g.war.convoys = []; const left = g.war.budget[at]!; g.pass(2 * HOUR, { online: 1 }); expect(g.war.convoys.filter((o) => landOf(o.from) === second.id && landOf(o.via.at(-1)!) === first.id && !o.hostile)).toEqual([]); expect(g.war.budget[at]!).toBeLessThanOrEqual(left);
+  });
+  it('what lies far behind still feeds the front, although nobody sees a wagon there', () => {
+    const g = game(3, ROW); all(g, first, 'pacified'); all(g, second, 'pacified'); for (const l of [first, second]) g.war.lands[l.id]!.wonAt = g.war.now; g.do({ t: 'phase', node: third.nodes[0]!.id, to: 'front' });
+    g.pass(10 * HOUR, { online: 1, near: { [third.nodes[0]!.id]: 1 } }, 20_000); expect([mode(g, first), mode(g, second), mode(g, third)]).toEqual(['rest', 'rest', 'war']);
+    // Only wagons that go through a gate to the front are on the road, and what they bring grows two lands away.
+    const from = new Set(said(g, 'supplied').flatMap((n) => (n.t === 'supplied' ? [n.from] : []))); expect([...from].filter((id) => landOf(id) !== third.id)).toEqual([seat(second)]); expect(Object.keys(g.war.nodes[third.nodes[0]!.id].goods).length).toBeGreaterThan(3);
+  });
+  it('whoever still sits in a land whose main place has fallen runs away by and by, and nobody marches out of it', () => {
+    const g = game(4, ROW), left = first.nodes[3]!.id; for (const n of first.nodes) if (n.id !== left) g.do({ t: 'phase', node: n.id, to: 'front' }); g.war.lands[first.id]!.wonAt = g.war.now;
+    g.pass(6 * HOUR, { online: 1 }); expect(g.war.budget[left]!).toBeLessThan(8); expect(said(g, 'marching').filter((n) => n.t === 'marching' && landOf(n.from) === first.id)).toEqual([]);
+  });
+  it('a week of it: without anybody nothing moves; one gets on slowly, six and twenty go through', () => {
+    const none = play(0, [0, 0], 7, 1, ROW); expect(none.ours.every((n) => n === 1)).toBe(true); expect(ROW.lands.map((l) => mode(none, l))).toEqual(['war', 'far', 'far']);
+    for (const [people, hours, first_, least] of [[1, [19, 22], 14, 1], [6, [19, 22], 5, 2], [20, [18, 23], 4, 2]] as const) {
+      const g = play(people, hours, people === 1 ? 14 : 7, 1, ROW), won = said(g, 'won').map((n) => n.at / HOUR / 24);
+      expect(won.length, `${people}`).toBeGreaterThanOrEqual(least); expect(won[0]!, `${people}`).toBeLessThan(first_); expect(won[0]!, `${people}`).toBeGreaterThan(1);
+      expect(mode(g, first), `${people}`).toBe('rest');
+      for (const n of said(g, 'lost')) { const c = (n.at / HOUR) % 24; expect(c >= hours[0] && c <= hours[1] + 0.01).toBe(true); }
+    }
+  }, 120_000);
+  it('comes back from paper as it was, also when there is one land more than last time', () => {
+    const g = game(5, ROW); all(g, first, 'front'); g.war.lands[first.id]!.wonAt = g.war.now; g.pass(20 * MIN, { online: 2 });
+    const c = JSON.parse(JSON.stringify(changeOf(g.war, null, []))) as ReturnType<typeof changeOf>, saved = { lands: c.lands, budget: c.budget, now: c.now, next: c.next, nodes: c.nodes!, convoys: [...c.convoys!], more: c.more! };
+    expect({ ...warFrom(ROW, saved), online: 2 }).toEqual(g.war);
+    const old = game(6); all(old, FIELD.lands[0]!, 'front'); old.pass(MIN); const p = JSON.parse(JSON.stringify(changeOf(old.war, null, []))) as ReturnType<typeof changeOf>, grown = warFrom(ROW, { lands: p.lands, budget: p.budget, now: p.now, next: p.next, nodes: p.nodes!, convoys: [...p.convoys!], more: p.more! });
+    expect(mode({ ...old, war: advance(ROW, grown, { now: grown.now + 1000, online: 1 }).war }, second)).toBe('war'); expect(isOurs(grown.nodes[seat(first)])).toBe(true); expect(grown.nodes[third.nodes[2]!.id].phase).toBe('enemy');
+  });
 });

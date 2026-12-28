@@ -37,6 +37,7 @@ export interface WaysideDef { a: NodeId; b: NodeId; kind: string; s?: number }
 export interface LandDef {
   id: LandId; name: string; /** One line that somebody says about it. */ blurb: string;
   /** Whose land it is: what one calls them. */ people: string;
+  /** Levels of theirs by ring; without it as in the first land. */ levels?: readonly [number, number, number, number, number]; /** How ready they are when nobody has woken them yet, as a tier of alert. */ least?: 0 | 1 | 2 | 3;
   nodes: readonly NodeDef[]; /** Between its own nodes. */ ways: readonly WayDef[]; wilds: readonly WildDef[]; wayside: readonly WaysideDef[];
   /** Ways out of it: `a` is a node of this land, `b` one of another. Told once, by the land that lies nearer to the portal. */ gates: readonly WayDef[];
 }
@@ -55,6 +56,12 @@ export interface NodeState {
 export type ConvoyKind = 'pioneers' | 'supply' | 'raiders' | 'warband' | 'siege';
 /** Whoever marches along ways: ours and theirs. */
 export interface Convoy { id: number; kind: ConvoyKind; from: NodeId; to: NodeId; /** Nodes still to come, the next first. */ via: readonly NodeId[]; /** Metres along the present way. */ at: number; mps: number; count: number; load: Partial<Record<Good, number>>; halted: boolean }
+/** `far`: the war has not come there yet, and nobody of ours stands next to it. `war`: the front runs in it or along its edge. `rest`: all of it is ours, and so is whatever lies next to it. */
+export type LandMode = 'far' | 'war' | 'rest';
 /** What concerns one land as a whole. */
-export interface LandState { /** 0 to 100: how much they have understood there. */ alert: number; /** Since when its main place is ours. */ wonAt: number | null }
+export interface LandState {
+  /** 0 to 100: how much they have understood there. */ alert: number; /** Since when its main place is ours. */ wonAt: number | null;
+  mode: LandMode; /** Since when it has been so. */ since: number;
+  /** When it was last reckoned: lands without a front are looked at once a minute. */ tendedAt: number; /** From when on the next column may come to it out of the land ahead. */ columnAt: number;
+}
 export interface WarState { nodes: Record<NodeId, NodeState>; lands: Record<LandId, LandState>; convoys: Convoy[]; /** Troops left to the enemy, by node. */ budget: Partial<Record<NodeId, number>>; now: number; next: number }

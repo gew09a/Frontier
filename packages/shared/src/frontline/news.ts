@@ -1,5 +1,5 @@
-import { landDef, nodeOf } from './theatre.ts';
-import type { FrontPlan, LandId, NodeId, PlotKind } from './types.ts';
+import { aheadOf, landDef, nodeOf } from './theatre.ts';
+import type { FrontPlan, LandId, LandMode, NodeId, PlotKind } from './types.ts';
 
 /** What has happened, for whoever has to act on it or say it. */
 export type News =
@@ -9,7 +9,7 @@ export type News =
   | { t: 'loading'; node: NodeId; from: NodeId; ms: number } | { t: 'rolling'; node: NodeId; from: NodeId; convoy: number } | { t: 'arrived'; node: NodeId; convoy: number } | { t: 'front'; node: NodeId; fresh: boolean } | { t: 'pacified'; node: NodeId }
   | { t: 'ambush'; convoy: number; from: NodeId; to: NodeId; men: number; what: 'pioneers' | 'supply' } | { t: 'saved'; convoy: number; what: 'pioneers' | 'supply' } | { t: 'wagonLost'; convoy: number; what: 'pioneers' | 'supply'; to: NodeId } | { t: 'supplied'; node: NodeId; from: NodeId; convoy: number }
   | { t: 'marching'; from: NodeId; to: NodeId; men: number; convoy: number } | { t: 'waiting'; to: NodeId; men: number } | { t: 'beaten'; to: NodeId; convoy: number } | { t: 'lost'; node: NodeId } | { t: 'built'; node: NodeId; plot: PlotKind } | { t: 'grown'; node: NodeId; growth: number }
-  | { t: 'won'; land: LandId };
+  | { t: 'won'; land: LandId } /** What a land is from now on (LandMode). */ | { t: 'land'; land: LandId; mode: LandMode; was: LandMode };
 
 /** How loud it is: for everybody in a big line, for everybody as a notice, or only for those who are there. */
 export type Loud = 'all' | 'land' | 'near';
@@ -41,7 +41,9 @@ export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?:
     case 'lost': return { text: `${name(n.node)} is lost.`, loud: 'all', bad: true, place: n.node };
     case 'built': return { text: `${name(n.node)} has ${PLOT[n.plot]}.`, loud: 'near', place: n.node };
     case 'grown': return { text: n.growth >= 3 ? `${name(n.node)} is built of stone now.` : `${name(n.node)} has walls.`, loud: 'land', place: n.node };
-    case 'won': return { text: `${landDef(plan, n.land).name} is ours.`, loud: 'all' };
+    case 'won': { const next = aheadOf(plan, n.land).map((l) => l.name); return { text: `${landDef(plan, n.land).name} is ours.${next.length ? ` The road into ${next.join(' and ')} is open.` : ''}`, loud: 'all' }; }
+    // That the war has come into a new one everybody has heard already, when the one before it fell.
+    case 'land': return n.mode === 'far' || n.was === 'far' ? null : n.mode === 'rest' ? { text: `There is nobody left to fight in ${landDef(plan, n.land).name}, or next to it.`, loud: 'land' } : { text: `The war is back in ${landDef(plan, n.land).name}.`, loud: 'all', bad: true };
     case 'supplied': return null;
   }
 }

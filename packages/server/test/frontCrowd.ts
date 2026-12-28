@@ -1,39 +1,40 @@
-import { advance, deed, homeOf, idsOf, isOurs, linksOf, newWar, nodeOf, whyNotPlant, type Around, type Deed, type News, type NodeId, type War } from '@frontier/shared/frontline';
+import { advance, deed, depthOf, homeOf, idsOf, isOurs, linksOf, newWar, whyNotPlant, type Around, type Deed, type News, type NodeId, type War } from '@frontier/shared/frontline';
+import type { FrontPlan } from '@frontier/shared/frontline';
 import { FIELD } from './frontField.ts';
 
 /** The war by its rules alone: hours of it in milliseconds. */
 export const MIN = 60_000, HOUR = 60 * MIN;
 export interface Game { war: War; news: (News & { at: number })[]; pass(ms: number, a?: Omit<Around, 'now'>, step?: number): void; do(d: Deed): void }
-export function game(seed = 1): Game {
+export function game(seed = 1, plan: FrontPlan = FIELD): Game {
   const g: Game = {
-    war: newWar(FIELD, 0, seed), news: [],
-    pass(ms, a = { online: 1 }, step = 1000) { for (const end = g.war.now + ms; g.war.now < end;) { const r = advance(FIELD, g.war, { now: Math.min(end, g.war.now + step), ...a }); g.war = r.war; g.news.push(...r.news.map((n) => ({ ...n, at: g.war.now }))); } },
-    do(d) { const r = deed(FIELD, g.war, d); g.war = r.war; g.news.push(...r.news.map((n) => ({ ...n, at: g.war.now }))); },
+    war: newWar(plan, 0, seed), news: [],
+    pass(ms, a = { online: 1 }, step = 1000) { for (const end = g.war.now + ms; g.war.now < end;) { const r = advance(plan, g.war, { now: Math.min(end, g.war.now + step), ...a }); g.war = r.war; g.news.push(...r.news.map((n) => ({ ...n, at: g.war.now }))); } },
+    do(d) { const r = deed(plan, g.war, d); g.war = r.war; g.news.push(...r.news.map((n) => ({ ...n, at: g.war.now }))); },
   };
   return g;
 }
 export const said = (g: Game, t: News['t']): (News & { at: number })[] => g.news.filter((n) => n.t === t);
 
 /** People as numbers: so many who play from `from` to `to` o'clock. Each group of up to three does what needs doing most, takes its time to walk, and is no better than one is. */
-export function play(people: number, hours: readonly [number, number], days: number, seed: number): Game & { ours: number[]; taken: number; lost: number } {
-  const g = game(seed), ids = idsOf(FIELD), groups = Array.from({ length: Math.ceil(people / 3) }, () => ({ at: homeOf(FIELD).id, until: 0, /** With this convoy. */ with: 0, duel: null as NodeId | null })), ours: number[] = [], size = people / Math.max(1, groups.length);
+export function play(people: number, hours: readonly [number, number], days: number, seed: number, plan: FrontPlan = FIELD): Game & { ours: number[]; taken: number; lost: number } {
+  const g = game(seed, plan), ids = idsOf(plan), groups = Array.from({ length: Math.ceil(people / 3) }, () => ({ at: homeOf(plan).id, until: 0, /** With this convoy. */ with: 0, duel: null as NodeId | null })), ours: number[] = [], size = people / Math.max(1, groups.length);
   let next = 0;
   for (const end = days * 24 * HOUR; g.war.now < end;) {
     const clock = (g.war.now / HOUR) % 24, on = people > 0 && clock >= hours[0] && clock < hours[1], step = on ? 5000 : 20_000;
     if (on) for (const q of groups) {
       if (g.war.now < q.until) continue;
-      const near = (id: NodeId): number => (id === q.at ? 0 : linksOf(FIELD, q.at).some((l) => l.to === id) ? 1.5 : 4) * MIN;
+      const near = (id: NodeId): number => (id === q.at ? 0 : linksOf(plan, q.at).some((l) => l.to === id) ? 1.5 : 4) * MIN;
       const go = (id: NodeId): boolean => { if (q.at === id) return false; q.until = g.war.now + near(id); q.at = id; return true; };
       const beset = ids.find((id) => g.war.nodes[id].contest?.planted);
       if (beset) { if (go(beset)) continue; if (g.war.nodes[beset].contest!.left >= 1) for (let k = 0; k < size / 2 + 0.5; k++) g.do({ t: 'foe', node: beset }); q.until = g.war.now + 11_000; continue; }
-      const plant = ids.find((id) => g.war.nodes[id].phase === 'contested' && whyNotPlant(FIELD, g.war, id) === null);
+      const plant = ids.find((id) => g.war.nodes[id].phase === 'contested' && whyNotPlant(plan, g.war, id) === null);
       if (plant) { if (!go(plant)) { g.do({ t: 'plant', node: plant }); q.until = g.war.now + 5000; } continue; }
       // One group walks with the pioneers.
       const cart = g.war.convoys.find((c) => c.kind === 'pioneers' && (q.with === c.id || !groups.some((o) => o.with === c.id)));
       if (cart) { q.with = cart.id; q.at = cart.from; if (cart.ambush?.out && cart.ambush.men >= 1) for (let k = 0; k < size / 2; k++) g.do({ t: 'raider', convoy: cart.id }); q.until = g.war.now + 9000; if (cart.at > cart.length - 40) { q.at = cart.to; q.with = 0; } continue; }
       q.with = 0;
       if (q.duel) { if (g.war.nodes[q.duel].captain === 'out') g.do({ t: 'captain', node: q.duel }); q.duel = null; q.until = g.war.now + 20_000; continue; }
-      const target = ids.filter((id) => g.war.nodes[id].phase === 'enemy' && linksOf(FIELD, id).some((l) => isOurs(g.war.nodes[l.to]))).sort((a, b) => nodeOf(FIELD, a).ring - nodeOf(FIELD, b).ring || g.war.nodes[b].weak - g.war.nodes[a].weak)[0];
+      const target = ids.filter((id) => g.war.nodes[id].phase === 'enemy' && linksOf(plan, id).some((l) => isOurs(g.war.nodes[l.to]))).sort((a, b) => depthOf(plan, a) - depthOf(plan, b) || g.war.nodes[b].weak - g.war.nodes[a].weak)[0];
       if (!target || go(target)) continue;
       const n = g.war.nodes[target], camp = n.camps.findIndex((c) => c.men > 0);
       if (n.captain === 'out') { q.duel = target; q.until = g.war.now + 30_000 + 120_000 / size; continue; }
@@ -46,7 +47,7 @@ export function play(people: number, hours: readonly [number, number], days: num
     const wagons: Record<number, { foes: number; friends: number }> = {}; for (const c of g.war.convoys) if (c.ambush?.out && groups.some((q) => q.with === c.id)) wagons[c.id] = { foes: Math.min(6, Math.ceil(c.ambush.men)), friends: size };
     g.pass(step, { online: on ? people : 0, near, acted, wagons }, step);
     if (g.war.now >= next) { next += HOUR; ours.push(ids.filter((id) => isOurs(g.war.nodes[id])).length); }
-    if (FIELD.lands.every((l) => g.war.lands[l.id]!.wonAt !== null)) break;
+    if (plan.lands.every((l) => g.war.lands[l.id]!.wonAt !== null)) break;
   }
   return Object.assign(g, { ours, taken: said(g, 'front').filter((n) => n.t === 'front' && n.fresh).length, lost: said(g, 'lost').length });
 }

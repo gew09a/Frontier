@@ -1,11 +1,12 @@
+import { pow } from '../exact.ts';
 import { forget, stirUp, tierAt } from './alert.ts';
 import { between, roll } from './dice.ts';
 import type { News } from './news.ts';
-import { leftToGo, linkBetween, linksOf, roadsTo, route } from './paths.ts';
+import { leftToGo, linkBetween, linksOf, roadsFrom, route } from './paths.ts';
 import { alertIn, campMen, copyWar, isOurs, isWon, type ConvoyWar, type NodeWar, type War } from './state.ts';
-import { idsOf, isSeat, nodeOf } from './theatre.ts';
+import { aheadOf, idsOf, isSeat, landDef, nodeOf } from './theatre.ts';
 import { WAR, growthOf } from './tuning.ts';
-import { landOf, type FrontPlan, type Good, type LandId, type NodeId, type PlotKind } from './types.ts';
+import { landOf, type FrontPlan, type Good, type LandDef, type LandId, type LandMode, type NodeId, type PlotKind } from './types.ts';
 
 /**
  * The war by rules alone (docs/FRONTLINE.md). `advance` lets time pass, `deed` is what somebody has done; both give a
@@ -20,24 +21,44 @@ export interface Around {
   /** Convoys that stand still because somebody is fighting there. */ held?: ReadonlySet<number>;
 }
 export interface After { war: War; news: News[] }
-interface Step { plan: FrontPlan; w: War; now: number; dt: number; a: Around; news: News[] }
+interface Step { plan: FrontPlan; w: War; now: number; dt: number; a: Around; news: News[]; /** Roads from every node to the nearest one that is not ours; reckoned when somebody asks. */ far?: Map<NodeId, number> }
+/** Metres are for wagons; a front is counted in roads, through gates as through anything else. */
+const farAt = (s: Step, id: NodeId): number => (s.far ??= roadsFrom(s.plan, (o) => !isOurs(s.w.nodes[o]))).get(id) ?? Infinity;
 
-/** Longest piece of time that is reckoned in one go. */
-const SLICE = 5000;
+/** Longest piece of time that is reckoned in one go; and while nobody is on, nobody marches and nothing is fought over. */
+const SLICE = 5000, ASLEEP = 30_000;
 export function advance(plan: FrontPlan, war: War, a: Around): After {
   const w = copyWar(war), news: News[] = [];
   if (a.online > 0 !== w.online > 0) w.onlineSince = a.now;
   w.online = a.online;
   while (w.now < a.now) {
-    const dt = Math.min(SLICE, a.now - w.now), s: Step = { plan, w, now: w.now + dt, dt, a, news };
+    const still = a.online === 0 && w.convoys.every((c) => c.halted) && !idsOf(plan).some((id) => w.nodes[id].contest), dt = Math.min(still ? ASLEEP : SLICE, a.now - w.now), s: Step = { plan, w, now: w.now + dt, dt, a, news };
     w.now = s.now;
-    forget(plan, w, dt);
-    for (const id of idsOf(plan)) tend(s, id);
+    for (const l of plan.lands) tendLand(s, l);
     for (const c of [...w.convoys]) march(s, c);
     if (w.now >= w.next) { w.next = w.now + 60_000; if (plan.lands.some((l) => !isWon(w, l.id))) { reinforce(s); attack(s); } }
   }
   return { war: w, news };
 }
+
+// ── A land, once a step, or once a minute where there is no front ───────────────
+
+/** What the front makes of a land. */
+export function modeOf(plan: FrontPlan, w: War, land: LandDef): LandMode {
+  const near = land.nodes.flatMap((n) => linksOf(plan, n.id)).filter((l) => landOf(l.to) !== land.id), ours = land.nodes.filter((n) => isOurs(w.nodes[n.id])).length;
+  if (ours === land.nodes.length && near.every((l) => isOurs(w.nodes[l.to]))) return 'rest';
+  return ours === 0 && land.nodes.every((n) => w.nodes[n.id].phase === 'enemy') && !near.some((l) => isOurs(w.nodes[l.to])) ? 'far' : 'war';
+}
+function tendLand(s: Step, l: LandDef): void {
+  const { w, now, plan } = s, q = w.lands[l.id]!, mode = modeOf(plan, w, l);
+  if (mode !== q.mode) { s.news.push({ t: 'land', land: l.id, mode, was: q.mode }); q.mode = mode; q.since = now; } else if (mode !== 'war' && now - q.tendedAt < WAR.lands.look) return;
+  const dt = Math.max(s.dt, now - q.tendedAt), t: Step = dt === s.dt ? s : { ...s, dt };
+  q.tendedAt = now;
+  forget(l, w, dt);
+  for (const n of l.nodes) tend(t, n.id);
+}
+/** Somebody is there. */
+const seenIn = (s: Step, land: LandId): boolean => landDef(s.plan, land).nodes.some((n) => (s.a.near?.[n.id] ?? 0) > 0);
 
 // ── A node, once a step ─────────────────────────────────────────────────────────
 
@@ -61,7 +82,10 @@ export function stillStand(plan: FrontPlan, w: War, id: NodeId): number { const 
 /** While nobody bothers them they come back, as long as there is anybody left who could. */
 function theirs(s: Step, id: NodeId, n: NodeWar): void {
   const { w, now, dt } = s, ring = ringOf(s, id), people = s.a.near?.[id] ?? 0, have = w.budget[id] ?? 0;
-  if (seatAt(s, id)) w.budget[id] = Math.min(WAR.troops.most[ring]!, have + (WAR.troops.perHour * dt) / 3_600_000);
+  if (isWon(w, landOf(id))) w.budget[id] = have * pow(0.5, dt / WAR.troops.runs);
+  else if (w.lands[landOf(id)]!.mode === 'far') w.budget[id] = Math.min(WAR.troops.most[ring]!, have + (WAR.troops.most[ring]! * dt) / WAR.troops.mends);
+  // Behind the last land we know of there is more of their country; everywhere else whoever comes has to march (reinforce).
+  else if (seatAt(s, id) && aheadOf(s.plan, landOf(id)).length === 0) w.budget[id] = Math.min(WAR.troops.most[ring]!, have + (WAR.troops.perHour * dt) / 3_600_000);
   // People go in groups: half of those who are on are thought to come here.
   const quiet = now - n.stirredAt > WAR.camp.rallyAfter, full = Math.round(campMen(ring, tierAt(s.plan, w, id), 1 + (Math.max(1, w.online) - 1) / 2) * fedBy(s.plan, w, id));
   callOut(s, id, n);
@@ -78,7 +102,8 @@ function theirs(s: Step, id: NodeId, n: NodeWar): void {
   weigh(n);
   if (n.captain === 'out' && ((n.until !== null && now >= n.until) || (quiet && n.weak < 0.6 && people === 0))) { n.captain = 'hidden'; n.until = null; for (const c of n.camps) c.men = Math.max(c.men, Math.ceil(c.full / 2)); weigh(n); s.news.push({ t: 'rallied', node: id }); }
 }
-const doors = (plan: FrontPlan, id: NodeId): NodeId[] => linksOf(plan, id).map((l) => l.to);
+/** The places before a main place: those of its own land one has to go through. */
+const doors = (plan: FrontPlan, id: NodeId): NodeId[] => linksOf(plan, id).map((l) => l.to).filter((o) => landOf(o) === landOf(id));
 const fedBy = (plan: FrontPlan, w: War, id: NodeId): number => (isSeat(nodeOf(plan, id)) ? 1 + doors(plan, id).filter((o) => !isOurs(w.nodes[o])).length * WAR.keep.fed : 1);
 /** Why he stays inside although his camps are down; null: he comes. */
 export function whyInside(plan: FrontPlan, w: War, id: NodeId): 'fed' | 'rams' | 'men' | null {
@@ -154,6 +179,8 @@ function lose(s: Step, id: NodeId, n: NodeWar): void {
   w.restUntil = Math.max(w.restUntil, now + 2 * restFor(w));
   // They have what they wanted, and grow easy for a while.
   w.lands[landOf(id)]!.alert *= 0.8; n.alert *= 0.6;
+  // Their main place is theirs again, and so is the war in that land.
+  if (seatAt(s, id)) w.lands[landOf(id)]!.wonAt = null;
   s.news.push({ t: 'lost', node: id });
 }
 
@@ -212,10 +239,12 @@ function ours(s: Step, id: NodeId, n: NodeWar): void {
   n.garrison = n.garrison < most ? Math.min(most, n.garrison + dt / WAR.garrison.each) : Math.max(most, n.garrison - dt / WAR.garrison.each);
   build(s, id, n, dt);
   // How far the war is from here.
-  const far = roadsTo(plan, id, (o) => !isOurs(w.nodes[o]));
+  const far = farAt(s, id);
   if (far >= 2) { n.calmSince ??= now; if (n.phase === 'front' && now - n.calmSince >= WAR.calm) { n.phase = 'pacified'; n.since = now; s.news.push({ t: 'pacified', node: id }); } }
   else { n.calmSince = null; if (n.phase === 'pacified') { n.phase = 'front'; n.since = now; s.news.push({ t: 'front', node: id, fresh: false }); } }
-  if (w.online > 0 && now >= n.supplyAt) { n.supplyAt = now + between(w, WAR.supply.least, WAR.supply.most); supply(s, id, n); }
+  const quiet = w.lands[landOf(id)]!.mode === 'rest' && !seenIn(s, landOf(id));
+  if (quiet) drift(s, id, n);
+  if (w.online > 0 && now >= n.supplyAt) { n.supplyAt = now + between(w, WAR.supply.least, WAR.supply.most); supply(s, id, n, quiet); }
 }
 function build(s: Step, id: NodeId, n: NodeWar, ms: number): void {
   const next = WAR.order.find((k) => (n.plots[k] ?? 0) < 1);
@@ -229,15 +258,23 @@ function build(s: Step, id: NodeId, n: NodeWar, ms: number): void {
   const g = Math.max(n.growth, land < WAR.portal.walls ? 1 : ripe) as NodeWar['growth'];
   if (g > n.growth) { if (g === 3) spend(n.goods, WAR.stone.goods); n.growth = g; s.news.push({ t: 'grown', node: id, growth: g }); }
 }
-/** Its own good to whoever of ours has least of it, two roads away at most. */
-function supply(s: Step, id: NodeId, n: NodeWar): void {
-  const { w, plan } = s, good = nodeOf(plan, id).good, have = n.goods[good] ?? 0, ok = (o: NodeId): boolean => isOurs(w.nodes[o]) && w.nodes[o].phase !== 'contested';
-  if (have < WAR.supply.load) return;
-  const to = idsOf(plan).filter((o) => o !== id && ok(o)).map((o) => ({ o, way: route(plan, id, o, ok) })).filter((q) => q.way && q.way.length <= 2 && q.way.every(ok))
-    .sort((a, b) => (w.nodes[a.o].goods[good] ?? 0) + total(w.nodes[a.o].goods) * 0.3 + a.way!.length * 4 - ((w.nodes[b.o].goods[good] ?? 0) + total(w.nodes[b.o].goods) * 0.3 + b.way!.length * 4))[0];
+/** In a land at rest nobody needs to see every wagon: what a place has too much of is one road nearer to the front after a while. So what lies far behind still feeds it, through any number of lands. */
+function drift(s: Step, id: NodeId, n: NodeWar): void {
+  const { w, plan, dt } = s, to = linksOf(plan, id).map((l) => l.to).filter((o) => w.lands[landOf(o)]!.mode === 'rest' && farAt(s, o) < farAt(s, id)).sort((a, b) => total(w.nodes[a].goods) - total(w.nodes[b].goods))[0];
   if (!to) return;
-  n.goods[good] = have - WAR.supply.load;
-  layAmbush(s, send(s, { kind: 'supply', ours: true, from: id, via: to.way!, count: 1, guard: WAR.guard.supply + (n.growth >= 2 ? WAR.guard.walls : 0), load: { [good]: WAR.supply.load }, hostile: false }), 1);
+  const there = w.nodes[to].goods;
+  for (const g of Object.keys(n.goods) as Good[]) { const much = Math.min(dt / WAR.lands.drift, Math.max(0, n.goods[g]! - WAR.lands.keep), Math.max(0, WAR.goods.most - (there[g] ?? 0))); n.goods[g]! -= much; there[g] = (there[g] ?? 0) + much; }
+}
+/** Its own good to whoever of ours has least of it, two roads away at most; through a gate whatever is wanted most on the other side. `through`: only that. */
+function supply(s: Step, id: NodeId, n: NodeWar, through: boolean): void {
+  const { w, plan } = s, own = nodeOf(plan, id).good, ok = (o: NodeId): boolean => isOurs(w.nodes[o]) && w.nodes[o].phase !== 'contested', abroad = (o: NodeId): boolean => landOf(o) !== landOf(id);
+  const wants = (o: NodeId, g: Good): number => (w.nodes[o].goods[g] ?? 0) + total(w.nodes[o].goods) * 0.3;
+  const goodFor = (o: NodeId): Good | null => { const has = (Object.keys(n.goods) as Good[]).filter((g) => n.goods[g]! >= WAR.supply.load && (g === own || abroad(o))); return has.sort((a, b) => wants(o, a) - wants(o, b))[0] ?? null; };
+  const to = idsOf(plan).filter((o) => o !== id && ok(o) && (!through || (abroad(o) && w.lands[landOf(o)]!.mode === 'war'))).map((o) => ({ o, good: goodFor(o), way: route(plan, id, o, ok) })).filter((q) => q.good && q.way && q.way.length <= 2 && q.way.every(ok))
+    .sort((a, b) => wants(a.o, a.good!) + a.way!.length * 4 - (wants(b.o, b.good!) + b.way!.length * 4))[0];
+  if (!to) return;
+  n.goods[to.good!]! -= WAR.supply.load;
+  layAmbush(s, send(s, { kind: 'supply', ours: true, from: id, via: to.way!, count: 1, guard: WAR.guard.supply + (n.growth >= 2 ? WAR.guard.walls : 0), load: { [to.good!]: WAR.supply.load }, hostile: false }), 1);
 }
 
 // ── On the road ─────────────────────────────────────────────────────────────────
@@ -315,19 +352,35 @@ function withdraw(s: Step, id: NodeId, n: NodeWar, men: number): void {
 
 // ── What the enemy decides, once a minute ───────────────────────────────────────
 
-/** Troops go where they are missing, along roads that are still theirs, and take as long as it takes. */
+/** Troops go where they are missing, along roads that are still theirs, and take as long as it takes. One party at a time in each land; what comes from outside comes to its main place first (feed). */
 function reinforce(s: Step): void {
   const { w, plan, now } = s;
-  if (w.convoys.some((c) => !c.ours && !c.hostile) || roll(w) > 60_000 / WAR.troops.every * 3) return;
-  const ok = (id: NodeId): boolean => w.nodes[id].phase === 'enemy' && !isWon(w, landOf(id)), most = (id: NodeId): number => WAR.troops.most[ringOf(s, id)]!;
-  const need = idsOf(plan).filter((id) => ok(id) && !seatAt(s, id) && (w.budget[id] ?? 0) < most(id) * WAR.troops.low && now - w.nodes[id].stirredAt > 2 * 60_000).sort((a, b) => (w.budget[a] ?? 0) / most(a) - (w.budget[b] ?? 0) / most(b))[0];
-  if (!need) return;
-  const from = idsOf(plan).filter((id) => ok(id) && id !== need && (w.budget[id] ?? 0) > most(id) * 0.5 && ringOf(s, id) > ringOf(s, need)).map((id) => ({ id, way: route(plan, id, need, ok) })).filter((q) => q.way).sort((a, b) => a.way!.length - b.way!.length)[0];
+  for (const land of plan.lands) {
+    const q = w.lands[land.id]!;
+    if (q.mode === 'war' && q.wonAt === null) feed(s, land, q);
+    if (q.mode !== 'war' || q.wonAt !== null || w.convoys.some((c) => !c.ours && !c.hostile && landOf(c.via.at(-1)!) === land.id && !isSeat(nodeOf(plan, c.via.at(-1)!))) || roll(w) > 60_000 / WAR.troops.every * 3) continue;
+    const ok = (id: NodeId): boolean => w.nodes[id].phase === 'enemy' && !isWon(w, landOf(id)), most = (id: NodeId): number => WAR.troops.most[ringOf(s, id)]!;
+    const need = land.nodes.map((n) => n.id).filter((id) => ok(id) && !seatAt(s, id) && (w.budget[id] ?? 0) < most(id) * WAR.troops.low && now - w.nodes[id].stirredAt > 2 * 60_000).sort((a, b) => (w.budget[a] ?? 0) / most(a) - (w.budget[b] ?? 0) / most(b))[0];
+    if (!need) continue;
+    const from = land.nodes.map((n) => n.id).filter((id) => ok(id) && id !== need && (w.budget[id] ?? 0) > most(id) * 0.5 && ringOf(s, id) > ringOf(s, need)).map((id) => ({ id, way: route(plan, id, need, ok) })).filter((o) => o.way).sort((a, b) => a.way!.length - b.way!.length)[0];
+    if (!from) continue;
+    const men = Math.min(WAR.troops.party, Math.floor(w.budget[from.id]! * 0.3));
+    if (men < 3) continue;
+    w.budget[from.id]! -= men;
+    send(s, { kind: 'warband', ours: false, from: from.id, via: from.way!, count: men, guard: 0, load: {}, hostile: false });
+  }
+}
+/** The main place of a land is fed out of the land ahead: a column in so long, on the road, where one can wait for it. As many in an hour as their own country sends to its last land. */
+function feed(s: Step, land: LandDef, q: War['lands'][LandId]): void {
+  const { w, plan, now } = s, seat = land.nodes.find(isSeat)?.id;
+  if (!seat || now < q.columnAt || w.nodes[seat].phase !== 'enemy' || w.budget[seat]! > WAR.troops.most[ringOf(s, seat)]! - WAR.troops.party) return;
+  const ahead = aheadOf(plan, land.id).filter((l) => !isWon(w, l.id)), ok = (id: NodeId): boolean => w.nodes[id].phase === 'enemy';
+  // Whoever has most to give, by a road that is still theirs all the way.
+  const from = ahead.flatMap((l) => l.nodes).filter((n) => ok(n.id) && w.budget[n.id]! >= WAR.troops.party * 1.5).sort((a, b) => w.budget[b.id]! - w.budget[a.id]!).map((n) => ({ id: n.id, way: route(plan, n.id, seat, ok) })).find((o) => o.way);
   if (!from) return;
-  const men = Math.min(WAR.troops.party, Math.floor(w.budget[from.id]! * 0.3));
-  if (men < 3) return;
-  w.budget[from.id]! -= men;
-  send(s, { kind: 'warband', ours: false, from: from.id, via: from.way!, count: men, guard: 0, load: {}, hostile: false });
+  w.budget[from.id]! -= WAR.troops.party;
+  q.columnAt = now + (WAR.troops.party / WAR.troops.perHour) * 3_600_000;
+  send(s, { kind: 'warband', ours: false, from: from.id, via: from.way!, count: WAR.troops.party, guard: 0, load: {}, hostile: false });
 }
 /** They come for what is next to them. */
 function attack(s: Step): void {
