@@ -103,6 +103,7 @@ export const BANK = {
   plunge: def(D.plunge, 1.1, -13, 3, { takes: 2 }), surfacing: def(D.surfacing, 0.8, -18, 3, { takes: 2 }), stroke_top: def(D.strokeTop, 0.5, -24, 1), stroke_under: def(D.strokeUnder, 0.65, -23, 1), exhale: def(D.exhale, 0.95, -24, 1),
   deep_water: def(D.deepWater, 14, -21, 2, { takes: 1, loop: 1.4, bus: 'ambience' }),
   hall_air: def(I.hallAir, 12, -27, 1, { takes: 1, loop: 1.5, bus: 'ambience' }), rain_in: def(I.rainIn, 9, -27, 1, { takes: 1, loop: 1, bus: 'ambience' }), water_in: def(I.waterIn, 10, -27, 1, { takes: 1, loop: 1.2, bus: 'ambience' }), dread: def(I.dread, 10, -19, 2, { takes: 1, loop: 0.6, bus: 'ambience' }),
+  horn_call: def(I.hornCall, 2.5, -14.5, 5, { takes: 2, reach: 44 }), alarm_bell: def(I.alarmBell, 3.2, -12.5, 5, { takes: 2, reach: 48 }), man_calls: def(I.manCalls, 1.5, -13.5, 5, { reach: 30 }),
   toll: def(I.toll, 4.6, -12, 5, { takes: 2, reach: 40 }), gate_iron: def(I.gateIron, 1.3, -13, 4, { takes: 2, reach: 22 }), gate_stone: def(I.gateStone, 1.9, -14, 4, { takes: 2, reach: 22 }), lever_throw: def(I.leverThrow, 0.7, -16, 3, { takes: 2 }), water_rush: def(I.waterRush, 4.4, -13, 4, { takes: 2, reach: 30 }),
   jet_hiss: def(I.jetHiss, 0.95, -19, 2, { takes: 3, reach: 9 }), barrel_roll: def(I.barrelRoll, 1.7, -17, 3, { takes: 3, reach: 14 }), bell_rest: def(I.bellRest, 5.2, -14, 5, one),
   wind: def(W.windLoop, 9, -30, 1, { takes: 1, loop: 1.2, bus: 'ambience' }), volcano: def(W.volcanoLoop, 11, -25, 1, { takes: 1, loop: 1.5, bus: 'ambience' }),
