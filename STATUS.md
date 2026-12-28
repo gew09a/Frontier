@@ -330,6 +330,12 @@ Measured on one machine without a graphics card, processor slowed down six times
 - **The Gap Gate** stands further along its road, and no soldier more than three levels above a page sees whoever follows its arrow.
 - **Known:** on Potato a gap beside one heap of rubble and some in the bed of the lake; five players need 73 minutes and more for the Abbey.
 
+**A second world on the start screen: "The Crossing" (M13, proof of concept), 2026-12-28, late afternoon.** The owner's design: a war for a new land, node by node. Frame, commands and what is missing: docs/FRONTLINE.md.
+- One launcher, one account, two worlds, characters apart. The second world is a second process of the same program with other data (`WORLD=frontline`), its tables in a schema of their own. `npm run dev`, `dev:embedded` and `sandbox` start both (`--one-world` for one); `npm start` and the Windows package only with `SECOND_WORLD=1`.
+- The Far Shore: about 3 by 2 km, nine nodes, 14 roads. Camps, captain, banner, three waves, wagons loaded, on the road and unpacked, outposts that grow, supply, raids, nodes lost again.
+- Strength comes from gear (as today's level 12 with a crude kit to today's 19 with the best), ranks 1 to 20 bring abilities; making, wear, two weapons for each class, weapons off the battlefield.
+- **Known:** nobody has played nodes 3 to 8 with real fights; no quests yet; dens, cache, ruin and rifts are places without a purpose; no war horn, no orders of the game master; never seen on a real graphics card or under Windows.
+
 **A second Claude may help (2026-12-26, evening).** `CLAUDE.md` sends whoever comes to the right page: `GUEST.md` for somebody who builds one closed piece in a private repository of its own (a dungeon first), `HANDOFF.md` for whoever goes on with the whole. `scripts/guest/check.mjs` sends back every change outside the piece, here and on GitHub (`.github/workflows/guest.yml`, on pull requests against `source`; it only reads). The dungeon bots play other dungeons too (`--hall=<id>`). Nothing in the game itself has changed.
 
 Known gaps in it:
