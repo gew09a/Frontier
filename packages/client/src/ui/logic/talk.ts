@@ -14,6 +14,8 @@ export function talkRows(offers: readonly { offer: TaleOffer; status: TaleStatus
   return [...answers.map((a): TalkRow => ({ t: 'answer', ...a })), ...tales.map((r, i) => ({ r, i })).sort((a, b) => ORDER.indexOf(a.r.status) - ORDER.indexOf(b.r.status) || a.i - b.i).map(({ r }) => r), ...services.map((what): TalkRow => ({ t: 'service', what }))];
 }
 
+/** Beside the button, as long as it is so: a line that flashes by is not read by somebody who is looking at the page. The server says the same. */
+export const BAG_FULL = 'Your bag is full. Make room for the reward first.';
 export const canAct = (s: TaleStatus): boolean => s === 'available' || s === 'ready';
 const talesOf = (rows: readonly TalkRow[]) => rows.filter((r) => r.t === 'tale');
 const hasService = (rows: readonly TalkRow[]): boolean => rows.some((r) => r.t === 'service');

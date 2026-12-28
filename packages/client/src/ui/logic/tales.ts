@@ -49,6 +49,8 @@ export function openLine(t: WireTale, d: TaleDef, at?: number): GoalLine {
 export function goalWhere(g: TaleGoal, d: TaleDef, c: ClassId): { name: string; band: string } {
   const hold = holdDef(holdOfGoal(g) ?? '');
   if (hold) return { name: hold.name, band: levelBand([hold.level, Math.min(50, hold.level + 1)]) };
+  // Who comes for it is as strong as the quest, whatever else lives there.
+  if (g.t === 'defend') return { name: PLACES[g.area].name, band: levelBand([g.level, g.level]) };
   if (g.t === 'find' && FINDS[g.id]) { const f = FINDS[g.id]!; return { name: f.name, band: levelBand([f.level, Math.min(50, f.level + 1)]) }; }
   const at: PlaceId = g.t === 'talk' ? PEOPLE[g.who ?? enderOf(d, c)].area : g.t === 'escort' ? g.to : 'area' in g ? g.area : PEOPLE[d.giver].area;
   return { name: PLACES[at].name, band: areaBand(at) };
@@ -94,8 +96,8 @@ const hasOrHad = (me: Pick<TaleLog, 'done' | 'log'>) => (id: string): boolean =>
 export const isOverMyHead = (t: { readonly d: Pick<TaleDef, 'level'>; readonly ready: boolean }, level: number): boolean => !t.ready && t.d.level >= level + 2;
 /** So many levels above it somebody alone can do what is meant for two and more; and a camp of the Host, with ten men and a captain in it, or a dungeon. */
 const ABOVE = 2, ABOVE_HOST = 4;
-/** Better with a friend, and I am alone: it waits in the log like what is over my head. Whoever wants to go all the same says so, and the arrow goes with him. */
-export const waitsForFriends = (t: { readonly d: Pick<TaleDef, 'level' | 'goals' | 'group'>; readonly ready: boolean }, level: number, alone: boolean): boolean => alone && !t.ready && level < t.d.level + (t.d.goals.some((g) => g.t === 'hold' || ('inside' in g && g.inside !== undefined)) ? ABOVE_HOST : (t.d.group ?? 1) > 1 ? ABOVE : -Infinity);
+/** Better with a friend, and I am alone: it waits in the log like what is over my head. Whoever wants to go all the same says so, and the arrow goes with him. A page of the thread is never put off for being hard: the story leads there. */
+export const waitsForFriends = (t: { readonly d: Pick<TaleDef, 'level' | 'goals' | 'group' | 'hard' | 'page'>; readonly ready: boolean }, level: number, alone: boolean): boolean => alone && !t.ready && level < t.d.level + (t.d.goals.some((g) => g.t === 'hold' || ('inside' in g && g.inside !== undefined)) ? ABOVE_HOST : (t.d.group ?? 1) > 1 || (t.d.hard && !t.d.page) ? ABOVE : -Infinity);
 /** The page of the bounds, or of the thread of this country, that somebody has ready for me, and who that is. Null: I have it already, or there is work to be done first. */
 export function openPage(me: TaleLog, level: number, country: RegionId | null = null): TaleDef | null {
   const pages = pagesOf(country); if (pages.length === 0) return null;

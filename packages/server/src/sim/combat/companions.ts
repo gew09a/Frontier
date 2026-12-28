@@ -5,7 +5,7 @@ import { forEach } from '../faults.ts';
 import { addEntity, removeEntity, type Zone, walks } from '../zone.ts';
 import { emitFire, launch } from './effects.ts';
 import type { Attacker, Payload } from './model.ts';
-import { canSee, edgeDistance, livingEnemy, snapshotAttacker } from './rules.ts';
+import { canSee, edgeDistance, livingEnemy, onLevel, snapshotAttacker } from './rules.ts';
 
 /**
  * Hounds. A companion follows its owner and bites whatever the owner is fighting, with a share of
@@ -29,8 +29,23 @@ const nameFor = (p: PlayerEntity): string => NAMES[hashString(p.name) % NAMES.le
 
 export const houndOf = (zone: Zone, p: PlayerEntity): NpcEntity | null => (p.self.pet === null ? null : zone.npcs.get(p.self.pet) ?? null);
 
+/** So much higher or lower than its owner a dog still stands beside him, on a stair or a slope. More is an edge. */
+const STEP_M = 1.6;
+/** Where heights count and there is an edge on that side: behind him, on the other side, close by, and at last where he stands himself. */
+const ELSEWHERE = [[Math.PI, HEEL_M], [Math.PI / 2, HEEL_M], [-Math.PI / 2, HEEL_M], [Math.PI, 0.8]] as const;
+
+/** Beside its owner, in this direction from him: on the bridge he stands on, and not in the water next to it. */
+function beside(zone: Zone, p: PlayerEntity, a: number, far: number = HEEL_M): { x: number; z: number } {
+  const { move } = p, world = zone.collision, at = (yaw: number, m: number): { x: number; z: number } => resolveCollisions(world, move.x + Math.sin(yaw) * m, move.z + Math.cos(yaw) * m, 0.4), first = at(a, far);
+  if (!world.floors) return first;
+  const y = world.height(move.x, move.z), firm = (q: { x: number; z: number }): boolean => Math.abs(world.height(q.x, q.z) - y) <= STEP_M;
+  if (firm(first)) return first;
+  for (const [turn, m] of ELSEWHERE) { const q = at(move.yaw + turn, m); if (firm(q)) return q; }
+  return { x: move.x, z: move.z };
+}
+
 function bring(zone: Zone, p: PlayerEntity, name: string, body: string, side: number, until: number): NpcEntity {
-  const a = p.move.yaw + (side * Math.PI) / 2 + Math.PI * 0.15 * side, at = resolveCollisions(zone.collision, p.move.x + Math.sin(a) * HEEL_M, p.move.z + Math.cos(a) * HEEL_M, 0.4);
+  const at = beside(zone, p, p.move.yaw + (side * Math.PI) / 2 + Math.PI * 0.15 * side);
   const e = createNpc(zone.nextId(), 'companion', name, null, at.x, at.z, p.move.yaw, zone.collision, { body, pack: { owner: p.id, until, side, busyUntil: 0 } });
   e.level = p.level;
   zone.companions.add(e.id);
@@ -61,7 +76,7 @@ function leave(zone: Zone, id: number): void {
 }
 
 function heel(zone: Zone, p: PlayerEntity, e: NpcEntity): void {
-  const a = p.move.yaw + (e.pack!.side * Math.PI) / 2, at = resolveCollisions(zone.collision, p.move.x + Math.sin(a) * HEEL_M, p.move.z + Math.cos(a) * HEEL_M, 0.4);
+  const at = beside(zone, p, p.move.yaw + (e.pack!.side * Math.PI) / 2);
   copyMoveState(createMoveState(at.x, at.z, p.move.yaw, zone.collision), e.move);
 }
 
@@ -125,7 +140,8 @@ function follow(zone: Zone, e: NpcEntity): void {
   let gx: number, gz: number, stop: number;
   if (foe) { gx = xFor(m.x, foe.move.x); gz = foe.move.z; stop = foe.radius + e.radius + BITE.reach * 0.55; } else {
     const a = p.move.yaw + (pack.side * Math.PI) / 2 + Math.PI * 0.18 * Math.sign(pack.side);
-    gx = px + Math.sin(a) * HEEL_M * Math.abs(pack.side); gz = p.move.z + Math.cos(a) * HEEL_M * Math.abs(pack.side); stop = 0.5;
+    if (zone.collision.floors) { const at = beside(zone, p, a, HEEL_M * Math.abs(pack.side)); gx = xFor(m.x, at.x); gz = at.z; } else { gx = px + Math.sin(a) * HEEL_M * Math.abs(pack.side); gz = p.move.z + Math.cos(a) * HEEL_M * Math.abs(pack.side); }
+    stop = 0.5;
   }
   const round = zone.dungeon ? null : caveWay(zone, m.x, m.z, foe ? foe.move.x : p.move.x, gz);
   if (round) { gx = round.x; gz = round.z; stop = 0.2; }
@@ -139,13 +155,14 @@ function follow(zone: Zone, e: NpcEntity): void {
   cmd.mx = go ? dx / d : 0; cmd.mz = go ? dz / d : 0; cmd.yaw = m.yaw;
   for (let i = 0; i < COMMANDS_PER_TICK; i++) stepMovement(m, cmd, speed, walks(zone, m.x), e.radius);
   e.spd = Math.hypot(trueDx(x0, m.x), m.z - z0) / DT;
-  // Behind a house, on the wrong side of a wall.
-  if (go && !foe && e.spd < 0.5 && away > 8) { if (zone.now - e.lastCombatAt > STUCK_MS) { heel(zone, p, e); e.lastCombatAt = zone.now; } } else e.lastCombatAt = zone.now;
+  // Behind a house, on the wrong side of a wall, or fallen off the bridge its owner stands on.
+  const below = foe ? !onLevel(zone, e, foe) && onLevel(zone, p, foe) : !onLevel(zone, e, p);
+  if (below || (go && !foe && e.spd < 0.5 && away > 8)) { if (zone.now - e.lastCombatAt > STUCK_MS) { heel(zone, p, e); e.lastCombatAt = zone.now; } } else e.lastCombatAt = zone.now;
   if (foe) bite(zone, p, e, foe);
 }
 
 function bite(zone: Zone, p: PlayerEntity, e: NpcEntity, foe: EnemyEntity): void {
-  if (zone.now < e.nextSwingAt || zone.now < e.pack!.busyUntil || edgeDistance(e, foe) > BITE.reach || !canSee(zone, e, foe)) return;
+  if (zone.now < e.nextSwingAt || zone.now < e.pack!.busyUntil || edgeDistance(e, foe) > BITE.reach || !onLevel(zone, e, foe) || !canSee(zone, e, foe)) return;
   const hitAt = zone.now + BITE.impactMs, due = e.nextSwingAt > zone.now - TICK_MS ? e.nextSwingAt : zone.now;
   e.nextSwingAt = due + BITE.everyMs / ((1 + talentMods(p.talents).pet.haste) * p.mods.petHaste);
   emitFire(zone, e, null, foe.id, hitAt);

@@ -1,11 +1,11 @@
-import { DUNGEONS, GOODS, MAX_ACTIVE_TALES, PEOPLE, TALES, dungeonFor, endOf, pageLine, taleGifts, worthOf, type ItemInstance, type PersonDef, type PersonId, type Service, type TaleAnswer, type TaleDef, type TaleOffer } from '@frontier/shared';
+import { DUNGEONS, GOODS, INVENTORY_SIZE, MAX_ACTIVE_TALES, PEOPLE, TALES, dungeonFor, endOf, pageLine, taleGifts, worthOf, type ItemInstance, type PersonDef, type PersonId, type Service, type TaleAnswer, type TaleDef, type TaleOffer } from '@frontier/shared';
 import { div, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { lessonRows } from '../logic/lessons.ts';
 import { junkOf } from '../logic/money.ts';
 import { countText, isErrand, openLine, taleStatus, type TaleStatus } from '../logic/tales.ts';
 import { waitText } from '../logic/quests.ts';
-import { canAct, favourite, firstPage, goOn, handInWords, hasHall, paragraphs, SERVICE_TEXT, talkRows, type TalkRow } from '../logic/talk.ts';
+import { canAct, BAG_FULL, favourite, firstPage, goOn, handInWords, hasHall, paragraphs, SERVICE_TEXT, talkRows, type TalkRow } from '../logic/talk.ts';
 import { coinRow } from '../parts/coins.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -120,6 +120,9 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     });
   };
 
+  /** Something to wear comes of it, and there is no place for it. */
+  const noRoom = (d: TaleDef): boolean => (state.inv?.bag.length ?? 0) >= INVENTORY_SIZE && taleGifts(d, state.classId ?? 'warrior').length > 0;
+
   // ── A page ──
   const drawPage = (d: TaleDef, s: TaleStatus) => {
     page.replaceChildren();
@@ -183,6 +186,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
       if (s === 'available' || s === 'past') button('Accept', 'btn--big', 'Enter', () => send('accept', d.id));
       else if (s === 'ready') {
         const w = handIn(d.id);
+        if (noRoom(d)) say(BAG_FULL).classList.add('is-line');
         button(w.main, 'btn--big', 'Enter', () => send('turnin', d.id, w.wears));
         if (w.plain) { page.querySelector('.offers__foot')!.classList.add('is-more'); button(w.plain, 'btn--plain', '', () => send('turnin', d.id)); }
       }
@@ -209,7 +213,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
     win.el.classList.toggle('is-waiting', waiting !== null);
     if (open === null || !d || !s) { shownPage = ''; drawHall(); return; }
     // What the page depends on. Anything else must not swap a button under the mouse.
-    const mine = state.tales.log.find((t) => t.id === d.id), key = [d.id, s, waiting !== null, hallBehind, mine?.parts.join() ?? '', d.rewards.gear || d.rewards.named ? Object.values(state.inv?.gear ?? {}).map((i) => i?.uid ?? '').join() : ''].join('|');
+    const mine = state.tales.log.find((t) => t.id === d.id), key = [d.id, s, waiting !== null, hallBehind, mine?.parts.join() ?? '', d.rewards.gear || d.rewards.named ? Object.values(state.inv?.gear ?? {}).map((i) => i?.uid ?? '').join() : '', s === 'ready' && noRoom(d)].join('|');
     if (key !== shownPage) { shownPage = key; drawPage(d, s); }
   };
   const back = (): boolean => {
