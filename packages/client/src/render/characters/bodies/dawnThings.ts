@@ -7,16 +7,20 @@ import { HERO_RIG } from './warrior.ts';
 
 /** What one runs after in Dawnreach, and what one carries: a letter in the wind, and a pot with the lid tied down. */
 const still = (extras: readonly ExtraBone[]): Pick<CharacterDefinition, 'rig' | 'anim' | 'rim' | 'rimStrength' | 'muzzle' | 'glows'> => { const rig: RigSpec = { ...HERO_RIG, extras }; return { rig, anim: stillAnims(rig, 600), rim: '#ffe9c4', rimStrength: 0.3, muzzle: { bone: 'root', at: [0, 1, 0.2] }, glows: [] }; };
-const paper: Paint = { c: '#efe6cf', v: 0.05, top: 0.1 }, fold: Paint = { c: '#d3c6a6', v: 0.06 }, wax: Paint = { c: '#8e2f2a', v: 0.08, top: 0.2 }, iron: Paint = { c: PAL.steelDark, v: 0.1, top: 0.2 }, string: Paint = { c: '#b9a272', v: 0.1 };
+const paper: Paint = { c: '#fbf5e4', v: 0.04, top: 0.1 }, fold: Paint = { c: '#d3c6a6', v: 0.06 }, wax: Paint = { c: '#8e2f2a', v: 0.08, top: 0.2 }, iron: Paint = { c: PAL.steelDark, v: 0.1, top: 0.2 }, string: Paint = { c: '#b9a272', v: 0.1 };
 
-/** Come open at one corner, and never quite lying down. Larger than a letter is, or nobody would see it in the grass. */
+/**
+ * Come open at one corner, and caught in the tips of the grass. Larger than a letter is, and stood up a little: lying down it was a name in
+ * the air and nothing under it, wherever the grass comes up to one's knees, and in Dawnreach it does so everywhere.
+ */
 export const looseLetter: CharacterDefinition = {
-  ...still([{ name: 'leaf', parent: 'root', pos: [-0.02, 0.1, 0.2], drive: { k: 'cloth', stiff: 6, lift: 0.5, back: 0, min: -0.2, max: 1.1, flutter: 2.4, wag: 0.14 } }]), height: 0.5, radius: 0.35,
+  ...still([{ name: 'leaf', parent: 'root', pos: [0, 1.02, 0.02], drive: { k: 'cloth', stiff: 6, lift: 0.5, back: 0, min: -0.5, max: 1.1, flutter: 2.4, wag: 0.2 } }]), height: 1.3, radius: 0.4,
   build(b) {
-    b.part('root', xf(block(0.62, 0.035, 0.42, {}), { p: [0, 0.09, 0], r: [0.1, 0.2, 0.05] }), paper);
-    b.part('root', join(tube([[-0.29, 0.115, -0.16], [0, 0.125, 0.04], [0.3, 0.12, -0.2]], [0.008, 0.008, 0.008], 4)), fold);
-    b.part('root', xf(loft([{ y: 0, r: 0.05 }, { y: 0.02, r: 0.045 }], { n: 7 }), { p: [0.02, 0.118, 0.03] }), wax);
-    b.part('leaf', xf(block(0.6, 0.02, 0.24, {}), { p: [0, 0.02, 0.12], r: [-0.25, 0.2, 0] }), paper);
+    const lean: [number, number, number] = [-0.62, 0.2, 0.09];
+    b.part('root', xf(block(0.84, 0.035, 0.58, {}), { p: [0, 0.82, 0], r: lean }), paper);
+    b.part('root', xf(join(tube([[-0.4, 0.03, -0.25], [0, 0.032, 0.05], [0.4, 0.03, -0.25]], [0.011, 0.011, 0.011], 4)), { p: [0, 0.82, 0], r: lean }), fold);
+    b.part('root', xf(loft([{ y: 0, r: 0.075 }, { y: 0.03, r: 0.065 }], { n: 7 }), { p: [0.01, 0.86, 0.05], r: lean }), wax);
+    b.part('leaf', xf(block(0.8, 0.022, 0.3, {}), { p: [0, 0.06, 0.1], r: [-1.05, 0.2, 0.05] }), paper);
   },
 };
 /** For forty-one. The lid is tied down with string, and there is a cloth round one handle. */
