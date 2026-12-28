@@ -1,0 +1,55 @@
+import type { FallPlan } from '../world/fall.ts';
+import type { Box3, Solid, V3 } from '../world/field.ts';
+import type { Mason } from '../world/mason.ts';
+import type { NicheWall } from '../world/niches.ts';
+import type { PagesPlan } from '../world/pages.ts';
+import type { RockPaint } from '../world/paint.ts';
+import type { DeadRows, RiverSky } from '../world/river.ts';
+import type { RockKind } from '../world/rock.ts';
+
+/**
+ * What a dungeon looks like beyond its data: everything nobody touches. One file for each dungeon in this folder; one that has none is drawn as
+ * dungeons always were. What people stand on, walk into and drown in comes from the shared data and is never written here.
+ */
+export type Rgb = readonly [number, number, number];
+export type Outline = readonly (readonly [x: number, z: number])[];
+
+export interface DistrictLook {
+  /** Light that is simply there: from above, from the sides, from below. Linear; 0.3 is a dim room, 0.7 a cloudy day. */
+  above: Rgb; beside: Rgb; below: Rgb;
+  /** The air, as one sees it far off (a colour of the screen), and how much of it there is for each metre: 0.003 one sees 300 m, 0.012 eighty. */
+  haze: string; thick: number;
+  /** Mist that lies on the ground: how thick, up to which height, and how fast it thins out over that. */
+  mist?: { thick: number; top: number; thins: number };
+}
+export interface LampLook { x: number; z: number; /** Over the ground there; or `at`, if it hangs somewhere else. */ up?: number; at?: number; hue: Rgb; /** How bright (1 a candle stand, 2 a brazier) and how many metres it reaches. */ k: number; reach: number; /** Trembles, and has a halo. */ flame?: number }
+/** A piece out of `pieces/` where no prop of the data stands. */
+export interface GreatLook { kind: string; x: number; z: number; /** Height of its foot; the ground there if left out. */ y?: number; yaw?: number; s?: number; v?: number }
+
+/** Something built by hand for this one place, with the mason's tools (world/mason.ts, gothic.ts, hall.ts); and what of it keeps off light, roughly. */
+export interface Work { name: string; /** What the wet has done to it: much, or little. */ paint: 'wet' | 'dry'; make: (m: Mason) => void; /** From so many metres on it is made a second time, by a mason who leaves the small things out (70). */ lod?: number; solids?: readonly { solid: Solid; box: Box3 }[] }
+
+export interface Look {
+  /** Light and air by the word in RoomDef.district. The first one holds for whoever has none. */
+  districts: Readonly<Record<string, DistrictLook>>;
+  rock: { kind: RockKind; paint: RockPaint; seed: number; /** Metres between two points: 1 fine, 1.5 for what is large. */ cell: number };
+  /** Air that no floor tells of: the valley over the water, a shaft, the space round a tower. Rooms are air by themselves. `lean`: how far its walls come forward and draw back. */
+  hollows: readonly { shape: Outline; floor: number; top: number; lean?: number }[];
+  /** Floors stand on rock that falls away beside them so steeply, metres down for each metre out; and the bottom of the water. */
+  stands: { falls: number; bed: number };
+  mere?: { y: number; /** 0..1: how much of the picture is spent on what stands upside down in it. */ mirror: number };
+  sky?: Omit<RiverSky, 'dead'> & { dead?: Omit<DeadRows, 'inside'>; /** How strongly nets of light wander over the ground. */ nets: number;
+    /** It shivers from this place every so many seconds, and oftener once somebody has fallen. Everybody inside sees it at the same moment. */ toll?: { at: readonly [x: number, z: number]; every: number; then?: { boss: string; every: number } };
+    /** Whose end lays it still. */ still?: string };
+  falls?: readonly (FallPlan & { /** All of it while this pool stands as high as `full`, a few threads at `choked`. */ pool?: { id: string; full: number; choked: number } })[];
+  /** The one light with edges. */
+  key?: { dir: V3; hue: Rgb; mid: V3; half: number };
+  works?: readonly Work[];
+  niches?: readonly NicheWall[];
+  /** What drifts over all of it once somebody has fallen. */
+  pages?: PagesPlan & { boss: string };
+  /** Rooms whose walls and roofs are not made from the plan, because a piece or a work stands there. */
+  bare?: readonly string[];
+  lamps: readonly LampLook[];
+  great?: readonly GreatLook[];
+}

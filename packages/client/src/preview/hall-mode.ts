@@ -11,9 +11,13 @@ import { simulate, spawnUnit } from './simulate.ts';
 
 /**
  * Dungeon previews, seen as in the game: somebody stands there, the camera hangs behind.
- *   ?mode=hall&at=nave|crossing|...[&x=&z=][&yaw=deg][&d=7][&h=3][&pitch=-9][&hero=mage|0][&foes=a,b][&state=...]
+ *   ?mode=hall&at=nave|crossing|...[&x=&z=][&tier=under][&yaw=deg][&d=7][&h=3][&pitch=-9][&hero=mage|0][&foes=a,b][&state=...]
  * Asking for another view does not build anything again (see shoot.mjs).
  */
+/** The same for the abbey's valley: `&at=v:sight`. */
+const VALLEY: Record<string, readonly [number, number, number, number?, number?, number?]> = {
+  sight: [54.4, 83.6, 197, 7, 3.4, -4], down: [50, 88, 222, 6.5, 3.4, -20], vines: [-30, 106, 172, 7, 3.2, -6], hythe: [78, 30, 200, 7, 3, 7], way: [73, -16, 235, 7, 3, 8], back: [30, -41, 22, 6, 3, 8], street: [-20, 38, 95, 7, 3, 6], court: [28, -58, 200, 7, 3, 14], nave: [-40, -88, 90, 7, 3, 8], crossing: [6, -76, 120, 7, 3, 14], west: [-66, -90, 88, 7, 3, 16], choir: [47, -93, 100, 5, 3, 12], gallery: [-20, -71.6, 290, 6, 3, -6], rows: [-40, -136, 180, 7, 3, 2], lake: [-4, -198, 60, 7, 3, 2], over: [-10, 60, 180, 60, 48, -28],
+};
 /** x, z, yaw in degrees (0 = south, 90 = east, 180 = north), then camera distance, height over the feet and pitch. */
 const VIEWS: Record<string, readonly [number, number, number, number?, number?, number?]> = {
   porch: [0, 66, 180], porchback: [0, 58, 10], parlour: [14, 62, 80], cloister: [21.5, 49, 150], walk: [21, 47, 180], garth: [30, 44, 145], garth2: [36, 40, 180], refectory: [61, 34, 60], refectory2: [66, 50, 180], kitchen: [79, 42, 90], cellar: [89, 42, 90], cellar2: [104, 44, -100],
@@ -32,20 +36,24 @@ export function hallScene({ q, scene, camera, renderer }: EnvModeContext): void 
   let clock = 10, world: CollisionWorld | null = null;
 
   const look = (s: URLSearchParams): object => {
-    const num = (k: string, d: number) => Number(s.get(k) ?? d), v = VIEWS[s.get('at') ?? 'nave'] ?? VIEWS.nave!;
-    const x = num('x', v[0]), z = num('z', v[1]), yaw = (num('yaw', v[2]) * Math.PI) / 180, d = num('d', v[3] ?? 6.4), h = num('h', v[4] ?? 3.1), pitch = (num('pitch', v[5] ?? -10) * Math.PI) / 180, y = g.inside(x, z) ? g.height(x, z) : 0, dx = Math.sin(yaw), dz = Math.cos(yaw);
+    const num = (k: string, d: number) => Number(s.get(k) ?? d), v = (s.get('at')?.startsWith('v:') ? VALLEY[s.get('at')!.slice(2)] : VIEWS[s.get('at') ?? 'nave']) ?? VIEWS.nave!;
+    const x = num('x', v[0]), z = num('z', v[1]), yaw = (num('yaw', v[2]) * Math.PI) / 180, d = num('d', v[3] ?? 6.4), h = num('h', v[4] ?? 3.1), pitch = (num('pitch', v[5] ?? -10) * Math.PI) / 180, tier = g.tiers.find((t) => t.id === (s.get('tier') ?? (s.get('at') === 'v:gallery' ? 'high' : ''))) ?? g, y = tier.inside(x, z) ? tier.height(x, z) : 0, dx = Math.sin(yaw), dz = Math.cos(yaw);
     camera.fov = num('fov', 58); camera.near = 0.1; camera.far = 900;
     const cx = x - dx * d, cz = z - dz * d;
     camera.position.set(cx, y + h, cz);
     camera.lookAt(cx + dx * Math.cos(pitch), camera.position.y + Math.sin(pitch), cz + dz * Math.cos(pitch));
     camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     cast.clear(); cast.visible = true;
-    const put = (unit: string, px: number, pz: number, a: number) => { const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, 'idle', 0.3); u.object.position.set(px, g.height(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
+    const put = (unit: string, px: number, pz: number, a: number) => { const g = tier; const u = spawnUnit(unit, Math.round(px * 7 + pz)); simulate(u, unit, 'idle', 0.3); u.object.position.set(px, g.height(px, pz), pz); u.object.rotation.y = a; cast.add(u.object); };
     const hero = s.get('hero') ?? (h > 8 ? '0' : 'warrior');
     if (hero !== '0') { put(hero, x, z, yaw); updateSeeThrough(camera, x, y, z, 1); } else updateSeeThrough(camera, x, y, z, 0);
     if (s.has('foes')) s.get('foes')!.split(',').forEach((u, i) => { const px = x + dx * [6, 11, 17][i % 3]! + dz * (i % 3 - 1) * 3, pz = z + dz * [6, 11, 17][i % 3]! - dx * (i % 3 - 1) * 3; if (g.inside(px, pz)) put(u, px, pz, yaw + Math.PI); });
     focus.set(x, y, z);
     for (let t = 0; t < 7; t += 0.1) env.update(0.1, (clock += 0.1), focus, camera);
+    // Never from within the rock: it stops where there is no more air.
+    const air = env.closed?.(x, z)?.air, gap = { lo: 0, hi: 0 };
+    if (air && !s.has('orbit') && h < 20) for (let b = 0; b <= d; b += 0.2) { air({} as CollisionWorld, x - dx * b, z - dz * b, 0.25, gap); if (gap.lo > gap.hi) { const back = Math.max(0.6, b - 0.3); camera.position.set(x - dx * back, y + h, z - dz * back); break; } camera.position.y = Math.max(gap.lo, Math.min(gap.hi, y + h)); }
+    camera.updateMatrixWorld();
     fog.color.copy(env.mood.fog); fog.near = env.mood.fogNear; fog.far = env.mood.fogFar; scene.background = env.mood.fog; renderer.toneMappingExposure = env.mood.exposure;
     // &orbit: through the game's own camera, after a few steps on the spot. &was: through the one of before. `pitch` in radians then.
     if (s.has('orbit')) {

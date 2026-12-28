@@ -1,4 +1,4 @@
-# Dawnreach, 18 to 24
+# Dawnreach, 19 to 24
 
 **The question.** Who writes the soldiers' letters, and who would rather not know?
 
@@ -12,6 +12,29 @@ zone `frontier`), who believe an army is coming, and one of them has named itsel
 **What one knows at the end:** the clever people have paid to forget it and are quite honest now. The liar is one small clerk who
 could not bring himself to post 4,112 notices, and wrote letters instead. And the whole city knew. Nobody ever wrote back to ask
 when he was coming home. Each thought they were the only one, and were ashamed.
+
+## The thread: a letter for Tom Pole
+Everybody gets letters, and in three years nobody has written back to ask when he is coming home. Hester Pole has, one line. One carries it
+from hand to hand, everybody crosses out an address and puts another, and at the end Tom has it read to him.
+
+| address | level | tale | who, where |
+|---|---|---|---|
+| 1 | 19 | dear_tom | Hester, Fairlode, to Corporal Tarrant on the Muster Fields |
+| 2 | 19 | roll_call | Tarrant: at "Pole, Thomas" somebody answers from the north |
+| 3 | 19 | unstamped | Lark, the Letter Elm: none of them asks |
+| 4 | 20 | whistle | Annis, Long Quern, to Will in the Long Leave: forty-one came back |
+| 5 | 20 | home | Will, back to Long Quern (better_letters before it) |
+| 6 | 21 | spelled | Annis to Aubrey Thrip in Dawnhold: nobody has ever sent one back |
+| 7 | 21 | the_list | Thrip, the old Customs House: Pole, T., page thirty-one |
+| 8 | 22 | dark_beacon | Tobit Nayle to Ephraim Dole, Beacon Hill: they were told, from ten till five |
+| 9 | 23 | going_past | Tobias Harle, Aldercote, the Last Mile |
+| 10 | 23 | walls | Brother Lull, Saint Orrin's: "T. Powl" |
+| 11 | 23 | the_answer | Lull, to Tom, who is walked to where one sees his mother's lamp |
+| 12 | 24 | true_roll | Thrip to Hester, on the Muster Fields (sergeant before it) |
+| 13 | 24 | last_letter | Hester to Thrip |
+| 14 | 24 | still_open | Thrip to Lubin at Haysend: the one that has to be said (and there is the Highmarch, says Jonquil) |
+
+The work of a place is told when the page leads there; one camp of the Host at a time; boards on the second visit.
 
 ## Who wants what
 Aubrey Thrip (Letter Office): to be caught, by somebody kind. Hester Pole: one more letter, the one where he says goodbye.
