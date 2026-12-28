@@ -2,6 +2,7 @@ import { PEOPLE, PLACES, planOf, type PersonId, type PlaceId } from '@frontier/s
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { Piece } from '../../vale/pieces.ts';
 import { lay } from './lay.ts';
+import { MARCHPLAY } from './marchplay.ts';
 import { MARCHWORK } from './marchwork.ts';
 import { passing } from './passing.ts';
 import { squareOf, type P } from './road.ts';
@@ -23,7 +24,7 @@ const spot = lay('highmarch', ([
   ['forty_one', at('shaft_head'), hall('craghollow'), 0.5],
   ['lovely_quiet', hall('galehold'), at('gale_scarp'), 0.45], ['blue_left', hall('ring'), at('cairn_camp'), 0.5], ['good_tune', hall('ring'), at('ogre_ground'), 0.6], ['my_loft', at('clatter_falls'), hall('stanmoor'), 0.6],
   ['clean_spade', at('cairn_camp'), hall('galehold'), 0.5], ['folding_chair', at('shaft_head'), at('giants_chair'), 0.5], ['two_leads', hall('craghollow'), at('tips'), 0.5], ['off_a_stool', at('tips'), hall('ledders_bar'), 0.5],
-] as const).map(([id, from, to, k]) => ({ id, from, to, k, r: 70 })), () => MARCHWORK, true);
+] as const).map(([id, from, to, k]) => ({ id, from, to, k, r: 70 })), () => [...MARCHWORK, ...MARCHPLAY], true);
 
 // ── South of Stanmoor, where the song comes from ────────────────────────────────
 

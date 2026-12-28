@@ -88,4 +88,14 @@ const stone: CharacterDefinition = {
     b.part('root', join(xf(block(0.2, 0.12, 0.16), { p: [0.3, 0.44, 0.12], r: [0.3, 0.5, -0.5] }), xf(block(0.34, 0.035, 0.05), { p: [-0.1, 0.3, 0.255], r: [0, 0, 0.12] })), chip);
   },
 };
-export const CARRIED: Readonly<Record<string, CharacterDefinition>> = { carried_chair: chair, carried_door: door, rolled_barrel: barrel, creeping_bough: bough, hand_cart: cart, carried_bundle: bundle, loose_stone: stone };
+/** Eleven staves, two hoops and a rope, and as much of Number Nine as goes in. */
+const bucket: CharacterDefinition = {
+  ...still(), height: 0.5, radius: 0.25,
+  build(b) {
+    b.part('root', loft([{ y: 0, r: 0.14 }, { y: 0.32, r: 0.19 }, { y: 0.32, r: 0.165 }, { y: 0.27, r: 0.16 }], { n: 11 }), { c: (f) => (f.g % 5 < 2 ? '#8a6a45' : '#7a5c3b'), v: 0.12, top: 0.16 });
+    b.part('root', join(loft([{ y: 0.06, r: 0.157 }, { y: 0.095, r: 0.162 }], { n: 11 }), loft([{ y: 0.23, r: 0.183 }, { y: 0.265, r: 0.188 }], { n: 11 })), iron);
+    b.part('root', loft([{ y: 0.27, r: 0.162 }, { y: 0.275, r: 0.01 }], { n: 11 }), { c: '#5f8fa3', v: 0.05, top: 0.3 });
+    b.part('root', tube([[-0.18, 0.3, 0], [-0.13, 0.47, 0], [0, 0.53, 0], [0.13, 0.47, 0], [0.18, 0.3, 0]], [0.014, 0.014, 0.014, 0.014, 0.014], 5), { c: '#b8a07a', v: 0.1 });
+  },
+};
+export const CARRIED: Readonly<Record<string, CharacterDefinition>> = { carried_chair: chair, carried_door: door, rolled_barrel: barrel, creeping_bough: bough, hand_cart: cart, carried_bundle: bundle, loose_stone: stone, carried_bucket: bucket };

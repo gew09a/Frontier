@@ -2,21 +2,20 @@ import { PLACES, contSlope, planOf, resolveCollisions, taleCoins, taleXp, waterA
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { calls, crewOf, extra, extrasOf, lift, next, says, stepTo, type Piece, type Run } from '../../vale/pieces.ts';
-import { onGround, openGround } from './ground.ts';
+import { onGround, once, openGround } from './ground.ts';
 import { squareOf, type P } from './road.ts';
 
 /**
  * What happens by itself in the Highmarch and wants somebody: nine cows on their way home, a wall that is a yard higher in the morning, and what comes down when the third verse
  * is sung wrong. Nobody is struck in any of them. Two of the stones say sorry.
  */
-const did = (p: PlayerEntity, ...ids: readonly string[]): boolean => ids.some((id) => p.tales.done.includes(`tale:highmarch:${id}`) || p.tales.active.some((t) => t.id === `tale:highmarch:${id}`));
-const place = (id: string): P => { const { x, z } = PLACES[`highmarch:${id}` as PlaceId]; return { x, z }; };
-const hall = (hub: string): P => squareOf('highmarch', hub);
-const gap = (a: P, b: P): number => Math.hypot(a.x - b.x, a.z - b.z);
-const what = (run: Run, e: NpcEntity): string => run.part.get(e.id) ?? '';
-const pays = (most: number, goods: Goods, less: Goods = {}): Piece['pay'] => (p, how) => { const l = Math.min(p.level, most); return how === 'good' ? { xp: taleXp(l, 0.8), coins: taleCoins(l, 0.6), goods } : { xp: taleXp(l, 0.3), coins: 16, goods: less }; };
-const free = (zone: Zone, p: P): P => resolveCollisions(zone.collision, p.x, p.z, 0.6);
-const once = <T>(make: () => T): (() => T) => { let v: T | undefined; return () => (v ??= make()); };
+export const did = (p: PlayerEntity, ...ids: readonly string[]): boolean => ids.some((id) => p.tales.done.includes(`tale:highmarch:${id}`) || p.tales.active.some((t) => t.id === `tale:highmarch:${id}`));
+export const place = (id: string): P => { const { x, z } = PLACES[`highmarch:${id}` as PlaceId]; return { x, z }; };
+export const hall = (hub: string): P => squareOf('highmarch', hub);
+export const gap = (a: P, b: P): number => Math.hypot(a.x - b.x, a.z - b.z);
+export const what = (run: Run, e: NpcEntity): string => run.part.get(e.id) ?? '';
+export const pays = (most: number, goods: Goods, less: Goods = {}): Piece['pay'] => (p, how) => { const l = Math.min(p.level, most); return how === 'good' ? { xp: taleXp(l, 0.8), coins: taleCoins(l, 0.6), goods } : { xp: taleXp(l, 0.3), coins: 16, goods: less }; };
+export const free = (zone: Zone, p: P): P => resolveCollisions(zone.collision, p.x, p.z, 0.6);
 /** A line and what lies left and right of it: `along` metres from its middle, `aside` to the right. */
 interface Line { mid: P; dx: number; dz: number }
 const line = (from: P, to: P, k: number, aside = 0): Line => { const d = gap(from, to) || 1, dx = (to.x - from.x) / d, dz = (to.z - from.z) / d; return { mid: { x: from.x + (to.x - from.x) * k - dz * aside, z: from.z + (to.z - from.z) * k + dx * aside }, dx, dz }; };
@@ -83,7 +82,7 @@ const wall = once((): Line => { const from = hall('ring'), to = place('march_wal
 const SAYS = ['That one is good.', 'That one goes there. No. There.', 'I know that one. It was here on Monday.', 'You have it the wrong way round. So has everybody.', 'There. Now they can lean on it.'] as const;
 
 export const YARD: Piece = {
-  id: 'piece:yard', title: 'A Yard Higher', get at() { return wall().mid; }, r: 40, hush: 56, get stand() { return on(wall(), 0, 5); }, everyMs: 13 * 60_000,
+  id: 'piece:yard', title: 'A Yard Higher', get at() { return wall().mid; }, r: 58, hush: 64, get stand() { return on(wall(), 0, 5); }, everyMs: 13 * 60_000,
   meant: (p) => p.level >= 21 && p.level <= 28 && !p.self.combat && did(p, 'umpire', 'higher_wall'),
   begin(zone, run) {
     const l = wall(); run.text = 'Somebody very large is sitting before the wall, looking at the stones that lie about'; run.of = STONES;
