@@ -8,6 +8,7 @@ import type { Collider } from '../world.ts';
 import type { RegionPlan } from './plan.ts';
 import { boardsAt } from './spans.ts';
 import { liftAt, openSurfaces } from './builtTown.ts';
+import { giantFloor } from './giants/index.ts';
 import { hangSigns } from './signs.ts';
 import { sillSpots, type Sill } from './sills.ts';
 
@@ -83,7 +84,7 @@ export function openHomes(plans: readonly RegionPlan[]): void {
   }
   for (const h of hubs) if (!h.town) for (const s of h.structures) if (s.kind === 'lamp_post') outOfTheWay(s);
   const streets = hubs.some((h) => h.town), over = (x: number, z: number): number => { if (!streets) return -Infinity; const up = liftAt(x, z); return up > 0 ? contHeight(x, z) + up : -Infinity; };
-  setFloors((x, z) => Math.max(floorAt(x, z), over(x, z), spans.length ? boardsAt(spans, x, z) : -Infinity));
+  setFloors((x, z) => Math.max(floorAt(x, z), giantFloor(x, z), over(x, z), spans.length ? boardsAt(spans, x, z) : -Infinity));
 }
 /** A lamp that came to stand before somebody's door, from the time when nobody went in there, steps a pace aside. */
 function outOfTheWay(lamp: Structure): void {

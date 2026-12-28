@@ -1,4 +1,4 @@
-import { addAll, BOOKS, CELL_M, FOOTPRINTS, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, liftAt, piecesOfSpan, planOf, regionAt, townIsLaid, townOf, townPieces, troddenOf, waterAt, wonderFloors, wonderPieces, WONDER_KINDS, WONDER_NAMES, type WonderKind, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
+import { addAll, BOOKS, CELL_M, FOOTPRINTS, giants, builtOver, cellKey, cellOf, contHeight, figuresOnLand, homeOf, liftAt, piecesOfSpan, planOf, regionAt, townIsLaid, townOf, townPieces, troddenOf, waterAt, wonderFloors, wonderPieces, WONDER_KINDS, WONDER_NAMES, type WonderKind, type HubPlan, type RegionId, type RegionPlan, type Room, type Structure, type StructureKind } from '@frontier/shared';
 import { Line, halfAt, madeOf, toRim, type Town } from '@frontier/shared/town';
 import { structureFeed, type Built } from './feed.ts';
 import { hungUp } from './flags.ts';
@@ -120,6 +120,7 @@ export function showRealm(): () => void {
     addAll(yards, yardsOf(p)); addAll(yards, wonderFloors(p));
     for (const s of p.spans.flatMap(piecesOfSpan)) { boards.add(s); const k = cellKey(cellOf(s.x), cellOf(s.z)), l = cells.get(k), one = { s, region }; if (l) l.push(one); else cells.set(k, [one]); }
   }
+  addAll(yards, giants.giantWays());
   // One picture so far. Should there be two, the nearer one has to be chosen while one travels.
   const [picture] = figuresOnLand();
   if (picture) {

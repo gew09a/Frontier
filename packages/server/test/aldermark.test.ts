@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
-  BRIARVALE, CELL_M, CONTINENT, DOORSTEP_M, FLYING, FRONTIER, ON_FOOT, SANDBOX, SWIMMING, cellScatter, dungeonDoors, forgetCells, hirePlanter, regionAt, setCellSource, siteById, waterAt, waystoneAt, waystoneSites, wildSpawns,
+  BRIARVALE, CELL_M, CONTINENT, DOORSTEP_M, FLYING, FRONTIER, ON_FOOT, SANDBOX, SWIMMING, cellScatter, dungeonDoors, giants, forgetCells, hirePlanter, regionAt, setCellSource, siteById, waterAt, waystoneAt, waystoneSites, wildSpawns,
   type ZoneDef,
 } from '@frontier/shared';
 import { runDevCommand } from '../src/dev/commands.ts';
@@ -173,6 +173,9 @@ describe('getting about', () => {
 
   it('goto puts one before the door of a dungeon and not into it', () => {
     for (const d of dungeonDoors()) { const at = findPlace(d.id)!; expect(Math.hypot(at.x - d.x, at.z - d.z), d.id).toBeCloseTo(DOORSTEP_M, 5); expect(Math.cos(at.yaw - d.yaw), 'looking at it').toBeCloseTo(-1, 5); }
+  });
+  it('goto finds a giant by her name, and one stands where all of her is to be seen', () => {
+    for (const name of ['the first one', 'Aunt in the Sea']) { const at = findPlace(name)!, g = giants.giantForms().find((f) => f.giant.name === at.name)!.giant, d = Math.hypot(g.x - at.x, g.z - at.z); expect(d, name).toBeGreaterThan(80); expect(Math.sin(at.yaw) * (g.x - at.x) + Math.cos(at.yaw) * (g.z - at.z), 'looking at her').toBeCloseTo(d, 3); }
   });
   it('goto finds regions and places by id, by name and by part of it', () => {
     const { world, zone, step } = start(), p = guest(zone);

@@ -45,6 +45,12 @@ export const worldUniforms = {
   uShade: { value: new THREE.Vector4(0, 0.4, 0, 0) },
 };
 
+/**
+ * Under a giant (env/giants): the crown keeps the sun off but for a few places where it falls through. Her middle, how far the crown reaches and whether there is one at all; how the sun
+ * slants, how high the crown begins and where the ground is; and those places. All of it is nothing where no giant is near.
+ */
+export const giantShade = { uGiant: { value: new THREE.Vector4() }, uGiantSun: { value: new THREE.Vector4(0, 0, 1, 0) }, uGaps: { value: Array.from({ length: 6 }, () => new THREE.Vector3(0, 0, 0.001)) } };
+
 /** Where the player is, so characters can drop outline and shadow far away. The environment keeps it current. */
 export const viewFocus = {
   on: false, x: 0, z: 0,
@@ -373,7 +379,30 @@ float underClouds( vec2 at ) {
   return 1.0 - uShade.x * smoothstep( 0.04, 0.20, c - 0.80 + uShade.y * 0.62 );
 }
 `;
-const SHADE = PLAIN ? '' : /* glsl */`
+/** Of the light of the sun and of the sky, how much is left at a place under a giant. */
+const GIANT_GLSL = /* glsl */`
+uniform vec4 uGiant, uGiantSun;
+uniform vec3 uGaps[ 6 ];
+vec2 underGiant( vec3 p ) {
+  float up = ( p.y - uGiantSun.w ) / ( uGiantSun.z - uGiantSun.w ); vec2 q = p.xz - uGiant.xy + uGiantSun.xy * max( 0.0, uGiantSun.z - p.y ); float d = length( q ) / uGiant.z;
+  if ( d > 1.12 || up > 1.0 ) return vec2( 1.0 );
+  ${PLAIN ? 'float lid = smoothstep( 1.05, 0.8, d ) * ( 1.0 - smoothstep( 0.7, 1.0, up ) ); return vec2( 1.0 - 0.72 * lid, 1.0 - 0.18 * lid );' : `
+  float big = shadeNoise( q / 21.0 ), leaf = shadeNoise( q / 2.6 + 9.0 ), lid = smoothstep( 1.06, 0.88, d + big * 0.18 - 0.05 + leaf * 0.05 ) * ( 1.0 - smoothstep( 0.72, 1.0, up ) ), sun = 0.0;
+  for ( int i = 0; i < 6; i ++ ) sun = max( sun, smoothstep( 1.0, 0.80, length( q - uGaps[ i ].xy ) / uGaps[ i ].z + ( leaf - 0.5 ) * 0.34 + ( big - 0.5 ) * 0.5 ) );
+  // Single leaves let single spots through, as large as a room by the time they get down here.
+  sun = max( sun, 0.62 * smoothstep( 0.60, 0.70, shadeNoise( q / 6.3 + 4.0 ) * 0.62 + leaf * 0.38 ) );
+  return vec2( 1.0 + lid * ( sun * 1.28 - 1.0 ) * 0.95, 1.0 - lid * ( 0.24 - 0.22 * sun ) );`}
+}
+`;
+/** What does not get down through leaves comes down green. */
+const UNDER_GIANT = /* glsl */`
+if ( uGiant.w > 0.0 ) {
+  vec2 through = underGiant( cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz ); reflectedLight.directDiffuse *= through.x;
+  // Nor does colour fade there as it does out in the haze: green is green under leaves, and violet violet.
+  float below = 1.0 - smoothstep( 0.72, 1.0, through.y ); vec3 left = reflectedLight.indirectDiffuse * mix( vec3( 1.0 ), vec3( 0.93, 1.06, 0.84 ), below ) * through.y; reflectedLight.indirectDiffuse = max( vec3( 0.0 ), mix( vec3( dot( left, vec3( 0.30, 0.56, 0.14 ) ) ), left, 1.0 + 0.32 * below ) );
+}
+`;
+const SHADE = PLAIN ? UNDER_GIANT : /* glsl */`${UNDER_GIANT}
 if ( uShade.x > 0.0 ) reflectedLight.directDiffuse *= underClouds( ( cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz ).xz );
 `;
 /** Where one sees a hundred and fifty metres the plain fog of the scene says it all (render/graphics.ts). */
@@ -411,13 +440,14 @@ function createCharacterMaterial(): THREE.MeshToonMaterial {
   const m = new THREE.MeshToonMaterial({ vertexColors: true, shadowSide: THREE.FrontSide });
   m.name = 'toon-character';
   m.onBeforeCompile = (s) => {
-    s.uniforms.uSunk = worldUniforms.uSunk;
+    s.uniforms.uSunk = worldUniforms.uSunk; Object.assign(s.uniforms, giantShade, { uShade: worldUniforms.uShade });
     if (PAINTED) { s.uniforms.uBodies = styleUniforms.uBodies; s.uniforms.uAround = aroundUniforms.uAround; }
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${SKIN_PARS}\nvoid main() {`)
       .replace('#include <fog_vertex>', `#include <fog_vertex>\n${SKIN_BODY}`);
     s.fragmentShader = patchRamp(s.fragmentShader, false)
-      .replace('void main() {', `${SKIN_FRAG_PARS}\n${SUNK_GLSL}${PAINTED ? 'uniform vec4 uAround;\n' : ''}\nvoid main() {`)
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${UNDER_GIANT}`)
+      .replace('void main() {', `${SKIN_FRAG_PARS}\n${SUNK_GLSL}\n${SHADE_GLSL}\n${GIANT_GLSL}${PAINTED ? 'uniform vec4 uAround;\n' : ''}\nvoid main() {`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${SKIN_FRAG_COLOR}`)
       .replace('#include <opaque_fragment>', `${SKIN_FRAG_OUT}\n#include <opaque_fragment>`)
       .replace('#include <normal_fragment_maps>', PAINTED ? '#include <normal_fragment_maps>\nnormal = normalize( mix( normal, normalize( vSmooth ), 0.72 - 0.35 * uBodies.y ) );' : '#include <normal_fragment_maps>')
@@ -597,7 +627,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
     s.uniforms.uFogNorth = worldUniforms.uFogNorth;
     s.uniforms.uPall = worldUniforms.uPall; s.uniforms.uSunk = worldUniforms.uSunk;
     s.uniforms.uHaze = worldUniforms.uHaze; s.uniforms.uHazeSun = worldUniforms.uHazeSun; s.uniforms.uHazeDir = worldUniforms.uHazeDir; s.uniforms.uShade = worldUniforms.uShade;
-    Object.assign(s.uniforms, surfaceUniforms); s.uniforms.uInkless = styleUniforms.uInkless; s.uniforms.uLeaf = styleUniforms.uLeaf;
+    Object.assign(s.uniforms, surfaceUniforms, giantShade); s.uniforms.uInkless = styleUniforms.uInkless; s.uniforms.uLeaf = styleUniforms.uLeaf;
     const defines = `${thrift.on ? '#define THRIFTY\n' : ''}${PAINTED ? `#define GROWN ${v.leafy ? '1.0' : '0.0'}\n` : ''}${v.surfaced === false ? '' : '#define SURFACED\n'}${v.pall === false ? '#define NO_PALL\n' : ''}${v.seeThrough ? '#define EARTHY\n#define SHARED\nvarying float vShare;\n' : ''}`;
     s.vertexShader = s.vertexShader
       .replace('void main() {', `${defines}${WORLD_PARS}\n${SPIN_FN}\nvoid main() {`)
@@ -607,7 +637,7 @@ export function createWorldMaterial(v: WorldVariant): THREE.MeshToonMaterial {
       .replace('#include <project_vertex>', `#include <project_vertex>\n${FAR_BODY}`)
       .replace('#include <fog_vertex>', FOG_VERT.replace('FOG_BASE', (v.fogBase ?? 0).toFixed(3)));
     s.fragmentShader = patchRamp(s.fragmentShader, true)
-      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0, paned = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${PAINTED ? 'uniform float uInkless;' : ''}\n${HAZE_GLSL}\n${SUNK_GLSL}\n${SHADE_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\nvarying float vEarth;\n${PAINTED && !PLAIN ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
+      .replace('void main() {', `${defines}varying float vGlow;\nfloat glowing = 0.0, paned = 0.0;\nuniform float uPulse;\nuniform float uDark;\nvarying float vFogLift;\nvarying float vFogNorth;\nuniform vec4 uFogNorth;\nuniform vec4 uPall;\n${PAINTED ? 'uniform float uInkless;' : ''}\n${HAZE_GLSL}\n${SUNK_GLSL}\n${SHADE_GLSL}\n${GIANT_GLSL}\n#ifdef SURFACED\nvarying vec3 vTex;\nvarying vec4 vTexN;\nvarying float vEarth;\n${PAINTED && !PLAIN ? 'varying vec4 vEdge;' : ''}\n#endif\n${SURFACE_GLSL}\nvoid main() {`)
       .replace('#include <alphatest_fragment>', `${WEAR}\n#include <alphatest_fragment>`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = surfBend( normal, gl_FrontFacing ? 1.0 : - 1.0 );')
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>\n${SHADE}`)
