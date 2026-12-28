@@ -1,6 +1,11 @@
-import { collisionForZone, copyNav, dungeonZone, gateColliderFor, groundFor, isPhase, layTrack, mendNav, onTrack, postOf, membersFor, sheetOf, trueDx, trueX, onSheet, type ClockPhase, type Doing, type DungeonDef, type NavGrid, type OnTrack, type PackDef, type Track } from '@frontier/shared';
+import { clearThreat, collisionForZone, copyNav, dungeonZone, gateColliderFor, groundFor, isPhase, layTrack, mendNav, onTrack, postOf, membersFor, sheetOf, trueDx, trueX, onSheet, type ClockPhase, type Doing, type DungeonDef, type NavGrid, type OnTrack, type PackDef, type Track } from '@frontier/shared';
+import { requestState, stopMoving } from '../../sim/ai/types.ts';
+import { removeAuras } from '../../sim/combat/auras.ts';
+import { stopCasting } from '../../sim/combat/stopCasting.ts';
+import { dismissSummons } from '../../sim/combat/summon.ts';
+import { cancelTelegraphs } from '../../sim/combat/telegraphs.ts';
 import { wrapAngle, type EnemyEntity } from '../../sim/entities.ts';
-import type { Zone } from '../../sim/zone.ts';
+import { emitAt, type Zone } from '../../sim/zone.ts';
 import type { PackRun } from './foes.ts';
 import type { DungeonLife } from './life.ts';
 import { isCalm } from './pulse.ts';
@@ -21,6 +26,8 @@ export interface Walk {
   begun: boolean;
   /** Back from an errand: everybody to where he stood. */
   home: boolean;
+  /** Called out of a fight, and not there yet: where they stood before it. Until then nobody can touch them, as with anybody who gives up. */
+  leaves: { x: number; z: number } | null;
 }
 /** m/s: somebody on his round, and somebody who has been sent. */
 const PACE = 1.7, SENT_PACE = 2.6;
@@ -28,6 +35,8 @@ const PACE = 1.7, SENT_PACE = 2.6;
 const CATCH_UP = 1.5;
 /** Unseen they are set on four times less often. */
 const UNSEEN_TICKS = 4;
+/** So near his place in the ranks he counts as being there. */
+const THERE_M = 0.3;
 const DT = 0.05, TURN = 3.4;
 
 const tracks = new WeakMap<PackDef, Track>(), throughGates = new WeakMap<DungeonDef, NavGrid>();
@@ -48,12 +57,32 @@ export function roundOf(life: DungeonLife, def: PackDef): Walk | null {
 }
 function begin(track: Track, pace: number, u: number, file?: number, halts?: ClockPhase): Walk {
   const next = track.stops.findIndex((s) => s.u >= u);
-  return { track, pace, file, halts, u, next: Math.max(0, next), stood: false, until: 0, phase: null, doing: null, begun: false, home: false };
+  return { track, pace, file, halts, u, next: Math.max(0, next), stood: false, until: 0, phase: null, doing: null, begun: false, home: false, leaves: null };
 }
-/** There, a while, and back to what they were at. */
-export function sendPack(life: DungeonLife, id: string, mark: string, ms: number): void {
-  const run = life.packs.get(id), to = life.def.marks[mark]!, all = run ? livingOf(life.zone, run) : []; if (!run || all.length === 0 || !all.every(isCalm)) return;
-  const { x, z } = all[0]!.move; run.errand = { ...begin(layTrack({ line: [[x, z], [to.x, to.z]], stops: [{ at: 1, ms }] }, life.nav), SENT_PACE, 0), begun: true };
+/** There, a while, and back to what they were at. `breaks`: out of a fight, too, with the wounds they have. */
+export function sendPack(life: DungeonLife, id: string, mark: string, ms: number, breaks = false): void {
+  const run = life.packs.get(id), to = life.def.marks[mark]!, all = run ? livingOf(life.zone, run) : []; if (!run || all.length === 0) return;
+  const fights = !all.every(isCalm); if (fights && !breaks) return;
+  const { x, z } = all[0]!.move, leaves = fights ? run.errand?.leaves ?? { x: all[0]!.home.x, z: all[0]!.home.z } : null;
+  if (fights) for (const e of all) leaveFight(life.zone, e);
+  run.errand = { ...errandTo(life, x, z, to, ms), leaves };
+}
+const errandTo = (life: DungeonLife, x: number, z: number, to: { x: number; z: number }, ms: number): Walk => ({ ...begin(layTrack({ line: [[x, z], [to.x, to.z]], stops: [{ at: 1, ms }] }, life.nav), SENT_PACE, 0), begun: true });
+/** As when he gives up (sim/ai/evade.ts), but he is not healed, and who has fought him is not forgotten. What burns or bleeds goes out: it would call him back. */
+function leaveFight(zone: Zone, e: EnemyEntity): void {
+  if (e.state === 'evade' && e.led) return;
+  stopCasting(zone, e, 'cancelled'); cancelTelegraphs(zone, e.id, true); dismissSummons(zone, e); removeAuras(zone, e, (a) => a.def.harmful);
+  clearThreat(e.threat); e.target = null; e.victorious = false; e.ai.rush = 0; e.ai.quits = null;
+  stopMoving(e.ai); requestState(e, 'idle'); e.state = 'evade';
+  emitAt(zone, { e: 'evade', id: e.id }, e.move.x, e.move.z);
+}
+/** They are where they were sent: from here on they are enemies like any others, and go back not to where they fought but to where they stood before. */
+function arrive(life: DungeonLife, run: PackRun, w: Walk, all: readonly EnemyEntity[]): void {
+  const s = w.track.stops[0]!, over = w.u > s.u; if (!over && !w.stood) return;
+  if (!over && all.some((e) => Math.hypot(trueDx(e.move.x, e.home.x), e.home.z - e.move.z) > THERE_M)) return;
+  for (const e of all) e.state = 'idle';
+  const { x, z } = w.leaves!, [tx, tz] = w.track.pts.at(-1)!, back = errandTo(life, x, z, { x: tx, z: tz }, 0);
+  run.errand = { ...back, u: back.track.stops[0]!.u, stood: true, until: w.until };
 }
 
 export const livingOf = (zone: Zone, run: PackRun): EnemyEntity[] => { const out: EnemyEntity[] = []; for (const id of run.alive) { const e = zone.enemies.get(id); if (e && e.state !== 'dead') out.push(e); } return out; };
@@ -65,11 +94,12 @@ export function runRounds(life: DungeonLife): void {
     const w = run.errand ?? run.walk; if (!w) continue;
     const all = livingOf(zone, run); if (all.length === 0) continue;
     // One of them has something else to do: the others are with him, and nobody goes on without them.
-    if (!all.every(isCalm)) { run.walking = false; run.stands = null; for (const e of all) e.led = false; continue; }
+    if (!w.leaves && !all.every(isCalm)) { run.walking = false; run.stands = null; for (const e of all) e.led = false; continue; }
     const unseen = zone.sleeps && all.every((e) => zone.now > e.awakeUntil), k = unseen ? UNSEEN_TICKS : 1; if (unseen && zone.tick % UNSEEN_TICKS !== 0) continue;
     const before = w.u, pace = w.pace * run.heed.pace; if (!w.home) go(life, run, w, pace * DT * k); run.walking = w.home || w.u !== before; run.stands = w;
     if (run.errand && w.u >= w.track.whole) { if (run.walk) run.errand = null; else w.home = true; }
     seat(life, run, all, w, !w.begun ? Infinity : Math.max(pace, PACE) * CATCH_UP * DT * k, k); w.begun = true;
+    if (w.leaves) { arrive(life, run, w, all); continue; }
     if (w.home && all.every((e) => !e.led)) { run.errand = null; run.walking = false; run.stands = null; }
   }
 }

@@ -448,8 +448,8 @@ export type Act =
   | { t: 'cord'; lift: string; here: string; there: string; boards: number }
   /** Puts a hand on their senses, for so long, or takes it off again. */
   | { t: 'senses'; id: string; on: boolean; ms?: number }
-  /** A pack goes to a mark, stays there for so long and goes back to what it was at. If it is fighting, or gone, nothing happens. */
-  | { t: 'send'; pack: string; to: string; ms: number }
+  /** A pack goes to a mark, stays there for so long and goes back to what it was at. If it is fighting, or gone, nothing happens. `breaks`: it leaves a fight for it, unhealed, and until it is there nobody can touch it. */
+  | { t: 'send'; pack: string; to: string; ms: number; breaks?: true }
   /** Everybody of these packs comes for whoever is nearest to them, however far off. */
   | { t: 'rouse'; packs: readonly string[] }
   /** Only if all of `has` has happened, and nothing of `not`. How the place remembers what has been left out. */

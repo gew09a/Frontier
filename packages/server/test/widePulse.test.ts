@@ -5,6 +5,8 @@ import { buildSnapshot, createView } from '../src/net/snapshots.ts';
 import { damage } from '../src/sim/combat/damage.ts';
 import { die, respawn } from '../src/sim/combat/death.ts';
 import { nobody } from '../src/sim/combat/model.ts';
+import { applyAura } from '../src/sim/combat/auras.ts';
+import { snapshotAttacker } from '../src/sim/combat/rules.ts';
 import { recalcStats, setLevel } from '../src/sim/combat/progression.ts';
 import { stopCasting } from '../src/sim/combat/stopCasting.ts';
 import { addThreatTo } from '../src/sim/combat/threat.ts';
@@ -133,6 +135,33 @@ describe('rounds', () => {
     enter({ packs: [pack('men', 0, -40, { yaw: 1, doing: 'sit' })], marks: { lamp: { x: 5, z: -15 } }, rules: [{ on: 'go', do: [{ t: 'send', pack: 'men', to: 'lamp', ms: 3000 }] }] }); const e = of('men')[0]!; run(300); expect(e.ai.doing).toBe('sit');
     happenNow('go'); run(5000); expect(e.ai.doing).toBeNull(); expect(e.move.z).toBeGreaterThan(-32); run(6000); expect(Math.hypot(e.move.x - 5, e.move.z + 15)).toBeLessThan(0.5);
     run(14_000); expect(Math.hypot(e.move.x, e.move.z + 40)).toBeLessThan(0.1); expect(e.move.yaw).toBeCloseTo(1, 1); expect(e.ai.doing).toBe('sit'); expect(life.packs.get('men')!.errand).toBeNull();
+  });
+  describe('sent for in the middle of a fight', () => {
+    const drum = (more: Partial<PackDef> = {}, breaks?: true): { p: PlayerEntity; all: EnemyEntity[] } => {
+      const p = enter({ packs: [pack('men', 0, -40, { members: [0, 1, 2].map((i) => ({ enemy: 'drowned_brother' as const, dx: i - 1, dz: 0 })), ...more })], marks: { ranks: { x: 5, z: -10 } }, rules: [{ on: 'go', do: [{ t: 'send', pack: 'men', to: 'ranks', ms: 6000, ...(breaks ? { breaks } : {}) }] }] }), all = of('men');
+      put(p, all[0]!.move.x, all[0]!.move.z - 6); run(2500); for (const e of all) { expect(e.state).toBe('combat'); damage(zone, snapshotAttacker(p), e, { base: 40, coeff: 0, sure: true, school: 'physical', abil: 'strike', kind: 'direct' }); }
+      return { p, all };
+    };
+    it('they do not listen, unless they are to break it off', () => {
+      const { all } = drum(); happenNow('go'); run(1000); expect(all.every((e) => e.state === 'combat')).toBe(true); expect(life.packs.get('men')!.errand).toBeNull();
+    });
+    it('they leave it with the wounds they have, nobody touches them on the way, and they are enemies again once they stand there', () => {
+      const { p, all } = drum({}, true), hurt = all.map((e) => e.hp); expect(hurt.every((h, i) => h < all[i]!.stats.maxHp)).toBe(true);
+      applyAura(zone, all[0]!, 'searing', snapshotAttacker(p), zone.now);
+      happenNow('go'); run(200); expect(all[0]!.auras.some((a) => a.id === 'searing')).toBe(false); for (const e of all) { expect(e.threat.entries.size).toBe(0); expect(e.casting).toBeNull(); addThreatTo(zone, e, p.id, 50); expect(e.state).toBe('evade'); }
+      // He runs beside them as far as half way, and none of them turns round.
+      run(5000, () => put(p, all[1]!.move.x + 1, all[1]!.move.z)); expect(all.every((e) => e.state === 'evade' && e.threat.entries.size === 0)).toBe(true); put(p, 110, -60);
+      run(9000); expect(all.every((e) => e.state === 'idle')).toBe(true); expect(all.map((e) => e.hp)).toEqual(hurt); expect(Math.hypot(all[1]!.move.x - 5, all[1]!.move.z + 10)).toBeLessThan(1.5);
+      put(p, all[1]!.move.x, all[1]!.move.z + 3); run(1500); expect(all.some((e) => e.state === 'combat')).toBe(true);
+    });
+    it('and go back to where they stood before it, not to where they fought', () => {
+      const { p, all } = drum({ yaw: 1, doing: 'sit' }, true); put(p, 0, -52); run(1500); const hurt = all.map((e) => e.hp); happenNow('go'); put(p, 110, -60);
+      run(45_000); expect(life.packs.get('men')!.errand).toBeNull(); all.forEach((e, i) => { expect(Math.hypot(e.move.z + 40, e.move.x)).toBeLessThan(1.2); expect(e.ai.doing).toBe('sit'); expect(e.hp).toBe(hurt[i]); });
+    });
+    it('called again on the way, or from a round, they still find back', () => {
+      const { p, all } = drum({ round: { line: [[0, -40], [0, 5]], pace: 2 } }, true); happenNow('go'); put(p, 110, -60); run(3000); happenNow('go'); run(40_000);
+      expect(life.packs.get('men')!.errand).toBeNull(); expect(all.every((e) => e.state === 'idle')).toBe(true); const z = all[1]!.move.z; run(3000); expect(Math.abs(all[1]!.move.z - z)).toBeGreaterThan(3);
+    });
   });
 });
 

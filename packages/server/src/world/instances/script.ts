@@ -115,7 +115,7 @@ function doAct(life: DungeonLife, act: Act, by: BossRun | null): boolean {
     case 'cord': pullCord(life, act); return true;
     case 'clock': turnClock(life, act); return true;
     case 'senses': if (act.on) life.hands.set(act.id, zone.now + (act.ms ?? Infinity)); else life.hands.delete(act.id); return true;
-    case 'send': sendPack(life, act.pack, act.to, act.ms); return true;
+    case 'send': sendPack(life, act.pack, act.to, act.ms, act.breaks); return true;
     case 'rouse': rousePacks(life, act.packs); return true;
     case 'if': { const been = (e: string): boolean => life.done.has(e), yes = (act.has?.split('+').every(been) ?? true) && !act.not?.split('+').some(been), next = yes ? act.do : act.else; if (next) perform(life, next, by); return true; }
     case 'word': happen(life, act.word, by); return true;

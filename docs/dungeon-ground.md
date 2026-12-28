@@ -261,7 +261,8 @@ round: { line: [[-34, -12], [-14, -6, 'walk'], [22, -6, 'walk'], [33, -4, 'groun
 `gates: 'open'` on a round: its way is looked up as if every gate stood open. They have the keys: they go through one that is shut, and do not walk round half the place because of it. Without it they go round, and where
 there is no way round straight through.
 
-Act `{ t: 'send', pack, to: mark, ms }`: they go there, stay, and go back to what they were at.
+Act `{ t: 'send', pack, to: mark, ms }`: they go there, stay, and go back to what they were at. In a fight they do not listen, unless it says `breaks: true`: then they leave it as they
+are, wounds and all, nobody can touch them on the way there, and they go back to where they stood before the fight. For packs only: a host has `away`.
 
 **Calls for help.** `linked` come at once, as before. `calls: { packs, abil: 'e_horn', by: 2, afterMs: 1500 }`: one of them has to get a cast out first (`e_whistle` 1.3 s, `e_shout` 1.6, `e_horn` 2.6,
 `e_ring_alarm` 3.2; or one of your own). Broken off, or he is dead, and nobody comes. They come from any distance. Who sleeps or hears less than half does not come. Act `{ t: 'rouse', packs }`: they come anyhow.
