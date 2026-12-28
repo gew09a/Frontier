@@ -24,6 +24,8 @@ export interface Ground {
   worn?: readonly (readonly [x: number, z: number, r: number])[]; gates?: readonly (readonly [number, number])[];
   /** Where the hand has to reach for what there is to do here (the find of the kind `heart`), if the place has one. */
   spot?: readonly [number, number];
+  /** Kept for what is as large as a house and is put up when all else stands (wonders.ts): [right, before, metres round]. The ground is looked for with it in mind, level, off the road and free, and nothing else is ever put there. */
+  seat?: readonly (readonly [right: number, before: number, r: number])[];
   /** Metres the wood keeps away from it, where that is not enough: a mill wants wind, and a gallows wants to be seen. */
   open?: number;
   /** Planted there by somebody: kind, place, size. What does not find room is left out. */

@@ -77,7 +77,8 @@ function toll(s: Sheet): void {
   const { def, rng } = s, road = roadAt(def.x, def.z), at = road ? { x: road.on.x, z: road.on.z, yaw: cos(road.yaw - def.yaw) >= 0 ? road.yaw : road.yaw + Math.PI } : def, p = s.p = paper(at, rng), side = rng() < 0.5 ? -1 : 1;
   p.lane([0, 24], [0, -24], 2.8); p.set('host_gate', at.x, at.z, at.yaw); s.gates.push({ x: at.x, z: at.z, yaw: at.yaw, half: 4.6 });
   // Wings, until the ground does the rest.
-  for (const k of [-1, 1]) for (let i = 0; i < 4; i++) { const q = p.spot(k * (7.2 + i * 5.6), -i * i * 0.5); if (depthAt(q.x, q.z) > 1 || Math.abs(contHeight(q.x, q.z) - contHeight(at.x, at.z)) > 6 || contRoadDistance(q.x, q.z) < 2) break; p.set('host_palisade', q.x, q.z, at.yaw - k * i * 0.09, 0.96); }
+  // The first post of a wing stands beside the road and not in it, however the road bends there.
+  for (const k of [-1, 1]) for (let i = 0, aside = Math.max(0, ...[-1, 1].map((e) => { const q = p.spot(k * 7.2 + e * 2.8, 0); return 0.7 - contRoadDistance(q.x, q.z); })); i < 4; i++) { const q = p.spot(k * (7.2 + aside + i * 5.6), -i * i * 0.5); if (depthAt(q.x, q.z) > 1 || Math.abs(contHeight(q.x, q.z) - contHeight(at.x, at.z)) > 6 || contRoadDistance(q.x, q.z) < 2) break; p.set('host_palisade', q.x, q.z, at.yaw - k * i * 0.09, 0.96); }
   // The fire first, and room round it: it is what the whole place is fought over.
   hearth(s, -6 * side, -6);
   p.put('host_tollbar', 0, 8.5, { road: true, slack: 0.4, steep: 4 }); p.put('host_tower', 7.4 * side, -4.6, { steep: 3, slack: 3 }); p.put('host_tent', -12.4 * side, -6.4, { yaw: side * 1.5, gap: 2 }); p.put('host_tent', -8.6 * side, -14.6, { yaw: side * 1.45, gap: 2 }); p.put('host_dump', 8.6 * side, -11.5, { yaw: -side * 1.5 }); p.put('host_board', 4 * side, 5.4, { yaw: -side * 0.6, steep: 3, slack: 1.5, road: true }); p.put('host_wagon', 6 * side, 13.6, { yaw: 0.2 }); banners(s, 5.6, 2.4); cages(s, [[10.6 * side, -5]]); if (rng() < 0.6) p.put('host_scaffold', -8 * side, 9, { yaw: 0.3 * side });
@@ -157,7 +158,7 @@ export function holdLayout(place: HoldPlace, owner: 'host' | 'free', strength: n
   return out;
 }
 /** What nobody has nailed down in a hold: it steps out of the road and out of what it was thrown against (sense/tidy.ts). Walls, towers, gates and halls stay. */
-const LOOSE = /^(felled|haystack|log_pile|crates|barrels|host_(pots|dump|wagon|rack|tent|stakes|pavilion|scaffold|slag|crane|cage|kiln|barracks|forge|pit)|bone_pile|gravestone|cart|rubble|ore_cart|pelt_rack|fish_rack|weapon_rack|barricade|scaffold|burnt_house)$/;
+const LOOSE = /^(felled|haystack|log_pile|crates|barrels|host_(pots|dump|wagon|rack|tent|stakes|pavilion|scaffold|slag|crane|cage|kiln|barracks|forge|pit)|bone_pile|gravestone|cart|rubble|ore_cart|pelt_rack|fish_rack|weapon_rack|barricade|scaffold|burnt_house|burnt_barn|fence|scarecrow)$/;
 function orderly(s: Sheet): Structure[] {
   const feet = [...s.spawns, ...s.things, ...s.prisoners, ...s.hands];
   return tidy(s.p.out, { others: [], road: contRoadDistance, stays: (q) => !LOOSE.test(q.kind), room: (q) => depthAt(q.x, q.z) < 0.4 && !feet.some((f) => Math.abs(f.x - q.x) < 9 && Math.abs(f.z - q.z) < 9 && covers(q, f.x, f.z, 0.6)) && !s.p.lanes.some((l) => beyondBox(l, q.x, q.z) < 0.4),

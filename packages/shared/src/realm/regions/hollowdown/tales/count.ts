@@ -51,7 +51,7 @@ export const COUNT: Readonly<Record<string, TaleDraft>> = {
   },
   tallow: {
     level: 14, name: 'The Assessor of the Downs', giver: 'clemency', after: ['moved_on', 'his_hand'], minLevel: 14, weight: 2.2, hard: true, group: 3,
-    text: 'I do quarter-day at Tallow Keep. Hobb Carrow measured me once, with a chain, and wrote it down.\n\nNineteen stone men are building him a second wall. Take friends. When people ask what I did, I\'ll say I told you.',
+    text: 'I do quarter-day at Tallow Keep, for Hobb Carrow. He measured me once, with a chain, and wrote it down.\n\nNineteen stone men are building him a second wall. Take friends. When people ask what I did, I\'ll say I told you.',
     calls: 'I\'ve got the garrison written down! I\'ll read it to you, if you like! It takes a while!',
     wait: 'Don\'t go by yourself. I\'ve got the garrison written down here. I\'ll read it to you, if you like. It takes a while.',
     done: 'I\'ve ruled it off. Double line, and the date.\n\nTwo hundred and six I\'ve got down as dead of fever went over the hill with my dinner in their pockets. I wanted it to be you who saw the double line.',
@@ -69,7 +69,7 @@ export const COUNT: Readonly<Record<string, TaleDraft>> = {
   // ── One in ten: what it is like to live next door to it ──
   lambing: {
     level: 13, name: 'The Lambing Light', giver: 'noakes', after: ['yan_tan', 'arrivals'], weight: 1.2,
-    text: 'You lit that post on the hill when the first ewe started, and they all came. Now the grey ones light it when somebody goes out after dark.\n\nPut it out for me. I never thought I\'d ask that.',
+    text: 'We used to light that post on the hill when the first ewe started, and everybody came. Now the grey ones light it when somebody goes out after dark.\n\nPut it out for me. I never thought I\'d ask that.',
     calls: 'I met my wife up there! With my arm in a sheep!',
     wait: 'Come at it from the bracken side. My grandfather always meant to clear that bracken.',
     done: 'Dark. That\'s better. You can see the stars get up.\n\nWe\'ll want it again, come February. Rosamund said, "Even the Tansleys?" I said, it\'s everybody. It was always everybody.',
@@ -93,7 +93,7 @@ export const COUNT: Readonly<Record<string, TaleDraft>> = {
   },
   my_nails: {
     level: 14, name: 'Four Thousand Nails', giver: 'beckett', after: ['forty_one'], weight: 1.5, hard: true,
-    text: 'Palisade Nine. I made the nails for that. Four thousand. He said, "A fence." I hadn\'t sold a nail in a month. I didn\'t ask how high.\n\nGo and pull it down, would you? They\'ll come out straight.',
+    text: 'Palisade Nine. I made the nails for that. Four thousand. Their man said, "A fence." I hadn\'t sold a nail in a month. I didn\'t ask how high.\n\nGo and pull it down, would you? They\'ll come out straight.',
     calls: 'They skimped on the north side! I gave them two short in every hundred!',
     wait: 'They skimped on the north side. I gave them two short in every hundred. I don\'t know why I did that. Yes, I do.',
     done: 'Three thousand, nine hundred and eleven. The children went out for them with buckets.\n\nI\'m going to make hinges. Every door in Oxcombe. So that they open.',

@@ -5,10 +5,10 @@ import type { TaleDraft } from '../../../draft.ts';
 export const ROADS: Readonly<Record<string, TaleDraft>> = {
   arrivals: {
     page: 3, level: 11, name: 'Tethera: Wethercross', giver: 'frye', ender: 'maud', after: ['man_with_tape', 'notes_stop'], minLevel: 9, weight: 0.4,
-    text: 'Sharpening! Then he isn\'t gone at all. Leave the notch, though. I believe he would rather.\n\nWethercross is the next, and Maud Tansley, whose stick it is. Go by the Long Hedges. If somebody asks you for a penny, that will be the third.',
+    text: 'Sharpening scythes! Then my predecessor isn\'t gone at all. Leave the notch, though. I believe he would rather.\n\nWethercross is the next, and Maud Tansley, whose stick it is. Go by the Long Hedges. Whoever asks you for a penny is the third notch.',
     calls: 'She\'ll ask how many sheep you saw! Don\'t round it up to be kind!',
     wait: 'East, until you see a stone sheep. If you see a real one, tell her. She\'ll want the number.',
-    done: 'That\'s his. Where was it?\n\nLeaning. Yes. He never could put a thing away. Take something out of the chest, I bought it for him to grow into. And cut it ninety-three, for the hedges. That was only the one boy.',
+    done: 'That\'s Toby\'s stick. Where was it?\n\nLeaning on the milestone. Yes. He never could put a thing away. Take something out of the chest, I bought it for him to grow into.\n\nAnd cut ninety-three, for the sheep in the hedges.',
     cheers: 'And you came by them with your purse on! I can use somebody like that!',
     goals: [see('Take the stick to Maud Tansley')], pay: { gear: ['chest', 'legs'] },
   },
@@ -41,7 +41,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
   },
   ninety_three: {
     level: 11, name: 'Ninety-Three and a Dog', giver: 'perkin', ender: 'dorrie', after: ['man_with_tape'], minLevel: 10,
-    text: 'I was bringing ninety-three to market. They let the sheep through and kept them, and they let me sit here.\n\nWould you walk me to the inn? I want to think what to say.',
+    text: 'I was bringing ninety-three to market. They let the sheep through, and shut the bar behind them. So I\'m sitting here.\n\nWould you walk me to the inn? I want to think what to say.',
     calls: 'The dog comes too. He bites, only it\'s never been the right people.',
     wait: 'You go first. I\'ll look at your back, and then I don\'t have to look at the hedge.',
     done: 'Sit him down by the fire, and the dog under. He can have the soup that\'s for people.\n\nRosamund lost a whole flock at his age, in a fog. She\'s not told anybody else.',
@@ -57,7 +57,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
   },
   mag: {
     level: 12, name: 'The Keeper of Tolls', giver: 'penn', after: ['tokens', 'tollgate'], hard: true, weight: 1.6,
-    text: 'Mag Harrow kept the last honest gate in the county, four years without pay. Then she decided that the road owed her.\n\nShe\'s in the hedges, at the post with her chair on it.',
+    text: 'Mag Harrow kept the last honest gate in the county, four years without pay. Then she decided that the road owed her.\n\nShe\'s still in the hedges. Look for the watch post with her chair on it.',
     calls: 'I should come! She\'s godmother to my girl! And mind, she calls her lads!',
     wait: 'She\'ll ask you what you\'re carrying. She always did. It\'s how she said good morning.',
     done: 'Her key. It\'s for a gate that isn\'t there.\n\nShe kept a book. Every penny, every name, and at the foot of each page what the King owes her. It isn\'t even much.',
@@ -65,10 +65,10 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
   },
   downriver: {
     page: 5, level: 13, name: 'Pip: Nether Staithe', giver: 'maud', ender: 'joan', after: ['wrong_way', 'salt'], weight: 1.2,
-    text: 'Four notches, and I can cover the lot with my thumb. Now turn it over.\n\nThat side is for what has come. The mills have stopped, on your way down. Clear five of the grates, and then ask Joan Keel what it is.',
+    text: 'Four notches, and I can cover the lot with my thumb. Now turn it over.\n\nThat side is for what comes down the river. The mills have stopped. Clear five grates on your way, and ask Joan Keel at the ferry what\'s in them.',
     calls: 'When you see what it is, lay it face up! It\'s been face down long enough!',
     wait: 'Down to the river, and listen. It\'s the sound of a mill not working. Then on to the ferry.',
-    done: 'She wants the word.\n\nPeople. You may tell her people. Two last night, and one of them had been under since before I was born. That\'s pip. Cut it on the wet side, where I shan\'t have to look at it.',
+    done: 'Maud wants the word for it.\n\nPeople. You may tell her people. Two last night, and one of them had been under since before I was born. That\'s pip. Cut it on the wet side, where I shan\'t have to look at it.',
     cheers: 'There goes the first wheel! I\'d forgotten how loud it is!',
     goals: [[use('mill_grate', 5, 'Grates cleared', 'millrace')], [see('Ask Joan Keel for the word')]], pay: { gear: ['hands', 'feet'] },
   },
@@ -77,7 +77,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     text: 'What\'s gone from my churchyard? Earth. When a grave falls in I look which way, and it\'s gone sideways, toward Gallows Rise.\n\nTake the stick to old Tully, and ask him what\'s got fat. Then stand under the ropes.',
     calls: 'I put my ear on the spade last night! There was chewing!',
     wait: 'I put my ear on the spade last night. There was chewing. East road, and up.',
-    done: 'So that\'s where they went. Thirty years I put them down decent, and it was a larder. Thirty-four. Cut it deep.\n\nGhouls. Abel\'s sent a sack of salt up with you. He knew. He only wanted telling.',
+    done: 'So that\'s where my thirty-four went. Thirty years I put them down decent, and it was a larder. Cut it deep.\n\nGhouls. Abel\'s sent a sack of salt up with you. He knew. He only wanted telling.',
     goals: [[ask('tully', 'Ask Josse Tully', 'What\'s got fat? Everything that ought to be thin. I\'ve been cutting them down thirty years, and burying them there at the foot, because nobody else would have them. Go up and look. There\'s nobody at the foot.')], [{ t: 'explore', area: 'gallows_rise', label: 'Stand under the gallows', r: 24 }]], pay: { gear: ['waist', 'wrists'] },
   },
   red_hands: {
@@ -109,7 +109,7 @@ export const ROADS: Readonly<Record<string, TaleDraft>> = {
     text: 'Anybody can hit what they\'re looking at. I want you to go and be looked at.\n\nThe bank above the Millrace, the top of Gallows Rise, the grass between the Aunts.',
     calls: 'Don\'t shoot it! Tell me which way the wind was!',
     wait: 'If you didn\'t see anything, go back. There was something.',
-    done: 'West, and west, and at the mill none at all. That\'s why you\'ve still got your hand on your knife.\n\nThat\'s the lesson. The bow\'s only for afterwards. Take a better one.',
+    done: 'West, and west, and at the mill none at all. No wind is no warning. That\'s why you\'ve still got your hand on your knife.\n\nThat\'s the lesson. The bow\'s only for afterwards. Take a better one.',
     goals: [{ t: 'explore', area: 'millrace', at: by('millrace', { want: 'high' }), r: 24, label: 'The bank above the mill' }, { t: 'explore', area: 'gallows_rise', at: by('gallows_rise', { want: 'high' }), r: 24, label: 'The top of Gallows Rise' }, { t: 'explore', area: 'nine_aunts', r: 26, label: 'The grass between the Aunts' }], pay: { gear: ['weapon', 'offhand'], ilvl: 12 }, weight: 1.2,
   },
   // The way out, to the north: without it nobody here ever said that there is a wood up there, with work in it.

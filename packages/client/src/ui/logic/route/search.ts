@@ -25,7 +25,7 @@ export const PRICE = [0, 9, 8] as const, WILD = 12, WORST = 250, SHUT = 255;
 /** So many levels above mine, and I am better off going round. What that adds on wild ground, on a track, and on a road, where people are let be. */
 const TOO_STRONG = 2, THERE = [72, 56, 14] as const;
 /** Squares. Nobody waits for a longer search than this, twice. */
-const MOST = 90_000;
+const MOST = 150_000;
 /** Metres of road that a ride in a basket is worth. */
 const RIDE_M = 40;
 /** So far beyond the two ends somebody may have to go round. */
@@ -62,6 +62,8 @@ export function createSearch(g: Ground): Search {
 
   /** Between two squares beside each other: the one of them that has its bit says so for both. */
   const sheer = (i: number, k: number, d: number): boolean => g.sheer !== undefined && ((d < 4 ? g.sheer[i]! >> d : g.sheer[k]! >> (d - 4)) & 1) === 1;
+  /** A worn track is no stair: where the ground has been looked at closely enough to say so, a wall is one to it as well. Only what has been paved goes up it. */
+  const walls = (i: number, k: number): boolean => (feet[i] !== ROAD || feet[k] !== ROAD) && g.sheer !== undefined && (g.sheer[i]! & g.sheer[k]! & FINELY) > 0;
   /** One square, and what one gets to from it. */
   function visit(i: number): void {
     const x = i % g.w, z = (i - x) / g.w, c = cost[i]!, here = price[i]! || g.survey(i), y = high[i]!;
@@ -70,7 +72,7 @@ export function createSearch(g: Ground): Search {
       const k = nz * g.w + nx, old = seen[k] === run; if (old && back[k]! & DONE) continue;
       const p = price[k]! || g.survey(k), across = (d & 1) === 1, long = across ? g.cell * 1.4142 : g.cell; if (p === SHUT) continue;
       // Along a road it goes up as steeply as it likes: there are steps.
-      if (p >= WILD || here >= WILD) { if (sheer(i, k, d) || (Math.abs(high[k]! - y) > rise * long && !(g.sheer && g.sheer[i]! & g.sheer[k]! & FINELY))) continue; if (across && (walled(z * g.w + nx) || walled(nz * g.w + x))) continue; }
+      if (p >= WILD || here >= WILD || walls(i, k)) { if (sheer(i, k, d) || (Math.abs(high[k]! - y) > rise * long && !(g.sheer && g.sheer[i]! & g.sheer[k]! & FINELY))) continue; if (across && (walled(z * g.w + nx) || walled(nz * g.w + x))) continue; }
       if (strict && (built[i] || built[k]) && i !== start && k !== goal && !g.street?.(i, d) && !free(i, k)) continue;
       const e = c + ((p + (levels[k]! >= over ? THERE[feet[k] as 0]! : 0)) / 8) * long; if (old && e >= cost[k]!) continue;
       seen[k] = run; cost[k] = e; back[k] = d; push(e + left(nx, nz), k);

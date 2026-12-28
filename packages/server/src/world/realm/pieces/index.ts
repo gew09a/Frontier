@@ -6,6 +6,8 @@ import { COASTSIDE } from './coastside.ts';
 import { COASTWORK } from './coastwork.ts';
 import { DAWNPLAY } from './dawnplay.ts';
 import { DAWNSIDE } from './dawnside.ts';
+import { DOWNPLAY } from './downplay.ts';
+import { DOWNSIDE } from './downside.ts';
 import { DROVE } from './drove.ts';
 import { FENPLAY } from './fenplay.ts';
 import { FENSIDE } from './fenside.ts';
@@ -19,7 +21,7 @@ import { WOODSIDE } from './woodside.ts';
 import { WOODWORK } from './woodwork.ts';
 
 /** What happens to everybody who is there, out on the big land. Told and paid like the ones in the vale (vale/pieces.ts). */
-export const REALM_PIECES: readonly Piece[] = [FOURTH, GOOSE, HUE, DROVE, TUESDAY, ...ROADSIDE, ...RIVERSIDE, ...WOODSIDE, ...FENSIDE, ...COASTSIDE, ...COASTWORK, ...WOODWORK, ...FENPLAY, ...DAWNSIDE, ...DAWNPLAY];
+export const REALM_PIECES: readonly Piece[] = [FOURTH, GOOSE, HUE, DROVE, TUESDAY, ...ROADSIDE, ...RIVERSIDE, ...DOWNSIDE, ...DOWNPLAY, ...WOODSIDE, ...FENSIDE, ...COASTSIDE, ...COASTWORK, ...WOODWORK, ...FENPLAY, ...DAWNSIDE, ...DAWNPLAY];
 
 /** Where each of them happens is read from what scripts/realm/bake.ts has written down (lay.ts), or worked out if that no longer holds. Better while the world is set up than in the tick in which the first player comes. On the made-up land of some tests there is no coast and no wood to ask for: there nobody is asked. */
 export const layPieces = (): void => { if (landInstalled()) for (const p of REALM_PIECES) void p.at; };

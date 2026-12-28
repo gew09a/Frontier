@@ -24,10 +24,20 @@ export function createPasses(n: number): Passes {
   const cell = (i: number, q: number): number => (Math.floor(i / n) * CELLS + (q >> 2)) * w + (i % n) * CELLS + (q & 3), joined = (a: number, b: number, l: number): boolean => Math.abs(H[a]! - H[b]!) <= l * run + 0.05;
   const right = (i: number): boolean => { const k = i + 1; let t = 0; for (let r = 0; r < CELLS; r++) if ((mask[i]! >> (r * 4 + 3)) & (mask[k]! >> (r * 4)) & 1 && joined(cell(i, r * 4 + 3), cell(k, r * 4), Math.max(wall[i]!, wall[k]!))) t++; return t >= TOUCH; };
   const down = (i: number): boolean => { const k = i + n; let t = 0; for (let c = 0; c < CELLS; c++) if ((mask[i]! >> (12 + c)) & (mask[k]! >> c) & 1 && joined(cell(i, 12 + c), cell(k, c), Math.max(wall[i]!, wall[k]!))) t++; return t >= TOUCH; };
+  /** Two cells one after the other on the straight line that are a wall: a lip nobody gets up, however gently the ground rises on the whole. One alone is a step as high as a knee, and one goes round it. */
+  const lip = (i: number, dx: number, dz: number, most: number): boolean => {
+    const r0 = Math.floor(i / n) * CELLS + CELLS / 2, c0 = (i % n) * CELLS + CELLS / 2; let now = 0;
+    for (let k = 0; k < CELLS; k++) {
+      const s = !dz ? Math.min(S[r0 * w + c0 + k]!, S[(r0 - 1) * w + c0 + k]!) : !dx ? Math.min(S[(r0 + k) * w + c0]!, S[(r0 + k) * w + c0 - 1]!) : S[(r0 + k) * w + (dx > 0 ? c0 + k : c0 - 1 - k)]!;
+      now = s <= most ? 0 : now + 1; if (now > 1) return true;
+    }
+    return false;
+  };
   /** From middle to middle straight on, and it rises gently: rough ground is full of steps, and nobody minds them. Only where one stands in the middle of both. */
   const HALF = CELLS / 2, MIDDLE = 0b0000_0110_0110_0000, gentle = (i: number, dx: number, dz: number): boolean => {
     const k = i + dz * n + dx; if (!(mask[i]! & MIDDLE) || !(mask[k]! & MIDDLE)) return false;
     const o = (Math.floor(i / n) * CELLS + HALF) * m + (i % n) * CELLS + HALF, by = (dz * m + dx) * HALF, a = corners[o]!, b = corners[o + by]!, e = corners[o + 2 * by]!, half = HALF * run, l = dx && dz ? half * Math.SQRT2 : half, most = Math.max(wall[i]!, wall[k]!), q = o + by;
+    if (lip(i, dx, dz, most)) return false;
     return Math.abs(b - a) <= most * l && Math.abs(e - b) <= most * l && (Math.abs(e - a) <= 0.24 * l || Math.hypot(corners[q + HALF]! - corners[q - HALF]!, corners[q + HALF * m]! - corners[q - HALF * m]!) <= most * 2 * half);
   };
   return {
