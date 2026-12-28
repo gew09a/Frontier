@@ -207,6 +207,8 @@ const ELDERWOOD_SAYS: Record<string, readonly [stays: string, goes: string]> = {
   'piece:cough': ['Have a pastille. They send them by the crate. It\'s good work, if you\'ve the chest for it.', 'Kindly don\'t mention it! That\'s in the contract as well!'], 'piece:jar': ['You\'ve a drop on your thumb. No, keep it. I\'ve got till half past five.', 'It was only the one Tuesday! You\'ve missed it!'],
   'piece:echo': ['I\'ll ask it something easy next. You have this. I\'d brought it for the waiting.', 'It\'ll tell you as well! You\'ve only to wait till Thursday!'], 'piece:jury': ['No. I\'ll stand. You have my sandwiches. It doesn\'t seem right, to chew.', 'I\'ll put you down as undecided, then!'],
   'piece:beetroot': ['She always said that I couldn\'t fool a hen. Here. I\'d brought it for her, and it won\'t keep.', 'It\'s the LEFT leg! I keep forgetting which!'], 'piece:rope': ['We\'ll let him have it. It was a good rope. You take this, I\'d brought it to trade with.', 'I\'ll tie it to a tree, then! They\'ve more sense!'],
+  'piece:axe': ['No, I\'ll go along with it. You have my dinner. It doesn\'t stop for dinner.', 'Not THAT way! That\'s where it lives!'], 'piece:hide': ['You have his apple. I was keeping it for him, but it\'s going soft.', 'If you see him, don\'t TELL me! That\'s cheating!'],
+  'piece:please': ['I\'ll wait. You have my dinner. It doesn\'t seem right, to eat in front of it.', 'If it says yes, SHOUT!'], 'piece:it_hums': ['You have the oil. I shan\'t fill it again. I\'d like it to go out at home.', 'It\'s gone quite BRIGHT! Do you live near here?'], 'piece:name_sewn_in': ['You take it. It\'s clean. I\'ve boiled it three times, and one can still read it.', 'If you\'re hurt, don\'t SAY so! Not out loud!'],
   'piece:sorry': ['That\'s the wage from that week. I\'ve never known what to buy with it.', 'Mind that one! I haven\'t got to that one yet!'],
 };
 const SALLOWFEN_SAYS: Record<string, readonly [stays: string, goes: string]> = {
@@ -255,9 +257,9 @@ const DAWNREACH_SAYS: Record<string, readonly [stays: string, goes: string]> = {
   'piece:excellent': ['You have the other chalk. When I know them all, he\'ll have nothing left to hide behind.', 'Has it got TWO Ls?'],
 };
 /** What one has to have heard of already for some of them. */
-const HEARD = ['by_your_leave', 'fallen_twice', 'black_and_poor', 'to_rootholm', 'one_legged', 'bridge_graft', 'notice'].map((x) => `tale:elderwood:${x}` as TaleId);
+const HEARD = ['by_your_leave', 'fallen_twice', 'black_and_poor', 'to_rootholm', 'one_legged', 'bridge_graft', 'notice', 'signed', 'asked_late', 'eleven_short'].map((x) => `tale:elderwood:${x}` as TaleId);
 
-describe.each([['Hollowdown', 'hollowdown', [...ROADSIDE, ...RIVERSIDE], HOLLOWDOWN_SAYS, 11, []], ['the Elderwood', 'elderwood', WOODSIDE, ELDERWOOD_SAYS, 16, HEARD], ['the Sallowfen', 'sallowfen', FENSIDE, SALLOWFEN_SAYS, 17, []], ['Dawnreach', 'dawnreach', DAWNSIDE, DAWNREACH_SAYS, 21, []]] as const)('those one meets on the ways of %s', (_name, region, SIDE, LAST, meantAt, heard) => {
+describe.each([['Hollowdown', 'hollowdown', [...ROADSIDE, ...RIVERSIDE], HOLLOWDOWN_SAYS, 11, []], ['the Elderwood', 'elderwood', WOODSIDE, ELDERWOOD_SAYS, 17, HEARD], ['the Sallowfen', 'sallowfen', FENSIDE, SALLOWFEN_SAYS, 17, []], ['Dawnreach', 'dawnreach', DAWNSIDE, DAWNREACH_SAYS, 21, []]] as const)('those one meets on the ways of %s', (_name, region, SIDE, LAST, meantAt, heard) => {
   function out(id: string, level: number = meantAt): { a: Arena; s: SimPlayer; at: { x: number; z: number }; said: () => string[]; end: () => Scene | undefined; run: () => Run | undefined } {
     const piece = SIDE.find((m) => m.id === id)!, a = createArena(CONTINENT, 5, { start: 'continent' }), s = a.join('warrior'), lines: string[] = [];
     s.p.god = true; s.p.level = level; s.p.tales = { active: [], done: [...heard] }; teleportPlayer(a.zone, s.p, piece.at.x, piece.at.z);

@@ -82,7 +82,7 @@ const slope = once((): Line => {
 });
 
 export const DOWNHILL: Piece = {
-  id: 'piece:downhill', title: 'Downhill All the Way', get at() { return slope().mid; }, r: 46, hush: 60, get stand() { return on(slope(), 8, 0); }, everyMs: 13 * 60_000,
+  id: 'piece:downhill', title: 'Downhill All the Way', get at() { return slope().mid; }, r: 68, hush: 78, get stand() { return on(slope(), 8, 0); }, everyMs: 13 * 60_000,
   meant: (p) => p.level >= 15 && p.level <= 23 && did(p, 'fish_oil', 'clay', 'in_writing', 'both_sides'),
   begin(zone, run) { run.text = 'Something is rumbling up there, and coming nearer'; run.of = BARRELS; const m = free(zone, on(slope(), FROM - 3, 0)); extra(zone, run, 'folk_magister', 'A Gentleman From the Company', m.x, m.z, Math.atan2(slope().dx, slope().dz), 'counts'); },
   tick(zone, run) {
@@ -116,12 +116,12 @@ const rounds = new WeakMap<Run, { way: Line; moved: Set<number>; stood: Map<numb
 function wayPast(zone: Zone, p: P): Line { for (let k = 0; k < 24; k++) { const a = zone.rng() * Math.PI * 2, l: Line = { mid: p, dx: Math.sin(a), dz: Math.cos(a) }, open = [-24, -12, 0, 12, 24].every((s) => { const q = on(l, s, PASSES), f = free(zone, q); return gap(f, q) < 0.8; }) && level(l, -28, 34, PASSES); if (open || k === 23) return l; } return { mid: p, dx: 1, dz: 0 }; }
 
 export const ROUNDS: Piece = {
-  id: 'piece:rounds', title: 'Evening Rounds', get at() { return spot('silk_water'); }, r: 62, hush: 75, everyMs: 13 * 60_000,
+  id: 'piece:rounds', title: 'Evening Rounds', get at() { return spot('silk_water'); }, r: 86, hush: 90, everyMs: 13 * 60_000,
   meant: (p) => p.level >= 16 && p.level <= 23 && !p.self.combat && did(p, 'eleven_short', 'bundles', 'dressings'),
   begin(zone, run) {
     const near = [...zone.players.values()].filter((p) => p.state !== 'dead').sort((a, b) => gap(a.move, run.piece.at) - gap(b.move, run.piece.at))[0], way = wayPast(zone, near ? { x: near.move.x, z: near.move.z } : run.piece.at); rounds.set(run, { way, moved: new Set(), stood: new Map() });
     run.text = 'Something is coming along the shore, on a great many feet, in step'; run.of = STOPS;
-    for (let i = 0; i < NURSES; i++) { const p = on(way, -26 - Math.floor(i / 2) * 1.5, PASSES + (i % 2 ? 0.7 : -0.7)); extra(zone, run, 'spiderling', 'Orderly', p.x, p.z, Math.atan2(way.dx, way.dz), `nurse:${i}`); }
+    for (let i = 0; i < NURSES; i++) { const p = on(way, -26 - Math.floor(i / 2) * 1.5, PASSES + (i % 2 ? 0.7 : -0.7)); extra(zone, run, 'spiderling', i === 1 ? 'Orderly' : '', p.x, p.z, Math.atan2(way.dx, way.dz), `nurse:${i}`); }
     const s = on(way, -32, PASSES), b = on(way, -27.5, PASSES); extra(zone, run, 'spinner', 'Sister', s.x, s.z, Math.atan2(way.dx, way.dz), 'sister'); extra(zone, run, 'carried_bundle', 'Somebody, Tucked In', b.x, b.z, Math.atan2(way.dx, way.dz), 'bundle');
   },
   tick(zone, run) {
