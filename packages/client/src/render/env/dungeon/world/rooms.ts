@@ -83,7 +83,8 @@ export function houseWalls(m: Mason, t: Tier, p: RoomsPlan): void {
   }
   // Over a way through into something lower the wall goes on.
   for (const l of t.lintels) {
-    if (p.bare.has(l.room)) continue; const long = Math.hypot(l.bx - l.ax, l.bz - l.az), right = ((l.bx - l.ax) * l.nz - (l.bz - l.az) * l.nx) > 0, top = lintelTop(l, p.roomOf(l.room)); if (long < 0.1 || top - l.from < 0.3) continue;
+    // Nothing goes on over the way from one place under the sky into another.
+    if (p.bare.has(l.room) || [l.room, l.to].every((id) => { const r = p.roomOf(id).roof; return r === 'water' || r === 'open'; })) continue; const long = Math.hypot(l.bx - l.ax, l.bz - l.az), right = ((l.bx - l.ax) * l.nz - (l.bz - l.az) * l.nx) > 0, top = lintelTop(l, p.roomOf(l.room)); if (long < 0.1 || top - l.from < 0.3) continue;
     m.at(right ? l.ax : l.bx, 0, right ? l.az : l.bz, Math.atan2(l.nx, l.nz), () => { m.quad([0, l.from, 0], [long, l.from, 0], [long, top, 0], [0, top, 0], ashlar(s, l.ax, l.from), { plain: true }); m.quad([long, l.from, -0.9], [0, l.from, -0.9], [0, top, -0.9], [long, top, -0.9], ashlar(s, l.ax, l.top), { plain: true }); m.quad([0, l.from, -0.9], [long, l.from, -0.9], [long, l.from, 0], [0, l.from, 0], trimmed(s, 0.6)); dressed(m, { x: long / 2, half: long / 2 - 0.05, sill: l.from - 1, spring: l.from - 0.1, rise: 0.4 }, s, { rolls: 1, r: 0.14, n: 4 }); });
   }
 }
@@ -129,7 +130,8 @@ export function houseRoofs(m: Mason, deep: Sheet, roomAt: (x: number, z: number)
   for (let j = 0; j * e < deep.rows - 1; j++) for (let i = 0; i * e < deep.cols - 1; i++) {
     const x = deep.x0 + i * e, z = deep.z0 + j * e, d = on(deep, x + e / 2, z + e / 2); if (d < -eave - 0.4 || !seen(x, z)) continue;
     const r = roomAt(x + e / 2, z + e / 2); if (bare.has(r.id) || (r.roof !== 'timber' && r.roof !== 'vault' && r.roof !== 'barrel') || dice(i >> 1, j >> 1, seed, 3) > 0.985) continue;
-    const at = (dx: number, dz: number, down = 0): V3 => { const q = Math.max(-eave, on(deep, x + dx, z + dz)); return [x + dx, y(r, q) - down, z + dz]; }, A = at(0, 0), B = at(e, 0), C = at(e, e), D = at(0, e), l = mixLay('#4c5458', '#343b40', dice(i, j, seed), 0.8 + 0.3 * dice(i, j, seed, 2), 'slate', L);
+    /* Over a narrow way its eaves would hang down before its own mouth. */ const over = r.roof === 'barrel' ? 0.35 : eave; if (d < -over - 0.4) continue;
+    const at = (dx: number, dz: number, down = 0): V3 => { const q = Math.max(-over, on(deep, x + dx, z + dz)); return [x + dx, y(r, q) - down, z + dz]; }, A = at(0, 0), B = at(e, 0), C = at(e, e), D = at(0, e), l = mixLay('#4c5458', '#343b40', dice(i, j, seed), 0.8 + 0.3 * dice(i, j, seed, 2), 'slate', L);
     // Cut so that hips and ridges run along the cut.
     if (Math.abs(A[1] - C[1]) < Math.abs(B[1] - D[1])) { m.facet(A, D, C, l); m.facet(A, C, B, l); } else { m.facet(A, D, B, l); m.facet(D, C, B, l); }
     m.quad(at(0, 0, 0.35), at(e, 0, 0.35), at(e, e, 0.35), at(0, e, 0.35), mixLay('#4b3a2b', '#2e241b', dice(i, 5, seed), 0.75, 'timber', L), { pane: 9, plain: true });
