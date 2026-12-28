@@ -8,7 +8,7 @@ const NAMES = WONDER_NAMES.filter((k) => !(WONDER_KINDS[k] as WonderKind).blank)
 /** What the dearest thing of the first three countries has close by, and what one costs from afar. */
 const NEAR = 11_500, FAR = 1_800;
 /** One stands under these, or before them in the open, and sees why one cannot go on: a bowl on legs, a wave that hangs over, nets and lines overhead, a hull on stocks. */
-const OVERHANGS: ReadonlySet<string> = new Set(['great_bowl', 'glass_wave', 'lamp_dredger', 'cold_forge', 'charlotte', 'cloud_net', 'whirl_dryer', 'river_sieve', 'maypole', 'weather_rail', 'unlit_tree', 'black_marquee', 'vat_hoist', 'giant_shelves', 'cast_mould', 'rain_funnel', 'milked_cloud', 'burnt_yurt', 'tiptoe_tree', 'forty_ropes', 'moved_house']);
+const OVERHANGS: ReadonlySet<string> = new Set(['great_bowl', 'glass_wave', 'lamp_dredger', 'cold_forge', 'charlotte', 'cloud_net', 'whirl_dryer', 'river_sieve', 'maypole', 'weather_rail', 'unlit_tree', 'black_marquee', 'vat_hoist', 'giant_shelves', 'cast_mould', 'rain_funnel', 'milked_cloud', 'burnt_yurt', 'tiptoe_tree', 'forty_ropes', 'moved_house', 'barge_scale']);
 
 const tris = (p: Prop): number => p.reduce((n, q) => n + q.poly.f.length / 3, 0);
 const C = 0.4, G = 60, N = 2 * G + 1;

@@ -31,7 +31,7 @@ export const FROST = {
     ...some('haystack', [[-10, -3, 0.8], [11, -4, 0.8], [-6, 6, 0.6]], r), ['rider_tent', -17, 8, 1.4], ['rider_tent', 18, 9, -1.5], ['rider_tent', -13, 18, 2.2], ['campfire', -9, 11], ['campfire', 10, 13], ['fish_rack', 12, 8, -0.6], ['pelt_rack', -12, 13, 0.5], ['stone_sled', 7, 17, 0.7], ['bone_totem', -20, -8, 0.3], ['bone_totem', 21, -7, -0.3], ['bench', 7, 5, -2.4], ['watch_kettle', 9.4, 10.6, 0], ['carved_post', -4, 27], ['carved_post', 4, 27],
   ] },
   /** The Leaning Ice. The last there is, a stool, and a man who swears to it. The props are from this week. */
-  swears_to_it: { open: 36, seat: [[0, -15.2, 12.5]], spot: [5, -0.4], want: ['flat', 'open'], crew: [[-14, 5], [15, 6], [-6.5, 22]], gates: [[0, 34]], worn: [[0, 1, 5.4], ...way(7, 34)], pieces: (r) => [
+  swears_to_it: { open: 36, seat: [[0, -15.2, 12.5]], spot: [5, -0.4], want: ['high', 'flat'], crew: [[-14, 5], [15, 6], [-6.5, 22]], gates: [[0, 34]], worn: [[0, 1, 5.4], ...way(7, 34)], pieces: (r) => [
     ...both((s) => [['scaffold', s * 12, -8, s * 0.4, 1.4], ['cut_stones', s * 14, -2, s * 0.3, 1.2], ['log_pile', s * 10, 3, s * 0.4]]), ['tithe_desk', -5, 2, 0.4], ['bench', -5.4, 0.4, 0.4, 0.6], ['tool_rack', 9, 0, -0.6], ['crane', 16, -9, -0.6, 1.2], ['stone_sled', 7, 8, 0.4], ['stone_sled', -8, 10, 0.7], ['war_tent', -17, 12, 1.5], ['campfire', -10, 14], ['weapon_rack', -12, 9, 0.6], ['notice_board', 8.6, 26, -0.2], ...some('crates', [[13, 12], [14.4, 14]], r),
   ] },
   /** The Hut Line. The seventh. It stands on legs, for the snow, and its woodpile is higher than it is. */

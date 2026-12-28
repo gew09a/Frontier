@@ -15,7 +15,7 @@ export const DUNES = {
     ['long_table', -6, 3, 0.4], ['bench', -6.6, 4.8, N + 0.4], ['basket_heap', -9, 1.4, any(r)], ['basket_heap', 7.4, 2, any(r), 0.8], ...both((s) => [['pelt_rack', s * 9, 9, s * 0.4], ['pelt_rack', s * 13, 6, s * 0.7]]), ['wash_line', 6, 12, 0.3], ['f_wagon', -14, 16, 0.8], ['f_wagon', 15, 18, -1.1], ...some('bone_pile', [[10, -12], [-12, -10]], r), ...some('bramble', [[-17, -4], [17, -3], [-8, 22], [9, 23]], r, 0.9), ['awning', 12, 13, -0.6],
   ] },
   /** Colossus Feet. They come as far as the shin. Between the toes somebody has a stall, for the shade. */
-  the_rest_was_going: { open: 38, seat: [[0, -14.6, 15]], spot: [5.6, 2.4], want: ['flat', 'open'], crew: [[-15, 5], [15, 7], [6.5, 24]], gates: [[0, 37]], worn: [[0, 3, 6], ...way(9, 36, 3)], pieces: (r) => [
+  the_rest_was_going: { open: 38, seat: [[0, -14.6, 15]], spot: [5.6, 2.4], want: ['high', 'flat'], crew: [[-15, 5], [15, 7], [6.5, 24]], gates: [[0, 37]], worn: [[0, 3, 6], ...way(9, 36, 3)], pieces: (r) => [
     ['market', -11, 6, 0.8], ['awning', 13, 3, -0.6], ['bench', 12, 5.4, -2.6], ...some('rubble', [[-18, -4, 1.4], [18, -8, 1.2], [-7, 14, 0.8]], r), ['cart', 10, 15, 0.6], ['crates', -14, 9, any(r)], ['barrels', -8.4, 9.4], ['apple_ladder', 9, -1, -0.4, 1.7], ['notice_board', 8.6, 28, -0.2], ['colossus_head', -23, 12, 1.2, 1.2], ['obelisk', 22, 14, 0.2, 0.9], ...line('low_wall', -20, 20, -6, 24, r, 0.25),
   ] },
   /** The Red Bowl. The whole mesa is an oven, and this is the door of it. */
@@ -48,7 +48,7 @@ export const DUNES = {
   ] },
   /** The Dry Wells. The ninth. A lid, a chain, a lock as large as a man, and beside it the key, which does not fit. */
   under_lock: { open: 26, seat: [[0, -8.3, 6.4]], spot: [3.8, -0.6], want: ['flat', 'open'], crew: [[-12, 5], [13, 5], [-6.5, 18.5]], gates: [[0, 31]], worn: [[0, 0, 5], ...way(6, 31), [-9, 0, 3], [9, 0, 3]], pieces: (r) => [
-    ...both((s) => [['well', s * 11, -3, 0.2], ['well', s * 18, -1, 0.4], ['iron_fence', s * 6, 6, s * 0.2], ['iron_fence', s * 10.6, 6.6, s * 0.1], ['notice_board', s * 5, 13, s * -0.3]]), ['tithe_desk', 8, 3, -0.6], ['weapon_rack', -8, 3, 0.6], ['war_tent', -15, 13, 1.6], ['war_tent', 16, 13, -1.6], ['cistern', 7, 17, any(r)], ['barricade', -5, 22, 0.3], ['barricade', 6, 23, -0.4], ...some('crates', [[12, 9], [13.4, 7]], r), ['banner', -4, 26],
+    ...both((s) => [['well', s * 11, -3, 0.2], ['well', s * 18, -1, 0.4], ['iron_fence', s * 6, 6, s * 0.2], ['iron_fence', s * 10.6, 6.6, s * 0.1], ['notice_board', s * 5, 13, s * -0.3]]), ['tithe_desk', 8, 3, -0.6], ['weapon_rack', -8, 3, 0.6], ['war_tent', -15, 13, 1.6], ['war_tent', 16, 13, -1.6], ['cistern', 7, 17, any(r)], ['barricade', -5, 22, 0.3], ['barricade', 6, 23, -0.4], ...some('crates', [[12, 9], [13.4, 7]], r), ['banner', -9.4, 25],
   ] },
   /** The Salt Shore. It is as large as a barn, it sits under a sheet, and there is a notice: SALT. */
   not_a_frog: { open: 26, seat: [[0, -11.2, 8.4]], spot: [4.4, -0.6], want: ['shore', 'flat'], crew: [[-13, 5], [13, 5], [-6.5, 20.5]], gates: [[0, 32]], worn: [[0, 0, 5], ...way(6, 32), [-10, 2, 2.6], [10, 2, 2.6]], pieces: (r) => [

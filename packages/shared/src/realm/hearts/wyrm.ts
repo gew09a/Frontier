@@ -39,7 +39,7 @@ export const WYRM = {
     ...both((s) => [['bone_pile', s * 13, -8, any(r), 1.2], ['bench', s * 6, 4, s * 0.4], ['candle_cluster', s * 7.4, -4]]), ['cart', -11, 7, 0.7], ['tent', 17, 9, -1.8], ['barrels', 10, 8], ['tithe_desk', -8, 11, 0.6], ['lamp_post', 4, 15], ['signpost', -4, 26, 0.2], ['notice_board', 8.6, 21, -0.2],
   ] },
   /** The Ribs. One can walk down the middle. */
-  as_in_a_church: { open: 30, seat: [[0, -11, 11], [0, -28, 11]], spot: [4.6, 0.4], want: ['flat'], crew: [[-14, 7], [14, 7], [-6.5, 20]], gates: [[0, 31], [0, -43]], worn: [[0, 0, 5.4], [0, -8, 3.4], [0, -16, 3.4], [0, -24, 3.4], [0, -32, 3.4], [0, -39, 3.4], ...way(6, 31, 3.2)], pieces: (r) => [
+  as_in_a_church: { open: 30, seat: [[0, -11, 11], [0, -28, 11]], spot: [4.6, 0.4], want: ['high', 'flat'], crew: [[-14, 7], [14, 7], [-6.5, 20]], gates: [[0, 31], [0, -43]], worn: [[0, 0, 5.4], [0, -8, 3.4], [0, -16, 3.4], [0, -24, 3.4], [0, -32, 3.4], [0, -39, 3.4], ...way(6, 31, 3.2)], pieces: (r) => [
     ...both((s) => [['altar_stone', s * 2.9, -10.2, E, 0.7], ['altar_stone', s * 2.9, -16.8, E, 0.7], ['altar_stone', s * 2.9, -23, E, 0.7], ['candle_cluster', s * 8, 2], ['f_grave', s * 13, 4, 0.1], ['f_grave', s * 16, 5, -0.1], ['f_grave', s * 14, 9, 0]]), ['bench', -6, 6, 0.4], ['bench', 6, 7, -0.4], ['lamp_post', 4, 14], ['lamp_post', -4, 20], ['notice_board', 8.6, 25, -0.2], ...some('bone_pile', [[-17, -8, 1.2], [17, -12, 1.2]], r),
   ] },
   /** The Scorched Tents. On a Thursday, during the soup. */

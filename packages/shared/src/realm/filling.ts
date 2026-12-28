@@ -131,22 +131,22 @@ export function fill(o: Site): void {
     let best: Standing | null = null, frame: Frame | null = null, middle: Spot = { x: 0, z: 0 }, score = 0;
     // What the place is known for has to have ground of its own, whatever else of it can stand there: it is as large as a house, and it is put up last (wonders.ts). Asked in the middle and round it, for level is not reached.
     const seated = (at: Frame, ease: number): boolean => (g.seat ?? []).every(([right, before, r]) => { const { x, z } = at(right, before); return [0, 1, 2, 3, 4].every((k) => steady(x + (k ? sin(k * 1.571) * r : 0), z + (k ? cos(k * 1.571) * r : 0))) && contRoadDistance(x, z) > r + 1.5 / ease && room.free(x, z, r * 0.8) && outOfTown(x, z, 4 + r) && !holdOn(x, z, 26 + r) && unevenness(x, z, r * 0.8) <= (r > 4 ? 3.2 : LEVEL.scene) * ease; });
-    // One comes to it on foot, with dry feet and not up a bank, and what there is to do lies on ground one can stand on, out of the way of any war. If nothing else suits, the way in may be anything, the spot never.
+    // One comes to it on foot, with dry feet and not up a bank nor through somebody's camp, and what there is to do lies on ground one can stand on, out of the way of any war. If nothing else suits, the way in may be anything, the spot never.
     const dryShod = (at: Frame, ease: number): boolean => {
       // The Elderwood was laid before this was asked, and stays as it is.
       if (!g.seat || o.region === 'elderwood') return true;
       const [sx, sz] = g.spot ?? [0, 0], [gx, gz] = (g.gates?.[0] ?? [0, 30]).map((v) => v * 1.15) as [number, number], n = ease > 1 ? 0 : 16, step = hypot(gx - sx, gz - sz) / 16, foot = at(sx, sz), y = contHeight(foot.x, foot.z); let last = y;
       if (holdOn(foot.x, foot.z, 60)) return false;
       for (const [a, b] of [[1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4]] as const) if (Math.abs(contHeight(foot.x + a, foot.z + b) - y) > 0.9) return false;
-      for (let i = 0; i <= n; i++) { const p = at(sx + ((gx - sx) * i) / 16, sz + ((gz - sz) * i) / 16), h = contHeight(p.x, p.z); if (!dry(p.x, p.z) || Math.abs(h - last) > step * 0.8) return false; last = h; }
+      for (let i = 0; i <= n; i++) { const p = at(sx + ((gx - sx) * i) / 16, sz + ((gz - sz) * i) / 16), h = contHeight(p.x, p.z); if (!dry(p.x, p.z) || Math.abs(h - last) > step * 0.8 || !room.free(p.x, p.z, 1.2)) return false; last = h; }
       return ease > 1 || wouldBeSeen(name, area ?? '', at, g.gates?.[0] ?? [0, 30]);
     };
     // In a country made anew there is level ground enough: how much the land falls under all of it, and beyond three metres a spot is only taken if there is nothing better.
     const even = area !== null && own && SHAPED.includes(region), tilt = (at: Frame): number => { let low = Infinity, high = -Infinity; const see = (right: number, before: number): void => { const p = at(right, before), y = contHeight(p.x, p.z); low = Math.min(low, y); high = Math.max(high, y); }; for (const d of [12, 24, 36]) for (let k = 0; k < 16; k++) see(sin((k / 8) * Math.PI) * d, cos((k / 8) * Math.PI) * d); return Math.min(0.6, Math.max(0, high - low - 3) * 0.08); };
     // The falls behind the table, and not at one's back.
     let falls: readonly Spot[] | null = null; const facing = (at: Frame, mid: Spot): number => { falls ??= fallsNear(mid.x, mid.z, 180).slice(0, 4); const a = at(0, 30), dx = mid.x - a.x, dz = mid.z - a.z; return falls.reduce((m, q) => { const l = hypot(q.x - mid.x, q.z - mid.z); return l < 24 ? m : Math.max(m, ((dx * (q.x - mid.x) + dz * (q.z - mid.z)) / (30 * l)) * Math.min(1, 60 / l)); }, 0); };
-    // And if it belongs to the water, it is worth a long look for the water.
-    const ashore = g.seat !== undefined && g.want?.[0] === 'shore';
+    // And if it belongs to the water, or on a height, so that a whole country sees it, it is worth a long look for that.
+    const ashore = g.seat !== undefined && (g.want?.[0] === 'shore' || (g.want?.[0] === 'high' && o.region !== 'elderwood'));
     for (let i = 0; (i < 220 || (g.seat !== undefined && !best && i < 520)) && score < (ashore || g.faces ? 2 : 1.3); i++) {
       let at: Frame, mid: Spot;
       if (onRoad) {
@@ -175,7 +175,8 @@ export function fill(o: Site): void {
       if (most <= 0 || (area && own && (!wouldBeDry(name, area, at) || !seated(at, i < 160 ? 1 : 1.5) || !dryShod(at, i < 160 ? 1 : 1.5) || (growing.some((t) => hypot(t.x - mid.x, t.z - mid.z) < TOWN_M || pieces.some(([, dx, dz]) => { const p = at(dx, dz); return hypot(t.x - p.x, t.z - p.z) < OUTSKIRTS_M; })))))) continue;
       let bad = 0; const set: Standing = [];
       for (let k = 0; k < pieces.length && bad <= most; k++) { const [kind, dx, dz, turn = 0, s = 1] = pieces[k]!, p = at(dx, dz), f = sizeOf(kind, s), r = hypot(f.hx, f.hz); if (firm(kind, p.x, p.z, r)) set.push({ kind, x: p.x, z: p.z, yaw: p.yaw + turn, s, r }); else bad += weight[k]!; }
-      const v = 1 - bad / whole + extra - (even && bad <= most ? tilt(at) : 0);
+      // Where nothing has suited altogether, at least the one of them whose large thing one sees from the gate.
+      const v = 1 - bad / whole + extra - (even && bad <= most ? tilt(at) : 0) + (own && g.seat && i >= 160 && bad <= most && o.region !== 'elderwood' && wouldBeSeen(name, area ?? '', at, g.gates?.[0] ?? [0, 30]) ? 0.4 : 0);
       if (bad <= most && v > score) { score = v; best = set; frame = at; middle = mid; }
     }
     if (!best || !frame) return null;

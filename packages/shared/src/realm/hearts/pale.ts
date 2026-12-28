@@ -47,7 +47,7 @@ export const PALE = {
     ...both((s) => [['frozen_wall', s * 13, -12, s * 0.3], ['frozen_wall', s * 19, -9, s * 0.5], ['ember_brazier', s * 7, 1, 0]]), ['apple_ladder', -5, -1.6, 0.3, 1.8], ['apple_ladder', -9, -2.4, 0.2, 1.4], ['long_table', 9, 6, -0.4], ['chest_stack', 12, 4, -0.6], ['bench', 9.6, 8, N - 0.4], ['notice_board', -6, 9, 0.5], ['tool_rack', -9, 4, 0.7], ['tent', -14, 15, 2, 1.2], ['campfire', -8, 16], ...some('cut_stones', [[14, 12], [15.4, 15]], r), ['signpost', 4, 27, 0.2],
   ] },
   /** The Skylights. The tallest spire of the house has come through, and at the top of it somebody has left the light on. */
-  nobody_has_sat_down: { open: 30, seat: [[0, -10, 7]], spot: [4.8, -0.6], want: ['flat', 'open'], crew: [[-14, 5], [14, 6], [-6.5, 22]], gates: [[0, 35]], worn: [[0, 0, 5.4], ...way(6, 35, 2.8)], pieces: (r) => [
+  nobody_has_sat_down: { open: 30, seat: [[0, -10, 7]], spot: [4.8, -0.6], want: ['high', 'flat'], crew: [[-14, 5], [14, 6], [-6.5, 22]], gates: [[0, 35]], worn: [[0, 0, 5.4], ...way(6, 35, 2.8)], pieces: (r) => [
     ...some('chimney_stack', [[-14, -8, 1.2], [15, -10, 1.1], [-11, 9, 0.9], [13, 11, 0.9]], r, 1, 0), ...both((s) => [['cold_frame', s * 8, 3, s * 0.2], ['cold_frame', s * 11, 6, s * 0.1], ['cold_frame', s * 8, 9, s * -0.1], ['frozen_tower', s * 20, -4, 0], ['angel_statue', s * 5, 17, s * -0.4]]), ['bench', 6.6, 5.4, -2.4], ['apple_ladder', -5.4, -1, 0.4, 1.6], ['long_table', -7, 14, 0.4], ['stone_sled', 9, 19, 0.6], ['tent', -15, 20, 2.1, 1.2], ['signpost', 4, 29, 0.2],
   ] },
   /** The Frozen Quay. The Homeward, with her sails set, up to the rail in ice. The gangway is down. */

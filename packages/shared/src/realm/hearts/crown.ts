@@ -79,7 +79,7 @@ export const CROWN = {
     ...ringOf('f_cairn', 7, 15, 0.9, 0.5).map(([k, x, z, y, s]): Piece => [k, x, z! - 6, y, s]).filter(([, x, z]) => z! < 2 && Math.abs(x!) > 7), ...some('rubble', [[-9, -2, 1.2], [10, -4, 1.1]], r), ['stone_sled', -7, 4, 0.6], ['bench', 6, 5, -0.4], ['shield_rail', -8, 10, 0.5], ['lamp_post', 4, 16], ['signpost', -4, 27, 0.2],
   ] },
   /** The Ring and the Rope. */
-  hold_on: { open: 26, seat: [[0, -9, 6.4]], spot: [4.4, -0.8], want: ['flat', 'open'], crew: [[-14, 6], [14, 6], [-6.5, 21]], gates: [[0, 32]], worn: [[0, 0, 6], ...way(7, 32, 3.4)], pieces: (r) => [
+  hold_on: { open: 26, seat: [[0, -9, 6.4]], spot: [4.4, -0.8], want: ['high', 'flat'], crew: [[-14, 6], [14, 6], [-6.5, 21]], gates: [[0, 32]], worn: [[0, 0, 6], ...way(7, 32, 3.4)], pieces: (r) => [
     ...both((s) => [['bench', s * 7, 3, s * 0.4], ['stone_sled', s * 13, 2, s * 0.5], ['tent', s * 17, 10, -s * 1.9]]), ...some('rubble', [[-11, -10, 1.4], [12, -9, 1.3]], r), ['barrels', -9, 8], ['f_basin', 9, 8, any(r)], ['campfire', -8, 13], ['notice_board', 8.6, 24, -0.2],
   ] },
 } satisfies Record<string, Ground>;
