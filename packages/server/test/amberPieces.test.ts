@@ -25,18 +25,18 @@ const go = (s: SimPlayer, to: P, near = 0.5): void => { if (gap(to, s.p.move) > 
 
 describe('a line before nothing', () => {
   it('has whoever keeps his place at the front in the end', () => {
-    const { a, s, run, seen } = out('queue'), coins = s.p.inv.coins; a.run(140_000, () => { cast(run, seen); if (run.step < 0) return true; if (run.aim) go(s, run.aim); else s.halt(); return false; });
+    const { a, s, run, seen } = out('whatfor'), coins = s.p.inv.coins; a.run(140_000, () => { cast(run, seen); if (run.step < 0) return true; if (run.aim) go(s, run.aim); else s.halt(); return false; });
     expect(last(s), `${run.done} of ${run.of}`).toMatchObject({ title: 'What Is It For?', end: 'good' }); expect(run.done).toBe(5); expect(s.p.inv.coins).toBeGreaterThan(coins); gone(a, seen);
   }, 180_000);
   it('has somebody get in when one leaves it, once, and then one is after her', () => {
-    const { a, s, run, seen } = out('queue'); let left = false, late = false;
+    const { a, s, run, seen } = out('whatfor'); let left = false, late = false;
     a.run(170_000, () => {
       cast(run, seen); if (run.step < 0) return true; if (extrasOf(a.zone, run, 'late').length) late = true;
       if (run.step === 1 && run.done === 2 && !late) { left = true; s.walkTo(s.p.move.x + 2, s.p.move.z + 2); return false; } if (run.aim) go(s, run.aim); else s.halt(); return false;
     });
     expect(left).toBe(true); expect(late).toBe(true); expect(last(s), `${run.done} of ${run.of}`).toMatchObject({ end: 'good' }); gone(a, seen);
   }, 200_000);
-  it('closes up when one goes away altogether', () => { const { a, s, run, seen } = out('queue'); a.run(120_000, () => { cast(run, seen); if (run.step < 0) return true; if (run.step === 0 && run.aim) go(s, run.aim); else s.halt(); if (run.step === 1 && run.done >= 1 && run.aim && gap(run.aim, s.p.move) < 9) s.walkTo(s.p.move.x + 2, s.p.move.z); return false; }); expect(last(s)).toMatchObject({ end: 'bad' }); gone(a, seen); }, 160_000);
+  it('closes up when one goes away altogether', () => { const { a, s, run, seen } = out('whatfor'); a.run(120_000, () => { cast(run, seen); if (run.step < 0) return true; if (run.step === 0 && run.aim) go(s, run.aim); else s.halt(); if (run.step === 1 && run.done >= 1 && run.aim && gap(run.aim, s.p.move) < 9) s.walkTo(s.p.move.x + 2, s.p.move.z); return false; }); expect(last(s)).toMatchObject({ end: 'bad' }); gone(a, seen); }, 160_000);
 });
 
 describe('the second stamp', () => {

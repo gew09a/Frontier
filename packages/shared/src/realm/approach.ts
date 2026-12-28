@@ -25,7 +25,7 @@ import { WALL } from '../world.ts';
  * beans, holds or a camp. What is left without a track gets one, with boards where there is a brook, and a post with arms where
  * it leaves the road.
  */
-const G = 6, /** Shorter than this one sees where it goes on. */ LEAST_M = 13, TREAD_M = 1.7, /** Farther apart than this two places are no neighbours. */ NEXT_M = 750, /** More than this, in metres of road, nobody treads round a town to get from a gate to the next track. */ OUT_M = 2600, /** A bridge that runs along a street as near as this is none. */ SHORE_M = 16, /** From the wall of a hold: so far its guards notice who passes. */ SIGHT_M = 46;
+const G = 6, /** Shorter than this one sees where it goes on. */ LEAST_M = 13, TREAD_M = 1.7, /** Farther apart than this two places are no neighbours. */ NEXT_M = 750, /** More than this, in metres of road, nobody treads round a town to get from a gate to the next track. */ OUT_M = 2600, /** A bridge that runs along a street as near as this is none. */ SHORE_M = 16, /** From the wall of a hold: so far its guards notice who passes. */ SIGHT_M = 46, /** Farther than this on foot from any road or track nobody treads a path by himself. */ FOOT_M = 1200;
 const ROAD = 2, TRODDEN = 1, /** Rise a metre that one still walks, along the track; and how steep the hillside may be that it goes across. */ CLIMB = CONTINENT_CLIMB * 0.92, /** Where people live a child can walk it, unless there is no other way up. */ EASY = [CONTINENT_CLIMB * 0.72, CONTINENT_CLIMB * 0.84], CLIFF = 3.2, STEEP = 0.75;
 
 export interface Joining {
@@ -159,6 +159,13 @@ export function joinPlaces(o: Joining): Spot[][] {
   const starts = roads(); search(starts); const cut = ends.filter((q) => !there(q)); for (let k = 0, left = joinAll(ends); k < 3 && left.length; k++) { search(starts); left = joinAll(left); }
   // Where no road goes one arrives in a basket, and the track begins at that.
   const baskets = (SPOTS[region] ?? []).filter((r) => r[0] === 'rope').map((r) => of(r[2], r[3])).filter((i) => i >= 0); if (cut.length && baskets.length) { search(baskets); joinAll(cut); }
+  // A gap in the rock may be narrower than a square of six metres: whoever is still cut off goes where feet go, two metres at a time, from the nearest road or track.
+  if (feet) for (const g of cut) {
+    if (what[g.i] || holdOn(g.x, g.z, 14)) continue; const end = at(g.i), far = feet.walk(end); let from: Spot | null = null, least = FOOT_M;
+    for (let i = 0; i < what.length; i++) { if (!what[i]) continue; const p = at(i), d = hypot(p.x - end.x, p.z - end.z) < least ? far(p.x, p.z) : Infinity; if (d < least) { least = d; from = p; } }
+    const way = from && feet.way(from, end); if (!way || way.some((p) => holdOn(p.x, p.z, 14))) continue; const k = of(way[0]!.x, way[0]!.z);
+    if (tread(evenly(way, G), k >= 0 && what[k] === ROAD, g.id)) for (const p of way) { const i = of(p.x, p.z); if (i >= 0 && !what[i]) { what[i] = TRODDEN; again(i); } }
+  }
   // And whoever is done with one of them sees where it goes on: to the nearest of the others, if that would mostly be grass.
   const told = new Set<string>();
   for (const g of ends) {

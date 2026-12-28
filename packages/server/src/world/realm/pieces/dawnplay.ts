@@ -2,6 +2,7 @@ import { PLACES, type PlaceId } from '@frontier/shared';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { calls, crewOf, extra, extrasOf, lift, next, says, stepTo, type Piece } from '../../vale/pieces.ts';
 import { dist, face, freeNear, leave, meantFor, nearestOf, payTo } from './hands.ts';
+import { onGround, once, openGround } from './ground.ts';
 import { across } from './passing.ts';
 import { squareOf, type P } from './road.ts';
 
@@ -138,8 +139,10 @@ const LEVEL: Piece = {
 
 // ── Dawnhold: a step ahead ──────────────────────────────────────────────────────
 
-const WICKS = 6, lampAt = (i: number): P => across(town('dawnhold'), place('cloister'), 262 + i * 9);
-const WICKS_AT = (): P => lampAt((WICKS - 1) / 2);
+const WICKS = 6, LAMP_M = 9;
+/** A straight stretch on the way to the old priory without a fence across it, with room for the two who are at the ends of the row. */
+const rowOf = once(() => openGround('dawnreach', across(town('dawnhold'), place('cloister'), 262 + ((WICKS - 1) / 2) * LAMP_M), place('cloister'), (g) => Array.from({ length: 66 }, (_, i) => onGround(g, (Math.floor(i / 3) - 10.5) * 3, ((i % 3) - 1) * 3))));
+const lampAt = (i: number): P => onGround(rowOf(), (i - (WICKS - 1) / 2) * LAMP_M), WICKS_AT = (): P => rowOf().mid;
 const WICK: Piece = {
   id: 'piece:wicks', title: 'A Step Ahead', get at() { return WICKS_AT(); }, r: 46, hush: 60, everyMs: every, meant: meant(20), get stand() { return lampAt(-1); },
   begin(zone, run) {

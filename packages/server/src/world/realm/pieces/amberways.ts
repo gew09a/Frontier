@@ -14,7 +14,7 @@ export const amberSpot = lay('amberveldt', [
   way('coldcandles', town('haysend'), town('ninth_wind'), 0.5),
   way('itsasleep', place('the_lie'), town('ninth_wind'), 0.5),
   way('youhadapie', place('the_lie'), town('haysend'), 0.35),
-  way('queue', place('the_ricks'), place('long_wait'), 0.55, 40),
+  way('whatfor', place('the_ricks'), place('long_wait'), 0.55, 40),
   way('afteryou', place('the_ricks'), town('drywell'), 0.6),
   way('fourtwelve', place('long_wait'), town('drywell'), 0.6),
   way('hersister', town('drywell'), place('salt_licks'), 0.5),

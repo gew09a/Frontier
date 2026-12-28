@@ -3,6 +3,7 @@ import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { removeEntity, type Zone } from '../../../sim/zone.ts';
 import { calls, crewOf, extra, extrasOf, lift, next, says, stepTo, type Piece, type Run } from '../../vale/pieces.ts';
 import { dist, face, freeNear, isFree, leave, meantFor, nearestOf, payTo } from './hands.ts';
+import { once, openGround, roundAbout } from './ground.ts';
 import { across } from './passing.ts';
 import { squareOf, wayFrom, type P } from './road.ts';
 
@@ -23,7 +24,8 @@ const LEFT: readonly (readonly [body: string, name: string, says: string])[] = [
   ['seed_sack', 'A Wet Sack', 'It\'s moving! Never mind!'], ['carried_chair', 'Another Chair', 'That\'s the other half of it!'], ['supply_crate', 'A Crate', 'If it clinks, it\'s mine!'],
   ['lost_shutter', 'Somebody\'s Shutter', 'Green! Who has GREEN?'], ['rolled_barrel', 'A Barrel, Dry Inside', 'That\'s a bed, that is!'], ['storehouse_chest', 'A Chest With a Fish on It', 'Bring the fish!'],
 ];
-const lowAt = (): P => across(place('give'), fen('mud'), 78);
+/** Wherever nobody has put a fence through the mud: one runs to and fro over all of it. */
+const mudOf = once(() => openGround('sallowfen', across(place('give'), fen('mud'), 78), fen('mud'), roundAbout(25))), lowAt = (): P => mudOf().mid;
 const LOW_WATER: Piece = {
   id: 'piece:low', title: 'Low Water', get at() { return lowAt(); }, r: 58, hush: 60, everyMs: 15 * 60_000, meant: meant(12),
   begin(zone, run) {

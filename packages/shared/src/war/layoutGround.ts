@@ -1,6 +1,7 @@
 import { atan2, cos, hypot, sin } from '../exact.ts';
 import { biomeAt, contHeight, contRoadDistance } from '../continent/index.ts';
 import { FOOTPRINTS, type Structure, type StructureKind } from '../frontier/layout.ts';
+import { levelSeat } from '../sense/lean.ts';
 import { sizeOf, touch, beyondBox, type Box } from '../realm/boxes.ts';
 import { depthAt, unevenness, walkable, type Spot } from '../realm/ground.ts';
 import type { BiomeId } from '../continent/api.ts';
@@ -31,6 +32,9 @@ export interface Paper {
   free(x: number, z: number, slack: number): Spot | null;
 }
 const GOLDEN = 2.399963;
+/** So far before the middle of it its door is trodden, and so much may the ground there be higher than its floor. */
+const DOORS: Partial<Record<StructureKind, number>> = { host_pavilion: 5.8 }, STEP_M = 0.28;
+
 export function paper(at: Site2D, rng: Rng): Paper {
   const c = cos(at.yaw), s = sin(at.yaw), out: Structure[] = [], boxes: Box[] = [], lanes: Box[] = [];
   const spot = (right: number, ahead: number): Spot => ({ x: at.x + c * right + s * ahead, z: at.z - s * right + c * ahead });
@@ -43,7 +47,7 @@ export function paper(at: Site2D, rng: Rng): Paper {
   const self: Paper = {
     yard: null, at, rng, out, boxes, lanes, spot, set,
     put(kind, right, ahead, o = {}) {
-      const yaw = at.yaw + (o.yaw ?? 0), k = o.s ?? 1, f = sizeOf(kind, k), slack = (o.slack ?? 3.5) * (self.yard && !o.out ? 2.6 : 1), big = Math.max(f.hx, f.hz), base = spot(right, ahead), flat = FOOTPRINTS[kind].k === 'none';
+      const yaw = at.yaw + (o.yaw ?? 0), k = o.s ?? 1, f = sizeOf(kind, k), slack = (o.slack ?? 3.5) * (self.yard && !o.out ? 2.6 : 1), big = Math.max(f.hx, f.hz), base = spot(right, ahead), flat = FOOTPRINTS[kind].k === 'none', door = DOORS[kind]; let next: Spot | null = null, least = Infinity;
       for (let i = 0, n = self.yard ? 80 : 34; i < n; i++) {
         const d = slack * Math.sqrt(i / n), a = i * GOLDEN, x = base.x + sin(a) * d, z = base.z + cos(a) * d, b: Box = { x, z, yaw, ...f };
         if (self.yard && inside(self.yard, x, z) === (o.out ?? false)) continue;
@@ -51,8 +55,11 @@ export function paper(at: Site2D, rng: Rng): Paper {
         if (unevenness(x, z, Math.max(1.5, big)) > (o.steep ?? 1.1 + big * 0.42)) continue;
         if (!o.road && contRoadDistance(x, z) < Math.min(f.hx, f.hz) + 1.2) continue;
         if (!flat && (boxes.some((q) => touch(q, b, o.gap ?? 1.35)) || (!o.road && lanes.some((q) => touch(q, b, 0.2))))) continue;
+        // Whoever lives in it has to get out of it: the bank before the door may not be higher than a step, if there is anywhere it is not.
+        if (door) { const up = contHeight(x + sin(yaw) * door * k, z + cos(yaw) * door * k) - levelSeat({ kind, x, z, yaw, s: k }, contHeight).y; if (up > STEP_M) { if (up < least) { least = up; next = { x, z }; } continue; } }
         return set(kind, x, z, yaw, k, !flat);
       }
+      if (next) return set(kind, next.x, next.z, yaw, k, !flat);
       rng();
       return null;
     },

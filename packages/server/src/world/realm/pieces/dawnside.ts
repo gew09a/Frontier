@@ -1,8 +1,7 @@
-import { PLACES, type PlaceId } from '@frontier/shared';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { Piece } from '../../vale/pieces.ts';
-import { across, passing } from './passing.ts';
-import { squareOf, type P } from './road.ts';
+import { dawnSpot } from './dawnways.ts';
+import { passing } from './passing.ts';
 
 /**
  * Who comes up to one in Dawnreach, told like those of the Sallowfen (fenside.ts). Everybody here knows, and thinks that he is the only
@@ -11,8 +10,6 @@ import { squareOf, type P } from './road.ts';
 const here = (p: PlayerEntity): boolean => p.level >= 18 && p.level <= 25;
 /** They are met last: by then he knows what everybody knows. */
 const late = (p: PlayerEntity): boolean => here(p) && p.level >= 22;
-const town = (hub: string): P => squareOf('dawnreach', hub);
-const place = (id: string): P => { const { x, z } = PLACES[`dawnreach:${id}` as PlaceId]; return { x, z }; };
 const meeting = passing(here, 24);
 
 /** Every letter there is says that they are well. */
@@ -23,7 +20,7 @@ const ALOUD: Piece = meeting({
   stands: 'He has put it into your hand. It is worn through where it folds',
   stays: [['That\'s the one where he\'s well. They\'re all the one where he\'s well.', 3800], ['What\'s it look like, the writing? Is it small?', 3200], ['He\'d a great big hand, my lad. Like a shovel. You could read it from the gate, if you could read.', 4600], ['Fold it up again for me. Where it goes. And you\'ve not said anything, have you? No.', 4000]],
   end: { good: 'He has put it back inside his hat. He has known it for three years, and now there are two of you.', bad: 'He will ask somebody else. He always asks for the first line.' }, share: 0.3, coins: 20,
-}, () => across(town('fairlode'), place('letter_elm'), 186));
+}, () => dawnSpot('aloud'));
 
 /** It is cried at noon, and somebody has to learn it. */
 const NOON: Piece = meeting({
@@ -33,7 +30,7 @@ const NOON: Piece = meeting({
   stands: 'He has taken his hands down',
   stays: [['Miss Bray says that you mustn\'t think about it while you\'re shouting.', 3600], ['I did once. I went quiet in the middle.', 3000], ['And nobody looked up. I\'d sooner they had.', 3200], ['You can have one of these. They\'re for the throat. I don\'t think that it\'s my throat.', 3800]],
   end: { good: 'He is going home along the hedge. He is saying it over, in his ordinary voice, and it does not sound like the same thing.', bad: 'A long way behind you a field is being told that the line holds.' }, share: 0.3, coins: 18, goods: { potion: 1 },
-}, () => across(town('fairlode'), place('burnt_farms'), 190));
+}, () => dawnSpot('noon'));
 
 /** Paper, payable upon victory. Everybody takes it, because everybody does. */
 const ONION: Piece = meeting({
@@ -43,7 +40,7 @@ const ONION: Piece = meeting({
   stands: 'She has stopped counting',
   stays: [['The baker takes them. He gives them to the miller, and the miller gives them to me, for the washing.', 4600], ['And nobody\'s ever been the one who says no. I think about that, with one of them in my hand.', 4400], ['There. I\'ve torn it. Oh, that was lovely.', 3000], ['Here, you have it. I\'d got an onion all along.', 3000]],
   end: { good: 'There are two halves of a silver lying on the road. Nobody is going to pick them up.', bad: 'She has offered it to a milestone. It has not said no either.' }, share: 0.3, coins: 24,
-}, () => across(town('long_quern'), place('hop_gardens'), 230));
+}, () => dawnSpot('onion'));
 
 /** The Corporal has only ever taught them the one. */
 const LEFT: Piece = meeting({
@@ -53,7 +50,7 @@ const LEFT: Piece = meeting({
   stands: 'He has halted in front of you, and is waiting for the next word',
   stays: [['Right?', 2400], ['Oh.', 2000], ['Left. Right. Left.', 2600], ['It goes so much further.', 3400]],
   end: { good: 'He is marching away down the road in a perfectly straight line. One can see him for a very long time.', bad: 'In a quarter of an hour he will come by here again.' }, share: 0.3, coins: 12,
-}, () => across(place('muster_fields'), place('hop_gardens'), 230));
+}, () => dawnSpot('left'));
 
 /** One previous owner. */
 const NINE: Piece = meeting({
@@ -63,7 +60,7 @@ const NINE: Piece = meeting({
   stands: 'He is holding one of them out to you',
   stays: [['Put your hand in. Go on. That\'s wool, that is. Somebody\'s knitted him a sole.', 4200], ['Let me have that a minute.', 2600], ['They do tell you never to put your hand in. It\'s the first thing they tell you.', 4000], ['I\'ve gone off these. Here, that was for my dinner. I\'m not hungry.', 3600]],
   end: { good: 'He is walking back the way he came. He has the boots on his arm, like a child, and is not calling out anything.', bad: 'He will have sold them by tonight. It is a good size, nine.' }, share: 0.3, coins: 26,
-}, () => across(place('customs_house'), place('letter_elm'), 330));
+}, () => dawnSpot('nine'));
 
 /** Three evenings a week one can have a thing seen to. It leaves a hole of the same shape. */
 const CLARA: Piece = meeting({
@@ -73,7 +70,7 @@ const CLARA: Piece = meeting({
   stands: 'He is holding out his hand, to show you',
   stays: [['It won\'t come off. I must have had it on for years.', 3200], ['There\'s a name inside. "Clara." Well, that\'s pretty. Do we know a Clara?', 4000], ['I keep on laying two cups.', 3200], ['Would you hold this? I think that I\'m late for something.', 3400]],
   end: { good: 'He has stopped smiling. He is walking towards the town, and he is walking faster and faster.', bad: 'He has bowed to a gate. It is the third time today, and he has been introduced each time.' }, share: 0.3, coins: 40,
-}, () => across(place('cloister'), place('lampwater'), 215));
+}, () => dawnSpot('clara'));
 
 /** They hang those who go home, and are sick behind a tree. This one has found another way. */
 const TRACE: Piece = meeting({
@@ -83,7 +80,7 @@ const TRACE: Piece = meeting({
   stands: 'He has taken out a small book',
   stays: [['I\'ve been after him since Thursday. I\'m very thorough.', 3400], ['"No trace." I\'ve read it through several times. It\'s the best thing that I ever wrote.', 4000], ['If he\'d any sense he\'d be in Oxcombe by now, with his feet in a bucket.', 3800], ['Here. That\'s the reward. I don\'t think I ought to be the one who has it.', 3600]],
   end: { good: 'In his book it says that the man was last seen going the other way.', bad: 'He has put you down as a witness, name unknown, and very helpful.' }, share: 0.3, coins: 30,
-}, () => across(place('hop_gardens'), place('long_leave'), 340));
+}, () => dawnSpot('trace'));
 
 /** They throw the lamps in when they are done with them, and what is in them is still in them. */
 const GOOSE: Piece = meeting({
@@ -93,7 +90,7 @@ const GOOSE: Piece = meeting({
   stands: 'You are standing between her and the wind',
   stays: [['Oh. That\'s better. You\'re ever so wide.', 2800], ['Now. Listen. There!', 3000], ['She never laughed at anybody. It was at the goose.', 3200], ['You have my bread. I can\'t eat and carry.', 3000]],
   end: { good: 'For a moment there was somebody laughing on this road who has not been on it for years.', bad: 'Far off a small light goes behind a hedge, and takes its time, and comes out on the other side.' }, share: 0.3, coins: 8, goods: { potion: 1 },
-}, () => across(town('aldercote'), place('lampwater'), 170));
+}, () => dawnSpot('laughs'));
 
 /** One could see the beacon from the whole city, before there were trees. */
 const TREES: Piece = meeting({
@@ -103,7 +100,7 @@ const TREES: Piece = meeting({
   stands: 'He has let the tape run back',
   stays: [['I did look, the once. I got up on the cart.', 3000], ['There\'s a hill behind there, with a sort of basket on it. And a man, waving.', 4000], ['I waved back. Well, you would.', 2800], ['Have a cutting. Put it in front of something.', 3000]],
   end: { good: 'He has left out one tree. He has measured the gap twice, and it is exactly as wide as a man who waves.', bad: 'Behind you there is a thump, and after a while another one, twelve feet nearer.' }, share: 0.3, coins: 22,
-}, () => across(town('dawnhold'), place('beacon'), 380));
+}, () => dawnSpot('poplars'));
 
 /** He writes such lovely letters. */
 const HEEL: Piece = meeting({
@@ -113,7 +110,7 @@ const HEEL: Piece = meeting({
   stands: 'She has come to the end of the row',
   stays: [['He writes me such a lovely letter, and never a word about the heel.', 3600], ['A new heel, I did him. He\'d have noticed. He\'d have told me it was wrong.', 4000], ['That\'s somebody who\'s not got them on, I said to the cat.', 3400], ['You take these. I\'d like to think of them on somebody.', 3400]],
   end: { good: 'They are a little too small. Behind you the needles have stopped, and it is very quiet.', bad: 'One can hear the needles for a good while. They never go any faster.' }, share: 0.3, coins: 10, goods: { potion: 1 },
-}, () => across(place('bleachfields'), place('landings'), 160));
+}, () => dawnSpot('heel'));
 
 /** A colonel who has fallen gets a horse. He came by while it was being put up. */
 const CHIN: Piece = meeting({
@@ -123,7 +120,7 @@ const CHIN: Piece = meeting({
   stands: 'He has put his chisel down',
   stays: [['I was up the ladder, and it was snowing. And he walks up, and looks at it, and he looks at me.', 4600], ['"It\'s very like," he says. And he went and knocked at the gate.', 3800], ['I heard him knock. I thought, I\'ll just finish the chin.', 3600], ['You have this. I do gravy boats now.', 2800]],
   end: { good: 'He says that he might do one more. A small one, of somebody knocking.', bad: 'He has told the next milestone that it is nearly right.' }, share: 0.3, coins: 28,
-}, () => across(place('terraces'), place('slow_meadows'), 90));
+}, () => dawnSpot('chin'));
 
 /** Where there is one, there is something. */
 const QUEUE: Piece = meeting({
@@ -133,7 +130,7 @@ const QUEUE: Piece = meeting({
   stands: 'She has put her basket down behind you, just touching',
   stays: [['My husband used to do the queues. He\'d a gift. He\'d stand, and people came.', 4000], ['I still leave a bit of room, in front. In case.', 3200], ['Well. If it\'s only you, then I\'m next.', 2800], ['Here, I\'ve had this in my pocket since the one for candles. One doesn\'t like to come away with nothing.', 4200]],
   end: { good: 'When you look round there are three of them, and the last one has asked her if she is the end.', bad: 'She is standing on the empty road, with a little room in front of her.' }, share: 0.3, coins: 16,
-}, () => across(place('slow_meadows'), town('dawnhold'), 230));
+}, () => dawnSpot('queue'));
 
 /** They have had the skin for a bucket. */
 const DRUM: Piece = meeting({
@@ -143,7 +140,7 @@ const DRUM: Piece = meeting({
   stands: 'He has got his sticks up',
   stays: [['Listen.', 4200], ['That was the one for when they come home. It\'s got a hard bit in the middle.', 3600], ['I\'ve only ever done it by myself. You\'re not meant to cry, it\'s a jolly one.', 3800], ['You have this, it was in the drum. There\'s all sorts gets in, now.', 3400]],
   end: { good: 'He has begun it again from the beginning. One finds oneself walking in step.', bad: 'One cannot hear for how long he goes on.' }, share: 0.3, coins: 14,
-}, () => across(place('burnt_farms'), place('long_leave'), 100));
+}, () => dawnSpot('skin'));
 
 /** One for each. They were ordered at the same time as the statue. */
 const MEDAL: Piece = meeting({
@@ -153,7 +150,7 @@ const MEDAL: Piece = meeting({
   stands: 'He has put the box down, and is sitting on it',
   stays: [['I go up the road a bit further every week. They must be somewhere.', 3400], ['I tried it with one of them on. It doesn\'t feel like anything. It feels like a cold spoon.', 4200], ['Do you know what I think? I think that they\'d sooner have had the socks.', 3600], ['You have one. You\'re conspicuous.', 2800]],
   end: { good: 'He has left the box standing by the road, with the lid open. In the evening the crows come and look at themselves.', bad: 'One can hear him ringing for a long time, up the hill and then down.' }, share: 0.3, coins: 34,
-}, () => across(town('aldercote'), place('beacon'), 230));
+}, () => dawnSpot('medal'));
 
 /** A very healthy town. In three years there has not been one. */
 const SPADE: Piece = meeting({
@@ -163,7 +160,7 @@ const SPADE: Piece = meeting({
   stands: 'He has leant on it',
   stays: [['I put a board up. I left the name off, there wasn\'t one.', 3400], ['And people have begun to put things on it. In the mornings. A sock. A pear.', 3800], ['There were eleven of them there on Sunday, and every one had only happened to be passing.', 4400], ['I shan\'t say anything. I\'ve put a bench.', 3200]],
   end: { good: 'He says that it wants to be a bit longer, now. He doesn\'t mean the hole.', bad: 'He has gone back to the hedges. He does them all six foot by two.' }, share: 0.3, coins: 20,
-}, () => across(place('crown_hill'), place('the_chase'), 210));
+}, () => dawnSpot('spade'));
 
 /** Eleven miles, and she has got as far as here. */
 const SWEEPS: Piece = meeting({
@@ -173,7 +170,7 @@ const SWEEPS: Piece = meeting({
   stands: 'She has stopped, and is holding the broom the way one holds somebody\'s arm',
   stays: [['By the time I\'ve got to the end there\'s leaves again at the front.', 3400], ['The neighbours say, sit down, Marian. I say, and when he comes, and it isn\'t done?', 4200], ['I know. You needn\'t look at me. I do know.', 3000], ['You\'ve been standing on the one spot, so that it stays clean. That\'s nice. Nobody\'s thought of that.', 4400]],
   end: { good: 'She has turned the broom round, and is walking home on the clean side.', bad: 'It is a very good road, for as long as it is hers.' }, share: 0.3, coins: 12, goods: { potion: 1 },
-}, () => across(town('dawnhold'), place('hop_gardens'), 300));
+}, () => dawnSpot('sweeps'));
 
 /** He used to say, not bad. */
 const EXCELLENT: Piece = meeting({
@@ -183,7 +180,7 @@ const EXCELLENT: Piece = meeting({
   stands: 'She is holding the slate up to you',
   stays: [['Two. I thought so. It looks better with two.', 2800], ['I\'ve got a list. "Excellent." "Accordingly." "I remain."', 3600], ['It\'s a funny word, that. You\'d think it would mean he\'d stayed.', 3800], ['You have the other chalk. When I know them all, he\'ll have nothing left to hide behind.', 4200]],
   end: { good: 'She has rubbed it all out, and has written "NOT BAD", very large. That she can spell.', bad: 'Some way on there is a tree with "EXELENT" on it, and then one with "EXCELENT".' }, share: 0.3, coins: 14,
-}, () => across(town('long_quern'), place('letter_elm'), 450));
+}, () => dawnSpot('excellent'));
 
 // ── Towards the end, for whoever has met the others ──────────────────────────────
 
@@ -195,7 +192,7 @@ const COAT: Piece = meeting({
   stands: 'She has put the other sleeve through your arm',
   stays: [['You don\'t mind? He always had the outside. For the carts.', 3400], ['There. That\'s how it used to be, only louder.', 3200], ['I found a toffee in the pocket, at Easter. I put it back. He\'ll want it.', 4000], ['That\'s far enough. He\'s not got his boots on.', 3000]],
   end: { good: 'They have turned round at the milestone. From behind one would say that they had been married for years.', bad: 'She is telling it who that was.' }, share: 0.3, coins: 13,
-}, () => across(town('aldercote'), town('dawnhold'), 115));
+}, () => dawnSpot('coat'));
 
 /** They set the whole spring at once, to save on the type. */
 const GAZETTE: Piece = meeting({
@@ -205,7 +202,7 @@ const GAZETTE: Piece = meeting({
   stands: 'She is looking one out for you with her teeth',
   stays: [['That\'s Thursday. It\'s sunny, and it holds. Friday it rains, and it holds.', 3800], ['There\'s one with nothing on. The ninth of March. It\'s only got the date.', 3800], ['I asked the man. He said, somebody has to stop somewhere.', 3400], ['You have that one. I don\'t like carrying it.', 2800]],
   end: { good: 'You have a newspaper from next month. There is a great deal of room in it.', bad: 'In the ditch it is the twelfth of February, and the line holds.' }, share: 0.3, coins: 16,
-}, () => across(town('dawnhold'), town('fairlode'), 110));
+}, () => dawnSpot('gazette'));
 
 /** Four thousand, the same as last time. */
 const SIZES: Piece = meeting({
@@ -215,7 +212,7 @@ const SIZES: Piece = meeting({
   stands: 'He has put the tape round you before you could say anything',
   stays: [['Arms up. We\'ve a good many forties. They\'ve not been collected.', 3600], ['They were very civil, at the Countinghouse. They said, just do the same again.', 3800], ['So I\'ve done them. And I\'ve sewn the pockets shut. I thought, then at least nobody has to go through them.', 4800], ['You\'ve a good back. Go home with it.', 3000]],
   end: { good: 'He has rolled up his tape. On his cuff there is a forty-one, with a line through it.', bad: 'Behind you somebody is measuring a gatepost, to calm himself.' }, share: 0.3, coins: 24,
-}, () => across(town('dawnhold'), place('muster_fields'), 405));
+}, () => dawnSpot('sizes'));
 
 /** It is to be tonight, and he has not found the first word yet. */
 const KETTLE: Piece = meeting({
@@ -225,7 +222,7 @@ const KETTLE: Piece = meeting({
   stands: 'He has turned round to you, and cannot find anywhere to put the cap',
   stays: [['"Margery." No. I never call her Margery. She\'d scream.', 3600], ['"I\'ve been thinking." No. She\'d scream at that as well.', 3400], ['"I\'ve put the kettle on."', 3000], ['That\'s it. That\'s all of it, isn\'t it? She\'ll look at me, and I shan\'t have to say the rest.', 4600]],
   end: { good: 'He is walking home, quickly, so as not to lose it. He is saying it under his breath, about the kettle.', bad: 'The hedge has heard it eleven times now. It is taking it well.' }, share: 0.35, coins: 15, goods: { stew: 1 },
-}, () => across(town('fairlode'), town('dawnhold'), 265));
+}, () => dawnSpot('kettle'));
 
 /** One long is, the line holds. Everybody sets his watch by it. */
 const TWICE: Piece = meeting({
@@ -235,6 +232,6 @@ const TWICE: Piece = meeting({
   stands: 'He is holding out the hand with the rope, to show you how it shakes',
   stays: [['I thought there\'d be running. I\'d packed a bag.', 3200], ['They put their watches right. By me. One lady said that it was nicer than the usual.', 4200], ['So either they don\'t know what it means. Or they do.', 3800], ['I\'ll do it again tomorrow. Slower.', 3000]],
   end: { good: 'He is going back. At noon tomorrow somebody will ring the truth over Dawnhold, a little slower, and everybody will put his watch right by it.', bad: 'He has a packed bag, and nobody is after him.' }, share: 0.35, coins: 21,
-}, () => across(town('dawnhold'), place('bleachfields'), 130));
+}, () => dawnSpot('twice'));
 
 export const DAWNSIDE: readonly Piece[] = [ALOUD, NOON, ONION, LEFT, NINE, CLARA, TRACE, GOOSE, TREES, HEEL, CHIN, QUEUE, DRUM, MEDAL, SPADE, SWEEPS, EXCELLENT, COAT, GAZETTE, SIZES, KETTLE, TWICE];

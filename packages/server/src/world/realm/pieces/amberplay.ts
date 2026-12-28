@@ -35,7 +35,7 @@ const FRONT = ['Oh. Well! No, I shan\'t say. You\'ll see.', 'Is that all? Is tha
 interface Line { head: P; dx: number; dz: number; gone: number; out: number; late: boolean }
 const lines = new WeakMap<Run, Line>();
 const QUEUE: Piece = {
-  id: 'piece:queue', title: 'What Is It For?', get at() { return amberSpot('queue'); }, r: 40, hush: 58, everyMs: 15 * 60_000, meant: (p) => p.level >= 25 && p.level <= 32 && !p.self.combat,
+  id: 'piece:whatfor', title: 'What Is It For?', get at() { return amberSpot('whatfor'); }, r: 40, hush: 58, everyMs: 15 * 60_000, meant: (p) => p.level >= 25 && p.level <= 32 && !p.self.combat,
   begin(zone, run) {
     run.text = 'Out there five people are standing in a line. There is nothing at the end of it'; const p = whoIsHere(zone, run), m = p?.move ?? run.piece.at, w = clearWay(zone, m, 18), head = freeNear(zone, { x: m.x + w.dx * 16, z: m.z + w.dz * 16 }, 1);
     LINERS.forEach((body, i) => extra(zone, run, body, i === LINE - 1 ? 'The Last One' : '', head.x - w.dx * STEP_M * i, head.z - w.dz * STEP_M * i, Math.atan2(w.dx, w.dz), `in:${i}`)); lines.set(run, { head, dx: w.dx, dz: w.dz, gone: 0, out: 0, late: false });
