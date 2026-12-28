@@ -41,7 +41,7 @@ export const EVERYWHERE: WordPool = {
   captain: [
     {
       name: 'Whoever Shouts Loudest', calls: 'When it starts shouting, that\'s the one!',
-      text: 'With the camps down, {captain} has to come out. Nobody else in {place} knows what to do next.\n\nPut an end to that. Then plant our banner, and hold it until they stop asking for it back.',
+      text: 'Once they run out of men, {captain} has to come out. Nobody else in {place} knows what to do next.\n\nPut an end to that. Then plant our banner, and hold it until they stop asking for it back.',
       wait: 'First {captain}. Then the banner. Then everybody who objects to the banner.',
       done: 'Still up. It\'s got four new holes in it. We\'ll say they were always there.',
     }, {

@@ -11,11 +11,12 @@ import { takeNode, type Errand } from './front.ts';
 /**
  * Somebody new, alone, from the portal to the last of the captain's orders, on the real Far Shore: he goes where the arrow goes, talks, picks up iron
  * and oak, makes a ring, and fights for it all (front.ts). Says when each page was handed in. On foot: he never mounts.
- *   WORLD=frontline npx tsx tests/bots/frontPages.ts [classes warrior,mage,ranger] [seeds 1]      TRACE=1 tells it step by step, HORNS=0 without the war horn
+ *   WORLD=frontline npx tsx tests/bots/frontPages.ts [classes warrior,mage,ranger; warrior+mage+ranger: together] [seeds 1] [node 1]      TRACE=1 tells it step by step, HORNS=0 without the war horn
  */
-const [classes = 'warrior,mage,ranger', seeds = '1'] = process.argv.slice(2);
+const [classes = 'warrior,mage,ranger', seeds = '1', node = '1'] = process.argv.slice(2);
 installRealLand();
-const PAGES = FRONT_TALES.filter((t) => t.page !== undefined).sort((x, y) => x.page! - y.page!);
+/** The captain's orders, or for any other node what leads there: sent, camps, captain, wagons (tales/chain.ts). */
+const PAGES = node === '1' ? FRONT_TALES.filter((t) => t.page !== undefined).sort((x, y) => x.page! - y.page!) : ['go', 'camps', 'captain', 'wagon'].map((step) => FRONT_TALES.find((t) => t.id === `tale:shore:${step}_${node}`)!);
 /** What a careful reader takes over what is said to him: two and a half words a second, and a moment to find the button. */
 const READ_MS = (t: string): number => 1500 + t.split(/\s+/).length * 400;
 
@@ -26,6 +27,7 @@ function errands(times: string[]): { errand(by: Errand): boolean; done(): boolea
     errand({ a, f, lead, go, byRoad, mark }) {
       const { p } = lead, { zone } = a, far = (o: { x: number; z: number }): number => Math.hypot(o.x - p.move.x, o.z - p.move.z), has = (id: string): boolean => p.tales.done.includes(id);
       if (a.now < busy) { lead.halt(); return true; }
+      if (node !== '1' && !has('tale:shore:first')) p.tales = { ...p.tales, done: ['tale:shore:first'] };
       const page = PAGES.find((t) => !has(t.id));
       if (!page) { over = true; return true; }
       const mine = findTale(p, page.id), c = p.classId;
@@ -40,12 +42,12 @@ function errands(times: string[]): { errand(by: Errand): boolean; done(): boolea
       if (!mine) {
         if (!isNext(page, has, 12, has)) return false;
         if (visit(page.giver)) return true;
-        taleAction(zone, p, 'accept', page.id); if (findTale(p, page.id)) { mark(`page ${page.page} taken`); say(page.text); } else busy = a.now + 1000;
+        taleAction(zone, p, 'accept', page.id); if (findTale(p, page.id)) { mark(`${page.name}: yes`); say(page.text); } else busy = a.now + 1000;
         return true;
       }
       if (isReady(mine)) {
         if (visit(enderOf(page, c))) return true;
-        taleAction(zone, p, 'turnin', page.id); if (has(page.id)) { mark(`page ${page.page} done`); times.push(((a.now - did) / 60_000).toFixed(1)); say(page.done); } else busy = a.now + 1000;
+        taleAction(zone, p, 'turnin', page.id); if (has(page.id)) { mark(`${page.name}: done`); times.push(((a.now - did) / 60_000).toFixed(1)); say(page.done); } else busy = a.now + 1000;
         return true;
       }
       const t = TALES[page.id] as TaleDef, i = t.goals.findIndex((g, k) => !isLastWord(g) && goalOpen(t, mine.parts, k)), g = t.goals[i]!;
@@ -68,7 +70,7 @@ function errands(times: string[]): { errand(by: Errand): boolean; done(): boolea
     },
   };
 }
-for (const cls of classes.split(',') as ClassId[]) for (let seed = 1; seed <= Number(seeds); seed++) {
-  const times: string[] = [], e = errands(times), t = takeNode('1', { classes: [cls], ...(process.env.HORNS ? { horns: Number(process.env.HORNS) } : {}) }, seed, { trace: !!process.env.TRACE, longestMin: 90, ...e, every: Number(process.env.EVERY ?? 15_000) });
-  console.log(`${cls} seed ${seed}: ${e.done() ? 'all six pages' : `stuck at page ${times.length + 1}`} after ${t.minutes.toFixed(1)} min, ${t.deaths} deaths, lowest ${Math.round(t.lowest * 100)}%\n   ${t.marks.join(' | ')}`);
+for (const cls of classes.split(',')) for (let seed = 1; seed <= Number(seeds); seed++) {
+  const times: string[] = [], e = errands(times), t = takeNode(node, { classes: cls.split('+') as ClassId[], ...(process.env.HORNS ? { horns: Number(process.env.HORNS) } : {}) }, seed, { trace: !!process.env.TRACE, longestMin: 90, ...e, every: Number(process.env.EVERY ?? 15_000) });
+  console.log(`${cls} seed ${seed}: ${e.done() ? `all ${PAGES.length}` : `stuck at "${PAGES[times.length]?.name}"`} after ${t.minutes.toFixed(1)} min, ${t.deaths} deaths, lowest ${Math.round(t.lowest * 100)}%\n   ${t.marks.join(' | ')}`);
 }
