@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** Over the top: giants who are proud of a road, and what one can see from there. Levels 23 to 26. */
 export const PASS: Readonly<Record<string, TaleDraft>> = {
   long_feathers: {
-    level: 23, name: 'Four Seconds', giver: 'kit', after: ['wet_loaf'], minLevel: 22,
+    level: 23, name: 'Four Seconds', giver: 'kit', after: ['other_half'], minLevel: 21,
     text: 'Look under the bed. That\'s the left one, and THAT\'S the right one! I flew last spring. Four seconds!\n\nI\'m four long feathers short. The young marchwings have them, up on Gale Scarp.',
     calls: 'Not the fluffy ones! And don\'t tell Gran! She thinks it\'s a cushion!',
     wait: 'Not the fluffy ones! If I go off that roof with fluffy ones I\'ll never hear the end of it. There\'ll be a verse.',
@@ -12,7 +12,7 @@ export const PASS: Readonly<Record<string, TaleDraft>> = {
     goals: [collect('fledgling', 4, 'Long wing feathers', 'gale_scarp', 0.6)], pay: { gear: ['hands', 'back'] },
   },
   cannot_sit_there: {
-    level: 25, name: 'You Can\'t Sit There', giver: 'dag', after: ['not_in_the_song'], minLevel: 24,
+    level: 25, name: 'You Can\'t Sit There', giver: 'dag', after: ['wedding'], minLevel: 24,
     text: 'A giant sat down on the pass for a breather. And a Tolm carter leans out and says, "You can\'t sit there."\n\nWell, he can now. Since April. With friends. Give three of them a reason to get up.',
     calls: 'Look UP at them! All the way! Then a bit further!',
     wait: 'Look UP at them. All the way. Then a bit further. It\'s half the battle.',

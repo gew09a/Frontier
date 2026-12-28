@@ -2,8 +2,8 @@ import type { GoodDraft, SpoilsDraft, ThingDraft, VendorDraft } from '../../draf
 
 export const THINGS: Readonly<Record<string, ThingDraft>> = {
   // ── Cows, an ear, a banner ──
-  stolen_cow: { name: 'Varrick Cow, Painted', verb: 'Lead her home', doing: 'Pointing her at Stanmoor', look: 'sheep', area: 'home_grass', n: 2, want: 'open', apart: 40 },
-  painted_cow: { name: 'Tolm Cow, Painted', verb: 'Lead her home', doing: 'Pointing her at Galehold', look: 'sheep', area: 'upper_grazings', n: 2, want: 'open', apart: 40 },
+  stolen_cow: { name: 'Varrick Cow, Painted', verb: 'Lead her home', doing: 'Pointing her at Stanmoor', look: 'march_cow', area: 'home_grass', n: 2, want: 'open', apart: 40 },
+  painted_cow: { name: 'Tolm Cow, Painted', verb: 'Lead her home', doing: 'Pointing her at Galehold', look: 'march_cow_green', area: 'upper_grazings', n: 2, want: 'open', apart: 40 },
   broch_nook: { name: 'Nook', verb: 'Feel about in it', doing: 'Feeling about for an ear', look: 'stolen_crate', area: 'broken_broch', n: 4, apart: 26, ms: 2200 },
   broch_banner: { name: 'Banner Socket', verb: 'Put the banner up', doing: 'Putting it up, unreasonably', look: 'tally_post', area: 'broken_broch', n: 1, at: { by: 'ruin#1', dir: 'e', dist: 24, want: 'flat', within: 40 }, back: 90 },
   wall_stone: { name: 'New Stone in the Wall', verb: 'Copy the marks', doing: 'Rubbing with chalk', look: 'restless_grave', area: 'march_wall', n: 5, apart: 34, ms: 2600 },

@@ -4,7 +4,7 @@ import type { TaleDraft } from '../../../draft.ts';
 /** The hall at Stanmoor: a song, nine cows, an ear, and how a boast gets made. Levels 20 and 21. */
 export const HALL: Readonly<Record<string, TaleDraft>> = {
   whole_song: {
-    level: 20, name: 'Sit! Are You Sitting?', giver: 'morrit', weight: 0.6,
+    page: 1, level: 20, name: 'Sit! Are You Sitting?', giver: 'morrit', weight: 0.6,
     text: 'Sit! Seventy-two years ago my brother Hanno was to marry Talla Tolm, at Clatter Falls. In the night they\'re gone, both of them, and we\'ve been at war ever since!\n\nAsk round the yard how it ended.',
     calls: 'Hedda at the inn! Stig, what\'s left of him! And Perrock, for your ribs!',
     wait: 'Hedda at the inn. Stig, what\'s left of him. And Perrock, if you\'d like to hurt your ribs.',
@@ -32,7 +32,7 @@ export const HALL: Readonly<Record<string, TaleDraft>> = {
     goals: [use('broch_nook', 5, 'Nooks felt about in', 'broken_broch')], pay: { gear: ['head', 'ring'] },
   },
   said_on_a_table: {
-    level: 21, name: 'Said on a Table', giver: 'hedda', after: ['whole_song'], hard: true, weight: 1.6,
+    level: 21, name: 'Said on a Table', giver: 'hedda', after: ['one_point'], minLevel: 20, hard: true, weight: 1.6,
     text: 'A man in my cellar said on that table that he\'d pull Old Argument\'s beard. That\'s a ram! And on a table, it\'s owed.\n\nGo up to the Home Grass and have the argument for him?',
     calls: 'It comes at you in a straight line! It\'s never seen the need for another!',
     wait: 'He\'s asked for a blanket now. He\'s asked if there\'s a back way to Dawnhold.',
