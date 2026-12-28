@@ -23,8 +23,8 @@ const node = (id: NodeId, s: Said): NodeDef => {
 export const FRONT_NODES: readonly NodeDef[] = [
   node('n0', { name: 'Threshold', blurb: 'There is a hole in the air here, and our whole world is on the wrong side of it.', ring: 0, good: 'salt', mark: 'portal' }),
   node('n1', { name: 'Gull Stair', blurb: 'They watch the sea from up here. They were looking the wrong way.', ring: 1, good: 'stone', mark: 'great_horns' }),
-  node('n2', { name: 'Red Meadow', blurb: 'It was red before we came. Nobody is going to believe that.', ring: 1, good: 'hides', mark: 'blanket_wall' }),
-  node('n3', { name: 'The Bellows', blurb: 'Fire comes out of the ground by itself, so they never had to learn to be careful with it.', ring: 2, good: 'iron', mark: 'cold_forge' }),
+  node('n2', { name: 'Red Meadow', blurb: 'It was red before we came. Nobody is going to believe that.', ring: 1, good: 'hides', mark: 'rib_pair' }),
+  node('n3', { name: 'The Bellows', blurb: 'Fire comes out of the ground by itself, so they never had to learn to be careful with it.', ring: 2, good: 'iron', mark: 'stacked_hearths' }),
   node('n4', { name: 'Underbough', blurb: 'Six men went round one of the trees to see how thick it is. They were back for supper.', ring: 2, good: 'timber', mark: 'giant' }),
   node('n5', { name: 'Longbridge', blurb: 'One bridge, and it is theirs. Whoever has it eats.', ring: 2, good: 'grain', mark: 'barge_scale' }),
   node('n6', { name: 'Windgate', blurb: 'The upper gate. The wind has been trying to get through it for longer than we have.', ring: 3, good: 'horn', mark: 'north_stones' }),
