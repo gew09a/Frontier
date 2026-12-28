@@ -67,6 +67,7 @@ export function updateSecondary(rig: Rig, inst: SkeletonInstance, st: SecondaryS
         b.quaternion.setFromEuler(E.set(Math.max(dr.min ?? -0.3, a[o]!), 0, a[o + 2]!));
         break;
       }
+      case 'roll': a[o] = (a[o]! + (i.fwd * i.dt) / dr.r) % (Math.PI * 2); b.quaternion.setFromEuler(E.set(a[o]!, 0, 0)); break;
       case 'ear': {
         // Two clocks that rarely agree: a flick every few seconds, never on the beat.
         const n = Math.sin(st.t * 1.7 + x.slot * 2.4) * Math.sin(st.t * 0.63 + x.slot), flick = n > 0.86 ? Math.sin(st.t * 38) * (n - 0.86) * 4 : 0;

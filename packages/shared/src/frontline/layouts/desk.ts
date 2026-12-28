@@ -1,0 +1,103 @@
+import { atan2, cos, hypot, sin } from '../../exact.ts';
+import { contHeight, contRoadDistance } from '../../continent/index.ts';
+import { FOOTPRINTS, type Structure, type StructureKind } from '../../frontier/layout.ts';
+import { beyondBox, sizeOf, touch, type Box } from '../../realm/boxes.ts';
+import { depthAt, unevenness } from '../../realm/ground.ts';
+import { hashString, mulberry32 } from '../../rng.ts';
+import { inside } from '../../war/layoutGround.ts';
+import type { NodeDef, PlotKind, Spot } from '../types.ts';
+import type { FrontFoe, FrontPerson, FrontPost, FrontThing } from './types.ts';
+
+/**
+ * Where a node is laid out: everything it will ever have, once, each piece with the word when it is there. So a tent stands where it stood
+ * whatever else has come since, and whoever looks sees only the new things rise. All spots are metres on the land.
+ */
+export interface View {
+  readonly ours: boolean; readonly growth: 0 | 1 | 2 | 3; readonly peace: boolean; readonly flag: 'us' | 'them' | 'none';
+  /** Of a plot: 0 nothing, 1 a heap of timber, 2 a frame, 3 the house. */ readonly plots: Readonly<Record<PlotKind, 0 | 1 | 2 | 3>>;
+  /** Eighths of the wall that stand. */ readonly wall: number; readonly fallen: ReadonlySet<number>; readonly dead: boolean;
+  /** Quarters loaded, or null. */ readonly load: number | null;
+}
+/** False: not there. A kind: this stands there instead, on the same ground. */
+export type When = (v: View) => boolean | StructureKind;
+type Asked<T> = { readonly it: T; readonly when: When };
+export interface Pt { readonly x: number; readonly z: number }
+
+export interface Desk {
+  readonly node: NodeDef; readonly rng: () => number;
+  readonly items: Asked<Structure>[]; readonly things: Asked<FrontThing>[]; readonly people: Asked<FrontPerson>[]; readonly posts: Asked<FrontPost>[]; readonly foes: Asked<FrontFoe>[];
+  readonly clears: Asked<{ x: number; z: number; r: number }>[]; readonly yards: Asked<{ x: number; z: number; r: number; grade: number }>[];
+  readonly boxes: Box[];
+  /** From here on the dice are those of this name: what comes before does not change them. */
+  part(name: string): void;
+  dice(a: number, b: number): number;
+  keep(x: number, z: number, hx: number, hz?: number, yaw?: number): void;
+  /** Exactly here. */
+  set(kind: StructureKind, at: Pt, yaw: number, when: When, s?: number): Structure;
+  /** Here if the land allows it: dry, off the road, not in something else. */
+  put(kind: StructureKind, at: Pt, yaw: number, when: When, s?: number): Structure | null;
+  /** The nearest level ground of this size to `near`, and nobody else's; it is kept. `in`: all of it inside this line, `out`: all outside. */
+  room(near: Pt, r: number, o?: { within?: number; from?: number; in?: readonly Pt[] | null; out?: readonly Pt[] | null; steep?: number }): Pt | null;
+}
+export const by = (o: Pt & { yaw?: number }, right: number, ahead: number): Pt => { const c = cos(o.yaw ?? 0), s = sin(o.yaw ?? 0); return { x: o.x + c * right + s * ahead, z: o.z - s * right + c * ahead }; };
+export const round = (o: Pt, a: number, d: number): Pt => ({ x: o.x + sin(a) * d, z: o.z + cos(a) * d });
+export const far = (a: Pt, b: Pt): number => hypot(a.x - b.x, a.z - b.z);
+export const spot = (p: Pt, yaw = 0): Spot => ({ x: p.x, z: p.z, yaw });
+const cm = (v: number): number => Math.round(v * 100) / 100, GOLDEN = 2.399963;
+
+export function desk(node: NodeDef, name: string): Desk {
+  let cur = mulberry32(hashString(`${node.id}:${name}`)); const rng = (): number => cur(), boxes: Box[] = [];
+  const self: Desk = {
+    node, rng, boxes, items: [], things: [], people: [], posts: [], foes: [], clears: [], yards: [],
+    part(p) { cur = mulberry32(hashString(`${node.id}:${name}:${p}`)); },
+    dice: (a, b) => a + (b - a) * rng(),
+    keep(x, z, hx, hz = hx, yaw = 0) { boxes.push({ x, z, hx, hz, yaw }); },
+    set(kind, at, yaw, when, s = 1) { const it: Structure = { kind, x: cm(at.x), z: cm(at.z), yaw, s, seed: Math.floor(rng() * 1e9) }; self.items.push({ it, when }); return it; },
+    put(kind, at, yaw, when, s = 1) {
+      const f = sizeOf(kind, s), b: Box = { x: at.x, z: at.z, yaw, ...f }, big = Math.max(f.hx, f.hz), seed = rng();
+      if (depthAt(at.x, at.z) > 0.25 || contRoadDistance(at.x, at.z) < Math.min(f.hx, f.hz) + 0.5 || unevenness(at.x, at.z, Math.max(1.4, big)) > 1 + big * 0.45 || (FOOTPRINTS[kind].k !== 'none' && boxes.some((q) => touch(q, b, 0.3)))) return null;
+      const it: Structure = { kind, x: cm(at.x), z: cm(at.z), yaw, s, seed: Math.floor(seed * 1e9) }; self.items.push({ it, when }); if (FOOTPRINTS[kind].k !== 'none') boxes.push(b); return it;
+    },
+    room(near, r, o = {}) {
+      const within = o.within ?? node.r, from = o.from ?? 0, n = 150;
+      for (const steep of [o.steep ?? 0.2, 0.34, 0.5]) for (let i = 0; i < n; i++) {
+        const d = from + (within - from) * Math.sqrt(i / n), a = i * GOLDEN, x = near.x + sin(a) * d, z = near.z + cos(a) * d;
+        if (depthAt(x, z) > 0.1 || contRoadDistance(x, z) < r * 0.86 || boxes.some((b) => beyondBox(b, x, z) < r + 0.6)) continue;
+        const rim = Array.from({ length: 8 }, (_, k): Pt => ({ x: x + sin(k * 0.7854) * r, z: z + cos(k * 0.7854) * r }));
+        if (rim.some((q) => depthAt(q.x, q.z) > 0.15) || (o.in && rim.some((q) => !inside(o.in!, q.x, q.z))) || (o.out && rim.some((q) => inside(o.out!, q.x, q.z))) || unevenness(x, z, r) > r * 2 * steep) continue;
+        boxes.push({ x, z, hx: r, hz: r, yaw: 0 }); return { x, z };
+      }
+      return null;
+    },
+  };
+  return self;
+}
+
+// ── The line of a wall ──────────────────────────────────────────────────────────
+export interface Crossing extends Spot { /** Which edge it is in, and how far along. */ edge: number; t: number }
+export interface Ring { readonly line: readonly Pt[]; readonly gates: readonly Crossing[]; readonly pieces: readonly (Spot & { s: number; /** 0 to 1: the nearer to a gate, the earlier it is built. */ rank: number })[]; readonly mid: Pt }
+/** Round everything that has a fixed place, a few steps outside of it, with a gate where a road comes through. `half`: of a piece; `gate`: of the gate. */
+export function ringOf(n: NodeDef, half = 2.5, gate = 3.7): Ring {
+  const pts: Pt[] = [], add = (o: Pt & { yaw?: number }, hx: number, hz: number): void => { for (const a of [-1, 1]) for (const b of [-1, 1]) pts.push(by(o, a * (hx + 4.5), b * (hz + 4.5))); };
+  add(n.yard, 12, 8); add(n.banner, 9, 9); for (const p of n.plots) add(p, p.w / 2, p.d / 2);
+  const mid = { x: pts.reduce((s, p) => s + p.x, 0) / pts.length, z: pts.reduce((s, p) => s + p.z, 0) / pts.length };
+  // What of it lies in water, or far down a slope, comes in.
+  const h0 = contHeight(n.banner.x, n.banner.z), safe = pts.map((p) => { let k = 1; while (k > 0.45 && (depthAt(mid.x + (p.x - mid.x) * k, mid.z + (p.z - mid.z) * k) > 0.2 || Math.abs(contHeight(mid.x + (p.x - mid.x) * k, mid.z + (p.z - mid.z) * k) - h0) > 7)) k -= 0.06; return { x: mid.x + (p.x - mid.x) * k, z: mid.z + (p.z - mid.z) * k }; }).sort((a, b) => a.x - b.x || a.z - b.z);
+  const cross = (o: Pt, a: Pt, b: Pt): number => (a.x - o.x) * (b.z - o.z) - (a.z - o.z) * (b.x - o.x), half_ = (l: readonly Pt[]): Pt[] => { const out: Pt[] = []; for (const p of l) { while (out.length > 1 && cross(out[out.length - 2]!, out[out.length - 1]!, p) <= 0) out.pop(); out.push(p); } out.pop(); return out; };
+  let line = [...half_(safe), ...half_([...safe].reverse())];
+  // Corners close together become one.
+  for (let i = 0; i < line.length && line.length > 4;) { const a = line[i]!, b = line[(i + 1) % line.length]!; if (far(a, b) < 13) { const m = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; line = line.filter((_, k) => k !== (i + 1) % line.length).map((p) => (p === a ? m : p)); i = 0; } else i++; }
+  const gates: Crossing[] = [], pieces: (Spot & { s: number; rank: number })[] = [];
+  line.forEach((a, edge) => {
+    const b = line[(edge + 1) % line.length]!, L = far(a, b), dx = (b.x - a.x) / L, dz = (b.z - a.z) / L; let nx = dz, nz = -dx; if (nx * ((a.x + b.x) / 2 - mid.x) + nz * ((a.z + b.z) / 2 - mid.z) < 0) { nx = -nx; nz = -nz; }
+    const yaw = atan2(nx, nz), on: [number, number][] = [];
+    for (let t = 0; t <= L; t += 0.5) if (contRoadDistance(a.x + dx * t, a.z + dz * t) < 0.5) { const l = on[on.length - 1]; if (l && t - l[1] < 1.5) l[1] = t; else on.push([t, t]); }
+    const doors = on.map(([p, q]) => Math.max(gate, Math.min(L - gate, (p + q) / 2))).filter((t, i, l) => i === 0 || t - l[i - 1]! > gate * 2 + 1);
+    for (const t of doors) if (!gates.some((g) => far(g, { x: a.x + dx * t, z: a.z + dz * t }) < gate * 2 + 1)) gates.push({ x: a.x + dx * t, z: a.z + dz * t, yaw, edge, t });
+    let from = 0; for (const to of [...doors.map((t) => [t - gate + 0.15, t + gate - 0.15] as const), [L, L] as const]) {
+      const l = to[0] - from; if (l > 0.8) { const m = Math.max(1, Math.round(l / (half * 1.94))), step = l / m; for (let i = 0; i < m; i++) { const t = from + step * (i + 0.5), x = a.x + dx * t, z = a.z + dz * t; if (depthAt(x, z) > 0.9 || contRoadDistance(x, z) < 0.9) continue; pieces.push({ x, z, yaw, s: Math.max(0.55, Math.min(1.15, (step * 1.03) / (half * 2))), rank: 0 }); } } from = to[1];
+    }
+  });
+  const order = pieces.map((p, i) => ({ i, d: gates.length ? Math.min(...gates.map((g) => far(g, p))) : i })).sort((a, b) => a.d - b.d); order.forEach((o, k) => { pieces[o.i]!.rank = k / order.length; });
+  return { line, gates, pieces, mid };
+}

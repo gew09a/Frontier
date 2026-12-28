@@ -50,6 +50,8 @@ export type Drive =
   | { k: 'flap'; side: -1 | 1; rate: number; amp: number; rise?: number }
   /** Scaled by the view with cast intensity. */
   | { k: 'glow' } | { k: 'none' }
+  /** A wheel of this radius: turns about the axle (x) as far as its owner has gone. */
+  | { k: 'roll'; r: number }
   /** Tails, whirls, orbits, lightning: see plansMore.ts. */
   | MoreDrive;
 
