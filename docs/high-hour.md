@@ -8,7 +8,7 @@
 4. No walk of two minutes with nothing on it any more, and only one of more than a minute, in one run of six.
 5. One falls once or twice in three hours; the mage five or six times. It was 14 to 16 times.
 6. 23 to 27 different things happen on the way that nobody has ordered; before there were none. Five of them want a hand: nine cows, a wall, a song, a row of buckets, and a goat with two gates.
-7. Longer than ten minutes without anybody: still two to four times in three hours, nearly always round Craghollow and after it. Three more people have been written for just there, and are not measured.
+7. Longer than ten minutes without anybody: still three or four times in three hours, once in the south after about half an hour, and otherwise round Craghollow and after it. Three more people have been written for the second half, and are not measured.
 8. Stanmoor has a south gate. Whoever came home from the meadows ran along the palisade for a minute and a half, every time.
 9. All nineteen places have been looked at by day, ten of them at dusk. The middle of the Old March Wall floated in the air from further off, and does not any more.
 10. Not seen yet by the scripted player: the wedding on the last page. He was 27 before he got there.
