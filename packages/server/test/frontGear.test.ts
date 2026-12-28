@@ -6,7 +6,7 @@ afterAll(() => { if (before === undefined) delete process.env.WORLD; else proces
 
 import { CRAFT_NODES, OPEN_TRADES, materialOf, patternOf } from '@frontier/shared/crafts';
 import { ENEMIES, REGION_IDS, WORLD, playerStats, resolveAbility, resolveField, type ClassId, type EnemyDef } from '@frontier/shared';
-import { FRONT_MATERIALS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, kitFor, knownAt, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
+import { FAMILY_OF, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, frontMaterial, kitFor, knownAt, materialsOf, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
 import { layArms, runArms, takeUp } from '../src/world/frontline/gear/arms.ts';
@@ -227,6 +227,21 @@ describe('making', () => {
   it('wants a rank for the better stuff, in a workshop too', () => { const { make } = bench(false); expect(make('smith:sword', 'gate_iron')).toMatch(/better hand|wants/); void finishCraft; });
   it('has something of every step lying in countries that are there', () => {
     for (const m of FRONT_MATERIALS) { expect(materialOf(m.id)).toBe(m); if (m.region) { expect(REGION_IDS).toContain(m.region); expect(CRAFT_NODES.filter((n) => n.material === m).length).toBeGreaterThan(m.needs === STEP_RANKS[3] ? 3 : 11); } }
+  });
+  it('is a list for each land, and no land is stronger than another', () => {
+    const shore = LAND_GOODS[0]!, ids = LAND_GOODS.flatMap((g) => materialsOf(g).map((m) => m.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const g of LAND_GOODS) { expect(materialsOf(g).map((m) => [m.family, m.ilvl, m.needs])).toEqual(materialsOf(shore).map((m) => [m.family, m.ilvl, m.needs])); for (const m of materialsOf(g)) if (m.region) expect(g.countries).toContain(m.region); }
+    // Nobody has written down what lies in this one yet.
+    expect(frontMaterial('metal', 0, 'no_such_country').id).toBe('strand_iron');
+  });
+  it('comes off whoever holds a place by what the place lives on', () => {
+    const { a, s, e } = fighter('mage'), node = FRONT_PLAN.nodes.find((n) => FAMILY_OF[n.good] === 'timber')!, of = (front: string | null): number => {
+      let wood = 0;
+      for (let i = 0; i < 600; i++) { const slot = front ? { ...e.slot!, spawn: { ...e.slot!.spawn, front } } : e.slot; for (const [id, n] of Object.entries(frontSpoils({ ...e, slot, def: { ...e.def, rank: 'elite', body: 'skirmisher' } } as never, s.p, a.zone.rng).goods)) if (materialOf(id)!.family === 'timber') wood += n; }
+      return wood;
+    };
+    expect(of(node.id)).toBeGreaterThan(of(null) * 1.5);
   });
   it('and their dead have stuff on them, their best people the best', () => {
     const { a, s, e } = fighter('mage');
