@@ -20,6 +20,10 @@ import { townGround } from './townGround.ts';
 export interface WorldLoader {
   /** Begin quietly with the zone players will probably enter. Another one that has been begun stands still from then on: whoever lives in the Aldermark does not wait for Briarvale as well. */
   begin(zone: ZoneId): void;
+  /** The same for a place whose door somebody is walking towards: so quietly that he does not notice (see `quiet` below), and it can be taken back. */
+  ahead(zone: ZoneId): void;
+  /** He has gone away again: what was begun for him ahead, finished or not, is given back. Not the place somebody is in or is waiting for. */
+  forget(zone: ZoneId): void;
   /** Resolves when entering that zone will not stall. Rejects when a download failed; calling again retries. */
   ready(zone: ZoneId, onProgress: (share: number) => void): Promise<void>;
   /** The scenery of a zone, or null while it is not ready. */
@@ -37,7 +41,11 @@ export interface WorldLoaderDeps {
   prepare(env: EnvironmentView): Promise<void>;
   /** How long a picture takes at the moment, in ms. */
   frameMs(): number;
+  /** May something be built now that nobody has asked for yet? */
+  spare?(): boolean;
 }
+/** Where the parts come from. Another place for them only in tests. */
+export interface Sources { scenery: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => Steps<EnvironmentView>>>>>; modules(): Promise<{ MODULES: readonly CreateModule[] }>; surfaces(): Promise<unknown> }
 
 /** Settlements are laid out by the game and drawn by the scenery, which is a download of its own. Once. */
 let towns: SettlementScenery | null = null;
@@ -61,6 +69,12 @@ const QUIET_MS = 6;
 const QUIET_SHARE = 0.3;
 /** While everyone waits for us. The scene behind stands still meanwhile, only the bar moves. */
 const HURRY_MS = 60;
+/** For a place ahead: this much of one picture and not a millisecond more, and if there is no time for it at all, so long until it is asked again. */
+const AHEAD_MS = 6, LATER_MS = 150;
+const later = (ms: number): Promise<void> => new Promise((r) => { setTimeout(r, ms); });
+/** When the next picture has been begun; in a tab nobody looks at there are none, and then after a while. */
+const picture = (): Promise<void> => (typeof requestAnimationFrame === 'undefined' ? later(16) : Promise.race([new Promise<void>((r) => { requestAnimationFrame(() => { r(); }); }), later(250)]));
+const GIVEN_UP = new Error('nobody is on his way there any more');
 /** Shares of the progress bar. */
 const LOADED = 0.12, BUILT = 0.85;
 
@@ -78,32 +92,50 @@ const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => 
   },
 };
 
-export function createWorldLoader(d: WorldLoaderDeps): WorldLoader {
+const SOURCES: Sources = { scenery: SCENERY, modules: () => import('./modules.ts'), surfaces: loadSurfaces };
+
+export function createWorldLoader(d: WorldLoaderDeps, from: Sources = SOURCES): WorldLoader {
   /** Kept once built: a trip through the waystone and back must not cost two loading pauses. */
   const environments = new Map<ZoneId, EnvironmentView>();
-  interface Work { promise: Promise<void>; share: number; tell: ((share: number) => void) | null }
+  interface Work { promise: Promise<void>; share: number; tell: ((share: number) => void) | null;
+    /** Begun for somebody who may never come. As soon as he is at the door it is a work like any other. */ quiet: boolean; dropped: boolean; /** Built, but the card does not know it yet: that happens at once and is felt, so only when he goes in. */ wanted: (() => void) | null; ready: boolean }
+  /** The place somebody is in. */
+  let here: ZoneId | null = null;
   const works = new Map<ZoneId, Work>();
   let modules: readonly CreateModule[] = [];
   let hurry = 0;
   const turns = createTurns<ZoneId>();
 
-  const load = async (id: ZoneId, progress: (v: number) => void): Promise<void> => {
-    const [steps, m] = await Promise.all([SCENERY[id]?.(), import('./modules.ts'), loadSurfaces()]);
+  const load = async (id: ZoneId, w: Work, progress: (v: number) => void): Promise<void> => {
+    const [steps, m] = await Promise.all([from.scenery[id]?.(), from.modules(), from.surfaces()]);
     modules = m.MODULES;
     if (!steps || environments.has(id)) { progress(1); return; }
     progress(LOADED);
-    const env = await runSteps(steps(ZONES[id]), () => (hurry > 0 ? HURRY_MS : Math.max(QUIET_MS, d.frameMs() * QUIET_SHARE)), (v) => progress(LOADED + (BUILT - LOADED) * v), () => turns.hold(id));
+    const work = steps(ZONES[id]); let drawn = false, env: EnvironmentView;
+    /** Quietly: one short slice for each picture, and none while there is something better to do. */
+    const hold = (): Promise<void> | null => {
+      if (w.dropped) throw GIVEN_UP;
+      if (!w.quiet) return turns.hold(id);
+      if (hurry > 0 || d.spare?.() === false) { drawn = false; return later(LATER_MS); }
+      if (drawn) { drawn = false; return null; }
+      drawn = true; return picture();
+    };
+    try { env = await runSteps(work, () => (w.quiet ? AHEAD_MS : hurry > 0 ? HURRY_MS : Math.max(QUIET_MS, d.frameMs() * QUIET_SHARE)), (v) => progress(LOADED + (BUILT - LOADED) * v), hold); } catch (err) { work.return(undefined as never); throw err; }
     environments.set(id, env);
+    if (w.quiet) await new Promise<void>((go) => { w.wanted = go; });
+    if (w.dropped) throw GIVEN_UP;
     await d.prepare(env);
+    w.ready = true;
     progress(1);
   };
-  const start = (id: ZoneId): Work => {
-    if (!environments.has(id)) turns.take(id);
+  const start = (id: ZoneId, quiet = false): Work => {
+    if (!quiet && !environments.has(id)) turns.take(id);
     const known = works.get(id);
-    if (known) return known;
-    const job: Work = { share: 0, tell: null, promise: Promise.resolve() };
+    // Somebody is at the door now: the same work goes on, only in earnest.
+    if (known) { if (!quiet && known.quiet) { known.quiet = false; known.wanted?.(); } return known; }
+    const job: Work = { share: 0, tell: null, promise: Promise.resolve(), quiet, dropped: false, wanted: null, ready: false };
     works.set(id, job);
-    job.promise = load(id, (v) => { job.share = v; job.tell?.(v); }).catch((err: unknown) => { works.delete(id); throw err; });
+    job.promise = load(id, job, (v) => { job.share = v; job.tell?.(v); }).catch((err: unknown) => { if (works.get(id) === job) works.delete(id); throw err; });
     return job;
   };
 
@@ -114,6 +146,12 @@ export function createWorldLoader(d: WorldLoaderDeps): WorldLoader {
       // A failure is reported to whoever asks for the world; until then it may still heal.
       start(zone).promise.catch(() => {});
     },
+    ahead(zone) { if (!environments.has(zone) && !works.has(zone)) start(zone, true).promise.catch(() => {}); },
+    forget(zone) {
+      const w = works.get(zone); if (zone === here || !w || (!w.ready && !w.quiet)) return;
+      w.dropped = true; w.wanted?.(); works.delete(zone);
+      const env = environments.get(zone); environments.delete(zone); env?.dispose();
+    },
     async ready(zone, onProgress) {
       hurry++;
       const w = start(zone);
@@ -122,11 +160,12 @@ export function createWorldLoader(d: WorldLoaderDeps): WorldLoader {
       try { await w.promise; } finally { w.tell = null; hurry--; }
     },
     environment(zone) {
+      if (works.get(zone.id)?.ready === false && environments.has(zone.id)) return null;
       let env = environments.get(zone.id);
-      if (!env && !(zone.id in SCENERY)) environments.set(zone.id, (env = createEnvironment(zone)));
+      if (!env && !(zone.id in from.scenery)) environments.set(zone.id, (env = createEnvironment(zone)));
       return env ?? null;
     },
-    settled(zone) { if (PLAIN) for (const [id, e] of environments) if (id !== zone) { environments.delete(id); works.delete(id); e.dispose(); } },
+    settled(zone) { here = zone; if (PLAIN) for (const [id, e] of environments) if (id !== zone) { environments.delete(id); works.delete(id); e.dispose(); } },
     get modules() { return modules; },
     get hurrying() { return hurry > 0; },
     dispose() { for (const e of environments.values()) e.dispose(); environments.clear(); },

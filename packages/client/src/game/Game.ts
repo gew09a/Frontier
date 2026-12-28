@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { onSheet, BAR_SLOTS, DUNGEONS, ENEMIES, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, isDungeon, isOfCountry, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { onSheet, BAR_SLOTS, DUNGEONS, ENEMIES, dungeonDoors, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, isDungeon, isOfCountry, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, FeedbackNote, GameContext } from '../contracts.ts';
 import { createFrameMeter } from '../debug/frameLog.ts';
 import { isHud, isMate, storedBindings, type ActionId } from '../input/bindings.ts';
@@ -19,6 +19,8 @@ import { clearLens, closeSeeThrough, updateSeeThrough } from '../render/seeThrou
 import { createTargetRing, ringColor } from '../render/targeting.ts';
 import { createActors } from './Actors.ts';
 import { createCombatActions } from './combat/CombatActions.ts';
+import { builtIn } from '../render/cards.ts';
+import { canBuildAhead, createDoorAhead } from './doorAhead.ts';
 import { createDeathFlow } from './combat/deathFlow.ts';
 import { goingOurselves } from './looks.ts';
 import { createCore } from './core.ts';
@@ -187,12 +189,14 @@ export function createGame(o: GameOptions) {
   const clearSmoke = (e: EnvironmentView) => e.object.traverse((o) => { if (o instanceof THREE.Mesh && !Array.isArray(o.material) && (o.material as THREE.Material).name === 'toon-puff') clearLens(o.material as THREE.Material); });
   const loader = createWorldLoader({
     frameMs: () => frameAvg,
+    spare: () => ahead.spare,
     async prepare(next) {
       clearSmoke(next);
       const someone = createCharacter({ kind: 'player', def: 'warrior', seed: 1, scale: 1, level: 1 });
       try { await renderer.prepare(next, [someone.object], () => (loader.hurrying ? 60 : 8)); } finally { someone.dispose(); }
     },
   });
+  const ahead = createDoorAhead({ loader, doors: dungeonDoors(), able: canBuildAhead({ plain: PLAIN || graphicsNow() === 'potato', sharesMemory: renderer.software || builtIn(renderer.card), memoryGb: (navigator as { deviceMemory?: number }).deviceMemory }) });
   /** Tell a scenery that has just been put up what the world looks like now. */
   const dressZone = () => { env?.setSieges?.(state.sieges); if (state.world) env?.setNodes?.(state.world.nodes); env?.setDungeon?.(state.dungeon, serverNow); orbit.setClosed(env?.closed ?? null); };
   const showZone = (z: ZoneDef) => {
@@ -341,6 +345,7 @@ export function createGame(o: GameOptions) {
     frameMs = elapsed;
     if (elapsed > 0) frameAvg += (elapsed - frameAvg) * 0.08;
     const me = state.me;
+    ahead.update(now, { at: me && arriving === 0 && zone.id === 'continent' ? me : null, flying: me?.mode === FLYING, fighting: state.self?.combat === true, frameMs: frameAvg, lastMs: elapsed });
     if (me) {
       combat.update(state.serverNow());
       deathFlow.update(now);

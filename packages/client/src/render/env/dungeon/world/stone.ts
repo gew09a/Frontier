@@ -43,6 +43,7 @@ uniform vec4 uBeds;
 uniform vec4 uNets;
 uniform float uDuck;
 uniform vec4 uOut;
+uniform float uTime;
 uniform float uOutOver;
 ${PLAIN ? '' : KEY_GLSL}
 `;
