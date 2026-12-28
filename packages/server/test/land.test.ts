@@ -1,4 +1,4 @@
-import { REGION_IDS, contSlope, installLand, type RegionId } from '@frontier/shared';
+import { CELL_M, REGION_IDS, cellScatter, contSlope, installLand, rimAt, type RegionId } from '@frontier/shared';
 import { describe, expect, it } from 'vitest';
 import { checkLand } from '../../shared/test/checkLand.ts';
 import { readLand } from '../src/world/land.ts';
@@ -99,7 +99,7 @@ describe('the real Aldermark', () => {
     for (const r of REGION_IDS) expect(dry[r]![1] / dry[r]![0], `share of ${r} one can reach`).toBeGreaterThan(0.6);
   });
 
-  it('has no pit one falls into and never leaves', () => { const g = of('gate')[0]!; expect(pits(walkFrom(land, g.x, g.z, true))).toEqual([]); });
+  it('has no pit one falls into and never leaves, but where a dungeon lies in it', () => { installLand(land); const g = of('gate')[0]!; expect(pits(walkFrom(land, g.x, g.z, true)).filter((p) => !rimAt(p.x, p.z))).toEqual([]); });
 
   it('lets no desert lie beside ice, and no jungle beside dunes', () => {
     const n = 256, step = 40, x0 = -5100, height = new Float32Array(n * n), biomeIds = new Uint8Array(3 * n * n), biomeWeights = new Float32Array(3 * n * n), names = land.biomeNames!;
@@ -130,12 +130,20 @@ describe('the real Aldermark', () => {
     expect(of('founding').length).toBeGreaterThanOrEqual(34);
   });
 
+  it('grows nothing where a dungeon lies under the open sky', () => {
+    installLand(land);
+    for (const s of land.sites) for (const rim of s.rim ?? []) { const x = rim.map((p) => p[0]), z = rim.map((p) => p[1]);
+      for (let cx = Math.floor(Math.min(...x) / CELL_M); cx <= Math.max(...x) / CELL_M; cx++) for (let cz = Math.floor(Math.min(...z) / CELL_M); cz <= Math.max(...z) / CELL_M; cz++) expect(cellScatter(cx, cz).filter((t) => rimAt(t.x, t.z))).toEqual([]);
+    }
+  });
+
   it('builds on level ground', () => {
     installLand(land);
     for (const s of land.sites) {
       if (s.kind === 'bridge' || s.kind === 'waystone' || s.kind === 'landmark') continue;
       let steep = 0, n = 0;
-      for (let a = 0; a < 6.2; a += 0.52) for (const k of [0.25, 0.55, 0.8]) { steep += contSlope(s.x + Math.sin(a) * s.r * k, s.z + Math.cos(a) * s.r * k, 4); n++; }
+      // The door to a dungeon under the sky stands in a wall: the ground before it counts.
+      for (let a = 0; a < 6.2; a += 0.52) for (const k of [0.25, 0.55, 0.8]) { if (s.rim && Math.cos(a - s.yaw) < 0.75) continue; steep += contSlope(s.x + Math.sin(a) * s.r * k, s.z + Math.cos(a) * s.r * k, 4); n++; }
       expect(steep / n, `${s.id} (${s.x}, ${s.z})`).toBeLessThan(s.kind === 'harbour' ? 0.32 : 0.2);
     }
   });
