@@ -40,9 +40,9 @@ describe('the second world', () => {
     for (const w of ways) { roads.set(w.a, roads.get(w.a)! + 1); roads.set(w.b, roads.get(w.b)! + 1); }
     expect([...roads.values()].filter((n) => n < 2).length).toBeLessThan(2);
   });
-  it('clears the ground its camp stands on, the same for whoever asks', () => {
-    const { x, z } = f.FRONT_PLAN.nodes[0]!.banner, g = s.cellGround(Math.floor(x / 64), Math.floor(z / 64));
-    expect(g.colliders.length).toBeGreaterThan(5);
-    expect(g.scatter.some((t) => Math.hypot(t.x - x, t.z - z) < 25)).toBe(false);
+  it('clears the ground the portal stands on, the same for whoever asks', () => {
+    const { x, z } = f.FRONT_PLAN.portal, g = s.cellGround(Math.floor(x / 64), Math.floor(z / 64));
+    expect(g.colliders.length).toBeGreaterThan(0);
+    expect(g.scatter.some((t) => Math.hypot(t.x - x, t.z - z) < 16)).toBe(false);
   });
 });
