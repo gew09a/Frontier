@@ -47,7 +47,7 @@ export const ABBEY_LOOK: Look = {
   // When she has fallen nobody sings any more, and the gold goes out of the church, one window after the other.
   goesOut: { boss: 'precentor', at: [-24, -88], r: 50, over: 11.2, within: 40 },
   pages: { boss: 'scrivener', x: -10, z: -10, wide: 90, deep: 110, low: 2, high: 50, many: 420, size: 0.34, hue: '#e9e2cc' },
-  blind: ['slype', 'light'],
+  blind: ['slype', 'light'], lined: ['kitchen_stair', 'vintners'], openings: [{ x: 102.75, z: 130.2, half: 0.85, sill: 50, spring: 51.3, rise: 1.47 }],
   bare: ['washing', 'dorter', 'refectory', 'kitchen', 'library', 'gatehouse', 'nave', 'crossing', 'choir', 'door', 'gallery', 'screen', 'pit', 'loft'],
   life: createAbbeyLife,
   breath: [

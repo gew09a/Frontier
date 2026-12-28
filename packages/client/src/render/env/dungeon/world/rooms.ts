@@ -1,4 +1,5 @@
 import type { DungeonGround, RoomDef } from '@frontier/shared';
+import type { Look } from '../looks/types.ts';
 import { mixLay, type Lay } from '../mesh.ts';
 import { clamp, dice } from './dice.ts';
 import type { V3 } from './field.ts';
@@ -13,7 +14,7 @@ import { depthOf, on, sheet, type Sheet } from './sheet.ts';
  */
 type Tier = DungeonGround['tiers'][number];
 const L: Lay = { r: 0, g: 0, b: 0, surf: 'stone' };
-export interface RoomsPlan { stone: Stone; /** Rooms with something right before their walls: no windows. */ blind?: ReadonlySet<string>; /** Is there open air at a place behind a wall. */ outside: (x: number, y: number, z: number) => boolean; roomOf: (id: string) => RoomDef; tiers: readonly Tier[]; /** Left to somebody else. */ bare: ReadonlySet<string>; seed: number }
+export interface RoomsPlan { stone: Stone; /** Rooms with something right before their walls: no windows. */ blind?: ReadonlySet<string>; /** Is there open air at a place behind a wall. */ outside: (x: number, y: number, z: number) => boolean; roomOf: (id: string) => RoomDef; tiers: readonly Tier[]; /** Left open for something that is let into the wall. */ openings?: Look['openings']; /** Left to somebody else. */ bare: ReadonlySet<string>; seed: number }
 /** The floor at its two ends, asked a hand's breadth inside the room: right in a corner there may be none, and then it would reach down into the deep. */
 export function footed(t: Tier): Tier['walls'][number][] {
   return t.walls.map((w) => {
@@ -59,11 +60,13 @@ export function houseWalls(m: Mason, t: Tier, p: RoomsPlan): void {
     m.at(ox, 0, oz, Math.atan2(w.nx, w.nz), () => {
       const n = indoors && open && !p.blind?.has(w.room) && long > 2.6 && high > 3.4 ? Math.max(1, Math.round(long / 4.4)) : 0, gap = long / Math.max(1, n), tall = high > 14, list: Opening[] = [];
       for (let i = 0; i < n; i++) { if (dice(key, key2, i, p.seed) > 0.86) continue; const half = Math.min(gap * 0.24, tall ? 1.15 : 0.8); list.push({ x: (i + 0.5) * gap, half, sill: floor + high * (tall ? 0.18 : 0.34), spring: floor + high * 0.66, rise: half * 1.5 }); }
+      // Something of the look's own is let into it here.
+      const ex = (right ? w.bx - w.ax : w.ax - w.bx) / long, ez = (right ? w.bz - w.az : w.az - w.bz) / long, let1 = (p.openings ?? []).flatMap((q): Opening[] => { const x = (q.x - ox) * ex + (q.z - oz) * ez, off = Math.abs((q.x - ox) * ez - (q.z - oz) * ex); return off < 0.6 && x > q.half && x < long - q.half && q.sill > Math.min(ya, yb) - 1 && q.spring < top ? [{ x, half: q.half, sill: q.sill, spring: q.spring, rise: q.rise }] : []; }), all = [...list, ...let1];
       const y0 = Math.min(ya, yb) - 0.4, thick = open ? 0.9 : wallDeep(p.tiers, w);
-      pierced(m, 0, long, y0, top, list, thick, s, { n: 5, splay: Math.min(0.15, thick * 0.2) });
+      pierced(m, 0, long, y0, top, all, thick, s, { n: 5, splay: Math.min(0.15, thick * 0.2) });
       for (const [i, q] of list.entries()) { dressed(m, q, s, { rolls: 1, hood: tall, r: 0.11, n: 5, foot: true }); window(m, q, -0.6, s, dice(key, i, key2, 4) > 0.3 ? PANES.warm! : PANES.dead!, key + i, { lights: tall ? 2 : 1 }); }
-      if (long > 1.4 && high > 3) { course(m, 0, long, floor + Math.min(1.1, high * 0.2), s, 0.24, 0.12); if (high > 6) course(m, 0, long, floor + high * 0.78, s, 0.34, 0.2); }
-      lived(m, long, floor, high, s, key * 31 + key2, (x, half) => x > half && x < long - half && list.every((q) => Math.abs(q.x - x) > q.half + half + 0.3));
+      if (long > 1.4 && high > 3 && !let1.length) { course(m, 0, long, floor + Math.min(1.1, high * 0.2), s, 0.24, 0.12); if (high > 6) course(m, 0, long, floor + high * 0.78, s, 0.34, 0.2); }
+      lived(m, long, floor, high, s, key * 31 + key2, (x, half) => x > half && x < long - half && all.every((q) => Math.abs(q.x - x) > q.half + half + 0.3));
       if (!indoors && !m.plain && long > 0.8) {
         // Under the sky it wears a coping, and where a stone of that has gone the wet gets in.
         const n = Math.max(1, Math.round(long / 1.15)); for (let i = 0; i < n; i++) { const q = dice(key + i, key2, 5); if (q > 0.9) continue; const a = (i / n) * long, b = ((i + 1) / n) * long, tip = 0.05 * q; m.box(a + 0.012, top - 0.05, -thick - 0.1, b - 0.012, top + 0.17 + tip, 0.1, trimmed(s, q), 'b'); }

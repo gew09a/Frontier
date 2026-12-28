@@ -54,9 +54,13 @@ export interface Look {
   /** Windows that go out one by one once somebody has fallen: round this place, those over this height, in so many seconds. */ goesOut?: { boss: string; at: readonly [x: number, z: number]; r: number; over: number; within: number };
   /** What drifts over all of it once somebody has fallen. */
   pages?: PagesPlan & { boss: string };
-  /** Rooms whose walls and roofs are not made from the plan, because a piece or a work stands there. */
   /** Rooms whose walls get no windows: something else stands right before them. */
   blind?: readonly string[];
+  /** Where a piece of this look is let into a wall, a window for instance: there the wall is left open. In the world's metres; `half` its width, and where it begins, where its arch springs and how high that is. */
+  openings?: readonly { x: number; z: number; half: number; sill: number; spring: number; rise: number }[];
+  /** Ways through the rock with walls and a vault of their own: no rock shows in them. */
+  lined?: readonly string[];
+  /** Rooms whose walls and roofs are not made from the plan, because a piece or a work stands there. */
   bare?: readonly string[];
   /** Steam, smoke, embers, drops: whatever goes up or comes down by itself. All of it is one call. */ breath?: readonly BreathPlan[];
   /** Whatever else goes on there by itself. */ life?: (g: DungeonGround) => Life;
