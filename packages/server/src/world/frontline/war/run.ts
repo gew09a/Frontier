@@ -9,7 +9,7 @@ import type { FrontContext, FrontPart } from '../settle.ts';
 import { tendBanner } from './banner.ts';
 import { finishFrontWork, frontThingMeta, useFrontThing, wakeAt } from './hands.ts';
 import { frontLife, frontSpawn, tendSite } from './people.ts';
-import { fightsOnTheRoad, rollOn, tendRoad, tendStragglers } from './road.ts';
+import { atTheBanner, fightsOnTheRoad, rollOn, tendRoad, tendStragglers } from './road.ts';
 import { runSoldiers } from './soldiers.ts';
 import { lendHand, setWar, warIn, type FrontWar, type Site } from './state.ts';
 import { changeOf, warFrom } from './save.ts';
@@ -70,6 +70,7 @@ function step(f: FrontWar, ms: number): void {
   let online = 0;
   for (const p of zone.players.values()) { if (!isActive(zone, p)) continue; online++; for (const d of plan.nodes) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < d.r + THERE_M) near[d.id] = (near[d.id] ?? 0) + 1; }
   for (const id of NODE_IDS) { const a = tendBanner(f, id); if (a) acted[id] = a; }
+  for (const id of atTheBanner(f)) act(f, { t: 'there', convoy: id });
   const { wagons, held } = fightsOnTheRoad(f), r = advance(plan, f.war, { now: f.war.now + ms, online, near, acted, wagons, held });
   take(f, r.war, r.news);
   tendRoad(f); tendStragglers(f);

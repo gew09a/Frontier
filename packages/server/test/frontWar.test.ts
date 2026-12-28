@@ -80,4 +80,18 @@ describe('node 1, with flesh on it', () => {
     expect(f.war.nodes.n1.phase).toBe('pacified'); expect(about.length).toBeGreaterThan(3); expect(about.filter((e) => e.def.id.startsWith('front:'))).toEqual([]);
     const was = f.war.alert; g.slay(about[0]!); expect(f.war.alert).toBe(was);
   }, 120_000);
+
+  it('is fought over again as soon as the first of a warband stands before the banner', () => {
+    const g = game(), { f } = g, d = m.f.nodeOf(f.plan, 'n1');
+    m.run.act(f, { t: 'phase', node: 'n1', to: 'front' }); g.to(d.banner.x + 2, d.banner.z); g.step(4000);
+    m.run.act(f, { t: 'attack', to: 'n1', men: 5 });
+    // Almost there.
+    const c = f.war.convoys.find((o) => o.hostile)!; c.at = c.length - 60;
+    expect(g.until(() => f.war.nodes.n1.contest?.why === 'keeping', 60_000)).toBe(true);
+    expect(f.war.convoys.filter((o) => o.hostile)).toEqual([]); g.step(1500);
+    const men = [...f.foes.values()].filter((r) => r.t === 'banner').length; expect(men).toBeGreaterThan(2); expect(men).toBeLessThanOrEqual(5);
+    expect(g.until(() => { for (const e of g.alive()) if (f.foes.has(e.id)) g.slay(e); return f.war.nodes.n1.phase === 'front'; }, 60_000)).toBe(true);
+    // Nothing of ours has gone meanwhile.
+    expect(f.sites.get('n1')!.layout!.structures.some((q) => q.kind === 'tent')).toBe(true);
+  }, 120_000);
 });

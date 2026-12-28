@@ -361,6 +361,7 @@ export type Deed =
   | { t: 'camp'; node: NodeId; camp: number; worth?: number } | { t: 'captain'; node: NodeId } | { t: 'plant'; node: NodeId }
   /** One of those who come for a banner; one of ours who holds it; one of those at a wagon, one of its guard; one of those who march. */
   | { t: 'foe'; node: NodeId } | { t: 'soldier'; node: NodeId } | { t: 'raider'; convoy: number } | { t: 'guard'; convoy: number } | { t: 'marcher'; convoy: number }
+  /** The first of a party stands at the banner it has come for, whatever the clock says. */ | { t: 'there'; convoy: number }
   /** Goods handed in where wagons are loaded, or for building. */
   | { t: 'give'; node: NodeId; good: Good; n: number } /** By hand, without goods of one's own. */ | { t: 'load'; node: NodeId; n: number } | { t: 'build'; node: NodeId; ms: number }
   /** By hand of whoever tries it out, or of the game master. */
@@ -423,6 +424,7 @@ export function deed(plan: FrontPlan, war: War, d: Deed, a: Around = { now: war.
       if (c.count < 0.5) { gone(w, c); if (c.hostile) { w.restUntil = Math.max(w.restUntil, now + restFor(w)); news.push({ t: 'beaten', to: c.via.at(-1)!, convoy: c.id }); } }
       break;
     }
+    case 'there': { const c = w.convoys.find((o) => o.id === d.convoy); if (c && !c.ours && c.hostile && w.nodes[c.via.at(-1)!].phase !== 'contested') arrive(s, c, c.via.at(-1)!); break; }
     case 'give': { const n = w.nodes[d.node]; n.goods[d.good] = Math.min(WAR.goods.most * 2, (n.goods[d.good] ?? 0) + d.n); hurry(s, d.node, d.n); break; }
     case 'load': hurry(s, d.node, d.n); break;
     case 'build': { const n = w.nodes[d.node]; if (isOurs(n)) build(s, d.node, n, d.ms); break; }
