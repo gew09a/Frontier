@@ -1,4 +1,6 @@
-import { ABILITIES, RANK_NAMES, TALENTS, ranksOf, type Ability, type PlayerAbilityDef } from '@frontier/shared';
+import { KITS, KIT_OF_ABILITY } from '@frontier/shared/frontline';
+import { schooling } from '../logic/schooling.ts';
+import { AT_HOME, ABILITIES, RANK_NAMES, TALENTS, ranksOf, type Ability, type PlayerAbilityDef } from '@frontier/shared';
 import { selfKeyOfEntry } from '../logic/barKeys.ts';
 import { describe, facts, inHands, myView, overTime, type PowerView } from '../logic/abilityText.ts';
 import { nextRank, slotLesson } from '../logic/lessons.ts';
@@ -6,14 +8,14 @@ import { tipFacts, tipText, tipTitle } from '../parts/tooltip.ts';
 import type { Ui } from '../ui.ts';
 
 /** "Cleave IV". Only what can get better has a rank worth naming. */
-export const rankedName = (def: PlayerAbilityDef, rank: number): string => (rank > 0 && ranksOf(def) > 1 ? `${def.name} ${RANK_NAMES[rank]}` : def.name);
+export const rankedName = (def: PlayerAbilityDef, rank: number): string => (AT_HOME && rank > 0 && ranksOf(def) > 1 ? `${def.name} ${RANK_NAMES[rank]}` : def.name);
 
 /** What the bar, the book and the talents all say about an ability: in my own numbers, with my talents in them. */
 export function abilityTip(into: HTMLElement, ui: Ui, id: string, hint = '', view: PowerView = myView(ui.g.state)): boolean {
   const base = ABILITIES[id], { state } = ui.g;
   if (!base) return false;
   delete into.dataset.rarity;
-  const known = view.build?.known ?? {}, rank = known[id] ?? 0, level = state.me?.level ?? 1;
+  const known = view.build?.known ?? {}, rank = known[id] ?? 0, level = schooling(state);
   // Known: as I would use it this moment. Not yet: as it would be.
   const def = rank > 0 ? state.ability(id) ?? base : inHands(base, view);
   tipTitle(into, rankedName(base, rank));
@@ -27,7 +29,10 @@ export function abilityTip(into: HTMLElement, ui: Ui, id: string, hint = '', vie
   }
   const by = (def as Partial<Ability>).by ?? [];
   if (by.length > 0) tipText(into, `Shaped by ${by.map((t) => TALENTS[t]?.name ?? t).join(', ')}`, 'is-gold');
-  if (rank === 0 && !base.talent) {
+  const kit = AT_HOME ? undefined : KIT_OF_ABILITY[id];
+  if (kit) tipText(into, `${KITS[kit].name}: belongs to what you hold`, 'is-gold');
+  if (rank === 0 && !base.talent && !AT_HOME) { if (!kit) tipText(into, `Comes with rank ${base.levelReq}`, 'is-dim'); }
+  else if (rank === 0 && !base.talent) {
     const lesson = slotLesson(base.classId, known, id, level);
     tipText(into, lesson?.t === 'now' ? 'Your trainer can teach you this now' : `Learn from your trainer at level ${lesson?.level ?? base.levelReq}`, lesson?.t === 'now' ? 'is-gold' : 'is-warn');
   } else if (rank > 0 && base.talent) tipText(into, 'From your talents. It grows as you do', 'is-dim');

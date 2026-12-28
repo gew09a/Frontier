@@ -43,6 +43,9 @@ export function canSee(zone: Zone, a: Entity, b: Entity): boolean {
   return a === b || !lineOfSightBlocked(zone.collision, a.move.x, a.move.z, b.move.x, b.move.z, deep ? a.move.y : undefined, deep ? b.move.y : undefined);
 }
 
+/** In a dungeon: does a shut door stand between this spot and him? */
+export const behindDoor = (zone: Zone, x: number, z: number, e: Entity): boolean => zone.dungeon?.parted(x, z, e.move.x, e.move.z, e.move.y) ?? false;
+
 /** Trips longer than this are not made up for, so a terrible (or faked) ping buys no shots around corners. */
 const MAX_TRIP_MS = 300;
 

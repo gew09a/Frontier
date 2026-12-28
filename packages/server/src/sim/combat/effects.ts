@@ -9,7 +9,7 @@ import { placeField } from './fields.ts';
 import type { Attacker, Impact, Payload } from './model.ts';
 import { trigger } from './procs.ts';
 import { gainResource } from './resources.ts';
-import { heightOf, against, distance, inCircle, isAlive, isHostile, snapshotAttacker } from './rules.ts';
+import { behindDoor, heightOf, against, distance, inCircle, isAlive, isHostile, snapshotAttacker } from './rules.ts';
 import { stopCasting } from './stopCasting.ts';
 import { summon } from './summon.ts';
 import { addThreatTo, calmDown, tauntEnemy } from './threat.ts';
@@ -70,7 +70,7 @@ export function fireAbility(zone: Zone, src: Entity, def: AbilityDef, targetId: 
   const ground = def.area.k === 'aroundTarget' && target ? { x: target.move.x, z: target.move.z, ...(heightOf(zone, target) === undefined ? {} : { y: target.move.y }), r: def.area.r, max: def.area.maxTargets, ...(def.allies ? { allies: true } : {}) } : null;
   emitFire(zone, src, def.id, targetId, hitAt, ground?.x, ground?.z);
   runSelfEffects(zone, src, by, def, target);
-  const targets = def.area.k === 'single' ? (target ? [target.id] : []) : areaTargets(zone, src, def, target).map((e) => e.id);
+  const targets = def.area.k === 'single' ? (target ? [target.id] : []) : areaTargets(zone, src, def, target).filter((e) => !behindDoor(zone, src.move.x, src.move.z, e)).map((e) => e.id);
   if (ground || targets.length > 0) {
     const { times, everyMs } = def.repeat ?? { times: 1, everyMs: 0 };
     for (let i = 0; i < times; i++) launch(zone, { at: hitAt + i * everyMs, by, payload: payloadOf(def), targets, zone: ground });
@@ -201,6 +201,7 @@ export function applyEffects(zone: Zone, by: Attacker, payload: Payload, dst: En
         if (hostile && dst.kind === 'enemy') addThreatTo(zone, dst, by.owner, 1);
         break;
       case 'ward': if (!hostile && dealt * f.share >= 1) applyAura(zone, dst, f.aura, by, zone.now, dealt * f.share); break;
+      case 'haul': if (hostile) haul(zone, by, dst, f); break;
       case 'taunt': if (dst.kind === 'enemy' && by.kind === 'player') tauntEnemy(zone, dst, by.id, f.ms); break;
       case 'splash': splash(zone, by, payload, dst, dealt * f.share, f.r, f.max); break;
       case 'leech': { const p = zone.players.get(by.id); if (p) giveHealth(zone, by, p, dealt * f.share, payload.abil ?? '', 'hot'); break; }
@@ -216,6 +217,16 @@ export function applyEffects(zone: Zone, by: Attacker, payload: Payload, dst: En
       default: break; // caster-side effects already ran in runSelfEffects
     }
   }
+}
+
+/** Nobody drags a champion about, nor what has no feet: those only feel the pull. */
+function haul(zone: Zone, by: Attacker, dst: Entity, f: { distance: number; seconds: number; hop: number }): void {
+  const src = zone.entities.get(by.id);
+  if (!src || isImmune(dst) || (dst.kind === 'enemy' && (dst.def.speed === 0 || dst.def.rank === 'champion' || dst.def.rank === 'boss'))) return;
+  const c = chargeAt(dst.move, src.move, src.radius + dst.radius, f);
+  if (c.distance < 0.5) return;
+  startDash(dst.move, c.dx, c.dz, c.distance, c.seconds, f.hop, c.rise);
+  emitAt(zone, { e: 'dash', id: dst.id }, dst.move.x, dst.move.z);
 }
 
 function splash(zone: Zone, by: Attacker, payload: Payload, dst: Entity, amount: number, r: number, max: number): void {

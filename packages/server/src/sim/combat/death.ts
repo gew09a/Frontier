@@ -7,6 +7,7 @@ import { homeOf, wakesBlessed } from '../../world/settlements/towns.ts';
 import { respawnPoint } from '../spawnPoint.ts';
 import { emitAt, removeEntity, rouse, type Zone } from '../zone.ts';
 import { applyAura } from './auras.ts';
+import { leaveArms } from '../../world/frontline/gear/arms.ts';
 import { leaveHides } from '../../world/crafts/gather.ts';
 import { rollDrops } from './loot.ts';
 import { withParty } from '../../world/party/credit.ts';
@@ -69,6 +70,7 @@ function enemyDied(zone: Zone, e: EnemyEntity): void {
   grantKillXp(zone, e, earners);
   leaveHides(zone, e, earners);
   rollDrops(zone, e, earners);
+  if (zone.front) leaveArms(zone, e);
   onEnemyDied(zone, e, slot, earners);
 }
 

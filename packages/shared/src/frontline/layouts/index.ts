@@ -1,0 +1,47 @@
+import { contHeight } from '../../continent/index.ts';
+import { contSites } from '../../continent/index.ts';
+import type { Built } from '../../continent/collision.ts';
+import { structureColliders, type Structure } from '../../frontier/layout.ts';
+import { restOf } from '../../sense/lean.ts';
+import type { NodeDef, NodeState, PlotKind } from '../types.ts';
+import { ringOf, type Desk, type Ring, type View, type When } from './desk.ts';
+import { ours } from './ours.ts';
+import { theirs } from './theirs.ts';
+import type { LayoutMore, NodeLayout } from './types.ts';
+
+export type { FrontFoe, FrontPerson, FrontPost, FrontThing, FrontThingKind, LayoutMore, NodeLayout } from './types.ts';
+
+/**
+ * What stands at a node, and who, in the state it is in. Pure, and the same on the server and in every browser: what one sees is what one bumps
+ * into. A node is laid out once with everything it can ever have; a state only says what of that is there, so nothing ever jumps.
+ *
+ *   const l = layout(node, state);                      // again only when layoutKey(node, state) has changed
+ *   buildOn(zone, `front:${node.id}`, layoutBuilt(l));  // server; the browser does the same (render/frontline/feed.ts draws it)
+ */
+const step = (v: number | undefined): 0 | 1 | 2 | 3 => (!v || v <= 0 ? 0 : v < 0.35 ? 1 : v < 1 ? 2 : 3);
+function viewOf(n: NodeDef, s: NodeState, more: LayoutMore): View {
+  const ours_ = s.phase === 'staging' || s.phase === 'front' || s.phase === 'pacified', p = (k: PlotKind): number | undefined => s.plots[k], fallen = new Set(more.fallen ?? n.camps.map((_, i) => i).filter((i) => i < Math.floor(s.weak * n.camps.length + 1e-6)));
+  return { ours: ours_, growth: ours_ ? s.growth : 0, peace: s.phase === 'pacified', flag: ours_ || (s.phase === 'contested' && s.until !== null) ? 'us' : s.phase === 'enemy' ? 'them' : 'none', plots: { palisade: step(p('palisade')), barracks: step(p('barracks')), workshop: step(p('workshop')), shrine: step(p('shrine')), board: step(p('board')) }, wall: Math.floor(Math.max(0, Math.min(1, p('palisade') ?? 0)) * 8 + 1e-6), fallen, dead: s.captain === 'dead' || s.phase !== 'enemy', load: more.loading == null ? null : Math.floor(Math.max(0, Math.min(1, more.loading)) * 4 + 1e-6) };
+}
+const nameOf = (n: NodeDef, v: View): string => `${n.id}|${v.ours ? 1 : 0}${v.growth}${v.peace ? 1 : 0}${v.flag}|${Object.values(v.plots).join('')}|${v.wall}|${[...v.fallen].sort().join('.')}|${v.dead ? 1 : 0}|${v.load ?? '-'}`;
+/** Another word when, and only when, something stands there that did not, or has gone. Cheap: ask it whenever the state changes. */
+export const layoutKey = (node: NodeDef, state: NodeState, more: LayoutMore = {}): string => nameOf(node, viewOf(node, state, more));
+
+/** By the land that is installed: with another one everything is laid out anew. */
+let land: unknown = null; const plans = new Map<NodeDef, { ring: Ring; desks: readonly Desk[] }>(), made = new Map<string, NodeLayout>();
+function planOf(n: NodeDef): { ring: Ring; desks: readonly Desk[] } {
+  if (land !== contSites()) { land = contSites(); plans.clear(); made.clear(); }
+  let p = plans.get(n); if (!p) { const ring = ringOf(n); plans.set(n, (p = { ring, desks: [ours(n, ring), theirs(n, ring)] })); } return p;
+}
+/** The line of the wall and the gates in it, whether anything of it stands or not: where enemies come in, where soldiers look. */
+export const ringAt = (node: NodeDef): Ring => planOf(node).ring;
+
+export function layout(node: NodeDef, state: NodeState, more: LayoutMore = {}): NodeLayout {
+  const { desks } = planOf(node), v = viewOf(node, state, more), key = nameOf(node, v), known = made.get(key); if (known && planOf(node)) return known;
+  const pick = <T>(of: (d: Desk) => readonly { it: T; when: When }[]): T[] => desks.flatMap((d) => of(d).filter((q) => q.when(v)).map((q) => q.it));
+  const structures = desks.flatMap((d) => d.items.flatMap(({ it, when }): Structure[] => { const w = when(v); return w === false ? [] : w === true ? [it] : [{ ...it, kind: w }]; }));
+  const out: NodeLayout = { key, structures, scatterCleared: pick((d) => d.clears), yards: pick((d) => d.yards), things: pick((d) => d.things), people: pick((d) => d.people), posts: pick((d) => d.posts), foes: pick((d) => d.foes) };
+  if (made.size > 200) made.delete(made.keys().next().value!); made.set(key, out); return out;
+}
+/** Walls for feet and cleared ground, the same list on both sides; its name is `front:<id>`. */
+export const layoutBuilt = (l: NodeLayout): Built => ({ colliders: structureColliders(l.structures, restOf(contHeight)), clears: l.scatterCleared });

@@ -5,6 +5,8 @@ import { MAX_LEVEL } from './constants.ts';
 import { CLASSES } from './data/classes.ts';
 import type { EnemyDef } from './data/enemies.ts';
 import type { AuraDef, ClassId, Effect, School } from './data/types.ts';
+import { BASE_LEVEL, strengthIn } from './frontline/gear/strength.ts';
+import { AT_HOME } from './which.ts';
 import { capShare, gearStats, ratingsAt } from './items/stats.ts';
 import type { ItemInstance } from './items/types.ts';
 import { killScale, xpToNext } from './ladder.ts';
@@ -27,9 +29,10 @@ export interface StatSources {
 
 export function playerStats(classId: ClassId, level: number, { gear, talents = NO_TALENTS }: StatSources = {}): CombatStats {
   const c = CLASSES[classId];
-  const l = level - 1;
+  // In the second world everybody has the same body, and only gear makes somebody more than that (frontline/gear/scale.ts).
+  const all = [...gear ?? []], l = (AT_HOME ? level : BASE_LEVEL) - 1;
   // Talents are shares of what class and gear give, so they are worth as much in rags as in plate.
-  const worn = gearStats(gear ?? []), share = ratingsAt(worn, level), t = talentMods(talents).stats;
+  const worn = gearStats(all), share = ratingsAt(worn, AT_HOME ? level : strengthIn(all)), t = talentMods(talents).stats;
   return {
     maxHp: Math.round((c.hp.base + c.hp.perLevel * l + (worn.hp ?? 0)) * (1 + t.hp)),
     power: (c.power.base + c.power.perLevel * l + (worn.power ?? 0)) * (1 + t.power),
@@ -41,7 +44,7 @@ export function playerStats(classId: ClassId, level: number, { gear, talents = N
 /** Clothes for one's level make this much of the life one was born with, in all three classes alike. */
 const DRESSED = 1.35;
 /** The life of somebody dressed for his level. What a dungeon punishes is a share of this: better clothes than that are worth having, and cloth pays no more for a mistake than mail. */
-export const dressedLife = (classId: ClassId, level: number): number => playerStats(classId, level).maxHp * DRESSED;
+export const dressedLife = (classId: ClassId, level: number): number => Math.round(CLASSES[classId].hp.base + CLASSES[classId].hp.perLevel * (level - 1)) * DRESSED;
 
 /**
  * From level 10 on, players grow faster than their class and gear: ability ranks (7% each, one per
@@ -87,9 +90,9 @@ export interface DamageInput {
   defender: { armor: number; level: number; takenMult: number };
 }
 
-/** Level gap nudge: ±4% per level, capped, so over-levelled content hurts without one-shotting. */
+/** Level gap nudge: ±4% per level, capped, so over-levelled content hurts without one-shotting. Not in the second world: there are no levels there, and what somebody wears is all there is between them. */
 export function levelGapMult(attackerLevel: number, defenderLevel: number): number {
-  return Math.max(0.6, Math.min(1.4, 1 + 0.04 * (attackerLevel - defenderLevel)));
+  return AT_HOME ? Math.max(0.6, Math.min(1.4, 1 + 0.04 * (attackerLevel - defenderLevel))) : 1;
 }
 
 export function rollDamage(i: DamageInput, rng: Rng, canCrit = true): { amount: number; crit: boolean } {

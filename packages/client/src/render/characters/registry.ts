@@ -17,6 +17,7 @@ import * as Town from './bodies/folk/town.ts';
 import { DAWN_THINGS } from './bodies/dawnThings.ts';
 import { FEN_THINGS } from './bodies/fenThings.ts';
 import { FIXTURE_BODIES } from './bodies/fixtures.ts';
+import { FRONT_ARMS } from './bodies/frontArms.ts';
 import { hollowKing } from './bodies/hollow.ts';
 import { hound, houndPale } from './bodies/hounds.ts';
 import { elder, guard, merchant, supplies, villager, wanderer } from './bodies/npcs.ts';
@@ -30,6 +31,7 @@ import { silkmother, spiderling, spinner } from './bodies/spiders.ts';
 import { blaze, cookPot, dampBracken, eggSac, fishingNet, fortyPuffs, goose, lakeLantern, looseLeaf, lostHen, lyingCoat, practiceDummy, moonpetal, powderKeg, restlessGrave, seedSack, smallFire, stolenCrate, wolfSnare } from './bodies/things.ts';
 import { HEROES } from './outfits/heroes.ts';
 import { warFire, warWagon } from './bodies/warThings.ts';
+import { FRONT_BODIES } from '../frontline/bodies.ts';
 import { greymaw, wolf } from './bodies/wolves.ts';
 import { MONSTERS } from './registryMonsters.ts';
 
@@ -45,7 +47,7 @@ const DEFS: Readonly<Record<string, CharacterDefinition>> = {
   /** Finds: what one sees is a building of the land; this is only there to be pressed F on. */
   find: moonpetal,
   supply_crate: supplyCrate, storehouse_chest: storehouseChest, siege_engine: siegeEngine, war_standard: warStandard, war_tent: campTent, ember_brazier: campBrazier, waystone: travelStone, war_fire: warFire, war_wagon: warWagon,
-  ...BEASTS, ...FIXTURE_BODIES, ...REALM_THINGS, ...MARCH_COWS, ...FEN_THINGS, ...DAWN_THINGS, ...CARRIED, ...COAST_THINGS,
+  ...BEASTS, ...FIXTURE_BODIES, ...REALM_THINGS, ...MARCH_COWS, ...FEN_THINGS, ...DAWN_THINGS, ...CARRIED, ...COAST_THINGS, ...FRONT_BODIES, ...FRONT_ARMS,
 };
 export const KNOWN_CHARACTERS: readonly string[] = Object.keys(DEFS);
 

@@ -1,0 +1,54 @@
+import { hashString, type ServerMsg } from '@frontier/shared';
+import type { FrontPlan, NodeId, NodeLayout, War, WireNode } from '@frontier/shared/frontline';
+import type { NpcEntity } from '../../../sim/entities.ts';
+import type { Zone } from '../../../sim/zone.ts';
+
+/** The war while the server runs: the rules' own state (shared/src/frontline), and who of it is flesh and blood at the moment because somebody can see it. */
+export interface FrontWar {
+  zone: Zone; plan: FrontPlan; war: War;
+  tell(msg: ServerMsg): void; save: ((w: War) => void) | null;
+  /** Dev: the war's clock runs so many times as fast. */ fast: number;
+  lastAt: number; stepAt: number; saveAt: number; sendAt: number;
+  sites: Map<NodeId, Site>;
+  /** Who of theirs is out for what: at a banner, at a wagon, or on the march. */
+  foes: Map<number, Errand>;
+  soldiers: Map<number, Soldier>;
+  carts: Map<number, Cart>;
+  /** Without orders, until nobody sees them go. */ stragglers: Set<number>;
+  toldConvoys: string;
+  /** Zone time at which somebody last did something for a node or a wagon, by entity id: they get something for it. */
+  hands: Map<string, Map<number, number>>;
+  /** What has happened and is not in the book yet. */ history: { node: NodeId | null; kind: string; text: string }[];
+}
+/** One node as it stands there. */
+export interface Site {
+  id: NodeId; wire: WireNode; gist: string;
+  /** What is built from it, and under which name; null: nobody has been near yet. */ layout: NodeLayout | null; built: string;
+  /** Who of each outer camp is alive, by his number. */ roster: boolean[][];
+  /** What lives there, as text: when it changes the cells round it are asked again. */ life: string;
+}
+export type Errand = { t: 'banner'; node: NodeId } | { t: 'raid'; convoy: number } | { t: 'march'; convoy: number };
+export interface Soldier {
+  /** Where he belongs, and which way he looks there; those with a wagon walk beside it. */
+  post: { x: number; z: number; yaw: number }; route: readonly { x: number; z: number }[] | null; leg: number; rest: number;
+  node: NodeId | null; convoy: number | null; aside: number; behind: number;
+  foe: number | null; lookAt: number; strikeAt: number; side: number;
+  /** 0 to 1, and until when he lies there. */ hurt: number; downUntil: number;
+}
+/** A convoy somebody can see. */
+export interface Cart { wagons: number[]; guards: number[]; men: Set<number>; /** Metres along the way as it is shown: smoother than the rules, which count in seconds. */ at: number }
+
+/** What somebody or something is there for, for F. */
+export type Role = { job: 'banner' | 'soldier' | 'folk' | 'stores' | 'wagon' | 'shrine' | 'board' | 'yard'; node: NodeId; key: string; convoy?: number };
+const roles = new WeakMap<NpcEntity, Role>();
+export const roleOf = (e: NpcEntity): Role | undefined => roles.get(e);
+export const giveRole = (e: NpcEntity, r: Role): NpcEntity => { roles.set(e, r); return e; };
+
+const wars = new WeakMap<Zone, FrontWar>();
+export const warIn = (zone: Zone): FrontWar | undefined => wars.get(zone);
+export const setWar = (zone: Zone, f: FrontWar): void => { wars.set(zone, f); };
+
+export const luckOf = (key: string): number => (hashString(key) % 1000) / 1000;
+/** Metres from somewhere to the nearest player who is up. */
+export function nearestTo(zone: Zone, x: number, z: number): number { let d = Infinity; for (const p of zone.players.values()) d = Math.min(d, Math.hypot(p.move.x - x, p.move.z - z)); return d; }
+export function lendHand(f: FrontWar, key: string, who: Iterable<{ id: number }>): void { let m = f.hands.get(key); if (!m) f.hands.set(key, m = new Map()); for (const p of who) m.set(p.id, f.zone.now); }

@@ -24,7 +24,7 @@ The owner has seen it and said yes (28 December: "MASSIVELY better"). Everything
 3. `house`, `gableRoof`, `door`, `windowAt`, `chimney` are not built at all but told (`carver.told`), and `house.ts` builds them from the same words. A builder can also ask for one part by name: `carver.told({ what: 'part', name: 'books', ... })`.
 4. Far away (`d === 1`) everything is sheets and a few large pieces.
 
-**Sizes never change:** what one bumps into fits what one sees. Nothing sticks out further than a foot can pass.
+**Sizes never change:** what one bumps into fits what one sees, and walls go as deep into the ground as they did, for slopes. Nothing sticks out further than a foot can pass.
 
 What is painted on a wall, let into it or nailed to it (hands, glowing windows, bars, shields) comes out as far as its stones do: `marks()` finds it. A test (`kit-modelled.test.ts`) measures old against carved for a handful of kinds.
 
@@ -38,6 +38,19 @@ What is painted on a wall, let into it or nailed to it (hands, glowing windows, 
 
 - **Briarvale:** `env/frontier/batch.ts` asks `joiner.carved`; a helper thread puts the models together while the zone loads.
 - **The big land:** `env/continent/foundry.ts` hands every kind to a helper thread. It loads the parts and packs the page by itself. `continent/models.ts` asks for the far shape first and for the near one only when somebody comes within about 70 m of where it will be seen; the copies on this side of the card are thrown away.
+
+## Adding something
+
+**A building or a thing:** write it in `kit/` as ever, from `block`, `loft`, `tube`, `extrude`, `house(spec)`, each `part` with its `surf`. It comes out carved by itself; `brick` gives dressed stone, `stone` and `cobble` field stones, `timber` boards and beams, `bark` logs, `slate`, `thatch`, `cloth` what they say. Then look at it beside the old kind: `preview.html?mode=close&cols=2&list=<kind>:0` and the same with `&models=0`. Is it a statue or a rock, put its name into `WHOLE` (`modelled/index.ts`); is it old, into `AGE`; does an arch or a bracket fail to come, into `also()`.
+
+**A look for a new people:** five words in five places.
+1. `STYLES` in `city/culture.ts`: colours and surfaces of wall, roofs, stone, timber, cloth; `OWN` says in which region it is at home.
+2. `ROOFING` beside it: what lies on the roofs (`straw`, `shingle`, `slate`, `turf`, `copper`, `scale`, `felt`, `clay`).
+3. `WALL_OF` in `modelled/walls.ts`: what the walls are (`logs`, `boards`, `planks`, `cane`, `wattle`, `field`, `ashlar`, `brick`; nothing: timber frame and plaster).
+4. `crest()` in `city/crests.ts`: what stands on the ridge.
+5. Only if none of the roofs or walls will do: a new part (below) and a case for it in `roof()` (`modelled/house.ts`) or `wallOf()`.
+
+**A part:** one function in `scripts/models/forms.py` that moves the points and one that paints them, one line `part(...)` in `make.py`, bake. In the game: `h.lay('<name>', { to: [long, high, deep], p, r, c })`, or from a builder `carver.told({ what: 'part', name, to, c }, p, yaw)`.
 
 ## How a part is made
 

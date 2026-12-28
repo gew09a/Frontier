@@ -1,7 +1,8 @@
 import {
-  NO_TALENTS, barAfter, barFrom, buildProblem, coinText, fillTree, knownWith, onlyAdds, plainBuild, pointsSpent, respecCost, sameBar, talentPoints, treeOf, untaughtKnown,
+  AT_HOME, NO_TALENTS, barAfter, barFrom, buildProblem, coinText, fillTree, knownWith, onlyAdds, plainBuild, pointsSpent, respecCost, sameBar, talentPoints, treeOf, untaughtKnown,
   type BarEntry, type Known, type Talents, type TreeId,
 } from '@frontier/shared';
+import { armsIn, kitFor, kitKnown, knownAt, rankOf, swapsBetween } from '@frontier/shared/frontline';
 import { removeAuras } from '../sim/combat/auras.ts';
 import { callHound, dismissHound } from '../sim/combat/companions.ts';
 import { sendInventory } from '../sim/combat/loot.ts';
@@ -16,13 +17,21 @@ import { personInReach } from './vale/reach.ts';
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 
 /** What somebody was taught. Null skills: never met a trainer, so everything of their level comes by itself. */
-export const taughtTo = (p: PlayerEntity): Known => p.skills ?? untaughtKnown(p.classId, p.level);
+export const taughtTo = (p: PlayerEntity): Known => (AT_HOME ? p.skills ?? untaughtKnown(p.classId, p.level) : knownAt(p.classId, rankOf(p.self.xp), armsIn(p.activeAuras.map((a) => a.def))?.id ?? kitFor(p.classId, p.inv.gear)));
+/** What lessons and talents go by: the level, or in the second world the rank, which comes of deeds and not of gear. */
+export const schoolingOf = (p: PlayerEntity): number => (AT_HOME ? p.level : rankOf(p.self.xp));
+/** Hands have changed: the other weapon's abilities lie where this one's lay. */
+function changeHands(p: PlayerEntity, before: Known, known: Known): void {
+  const swaps = swapsBetween(kitKnown(p.classId, before), kitKnown(p.classId, known));
+  if (p.self.bar.some((e) => e !== null && Object.hasOwn(swaps, e))) p.self.bar = p.self.bar.map((e) => (e !== null && Object.hasOwn(swaps, e) ? swaps[e]! : e));
+}
 
 /** After anything about level, lessons or talents has changed: what they can do now, and where it lies on the bar. */
 export function refreshBuild(p: PlayerEntity): void {
   // Only a dev command takes levels away. Then there may be more talents than points.
-  if (p.talents !== NO_TALENTS && buildProblem(p.classId, p.level, p.talents)) p.talents = NO_TALENTS;
-  const before = p.build.known, known = knownWith(taughtTo(p), p.level, p.talents);
+  if (p.talents !== NO_TALENTS && buildProblem(p.classId, schoolingOf(p), p.talents)) p.talents = NO_TALENTS;
+  const before = p.build.known, known = knownWith(taughtTo(p), schoolingOf(p), p.talents);
+  if (!AT_HOME) changeHands(p, before, known);
   p.build = plainBuild(p.classId, known, p.talents);
   p.self.known = known;
   p.self.talents = p.talents;
@@ -46,7 +55,7 @@ export function learnTalents(zone: Zone, p: PlayerEntity, talents: Talents): voi
   if (p.state === 'dead') return;
   if (p.self.combat || p.casting) return refuse(p, 'Not in the middle of a fight.');
   if (!onlyAdds(p.talents, talents)) return refuse(p, 'What is learned is learned. A trainer can help you forget.');
-  if (buildProblem(p.classId, p.level, talents)) return refuse(p, 'That does not add up.');
+  if (buildProblem(p.classId, schoolingOf(p), talents)) return refuse(p, 'That does not add up.');
   if (pointsSpent(talents) === pointsSpent(p.talents)) return;
   const before = p.build.known;
   takeOn(zone, p, { ...talents });
@@ -55,15 +64,16 @@ export function learnTalents(zone: Zone, p: PlayerEntity, talents: Talents): voi
 
 /** All points back, for coin, at one's own trainer. */
 export function respec(zone: Zone, p: PlayerEntity): void {
-  if (p.trainerOpen === null || p.state === 'dead' || personInReach(zone, p, p.trainerOpen)?.person?.trainer !== p.classId) return refuse(p, 'Speak with your trainer first.');
+  // Over there nobody has a trainer: whoever changes his mind by the fire has changed it.
+  if (AT_HOME && (p.trainerOpen === null || p.state === 'dead' || personInReach(zone, p, p.trainerOpen)?.person?.trainer !== p.classId)) return refuse(p, 'Speak with your trainer first.');
   if (p.self.combat) return refuse(p, 'Not in the middle of a fight.');
   if (pointsSpent(p.talents) === 0) return refuse(p, 'There is nothing to forget.');
-  const cost = respecCost(p.level);
+  const cost = respecCost(schoolingOf(p));
   if (p.inv.coins < cost) return refuse(p, `Forgetting costs ${coinText(cost)}.`);
   p.inv = changePurse(p.inv, -cost);
   forgetTalents(zone, p);
   sendInventory(p);
-  p.outbox.push({ t: 'notice', text: `${talentPoints(p.level)} talent points to spend again.`, kind: 'info' });
+  p.outbox.push({ t: 'notice', text: `${talentPoints(schoolingOf(p))} talent points to spend again.`, kind: 'info' });
 }
 export function forgetTalents(zone: Zone, p: PlayerEntity): void { p.procReady.clear(); takeOn(zone, p, NO_TALENTS); }
 
@@ -77,10 +87,10 @@ export function setBar(p: PlayerEntity, raw: readonly BarEntry[]): void {
 }
 
 /** Dev: forget everything and put so many points into one tree. */
-export function takeTree(zone: Zone, p: PlayerEntity, id: TreeId, points = talentPoints(p.level)): string | null {
+export function takeTree(zone: Zone, p: PlayerEntity, id: TreeId, points = talentPoints(schoolingOf(p))): string | null {
   const tree = treeOf(id);
   if (tree.classId !== p.classId) return `The ${tree.name} is for a ${tree.classId}.`;
   p.procReady.clear();
-  takeOn(zone, p, fillTree(tree, Math.min(points, talentPoints(p.level))));
+  takeOn(zone, p, fillTree(tree, Math.min(points, talentPoints(schoolingOf(p)))));
   return null;
 }

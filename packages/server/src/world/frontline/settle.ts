@@ -1,7 +1,7 @@
 import { keepCells, type ServerMsg } from '@frontier/shared';
 import { createRegionLife } from '../../sim/regions.ts';
-import type { PlayerEntity } from '../../sim/entities.ts';
-import type { Zone } from '../../sim/zone.ts';
+import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
+import type { SpawnSlot, Zone } from '../../sim/zone.ts';
 import { cellsFor } from '../aldermark/settle.ts';
 import type { WorldSnapshot, WorldStore } from '../types.ts';
 import { PARTS } from './parts.ts';
@@ -27,6 +27,14 @@ export interface FrontPart {
   arrived?(zone: Zone, p: PlayerEntity): void;
   /** Everything at once, before the server goes: whatever is not saved by then is lost. */
   leave?(zone: Zone): void;
+  /** F on somebody or something: true, it was yours. Then, for `startWork`, when the bar is full (null: not yours; false: too late), and what the prompt says. */
+  use?(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): boolean;
+  finish?(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean | null;
+  meta?(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> | null;
+  /** One of theirs has fallen; `earners`: whoever has a share in it. */
+  fell?(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: readonly PlayerEntity[]): void;
+  /** Where somebody wakes up who has fallen here. The first one who knows. */
+  wake?(zone: Zone, x: number, z: number): { x: number; z: number; yaw: number } | null;
 }
 
 export function settleFront(zone: Zone, o: Omit<FrontContext, 'tell'>): void {
@@ -48,3 +56,10 @@ export function runFront(zone: Zone): void {
   for (const part of PARTS) part.run?.(zone);
 }
 export const leaveFront = (zone: Zone): void => { if (zone.front) for (const part of PARTS) part.leave?.(zone); };
+
+// ── What the rest of the game asks ──────────────────────────────────────────────
+export const frontUse = (zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): boolean => PARTS.some((q) => q.use?.(zone, p, e, at) ?? false);
+export function frontFinish(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean | null { for (const q of PARTS) { const r = q.finish?.(zone, p, e) ?? null; if (r !== null) return r; } return null; }
+export function frontMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> | null { for (const q of PARTS) { const m = q.meta?.(zone, p, e); if (m) return m; } return null; }
+export function frontFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: readonly PlayerEntity[]): void { for (const q of PARTS) q.fell?.(zone, e, slot, earners); }
+export function frontWake(zone: Zone, x: number, z: number): { x: number; z: number; yaw: number } | null { for (const q of PARTS) { const at = q.wake?.(zone, x, z); if (at) return at; } return null; }

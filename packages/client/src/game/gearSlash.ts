@@ -1,11 +1,11 @@
-import { ARMOR_CLASSES, ITEM_BASES, RARITIES, SETS, UNIQUES, type ArmorClass, type GearDevCommand, type GearRole, type Rarity } from '@frontier/shared';
+import { AT_HOME, ARMOR_CLASSES, ITEM_BASES, RARITIES, SETS, UNIQUES, type ArmorClass, type GearDevCommand, type GearRole, type Rarity } from '@frontier/shared';
 
 /**
  * `/gear 20 epic`, `/gear 12 rare tank`, `/gear barrow`, `/item greatsword 30 rare`, `/item nobodys_oath`: gear out of nowhere,
  * for trying it out. Called by slash.ts for words it does not know. Null: not one of mine either.
  */
 export type GearSlash = { t: 'dev'; cmd: GearDevCommand } | { t: 'say'; text: string; error: boolean };
-export const GEAR_HELP = '/gear <level> [common|uncommon|rare|epic] [damage|tank|heal] [cloth|leather|mail]: a whole outfit. /gear <set>: a matching suit. /item <what> [level] [rarity].';
+export const GEAR_HELP = '/gear <level> [common|uncommon|rare|epic] [damage|tank|heal] [cloth|leather|mail]: a whole outfit. /gear <set>: a matching suit. /item <what> [level] [rarity].' + (AT_HOME ? '' : ' /rank <1 to 20>. /kit: the crude kit again. /arms: a brute\'s maul before your feet. /wear <percent>: so much left of everything you wear.');
 
 const ROLES: Readonly<Record<string, GearRole>> = { damage: 'damage', dps: 'damage', tank: 'tank', guard: 'tank', heal: 'heal', healer: 'heal' };
 const HIGHEST = 60;
@@ -22,6 +22,7 @@ export function readGearSlash(name: string, given: readonly string[]): GearSlash
     if (ilvl === undefined) return bad(`Which level? /gear 20 epic, or a set: ${Object.keys(SETS).join(', ')}`);
     return { t: 'dev', cmd: { k: 'giveSet', ilvl, rarity: rarity ?? 'uncommon', ...(role ? { role } : {}), ...(armor ? { armor } : {}) } };
   }
+  if (!AT_HOME && ['rank', 'kit', 'arms', 'wear'].includes(name)) { const n = level(words); return name === 'rank' && n === undefined ? bad('Which rank? /rank 1 to 20') : { t: 'dev', cmd: { k: 'front', do: name as 'rank', ...(n === undefined ? {} : { n }) } }; }
   if (name === 'item') {
     const base = words[0];
     if (!base) return bad('Which one? /item greatsword 30 rare, or /item nobodys_oath');

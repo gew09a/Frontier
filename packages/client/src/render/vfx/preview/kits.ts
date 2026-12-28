@@ -1,0 +1,20 @@
+import { AT_HOME } from '@frontier/shared';
+import type { skillScenarios } from './skills.ts';
+import type { Options, Scenario } from './scenarios.ts';
+import type { Actor, FakeWorld } from './world.ts';
+
+/** What the weapons of the second world do, in the hands that can do it: ?world=frontline&fx=fell */
+export function kitScenarios(s: Parameters<typeof skillScenarios>[0]): Record<string, Scenario> {
+  if (AT_HOME) return {};
+  const row = (w: FakeWorld, h: Actor, _t: Actor, o: Options): void => { s.foe(w, 'cultist', 0.5, 4.9, o, h); s.foe(w, 'skirmisher', 2.9, 3.4, o, h); };
+  const holding = (sc: Scenario, looks: Record<string, string>): Scenario => ({ ...sc, run(w, o) { sc.run(w, o); w.hero.view.setGear(looks, true); } });
+  const axe = { mainhand: 'mainhand/greataxe_plain/iron' };
+  const maul = { mainhand: 'mainhand/maul_brute/iron' };
+  return {
+    maul_crush: holding({ ...s.shot('warrior', 'maul_crush', 2.8, [0.2, 0.56, 0.64, 0.7, 0.8, 1.1], row), yaw: 0.55 }, maul),
+    maul_hurl: holding({ ...s.shot('mage', 'maul_hurl', 11, [0.05, 0.12, 0.3, 0.46, 0.52, 0.8], row), yaw: 0.5 }, maul),
+    arms: { times: [0.12, 0.6, 1.18, 1.25, 1.4, 1.8], yaw: 0.5, run(w, o) { const h = s.hero(w, 'ranger', o); w.prop('brutes_maul', h.x + 2, h.z - 1.4); h.view.setGear(maul, true); w.after(100, () => w.aura(h, h, 'arms_brutes_maul', 0)); w.after(1150, () => { h.view.setGear(null, true); w.emit({ e: 'aura', dst: h.id, src: h.id, aura: 'arms_brutes_maul', on: false }); }); } },
+    fell: holding({ ...s.shot('warrior', 'fell', 2.8, [0.12, 0.34, 0.5, 0.56, 0.66, 1], row), yaw: 0.55 }, axe),
+    hook_and_haul: holding({ ...s.shot('warrior', 'hook_and_haul', 10, [0.08, 0.17, 0.26, 0.4, 0.6, 0.9]), yaw: 0.6 }, axe),
+  };
+}

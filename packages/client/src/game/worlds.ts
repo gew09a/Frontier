@@ -1,7 +1,6 @@
 import { AT_HOME, WORLD, WORLDS, isWorldId, type WorldId } from '@frontier/shared';
 import { div, h } from '../ui/dom.ts';
 import { reload } from './looks.ts';
-import './worlds.css';
 
 /**
  * The game's two worlds, as the page knows them. Which one this page is has been settled before its first module ran

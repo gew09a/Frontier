@@ -1,3 +1,4 @@
+import { schooling } from '../logic/schooling.ts';
 import { BAR_ROW, moved, placeNew, type Build } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
@@ -55,7 +56,7 @@ export function createSpellbook(ui: Ui, drag: Drag): Part {
     if (!cls || !self) return;
     const at = win.body.scrollTop, focused = (document.activeElement as HTMLElement | null)?.dataset?.abil;
     pages.replaceChildren();
-    for (const p of bookPages(cls, self.known, state.me?.level ?? 1)) {
+    for (const p of bookPages(cls, self.known, schooling(state))) {
       const page = div(`book__page ${p.tree ? 'is-tree' : ''}`, pages), head = div('book__head', page);
       if (p.tree) div(`book__crest ${iconClass('cr', p.tree.id)}`, head);
       const t = div('', head);
@@ -73,7 +74,7 @@ export function createSpellbook(ui: Ui, drag: Drag): Part {
   return {
     update() {
       if (!win.open) return;
-      const lvl = state.me?.level ?? 1;
+      const lvl = schooling(state);
       if (state.build !== shown || lvl !== level) { shown = state.build; level = lvl; dirty = true; }
       // Not under the hand: a card that is being carried must stay where it was.
       if (dirty && !drag.held) { dirty = false; draw(); }

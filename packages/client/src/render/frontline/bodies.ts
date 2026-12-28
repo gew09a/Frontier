@@ -1,0 +1,15 @@
+import type { Body, CharacterDefinition } from '../characters/body.ts';
+import { cow } from '../characters/bodies/marchCow.ts';
+import { HERO_RIG } from '../characters/bodies/warrior.ts';
+import { stillAnims } from '../characters/clips/folk.ts';
+import type { RigSpec } from '../characters/rig.ts';
+import { xf } from '../materials/geo/index.ts';
+import type { Prop } from '../env/kit/prop.ts';
+import { rollingWheel, WHEELS, wagonBody } from './wagon.ts';
+
+/** Bodies of the second world: draught oxen, and a wagon whose wheels turn as fast as it goes. `front_team_<load>` has its two oxen before it (team.ts). */
+const stand = (b: Body, bone: string, prop: Prop): void => { for (const { poly, paint: { sway: _sway, ...paint } } of prop) b.part(bone, poly, paint); };
+const RIG: RigSpec = { ...HERO_RIG, extras: WHEELS.map((w, i) => ({ name: `wheel${i}`, parent: 'root', pos: [w.x, w.r, w.z] as const, drive: { k: 'roll' as const, r: w.r } })) };
+const wagon = (load: number): CharacterDefinition => ({ rig: RIG, anim: stillAnims(RIG), rim: '#ffe3b8', muzzle: { bone: 'root', at: [0, 1, 0] }, glows: [], height: load > 1 ? 2.8 : 2, radius: 1.5, build(b) { stand(b, 'root', wagonBody(load, 0, true)); WHEELS.forEach((w, i) => { for (const { poly, paint } of rollingWheel(w.r)) b.part(`wheel${i}`, xf(poly, {}), paint); }); } });
+const ox = (coat: string, under: string): CharacterDefinition => ({ ...cow(coat, under, [under, under]), size: 1.18 });
+export const FRONT_BODIES: Readonly<Record<string, CharacterDefinition>> = { front_ox: ox('#7c5a3a', '#54402c'), front_ox_dark: ox('#4a3a30', '#33281f'), front_team_0: wagon(0), front_team_1: wagon(1), front_team_2: wagon(2) };

@@ -2,6 +2,7 @@ import { NODES, NODE_IDS, REGIONS, REGION_IDS, VALE_RESPAWNS, nodePoints, planOf
 import { beforeStone, nearestKnown } from '../world/aldermark/ways.ts';
 import { wakeUpAt } from '../world/settlements/counter.ts';
 import { sureGround } from './footing.ts';
+import { frontWake } from '../world/frontline/settle.ts';
 import { openAir } from './openAir.ts';
 import type { Zone } from './zone.ts';
 
@@ -45,6 +46,7 @@ function wakingPlace(zone: Zone, at0: number, z: number, n: number, ways: readon
   const x = trueX(at0);
   const { living } = zone;
   if (zone.dungeon) { const c = zone.dungeon.checkpoint; return fanOut(zone, c.x, c.z, c.yaw, n); }
+  if (zone.front) { const at = frontWake(zone, x, z); return at ? fanOut(zone, at.x, at.z, at.yaw, n) : spawnPoint(zone, n); }
   if (zone.vale) {
     const near = VALE_RESPAWNS.filter((r) => r.from <= level).reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
     return fanOut(zone, near.x, near.z, near.yaw, n);

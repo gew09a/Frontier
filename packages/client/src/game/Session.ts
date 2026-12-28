@@ -19,6 +19,7 @@ import { createDungeonCollision, type DungeonCollision } from './party/dungeonCo
 import { applyVitals, partyView, pinged } from './party/partyState.ts';
 import type { GameEntity, GameState } from './State.ts';
 import { holdGround } from './holdGround.ts';
+import { frontGround } from './frontGround.ts';
 import { craftStore } from './craftStore.ts';
 import { findStore } from './findStore.ts';
 import { townGround } from './townGround.ts';
@@ -286,6 +287,7 @@ export function createSession(d: SessionDeps): Session {
       case 'places': state.seen = new Set(m.seen); bus.emit({ e: 'local:places' }); break;
       case 'towns': { const changes = state.setTowns(m); townGround.set(state.towns.all.values()); holdGround.set(state.war.holds.values(), state.towns.all.values()); bus.emit({ e: 'local:towns', changes }); break; }
       case 'war': { const changes = state.setWar(m, performance.now()); holdGround.set(state.war.holds.values(), state.towns.all.values()); bus.emit({ e: 'local:war', changes }); break; }
+      case 'front': case 'convoys': state.setFront(m, performance.now()); if (m.t === 'front') frontGround.set(m.nodes); bus.emit({ e: 'local:front', nodes: m.t === 'front' }); break;
       case 'marches': state.war = { ...state.war, marches: m.list, marchesAt: performance.now() }; bus.emit({ e: 'local:marches' }); break;
       case 'townbook': state.towns = { ...state.towns, book: m.book }; bus.emit({ e: 'local:townbook', page: m.page ?? null }); break;
       case 'townwork': state.towns = { ...state.towns, work: m.log }; bus.emit({ e: 'local:townwork' }); break;

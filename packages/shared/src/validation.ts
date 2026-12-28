@@ -11,6 +11,7 @@ import { friendMsgSchemas } from './validation/friends.ts';
 import { partyDevSchemas, partyMsgSchemas } from './validation/party.ts';
 import { civicClientSchemas, civicDevSchemas } from './validation/cities.ts';
 import { warDevSchemas } from './validation/war.ts';
+import { frontDevSchemas } from './validation/front.ts';
 import { ownerDevSchemas } from './validation/dev.ts';
 import { contentMsgs } from './validation/content.ts';
 import { craftDev, craftMsgs } from './validation/crafts.ts';
@@ -42,6 +43,7 @@ const dev = z.discriminatedUnion('k', [
   ...worldDevSchemas,
   ...civicDevSchemas,
   ...warDevSchemas,
+  ...frontDevSchemas,
   z.strictObject({ k: z.literal('scene'), id: z.enum(['briarvale', 'combat_sandbox', 'player_town', 'frontier_skirmish', 'active_siege', 'ai_stronghold']) }),
   z.strictObject({ k: z.literal('teleport'), x: z.union([world, below, above]), z: world }),
   z.strictObject({ k: z.literal('level'), level: z.number().int().min(1).max(MAX_LEVEL) }),

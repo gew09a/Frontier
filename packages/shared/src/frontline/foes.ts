@@ -1,0 +1,51 @@
+import type { EnemyDef } from '../data/enemies.ts';
+import { enemyFrom } from '../realm/archetypes.ts';
+import type { EnemyDraft } from '../realm/draft.ts';
+import type { NodeId } from './types.ts';
+
+/**
+ * The people whose land this is: the Vhar. Tall, many, and at war with somebody for as long as they can count; they were at it
+ * among themselves until we came, and they have eight warlords, roads, smiths and somebody who writes down who has eaten.
+ * Strength follows from the rules of all enemies (realm/archetypes.ts); a spawn says its own level, 12 to 19.
+ */
+export type FrontFoeId = `front:${string}`;
+const HIDE = '#7a4f34', BONE = '#cfc4a8', RED = '#7d2a20', SOOT = '#2e2a2a';
+
+const RANKS: Readonly<Record<string, EnemyDraft>> = {
+  spear: { name: 'Vhar Spear', kind: 'fighter', level: 12, body: 'skirmisher', scale: 1.08, tint: [HIDE, 0.35], abilities: ['e_lunge'], hide: 'leather', carries: 'raider' },
+  axe: { name: 'Vhar Axe', kind: 'fighter', level: 12, body: 'skirmisher', scale: 1.14, tint: [RED, 0.3], abilities: ['e_sweeping_blade'], hide: 'leather', carries: 'raider' },
+  slinger: { name: 'Vhar Slinger', kind: 'archer', level: 12, body: 'poacher', scale: 1.06, tint: [HIDE, 0.55], abilities: ['h_quarrel'], hide: 'leather', carries: 'raider' },
+  hound: { name: 'War Hound', kind: 'swift', level: 12, body: 'snow_wolf', scale: 1.02, tint: [SOOT, 0.65], abilities: ['e_hamstring'], carries: 'wolf' },
+  singer: { name: 'Bone Singer', kind: 'caster', level: 12, body: 'cultist', scale: 1.06, tint: [BONE, 0.45], abilities: ['h_ember'], school: 'fire', carries: 'raider' },
+  breaker: { name: 'Vhar Breaker', kind: 'brute', rank: 'elite', level: 12, body: 'brute', scale: 1.2, tint: [HIDE, 0.3], abilities: ['e_ground_slam'], hide: 'mail', carries: 'raider' },
+  shield: { name: 'Oathshield', title: 'Eats Before the Others', kind: 'fighter', level: 15, body: 'skirmisher', scale: 1.2, tint: [SOOT, 0.45], abilities: ['h_shield_shove', 'e_sweeping_blade'], hide: 'mail', carries: 'raider' },
+  caller: { name: 'Warcaller', title: 'Louder Than He Is Tall', kind: 'fighter', rank: 'elite', level: 12, body: 'champion', scale: 1.05, tint: [RED, 0.3], abilities: ['e_sweeping_blade', 'e_rally'], hide: 'mail', carries: 'chief' },
+};
+/** One to a node. The first two are a fight for one careful player; from the middle of the land on one brings somebody. */
+const CAPTAINS: Readonly<Record<Exclude<NodeId, 'n0'>, EnemyDraft>> = {
+  n1: { name: 'Orsk', title: 'Has the Hides Counted', kind: 'fighter', rank: 'elite', level: 12, body: 'champion', scale: 1.15, tint: [HIDE, 0.4], abilities: ['e_sweeping_blade', 'h_whip'], hide: 'mail', carries: 'chief' },
+  n2: { name: 'Hekka Two Knives', title: 'It Is Three by Now', kind: 'fighter', rank: 'elite', level: 12, body: 'champion', scale: 1.1, tint: [RED, 0.45], abilities: ['e_sabre_rush', 'e_sweeping_blade'], hide: 'leather', carries: 'chief' },
+  n3: { name: 'Varruk', title: 'Never Learned to Let Go', kind: 'brute', rank: 'champion', level: 14, body: 'brute', scale: 1.5, tint: [SOOT, 0.5], abilities: ['e_ground_slam', 'e_cinderfall', 'e_heavy_blow'], school: 'fire', hide: 'mail', carries: 'chief' },
+  n4: { name: 'Old Sedge', title: 'The Trees Know Him', kind: 'caster', rank: 'champion', level: 14, body: 'cultist', scale: 1.4, tint: [BONE, 0.6], abilities: ['h_ember', 'h_open_door', 'h_shut_door'], school: 'nature', carries: 'chief' },
+  n5: { name: 'Ghent Toll', title: 'Nobody Has Ever Crossed for Nothing', kind: 'fighter', rank: 'champion', level: 14, body: 'champion', scale: 1.4, tint: [SOOT, 0.35], abilities: ['e_sweeping_blade', 'h_press', 'e_sweep_round'], hide: 'mail', carries: 'chief' },
+  n6: { name: 'Urda Halfwind', title: 'Holds the Upper Gate', kind: 'archer', rank: 'champion', level: 16, body: 'poacher', scale: 1.4, tint: [BONE, 0.4], abilities: ['h_quarrel', 'h_pot_rain', 'h_shut_door'], hide: 'leather', carries: 'chief' },
+  n7: { name: 'The Lampwright', title: 'Do Not Ask What Burns in It', kind: 'caster', rank: 'champion', level: 16, body: 'cultist', scale: 1.45, tint: [RED, 0.5], abilities: ['h_ember', 'e_cinderfall', 'h_open_door'], school: 'fire', carries: 'chief' },
+  n8: { name: 'Maugrim Vhar', title: 'First of the Eight', kind: 'fighter', rank: 'boss', level: 18, body: 'commander', scale: 1.7, tint: [RED, 0.35], abilities: ['e_sweeping_blade', 'e_sabre_rush', 'e_ground_slam', 'e_cinderfall', 'h_press'], hide: 'mail', tough: 0.9, fierce: 0.5, carries: 'chief' },
+};
+const drafts: Readonly<Record<string, EnemyDraft>> = { ...RANKS, ...CAPTAINS };
+/** They come in twos and threes, so each of them is two thirds of what walks about alone elsewhere (as with the Host, war/people.ts). */
+const SHARE: Readonly<Record<EnemyDef['rank'], { tough: number; fierce: number; xp: number }>> = { normal: { tough: 0.66, fierce: 0.62, xp: 0.7 }, elite: { tough: 0.85, fierce: 0.72, xp: 0.9 }, champion: { tough: 0.85, fierce: 0.72, xp: 1 }, boss: { tough: 0.92, fierce: 1, xp: 1 } };
+export const FRONT_ENEMIES = Object.fromEntries(Object.entries(drafts).map(([k, d]) => {
+  const s = SHARE[d.rank ?? 'normal'], e = enemyFrom('cinderlands', `front:${k}`, { ...d, tough: (d.tough ?? 1) * s.tough, fierce: (d.fierce ?? 1) * s.fierce });
+  return [`front:${k}`, { ...e, xp: Math.max(1, Math.round(e.xp * s.xp)) }];
+})) as Readonly<Record<FrontFoeId, EnemyDef>>;
+export const captainOf = (id: NodeId): FrontFoeId => `front:${id}`;
+
+/** What layouts and musters call them. `luck`: 0 to 1, the same man for the same place. */
+export type FoeRole = 'foot' | 'shot' | 'hound' | 'beast' | 'fire' | 'caster' | 'heavy' | 'lead' | 'captain';
+export function foeFor(role: FoeRole, level: number, luck: number): FrontFoeId {
+  switch (role) {
+    case 'shot': return 'front:slinger'; case 'hound': case 'beast': return 'front:hound'; case 'fire': case 'caster': return 'front:singer'; case 'heavy': return 'front:breaker'; case 'lead': case 'captain': return 'front:caller';
+    default: return level >= 15 && luck < 0.45 ? 'front:shield' : luck < 0.7 ? 'front:spear' : 'front:axe';
+  }
+}

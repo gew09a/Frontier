@@ -50,7 +50,9 @@ async function main(): Promise<void> {
   }, config.ephemeral);
   const server = await starting;
   if (!AT_HOME) process.send?.({ listening: server.port } satisfies Up);
-  console.log(`${tag} listening on http://${config.host}:${server.port} (ws at /ws), dev commands ${config.devCommands ? 'on' : 'off'}, ${config.ephemeral ? 'saving nothing' : 'saving to the database'}`);
+  // Said in other words where another server started us: whoever looks for the address of the game shall not find this one.
+  if (!AT_HOME && process.send) console.log(`${tag} up, behind the first server (port ${server.port}), ${config.ephemeral ? 'saving nothing' : 'saving to the database'}`);
+  else console.log(`${tag} listening on http://${config.host}:${server.port} (ws at /ws), dev commands ${config.devCommands ? 'on' : 'off'}, ${config.ephemeral ? 'saving nothing' : 'saving to the database'}`);
   if (madeUp) console.log(`[server] admin token of this run (development only): ${config.adminToken}`);
   if (config.simLatencyMs > 0 || config.simJitterMs > 0) console.log(`[server] simulating ${config.simLatencyMs} ms RTT + 0-${config.simJitterMs} ms jitter each way`);
 }

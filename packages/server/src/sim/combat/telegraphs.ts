@@ -5,7 +5,7 @@ import { takeOut } from '../faults.ts';
 import { emitAt, type Zone } from '../zone.ts';
 import { applyEffects, payloadOf } from './effects.ts';
 import type { Telegraph } from './model.ts';
-import { heightOf, offLevel, snapshotAttacker } from './rules.ts';
+import { behindDoor, heightOf, offLevel, snapshotAttacker } from './rules.ts';
 
 /** Latency compensation is capped, so a terrible (or faked) ping cannot buy a free second. */
 const MAX_COMPENSATION_MS = 150;
@@ -83,7 +83,7 @@ export function runTelegraphs(zone: Zone): void {
       if (dueAt > zone.now || t.judged.has(p.id)) continue;
       t.judged.add(p.id);
       if (t.struck?.has(p.id)) continue;
-      try { if (p.state !== 'dead' && !isAloft(p) && offLevel(zone, p, t.y) <= upTo(t.shape) && wasCaught(t, p, dueAt)) { t.struck?.add(p.id); applyEffects(zone, t.by, t.payload, p); } } catch (err) { takeOut(zone, p, `${t.abil} landing`, err); }
+      try { if (p.state !== 'dead' && !isAloft(p) && offLevel(zone, p, t.y) <= upTo(t.shape) && wasCaught(t, p, dueAt) && !behindDoor(zone, t.x, t.z, p)) { t.struck?.add(p.id); applyEffects(zone, t.by, t.payload, p); } } catch (err) { takeOut(zone, p, `${t.abil} landing`, err); }
     }
   }
   zone.telegraphs = zone.telegraphs.filter((t) => !t.committed || t.end + MAX_COMPENSATION_MS > zone.now);

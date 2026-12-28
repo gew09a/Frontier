@@ -1,4 +1,4 @@
-import { WORLD, CONTINENT_BOUNDS as B, REGIONS, REGION_IDS, contRoads, contSites, holdOfSite, planOf, landInstalled, regionAt, siteById, siteName, theLand, waystoneAt, type HoldDef, type RegionId, type Site, type WireTown } from '@frontier/shared';
+import { AT_HOME, WORLD, CONTINENT_BOUNDS as B, REGIONS, REGION_IDS, contRoads, contSites, holdOfSite, planOf, landInstalled, regionAt, siteById, siteName, theLand, waystoneAt, type HoldDef, type RegionId, type Site, type WireTown } from '@frontier/shared';
 import { ensureLand } from '../../../net/land.ts';
 import { landLabour } from '../../../render/env/continent/shared-labour.ts';
 import { div, h, keepFocusOut } from '../../dom.ts';
@@ -7,10 +7,12 @@ import { bearing } from '../../logic/compass.ts';
 import { kindOf, outlook, stageIcon } from '../../logic/towns.ts';
 import { consider } from '../../logic/levels.ts';
 import type { Tracking } from '../../tracking.ts';
+import type { NodeId as FrontNodeId } from '@frontier/shared/frontline';
 import type { Part, Ui } from '../../ui.ts';
 import { REGION_N, type Chart } from './chart.ts';
 import { drawHold, drawWar } from '../../windows/war.ts';
 import { createHoldsLayer } from './holds.ts';
+import { createFrontLayer, drawFront, drawNode } from '../../frontline/map.ts';
 import { createTownsLayer } from './settlements.ts';
 import { createFindsLayer } from './finds.ts';
 import { createDoings } from './doings.ts';
@@ -65,6 +67,8 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   let over: WireTown | null = null, hold: HoldDef | null = null;
   const towns = createTownsLayer(ui, sheet, fog, pins, (t) => { over = t; shown = ''; });
   const war = createHoldsLayer(ui, sheet, fog, pins, (d) => { hold = d; shown = ''; });
+  let node: FrontNodeId | null = null;
+  const front = AT_HOME ? null : createFrontLayer(ui, sheet, fog, pins, (id) => { node = id; shown = ''; });
   const goThere = (x: number, z: number): void => { cx = x; cz = z; k = Math.max(k, 0.3); moved = true; };
 
   const finds = createFindsLayer(ui, pins);
@@ -97,6 +101,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     towns.place(toX, toY, k, inside);
     war.place(toX, toY, k, inside, (r) => visited.has(r));
     finds.place(toX, toY, k, inside);
+    front?.place(toX, toY, k, inside);
   };
 
   const pointed = createPartyMarks(ui, view, div('land__layer', view), () => ({ w: VIEW_W, h: VIEW_H }), (x, z) => ({ x: toX(x), y: toY(z) }));
@@ -169,6 +174,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     band.textContent = r ? `Levels ${r.levels[0]} to ${r.levels[1]}` : ''; band.className = `land__band ${r ? `con-${consider(r.levels[0], level)}` : ''}`;
     blurb.textContent = !r ? 'Nobody has charted it, and few who tried came back to say why.' : known ? r.blurb : 'You have not been there. The paper is blank, and whoever sold it to you was honest about that.';
     list.replaceChildren();
+    if (front) drawFront(ui, list, goThere);
     if (!r || !known) return;
     const here = towns.list(r.id);
     if (here.length) h('h3', 'mp__h', list, { text: 'Settlements' });
@@ -195,7 +201,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   for (const e of ['local:tales', 'local:places', 'local:ways', 'local:finds', 'level'] as const) ui.on(e, () => { stale = true; });
 
   let side_: RegionId | null = null;
-  let turn = NaN, nextLook = 0, followed = tracking.followed, drawn: unknown = null, fought: unknown = null;
+  let turn = NaN, nextLook = 0, nextWord = 0, followed = tracking.followed, drawn: unknown = null, fought: unknown = null;
   return {
     update(_dt, now) {
       const me = state.me;
@@ -214,9 +220,11 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
       towns.refresh(); war.refresh((r) => visited.has(r));
       if (state.towns !== drawn) { drawn = state.towns; moved = true; shown = ''; }
       if (state.war !== fought) { fought = state.war; moved = true; shown = ''; }
+      // Wheels turn, and clocks run, while one looks at it.
+      if (front) { front.refresh(now); moved = true; if (now > nextWord) { nextWord = now + 1000; shown = ''; } }
       if (moved) place();
       const here = spot(), id = hovered ?? regionAt(here.x, here.z), key = `${id}`;
-      if (key !== shown) { shown = key; if (over) drawTown(over); else if (hold) drawHold(ui, hold, title, band, blurb, list); else { const was = list.scrollTop; drawSide(id); list.scrollTop = id === side_ ? was : 0; side_ = id; } for (const l of labels) l.el.classList.toggle('is-chosen', l.id === id); }
+      if (key !== shown) { shown = key; if (node) drawNode(ui, node, title, band, blurb, list); else if (over) drawTown(over); else if (hold) drawHold(ui, hold, title, band, blurb, list); else { const was = list.scrollTop; drawSide(id); list.scrollTop = id === side_ ? was : 0; side_ = id; } for (const l of labels) l.el.classList.toggle('is-chosen', l.id === id); }
       mates.update('continent', (x, z) => { const px = toX(x), py = toY(z); return px > -20 && py > -20 && px < VIEW_W + 20 && py < VIEW_H + 20 ? { x: px, y: py } : null; });
       pointed.update('continent', now);
       mine.style.transform = `translate(${toX(here.x).toFixed(1)}px,${toY(here.z).toFixed(1)}px)`;
