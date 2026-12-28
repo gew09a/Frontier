@@ -8,14 +8,15 @@ import { frontSpawn } from '../../packages/server/src/world/frontline/war/people
 import { roleOf, warIn } from '../../packages/server/src/world/frontline/war/state.ts';
 import { searchWay } from '../../packages/server/src/world/realm/path.ts';
 import { createArena } from './arena.ts';
-import { CARELESS, GOOD, PLAY } from './rotations.ts';
+import { EVERYDAY, playGreedy } from './greedy.ts';
+import { GOOD, PLAY } from './rotations.ts';
 
 /**
  * One careful player takes a node on the real Far Shore, from the enemy to the first tents, with everything the war does meanwhile: camp after camp,
  * captain, banner, three waves, a hand with the loading, and the walk beside the wagons.
- *   WORLD=frontline npx tsx tests/bots/frontSolo.ts [node n1] [classes warrior] [seeds 1] [careless]      TRACE=1 tells it step by step
+ *   WORLD=frontline npx tsx tests/bots/frontSolo.ts [node n1] [classes warrior] [seeds 1]      TRACE=1 tells it step by step
  */
-const [node = 'n1', classes = 'warrior', seeds = '1', how] = process.argv.slice(2), skill = how === 'careless' ? CARELESS : GOOD;
+const [node = 'n1', classes = 'warrior', seeds = '1'] = process.argv.slice(2);
 installRealLand();
 const LONGEST_MS = 60 * 60_000;
 function solo(id: NodeId, cls: ClassId, seed: number): string {
@@ -36,9 +37,9 @@ function solo(id: NodeId, cls: ClassId, seed: number): string {
   const byRoad = (yes: boolean): boolean => {
     if (road === null) { const w = f.plan.ways.find((q) => (q.a === 'n0' && q.b === id) || (q.b === 'n0' && q.a === id)); road = w ? (w.a === 'n0' ? w.points : [...w.points].reverse()).map(([x, z]) => ({ x, z })) : []; }
     if (!yes) return false;
-    while (road.length && Math.hypot(road[0]!.x - p.move.x, road[0]!.z - p.move.z) < 4) road.shift();
-    if (!road.length || Math.hypot(d.x - p.move.x, d.z - p.move.z) < d.r + 25) return false;
-    go(road[Math.min(1, road.length - 1)]!); return true;
+    for (let i = Math.min(4, road.length - 1); i >= 0; i--) if (Math.hypot(road[i]!.x - p.move.x, road[i]!.z - p.move.z) < 4) { road.splice(0, i + 1); break; }
+    if (!road.length || Math.hypot(d.x - p.move.x, d.z - p.move.z) < 170) return false;
+    go(road[Math.min(2, road.length - 1)]!); return true;
   };
   const use = (job: string, at: NodeId): boolean => {
     const e = [...zone.npcs.values()].filter((o) => { const r = roleOf(o); return r?.job === job && r.node === at; }).sort((x, y) => dist(x) - dist(y))[0];
@@ -52,24 +53,24 @@ function solo(id: NodeId, cls: ClassId, seed: number): string {
     if (a.log.length > 4000) a.log.splice(0, a.log.length - 1500);
     if (n().phase !== phase) { phase = n().phase; mark(phase); }
     if (n().phase === 'front') return true;
-    if (process.env.TRACE && a.now - said > 30_000) { said = a.now; console.log(`     hp ${Math.round((100 * p.hp) / p.stats.maxHp)}% at ${Math.round(p.move.x)},${Math.round(p.move.z)}, ${Math.round(Math.hypot(p.move.x - d.x, p.move.z - d.z))} m off; camps ${n().camps.map((c) => c.men).join('/')} captain ${n().captain} ${n().contest ? `wave ${n().contest!.wave} left ${n().contest!.left} banner ${n().contest!.hold.toFixed(2)}` : ''} ${n().loading ? `load ${n().loading!.done.toFixed(2)} from ${n().loading!.from}` : ''} wagons ${f.war.convoys.map((c) => `${c.kind}@${Math.round(c.at)}${c.halted ? '!' : ''}`).join(' ')} foes ${f.foes.size} soldiers ${f.soldiers.size} angry ${angry().length}`); }
+    if (process.env.TRACE && a.now - said > Number(process.env.EVERY ?? 15_000)) { said = a.now; console.log(`     ${angry().map((e) => `${e.def.id.slice(6)} ${Math.round((100 * e.hp) / e.stats.maxHp)}% ${Math.round(dist(e))}m`).join(',')} hp ${Math.round((100 * p.hp) / p.stats.maxHp)}% at ${Math.round(p.move.x)},${Math.round(p.move.z)}, ${Math.round(Math.hypot(p.move.x - d.x, p.move.z - d.z))} m off; camps ${n().camps.map((c) => c.men).join('/')} captain ${n().captain} ${n().contest ? `wave ${n().contest!.wave} left ${n().contest!.left} banner ${n().contest!.hold.toFixed(2)}` : ''} ${n().loading ? `load ${n().loading!.done.toFixed(2)} from ${n().loading!.from}` : ''} wagons ${f.war.convoys.map((c) => `${c.kind}@${Math.round(c.at)}${c.halted ? '!' : ''}`).join(' ')} foes ${f.foes.size} soldiers ${f.soldiers.size} angry ${angry().length}`); }
     for (const c of f.war.convoys) if (c.kind === 'pioneers') { const w = f.carts.get(c.id)?.wagons[0], e = w === undefined ? undefined : zone.npcs.get(w); if (e) { if (lastWagon) wagonM += Math.hypot(e.move.x - lastWagon.x, e.move.z - lastWagon.z); lastWagon = { x: e.move.x, z: e.move.z }; if (dist(e) < 25) metWagon += 50; } }
     if (p.state === 'dead') { if (++deaths > 4) return true; mark('dead'); p.state = 'idle'; p.hp = p.stats.maxHp; teleportPlayer(zone, p, f.plan.nodes[0]!.banner.x + 6, f.plan.nodes[0]!.banner.z + 6); road = null; way = []; prey = null; return false; }
     lowest = Math.min(lowest, p.hp / p.stats.maxHp);
     const on = angry();
-    if (on.length) { resting = true; way = []; PLAY[cls](a, s, { target: () => angry().sort((x, y) => dist(x) - dist(y) + (x.hp - y.hp) * 0.002)[0] ?? null }, skill); return false; }
+    if (on.length) { resting = true; way = []; const foe = angry().sort((x, y) => dist(x) - dist(y) + (x.hp - y.hp) * 0.002)[0]!; if (cls !== 'mage') { PLAY[cls](a, s, { target: () => foe }, GOOD); return false; } s.halt(); playGreedy(a, s, foe, on.filter((e) => Math.hypot(e.move.x - foe.move.x, e.move.z - foe.move.z) < 5).length, EVERYDAY); return false; }
     if (resting) { s.halt(); const least = n().contest?.planted ? 0.55 : 0.95; if (p.hp < p.stats.maxHp * least || (cls === 'mage' && p.self.res < p.self.mres * 0.8)) return false; resting = false; prey = null; }
     const attack = (men: EnemyEntity[]): boolean => {
       if (!prey || prey.state === 'dead' || !men.includes(prey)) { if (prey?.state === 'dead') kills++; prey = men.sort((x, y) => dist(x) - dist(y))[0] ?? null; }
       if (!prey) return false;
       if (prey.id !== seenId) { seenId = prey.id; seen = a.now; }
       const range = cls === 'warrior' ? 3 : Math.max(5, 24 - Math.max(0, a.now - seen - 6000) / 700);
-      if (dist(prey) > range) go(prey.move); else { s.halt(); PLAY[cls](a, s, { target: () => prey }, skill); }
+      if (dist(prey) > range) go(prey.move); else { s.halt(); if (cls !== 'mage') PLAY[cls](a, s, { target: () => prey }, GOOD); else playGreedy(a, s, prey, 1, EVERYDAY); }
       return true;
     };
     const alive = [...zone.enemies.values()].filter((e) => e.state !== 'dead');
     if (n().phase === 'enemy') {
-      if (byRoad(Math.hypot(d.x - p.move.x, d.z - p.move.z) > d.r + 60)) return false;
+      if (byRoad(Math.hypot(d.x - p.move.x, d.z - p.move.z) > 175)) return false;
       const men = alive.filter((e) => { const q = frontSpawn(e.slot?.spawn); return q?.front === id && (n().captain === 'out' ? q.captain : q.camp_ !== 'captain'); });
       if (attack(men)) return false;
       const c = d.camps.find((_, i) => n().camps[i]!.men > 0) ?? d.captain; go(c); return false;

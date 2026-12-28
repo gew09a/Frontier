@@ -1,4 +1,4 @@
-import { DEEDS, FRONT_PLAN, NODE_IDS, advance, deed, newWar, say, wireNode, gist, type Deed, type FrontPlan, type News, type NodeId, type War } from '@frontier/shared/frontline';
+import { DEEDS, FRONT_PLAN, NODE_IDS, advance, deed, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type Deed, type FrontPlan, type News, type NodeId, type War } from '@frontier/shared/frontline';
 import { isActive } from '../../../sim/activity.ts';
 import { grantXp } from '../../../sim/combat/progression.ts';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -64,7 +64,7 @@ export function runWarOfTheShore(zone: Zone): void {
   if (zone.now >= f.saveAt) { f.saveAt = zone.now + SAVE_MS; f.save?.(f.war); }
 }
 /** Whoever is within this much of a node's edge counts as being there. */
-const THERE_M = 45;
+const THERE_M = 20, /** And within this of a wagon as walking with it. */ WITH_M = 32;
 function step(f: FrontWar, ms: number): void {
   const { zone, plan } = f, near: Partial<Record<NodeId, number>> = {}, acted: Partial<Record<NodeId, { foes: number; friends: number }>> = {};
   let online = 0;
@@ -73,6 +73,7 @@ function step(f: FrontWar, ms: number): void {
   const { wagons, held } = fightsOnTheRoad(f), r = advance(plan, f.war, { now: f.war.now + ms, online, near, acted, wagons, held });
   take(f, r.war, r.news);
   tendRoad(f); tendStragglers(f);
+  for (const c of f.war.convoys) if (c.ours && f.carts.has(c.id)) { const at = whereIs(plan, c); lendHand(f, `convoy:${c.id}`, [...zone.players.values()].filter((p) => p.state !== 'dead' && isActive(zone, p) && Math.hypot(p.move.x - at.x, p.move.z - at.z) < WITH_M)); }
   tellNews(f);
 }
 
@@ -108,12 +109,17 @@ function reward(f: FrontWar, n: News): void {
     case 'campFell': return give(n.node, 'camp', n.node, 0.5);
     case 'captainDead': return give(n.node, 'captain', n.node, 1);
     case 'held': return give(n.node, 'held', n.node, 2);
-    case 'saved': return give(`convoy:${n.convoy}`, 'escort', null, 1);
+    case 'saved': return give(`convoy:${n.convoy}`, 'beaten', null, 1);
+    // Whoever has walked beside it to the end.
+    case 'arrived': case 'supplied': give(`convoy:${n.convoy}`, 'escort', null, 1); f.hands.delete(`convoy:${n.convoy}`); return;
     case 'beaten': return give(`convoy:${n.convoy}`, 'beaten', null, 1);
     case 'front': if (n.fresh) { give(n.node, 'front', n.node, 2); f.hands.delete(n.node); } return;
     default: return;
   }
 }
+
+/** Laying a node out for the first time takes a tenth of a second and more. The server does it for all nine while nobody is there yet; what follows is remembered. */
+function layAhead(f: FrontWar): void { for (const s of f.sites.values()) { const { state, more } = seenOf(s.wire); layout(nodeOf(f.plan, s.id), state, more); } }
 
 export const warOfTheShore: FrontPart = {
   id: 'war',
@@ -121,6 +127,7 @@ export const warOfTheShore: FrontPart = {
     const saved = o.snapshot?.front, war = saved ? warFrom(FRONT_PLAN, saved) : null;
     let was = war;
     const f = beginWar(zone, { plan: FRONT_PLAN, war, tell: o.tell, save: o.store?.saveFront ? (w) => { o.store!.saveFront!(changeOf(w, was, f.history.splice(0))); was = w; } : null });
+    layAhead(f);
   },
   run: runWarOfTheShore,
   arrived(zone, p) { const f = warIn(zone); if (f) tellAll(f, p); },

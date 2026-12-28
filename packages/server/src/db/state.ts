@@ -84,9 +84,11 @@ export function hasChanged(a: CharacterState, b: CharacterState): boolean {
 export interface Belongings { inv: InventoryState; bank: readonly ItemInstance[] }
 export type ItemPlace = { location: 'bag' | 'bank'; bag_pos: number; gear_place: null } | { location: 'gear'; bag_pos: null; gear_place: GearSlot };
 /** As in the table: what an item only sometimes has is null there. */
-export type ItemRow = Omit<ItemInstance, 'bound' | 'unique' | 'made'> & { bound: boolean; unique_id: string | null; made?: Made | null } & ItemPlace;
+export type ItemRow = Omit<ItemInstance, 'bound' | 'unique' | 'made' | 'worn'> & { bound: boolean; unique_id: string | null; made?: Made | (Partial<Made> & { worn: number }) | null } & ItemPlace;
 
-export const itemRow = ({ bound, unique, made, ...i }: ItemInstance, place: ItemPlace): ItemRow => ({ ...i, bound: bound ?? false, unique_id: unique ?? null, made: made ?? null, ...place });
+/** What it has been through (second world) is kept beside who made it: `made` is all a table of the old world has room for. */
+export const itemRow = ({ bound, unique, made, worn, ...i }: ItemInstance, place: ItemPlace): ItemRow => ({ ...i, bound: bound ?? false, unique_id: unique ?? null, made: worn ? { ...made, worn } : made ?? null, ...place });
+const wornIn = (m: ItemRow['made']): number => (m && 'worn' in m ? m.worn ?? 0 : 0);
 function* rowsOf({ inv, bank }: Belongings): Generator<ItemRow> {
   for (const [i, item] of inv.bag.entries()) yield itemRow(item, { location: 'bag', bag_pos: i, gear_place: null });
   for (const place of GEAR_SLOTS) {
@@ -112,8 +114,8 @@ export function diffItems(stored: Belongings | null, now: Belongings): ItemChang
   for (const row of rowsOf(now)) {
     const old = before.get(row.uid);
     before.delete(row.uid);
-    // After it dropped, only two things about an item ever change: where it is, and that it now belongs to somebody.
-    if (old && old.location === row.location && old.bag_pos === row.bag_pos && old.gear_place === row.gear_place && old.bound === row.bound) continue;
+    // After it dropped, only three things about an item ever change: where it is, that it now belongs to somebody, and in the second world how worn it is.
+    if (old && old.location === row.location && old.bag_pos === row.bag_pos && old.gear_place === row.gear_place && old.bound === row.bound && wornIn(old.made) === wornIn(row.made)) continue;
     if (old) remove.push(row.uid);
     put.push(row);
   }
@@ -131,5 +133,6 @@ const inOrder = (rows: readonly ItemRow[], where: 'bag' | 'bank'): ItemRow[] => 
 export const hasGaps = (rows: readonly ItemRow[]): boolean => (['bag', 'bank'] as const).some((where) => inOrder(rows, where).some((r, i) => r.bag_pos !== i));
 
 const instance = ({ uid, base, name, slot, rarity, ilvl, req, stats, look, bind, bound, unique_id, made }: ItemRow): ItemInstance => ({
-  uid, base, name, slot, rarity, ilvl, req, stats, look, bind, ...(bound ? { bound } : {}), ...(unique_id ? { unique: unique_id } : {}), ...(made ? { made } : {}),
+  uid, base, name, slot, rarity, ilvl, req, stats, look, bind, ...(bound ? { bound } : {}), ...(unique_id ? { unique: unique_id } : {}), ...(made?.by !== undefined ? { made: madeOf(made as Made) } : {}), ...(wornIn(made) > 0 ? { worn: wornIn(made) } : {}),
 });
+function madeOf(m: Made & { worn?: number }): Made { if (m.worn === undefined) return m; const { worn: _, ...made } = m; return made; }

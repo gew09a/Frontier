@@ -45,7 +45,7 @@ const near: Entity[] = [];
 
 /**
  * In Briarvale a pack calls its own and nobody else's: while they stroll about, two packs may come close to each other, and
- * a beginner who has picked out one of them did not ask for five.
+ * a beginner who has picked out one of them did not ask for five. On the Far Shore each pair of a camp is one (world/frontline/war/people.ts).
  */
 const campOf = (e: EnemyEntity): number | undefined => (e.slot?.spawn as { camp?: number } | undefined)?.camp;
 const sameCamp = (a: EnemyEntity, b: EnemyEntity): boolean => campOf(a) === undefined || campOf(b) === undefined || campOf(a) === campOf(b);
@@ -54,7 +54,7 @@ function assist(zone: Zone, e: EnemyEntity, playerId: number): void {
   if (e.def.assistRadius <= 0 || e.mild) return;
   let n = 0;
   const friends = around(zone, e.move.x, e.move.z, e.def.assistRadius, near)
-    .filter((o): o is EnemyEntity => o.kind === 'enemy' && o !== e && !o.mild && canFight(o) && !isEngaged(o) && (!zone.vale || sameCamp(e, o)))
+    .filter((o): o is EnemyEntity => o.kind === 'enemy' && o !== e && !o.mild && canFight(o) && !isEngaged(o) && ((!zone.vale && !zone.front) || sameCamp(e, o)))
     .sort((a, b) => distance(a, e) - distance(b, e));
   for (const o of friends) {
     // Friends do not call friends of their own, or one pull would empty the field.

@@ -1,6 +1,8 @@
 import { AT_HOME, CLASSES, MAX_LEVEL, applyXp, gearStats, playerStats, talentMods, xpForKill, xpToNext } from '@frontier/shared';
 import { DEEDS, rankOf, strengthOf } from '@frontier/shared/frontline';
 import { shownStats, type EnemyEntity, type PlayerEntity } from '../entities.ts';
+import { setCrafts } from '../../world/crafts/state.ts';
+import { craftsOfRank } from '../../world/frontline/gear/hand.ts';
 import { refreshBuild } from '../../world/talents.ts';
 import { boonsAt } from '../../world/settlements/counter.ts';
 import { emitAt, type Zone } from '../zone.ts';
@@ -43,6 +45,8 @@ export function setDeeds(zone: Zone, p: PlayerEntity, deeds: number): void {
   const was = rankOf(p.self.xp), before = p.build.known;
   p.self.xp = deeds;
   p.front = { ...p.front ?? { mastery: {} }, deeds };
+  const crafts = craftsOfRank(p.crafts, deeds);
+  if (crafts !== p.crafts) setCrafts(p, crafts);
   const rank = rankOf(deeds);
   if (rank === was) return;
   refreshBuild(p);

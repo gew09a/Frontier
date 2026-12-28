@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { INVENTORY_SIZE, WORLD_ABILITIES, coinText, type ClientMsg, type ProfileId } from '@frontier/shared';
+import { BENCH_NEEDS } from '@frontier/shared/frontline';
+import { AT_HOME, INVENTORY_SIZE, WORLD_ABILITIES, coinText, type ClientMsg, type ProfileId } from '@frontier/shared';
 import { TRADES, WORK_REACH, billOf, craftProblem, handIn, layDown, learnBy, lineName, madeItem, materialOf, patternOf, stuffOf, takeUp, tradeProblem, workshopFee, type TradeId } from '@frontier/shared/crafts';
 import type { NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import { sendInventory } from '../../sim/combat/loot.ts';
@@ -23,6 +24,8 @@ const wishes = new WeakMap<PlayerEntity, Wish>();
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 export const openWorkshop = (p: PlayerEntity, e: NpcEntity, trade: TradeId): void => { p.outbox.push({ t: 'workshop', npc: e.id, trade }); };
 /** The station itself, or somebody whose station it is. */
+/** Over there one bench does for every trade: whatever he wants made is what is worked at it. */
+const tradeFor = (e: NpcEntity | undefined, w: { do: string; pattern?: string } | undefined): TradeId | null => (!AT_HOME && e?.craft?.station && w?.do === 'make' ? patternOf(w.pattern ?? '')?.trade ?? null : tradeAt(e));
 const tradeAt = (e: NpcEntity | undefined): TradeId | null => e?.craft?.station?.trade ?? e?.person?.craft ?? null;
 /** At the thing itself: nobody forges in the street, whoever he is talking to. */
 const atWork = (zone: Zone, p: PlayerEntity, id: number): NpcEntity | null => { const e = zone.npcs.get(id), s = e?.craft?.station; return e && s && Math.hypot(e.move.x - p.move.x, e.move.z - p.move.z) <= WORK_REACH + 0.6 ? e : null; };
@@ -31,8 +34,9 @@ const atWork = (zone: Zone, p: PlayerEntity, id: number): NpcEntity | null => { 
 const askedBy = (p: PlayerEntity, w: Wish): { id: string; i: number } | null => { if (w.tale === undefined) return null; const o = openGoals(p, 'make').find((x) => x.tale.id === w.tale && x.goal.patterns.includes(w.pattern)); return o ? { id: o.tale.id, i: o.i } : null; };
 
 /** Null: it can be done. Otherwise what to tell them. */
-function against(p: PlayerEntity, w: Wish, trade: TradeId): string | null {
+function against(p: PlayerEntity, w: Wish, trade: TradeId, plain = false): string | null {
   const pat = patternOf(w.pattern), m = materialOf(w.of);
+  if (plain && m && m.needs > BENCH_NEEDS) return `${m.name} takes more than a bench under a tent. Somebody has to build a workshop first.`;
   if (!pat || !m || pat.trade !== trade) return 'Nobody here knows how that is made.';
   if (w.tale !== undefined && !askedBy(p, w)) return 'Nobody is waiting for that any more.';
   const why = craftProblem({ pattern: w.pattern, of: w.of, cut: w.cut, crafts: p.crafts, goods: p.inv.goods, coins: w.tale === undefined ? p.inv.coins : Infinity, room: w.tale === undefined ? INVENTORY_SIZE - p.inv.bag.length : 1 });
@@ -50,8 +54,9 @@ function against(p: PlayerEntity, w: Wish, trade: TradeId): string | null {
 
 export function craftAction(zone: Zone, p: PlayerEntity, msg: Msg, at: number): void {
   if (p.state === 'dead') return;
+  if (!AT_HOME && msg.do !== 'make') return;
   if (msg.do === 'leave') { if (p.crafts.now.includes(msg.trade) && !p.casting) setCrafts(p, layDown(p.crafts, msg.trade)); return; }
-  const e = zone.npcs.get(msg.npc), trade = tradeAt(e);
+  const e = zone.npcs.get(msg.npc), trade = tradeFor(e, msg);
   if (!e || !trade || !inReach(p, e)) return refuse(p, 'You have to stand at the work to do it.');
   if (msg.do === 'take') {
     if (trade !== msg.trade) return refuse(p, 'That is not taught here.');
@@ -65,7 +70,7 @@ export function craftAction(zone: Zone, p: PlayerEntity, msg: Msg, at: number): 
   if (!place) return refuse(p, `Step up to ${TRADES[trade].place} for that.${TRADES[trade].where ? ` There is one in ${TRADES[trade].where}.` : ''}`);
   if (p.engaged) return refuse(p, 'Not with that on your heels.');
   if (p.casting) return;
-  const no = against(p, msg, trade);
+  const no = against(p, msg, trade, place.craft?.station?.plain);
   if (no) return refuse(p, no);
   wishes.set(p, msg);
   if (!begin(zone, p, WORLD_ABILITIES[`use_craft_${trade}`], place.id, at)) wishes.delete(p);
@@ -73,15 +78,16 @@ export function craftAction(zone: Zone, p: PlayerEntity, msg: Msg, at: number): 
 
 /** The last blow. Stuff, coins and the finished thing change hands in this one tick, or nothing does. */
 export function finishCraft(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean {
-  const w = wishes.get(p), trade = tradeAt(e);
+  const w = wishes.get(p), trade = tradeFor(e, w);
   wishes.delete(p);
   if (!w || !trade || w.npc !== e.id || !atWork(zone, p, e.id)) return false;
-  const no = against(p, w, trade);
+  const no = against(p, w, trade, e.craft?.station?.plain);
   if (no) { refuse(p, no); return false; }
   const pat = patternOf(w.pattern)!, m = materialOf(w.of)!, item = madeItem(pat, m, w.cut as ProfileId, handIn(p.crafts, trade), p.name, randomUUID()), order = askedBy(p, w), fee = order ? 0 : workshopFee(item);
   const cost = Object.fromEntries(Object.entries(stuffOf(billOf(pat, m, p.inv.goods))).map(([id, n]) => [id, -n])), l = learnBy(p.crafts, pat, m, order !== null);
   p.inv = changePurse({ ...p.inv, bag: order ? p.inv.bag : [...p.inv.bag, item] }, -fee, cost);
-  setCrafts(p, l.state);
+  // Over there the hand is the rank, and the work of it teaches nothing more.
+  if (AT_HOME) setCrafts(p, l.state);
   if (order) advance(p, order.id, order.i); else taxSale(zone, e.id, p, fee);
   emitAt(zone, { e: 'crafted', item, trade, first: l.first, points: l.points, hand: l.hand, up: l.up, ...(order ? { tale: order.id } : {}) }, p.move.x, p.move.z, p.id);
   sendInventory(p);

@@ -31,11 +31,23 @@ Measured on 28 December (sources through tsx, no players): the Aldermark's serve
 
 ## Trying it out
 
-`npm run dev:embedded`, choose The Crossing, make a character. In the chat (dev commands): `/node list`, `/node goto n1` … `n8` (before its gate), `/node goto n0` (the camp), `/speed 3`, `/fly`, `/god on`, `/heal`.
+`npm run dev:embedded`, choose The Crossing, make a character. In the chat (dev commands):
 
-A character begins at level 12 and stays there: strength comes from gear (`world/frontline/begin.ts`). Experience does nothing here.
+| Type | What happens |
+|---|---|
+| `/node list` | The nine nodes, n0 to n8, and how each one stands |
+| `/node goto n1` | Before that node; `n0` is the camp at the portal |
+| `/node camps`, `/node captain` | Its outer camps fall; its captain comes out, or falls |
+| `/node phase front n1` | A node is at once `enemy`, `contested`, `staging`, `front` or `pacified` |
+| `/war fast 10` | The war's clock runs ten times as fast |
+| `/war alert 60`, `/war raid`, `/war attack 8 n1`, `/war goods 20`, `/war reset` | Alert of the land; raiders for a wagon; a warband; goods; all from the beginning |
+| `/rank 5`, `/kit`, `/arms` | A rank; the crude kit once more; a weapon off the battlefield lies before one |
+| `/speed 3`, `/fly`, `/god on`, `/heal` | As in the old world |
 
-## For now
+How it goes without commands: the outer camps of a node fall, its captain comes out, he falls, F at the banner ground, three waves; then wagons are loaded in the nearest yard of ours, roll along the road, and unpack.
 
-- The enemy's places at the nodes follow the rules of the old war (`shared/src/frontline/holds.ts`, docs/holds.md): captains, fires to put out, patrols, war parties that come back. The war for nodes takes their place.
-- Tales, finds, towns, holds and traders of the Aldermark are not there. Its enemies, items and trades are, as material.
+Strength comes from gear, not from experience: everybody stands at level 12 and stays there. Deeds bring ranks, and ranks bring abilities.
+
+## Not there
+
+Tales, finds, towns, holds, waystones and traders of the Aldermark. Its enemies, items and trades are there, as material.

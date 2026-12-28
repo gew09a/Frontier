@@ -1,4 +1,4 @@
-import { FRONT_PLAN, TIER_WORDS, leftToGo, linkBetween, nodeOf, whereIs, type NodeId, type PlotKind, type WireConvoy, type WireNode } from '@frontier/shared/frontline';
+import { FRONT_PLAN, INSIDE, TIER_WORDS, leftToGo, linkBetween, nodeOf, whereIs, type NodeId, type PlotKind, type WireConvoy, type WireNode } from '@frontier/shared/frontline';
 import type { FrontView, NodeNow } from '../../contracts.ts';
 
 /** The war for the Far Shore in the words of the HUD. */
@@ -42,8 +42,11 @@ export function boardOf(f: FrontView, n: NodeNow, now: number): Board {
   if (n.phase === 'enemy') {
     if (n.cap === 'out') return { line: 'Their captain has come out. Bring him down', bar: 1, hot: true };
     const men = n.camps.reduce((a, b) => a + b, 0), left = n.camps.filter((m) => m > 0).length, all = n.full * n.camps.length;
-    return { line: left ? `${TIER_WORDS[n.tier]}. ${many(left, 'camp', 'camps')} still ${left === 1 ? 'stands' : 'stand'}, ${men} men` : 'All camps are down. He sits behind his walls while a road still feeds him', bar: all && men < all ? 1 - men / all : null, hot: all > 0 && men < all };
+    const more = n.stand ? `. ${n.stand} have to fall before ${n.id === 'n8' ? 'their lord' : 'their captain'} shows himself` : '';
+    return { line: left ? `${TIER_WORDS[n.tier]}. ${many(left, 'camp', 'camps')} still ${left === 1 ? 'stands' : 'stand'}, ${many(men, 'man', 'men')}${more}` : INSIDE[n.inside ?? 'men'], bar: all && men < all ? 1 - men / all : null, hot: all > 0 && men < all };
   }
+  // Whoever stands in this yard could do something about it.
+  if (n.yard !== undefined) { const to = [...f.nodes.values()].find((q) => q.load?.from === n.id && q.load.convoy === null); if (to) return { line: `Wagons for ${nodeName(to.id)}: ${clock(to.load!.ms - (now - to.at))}. Lend a hand at the stores`, bar: n.yard, hot: true }; }
   const next = (['board', 'shrine', 'palisade', 'barracks', 'workshop'] as const).find((k) => (n.plots[k] ?? 0) < 1);
   return { line: `${n.phase === 'pacified' ? 'At peace' : 'The front is next door'}. ${many(n.gar, 'soldier', 'soldiers')}${next ? `, building a ${PLOT[next]}` : ''}`, bar: next ? n.plots[next] ?? 0 : null, hot: false };
 }

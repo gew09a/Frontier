@@ -63,6 +63,8 @@ export interface ItemInstance {
   unique?: string;
   /** Somebody has made it: who, of what, and to what purpose (crafts/). */
   made?: Made;
+  /** The second world: milliseconds of fighting it has seen (frontline/gear/wear.ts). */
+  worn?: number;
 }
 
 export type WornGear = Readonly<Record<GearSlot, ItemInstance | null>>;

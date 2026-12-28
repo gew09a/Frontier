@@ -5,7 +5,7 @@ import { roomOf } from '../vale/rooms.ts';
 import type { TradeId } from './types.ts';
 
 /** Where a trade can be worked: the anvil in the middle of a smithy, the bench in the armourer's, a loom, a workbench. The houses were there before. In Briarvale only anvil and bench: weaving and woodwork are taught there, and worked from Hollowdown on. */
-export interface Station { id: string; zone: 'briarvale' | 'continent'; trade: TradeId; name: string; /** On the key prompt. */ verb: string; x: number; z: number; yaw: number }
+export interface Station { id: string; zone: 'briarvale' | 'continent'; trade: TradeId; name: string; /** On the key prompt. */ verb: string; x: number; z: number; yaw: number; /** The second world: only the plainer stuff can be worked here (frontline/gear/materials.ts, BENCH_NEEDS). */ plain?: true }
 /** One stands this near while one works, metres from its middle. */
 export const WORK_REACH = 3.2;
 /** And this near before one is asked in: from here the hammer lands on the iron. */

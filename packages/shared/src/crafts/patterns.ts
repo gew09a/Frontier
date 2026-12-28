@@ -1,6 +1,7 @@
 import { armorBase } from '../items/bases.ts';
 import type { Goods } from '../data/goods.ts';
 import type { ArmorClass, ArmorSlot } from '../items/types.ts';
+import { AT_HOME } from '../which.ts';
 import { RECIPE_LIST, RECIPE_QUALITY } from './recipes.ts';
 import type { Bill, Family, PatternDef, TradeId } from './types.ts';
 
@@ -33,7 +34,7 @@ const list: readonly PatternDef[] = [
   called('Knotwork', pattern('weaver', 'amulet', ['fibre', 4], ['metal', 1])), called('Wish Knot', pattern('weaver', 'charm', ['fibre', 5], ['hide', 1])),
   pattern('woodwright', 'ring', ['timber', 4], ['metal', 1]), called('Whittled Charm', pattern('woodwright', 'charm', ['timber', 5], ['fibre', 1])), called('Smoulder Box', pattern('woodwright', 'ember', ['timber', 5], ['metal', 2])),
   // What nobody teaches.
-  ...RECIPE_LIST.map((r): PatternDef => ({ id: r.pattern, trade: r.trade, base: r.base, bill: r.bill, recipe: r.good, name: r.name, quality: RECIPE_QUALITY })),
+  ...(AT_HOME ? RECIPE_LIST : []).map((r): PatternDef => ({ id: r.pattern, trade: r.trade, base: r.base, bill: r.bill, recipe: r.good, name: r.name, quality: RECIPE_QUALITY })),
 ];
 export const PATTERNS: Readonly<Record<string, PatternDef>> = Object.fromEntries(list.map((p) => [p.id, p]));
 export const PATTERN_LIST = list;

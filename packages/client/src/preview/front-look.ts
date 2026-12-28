@@ -1,4 +1,4 @@
-import { FRONT_PLAN, layout, type FrontPlan, type Growth, type LayoutMore, type NodeState, type Phase, type PlotKind, type Spot } from '@frontier/shared/frontline';
+import { FRONT_PLAN as plan, layout, type Growth, type LayoutMore, type NodeState, type Phase, type PlotKind, type Spot } from '@frontier/shared/frontline';
 import { ENEMIES } from '@frontier/shared';
 import { showFront, type FrontFeed } from '../render/frontline/feed.ts';
 
@@ -7,11 +7,11 @@ import { showFront, type FrontFeed } from '../render/frontline/feed.ts';
  * [&of=banner|yard|captain|camp0|portal][&right=0&ahead=30&yaw=0][&men=0]. Every other node is still theirs. Stands so many metres right of and before what `of` names, looking at it.
  */
 const PLOTS: readonly PlotKind[] = ['palisade', 'barracks', 'workshop', 'shrine', 'board'];
-let plan: FrontPlan | null = null, feed: FrontFeed | null = null, now: { id: string; state: NodeState; more: LayoutMore } | null = null;
+let feed: FrontFeed | null = null, now: { id: string; state: NodeState; more: LayoutMore } | null = null;
 const enemy: NodeState = { phase: 'enemy', since: 0, until: null, weak: 0, captain: 'hidden', alert: 0, garrison: 0, growth: 0, goods: {}, plots: {} };
 const FOES: Readonly<Record<string, string>> = { foot: 'host:levy', shot: 'host:crossbow', heavy: 'host:ganger', caster: 'host:stoker', beast: 'host:hound', captain: 'host:camp_sergeant' };
 export function placeFront(s: URLSearchParams): { view(s: URLSearchParams): { x: number; z: number; yaw: number }; men(): { unit: string; x: number; z: number; yaw: number }[] } | null {
-  const want = s.get('node'); if (!want) return null; plan ??= FRONT_PLAN;
+  const want = s.get('node'); if (!want) return null;
   const [id = 'n0', phase = 'front', growth = '1'] = want.split(','), node = plan.nodes.find((n) => n.id === id)!, said = s.get('plots') ?? '', all = Number(said), plots = Object.fromEntries(Number.isFinite(all) && said ? PLOTS.map((k) => [k, all]) : said.split(',').filter(Boolean).map((p) => p.split(':')).map(([k, v]) => [k!, Number(v)]));
   now = { id, state: { ...enemy, phase: phase as Phase, growth: Number(growth) as Growth, weak: Number(s.get('weak') ?? 0), captain: (s.get('captain') ?? 'out') as 'out', until: s.has('waves') ? 1 : null, plots }, more: s.has('load') ? { loading: Number(s.get('load')) } : {} };
   feed ??= showFront(plan, (n) => (n === now!.id ? now! : { state: enemy })); feed.changed();

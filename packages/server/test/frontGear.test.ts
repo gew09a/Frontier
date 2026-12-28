@@ -4,11 +4,19 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 const before = vi.hoisted(() => { const was = process.env.WORLD; process.env.WORLD = 'frontline'; return was; });
 afterAll(() => { if (before === undefined) delete process.env.WORLD; else process.env.WORLD = before; });
 
-import { ENEMIES, WORLD, playerStats, type ClassId, type EnemyDef } from '@frontier/shared';
-import { crudeKit, deedsFor, kitFor, knownAt, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
+import { CRAFT_NODES, OPEN_TRADES, materialOf, patternOf } from '@frontier/shared/crafts';
+import { ENEMIES, REGION_IDS, WORLD, playerStats, type ClassId, type EnemyDef } from '@frontier/shared';
+import { FRONT_MATERIALS, LASTS_MS, STEP_RANKS, crudeKit, deedsFor, kitFor, knownAt, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
 import { layArms, runArms, takeUp } from '../src/world/frontline/gear/arms.ts';
+import { captureState, belongingsFrom, diffItems } from '../src/db/state.ts';
+import { itemProblem } from '../src/db/rows.ts';
+import { craftAction, finishCraft } from '../src/world/crafts/make.ts';
+import { writeWear } from '../src/world/frontline/gear/wear.ts';
+import { frontSpoils } from '../src/world/frontline/gear/spoils.ts';
+import { createNpc } from '../src/sim/entities.ts';
+import { addEntity } from '../src/sim/zone.ts';
 import { giveSet } from '../src/dev/gearCommands.ts';
 import { dressForTheWar } from '../src/world/frontline/gear/kit.ts';
 import { gearAction } from '../src/sim/combat/gear.ts';
@@ -70,15 +78,17 @@ describe('ranks', () => {
 
 describe('the great axe', () => {
   it('takes two buttons away and lays two others in their places', () => {
-    const { a, s } = fighter('warrior'), at = s.p.self.bar.indexOf('shield_bash'), axe = s.p.inv.bag.find((i) => i.base === 'greataxe')!;
+    const { a, s } = fighter('warrior'), once = (): void => { const on = s.p.self.bar.filter((e) => e !== null); expect(new Set(on).size).toBe(on.length); }, at = s.p.self.bar.indexOf('shield_bash'), axe = s.p.inv.bag.find((i) => i.base === 'greataxe')!;
     expect(at).toBeGreaterThanOrEqual(0);
     gearAction(a.zone, s.p, { t: 'equip', uid: axe.uid });
     expect(kitFor('warrior', s.p.inv.gear)).toBe('greataxe');
-    expect(s.p.build.known).toMatchObject({ hook_and_haul: 3, fell: 3 });
+    expect(s.p.build.known).toMatchObject({ hook_and_haul: 4, fell: 4 });
     expect(s.p.build.known.shield_bash).toBeUndefined();
     expect(s.p.self.bar[at]).toBe('hook_and_haul');
+    once();
     gearAction(a.zone, s.p, { t: 'equip', uid: s.p.inv.bag.find((i) => i.base === 'sword')!.uid });
     expect(s.p.self.bar[at]).toBe('shield_bash');
+    once();
   });
   it('hauls a caster in front of his feet, and what he was casting is over', () => {
     const foe = sample('caster', 12);
@@ -125,5 +135,69 @@ describe('a brute\'s maul', () => {
     expect(s.p.build.known.maul_hurl).toBeUndefined();
     recalcStats(s.p);
     expect(s.p.build.known.firebolt).toBeDefined();
+  });
+});
+
+describe('making', () => {
+  const bench = (plain: boolean) => {
+    const f = fighter('warrior', 0, 40), { a, s } = f, station = { id: 'front:test', zone: 'continent' as const, trade: 'smith' as const, name: 'Bench', verb: 'Work', x: s.p.move.x, z: s.p.move.z + 1, yaw: 0, ...(plain ? { plain: true as const } : {}) };
+    const e = createNpc(a.zone.nextId(), 'station', 'Bench', null, station.x, station.z, 0, a.zone.collision, { craft: { station } });
+    addEntity(a.zone, e);
+    setDeeds(a.zone, s.p, deedsFor(6));
+    s.p.inv = { ...s.p.inv, goods: Object.fromEntries(FRONT_MATERIALS.map((m) => [m.id, 40])) };
+    const make = (pattern: string, of: string): string => { s.messages.length = 0; craftAction(a.zone, s.p, { t: 'craft', do: 'make', npc: e.id, trade: 'smith', pattern, of, cut: 'quarry' } as never, a.now); a.run(4000); return s.messages.flatMap((m) => (m.t === 'notice' && m.kind === 'error' ? [m.text] : [])).join(); };
+    return { ...f, e, make };
+  };
+  it('goes by rank, one bench for every trade, and the material is the strength', () => {
+    const { s, make } = bench(true);
+    expect(s.p.crafts.now).toEqual(OPEN_TRADES);
+    expect(make('smith:greataxe', 'bellows_iron')).toBe('');
+    const axe = s.p.inv.bag.at(-1)!;
+    expect([axe.base, axe.ilvl, axe.rarity, axe.req, axe.made?.of]).toEqual(['greataxe', 15, 'rare', 1, 'bellows_iron']);
+    expect(s.p.inv.goods.bellows_iron).toBe(40 - patternOf('smith:greataxe')!.bill[0]![1]);
+    expect(make('woodwright:bow', 'bough_wood')).toBe('');
+    expect(s.p.inv.bag.at(-1)!.base).toBe('bow');
+    // Not yet, and not here.
+    expect(make('smith:sword', 'gate_iron')).toMatch(/workshop/);
+  });
+  it('wants a rank for the better stuff, in a workshop too', () => { const { make } = bench(false); expect(make('smith:sword', 'gate_iron')).toMatch(/better hand|wants/); void finishCraft; });
+  it('has something of every step lying in countries that are there', () => {
+    for (const m of FRONT_MATERIALS) { expect(materialOf(m.id)).toBe(m); if (m.region) { expect(REGION_IDS).toContain(m.region); expect(CRAFT_NODES.filter((n) => n.material === m).length).toBeGreaterThan(m.needs === STEP_RANKS[3] ? 3 : 11); } }
+  });
+  it('and their dead have stuff on them, their best people the best', () => {
+    const { a, s, e } = fighter('mage');
+    let stuff = 0, gear = 0;
+    for (let i = 0; i < 400; i++) { const d = frontSpoils({ ...e, def: { ...e.def, rank: 'normal', body: 'skirmisher' } } as typeof e, s.p, a.zone.rng); stuff += Object.values(d.goods).reduce((x, y) => x + y, 0); gear += d.items.length; for (const id of Object.keys(d.goods)) expect(materialOf(id)!.needs).toBeLessThan(STEP_RANKS[3]); for (const it of d.items) { expect(it.ilvl).toBeLessThanOrEqual(19); expect(it.req).toBe(1); } }
+    expect(stuff / 400).toBeGreaterThan(0.5); expect(stuff / 400).toBeLessThan(1);
+    expect(gear / 400).toBeGreaterThan(0.02); expect(gear / 400).toBeLessThan(0.09);
+    expect(frontSpoils({ ...e, def: { ...e.def, rank: 'champion', body: 'champion' } } as typeof e, s.p, a.zone.rng).goods.banner_thread).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('wear', () => {
+  it('takes twelve hours of fighting, warns twice, never in a fight, and gives a third back', () => {
+    const { a, s } = fighter('warrior');
+    giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 16, rarity: 'rare' });
+    const told = (): string[] => { const t = s.p.outbox.flatMap((m) => (m.t === 'notice' ? [m.text] : [])); s.p.outbox.length = 0; return t; }, chest = s.p.inv.gear.chest!;
+    writeWear(s.p, LASTS_MS * 0.76, true); expect(told().filter((t) => t.includes('a quarter')).length).toBeGreaterThan(5);
+    writeWear(s.p, LASTS_MS * 0.15, true); expect(told().some((t) => t.includes('A tenth'))).toBe(true);
+    writeWear(s.p, LASTS_MS, false); expect(s.p.inv.gear.chest!.uid).toBe(chest.uid);
+    writeWear(s.p, 0, true);
+    expect(told().some((t) => t.startsWith(`${chest.name} has come apart. You keep`))).toBe(true);
+    // The camp's own in its place, everywhere, and that one lasts.
+    expect(strengthOf(s.p.inv.gear)).toBe(12); expect(s.p.level).toBe(12);
+    expect(s.p.inv.goods.bellows_iron ?? 0).toBeGreaterThan(5);
+    const crude = s.p.inv.gear.chest; writeWear(s.p, LASTS_MS * 3, true); expect(s.p.inv.gear.chest).toEqual(crude);
+  });
+  it('is saved with the thing, whoever made it, and comes back', () => {
+    const { a, s } = fighter('ranger');
+    giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 14, rarity: 'uncommon' });
+    s.p.inv = { ...s.p.inv, gear: { ...s.p.inv.gear, chest: { ...s.p.inv.gear.chest!, made: { by: 'Somebody', of: 'grass_hide', cut: 'quarry' } } } };
+    const was = captureState(s.p); writeWear(s.p, 3_600_000, true);
+    const now = captureState(s.p), put = diffItems(was, now).put, back = belongingsFrom(put).inv.gear;
+    expect(put.length).toBeGreaterThan(10);
+    for (const row of put) expect(itemProblem(row)).toBeNull();
+    expect(back.chest).toEqual(s.p.inv.gear.chest); expect(back.chest!.worn).toBe(3_600_000); expect(back.chest!.made!.by).toBe('Somebody');
+    expect(back.legs).toEqual(s.p.inv.gear.legs); expect(back.legs!.made).toBeUndefined();
   });
 });

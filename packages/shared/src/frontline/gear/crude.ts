@@ -41,5 +41,7 @@ export function crudeKit(c: ClassId, uid: () => string): { gear: Record<GearSlot
   for (const i of mine!) put(i, i.slot === 'offhand' ? 'offhand' : 'mainhand');
   return { gear, bag: other ?? [] };
 }
+/** The one of its kind for a place, for whoever has just lost what was there. Null: the camp has none. */
+export function crudeFor(c: ClassId, place: GearSlot, uid: () => string): ItemInstance | null { const { gear, bag } = crudeKit(c, uid); return gear[place] ?? bag.find((i) => i.slot === place) ?? null; }
 /** It came from the crates of the camp: worth nothing, and never worn out. */
 export const isCrude = (i: Pick<ItemInstance, 'rarity' | 'ilvl' | 'made'>): boolean => i.rarity === 'common' && i.ilvl <= BASE_LEVEL && !i.made;
