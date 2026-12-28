@@ -10,6 +10,7 @@ export type News =
   | { t: 'ambush'; convoy: number; from: NodeId; to: NodeId; men: number; what: 'pioneers' | 'supply' } | { t: 'saved'; convoy: number; what: 'pioneers' | 'supply' } | { t: 'wagonLost'; convoy: number; what: 'pioneers' | 'supply'; to: NodeId } | { t: 'supplied'; node: NodeId; from: NodeId; convoy: number }
   | { t: 'marching'; from: NodeId; to: NodeId; men: number; convoy: number } | { t: 'waiting'; to: NodeId; men: number } | { t: 'beaten'; to: NodeId; convoy: number } | { t: 'lost'; node: NodeId } | { t: 'built'; node: NodeId; plot: PlotKind } | { t: 'grown'; node: NodeId; growth: number }
   /** A place of theirs wakes up; it has sent for soldiers; they are there. */
+  | { t: 'answer'; node: NodeId } | { t: 'column'; node: NodeId; from: NodeId; men: number; convoy: number } | { t: 'camped'; node: NodeId; parts: number }
   | { t: 'bell'; node: NodeId } | { t: 'called'; node: NodeId; from: NodeId; men: number; convoy: number } | { t: 'manned'; node: NodeId; ready: number }
   | { t: 'won'; land: LandId } /** What a land is from now on (LandMode). */ | { t: 'land'; land: LandId; mode: LandMode; was: LandMode };
 
@@ -43,6 +44,9 @@ export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?:
     case 'lost': return { text: `${name(n.node)} is lost.`, loud: 'all', bad: true, place: n.node };
     case 'built': return { text: `${name(n.node)} has ${PLOT[n.plot]}.`, loud: 'near', place: n.node };
     case 'grown': return { text: n.growth >= 3 ? `${name(n.node)} is built of stone now.` : `${name(n.node)} has walls.`, loud: 'land', place: n.node };
+    case 'answer': return { text: `They have understood. Columns are on their way to ${name(n.node)}.`, loud: 'all', bad: true, place: n.node };
+    case 'column': return { text: `${n.men} of them have left ${name(n.from)} for the walls of ${name(n.node)}.`, loud: 'land', bad: true, place: n.node };
+    case 'camped': return { text: n.parts > 1 ? `Their war camp before ${name(n.node)} has grown.` : `They are pitching a war camp before ${name(n.node)}.`, loud: 'land', bad: true, place: n.node };
     case 'bell': return { text: `A bell is ringing at ${name(n.node)}.`, loud: 'near', bad: true, place: n.node };
     case 'called': return { text: `${n.men} of them have left ${name(n.from)} to stand guard at ${name(n.node)}.`, loud: 'near', bad: true, place: n.node };
     case 'manned': return { text: n.ready >= 3 ? `${name(n.node)} is ready for a siege.` : `Soldiers have marched into ${name(n.node)}.`, loud: 'near', bad: true, place: n.node };

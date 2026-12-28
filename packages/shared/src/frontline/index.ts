@@ -21,4 +21,5 @@ export * from './wayside.ts';
 export * from './gear/index.ts';
 export * from './places/types.ts';
 export * from './places/alarm.ts';
+export * from './places/answer.ts';
 export { PLACES } from './places/kinds.ts';

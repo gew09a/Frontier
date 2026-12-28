@@ -35,7 +35,7 @@ const CAPTAINS: Readonly<Record<string, EnemyDraft>> = {
   ghent: { name: 'Ghent Toll', title: 'Nobody Has Ever Crossed for Nothing', kind: 'fighter', rank: 'champion', level: 14, body: 'champion', scale: 1.4, tint: [SOOT, 0.35], abilities: ['e_sweeping_blade', 'h_press', 'e_sweep_round'], hide: 'mail', carries: 'chief' },
   urda: { name: 'Urda Halfwind', title: 'Holds the Upper Gate', kind: 'archer', rank: 'champion', level: 16, body: 'poacher', scale: 1.4, tint: [BONE, 0.4], abilities: ['h_quarrel', 'h_pot_rain', 'h_shut_door'], hide: 'leather', carries: 'chief' },
   lampwright: { name: 'The Lampwright', title: 'Do Not Ask What Burns in It', kind: 'caster', rank: 'champion', level: 16, body: 'cultist', scale: 1.45, tint: [RED, 0.5], abilities: ['h_ember', 'e_cinderfall', 'h_open_door'], school: 'fire', carries: 'chief' },
-  maugrim: { name: 'Maugrim Vhar', title: 'First of the Eight', kind: 'fighter', rank: 'boss', level: 18, body: 'commander', scale: 1.7, tint: [RED, 0.35], abilities: ['e_sweeping_blade', 'e_sabre_rush', 'e_ground_slam', 'e_cinderfall', 'h_press'], hide: 'mail', tough: 0.9, fierce: 0.5, carries: 'chief' },
+  maugrim: { name: 'Maugrim Vhar', title: 'First of the Eight', kind: 'fighter', rank: 'champion', level: 18, body: 'commander', scale: 1.5, tint: [RED, 0.35], abilities: ['e_sweeping_blade', 'e_sabre_rush', 'e_ground_slam', 'e_cinderfall', 'h_press'], hide: 'mail', carries: 'chief' },
 };
 const drafts: Readonly<Record<string, EnemyDraft>> = { ...RANKS, ...CAPTAINS };
 /** They come in twos and threes, so each of them is two thirds of what walks about alone elsewhere (as with the Host, war/people.ts). */
