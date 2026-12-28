@@ -59,7 +59,7 @@ const BLANKET = told({
   stands: 'He is looking for something to do with his hands',
   stays: [['I go out by myself now. Afterwards, when the others are counting.', 3600], ['It\'s a small boat. I can only ever take the one.', 3400], ['You have to choose, you see. Nobody tells you that about a small boat.', 3800], ['Take the blanket. I\'ve got the other thirteen.', 3000]],
   end: { good: 'It is a good blanket. It has never been used.', bad: 'He has gone back down. There is smoke from the kettle.' }, share: 0.3, coins: 18, goods: { stew: 1 },
-}, beside('waystone_46', -151, -140));
+}, beside('waystone_46', -130, -169));
 
 /** Eleven have come by cart, and somebody has to get them up the hill. */
 const COFFIN = told({
@@ -117,7 +117,7 @@ const LAMPS = told({
   stands: 'He is holding out the telescope to you',
   stays: [['There. By the rail. He\'s got a goat on a string, and he\'s showing it the coast.', 3800], ['I\'ve sent in a report. It came back. "Not our Thursday."', 3400], ['I\'ve been in this army for six years. I know when nobody\'s telling me.', 3400], ['I haven\'t seen you either. Go on.', 2600]],
   end: { good: 'He looks after you for some time. Then he turns the telescope back to the ship.', bad: 'Twenty paces on he is asking a goat.' }, share: 0.3, coins: 40,
-}, beside('waystone_9', -47, -23));
+}, beside('waystone_9', -32, -12));
 
 // ── Up to the Cape on the Thursday, and home again ──────────────────────────────
 
@@ -141,7 +141,7 @@ const BOOT = told({
   stands: 'She has to hold on to you',
   stays: [['He used to say, "That\'s her," and turn over and go to sleep. Every night. For nine years.', 4000], ['And I\'d be lying there, thinking: that great lamp, in people\'s bedrooms.', 3600], ['It\'s in all the bedrooms! They\'ve all got their lamps lit, all down the hill! Nobody\'s in bed!', 4200], ['I\'m going to go and stand on that quay in my nightgown.', 3200]],
   end: { good: 'All down the hill there are lamps in the windows, and they are going out into the street.', bad: 'All down the hill there are lamps in the windows.' }, share: 0.3, coins: 20, goods: { stew: 1 },
-}, beside('skerrow_ruin_3', -127, 50));
+}, beside('skerrow_ruin_3', -106, 21));
 
 /** It is Thursday night, he has it on a list, and there is nothing for him to do. */
 const DAWN = told({
@@ -165,7 +165,7 @@ const ODDS = told({
   stands: 'He is holding out the chalk to you',
   stays: [['You could have twenty past. Nobody\'s got twenty past.', 3200], ['There was one said "Never". I\'d no column for that. I had to give him his penny back.', 4000], ['He looked at me. Like you\'re doing.', 2800], ['I\'ve been thinking what the odds would be. On never. Here, have the penny.', 3600]],
   end: { good: 'He has drawn another column. It is a narrow one.', bad: 'Somebody behind the wall wants to know if it is too late for ten to.' }, share: 0.3, coins: 22,
-}, beside('waystone_9', 120, -18));
+}, beside('waystone_9', 138, -18));
 
 /** Off the old light. It has not rung for eleven years, and she sees to it that it doesn't. */
 const BELL = told({
@@ -211,7 +211,7 @@ const PILOT = told({
   stands: 'He has forgotten to cough',
   stays: [['It\'s my nineteenth. They send the money round with a lemon.', 3200], ['I used to bring them all up here. In fog. Once with a bucket on my head, for a bet.', 4000], ['She\'s got a little flag up. That\'s me. It means, "Please."', 3200], ['It\'s clearing up, I think. The cold. Don\'t tell anybody.', 3200]],
   end: { good: 'He has given you the lemon.', bad: 'He is walking up and down by the wall, and coughing at the water.' }, share: 0.3, coins: 19, goods: { potion: 1 },
-}, beside('waystone_9', 60, 60));
+}, beside('waystone_9', 84, 134));
 
 /** She talks to them every morning. She has not got the right word for it. */
 const FLAGS = told({
@@ -222,7 +222,7 @@ const FLAGS = told({
   stands: 'She is holding out one of the tea towels to you',
   stays: [['Stand there. Arm out. No, the other out.', 2800], ['I asked at school for "Go away". He said that we don\'t do that one till spring.', 3800], ['So I did "Good morning. Good morning. GOOD MORNING." Very cross.', 3600], ['They took their hats off.', 2600]],
   end: { good: 'Out there eleven people are saying good morning. She says it back, very cross.', bad: 'She has got it right. It is a beautiful good morning.' }, share: 0.3, coins: 6, goods: { bread: 2 },
-}, beside('waystone_46', -76, 21));
+}, beside('waystone_46', -44, -23));
 
 /** There were six of them. It is always the same tune. */
 const DRUM = told({

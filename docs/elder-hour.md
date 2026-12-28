@@ -7,7 +7,7 @@
 3. From 14 to 20 it takes an hour and fifty minutes, 14 to 23 minutes a level. It was three hours, and 46 minutes for the longest level.
 4. Whoever comes later than 14 begins at the door for his level. Nobody is sent below himself.
 5. What lies beside the way waits until one has passed it, so the log is never full and the arrow never goes back.
-6. Something nobody ordered happens about twenty times on the way; it was ten. Boughs creep back to lie in the road, barrels roll down to the river, the spiders make their evening round. And whoever has been alone for seven minutes is looked for by somebody.
+6. Something nobody ordered happens about twenty times on the way; it was ten. Boughs creep back to lie in the road, barrels roll down to the river, the spiders make their evening round. And whoever has been alone for five and a half minutes is looked for by somebody.
 7. All nineteen places have a middle now, with something to look at and something to do. Thirteen had none.
 8. One falls once to five times in two hours and twenty minutes. The one who falls is mostly the mage, at the kilns: on the stool, and before Tobit Crane.
 9. The way leads past the door of Silkfall at 18 and ends an hour's work from the Hollow Heart, with something there is only one of. Its last words name Skerrow and Dawnreach, and why one should go there.
@@ -60,7 +60,7 @@ Oda's last words name both countries that come next, and why: some of the light 
 
 Nobody is struck in any of them. Each comes again after thirteen minutes for whoever is there.
 
-**Twenty-three who come up and speak,** half a minute each, nothing to click, and one can walk on (server world/realm/pieces/woodside.ts and deepwood.ts). They stand where the scripted player really passed. **Seventeen of them also look for people:** whoever has gone about on foot for seven minutes with nobody coming up to him is met where he is, by the one who lives nearest of those he has not met (`roams`, server world/vale/pieces.ts; the same rule in the Sallowfen).
+**Twenty-three who come up and speak,** half a minute each, nothing to click, and one can walk on (server world/realm/pieces/woodside.ts and deepwood.ts). They stand where the scripted player really passed. **Seventeen of them also look for people:** whoever has gone about on foot for five and a half minutes with nobody coming up to him is met where he is, by the one who lives nearest of those he has not met (`roams`, server world/vale/pieces.ts; the same rule in the Sallowfen).
 
 | | |
 |---|---|

@@ -1,6 +1,6 @@
-import { trueX, apart } from '@frontier/shared';
 import { NODE_REACH, WORK_NEAR } from '@frontier/shared/crafts';
 import type { InteractMeta } from '@frontier/shared';
+import { between } from './reach.ts';
 import type { GameEntity, GameState } from './State.ts';
 import { toolFor } from './tools.ts';
 
@@ -38,10 +38,8 @@ export function useOf(e: GameEntity, state: Pick<GameState, 'quests'>): 'loot' |
   return use === 'take' && state.quests.carrying ? null : use;
 }
 
-/** Closest of what is drawn and what the server last said: being generous here only costs a refusal. */
-export function reachTo(e: GameEntity, me: GameEntity): number {
-  return Math.min(apart(e, me), apart({ x: trueX(e.net.x), y: e.net.alt ?? e.y, z: e.net.z, mode: e.mode }, me)) - e.radius;
-}
+/** To the edge of him, or of it. */
+export const reachTo = (e: GameEntity, me: GameEntity): number => between(me, e) - e.radius;
 
 /** The one thing F would act on now. The prompt shows the same answer. `facing` is where the camera looks. */
 export function findInteractable(state: GameState, facing: number, /** Is there a wall between me and that place? */ walled: (x: number, z: number) => boolean = () => false): number | null {
