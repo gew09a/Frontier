@@ -37,6 +37,14 @@ export const contRoadDistance = (x: number, z: number): number => (isUnder(x) ? 
 export const contRoads = (): readonly RoadLine[] => land.roads;
 export const contSites = (): readonly Site[] => land.sites;
 export const siteById = (id: string): Site | undefined => land.sites.find((s) => s.id === id);
+/** The dungeon under the open sky within whose rim a place lies. Nobody builds, camps or grows anything there but the dungeon itself. */
+export function rimAt(x: number, z: number): Site | null {
+  for (const s of land.sites) for (const rim of s.rim ?? []) {
+    let within = false; for (let i = 0, j = rim.length - 1; i < rim.length; j = i++) { const [ax, az] = rim[i]!, [bx, bz] = rim[j]!; if (az > z !== bz > z && x < ax + ((z - az) * (bx - ax)) / (bz - az)) within = !within; }
+    if (within) return s;
+  }
+  return null;
+}
 export const cellScatter = (cx: number, cz: number): readonly ScatterProp[] => land.scatter(cx, cz);
 export const newBiomeMix = (): BiomeMix => ({ a: 'meadow', b: 'meadow', c: 'meadow', wa: 1, wb: 0, wc: 0 });
 
