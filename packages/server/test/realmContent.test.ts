@@ -28,9 +28,8 @@ describe('the plans of all regions', () => {
       for (const [id, p] of here.places) { const o = there.places.get(id)!; expect(o.outline).toEqual(p.outline); expect(o.hub?.structures.length).toBe(p.hub?.structures.length); expect(o.hub?.doors.size).toBe(p.hub?.doors.size); expect(o.hub?.lanes).toEqual(p.hub?.lanes); }
       expect(there.spawns).toEqual([]);
     }
-    // Since middles stand on level ground and nothing stands in a road, a country has a few pieces more: 100.03 kB on average.
-    // Six to twelve thousand pieces a country where its places are laid out in full (grounds.ts): eight to ten bytes each.
-    expect(bytes / BOOKS.length).toBeLessThan(105_000);
+    // Six to twelve thousand pieces a country where its places are laid out in full (grounds.ts): eight to ten bytes each. The middles of thirteen countries (hearts.ts) are some eighty pieces for each of 226 places: four thousand bytes a country more.
+    expect(bytes / BOOKS.length).toBeLessThan(108_000);
   });
   it('have one waystone to a place', () => {
     settleRealm();

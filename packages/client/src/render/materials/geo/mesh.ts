@@ -36,6 +36,8 @@ export interface Paint {
    * For what is upright and has a foot; only batches ask (SLOPE in toon.ts). In the prop's own space, as `sway`.
    */
   foot?: number | ((x: number, y: number, z: number) => number);
+  /** World only: the share of the haze that does not reach it, up to 0.9, for what a country is known by from afar. Goes wholly along with the ground then. */
+  clear?: number;
   /** World only: degrees up to which neighbouring facets are shaded as one surface. 0: every facet by itself. */
   crease?: number;
 }

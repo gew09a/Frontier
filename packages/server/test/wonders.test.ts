@@ -17,6 +17,8 @@ const solid = (s: Structure): boolean => { const { k } = FOOTPRINTS[s.kind]; ret
 it('Hollowdown is one of them', () => expect(COUNTRIES.map((c) => c.id)).toContain('hollowdown'));
 describe.each(COUNTRIES)('what each place in $id is known for', ({ plan, all }) => {
   it('every place with a heart has its large thing, and it stands in the land for whoever asks', () => {
+    // Also not two of it, because an ordinary ground happens to have the name of a middle.
+    expect(plan.hearts.map((h) => h.area).sort()).toEqual([...new Set(plan.hearts.map((h) => h.area))].sort());
     expect(all.map((w) => w.area).sort()).toEqual(plan.hearts.map((h) => h.area).filter((a) => !BARE.has(a)).sort());
     for (const w of all) for (const p of w.pieces) {
       expect(townPieces(Math.floor(p.x / CELL), Math.floor(p.z / CELL)), `${w.area}: ${p.kind}`).toContainEqual(p);
@@ -26,7 +28,7 @@ describe.each(COUNTRIES)('what each place in $id is known for', ({ plan, all }) 
   it('nobody is walled in: people, chests, finds and foes stand beside it', () => {
     for (const w of all) {
       const x0 = Math.floor(w.middle.x / CELL), z0 = Math.floor(w.middle.z / CELL), who: { x: number; z: number; what: string }[] = [];
-      for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) { const c = realmCell(x0 + i, z0 + k); for (const s of c.spawns) who.push({ x: s.x, z: s.z, what: s.enemy }); for (const v of [...c.villagers, ...c.guards, ...c.chests, ...c.things]) who.push({ x: v.x, z: v.z, what: 'somebody' }); for (const id of c.people) who.push({ ...plan.people.get(id)!, what: id }); }
+      for (let i = -1; i <= 1; i++) for (let k = -1; k <= 1; k++) { const c = realmCell(x0 + i, z0 + k); for (const s of c.spawns) who.push({ x: s.x, z: s.z, what: s.enemy }); for (const v of [...c.villagers, ...c.guards, ...c.chests, ...c.things]) who.push({ x: v.x, z: v.z, what: 'somebody' }); for (const id of c.people) who.push({ ...planOf(id.slice(0, id.indexOf(':')) as typeof plan.region)!.people.get(id)!, what: id }); }
       for (const f of findsNear(w.middle.x, w.middle.z, 70)) who.push({ x: f.x, z: f.z, what: `find ${f.kind}` });
       for (const p of w.pieces) { if (!solid(p)) continue; const round = FOOTPRINTS[p.kind].k === 'circle', size = sizeOf(p.kind, p.s); for (const q of who) expect(round ? Math.hypot(q.x - p.x, q.z - p.z) - size.hx : beyondBox({ x: p.x, z: p.z, yaw: p.yaw, ...size }, q.x, q.z), `${w.area}: ${q.what} and ${p.kind}`).toBeGreaterThan(0.3); }
     }

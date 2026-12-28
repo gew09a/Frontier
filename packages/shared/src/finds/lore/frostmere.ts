@@ -1,4 +1,4 @@
-import { aura, coins, foes, gear, goods, lore, luck, may, reveal, text } from '../write.ts';
+import { aura, coins, foes, gear, goods, heal, hurt, lore, luck, may, reveal, text } from '../write.ts';
 
 /** Frostmere: taiga, then tundra, then only weather. The Host wants the trees and the tusks, and had not been told about February. */
 export const FROSTMERE_FINDS = lore({
@@ -45,6 +45,158 @@ export const FROSTMERE_FINDS = lore({
     white_silence: { name: 'Hush', title: 'You Did Not Hear It', kind: 'swift', level: 36, body: 'snow_wolf', scale: 1.35, tint: ['#e8f0f6', 0.4], abilities: ['e_pounce', 'e_rend', 'e_wail'], trophy: { name: 'Hush\'s Pelt', desc: 'It makes no sound, even if you drop a pan on it.' } },
   },
   texts: {
+    heart: [
+      text('Nine Quilts', {
+        place: 'draughts', thing: 'f_ribbons',
+        text: 'It was a very good door. It was oak, and three men could ride in side by side. Now they have sewn nine quilts together, and hung them up, and the wind comes in underneath, and round, and through the ducks.\n\nA needle is sticking in the hem, with a thread in it. On a scrap of paper it says, "Whoever is passing. We have run out of aunts."',
+        choices: [
+          may('Do a yard of hem', 'You sit on a bucket, and you sew. It is not your best work. A cow puts her nose through a gap and breathes on your hands, and holds the edge down for you with her chin.', [aura('blessed_long'), aura('rested')]),
+          may('Look for the door', 'There are marks in the snow. Somebody has carried it off flat, and stopped twice to rest, and each time has put it down on straw.', [foes(['frostmere:house_porter'], [coins(1.2), gear('uncommon')], '"It\'ll be wanted," he said, "for the journey." He had a label for it all written out. You did not know what to tell him. You have kept the label.')], { note: 'They are very large marks' }),
+          may('Shut the door', 'It is what one says, here. You say it, loudly, on your way in. Four people begin to laugh, and then one of them has to go and see to the hens. "We used to say that forty times a day," says the farmer. "You never think of it."', [coins(0.5), heal]),
+        ],
+        after: 'The hem is done, all the way along. The tenth quilt is only a child\'s, and hangs at the height of a cat.',
+      }),
+      text('Number Four Shed', {
+        place: 'ice_sheds', thing: 'f_carved',
+        text: 'They count the blocks every evening. There are always as many as there were. Only in the morning they are not where they were.\n\nToday it is a chair. A seat, a back, two arms, each arm made of eleven hundredweight, and all of it very neatly keyed together. In the seat is a hollow. Somebody has sat in it, long enough to melt it to his shape, and then has gone, and swept.',
+        choices: [
+          may('Sit in it', 'You are about as large in it as a cat. It is not as cold as you had expected. It is cold the way an old house is, with a clock in it. You find that you are thinking about your grandfather.', [aura('blessed_long'), aura('barkskin')]),
+          may('Put a cushion in it', 'You make one, out of a sack and some sawdust. It is only a thought. In the evening they count. One short, they say. No, wait. It is outside, on the step, tied up with string, with a card on it.', [coins(0.7), reveal(3, 900)]),
+          may('Take it apart', 'It is stock, after all. There is an order for Tuesday.', [foes(['frostmere:walking_block', 'frostmere:walking_block'], [coins(1.1), gear('uncommon')], 'They had only been lent. They got down off the back, the two of them, and stood in front of the seat. You have told the foreman that it is a very good chair.')], { note: 'It will be worse tomorrow' }),
+        ],
+        after: 'It has a table now, and on the table a cup, cut out of blue ice, with a saucer. It is about as large as a bath.',
+      }),
+      text('Drip Lane, No. 9', {
+        place: 'stacks', thing: 'f_notice',
+        text: 'A whole house, one thing on top of the other, from the cellar up, with straw between and a rope round it. There is a cradle, right in the middle, where nothing can knock against it. It is far better packed than you have ever packed anything.\n\nThe label is as large as a sheet. "FOR THE JOURNEY. This way up. The cat is in the airing cupboard. She has been fed."',
+        choices: [
+          may('Let the cat out', 'She has been fed. She is as round as a ball. She looks at you, and at the straw, and goes back in, and pulls the door to with one paw.', [aura('rested'), coins(0.4)]),
+          may('Take something back to number nine', 'You get the kettle out without anything falling down. The woman in Drip Lane holds it in both arms. "It\'s been descaled," she says. She turns it round. "They\'ve mended the lid." Then she has to sit down, and there is nothing to sit on.', [aura('blessed_long'), gear('uncommon', 'hands')]),
+          may('Cut the rope', 'It is their property. Somebody has to begin.', [foes(['frostmere:house_porter', 'frostmere:scullion'], [coins(1.2), gear('uncommon')], '"It\'s all got to be done AGAIN, now," said the small one, and burst into tears. She is about nine feet tall. You held the end of the string for her while she did the knot.')], { note: 'It is a good rope' }),
+        ],
+        after: 'There is a second label. "Kettle returned to No. 9, by request. Please ask, another time. We do not mind being asked."',
+      }),
+      text('High Water', {
+        place: 'neck', thing: 'f_basin',
+        text: 'A post, thirty feet high, with rungs and marks on it, and at the top, made fast with a proper hitch, a boat. She hangs by the nose. That is where the water was, in April, when he tied her up and went in to have his dinner.\n\nThere are more marks further down, one for every week, and by each a word. "Well." "Well, well." "Now then." The lowest is a hand above the mud and says only "Oh."',
+        choices: [
+          may('Get his dinner out of the boat', 'There was half of it left. There is a pasty, as hard as a brick, and a note in the lid. "Don\'t be long." You take it to him, over in Pikestead. He laughs until he has to hold on to the wall.', [aura('blessed_long'), coins(0.6)]),
+          may('Cut a new mark', 'You stand there with your knife. The mud goes on for a hundred yards. You put it in as low as you can reach, and think about it, and beside it you write, "Someone is dipping."', [reveal(4, 1200), aura('rested')]),
+          may('Let the boat down', 'You climb up and undo the hitch. She comes down all at once. Something had moved in.', [foes(['frostmere:gut_crow', 'frostmere:lake_bear'], [coins(1.1), gear('uncommon')], 'She has a hole in her now, as large as a bear, but she stands in the mud with her nose to the lake, like a dog at a door. He comes to look at her every evening.')], { note: 'She ought to be on the ground' }),
+        ],
+        after: 'There is a cushion in the boat, and a fishing rod. "In case," it says on the thwart.',
+      }),
+      text('Netmakers\' Corner', {
+        place: 'roofless_shore', thing: 'f_bell',
+        text: 'There was a ceiling, all winter, of ice, as high as a church, and the light came through it green. This is the last piece. It is still standing on its pillar, over the corner, like a table for somebody very large, and the street lamp hangs from it as it always did.\n\nThey come and stand under it at noon, the whole village, to eat. There are so many of them that the ones on the outside have an umbrella.',
+        choices: [
+          may('Stand under it', 'They move up for you. It is green in here, and quiet, and everybody\'s voice comes down again a moment later from above. "That was how it was," says a girl. "All the time. You could hear yourself be happy."', [aura('blessed_long'), aura('rested')]),
+          may('Ring the lamp bell', 'It means high water. It is only what the cord is for.', [foes(['frostmere:knocker', 'frostmere:knock_caller'], [coins(1.1), gear('uncommon')], 'They had been living in the pillar. You apologise to the whole street. "No, no," they say. "It was nice to hear it." A piece the size of a plate has come off the edge, though, and everybody saw.')], { note: 'There is a cord' }),
+          may('Pack snow round the pillar', 'You do it with your hands. It will not make any difference. After a time there are thirty people doing it with you, and somebody has begun to sing, very low, the way they do, so as not to wake the fish.', [coins(0.6), aura('barkskin')]),
+        ],
+        after: 'The pillar has a scarf round it, knitted, thirty feet long. Every house has done a yard.',
+      }),
+      text('The First of Them', {
+        place: 'standing', thing: 'f_carved',
+        text: 'She is the largest of the fourteen, and she has been standing for longest. There is ice from her knees to the ground. She looks at the water, where the ice was, over which they have always gone.\n\nThe Afterfolk have hung things on her tusks, one for each day, very light things: a feather, a bit of wool. In the fur on her shoulder somebody has plaited one single plait. It is so that she knows that it was not the wind.',
+        choices: [
+          may('Lean on her', 'You do not get far round her with your arms. It is like leaning on a hill that is thinking about something. A long while after, from very deep down, comes a sound, and it is not to you, but it does you good.', [aura('barkskin'), aura('blessed_long')]),
+          may('Chip the ice off one foot', 'It takes all the edge off your knife. She lets you. Then she lifts it, by about a hand, holds it there, and puts it down again in exactly the same place. An old woman behind you says, "Oh." Nobody has seen that since spring.', [coins(0.8), reveal(3, 900)]),
+          may('Look at the tusks', 'They are worth more than the village, somebody says, close behind you. You had not been thinking of that. He had.', [foes(['frostmere:ivory_man', 'frostmere:ivory_hook'], [coins(1.2), gear('uncommon')], 'She has not turned her head. But her trunk has come round, and it goes over your face, quite carefully, the way one reads a letter.')], { note: 'He has a saw' }),
+        ],
+        after: 'There is a new thing on the tusk, a button. It is off your coat. You had not missed it.',
+      }),
+      text('Exhibit A', {
+        place: 'leaning_ice', thing: 'f_notice',
+        text: '"EXHIBIT A," it says. "Blue ice, last of. Sworn to daily by the undersigned, in the presence of himself."\n\nIt is as high as a church, and it leans, and it is of a blue that one only knows from the insides of other people\'s eyes. There is a stool, and a ledger, and a man with a drip on his nose. From behind it comes a noise. He says that it is settling. It sounds just like a saw.',
+        choices: [
+          may('Swear to it', 'You put your hand on it, and say that it is there. He writes it down. It is the first time that there has been a second signature. He has to blow his nose, and he shows you the page again, twice.', [aura('blessed_long'), coins(0.5)]),
+          may('Go round the back', 'There is a scaffold, and a lantern, and there are four of them.', [foes(['frostmere:bailiff', 'frostmere:bailiff_bow'], [coins(1.3), gear('rare')], 'They had a permit, with a seal on it. You look at the signature. You look round the corner, at the stool, at the ledger. You fold the permit very small and put it in your boot.')], { note: 'It is only settling' }),
+          may('Look into it', 'Quite far in, where it is nearly black, there is somebody\'s footprint. It is about eleven feet long. She had stood here, once, to see how thick it was, before she said yes.', [reveal(4, 1300), aura('barkskin')]),
+        ],
+        after: 'There are nine signatures on the page. The props have been moved round to the back, and there is nobody sawing.',
+      }),
+      text('Leave It Cut', {
+        place: 'hut_line', thing: 'f_strongbox',
+        text: 'It stands on legs, for the snow. The woodpile beside it is higher than the hut, because that is the law: burn what is there, and leave more. For sixty years everybody has left a little more. One has to climb over it to get to the door.\n\nThere is a box on the step with tea in it, and a pencil on a string. "Seven. Two nights. Left: four logs. Whoever you were, that was good soup."',
+        choices: [
+          may('Split some wood', 'There is certainly enough. You do it all the same. You put four on the top, on your toes, and one more. From up there you can see the smoke of the next hut. Somebody is waving a pot.', [aura('rested'), aura('blessed_long')]),
+          may('Make soup', 'You leave it on the hob, with the lid on, and "Eleven, one evening" on the paper. That is not your number. You have not got one. But you were the eleventh name on the page.', [heal, coins(0.5), reveal(3, 900)]),
+          may('Take a log from the bottom', 'They are the dry ones.', [foes(['frostmere:trace_wolf', 'frostmere:rime_hog'], [coins(1), gear('uncommon')], 'It took an hour to come down, all sixty years of it, and there were things asleep in there. You stack it again till it is dark. It is not as high as it was. You have written that down too.')], { note: 'Nobody would do that' }),
+        ],
+        after: 'The pile has a flag on it now, for people who are looking for the hut.',
+      }),
+      text('Put Down for a Moment', {
+        place: 'long_haul', thing: 'f_ribbons',
+        text: 'Its runners are two pines. There are forty doors on it, upright, in felt, like books, and right at the front a front door with the lamp still burning over it. It has been put down in the ruts, and the rope, as thick as your leg, has been laid in a neat coil.\n\nA mitten is lying on the coil. One could keep a pig in it. In the snow is written, with a finger: "BACK IN A MINUTE." There is an inch of new snow in the letters.',
+        choices: [
+          may('Sweep out the letters', 'You do it with your sleeve, so that they can be read. It seems only fair. You are at the T when you notice that it has stopped snowing just here, and that something is standing over you, holding its hand out flat, like a roof.', [aura('blessed_long'), aura('rested')]),
+          may('Knock at the front one', 'The lamp is burning, after all.', [foes(['frostmere:house_porter', 'frostmere:stove_crab'], [coins(1.2), gear('uncommon')], '"Nobody in," he had said, and he had really looked, first. He put the lamp straight when he fell. It is a small green one. You know the house that it belongs to.')], { note: 'It is only good manners' }),
+          may('Lie down in the mitten', 'It is lined with something. You only meant to see. When you wake up it is an hour later, and somebody has folded the cuff over you, and there is a biscuit beside your head as large as a cartwheel.', [heal, coins(0.6)]),
+        ],
+        after: 'The mitten has gone. In its place there is a bun, on a clean board, and it says "SORRY, WAS LONGER."',
+      }),
+      text('Second Hymn', {
+        place: 'stave_church', thing: 'f_bell',
+        text: 'Four roofs, one over the other, tarred as black as a boat. It is full. It has been full for two hundred years, and they are at the second hymn, and nobody has got to the end of it, because there is always somebody who thinks that they are going to begin again.\n\nOn the bell rope hangs a card. "Late? So were we. Do not ring. Come in, and sit at the back, and move your lips."',
+        choices: [
+          may('Go in and move your lips', 'You sit in the last row. They all have their eyes on the same page. The one beside you, without turning his head, holds the book over a little, so that you can see. You had not known that it had a third verse.', [aura('blessed_long'), aura('barkskin')]),
+          may('Say "Amen"', 'It is a good loud one. You had thought that it might help.', [foes(['frostmere:congregant', 'frostmere:cantor'], [coins(1.2), gear('uncommon')], 'There was one breath in there, from all of them, like a horse that is being unharnessed. Then the cantor gave the note again. But it was a good moment, while it lasted.')], { note: 'Somebody ought to' }),
+          may('Read the numbers on the board', 'They are up beside the door, for whoever comes in. "2." Under it, "2." Under that somebody has written very small, in pencil, "there was smoke on the hill that night, and we all saw it."', [reveal(4, 1200), coins(0.4)]),
+        ],
+        after: 'There is a new number on the board. It is a 3. Somebody has put a question mark behind it.',
+      }),
+      text('Two Hands', {
+        place: 'moot_stone', thing: 'f_carved',
+        text: 'There are two hands in the stone. The one is an old woman\'s, square, with a crooked thumb. The other would cover a table. They were pressed in on the same evening, when the ground was still soft enough for that sort of thing, and between them, quite small, is a line of writing.\n\n"TILL THE ICE GOES OUT." Beside it on the one side is a wink. It is only a scratch. On the other side there is one too.',
+        choices: [
+          may('Put your hand in Ansa\'s', 'It fits, except for the thumb. For a moment you feel quite clever, and then, right behind that, you feel that somebody has seen it, and has been kind enough not to say so.', [aura('blessed_long'), reveal(3, 900)]),
+          may('Lie down in the other', 'There is room for your hat. It is out of the wind, and the lines in it are as deep as furrows. You go along the longest with your finger. It does not come to an end. It goes over the edge, and down the back.', [aura('rested'), aura('barkskin')]),
+          may('Scratch out the winks', 'It is nobody\'s business, you think. It is a contract.', [foes(['frostmere:old_cold', 'frostmere:shiver'], [coins(1.1), gear('uncommon')], 'You have only got one of them out, and that one was Ansa\'s. The other goes very deep. You could have sworn that it had been open, before.')], { note: 'It spoils it' }),
+        ],
+        after: 'There is a third hand on the stone, lower down. It is a child\'s, in chalk, and it is just about to wave.',
+      }),
+      text('Three Shelves', {
+        place: 'pantry', thing: 'f_basin',
+        text: 'On the lowest one could stable a horse. There are cheeses on it. On the second there are jars, each as large as a hay cart, with paper over them, and string, and the year. On the third there is only one thing, and one cannot see from here what it is.\n\nThere is a list. "Oss, 1 winter. Bilberries, 40 yr. Visitors: 60, for supper. Not to be opened till they go."',
+        choices: [
+          may('Put something back', 'There is a lid lying in the moss, as wide as a door. You roll it, and lean it, and heave. It drops on with a small clean sound, and far off somebody says "Thank you," and does not know to whom.', [aura('blessed_long'), coins(0.6)]),
+          may('Taste the bilberries', 'You make a hole in the paper with your thumb. It is a very large jar, and you are not the first.', [foes(['frostmere:pantry_weevil', 'frostmere:scullion'], [coins(1.1), gear('uncommon')], '"I only had the ONE," said the scullion. She was blue to the elbows. So are you. You have agreed that it was the weevil.')], { note: 'Nobody would notice' }),
+          may('Climb up and look', 'It takes most of the day. On the top shelf there is a doll. It is a wagon doll, of wood, about as long as your hand, with a painted face, and it has been put quite in the middle, with nothing near it, where no draught can get at it.', [reveal(5, 1500), aura('rested')]),
+        ],
+        after: 'There is a cross on the list, behind "Bilberries." Behind "Visitors" somebody has written, "Ask again."',
+      }),
+      text('The Largest Pair', {
+        place: 'white_goods', thing: 'f_notice',
+        text: 'They stand on end, by size, to save room. One walks in under the largest pair as one does into a church, and there is a ticket hanging from the middle. "LOT 1. 1,140 lb. Suit umbrellas."\n\nSomebody has written the name on them too, on the inside, where the men with the saw would not see it, in charcoal and in very good letters. "Oss\'s Second. She did not like bridges."',
+        choices: [
+          may('Turn the ticket round', 'On the back you write "NOT FOR SALE." You have to stand on a barrel. It holds things up for two days, while they look for whoever is in charge.', [coins(0.8), aura('rested')]),
+          may('Read the names on the others', 'There are two hundred pairs. You go along with a lantern, and you say each of them aloud. "Third. Third\'s Small One. The One That Sneezed." At the end of the row you have no voice, and there is a woman there, who says, "I\'ll carry that."', [aura('blessed_long'), reveal(3, 900)]),
+          may('Give it a push', 'You only wanted to know whether it would. It would.', [foes(['frostmere:ivory_man', 'frostmere:ivory_man'], [coins(1.2), gear('uncommon')], 'It went right along the row, like dominoes. It is going to take them a week to sort them out by size. One of them had his lunch under there.')], { note: 'It is not very well propped' }),
+        ],
+        after: 'Lot 1 has gone. There is a track, as if something had been dragged off to the north, and beside it, on both sides, small neat feet.',
+      }),
+      text('Mind Your Fingers', {
+        place: 'upstairs', thing: 'f_carved',
+        text: 'You had taken it for a tree. It is a newel post. There is a knob on it as large as a hay barn, and on the one side the varnish has gone, where a hand comes down on it every night on the way to bed.\n\nAt the bottom, at the height of your chin, there are teeth marks. They are quite small ones, for the size of the place. Somebody was cutting his first ones here, about a thousand years ago.',
+        choices: [
+          may('Polish the other side', 'You have a cloth. You do about a yard. That night there is a pause on the stair, just here, and then the steps go on, and a voice says, up at the top, "Well, SOMEBODY did."', [aura('blessed_long'), coins(0.6)]),
+          may('Get up on the first step', 'One needs both hands, and somebody to push. Somebody is pushing.', [foes(['frostmere:scullion', 'frostmere:kettle_hand'], [coins(1.2), gear('uncommon')], '"Up you go," she had said, and meant it well. You were nearly in the airing cupboard. She has a bruise. You have a clothes peg, and it is five feet long.')], { note: 'It is only one step' }),
+          may('Slide down the banister', 'You do it from the second landing. There has not been anything like it since you were seven. At the bottom you go through a drift, and a hedge, and another drift.', [aura('rested'), hurt(0.1), reveal(4, 1200)]),
+        ],
+        after: 'There is a line in the varnish now where somebody has slid. It is wide. It is a good deal wider than you.',
+      }),
+      text('The Ladle', {
+        place: 'kettle_rim', thing: 'f_basin',
+        text: 'It leans against the hill. The bowl of it would do for a duck pond, and has: there is a feather in it. Round it lie the onions. One has to walk round them. Somebody has begun to peel, and has gone away for a bit, to have a proper cry.\n\nOn the wall is a slate as large as a barn door. "Supper. Guests (60). Salt! Do they like it with dumplings? ASK."',
+        choices: [
+          may('Answer the slate', 'You stand on an onion. "Yes, please," you write. Then you see what it is that they have asked. You put, "With dumplings. On the side. Instead." You underline the last word three times.', [aura('blessed_long'), coins(0.7)]),
+          may('Peel one', 'It is like taking the roof off a house. By the third layer you are in floods, and so is somebody on the far side of it, whom you cannot see. You go on like that together for some time. It is oddly nice.', [aura('rested'), heal]),
+          may('Try the soup', 'You go up the handle, hand over hand, for one sip.', [foes(['frostmere:kettle_hand', 'frostmere:stove_crab'], [coins(1.3), gear('rare')], 'It wants salt. You say so, lying on your back, and the biggest of them stops, with the lid in his hand. He goes and fetches some. He is not angry. Nobody has ever told him.')], { note: 'It smells so good' }),
+        ],
+        after: 'It says "dumplings" on the slate, and there is a drawing of one, with an arrow, and beside it, for the size, a very small man.',
+      }),
+    ],
     wagon: [
       text('Sledge of Flags', { says: 'Three hundred flags, frozen into one flag. Somebody has slept in the middle of it, in a hole of just his size, and has got up again and gone. In the driver\'s box there is money for hay.' }),
       text('Wagon on the Ice', { says: 'They had wheels. Nobody had told them. It has been standing here since the autumn, on the lake, with a ring of water round it that gets a little wider every noon. You go out to it on your stomach.', gives: [coins(0.7), gear('uncommon')] }),
