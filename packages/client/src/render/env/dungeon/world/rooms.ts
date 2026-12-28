@@ -13,7 +13,7 @@ import { depthOf, on, type Sheet } from './sheet.ts';
  */
 type Tier = DungeonGround['tiers'][number];
 const L: Lay = { r: 0, g: 0, b: 0, surf: 'stone' };
-export interface RoomsPlan { stone: Stone; /** Is there open air at a place behind a wall. */ outside: (x: number, z: number) => boolean; roomOf: (id: string) => RoomDef; tiers: readonly Tier[]; /** Left to somebody else. */ bare: ReadonlySet<string>; seed: number }
+export interface RoomsPlan { stone: Stone; /** Is there open air at a place behind a wall. */ outside: (x: number, y: number, z: number) => boolean; roomOf: (id: string) => RoomDef; tiers: readonly Tier[]; /** Left to somebody else. */ bare: ReadonlySet<string>; seed: number }
 /** The floor at its two ends, asked a hand's breadth inside the room: right in a corner there may be none, and then it would reach down into the deep. */
 export function footed(t: Tier): Tier['walls'][number][] {
   return t.walls.map((w) => {
@@ -30,8 +30,9 @@ export const wallDeep = (tiers: readonly Tier[], w: Tier['walls'][number]): numb
   return deep;
 };
 /** What four hundred years have done to a wall: a door that was walled up in another stone, a patch, holes where the scaffold stood, a tie of iron, somebody in a niche. In the frame of the wall; `free`: nothing else is at this place. */
+const WORN: Stone = { pale: '#7d7768', dark: '#58544a', trim: '#8a8371' };
 function lived(m: Mason, long: number, floor: number, high: number, s: Stone, seed: number, free: (x: number, half: number) => boolean): void {
-  const n = Math.floor(long / 6.5), others = [STONES.ash, STONES.blue, STONES.sand].filter((o) => o !== s); if (n < 1 || high < 3.2) return;
+  const n = Math.floor(long / 6.5), others = [STONES.ash, WORN, STONES.sand].filter((o) => o !== s); if (n < 1 || high < 3.2) return;
   for (let i = 0; i < n; i++) {
     const d = (a: number): number => dice(i, a, seed, 71), x = ((i + 0.3 + 0.4 * d(1)) * long) / n, o = others[Math.floor(d(2) * others.length)]!, what = d(3);
     if (what < 0.24 && free(x, 1.3)) {
@@ -52,7 +53,7 @@ export function houseWalls(m: Mason, t: Tier, p: RoomsPlan): void {
   for (const w of footed(t)) {
     if (w.kind !== 'wall' || p.bare.has(w.room)) continue;
     const long = Math.hypot(w.bx - w.ax, w.bz - w.az), room = p.roomOf(w.room), indoors = room.roof !== 'water' && room.roof !== 'open'; if (long < 0.05) continue;
-    const right = ((w.bx - w.ax) * w.nz - (w.bz - w.az) * w.nx) > 0, ox = right ? w.ax : w.bx, oz = right ? w.az : w.bz, ya = right ? w.ya : w.yb, yb = right ? w.yb : w.ya, floor = Math.max(ya, yb), top = wallTop(w, room, p.seed), high = top - floor, cx = (w.ax + w.bx) / 2, cz = (w.az + w.bz) / 2, open = p.outside(cx - w.nx * 2.6, cz - w.nz * 2.6), key = Math.round(cx * 7), key2 = Math.round(cz * 7);
+    const right = ((w.bx - w.ax) * w.nz - (w.bz - w.az) * w.nx) > 0, ox = right ? w.ax : w.bx, oz = right ? w.az : w.bz, ya = right ? w.ya : w.yb, yb = right ? w.yb : w.ya, floor = Math.max(ya, yb), top = wallTop(w, room, p.seed), high = top - floor, cx = (w.ax + w.bx) / 2, cz = (w.az + w.bz) / 2, open = p.outside(cx - w.nx * 2.6, floor, cz - w.nz * 2.6), key = Math.round(cx * 7), key2 = Math.round(cz * 7);
     if (high < 0.6) continue;
     m.at(ox, 0, oz, Math.atan2(w.nx, w.nz), () => {
       const n = indoors && open && long > 2.6 && high > 3.4 ? Math.max(1, Math.round(long / 4.4)) : 0, gap = long / Math.max(1, n), tall = high > 14, list: Opening[] = [];
