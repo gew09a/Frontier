@@ -11,6 +11,8 @@
   </head>
   <body>
     <canvas id="c"></canvas>
+    <!-- ?world=frontline: with what only the second world has. -->
+    <script>window.frontierWorld = new URLSearchParams(location.search).get('world') ?? undefined;</script>
     <script type="module" src="/src/render/vfx/preview/main.ts"></script>
   </body>
 </html>

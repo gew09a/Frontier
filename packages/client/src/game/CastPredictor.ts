@@ -1,4 +1,4 @@
-import {
+import { AT_HOME,
   AURAS, GCD_MS, SLIDE_CAST_MS, SPELL_QUEUE_MS, hasted,
   type Ability, type CastFailReason, type CastStopReason, type SelfState, type WireAura,
 } from '@frontier/shared';
@@ -356,7 +356,7 @@ export class CastPredictor {
   private check(def: Ability, target: number | null): CastFailReason | null {
     if (!this.env.alive()) return 'dead';
     if (this.stunned()) return 'stunned';
-    if (!def.talent && this.env.level() < def.levelReq) return 'level';
+    if (AT_HOME && !def.talent && this.env.level() < def.levelReq) return 'level';
     if (!this.env.self()?.known[def.id]) return 'untrained';
     if (def.needsPet && this.env.hasPet?.() === false) return 'noPet';
     const t = this.env.checkTarget(def, target);

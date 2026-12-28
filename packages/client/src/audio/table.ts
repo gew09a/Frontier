@@ -30,6 +30,8 @@ export interface AbilitySound {
 
 export const ABILITY_SOUNDS: Readonly<Record<string, AbilitySound>> = {
   ...HOST_SOUNDS,
+  // Weapons of the second world.
+  hook_and_haul: { swing: 'swing_huge', contact: 'deflect', material: true }, fell: { release: 'swing_heavy', swing: 'swing_huge', contact: 'slam', material: true },
   ...ABBEY_SOUNDS,
   ...MILL_SOUNDS,
   ...GALE_SOUNDS,

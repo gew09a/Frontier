@@ -1,3 +1,4 @@
+import { schooling } from '../logic/schooling.ts';
 import { div, h, keepFocusOut, shownOf, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { bookPages } from '../logic/book.ts';
@@ -49,7 +50,7 @@ export function createMenu(ui: Ui, openMap: () => void, openTown: () => void): P
       map(state.world !== null || state.zone === 'briarvale' || state.zone === 'continent');
       const waiting = state.friends?.asks.length ?? 0;
       if (waiting !== asks) { asks = waiting; forAsks.text(String(asks)); forAsks.shown(asks > 0); }
-      const b = state.build, lvl = state.me?.level ?? 1;
+      const b = state.build, lvl = schooling(state);
       if (!b || (b === seen && lvl === level)) return;
       seen = b; level = lvl;
       points = Math.max(0, pointsLeft(lvl, b.talents));

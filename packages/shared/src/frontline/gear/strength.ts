@@ -28,3 +28,4 @@ export { BASE_LEVEL, TOP_STRENGTH };
 export type Grade = 'crude' | 'plain' | 'good' | 'fine' | 'peerless';
 export const GRADES: readonly (readonly [from: number, grade: Grade, name: string])[] = [[0, 'crude', 'Crude'], [13, 'plain', 'Plain'], [15, 'good', 'Good'], [17, 'fine', 'Fine'], [19, 'peerless', 'Peerless']];
 export const gradeOf = (strength: number): Grade => { let g: Grade = 'crude'; for (const [from, id] of GRADES) if (strength >= from) g = id; return g; };
+export const GRADE_NAMES = Object.fromEntries(GRADES.map(([, id, name]) => [id, name])) as Readonly<Record<Grade, string>>;

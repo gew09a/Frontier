@@ -38,3 +38,5 @@ export function swapsBetween(from: KitId, to: KitId): Readonly<Record<string, st
   return out;
 }
 export const KIT_OF_ABILITY: Readonly<Record<string, KitId>> = Object.fromEntries(Object.values(KITS).flatMap((k) => Object.values(k.swaps).map((id) => [id, k.id])));
+/** Every ability that gives way to another one when hands change. */
+export const KIT_SWAPS: Readonly<Record<string, string>> = Object.assign({}, ...Object.values(KITS).map((k) => k.swaps));
