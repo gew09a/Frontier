@@ -323,6 +323,13 @@ Measured on one machine without a graphics card, processor slowed down six times
 - **Dungeons are built ahead** while somebody walks up to their door, on machines that have the room for it, so that one does not stand before a bar. Whoever steps in or out has a step before the door on which nobody lies in wait.
 - **Known:** nothing of the giants has been seen on a real graphics card; the dearest spot is the top of the root stair on High (3.5 million triangles).
 
+**Modelled parts instead of blocks, and the Abbey made whole (M12, round eleven), 2026-12-28, afternoon.**
+- **Buildings are put together out of modelled parts** (docs/models.md; made with Blender by `scripts/models`): bent beams, single tiles, doors, wells, fences, statues, and stone with a foot, a belly, wedge arches, corbels and broken merlons. Everything built in Briarvale wears them; the big land follows once a helper thread puts them together there. Potato and `?models=0` keep the old shapes.
+- **The Drowned Abbey:** a finder walks every spot with the game's own camera and counts what shows nothing; the holes the owner saw are shut. The harbour is shut until somebody turns the windlass at the far end of the town, the gatehouse until Gudgeon falls, and a test looks for ways past them with every jump and dash. Who is nobody's enemy is a pale pilgrim with a lamp.
+- **The engine of the dungeons** knows deeps that swell, winds that die down, rounds with keys, a pack called out of a fight, walls of boards.
+- **The Gap Gate** stands further along its road, and no soldier more than three levels above a page sees whoever follows its arrow.
+- **Known:** on Potato a gap beside one heap of rubble and some in the bed of the lake; five players need 73 minutes and more for the Abbey.
+
 **A second Claude may help (2026-12-26, evening).** `CLAUDE.md` sends whoever comes to the right page: `GUEST.md` for somebody who builds one closed piece in a private repository of its own (a dungeon first), `HANDOFF.md` for whoever goes on with the whole. `scripts/guest/check.mjs` sends back every change outside the piece, here and on GitHub (`.github/workflows/guest.yml`, on pull requests against `source`; it only reads). The dungeon bots play other dungeons too (`--hall=<id>`). Nothing in the game itself has changed.
 
 Known gaps in it:
