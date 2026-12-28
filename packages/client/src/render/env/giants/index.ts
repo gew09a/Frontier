@@ -14,6 +14,9 @@ import { GRADES, trunkSteps } from './trunk.ts';
 
 export { loadGiants } from './material.ts';
 
+/** For whoever gets shaders ready before they are needed. */
+export const giantMaterials = (): THREE.Material[] => (giants.giantForms().length ? [barkMaterial(), ...(PLAIN ? [] : [leafMaterial()])] : []);
+
 /**
  * The giants that stand, drawn. Each of them is there twice: as one sees her who stands at her foot, and with a tenth of that from the road on. Nothing of it is made before somebody is
  * that near, a little in every picture; and nothing of it is known here that the shared side does not say (shared/realm/giants).

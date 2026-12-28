@@ -46,7 +46,7 @@ import { createSkyline } from './war/skyline.ts';
 import { createSmalls } from './smalls.ts';
 import { createSlices } from './slices.ts';
 import { createStreets } from './streets.ts';
-import { createGiants, loadGiants } from '../giants/index.ts';
+import { createGiants, giantMaterials, loadGiants } from '../giants/index.ts';
 import { createSurveyor } from './surveyor.ts';
 import { probe } from '../probe.ts';
 import { lookAlong, lookFrom, sight } from '../sight.ts';
@@ -131,7 +131,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   // One of everything that may only turn up later, never drawn: whoever gets the shaders ready finds it here, and nobody waits for a shader at the first river.
   const samples = new THREE.Group(), speck = new THREE.BufferGeometry();
   speck.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); samples.visible = false; samples.name = 'samples';
-  for (const m of [terrain.water, toonStructureMaterial()]) samples.add(new THREE.Mesh(speck, m));
+  for (const m of [terrain.water, toonStructureMaterial(), ...(giants ? giantMaterials() : [])]) samples.add(new THREE.Mesh(speck, m));
   object.add(samples, caves.samples);
   // Portraits need the renderer; the sky is drawn in every picture.
   // Cards have come: trees that waited for them may go over into them.

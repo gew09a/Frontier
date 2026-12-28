@@ -2,6 +2,8 @@
 
 What would have to be built, in the order in which every step stands alone: after each of them one can stop, and what is there is whole. The plan is [giants.md](giants.md). Days are guesses for one maker each, side by side where it goes; nothing has been tried. Nothing begins before the theme.
 
+**What stands** (in the night to 28 December, before the theme): from step 1 the list of all sixty-one, the First One with her crown, her road as far as the shelf and five empty huts, and the Aunt in the Sea. Not yet: the six people, the surveyor, the page at 26, the carts, the door and the mat, the drip in the hall. How it is made, what it costs and what changed against this page: [the end of it](#what-stands-of-step-1).
+
 | | what a player has afterwards | from the **land** | from **halls** (trunk, crowns, light) | from **delve** (ground) | the thread, and others | days |
 |---|---|---|---|---|---|---|
 | **1 Two of them** | On every machine, from six countries: the First One, whole, 320 m high, at the pass; and the Aunt in the Sea, silver and bare, with gannets. One walks in under the First One, between her legs, where it rains in the sunshine, and up the first half turn of a road as far as a shelf with five huts. There the plank is drawn in. The road goes on above one's head, with carts on it, and at 55 m there is a door with a mat | a small stage: the ground under the First One, a bank for the road as far as 22 m, a track of 700 m from the road between the Highmarch and the Amberveldt, past waystone 64, to the Rim. In the sea nothing | one aunt by rule from thickness, height, lean, season: legs, bark, limbs, crown, near, middle, far; a flat shape for Potato. The bare one first: the same without leaves | nothing. Legs are things one runs into where they are lower than 3 m, and nothing where they are higher | six people on the shelf; the surveyor before his sign, brush in hand, not sure yet; one page at 26, beside the thread | 5 to 7 |
@@ -46,3 +48,21 @@ If the owner wants his elves sooner, 4 can come before 3: then Overmorrow stands
 - **The list of the sixty-one** stands from the first day, complete, also those that come later. A hill, a road or a camp laid before then keeps off their spots.
 - **The thread** is touched once, in step 4, when all its floors stand, and not in every step a little. Until then it goes on as it is.
 - **Lamps** go by the clock everybody has. In step 1 they are points on her side; in step 4 the lamplighter lights the same ones.
+
+## What stands of step 1
+
+- **The rule** is in `packages/shared/src/realm/giants` (`list.ts` the sixty-one, `form.ts` how one is made from thickness, height, lean and season, `index.ts` what one walks on and runs into), the drawing in `packages/client/src/render/env/giants`. A giant is a bundle of eight to eleven strands: each comes out of the ground as a leg, has its place in the trunk, turns round the others on the way up and leaves as a limb. That gives the folds of 4 to 5 m without a picture; ribs of 1 to 2 m run along every strand, and plates as large as doors lie on them.
+- **One more of them** is a word in `STANDING`. Whoever has a gate or a road gets a line in `OWN` (form.ts) with the directions of her legs.
+- **She has moved** from 925/2208 to 905/2248: the old spot lay on the edge of a crag, at the new one the pass runs through between her legs, in at the north-east and out at the south-west.
+- **No land was touched.** The vine and the shelf lie over the ground like the boards of a bridge (`giantFloor`, asked by both sides through `setFloors`). One height for each spot holds: under the shelf and the upper part of the road nobody goes, there her roots hang to the ground. The road is 80 m long, 10 m wide, 1 in 4, and ends 26.5 m above her foot. The trodden way from waystone 64 is painted, not laid.
+- **The plan gave way** at one place: six felled trunks, a pile of logs and a dead tree of Jadewater stood where the shelf is, and are taken out when the country is opened (`openGiants`). The baked plan still holds them.
+- **Light under her** is one rule for everything the world draws, people too (`giantShade` in toon.ts): six places where the sun comes through, single spots between them, and nothing where no giant is near. The bands of light one sees stand in the same six places.
+
+| triangles; calls | High, near | Low, near | from 470 m on | Potato, near | Potato, far |
+|---|---|---|---|---|---|
+| wood, road, shelf, huts | 116 000; 1 | 29 000; 1 | 14 000; 1 | 18 000; 1 | - |
+| leaves | 43 000; 1 | 18 000; 1 | 18 000; 1 | - | one flat shape, 3 400; 1 |
+| light, lamps, birds, shreds of cloud | under 200; 4 | the same | the same | lamps; 1 | lamps; 1 |
+| made in, on a slow machine without a graphics card | 0.2 s, 17 ms at a time | 0.12 s | 0.05 s | 0.03 s | |
+
+The first guess (30 000 for a trunk near by, 4 000 further off) was for a wood of thirty at once. Before step 3 the version for 470 m and more has to come down to a quarter.
