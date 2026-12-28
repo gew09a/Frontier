@@ -58,16 +58,17 @@ If the owner wants his elves sooner, 4 can come before 3: then Overmorrow stands
 - **The shelf** is moss with a rim of bark rolled up round it, five houses (three grown out of her side) with hats of fungus and a light behind round windows, a table with three seats. Nobody is in.
 - **No land was touched.** The vine and the shelf lie over the ground like the boards of a bridge (`giantFloor`, asked by both sides through `setFloors`). One height for each spot holds: under the shelf and the upper part of the road nobody goes, there her roots hang to the ground. The road is 80 m long, 10 m wide, 1 in 4, and ends 26.5 m above her foot; beyond the shelf the vine winds on twice round her, to look at. The trodden way from waystone 64 is painted, not laid.
 - **The plan gave way** at one place: six felled trunks, a pile of logs and a dead tree of Jadewater stood where the shelf is, and are taken out when the country is opened (`openGiants`). The baked plan still holds them. Beasts of the open country do not stand within 78 m of her middle.
+- **The way to her.** Two bands of rock lie between waystone 64 with the Rim and the hollow before her; whoever only walked got down there, but never up again. Now a root of hers winds down the rock, 90 m long, with steps on its back, landings and lamps (`STAIRS` in index.ts, drawn in `stairs.ts`), and the trodden way leads over it, over the pass, through her and out into the valley. A test walks it, down and up. From the valley one reached her before, too.
 - **Light under her** is one rule for everything the world draws, people too (`giantShade` in toon.ts): six places where the sun comes through, single spots between them, and nothing where no giant is near. The bands of light one sees, the seeds going up in them, the gaps in the leaves and the flowers on the ground are in the same six places.
 
 | triangles; calls | High, near | lower steps of detail, and Low, near | from 470 m on | Potato, near | Potato, further than 260 m |
 |---|---|---|---|---|---|
-| wood, road, houses | 172 000; 2 | 49 000; 2 | 24 000; 1 | 23 000; 2 | |
+| wood, road, stair, houses | 190 000; 2 | 51 000; 2 | 24 000; 1 | 25 000; 2 | |
 | leaves of the roof and the crown | 111 000; 1 | 41 000; 1 | 27 000; 1 | 10 000; 1 | one flat shape, 8 000; 1 |
-| flowers, ferns, the hedge along the road | 52 000; 1 | 20 000; 1 | 2 000; 1 | 4 000; 1 | |
+| flowers, ferns, the hedges along road and stair | 59 000; 1 | 21 000; 1 | 2 000; 1 | 5 000; 1 | |
 | bands of light, seeds, lamps, birds and moths, shreds of cloud | under 500; 5 | the same | the same | lamps; 1 | lamps; 1 |
 | made in, on a slow machine without a graphics card | 0.6 s, 20 ms at a time | 0.25 s | 0.08 s | 0.06 s | |
 
-In the real client, all of the picture (High on its uppermost step, 27 to 28 December): in the hall between her legs 3.2 million and 360 calls, on Low 0.69 million and 195, on Potato 0.23 million and 50. How many pictures a second a real card makes of it nobody has seen yet.
+In the real client, all of the picture (High on its uppermost step, 28 December): in the hall between her legs 3.2 million and 360 calls, on Low 0.68 million and 192, on Potato 0.23 million and 51. From the Rim 3.04 million and 343 calls; without her it was 2.74 and 342. How many pictures a second a real card makes of it nobody has seen yet.
 
 The first guess (30 000 for a trunk near by, 4 000 further off) was for a wood of thirty at once. Before step 3 the version for 470 m and more has to come down to a quarter, and the nieces have to be shared between neighbours.
