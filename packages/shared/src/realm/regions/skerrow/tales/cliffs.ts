@@ -44,7 +44,7 @@ export const CLIFFS: Readonly<Record<string, TaleDraft>> = {
     goals: [kill('mother_tongue', 1, 'Mother Tongue silenced', 'needles')], pay: { gear: ['weapon', 'trinket'], rarity: 'rare' },
   },
   borrowed: {
-    level: 21, name: 'Obliged for a Light', giver: 'petra', after: ['lit'], minLevel: 20,
+    level: 20, name: 'Obliged for a Light', giver: 'petra', after: ['twelve'], minLevel: 20, weight: 1.2,
     text: 'The lamps I sold up on the Dimming have all gone out. Then a tall fellow asked me for a light. And he took it. I don\'t mean the match.\n\nLight six again for me.',
     calls: 'If you\'re asked, say that you\'ve only just got it going!',
     wait: 'Up past the last wall, on the east side. If it\'s noon and you can\'t see your feet, you\'re there.',
