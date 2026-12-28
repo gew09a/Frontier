@@ -1,4 +1,4 @@
-import { REGION_IDS, regionAt, wayById, type RegionId } from '@frontier/shared';
+import { AT_HOME, REGION_IDS, regionAt, wayById, type RegionId } from '@frontier/shared';
 
 /** Which countries somebody has set foot in. The browser remembers it per character; a waystone one has touched says the same. */
 const KEY = 'frontier.visited.';
@@ -13,7 +13,8 @@ export function createVisited(store: Pick<Storage, 'getItem' | 'setItem'> | null
     known = new Set(text.split(',').filter((r): r is RegionId => (REGION_IDS as readonly string[]).includes(r)));
   };
   return {
-    has: (r) => known.has(r),
+    // The second world is small, and its war is read off the map: nothing of it is blank.
+    has: (r) => !AT_HOME || known.has(r),
     step(who, x, z, ways) {
       if (who !== name) load(who);
       const before = known.size, here = regionAt(x, z);
