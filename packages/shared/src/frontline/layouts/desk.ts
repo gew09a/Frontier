@@ -97,7 +97,8 @@ export function ringOf(n: NodeDef, half = 2.5, gate = 3.7): Ring {
     const b = line[(edge + 1) % line.length]!, L = far(a, b), dx = (b.x - a.x) / L, dz = (b.z - a.z) / L; let nx = dz, nz = -dx; if (nx * ((a.x + b.x) / 2 - mid.x) + nz * ((a.z + b.z) / 2 - mid.z) < 0) { nx = -nx; nz = -nz; }
     const yaw = atan2(nx, nz), on: [number, number][] = [];
     const deep: number[] = []; for (let t = 0; t <= L; t += 0.5) { const r = contRoadDistance(a.x + dx * t, a.z + dz * t); if (r >= 0.5) continue; const l = on[on.length - 1]; if (l && t - l[1] < 1.5) { l[1] = t; if (r < deep[on.length - 1]!) { deep[on.length - 1] = r; l[0] = t; } } else { on.push([t, t]); deep.push(r); } }
-    const wanted = on.map(([p]) => Math.max(gate, Math.min(L - gate, p))).filter((t, i, l) => i === 0 || t - l[i - 1]! > gate * 2 + 1);
+    // On the road, wherever that comes through, at a corner as well: the wall makes room, not the gate.
+    const wanted = on.map(([p]) => p).filter((t, i, l) => i === 0 || t - l[i - 1]! > gate * 2 + 1);
     // Two gates side by side are one too many; and where there is none after all the wall goes on.
     const doors = wanted.filter((t) => { const p = { x: a.x + dx * t, z: a.z + dz * t }; if (gates.some((g) => far(g, p) < gate * 2 + 1)) return false; gates.push({ ...p, yaw: facingRoad(p, yaw), edge, t }); return true; });
     let from = 0; for (const to of [...doors.map((t) => [t - gate + 0.15, t + gate - 0.15] as const), [L, L] as const]) {
@@ -107,7 +108,7 @@ export function ringOf(n: NodeDef, half = 2.5, gate = 3.7): Ring {
   // Beside a gate the wall ends where the wheels go: a length that reaches into the road is cut to what stands clear of it, or left out.
   for (let i = pieces.length - 1; i >= 0; i--) {
     const q = pieces[i]!, g = gates.find((o) => far(o, q) < gate + 9); if (!g) continue;
-    const middle = contRoadDistance(g.x, g.z), N = 12, H = half * q.s, at = (k: number): Pt => by(q, -H + (2 * H * k) / N, 0), free = Array.from({ length: N + 1 }, (_, k) => [-0.7, 0, 0.7].every((o) => { const p = by({ ...at(k), yaw: q.yaw }, 0, o); return contRoadDistance(p.x, p.z) - middle >= 1.35 || contRoadDistance(p.x, p.z) > 0.2; }));
+    const middle = contRoadDistance(g.x, g.z), N = 16, H = half * q.s, at = (k: number): Pt => by(q, -H + (2 * H * k) / N, 0), free = Array.from({ length: N + 1 }, (_, k) => [-0.7, 0, 0.7].every((o) => { const p = by({ ...at(k), yaw: q.yaw }, 0, o); return far(g, p) > gate - 0.55 && (contRoadDistance(p.x, p.z) - middle >= 1.35 || contRoadDistance(p.x, p.z) > 0.2); }));
     if (free.every(Boolean)) continue; let best = [0, -1] as [number, number], from = -1; free.forEach((f, k) => { if (f && from < 0) from = k; if ((!f || k === N) && from >= 0) { const to = f ? k : k - 1; if (to - from > best[1] - best[0]) best = [from, to]; from = -1; } });
     const long = (2 * H * (best[1] - best[0])) / N; if (long < 1.1) { pieces.splice(i, 1); continue; } const m = at((best[0] + best[1]) / 2); pieces[i] = { ...q, x: m.x, z: m.z, s: long / (2 * half) };
   }
