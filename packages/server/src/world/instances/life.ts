@@ -113,6 +113,8 @@ export interface DungeonLife {
   way(e: EnemyEntity, x: number, z: number): { x: number; z: number } | null;
   /** Can they get at each other? Not through the doors a boss has shut: whoever is outside of them has nothing to do with him any more. */
   within(e: EnemyEntity, p: PlayerEntity): boolean;
+  /** Is there a shut door between here and there? What sweeps or bursts on one side of it does nothing on the other; bars let everything through. */
+  parted(ax: number, az: number, bx: number, bz: number, y: number): boolean;
   /** It has no life left. True: and yet it does not die now (twins.ts). */
   holdsOn(e: EnemyEntity): boolean;
   /** Back from the dead, at the checkpoint. */
@@ -172,6 +174,7 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
     }
     return growField(f, from);
   };
+  const doors = def.gates.filter((g) => g.kind !== 'bars' && g.kind !== 'portcullis' && g.kind !== 'deep').map((g) => { const x = placed(def, g); return { id: g.id, x, z: g.z, y: zone.collision.height(x, g.z), h: g.h, half: g.w / 2 + 0.3, nx: Math.sin(g.yaw), nz: Math.cos(g.yaw) }; });
   const pools: DungeonLife['pools'] = {};
   for (const p of def.pools) { const y = p.levels[p.start]!; pools[p.id] = { from: y, to: y, start: 0, end: 0, level: p.start, told: true }; }
 
@@ -198,6 +201,15 @@ export function createLife(zone: Zone, def: DungeonDef): DungeonLife {
       // Outside of his rooms, but perhaps on this side of the door: in the doorway, on the stair behind him.
       const { x, z } = p.move, to = cellAt(nav, x, z);
       return to < 0 || wayLength(fieldTo(to, x, z, cellAt(nav, e.move.x, e.move.z)), e.move.x, e.move.z) < Infinity;
+    },
+    parted(ax, az, bx, bz, y) {
+      for (const g of doors) {
+        if (life.open.has(g.id)) continue;
+        const a = (ax - g.x) * g.nx + (az - g.z) * g.nz, b = (bx - g.x) * g.nx + (bz - g.z) * g.nz; if (a * b >= 0) continue;
+        const t = a / (a - b), side = (ax + (bx - ax) * t - g.x) * g.nz - (az + (bz - az) * t - g.z) * g.nx;
+        if (Math.abs(side) < g.half && Math.abs(y - g.y) < g.h) return true;
+      }
+      return false;
     },
     holdsOn(e) { const run = life.bosses.get(e.post?.boss ?? (e.post?.twin ? e.post.of : undefined) ?? ''); return !!run && kneel(life, run, e); },
     risen: (p) => forgetFallen(life, p),

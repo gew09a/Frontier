@@ -148,8 +148,8 @@ export function createCore(o: CoreOptions) {
         }
         placeEntities(state, local, dt, renderTime, interp.latestSnap);
         state.locate();
-        // With both hands on a crate F does nothing, so nothing may offer it. Nor has one hands where one only looks over somebody's shoulder.
-        state.interactId = state.connected && !channel.cast && !state.desk?.self.watching ? findInteractable(state, o.camera.yaw, walled) : null;
+        // With both hands on a crate F does nothing, so nothing may offer it. Nor has one hands where one only looks over somebody's shoulder, or is being carried.
+        state.interactId = state.connected && !channel.cast && !state.desk?.self.watching && state.dungeon?.riders?.[state.selfId] === undefined ? findInteractable(state, o.camera.yaw, walled) : null;
         director.update(renderTime);
         state.syncHealth(director.isHeld);
       }

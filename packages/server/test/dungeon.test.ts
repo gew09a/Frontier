@@ -81,6 +81,8 @@ describe('from the lodge to the bell', () => {
     expect(l.fixtures.has('way_up')).toBe(false);
     h.fell(p, 'abbot'); run(1000);
     expect(l.endedAt).not.toBeNull();
+    // The rope out of there comes down when there has been time to look at what one has done.
+    h.use(p, 'bell'); run(20_000); expect(l.fixtures.has('way_up'), 'not at once').toBe(false); run(21_000);
     expect(l.fixtures.has('way_up')).toBe(true);
     expect(p.self.xp + p.level * 1e5).toBeGreaterThan(12e5);
     const back = l.fixtures.get('way_up')!;

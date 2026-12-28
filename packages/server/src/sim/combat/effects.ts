@@ -9,7 +9,7 @@ import { placeField } from './fields.ts';
 import type { Attacker, Impact, Payload } from './model.ts';
 import { trigger } from './procs.ts';
 import { gainResource } from './resources.ts';
-import { heightOf, against, distance, inCircle, isAlive, isHostile, snapshotAttacker } from './rules.ts';
+import { behindDoor, heightOf, against, distance, inCircle, isAlive, isHostile, snapshotAttacker } from './rules.ts';
 import { stopCasting } from './stopCasting.ts';
 import { summon } from './summon.ts';
 import { addThreatTo, calmDown, tauntEnemy } from './threat.ts';
@@ -70,7 +70,7 @@ export function fireAbility(zone: Zone, src: Entity, def: AbilityDef, targetId: 
   const ground = def.area.k === 'aroundTarget' && target ? { x: target.move.x, z: target.move.z, ...(heightOf(zone, target) === undefined ? {} : { y: target.move.y }), r: def.area.r, max: def.area.maxTargets, ...(def.allies ? { allies: true } : {}) } : null;
   emitFire(zone, src, def.id, targetId, hitAt, ground?.x, ground?.z);
   runSelfEffects(zone, src, by, def, target);
-  const targets = def.area.k === 'single' ? (target ? [target.id] : []) : areaTargets(zone, src, def, target).map((e) => e.id);
+  const targets = def.area.k === 'single' ? (target ? [target.id] : []) : areaTargets(zone, src, def, target).filter((e) => !behindDoor(zone, src.move.x, src.move.z, e)).map((e) => e.id);
   if (ground || targets.length > 0) {
     const { times, everyMs } = def.repeat ?? { times: 1, everyMs: 0 };
     for (let i = 0; i < times; i++) launch(zone, { at: hitAt + i * everyMs, by, payload: payloadOf(def), targets, zone: ground });

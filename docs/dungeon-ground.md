@@ -231,7 +231,7 @@ Everything here is data. The types say the rest (`types.ts`); what is tested sta
 clocks: [{ id: 'bell', phases: [{ id: 'toll', ms: 81_000 }, { id: 'still', ms: 9_000 }] }],
 rules: [
   { on: 'clock:bell:still', do: [{ t: 'gate', id: 'ward_4', open: true }, { t: 'water', pool: 'garth', level: 'low', seconds: 6 }] },
-  { on: 'clock:bell:toll', do: [{ t: 'gate', id: 'ward_4', open: false }] },
+  { on: 'clock:bell:toll', do: [{ t: 'gate', id: 'ward_4', open: false }] },   // `spares: 'some_pack'`: not while that pack fights; the next time, then
   { on: 'use:rope', do: [{ t: 'clock', id: 'bell', to: 'still', run: false }] },   // it stands still for good
 ],
 ```
