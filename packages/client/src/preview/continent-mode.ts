@@ -5,6 +5,7 @@ import { runSteps } from '../steps.ts';
 import { smokeEye } from '../render/env/frontier/puffs.ts';
 import { dayClock } from '../render/env/continent/day.ts';
 import { loadGrounds } from '../render/env/continent/groundPictures.ts';
+import { loadGiants } from '../render/env/giants/index.ts';
 import { continentSteps } from '../render/env/continent/index.ts';
 import { setStyle, STYLES, type Look } from '../render/materials/index.ts';
 import { updateSeeThrough } from '../render/seeThrough.ts';
@@ -29,7 +30,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   const practice = q.get('land') === 'practice', tf = performance.now();
   if (practice) installLand(PRACTICE_LAND); else await ensureLand();
   const fetched = Math.round(performance.now() - tf);
-  await loadGrounds();
+  await Promise.all([loadGrounds(), loadGiants()]);
   // &stage=<n>[,most]: Wethercross as it would be at another stage (with &alone=1, or the worker shows the other one).
   if (q.has('stage')) { const [a, b = 7] = q.get('stage')!.split(',').map(Number) as [number, number?]; showStage(q.get('hub') ?? 'hollowdown:wethercross', a as 5, b as 7); }
   let city = placeCity(q), shown = q.get('city'), hold = placeHold(q);

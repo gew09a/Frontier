@@ -1,0 +1,94 @@
+import * as THREE from 'three';
+import { PLAIN } from '../../graphics.ts';
+import { createWorldMaterial } from '../../materials/index.ts';
+
+/**
+ * What a giant wears. Both are the world's own material with something laid into it, so light, haze, rain, night and the opening between lens and player are those of
+ * everything else. The bark takes its grain from the bark of ordinary trees, and over that lie plates as large as doors with seams one could put an arm into.
+ */
+const blank = (r: number, g: number, b: number): THREE.DataTexture => { const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1); t.needsUpdate = true; return t; };
+export const giantUniforms = {
+  uBark: { value: blank(190, 255, 128) as THREE.Texture }, uLeaves: { value: blank(128, 255, 0) as THREE.Texture },
+};
+let loading: Promise<void> | null = null;
+/** Once per page; without them she is drawn plain. */
+export function loadGiants(): Promise<void> {
+  const load = (url: string, wrap: THREE.Wrapping): Promise<THREE.Texture> => new THREE.TextureLoader().loadAsync(url).then((t) => { t.wrapS = t.wrapT = wrap; t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = PLAIN ? 1 : 8; return t; });
+  return (loading ??= Promise.all([load(new URL('./pictures/bark.webp', import.meta.url).href, THREE.RepeatWrapping), load(new URL('./pictures/leaves.webp', import.meta.url).href, THREE.ClampToEdgeWrapping)]).then(([b, l]) => { giantUniforms.uBark.value = b!; giantUniforms.uLeaves.value = l!; }, (e: unknown) => { console.warn('the pictures of the giants are missing, they will look plain', e); }));
+}
+
+const BARK_PARS = /* glsl */`
+uniform sampler2D uBark;
+varying vec4 vBark; // where on the plates, how much of them, light of the lamps
+float barkHigh( vec2 q ) { return texture2D( uBark, q ).r; }
+`;
+/** Metres from the seam to the back of a plate, as the light sees it. */
+const DEEP_M = 0.34;
+const BARK_PAINT = /* glsl */`
+if ( vBark.z > 0.01 ) {
+  vec3 near = texture2D( uBark, vBark.xy ).rgb;
+  // The same plates once more, seven times as large: from the road one sees those.
+  vec3 far = texture2D( uBark, vBark.xy * vec2( 0.3333, 0.1428 ) + vec2( 0.13, 0.41 ) ).rgb;
+  float seam = mix( 1.0, near.g * mix( 0.42, 1.0, smoothstep( 0.02, 0.62, near.r ) ), vBark.z ), wide = mix( 1.0, mix( 0.62, 1.08, smoothstep( 0.05, 0.7, far.r ) ), vBark.z );
+  diffuseColor.rgb *= seam * wide * mix( 1.0, 0.74 + 0.52 * near.b, vBark.z );
+  // What lies deep is colder.
+  diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 0.80, 0.84, 1.10 ), ( 1.0 - near.r ) * 0.6 * vBark.z );
+}
+`;
+const BARK_BEND = PLAIN ? '' : /* glsl */`
+if ( vBark.z > 0.01 ) {
+  vec2 bx = dFdx( vBark.xy ), by = dFdy( vBark.xy ); float h0 = barkHigh( vBark.xy );
+  vec2 dh = vec2( barkHigh( vBark.xy + bx ) - h0, barkHigh( vBark.xy + by ) - h0 ) * ${DEEP_M.toFixed(2)} * vBark.z;
+  vec3 px = dFdx( - vViewPosition ), py = dFdy( - vViewPosition ), r1 = cross( py, normal ), r2 = cross( normal, px ); float det = dot( px, r1 );
+  normal = normalize( abs( det ) * normal - sign( det ) * ( dh.x * r1 + dh.y * r2 ) );
+}
+`;
+const LAMPLIGHT = /* glsl */`
+outgoingLight += diffuseColor.rgb * vec3( 1.0, 0.56, 0.22 ) * vBark.w * uDark * 1.5;
+`;
+let bark: THREE.MeshToonMaterial | null = null, leaves: THREE.MeshToonMaterial | null = null;
+export function barkMaterial(): THREE.MeshToonMaterial {
+  return (bark ??= createWorldMaterial({ key: 'giant-bark', seeThrough: true, fogBase: 0.3, patch: (s) => {
+    Object.assign(s.uniforms, giantUniforms);
+    s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec4 aBark;\nvarying vec4 vBark;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBark = aBark;');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', `${BARK_PARS}\nvoid main() {`).replace('#include <alphatest_fragment>', `${BARK_PAINT}\n#include <alphatest_fragment>`)
+      .replace('#include <opaque_fragment>', `${LAMPLIGHT}\n#include <opaque_fragment>`).replace(/normal = surfBend\([^;]*;/, (m) => `${m}\n${BARK_BEND}`);
+  } }));
+}
+
+/**
+ * Leaves on cards, thousands to a crown. A tuft is lit like the round thing it stands for, not like the card; and whoever looks up sees the sun come through where there is
+ * little above: that is what makes it a wood one stands in and no ceiling.
+ */
+export function leafMaterial(): THREE.MeshToonMaterial {
+  if (leaves) return leaves;
+  leaves = createWorldMaterial({ key: 'giant-leaves', surfaced: false, leafy: true, patch: (s) => {
+    Object.assign(s.uniforms, giantUniforms);
+    s.vertexShader = s.vertexShader.replace('void main() {', 'attribute vec4 aLeaf;\nvarying vec4 vLeaf;\nvoid main() {').replace('#include <begin_vertex>', /* glsl */`#include <begin_vertex>
+vLeaf = aLeaf;
+{ // A crown this large breathes; it does not shake.
+  float t = uTime * 0.42 + transformed.x * 0.035 + transformed.z * 0.028, q = uTime * 1.1 + transformed.x * 0.21 + transformed.y * 0.17;
+  transformed += ( vec3( uWind.x, 0.0, uWind.y ) * sin( t ) * 0.9 + vec3( 0.25, 0.35, - 0.2 ) * sin( q ) * 0.45 ) * uWind.z;
+}`);
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D uLeaves;\nvarying vec4 vLeaf;\nvoid main() {')
+      .replace('#include <color_fragment>', /* glsl */`#include <color_fragment>
+{
+  vec2 px = fwidth( vLeaf.xy ) * vec2( 1024.0, 512.0 ); float lod = log2( max( max( px.x, px.y ), 1.0 ) );
+  vec2 k = textureLod( uLeaves, vLeaf.xy, min( lod, 6.0 ) ).rg;
+  // Far away the holes between the leaves close, or a crown would dissolve into dots.
+  if ( k.g < mix( 0.50, 0.26, clamp( lod / 4.5, 0.0, 1.0 ) ) ) discard;
+  diffuseColor.rgb *= 0.42 + 1.16 * k.r;
+}`)
+      .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;')
+      .replace('#include <opaque_fragment>', /* glsl */`
+#if NUM_DIR_LIGHTS > 0
+{
+  vec3 sun = directionalLights[ 0 ].direction, eye = normalize( vViewPosition ); float into = max( dot( eye, - sun ), 0.0 ), under = max( - dot( normal, sun ), 0.0 );
+  outgoingLight += diffuseColor.rgb * vec3( 1.30, 1.42, 0.42 ) * directionalLights[ 0 ].color * vLeaf.w * ( 0.10 + 0.20 * under + 0.42 * into * into * into );
+}
+#endif
+#include <opaque_fragment>`);
+  } });
+  leaves.side = THREE.DoubleSide;
+  return leaves;
+}

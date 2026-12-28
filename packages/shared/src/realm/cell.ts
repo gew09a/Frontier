@@ -23,6 +23,7 @@ import { oneOf } from './alone.ts';
 import { grazes, openIn } from './open.ts';
 import { farthest, reachIn } from './outline.ts';
 import { WOODS, treeOf } from './woods.ts';
+import { underGiant } from './giants/index.ts';
 import { wonderPieces } from './wonders.ts';
 import { cellKey, cellOf, planOf, type Clearing, type Place, type PlacedThing, type Planted, type RealmSpawn, type RegionPlan, type SafeSpot } from './plan.ts';
 
@@ -145,7 +146,7 @@ export function realmCell(cx: number, cz: number): RealmCell {
   let trees: readonly ScatterProp[] | null = null;
   const cell: RealmCell = { cx, cz, ...c,
     // Only the server asks who lives here.
-    get spawns() { return everybody ??= neighbourly(outside(cx, cz, [...settledIn(cx, cz), ...openIn(cx, cz, cachedFor)]), cx, cz, cachedFor); },
+    get spawns() { return everybody ??= neighbourly(outside(cx, cz, [...settledIn(cx, cz), ...openIn(cx, cz, cachedFor)]).filter((s) => !underGiant(s.x, s.z)), cx, cz, cachedFor); },
     get scatter() { if (!trees) { trees = grown(cellScatter(cx, cz), cx, cz); if (near.length > 0) trees = trees.filter((t) => !near.some((n) => sq(n.x - t.x) + sq(n.z - t.z) < sq(n.r + t.r))); if (c.planted.length > 0) trees = [...trees, ...c.planted.map(asTree)]; } return trees; } };
   if (cache.size >= KEEP) cache.delete(cache.keys().next().value!);
   cache.set(key, cell);
