@@ -187,7 +187,7 @@ const LATE: Piece = home({
 }, () => spot('am_i_late'));
 
 /** Hedda has a throat, Stig has a bear. Somebody has to be it. */
-const BEAR: Piece = home({
+const BEAR: Piece = south({
   roams: true, id: 'the_bear', title: 'My Father Was the Bear', body: 'folk_trapper', name: 'A Man With a Bear Over His Arm', comes: 'A man is coming towards you with a bear over his arm. It is empty',
   opens: [['I\'m the bear. From the song. I do it at weddings.', 3000], ['They want me to eat the both of them. I said, I can do ONE. I\'ve got a stomach.', 3800], ['My father was the bear. We\'d a very small kitchen.', 3200]],
   goes: 'ROAR! No? Well. Thank you.', left: 'He has said thank you, and is putting it on again.',
@@ -277,7 +277,7 @@ const LEADS: Piece = home({
 }, () => spot('two_leads'));
 
 /** By dark there has to be a verse. */
-const STOOL: Piece = home({
+const STOOL: Piece = south({
   roams: true, id: 'off_a_stool', title: 'He Fell off a Stool', body: 'folk_scholar', name: 'A Ledder, One Line Short', comes: 'A young man is coming towards you with a pencil in his mouth, and beats time on his own leg',
   opens: [['I\'ve to have him dead by six. Somebody\'s uncle.', 3000], ['He fell off a stool. She wants it with a spear, and I\'ve got as far as the stool.', 3800], ['"And then he fell from off the..." You see? It\'s sat there. Look at it.', 3600]],
   goes: 'It rhymes with FOOL! I can\'t give a widow FOOL!', left: 'He has crossed it out. Now it is a chair.',

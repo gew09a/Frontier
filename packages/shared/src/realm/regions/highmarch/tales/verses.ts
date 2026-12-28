@@ -17,10 +17,10 @@ export const VERSES: Readonly<Record<string, TaleDraft>> = {
     calls: 'If they start to hum in thirds, hit the one on the left!',
     wait: 'If they start to hum in thirds, hit the one on the left.',
     done: '"Ran from a dog, verse thirty-eight." That\'s the man who does our roof. And this one\'s only a name, with a line through it. "Skarn, Tam. Held a door. Omitted, no funds."\n\nI don\'t want to hold this pole any more.',
-    goals: [collect(['chorus_man', 'prompter'], 6, 'Verses, unpaid', 'tollgate_tower', 0.5)], pay: { gear: ['neck', 'legs'] },
+    goals: [collect(['chorus_man', 'prompter'], 6, 'Verses, unpaid', 'tollgate_tower', 0.8)], pay: { gear: ['neck', 'legs'] },
   },
   refrain: {
-    level: 23, name: 'Everything Twice', giver: 'lisbet', after: ['good_excuse'], minLevel: 22, hard: true, weight: 1.6,
+    level: 23, name: 'Everything Twice', giver: 'lisbet', after: ['good_excuse', 'what_they_bought'], minLevel: 23, hard: true, weight: 1.6,
     text: 'My uncle Refrain says everything twice. "You\'ll want to pay for that. You\'ll want to pay for that." And he breaks a finger.\n\nHe\'s up at the Tower. I told Dad I\'d say something. And then you came along.',
     calls: 'Don\'t let him start! He can\'t stop in the middle, he never could!',
     wait: 'Don\'t let him start. He can\'t stop in the middle, he never could, so you\'re there all night.',

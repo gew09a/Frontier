@@ -9,7 +9,7 @@ export const PASS: Readonly<Record<string, TaleDraft>> = {
     calls: 'Not the fluffy ones! And don\'t tell Gran! She thinks it\'s a cushion!',
     wait: 'Not the fluffy ones! If I go off that roof with fluffy ones I\'ll never hear the end of it. There\'ll be a verse.',
     done: 'SIX seconds! I went past the chapel window, and somebody inside said "Good morning"!\n\nAnd there was a bit, just before the pigsty, when I wasn\'t thinking about the pigsty. It\'s only this shoulder. Have you got any more thread?',
-    goals: [collect('fledgling', 4, 'Long wing feathers', 'gale_scarp', 0.6)], pay: { gear: ['hands', 'back'] },
+    goals: [collect('fledgling', 4, 'Long wing feathers', 'gale_scarp', 0.85)], pay: { gear: ['hands', 'back'] },
   },
   cannot_sit_there: {
     level: 25, name: 'You Can\'t Sit There', giver: 'dag', after: ['wedding'], minLevel: 24,

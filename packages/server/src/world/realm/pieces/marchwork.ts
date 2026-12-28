@@ -127,7 +127,7 @@ const WRONG: readonly (readonly [string, string])[] = [
 const SINGERS = [['folk_innkeeper', 'Third Verse, First Voice'], ['folk_farmwife', ''], ['folk_smith', '']] as const;
 
 export const THIRD_VERSE: Piece = {
-  id: 'piece:third_verse', title: 'Corrections', get at() { return yard().mid; }, r: 40, hush: 56, get stand() { return on(yard(), 3, 0); }, everyMs: 13 * 60_000,
+  id: 'piece:third_verse', title: 'Corrections', get at() { return yard().mid; }, r: 60, hush: 66, get stand() { return on(yard(), 3, 0); }, everyMs: 13 * 60_000,
   meant: (p) => p.level >= 21 && p.level <= 28 && !p.self.combat && did(p, 'third_verse', 'was_there'),
   begin(zone, run) {
     const l = yard(); run.text = 'Three people are singing, very quietly, and looking up'; run.of = ROCKS;

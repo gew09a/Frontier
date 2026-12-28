@@ -21,11 +21,11 @@ export const FEUD: Readonly<Record<string, TaleDraft>> = {
   },
   better_word: {
     level: 23, name: 'Something to Remember It By', giver: 'esk', ender: 'brannick', after: ['wet_loaf'], minLevel: 21,
-    text: 'You send something with an insult, so he\'s to look at it every day. Seven roof crow\'s feathers, off the Grazings, for that hat.\n\nAnd tell him he couldn\'t find his own feet in the dark.',
+    text: 'You send something with an insult, so he\'s to look at it every day. Five roof crow\'s feathers, off the Grazings, for that hat.\n\nAnd tell him he couldn\'t find his own feet in the dark.',
     calls: '"And you ought to have somebody with you!" What are you smiling at?',
     wait: 'Long ones. If they\'re short he\'ll think that I don\'t mean it.',
-    done: '"You ought to have somebody with you." Was she angry? Was it the kind where she goes red just here?\n\nAnd seven! You send one, in a dead fish, that\'s the custom. I\'ll need to sit down. I\'m going to need a much bigger insult.',
-    goals: [collect('roof_crow', 7, 'Long black feathers', 'upper_grazings', 0.85)], pay: { gear: ['back', 'hands'] },
+    done: '"You ought to have somebody with you." Was she angry? Was it the kind where she goes red just here?\n\nAnd five! You send one, in a dead fish, that\'s the custom. I\'ll need to sit down. I\'m going to need a much bigger insult.',
+    goals: [collect('roof_crow', 5, 'Long black feathers', 'upper_grazings', 0.85)], pay: { gear: ['back', 'hands'] },
   },
   same_nine_cows: {
     level: 23, name: 'The Same Nine Cows', giver: 'ulla', after: ['other_half'], minLevel: 21,

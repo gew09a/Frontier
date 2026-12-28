@@ -13,11 +13,11 @@ export const LESSONS: Readonly<Record<string, TaleDraft>> = {
   },
   notches: {
     level: 22, name: 'Three Notches', giver: 'ottild', classId: 'mage', after: ['ask_the_dead'], minLevel: 21, weight: 1.2,
-    text: 'That cloud\'s got three nicks in its left side. So has the one behind it. And they\'re walking upwind!\n\nLie on your back at the Broch, the Falls and the Upper Grazings. Write down the edges.',
+    text: 'That cloud\'s got three nicks in its left side. So has the one behind it. And they\'re walking upwind!\n\nLie on your back at the Old Wall, on the Gale Scarp and on the Upper Grazings. Write down the edges.',
     calls: 'Only the edges! Everyone always tells me they look like a rabbit!',
     wait: 'On your back. It\'s no good craning, you see what you expect.',
     done: 'Three, and three, and three, always on the left ear. Edge! I meant edge.\n\nThere\'s only one thing I\'ve ever seen marked like that, and it\'s sheep. Somebody up there\'s got a pair of shears.',
-    goals: [{ t: 'explore', area: 'broken_broch', r: 30, label: 'Clouds from the Broch' }, { t: 'explore', area: 'clatter_falls', at: by('clatter_falls', { want: 'flat', within: 40 }), r: 30, label: 'Clouds from the Falls' }, { t: 'explore', area: 'upper_grazings', r: 30, label: 'Clouds from the Grazings' }], pay: { gear: ['weapon', 'offhand'], ilvl: 24 },
+    goals: [{ t: 'explore', area: 'march_wall', r: 34, label: 'Clouds from the Wall' }, { t: 'explore', area: 'gale_scarp', at: by('gale_scarp', { want: 'flat', within: 40 }), r: 34, label: 'Clouds from the Scarp' }, { t: 'explore', area: 'upper_grazings', r: 30, label: 'Clouds from the Grazings' }], pay: { gear: ['weapon', 'offhand'], ilvl: 24 },
   },
   five_hats: {
     level: 23, name: 'Five Hats', giver: 'fenn', classId: 'ranger', after: ['ask_the_dead'], minLevel: 22, weight: 1.2,
