@@ -50,12 +50,12 @@ const hire = (): Worker => new Worker(new URL('./crew.worker.ts', import.meta.ur
 /** Null where there are none to be had. Two of them where the machine has two hands, three where it has more. */
 export function hireCrew(id: DungeonId, plan: () => Plan, helper: (() => Worker) | null = typeof Worker === 'undefined' ? null : hire): Crew | null {
   if (!helper) return null;
-  let failed = false, fields: FieldGoods | null = null; const done = new Map<Job, { pack: Pack; counts: Counts }>(), all: Worker[] = [], many = (typeof navigator === 'undefined' ? 4 : navigator.hardwareConcurrency || 4) > 3 ? 3 : 2;
+  const t0 = performance.now(), ms = (): number => Math.round(performance.now() - t0); let failed = false, heard = 0, fields: FieldGoods | null = null; const done = new Map<Job, { pack: Pack; counts: Counts }>(), all: Worker[] = [], many = (typeof navigator === 'undefined' ? 4 : navigator.hardwareConcurrency || 4) > 3 ? 3 : 2;
   const dismiss = (): void => { for (const w of all.splice(0)) w.terminate(); };
   const quit = (why: unknown): void => { if (failed) return; failed = true; console.warn('the place is built without help:', why); dismiss(); };
   const take = (e: MessageEvent<FromCrew>): void => {
     const m = e.data;
-    if (m.k === 'error') quit(m.why); else if (m.k === 'fields') { fields = m.f; for (const w of all.slice(1)) w.postMessage({ k: 'fields', f: m.f } satisfies ToCrew); } else done.set(m.job, { pack: m.pack, counts: m.counts });
+    if (m.k === 'error') quit(m.why); else if (m.k === 'fields') { fields = m.f; heard = ms(); for (const w of all.slice(1)) w.postMessage({ k: 'fields', f: m.f } satisfies ToCrew); } else done.set(m.job, { pack: m.pack, counts: { ...m.counts, msFields: heard, [`ms ${m.job}`]: ms() } });
   };
   try {
     for (let i = 0; i < many; i++) { const w = helper(); w.onmessage = take; w.onerror = (e) => { quit(e.message); }; all.push(w); }

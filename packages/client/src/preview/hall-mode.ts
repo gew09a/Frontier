@@ -73,7 +73,7 @@ export async function hallScene({ q, scene, camera, renderer }: EnvModeContext):
     if (s.has('lens')) { const [lx, ly, lz] = s.get('lens')!.split(',').map(Number); camera.position.set(lx!, ly!, lz!); camera.lookAt(x, y + 1.3, z); camera.updateMatrixWorld(); env.update(0.1, (clock += 0.1), focus, camera); updateSeeThrough(camera, x, y, z, 1, [], !s.has('was'), 0); cast.visible = true; }
     const t1 = performance.now();
     for (let i = 0; i < 60; i++) env.update(1 / 60, clock += 1 / 60, focus, camera);
-    return { createMs: created, updateMs: +((performance.now() - t1) / 60).toFixed(3) };
+    return { ...(s.has('marks') ? { marks: env.object.userData.counts } : {}), createMs: created, updateMs: +((performance.now() - t1) / 60).toFixed(3) };
   };
   const again = (query: string): object => {
     const extra = look(new URLSearchParams(query));
