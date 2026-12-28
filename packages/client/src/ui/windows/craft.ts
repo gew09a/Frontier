@@ -1,4 +1,5 @@
-import { GOODS, INVENTORY_SIZE, type Profile } from '@frontier/shared';
+import { GRADE_NAMES, TOP_STRENGTH, gradeOf } from '@frontier/shared/frontline';
+import { AT_HOME, GOODS, INVENTORY_SIZE, type Profile } from '@frontier/shared';
 import { OPEN_TRADES, MOST_TRADES, TEACHES, TRADES, firstTeaches, WORK_REACH, cutsFor, handIn, handOf, lineName, madeItem, madeKey, materialOf, patternOf, type MaterialDef, type PatternDef, type TradeId } from '@frontier/shared/crafts';
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
 import { goodIcon, iconClass, itemIcon } from '../icons/index.ts';
@@ -16,6 +17,7 @@ import { createItemCell, itemTip, verdictFor, type ItemCell } from './items.ts';
  */
 export interface CraftWindow extends Part, Dialog { toggle(): void; /** The stores, from the bag. */ stores(): void }
 type Page = TradeId | 'stores';
+const HAND = AT_HOME ? 'hand' : 'rank';
 const FEW_CUTS = 3, MADE_MS = 9000;
 
 export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): CraftWindow {
@@ -46,7 +48,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   for (const b of [make, lay, more, wear]) keepFocusOut(b);
   let all_ = false; more.addEventListener('click', () => { all_ = true; dirty = true; });
 
-  const near = (t: TradeId): number | null => { const me = state.me; if (!me) return null; for (const e of state.entities.values()) if (e.meta.station === t && Math.hypot(e.x - me.x, e.z - me.z) <= WORK_REACH + 0.3) return e.id; return null; };
+  const near = (t: TradeId): number | null => { const me = state.me; if (!me) return null; for (const e of state.entities.values()) if ((AT_HOME ? e.meta.station === t : e.meta.station !== undefined) && Math.hypot(e.x - me.x, e.z - me.z) <= WORK_REACH + 0.3) return e.id; return null; };
   const cells: ItemCell[] = [];
   const cell = (i: number): ItemCell => cells[i] ??= ((): ItemCell => { const c = createItemCell(ui, list, null, 'right', () => 'Click to look at it'); c.el.addEventListener('click', () => { if (page !== 'stores' && c.el.dataset.pattern) { chosen[page] = { ...chosen[page], pattern: c.el.dataset.pattern }; delete chosen[page]!.cut; dirty = true; } }); return c; })();
 
@@ -76,7 +78,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   // ── Pages ──
   const drawTabs = (): void => {
     const mine = state.crafts.now, all: Page[] = [...new Set<Page>([...mine, ...(page === 'stores' ? [] : [page]), 'stores'])];
-    tabs.replaceChildren(...all.map((x) => { const b = h('button', `pick ${x === page ? 'is-on' : ''}`, null, { type: 'button', tabindex: '-1', text: x === 'stores' ? 'Stores' : `${TRADES[x].name}${mine.includes(x) ? `, ${handIn(state.crafts, x)}` : ''}` }); keepFocusOut(b); b.addEventListener('click', () => { page = x; dirty = true; }); return b; }));
+    tabs.replaceChildren(...all.map((x) => { const b = h('button', `pick ${x === page ? 'is-on' : ''}`, null, { type: 'button', tabindex: '-1', text: x === 'stores' ? 'Stores' : `${TRADES[x].name}${mine.includes(x) && AT_HOME ? `, ${handIn(state.crafts, x)}` : ''}` }); keepFocusOut(b); b.addEventListener('click', () => { page = x; dirty = true; }); return b; }));
   };
   const drawOrder = (t: TradeId): void => {
     const open = ordersFor(state.tales, t), o = open[0];
@@ -104,7 +106,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   };
   const drawWork = (t: TradeId): void => {
     const cls = state.classId ?? 'warrior', { p, m, cut, order: o } = pickOf(t), hand = handOf(state.crafts.trades[t] ?? 0), plan = planFor(t), goods = state.inv?.goods ?? {}, all = o ? patternsOf(t, cls, goods).filter((x) => o.goal.patterns.includes(x.id)) : patternsOf(t, cls, goods);
-    handLine(`${TRADES[t].name}, hand ${hand.hand}`); fill.style.width = `${hand.of ? Math.round((hand.into / hand.of) * 100) : 100}%`;
+    handLine(AT_HOME ? `${TRADES[t].name}, hand ${hand.hand}` : `${TRADES[t].name}, as rank ${hand.hand} has it`); fill.style.width = `${hand.of ? Math.round((hand.into / hand.of) * 100) : 100}%`;
     bar.title = hand.of ? `${hand.into} of ${hand.of} to the next` : 'There is nobody better';
     all.forEach((x, i) => { const c = cell(i), mm = x === p ? m : likelyStuff(x, hand.hand, goods), k = x === p ? cut : likelyCut(x, mm, hand.hand, state.inv ?? null, cls); c.set(madeItem(x, mm, k.id, Math.max(hand.hand, mm.needs), state.me?.name ?? '')); c.el.hidden = false; c.el.dataset.pattern = x.id; c.el.classList.toggle('is-chosen', x === p); c.el.classList.toggle('is-new', !state.crafts.made.includes(madeKey(x, mm))); });
     for (let i = all.length; i < cells.length; i++) cells[i]!.el.hidden = true;
@@ -112,16 +114,18 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
     doneLine(`${m.name}: ${once} of ${known.length} made`);
     const found = recipesOf(t, goods); foundLine(`Recipes found: ${found.have} of ${found.of}`); foundEl.title = found.words;
     lay.dataset.sure = ''; lay.textContent = 'Lay this trade down';
-    name(plan.item.name); what(plan.first ? `New to you: teaches ${firstTeaches(m.needs) + (o ? TEACHES.order : 0)}` : o ? `Teaches ${TEACHES.order + TEACHES.again}, because somebody asked` : 'You have made this before. It teaches next to nothing');
+    // Over there everybody has every trade, his rank is his hand, and nothing is learned at the bench.
+    if (!AT_HOME) { lay.hidden = true; bar.hidden = true; doneLine(''); foundLine(''); }
+    name(plan.item.name); what(!AT_HOME ? `${GRADE_NAMES[gradeOf(plan.item.ilvl)]}, strength ${plan.item.ilvl} of ${TOP_STRENGTH}` : plan.first ? `New to you: teaches ${firstTeaches(m.needs) + (o ? TEACHES.order : 0)}` : o ? `Teaches ${TEACHES.order + TEACHES.again}, because somebody asked` : 'You have made this before. It teaches next to nothing');
     // Of what.
     stuff.replaceChildren(...stuffNear(p, hand.hand, goods, m).map((x) => {
       const n = goods[x.id] ?? 0, shut = x.needs > hand.hand, b = h('button', `cell cell--good craft__m ${x === m ? 'is-chosen' : ''} ${shut ? 'is-shut' : ''}`, null, { type: 'button', tabindex: '-1', 'aria-label': x.name });
-      keepFocusOut(b); div(`cell__art ${goodIcon(x.id)}`, b); div('cell__n', b, shut ? `hand ${x.needs}` : String(n));
+      keepFocusOut(b); div(`cell__art ${goodIcon(x.id)}`, b); div('cell__n', b, shut ? `${HAND} ${x.needs}` : String(n));
       b.addEventListener('click', () => { chosen[t] = { ...chosen[t], pattern: p.id, of: x.id }; dirty = true; });
       ui.tips.attach(b, (into) => { materialTip(into, x, n); return true; }, 'top');
       return b;
     }));
-    said(`${m.name}. ${m.good}${plan.next !== null ? ` One item level more from hand ${plan.next}.` : ''}`);
+    said(`${m.name}. ${m.good}${plan.next !== null ? (AT_HOME ? ` One item level more from hand ${plan.next}.` : ` One strength more from rank ${plan.next}.`) : ''}`);
     // What for: by what one wants to do with it.
     const usable = cutsFor(p, forMe(p, cls) ? cls : null), roles = [...new Set(usable.map((x) => x.role))], take = (id: string): void => { chosen[t] = { ...chosen[t], pattern: p.id, of: m.id, cut: id }; dirty = true; };
     aims.hidden = roles.length < 2;
@@ -145,11 +149,11 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   };
   const idOf = (n: string): string => storeIds.find((x) => materialOf(x)!.name === n) ?? '';
   const storeIds = Object.keys(WHERE);
-  function materialTip(into: HTMLElement, m: MaterialDef, n: number): void { delete into.dataset.rarity; tipTitle(into, m.name); tipFacts(into, [`Item level ${m.ilvl} to ${m.ilvl + 2}`, `from hand ${m.needs}`, ...(n ? [`${n} of them`] : [])]); tipText(into, m.desc); tipText(into, m.good); tipText(into, WHERE[m.id] ?? '', 'is-dim'); }
+  function materialTip(into: HTMLElement, m: MaterialDef, n: number): void { delete into.dataset.rarity; tipTitle(into, m.name); tipFacts(into, [AT_HOME ? `Item level ${m.ilvl} to ${m.ilvl + 2}` : `Strength ${m.ilvl}${m.ilvl < TOP_STRENGTH ? ` to ${m.ilvl + 1}` : ''}`, `from ${HAND} ${m.needs}`, ...(n ? [`${n} of them`] : [])]); tipText(into, m.desc); tipText(into, m.good); tipText(into, WHERE[m.id] ?? '', 'is-dim'); }
   const drawStore = (): void => {
     const all = storesOf(state.inv?.goods ?? {});
     store.replaceChildren();
-    if (all.length === 0) { div('craft__empty', store, 'Nothing yet. Red stone in the banks of the Lark, a fallen ash, nettles under a wall: press F, and it is yours. What you take is still there for everybody else.'); return; }
+    if (all.length === 0) { div('craft__empty', store, AT_HOME ? 'Nothing yet. Red stone in the banks of the Lark, a fallen ash, nettles under a wall: press F, and it is yours. What you take is still there for everybody else.' : 'Nothing yet. Dark lumps in the cliffs, wood on the beach, red flax in the grass: press F, and it is yours. The dead of the Vhar have some on them, too.'); return; }
     const grid = div('craft__grid', store);
     for (const { m, n } of all) {
       const r = h('button', 'craft__row', grid, { type: 'button', tabindex: '-1' }); keepFocusOut(r);

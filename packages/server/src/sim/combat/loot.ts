@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { INVENTORY_SIZE, RANGE_TOLERANCE, rollSpoils, rollTable } from '@frontier/shared';
+import { frontSpoils } from '../../world/frontline/gear/spoils.ts';
 import { spoilsBonus } from '../../world/modifiers.ts';
 import { recipesOn } from '../../world/crafts/recipes.ts';
 import { lingers } from '../../world/crafts/gather.ts';
@@ -15,6 +16,10 @@ const EMPTY_CORPSE_MS = 4000;
 
 /** Personal loot: everyone who fought gets their own roll, most of it made for their class. */
 export function rollDrops(zone: Zone, e: EnemyEntity, earners: readonly PlayerEntity[]): void {
+  if (zone.front) {
+    for (const p of earners) { const { items, goods } = frontSpoils(e, p, zone.rng); if (items.length > 0 || Object.keys(goods).length > 0) (e.loot ??= new Map()).set(p.id, { items, coins: 0, goods }); }
+    return;
+  }
   const bonus = spoilsBonus(zone, e);
   for (const p of earners) {
     const more = zone.dungeon?.spoils(e, p), items = more?.instead ? [] : rollTable(e.def.loot, { level: e.level, classId: p.classId, rng: zone.rng, uid: randomUUID, bonus, gear: p.inv.gear });
