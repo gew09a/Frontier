@@ -4,6 +4,9 @@ import { archStones } from '../../kit/places/masonry.ts';
 import { part, type Prop } from '../../kit/prop.ts';
 import { dice, TAU, type Piece } from './common.ts';
 
+import { ARCADE } from '@frontier/shared';
+import { arch } from '../world/gothic.ts';
+
 /** What the house is furnished with: tables that have slid, beds, coffins, a kitchen, a tomb people leave pennies on. */
 const Q = Math.PI / 2;
 const oak: Paint = { c: (f) => (f.g % 5 === 0 ? '#6a5640' : f.g % 3 ? '#4a3c2d' : '#564531'), v: 0.09, top: 0.2, surf: 'timber' }, wetOak: Paint = { c: (f) => (f.g % 4 === 0 ? '#4c4338' : '#393429'), v: 0.09, top: 0.24, surf: 'timber' };
@@ -78,6 +81,19 @@ function twelfth(_v: number, d: Detail): Prop {
   const penny = (): Poly => { const a = q() * TAU, r = Math.sqrt(q()), far = q() > 0.7; return xf(loft([{ y: 0, r: 0.036 }, { y: 0.012, r: 0.036 }], { n: 5 }), { p: far ? [Math.sin(a) * (1.5 + r), 0.005, Math.cos(a) * (2.1 + r)] : [Math.sin(a) * r * 1.05, 1.455 + (1 - r) * 0.05, Math.cos(a) * r * 1.55], r: [far ? 0 : q() * 0.3, 0, q() * 0.3] }); };
   out.push(part(join(...Array.from({ length: 210 }, penny)), copper), part(xf(cloth({ w0: 0.5, w1: 0.46, len: 0.7, cols: 4, rows: 3, pleat: 0.03 }), { p: [1.22, 1.44, 0.6], r: [0, Q, 0] }), linen)); return out;
 }
+/** The arches round the garth, from pier to pier, and here and there a rafter of the roof that lay on them. In the world's metres. */
+function arcade(_v: number, d: Detail): Prop {
+  const q = dice(960), FOOT = 6, SPRING = FOOT + 3.95, TOP = SPRING + 2.35, cut: Poly[] = [], wall: Poly[] = [], wood: Poly[] = [], gone = new Set([4, 9, 10]), n = d ? 4 : 9;
+  ARCADE.forEach(([ax, az], i) => {
+    const [bx, bz] = ARCADE[(i + 1) % ARCADE.length]!, l = Math.hypot(bx - ax, bz - az), turn = Math.atan2(-(bz - az), bx - ax), half = l / 2 - 0.34, rise = 1.75, line = arch(half, rise, n), lay = (p: Poly, x: number, y: number, r = 0): Poly => xf(xf(p, { r: [0, 0, r], p: [x, y, 0] }), { r: [0, turn, 0], p: [(ax + bx) / 2, SPRING, (az + bz) / 2] });
+    // Of those that have come down one stone or two still hold on, left and right.
+    for (let k = 0; k + 1 < line.length; k++) { if (gone.has(i) && k > 1 && k < line.length - (i % 2 ? 3 : 4)) continue; const [x0, y0] = line[k]!, [x1, y1] = line[k + 1]!, w = Math.hypot(x1 - x0, y1 - y0), mx = (x0 + x1) / 2, my = (y0 + y1) / 2; cut.push(lay(block(w + 0.03, 0.34, 0.5, { bev: d ? 0 : 0.03 }), mx, my, Math.atan2(y1 - y0, x1 - x0))); const over = TOP - SPRING - my - 0.12 - (gone.has(i) ? 0.5 + q() * 0.5 : 0); if (over > 0.1) wall.push(lay(block(Math.abs(x1 - x0) + 0.02, over, 0.36, { y0: 0, bev: 0 }), mx, my + 0.12)); }
+    for (const e of [-1, 1]) wall.push(lay(block(0.36, TOP - SPRING - (gone.has(i) ? 0.9 : 0), 0.4, { y0: 0, bev: 0 }), e * (l / 2 - 0.18), 0));
+    if (!gone.has(i)) cut.push(lay(block(l + 0.1, 0.16, 0.62, { bev: d ? 0 : 0.03 }), 0, TOP - SPRING + 0.08));
+    if (!d && !gone.has(i) && q() > 0.3) for (const t of [-0.3, 0.12]) { const long = 2.6 + q() * 1.4; wood.push(lay(xf(block(0.13, 0.17, long, { bev: 0 }), { r: [0.2 + q() * 0.1, (q() - 0.5) * 0.1, 0], p: [0, 0, (i < 4 ? 1 : i < 7 ? 1 : 1) * long * 0.42] }), t * l, TOP - SPRING - 0.1)); }
+  });
+  return [part(join(...cut), trim), part(join(...wall), { ...stone, surf: 'brick' }), ...(wood.length ? [part(join(...wood), wetOak)] : [])];
+}
 /** Strokes on a wall, in fives. He gets to forty, and begins again. */
 function tally(v: number, _d: Detail): Prop {
   const q = dice(v + 950), m: Poly[] = [];
@@ -88,5 +104,5 @@ function tally(v: number, _d: Detail): Prop {
 const two = (build: (v: number, d: Detail) => Prop, more: Partial<Piece> = {}): Piece => ({ build: (v) => build(v, 0), plain: (v) => build(v, 1), bake: true, lod: 26, hide: 90, ...more });
 export const ROOM_PIECES: Readonly<Record<string, Piece>> = {
   abbey_longtable: two(longTable, { variants: 3 }), abbey_cot: two(cot, { variants: 3, bake: false, lod: 16, hide: 60 }), abbey_coffin: two(coffin, { variants: 3, bake: false, lod: 18, hide: 80 }), abbey_pots: two(pots), abbey_cauldron: two(cauldron), abbey_lavabo: two(lavabo),
-  abbey_twelfth: two(twelfth, { lod: 34 }), abbey_tally: { variants: 3, build: (v) => tally(v, 0), bake: true, hide: 40 },
+  abbey_twelfth: two(twelfth, { lod: 34 }), abbey_arcade: two(arcade, { lod: 60, hide: 260 }), abbey_tally: { variants: 3, build: (v) => tally(v, 0), bake: true, hide: 40 },
 };

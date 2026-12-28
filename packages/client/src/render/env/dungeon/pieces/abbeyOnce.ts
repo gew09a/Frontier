@@ -50,6 +50,15 @@ function stairVault(_v: number, d: Detail): Prop {
   // Tallow ends in the corner of every other step.
   const ends: Poly[] = [], lit: Poly[] = []; for (let k = 1; k < line.length; k += 3) { const c = line[k]!, s = k % 2 ? 1.42 : -1.42, h = 0.07 + q() * 0.14; ends.push(xf(block(0.075, h, 0.075, { y0: -0.02, bev: 0 }), { p: [c.p[0] + c.nx * s, c.p[1] + 0.08, c.p[2] + c.nz * s] })); if (k % 2 === 1) lit.push(xf(block(0.045, 0.12, 0.045, { y0: h - 0.02, bev: 0, tx: 0.2, tz: 0.2 }), { p: [c.p[0] + c.nx * s, c.p[1] + 0.08, c.p[2] + c.nz * s] })); } out.push(part(join(...ends), wax), part(join(...lit), flame)); return out;
 }
+/** Two more that climb through the rock: up into the kitchen's fireplace, and out behind the toll. Bare stone, a rib every few metres. */
+const UP_TO_KITCHEN: readonly V3[] = [[-97, 6, -50], [-97.4, 6, -48.6], [-99, 0, -38], [-95.2, -8, -26.2]], UP_TO_TOLL: readonly V3[] = [[-90.4, -10, 19.8], [-86, -4.6, 30], [-91.4, 1.4, 41], [-91, 3, 43.6]];
+function wayVault(way: readonly V3[], R: number, d: Detail): Prop {
+  const line: { p: V3; nx: number; nz: number }[] = []; for (let i = 0; i + 1 < way.length; i++) { const a = way[i]!, b = way[i + 1]!, l = Math.hypot(b[0] - a[0], b[2] - a[2]), n = Math.max(1, Math.round(l / (d ? 3 : 1))); for (let k = 0; k < n + (i + 2 === way.length ? 1 : 0); k++) { const t = k / n; line.push({ p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], nx: -(b[2] - a[2]) / l, nz: (b[0] - a[0]) / l }); } }
+  for (let turn = 0; turn < 3; turn++) { const was = line.map((c) => [c.nx, c.nz, c.p[1]] as const); line.forEach((c, k) => { const a = was[Math.max(0, k - 1)]!, b = was[Math.min(line.length - 1, k + 1)]!, x = a[0] + was[k]![0] * 2 + b[0], z = a[1] + was[k]![1] * 2 + b[1], l = Math.hypot(x, z) || 1; c.nx = x / l; c.nz = z / l; c.p[1] = (a[2] + was[k]![2] * 2 + b[2]) / 4; }); }
+  const M = d ? 6 : 10, at = (k: number, j: number, r = R): V3 => { const c = line[k]!, a = Math.PI * (j / M), s = Math.cos(a) * r, up = 2.7 + Math.sin(a) * (1.75 + r - R) + (d ? 0 : 0.05 * Math.sin(k * 2.3 + j * 1.9)); return [c.p[0] + c.nx * s, c.p[1] + up, c.p[2] + c.nz * s]; };
+  const out: Prop = [part(skin(line.length - 1, M, at, 24, true), stone)]; if (d) return out;
+  const ribs: Poly[] = []; for (let k = 1; k < line.length - 1; k += 5) ribs.push(tube(Array.from({ length: 11 }, (_, j) => at(k, (j / 10) * M, R - 0.09)), [0.17], 5)); out.push(part(join(...ribs), trim)); return out;
+}
 /** The window at the second corner. Behind it is the river. And something hangs there, upright, with a plate at its feet, and turns a little. */
 function stairWindow(_v: number, d: Detail): Prop {
   const w = 1.7, sill = 0.7, spring = 2, deep = 0.75, out: Prop = [];
@@ -122,6 +131,6 @@ const lastHat = (_v: number, d: Detail): Prop => [part(join(loft([{ y: -0.3, r: 
 
 const two = (build: (v: number, d: Detail) => Prop, more: Partial<Piece> = {}): Piece => ({ build: (v) => build(v, 0), plain: (v) => build(v, 1), bake: true, lod: 40, hide: 200, ...more });
 export const ONCE_PIECES: Readonly<Record<string, Piece>> = {
-  abbey_lodge_top: two(lodgeTop, { hide: 60 }), abbey_keys: two(keys, { hide: 50, lod: 20 }), abbey_porter: two(porterChair, { hide: 50, lod: 20 }), abbey_stair_vault: two(stairVault, { hide: 90 }), abbey_stair_window: two(stairWindow, { hide: 90 }),
+  abbey_lodge_top: two(lodgeTop, { hide: 60 }), abbey_keys: two(keys, { hide: 50, lod: 20 }), abbey_porter: two(porterChair, { hide: 50, lod: 20 }), abbey_stair_vault: two(stairVault, { hide: 90 }), abbey_stair_window: two(stairWindow, { hide: 90 }), abbey_vault_kitchen: two((_v, d) => wayVault(UP_TO_KITCHEN, 2.1, d), { hide: 60 }), abbey_vault_toll: two((_v, d) => wayVault(UP_TO_TOLL, 2.3, d), { hide: 60 }),
   abbey_tun: two(greatTun, { hide: 120 }), abbey_stack: { variants: 3, build: (v) => stack(v, 0), plain: (v) => stack(v, 1), bake: false, lod: 16, hide: 70 }, abbey_chandler: two(chandler, { lod: 34, hide: 400 }), abbey_scarecrow: two(scarecrow), abbey_seat: two(abbotChair), abbey_nailed: { build: nailedPlate, bake: true, hide: 40 }, abbey_lasthat: two(lastHat),
 };

@@ -5,7 +5,7 @@ import type { Field } from './field.ts';
 import { footed, lintelTop, wallDeep, wallTop } from './rooms.ts';
 
 /** So thick is a wall behind its face, and so far from it a grid of them is asked. */
-const WALL = 1, CELL = 4, HEAD = 2.5;
+const WALL = 1, CELL = 4, HEAD = 2.5, BESIDE = [[1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]] as const;
 interface Side { ax: number; az: number; ux: number; uz: number; nx: number; nz: number; long: number; /** How thick. */ deep: number; /** What it covers, from below to above. */ lo: number; hi: number }
 
 /**
@@ -21,16 +21,24 @@ export function closedIn(f: Field, g: DungeonGround, roomOf: (id: string) => Roo
     for (let i = Math.floor((Math.min(w.ax, w.bx) - e) / CELL); i <= Math.floor((Math.max(w.ax, w.bx) + e) / CELL); i++) for (let j = Math.floor((Math.min(w.az, w.bz) - e) / CELL); j <= Math.floor((Math.max(w.az, w.bz) + e) / CELL); j++) { const k = i * 8192 + j, list = grid.get(k); if (list) list.push(s); else grid.set(k, [s]); }
   };
   for (const t of g.tiers) { for (const w of footed(t)) if (w.kind === 'wall') put(w, Math.min(w.ya, w.yb) - 0.5, wallTop(w, roomOf(w.room), seed), wallDeep(g.tiers, w)); for (const l of t.lintels) put(l, l.from, lintelTop(l, roomOf(l.room)), 0.9); }
+  /** Ways that climb through several storeys have their vault over the steps, and not where the plan puts the top of the room. */
+  const range = new Map<string, [number, number]>(); for (const t of g.tiers) for (const p of t.pieces) { const e = range.get(p.room) ?? [Infinity, -Infinity], ys = [p.y, p.rise ?? p.ramp?.y ?? p.y]; range.set(p.room, [Math.min(e[0], ...ys), Math.max(e[1], ...ys)]); }
+  const climbs = new Set([...range].filter(([id, [a, b]]) => b - a > 3.5 && (roomOf(id).roof === 'barrel' || roomOf(id).roof === 'vault')).map(([id]) => id));
   return { leans: 0.35, air(world, x, z, thick, out) {
-    const eye = at.y + 1.7, keep = thick + 0.35; let floor = -999, over = Infinity, sheet = 0, room: RoomDef | null = null;
-    for (const t of g.tiers) { const s = t.at(x, z); if (!s) continue; if (s.y > at.y + 1.2) over = Math.min(over, s.y); else if (s.y > floor) { floor = s.y; room = s.room; sheet = t.sheet; } }
+    const eye = at.y + 1.7, keep = thick + 0.35; let floor = -999, over = Infinity, sheet = 0, room: RoomDef | null = null, earth = -999;
+    for (const t of g.tiers) { const s = t.at(x, z); if (!s) continue; if (s.y > at.y + 1.2) { if (t.sheet === 0) earth = s.y; else over = Math.min(over, s.y); } else if (s.y > floor) { floor = s.y; room = s.room; sheet = t.sheet; } }
+    // A dry wall stands out from the bank it holds by as much as somebody's shoulders.
+    if (earth === -999 && room && (room.roof === 'water' || room.roof === 'open')) for (const [dx, dz] of BESIDE) { const s = g.tiers[0]!.at(x + dx, z + dz); if (s && s.y > at.y + 3.2) { out.lo = 1; out.hi = 0; return; } }
+    // Higher ground with nothing below it is ground all the way down: over the edge of a bank the lens goes, into the terrace behind a wall it does not.
+    if (earth > -999) { if (room) over = Math.min(over, earth); else if (earth > at.y + 3.2) { out.lo = 1; out.hi = 0; return; } else floor = earth; }
     let lo: number, hi: number, y = eye;
     if (room && eye - floor < 5) {
       lo = floor + thick; y = Math.max(eye, floor + HEAD);
-      if (room.roof === 'open' || room.roof === 'water') hi = eye + 24; else { hi = Math.max(room.top - thick, floor + HEAD); }
+      if (room.roof === 'open' || room.roof === 'water') hi = eye + 24; else { hi = Math.max((climbs.has(room.id) ? Math.min(room.top, floor + 4.1) : room.top) - thick, floor + HEAD); }
       // Rock may hang lower than the plan says, but never as low as somebody's head.
       let up = y; for (let n = 0; n < 14 && up < hi; n++) { const d = f.at(x, up, z); if (d < keep) break; up += Math.max(0.35, d - keep); } hi = Math.min(hi, Math.max(up, floor + HEAD));
     } else {
+      if (floor > -999 && y < floor + thick) y = floor + thick + 0.4;
       if (f.at(x, y, z) < keep) { for (const d of [1.4, 2.8, 4.5, -0.9]) if (f.at(x, eye + d, z) >= keep) { y = eye + d; break; } if (y === eye) { out.lo = 1; out.hi = 0; return; } }
       hi = y; for (let n = 0; n < 14 && hi < eye + 24; n++) { const d = f.at(x, hi, z); if (d < keep) break; hi += Math.max(0.35, d - keep); }
       lo = y; for (let n = 0; n < 14 && lo > eye - 24; n++) { const d = f.at(x, lo, z); if (d < keep) break; lo -= Math.max(0.35, d - keep); }

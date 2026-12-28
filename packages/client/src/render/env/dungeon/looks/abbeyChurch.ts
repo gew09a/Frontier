@@ -2,7 +2,7 @@ import { mixLay, type Lay } from '../mesh.ts';
 import { dice, rolls, swell } from '../world/dice.ts';
 import type { Box3, V3 } from '../world/field.ts';
 import { ashlar, course, dressed, PANES, pier, pierced, rose, rubble, STONES, trimmed, vault, window, type Opening } from '../world/gothic.ts';
-import { flank, front, hall, steep, timber, tower, type FrontPlan, type HallPlan } from '../world/hall.ts';
+import { flank, front, hall, steep, timber, tower, type FrontPlan, type HallPlan, type TowerWays } from '../world/hall.ts';
 import type { Mason } from '../world/mason.ts';
 import { frontSolid, hallSolid, placed } from '../world/solids.ts';
 import type { Work } from './types.ts';
@@ -21,6 +21,11 @@ const SOUTH: HallPlan = { ...NAVE, aisles: undefined as never, aisle: 11.7, arca
 const WEST: FrontPlan = { wide: 28.6, tower: 5, up: [39, -33], body: 27.5, stone: S, seed: 31, broken: [0.62, 0.7] };
 const AT = { x: -45.8, z: -87.5 } as const, nave = (m: Mason, job: () => void): void => m.at(AT.x, FLOOR, AT.z, -Math.PI / 2, job);
 
+/** Orla's Light stands over a crossing of ways: three go through its foot, the bridge comes in from the library and the gallery goes on, and one board is missing. */
+const LIGHT: TowerWays = { airy: 41.6, doors: [
+  { side: 2, x: 3.1, half: 1.6, sill: 3, spring: 6.4, rise: 1.9 }, { side: 1, x: -2.3, half: 2.2, sill: 3, spring: 6.4, rise: 2.7 }, { side: 3, x: 0, half: 2.35, sill: 4.4, spring: 7.4, rise: 2.7 },
+  { side: 3, x: 0, half: 2.1, sill: 15, spring: 18.2, rise: 2 }, { side: 1, x: 3.2, half: 1.45, sill: 15, spring: 17.8, rise: 1.7 }, { side: 0, x: 1.8, half: 0.85, sill: 15, spring: 17, rise: 0.9 },
+] };
 /** How high a wall still stands along itself: courses that have come loose, one by one. */
 const ragged = (from: number, to: number, x0: number, x1: number, seed: number) => (x: number): number => { const t = Math.max(0, Math.min(1, (x - x0) / (x1 - x0))), y = from + (to - from) * t * t * (3 - 2 * t); return Math.max(0.3, y + 2.6 * (swell(x / 2.3, 1, 3, seed) - 0.5) - 0.7 * Math.floor(3 * dice(Math.round(x * 0.9), 2, seed))); };
 
@@ -97,5 +102,5 @@ export const CHURCH: readonly Work[] = [
   { name: 'west front', paint: 'wet', make: (m) => m.at(-48.7, FLOOR, AT.z - 0.4, -Math.PI / 2, () => front(m, WEST)), solids: [{ solid: placed(frontSolid(WEST), -48.7, FLOOR, AT.z - 0.4, -Math.PI / 2), box: box(-54, 6, -104, -42, 49, -71) }] },
   { name: 'crossing', paint: 'wet', make: (m) => m.at(0, FLOOR, 0, 0, () => crossing(m)) },
   { name: 'choir', paint: 'dry', make: (m) => m.at(0, FLOOR + 0.9, 0, 0, () => choir(m)) },
-  { name: 'Orla\'s Light', paint: 'wet', make: (m) => m.at(-55, 3, -67, -0.158, () => tower(m, 0, 6.35, 12.7, 12.7, 62, S, 19, [0, 11, 21, 32, 41.6])), solids: [{ solid: placed((x, y, z) => Math.max(Math.abs(x) - 6.35, Math.abs(z) - 6.35, y - 40), -55, 3, -67, -0.158), box: box(-63, 0, -75, -47, 60, -59) }] },
+  { name: 'Orla\'s Light', paint: 'wet', make: (m) => m.at(-55, 3, -67, -0.158, () => tower(m, 0, 6.35, 12.7, 12.7, 62, S, 19, [0, 11, 21, 32, 41.6], LIGHT)), solids: [{ solid: placed((x, y, z) => Math.max(Math.abs(x) - 6.35, Math.abs(z) - 6.35, y - 40), -55, 3, -67, -0.158), box: box(-63, 0, -75, -47, 60, -59) }] },
 ];

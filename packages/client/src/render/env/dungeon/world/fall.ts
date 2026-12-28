@@ -35,7 +35,8 @@ void main() {
   if ( there < 0.02 ) discard;
   float low = clamp( 1.0 - ( vAt.y - uFoot ) / uReach, 0.0, 1.0 ), thick = smoothstep( need, 1.0, s );
   vec3 c = mix( uDark, uPale, 0.25 + 0.75 * thick ) * mix( 1.0, 0.82, down ) + uGlow * low * low * ( 0.35 + 0.65 * s ), way = vAt - cameraPosition;
-  gl_FragColor = vec4( mix( c, hazeColour( uFog, way ), hazeOf( way, cameraPosition.y ) * 0.5 ), there * mix( 0.97, 0.5, step( 0.5, vShell ) ) );
+  // Whoever stands under it sees out through it, and not a white sheet.
+  gl_FragColor = vec4( mix( c, hazeColour( uFog, way ), hazeOf( way, cameraPosition.y ) * 0.5 ), there * mix( 0.97, 0.5, step( 0.5, vShell ) ) * mix( 0.07, 1.0, smoothstep( 2.5, 9.0, length( way ) ) ) );
 }`;
 const SPRAY_VERT = /* glsl */`
 attribute vec4 aAt;
@@ -54,7 +55,7 @@ varying float vA, vHigh;
 varying vec3 vAt;
 uniform vec3 uPale, uGlow, uFog;
 ${HAZE_GLSL}
-void main() { float a = smoothstep( 1.0, 0.1, length( vUv ) ) * vA * 0.26; if ( a < 0.004 ) discard; vec3 way = vAt - cameraPosition; gl_FragColor = vec4( mix( uPale * 0.72 + uGlow * exp( - vHigh * 0.2 ), hazeColour( uFog, way ), hazeOf( way, cameraPosition.y ) * 0.5 ), a ); }`;
+void main() { float a = smoothstep( 1.0, 0.1, length( vUv ) ) * vA * 0.26; vec3 way = vAt - cameraPosition; a *= smoothstep( 1.5, 7.0, length( way ) ); if ( a < 0.004 ) discard; gl_FragColor = vec4( mix( uPale * 0.72 + uGlow * exp( - vHigh * 0.2 ), hazeColour( uFog, way ), hazeOf( way, cameraPosition.y ) * 0.5 ), a ); }`;
 const seen = (hex: string): THREE.Color => new THREE.Color().setStyle(hex, THREE.LinearSRGBColorSpace);
 export interface FallView { readonly object: THREE.Group; /** 1 all of it, 0 a few threads. */ full: number; update(fog: THREE.Color): void; dispose(): void }
 export function createFall(p: FallPlan): FallView {

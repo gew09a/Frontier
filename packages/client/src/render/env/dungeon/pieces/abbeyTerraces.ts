@@ -7,7 +7,8 @@ import { dice, type Piece } from './common.ts';
  * The dry walls of the Vines, each in one piece along its whole line. The ground says how high the terrace above it lies and how deep the one below:
  * where a way goes through, or where it has come down of itself, the wall runs out into the slope. In the world's metres, its foot at 0/0/0.
  */
-const STEP = 1.05, noise = (a: number, b: number): number => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
+/** `NEAR`: so far before and behind it the ground is asked. Further off, and a ramp would look like a wall to it. */
+const STEP = 1.05, NEAR = 1.15, noise = (a: number, b: number): number => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
 const face: Paint = { c: (f) => { const q = noise(f.g, 3); return f.ny > 0.75 ? (q > 0.6 ? '#6f7356' : '#7d7a66') : q > 0.82 ? '#8d8672' : q > 0.5 ? '#77715f' : q > 0.2 ? '#6b6556' : '#59564a'; }, v: 0.09, top: 0.1, surf: 'brick' };
 const cope: Paint = { c: (f) => (f.g % 7 === 0 ? '#6d7255' : f.g % 3 ? '#918a76' : '#a19a85'), v: 0.09, top: 0.18, surf: 'stone' };
 
@@ -16,7 +17,7 @@ function terraceWall(i: number, plain = false): Prop {
   const h = (x: number, z: number): number => (g.inside(x, z) ? g.height(x, z) : NaN);
   for (let k = 0; k + 1 < line.length; k++) {
     const [ax, az] = line[k]!, [bx, bz] = line[k + 1]!, l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / (plain ? STEP * 3.4 : STEP))), nx = (bz - az) / l, nz = -(bx - ax) / l, s = nz > 0 ? -1 : 1;
-    for (let j = 0; j < n + (k + 2 === line.length ? 1 : 0); j++) { const t = j / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; at.push({ x, z, nx: nx * s, nz: nz * s, hi: h(x - nx * s * 1.9, z - nz * s * 1.9), lo: h(x + nx * s * 1.9, z + nz * s * 1.9) }); }
+    for (let j = 0; j < n + (k + 2 === line.length ? 1 : 0); j++) { const t = j / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t; at.push({ x, z, nx: nx * s, nz: nz * s, hi: h(x - nx * s * NEAR, z - nz * s * NEAR), lo: h(x + nx * s * NEAR, z + nz * s * NEAR) }); }
   }
   // Where the ground says nothing the last word holds; and no height jumps, for a wall was laid by eye along a string.
   for (const key of ['hi', 'lo'] as const) { let last = at.find((p) => Number.isFinite(p[key]))?.[key] ?? 0; for (const p of at) { if (Number.isFinite(p[key])) last = p[key]; p[key] = last; } for (let turn = 0; turn < 3; turn++) { const was = at.map((p) => p[key]); at.forEach((p, k) => { p[key] = (was[Math.max(0, k - 1)]! + was[k]! * 2 + was[Math.min(at.length - 1, k + 1)]!) / 4; }); } }

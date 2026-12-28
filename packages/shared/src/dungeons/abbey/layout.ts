@@ -1,7 +1,7 @@
 import { LEFT_OF_WAY, RIGHT_OF_WAY, band, ngon, strip } from '../ground.ts';
 import type { CheckpointDef, DeepDef, DungeonDef, FloorPiece, GateDef, Knot3, LandDef, PoolDef, Pt, RoomDef } from '../types.ts';
 import { falling, grown } from './shape.ts';
-import { FALL, MERE_M, RIVER_M, SOUTH, wallLine } from './valley.ts';
+import { FALL, MERE_M, QUAY, RIVER_M, SOUTH, wallLine } from './valley.ts';
 
 /**
  * Saint Orla's, and the valley that went under with it. The valley's slopes and streets are land (valley.ts); what somebody has built
@@ -12,8 +12,8 @@ const room = (id: string, name: string, storey: number, top: number, roof: RoomD
 export const ROOMS: readonly RoomDef[] = [
   room('lodge', 'The Porter\'s Lodge', 1, 57.4, 'timber', 'house', 'steps', 'drip'), room('steps', 'The Fourteen Steps', 1, 58, 'rock', 'crypt', 'steps', 'drip'),
   room('sight', 'First Sight', 1, RIVER_M, 'water', 'open', 'vines', 'river'), room('hatwalk', 'The Hat Walk', 1, RIVER_M, 'water', 'open', 'vines', 'river'), room('vines', 'The Vines', 1, RIVER_M, 'water', 'open', 'vines', 'river'), room('vine_gate', 'The Vine Gate', 1, RIVER_M, 'water', 'open', 'vines', 'river'),
-  room('town', 'Penny Street', 1, RIVER_M, 'water', 'open', 'town', 'town'), room('market', 'The Market', 1, RIVER_M, 'water', 'open', 'town', 'town'), room('loft', 'The Chandler\'s Loft', 2, 15.4, 'timber', 'house', 'town', 'drip'), room('low_street', 'Low Street', 1, RIVER_M, 'water', 'open', 'town', 'water'), room('sump', 'Under First Sight', 1, RIVER_M, 'water', 'open', 'town', 'river'),
-  room('hythe', 'The Hythe', 1, 6, 'water', 'open', 'town', 'water'), room('basin', 'The Hythe', 1, 6, 'water', 'open', 'town', 'water'),
+  room('town', 'Penny Street', 1, RIVER_M, 'water', 'open', 'town', 'town'), room('market', 'The Market', 1, RIVER_M, 'water', 'open', 'town', 'town'), room('loft', 'The Chandler\'s Loft', 2, 12.5, 'timber', 'house', 'town', 'drip'), room('low_street', 'Low Street', 1, RIVER_M, 'water', 'open', 'town', 'water'), room('sump', 'Under First Sight', 1, RIVER_M, 'water', 'open', 'town', 'river'),
+  room('hythe', 'The Hythe', 1, 6, 'water', 'open', 'town', 'water'), room('basin', 'The Basin', 1, 6, 'water', 'open', 'town', 'water'),
   room('causeway', 'The Pilgrims\' Causeway', 1, RIVER_M, 'water', 'open', 'mere', 'mere'), room('halt', 'The Halt', 1, RIVER_M, 'water', 'open', 'mere', 'mere'),
   room('gatehouse', 'The Gatehouse', 1, 11.5, 'vault', 'church', 'abbey', 'hall'), room('court', 'The Almonry Court', 1, 11, 'water', 'open', 'abbey', 'river'), room('washing', 'The Washing House', 1, 12.4, 'timber', 'hall', 'abbey', 'drip'), room('slip', 'The Slip', 1, 8.6, 'open', 'open', 'mere', 'mere'), room('entry', 'The Entry', 1, 10.4, 'open', 'cloister', 'abbey', 'drip'),
   room('cloister', 'The Cloister', 1, 11.6, 'open', 'cloister', 'abbey', 'water'), room('garth', 'The Garth', 1, 11.6, 'water', 'garth', 'abbey', 'water'), room('dorter', 'The Dorter', 1, 13.6, 'timber', 'house', 'abbey', 'drip'),
@@ -41,12 +41,15 @@ export const BASIN: readonly Pt[] = [[55, 23], [84, 21], [86, 38], [84, 55], [58
 const CAUSEWAY: readonly Knot3[] = [[82, 15.4, -0.6], [80.6, 8, -0.6], [79, 0, -0.2], [73, -17, 0.4], [64, -22, 1.2], [54, -20, 1.8], [44, -23, 2.6], [36.6, -31, 3.8], [33, -36.6, 4.4]];
 const CLOISTER: readonly Pt[] = [[-42, -40], [-26, -43], [-11, -42], [-9, -67], [-27, -67], [-41, -70]], GARTH: readonly Pt[] = [[-35, -47], [-18, -49], [-16, -61], [-34, -63]];
 const PIT: readonly Pt[] = [[9, -84], [13, -98], [23, -102], [34, -96], [36, -83], [28, -75], [16, -76]];
-const LAKE: readonly Pt[] = [[-33, -150], [-22, -141], [0, -144], [20, -149], [34, -157], [46, -163], [57, -166], [62, -178], [55, -190], [49, -196], [38, -190], [18, -194], [-4, -196], [-22, -193], [-37, -183], [-31, -167]];
+const LAKE: readonly Pt[] = [[-33, -150], [-22, -141], [0, -144], [20, -149], [34, -157], [46, -163], [56.6, -165], [63, -165], [66.2, -170], [62.6, -178], [55, -190], [49, -196], [38, -190], [18, -194], [-4, -196], [-22, -193], [-37, -183], [-31, -167]];
 
 /** Houses on the rock by the outline of their floor: the drawing side raises their outsides round the same lines. */
-const WASHING: readonly Pt[] = [[-9, -41], [9, -37], [10.2, -54], [7, -60], [-7, -58]], DORTER: readonly Pt[] = [[-57, -64.4], [-46, -65.6], [-46.4, -51], [-44.6, -36], [-54, -33], [-56, -48]],
-  REFECTORY: readonly Pt[] = [[-86, -65], [-61, -67], [-59.4, -49], [-63, -34], [-79, -31], [-88, -46]], KITCHEN: readonly Pt[] = [[-100, -64], [-90, -66], [-90.4, -52], [-94, -48], [-101, -53]],
+const WASHING: readonly Pt[] = [[-9, -41], [9, -37], [10.2, -54], [7, -60], [-7, -58]], DORTER: readonly Pt[] = [[-56.6, -57.6], [-46.2, -57], [-46.4, -51], [-44.6, -36], [-54, -33], [-56, -48]],
+  // A corner of it had to give way when the tower was built.
+  REFECTORY: readonly Pt[] = [[-86, -65], [-65, -66.7], [-64.6, -59.2], [-59.9, -58], [-59.4, -49], [-63, -34], [-79, -31], [-88, -46]], KITCHEN: readonly Pt[] = [[-100, -64], [-90, -66], [-90.4, -52], [-94, -48], [-101, -53]],
   LIBRARY: readonly Pt[] = [[-108.4, -91.4], [-94, -87], [-78, -90], [-76, -106], [-80, -119], [-92, -120], [-95, -127], [-105, -126], [-106, -113]];
+/** What is left of the arcade round the garth: its piers, one after the other. Three of its arches have come down. */
+export const ARCADE: readonly Pt[] = ([[-35.8, -46.1, 4], [-17.1, -48.3, 3], [-15.1, -61.8, 4], [-34.9, -63.9, 4]] as const).flatMap(([x, z, n], i, all) => { const [x2, z2] = all[(i + 1) % 4]!; return Array.from({ length: n }, (_, k): Pt => [Math.round((x + ((x2 - x) * k) / n) * 100) / 100, Math.round((z + ((z2 - z) * k) / n) * 100) / 100]); });
 /** The five lines of dry wall in the Vines. */
 export const ABBEY_WALLS: readonly (readonly Pt[])[] = [1, 2, 3, 4, 5].map(wallLine);
 export const ABBEY_OUTLINES = { WASHING, DORTER, REFECTORY, KITCHEN, LIBRARY, CLOISTER, GARTH, HYTHE } as const;
@@ -57,7 +60,7 @@ const CASK_FLOOR: readonly Pt[] = [[-105.3, -15.3], [-80.7, -15.3], [-80.7, 11.3
 export const LANDS: readonly LandDef[] = [
   SOUTH,
   { room: 'court', y: ROCK_Y, paving: 'cobble', edge: 'wall', outline: [[13, -44], [21, -45], [29, -48], [41, -52], [46, -62], [38, -67], [22, -66.6], [11.6, -68], [11.4, -56]], sides: { 3: 'parapet' }, forms: [{ k: 'rough', amp: 0.1, wave: 6, seed: 5 }] },
-  { room: 'forecourt', y: NAVE_Y, paving: 'pilgrims', edge: 'wall', outline: [[-77, -109], [-64, -113], [-49.4, -109], [-49, -78], [-60, -74.4], [-73, -73.4], [-80, -86]], sides: { 5: 'parapet' }, forms: [{ k: 'rough', amp: 0.08, wave: 7, seed: 9 }] },
+  { room: 'forecourt', y: NAVE_Y, paving: 'pilgrims', edge: 'wall', outline: [[-73.2, -110.3], [-64, -113], [-49.4, -109], [-49, -78], [-60, -74.4], [-73, -73.4], [-79.6, -85.4], [-75.6, -87.6], [-73.4, -105.8]], sides: { 5: 'parapet' }, forms: [{ k: 'rough', amp: 0.08, wave: 7, seed: 9 }] },
 ];
 
 export const FLOORS: readonly FloorPiece[] = [
@@ -84,16 +87,20 @@ export const FLOORS: readonly FloorPiece[] = [
   ...band([[-38.6, -52, 6], [-41.8, -52.2, 6], [-46, -52.6, 8.4], [-48.4, -52.8, 8.4]], 3.4, { room: 'dorter' }), ...grown('dorter', DORTER, 8.4, { paving: 'boards' }),
   // It has slid: the supper stands on a slope that ends in the mere.
   ...grown('refectory', REFECTORY, 6, { ...falling([-73, -56], [-70.6, -32], 1.4), paving: 'flags' }), ...grown('kitchen', KITCHEN, 6, { paving: 'cobble' }), floor('kitchen', strip(-91.6, -58, -85, -58, 3.6), 6),
-  ...band([[-64, -63.4, 6], [-60, -65.4, 6], [-55, -69.6, 6.6], [-48, -71.6, 7.2]], 3.4, { room: 'slype', paving: 'flags' }), ...band([[-38.6, -66.2, 6], [-41.4, -67.8, 6], [-47.4, -71.4, 7.2], [-54.6, -78, 9]], 4.4, { room: 'slype', paving: 'flags' }),
+  ...band([[-66.4, -64.3, 6], [-61.4, -64.9, 6], [-58, -65, 6]], 3, { room: 'slype', paving: 'flags' }), ...band([[-40, -63.4, 6], [-48.6, -63.5, 6], [-52, -64, 6]], 4.2, { room: 'slype', paving: 'flags' }),
+  // Three ways meet under the tower, in what was its first floor before the ground came up.
+  floor('slype', [[-59.92, -69.81], [-49.45, -68.14], [-50.6, -60.93], [-61.07, -62.6]], 6, { paving: 'flags' }), ...band([[-54.9, -67.6, 6], [-54.7, -69, 6], [-54, -73.3, 7.8], [-54.6, -77.6, 9]], 4.4, { room: 'slype', paving: 'flags' }),
   // Outside, round the edge of the rock, fifteen metres over the water at its end.
   ...band([[-71, -77, 9], [-76.8, -74.6, 9], [-88, -70, 12], [-101, -73, 14.3], [-107, -81, 16.6], [-105.6, -88.6, 18], [-104.6, -93, 18]], 5.5, { room: 'day_stair', paving: 'pilgrims', sides: { [RIGHT_OF_WAY]: 'rock', [LEFT_OF_WAY]: 'parapet' } }),
   ...grown('library', LIBRARY, UPPER_Y, { paving: 'boards' }),
-  ...band([[-79, -95.4, 18], [-70, -89, 18], [-64, -78, 18], [-57.6, -70.4, 18]], 4.4, { room: 'night_bridge', tier: HIGH, edge: 'parapet', paving: 'pilgrims' }), floor('light', [[-59.5, -73.2], [-48.8, -71.5], [-50.5, -60.8], [-61.2, -62.5]], UPPER_Y, { tier: HIGH }),
+  ...band([[-79, -95.4, 18], [-70, -89, 18], [-62.5, -82, 18], [-55.4, -76, 18], [-54.2, -72.4, 18]], 4.2, { room: 'night_bridge', tier: HIGH, edge: 'parapet', paving: 'pilgrims' }), floor('light', [[-59.5, -73.2], [-48.8, -71.5], [-50.5, -60.8], [-61.2, -62.5]], UPPER_Y, { tier: HIGH }),
   // What the last masons left hanging: once round the outside, up to under the river. Nobody has cleared it as safe.
-  ...band([[-54, -63, 18], [-54.4, -59, 18], [-63.4, -60.4, 23], [-61.6, -75.8, 32], [-46.6, -73.4, 39.6], [-48.2, -61.8, 45.4], [-49.6, -61.4, 46]], 2.2, { room: 'scaffold', tier: LIGHT, edge: 'open', paving: 'boards' }), floor('scaffold', [[-59.5, -73.2], [-48.8, -71.5], [-50.5, -60.8], [-61.2, -62.5]], 46, { tier: LIGHT, edge: 'parapet' }),
+  ...band([[-54, -62.4, 18], [-54.6, -58, 18.2], [-65.1, -59.6, 23.6], [-62.3, -77.1, 33.2], [-46, -73.3, 42], [-47.3, -65.4, 45.9], [-49.8, -65.8, 46]], 2.2, { room: 'scaffold', tier: LIGHT, edge: 'open', paving: 'boards' }), floor('scaffold', [[-59.5, -73.2], [-48.8, -71.5], [-50.5, -60.8], [-61.2, -62.5]], 46, { tier: LIGHT, edge: 'parapet' }),
   // Over the choir's heads, and at the end nothing.
-  floor('gallery', [[-51.4, -74.6], [-51.4, -69], [-27, -68.4], [-27, -72.8]], UPPER_Y, { tier: HIGH, sides: { 3: 'parapet' } }), floor('gallery', [[-27, -72.8], [-27, -68.4], [-2, -69.4], [-2, -74]], UPPER_Y, { tier: HIGH, sides: { 3: 'parapet' } }), floor('gallery', [[-2, -74], [-2, -69.4], [10, -69.5], [10, -73.9]], UPPER_Y, { tier: HIGH, edge: 'open' }),
-  floor('door', strip(-50.6, -88, -44.6, -88, 6.4), NAVE_Y), ...grown('nave', [[-46.6, -99], [-46, -76], [-27, -75.6], [-27, -74], [-1.6, -74.8], [-1.4, -103], [-26, -102], [-26, -99.4]], NAVE_Y, { paving: 'church' }),
+  // Past the foot of the west tower it is narrow; then it widens, and on the left hand lies the nave.
+  ...band([[-50.4, -69, 18], [-47.8, -69.3, 18], [-44.8, -70.5, 18]], 2.8, { room: 'gallery', tier: HIGH }), floor('gallery', [[-45.6, -72], [-45.6, -69.1], [-38.4, -69.1], [-38.4, -72]], UPPER_Y, { tier: HIGH }),
+  floor('gallery', [[-38.4, -75.1], [-38.4, -69.1], [-23.9, -69.1], [-23.9, -75.1]], UPPER_Y, { tier: HIGH, sides: { 3: 'parapet' } }), floor('gallery', [[-23.9, -73.9], [-23.9, -69.1], [-2, -69.3], [-2, -73.9]], UPPER_Y, { tier: HIGH, sides: { 3: 'parapet' } }), floor('gallery', [[-2, -73.9], [-2, -69.3], [10, -69.5], [10, -73.9]], UPPER_Y, { tier: HIGH, edge: 'open' }),
+  floor('door', strip(-50.6, -88, -44.6, -88, 6.4), NAVE_Y), ...grown('nave', [[-46.6, -97.2], [-46.2, -78.9], [-38.5, -78.9], [-38.5, -76.1], [-23.9, -76.1], [-23.9, -74.8], [-1.6, -74.8], [-1.4, -102.2], [-23.9, -102.2], [-23.9, -98.9], [-38.5, -98.9], [-38.5, -97.2]], NAVE_Y, { paving: 'church' }),
   floor('screen', strip(-3, -88.6, 2.6, -88.6, 6), NAVE_Y), floor('screen', strip(-3, -98.6, 2.6, -98.6, 3.4), NAVE_Y), floor('screen', strip(-3, -79, 2.6, -79, 3.4), NAVE_Y),
   ...grown('crossing', [[1.2, -110], [22, -113], [41, -110.6], [44, -90], [43, -71.6], [30, -69.4], [10, -69.4], [1.2, -73]], NAVE_Y, { paving: 'church', sides: { 5: 'parapet', 6: 'parapet' } }),
   floor('crossing', [[10, -73.9], [10, -69.5], [38, -70.7], [38, -75]], UPPER_Y, { ...falling([10, -72], [37.4, -73], NAVE_Y), edge: 'parapet', paving: 'church' }),
@@ -101,12 +108,12 @@ export const FLOORS: readonly FloorPiece[] = [
   floor('choir', [[42.2, -101], [42.2, -84], [46.6, -84], [46.6, -101]], NAVE_Y, falling([43.6, -92], [46.4, -92], 9.9)), ...grown('choir', [[46.4, -103], [58, -106], [67, -103], [69, -93], [62, -87], [46.4, -83]], 9.9, { paving: 'church' }),
   floor('reliquary', strip(66.6, -98.6, 76, -101, 2.8), 9.9), ...grown('reliquary', [[74, -106], [82, -108], [86, -101], [81, -95], [74, -97]], 9.9, { edge: 'rock' }),
   // Behind Tallow Lane, under a roof one gets to only over the lowest wall of the Vines: the one dry room in town.
-  floor('loft', [[8.9, 66.2], [13.5, 66.2], [13.5, 74.4], [8.9, 74.4]], 9.2, { tier: ROOFS, paving: 'boards' }), floor('loft', [[10.1, 74.4], [12.3, 74.4], [12.3, 77.6], [10.1, 77.6]], 9.2, { tier: ROOFS, edge: 'open', paving: 'boards' }), floor('vines', [[10.3, 76.8], [12.1, 76.8], [12.1, 79.6], [10.3, 79.6]], 13.4, { edge: 'open', paving: 'boards' }),
+  floor('loft', [[9.5, 66.2], [12.9, 66.2], [12.9, 74.4], [9.5, 74.4]], 9.2, { tier: ROOFS, paving: 'boards' }), floor('loft', [[10.1, 74.4], [12.3, 74.4], [12.3, 77.6], [10.1, 77.6]], 9.2, { tier: ROOFS, edge: 'open', paving: 'boards' }), floor('vines', [[10.3, 76.8], [12.1, 76.8], [12.1, 79.6], [10.3, 79.6]], 13.4, { edge: 'open', paving: 'boards' }),
   // ── Below ──
-  ...band([[-96, -54, 6], [-97.4, -48.6, 6], [-99, -38, 0], [-94, -22.4, -10]], 4, { room: 'kitchen_stair', tier: UNDER }), ...grown('cellar', CASK_FLOOR, CELLAR_Y, { paving: 'cobble' }),
+  ...band([[-96, -54, 6], [-97.4, -48.6, 6], [-99, -38, 0], [-94.2, -23, -10], [-93.6, -20.6, -10]], 4, { room: 'kitchen_stair', tier: UNDER }), ...grown('cellar', CASK_FLOOR, CELLAR_Y, { paving: 'cobble' }),
   // Round it, behind the casks, one can walk all the way.
-  ...([[[-111, -15.3], [-110, -23], [-100, -27], [-84, -24], [-76.2, -15.3]], [[-80.7, -15.3], [-76.2, -15.3], [-75, -14], [-73, 7], [-76, 11.3], [-80.7, 11.3]], [[-76, 11.3], [-80, 17], [-92, 21], [-106, 16], [-108.1, 11.3]], [[-111, -15.3], [-105.3, -15.3], [-105.3, 11.3], [-108.1, 11.3], [-113, 0]]] as const).flatMap((o) => grown('casks', o, CELLAR_Y, { paving: 'cobble' })),
-  ...band([[-91, 18.4, -10], [-86, 30, -4.6], [-91.4, 41, 1.4], [-89.9, 51, 7.7], [-89.9, 53.4, 8]], 4.4, { room: 'vintners', tier: UNDER }),
+  ...([[[-111, -15.3], [-110, -20.6], [-98.4, -22], [-90, -22], [-83, -20.8], [-75, -15.3]], [[-80.7, -15.3], [-75, -15.3], [-70.8, -9], [-70, 4], [-74, 11.3], [-80.7, 11.3]], [[-74, 11.3], [-80, 17], [-92, 21], [-106, 16], [-108.1, 11.3]], [[-111, -15.3], [-105.3, -15.3], [-105.3, 11.3], [-108.1, 11.3], [-113, 0]]] as const).flatMap((o) => grown('casks', o, CELLAR_Y, { paving: 'cobble' })),
+  ...band([[-91, 18.4, -10], [-86, 30, -4.6], [-91.4, 41, 1.4], [-89.9, 51, 7.7], [-89.9, 52.4, 8]], 4.4, { room: 'vintners', tier: UNDER }),
   ...band([[-35, -96.6, 9], [-35.4, -101, 9], [-37, -111, 5.6], [-31, -120, 3], [-33, -130.4, 0], [-33, -133.4, 0]], 5, { room: 'crypt_stair', edge: 'rock' }),
   // Terraces of the dead round a lake. The lights end where the abbey stopped burying.
   ...grown('rows', [[-46, -132], [-24, -131], [-22, -141], [-33, -150], [-48, -148]], 0, { edge: 'rock' }), ...grown('rows', [[-48, -148], [-33, -150], [-31, -167], [-37, -183], [-51, -177], [-56, -162]], 0, { ...falling([-40, -149], [-44, -180], -3.6), edge: 'rock' }),
@@ -130,14 +137,16 @@ export const GATES: readonly GateDef[] = [
   { id: 'rood_middle', kind: 'portcullis', x: -0.1, z: -88.6, yaw: Q, w: 6, h: 5.6, open: true }, { id: 'rood_north', kind: 'portcullis', x: -0.1, z: -98.6, yaw: Q, w: 3.4, h: 5, open: true }, { id: 'rood_south', kind: 'portcullis', x: -0.1, z: -79, yaw: Q, w: 3.4, h: 5, open: true },
   { id: 'crypt_gate', kind: 'bars', x: -35.8, z: -103.4, yaw: 0.1, w: 5, h: 4 }, { id: 'reliquary', kind: 'secret', x: 71.4, z: -99.8, yaw: Q - 0.24, w: 2.8, h: 3.4 }, { id: 'sluice', kind: 'great_door', x: 41.4, z: -124, yaw: -0.7, w: 6.5, h: 5, tier: UNDER },
   // Nobody dives seventeen metres to a bell, and nobody into the saint's lake: all round, while they are full.
-  ...deepAlong('pit_water', PIT, [0, 1, 2, 3, 4, 5, 6]), ...deepAlong('lake_water', LAKE, [0, 1, 2, 3, 4, 9, 10, 11, 12, 13, 14, 15]),
+  ...deepAlong('pit_water', PIT, [0, 1, 2, 3, 4, 5, 6]), ...deepAlong('lake_water', LAKE, [0, 1, 2, 3, 4, 11, 12, 13, 14, 15, 16, 17]),
 ];
 const named = (start: string): string[] => GATES.filter((g) => g.id.startsWith(start)).map((g) => g.id);
 export const PIT_WATER = named('pit_water'), LAKE_WATER = named('lake_water');
 
+/** As far as the edge of the quay, and not a step further. */
+const LOW_WATER = QUAY.slice(0, 9).flatMap(([x, z], i, all): (readonly Pt[])[] => { const next = all[i + 1]; return next ? [[[next[0], 27], [x, 27], [x, z], [next[0], next[1]]]] : []; });
 export const POOLS: readonly PoolDef[] = [
   { id: 'hythe', shapes: [BASIN, HYTHE], levels: { high: -0.2, drawn: -0.8, surge: -0.14, low: -1.2 }, start: 'high', look: 'river' },
-  { id: 'low_street', shapes: [[[-50, 26], [46, 22], [46, -6], [-50, -6]]], levels: { high: -0.55, low: -1.4 }, start: 'high', look: 'river' },
+  { id: 'low_street', shapes: LOW_WATER, levels: { high: -0.55, low: -1.4 }, start: 'high', look: 'river' },
   { id: 'refectory', shapes: [[[-90, -48], [-56, -50], [-60, -28], [-82, -28]]], levels: { high: 2.5 }, start: 'high', look: 'dark' }, { id: 'garth', shapes: [GARTH], levels: { high: 4.55 }, start: 'high', look: 'river' },
   { id: 'cellar', shapes: [[[-114, -28], [-72, -28], [-72, 22], [-114, 22]]], levels: { high: CELLAR_Y + 0.45 }, start: 'high', look: 'wine' },
   { id: 'crypt', shapes: [LAKE, [[56, -174], [72, -166], [69, -150], [61, -150]]], levels: { high: -8, low: -13.8 }, start: 'high', look: 'dark' },

@@ -1,5 +1,5 @@
 import type { PropDef } from '../types.ts';
-import { BED_Y, BELL } from './layout.ts';
+import { ARCADE, BED_Y, BELL } from './layout.ts';
 import { FALL, STREETS, wallLine } from './valley.ts';
 
 /** What stands in the valley. Houses, shelves and tombs are cover; the rest is what people have left standing when the bell rang. */
@@ -10,6 +10,8 @@ const Q = Math.PI / 2, HIGH = 'high';
 // ── First Sight ──
 put('abbey_cross', 56.4, 83.2, -0.5); put('candles', 55.6, 84.6, 0); put('candles', 57.6, 84.4, 0, { v: 1 }); put('bench', 58, 100, 0.2);
 put('abbey_hats', 58.4, 93.6, 3.0, { v: 0 }); put('abbey_hats', 62.6, 92.8, 3.2, { v: 0 }); put('abbey_hats', 55.4, 91.4, 0.4, { v: 1 }); put('abbey_hats', 60.4, 90.6, 2, { v: 1 });
+// Whoever leaned over up there to look lost his hat all the same. Down here they lie, and with them what has come off the nose of rock itself.
+for (const [x, z, a, v] of [[43.6, 79.4, 0.3, 0], [46, 83.6, 2.1, 1], [41.4, 86.8, 1.2, 0], [47.6, 90.4, 0.8, 1], [38.4, 82.4, 2.8, 1], [43, 93.2, 0.2, 0], [34.6, 90, 1.7, 1]] as const) put('abbey_hats', x, z, a, { v, soft: true }); for (const [x, z, a, k] of [[40.6, 78, 0.4, 'rubble_big'], [44.8, 88, 1.3, 'rubble_big'], [36.4, 87.2, 2.2, 'rubble'], [40, 97.4, 0.9, 'rubble_big'], [32.4, 96, 2.9, 'rubble'], [44.4, 101.6, 1.9, 'rubble_big'], [36, 111, 0.6, 'rubble'], [49, 107.4, 2.5, 'rubble_big'], [41, 122.6, 1.1, 'rubble']] as const) put(k, x, z, a); put('bench', 38.6, 91.6, 0.7);
 // The porter's lodge: forty keys, a fire, and his chair before it.
 put('hearth', 83, 126.9, 0.1); put('abbey_porter', 84.6, 129.2, 2.9); put('abbey_keys', 84.4, 135.3, Math.PI + 0.12, { lift: 1.7 }); put('table', 81.2, 133.4, 0.1); put('candles', 81.6, 133.4, 0, { lift: 0.9 }); put('candles', 88, 128, 0, { v: 1 }); put('sign', 88.6, 129.4, -Q, { lift: 1.6 }); put('lamp', 95, 129.4, 0, { lift: 2 }); put('lamp', 103.6, 121, -Q, { lift: 2 });
 
@@ -21,7 +23,7 @@ for (let i = 0; i < 5; i++) {
   const lo = wallLine(i), hi = wallLine(i + 1), at = (l: typeof lo, x: number): number => { for (let k = 0; k + 1 < l.length; k++) { const [ax, az] = l[k]!, [bx, bz] = l[k + 1]!; if ((x - ax) * (x - bx) <= 0) return az + ((bz - az) * (x - ax)) / (bx - ax || 1); } return l.at(-1)![1]; };
   for (const share of i === 0 ? [0.2, 0.44, 0.7] : [0.3, 0.68]) for (let x = 12; x > -98; x -= 5.2) { const z = at(hi, x) + (at(lo, x) - at(hi, x)) * share, z2 = at(hi, x - 4) + (at(lo, x - 4) - at(hi, x - 4)) * share; if (at(lo, x) - at(hi, x) < 6.5 && share > 0.5) continue; if (clear(x, z) && clear(x - 2.5, z) && clear(x + 2.5, z)) put('abbey_vines', x, z, Math.atan2(z2 - z, 4), { soft: true, v: Math.abs(Math.round(x * 3 + i * 7)) % 6 }); }
 }
-put('abbey_press', -40, 101.6, 0.04); put('abbey_scarecrow', -35.6, 125.8, 2.7); put('barrel', -29.4, 103.4); put('barrel', -28.6, 102.6, 1); put('crate', -30.4, 104, 0.4); put('abbey_lamp', -50, 104.4, 0.3, { v: 1 }); put('abbey_lamp', -66, 98, 1.2); put('abbey_lamp', 6, 125, 2, { v: 2 }); put('abbey_lamp', -84, 55, 0.4); put('abbey_lamp', -70, 57, 2.6, { v: 1 });
+put('abbey_press', -40, 101.6, 0.04); put('abbey_screwpost', -30.6, 101.2); put('abbey_scarecrow', -35.6, 125.8, 2.7); put('barrel', -29.4, 103.4); put('barrel', -28.6, 102.6, 1); put('crate', -30.4, 104, 0.4); put('abbey_lamp', -50, 104.4, 0.3, { v: 1 }); put('abbey_lamp', -66, 98, 1.2); put('abbey_lamp', 6, 125, 2, { v: 2 }); put('abbey_lamp', -84, 55, 0.4); put('abbey_lamp', -70, 57, 2.6, { v: 1 });
 
 // ── The town: wall to wall along three streets, none as wide as the next ──
 /** x, z, which of the six, yaw, wash. */
@@ -55,28 +57,30 @@ put('abbey_halt', 64.4, -26.6, 0.1); put('abbey_lasthat', 40.4, -22.2, 0.6); put
 // ── On the rock ──
 for (const [x, z, a, v] of [[37, -56, 0.4, 0], [39.6, -58.4, 0.7, 1], [35.4, -59.4, 0.2, 2], [33, -62, 1.2, 0]] as const) put('abbey_lead', x, z, a, { v });
 put('abbey_lamp', 18, -47.4, 0.5); put('abbey_lamp', 27.6, -64.6, 3.4, { v: 2 }); put('abbey_barrow', 14.6, -58.6, 0.1); put('abbey_barrow', 16.4, -60.6, 0.5, { v: 2 });
-put('abbey_sewing', 0.4, -47.4, 0.06); put('abbey_sewing', -0.6, -55, 3.1); put('abbey_board', 3.6, -40.8, -0.55); put('abbey_ready', -4.6, -42.8, 0.2); put('abbey_ready', 7.2, -47.6, 1.4); put('abbey_lead', -6.6, -46.6, 1.5); put('abbey_barrow', 5.6, -44, 0.3, { v: 1 }); put('abbey_worklamp', 0.4, -47.4); put('abbey_sheets', -4.4, -47, 1.45, { v: 0 }); put('abbey_sheets', 5.4, -46.4, 1.62, { v: 1 }); put('abbey_sheets', 3.6, -56.4, 0.2, { v: 0 }); put('abbey_boots', -6.8, -54.6, 1.5); put('abbey_boots', -3.6, -57.2, 0.08, { v: 1 });
-for (const [x, z] of [[-31, -45], [-26, -45.6], [-21, -46.4], [-14.8, -52], [-14, -58], [-20, -64], [-27, -65], [-33, -65.6], [-38, -60], [-38.4, -54], [-38, -48]] as const) put('arcade_pier', x, z);
+put('abbey_sewing', 0.4, -47.4, 0.06); put('abbey_sewing', -0.6, -55, 3.1); put('abbey_board', 3.6, -40.8, -0.55); put('abbey_ready', -4.6, -42.8, 0.2); put('abbey_ready', 7.2, -47.6, 1.4); put('abbey_lead', -6.6, -46.6, 1.5); put('abbey_barrow', 5.6, -44, 0.3, { v: 1 }); put('abbey_worklamp', 0.4, -47.4); put('abbey_sheets', -4.4, -47, 1.45, { v: 0 }); put('abbey_sheets', 7.4, -44, 1.62, { v: 1 }); put('abbey_sheets', 3.6, -56.4, 0.2, { v: 0 }); put('abbey_boots', -6.8, -54.6, 1.5); put('abbey_boots', -3.6, -57.2, 0.08, { v: 1 });
+for (const [x, z] of ARCADE) put('arcade_pier', x, z, 0, { s: 0.8 });
 put('tree_dead', -26, -55, 0.4); put('statue_broken', -19.8, -56.8, 0.4);
 // The dorter: beds along both walls.
-for (let k = 0; k < 41; k++) { const left = k % 2 === 0, z = -62.6 + Math.floor(k / 2) * 1.36, w = z < -48 ? [-55.6 - (z + 62.6) * 0.02, -47.4] : [-55 + (z + 48) * 0.12, -46.8 + (z + 48) * 0.1]; put('abbey_cot', Math.round((left ? w[0]! + 1.2 : w[1]! - 1.2) * 10) / 10, Math.round(z * 10) / 10, left ? Q : -Q, { v: k === 9 ? 2 : k % 2, soft: true }); }
+for (let k = 0; k < 41; k++) { const left = k % 2 === 0, z = -56 + Math.floor(k / 2) * 1.05, w = z < -48 ? [-56.4 + (z + 57.6) * 0.04, -46.3] : [-55.9 + (z + 48) * 0.12, -46.1 + (z + 48) * 0.12]; put('abbey_cot', Math.round((left ? w[0]! + 1.2 : w[1]! - 1.2) * 10) / 10, Math.round(z * 100) / 100, left ? Q : -Q, { v: k === 9 ? 2 : k % 2, soft: true }); }
 put('table', -81.6, -62.6, 0.08); put('abbey_nailed', -76.2, -58.9, 0, { lift: 0.88, soft: true }); for (const [x, z, a, v] of [[-76, -59.4, 0.04, 0], [-68, -60.2, 0.03, 0], [-76.4, -53.6, 0.07, 1], [-68, -53, -0.1, 1], [-74.6, -46.4, 0.24, 2], [-67, -44.2, -0.3, 2], [-71.4, -38, 0.5, 2]] as const) put('abbey_longtable', x, z, a, { v }); put('abbey_pots', -95.6, -52.6, 1.5, { lift: 3.4, soft: true }); put('abbey_cauldron', -97, -61); put('table', -94.4, -60.4, 1.4); put('barrel', -99.4, -52.6); put('crate', -98.2, -51.8, 0.3); put('abbey_lavabo', -26.6, -42.9, 0.06); put('chandelier', -74, -53, 0, { lift: 6 }); put('hearth', -99, -58, Q);
 for (const [x, z, a] of [[-104.4, -98, Q], [-104, -106, Q], [-79.4, -112, -Q], [-96, -115, 0.4], [-85.6, -106.6, 0.3], [-97.6, -103.6, -0.4], [-92, -94.6, 0.1]] as const) put('bookcase', x, z, a);
 for (const [x, z, a, y] of [[-91, -92, 0.1, 6], [-90, -98, -0.16, 9.4], [-92, -104, 0.2, 7], [-91, -110, -0.08, 11], [-90, -95, 0.5, 13], [-92, -101, -0.5, 15.6], [-91, -107, 0.3, 14], [-88, -99, 1.4, 11.6], [-95, -105, 1.7, 8.4], [-91, -98, 0.7, 19], [-92, -106, -0.6, 18]] as const) put('abbey_pages', x, z, a, { soft: true, lift: y, s: 1.9 });
 put('lectern', -91, -112); put('candle_stand', -88, -111.6); put('candle_stand', -94, -111.6); put('chandelier', -91, -102, 0, { lift: 8, s: 1.6 }); for (const [x, z] of [[-98, -97], [-84, -97.6], [-99.6, -110], [-84, -112.4]] as const) { put('desk', x, z, 0.2); put('candles', x + 0.4, z, 0, { lift: 1.2, v: 2 }); }
 for (let i = 0; i < 7; i++) for (const z of [-81.2, -93.8]) put('abbey_pier', -45.8 + 7.3 * i, z); for (const [x, z] of [[2.6, -94.4], [2.6, -80.6], [42, -94.6], [42.4, -80]] as const) put('abbey_pier_great', x, z);
 // Coffins, forty of them, on trestles along the walls; the choir between.
-for (let k = 0; k < 40; k++) { const north = k % 2 === 0, x = -43.4 + Math.floor(k / 2) * 2.06, z = north ? (x < -23 ? -97.9 : -100.2) : (x < -23 ? -76.6 : -75.6); if (north && x > -39 && x < -32) continue; put('abbey_coffin', Math.round(x * 10) / 10, z, north ? 0 : Math.PI, { v: k % 3, soft: true }); } for (const x of [-27.6, -20, -12.6]) { put('stall', x, -92.6, 0); put('stall', x, -83, Math.PI); }
+for (let k = 0; k < 40; k++) { const north = k % 2 === 0, i = Math.floor(k / 2), before = north && i < 3, x = before ? -22 + 1.75 * i : -37 + 1.78 * i, z = before ? -98.5 : north ? (x < -23.9 ? -97.8 : -101.1) : x < -23.9 ? -77.2 : -75.9; put('abbey_coffin', Math.round(x * 10) / 10, z, north ? 0 : Math.PI, { v: k % 3, soft: true }); } for (const x of [-27.6, -20, -12.6]) { put('stall', x, -92.6, 0); put('stall', x, -83, Math.PI); }
+// What the masons left standing in the way: the church's buttresses in the walk of the cloister, the feet of its towers in nave and forecourt, two heaps of what was its roof.
+for (const x of [-38.5, -31.2, -23.9, -16.6]) put('abbey_buttress', x, -66.95); for (const [x, z] of [[-41.05, -79.7], [-41.05, -96.5], [-50.3, -101.5], [-50.3, -98.1], [-50.3, -79.4]] as const) put('abbey_towerfoot', x, z); put('abbey_heap', 39.6, -106.6); put('abbey_heap', 6, -107);
 put('font', -42.4, -88.4); put('lectern', -5.4, -88.6, -Q); put('chandelier', -14, -88, 0, { lift: 13, s: 1.9 }); put('chandelier', -32, -88, 0, { lift: 12, s: 1.8 }); for (const x of [-34.8, -20.2, -5.6]) { put('candle_stand', x, -94.6); put('candle_stand', x, -80.4); }
 put('bell', BELL.x, BELL.z); put('bell_frame', BELL.x, BELL.z, 0.35); put('abbey_seat', 31.4, -80.2, -2.27); put('altar', 61, -95.4, -Q); put('candle_stand', 60, -98); put('candle_stand', 60.4, -92.6); put('stall', 52, -102.4, 0); put('stall', 52, -85.6, Math.PI);
 put('sarcophagus', 82, -103, 0.4, { s: 0.8 }); put('plinth', 80, -98.6); put('candles', 78, -104.6, 0); put('candles', 83.6, -99.4, 0, { v: 1 });
-put('lamp', -51, -66.4, Q, { lift: 2.6, tier: HIGH }); put('candle_stand', -40, -69.4, 0, { tier: HIGH }); put('candle_stand', -14, -70, 0, { tier: HIGH });
+put('lamp', -51, -66.4, Q, { lift: 2.6, tier: HIGH }); put('candle_stand', -36, -69.8, 0, { tier: HIGH }); put('candle_stand', -14, -70, 0, { tier: HIGH });
 
 // ── Below ──
 for (const [x, z, a] of [[-99, -11.8, 0], [-87, -11.8, 0], [-99, 7.8, Math.PI], [-87, 7.8, Math.PI]] as const) put('barrel_rack', x, z, a); for (const [x, z] of [[-96.6, -6.8], [-96.6, 2.8], [-88, -6.8], [-88, 2.8]] as const) put('low_pillar', x, z);
 // Casks to the vault, on all four sides, with a gap for each door and one for the Great Tun.
 for (const [x, z, a] of [[-102.4, -15.4, 0], [-98.8, -15.4, 0], [-89.2, -15.4, 0], [-84.8, -15.4, 0], [-103.3, 11.4, Math.PI], [-99.4, 11.4, Math.PI], [-95.8, 11.4, Math.PI], [-86.2, 11.4, Math.PI], [-82.4, 11.4, Math.PI], ...[-12, -7.6, -3.2, 1.2, 5.6, 9.2].map((z) => [-105.4, z, Q] as const), ...[-12.2, -8, 4.1, 8.4].map((z) => [-80.6, z, -Q] as const)] as const) put('abbey_stack', x, z, a, { v: Math.abs(Math.round(x + z)) % 3 });
-put('abbey_tun_front', -82.2, -2); for (const [x, z, a] of [[-107.4, -20, 0.5], [-84.4, -20.6, -0.6], [-78.4, 13.6, 2.4], [-104.6, 15, 2.8]] as const) put('barrel_rack', x, z, a); put('barrel', -92.6, 15.6); put('barrel', -97.6, -21.4, 1);
+put('abbey_tun_front', -82.2, -2); put('abbey_tun_back', -78.4, -2.2); for (const [x, z, a] of [[-107.4, -20, 0.5], [-84.4, -20.6, -0.6], [-78.4, 13.6, 2.4], [-104.6, 15, 2.8]] as const) put('barrel_rack', x, z, a); put('barrel', -92.6, 15.6); put('barrel', -97.6, -21.4, 1);
 // The Quiet Rows. Beds hewn from the floor, heads to the rock and heads to the lake, a broad walk between them; what holds the rock up stands on
 // the side of the water, and in each of these stones somebody keeps three candles. Where the lights end the beds are empty.
 const beside = (line: readonly (readonly [number, number])[], side: 1 | -1, inset: number, gap: number, put1: (x: number, z: number, yaw: number, k: number) => void): void => {
