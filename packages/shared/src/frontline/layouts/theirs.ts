@@ -1,7 +1,7 @@
 import { atan2 } from '../../exact.ts';
 import type { StructureKind } from '../../frontier/layout.ts';
 import type { Good, Spot } from '../types.ts';
-import { by, desk, far, round, spot, type Desk, type Pt, type Ring, type View, type When } from './desk.ts';
+import { by, desk, far, keepAt, round, spot, type Desk, type Pt, type Ring, type View, type When } from './desk.ts';
 
 /**
  * What stands there while the land is theirs: hides over tusks, stakes with the bark burnt off, skulls with a light in them. Nothing in rows,
@@ -46,7 +46,7 @@ export function theirs(node: Desk['node'], ring: Ring): Desk {
   s.part('wall'); const share = walled ? 1 : 0.4;
   for (const q of ring.pieces) if (q.rank < share) s[walled ? 'set' : 'put'](strong ? 'obsidian_wall' : 'spike_wall', q, q.yaw, strong ? (v) => !v.ours || v.wall === 0 || q.rank >= v.wall / 8 : (v) => (swept(v) ? false : v.flag === 'them' || q.rank * 7 % 1 < 0.55), q.s); ring.gates.forEach((g, i) => { s.set(strong ? 'obsidian_gate' : 'spike_gate', g, g.yaw, strong ? (v) => !v.ours || v.wall === 0 : stands); s.things.push({ it: { key: `foe-gate.${i}`, kind: 'gate', of: 'them', ...spot(g, g.yaw) }, when: (v) => !v.ours }); foe(s, `gate.${i}.0`, 'captain', 'foot', by(g, 2.2, 3.5), g.yaw, i ? 1 : 0, 1.5, (v) => v.flag === 'them'); foe(s, `gate.${i}.1`, 'captain', 'shot', by(g, -2.2, 3), g.yaw, i ? 2 : 1, 1.5, (v) => v.flag === 'them'); });
   if (strong) { const stood: Pt[] = []; for (const q of ring.line) { if (stood.some((p) => far(p, q) < 24) || ring.gates.some((g) => far(g, q) < 9)) continue; const d = far(ring.mid, q), t = { x: q.x + ((ring.mid.x - q.x) / d) * 2.5, z: q.z + ((ring.mid.z - q.z) / d) * 2.5 }; if (s.put('obsidian_tower', t, 0, () => true)) stood.push(q); }
-    s.part('keep'); const at = s.room(by(node.captain, 0, -22), 8, { within: node.r * 0.7, steep: 0.4 }); if (at) s.set('dark_keep', at, atan2(b.x - at.x, b.z - at.z), () => true, 1.15); }
+    s.part('keep'); const k = keepAt(node); s.set('dark_keep', k, k.yaw, () => true, 1.15); s.keep(k.x, k.z, 9, 9, k.yaw); s.clears.push({ it: { x: k.x, z: k.z, r: 12 }, when: () => true }); }
   // Those who are not on watch: tents where there is room, each lot round its own fire.
   for (let i = 0, n = strong ? 5 : walled ? 4 : 3; i < n; i++) {
     s.part(`lot:${i}`); const at = s.room(ring.mid, 6.4, { in: ring.line, within: node.r }) ?? s.room(ring.mid, 6.4, { from: 10, within: node.r + 14 }); if (!at) continue; const open = atan2(b.x - at.x, b.z - at.z), burnt = until((v) => v.ours && v.dead, i % 2 ? 'host_tent_burnt' : null);
