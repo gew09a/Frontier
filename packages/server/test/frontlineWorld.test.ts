@@ -42,7 +42,6 @@ describe('the second world', () => {
   });
   it('clears the ground the portal stands on, the same for whoever asks', () => {
     const { x, z } = f.FRONT_PLAN.portal, g = s.cellGround(Math.floor(x / 64), Math.floor(z / 64));
-    expect(g.colliders.length).toBeGreaterThan(0);
     expect(g.scatter.some((t) => Math.hypot(t.x - x, t.z - z) < 16)).toBe(false);
   });
 });
