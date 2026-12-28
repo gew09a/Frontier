@@ -79,7 +79,12 @@ export function well(h: Heap): void {
 export function statue(h: Heap, v: number): void {
   const step = (y: number, hi: number, w: number, n: number): void => { const k = h.far ? 1 : n; for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) if (i === 0 || j === 0 || i === k - 1 || j === k - 1) h.lay('block', { to: [w / k - 0.012, hi, w / k - 0.012], p: [(i + 0.5) * w / k - w / 2, y + hi / 2, (j + 0.5) * w / k - w / 2], r: [0, h.dice(-0.012, 0.012), 0], c: '#847c6e', k: h.dice(0.88, 1.12) }); };
   step(-0.5, 0.80, 2.4, 3); step(0.30, 0.34, 1.9, 2); h.lay('block', { to: [1.44, 0.92, 1.44], p: [0, 1.08, 0], c: '#8a8274' }); for (let s = 0; s < 4; s++) h.lay('frieze', { to: [1.56, 0.26, 0.14], p: [...turn((s * PI) / 2)(0, 1.42, 0.74)], r: [0, (s * PI) / 2, 0], c: '#8d8577' }); step(1.54, 0.22, 1.78, 2);
-  h.lay('plate', { to: [0.84, 0.44, null], p: [0, 1.0, 0.735], c: '#8d6d3a' }); if (v) { h.lay('figure', { to: [1.12, 3.0, 0.74], p: [0, 3.24, 0], c: '#83735a', k: 1.1 }); return; }
+  h.lay('plate', { to: [0.84, 0.44, null], p: [0, 1.0, 0.735], c: '#8d6d3a' }); if (v) {
+    // Somebody else, in bronze, with a staff: he has walked a long way to stand here.
+    const c = '#83735a', k = 1.1, sh: V3 = [-0.37, 3.90, 0.02], hand: V3 = [-0.66, 3.10, 0.34]; h.lay('founder', { to: [1.12, 2.95, 0.74], p: [0, 3.22, 0], r: [0, -0.12, 0], c, k });
+    h.lay('arm', { to: [0.92, 0.29, 0.29], c, k, by: (x, y, z) => { const t = x / 0.92 + 0.5; return [sh[0] + (hand[0] - sh[0]) * t - 0.10 * sin(t * PI) - y * 0.93, sh[1] + (hand[1] - sh[1]) * t - y * 0.30, sh[2] + (hand[2] - sh[2]) * t * t + z]; } });
+    h.lay('pole', { to: [3.15, 0.085, 0.085], c, k: 0.9, by: (x, y, z) => [hand[0] - 0.02 + y + 0.03 * sin(x * 2.4), 3.33 + x, hand[2] + 0.02 + z] }); return;
+  }
   // He holds up a light, for whoever comes home late.
   const c = '#6d7d74', k = 1.12, hand: V3 = [-0.62, 5.02, 0.30], sh: V3 = [-0.36, 3.92, 0.02]; h.lay('founder', { to: [1.14, 2.95, 0.76], p: [0, 3.22, 0], c, k });
   h.lay('arm', { to: [1.34, 0.32, 0.32], c, k, by: (x, y, z) => { const t = x / 1.34 + 0.5, m: V3 = [sh[0] + (hand[0] - sh[0]) * t - 0.16 * sin(t * PI), sh[1] + (hand[1] - sh[1]) * t, sh[2] + (hand[2] - sh[2]) * t * t]; return [m[0] - y * 0.97, m[1] - y * 0.24, m[2] + z]; } }); h.lay('iron', { to: [0.34, 0.03, 0.045], c: '#38332f', p: [hand[0], hand[1] + 0.02, hand[2] + 0.02], r: [0, 0, PI / 2] }); lantern(h, [hand[0], hand[1] + 0.30, hand[2] + 0.02], 1.05);
