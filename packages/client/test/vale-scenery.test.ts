@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { WONDER_KINDS } from '../../shared/src/realm/wonders/kinds.ts';
 import { describe, expect, it } from 'vitest';
 import {
   AREAS, BRIARVALE, FOOTPRINTS, LAKE, QUARRY, TOWN, VALE_FIELD, VALE_STRUCTURES, WATER_Y, lakeAt, valeHeight, valeLand, valeRoadDistance, valeScatter, type ScatterKind, type StructureKind,
@@ -51,9 +52,10 @@ describe('the building kit', () => {
     // A fallen roof lies around its chimney, knee high; one steps over it.
     const STREWN: ReadonlySet<StructureKind> = new Set(['chimney_stack']);
     // Shafts, ropes, awnings, branches, roots and what lies about: one walks through, over or under them. The body itself is what stops one.
-    const TRAILING: ReadonlySet<StructureKind> = new Set(['charlotte', 'unlit_tree', 'boring_bar', 'great_stump', 'barrel_stack', 'heart_oak', 'oak_tower', 'named_tree', 'long_table', 'bramble', 'dug_pit', 'fallen_oak', 'tithe_scale', 'tithe_desk', 'drawn_clamp', 'pay_wagon', 'cage_wagon', 'cut_face', 'stone_sled', 'web_veil', 'silk_shroud', 'ferry_post', 'hull_house', 'sash_mast', 'grave_light', 'war_table', 'drying_sail', 'topiary', 'ogre_table', 'hay_cover', 'harvest_wagon', 'mill_wheel', 'reed_bittern', 'sunk_coach', 'root_plate', 'sunk_house', 'lantern_tree', 'great_bell', 'sluice']);
+    const TRAILING: ReadonlySet<StructureKind> = new Set(['unlit_tree', 'boring_bar', 'great_stump', 'barrel_stack', 'heart_oak', 'oak_tower', 'named_tree', 'long_table', 'bramble', 'dug_pit', 'fallen_oak', 'tithe_scale', 'tithe_desk', 'drawn_clamp', 'pay_wagon', 'cage_wagon', 'cut_face', 'stone_sled', 'web_veil', 'silk_shroud', 'ferry_post', 'hull_house', 'sash_mast', 'grave_light', 'war_table', 'drying_sail', 'topiary', 'ogre_table', 'hay_cover', 'harvest_wagon', 'mill_wheel', 'reed_bittern', 'sunk_coach', 'root_plate', 'sunk_house', 'lantern_tree', 'great_bell', 'sluice']);
     for (const k of VALE_ONLY) {
-      if (k === 'limb') continue;
+      // The large things in the middles of places have a test of their own for this, limbs and all (wonder-models.test.ts).
+      if (k in WONDER_KINDS) continue;
       const f = FOOTPRINTS[k], loose = TRAILING.has(k) ? 12 : 0;
       // The continent's places are measured in places.test.ts, where their rubble is.
       if (f.k === 'none' || f.k === 'gate' || k in PLACE_FOOTPRINTS || k in HOST_FOOTPRINTS || k in FIND_FOOTPRINTS || k === 'crane' || k === 'silk_tree') continue; // A crane's jib is four metres up; a silk tree's threads are pegged out all round it.
