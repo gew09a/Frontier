@@ -1,0 +1,31 @@
+import { PLACE_SHARE } from '../../items/budget.ts';
+import { GEAR_SLOTS, type GearSlot, type ItemInstance, type WornGear } from '../../items/types.ts';
+import { BASE_LEVEL, TOP_STRENGTH } from './scale.ts';
+
+/** An empty place counts as rags. */
+const NOTHING = 5;
+type Piece = ItemInstance | null | undefined;
+
+/** Which place of the body something that is only known by itself takes up: rings and trinkets one after the other. */
+function* placed(worn: Iterable<Piece>): Generator<readonly [number, ItemInstance]> {
+  for (const i of worn) {
+    if (!i) continue;
+    const share = i.slot === 'finger' ? PLACE_SHARE.finger1 : i.slot === 'trinket' ? PLACE_SHARE.trinket1 : i.slot === 'twohand' ? PLACE_SHARE.mainhand + PLACE_SHARE.offhand : PLACE_SHARE[i.slot as GearSlot];
+    yield [share, i];
+  }
+}
+/** What somebody's outfit makes of him, 5 to 19: every piece by how much of the outfit it is. */
+export function strengthIn(worn: Iterable<Piece>): number {
+  let share = 0, sum = 0;
+  for (const [k, i] of placed(worn)) { share += k; sum += k * Math.min(TOP_STRENGTH, i.ilvl); }
+  return sum + Math.max(0, 1 - share) * NOTHING;
+}
+/** The number beside his name: as a level would stand there. */
+export const strengthOf = (gear: WornGear): number => Math.max(1, Math.min(TOP_STRENGTH, Math.round(strengthIn(GEAR_SLOTS.map((s) => gear[s])))));
+export { BASE_LEVEL, TOP_STRENGTH };
+
+/** How good a thing is, in a word, by its strength. */
+export type Grade = 'crude' | 'plain' | 'good' | 'fine' | 'peerless';
+export const GRADES: readonly (readonly [from: number, grade: Grade, name: string])[] = [[0, 'crude', 'Crude'], [13, 'plain', 'Plain'], [15, 'good', 'Good'], [17, 'fine', 'Fine'], [19, 'peerless', 'Peerless']];
+export const gradeOf = (strength: number): Grade => { let g: Grade = 'crude'; for (const [from, id] of GRADES) if (strength >= from) g = id; return g; };
+export const GRADE_NAMES = Object.fromEntries(GRADES.map(([, id, name]) => [id, name])) as Readonly<Record<Grade, string>>;

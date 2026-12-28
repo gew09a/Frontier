@@ -1,3 +1,4 @@
+import { callOf } from '../logic/schooling.ts';
 import { armorMitigation, CLASSES, CLASS_ROLES, GEAR_SLOTS, STAT_CAP, hashString, isRating, placesOf, swapPlaces, visibleGear, wearProblem, type GearRole, type GearSlot, type StatId } from '@frontier/shared';
 import type { Portrait } from '../../render/portrait.ts';
 import { div, h, keepFocusOut, textOf, type Writer } from '../dom.ts';
@@ -124,7 +125,7 @@ export function createCharacterWindow(ui: Ui, drag: Drag): Part {
       if (!me || !self || !cls) return;
       const s = self.stats;
       name(me.name);
-      role(`Level ${me.level} ${CLASSES[cls].name}`);
+      role(callOf(state, CLASSES[cls].name));
       hp.v(amount(me.maxHp)); hp.note(me.hp >= me.maxHp ? 'unhurt' : `${amount(me.hp)} right now`);
       armor.v(amount(s.armor)); armor.note(`${Math.round(armorMitigation(s.armor, me.level) * 100)}% off physical hits`);
       guard.v(share(s.guard)); guard.note('off everything');

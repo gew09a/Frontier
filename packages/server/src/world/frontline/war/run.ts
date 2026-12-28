@@ -1,4 +1,4 @@
-import { FRONT_PLAN, NODE_IDS, advance, deed, newWar, say, wireNode, gist, type Deed, type FrontPlan, type News, type NodeId, type War } from '@frontier/shared/frontline';
+import { DEEDS, FRONT_PLAN, NODE_IDS, advance, deed, newWar, say, wireNode, gist, type Deed, type FrontPlan, type News, type NodeId, type War } from '@frontier/shared/frontline';
 import { isActive } from '../../../sim/activity.ts';
 import { grantXp } from '../../../sim/combat/progression.ts';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -97,10 +97,12 @@ export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earn
 /** Everybody who has done something for it lately gets something for what has come of it. gear and frame hang ranks on this. */
 export type FrontDeed = 'camp' | 'captain' | 'held' | 'escort' | 'front' | 'beaten';
 export const ON_DEED: ((zone: Zone, p: PlayerEntity, deed: FrontDeed, node: NodeId | null) => void)[] = [];
+/** What each is worth toward a rank (gear/ranks.ts). */
+const WORTH: Readonly<Record<FrontDeed, keyof typeof DEEDS>> = { camp: 'camp', captain: 'captain', held: 'banner', escort: 'wagon', front: 'wagon', beaten: 'raid' };
 const LATELY_MS = 12 * 60_000;
 function reward(f: FrontWar, n: News): void {
   const give = (key: string, what: FrontDeed, node: NodeId | null, share: number): void => {
-    for (const [id, at] of f.hands.get(key) ?? []) { const p = f.zone.players.get(id); if (!p || f.zone.now - at > LATELY_MS) continue; if (share > 0) grantXp(f.zone, p, Math.round(share * 40 * p.level), 'objective'); for (const tell of ON_DEED) tell(f.zone, p, what, node); }
+    for (const [id, at] of f.hands.get(key) ?? []) { const p = f.zone.players.get(id); if (!p || f.zone.now - at > LATELY_MS) continue; if (share > 0) grantXp(f.zone, p, DEEDS[WORTH[what]], 'objective'); for (const tell of ON_DEED) tell(f.zone, p, what, node); }
   };
   switch (n.t) {
     case 'campFell': return give(n.node, 'camp', n.node, 0.5);

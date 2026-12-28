@@ -5,6 +5,7 @@ import {
 } from '@frontier/shared';
 import { createEnemyAi, type EnemyAi, type March } from './ai/types.ts';
 import { NEUTRAL_MODS, type ActiveAura, type EnemyCast, type PlayerCast, type QueuedCast } from './combat/model.ts';
+import { armsIn } from '@frontier/shared/frontline';
 import { createPlayerControl, type PlayerControl } from './control.ts';
 import { EMPTY_QUESTS, type QuestLogState } from '../world/types.ts';
 import { NO_CRAFTS, type CraftNode, type CraftState, type Station } from '@frontier/shared/crafts';
@@ -336,7 +337,7 @@ export function refreshWire(e: Entity, world: CollisionWorld, tick: number): voi
   const w = e.wire, m = e.move;
   const x = round3(m.x), z = round3(m.z), yaw = round3(m.yaw >= -Math.PI && m.yaw <= Math.PI ? m.yaw : wrapAngle(m.yaw)), h = m.grounded && !m.on ? 0 : round2(Math.max(0, m.y - world.height(m.x, m.z))), alt = m.mode === ON_FOOT ? null : round2(m.y);
   // Alive must never look like zero.
-  const hp = e.state === 'dead' ? 0 : Math.max(1, Math.round(e.hp)), mhp = Math.round(e.stats.maxHp), spd = Math.round(e.spd * 10) / 10, meta = metaOf(e), gear = e.kind === 'player' ? looksOf(e.inv.gear) : undefined;
+  const hp = e.state === 'dead' ? 0 : Math.max(1, Math.round(e.hp)), mhp = Math.round(e.stats.maxHp), spd = Math.round(e.spd * 10) / 10, meta = metaOf(e), gear = e.kind === 'player' ? inHands(e, looksOf(e.inv.gear)) : undefined;
   // Most of the world stands still.
   if (w.x === x && w.z === z && w.yaw === yaw && w.h === h && (w.alt ?? null) === alt && w.hp === hp && w.mhp === mhp && w.spd === spd && w.st === e.state && w.tgt === e.target
     && w.cast === e.cast && w.auras === e.auras && w.n === e.name && w.lvl === e.level && w.meta === meta && w.gear === gear) return;
@@ -371,6 +372,17 @@ const looks = new WeakMap<WornGear, Readonly<Record<string, string>>>();
 function looksOf(gear: WornGear): Readonly<Record<string, string>> {
   let l = looks.get(gear);
   if (!l) looks.set(gear, l = visibleGear(gear));
+  return l;
+}
+
+/** Whoever has taken something up from the battlefield has that in his hands, and nothing else. The same object for the same answer. */
+const taken = new WeakMap<Readonly<Record<string, string>>, Map<string, Readonly<Record<string, string>>>>();
+function inHands(p: PlayerEntity, worn: Readonly<Record<string, string>>): Readonly<Record<string, string>> {
+  const held = AT_HOME || p.activeAuras.length === 0 ? null : armsIn(p.activeAuras.map((a) => a.def));
+  if (!held) return worn;
+  let all = taken.get(worn); if (!all) taken.set(worn, all = new Map());
+  let l = all.get(held.id);
+  if (!l) { const { offhand: _, ...rest } = worn; all.set(held.id, l = { ...rest, mainhand: held.look }); }
   return l;
 }
 

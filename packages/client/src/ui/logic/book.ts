@@ -1,3 +1,4 @@
+import { STEP_WORD } from './schooling.ts';
 import { ALL_TREES, TREES, abilitiesForClass, type ClassId, type Known, type PlayerAbilityDef, type TreeDef } from '@frontier/shared';
 import { slotLesson } from './lessons.ts';
 
@@ -19,7 +20,7 @@ export function bookPages(c: ClassId, known: Known, level: number): BookPage[] {
     if (rank > 0) return { def, rank, missing: '', ready: false };
     if (def.talent) return { def, rank, missing: 'A talent', ready: false };
     const l = slotLesson(c, known, def.id, level);
-    return l?.t === 'now' ? { def, rank, missing: 'Your trainer has it', ready: true } : { def, rank, missing: `Level ${l?.level ?? def.levelReq}`, ready: false };
+    return l?.t === 'now' ? { def, rank, missing: 'Your trainer has it', ready: true } : { def, rank, missing: `${STEP_WORD} ${l?.level ?? def.levelReq}`, ready: false };
   };
   const all = abilitiesForClass(c), own = all.filter((a) => !a.talent).map(line);
   // What I have in its usual order, then what is still to come by level.

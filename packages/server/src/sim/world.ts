@@ -288,7 +288,7 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   // (another server has taken over, the line was gone) went there on his own feet, and finds himself where he was.
   if (!kept && zone.vale && state.at && (c.awayMs ?? Infinity) > MOMENT_MS && isOverHead(at.x, at.z, state.level)) at = respawnPoint(zone, at.x, at.z, zone.players.size, state.ways, null, state.level);
   // Settles experience earned under an older, steeper curve.
-  const { level, xp } = applyXp(Math.min(state.level, MAX_LEVEL), state.xp, 0);
+  const { level, xp } = !AT_HOME ? { level: Math.max(1, state.level), xp: state.xp } : applyXp(Math.min(state.level, MAX_LEVEL), state.xp, 0);
   const p = createPlayer(zone.nextId(), c.name, c.classId, level, at.x, at.z, at.yaw, zone.collision);
   p.characterId = c.id;
   p.lastInputAt = zone.now;
@@ -303,7 +303,7 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   p.ways = state.ways;
   p.finds = state.finds;
   p.crafts = state.crafts;
-  if (state.front) p.front = state.front;
+  if (state.front) { p.front = state.front; p.self.xp = state.front.deeds; }
   // Checked with the rules of today when it was read (see db/talents.ts).
   p.talents = state.talents;
   if (state.bar) { p.self.bar = state.bar; p.barSaved = true; }

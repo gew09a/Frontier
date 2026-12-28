@@ -1,4 +1,5 @@
 import { firstCamp } from './firstCamp.ts';
+import { gearOfTheShore } from './gear/part.ts';
 import type { FrontPart } from './settle.ts';
 import { warOfTheShore } from './war/run.ts';
 
@@ -6,4 +7,5 @@ import { warOfTheShore } from './war/run.ts';
 export const PARTS: readonly FrontPart[] = [
   firstCamp,
   warOfTheShore,
+  gearOfTheShore,
 ];

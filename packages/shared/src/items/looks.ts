@@ -187,6 +187,8 @@ const WEAPONS: Readonly<Record<WeaponType, readonly [string, string, string, str
 const plainWeapons = (Object.keys(WEAPONS) as WeaponType[]).flatMap((t) => MAKES.map((m, i): StyleDef => ({ id: `${t}_${m}`, kind: t, band: i as Band, note: WEAPONS[t][i]!, palettes: MAKE_COLOURS[i]! })));
 
 const NAMED_WEAPONS: readonly StyleDef[] = [
+  // Off the battlefield (frontline/gear/arms.ts)
+  special('maul_brute', 'maul', 'maul_crude', 1, 'A boulder on a young tree, held on with chain. It was made for somebody twice as big.', ['iron']),
   // Briarvale
   special('greatsword_hollow', 'greatsword', 'greatsword_fine', 2, 'The Hollow King\'s own: a green-black blade with a hole where the heart of it was.', ['verdigris']),
   special('shield_hollow', 'shield', 'shield_fine', 2, 'A coffin lid with a handle.', ['verdigris']),

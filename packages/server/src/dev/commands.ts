@@ -24,6 +24,7 @@ import { toPage } from './pageCommand.ts';
 import { runTownCommand } from './townCommands.ts';
 import { runWarCommand } from './warCommands.ts';
 import { runFrontCommand } from './frontCommands.ts';
+import { frontGear } from '../world/frontline/gear/dev.ts';
 import { giveItem, giveSet } from './gearCommands.ts';
 import { enterScene, runWorldCommand } from './worldCommands.ts';
 
@@ -72,6 +73,7 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: PlainDevComman
       p.self.xp = 0;
       return;
     case 'giveItem': return giveItem(zone, p, cmd);
+    case 'front': return note(p, frontGear(zone, p, cmd));
     case 'giveSet': return giveSet(p, zone.rng, cmd);
     case 'giveGood':
       if (!Object.hasOwn(GOODS, cmd.id)) return note(p, `Unknown good "${cmd.id}".`, 'error');

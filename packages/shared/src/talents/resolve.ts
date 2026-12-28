@@ -74,7 +74,7 @@ const abilities = new WeakMap<Build, Map<string, Ability>>();
  */
 export function resolveAbility(id: string, build: Build, using: readonly string[] = NONE): Ability | null {
   const def = Object.hasOwn(ABILITIES, id) ? ABILITIES[id]! : null;
-  if (!def || def.classId !== build.classId) return null;
+  if (!def || (def.classId !== build.classId && !def.anyone)) return null;
   let mine = abilities.get(build);
   if (!mine) abilities.set(build, mine = new Map());
   const key = using.length > 0 ? `${id}+${using.join('+')}` : id;
