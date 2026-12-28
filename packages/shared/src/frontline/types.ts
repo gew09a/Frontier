@@ -2,6 +2,7 @@
  * The second world: a war for a land, node by node (docs/FRONTLINE.md). What its makers share. Data and pure functions only; nothing of the old world reads this.
  * Ids are for ever: `n0` is the portal and its camp, `n8` the stronghold, the names are data.
  */
+import type { PlaceKind, Ready } from './places/types.ts';
 export type NodeId = `n${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}`;
 export const NODE_IDS: readonly NodeId[] = ['n0', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8'];
 export type Good = 'timber' | 'iron' | 'hides' | 'stone' | 'herbs' | 'grain' | 'salt' | 'horn';
@@ -16,6 +17,7 @@ export interface NodeDef {
   /** Middle and reach: everything of the node lies within. */ x: number; z: number; r: number;
   /** Roads from the portal: 0 the portal, 1 near, 2 middle, 3 far, 4 the stronghold. */ ring: 0 | 1 | 2 | 3 | 4;
   good: Good;
+  /** What stood there before us (places/), and who commands there (foes.ts); left out: a village, or the town in the last ring, and somebody without a name. */ place?: PlaceKind; lord?: string;
   banner: Spot; captain: Spot; /** Outer camps, each cleared by itself. */ camps: readonly (Spot & { r: number })[];
   /** Where wagons are loaded and unloaded: 24 by 16 m, level, beside the road. */ yard: Spot;
   plots: readonly PlotDef[];
@@ -34,6 +36,7 @@ export interface NodeState {
   phase: Phase; /** World time in ms at which this phase began, and at which it ends by itself, if it does. */ since: number; until: number | null;
   /** 0 to 1: how much of the camps' strength is gone, while the enemy has it. */ weak: number; captain: 'hidden' | 'out' | 'dead';
   /** 0 to 100. */ alert: number; /** Soldiers of whoever has it. */ garrison: number;
+  /** While it is theirs: how awake it is (places/alarm.ts). Left out: asleep. */ ready?: Ready;
   growth: Growth; goods: Partial<Record<Good, number>>; /** 0 to 1 built. */ plots: Partial<Record<PlotKind, number>>;
 }
 export type ConvoyKind = 'pioneers' | 'supply' | 'raiders' | 'warband' | 'siege';

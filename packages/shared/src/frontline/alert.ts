@@ -9,7 +9,7 @@ export type Tier = 0 | 1 | 2 | 3;
 export const TIER_WORDS = ['Border scouts', 'Clan militia', 'Warbands', 'The siege army'] as const;
 export const tierOf = (alert: number): Tier => (alert >= WAR.alert.tiers[3] ? 3 : alert >= WAR.alert.tiers[2] ? 2 : alert >= WAR.alert.tiers[1] ? 1 : 0);
 /** At one node: what is known there, or in the whole land. Whoever holds the deep country is never only a scout. */
-export function tierAt(plan: FrontPlan, w: Pick<War, 'nodes' | 'alert'>, id: NodeId): Tier { const own = tierOf(Math.max(w.alert, w.nodes[id].alert)), ring = nodeOf(plan, id).ring; return Math.max(own, ring >= 4 ? 2 : ring >= 3 ? 1 : 0) as Tier; }
+export function tierAt(plan: FrontPlan, w: Pick<War, 'nodes' | 'alert'>, id: NodeId): Tier { const own = tierOf(Math.max(w.alert, w.nodes[id].alert)), ring = nodeOf(plan, id).ring; return Math.max(own, ring >= 4 ? 2 : ring >= 3 ? 1 : 0, /* Soldiers have come. */ (w.nodes[id].ready ?? 0) - 1) as Tier; }
 export const levelAt = (ring: number, tier: Tier): number => WAR.level[ring]! + (tier === 3 ? 1 : 0);
 
 const cap = (v: number): number => Math.max(0, Math.min(100, v));

@@ -9,6 +9,8 @@ export type News =
   | { t: 'loading'; node: NodeId; from: NodeId; ms: number } | { t: 'rolling'; node: NodeId; from: NodeId; convoy: number } | { t: 'arrived'; node: NodeId; convoy: number } | { t: 'front'; node: NodeId; fresh: boolean } | { t: 'pacified'; node: NodeId }
   | { t: 'ambush'; convoy: number; from: NodeId; to: NodeId; men: number; what: 'pioneers' | 'supply' } | { t: 'saved'; convoy: number; what: 'pioneers' | 'supply' } | { t: 'wagonLost'; convoy: number; what: 'pioneers' | 'supply'; to: NodeId } | { t: 'supplied'; node: NodeId; from: NodeId; convoy: number }
   | { t: 'marching'; from: NodeId; to: NodeId; men: number; convoy: number } | { t: 'waiting'; to: NodeId; men: number } | { t: 'beaten'; to: NodeId; convoy: number } | { t: 'lost'; node: NodeId } | { t: 'built'; node: NodeId; plot: PlotKind } | { t: 'grown'; node: NodeId; growth: number }
+  /** A place of theirs wakes up; it has sent for soldiers; they are there. */
+  | { t: 'bell'; node: NodeId } | { t: 'called'; node: NodeId; from: NodeId; men: number; convoy: number } | { t: 'manned'; node: NodeId; ready: number }
   | { t: 'won' };
 
 /** How loud it is: for everybody in a big line, for everybody as a notice, or only for those who are there. */
@@ -42,6 +44,9 @@ export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?:
     case 'built': return { text: `${name(n.node)} has ${PLOT[n.plot]}.`, loud: 'near', place: n.node };
     case 'grown': return { text: n.growth >= 3 ? `${name(n.node)} is built of stone now.` : `${name(n.node)} has walls.`, loud: 'land', place: n.node };
     case 'won': return { text: 'Their last banner is down. This land is ours.', loud: 'all' };
+    case 'bell': return { text: `A bell is ringing at ${name(n.node)}.`, loud: 'near', bad: true, place: n.node };
+    case 'called': return { text: `${n.men} of them have left ${name(n.from)} to stand guard at ${name(n.node)}.`, loud: 'near', bad: true, place: n.node };
+    case 'manned': return { text: n.ready >= 3 ? `${name(n.node)} is ready for a siege.` : `Soldiers have marched into ${name(n.node)}.`, loud: 'near', bad: true, place: n.node };
     case 'supplied': return null;
   }
 }
