@@ -10,7 +10,7 @@ import type { CollisionWorld, Ability, ActionBar, Build, Talents, MobAffix, Plac
   CastFailReason, ClassId, EntityFull, EntityKind, EntityState, GameEvent, GearSlot, InventoryState, ItemInstance, NodeId, QuestOffer, SelfState, WireAura, WireCast, WireModifier, WireNode, WireQuest, WireSiege, ZoneDef, ZoneId, BarterCommand, WireBarter, FriendCommand, FriendServerMsg, WirePerson, PartyCommand, WireDungeon,
   FeedbackKind, FindServerMsg, FindState, FrameTimes, CivicAct, Fare, TownBook, TownService, WireTask, WireTown, WireHold, WireMarch, WireMateTale,
 } from '@frontier/shared';
-import type { NodeId as FrontNodeId, WireConvoy, WireLand, WireNode as WireFrontNode } from '@frontier/shared/frontline';
+import type { NodeId as FrontNodeId, WireConvoy, WireLand, WireNode as WireFrontNode, WireSquad } from '@frontier/shared/frontline';
 import type { AccountQuestion, DevAccounts, DevHealth, DevLetter, DevPerson, OwnerServerMsg } from '@frontier/shared';
 import type { InviteView, PartyView, PingView } from './game/party/partyState.ts';
 
@@ -92,6 +92,9 @@ export interface WarView { readonly holds: ReadonlyMap<string, HoldNow>; readonl
 export interface NodeNow extends WireFrontNode { /** Client ms at which its times were true. */ at: number }
 export interface FrontView { readonly nodes: ReadonlyMap<FrontNodeId, NodeNow>; readonly lands: readonly WireLand[]; readonly convoys: readonly WireConvoy[]; /** Client ms of the last word about them. */ readonly convoysAt: number }
 
+/** Those who march with me, and until when I cannot blow the horn again; `at`: client ms at which its times were true. */
+export interface SquadView { readonly squad: WireSquad; readonly again: number; readonly at: number }
+
 /** My friends, requests and blocks, as last heard. `at`: performance.now() of that. A new object after every change. */
 export type FriendsView = Omit<Extract<FriendServerMsg, { t: 'friends' }>, 't'> & { readonly at: number };
 
@@ -148,6 +151,7 @@ export interface ClientState {
   readonly war: WarView;
   /** Null anywhere but on the Far Shore. */
   readonly front: FrontView | null;
+  readonly squad: SquadView;
   /** Id of the settlement I am in: between its houses, not only in its country. Sticky at the edge. */
   readonly town: string | null;
   /** null while no merchant is serving me. */
@@ -223,6 +227,11 @@ export interface Intents {
   train(abil: string): void;
   /** Eat or drink, or get on a horse. */
   useGood(id: string): void;
+  /** The war horn: calls some of the nearest garrison, or sends them home. */
+  horn(): void;
+  /** Brought to somebody of a place of ours: so many pieces of a material, or a piece of gear out of the bag. */
+  give(npc: number, id: string, n: number): void;
+  spare(npc: number, uid: string): void;
   /** Down from the horse I sit on, or up on the one I rode last. */
   ride(): void;
   /** What a quest gave me, on an enemy that is nearly beaten or on its body. */
@@ -339,6 +348,8 @@ export type ClientEvent =
   | { e: 'local:war'; changes: readonly { id: string; from: 'host' | 'free'; to: 'host' | 'free' }[] }
   /** state.front has been replaced: nodes, or who is on the road. */
   | { e: 'local:front'; nodes: boolean }
+  /** Somebody at a node of ours takes what I have brought. */
+  | { e: 'local:depot'; npc: number; node: string }
   /** state.war.marches has been replaced. */
   | { e: 'local:marches' }
   /** state.towns.book has been replaced. `page`: I have asked for it, so open it there. */

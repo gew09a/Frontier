@@ -3,6 +3,7 @@ import { alertState, attackState, castState, chaseState } from '../ai/fight.ts';
 import { fleeState, huntState } from '../ai/hunt.ts';
 import { marchState } from '../ai/march.ts';
 import { breakState } from '../ai/nerve.ts';
+import { scuffleState } from '../ai/scuffle.ts';
 import { lookForPrey } from '../ai/senses.ts';
 import { stopMoving, type AiState, type AiStateId } from '../ai/types.ts';
 import { idleState, roamState } from '../ai/wander.ts';
@@ -12,7 +13,7 @@ import type { Zone } from '../zone.ts';
 import { isAsleep } from './sleep.ts';
 
 const STATES: Readonly<Record<AiStateId, AiState>> = {
-  idle: idleState, roam: roamState, march: marchState, alert: alertState, chase: chaseState, attack: attackState, cast: castState, evade: evadeState, hunt: huntState, flee: fleeState, break: breakState,
+  idle: idleState, roam: roamState, march: marchState, alert: alertState, chase: chaseState, attack: attackState, cast: castState, evade: evadeState, hunt: huntState, flee: fleeState, break: breakState, scuffle: scuffleState,
 };
 
 export function setAiState(zone: Zone, e: EnemyEntity, next: AiStateId): void {

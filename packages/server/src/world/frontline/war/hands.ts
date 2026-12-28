@@ -1,41 +1,112 @@
-import { WORLD_ABILITIES, type InteractMeta } from '@frontier/shared';
-import { DEEDS, isOurs, whyNotPlant } from '@frontier/shared/frontline';
+import { WORLD_ABILITIES, type AbilityDef, type FrontClientMsg, type InteractMeta } from '@frontier/shared';
+import { MATERIALS } from '@frontier/shared/crafts';
+import { BUILD_MS, DEEDS, WAR, goodFrom, hoursIn, isOurs, nextPlot, nodeOf, total, whyNotPlant, type NodeId, type PlotKind } from '@frontier/shared/frontline';
+import { sendInventory } from '../../../sim/combat/loot.ts';
 import { grantXp } from '../../../sim/combat/progression.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { emitAt, type Zone } from '../../../sim/zone.ts';
-import { act } from './run.ts';
+import { changePurse } from '../../purse.ts';
+import { inReach } from '../../questGiver.ts';
+import { takeSpare } from '../gear/spare.ts';
+import { dressSoldiers } from './barracks.ts';
+import { blowHorn } from './horn.ts';
+import { ON_DEED, act, type FrontDeed } from './run.ts';
+import { getUp } from './soldiers.ts';
 import { lendHand, roleOf, warIn, type FrontWar, type Role } from './state.ts';
 
-/** What F does in this war: plant a banner, lend a hand where wagons are loaded, hear what somebody thinks of it all. */
+/** What F does in this war: plant a banner, load and build by hand, get a soldier on his feet, bring something for the stores and the soldiers, hear what somebody thinks of it all. */
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 /** Something is being loaded in this yard. */
 const loadsHere = (f: FrontWar, node: Role['node']): boolean => Object.values(f.war.nodes).some((n) => n.loading?.from === node && n.loading.convoy === null);
 
+/** What F would begin here: the work, or why not. Null: nothing to work at. */
+function workAt(f: FrontWar, e: NpcEntity, r: Role): { why: string | null; def: AbilityDef; prompt: string } | null {
+  const n = f.war.nodes[r.node];
+  switch (r.job) {
+    case 'banner': return { why: whyNotPlant(f.plan, f.war, r.node), def: WORLD_ABILITIES.use_front_banner, prompt: 'Plant the banner' };
+    case 'stores': case 'yard': return loadsHere(f, r.node) ? { why: null, def: WORLD_ABILITIES.use_front_load, prompt: 'Load the wagons' } : null;
+    case 'plot': { const k = nextPlot(n.plots); return { why: k === null ? 'Everything stands already.' : WAR.plots[k].goods > 0 && total(n.goods) < 1 ? 'There is nothing left to build with. Bring something, or wait for a wagon.' : null, def: WORLD_ABILITIES.use_front_build, prompt: k ? `Lend a hand with ${PLOT_WORDS[k]}` : '' }; }
+    case 'soldier': return e.state === 'dead' ? { why: null, def: WORLD_ABILITIES.use_front_help, prompt: 'Get him on his feet' } : null;
+    default: return null;
+  }
+}
+/** Whom one brings things to: the yard master, the stores and the barracks of a place of ours that nobody is fighting for. */
+const takesThings = (f: FrontWar, r: Role): boolean => (r.job === 'yard' || r.job === 'stores' || r.job === 'barracks') && isOurs(f.war.nodes[r.node]) && f.war.nodes[r.node].phase !== 'contested';
+
 export function useFrontThing(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): boolean {
   const f = warIn(zone), r = roleOf(e);
   if (!f || !r) return false;
-  const work = r.job === 'banner' ? { why: whyNotPlant(f.plan, f.war, r.node), def: WORLD_ABILITIES.use_front_banner } : r.job === 'stores' || r.job === 'yard' ? { why: loadsHere(f, r.node) ? null : 'Nothing is being loaded here just now.', def: WORLD_ABILITIES.use_front_load } : null;
+  // The yard master listens; whoever wants to load goes to the stores.
+  const work = r.job === 'yard' ? null : workAt(f, e, r);
   if (work) {
-    if (work.why && r.job !== 'yard') { refuse(p, work.why); return true; }
-    if (!work.why) {
-      if (p.casting || p.mods.stunned) return true;
-      if (p.control.moving) emitAt(zone, { e: 'castStop', src: p.id, abil: work.def.id, reason: 'moved' }, p.move.x, p.move.z, p.id); else startWork(zone, p, work.def, e.id, at);
-      return true;
-    }
+    if (work.why) { refuse(p, work.why); return true; }
+    if (p.casting || p.mods.stunned) return true;
+    if (p.control.moving) emitAt(zone, { e: 'castStop', src: p.id, abil: work.def.id, reason: 'moved' }, p.move.x, p.move.z, p.id); else startWork(zone, p, work.def, e.id, at);
+    return true;
   }
+  if (takesThings(f, r)) { if (e.kind === 'npc') e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z); p.outbox.push({ t: 'depot', npc: e.id, node: r.node }); return true; }
   if (e.kind === 'npc') { if (e.state === 'dead') return true; e.move.yaw = Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z); const l = LINES[r.job] ?? LINES.folk!; emitAt(zone, { e: 'say', id: e.id, text: l[(e.id + Math.floor(zone.now / 5000)) % l.length]! }, e.move.x, e.move.z, p.id); }
   return true;
 }
+/** Everybody is told what he gets for a hand he has lent, and so is whoever counts deeds. */
+function thank(f: FrontWar, p: PlayerEntity, what: FrontDeed, node: NodeId, worth: number): void { grantXp(f.zone, p, worth, 'objective'); for (const tell of ON_DEED) tell(f.zone, p, what, node); }
 export function finishFrontWork(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean | null {
   const f = warIn(zone), r = roleOf(e);
   if (!f || !r) return null;
-  if (r.job === 'banner') { if (whyNotPlant(f.plan, f.war, r.node) !== null) return false; lendHand(f, r.node, [p]); act(f, { t: 'plant', node: r.node }); return true; }
-  if (r.job !== 'stores' && r.job !== 'yard') return null;
-  if (!loadsHere(f, r.node)) return false;
-  lendHand(f, `yard:${r.node}`, [p]);
-  act(f, { t: 'load', node: r.node, n: 1 });
-  grantXp(zone, p, DEEDS.load, 'objective');
+  const work = r.job === 'yard' ? null : workAt(f, e, r);
+  if (!work) return r.job === 'stores' || r.job === 'soldier' ? false : null;
+  if (work.why !== null) return false;
+  switch (r.job) {
+    case 'banner': lendHand(f, r.node, [p]); act(f, { t: 'plant', node: r.node }); return true;
+    case 'stores': lendHand(f, `yard:${r.node}`, [p]); act(f, { t: 'load', node: r.node, n: 1 }); thank(f, p, 'load', r.node, DEEDS.load); break;
+    case 'plot': lendHand(f, `plot:${r.node}`, [p]); act(f, { t: 'build', node: r.node, ms: BUILD_MS }); thank(f, p, 'build', r.node, DEEDS.load); break;
+    case 'soldier': if (!getUp(f, e)) return false; thank(f, p, 'help', r.node, DEEDS.load); return true;
+    default: return null;
+  }
+  f.busy.set(p.id, e.id);
+  return true;
+}
+/** Every tick: whoever has begun to load or to build goes on with it until he moves, or there is nothing left to do. */
+export function goOnWorking(f: FrontWar): void {
+  for (const [id, at] of f.busy) {
+    f.busy.delete(id);
+    const p = f.zone.players.get(id), e = f.zone.npcs.get(at), r = e && roleOf(e);
+    if (!p || !e || !r || p.casting || p.queued || p.state === 'dead' || p.control.moving || p.self.combat) continue;
+    const work = workAt(f, e, r);
+    if (work && work.why === null) startWork(f.zone, p, work.def, e.id, f.zone.now); else if (work?.why && r.job === 'plot') refuse(p, work.why);
+  }
+}
+
+// ── Things people bring ─────────────────────────────────────────────────────────
+
+const HOURS = (h: number): string => (h < 0.75 ? 'half an hour' : h < 1.5 ? 'an hour' : `${Math.round(h)} hours`);
+/** Somebody blows the horn, or has brought something: material for the stores, a piece of gear for the soldiers. */
+export function askedOf(zone: Zone, p: PlayerEntity, msg: FrontClientMsg): boolean {
+  const f = warIn(zone);
+  if (!f) return false;
+  if (msg.do === 'horn') { blowHorn(f, p); return true; }
+  const e = zone.npcs.get(msg.npc), r = e && roleOf(e);
+  if (!e || !r || p.state === 'dead') return true;
+  if (!inReach(p, e)) { refuse(p, 'Too far away.'); return true; }
+  if (!takesThings(f, r)) { refuse(p, 'Not while they are fighting over it.'); return true; }
+  const n = f.war.nodes[r.node], { name } = nodeOf(f.plan, r.node);
+  if (msg.do === 'spare') {
+    const got = takeSpare(p, msg.uid);
+    if (!got.item) { refuse(p, got.why); return true; }
+    const h = hoursIn(got.item);
+    act(f, { t: 'spare', node: r.node, item: got.item }); dressSoldiers(f, r.node);
+    p.outbox.push({ t: 'notice', kind: 'info', text: `${got.item.name}: somebody at ${name} will fight in it for ${HOURS(h)}.` });
+    thank(f, p, 'spare', r.node, Math.round(8 + h * 12));
+    return true;
+  }
+  const m = MATERIALS[msg.id], as = m && goodFrom(m), have = p.inv.goods[msg.id] ?? 0, room = as ? Math.floor(WAR.goods.most * 2 - (n.goods[as.good] ?? 0)) : 0, units = as ? Math.min(Math.floor(Math.min(msg.n, have) / as.pieces), room) : 0;
+  if (!as) { refuse(p, 'Nobody here knows what to do with that.'); return true; }
+  if (units < 1) { refuse(p, room < 1 ? `They have more ${as.good} here than they can stack.` : `It takes ${as.pieces} of those to be worth carrying in.`); return true; }
+  p.inv = changePurse(p.inv, 0, { [msg.id]: -units * as.pieces }); sendInventory(p);
+  lendHand(f, `yard:${r.node}`, [p]); act(f, { t: 'give', node: r.node, good: as.good, n: units });
+  p.outbox.push({ t: 'notice', kind: 'info', text: `${name} has ${units} more ${as.good}.` });
+  thank(f, p, 'give', r.node, units * DEEDS.load);
   return true;
 }
 type Meta = Record<string, string | number | boolean | null>;
@@ -43,15 +114,17 @@ const metas = new Map<string, Meta>();
 export function frontThingMeta(zone: Zone, _p: PlayerEntity, e: NpcEntity): Meta | null {
   const f = warIn(zone), r = roleOf(e);
   if (!f || !r) return null;
-  const plant = r.job === 'banner' && whyNotPlant(f.plan, f.war, r.node) === null, load = (r.job === 'stores' || r.job === 'yard') && loadsHere(f, r.node), talk = e.kind === 'npc' && e.state !== 'dead', key = `${r.job}|${plant}|${load}|${talk}|${e.kind}`;
+  const work = r.job === 'yard' ? null : workAt(f, e, r), does = work && work.why === null, takes = !does && takesThings(f, r), talk = e.kind === 'npc' && e.state !== 'dead', key = `${r.job}|${does ? work.prompt : ''}|${takes}|${talk}|${e.kind}`;
   let m = metas.get(key);
   if (!m) {
-    const use: InteractMeta['use'] = plant || load ? 'work' : talk ? 'talk' : null, meta: InteractMeta = { use, usable: use !== null, ms: plant ? WORLD_ABILITIES.use_front_banner.castMs : load ? WORLD_ABILITIES.use_front_load.castMs : 0, quest: null, mark: null, ...(plant ? { prompt: 'Plant the banner' } : load ? { prompt: 'Load the wagons' } : {}), ...(e.kind === 'npc' ? { title: TITLES[r.job] ?? '' } : {}) };
+    const use: InteractMeta['use'] = does ? 'work' : takes || talk ? 'talk' : null, meta: InteractMeta = { use, usable: use !== null, ms: does ? work.def.castMs : 0, quest: null, mark: null, ...(does ? { prompt: work.prompt } : takes ? { prompt: BRING[r.job] ?? 'Hand something in' } : {}), ...(e.kind === 'npc' ? { title: TITLES[r.job] ?? '' } : {}) };
     // What one sees there belongs to the layout; this is only something to press F on.
     metas.set(key, m = { ...meta, ...(e.kind === 'object' && r.job !== 'wagon' ? { ghost: true } : {}) });
   }
   return m;
 }
+const BRING: Readonly<Partial<Record<Role['job'], string>>> = { barracks: 'Hand in spare gear', stores: 'Bring something to the stores', yard: 'Bring something to the yard master' };
+const PLOT_WORDS: Readonly<Record<PlotKind, string>> = { palisade: 'the palisade', barracks: 'the barracks', workshop: 'the workshop', shrine: 'the shrine', board: 'the war board' };
 const TITLES: Readonly<Partial<Record<Role['job'], string>>> = { soldier: 'Soldier of the Crossing', yard: 'Yard Master' };
 const LINES: Readonly<Partial<Record<Role['job'], readonly string[]>>> = {
   soldier: ['I was a baker. Ask me about bread, I still know about bread.', 'They are taller than us. So were the doors at home, and we got through those.', 'If I fall over, give me half a minute. It is a system.', 'Nobody told me the banner would be this heavy.', 'We do not go back. There is no back. It makes the planning easier.'],

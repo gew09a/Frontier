@@ -1,4 +1,4 @@
-import { keepCells, type ServerMsg } from '@frontier/shared';
+import { keepCells, type FrontClientMsg, type ServerMsg } from '@frontier/shared';
 import { createRegionLife } from '../../sim/regions.ts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import type { SpawnSlot, Zone } from '../../sim/zone.ts';
@@ -31,6 +31,8 @@ export interface FrontPart {
   use?(zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): boolean;
   finish?(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean | null;
   meta?(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> | null;
+  /** What somebody asks for of the war itself (protocol/front.ts): true, it was yours. */
+  ask?(zone: Zone, p: PlayerEntity, msg: FrontClientMsg): boolean;
   /** One of theirs has fallen; `earners`: whoever has a share in it. */
   fell?(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: readonly PlayerEntity[]): void;
   /** Where somebody wakes up who has fallen here. The first one who knows. */
@@ -61,5 +63,6 @@ export const leaveFront = (zone: Zone): void => { if (zone.front) for (const par
 export const frontUse = (zone: Zone, p: PlayerEntity, e: NpcEntity, at: number): boolean => PARTS.some((q) => q.use?.(zone, p, e, at) ?? false);
 export function frontFinish(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean | null { for (const q of PARTS) { const r = q.finish?.(zone, p, e) ?? null; if (r !== null) return r; } return null; }
 export function frontMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<string, string | number | boolean | null> | null { for (const q of PARTS) { const m = q.meta?.(zone, p, e); if (m) return m; } return null; }
+export function frontAsk(zone: Zone, p: PlayerEntity, msg: FrontClientMsg): void { if (zone.front) PARTS.some((q) => q.ask?.(zone, p, msg) ?? false); }
 export function frontFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: readonly PlayerEntity[]): void { for (const q of PARTS) q.fell?.(zone, e, slot, earners); }
 export function frontWake(zone: Zone, x: number, z: number): { x: number; z: number; yaw: number } | null { for (const q of PARTS) { const at = q.wake?.(zone, x, z); if (at) return at; } return null; }

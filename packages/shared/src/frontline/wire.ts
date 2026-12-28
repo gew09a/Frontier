@@ -1,6 +1,8 @@
 import { tierAt, type Tier } from './alert.ts';
 import type { LayoutMore } from './layouts/index.ts';
 import type { Ready } from './places/types.ts';
+import type { Armoury } from './gear/armoury.ts';
+import type { WireSquad } from './horn.ts';
 import { stillStand, whyInside } from './rules.ts';
 import type { War } from './state.ts';
 import { idsOf } from './theatre.ts';
@@ -11,7 +13,7 @@ export interface WireNode {
   id: NodeId; phase: Phase; cap: 'hidden' | 'out' | 'dead';
   /** Of theirs in each outer camp, and how many there are when it is whole. */ camps: readonly number[]; full: number;
   /** Why whoever commands there would not come out although his camps were down, and how many would still have to fall. */ inside?: 'fed' | 'rams' | 'men'; stand?: number;
-  tier: Tier; /** While it is theirs: how awake (places/types.ts). */ rdy?: Ready; gar: number; gro: Growth; goods: Partial<Record<Good, number>>; plots: Partial<Record<PlotKind, number>>;
+  tier: Tier; /** While it is theirs: how awake (places/types.ts). */ rdy?: Ready; gar: number; gro: Growth; goods: Partial<Record<Good, number>>; /** Spare gear in store for its soldiers, in tenths of an hour. */ arm?: Armoury; plots: Partial<Record<PlotKind, number>>;
   /** Ours, and somebody has come for it. */ keeping?: true;
   /** Round the banner: which wave, how many of theirs are left, how firm it stands (in twentieths), and ms until the next wave. */ fight?: { planted: boolean; wave: number; of: number; men: number; hold: number; next: number };
   /** Wagons for it: where they are loaded, how far (in fiftieths), ms that will still take, and which convoy it is once they roll. */ load?: { from: NodeId; done: number; ms: number; convoy: number | null };
@@ -24,7 +26,11 @@ export type FrontServerMsg =
   /** `full`: every node of every land, when somebody comes in; then those that have changed. The lands are always all of them. */
   | { t: 'front'; full: boolean; nodes: WireNode[]; lands: WireLand[] }
   /** Always all of them. */
-  | { t: 'convoys'; list: WireConvoy[] };
+  | { t: 'convoys'; list: WireConvoy[] }
+  /** Those who march with him to whom it is sent, and ms until he may blow the horn again. */
+  | { t: 'squad'; squad: WireSquad; again: number }
+  /** Somebody of this node listens to what one has brought: opens the window. */
+  | { t: 'depot'; npc: number; node: NodeId };
 
 const at = (v: number, step: number): number => Math.round(Math.round(v / step) * step * 1000) / 1000;
 /** Rounded down, so that nothing is finished before it is. */
@@ -35,6 +41,7 @@ export function wireNode(plan: FrontPlan, w: War, id: NodeId): WireNode {
   const n = w.nodes[id], c = n.contest, l = n.loading, inside = n.phase === 'enemy' && n.captain === 'hidden' ? whyInside(plan, w, id) : null, stand = inside ? stillStand(plan, w, id) : 0, yard = Math.max(-1, ...idsOf(plan).map((o) => { const q = w.nodes[o].loading; return q && q.from === id && q.convoy === null ? part(q.done) : -1; }));
   return {
     id, phase: n.phase, cap: n.captain, camps: n.camps.map((q) => Math.ceil(q.men)), full: n.camps[0]?.full ?? 0, tier: tierAt(plan, w, id), ...(n.ready ? { rdy: n.ready } : {}), gar: Math.ceil(n.garrison - 1e-6), gro: n.growth, goods: whole(n.goods, Math.floor), plots: whole(n.plots, part),
+    ...(n.armoury && Object.values(n.armoury).some((h) => h! >= 0.1) ? { arm: whole(n.armoury, (h) => Math.floor(h * 10) / 10) } : {}),
     ...(inside ? { inside } : {}), ...(stand > 0 ? { stand } : {}),
     ...(c?.why === 'keeping' ? { keeping: true as const } : {}),
     ...(c ? { fight: { planted: c.planted, wave: c.wave, of: c.of, men: Math.ceil(c.left), hold: at(c.hold, 0.05), next: Math.max(0, Math.round(c.nextAt - w.now)) } } : {}),

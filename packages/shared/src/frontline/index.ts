@@ -17,6 +17,8 @@ export * from './plan.ts';
 export * from './holds.ts';
 export * from './camp.ts';
 export * from './landmarks.ts';
+export * from './horn.ts';
+export * from './lend.ts';
 export * from './wayside.ts';
 export * from './gear/index.ts';
 export * from './places/types.ts';

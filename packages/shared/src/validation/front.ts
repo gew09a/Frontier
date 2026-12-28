@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
 const id = z.string().min(1).max(64).regex(/^[a-z0-9_:.-]+$/i).optional();
+const npc = z.number().int().nonnegative().max(2 ** 31), key = z.string().min(1).max(64).regex(/^[a-z0-9_:-]+$/i);
+export const frontMsgs = [z.discriminatedUnion('do', [
+  z.strictObject({ t: z.literal('front'), do: z.literal('horn') }),
+  z.strictObject({ t: z.literal('front'), do: z.literal('give'), npc, id: key, n: z.number().int().min(1).max(999) }),
+  z.strictObject({ t: z.literal('front'), do: z.literal('spare'), npc, uid: key }),
+])] as const;
 export const frontDevSchemas = [
   z.strictObject({ k: z.literal('node'), do: z.enum(['list', 'goto', 'phase', 'camps', 'captain', 'wake']), id, to: z.enum(['enemy', 'contested', 'staging', 'front', 'pacified']).optional(), n: z.number().int().min(0).max(3).optional() }),
   z.strictObject({ k: z.literal('war'), do: z.enum(['alert', 'fast', 'reset', 'raid', 'attack', 'goods']), id, n: z.number().min(0).max(1000).optional() }),

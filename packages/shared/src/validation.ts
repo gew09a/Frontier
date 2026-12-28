@@ -11,7 +11,7 @@ import { friendMsgSchemas } from './validation/friends.ts';
 import { partyDevSchemas, partyMsgSchemas } from './validation/party.ts';
 import { civicClientSchemas, civicDevSchemas } from './validation/cities.ts';
 import { warDevSchemas } from './validation/war.ts';
-import { frontDevSchemas } from './validation/front.ts';
+import { frontDevSchemas, frontMsgs } from './validation/front.ts';
 import { ownerDevSchemas } from './validation/dev.ts';
 import { contentMsgs } from './validation/content.ts';
 import { craftDev, craftMsgs } from './validation/crafts.ts';
@@ -104,6 +104,7 @@ export const clientMsgSchema = z.discriminatedUnion('t', [
   ...talentMsgSchemas,
   ...findMsgs,
   ...craftMsgs,
+  ...frontMsgs,
 ]);
 
 // Compile-time proof that the schema and the protocol type agree.

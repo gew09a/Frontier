@@ -19,7 +19,7 @@ import type { FriendClientMsg, FriendServerMsg } from './protocol/friends.ts';
 import type { PartyClientMsg, PartyDevCommand, PartyServerMsg } from './protocol/party.ts';
 import type { CivicClientMsg, CivicDevCommand, CivicServerMsg } from './protocol/cities.ts';
 import type { WarDevCommand, WarServerMsg } from './protocol/war.ts';
-import type { FrontDevCommand, FrontServerMsg } from './protocol/front.ts';
+import type { FrontClientMsg, FrontDevCommand, FrontServerMsg } from './protocol/front.ts';
 import type { OwnerDevCommand, OwnerServerMsg } from './protocol/dev.ts';
 import type { WorldClientMsg, WorldDevCommand, WorldServerMsg } from './protocol/worldserver.ts';
 import type { FindClientMsg, FindDevCommand, FindEvent, FindServerMsg } from './protocol/finds.ts';
@@ -75,7 +75,7 @@ export type ClientMsg =
   /** Refused unless the server runs with dev commands enabled. */
   | { t: 'dev'; cmd: DevCommand }
   | ContentClientMsg | TalentClientMsg
-  | FindClientMsg | CraftClientMsg;
+  | FindClientMsg | CraftClientMsg | FrontClientMsg;
 
 export type SceneId = 'briarvale' | 'combat_sandbox' | 'player_town' | 'frontier_skirmish' | 'active_siege' | 'ai_stronghold';
 
@@ -241,6 +241,8 @@ export type GameEvent =
   | { e: 'haz'; id: number; hazard: string; x: number; z: number; yaw: number; x2: number; z2: number; yaw2: number; /** When it is announced, when it sets off, when it is over. */ at: number; start: number; end: number }
   | { e: 'hazStop'; id: number }
   | { e: 'say'; id: number; text: string; /** Called after me while I walk away: I want to read it although nobody is in sight. */ after?: true; /** Said in passing: over the head, not in the chat. */ aside?: true }
+  /** Somebody has blown the war horn. */
+  | { e: 'horn'; id: number }
   | TalentEvent;
 
 export type { InventoryState } from './protocol/gear.ts';
