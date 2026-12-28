@@ -1,5 +1,6 @@
 import { MAX_LEVEL } from '../constants.ts';
-import { SKILL_RANK } from '../frontline/gear/ranks.ts';
+import { knownAt } from '../frontline/gear/kits.ts';
+import { LEARNED_AT, SKILL_RANK } from '../frontline/gear/ranks.ts';
 import { AT_HOME } from '../which.ts';
 import { abilitiesForClass } from './abilities.ts';
 import { AURAS } from './auras.ts';
@@ -49,7 +50,7 @@ export const grows = (a: PlayerAbilityDef): boolean => a.effects.some((f) => f.t
 function lessonsFor(c: ClassId): Lesson[] {
   const mine = abilitiesForClass(c).filter((a) => !a.talent), out: Lesson[] = [];
   // Over there a rank brings an ability by itself, once and as good as it gets.
-  if (!AT_HOME) return mine.map((a) => ({ abil: a.id, rank: 1, level: a.levelReq, cost: 0 })).sort((a, b) => a.level - b.level);
+  if (!AT_HOME) return mine.filter((a) => LEARNED_AT[c][a.id] !== undefined).map((a) => ({ abil: a.id, rank: 1, level: a.levelReq, cost: 0 })).sort((a, b) => a.level - b.level);
   for (const a of mine) if (!STARTING_ABILITIES[c].includes(a.id)) { const level = taughtAt(a); out.push({ abil: a.id, rank: 1, level, cost: cost(level, 1) }); }
   const early = mine.filter((a) => grows(a) && taughtAt(a) <= RANK_LEVELS);
   for (const a of mine.filter(grows)) {
@@ -64,7 +65,7 @@ export const LESSONS: Readonly<Record<ClassId, readonly Lesson[]>> = { warrior: 
 export type Known = Readonly<Record<string, number>>;
 export const startingKnown = (c: ClassId): Known => Object.fromEntries(STARTING_ABILITIES[c].map((a) => [a, 1]));
 /** For those who never met a trainer: characters from before there were any, and the training ground. Every ability of their level, plain. */
-export const untaughtKnown = (c: ClassId, level: number): Known => Object.fromEntries(abilitiesForClass(c).filter((a) => !a.talent && a.levelReq <= level).map((a) => [a.id, 1]));
+export const untaughtKnown = (c: ClassId, level: number): Known => !AT_HOME ? knownAt(c, 1) : Object.fromEntries(abilitiesForClass(c).filter((a) => !a.talent && a.levelReq <= level).map((a) => [a.id, 1]));
 /** Everything a trainer has for somebody of this level. */
 export function taughtBy(c: ClassId, level: number, rank = MAX_RANK): Known {
   const out: Record<string, number> = { ...startingKnown(c) };

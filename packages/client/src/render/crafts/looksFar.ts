@@ -10,6 +10,8 @@ export const FAR_ROCKS: Readonly<Record<string, Rock>> = {
   dim_iron: rock('#3a3640', '#28252e', '#474152', '#7c6a9c', '#544770', 0.12), court_silver: rock('#9fb3c0', '#7b909e', '#f2f8fb', '#e4ecf2', '#b4c3ce', 0.2),
   mothers_iron: rock('#3b3432', '#292423', '#6a6460', '#ff7a2e', '#b8401e', 0.55), struck_iron: rock('#565d70', '#404656', '#8790a4', '#a9ccff', '#6f93d8', 0.4),
   rib_iron: rock('#a89a84', '#857862', '#b9ad8e', '#8e2f2a', '#64211f', 0.12), clear_iron: rock('#6e7c84', '#535f67', '#9db2ba', '#b7f0f4', '#7cc4d2', 0.38),
+  // The Far Shore (shared/src/frontline/gear/materials.ts).
+  strand_iron: rock('#54524e', '#3b3a38', '#7a7f68', '#a8693c', '#7d482a', 0.08), bellows_iron: rock('#3d3532', '#292322', '#5a4a42', '#ff8a3a', '#b84a1c', 0.45), gate_iron: rock('#77797c', '#585b60', '#b9bec2', '#c9d3dc', '#8f9aa6', 0.12), seat_iron: rock('#5a2f2c', '#3c1f1e', '#7a4a40', '#ffcf5a', '#c8862a', 0.4),
 };
 /** Bark, wood, leaf; `needle`: what still hangs on it are needles. */
 const bark = (b: string, w: string, l: string, needle = false): Bark => [b, w, l, needle];
@@ -18,11 +20,13 @@ export const FAR_BARK: Readonly<Record<string, Bark>> = {
   lean_birch: bark('#d6d0c0', '#e6cfa4', '#93a04c'), queue_thorn: bark('#6b5a44', '#b5783c', '#a59a4a'), rain_teak: bark('#8a7456', '#a8703a', '#3f7a3a'), thirst_acacia: bark('#7a5c42', '#8c4a2a', '#8f9450'),
   door_larch: bark('#7d5a48', '#cf9058', '#b9a040', true), unlit_pine: bark('#3a333c', '#d9a040', '#3d4a48', true), garden_lime: bark('#8d9296', '#ece0c4', '#c4d8dc'), buried_oak: bark('#2a2624', '#a5683a', '#6b625c'),
   rod_pine: bark('#565a66', '#c8b08a', '#48605e', true), smoke_juniper: bark('#5b4a42', '#a4553c', '#5f7058', true), tether_ash: bark('#7d8078', '#cdb892', '#7d9a78'),
+  wreck_oak: bark('#6d675c', '#a48a66', '#5c6a4a'), bough_wood: bark('#5b4030', '#b06a3a', '#4f7a34'), gale_pine: bark('#8a8f92', '#d8c49a', '#4a6a62', true), oath_ash: bark('#7a2e26', '#e0a060', '#c8402e'),
 };
 const grows = (like: Growth['like'], stem: string, head: string, pod: string, h = 1, glow = 0.1): Growth => ({ like, stem, head, pod, h, glow });
 export const FAR_GROWTH: Readonly<Record<string, Growth>> = {
   long_reed: grows('reed', '#8c9458', '#6b4a30', '#a5894e', 1.7), wood_silk: grows('thorn', '#4f6238', '#eef0ea', '#5c4a3a'), roof_hemp: grows('stalk', '#5f7a44', '#7f9a52', '#a99a5c', 1.45), shirt_cotton: grows('tuft', '#6f7a44', '#f4f0e6', '#8a7350'),
   clan_wool: grows('thorn', '#6b7a4a', '#a5673c', '#5a4a3c'), amber_grass: grows('stalk', '#c79a3c', '#e2bc5a', '#a87a2c', 1.35), step_ramie: grows('stalk', '#4f8a44', '#cfe0b0', '#7fa85a', 1.3), court_flax: grows('stalk', '#a8a468', '#f2ead2', '#c2a45c'),
   trail_wool: grows('thorn', '#7d8a78', '#5f4230', '#4c4038'), wick_cotton: grows('tuft', '#4a4650', '#cfc2e6', '#5c5068', 1, 0.3), rime_moss: grows('tuft', '#8fa3a6', '#c9d8d6', '#7a8c90', 0.5), fire_floss: grows('tuft', '#5a3a30', '#ffb060', '#7a3a24', 0.9, 0.5),
+  red_flax: grows('stalk', '#9a5a3a', '#c8432e', '#7a3a2a', 1.4), bark_cotton: grows('tuft', '#5a7a4a', '#dfe8c8', '#4a5a38', 1.1), lantern_silk: grows('thorn', '#54606c', '#cfe8ff', '#4a4c58', 1, 0.35), banner_thread: grows('thorn', '#5a3a30', '#e23a30', '#4a2a22', 1.1, 0.25),
   cloud_wool: grows('thorn', '#66707c', '#f4f8ff', '#4c4c56'), sinew_grass: grows('stalk', '#b58a72', '#d8b29a', '#8a4a3c', 1.5), slack_hemp: grows('stalk', '#6f9490', '#a8dcd8', '#8fb0a0', 1.4, 0.2),
 };

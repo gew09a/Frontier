@@ -1,4 +1,4 @@
-import { CELL_M, CONTINENT, realmHomes } from '@frontier/shared';
+import { AT_HOME, CELL_M, CONTINENT, realmHomes } from '@frontier/shared';
 import { CRAFT_NODES, GATHER_MS, nodeName, nodeVerb, nodesInCell, stationsIn, valeStations, type CraftNode, type Station } from '@frontier/shared/crafts';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../sim/entities.ts';
 import { addLife } from '../../sim/regions.ts';
@@ -23,7 +23,8 @@ export function settleCrafts(zone: Zone): void {
     for (const n of CRAFT_NODES) if (n.zone === 'briarvale') addEntity(zone, nodeFigure(zone, n));
     for (const s of valeStations()) addEntity(zone, stationFigure(zone, s));
   } else if (zone.life && zone.def.id === CONTINENT.id) {
-    const shops = realmStations();
+    // The second world has benches of its own (frontline/gear/bench.ts).
+    const shops = AT_HOME ? realmStations() : new Map<string, readonly Station[]>();
     addLife(zone, {
       id: 'crafts',
       cell(cx, cz) {
