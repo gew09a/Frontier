@@ -4,7 +4,7 @@ import { grantXp } from '../../../sim/combat/progression.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { emitAt, type Zone } from '../../../sim/zone.ts';
-import { act } from './run.ts';
+import { ON_DEED, act } from './run.ts';
 import { lendHand, roleOf, warIn, type FrontWar, type Role } from './state.ts';
 
 /** What F does in this war: plant a banner, lend a hand where wagons are loaded, hear what somebody thinks of it all. */
@@ -36,6 +36,7 @@ export function finishFrontWork(zone: Zone, p: PlayerEntity, e: NpcEntity): bool
   lendHand(f, `yard:${r.node}`, [p]);
   act(f, { t: 'load', node: r.node, n: 1 });
   grantXp(zone, p, DEEDS.load, 'objective');
+  for (const tell of ON_DEED) tell(zone, p, 'load', r.node);
   return true;
 }
 type Meta = Record<string, string | number | boolean | null>;

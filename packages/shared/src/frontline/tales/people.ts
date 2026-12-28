@@ -1,0 +1,60 @@
+import { linkBetween, linksOf, pointsFrom } from '../paths.ts';
+import { FRONT_PLAN } from '../plan.ts';
+import type { NodeDef, NodeId, Spot } from '../types.ts';
+import type { PersonDef, PersonId } from '../../vale/people.ts';
+import { frontNow, isHeld, isNear, type FrontNow } from './view.ts';
+import { atan2, cos, hypot, sin } from '../../exact.ts';
+
+/**
+ * Who has a name in the second world, and where he is to be found as the war goes. To a node belong a scout, who lies in the grass before it
+ * while it is theirs and comes in as soon as the banner has held, and settlers, who come with the wagons and are there as long as it is ours.
+ * Who they are is written down land by land (shore/people.ts); here is only what holds for all of them.
+ */
+/** Where a settler stands in a node of ours, whichever it is. */
+export type Corner = 'banner' | 'board' | 'workshop' | 'shrine' | 'yard';
+export interface PersonRow {
+  id: string; name: string; title: string; look: string; node: NodeId;
+  /** A corner of the node, or a spot of his own. */ at: Corner | Spot;
+  /** He was there before it was ours. */ scout?: true;
+  board?: true;
+  lines: readonly string[]; after?: PersonDef['after'];
+}
+interface Home { node: NodeId; in: Spot; out: Spot | null }
+const homes = new Map<string, Home>();
+const nodeDef = (id: NodeId): NodeDef => FRONT_PLAN.nodes.find((n) => n.id === id)!;
+
+/** `right` and `ahead` of a spot, in metres, for somebody who looks the way it does. */
+const by = (o: Spot, right: number, ahead: number): Spot => { const c = cos(o.yaw), s = sin(o.yaw); return { x: o.x + c * right + s * ahead, z: o.z - s * right + c * ahead, yaw: o.yaw }; };
+const plot = (d: NodeDef, kind: string): Spot => d.plots.find((p) => p.kind === kind) ?? d.banner;
+const CORNERS: Readonly<Record<Corner, (d: NodeDef) => Spot>> = { banner: (d) => by(d.banner, -3.4, 3.6), board: (d) => by(plot(d, 'board'), 2.6, 4.6), workshop: (d) => by(plot(d, 'workshop'), 2.8, 7), shrine: (d) => by(plot(d, 'shrine'), -3, 5), yard: (d) => by(d.yard, -13, 3) };
+
+/** Beside the road by which we come, out of sight of the nearest camp. */
+const FAR_M = 78, OUTSIDE_M = 110, ASIDE_M = 5;
+export function lookout(id: NodeId): Spot {
+  const d = nodeDef(id), back = [...linksOf(FRONT_PLAN, id)].sort((a, b) => nodeDef(a.to).ring - nodeDef(b.to).ring || a.length - b.length)[0]!, pts = pointsFrom(FRONT_PLAN, linkBetween(FRONT_PLAN, id, back.to)!.way, id);
+  let i = pts.length - 1;
+  while (i > 1 && hypot(pts[i - 1]![0] - d.x, pts[i - 1]![1] - d.z) > OUTSIDE_M && d.camps.every((c) => hypot(pts[i - 1]![0] - c.x, pts[i - 1]![1] - c.z) > FAR_M)) i--;
+  const [x, z] = pts[i]!, [a, b] = pts[i - 1]!, n = hypot(a - x, b - z) || 1, dx = (a - x) / n, dz = (b - z) / n;
+  return { x: x - dz * ASIDE_M, z: z + dx * ASIDE_M, yaw: atan2(dx, dz) };
+}
+
+/** The book of everybody (realm/tables.ts) asks where somebody is; that hangs on how the land stands. */
+export function settleIn(rows: readonly PersonRow[]): PersonDef[] {
+  return rows.map(({ node, at, scout, ...r }) => {
+    const d = nodeDef(node), spot = (): Spot => spotOf(r.id, frontNow());
+    homes.set(r.id, { node, in: typeof at === 'string' ? CORNERS[at](d) : at, out: scout ? lookout(node) : null });
+    return Object.defineProperties({ ...r, area: placeId(node) } as unknown as PersonDef, { x: { get: () => spot().x, enumerable: true }, z: { get: () => spot().z, enumerable: true }, yaw: { get: () => spot().yaw, enumerable: true } });
+  });
+}
+/** What a node is called where places are asked for by name (places.ts). */
+export const placeId = (node: NodeId, part = ''): string => `front:${node}${part}`;
+export const homeOf = (id: PersonId | string): NodeId | null => homes.get(id)?.node ?? null;
+/** He is still out there: nothing of ours stands in the place yet. */
+const isOut = (v: FrontNow, h: Home): boolean => { const n = v.nodes[h.node]; return h.out !== null && (n.phase === 'enemy' || (n.phase === 'contested' && !n.keeping)); };
+export function spotOf(id: string, v: FrontNow): Spot { const h = homes.get(id)!; return isOut(v, h) ? h.out! : h.in; }
+/** Is he to be found where he should be? A scout only where one of ours is next door; whoever came with a wagon as long as the place is ours. */
+export function isThere(id: string, v: FrontNow): boolean {
+  const h = homes.get(id);
+  if (!h) return false;
+  return isHeld(v, h.node) || (h.out !== null && (v.nodes[h.node].phase === 'staging' || isNear(v, h.node)));
+}

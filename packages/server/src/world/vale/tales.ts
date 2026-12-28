@@ -2,6 +2,7 @@ import {
   ENEMIES, FINDS, fitsAlways, liesBelow, livesBelow, trueDx, VALE_STRAW, INVENTORY_SIZE, MAX_ACTIVE_TALES, roomTaken, PEOPLE, PLACES, TALES, closedDungeon, enderOf, goalClosed, goalCountOf, goalOpen, holdDef, holdOfGoal, isLastWord, isBehind, isMeant, isNext, isPast, isTaleReady, markOf, marksIn, placeReach, planOf, siteById, spotOf, taleGifts, talesOf, valeSpawns, valeThings, worldOf, zoneOfTale,
   type EnemyId, type InteractMeta, type PersonDef, type PersonId, type TaleAnswer, type TaleDef, type TaleGoal, type TaleOffer, type ThingId, type WireTale,
 } from '@frontier/shared';
+import { frontNow, placeOfWar } from '@frontier/shared/frontline';
 import { expectAt } from '../aldermark/ways.ts';
 import { randomUUID } from 'node:crypto';
 import { sendInventory } from '../../sim/combat/loot.ts';
@@ -198,13 +199,26 @@ export function finishTale(zone: Zone, p: PlayerEntity, who: PersonId, id: strin
   if (!mine || !t || !isReady(mine)) { refuse(p, 'That quest is not finished yet.'); return false; }
   const ender = enderOf(t, p.classId);
   if (ender !== who) { refuse(p, `${PEOPLE[ender].name} is waiting to hear about that.`); return false; }
+  const takes = t.front?.takes, handed = takes ? handOver(p, takes) : {};
+  if (!handed) { refuse(p, 'You do not have what was asked for any more.'); return false; }
+  return payTale(zone, p, t, mine, rewardChoice, handed);
+}
+/** So many of these, out of the stores, most of what there is most of. Null: there are not enough. */
+function handOver(p: PlayerEntity, { of, n }: { of: readonly string[]; n: number }): Record<string, number> | null {
+  const out: Record<string, number> = {}; let left = n;
+  for (const id of [...of].sort((a, b) => (p.inv.goods[b] ?? 0) - (p.inv.goods[a] ?? 0))) { const take = Math.min(left, p.inv.goods[id] ?? 0); if (take > 0) { out[id] = -take; left -= take; } }
+  return left > 0 ? null : out;
+}
+/** What it is worth, and into the book with it. Nobody asks here whether it is done: `finishTale` does, and whoever pays because it can no longer be. */
+export function payTale(zone: Zone, p: PlayerEntity, t: TaleDef, mine: TaleEntry, rewardChoice = 0, handed: Readonly<Record<string, number>> = {}): boolean {
+  const { id } = t;
   // A number that names nothing is a client out of step. They get the first rather than nothing.
   const gifts = taleGifts(t, p.classId), gear = gifts[rewardChoice] ?? gifts[0] ?? null;
   // Checked first: a reward that does not fit would be gone for good.
   if (gear && p.inv.bag.length >= INVENTORY_SIZE) { refuse(p, 'Your bag is full. Make room for the reward first.'); return false; }
   const active = p.tales.active.filter((x) => x.id !== id);
   p.tales = t.repeat ? { ...p.tales, active, resting: { ...stillResting(p.tales), [id]: Date.now() + t.repeat * 60_000 } } : { ...p.tales, active, done: [...p.tales.done, id, ...marksIn(t, mine.parts).map((m) => markOf(t.id, m))] };
-  const { xp, coins, goods } = t.rewards, item = gear ? { ...gear, uid: randomUUID() } : null, inv = changePurse(p.inv, coins, goods);
+  const { xp, coins, goods } = t.rewards, item = gear ? { ...gear, uid: randomUUID() } : null, inv = changePurse(changePurse(p.inv, 0, handed), coins, goods);
   p.inv = item ? { ...inv, bag: [...inv.bag, item] } : inv;
   emitAt(zone, { e: 'loot', items: item ? [item] : [], coins, ...(goods ? { goods } : {}), from: 'quest' }, p.move.x, p.move.z, p.id);
   sendInventory(p);
@@ -262,7 +276,7 @@ function placeOfGoal(t: TaleDef, g: TaleGoal): Place | null {
     case 'explore': { const at = g.at && t.region ? spotOf(t.region, g.at) : PLACES[g.area]; return { x: Math.round(at.x), z: Math.round(at.z), r: g.r }; }
     case 'escort': { const e = PEOPLE[g.who]; return { x: e.x, z: e.z, r: 4 }; }
     case 'find': { const f = FINDS[g.id]; return f ? { x: Math.round(f.x), z: Math.round(f.z), r: 14 } : null; }
-    case 'use': case 'defend': case 'make': return null;
+    case 'use': case 'defend': case 'make': case 'war': return null;
     case 'gather': { const a = PLACES[g.area]; return { x: Math.round(a.x), z: Math.round(a.z), r: Math.round(a.r * 0.85) }; }
     case 'hold': case 'enter': { const h = holdDef(holdOfGoal(g) ?? ''), a = 'area' in g ? PLACES[g.area] : null; return h ? { x: h.x, z: h.z, r: h.r } : a ? { x: Math.round(a.x), z: Math.round(a.z), r: Math.round(a.r * 0.85) } : null; }
     default: {
@@ -332,6 +346,7 @@ function placesOf(zone: Zone, p: PlayerEntity, t: TaleEntry): Place[] {
       if (gone.length === 0) for (const e of zone.npcs.values()) if (e.thing && e.state === 'dead') gone.push(e.move);
       for (const x of thingsOf(def, g.thing)) if (!gone.some((o) => Math.abs(o.x - x.x) < 0.3 && Math.abs(o.z - x.z) < 0.3)) out.push({ ...x, r: 2.5, g: i });
     } else if (g.t === 'make') { for (const s of zone.vale ? valeStations() : []) if (g.patterns.some((k) => patternOf(k)?.trade === s.trade)) out.push({ x: round(s.x), z: round(s.z), r: 2.5, g: i }); }
+    else if (g.t === 'war') { const at = placeOfWar(g, frontNow(), p.move); if (at) out.push({ ...at, g: i }); }
     else if (g.t === 'gather') out.push(...growing(zone, p, g).map((o) => ({ ...o, g: i })));
     else { const at = placeOfGoal(def, g); if (at) out.push({ ...(nowOf(zone, g) ?? nextOfThem(zone, p, def, g, at) ?? at), g: i }); }
   });

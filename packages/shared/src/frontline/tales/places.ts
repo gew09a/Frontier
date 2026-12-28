@@ -1,0 +1,10 @@
+import { FRONT_PLAN } from '../plan.ts';
+import { placeId } from './people.ts';
+import type { NodeId } from '../types.ts';
+
+/** Names for goals to point at: every node, its outer camps, and what one knows it by. Data for realm/tables.ts, which makes its places of them. */
+export interface FrontPlace { id: string; name: string; blurb: string; x: number; z: number; r: number; node: NodeId }
+export const FRONT_PLACES: readonly FrontPlace[] = FRONT_PLAN.nodes.flatMap((d): FrontPlace[] => {
+  const row = (part: string, name: string, at: { x: number; z: number }, r: number): FrontPlace => ({ id: placeId(d.id, part), name, blurb: d.blurb, x: at.x, z: at.z, r, node: d.id });
+  return [row('', d.name, d, d.r * 0.6), ...d.camps.map((c, i) => row(`_camp${i}`, `Before ${d.name}`, c, 30)), row('_mark', d.name, d.landmark, 12), row('_yard', d.name, d.yard, 12)];
+});

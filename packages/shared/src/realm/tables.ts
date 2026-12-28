@@ -8,6 +8,8 @@ import { VALE_PEOPLE, type PersonDef, type PersonId } from '../vale/people.ts';
 import { AREAS, AREA_IDS, areaAt, areaReach, type AreaId } from '../vale/terrain.ts';
 import { ZONES, type ZoneId } from '../zones.ts';
 import { doorBelow } from '../caves/list.ts';
+import { FRONT_PEOPLE, FRONT_PLACES, FRONT_TALES, countryOfNode, frontNow, frontPage, isTold } from '../frontline/tales/index.ts';
+import { AT_HOME } from '../which.ts';
 import { BOOKS, bookOf } from './books.ts';
 import { placeIn } from './cell.ts';
 import { regionOf } from './ids.ts';
@@ -24,14 +26,14 @@ function standing(region: RegionId, row: Omit<PersonDef, 'x' | 'z' | 'yaw'>): Pe
   const at = () => planOf(region)?.people.get(row.id) ?? doorBelow(row.id);
   return Object.defineProperties({ ...row } as PersonDef, { x: { get: () => at()?.x ?? 0, enumerable: true }, z: { get: () => at()?.z ?? 0, enumerable: true }, yaw: { get: () => at()?.yaw ?? 0, enumerable: true } });
 }
-export const PEOPLE: Readonly<Record<PersonId, PersonDef>> = { ...VALE_PEOPLE, ...Object.fromEntries(BOOKS.flatMap((b) => Object.values(b.people).map(({ draft: _draft, ...row }) => [row.id, standing(b.id, row)]))) } as Record<PersonId, PersonDef>;
+export const PEOPLE: Readonly<Record<PersonId, PersonDef>> = { ...VALE_PEOPLE, ...Object.fromEntries(BOOKS.flatMap((b) => Object.values(b.people).map(({ draft: _draft, ...row }) => [row.id, standing(b.id, row)]))), ...(AT_HOME ? {} : Object.fromEntries(FRONT_PEOPLE.map((p) => [p.id, p]))) } as Record<PersonId, PersonDef>;
 export const PERSON_IDS = Object.keys(PEOPLE) as PersonId[];
 /** The zone somebody lives in. */
 export const zoneOfPerson = (id: PersonId): ZoneId => (regionOf(id) ? 'continent' : 'briarvale');
 
 // ── Tales ───────────────────────────────────────────────────────────────────────
 
-const all: readonly TaleDef[] = [...VALE_TALES, ...BOOKS.flatMap((b) => b.tales)];
+const all: readonly TaleDef[] = [...VALE_TALES, ...BOOKS.flatMap((b) => b.tales), ...(AT_HOME ? [] : FRONT_TALES)];
 export const TALES: Readonly<Record<string, TaleDef>> = Object.fromEntries(all.map((t) => [t.id, t]));
 export const TALE_IDS = all.map((t) => t.id);
 const byPerson = new Map<PersonId, TaleDef[]>();
@@ -65,7 +67,7 @@ const isTurned = (t: TaleDef, level: number, has: Is): boolean => {
 const isBegun = (t: TaleDef, has: Is): boolean => t.repeat === undefined && story(t).some((a) => !isWord(a) && has(a.id));
 const isWord = (t: TaleDef): boolean => t.goals.every((g) => g.t === 'talk');
 /** What comes before it is behind him. The bounds go on also for whoever has outgrown the work of a place, and nobody who has is sent back for a page. */
-export const isNext = (t: TaleDef, done: Is, level: number, has: Is = done): boolean => t.after.every((a) => done(a) || fallsAway(TALES[a]!, t, done, level, has));
+export const isNext = (t: TaleDef, done: Is, level: number, has: Is = done): boolean => t.front ? isTold(t, frontNow(), (id) => TALES[id], done, has) : t.after.every((a) => done(a) || fallsAway(TALES[a]!, t, done, level, has));
 /** What has to come before it, and need not any more. */
 const fallsAway = (a: TaleDef, t: TaleDef, done: Is, level: number, has: Is): boolean =>
   // Out in the world every tale can be told by itself: whoever is past the first half is told the second. Not somebody who is past both, nor while he is still at the first, nor when nobody can have been there yet.
@@ -84,9 +86,9 @@ const isGone = (t: TaleDef, done: Is, level: number): boolean => isOutgrown(t, l
 /** The pages of a country's thread, in order. Null: the book of the bounds, in Briarvale. */
 export const pagesOf = (region: RegionId | null): readonly TaleDef[] => threads.get(region) ?? [];
 const threads = new Map<RegionId | null, TaleDef[]>();
-for (const t of all) if (t.page !== undefined) threads.set(t.region, [...(threads.get(t.region) ?? []), t].sort((a, b) => a.page! - b.page!));
+for (const t of all) if (t.page !== undefined && !t.front) threads.set(t.region, [...(threads.get(t.region) ?? []), t].sort((a, b) => a.page! - b.page!));
 /** What stands over a page: which it is, and of what. Null: it is none. */
-export const pageLine = (t: Pick<TaleDef, 'region' | 'page'>): string | null => (t.page === undefined ? null : (t.region ? bookOf(t.region)!.draft.thread ?? 'Page {n} of {of}' : 'The book of the bounds, page {n} of {of}').replace('{n}', String(t.page)).replace('{of}', String(pagesOf(t.region).length)));
+export const pageLine = (t: Pick<TaleDef, 'id' | 'region' | 'page' | 'front'>): string | null => (t.page === undefined ? null : t.front ? frontPage(t) : (t.region ? bookOf(t.region)!.draft.thread ?? 'Page {n} of {of}' : 'The book of the bounds, page {n} of {of}').replace('{n}', String(t.page)).replace('{of}', String(pagesOf(t.region).length)));
 /** A page somebody has left out on his way, and has outgrown since: it leads back to where he has no business any more. `has`: done, or under way. */
 export const isBehind = (t: TaleDef, has: (id: string) => boolean, level: number): boolean => t.page !== undefined && level >= t.level + 2 && pagesOf(t.region).some((q) => q.page! > t.page! && has(q.id));
 /**
@@ -121,6 +123,7 @@ export const PLACES: Readonly<Record<PlaceId, PlaceDef>> = Object.fromEntries([
     const at = () => placeOfRegion(p.id)?.outline;
     return Object.defineProperties({ id: p.id, name: p.name, blurb: p.blurb, zone: 'continent', region: b.id, levels: p.levels, hub: p.hub !== null } as PlaceDef, { x: { get: () => at()?.x ?? 0, enumerable: true }, z: { get: () => at()?.z ?? 0, enumerable: true }, r: { get: () => at()?.r ?? p.r, enumerable: true } });
   })),
+  ...(AT_HOME ? [] : FRONT_PLACES).map((p): PlaceDef => ({ ...p, id: p.id as PlaceId, region: countryOfNode(p.node) as RegionId, zone: 'continent', levels: null, hub: false })),
 ].map((p) => [p.id, p])) as Record<PlaceId, PlaceDef>;
 export const PLACE_IDS = Object.keys(PLACES) as PlaceId[];
 

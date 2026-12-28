@@ -1,0 +1,63 @@
+import type { TaleDef } from '../../../realm/tale.ts';
+import { ALWAYS, THEIRS, UNTIL_OURS, place, war, who, type Pen } from '../write.ts';
+import { STAIR, THRESHOLD } from './nodes.ts';
+
+/** From the portal to the first place that is ours: six pages, one after the other. Whoever comes later begins with the same two and goes on where the war is. */
+export const pages = ({ quest }: Pen): readonly TaleDef[] => [
+  quest(THRESHOLD, 'muster', {
+    page: 1, name: 'Somebody Who Can Stand', giver: 'front:captain', ender: 'front:smith', open: ALWAYS, deeds: 40,
+    text: 'You\'re on your feet. That puts you ahead of most of what came through this morning.\n\nGo and see Pike, he has what\'s left of our world in crates. Then see Holt, the smith. She\'ll want to look at your hands.',
+    calls: 'And stay away from the portal! It has nothing more to say to us!',
+    wait: 'Pike\'s by the carts, counting. Holt\'s at her bench, hitting something.',
+    done: 'All ten fingers. You\'d be surprised what that\'s worth today.\n\nWhat you\'re wearing is rubbish, by the way. I\'m allowed to say so, I handed it out.',
+    goals: [
+      { t: 'talk', who: who('front:quartermaster'), label: 'See Ansel Pike, the quartermaster', says: 'Name? No, don\'t tell me. I\'d only have to cross it out.\n\nYou\'ve been given two weapons, and both are bad. One\'s in your hands, the other\'s in your bag. Try the other one before you need it.' },
+      { t: 'talk', label: 'See Berrit Holt, the smith' },
+    ],
+  }),
+  quest(THRESHOLD, 'first', {
+    page: 2, name: 'Something That Is Yours', giver: 'front:smith', after: ['muster'], open: ALWAYS, deeds: 60, goods: { potion: 2, strand_iron: 5, wreck_oak: 5 },
+    text: 'Everything we own came out of a dead man\'s cupboard. I want to see one thing that was made here.\n\nThere\'s iron in the cliff, and oak from a wreck. Bring me some of both, and I\'ll show you which end is hot.',
+    calls: 'If it moves, it isn\'t iron!',
+    wait: 'Grey lumps in the rock, grey planks beside the road. A ring takes four of iron and one of oak. Start with a ring.',
+    done: 'It\'s crooked. But it\'s the first thing in this whole country that\'s yours.\n\nIt\'ll wear out. Come back when it does, and bring more iron.',
+    cheers: 'Tell them who made it! No, wait! Tell them you did!',
+    goals: [
+      { t: 'gather', of: ['strand_iron'], count: 4, label: 'Iron out of the cliff', area: place(THRESHOLD) }, { t: 'gather', of: ['wreck_oak'], count: 2, label: 'Oak from the wreck', area: place(THRESHOLD) },
+      { t: 'war', act: 'made', count: 1, label: 'Make something at the field bench', area: place(THRESHOLD), stage: 1 },
+    ],
+  }),
+  quest(STAIR, 'rook', {
+    page: 3, name: 'Looks Like a Bush', giver: 'front:scout', ender: 'shore:rook', after: ['first'], open: THEIRS, deeds: 30,
+    text: 'There\'s a fire on the cliff up north. We call it Gull Stair. My brother Rook has been lying in the grass under it since dawn, counting.\n\nGo and lie next to him. He\'ll tell you whom to hit.',
+    calls: 'Take the horse! And get off before they hear it!',
+    wait: 'Up the north road. He\'s the one who looks like a bush.',
+    done: 'Get down. Lower. So that\'s what my sister calls sending help. One.\n\nWell, there\'s one of me.',
+    goals: [{ t: 'talk', label: 'Find Rook on the road to Gull Stair' }],
+  }),
+  quest(STAIR, 'camps', {
+    page: 4, name: 'They Go in Pairs', giver: 'shore:rook', after: ['rook'], open: THEIRS, deeds: 100, goods: { potion: 3 }, gear: { slot: 'hands', ilvl: 13, rarity: 'uncommon' },
+    text: 'Two camps, four men each. They go in pairs, and no pair cares much what happens to the next.\n\nSo take them pair by pair and break both camps. Then whoever\'s in charge up there has to come out and look for himself.',
+    calls: 'The one with the stones first! He gets better at it!',
+    wait: 'Pair by pair. If four of them look at you, you\'ve gone too far in.',
+    done: 'I had a stroke in my book for each of them. I\'ve crossed out all eight. That\'s the most I\'ve ever got done in a day.',
+    goals: [war('camp', STAIR, 'Camps broken before Gull Stair', 2)],
+  }),
+  quest(STAIR, 'orsk', {
+    page: 5, name: 'He Has the Hides Counted', giver: 'shore:rook', after: ['camps'], open: UNTIL_OURS, deeds: 150, gear: { slot: 'weapon', ilvl: 13, rarity: 'uncommon' },
+    text: 'The big one is Orsk. He decides who eats. Kill him, and nobody up there knows whose turn it is.\n\nThen plant our banner and stay with it. They\'ll come up the road and want it back. Three times, by the look of them.',
+    calls: 'Beside him, not in front of him! He only has the one idea!',
+    wait: 'First Orsk, then the banner. Stand next to it, not behind it. It\'s cloth.',
+    done: 'Still standing, both of you. I\'d have bet against it.\n\nI did bet against it. I owe Tamsin a spoon.',
+    goals: [war('captain', STAIR, 'Kill Orsk'), war('held', STAIR, 'Plant the banner on Gull Stair, and hold it', 1, { stage: 1 })],
+  }),
+  quest(STAIR, 'wagon', {
+    page: 6, name: 'Somebody Has to Live There', giver: 'shore:rook', ender: 'shore:marn', after: ['orsk'], open: UNTIL_OURS, deeds: 150, goods: { potion: 3, strand_iron: 7, wreck_oak: 7 },
+    text: 'A banner on a rock is washing. It needs people, and they\'re back at the portal with two wagons and no idea.\n\nHelp them load, then walk with them. They\'re slow, and they smell of ox. Somebody up here will find that interesting.',
+    calls: 'If something comes out of a bush, that isn\'t me!',
+    wait: 'Down to the portal, lend a hand in the yard, and then back up beside the wagons. Beside. Not half a mile ahead.',
+    done: 'So this is it. They told me there\'d be a view.\n\nMarn Askew. I run this place. I\'ve been running it since I got down from that wagon. Thank you for the road.',
+    cheers: 'You! Tents there! No, there! Away from the edge!',
+    goals: [war('load', STAIR, 'Lend a hand with the loading', 3), war('walk', STAIR, 'Walk the wagons up to Gull Stair', 1, { stage: 1 })],
+  }),
+];

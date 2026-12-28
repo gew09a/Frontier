@@ -1,4 +1,5 @@
-import { PEOPLE, PERSON_IDS, zoneOfPerson, type PlaceId, type ZoneId, type ClassId, type PersonDef, type PersonId } from '@frontier/shared';
+import { isThere, frontNow } from '@frontier/shared/frontline';
+import { AT_HOME, PEOPLE, PERSON_IDS, zoneOfPerson, type PlaceId, type ZoneId, type ClassId, type PersonDef, type PersonId } from '@frontier/shared';
 import { signOfShop } from './goodArt.ts';
 import { markOver, type TaleLog } from './tales.ts';
 
@@ -14,7 +15,7 @@ export interface PersonMark { readonly id: PersonId; readonly mark: 'ready' | 'o
 export interface MapView { readonly seen: ReadonlySet<PlaceId>; readonly met: ReadonlySet<PersonId>; readonly tales: TaleLog; readonly level: number; readonly classId: ClassId }
 /** Everybody I know of: whoever lives where I have been, or has spoken to me. With what they have for me. */
 export function peopleOnMap(v: MapView, zone: ZoneId = 'briarvale'): PersonMark[] {
-  return PERSON_IDS.filter((id) => zoneOfPerson(id) === zone && (v.seen.has(PEOPLE[id].area) || v.met.has(id))).map((id) => ({ id, mark: markOver(id, v.tales, v.level, v.classId), sign: signOfPerson(PEOPLE[id], v.classId) }));
+  return PERSON_IDS.filter((id) => zoneOfPerson(id) === zone && (AT_HOME ? v.seen.has(PEOPLE[id].area) || v.met.has(id) : isThere(id, frontNow()))).map((id) => ({ id, mark: markOver(id, v.tales, v.level, v.classId), sign: signOfPerson(PEOPLE[id], v.classId) }));
 }
 /** The ones worth a mark on the sheet: with something for me, or something to offer. */
 export const worthAMark = (p: PersonMark): boolean => p.mark === 'ready' || p.mark === 'offer' || p.sign !== '';
