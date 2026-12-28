@@ -8,7 +8,7 @@ Levels 26 to 32. A page and a plan: nothing of it is built. What a place has to 
 
 **The trees are getting up. They have been at it for two hundred years, an arm's length a year, the quick ones a metre, and whatever was tied to them, built against them or sitting on them has gone up with them; and that includes the people everybody down here is waiting for.**
 
-Sixty trees stand, one lies. They are 45 to 62 m thick and 240 to 400 m high, and the lizardfolk have always called them the aunts ("One does not touch an aunt"). An ordinary tree grows at the top. An aunt was sitting down. When the borrowed rain came she began to stand up, and nobody knows what for. That is why there is a door in the bark sixty metres up, with a doorstep. Why the roots stand like the legs of a bridge and roads go through between them. Why the temples sank: the ground went down where an aunt had sat. Why one temple went up instead. And why nine hundred steps have to be five steps longer every year, and the young man with the lamps is always late.
+Sixty trees stand, one lies. Three in four are 48 to 62 m thick and 290 to 400 m high (the Youngest has 26 and 175, "she is only four thousand"), and the lizardfolk have always called them the aunts ("One does not touch an aunt"). An ordinary tree grows at the top. An aunt was sitting down. When the borrowed rain came she began to stand up, and nobody knows what for. That is why there is a door in the bark sixty metres up, with a doorstep. Why the roots stand like the legs of a bridge and roads go through between them. Why the temples sank: the ground went down where an aunt had sat. Why one temple went up instead. And why nine hundred steps have to be five steps longer every year, and the young man with the lamps is always late.
 
 It is not dark here. It is the brightest wood in the Aldermark: leaves with the sun behind them, light in shafts as thick as houses, violet and silver under the green, warm rain in the sunshine. What makes one quiet is the size, and that they are older than the word for them, and that they are not finished.
 
@@ -28,25 +28,25 @@ Whoever comes by the coast road from Hollowdown sees it the other way round: the
 
 ![From the ground](giants-up.jpg)
 
-*Under a root of Aunt in Violet, looking at Aunt Nine Hundred, 190 m away. The road one sees overhead is the ordinary one, for carts.*
+*Under a root of Aunt in Violet, looking at Aunt Nine Hundred, 260 m away. What swings across overhead is the ordinary road, for carts.*
 
 ![Half way up](giants-half.jpg)
 
-*Overmorrow from half way up, 165 m over the lake. Both are drawings on the real measures in true perspective (lens as in the game, 58 degrees, 6.4 m behind), not the game.*
+*Overmorrow from half way up, 200 m over the lake: road, steps, stages and ships, one above the other. Both are drawings on the real measures in true perspective (lens as in the game, 58 degrees, 6.4 m behind), not the game.*
 
 ## How it is built
 
 | | what | over the ground |
 |---|---|---|
 | **the floor** | rivers, temples, towns, and an ordinary jungle 20 to 45 m high that looks like undergrowth | 0 |
-| **the legs** | eight to eleven roots to an aunt, arches 10 to 25 m high, 80 to 140 m from tip to tip. One walks, lives and holds markets under them | 0 to 45 m |
+| **the legs** | eight to eleven roots to an aunt, arches 10 to 25 m high, 160 to 250 m from tip to tip. One walks, lives and holds markets under them | 0 to 45 m |
 | **the nieces** | 260 lesser ones, 90 to 190 m high, 8 to 17 m thick: each of them would be a wonder anywhere else | up to 190 m |
 | **the middle** | shelves of fungus 15 to 45 m broad, stages, terraces, villages, the loop of the road | 40 to 170 m |
-| **the boughs** | 14 to 18 m thick, 10 m to walk on, grown into the neighbour's bough. Nine of them join ten aunts between Overmorrow, Lantern Steps and Hest Falls: 2.4 km up there | 180 to 230 m |
+| **the boughs** | 14 to 18 m thick, 10 m to walk on, grown into the neighbour's bough. Nine of them join nine aunts between Overmorrow, Lantern Steps and Hest Falls: 2 km up there | 130 to 230 m |
 | **the crowns** | leaf, light, boats | 200 to 330 m |
 | **the top** | the leaves close over last year's leaves: a meadow in the sun, 150 m across, that gives under one's feet. It does not rain here | 340 to 400 m |
 
-In the wood proper, between the lake and the Rim, the aunts stand 210 to 250 m apart and five sixths of the ground lie under leaves; towards the coast they stand alone, 300 to 400 m apart, and one sees them whole. From the road one has about thirty round about one, seven or eight in a picture, two of them near. In the wood a look ends after 870 m on average: always at a trunk, never at an edge.
+In the wood proper, between the lake and the Rim, eighteen aunts stand some 215 m from each other and five sixths of the ground lie under leaves; towards the coast they stand alone, 300 m and more apart, and one sees them whole. From the road one has about thirty round about one, seven or eight in a picture, two of them near. In the wood a look ends after 870 m on average: always at a trunk, never at an edge.
 
 **Each aunt has a season of her own, and it lasts some twenty years.** They live too slowly for ours. So the seasons stand side by side: thirty-two in summer, three in spring, four in blossom, five in autumn, nine red with young leaves, five in seed, white as smoke, one in winter. One walks out of June into October and out again in thirty seconds.
 
@@ -64,13 +64,13 @@ The owner wants no climbing, but roads that belong to this wood. So everything h
 | **carved steps**, in bark and root | 3 to 4 m, 1 in 1½, worn hollow | a mount goes at a walk | none | a kerb | nobody: always shorter, never needed |
 | **boughs** | 10 m of 16, moss, a rim of bark | as on a road | at the forks, 30 to 60 m wide, open, without a trunk in the middle | the rim holds one who only walks, not one who jumps | from level 30 |
 | **gangplanks**, boat to boat | 3 to 4 m, rope rails | on foot | none | the ropes hold | only in Overmorrow |
-| **ferries**: a boat on four ropes, straight up | room for 12 | 170 to 205 m in 40 s, by the clock, every minute and a half | none | a rail | nobody |
+| **ferries**: a boat on four ropes, straight up | room for 12 | up to 240 m in 50 s, by the clock, every minute and a half | none | a rail | nobody |
 
 - **How one knows at once that this vine is the road.** Its back is worn pale, with two ruts, by two hundred years of wheels. Its leaves stand upright on both sides; on a wild one they lie across the top. Every 19 m a lamp hangs on the side of the bark. Nothing else in the wood has all three, and one of them is enough.
 - **Forks curl.** Where a runner sends out a second one it leaves a coil behind, like a watch spring, as high as a house. Where it stands up, the other way goes up; where it hangs, it goes down. Two coils side by side: a village.
 - **From below** a runner is a green strap laid round a trunk, lighter underneath, with roots like fringe hanging from it and drops falling off the fringe, a string of lamps, and small carts that are gone and come out again on the other side. From trunk to trunk it hangs a little, thick to the end, never like a rope.
 - **Always something solid on one side.** A runner goes round bark, past doors, windows, shelves, waterfalls, through under a knot, once behind the water. That is why it does not feel like the roots between the floating mountains, which hang free over nothing. Those are about the drop; here one cannot see round the trunk, and wants to.
-- **The low road** along the river (3.9 km, as it lies today) leads past everything for whoever is in a hurry, and **the Punt** goes from under the Two to Verdance in three minutes, on one's back, looking up.
+- **The low road** along the river leads past everything for whoever is in a hurry (from Hest Falls to Verdance it lies there today, from the Rim to the falls it is new), and **the Punt** goes from under the Two to Verdance in three minutes, on one's back, looking up.
 
 **Whoever falls.** From a bough it takes five seconds. Over the lake one gets wet; the elves' young people do it for fun. Anywhere else one is dead, as anywhere else, and may choose whether to wake at the waystone above or below. It can only happen to somebody who jumps. *One wish of mine that nobody has ordered:* a leaf from the violet one, folded, on one's belt. Whoever opens it in the air sails down, 9 m forward for every 5 m of depth. Half a walk in this country is a walk down.
 
@@ -176,7 +176,7 @@ They call themselves **the Slackwater**, after the still hour between the tides.
 **How they speak.** Everything is just about to happen. A sentence that would lead downwards is broken off, and one is offered something instead. Two hundred years are "the other evening".
 
 - Presently: "Is it still dripping? There, you see. One can't go out in that."
-- Forthwith, harbourmaster, 205 m over the water: "Ready for sea in all respects. She wants a lick of paint, and she wants sea."
+- Forthwith, harbourmaster, 240 m over the water: "Ready for sea in all respects. She wants a lick of paint, and she wants sea."
 - A lady on the Quay: "Do sit down. We're not stopping long ourselves."
 - Presently: "One can't simply walk in. Not after. Well. One would have to bring something. Have you tried the plums?"
 - Anon, to Ignace Poll, who has four hundred songs in a book: "Oh, that's one of mine. Most things are."
@@ -185,7 +185,7 @@ They call themselves **the Slackwater**, after the still hour between the tides.
 
 ### Overmorrow
 
-On the plan it is drawn from the side, for it is a town one goes through from below to above. It hangs round the Eldest, who stands with two toes in the lake: forty-one ships at nine heights, stages between them, and the Long Runner winds through it, three turns and a half. Three quarters: **the Lower Moorings** (50 to 130 m: nets, sails, kitchens, the inn The Gangway), **the Quay** (205 m: the fork of the trunk, 90 x 60 m, moss and planks: market, waystone, stable, the ships of the great families), **the Mastheads** (260 to 300 m: Anon, the school, which has one pupil, and the way up into the sun). *Won't Be Long* lies at the Quay, 46 m. The country under glass is in the *Just Looking*. At night it is lit like any harbour, and all of it hangs mirrored in the lake, and nobody below has ever mentioned it. "One does not like to," says Long Vigil. They have known all along.
+On the plan it is drawn from the side, for it is a town one goes through from below to above. It hangs round the Eldest, who stands with two toes in the lake: forty-one ships at nine heights, stages between them, and the Long Runner winds through it, three turns and a half. Three quarters: **the Lower Moorings** (50 to 130 m: nets, sails, kitchens, the inn The Gangway), **the Quay** (205 m over her foot, 238 over the lake: the fork of the trunk, 90 x 60 m, moss and planks: market, waystone, stable, the ships of the great families), **the Mastheads** (260 to 300 m: Anon, the school, which has one pupil, and the way up into the sun). *Won't Be Long* lies at the Quay, 46 m. The country under glass is in the *Just Looking*. At night it is lit like any harbour, and all of it hangs mirrored in the lake, and nobody below has ever mentioned it. "One does not like to," says Long Vigil. They have known all along.
 
 **The end of it.** When it stops raining for one hour, the people of Verdance sit down in the road. And in Overmorrow somebody looks over the rail, and there is the ground. As soon as it stops, they had said. They fetch their bags. They stand on the Quay, three hundred, buttoned. Nobody goes first. After a long time Presently goes, alone, on foot, down nine hundred steps, without a present. She has shaken so that she put it down somewhere. Long Vigil is at the bottom. She is two hundred and six. She has had two hundred years to think of what to say, and what she says is, "There you are. It is no trouble." And she gives her the broom.
 
@@ -307,7 +307,7 @@ No shadows of crowns from 300 m up: how dark it is under them is painted, as und
 ## Read by somebody who has played for twenty years
 
 - *"Trees that size are walls. In the picture they are great, and then I run round cylinders for six levels."* Hence the legs, the hollow, the well, the door: one goes under, through, round, along and over them, and each does something. And the hundred ordinary trees at their feet, or nobody sees the size.
-- *"Third day, same ramp, fourth time."* The ferry takes 40 seconds, the steps half of the ramp, down is free. No page goes up the same trunk twice but Lantern Steps, and there each time to another floor.
+- *"Third day, same ramp, fourth time."* The ferry takes less than a minute, the steps less than half of the ramp (46 seconds for 105), down is free. No page goes up the same trunk twice but Lantern Steps, and there each time to another floor.
 - *"I got to the elf city at 26 by the road, and the secret was gone."* So the plank is drawn in until one has been asked.
 - *"Everything glows, so nothing does."* Hence the chair, the beans, long stretches of nothing but roots and rain, and a south that stays ordinary country with single giants in it. Violet belongs to four trees of sixty.
 - *"A park. I get shown things."* That was the first draft: a sight every 174 m. It is now a road one passes things on, and seven that begin off it, without an arrow.
