@@ -28,7 +28,7 @@ export const COUNTRY: Readonly<Record<string, TaleDraft>> = {
     goals: [useOn('Old Collar', 'Buckling the collar', 'weak', 'kennel_hound', 6, 'Hounds collared', 'the_chase')], pay: { gear: ['neck', 'head'] },
   },
   perquisite: {
-    level: 22, name: 'The King\'s, by Right', giver: 'strood', after: ['collars', 'walls'], hard: true, weight: 1.6,
+    level: 23, name: 'The King\'s, by Right', giver: 'strood', after: ['collars', 'true_roll'], hard: true, weight: 1.6,
     text: 'One stag\'s the King\'s, and every autumn he\'d come and take it. Four years he\'s not come.\n\nIt\'s as tall as my hut. It stands on the ride, and waits for him. It\'ll have to be you.',
     calls: 'He\'ll lower his head to you first! It\'s manners! Then get off the line!',
     wait: 'He\'ll lower his head to you first. It\'s manners. Then get off the line.',

@@ -17,7 +17,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
   },
   leather_goods: {
     level: 20, name: 'A Welcome Addition to Local Trade', giver: 'bale', after: ['harvesters'], weight: 1.3,
-    text: '"A leather works, a welcome addition to local trade." They\'re taking the farms\' plough teams. Boots, you see. There\'s a big roan, he used to do my deliveries. He looked in my basket.\n\nHide and Lime, it\'s called. Shut it.',
+    text: '"A welcome addition to local trade." They\'re taking the farms\' plough teams. Boots, you see. There\'s a big roan, he used to do my deliveries. He looked in my basket.\n\nHide and Lime, it\'s called. Shut it.',
     calls: 'He\'s got a white sock! He answers to "Loaf"!',
     wait: 'He\'s a roan with a white sock. He answers to "Loaf". He never had another name.',
     done: 'There\'s thirty-one of them, out in the lane, blocking the road. Loaf walked in as though he\'d only been round the block. I said, "You\'re late."\n\nI\'ve told the Gazette it\'s shut. They asked if I could say it had "moved".',
@@ -25,14 +25,14 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
   },
   improvements: {
     level: 21, name: 'Improvements to the Road', giver: 'coyle', after: ['home', 'spelled'], weight: 1.2,
-    text: 'My sister\'s got the stable in Aldercote. We don\'t write. We send a wave. And at the Riverhand Toll they had my carter in for two hours. What\'s it a signal for?\n\nThey\'ve drawn it. It\'s a picture of my hand.',
+    text: 'My sister\'s got the stable in Aldercote. We don\'t write. We send a wave. At the Riverhand Toll they had my carter in for two hours over it.\n\nThey\'ve drawn it. It\'s a picture of my hand.',
     calls: 'I\'d send a wave with you! I don\'t dare to!',
     wait: 'I\'d send a wave with you. I don\'t dare to. I\'ll just stand here.',
     done: 'It\'s gone through! Lark says that Ruth looked at it, and she said, "What does he want?" Eleven years!\n\nI got the drawing. It\'s really very good. I\'m going to send it to her. I\'ve written "nothing" on the back.',
     goals: [hold('riverhand_toll', 'The Riverhand Toll lifted')], pay: { gear: ['wrists', 'neck', 'offhand'] },
   },
   east_count: {
-    level: 22, name: 'Counted Coming In', giver: 'addicott', after: ['bayonets'], weight: 1.3,
+    level: 23, name: 'Counted Coming In', giver: 'addicott', after: ['bayonets'], weight: 1.3,
     text: '"Name and business." Thirty years I\'ve said it. Now there\'s another gate, five hundred yards out, the Eastern Count. They look at people\'s thumbs.\n\nI had a child hold hers out to me yesterday. I need that gate gone.',
     calls: 'They\'ll ask you! Say, "Mind your own!" I miss it!',
     wait: 'They\'ll ask you. Say, "Mind your own." It\'s what people always used to say to me. I miss it.',
@@ -40,7 +40,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('eastern_count', 'The Eastern Count taken down')], pay: { gear: ['head', 'back', 'ring'] },
   },
   bayonets: {
-    level: 22, name: 'Never Breaks Any', giver: 'tamm', after: ['the_answer'], weight: 1.6, hard: true,
+    level: 23, name: 'Never Breaks Any', giver: 'tamm', after: ['last_letter'], weight: 1.6, hard: true,
     text: 'Four thousand bayonets I made, and never a complaint. And there\'s a man on the wall at Barrel Fort, out along the river, and he\'s got one of mine.\n\nI\'ve been arming them. I\'d like my bayonets back.',
     calls: 'You can\'t miss them! They\'re the good ones!',
     wait: 'You can\'t miss them. They\'re the good ones.',
@@ -48,7 +48,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('barrel_fort', 'Barrel Fort taken')], pay: { gear: ['weapon', 'offhand', 'chest'], rarity: 'rare' },
   },
   hayrick: {
-    level: 22, name: 'It\'s Only a Hayrick', giver: 'purl', after: ['vat_nine', 'the_answer'], weight: 1.2,
+    level: 23, name: 'It\'s Only a Hayrick', giver: 'purl', after: ['vat_nine', 'last_letter'], weight: 1.2,
     text: 'There\'s soot on my sheets. "It\'s only a hayrick, Mrs Purl. You must have been mistaken."\n\nIt\'s on the north road, with a man on top of it, and it catches fire of an evening. I\'m not mistaken.',
     calls: 'Mind your cuffs! Straw ash gets into the weave!',
     wait: 'Mind your cuffs. Straw ash gets into the weave, and then you\'ve got it for life.',
@@ -56,7 +56,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
     goals: [hold('hayrick_beacon', 'The Hayrick Beacon put out')], pay: { gear: ['chest', 'wrists', 'trinket'] },
   },
   rest: {
-    level: 23, name: 'He Likes to Be Rested', giver: 'ruth', after: ['walls'], weight: 1.3,
+    level: 23, name: 'He Likes to Be Rested', giver: 'ruth', after: ['last_letter'], weight: 1.3,
     text: 'They\'ve got everything in the Quartermaster\'s Rest that Aldercote\'s lost. Every ham. Our door keys. Forty clocks, and he has them all stopped.\n\nI\'ve put a loose nail in all eleven horses. It\'s a good day for it.',
     calls: 'It\'s always a quarter to four, in there! Did Sander wave? Never mind!',
     wait: 'It\'s a quarter to four. It\'s always a quarter to four, in there.',
@@ -105,7 +105,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
   },
   not_a_hill: {
     level: 24, name: 'It Isn\'t Good News', giver: 'bray', after: ['bayonets', 'hayrick', 'on_the_plinth'], weight: 2.2, hard: true, group: 3,
-    text: 'Good news! No. I can\'t do it. "The new pavilion on the hill was greatly admired." It\'s a keep! They can see it over my head!\n\nIf you go up there and take it, I\'ll tell them what it is.',
+    text: 'Good news! No. I can\'t do it. "The new pavilion on the hill was greatly admired." It\'s a keep! They can see it over my head!\n\nYou take it, and I\'ll tell them what it is.',
     calls: 'Taxman\'s Hill! I\'m to cry it at noon! It\'s ten to twelve!',
     wait: 'It\'s ten to twelve. I\'ve been stood here since ten to twelve yesterday.',
     done: 'I rang the bell, and I said, "There\'s a castle on that hill! And somebody\'s just gone up there and TAKEN it!" Nobody said a word.\n\nAnd then old Nayle, up in the tower, shouted down, "WE KNOW!" And everybody laughed. The whole square.',
@@ -113,7 +113,7 @@ export const HOUSESTYLE: Readonly<Record<string, TaleDraft>> = {
   },
   correction: {
     level: 24, name: 'A Correction', giver: 'bray', ender: 'button', after: ['not_a_hill'], weight: 0.6,
-    text: 'There\'s a bit in the paper called "Corrections". It\'s always been empty. I\'ve written one. "For harvesters read soldiers. For hayrick, for pavilion, for school."\n\nAsk Mrs Abney what she thinks. Then take it to the boy with the papers.',
+    text: 'There\'s a bit in the paper called "Corrections". It\'s always been empty. I\'ve written one. "For harvesters read soldiers. For hayrick, for pavilion, for school."\n\nTake it to Mrs Abney, and then to the boy with the papers.',
     calls: 'He\'ll want a penny for it! Give him tuppence!',
     wait: 'He\'ll want a penny for it. Give him tuppence.',
     done: 'This is TODAY\'S! It\'s never today\'s!\n\nCan I shout it? What, even the bit about the hayrick? I\'ve sold these for two years, and I just shout what they say. I can read, you know. I never thought that there was anything in it.',

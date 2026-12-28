@@ -24,7 +24,7 @@ export const SKERRY: Readonly<Record<string, TaleDraft>> = {
     text: 'I\'m the only man here who was ever any good at being dead. I\'ve a bed of kale up on the Stair.\n\nThere\'ll be a frost. If you\'d cover six?',
     calls: 'Tuck it in at the sides! It likes to feel that somebody\'s made an effort!',
     wait: 'Tuck it in at the sides. It likes to feel that somebody\'s made an effort.',
-    done: 'There\'s one for you. Boil it for an hour, throw away the water, and then throw away the kale.\n\nThey\'ve begun talking about going home. I shall say somebody ought to stay and keep the place aired. It isn\'t true, it\'s only that I\'m happy.',
+    done: 'There\'s one for you. Boil it for an hour, throw away the water, and then throw away the kale.\n\nThey\'ve begun talking about going home. I shall say somebody ought to stay and keep the place aired. It\'s only that I\'m happy.',
     goals: [use('kale', 6, 'Heads of kale tucked in', 'drowned_stair')], pay: { gear: ['wrists', 'legs'] },
   },
   are_you_there: {
@@ -36,7 +36,7 @@ export const SKERRY: Readonly<Record<string, TaleDraft>> = {
     goals: [see('Find whose rain it is')], pay: { gear: 'neck' },
   },
   yes: {
-    level: 20, name: 'Yes', giver: 'edric', after: ['are_you_there'], weight: 0.9,
+    level: 21, name: 'Yes', giver: 'edric', after: ['are_you_there', 'lit'], weight: 0.9, minLevel: 20,
     text: 'I\'ve written it nine times. The rest were four pages. This one says "Yes". And I\'ve put in the weather.\n\nWould you carry it? He\'ll be on the beach at Mudhaven, at the bottom of the country.',
     calls: 'He\'ll say he isn\'t waiting for anything! He\'ll have the kettle on!',
     wait: 'South, as far as there is any. If he\'s counting something, let him finish.',

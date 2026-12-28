@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { onSheet, BAR_SLOTS, ENEMIES, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
+import { onSheet, BAR_SLOTS, DUNGEONS, ENEMIES, DIVING, FLYING, SANDBOX, ZONES, abilitiesForClass, isDungeon, isOfCountry, landInstalled, layTownsAt, type Collider, type ZoneDef, type ZoneId } from '@frontier/shared';
 import type { ClientSettings, EnvironmentView, FeedbackNote, GameContext } from '../contracts.ts';
 import { createFrameMeter } from '../debug/frameLog.ts';
 import { isHud, isMate, storedBindings, type ActionId } from '../input/bindings.ts';
@@ -110,6 +110,8 @@ export function createGame(o: GameOptions) {
     onNodes: (nodes) => env?.setNodes?.(nodes),
     onDungeon: () => env?.setDungeon?.(state.dungeon, serverNow),
     ready(next, at) {
+      // A dungeon that is a piece of the country: its ground is worked out from that.
+      if (isDungeon(next) && isOfCountry(DUNGEONS[next]) && !landInstalled()) { if (state.me) o.onTravel(ZONES[next], 0); return ensureLand().then(() => {}); }
       if (next !== 'continent' || (landInstalled() && layTownsAt(at.x, at.z, ARRIVAL_M, () => true))) return null;
       if (state.me) o.onTravel(ZONES[next], 0);
       return ensureLand().then(() => laid(at));

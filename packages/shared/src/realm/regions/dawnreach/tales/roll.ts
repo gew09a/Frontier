@@ -5,7 +5,7 @@ import type { TaleDraft } from '../../../draft.ts';
 export const ROLL: Readonly<Record<string, TaleDraft>> = {
   north_road: {
     level: 22, name: 'Aldercote Regrets', giver: 'addicott', ender: 'harle', after: ['dark_beacon'], weight: 0.5,
-    text: 'Aldercote pays forty silver a quarter. This time I got a note. "No. Come and look." That\'s Tobias Harle. He once reported a forest fire in one word.\n\nI can\'t leave the gate. Would you go up there?',
+    text: 'Aldercote pays forty silver a quarter. This time I got a note. "No. Come and look." That\'s Tobias Harle. He once reported a forest fire in one word.\n\nI can\'t leave the gate. Would you?',
     calls: 'Over the river bridge and north, till it\'s all firs! It gets cold!',
     wait: 'Two hours\' walk. It gets colder than it should. You\'ll see the lamps. They light them early.',
     done: 'She sent one.\n\nGood boots? You\'ll want them. Stay in tonight. Pike has a room at the back. If you hear marching, that\'s what I meant.',
@@ -36,7 +36,7 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
     goals: [explore('beacon', 'The top of Beacon Hill', { at: by('beacon', { want: 'high', within: 50 }), r: 28 }), see('Speak with whoever keeps it')], pay: { gear: ['trinket', 'head'] },
   },
   light_it: {
-    level: 23, name: 'From Ten Till Five', giver: 'dole', ender: 'nayle', after: ['dark_beacon', 'walls'], weight: 1.4,
+    level: 23, name: 'From Ten Till Five', giver: 'dole', ender: 'nayle', after: ['dark_beacon', 'true_roll'], weight: 1.4,
     text: 'Then I\'ll light it again. Three years I\'ve turned that heap so it wouldn\'t rot.\n\nYou put the torch in, and keep them off until it\'s caught. There\'s some up here now who\'ll not like it.',
     calls: 'In low, at the back! It wants a minute to believe you!',
     wait: 'Get it in low, at the back. It wants a minute to believe you.',
@@ -48,7 +48,7 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
     text: 'Would you mind whispering? They give me their name, and I write it on the wall, and they lie down for a bit.\n\nAnd every evening up they get! Would you copy six pieces of wall?',
     calls: 'The charcoal\'s mine! If there\'s any in another hand, I\'d so like to know!',
     wait: 'The big charcoal ones are mine. If there\'s any in another hand, I\'d so like to know.',
-    done: 'Nobody twice. That\'s something, isn\'t it? What does that say, there? "Sixth hour, called by Fairlode." There\'s somebody reading out their names! And of course they get up. Wouldn\'t you, if you\'d been waiting?\n\nAnd that one isn\'t mine. "T. Powl." He\'s had three goes at it.',
+    done: 'Nobody twice. That\'s something, isn\'t it? What does that say? "Sixth hour, called by Fairlode." There\'s somebody reading out their names! And of course they get up. Wouldn\'t you?\n\nAnd that one isn\'t mine. "T. Powl." He\'s had three goes at it.',
     goals: [use('name_wall', 6, 'Walls copied', 'saint_orrins')], pay: { gear: ['wrists', 'ring'] },
   },
   stand_down: {
@@ -61,10 +61,10 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
   },
   the_answer: {
     page: 11, level: 23, name: 'When Are You Coming Home', giver: 'lull', ender: 'tom', after: ['walls'], weight: 1.4,
-    text: 'He\'s by the pump. Thomas Pole. He has seen that you\'ve got a letter, and he daren\'t ask whose.\n\nWould you walk with him to the old stone on the north road? One sees the lamps from there. The others will want him to fall in. Don\'t let him fall in.',
+    text: 'He\'s by the pump. Thomas Pole. He\'s seen that you\'ve got a letter, and he daren\'t ask whose.\n\nWould you walk him to the old stone on the north road? One sees the lamps from there. The others will want him to fall in.',
     calls: 'Read it to him when you\'re there! He\'ll say he\'s forgotten his glasses! He never had glasses!',
     wait: 'By the pump. He\'ll have his collar up.',
-    done: 'That\'s her. She does the hook on the question mark the wrong way round.\n\nTell her I\'m not. Tell her that I would have. I set off every night, only somebody stops shouting before I\'m at the bridge.\n\nIt\'s a good light, that, by our gate. Is it all right if I sit down?',
+    done: 'That\'s her. She does her question marks the wrong way round.\n\nTell her that I would have. I set off every night, only somebody stops shouting before I\'m at the bridge.\n\nIt\'s a good light, by our gate. Is it all right if I sit down?',
     goals: [escort('tom', 'last_mile', [['footsore'], ['footsore', 'still_aiming'], ['footsore', 'footsore']], 23, 'Tom walked to the old stone', 'There. No, left of that. That\'s our gate. She\'s got it lit.')], pay: { gear: ['neck', 'trinket', 'back'] },
   },
   sergeant: {
@@ -77,7 +77,7 @@ export const ROLL: Readonly<Record<string, TaleDraft>> = {
   },
   true_roll: {
     page: 12, level: 24, name: 'The Roll of the Ninth', giver: 'thrip', ender: 'hester', after: ['sergeant', 'the_answer'], hard: true, weight: 2.4,
-    text: 'It has to be read. All of it, once, with the drum. And then one says "dismissed", and they can stop, and so can I.\n\nWould you beat it? Ask the Corporal first, on the Muster Fields. It\'s his drum.',
+    text: 'It has to be read. All of it, once, with the drum. And then one says "dismissed", and they can stop, and so can I.\n\nWould you beat it? It\'s the Corporal\'s drum, on the Muster Fields.',
     calls: 'I\'ll do the reading! I\'ve sharpened a pencil! I don\'t know why!',
     wait: 'The Muster Fields. Speak to the Corporal first, it\'s his drum. I\'ve sharpened a pencil. I don\'t know why. I always do.',
     done: 'It took three hours. When he said "Pole, Thomas" I said "Yes". I didn\'t mean to. And then the woman next to me did it for hers, and after that it was every name.\n\nThere wasn\'t one surprised face in the whole four miles.',

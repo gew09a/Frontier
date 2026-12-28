@@ -129,7 +129,7 @@ export function createSession(d: SessionDeps): Session {
   };
 
   const collisionOf = (zone: ZoneDef): CollisionWorld => {
-    halls = isDungeon(zone.id) ? createDungeonCollision(zone, () => state.serverNow()) : null;
+    halls = isDungeon(zone.id) ? createDungeonCollision(zone, () => state.serverNow(), () => state.selfId) : null;
     // Put somewhere else inside the same one (released, fallen, hauled): no word of its doors, lifts and clocks comes with that, for nothing about them has changed.
     if (halls && state.dungeon?.id === zone.id) halls.apply(state.dungeon);
     return halls ? halls.world : zone.id === 'frontier' ? (nodeCollision ??= createNodeCollision()).world : zone.id === 'continent' ? landCollision() : zone.id === 'briarvale' ? valeCollision() : collisionForZone(zone);

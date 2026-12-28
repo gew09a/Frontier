@@ -56,6 +56,22 @@ describe('down in a cave', () => {
   }, 60_000);
 });
 
+describe('whoever is sent after beasts', () => {
+  const d = TALES['tale:palewaste:hatbox']!, camp = at('palewaste:hanneke'), place = { x: camp.x + 900, z: camp.z, r: 80 };
+  it('is not led to stronger ones on the way, and at the place itself to whatever counts', () => {
+    const wolf = (id: number, level: number, x: number) => [id, { id, kind: 'enemy', def: 'palewaste:table_wolf', hostile: true, state: 'idle', level, x, z: camp.z, meta: {} }] as const;
+    const me = { name: 'Una', level: 38, mode: FLYING, x: camp.x, z: camp.z }, state = { quests: { log: [] }, tales: { ...free, log: [{ id: d.id, status: 'active', parts: d.goals.map(() => 0), goals: [place] }] }, zone: 'continent', me, ways: new Set(), entities: new Map([wolf(1, 40, camp.x + 45)]) } as Record<string, unknown>;
+    let clock = 1000; const now = vi.spyOn(performance, 'now').mockImplementation(() => (clock += 1000)), t = createTracking({ g: { state }, on: () => {} } as unknown as Parameters<typeof createTracking>[0]), goes = (): number => Math.round(t.aim(t.tasks.find((x) => x.id === d.id)!).x - camp.x);
+    try {
+      expect(goes(), 'past those of 40 beside the camp').toBe(900);
+      state.entities = new Map([wolf(1, 40, camp.x + 45), wolf(2, 37, camp.x + 60)]); expect(goes(), 'to one of 37 it meets').toBe(60);
+      me.level = 40; state.entities = new Map([wolf(1, 40, camp.x + 45)]); expect(goes(), 'who is 40 himself').toBe(45);
+      me.level = 38; me.x = place.x; state.entities = new Map([wolf(3, 40, place.x + 20)]); expect(goes(), 'at the place').toBe(920);
+      state.entities = new Map([wolf(4, 42, place.x + 20)]); expect(goes(), 'and never to one four levels up').toBe(900);
+    } finally { now.mockRestore(); }
+  });
+});
+
 describe('whoever has just been given something', () => {
   const log = (...at: readonly (readonly [string, number])[]): TaleLog => ({ ...free, log: at.map(([id, m]) => ({ id: id as `tale:${string}`, status: 'active' as const, parts: [0, 0, 0], goals: [{ x: ilse.x + m, z: ilse.z, r: 4 }] })) as unknown as TaleLog['log'] });
   /** Neither pages nor errands: `had` is in the log already, and then comes `gets`. */
