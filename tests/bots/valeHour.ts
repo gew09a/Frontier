@@ -75,7 +75,7 @@ const between = (o: Spot, a: Spot, b: Spot): number => { const dx = b.x - a.x, d
 const BRINK = 5, BESIDE = [[0, 0], [1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]] as const;
 /** One sees it glow, and goes round it. */
 const glows = (world: CollisionWorld, x: number, z: number): boolean => world.water?.(x, z)?.kind === 'lava';
-class Ways {
+export class Ways {
   private readonly W: number; private readonly CELL: number; private readonly size: number;
   private readonly free: Int8Array;
   private readonly cost: Float32Array;
@@ -108,9 +108,20 @@ class Ways {
     for (let i = 1; i <= n; i++) { const x = a.x + ((b.x - a.x) * i) / n, z = a.z + ((b.z - a.z) * i) / n; if (!isClear(this.world, x, z, PLAYER_RADIUS + 0.1) || glows(this.world, x, z) || (i < n && this.brink(x, z))) return false; }
     return true;
   }
+  /** Whether whoever stands there is shut in: asked from the goal outwards, against the way of the feet, and only so far. Otherwise the whole country is searched for a way that there is not. */
+  shutIn(from: Spot, to: Spot, reach: number): boolean {
+    const { W, CELL, size } = this, near = Math.max(reach, CELL), home = this.key(from), seen = new Set<number>(), todo: number[] = [], r = Math.ceil(near / CELL), at = this.key(to);
+    for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const n = at + i + j * W; if (n >= 0 && n < size && dist(this.at(n), to) <= near && (n === home || this.open(n))) { seen.add(n); todo.push(n); } }
+    for (let i = 0; i < todo.length; i++) {
+      const k = todo[i]!; if (k === home || todo.length > 6000) return false;
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const) { const n = k + dx + dz * W; if (n >= 0 && n < size && !seen.has(n) && (n === home || this.open(n)) && this.climbs(this.at(n), this.at(k))) { seen.add(n); todo.push(n); } }
+    }
+    return true;
+  }
   private search(from: Spot, to: Spot, reach: number): Spot[] | null {
     const { W, CELL, size } = this;
     if (dist(from, to) < 40 && !this.keepOff.some((o) => between(o, from, to) < (o.r ?? CAMP_M) && dist(o, to) > (o.r ?? CAMP_M)) && this.straight(from, to)) return [to];
+    if (this.shutIn(from, to, reach)) return null;
     const g = new Map<number, number>(), via = new Map<number, number>(), heap: [number, number][] = [];
     const push = (f: number, k: number): void => { let i = heap.push([f, k]) - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p]![0] <= f) break; heap[i] = heap[p]!; i = p; } heap[i] = [f, k]; };
     const pop = (): [number, number] => { const top = heap[0]!, end = heap.pop()!; if (heap.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1]![0] < heap[c]![0]) c++; if (heap[c]![0] >= end[0]) break; heap[i] = heap[c]!; i = c; } heap[i] = end; } return top; };
@@ -336,6 +347,14 @@ function beginHour(a: Arena, classId: ClassId, minutes: number, log: (t: string)
     while (a.now - from < 5000 && dist(p.move, to) > 0.6 && p.state !== 'dead' && attackers().length === 0) { s.input.yaw = w; s.walkTo(to.x, to.z); yield 'walk'; }
     s.halt();
   }
+  /** Held by something low, a fence across a field: back a step, and over it with a jump, as anybody would. True when he stands on the other side. */
+  function* hop(on: Spot): Generator<What, boolean, void> {
+    const at = { ...p.move }, d = dist(on, at) || 1, ux = (on.x - at.x) / d, uz = (on.z - at.z) / d, from = a.now, gone = (): number => (p.move.x - at.x) * ux + (p.move.z - at.z) * uz;
+    while (a.now - from < 1600 && gone() < 2.2 && p.state !== 'dead' && attackers().length === 0) {
+      const back = a.now - from < 300; s.input.yaw = Math.atan2(ux, uz); s.input.jump = !back && Math.floor((a.now - from) / 250) % 2 === 0; s.walkTo(at.x + ux * (back ? -1.5 : 6), at.z + uz * (back ? -1.5 : 6)); yield 'walk';
+    }
+    s.input.jump = false; return gone() >= 2.2;
+  }
   /** By the stones he has touched, where the arrow would send him by them: to the stone, F, and Enter. */
   function* ride(to: Spot): Step {
     const w = !zone.vale && sheetOf(p.move.x) === 0 ? byStone(p.move, to, (id) => p.ways.includes(id)) : null; if (!w) return;
@@ -375,7 +394,7 @@ function beginHour(a: Arena, classId: ClassId, minutes: number, log: (t: string)
     if (fights) { yield* ride(to); yield* saddle(to); }
     ways.keepOff = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && e.def.rank !== 'normal' && !e.mild && p.level < e.level + 2).map((e) => e.home);
     if (land.id) for (const h of zone.war?.holds.values() ?? []) if (h.def.id !== storming && h.s.owner !== 'free' && dist(h.def, p.move) < 900) ways.keepOff.push({ x: h.def.x, z: h.def.z, r: h.def.r + 24 });
-    let path = ways.find(p.move, to, reach), best = Infinity, bestAt = a.now, tries = 0; const fell = out.deaths;
+    let path = ways.find(p.move, to, reach), best = Infinity, bestAt = a.now, tries = 0, hops = 0; const fell = out.deaths;
     // Run into a corner between two walls, he once stood there for half an hour: back out of it first.
     if (!path) { log(`${clock(now())}  no way to ${to.x.toFixed(0)}, ${to.z.toFixed(0)}`); if (fights) yield* getOut(); return; }
     while (dist(p.move, to) > reach) {
@@ -383,7 +402,7 @@ function beginHour(a: Arena, classId: ClassId, minutes: number, log: (t: string)
       if (fights && attackers().length > 0) { yield* fight(null); if (out.deaths > fell) return; path = ways.find(p.move, to, reach) ?? [to]; best = Infinity; bestAt = a.now; continue; }
       while (path.length > 1 && dist(path[0]!, p.move) < 0.9) { path.shift(); best = Infinity; }
       const next = path[0]!, d = dist(next, p.move);
-      if (d < best - 0.2) { best = d; bestAt = a.now; } else if (a.now - bestAt > 1200) { ways.shut({ x: p.move.x + ((next.x - p.move.x) / (d || 1)) * 1.4, z: p.move.z + ((next.z - p.move.z) / (d || 1)) * 1.4 }); if (++tries > 6) { log(`${clock(now())}  stuck at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}`); yield* getOut(); return; } path = ways.find(p.move, to, reach) ?? [to]; best = Infinity; bestAt = a.now; s.input.jump = true; }
+      if (d < best - 0.2) { best = d; bestAt = a.now; } else if (a.now - bestAt > 1200) { if (hops < 3 && (yield* hop(next))) { hops++; path = ways.find(p.move, to, reach) ?? [to]; best = Infinity; bestAt = a.now; continue; } ways.shut({ x: p.move.x + ((next.x - p.move.x) / (d || 1)) * 1.4, z: p.move.z + ((next.z - p.move.z) / (d || 1)) * 1.4 }); if (++tries > 6) { log(`${clock(now())}  stuck at ${p.move.x.toFixed(0)}, ${p.move.z.toFixed(0)}`); yield* getOut(); return; } path = ways.find(p.move, to, reach) ?? [to]; best = Infinity; bestAt = a.now; s.input.jump = true; }
       s.input.yaw = Math.atan2(next.x - p.move.x, next.z - p.move.z); s.walkTo(next.x, next.z);
       lastWalk = a.now;
       yield what;
@@ -449,10 +468,12 @@ function beginHour(a: Arena, classId: ClassId, minutes: number, log: (t: string)
   /** A find of the continent: stand before it, use it, and take what settles it. */
   function* discoverIt(id: keyof typeof FINDS): Step {
     const f = FINDS[id]!, spot = standOf(f), k = FIND_KINDS[f.kind], done = (): boolean => (p.finds[id] ?? 0) >= 2;
-    yield* go({ x: spot.x + Math.sin(f.yaw) * 1.8, z: spot.z + Math.cos(f.yaw) * 1.8 }, 1.6); yield* wait(700, 'idle');
+    // A stone may lie right before it: then from the side, as anybody would.
+    const before = { x: spot.x + Math.sin(f.yaw) * 1.8, z: spot.z + Math.cos(f.yaw) * 1.8 }, reach = ways.shutIn(p.move, before, 1.6) ? 3 : 1.6;
+    yield* go(before, reach); yield* wait(700, 'idle');
     for (let n = 0; n < 4 && !done() && p.state !== 'dead'; n++) {
       const near = [...zone.enemies.values()].filter((e) => e.state !== 'dead' && !never.has(e) && far(e) < (n ? 24 : 12)).sort((x, y) => far(x) - far(y))[0];
-      if (near) { yield* fight(near); yield* go({ x: spot.x + Math.sin(f.yaw) * 1.8, z: spot.z + Math.cos(f.yaw) * 1.8 }, 1.6); }
+      if (near) { yield* fight(near); yield* go(before, reach); }
       // Nobody reads with teeth in his leg.
       for (let k = 0; k < 24 && p.self.combat && attackers().length === 0; k++) yield* wait(500, 'idle');
       if (attackers().length) { yield* fight(null); continue; }

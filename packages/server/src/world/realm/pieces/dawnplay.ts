@@ -180,7 +180,7 @@ const PASSERS: readonly (readonly [body: string, name: string, by: string, stops
 ];
 const doorAt = (): P => across(town('dawnhold'), place('landings'), 236), roadBy = (k: number): P => { const o = doorAt(), t = town('dawnhold'), l = dist(o, t); return { x: o.x - ((o.z - t.z) / l) * k, z: o.z + ((o.x - t.x) / l) * k }; };
 const KNOCK: Piece = {
-  id: 'piece:knock', title: 'It Is Only the Wind', get at() { return doorAt(); }, r: 44, hush: 60, everyMs: every, meant: meant(20), get stand() { return across(doorAt(), town('dawnhold'), 13); },
+  id: 'piece:onlywind', title: 'It Is Only the Wind', get at() { return doorAt(); }, r: 44, hush: 60, everyMs: every, meant: meant(20), get stand() { return across(doorAt(), town('dawnhold'), 13); },
   begin(zone, run) {
     run.text = 'There is a door here without a house. Somebody is standing in front of it with his hat in his hand';
     const d = freeNear(zone, doorAt()); extra(zone, run, 'carried_door', 'A Door', d.x, d.z, 0, 'door'); const m = freeNear(zone, { x: d.x + 1.1, z: d.z + 1.1 }, 0.4); const e = extra(zone, run, 'skeleton', 'Somebody With a Hole in His Hat', m.x, m.z, 0, 'man'); face(e, d);
