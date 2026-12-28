@@ -11,7 +11,7 @@ import { nextPlot } from '../lend.ts';
 import { seenOf } from '../wire.ts';
 import type { WarGoal } from './terms.ts';
 import { homeOfPerson, isThere } from './people.ts';
-import { hasYard, isHeld, standOf, type FrontNow } from './view.ts';
+import { hasYard, isHeld, soldiersFor, standOf, type FrontNow } from './view.ts';
 
 /** What the war has to do with quests: when one is told, what the land itself has already done of it, and when it is over. Pure: it is told how things stand. */
 type Is = (id: string) => boolean;
@@ -58,7 +58,7 @@ export function isOver(t: TaleDef, ready: boolean, v: FrontNow, c: ClassId): boo
 /** It is about them, and nobody of theirs is left in any land, or on any road. */
 function beyond(t: TaleDef, v: FrontNow): boolean {
   const gone = !IDS.some((id) => !isHeld(v, id)), beaten = !v.convoys.some((o) => o.hostile || o.beset);
-  return t.goals.some((g) => (g.t === 'war' && g.act === 'raid' && beaten) || (gone && ((g.t === 'kill' && g.enemies.every(isTheirs)) || (g.t === 'collect' && g.from.every(isTheirs)))));
+  return t.goals.some((g) => (g.t === 'war' && (g.act === 'raid' ? beaten : g.act === 'stop' && !soldiersFor(v, g.node!))) || (gone && ((g.t === 'kill' && g.enemies.every(isTheirs)) || (g.t === 'collect' && g.from.every(isTheirs)))));
 }
 
 /** The stores of a node of ours as they stand there now: that is where F loads, and where things are handed in. */
@@ -79,6 +79,7 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }):
       const yards = IDS.filter((o) => isHeld(v, o)).map((o) => nodeDef(o).yard); return at(yards.reduce((a, b) => (far(b) < far(a) ? b : a)), 14);
     }
     case 'raid': { const theirs = v.convoys.filter((c) => c.hostile || c.beset); if (!theirs.length) return null; const p = theirs.map((c) => whereIs(FRONT_PLAN, c)).reduce((a, b) => (far(b) < far(a) ? b : a)); return { x: Math.round(p.x / 4) * 4, z: Math.round(p.z / 4) * 4, r: 14 }; }
+    case 'stop': { const c = soldiersFor(v, id!); if (!c) return null; const p = whereIs(FRONT_PLAN, c); return { x: Math.round(p.x / 4) * 4, z: Math.round(p.z / 4) * 4, r: 14 }; }
     case 'plot': case 'build': return at(d!.plots.find((p) => p.kind === (g.plot ?? nextPlot(n!.plots))) ?? d!, 9);
     case 'give': return at(storesOf(d!, v), 6);
     case 'ours': return at(d!.yard, 14);

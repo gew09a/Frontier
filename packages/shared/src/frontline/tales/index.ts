@@ -1,5 +1,5 @@
 import type { TaleDef } from '../../realm/tale.ts';
-import type { NodeId } from '../types.ts';
+import { landOf, type NodeId } from '../types.ts';
 import type { PersonDef } from '../../vale/people.ts';
 import type { LandBook } from './book.ts';
 import { FRONT_PLAN } from '../plan.ts';
@@ -10,15 +10,17 @@ import { boardsOf, workOf } from './work.ts';
 import { penOf } from './write.ts';
 
 /** People and quests of the second world, land by land. Everything about them is data; the old tables (realm/tables.ts) take it in where this world is played. */
-export const LAND_BOOKS: readonly LandBook[] = [SHORE_BOOK];
+const WRITTEN: readonly LandBook[] = [SHORE_BOOK];
+/** A land nobody has written about yet gets an empty book, and what every land gets (chain.ts, work.ts). */
+export const LAND_BOOKS: readonly LandBook[] = FRONT_PLAN.lands.map((l) => WRITTEN.find((b) => b.land === l.id) ?? { land: l.id, thread: l.name, country: {}, people: [], tales: () => [] });
 
-const COUNTRIES: Readonly<Partial<Record<NodeId, string>>> = Object.assign({}, ...LAND_BOOKS.map((b) => b.country));
-export const countryOfNode = (id: NodeId): string => COUNTRIES[id] ?? Object.values(COUNTRIES)[0]!;
-const told = LAND_BOOKS.map((b) => {
-  const nodes = FRONT_PLAN.nodes.filter((n) => b.country[n.id] !== undefined), people = [...b.people, ...castOf(b, nodes), ...boardsOf(b, nodes)], pen = penOf(b.land, countryOfNode);
-  return { b, people, tales: [...b.tales(pen), ...nodes.flatMap((d) => [...chainOf(b, FRONT_PLAN, d, people, pen), ...workOf(b, FRONT_PLAN, d, pen)])] };
-});
-export const FRONT_PEOPLE: readonly PersonDef[] = told.flatMap((o) => settleIn(o.people));
+const ANY: Readonly<Partial<Record<NodeId, string>>> = Object.assign({}, ...LAND_BOOKS.map((b) => b.country));
+export const countryOfNode = (id: NodeId): string => ANY[id] ?? Object.values(ANY)[0]!;
+const laid = LAND_BOOKS.map((b) => { const nodes = FRONT_PLAN.nodes.filter((n) => landOf(n.id) === b.land); return { b, nodes, people: [...b.people, ...castOf(b, nodes), ...boardsOf(b, nodes)] }; });
+/** Of all lands: whoever sends one on may live in the one before. */
+const everybody = laid.flatMap((o) => o.people);
+const told = laid.map(({ b, nodes }) => { const pen = penOf(b.land, countryOfNode); return { b, tales: [...b.tales(pen), ...nodes.flatMap((d) => [...chainOf(b, FRONT_PLAN, d, everybody, pen), ...workOf(b, FRONT_PLAN, d, pen)])] }; });
+export const FRONT_PEOPLE: readonly PersonDef[] = settleIn(everybody);
 export const FRONT_TALES: readonly TaleDef[] = told.flatMap((o) => o.tales);
 /** What stands over a page. */
 export function frontPage(t: Pick<TaleDef, 'page'> & { id?: string }): string {

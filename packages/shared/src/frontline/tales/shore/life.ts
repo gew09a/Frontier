@@ -1,7 +1,7 @@
 import type { EnemyId } from '../../../data/enemies.ts';
 import type { TaleDef } from '../../../realm/tale.ts';
 import { frontHides, frontMaterial } from '../../gear/materials.ts';
-import { AT_PEACE, OURS, VHAR, place, type Pen } from '../write.ts';
+import { AT_PEACE, OURS, THEM, place, type Pen } from '../write.ts';
 import { BELLOWS, BOUGH, BRIDGE, COUNTRY, MEADOW, STAIR, THRESHOLD } from './nodes.ts';
 
 /** What those who live there want when a place is ours: small things, and what the war has left lying about. */
@@ -44,7 +44,7 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
     text: 'The Vhar carry a string, with a knot in it for everybody they\'ve lost. Without it they don\'t lie still, and I\'ve got a tent next door.\n\nBring me six. I know what they did. I only want to sleep.',
     wait: 'Round the wrist, or in the boot. Don\'t untie anything.',
     done: 'Six. This one had forty knots, and then a bow. I don\'t know what the bow means.\n\nI\'ve decided it was something good.',
-    goals: [{ t: 'collect', from: VHAR as readonly EnemyId[], chance: 0.6, count: 6, label: 'Strings with knots', area: place(BRIDGE, '_camp0') }],
+    goals: [{ t: 'collect', from: THEM, chance: 0.6, count: 6, label: 'Strings with knots', area: place(BRIDGE, '_camp0') }],
   }),
   quest(MEADOW, 'pockets', {
     name: 'From Home', giver: 'shore:orrin', open: AT_PEACE, keep: AT_PEACE, deeds: 80, goods: { [frontMaterial('hide', 0, COUNTRY[MEADOW]).id]: 6 },

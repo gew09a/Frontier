@@ -1,5 +1,5 @@
 import { PEOPLE, TALES, isNext, type ClassId, type TaleDef } from '@frontier/shared';
-import { FRONT_PLAN } from '@frontier/shared/frontline';
+import { FRONT_PLAN, depthOf } from '@frontier/shared/frontline';
 import type { TaleLog } from '../logic/tales.ts';
 
 /**
@@ -14,7 +14,7 @@ export function nextOnTheShore(me: TaleLog, c: ClassId, x: number, z: number): T
     if (has(t.id) || (t.classId && t.classId !== c) || !isNext(t, (a) => me.done.has(a), t.level, has)) continue;
     if (t.page === undefined && busy) continue;
     // First what there is to do here; then the next place, and of two places the one nearer to the portal.
-    const who = PEOPLE[t.giver], sent = t.goals.every((g) => g.t === 'talk'), ring = FRONT_PLAN.nodes.find((n) => n.id === t.front!.node)?.ring ?? 0, far = t.page === undefined ? 1e6 + Math.hypot(who.x - x, who.z - z) + (sent ? ring * 1500 : 0) : t.page;
+    const who = PEOPLE[t.giver], sent = t.goals.every((g) => g.t === 'talk'), ring = depthOf(FRONT_PLAN, t.front!.node), far = t.page === undefined ? 1e6 + Math.hypot(who.x - x, who.z - z) + (sent ? ring * 1500 : 0) : t.page;
     if (far < least) { least = far; best = t; }
   }
   return best;

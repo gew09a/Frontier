@@ -23,6 +23,10 @@ export const NOTICES: Readonly<Record<Work, readonly Notice[]>> = {
   raid: [
     { name: 'They Are on the Road', text: 'A party of theirs is on its way to {place}, on foot, in a good mood.\n\nIt would suit everybody if they didn\'t arrive.', wait: 'On the road to {place}. They don\'t hide. That\'s what\'s so rude about it.', done: 'Paid. We had put out chairs and everything.' },
   ],
+  column: [
+    { name: 'Soldiers for the Farmers', text: 'Soldiers are marching for {place}, to hold it. At the moment it\'s only held by whoever lives there.\n\nIf they never arrive, it stays that way.', wait: 'On a road of theirs, on the way to {place}. They march in step. You\'ll hear them.', done: 'Paid. In {place} somebody keeps coming out to look down the road.' },
+    { name: 'They Have Asked for Help', text: '{place} has asked for help, and help is on its way, on foot, with drums.\n\nMeet it somewhere in between, and be unhelpful.', wait: 'Somewhere on their road to {place}. Follow the drums.', done: 'Paid. We\'ve got a drum now. Nobody has admitted to playing it.' },
+  ],
   stuff: [
     { name: 'Wanted, in Any State', text: 'The stores of {here} are looking for {stuff}. {n} pieces. It doesn\'t have to be good. It has to be here.\n\nPlease don\'t bring any that has already been part of {here}.', wait: '{n} pieces of {stuff}. New to us, please.', done: 'Paid. It\'s been counted twice, and it was the same both times. They\'ve sent for somebody to look at it.' },
     { name: 'Out of It Again', text: 'We\'re out of {stuff} again. We know that we were out of it yesterday. That was another shortage.\n\n{n} pieces would get {here} through until the next one.', wait: '{n} pieces of {stuff}. Then we\'ll find out what we\'re out of next.', done: 'Paid. Below it somebody has begun the next notice, and left a gap for what it\'s about.' },

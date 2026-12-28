@@ -25,6 +25,8 @@ export function standOf(n: Pick<WireNode, 'phase' | 'keeping'>): Stand {
 }
 export const isHeld = (v: FrontNow, id: NodeId): boolean => { const s = standOf(v.nodes[id]); return s === 'front' || s === 'peace'; };
 /** One of ours is next door: there is a road by which somebody can have come here. */
+/** Soldiers of theirs on their way to hold a place of theirs. */
+export const soldiersFor = (v: FrontNow, id: NodeId): WireConvoy | undefined => v.convoys.find((c) => !c.ours && !c.hostile && c.via.at(-1) === id);
 /** One of ours is next door from which wagons would set out for it. */
 export function hasYard(v: FrontNow, id: NodeId): boolean { const least = (FRONT_PLAN.nodes.find((n) => n.id === id)?.ring ?? 0) >= WAR.loading.walls ? 2 : 1; return linksOf(FRONT_PLAN, id).some((l) => isHeld(v, l.to) && v.nodes[l.to].gro >= least); }
 export const isNear = (v: FrontNow, id: NodeId): boolean => linksOf(FRONT_PLAN, id).some((l) => isHeld(v, l.to));

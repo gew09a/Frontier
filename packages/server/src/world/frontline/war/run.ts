@@ -106,10 +106,10 @@ export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earn
 }
 
 /** Everybody who has done something for it lately gets something for what has come of it. gear and frame hang ranks on this. */
-export type FrontDeed = 'camp' | 'captain' | 'held' | 'escort' | 'front' | 'beaten' | /** A hand lent there: with the loading, the building, goods or gear brought, a soldier got on his feet. */ 'load' | 'build' | 'give' | 'spare' | 'help';
+export type FrontDeed = 'camp' | 'captain' | 'held' | 'escort' | 'front' | 'beaten' | /** Soldiers of theirs stopped on their way to that place. */ 'stopped' | /** A hand lent there: with the loading, the building, goods or gear brought, a soldier got on his feet. */ 'load' | 'build' | 'give' | 'spare' | 'help';
 export const ON_DEED: ((zone: Zone, p: PlayerEntity, deed: FrontDeed, node: NodeId | null) => void)[] = [];
 /** What each is worth toward a rank (gear/ranks.ts). */
-const WORTH: Readonly<Record<FrontDeed, keyof typeof DEEDS>> = { camp: 'camp', captain: 'captain', held: 'banner', escort: 'wagon', front: 'wagon', beaten: 'raid', load: 'load', build: 'load', give: 'load', spare: 'load', help: 'load' };
+const WORTH: Readonly<Record<FrontDeed, keyof typeof DEEDS>> = { camp: 'camp', captain: 'captain', held: 'banner', escort: 'wagon', front: 'wagon', beaten: 'raid', stopped: 'raid', load: 'load', build: 'load', give: 'load', spare: 'load', help: 'load' };
 const LATELY_MS = 12 * 60_000;
 function reward(f: FrontWar, n: News): void {
   const give = (key: string, what: FrontDeed, node: NodeId | null, share: number): void => {
@@ -123,6 +123,7 @@ function reward(f: FrontWar, n: News): void {
     // Whoever has walked beside it to the end.
     case 'arrived': case 'supplied': give(`convoy:${n.convoy}`, 'escort', n.node, 1); f.hands.delete(`convoy:${n.convoy}`); return;
     case 'beaten': return give(`convoy:${n.convoy}`, 'beaten', null, 1);
+    case 'stopped': return give(`convoy:${n.convoy}`, 'stopped', n.to, 1);
     case 'front': if (n.fresh) { give(n.node, 'front', n.node, 2); f.hands.delete(n.node); } return;
     default: return;
   }

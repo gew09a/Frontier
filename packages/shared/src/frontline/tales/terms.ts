@@ -11,7 +11,7 @@ export type Stand = 'theirs' | 'taken' | 'front' | 'peace';
  */
 export type WarAct =
   /** An outer camp falls, the captain falls, the banner has held. */ 'camp' | 'captain' | 'held'
-  /** A hand with the loading, a wagon walked home, raiders or a warband beaten. */ | 'load' | 'walk' | 'raid'
+  /** A hand with the loading, a wagon walked home, raiders or a warband beaten, soldiers stopped who were to hold a place of theirs. */ | 'load' | 'walk' | 'raid' | 'stop'
   /** The first tents stand; that building stands. */ | 'ours' | 'plot'
   /** Something made at a bench, and kept. */ | 'made'
   /** By hand at a building ground there; something brought for its stores or its soldiers. */ | 'build' | 'give';

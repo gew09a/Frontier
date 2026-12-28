@@ -1,5 +1,6 @@
 import { linkBetween, linksOf, pointsFrom } from '../paths.ts';
 import { FRONT_PLAN } from '../plan.ts';
+import { depthOf } from '../theatre.ts';
 import type { NodeDef, NodeId, Spot } from '../types.ts';
 import type { PersonDef, PersonId } from '../../vale/people.ts';
 import { frontNow, isHeld, isNear, type FrontNow } from './view.ts';
@@ -33,7 +34,7 @@ const CORNERS: Readonly<Record<Corner, (d: NodeDef) => Spot>> = { banner: (d) =>
 /** Beside the road by which we come, out of sight of the nearest camp. */
 const FAR_M = 78, OUTSIDE_M = 110, ASIDE_M = 5;
 export function lookout(id: NodeId): Spot {
-  const d = nodeDef(id), back = [...linksOf(FRONT_PLAN, id)].sort((a, b) => nodeDef(a.to).ring - nodeDef(b.to).ring || a.length - b.length)[0]!, pts = pointsFrom(FRONT_PLAN, linkBetween(FRONT_PLAN, id, back.to)!.way, id);
+  const d = nodeDef(id), back = [...linksOf(FRONT_PLAN, id)].sort((a, b) => depthOf(FRONT_PLAN, a.to) - depthOf(FRONT_PLAN, b.to) || a.length - b.length)[0]!, pts = pointsFrom(FRONT_PLAN, linkBetween(FRONT_PLAN, id, back.to)!.way, id);
   let i = pts.length - 1;
   while (i > 1 && hypot(pts[i - 1]![0] - d.x, pts[i - 1]![1] - d.z) > OUTSIDE_M && d.camps.every((c) => hypot(pts[i - 1]![0] - c.x, pts[i - 1]![1] - c.z) > FAR_M)) i--;
   const [x, z] = pts[i]!, [a, b] = pts[i - 1]!, n = hypot(a - x, b - z) || 1, dx = (a - x) / n, dz = (b - z) / n;
