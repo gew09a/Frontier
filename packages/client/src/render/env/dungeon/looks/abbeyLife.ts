@@ -17,7 +17,7 @@ const SURFACE_M = 55.2, SNAILS = PLAIN ? 0 : 14, SNAIL_M = 17, FACE = { near: 7.
 const houses = DUNGEONS.drowned_abbey.props.flatMap((p) => { const spec = HOUSE_SPECS[p.kind.replace('abbey_house_', '')]; return p.kind.startsWith('abbey_house_') && spec ? [{ x: p.x, z: p.z, yaw: p.yaw ?? 0, spec: spec(p.v ?? 0) }] : []; });
 const from = (h: { x: number; z: number; yaw: number }, x: number, z: number): [number, number] => [h.x + Math.cos(h.yaw) * x + Math.sin(h.yaw) * z, h.z - Math.sin(h.yaw) * x + Math.cos(h.yaw) * z];
 /** One chimney in three. The river has never asked where the smoke goes. */
-export const CHIMNEYS: readonly BreathPlan[] = houses.flatMap((h, i): BreathPlan[] => { const c = h.spec.chimney; if (!c || i % 3 !== 0) return []; return [{ kind: 'smoke', line: [from(h, c[0], c[1])], up: c[2] + 0.2, each: 1, count: 7, high: 8.5, hue: '#87918a', much: 0.2 }]; });
+export const CHIMNEYS: readonly BreathPlan[] = houses.flatMap((h, i): BreathPlan[] => { const c = h.spec.chimney; if (!c || i % 3 !== 0) return []; return [{ kind: 'smoke', line: [from(h, c[0], c[1])], up: c[2] + 0.2, each: 1, count: 9, high: 10, hue: '#a3aea6', much: 0.4 }]; });
 
 const hull = (): Prop => {
   // Along z, keel down: a lighter, seen by somebody who should not be able to.
