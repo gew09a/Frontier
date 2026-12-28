@@ -235,3 +235,10 @@ describe('deep water', () => {
     life.done.add('dry'); put(p, 126, -60); run(1500); expect(at()).toBe(126);
   });
 });
+
+describe('waking up', () => {
+  it('is at the nearest bed, unless another one is there for the room somebody is in', () => {
+    const near = { id: 'near', name: 'Near', x: 110, z: -60, yaw: 0 }, far = { id: 'far', name: 'Far', x: 0, z: -30, yaw: 0 }, wakes = (serves: string[]): number => { const p = enter({ checkpoints: [near, { ...far, serves }] }); life.reached.add('near'); life.reached.add('far'); put(p, 112, -60); run(1200); return life.checkpoint.x; };
+    expect(wakes([])).toBe(110); expect(wakes(DEF.rooms.map((r) => r.id))).toBe(0);
+  });
+});

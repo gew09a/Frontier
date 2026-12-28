@@ -527,7 +527,7 @@ export interface DungeonLoot {
   goods?: readonly (readonly [string, number])[];
 }
 
-export interface CheckpointDef extends OnTier { id: string; name: string; x: number; z: number; yaw: number }
+export interface CheckpointDef extends OnTier { id: string; name: string; x: number; z: number; yaw: number; /** Whoever is in one of these rooms wakes up here, however near another one lies as the crow flies. */ serves?: readonly string[] }
 
 export interface DungeonDef {
   id: DungeonId;

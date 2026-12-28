@@ -23,7 +23,7 @@ const AT = { x: -45.8, z: -87.5 } as const, nave = (m: Mason, job: () => void): 
 
 /** Orla's Light stands over a crossing of ways: three go through its foot, the bridge comes in from the library and the gallery goes on, and one board is missing. */
 const LIGHT: TowerWays = { airy: 41.6, doors: [
-  { side: 2, x: 3.1, half: 1.6, sill: 3, spring: 6.4, rise: 1.9 }, { side: 1, x: -2.3, half: 2.2, sill: 3, spring: 6.4, rise: 2.7 }, { side: 3, x: 0, half: 2.35, sill: 4.4, spring: 7.4, rise: 2.7 },
+  { side: 2, x: 3.1, half: 1.6, sill: 3, spring: 6.4, rise: 1.9 }, { side: 1, x: -2.3, half: 2.2, sill: 3, spring: 6.4, rise: 2.7 }, { side: 3, x: 0, half: 2.35, sill: 4.9, spring: 7.4, rise: 2.7 },
   { side: 3, x: 0, half: 2.1, sill: 15, spring: 18.2, rise: 2 }, { side: 1, x: 3.2, half: 1.45, sill: 15, spring: 17.8, rise: 1.7 }, { side: 0, x: 1.8, half: 0.85, sill: 15, spring: 17, rise: 0.9 },
 ] };
 /** How high a wall still stands along itself: courses that have come loose, one by one. */

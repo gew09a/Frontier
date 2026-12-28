@@ -89,7 +89,7 @@ export const FLOORS: readonly FloorPiece[] = [
   ...grown('refectory', REFECTORY, 6, { ...falling([-73, -56], [-70.6, -32], 1.4), paving: 'flags' }), ...grown('kitchen', KITCHEN, 6, { paving: 'cobble' }), floor('kitchen', strip(-91.6, -58, -85, -58, 3.6), 6),
   ...band([[-66.4, -64.3, 6], [-61.4, -64.9, 6], [-58, -65, 6]], 3, { room: 'slype', paving: 'flags' }), ...band([[-40, -63.4, 6], [-48.6, -63.5, 6], [-52, -64, 6]], 4.2, { room: 'slype', paving: 'flags' }),
   // Three ways meet under the tower, in what was its first floor before the ground came up.
-  floor('slype', [[-59.92, -69.81], [-49.45, -68.14], [-50.6, -60.93], [-61.07, -62.6]], 6, { paving: 'flags' }), ...band([[-54.9, -67.6, 6], [-54.7, -69, 6], [-54, -73.3, 7.8], [-54.6, -77.6, 9]], 4.4, { room: 'slype', paving: 'flags' }),
+  floor('slype', [[-59.92, -69.81], [-49.45, -68.14], [-50.6, -60.93], [-61.07, -62.6]], 6, { paving: 'flags' }), ...band([[-54.9, -67.6, 6], [-54.7, -69, 6], [-54, -74.9, 9], [-54.4, -77.6, 9]], 4.4, { room: 'slype', paving: 'flags' }),
   // Outside, round the edge of the rock, fifteen metres over the water at its end.
   ...band([[-71, -77, 9], [-76.8, -74.6, 9], [-88, -70, 12], [-101, -73, 14.3], [-107, -81, 16.6], [-105.6, -88.6, 18], [-104.6, -93, 18]], 5.5, { room: 'day_stair', paving: 'pilgrims', sides: { [RIGHT_OF_WAY]: 'rock', [LEFT_OF_WAY]: 'parapet' } }),
   ...grown('library', LIBRARY, UPPER_Y, { paving: 'boards' }),
@@ -110,7 +110,7 @@ export const FLOORS: readonly FloorPiece[] = [
   // Behind Tallow Lane, under a roof one gets to only over the lowest wall of the Vines: the one dry room in town.
   floor('loft', [[9.5, 66.2], [12.9, 66.2], [12.9, 74.4], [9.5, 74.4]], 9.2, { tier: ROOFS, paving: 'boards' }), floor('vines', [[10.1, 74.4], [12.3, 74.4], [12.3, 77.6], [10.1, 77.6]], 9.2, { tier: ROOFS, edge: 'open', paving: 'boards' }), floor('vines', [[10.3, 76.8], [12.1, 76.8], [12.1, 79.6], [10.3, 79.6]], 13.4, { edge: 'open', paving: 'boards' }),
   // ── Below ──
-  ...band([[-96, -54, 6], [-97.4, -48.6, 6], [-99, -38, 0], [-94.2, -23, -10], [-93.6, -20.6, -10]], 4, { room: 'kitchen_stair', tier: UNDER }), ...grown('cellar', CASK_FLOOR, CELLAR_Y, { paving: 'cobble' }),
+  ...band([[-96, -54, 6], [-97.4, -48.6, 6], [-99, -38, 0], [-94.4, -23.6, -10], [-94.4, -22, -10]], 4, { room: 'kitchen_stair', tier: UNDER }), ...grown('cellar', CASK_FLOOR, CELLAR_Y, { paving: 'cobble' }),
   // Round it, behind the casks, one can walk all the way.
   ...([[[-111, -15.3], [-110, -20.6], [-98.4, -22], [-90, -22], [-83, -20.8], [-75, -15.3]], [[-80.7, -15.3], [-75, -15.3], [-70.8, -9], [-70, 4], [-74, 11.3], [-80.7, 11.3]], [[-74, 11.3], [-80, 17], [-92, 21], [-106, 16], [-108.1, 11.3]], [[-111, -15.3], [-105.3, -15.3], [-105.3, 11.3], [-108.1, 11.3], [-113, 0]]] as const).flatMap((o) => grown('casks', o, CELLAR_Y, { paving: 'cobble' })),
   ...band([[-91, 18.4, -10], [-86, 30, -4.6], [-91.4, 41, 1.4], [-89.9, 51, 7.7], [-89.9, 52.4, 8]], 4.4, { room: 'vintners', tier: UNDER }),
@@ -156,12 +156,12 @@ export const POOLS: readonly PoolDef[] = [
 export const DEEPS: readonly DeepDef[] = [
   { id: 'mere', y: MERE_M - 0.6, hurt: 0.06, look: 'mere' },
   // The same for the saint's lake and for the bell, as long as they are full: off the boards, or down from the gallery.
-  { id: 'lake', shapes: grown('lake', LAKE, 0).map((p) => p.shape), y: -9, hurt: 0.06, until: 'pool:crypt:low', look: 'mere' }, { id: 'pit', shapes: grown('pit', PIT, 0).map((p) => p.shape), y: 6, hurt: 0.06, until: 'pool:bell:low', look: 'mere' },
+  { id: 'lake', shapes: [...grown('lake', LAKE, 0).map((p) => p.shape), [[56, -174], [72, -166], [69, -150], [61, -150]]], y: -9, hurt: 0.06, until: 'pool:crypt:low', look: 'mere' }, { id: 'pit', shapes: grown('pit', PIT, 0).map((p) => p.shape), y: 6, hurt: 0.06, until: 'pool:bell:low', look: 'mere' },
 ];
 
 export const CHECKPOINTS: readonly CheckpointDef[] = [
   { id: 'lodge', name: 'The Porter\'s Lodge', x: 83, z: 131, yaw: Q }, { id: 'hythe', name: 'The Hythe', x: 81.6, z: 18, yaw: Math.PI },
-  { id: 'crossing', name: 'The Night Stair', x: 40.4, z: -78, yaw: Math.PI }, { id: 'rows', name: 'The Quiet Rows', x: -36, z: -137, yaw: Math.PI }, { id: 'conduit', name: 'The Conduit', x: 66.4, z: -164.4, yaw: 0 },
+  { id: 'crossing', name: 'The Night Stair', x: 40.4, z: -78, yaw: Math.PI }, { id: 'rows', name: 'The Quiet Rows', x: -36, z: -137, yaw: Math.PI }, { id: 'conduit', name: 'The Conduit', x: 66.4, z: -164.4, yaw: 0, serves: ['lake', 'conduit', 'tombs', 'undercroft', 'pit'] },
 ];
 export const SHEETS: DungeonDef['sheets'] = [
   { id: 'valley', name: 'The Valley', rooms: ['lodge', 'steps', 'sight', 'hatwalk', 'vines', 'vine_gate', 'town', 'market', 'loft', 'low_street', 'sump', 'hythe', 'basin', 'causeway', 'halt', 'gatehouse', 'court', 'washing', 'slip', 'entry', 'cloister', 'garth', 'dorter', 'refectory', 'kitchen', 'slype', 'forecourt', 'door', 'nave', 'screen', 'crossing', 'choir', 'reliquary', 'day_stair'] },

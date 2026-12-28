@@ -246,7 +246,7 @@ export function runDungeonBots(id: DungeonId, crew: Crew, skill: Player, o: { se
         const at = via < 0 || via >= nth ? null : knot(via);
         if (at) { to = at; if (off(at.x, at.z) < 2.5) { via++; while (via < nth && !knot(via)) via++; } }
       } else via = -1;
-      const ranged = leader.p.classId !== 'warrior', reach = kind === 'use' || shutGate() ? 2 : waits ? 1.5 : ranged ? 20 : 2.4;
+      const ranged = leader.p.classId !== 'warrior', reach = via >= 0 ? 1.5 : kind === 'use' || shutGate() ? 2 : waits ? 1.5 : ranged ? 20 : 2.4;
       const seen = !lineOfSightBlocked(a.zone.collision, leader.p.move.x, leader.p.move.z, to.x, to.z);
       if (evade(leader)) return;
       const there = toward(leader, to.x, to.z, seen ? reach : 0.8);
