@@ -1,4 +1,4 @@
-import { isPhase, layTrack, onTrack, postOf, membersFor, sheetOf, trueDx, trueX, onSheet, type ClockPhase, type Doing, type OnTrack, type PackDef, type Track } from '@frontier/shared';
+import { collisionForZone, copyNav, dungeonZone, gateColliderFor, groundFor, isPhase, layTrack, mendNav, onTrack, postOf, membersFor, sheetOf, trueDx, trueX, onSheet, type ClockPhase, type Doing, type DungeonDef, type NavGrid, type OnTrack, type PackDef, type Track } from '@frontier/shared';
 import { wrapAngle, type EnemyEntity } from '../../sim/entities.ts';
 import type { Zone } from '../../sim/zone.ts';
 import type { PackRun } from './foes.ts';
@@ -30,10 +30,20 @@ const CATCH_UP = 1.5;
 const UNSEEN_TICKS = 4;
 const DT = 0.05, TURN = 3.4;
 
-const tracks = new WeakMap<PackDef, Track>();
+const tracks = new WeakMap<PackDef, Track>(), throughGates = new WeakMap<DungeonDef, NavGrid>();
+/** So far beside a gate it is felt whether it is there, metres. */
+const ROUND_GATE_M = 3;
+/** The ways as they are with every gate open, for a round with `gates: 'open'`. Worked out once for each dungeon. */
+function openWays({ def, nav }: DungeonLife): NavGrid {
+  if (def.gates.length === 0) return nav;
+  let g = throughGates.get(def); if (g) return g;
+  throughGates.set(def, g = copyNav(nav)); const world = collisionForZone(dungeonZone(def)), { inside } = groundFor(def);
+  for (const d of def.gates) { const c = gateColliderFor(def, d.id); mendNav(g, world, inside, c.x, c.z, d.w / 2 + ROUND_GATE_M); }
+  return g;
+}
 export function roundOf(life: DungeonLife, def: PackDef): Walk | null {
   if (!def.round) return null;
-  let track = tracks.get(def); if (!track) tracks.set(def, track = layTrack(def.round, life.nav));
+  let track = tracks.get(def); if (!track) tracks.set(def, track = layTrack(def.round, def.round.gates === 'open' ? openWays(life) : life.nav));
   return begin(track, def.round.pace ?? PACE, def.round.at ?? 0, def.round.file, def.round.halts);
 }
 function begin(track: Track, pace: number, u: number, file?: number, halts?: ClockPhase): Walk {

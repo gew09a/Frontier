@@ -1,4 +1,4 @@
-import { groundFor, inConvex, liftHolds, liftSheet, sheetOf, trueDx, type DungeonDef, type FixtureDef } from '@frontier/shared';
+import { groundFor, inConvex, isPhase, liftHolds, liftSheet, sheetOf, trueDx, type DungeonDef, type FixtureDef } from '@frontier/shared';
 import { damage } from '../../sim/combat/damage.ts';
 import { nobody } from '../../sim/combat/model.ts';
 import type { EnemyEntity, PlayerEntity } from '../../sim/entities.ts';
@@ -10,7 +10,7 @@ export const FALLS: NonNullable<DungeonDef['falls']> = { free: 7, per: 0.03, mos
 const BACK_MS = 900;
 /** Nobody dies of it: so much of his health somebody keeps. */
 const KEEPS = 0.02;
-/** Firm ground has ground round about it, so far to every side and no more than a step up or down. */
+/** Firm ground has ground round about it, so far to every side and no more than a step up or down; and no water ever comes there. */
 const FIRM_M = 0.9, FIRM_STEP = 1;
 const ROUND = [[1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]] as const;
 
@@ -23,7 +23,9 @@ function isFirm(life: DungeonLife, x: number, z: number): boolean {
   const { collision } = life.zone, y = collision.height(x, z);
   return ROUND.every(([dx, dz]) => Math.abs(collision.height(x + dx * FIRM_M, z + dz * FIRM_M) - y) < FIRM_STEP);
 }
-const deepAt = (life: DungeonLife, x: number, y: number, z: number): NonNullable<DungeonDef['deeps']>[number] | undefined => life.def.deeps?.find((d) => y < d.y && !(d.until && life.done.has(d.until)) && (d.shapes ? d.shapes.some((s) => inConvex(s, x, z)) : !groundFor(life.def).inside(x, z)));
+type Deep = NonNullable<DungeonDef['deeps']>[number];
+/** `ever`: one that is only in at times, or has yet to come in, counts as well. */
+const deepAt = (life: DungeonLife, x: number, y: number, z: number, ever = false): Deep | undefined => life.def.deeps?.find((d) => y < d.y && !(d.until && life.done.has(d.until)) && (ever || ((!d.from || life.done.has(d.from)) && (!d.during || isPhase(life.def, life.clocks, d.during, life.zone.now)))) && (d.shapes ? d.shapes.some((s) => inConvex(s, x, z)) : !groundFor(life.def).inside(x, z)));
 /** So much of his full health, but never the last of it. */
 function hurt(life: DungeonLife, p: PlayerEntity, share: number, abil: string): void {
   const amount = Math.min(p.stats.maxHp * share, p.hp - p.stats.maxHp * KEEPS); if (amount <= 0) return;
@@ -58,7 +60,7 @@ export function runFalls(life: DungeonLife): void {
     if (!m.grounded) { if (f.top === null) f.price = priceOf(life, f.sheet); f.top = Math.max(f.top ?? m.y, m.y); continue; }
     f.sheet = sheetOf(m.x);
     if (f.top !== null) { const down = f.top - m.y - falls.free; f.top = null; if (f.price !== null) hurt(life, p, f.price, 'fall'); else if (down > 0) hurt(life, p, Math.min(falls.most, down * falls.per), 'fall'); }
-    if (zone.tick % 4 === p.id % 4 && m.dashT <= 0 && !m.on && isFirm(life, m.x, m.z)) f.firm = { x: m.x, z: m.z, yaw: m.yaw };
+    if (zone.tick % 4 === p.id % 4 && m.dashT <= 0 && !m.on && isFirm(life, m.x, m.z) && !deepAt(life, m.x, m.y, m.z, true)) f.firm = { x: m.x, z: m.z, yaw: m.yaw };
   }
   if (!def.deeps?.length || zone.tick % 10 !== 0) return;
   // Whoever has been pushed over goes home, and nobody has beaten him.

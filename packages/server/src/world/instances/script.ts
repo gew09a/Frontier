@@ -34,6 +34,7 @@ export function happen(life: DungeonLife, event: string, by: BossRun | null = nu
   const news = AGAIN.test(event) || !life.done.has(event);
   if (!news && !again) return;
   if (!AGAIN.test(event)) life.done.add(event);
+  if (news && life.def.winds?.some((w) => w.until === event)) life.version++;
   const met = (on: string | undefined): boolean => { const all = on?.split('+') ?? []; return all.includes(event) && all.every((e) => e === event || life.done.has(e)); };
   for (const r of life.def.rules) if (met(r.on)) perform(life, r.do, by);
   if (!news) return;

@@ -12,7 +12,7 @@ import type { DungeonDef, LiftDef } from './types.ts';
  * something, and what it comes up under it takes along.
  */
 export interface WireLift { /** Heights, and server times. */ from: number; to: number; start: number; end: number }
-export interface LiftState { lifts?: Readonly<Record<string, WireLift>>; clocks?: Readonly<Record<string, WireClock>> }
+export interface LiftState { lifts?: Readonly<Record<string, WireLift>>; clocks?: Readonly<Record<string, WireClock>>; /** Winds that have died down for good. */ quiet?: readonly string[] }
 
 /** The levels it is between, by its clock: where the phase before has left it, and where this one takes it. */
 function byClock(def: Pick<DungeonDef, 'clocks'>, l: LiftDef, s: LiftState, now: number): WireLift | null {
@@ -48,7 +48,7 @@ const REACH_M = 0.6, /** And so far below the fixed floor it still goes before i
 export function fitLifts(world: { -readonly [K in keyof CollisionWorld]: CollisionWorld[K] }, def: DungeonDef, state: () => LiftState, now: () => number): void {
   const { lifts = [], vents = [], winds = [] } = def;
   if (vents.length > 0) world.vents = (x, y, z) => { const tx = trueX(x); for (const v of vents) if ((tx - v.x) ** 2 + (z - v.z) ** 2 < v.r * v.r && y >= v.from && y < v.to && (!v.during || isPhase(def, state().clocks ?? {}, v.during, now()))) return v.mps; return null; };
-  if (winds.length > 0) world.winds = (x, z) => { const tx = trueX(x); for (const w of winds) if (w.shapes.some((s) => inConvex(s, tx, z)) && (!w.during || isPhase(def, state().clocks ?? {}, w.during, now()))) return w.blows; return null; };
+  if (winds.length > 0) world.winds = (x, z) => { const tx = trueX(x); for (const w of winds) if (w.shapes.some((s) => inConvex(s, tx, z)) && (!w.during || isPhase(def, state().clocks ?? {}, w.during, now())) && !(w.until && state().quiet?.includes(w.id))) return w.blows; return null; };
   if (lifts.length === 0) return;
   const { floors: fixed, height } = world; if (!fixed) throw new Error(`${def.id}: lifts need a wide place`);
   const first = liftSheet(def, 0), n = fixed.sheets.length, yAt = (l: LiftDef, x: number, z: number): number => (inConvex(l.shape, x, z) && liftHolds(def, l, state(), now()) ? liftHeight(def, l, state(), now()) + lean(l, x, z) : -Infinity), of = (wx: number): number => { const i = sheetOf(wx) - first; return i >= 0 && i < lifts.length ? i : -1; };

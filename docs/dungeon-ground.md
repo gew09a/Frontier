@@ -197,13 +197,15 @@ interface DeepDef {
   back?: 'edge' | string;  ms?: number;
   /** Share of full health. */
   hurt: number;
+  /** Only until this has happened; only from this on (a sea that has come in); only while a clock is in this phase (a swell). */
+  until?: string;  from?: string;  during?: 'clock:phase';
   /** For drawing: 'mere', 'dark', 'cloud', 'fire'. */
   look?: string;
 }
 ```
 
-Somebody who falls off a causeway into the mere goes under, and stands on the causeway again a second later, wet and poorer by `hurt`. Nobody swims in a
-dungeon and nobody is ever stuck. A **drop into the next stretch** is an open edge with ground below it and no way up: write a `gate` or a rope for the way back.
+Somebody who falls off a causeway into the mere goes under, and stands on the causeway again a second later, wet and poorer by `hurt`. Where a deep comes in later or only at
+times nobody counts as standing firmly: he is brought back to where he walked in. Nobody swims in a dungeon and nobody is ever stuck. A **drop into the next stretch** is an open edge with ground below it and no way up: write a `gate` or a rope for the way back.
 
 ## Ways back, stretches, the map
 
@@ -217,7 +219,7 @@ sheets?: readonly { id: string; name: string; rooms: readonly string[] }[];
 interface RoomDef { … /** Which district it belongs to: a word of the drawing side for light, air and sound beyond `style`. */ district?: string }
 ```
 
-`RoomDef.roof` knows `'rock'` and `'water'` beside the old ones and `'open'`. `RoomDef.top` is how high 'wall' edges go; what is above it is the drawing side's.
+`RoomDef.roof` knows `'rock'` and `'water'` beside the old ones and `'open'`. `'open'` over a laid floor is a yard: the rock stands back behind its walls. Over land it is open country, and the rock comes up to its edge. `RoomDef.top` is how high 'wall' edges go; what is above it is the drawing side's.
 
 ## What goes on there
 
@@ -245,7 +247,7 @@ senses: [
   { id: 'sent_to_sleep', districts: ['ward'], see: 0.5, hear: 0, near: { pack: 'the_round', m: 8, ms: 45_000 } },
 ],
 packs: [{ id: 'dormitory', sleeps: 'bell:toll', doing: 'sit', sight: 9, … }],         // asleep but for the stroke; `sleeps: true`: until somebody walks into them
-hiding: { by: ['bed', 'bundle'], m: 3, ms: 2000 },                                   // whoever keeps still there is not noticed
+hiding: { by: ['bed', 'bundle'], m: 3, ms: 2000 },                                   // whoever keeps still there is not noticed; `look: 'sheet'`: and everybody sees a sheet lie over him
 ```
 
 **Rounds.** `round` instead of `path`: over slopes, stairs and bridges, a thousand metres if need be. Where they are follows from how far they have gone, so they cost nothing, go on
@@ -255,6 +257,9 @@ where nobody is, are seen from the other end of the valley, and are the same eve
 round: { line: [[-34, -12], [-14, -6, 'walk'], [22, -6, 'walk'], [33, -4, 'ground']], pace: 1.7, file: 1.6, halts: 'bell:still',
   stops: [{ at: 1, ms: 4000, doing: 'watch' }, { at: 3, until: 'bell:toll', word: 'at_the_gate' }] },     // round:<pack>:at_the_gate
 ```
+
+`gates: 'open'` on a round: its way is looked up as if every gate stood open. They have the keys: they go through one that is shut, and do not walk round half the place because of it. Without it they go round, and where
+there is no way round straight through.
 
 Act `{ t: 'send', pack, to: mark, ms }`: they go there, stay, and go back to what they were at.
 
@@ -285,7 +290,7 @@ lifts: [{ id: 'sail_3', room: 'street', shape: […four corners…], levels: { t
 rules: [{ on: 'use:winch_3', do: [{ t: 'lift', lift: 'sail_3', to: 'tight' }, { t: 'wait', ms: 45_000 }, { t: 'lift', lift: 'sail_3', to: 'slack' }] }],      // the winch: `again: true`
 ```
 
-`vents`: air out of the floor, up with so many m/s, or (below 0) one falls no faster than that and lands softly. `winds`: carries whoever is in the air. The drawing side: `liftHeight(def, lift, state, now)`, and `liftHolds(…)`: does it carry anybody.
+`vents`: air out of the floor, up with so many m/s, or (below 0) one falls no faster than that and lands softly. `winds`: carries whoever is in the air, `during` a phase, `until` something has happened. The drawing side: `liftHeight(def, lift, state, now)`, and `liftHolds(…)`: does it carry anybody.
 
 **Doors and beds,** without being asked: a door that shuts on a fight lets in whoever stands before it for a moment, and whoever dies wakes up at that checkpoint already reached which is nearest to most of the living.
 
