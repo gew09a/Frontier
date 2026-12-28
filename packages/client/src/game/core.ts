@@ -1,5 +1,5 @@
 import type { CollisionWorld, NodeId, WireNode, ZoneDef, ZoneId } from '@frontier/shared';
-import { WORLD_ABILITIES, isSteed, lineOfSightBlocked } from '@frontier/shared';
+import { WORLD_ABILITIES, isSteed, lineOfSightBlocked, onSheet } from '@frontier/shared';
 import type { Input } from '../input/Input.ts';
 import { createClockSync } from '../net/ClockSync.ts';
 import type { ConnectionStatus } from '../net/Connection.ts';
@@ -94,7 +94,7 @@ export function createCore(o: CoreOptions) {
   bus.on('local:rollback', (ev) => { director.rollback(ev.abil); state.unspend(); });
 
   /** A wall, a house, a palisade between me and that place: nothing there is for my hands. */
-  const walled = (x: number, z: number): boolean => { const me = state.me, w = session.world; return !!me && !!w && lineOfSightBlocked(w, me.x, me.z, x, z); };
+  const walled = (x: number, z: number): boolean => { const me = state.me, w = session.world; return !!me && !!w && lineOfSightBlocked(w, onSheet(me.x, me.sheet), me.z, onSheet(x, me.sheet), z); };
   const local = createLocalPlayer({ prediction, input: o.input, camera: o.camera, state, bus, flush: () => session.flushInput() });
   // Attack what you are looking at: the body turns with the first frame of the ability.
   bus.on('local:cast', (ev) => {

@@ -38,10 +38,10 @@ export function createHallMap(ui: Ui, mount: HTMLElement): Part {
     const pin = (x: number, z: number, cls: string): HTMLElement => { const e = div(cls, pins), p = s.to(x, z); e.style.left = `${p.x * k}px`; e.style.top = `${p.y * k}px`; return e; };
     const low = Math.min(...def.rooms.map((r) => r.storey));
     // The large ones first: where there is no room for a name there is none.
-    const put: { x: number; y: number }[] = [], names = wide ? def.rooms.filter((r) => page.rooms.has(r.id)).sort((a, b) => s.size!(b.id) - s.size!(a.id)) : def.rooms;
+    const put: { x: number; y: number; name: string }[] = [], names = wide ? def.rooms.filter((r) => page.rooms.has(r.id)).sort((a, b) => s.size!(b.id) - s.size!(a.id)) : def.rooms;
     for (const r of names) {
       if (!seen.has(r.id) || /stair|door|screen/.test(r.id)) continue;
-      const m = s.middle(r.id); if (wide) { if (put.some((q) => Math.abs(q.x - m.x) * k < 92 && Math.abs(q.y - m.y) * k < 30)) continue; put.push(m); }
+      const m = s.middle(r.id); if (wide) { if (put.some((q) => q.name === r.name || (Math.abs(q.x - m.x) * k < 92 && Math.abs(q.y - m.y) * k < 30))) continue; put.push({ ...m, name: r.name }); }
       const e = div(`hallmap__room ${wide ? '' : r.storey === low ? 'is-low' : r.storey > low + 1 ? 'is-high' : ''}`, pins, r.name.replace(/^The /, ''));
       const boss = def.bosses.find((b) => b.room === r.id), skull = boss ? s.to(boss.x, boss.z + 3) : null;
       // A name and a skull in the same place are neither.

@@ -286,7 +286,7 @@ rules: [{ on: 'use:winch_3', do: [{ t: 'lift', lift: 'sail_3', to: 'tight' }, { 
 
 **Doors and beds,** without being asked: a door that shuts on a fight lets in whoever stands before it for a moment, and whoever dies wakes up at that checkpoint already reached which is nearest to most of the living.
 
-**Far off** (more than 62 m, up to 150): whoever stands under an open sky (`roof: 'open'`) is told of five times a second at most and in short: where, what kind, what he is at. Under a roof he is told of from 62 m on. Nobody further
+**Far off** (more than 62 m, up to 150): whoever stands under an open sky, under a river, or with more than 15 m of air over him (`roof: 'open'` or `'water'`, or `top`) is told of five times a second at most and in short: where, what kind, what he is at. In a house he is told of from 62 m on. Nobody further
 than 52 m from every player fidgets or thinks; rounds and clocks go on.
 
 ## What the drawing side reads

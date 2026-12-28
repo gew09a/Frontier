@@ -6,6 +6,7 @@ import { trueDx } from '../caves/under.ts';
 import { createCollisionWorld, resolveCollisions, type CollisionWorld } from '../world.ts';
 import { gateColliderFor, groundFor, placed, playedOf, rulesOf } from './index.ts';
 import { buildNav, cellAt, cellsRound, floodNav, navField, wayLength } from './nav.ts';
+import type { Tier } from './ground.ts';
 import { membersFor, postOf, wonBy } from './packs.ts';
 import { DUNGEON_MAX_PLAYERS } from './scaling.ts';
 import type { Act, ClockPhase, DungeonDef, Pt, Rule } from './types.ts';
@@ -134,6 +135,7 @@ export function checkDungeon(written: DungeonDef): string[] {
   for (const f of def.fixtures) { event(f.needs, f.id); event(f.waits, f.id); }
   for (const p of def.packs) event(p.waits, p.id);
   for (const b of def.bosses) event(b.waits, b.id);
+  for (const s of lowPlaces(def)) say(s);
   if (bad.length > 0) return bad;
 
   // ── Can it be played? ──
@@ -144,6 +146,24 @@ export function checkDungeon(written: DungeonDef): string[] {
   for (const p of packs) if (!seen.done.has(`pack:${p}:down`)) say(`pack ${p} cannot be reached`);
   return bad;
 }
+
+/** Under a floor one needs room for a head and an eye behind it. Where two floors meet it is lower, but only for the last few steps. */
+const HEADROOM_M = 3, MEETS_M = 6;
+function lowPlaces(def: DungeonDef): string[] {
+  const { tiers } = groundFor(def); if (tiers.length < 2) return [];
+  const low = new Map<string, { n: number; x: number; z: number; gap: number }>();
+  tiers.forEach((a, i) => tiers.forEach((b, j) => {
+    if (j <= i) return;
+    const x0 = Math.floor(Math.max(a.bounds.minX, b.bounds.minX)), x1 = Math.min(a.bounds.maxX, b.bounds.maxX), z0 = Math.floor(Math.max(a.bounds.minZ, b.bounds.minZ)), z1 = Math.min(a.bounds.maxZ, b.bounds.maxZ), tight: [number, number, number][] = [], meet: [number, number][] = [];
+    for (let x = x0 + 0.5; x < x1; x++) for (let z = z0 + 0.5; z < z1; z++) { if (!a.inside(x, z) || !b.inside(x, z)) continue; const gap = Math.abs(a.height(x, z) - b.height(x, z)); if (gap < 0.7) meet.push([x, z]); else if (gap < HEADROOM_M) tight.push([x, z, gap]); }
+    // Where a floor begins on the line at which another ends, they share no square metre: the ground beside the line counts as well.
+    const joined = (x: number, z: number): boolean => { for (let r = 1; r <= MEETS_M; r++) for (let k = 0; k < 12; k++) { const px = x + Math.sin(k * 0.5236) * r, pz = z + Math.cos(k * 0.5236) * r, ia = a.inside(px, pz), ib = b.inside(px, pz); if (ia !== ib && Math.abs((ia ? a : b).height(px, pz) - (ia ? b : a).height(x, z)) < 1.2 + r * 0.9 && meetsBeside(ia ? a : b, ia ? b : a, px, pz)) return true; } return meet.some(([mx, mz]) => Math.hypot(mx - x, mz - z) < MEETS_M); };
+    for (const [x, z, gap] of tight) { if (joined(x, z)) continue; const key = `${a.id} and ${b.id}`, l = low.get(key); if (!l) low.set(key, { n: 1, x, z, gap }); else { l.n++; if (gap < l.gap) Object.assign(l, { x, z, gap }); } }
+  }));
+  return [...low].filter(([, l]) => l.n > 3).map(([key, l]) => `${key} lie ${l.gap.toFixed(1)} m over one another at ${l.x.toFixed(0)}, ${l.z.toFixed(0)} (${l.n} m2 lower than ${HEADROOM_M} m)`);
+}
+/** Is there ground of the other one within a step and a half, level with this? */
+function meetsBeside(here: Tier, other: Tier, x: number, z: number): boolean { const y = here.height(x, z); for (let k = 0; k < 8; k++) { const px = x + Math.sin(k * 0.7854) * 1.4, pz = z + Math.cos(k * 0.7854) * 1.4; if (other.inside(px, pz) && Math.abs(other.height(px, pz) - y) < 1.5) return true; } return false; }
 
 /** Everything that can be got at from the entrance is done, whatever that opens is opened, and so on until nothing new happens. */
 export function playThrough(written: DungeonDef): { done: Set<string>; rooms: Set<string>; order: string[] } {
