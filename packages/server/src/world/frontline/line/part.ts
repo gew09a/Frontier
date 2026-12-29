@@ -20,7 +20,7 @@ import { lendHand, luckOf, warIn, type FrontWar } from '../war/state.ts';
  */
 export interface LineSpawn extends CellSpawn { line: StretchId; man: number; squad: SquadId; up?: number; stage: 0 }
 export const lineSpawn = (s: object | null | undefined): LineSpawn | null => (s && 'line' in s ? (s as LineSpawn) : null);
-interface Mine { stepAt: number; told: string; built: Map<StretchId, string>; /** What lives in a stretch, as text: when it changes its cells are asked again. */ lives: Map<StretchId, string>; /** Their own people are about to go through this gate, until then. */ passing: Map<StretchId, number>; /** Since when a stretch has been fighting, when its fire was lit last, and who has come from next door. */ fights: Map<StretchId, Fight> }
+interface Mine { stepAt: number; told: string; built: Map<StretchId, string>; /** What lives in a stretch, as text: when it changes its cells are asked again. */ lives: Map<StretchId, string>; /** Their own people are about to go through this gate, until then. */ passing: Map<StretchId, number>; /** The guard has fallen; when those behind the gate are on their feet. */ sallies: Map<StretchId, number>; /** Since when a stretch has been fighting, when its fire was lit last, and who has come from next door. */ fights: Map<StretchId, Fight> }
 interface Fight { since: number; seen: number; litAt: number; helpers: Set<number> }
 const mine = new WeakMap<Zone, Mine>();
 const STEP_MS = 1000, NEVER_MS = 24 * 3_600_000;
@@ -31,7 +31,7 @@ const BUILD_M = 210, THERE_M = 170, GONE_M = 420;
 const WHO: Readonly<Record<SquadId, readonly (readonly [calm: FoeRole, awake: FoeRole])[]>> = {
   gate: [['foot', 'heavy'], ['foot', 'foot'], ['foot', 'foot'], ['shot', 'shot'], ['beast', 'beast']],
   left: [['foot', 'foot'], ['shot', 'shot'], ['foot', 'caster'], ['foot', 'foot'], ['foot', 'foot']], right: [['foot', 'foot'], ['foot', 'foot'], ['shot', 'shot'], ['beast', 'heavy'], ['foot', 'foot']],
-  back: [['lead', 'lead'], ['heavy', 'heavy'], ['foot', 'foot'], ['shot', 'shot'], ['foot', 'caster'], ['foot', 'foot']], wall: [['shot', 'shot'], ['shot', 'shot'], ['shot', 'shot']], dig: [['folk', 'folk'], ['folk', 'folk'], ['folk', 'folk'], ['folk', 'folk'], ['folk', 'folk']],
+  back: [['lead', 'lead'], ['foot', 'heavy'], ['foot', 'foot'], ['shot', 'shot'], ['foot', 'caster'], ['foot', 'foot']], wall: [['shot', 'shot'], ['shot', 'shot'], ['shot', 'shot']], dig: [['folk', 'folk'], ['folk', 'folk'], ['folk', 'folk'], ['folk', 'folk'], ['folk', 'folk']],
 };
 const FIRST: Readonly<Record<SquadId, number>> = { gate: 0, left: 5, right: 10, back: 15, wall: 21, dig: 24 }, SQUAD_NO: Readonly<Record<SquadId, number>> = { gate: 0, left: 1, right: 2, back: 3, wall: 4, dig: 5 };
 export const stateOf = (f: FrontWar): LineState | undefined => f.war.line;
@@ -84,6 +84,7 @@ function step(f: FrontWar, m: Mine): void {
   const { zone, plan } = f, there = new Set<StretchId>(); for (const s of standing(f, THERE_M)) there.add(s.id);
   const kept = new Set<StretchId>(); for (const id of idsOf(plan)) { const from = (f.war.nodes[id] as { before?: { from: NodeId } | null }).before?.from, s = from && roadStretch(plan, from, id); if (s) kept.add(s.id); }
   const line = tendLine(plan, phasesOf(f.war), f.war.line, f.war.now, there, kept); if (line !== f.war.line) { for (const id of Object.keys(f.war.line?.stretches ?? {}) as StretchId[]) if (!line.stretches[id]) goIn(zone, id); f.war = { ...f.war, line }; }
+  for (const [id, at] of m.sallies) if (zone.now >= at) { m.sallies.delete(id); const s = stretchOf(plan, id); if (s) comeOut(f, s); }
   tendTraffic(f); tendHunt(f); tendRaids(f); letThrough(f, m); tell(f, m);
   for (const s of standing(f, BUILD_M)) {
     watchFire(f, m, s);
@@ -106,7 +107,7 @@ function fell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earners: reado
   const f = warIn(zone); if (f && partyFell(f, slot, e, earners)) return; const q = lineSpawn(slot?.spawn), s = f && q && stretchOf(f.plan, q.line); if (!f || !q || !s || !f.war.line) return;
   lendHand(f, `line:${s.id}`, earners);
   const r = fallen(f.plan, f.war.line, q.line, q.man, f.war.now); f.war = { ...f.war, line: r.line };
-  if (r.sally) comeOut(f, s);
+  if (r.sally) { mine.get(zone)!.sallies.set(s.id, zone.now + ARMING_MS); hearNear(zone, s, 'The guard is down. Behind the gate somebody shouts, and they are getting up.'); }
   if (r.sally || r.through) mine.get(zone)!.stepAt = 0;
   if (!r.through) return;
   f.saveAt = Math.min(f.saveAt, zone.now + 500);
@@ -141,7 +142,7 @@ function sendHome(zone: Zone, e: EnemyEntity): void { const p = e.slot?.spawn; i
 function setOff(zone: Zone, e: EnemyEntity): void { e.ai.doing = null; rouse(zone, e); e.awakeUntil = Infinity; requestState(e, 'march'); }
 
 /** The gate goes up, and whoever sat behind it comes out through it, at whoever is before it. */
-const RUN = 4.8;
+const RUN = 4.8, /** Time to drag the wounded back, or to go out of their way. */ ARMING_MS = 9000;
 function comeOut(f: FrontWar, s: Stretch): void {
   const v = viewOf(f, s); if (!v) return; const { gate: g } = worksOf(s, v.held), sx = Math.sin(g.yaw), sz = Math.cos(g.yaw), at = (ahead: number): { x: number; z: number } => ({ x: g.x + sx * ahead, z: g.z + sz * ahead });
   ofStretch(f.zone, s.id, 'back').forEach((e, i) => {
@@ -161,7 +162,7 @@ export const lineOfTheShore: FrontPart = {
   settle(zone) {
     const f = warIn(zone); if (!f) return;
     if (f.war.line) f.war = { ...f.war, line: lineFrom(f.plan, f.war.line) };
-    mine.set(zone, { stepAt: 0, told: '', built: new Map(), lives: new Map(), passing: new Map(), fights: new Map() }); f.war = { ...f.war, line: tendLine(f.plan, phasesOf(f.war), f.war.line, f.war.now, new Set()) };
+    mine.set(zone, { stepAt: 0, told: '', built: new Map(), lives: new Map(), passing: new Map(), sallies: new Map(), fights: new Map() }); f.war = { ...f.war, line: tendLine(f.plan, phasesOf(f.war), f.war.line, f.war.now, new Set()) };
     addLife(zone, lineLife(f)); beginOurs(f);
   },
   run(zone) { const f = warIn(zone), m = mine.get(zone); if (!f || !m) return; if (zone.now >= m.stepAt) { m.stepAt = zone.now + STEP_MS; step(f, m); } build(f, m); if (zone.tick % 3 === 0) perch(zone); tendOurs(f); if (zone.tick % 7 === 2) settleDown(zone); },
