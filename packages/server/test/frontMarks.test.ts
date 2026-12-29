@@ -9,7 +9,7 @@ import { clientMsgSchema } from '@frontier/shared/validation';
 import { CRAFT_NODES, madeItem, materialOf, patternOf } from '@frontier/shared/crafts';
 import { HALLS, SHARE, deedKey, type NodeId, hallById, hallRares, shareKey, sharesOf } from '@frontier/shared/frontline';
 import { suitCost } from '../../../tests/bots/suits.ts';
-import { BEST_STUFF, FRONT_PLAN, LASTS_MS, MARKS, MARK_LIST, MARK_TAKES, OLD_ONES, PART_SLOTS, RARE, RARES, crudeKit, isCrude, loreOf, markKey, marksWorn, raresOn, whereRare, whoHas, withMark } from '@frontier/shared/frontline';
+import { BEST_STUFF, FRONT_PLAN, LASTS_MS, lastsMs, MARKS, MARK_LIST, MARK_TAKES, OLD_ONES, PART_SLOTS, RARE, RARES, crudeKit, isCrude, loreOf, markKey, marksWorn, raresOn, whereRare, whoHas, withMark } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { SETS_, lives } from '../../../tests/bots/frontMarks.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
@@ -114,7 +114,7 @@ describe('at the bench', () => {
     const put = diffItems(was, captureState(s.p)).put;
     expect(put.length).toBe(1); expect(itemProblem(put[0])).toBeNull();
     expect(belongingsFrom(put).inv.gear.chest).toEqual(s.p.inv.gear.chest);
-    s.p.inv = { ...s.p.inv, goods: {} }; writeWear(s.p, LASTS_MS, true);
+    s.p.inv = { ...s.p.inv, goods: {} }; writeWear(s.p, lastsMs(s.p.inv.gear.chest!), true);
     expect(s.p.inv.gear.chest!.mark).toBeUndefined(); expect(s.p.inv.goods.salt_horn).toBe(1);
   });
 });

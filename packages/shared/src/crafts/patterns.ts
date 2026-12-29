@@ -13,6 +13,9 @@ const called = (name: string, p: PatternDef): PatternDef => ({ ...p, name });
 const suit = (trade: TradeId, armor: ArmorClass, main: Family, side: Family, much: Readonly<Record<ArmorSlot, readonly [number, number]>>): PatternDef[] =>
   (Object.entries(much) as [ArmorSlot, readonly [number, number]][]).map(([slot, [n, k]]) => pattern(trade, armorBase(armor, slot), [main, n], [side, k]));
 
+/** What a haft is bound with. Beyond the portal it is iron: oak and iron lie where one comes ashore, so that everybody's first weapon can be made of what lies there. */
+const BOUND: Family = AT_HOME ? 'fibre' : 'metal';
+
 const list: readonly PatternDef[] = [
   pattern('smith', 'sword', ['metal', 7], ['hide', 2]), pattern('smith', 'axe', ['metal', 6], ['timber', 3]), pattern('smith', 'mace', ['metal', 7], ['timber', 2]), pattern('smith', 'dagger', ['metal', 6], ['hide', 3]),
   pattern('smith', 'greatsword', ['metal', 10], ['hide', 3]), pattern('smith', 'greataxe', ['metal', 9], ['timber', 4]), pattern('smith', 'maul', ['metal', 9], ['timber', 4]),
@@ -24,7 +27,7 @@ const list: readonly PatternDef[] = [
   ...suit('weaver', 'cloth', 'fibre', 'hide', { head: [5, 2], shoulders: [5, 2], chest: [8, 3], wrists: [3, 2], hands: [4, 2], waist: [3, 2], legs: [7, 2], feet: [4, 2] }),
   pattern('weaver', 'cloak', ['fibre', 5], ['hide', 2]), pattern('weaver', 'tome', ['fibre', 5], ['hide', 2]),
   // Where it is mostly haft the woodwright makes it, with as little iron as will do. The same things as the smith's, leaning the way wood leans.
-  pattern('woodwright', 'staff', ['timber', 10], ['fibre', 3]), pattern('woodwright', 'wand', ['timber', 7], ['fibre', 2]), pattern('woodwright', 'bow', ['timber', 7], ['fibre', 2]), pattern('woodwright', 'orb', ['timber', 5], ['fibre', 2]),
+  pattern('woodwright', 'staff', ['timber', 10], [BOUND, 3]), pattern('woodwright', 'wand', ['timber', 7], [BOUND, 2]), pattern('woodwright', 'bow', ['timber', 7], [BOUND, 2]), pattern('woodwright', 'orb', ['timber', 5], ['fibre', 2]),
   pattern('woodwright', 'quiver', ['timber', 4], ['hide', 2]), pattern('woodwright', 'shield', ['timber', 5], ['metal', 3]), pattern('woodwright', 'axe', ['timber', 6], ['metal', 3]), pattern('woodwright', 'mace', ['timber', 7], ['metal', 2]),
   pattern('woodwright', 'greataxe', ['timber', 9], ['metal', 4]), pattern('woodwright', 'maul', ['timber', 10], ['metal', 3]),
   ...(AT_HOME ? [] : [pattern('woodwright', 'crossbow', ['timber', 7], ['metal', 4])]),

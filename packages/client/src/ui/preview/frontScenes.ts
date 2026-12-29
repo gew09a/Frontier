@@ -1,5 +1,5 @@
 import { TALES, mulberry32, rollItem, type ClassId, type EnemyId, type ItemInstance } from '@frontier/shared';
-import { NO_CRAFTS, OPEN_TRADES, cutsFor, madeItem, materialOf, patternOf, pointsFor, valeStations, type TradeId } from '@frontier/shared/crafts';
+import { NO_CRAFTS, OPEN_TRADES, cutsFor, madeItem, materialOf, patternOf, valeStations, type TradeId } from '@frontier/shared/crafts';
 import { FIRSTS, FRONT_MATERIALS, add, crudeKit, knownBy, lessonsFor, powerOf, strengthFor, strengthOf, taleOfLesson, type DidLog } from '@frontier/shared/frontline';
 import type { Fake } from './fake.ts';
 import type { Scene } from './scenes.ts';

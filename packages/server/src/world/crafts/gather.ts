@@ -1,5 +1,5 @@
 import { regionAt, WORLD_ABILITIES, type AbilityDef } from '@frontier/shared';
-import { NODE_GIVES, NODE_REACH, REACH_SLACK, hideOf, isGrown, takeNode, type CraftNode } from '@frontier/shared/crafts';
+import { NODE_REACH, givesAt, REACH_SLACK, hideOf, isGrown, takeNode, type CraftNode } from '@frontier/shared/crafts';
 import type { EnemyEntity, NpcEntity, PlayerEntity } from '../../sim/entities.ts';
 import { startWork } from '../../sim/combat/playerCasts.ts';
 import { sendInventory } from '../../sim/combat/loot.ts';
@@ -45,7 +45,7 @@ export function finishGather(zone: Zone, p: PlayerEntity, e: NpcEntity): boolean
   const n = e.craft!.node!;
   if (!grownFor(p, n)) return false;
   setCrafts(p, takeNode(p.crafts, n, Date.now()));
-  gain(zone, p, n.material.id, NODE_GIVES, 'node', n);
+  gain(zone, p, n.material.id, givesAt(n.material), 'node', n);
   return true;
 }
 

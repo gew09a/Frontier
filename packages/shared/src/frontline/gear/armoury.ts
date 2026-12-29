@@ -3,7 +3,7 @@ import type { GearSlot, ItemInstance } from '../../items/types.ts';
 import { isCrude } from './crude.ts';
 import { BASE_LEVEL, TOP_STRENGTH } from './scale.ts';
 import { GRADES, gradeOf, type Grade } from './strength.ts';
-import { LASTS_MS, leftOf } from './wear.ts';
+import { lastsMs, leftOf } from './wear.ts';
 
 /**
  * Spare gear for our soldiers. What somebody hands in at a barracks goes onto their backs, makes them hold longer and hit harder,
@@ -21,12 +21,12 @@ const BEST_MORE = 0.45;
 const STRENGTH_OF = Object.fromEntries(GRADES.map(([from, g]) => [g, from])) as Readonly<Record<Grade, number>>;
 
 /** A soldier stands in his more than he runs about in it. */
-const ON_A_SOLDIER_MS = 2 * LASTS_MS;
+const ON_A_SOLDIER = 2;
 /** Hours one man can fight in it, if it were all he had: a chest is more of an outfit than a ring. */
 export function hoursIn(i: ItemInstance): number {
   if (isCrude(i)) return 0;
   const share = i.slot === 'finger' ? PLACE_SHARE.finger1 : i.slot === 'trinket' ? PLACE_SHARE.trinket1 : i.slot === 'twohand' ? PLACE_SHARE.mainhand + PLACE_SHARE.offhand : PLACE_SHARE[i.slot as GearSlot];
-  return (share * leftOf(i) * ON_A_SOLDIER_MS) / 3_600_000;
+  return (share * leftOf(i) * ON_A_SOLDIER * lastsMs(i)) / 3_600_000;
 }
 /** Handed in. */
 export function lay(a: Armoury, i: ItemInstance): Armoury {

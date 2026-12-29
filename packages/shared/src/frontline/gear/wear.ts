@@ -1,14 +1,17 @@
 import { emptyGear, GEAR_SLOTS, type GearSlot, type ItemInstance, type WornGear } from '../../items/types.ts';
 import { isCrude } from './crude.ts';
+import { PACE, stepAt } from './pace.ts';
 
 /**
- * Gear wears out, and is made again: that is why iron is worth a road. Only fighting wears it, six hours of it: a week or more of evenings, for
- * whoever loads wagons, walks and talks is not fighting (measured: ten to twenty minutes of an hour, tests/bots/frontUpkeep.ts). The camp's
+ * Gear wears out, and is made again: that is why iron is worth a road. Only fighting wears it, eight hours of it for the plainest and more the
+ * better it is (pace.ts): whoever loads wagons, walks and talks is not fighting (measured: ten to twenty minutes of an hour, tests/bots/frontUpkeep.ts). The camp's
  * crude kit never. It never comes apart in a fight, says so long before, and gives a third of its stuff back.
  */
-export const LASTS_MS = 6 * 3_600_000;
+/** Of the plainest made thing, and of this one. */
+export const LASTS_MS = PACE.lastsH[0] * 3_600_000;
+export const lastsMs = (i: Pick<ItemInstance, 'ilvl'>): number => PACE.lastsH[stepAt(i.ilvl)] * 3_600_000;
 /** What is left of it, 1 to 0. `worn`: milliseconds of fighting it has seen. */
-export const leftOf = (i: Pick<ItemInstance, 'worn' | 'rarity' | 'ilvl' | 'made'>): number => (isCrude(i) ? 1 : Math.max(0, 1 - (i.worn ?? 0) / LASTS_MS));
+export const leftOf = (i: Pick<ItemInstance, 'worn' | 'rarity' | 'ilvl' | 'made'>): number => (isCrude(i) ? 1 : Math.max(0, 1 - (i.worn ?? 0) / lastsMs(i)));
 /** Below these somebody is told. */
 export const WARN_AT = [0.25, 0.1] as const;
 
@@ -19,7 +22,7 @@ export function wearDown(gear: WornGear, ms: number, whole: boolean): Worn {
   for (const place of GEAR_SLOTS) {
     const i = next[place];
     if (!i || isCrude(i)) continue;
-    const item = ms > 0 ? { ...i, worn: Math.min(LASTS_MS, Math.round((i.worn ?? 0) + ms)) } : i, was = leftOf(i), is = leftOf(item);
+    const item = ms > 0 ? { ...i, worn: Math.min(lastsMs(i), Math.round((i.worn ?? 0) + ms)) } : i, was = leftOf(i), is = leftOf(item);
     next[place] = item;
     if (is <= 0 && whole) { next[place] = null; gone.push({ place, item }); continue; }
     const at = [...WARN_AT].reverse().find((w) => is <= w && was > w);
@@ -30,6 +33,6 @@ export function wearDown(gear: WornGear, ms: number, whole: boolean): Worn {
 /** "Holds for another 7 hours of fighting". */
 export function holdsFor(i: ItemInstance): string {
   if (isCrude(i)) return 'Never wears out. There is not enough of it';
-  const h = (leftOf(i) * LASTS_MS) / 3_600_000;
+  const h = (leftOf(i) * lastsMs(i)) / 3_600_000;
   return h <= 0 ? 'Comes apart when the fight is over' : h < 1 ? `Holds for another ${Math.max(1, Math.round(h * 60))} minutes of fighting` : `Holds for another ${h < 2 ? 'hour' : `${Math.floor(h)} hours`} of fighting`;
 }

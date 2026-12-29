@@ -26,3 +26,6 @@
 .pwp { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; } .pwp .pw__sign { height: 13px; }
 .pwp.con-grey { color: #5a534c; } .pwp.con-green { color: #1f5212; } .pwp.con-white { color: #38241a; } .pwp.con-yellow { color: #7a5200; } .pwp.con-orange { color: #a4470a; } .pwp.con-red { color: #a8201a; } .pwp.con-skull { color: #a8201a; background: none; }
 .land__levels.con-grey { color: #5a534c; } .land__levels.con-green { color: #1f5212; } .land__levels.con-white { color: #38241a; } .land__levels.con-yellow { color: #6a4700; } .land__levels.con-orange { color: #8a3a05; } .land__levels.con-red, .land__levels.con-skull { color: #84100f; }
+
+/* At the bench: where whatever one is short of lies. */
+.craft__where { font: 500 max(12px, var(--least))/1.2 var(--sans); color: #6b4a22; }

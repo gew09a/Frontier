@@ -6,7 +6,7 @@ afterAll(() => { if (before === undefined) delete process.env.WORLD; else proces
 
 import { CRAFT_NODES, OPEN_TRADES, PATTERN_LIST, cutsFor, hideOf, madeItem, scrapsOf, materialOf, patternOf, type MaterialDef, type PatternDef } from '@frontier/shared/crafts';
 import { ENEMIES, REGION_IDS, WORLD, addStats, compare, mulberry32, playerStats, regionAt, resolveAbility, resolveField, rollItem, wildGround, type ClassId, type EnemyDef, type ItemStats } from '@frontier/shared';
-import { FAMILY_OF, WILD_KINDS, LAIR_MS, OLD_ONES, spanOf, whoIn, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, gainOf, knowsLand, frontMaterial, kitFor, materialsOf, strengthOf } from '@frontier/shared/frontline';
+import { FAMILY_OF, WILD_KINDS, LAIR_MS, OLD_ONES, spanOf, whoIn, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, PACE, costAt, lastsMs, MASTER_MS, STEP_RANKS, crudeKit, gainOf, knowsLand, frontMaterial, kitFor, materialsOf, strengthOf } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
 import { layArms, runArms, takeUp } from '../src/world/frontline/gear/arms.ts';
@@ -274,7 +274,9 @@ describe('making', () => {
     expect(make('smith:greataxe', 'bellows_iron')).toBe('');
     const axe = s.p.inv.bag.at(-1)!;
     expect([axe.base, axe.ilvl, axe.rarity, axe.req, axe.made?.of]).toEqual(['greataxe', 15, 'rare', 1, 'bellows_iron']);
-    expect(s.p.inv.goods.bellows_iron).toBe(40 - patternOf('smith:greataxe')!.bill[0]![1]);
+    expect(s.p.inv.goods.bellows_iron).toBe(40 - costAt(patternOf('smith:greataxe')!.bill[0]![1], 1));
+    // What is left of the wood after the haft is a piece short, and it says so.
+    expect(make('woodwright:bow', 'bough_wood')).toMatch(/short of Boughwood: 25 of 26/); s.p.inv = { ...s.p.inv, goods: { ...s.p.inv.goods, bough_wood: 40 } };
     expect(make('woodwright:bow', 'bough_wood')).toBe('');
     expect(s.p.inv.bag.at(-1)!.base).toBe('bow');
     // Not yet, and not here.
@@ -282,8 +284,9 @@ describe('making', () => {
   });
   it('gets better at a stuff: whoever has made three different things of it makes everything of it one strength better', () => {
     const { s, make } = bench(false), last = () => s.p.inv.bag.at(-1)!;
+    s.p.inv = { ...s.p.inv, goods: Object.fromEntries(FRONT_MATERIALS.map((m) => [m.id, 400])) };
     for (const pat of ['smith:sword', 'smith:dagger', 'smith:ring']) { expect(make(pat, 'gate_iron')).toBe(''); expect(last().ilvl).toBe(17); }
-    s.p.inv = { ...s.p.inv, goods: Object.fromEntries(FRONT_MATERIALS.map((m) => [m.id, 40])) };
+    s.p.inv = { ...s.p.inv, goods: Object.fromEntries(FRONT_MATERIALS.map((m) => [m.id, 400])) };
     expect(make('smith:ring', 'gate_iron')).toBe(''); expect(last().ilvl).toBe(18);
     // Of another stuff he knows nothing yet.
     expect(make('smith:ring', 'bellows_iron')).toBe(''); expect(last().ilvl).toBe(15); void finishCraft;
@@ -293,7 +296,7 @@ describe('making', () => {
   });
   it('comes apart into stuff of the land it was made in, and what was found into that of the first', () => {
     const p = patternOf('smith:ring')!, found = rollItem('ring', 15, 'rare', mulberry32(3), 'x');
-    expect(Object.keys(scrapsOf(madeItem(p, materialOf('weir_iron')!, 'kiln', 5, 'x')))).toEqual(['weir_iron']); expect(Object.keys(scrapsOf(found))).toEqual(['bellows_iron']);
+    expect(Object.keys(scrapsOf(madeItem(p, materialOf('weir_iron')!, 'kiln', 5, 'x')))).toEqual(['weir_iron', 'windbreak_elm']); expect(Object.keys(scrapsOf(found))).toEqual(['bellows_iron', 'bough_wood']);
     expect([knowsLand(materialOf('weir_iron')!, {}), knowsLand(materialOf('weir_iron')!, { calf_hide: 1 }), knowsLand(materialOf('bellows_iron')!, {})]).toEqual([false, true, true]);
   });
   it('is a list for each land, and no land is stronger than another', () => {
@@ -315,7 +318,8 @@ describe('making', () => {
     const { a, s, e } = fighter('mage');
     let stuff = 0, gear = 0;
     for (let i = 0; i < 400; i++) { const d = frontSpoils({ ...e, def: { ...e.def, rank: 'normal', body: 'skirmisher' } } as typeof e, s.p, a.zone.rng); stuff += Object.values(d.goods).reduce((x, y) => x + y, 0); gear += d.items.length; for (const id of Object.keys(d.goods)) expect(materialOf(id)!.needs).toBeLessThan(STEP_RANKS[3]); for (const it of d.items) { expect(it.ilvl).toBeLessThanOrEqual(19); expect(it.req).toBe(1); } }
-    expect(stuff / 400).toBeGreaterThan(0.2); expect(stuff / 400).toBeLessThan(0.5);
+    // As often as the pace of gear has it, a piece or two at once; and very seldom a finished thing (gear/pace.ts).
+    expect(stuff / 400).toBeGreaterThan(PACE.spoils.normal.stuff); expect(stuff / 400).toBeLessThan(PACE.spoils.normal.stuff * 2);
     expect(gear / 400).toBeLessThan(0.04);
     expect(frontSpoils({ ...e, def: { ...e.def, rank: 'champion', body: 'champion' } } as typeof e, s.p, a.zone.rng).goods.banner_thread).toBeGreaterThanOrEqual(3);
   });
@@ -327,12 +331,12 @@ describe('spare gear', () => {
     giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 17, rarity: 'epic' });
     const suit = Object.values(s.p.inv.gear).filter((i) => i !== null), all = suit.reduce((m, i) => lay(m, i), NO_ARMOURY);
     // A whole outfit is one man for as long as it would have lasted its owner.
-    expect(all.fine).toBeGreaterThan(11); expect(all.fine).toBeLessThan(12.1); expect(NO_ARMOURY).toEqual({});
+    const lasts = (2 * lastsMs({ ilvl: 17 })) / 3_600_000; expect(all.fine).toBeGreaterThan(lasts * 0.9); expect(all.fine).toBeLessThan(lasts * 1.01); expect(NO_ARMOURY).toEqual({});
     expect(dressed(all, 3)).toEqual(['fine', 'fine', 'fine']); expect(dressed(NO_ARMOURY, 2)).toEqual(['crude', 'crude']);
     expect(betterIn('peerless')).toBeCloseTo(1.45); expect(betterIn('crude')).toBe(1);
     let left = all, h = 0; while (dressed(left, 3)[0] !== 'crude' && h < 99) { left = used(left, 3, 3_600_000); h++; }
-    expect(h).toBe(4); expect(armouryText(left, 3)).toMatch(/what the camp had/);
-    const chest = suit.find((i) => i.slot === 'chest')!; expect(hoursIn({ ...chest, worn: LASTS_MS / 2 })).toBeCloseTo(hoursIn(chest) / 2);
+    expect(h).toBe(Math.round(lasts / 3)); expect(armouryText(left, 3)).toMatch(/what the camp had/);
+    const chest = suit.find((i) => i.slot === 'chest')!; expect(hoursIn({ ...chest, worn: lastsMs(chest) / 2 })).toBeCloseTo(hoursIn(chest) / 2);
   });
   it('comes out of the bag, once, and never off his back or the camp\'s own', () => {
     const { a, s } = fighter('mage'), crude = s.p.inv.bag[0]!;
@@ -346,19 +350,19 @@ describe('spare gear', () => {
 });
 
 describe('wear', () => {
-  it('takes six hours of fighting, warns twice, never in a fight, and gives a third back', () => {
+  it('takes hours of fighting, more the better a thing is, warns twice, never in a fight, and gives a third back', () => {
     const { a, s } = fighter('warrior');
     giveSet(s.p, a.zone.rng, { k: 'giveSet', ilvl: 16, rarity: 'rare' });
-    const told = (): string[] => { const t = s.p.outbox.flatMap((m) => (m.t === 'notice' ? [m.text] : [])); s.p.outbox.length = 0; return t; }, chest = s.p.inv.gear.chest!;
-    writeWear(s.p, LASTS_MS * 0.76, true); expect(told().filter((t) => t.includes('a quarter')).length).toBeGreaterThan(5);
-    writeWear(s.p, LASTS_MS * 0.15, true); expect(told().some((t) => t.includes('A tenth'))).toBe(true);
-    writeWear(s.p, LASTS_MS, false); expect(s.p.inv.gear.chest!.uid).toBe(chest.uid);
+    const told = (): string[] => { const t = s.p.outbox.flatMap((m) => (m.t === 'notice' ? [m.text] : [])); s.p.outbox.length = 0; return t; }, chest = s.p.inv.gear.chest!, lasts = lastsMs(chest); expect(lasts).toBeGreaterThan(lastsMs({ ilvl: 13 }));
+    writeWear(s.p, lasts * 0.76, true); expect(told().filter((t) => t.includes('a quarter')).length).toBeGreaterThan(5);
+    writeWear(s.p, lasts * 0.15, true); expect(told().some((t) => t.includes('A tenth'))).toBe(true);
+    writeWear(s.p, lasts, false); expect(s.p.inv.gear.chest!.uid).toBe(chest.uid);
     writeWear(s.p, 0, true);
     expect(told().some((t) => t.startsWith(`${chest.name} has come apart. You keep`))).toBe(true);
     // The camp's own in its place, everywhere, and that one lasts.
     expect(strengthOf(s.p.inv.gear)).toBe(12); expect(s.p.level).toBe(12);
     expect(s.p.inv.goods.bellows_iron ?? 0).toBeGreaterThan(5);
-    const crude = s.p.inv.gear.chest; writeWear(s.p, LASTS_MS * 3, true); expect(s.p.inv.gear.chest).toEqual(crude);
+    const crude = s.p.inv.gear.chest; writeWear(s.p, lasts * 3, true); expect(s.p.inv.gear.chest).toEqual(crude);
   });
   it('is saved with the thing, whoever made it, and comes back', () => {
     const { a, s } = fighter('ranger');
