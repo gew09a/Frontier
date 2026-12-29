@@ -38,6 +38,7 @@ export function readSlash(line: string): Slash | null {
     case 'god': return { t: 'dev', cmd: { k: 'god', on: rest !== 'off' } };
     case 'town': return readTown(words);
     case 'hold': return readHold(words);
+    case 'master': { const what = (['list', 'propose', 'yes', 'no'] as const).find((d) => d === (words[0]?.toLowerCase() ?? 'list')), n = Number(words[1]); return AT_HOME ? bad('He sits in The Crossing.') : !what ? bad('/master takes list, propose, yes [number] or no [number]') : { t: 'dev', cmd: { k: 'master', do: what, ...(n >= 1 && n <= 99 ? { n: Math.round(n) } : {}) } }; }
     case 'trouble': return AT_HOME ? bad('There is such trouble only in The Crossing.') : readTrouble(words);
     case 'node': case 'war': return AT_HOME ? bad('There is such a war only in The Crossing.') : name.toLowerCase() === 'node' ? readNode(words) : readFront(words);
     default: return readGearSlash(name.toLowerCase(), words) ?? bad(`There is no /${name}. /help lists what there is.`);

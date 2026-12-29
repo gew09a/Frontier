@@ -1,4 +1,4 @@
-import type { TroubleKind, Troubles } from '@frontier/shared/frontline';
+import type { TroubleKind, TroubleNews, Troubles } from '@frontier/shared/frontline';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import type { FrontWar } from '../war/state.ts';
@@ -19,4 +19,5 @@ const all = new WeakMap<Zone, TroubleHere>();
 export const troubleIn = (zone: Zone): TroubleHere | undefined => all.get(zone);
 export const setTrouble = (zone: Zone, h: TroubleHere): void => { all.set(zone, h); };
 /** Somebody has had a hand in ending one. Whoever keeps books of what people have done hangs himself on here. */
+export const ON_TROUBLE_NEWS: ((zone: Zone, news: readonly TroubleNews[]) => void)[] = [];
 export const ON_TROUBLE: ((zone: Zone, p: PlayerEntity, kind: TroubleKind, stage: number, place: string) => void)[] = [];

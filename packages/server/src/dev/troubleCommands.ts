@@ -5,6 +5,8 @@ import { zoneOf, type World } from '../sim/world.ts';
 import { setOut } from '../sim/zone.ts';
 import { doTrouble } from '../world/frontline/incidents/run.ts';
 import { troubleIn, type TroubleHere } from '../world/frontline/incidents/state.ts';
+import { askCouncil, type CouncilRow } from '../world/frontline/master/desk.ts';
+import { cabinetIn } from '../world/frontline/master/state.ts';
 
 /** `/trouble …`: something behind the lines at once, without the hour it takes. The caller has checked that dev commands are enabled. */
 type Answer = { ok: boolean; text: string };
@@ -34,4 +36,20 @@ export function runTroubleCommand(world: World, p: PlayerEntity, cmd: Extract<Fr
     case 'end': doTrouble(h, { t: 'end', id: t.id }); return yes('Gone.');
     case 'breach': h.q = { ...h.q, list: h.q.list.map((o) => (o === t ? { ...o, doesAt: 0 } : o)) }; return yes(stageNow(t).does ? `${sayTrouble(h.f.plan, { t: 'does', id: t.id, harm: stageNow(t).does!.harm }, t)?.text ?? 'Now.'} (Not while somebody stands there.)` : 'It does nothing yet: /trouble grow');
   }
+}
+
+/** `/master …`: the desk for whoever tries things out in a sandbox, where nothing is saved and there is no desk. The same questions and the same checks. */
+export function runMasterCommand(world: World, p: PlayerEntity, cmd: Extract<FrontDevCommand, { k: 'master' }>): Answer {
+  const k = cabinetIn(zoneOf(world, p));
+  if (!k) return no('He sits in The Crossing.');
+  const row = (r: CouncilRow, i: number): string => `${i + 1}: ${r.said} Why: ${r.why}${r.objections.length ? ` Against it: ${r.objections.join(' ')}` : ''}`;
+  const seen = askCouncil(k, { do: 'look' }), waiting = seen.ok ? seen.view.orders.filter((o) => o.status === 'waiting').reverse() : [];
+  if (cmd.do === 'list') return yes(waiting.length ? waiting.map(row).join(' | ') : `Nothing waits.${seen.ok ? seen.view.orders.slice(0, 3).map((o) => ` ${o.status}: ${o.said} ${o.outcome ?? ''}`).join(' ') : ''}`);
+  if (cmd.do === 'propose') { const r = askCouncil(k, { do: 'propose', order: null }); return r.ok ? yes(`${row(r.view.orders.find((o) => o.id === r.id)!, waiting.length)} /master yes ${waiting.length + 1}`) : no(r.reason); }
+  // Everybody on a server for building the game has these commands. The yes belongs to the owner, and wherever there is a desk it is said there.
+  if (k.alone) return no('That is said at the desk: /admin.html, The Crossing.');
+  const r = waiting[(cmd.n ?? 1) - 1];
+  if (!r) return no('Nothing waits under that number. /master propose');
+  const done = askCouncil(k, cmd.do === 'yes' ? { do: 'yes', id: r.id, order: r.order } : { do: 'no', id: r.id });
+  return done.ok ? yes(cmd.do === 'yes' ? `So be it. ${r.said}` : 'Put away.') : no(done.reason);
 }
