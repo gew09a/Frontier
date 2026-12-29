@@ -1,4 +1,4 @@
-import { onSheet, DIVING, FLYING, FLYING_MOUNT, ON_FOOT, SWIMMING, SWIM_DEPTH, isSteed, type ZoneDef } from '@frontier/shared';
+import { onSheet, DIVING, FLYING, FLYING_MOUNT, ON_FOOT, SWIMMING, SWIM_DEPTH, TICK_MS, isSteed, type ZoneDef } from '@frontier/shared';
 import type { InterpolatedPose } from '../net/Interpolation.ts';
 import type { LocalPlayer } from './LocalPlayer.ts';
 import { lagOf, type GameEntity, type GameState } from './State.ts';
@@ -21,7 +21,7 @@ function placeSelf(e: GameEntity, local: LocalPlayer): void {
 /** Somebody who comes nearer is caught up with, and somebody who goes further away falls behind, at a pace nobody sees: he walks a seventh faster or slower for a second. */
 const LAG_RATE = 0.15;
 function settleLag(e: GameEntity, dt: number): void {
-  const want = e.isAfar ? lagOf(e.beat) : 0;
+  const want = lagOf(e.beat);
   if (e.lag !== want) e.lag += Math.max(-dt * 1000 * LAG_RATE, Math.min(dt * 1000 * LAG_RATE, want - e.lag));
 }
 
@@ -30,8 +30,10 @@ const UNDER_M = 0.12;
 /** Whoever stands still near me is asked after the ground under him every so many pictures: a town that grows may have paved it meanwhile. */
 const ASKED_EVERY = 12;
 let picture = 0;
-function placeRemote(e: GameEntity, dt: number, renderTime: number, latestSnap: number, zone: ZoneDef): void {
+function placeRemote(e: GameEntity, dt: number, renderTime: number, latestSnap: number, latestTick: number, zone: ZoneDef): void {
   settleLag(e, dt);
+  // One of many: whoever was not mentioned on his own step, and not merely in one of the others, stands still (shared poses.ts).
+  if (!e.isAfar && e.beat > TICK_MS) latestSnap -= ((latestTick + e.id) % (e.beat / TICK_MS)) * TICK_MS;
   e.track.sample(renderTime - e.lag, latestSnap, pose);
   const free = pose.alt === pose.alt, water = free && zone.under ? zone.under.water(pose.x, pose.z) : null, down = water !== null && pose.alt < water.level - SWIM_DEPTH - UNDER_M;
   // Most of a crowd stands still, and the ground under them is where it was.
@@ -52,12 +54,12 @@ function placeRemote(e: GameEntity, dt: number, renderTime: number, latestSnap: 
 }
 
 /** Put every entity where the player should see it this frame: me predicted, the others interpolated. */
-export function placeEntities(state: GameState, local: LocalPlayer, dt: number, renderTime: number, latestSnap: number): void {
+export function placeEntities(state: GameState, local: LocalPlayer, dt: number, renderTime: number, latestSnap: number, latestTick: number): void {
   const zone = state.zoneDef;
   if (!zone) return;
   picture++;
   for (const e of state.entities.values()) {
-    if (e.isSelf) placeSelf(e, local); else placeRemote(e, dt, renderTime, latestSnap, zone);
+    if (e.isSelf) placeSelf(e, local); else placeRemote(e, dt, renderTime, latestSnap, latestTick, zone);
   }
-  for (const e of state.afar.values()) placeRemote(e, dt, renderTime, state.afarAt, zone);
+  for (const e of state.afar.values()) placeRemote(e, dt, renderTime, state.afarAt, latestTick, zone);
 }

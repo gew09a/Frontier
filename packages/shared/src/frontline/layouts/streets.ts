@@ -24,7 +24,7 @@ const roadIn = (n: NodeDef): readonly Pt[] => {
 };
 /** The gate in that road: there hangs the ward, and there the way through the town begins. */
 export function mainGate(n: NodeDef, gates: readonly Crossing[]): number {
-  const road = roadIn(n), off = (g: Pt): number => (road.length ? Math.min(...road.map((p) => far(p, g))) : 0); let best = 0; gates.forEach((g, i) => { if (off(g) < off(gates[best]!) - 0.01) best = i; }); return best;
+  const road = roadIn(n), /* Without one: whoever commands sits at the far end of it. */ off = (g: Pt): number => (road.length ? Math.min(...road.map((p) => far(p, g))) : -far(g, n.captain)); let best = 0; gates.forEach((g, i) => { if (off(g) < off(gates[best]!) - 0.01) best = i; }); return best;
 }
 /** How many can have a post at one corner of a stage; in how many corners they stand. */
 export const CORNERS_OF = 4, POSTS_AT = 8;
@@ -75,7 +75,7 @@ export function streets(s: Desk, ring: Ring): Laid {
     if (side) { set('scaffold', side, o.yaw, upTo(0, null, theirs)); high.set(i, { ...side, yaw: atan2(front.x - side.x, front.z - side.z) }); s.set('war_banner', by({ ...side, yaw: o.yaw }, i ? 2.8 : -2.8, 0.4), o.yaw, upTo(0, null, theirs)); }
   }
   // What they mean to pour over whoever comes: it hangs behind the first barricade, on the other side.
-  const kettle = [1, -1].flatMap((k) => [4.6, 5.8, 7, 8.5].flatMap((r) => [3.5, 6, 1, 9].map((m) => by(on(first + m), k * r, 0)))).find((p) => good(p, 1.3)); if (kettle && set('watch_kettle', kettle, on(first).yaw, doneOr('pitch', 'char_ring'))) thing('pitch', { ...kettle, yaw: on(first).yaw + Math.PI }, 1.2);
+  const kettle = [1, -1].flatMap((k) => [4.6, 5.8, 7, 8.5, 10.5].flatMap((r) => [3.5, 6, 1, 9, 12, 15].map((m) => by(on(first + m), k * r, 0)))).find((p) => good(p, 1.3) && set('watch_kettle', p, on(first).yaw, doneOr('pitch', 'char_ring'))); if (kettle) thing('pitch', { ...kettle, yaw: on(first).yaw + Math.PI }, 1.2);
   // Tipped over it burns where they stand.
   for (const k of [-1, 1]) s.set('campfire', by(on(first - 1.5), k * 2.7, 0), k, (v) => theirs(v) && v.won === 0 && v.done.has('pitch'), 1.5);
   posts(0, corners, high);

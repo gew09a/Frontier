@@ -11,6 +11,7 @@ import { createOrbitCamera } from '../render/camera.ts';
 import { FRONT_PLAN } from '@frontier/shared/frontline';
 import { createFirstLook } from './firstLook.ts';
 import { lensWorld } from '../render/lensWorld.ts';
+import { createRanks } from '../render/characters/ranks.ts';
 import { createCharacter, hurryTailors } from '../render/characters/index.ts';
 import { allowWeather, spareWeather } from '../render/env/showers.ts';
 import { createRenderer } from '../render/Renderer.ts';
@@ -86,6 +87,8 @@ export function createGame(o: GameOptions) {
   // A war standard or a raider behind my back must not fill the screen.
   clearLens(toonCharacterMaterial());
   clearLens(outlineMaterial());
+  clearLens(toonCharacterMaterial('ranks'));
+  clearLens(outlineMaterial('ranks'));
 
   let zone: ZoneDef = SANDBOX;
   /** For whatever lies on the ground near me: that of the cave, if I am in one. */
@@ -181,7 +184,8 @@ export function createGame(o: GameOptions) {
     onZoom: (steps) => { if (state.connected) orbit.zoom(steps); },
   });
 
-  const actors = createActors({ scene, camera, state, bus, createCharacter, isHeld: (id) => director.isHeld(id), sees: (x, z, sheet) => env?.sees?.(x, z, sheet) ?? true });
+  const ranks = createRanks(); scene.add(ranks.object);
+  const actors = createActors({ scene, camera, state, bus, createCharacter, ranks, isHeld: (id) => director.isHeld(id), sees: (x, z, sheet) => env?.sees?.(x, z, sheet) ?? true });
   const combat = createCombatActions({ state, bus, clock: impacts, settings, hitStop: (ids, ms) => actors.hitStop(ids, ms) });
   const deathFlow = createDeathFlow({ state, bus, intents, camera: orbit });
   const ring = createTargetRing(groundHeight);
@@ -196,7 +200,9 @@ export function createGame(o: GameOptions) {
     async prepare(next) {
       clearSmoke(next);
       const someone = createCharacter({ kind: 'player', def: 'warrior', seed: 1, scale: 1, level: 1 });
-      try { await renderer.prepare(next, [someone.object], () => (loader.hurrying ? 60 : 8)); } finally { someone.dispose(); }
+      // And many at once are another program than one.
+      const some = createRanks();
+      try { await renderer.prepare(next, [someone.object, some.object], () => (loader.hurrying ? 60 : 8)); } finally { someone.dispose(); some.dispose(); }
     },
   });
   const ahead = createDoorAhead({ loader, doors: dungeonDoors(), able: canBuildAhead({ plain: PLAIN || graphicsNow() === 'potato', sharesMemory: renderer.software || builtIn(renderer.card), memoryGb: (navigator as { deviceMemory?: number }).deviceMemory }) });
@@ -249,7 +255,7 @@ export function createGame(o: GameOptions) {
   };
   let arriving = 0, coveredAt = 0, covered = 0;
   const cover = (on: boolean): void => { if (on && arriving === 0) { coveredAt = performance.now(); covered = 0; } arriving = on ? COVERED_PICTURES : 0; };
-  const larder = createLarder(() => (state.me && state.zone ? { zone: state.zone, x: state.me.x, z: state.me.z } : null), (kind) => createCharacter({ kind: 'enemy', def: kind, seed: 1, scale: ENEMIES[kind].scale, level: 1 }).dispose());
+  const larder = createLarder(() => (state.me && state.zone ? { zone: state.zone, x: state.me.x, z: state.me.z } : null), (kind, kit) => createCharacter({ kind: 'enemy', def: kind, seed: 1, scale: ENEMIES[kind].scale, level: 1, ...(kit ? { gear: { kit } } : {}) }, ranks).dispose());
   /** Bodies of whoever lives here are made beforehand, except where there is no room to keep any that may never be met. */
   const stocked = (ms: number): boolean => PLAIN || larder.work(ms);
   /** Not worth a picture yet: people are being dressed, or the card has not got everything. */
@@ -300,6 +306,9 @@ export function createGame(o: GameOptions) {
     }
     if (changed) orbit.setObstacles([...props.values()]);
   };
+
+  /** Up to there a body is drawn as it was made, metres: it goes by how many points of the picture a man there is high, and so by how much the machine bears. */
+  const nearBodies = (): number => Math.max(12, Math.min(44, (renderer.height * renderer.pixelRatio) / 34));
 
   let raf = 0;
   let frameAvg = 16.7;
@@ -385,6 +394,7 @@ export function createGame(o: GameOptions) {
     spent('modules');
     if (me && arriving > 0 && (env?.arrived ?? 1) >= 1 && unready()) return;
     const drawing = performance.now();
+    ranks.muster(camera, nearBodies());
     renderer.render(elapsed);
     if (!me && backdrop) painted = began;
     spent('render');
@@ -447,6 +457,7 @@ export function createGame(o: GameOptions) {
       input.dispose();
       modules.unmount();
       actors.clear();
+      ranks.dispose();
       ring.dispose();
       renderer.setEnvironment(null);
       loader.dispose();
