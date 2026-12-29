@@ -14,6 +14,7 @@ import { keepLandReady } from './landCollision.ts';
 import { holdGround } from './holdGround.ts';
 import { frontGround } from './frontGround.ts';
 import { hallGround } from './hallGround.ts';
+import { lineGround } from './lineGround.ts';
 import { townGround } from './townGround.ts';
 import { createLocalPlayer } from './LocalPlayer.ts';
 import { placeEntities } from './placement.ts';
@@ -138,7 +139,7 @@ export function createCore(o: CoreOptions) {
       const renderTime = clock.at(now) - interp.delay;
       if (state.me) {
         if (state.connected && !session.waiting) {
-          if (state.zone === 'continent') { keepLandReady(state.me.x, state.me.z, state.me.vx, state.me.vz); townGround.work(state.me.x, state.me.z, Math.min(400, elapsed)); holdGround.work(state.me.x, state.me.z); if (state.front) { frontGround.work(state.me.x, state.me.z); hallGround.work(); } }
+          if (state.zone === 'continent') { keepLandReady(state.me.x, state.me.z, state.me.vx, state.me.vz); townGround.work(state.me.x, state.me.z, Math.min(400, elapsed)); holdGround.work(state.me.x, state.me.z); if (state.front) { frontGround.work(state.me.x, state.me.z); lineGround.work(state.me.x, state.me.z); hallGround.work(); } }
           o.beforeMove?.(dt);
           local.update(dt, now);
           // In the saddle: then he has got on, whatever the clock on a slow line says.
