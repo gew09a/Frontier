@@ -135,4 +135,17 @@ const GROWTH_IN: Partial<Record<RegionId, Partial<Record<BiomeId, BiomeGrowth>>>
   // A clearing in the jungle is one: ferns and fallen trunks, and what stands behind it is seen.
   jadewater: { meadow: b(8, 0.6, 45, [['treefern', 0.36, 0.45, 0.75], ['boulder', 0.34, 0.5, 1.2], ['log', 0.3, 0.7, 1.1]]) },
 };
-export const growthOf = (biome: BiomeId, region: RegionId | null | undefined): BiomeGrowth => (region ? GROWTH_IN[region]?.[biome] : undefined) ?? BIOME_GROWTH[biome];
+/** The second world's countries (frontline/lands/): where there is forest it is a wall of trees, and one sees the next clearing only when one stands in it. */
+const FRONT_GROWTH: Readonly<Record<string, Partial<Record<BiomeId, BiomeGrowth>>>> = {
+  f_underbough: { oldgrowth: b(64, 0.22, 74, [['redwood', 0.27, 0.8, 1.3], ['mossoak', 0.22, 0.8, 1.25], ['fir', 0.2, 0.55, 1], ['beech', 0.12, 0.7, 1.05], ['stump', 0.06, 0.8, 1.3], ['log', 0.07, 0.9, 1.5], ['boulder', 0.06, 0.9, 1.7]]) },
+  f_falls: { conifer: b(78, 0.34, 66, [['spruce', 0.6, 0.7, 1.35], ['fir', 0.18, 0.7, 1.1], ['larch', 0.07, 0.9, 1.15], ['snag', 0.03, 0.8, 1.1], ['log', 0.05, 0.7, 1.1], ['boulder', 0.07, 0.9, 1.8]]), oldgrowth: b(52, 0.25, 60, [['mossoak', 0.4, 0.8, 1.2], ['fir', 0.36, 0.7, 1.1], ['log', 0.12, 0.9, 1.4], ['boulder', 0.12, 1, 1.7]]) },
+  f_shoulder: { conifer: b(66, 0.4, 60, [['spruce', 0.5, 0.75, 1.25], ['fir', 0.14, 0.8, 1.1], ['larch', 0.22, 0.85, 1.15], ['snag', 0.05, 0.8, 1.1], ['boulder', 0.09, 0.9, 1.8]]) },
+  f_fen: { marsh: b(26, 0.62, 58, [['bogcypress', 0.48, 0.7, 1.25], ['willow', 0.24, 0.75, 1.1], ['snag', 0.14, 0.6, 0.95], ['log', 0.08, 0.7, 1.1], ['stump', 0.06, 0.4, 0.7]]) },
+  f_teeth: {
+    seacliff: b(30, 0.45, 44, [['seastack', 0.44, 0.7, 1.9], ['crag', 0.26, 0.6, 1.5], ['boulder', 0.2, 0.6, 1.6], ['seapine', 0.1, 0.6, 1]]),
+    heath: b(20, 0.5, 44, [['seastack', 0.3, 0.6, 1.6], ['crag', 0.24, 0.6, 1.2], ['boulder', 0.26, 0.5, 1.4], ['seapine', 0.14, 0.6, 1], ['tor', 0.06, 0.6, 1]]),
+    beach: b(10, 0.55, 44, [['seastack', 0.34, 0.6, 1.6], ['boulder', 0.36, 0.5, 1.3], ['log', 0.14, 0.6, 1.1], ['coral', 0.16, 0.7, 1.3]]),
+  },
+  f_steps: { oldgrowth: b(46, 0.35, 50, [['mossoak', 0.4, 0.7, 1.1], ['beech', 0.34, 0.75, 1.1], ['redwood', 0.06, 0.7, 0.9], ['log', 0.1, 0.8, 1.2], ['boulder', 0.1, 0.7, 1.4]]) },
+};
+export const growthOf = (biome: BiomeId, region: RegionId | null | undefined): BiomeGrowth => (region ? (GROWTH_IN[region] ?? FRONT_GROWTH[region])?.[biome] : undefined) ?? BIOME_GROWTH[biome];

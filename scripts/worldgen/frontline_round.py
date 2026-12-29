@@ -1,4 +1,4 @@
-"""Who gets round the narrows of the Far Shore, and where: python3 frontline_round.py [from-to ...]
+"""Who gets round the narrows, and where: python3 frontline_round.py [from-to ...]
 
 After frontline.py. Every narrow (NARROWS in farshore.py, laid.ts) is closed with a line from rock to rock; then it is tried on foot from every place to every other. One way
 round here and there is meant to be: long, high, and hard to find. None may begin within a stone's throw of the line it goes round. The strand counts as closed, for whoever swims
@@ -29,7 +29,7 @@ def main():
         u = (b - a) / np.hypot(*(b - a)) * 12
         cv2.line(lines, cell(*(a - u)), cell(*(b + u)), 1, 3)
     shut = (inland < 26) | (lines > 0)
-    nodes, asked = [n for n in P.NODES if P.LAND_OF[n[0]] == 'shore'], [tuple(a.split('-')) for a in sys.argv[1:]]
+    nodes, asked = [n for n in P.NODES if P.LAND_OF[n[0]] in P.SHUT], [tuple(a.split('-')) for a in sys.argv[1:]]
     left, groups, pairs = list(nodes), [], []
     while left:
         n = left[0]

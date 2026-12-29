@@ -17,7 +17,7 @@ export function createOutposts(ui: Ui, pins: HTMLElement, known: (id: LandId) =>
         q.key = key; q.el.className = `land__mark land__post is-${p.by}${p.hold !== undefined ? ' is-hot' : ''} ${iconClass('mk', p.by === 'ours' ? 'free_watch' : 'host_watch')}`; q.el.title = `${upper(picketName(FRONT_PLAN, q.d.id))}. ${picketBoard(p).line}`;
       }
       for (const n of f.nodes.values()) {
-        const had = camps.get(n.id), at = n.siege && n.phase === 'enemy' ? siegeSpot(FRONT_PLAN, n.id, n.siege.from) : null;
+        const had = camps.get(n.id), at = n.siege ? siegeSpot(FRONT_PLAN, n.id, n.siege.from) : null;
         if (!at) { had?.el.remove(); camps.delete(n.id); continue; }
         const c = had ?? { el: div('land__mark land__post', pins), x: 0, z: 0 }; c.x = at.x; c.z = at.z; camps.set(n.id, c);
         c.el.className = `land__mark land__post is-ours is-camp ${iconClass('mk', n.siege!.built >= 1 ? 'free_camp' : 'grow')}`; c.el.title = `Siege camp before ${nodeOf(FRONT_PLAN, n.id).name}`;

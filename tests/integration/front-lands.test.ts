@@ -9,8 +9,8 @@ import { cleanup, createDatabase, sql } from './support.ts';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
 
 describe('a war from before there were several lands', () => {
-  it('is all still there under the new names: who has what, wagons on the road, troops, the clock and the book', async () => {
-    const [{ MIGRATIONS_DIR, migrate }, { makeSchema, worldUrl }, { openDatabase }, { readFront, writeFront }, { changeOf, warFrom }, { FRONT_PLAN, advance, isOurs, linkBetween }] = await Promise.all([
+  it('is read under the new names and begins anew, with its clock and its book, and from then on it is kept', async () => {
+    const [{ MIGRATIONS_DIR, migrate }, { makeSchema, worldUrl }, { openDatabase }, { readFront, writeFront }, { changeOf, warFrom }, { FRONT_PLAN, advance, deed, isOurs }] = await Promise.all([
       import('../../packages/server/src/db/migrate.ts'), import('../../packages/server/src/db/worldSchema.ts'), import('../../packages/server/src/db/database.ts'), import('../../packages/server/src/db/frontline.ts'), import('../../packages/server/src/world/frontline/war/save.ts'), import('@frontier/shared/frontline')]);
     const plain = await createDatabase('frontlands'), url = worldUrl(plain)!, dir = await mkdtemp(join(tmpdir(), 'frontier-501-'));
     cleanup(() => rm(dir, { recursive: true, force: true }));
@@ -36,16 +36,14 @@ describe('a war from before there were several lands', () => {
     const saved = (await db.tx((q) => readFront(q, (l) => logs.push(l))))!, war = warFrom(FRONT_PLAN, saved);
     expect(logs).toEqual([]);
     expect(Object.keys(saved.nodes).sort()).toEqual(['shore.0', 'shore.1', 'shore.2']);
-    expect(war.lands.shore).toMatchObject({ alert: 41.5, wonAt: null }); expect(war.budget).toMatchObject({ 'shore.3': 21.25, 'shore.8': 77 });
-    expect(war).toMatchObject({ now: 5_000_000, ids: 9, next: 5_030_000, dice: 12345, restUntil: 5_100_000 });
-    expect(war.nodes['shore.1']).toMatchObject({ phase: 'front', growth: 2, garrison: 7, goods: { stone: 14 }, plots: { workshop: 0.4 } }); expect(war.nodes['shore.2'].loading).toMatchObject({ from: 'shore.0', convoy: 7 });
-    expect(war.convoys.map((c) => [c.id, c.from, c.via, c.to, c.at])).toEqual([[7, 'shore.0', ['shore.2'], 'shore.2', 40], [8, 'shore.6', ['shore.3', 'shore.1'], 'shore.1', 40]]);
-    expect(war.convoys[0]!.ambush?.from).toBe('shore.5'); expect(war.convoys[0]!.way).toBe(linkBetween(FRONT_PLAN, 'shore.0', 'shore.2')!.way);
+    // What was won in small places for one or two is no measure for these: the war begins anew, and its clock goes on. The book, and everybody in it, stays.
+    expect(saved.lands.shore).toMatchObject({ alert: 41.5, wonAt: null }); expect(saved.nodes['shore.1']).toMatchObject({ phase: 'front', growth: 2, garrison: 7 });
+    expect(war.now).toBe(5_000_000); expect(war.convoys).toEqual([]); expect(FRONT_PLAN.nodes.filter((d) => isOurs(war.nodes[d.id])).map((d) => d.id)).toEqual(FRONT_PLAN.nodes.filter((d) => d.ring === 0).map((d) => d.id));
     expect((await sql(url, 'select node, text from front_history order by id'))).toEqual([{ node: 'shore.1', text: 'Gull Stair is ours.' }, { node: null, text: 'A wagon is lost.' }]);
 
     // And it goes on from there, is saved, and is the same again.
-    const later = advance(FRONT_PLAN, war, { now: war.now + 20 * 60_000, online: 1 }).war;
-    expect(isOurs(later.nodes['shore.1'])).toBe(true);
+    const taken = deed(FRONT_PLAN, war, { t: 'phase', node: 'shore.1', to: 'front' }).war, later = advance(FRONT_PLAN, taken, { now: war.now + 20 * 60_000, online: 1 }).war;
+    expect(isOurs(later.nodes['shore.1'])).toBe(true); expect(later.pickets.p_0!.by).toBe('them');
     await db.tx((q) => writeFront(q, changeOf(later, null, [])));
     const again = warFrom(FRONT_PLAN, (await db.tx((q) => readFront(q, (l) => logs.push(l))))!);
     expect({ ...again, online: 1 }).toEqual(later); expect(logs).toEqual([]);

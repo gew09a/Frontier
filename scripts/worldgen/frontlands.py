@@ -11,6 +11,8 @@ passes   lines of (x, z, half the width) cut through the mountains; open: outlin
 coast    outlines that are land besides what is land already
 ground   (x, z, height): what the ground goes by, besides the nodes
 masses   rock: points (x, z, half its width, height over the ground), how steep, how torn; edges, rivers: as in frontline.py; hollows: what frontline_feet.py finds
+borders  rock like `masses`, between two countries or places: closed all along, open only where a road goes through; narrows: those openings, (name, from, to, the road's two ends or
+         None). A land that has them gets pickets on its roads. tors, hills, doors, lakes, ramps, stands: as in farshore.py. All of these may be left out
 wilds    off the roads: name: (x, z, metres of room)
 marks    what one knows a node by: metres it takes, from and to how far off, which way (None: wherever it is highest)
 country  its id; hearts: where it lies; grows: (biome, how much, by), rock: the biome of its walls. `by`: patches=(lo, hi) of a noise, low=(from, to) metres of height
@@ -25,7 +27,7 @@ LATER = [
             ('eelweir', 985, -1985, 25, -70, [(0, 0, 40), (32, -20, 38), (-14, -36, 32)]), ('longtable', 325, -2140, 77, 60, [(0, 0, 46), (-44, -14, 50), (-8, -48, 42), (10, 44, 40)]),
         ],
         roads=[('highseat', 'cutting'), ('cutting', 'sourmill'), ('cutting', 'tallowgreen'), ('sourmill', 'tallowgreen'), ('sourmill', 'longtable'), ('tallowgreen', 'eelweir'), ('eelweir', 'longtable')],
-        via={('highseat', 'cutting'): [(685, -197), (800, -470), (775, -690)], ('cutting', 'sourmill'): [(700, -1230)], ('cutting', 'tallowgreen'): [(700, -1230), (606, -1285), (668, -1400)], ('sourmill', 'longtable'): [(330, -1840)], ('tallowgreen', 'eelweir'): [(1040, -1760)], ('eelweir', 'longtable'): [(680, -2020)]},
+        via={('highseat', 'cutting'): [(685, -197), (800, -470), (775, -690)], ('cutting', 'sourmill'): [(700, -1230)], ('cutting', 'tallowgreen'): [(585, -1303), (700, -1420)], ('sourmill', 'longtable'): [(330, -1840)], ('tallowgreen', 'eelweir'): [(1040, -1760)], ('eelweir', 'longtable'): [(680, -2020)]},
         begin=((800, -420), (800, -640)),
         passes=[[(800, -500, 62), (770, -700, 54), (790, -860, 60), (766, -1000, 82), (740, -1130, 84), (690, -1240, 74), (640, -1340, 90)]],
         open=[(760, -1270), (560, -1300), (400, -1350), (150, -1390), (-60, -1480), (-190, -1700), (-150, -2000), (0, -2240), (270, -2390), (700, -2370), (1050, -2430), (1500, -2440), (1800, -1900), (1700, -1350), (1250, -1330), (1000, -1310)],
@@ -58,7 +60,8 @@ def moved(L):
     p = lambda q: (q[0] + ax, q[1] + az, *q[2:])
     ps = lambda l: [p(q) for q in l]
     out = dict(L, nodes=[(n[0], n[1] + ax, n[2] + az, *n[3:]) for n in L['nodes']], via={k: ps(v) for k, v in L.get('via', {}).items()}, begin=tuple(ps(L['begin'])), passes=[ps(l) for l in L['passes']], open=ps(L['open']), coast=[ps(l) for l in L.get('coast', [])],
-               ground=ps(L['ground']), masses=[(ps(m[0]), *m[1:]) for m in L.get('masses', [])], edges=[dict(e, pts=ps(e['pts'])) for e in L.get('edges', [])], rivers=[dict(r, pts=ps(r['pts'])) for r in L.get('rivers', [])], hollows=ps(L.get('hollows', [])),
+               ground=ps(L['ground']), masses=[(ps(m[0]), *m[1:]) for m in L.get('masses', [])], borders=[(ps(m[0]), *m[1:]) for m in L.get('borders', [])], narrows=[(n[0], p(n[1]), p(n[2]), n[3]) for n in L.get('narrows', [])], tors=ps(L.get('tors', [])), hills=ps(L.get('hills', [])), doors={k: p(v) for k, v in L.get('doors', {}).items()},
+               lakes=[(*l[:3], l[3] + ax, l[4] + az, *l[5:]) for l in L.get('lakes', [])], ramps=[(ps(r[0]), r[1]) for r in L.get('ramps', [])], edges=[dict(e, pts=ps(e['pts'])) for e in L.get('edges', [])], rivers=[dict(r, pts=ps(r['pts'])) for r in L.get('rivers', [])], hollows=ps(L.get('hollows', [])),
                wilds={k: p(v) for k, v in L['wilds'].items()}, hearts=ps(L['hearts']))
     return out
 
