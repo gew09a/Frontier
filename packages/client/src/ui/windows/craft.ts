@@ -5,6 +5,7 @@ import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
 import { goodIcon, iconClass, itemIcon } from '../icons/index.ts';
 import { PURPOSE, WHERE, cutName, cutPoints, forMe, likelyCut, likelyStuff, ordersFor, patternsOf, planOf, rankCuts, stuffSeen, recipesOf, storesOf, stuffFor, stuffNear, type Order } from '../logic/crafts.ts';
 import { gainFor } from '../logic/gain.ts';
+import { wantsMade } from '../logic/tales.ts';
 import { coinRow } from '../parts/coins.ts';
 import { tipFacts, tipText, tipTitle } from '../parts/tooltip.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -66,6 +67,8 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
   /** The second world has one bench for every trade, and it opens at whatever can be made here and now and does me the most good. With nothing to hand, at a weapon that takes only what lies nearest: that is where everybody begins. */
   const openAt = (t: TradeId): TradeId => {
     const cls = state.classId, inv = state.inv; if (AT_HOME || !cls || !inv) return t;
+    // Somebody has told him to make something, and the arrow has brought him here for one thing: that one.
+    const want = wantsMade(state.tales.log, cls, inv); if (want) { chosen[want.trade] = { pattern: want.id }; return want.trade; }
     let best: { t: TradeId; p: string; by: number } | null = null, arm: { t: TradeId; p: string; short: number } | null = null;
     for (const o of OPEN_TRADES) for (const x of patternsOf(o, cls, inv.goods)) {
       if (!forMe(x, cls)) continue;

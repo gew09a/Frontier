@@ -3,7 +3,7 @@ import {
   coinText, enderOf, FINDS, goalClosed, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isBehind, isLastWord, isNext, isPast, pagesOf, PEOPLE, PLACES, regionOf, stageOf, talesOf, TALES,
   type ClassId, type InventoryState, type PersonId, type PlaceId, type RegionId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
 } from '@frontier/shared';
-import { nextToMake, shortOf } from '@frontier/shared/crafts';
+import { nextToMake, shortOf, type PatternDef } from '@frontier/shared/crafts';
 import { frontNow, isForUs, isThere } from '@frontier/shared/frontline';
 import type { Goal } from './quests.ts';
 
@@ -38,6 +38,12 @@ export function taleTask(t: WireTale, d: TaleDef, c: ClassId, at?: number): stri
   if (t.status === 'ready' && !AT_HOME && !isErrand(d) && !isThere(enderOf(d, c), frontNow())) return `${PEOPLE[enderOf(d, c)].name} is getting down from the wagon`;
   if (t.status === 'ready') return isErrand(d) ? labelFor(d, d.goals[0]!.label, c) : lastWay(d, c);
   return openLine(t, d, at).label;
+}
+/** The thing somebody is to make who has been told to make something for himself, and does not know where to begin: the bench opens on it. Null: nobody has. */
+export function wantsMade(log: readonly WireTale[], c: ClassId, inv: InventoryState | null): PatternDef | null {
+  if (AT_HOME || !inv) return null;
+  for (const t of log) { const d = t.status === 'ready' ? undefined : TALES[t.id], g = d?.goals.find((q, i) => q.t === 'war' && q.act === 'made' && !q.plot && goalOpen(d, t.parts, i)); if (g?.t === 'war') return nextToMake(c, inv.gear, inv.bag, inv.goods, g.only)?.pattern ?? null; }
+  return null;
 }
 /** Somebody who is to make something, and has not got the stuff for it: what to begin with, and how far he is. Nothing where the quest names a bench of its own. */
 export function makeHint(t: WireTale, d: TaleDef, c: ClassId, inv: InventoryState | null, at?: number): string {
