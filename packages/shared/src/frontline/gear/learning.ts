@@ -40,32 +40,32 @@ const sorts = (what: Ask['what'], n: number): Ask => ({ what, n, kinds: true });
  * In the order in which they usually come. A pair of the weapon (kits.ts) is learned once, for either weapon: Shield Slam is Fell with a great axe in one's hands.
  */
 export const LESSON_LIST: readonly Lesson[] = [
-  taught('warrior', 'put_down', 'shore:hamo', [sorts('beast', 24)]),
+  taught('warrior', 'put_down', 'shore:hamo', [sorts('beast', 22)]),
   taught('warrior', 'shield_slam', 'shore:hamo', [of('fought', 45)], { after: 'put_down' }),
   taught('warrior', 'hobble', 'shore:nob', [of('hound', 25)]),
-  taught('warrior', 'taunt', 'shore:pim', [sorts('beast', 45)]),
+  taught('warrior', 'taunt', 'shore:pim', [sorts('beast', 33)]),
   taught('warrior', 'rouse', 'front:captain', [of('horn'), of('fought', 60)], { after: 'shield_slam' }),
   taught('warrior', 'grit', 'shore:toby', [of('old', 3)]),
   taught('warrior', 'split_plate', 'front:smith', [of('mailed', 15)], { brings: { family: 'metal', step: 1, n: 30 } }),
   found('warrior', 'defensive_stance', 'A drill book, in a hand nobody here can read. But somebody has drawn little men in the margin, and the last one is still standing.', [of('hall', 2)], [of('cave', 5)]),
   found('warrior', 'reaping_wheel', 'Cut into the haft of an axe, all the way round: one man, a great many others, and a line that goes through all of them. It only makes sense if one turns it.', [of('captain')], [of('old', 8)]),
 
-  taught('mage', 'ember_brand', 'shore:rufus', [sorts('beast', 22)], { brings: { family: 'fibre', step: 0, n: 12 } }),
+  taught('mage', 'ember_brand', 'shore:rufus', [sorts('beast', 21)], { brings: { family: 'fibre', step: 0, n: 12 } }),
   taught('mage', 'hush', 'shore:edwin', [of('singer', 25)]),
-  taught('mage', 'rime_lance', 'shore:dorcas', [of('fought', 45)], { brings: { family: 'fibre', step: 1, n: 30 } }),
+  taught('mage', 'rime_lance', 'shore:dorcas', [of('fought', 55)], { brings: { family: 'fibre', step: 1, n: 30 } }),
   taught('mage', 'clear_mind', 'front:healer', [of('old', 3)], { brings: { family: 'fibre', step: 1, n: 40 }, after: 'rime_lance' }),
-  taught('mage', 'lull', 'front:widower', [of('night_out', 4)], { after: 'ember_brand' }),
+  taught('mage', 'lull', 'front:widower', [of('night_out', 5)], { after: 'ember_brand' }),
   found('mage', 'glass_ward', 'A pane of glass, wrapped in a page. The page says to stand behind it, and not to lean on it.', [of('cache'), of('cave', 3)], [of('hall', 3)]),
   found('mage', 'meteor', 'A leaf out of one of their song books. The notes go down, and down, and at the end there is a hole burnt into the page.', [of('captain')], [of('hall', 5)], [of('old', 8)]),
   found('mage', 'hoarfrost', 'Scratched into stone at the very back, where it has never been warm. One has to put one\'s hand on it to read it, and then one has understood.', [of('cave', 7)], [of('great', 2)], [of('hall', 7)]),
 
-  taught('ranger', 'poison_arrow', 'shore:agnes', [sorts('beast', 22)], { brings: { family: 'fibre', step: 0, n: 12 } }),
+  taught('ranger', 'poison_arrow', 'shore:agnes', [sorts('beast', 21)], { brings: { family: 'fibre', step: 0, n: 12 } }),
   taught('ranger', 'volley', 'front:scout', [of('fought', 45)], { brings: { family: 'timber', step: 0, n: 40 } }),
   taught('ranger', 'rattling_shot', 'shore:edwin', [of('singer', 20)]),
   taught('ranger', 'field_dressing', 'shore:toby', [of('old', 4)]),
   found('ranger', 'jaw_trap', 'It lay open in a run that all of them use, with half a boot in it. Somebody has scratched into the iron how one sets it. He has not got to the end.', [of('hound', 40)], [of('den', 3)], [of('cave', 6)]),
-  found('ranger', 'smoke_pot', 'A pot, a lid, and a list of what goes in. At the bottom, in another hand: and then be somewhere else.', [of('hall', 4)], [of('wide_gate', 2)], [of('cave', 9)]),
-  found('ranger', 'mark_prey', 'A hide with chalk on it. Somebody has marked every place where it went in, and every place where it did not, and drawn a ring round the one that counted.', [of('captain')], [of('picket', 5)], [of('old', 11)]),
+  found('ranger', 'smoke_pot', 'A pot, a lid, and a list of what goes in. At the bottom, in another hand: and then be somewhere else.', [of('hall', 5)], [of('wide_gate', 2)], [of('cave', 10)]),
+  found('ranger', 'mark_prey', 'A hide with chalk on it. Somebody has marked every place where it went in, and every place where it did not, and drawn a ring round the one that counted.', [of('captain')], [of('picket', 5)], [of('old', 9)]),
 ];
 export const lessonsFor = (c: ClassId): readonly Lesson[] => LESSON_LIST.filter((l) => l.classId === c);
 export const lessonOf = (abil: string): Lesson | undefined => LESSON_LIST.find((l) => l.abil === abil);

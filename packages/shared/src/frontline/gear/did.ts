@@ -46,14 +46,15 @@ export const isMet = (d: DidLog | undefined, a: Ask): boolean => haveOf(d, a) >=
  * this one table: whoever has seen somebody play changes it here.
  */
 export const TAKES: Readonly<Record<Did, number>> = {
-  beast: 1 / 200, old: 1, great: 3, country: 0.2, cave: 0.75, hall: 1.5, cache: 0.6, own_camp: 1.2, night_out: 0.8,
+  beast: 1 / 200, old: 1, great: 3, country: 0.2, cave: 0.75, hall: 1.5, cache: 0.6, own_camp: 0.3, night_out: 0.8,
   vhar: 1 / 100, fought: 1 / 18, hound: 1 / 12, singer: 1 / 12, mailed: 1 / 10, picket: 2, camp: 3, captain: 8, warlord: 40, ward: 8, banner: 9, defended: 3, raid: 1.5, gate: 1, wide_gate: 5, den: 2, ruin: 4,
   made: 0.3, masterpiece: 2.5, marked: 10, load: 1 / 250, build: 1 / 250, gave: 0.25, spare: 0.5, wagon: 0.75, helped: 0.3, horn: 0.5, mastered: 20,
 };
 /**
- * How long it takes whoever is after it to find one more kind of beast, for the first ten, the next ten and so on: measured with tests/bots/frontHunt.ts
- * (KINDS=1), who goes further out as what he wears gets better.
+ * How long it takes whoever is after it to find one more kind of beast, for the first ten, the next ten and so on. The first 25 are measured, with
+ * tests/bots/frontHunt.ts (KINDS=1; four runs, all three classes): 10 after half an hour, 20 after 1.0 to 1.4, 25 after 3.4. A country has 21 to 29 kinds,
+ * about half of them its own. What comes after is a guess for somebody who walks over into the next country: the bot does not, and had its thirtieth after 11 to 13 hours.
  */
-export const KIND_HOURS: readonly number[] = [0.04, 0.12, 0.28, 0.3, 0.32, 0.35];
+export const KIND_HOURS: readonly number[] = [0.05, 0.07, 0.42, 0.55, 0.6, 0.65];
 /** What nobody does alone, whatever he wears. */
 export const TOGETHER: ReadonlySet<Did> = new Set<Did>(['great', 'picket', 'camp', 'captain', 'warlord', 'ward', 'banner', 'defended', 'wide_gate']);

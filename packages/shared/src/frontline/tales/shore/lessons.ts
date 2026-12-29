@@ -62,7 +62,7 @@ const SAID: Readonly<Record<string, Words>> = {
     name: 'All Eleven',
     text: 'I light eleven lamps, and something out there doesn\'t like them. I want to know which. They\'ve all got eyes.\n\nTry one of each, would you? And bring me red flax for the wicks. Then I\'ll show you how one carries a coal about without a pan.',
     wait: 'A different one each time, or we\'ll never know. And the flax. It burns slowly. I\'ve tried socks.',
-    done: 'It wasn\'t any of them. It was the wind. But all eleven are burning.\n\nNow, a coal. You don\'t throw it. You press it in, from over here, and you leave it there. It does the rest by itself. That\'s the trick with every fire, people will keep poking them.',
+    done: 'It wasn\'t any of them. It was the wind. But all eleven are burning.\n\nNow, a coal. You don\'t throw it. You press it in, from over here, and leave it. That\'s the trick with every fire, people will keep poking them.',
   },
   hush: {
     name: 'The Word before the Fire',

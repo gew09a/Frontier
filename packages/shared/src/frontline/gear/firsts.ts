@@ -13,9 +13,9 @@ const first = (part: FirstPart, id: string, name: string, what: Ask['what'], n: 
 
 export const FIRSTS: readonly FirstDef[] = [
   // ── Out there ──
-  first('out', 'own_camp', 'Four Pegs and a Fire', 'own_camp', 1, 'Make a camp of your own, away from everybody.', 'It is not much. But nobody told you where to put it.'),
+  first('out', 'own_camp', 'Four Pegs and a Fire', 'own_camp', 3, 'Make a camp of your own, away from everybody. Three times.', 'It is not much. But nobody told you where to put it.'),
   first('out', 'night_out', 'Till It Got Light', 'night_out', 1, 'Stay out from dusk till dawn, away from every banner of ours.', 'It got light. You had begun to have doubts about that.'),
-  first('out', 'countries', 'Further than One Can See', 'country', 8, 'Set foot in eight of the countries over here.', 'Eight of them, and in none of them were you asked in.', true),
+  first('out', 'countries', 'Further than One Can See', 'country', 6, 'Set foot in six of the countries over here.', 'Six of them, and in none of them were you asked in.', true),
   first('out', 'old', 'Somebody Came Home', 'old', 1, 'Bring down one of the old beasts nobody has come home from.', 'You will never get the smell out. You do not want to.'),
   first('out', 'old_three', 'One for Each Wall', 'old', 3, 'Bring down three different old beasts.', 'Three of them. People have started asking you about the weather.', true),
   first('out', 'great', 'It Had a Shadow', 'great', 1, 'Be there when one of the great ones falls. Nobody does that alone.', 'It took a while to finish falling.'),
@@ -42,8 +42,8 @@ export const FIRSTS: readonly FirstDef[] = [
   first('hands', 'masterpiece', 'Not Crooked', 'masterpiece', 1, 'Make something so well that you could not do it better.', 'You turned it round, and round again. It is not crooked anywhere.'),
   first('hands', 'marked', 'It Does One Thing Better', 'marked', 1, 'Put a mark on something at a bench.', 'It does one thing better than any other in the country. You keep trying it.'),
   first('hands', 'wagons', 'Beside It, Not Ahead', 'wagon', 2, 'Walk two wagons home to where they were going.', 'You smell of ox. Nobody up there minds, they all do.'),
-  first('hands', 'loaded', 'Two Hands', 'load', 300, 'Load three hundred crates onto our wagons, one after the other.', 'Three hundred. Your back has asked to be mentioned.'),
-  first('hands', 'built', 'It Is Straight, More or Less', 'build', 300, 'Lend a hand three hundred times with whatever we are building.', 'It is standing. You have told several people which bit of it is yours.'),
+  first('hands', 'loaded', 'Two Hands', 'load', 200, 'Load two hundred crates onto our wagons, one after the other.', 'Two hundred. Your back has asked to be mentioned.'),
+  first('hands', 'built', 'It Is Straight, More or Less', 'build', 200, 'Lend a hand two hundred times with whatever we are building.', 'It is standing. You have told several people which bit of it is yours.'),
   first('hands', 'gave', 'Written Down in Ink', 'gave', 10, 'Bring goods for the stores of a place ten times.', 'They have given you a line of your own in the list. In ink.'),
   first('hands', 'spare', 'Somebody Is Wearing It', 'spare', 4, 'Hand in four pieces of gear for our soldiers.', 'Four people are standing a little longer. One of them has your old boots on.'),
   first('hands', 'helped', 'Up You Get', 'helped', 8, 'Get eight of our soldiers back on their feet.', 'Eight of them. One said thank you. The others could not talk yet.'),
