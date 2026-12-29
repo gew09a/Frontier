@@ -27,13 +27,13 @@ export function createFrontTab(desk: Desk, mount: HTMLElement): { open(): void }
     draw();
   };
   const say = async (o: CouncilRow, yes: boolean): Promise<void> => {
-    const note = await ask({ title: yes ? 'Say yes to this?' : 'Put it away?', tone: yes ? 'danger' : 'calm', body: (into) => { p('', into, o.said); if (yes) p('', into, 'It begins at once and cannot be called back.'); }, yes: yes ? 'Yes, let it happen' : 'No, put it away', text: { label: 'A word on it, if you like', required: false, max: 400 } });
+    const note = await ask({ title: yes ? 'Say yes to this?' : 'Put it away?', tone: yes ? 'danger' : 'calm', body: (into) => { p('', into, o.said); if (yes) p('', into, o.order.type === 'night' ? 'Everybody is told at once, and it cannot be called back.' : 'It begins at once and cannot be called back.'); }, yes: yes ? 'Yes, let it happen' : 'No, put it away', text: { label: 'A word on it, if you like', required: false, max: 400 } });
     if (note === null) return;
     await send(yes ? { do: 'yes', id: o.id, order: o.order, ...(note ? { note } : {}) } : { do: 'no', id: o.id, ...(note ? { note } : {}) }, yes ? 'So be it.' : 'Put away.');
   };
 
   const card = (o: CouncilRow, into: HTMLElement): void => {
-    const c = h('article', `fr__o ${o.objections.length ? 'is-off' : ''}`, into); div('fr__s', c, o.said); div('fr__w', c, `${o.why} (${o.by === 'rules' ? 'the plain master' : 'written at the desk'}, ${ago(o.at)})`);
+    const c = h('article', `fr__o ${o.objections.length ? 'is-off' : ''}`, into); div('fr__s', c, o.said); div('fr__w', c, o.by === 'rules' ? `${o.why} (The plain master, ${ago(o.at)})` : `${o.why ? `${o.why} ` : ''}Written at the desk, ${ago(o.at)}.`);
     if (o.objections.length) div('fr__n', c, `Not as things stand: ${o.objections.join(' ')}`);
     const b = div('fr__b', c), yes = button('Yes', 'b--go', b, () => void say(o, true)); yes.disabled = o.objections.length > 0; yes.dataset.k = `yes${o.id}`;
     button('No', 'b--red-line', b, () => void say(o, false)).dataset.k = `no${o.id}`;

@@ -33,7 +33,7 @@ export function askCouncil(k: Cabinet, a: CouncilAsk): CouncilAnswer {
   if (a.do === 'look') return yes();
   if (a.do === 'propose') {
     if (k.c.orders.filter((r) => r.status === 'waiting').length >= WAITING) return no('Say yes or no to what is lying here first.');
-    const idea = a.order ? { order: a.order, why: a.why?.trim() || 'Written at the desk.' } : advise(tableOf(k), k.f.war);
+    const idea = a.order ? { order: a.order, why: a.why?.trim() ?? '' } : advise(tableOf(k), k.f.war);
     return idea ? yes(putDown(k, idea.order, idea.why, a.order ? 'hand' : 'rules').id) : no('He has looked at everything and would leave it alone for now.');
   }
   const r = recordOf(k, a.id);

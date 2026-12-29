@@ -71,6 +71,35 @@ How it goes without commands: the outer camps of a node fall, its captain comes 
 
 Strength comes from gear, not from experience: everybody stands at level 12 and stays there. Deeds bring ranks, and ranks bring abilities.
 
+## Trouble behind the lines
+
+Something begins at a place of the wild beside a place of ours, does something while nobody looks after it, and ends when somebody has. One system, all of it data: `shared/src/frontline/incidents/` (`kinds.ts` what there is, `foes.ts` who comes with it, `rules.ts` when and what follows, `words.ts` what people are told), `server/src/world/frontline/incidents/` the flesh.
+
+| Kind | Where, when | Left alone | How it ends |
+|---|---|---|---|
+| `rift`, a tear | rift ground beside a place of ours | after an hour as high as a house, and the watch gets fewer; 35 minutes later an open door: it comes at the banner beside it from behind every half hour, and that place counts as the front | three posts hold it open; whoever hits one has company until it is down or he lets go of it. Breath between two posts, none at the open door |
+| `den` | a den beside a place of ours | eats from the stores, goes by itself after 100 minutes | the old beast of the country is down |
+| `ruin` | a ruin beside a place at peace | after 70 minutes the dead walk and take the watch, never the last two | the sleepers are down, later whoever woke them, too |
+
+Its clock is hours of play: with nobody on nothing begins, grows or hurts. How often by how many are on: `TROUBLE_PACE`. **A further kind** is an entry in `kinds.ts` (and a draft in `foes.ts`, a paragraph in `words.ts`); **a land gets trouble** by having `rift`, `den` or `ruin` among its `wilds`. `tests/bots/frontTrouble.ts` says how long each takes.
+
+An **ancient cache** (`wilds`, `cache`) is five stones one has to jump up by, laid out by rule on whatever ground there is (`incidents/hoard.ts`) and tried with the game's own feet (`frontCache.test.ts`); on the last one lies something for everybody once a week.
+
+| Type | What happens |
+|---|---|
+| `/trouble open rift`, `/trouble open rift 2`, `den`, `ruin` | On the nearest ground for it, at that stage |
+| `/trouble goto`, `list`, `grow`, `breach`, `end`, `soon` | There; what there is; the next stage; it does what it does now (nobody may stand there); gone; the next one by itself |
+
+## The game master
+
+`shared/src/frontline/master/`, `server/src/world/frontline/master/`. He looks at sums and places (`snapshotOf`: no names, no accounts, no chat) and proposes one of seven orders: a warlord's aim, a lieutenant with a warband, a raid on the supply, a tear, a counter-siege, a night attack, a rumour with or without a bounty. `objections` says in plain sentences what speaks against one; the limits are in `limits.ts`. Men come out of the troops of the place they set out from, walk, and are missing there.
+
+**Nothing changes the war before a person has said yes.** A proposal is a row in `front_orders`. The owner's desk (`/admin.html`, The Crossing) shows it with what it will do; `yes` has to name the very order the person has seen, checks once more, and only then `carry.ts` does it, by the war's own deeds. The desk talks to the first server, which has checked the admin token, and that one asks the second over the line between the two processes: the second world has no admin door of its own.
+
+A **night attack** is the only thing that can take a place while nobody is on: announced at least four hours before to everybody (and on the map for whoever comes later), one in twenty hours, never the portal, never a place that has just become ours. Buildings are damaged, goods and gear in store are safe.
+
+The plain master (`plain.ts`) is rules, no language model: he proposes when asked, and by himself every six hours of the war's clock while somebody plays. A language model would come in where `advise` is called, with `snapshotOf` as its only sight and `orderSchema` as its only voice. In a sandbox without a desk: `/master propose`, `/master yes`, `/master no`, `/master list`.
+
 ## Not there
 
 The tales, finds, towns, holds, waystones and traders of the Aldermark. Its enemies, items and trades are there, as material.

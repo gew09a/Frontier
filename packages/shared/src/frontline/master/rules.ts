@@ -5,7 +5,7 @@ import { isOurs, isWon, type War } from '../state.ts';
 import { isNode, nodeOf } from '../theatre.ts';
 import { WAR } from '../tuning.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
-import { LIEUTENANTS, MASTER, lastThatFits } from './limits.ts';
+import { BOUNTY_WORDS, LIEUTENANTS, MASTER, lastThatFits } from './limits.ts';
 import type { Council, Hour, Order, OrderRecord, Will, WarSnapshot } from './types.ts';
 
 /** What the checks look at. Asked when something is proposed, when somebody says yes, and once more when it begins: the world moves in between. */
@@ -116,7 +116,7 @@ export function saidOf(plan: FrontPlan, o: Order): string {
     case 'night': return `In ${o.inHours} hours ${o.men} men come from ${n(o.from)} for ${n(o.to)}, whether anybody is on or not. Everybody is told now. If it falls, buildings are damaged, and goods and gear in store are safe.`;
     case 'raid': return `For ${o.hours} hours more than twice as many wagons to and from ${n(o.node)} are robbed.`;
     case 'rift': { const p = wildOf(plan, o.place); return p ? `The air tears near ${n(p.near)}, at ${Math.round(troubleSpot(plan, { place: p.id }).x)}, ${Math.round(p.z)}.` : `The air tears at ${o.place}.`; }
-    case 'rumour': return `Everybody hears: "${o.text}"${o.bounty ? ` ${o.bounty.deeds} deeds once for each, for ${o.bounty.hours} hours` : ''}`;
+    case 'rumour': return `Everybody hears: "${o.text}"${o.bounty ? ` And for ${o.bounty.hours} hours ${o.bounty.deeds} deeds, once for each, for ${BOUNTY_WORDS[o.bounty.for]}.` : ''}`;
   }
 }
 /** Whatever has been written by an older version, or by nobody. */
