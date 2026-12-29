@@ -8,6 +8,7 @@ import type { WireSquad } from './horn.ts';
 import { enginesFor, isAssault, lastsAt, whyInside, type Why } from './rules.ts';
 import { WAR } from './tuning.ts';
 import { isOurs, type SiegeCamp, type War } from './state.ts';
+import type { WireLine } from './line/types.ts';
 import { idsOf } from './theatre.ts';
 import type { ConvoyKind, FrontPlan, Good, Growth, LandId, LandMode, NodeId, NodeState, Phase, PlotKind } from './types.ts';
 
@@ -36,6 +37,8 @@ export type FrontServerMsg =
   | { t: 'share'; node: NodeId; men: number; goods: number }
   /** Always all of them. */
   | { t: 'convoys'; list: WireConvoy[] }
+  /** Every line that stands anywhere, whenever one of them has changed (line/). */
+  | { t: 'line'; list: WireLine[] }
   /** Those who march with him to whom it is sent, and ms until he may blow the horn again. */
   | { t: 'squad'; squad: WireSquad; again: number }
   /** Somebody of this node listens to what one has brought: opens the window. */

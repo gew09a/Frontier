@@ -8,7 +8,7 @@ import { act } from '../world/frontline/war/run.ts';
 import { lendHand, warIn, type FrontWar } from '../world/frontline/war/state.ts';
 
 /** `/node …` and `/war …`: every step of the war without the walk and the wait. The caller has checked that dev commands are enabled. */
-type FrontDevCommand = Exclude<AnyFrontCommand, { k: 'trouble' | 'master' | 'hall' | 'picket' }>;
+type FrontDevCommand = Exclude<AnyFrontCommand, { k: 'trouble' | 'master' | 'hall' | 'picket' | 'line' }>;
 type Answer = { ok: boolean; text: string };
 const no = (text: string): Answer => ({ ok: false, text }), yes = (text: string): Answer => ({ ok: true, text });
 

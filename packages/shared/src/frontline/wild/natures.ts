@@ -3,7 +3,7 @@ import type { BiomeId } from '../../continent/api.ts';
 import { hashString } from '../../rng.ts';
 import { FRONT_PLAN } from '../plan.ts';
 import { strengthFor } from '../size.ts';
-import type { CountryDef, LandDef } from '../types.ts';
+import type { LandDef } from '../types.ts';
 import { WILD_KINDS, type WildKind } from './beasts.ts';
 import type { Nature } from './types.ts';
 
@@ -43,7 +43,7 @@ function reachOf(country: string): Reach | null {
     const by = new Map<string, Reach>();
     FRONT_PLAN.lands.forEach((l: LandDef, i) => {
       const from = i === 0 ? FRONT_PLAN.portal : l.nodes[0]!, seat = l.nodes.find((n) => n.ring === 4) ?? l.nodes.at(-1)!, [near, far] = i === 0 ? WILD_POWER.first : WILD_POWER.later;
-      for (const c of l.countries as readonly (CountryDef & { power?: readonly [number, number] })[]) by.set(c.id, { x: from.x, z: from.z, d: Math.max(1, hypot(seat.x - from.x, seat.z - from.z)), near, far, least: c.power?.[0] ?? 0, most: c.power?.[1] ?? WILD_POWER.most });
+      for (const c of l.countries) by.set(c.id, { x: from.x, z: from.z, d: Math.max(1, hypot(seat.x - from.x, seat.z - from.z)), near, far, least: c.power?.[0] ?? 0, most: c.power?.[1] ?? WILD_POWER.most });
     });
     reaches = { of: FRONT_PLAN, by };
   }
@@ -58,4 +58,4 @@ export function wildPower(x: number, z: number, country: string): number {
 }
 /** The same as a strength of the engine. */
 export const wildStrength = (x: number, z: number, country: string): number => levelFor(wildPower(x, z, country));
-export const levelFor = (power: number): number => Math.max(10, Math.round(strengthFor(power)));
+export const levelFor = (power: number): number => Math.max(10, Math.round(strengthFor(power) * 10) / 10);

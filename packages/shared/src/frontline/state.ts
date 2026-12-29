@@ -1,6 +1,7 @@
 import { FRESH_DICE } from './dice.ts';
 import type { Armoury } from './gear/armoury.ts';
 import type { Gifts } from './halls/gifts.ts';
+import type { LineState } from './line/types.ts';
 import { linksOf } from './paths.ts';
 import type { Answer } from './places/answer.ts';
 import { freshQuarters } from './places/quarters.ts';
@@ -57,6 +58,7 @@ export interface War extends WarState {
   dice: number; ids: number;
   /** Places of ours that something comes at from behind (incidents/): the war is next door to them, whatever lies round them. Not saved: whoever knows of it says so again. */ behind?: readonly NodeId[];
   /** What the halls that stand give to whom (halls/). Not saved either. */ gifts?: Gifts;
+  /** The defensive line (line/): what has happened to it. */ line?: LineState;
   /** What the game master has them want (master/), until when. Not saved either. */ will?: Will;
   /** How many are on, and since when there is anybody at all, or nobody. */ online: number; onlineSince: number;
 }

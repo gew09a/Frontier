@@ -36,5 +36,7 @@ export const depthOf = (plan: FrontPlan, id: NodeId): number => stepOf(plan, lan
 export const homeOf = (plan: FrontPlan): NodeDef => plan.nodes.find((n) => n.ring === 0)!;
 /** How large a place is, in numbers that never change (size.ts). */
 export const placeSize = (n: Pick<NodeDef, 'place' | 'ring'>): SizeOf => PLACE_SIZE[placeOf(n)];
+/** How far its level ground reaches from its middle, metres: houses and walls lie within. */
+export const roomOf = (n: Pick<NodeDef, 'ground'>): number => (n.ground ?? [[0, 0, 74] as const]).reduce((m, [x, z, r]) => Math.max(m, Math.sqrt(x * x + z * z) + r), 0);
 /** The main place of a land: with it the land falls. */
 export const isSeat = (n: Pick<NodeDef, 'ring'>): boolean => n.ring === 4;

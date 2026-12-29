@@ -31,7 +31,7 @@ describe('the list of what lives there', () => {
     for (const n of sorts) {
       const here = WILD_KINDS.filter((k) => k.in.includes(n)), byDay = here.filter((k) => k.when !== 'night');
       expect(byDay.length, n).toBeGreaterThanOrEqual(6); expect(here.length - byDay.length, `${n} by night`).toBeGreaterThanOrEqual(2);
-      for (const way of ['herd', 'pack', 'swarm', 'flock', 'lone', 'ambush', 'water', 'stones', 'giant'] as const) expect(byDay.some((k) => k.way === way), `${n}: ${way}`).toBe(true);
+      for (const way of ['herd', 'pack', 'swarm', 'flock', 'lone', 'ambush', 'water', 'stones', 'giant', 'back'] as const) expect(byDay.some((k) => k.way === way), `${n}: ${way}`).toBe(true);
     }
     for (const k of WILD_KINDS) { const d = m.s.ENEMIES[k.enemy as never] as import('@frontier/shared').EnemyDef; expect(d, k.id).toBeDefined(); for (const a of d.abilities) expect(m.s.ENEMY_ABILITIES[a], `${k.id}: ${a}`).toBeDefined(); expect(k.mild).toBe(k.way === 'herd' || k.way === 'flock'); }
   });
@@ -61,13 +61,102 @@ describe('the country', () => {
     let met = 0; for (const s of spots().slice(3, 9)) { g.to(s.x, s.z); g.step(5000); met += g.wild().filter((e) => byNight.has(e.def.id)).length; } expect(met).toBeGreaterThan(6);
     m.night.wallClock.now = () => Date.now();
   }, 120_000);
+  it('sits at the edge of the firelight after dark, and looks in', () => {
+    m.night.wallClock.now = () => MIDNIGHT; const g = game(), h = m.f.FRONT_PLAN.nodes.find((n) => n.ring === 0)!; g.step(6000);
+    const eyes = g.wild(260).filter((e) => { const d = Math.hypot(e.home.x - h.x, e.home.z - h.z); return d > h.r + 10 && d < h.r + 34 && e.slot?.spawn.habit?.doing === 'watch'; }); expect(eyes.length).toBeGreaterThanOrEqual(3); g.step(20_000); for (const e of eyes) expect(e.state, e.def.name).toBe('idle');
+    m.night.wallClock.now = () => NOON; const day = game(); day.step(6000); expect(day.wild(260).some((e) => e.slot?.spawn.habit?.doing === 'watch')).toBe(false); m.night.wallClock.now = () => Date.now();
+  }, 60_000);
   it('goes after its own: a pack beside a herd does not wait for a player to be there to eat', () => {
     m.night.wallClock.now = () => NOON; const g = game(); g.step(100); let hunts = 0;
     for (const s of spots()) { g.to(s.x, s.z); g.step(5000); const pack = g.wild(110).find((e) => m.f.WILD_KINDS.some((k) => k.way === 'pack' && k.enemy === e.def.id)); if (!pack) continue; g.to(pack.home.x + 38, pack.home.z); for (let i = 0; i < 90 && hunts === 0; i++) { g.step(1000); if ([...g.zone.enemies.values()].some((e) => e.ai.state === 'hunt')) hunts++; } if (hunts) break; }
     expect(hunts).toBe(1); m.night.wallClock.now = () => Date.now();
   }, 180_000);
+  it('fills up again where no army is any more, with some that are seen nowhere else', () => {
+    const { WILD_KINDS, wildTile, THE_GROUND } = m.f, back = new Set(WILD_KINDS.filter((k) => k.way === 'back').map((k) => k.id)); let theirs = 0, ours = 0, rare = 0;
+    for (let i = -14; i < 14; i++) for (let j = -12; j < 8; j++) { const a = wildTile(i, j, false, THE_GROUND), b = wildTile(i, j, false, THE_GROUND, true); expect(b.slice(0, a.length).map((g) => g.id)).toEqual(a.map((g) => g.id)); theirs += a.reduce((s, g) => s + g.ones.length, 0); ours += b.reduce((s, g) => s + g.ones.length, 0); rare += b.filter((g) => back.has(g.kind.id)).length; expect(a.some((g) => back.has(g.kind.id))).toBe(false); }
+    expect(ours).toBeGreaterThan(theirs * 1.25); expect(rare).toBeGreaterThan(10);
+  });
+  it('has meat, bones and what it is made of on it, thinly, and the stores take it', async () => {
+    const { wildSpoils } = await import('../src/world/frontline/wild/spoils.ts'), { mulberry32, ENEMIES } = m.s, rng = mulberry32(3);
+    const of = (id: string, level = 14): Record<string, number> => { const sum: Record<string, number> = {}; for (let i = 0; i < 400; i++) for (const [g, n] of Object.entries(wildSpoils({ def: ENEMIES[`front:wild_${id}` as never], level, credit: new Set([1]), move: { x: -800, z: 200 } } as never, rng))) sum[g] = (sum[g] ?? 0) + n / 400; return sum; };
+    const goat = of('tide_goat'); expect(goat.game_meat).toBeGreaterThan(0.4); expect(goat.game_meat).toBeLessThan(1.2); expect(goat.beast_bone).toBeGreaterThan(0.1);
+    expect(Object.keys(of('grass_widow'))).toEqual([m.f.frontMaterial('fibre', 1, 'f_longgrass').id]); expect(of('good_wood')[m.f.frontMaterial('timber', 1, 'f_longgrass').id]).toBeGreaterThan(2.5);
+    expect(m.f.asGood('game_meat', undefined)).toEqual({ good: 'grain', pieces: 3 }); expect(m.f.asGood('camp_roast', undefined)).toBeNull();
+  });
   it('tells whoever wants hides where the next herd is, and that herd is there', () => {
     m.night.wallClock.now = () => NOON; const g = game(), { x, z } = m.f.FRONT_PLAN.portal, hide = m.f.frontMaterial('hide', 0, m.s.regionAt(x, z)).id, at = m.life.herdFor([hide], x, z, 60)!; expect(at).not.toBeNull();
     g.step(100); g.to(at.x, at.z); g.step(4000); expect(g.wild(40).filter((e) => m.crafts.hideOf(e.def, e.level, m.s.regionAt(at.x, at.z))?.id === hide).length).toBeGreaterThanOrEqual(3); m.night.wallClock.now = () => Date.now();
   }, 60_000);
+});
+
+describe('the great ones', () => {
+  it('each have a way of their own over ground they can walk, a good way long, away from places and the portal', () => {
+    const { GREAT_ONES, FRONT_PLAN, layTrail, natureOf } = m.f, laid = GREAT_ONES.map((g) => { const it = layTrail(g); let r = it.next(); while (!r.done) r = it.next(); return { g, way: r.value }; });
+    expect(laid.filter((l) => l.way).length).toBeGreaterThanOrEqual(5);
+    for (const { g, way } of laid) {
+      if (!way) { console.log(`${g.id}: no country for it in this land`); continue; }
+      let long = 0, own = 0; way.forEach((p, i) => { const q = way[(i + 1) % way.length]!, d = Math.hypot(q.x - p.x, q.z - p.z); long += d; expect(d, g.id).toBeLessThan(80); if (g.in.includes(natureOf(m.s.regionAt(p.x, p.z)!, m.s.biomeAt(p.x, p.z)))) own++; expect(Math.hypot(p.x - FRONT_PLAN.portal.x, p.z - FRONT_PLAN.portal.z)).toBeGreaterThan(240); for (const n of FRONT_PLAN.nodes) expect(Math.hypot(p.x - n.x, p.z - n.z), g.id).toBeGreaterThan(n.r + 30); });
+      expect(long, g.id).toBeGreaterThan(900); expect(own / way.length, g.id).toBeGreaterThan(0.2);
+      console.log(`${g.id}: ${Math.round(long)} m round`);
+    }
+  }, 60_000);
+  it('walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there', async () => {
+    const { greatNow, wakeGreat, greatSpoils } = await import('../src/world/frontline/wild/great.ts'), { die } = await import('../src/sim/combat/death.ts');
+    const g = game(); let i = -1; for (let k = 0; k < 400 && i < 0; k++) { g.step(2000); i = greatNow(g.zone).findIndex((o) => o.laid); } expect(i).toBeGreaterThanOrEqual(0);
+    const at = wakeGreat(g.zone, i)!; g.to(at.x + 45, at.z); g.step(6000);
+    const e = [...g.zone.enemies.values()].find((o) => o.def.id.startsWith('front:great_'))!; expect(e, at.name).toBeDefined(); expect(e.def.rank).toBe('boss'); expect(e.def.crowd).toBeUndefined();
+    g.to(at.x + 160, at.z); const from = { x: e.move.x, z: e.move.z }; g.step(25_000); expect(Math.hypot(e.move.x - from.x, e.move.z - from.z), `${e.ai.state} ${e.state}`).toBeGreaterThan(12);
+    expect(g.p.outbox.some((o) => o.t === 'great' && o.list.length > 0)).toBe(true);
+    const { items, goods } = greatSpoils(e, g.p, () => 0)!; expect(items[0]!.name).toBe(m.f.greatOf(e.def.id)!.keeps.warrior[1]); expect(items[0]!.rarity).toBe('legendary'); expect(Object.keys(goods).length).toBeGreaterThanOrEqual(3);
+    e.credit.add(g.p.id); die(g.zone, e, g.p.id); g.step(3000);
+    expect(g.p.outbox.some((o) => o.t === 'notice' && /has fallen in .* to Orla/.test(o.text))).toBe(true); expect(greatNow(g.zone)[i]!.about).toBe(false); expect([...g.zone.enemies.values()].some((o) => o.def.id === e.def.id && o.state !== 'dead')).toBe(false);
+  }, 120_000);
+});
+
+describe('a camp of one\'s own', () => {
+  const pitched = async () => {
+    const { consumeGood, changePurse } = await import('../src/world/purse.ts'), g = game(), { frontMaterial, whyNoCamp } = m.f; m.night.wallClock.now = () => NOON; g.step(200);
+    const at = spots().find((s) => whyNoCamp(s.x, s.z, []) === null && m.s.contSlope(s.x, s.z, 3) < 0.2)!; g.to(at.x, at.z); g.step(3000);
+    const say = () => { const t = g.p.outbox.flatMap((o) => (o.t === 'notice' ? [o.text] : [])); g.p.outbox.length = 0; return t; };
+    return { ...g, at, say, kit: () => consumeGood(g.zone, g.p, 'camp_kit', g.zone.now), give: (goods: Record<string, number>) => { g.p.inv = changePurse(g.p.inv, 0, goods); }, hide: frontMaterial('hide', 0, 'f_strand').id, wood: frontMaterial('timber', 0, 'f_strand').id };
+  };
+  it('takes hides and timber, stands outside the places, and there is one for each', async () => {
+    const g = await pitched(); expect(g.p.inv.goods.camp_kit).toBe(1); g.say();
+    g.kit(); expect(g.say().join()).toMatch(/It takes 6 hides and 4 pieces of timber/);
+    g.give({ [g.hide]: 14, [g.wood]: 9 }); g.kit(); expect(g.p.inv.goods[g.hide]).toBe(8); expect(g.p.inv.goods[g.wood]).toBe(5); expect(g.p.inv.goods.camp_kit).toBe(1);
+    const beds = () => [...g.zone.npcs.values()].filter((e) => e.wire.d === 'own_camp'); expect(beds().length).toBe(1); expect(g.p.outbox.some((o) => o.t === 'own_camp' && o.camp !== null)).toBe(true);
+    g.kit(); expect(beds().length).toBe(1); expect(g.p.inv.goods[g.hide]).toBe(2);
+    const { portal, nodes } = m.f.FRONT_PLAN; expect(m.f.whyNoCamp(portal.x + 20, portal.z, [])).toMatch(/beds enough/); expect(m.f.whyNoCamp(nodes[2]!.x, nodes[2]!.z, [])).toMatch(/Too close to a place/);
+  }, 60_000);
+  it('gives one his breath back, roasts what one has shot, wakes one up, and is packed up again', async () => {
+    const { frontUse, frontFinish, frontMeta, frontWake } = await import('../src/world/frontline/settle.ts'), g = await pitched(); g.give({ [g.hide]: 6, [g.wood]: 4, game_meat: 5 }); g.kit();
+    const fire = [...g.zone.npcs.values()].find((e) => e.wire.d === 'heath_fire')!, bed = [...g.zone.npcs.values()].find((e) => e.wire.d === 'own_camp')!; expect(fire).toBeDefined();
+    g.p.hp = 10; g.step(10_000); expect(g.p.hp).toBeGreaterThan(g.p.stats.maxHp * 0.3);
+    expect(frontMeta(g.zone, g.p, fire)?.prompt).toBe('Roast what you have shot'); expect(frontUse(g.zone, g.p, fire, g.zone.now)).toBe(true); expect(g.p.casting?.def.id).toBe('use_camp_cook'); expect(frontFinish(g.zone, g.p, fire)).toBe(true); expect(g.p.inv.goods.camp_roast).toBe(2); expect(g.p.inv.goods.game_meat).toBe(1); g.p.casting = null;
+    const wakes = frontWake(g.zone, g.at.x + 60, g.at.z, g.p)!; expect(Math.hypot(wakes.x - g.at.x, wakes.z - g.at.z)).toBeLessThan(12); const other = frontWake(g.zone, g.at.x + 60, g.at.z, null); expect(other === null || Math.hypot(other.x - g.at.x, other.z - g.at.z) > 60).toBe(true);
+    expect(frontMeta(g.zone, g.p, bed)?.prompt).toBe('Pack up'); expect(frontFinish(g.zone, g.p, bed)).toBe(true); expect(g.p.inv.goods[g.hide]).toBe(3); expect([...g.zone.npcs.values()].some((e) => e.wire.d === 'own_camp')).toBe(false);
+  }, 60_000);
+  it('by night draws something large, and says so', async () => {
+    const { drawGuest } = await import('../src/world/frontline/wild/camp.ts'), g = await pitched(); g.give({ [g.hide]: 6, [g.wood]: 4 }); g.kit(); m.night.wallClock.now = () => MIDNIGHT; g.step(1000); expect(drawGuest(g.zone, g.p)).toBe(true); g.say(); g.step(1000);
+    expect(g.say().join()).toMatch(/Something large has seen your fire/); const giants = new Set(m.f.WILD_KINDS.filter((k) => k.way === 'giant').map((k) => k.enemy as string)), e = [...g.zone.enemies.values()].find((o) => giants.has(o.def.id) && o.march)!; expect(e).toBeDefined();
+    const far = Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z); g.step(20_000); expect(Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z)).toBeLessThan(far * 0.6); m.night.wallClock.now = () => Date.now();
+  }, 60_000);
+});
+
+describe('the caves', () => {
+  it('can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once', async () => {
+    const all = m.f.theDelves(); if (all.length === 0) { console.log('no caves in this land'); return; }
+    const { enqueueCommands } = await import('../src/sim/control.ts'), { delveFell, delveSpoils } = await import('../src/world/frontline/wild/delves.ts'), g = game(), { zone, p } = g, { trueX, isUnder, sheetOf, onSheet } = m.s; g.step(200);
+    const calm = (): void => { for (const e of zone.enemies.values()) if (isUnder(e.move.x)) { e.stats.maxHp = e.hp = 1e9; e.def = { ...e.def, aggroRadius: 0 } as never; e.mild = true; } };
+    const walk = (way: readonly (readonly [number, number])[]): string | null => { for (const [tx, tz] of way) { let left = 500; while (Math.hypot(tx - trueX(p.move.x), tz - p.move.z) > 0.9) { if (left-- === 0) return `${trueX(p.move.x).toFixed(1)}, ${p.move.z.toFixed(1)} on the way to ${tx.toFixed(1)}, ${tz.toFixed(1)}`; const dx = tx - trueX(p.move.x), dz = tz - p.move.z, d = Math.hypot(dx, dz); enqueueCommands(p.control, [1, 2, 3].map((k) => [p.control.receivedSeq + k, dx / d, dz / d, Math.atan2(dx, dz), 0]) as never, zone.now); calm(); g.step(50); p.outbox.length = 0; } } return null; };
+    let done = 0;
+    for (const d of all) {
+      const q = d.plan.mouths[0]!, s = Math.sin(q.yaw), c = Math.cos(q.yaw); g.to(q.x - s * 9, q.z - c * 9); g.step(2500); calm();
+      expect(sheetOf(p.move.x), d.def.id).toBe(0); expect(walk([[q.x - s * 3, q.z - c * 3], [q.x + s * 3, q.z + c * 3], ...d.plan.line.slice(1, -1), [d.plan.rooms.heart.x + (d.plan.line.at(-2)![0] - d.plan.rooms.heart.x) * 0.25, d.plan.rooms.heart.z + (d.plan.line.at(-2)![1] - d.plan.rooms.heart.z) * 0.25]]), d.def.id).toBeNull(); expect(sheetOf(p.move.x), d.def.id).toBe(1); g.step(3000);
+      const here = [...zone.enemies.values()].filter((e) => isUnder(e.move.x)); expect(here.length, d.def.id).toBeGreaterThan(4 + d.people); for (const e of here) expect(zone.underland!.open(e.home.x, e.home.z) && !zone.underland!.rock(e.home.x, e.home.z), `${d.def.id}: ${e.def.name}`).toBe(true);
+      const last = here.find((e) => e.def.id === m.f.lastId(d.nature, d.people))!; expect(last, d.def.id).toBeDefined();
+      delveFell(zone, last, [p]); expect(p.front!.did!.cave, d.def.id).toBe(++done); const one = delveSpoils(last, p, () => 0)!, two = delveSpoils(last, p, () => 0)!, sum = (o: typeof one) => Object.values(o.goods).reduce((a, v) => a + v, 0); expect(sum(one), d.def.id).toBeGreaterThanOrEqual(5); expect(one.items.length).toBe(1); expect(sum(two)).toBe(1); expect(two.items).toEqual([]);
+      g.to(onSheet(d.plan.rooms.side.x, 1), d.plan.rooms.side.z); g.step(200); expect(zone.underland!.rock(p.move.x, p.move.z), `${d.def.id}: side`).toBe(false);
+    }
+  }, 280_000);
 });

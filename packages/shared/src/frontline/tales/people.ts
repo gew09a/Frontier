@@ -1,6 +1,7 @@
 import { linkBetween, linksOf, pointsFrom } from '../paths.ts';
+import { LAID_BRIDGES } from '../laid.ts';
 import { FRONT_PLAN } from '../plan.ts';
-import { depthOf } from '../theatre.ts';
+import { depthOf, roomOf } from '../theatre.ts';
 import type { NodeDef, NodeId, Spot } from '../types.ts';
 import type { PersonDef, PersonId } from '../../vale/people.ts';
 import { saysOfWar, type Moods } from './mood.ts';
@@ -36,11 +37,11 @@ const plot = (d: NodeDef, kind: string): Spot => d.plots.find((p) => p.kind === 
 const CORNERS: Readonly<Record<Corner, (d: NodeDef) => Spot>> = { banner: (d) => by(d.banner, -3.4, 3.6), board: (d) => by(plot(d, 'board'), 2.6, 4.6), workshop: (d) => by(plot(d, 'workshop'), 2.8, 7), shrine: (d) => by(plot(d, 'shrine'), -3, 5), barracks: (d) => by(plot(d, 'barracks'), -3, 6.4), yard: (d) => by(d.yard, -13, 3), notices: (d) => by(plot(d, 'board'), 0, 2.6) };
 
 /** Beside the road by which we come, out of sight of the nearest camp. */
-const FAR_M = 78, OUTSIDE_M = 110, ASIDE_M = 5;
+const FAR_M = 78, /** Beyond the last of its ground. */ OUTSIDE_M = 36, ASIDE_M = 5;
 export function lookout(id: NodeId): Spot {
   const d = nodeDef(id), back = [...linksOf(FRONT_PLAN, id)].sort((a, b) => depthOf(FRONT_PLAN, a.to) - depthOf(FRONT_PLAN, b.to) || a.length - b.length)[0]!, pts = pointsFrom(FRONT_PLAN, linkBetween(FRONT_PLAN, id, back.to)!.way, id);
-  let i = pts.length - 1;
-  while (i > 1 && hypot(pts[i - 1]![0] - d.x, pts[i - 1]![1] - d.z) > OUTSIDE_M && d.camps.every((c) => hypot(pts[i - 1]![0] - c.x, pts[i - 1]![1] - c.z) > FAR_M)) i--;
+  const out = roomOf(d) + OUTSIDE_M; let i = pts.length - 1;
+  while (i > 1 && hypot(pts[i - 1]![0] - d.x, pts[i - 1]![1] - d.z) > out && d.camps.every((c) => hypot(pts[i - 1]![0] - c.x, pts[i - 1]![1] - c.z) > FAR_M)) i--;
   const [x, z] = pts[i]!, [a, b] = pts[i - 1]!, n = hypot(a - x, b - z) || 1, dx = (a - x) / n, dz = (b - z) / n;
   return { x: x - dz * ASIDE_M, z: z + dx * ASIDE_M, yaw: atan2(dx, dz) };
 }
@@ -49,14 +50,16 @@ export function lookout(id: NodeId): Spot {
  * And where he waits when the last camp has fallen and whoever has the say there has come out: by the same road, just before the place. Whoever
  * has broken the camps would else walk all the way back to him, past the man he is about to be sent for.
  */
-const BEFORE_M = 102;
+const BEFORE_M = 28;
 export function gotUp(id: NodeId): Spot {
-  const d = nodeDef(id), far = lookout(id), back = [...linksOf(FRONT_PLAN, id)].sort((a, b) => depthOf(FRONT_PLAN, a.to) - depthOf(FRONT_PLAN, b.to) || a.length - b.length)[0]!, pts = pointsFrom(FRONT_PLAN, linkBetween(FRONT_PLAN, id, back.to)!.way, id), most = hypot(far.x - d.x, far.z - d.z);
+  const d = nodeDef(id), far = lookout(id), back = [...linksOf(FRONT_PLAN, id)].sort((a, b) => depthOf(FRONT_PLAN, a.to) - depthOf(FRONT_PLAN, b.to) || a.length - b.length)[0]!, pts = pointsFrom(FRONT_PLAN, linkBetween(FRONT_PLAN, id, back.to)!.way, id), most = hypot(far.x - d.x, far.z - d.z), before = roomOf(d) + BEFORE_M;
   for (let i = 1; i < pts.length; i++) {
     const [ax, az] = pts[i - 1]!, [bx, bz] = pts[i]!, long = hypot(bx - ax, bz - az) || 1;
     for (let m = 0; m < long; m += 2) {
-      const x = ax + ((bx - ax) * m) / long, z = az + ((bz - az) * m) / long, l = hypot(x - d.x, z - d.z); if (l >= most) return far; if (l < BEFORE_M) continue;
-      const dx = (ax - bx) / long, dz = (az - bz) / long; return { x: x - dz * ASIDE_M, z: z + dx * ASIDE_M, yaw: atan2(-dx, -dz) };
+      const x = ax + ((bx - ax) * m) / long, z = az + ((bz - az) * m) / long, l = hypot(x - d.x, z - d.z); if (l >= most) return far; if (l < before) continue;
+      const dx = (ax - bx) / long, dz = (az - bz) / long, spot = { x: x - dz * ASIDE_M, z: z + dx * ASIDE_M, yaw: atan2(-dx, -dz) };
+      // Not on a bridge.
+      if (!LAID_BRIDGES.some(([a, b, r]) => hypot(a - spot.x, b - spot.z) < r + 6)) return spot;
     }
   }
   return far;
@@ -76,6 +79,8 @@ export function settleIn(rows: readonly PersonRow[]): PersonDef[] {
 /** What a node is called where places are asked for by name (places.ts). */
 export const placeId = (node: NodeId, part = ''): string => `front:${node}${part}`;
 export const homeOfPerson = (id: PersonId | string): NodeId | null => homes.get(id)?.node ?? null;
+/** Where those with a name stand in a place of ours: nothing is put up on their feet. */
+export const folkAt = (node: NodeId): Spot[] => [...homes.values()].filter((h) => h.node === node && !h.board).map((h) => h.in);
 /** He is still out there: nothing of ours stands in the place yet. */
 const isOut = (v: FrontNow, h: Home): boolean => { const n = v.nodes[h.node]; return h.out !== null && (n.phase === 'enemy' || (n.phase === 'contested' && !n.keeping)); };
 export function spotOf(id: string, v: FrontNow): Spot { const h = homes.get(id)!; return !isOut(v, h) ? h.in : inHiding(v, h.node) ? h.out! : h.up!; }

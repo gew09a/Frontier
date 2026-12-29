@@ -14,6 +14,7 @@ import { FRONT_PLAN } from '@frontier/shared/frontline';
 import { frontGround } from './frontGround.ts';
 import { hallGround } from './hallGround.ts';
 import { warYards } from './warYards.ts';
+import { lineGround } from './lineGround.ts';
 import { troubleGround } from './troubleGround.ts';
 import type { FrontFeed, showFront } from '../render/frontline/feed.ts';
 import { townGround } from './townGround.ts';
@@ -105,18 +106,19 @@ const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => 
   ...Object.fromEntries(DUNGEON_IDS.map((id) => [id, async () => { const [hall] = await Promise.all([import('../render/env/dungeon/index.ts'), MODELS ? import('../render/env/dungeon/carved.ts').then((c) => c.loadCarved()) : null]); return hall.dungeonSteps; }])),
   continent: async () => {
     const [land, towns, war] = await Promise.all([import('../render/env/continent/index.ts'), import('../render/env/settlements/source.ts'), import('../render/env/continent/war/feed.ts')]);
-    const front = AT_HOME ? null : Promise.all([import('../render/frontline/standing.ts'), import('../render/frontline/feed.ts'), import('../render/frontline/wargates.ts'), import('../render/frontline/halls.ts')]);
+    const front = AT_HOME ? null : Promise.all([import('../render/frontline/standing.ts'), import('../render/frontline/feed.ts'), import('../render/frontline/wargates.ts'), import('../render/frontline/halls.ts'), import('../render/frontline/line.ts')]);
     showTowns(towns.createSettlementScenery());
     showWar(war.showHolds);
     findStore.watch((known, resting) => { for (const r of resting) land.findBook.hush(r.id, r.ms); land.findBook.set(known); });
     const steps = await land.loadContinent();
     // Not before the land itself has come: until then the ground has some other height, and the portal hung twenty metres up in the air.
     if (front) {
-      const [standing, nodes, wargates, halls] = await front;
+      const [standing, nodes, wargates, halls, line] = await front;
       standing.showStanding();
       showNodes(nodes.showFront);
       wargates.showWargates(troubleGround);
       halls.showHalls(hallGround); halls.showHalls(warYards, 'front yards');
+      line.showLine(lineGround);
     }
     return steps;
   },

@@ -4,6 +4,9 @@ import { hideOf, type Family } from '@frontier/shared/crafts';
 import { FAMILY_OF, FRONT_PLAN, TOP_STRENGTH, frontMaterial, isWild, nodeOf, rarityAt, stepFor } from '@frontier/shared/frontline';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { frontSpawn } from '../war/people.ts';
+import { delveSpoils } from '../wild/delves.ts';
+import { greatSpoils } from '../wild/great.ts';
+import { wildSpoils } from '../wild/spoils.ts';
 import { rareSpoils } from './marks.ts';
 
 /**
@@ -25,10 +28,12 @@ const WEARS: Readonly<Record<PlayerEntity['classId'], Family>> = { warrior: 'met
 const forOne = (e: EnemyEntity): number => (e.def.rank === 'normal' || e.def.rank === 'elite' ? 1 / Math.sqrt(Math.max(1, e.credit.size)) : 1);
 
 export function frontSpoils(e: EnemyEntity, p: PlayerEntity, rng: Rng): { items: ItemInstance[]; goods: Record<string, number> } {
+  const own = greatSpoils(e, p, rng) ?? delveSpoils(e, p, rng); if (own) return own;
   const f = FINDS[e.def.rank], items: ItemInstance[] = [], goods: Record<string, number> = {}, give = (id: string, n: number): void => { if (n > 0) goods[id] = (goods[id] ?? 0) + n; };
   const between = ([a, b]: readonly [number, number]): number => a + Math.floor(rng() * (b - a + 1)), country = regionAt(e.move.x, e.move.z), spawn = frontSpawn(e.slot?.spawn), here = spawn ? FAMILY_OF[nodeOf(FRONT_PLAN, spawn.front).good] : null;
   const family = (): Family => (here && rng() < OF_THE_PLACE ? here : rng() < 0.45 ? WEARS[p.classId] : HAVE[Math.floor(rng() * HAVE.length)]!);
   for (const [id, n] of Object.entries(rareSpoils(e, rng))) give(id, n);
+  for (const [id, n] of Object.entries(wildSpoils(e, rng))) give(id, n);
   // Beasts have a hide on them already, and no pockets.
   const beast = isWild(e.def.id) || hideOf(e.def, e.level) !== null;
   const k = forOne(e);
