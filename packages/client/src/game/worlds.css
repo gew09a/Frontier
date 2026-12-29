@@ -1,4 +1,6 @@
-.worlds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 12px; }
+.worlds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+/* On the sandbox's own start screen every button is laid out in one line that does not break. */
+.entry .worlds .worlds__one { display: block; width: auto; min-width: 0; white-space: normal; margin: 0; }
 .worlds[hidden] { display: none; }
 .worlds .worlds__one { position: relative; padding: 12px 14px 11px; border: 1px solid #5b4a33; border-radius: 4px; background: linear-gradient(#2a2430ee, #1a1620ee); color: #cdbfa6; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 2px 8px #0008; }
 .worlds .worlds__one--frontline { background: linear-gradient(#33211fee, #1b1214ee); }
@@ -9,3 +11,5 @@
 .worlds.is-going { opacity: 0.6; pointer-events: none; }
 /* The form for a new character is the longest: on a screen that is not high its button stays in sight. */
 @media (max-height: 1000px) { .acct__side:has(.class-card) .worlds__line { display: none; } }
+.entry .worlds .worlds__one:hover { background: linear-gradient(#352c3cee, #221c28ee); }
+.entry .worlds .worlds__one--frontline:hover { background: linear-gradient(#40291fee, #251819ee); }

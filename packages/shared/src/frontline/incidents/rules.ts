@@ -120,5 +120,5 @@ export const partsLeft = (t: Pick<Trouble, 'parts'>): number => t.parts.filter(B
 export function troubleFrom(plan: FrontPlan, now: number, saved: unknown): Troubles {
   const fresh = noTrouble(now), s = saved as Partial<Troubles> | null | undefined;
   if (!s || !Array.isArray(s.list)) return fresh;
-  return { ...fresh, ...s, now, list: s.list.filter((t) => t && Object.hasOwn(TROUBLES, t.kind) && wildOf(plan, t.place) !== undefined && landAt(plan, t.node) !== undefined && t.parts?.length === stageNow(t).parts.at.length) };
+  return { now, played: s.played ?? fresh.played, nextAt: s.nextAt ?? fresh.nextAt, rest: s.rest ?? {}, ids: s.ids ?? 1, dice: s.dice ?? fresh.dice, list: s.list.filter((t) => t && Object.hasOwn(TROUBLES, t.kind) && wildOf(plan, t.place) !== undefined && landAt(plan, t.node) !== undefined && t.parts?.length === stageNow(t).parts.at.length) };
 }

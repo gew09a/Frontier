@@ -94,4 +94,15 @@ describe('node 1, with flesh on it', () => {
     // Nothing of ours has gone meanwhile.
     expect(f.sites.get('shore.1')!.layout!.structures.some((q) => q.kind === 'tent')).toBe(true);
   }, 120_000);
+
+  it('goes on in the next land: by a word of whoever tries it out one stands before it, and what is far away is nobody\'s work', () => {
+    const g = game(), { f } = g, [first, second] = f.plan.lands as [(typeof f.plan.lands)[number], (typeof f.plan.lands)[number]], at = second.nodes[0]!;
+    expect(m.dev.runFrontCommand(g.world, g.p, { k: 'war', do: 'before', id: at.id }).ok).toBe(true); g.step(3000);
+    for (const n of first.nodes) expect(m.f.isOurs(f.war.nodes[n.id]), n.name).toBe(true);
+    expect(f.war.lands[first.id]!.mode).toBe('war'); expect(f.war.lands[second.id]!.mode).toBe('war');
+    // Nobody is there yet: nothing has been put up. Then somebody comes, and there it stands, with its people.
+    expect(f.sites.get(at.id)!.layout).toBeNull(); g.to(at.camps[0]!.x + 40, at.camps[0]!.z); g.step(3000);
+    expect(f.sites.get(at.id)!.layout).not.toBeNull(); expect(g.alive().filter((e) => m.people.frontSpawn(e.slot?.spawn)?.front === at.id).length).toBeGreaterThan(3);
+    const list = m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'list' }); expect(list.text).toContain(second.name); expect(m.dev.runFrontCommand(g.world, g.p, { k: 'node', do: 'list', id: first.id }).text).toContain(first.nodes[3]!.name);
+  }, 120_000);
 });

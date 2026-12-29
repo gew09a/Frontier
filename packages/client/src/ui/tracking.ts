@@ -82,6 +82,9 @@ export const countryOfTask = (t: Task): string => (t.kind === 'quest' ? 'the fro
 const questTask = (q: WireQuest): Task => ({ kind: 'quest', q, id: q.def.id, name: q.def.name, ready: q.status === 'ready', foes: NONE, things: NONE });
 const taleTask = (t: WireTale): Task[] => { const d = TALES[t.id]; return d ? [{ kind: 'tale', t, d, id: t.id, name: d.name, ready: t.status === 'ready', ...wantedBy(t, d) }] : []; };
 
+/** The sign on the compass and on the small map: in the second world whoever asks has the sign there that stands over his head. */
+export const signOf = (t: Task): 'offer' | 'ready' | 'goal' => (!AT_HOME && t.kind === 'tale' && t.asks ? 'offer' : t.ready ? 'ready' : 'goal');
+
 /** The way to whoever has the next page: an errand that nobody has given me, so that the arrow does not stop where the work does. */
 const pageTask = (d: TaleDef): Task => { const who = PEOPLE[d.giver], id = `next:${d.id}` as TaleDef['id']; return { kind: 'tale', asks: true, id, name: d.name, ready: true, foes: NONE, things: NONE, t: { id, status: 'ready', parts: [0], goals: [{ x: trueX(who.x), under: sheetOf(who.x), z: who.z, r: 4 }] }, d: { ...d, id, ender: d.giver, goals: [{ t: 'talk', label: `See ${who.name}` }] } }; };
 

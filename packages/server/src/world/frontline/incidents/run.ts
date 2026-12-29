@@ -15,7 +15,7 @@ import { act } from '../war/run.ts';
 import { warIn } from '../war/state.ts';
 import { tendFight } from './fight.ts';
 import { roomOf, troubleLife, troubleSpawn } from './life.ts';
-import { ON_TROUBLE, setTrouble, troubleIn, type Live, type TroubleHere } from './state.ts';
+import { ON_TROUBLE, ON_TROUBLE_NEWS, setTrouble, troubleIn, type Live, type TroubleHere } from './state.ts';
 
 /**
  * Trouble behind the lines as a part of the second world (settle.ts). Once a second the rules let time pass (shared/src/frontline/incidents/rules.ts)
@@ -36,6 +36,7 @@ function take(h: TroubleHere, q: Troubles, news: readonly TroubleNews[]): void {
     if (n.t === 'ended') { if (n.how === 'done') pay(h, t); leaveOff(h, t); }
     tell(h, n, t);
   }
+  for (const hear of ON_TROUBLE_NEWS) hear(h.zone, news);
   if (news.length) { settleLife(h, was); tellTroubles(h); act(h.f, { t: 'behind', nodes: breached(h.f.plan, h.f.war, q) }); h.f.saveAt = Math.min(h.f.saveAt, h.zone.now + 500); }
 }
 function tell(h: TroubleHere, n: TroubleNews, t: Trouble): void {

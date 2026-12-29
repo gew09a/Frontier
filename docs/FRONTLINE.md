@@ -78,6 +78,7 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 |---|---|
 | `/node list`, `/node list shore` | The nodes of the land one stands in, or of the one named, and how each one stands |
 | `/node goto 1`, `/node goto shore.1` | Before that node; a number alone means the land one stands in, `shore.0` is the camp at the portal |
+| `/war before larder.0`, then `/node goto larder.0` | Everything nearer to the portal than that node is ours, with walls and workshops: so one gets to the second land |
 | `/node camps`, `/node captain` | Its outer camps fall; its captain comes out, or falls |
 | `/node phase front 1` | A node is at once `enemy`, `contested`, `staging`, `front` or `pacified` |
 | `/node wake 2 red_meadow` | How awake a place of theirs is, 0 to 3 |
@@ -90,6 +91,64 @@ What stood in the country before we came. A node names a kind (`place`) and whoe
 How it goes without commands: the outer camps of a node fall, its captain comes out, he falls, F at the banner ground, three waves; then wagons are loaded in the nearest yard of ours, roll along the road, and unpack.
 
 Strength comes from gear, not from experience: everybody stands at level 12 and stays there. Deeds bring ranks, and ranks bring abilities.
+
+## Lands, and one front through all of them
+
+A **land** has nodes, ways, wilds, a people, countries, and gates: ways whose other end lies in the next land. All of them together are the **theatre**, one plan (`FRONT_PLAN`), and lie on one map without loading. The war is one state (`War`): nodes and troops by node, wagons and parties of all lands in one list, and for each land its alert, whether it is won, and its mode.
+
+| Mode of a land | When | What it costs and does |
+|---|---|---|
+| `far` | nothing of ours in it or next to it | looked at once a minute, numbers only; whoever has been sent away is replaced in a day |
+| `war` | the front runs in it or along its edge | every step |
+| `rest` | all of it is ours, and so is whatever lies next to it | once a minute; no wagons on the road while nobody is there, its goods wander toward the front as numbers and cross the last gate as a wagon |
+
+- **How far the war is** is counted in roads, through gates as through anything else. Two roads away a place comes to peace; if somebody breaks through next door, its land is at war again.
+- **From the land ahead** come a column of ten in about twenty-five minutes for the main place we fight for, on the road, where one can meet it; and word: what happens before a gate is heard behind it. If the first place behind the gate is ours, nobody comes through any more. Behind the last land there is more of their country, and it sends as many without being seen.
+- **A land is won** when its main place (ring 4) falls. Nobody leads those who still sit in it: they march nowhere, and half of them run in two hours. If the main place is lost again, so is the land.
+- Numbers: `tuning.ts` (`lands`, `troops`). How the front goes with 0, 1, 6 and 20 people through three lands in a row: `packages/server/test/frontRules.test.ts`.
+- The server looks after what stands at a node only while somebody is within 330 m of it, and lays out the next land's nodes one by one before anybody gets there.
+- The map (M): from afar each land with its name and how much of it is ours, close by its places; whose ground is whose, and the front as a line (`client/src/ui/frontline/theatre.ts`). A land nobody has stood before shows its name and nothing else.
+
+## How to add a land
+
+A map and a list, no code. The Larder, the second land, was made this way.
+
+1. **The drawing.** One more `dict` at the end of `LATER` in `scripts/worldgen/frontlands.py`; every field is explained at its head. It needs 4 or more nodes (the first behind the gate, the last the main place), roads (the first is the gate, two to every node), the outline of the country and the passes that lead to it, heights, and what grows there. Give each node a word in `frontline.names.json`.
+2. **Make it:** in `scripts/worldgen` `python3 frontline.py --pictures` (a minute and a half; the picture goes to `$WORLDGEN_PICTURES`; every road has to say ALL REACHED and be no steeper than 0.36, or it wants a point in `via`), then `python3 frontline_feet.py`: hollows without a way out go into `hollows`.
+3. **The list.** `shared/src/frontline/lands/<id>.ts`, like `larder.ts`: for every node in the order of the drawing its name, one line, `ring` (1 near the gate to 4, the main place), good, landmark, what stood there before us (`place`), who commands (`lord`, a name in `foes.ts`; without one a warcaller does); the wilds; one thing by every road; its countries; `levels` of theirs by ring and how ready they are at `least`. And a word in `lands/index.ts`.
+4. **If it is to have them:** its light in `client/src/render/frontline/moods.ts` (else the plain one), what it gives and what lives there in `gear/goods/<id>.ts` (else nothing lies there), then `WORLD=frontline npx tsx scripts/frontline/lay-materials.ts`.
+5. **Look and test:** `npx vitest run packages/server/test/front`; the walk with `/war before <id>.0` and `/node goto <id>.0`; a party of three with `WORLD=frontline npx tsx tests/bots/frontSolo.ts <id>.0 three`.
+
+Never change the id of a land, a node or a country, or the order of a land's nodes: they stand in saved games.
+
+## Trouble behind the lines
+
+Something begins at a place of the wild beside a place of ours, does something while nobody looks after it, and ends when somebody has. One system, all of it data: `shared/src/frontline/incidents/` (`kinds.ts` what there is, `foes.ts` who comes with it, `rules.ts` when and what follows, `words.ts` what people are told), `server/src/world/frontline/incidents/` the flesh.
+
+| Kind | Where, when | Left alone | How it ends |
+|---|---|---|---|
+| `rift`, a tear | rift ground beside a place of ours | after an hour as high as a house, and the watch gets fewer; 35 minutes later an open door: it comes at the banner beside it from behind every half hour, and that place counts as the front | three posts hold it open; whoever hits one has company until it is down or he lets go of it. Breath between two posts, none at the open door |
+| `den` | a den beside a place of ours | eats from the stores, goes by itself after 100 minutes | the old beast of the country is down |
+| `ruin` | a ruin beside a place at peace | after 70 minutes the dead walk and take the watch, never the last two | the sleepers are down, later whoever woke them, too |
+
+Its clock is hours of play: with nobody on nothing begins, grows or hurts. How often by how many are on: `TROUBLE_PACE`. **A further kind** is an entry in `kinds.ts` (and a draft in `foes.ts`, a paragraph in `words.ts`); **a land gets trouble** by having `rift`, `den` or `ruin` among its `wilds`. `tests/bots/frontTrouble.ts` says how long each takes.
+
+An **ancient cache** (`wilds`, `cache`) is five stones one has to jump up by, laid out by rule on whatever ground there is (`incidents/hoard.ts`) and tried with the game's own feet (`frontCache.test.ts`); on the last one lies something for everybody once a week.
+
+| Type | What happens |
+|---|---|
+| `/trouble open rift`, `/trouble open rift 2`, `den`, `ruin` | On the nearest ground for it, at that stage |
+| `/trouble goto`, `list`, `grow`, `breach`, `end`, `soon` | There; what there is; the next stage; it does what it does now (nobody may stand there); gone; the next one by itself |
+
+## The game master
+
+`shared/src/frontline/master/`, `server/src/world/frontline/master/`. He looks at sums and places (`snapshotOf`: no names, no accounts, no chat) and proposes one of seven orders: a warlord's aim, a lieutenant with a warband, a raid on the supply, a tear, a counter-siege, a night attack, a rumour with or without a bounty. `objections` says in plain sentences what speaks against one; the limits are in `limits.ts`. Men come out of the troops of the place they set out from, walk, and are missing there.
+
+**Nothing changes the war before a person has said yes.** A proposal is a row in `front_orders`. The owner's desk (`/admin.html`, The Crossing) shows it with what it will do; `yes` has to name the very order the person has seen, checks once more, and only then `carry.ts` does it, by the war's own deeds. The desk talks to the first server, which has checked the admin token, and that one asks the second over the line between the two processes: the second world has no admin door of its own.
+
+A **night attack** is the only thing that can take a place while nobody is on: announced at least four hours before to everybody (and on the map for whoever comes later), one in twenty hours, never the portal, never a place that has just become ours. Buildings are damaged, goods and gear in store are safe.
+
+The plain master (`plain.ts`) is rules, no language model: he proposes when asked, and by himself every six hours of the war's clock while somebody plays. A language model would come in where `advise` is called, with `snapshotOf` as its only sight and `orderSchema` as its only voice. In a sandbox, where nothing is saved and there is no desk: `/master propose`, `/master yes`, `/master no`, `/master list`. Where there is a desk, `yes` and `no` are said there and nowhere else.
 
 ## Not there
 

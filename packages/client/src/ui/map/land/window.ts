@@ -12,7 +12,7 @@ import type { Part, Ui } from '../../ui.ts';
 import { REGION_N, type Chart } from './chart.ts';
 import { drawHold, drawWar } from '../../windows/war.ts';
 import { createHoldsLayer } from './holds.ts';
-import { clearOfNodes, createFrontLayer, drawFront, drawNode } from '../../frontline/map.ts';
+import { clearOfNodes, createFrontLayer, drawFront, drawNode, landNear } from '../../frontline/map.ts';
 import { createTroubleLayer, drawTroubles } from '../../frontline/trouble.ts';
 import { createTownsLayer } from './settlements.ts';
 import { createFindsLayer } from './finds.ts';
@@ -45,7 +45,7 @@ interface Label { id: RegionId; el: HTMLButtonElement; x: number; z: number; nam
  */
 export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): Part {
   const { state } = ui.g, visited = createVisited();
-  const win = ui.windows.create({ id: 'land', title: WORLD.land, modal: true, group: 'all', onOpen: () => {
+  const win = ui.windows.create({ id: 'land', title: AT_HOME ? WORLD.land : WORLD.name, modal: true, group: 'all', onOpen: () => {
     fit();
     // The one who runs the game opens it from anywhere, and then the land may still have to be fetched.
     if (!landInstalled()) { void ensureLand().then(() => { if (win.open) { begin(); centre(); stale = true; } }, () => { wait.textContent = 'The map could not be fetched.'; }); return; }
@@ -62,6 +62,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   const tools = div('land__tools', view);
   const tool = (text: string, label: string, fn: () => void): void => { const b = h('button', 'land__tool', tools, { type: 'button', 'aria-label': label, text }); keepFocusOut(b); b.addEventListener('click', fn); };
   tool('+', 'Closer', () => zoom(1.5)); tool('−', 'Further', () => zoom(1 / 1.5)); tool('◎', 'Where I am', () => { k = Math.max(k, 0.16); centre(); place(); });
+  if (!AT_HOME) tool('▦', 'All of it', () => { goLand(); });
   const doings = createDoings(ui, tracking, sheet, fog, view, (r) => visited.has(r), (x, z) => { cx = x; cz = z; k = Math.max(k, 0.3); moved = true; });
   const title = div('land__title', side), band = div('land__band', side), blurb = div('mp__blurb', side), list = div('land__list', side);
 
@@ -69,7 +70,9 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   const towns = createTownsLayer(ui, sheet, fog, pins, (t) => { over = t; shown = ''; });
   const war = createHoldsLayer(ui, sheet, fog, pins, (d) => { hold = d; shown = ''; });
   let node: FrontNodeId | null = null;
-  const front = AT_HOME ? null : createFrontLayer(ui, sheet, fog, pins, (id) => { node = id; shown = ''; }), trouble = AT_HOME ? null : createTroubleLayer(ui, pins);
+  const front = AT_HOME ? null : createFrontLayer(ui, sheet, fog, pins, (id) => { node = id; shown = ''; }, (land) => { goLand(land); }, { w: VIEW_W, h: VIEW_H });
+  const goLand = (land?: string): void => { if (!front) return; const v = front.whole(land); cx = v.x; cz = v.z; k = v.k; moved = true; shown = ''; };
+  const trouble = AT_HOME ? null : createTroubleLayer(ui, pins);
   const goThere = (x: number, z: number): void => { cx = x; cz = z; k = Math.max(k, 0.3); moved = true; };
 
   const finds = createFindsLayer(ui, pins);
@@ -89,7 +92,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     doings.place(k, toX, toY);
     sheet.style.transform = `translate(${toX(B.minX).toFixed(1)}px,${toY(B.minZ).toFixed(1)}px) scale(${(k * PX).toFixed(5)})`;
     const inside = (x: number, y: number): boolean => x > -60 && y > -40 && x < VIEW_W + 60 && y < VIEW_H + 40;
-    for (const l of labels) { const x = toX(l.x), y = toY(l.z); l.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${Math.min(1.7, 0.78 + k * 2.4).toFixed(2)})`; l.el.classList.toggle('is-out', !inside(x, y)); l.el.style.opacity = k > 0.36 ? '0.35' : ''; }
+    for (const l of labels) { const x = toX(l.x), y = toY(l.z); l.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${Math.min(1.7, 0.78 + k * 2.4).toFixed(2)})`; l.el.classList.toggle('is-out', !inside(x, y)); l.el.style.opacity = front?.afar(k) ? '0' : k > 0.36 ? '0.35' : ''; }
     for (const m of marks) {
       const x = toX(m.x), y = toY(m.z), on = k >= m.from && visited.has(m.s.region) && inside(x, y);
       m.el.hidden = !on;
@@ -107,10 +110,11 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
 
   const pointed = createPartyMarks(ui, view, div('land__layer', view), () => ({ w: VIEW_W, h: VIEW_H }), (x, z) => ({ x: toX(x), y: toY(z) }));
 
+  const cursor = { x: 0, z: 0 };
   let from: { x: number; y: number } | null = null;
   const at = (e: MouseEvent): { x: number; y: number } => { const r = view.getBoundingClientRect(), s = r.width / VIEW_W || 1; return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s }; };
   view.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('.land__tools')) return; from = at(e); view.setPointerCapture(e.pointerId); view.classList.add('is-held'); });
-  view.addEventListener('pointermove', (e) => { const p = at(e); if (from) { cx -= (p.x - from.x) / k; cz -= (p.y - from.y) / k; from = p; moved = true; } hovered = regionAt(cx + (p.x - VIEW_W / 2) / k, cz + (p.y - VIEW_H / 2) / k); });
+  view.addEventListener('pointermove', (e) => { const p = at(e); if (from) { cx -= (p.x - from.x) / k; cz -= (p.y - from.y) / k; from = p; moved = true; } cursor.x = cx + (p.x - VIEW_W / 2) / k; cursor.z = cz + (p.y - VIEW_H / 2) / k; hovered = regionAt(cursor.x, cursor.z); });
   for (const up of ['pointerup', 'pointercancel'] as const) view.addEventListener(up, () => { from = null; view.classList.remove('is-held'); });
   view.addEventListener('pointerleave', () => { hovered = null; });
   view.addEventListener('wheel', (e) => { e.preventDefault(); const p = at(e); zoom(Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.0022), p.x, p.y); }, { passive: false });
@@ -136,7 +140,8 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     }
     for (const s of contSites()) {
       const how = MARKS[s.kind];
-      if (!how) continue;
+      // The places of the second world are there already, by the war's own marks.
+      if (!how || (front && s.kind === 'camp')) continue;
       const el = div(`land__mark is-${s.kind}`, pins), art = div(`land__art ${how[1]}`, el), w = waystoneAt(s), p = s.kind === 'waystone' ? w : s;
       art.style.cssText = `width:${how[2]}px;height:${how[2]}px;margin:${-how[2] / 2}px`; el.hidden = true;
       marks.push({ s, el, name: s.kind === 'waystone' || s.kind === 'founding' ? null : div('land__site', el, siteName(s)), from: how[0], x: p.x, z: p.z });
@@ -144,7 +149,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     landLabour().ask({ k: 'chart', o: { x0: B.minX + PX / 2, z0: B.minZ + PX / 2, step: PX, n: N, whole: true } }, (c) => {
       chart = c; wait.hidden = true;
       paper.getContext('2d')?.putImageData(new ImageData(new Uint8ClampedArray(c.rgba), N, N), 0, 0);
-      settle(c); stale = true;
+      settle(c); stale = true; if (c.region) front?.chart(c.region, REGION_N);
     });
   };
   /** A region's name stands in the thick of it, wherever that is. */
@@ -172,11 +177,13 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   };
   const drawSide = (id: RegionId | null): void => {
     const r = id ? REGIONS[id] : null, known = id !== null && visited.has(id), level = state.me?.level ?? 1;
+    // Far away one looks at lands, close by at countries.
+    const land = front ? landNear(hovered ? cursor.x : cx, hovered ? cursor.z : cz) : null;
     title.textContent = r ? r.name : 'The sea';
     band.textContent = r && AT_HOME ? `Levels ${r.levels[0]} to ${r.levels[1]}` : ''; band.className = `land__band ${r ? `con-${consider(r.levels[0], level)}` : ''}`;
     blurb.textContent = !r ? 'Nobody has charted it, and few who tried came back to say why.' : known ? r.blurb : 'You have not been there. The paper is blank, and whoever sold it to you was honest about that.';
     list.replaceChildren();
-    if (front) { drawTroubles(ui, list, goThere); drawFront(ui, list, goThere); }
+    if (land) { title.textContent = land.name; band.textContent = hovered ? REGIONS[hovered].name : ''; band.className = 'land__band'; blurb.textContent = state.front?.lands.find((l) => l.id === land.id)?.mode === 'far' ? 'Whoever drew this part had not been there either.' : land.blurb; drawTroubles(ui, list, goThere); drawFront(ui, list, land.id, goThere, goLand); }
     if (!r || !known) return;
     const here = towns.list(r.id);
     if (here.length) h('h3', 'mp__h', list, { text: 'Settlements' });
@@ -216,7 +223,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
         stale = false; moved = true; shown = '';
         drawFog();
         doings.redraw(); finds.redraw();
-        for (const l of labels) { const known = visited.has(l.id), [lo, hi] = REGIONS[l.id].levels; l.el.classList.toggle('is-blank', !known); l.band.textContent = AT_HOME ? `${lo}–${hi}` : ''; l.band.className = `land__levels con-${consider(lo, me.level)}`; }
+        for (const l of labels) { const known = visited.has(l.id), [lo, hi] = REGIONS[l.id].levels; l.el.classList.toggle('is-blank', !known); l.band.textContent = front ? '' : `${lo}–${hi}`; l.band.className = `land__levels con-${consider(lo, me.level)}`; }
         for (const m of marks) m.el.classList.toggle('is-known', state.ways.has(m.s.id));
       }
       towns.refresh(); war.refresh((r) => visited.has(r));

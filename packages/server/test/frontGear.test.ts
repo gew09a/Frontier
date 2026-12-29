@@ -6,7 +6,7 @@ afterAll(() => { if (before === undefined) delete process.env.WORLD; else proces
 
 import { CRAFT_NODES, OPEN_TRADES, hideOf, materialOf, patternOf } from '@frontier/shared/crafts';
 import { ENEMIES, REGION_IDS, WORLD, playerStats, regionAt, resolveAbility, resolveField, wildGround, type ClassId, type EnemyDef } from '@frontier/shared';
-import { FAMILY_OF, FRONT_HERDS, LAIR_MS, OLD_ONES, spanOf, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, frontMaterial, kitFor, knownAt, materialsOf, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
+import { FAMILY_OF, FRONT_HERDS, LAIR_MS, OLD_ONES, spanOf, whoIn, NO_ARMOURY, armouryText, betterIn, dressed, hoursIn, lay, used, FRONT_MATERIALS, FRONT_PLAN, LAND_GOODS, LASTS_MS, MASTER_MS, STEP_RANKS, crudeKit, deedsFor, frontMaterial, kitFor, knownAt, materialsOf, rankOf, strengthOf, talentPointsAt } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { sample } from '../../../tests/bots/realmBalance.ts';
 import { layArms, runArms, takeUp } from '../src/world/frontline/gear/arms.ts';
@@ -16,7 +16,9 @@ import { craftAction, finishCraft } from '../src/world/crafts/make.ts';
 import { runWear, wearOnLeaving, writeWear } from '../src/world/frontline/gear/wear.ts';
 import { installRealLand } from '../src/world/land.ts';
 import { armsOf } from '@frontier/shared/frontline';
-import { oldOnesNow, settleWild } from '../src/world/frontline/gear/wild.ts';
+import { oldOnesNow, runWild, settleWild } from '../src/world/frontline/gear/wild.ts';
+import { setTrouble } from '../src/world/frontline/incidents/state.ts';
+import type { Zone } from '../src/sim/zone.ts';
 import { takeSpare } from '../src/world/frontline/gear/spare.ts';
 import { castersOf, closeChorus, chorusProgress, openChorus, runChorus } from '../src/world/frontline/gear/chorus.ts';
 import { interact, interactMeta } from '../src/world/interact.ts';
@@ -363,5 +365,16 @@ describe('beasts', () => {
     const now = oldOnesNow(zone); expect(now.length).toBe(OLD_ONES.length);
     for (const o of now) { expect(wildGround(o.x, o.z), o.enemy).toBe(true); expect(regionAt(o.x, o.z)).toBe(OLD_ONES.find((r) => r.enemy === o.enemy)!.in); expect(o.level).toBeLessThanOrEqual(19); for (const n of FRONT_PLAN.nodes) expect(Math.hypot(n.x - o.x, n.z - o.z), o.enemy).toBeGreaterThan(n.r); }
     expect(spanOf(LAIR_MS - 1)).toBe(0); expect(spanOf(LAIR_MS)).toBe(1);
+  });
+  it('and an old one that has come home to a den is not in its lair as well, nor there again as soon as it has fallen', () => {
+    installRealLand();
+    const zone = { life: { sources: [], cells: new Map(), hooks: [] }, now: 1 } as never as Zone & { now: number }, den = FRONT_PLAN.wilds.find((w) => w.kind === 'den')!, beast = whoIn('@old', regionAt(den.x, den.z), 0);
+    settleWild(zone);
+    const there = (): boolean => { zone.now += 10_000; runWild(zone); return oldOnesNow(zone).some((o) => o.enemy === beast); }, list: unknown[] = [], others = oldOnesNow(zone).length - 1;
+    setTrouble(zone, { f: { plan: FRONT_PLAN }, q: { list } } as never);
+    expect(there()).toBe(true);
+    list.push({ kind: 'den', stage: 0, place: den.id }); expect(there()).toBe(false); expect(oldOnesNow(zone).length).toBe(others);
+    list.length = 0; expect(there()).toBe(false);
+    vi.useFakeTimers(); try { vi.setSystemTime(Date.now() + LAIR_MS); expect(there()).toBe(true); } finally { vi.useRealTimers(); }
   });
 });
