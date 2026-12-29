@@ -8,7 +8,7 @@ import type { TaleDef } from '../../realm/tale.ts';
 import { numberOf, type FrontPlan, type NodeDef, type NodeId } from '../types.ts';
 import { linksOf } from '../paths.ts';
 import { placeOf } from '../places/types.ts';
-import { depthOf } from '../theatre.ts';
+import { depthOf, isSeat } from '../theatre.ts';
 import type { LandBook } from './book.ts';
 import { EVERYWHERE, LOOKOUTS, STEWARDS } from './common/chain.ts';
 import { nameFor, oneOf } from './common/names.ts';
@@ -52,8 +52,9 @@ export function chainOf(book: LandBook, plan: FrontPlan, d: NodeDef, people: rea
   // Whoever has come here by himself is not sent here any more.
   add('go', { giver: sends, ender: scout, open: THEIRS, yard: true, not: [`camps_${no}`, `captain_${no}`], ...(book.first ? { after: [book.first] } : {}), deeds: 20 + 10 * ring, goals: [{ t: 'talk', label: `Find our lookout before ${here}` }] });
   add('camps', { giver: scout, open: THEIRS, deeds: 70 + 35 * ring, goods: { potion: 2, [stuff(step)]: 6 }, goals: [war('camp', d.id, `Camps broken before ${here}`, d.camps.length)] });
-  add('captain', { giver: scout, after: [`camps_${no}`], open: UNTIL_OURS, deeds: 110 + 45 * ring, gear: { slot: SLOTS[(Number(no) + book.land.length) % SLOTS.length]!, ilvl: strength, rarity: rarityAt(strength) }, ...(ring >= 2 ? { hard: true as const } : {}), goals: [war('captain', d.id, `Bring down ${captain}`), war('held', d.id, `Plant the banner at ${here}, and hold it`, 1, { stage: 1 })] });
-  add('wagon', { giver: scout, ender: lead, after: [`captain_${no}`], open: ['taken'], deeds: 110 + 30 * ring, goods: { potion: 3, [stuff(step)]: 8 }, goals: [war('load', d.id, 'Lend a hand with the loading', 3), war('walk', d.id, `Walk the wagons to ${here}`, 1, { stage: 1 })] });
+  add('captain', { giver: scout, after: [`camps_${no}`], open: UNTIL_OURS, deeds: 110 + 45 * ring, gear: { slot: SLOTS[(Number(no) + book.land.length) % SLOTS.length]!, ilvl: strength, rarity: rarityAt(strength) }, ...(ring >= 2 ? { hard: true as const } : {}), goals: [war('captain', d.id, `Bring down ${captain}`), ...(isSeat(d) ? [] : [war('held', d.id, `Plant the banner at ${here}, and hold it`, 1, { stage: 1 })])] });
+  // With whoever sits in its main place the land falls, and there is no yard and no wagon in between.
+  if (!isSeat(d)) add('wagon', { giver: scout, ender: lead, after: [`captain_${no}`], open: ['taken'], deeds: 110 + 30 * ring, goods: { potion: 3, [stuff(step)]: 8 }, goals: [war('load', d.id, 'Lend a hand with the loading', 3), war('walk', d.id, `Walk the wagons to ${here}`, 1, { stage: 1 })] });
   const wood = [0, 1, 2].map((s) => frontMaterial(FAMILY_OF.timber, s, country).id);
   add('build', { giver: lead, open: AT_FRONT, keep: OURS, deeds: 60 + 15 * ring, goods: { [frontMaterial('metal', step, country).id]: 6 }, takes: { of: wood, n: 8, good: 'timber' }, goals: [{ t: 'gather', of: wood, count: 8, label: 'Wood for a palisade', area: place(d.id) }] });
   add('after', { giver: lead, open: AT_PEACE, keep: AT_PEACE, deeds: 60 + 15 * ring, goods: { stew: 3, [stuff(step)]: 6 }, goals: [{ t: 'kill', enemies: STRAYS, count: 8, label: 'Whatever has moved in', area: place(d.id, '_camp0') }] });

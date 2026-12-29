@@ -66,7 +66,7 @@ const line = (kinds: readonly (readonly [StructureKind, number, number, number])
 /** The good of the place: what one fetches here. */
 export const WORKS: Readonly<Record<Good, Scene>> = {
   timber: line([['log_pile', -2.4, -1.6, 0.1], ['log_pile', 1.1, -2, -0.1], ['cord_wood', 3.2, 0.6, 1.5], ['chop_block', -2.6, 1.4, 0]]), iron: line([['ore_cart', -2.6, 0.4, 0.5], ['coal_sacks', 2.4, -1.6, 0], ['cut_stones', -1, -2.4, 0.3], ['ore_cart', 2.6, 1, -0.4]]),
-  hides: line([['pelt_rack', -2.2, -1.8, 0.1], ['pelt_rack', 1, -2, -0.1], ['pelt_rack', 3, 0.4, 1.2], ['barrels', -3, 1, 0]]), stone: line([['cut_stones', -2.2, -1.4, 0.2], ['cut_stones', 1.4, -2, 1], ['stone_sled', 2.2, 1, 0.8], ['rubble', -2.8, 1.4, 0]]),
+  hides: line([['pelt_rack', -2.2, -1.8, 0.1], ['pelt_rack', 1, -2, -0.1], ['pelt_rack', 3, 0.4, 1.2], ['barrels', -3, 1, 0]]), stone: line([['cut_stones', -2.2, -1.4, 0.2], ['cut_stones', 1.4, -2, 1], ['stone_sled', 3.4, 1, 0.9], ['rubble', -2.8, 1.4, 0]]),
   herbs: line([['herb_patch', -2.2, -1.8, 0], ['herb_patch', 1, -1.8, 0], ['basket_heap', 3, 0.6, 0], ['tool_rack', -3.2, 0.8, 1.4]]), grain: line([['haystack', -2.4, -1.6, 0], ['haystack', 0.9, -2, 1], ['sack_heap', 2.9, 0, 0], ['hand_cart', -2.4, 1.6, 0.8]]),
   salt: line([['sack_heap', -2, -1.6, 0], ['sack_heap', 0.2, -2, 1], ['barrels', 2.6, -0.8, 0], ['hand_cart', -2.6, 1.2, 0.4]]), horn: line([['bone_pile', -2, -1.6, 0], ['pelt_rack', 1.2, -2, 0], ['barrels', 3, 0.4, 0], ['bone_pile', 2.6, 1.6, 1]]),
 };
@@ -109,7 +109,7 @@ function yard(s: Desk): void {
 export function ours(node: Desk['node'], ring: Ring, stands: readonly Box[] = []): Desk {
   const s = desk(node, 'ours'), first = node.ring === 0, b = node.banner, to = (o: Pt): Pt & { yaw: number } => ({ ...o, yaw: atan2(b.x - o.x, b.z - o.z) });
   s.keep(b.x, b.z, 7.5); s.keep(node.yard.x, node.yard.z, 12, 8.5, node.yard.yaw); for (const p of node.plots) s.keep(p.x, p.z, Math.max(p.w / 2, 4), Math.max(p.d / 2, 4), p.yaw); if (node.landmark.kind === 'portal') { s.keep(node.landmark.x, node.landmark.z, 12); const m = { x: (node.landmark.x + b.x) / 2, z: (node.landmark.z + b.z) / 2 }; s.keep(m.x, m.z, 3.2, far(node.landmark, b) / 2, atan2(b.x - node.landmark.x, b.z - node.landmark.z)); }
-  for (const g of ring.gates) s.keep(g.x, g.z, 5, 6, g.yaw); s.boxes.push(...stands); if (isTown(node)) { const k = keepAt(node); s.keep(k.x, k.z, 9, 9, k.yaw); }
+  for (const g of ring.gates) s.keep(g.x, g.z, 5, 6, g.yaw); s.boxes.push(...stands, ...ring.pieces.map((q): Box => ({ x: q.x, z: q.z, hx: 2.6 * q.s, hz: 0.8, yaw: q.yaw }))); if (isTown(node)) { const k = keepAt(node); s.keep(k.x, k.z, 9, 9, k.yaw); }
   if (node.landmark.kind === 'portal') { const p = node.landmark, on: When = () => true; s.part('portal'); s.set('front_portal', p, p.yaw, on); s.things.push({ it: { key: 'portal', kind: 'portal', of: 'us', ...spot(by(p, 0, 5), p.yaw) }, when: on }); s.clears.push({ it: { x: p.x, z: p.z, r: 21 }, when: on }); s.yards.push({ it: { ...by(p, 0, 3), r: 11, grade: 0.42 }, when: on }); }
   s.part('banner'); s.set('banner', b, b.yaw, (v) => v.flag === 'us', 1.35).seed = 2; s.things.push({ it: { key: 'banner', kind: 'banner', of: 'us', ...b }, when: (v) => v.flag === 'us' }); s.yards.push({ it: { x: b.x, z: b.z, r: 9, grade: 0.38 }, when: () => true }); s.clears.push({ it: { x: b.x, z: b.z, r: 11 }, when: () => true });
   // Thrown up in the first hour, on the sides from which they will come: carts on their side, stakes.

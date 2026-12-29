@@ -9,7 +9,7 @@ export type FrontClientMsg =
   | { t: 'front'; do: 'spare'; npc: number; uid: string };
 /** `/node`: about the one with this number or name, or the one I stand at. `/war`: the whole of it; `n`: how much, how fast, how many. */
 export type FrontDevCommand =
-  | { k: 'node'; do: 'list' | 'goto' | 'phase' | 'camps' | 'captain' | 'wake'; id?: string; to?: Phase; /** `wake`: how awake, 0 to 3. */ n?: number }
+  | { k: 'node'; do: 'list' | 'goto' | 'phase' | 'camps' | 'captain' | 'wake' | 'pitch'; id?: string; to?: Phase; /** `wake`: how awake, 0 to 3. */ n?: number }
   /** Trouble behind the lines: `id` a kind or the number of one, `n` its stage. */
   | { k: 'trouble'; do: 'list' | 'open' | 'goto' | 'grow' | 'end' | 'soon' | 'breach'; id?: string; n?: number }
   | { k: 'war'; do: 'alert' | 'fast' | 'reset' | 'raid' | 'attack' | 'goods'; id?: string; n?: number };

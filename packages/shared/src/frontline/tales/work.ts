@@ -3,6 +3,7 @@ import { FAMILY_OF, frontMaterial, stepFor } from '../gear/materials.ts';
 import { hashString } from '../../rng.ts';
 import type { TaleDef } from '../../realm/tale.ts';
 import type { EnemyId } from '../../data/enemies.ts';
+import { nextPlot } from '../lend.ts';
 import { linksOf } from '../paths.ts';
 import { numberOf, type FrontPlan, type Good, type NodeDef, type NodeId } from '../types.ts';
 import type { LandBook } from './book.ts';
@@ -30,7 +31,7 @@ const REASON: Readonly<Record<Work, (t: TaleDef, on: NodeId, v: FrontNow) => boo
   load: (t, on, v) => { const l = v.nodes[t.front!.node].load; return l !== undefined && l.from === on && l.convoy === null && l.done < 0.7; },
   walk: (_t, _on, v) => Object.keys(v.nodes).filter((id) => isHeld(v, id as NodeId)).length > 1,
   raid: (t, _on, v) => v.convoys.some((c) => c.hostile && c.via.at(-1) === t.front!.node),
-  stuff: (t, on, v) => { const n = v.nodes[on], good = t.front!.takes!.good; return (n.goods[good] ?? 0) < 12 || Object.values(n.plots).some((p) => p < 1); },
+  stuff: (t, on, v) => { const n = v.nodes[on], good = t.front!.takes!.good; return (n.goods[good] ?? 0) < 12 || nextPlot(n.plots) !== null; },
   hunt: () => true,
   column: (t, _on, v) => soldiersFor(v, t.front!.node) !== undefined,
   // A road between two places of ours: whoever steals on it is one of our own.
