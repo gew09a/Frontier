@@ -48,7 +48,7 @@ export const thread = ({ quest }: Pen): readonly TaleDef[] => [
     name: 'Eight Men and One Chair', giver: 'front:captain', after: ['first', 'two_gates'], open: UNTIL_OURS, ours: GATES, least: 2, leads: true, deeds: 300, hard: true, goods: { potion: 6, stew: 6 },
     text: 'Eight warlords and one chair. I thought it was a joke, until I saw the chair. You can see it from the pass.\n\nTake the High Seat. Not alone. Take everybody who can stand, and then everybody who says he can. I\'ll be here with the pen.',
     calls: 'And don\'t sit in it! Everybody who sits in it stays!',
-    wait: 'Its camps, its gate, and then whoever\'s in the chair. In that order. I\'ve heard of people trying another one.',
+    wait: 'Its camps, its gate, its three streets, and then whoever\'s in the chair. In that order. I\'ve heard of people trying another one.',
     done: 'It\'s done? It\'s done. I had a speech for this. It was a good one, it had the word DAWN in it.\n\nNever mind. Orla Ashdown is up there with a broom, and says she\'s found something. Go and see what.',
     cheers: 'Somebody tell Harbin! Somebody tell everybody!',
     goals: [war('ours', SEAT, 'Take the High Seat')],

@@ -251,12 +251,14 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       name: 'The Ones with No Room Inside', calls: 'They\'re cross already! That\'s good! I think that\'s good!',
       text: 'Everybody who\'s anybody has got a bed in there. The others lie out here, {n} camps of them, and every evening they hear the singing.\n\nBreak all {n}. They\'ve been promised a place inside. I think that\'s the only reason why they\'re still here.',
       wait: 'All {n}, before the walls. They fight as if somebody were watching from a window. Somebody is.',
+      late: 'There were {n} camps out there. Were. The curtains have been moving in every window since.\n\nThey\'re pushing carts into the street now. I\'ve never seen a warlord push a cart.',
       done: 'Somebody did watch. He stood at the window the whole time, with a cup. Then he drew the curtain.\n\nI\'ve made a note of which window.',
     },
     captain: {
       name: 'First of the Eight', calls: 'All at once! He\'s only got the one chair!',
-      text: '{captain}. For eleven years the other seven have hoped that he\'d fall off it. We\'re doing them a favour.\n\nSpeak the ward out of the gate, then go in and bring him down. After that it\'s only a big house with a lot of beds.',
-      wait: 'First the gate, then him. Don\'t go alone. There\'s nobody who\'d have told us how it went.',
+      text: '{captain}. For eleven years the other seven have hoped that he\'d fall off it. We\'re doing them a favour.\n\nSpeak the ward out of the gate. Behind it there are three streets, and they stand in all three. Then him, and the two who do his shouting.',
+      wait: 'The gate, then street by street, then him. What we\'ve got we keep for a while, so you may sit down in between.',
+      over: 'I had him on my list, and the two who do his shouting. I\'ve crossed out all three. Somebody\'s been through there like a broom.\n\nThe chair\'s empty. I went up and looked, and I didn\'t touch it.',
       done: 'It\'s empty. The chair. I went up and looked, and I didn\'t touch it.\n\nThe other seven? Gone, over the mountain, all by the same road, and not one of them let another go first. It must have been quite a sight.',
     },
     build: {

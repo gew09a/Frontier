@@ -21,7 +21,8 @@ const roomIn = (w: War, c: Siege['stages'][number]): number => Math.max(0, Math.
 export function tendStreets(s: Storm, id: NodeId, n: NodeWar, people: number): void {
   const { plan, w, now } = s, d = nodeOf(plan, id), def = streetsOf(d); if (!def) return;
   const tier = tierAt(plan, w, id), many = Math.max(people, 1 + (Math.max(1, w.online) - 1) / 2), q = n.siege ??= newSiege(d.ring, tier, many, now);
-  if (people > 0) q.aboutAt = now;
+  // At night, with nobody of ours in the whole country, nothing is lost here either: the time begins when the first of us is back.
+  if (people > 0 || (w.online === 0 && isBegun(q) && now - q.aboutAt <= STREET.holds)) q.aboutAt = now;
   if (now - q.aboutAt > STREET.holds && (isBegun(q) || n.captain === 'out')) {
     // Nobody has been seen for so long: they are back in every street.
     if (q.won > 0) s.news.push({ t: 'streetsLost', node: id });

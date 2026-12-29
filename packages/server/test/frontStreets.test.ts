@@ -65,6 +65,11 @@ describe('the way through by rules alone', () => {
     const g = before(); fell(g, 0); push(g); g.pass(60 * MIN, { online: 1, near: { [id]: 1 } }, 5000); expect(q(g).won).toBe(1); expect(g.war.nodes[id].camps.every((c) => c.men === 0)).toBe(true);
     g.pass(m.f.STREET.holds - MIN, { online: 1 }, 5000); expect(q(g).won).toBe(1); g.pass(2 * MIN, { online: 1 }, 5000); expect(q(g).won).toBe(0); expect(q(g).stages.every((c) => c.men === c.full)).toBe(true); expect(m.crowd.said(g, 'streetsLost')).toHaveLength(1);
   });
+  it('nothing of it is lost at night: with nobody of ours on at all the time stands still, and nobody hangs the ward again', () => {
+    const g = before(); fell(g, 0); push(g); g.pass(9 * 60 * MIN, { online: 0 }, 30_000); expect(q(g).won).toBe(1); expect(m.f.whyInside(m.field.FIELD, g.war, id)).toBe('streets');
+    // Somebody is back, and goes somewhere else.
+    g.pass(m.f.STREET.holds + 2 * MIN, { online: 1 }, 5000); expect(q(g).won).toBe(0);
+  });
   it('whoever leaves a camp standing before the walls has its men at his back', () => {
     const g = before(); g.war.nodes[id].camps[0]!.men = 6; const men = q(g).stages[0]!.men; g.do({ t: 'street', node: id, stage: 0 }); for (let i = 0; i < 4; i++) { g.pass(30_000, { online: 1, near: { [id]: 1 } }); q(g).stages[0]!.hitAt = g.war.now; }
     expect(m.crowd.said(g, 'sent').length).toBeGreaterThan(0); expect(g.war.nodes[id].camps[0]!.men).toBeLessThan(6); expect(q(g).stages[0]!.men + q(g).stages[0]!.due).toBeGreaterThan(men - 1);
@@ -106,9 +111,9 @@ describe('the way through while somebody is there', () => {
     const due = g.siege().stages[1]!.due; g.step(1100); expect(g.out('flee').length).toBeGreaterThanOrEqual(Math.min(1, due)); const o = g.site().layout!.stages[0]!; g.to(o.x, o.z);
     // Whoever falls now wakes up in the street that is ours, and two of ours hold it.
     expect(m.hands.wakeAt(g.zone, o.x + 30, o.z)).toMatchObject({ x: o.x, z: o.z }); expect(g.until(() => [...g.zone.npcs.values()].filter((e) => m.st.roleOf(e)?.key.startsWith('holds.0')).length === 2, 5000)).toBe(true);
-    expect(g.until(() => g.out('push').length > 0, 30_000)).toBe(true); expect(g.out('push')).toHaveLength(Math.ceil(g.siege().push!.men)); for (const e of g.out('push')) g.kill(e); g.step(1500); expect(g.siege().push).toBeUndefined();
+    expect(g.until(() => g.out('push').length > 0, 70_000)).toBe(true); expect(g.out('push')).toHaveLength(Math.ceil(g.siege().push!.men)); for (const e of g.out('push')) g.kill(e); g.step(1500); expect(g.siege().push).toBeUndefined();
     g.use('beacon'); for (let i = 0; i < 60 && g.siege().won === 1; i++) { const e = g.men(1)[0]; if (e) g.kill(e); g.step(250); } expect(g.siege().won).toBe(2);
-    expect(g.until(() => g.out('push').length > 0, 30_000)).toBe(true); for (const e of g.out('push')) g.kill(e); g.step(1500);
+    expect(g.until(() => g.out('push').length > 0, 70_000)).toBe(true); for (const e of g.out('push')) g.kill(e); g.step(1500);
     g.use('bell'); for (let i = 0; i < 60 && g.siege().won === 2; i++) { const e = g.men(2)[0]; if (e) g.kill(e); g.step(250); } expect(g.siege().won).toBe(3); expect(g.node().captain).toBe('out');
     const c = g.seat.captain; g.to(c.x + Math.sin(c.yaw) * 12, c.z + Math.cos(c.yaw) * 12);
     const say = (): EnemyEntity[] => [...g.zone.enemies.values()].filter((e) => { const q = e.state === 'dead' ? null : m.people.frontSpawn(e.slot?.spawn); return q?.front === g.id && m.f.STREET.say.some((k) => k === q.key); });

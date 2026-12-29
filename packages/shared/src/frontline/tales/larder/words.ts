@@ -161,12 +161,14 @@ export const WORDS: Readonly<Partial<Record<NodeId, NodeWords>>> = {
       name: 'Those Who Eat Last', calls: 'Before the pudding! They\'re awake for the pudding!',
       text: 'There are {n} camps outside the wall. They only get what comes back out, so they\'re in a bad mood, and they\'ve all got one eye on the door.\n\nBreak all {n} while they\'re looking. Nobody inside will get up. One doesn\'t get up from that table.',
       wait: 'All {n} camps. Come from the side where there isn\'t a door.',
+      late: 'There were {n} camps, and I\'d only just learned when each of them ate. Now nobody does.\n\nThey\'ve stopped singing inside, and they\'re carrying the benches into the street.',
       done: 'I heard the door open. Somebody looked out, and put four bowls down, and shut it again.\n\nThey were still warm. I\'m not made of stone.',
     },
     captain: {
       name: 'At the Head of It', calls: 'Together! It\'s no good being brave one at a time!',
-      text: '{captain} sits at the top end. When he\'s had enough he gets up, and then everybody\'s had enough. That\'s how they begin a war here, and that\'s how they\'d stop one.\n\nGo in and see to it that he\'s had enough.',
-      wait: 'Through the gate, and then towards the big chair. Not alone. There are two hundred places laid.',
+      text: '{captain} sits at the top end. When he\'s had enough he gets up, and then everybody\'s had enough. That\'s how they\'d stop a war here.\n\nThere\'s a ward in the gate and three streets behind it. Go through, and see to it that he\'s had enough.',
+      wait: 'It goes by courses, like everything here. The gate, the street, the yard with the fire, the ring. He\'s the pudding.',
+      over: 'I was going to ask you to see to it that {captain} has had enough. He\'s had enough. They all got up at once and went.\n\nThey\'ve left the plates. Is anybody going to eat that?',
       done: 'They\'ve left the plates. The whole length of it, and every one with the spoon laid across. I don\'t know what it means. I think it means they\'ve finished.\n\nIs anybody going to eat that?',
     },
     build: {

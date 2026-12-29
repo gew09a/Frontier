@@ -43,9 +43,9 @@ export const STREET = {
 
 const THINGS = {
   pitch: { key: 'pitch', stage: 0, name: 'Pitch Cauldron', prompt: 'Tip it over', said: 'The pitch runs down their own street, and it burns.' },
-  beacon: { key: 'beacon', stage: 1, name: 'War Beacon', prompt: 'Put it out', calls: { share: 0.16, everyMs: 26_000 }, holds: true, said: 'The beacon is out. Nobody comes to it any more.' },
+  beacon: { key: 'beacon', stage: 1, name: 'War Beacon', prompt: 'Put it out', calls: { share: 0.12, everyMs: 26_000 }, holds: true, said: 'The beacon is out. Nobody comes to it any more.' },
   store: { key: 'store', stage: 2, name: 'Winter Store', prompt: 'Set fire to it', thins: 0.34, said: 'Their winter is burning. Some of them run to save it.' },
-  bell: { key: 'bell', stage: 2, name: 'Alarm Bell', prompt: 'Cut the rope', calls: { share: 0.14, everyMs: 30_000 }, said: 'The bell is down. Nobody else will come.' },
+  bell: { key: 'bell', stage: 2, name: 'Alarm Bell', prompt: 'Cut the rope', calls: { share: 0.12, everyMs: 30_000 }, said: 'The bell is down. Nobody else will come.' },
 } as const satisfies Record<ThingKey, StreetThing>;
 /** A heavy one and somebody who shoots are never a pair for one alone (as in alert.ts). */
 const FEW: readonly [readonly Kind[], readonly Kind[], readonly Kind[]] = [
