@@ -45,8 +45,8 @@ export function outline(d: NodeDef): { x: number; z: number; /** A corner that s
   const corners: { a: number; fixed?: true }[] = Array.from({ length: n }, (_, i) => ({ a: (i / n) * 6.283185 })); for (const p of l.slice(lobes.length)) { const a = (atan2(p.x - d.x, p.z - d.z) + 6.283185) % 6.283185, k = Math.round((a / 6.283185) * n) % n; if (hypot(p.x - d.x, p.z - d.z) > 40 && !corners[k]!.fixed) corners[k] = { a: k === 0 && a > 3 ? a - 6.283185 : a, fixed: true }; }
   return corners.map(({ a, fixed }) => { const sx = sin(a), sz = cos(a); let t = 0; for (const o of l) { const px = o.x - d.x, pz = o.z - d.z, along = px * sx + pz * sz, off = px * px + pz * pz - along * along; if (off < o.r * o.r) t = Math.max(t, along + Math.sqrt(o.r * o.r - off)); } return { x: d.x + sx * t * 0.97, z: d.z + sz * t * 0.97, ...(fixed ? { fixed } : {}) }; });
 }
-/** Sizes of the squads that so many men make: as even as it goes. The rules count in the same way (server war/squads.ts). */
-export function sizesOf(men: number, [least, most]: readonly [number, number]): number[] { if (men < 1) return []; const n = Math.max(1, Math.round(men / ((least + most) / 2))); return Array.from({ length: n }, (_, i) => Math.floor(men / n) + (i < men % n ? 1 : 0)); }
+/** Sizes of the squads that so many men make: as even as it goes, and never more than the most. */
+export function sizesOf(men: number, [least, most]: readonly [number, number]): number[] { if (men < 1) return []; const n = Math.max(1, Math.round(men / ((least + most) / 2)), Math.ceil(men / most)); return Array.from({ length: n }, (_, i) => Math.floor(men / n) + (i < men % n ? 1 : 0)); }
 /** Metres a squad of such a place wants to itself. */
 export const groundR = (kind: PlaceKind): number => 3.1 + 0.22 * PLACE_SIZE[kind].squad[1];
 

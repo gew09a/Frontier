@@ -23,8 +23,8 @@ function netOf(plan: FrontPlan): Net {
 export const linksOf = (plan: FrontPlan, id: NodeId): readonly Link[] => netOf(plan).links[id];
 export const linkBetween = (plan: FrontPlan, a: NodeId, b: NodeId): Link | null => linksOf(plan, a).find((l) => l.to === b) ?? null;
 
-/** The shortest way over nodes that `ok` lets one through (the last one need not). Without the first, or null. */
-export function route(plan: FrontPlan, from: NodeId, to: NodeId, ok: (id: NodeId) => boolean): NodeId[] | null {
+/** The shortest way over nodes that `ok` lets one through (the last one need not), by roads that are `open`. Without the first, or null. */
+export function route(plan: FrontPlan, from: NodeId, to: NodeId, ok: (id: NodeId) => boolean, isOpen: (way: number) => boolean = () => true): NodeId[] | null {
   const far = new Map<NodeId, number>([[from, 0]]), back = new Map<NodeId, NodeId>(), open = new Set<NodeId>([from]);
   while (open.size) {
     let at: NodeId | null = null;
@@ -32,7 +32,7 @@ export function route(plan: FrontPlan, from: NodeId, to: NodeId, ok: (id: NodeId
     open.delete(at!);
     if (at === to) break;
     if (at !== from && !ok(at!)) continue;
-    for (const l of linksOf(plan, at!)) { const d = far.get(at!)! + l.length; if (d < (far.get(l.to) ?? Infinity)) { far.set(l.to, d); back.set(l.to, at!); open.add(l.to); } }
+    for (const l of linksOf(plan, at!)) { if (!isOpen(l.way)) continue; const d = far.get(at!)! + l.length; if (d < (far.get(l.to) ?? Infinity)) { far.set(l.to, d); back.set(l.to, at!); open.add(l.to); } }
   }
   if (!far.has(to) || from === to) return null;
   const out: NodeId[] = [];

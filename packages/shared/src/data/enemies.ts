@@ -9,6 +9,7 @@ import { VALE_ENEMIES, VALE_ENEMY_ABILITIES, type ValeEnemyId } from './valeEnem
 export { VALE_ENEMIES };
 import { HOST_ABILITIES, HOST_ENEMIES, type HostId } from '../war/people.ts';
 import { FRONT_ABILITY_NAMES, FRONT_ENEMIES, type FrontFoeId } from '../frontline/foes.ts';
+import { FRONT_OFFICERS, OFFICER_ABILITIES } from '../frontline/officers.ts';
 import { FRONT_COUNTER, FRONT_OUTLAWS } from '../frontline/tales/outlaws.ts';
 import { FRONT_BEASTS } from '../frontline/gear/beasts.ts';
 import { GREAT_ABILITIES } from '../frontline/wild/abilities.ts';
@@ -113,7 +114,7 @@ const abilityList: EnemyAbilityDef[] = [
 
 export const ENEMY_ABILITIES: Readonly<Record<string, EnemyAbilityDef>> = Object.fromEntries([
   ...abilityList, ...VALE_ENEMY_ABILITIES, ...PIECES_BUILT.flatMap((d) => d.abilities), ...Object.entries(REALM_ABILITIES).map(([id, a]): EnemyAbilityDef => ({ ...a, id, desc: '' })), ...BOOKS.flatMap((b) => Object.values(b.abilities)),
-  ...HOST_ABILITIES, ...CALL_ABILITIES, ...(AT_HOME ? [] : Object.entries(GREAT_ABILITIES).map(([id, a]): EnemyAbilityDef => ({ ...a, id, desc: '' }))),
+  ...HOST_ABILITIES, ...CALL_ABILITIES, ...(AT_HOME ? [] : [...Object.values(OFFICER_ABILITIES), ...Object.entries(GREAT_ABILITIES).map(([id, a]): EnemyAbilityDef => ({ ...a, id, desc: '' }))]),
 ].map((a) => [a.id, !AT_HOME && Object.hasOwn(FRONT_ABILITY_NAMES, a.id) ? { ...a, name: FRONT_ABILITY_NAMES[a.id]! } : a]));
 
 export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = {
@@ -156,6 +157,6 @@ export const ENEMIES: Readonly<Record<EnemyId, EnemyDef>> = {
   ...Object.assign({}, ...PIECES_BUILT.map((d) => d.enemies)) as Record<DungeonEnemyId, EnemyDef>,
   ...Object.assign({}, ...BOOKS.map((b) => b.enemies)) as Record<RealmId, EnemyDef>,
   ...HOST_ENEMIES,
-  ...FRONT_ENEMIES, ...FRONT_OUTLAWS, ...FRONT_COUNTER, ...(AT_HOME ? {} : allOverHere(FRONT_BEASTS, true)), ...(AT_HOME ? {} : allOverHere(TROUBLE_FOES)),
+  ...FRONT_ENEMIES, ...FRONT_OUTLAWS, ...FRONT_COUNTER, ...(AT_HOME ? {} : allOverHere(FRONT_BEASTS, true)), ...(AT_HOME ? {} : allOverHere(TROUBLE_FOES)), ...(AT_HOME ? {} : allOverHere(FRONT_OFFICERS)),
   ...Object.fromEntries(FIND_ENEMIES.map((e) => [e.id, e])) as Record<RealmId, EnemyDef>,
 };

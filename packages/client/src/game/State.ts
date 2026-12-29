@@ -298,11 +298,12 @@ export class GameState implements ClientState {
     return null;
   }
 
-  setFront(m: Extract<ServerMsg, { t: 'front' | 'convoys' }>, now: number): void {
+  setFront(m: Extract<ServerMsg, { t: 'front' | 'convoys' | 'share' }>, now: number): void {
     const was = this.front;
+    if (m.t === 'share') { if (was) this.front = { ...was, mine: new Map([...was.mine, [m.node, { men: m.men, goods: m.goods }]]) }; return; }
     if (m.t === 'convoys') { if (was) this.front = { ...was, convoys: m.list, convoysAt: now }; tellFront([], m.list); return; }
     tellFront(m.nodes);
-    this.front = { nodes: new Map([...(m.full || !was ? [] : was.nodes), ...m.nodes.map((n) => [n.id, { ...n, at: now }] as const)]), lands: m.lands, convoys: was?.convoys ?? [], convoysAt: was?.convoysAt ?? now };
+    this.front = { nodes: new Map([...(m.full || !was ? [] : was.nodes), ...m.nodes.map((n) => [n.id, { ...n, at: now }] as const)]), lands: m.lands, convoys: was?.convoys ?? [], convoysAt: was?.convoysAt ?? now, mine: was?.mine ?? new Map(), pickets: m.pickets ? new Map([...(m.full || !was ? [] : was.pickets), ...m.pickets.map((p) => [p.id, p] as const)]) : was?.pickets ?? new Map() };
   }
   setWar(m: Extract<ServerMsg, { t: 'war' }>, now: number): { id: string; from: 'host' | 'free'; to: 'host' | 'free' }[] {
     const holds = new Map(m.full ? PEACE.holds : this.war.holds), changes: { id: string; from: 'host' | 'free'; to: 'host' | 'free' }[] = [];

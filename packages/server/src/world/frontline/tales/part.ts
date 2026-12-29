@@ -53,7 +53,7 @@ function tendPeople(zone: Zone, t: Told): void {
 }
 
 // ── What counts ─────────────────────────────────────────────────────────────────
-const COUNTS: Readonly<Record<FrontDeed, readonly string[]>> = { camp: ['camp'], captain: ['captain'], held: ['held'], escort: ['walk'], front: ['ours'], beaten: ['raid'], stopped: ['stop'], load: ['load'], build: ['build'], give: ['give'], spare: ['spare'], help: [] };
+const COUNTS: Readonly<Record<FrontDeed, readonly string[]>> = { camp: ['camp'], captain: ['captain'], held: ['held'], escort: ['walk'], front: ['ours'], beaten: ['raid'], stopped: ['stop'], load: ['load'], build: ['build'], give: ['give'], spare: ['spare'], help: [], picket: [], defended: [], ward: [] };
 function credit(p: PlayerEntity, acts: readonly string[], here: (node: NodeId | undefined) => boolean): void {
   for (const { tale, i, goal } of openGoals(p, 'war')) if (acts.includes(goal.act) && here(goal.node)) advance(p, tale.id, i);
 }
