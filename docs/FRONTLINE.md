@@ -143,7 +143,7 @@ The dungeons of the second world, and what they are to the war. Inside they run 
 
 **Whoever is inside has not gone.** The war, the troubles and the game master count him (`server/src/world/frontline/playing.ts`; a window left open for five minutes counts nowhere), and soldiers he has called wait before the door until their time is up. What the war does for whoever stands somewhere (a banner, a wagon) it does not do for him. What gear does by the tick (`gear/`: picked-up weapons, wear, rare things) `halls/part.ts` runs for every hall with somebody in it: whoever adds something there that belongs to the player adds it to that line as well.
 
-**What lies there** is `loot.ts` on the server: stuff, the land's rarest, now and then a finished thing, better for more people; and at the last of them the rare thing whose source is this hall (`gear/marks/stuff.ts`, `{ k: 'hall' }`), for five twice as often as for one. No patterns: those come with rank.
+**What lies there** is `loot.ts` on the server: stuff, the land's rarest, now and then a finished thing, better for more people; and at the last of them the rare thing whose source is this hall (`gear/marks/stuff.ts`, `{ k: 'hall' }`), for five twice as often as for one. No patterns: there are none to be had, whoever has the stuff may work it.
 
 **A new hall:** a table like `lamp.ts`, a line in `pieces.ts`, an entry in `list.ts`, and a rare thing with it as its source (a test asks for one). `WORLD=frontline npx tsx scripts/frontline/hall-doors.ts shore.2` finds ground for its door. War boards near it send people there by themselves (`tales/work.ts`: the gifts, and `quiet` for the second life).
 
@@ -163,6 +163,28 @@ Rules: what goes on is played in pieces that fade into each other, each where it
 
 **A further sound:** a recipe, a line in `bank.ts`, and `say(name, CARRIES.x, x, z)`. Then measure it: `/audio-preview.html?world=frontline&mode=war&scene=wave` plays a scene by the war's own rules through the real mixer (`bench.ts` has the scenes; `&fight=1` puts blows over it), `?mode=bank&names=war_horn` shows one alone. `packages/client/test/front-ears.test.ts` says what is heard when.
 
+## What one learns
+
+There is no level, no rank and no experience here, not in the rules, not on the page, not in a text (a test reads every text for the words). What somebody has done is counted by kind, and that is all there is: `shared/src/frontline/gear/did.ts`.
+
+| | where |
+|---|---|
+| The count, and the one call that adds to it: `did(zone, p, what, which?)`, once for everybody who had a part in it | `gear/did.ts` in shared and on the server; who calls it for the war, the halls, the bench and the country: `server/.../gear/doing.ts` |
+| Four abilities to begin with, and every other one of a class as a lesson: from a teacher, or come upon | `gear/learning.ts`: who, what he wants, how much of it; or the ways to it, any of which will do |
+| What the teachers say | `tales/shore/lessons.ts`; the quests are made of that list. Goals of theirs count through `act: 'did'` |
+| Points for talents: thirty-three things one tells of when one has done them for the first time, any fifteen of them | `gear/firsts.ts` |
+| How long it takes, reckoned, not measured | `gear/reckon.ts`, on `TAKES` in `did.ts`; `WORLD=frontline npx tsx scripts/frontline/learning.ts` prints it |
+| Whoever was here while there were ranks | migration 505 and `server/.../gear/before.ts`: he begins with the four, and what can still be read off him counts |
+| On the page | the book of abilities (P: who has it, where, how far one is), the page behind the talents (N), `client/src/ui/frontline/{whence,firsts,lesson}.ts` |
+
+Reckoned for one who goes for whatever is nearest: the first ability after 3.7 hours, all of them after 43 to 45, a point about every three and a half hours, the fifteenth after 54 to 56. Nobody has played that yet.
+
+Rules, held by `server/test/frontLearning.test.ts`: every ability of a class is one of the four or one lesson; every teacher lives at the portal; of the ways to what one comes upon one can always be gone alone; none of it needs a land that is won; no lists of single places, only kinds of things, so that a further land has all of it.
+
+**Something new that is worth telling:** a word in `Did`, how long it takes in `TAKES`, what one wears for it in `WEARS`, the call where it happens, and if it is to be a point a line in `FIRSTS`.
+
+**At the bench** nobody asks for a hand: whoever has the stuff may work it (the better half of it in a workshop only). Whoever has made three different things of a stuff knows it, and everything he makes of it from then on is one strength better (`KNOWS_STUFF`, `handFor` in `shared/src/crafts/make.ts`).
+
 ## Trying it out
 
 `npm run dev:embedded`, choose The Crossing, make a character. In the chat (dev commands):
@@ -181,7 +203,8 @@ Rules: what goes on is played in pieces that fade into each other, each where it
 | `/war alert 60`, `/war raid`, `/war wreck`, `/war attack 8 shore.1`, `/war goods 20`, `/war reset` | Alert of the land one stands in; raiders for a wagon; the wagon in sight is lost as soon as they are at it; a warband; goods; all from the beginning |
 | `/hall list`, `/hall goto`, `/hall in` | How it stands with the halls; before the door of the nearest one, or of `/hall goto lamp`; straight inside |
 | `/hall clear 2`, `/hall warm`, `/hall break`, `/hall mend` | As if two others had cleared it; at work again; broken; as on the first day |
-| `/rank 5`, `/kit`, `/arms` | A rank; the crude kit once more; a weapon off the battlefield lies before one |
+| `/learn 3`, `/firsts 5` | So many of one's lessons, 0 for none; so many things done for the first time, and a point for each. Without a number: all lessons |
+| `/kit`, `/arms` | The crude kit once more; a weapon off the battlefield lies before one |
 | `/marks 3` | Three of every rare thing, what it takes to fix them, and all there is to know of them |
 | `/war away 24` | What somebody reads who has been gone for so many hours |
 | `/speed 3`, `/fly`, `/god on`, `/heal` | As in the old world |
@@ -190,7 +213,7 @@ How it goes without commands: the outer camps of a node fall, its captain comes 
 
 **What a thing holds** (`gear/grown.ts`): every thing begins as the crude one the camp hands out for its place, which holds power and health and nothing else, and each strength above that only adds, by its cut and by the stuff on the way up (`ladderOf`). So nothing made or found takes a number away from whoever wore the crude one, nor from whoever wore the same thing of plainer stuff; `frontGear.test.ts` holds every pattern, cut and stuff to it. What the page says of a thing comes in this order (`gear/gain.ts`, `ui/logic/gain.ts`): "Strength 14, was 12", what one would notice in a fight, and the small numbers last. Things from before are brought up to it when their owner comes in (`gearOfToday`). Look at the windows without a server: `/ui-preview.html?world=frontline&scene=frontbench&pick=smith:ring`, `frontbag`, `frontloot`.
 
-Strength comes from gear, not from experience: everybody has the same body, and the number beside a name (12 to 19) is what he wears. Deeds bring ranks, and ranks bring abilities.
+Strength comes from gear, not from experience: everybody has the same body, and the number beside a name (12 to 19) is what he wears. What one can do is learned one by one ("What one learns").
 
 ## Lands, and one front through all of them
 
@@ -231,7 +254,7 @@ Strength is gear and ends at 19. What people look for beyond that are **marks**:
 | The rare thing it is made of, what people say of it, and its one source: an old beast, captains who fight in one way, somebody who comes with a tear or out of a ruin, a cache, a hall (`hallRares`; who gets it is the halls' affair) | `stuff.ts`; which old beast has what stands in its line in `goods/<land>.ts` (`has`) |
 | Who that is in the lands there are, by name | `where.ts`; it follows from the lists, nobody writes a name down |
 | Putting one on and taking it off: any bench, one rare thing and three of the best stuff; off again only the rare thing comes back, also when the piece is worn through | `server/src/world/frontline/gear/marks.ts` |
-| What somebody knows of them: told by people who have no work for him, and by boards, from rank 3 on, one an hour each; or he has it in his hands | the same; saved beside his mastery as `mark:<id>` 1 or 2 |
+| What somebody knows of them: told by people who have no work for him, and by boards, as soon as he has made something himself, one an hour each; or he has it in his hands | the same; saved beside his mastery as `mark:<id>` 1 or 2 |
 
 **None of them makes anybody stronger**, for the band of 40 to 50 % is for everything together. `WORLD=frontline npx tsx tests/bots/frontMarks.ts` lets somebody fight until he falls, with and without each, in four different fights. Best gear is 1.445 of the crude kit; with the strongest three marks (of all 105 trios, each class) at most 1.48 on average and 1.59 in the fight they suit. A lining halves one kind of harm for a third less harm done: in a fight of nothing else it is worth 1.05 to 1.07 alone, 0.8 everywhere else, so one changes into it; it is made for whoever holds a shield or heals. `packages/server/test/frontMarks.test.ts` holds them to it. **A further mark** is an entry in `list.ts` and one in `stuff.ts`, and a sign in `client/src/render/vfx/data/skills/marks.ts`.
 
