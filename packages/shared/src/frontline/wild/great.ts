@@ -35,8 +35,10 @@ export const GREAT_ONES: readonly GreatOne[] = [
     keeps: { warrior: ['greatsword', 'Carving Knife'], mage: ['staff', 'The Good Candlestick'], ranger: ['bow', 'Her Chair\'s Left Arm'] },
     draft: { name: 'The Ninth Guest', title: 'They Always Lay a Place for Her', kind: 'brute', body: 'wyrm', scale: 0.8, tint: ['#6a1f1c', 0.75], abilities: ['g_breath', 'g_front', 'g_fire_rain', 'g_ring', 'g_long_breath', 'g_call_drakes'], school: 'fire', hide: 'stone' } },
 ];
-/** For 5 to 10 people whose gear is as good as it is: four to six minutes. Nothing about it goes by how many there are (`crowd` is taken off). */
-const GREAT = { tough: 5.6, fierce: 0.54, leash: 70, back: 24 * 3_600_000 };
+/** What makes it more than a captain: so many times its health and its blows, on top of what `lordScale` gives it for the group that has come. */
+const GREAT = { tough: 2.6, fierce: 0.45, leash: 70, back: 24 * 3_600_000 };
+/** The fewest and the most it is made for: in between it goes by who has come (foes.ts `lordScale`), and beyond it does not. */
+export const GREAT_FOR = [5, 12] as const;
 export const greatId = (g: Pick<GreatOne, 'id'>): FrontFoeId => `front:great_${g.id}`;
 export const GREAT_FOES = Object.fromEntries(GREAT_ONES.map((g) => {
   const { crowd: _, ...e } = enemyFrom('cinderlands', greatId(g), { ...g.draft, rank: 'boss', level: 12, carries: 'none', tough: GREAT.tough, fierce: GREAT.fierce }); void _;

@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
-import { ENEMIES, REGIONS, regionAt, rollItem, type EnemyId, type ItemInstance, type Rng, type ServerMsg } from '@frontier/shared';
+import { ENEMIES, REGIONS, enemyStats, regionAt, rollItem, type EnemyId, type ItemInstance, type Rng, type ServerMsg } from '@frontier/shared';
 import type { Family } from '@frontier/shared/crafts';
-import { GREAT_ONES, TOP_STRENGTH, frontMaterial, greatAbout, greatId, greatOf, layTrail, type GreatOne, type WireGreat } from '@frontier/shared/frontline';
+import { GREAT_FOR, GREAT_ONES, TOP_STRENGTH, frontMaterial, greatAbout, greatId, greatOf, layTrail, lordScale, type GreatOne, type WireGreat } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { createEnemy, type EnemyEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity, rouse, type Zone } from '../../../sim/zone.ts';
@@ -45,6 +45,16 @@ function appear(zone: Zone, w: Walker): void {
   const to = w.trail[w.next]!, e = createEnemy(zone.nextId(), ENEMIES[greatId(w.g) as EnemyId], Math.min(TOP_STRENGTH + 1, Math.round((w.g.power + 20) / 10)), w.x, w.z, Math.atan2(to.x - w.x, to.z - w.z), 0, null, zone.collision);
   e.awakeUntil = Infinity; setOff(w, e); addEntity(zone, e); w.entity = e.id;
 }
+/** Metres round it within which somebody is its business. */
+const CROWD_M = 70;
+/** Made for five to ten: as tough as those who have come for it, and no less than for the fewest. As with whoever commands a place (war/lord.ts): who falls or leaves does not make it weaker. */
+function measure(zone: Zone, e: EnemyEntity): void {
+  let there = 0; for (const p of zone.players.values()) if (p.state !== 'dead' && Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z) < CROWD_M) there++;
+  const calm = e.threat.entries.size === 0, people = Math.max(GREAT_FOR[0], Math.min(GREAT_FOR[1], there));
+  if (e.measuredFor === people || (!calm && people < e.measuredFor)) return;
+  const k = lordScale(e.def.rank, people), s = enemyStats(e.def, e.level), share = calm ? 1 : e.hp / e.stats.maxHp;
+  e.stats = { ...s, maxHp: Math.round(s.maxHp * k.health), power: s.power * k.power }; e.hp = Math.max(1, share * e.stats.maxHp); e.measuredFor = people;
+}
 /** Once a second. */
 export function runGreat(zone: Zone): void {
   const h = greats.get(zone);
@@ -59,6 +69,7 @@ export function runGreat(zone: Zone): void {
     const t = greatAbout(w.g, now), e = w.entity === null ? undefined : zone.enemies.get(w.entity);
     if (e && e.state !== 'dead') {
       // Whoever has been near it and gone would leave it standing asleep.
+      measure(zone, e);
       if (e.awakeUntil !== Infinity) { if (e.awakeUntil < zone.now) rouse(zone, e); e.awakeUntil = Infinity; }
       // Where it is counts, not where it ought to be: a fight has led it off its way.
       w.x = e.move.x; w.z = e.move.z; if (e.march) { const done = Math.max(0, e.march.next - 1); if (done > 0) { w.next = (w.next + done) % w.trail.length; e.march.path = [e.march.path[done]!, ...e.march.path.slice(done + 1)]; e.march.next = 1; } if (e.march.arrived || e.march.path.length < 4) setOff(w, e); }
