@@ -50,6 +50,9 @@ const rag = (at: V3, w: number, l: number, yaw: number, paint: Paint, d: Detail,
 /** Wound round a pole. */
 const ring = (p: V3, w: number, h: number, n: number, r?: V3): Poly => xf(loft([{ y: -h / 2, r: w }, { y: h / 2, r: w }], { n, capTop: false, capBot: false }), { p, ...(r ? { r } : {}) });
 
+/** For whatever else is built in their way (wargateKit.ts). */
+export { BARK, BONE, CHALK, COAL, DARK, EMBER, HIDES, IVORY, LASH, OCHRE, POLE, SOOT, hides, pole, rag, ring, skull, tusk };
+
 // ── Where they live ─────────────────────────────────────────────────────────────
 /** A long hall. The hides sag between the poles; what one sees from the road are the poles, crossed, with whatever its people killed last on their ends. Front to +z. */
 export function hall(v: number, d: Detail): Prop {

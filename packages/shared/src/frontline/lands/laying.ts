@@ -1,17 +1,17 @@
-import { LAID, LAID_LANDS, LAID_SPOTS, LAID_WAYS, type LaidWay } from '../laid.ts';
+import { LAID, LAID_LANDS, LAID_NARROWS, LAID_PICKETS, LAID_SPOTS, LAID_WAYS, type LaidWay } from '../laid.ts';
 import type { PlaceKind } from '../places/types.ts';
-import { nodeId, type Good, type LandDef, type LandId, type NodeDef, type NodeId, type PlotDef, type Spot, type WayDef, type WildDef } from '../types.ts';
+import { nodeId, type Good, type LandDef, type LandId, type NarrowDef, type NodeDef, type NodeId, type PicketDef, type PlotDef, type Spot, type WayDef, type WildDef } from '../types.ts';
 
 /** From the map (laid.ts, made together with the lands) to the list of one land: where things are, which roads there are and which of them leave the land comes from there; what they are called and what they give is said in the list. */
 const spot = ([x, z, yaw]: readonly [number, number, number]): Spot => ({ x, z, yaw });
 /** `mark`: a kind of the building kit (realm/wonders/kinds.ts), `giant` or `portal`. */
 export interface Said { name: string; blurb: string; ring: NodeDef['ring']; good: Good; mark: string; /** What stood there before us (places/), and who commands it (foes.ts). */ place?: PlaceKind; lord?: string }
-/** Off the roads: its name on the map, what it is, and the number of the node it lies near. `yaw`: which way it looks. */
+/** Off the roads: its name on the map, what it is, and the number of the node it lies near. `yaw`: which way it looks; the mouth of a cave knows it from the map. */
 export type WildSaid = readonly [at: keyof typeof LAID_SPOTS, kind: WildDef['kind'], near: number, yaw?: number];
 /** Which number a place on the map has, and in which land. */
 const NODE_OF = new Map<string, NodeId>(Object.entries(LAID_LANDS).flatMap(([land, places]) => places.map((p, i) => [p, nodeId(land, i)] as const)));
 
-export interface LandSaid extends Omit<LandDef, 'nodes' | 'ways' | 'gates' | 'wilds' | 'wayside'> {
+export interface LandSaid extends Omit<LandDef, 'nodes' | 'ways' | 'gates' | 'wilds' | 'wayside' | 'pickets' | 'narrows'> {
   /** In the order of their numbers, one for every place of this land on the map. */ nodes: readonly Said[]; wilds: readonly WildSaid[];
   /** Halfway along a road, by the numbers of its ends, stands one thing from before the war that one remembers it by; for a gate the other end is its whole id. */ wayside: readonly (readonly [a: number, b: number | NodeId, kind: string, s?: number])[];
 }
@@ -20,17 +20,21 @@ export function land(s: LandSaid, seedOf: (n: number) => string = (n) => nodeId(
   const places: readonly (keyof typeof LAID)[] = LAID_LANDS[s.id as keyof typeof LAID_LANDS], mine = (id: LandId, w: LaidWay): boolean => NODE_OF.get(w.a)!.startsWith(`${id}.`), home = (w: LaidWay): boolean => NODE_OF.get(w.b)!.startsWith(`${s.id}.`);
   if (places?.length !== s.nodes.length) throw new Error(`${s.id}: ${s.nodes.length} nodes in its list, ${places?.length ?? 0} on the map`);
   const way = (w: LaidWay): WayDef => ({ a: NODE_OF.get(w.a)!, b: NODE_OF.get(w.b)!, points: w.points }), out = LAID_WAYS.filter((w) => mine(s.id, w));
+  const open = LAID_NARROWS.filter((q) => s.countries.some((c) => c.id === q.between[0]));
+  const posts = LAID_PICKETS.filter((p) => NODE_OF.get(p.near)!.startsWith(`${s.id}.`));
   return {
     ...s,
     nodes: s.nodes.map((q, n): NodeDef => {
       const l = LAID[places[n]!];
       return {
-        id: nodeId(s.id, n), seed: seedOf(n), name: q.name, blurb: q.blurb, x: l.x, z: l.z, r: l.r, ring: q.ring, good: q.good, ...(q.place ? { place: q.place } : {}), ...(q.lord ? { lord: q.lord } : {}), banner: spot(l.banner), captain: spot(l.captain), yard: spot(l.yard),
+        id: nodeId(s.id, n), seed: seedOf(n), name: q.name, blurb: q.blurb, x: l.x, z: l.z, r: l.r, ring: q.ring, good: q.good, ...(q.place ? { place: q.place } : {}), ...(q.lord ? { lord: q.lord } : {}), banner: spot(l.banner), captain: spot(l.captain), yard: spot(l.yard), ground: l.ground,
         camps: l.camps.map(([x, z, a, r]) => ({ x, z, yaw: a, r })), plots: l.plots.map(([k, x, z, a, w, d]): PlotDef => ({ kind: k, x, z, yaw: a, w, d })), landmark: { kind: q.mark, ...spot(l.mark) },
       };
     }),
     ways: out.filter(home).map(way), gates: out.filter((w) => !home(w)).map(way),
-    wilds: s.wilds.map(([at, kind, near, yaw = 0]): WildDef => { const [x, z, r] = LAID_SPOTS[at]; return { id: `w_${at}`, kind, near: nodeId(s.id, near), x, z, yaw, r }; }),
+    wilds: s.wilds.map(([at, kind, near, yaw = 0]): WildDef => { const [x, z, r, out]: readonly [x: number, z: number, r: number, yaw?: number] = LAID_SPOTS[at]; return { id: `w_${at}`, kind, near: nodeId(s.id, near), x, z, yaw: out ?? yaw, r }; }),
     wayside: s.wayside.map(([a, b, kind, k]) => ({ a: nodeId(s.id, a), b: typeof b === 'number' ? nodeId(s.id, b) : b, kind, ...(k === undefined ? {} : { s: k }) })),
+    ...(posts.length ? { pickets: posts.map((p, n): PicketDef => ({ id: `p_${n}`, x: p.x, z: p.z, yaw: p.yaw, r: p.r, near: NODE_OF.get(p.near)!, ...(p.way ? { way: [NODE_OF.get(p.way[0])!, NODE_OF.get(p.way[1])!] as const } : {}) })) } : {}),
+    ...(open.length ? { narrows: open.map(({ id, a, b, between, way: w }): NarrowDef => ({ id, a: { x: a[0], z: a[1] }, b: { x: b[0], z: b[1] }, between, ...(w ? { way: [NODE_OF.get(w[0])!, NODE_OF.get(w[1])!] as const } : {}) })) } : {}),
   };
 }

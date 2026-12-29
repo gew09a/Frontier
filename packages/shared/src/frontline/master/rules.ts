@@ -91,7 +91,7 @@ export function objections({ plan, war: w, trouble: q, council: c }: Table, o: O
       break;
     }
     case 'raid': if (!ours(o.node)) no(`No wagon of ours goes to ${name(o.node)}.`); if (o.hours > MASTER.raid.hours) no(`At most ${MASTER.raid.hours} hours.`); if (!linksOf(plan, o.node).some((l) => w.nodes[l.to].phase === 'enemy' || linksOf(plan, l.to).some((k) => w.nodes[k.to].phase === 'enemy'))) no(`Nobody of theirs is near the roads of ${name(o.node)}.`); break;
-    case 'rift': { const p = wildOf(plan, o.place); if (!p) no(`There is no ground called ${o.place}.`); else if (!openings(plan, w, q).some((x) => x.kind === 'rift' && x.place.id === o.place)) no(p.kind !== 'rift' ? 'The air does not tear there.' : ours(p.near) ? 'There is one already, or the ground has not come to rest.' : `${name(p.near)} is not ours: behind the lines means behind ours.`); break; }
+    case 'rift': { const p = wildOf(plan, o.place); if (!p) no(`There is no ground called ${o.place}.`); else if (!openings(plan, w, q).some((x) => x.kind === 'rift' && x.place.id === o.place)) no(p.kind !== 'rift' ? 'Their singers have no ground for a gate there.' : ours(p.near) ? 'There is one already, or the ground has not come to rest.' : `${name(p.near)} is not ours: behind the lines means behind ours.`); break; }
     case 'rumour': {
       if (!o.text.trim()) no('A rumour wants words.'); if (o.text.length > MASTER.words) no(`At most ${MASTER.words} letters.`);
       const b = o.bounty; if (b && (b.pieces < MASTER.bounty.pieces[0] || b.pieces > MASTER.bounty.pieces[1])) no(`A bounty is ${MASTER.bounty.pieces[0]} to ${MASTER.bounty.pieces[1]} pieces of stuff.`); if (b && (b.hours <= 0 || b.hours > MASTER.bounty.hours)) no(`A bounty stands for ${MASTER.bounty.hours} hours at most.`);
@@ -115,7 +115,7 @@ export function saidOf(plan: FrontPlan, o: Order): string {
     case 'siege': return `${o.men} men march from ${n(o.from)} on ${n(o.to)}, all at once.`;
     case 'night': return `In ${o.inHours} hours ${o.men} men come from ${n(o.from)} for ${n(o.to)}, whether anybody is on or not. Everybody is told now. If it falls, buildings are damaged, and goods and gear in store are safe.`;
     case 'raid': return `For ${o.hours} hours more than twice as many wagons to and from ${n(o.node)} are robbed.`;
-    case 'rift': { const p = wildOf(plan, o.place); return p ? `The air tears near ${n(p.near)}, at ${Math.round(troubleSpot(plan, { place: p.id }).x)}, ${Math.round(p.z)}.` : `The air tears at ${o.place}.`; }
+    case 'rift': { const p = wildOf(plan, o.place); return p ? `Their singers raise a war gate near ${n(p.near)}, at ${Math.round(troubleSpot(plan, { place: p.id }).x)}, ${Math.round(p.z)}.` : `Their singers raise a war gate at ${o.place}.`; }
     case 'rumour': return `Everybody hears: "${o.text}"${o.bounty ? ` And for ${o.bounty.hours} hours ${o.bounty.pieces} pieces of good stuff, once for each, for ${BOUNTY_WORDS[o.bounty.for]}.` : ''}`;
   }
 }

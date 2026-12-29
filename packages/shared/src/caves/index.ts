@@ -31,10 +31,16 @@ export interface CaveLife {
 }
 
 /** One that has been worked out. */
-export interface Cave { readonly def: CaveDef; readonly sheet: CaveSheet; readonly room: Float32Array; readonly mouths: readonly Mouth[]; readonly colliders: readonly Collider[] }
+export interface Cave { /** Where it is not looked for outside of; left out: ask its sheet. */ readonly box?: Bounds; readonly def: CaveDef; readonly sheet: CaveSheet; readonly room: Float32Array; readonly mouths: readonly Mouth[]; readonly colliders: readonly Collider[] }
 export function digCave(def: CaveDef, land: (x: number, z: number) => number): Cave {
   const { shape, mouths, colliders = [] } = def.plan(land), sheet = bakeCave(shape);
   return { def, sheet, room: bakeRoom(sheet), mouths, colliders };
+}
+/** The same, but worked out only when somebody first asks for its floor: a land with ten caves would let everybody wait for all of them. `box` says before that where it can be at all. */
+export function digLater(def: CaveDef, land: (x: number, z: number) => number): Cave {
+  const { shape, mouths, colliders = [] } = def.plan(land), all = shape.arms.flat(), wide = (i: 0 | 1, by: 1 | -1): number => all.reduce((m, q) => Math[by > 0 ? 'max' : 'min'](m, q[i] + by * q[3]), -by * Infinity) + by * 8;
+  let sheet: CaveSheet | null = null, room: Float32Array | null = null;
+  return { def, mouths, colliders, box: { minX: wide(0, -1), maxX: wide(0, 1), minZ: wide(1, -1), maxZ: wide(1, 1) }, get sheet() { return sheet ??= bakeCave(shape); }, get room() { return room ??= bakeRoom(this.sheet); } };
 }
 
 const smooth = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
@@ -82,7 +88,7 @@ export function createUnderland(caves: readonly Cave[], land: (x: number, z: num
     }
     return null;
   };
-  const find = (tx: number, z: number, sheet: number): Cave | null => { const list = on[sheet]; if (list) for (const c of list) if (holdsCave(c.sheet, tx, z)) return c; return null; };
+  const find = (tx: number, z: number, sheet: number): Cave | null => { const list = on[sheet]; if (list) for (const c of list) if (!(c.box && (tx < c.box.minX || tx > c.box.maxX || z < c.box.minZ || z > c.box.maxZ)) && holdsCave(c.sheet, tx, z)) return c; return null; };
   const ofMouth = new Map(caves.flatMap((c) => c.mouths.map((m) => [m, c] as const)));
   /** Out in the open before one of its mouths. */
   const outside = (c: Cave, tx: number, z: number): boolean => c.mouths.some((q) => q.from === 0 && before(q, tx, z));

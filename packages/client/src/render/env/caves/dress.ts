@@ -1,4 +1,5 @@
-import { HEART, POOL } from '@frontier/shared';
+import { AT_HOME, HEART, POOL, contHeight, type CaveDef } from '@frontier/shared';
+import { delveLong, type DelveDef } from '@frontier/shared/frontline';
 import type { Prop } from '../kit/prop.ts';
 import { bench, cups, flintHeap, frame, hurdle, litter, picks, roots, rubble, rush, rushWall, scythe, trough } from './pieces.ts';
 
@@ -48,3 +49,30 @@ const UNDERFOLD: Dress = {
 };
 export const DRESS: Readonly<Record<string, Dress>> = { underfold: UNDERFOLD };
 export const BARE: Dress = { things: [], rays: [], pools: [], beams: [] };
+
+/**
+ * One of the second world, which nobody has laid by hand (shared/src/frontline/wild/caves.ts): a light wherever the way goes on and none in the blind
+ * passage, stones that have come down, what hangs from the turf over the mouth, and in the last room what somebody sits on.
+ */
+function dressOf(d: DelveDef): Dress {
+  const p = d.plan(contHeight), { rooms, line } = p, n = line.length, things: Stood[] = [], seed = Math.round(delveLong(p) * 7) % 40;
+  const m = p.mouths[0]!, s = Math.sin(m.yaw), c = Math.cos(m.yaw), fwd = (a: number, b = 0): { x: number; z: number } => ({ x: m.x + s * a + c * b, z: m.z + c * a - s * b });
+  things.push({ make: () => roots(seed % 5), ...fwd(1.6), hang: true }, { make: () => roots(seed % 5 + 1), ...fwd(2.8, 0.8), hang: true }, { make: () => rubble(seed), ...fwd(5, 1.4), aside: true });
+  line.forEach(([x, z], i) => {
+    if (i < 1) return;
+    things.push(i % 3 === 2 ? pinned(x, z, Math.atan2(line[Math.min(n - 1, i + 1)]![0] - x, line[Math.min(n - 1, i + 1)]![1] - z) + Math.PI / 2, seed + i) : lit(x, z, seed + i));
+    const q = line[i + 1]; if (q && Math.hypot(q[0] - x, q[1] - z) > 9) things.push(lit((x + q[0]) / 2, (z + q[1]) / 2, seed + 20 + i));
+  });
+  for (const [i, r] of [rooms.first, rooms.second, rooms.heart].entries()) {
+    for (let k = 0; k < 2 + i; k++) { const a = 1.1 + i + (k * Math.PI * 2) / (2 + i); things.push(lit(r.x + Math.sin(a) * r.r * 0.75, r.z + Math.cos(a) * r.r * 0.75, seed + 30 + i * 4 + k)); }
+    things.push({ make: () => rubble(seed + i), x: r.x + Math.sin(i + 2.6) * r.r * 0.8, z: r.z + Math.cos(i + 2.6) * r.r * 0.8, aside: true }, { make: () => litter(seed + i), x: r.x + Math.sin(i * 2 + 0.4) * r.r * 0.4, z: r.z + Math.cos(i * 2 + 0.4) * r.r * 0.4 });
+  }
+  const { heart, side, second } = rooms;
+  things.push({ make: () => flintHeap(seed), x: heart.x + s * heart.r * 0.55, z: heart.z + c * heart.r * 0.55 }, { make: () => flintHeap(seed + 1), x: heart.x + s * heart.r * 0.5 + c * 1.5, z: heart.z + c * heart.r * 0.5 - s * 1.5 }, low(heart.x + s * heart.r * 0.35 - c, heart.z + c * heart.r * 0.35 + s, seed), low(heart.x + s * heart.r * 0.35 + c * 2.2, heart.z + c * heart.r * 0.35 - s * 2.2, seed + 1), { make: () => picks(seed), x: side.x, z: side.z, yaw: seed }, { make: () => rubble(seed + 7), x: side.x + 1, z: side.z + 1.2, aside: true });
+  return { things, rays: [{ x: second.x, z: second.z, s: 1.05 }], pools: p.pool ? [{ id: 'still', x: p.pool.x, z: p.pool.z, r: p.pool.r + 2.4, under: p.pool.under }] : [], beams: [] };
+}
+const laid = new WeakMap<CaveDef, Dress>();
+export function dressFor(d: CaveDef): Dress {
+  if (AT_HOME) return DRESS[d.id] ?? BARE;
+  let q = laid.get(d); if (!q) laid.set(d, q = dressOf(d as DelveDef)); return q;
+}

@@ -41,8 +41,8 @@ They run by the code of the Aldermark (`server/src/world/vale/tales.ts`, `realm/
 |---|---|
 | One land: who has a name there, what they want, in their words | a folder like `shore/`, one `LandBook`, a line in `index.ts`. The ids of its nodes stand in `shore/nodes.ts` and nowhere else |
 | From theirs to ours, for every node of every land | `chain.ts`: somebody sends one there, camps, captain and banner, wagons, a wall, and what comes out when the army has gone. Words of a node's own in the book (`words`), else those for its kind of place (`common/places.ts`), else those for everywhere (`common/chain.ts`). Nobody written down: a lookout and a steward are made up |
-| War boards | `work.ts`: templates (tears, dens and ruins beside a place among them, under the names of `incidents/names.ts`), and for each a reason why it hangs there just now (`REASON`); three at a time, others every hour. Words in `common/notices.ts` |
-| One quest for each thing one can do besides fighting, or would walk past: horn, goods, building, spare gear, workshop, hall, tear, cache, old beast, mark | `shore/firsts.ts`. A new thing to do in the game wants one there |
+| War boards | `work.ts`: templates (war gates, dens and ruins beside a place among them, under the names of `incidents/names.ts`), and for each a reason why it hangs there just now (`REASON`); three at a time, others every hour. Words in `common/notices.ts` |
+| One quest for each thing one can do besides fighting, or would walk past: horn, goods, building, spare gear, workshop, hall, war gate, cache, old beast, mark | `shore/firsts.ts`. A new thing to do in the game wants one there |
 | What leads on after the sixth page: the captain's white map | `shore/thread.ts`. No numbers, nobody has to; each piece asks only how the war stands (`ours`, `least`, `theirs`), and where there is a choice any of them will do (`or`, `mark`, `ends`) |
 | How the war goes, in what people say when nobody wants anything of them | `mood.ts`: `lost`, `won`, `far`, `begun`, read off the land alone; whoever has `says` in his row speaks of it, with the name of the place, once before anything else. The camp at the portal is `shore/camp.ts` |
 | When a quest is told, what the land has done of it already, when it is over | `told.ts`, pure; it is handed how things stand (`view.ts`, the same on both sides of the wire) |
@@ -153,10 +153,10 @@ The dungeons of the second world, and what they are to the war. Inside they run 
 
 | | where |
 |---|---|
-| Every sound, its level and how many takes | `bank.ts`; how it is made in `war.recipes.ts` (horns, bell, banner, drums, wagons) and `place.recipes.ts` (hands, tears, portal, gate, people, the land). That helper reads both: import nothing there but `dsp.ts` and other recipes |
+| Every sound, its level and how many takes | `bank.ts`; how it is made in `war.recipes.ts` (horns, bell, banner, drums, wagons) and `place.recipes.ts` (hands, war gates, portal, the ward in a gate, people, the land). That helper reads both: import nothing there but `dsp.ts` and other recipes |
 | How far something carries | `CARRIES` in `far.ts`. A blow ends at 60 m; whoever is further off is played from near by in the same direction, duller and as quiet as is said there |
 | What has happened and what is heard of it | `news.ts`, `index.ts`: horn and answer, bell, banner, drums before a wave, a place taken, held or lost, a camp down, the ward in a gate |
-| What goes on | `road.ts` wagons, columns, thieves; `hands.ts` yards and plots; `torn.ts` tears and the portal; `places.ts` who lives there, by kind of place, by day and night, and the land by its biome |
+| What goes on | `road.ts` wagons, columns, thieves; `hands.ts` yards and plots; `gates.ts` the drums of a war gate, `torn.ts` the portal; `places.ts` who lives there, by kind of place, by day and night, and the land by its biome |
 | Whoever swings a hammer | `work.ts`: at wood, stone, iron or a bell; in bouts when he is further off |
 
 Rules: what goes on is played in pieces that fade into each other, each where its source is by then, never as a loop. News of a far place is nearly silent. While somebody fights, villages say nothing and the rest steps back. A further land needs no word here: kinds of place and biomes say it all.
@@ -251,7 +251,7 @@ Strength is gear and ends at 19. What people look for beyond that are **marks**:
 | | where |
 |---|---|
 | What each does and what it costs (a weapon says how one strikes, a chest how one is struck, boots how one moves; a lining is worn on three pieces and halves one kind of harm) | `list.ts`; a mark is data in the words of the talents (`TalentMod`), for each class |
-| The rare thing it is made of, what people say of it, and its one source: an old beast, captains who fight in one way, somebody who comes with a tear or out of a ruin, a cache, a hall (`hallRares`; who gets it is the halls' affair) | `stuff.ts`; which old beast has what stands in its line in `goods/<land>.ts` (`has`) |
+| The rare thing it is made of, what people say of it, and its one source: an old beast, captains who fight in one way, somebody who comes out of a war gate or a ruin, a cache, a hall (`hallRares`; who gets it is the halls' affair) | `stuff.ts`; which old beast has what stands in its line in `goods/<land>.ts` (`has`) |
 | Who that is in the lands there are, by name | `where.ts`; it follows from the lists, nobody writes a name down |
 | Putting one on and taking it off: any bench, one rare thing and three of the best stuff; off again only the rare thing comes back, also when the piece is worn through | `server/src/world/frontline/gear/marks.ts` |
 | What somebody knows of them: told by people who have no work for him, and by boards, as soon as he has made something himself, one an hour each; or he has it in his hands | the same; saved beside his mastery as `mark:<id>` 1 or 2 |
@@ -266,9 +266,13 @@ Something begins at a place of the wild beside a place of ours, does something w
 
 | Kind | Where, when | Left alone | How it ends |
 |---|---|---|---|
-| `rift`, a tear | rift ground beside a place of ours | after an hour as high as a house, and the watch gets fewer; 35 minutes later an open door: it comes at the banner beside it from behind every half hour, and that place counts as the front | three posts hold it open; whoever hits one has company until it is down or he lets go of it: eight seconds after the last blow nobody else comes and he gets his breath back, for forty the post stays as it is. Breath between two posts, none at the open door |
+| `rift`, a war gate | their singers' ground beside a place of ours | made for 3; after an hour it is as high as a house, there are huts round it and the watch gets fewer: for 5; 35 minutes later there is a road through it: it comes at the banner beside it from behind every half hour, and that place counts as the front: for 10 | three drums hold it open; whoever goes for one has the next squad out of the gate on his hands until it bursts or he lets go of it: eight seconds after the last blow nobody else comes and he gets his breath back, for forty the drum stays as it is. Breath between two drums, none at the last stage |
 | `den` | a den beside a place of ours | eats from the stores, goes by itself after 100 minutes | the old beast of the country is down |
 | `ruin` | a ruin beside a place at peace | after 70 minutes the dead walk and take the watch, never the last two | the sleepers are down, later whoever woke them, too |
+
+**A war gate** is the Vhar's own doing and nothing of what we ran from: tusks, laced hides, chalk, fire, no violet anywhere. The word `rift` is only its id, in saves and in the plan. What stands there is `incidents/gate.ts`, asked by the server (`buildOn`) and the page (`game/troubleGround.ts`) alike; the model and the drums `render/frontline/wargateKit.ts`, the smoke in it `wargates.ts`, a drum with its drummer `wear/drummer.ts`. Whoever comes out is of the ranks every camp has (`foes.ts`), in squads, in rows of three through the middle. To look at one: `/preview.html?mode=continent&world=frontline&wargate=0,2&ahead=30&hero=0` (which ground, stage, `,1` for one drum left).
+
+**Made for a group.** A stage says for how many (`people`); who is there moves the squads and the thickness of a drum between four fifths and one and a quarter (`forThem`), nothing else does.
 
 Its clock is hours of play: with nobody on nothing begins, grows or hurts. How often by how many are on: `TROUBLE_PACE`. **A further kind** is an entry in `kinds.ts` (and a draft in `foes.ts`, a paragraph in `words.ts`); **a land gets trouble** by having `rift`, `den` or `ruin` among its `wilds`. `tests/bots/frontTrouble.ts` says how long each takes.
 
@@ -279,9 +283,41 @@ An **ancient cache** (`wilds`, `cache`) is five stones one has to jump up by, la
 | `/trouble open rift`, `/trouble open rift 2`, `den`, `ruin` | On the nearest ground for it, at that stage |
 | `/trouble goto`, `list`, `grow`, `breach`, `end`, `soon` | There; what there is; the next stage; it does what it does now (nobody may stand there); gone; the next one by itself |
 
+## The country lives
+
+Whatever lives between the places and belongs to nobody. Nothing of it is set down on a map: it follows from the kind of country, the hour, the way one has come from the portal and whose ground it is, so a land drawn tomorrow has it on the first day. The rules are in `shared/src/frontline/wild/`, the flesh in `server/src/world/frontline/wild/` (one line in `parts.ts`), the map in `client/src/ui/frontline/great.ts`.
+
+| | |
+|---|---|
+| **Kinds** | `kinds.ts`: a line each, some hundred. A line says what body, how large, what colour, in which natures, by day or by night, and its way: `herd`, `pack`, `swarm`, `flock`, `lone`, `ambush`, `water`, `stones`, `giant`, `back`. Ids stay for ever, `front:wild_<id>` |
+| **Natures** | `natures.ts`: eleven countries have one each; any other goes by what grows on the spot. A patch of marsh, old wood, ash or snow is what it is in any country |
+| **Where** | `country.ts`: squares of 116 m, four of them for herd and hunters, many small ones, few large ones, and something odd. The same square has the same life for everybody; by night it is asked again, with other kinds. `ground.ts` keeps it off places, roads, the portal and steep or deep ground |
+| **How strong** | `wildPower`: by the way from the portal between the least and the most the country itself allows, a little up and down from one stretch to the next. Below 97 there are no packs and no large ones: whoever has just arrived hunts there |
+| **For how many** | A single one is for one, a pack for two or three, a great one for five to ten |
+| **Secured ground** | Belongs to the beasts again: in nearly half of the squares a herd or a swarm more, and in a third something of the way `back`, that was gone while there was war and carries more |
+
+It costs a server what the cells near people cost (`sim/regions.ts`), 0.6 ms for a cell asked once. A cell changes its look (night, whose ground) only while nobody is within 78 m of it. `scripts/frontline/wild-count.ts` counts what one would see within 120 m from so many points of a land: **10 to 20 nearly everywhere is the measure**; on 29 December 21 in the middle, ten or more at 94 of 100 points, by day and by night.
+
+**The great ones** (`great.ts`): six, each with a body nobody else has, a way round of two to four kilometres through its countries that is worked out of the land when a server starts (`trails.ts`, a bite at a time; `scripts/frontline/trails.ts` says whether each has one), two hours about and then an hour gone. Everybody hears when one comes up and when one has fallen, and the map says roughly where. Whoever had a part in it gets the best stuff there is, and one in seven a thing with a name that comes from nowhere else.
+
+**Caves** (`caves.ts`, `delves.ts`): every `wilds` entry of kind `cave` is one. Its mouth is looked for from that spot into the rock, up to 48 m on and 32 m aside, facing it: where one walks up on the level and the ground then goes up by three metres within two. Behind it lie three or four rooms in one of four plans, some hundred metres, and at the end somebody who is made for one, two or three, by the power of the country. What he sits on is there again after eight hours, for each person. They lie on the sheet under the land (docs/CAVES.md): one walks in, there is no door and no loading. `scripts/frontline/cave-check.ts` says where each mouth has come to lie and which bank is too low; `frontWild.test.ts` walks into every one with the keys.
+
+**A camp of one's own** (`camp.ts`): everybody has the kit in his bag from the first minute; six hides and four pieces of timber each time, anywhere away from places, roads and the portal. F at the fire roasts meat, or puts it out; one has one's breath back beside it, one wakes there after falling nearby. The light keeps small things off and by night, more often than not, brings a large one. Four hours, one for each person; a server that starts again has forgotten it.
+
+**What they carry** (`takings.ts`): hides by step of the country (what everybody makes gear of), meat and bone. Meat is food at a fire, and food for the stores of a place; bone makes horns there.
+
+| Type | What happens |
+|---|---|
+| `/hour 23` | It is that hour, for everybody on this server |
+| `/great`, `/great 3` | Who is about and where; before the third one, awake |
+| `/camp`, `/camp 1` | One with everything it takes; and whoever would come to see the fire comes now |
+| `/cave`, `/cave 2`, `/cave 12` | Which there are; before the mouth of the second; in the middle of it |
+
+**A further kind** is a line in `kinds.ts`; **a further great one** an entry in `great.ts` (a body, countries, words, three things that keep its name); **a further cave** a `wilds` entry in a land. How the fights go: `tests/bots/frontWild.ts`.
+
 ## The game master
 
-`shared/src/frontline/master/`, `server/src/world/frontline/master/`. He looks at sums and places (`snapshotOf`: no names, no accounts, no chat) and proposes one of seven orders: a warlord's aim, a lieutenant with a warband, a raid on the supply, a tear, a counter-siege, a night attack, a rumour with or without a bounty. `objections` says in plain sentences what speaks against one; the limits are in `limits.ts`. Men come out of the troops of the place they set out from, walk, and are missing there.
+`shared/src/frontline/master/`, `server/src/world/frontline/master/`. He looks at sums and places (`snapshotOf`: no names, no accounts, no chat) and proposes one of seven orders: a warlord's aim, a lieutenant with a warband, a raid on the supply, a war gate, a counter-siege, a night attack, a rumour with or without a bounty. `objections` says in plain sentences what speaks against one; the limits are in `limits.ts`. Men come out of the troops of the place they set out from, walk, and are missing there.
 
 **Nothing changes the war before a person has said yes.** A proposal is a row in `front_orders`. The owner's desk (`/admin.html`, The Crossing) shows it with what it will do; `yes` has to name the very order the person has seen, checks once more, and only then `carry.ts` does it, by the war's own deeds. The desk talks to the first server, which has checked the admin token, and that one asks the second over the line between the two processes: the second world has no admin door of its own.
 

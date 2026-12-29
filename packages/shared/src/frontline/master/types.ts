@@ -10,7 +10,7 @@ export type Order =
   /** Whoever commands at `from` has set his mind on `at`. */ | { type: 'aim'; from: NodeId; at: NodeId; hours: number }
   /** Somebody with a name, and men out of the place he sets out from. */ | { type: 'lieutenant'; who: string; from: NodeId; to: NodeId; men: number }
   /** More robbers on every road to and from this place. */ | { type: 'raid'; node: NodeId; hours: number }
-  /** At a place of the wild where one can open. */ | { type: 'rift'; place: string }
+  /** A war gate, at a place of the wild where one can be raised. */ | { type: 'rift'; place: string }
   /** For what we have taken: many at once. */ | { type: 'siege'; from: NodeId; to: NodeId; men: number }
   /** The only one that can take a place while nobody is on. Everybody hears of it at least four hours before. */ | { type: 'night'; from: NodeId; to: NodeId; men: number; inHours: number }
   /** What people say, and perhaps what somebody pays for. */ | { type: 'rumour'; node: NodeId; text: string; bounty: Bounty | null };
@@ -47,7 +47,7 @@ export interface WireWarning { node: NodeId; kind: 'night' | 'bounty'; text: str
 export type CouncilServerMsg = { t: 'council'; list: WireWarning[] };
 /** An order as the owner's desk shows it: what it says, what speaks against it now, and where it is. */
 export interface CouncilRow extends OrderRecord { said: string; objections: string[]; place: string | null }
-/** Everything on the desk of this world. What there is to choose from: who could send how many, places of ours, grounds for a tear, names. */
+/** Everything on the desk of this world. What there is to choose from: who could send how many, places of ours, grounds for a war gate, names. */
 export interface CouncilView {
   snapshot: WarSnapshot; orders: CouncilRow[];
   means: { id: NodeId; name: string; can: number }[]; ours: { id: NodeId; name: string }[]; grounds: { id: string; near: string }[]; lieutenants: { id: string; name: string }[];

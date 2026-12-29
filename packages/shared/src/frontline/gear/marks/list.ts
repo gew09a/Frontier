@@ -40,7 +40,7 @@ const SPILL = { share: 0.32, less: 0.13 }, MERCY = { more: 0.3, less: 0.13 }, ON
 const WEIGHT = 0.1, RING = 0.05, NAIL = 0.06;
 /** What has to be added to come out this much above what it was, when everything else has become less. */
 const over = (more: number, less: number): number => (1 + more) / (1 - less) - 1;
-/** What a lining takes off is much, and so is what it costs, or whoever wears one in a tear would be twice what he is. What comes through a tear does nothing else, so that one costs more. */
+/** What a lining takes off is much, and so is what it costs, or whoever wears one where it counts would be twice what he is. What gets up from under the stones does nothing else, so that one costs more. */
 const LINE = { off: [0, 0.14, 0.3, 0.5] } as const;
 const at = (n: number): 0 | 1 | 2 | 3 => Math.max(0, Math.min(LINED, Math.round(n))) as 0 | 1 | 2 | 3;
 const lining = (id: string, name: string, of: string, tint: string, what: string, mod: 'takenFire' | 'takenShadow', less: number): MarkDef => ({
@@ -100,7 +100,7 @@ export const MARK_LIST: readonly MarkDef[] = [
     mods: (c) => [self({ dodge: 0.07 }), proc({ on: 'dodge', chance: 1, everyMs: 500, then: [{ t: 'cooldown', of: [LEAP[c][0]], ms: 3000 }] }), stats({ armor: -0.34 })] }),
   // ── What one is lined with ──
   lining('ash_lining', 'Ash Lining', 'singers_ash', '#ff8a3c', 'Fire', 'takenFire', 0.11),
-  lining('night_lining', 'Night Lining', 'eaten_light', '#8a6cff', 'What comes through the tears', 'takenShadow', 0.12),
+  lining('night_lining', 'Night Lining', 'eaten_light', '#8a6cff', 'What comes from under the stones', 'takenShadow', 0.12),
 ];
 const BLOOD: Readonly<Record<ClassId, { hurt: number; less: number }>> = { warrior: { hurt: 4, less: 0 }, mage: { hurt: 3, less: 1 }, ranger: { hurt: 4, less: 2.5 } };
 

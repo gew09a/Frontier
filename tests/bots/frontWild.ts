@@ -1,29 +1,22 @@
-import { CLASS_IDS, ENEMIES, type EnemyDef } from '@frontier/shared';
-import { WILD_KINDS } from '@frontier/shared/frontline';
-import { createArena, emptyField } from './arena.ts';
-import { wear } from './frontGear.ts';
-import { EVERYDAY, playGreedy } from './greedy.ts';
+import { CLASS_IDS } from '@frontier/shared';
+import { ENEMIES, type EnemyId } from '@frontier/shared';
+import { GREAT_ONES, WILD_KINDS, greatId } from '@frontier/shared/frontline';
+import { fight, groupOf, party, type Foe, type Result } from './frontPower.ts';
 
 /**
- * What it costs one person to meet a group of what lives in the country, everybody of it at once, in gear as strong as it is (and in crude gear beside
- * the portal). WORLD=frontline npx tsx tests/bots/frontWild.ts [strength=12,14,16] [ids or ways] [runs=6]
+ * What it costs to meet what lives in the country, a whole group of it at once, in gear as strong as it is: people as they are, one good, one new, one
+ * who never steps aside (frontPower.ts). For one all three trades in turn; several are a party with a shield and somebody who mends.
+ *   WORLD=frontline npx tsx tests/bots/frontWild.ts [power=110,140] [ids, ways, great, cave, last1..last3] [runs=6] [people=1]
  */
-const levels = (process.argv[2] ?? '12,15').split(',').map(Number), only = (process.argv[3] ?? '').split(',').filter(Boolean), runs = Number(process.argv[4] ?? 6);
-const mean = (v: readonly number[]): number => (v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN);
-for (const k of WILD_KINDS) {
+const powers = (process.argv[2] ?? '110,140').split(',').map(Number), only = (process.argv[3] ?? '').split(',').filter(Boolean), runs = Number(process.argv[4] ?? 6), people = Number(process.argv[5] ?? 1);
+interface Kind { id: string; enemy: string; way: string; n: readonly [number, number]; mild: boolean }
+const own: Kind[] = Object.keys(ENEMIES).filter((id) => id.startsWith('front:cave_')).map((enemy) => ({ id: enemy.slice(6), enemy, way: enemy.includes('_last') ? `last${enemy.at(-1)}` : 'cave', n: [1, 1], mild: false })), great: Kind[] = GREAT_ONES.map((g) => ({ id: `great_${g.id}`, enemy: greatId(g), way: 'great', n: [1, 1], mild: false }));
+const rankFor = (power: number): number => (power <= 110 ? 1 : power <= 125 ? 3 : power <= 140 ? 6 : power <= 155 ? 11 : 16);
+const show = (r: Result & { down?: number }): string => (r.wins === 0 ? `falls after ${r.lasts.toFixed(0)} s` : `${Math.round(r.wins * 100)}% ${r.seconds.toFixed(0)} s, ${Math.round(r.left * 100)}% left${r.down ? `, ${r.down.toFixed(1)} down` : ''}`).padEnd(24);
+for (const k of only.length ? [...WILD_KINDS, ...own, ...great] : WILD_KINDS) {
   if (only.length && !only.includes(k.id) && !only.includes(k.way)) continue;
-  const def = ENEMIES[k.enemy as never] as EnemyDef, n = k.mild ? 1 : Math.round((k.n[0] + k.n[1]) / 2); let line = `${k.way.padEnd(7)}${def.name.padEnd(18)}x${n} `;
-  for (const level of levels) for (const c of CLASS_IDS) {
-    const secs: number[] = [], left: number[] = []; let won = 0;
-    for (let seed = 1; seed <= runs; seed++) {
-      const spawns = Array.from({ length: n }, (_, i) => ({ enemy: def.id, x: Math.sin(i * 2.4) * 2.4 * Math.sqrt(i), z: Math.cos(i * 2.4) * 2.4 * Math.sqrt(i), roam: 0, respawnMs: 1e9, level, camp: 1 }));
-      const a = createArena(emptyField(spawns as never), seed), s = a.join(c, 0, c === 'warrior' ? 9 : 17); wear(s.p, { name: '', level, rank: Math.max(1, (level - 12) * 3) });
-      const all = [...a.zone.enemies.values()]; let e = all[0]!; const from = a.now;
-      a.run(150_000, () => { if (e.state === 'dead') e = all.filter((q) => q.state !== 'dead').sort((p, q) => Math.hypot(p.move.x - s.p.move.x, p.move.z - s.p.move.z) - Math.hypot(q.move.x - s.p.move.x, q.move.z - s.p.move.z))[0] ?? e; playGreedy(a, s, e, 1, EVERYDAY); return s.p.state === 'dead' || all.every((q) => q.state === 'dead'); });
-      if (all.every((q) => q.state === 'dead')) { won++; left.push(s.p.hp / s.p.stats.maxHp); } secs.push((a.now - from) / 1000);
-    }
-    line += ` ${c.slice(0, 3)}${level}: ${won === runs ? 'wins ' : won === 0 ? 'DIES ' : `${won}/${runs}  `}${mean(secs).toFixed(0).padStart(3)}s ${won ? String(Math.round(mean(left) * 100)).padStart(3) : '  0'}%`;
-  }
+  const n = k.mild ? 1 : Math.round((k.n[0] + k.n[1]) / 2), foes = (power: number): Foe[] => Array.from({ length: n }, () => ({ id: k.enemy as EnemyId, power })); let line = `${k.way.padEnd(7)}${ENEMIES[k.enemy as EnemyId].name.padEnd(22)}x${n} `;
+  for (const power of powers) { const w = { power, rank: rankFor(power) }; line += people === 1 ? CLASS_IDS.map((c) => `${c.slice(0, 3)} ${show(fight(c, w, () => foes(power), runs))}`).join('') : show(party(groupOf(people), w, foes(power), runs)); }
   console.log(line);
 }
 process.exit(0);

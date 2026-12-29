@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { INVENTORY_SIZE, basesFor, regionAt, rollItem, type ItemInstance } from '@frontier/shared';
-import { TOP_STRENGTH, advanceTrouble, breached, frontMaterial, levelOf, nodeOf, rarityAt, sayTrouble, stageNow, tellOfTrouble, stepFor, troubleDeed, troubleFrom, wildOf, wireTroubles, type Trouble, type TroubleDeed, type TroubleNews, type Troubles } from '@frontier/shared/frontline';
+import { TOP_STRENGTH, advanceTrouble, breached, builtOf, frontMaterial, gateCamp, gateClears, gateKey, gateLook, levelOf, nodeOf, rarityAt, sayTrouble, stageNow, tellOfTrouble, stepFor, troubleDeed, troubleFrom, wildOf, wireTroubles, type Trouble, type TroubleDeed, type TroubleNews, type Troubles } from '@frontier/shared/frontline';
 import type { Family } from '@frontier/shared/crafts';
 import { isActive } from '../../../sim/activity.ts';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { grantXp } from '../../../sim/combat/progression.ts';
 import { emitFire } from '../../../sim/combat/effects.ts';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
+import { buildOn } from '../../../sim/building.ts';
 import { addLife, stir } from '../../../sim/regions.ts';
 import { emitAt, removeEntity, type SpawnSlot, type Zone } from '../../../sim/zone.ts';
 import { changePurse } from '../../purse.ts';
@@ -37,7 +38,7 @@ function take(h: TroubleHere, q: Troubles, news: readonly TroubleNews[]): void {
     tell(h, n, t);
   }
   for (const hear of ON_TROUBLE_NEWS) hear(h.zone, news);
-  if (news.length) { settleLife(h, was); tellTroubles(h); act(h.f, { t: 'behind', nodes: breached(h.f.plan, h.f.war, q) }); h.f.saveAt = Math.min(h.f.saveAt, h.zone.now + 500); }
+  if (news.length) { settleGates(h); settleLife(h, was); tellTroubles(h); act(h.f, { t: 'behind', nodes: breached(h.f.plan, h.f.war, q) }); h.f.saveAt = Math.min(h.f.saveAt, h.zone.now + 500); }
 }
 function tell(h: TroubleHere, n: TroubleNews, t: Trouble): void {
   const s = sayTrouble(h.f.plan, n, t);
@@ -45,6 +46,13 @@ function tell(h: TroubleHere, n: TroubleNews, t: Trouble): void {
   const p = wildOf(h.f.plan, t.place)!, d = nodeOf(h.f.plan, t.node), reach = roomOf(p, t) + 20;
   for (const o of h.zone.players.values()) if (s.loud !== 'near' || Math.hypot(o.move.x - p.x, o.move.z - p.z) < reach || (n.t === 'does' && Math.hypot(o.move.x - d.x, o.move.z - d.z) < d.r + 70)) o.outbox.push({ t: 'notice', kind: s.bad ? 'siege' : s.loud === 'near' ? 'info' : 'zone', text: s.text });
   if (s.loud !== 'near') note(h.f, { node: t.node, kind: `trouble.${n.t}`, text: s.text });
+}
+/** The war gates as ground: what stands at each goes up with the stage and comes down with the gate. The page does the same by itself (client game/troubleGround.ts). */
+function settleGates(h: TroubleHere): void {
+  if (!h.zone.land) return;
+  const now = new Map(h.q.list.flatMap((t) => { const look = gateLook(t); return look === null ? [] : [[t.place, look] as const]; }));
+  for (const [place, look] of now) if (h.gates.get(place) !== look) { const p = wildOf(h.f.plan, place)!; h.gates.set(place, look); buildOn(h.zone, gateKey(place), builtOf(gateCamp(p, look), gateClears(p, look))); }
+  for (const place of [...h.gates.keys()]) if (!now.has(place)) { h.gates.delete(place); buildOn(h.zone, gateKey(place), null); }
 }
 /** Cells are asked again wherever something has begun, changed or gone. */
 function settleLife(h: TroubleHere, was: Troubles): void {
@@ -105,8 +113,8 @@ export const troubleOfTheShore: FrontPart = {
   settle(zone, o) {
     const f = warIn(zone);
     if (!f) return;
-    const h: TroubleHere = { zone, f, q: troubleFrom(f.plan, f.war.now, o.snapshot?.front?.trouble), stepAt: 0, told: '[]', live: new Map() };
-    setTrouble(zone, h);
+    const h: TroubleHere = { zone, f, q: troubleFrom(f.plan, f.war.now, o.snapshot?.front?.trouble), stepAt: 0, told: '[]', live: new Map(), gates: new Map() };
+    setTrouble(zone, h); settleGates(h);
     f.also.push(() => ({ trouble: h.q }));
     addLife(zone, troubleLife(h));
     act(f, { t: 'behind', nodes: breached(f.plan, f.war, h.q) });
@@ -119,7 +127,7 @@ export const troubleOfTheShore: FrontPart = {
     const s = troubleSpawn(slot?.spawn);
     if (!s) { for (const [id, l] of h.live) if (l.pressed.delete(e.id)) lend(h, id, earners); return; }
     lend(h, s.trouble, earners);
-    if (s.part !== null) { if (e.def.still) emitFire(zone, e, 'chorus_last', null, zone.now); doTrouble(h, { t: 'part', id: s.trouble, i: s.part }); } else if (s.keeper) doTrouble(h, { t: 'keeper', id: s.trouble }); else doTrouble(h, { t: 'touch', id: s.trouble });
+    if (s.part !== null) { if (e.def.still) emitFire(zone, e, 'drum_burst', null, zone.now); doTrouble(h, { t: 'part', id: s.trouble, i: s.part }); } else if (s.keeper) doTrouble(h, { t: 'keeper', id: s.trouble }); else doTrouble(h, { t: 'touch', id: s.trouble });
   },
 };
 function lend(h: TroubleHere, id: number, who: readonly PlayerEntity[]): void { if (h.q.list.some((t) => t.id === id)) for (const p of who) liveOf(h, id).hands.set(p.id, h.zone.now); }

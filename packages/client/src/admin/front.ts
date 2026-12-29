@@ -8,7 +8,7 @@ import { ask, button, div, h, isHeld, labelled, p, rebuild, select, tell } from 
  * Everything that is written here comes with the answer: this page knows nothing of the war by itself.
  */
 const BEAT_MS = 5000;
-const KINDS: readonly { id: OrderType; label: string }[] = [{ id: 'lieutenant', label: 'Send a lieutenant with a warband' }, { id: 'aim', label: 'Give a warlord something to want' }, { id: 'raid', label: 'Raid the supply for some hours' }, { id: 'rift', label: 'Open a tear behind the lines' }, { id: 'siege', label: 'Counter-siege' }, { id: 'night', label: 'Night attack, announced' }, { id: 'rumour', label: 'Rumour, with or without a bounty' }];
+const KINDS: readonly { id: OrderType; label: string }[] = [{ id: 'lieutenant', label: 'Send a lieutenant with a warband' }, { id: 'aim', label: 'Give a warlord something to want' }, { id: 'raid', label: 'Raid the supply for some hours' }, { id: 'rift', label: 'Raise a war gate behind the lines' }, { id: 'siege', label: 'Counter-siege' }, { id: 'night', label: 'Night attack, announced' }, { id: 'rumour', label: 'Rumour, with or without a bounty' }];
 const FOR = [{ id: '', label: 'No bounty' }, { id: 'escort', label: 'Walking a wagon home' }, { id: 'hold', label: 'Holding a banner' }, { id: 'camp', label: 'Clearing a camp' }, { id: 'trouble', label: 'Ending trouble behind the lines' }];
 const PHASE: Readonly<Record<string, string>> = { enemy: 'Theirs', contested: 'Fought over', staging: 'Waiting for wagons', front: 'Ours, at the front', pacified: 'Ours, at peace' };
 const ago = (at: number): string => { const m = Math.max(0, Math.round((Date.now() - at) / 60_000)); return m < 1 ? 'just now' : m < 90 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };

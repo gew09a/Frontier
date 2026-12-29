@@ -2,17 +2,20 @@ import { CELL_M, CONTINENT, CONTINENT_BOUNDS, ENEMIES, contSlope, regionAt, wate
 import { FRONT_PLAN } from '@frontier/shared/frontline';
 import { createWorld } from '../../packages/server/src/sim/world.ts';
 import { installRealLand } from '../../packages/server/src/world/land.ts';
+import { warIn } from '../../packages/server/src/world/frontline/war/state.ts';
 import { wallClock } from '../../packages/server/src/world/vale/night.ts';
 
 /**
  * How alive the country is: what lives within 120 m of somebody who stands somewhere away from the places. Asks the same sources the server asks
  * when he gets there, so it counts what would be there and not what a table says.
- *   WORLD=frontline npx tsx scripts/frontline/wild-count.ts [points=1500] [land=shore]
+ *   WORLD=frontline npx tsx scripts/frontline/wild-count.ts [points=1500] [land=shore] [ours]
+ * `ours`: as if every place of it were ours and secured.
  * DESIGN-3, section 4: 10 to 20 nearly everywhere, by day and by night.
  */
 const SIGHT = 120, points = Number(process.argv[2] ?? 1500), land = process.argv[3] ?? 'shore';
 installRealLand();
 const zone = createWorld([CONTINENT], 3, 0, { start: 'continent' }).startZone, sources = zone.life!.sources.filter((s) => !s.below), portal = FRONT_PLAN.portal;
+if (process.argv[4] === 'ours') for (const n of Object.values(warIn(zone)!.war.nodes)) n.phase = 'pacified';
 const mine = new Set(FRONT_PLAN.lands.find((l) => l.id === land)!.countries.map((c) => c.id as string)), b = CONTINENT_BOUNDS;
 let seed = 7; const rng = (): number => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) / 16777216; };
 interface One { x: number; z: number; enemy: EnemyId; level: number }

@@ -2,7 +2,7 @@ import { landOf, type FrontPlan, type LandDef, type LandId, type NodeDef, type N
 
 /** Many lands as one plan, and whatever one may ask of it. Nobody else needs to know how many there are, or which. */
 export function theatre(lands: readonly LandDef[], start: Spot, portal: Spot): FrontPlan {
-  return { lands, start, portal, nodes: lands.flatMap((l) => l.nodes), ways: [...lands.flatMap((l) => l.ways), ...lands.flatMap((l) => l.gates)], wilds: lands.flatMap((l) => l.wilds) };
+  return { lands, start, portal, nodes: lands.flatMap((l) => l.nodes), ways: [...lands.flatMap((l) => l.ways), ...lands.flatMap((l) => l.gates)], wilds: lands.flatMap((l) => l.wilds), pickets: lands.flatMap((l) => l.pickets ?? []) };
 }
 interface Table { nodes: Map<NodeId, NodeDef>; lands: Map<LandId, LandDef>; ids: readonly NodeId[]; steps: Map<LandId, number>; ahead: Map<LandId, LandDef[]> }
 const tables = new WeakMap<FrontPlan, Table>();
@@ -31,5 +31,7 @@ export const aheadOf = (plan: FrontPlan, land: LandId): readonly LandDef[] => ta
 export const depthOf = (plan: FrontPlan, id: NodeId): number => stepOf(plan, landOf(id)) * 4 + nodeOf(plan, id).ring;
 /** Where the portal stands. */
 export const homeOf = (plan: FrontPlan): NodeDef => plan.nodes.find((n) => n.ring === 0)!;
+/** How far its level ground reaches from its middle, metres: houses and walls lie within. */
+export const roomOf = (n: Pick<NodeDef, 'ground'>): number => (n.ground ?? [[0, 0, 74] as const]).reduce((m, [x, z, r]) => Math.max(m, Math.sqrt(x * x + z * z) + r), 0);
 /** The main place of a land: with it the land falls. */
 export const isSeat = (n: Pick<NodeDef, 'ring'>): boolean => n.ring === 4;
