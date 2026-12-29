@@ -5,6 +5,7 @@ import { grantXp } from '../../../sim/combat/progression.ts';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { ON_TROUBLE, ON_TROUBLE_NEWS } from '../incidents/state.ts';
+import { playing } from '../playing.ts';
 import type { FrontPart } from '../settle.ts';
 import { ON_DEED } from '../war/run.ts';
 import { ON_NEWS, warIn } from '../war/state.ts';
@@ -17,6 +18,7 @@ const STEP_MS = 1000, TELL_MS = 60_000, THERE_M = 20;
 
 function count(k: Cabinet, ms: number): void {
   const { zone, f } = k, h = hourOf(k.c, f.war.now); let on = 0;
+  for (const q of playing(zone)) if (q.zone !== zone) { on++; h.minutes += ms / 60_000; }
   for (const p of zone.players.values()) {
     if (p.state === 'dead') { if (!k.dead.has(p.id)) { k.dead.add(p.id); h.deaths++; } } else k.dead.delete(p.id);
     if (!isActive(zone, p)) continue;

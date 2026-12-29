@@ -8,7 +8,7 @@ import type { HallsHere } from '../src/world/frontline/halls/state.ts';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
 const load = async () => ({
   s: await import('@frontier/shared'), list: await import('../../shared/src/dungeons/list.ts'), f: await import('@frontier/shared/frontline'), check: await import('../../shared/src/dungeons/check.ts'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), death: await import('../src/sim/combat/death.ts'),
-  st: await import('../src/world/frontline/halls/state.ts'), loot: await import('../src/world/frontline/halls/loot.ts'), war: await import('../src/world/frontline/war/state.ts'), people: await import('../src/world/frontline/war/people.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/hallCommands.ts'), act: await import('../src/world/interact.ts'), party: await import('../src/world/party/parties.ts'), corpse: await import('../src/sim/combat/loot.ts'),
+  st: await import('../src/world/frontline/halls/state.ts'), loot: await import('../src/world/frontline/halls/loot.ts'), arms: await import('../src/world/frontline/gear/arms.ts'), aura: await import('../src/sim/combat/auras.ts'), combat: await import('../src/sim/combat/rules.ts'), play: await import('../src/world/frontline/playing.ts'), horn: await import('../src/world/frontline/war/horn.ts'), war: await import('../src/world/frontline/war/state.ts'), people: await import('../src/world/frontline/war/people.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/hallCommands.ts'), act: await import('../src/world/interact.ts'), party: await import('../src/world/party/parties.ts'), corpse: await import('../src/sim/combat/loot.ts'),
 });
 let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
@@ -68,6 +68,14 @@ describe('what they are inside', () => {
   it('more people never find less', () => {
     for (const r of Object.values(m.loot.HALL_LOOT)) for (const row of [r.best, r.other, r.gear, r.plus]) for (let i = 1; i < 5; i++) expect(row[i]!).toBeGreaterThanOrEqual(row[i - 1]!);
   });
+  it('every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one', () => {
+    const { p } = game();
+    for (const h of m.f.HALLS) {
+      const mine = m.f.hallRares(h.id); expect(mine.length, h.id).toBeGreaterThan(0); const { id, chance } = mine[0]!, all = m.f.RARES.map((o) => o.id);
+      const found = (kind: 'boss' | 'last', size: number) => { const rng = m.s.mulberry32(7); let n = 0; for (let i = 0; i < 4000; i++) { const { goods } = m.loot.hallDrops(h, { kind }, size, p, 14, rng); if (goods[id]) n++; for (const o of all) if (goods[o]) expect(mine.some((r) => r.id === o), o).toBe(true); } return n / 4000; };
+      expect(found('boss', 5)).toBe(0); expect(found('last', 5)).toBeCloseTo(chance, 1); expect(found('last', 1)).toBeCloseTo(chance / 2, 1);
+    }
+  });
   it('one gets from the road to every door, whatever stands before it', () => {
     for (const h of m.f.HALLS) for (const look of ['works', 'cold', 'broken'] as const) for (const q of m.f.hallYard(h, look)) {
       const { x, z, yaw } = h.at, dx = q.x - x, dz = q.z - z, side = Math.abs(dx * Math.cos(yaw) - dz * Math.sin(yaw)), ahead = dx * Math.sin(yaw) + dz * Math.cos(yaw), foot = m.s.FOOTPRINTS[q.kind], r = foot.k === 'circle' ? foot.r : foot.k === 'box' ? Math.hypot(foot.hx, foot.hz) : 0;
@@ -126,6 +134,25 @@ describe('one of them in the land', () => {
     m.world.leaveCopy(g.world, p); expect(p.zoneId).toBe('continent'); expect(Math.hypot(p.move.x - d.at.x, p.move.z - d.at.z)).toBeLessThan(m.s.DOORSTEP_M + 1); g.step(300); expect(g.halls()).toBeDefined();
     // It is the same one behind the door as before.
     expect(g.enter()).toBe(true); expect(g.zone().dungeon).toBe(life);
+  }, 60_000);
+
+  it('whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time', () => {
+    const g = game(), { land, p, d } = g, f = m.war.warIn(land)!, at = m.f.nodeOf(f.plan, d.near); m.run.act(f, { t: 'phase', node: d.near, to: 'front' }); Object.assign(f.war.nodes[d.near], { garrison: 10 });
+    m.tele.teleportPlayer(land, p, at.yard.x, at.yard.z); g.step(3000); expect(f.war.online).toBe(1); m.horn.blowHorn(f, p); const squad = f.squads.get(p.id)!, men = squad.men.size; expect(men).toBeGreaterThan(0);
+    expect(g.enter()).toBe(true); g.step(40_000); expect(land.players.size).toBe(0); expect(f.war.online).toBe(1); expect([...m.play.playing(land)]).toEqual([{ zone: g.zone(), p }]);
+    expect(f.squads.get(p.id)).toBe(squad); expect(squad).toMatchObject({ home: false }); expect(squad.men.size).toBe(men);
+    // A window left open in there is nobody, as it is out here.
+    p.lastInputAt = -1e9; expect([...m.play.playing(land)]).toEqual([]);
+    p.outbox.length = 0; m.world.leaveCopy(g.world, p); g.step(500); expect(p.outbox.some((o) => o.t === 'squad' && o.squad?.up === men)).toBe(true); expect(squad.home).toBe(false);
+    // Their time runs on in there as well.
+    expect(g.enter()).toBe(true); squad.until = land.now + 1000; g.step(2500); expect(squad.home).toBe(true); expect(g.said().some((s) => /Their time is up/.test(s))).toBe(true);
+  }, 60_000);
+
+  it('gear is gear in there too: a weapon off the field has its blows and no more, and a rare thing says what it is good for', () => {
+    const g = game(), { p } = g; g.step(200); expect(g.enter()).toBe(true); const zone = g.zone(), maul = Object.values(m.f.ARMS)[0]!, held = () => p.activeAuras.find((a) => a.def.id === maul.aura);
+    m.aura.applyAura(zone, p, maul.aura, m.combat.snapshotAttacker(p), zone.now); const had = held()!.stacks; expect(had).toBeGreaterThan(1); g.step(100);
+    m.arms.strikeWithArms(zone, p, { id: 'maul_crush', impactDelayMs: 0 }); g.step(200); expect(held()!.stacks).toBe(had - 1);
+    const { id, name } = m.f.hallRares(g.d.id)[0]!; p.inv = { ...p.inv, goods: { ...p.inv.goods, [id]: 1 } }; g.step(1300); expect(g.said().some((s) => s.startsWith(`${name}: good for a mark`))).toBe(true);
   }, 60_000);
 
   it('to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left', () => {
