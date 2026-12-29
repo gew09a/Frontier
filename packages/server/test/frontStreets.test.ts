@@ -44,11 +44,11 @@ describe('the way through by rules alone', () => {
     g.war.nodes[id].camps.forEach((c, camp) => g.do({ t: 'camp', node: id, camp, worth: c.men })); expect(m.f.whyInside(m.field.FIELD, g.war, id)).toBe('ward'); g.do({ t: 'ward', node: id }); return g;
   };
   const q = (g: ReturnType<typeof before>) => g.war.nodes[id].siege!, fell = (g: ReturnType<typeof before>, stage: 0 | 1 | 2, n = 99): void => { for (let i = 0; i < n && q(g).won === stage && q(g).stages[stage]!.men > 0; i++) g.do({ t: 'street', node: id, stage }); };
-  const push = (g: ReturnType<typeof before>, online = 1): void => { g.pass(m.f.STREET.pushMs + 2000, { online, near: { [id]: online } }); expect(m.crowd.said(g, 'push').length).toBeGreaterThan(0); while (q(g).push) { g.do({ t: 'push', node: id }); if (q(g).push?.until === null) g.pass(m.f.STREET.againMs + 1000, { online, near: { [id]: online } }); } };
+  const push = (g: ReturnType<typeof before>, online = 1): void => { g.pass(m.f.STREET.pushMsFew + 2000, { online, near: { [id]: online } }); expect(m.crowd.said(g, 'push').length).toBeGreaterThan(0); while (q(g).push) { g.do({ t: 'push', node: id }); if (q(g).push?.until === null) g.pass(m.f.STREET.againMs + 1000, { online, near: { [id]: online } }); } };
   it('goes from stage to stage: whoever is left runs to the next, and they come once for what they have lost', () => {
     const g = before(), here = { online: 1, near: { [id]: 1 } }; expect(q(g).won).toBe(0); const next = q(g).stages[1]!.men;
-    fell(g, 0); expect(q(g).won).toBe(1); const s = m.crowd.said(g, 'street')[0]!; expect(s).toMatchObject({ stage: 0 }); const left = s.t === 'street' ? s.left : 0; expect(left).toBeGreaterThan(0);
-    g.pass(m.f.STREET.runMs + 2000, here); expect(q(g).stages[1]!.men).toBe(next + left);
+    fell(g, 0); expect(q(g).won).toBe(1); const s = m.crowd.said(g, 'street')[0]!; expect(s).toMatchObject({ stage: 0 }); expect(s.t === 'street' && s.left > 0).toBe(true);
+    g.pass(m.f.STREET.runMs + 2000, here); expect(q(g).stages[1]!.men).toBe(next);
     // Until they have been beaten off nothing goes further.
     push(g); fell(g, 1); expect(q(g).won).toBe(1);
     // The beacon burns: they keep coming. Out: it is done.

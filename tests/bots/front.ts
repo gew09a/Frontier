@@ -184,7 +184,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
     const on = angry();
     for (const s of team) if (s.p.state === 'dead') {
       const q = feet.get(s)!;
-      if (q.deadAt === 0) { q.deadAt = a.now; deaths++; mark(`${s.p.classId} falls`); if (up().length === 0) { wipes++; mark('nobody left'); } }
+      if (q.deadAt === 0) { q.deadAt = a.now; deaths++; mark(`${s.p.classId} falls`); if (o.trace) console.log(`     DOWN ${n().siege ? `stage ${n().siege!.won}` : ''} inside ${whyInside(f.plan, f.war, id)} captain ${n().captain} at ${Math.round(s.p.move.x - d.x)},${Math.round(s.p.move.z - d.z)}: ${[...zone.enemies.values()].filter((e) => e.state !== 'dead' && between(e.move, s.p.move) < 30).map((e) => `${e.def.id.slice(6)}${frontSpawn(e.slot?.spawn)?.stage !== undefined ? `/s${frontSpawn(e.slot?.spawn)!.stage}` : f.foes.has(e.id) ? `/${f.foes.get(e.id)!.t}` : `/${frontSpawn(e.slot?.spawn)?.key ?? '-'}`}${e.threat.entries.has(s.p.id) ? '!' : ''}${e.target === s.p.id ? '*' : ''} ${Math.round((100 * e.hp) / e.stats.maxHp)}% ${Math.round(between(e.move, s.p.move))}m`).join(', ')}`); if (up().length === 0) { wipes++; mark('nobody left'); } }
       else if (a.now - q.deadAt > 4000 && (on.length === 0 || up().length === 0 || a.now - q.deadAt > 12_000)) { s.do({ t: 'respawn' }); s.halt(); q.deadAt = 0; q.way = []; q.roadTo = null; }
     }
     if (wipes > 5) return true;

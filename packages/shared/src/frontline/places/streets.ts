@@ -30,9 +30,9 @@ export const STREET = {
   /** Men of a stage for one or two people, by ring of the place, and so many more in each; one more at the highest alert; and so much of it again for everybody beyond the second. */
   men: [0, 4, 5, 6, 7], more: [0, 1, 1], perPerson: 0.46, crowd: 0.2, most: 44,
   /** With so little of it left a stage breaks, and whoever still stands runs back to the next: there so long after. */ breaks: 0.26, runMs: 11_000,
-  /** Whoever has taken a stage has to hold it once: so long after they come for it, so much of the next one's men, and whoever is alone meets no more than two. They have had enough after so long. */ push: 0.5, pushMs: 20_000, pushFor: 4 * MIN,
+  /** Whoever has taken a stage has to hold it once: so long after they come for it, so much of the next one's men, and whoever is alone meets no more than two. They have had enough after so long. */ push: 0.5, pushMs: 20_000, /** To one or two: when they have had time to sit down. */ pushMsFew: 32_000, breathMs: 15_000, pushFor: 4 * MIN,
   /** Against four and more they come a second time, so long after the first of them are beaten; and out of the keep, when those who have the say are out. */ again: 4, againMs: 12_000,
-  /** The same for a camp before the walls of such a place, if it was so large: the last ones run for the gate. */ campBreaks: 0.26, campLeast: 7, /** No more than so many times its men in a stage that way. */ crammed: 1.25,
+  /** The same for a camp before the walls of such a place, if it was so large: the last ones run for the gate. */ campBreaks: 0.26, campLeast: 7, /** No more than so many times its men in a stage by those who have run there; against one or two no more than it has room for. */ crammed: 1.25,
   /** What is ours stays ours as long as somebody is about, and so long after. */ holds: 20 * MIN,
   /** To one alone, and to two, they are called less often: so much longer in between. */ callsFew: [2.4, 1.5],
   /** A fight counts as going on for so long after the last of them has fallen. */ fresh: 45_000,

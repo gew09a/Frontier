@@ -1,5 +1,5 @@
 import { waterAt, contSlope, CELL_M, resolveCollisions, type EnemyId } from '@frontier/shared';
-import { SOLDIER_BODIES, isSeat, postOf, stageMen, streetsOf, WAR, campMen, foeFor, captainOf, landOf, layout, layoutBuilt, layoutKey, levelOf, muster, nextPlot, nodeOf, seenOf, wornBy, wornIn, type FrontFoe, type NodeLayout, type NodeId } from '@frontier/shared/frontline';
+import { SOLDIER_BODIES, STREET, isSeat, postOf, stageMen, streetsOf, WAR, campMen, foeFor, captainOf, landOf, layout, layoutBuilt, layoutKey, levelOf, muster, nextPlot, nodeOf, seenOf, wornBy, wornIn, type FrontFoe, type NodeLayout, type NodeId } from '@frontier/shared/frontline';
 import { buildOn } from '../../../sim/building.ts';
 import { createNpc } from '../../../sim/entities.ts';
 import { stir, type CellFigure, type CellSpawn, type LifeSource } from '../../../sim/regions.ts';
@@ -97,7 +97,7 @@ function sort(f: FrontWar, s: Site): Sorted {
   });
   for (const q of l.foes) {
     if (q.stage !== undefined) continue;
-    if (siege && (q.steps ? !q.mild && !(before && (f.war.online <= 2 ? ONE_AT_THE_GATE : AT_THE_GATE).test(q.key)) : q.camp === 'captain' && (s.wire.cap !== 'out' || siege.down.includes(q.key)))) continue;
+    if (siege && (q.steps ? !q.mild && !(before && f.war.online > 2 && AT_THE_GATE.test(q.key)) : q.camp === 'captain' && (s.wire.cap !== 'out' || siege.down.includes(q.key) || (f.war.online <= 2 && !STREET.say.some((k) => k === q.key))))) continue;
     if (q.camp !== 'captain') { const m = byCamp.get(q.camp); if (m) m.push(q); else byCamp.set(q.camp, [q]); continue; }
     // The first two nodes are for one person: whoever commands there has no better men about him until the land is awake.
     // The place itself: who lives there and who has marched in, by how awake it is (places/).
@@ -146,8 +146,8 @@ function sort(f: FrontWar, s: Site): Sorted {
   sorted.set(s, out);
   return out;
 }
-/** Of a town: whoever stands before its gates and on the roads, until the first of its streets is ours. */
-const AT_THE_GATE = /^(watch|gate|round|militia)\./, /** One alone has enough with whoever comes out at him while he speaks. */ ONE_AT_THE_GATE = /^watch\.\d$/;
+/** Of a town: whoever stands before its gates and on the roads, until the first of its streets is ours. One or two have enough with whoever comes out at them while they speak, and at the far end with those who have the say. */
+const AT_THE_GATE = /^(watch|gate|round|militia)\./;
 /** What pulls a cart has no surname. */
 const BEASTS: Readonly<Record<string, string>> = { front_ox: 'Ox', front_ox_dark: 'Ox', mount_horse_brown: 'Horse', mount_horse_grey: 'Horse' };
 /** Who moves in at a former camp. */

@@ -28,7 +28,7 @@ export function convoyLine(f: FrontView, c: WireConvoy, now: number): string {
 /** Through a town of theirs, stage by stage (shared places/streets.ts). Null: not there yet. */
 function wayThrough(n: NodeNow): Board | null {
   const q = n.street, def = streetsOf(nodeOf(FRONT_PLAN, n.id)); if (!q || !def) return null;
-  if (n.cap === 'out') { const left = STREET.say.length - q.down.length; return { line: left === STREET.say.length ? `${left} have the say here, and all of them have come out. Bring them down` : `${left === 1 ? 'One of those who have the say still stands' : `${left} of those who have the say still stand`}`, bar: left / STREET.say.length, hot: true }; }
+  if (n.cap === 'out') { const left = STREET.say.length - q.down.length; return { line: left === STREET.say.length ? 'Three have the say here, and all of them have come out. Bring them down' : `${left === 1 ? 'One of those who have the say still stands' : 'Two of those who have the say still stand'}`, bar: left / STREET.say.length, hot: true }; }
   if (q.push) { const name = def.stages[Math.max(0, q.won - 1)]!.name; return { line: q.push.out ? `They want the ${name} back. ${many(q.push.men, 'of them', 'of them')} left` : `The ${name} is ours. They gather to take it back`, bar: null, hot: true }; }
   const k = q.won; if (n.inside !== 'streets' || k === 3) return null;
   const all = q.full[k]!, men = q.men[k]!; return { line: `${k + 1} of 3: ${def.stages[k]!.line}. ${many(men, 'man', 'men')}`, bar: all ? Math.max(0, Math.min(1, 1 - men / all)) : null, hot: true };

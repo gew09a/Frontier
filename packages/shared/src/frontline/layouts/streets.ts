@@ -64,7 +64,7 @@ export function streets(s: Desk, ring: Ring): Laid {
   // ── The street: along the road from the gate to the middle, and on to the banner ──
   s.part('street'); const road = roadIn(n).filter((p) => far(p, n) < far(g, n) - 2).reverse(), line: Pt[] = [g, ...road, b], cum = [0]; for (let i = 1; i < line.length; i++) cum.push(cum[i - 1]! + far(line[i - 1]!, line[i]!));
   const on = (m: number): At => { let i = 0; while (i < line.length - 2 && cum[i + 1]! < m) i++; const p = line[i]!, q = line[i + 1]!, t = (m - cum[i]!) / Math.max(0.1, cum[i + 1]! - cum[i]!); return { x: p.x + (q.x - p.x) * t, z: p.z + (q.z - p.z) * t, yaw: atan2(p.x - q.x, p.z - q.z) }; };
-  const L = cum.at(-1)!, first = 13, last = Math.min(37, L - 27), corners = [on(first), on((first + last) / 2), on(last)];
+  const L = cum.at(-1)!, first = 16, last = Math.min(40, L - 27), corners = [on(first), on((first + last) / 2), on(last)];
   { const o = on((first + last) / 2), p = apart(corners, about(o, o.yaw, [10, 12, 14, 16], Math.PI), on(Math.min(last + 11, L - 17))); corners.push({ ...p, yaw: atan2(on(first).x - p.x, on(first).z - p.z) }); }
   const high = new Map<number, At>();
   for (const [i, m] of [[0, first], [2, last]] as const) {
