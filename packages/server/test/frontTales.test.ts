@@ -37,6 +37,8 @@ function setStage(g: Game, t: TaleDef): void {
   g.f.war.convoys = [];
   // Everything nearer to the portal is ours, and so is wherever whoever asks for it lives; peace takes the whole land.
   const ours = new Set(nodes.filter((o) => o.ring > 0 && (open.includes('peace') && !open.includes('front') || m.f.depthOf(g.f.plan, o.id) < m.f.depthOf(g.f.plan, id) || o.id === want || o.id === board?.to || t.front!.ours?.includes(o.id) || (board?.work === 'walk' && m.f.linksOf(g.f.plan, want).some((l) => l.to === o.id)) || o.id === m.f.homeOfPerson(t.giver))).map((o) => o.id));
+  // A place as deep as all round it is reached from one of those.
+  const round = m.f.linksOf(g.f.plan, id).map((l) => l.to).sort((a, b) => m.f.depthOf(g.f.plan, a) - m.f.depthOf(g.f.plan, b)); if (d.ring > 0 && !round.some((o) => ours.has(o) || m.f.nodeOf(g.f.plan, o).ring === 0)) ours.add(round[0]!);
   if (open.includes('theirs')) ours.delete(id);
   for (const o of t.front!.theirs ?? []) ours.delete(o);
   for (const o of nodes) if (o.ring > 0 && !ours.has(o.id) && o.id !== id && g.f.war.nodes[o.id].phase !== 'enemy') m.run.act(g.f, { t: 'phase', node: o.id, to: 'enemy' });

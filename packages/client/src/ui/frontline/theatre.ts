@@ -5,7 +5,7 @@ import { FRONT_PLAN, landDef, landOf, type LandId, type NodeId } from '@frontier
  * side, the first at `lo`, `step` metres apart). Every point belongs to the nearest node of its own land, if one is within `REACH_M`.
  */
 export interface Grid { n: number; lo: number; step: number }
-const REACH_M = 430;
+const REACH_M = 760;
 /** `landAt`: which land a point lies in; null: none, or the sea. Numbers of nodes in the plan, -1 nobody's. Worked out once. */
 export function groundsOf(g: Grid, landAt: (i: number) => LandId | null): Int16Array {
   const out = new Int16Array(g.n * g.n).fill(-1), by = new Map<LandId, { k: number; x: number; z: number }[]>();
