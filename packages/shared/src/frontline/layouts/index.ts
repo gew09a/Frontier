@@ -5,6 +5,7 @@ import { FOOTPRINTS, structureColliders, type Structure, type StructureKind } fr
 import type { Collider } from '../../world.ts';
 import { restOf } from '../../sense/lean.ts';
 import type { NodeDef, NodeState, PlotKind } from '../types.ts';
+import { inside } from '../../war/layoutGround.ts';
 import { ringOf, type Desk, type Ring, type View, type When } from './desk.ts';
 import { ours } from './ours.ts';
 import { theirs } from './theirs.ts';
@@ -40,6 +41,8 @@ function planOf(n: NodeDef): { ring: Ring; desks: readonly Desk[] } {
 }
 /** The line of the wall and the gates in it, whether anything of it stands or not: where enemies come in, where soldiers look. */
 export const ringAt = (node: NodeDef): Ring => planOf(node).ring;
+/** Behind the wall of a place, and not merely near it. */
+export const behindWall = (node: NodeDef, p: { x: number; z: number }): boolean => inside(ringAt(node).line, p.x, p.z);
 
 export function layout(node: NodeDef, state: NodeState, more: LayoutMore = {}): NodeLayout {
   const { desks } = planOf(node), v = viewOf(node, state, more), key = nameOf(node, v), known = made.get(key); if (known && planOf(node)) return known;

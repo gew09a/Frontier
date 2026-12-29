@@ -7,7 +7,7 @@ import type { FrontWar } from '../src/world/frontline/war/state.ts';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
 const load = async () => ({
   s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), death: await import('../src/sim/combat/death.ts'),
-  inter: await import('../src/world/interact.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), hands: await import('../src/world/frontline/war/hands.ts'), people: await import('../src/world/frontline/war/people.ts'), crowd: await import('./frontCrowd.ts'), field: await import('./frontField.ts'),
+  inter: await import('../src/world/interact.ts'), streets: await import('../src/world/frontline/war/streets.ts'), path: await import('../src/world/realm/path.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), hands: await import('../src/world/frontline/war/hands.ts'), people: await import('../src/world/frontline/war/people.ts'), crowd: await import('./frontCrowd.ts'), field: await import('./frontField.ts'),
 });
 let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
@@ -45,6 +45,14 @@ describe('what stands in the streets', () => {
       expect(open.length, n.name).toBeGreaterThan(1500);
       const lost = [...l.foes.filter((q) => q.stage !== undefined).map((q) => ({ what: q.key, d: off(q), most: q.up === undefined ? 1.2 : 3 })), ...l.things.filter((q) => q.kind === 'street').map((q) => ({ what: q.key, d: off(q), most: 2.3 })), ...l.stages.map((q, i) => ({ what: `stage ${i}`, d: off(q), most: 1.2 })), { what: 'captain', d: off(n.captain), most: 2 }].filter((q) => q.d > q.most);
       expect(lost.map((q) => `${n.name}, parts ${parts}: ${q.what} ${q.d.toFixed(1)}`)).toEqual([]);
+    }
+  });
+  it('whoever is called comes out of a door behind the wall, and there is a way from it to his post', () => {
+    const f = m.st.warIn(m.world.createWorld([m.s.CONTINENT], 3, 0, { start: 'continent' }).startZone)!;
+    for (const n of m.f.FRONT_PLAN.nodes.filter((q) => m.f.streetsOf(q))) for (const parts of [0, 4]) {
+      const l = m.f.layout(n, state(), { fallen: [], parts }), w = m.s.createCollisionWorld({ minX: n.x - 400, maxX: n.x + 400, minZ: n.z - 400, maxZ: n.z + 400 }, m.f.layoutBuilt(l).colliders, m.s.contHeight), lost: string[] = [];
+      for (const q of l.foes.filter((o) => o.stage !== undefined && o.up === undefined)) { const door = m.streets.doorNear(f, { id: n.id, layout: l }, q); if (!door) lost.push(`${q.key} no door`); else if (!m.f.behindWall(n, door)) lost.push(`${q.key} out of a door before the wall`); else if (!m.path.searchWay(w, door, { x: q.x, z: q.z }).advance(2000)) lost.push(`${q.key} no way`); }
+      expect(lost, `${n.name}, parts ${parts}`).toEqual([]);
     }
   });
   it('is gone when the place is ours, but for what the fight has left', () => { for (const n of towns()) { const l = m.f.layout(n, state({ phase: 'front', growth: 1 })); expect(l.things.some((q) => q.kind === 'street')).toBe(false); expect(l.foes.some((q) => q.stage !== undefined)).toBe(false); expect(l.structures.some((q) => q.kind === 'scaffold' || q.kind === 'host_beacon')).toBe(false); } });
