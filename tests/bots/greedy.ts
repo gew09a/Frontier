@@ -47,7 +47,7 @@ const isReady = (a: Arena, s: SimPlayer, def: Ability): boolean => (s.p.self.cds
 export const inHand = (s: SimPlayer, id: string): Ability | null => (s.p.build.known[id] ? resolveAbility(id, s.p.build, empowering(id, s.p.activeAuras.map((x) => x.def.id))) : null);
 
 /** Nobody spends what they have once a minute on a boar, and nobody presses the next key in the very moment it opens. */
-export interface Habits { /** Longest cooldown they do not think twice about. */ spendMs: number; reactionMs: number; /** Counts what splashes over to others (marks of the second world). */ spills?: boolean }
+export interface Habits { /** Longest cooldown they do not think twice about. */ spendMs: number; reactionMs: number; /** Counts what splashes over to others (marks of the second world). */ spills?: boolean; /** What he leaves alone just now, whatever it would do: nothing that wakes somebody who sleeps. */ leaves?(def: Ability): boolean; /** Sees when somebody is nearly done, and does not draw for long on him. */ enough?: boolean }
 export const EVERYDAY: Habits = { spendMs: 30_000, reactionMs: 350 };
 
 /** One decision per tick. `foes`: how many stand close together. Without `habits`: flawless, and everything at once. */
@@ -62,11 +62,11 @@ export function playGreedy(a: Arena, s: SimPlayer, e: EnemyEntity, foes = 1, hab
   for (const d of abilitiesForClass(s.p.classId)) {
     if (NOT_NOW.has(d.id) || (d.id === 'clear_mind' && s.p.self.res > s.p.self.mres * 0.45)) continue;
     const def = inHand(s, d.id);
-    if (!def || (habits && def.cooldownMs > habits.spendMs) || !isReady(a, s, def) || (def.range > 0 && near > def.range - 0.5) || (def.area.k === 'aroundSelf' && !def.allies && near > def.area.r - 0.3) || (def.area.k === 'frontCone' && near > def.area.r - 0.3)) continue;
+    if (!def || habits?.leaves?.(def) || (habits && def.cooldownMs > habits.spendMs) || !isReady(a, s, def) || (def.range > 0 && near > def.range - 0.5) || (def.area.k === 'aroundSelf' && !def.allies && near > def.area.r - 0.3) || (def.area.k === 'frontCone' && near > def.area.r - 0.3)) continue;
     // Boons that would run out unused wait for what they are for.
     if (BOONS.has(def.id)) { if (busy || (def.gcd && !open(a, s)) || (def.id === 'mark_prey' && isIn(e, 'marked'))) continue; if (def.id === 'red_work' && s.p.self.res < 20) continue; press(s, def, e); return; }
     if (!def.gcd) { const w = worth(a, s, e, def, foes, habits?.spills); if (w > 0 && !busy) { press(s, def, e); return; } continue; }
-    const w = worth(a, s, e, def, foes, habits?.spills) / Math.max(GCD_MS, def.castMs);
+    const all = worth(a, s, e, def, foes, habits?.spills), w = (habits?.enough && def.area.k === 'single' ? Math.min(all, e.hp) : all) / Math.max(GCD_MS, def.castMs);
     if (w > most) { most = w; best = def; }
   }
   if (best && open(a, s)) press(s, best, e);

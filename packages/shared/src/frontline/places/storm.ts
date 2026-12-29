@@ -39,7 +39,8 @@ export function tendStreets(s: Storm, id: NodeId, n: NodeWar, people: number): v
   if (q.won === 3 || !s.open(id)) return;
   const k = q.won as Stage, c = q.stages[k]!, hot = people > 0 && now - c.hitAt < STREET.fresh, call = calledBy(def, q, k)?.calls, each = call?.everyMs ?? 0;
   if (!hot) { q.callAt = Math.max(q.callAt, now + each * 0.6); q.sendAt = Math.max(q.sendAt, now + STREET.sendsMs); }
-  if (call && now >= q.callAt) { q.callAt = now + each; send(c, Math.min(Math.max(1, Math.round(c.full * call.share)), Math.ceil(c.full - c.men - c.due)), now + 1000); }
+  // Whoever is called has lived there until now, and there are only so many of them: men out of nowhere would keep a street for ever.
+  if (call && now >= q.callAt) { q.callAt = now + each; const men = Math.min(Math.max(1, Math.round(c.full * call.share)), Math.ceil(c.full - c.men - c.due), Math.round(c.full * STREET.called) - (c.called ?? 0)); if (men > 0) { c.called = (c.called ?? 0) + men; w.budget[id] = (w.budget[id] ?? 0) + men; send(c, men, now + 1000); } }
   if (now >= q.sendAt) {
     q.sendAt = now + STREET.sendsMs;
     const from = n.camps.reduce((a, o) => (o.men > (a?.men ?? 0) ? o : a), null as NodeWar['camps'][number] | null);

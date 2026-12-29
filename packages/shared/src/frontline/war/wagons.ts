@@ -31,10 +31,12 @@ export function loading(s: Step, id: NodeId, n: NodeWar): void {
   if (l.unpackAt !== null) { if (now >= l.unpackAt) settle(s, id, n); return; }
   if (l.convoy !== null) return;
   if (!isOurs(w.nodes[l.from])) return beginLoading(s, id, n, true);
-  if (w.online === 0) { n.until = (n.until ?? now) + dt; return; }
+  if (w.online === 0) { n.until = (n.until ?? now) + dt; n.since += dt; return; }
   const fed = spend(w.nodes[l.from].goods, (WAR.loading.needs[kindAt(s.plan, id)] * dt) / l.ms), pace = fed ? 1 : WAR.loading.idle;
   l.done = Math.min(1, l.done + (dt / l.ms) * pace);
-  n.until = Math.round(now + ((1 - l.done) * l.ms) / pace);
+  // A place that has been taken and held does not stay empty because nobody carries: at the latest then they set out with what there is.
+  const latest = n.since + WAR.loading.latest; if (now >= latest) l.done = 1;
+  n.until = Math.min(latest, Math.round(now + ((1 - l.done) * l.ms) / pace));
   if (l.done < 1) return;
   const c = send(s, { kind: 'pioneers', ours: true, from: l.from, via: [id], count: 3, guard: WAR.guard.pioneers + (w.nodes[l.from].growth >= 2 ? WAR.guard.walls : 0), load: { timber: 20 }, hostile: false });
   l.convoy = c.id; n.until = null;

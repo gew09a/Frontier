@@ -78,6 +78,11 @@ describe('what we hold', () => {
     expect(hoursLeft(n(3, false), 48)).toBeLessThan(0.6); expect(hoursLeft(n(26, true), 24)).toBeGreaterThan(hoursLeft(n(9, false), 24) * 1.5);
     const g = game(8); g.war.lands.field!.restUntil = 1e15; g.do({ t: 'phase', node: POST, to: 'front' }); g.pass(HOUR); g.do({ t: 'attack', to: POST, men: 18 }); g.pass(12 * MIN); expect(g.war.nodes[POST].contest?.why).toBe('keeping'); const hold = g.war.nodes[POST].contest!.hold; g.pass(8 * HOUR, { online: 0 }, 60_000); expect(g.war.nodes[POST].contest!.hold).toBe(hold); g.pass(3 * HOUR); expect(said(g, 'lost').length).toBe(1); expect(g.war.nodes[POST].phase).toBe('enemy'); expect(isOurs(g.war.nodes['field.0'])).toBe(true);
   });
+  it('does not stay empty because nobody carries: the wagons set out after twenty minutes at the latest, and nobody at night', () => {
+    const g = game(9); own(g, POST); for (const id of ['field.0', POST] as NodeId[]) { g.war.nodes[id].goods = {}; } g.war.lands.field!.restUntil = 1e15; g.do({ t: 'phase', node: VILLAGE, to: 'staging' }); const n = (): War['nodes'][NodeId] => g.war.nodes[VILLAGE];
+    const empty = (min: number, online: number): void => { for (let i = 0; i < min; i++) { for (const id of ['field.0', POST] as NodeId[]) g.war.nodes[id].goods = {}; g.pass(MIN, { online }); } };
+    empty(12, 1); expect(n().loading!.convoy).toBeNull(); empty(60, 0); expect(n().loading!.convoy).toBeNull(); empty(9, 1); expect(n().loading!.convoy).not.toBeNull();
+  });
   it('eats little, and goes hungry when it is far out and nobody brings anything', () => {
     const g = game(9); own(g, POST, 'field.3', 'field.6'); g.war.nodes['field.6'].goods = {}; g.war.nodes['field.6'].supplyAt = 1e15; g.war.nodes['field.3'].goods = {}; g.war.nodes[POST].goods = {}; g.war.nodes['field.0'].goods = {}; g.pass(HOUR, { online: 0 }); expect(said(g, 'hungry').length).toBeGreaterThan(0); g.do({ t: 'give', node: 'field.6', good: 'timber', n: 40 }); expect(g.war.nodes['field.6'].goods.timber).toBeGreaterThan(39);
   });

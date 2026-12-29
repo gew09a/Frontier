@@ -1,4 +1,4 @@
-import { CLASSES, TICK_MS, talentMods, type School } from '@frontier/shared';
+import { AT_HOME, CLASSES, TICK_MS, talentMods, type School } from '@frontier/shared';
 import { traitsOf, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
 import { forEach } from '../faults.ts';
 import type { Zone } from '../zone.ts';
@@ -43,6 +43,8 @@ function playerSwing(zone: Zone, p: PlayerEntity): void {
   const target = p.target === null ? undefined : zone.enemies.get(p.target);
   if (p.state === 'dead' || !target || target.state === 'dead') { p.self.auto = false; return; }
   if (p.casting || p.mods.stunned || target.state === 'evade' || zone.now < p.nextSwingAt) return;
+  // Whoever has just been sung to sleep is not woken by one's own wand: the weapon waits until he is up, or until another one is looked at. Second world only.
+  if (!AT_HOME && target.activeAuras.some((a) => a.def.fragile)) return;
   const { auto } = CLASSES[p.classId];
   // Bow and wand need a steady hand. The swing is not lost, it goes off with the first moment of standing still.
   if (auto.range > MELEE_M && p.control.moving) return;

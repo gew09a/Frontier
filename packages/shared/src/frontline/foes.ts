@@ -18,9 +18,9 @@ export const FRONT_ABILITY_NAMES: Readonly<Record<string, string>> = { h_quarrel
 const RANKS: Readonly<Record<string, EnemyDraft>> = {
   spear: { name: 'Vhar Spear', kind: 'fighter', level: 12, body: 'skirmisher', scale: 1.08, tint: [HIDE, 0.35], abilities: ['e_lunge'], hide: 'leather', carries: 'raider' },
   axe: { name: 'Vhar Axe', kind: 'fighter', level: 12, body: 'skirmisher', scale: 1.14, tint: [RED, 0.3], abilities: ['e_sweeping_blade'], hide: 'leather', carries: 'raider' },
-  slinger: { name: 'Vhar Slinger', kind: 'archer', level: 12, body: 'poacher', scale: 1.06, tint: [HIDE, 0.55], abilities: ['h_quarrel'], hide: 'leather', carries: 'raider' },
+  slinger: { name: 'Vhar Slinger', kind: 'archer', level: 12, body: 'poacher', scale: 1.06, tint: [HIDE, 0.55], abilities: ['h_quarrel'], hide: 'leather', carries: 'raider', /* From afar no more than a spear does close by: two of them were death for everybody (tests/bots/frontEven.ts). */ fierce: 0.68 },
   hound: { name: 'War Hound', kind: 'swift', level: 12, body: 'snow_wolf', scale: 1.02, tint: [SOOT, 0.65], abilities: ['e_hamstring'], carries: 'wolf' },
-  singer: { name: 'Bone Singer', kind: 'caster', level: 12, body: 'cultist', scale: 1.06, tint: [BONE, 0.45], abilities: ['h_ember'], school: 'fire', carries: 'raider' },
+  singer: { name: 'Bone Singer', kind: 'caster', level: 12, body: 'cultist', scale: 1.06, tint: [BONE, 0.45], abilities: ['h_ember'], school: 'fire', carries: 'raider', fierce: 0.7 },
   breaker: { name: 'Vhar Breaker', kind: 'brute', rank: 'elite', level: 12, body: 'brute', scale: 1.2, tint: [HIDE, 0.3], abilities: ['e_ground_slam'], hide: 'mail', carries: 'raider' },
   shield: { name: 'Oathshield', title: 'Eats Before the Others', kind: 'fighter', level: 15, body: 'skirmisher', scale: 1.2, tint: [SOOT, 0.45], abilities: ['h_shield_shove', 'e_sweeping_blade'], hide: 'mail', carries: 'raider' },
   caller: { name: 'Warcaller', title: 'Louder Than He Is Tall', kind: 'fighter', rank: 'elite', level: 12, body: 'champion', scale: 1.05, tint: [RED, 0.3], abilities: ['e_sweeping_blade', 'e_rally'], hide: 'mail', carries: 'chief' },

@@ -68,7 +68,7 @@ export function* quarters(s: Desk, ring: Ring): Generator<void, Quarters | null>
     const o = l.points[i - 1]!, k = stage ? -1 : 1, yaw = atan2((p.x - o.x) * k, (p.z - o.z) * k), m = { x: (p.x + o.x) / 2, z: (p.z + o.z) / 2, yaw }; if (gates.some((g) => far(g, m) < 15) || !free(m.x, m.z, 2.2)) return;
     if (want.between === 'spike_wall') { if ([-1, 1].some((e) => { const c = by(m, e * 3.7, 0); return !free(c.x, c.z, 0.5); })) return; borders.push({ ...m, kind: 'spike_gate', s: 1 }); for (const e of [-1, 1]) { const c = by(m, e * 3.75, 0); s.boxes.push({ x: c.x, z: c.z, yaw, hx: 0.6, hz: 0.7 }); } }
     // Whatever has wheels, dragged half across from either side: one goes through in a bend.
-    else for (const e of [-1, 1]) { const c = by(m, e * (l.half + 0.9), e * 1.9); borders.push({ ...c, yaw: yaw + e * 0.12, kind: want.between!, s: 1 }); s.boxes.push({ x: c.x, z: c.z, yaw, hx: 2.1, hz: 0.6 }); }
+    else for (const e of [-1, 1]) { const c = by(m, e * (l.half + 0.9), e * 1.9); /* Never into a second road beside this one. */ if ([-2.2, -1, 0, 1, 2.2].some((r) => { const p = by({ ...c, yaw }, r, 0); return contRoadDistance(p.x, p.z) < -0.75; })) continue; borders.push({ ...c, yaw: yaw + e * 0.12, kind: want.between!, s: 1 }); s.boxes.push({ x: c.x, z: c.z, yaw, hx: 2.1, hz: 0.6 }); }
     gates.push({ ...m, deep: -1, half: l.half });
   }); }
   if (!core && want.between) turn.forEach((p, k) => {

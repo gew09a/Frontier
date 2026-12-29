@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
-import { ENEMIES, REGIONS, enemyStats, regionAt, rollItem, type EnemyId, type ItemInstance, type Rng, type ServerMsg } from '@frontier/shared';
+import { ENEMIES, REGIONS, enemyStats, contSlope, regionAt, rollItem, type EnemyId, type ItemInstance, type Rng, type ServerMsg } from '@frontier/shared';
 import type { Family } from '@frontier/shared/crafts';
 import { GREAT_FOR, GREAT_ONES, GREAT_SPAN_MS, TOP_STRENGTH, frontMaterial, greatAbout, greatId, greatOf, layTrail, lordScale, type GreatOne, type WireGreat } from '@frontier/shared/frontline';
+import { isClear } from '../../../sim/ai/steering.ts';
 import { requestState } from '../../../sim/ai/types.ts';
 import { createEnemy, type EnemyEntity, type PlayerEntity } from '../../../sim/entities.ts';
-import { addEntity, removeEntity, rouse, type Zone } from '../../../sim/zone.ts';
+import { addEntity, girth, removeEntity, rouse, type Zone } from '../../../sim/zone.ts';
 import { note, nearestTo, warIn } from '../war/state.ts';
 
 /**
@@ -15,7 +16,7 @@ import { note, nearestTo, warIn } from '../war/state.ts';
 /** Seen from as far as anything is (net/afar.ts): it has to be there before. */
 const APPEAR_M = 245, VANISH_M = 300, EVERY_TICKS = 20, TELL_MS = 15_000, /** Of a tick, for laying out their ways after the server has started. */ LAY_MS = 2, /** What the map says is what people have heard, not what they have measured. */ ROUGH_M = 40;
 type P = { readonly x: number; readonly z: number };
-interface Walker { g: GreatOne; laying: Generator<void, readonly P[] | null> | null; trail: readonly P[]; /** Number of the point it walks to, and metres it still has to go there. */ next: number; left: number; x: number; z: number; about: boolean; span: number; fallenIn: number | null; /** Dev: called, and about till then whatever its own hours are. */ calledTill: number; entity: number | null }
+interface Walker { g: GreatOne; laying: Generator<void, readonly P[] | null> | null; trail: readonly P[]; /** Number of the point it walks to, and metres it still has to go there. */ next: number; left: number; x: number; z: number; about: boolean; span: number; fallenIn: number | null; /** Where it was when it last got on, and when that was. */ still?: { x: number; z: number; at: number }; /** Dev: called, and about till then whatever its own hours are. */ calledTill: number; entity: number | null }
 interface Great { all: Walker[]; tellAt: number; told: string }
 const greats = new WeakMap<Zone, Great>();
 
@@ -55,6 +56,21 @@ function measure(zone: Zone, e: EnemyEntity): void {
   const k = lordScale(e.def.rank, people), s = enemyStats(e.def, e.level), share = calm ? 1 : e.hp / e.stats.maxHp;
   e.stats = { ...s, maxHp: Math.round(s.maxHp * k.health), power: s.power * k.power }; e.hp = Math.max(1, share * e.stats.maxHp); e.measuredFor = people;
 }
+/** It has not got on for so long: whatever it stands in is no way for something of that size. */
+const STILL_MS = 12_000, UNSEEN_M = 70;
+/** A little further on along its way, where it has room; before somebody's eyes only when it has stood for three times as long. */
+function getOn(zone: Zone, w: Walker, e: EnemyEntity): void {
+  const q = w.still;
+  if (!q || e.state !== 'idle' || e.threat.entries.size > 0 || Math.hypot(e.move.x - q.x, e.move.z - q.z) > 2) { w.still = { x: e.move.x, z: e.move.z, at: zone.now }; return; }
+  if (zone.now - q.at < STILL_MS || (zone.now - q.at < 3 * STILL_MS && nearestTo(zone, w.x, w.z) < UNSEEN_M)) return;
+  const n = w.trail.length, r = girth(zone, e);
+  for (let k = 1; k < Math.min(n, 14); k++) {
+    const i = (w.next + k) % n, a = w.trail[i]!, b = w.trail[(i + 1) % n]!;
+    if (![0, 0.25, 0.5, 0.75, 1].every((t) => isClear(zone.collision, a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, r) && contSlope(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t, 3) < 0.62)) continue;
+    removeEntity(zone, e.id); w.entity = null; w.still = undefined; w.x = a.x; w.z = a.z; w.next = (i + 1) % n; w.left = Math.max(0.1, Math.hypot(b.x - a.x, b.z - a.z)); return;
+  }
+  w.still = undefined;
+}
 /** Once a second. */
 export function runGreat(zone: Zone): void {
   const h = greats.get(zone);
@@ -74,7 +90,8 @@ export function runGreat(zone: Zone): void {
       // Where it is counts, not where it ought to be: a fight has led it off its way.
       w.x = e.move.x; w.z = e.move.z; if (e.march) { const done = Math.max(0, e.march.next - 1); if (done > 0) { w.next = (w.next + done) % w.trail.length; e.march.path = [e.march.path[done]!, ...e.march.path.slice(done + 1)]; e.march.next = 1; } if (e.march.arrived || e.march.path.length < 4) setOff(w, e); }
       const p = w.trail[w.next]!; w.left = Math.max(0.1, Math.hypot(p.x - w.x, p.z - w.z));
-      if (e.state === 'idle' && (nearestTo(zone, w.x, w.z) > VANISH_M || !t.about)) { if (nearestTo(zone, w.x, w.z) > APPEAR_M) { removeEntity(zone, e.id); w.entity = null; } }
+      getOn(zone, w, e);
+      if (w.entity !== null && e.state === 'idle' && (nearestTo(zone, w.x, w.z) > VANISH_M || !t.about)) { if (nearestTo(zone, w.x, w.z) > APPEAR_M) { removeEntity(zone, e.id); w.entity = null; } }
     } else { if (w.entity !== null && !e) w.entity = null; stepAlong(w, w.g.pace * EVERY_TICKS * 0.05); }
     const about = t.about && w.fallenIn !== t.span;
     if (about !== w.about && (w.entity === null || about)) {

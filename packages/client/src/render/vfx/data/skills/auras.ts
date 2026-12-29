@@ -43,7 +43,7 @@ export const SKILL_DRIPS: Readonly<Record<string, readonly Drip[]>> = {
   hobbled: [{ rate: 5, spec: { shape: 'shard', n: 1, ramp: 'blood', stage: [0.2, 2.6], glow: 0.1, life: [260, 460], size: [0.04, 0.08], long: 1.8, from: { k: 'disc', r: 0.28, y: 0.42 }, out: [0.1, 0.5], up: [-0.4, 0.3], gravity: 12, bounce: 0 } }],
   split_plate: [{ rate: 1.8, spec: { shape: 'chunk', n: 1, ramp: 'steel', stage: [0.4, 1.8], life: [380, 600], size: [0.04, 0.08], from: { k: 'body' }, out: [0.3, 1], up: [0, 1], gravity: 16, bounce: 0.3, align: 'tumble', spin: [8, 16] } }],
   ember_brand: [lick(15, 'fire', 1.5)], smoulder: [lick(4, 'fire', 0.8)],
-  rimed: [chill(4)], chilled: [chill(3)],
+  rimed: [chill(4)], chilled: [chill(3)], needled: [chill(3)],
   dragged: [{ rate: 9, spec: { shape: 'shard', n: 1, ramp: 'arcane', stage: [0.4, 2.6], glow: 1, life: [260, 420], size: [0.04, 0.07], long: 3, stretch: 0.2, from: { k: 'body' }, out: [0.05, 0.2], up: [3, 6], drag: 0.6 } }],
   lulled: [{ rate: 5, spec: { shape: 'puff', n: 1, ramp: 'arcane', stage: [0.4, 2], glow: 0.7, life: [900, 1500], size: [0.16, 0.34], curve: 'puff', from: { k: 'disc', r: 0.4, y: 1.6 }, out: [0.05, 0.2], up: [0.4, 0.7], drag: 0.4 } }],
   thorned: [{ rate: 4, spec: { shape: 'shard', n: 1, ramp: 'nature', stage: [1, 3], life: [260, 460], size: [0.04, 0.08], long: 2.4, from: { k: 'disc', r: 0.5, y: 0.15 }, out: [0.4, 1.2], up: [0.6, 1.6], gravity: 12, align: 'tumble', spin: [6, 12] } }],

@@ -13,6 +13,7 @@ import { keyOfEntry, selfKeyOfEntry, secondRowUsed } from '../src/ui/logic/barKe
 import { bookPages, taughtByTalent } from '../src/ui/logic/book.ts';
 import { liesThere } from '../src/ui/logic/entry.ts';
 import { neighbour, nodeView, pointsLeft, refusalText, spend, unspend } from '../src/ui/logic/talentView.ts';
+import { KIT_AURAS } from '@frontier/shared/frontline';
 
 const ALL = Object.keys(CLASSES) as ClassId[];
 const everyTalent = Object.values(TALENTS);
@@ -40,7 +41,7 @@ describe('every new thing can be seen and heard', () => {
 
   it('shows and sounds every field, and names no aura or field that does not exist', () => {
     for (const id of Object.keys(FIELDS)) { expect(FIELD_FX[id], id).toBeDefined(); expect(FIELD_SOUNDS[id], id).toBeDefined(); }
-    for (const id of [AURA_MOMENTS, ORBITERS, SKILL_DRIPS, WALLS, AURA_SOUNDS].flatMap((m) => Object.keys(m))) expect(AURAS[id], id).toBeDefined();
+    for (const id of [AURA_MOMENTS, ORBITERS, SKILL_DRIPS, WALLS, AURA_SOUNDS].flatMap((m) => Object.keys(m))) expect(AURAS[id] ?? KIT_AURAS.find((a) => a.id === id), id).toBeDefined();
     for (const id of [FIELD_FX, FIELD_SOUNDS].flatMap((m) => Object.keys(m))) expect(FIELDS[id], id).toBeDefined();
     // Whatever swallows blows for its bearer is seen standing round them.
     for (const a of Object.values(AURAS)) if (a.absorb) expect(WALLS[a.id], a.id).toBeDefined();
