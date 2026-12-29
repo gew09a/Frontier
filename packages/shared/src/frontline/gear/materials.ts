@@ -5,13 +5,13 @@ import type { Good } from '../types.ts';
 import { LAND_GOODS, type LandFamily, type LandGoods } from './goods/index.ts';
 
 /**
- * What a land gives (the lists: goods/). Four steps in each of four families, and a step is a rank as well: 1, 5, 9 and 13. The first
- * three lie about; the fourth only their best people have on them, and the beasts nobody has come home from. Three ranks above what it
- * takes, a thing gets one strength better. The steps are the same in every land, or whoever comes last would be the strongest.
+ * What a land gives (the lists: goods/). Four steps in each of four families, numbered 1, 5, 9 and 13 as a hand would be in the old world. The first
+ * three lie about; the fourth only their best people have on them, and the beasts nobody has come home from. Whoever
+ * knows a stuff makes a thing of it one strength better (crafts/make.ts, `handFor`). The steps are the same in every land, or whoever comes last would be the strongest.
  */
 export const STEP_RANKS = [1, 5, 9, 13] as const;
 const STRENGTH = [13, 15, 17, 19] as const;
-/** So much better, three ranks later; the best is the best. */
+/** So far above what a stuff needs is the hand that makes it one strength better; the best is the best. */
 export const FRONT_STEP = 3;
 const FAMILIES: readonly LandFamily[] = ['metal', 'timber', 'fibre', 'hide'];
 export const materialsOf = (g: LandGoods): MaterialDef[] => FAMILIES.flatMap((family) => g.rows[family].map(([id, name, word, region, lean, palettes, good, desc], i) => ({ id, name, family, word, region: region as RegionId | null, ilvl: STRENGTH[i]!, needs: STEP_RANKS[i]!, lean, palettes, good, desc })));

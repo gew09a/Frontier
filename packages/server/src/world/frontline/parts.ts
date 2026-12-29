@@ -3,17 +3,21 @@ import { gearOfTheShore } from './gear/part.ts';
 import { hallsOfTheShore } from './halls/part.ts';
 import { cachesOfTheShore } from './incidents/caches.ts';
 import { troubleOfTheShore } from './incidents/run.ts';
+import { lineOfTheShore } from './line/part.ts';
 import { masterOfTheShore } from './master/run.ts';
 import type { FrontPart } from './settle.ts';
 import { talesOfTheShore } from './tales/part.ts';
 import { newsForTheReturned } from './war/away.ts';
 import { bookOfTheWar, warOfTheShore } from './war/run.ts';
+import { wildOfTheShore } from './wild/part.ts';
 
 /** What the second world is made of on the server, in the order in which it is settled and runs. One line each. */
 export const PARTS: readonly FrontPart[] = [
   firstCamp,
   warOfTheShore,
+  lineOfTheShore,
   gearOfTheShore,
+  wildOfTheShore,
   troubleOfTheShore,
   cachesOfTheShore,
   hallsOfTheShore,

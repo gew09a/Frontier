@@ -1,16 +1,17 @@
-import { CONTINENT_BOUNDS as B, REGION_IDS, regionAt, type RegionId } from '@frontier/shared';
-import { FRONT_PLAN, HALLS, TIER_WORDS, isSeat, landAt, landOf, nodeOf, tierOf, type LandDef, type LandId, type NodeId, helpFor } from '@frontier/shared/frontline';
+import { CONTINENT_BOUNDS as B, regionAt, type RegionId } from '@frontier/shared';
+import { FRONT_PLAN, HALLS, TIER_WORDS, isSeat, landAt, landOf, levelOf, nodeOf, powerOf, tierOf, type LandDef, type LandId, type NodeId, helpFor } from '@frontier/shared/frontline';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import type { FrontView, NodeNow } from '../../contracts.ts';
+import { powerTag } from '../parts/rating.ts';
 import type { Ui } from '../ui.ts';
-import { acrossWay, boxOf, frontLines, groundsOf, type Grid, type Side } from './theatre.ts';
+import { boxOf, frontRuns, groundsOf, type Grid, type Side } from './theatre.ts';
 import { PHASE_WORDS, boardOf, convoyAt, convoyLine, convoyName, isOurs, nodeName } from './words.ts';
 
 /** The war on the map: who has what, where the front runs, what is being loaded, and everybody on the road where he is by now. */
 export interface FrontLayer {
   refresh(now: number): void;
-  /** Which country each point of the land belongs to (chart.ts): from then on one sees whose ground is whose, and where the front runs. */ chart(region: Uint8Array, n: number): void;
+  /** So many points along a side has the sheet's own chart (chart.ts): from then on one sees whose ground is whose, and where the front runs. */ chart(n: number): void;
   /** Everything at once, or one land: the middle and px per metre at which it fills the view. */ whole(land?: LandId): { x: number; z: number; k: number };
   /** From so far off one sees lands, not places: always from very far, and with more than one land known also where all of them are in sight at once. */ afar(k: number): boolean;
   place(toX: (x: number) => number, toY: (z: number) => number, k: number, inside: (x: number, y: number) => boolean): void;
@@ -51,18 +52,15 @@ export function createFrontLayer(ui: Ui, sheet: HTMLElement, before: Element, pi
     const side = FRONT_PLAN.nodes.map((d): Side => { const n = f.nodes.get(d.id); return !n || !known(landOf(d.id)) ? 0 : isOurs(n) ? 1 : 2; }), at = (i: number): Side => (owner![i]! < 0 ? 0 : side[owner![i]!]!), img = g.createImageData(grid.n, grid.n);
     for (let i = 0; i < owner.length; i++) { const s = at(i); if (s) img.data.set(s === 1 ? [24, 128, 116, 74] : [150, 38, 22, 62], i * 4); }
     g.putImageData(img, 0, 0);
-    // Through a gate the two grounds often do not touch: there a bar lies across the road.
-    const sideOf = (id: NodeId): Side => side[FRONT_PLAN.nodes.indexOf(nodeOf(FRONT_PLAN, id))]!, bars = FRONT_PLAN.lands.flatMap((l) => l.gates).filter((w) => sideOf(w.a) && sideOf(w.b) && sideOf(w.a) !== sideOf(w.b)).map((w) => acrossWay(w.points));
-    const d = [...frontLines(grid, at), ...bars].map((l) => `M${l.map(([x, z]) => `${Math.round(x)} ${Math.round(z)}`).join('L')}`).join(''); line.setAttribute('d', d); teeth.setAttribute('d', d);
+    const d = frontRuns((id) => (known(landOf(id)) ? f.nodes.get(id) : { phase: 'enemy' })).map((l) => `M${l.map(([x, z]) => `${Math.round(x)} ${Math.round(z)}`).join('L')}`).join(''); line.setAttribute('d', d); teeth.setAttribute('d', d);
   };
   const whole = (land?: LandId): { x: number; z: number; k: number } => { const there = land ? [land] : FRONT_PLAN.lands.map((l) => l.id).filter(known), b = boxOf(there); return { x: b.x, z: b.z, k: Math.min(view.w / (b.w + 260), view.h / (b.h + 260)) }; };
   let seen: unknown = null, far = AFAR;
   return {
     whole, afar: (k) => k < far,
-    chart(region, n) {
+    chart(n) {
       grid = { n, lo: B.minX, step: (B.maxX - B.minX) / (n - 1) }; ground.width = ground.height = n;
-      const landOfCountry = new Map(FRONT_PLAN.lands.flatMap((l) => l.countries.map((c) => [REGION_IDS.indexOf(c.id as (typeof REGION_IDS)[number]) + 1, l.id] as const)));
-      owner = groundsOf(grid, (i) => landOfCountry.get(region[i]!) ?? null); drawGround();
+      owner = groundsOf(grid); drawGround();
     },
     refresh() {
       const f = state.front;
@@ -143,6 +141,7 @@ export function drawNode(ui: Ui, id: NodeId, title: HTMLElement, band: HTMLEleme
   title.textContent = nodeName(id); band.className = 'land__band'; blurb.textContent = d.blurb; list.replaceChildren();
   if (!f || !n) return;
   band.textContent = `${PHASE_WORDS[n.keeping ? 'contested' : n.phase]}. Gives ${d.good}`;
+  if (!isOurs(n) && d.ring > 0) powerTag(list, powerOf(levelOf(FRONT_PLAN, id, n.tier)), powerOf(ui.g.state.me?.level ?? 12));
   div('mp__blurb', list, `${boardOf(f, n, performance.now()).line.replace(/^(The front is next door|At peace)\. /, '')}.`);
   // Why there are so many of them, or why they get up again.
   const help = n.phase === 'enemy' ? helpFor(ui.g.state.halls.list, id) : null; if (help) div('mp__blurb', list, `${help}.`);

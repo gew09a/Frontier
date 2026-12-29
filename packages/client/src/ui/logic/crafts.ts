@@ -1,6 +1,6 @@
-import { FRONT_MATERIALS, STEP_RANKS, bestOf, knowsLand } from '@frontier/shared/frontline';
+import { FRONT_MATERIALS, STEP_RANKS, bestOf, knowsLand, powerOf } from '@frontier/shared/frontline';
 import { AT_HOME, ITEM_BASES, PROFILES, REGIONS, REGION_IDS, TALES, goalOpen, worthOf, gearChange, swapFor, coinText, wearProblem, type ClassId, type Goods, type InventoryState, type ItemInstance, type Profile, type TaleGoal } from '@frontier/shared';
-import { FAR_MATERIALS, MATERIAL_LIST, PATTERN_LIST, TRADES, billOf, craftProblem, cutsFor, handIn, hideFrom, knowsPattern, lineName, madeItem, madeKey, materialOf, nextLevelAt, RECIPE_LIST, workshopFee, type CraftFail, type CraftState, type Family, type Line, type MaterialDef, type PatternDef, type TradeId } from '@frontier/shared/crafts';
+import { FAR_MATERIALS, MATERIAL_LIST, PATTERN_LIST, TRADES, billOf, craftProblem, cutsFor, handFor, hideFrom, knowsPattern, lineName, madeItem, madeKey, materialOf, nextLevelAt, RECIPE_LIST, workshopFee, type CraftFail, type CraftState, type Family, type Line, type MaterialDef, type PatternDef, type TradeId } from '@frontier/shared/crafts';
 import type { TaleView } from '../../contracts.ts';
 import { STAT_NAMES } from './gear.ts';
 
@@ -23,10 +23,15 @@ export const stuffNear = (p: PatternDef, hand: number, goods: Goods, chosen: Mat
   return all.filter((m) => m === chosen || (goods[m.id] ?? 0) > 0 || (m.needs >= last - BEHIND && m.needs <= Math.max(last, next)));
 };
 
+/** The second world: what I have had in my hands, the plainest, and what comes after the best of those. Of the rest one has only heard. */
+export const stuffSeen = (p: PatternDef, goods: Goods, crafts: CraftState, chosen: MaterialDef): MaterialDef[] => {
+  const all = stuffKnown(p, goods), had = (m: MaterialDef): boolean => (goods[m.id] ?? 0) > 0 || crafts.made.some((k) => k.endsWith(`/${m.id}`)), best = Math.max(0, ...all.filter(had).map((m) => m.needs)), next = all.find((m) => m.needs > best)?.needs ?? best;
+  return all.filter((m) => m === chosen || had(m) || m.needs <= 1 || m.needs === next);
+};
 /** The best I can work and have enough of; else the best I can work; else the first. */
 export function likelyStuff(p: PatternDef, hand: number, goods: Goods): MaterialDef {
   const all = stuffKnown(p, goods), can = all.filter((m) => m.needs <= Math.max(1, hand));
-  return can.findLast((m) => billOf(p, m, goods).every((l) => l.have >= l.need)) ?? can.findLast((m) => (goods[m.id] ?? 0) > 0) ?? can.at(-1) ?? all[0]!;
+  return can.findLast((m) => billOf(p, m, goods).every((l) => l.have >= l.need)) ?? can.findLast((m) => (goods[m.id] ?? 0) > 0) ?? (AT_HOME ? can.at(-1) : undefined) ?? all[0]!;
 }
 /** The cuts, the one that would do me the most good first: against what I wear, or by their own worth. */
 export function rankCuts(p: PatternDef, m: MaterialDef, cuts: readonly Profile[], hand: number, inv: InventoryState | null, c: ClassId): Profile[] {
@@ -51,9 +56,9 @@ export const ordersFor = (tales: TaleView, t: TradeId): Order[] => tales.log.fla
 export interface Plan { item: ItemInstance; bill: Line[]; fee: number; first: boolean; why: CraftFail | 'away' | null; words: string; /** At which hand the next item level comes. */ next: number | null }
 /** All there is to say about one thing I might make. */
 export function planOf(p: PatternDef, m: MaterialDef, cut: Profile, me: { crafts: CraftState; inv: InventoryState | null; name: string; near: boolean; room: number }, forOrder: boolean): Plan {
-  const hand = Math.max(m.needs, handIn(me.crafts, p.trade)), item = madeItem(p, m, cut.id, hand, me.name), goods = me.inv?.goods ?? {}, bill = billOf(p, m, goods), fee = forOrder ? 0 : workshopFee(item);
+  const hand = Math.max(m.needs, handFor(me.crafts, p.trade, m)), item = madeItem(p, m, cut.id, hand, me.name), goods = me.inv?.goods ?? {}, bill = billOf(p, m, goods), fee = forOrder ? 0 : workshopFee(item);
   const fail = craftProblem({ pattern: p.id, of: m.id, cut: cut.id, crafts: me.crafts, goods, coins: forOrder ? Infinity : me.inv?.coins ?? 0, room: forOrder ? 1 : me.room }), why = fail ?? (me.near ? null : 'away'), short = bill.findIndex((l) => l.have < l.need);
-  const words = why === null ? '' : why === 'short' ? `${bill[short]!.need - bill[short]!.have} more ${lineName(bill[short]!, m, short)}` : why === 'coins' ? `You need ${coinText(fee)} for the coal and the place` : why === 'full' ? 'Your bag is full' : why === 'away' && !AT_HOME ? 'Step up to a bench or into a workshop' : why === 'away' ? `Step up to ${TRADES[p.trade].place}${TRADES[p.trade].where ? `. There is one in ${TRADES[p.trade].where}` : ''}` : why === 'hand' ? `Takes ${AT_HOME ? 'hand' : 'rank'} ${m.needs}` : why === 'recipe' ? 'You have not found this recipe' : why === 'trade' ? `Take up ${TRADES[p.trade].name.toLowerCase()} first` : 'That cannot be made';
+  const words = why === null ? '' : why === 'short' ? `${bill[short]!.need - bill[short]!.have} more ${lineName(bill[short]!, m, short)}` : why === 'coins' ? `You need ${coinText(fee)} for the coal and the place` : why === 'full' ? 'Your bag is full' : why === 'away' && !AT_HOME ? 'Step up to a bench or into a workshop' : why === 'away' ? `Step up to ${TRADES[p.trade].place}${TRADES[p.trade].where ? `. There is one in ${TRADES[p.trade].where}` : ''}` : why === 'hand' ? `Takes hand ${m.needs}` : why === 'recipe' ? 'You have not found this recipe' : why === 'trade' ? `Take up ${TRADES[p.trade].name.toLowerCase()} first` : 'That cannot be made';
   return { item, bill, fee, first: !me.crafts.made.includes(madeKey(p, m)), why, words, next: nextLevelAt(m, hand) };
 }
 /** Recipes of a trade, how many I have, and who carries the rest. */
@@ -75,7 +80,7 @@ export const WHERE: Readonly<Record<string, string>> = {
   bloom: 'In the banks of the Lark and round Stillmere, in Briarvale', lark_ash: 'Fallen, in the low woods of Briarvale', nettle: 'Along walls, by barns and burnt houses, in Briarvale', thin_hide: 'On beasts up to level 5',
   candle_iron: 'In rock and old workings of the vale\'s upland, and in the west of Hollowdown', ridge_fir: 'Thrown by the wind, in the fir woods of the north', heath_flax: 'On the open moor, and on fields nobody works', sound_hide: 'On beasts from level 6',
   ewe_iron: 'In the chalk of Hollowdown\'s slopes', hedge_elm: 'In and under the old hedges of Hollowdown', down_wool: 'On thorns, wherever sheep have been, in Hollowdown', heavy_hide: 'On beasts from level 11',
-  ...Object.fromEntries(FRONT_MATERIALS.map((m) => [m.id, m.needs >= STEP_RANKS[3] ? bestOf(m.id) : m.region ? `${LIES[m.family]} ${FAR_IN[m.region] ?? 'the far country'}, and on whoever holds it` : `On beasts of strength ${hideFrom(m.id)} and up`])),
+  ...Object.fromEntries(FRONT_MATERIALS.map((m) => [m.id, m.needs >= STEP_RANKS[3] ? bestOf(m.id) : m.region ? `${LIES[m.family]} ${FAR_IN[m.region] ?? 'the far country'}, and on whoever holds it` : `On beasts of power ${powerOf(hideFrom(m.id))} and up`])),
   ...Object.fromEntries(FAR_MATERIALS.map((m) => [m.id, m.region ? `${LIES[m.family]} ${FAR_IN[m.region] ?? 'far off'}` : `On beasts from level ${hideFrom(m.id)}`])),
 };
 export { materialOf };

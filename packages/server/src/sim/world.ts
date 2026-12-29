@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { AT_HOME, CLASSES, MAX_LEVEL, NODES, applyXp, isOverHead, isUnder, layTownsAt, mulberry32, nodeAt, resolveCollisions, starterGear, townsToLay, trueX, xpToNext, type ClassId, type ZoneDef, type ZoneId } from '@frontier/shared';
-import { craftsOfRank } from '../world/frontline/gear/hand.ts';
+import { everyTrade } from '../world/frontline/gear/hand.ts';
 import { wearOnLeaving } from '../world/frontline/gear/wear.ts';
 import type { LoadedCharacter } from '../db/state.ts';
 import { guardArrival } from './combat/arrival.ts';
@@ -308,8 +308,8 @@ export function spawnCharacter(world: World, c: LoadedCharacter): { zone: Zone; 
   p.skills = state.skills;
   p.ways = state.ways;
   p.finds = state.finds;
-  p.crafts = AT_HOME ? state.crafts : craftsOfRank(state.crafts, p.self.xp);
-  if (state.front) { p.front = state.front; p.self.xp = state.front.deeds; }
+  p.crafts = AT_HOME ? state.crafts : everyTrade(state.crafts);
+  if (state.front) p.front = state.front;
   // Checked with the rules of today when it was read (see db/talents.ts).
   p.talents = state.talents;
   if (state.bar) { p.self.bar = state.bar; p.barSaved = true; }

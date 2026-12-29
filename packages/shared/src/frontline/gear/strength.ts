@@ -20,8 +20,11 @@ export function strengthIn(worn: Iterable<Piece>): number {
   for (const [k, i] of placed(worn)) { share += k; sum += k * Math.min(TOP_STRENGTH, i.ilvl); }
   return sum + Math.max(0, 1 - share) * NOTHING;
 }
-/** The number beside his name: as a level would stand there. */
-export const strengthOf = (gear: WornGear): number => Math.max(1, Math.min(TOP_STRENGTH, Math.round(strengthIn(GEAR_SLOTS.map((s) => gear[s])))));
+/** What stands where a level stood, to a tenth: a tenth of a strength is one of power, the number beside his name (power.ts). */
+export const strengthOf = (gear: WornGear): number => Math.max(1, Math.min(TOP_STRENGTH, Math.round(exactly(gear) * 10) / 10));
+const exactly = (gear: WornGear): number => strengthIn(GEAR_SLOTS.map((s) => gear[s]));
+/** Power to a tenth, for the page: a better ring is worth less than one, and still goes up where one sees it. */
+export const finePowerOf = (gear: WornGear): number => Math.round((exactly(gear) * 10 - 20) * 10) / 10;
 /** Stronger or not, all told: by the whole outfit, so that a wand alone is no better than a staff. */
 export const strongerBy = (gear: WornGear, item: ItemInstance, off: readonly ItemInstance[]): number => { const now = GEAR_SLOTS.map((s) => gear[s]).filter((i) => i !== null); return strengthIn([...now.filter((i) => !off.includes(i)), item]) - strengthIn(now); };
 export { BASE_LEVEL, TOP_STRENGTH };

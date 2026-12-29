@@ -4,7 +4,7 @@ import { div, flagOf, numberOf, oneOf, placeOf, shownOf, styleOf, textOf } from 
 import { iconClass, shopIcon } from '../icons/index.ts';
 import { hasCompany } from '../logic/contested.ts';
 import { amount } from '../logic/format.ts';
-import { affixOf, consider, rankOf, temperOf } from '../logic/levels.ts';
+import { affixOf, rankOf, temperOf } from '../logic/levels.ts';
 import { markOf, servicesOf } from '../logic/quests.ts';
 import { createThinning, plateFade, sortPlates, stackPlates, type PlateBox } from '../logic/plates.ts';
 import { aggroCue } from '../logic/threat.ts';
@@ -13,6 +13,7 @@ import type { Part, Ui } from '../ui.ts';
 import { createEnemyCast, type EnemyCast } from './enemyCast.ts';
 import { createGauge, type Gauge } from './gauge.ts';
 import type { InterruptWatch } from './interrupt.ts';
+import { createRating, type Rating } from './rating.ts';
 
 /** Gap between the top of the head and the plate, in metres. */
 const HEADROOM = 0.32;
@@ -23,6 +24,8 @@ const STILL_NEAR_M = 13, STILL_FAR_M = 17;
 const SPEECH_MS = 4200;
 /** So many names of people, and of enemies nobody is fighting, can be told apart on a screen: with more of them only the nearest have one. */
 const MOST_FRIENDS = 14, MOST_FOES = 18;
+/** And so many of those who are after me: from the second dozen on only the nearest, or one sees names instead of enemies. */
+const MOST_AFTER_ME = 12;
 const FRIEND_NEAR_M = 22, FRIEND_FAR_M = 42;
 /** Effects worth a mark over the head: they change what the enemy can do, or are mine to refresh. */
 const MARKS = 3;
@@ -40,14 +43,13 @@ interface Plate extends PlateBox {
   place(x: number, y: number): void;
   alpha(v: string): void;
   name(t: string): void;
-  level(v: number): void;
+  rating: Rating;
   hpText(v: number): void;
   gauge: Gauge;
   cast: EnemyCast;
   kind(v: string): void;
   rank(v: string): void;
   aggro(v: string): void;
-  con(v: string): void;
   target(v: boolean): void;
   hover(v: boolean): void;
   speaks(v: boolean): void;
@@ -88,7 +90,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
   /** With friends around, "it is after me" deserves a mark. Alone, everything is after me. */
   const company = flagOf(layer, 'has-company');
   let frame = 0;
-  const friends = createThinning(MOST_FRIENDS, FRIEND_FAR_M), foes = createThinning(MOST_FOES, FOE_FAR_M);
+  const friends = createThinning(MOST_FRIENDS, FRIEND_FAR_M), foes = createThinning(MOST_FOES, FOE_FAR_M), after = createThinning(MOST_AFTER_ME, FOE_FAR_M, 0.02);
   const inParty = (id: number): boolean => state.party?.members.some((m) => m.id === id) ?? false;
 
   const make = (): Plate => {
@@ -111,7 +113,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     const bar = div('np__bar', el);
     const gauge = createGauge('np__hp', bar);
     const hpText = div('np__num', gauge.el);
-    const level = div('np__level', bar);
+    const rating = createRating('np__level', bar);
     div('np__loot ic ic-gl-loot', el);
     const sign = div('np__sign ic', el);
     let signed = '';
@@ -122,8 +124,8 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     const p: Plate = {
       el, owner: -1, seen: 0, debt: 0, speaking: false, drawn: 0, said: '', sells: '', isSmall: false, x: 0, y: 0, w: 0, h: 0, foot: 0, pinned: false, lift: 0,
       place: placeOf(el), alpha: styleOf(el, 'opacity'),
-      name: textOf(name), level: numberOf(level, String), hpText: numberOf(hpText, amount), gauge, cast,
-      kind: oneOf(el, 'np--'), rank: oneOf(el, 'rank-'), aggro: oneOf(el, 'aggro-'), con: oneOf(level, 'con-'),
+      name: textOf(name), rating, hpText: numberOf(hpText, amount), gauge, cast,
+      kind: oneOf(el, 'np--'), rank: oneOf(el, 'rank-'), aggro: oneOf(el, 'aggro-'),
       target: flagOf(el, 'is-target'), hover: flagOf(el, 'is-hover'), speaks: flagOf(el, 'is-speaking'), slim: flagOf(el, 'is-slim'), over: flagOf(el, 'is-over'), bare: flagOf(el, 'is-bare'), mute: flagOf(el, 'is-mute'), loot: flagOf(el, 'is-loot'),
       sign(v) { if (v === signed) return; signed = v; sign.className = v ? `np__sign is-${v} ${iconClass('mk', v)}` : 'np__sign ic'; },
       trade(v) { if (v === traded) return; traded = v; boardShown(v !== ''); if (v) wares.className = v in VENDORS ? shopIcon(v as VendorId) : iconClass('sv', v); },
@@ -201,8 +203,8 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     p.slim(slim);
     p.bare(bare);
     p.isSmall = slim || bare;
-    if (e.hostile) p.con(consider(e.level, me.level));
-    p.level(e.level);
+    if (e.hostile) p.rating.against(e.level, me.level);
+    p.rating.level(e.level);
     p.aggro(e.hostile && !dead ? aggroCue(fighting && e.target !== null, e.target === me.id, state.classId === 'warrior') : 'idle');
     p.gauge.update(e.maxHp > 0 ? e.hp / e.maxHp : 0, dt);
     if (isTarget) p.hpText(e.hp);
@@ -278,7 +280,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
       if (me) {
         company(hasCompany(state));
         findBoss();
-        friends.begin(); foes.begin();
+        friends.begin(); foes.begin(); after.begin();
         for (const e of state.entities.values()) {
           if (!wanted(e)) continue;
           const dist = Math.hypot(e.x - me.x, e.z - me.z);
@@ -286,8 +288,11 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
           // Whoever is after me or mine, or whom I have in mind, is not thinned out, and not counted.
           const kept = isTarget || state.hoverId === e.id || (e.hostile ? e.target !== null && (e.target === me.id || inParty(e.target)) : inParty(e.id));
           if (!kept && e.state !== 'dead' && (e.hostile || e.kind === 'player')) (e.hostile ? foes : friends).count(dist);
+          // Whoever is about to strike me keeps his name whatever comes; of the others who are after me or mine the nearest do.
+          const many = kept && !isTarget && state.hoverId !== e.id && e.hostile && e.state !== 'dead' && !(e.cast !== null && e.cast.target === me.id);
+          if (many) after.count(dist);
           // What I came for shows from across the town.
-          const sign = signOf(e), fade = isTarget ? 1 : kept && (e.hostile || e.kind === 'player') ? plateFade(dist, FOE_NEAR_M, FOE_FAR_M) : sign && sign !== 'bank' && sign !== 'hand' ? plateFade(dist, 45, 65) : e.hostile && e.state !== 'dead' ? (ENEMIES[e.def as EnemyId]?.still ? plateFade(dist, STILL_NEAR_M, STILL_FAR_M) : plateFade(dist, FOE_NEAR_M * foes.share, FOE_FAR_M * foes.share)) : e.kind === 'player' ? plateFade(dist, FRIEND_NEAR_M * friends.share, FRIEND_FAR_M * friends.share) : plateFade(dist);
+          const sign = signOf(e), fade = isTarget ? 1 : kept && (e.hostile || e.kind === 'player') ? plateFade(dist, FOE_NEAR_M * (many ? after.share : 1), FOE_FAR_M * (many ? after.share : 1)) : sign && sign !== 'bank' && sign !== 'hand' ? plateFade(dist, 45, 65) : e.hostile && e.state !== 'dead' ? (ENEMIES[e.def as EnemyId]?.still ? plateFade(dist, STILL_NEAR_M, STILL_FAR_M) : plateFade(dist, FOE_NEAR_M * foes.share, FOE_FAR_M * foes.share)) : e.kind === 'player' ? plateFade(dist, FRIEND_NEAR_M * friends.share, FRIEND_FAR_M * friends.share) : plateFade(dist);
           if (fade <= 0 || !sight(e)) continue;
           const dead = e.state === 'dead';
           if (!ui.g.project(e.x, e.y + (dead ? 0.9 : (e.view?.height ?? 1.9) + HEADROOM), e.z, at)) continue;
@@ -307,7 +312,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
           p.alpha((Math.round(fade * 20) / 20).toString());
         }
       }
-      friends.end(dt); foes.end(dt);
+      friends.end(dt); foes.end(dt); after.end(dt);
       for (const [id, p] of live) if (p.seen !== frame) drop(id, p);
       sortPlates(order);
       stackPlates(order);

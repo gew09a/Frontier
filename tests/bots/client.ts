@@ -3,7 +3,7 @@ import { WebSocket } from 'ws';
 import { createDungeonCollision, type DungeonCollision } from '../../packages/client/src/game/party/dungeonCollision.ts';
 import { createDelayLine } from '../../packages/server/src/net/latency.ts';
 import {
-  ABILITIES, FLYING, INPUT_DT, ON_FOOT, collisionForZone, copyMoveState, createMoveState, createPace, endFlight, frontierColliders, headingOf, initialNodeStates, isDungeon, paceAt, startDash, startFlight, stepMovement, unpackFeet, ZONES,
+  ABILITIES, readPoses, FLYING, INPUT_DT, ON_FOOT, collisionForZone, copyMoveState, createMoveState, createPace, endFlight, frontierColliders, headingOf, initialNodeStates, isDungeon, paceAt, startDash, startFlight, stepMovement, unpackFeet, ZONES,
   type ClassId, type ClientMsg, type CollisionWorld, type EntityAfar, type EntityFull, type GameEvent, type MoveCommand, type MoveState, type NodeId, type Pace, type NodeStates, type QuestOffer,
   type SelfMove, type SelfState, type ServerMsg, type SnapMsg, type WireCommand, type WireNode, type WireQuest, type ZoneDef,
 } from '@frontier/shared';
@@ -37,6 +37,8 @@ export interface BotOptions {
   frozen?: () => boolean;
 }
 
+/** `spd` of somebody whose feet come in eighteen letters: it is not in them, and no page asks for it. */
+export const SPEED_UNSAID = -1;
 export interface BotInput { mx: number; mz: number; yaw: number; jump: boolean; /** Flying: up and down, and at full speed. */ my?: number; fast?: boolean }
 
 export interface ReconcileStats { count: number; mean: number; p95: number; max: number }
@@ -48,6 +50,8 @@ export interface Bot {
   readonly entities: ReadonlyMap<number, EntityFull>;
   /** Those further off, of whom one is only told where they are and what they look like. `heard`: tick of the last word. */
   readonly afar: ReadonlyMap<number, EntityAfar & { heard: number }>;
+  /** Of those among `entities` whose feet one hears of not in every step, because there are so many (shared poses.ts). */
+  readonly coarse: ReadonlySet<number>;
   readonly me: EntityFull;
   readonly self: SelfState;
   /** Predicted movement: what a player would see for their own character. */
@@ -119,7 +123,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
   /** Why the next correction may be large. */
   let excuse: Forced | null = null, excusedUntil = 0;
   const remember = <T>(list: T[], ...more: T[]): void => { list.push(...more); if (opts.keep && list.length > opts.keep * 2) list.splice(0, list.length - opts.keep); };
-  const entities = new Map<number, EntityFull>(), afar = new Map<number, EntityAfar & { heard: number }>();
+  const coarse = new Set<number>(), entities = new Map<number, EntityFull>(), afar = new Map<number, EntityAfar & { heard: number }>();
   const messages: ServerMsg[] = [];
   const events: GameEvent[] = [];
   const pending: MoveCommand[] = [];
@@ -279,6 +283,8 @@ export function createBot(opts: BotOptions): Promise<Bot> {
 
   const onSnap = (snap: SnapMsg): void => {
     for (const e of snap.enter ?? []) { entities.set(e.id, e); afar.delete(e.id); }
+    // In a crowd: feet apart from everything else, and of whoever is far off not in every step. `coarse` says of whom.
+    (snap.mv ?? []).forEach((text, i) => readPoses(text, (who, x, z, h, yaw) => { const e = entities.get(who); if (!e) { broken(`feet of unknown entity ${who} in tick ${snap.tick}`); return; } Object.assign(e, { x, z, h, yaw, spd: SPEED_UNSAID }); if (i > 0) coarse.add(who); else coarse.delete(who); }));
     for (const d of snap.upd ?? []) {
       const e = entities.get(d.id);
       if (!e) { broken(`update for unknown entity ${d.id} in tick ${snap.tick}`); continue; }
@@ -336,7 +342,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
         break;
       }
       case 'zone':
-        entities.clear(); afar.clear();
+        entities.clear(); afar.clear(); coarse.clear();
         load(zoneDef(msg.zone), msg.x, msg.z, msg.yaw);
         break;
     }
@@ -355,7 +361,7 @@ export function createBot(opts: BotOptions): Promise<Bot> {
 
   const bot: Bot = {
     get id() { return id; },
-    entities, afar,
+    entities, afar, coarse,
     get me() { return me!; },
     get self() { return self!; },
     get predicted() { return state!; },

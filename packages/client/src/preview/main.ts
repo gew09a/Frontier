@@ -27,6 +27,7 @@ import { scaleOf, simulate, spawnUnit } from './simulate.ts';
  *   ?mode=slope&deg=12,27,40                     trees, a rock and a fence on a hillside; see slope-mode.ts
  *   ?mode=continent&at=hollowdown[&h=300]        the big land; see continent-mode.ts
  *   ?mode=wear&kind=mail, ?mode=wear&who=…        what players wear; see wear-mode.ts
+ *   ?mode=army&n=300, ?mode=army&side=1          hundreds at once, and what is drawn of them far off; see army-mode.ts
  *   ?mode=wild&b=jungle, ?mode=wild&list=redwood:0   what grows on the continent; see wild-mode.ts
  *   ?mode=print                                what this browser makes of all towns, to compare with the server; see print-mode.ts
  *   ?mode=surfaces[&cards=1]                     what the world is made of; see surface-mode.ts
@@ -173,6 +174,8 @@ if (mode === 'unit') {
   studio();
   if (q.get('cam') !== 'game' && !q.has('crowd')) scene.children.filter((o) => o instanceof THREE.Mesh).forEach((o) => scene.remove(o));
   await (await import('./wear-mode.ts')).wearScene({ q, scene, camera, renderer });
+} else if (mode === 'army') {
+  (await import('./army-mode.ts')).armyScene({ q, scene, camera, renderer });
 } else if (mode === 'wild') {
   (await import('./wild-mode.ts')).wildScene({ q, scene, camera, renderer });
 } else if (mode === 'print') {

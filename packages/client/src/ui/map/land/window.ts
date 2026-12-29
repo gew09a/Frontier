@@ -5,7 +5,8 @@ import { div, h, keepFocusOut } from '../../dom.ts';
 import { iconClass } from '../../icons/index.ts';
 import { bearing } from '../../logic/compass.ts';
 import { kindOf, outlook, stageIcon } from '../../logic/towns.ts';
-import { consider } from '../../logic/levels.ts';
+import { consider, shownLevel } from '../../logic/levels.ts';
+import { powerTag } from '../../parts/rating.ts';
 import type { Tracking } from '../../tracking.ts';
 import type { NodeId as FrontNodeId } from '@frontier/shared/frontline';
 import type { Part, Ui } from '../../ui.ts';
@@ -14,6 +15,7 @@ import { drawHold, drawWar } from '../../windows/war.ts';
 import { createHoldsLayer } from './holds.ts';
 import { clearOfNodes, createFrontLayer, drawFront, drawNode, landNear, namedByNode } from '../../frontline/map.ts';
 import { createHallLayer, drawHalls } from '../../frontline/halls.ts';
+import { createGreatLayer, drawGreat } from '../../frontline/great.ts';
 import { createTroubleLayer, drawTroubles } from '../../frontline/trouble.ts';
 import { createTownsLayer } from './settlements.ts';
 import { createFindsLayer } from './finds.ts';
@@ -73,7 +75,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
   let node: FrontNodeId | null = null;
   const front = AT_HOME ? null : createFrontLayer(ui, sheet, fog, pins, (id) => { node = id; shown = ''; }, (land) => { goLand(land); }, { w: VIEW_W, h: VIEW_H });
   const goLand = (land?: string): void => { if (!front) return; const v = front.whole(land); cx = v.x; cz = v.z; k = v.k; moved = true; shown = ''; };
-  const trouble = AT_HOME ? null : createTroubleLayer(ui, pins), halls = AT_HOME ? null : createHallLayer(ui, pins);
+  const trouble = AT_HOME ? null : createTroubleLayer(ui, pins), great = AT_HOME ? null : createGreatLayer(ui, pins), halls = AT_HOME ? null : createHallLayer(ui, pins);
   const goThere = (x: number, z: number): void => { cx = x; cz = z; k = Math.max(k, 0.3); moved = true; };
 
   const finds = createFindsLayer(ui, pins);
@@ -106,7 +108,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     towns.place(toX, toY, k, inside);
     war.place(toX, toY, k, inside, (r) => visited.has(r));
     finds.place(toX, toY, k, inside);
-    front?.place(toX, toY, k, inside); trouble?.place(toX, toY, inside); halls?.place(toX, toY, inside);
+    front?.place(toX, toY, k, inside); trouble?.place(toX, toY, inside); great?.place(toX, toY, inside); halls?.place(toX, toY, inside);
   };
 
   const pointed = createPartyMarks(ui, view, div('land__layer', view), () => ({ w: VIEW_W, h: VIEW_H }), (x, z) => ({ x: toX(x), y: toY(z) }));
@@ -151,7 +153,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     landLabour().ask({ k: 'chart', o: { x0: B.minX + PX / 2, z0: B.minZ + PX / 2, step: PX, n: N, whole: true } }, (c) => {
       chart = c; wait.hidden = true;
       paper.getContext('2d')?.putImageData(new ImageData(new Uint8ClampedArray(c.rgba), N, N), 0, 0);
-      settle(c); stale = true; if (c.region) front?.chart(c.region, REGION_N);
+      settle(c); stale = true; if (c.region) front?.chart(REGION_N);
     });
   };
   /** A region's name stands in the thick of it, wherever that is. */
@@ -182,10 +184,10 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
     // Far away one looks at lands, close by at countries.
     const land = front ? landNear(hovered ? cursor.x : cx, hovered ? cursor.z : cz) : null;
     title.textContent = r ? r.name : 'The sea';
-    band.textContent = r && AT_HOME ? `Levels ${r.levels[0]} to ${r.levels[1]}` : ''; band.className = `land__band ${r ? `con-${consider(r.levels[0], level)}` : ''}`;
+    band.textContent = r && AT_HOME ? `Levels ${r.levels[0]} to ${r.levels[1]}` : ''; band.className = `land__band ${r && AT_HOME ? `con-${consider(r.levels[0], level)}` : ''}`;
     blurb.textContent = !r ? 'Nobody has charted it, and few who tried came back to say why.' : known ? r.blurb : 'You have not been there. The paper is blank, and whoever sold it to you was honest about that.';
     list.replaceChildren();
-    if (land) { title.textContent = land.name; band.textContent = hovered ? REGIONS[hovered].name : ''; band.className = 'land__band'; blurb.textContent = state.front?.lands.find((l) => l.id === land.id)?.mode === 'far' ? 'Whoever drew this part had not been there either.' : land.blurb; drawTroubles(ui, list, goThere); drawFront(ui, list, land.id, goThere, goLand, () => { drawHalls(ui, list, land.id, goThere); }); }
+    if (land) { title.textContent = land.name; band.textContent = hovered ? REGIONS[hovered].name : ''; band.className = 'land__band'; blurb.textContent = state.front?.lands.find((l) => l.id === land.id)?.mode === 'far' ? 'Whoever drew this part had not been there either.' : land.blurb; if (r && hovered && known) powerTag(list, shownLevel(r.levels[0]), shownLevel(level), shownLevel(r.levels[1])); drawTroubles(ui, list, goThere); drawGreat(ui, list, goThere); drawFront(ui, list, land.id, goThere, goLand, () => { drawHalls(ui, list, land.id, goThere); }); }
     if (!r || !known) return;
     const here = towns.list(r.id);
     if (here.length) h('h3', 'mp__h', list, { text: 'Settlements' });
@@ -225,7 +227,7 @@ export function createLandMap(ui: Ui, mount: HTMLElement, tracking: Tracking): P
         stale = false; moved = true; shown = '';
         drawFog();
         doings.redraw(); finds.redraw();
-        for (const l of labels) { const known = visited.has(l.id), [lo, hi] = REGIONS[l.id].levels; l.el.classList.toggle('is-blank', !known); l.band.textContent = front ? '' : `${lo}–${hi}`; l.band.className = `land__levels con-${consider(lo, me.level)}`; }
+        for (const l of labels) { const known = visited.has(l.id), [lo, hi] = REGIONS[l.id].levels; l.el.classList.toggle('is-blank', !known); l.band.textContent = front && !known ? '' : `${shownLevel(lo)}–${shownLevel(hi)}`; l.band.className = `land__levels con-${consider(lo, me.level)}`; }
         for (const m of marks) m.el.classList.toggle('is-known', state.ways.has(m.s.id));
       }
       towns.refresh(); war.refresh((r) => visited.has(r));

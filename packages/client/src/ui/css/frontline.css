@@ -38,3 +38,29 @@
 .is-front .lvup { margin-top: 22px; padding-top: 26px; } .is-front .lvup__title { left: -160px; right: -160px; top: -32px; font-size: 44px; white-space: nowrap; }
 /* The horn's plate lies where that line would run through it. */
 .is-front .horn:not([hidden]) ~ .err, .is-front .err:has(~ .horn:not([hidden])) { bottom: 212px; }
+/* The front on the round map, and what one is told behind it. */
+.mini__front path { stroke-dasharray: none; } .mini__front .is-ink { stroke: #4a0f08; stroke-width: 4.6px; opacity: .9; } .mini__front .is-dots { stroke: #f0762e; stroke-width: 1.9px; }
+.behind { position: absolute; left: 50%; top: 112px; translate: -50% 0; max-width: 460px; padding: 5px 20px 7px; text-align: center; color: #ffe2cf; border: 9px solid transparent; border-image: var(--frame-slate) 18 fill / 9px; pointer-events: none; }
+.behind[hidden] { display: none; } .behind__head { font: 700 19px/1.2 var(--sans); color: #ff9a6a; } .behind__sub { font: 500 max(13px, var(--least))/1.3 var(--sans); }
+.behind.is-back .behind__head { color: #7fd6cd; } .behind.is-small { top: 74px; padding: 0 12px 1px; opacity: .92; } .behind.is-small .behind__head { font-size: 14px; } .behind.is-small .behind__sub { display: none; }
+
+/* What one learns: a lesson among the rewards, and the page of what is worth a point (ui/frontline/firsts.ts). */
+.lesson { display: flex; align-items: center; gap: 8px; }
+.lesson__art { width: 34px; height: 34px; flex: none; border-radius: 4px; }
+.lesson__name { font: 700 15px/1.2 var(--serif); }
+.toast__point { font-weight: 700; color: #ffd98a; }
+.hud .tal__tab { flex: none; margin-left: auto; }
+.firsts { max-height: min(62vh, 560px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--parch-lo) transparent; }
+.firsts__intro { margin: 0 2px 8px; font: italic 400 14.5px/1.35 var(--serif); color: var(--on-parch-dim); }
+.firsts__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 14px; }
+.firsts__h { padding: 2px 2px 4px; margin-bottom: 4px; border-bottom: 2px solid rgb(74 42 20 / .35); font: 700 15px/1.2 var(--serif); }
+.firsts__row { display: grid; grid-template-columns: 18px 1fr auto; gap: 7px; align-items: start; padding: 4px 2px 5px; border-bottom: 1px solid rgb(74 42 20 / .16); }
+.firsts__mark { width: 16px; height: 16px; margin-top: 1px; border: 2px solid rgb(74 42 20 / .45); border-radius: 3px; font: 700 13px/13px var(--sans); text-align: center; }
+.is-done > .firsts__mark { color: #f4ffe9; background: #3f7a2a; border-color: #28531a; }
+.firsts__name { font: 700 14px/1.2 var(--serif); }
+.firsts__text { font-size: max(12px, var(--least)); line-height: 1.3; color: var(--on-parch-dim); }
+.is-done .firsts__text { font-style: italic; }
+.firsts__n { font: 700 max(12px, var(--least))/1.5 var(--sans); color: var(--on-parch-dim); white-space: nowrap; }
+.spell__far { height: 4px; margin-top: 3px; background: rgb(74 42 20 / .22); border-radius: 2px; overflow: hidden; }
+.spell__far > div { height: 100%; background: #a8641c; }
+.hud .spell.is-begun { border-style: solid; }

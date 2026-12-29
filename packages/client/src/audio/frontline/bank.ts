@@ -23,8 +23,8 @@ export const FRONT_BANK = {
   wagon_roll: run(W.wagonRoll, W.TURN_S * 2, -23, 3), ox_low: def(W.oxLow, 1.9, -20, 1, { takes: 3, bus: 'ambience' }), driver_call: def(W.driverCall, 1.15, -21, 1, { takes: 4, bus: 'ambience' }), wagon_break: def(W.wagonBreak, 1.9, -12, 5), thieves_off: def(W.thievesOff, 2.7, -17, 4),
   // Hands
   mallet: call(P.mallet, 0.2, -21, 5), saw: call(P.saw, 1.9, -25, 3), plank: call(P.plank, 0.4, -21, 3),
-  // What has torn, and what gives way
-  tear_hum: run(P.tearHum, P.PIECE_S, -17, 2), tear_crack: { ...call(P.tearCrack, 1.1, -21, 4), prio: 2 }, tear_open: def(P.tearOpen, 3.7, -12.5, 5), tear_shut: def(P.tearShut, 2.7, -13, 5), portal_air: run(P.portalAir, P.PIECE_S, -26, 2), portal_glass: call(P.portalGlass, 1.4, -31, 4), gate_breaks: def(P.gateBreaks, 4.4, -11.5, 5),
+  // A gate of theirs, the hole we came by, and what gives way
+  gate_drum: def(P.gateDrum, 1.5, -14.5, 3, { takes: 4, bus: 'ambience' }), gate_song: run(P.gateSong, P.PIECE_S, -21, 2), gate_up: def(P.gateUp, 3.4, -12.5, 5), drum_burst: def(P.drumBurst, 1.4, -11.5, 5, { takes: 2 }), gate_down: def(P.gateDown, 2.9, -12, 5), portal_air: run(P.portalAir, P.PIECE_S, -26, 2), portal_glass: call(P.portalGlass, 1.4, -31, 4), gate_breaks: def(P.gateBreaks, 4.4, -11.5, 5),
   // Who lives there, and the land itself
   dog_far: call(P.dogFar, 1.7, -20, 5), children: call(P.children, 2, -21.5, 4), talk: call(P.talk, 3, -22, 4), flag: call(P.flag, 1.1, -24, 4), goat_bell: call(P.goatBell, 1.9, -23.5, 3), forge_far: call(P.forgeFar, 2.6, -21, 3),
   ground_breath: call(P.groundBreath, 5.4, -22, 2), great_creak: call(P.greatCreak, 3.7, -23, 3), pass_moan: run(P.passMoan, P.PIECE_S, -26, 2),

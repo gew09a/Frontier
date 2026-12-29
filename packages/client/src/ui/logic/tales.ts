@@ -1,5 +1,5 @@
 import {
-  AT_HOME, closedDungeon,
+  ABILITIES, AT_HOME, closedDungeon,
   coinText, enderOf, FINDS, goalClosed, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isBehind, isLastWord, isNext, isPast, pagesOf, PEOPLE, PLACES, regionOf, stageOf, talesOf, TALES,
   type ClassId, type PersonId, type PlaceId, type RegionId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
 } from '@frontier/shared';
@@ -58,7 +58,7 @@ export function goalWhere(g: TaleGoal, d: TaleDef, c: ClassId): { name: string; 
   // Who comes for it is as strong as the quest, whatever else lives there.
   if (g.t === 'defend') return { name: PLACES[g.area].name, band: levelBand([g.level, g.level]) };
   if (g.t === 'find' && FINDS[g.id]) { const f = FINDS[g.id]!; return { name: f.name, band: levelBand([f.level, Math.min(50, f.level + 1)]) }; }
-  if (g.t === 'war' && (g.act === 'horn' || g.act === 'rare' || g.act === 'mark')) return { name: 'Anywhere', band: '' };
+  if (g.t === 'war' && (g.act === 'horn' || g.act === 'rare' || g.act === 'mark' || g.act === 'did')) return { name: 'Anywhere', band: '' };
   const at: PlaceId = g.t === 'talk' ? PEOPLE[g.who ?? enderOf(d, c)].area : g.t === 'escort' ? g.to : 'area' in g ? g.area : PEOPLE[d.giver].area;
   return { name: PLACES[at].name, band: areaBand(at) };
 }
@@ -143,8 +143,8 @@ const byCountry = (r: RegionId | null): readonly TaleDef[] => { let l = countrie
 const WORK: ReadonlyMap<string, readonly TaleDef[]> = new Map(Object.values(TALES).filter((d) => d.page).map((d) => [d.id, Object.values(TALES).filter((t) => t.page === undefined && t.after.includes(d.id))]));
 
 /** What work is worth: over there it is deeds, and they make a rank. */
-export const gainWords = (n: number): string => `+${n} ${AT_HOME ? 'experience' : 'deeds'}`;
-export const rewardWords = (d: TaleDef): string[] => [gainWords(d.rewards.xp), ...(d.rewards.coins || AT_HOME ? [coinText(d.rewards.coins)] : []), ...Object.entries(d.rewards.goods ?? {}).map(([id, n]) => `${n > 1 ? `${n} × ` : ''}${GOODS[id]?.name ?? id}`)];
+export const gainWords = (n: number): string => `+${n} experience`;
+export const rewardWords = (d: TaleDef): string[] => [...(AT_HOME ? [gainWords(d.rewards.xp)] : []), ...(d.rewards.learns ? [ABILITIES[d.rewards.learns]?.name ?? ''] : []), ...(d.rewards.coins || AT_HOME ? [coinText(d.rewards.coins)] : []), ...Object.entries(d.rewards.goods ?? {}).map(([id, n]) => `${n > 1 ? `${n} × ` : ''}${GOODS[id]?.name ?? id}`)];
 
 // ── What people have for me ─────────────────────────────────────────────────────
 

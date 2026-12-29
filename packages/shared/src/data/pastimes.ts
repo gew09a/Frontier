@@ -46,7 +46,7 @@ export const BY_NIGHT: Readonly<Record<LifeKind, Readonly<Partial<Record<Doing, 
 };
 /** By body: a wolf is a wolf in every country, whatever it is called there. Only what the body can show (client/test/pastime-clips.test.ts). Whoever is not listed only stands and looks about, as elementals do. */
 const KINDS: Readonly<Record<LifeKind, readonly string[]>> = {
-  grazer: ['goat', 'ram', 'stag', 'elder_stag', 'mammoth'],
+  grazer: ['goat', 'ram', 'stag', 'elder_stag', 'mammoth', 'march_cow'],
   rooter: ['boar'],
   ape: ['giant_ape'],
   pack: ['wolf', 'greymaw', 'snow_wolf', 'hyena', 'gloam_stalker', 'quillmane'],

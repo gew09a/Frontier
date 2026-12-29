@@ -2,6 +2,7 @@ import { KITS, isAwake, knackOf, practise, type KitId } from '@frontier/shared/f
 import { refreshBuild } from '../../talents.ts';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import { emitAt, type Zone } from '../../../sim/zone.ts';
+import { did } from './did.ts';
 
 /** So long he has fought with these (counted by wear.ts, written with the wear): it adds up, and one day the weapon has nothing more to hide from him (shared/src/frontline/gear/mastery.ts). */
 export function writeMastery(zone: Zone, p: PlayerEntity, fought: ReadonlyMap<KitId, number>): void {
@@ -13,6 +14,7 @@ export function writeMastery(zone: Zone, p: PlayerEntity, fought: ReadonlyMap<Ki
   p.front = { ...p.front, mastery: m };
   refreshBuild(p);
   for (const kit of woken) {
+    did(zone, p, 'mastered', kit);
     emitAt(zone, { e: 'learned', abil: knackOf(kit)!.id, rank: 1 }, p.move.x, p.move.z, p.id);
     p.outbox.push({ t: 'notice', kind: 'info', text: `${KITS[kit].name}: you know it now. ${knackOf(kit)!.text}` });
   }

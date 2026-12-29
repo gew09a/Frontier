@@ -17,9 +17,12 @@ const LOOKS: readonly (readonly [RegExp, string])[] = [
 ];
 /** What marks are made of (the second world): each drawn by something there is. */
 const RARE_ART: Readonly<Record<string, string>> = { split_tusk: 'tusk', ledge_claw: 'bearclaw', crown_point: 'horn', salt_horn: 'shell', ninth_ear: 'pelt', bread_paw: 'fang', cut_tongue: 'rope', great_knuckle: 'bone', far_eyes_knot: 'silk', door_chain: 'key_ring', eaten_light: 'pearl', sleepers_heel: 'stone', unlit_wick: 'wax', dead_weight: 'ore', cold_punch: 'fang', singers_ash: 'ashrag', shared_cup: 'button' };
+/** What comes off a beast, and the kit of one's own camp (the second world). */
+const FIELD_ART: Readonly<Record<string, string>> = { game_meat: 'trout', camp_roast: 'stew', beast_bone: 'bone', camp_kit: 'rope' };
 /** `has`: which pictures there are. */
 export function artOfGood(d: Pick<GoodDef, 'id' | 'name' | 'kind'>, has: (id: string) => boolean): string {
   if (has(d.id)) return d.id;
+  if (Object.hasOwn(FIELD_ART, d.id) && has(FIELD_ART[d.id]!)) return FIELD_ART[d.id]!;
   if (d.kind === 'rare') return has(RARE_ART[d.id] ?? '') ? RARE_ART[d.id]! : 'trinket';
   if (d.kind === 'recipe' && has('paper')) return 'paper';
   const hit = LOOKS.find(([re, art]) => re.test(d.name) && has(art));

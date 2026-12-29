@@ -5,18 +5,6 @@ export const SHORE_GOODS: LandGoods = {
   land: 'shore', countries: ['f_strand', 'f_longgrass', 'f_bellows', 'f_underbough', 'f_shoulder', 'f_seat', 'f_teeth', 'f_fen', 'f_falls', 'f_drums', 'f_steps'],
   also: { f_teeth: ['strand_iron', 'wreck_oak'], f_fen: ['red_flax', 'wreck_oak'], f_falls: ['bellows_iron', 'bough_wood', 'gale_pine'], f_drums: ['gate_iron', 'lantern_silk'], f_steps: ['gale_pine', 'lantern_silk', 'bark_cotton'], f_longgrass: ['strand_iron'] },
   best: 'On their captains and warlords, on beasts nobody comes home from, and a little of it round the High Seat',
-  beasts: [
-    { id: 'tide_goat', in: ['f_strand', 'f_longgrass'], herd: [3, 5], mild: true, draft: { name: 'Tide Goat', kind: 'swift', body: 'goat', tint: ['#8a8f8c', 0.3], abilities: ['e_trample'] } },
-    { id: 'gull_cat', in: ['f_strand'], herd: [1, 1], draft: { name: 'Gull Cat', kind: 'swift', body: 'gloam_stalker', scale: 0.8, tint: ['#b7b09c', 0.45], abilities: ['e_pounce'] } },
-    { id: 'ember_stag', in: ['f_longgrass', 'f_underbough'], herd: [2, 4], mild: true, draft: { name: 'Ember Stag', kind: 'swift', body: 'stag', scale: 1.05, tint: ['#b5502e', 0.4], abilities: ['e_trample', 'e_lunge'] } },
-    { id: 'low_wolf', in: ['f_longgrass'], herd: [2, 3], draft: { name: 'Low Wolf', kind: 'swift', body: 'wolf', tint: ['#a8703c', 0.4], abilities: ['e_hamstring'] } },
-    { id: 'soot_hog', in: ['f_bellows'], herd: [1, 3], draft: { name: 'Soot Hog', kind: 'brute', body: 'boar', scale: 1.1, tint: ['#2e2a2a', 0.55], abilities: ['e_boar_charge'] } },
-    { id: 'slag_dog', in: ['f_bellows'], herd: [2, 3], draft: { name: 'Slag Dog', kind: 'swift', body: 'hyena', tint: ['#5a3a30', 0.45], abilities: ['e_hamstring', 'e_rend'] } },
-    { id: 'bark_bear', in: ['f_underbough'], herd: [1, 1], draft: { name: 'Bark Bear', kind: 'brute', body: 'bear', tint: ['#5d6a44', 0.4], abilities: ['e_maul_swipe'] } },
-    { id: 'ledge_ram', in: ['f_shoulder', 'f_seat'], herd: [2, 4], mild: true, draft: { name: 'Ledge Ram', kind: 'brute', body: 'ram', scale: 1.1, tint: ['#7d8796', 0.35], abilities: ['e_trample'] } },
-    { id: 'stair_cat', in: ['f_shoulder'], herd: [1, 2], draft: { name: 'Stair Cat', kind: 'swift', body: 'gloam_stalker', tint: ['#8f98a6', 0.5], abilities: ['e_pounce', 'e_rend'] } },
-    { id: 'table_wolf', in: ['f_seat'], herd: [2, 3], draft: { name: 'Table Wolf', kind: 'swift', body: 'snow_wolf', scale: 1.1, tint: ['#6e2f2a', 0.35], abilities: ['e_hamstring', 'e_leap_at'] } },
-  ],
   old: [
     { id: 'grandfather_salt', in: 'f_strand', has: 'salt_horn', draft: { name: 'Grandfather Salt', title: 'Was Here Before the Sea', kind: 'brute', rank: 'elite', body: 'ram', scale: 1.55, tint: ['#d6d2c4', 0.55], abilities: ['e_trample', 'e_heavy_blow'] } },
     { id: 'red_crown', in: 'f_longgrass', has: 'crown_point', draft: { name: 'The Red Crown', title: 'One Sees It Twice', kind: 'swift', rank: 'elite', body: 'elder_stag', scale: 1.3, tint: ['#a13a22', 0.5], abilities: ['e_trample', 'e_lunge'] } },

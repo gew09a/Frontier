@@ -10,6 +10,7 @@ import { createPlayerControl, type PlayerControl } from './control.ts';
 import { EMPTY_QUESTS, type QuestLogState } from '../world/types.ts';
 import { NO_CRAFTS, type CraftNode, type CraftState, type Station } from '@frontier/shared/crafts';
 import { NO_FINDS, type FindLog } from '../world/finds/log.ts';
+import { everyTrade } from '../world/frontline/gear/hand.ts';
 import { NOBODY_YET, type FrontPerson } from '../world/frontline/types.ts';
 import type { OwnTools } from '../dev/desk.ts';
 import type { TownRole } from '../world/settlements/people.ts';
@@ -29,7 +30,7 @@ import type { SpawnSlot } from './zone.ts';
  * per-client diffing cheap enough to run for everyone every tick. The same goes for `inv` and
  * every item in it: a new `inv` is what makes the saver write it to the database.
  */
-export interface WireNews { tick: number; delta: Partial<EntityFull> | null; /** `delta` with the id as JSON, once somebody has asked for it. */ text: string | null; /** The last ticks in which it moved, and in which something else changed that one sees from afar (its clothes counted apart: they are long). */ moved: number; looks: number; dressed: number }
+export interface WireNews { tick: number; delta: Partial<EntityFull> | null; /** `delta` with the id as JSON, once somebody has asked for it. */ text: string | null; /** Where it is as eighteen letters, and the change without its feet, for those who see it in a crowd (net/crowd.ts); the ticks they are of. */ feet: string | null; feetAt: number; besides: string | null; besidesAt: number; /** The last ticks in which it moved, and in which something else changed that one sees from afar (its clothes counted apart: they are long). */ moved: number; looks: number; dressed: number }
 
 interface EntityBase {
   id: number;
@@ -60,7 +61,7 @@ interface EntityBase {
   /** What became different in `wire` this tick. One object and one text for everyone who saw the tick before. */
   news: WireNews;
   /** Spatial-grid bookkeeping; owned by grid.ts. */
-  cell: number;
+  cell: number; nook: number;
   /** Somebody is near enough to see it until then (see systems/sleep.ts). Means nothing for players. */
   awakeUntil: number;
 }
@@ -289,7 +290,7 @@ export function createPlayer(id: number, name: string, classId: ClassId, level: 
       stats: shownStats(stats), threat: 0, queued: null, known, talents: NO_TALENTS, bar: defaultBar(known), pet: null,
     },
     inv: { bag: [], gear: emptyGear(), total: {}, coins: 0, goods: {} },
-    bank: [], bankOpen: null, tales: NO_TALES, finds: NO_FINDS, crafts: NO_CRAFTS, front: AT_HOME ? null : NOBODY_YET, skills: null, talents: NO_TALENTS, build: plainBuild(classId, known), barSaved: false, hound: false, procReady: new Map(), seen: [], shop: null, trainerOpen: null, meal: 0,
+    bank: [], bankOpen: null, tales: NO_TALES, finds: NO_FINDS, crafts: AT_HOME ? NO_CRAFTS : everyTrade(NO_CRAFTS), front: AT_HOME ? null : NOBODY_YET, skills: null, talents: NO_TALENTS, build: plainBuild(classId, known), barSaved: false, hound: false, procReady: new Map(), seen: [], shop: null, trainerOpen: null, meal: 0,
     zoneId: 'sandbox', zoneKey: 'sandbox', outside: null, party: null, quests: EMPTY_QUESTS, claimedRewards: [], carrying: null, mount: null, haste: 1, ways: [], god: false, aboard: false, own: null, control: createPlayerControl(), outbox: [], viewReset: false,
   };
 }
@@ -316,7 +317,7 @@ export function createNpc(id: number, role: NpcEntity['role'], name: string, nod
 function freshCombatState() {
   return {
     state: 'idle' as EntityState, target: null, cast: null, auras: [], activeAuras: [], mods: NEUTRAL_MODS,
-    nextSwingAt: 0, lastCombatAt: -Infinity, spd: 0, cell: -1, awakeUntil: 0, news: { tick: -1, delta: null, text: null, moved: -1, looks: -1, dressed: -1 } as WireNews,
+    nextSwingAt: 0, lastCombatAt: -Infinity, spd: 0, cell: -1, nook: -1, awakeUntil: 0, news: { tick: -1, delta: null, text: null, feet: null, feetAt: -2, besides: null, besidesAt: -2, moved: -1, looks: -1, dressed: -1 } as WireNews,
   };
 }
 
@@ -373,7 +374,7 @@ export function refreshWire(e: Entity, world: CollisionWorld, tick: number): voi
   if (d.st !== undefined || d.meta !== undefined || d.lvl !== undefined || d.n !== undefined || d.alt !== undefined) news.looks = tick;
   news.tick = tick;
   news.delta = d;
-  news.text = null;
+  news.text = null; news.feetAt = news.besidesAt = -2;
 }
 
 /** What a player wears, as others see it. Worked out once per outfit: `gear` is replaced whenever any of it changes, so it can be the key. */

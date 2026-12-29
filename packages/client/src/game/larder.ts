@@ -1,4 +1,5 @@
-import { BRIARVALE, ENEMIES, regionAt, type EnemyId, type ZoneId } from '@frontier/shared';
+import { AT_HOME, BRIARVALE, ENEMIES, regionAt, type EnemyId, type ZoneId } from '@frontier/shared';
+import { FRONT_PLAN, landOf, wornBy } from '@frontier/shared/frontline';
 
 /**
  * Bodies of whoever lives here, made before one meets them. The first wolf of a country takes ten times as long as a picture may;
@@ -14,19 +15,29 @@ export interface Larder {
 
 /** Pictures between two of them while somebody plays. */
 const EVERY = 40;
+/** One kind, and what it has on where that is not always the same. */
+type Stock = `${EnemyId}` | `${EnemyId}|${string}`;
 /** The Host is everywhere. */
 const HOST = 'host:';
 
-function kindsAt(zone: ZoneId, x: number, z: number): EnemyId[] {
+/** Of the second world: soldiers, by how many there are of each, in the colours of the land one is in and with more or less on. */
+const SOLDIERS: readonly EnemyId[] = ['front:spear', 'front:axe', 'front:slinger', 'front:hound', 'front:singer', 'front:militia', 'front:caller', 'front:hand', 'front:breaker', 'front:shield', 'front:elder', 'front:dog'] as EnemyId[];
+function soldiersAt(x: number, z: number): Stock[] {
+  const land = landOf(FRONT_PLAN.nodes.reduce((a, b) => (Math.hypot(a.x - x, a.z - z) <= Math.hypot(b.x - x, b.z - z) ? a : b)).id);
+  return [...new Set([1, 0, 2].flatMap((much) => SOLDIERS.map((k): Stock => `${k}|${wornBy(FRONT_PLAN, land, k, much).kit}`)))];
+}
+
+function kindsAt(zone: ZoneId, x: number, z: number): Stock[] {
   if (zone === 'briarvale') return [...new Set([...BRIARVALE.spawns].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z)).map((s) => s.enemy))];
   if (zone !== 'continent') return [];
+  if (!AT_HOME) return soldiersAt(x, z);
   const region = `${regionAt(x, z)}:`, all = Object.keys(ENEMIES) as EnemyId[];
   return [...all.filter((id) => id.startsWith(region)), ...all.filter((id) => id.startsWith(HOST))];
 }
 
-export function createLarder(where: () => { zone: ZoneId; x: number; z: number } | null, make: (kind: EnemyId) => void): Larder {
-  const made = new Set<EnemyId>();
-  let queue: EnemyId[] = [], here = '', frame = 0;
+export function createLarder(where: () => { zone: ZoneId; x: number; z: number } | null, make: (kind: EnemyId, kit?: string) => void): Larder {
+  const made = new Set<Stock>();
+  let queue: Stock[] = [], here = '', frame = 0;
   const look = (): void => {
     const at = where(), name = at ? `${at.zone}/${at.zone === 'continent' ? regionAt(at.x, at.z) : ''}` : '';
     if (name === here) return;
@@ -37,7 +48,8 @@ export function createLarder(where: () => { zone: ZoneId; x: number; z: number }
     const k = queue.shift()!;
     made.add(k);
     // Whoever cannot be made will say so when he is met.
-    try { make(k); } catch { /* see Actors.build */ }
+    const [kind, kit] = k.split('|') as [EnemyId, string?];
+    try { make(kind, ...(kit ? [kit] as const : [])); } catch { /* see Actors.build */ }
   };
   return {
     work(ms) { look(); for (const stop = performance.now() + ms; queue.length > 0 && performance.now() < stop;) one(); return queue.length === 0; },

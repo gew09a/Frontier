@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { cpus, loadavg } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { AOI_ENTER, AOI_LEAVE, mulberry32, type ClassId, type EntityFull } from '@frontier/shared';
-import { accountApi, createBot, type Bot } from './client.ts';
+import { SPEED_UNSAID, accountApi, createBot, type Bot } from './client.ts';
 import { compareWithDb, createLoadDb } from './loadDb.ts';
 import type { Answer, Ask, Held, Truth, Vitals } from './loadServer.ts';
 import { Player, type Calling, type Tally } from './player.ts';
@@ -111,7 +111,8 @@ function hold(truth: Truth, seats: readonly Seat[]): void {
       compared++;
       if (d > AOI_LEAVE + 0.05) wrong(`${e.n} (${e.id}) is still shown at ${d.toFixed(1)} m`);
       // Exactly, not roughly: the mirror is of the same tick. One's own motion comes in another way and is judged by the corrections.
-      for (const f of e.id === bot.id ? FIELDS : [...FIELDS, ...MOTION]) if (JSON.stringify(shown[f]) !== JSON.stringify(e[f])) wrong(`${e.n} (${e.id}) has ${f} ${JSON.stringify(shown[f])}, really ${JSON.stringify(e[f])}`);
+      // Of one of many one hears where he is a little later, and never how fast.
+      for (const f of e.id === bot.id || shown.spd === SPEED_UNSAID ? FIELDS : [...FIELDS, ...MOTION]) if (JSON.stringify(shown[f]) !== JSON.stringify(e[f])) wrong(`${e.n} (${e.id}) has ${f} ${JSON.stringify(shown[f])}, really ${JSON.stringify(e[f])}`);
     }
     for (const id of mirror.keys()) if (!real.has(id)) wrong(`${mirror.get(id)!.n} (${id}) no longer exists`);
   }

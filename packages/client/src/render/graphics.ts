@@ -29,14 +29,16 @@ export interface Rules {
   readonly fps: number;
   /** So many times nearer than usual bodies are posed less often (game/poseRate.ts). */
   readonly poses: number;
+  /** Bodies of those who are too far off to have to do with (further than one hears of blows, net AOI_ENTER), at most: the nearest of them. Whoever is nearer than that, and so everybody who could hurt one, always has one. */
+  readonly afar: number;
   /** Milliseconds between two looks at the small map and at what name plates say. Where they are is right in every picture. */
   readonly hudMs: number;
 }
 
 export const GRAPHICS: Readonly<Record<Graphics, Rules>> = {
-  auto: { sharp: Infinity, smooth: true, shadows: true, finish: true, detail: 3, blades: 1, sight: Infinity, air: true, fps: 0, poses: 1, hudMs: 0 },
-  low: { sharp: 0.8, smooth: true, shadows: false, finish: false, detail: 0, blades: 0.35, sight: Infinity, air: true, fps: 0, poses: 0.7, hudMs: 0 },
-  potato: { sharp: 0.5, smooth: false, shadows: false, finish: false, detail: 0, blades: 0, sight: 150, air: false, fps: 30, poses: 0.4, hudMs: 120 },
+  auto: { sharp: Infinity, smooth: true, shadows: true, finish: true, detail: 3, blades: 1, sight: Infinity, air: true, fps: 0, poses: 1, afar: Infinity, hudMs: 0 },
+  low: { sharp: 0.8, smooth: true, shadows: false, finish: false, detail: 0, blades: 0.35, sight: Infinity, air: true, fps: 0, poses: 0.7, afar: 160, hudMs: 0 },
+  potato: { sharp: 0.5, smooth: false, shadows: false, finish: false, detail: 0, blades: 0, sight: 150, air: false, fps: 30, poses: 0.4, afar: 60, hudMs: 120 },
 };
 /** Drawn on every step alike. */
 export const KEEPS = ['warnings', 'enemies', 'projectiles', 'castBars', 'numbers', 'whatBlocks', 'roads', 'water'] as const;

@@ -230,6 +230,8 @@ export type GameEvent =
   | { e: 'consume'; id: number; good: string }
   /** Learned from a trainer. For the one who learned it. */
   | { e: 'learned'; abil: string; rank: number }
+  /** The second world: something done for the first time that one tells of (frontline/gear/firsts.ts). `point`: it is worth a point for talents. */
+  | { e: 'first'; id: string; point: boolean }
   /** First time in a place. */
   | { e: 'discovered'; area: PlaceId }
   /** First time inside, or on top of, something of the vale (vale/nooks.ts). */
@@ -373,6 +375,8 @@ export interface SnapMsg {
   self?: Partial<SelfState>;
   enter?: EntityFull[];
   upd?: EntityDelta[];
+  /** Only in a crowd: where those are who have moved, eighteen letters each (poses.ts). One string for each of BEATS: those one hears of in every step, in every second, fourth and eighth. Then `upd` says nothing of anybody's place. */
+  mv?: readonly string[];
   leave?: number[];
   /** Only in every few snapshots. Somebody who comes near is in `enter` and thereby no longer in here. */
   afar?: AfarNews;

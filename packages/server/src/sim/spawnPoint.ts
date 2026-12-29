@@ -4,6 +4,7 @@ import { wakeUpAt } from '../world/settlements/counter.ts';
 import { sureGround } from './footing.ts';
 import { frontWake } from '../world/frontline/settle.ts';
 import { openAir } from './openAir.ts';
+import type { PlayerEntity } from './entities.ts';
 import type { Zone } from './zone.ts';
 
 const GOLDEN_ANGLE = 2.399963;
@@ -26,8 +27,8 @@ export interface Friend { x: number; z: number; level: number }
 const FRIEND_M = 300;
 
 /** Where the dead come back. The land may have been worked over since somebody chose the place for his town or his fire: then beside it, where one gets away. */
-export function respawnPoint(zone: Zone, x: number, z: number, n: number, ways: readonly string[] = [], home: string | null = null, level = Infinity, friends: readonly Friend[] = []): { x: number; z: number; yaw: number } {
-  let at = wakingPlace(zone, x, z, n, ways, home, level);
+export function respawnPoint(zone: Zone, x: number, z: number, n: number, ways: readonly string[] = [], home: string | null = null, level = Infinity, friends: readonly Friend[] = [], who: PlayerEntity | null = null): { x: number; z: number; yaw: number } {
+  let at = wakingPlace(zone, x, z, n, ways, home, level, who);
   // With somebody at hand who can stand up to that country one stays together, however small one is.
   if (zone.realm && friends.length > 0) { const near = wakingPlace(zone, x, z, n, ways, home, Infinity), r = regionAt(near.x, near.z); if (friends.some((f) => isFor(r, f.level) && Math.hypot(f.x - near.x, f.z - near.z) <= FRIEND_M)) at = near; }
   const sure = sureGround(zone, at.x, at.z);
@@ -41,12 +42,12 @@ const easiest = Math.min(...REGION_IDS.map((r) => REGIONS[r].levels[0]));
 const isFor = (r: RegionId | null, level: number): boolean => r === null || REGIONS[r].levels[0] < Math.max(level + OVER, easiest + 1);
 
 /** The nearest waystone that is neither in enemy hands nor in ruins. `ways`: those of the continent this character knows. `level`: nobody wakes up among what they cannot fight. */
-function wakingPlace(zone: Zone, at0: number, z: number, n: number, ways: readonly string[], home: string | null, level: number): { x: number; z: number; yaw: number } {
+function wakingPlace(zone: Zone, at0: number, z: number, n: number, ways: readonly string[], home: string | null, level: number, who: PlayerEntity | null = null): { x: number; z: number; yaw: number } {
   // Whoever dies in a cave wakes up where he would have over it.
   const x = trueX(at0);
   const { living } = zone;
   if (zone.dungeon) { const c = zone.dungeon.checkpoint; return fanOut(zone, c.x, c.z, c.yaw, n); }
-  if (zone.front) { const at = frontWake(zone, x, z); return at ? fanOut(zone, at.x, at.z, at.yaw, n) : spawnPoint(zone, n); }
+  if (zone.front) { const at = frontWake(zone, x, z, who); return at ? fanOut(zone, at.x, at.z, at.yaw, n) : spawnPoint(zone, n); }
   if (zone.vale) {
     const near = VALE_RESPAWNS.filter((r) => r.from <= level).reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
     return fanOut(zone, near.x, near.z, near.yaw, n);

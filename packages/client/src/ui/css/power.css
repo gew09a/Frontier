@@ -1,0 +1,28 @@
+/* The second world: power instead of levels. A number, a colour, and a sign beside it that says the same without the colour. */
+.pw { display: flex; align-items: center; justify-content: center; gap: 2px; width: max-content; white-space: nowrap; }
+.pw__sign { display: none; width: 12px; height: 14px; background: currentColor; -webkit-mask: var(--sign) center / contain no-repeat; mask: var(--sign) center / contain no-repeat; }
+.con-grey { color: #b7b0b8; --sign: var(--down2); } .con-green { color: #8fe06a; --sign: var(--down1); } .con-white { color: #fff; }
+.con-yellow { color: #ffe27a; --sign: var(--up1); } .con-orange { color: #ff9d3f; --sign: var(--up2); } .con-red { color: #ff6a55; --sign: var(--up3); } .con-skull { color: #fff; }
+.con-grey > .pw__sign, .con-green > .pw__sign, .con-yellow > .pw__sign, .con-orange > .pw__sign, .con-red > .pw__sign { display: block; }
+.con-skull > .pw__sign { display: block; width: 17px; height: 17px; background: var(--skull) center / contain no-repeat; -webkit-mask: none; mask: none; }
+.pw.con-skull { background: linear-gradient(#a3271b 0 50%, #7c160e 50%); }
+
+/* Over a head it grows to the left, away from the bar. */
+.np__level.pw { left: auto; right: calc(100% - 4px); padding: 0 4px 0 5px; line-height: 15px; }
+.is-target .np__level.pw { left: auto; }
+/* Whoever still stands there quietly is just the one whose power one wants to know before going there. */
+.is-slim .np__level.pw { display: flex; height: 16px; font-size: 12px; line-height: 11px; border-width: 2px; padding: 0 3px; }
+.is-slim .pw__sign { width: 10px; height: 11px; } .is-slim .con-skull > .pw__sign { width: 13px; height: 13px; }
+.np--ally .np__level.pw, .is-bare .np__level.pw { display: none; }
+
+.uf__level.pw { padding: 0 9px; pointer-events: auto; }
+.uf--target .uf__level.pw { bottom: 4px; height: 25px; font-size: 16px; line-height: 21px; }
+.uf--target .uf__level.pw .pw__sign { width: 13px; height: 16px; }
+/* What I have just put on has made me stronger by so much. */
+.uf__gained { position: absolute; left: 50%; bottom: 24px; translate: -50% 0; padding: 2px 8px; font: 700 15px/18px var(--sans); white-space: nowrap; color: #d8ffb8; background: #2f4a1e; border: 2.5px solid var(--ink); pointer-events: none; z-index: 2; }
+.uf__gained.is-less { color: #ffd9c8; background: #5b2a22; }
+
+/* On paper, in a map or a list. */
+.pwp { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; } .pwp .pw__sign { height: 13px; }
+.pwp.con-grey { color: #5a534c; } .pwp.con-green { color: #1f5212; } .pwp.con-white { color: #38241a; } .pwp.con-yellow { color: #7a5200; } .pwp.con-orange { color: #a4470a; } .pwp.con-red { color: #a8201a; } .pwp.con-skull { color: #a8201a; background: none; }
+.land__levels.con-grey { color: #5a534c; } .land__levels.con-green { color: #1f5212; } .land__levels.con-white { color: #38241a; } .land__levels.con-yellow { color: #6a4700; } .land__levels.con-orange { color: #8a3a05; } .land__levels.con-red, .land__levels.con-skull { color: #84100f; }

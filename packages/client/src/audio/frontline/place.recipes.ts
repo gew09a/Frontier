@@ -1,8 +1,8 @@
 import { bell, glide, perc, type Track } from '../dsp.ts';
 import { knock } from '../recipes/throats.ts';
-import { letGo, piece, valley } from './war.recipes.ts';
+import { GROWL, cloth, crowd, letGo, piece, valley } from './war.recipes.ts';
 
-/** The land of the crossing by ear: hands at work, what has torn, what gives way, and who lives there. */
+/** The land of the crossing by ear: hands at work, a gate of theirs, what gives way, and who lives there. */
 const TAU = Math.PI * 2;
 
 // ── Hands ───────────────────────────────────────────────────────────────────────
@@ -29,41 +29,44 @@ export const plank = (t: Track): void => {
   for (const [at, a] of [[0, 1], [0.085, 0.6], [0.15, 0.3]] as const) { t.modes([{ f: t.vary(196, 0.06), decay: 0.16, amp: 1 }, { f: t.vary(455, 0.06), decay: 0.1, amp: 0.8 }, { f: t.vary(910, 0.08), decay: 0.05, amp: 0.4 }], { at, amp: a }); t.noise({ at, dur: 0.05, f: 1200, q: 0.7, amp: (x) => 0.7 * a * perc(0.0006, 0.025)(x) }); }
 };
 
-// ── What has torn ───────────────────────────────────────────────────────────────
-/** A tear, as long as it is open. Two notes too low to be notes rub against each other, and high up something that is no interval at all goes on falling and never gets anywhere. */
-export const tearHum = (t: Track): void => {
+// ── A gate of theirs, and the hole we came by ─────────────────────────────────────
+/** One of the three that hold a gate open: half a tree with a whole ox on either end. Lower and longer than the drums they march to, and it knocks on the ground. */
+export const gateDrum = (t: Track): void => {
+  const f = t.vary(58, 0.025);
+  t.tone({ dur: 1.5, f: glide(f * 1.9, f, 0.045), amp: (x) => 0.8 * perc(0.002, 0.95)(x) });
+  t.modes([{ f: f * 1.59, decay: 0.8, amp: 0.6 }, { f: f * 2.14, decay: 0.62, amp: 0.6 }, { f: f * 2.92, decay: 0.42, amp: 0.5 }, { f: f * 4.1, decay: 0.26, amp: 0.45 }, { f: f * 6.3, decay: 0.15, amp: 0.36 }, { f: f * 10.4, decay: 0.07, amp: 0.26 }], { amp: 1, attack: 0.0014 });
+  t.noise({ dur: 0.12, f: 430, q: 0.6, amp: (x) => 1.1 * perc(0.0008, 0.055)(x) });
+  t.drive(2.1); valley(t, [[0.31, 0.2, 420], [0.62, 0.09, 300]]); letGo(t, 1.35);
+};
+/** What goes on under it as long as the gate is open: their singers on one low note, never all of them breathing at once, and the fires on the other side. */
+export const gateSong = (t: Track): void => {
   const d = 7, p = t.rng() * 6;
-  for (const [f, a] of [[38, 0.9], [40.6, 0.8], [76.4, 0.5], [81, 0.42], [114.6, 0.3], [121.5, 0.26]] as const) t.tone({ dur: d, f: (x) => f * (1 + 0.006 * Math.sin(x * 0.9 + p)), shape: 1, amp: a });
-  // Falls for ever: when the one has gone, the next has long begun above it.
-  for (let k = 0; k < 4; k++) t.tone({ dur: d, f: (x) => { const u = ((k + x / d) / 4) % 1; return 620 * 2 ** (-2 * u); }, amp: (x) => { const u = ((k + x / d) / 4) % 1; return 0.16 * Math.sin(Math.PI * u) ** 2; }, fm: { ratio: 1.414, depth: 0.5 } });
-  t.noise({ dur: d, f: (x) => 300 + 90 * Math.sin(x * 1.3 + p), q: 11, amp: (x) => 0.5 + 0.35 * Math.sin(x * 2.1 + p) });
-  t.drive(1.25); piece(t);
+  for (const [f, a, q] of [[73.4, 0.5, 0.5], [74.2, 0.44, 0.62], [110.3, 0.34, 0.41], [146.4, 0.2, 0.77]] as const) t.voice({ dur: d, f: (x) => f * (1 + 0.007 * Math.sin(x * 2.3 * q + f + p)), amp: (x) => a * (0.6 + 0.4 * Math.sin(x * q * 2 + f + p)), formants: [[310 + 60 * q, 3, 1], [690, 3.4, 0.5], [2350, 5, 0.16]], rough: 0.45, breath: 0.1 });
+  t.noise({ dur: d, type: 'lp', f: (x) => 420 + 160 * Math.sin(x * 1.3 + p), amp: (x) => 0.22 + 0.09 * Math.sin(x * 1.9 + p) });
+  t.scatter(40, 0, d - 0.05, (at) => t.noise({ at, dur: 0.016, f: t.vary(1500, 0.5), q: 1.3, amp: (x) => 0.7 * t.rng() ** 2 * perc(0.0005, 0.009)(x) }));
+  t.drive(1.3); piece(t);
 };
-const shard = (t: Track, at: number, f: number, amp: number): void => t.modes([{ f, decay: 0.42, amp: 1 }, { f: f * 1.483, decay: 0.3, amp: 0.7 }, { f: f * 2.117, decay: 0.2, amp: 0.5 }, { f: f * 3.29, decay: 0.1, amp: 0.3 }], { at, amp });
-/** Air breaks as a glaze does. */
-export const tearCrack = (t: Track): void => {
-  const n = 3 + Math.floor(3 * t.rng());
-  t.noise({ dur: 0.05, type: 'hp', f: 2600, amp: (x) => 0.9 * perc(0.0004, 0.02)(x) });
-  for (let i = 0; i < n; i++) shard(t, i * i * 0.028 + 0.01 * t.rng(), t.vary(1150 + 260 * i, 0.12), 0.5 * (1 - i * 0.12));
-  t.tone({ dur: 0.5, f: glide(86, 41, 0.3), amp: (x) => 0.6 * perc(0.004, 0.36)(x) }); valley(t, [[0.16, 0.25, 1800]]); letGo(t, 0.7);
+/** The gate stands: a roll on all three, faster and faster, a breath of fire through the hides, and everybody on the other side shouts. */
+export const gateUp = (t: Track): void => {
+  for (let i = 0, at = 0; i < 9; i++) { const f = t.vary(62, 0.05), a = 0.35 + i * 0.07; t.tone({ at, dur: 0.5, f: glide(f * 1.8, f, 0.04), amp: (x) => a * perc(0.002, 0.3)(x) }); t.noise({ at, dur: 0.07, f: 520, q: 0.6, amp: (x) => a * perc(0.0008, 0.035)(x) }); at += 0.24 * 0.87 ** i; }
+  t.noise({ at: 0.9, dur: 0.75, f: glide(260, 1500, 0.7), q: 0.9, amp: (x) => 0.6 * Math.exp(4 * (x / 0.75 - 1)) });
+  t.tone({ at: 1.62, dur: 1.4, f: glide(108, 44, 0.16), shape: 1, amp: (x) => 1.05 * perc(0.003, 0.9)(x) }); t.noise({ at: 1.62, dur: 1.3, type: 'lp', f: glide(2100, 380, 0.7), amp: (x) => 0.85 * perc(0.004, 0.8)(x) });
+  crowd(t, { n: 8, at: 1.72, spread: 0.2, dur: 1.05, f: 118, wide: 0.3, amp: 0.36, up: 0.4, formants: GROWL, rough: 0.8 });
+  t.drive(1.8); valley(t, [[0.37, 0.24, 700]]); letGo(t, 2.9);
 };
-/** It opens, or it opens wider: everything is drawn in, and then it is there. */
-export const tearOpen = (t: Track): void => {
-  t.noise({ dur: 1.5, f: glide(240, 2300, 1.45), q: 1.3, amp: (x) => 0.75 * Math.exp(4.2 * (x / 1.5 - 1)) });
-  t.tone({ dur: 1.5, f: glide(52, 168, 1.5), shape: 2, amp: (x) => 0.4 * Math.exp(3.4 * (x / 1.5 - 1)) });
-  t.noise({ at: 1.5, dur: 0.1, type: 'hp', f: 1500, amp: (x) => 1.4 * perc(0.0004, 0.045)(x) });
-  for (let i = 0; i < 9; i++) shard(t, 1.5 + i * 0.05 + 0.04 * t.rng(), t.vary(820 + 190 * i, 0.2), 0.42 * (1 - i * 0.07));
-  t.tone({ at: 1.5, dur: 2, f: glide(116, 34, 0.7), shape: 1, amp: (x) => 1.1 * perc(0.004, 1.5)(x) }); t.noise({ at: 1.5, dur: 1.6, type: 'lp', f: glide(1300, 210, 0.9), amp: (x) => 0.9 * perc(0.004, 1.2)(x) });
-  t.drive(1.7); valley(t, [[0.37, 0.24, 700]]); letGo(t, 2.9);
+/** One of the skins gives way: a crack like a whip, what was in it comes out, and the lacing runs after it. */
+export const drumBurst = (t: Track): void => {
+  t.noise({ dur: 0.05, type: 'hp', f: 1700, amp: (x) => 1.3 * perc(0.0003, 0.018)(x) }); t.tone({ dur: 0.9, f: glide(150, 38, 0.2), shape: 1, amp: (x) => perc(0.001, 0.42)(x) });
+  t.noise({ dur: 0.6, type: 'lp', f: glide(1900, 260, 0.35), amp: (x) => 0.95 * perc(0.002, 0.26)(x) }); for (let i = 0; i < 7; i++) t.noise({ at: 0.09 + i * 0.045 + 0.02 * t.rng(), dur: 0.05, f: t.vary(1200, 0.35), q: 1.2, amp: (x) => 0.5 * (1 - i * 0.1) * perc(0.0008, 0.022)(x) });
+  t.scatter(6, 0.35, 0.85, (at) => { knock(t, at, 0.5, 0.35 + 0.4 * t.rng()); }); t.drive(1.8); valley(t, [[0.29, 0.22, 800]]); letGo(t, 1.2);
 };
-/** It closes, and one's ears with it. */
-export const tearShut = (t: Track): void => {
-  t.noise({ dur: 0.9, f: glide(1900, 260, 0.85), q: 1.2, amp: (x) => 0.8 * Math.min(1, x / 0.12) * Math.exp(3 * (x / 0.9 - 1)) });
-  t.tone({ dur: 0.9, f: glide(150, 46, 0.9), shape: 1, amp: (x) => 0.55 * Math.min(1, x / 0.12) * Math.exp(2.6 * (x / 0.9 - 1)) });
-  t.tone({ at: 0.9, dur: 0.9, f: glide(120, 58, 0.08), amp: (x) => perc(0.002, 0.6)(x) }); t.noise({ at: 0.9, dur: 0.3, type: 'lp', f: 900, amp: (x) => perc(0.001, 0.12)(x) });
-  // What is left of it: plain air, and birds would be next.
-  t.modes([{ f: 392, decay: 1.6, amp: 0.3 }, { f: 588, decay: 1.2, amp: 0.2 }], { at: 1.0, amp: 1, attack: 0.05 });
-  t.drive(1.3); letGo(t, 1.9);
+/** The gate comes down: the lashings, two pines, two tusks, and all that hide on top of the fire. Then it is quiet, and one hears how loud it was. */
+export const gateDown = (t: Track): void => {
+  t.scatter(7, 0, 0.5, (at) => t.noise({ at, dur: 0.05, f: t.vary(1500, 0.3), q: 1.1, amp: (x) => 0.7 * perc(0.0006, 0.024)(x) }));
+  t.tone({ at: 0.1, dur: 0.9, f: (x) => 210 - 70 * x + 26 * Math.sin(x * 31), shape: 2, amp: (x) => 0.16 * bell(0.9, 0.7, 1.4)(x) });
+  for (const [at, a] of [[0.95, 1], [1.2, 0.75], [1.42, 0.5]] as const) { knock(t, at, a, 0.32 + 0.12 * t.rng()); t.tone({ at, dur: 0.7, f: glide(104, 42, 0.09), amp: (x) => a * perc(0.002, 0.42)(x) }); t.noise({ at, dur: 0.6, type: 'lp', f: glide(1500, 300, 0.4), amp: (x) => 0.8 * a * perc(0.003, 0.32)(x) }); }
+  cloth(t, 1.3, 0.8, 0.9); t.noise({ at: 1.5, dur: 1.1, type: 'hp', f: 2600, amp: (x) => 0.22 * perc(0.05, 0.6)(x) });
+  t.drive(1.6); valley(t, [[0.4, 0.2, 700]]); letGo(t, 2.5);
 };
 /** The hole we came by. Behind it a town burns that everybody here was born in: wind, a long way off fire, and a chord that holds. It is home, after all. */
 export const portalAir = (t: Track): void => {
@@ -76,6 +79,7 @@ export const portalAir = (t: Track): void => {
 };
 /** One of the plates that hang round it touches another. */
 export const portalGlass = (t: Track): void => { const f = t.vary(1320, 0.2); for (const [at, r, a] of [[0, 1, 1], [0.09 + 0.05 * t.rng(), 1.26, 0.5]] as const) t.modes([{ f: f * r, decay: 1.2, amp: 0.6 }, { f: f * r * 2.32, decay: 0.7, amp: 0.3 }, { f: f * r * 3.76, decay: 0.35, amp: 0.14 }], { at, amp: a, attack: 0.003 }); };
+const shard = (t: Track, at: number, f: number, amp: number): void => t.modes([{ f, decay: 0.42, amp: 1 }, { f: f * 1.483, decay: 0.3, amp: 0.7 }, { f: f * 2.117, decay: 0.2, amp: 0.5 }, { f: f * 3.29, decay: 0.1, amp: 0.3 }], { at, amp });
 /** The ward in a gate gives way: many voices on one note, the note goes up, and then iron, stone and dust. */
 export const gateBreaks = (t: Track): void => {
   const V: readonly (readonly [number, number, number])[] = [[470, 5, 1], [860, 5, 0.6], [2400, 7, 0.2]];

@@ -1,4 +1,4 @@
-import { talentPointsAt } from '../frontline/gear/ranks.ts';
+import { MOST_POINTS } from '../frontline/gear/firsts.ts';
 import { AT_HOME } from '../which.ts';
 import { MAX_LEVEL } from '../constants.ts';
 import { rankFromLevel, type Known } from '../data/training.ts';
@@ -7,12 +7,12 @@ import { NO_TALENTS, talentMods } from './mods.ts';
 import { TALENTS, TREES, type TalentInTree } from './trees/index.ts';
 import type { Build, Role, Talents, TreeDef } from './types.ts';
 
-/** One point per level from here on. In the second world every `level` in here is a rank (frontline/gear/ranks.ts). */
-export const FIRST_TALENT_LEVEL = AT_HOME ? 5 : 2;
+/** One point per level from here on. In the second world every `level` in here is how many points somebody has had out of what he has done for the first time (frontline/gear/firsts.ts). */
+export const FIRST_TALENT_LEVEL = AT_HOME ? 5 : 1;
 /** Points in the tree that open its next row. */
 export const POINTS_PER_ROW = 5;
 
-export const talentPoints = (level: number): number => (AT_HOME ? Math.max(0, Math.min(level, MAX_LEVEL) - FIRST_TALENT_LEVEL + 1) : talentPointsAt(level));
+export const talentPoints = (level: number): number => (AT_HOME ? Math.max(0, Math.min(level, MAX_LEVEL) - FIRST_TALENT_LEVEL + 1) : Math.max(0, Math.min(level, MOST_POINTS)));
 export const rankIn = (t: Talents, id: string): number => (Object.hasOwn(t, id) ? t[id]! : 0);
 export function pointsSpent(t: Talents): number { let n = 0; for (const id in t) n += t[id]!; return n; }
 /** In one tree; `above`: only in the rows above this one. */

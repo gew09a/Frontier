@@ -8,9 +8,9 @@ type Line = string | null;
 interface Said { begun: Line; grown: readonly Line[]; broken: (left: number) => Line; keeper: Line; mended: Line; done: Line; gone: Line; over: Line; does: Line }
 const SAID: Readonly<Record<TroubleKind, Said>> = {
   rift: {
-    begun: 'The air has torn near {n}. It is a small one. So was ours, once.', grown: [null, 'Nobody has closed the tear near {n}, and now it is as high as a house.', 'The tear near {n} stands open like a door, and what comes out of it has found the road.'],
-    broken: (left) => (left > 1 ? 'One post is down, and the air groans. Two still hold it open.' : left === 1 ? 'Only one still holds it open.' : null), keeper: 'Something has come through to see who is breaking things.', mended: 'The posts near {n} stand again. Whoever broke them did not stay.',
-    done: 'The tear near {n} is shut. The air is a little thin there, and that is all.', gone: 'The tear near {n} has closed by itself.', over: null, does: 'They are coming out of the tear, at {n}, from behind.',
+    begun: 'Drums near {n}, on our side of the front. Their singers have raised a gate there.', grown: [null, 'Nobody has silenced the drums near {n}. The gate is as high as a house now, and there are huts round it.', 'The gate near {n} is a road by now. One hears whole companies on it, and they have found the way to us.'],
+    broken: (left) => (left > 1 ? 'One drum has burst, and the gate groans. Two still hold it open.' : left === 1 ? 'Only one drum still holds it open.' : null), keeper: 'Somebody has come through to see who is spoiling the music.', mended: 'All the drums near {n} are beating again. Whoever burst them did not stay.',
+    done: 'The gate near {n} has come down. There is firewood for everybody, and it smells of goat.', gone: 'The drums near {n} have stopped by themselves. They have gone home.', over: null, does: 'They are coming at {n} from behind, out of their gate.',
   },
   den: {
     begun: 'Something old has come home to its den near {n}, and it has brought company. Count your goats.', grown: [], broken: () => null, keeper: null, mended: null, done: 'The den near {n} is empty, and somebody has a new coat.', gone: 'Whatever lived in the den near {n} has moved on, fat and in no hurry.', over: null, does: 'Something is missing from the stores of {n}, and there are tracks.',

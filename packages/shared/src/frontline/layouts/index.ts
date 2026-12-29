@@ -10,6 +10,10 @@ import { ringOf, type Desk, type Ring, type View, type When } from './desk.ts';
 import { ours } from './ours.ts';
 import { theirs } from './theirs.ts';
 import type { LayoutMore, NodeLayout } from './types.ts';
+import { sizesOf, type Squad } from '../places/grounds.ts';
+import { placeOf } from '../places/types.ts';
+import { PLACE_SIZE } from '../size.ts';
+import { streetsOf } from '../places/streets.ts';
 
 export { mainGate, postOf } from './streets.ts';
 
@@ -43,6 +47,20 @@ function planOf(n: NodeDef): { ring: Ring; desks: readonly Desk[] } {
 export const ringAt = (node: NodeDef): Ring => planOf(node).ring;
 /** Behind the wall of a place, and not merely near it. */
 export const behindWall = (node: NodeDef, p: { x: number; z: number }): boolean => inside(ringAt(node).line, p.x, p.z);
+
+/** Which quarters are one stage of a place with streets: the first of those one comes to, those in between, and the middle. */
+const stageOf = (quarter: number, all: number): 0 | 1 | 2 => (quarter === all - 1 ? 2 : quarter < Math.ceil((all - 1) / 2) ? 0 : 1);
+/**
+ * Where the `men` of a quarter stand, squad by squad: exactly so many, always in the same order, whatever burns down round them. `key`: `q0`, `q1` … the quarters in
+ * the order in which one comes to them, the middle last; `st0` to `st2` the stages of a place with streets. With an `officer` he is the first of all, on the ground
+ * that lies deepest. Empty: nobody has drawn ground for this place.
+ */
+export function squadsOf(node: NodeDef, key: string, men: number, officer = false): Squad[] {
+  const all = planOf(node).desks.flatMap((d) => d.squads), count = all.reduce((m, g) => Math.max(m, g.quarter + 1), 0), stage = key.startsWith('st'), at = Number(key.replace(/^[a-z]+/, '')), town = streetsOf(node) !== null; if (!/^(q|st)\d+$/.test(key) || stage !== town) return [];
+  const mine = all.filter((g) => (stage ? stageOf(g.quarter, count) === at : g.quarter === at)), hard = mine.filter((g) => g.kind === 'hard').at(-1), order = officer && hard ? [hard, ...mine.filter((g) => g !== hard)] : mine; if (!order.length || men < 1) return [];
+  const want = sizesOf(men, PLACE_SIZE[placeOf(node)].squad).length, n = Math.min(want, order.length); let left = men;
+  return order.slice(0, n).map((g, i): Squad => { const size = Math.ceil(left / (n - i)); left -= size; return { key: `${key}.${i}`, quarter: key, kind: g.kind, x: g.x, z: g.z, yaw: g.yaw, r: g.r, men: Array.from({ length: size }, (_, k) => g.slots[k % g.slots.length]!), door: g.door, ...(g.way ? { way: g.way } : {}) }; });
+}
 
 export function layout(node: NodeDef, state: NodeState, more: LayoutMore = {}): NodeLayout {
   const { desks } = planOf(node), v = viewOf(node, state, more), key = nameOf(node, v), known = made.get(key); if (known && planOf(node)) return known;

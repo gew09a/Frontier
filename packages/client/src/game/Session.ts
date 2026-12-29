@@ -1,6 +1,6 @@
 import { farLights } from '../render/env/continent/farLight.ts';
 import {
-  AFAR_EVERY_TICKS, TICK_MS, WORLD_ABILITIES, collisionForZone, isDungeon, isUnder, sheetOf, trueX,
+  AFAR_EVERY_TICKS, BEATS, TICK_MS, WORLD_ABILITIES, collisionForZone, isDungeon, isUnder, sheetOf, trueX,
   type AfarNews, type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type NodeId, type SceneId, type ServerMsg, type SnapMsg, type WireNode, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { EventBus } from '../contracts.ts';
@@ -22,6 +22,7 @@ import { holdGround } from './holdGround.ts';
 import { tellOfHalls, tellOfTrouble } from '@frontier/shared/frontline';
 import { frontGround } from './frontGround.ts';
 import { hallGround } from './hallGround.ts';
+import { lineGround } from './lineGround.ts';
 import { troubleGround } from './troubleGround.ts';
 import { craftStore } from './craftStore.ts';
 import { findStore } from './findStore.ts';
@@ -228,6 +229,8 @@ export function createSession(d: SessionDeps): Session {
     impacts.onSnapshot(m.time);
     const prev = interp.previousSnap;
     if (m.enter) for (const e of m.enter) enter(e, m.time, prev);
+    // Feet first: whatever else is said of somebody in the same step says nothing of them.
+    if (m.mv) for (let i = 0; i < m.mv.length; i++) if (m.mv[i]) state.moveMany(m.mv[i]!, m.time, prev, BEATS[i]! * TICK_MS);
     if (m.upd) for (const u of m.upd) state.update(u, m.time, prev);
     if (m.self) {
       state.truth = state.truth ? { ...state.truth, ...m.self } : null;
@@ -292,7 +295,10 @@ export function createSession(d: SessionDeps): Session {
       case 'war': { const changes = state.setWar(m, performance.now()); holdGround.set(state.war.holds.values(), state.towns.all.values()); bus.emit({ e: 'local:war', changes }); break; }
       case 'front': case 'convoys': state.setFront(m, performance.now()); if (m.t === 'front') frontGround.set(m.nodes); bus.emit({ e: 'local:front', nodes: m.t === 'front' }); break;
       case 'council': state.council = { list: m.list, at: performance.now() }; break;
+      case 'line': lineGround.set(m.list); bus.emit({ e: 'local:front', nodes: true }); break;
       case 'trouble': tellOfTrouble(m.list); state.trouble = m.list; troubleGround.set(m.list); bus.emit({ e: 'local:trouble' }); break;
+      case 'own_camp': state.ownCamp = m.camp; bus.emit({ e: 'local:trouble' }); break;
+      case 'great': state.great = m.list; bus.emit({ e: 'local:trouble' }); break;
       case 'halls': tellOfHalls(m.list); hallGround.set(m.list); state.halls = { list: m.list, at: performance.now() }; bus.emit({ e: 'local:halls' }); break;
       case 'squad': state.squad = { squad: m.squad, again: m.again, at: performance.now() }; break;
       case 'away': bus.emit({ e: 'local:away', ms: m.ms, lines: m.lines, front: m.front }); break;
