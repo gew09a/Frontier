@@ -54,7 +54,9 @@ const WAYS: readonly Way[] = [
   { main: [...PORCH, [19, 3, 2.4, 3.2, 4.8], [31, -3, 4, 8.2, 6.4], [44, -10, 5.8, 2.6, 4], [54, -6, 7.2, 3, 4.4], [64, 4, 8.6, 7.6, 5.8], [76, 9, 10.2, 2.8, 4.2], [89, 5, 11.6, 11.8, 9.2]], side: [[64, 4, 8.6, 3, 4], [66, 18, 9.2, 2.2, 3.5], [75, 27, 9.6, 5, 4.2]], first: 4, second: 7, pillars: [[33, -6, 1.4], [66, 1, 1.1], [92, 9, 1.9], [86, 1, 1.2]] },
 ];
 /** The opening is looked for from the spot into the rock, so far and so much to each side; there the ground has to go up by this within two metres. */
-const SEEK = { deep: 42, wide: 26, turn: 0.8, bank: 3.2 } as const;
+const SEEK = { deep: 48, wide: 32, turn: 0.8, bank: 3.2 } as const;
+/** Where the ground before the line is looked at (metres before it, metres aside): a foot that has begun to climb there is a wall to whoever comes. */
+const FOOT = [[1, 0], [2, 0], [2, 1.6], [2, -1.6], [3.5, 0], [3.5, 2], [3.5, -2], [5, 0], [7, 0]] as const;
 type Land = (x: number, z: number) => number;
 interface Opening { x: number; z: number; yaw: number; bank: number }
 /** Where the bank is steepest behind level ground, close to the spot and facing it. Always the same one for the same land. */
@@ -64,10 +66,13 @@ function openingOf(w: WildDef, land: Land): Opening {
     const yaw = inward + (turn / 2) * SEEK.turn, s = sin(yaw), c = cos(yaw);
     for (let t = -SEEK.wide; t <= SEEK.wide; t += 2) for (let d = 0; d <= SEEK.deep; d += 0.5) {
       const x = w.x + s * d + c * t, z = w.z + c * d - s * t, h = land(x, z), rise = land(x + s * 2.2, z + c * 2.2) - h; if (rise < 1.4) continue;
-      // Both cheeks stand in the bank as well, before it one walks, and further in it does not come down again.
-      const cheeks = Math.min(land(x + s * 2.4 + c * 2.6, z + c * 2.4 - s * 2.6), land(x + s * 2.4 - c * 2.6, z + c * 2.4 + s * 2.6)) - h, before = Math.abs(land(x - s * 5, z - c * 5) - h), over = land(x + s * 9, z + c * 9) - h;
-      const good = Math.min(rise, SEEK.bank + 0.6) * 2 + Math.min(cheeks, SEEK.bank) + Math.min(over, 7) * 0.8 - before * 1.6 - d * 0.04 - Math.abs(t) * 0.04 - Math.abs(turn) * 0.3;
-      if (good > most) { most = good; best = { x: Math.round(x * 4) / 4, z: Math.round(z * 4) / 4, yaw, bank: Math.min(rise, over) }; }
+      // Both cheeks stand in the bank as well, before it one walks on the level, and further in it does not come down again.
+      const cheeks = Math.min(land(x + s * 2.4 + c * 2.6, z + c * 2.4 - s * 2.6), land(x + s * 2.4 - c * 2.6, z + c * 2.4 + s * 2.6)) - h, over = land(x + s * 9, z + c * 9) - h;
+      let before = 0; for (const [b, side] of FOOT) before = Math.max(before, Math.abs(land(x - s * b + c * side, z - c * b - s * side) - h) - Math.abs(side) * 0.15);
+      const good = Math.min(rise, SEEK.bank + 0.6) * 2 - Math.max(0, SEEK.bank - rise) * 4 + Math.min(cheeks, SEEK.bank) + Math.min(over, 7) * 0.8 - before * 2 - Math.max(0, before - 0.7) * 6 - d * 0.04 - Math.abs(t) * 0.04 - Math.abs(turn) * 0.3;
+      if (good <= most) continue;
+      let steep = 0; for (let b = 1; b < 11; b += 1.5) steep = Math.max(steep, Math.abs(land(x - s * b, z - c * b) - land(x - s * (b + 1.5), z - c * (b + 1.5))) / 1.5);
+      if (good - Math.max(0, steep - 0.45) * 12 > most) { most = good - Math.max(0, steep - 0.45) * 12; best = { x: Math.round(x * 4) / 4, z: Math.round(z * 4) / 4, yaw, bank: Math.min(rise, over) }; }
     }
   }
   return best;
