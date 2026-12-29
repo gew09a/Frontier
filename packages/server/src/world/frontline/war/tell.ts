@@ -11,7 +11,9 @@ const EVERY_MS = 5000;
 export function tellNews(f: FrontWar): void {
   const nodes: WireNode[] = [];
   for (const s of f.sites.values()) { const w = wireNode(f.plan, f.war, s.id), g = gist(w); if (g === s.gist) continue; s.gist = g; s.wire = w; nodes.push(w); }
-  if (nodes.length) f.tell({ t: 'front', full: false, nodes, lands: wireLands(f.war) });
+  // Whether there is a war in a land follows a step after the place that has decided it.
+  const lands = wireLands(f.war), modes = lands.map((l) => `${l.mode}${l.won ?? ''}`).join();
+  if (nodes.length || modes !== f.toldLands) { f.toldLands = modes; f.tell({ t: 'front', full: false, nodes, lands }); }
   const list = wireConvoys(f.war), text = JSON.stringify(list.map((c) => ({ ...c, at: 0 })));
   if (text === f.toldConvoys && (list.length === 0 || f.zone.now < f.sendAt)) return;
   f.toldConvoys = text; f.sendAt = f.zone.now + EVERY_MS;

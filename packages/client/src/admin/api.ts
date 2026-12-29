@@ -1,6 +1,7 @@
 import type { FeedbackRecord, FeedbackState, NodeId, SiegeOutcome } from '@frontier/shared';
 import type { AdminOverview, AuditEntry, DiffEntry, DirectiveRecord, DmStatus, TradeRecord } from '@frontier/shared/admin';
 import type { DirectiveStatus, DMDirective, Violation, WorldTelemetrySnapshot } from '@frontier/shared/dm';
+import type { CouncilView, Order } from '@frontier/shared/frontline';
 import type { Path } from './jsonText.ts';
 
 export interface Issue { path: Path; message: string }
@@ -41,7 +42,11 @@ export interface AdminApi {
   setSiege(id: string, change: { meter?: number; day?: number }): Promise<unknown>;
   endSiege(id: string, outcome: SiegeOutcome): Promise<unknown>;
   clock(change: { scale?: number | null; advanceDays?: number }): Promise<unknown>;
+  /** The game master of the second world, and what one says to him. */
+  front(): Promise<CouncilView>;
+  frontAsk(ask: FrontAsk): Promise<CouncilView & { id: string | null }>;
 }
+export type FrontAsk = { do: 'propose'; order: Order | null; why?: string } | { do: 'edit'; id: string; order: Order } | { do: 'yes'; id: string; order: Order; note?: string } | { do: 'no'; id: string; note?: string };
 
 /** `refused` is told when the token turns out to be worthless, whichever request finds out. */
 export function createApi(token: string, refused: () => void): AdminApi {
@@ -87,5 +92,7 @@ export function createApi(token: string, refused: () => void): AdminApi {
     setSiege: (id, change) => call('POST', `/siege/${encodeURIComponent(id)}/set`, change),
     endSiege: (id, outcome) => call('POST', `/siege/${encodeURIComponent(id)}/end`, { outcome }),
     clock: (change) => call('POST', '/clock', change),
+    front: () => call('GET', '/front'),
+    frontAsk: (ask) => call('POST', '/front', ask),
   };
 }

@@ -8,6 +8,7 @@ import { rouse, type SpawnSlot, type Zone } from '../../../sim/zone.ts';
 import type { FrontContext, FrontPart } from '../settle.ts';
 import type { FrontChange } from '../types.ts';
 import { tendBanner } from './banner.ts';
+import { fightIn, tendBells } from './bell.ts';
 import { tendBarracks } from './barracks.ts';
 import { askedOf, finishFrontWork, frontThingMeta, goOnWorking, useFrontThing, wakeAt } from './hands.ts';
 import { squadsHome, tellSquad, tendSquads } from './horn.ts';
@@ -15,7 +16,7 @@ import { tendLords } from './lord.ts';
 import { frontLife, frontSpawn, tendSite } from './people.ts';
 import { atTheBanner, fightsOnTheRoad, rollOn, tendRoad, tendStragglers } from './road.ts';
 import { runSoldiers } from './soldiers.ts';
-import { lendHand, setWar, warIn, type FrontWar, type Site } from './state.ts';
+import { ON_NEWS, lendHand, setWar, warIn, type FrontWar, type Site } from './state.ts';
 import { changeOf, warFrom } from './save.ts';
 import { tendWard } from './ward.ts';
 import { caught, tendWrecks, turnedBack, wreck } from './wreck.ts';
@@ -30,7 +31,7 @@ const STEP_MS = 1000, SAVE_MS = 5000;
 export function beginWar(zone: Zone, o: { plan: FrontPlan; war?: War | null; tell: FrontWar['tell']; save?: FrontWar['save'] }): FrontWar {
   const war = o.war ?? newWar(o.plan, 0, zone.tick + 1), sites = new Map<NodeId, Site>();
   for (const id of idsOf(o.plan)) { const wire = wireNode(o.plan, war, id); sites.set(id, { id, wire, gist: gist(wire), layout: null, built: '', roster: [], life: '' }); }
-  const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), squads: new Map(), gates: new Map(), wrecks: new Map(), farAt: new Map(), hornAt: new Map(), busy: new Map(), toldConvoys: '[]', hands: new Map(), history: [], also: [], ahead: [], aheadAt: zone.now };
+  const f: FrontWar = { zone, plan: o.plan, war, tell: o.tell, save: o.save ?? null, fast: 1, lastAt: zone.now, stepAt: 0, saveAt: zone.now + SAVE_MS, sendAt: 0, sites, foes: new Map(), soldiers: new Map(), carts: new Map(), stragglers: new Set(), squads: new Map(), gates: new Map(), wrecks: new Map(), farAt: new Map(), hornAt: new Map(), busy: new Map(), toldConvoys: '[]', toldLands: '', hands: new Map(), history: [], also: [], ahead: [], aheadAt: zone.now };
   setWar(zone, f);
   const home = homeOf(o.plan);
   setSafe(zone, null, { node: null, x: home.x, z: home.z, r: home.r * 0.8, town: true });
@@ -50,6 +51,7 @@ function take(f: FrontWar, war: War, news: readonly News[]): void {
   if (!news.length) return;
   for (const n of news) if (n.t === 'wagonLost') { const c = was.convoys.find((o) => o.id === n.convoy); if (c) wreck(f, c); } else if (n.t === 'turned') { const c = was.convoys.find((o) => o.id === n.convoy); if (c) turnedBack(f, c); }
   sayNews(f, news, was);
+  for (const hear of ON_NEWS) hear(f, news);
   if (news.some((n) => n.t === 'land')) layAhead(f, false);
   for (const n of news) { reward(f, n); const line = f.save ? say(f.plan, n) : null; if (line && line.loud !== 'near') f.history.push({ node: 'node' in n ? n.node : null, kind: n.t, text: line.text }); }
   f.saveAt = Math.min(f.saveAt, f.zone.now + 500);
@@ -68,6 +70,7 @@ export function runWarOfTheShore(zone: Zone): void {
     f.stepAt = zone.now + STEP_MS;
     step(f, ms * f.fast);
   }
+  tendBells(f, dt);
   let laid = false;
   for (const s of f.sites.values()) if (inReach(f, s)) laid = tendSite(f, s, !laid) || laid;
   if (!laid && f.ahead.length && zone.now >= f.aheadAt) { f.aheadAt = zone.now + AHEAD_MS; layOne(f, f.ahead.shift()!); }
@@ -84,6 +87,7 @@ function step(f: FrontWar, ms: number): void {
   for (const p of zone.players.values()) { if (!isActive(zone, p)) continue; online++; for (const d of plan.nodes) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < d.r + THERE_M) near[d.id] = (near[d.id] ?? 0) + 1; }
   for (const id of idsOf(plan)) { const a = tendBanner(f, id); if (a) acted[id] = a; }
   for (const id of atTheBanner(f)) act(f, { t: 'there', convoy: id });
+  for (const q of f.sites.values()) if (fightIn(f, q)) act(f, { t: 'bell', node: q.id });
   const { wagons, held } = fightsOnTheRoad(f), r = advance(plan, f.war, { now: f.war.now + ms, online, near, acted, wagons, held });
   take(f, r.war, r.news);
   for (const s of f.sites.values()) if (s.layout || f.gates.has(s.id)) tendWard(f, s);
@@ -113,7 +117,8 @@ export function foeFell(zone: Zone, e: EnemyEntity, slot: SpawnSlot | null, earn
   // Wolves are nobody's soldiers.
   if (f.war.nodes[s.front].phase === 'pacified') return;
   if (s.captain) act(f, { t: 'captain', node: s.front });
-  else if (s.camp_ !== 'captain') { const list = f.sites.get(s.front)!.roster[s.camp_]; if (list) list[s.man] = false; act(f, { t: 'camp', node: s.front, camp: s.camp_ }); }
+  else if (s.camp_ === 'captain') act(f, { t: 'bell', node: s.front });
+  else { const list = f.sites.get(s.front)!.roster[s.camp_]; if (list) list[s.man] = false; act(f, { t: 'camp', node: s.front, camp: s.camp_ }); }
 }
 
 /** Everybody who has done something for it lately gets something for what has come of it. gear and frame hang ranks on this. */

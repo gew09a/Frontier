@@ -17,6 +17,7 @@ import drawn as Dr
 import forms as M
 import pack
 import water as H
+from frontlands import LATER
 from native import F, I, call, f32, fbm, flood, road, u8
 from relief import blur, smax, smooth, warp
 
@@ -43,52 +44,29 @@ NODES = [
     ('bellows', -470, -425, 63, 180, [(0, 0, 40), (22, 34, 38), (-32, 18, 36)]), ('underbough', -195, 590, 45, -20, [(0, 0, 42), (22, 32, 40), (-34, 14, 32)]), ('longbridge', -310, 95, 23.5, 200, [(0, 0, 40), (-34, -16, 42), (-10, 32, 32)]),
     ('windgate', 150, -385, 126, 230, [(0, 0, 40), (32, -14, 40), (4, 34, 34)]), ('coldlantern', 275, 242, 96, -70, [(0, 0, 40), (30, 26, 40), (22, -26, 34)]), ('highseat', 735, -130, 172, -90, [(0, 0, 46), (44, 4, 58), (20, -44, 44), (24, 48, 44)]),
 ]
-# The second land, behind the High Seat: through a pass, and down into a green country by an eastern sea.
-NODES += [
-    ('cutting', 750, -1080, 192, 0, [(0, 0, 38), (6, 34, 34), (-14, -34, 32)]), ('sourmill', 320, -1570, 108, 120, [(0, 0, 42), (34, -18, 38), (-30, -20, 32)]), ('tallowgreen', 935, -1535, 86, 250, [(0, 0, 42), (-10, 36, 38), (34, 10, 34)]),
-    ('eelweir', 985, -1985, 25, -70, [(0, 0, 40), (32, -20, 38), (-14, -36, 32)]), ('longtable', 325, -2140, 77, 60, [(0, 0, 46), (-44, -14, 50), (-8, -48, 42), (10, 44, 40)]),
-]
-# What belongs to which land, in the order of the numbers of its nodes.
-LANDS = {'shore': [n[0] for n in NODES[:9]], 'larder': [n[0] for n in NODES[9:]]}
-PLACE = {n[0]: n for n in NODES}
 LINKS = [('threshold', 'gullstair'), ('threshold', 'redmeadow'), ('gullstair', 'redmeadow'), ('gullstair', 'bellows'), ('redmeadow', 'underbough'), ('redmeadow', 'longbridge'),
          ('bellows', 'longbridge'), ('bellows', 'windgate'), ('underbough', 'longbridge'), ('underbough', 'coldlantern'), ('longbridge', 'coldlantern'),
          ('windgate', 'coldlantern'), ('windgate', 'highseat'), ('coldlantern', 'highseat')]
 # Where a road has to pass, or it would borrow another one's way.
 VIA = {('coldlantern', 'highseat'): [(440, 190), (552, 138)], ('gullstair', 'redmeadow'): [(-930, 60)], ('longbridge', 'coldlantern'): [(-214, 140), (40, 180)], ('underbough', 'longbridge'): [(-120, 330), (-214, 140)], ('underbough', 'coldlantern'): [(70, 455)], ('bellows', 'windgate'): [(66, -405)], ('windgate', 'coldlantern'): [(128, -20)]}
-# Those of the second land; the first of them is the gate: its ends lie in two lands. A land's roads are laid after those of the lands before it, so those stay where they are.
-LINKS += [('highseat', 'cutting'), ('cutting', 'sourmill'), ('cutting', 'tallowgreen'), ('sourmill', 'tallowgreen'), ('sourmill', 'longtable'), ('tallowgreen', 'eelweir'), ('eelweir', 'longtable')]
-LAND_OF = {id_: l for l, ids in LANDS.items() for id_ in ids}
-GATES = [l for l in LINKS if LAND_OF[l[0]] != LAND_OF[l[1]]]
-VIA.update({('highseat', 'cutting'): [(685, -197), (800, -470), (775, -690)], ('sourmill', 'longtable'): [(330, -1840)], ('tallowgreen', 'eelweir'): [(1040, -1760)], ('eelweir', 'longtable'): [(680, -2020)]})
 PAVED = {('windgate', 'highseat'), ('coldlantern', 'highseat'), ('windgate', 'coldlantern')}
 
 COAST = [(-1690, -1150), (-1650, -760), (-1770, -470), (-1650, -190), (-1690, 30), (-1560, 170), (-1455, 300), (-1440, 440), (-1520, 590), (-1450, 800), (-1190, 900), (-960, 985), (-740, 960), (-600, 1010),
-         (-380, 1090), (-60, 1030), (240, 1070), (560, 960), (800, 760), (1010, 560), (1090, 260), (1205, -20), (1190, -330), (1080, -620), (1130, -900), (1230, -1180), (1400, -1420), (1330, -1640), (1480, -1860), (1390, -2120), (1240, -2300), (1050, -2560), (-1500, -2560), (-1900, -1900)]
+         (-380, 1090), (-60, 1030), (240, 1070), (560, 960), (800, 760), (1010, 560), (1090, 260), (1205, -20), (1190, -330), (1080, -620), (1130, -900), (1000, -1300), (1250, -1800), (900, -2560), (-1500, -2560), (-1900, -1900)]
 
 # Height of the ground people walk on, besides the nodes themselves.
 GROUND = [(-1470, 420, 2), (-1500, 60, 14), (-1560, -480, 64), (-1330, -80, 34), (-1250, -560, 70), (-1220, 640, 14), (-1000, 800, 26), (-1010, 120, 30), (-760, 60, 34), (-820, 620, 21), (-700, 930, 4), (-560, 640, 13),
           (-430, 420, 17), (-640, -330, 62), (-800, -330, 58), (-380, -160, 44), (-560, -620, 78), (-60, 60, 37), (90, -120, 82), (-160, -470, 98), (-380, 930, 40), (0, 850, 52), (120, 560, 74), (60, 230, 57), (-60, 160, 40),
           (440, -240, 134), (470, 40, 121), (360, 700, 88), (500, -330, 146), (520, 140, 124), (930, -160, 176), (860, 180, 160), (840, -480, 184), (740, 480, 128), (195, 240, 85), (165, 170, 78), (110, 240, 70), (395, 240, 103), (455, 185, 113), (230, 420, 87), (640, 130, 143)]
 
-# The second land lies open between the mountains: a pass (x, z, half its width) and a country (its outline). Within them the ground goes by heights of their own, so that nothing of the first land moves.
-PASS = [(800, -500, 62), (770, -700, 54), (790, -860, 60), (766, -1000, 82), (740, -1130, 84), (690, -1240, 74), (640, -1340, 90)]
-OPEN = [(760, -1270), (560, -1300), (400, -1350), (150, -1390), (-60, -1480), (-190, -1700), (-150, -2000), (0, -2240), (270, -2390), (700, -2370), (1050, -2430), (1500, -2440), (1800, -1900), (1700, -1350), (1250, -1330), (1000, -1310)]
-BEYOND = [(800, -480, 184), (770, -640, 204), (786, -790, 212), (770, -950, 203), (750, -1080, 192), (700, -1220, 168), (640, -1330, 146), (560, -1420, 128), (400, -1400, 126), (60, -1500, 128), (320, -1570, 108), (-90, -1760, 118), (-60, -2020, 108), (60, -2200, 92), (325, -2140, 77), (520, -2280, 70), (330, -1830, 92), (560, -1560, 102), (820, -1420, 108), (935, -1535, 86), (640, -1840, 60),
-          (1060, -1760, 44), (985, -1985, 25), (680, -2020, 48), (900, -2230, 34), (1180, -2200, 14), (1250, -1540, 46), (1200, -1700, 32), (1330, -1960, 10), (1160, -1380, 84), (840, -1660, 72)]
-
 # Between the nodes: where beasts have their dens, where something old lies buried, where the sky may tear. x, z, metres of room.
 WILDS = {'den_grass': (-600, 230, 17), 'den_shoulder': (430, 640, 17), 'ruin': (-20, 330, 22), 'cache': (-250, -560, 10), 'rift_strand': (-1170, 560, 13), 'rift_grass': (-560, 520, 13), 'rift_bough': (-330, 830, 13)}
-WILDS_2 = {'den_reeds': (760, -1880, 17), 'barrow': (560, -2260, 22), 'loft': (60, -1470, 10), 'rift_fields': (820, -1500, 13)}
-ALL_WILDS = {**WILDS, **WILDS_2}
 
 # What one knows a node by from the next one: metres it takes up on the ground, how far from where the roads meet, and which way from there (0 south, 90 east; None: wherever it stands highest).
-MARKS = {'gullstair': (8, 60, 110, 165), 'redmeadow': (14, 66, 120, None), 'bellows': (9, 62, 120, 50), 'underbough': (30, 110, 170, 10), 'longbridge': (7, 52, 100, 70), 'windgate': (13, 66, 125, 150), 'coldlantern': (8, 60, 120, 40), 'highseat': (17, 78, 118, 90),
-         'cutting': (9, 56, 120, 180), 'sourmill': (9, 60, 120, None), 'tallowgreen': (14, 62, 120, None), 'eelweir': (8, 60, 120, None), 'longtable': (13, 78, 130, None)}
+MARKS = {'gullstair': (8, 60, 110, 165), 'redmeadow': (14, 66, 120, None), 'bellows': (9, 62, 120, 50), 'underbough': (30, 110, 170, 10), 'longbridge': (7, 52, 100, 70), 'windgate': (13, 66, 125, 150), 'coldlantern': (8, 60, 120, 40), 'highseat': (17, 78, 118, 90)}
 
 # Hollows without a way out, as frontline_feet.py finds them on the game's own ground: x, z, metres.
-HOLLOWS = [(60, 925, 60), (45, 985, 40), (113, 950, 40), (126, 897, 18), (842, 332, 30), (-774, -104, 26), (-186, -111, 14), (594, -186, 12), (610, -31, 10), (605, -169, 10), (-474, -819, 40), (-397, -787, 14),
-           (1202, -1197, 26), (1077, -2464, 14), (631, -1168, 14), (614, -154, 10)]
+HOLLOWS = [(60, 925, 60), (45, 985, 40), (113, 950, 40), (126, 897, 18), (842, 332, 30), (-774, -104, 26), (-186, -111, 14), (594, -186, 12), (610, -31, 10), (605, -169, 10), (-474, -819, 40), (-397, -787, 14), (614, -154, 10)]
 
 # Rock that stands between them: ridges, each with a foot in the mountains, in the sea or in the next one. Points (x, z, half its width, how high its crest
 # stands over the ground beside it), how steep its walls are, how torn its outline.
@@ -109,12 +87,6 @@ MASSES = [
     ([(-548, 768, 10, 12), (-470, 830, 30, 30), (-404, 930, 30, 36), (-380, 1080, 40, 36)], 2.4, 15),
     ([(790, 330, 14, 26), (880, 336, 42, 50), (1000, 320, 52, 62), (1130, 300, 60, 66)], 2.6, 20),
     ([(925, -442, 16, 34), (990, -400, 42, 70), (1064, -330, 46, 80), (1190, -290, 50, 60)], 2.8, 20),
-    # The second land.
-    ([(560, -1660, 12, 12), (640, -1650, 36, 40), (730, -1700, 40, 46), (790, -1770, 16, 16)], 2.4, 18),
-    ([(660, -2440, 60, 80), (672, -2300, 50, 64), (640, -2180, 34, 40), (650, -2100, 12, 12)], 2.4, 20),
-    ([(-60, -1760, 60, 70), (60, -1800, 46, 48), (150, -1860, 14, 14)], 2.4, 18),
-    ([(1120, -1300, 60, 70), (1190, -1400, 44, 46), (1210, -1470, 14, 14)], 2.4, 18),
-    ([(1240, -2060, 14, 12), (1290, -2130, 34, 30), (1390, -2200, 30, 26)], 2.6, 14),
 ]
 # Steps in the land: behind such a line it lies higher, in front of it there is a wall, and at both ends it dies out. The high ground is on the left of whoever
 # goes along it. Where a road comes up there is a gap between two of them.
@@ -134,7 +106,6 @@ RIVERS = [
     dict(name='The Long Water', pts=[(30, -560), (75, -440), (40, -300), (-40, -170), (-20, -60), (-105, 20), (-205, 90), (-235, 210), (-330, 330), (-470, 420), (-525, 560), (-630, 690), (-670, 850), (-690, 985), (-700, 1090)], levels=[(0, 137), (120, 126), (400, 80), (560, 42), (700, 25), (780, 20.5), (1200, 11), (1600, 3), (1900, 0)], half=(3.2, 11), falls=9),
     dict(name='The Rust', pts=[(-600, -700), (-560, -600), (-545, -480), (-520, -350), (-430, -230), (-370, -90), (-290, 10), (-222, 62)], levels=[(0, 82), (150, 70), (330, 60), (560, 43), (760, 26), (820, 20.9)], half=(1.6, 3.4), falls=5),
     dict(name='Doorwater', pts=[(-905, -60), (-985, 60), (-1090, 200), (-1160, 370), (-1225, 520), (-1350, 610), (-1500, 640), (-1600, 660)], levels=[(0, 41), (150, 31), (420, 18), (640, 9), (800, 3), (900, 0)], half=(1.3, 3.0), falls=0),
-    dict(name='The Buttery', pts=[(-140, -1640), (-20, -1660), (90, -1700), (250, -1735), (400, -1790), (560, -1850), (720, -1870), (900, -1880), (1060, -1890), (1240, -1930), (1420, -1990), (1540, -2010)], levels=[(0, 112), (180, 101), (420, 88), (640, 68), (820, 52), (1010, 37), (1180, 24), (1370, 9), (1540, 2), (1650, 0), (1720, 0)], half=(2.2, 7.5), falls=3, own=True),
 ]
 
 
@@ -209,8 +180,8 @@ def outer(h, inland, calm, wet):
 
     def camps(q, node):
         id_, x, z = node[:3]
-        near = [(b if a == id_ else a) for a, b in LINKS if id_ in (a, b) and (a, b) not in GATES[:1] * (id_ == 'highseat')]
-        many, out = (2 if id_ in ('gullstair', 'redmeadow', 'cutting') else 3), []
+        near = [(b if a == id_ else a) for a, b in LINKS if id_ in (a, b) and ((a, b) not in GATES or id_ == b)]
+        many, out = (2 if id_ in ('gullstair', 'redmeadow') or id_ in [b for _a, b in GATES] else 3), []
         for k in range(many):
             n = PLACE[near[k % len(near)]]
             a = np.arctan2(n[1] - x, n[2] - z) + (0.3 if (q + k) % 2 else -0.3)
@@ -218,10 +189,11 @@ def outer(h, inland, calm, wet):
         spots[id_] = out
 
     # Land after land, so that a new one moves nothing in those before it.
-    for wilds, nodes in ((WILDS, NODES[1:9]), (WILDS_2, NODES[9:])):
-        for node in nodes:
-            camps(NODES.index(node) - 1, node)
-        for id_, (x, z, room) in wilds.items():
+    for land, ids in LANDS.items():
+        for id_ in ids:
+            if id_ != 'threshold':
+                camps(NODES.index(PLACE[id_]) - 1, PLACE[id_])
+        for id_, (x, z, room) in WILDS_OF[land].items():
             spots[id_] = [pick((x, z), room, far=90)]
     for q, (id_, l) in enumerate(spots.items()):
         for k, (x, z) in enumerate(l):
@@ -259,13 +231,14 @@ def shore():
         X, Z = warp(X, Z, SEED + seed, much, wave, 3)
     big = 4
     m = np.zeros((N * 1, N * 1), np.uint8)
-    cv2.fillPoly(m, [np.round((poly(COAST) - (w.x0, w.z0)) / CELL * big).astype(np.int32)], 255, shift=2)
+    for line in (COAST, *(c for L in LATER for c in L.get('coast', []))):
+        cv2.fillPoly(m, [np.round((poly(line) - (w.x0, w.z0)) / CELL * big).astype(np.int32)], 255, shift=2)
     ins = cv2.distanceTransform((m > 0).astype(np.uint8), cv2.DIST_L2, 5) - cv2.distanceTransform((m == 0).astype(np.uint8), cv2.DIST_L2, 5)
     return cv2.remap((ins * CELL).astype(np.float32), f32((X - w.x0) / CELL), f32((Z - w.z0) / CELL), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
 def ground():
-    pins = np.array(GROUND + [(n[1], n[2], n[3]) for n in NODES[:9]], float)
+    pins = np.array(GROUND + [(n[1], n[2], n[3]) for n in NODES[:FIRST]], float)
     f = RBFInterpolator(pins[:, :2] / 1000, pins[:, 2], kernel='thin_plate_spline', smoothing=1e-4)
     c = slice(None, None, 8)
     small = f(np.stack([xs[c, c].ravel(), zs[c, c].ravel()], 1) / 1000).reshape(xs[c, c].shape).astype(np.float32)
@@ -274,25 +247,32 @@ def ground():
 
 
 def beyond(g):
-    """The second land's own ground, and how far one is inside of it: metres, below nought in the rock round it."""
-    pins = np.array(BEYOND, float)
-    f = RBFInterpolator(pins[:, :2] / 1000, pins[:, 2], kernel='thin_plate_spline', smoothing=1e-4)
-    c = slice(None, None, 8)
-    small = f(np.stack([xs[c, c].ravel(), zs[c, c].ravel()], 1) / 1000).reshape(xs[c, c].shape).astype(np.float32)
-    own = np.clip(cv2.resize(small, (N, N), interpolation=cv2.INTER_CUBIC), 0.5, 230)
-    own = own + 3.4 * w.noise(12, 240, 3) * smooth(2, 16, own) + 1.4 * w.noise(13, 90, 3)
-    X, Z = xs, zs
-    for much, wave, seed in ((34, 230, 80), (14, 80, 83)):
-        X, Z = warp(X, Z, SEED + seed, much, wave, 3)
-    m = np.zeros((N, N), np.uint8)
-    cv2.fillPoly(m, [np.round((poly(OPEN) - (w.x0, w.z0)) / CELL * 4).astype(np.int32)], 255, shift=2)
-    within = (cv2.distanceTransform((m > 0).astype(np.uint8), cv2.DIST_L2, 5) - cv2.distanceTransform((m == 0).astype(np.uint8), cv2.DIST_L2, 5)) * CELL
-    within = cv2.remap(within.astype(np.float32), f32((X - w.x0) / CELL), f32((Z - w.z0) / CELL), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    d, half, _ = ridge_of([(x, z, r, 0) for x, z, r in PASS], ((20, 150, 86), (8, 50, 89)))
-    within = np.maximum(within, half - d)
-    # Where the pass begins the first land's ground goes over into it.
-    k = smooth(-150, -20, within) * smooth(-420, -640, zs)
-    return g + (own - g) * k, within
+    """The ground of the later lands, and how far one is inside of any of them: metres, below nought in the rock round it."""
+    inside = np.full((N, N), -1e4, np.float32)
+    for q, L in enumerate(LATER):
+        pins = np.array(L['ground'] + [(n[1], n[2], n[3]) for n in L['nodes']], float)
+        f = RBFInterpolator(pins[:, :2] / 1000, pins[:, 2], kernel='thin_plate_spline', smoothing=1e-4)
+        c = slice(None, None, 8)
+        small = f(np.stack([xs[c, c].ravel(), zs[c, c].ravel()], 1) / 1000).reshape(xs[c, c].shape).astype(np.float32)
+        own = np.clip(cv2.resize(small, (N, N), interpolation=cv2.INTER_CUBIC), 0.5, 230)
+        own = own + 3.4 * w.noise(12 + 900 * q, 240, 3) * smooth(2, 16, own) + 1.4 * w.noise(13 + 900 * q, 90, 3)
+        X, Z = xs, zs
+        for much, wave, seed in ((34, 230, 80), (14, 80, 83)):
+            X, Z = warp(X, Z, SEED + seed + 900 * q, much, wave, 3)
+        m = np.zeros((N, N), np.uint8)
+        cv2.fillPoly(m, [np.round((poly(L['open']) - (w.x0, w.z0)) / CELL * 4).astype(np.int32)], 255, shift=2)
+        within = (cv2.distanceTransform((m > 0).astype(np.uint8), cv2.DIST_L2, 5) - cv2.distanceTransform((m == 0).astype(np.uint8), cv2.DIST_L2, 5)) * CELL
+        within = cv2.remap(within.astype(np.float32), f32((X - w.x0) / CELL), f32((Z - w.z0) / CELL), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        for line in L['passes']:
+            d, half, _ = ridge_of([(x, z, r, 0) for x, z, r in line], ((20, 150, 86 + 900 * q), (8, 50, 89 + 900 * q)))
+            within = np.maximum(within, half - d)
+        # Where the pass begins the ground of the land before goes over into it; this side of that nothing is touched.
+        (ax, az), (bx, bz) = L['begin']
+        t = ((xs - ax) * (bx - ax) + (zs - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2)
+        within = np.where(t > 0, within, np.minimum(within, -60)).astype(np.float32)
+        g = g + (own - g) * smooth(-150, -20, within) * smooth(0, 1, t)
+        inside = np.maximum(inside, within)
+    return g, inside
 
 
 def river(r, k):
@@ -421,11 +401,11 @@ def make():
     n = np.where(zs < line, north, -north) + 300
     ridge = fbm(*warp(xs, zs, SEED + 70, 60, 400, 3), SEED + 71, 620, 6, mode='ridged')
     wall = 120 * smooth(0, 60, n) + np.maximum(n - 40, 0) * (0.26 + 0.42 * ridge) + 60 * smooth(0, 200, n) * ridge
-    # Round the second land they come down in one great wall, and no higher right behind it than one can take in from below.
+    # Round a later land they come down in one great wall, and no higher right behind it than one can take in from below.
     wall = np.minimum(wall, 150 + 0.75 * np.maximum(-within, 0) * (0.6 + 0.8 * ridge))
     shut = smooth(6, -46, within)
-    rise = np.maximum(rise, np.where(zs < -420, wall * shut, wall))
-    n = np.where((within > -120) & (zs < -420), np.minimum(n, 0), n)
+    rise = np.maximum(rise, wall * shut)
+    n = np.where(within > -120, np.minimum(n, 0), n)
     top = g + rise
     # The sea: a strand where the land is low, a wall where it is high.
     under = np.where(inland > 0, 0.5 + 0.02 * inland, np.maximum(0.16 * inland, -9 + 0.045 * inland)) + 0.8 * w.noise(20, 60, 3) * smooth(4, -20, inland)
@@ -520,10 +500,31 @@ def make():
 # ---------------------------------------------------------------- what grows, whose country
 
 BIOMES = ['meadow', 'oldgrowth', 'beach', 'seacliff', 'heath', 'alpine', 'scree', 'tundra', 'snowpeak', 'steppe', 'savanna', 'badlands', 'ashland', 'stormrock', 'conifer', 'marsh', 'blight']
-COUNTRIES = ['f_strand', 'f_longgrass', 'f_bellows', 'f_underbough', 'f_shoulder', 'f_seat', 'f_larder']
+COUNTRIES = ['f_strand', 'f_longgrass', 'f_bellows', 'f_underbough', 'f_shoulder', 'f_seat']
 # Where each country has its heart; the nearest one has the ground, by a ragged border.
 HEARTS = [('f_strand', -1330, 330), ('f_strand', -1050, -200), ('f_strand', -1500, -450), ('f_strand', -1230, 720), ('f_longgrass', -830, 330), ('f_longgrass', -300, 80), ('f_longgrass', -560, 330), ('f_longgrass', -700, 760), ('f_bellows', -470, -430), ('f_bellows', -620, -560),
-          ('f_bellows', -400, -240), ('f_underbough', -225, 600), ('f_underbough', -60, 820), ('f_underbough', 40, 520), ('f_underbough', -380, 800), ('f_shoulder', 165, -400), ('f_shoulder', 330, 255), ('f_shoulder', 400, -100), ('f_shoulder', 420, 640), ('f_shoulder', 60, -160), ('f_seat', 830, -165), ('f_seat', 760, 330), ('f_seat', 880, -480), ('f_seat', 760, 60), ('f_larder', 250, -1600), ('f_larder', 1000, -1520), ('f_larder', 1010, -1980), ('f_larder', 300, -2150), ('f_larder', 680, -1500), ('f_larder', 660, -1900), ('f_larder', 700, -2250), ('f_larder', 1300, -1700)]
+          ('f_bellows', -400, -240), ('f_underbough', -225, 600), ('f_underbough', -60, 820), ('f_underbough', 40, 520), ('f_underbough', -380, 800), ('f_shoulder', 165, -400), ('f_shoulder', 330, 255), ('f_shoulder', 400, -100), ('f_shoulder', 420, 640), ('f_shoulder', 60, -160), ('f_seat', 830, -165), ('f_seat', 760, 330), ('f_seat', 880, -480), ('f_seat', 760, 60)]
+
+# ---------------------------------------------------------------- the lands behind the first one (frontlands.py)
+
+# What belongs to which land, in the order of the numbers of its nodes. A land's roads, camps and rock are laid after those of the lands before it, so those stay where they are.
+LANDS, WILDS_OF, FIRST = {'shore': [n[0] for n in NODES]}, {'shore': WILDS}, len(NODES)
+for L in LATER:
+    NODES += L['nodes']
+    LINKS += L['roads']
+    LANDS[L['id']], WILDS_OF[L['id']] = [n[0] for n in L['nodes']], L['wilds']
+    VIA.update(L.get('via', {}))
+    PAVED |= set(L.get('paved', []))
+    MARKS.update(L['marks'])
+    MASSES += L.get('masses', [])
+    EDGES += L.get('edges', [])
+    RIVERS += L.get('rivers', [])
+    HOLLOWS += L.get('hollows', [])
+    COUNTRIES.append(L['country'])
+    HEARTS += [(L['country'], x, z) for x, z in L['hearts']]
+PLACE, LAND_OF = {n[0]: n for n in NODES}, {id_: l for l, ids in LANDS.items() for id_ in ids}
+GATES = [l for l in LINKS if LAND_OF[l[0]] != LAND_OF[l[1]]]
+ALL_WILDS = {k: v for l in WILDS_OF.values() for k, v in l.items()}
 
 
 def grown(m):
@@ -539,7 +540,7 @@ def grown(m):
     share = {b: np.zeros(h.shape, np.float32) for b in BIOMES}
     n1, n2, n3 = w.noise(410, 210, 4), w.noise(411, 90, 3), w.noise(412, 320, 3)
     is_ = {c: cv2.GaussianBlur((who == i + 1).astype(np.float32), (0, 0), 3.2) for i, c in enumerate(COUNTRIES)}
-    s, l, b, u, t, k, f = (is_[c] for c in COUNTRIES)
+    s, l, b, u, t, k = (is_[c] for c in COUNTRIES[:6])
     # The strand: pale grass over black rock, bent pines on the cliffs.
     share['heath'] += s * (0.55 + 0.9 * n1)
     share['steppe'] += s * (0.45 - 0.7 * n1)
@@ -559,13 +560,17 @@ def grown(m):
     share['steppe'] += k * (0.55 + 0.8 * n1)
     share['stormrock'] += k * (0.45 - 0.7 * n1 + 0.4 * n2)
     share['blight'] += k * 0.9 * smooth(0.12, 0.34, n3)
-    # The Larder: fat grass, reeds where it is low and wet, dark woods along the foot of the mountains.
-    share['meadow'] += f * (1.0 + 0.5 * n1)
-    share['marsh'] += f * 1.5 * smooth(1, 5, lie) * smooth(70, 30, h)
-    share['conifer'] += f * 1.6 * smooth(0.02, 0.3, n3) * smooth(60, 100, h)
+    for L in LATER:
+        for biome, much, by in L['grows']:
+            f = much * is_[L['country']] * (1 + by.get('sway', 0) * n1)
+            if 'patches' in by:
+                f = f * smooth(*by['patches'], n3)
+            if 'low' in by:
+                f = f * smooth(*by['low'], h)
+            share[biome] += f * (smooth(1, 5, lie) if by.get('wet') else 1)
     # Whatever the country: walls are rock, high tops snow, the sea's edge sand.
     wall = smooth(0.75, 1.15, steep)
-    rock = {'f_strand': 'seacliff', 'f_longgrass': 'badlands', 'f_bellows': 'badlands', 'f_underbough': 'seacliff', 'f_shoulder': 'scree', 'f_seat': 'stormrock', 'f_larder': 'scree'}
+    rock = {'f_strand': 'seacliff', 'f_longgrass': 'badlands', 'f_bellows': 'badlands', 'f_underbough': 'seacliff', 'f_shoulder': 'scree', 'f_seat': 'stormrock', **{L['country']: L['rock'] for L in LATER}}
     for v in share.values():
         v *= 1 - 0.85 * wall
     for c, r in rock.items():

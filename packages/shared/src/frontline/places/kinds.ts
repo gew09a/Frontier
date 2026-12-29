@@ -62,7 +62,7 @@ export const PLACES: Readonly<Record<PlaceKind, PlaceDef>> = {
     seat: { kind: 'host_pavilion', hurt: 'host_tent_burnt' },
     plots: {
       barracks: { pieces: [['war_tent', -3, -0.6], ['war_tent', 1.6, -0.8, 0.2], ['host_rack', 4.6, 1.6]], hurt: 'host_tent_burnt' }, workshop: { pieces: [['host_forge', 0, 0]], hurt: 'burnt_house' },
-      palisade: { pieces: [['host_tower', 0, 0]], hurt: 'host_tower_burnt' }, shrine: { pieces: BONES, hurt: 'bone_pile' }, board: { pieces: [['war_table', 0, 0]], hurt: null },
+      palisade: { pieces: [['host_tower', 0, 0]], hurt: 'host_tower_burnt' }, shrine: { pieces: BONES, hurt: 'bone_pile' }, board: { pieces: [['host_board', 0, -0.4], ['ember_brazier', 1.9, 0.2]], hurt: null },
     },
     wall: { kind: 'spike_wall', gate: 'spike_gate', share: [0.7, 0.8, 1, 1], gates: 0, tower: 'host_tower', towers: [2, 2, 4, 4] },
     lots: [3, 3, 4, 5], corners: 0, fields: 0, folk: 0, dogs: 2, children: 0,

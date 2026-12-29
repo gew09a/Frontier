@@ -28,3 +28,4 @@ export * from './places/alarm.ts';
 export * from './places/answer.ts';
 export { PLACES } from './places/kinds.ts';
 export * from './incidents/index.ts';
+export * from './master/index.ts';

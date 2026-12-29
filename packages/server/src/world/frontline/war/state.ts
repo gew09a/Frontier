@@ -1,5 +1,5 @@
 import { hashString, type ServerMsg } from '@frontier/shared';
-import type { FrontPlan, Good, NodeId, NodeLayout, War, WireNode } from '@frontier/shared/frontline';
+import type { FrontPlan, Good, News, NodeId, NodeLayout, War, WireNode } from '@frontier/shared/frontline';
 import type { NpcEntity } from '../../../sim/entities.ts';
 import type { FrontChange } from '../types.ts';
 import type { Zone } from '../../../sim/zone.ts';
@@ -8,7 +8,7 @@ import type { Zone } from '../../../sim/zone.ts';
 export interface FrontWar {
   zone: Zone; plan: FrontPlan; war: War;
   tell(msg: ServerMsg): void; save: ((w: War) => void) | null;
-  /** What other parts want to have saved with it. */ also: (() => Pick<FrontChange, 'trouble' | 'caches'>)[];
+  /** What other parts want to have saved with it. */ also: (() => Pick<FrontChange, 'trouble' | 'caches' | 'council' | 'orders'>)[];
   /** Dev: the war's clock runs so many times as fast. */ fast: number;
   lastAt: number; stepAt: number; saveAt: number; sendAt: number;
   sites: Map<NodeId, Site>;
@@ -22,7 +22,7 @@ export interface FrontWar {
   /** What is left of lost wagons, by entity id: what is still in it, and for whom. */ wrecks: Map<number, { good: Good; n: number; to: NodeId; until: number }>;
   /** When each player was last told of something far away, by entity id. */ farAt: Map<number, number>;
   /** Whoever works at something goes on by himself until he moves: what he has just finished, by the player's entity id. */ busy: Map<number, number>;
-  toldConvoys: string;
+  toldConvoys: string; toldLands: string;
   /** Zone time at which somebody last did something for a node or a wagon, by entity id: they get something for it. */
   hands: Map<string, Map<number, number>>;
   /** Nodes to be laid out before anybody gets there, and when the next one is. */ ahead: NodeId[]; aheadAt: number;
@@ -62,6 +62,9 @@ export type Role = { job: 'banner' | 'soldier' | 'folk' | 'stores' | 'wagon' | '
 const roles = new WeakMap<NpcEntity, Role>();
 export const roleOf = (e: NpcEntity): Role | undefined => roles.get(e);
 export const giveRole = (e: NpcEntity, r: Role): NpcEntity => { roles.set(e, r); return e; };
+
+/** What has happened, for whoever wants to act on it besides the war. */
+export const ON_NEWS: ((f: FrontWar, news: readonly News[]) => void)[] = [];
 
 const wars = new WeakMap<Zone, FrontWar>();
 export const warIn = (zone: Zone): FrontWar | undefined => wars.get(zone);
