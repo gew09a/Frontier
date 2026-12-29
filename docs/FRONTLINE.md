@@ -118,7 +118,7 @@ An **ancient cache** (`wilds`, `cache`) is five stones one has to jump up by, la
 
 A **night attack** is the only thing that can take a place while nobody is on: announced at least four hours before to everybody (and on the map for whoever comes later), one in twenty hours, never the portal, never a place that has just become ours. Buildings are damaged, goods and gear in store are safe.
 
-The plain master (`plain.ts`) is rules, no language model: he proposes when asked, and by himself every six hours of the war's clock while somebody plays. A language model would come in where `advise` is called, with `snapshotOf` as its only sight and `orderSchema` as its only voice. In a sandbox without a desk: `/master propose`, `/master yes`, `/master no`, `/master list`.
+The plain master (`plain.ts`) is rules, no language model: he proposes when asked, and by himself every six hours of the war's clock while somebody plays. A language model would come in where `advise` is called, with `snapshotOf` as its only sight and `orderSchema` as its only voice. In a sandbox, where nothing is saved and there is no desk: `/master propose`, `/master yes`, `/master no`, `/master list`. Where there is a desk, `yes` and `no` are said there and nowhere else.
 
 ## Not there
 

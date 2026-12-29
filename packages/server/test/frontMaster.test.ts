@@ -6,7 +6,7 @@ import type { Order, OrderType, War } from '@frontier/shared/frontline';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
 const load = async () => ({
   s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), o: await import('@frontier/shared/frontline/orders'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'),
-  war: await import('../src/world/frontline/war/run.ts'), st: await import('../src/world/frontline/war/state.ts'), tr: await import('../src/world/frontline/incidents/state.ts'), desk: await import('../src/world/frontline/master/desk.ts'), cab: await import('../src/world/frontline/master/state.ts'),
+  war: await import('../src/world/frontline/war/run.ts'), st: await import('../src/world/frontline/war/state.ts'), tr: await import('../src/world/frontline/incidents/state.ts'), desk: await import('../src/world/frontline/master/desk.ts'), cab: await import('../src/world/frontline/master/state.ts'), dev: await import('../src/dev/troubleCommands.ts'),
 });
 let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
@@ -24,7 +24,7 @@ function game(people = 1) {
   const from = m.f.linksOf(f.plan, one!.id).map((l) => l.to).filter((id) => f.war.nodes[id].phase === 'enemy').sort((a, b) => m.f.meansAt(f.war, b) - m.f.meansAt(f.war, a))[0]!;
   const propose = (order: Order): string => { const r = ask({ do: 'propose', order }); if (!r.ok) throw new Error(r.reason); return r.id!; };
   const played = (minutes: number, deaths = 0): void => { const h = m.f.hourOf(k.c, f.war.now); h.minutes += minutes; h.deaths += deaths; h.most = Math.max(h.most, people); };
-  return { zone, f, k, step, one: one!, two: two!, from, ask, record, propose, played, said: () => players[0]!.outbox.filter((o) => o.t === 'notice').map((o) => (o as { text: string }).text), yes: (id: string) => ask({ do: 'yes', id, order: record(id).order }), against: (o: Order) => m.f.objections({ plan: f.plan, war: f.war, trouble: m.tr.troubleIn(zone)!.q, council: k.c }, o) };
+  return { world, zone, f, k, step, one: one!, two: two!, from, ask, record, propose, played, said: () => players[0]!.outbox.filter((o) => o.t === 'notice').map((o) => (o as { text: string }).text), yes: (id: string) => ask({ do: 'yes', id, order: record(id).order }), against: (o: Order) => m.f.objections({ plan: f.plan, war: f.war, trouble: m.tr.troubleIn(zone)!.q, council: k.c }, o) };
 }
 /** What of the war an order could change. */
 const gist = (w: War): string => JSON.stringify([Object.entries(w.nodes).map(([id, n]) => [id, n.phase, n.contest !== null]), w.convoys.filter((c) => c.hostile).length, w.will ?? null, Object.entries(w.budget).map(([id, n]) => [id, Math.round(n!)])]);
@@ -53,6 +53,11 @@ describe('the desk', () => {
     const g = game(3); g.step(5000); const r = g.ask({ do: 'look' }); if (!r.ok) throw new Error();
     const text = JSON.stringify(r.view); expect(text).not.toMatch(/Nobody[a-c]/); expect(r.view.snapshot.people.online).toBe(3); expect(r.view.snapshot.nodes).toHaveLength(g.f.plan.nodes.length);
     expect(r.view.snapshot.nodes.find((n) => n.id === g.from)!.troops).toBeGreaterThan(0); expect(r.view.means.some((n) => n.id === g.from)).toBe(true); expect(g.k.c.hours.at(-1)!.minutes).toBeGreaterThan(0.1);
+  });
+  it('where there is a desk nobody says yes in the chat', () => {
+    const g = game(1), p = [...g.zone.players.values()][0]!, id = g.propose({ type: 'rumour', node: g.one.id, text: 'So they say.', bounty: null }), say = (what: 'yes' | 'list') => m.dev.runMasterCommand(g.world, p, { k: 'master', do: what });
+    g.k.alone = true; expect(say('yes')).toMatchObject({ ok: false, text: expect.stringMatching(/desk/) }); expect(g.record(id).status).toBe('waiting'); expect(say('list').ok).toBe(true);
+    g.k.alone = false; expect(say('yes').ok).toBe(true); expect(g.record(id).status).toBe('done');
   });
 });
 describe('what an order may do', () => {

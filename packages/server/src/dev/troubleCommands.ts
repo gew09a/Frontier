@@ -38,7 +38,7 @@ export function runTroubleCommand(world: World, p: PlayerEntity, cmd: Extract<Fr
   }
 }
 
-/** `/master …`: the desk for whoever tries things out in the sandbox. The same questions and the same checks as at the owner's desk. */
+/** `/master …`: the desk for whoever tries things out in a sandbox, where nothing is saved and there is no desk. The same questions and the same checks. */
 export function runMasterCommand(world: World, p: PlayerEntity, cmd: Extract<FrontDevCommand, { k: 'master' }>): Answer {
   const k = cabinetIn(zoneOf(world, p));
   if (!k) return no('He sits in The Crossing.');
@@ -46,6 +46,8 @@ export function runMasterCommand(world: World, p: PlayerEntity, cmd: Extract<Fro
   const seen = askCouncil(k, { do: 'look' }), waiting = seen.ok ? seen.view.orders.filter((o) => o.status === 'waiting').reverse() : [];
   if (cmd.do === 'list') return yes(waiting.length ? waiting.map(row).join(' | ') : `Nothing waits.${seen.ok ? seen.view.orders.slice(0, 3).map((o) => ` ${o.status}: ${o.said} ${o.outcome ?? ''}`).join(' ') : ''}`);
   if (cmd.do === 'propose') { const r = askCouncil(k, { do: 'propose', order: null }); return r.ok ? yes(`${row(r.view.orders.find((o) => o.id === r.id)!, waiting.length)} /master yes ${waiting.length + 1}`) : no(r.reason); }
+  // Everybody on a server for building the game has these commands. The yes belongs to the owner, and wherever there is a desk it is said there.
+  if (k.alone) return no('That is said at the desk: /admin.html, The Crossing.');
   const r = waiting[(cmd.n ?? 1) - 1];
   if (!r) return no('Nothing waits under that number. /master propose');
   const done = askCouncil(k, cmd.do === 'yes' ? { do: 'yes', id: r.id, order: r.order } : { do: 'no', id: r.id });
