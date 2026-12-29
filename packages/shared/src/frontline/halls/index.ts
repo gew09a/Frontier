@@ -5,4 +5,5 @@ export * from './auras.ts';
 export * from './gifts.ts';
 export * from './rules.ts';
 export * from './wire.ts';
+export * from './yard.ts';
 export * from './words.ts';

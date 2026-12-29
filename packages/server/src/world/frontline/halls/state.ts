@@ -1,4 +1,4 @@
-import type { HallDef, Halls } from '@frontier/shared/frontline';
+import type { HallDef, HallLook, Halls } from '@frontier/shared/frontline';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import type { Copies, Copy } from '../../instances/copies.ts';
@@ -12,6 +12,7 @@ export interface HallsHere {
   /** By character, or by name where nothing is saved: the last day he was seen. */ seen: Map<string, number>;
   /** Not saved yet. */ fresh: FrontSeen[]; changed: boolean;
   told: string; stepAt: number;
+  /** What stands before each door just now. */ yards: Map<string, HallLook>;
 }
 const all = new WeakMap<Zone, HallsHere>();
 export const hallsIn = (zone: Zone): HallsHere | undefined => all.get(zone);

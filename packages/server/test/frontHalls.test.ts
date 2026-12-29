@@ -68,6 +68,12 @@ describe('what they are inside', () => {
   it('more people never find less', () => {
     for (const r of Object.values(m.loot.HALL_LOOT)) for (const row of [r.best, r.other, r.gear, r.plus]) for (let i = 1; i < 5; i++) expect(row[i]!).toBeGreaterThanOrEqual(row[i - 1]!);
   });
+  it('one gets from the road to every door, whatever stands before it', () => {
+    for (const h of m.f.HALLS) for (const look of ['works', 'cold', 'broken'] as const) for (const q of m.f.hallYard(h, look)) {
+      const { x, z, yaw } = h.at, dx = q.x - x, dz = q.z - z, side = Math.abs(dx * Math.cos(yaw) - dz * Math.sin(yaw)), ahead = dx * Math.sin(yaw) + dz * Math.cos(yaw), foot = m.s.FOOTPRINTS[q.kind], r = foot.k === 'circle' ? foot.r : foot.k === 'box' ? Math.hypot(foot.hx, foot.hz) : 0;
+      expect(side - r, `${h.id} ${look} ${q.kind}`).toBeGreaterThan(2.2); expect(ahead).toBeGreaterThan(5);
+    }
+  });
   it('the door stands on dry, fairly level ground, clear of roads, places and camps', () => {
     for (const { at, id } of m.f.HALLS) {
       const hs: number[] = []; for (let a = -8; a <= 18; a += 2) for (let b = -18; b <= 12; b += 2) { const x = at.x + a * Math.cos(at.yaw) + b * Math.sin(at.yaw), z = at.z - a * Math.sin(at.yaw) + b * Math.cos(at.yaw); expect(m.s.waterAt(x, z), id).toBeNull(); hs.push(m.s.contHeight(x, z)); }

@@ -1,5 +1,6 @@
 import { DOORSTEP_M, DUNGEONS, dungeonDoors, isDungeon } from '@frontier/shared';
-import { HALL, HALLS, clearHall, dayOf, giftsNow, hallById, hallOf, hallsFrom, hallsGist, lifeOf, sayHall, tellOfHalls, tendHalls, wireHalls, type HallDef, type HallNews } from '@frontier/shared/frontline';
+import { HALL, HALLS, builtOf, hallYard, hallYardKey, lookOf, clearHall, dayOf, giftsNow, hallById, hallOf, hallsFrom, hallsGist, lifeOf, sayHall, tellOfHalls, tendHalls, wireHalls, type HallDef, type HallNews } from '@frontier/shared/frontline';
+import { buildOn } from '../../../sim/building.ts';
 import { grantXp } from '../../../sim/combat/progression.ts';
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
 import { setSafe } from '../../../sim/safe.ts';
@@ -25,6 +26,7 @@ function* everybody(h: HallsHere): Generator<PlayerEntity> { yield* h.zone.playe
 
 export function tellHalls(h: HallsHere, only?: PlayerEntity): void {
   const list = wireHalls(h.q, aboutIn(h), clockOf(h));
+  for (const w of list) { const look = lookOf(w); if (h.yards.get(w.id) !== look && h.zone.land) { h.yards.set(w.id, look); buildOn(h.zone, hallYardKey(w.id), builtOf(hallYard(hallById(w.id)!, look))); } }
   if (only) { only.outbox.push({ t: 'halls', list }); return; }
   const gist = hallsGist(list);
   if (gist === h.told) return;
@@ -92,7 +94,7 @@ STAYS_UP.push(staysUp);
 export const hallsOfTheShore: FrontPart = {
   id: 'halls',
   settle(zone, o) {
-    const front = o.snapshot?.front, h: HallsHere = { zone, q: hallsFrom(HALLS, front?.halls), copies: o.copies ?? null, doors: new Map(), over: new WeakSet(), seen: new Map((front?.about ?? []).map((a) => [a.character, a.day])), fresh: [], changed: false, told: '', stepAt: 0 };
+    const front = o.snapshot?.front, h: HallsHere = { zone, q: hallsFrom(HALLS, front?.halls), copies: o.copies ?? null, doors: new Map(), over: new WeakSet(), seen: new Map((front?.about ?? []).map((a) => [a.character, a.day])), fresh: [], changed: false, told: '', stepAt: 0, yards: new Map() };
     setHalls(zone, h);
     warIn(zone)?.also.push(() => { const out = { ...(h.changed ? { halls: h.q } : {}), ...(h.fresh.length ? { about: h.fresh.splice(0) } : {}) }; h.changed = false; return out; });
     for (const d of dungeonDoors()) {
@@ -102,7 +104,7 @@ export const hallsOfTheShore: FrontPart = {
       e.radius = 2.2; addEntity(zone, e); h.doors.set(e.id, hall);
       setSafe(zone, null, { node: null, x: d.x + Math.sin(d.yaw) * DOORSTEP_M, z: d.z + Math.cos(d.yaw) * DOORSTEP_M, r: STEP_SAFE_M, town: false });
     }
-    giveGifts(h);
+    giveGifts(h); tellHalls(h);
   },
   run,
   arrived(zone, p) {
