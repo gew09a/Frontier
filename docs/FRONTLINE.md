@@ -225,6 +225,30 @@ Drawn anew on 29 December: five kilometres from the black strand to the cliffs b
 - **Nothing of theirs within 900 m of the portal by road.** The three narrows nearest to it (`stair`, `door`, `neck`) lie 450 to 550 m out.
 - **A few hard ways round are meant:** over a crest, or through the sea. `python3 scripts/worldgen/frontline_round.py` says which there are and how far from the nearest narrow. One that begins close by a narrow gets a block of rock (`TORS`).
 - **To change it:** move something in `farshore.py`, then as under "How to add a land", step 2. The same drawing gives the same land to the byte (the `hash` in `land.json`), so a refactoring of the generator can be checked. Everything hangs on everything: a place moved by ten metres moves the roads round it, and with them banner, yard and pickets there.
+## The line, and whose ground it is
+
+`shared/src/frontline/line/`, `server/src/world/frontline/line/`. By rule for every land: nothing here names one.
+
+| | where |
+|---|---|
+| Whose ground a spot is: the place from which one gets there soonest, by road and lie of the land. Worked out when the world is loaded, the same on both sides | `whose.ts`: `groundOf`, `whose`, `cutOff` |
+| Borders between them, cut into stretches of about 100 m. A land that names its `narrows` has a line only there; any other along all of it | `borders.ts` |
+| What stands along a stretch and who is there (28 numbers for ever, five squads and whoever digs) | `works.ts` |
+| How it goes with it, pure: `fronts` (held by whom, since when), `stretches` somebody has touched, `ruins`. The war keeps it as `War.line` | `rules.ts` |
+| Every number | `tuning.ts`: `LINE`, `BUSY`, `HUNT` |
+| Walls, men, sally, watch fire, gates, fire | server `part.ts` |
+| Who is about on their ground: rounds, roads, workplaces by rule (`rounds.ts`) | server `traffic.ts` |
+| Dogs after whoever has been noticed | server `hunt.ts` |
+| Ours: a line never quite finished towards ground that is not ours, a post 96 m before each gate of theirs, our people on our ground | `ours.ts` on both sides |
+
+- **Where it runs.** Behind the places next to the portal, whoever has them (`outside`), and from then on behind every place we take. Theirs against what is ours; nobody has to hold rock and water.
+- **It moves** when wagons are on their way to a place (`holds`): the old one is dropped and lies in ruins for an hour and a half, the new one is dug in five steps over 55 minutes, by people with spades.
+- **A stretch is a fight for five.** Two outposts by their fires, a guard before the gate, three up on decks, six behind. When the guard is down the gate goes up and those behind come out (`sally`); when they are down one gets through for 20 minutes, for 60 if somebody sets fire to it (F beside the gate). It is manned again when nobody of ours has been near.
+- **Watch fire.** If one of those up on the wall still stands after 22 seconds of fighting, the nearest outpost of the next stretch comes. Shoot them first.
+- **Cut off** is whoever stands on ground behind their line: no waking up, no horn, no wagons, and after 55 seconds in a fight dogs. `FOOTHOLDS` are the exceptions (a siege camp).
+- **Their own go through.** The gate opens for columns of the war and for whoever says so in `COMING` (`coming.ts`).
+- **Numbers until somebody is near.** Parties walk on as a number of metres; men are made at the edge of sight and put away behind it. Killing them costs the war no troops.
+- To try it out: `/line list`, `goto 0`, `open`, `burn`, `shut`, `ours 0`. Bots: `tests/bots/frontLine.ts` (a party at a stretch), `frontWalk.ts` (whom one meets). Pictures: `/preview.html?mode=continent&world=frontline&hero=0&line=0&ahead=52&h=9` (`line-look.ts`).
 
 ## How to add a land
 
