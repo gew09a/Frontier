@@ -273,7 +273,7 @@ describe('the first evening', () => {
   it('leads to a herd for meat, counts what is on it, and what is in the stores no longer counts when it has gone', () => {
     const g = game(), id = 'tale:shore:pot', at = () => g.wire(id)!.goals[0]!; m.tales.setTale(g.p, id, 'active'); g.step(1500); const far = Math.hypot(at().x - g.p.move.x, at().z - g.p.move.z); expect(far).toBeLessThan(420); expect(far).toBeGreaterThan(40);
     g.to(at().x + 12, at().z); const herd = () => [...g.zone.enemies.values()].filter((e) => e.state !== 'dead' && e.mild && Math.hypot(e.home.x - g.p.move.x, e.home.z - g.p.move.z) < 60); expect(g.until(() => herd().length > 1, 12_000)).toBe(true);
-    const parts = () => m.tales.findTale(g.p, id)!.parts[0]!; g.p.inv = { ...g.p.inv, goods: { ...g.p.inv.goods, game_meat: 5 } }; g.step(1200); expect(parts()).toBe(5); expect(m.tales.isReady(m.tales.findTale(g.p, id)!)).toBe(true);
+    const parts = () => m.tales.findTale(g.p, id)!.parts[0]!; g.p.inv = { ...g.p.inv, goods: { ...g.p.inv.goods, game_meat: 20 } }; g.step(1200); expect(parts()).toBe(m.s.goalCountOf(m.s.TALES[id as `tale:${string}`]!.goals[0]!)); expect(m.tales.isReady(m.tales.findTale(g.p, id)!)).toBe(true);
     g.p.inv = { ...g.p.inv, goods: { ...g.p.inv.goods, game_meat: 1 } }; g.step(1200); expect(parts()).toBe(1);
   }, 60_000);
 

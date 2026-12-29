@@ -331,15 +331,15 @@ function nowOf(zone: Zone, g: TaleGoal, from: { x: number; z: number }): Place |
   return e ? { x: Math.round(e.move.x / 3) * 3, z: Math.round(e.move.z / 3) * 3, r: 6 } : null;
 }
 /** Where what somebody was sent to gather grows, or what has it on. Beyond a walk the place the quest names. */
-const WALK_M = 240, FLOCK_M = 90, /** In the second world a herd is worth so much more of a way than what hunts it. */ WILD_M = 60;
+const WALK_M = 240, FLOCK_M = 90;
 const ANY_HIDE: readonly string[] = FRONT_MATERIALS.filter((m) => m.family === 'hide').map((m) => m.id);
 function growing(zone: Zone, p: PlayerEntity, g: Extract<TaleGoal, { t: 'gather' }>): Place[] {
   const { x, z } = p.move, d = (o: { x: number; z: number }): number => Math.hypot(o.x - x, o.z - z), now = Date.now();
-  // Meat is on whatever has a hide.
+  // Meat is on whatever has a hide; and in the second world he is led to herds, not to what hunts them.
   const of = g.of.includes('game_meat') ? ANY_HIDE : g.of;
   if (of.some((m) => m.endsWith('_hide'))) {
-    let best: EnemyEntity | null = null; const dear = (e: EnemyEntity): number => d(e.home) + (zone.front && !e.mild ? WILD_M : 0);
-    for (const e of zone.enemies.values()) if (e.state !== 'dead' && d(e.home) < FLOCK_M && of.includes(hideOf(e.def, e.level, zone.front ? regionAt(e.home.x, e.home.z) : null)?.id ?? '') && (!best || dear(e) < dear(best))) best = e;
+    let best: EnemyEntity | null = null;
+    for (const e of zone.enemies.values()) if (e.state !== 'dead' && (!zone.front || e.mild) && d(e.home) < FLOCK_M && of.includes(hideOf(e.def, e.level, zone.front ? regionAt(e.home.x, e.home.z) : null)?.id ?? '') && (!best || d(e.home) < d(best.home))) best = e;
     if (best) return [{ x: Math.round(best.home.x), z: Math.round(best.home.z), r: OF_THEM_M }];
     for (const f of HERD_AT) { const at = f(zone, of, x, z, FLOCK_M); if (at) return [at]; }
   } else {
