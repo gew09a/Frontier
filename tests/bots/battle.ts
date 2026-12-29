@@ -15,12 +15,14 @@ import { createArena, type SimPlayer } from './arena.ts';
 /**
  * A great battle in the real simulation, without sockets: thirty people in one place and hundreds of soldiers who are all awake. Says what a step
  * costs, part by part, and what each of them is sent. Whoever falls is replaced at the back, so there are always as many.
- *   WORLD=frontline npx tsx tests/bots/battle.ts [--foes=300,600,1000] [--players=30] [--seconds=20] [--how=throng,camp] [--parts] [--json]
+ *   WORLD=frontline npx tsx tests/bots/battle.ts [--foes=300,600,1000] [--players=30] [--seconds=20] [--how=throng,camp,place] [--at=280,1130] [--parts] [--json]
  * `throng`: every single one of them is after somebody. `camp`: they stand about in squads all round, and only whoever is near is fought.
  */
 const arg = (name: string, or: string): string => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? or;
 const PLAYERS = Number(arg('players', '30')), SECONDS = Number(arg('seconds', '20')), WARM_S = Number(arg('warm', '12'));
-export type How = 'throng' | 'camp';
+export type How = 'throng' | 'camp' | 'place';
+/** `place`: nobody is called, the thirty stand where --at says, among whoever lives there. */
+const AT = arg('at', '280,1130').split(',').map(Number);
 const at = (sorted: readonly number[], share: number): number => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))] ?? 0, mean = (l: readonly number[]): number => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length), r2 = (v: number): number => Math.round(v * 100) / 100;
 
 /** Dry and fairly level ground for `r` metres round, far from any place: the nearest such to the middle of the land. */
@@ -39,7 +41,7 @@ export function openGround(r = 110): { x: number; z: number } {
 export interface Battle { how: How; foes: number; players: number; step: { mean: number; p50: number; p95: number; max: number }; world: number; telling: number; parts: [string, number][]; made: [string, number][]; kbs: { mean: number; most: number }; known: number; afar: number; awake: number; fighting: number; kills: number; casts: number }
 
 export function battle(how: How, foes: number, seed = 1): Battle {
-  const a = createArena(CONTINENT, seed, { start: 'continent' }), zone: Zone = a.zone, mid = openGround(), team: SimPlayer[] = [], views = new Map<SimPlayer, ClientView>();
+  const a = createArena(CONTINENT, seed, { start: 'continent' }), zone: Zone = a.zone, mid = how === 'place' ? { x: AT[0]!, z: AT[1]! } : openGround(), team: SimPlayer[] = [], views = new Map<SimPlayer, ClientView>();
   for (let i = 0; i < PLAYERS; i++) {
     const s = a.join(CLASS_IDS[i % CLASS_IDS.length]!), w = 11 * Math.sqrt((i + 0.5) / PLAYERS), p = resolveCollisions(zone.collision, mid.x + Math.sin(i * 2.399963) * w, mid.z + Math.cos(i * 2.399963) * w, 0.5);
     Object.assign(s.p.move, { x: p.x, z: p.z, y: zone.collision.height(p.x, p.z) }); zone.grid.update(s.p); s.p.god = true; s.p.skills = taughtBy(s.p.classId, 12); s.p.inv = { ...s.p.inv, gear: fullSet(s.p.classId, 14, 'uncommon', mulberry32(i + 1), (q) => `${q}${i}`, { role: 'damage' }) }; refreshBuild(s.p); recalcStats(s.p);
@@ -49,7 +51,7 @@ export function battle(how: How, foes: number, seed = 1): Battle {
   for (let i = 0; i < 400; i++) a.run(50);
   // Round about, four fronts of them.
   const come = how === 'throng', put = (n: number, far: number): void => { for (let k = 0; k < 4; k++) callArmy(zone, { x: mid.x, z: mid.z, yaw: (k * Math.PI) / 2 + zone.rng() * 0.5 }, Math.ceil(n / 4), { come, foes: team.map((s) => s.p.id), ahead: far, tier: 2 }); };
-  put(foes, how === 'camp' ? 16 : 24);
+  if (how !== 'place') put(foes, how === 'camp' ? 16 : 24);
   const homes = team.map((s) => ({ x: s.p.move.x, z: s.p.move.z })), next = team.map((_, i) => i * 40), prey = new Map<SimPlayer, number>(), kits = team.map((s) => Object.keys(s.p.build.known));
   let step = 0, kills = 0, casts = 0;
   const think = (): void => {
@@ -68,7 +70,7 @@ export function battle(how: How, foes: number, seed = 1): Battle {
       if (a.now >= next[i]!) { next[i] = a.now + 1150; const kit = kits[i]!; s.cast(kit[Math.floor(a.now / 1150 + i) % kit.length]!, foe.id); casts++; }
     });
     // As many as ever, and they come from behind.
-    if (step % 10 === 0) { const have = armyOf(zone).length; if (have < foes - 3) { kills += foes - have; const k = Math.floor(zone.rng() * 4); callArmy(zone, { x: mid.x, z: mid.z, yaw: (k * Math.PI) / 2 }, foes - have, { come, foes: team.map((s) => s.p.id), ahead: how === 'camp' ? 22 : 46, tier: 2 }); } if (come) for (const e of armyOf(zone)) if (e.state === 'idle') sendAt(zone, e, team[e.id % team.length]!.p.id); }
+    if (step % 10 === 0 && how !== 'place') { const have = armyOf(zone).length; if (have < foes - 3) { kills += foes - have; const k = Math.floor(zone.rng() * 4); callArmy(zone, { x: mid.x, z: mid.z, yaw: (k * Math.PI) / 2 }, foes - have, { come, foes: team.map((s) => s.p.id), ahead: how === 'camp' ? 22 : 46, tier: 2 }); } if (come) for (const e of armyOf(zone)) if (e.state === 'idle') sendAt(zone, e, team[e.id % team.length]!.p.id); }
   };
   const parts = new Map<string, number>(), worlds: number[] = [], tells: number[] = [], steps: number[] = [], bytes = new Map<SimPlayer, number>(), known: number[] = [], afar: number[] = [], awake: number[] = [], fighting: number[] = [], total = Math.round((SECONDS * 1000) / 50);
   /** What the bytes of one of them are made of. */
