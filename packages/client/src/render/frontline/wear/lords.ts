@@ -89,7 +89,7 @@ export function lord(o: Lord, H: Hues): CharacterDefinition {
   if (o.way === 'big') return bigDef((b) => { bigMan(b, H, 2, { helm: o.head === 'skull' ? 'skull' : o.head === 'bare' ? 'bare' : 'iron', hump: o.hump, club: { head: o.club, s: 1.05 } }); W.oxOn(b, 'padR', H, [-0.16, 0.16, 0.12], 0.2, { yaw: -0.7, tilt: -0.3 }); });
   const rig = o.way === 'staff' ? STAFF : o.way === 'sling' ? SLING : RIG, fat = o.belly ?? 0;
   return {
-    ...FOE, rig, height: 2.36, rimStrength: 0.85, muzzle: { bone: 'handR', at: [0, 0, o.way === 'staff' ? 1.15 : o.way === 'axe' ? 1.2 : 0.6] }, anim: ANIMS[o.way], ...(o.way === 'staff' ? { castMuzzle: { bone: 'handR', at: [0, 0, 1.15] as const }, glows: ['glowS', 'glowL'] } : {}),
+    ...FOE, rig, height: 2.36, rimStrength: 0.85, muzzle: { bone: 'handR', at: [0, 0, o.way === 'staff' ? 1.15 : o.way === 'axe' ? 1.2 : 0.6] }, anim: ANIMS[o.way], ...(o.way === 'staff' ? { castMuzzle: { bone: 'handR', at: [0, 0, 1.15] as const }, glows: ['glowS', 'glowL'] } : { glows: ['glowL'] }),
     build(b) {
       if (o.way === 'staff') robes(b, H, 1, { head: false, belly: fat }); else {
         W.person(b, H, { tunic: H.dark, long: 0.44, belly: fat, paint: 2, beard: o.head === 'bare' || o.head === 'crown' ? H.hair : undefined, bald: o.head === 'wolf' }); W.jerkin(b, W.darkOf(H), 0.022 + fat); W.boneRows(b, H, { rows: 3, g: 0.03 + fat }); W.boneSkirt(b, H, { len: 0.06, a: o.way === 'sling' ? H.light : undefined }); W.greaves(b, W.boneOf(H)); W.strips(b, W.furOf(H), { n: 5, len: 0.5, w: 0.06, front: o.back !== 'millstone' });
@@ -100,7 +100,7 @@ export function lord(o: Lord, H: Hues): CharacterDefinition {
       if (o.back !== 'millstone') W.pelt(b, H, { len: 1.16, w: 1.0, c: H.rag, stripe: o.way === 'staff' ? H.dark : H.rag, plain: true, sign: true }); W.mantle(b, W.furOf(H), { n: 17, len: 0.24, r: 1.24, w: 0.075, y: 0.27 }); b.part('chest', fringe(11, 0.38, [0.17, 0.16], 0.16, 0.06, { from: 1.3, to: 4.98, flare: 0.12, seed: 11 }), W.furOf(H));
       head(b, H, o); back(b, H, o);
       if (o.way === 'axe') W.greatAxe(b, H, { s: 1.16, twin: o.twin }); if (o.way === 'knives') { W.knife(b, H, 'handR', 0.74); W.knife(b, H, 'handL', 0.66); b.part('hips', xf(block(0.05, 0.4, 0.03), { p: [-0.02, 0.1, -0.22], r: [0, 0, 1.2] }), W.boneOf(H)); } if (o.way === 'sling') W.sling(b, H); if (o.way === 'staff') W.staff(b, H, { top: o.top });
-      for (const n of o.way === 'staff' ? ['glowS', 'glowL'] : ['glowR', 'glowL']) castGlow(b, n, 0.1);
+      for (const n of o.way === 'staff' ? ['glowS', 'glowL'] : ['glowL']) castGlow(b, n, 0.1);
     },
   };
 }

@@ -30,4 +30,4 @@ export function huesOf(land: string): Hues {
 }
 
 /** Ours: what was blue once, iron that has been mended with other iron, and a strip of white that one knows them by at night. */
-export const OURS = { coat: '#4f6377', coatDark: '#35424f', coatLight: '#6d8396', wool: '#8a8578', mail: '#8b939a', mailDark: '#5e666d', steel: '#aab3ba', steelLight: '#cfd6da', rust: '#7a5a48', white: '#f0ece0', hide: '#5c4738', hideDark: '#3c2f27', wood: '#7a5d42', brass: '#c3a25c', lamp: '#ffd892' } as const;
+export const OURS = { coat: '#4f6377', coatDark: '#35424f', coatLight: '#6d8396', wool: '#8a8578', mail: '#7a838b', mailDark: '#666f77', steel: '#8d979f', steelLight: '#b4bec6', rust: '#7a5a48', white: '#f0ece0', hide: '#5c4738', hideDark: '#3c2f27', wood: '#7a5d42', brass: '#c3a25c', lamp: '#ffd892' } as const;

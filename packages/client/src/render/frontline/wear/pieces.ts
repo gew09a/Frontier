@@ -1,13 +1,15 @@
 import { mulberry32 } from '@frontier/shared';
-import { blade, block, cloth, clothCol, clothRow, dome, fin, isBladeEdge, join, loft, rock, tube, xf, type Facet, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
+import { blade, block, cloth, clothCol, clothRow, dome, fin, finely, isBladeEdge, join, loft, rock, tube, warp, xf, type Facet, type Paint, type Poly, type V3 } from '../../materials/geo/index.ts';
 import { chain, toGrip, type Body } from '../../characters/body.ts';
 import { folk } from '../../characters/bodies/npcs.ts';
 import { fringe, necklace } from '../../characters/bodies/peoples/kit.ts';
-import { belt, horn } from '../../characters/parts.ts';
+import { horn } from '../../characters/parts.ts';
 import type { Hues } from './hues.ts';
 
 /** What the Vhar put on: hides, bone, hair and paint. Every piece by itself; who wears what stands in vhar.ts and lords.ts. */
 
+/** Small, and there are many of them: nobody counts the sides of a tooth. */
+const rough = (make: () => Poly): Poly => finely('plain', make);
 export const flat = (c: string, v = 0.05): Paint => ({ c, v, line: 0, top: 0 });
 const mottled = (a: string, c: string, v = 0.09): Paint => ({ c: (f) => (f.g % 5 === 2 ? c : a), v, top: 0.1 });
 export const hideOf = (H: Hues): Paint => mottled(H.hide, H.dark), darkOf = (H: Hues): Paint => ({ c: H.dark, v: 0.09, top: 0.08 }), lightOf = (H: Hues): Paint => mottled(H.light, H.hide), boneOf = (H: Hues): Paint => ({ c: (f) => (f.g % 5 === 1 ? H.shade : H.bone), v: 0.07, top: 0.14 }), ironOf = (H: Hues): Paint => ({ c: H.iron, v: 0.1, top: 0.26 }), furOf = (H: Hues): Paint => ({ c: (f) => (f.g % 4 === 0 ? H.furDark : H.fur), v: 0.12, top: 0.12 });
@@ -18,7 +20,7 @@ export interface Cut { tunic?: string; legs?: string; bare?: boolean; long?: num
 export function person(b: Body, H: Hues, o: Cut = {}): void {
   const hair = o.hair ?? H.hair, tunic = o.tunic ?? H.hide;
   folk(b, { tunic, trim: H.dark, sleeve: o.bare === false ? tunic : H.skin, legs: o.legs ?? H.dark, skin: H.skin, hair, boots: H.dark, long: o.long ?? 0.26, belly: o.belly ?? 0, bareHead: o.bald, white: H.eye, ...(o.beard ? { beard: o.beard } : {}) });
-  belt(b, 'hips', 0.09, 0.202 + (o.belly ?? 0), 0.17 + (o.belly ?? 0), 0.085, darkOf(H), boneOf(H), (o.belly ?? 0) * 0.3);
+  b.part('hips', xf(block(0.085, 0.085, 0.05, { bev: 0.012 }), { p: [0, 0.09, 0.165 + (o.belly ?? 0) * 1.3], r: [0, 0, 0.785] }), boneOf(H));
   if (o.paint) facePaint(b, H, o.paint);
 }
 /** One stroke of the hand across the eyes; whoever has done something for it has more. */
@@ -69,7 +71,7 @@ export function crest(b: Body, c: string, tip: string, h = 0.26): void {
 }
 /** Tusks set upright round the brow like the stakes of the wall he comes from: only those who eat before the others may wear them. */
 export function stakes(b: Body, H: Hues, n = 7, h = 0.34): void {
-  b.part('head', join(...Array.from({ length: n }, (_, i) => { const u = (i / (n - 1)) * 2 - 1, a = u * 1.5, s = Math.sin(a), k = Math.cos(a), l = h * (1 - Math.abs(u) * 0.42); return tube([[s * 0.17, 0.25, k * 0.17], [s * 0.19, 0.25 + l * 0.5, k * 0.18], [s * 0.18, 0.25 + l, k * 0.15]], [0.042, 0.038, 0.004], 6); })), { c: (f) => (f.y < 0.33 ? H.shade : H.bone), v: 0.07, top: 0.1 });
+  b.part('head', rough(() => join(...Array.from({ length: n }, (_, i) => { const u = (i / (n - 1)) * 2 - 1, a = u * 1.5, s = Math.sin(a), k = Math.cos(a), l = h * (1 - Math.abs(u) * 0.42); return tube([[s * 0.17, 0.25, k * 0.17], [s * 0.19, 0.25 + l * 0.5, k * 0.18], [s * 0.18, 0.25 + l, k * 0.15]], [0.042, 0.038, 0.004], 5); }))), { c: (f) => (f.y < 0.33 ? H.shade : H.bone), v: 0.07, top: 0.1 });
   b.part('head', loft([{ y: 0.235, rx: 0.2, rz: 0.21 }, { y: 0.3, rx: 0.202, rz: 0.212 }], { n: 11 }), ironOf(H));
 }
 /** The whole face of a wolf over one's own, ears up, and the rest of him down the back. */
@@ -83,12 +85,12 @@ export function wolfHood(b: Body, H: Hues): void {
 
 // ── On the shoulders and down the back ──
 /** Locks of fur round the neck, over the shoulders. */
-export const mantle = (b: Body, paint: Paint, o: { n?: number; len?: number; r?: number; y?: number; w?: number; seed?: number } = {}): void => { const k = o.r ?? 1; b.part('chest', loft([{ y: 0.13, rx: 0.3 * k, rz: 0.225 * k }, { y: 0.24, rx: 0.26 * k, rz: 0.2 * k }, { y: 0.33, rx: 0.14, rz: 0.14 }], { n: 11 }), paint); b.part('chest', fringe(o.n ?? 15, o.y ?? 0.23, [0.25 * k, 0.185 * k], o.len ?? 0.2, o.w ?? 0.062, { flare: 0.11, seed: o.seed ?? 5, rag: 0.6 }), paint); };
+export const mantle = (b: Body, paint: Paint, o: { n?: number; len?: number; r?: number; y?: number; w?: number; seed?: number } = {}): void => { const k = o.r ?? 1, n = Math.round((o.n ?? 15) * 0.72); b.part('chest', loft([{ y: 0.13, rx: 0.3 * k, rz: 0.225 * k }, { y: 0.24, rx: 0.26 * k, rz: 0.2 * k }, { y: 0.33, rx: 0.14, rz: 0.14 }], { n: 11 }), paint); b.part('chest', fringe(n, o.y ?? 0.23, [0.25 * k, 0.185 * k], o.len ?? 0.2, (o.w ?? 0.062) * 1.22, { flare: 0.11, seed: o.seed ?? 5, rag: 0.6 }), paint); };
 /** A hide on the back as it came off the beast: a dark line down the spine, its feet at the corners. */
 export function pelt(b: Body, H: Hues, o: { len?: number; w?: number; c?: string; stripe?: string; /** Cut straight: a cloak, no beast. */ plain?: boolean; sign?: boolean } = {}): void {
   const len = o.len ?? 0.8, w = o.w ?? 0.62, cols = 6, w0 = Math.min(0.46, w * 0.75), bones = chain([b.bone('cape0'), b.bone('cape1')], [0.42, 0.44]), c = o.c ?? H.fur, mid = o.stripe ?? H.furDark;
   b.part('cape0', xf(cloth({ w0, w1: w, len, cols, rows: 6, thick: 0.03, curl: 0.15, hem: (u) => 0.08 * Math.sin(u * 7 + 1) - (o.plain ? 0 : 0.17 * Math.max(0, 1 - Math.abs(Math.abs(u) - 0.86) * 7)) }), { r: [0, Math.PI, 0] }), { c: (f) => { const k = clothCol(f.g, cols); return k === 2 || k === 3 ? mid : clothRow(f.g, cols) >= 5 ? mid : c; }, v: 0.12, top: 0.06 }, bones);
-  if (o.sign) b.part('cape0', xf(sign(H, 0.44 * Math.min(1, w / 0.8)), { r: [0, Math.PI, 0], p: [0, -len * 0.6, -0.135] }), flat(H.paint), bones);
+  if (o.sign) b.part('cape0', xf(warp(xf(sign(H, 0.44 * Math.min(1, w / 0.8)), { p: [0, -len * 0.6, 0.012] }), (x, y, z) => [x, y, z - 0.15 * ((2 * x) / w) ** 2 * (0.35 - (0.65 * y) / len)]), { r: [0, Math.PI, 0] }), flat(H.paint), bones);
 }
 /** What their shields and cloaks say. Flat, its face to +z, about `s` high. */
 export const sign = (H: Hues, s: number): Poly => xf(H.sign === 'claws' ? join(...[-1, 0, 1].map((i) => xf(block(0.14, 1.02 - Math.abs(i) * 0.16, 0.02), { p: [i * 0.27, 0, 0], r: [0, 0, -0.3] }))) : H.sign === 'bars' ? join(...[-1, 0, 1].map((i) => xf(block(0.92 - Math.abs(i) * 0.2, 0.16, 0.02), { p: [0, i * 0.31, 0] }))) : join(...Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * 6.283; return xf(block(0.32, 0.13, 0.02), { p: [Math.sin(a) * 0.42, Math.cos(a) * 0.42, 0], r: [0, 0, -a] }); }), xf(block(0.26, 0.26, 0.02), { r: [0, 0, 0.785] })), { s });
@@ -105,10 +107,10 @@ export function shoulder(b: Body, H: Hues, on: 'L' | 'R' | 'both', o: { tusks?: 
 /** The skull of an ox; looks along +z, `s` is the width of the brow. */
 export function ox(at: V3, s: number, o: { yaw?: number; tilt?: number; horn?: number } = {}): { bone: Poly; dark: Poly } {
   const to = (p: Poly): Poly => xf(p, { s, p: at, r: [o.tilt ?? 0.15, o.yaw ?? 0, 0] }), h = o.horn ?? 1;
-  return {
-    bone: to(join(loft([{ y: -0.95, rx: 0.17, rz: 0.13, z: 0.2 }, { y: -0.72, rx: 0.24, rz: 0.2, z: 0.17 }, { y: -0.3, rx: 0.25, rz: 0.25, z: 0.1 }, { y: 0.02, rx: 0.45, rz: 0.32, z: 0 }, { y: 0.28, rx: 0.36, rz: 0.24, z: -0.06 }], { n: 7 }), ...[-1, 1].map((q) => horn([[q * 0.34, 0.14, 0], [q * (0.4 + 0.5 * h), 0.2, 0.06], [q * (0.4 + 0.95 * h), 0.42 * h + 0.1, 0.12], [q * (0.4 + 0.9 * h), 0.95 * h, 0.1]], 0.15, 5)))),
+  return finely(s < 0.25 ? 'plain' : 'body', () => ({
+    bone: to(join(loft([{ y: -0.95, rx: 0.17, rz: 0.13, z: 0.2 }, { y: -0.72, rx: 0.24, rz: 0.2, z: 0.17 }, { y: -0.3, rx: 0.25, rz: 0.25, z: 0.1 }, { y: 0.02, rx: 0.45, rz: 0.32, z: 0 }, { y: 0.28, rx: 0.36, rz: 0.24, z: -0.06 }], { n: 7 }), ...[-1, 1].map((q) => horn([[q * 0.34, 0.14, 0], [q * (0.4 + 0.5 * h), 0.2, 0.06], [q * (0.4 + 0.95 * h), 0.42 * h + 0.1, 0.12], [q * (0.4 + 0.9 * h), 0.95 * h, 0.1]], 0.15, s < 0.25 ? 4 : 5)))),
     dark: to(join(...[-1, 1].map((q) => xf(rock(mulberry32(3), 0.12, { detail: 0, cuts: 0, squash: [1, 0.8, 0.6] }), { p: [q * 0.26, -0.1, 0.27] })))),
-  };
+  }));
 }
 export const oxOn = (b: Body, bone: string, H: Hues, at: V3, s: number, o: Parameters<typeof ox>[2] = {}): void => { const q = ox(at, s, o); b.part(bone, q.bone, boneOf(H)); b.part(bone, q.dark, flat('#1d1714', 0)); };
 
@@ -132,7 +134,7 @@ export function boneSkirt(b: Body, H: Hues, o: { a?: string; c?: string; len?: n
   const a = o.a ?? H.bone, c = o.c ?? H.shade, h = b.bone('hips'), F = b.bone('skirtF'), K = b.bone('skirtB');
   b.part('hips', join(teethRing(12, 0.04, 0.13, 0.04, 0.21, 0.18, 0.04), teethRing(12, -0.06, 0.13 + (o.len ?? 0), 0.05, 0.24, 0.21, 0.05, 1)), { c: (f) => ((Math.floor(f.g / 2) * 7) % 5 < 2 ? c : a), v: 0.07, top: 0.12 }, (_x, y, z) => { const t = Math.min(1, Math.max(0, (0.02 - y) / 0.26)), f = Math.min(1, Math.max(0, 0.5 + z * 3.2)); return [[h, 1 - t], [F, t * f], [K, t * (1 - f)]]; });
 }
-export const teeth = (b: Body, H: Hues, n = 8, k = 1): void => { b.part('chest', necklace(n, 0.13, 0.024 * k, { x: 0.17, y: 0.25, z: 0.215, long: 2 }), boneOf(H)); };
+export const teeth = (b: Body, H: Hues, n = 8, k = 1): void => { b.part('chest', rough(() => necklace(n, 0.13, 0.024 * k, { x: 0.17, y: 0.25, z: 0.215, long: 2 })), boneOf(H)); };
 /** Strips of hide from the belt, before and behind. */
 export const strips = (b: Body, paint: Paint, o: { n?: number; len?: number; w?: number; /** Under a cloak nobody sees the others, and they would come through. */ front?: boolean } = {}): void => { const len = o.len ?? 0.36, w = o.w ?? 0.05, n = o.n ?? 5; b.part('skirtF', fringe(n, 0.02, [0.2, 0.05], len, w, { from: -1.1, to: 1.1, flare: 0.07, seed: 4 }), paint); if (!o.front) b.part('skirtB', fringe(n, 0.02, [0.2, 0.05], len + 0.04, w, { from: 2.04, to: 4.24, flare: 0.07, seed: 6 }), paint); };
 /** Hide wound round the shins. */
@@ -144,7 +146,7 @@ export const trophyHat = (b: Body, at: V3, r: V3 = [0.2, 0, 1.2]): void => { b.p
 export function trophies(b: Body, H: Hues, o: { skulls?: number; hat?: boolean; braids?: boolean } = {}): void {
   for (let i = 0; i < (o.skulls ?? 1); i++) { const a = -1.3 - i * 0.5; oxOn(b, 'hips', H, [Math.sin(a) * 0.23, 0.0, Math.cos(a) * 0.2], 0.085, { yaw: a, horn: 0.5 }); }
   if (o.hat) trophyHat(b, [0.23, -0.02, -0.07]);
-  if (o.braids) b.part('hips', join(...[0, 1, 2].map((i) => tube([[0.17 + i * 0.026, 0.07, 0.11 - i * 0.04], [0.2 + i * 0.03, -0.08, 0.13 - i * 0.045], [0.2 + i * 0.03, -0.24 + i * 0.03, 0.12 - i * 0.045]], [0.02, 0.024, 0.006], 4))), { c: (f: Facet) => (f.g % 3 ? '#8a6238' : '#c9a35c'), v: 0.12 });
+  if (o.braids) b.part('hips', join(...[0, 1].map((i) => tube([[0.17 + i * 0.026, 0.07, 0.11 - i * 0.04], [0.2 + i * 0.03, -0.08, 0.13 - i * 0.045], [0.2 + i * 0.03, -0.24 + i * 0.03, 0.12 - i * 0.045]], [0.02, 0.024, 0.006], 4))), { c: (f: Facet) => (f.g % 3 ? '#8a6238' : '#c9a35c'), v: 0.12 });
 }
 
 // ── In the hands ──
