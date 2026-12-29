@@ -1,6 +1,6 @@
 import { farLights } from '../render/env/continent/farLight.ts';
 import {
-  AFAR_EVERY_TICKS, TICK_MS, WORLD_ABILITIES, collisionForZone, isDungeon, isUnder, sheetOf, trueX,
+  AFAR_EVERY_TICKS, BEATS, TICK_MS, WORLD_ABILITIES, collisionForZone, isDungeon, isUnder, sheetOf, trueX,
   type AfarNews, type ClassId, type ClientMsg, type CollisionWorld, type EntityFull, type NodeId, type SceneId, type ServerMsg, type SnapMsg, type WireNode, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { EventBus } from '../contracts.ts';
@@ -230,6 +230,8 @@ export function createSession(d: SessionDeps): Session {
     impacts.onSnapshot(m.time);
     const prev = interp.previousSnap;
     if (m.enter) for (const e of m.enter) enter(e, m.time, prev);
+    // Feet first: whatever else is said of somebody in the same step says nothing of them.
+    if (m.mv) for (let i = 0; i < m.mv.length; i++) if (m.mv[i]) state.moveMany(m.mv[i]!, m.time, prev, BEATS[i]! * TICK_MS);
     if (m.upd) for (const u of m.upd) state.update(u, m.time, prev);
     if (m.self) {
       state.truth = state.truth ? { ...state.truth, ...m.self } : null;

@@ -21,7 +21,7 @@ const REACH: Readonly<Record<DevCommand['k'], Reach>> = {
   heal: 'self', god: 'self', speed: 'self', fly: 'self', goto: 'self', teleport: 'self', dungeon: 'self', dungeonAt: 'self', tale: 'self', quest: 'self', find: 'self', finds: 'self',
   self: 'desk', people: 'desk', person: 'desk', mute: 'desk', unwatch: 'desk', toPoint: 'desk',
   untale: 'desk', spawn: 'desk', remove: 'desk', resetDungeon: 'desk', sky: 'desk', announce: 'desk', health: 'desk', letters: 'desk', accounts: 'desk', kill: 'both',
-  scene: 'world', town: 'world', node: 'world', picket: 'world', trouble: 'world', hall: 'world', line: 'world', master: 'world', war: 'world', hold: 'world', event: 'world', resetZone: 'world', setNode: 'world', addNodeXp: 'world', advanceDays: 'world', siegeDeclare: 'world', siegeSet: 'world', siegeEnd: 'world', clock: 'world',
+  scene: 'world', town: 'world', node: 'world', picket: 'world', trouble: 'world', hall: 'world', line: 'world', master: 'world', war: 'world', hold: 'world', event: 'world', army: 'world', resetZone: 'world', setNode: 'world', addNodeXp: 'world', advanceDays: 'world', siegeDeclare: 'world', siegeSet: 'world', siegeEnd: 'world', clock: 'world',
 };
 export const mayRun = (rights: DevRights, k: DevCommand['k']): boolean => (rights === 'own' ? REACH[k] !== 'world' : rights === 'all' && REACH[k] !== 'desk');
 /** Why not. Null: he is not told that there is such a thing. */

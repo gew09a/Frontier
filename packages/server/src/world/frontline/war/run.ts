@@ -1,4 +1,4 @@
-import { WAR, FRONT_PLAN, STREET, advance, aheadOf, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type BookLine, type Deed, type FrontPlan, type LandDef, type News, type NodeId, type War } from '@frontier/shared/frontline';
+import { WAR, FRONT_PLAN, STREET, advance, aheadOf, deed, homeOf, idsOf, layout, newWar, nodeOf, say, seenOf, whereIs, wireNode, gist, type BookLine, type Deed, type FrontPlan, type LandDef, type News, type NodeDef, type NodeId, type War } from '@frontier/shared/frontline';
 import { isActive } from '../../../sim/activity.ts';
 import { insideOf, playing } from '../playing.ts';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -87,7 +87,10 @@ function writeDown(f: FrontWar): void { f.saveAt = f.zone.now + SAVE_MS; f.save?
 export const bookOfTheWar: FrontPart = { id: 'book', run(zone) { const f = warIn(zone); if (f && zone.now >= f.saveAt) writeDown(f); }, leave(zone) { const f = warIn(zone); if (f) writeDown(f); } };
 /** What stands at a node is nobody's business while nobody is near it: with many lands on one map most of them lie far away. A little more than from where one is laid out (people.ts), so that nothing is late. */
 const REACH_M = 330;
-function inReach(f: FrontWar, s: Site): boolean { const d = nodeOf(f.plan, s.id); for (const p of f.zone.players.values()) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < d.r + REACH_M) return true; return false; }
+/** How far a place reaches from its middle: its edge, or the farthest of the camps before it, which may lie further out. */
+const reaches = new WeakMap<NodeDef, number>();
+const reachOf = (d: NodeDef): number => { let r = reaches.get(d); if (r === undefined) reaches.set(d, r = Math.max(d.r, ...d.camps.map((c) => Math.hypot(c.x - d.x, c.z - d.z) + c.r + 25))); return r; };
+function inReach(f: FrontWar, s: Site): boolean { const d = nodeOf(f.plan, s.id); for (const p of f.zone.players.values()) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < reachOf(d) + REACH_M) return true; return false; }
 /** Whoever is within this much of a node's edge counts as being there: in our siege camp as well. */
 const THERE_M = WAR.siege.outM * 2, /** And within this of a wagon as walking with it. */ WITH_M = 32;
 /** What nobody asks for any more. A server runs for weeks. */
@@ -101,7 +104,7 @@ function sweep(f: FrontWar): void {
 function step(f: FrontWar, ms: number): void {
   const { zone, plan } = f, near: Partial<Record<NodeId, number>> = {}, acted: Partial<Record<NodeId, { foes: number; friends: number }>> = {};
   let online = 0;
-  for (const q of playing(zone)) { online++; if (q.zone !== zone) continue; const { p } = q; for (const d of plan.nodes) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < d.r + THERE_M) near[d.id] = (near[d.id] ?? 0) + 1; }
+  for (const q of playing(zone)) { online++; if (q.zone !== zone) continue; const { p } = q; for (const d of plan.nodes) if (Math.hypot(p.move.x - d.x, p.move.z - d.z) < Math.max(d.r + THERE_M, reachOf(d))) near[d.id] = (near[d.id] ?? 0) + 1; }
   for (const id of idsOf(plan)) { const a = tendBanner(f, id); if (a) acted[id] = a; }
   for (const id of atTheBanner(f)) act(f, { t: 'there', convoy: id });
   for (const q of f.sites.values()) if (fightIn(f, q)) act(f, { t: 'bell', node: q.id });

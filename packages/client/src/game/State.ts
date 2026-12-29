@@ -2,7 +2,7 @@ import { sheetOf, trueX } from '@frontier/shared';
 import { tellFront, withKnack, withMarks, type WireHall, type WireGreat, type WireOwnCamp, type WireTrouble, type WireWarning } from '@frontier/shared/frontline';
 import { NO_CRAFTS, type CraftState } from '@frontier/shared/crafts';
 import {
-  AFAR_EVERY_TICKS, AT_HOME, AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
+  readPoses, AFAR_EVERY_TICKS, AT_HOME, AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
   ON_FOOT, TICK_MS, type Doing, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityAfar, type EntityDelta, type EntityFull, type PoseAfar, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireBarter, type WirePerson, type WireMateTale, type WireVitals, type FindState, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { BankView, ClientEntity, ClientState, DeskView, FriendsView, PredictedCast, QuestView, SceneView, ShopView, TaleView, TownsView, FrontView, SquadView, WarView, WorldView } from '../contracts.ts';
@@ -461,12 +461,28 @@ export class GameState implements ClientState {
     if (e) this.apply(e, delta, time, prevTime);
   }
 
+  /** In a crowd: everybody of whom one hears every `beat` ms, and who has moved since. */
+  moveMany(text: string, time: number, prevTime: number, beat: number): void {
+    this.manyAt = time; this.manyBefore = beat > TICK_MS ? time - beat : prevTime; this.manyBeat = beat;
+    readPoses(text, this.moveOne);
+  }
+  private manyAt = 0; private manyBefore = 0; private manyBeat = TICK_MS;
+  private readonly moveOne = (id: number, x: number, z: number, h: number, yaw: number): void => {
+    const e = this.entities.get(id);
+    if (!e || e.isSelf) return;
+    const n = e.net, beat = this.manyBeat;
+    n.x = x; n.z = z; n.h = h; n.yaw = yaw; n.alt = null; e.sheet = sheetOf(x);
+    // He has come nearer or gone further off since the last word: the longer of the two silences may lie behind him.
+    e.track.push(this.manyAt, e.beat > beat ? Math.min(this.manyBefore, this.manyAt - e.beat) : this.manyBefore, trueX(x), z, h, yaw, NaN);
+    e.beat = beat;
+  };
+
   private apply(e: GameEntity, d: Partial<EntityFull>, time: number, prevTime: number): void {
     const n = e.net;
     const moved = d.x !== undefined || d.z !== undefined || d.h !== undefined || d.yaw !== undefined || d.alt !== undefined;
     Object.assign(n, d);
     if (d.x !== undefined) e.sheet = sheetOf(n.x);
-    if (moved && !e.isSelf) e.track.push(time, prevTime, trueX(n.x), n.z, n.h, n.yaw, n.alt ?? NaN);
+    if (moved && !e.isSelf) { e.track.push(time, Math.min(prevTime, time - (e.beat > TICK_MS ? e.beat : 0)), trueX(n.x), n.z, n.h, n.yaw, n.alt ?? NaN); if (!e.isAfar) e.beat = TICK_MS; }
     if (d.n !== undefined) e.name = d.n;
     if (d.lvl !== undefined) e.level = d.lvl;
     if (d.mhp !== undefined) e.maxHp = d.mhp;

@@ -1,3 +1,4 @@
+import { armyCommand } from './army.ts';
 import { craftCommand } from '../world/crafts/dev.ts';
 import { findCommand } from '../world/finds/dev.ts';
 import { GOODS, isUnder, type DevCommand, type OwnerDevCommand } from '@frontier/shared';
@@ -63,6 +64,7 @@ export function runDevCommand(world: World, p: PlayerEntity, cmd: PlainDevComman
     case 'page': { const r = toPage(world, p, cmd.n, cmd.land); if (r.ok) restore(zoneOf(world, p), p); return note(p, r.text, r.ok ? 'info' : 'error'); }
     case 'event': return note(p, tryWayside(zoneOf(world, p), p, cmd.name) ?? tryPiece(zoneOf(world, p), p, cmd.name));
     case 'xp': setXpRate(p, cmd.factor); return note(p, `${cmd.factor} times the experience, until you leave.`);
+    case 'army': return note(p, armyCommand(zone, p, cmd.n, cmd.how));
     case 'speed': return note(p, hurry(p, cmd.factor).text);
     // Handled where it waits for its step: net/intents.ts.
     case 'fly': return;
