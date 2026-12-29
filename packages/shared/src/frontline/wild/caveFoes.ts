@@ -8,7 +8,7 @@ import type { Nature } from './types.ts';
 export type CavePeople = 1 | 2 | 3;
 export const dwellerId = (n: Nature): FrontFoeId => `front:cave_${n}`, lastId = (n: Nature, people: CavePeople): FrontFoeId => `front:cave_${n}_last${people}`;
 /** Whoever sits at the end of one for one, two or three. Two do twice as much, and only one of them is bitten at a time. */
-const LAST: Readonly<Record<CavePeople, { tough: number; fierce: number }>> = { 1: { tough: 1.25, fierce: 0.78 }, 2: { tough: 2.7, fierce: 0.98 }, 3: { tough: 4.2, fierce: 1.12 } };
+const LAST: Readonly<Record<CavePeople, { tough: number; fierce: number }>> = { 1: { tough: 1.15, fierce: 0.38 }, 2: { tough: 3, fierce: 0.7 }, 3: { tough: 5.2, fierce: 0.86 } };
 export const CAVE_FOES = Object.fromEntries((Object.keys(CAVE_KINDS) as Nature[]).flatMap((n) => {
   const k = CAVE_KINDS[n], plain = { level: 12, carries: 'none' as const, loot: 'none' as const };
   return [

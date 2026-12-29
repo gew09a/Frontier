@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { CELL_M, basesFor, isUnder, onSheet, regionAt, rollItem, type EnemyId, type ItemInstance, type Rng } from '@frontier/shared';
+import { CELL_M, basesFor, isUnder, onSheet, regionAt, rollItem, type EnemyId, type ItemInstance, type Rng, type Underland } from '@frontier/shared';
 import { DELVE, FOR_SO_MANY, TOP_STRENGTH, WILD_KINDS, delveById, dwellerId, frontMaterial, lastId, rarityAt, stepFor, strengthFor, theDelves, type Delve } from '@frontier/shared/frontline';
 import type { Family } from '@frontier/shared/crafts';
 import { knowCave } from '../../../sim/ai/caveWay.ts';
@@ -14,12 +14,17 @@ const delveSpawn = (s: object | null | undefined): DelveSpawn | null => (s && 'd
 type Spot = { x: number; z: number; r: number };
 /** How many of the small ones lie in a heap, for one, two and three. */
 const HEAP = [3, 5, 6] as const;
-function spawnsOf(d: Delve): DelveSpawn[] {
+/** On ground where there is room for him: as near to the wished spot as the rock lets him, towards the middle of the room. */
+function roomAt(u: Underland, x: number, z: number, at: Spot): { x: number; z: number } {
+  for (let k = 0; k <= 8; k++) { const f = 1 - k / 8, px = onSheet(at.x + (x - at.x) * f, 1), pz = at.z + (z - at.z) * f; if (u.open(px, pz) && !u.rock(px, pz) && [0, 1, 2, 3].every((q) => !u.rock(px + Math.sin(q * 1.571) * 0.8, pz + Math.cos(q * 1.571) * 0.8))) return { x: px, z: pz }; }
+  return { x: onSheet(at.x, 1), z: at.z };
+}
+function spawnsOf(d: Delve, u: Underland): DelveSpawn[] {
   const { rooms } = d.plan, p = d.people, level = Math.round(strengthFor(d.power) * 10) / 10, out: DelveSpawn[] = [], small = WILD_KINDS.find((k) => k.id === d.kind.small)!.enemy as EnemyId, own = dwellerId(d.nature) as EnemyId;
   let group = 0;
   const put = (tag: string, enemy: EnemyId, n: number, at: Spot, o: { off?: number; turn?: number; roam?: number; apart?: number; more?: number; respawnMs?: number; last?: true } = {}): void => {
     const camp = 3_000_000 + (theDelves().indexOf(d) * 40 + group++), a0 = (o.turn ?? group * 1.9), cx = at.x + Math.sin(a0) * (o.off ?? 0) * at.r, cz = at.z + Math.cos(a0) * (o.off ?? 0) * at.r;
-    for (let i = 0; i < n; i++) { const a = a0 + i * 2.4, r = n > 1 ? (o.apart ?? 1.5) * Math.sqrt(i + 0.3) : 0; out.push({ key: `${d.def.id}.${tag}.${i}`, delve: d.def.id, enemy, x: onSheet(cx + Math.sin(a) * r, 1), z: cz + Math.cos(a) * r, roam: o.roam ?? 2, level: level + (o.more ?? 0), respawnMs: o.respawnMs ?? DELVE.backMs, ...({ camp }), ...(o.last ? { last: true } : {}) }); }
+    for (let i = 0; i < n; i++) { const a = a0 + i * 2.4, r = n > 1 ? (o.apart ?? 1.5) * Math.sqrt(i + 0.3) : 0; const here = roomAt(u, cx + Math.sin(a) * r, cz + Math.cos(a) * r, at); out.push({ key: `${d.def.id}.${tag}.${i}`, delve: d.def.id, enemy, x: here.x, z: here.z, roam: o.roam ?? 2, level: level + (o.more ?? 0), respawnMs: o.respawnMs ?? DELVE.backMs, ...({ camp }), ...(o.last ? { last: true } : {}) }); }
   };
   put('heap', small, HEAP[p - 1]!, rooms.way[0]!);
   put('first', own, p, rooms.first, { off: 0.45 }); put('first_heap', small, HEAP[p - 1]!, rooms.first, { off: 0.7, turn: 5 });
@@ -32,14 +37,14 @@ function spawnsOf(d: Delve): DelveSpawn[] {
   return out;
 }
 let filled: { of: readonly Delve[]; cells: Map<string, DelveSpawn[]> } | null = null;
-function cells(): Map<string, DelveSpawn[]> {
+function cells(u: Underland): Map<string, DelveSpawn[]> {
   const of = theDelves(); if (filled?.of === of) return filled.cells;
-  const out = new Map<string, DelveSpawn[]>(); for (const d of of) for (const s of spawnsOf(d)) { const k = `${Math.floor(s.x / CELL_M)},${Math.floor(s.z / CELL_M)}`, l = out.get(k); if (l) l.push(s); else out.set(k, [s]); }
+  const out = new Map<string, DelveSpawn[]>(); for (const d of of) for (const s of spawnsOf(d, u)) { const k = `${Math.floor(s.x / CELL_M)},${Math.floor(s.z / CELL_M)}`, l = out.get(k); if (l) l.push(s); else out.set(k, [s]); }
   filled = { of, cells: out }; return out;
 }
 export function settleDelves(zone: Zone): void {
   if (!zone.life || !zone.underland) return;
-  addLife(zone, { id: 'front-caves', below: true, cell: (cx, cz) => { const spawns = cells().get(`${cx},${cz}`); return spawns ? { spawns } : null; }, owns: (x) => isUnder(x) });
+  addLife(zone, { id: 'front-caves', below: true, cell: (cx, cz) => { const spawns = cells(zone.underland!).get(`${cx},${cz}`); return spawns ? { spawns } : null; }, owns: (x) => isUnder(x) });
   warm.set(zone, 0);
 }
 /** The ways through a cave are a tenth of a second's work: one after the other in the first half minute, and not when the first of its beasts runs after somebody. */
