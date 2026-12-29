@@ -89,6 +89,13 @@ describe('what is saved', () => {
   });
 });
 
+describe('wagons for a place further on', () => {
+  it('roll sooner for every hand up to a point, and sooner still for what people bring themselves', () => {
+    const until = (own: number, hands: number): number => { const g = game(2); for (const n of ['field.1', 'field.2'] as NodeId[]) { g.do({ t: 'phase', node: n, to: 'front' }); Object.assign(g.war.nodes[n], { growth: 2, goods: { timber: 60 } }); } g.do({ t: 'phase', node: 'field.4', to: 'staging' }); const l = g.war.nodes['field.4' as NodeId].loading!; for (let i = 0; i < hands; i++) g.do({ t: 'load', node: l.from, n: 1 }); if (own) g.do({ t: 'give', node: l.from, good: 'iron', n: own }); return 1 - g.war.nodes['field.4' as NodeId].loading!.done; };
+    expect(until(0, 12)).toBeCloseTo(WAR.loading.least[2]!, 5); expect(until(0, 40)).toBeCloseTo(WAR.loading.least[2]!, 5); expect(until(12, 12)).toBeCloseTo(WAR.loading.brought, 5); expect(until(24, 0)).toBeCloseTo(WAR.loading.brought, 5); expect(until(90, 12)).toBeCloseTo(WAR.loading.brought, 5);
+  });
+});
+
 describe('a week of it', () => {
   it('without anybody stays what it was', () => {
     const g = play(0, [0, 0], 7, 1);
