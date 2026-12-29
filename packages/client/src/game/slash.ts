@@ -44,7 +44,7 @@ export function readSlash(line: string): Slash | null {
   }
 }
 
-const TOWN_DEEDS = ['found', 'claim', 'finish', 'remove', 'raid', 'goto', 'stage', 'activity', 'treasury', 'days', 'standing'] as const;
+const TOWN_DEEDS = ['found', 'claim', 'finish', 'remove', 'raid', 'wreck', 'goto', 'stage', 'activity', 'treasury', 'days', 'standing'] as const;
 /** `/town stage 5`, `/town goto Harrowcote`, `/town treasury 200000 Hobfield`: about the one named, or the one I am in, or the nearest. */
 function readTown(words: readonly string[]): Slash {
   const what = TOWN_DEEDS.find((d) => d === words[0]?.toLowerCase());
