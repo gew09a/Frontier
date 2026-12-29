@@ -26,4 +26,9 @@ describe('the way the arrow leads', () => {
     const all = [...near, { id: 'the rise', x: rise.x, z: rise.z }, ...m.f.COUNTERS.map((c, i) => ({ id: `counter ${i}`, x: c.x, z: c.z }))].map((n) => ({ id: n.id, air: Math.round(Math.hypot(n.x - home.x, n.z - home.z)), led: follow(home, n) }));
     expect(all.length).toBeGreaterThan(18); expect(all.filter((o) => o.led > o.air * 1.6 + 60).map((o) => `${o.id}: ${o.led} m for ${o.air}`)).toEqual([]);
   }, 240_000);
+  it('and from each heap to the next ones, from whichever side he comes', () => {
+    const home = m.f.FRONT_PLAN.start, near = m.c.CRAFT_NODES.filter((n) => /wreck_oak|strand_iron|red_flax/.test(n.id) && Math.hypot(n.x - home.x, n.z - home.z) < 470), bad: string[] = [];
+    for (const n of near) for (const o of near.filter((q) => q !== n).sort((a, b) => Math.hypot(a.x - n.x, a.z - n.z) - Math.hypot(b.x - n.x, b.z - n.z)).slice(0, 5)) { const air = Math.hypot(n.x - o.x, n.z - o.z), gone = follow(o, n); if (gone > air * 2 + 80) bad.push(`${o.id} to ${n.id}: ${gone} m for ${Math.round(air)}`); }
+    expect(bad).toEqual([]);
+  }, 400_000);
 });
