@@ -69,16 +69,18 @@ describe('the war by ear', () => {
   });
 
   it('brings a banner up, drums before every wave from where it will come, and horns when the place is ours', () => {
-    const n = near(), q = stand({ x: n.banner.x + 6, z: n.banner.z }), id = n.id as NodeId;
+    /* A post: before anything larger the army first needs a camp of its own. */ const n = m.f.FRONT_PLAN.nodes.find((o) => o.ring === 1 && m.f.placeOf(o) === 'post')!, q = stand({ x: n.banner.x + 6, z: n.banner.z }), id = n.id as NodeId;
     n.camps.forEach((_, camp) => { while (q.g.war.nodes[id].camps[camp]!.men > 0) q.doIt({ t: 'camp', node: id, camp }); });
-    expect(q.heard('camp_down')).toHaveLength(n.camps.length); expect(q.heard('their_horn')).toHaveLength(1);
+    expect(q.heard('camp_down')).toHaveLength(n.camps.length);
+    // Whoever commands comes out when nobody within stands any more either.
+    q.g.war.nodes[id].quarters.forEach((c, quarter) => { if (c.officer) q.doIt({ t: 'quarter', node: id, quarter, officer: true }); q.doIt({ t: 'quarter', node: id, quarter, worth: c.men }); }); expect(q.heard('their_horn')).toHaveLength(1);
     q.doIt({ t: 'captain', node: id }); q.doIt({ t: 'plant', node: id });
     expect(q.heard('banner_up')).toHaveLength(1); expect(q.heard('banner_up')[0]!.level).toBeGreaterThan(0.9);
-    const marks = q.notes.length; q.pass(13); const d = q.notes.slice(marks).filter((v) => v.name === 'war_drum');
-    expect(d.length).toBeGreaterThan(8); expect(d.at(-1)!.level).toBeGreaterThan(d[0]!.level * 1.3);
+    const marks = q.notes.length, shout = (): number => q.notes.findIndex((v, i) => i >= marks && v.name === 'war_shout'); for (let i = 0; i < 60 && shout() < 0; i++) q.pass(1); expect(shout()).toBeGreaterThan(0); const d = q.notes.slice(marks, shout()).filter((v) => v.name === 'war_drum');
+    expect(d.length).toBeGreaterThan(8); /* A bar has strong beats and weak ones. */ const bar = (l: readonly Note[]): number => Math.max(...l.map((v) => v.level)); expect(bar(d.slice(-4))).toBeGreaterThan(bar(d.slice(0, 4)) * 1.3);
     // From the road of a neighbour of theirs.
     const p = m.sites.downTheRoad(q.state.front!, id, 1, 150), l = Math.hypot(p.x - q.me.x, p.z - q.me.z), v = d[2]!; expect((v.x * (p.x - q.me.x) + v.z * (p.z - q.me.z)) / (l * v.d)).toBeGreaterThan(0.7);
-    for (let i = 0; i < 400 && q.g.war.nodes[id].phase === 'contested'; i++) { q.pass(1, { [id]: { foes: 0, friends: 2 } }); if (i % 6 === 0 && (q.g.war.nodes[id].contest?.left ?? 0) > 0) q.doIt({ t: 'wave', node: id } as never); }
+    for (let i = 0; i < 900 && q.g.war.nodes[id].phase === 'contested'; i++) { q.pass(1, { [id]: { foes: 0, friends: 2 } }); if (i % 6 === 0 && (q.g.war.nodes[id].contest?.left ?? 0) > 0) q.doIt({ t: 'foe', node: id, worth: 4 }); }
     expect(q.g.war.nodes[id].phase).toBe('staging');
     expect(q.heard('war_shout')).toHaveLength(m.f.WAR.waves.men.post.length); expect(q.heard('their_horn')).toHaveLength(2);
     q.pass(12); expect(q.heard('place_taken')).toHaveLength(1); expect(q.heard('horn_answer').length).toBeGreaterThan(0);
