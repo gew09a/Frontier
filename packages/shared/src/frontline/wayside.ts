@@ -45,7 +45,7 @@ const RUIN: readonly Piece[] = [
 ];
 /** What stands there is a way up (incidents/hoard.ts). */
 const HOARD: readonly Piece[] = [];
-const TORN: readonly Piece[] = [['ear_stone', -6, -5, 0.8], ['ear_stone', 6.4, -4, -0.9, 0.9], ['aunt_stone', 0.6, 7.4, 3.1], ['bone_totem', -7.6, 4.6, 1.8], ['rubble', 4.8, 4.6, 0.3]];
+const TORN: readonly Piece[] = [['ear_stone', -6, -5, 0.8], ['ear_stone', 6.4, -4, -0.9, 0.9], ['aunt_stone', 0.6, 7.4, 3.1], ['vhar_post', -7.6, 4.6, 1.8], ['rubble', 4.8, 4.6, 0.3]];
 const LOOK: Readonly<Record<(typeof FRONT_WILDS)[number]['kind'], readonly Piece[]>> = { den: DEN, ruin: RUIN, cache: HOARD, rift: TORN };
 standing('wilds', () => ({
   structures: FRONT_WILDS.flatMap((w) => { const c = cos(w.yaw), s = sin(w.yaw); return LOOK[w.kind].map(([kind, x, z, yaw = 0, size = 1], i): Structure => ({ kind, x: w.x + x * c + z * s, z: w.z - x * s + z * c, yaw: w.yaw + yaw, s: size, seed: hashString(`${w.id} ${i}`) })); }),

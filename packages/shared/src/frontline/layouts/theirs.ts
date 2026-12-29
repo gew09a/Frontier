@@ -20,7 +20,7 @@ const foe = (s: Desk, key: string, camp: number | 'captain', role: FrontFoe['rol
 function camp(s: Desk, i: number, o: Spot & { r: number }): void {
   const gone = (v: View): boolean => v.ours || v.fallen.has(i), R = Math.max(9, Math.min(17, o.r)), n = R > 13 ? 5 : 4, burnt = until(gone, 'host_tent_burnt'), only = until(gone), here = (v: View): boolean => !gone(v), half = i % 2 ? 1 : -1;
   s.set('campfire', o, 0, until(gone, 'char_ring'), 1.15); s.keep(o.x, o.z, 2.4); s.things.push({ it: { key: `camp.${i}`, kind: 'fire', of: 'them', ...o }, when: here });
-  s.put('bone_totem', by(o, half * 3.6, R * 0.86), o.yaw, only); s.put('war_banner', by(o, -half * 3.8, R * 0.8), o.yaw, only);
+  s.put('vhar_post', by(o, half * 3.6, R * 0.86), o.yaw, only); s.put('war_banner', by(o, -half * 3.8, R * 0.8), o.yaw, only);
   for (let k = 0; k < n; k++) { const a = o.yaw + Math.PI + (k - (n - 1) / 2) * (3.9 / n) + s.dice(-0.12, 0.12), at = round(o, a, R * s.dice(0.56, 0.68)); s.put('war_tent', at, a + Math.PI + s.dice(-0.25, 0.25), burnt, s.dice(0.92, 1.12)); }
   // Stakes on the side one comes from, and a gap for whoever belongs here.
   for (const k of [-1, 1]) for (const j of [0, 1]) { const a = o.yaw + k * (0.62 + j * 0.44), at = round(o, a, R * 1.02); s.put('spike_wall', at, a + s.dice(-0.1, 0.1), j ? only : until(gone, 'spike_wall')); }
@@ -33,7 +33,7 @@ function seat(s: Desk): void {
   const n = s.node, o = n.captain, dead = (v: View): boolean => v.dead || v.ours, only = until(dead), left = until(() => false), here = (v: View): boolean => !dead(v), { kind, s: size = 1, hurt } = PLACES[placeOf(n)].seat, tent = kind === 'war_tent', town = isTown(n);
   // Whatever he sits before; before it fires, and what he has taken.
   const deep = sizeOf(kind).hz; s.set(kind, by(o, 0, tent ? -4.4 : -2.9 - deep), o.yaw, until(dead, hurt), size); s.keep(o.x, o.z, 5.6, 9, o.yaw); if (!tent) { const q = by(o, 0, -2.9 - deep); s.keep(q.x, q.z, sizeOf(kind, size).hx + 0.6, deep + 0.6, o.yaw); }
-  for (const k of [-1, 1]) { s.put('ember_brazier', by(o, k * 5.6, 4.5), o.yaw, only, 1.15); s.put('bone_totem', by(o, k * 6.4, -1), o.yaw + k * 0.3, only, 1.2); s.put('war_banner', by(o, k * 5.7, 7.4), o.yaw, only, 1.1); if (tent) s.put('spike_wall', by(o, k * 6.8, -6.8), o.yaw + Math.PI - k * 1.1, left); }
+  for (const k of [-1, 1]) { s.put('ember_brazier', by(o, k * 5.6, 4.5), o.yaw, only, 1.15); s.put('vhar_post', by(o, k * 6.4, -1), o.yaw + k * 0.3, only, 1.2); s.put('war_banner', by(o, k * 5.7, 7.4), o.yaw, only, 1.1); if (tent) s.put('spike_wall', by(o, k * 6.8, -6.8), o.yaw + Math.PI - k * 1.1, left); }
   if (tent) { s.put('spike_wall', by(o, -2.6, -9.8), o.yaw + Math.PI, left); s.put('spike_wall', by(o, 2.6, -9.8), o.yaw + Math.PI, left); } s.put('loot_pile', by(o, 7.8, 2), o.yaw - 1.2, only, 1.2); s.put('cage', by(o, -8.2, 2.4), o.yaw + 0.6, left); s.put('cage', by(o, -8.4, -1), o.yaw + 1, left); s.put('gibbet', by(o, 8.4, 5.4), o.yaw - 0.6, left);
   s.things.push({ it: { key: 'captain', kind: 'cage', of: 'them', ...spot(by(o, -7, 3.4), o.yaw + 1.6) }, when: left });
   foe(s, 'captain', 'captain', 'captain', by(o, 0, 1), o.yaw, 0, 1, (v) => !dead(v)); /* In the main place of a land it is not one man but three who have the say. */ foe(s, 'guard.0', 'captain', town ? 'lead' : 'heavy', by(o, 2.8, 4), o.yaw, 0, 1, here); foe(s, 'guard.1', 'captain', town ? 'lead' : 'foot', by(o, -2.8, 4), o.yaw, 0, 1.5, here); foe(s, 'guard.2', 'captain', 'shot', by(o, -4.2, 0.4), o.yaw, 1, 1.5, here); foe(s, 'guard.3', 'captain', 'caster', by(o, 4, 0.2), o.yaw, 2, 1.5, here); foe(s, 'guard.4', 'captain', 'heavy', by(o, 0, 7), o.yaw, 3, 1.5, here);
@@ -44,7 +44,7 @@ function seat(s: Desk): void {
 export function theirs(node: Desk['node'], ring: Ring): { desk: Desk; stands: readonly Box[] } {
   const s = desk(node, 'theirs'); if (node.ring === 0) return { desk: s, stands: [] };
   const b = node.banner, held = until((v) => v.ours || v.flag !== 'them'); s.keep(b.x, b.z, 7);
-  s.part('banner'); s.set('war_banner', b, b.yaw, (v) => v.flag === 'them', 1.5); for (const k of [0, 1, 2]) s.put('bone_totem', round(b, b.yaw + k * 2.1 + 1, 3.6), b.yaw + k * 2.1 + 1, held); s.things.push({ it: { key: 'banner', kind: 'banner', of: 'them', ...b }, when: (v) => v.flag === 'them' }); s.clears.push({ it: { x: b.x, z: b.z, r: 10 }, when: () => true });
+  s.part('banner'); s.set('war_banner', b, b.yaw, (v) => v.flag === 'them', 1.5); for (const k of [0, 1, 2]) s.put('vhar_post', round(b, b.yaw + k * 2.1 + 1, 3.6), b.yaw + k * 2.1 + 1, held); s.things.push({ it: { key: 'banner', kind: 'banner', of: 'them', ...b }, when: (v) => v.flag === 'them' }); s.clears.push({ it: { x: b.x, z: b.z, r: 10 }, when: () => true });
   s.part('seat'); seat(s); node.camps.forEach((c, i) => { s.part(`camp:${i}`); camp(s, i, c); });
   return { desk: s, ...natives(s, ring) };
 }

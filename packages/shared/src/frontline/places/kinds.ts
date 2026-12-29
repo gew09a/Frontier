@@ -5,9 +5,8 @@ import type { Corner, Home, PlaceDef, PlaceKind } from './types.ts';
  * The places of the Vhar, out of what the game has already: turf, logs and hides, never a white wall or a straight street, so that nobody
  * takes them for ours. A kind is a list; layouts/natives.ts puts it on the ground, wherever there is room beside a road.
  */
-const SOD: Home = { kind: 'sod_hut', r: 4.1, door: 2.6, s: 1.12, hurt: 'rubble', mended: 'cottage' };
 /** Bent tusks and laced hides: what one takes along when the herd moves. */
-const HUT: Home = { kind: 'hide_hut', r: 3.9, door: 3, s: 1.3, hurt: 'bone_pile', mended: 'cottage' }, HUT_LOW: Home = { ...HUT, r: 3.5, door: 2.6, s: 1.1, mended: 'tent' };
+const HUT: Home = { kind: 'hide_hut', r: 3.9, door: 3, s: 1.3, hurt: 'bone_pile', mended: 'cottage' }, HUT_LOW: Home = { ...HUT, r: 3.5, door: 2.6, s: 1.1, mended: 'tent' }, /** With room for the beasts. */ WIDE: Home = { ...HUT, r: 4.5, door: 3.6, s: 1.55, hurt: 'rubble' };
 const HIDE: Home = { kind: 'burrow_hut', r: 3.6, door: 2.2, s: 1.15, hurt: 'bone_pile', mended: 'tent' };
 const BYRE: Home = { kind: 'byre', r: 5, door: 2.3, hurt: 'burnt_house', mended: 'byre' };
 /** Where a whole kin lives, its dogs and its dead king included. */
@@ -15,12 +14,12 @@ const LODGE: Home = { kind: 'vhar_hall', r: 6.3, door: 6.2, hurt: 'burnt_house',
 const TENT: Home = { kind: 'war_tent', r: 3.4, door: 2.4, s: 1.05, hurt: 'host_tent_burnt', mended: 'tent' };
 
 /** Bones round a light: they talk to somebody there, and nobody knows whether he answers. */
-const BONES = [['vhar_post', -2.9, -1.4, 0.5], ['vhar_post', 2.8, -1.8, -0.5], ['bone_totem', 0, -2.9, 0, 1.25], ['ember_brazier', 0, 0]] as const;
+const BONES = [['vhar_post', -2.9, -1.4, 0.5], ['vhar_post', 2.8, -1.8, -0.5], ['carved_post', 0, -2.9, 0, 1.1], ['ember_brazier', 0, 0]] as const;
 const BELL = [['great_bell', 0, 0, 0, 0.62]] as const;
 
 export const PLACES: Readonly<Record<PlaceKind, PlaceDef>> = {
   village: {
-    word: 'Village', homes: [HUT, BYRE, HUT_LOW, HIDE, LODGE, HUT, SOD, LODGE, HUT, HIDE, HUT_LOW, BYRE, SOD, HUT, HUT_LOW], close: [HUT_LOW, HIDE, HUT, HUT_LOW, SOD], racks: 9, masts: 2,
+    word: 'Village', homes: [HUT, BYRE, HUT_LOW, HIDE, LODGE, HUT, WIDE, LODGE, HUT, HIDE, HUT_LOW, BYRE, WIDE, HUT, HUT_LOW], close: [HUT_LOW, HIDE, HUT, HUT_LOW, WIDE], racks: 9, masts: 2,
     seat: { kind: 'vhar_hall', hurt: 'burnt_house' },
     plots: {
       barracks: { pieces: [['vhar_hall', 0, -0.6]], hurt: 'burnt_house' }, workshop: { pieces: [['free_shelter', -1.6, -0.6, 0.1, 1.2], ['vhar_hide', 2.4, -1.4, 0.2], ['chop_block', 1.8, 1.2]], hurt: 'rubble' },
@@ -30,7 +29,7 @@ export const PLACES: Readonly<Record<PlaceKind, PlaceDef>> = {
     lots: [0, 0, 2, 3], corners: 2, fields: 2, folk: 6, dogs: 2, children: 3,
   },
   works: {
-    word: 'Works', homes: [LODGE, SOD, HUT_LOW, HUT, HIDE, SOD, LODGE, HUT, HIDE], close: [HUT_LOW, SOD, HUT, HIDE], racks: 6, masts: 1,
+    word: 'Works', homes: [LODGE, WIDE, HUT_LOW, HUT, HIDE, WIDE, LODGE, HUT, HIDE], close: [HUT_LOW, WIDE, HUT, HIDE], racks: 6, masts: 1,
     seat: { kind: 'vhar_hall', hurt: 'burnt_barn' },
     plots: {
       barracks: { pieces: [['vhar_hall', 0, -0.6]], hurt: 'burnt_house' }, workshop: { pieces: [['vhar_furnace', 0, 0]], hurt: 'burnt_house' },
@@ -50,7 +49,7 @@ export const PLACES: Readonly<Record<PlaceKind, PlaceDef>> = {
     lots: [1, 1, 2, 3], corners: 1, fields: 0, folk: 2, dogs: 2, children: 0,
   },
   town: {
-    word: 'Town', homes: [HALL, LODGE, HUT, LODGE, SOD, BYRE, HUT_LOW, LODGE, HUT, HIDE, SOD, HALL, HUT_LOW, HUT, LODGE, SOD, BYRE, HUT_LOW, LODGE, HUT, HIDE, SOD], close: [HUT, HUT_LOW, HIDE, HUT, HUT_LOW], racks: 10, masts: 2,
+    word: 'Town', homes: [HALL, LODGE, HUT, LODGE, WIDE, BYRE, HUT_LOW, LODGE, HUT, HIDE, WIDE, HALL, HUT_LOW, HUT, LODGE, WIDE, BYRE, HUT_LOW, LODGE, HUT, HIDE, WIDE], close: [HUT, HUT_LOW, HIDE, HUT, HUT_LOW], racks: 10, masts: 2,
     seat: { kind: 'war_tent', s: 2, hurt: 'host_tent_burnt' },
     plots: {
       barracks: { pieces: [['vhar_hall', 0, -0.6]], hurt: 'burnt_barn' }, workshop: { pieces: [['vhar_furnace', 0, 0]], hurt: 'burnt_house' },
