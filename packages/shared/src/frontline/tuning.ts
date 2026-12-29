@@ -16,7 +16,7 @@ export const WAR = {
     /** What has fallen stays down as long as somebody of ours is about, and so long after: then the assault is given up. */ holds: 30 * MIN,
     /** After that those who are left spread out again, a squad in so long; and who is missing comes back by himself in so long, if no column brings him (column). */ spreadMs: 40 * S, mends: 60 * HOUR,
     /** With no more than that left of it a quarter breaks as soon as its officer is down, and whoever still stands runs. */ breaks: 0.15,
-    /** Once their main place is ours, whoever still sits somewhere in that land hears nothing any more, and half of them run in so long. */ runs: 2 * HOUR, /** Where the war has not come yet, all who are missing are back in so long. */ far: DAY,
+    /** Once their main place is ours, whoever still sits somewhere in that land hears nothing any more, and half of them run in so long. */ runs: 2 * HOUR, /** With nobody to feed them any more one leaves each camp in so long. */ starves: 20 * S, /** Where the war has not come yet, all who are missing are back in so long. */ far: DAY,
   },
   /**
    * What a man is worth where a larger group is meant (gear/power.ts makes him an equal of one of us): his health and his blows, by the group (size.ts): one to three, five, ten, fifteen, twenty.
@@ -42,7 +42,7 @@ export const WAR = {
   // ── Holding what we have just taken ───────────────────────────────────────────
   waves: {
     /** How many come for the banner, wave by wave, for the group the place is made for: they come in its squads. The next one when the last has fallen, or after `every`. */
-    men: { post: [8, 10, 14], works: [14, 18, 24], village: [14, 18, 22, 26], warcamp: [22, 28, 34, 40], town: [30, 40, 50] } satisfies By<readonly number[]>,
+    men: { post: [8, 10, 14], works: [14, 18, 24], village: [14, 18, 22, 26], warcamp: [18, 24, 30, 34], town: [30, 40, 50] } satisfies By<readonly number[]>,
     first: 25 * S, every: 150 * S, breath: 20 * S, last: 4 * MIN,
     /** Of those who still live when a captain falls, so many get to the next place of theirs; the others are never seen again. */ flee: 0.5,
   },

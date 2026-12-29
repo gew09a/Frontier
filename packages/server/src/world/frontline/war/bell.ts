@@ -3,7 +3,7 @@ import { nodeOf, type NodeLayout } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { createNpc, type EnemyEntity } from '../../../sim/entities.ts';
 import { addEntity, removeEntity } from '../../../sim/zone.ts';
-import { frontSpawn } from './people.ts';
+import { frontSpawn, type FrontSpawn } from './people.ts';
 import { nearestTo, roleOf, type FrontWar, type Site } from './state.ts';
 
 /**
@@ -38,6 +38,8 @@ export function bellRings(f: FrontWar, s: Site): void {
   for (const e of zone.enemies.values()) {
     const q = frontSpawn(e.slot?.spawn); if (q?.front !== s.id) continue;
     seen.add(e.id);
+    // Whoever slept, drilled or skinned something has something else to do now.
+    const at = e.slot!.spawn as FrontSpawn; if (was === 0 && !e.mild && at.habit) { const { habit: _was, ...awake } = at; e.slot!.spawn = awake as FrontSpawn; e.ai.doing = null; }
     if (was > 0 || !e.mild || e.state === 'dead' || e.threat.entries.size > 0) continue;
     const door = doorBy(s.layout, e.move.x, e.move.z); if (!door) continue;
     // His place there is gone in a moment, and nobody else shall put him away: he runs, and then he is gone (tendBells).

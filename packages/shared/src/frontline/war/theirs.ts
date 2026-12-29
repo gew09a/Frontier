@@ -1,4 +1,5 @@
 import { pow } from '../../exact.ts';
+import { plentyAt } from '../halls/gifts.ts';
 import { linksOf, route } from '../paths.ts';
 import { freshQuarters } from '../places/quarters.ts';
 import { runForTheGate, sayFell, tendStreets, type Storm } from '../places/storm.ts';
@@ -8,7 +9,7 @@ import { campMen, isOurs, isWon, type CampState, type NodeWar, type War } from '
 import { aheadOf, depthOf, isSeat, landDef, nodeOf, placeSize } from '../theatre.ts';
 import { WAR } from '../tuning.ts';
 import { wardStands } from '../ward.ts';
-import { landOf, type FrontPlan, type NodeId } from '../types.ts';
+import { landOf, type FrontPlan, type NodeDef, type NodeId } from '../types.ts';
 import { isCut, seatAt, send, type Step } from './step.ts';
 
 /**
@@ -20,6 +21,16 @@ import { isCut, seatAt, send, type Step } from './step.ts';
 export const kindAt = (plan: FrontPlan, id: NodeId): PlaceKind => placeOf(nodeOf(plan, id));
 export const menAt = (w: War, id: NodeId): number => w.budget[id] ?? 0;
 export const wholeAt = (plan: FrontPlan, id: NodeId): number => placeSize(nodeOf(plan, id)).stands;
+/** What a hall that feeds them is good for (halls/): more men in every camp before the place, as long as it is at work. */
+const fedMen = (w: War, d: NodeDef): number => Math.round(campMen(d) * plentyAt(w, d.id));
+/** They come as soon as there is something for them, and go when there is not, one after the other if somebody looks on. */
+function feed(s: Step, d: NodeDef, n: NodeWar, people: number): void {
+  const want = fedMen(s.w, d), all = wholeAt(s.plan, d.id) + (want - campMen(d)) * d.camps.length;
+  d.camps.forEach((_, i) => { const c = n.camps[i]!; if (c.full === want) return;
+    if (c.full < want) { const more = Math.min(want - c.full, all - menAt(s.w, d.id)); if (more > 0 && c.men > 0) { c.men += more; s.w.budget[d.id] = menAt(s.w, d.id) + more; } c.full = want; return; }
+    if (Math.floor(s.now / WAR.place.starves) === Math.floor((s.now - s.dt) / WAR.place.starves) && people > 0) return; c.full = people > 0 ? Math.max(want, Math.min(c.full, Math.ceil(c.men)) - 1) : want; if (c.men > c.full) { s.w.budget[d.id] = Math.max(0, menAt(s.w, d.id) - (c.men - c.full)); c.men = c.full; }
+  });
+}
 export const weigh = (n: NodeWar): void => { const full = n.camps.reduce((m, c) => m + c.full, 0); n.weak = full ? 1 - n.camps.reduce((m, c) => m + c.men, 0) / full : 1; };
 /** Quarters that still stand; an officer keeps his from breaking. */
 export const quartersLeft = (n: Pick<NodeWar, 'quarters'>): number => n.quarters.filter((c) => c.men > 0).length;
@@ -53,7 +64,8 @@ export const isAssault = (n: Pick<NodeWar, 'aboutAt'>, now: number): boolean => 
 export const isBesieged = (n: NodeWar, now: number): boolean => (n.before?.built ?? 0) >= 1 || isAssault(n, now);
 
 export function theirs(s: Step, id: NodeId, n: NodeWar): void {
-  const { w, now, dt, plan } = s, d = nodeOf(plan, id), whole = wholeAt(plan, id), people = s.a.near?.[id] ?? 0, land = w.lands[landOf(id)]!, have = menAt(w, id), won = isWon(w, landOf(id));
+  feed(s, nodeOf(s.plan, id), n, s.a.near?.[id] ?? 0);
+  const { w, now, dt, plan } = s, d = nodeOf(plan, id), whole = wholeAt(plan, id) + (fedMen(w, d) - campMen(d)) * d.camps.length, people = s.a.near?.[id] ?? 0, land = w.lands[landOf(id)]!, have = menAt(w, id), won = isWon(w, landOf(id));
   if (people > 0) n.aboutAt = now;
   if (won) w.budget[id] = have * pow(0.5, dt / WAR.place.runs);
   else if (have < whole) w.budget[id] = Math.min(whole, have + (whole * dt) / (land.mode === 'far' ? WAR.place.far : WAR.place.mends));

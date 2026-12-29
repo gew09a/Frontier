@@ -34,8 +34,8 @@ describe('what somebody reads who has been away', () => {
   it('knows where the front runs', () => {
     const w = newWar(FRONT_PLAN, 0, 1);
     expect(frontRuns(FRONT_PLAN, w)).toBe('The front runs at Threshold.');
-    for (const id of ['shore.1', 'shore.2'] as const) w.nodes[id].phase = 'front';
-    expect(frontRuns(FRONT_PLAN, w)).toBe('The front runs at Gull Stair and Red Meadow.');
+    for (const id of ['shore.1', 'shore.2', 'shore.9'] as const) w.nodes[id].phase = 'front';
+    expect(frontRuns(FRONT_PLAN, w)).toBe('The front runs at Gull Stair, Red Meadow and Salt Teeth.');
   });
 });
 describe('what is called out when the head of a place falls', () => {

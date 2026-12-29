@@ -1,6 +1,6 @@
 import { WORLD_ABILITIES, type AbilityDef, type FrontClientMsg, type InteractMeta } from '@frontier/shared';
 import { MATERIALS } from '@frontier/shared/crafts';
-import { BUILD_MS, WAR, asGood, roomAt, whyNotCamp, hoursIn, isOurs, nextPlot, nodeOf, total, whyNotPlant, type NodeId, type PlotKind } from '@frontier/shared/frontline';
+import { BUILD_MS, WAR, asGood, enginesFor, roomAt, whyNotCamp, hoursIn, isOurs, nextPlot, nodeOf, total, whyNotPlant, type NodeId, type PlotKind } from '@frontier/shared/frontline';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
 import type { NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
@@ -23,13 +23,15 @@ import { lendHand, roleOf, together, warIn, type FrontWar, type Role } from './s
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 /** Something is being loaded in this yard. */
 const loadsHere = (f: FrontWar, node: Role['node']): boolean => Object.values(f.war.nodes).some((n) => n.loading?.from === node && n.loading.convoy === null);
+/** The place of theirs for which rams are made in this yard, and there is wood and iron for them; null: none. */
+const ramsFor = (f: FrontWar, node: Role['node']): NodeId | null => { const at = f.war.nodes[node]; if ((at.plots.workshop ?? 0) < 1 || total(at.goods) < 2) return null; for (const [id, n] of Object.entries(f.war.nodes) as [NodeId, (typeof f.war.nodes)[NodeId]][]) if (n.phase === 'enemy' && n.before?.from === node && n.before.built >= 1 && n.before.engines + n.before.rolling < enginesFor(f.plan, id)) return id; return null; };
 
 /** What F would begin here: the work, or why not. Null: nothing to work at. */
 function workAt(f: FrontWar, e: NpcEntity, r: Role): { why: string | null; def: AbilityDef; prompt: string } | null {
   const n = f.war.nodes[r.node];
   switch (r.job) {
     case 'banner': return { why: whyNotPlant(f.plan, f.war, r.node), def: WORLD_ABILITIES.use_front_banner, prompt: 'Plant the banner' };
-    case 'stores': case 'yard': return loadsHere(f, r.node) ? { why: null, def: WORLD_ABILITIES.use_front_load, prompt: 'Load the wagons' } : null;
+    case 'stores': case 'yard': return loadsHere(f, r.node) ? { why: null, def: WORLD_ABILITIES.use_front_load, prompt: 'Load the wagons' } : ramsFor(f, r.node) ? { why: null, def: WORLD_ABILITIES.use_front_build, prompt: 'Lend a hand with the rams' } : null;
     case 'plot': { const k = nextPlot(n.plots); return { why: k === null ? 'Everything stands already.' : WAR.plots[k].goods > 0 && total(n.goods) < 1 ? 'There is nothing left to build with. Bring something, or wait for a wagon.' : null, def: WORLD_ABILITIES.use_front_build, prompt: k ? `Lend a hand with ${PLOT_WORDS[k]}` : '' }; }
     case 'soldier': return e.state === 'dead' ? { why: null, def: WORLD_ABILITIES.use_front_help, prompt: 'Get him on his feet' } : null;
     case 'street': { const t = thingOf(f, r.node, r.key); return t ? { why: null, def: WORLD_ABILITIES[THING_WORK[t.key]], prompt: t.prompt } : null; }
@@ -69,7 +71,7 @@ export function finishFrontWork(zone: Zone, p: PlayerEntity, e: NpcEntity): bool
   if (work.why !== null) return false;
   switch (r.job) {
     case 'banner': lendHand(f, r.node, [p]); act(f, { t: 'plant', node: r.node }); return true;
-    case 'stores': lendHand(f, `yard:${r.node}`, [p]); act(f, { t: 'load', node: r.node, n: 1 }); thank(f, p, 'load', r.node); break;
+    case 'stores': { const to = loadsHere(f, r.node) ? null : ramsFor(f, r.node); if (to) { act(f, { t: 'forge', node: to, ms: BUILD_MS * 2 }); share(f, to, [p], 1); thank(f, p, 'build', r.node); break; } } lendHand(f, `yard:${r.node}`, [p]); act(f, { t: 'load', node: r.node, n: 1 }); thank(f, p, 'load', r.node); break;
     case 'plot': lendHand(f, `plot:${r.node}`, [p]); act(f, { t: 'build', node: r.node, ms: BUILD_MS }); thank(f, p, 'build', r.node); break;
     case 'picket': act(f, { t: 'man', picket: r.key }); return true;
     case 'siege': if (!f.war.nodes[r.node].before) { act(f, { t: 'dig', node: r.node }); return true; } act(f, { t: 'raise', node: r.node, ms: BUILD_MS * 2 }); share(f, r.node, [p], 1); break;
@@ -154,7 +156,7 @@ export function wakeAt(zone: Zone, x: number, z: number): { x: number; z: number
   for (const s of f.sites.values()) { const { siege: q } = f.war.nodes[s.id], n = nodeOf(f.plan, s.id), at = q && q.won > 1 ? s.layout?.stages[q.won - 2] : undefined; if (at && f.war.nodes[s.id].phase === 'enemy' && Math.hypot(n.x - x, n.z - z) < n.r + 40) return { x: at.x, z: at.z, yaw: at.yaw }; }
   let best: { x: number; z: number; yaw: number } | null = null, d = Infinity;
   // Our siege camp before a place, as soon as it stands: whoever falls in the assault wakes up there.
-  for (const n of f.plan.nodes) { const at = (f.war.nodes[n.id].before?.built ?? 0) >= 1 && f.war.nodes[n.id].phase === 'enemy' ? campSpot(f, n.id) : null, q = at ? Math.hypot(n.x - x, n.z - z) : Infinity; if (at && q < Math.min(d, n.r + 260)) { best = { x: at.x, z: at.z, yaw: at.yaw }; d = 0; } }
+  for (const n of f.plan.nodes) { const at = (f.war.nodes[n.id].before?.built ?? 0) >= 1 && !isOurs(f.war.nodes[n.id]) ? campSpot(f, n.id) : null, q = at ? Math.hypot(n.x - x, n.z - z) : Infinity; if (at && q < Math.min(d, n.r + 260)) { best = { x: at.x, z: at.z, yaw: at.yaw }; d = 0; } }
   for (const n of f.plan.nodes) {
     const s = f.war.nodes[n.id], q = Math.hypot(n.x - x, n.z - z);
     if (!isOurs(s) || s.phase === 'contested' || (n.ring > 0 && (s.plots.shrine ?? 0) < 1) || q >= d) continue;

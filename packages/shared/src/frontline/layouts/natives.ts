@@ -1,4 +1,5 @@
 import { atan2, cos, sin } from '../../exact.ts';
+import { inside } from '../../war/layoutGround.ts';
 import { contRoadDistance } from '../../continent/index.ts';
 import type { StructureKind } from '../../frontier/layout.ts';
 import { beyondBox, sizeOf, type Box } from '../../realm/boxes.ts';
@@ -41,7 +42,7 @@ function street(n: Desk['node']): Pt[] {
 export const PARTS = 6;
 /** One part, `k` of the outer camps and those after them: tents in a half ring, stakes and a tower towards us, something with a long arm. */
 function part(s: Desk, k: number, i: number, ring: Ring): void {
-  s.part(`part:${i}`); const g = ring.gates[i % Math.max(1, ring.gates.length)], a = (g?.yaw ?? s.node.yard.yaw) + [0.75, -0.75, 1.5, -1.5, 2.3, -2.3][i]!, o = s.room(round(ring.mid, a, 62), 10, { within: 46, out: ring.line, steep: 0.26 }); if (!o) return;
+  s.part(`part:${i}`); const g = ring.gates[i % Math.max(1, ring.gates.length)], a = (g?.yaw ?? s.node.yard.yaw) + [0.75, -0.75, 1.5, -1.5, 2.3, -2.3][i]!, /* From the wall on, wherever that is on this side. */ edge = (() => { let d = 40; while (d < 400 && inside(ring.line, ring.mid.x + sin(a) * d, ring.mid.z + cos(a) * d)) d += 4; return d; })(), o = s.room(round(ring.mid, a, edge + 20), 10, { within: 46, out: ring.line, steep: 0.26 }); if (!o) return;
   const yaw = atan2(o.x - ring.mid.x, o.z - ring.mid.z), at = { ...o, yaw }, here = (v: View): boolean => !swept(v) && v.parts > i && !v.fallen.has(k), was = (burnt: StructureKind | null): When => (v) => (swept(v) || v.parts <= i ? false : v.fallen.has(k) ? burnt ?? false : true);
   s.set('campfire', o, 0, was('char_ring'), 1.15); s.things.push({ it: { key: `camp.${k}`, kind: 'fire', of: 'them', ...at }, when: here });
   for (let t = 0; t < 4; t++) { const b = yaw + Math.PI + (t - 1.5) * 0.78, q = round(o, b, 6.6); s.set(t % 2 ? 'war_tent' : 'host_tent', q, b + Math.PI, was('host_tent_burnt'), t % 2 ? 1.05 : 0.92); }

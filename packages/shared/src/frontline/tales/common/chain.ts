@@ -86,7 +86,7 @@ export const EVERYWHERE: WordPool = {
     {
       name: 'The Edges First', calls: 'From the outside in! Like a pie!',
       text: 'There are {n} camps round {place}, and they sleep with their boots on.\n\nBreak every one of them. Then whoever gives the orders in there has nobody left to give them to.',
-      wait: 'Pair by pair, from the edge. They don\'t run to help each other. They\'re too proud.',
+      wait: 'Lot by lot, from the edge. They don\'t run to help each other. They\'re too proud.',
       done: 'Every fire out. I\'ve never seen {place} so dark. It suits it.',
     }, {
       name: 'It Has to Come Out Even', calls: 'I\'ll count from here!',

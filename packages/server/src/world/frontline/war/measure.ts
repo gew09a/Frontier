@@ -32,7 +32,7 @@ export function measure(f: FrontWar): void {
     let here = 0, near = Infinity; for (const p of people) { const d = Math.hypot(p.move.x - e.move.x, p.move.z - e.move.z); if (d < FIGHT_M) here++; if (d < near) near = d; }
     if (near > 160) continue;
     const k = slightly(Math.max(1, here), m.people), key = m.people * 1000 + Math.round(k * 100), calm = e.threat.entries.size === 0; if (e.measuredFor === key || (!calm && e.measuredFor !== 0 && key < e.measuredFor)) continue;
-    const s = enemyStats(e.def, e.level), share = calm && e.measuredFor === 0 ? 1 : e.hp / e.stats.maxHp, q = m.what === 'man' ? { health: by(WAR.men.tough, m.people) * k, power: by(WAR.men.fierce, m.people) * Math.sqrt(k) } : lordScale(e.def.rank, m.people * k), less = m.what === 'officer' ? WAR.men.officer : { health: 1, power: 1 };
+    const s = enemyStats(e.def, e.level), share = e.hp / e.stats.maxHp, q = m.what === 'man' ? { health: by(WAR.men.tough, m.people) * k, power: by(WAR.men.fierce, m.people) * Math.sqrt(k) } : lordScale(e.def.rank, m.people * k), less = m.what === 'officer' ? WAR.men.officer : { health: 1, power: 1 };
     e.stats = { ...s, maxHp: Math.round(s.maxHp * q.health * less.health), power: s.power * q.power * less.power };
     e.hp = Math.max(1, share * e.stats.maxHp); e.measuredFor = key;
   }
