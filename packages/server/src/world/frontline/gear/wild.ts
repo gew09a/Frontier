@@ -29,9 +29,9 @@ const FAR_FROM_HOME_M = 480;
 function lairFor(id: string, country: string, span: number): Lair | null {
   const rng = mulberry32(hashString(`${id} ${span}`)), beside = besides(country);
   for (let k = 0; k < 240 && beside.length > 0; k++) {
-    const [px, pz] = beside[Math.floor(rng() * beside.length)]!, a = rng() * 6.28, d = 70 + rng() * 150, x = px + Math.sin(a) * d, z = pz + Math.cos(a) * d, here = regionAt(x, z);
+    const [px, pz] = beside[Math.floor(rng() * beside.length)]!, a = rng() * 6.28, d = 70 + rng() * 150, x = Math.round(px + Math.sin(a) * d), z = Math.round(pz + Math.cos(a) * d), here = regionAt(x, z);
     if (here !== country || toWay(x, z) < 60 || Math.hypot(x - FRONT_PLAN.portal.x, z - FRONT_PLAN.portal.z) < FAR_FROM_HOME_M || !THE_GROUND.free(x, z, false)) continue;
-    return { x: Math.round(x), z: Math.round(z), level: Math.min(TOP_STRENGTH, wildStrength(x, z, here) + 1) };
+    return { x, z, level: Math.min(TOP_STRENGTH, wildStrength(x, z, here) + 1) };
   }
   return null;
 }
