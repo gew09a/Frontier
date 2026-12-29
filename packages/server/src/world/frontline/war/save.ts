@@ -10,7 +10,7 @@ export function changeOf(w: War, was: War | null, history: NonNullable<FrontChan
 /** Whatever is missing, or was written by an older version, is as on the first morning; what belongs to a land that is not there is left where it lies. */
 export function warFrom(plan: FrontPlan, s: FrontSaved): War {
   const w = newWar(plan, s.now), more = s.more as Partial<Record<(typeof REST)[number] | 'decide', number | null>>;
-  for (const [id, n] of Object.entries(s.nodes) as [NodeId, NodeWar][]) { if (!isNode(plan, id)) continue; const d = w.nodes[id]; w.nodes[id] = { ...d, ...n, camps: Array.isArray(n.camps) && n.camps.length === d.camps.length ? n.camps : d.camps }; }
+  for (const [id, n] of Object.entries(s.nodes) as [NodeId, NodeWar][]) { if (!isNode(plan, id)) continue; const d = w.nodes[id]; w.nodes[id] = { ...d, ...n, camps: Array.isArray(n.camps) && n.camps.length >= d.camps.length ? n.camps : d.camps }; }
   for (const [id, l] of Object.entries(s.lands)) if (w.lands[id]) w.lands[id] = { ...w.lands[id], ...l };
   // A way's place in the plan is another one as soon as there is another land.
   w.convoys = (s.convoys as ConvoyWar[]).flatMap((c) => { const l = isNode(plan, c.from) && c.via.length && c.via.every((id) => isNode(plan, id)) ? linkBetween(plan, c.from, c.via[0]!) : null; return l ? [{ ...c, way: l.way, length: l.length, at: Math.min(c.at, l.length) }] : []; });

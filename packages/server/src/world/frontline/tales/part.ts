@@ -1,0 +1,99 @@
+import { CELL_M, INVENTORY_SIZE, PEOPLE, TALES, enderOf, goalCountOf, resolveCollisions, taleGifts } from '@frontier/shared';
+import { CAMP_FOLK, FRONT_PEOPLE, FRONT_PLAN, frontNow, isOver, isThere, nodeOf, shownBy, spotOf, tellFront, wireConvoys, type NodeId } from '@frontier/shared/frontline';
+import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
+import { addLife, stir, type CellFigure } from '../../../sim/regions.ts';
+import type { Zone } from '../../../sim/zone.ts';
+import { intern } from '../../interact.ts';
+import { ON_MADE } from '../../crafts/make.ts';
+import { onActivity } from '../../realm/activity.ts';
+import { advance, creditPlaces, findTale, isReady, openGoals, payTale, taleMark } from '../../vale/tales.ts';
+import type { FrontPart } from '../settle.ts';
+import { hideouts, seekThieves } from './thieves.ts';
+import { ON_DEED, act, type FrontDeed } from '../war/run.ts';
+import { warIn } from '../war/state.ts';
+
+/**
+ * People and quests of the Far Shore (shared/src/frontline/tales). The quests themselves run by the same code as those of the Aldermark
+ * (world/vale/tales.ts); here is what is different: who stands where changes with the war, deeds of the war count, what the land shows
+ * counts as well, and what the war has made impossible is paid and taken off the list.
+ */
+const LOOK_MS = 1000;
+interface Told { at: number; /** Who is where, as text: when it changes, cells are asked again. */ who: Map<string, string> }
+const told = new WeakMap<Zone, Told>();
+
+// ── People ──────────────────────────────────────────────────────────────────────
+/** Those before the portal are put there by firstCamp.ts. */
+const NEWCOMERS = FRONT_PEOPLE.filter((d) => !CAMP_FOLK.some((c) => c.id === d.id));
+const cell = (v: number): number => Math.floor(v / CELL_M);
+const whereOf = (id: string): string => { const v = frontNow(); if (!isThere(id, v)) return ''; const s = spotOf(id, v); return `${Math.round(s.x)},${Math.round(s.z)}`; };
+function people(cx: number, cz: number): { figures: CellFigure[] } | null {
+  const v = frontNow(), figures = NEWCOMERS.filter((d) => isThere(d.id, v) && cell(d.x) === cx && cell(d.z) === cz).map((d): CellFigure => ({
+    key: `${d.id}@${whereOf(d.id)}`, make: (z) => { const s = spotOf(d.id, frontNow()), at = d.board ? s : resolveCollisions(z.collision, s.x, s.z, 0.4); return createNpc(z.nextId(), 'person', d.name, null, at.x, at.z, s.yaw, z.collision, { person: PEOPLE[d.id], ...(d.board ? { body: 'find' } : {}) }); },
+  }));
+  return figures.length ? { figures } : null;
+}
+/** Somebody has come with a wagon, or got up out of the grass. */
+function tendPeople(zone: Zone, t: Told): void {
+  for (const d of NEWCOMERS) {
+    const now = whereOf(d.id), was = t.who.get(d.id) ?? '';
+    if (now === was) continue;
+    t.who.set(d.id, now);
+    for (const s of [was, now]) if (s) { const [x, z] = s.split(',').map(Number) as [number, number]; stir(zone, x, z, 3); }
+  }
+}
+
+// ── What counts ─────────────────────────────────────────────────────────────────
+const COUNTS: Readonly<Record<FrontDeed, readonly string[]>> = { camp: ['camp'], captain: ['captain'], held: ['held'], escort: ['walk'], front: ['ours'], beaten: ['raid'], stopped: ['stop'], load: ['load'], build: ['build'], give: ['give'], spare: ['give'], help: [] };
+function credit(p: PlayerEntity, acts: readonly string[], here: (node: NodeId | undefined) => boolean): void {
+  for (const { tale, i, goal } of openGoals(p, 'war')) if (acts.includes(goal.act) && here(goal.node)) advance(p, tale.id, i);
+}
+ON_DEED.push((_zone, p, deed, node) => {
+  // Wagons are loaded in one place for another.
+  if (deed === 'load') { const v = frontNow(); return credit(p, COUNTS.load, (g) => g === undefined || v.nodes[g].load?.from === node); }
+  credit(p, COUNTS[deed], (g) => g === undefined || g === node);
+});
+ON_MADE.push((zone, p) => { if (zone.front) credit(p, ['made'], () => true); });
+// What was handed over goes into the stores of the place.
+onActivity(({ zone, tale }) => { const f = warIn(zone), takes = tale.front?.takes; if (f && takes) act(f, { t: 'give', node: tale.front!.node, good: takes.good, n: takes.n }); });
+
+/** What the land shows counts for whoever is asked for it, stage by stage; and what the war has taken from him is paid. */
+function settleTales(zone: Zone, p: PlayerEntity): void {
+  const v = frontNow();
+  for (const { id } of p.tales.active) {
+    const t = TALES[id];
+    if (!t?.front) continue;
+    for (let again = true; again;) {
+      again = false;
+      for (const { tale, i, goal } of openGoals(p, 'war')) if (tale.id === id) for (let n = findTale(p, id)!.parts[i] ?? 0, all = Math.min(goalCountOf(goal), shownBy(goal, v)); n < all; n++) { advance(p, id, i); again = true; }
+    }
+    const mine = findTale(p, id)!, ready = isReady(mine);
+    if (!isOver(t, ready, v, p.classId) || p.state === 'dead') continue;
+    // No room for what he is owed: another time.
+    if (p.inv.bag.length >= INVENTORY_SIZE && taleGifts(t, p.classId).length) continue;
+    if (payTale(zone, p, t, mine)) p.outbox.push({ t: 'notice', kind: 'info', text: ready ? `${PEOPLE[enderOf(t, p.classId)].name} has gone, and has left you what was owed for "${t.name}".` : `The war has overtaken "${t.name}" at ${nodeOf(FRONT_PLAN, t.front.node).name}. You have been paid.` });
+  }
+}
+
+export const talesOfTheShore: FrontPart = {
+  id: 'tales',
+  settle(zone) {
+    told.set(zone, { at: 0, who: new Map() });
+    look(zone);
+    addLife(zone, { id: 'front people', cell: people });
+    addLife(zone, hideouts(zone));
+  },
+  // What one sees there is built (layouts/ours.ts); this is only something to press F on.
+  meta(_zone, p, e) { const d = e.person; return d?.board ? hangs(intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, prompt: 'Read what is posted' })) : null; },
+  run(zone) {
+    const t = told.get(zone);
+    if (!t || zone.now < t.at) return;
+    t.at = zone.now + LOOK_MS;
+    look(zone); tendPeople(zone, t); seekThieves(zone);
+    for (const p of zone.players.values()) if (p.tales.active.length) { if (p.state !== 'dead') creditPlaces(p); settleTales(zone, p); }
+  },
+};
+type Meta = Record<string, string | number | boolean | null>;
+const ghosts = new WeakMap<Meta, Meta>();
+/** The same object for the same answer, because snapshots compare by reference. */
+const hangs = (m: Meta): Meta => { let g = ghosts.get(m); if (!g) ghosts.set(m, g = { ...m, ghost: true }); return g; };
+function look(zone: Zone): void { const f = warIn(zone); if (f) tellFront([...f.sites.values()].map((s) => s.wire), wireConvoys(f.war)); }

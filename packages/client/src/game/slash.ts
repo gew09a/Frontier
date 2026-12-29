@@ -52,12 +52,12 @@ function readTown(words: readonly string[]): Slash {
   return { t: 'dev', cmd: { k: 'town', do: what, ...(counted ? { n } : {}), ...(id ? { id } : {}) } };
 }
 
-const NODE_DEEDS = ['list', 'goto', 'phase', 'camps', 'captain', 'wake'] as const, PHASES = ['enemy', 'contested', 'staging', 'front', 'pacified'] as const, WAR_DEEDS = ['alert', 'fast', 'reset', 'raid', 'attack', 'goods'] as const;
+const NODE_DEEDS = ['list', 'goto', 'phase', 'camps', 'captain', 'wake', 'pitch'] as const, PHASES = ['enemy', 'contested', 'staging', 'front', 'pacified'] as const, WAR_DEEDS = ['alert', 'fast', 'reset', 'raid', 'attack', 'goods'] as const;
 /** `/node goto 1`, `/node phase front 2`, `/node camps`: about the one named or numbered, or the one I stand at. */
 function readNode(words: readonly string[]): Slash {
   const what = NODE_DEEDS.find((d) => d === words[0]?.toLowerCase()), to = what === 'phase' ? PHASES.find((d) => d === words[1]?.toLowerCase()) : undefined;
   const n = what === 'wake' ? Number(words[1]) : undefined;
-  if (!what || (what === 'phase' && !to) || (n !== undefined && !(n >= 0 && n <= 3))) return bad(`/node takes list [land], goto <node>, camps, captain, wake 0|1|2|3 <node>, or phase ${PHASES.join('|')} <node>`);
+  if (!what || (what === 'phase' && !to) || (n !== undefined && !(n >= 0 && n <= 3))) return bad(`/node takes list [land], goto <node>, camps, captain, wake 0|1|2|3 <node>, pitch <node>, or phase ${PHASES.join('|')} <node>`);
   const id = words.slice(to || n !== undefined ? 2 : 1).join('_').replace(/['’]/g, '').replace(/[^A-Za-z0-9_:.-]/g, '-').slice(0, 64);
   return { t: 'dev', cmd: { k: 'node', do: what, ...(to ? { to } : {}), ...(n !== undefined ? { n: Math.round(n) } : {}), ...(id ? { id } : {}) } };
 }

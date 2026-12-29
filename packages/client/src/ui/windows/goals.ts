@@ -13,7 +13,7 @@ export function drawGoals(into: HTMLElement, d: TaleDef, parts: readonly number[
     div(`offers__icon ${iconClass('mk', 'goal')}`, row);
     const t = div('talk__goal', row);
     div('', t, or ? `Or ${label[0]!.toLowerCase()}${label.slice(1)}` : label);
-    div('talk__where', t, `${at.name}, ${at.band.toLowerCase()}`);
+    div('talk__where', t, at.band ? `${at.name}, ${at.band.toLowerCase()}` : at.name);
     if (l.of > 1) div('talk__count', row, parts ? countText(l) : String(l.of));
     // Those are mostly about one enemy, so the place where others have their number is free.
     if (!d.hard && !d.group || i > 0) return;

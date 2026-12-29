@@ -18,6 +18,7 @@ export interface View {
   /** Of a plot: 0 nothing, 1 a heap of timber, 2 a frame, 3 the house. */ readonly plots: Readonly<Record<PlotKind, 0 | 1 | 2 | 3>>;
   /** Eighths of the wall that stand. */ readonly wall: number; readonly fallen: ReadonlySet<number>; readonly dead: boolean;
   /** Quarters loaded, or null. */ readonly load: number | null;
+  /** Parts of a war camp that have been pitched. */ readonly parts: number;
   /** While it is theirs: how awake (places/types.ts). */ readonly ready: Ready;
 }
 /** False: not there. A kind: this stands there instead, on the same ground. */
