@@ -151,7 +151,7 @@ export function* natives(s: Desk, ring: Ring): Generator<void, Natives> {
   function outworks(): void {
     s.part('outworks'); const on: When = wall.stays ? (v) => !v.ours || v.wall === 0 : (v) => !swept(v), g = ring.gates[mainGate(n, ring.gates)]; const dug: Box[] = [];
     // One length beside the other: only where something stands, a road comes through or water lies does the ditch end.
-    for (const q of ring.pieces) { const p = by(q, 0, 6.4), f = sizeOf('vhar_stakes', q.s), b: Box = { x: p.x, z: p.z, yaw: q.yaw, ...f }; if (contRoadDistance(p.x, p.z) < 4 || depthAt(p.x, p.z) > 0.25 || ring.gates.some((o) => far(o, p) < 10) || s.boxes.some((o) => Math.abs(o.x - b.x) < 16 && Math.abs(o.z - b.z) < 16 && touch(o, b, 0.2))) continue; s.set('vhar_stakes', p, q.yaw, on, q.s * 1.06); dug.push(b); } s.boxes.push(...dug);
+    for (const q of ring.pieces) { const p = by(q, 0, 6.4), f = sizeOf('vhar_stakes', q.s), b: Box = { x: p.x, z: p.z, yaw: q.yaw, ...f }; if (contRoadDistance(p.x, p.z) < 4 || depthAt(p.x, p.z) > 0.25 || ring.gates.some((o) => far(o, p) < 10) || s.boxes.some((o) => Math.abs(o.x - b.x) < 16 && Math.abs(o.z - b.z) < 16 && touch(o, b, 0.2))) continue; s.set('vhar_stakes', p, q.yaw, on, q.s * 1.06); dug.push(b); } s.boxes.push(...dug); stands.push(...dug);
     // Seen from the next place: whoever comes knows whose gate it is.
     for (const o of ring.gates) for (const e of [-1, 1]) s.put('war_banner', by(o, e * 6.7, 2.3), o.yaw, on, 1.35);
     if (!g || !town) return; let o: Pt & { yaw: number } = { ...by(g, 0, 19), yaw: g.yaw }, least = Infinity;

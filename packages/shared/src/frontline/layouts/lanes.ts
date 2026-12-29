@@ -33,7 +33,7 @@ export function openLanes(s: Desk, lobes: readonly Lobe[], edge: readonly Pt[], 
 const BLOCK = 21;
 /** In one that has a core: its roads, a lane round the market, one further out, alleys from the one to the edge, and the way to whoever commands. */
 export function coreLanes(s: Desk, core: Core, lobes: readonly Lobe[], ring: Ring): Lane[] {
-  const n = s.node, last = lobes.at(-1)!, hub = lobes.at(-2)!, lanes: Lane[] = [], R = core.R, full = R * core.rows, near = R * 0.33, out = R * 0.67;
+  const n = s.node, last = lobes.at(-1)!, hub = lobes.at(-2)!, lanes: Lane[] = [], R = core.R, full = R * core.rows, near = R * core.square, out = R * 0.67;
   const roads = FRONT_PLAN.ways.filter((w) => w.a === n.id || w.b === n.id).map((w) => (w.a === n.id ? w.points : [...w.points].reverse()).map(([x, z]) => ({ x, z })).filter((p) => far(p, n) < R + 12)); if (!FRONT_PLAN.nodes.some((o) => o.id === n.id)) for (const g of ring.gates) roads.push(bend(n, g, 0));
   // Points of a road lie several metres apart, and rows want them close.
   for (const l of roads) { const points: Pt[] = []; l.forEach((p, i) => { const q = l[i + 1]; if (!q) return; const k = Math.max(1, Math.round(far(p, q) / STEP)); for (let j = 0; j < k; j++) points.push({ x: p.x + ((q.x - p.x) * j) / k, z: p.z + ((q.z - p.z) * j) / k }); }); if (points.length > 3) lanes.push({ points, half: 2.7, road: true }); }
