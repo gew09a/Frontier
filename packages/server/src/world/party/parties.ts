@@ -5,6 +5,7 @@ import type { KeptParty, LeftParty } from '../../db/parties.ts';
 import { spoken } from '../../net/spoken.ts';
 import { adoptCopies, resetCopies } from '../instances/copies.ts';
 import { wayFor, type Way } from './marks.ts';
+import { forgetSeekers, joinSeeker, seek, tendSeekers } from './seek.ts';
 
 /**
  * Up to five people who play together. A party is a matter of characters, not of connections: whoever
@@ -53,6 +54,12 @@ const everyone = function* (w: World): Generator<PlayerEntity> { for (const z of
 const changed = (party: Party): void => { party.version++; };
 const announce = (party: Party, text: string, but?: PlayerEntity): void => { for (const m of party.members) if (m.player && m.player !== but) tell(m.player, { t: 'chat', from: '', text, ch: 'party' }); };
 
+/** To somebody whose door stands open (party/seek.ts): asked and answered in one. */
+export function joinOpen(w: World, host: PlayerEntity, p: PlayerEntity): void {
+  w.parties.invites.set(whoIs(p), { party: host.party, from: whoIs(host), fromName: host.name, until: w.now + INVITE_MS });
+  accept(w, p);
+}
+
 export function partyCommand(w: World, p: PlayerEntity, cmd: PartyCommand): void {
   const me = whoIs(p), { party } = p, leads = !party || party.leader === me;
   switch (cmd.k) {
@@ -90,6 +97,8 @@ export function partyCommand(w: World, p: PlayerEntity, cmd: PartyCommand): void
       if (text) for (const m of party.members) if (m.player && !isMuted(w, p, m.player)) tell(m.player, { t: 'chat', from: p.name, text, ch: 'party' });
       return;
     }
+    case 'seek': return seek(w, p, cmd.tale);
+    case 'join': return joinSeeker(w, p, cmd.id);
     case 'reset': {
       if (!leads) return note(p, 'Only the leader can do that.', 'error');
       const r = resetCopies(w, p);
@@ -205,11 +214,12 @@ export function resumeParties(w: World, kept: readonly KeptParty[]): void {
 const told = new WeakMap<PlayerEntity, { party: Party | null; version: number; zones: string; tales: string }>();
 const NO_TALES = '[]';
 /** The client starts from nothing. */
-export const forgetParty = (p: PlayerEntity): void => { told.delete(p); };
+export const forgetParty = (p: PlayerEntity): void => { told.delete(p); forgetSeekers(p); };
 
 /** Between ticks: who is where and how they are doing. */
 export function tendParties(w: World): void {
   for (const [who, i] of w.parties.invites) if (i.until <= w.now) { w.parties.invites.delete(who); tell(online(w, who), { t: 'partyInvite', from: null, until: 0 }); }
+  tendSeekers(w);
   if (w.parties.of.size === 0) return;
   const seen = new Set<Party>();
   for (const party of w.parties.of.values()) {

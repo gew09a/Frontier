@@ -15,6 +15,8 @@ const command = z.discriminatedUnion('k', [
   z.strictObject({ k: z.literal('kick'), who }),
   z.strictObject({ k: z.literal('lead'), who }),
   z.strictObject({ k: z.literal('say'), text: z.string().trim().min(1).max(200) }),
+  z.strictObject({ k: z.literal('seek'), tale: z.string().min(1).max(96).regex(/^[a-z0-9_:.-]+$/i).nullable() }),
+  z.strictObject({ k: z.literal('join'), id }),
   z.strictObject({ k: z.literal('reset') }),
 ]);
 

@@ -1,4 +1,4 @@
-import { AT_HOME, GOODS, MAX_ACTIVE_TALES, roomTaken, PEOPLE, PLACES, enderOf, regionAt, taleGifts } from '@frontier/shared';
+import { AT_HOME, CLASSES, GOODS, MAX_ACTIVE_TALES, roomTaken, PEOPLE, PLACES, enderOf, regionAt, taleGifts } from '@frontier/shared';
 import { div, h, keepFocusOut, textOf } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
 import { consider } from '../logic/levels.ts';
@@ -6,6 +6,7 @@ import { groupsOf, levelOfTask, placeOfQuest } from '../logic/log.ts';
 import { objective, progressText, rewards } from '../logic/quests.ts';
 import { drawLesson } from '../frontline/lesson.ts';
 import { countText, gainWords, isErrand, lastWay, openLine } from '../logic/tales.ts';
+import { canSeek, seekLine } from '../logic/seek.ts';
 import { paragraphs } from '../logic/talk.ts';
 import { MOST_TRACKED } from '../logic/tracked.ts';
 import { coinRow } from '../parts/coins.ts';
@@ -21,10 +22,24 @@ export function createLogWindow(ui: Ui, tracking: Tracking, openMap: () => void)
   let stale = true, chosen: string | null = null, pressed = false, pins: readonly string[] | null = null, followed: Task | null = null;
   const win = ui.windows.create({ id: 'log', title: 'Quests', modal: true, group: 'all', onOpen: () => { stale = true; chosen = tracking.followed?.id ?? chosen; } });
   const body = div('log', win.body), left = div('log__left', body), page = div('log__page talk__page', body);
-  const list = div('log__list', left), foot = div('log__count', left), count = textOf(foot);
+  const calls = div('log__calls', left), list = div('log__list', left), foot = div('log__count', left), count = textOf(foot);
 
   const all = (): readonly Task[] => [...tracking.tasks, ...tracking.elsewhere].filter((t) => !(t.kind === 'tale' && t.asks));
   const choose = (id: string): void => { chosen = id; stale = true; };
+
+  /** Who is looking for company: whoever goes to one of them is with him at once. */
+  const drawCalls = (): void => {
+    const mine = new Set([state.me?.id, ...(state.party?.members.map((m) => m.id) ?? [])]), others = state.seekers.filter((s) => !mine.has(s.id)).slice(0, 6);
+    calls.replaceChildren();
+    if (!others.length) return;
+    h('h3', 'mp__h', calls, { text: 'Looking for others' });
+    for (const s of others) {
+      const row = div('log__call', calls), b = h('button', 'btn btn--plain', row, { type: 'button', text: 'Join' });
+      row.prepend(div('log__who', undefined, `${s.name}, ${CLASSES[s.classId].name}`), div('log__what', undefined, seekLine(s)));
+      keepFocusOut(b); b.disabled = state.party !== null;
+      b.addEventListener('click', () => { b.disabled = true; ui.g.intents.party({ k: 'join', id: s.id }); });
+    }
+  };
 
   const drawList = (tasks: readonly Task[]): void => {
     const level = state.me?.level ?? 1, me = state.me, was = list.scrollTop;
@@ -91,6 +106,10 @@ export function createLogWindow(ui: Ui, tracking: Tracking, openMap: () => void)
     if (here && tracking.followed !== t) button('Follow this one', '', () => { tracking.follow(t.id); stale = true; });
     else div('offers__say', row, here ? 'The arrow points the way.' : 'Not in this country.');
     if (here) button('Map', 'btn--plain', () => { tracking.follow(t.id); openMap(); });
+    if (t.kind === 'tale' && !t.ready && canSeek(t.d) && (!state.party || state.party.leading)) {
+      const looks = state.seekers.some((s) => s.id === state.me?.id && s.tale === t.id);
+      button(looks ? 'Stop looking' : 'Look for others', looks ? 'btn--plain' : 'btn--go', () => ui.g.intents.party({ k: 'seek', tale: looks ? null : t.id }));
+    }
     const drop = button('Give up', 'btn--plain', () => { if (drop.dataset.sure) { tracking.giveUp(t.id); drop.disabled = true; } else { drop.dataset.sure = '1'; drop.textContent = 'Really give up?'; drop.className = 'btn btn--bad'; } });
   };
 
@@ -100,7 +119,7 @@ export function createLogWindow(ui: Ui, tracking: Tracking, openMap: () => void)
     const step = e.code === 'ArrowDown' ? 1 : e.code === 'ArrowUp' ? -1 : 0, order = [...list.querySelectorAll<HTMLElement>('.log__row')];
     if (step && order.length) { const i = order.findIndex((x) => x.classList.contains('is-followed')); order[Math.max(0, Math.min(order.length - 1, i + step))]!.click(); e.preventDefault(); }
   });
-  for (const e of ['local:quests', 'local:tales', 'local:zone', 'level', 'local:inventory'] as const) ui.on(e, () => { stale = true; });
+  for (const e of ['local:quests', 'local:tales', 'local:zone', 'level', 'local:inventory', 'local:seekers', 'local:party'] as const) ui.on(e, () => { stale = true; });
 
   return {
     update() {
@@ -114,7 +133,7 @@ export function createLogWindow(ui: Ui, tracking: Tracking, openMap: () => void)
       const mine = tasks.flatMap((t) => (t.kind === 'tale' ? [t.d] : [])), n = roomTaken(mine, state.me?.level ?? 1), old = mine.length - n;
       count(`${n} of ${MAX_ACTIVE_TALES} quests${old > 0 ? `, and ${old} you have outgrown` : ''}`);
       foot.classList.toggle('is-full', n >= MAX_ACTIVE_TALES);
-      drawList(tasks);
+      drawCalls(); drawList(tasks);
       drawPage(tasks.find((t) => t.id === chosen));
     },
   };

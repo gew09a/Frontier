@@ -31,12 +31,16 @@ const NEXT: Readonly<Record<ClassId, readonly (readonly [string, Family])[]>> = 
   ranger: [[`leatherworker:${armorBase('leather', 'chest')}`, 'hide'], [`leatherworker:${armorBase('leather', 'hands')}`, 'hide'], [`leatherworker:${armorBase('leather', 'feet')}`, 'hide']],
 };
 
+// What has been dug up grows back by the clock on the wall, and here four hours go by in a minute: that clock has to go along.
+const BEGAN = Date.now(); let gone = 0, runs = 0;
+Date.now = () => BEGAN + runs * 86_400_000 + gone;
+
 function evening(times: string[]): { errand(by: Errand): boolean; done(): boolean } {
   let busy = 0, over = false, prey: number | null = null, foot = 0;
   return {
     done: () => over,
     errand({ a, lead, go, mark }) {
-      const { p } = lead, { zone } = a, far = (o: { x: number; z: number }): number => Math.hypot(o.x - p.move.x, o.z - p.move.z), has = (id: string): boolean => p.tales.done.includes(id), c = p.classId, now = a.now;
+      const { p } = lead, { zone } = a, far = (o: { x: number; z: number }): number => Math.hypot(o.x - p.move.x, o.z - p.move.z), has = (id: string): boolean => p.tales.done.includes(id), c = p.classId, now = a.now; gone = now;
       if (now < busy) { lead.halt(); return true; }
       const stand = (): boolean => { lead.halt(); return Math.hypot(p.move.vx, p.move.vz) < 0.1 && !p.casting; }, wait = (ms: number): true => { busy = now + ms; return true; };
       // Whatever he has made he puts on.
@@ -87,6 +91,6 @@ function evening(times: string[]): { errand(by: Errand): boolean; done(): boolea
   };
 }
 for (const cls of classes.split(',')) for (let seed = 1; seed <= Number(seeds); seed++) {
-  const times: string[] = [], e = evening(times), t = takeNode('1', { classes: [cls as ClassId], horns: 0 }, seed, { trace: !!process.env.TRACE, longestMin: 240, ...e, every: Number(process.env.EVERY ?? 30_000) }), p = t.arena.players[0]!.p;
+  runs++; gone = 0; const times: string[] = [], e = evening(times), t = takeNode('1', { classes: [cls as ClassId], horns: 0 }, seed, { trace: !!process.env.TRACE, longestMin: 240, ...e, every: Number(process.env.EVERY ?? 30_000) }), p = t.arena.players[0]!.p;
   console.log(`${cls} seed ${seed}: ${e.done() ? 'all nine' : `stuck at "${PAGES[times.length]?.name}"`} after ${t.minutes.toFixed(1)} min, ${t.deaths} deaths, power ${finePowerOf(p.inv.gear)}, lowest ${Math.round(t.lowest * 100)}%\n   ${t.marks.join('\n   ')}`);
 }

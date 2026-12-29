@@ -320,6 +320,7 @@ export function createSession(d: SessionDeps): Session {
       case 'partyVitals': state.vitals = m.v; applyVitals(state.party, m); break;
       case 'partyTales': state.mateTales = m.tales; break;
       case 'partyPing': state.pings = pinged(state.pings, { who: m.who, x: m.x, z: m.z, at: performance.now() }); bus.emit({ e: 'local:partyPing' }); break;
+      case 'seekers': state.seekers = m.list; bus.emit({ e: 'local:seekers' }); break;
       case 'partyInvite': state.invite = m.from === null ? null : { from: m.from, until: m.until }; bus.emit({ e: 'local:invite' }); break;
       case 'barterAsk': state.barterAsk = m.from === null ? null : { from: m.from, until: m.until }; bus.emit({ e: 'local:barterAsk' }); break;
       case 'barter': state.barter = m.barter; bus.emit({ e: 'local:barter' }); break;

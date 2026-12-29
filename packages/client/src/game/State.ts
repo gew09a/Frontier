@@ -3,7 +3,7 @@ import { tellFront, tellPickets, withKnack, withMarks, type WireHall, type WireG
 import { NO_CRAFTS, type CraftState } from '@frontier/shared/crafts';
 import {
   readPoses, AFAR_EVERY_TICKS, AT_HOME, AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
-  ON_FOOT, TICK_MS, type Doing, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityAfar, type EntityDelta, type EntityFull, type PoseAfar, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireBarter, type WirePerson, type WireMateTale, type WireVitals, type FindState, type ZoneDef, type ZoneId,
+  ON_FOOT, TICK_MS, type Doing, type Ability, type ActionBar, type Build, type WireAura, type AreaId, type MoveMode, type PlaceId, type ClassId, type EnemyDef, type EnemyId, type EntityAfar, type EntityDelta, type EntityFull, type PoseAfar, type EntityState, type InventoryState, type NodeId, type SelfState, type ServerMsg, type WireModifier, type WireNode, type WireSiege, type WireDungeon, type WireBarter, type WirePerson, type WireMateTale, type WireSeeker, type WireVitals, type FindState, type ZoneDef, type ZoneId,
 } from '@frontier/shared';
 import type { BankView, ClientEntity, ClientState, DeskView, FriendsView, PredictedCast, QuestView, SceneView, ShopView, TaleView, TownsView, FrontView, SquadView, WarView, WorldView } from '../contracts.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
@@ -159,6 +159,7 @@ export class GameState implements ClientState {
   dungeon: WireDungeon | null = null;
   /** How far the others of my party are with what I have in my log too. */
   mateTales: readonly WireMateTale[] = [];
+  seekers: readonly WireSeeker[] = [];
   /** The newest vitals, for a roster that comes after them. */
   vitals: readonly WireVitals[] = [];
   /** The map outlives a visit to the sandbox: after joining, the server only sends what changes. */
@@ -261,6 +262,7 @@ export class GameState implements ClientState {
     this.interactId = null;
     this.party = null;
     this.mateTales = [];
+    this.seekers = [];
     this.pings = [];
     this.invite = null;
     this.barterAsk = null;
