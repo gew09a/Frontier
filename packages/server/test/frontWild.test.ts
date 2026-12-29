@@ -78,7 +78,7 @@ describe('the country', () => {
   });
   it('has meat, bones and what it is made of on it, thinly, and the stores take it', async () => {
     const { wildSpoils } = await import('../src/world/frontline/wild/spoils.ts'), { mulberry32, ENEMIES } = m.s, rng = mulberry32(3);
-    const of = (id: string, level = 14): Record<string, number> => { const sum: Record<string, number> = {}; for (let i = 0; i < 400; i++) for (const [g, n] of Object.entries(wildSpoils({ def: ENEMIES[`front:wild_${id}` as never], level, credit: new Set([1]), move: { x: -800, z: 200 } } as never, rng))) sum[g] = (sum[g] ?? 0) + n / 400; return sum; };
+    const of = (id: string, /** 130 of power: the second step of stuff begins at 126 (gear/materials.ts). */ level = 15): Record<string, number> => { const sum: Record<string, number> = {}; for (let i = 0; i < 400; i++) for (const [g, n] of Object.entries(wildSpoils({ def: ENEMIES[`front:wild_${id}` as never], level, credit: new Set([1]), move: { x: -800, z: 200 } } as never, rng))) sum[g] = (sum[g] ?? 0) + n / 400; return sum; };
     const goat = of('tide_goat'); expect(goat.game_meat).toBeGreaterThan(0.4); expect(goat.game_meat).toBeLessThan(1.2); expect(goat.beast_bone).toBeGreaterThan(0.1);
     expect(Object.keys(of('grass_widow'))).toEqual([m.f.frontMaterial('fibre', 1, 'f_longgrass').id]); expect(of('good_wood')[m.f.frontMaterial('timber', 1, 'f_longgrass').id]).toBeGreaterThan(2.5);
     expect(m.f.asGood('game_meat', undefined)).toEqual({ good: 'grain', pieces: 3 }); expect(m.f.asGood('camp_roast', undefined)).toBeNull();

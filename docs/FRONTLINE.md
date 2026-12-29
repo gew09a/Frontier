@@ -223,9 +223,27 @@ Rules, held by `server/test/frontLearning.test.ts`: every ability of a class is 
 
 How it goes without commands: the outer camps of a node fall, its captain comes out, he falls, F at the banner ground, three waves; then wagons are loaded in the nearest yard of ours, roll along the road, and unpack.
 
-**What a thing holds** (`gear/grown.ts`): every thing begins as the crude one the camp hands out for its place, which holds power and health and nothing else, and each strength above that only adds, by its cut and by the stuff on the way up (`ladderOf`). So nothing made or found takes a number away from whoever wore the crude one, nor from whoever wore the same thing of plainer stuff; `frontGear.test.ts` holds every pattern, cut and stuff to it. What the page says of a thing comes in this order (`gear/gain.ts`, `ui/logic/gain.ts`): "Strength 14, was 12", what one would notice in a fight, and the small numbers last. Things from before are brought up to it when their owner comes in (`gearOfToday`). Look at the windows without a server: `/ui-preview.html?world=frontline&scene=frontbench&pick=smith:ring`, `frontbag`, `frontloot`.
+**What a thing holds** (`gear/grown.ts`): every thing begins as the crude one the camp hands out for its place, which holds power and health and nothing else, and each strength above that only adds, by its cut and by the stuff on the way up (`ladderOf`). So nothing made or found takes a number away from whoever wore the crude one, nor from whoever wore the same thing of plainer stuff; `frontGear.test.ts` holds every pattern, cut and stuff to it. What the page says of a thing comes in this order (`gear/gain.ts`, `ui/logic/gain.ts`): "Power 120, was 100", what one would notice in a fight, and the small numbers last. Things from before are brought up to it when their owner comes in (`gearOfToday`). Look at the windows without a server: `/ui-preview.html?world=frontline&scene=frontbench&pick=smith:ring`, `frontbag`, `frontloot`.
 
-Strength comes from gear, not from experience: everybody has the same body, and the number beside a name (12 to 19) is what he wears. What one can do is learned one by one ("What one learns").
+## Power, and what it takes to have some
+
+There is no level, rank or experience here; what one can do is learned one by one ("What one learns"). **Power** is what somebody wears, all sixteen places together: 100 the camp's crude kit, 170 the best there is. Inside the engine it is still a strength of 12 to 19 (`powerOf`, `strengthFor` in `size.ts`); `p.level` and a spawn's `level` are that strength, to a tenth. No text and no window shows it: whatever stands beside a name goes through `shownLevel` on the page. What the old world calls Power, the stat, is called Force here.
+
+| | where |
+|---|---|
+| Who has how much, by kind of place and how deep in the land; whoever commands has more | `POWER_AT`, `LORD_MORE`, `powerAt` in `gear/power.ts`. A land may say otherwise (`LandDef.power`), a place too (`NodeDef.power`), a country says it of whatever lives there (`CountryDef.power`) |
+| What lies between two | `GAP`: for every 10 of power 11 % less done and 11 % more taken, no more than 45. Only between people and whoever fights them, worked out in `sim/combat/damage.ts`; soldiers and healing know nothing of it |
+| How somebody stands to me: seven steps, each with a colour and a sign (arrows, a skull) | `STANDS`, `standsTo`; drawn by `ui/parts/rating.ts`, `css/power.css`. Look: `/ui-preview.html?world=frontline&scene=frontpower&target=5` |
+| What everybody who fights us is worth on top of how he was drawn up | `worth.ts`, one place for all tables of enemies (`data/enemies.ts` applies it). Nobody grows any more with each one who strikes him |
+| Whoever commands is made for a size of group | `lordScale` in `foes.ts` |
+
+**What gear can do and what it cannot** says `WORLD=frontline npx tsx tests/bots/frontPower.ts 24` (`crude`, `own`, `party`); `server/test/frontPower.test.ts` holds it. Crude: a beast is prey, a scout is close, a soldier of a post is a loss. In gear of their own power one is a fight, two are what one is a match for at best, a squad never. A group in gear 20 below loses where one 20 above hardly notices.
+
+**The pace of gear** stands in `gear/pace.ts`, all of it: how many times a pattern's bill it takes at each step, a little of the rarest from the third step on, what a vein gives and when it is there again, how often a beast's hide is whole, what theirs have on them, how long a thing lasts. Finished things are found about once in ten hours; what one wears is made. `WORLD=frontline npx tsx tests/bots/frontPace.ts` reckons the hours: a first weapon in about half an hour, a plain outfit (118) in 6, 130 in 15, 150 in 40; a tenth to a fifth of what comes in goes into keeping what one has.
+
+*What that stands on.* Counted: the bills, the veins as they lie (`gear/spots.ts`), the drops. Measured with bots: 200 to 240 beasts an hour in the new country. **Taken for granted, and played by nobody:** what an hour is spent on (40 % gathering, 15 % hunting, 15 % fighting theirs, the rest roads and talk), 80 of theirs an hour, two and a half pieces of the rarest an hour, how much of the time among the veins something bites. All of these are in `HOUR` in that file. After a new land, or once somebody has been seen playing: change them there, run it, set `pace.ts` by it.
+
+**The first thing to make** is a weapon of oak and iron, for every class: the smith's quest asks for as much as the hungriest of them takes, both lie round the portal, and the bench opens at whatever does one the most good of what one has. What one is short of says there where it lies.
 
 ## Lands, and one front through all of them
 
@@ -283,7 +301,7 @@ Never change the id of a land, a node or a country, or the order of a land's nod
 
 ## Marks, and what land is good for
 
-Strength is gear and ends at 19. What people look for beyond that are **marks**: seventeen of them, one to a piece, in `shared/src/frontline/gear/marks/`.
+Power is gear and ends at 170. What people look for beyond that are **marks**: seventeen of them, one to a piece, in `shared/src/frontline/gear/marks/`.
 
 | | where |
 |---|---|
@@ -295,7 +313,7 @@ Strength is gear and ends at 19. What people look for beyond that are **marks**:
 
 **None of them makes anybody stronger**, for the band of 40 to 50 % is for everything together. `WORLD=frontline npx tsx tests/bots/frontMarks.ts` lets somebody fight until he falls, with and without each, in four different fights. Best gear is 1.445 of the crude kit; with the strongest three marks (of all 105 trios, each class) at most 1.48 on average and 1.59 in the fight they suit. A lining halves one kind of harm for a third less harm done: in a fight of nothing else it is worth 1.05 to 1.07 alone, 0.8 everywhere else, so one changes into it; it is made for whoever holds a shield or heals. `packages/server/test/frontMarks.test.ts` holds them to it. **A further mark** is an entry in `list.ts` and one in `stuff.ts`, and a sign in `client/src/render/vfx/data/skills/marks.ts`.
 
-**What land is good for** (`gear/shares.ts`): every place of ours puts four pieces a day by, of what it lives on, for whoever has done something for it within the week (`gear/worked.ts`: a deed of the war there, a quest of its people, trouble or a hall beside it), taken at any bench (Trades, Stores). A share is to make things of: it can be neither handed over nor sold (`InventoryState.kept`; whoever builds another way of giving asks `freeOf` in `shared/src/barter.ts`); what is made of it can. **What wears out:** a made piece lasts six hours of fighting. Measured (`tests/bots/frontUpkeep.ts`): of an hour in which people take a place, 7 to 12 minutes are fighting for each of them; the dead have 20 to 45 pieces an hour on them for him. With a quarter of the time in a fight, three places keep a person in everyday gear.
+**What land is good for** (`gear/shares.ts`): every place of ours puts eight pieces a day by (`PACE.share`), of what it lives on, for whoever has done something for it within the week (`gear/worked.ts`: a deed of the war there, a quest of its people, trouble or a hall beside it), taken at any bench (Trades, Stores). A share is to make things of: it can be neither handed over nor sold (`InventoryState.kept`; whoever builds another way of giving asks `freeOf` in `shared/src/barter.ts`); what is made of it can. **What wears out:** a made piece lasts 8 hours of fighting at the first step, 14, 24 and 40 at the next ones (`PACE.lastsH`). Measured (`tests/bots/frontUpkeep.ts`): of an hour in which people take a place, 7 to 12 minutes are fighting for each of them; the dead have 20 to 45 pieces an hour on them for him. With a quarter of the time in a fight, three places keep a person in everyday gear.
 
 ## Trouble behind the lines
 
@@ -373,7 +391,7 @@ The plain master (`plain.ts`) is rules, no language model: he proposes when aske
 | Ward in the gate | A town has one, any other when it is ready for a siege. While it hangs, whoever commands stays inside. Several voices speak it down, soldiers who march along among them, and they come out at whoever speaks | `shared/frontline/ward.ts`, `war/ward.ts`, `gear/chorus.ts` |
 | A lost wagon | Lies there with part of its load; raiders run home with the rest, and whoever catches one has it back | `war/wreck.ts` |
 
-Whoever commands a place is as tough as those who have come for him (`lordScale` in `foes.ts`). Whoever is out for something (`FrontWar.foes`) is kept awake by the war itself.
+Whoever commands a place is made for a size of group (`lordScale` in `foes.ts`). Whoever is out for something (`FrontWar.foes`) is kept awake by the war itself.
 
 **For one or two** (`server/.../war/people.ts`): while no more than that are about, a camp from the third ring on is taken pair by pair: no heavy one beside a shooter (`FEW` in `alert.ts`), and a pair minds its own business until somebody is within ten metres (`ear`); in a main place the lord has only his right hand beside him, the others stand apart. Alone one has to see to the halls first: with all three at work nobody of the bots took Windgate or the High Seat alone, with them quiet warrior, mage and ranger take both in 5 or 6 of 6. A hint and the map say which hall helps a place.
 
