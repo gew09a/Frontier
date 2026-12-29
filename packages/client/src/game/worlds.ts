@@ -32,6 +32,7 @@ export const hasSecond = (): Promise<boolean> => (there ??= fetch('/api/config',
 const LINE: Readonly<Record<WorldId, string>> = { aldermark: WORLDS.aldermark.blurb, frontline: WORLDS.frontline.blurb };
 /** Two clear choices, for the top of the start screen. Nothing at all where there is only one world. */
 export function createWorldChoice(parent: Element): HTMLElement {
+  document.documentElement.dataset.world = WORLD.id;
   const el = div('worlds', parent); el.setAttribute('role', 'radiogroup'); el.setAttribute('aria-label', 'Which world'); el.hidden = true;
   for (const id of Object.keys(WORLDS) as WorldId[]) {
     const on = id === WORLD.id, b = h('button', `worlds__one worlds__one--${id} ${on ? 'is-on' : ''}`, el, { type: 'button', role: 'radio', 'aria-checked': String(on) });
