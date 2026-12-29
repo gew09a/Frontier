@@ -14,7 +14,7 @@ import { squadsHome, tellSquad, tendSquads } from './horn.ts';
 import { frontLife, frontSpawn, tendSite } from './people.ts';
 import { atTheBanner, fightsOnTheRoad, rollOn, tendRoad, tendStragglers } from './road.ts';
 import { runSoldiers } from './soldiers.ts';
-import { lendHand, setWar, warIn, type FrontWar, type Site } from './state.ts';
+import { ON_NEWS, lendHand, setWar, warIn, type FrontWar, type Site } from './state.ts';
 import { changeOf, warFrom } from './save.ts';
 import { sayNews, tellAll, tellNews } from './tell.ts';
 
@@ -45,6 +45,7 @@ function take(f: FrontWar, war: War, news: readonly News[]): void {
   f.war = war;
   if (!news.length) return;
   sayNews(f, news);
+  for (const hear of ON_NEWS) hear(f, news);
   if (news.some((n) => n.t === 'land')) layAhead(f, false);
   for (const n of news) { reward(f, n); const line = f.save ? say(f.plan, n) : null; if (line && line.loud !== 'near') f.history.push({ node: 'node' in n ? n.node : null, kind: n.t, text: line.text }); }
   f.saveAt = Math.min(f.saveAt, f.zone.now + 500);

@@ -1,5 +1,5 @@
 import { hashString, type ServerMsg } from '@frontier/shared';
-import type { FrontPlan, NodeId, NodeLayout, War, WireNode } from '@frontier/shared/frontline';
+import type { FrontPlan, News, NodeId, NodeLayout, War, WireNode } from '@frontier/shared/frontline';
 import type { NpcEntity } from '../../../sim/entities.ts';
 import type { FrontChange } from '../types.ts';
 import type { Zone } from '../../../sim/zone.ts';
@@ -8,7 +8,7 @@ import type { Zone } from '../../../sim/zone.ts';
 export interface FrontWar {
   zone: Zone; plan: FrontPlan; war: War;
   tell(msg: ServerMsg): void; save: ((w: War) => void) | null;
-  /** What other parts want to have saved with it. */ also: (() => Pick<FrontChange, 'trouble' | 'caches'>)[];
+  /** What other parts want to have saved with it. */ also: (() => Pick<FrontChange, 'trouble' | 'caches' | 'council' | 'orders'>)[];
   /** Dev: the war's clock runs so many times as fast. */ fast: number;
   lastAt: number; stepAt: number; saveAt: number; sendAt: number;
   sites: Map<NodeId, Site>;
@@ -56,6 +56,9 @@ export type Role = { job: 'banner' | 'soldier' | 'folk' | 'stores' | 'wagon' | '
 const roles = new WeakMap<NpcEntity, Role>();
 export const roleOf = (e: NpcEntity): Role | undefined => roles.get(e);
 export const giveRole = (e: NpcEntity, r: Role): NpcEntity => { roles.set(e, r); return e; };
+
+/** What has happened, for whoever wants to act on it besides the war. */
+export const ON_NEWS: ((f: FrontWar, news: readonly News[]) => void)[] = [];
 
 const wars = new WeakMap<Zone, FrontWar>();
 export const warIn = (zone: Zone): FrontWar | undefined => wars.get(zone);

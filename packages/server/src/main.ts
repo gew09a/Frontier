@@ -5,7 +5,7 @@ import { MigrationError } from './db/migrate.ts';
 import { StoppedWaiting } from './db/ownership.ts';
 import { DRAIN_MS, startServer } from './server.ts';
 import { AT_HOME, WORLD } from '@frontier/shared';
-import { startSecondWorld, type SecondWorld, type Up } from './neighbour.ts';
+import { startSecondWorld, type Question, type Reply, type SecondWorld, type Up } from './neighbour.ts';
 
 const BANNER = `
   ############################################################
@@ -50,6 +50,7 @@ async function main(): Promise<void> {
   }, config.ephemeral);
   const server = await starting;
   if (!AT_HOME) process.send?.({ listening: server.port } satisfies Up);
+  if (!AT_HOME && process.send) process.on('message', (m: Partial<Question> | string) => { if (typeof m === 'object' && typeof m.ask === 'number') process.send!({ answer: m.ask, council: server.council(m.council) } satisfies Reply); });
   // Said in other words where another server started us: whoever looks for the address of the game shall not find this one.
   if (!AT_HOME && process.send) console.log(`${tag} up, behind the first server (port ${server.port}), ${config.ephemeral ? 'saving nothing' : 'saving to the database'}`);
   else console.log(`${tag} listening on http://${config.host}:${server.port} (ws at /ws), dev commands ${config.devCommands ? 'on' : 'off'}, ${config.ephemeral ? 'saving nothing' : 'saving to the database'}`);

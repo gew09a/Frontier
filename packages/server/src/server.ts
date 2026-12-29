@@ -19,6 +19,9 @@ import { addFrameLog } from './http/frameLog.ts';
 import { ApiError, RENEWING, UNAVAILABLE } from './http/errors.ts';
 import { waitingRoom } from './http/renewal.ts';
 import { besideUs, type Neighbour } from './http/neighbour.ts';
+import { councilAskSchema } from '@frontier/shared/frontline/orders';
+import { askCouncil, type CouncilAnswer } from './world/frontline/master/desk.ts';
+import { cabinetIn } from './world/frontline/master/state.ts';
 import { createRouter, sendError, sendJson } from './http/router.ts';
 import { serveStatic } from './http/static.ts';
 import { WHOLE_WORLD, verdict, watchSlowness } from './net/slowness.ts';
@@ -78,6 +81,8 @@ export interface RunningServer {
   stats(): { duration: LoopStats; interval: LoopStats; skippedTicks: number };
   /** Saves everyone, disconnects them and stops. Resolves to the characters whose last changes could not be saved. */
   close(): Promise<string[]>;
+  /** The game master of the war, in the world that has one (world/frontline/master). `question`: whatever has come in; it is checked here. */
+  council(question: unknown): CouncilAnswer;
 }
 
 const ERROR_LOG_EVERY_MS = 5000;
@@ -260,7 +265,9 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     sendJson(res, h.ok ? 200 : 503, { ...h, interval: { mean, p95 }, machine: { work: r(m.now), best: r(m.best), times: r(m.times), kept: r(m.kept), collector: r(m.collector) } });
   });
   addFrameLog(router, { file: config.frameLog, trustProxy: config.trustProxy, server: () => { const h = health(); return { tick: h.tickMs, online: h.players }; } });
+  const council = (question: unknown): CouncilAnswer => { const ask = councilAskSchema.safeParse(question), k = cabinetIn(world.startZone); return !k ? { ok: false, reason: 'Nobody makes war in this world.' } : !ask.success ? { ok: false, reason: ask.error.issues[0]?.message ?? 'That is no question.' } : askCouncil(k, ask.data); };
   addAdminRoutes(router, {
+    council: AT_HOME ? opts.neighbour?.ask ? (q) => opts.neighbour!.ask!(q) : null : (q) => Promise.resolve(council(q)),
     token: usableAdminToken(config, log), persistence, control: createWorldControl({ world, dayMs: config.dayMs, health }), dm,
     trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale, accepting: () => closing === undefined, log,
   });
@@ -334,6 +341,6 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
     port: (http.address() as AddressInfo).port,
     world,
     stats: () => ({ duration: loop.duration(), interval: loop.interval(), skippedTicks: loop.skipped }),
-    close: () => close(),
+    close: () => close(), council,
   };
 }

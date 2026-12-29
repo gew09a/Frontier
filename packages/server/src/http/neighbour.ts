@@ -1,5 +1,7 @@
 import { request, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { connect, type Socket } from 'node:net';
+import type { CouncilAsk } from '@frontier/shared/frontline/orders';
+import type { CouncilAnswer } from '../world/frontline/master/desk.ts';
 import { ApiError } from './errors.ts';
 
 /**
@@ -7,7 +9,7 @@ import { ApiError } from './errors.ts';
  * `/<world>/ws`. So one address and one port are enough for both, and nobody outside has to know. Nothing is looked into here:
  * what comes in goes on as it is, with the name of whoever it comes from, and the other one checks it as if it stood alone.
  */
-export interface Neighbour { /** Its name in the address. */ world: string; /** Null: it is not there at the moment. */ port(): number | null }
+export interface Neighbour { /** Its name in the address. */ world: string; /** Null: it is not there at the moment. */ port(): number | null; /** Its game master, for this server's desk. */ ask?(question: CouncilAsk): Promise<CouncilAnswer> }
 const HOST = '127.0.0.1', ASLEEP = 'The other world is not there right now. Try again in a moment.';
 
 /** Says whether it was for next door. */
