@@ -6,8 +6,11 @@ const APART_M = 13, PER_MAN_M = 0.6, FLAT = 0.42;
 export interface SquadSpot { x: number; z: number; yaw: number }
 /** Sizes of the squads that `men` make: as even as it goes, never fewer than the least. */
 export function squadsOf(men: number, [least, most]: readonly [number, number]): number[] { if (men < 1) return []; const n = Math.max(1, Math.round(men / ((least + most) / 2))), out = Array.from({ length: n }, (_, i) => Math.floor(men / n) + (i < men % n ? 1 : 0)); return out; }
-/** Which squad somebody is in by his number, and the how manieth of it. */
-export function inSquad(sizes: readonly number[], k: number): { squad: number; at: number } { let squad = 0, at = k; while (squad < sizes.length - 1 && at >= sizes[squad]!) at -= sizes[squad++]!; return { squad, at }; }
+/** Which squad somebody is in by his number, and the how manieth of it. Whoever has come later has a number beyond all of them: they fill squad after squad, or the last one would be all of the town. */
+export function inSquad(sizes: readonly number[], k: number): { squad: number; at: number } {
+  const all = sizes.reduce((n, m) => n + m, 0); let squad = 0, at = all > 0 ? k % all : k; while (squad < sizes.length - 1 && at >= sizes[squad]!) at -= sizes[squad++]!;
+  return { squad, at };
+}
 
 const stands = (zone: Zone, x: number, z: number, h: number): boolean => { const at = resolveCollisions(zone.collision, x, z, 0.9); return Math.hypot(at.x - x, at.z - z) < 0.4 && contSlope(x, z, 3) < FLAT && !waterAt(x, z) && Math.abs(zone.collision.height(x, z) - h) < 9; };
 /** Room for `n` squads round there, out from the middle in a spiral and apart from each other and from `taken`; the last resort is a little closer together. They look at `from`, where we come from. */
