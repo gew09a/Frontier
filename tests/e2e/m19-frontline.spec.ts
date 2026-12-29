@@ -51,9 +51,9 @@ test('the second world: chosen, walked, kept, and the first one knows nothing of
   await travel(page, old!.x - 1.5, old!.z + 1);
   await approach(page, 'folk_farmer', 'Old Harbin');
   await page.keyboard.press('KeyF');
-  await expect(page.getByText('Looks at the Portal')).toBeVisible();
+  await expect(page.locator('.offers__place', { hasText: 'Looks at the Portal' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByText('Looks at the Portal')).toBeHidden();
+  await expect(page.locator('.offers__place', { hasText: 'Looks at the Portal' })).toBeHidden();
 
   await page.keyboard.down('KeyW');
   await expect.poll(async () => { const now = await read(page, (d) => ({ x: d.player!.x, z: d.player!.z })); return Math.hypot(now.x - first.x, now.z - first.z); }, { timeout: 60_000 }).toBeGreaterThan(3);

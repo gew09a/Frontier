@@ -1,5 +1,5 @@
 import {
-  AREAS, BOOKS, CONTINENT_BOUNDS, CONTINENT_CLIMB, DEEP, FOOTPRINTS, SPOTS, VALE_BOUNDS, VALE_CLIMB, VALE_ROADS, WALL, wallIn, WATER_KINDS, areaAt, brookAt, contRoads, edgeAt, holdOn, lakeAt, planOf, theLand, troddenOf, valeHeight, valeLanes, valeStanding, wondersOf,
+  isHere, AREAS, BOOKS, CONTINENT_BOUNDS, CONTINENT_CLIMB, DEEP, FOOTPRINTS, SPOTS, VALE_BOUNDS, VALE_CLIMB, VALE_ROADS, WALL, wallIn, WATER_KINDS, areaAt, brookAt, contRoads, edgeAt, holdOn, lakeAt, planOf, theLand, troddenOf, valeHeight, valeLanes, valeStanding, wondersOf,
   type Bounds, type GroundSamples, type RegionPlan, type RoadLine, type Structure,
 } from '@frontier/shared';
 import { CELLS, createPasses, type Passes } from './passes.ts';
@@ -120,7 +120,7 @@ export function aldermarkGround(): Ground {
     look(x, z, high, wet) { seen.height = high; theLand().sampleGrid!(x, z, 8, BLOCK + 2, seen); for (let i = 0; i < n; i++) { const k = seen.waterKind![i]!; wet[i] = k ? (WATER_KINDS[k] === 'lava' ? Infinity : seen.waterLevel![i]! - high[i]!) : 0; } },
     wanted(x0, z0, x1, z1) {
       if (!begun) { begun = true; return ways(contRoads()); }
-      const next = BOOKS.find((b) => !done.has(b.id) && [...planOf(b.id)!.places.values()].some(({ outline: o }) => o.x > x0 - o.r && o.x < x1 + o.r && o.z > z0 - o.r && o.z < z1 + o.r)); if (!next) return null; done.add(next.id); return country(planOf(next.id)!);
+      const next = BOOKS.find((b) => isHere(b.id) && !done.has(b.id) && [...planOf(b.id)!.places.values()].some(({ outline: o }) => o.x > x0 - o.r && o.x < x1 + o.r && o.z > z0 - o.r && o.z < z1 + o.r)); if (!next) return null; done.add(next.id); return country(planOf(next.id)!);
     },
   });
   function* ways(roads: readonly RoadLine[]): Generator<void> {

@@ -13,7 +13,7 @@ export interface FrontPerson extends Spot { readonly key: string; readonly look:
 export interface FrontPost extends Spot { readonly key: string; readonly at: 'gate' | 'banner' | 'tower' | 'fire' | 'yard' | 'round'; /** Back and forth along this. */ readonly route?: readonly { readonly x: number; readonly z: number }[] }
 /** `camp`: number of the outer camp, or the captain's. The first ones are there at any alert; `from`: only from this step on (0 scouts, 1 militia, 2 warband, 3 siege). */
 export interface FrontFoe extends Spot {
-  readonly key: string; readonly camp: number | 'captain'; readonly role: 'foot' | 'shot' | 'heavy' | 'caster' | 'beast' | 'captain' | 'folk' | 'levy' | 'dog'; readonly roam: number; readonly from: 0 | 1 | 2 | 3;
+  readonly key: string; readonly camp: number | 'captain'; readonly role: 'foot' | 'shot' | 'heavy' | 'caster' | 'beast' | 'captain' | 'folk' | 'levy' | 'dog' | 'lead'; readonly roam: number; readonly from: 0 | 1 | 2 | 3;
   /** Only at these steps of alarm, first and last, whatever `from` says. */ readonly steps?: readonly [Ready, Ready];
   /** Those with the same number help each other; left out: all of the captain's do. */ readonly pair?: number;
   /** Starts nothing, but has an axe within reach. */ readonly mild?: true;
@@ -31,5 +31,6 @@ export interface NodeLayout {
 /** What the state of a node does not say. */
 export interface LayoutMore {
   /** Outer camps that have fallen, by number. Left out: the first ones, as many as `weak` says. */ fallen?: readonly number[];
+  /** Parts of a war camp before the walls; they are numbered after the outer camps, for `fallen` too. */ parts?: number;
   /** 0 to 1 while wagons for somebody else's node are loaded in the yard here; left out or null: nobody loads. */ loading?: number | null;
 }

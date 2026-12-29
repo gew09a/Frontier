@@ -1,0 +1,67 @@
+import { CAMP_FOLK } from '../../camp.ts';
+import type { PersonRow } from '../people.ts';
+import { BELLOWS, BOUGH, BRIDGE, MEADOW, STAIR, THRESHOLD } from './nodes.ts';
+
+/** Who has a name on the Far Shore. Those before the portal stand in camp.ts; here is what they say later on, and everybody who comes after them. */
+const LATER: Readonly<Record<string, PersonRow['after']>> = {
+  'front:captain': [
+    { tale: 'tale:shore:muster', lines: ['Behind you is nothing. I have looked. So we go that way.', 'I had a speech for this morning. Then I saw who was left to hear it, and I said: tents over there.'] },
+    { tale: 'tale:shore:wagon', lines: ['Gull Stair. One rock with a view, and we are a country again. A small one. You can see all of it from the horse.', 'They will want it back. I would think less of them if they did not.'] },
+  ],
+  'front:smith': [{ tale: 'tale:shore:first', lines: ['Still holding? Then I was sober when I showed you.', 'Bring me iron and I will bring you something sharp. You know where the bench is, nobody has stolen it yet.'] }],
+  'front:scout': [{ tale: 'tale:shore:rook', lines: ['Did he look like a bush? He has been practising that since he was six.', 'East there are tents in high grass. I went close enough to smell what they cook. I went back a second time for that.'] }],
+};
+const camp: PersonRow[] = CAMP_FOLK.map(({ id, name, title, look, lines, x, z, yaw }) => ({ id, name, title, look, lines, node: THRESHOLD, at: { x, z, yaw }, ...((id as string) === 'front:captain' ? { leads: true as const } : {}), ...((id as string) === 'front:widower' ? { seen: { not: ['tale:shore:goat'] } } : {}), ...(LATER[id] ? { after: LATER[id]! } : {}) }));
+
+export const SHORE_PEOPLE: readonly PersonRow[] = [
+  ...camp,
+  // ── Gull Stair ──
+  { id: 'shore:rook', name: 'Rook', title: 'Looks Like a Bush', look: 'folk_trapper', node: STAIR, at: 'banner', scout: true,
+    lines: ['Get down. You stand like a flagpole.', 'They sing in the evening. It is not bad. It is about people like us, I think.'],
+    after: [{ tale: 'tale:shore:orsk', lines: ['I can stand upright here. My back has opinions about it.', 'Nice view. You can see everything that is going to come and kill us.'] }] },
+  { id: 'shore:marn', name: 'Marn Askew', title: 'Runs Gull Stair Since She Got Here', look: 'folk_reeve', node: STAIR, at: 'board', leads: true,
+    lines: ['I asked for a place with a view. I should have asked what of.', 'Forty people, nine tents, one spoon. We are drawing up a list for the spoon.', 'If you hear a horn, it is either supper or them. We are working on two different horns.'] },
+  { id: 'shore:dob', name: 'Dob Tarrow', title: 'Breaks Stone', look: 'folk_miner', node: STAIR, at: 'workshop',
+    lines: ['Good stone. It splits where you ask it to. That is more than I can say for my family.', 'The big horns up there are hollow. I put my head in one. Do not put your head in one.'] },
+  { id: 'shore:sparr', name: 'Widow Sparr', title: 'Gulls\' Eggs, Mostly', look: 'folk_farmwife', node: STAIR, at: 'shrine',
+    lines: ['Eggs. You can have them boiled, or you can have them raw and be sorry.', 'My husband went back for the clock. I have stopped being angry about it. It was a good clock.'] },
+  // ── Red Meadow ──
+  { id: 'shore:wil', name: 'Long Wil', title: 'Too Tall for This', look: 'folk_warden', node: MEADOW, at: 'banner', scout: true,
+    lines: ['Everybody else gets to lie down behind something. I get to lie down behind everything, in turn.', 'Red. All of it. I asked one of the cows, and she was red as well.'] },
+  { id: 'shore:nessa', name: 'Nessa Coyle', title: 'Tanner, and Whatever Else', look: 'folk_farmwife', node: MEADOW, at: 'board', leads: true,
+    lines: ['Stand over there. No, further. I am used to it, and you are not.', 'Give me hide and salt, and I will give you boots. Give me hide and no salt, and I will give you something that remembers being alive.'] },
+  { id: 'shore:amery', name: 'Brother Amery', title: 'Buries Both Sides', look: 'folk_monk', node: MEADOW, at: 'shrine',
+    lines: ['They put them sitting up. We put them lying down. I have started asking, but nobody answers.', 'I do not say much. They have heard most of it.'] },
+  { id: 'shore:orrin', name: 'Hob Orrin', title: 'Drover without a Herd', look: 'folk_farmer', node: MEADOW, at: 'workshop',
+    lines: ['Two hundred head I had. They would not go into it. They stood there and looked at me, and I went.', 'I whistle in the evening. You never know.'] },
+  // ── The Bellows ──
+  { id: 'shore:ash', name: 'Ash Merrin', title: 'Singed', look: 'folk_huntress', node: BELLOWS, at: 'banner', scout: true,
+    lines: ['If it hisses, it is about to. If it stops hissing, it is now.', 'I have been warm for three days. I cannot tell you how much I dislike it.'] },
+  { id: 'shore:gudrun', name: 'Gudrun Pell', title: 'Has a Forge at Last', look: 'folk_armorer', node: BELLOWS, at: 'workshop', leads: true,
+    lines: ['Listen to that. The ground breathes in, the ground breathes out. I have had husbands who did it worse.', 'Bring me ore. I have run out of things that were already something else.'] },
+  { id: 'shore:vetch', name: 'Corporal Vetch', title: 'Counts the Men, Then the Fires', look: 'folk_corporal', node: BELLOWS, at: 'board',
+    lines: ['One of the fires moved. I have written it down as a man, to be on the safe side.', 'Eleven men, eighty-seven fires. I keep hoping it will turn round.'] },
+  { id: 'shore:tib', name: 'Tib', title: 'Carries the Water', look: 'folk_child', node: BELLOWS, at: 'shrine',
+    lines: ['I carry it there and then it is steam. Nobody told me about the steam.', 'I am nine. I was eight on the other side. It is because we went through at my birthday.'] },
+  // ── Underbough ──
+  { id: 'shore:perrin', name: 'Perrin Loe', title: 'Has Lost the Sky', look: 'folk_trapper', node: BOUGH, at: 'banner', scout: true,
+    lines: ['There is a bird in there that says my name. I have not told anybody my name.', 'Out here is good. Out here has an up.'] },
+  { id: 'shore:wat', name: 'Wat Hollin', title: 'Feller, in Theory', look: 'folk_miner', node: BOUGH, at: 'workshop', leads: true,
+    lines: ['We have made a start. You can put your hand in it. The start, I mean. Up to here.', 'If one of them comes down, it comes down on everybody. We are giving it some thought.'] },
+  { id: 'shore:bryony', name: 'Aunt Bryony', title: 'Talks to the Trees, Loudly', look: 'folk_farmwife', node: BOUGH, at: 'shrine',
+    lines: ['I tell them what is going to happen to them. It is only fair. I would want to know.', 'That one leans. It did not lean yesterday. I said something about its bark.'] },
+  { id: 'shore:sela', name: 'Sela Dray', title: 'Hunter', look: 'folk_huntress', node: BOUGH, at: 'board',
+    lines: ['Everything in there is quiet, and then it is on your back. I respect that. I also shoot it.', 'No tracks. Nothing that lives in there ever comes down far enough to leave one.'] },
+  // ── Longbridge ──
+  { id: 'shore:finn', name: 'Finn Ottery', title: 'Wet to the Hip', look: 'folk_fisher', node: BRIDGE, at: 'banner', scout: true,
+    lines: ['Cold? No. I stopped being cold yesterday. Now I am mostly river.', 'There is a pike in here as long as I am. We have an understanding.'] },
+  { id: 'shore:osric', name: 'Osric Tull', title: 'Takes the Toll Now', look: 'folk_reeve', node: BRIDGE, at: 'board', leads: true,
+    lines: ['Nobody pays. But everybody signs. I like to know who has been across me.', 'A bridge is a very simple thing. People come to it from both sides and expect to be let past.'] },
+  { id: 'shore:maud', name: 'Maud Tull', title: 'Miller', look: 'folk_innkeeper', node: BRIDGE, at: 'workshop',
+    lines: ['Bread. Real bread. I put the first loaf on the table and nobody would cut it. We all just stood there.', 'My brother has a bridge now. God help everybody on either side of it.'] },
+  { id: 'shore:ilse', name: 'Ilse Harbin', title: 'Is Keeping Somebody a Place', look: 'folk_grocer', node: BRIDGE, at: 'yard',
+    lines: ['That chair is taken. No, you cannot sit on it for a moment. It is taken.', 'I said to him, stay close. He said, I am close. He was talking to the goat.'],
+    after: [{ tale: 'tale:shore:goat', lines: ['He is asleep in the chair. The goat is asleep on him. I have stopped talking so as not to wake them. It is very hard.', 'All that time I kept that chair. He sat down in it and said it was a bit low.'] }] },
+  { id: 'shore:harbin', name: 'Old Harbin', title: 'Has a Cushion', look: 'folk_farmer', node: BRIDGE, at: 'yard', shift: [1.8, 0.6], seen: { by: ['tale:shore:goat'] },
+    lines: ['It hums here as well, if you put your ear to the bridge. But it is only the river.', 'She has not stopped since I got here. I have not heard a word of it. It is very nice.'] },
+];
