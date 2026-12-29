@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { TaleDef, TaleGoal, WireTale } from '@frontier/shared';
 import type { NodeId } from '@frontier/shared/frontline';
-import type { NpcEntity, PlayerEntity } from '../src/sim/entities.ts';
+import type { EnemyEntity, NpcEntity, PlayerEntity } from '../src/sim/entities.ts';
 import type { World } from '../src/sim/world.ts';
 import type { Zone } from '../src/sim/zone.ts';
 import type { FrontWar } from '../src/world/frontline/war/state.ts';
@@ -117,6 +117,13 @@ function play(g: Game, t: TaleDef): void {
 }
 
 describe('every quest there is', () => {
+  it('leads whoever wants something rare to the camps before a captain, and to him when they are gone', () => {
+    const g = game(), goal = m.s.TALES['tale:shore:keepsake' as keyof typeof m.s.TALES]!.goals[0]! as Parameters<typeof m.f.placeOfWar>[0], lead = () => m.f.placeOfWar(goal, m.f.frontNow(), g.f.plan.portal)!;
+    const near = [...g.f.plan.nodes].filter((n) => n.lord).sort((a, b) => Math.hypot(a.captain.x - g.f.plan.portal.x, a.captain.z - g.f.plan.portal.z) - Math.hypot(b.captain.x - g.f.plan.portal.x, b.captain.z - g.f.plan.portal.z))[0]!;
+    expect(near.camps.some((c) => Math.hypot(c.x - lead().x, c.z - lead().z) < 2)).toBe(true);
+    node(g, near.id, 'camps'); expect(Math.hypot(near.captain.x - lead().x, near.captain.z - lead().z)).toBeLessThan(2);
+  });
+
   it('says what it wants, short enough to be read', () => {
     const words = (t: string) => t.split(/\s+/).length, bad: string[] = [];
     for (const t of m.f.FRONT_TALES) {
@@ -244,6 +251,11 @@ describe('the first forty minutes', () => {
     expect(g.f.war.nodes[pages[5]!.front!.node].phase).toBe('front');
   }, 240_000);
 
+  it('Rook gets up when the last camp has fallen: he waits before the place, not behind whoever comes from there', () => {
+    const g = game(), id = 'shore.1' as NodeId, d = m.f.nodeOf(g.f.plan, id), at = () => { const e = m.s.PEOPLE['shore:rook' as keyof typeof m.s.PEOPLE]!; return { far: Math.hypot(e.x - d.x, e.z - d.z), captain: Math.hypot(e.x - d.captain.x, e.z - d.captain.z) }; }, was = at();
+    node(g, id, 'camps'); expect(g.f.war.nodes[id].captain).toBe('out'); expect(at().captain).toBeLessThan(was.captain - 80); expect(at().far).toBeGreaterThan(90); meet(g, 'shore:rook');
+    for (const n of g.f.plan.nodes) if (n.ring > 0) { const u = m.f.gotUp(n.id); expect(Math.hypot(u.x - n.x, u.z - n.z), n.name).toBeGreaterThan(90); expect(m.s.waterAt(u.x, u.z), n.name).toBeFalsy(); }
+  }, 60_000);
   it('whoever comes when the first place is ours already begins with the same two, and is not asked to break its camps', () => {
     const g = game(), pages = m.f.FRONT_TALES.filter((t) => t.page !== undefined);
     node(g, pages[5]!.front!.node, 'phase', 'front');
@@ -297,6 +309,20 @@ describe('what one really does', () => {
     beside(g, men); g.p.inv = { ...g.p.inv, bag: [m.s.rollItem('sword', 13, 'uncommon', m.s.mulberry32(4), 'old_one')] }; m.hands.askedOf(g.zone, g.p, { t: 'front', do: 'spare', npc: men.id, uid: 'old_one' }); g.step(200); expect(ready(g, 'tale:shore:spare')).toBe(true);
     m.tales.setTale(g.p, 'tale:shore:horn', 'active'); g.step(1200); expect(ready(g, 'tale:shore:horn')).toBe(false); m.hands.askedOf(g.zone, g.p, { t: 'front', do: 'horn' } as never); g.step(1200); expect(ready(g, 'tale:shore:horn')).toBe(true);
   }, 240_000);
+
+  it('leads whoever wants hides to beasts that have them on, and on to the next herd when these are gone', () => {
+    const g = game(), id = 'tale:shore:tents', stair = m.f.nodeOf(g.f.plan, 'shore.1' as NodeId), at = () => g.wire(id)!.goals[0]!; ours(g, stair.id, { growth: 1 }); g.to(stair.banner.x + 6, stair.banner.z); m.tales.setTale(g.p, id, 'active'); g.step(1500);
+    const herd = (): EnemyEntity[] => [...g.zone.enemies.values()].filter((e) => e.state !== 'dead' && e.def.id.startsWith('front:wild_') && Math.hypot(e.home.x - at().x, e.home.z - at().z) < 20);
+    const first = { ...at() }; expect(Math.hypot(first.x - stair.x, first.z - stair.z)).toBeLessThan(420);
+    g.to(first.x + 30, first.z); expect(g.until(() => herd().length > 0, 12_000), `nothing lives at ${JSON.stringify(first)}`).toBe(true);
+    for (const e of [...g.zone.enemies.values()]) if (Math.hypot(e.home.x - g.p.move.x, e.home.z - g.p.move.z) < 130) { e.hp = 0; e.state = 'dead'; } g.step(2500);
+    expect(Math.hypot(at().x - first.x, at().z - first.z)).toBeGreaterThan(40);
+  }, 120_000);
+
+  it('asks in every land for what that land has', () => {
+    const own = new Set((['metal', 'timber', 'fibre', 'hide'] as const).flatMap((k) => [0, 1, 2, 3].map((n) => m.f.frontMaterial(k, n, 'f_larder').id as string)));
+    for (const t of Object.values(m.s.TALES)) if (t.id.startsWith('tale:larder:')) for (const goal of t.goals) if (goal.t === 'gather') for (const o of goal.of) expect(own, `${t.id}: ${o}`).toContain(o);
+  });
 
   it('leads to the old beast wherever it is this hour, and into its den when it has gone home', () => {
     const g = game(), id = 'tale:shore:red_crown', who = 'front:old_red_crown', lair = (): { x: number; z: number } | null => m.wild.whereOld(g.zone, who), at = () => g.wire(id)!.goals[0]!;

@@ -7,9 +7,9 @@ import { intern } from '../../interact.ts';
 import { ON_MADE } from '../../crafts/make.ts';
 import { onActivity } from '../../realm/activity.ts';
 import { advance, creditPlaces, findTale, isReady, openGoals, payTale, taleMark } from '../../vale/tales.ts';
-import { NOW_AT } from '../../vale/whereNow.ts';
+import { HERD_AT, NOW_AT } from '../../vale/whereNow.ts';
 import type { FrontPart } from '../settle.ts';
-import { whereOld } from '../gear/wild.ts';
+import { herdFor, whereOld } from '../gear/wild.ts';
 import { ON_HALL } from '../halls/state.ts';
 import { hadCache } from '../incidents/caches.ts';
 import { ON_TROUBLE } from '../incidents/state.ts';
@@ -85,6 +85,8 @@ const isMarked = (p: PlayerEntity): boolean => p.inv.bag.some((o) => o.mark) || 
 // The old beasts are somewhere else every hour, and whoever is sent after one is told where.
 NOW_AT.push((zone, g) => { const at = zone.front && g.t === 'kill' && g.enemies.length === 1 ? whereOld(zone, g.enemies[0]!) : null; return at && { x: at.x, z: at.z, r: LAIR_M }; });
 const LAIR_M = 24;
+// No beast lives in a place of the war, ours or theirs, and that is where every quest for hides would have led.
+HERD_AT.push((zone, of, x, z, beyond) => (zone.front ? herdFor(of, x, z, beyond) : null));
 // What was handed over goes into the stores of the place.
 onActivity(({ zone, tale }) => { const f = warIn(zone), takes = tale.front?.takes; if (f && takes) act(f, { t: 'give', node: tale.front!.node, good: takes.good, n: takes.n }); });
 

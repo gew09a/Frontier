@@ -68,6 +68,9 @@ describe('node 1, with flesh on it', () => {
     expect([...f.foes.values()].filter((r) => r.t === 'raid')).toHaveLength(3); expect(wagon()!.spd).toBe(0);
     for (const [id, r] of [...f.foes]) if (r.t === 'raid') g.slay(g.zone.enemies.get(id)!);
     g.step(3000); expect(wagon()!.spd).toBeGreaterThan(1);
+    // Whoever walks with them is talked to, and nobody talks to an empty road.
+    const said = () => f.carts.get(c().id)!.talk!.n, had = said(); for (let i = 0; i < 36; i++) { g.to(wagon()!.move.x + 4, wagon()!.move.z + 2); g.step(1000); } expect(said() - had).toBeGreaterThan(0); expect(said() - had).toBeLessThan(4);
+    g.to(wagon()!.move.x + 60, wagon()!.move.z); const then = said(); g.step(25_000); expect(said()).toBe(then);
   }, 240_000);
 
   it('is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one\'s', () => {

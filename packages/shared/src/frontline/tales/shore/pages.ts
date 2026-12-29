@@ -61,6 +61,7 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     wait: 'Down to the portal, lend a hand in the yard, and then back up beside the wagons. Beside. Not half a mile ahead.',
     done: 'So this is it. They told me there\'d be a view.\n\nMarn Askew. I run this place. I\'ve been running it since I got down from that wagon. Thank you for the road.',
     cheers: 'You! Tents there! No, there! Away from the edge!',
-    goals: [war('load', STAIR, 'Lend a hand with the loading', 3), war('walk', STAIR, 'Walk the wagons up to Gull Stair', 1, { stage: 1 })],
+    // Five take a bit off the clock that is about as long as one would else stand beside the wagons and wait.
+    goals: [war('load', STAIR, 'Lend a hand with the loading', 5), war('walk', STAIR, 'Walk the wagons up to Gull Stair', 1, { stage: 1 })],
   }),
 ];

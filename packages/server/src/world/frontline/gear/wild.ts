@@ -1,5 +1,6 @@
-import { CELL_M, contRoadDistance, hashString, mulberry32, regionAt, wildGround, wildLevel, type EnemyId, type RegionId } from '@frontier/shared';
+import { CELL_M, ENEMIES, contRoadDistance, hashString, mulberry32, regionAt, wildGround, wildLevel, type EnemyId, type RegionId } from '@frontier/shared';
 import { FRONT_PLAN, OLD_ONES, TOP_STRENGTH, herdAt, spanOf, stageNow, whoIn, wildOf } from '@frontier/shared/frontline';
+import { hideOf } from '@frontier/shared/crafts';
 import { addLife, stir, type CellSpawn } from '../../../sim/regions.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { troubleIn } from '../incidents/state.ts';
@@ -41,16 +42,39 @@ function besides(country: string): readonly (readonly [number, number])[] {
   if (ways.size === 0) for (const w of FRONT_PLAN.ways) for (const p of w.points) { const c = regionAt(p[0], p[1]); if (c !== null) { const l = ways.get(c); if (l) l.push(p); else ways.set(c, [p]); } }
   return ways.get(country) ?? [];
 }
+/** The herd of a cell, as many of it as find room there. */
+function herdIn(cx: number, cz: number): CellSpawn[] {
+  const spawns: CellSpawn[] = [], herd = herdAt(cx, cz, CELL_M, regionAt);
+  herd?.at.forEach((p, i) => {
+    const country: RegionId | null = regionAt(p.x, p.z);
+    if (country !== null && free(p.x, p.z) && (herd.mild || contRoadDistance(p.x, p.z) > KEEP.road)) spawns.push({ key: `herd.${i}`, enemy: herd.enemy, x: p.x, z: p.z, roam: herd.mild ? 9 : 6, level: wildLevel(p.x, p.z, country), respawnMs: BACK_MS, ...(herd.mild ? { mild: true } : {}) });
+  });
+  return spawns;
+}
+/** Every herd stays where it is for good, so each cell is asked once. */
+interface HerdSpot { x: number; z: number; n: number; hide: string }
+const spots = new Map<string, HerdSpot | null>();
+function spotIn(cx: number, cz: number): HerdSpot | null {
+  const key = `${cx},${cz}`, had = spots.get(key); if (had !== undefined) return had;
+  const all = herdIn(cx, cz), a = all[0], hide = a && hideOf(ENEMIES[a.enemy], a.level ?? 12, regionAt(a.x, a.z))?.id, spot = a && hide ? { x: Math.round(a.x), z: Math.round(a.z), n: all.length, hide } : null;
+  spots.set(key, spot); return spot;
+}
+/** The nearest herd with one of these hides on, further away than one sees. A single beast is worth a longer way less than a whole flock is. */
+const HERD_CELLS = 12, FEW_M = 60;
+export function herdFor(of: readonly string[], x: number, z: number, beyond: number): { x: number; z: number; r: number } | null {
+  const cx = Math.floor(x / CELL_M), cz = Math.floor(z / CELL_M); let best: HerdSpot | null = null, least = Infinity;
+  for (let ring = 0; ring <= HERD_CELLS && (ring - 1) * CELL_M < least; ring++) for (let i = -ring; i <= ring; i++) for (let k = -ring; k <= ring; k += Math.abs(i) === ring ? 1 : Math.max(1, 2 * ring)) {
+    const h = spotIn(cx + i, cz + k); if (!h || !of.includes(h.hide)) continue;
+    const d = Math.hypot(h.x - x, h.z - z), dear = d + (h.n < 2 ? FEW_M : 0); if (d > beyond && dear < least) { least = dear; best = h; }
+  }
+  return best && { x: best.x, z: best.z, r: 16 };
+}
 export function settleWild(zone: Zone): void {
   if (!zone.life) return;
   const span = spanOf(Date.now()), all: Old[] = OLD_ONES.map((o) => ({ enemy: o.enemy, country: o.in, span, lair: lairFor(o.enemy, o.in, span) }));
   olds.set(zone, { lookAt: 0, all });
   addLife(zone, { id: 'front-wild', cell(cx, cz) {
-    const spawns: CellSpawn[] = [], herd = herdAt(cx, cz, CELL_M, regionAt);
-    herd?.at.forEach((p, i) => {
-      const country: RegionId | null = regionAt(p.x, p.z);
-      if (country !== null && free(p.x, p.z) && (herd.mild || contRoadDistance(p.x, p.z) > KEEP.road)) spawns.push({ key: `herd.${i}`, enemy: herd.enemy, x: p.x, z: p.z, roam: herd.mild ? 9 : 6, level: wildLevel(p.x, p.z, country), respawnMs: BACK_MS, ...(herd.mild ? { mild: true } : {}) });
-    });
+    const spawns = herdIn(cx, cz);
     // The key says which lair: killed there, it is not back there before it has been somewhere else.
     for (const o of all) { const l = o.lair; if (l && Math.floor(l.x / CELL_M) === cx && Math.floor(l.z / CELL_M) === cz) spawns.push({ key: `${o.enemy}.${o.span}`, enemy: o.enemy, x: l.x, z: l.z, roam: 12, level: l.level, respawnMs: 24 * 3_600_000 }); }
     return spawns.length > 0 ? { spawns } : null;

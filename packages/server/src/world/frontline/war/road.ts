@@ -1,8 +1,9 @@
 import { ENEMIES, OUT_OF_SIGHT_M, type EnemyId } from '@frontier/shared';
 import { SOLDIER_BODIES, foeFor, landOf, levelOf, linkBetween, muster, nodeOf, pointsFrom, tierAt, whereIs, wornBy, wornIn, type ConvoyWar } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
-import { createEnemy, createNpc, type EnemyEntity } from '../../../sim/entities.ts';
-import { addEntity, removeEntity } from '../../../sim/zone.ts';
+import { createEnemy, createNpc, type EnemyEntity, type NpcEntity } from '../../../sim/entities.ts';
+import { addEntity, emitAt, removeEntity } from '../../../sim/zone.ts';
+import { ON_THE_ROAD } from './sayings.ts';
 import { nameOfPerson } from '../../settlements/people.ts';
 import { freshSoldier } from './soldiers.ts';
 import { giveRole, luckOf, nearestTo, type Cart, type FrontWar } from './state.ts';
@@ -20,9 +21,21 @@ export function tendRoad(f: FrontWar): void {
   for (const c of f.war.convoys) {
     known.add(c.id);
     const p = whereIs(f.plan, c, 0, spot), d = nearestTo(f.zone, p.x, p.z), cart = f.carts.get(c.id);
-    if (cart) { if (d > VANISH_M && !busy(f, cart)) vanish(f, c.id); else refill(f, c, cart); } else if (d < APPEAR_M && (f.zone.land?.warm(p.x, p.z, 14, 1) ?? 0) === 0) appear(f, c);
+    if (cart) { if (d > VANISH_M && !busy(f, cart)) vanish(f, c.id); else { refill(f, c, cart); chat(f, c, cart); } } else if (d < APPEAR_M && (f.zone.land?.warm(p.x, p.z, 14, 1) ?? 0) === 0) appear(f, c);
   }
   for (const id of f.carts.keys()) if (!known.has(id)) vanish(f, id, true);
+}
+/** One of those beside a wagon of people who are moving in says something to whoever walks with them, now and then, as long as nobody is after them. */
+const WALKS_M = 24, FIRST_MS = 9000, EVERY_MS = 21_000;
+function chat(f: FrontWar, c: ConvoyWar, cart: Cart): void {
+  const { zone } = f, t = cart.talk ??= { at: 0, n: c.id * 3 };
+  if (!c.ours || c.kind !== 'pioneers' || c.halted || c.ambush?.out) { t.at = zone.now + FIRST_MS; return; }
+  if (t.at === 0) t.at = zone.now + FIRST_MS;
+  if (zone.now < t.at) return;
+  const men = cart.guards.map((id) => zone.npcs.get(id)).filter((e): e is NpcEntity => e !== undefined && e.state !== 'dead'), e = men[t.n % Math.max(1, men.length)];
+  if (!e || nearestTo(zone, e.move.x, e.move.z) > WALKS_M) return;
+  t.at = zone.now + EVERY_MS;
+  emitAt(zone, { e: 'say', id: e.id, text: ON_THE_ROAD[t.n++ % ON_THE_ROAD.length]!, aside: true }, e.move.x, e.move.z);
 }
 const busy = (f: FrontWar, cart: Cart): boolean => { for (const id of cart.men) { const e = f.zone.enemies.get(id); if (e && e.state !== 'dead' && e.threat.entries.size > 0) return true; } return false; };
 
