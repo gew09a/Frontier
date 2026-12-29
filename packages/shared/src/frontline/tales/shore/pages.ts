@@ -64,8 +64,8 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     text: 'Everybody here talks about this country as if they\'d seen it. They\'ve seen a beach.\n\nThere\'s a bare hill to the south, along the coast. Go up and count the smoke. I know what I counted. I\'d like somebody else to get the same.',
     calls: 'And if something up there is counting as well, come back down!',
     wait: 'South, along the coast, until there\'s nothing higher. Take your time up there. It\'s the only thing we\'ve got plenty of to look at.',
-    done: 'Three. North on the cliff, east in the grass, and south where they scrape the salt. That\'s what I got. I was hoping I\'d got it wrong.\n\nAnd in between, did you see? Miles of it, and none of it theirs. It\'s all got teeth.',
-    goals: [{ t: 'explore', area: place(THRESHOLD, HILL), r: 16, label: 'Climb the bare hill, and count the smoke' }],
+    done: 'North on the cliff, and south where they scrape the salt. There\'s a third in the east, behind the grass. That one I only smelled.\n\nI was hoping I\'d got it wrong. And in between, did you see? Miles of it, and none of it theirs. It\'s all got teeth.',
+    goals: [{ t: 'explore', area: place(THRESHOLD, HILL), r: 14, label: 'Climb the bare hill, and count the smoke' }],
   }),
   quest(THRESHOLD, 'bed', {
     page: 7, name: 'Only One Bed', giver: 'shore:hamo', after: ['hill'], open: ALWAYS, deeds: 60, goods: { game_meat: 4, potion: 2 },
