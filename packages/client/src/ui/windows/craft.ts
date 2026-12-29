@@ -52,7 +52,7 @@ export function createCraftWindow(ui: Ui, shop: { readonly open: boolean }): Cra
 
   const near = (t: TradeId): number | null => { const me = state.me; if (!me) return null; for (const e of state.entities.values()) if ((AT_HOME ? e.meta.station === t : e.meta.station !== undefined) && Math.hypot(e.x - me.x, e.z - me.z) <= WORK_REACH + 0.3) return e.id; return null; };
   const cells: ItemCell[] = [];
-  const cell = (i: number): ItemCell => cells[i] ??= ((): ItemCell => { const c = createItemCell(ui, list, null, 'right', () => 'Click to look at it'); c.el.addEventListener('click', () => { if (isTrade(page) && c.el.dataset.pattern) { chosen[page] = { ...chosen[page], pattern: c.el.dataset.pattern }; delete chosen[page]!.cut; dirty = true; } }); return c; })();
+  const cell = (i: number): ItemCell => cells[i] ??= ((): ItemCell => { const c = createItemCell(ui, list, null, 'right', () => 'Click to look at it'); c.el.addEventListener('click', () => { if (isTrade(page) && c.el.dataset.pattern) { if (!AT_HOME) ui.tips.hide(); /* It stands large on the right now, and its card would lie over what it takes. */ chosen[page] = { ...chosen[page], pattern: c.el.dataset.pattern }; delete chosen[page]!.cut; dirty = true; } }); return c; })();
 
   /** Nobody has pointed at anything yet: the first thing I could make here and now that beats what I wear, else that would. */
   const worthIt = (t: TradeId, all: readonly PatternDef[], hand: number): PatternDef => {

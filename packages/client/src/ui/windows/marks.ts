@@ -35,7 +35,8 @@ export function createMarksPage(ui: Ui, parent: Element, bench: () => number | n
     if (!i || busy() || lore(m) === 0) return;
     const off = i.mark !== undefined, why = off ? null : markProblem(i, m, state.inv?.goods ?? {}, BEST_STUFF);
     if (why !== null || npc === null) { ui.g.bus.emit({ e: 'local:notice', text: why === null ? 'Step up to a bench or into a workshop' : MARK_FAILS[why], kind: 'error' }); return; }
-    begin(); ui.tips.hide();
+    // The page stays with this one, also where nobody chose it: its rare thing is spent now, and the next that is ready would take its place.
+    pick = shown = m.id; begin(); ui.tips.hide();
     intents.mark(npc, i.uid, off ? null : m.id);
   };
   go.addEventListener('click', act);
