@@ -5,13 +5,14 @@ import type { PersonDef } from '../../vale/people.ts';
 import type { LandBook } from './book.ts';
 import { FRONT_PLAN } from '../plan.ts';
 import { castOf, chainOf } from './chain.ts';
+import { LARDER_BOOK } from './larder/index.ts';
 import { settleIn } from './people.ts';
 import { SHORE_BOOK } from './shore/index.ts';
 import { boardsOf, workOf } from './work.ts';
 import { penOf } from './write.ts';
 
 /** People and quests of the second world, land by land. Everything about them is data; the old tables (realm/tables.ts) take it in where this world is played. */
-const WRITTEN: readonly LandBook[] = [SHORE_BOOK];
+const WRITTEN: readonly LandBook[] = [SHORE_BOOK, LARDER_BOOK];
 /** A land nobody has written about yet gets an empty book, and what every land gets (chain.ts, work.ts). */
 export const LAND_BOOKS: readonly LandBook[] = FRONT_PLAN.lands.map((l) => WRITTEN.find((b) => b.land === l.id) ?? { land: l.id, thread: l.name, country: {}, people: [], tales: () => [] });
 

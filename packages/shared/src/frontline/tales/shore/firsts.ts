@@ -52,7 +52,7 @@ export const firsts = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── Red Meadow ──
   quest(MEADOW, 'scales', {
-    name: 'Scales and Sacks', giver: 'shore:nessa', open: OURS, keep: OURS, deeds: 160, hard: true, goods: { potion: 4, [stuff('hide', 0, MEADOW)]: 8 },
+    name: 'Scales and Sacks', giver: 'shore:nessa', open: OURS, keep: OURS, aside: true, deeds: 160, hard: true, goods: { potion: 4, [stuff('hide', 0, MEADOW)]: 8 },
     text: 'There\'s a house in the rocks near here, all scales and sacks. The Tally House. Whoever\'s working in there tonight, he isn\'t one of ours.\n\nGo in, and go all the way through. Take friends, if you\'ve got any. If you haven\'t, go slowly.',
     calls: 'If somebody wants to weigh you, say no!',
     wait: 'In at the door, and on until there\'s nobody left to ask. There\'s a way out at the end.',
@@ -60,7 +60,7 @@ export const firsts = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [war('hall', MEADOW, 'Clear the Tally House, alone or with others', 1, { hall: 'tally' })],
   }),
   quest(MEADOW, 'red_crown', {
-    name: 'As Big as a Hay Cart', giver: 'shore:orrin', open: OURS, deeds: 120, hard: true, goods: { stew: 4, [stuff('fibre', 0, MEADOW)]: 8 },
+    name: 'As Big as a Hay Cart', giver: 'shore:orrin', open: OURS, aside: true, deeds: 120, hard: true, goods: { stew: 4, [stuff('fibre', 0, MEADOW)]: 8 },
     text: 'There\'s a stag out in that grass as big as a hay cart, and red all over. The Vhar go round him. I\'ve never seen them go round anything.\n\nEvery hour he\'s somewhere else. Take somebody along. Don\'t stand in front of him, that\'s where the horns are.',
     calls: 'If you see two of him, sit down for a bit!',
     wait: 'If there\'s nothing there but trodden grass, somebody\'s been quicker. Give it an hour.',

@@ -10,7 +10,7 @@ import type { FrontWar } from '../src/world/frontline/war/state.ts';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
 const load = async () => ({
   s: await import('@frontier/shared'), f: await import('@frontier/shared/frontline'), land: await import('../src/world/land.ts'), world: await import('../src/sim/world.ts'), tele: await import('../src/sim/teleport.ts'), death: await import('../src/sim/combat/death.ts'),
-  inter: await import('../src/world/interact.ts'), talk: await import('../src/world/vale/talk.ts'), tales: await import('../src/world/vale/tales.ts'), gather: await import('../src/world/crafts/gather.ts'), halls: await import('../src/world/frontline/halls/state.ts'), part: await import('../src/world/frontline/halls/part.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/frontCommands.ts'), made: await import('../src/world/crafts/make.ts'), horn: await import('../src/world/frontline/war/horn.ts'), caches: await import('../src/world/frontline/incidents/caches.ts'), trouble: await import('../src/world/frontline/incidents/state.ts'), begin: await import('../src/world/frontline/incidents/run.ts'), ent: await import('../src/sim/entities.ts'), zone: await import('../src/sim/zone.ts'),
+  inter: await import('../src/world/interact.ts'), talk: await import('../src/world/vale/talk.ts'), tales: await import('../src/world/vale/tales.ts'), gather: await import('../src/world/crafts/gather.ts'), halls: await import('../src/world/frontline/halls/state.ts'), part: await import('../src/world/frontline/halls/part.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/frontCommands.ts'), made: await import('../src/world/crafts/make.ts'), horn: await import('../src/world/frontline/war/horn.ts'), caches: await import('../src/world/frontline/incidents/caches.ts'), boxes: await import('../../shared/src/realm/boxes.ts'), trouble: await import('../src/world/frontline/incidents/state.ts'), begin: await import('../src/world/frontline/incidents/run.ts'), ent: await import('../src/sim/entities.ts'), zone: await import('../src/sim/zone.ts'),
 });
 let m: Awaited<ReturnType<typeof load>>;
 beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
@@ -127,9 +127,34 @@ describe('every quest there is', () => {
       for (const a of [...t.after, ...(t.front!.not ?? [])]) say(m.s.TALES[a] !== undefined, `after ${a}`);
       say(m.s.PEOPLE[t.giver] !== undefined && m.s.PEOPLE[m.s.enderOf(t, 'mage')] !== undefined, 'somebody who is not there');
     }
-    for (const p of m.f.FRONT_PEOPLE) for (const a of [...(p.after ?? []).map((q) => q.tale), ...(p.seen?.by ?? []), ...(p.seen?.not ?? [])]) if (!m.s.TALES[a]) bad.push(`${p.id}: ${a}`);
+    for (const p of m.f.FRONT_PEOPLE) for (const a of [...(p.after ?? []).map((q) => q.tale), ...(p.seen?.by ?? []), ...(p.seen?.not ?? [])]) if (!m.s.TALES[a.split('#')[0] as `tale:${string}`]) bad.push(`${p.id}: ${a}`);
     expect(bad).toEqual([]);
     expect(new Set(m.f.FRONT_TALES.map((t) => t.id)).size).toBe(m.f.FRONT_TALES.length);
+  });
+
+  it('nobody has two names, and nobody at the portal stands in anything, however far it has grown', () => {
+    const names = m.f.FRONT_PEOPLE.filter((p) => !p.board && p.name !== 'Old Harbin').map((p) => p.name); expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
+    const home = m.f.FRONT_HOME, bad: string[] = [], folk = m.f.FRONT_PEOPLE.filter((p) => m.f.homeOfPerson(p.id) === home.id && !p.board);
+    expect(folk.length).toBeGreaterThan(18);
+    for (const growth of [1, 2, 3] as const) for (const built of [0, 1]) {
+      const l = m.f.layout(home, { phase: 'front', since: 0, until: null, weak: 0, captain: 'dead', alert: 0, ready: 0, garrison: 8, growth, goods: {}, plots: built ? { board: 1, shrine: 1, palisade: 1, barracks: 1, workshop: 1 } : {} }, { fallen: [], loading: null });
+      for (const p of folk) for (const q of l.structures) {
+        const { hx, hz } = m.boxes.sizeOf(q.kind, q.s ?? 1), dx = p.x - q.x, dz = p.z - q.z, c = Math.cos(q.yaw), s = Math.sin(q.yaw);
+        if (Math.abs(dx * c - dz * s) < hx + 0.25 && Math.abs(dx * s + dz * c) < hz + 0.25) bad.push(`${p.name} stands in ${q.kind}, growth ${growth}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('speaks of the war as it stands: nothing yet, a place of ours, one further in, the High Seat, and one that is lost', () => {
+    const g = game(), said = (id: string): string => m.s.PEOPLE[id as keyof typeof m.s.PEOPLE]!.lines[0]!, who = 'shore:hanna', first = said(who), heard = new Set([first]);
+    const stands = (id: string, to: string): void => { node(g, id as NodeId, 'phase', to); g.step(1200); };
+    stands('shore.1', 'front'); expect(said(who)).toContain('Gull Stair'); heard.add(said(who));
+    stands('shore.3', 'front'); expect(said(who)).toContain('The Bellows'); heard.add(said(who));
+    stands('shore.8', 'front'); expect(said('front:captain')).toContain('that road behind it'); heard.add(said(who));
+    g.f.war.nodes['shore.3'].plots = { board: 1 }; stands('shore.3', 'enemy'); expect(said(who)).toContain('for the Bellows'); expect(said('front:captain')).toContain('We have lost the Bellows'); heard.add(said(who));
+    expect(heard.size).toBe(5);
+    for (const p of m.f.FRONT_PEOPLE) for (const l of p.lines) expect(l, p.name).not.toMatch(/[{}]/);
   });
 
   it('can be had, done and handed in, as written and as made for every node', () => {
