@@ -1,5 +1,5 @@
 import { AT_HOME, CONTINENT, CONTINENT_CLIMB, TREES, fillTree, fullSet, mulberry32, resolveCollisions, talentPoints, taughtBy, treeOf, type ClassId, type TreeId } from '@frontier/shared';
-import { STREET, calledBy, deedsFor, landOf, linksOf, nodeOf, picketsRound, pointsFrom, quartersOf, route, streetsOf, whereIs, whyInside, type NodeDef, type NodeId } from '@frontier/shared/frontline';
+import { STREET, calledBy, deedsFor, landOf, linksOf, nodeOf, picketsRound, pointOn, pointsFrom, quartersOf, route, streetsOf, whereIs, whyInside, type NodeDef, type NodeId } from '@frontier/shared/frontline';
 import { recalcStats } from '../../packages/server/src/sim/combat/progression.ts';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
 import { teleportPlayer } from '../../packages/server/src/sim/teleport.ts';
@@ -24,7 +24,7 @@ import { GOOD, INTERRUPT, answers, dodge, gap, mine, open, ready, type Skill } f
  * the loading, the walk beside the wagons. Everything the war does meanwhile happens to them. Used by frontSolo.ts and by tests.
  * The same seed does not give quite the same run (some of the server goes by the clock of the machine): judge by several, never by one.
  */
-export interface Crew { classes: readonly ClassId[]; /** How many of them blow the horn; left out: the first of them. */ horns?: number; /** Of what they wear, 12 to 19, and their rank; left out: what people have by then. */ strength?: number; rank?: number; /** How well they answer a warning; left out: as well as anybody can. */ skill?: Skill; /** Parts of a war camp that stand before its walls already, and how much of the land has understood, 0 to 100. */ parts?: number; alert?: number; /** They know the side ways: the store burns and the bell is down before anything else. */ clever?: boolean; /** Somebody has seen to the halls first, and none of them gives theirs anything (halls/). Alone that is how one has to do it. */ quiet?: boolean }
+export interface Crew { classes: readonly ClassId[]; /** How many of them blow the horn; left out: the first of them. */ horns?: number; /** Of what they wear, 12 to 19, and their rank; left out: what people have by then. */ strength?: number; rank?: number; /** How well they answer a warning; left out: as well as anybody can. */ skill?: Skill; /** Parts of a war camp that stand before its walls already, and how much of the land has understood, 0 to 100. */ parts?: number; alert?: number; /** They begin before the place, and not at the last one of ours. */ near?: boolean; /** So often they come back after nobody was left standing; left out: five times. */ tries?: number; /** They know the side ways: the store burns and the bell is down before anything else. */ clever?: boolean; /** Somebody has seen to the halls first, and none of them gives theirs anything (halls/). Alone that is how one has to do it. */ quiet?: boolean }
 /** Somebody on his first evening: he needs a second, now and then two, and of every four warnings he sees one too late or not at all. */
 export const NEWCOMER: Skill = { dodge: true, interrupt: true, reactionMs: 650, waverMs: 700, misses: (what) => [...what].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % 4 === 0 };
 export interface Taken { ours: boolean; minutes: number; deaths: number; /** Times when nobody was left standing. */ wipes: number; /** Lowest share of health of whoever was alive. */ lowest: number; kills: number; /** Soldiers who came for the horn. */ called: number; wagonM: number; besideS: number; marks: string[]; f: FrontWar; arena: Arena }
@@ -64,7 +64,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
   f.war.nodes[id].before = { from: [...linksOf(f.plan, id)].find((l) => f.war.nodes[l.to].phase !== 'enemy')!.to, given: 99, need: 99, built: 1, engines: 9, rolling: 0, making: 0, wagonAt: 1e15 };
   if (crew.quiet) { const h = hallsIn(zone)!; takeHalls(h, Object.fromEntries(Object.entries(h.q).map(([k, q]) => [k, { ...q, coldUntil: 1e15 }])), []); }
   const start = [...linksOf(f.plan, id)].filter((l) => f.war.nodes[l.to].phase !== 'enemy').sort((x, y) => x.length - y.length)[0]!.to, home = nodeOf(f.plan, start), [strength, rank] = DRESSED[d.ring]!;
-  const team = crew.classes.map((c, i) => { const s = a.join(c); if (d.ring > 1 || crew.strength || crew.rank || crew.classes.length > 2) dress(s, crew.strength ?? strength, crew.rank ?? rank, seed * 10 + i, treeFor(c, i, crew.classes)); if (d.ring > 1) teleportPlayer(zone, s.p, home.yard.x + 4 + (i % 3) * 2, home.yard.z + 4 + Math.floor(i / 3) * 2); return s; });
+  const team = crew.classes.map((c, i) => { const s = a.join(c); if (d.ring > 1 || crew.strength || crew.rank || crew.classes.length > 2) dress(s, crew.strength ?? strength, crew.rank ?? rank, seed * 10 + i, treeFor(c, i, crew.classes)); if (crew.near) { const l = linksOf(f.plan, id).find((q) => q.to === start)!, p = pointOn(f.plan, l.way, start, Math.max(0, l.length - d.r - 70)); teleportPlayer(zone, s.p, p.x + (i % 5) * 1.6 - 3, p.z + Math.floor(i / 5) * 1.6); } else if (d.ring > 1) teleportPlayer(zone, s.p, home.yard.x + 4 + (i % 3) * 2, home.yard.z + 4 + Math.floor(i / 3) * 2); return s; });
   for (const s of team.slice(1)) { partyCommand(a.world, team[0]!.p, { k: 'invite', id: s.p.id }); partyCommand(a.world, s.p, { k: 'accept' }); }
 
   const mark = (t: string): void => { const line = `${((a.now - from0) / 60_000).toFixed(1)} ${t}`; marks.push(line); if (o.trace) console.log(`  ${line}`); };
@@ -148,7 +148,8 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
   let deaths = 0, wipes = 0, lowest = 1, kills = 0, phase = '', resting = false, prey: EnemyEntity | null = null, said = 0, wagonM = 0, besideS = 0, last: { x: number; z: number } | null = null, slain = new Set<number>(), cap = '', nearly = 0, called = 0;
   /** Together, and not on top of each other: whoever goes first is followed at a few steps. */
   const follow = (lead: SimPlayer, near = 4): void => { up().filter((s) => s !== lead).forEach((s, i) => { const at = { x: lead.p.move.x + Math.sin(i * 2.4) * 2.4, z: lead.p.move.z + Math.cos(i * 2.4) * 2.4 }; if (between(s.p.move, lead.p.move) > 60) { if (byRoad(s, id, 60)) return; /* He has woken up far away: they wait for him, instead of looking for a way to him through a mountain, and he comes along the road. */ if (between(s.p.move, d) < between(lead.p.move, d)) { s.halt(); byRoad(lead, id, 40); return; } } if (between(s.p.move, at) > near) go(s, at); else s.halt(); }); };
-  const together = (): boolean => { const l = up()[0]; return !!l && up().every((s) => between(s.p.move, l.p.move) < 26); };
+  /** All of a few; of a large group most of them, or it waits for the one who has gone the wrong way round a rock. */
+  const together = (): boolean => { const l = up()[0], near = l ? up().filter((s) => between(s.p.move, l.p.move) < 28).length : 0; return !!l && near >= (team.length <= 5 ? up().length : Math.ceil(Math.max(team.length * 0.7, up().length * 0.8))); };
   const horns = crew.horns ?? 1;
   /** Before a fight they call for help, and whoever has fallen for them is not left lying. True: busy with that. */
   const callAndHelp = (who: readonly SimPlayer[]): boolean => {
@@ -191,7 +192,7 @@ export function takeNode(name: string, crew: Crew, seed = 1, o: { trace?: boolea
       if (q.deadAt === 0) { q.deadAt = a.now; deaths++; mark(`${s.p.classId} falls`); if (o.trace) console.log(`     DOWN ${n().siege ? `stage ${n().siege!.won}` : ''} inside ${whyInside(f.plan, f.war, id)} captain ${n().captain} at ${Math.round(s.p.move.x - d.x)},${Math.round(s.p.move.z - d.z)}: ${[...zone.enemies.values()].filter((e) => e.state !== 'dead' && between(e.move, s.p.move) < 30).map((e) => `${e.def.id.slice(6)}${frontSpawn(e.slot?.spawn)?.stage !== undefined ? `/s${frontSpawn(e.slot?.spawn)!.stage}` : f.foes.has(e.id) ? `/${f.foes.get(e.id)!.t}` : `/${frontSpawn(e.slot?.spawn)?.key ?? '-'}`}${e.threat.entries.has(s.p.id) ? '!' : ''}${e.target === s.p.id ? '*' : ''} ${Math.round((100 * e.hp) / e.stats.maxHp)}% ${Math.round(between(e.move, s.p.move))}m`).join(', ')}`); if (up().length === 0) { wipes++; mark('nobody left'); } }
       else if (a.now - q.deadAt > 4000 && (on.length === 0 || up().length === 0 || a.now - q.deadAt > 12_000)) { s.do({ t: 'respawn' }); s.halt(); q.deadAt = 0; q.way = []; q.roadTo = null; }
     }
-    if (wipes > 5) return true;
+    if (wipes > (crew.tries ?? 5)) return true;
     const who = up(); if (!who.length) return false;
     for (const s of who) { s.halt(); lowest = Math.min(lowest, s.p.hp / s.p.stats.maxHp); }
     const lead = who[0]!;

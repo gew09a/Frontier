@@ -30,7 +30,7 @@ export type Loud = 'all' | 'land' | 'near';
 const PLOT: Readonly<Record<PlotKind, string>> = { palisade: 'a palisade', barracks: 'barracks', workshop: 'a workshop', shrine: 'a shrine', board: 'a war board' };
 
 /** The road a picket stands by, in words. */
-export function picketName(plan: FrontPlan, id: string): string { const w = plan.ways[wayOf(plan, id)]; return w ? `the picket between ${nodeOf(plan, w.a).name} and ${nodeOf(plan, w.b).name}` : 'the picket'; }
+export function picketName(plan: FrontPlan, id: string): string { const w = plan.ways[wayOf(plan, id)]; return w ? `the picket on the road from ${nodeOf(plan, w.a).name} to ${nodeOf(plan, w.b).name}` : 'the picket'; }
 const Cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
 /** One line each. Null: nobody needs to be told. `place`: where those have to be who only hear it nearby; `picket`: the same, at one of these. */
 export function say(plan: FrontPlan, n: News): { text: string; loud: Loud; bad?: true; place?: NodeId; picket?: string } | null {

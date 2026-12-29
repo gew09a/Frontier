@@ -19,7 +19,7 @@ function stand(at: { x: number; z: number }) {
     const p = o.at ? { x: o.at.x - me.x, z: o.at.z - me.z } : { x: 0, z: 0 }, seat = { level: 1, pan: 0, cutoff: 0 }; if (o.at) m.space.placeSound(p.x, 0, p.z, 1, 0, m.bank.soundDef(name).reach ?? 11, seat);
     notes.push({ s: g.ms / 1000, name, d: Math.hypot(p.x, p.z), x: p.x, z: p.z, level: seat.level * (o.gain ?? 1) }); return null;
   } };
-  const tell = (): void => { const w = g.war; state.front = { nodes: new Map(f.idsOf(plan).map((id) => { const n = f.wireNode(plan, w, id), old = state.front?.nodes.get(id); return [id, old && f.gist(old) === f.gist({ ...n, at: old.at } as never) ? old : { ...n, at: g.ms }] as const; })), lands: f.wireLands(w), convoys: f.wireConvoys(w), convoysAt: g.ms }; };
+  const tell = (): void => { const w = g.war; state.front = { nodes: new Map(f.idsOf(plan).map((id) => { const n = f.wireNode(plan, w, id), old = state.front?.nodes.get(id); return [id, old && f.gist(old) === f.gist({ ...n, at: old.at } as never) ? old : { ...n, at: g.ms }] as const; })), lands: f.wireLands(w), convoys: f.wireConvoys(w), convoysAt: g.ms, pickets: new Map(), mine: new Map() }; };
   const ctx = { state, bus: { on: (e: string, fn: (ev: unknown) => void) => { on.set(e, fn); return () => {}; } }, groundHeight: () => 0 } as unknown as GameContext;
   const warmed: string[] = [], audio = m.a.createFrontAudio(ctx, mix, { warm: (n) => { warmed.push(n); }, duck() {}, random: () => (dice = (dice * 16807) % 2147483647) / 2147483647, wall: () => g.ms });
   /** `fights`: who stands at which banner. */
@@ -80,7 +80,7 @@ describe('the war by ear', () => {
     const p = m.sites.downTheRoad(q.state.front!, id, 1, 150), l = Math.hypot(p.x - q.me.x, p.z - q.me.z), v = d[2]!; expect((v.x * (p.x - q.me.x) + v.z * (p.z - q.me.z)) / (l * v.d)).toBeGreaterThan(0.7);
     for (let i = 0; i < 400 && q.g.war.nodes[id].phase === 'contested'; i++) { q.pass(1, { [id]: { foes: 0, friends: 2 } }); if (i % 6 === 0 && (q.g.war.nodes[id].contest?.left ?? 0) > 0) q.doIt({ t: 'wave', node: id } as never); }
     expect(q.g.war.nodes[id].phase).toBe('staging');
-    expect(q.heard('war_shout')).toHaveLength(m.f.WAR.waves.n[1]!); expect(q.heard('their_horn')).toHaveLength(2);
+    expect(q.heard('war_shout')).toHaveLength(m.f.WAR.waves.men.post.length); expect(q.heard('their_horn')).toHaveLength(2);
     q.pass(12); expect(q.heard('place_taken')).toHaveLength(1); expect(q.heard('horn_answer').length).toBeGreaterThan(0);
     expect(q.heard('horn_answer')[0]!.s).toBeGreaterThan(q.heard('place_taken')[0]!.s + 3);
     // Quiet again: no drum without a wave.
