@@ -36,9 +36,9 @@ const also = (of: readonly string[], ...effects: Effect[]): TalentMod[] => of.ma
 const pct = (v: number): string => `${Math.round(Math.abs(v) * 100)}%`;
 const mark = (d: Omit<MarkDef, 'gives' | 'costs'> & { gives: string | MarkDef['gives']; costs: string | MarkDef['costs'] }): MarkDef => { const { gives, costs } = d; return { ...d, gives: typeof gives === 'string' ? () => gives : gives, costs: typeof costs === 'string' ? () => costs : costs }; };
 
-const SPILL = { share: 0.35, less: 0.12 }, MERCY = { more: 0.3, less: 0.12 }, ONE = { more: 0.4, less: 0.1 }, BREAD = { share: 0.12, less: 0.1 };
+const SPILL = { share: 0.35, less: 0.12 }, MERCY = { more: 0.3, less: 0.12 }, ONE = { more: { warrior: 0.45, mage: 0.25, ranger: 0.35 }, less: 0.12 } as const, BREAD = { share: 0.08, own: 0.45, less: 0.1 };
 /** What has to be added to come out this much above what it was, when everything else has become less. */
-const over = (d: { more: number; less: number }): number => (1 + d.more) / (1 - d.less) - 1;
+const over = (more: number, less: number): number => (1 + more) / (1 - less) - 1;
 const LINE = { off: [0, 0.14, 0.3, 0.5], less: 0.04 } as const;
 const at = (n: number): 0 | 1 | 2 | 3 => Math.max(0, Math.min(LINED, Math.round(n))) as 0 | 1 | 2 | 3;
 const lining = (id: string, name: string, of: string, tint: string, what: string, mod: 'takenFire' | 'takenShadow'): MarkDef => ({
@@ -54,23 +54,23 @@ export const MARK_LIST: readonly MarkDef[] = [
     mods: (c) => [...also(SINGLE[c], { t: 'splash', share: SPILL.share, r: 5, max: 2 }), self({ done: -SPILL.less })] }),
   mark({ id: 'mercy', name: 'Mercy Stroke', part: 'weapon', of: 'ledge_claw', tint: '#d8d2c0',
     gives: `Whoever has less than 35% of his health left gets ${pct(MERCY.more)} more from you`, costs: `Everybody else gets ${pct(MERCY.less)} less`,
-    mods: () => [{ t: 'vs', state: 'weak', share: over(MERCY) }, self({ done: -MERCY.less })] }),
+    mods: () => [{ t: 'vs', state: 'weak', share: over(MERCY.more, MERCY.less) }, self({ done: -MERCY.less })] }),
   mark({ id: 'tongue', name: 'Tongue Nail', part: 'weapon', of: 'cut_tongue', tint: '#9a6bd0',
-    gives: (c) => `Cut a cast short with ${HUSHES[c][1]}, and everybody within 6 m of him is stunned for 1.5 sec`, costs: (c) => `${HUSHES[c][1]} takes 5 sec longer to come back`,
-    mods: (c) => [proc({ on: 'interrupt', of: HUSHES[c][0], chance: 1, everyMs: 1000, then: [{ t: 'field', field: 'mark_silence' }] }), ability(HUSHES[c][0].slice(0, 1), { cooldownMs: 5000 })] }),
+    gives: (c) => `Cut a cast short with ${HUSHES[c][1]}, and everybody within 6 m of him is stunned for 1.5 sec`, costs: (c) => `${HUSHES[c][1]} takes 8 sec longer to come back`,
+    mods: (c) => [proc({ on: 'interrupt', of: HUSHES[c][0], chance: 1, everyMs: 1000, then: [{ t: 'field', field: 'mark_silence' }] }), ability(HUSHES[c][0].slice(0, 1), { cooldownMs: 8000 })] }),
   mark({ id: 'one_blow', name: 'One Good Blow', part: 'weapon', of: 'great_knuckle', tint: '#e0a03c',
-    gives: (c) => `${GREAT[c][1]} does ${pct(ONE.more)} more`, costs: (c) => `It ${c === 'ranger' ? 'costs a quarter more Focus' : 'takes 3 sec longer to come back'}, and everything else you do is ${pct(ONE.less)} weaker`,
-    mods: (c) => [ability([GREAT[c][0]], { might: over(ONE), ...(c === 'ranger' ? { cost: 0.25 } : { cooldownMs: 3000 }) }), self({ done: -ONE.less })] }),
+    gives: (c) => `${GREAT[c][1]} does ${pct(ONE.more[c])} more`, costs: (c) => `It ${c === 'ranger' ? 'costs a quarter more Focus' : 'takes 3 sec longer to come back'}, and everything else you do is ${pct(ONE.less)} weaker`,
+    mods: (c) => [ability([GREAT[c][0]], { might: over(ONE.more[c], ONE.less), ...(c === 'ranger' ? { cost: 0.25 } : { cooldownMs: 3000 }) }), self({ done: -ONE.less })] }),
   mark({ id: 'bread', name: 'Shared Bread', part: 'weapon', of: 'shared_cup', tint: '#7fc46a',
-    gives: `${pct(BREAD.share)} of the harm your abilities do heals whoever near you is worst off, yourself too`, costs: `You do ${pct(BREAD.less)} less of it`,
-    mods: (c) => [...also([...SINGLE[c], ...WIDE[c]], { t: 'kindle', share: BREAD.share, r: 25 }), self({ done: -BREAD.less })] }),
+    gives: `${pct(BREAD.share)} of the harm your abilities do heals whoever near you is worst off. Yourself too, but less than half as much`, costs: `You do ${pct(BREAD.less)} less of it`,
+    mods: (c) => [...also([...SINGLE[c], ...WIDE[c]], { t: 'kindle', share: BREAD.share, r: 25, own: BREAD.own }), self({ done: -BREAD.less })] }),
   // ── How one is struck ──
   mark({ id: 'give_back', name: 'Give It Back', part: 'chest', of: 'salt_horn', tint: '#b8c4c8',
     gives: 'Whoever hurts you is hurt himself, once a second at most', costs: 'You take 7% more harm',
     mods: () => [proc({ on: 'hurt', chance: 1, everyMs: 1000, then: [{ t: 'damage', base: 2, coeff: 0.16, threat: 1.5 }] }), self({ taken: 0.07 })] }),
   mark({ id: 'last_candle', name: 'Last Candle', part: 'chest', of: 'kings_wick', tint: '#ffd27a',
-    gives: 'Fall below 35% of your health, and a light swallows the next blows for 8 sec: up to a fifth of your health. Once a minute', costs: 'You have 8% less health',
-    mods: () => [proc({ on: 'low', chance: 1, everyMs: 60_000, then: [{ t: 'aura', aura: 'mark_candle', on: 'self' }] }), stats({ hp: -0.08 })] }),
+    gives: 'Fall below 35% of your health, and a light swallows the next blows for 8 sec: up to a seventh of your health. Once a minute', costs: 'You have 10% less health',
+    mods: () => [proc({ on: 'low', chance: 1, everyMs: 60_000, then: [{ t: 'aura', aura: 'mark_candle', on: 'self' }] }), stats({ hp: -0.1 })] }),
   mark({ id: 'broad_back', name: 'Broad Back', part: 'chest', of: 'bread_paw', tint: '#a0703c',
     gives: 'Everything looks at you first: 80% more threat, and you take 9% less harm', costs: 'You hit 12% less hard',
     mods: () => [self({ threat: 0.8, taken: -0.09, done: -0.12 })] }),
@@ -88,8 +88,8 @@ export const MARK_LIST: readonly MarkDef[] = [
     gives: (c) => `${LEAP[c][1]} leaves the ground frozen ${c === 'warrior' ? 'where you land' : 'where you stood'}: whoever steps on it within 5 sec wades`, costs: (c) => `${LEAP[c][1]} takes 3 sec longer to come back`,
     mods: (c) => [proc({ on: 'cast', of: [LEAP[c][0]], chance: 1, everyMs: 500, then: [{ t: 'field', field: 'mark_ice' }] }), ability([LEAP[c][0]], { cooldownMs: 3000 })] }),
   mark({ id: 'not_there', name: 'Not Where You Look', part: 'feet', of: 'ninth_ear', tint: '#7d8796',
-    gives: (c) => `One plain blow in ten misses you, and every miss brings ${LEAP[c][1]} back 3 sec sooner`, costs: 'You have a fifth less armour',
-    mods: (c) => [self({ dodge: 0.1 }), proc({ on: 'dodge', chance: 1, everyMs: 500, then: [{ t: 'cooldown', of: [LEAP[c][0]], ms: 3000 }] }), stats({ armor: -0.2 })] }),
+    gives: (c) => `One plain blow in twelve misses you, and every miss brings ${LEAP[c][1]} back 3 sec sooner`, costs: 'You have 30% less armour',
+    mods: (c) => [self({ dodge: 0.08 }), proc({ on: 'dodge', chance: 1, everyMs: 500, then: [{ t: 'cooldown', of: [LEAP[c][0]], ms: 3000 }] }), stats({ armor: -0.3 })] }),
   // ── What one is lined with ──
   lining('ash_lining', 'Ash Lining', 'singers_ash', '#ff8a3c', 'Fire', 'takenFire'),
   lining('night_lining', 'Night Lining', 'eaten_light', '#8a6cff', 'What comes through the tears', 'takenShadow'),
@@ -97,7 +97,7 @@ export const MARK_LIST: readonly MarkDef[] = [
 const BLOOD: Readonly<Record<ClassId, { hurt: number; less: number }>> = { warrior: { hurt: 4, less: 0 }, mage: { hurt: 3, less: 1 }, ranger: { hurt: 5, less: 2 } };
 
 export const MARK_AURAS: readonly AuraDef[] = [
-  { id: 'mark_candle', name: 'Last Candle', desc: 'A light that swallows blows until it is gone.', school: 'holy', harmful: false, durationMs: 8000, maxStacks: 1, absorb: { base: 0, coeff: 0, hp: 0.2 } },
+  { id: 'mark_candle', name: 'Last Candle', desc: 'A light that swallows blows until it is gone.', school: 'holy', harmful: false, durationMs: 8000, maxStacks: 1, absorb: { base: 0, coeff: 0, hp: 0.15 } },
   { id: 'mark_unseen', name: 'Nobody There', desc: 'Movement speed {speed}.', school: 'arcane', harmful: false, durationMs: 4000, maxStacks: 1, speedMult: 1.25 },
   { id: 'mark_struck_dumb', name: 'Struck Dumb', desc: 'Stunned.', school: 'arcane', harmful: true, durationMs: 1500, maxStacks: 1, stun: true },
   { id: 'mark_frozen_ground', name: 'On the Ice', desc: 'Movement speed {speed}.', school: 'frost', harmful: true, durationMs: 1200, maxStacks: 1, speedMult: 0.5 },

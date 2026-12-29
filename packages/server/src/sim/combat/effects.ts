@@ -205,7 +205,7 @@ export function applyEffects(zone: Zone, by: Attacker, payload: Payload, dst: En
       case 'taunt': if (dst.kind === 'enemy' && by.kind === 'player') tauntEnemy(zone, dst, by.id, f.ms); break;
       case 'splash': splash(zone, by, payload, dst, dealt * f.share, f.r, f.max); break;
       case 'leech': { const p = zone.players.get(by.id); if (p) giveHealth(zone, by, p, dealt * f.share, payload.abil ?? '', 'hot'); break; }
-      case 'kindle': { const p = mostHurt(zone, by.id, f.r); if (p) giveHealth(zone, by, p, dealt * f.share, payload.abil ?? '', 'hot'); break; }
+      case 'kindle': { const p = mostHurt(zone, by.id, f.r); if (p) giveHealth(zone, by, p, dealt * f.share * (p.id === by.id ? f.own ?? 1 : 1), payload.abil ?? '', 'hot'); break; }
       case 'interrupt':
         if (hostile && dst.state !== 'evade' && dst.cast?.interruptible) {
           interrupted = stopCasting(zone, dst, 'interrupted', by.id);

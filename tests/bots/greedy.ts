@@ -26,7 +26,7 @@ function overTime(a: Arena, s: SimPlayer, e: Entity, def: AuraDef, skill: number
   return ((def.tick.base + def.tick.coeff * s.p.stats.power) * skill * Math.max(0, def.durationMs - left)) / def.tick.everyMs;
 }
 
-function worth(a: Arena, s: SimPlayer, e: Entity, def: Ability, foes: number): number {
+function worth(a: Arena, s: SimPlayer, e: Entity, def: Ability, foes: number, spills = false): number {
   const power = s.p.stats.power, resource = WORTH[s.p.classId] * power, crit = crits(s, def.crit, def.critDamage);
   const reached = def.area.k === 'single' ? 1 : Math.min(foes, def.area.maxTargets);
   let sum = 0;
@@ -34,6 +34,7 @@ function worth(a: Arena, s: SimPlayer, e: Entity, def: Ability, foes: number): n
     if (f.t === 'damage') sum += (f.base + f.coeff * power) * def.skill * against(e, f.vs) * (isIn(e, 'stunned') ? f.vsStunned ?? 1 : 1) * crit * k;
     else if (f.t === 'aura' && f.on === 'target') sum += overTime(a, s, e, resolveAura(f.aura, s.p.build), def.skill) * k + (f.aura === 'split_plate' && (e.activeAuras.find((x) => x.def.id === 'split_plate')?.stacks ?? 0) < 5 ? power * 0.25 : 0);
     else if (f.t === 'resource') sum += Math.min(f.amount, s.p.self.mres - s.p.self.res) * resource;
+    else if (f.t === 'splash' && spills) sum += sum * f.share * Math.min(Math.max(0, foes - 1), f.max);
     else if (f.t === 'reap') for (const id of f.auras) { const x = e.activeAuras.find((y) => y.def.id === id); if (x?.def.tick) sum += ((x.def.tick.base + x.def.tick.coeff * power) * x.by.skill * (f.mult - 1) * Math.max(0, x.end - a.now)) / x.def.tick.everyMs + ((x.def.tick.base + x.def.tick.coeff * power) * x.by.skill * Math.max(0, x.end - a.now) * 0.35) / x.def.tick.everyMs; }
     else if (f.t === 'pet' && f.order === 'strike') sum += (f.base + f.coeff * power) * crit;
     else if (f.t === 'field') { const d = resolveField(f.field, s.p.build, def.id), n = d.trap ? 1 : d.ms / d.everyMs; for (const g of d.effects) if (g.t === 'damage') sum += (g.base + g.coeff * power) * def.skill * n * Math.min(foes, d.max); for (const g of d.finale ?? []) if (g.t === 'damage') sum += (g.base + g.coeff * power) * def.skill * Math.min(foes, d.max); }
@@ -46,7 +47,7 @@ const isReady = (a: Arena, s: SimPlayer, def: Ability): boolean => (s.p.self.cds
 export const inHand = (s: SimPlayer, id: string): Ability | null => (s.p.build.known[id] ? resolveAbility(id, s.p.build, empowering(id, s.p.activeAuras.map((x) => x.def.id))) : null);
 
 /** Nobody spends what they have once a minute on a boar, and nobody presses the next key in the very moment it opens. */
-export interface Habits { /** Longest cooldown they do not think twice about. */ spendMs: number; reactionMs: number }
+export interface Habits { /** Longest cooldown they do not think twice about. */ spendMs: number; reactionMs: number; /** Counts what splashes over to others (marks of the second world). */ spills?: boolean }
 export const EVERYDAY: Habits = { spendMs: 30_000, reactionMs: 350 };
 
 /** One decision per tick. `foes`: how many stand close together. Without `habits`: flawless, and everything at once. */
@@ -64,8 +65,8 @@ export function playGreedy(a: Arena, s: SimPlayer, e: EnemyEntity, foes = 1, hab
     if (!def || (habits && def.cooldownMs > habits.spendMs) || !isReady(a, s, def) || (def.range > 0 && near > def.range - 0.5) || (def.area.k === 'aroundSelf' && !def.allies && near > def.area.r - 0.3) || (def.area.k === 'frontCone' && near > def.area.r - 0.3)) continue;
     // Boons that would run out unused wait for what they are for.
     if (BOONS.has(def.id)) { if (busy || (def.gcd && !open(a, s)) || (def.id === 'mark_prey' && isIn(e, 'marked'))) continue; if (def.id === 'red_work' && s.p.self.res < 20) continue; press(s, def, e); return; }
-    if (!def.gcd) { const w = worth(a, s, e, def, foes); if (w > 0 && !busy) { press(s, def, e); return; } continue; }
-    const w = worth(a, s, e, def, foes) / Math.max(GCD_MS, def.castMs);
+    if (!def.gcd) { const w = worth(a, s, e, def, foes, habits?.spills); if (w > 0 && !busy) { press(s, def, e); return; } continue; }
+    const w = worth(a, s, e, def, foes, habits?.spills) / Math.max(GCD_MS, def.castMs);
     if (w > most) { most = w; best = def; }
   }
   if (best && open(a, s)) press(s, best, e);

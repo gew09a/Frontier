@@ -41,7 +41,7 @@ export type Effect =
   /** A share of the damage just dealt: to others near the target, back to the caster, or to the most hurt friend nearby. */
   | { t: 'splash'; share: number; r: number; max: number }
   | { t: 'leech'; share: number }
-  | { t: 'kindle'; share: number; r: number }
+  | { t: 'kindle'; share: number; r: number; /** What the caster himself gets of it, if he is the one: this much of the share. */ own?: number }
   /** A ward worth a share of the healing just done. */
   | { t: 'ward'; aura: string; share: number }
   /** The companion: come here, go for the target, or bring friends for a while. */
