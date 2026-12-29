@@ -29,6 +29,8 @@ const PARTS: readonly (readonly Part[])[] = (() => { const out: Part[][] = [], g
 const GENTLE = 97;
 /** And under this much a pack is a pair: three at once are beyond whoever still wears what the camp hands out (tests/bots/frontEven.ts). */
 const PAIRS = 108;
+/** And of the small ones that come in heaps so many: in three films with real keys all five deaths were heaps of five to eight Slipper Crabs. */
+const FEW_SMALL = 4;
 /** How far apart they stand, how far they stray, by the way they live. */
 const HOW: Readonly<Record<WildWay, readonly [apart: number, roam: number]>> = { herd: [3.3, 12], pack: [2.6, 11], swarm: [1.9, 6], flock: [2.6, 5], lone: [4, 14], ambush: [8, 2], water: [4.5, 5], stones: [3, 5], giant: [0, 16], back: [4, 13] };
 /** A pack lies so far from its herd: near enough to go for it, and far enough that whoever takes a goat has only the goat. */
@@ -52,7 +54,7 @@ function spotIn(i: number, j: number, g: Ground, mild: boolean, r: number, rng: 
 }
 /** Its people round a point, as many as find room. */
 function gather(id: string, kind: WildKind, at: { x: number; z: number }, share: number, power: number, g: Ground, rng: () => number): WildGroup | null {
-  const [least, most] = kind.n, many = Math.max(1, Math.round((least + Math.floor(rng() * (most - least + 1))) * share)), n = kind.way === 'pack' && power < PAIRS ? Math.min(2, many) : many, [apart, roam] = HOW[kind.way], turn = rng() * 6.28, ones: WildOne[] = [];
+  const [least, most] = kind.n, many = Math.max(1, Math.round((least + Math.floor(rng() * (most - least + 1))) * share)), n = power >= PAIRS ? many : kind.way === 'pack' ? Math.min(2, many) : kind.way === 'swarm' ? Math.min(FEW_SMALL, many) : many, [apart, roam] = HOW[kind.way], turn = rng() * 6.28, ones: WildOne[] = [];
   for (let k = 0, tries = 0; ones.length < n && tries < n * 3; k++, tries++) {
     const a = turn + k * 2.4, d = n === 1 ? 0 : apart * Math.sqrt(k + 0.4), x = at.x + sin(a) * d, z = at.z + cos(a) * d;
     if (g.free(x, z, kind.mild)) ones.push({ key: `${id}.${ones.length}`, kind, x: Math.round(x * 10) / 10, z: Math.round(z * 10) / 10, roam: kind.way === 'herd' && n < 4 ? 9 : roam, level: levelFor(power + kind.more) });
