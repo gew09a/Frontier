@@ -24,7 +24,7 @@ export interface PersonRow {
   lines: readonly string[]; after?: PersonDef['after'];
   /** What he says instead, `after` included, as the war goes (mood.ts). */ says?: Moods;
 }
-interface Home { node: NodeId; in: Spot; out: Spot | null; board: boolean }
+interface Home { node: NodeId; in: Spot; out: Spot | null; /** Out there still, but no longer in hiding. */ up: Spot | null; board: boolean }
 const homes = new Map<string, Home>(), ofWar = new Set<string>();
 /** What he says changes with the war (mood.ts): whoever comes back wants to hear that first. */
 export const speaksOfWar = (id: string): boolean => ofWar.has(id);
@@ -45,13 +45,30 @@ export function lookout(id: NodeId): Spot {
   return { x: x - dz * ASIDE_M, z: z + dx * ASIDE_M, yaw: atan2(dx, dz) };
 }
 
+/**
+ * And where he waits when the last camp has fallen and whoever has the say there has come out: by the same road, just before the place. Whoever
+ * has broken the camps would else walk all the way back to him, past the man he is about to be sent for.
+ */
+const BEFORE_M = 102;
+export function gotUp(id: NodeId): Spot {
+  const d = nodeDef(id), far = lookout(id), back = [...linksOf(FRONT_PLAN, id)].sort((a, b) => depthOf(FRONT_PLAN, a.to) - depthOf(FRONT_PLAN, b.to) || a.length - b.length)[0]!, pts = pointsFrom(FRONT_PLAN, linkBetween(FRONT_PLAN, id, back.to)!.way, id), most = hypot(far.x - d.x, far.z - d.z);
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, az] = pts[i - 1]!, [bx, bz] = pts[i]!, long = hypot(bx - ax, bz - az) || 1;
+    for (let m = 0; m < long; m += 2) {
+      const x = ax + ((bx - ax) * m) / long, z = az + ((bz - az) * m) / long, l = hypot(x - d.x, z - d.z); if (l >= most) return far; if (l < BEFORE_M) continue;
+      const dx = (ax - bx) / long, dz = (az - bz) / long; return { x: x - dz * ASIDE_M, z: z + dx * ASIDE_M, yaw: atan2(-dx, -dz) };
+    }
+  }
+  return far;
+}
+
 /** The book of everybody (realm/tables.ts) asks where somebody is; that hangs on how the land stands. */
 export function settleIn(rows: readonly PersonRow[]): PersonDef[] {
   return rows.map(({ node, at, shift, scout, leads: _leads, says, ...r }) => {
     const d = nodeDef(node), spot = (): Spot => spotOf(r.id, frontNow());
     if (says) ofWar.add(r.id);
     const inside = typeof at === 'string' ? CORNERS[at](d) : at;
-    homes.set(r.id, { node, in: shift ? by(inside, shift[0], shift[1]) : inside, out: scout ? lookout(node) : null, board: r.board ?? false });
+    homes.set(r.id, { node, in: shift ? by(inside, shift[0], shift[1]) : inside, out: scout ? lookout(node) : null, up: scout ? gotUp(node) : null, board: r.board ?? false });
     return Object.defineProperties({ ...r, area: placeId(node) } as unknown as PersonDef, { x: { get: () => spot().x, enumerable: true }, z: { get: () => spot().z, enumerable: true }, yaw: { get: () => spot().yaw, enumerable: true },
       ...(says ? { lines: { get: () => saysOfWar(says, frontNow(), node) ?? r.lines, enumerable: true }, after: { get: () => (saysOfWar(says, frontNow(), node) ? undefined : r.after), enumerable: true } } : {}) });
   });
@@ -61,7 +78,10 @@ export const placeId = (node: NodeId, part = ''): string => `front:${node}${part
 export const homeOfPerson = (id: PersonId | string): NodeId | null => homes.get(id)?.node ?? null;
 /** He is still out there: nothing of ours stands in the place yet. */
 const isOut = (v: FrontNow, h: Home): boolean => { const n = v.nodes[h.node]; return h.out !== null && (n.phase === 'enemy' || (n.phase === 'contested' && !n.keeping)); };
-export function spotOf(id: string, v: FrontNow): Spot { const h = homes.get(id)!; return isOut(v, h) ? h.out! : h.in; }
+export function spotOf(id: string, v: FrontNow): Spot { const h = homes.get(id)!; return !isOut(v, h) ? h.in : inHiding(v, h.node) ? h.out! : h.up!; }
+const inHiding = (v: FrontNow, id: NodeId): boolean => v.nodes[id].phase === 'enemy' && v.nodes[id].cap !== 'out';
+/** Where whoever watches it for us is to be found while it is theirs. */
+export const watcherAt = (v: FrontNow, id: NodeId): Spot => (inHiding(v, id) ? lookout(id) : gotUp(id));
 /** Is he to be found where he should be? A scout only where one of ours is next door; whoever came with a wagon as long as the place is ours. */
 export function isThere(id: string, v: FrontNow): boolean {
   const h = homes.get(id);

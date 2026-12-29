@@ -251,6 +251,11 @@ describe('the first forty minutes', () => {
     expect(g.f.war.nodes[pages[5]!.front!.node].phase).toBe('front');
   }, 240_000);
 
+  it('Rook gets up when the last camp has fallen: he waits before the place, not behind whoever comes from there', () => {
+    const g = game(), id = 'shore.1' as NodeId, d = m.f.nodeOf(g.f.plan, id), at = () => { const e = m.s.PEOPLE['shore:rook' as keyof typeof m.s.PEOPLE]!; return { far: Math.hypot(e.x - d.x, e.z - d.z), captain: Math.hypot(e.x - d.captain.x, e.z - d.captain.z) }; }, was = at();
+    node(g, id, 'camps'); expect(g.f.war.nodes[id].captain).toBe('out'); expect(at().captain).toBeLessThan(was.captain - 80); expect(at().far).toBeGreaterThan(90); meet(g, 'shore:rook');
+    for (const n of g.f.plan.nodes) if (n.ring > 0) { const u = m.f.gotUp(n.id); expect(Math.hypot(u.x - n.x, u.z - n.z), n.name).toBeGreaterThan(90); expect(m.s.waterAt(u.x, u.z), n.name).toBeFalsy(); }
+  }, 60_000);
   it('whoever comes when the first place is ours already begins with the same two, and is not asked to break its camps', () => {
     const g = game(), pages = m.f.FRONT_TALES.filter((t) => t.page !== undefined);
     node(g, pages[5]!.front!.node, 'phase', 'front');

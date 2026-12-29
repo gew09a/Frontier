@@ -11,7 +11,7 @@ import { layout, mainGate, ringAt } from '../layouts/index.ts';
 import { nextPlot } from '../lend.ts';
 import { seenOf } from '../wire.ts';
 import type { FrontTerms, WarGoal } from './terms.ts';
-import { homeOfPerson, isThere, lookout } from './people.ts';
+import { homeOfPerson, isThere, watcherAt } from './people.ts';
 import { hasYard, isHeld, soldiersFor, standOf, type FrontNow } from './view.ts';
 
 /** What the war has to do with quests: when one is told, what the land itself has already done of it, and when it is over. Pure: it is told how things stand. */
@@ -99,7 +99,7 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }):
     case 'plot': case 'build': return at(d!.plots.find((p) => p.kind === (g.plot ?? nextPlot(n!.plots))) ?? d!, 9);
     case 'give': return at(storesOf(d!, v), 6);
     // As long as it is theirs, whoever watches it for us knows how one begins.
-    case 'ours': return standOf(n!) === 'theirs' && d!.ring > 0 ? at(lookout(id!), 6) : at(d!.yard, 14);
+    case 'ours': return standOf(n!) === 'theirs' && d!.ring > 0 ? at(watcherAt(v, id!), 6) : at(d!.yard, 14);
     // Where there is somebody to be fought: that is what one blows it for. Without anybody left, at the nearest banner of ours.
     case 'horn': { const camps = NODES.flatMap((o) => (isHeld(v, o.id) ? [] : o.camps.filter((_, i) => v.nodes[o.id].camps[i]! > 0))), near = nearest(camps); return near ? at(near, 40) : at(nearest(NODES.filter((o) => isHeld(v, o.id)).map((o) => o.banner))!, 20); }
     case 'cache': { const w = FRONT_PLAN.wilds.find((o) => o.id === g.wild); return w ? at(w, w.r) : null; }
